@@ -37,13 +37,17 @@ export default function Math2CoordinateDiagram({title,description,xRange,yRange,
     {points.map((p,i)=><circle key={i} cx={X(p.x)} cy={Y(p.y)} r={small?3.5:4.5} fill={p.open?'white':'#0b1f3a'} stroke={p.open?'#0b1f3a':'white'} strokeWidth="1.5"/>)}
     {circles.map((c,i)=>points.some(p=>p.x===c.x&&p.y===c.y)?null:<circle key={i} cx={X(c.x)} cy={Y(c.y)} r="3" fill={cColor(i)}/>)}
    </g>
-   {!hideTickLabels&&(xTicks??ticks(xRange).filter(x=>x!==0).map(value=>({value,label:`$${Number(value.toFixed(2))}$`}))).map(t=>label(t.label.replaceAll('$',''),X(t.value),Math.min(height-19,Math.max(22,inY(0)?Y(0)+23:top+ph+23)),'tx'+t.value,'#58697c',44))}
-   {!hideTickLabels&&ticks(yRange).filter(y=>y!==0).map(y=>label(String(Number(y.toFixed(2))),Math.max(22,inX(0)?X(0)-23:left-21),Y(y),'ty'+y,'#58697c',44))}
+   {!hideTickLabels&&(xTicks??ticks(xRange).filter(x=>x!==0).map(value=>({value,label:`$${Number(value.toFixed(2))}$`}))).map(t=>label(t.label.replaceAll('$',''),X(t.value),top+ph+23,'tx'+t.value,'#58697c',44))}
+   {!hideTickLabels&&ticks(yRange).filter(y=>y!==0).map(y=>label(String(Number(y.toFixed(2))),left-21,Y(y),'ty'+y,'#58697c',44))}
    {inY(0)&&label('x',width-14,Y(0)-20,'x','#58697c',24)}
    {inX(0)&&label('y',X(0)+21,top-14,'y','#58697c',24)}
    {points.map((p,i)=>{const close=points.some((q,j)=>j<i&&Math.hypot(X(p.x)-X(q.x),Y(p.y)-Y(q.y))<48),offset=p.labelOffset??[close?20:0,close?24:-24];return label(pName(i),X(p.x)+offset[0],Y(p.y)+offset[1],'p'+i,'#0b1f3a',50);})}
-   {circles.map((c,i)=>points.some(p=>p.x===c.x&&p.y===c.y)?null:label(cName(i),X(c.x),Y(c.y)+24,'c'+i,cColor(i),58))}
-   {segments.filter(s=>s.label).map((s,i)=>{const full=s.label!.match(/\$([^$]+)\$/)?.[1];if(!full)return null;const parts=full.split('='),tex=parts.length>2?`${parts[0]}=${parts.at(-1)}`:full;const vertical=Math.abs(s.from[0]-s.to[0])<1e-8,offset=s.labelOffset??[vertical?29:0,vertical?0:-22];return label(tex,(X(s.from[0])+X(s.to[0]))/2+offset[0],(Y(s.from[1])+Y(s.to[1]))/2+offset[1],'s'+i,s.color??'#42648b',small?112:170);})}
+   {circles.map((c,i)=>{
+    if(points.some(p=>p.x===c.x&&p.y===c.y))return null;
+    const [dx,dy]=c.labelOffset??[0,24];
+    return label(cName(i),X(c.x)+dx,Y(c.y)+dy,'c'+i,cColor(i),58);
+   })}
+   {segments.filter(s=>s.label).map((s,i)=>{const full=s.label!.match(/\$([^$]+)\$/)?.[1];if(!full)return null;const parts=full.split('='),tex=parts.length>2?`${parts[0]}=${parts.at(-1)}`:full;const vertical=Math.abs(s.from[0]-s.to[0])<1e-8,offset=s.labelOffset??[vertical?29:0,vertical?0:-22];return label(tex,(X(s.from[0])+X(s.to[0]))/2+offset[0],(Y(s.from[1])+Y(s.to[1]))/2+offset[1],'s'+i,s.color??'#42648b',small?158:170);})}
   </svg>
   <figcaption>
    {!compact&&<p className="meta"><MathText text={axisDescription}/></p>}

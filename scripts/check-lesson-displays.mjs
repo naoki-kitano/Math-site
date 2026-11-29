@@ -1,0 +1,449 @@
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { loadContent } from './content-module.mjs';
+
+const runnerPackage =
+  process.env.RUNNER_TEMP &&
+  path.join(process.env.RUNNER_TEMP, 'mathcanvas-browser/node_modules/playwright/package.json');
+const require = createRequire(
+  process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE ??
+    (runnerPackage && existsSync(runnerPackage) ? runnerPackage : import.meta.url),
+);
+const { webkit, devices } = require('playwright');
+const base = (process.env.MATHCANVAS_CHECK_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+const ext = process.env.MATHCANVAS_STATIC === '1' ? '.html' : '';
+const output = process.env.MATHCANVAS_SCREENSHOTS ?? 'outputs/lesson-displays';
+const catalog = process.env.MATHCANVAS_LESSON_INVENTORY
+  ? JSON.parse(await readFile(process.env.MATHCANVAS_LESSON_INVENTORY, 'utf8'))
+  : null;
+const { lessons } = catalog ?? (await loadContent('lessons'));
+const { formulaCorrespondence } = catalog ?? (await loadContent('formula-correspondence'));
+const { subjectForChapter } = await loadContent('chapters');
+const subjectOf = (lesson) => lesson.subject ?? subjectForChapter(lesson.chapter);
+const subject = process.env.MATHCANVAS_SUBJECT;
+const slugs = new Set(process.env.MATHCANVAS_SLUGS?.split(',').filter(Boolean));
+const inventory = lessons.filter(
+  (lesson) => (!subject || subjectOf(lesson) === subject) && (!slugs.size || slugs.has(lesson.slug)),
+);
+if (!inventory.length || (slugs.size && inventory.length !== slugs.size)) {
+  throw Error(
+    'Lesson selection is empty or contains unknown lesson slugs: ' + [subject, ...slugs].filter(Boolean).join(', '),
+  );
+}
+const expectedExamples = inventory.reduce((total, lesson) => total + lesson.examples.length, 0);
+const contextOptions = { ...devices['iPhone 13'], locale: 'ja-JP', reducedMotion: 'reduce' };
+const captures = new Map(),
+  results = [],
+  errors = [];
+const browser = await webkit.launch({ headless: true });
+const activeSelector = '.task-pane:not([hidden])';
+const outputPath = (name) => path.join(output, name);
+const ledger = outputPath('lesson-states.jsonl');
+const resume = process.env.MATHCANVAS_RESUME === '1';
+const completed = new Set();
+await mkdir(outputPath('captures'), { recursive: true });
+if (resume) {
+  const lines = await readFile(ledger, 'utf8').catch(() => '');
+  for (const line of lines.trim().split('\n').filter(Boolean)) {
+    const r = JSON.parse(line),
+      lesson = inventory.find((l) => l.slug === r.slug);
+    if (!completed.has(r.slug) && r.entry && lesson && lesson.examples.length === r.exampleCount) {
+      results.push(r);
+      completed.add(r.slug);
+    }
+  }
+  const prior = await readFile(outputPath('captures.json'), 'utf8').catch(() => '{}');
+  for (const [key, value] of Object.entries(JSON.parse(prior))) captures.set(key, value);
+} else {
+  await writeFile(ledger, '');
+  await writeFile(outputPath('path-errors.jsonl'), '');
+  await writeFile(outputPath('captures.json'), '{}');
+}
+const subjects = Map.groupBy(
+  inventory.filter((l) => !completed.has(l.slug)),
+  subjectOf,
+);
+const queue = [];
+for (let row = 0; [...subjects.values()].some((items) => row < items.length); row++) {
+  for (const list of subjects.values()) if (list[row]) queue.push(list[row]);
+}
+
+// Inspect the real typeset elements; an empty alert count alone cannot detect a clipped result.
+function inspectDisplay({ kind, diagram }) {
+  const pane = document.querySelector('.task-pane:not([hidden])');
+  if (!pane) throw Error('No current task');
+  const visible = (e) =>
+    !!e.getClientRects().length &&
+    !e.closest('[hidden],.sr-only,.katex-mathml,.formula-flight,.formula-transfer-overlay') &&
+    getComputedStyle(e).visibility !== 'hidden' &&
+    (!e.closest('details:not([open])') || !!e.closest('details:not([open])>summary'));
+  const labels = [];
+  const failures = [],
+    add = (type, detail) => {
+      if (failures.length < 14) failures.push({ type, detail });
+    };
+  const width = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > width + 2 || innerWidth > width + 2)
+    add('viewport', { viewport: width, document: document.documentElement.scrollWidth, innerWidth });
+  const raw = [],
+    walker = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const n = walker.currentNode,
+      e = n.parentElement;
+    if (
+      e &&
+      !e.closest('.katex,script,style,svg title,svg desc') &&
+      /\$|\\[A-Za-z]{2,}/.test(n.textContent) &&
+      visible(e)
+    )
+      raw.push(n.textContent.slice(0, 100));
+  }
+  if (raw.length) add('untypeset', raw.slice(0, 3));
+  for (const el of pane.querySelectorAll('.math-error,.katex-error'))
+    if (visible(el)) add('math-error', el.textContent.slice(0, 100));
+  for (const el of pane.querySelectorAll(
+    '.formula.display,.math-table-scroll,.structure-diagram,.panel,.transfer-source,.transfer-target,.walkthrough-current,.walkthrough-visuals',
+  )) {
+    if (!(el instanceof HTMLElement) || !visible(el) || !el.clientWidth || !el.clientHeight) continue;
+    const css = getComputedStyle(el);
+    for (const [direction, overflow, delta] of [
+      ['horizontal', css.overflowX, el.scrollWidth - el.clientWidth],
+      ['vertical', css.overflowY, el.scrollHeight - el.clientHeight],
+    ]) {
+      if (/scroll|auto/.test(overflow) && delta > 2)
+        add('internal-scroll', { direction, delta, group: el.className, tex: el.dataset.tex });
+    }
+  }
+  const equations = [...pane.querySelectorAll('.katex-html')].filter(visible);
+  for (const el of equations) {
+    if (el.closest('foreignObject,.transfer-template,[aria-hidden="true"]:not(.katex-html)')) continue;
+    const bounds = el.getBoundingClientRect();
+    if (bounds.width < 1) continue;
+    const tex = el.closest('[data-tex]')?.getAttribute('data-tex')?.slice(0, 140);
+    const content = el.closest(
+      '.step,.question h3,.example>p,.basic-passage,.formula-correspondence-lines,.formula-transfer,.note,.lesson-start',
+    );
+    const candidates = [...el.children].filter((e) => e.classList.contains('base'));
+    const box = content?.getBoundingClientRect();
+    for (const part of candidates) {
+      const r = part.getBoundingClientRect();
+      if (r.left < -2 || r.right > width + 2)
+        add('equation-outside-screen', { tex, left: Math.round(r.left), right: Math.round(r.right) });
+      else if (box && (r.left < box.left - 3 || r.right > box.right + 3))
+        add('equation-outside-card', {
+          tex,
+          container: content.className,
+          excess: Math.ceil(Math.max(box.left - r.left, r.right - box.right)),
+        });
+    }
+  }
+  const next = [...pane.querySelectorAll('.step-next')].find(visible);
+  const nav = next?.getBoundingClientRect();
+  if (nav && (nav.top < 0 || nav.bottom > innerHeight + 2 || nav.right > width + 2 || nav.left < -2))
+    add('navigation-outside-screen', { left: nav.left, top: nav.top, bottom: nav.bottom });
+  const main = pane.querySelector('.formula-correspondence-readout,.basic-passage,.walkthrough-current');
+  const body = main && visible(main) ? main.getBoundingClientRect() : null;
+  const overlap =
+    nav && body ? Math.max(0, Math.ceil(body.bottom - next.parentElement.getBoundingClientRect().top)) : 0;
+  const shapes = [];
+  // SVG labels have their own pixel test. Keep the graph, formula or HTML-based diagram as the screenshot unit here.
+  const visual = pane.querySelector(
+    '.structure-diagram,.base-change-diagram,.formula-transfer,.walkthrough-current>figure,.walkthrough-visuals',
+  );
+  const graphSelector =
+    'svg:not(.transfer-arrows),.structure-diagram,figure,.formula-transfer,.relation-explorer,.walkthrough-visuals>*,.walkthrough-current>[role="img"]';
+  const allGraphs = [...pane.querySelectorAll(graphSelector)];
+  const graphNodes = allGraphs.filter((g) => visible(g) && !g.closest('.katex,foreignObject')),
+    targets = {};
+  for (const g of graphNodes) {
+    const cls = g.getAttribute('class')?.trim().split(/\s+/)[0];
+    const parent = g.parentElement,
+      owner = parent?.closest('[data-relation],[data-kind],figure,[class*="explorer"]');
+    const ownerClass =
+      owner?.getAttribute('data-relation') ??
+      owner?.getAttribute('data-kind') ??
+      owner?.getAttribute('class')?.trim().split(/\s+/).slice(0, 2).join('-');
+    const visualType = diagram || cls || ownerClass || parent?.classList[0] || g.tagName.toLowerCase();
+    if (!shapes.includes(visualType)) {
+      shapes.push(visualType);
+      targets[visualType] = allGraphs.indexOf(g);
+    }
+    const rect = g.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && (rect.right > width + 2 || rect.left < -2))
+      add('figure-outside-screen', { type: visualType, left: Math.round(rect.left), right: Math.round(rect.right) });
+  }
+  // Native SVG text is independent from HTML labels inside foreignObject.
+  // Bounding boxes flag candidates for screenshot review; they do not prove the ink overlaps.
+  for (const svg of pane.querySelectorAll('svg')) {
+    if (!visible(svg) || svg.closest('foreignObject')) continue;
+    const g = svg.getBoundingClientRect(),
+      clip = getComputedStyle(svg).overflow !== 'visible';
+    const seen = [];
+    for (const label of svg.querySelectorAll('text')) {
+      if (label.ownerSVGElement !== svg || !visible(label) || getComputedStyle(label).opacity === '0') continue;
+      const rect = label.getBoundingClientRect(),
+        text = label.textContent.trim();
+      if (!text || rect.width < 1 || rect.height < 1) continue;
+      if (
+        clip &&
+        (rect.left < g.left - 2 || rect.right > g.right + 2 || rect.top < g.top - 2 || rect.bottom > g.bottom + 2)
+      ) {
+        labels.push({
+          type: 'svg-edge',
+          text,
+          svg: svg.getAttribute('class'),
+          excess: Math.ceil(
+            Math.max(g.left - rect.left, rect.right - g.right, g.top - rect.top, rect.bottom - g.bottom),
+          ),
+        });
+      }
+      if (rect.left < -2 || rect.right > width + 2)
+        labels.push({ type: 'screen-edge', text, excess: Math.ceil(Math.max(-rect.left, rect.right - width)) });
+      for (const prior of seen) {
+        if (prior.text === text) continue;
+        const x = Math.min(rect.right, prior.rect.right) - Math.max(rect.left, prior.rect.left);
+        const y = Math.min(rect.bottom, prior.rect.bottom) - Math.max(rect.top, prior.rect.top);
+        const fraction = (x * y) / Math.min(rect.width * rect.height, prior.rect.width * prior.rect.height);
+        if (x > 2 && y > 2 && fraction > 0.35)
+          labels.push({ type: 'overlap', text: [prior.text, text], fraction: Number(fraction.toFixed(2)) });
+      }
+      seen.push({ text, rect });
+    }
+  }
+  if (diagram && (!visual || visual.getBoundingClientRect().height < 4)) add('missing-diagram', diagram);
+  const mathFonts = [...document.fonts]
+    .filter((f) => f.status === 'loaded' && f.family.startsWith('KaTeX'))
+    .map((f) => f.family);
+  if (equations.length && !mathFonts.length) add('missing-font', 'KaTeX');
+  const walk = pane.querySelector('.example-walkthrough');
+  return {
+    kind,
+    pane: pane.dataset.taskPane,
+    stage: walk?.dataset.step ?? pane.querySelector('[data-stage]')?.dataset.stage,
+    equations: equations.length,
+    shapes,
+    graphSelector,
+    targets,
+    overlap,
+    failures,
+    ...(labels.length ? { labels: labels.slice(0, 12) } : {}),
+  };
+}
+function summary() {
+  return {
+    engine: 'WebKit',
+    version: browser.version(),
+    device: 'iPhone 13',
+    viewport: contextOptions.viewport,
+    base,
+    subject: subject ?? 'all',
+    expectedLessons: inventory.length,
+    expectedExamples,
+    lessonCount: completed.size,
+    entries: results.filter((r) => r.entry).length,
+    examples: results.reduce((a, r) => a + r.exampleCount, 0),
+    states: results.reduce((a, r) => a + r.states.length, 0),
+    examplesWithDiagrams: results.reduce((a, r) => a + r.visualExamples, 0),
+    problemStates: results.reduce((a, r) => a + r.states.filter((s) => s.failures.length).length, 0),
+    capturedTypes: captures.size,
+    errorCount: errors.length,
+  };
+}
+const flush = () =>
+  writeFile(
+    outputPath('report.json'),
+    JSON.stringify({ ...summary(), errors, captures: Object.fromEntries(captures), lessons: results }),
+  );
+let index = 0;
+async function worker() {
+  let context = await browser.newContext(contextOptions);
+  let page, active;
+  async function newPage() {
+    if (page) await page.close().catch(() => {});
+    page = await context.newPage();
+    page.setDefaultTimeout(8500);
+    page.on('pageerror', (err) => errors.push({ slug: active, type: 'browser', message: err.message }));
+    page.on('response', (r) => {
+      if (r.status() >= 400 && ['font', 'script', 'stylesheet', 'document'].includes(r.request().resourceType()))
+        errors.push({ slug: active, type: 'response', status: r.status(), url: r.url() });
+    });
+  }
+  await newPage();
+  let used = 0;
+  const settle = () =>
+    page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  async function readPane() {
+    return page.locator(activeSelector).getAttribute('data-task-pane');
+  }
+  async function jump(hash, pane) {
+    await page.evaluate((h) => {
+      location.hash = h;
+    }, hash);
+    await page.locator('[data-task-pane="' + pane + '"]:not([hidden])').waitFor();
+    await settle();
+  }
+  async function step() {
+    await page
+      .locator(activeSelector + ' .step-next:visible')
+      .first()
+      .evaluate((b) => b.click());
+    await settle();
+  }
+  try {
+    while (index < queue.length) {
+      const lesson = queue[index++];
+      if (used && used % 30 === 0) await newPage();
+      used++;
+      active = lesson.slug;
+      const row = { slug: lesson.slug, states: [], exampleCount: 0, visualExamples: 0 };
+      results.push(row);
+      const formula = formulaCorrespondence[lesson.slug];
+      async function disclosedVisuals(kind) {
+        const disclosures = page.locator(activeSelector + ' details:visible');
+        const count = await disclosures.count();
+        for (let i = 0; i < count; i++) {
+          const details = disclosures.nth(i);
+          if (
+            !(await details.evaluate(
+              (el) =>
+                !el.open &&
+                (el.querySelector('figure,svg,table,.structure-diagram') || el.closest('.example-walkthrough')),
+            ))
+          )
+            continue;
+          const summary = details.locator(':scope > summary').first();
+          await summary.evaluate((el) => el.click());
+          await settle();
+          await inspect(kind + '-details-' + i);
+          await summary.evaluate((el) => el.click());
+          await settle();
+        }
+      }
+      async function inspect(kind, diagram) {
+        await page.evaluate(() => document.fonts.ready);
+        const s = await page.evaluate(inspectDisplay, { kind, diagram });
+        const { targets, graphSelector, ...state } = s;
+        row.states.push(state);
+        const keys = s.shapes.map((v) => kind.split('-')[0] + '-' + v);
+        if (s.labels?.length) keys.push('labels-' + lesson.slug + '-' + s.labels[0].type);
+        if (s.failures.length) keys.push('issue-' + s.failures[0].type + '-' + lesson.slug);
+        const newKeys = keys.filter((key) => !captures.has(key));
+        if (newKeys.length) {
+          const filename = (lesson.slug + '-' + kind + '-' + row.states.length + '.png').replace(/[^a-z0-9_.-]/gi, '-');
+          const relative = path.join('captures', filename);
+          for (const key of newKeys) captures.set(key, { slug: lesson.slug, kind, file: relative });
+          await page.screenshot({ path: outputPath(relative), scale: 'css', timeout: 9000 });
+          for (const key of newKeys) {
+            const shape = key.slice(key.indexOf('-') + 1);
+            if (!Object.hasOwn(targets, shape)) continue;
+            const graphic = page.locator(activeSelector).locator(graphSelector).nth(targets[shape]);
+            const area = await graphic.boundingBox();
+            if (area?.width > 8 && area?.height > 8) {
+              const imageFile = relative.replace('.png', '-' + shape.replace(/[^a-z0-9-]/gi, '-') + '-figure.png');
+              const scroll = await page.evaluate(() => scrollY);
+              await graphic.screenshot({
+                path: outputPath(imageFile),
+                scale: 'css',
+                timeout: 8000,
+                style: '.learning-step-controls,.topbar{visibility:hidden!important}',
+              });
+              await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), scroll);
+              captures.get(key).figure = imageFile;
+            }
+          }
+          await writeFile(outputPath('captures.json'), JSON.stringify(Object.fromEntries(captures)));
+        }
+        return s;
+      }
+      try {
+        const response = await page.goto(base + '/learn/' + lesson.slug + ext, {
+          waitUntil: 'domcontentloaded',
+          timeout: 25000,
+        });
+        if (!response || response.status() !== 200) throw Error('Lesson HTTP ' + response?.status());
+        await page.waitForFunction(() => {
+          const b = document.querySelector('button.appearance-trigger');
+          return b && Object.keys(b).some((k) => k.startsWith('__reactProps$'));
+        });
+        await page.evaluate(async () => {
+          await Promise.all([document.fonts.load('16px KaTeX_Math', 'x'), document.fonts.load('16px KaTeX_Main', '1')]);
+          await document.fonts.ready;
+        });
+        await settle();
+        row.entry = (await inspect('entry')).pane;
+        if (!(subjectOf(lesson) === '数学B' && lesson.section === '章末確認' && lesson.examples.length)) {
+          if ((await readPane()) !== 'basics') await jump('basics', 'basics');
+          const tabs = page.locator(
+            activeSelector + ' .unit-stages button:visible,' + activeSelector + ' .rotation-stages button:visible',
+          );
+          const tabCount = await tabs.count();
+          for (let t = 0; t < tabCount; t++) {
+            await tabs.nth(t).evaluate((b) => b.click());
+            await settle();
+            await inspect('visual-tab-' + t);
+          }
+          if (tabCount) {
+            await tabs.first().evaluate((b) => b.click());
+            await settle();
+          }
+          for (let i = 0; (await readPane()) === 'basics'; i++) {
+            if (i >= 24) throw Error('Basic path did not reach an example');
+            const stepData = formula?.steps[i];
+            await inspect('basics-' + i, stepData?.diagram?.kind);
+            if (!formula || i === formula.steps.length - 1) await disclosedVisuals('basics-' + i);
+            await step();
+          }
+        }
+        for (let i = 0; i < lesson.examples.length; i++) {
+          const id = 'example-' + i;
+          if ((await readPane()) !== id) await jump(i === 0 ? 'first-example' : 'example-' + (i + 1), id);
+          let hadDiagram = false;
+          for (let n = 0; (await readPane()) === id; n++) {
+            if (n >= 30) throw Error('Example action did not advance');
+            const s = await inspect('example-' + i + '-' + n);
+            hadDiagram ||= s.shapes.length > 0;
+            if (n === 0) await disclosedVisuals('example-' + i);
+            await step();
+          }
+          row.exampleCount++;
+          if (hadDiagram) row.visualExamples++;
+        }
+        completed.add(lesson.slug);
+      } catch (e) {
+        const error = { slug: lesson.slug, type: 'path', message: String(e).slice(0, 450) };
+        errors.push(error);
+        console.error(lesson.slug, error.message);
+        await appendFile(outputPath('path-errors.jsonl'), JSON.stringify(error) + '\n');
+        if (!browser.isConnected()) throw e;
+        await context.close().catch(() => {});
+        context = await browser.newContext(contextOptions);
+        page = undefined;
+        await newPage();
+      }
+      await appendFile(ledger, JSON.stringify(row) + '\n');
+      const problem = row.states.find((state) => state.failures.length);
+      if (problem) console.error(lesson.slug, problem.kind, JSON.stringify(problem.failures[0]));
+      if (results.length % 10 === 0) await writeFile(outputPath('progress.json'), JSON.stringify(summary()));
+    }
+  } finally {
+    await context.close();
+  }
+}
+try {
+  await Promise.all(Array.from({ length: Math.min(queue.length, 2) }, worker));
+  await flush();
+  const checked = summary();
+  console.log(JSON.stringify(checked));
+  if (
+    checked.errorCount ||
+    checked.problemStates ||
+    checked.lessonCount !== checked.expectedLessons ||
+    checked.entries !== checked.expectedLessons ||
+    checked.examples !== checked.expectedExamples
+  )
+    process.exitCode = 1;
+} finally {
+  await browser.close();
+}

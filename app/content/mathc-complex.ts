@@ -26,7 +26,7 @@ function multiply(n:number,divide=false){
 }
 function power(n:number,inverse=false){
  const k=n+1,r=inverse?f(1,2**k):String(2**k),t=inverse?-k:k;
- return q(m`$z=2\left(\cos\frac\pi3+i\sin\frac\pi3\right)$ とします。$z^{${inverse?-k:k}}$ を極形式で表しなさい。`,m`$${r}\left(\cos\left(${pi(t,3)}\right)+i\sin\left(${pi(t,3)}\right)\right)$。`,inverse?m`$0$ でないことを確かめ、絶対値は負の整数乗、偏角は負の整数倍にします。`:"絶対値は累乗し、偏角は指数倍します。",m`$|z|=2\ne0$。絶対値は $2^{${inverse?-k:k}}=${r}$、偏角は $(${inverse?-k:k})\cdot\frac\pi3=${pi(t,3)}$。偏角が一周を越えても極形式として使えます。`);
+ return q(m`$z=2\left(\cos\frac\pi3+i\sin\frac\pi3\right)$ とします。$z^{${inverse?-k:k}}$ を極形式で表しなさい。`,m`$${r}\Bigl(\cos\left(${pi(t,3)}\right)+i\sin\left(${pi(t,3)}\right)\Bigr)$。`,inverse?m`$0$ でないことを確かめ、絶対値は負の整数乗、偏角は負の整数倍にします。`:"絶対値は累乗し、偏角は指数倍します。",m`$|z|=2\ne0$。絶対値は $2^{${inverse?-k:k}}=${r}$、偏角は $(${inverse?-k:k})\cdot\frac\pi3=${pi(t,3)}$。偏角が一周を越えても極形式として使えます。`);
 }
 function roots(n:number,negative=false){
  const k=n%2?3:4,r=n,theta=negative?m`\pi`:"0",forms=Array.from({length:k},(_,j)=>pi((negative?1:0)+2*j,k));

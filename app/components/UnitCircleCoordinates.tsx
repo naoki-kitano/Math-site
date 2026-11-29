@@ -40,7 +40,7 @@ export default function UnitCircleCoordinates({onCompletionChange,onContinue,onB
           <line x1="25" y1="210" x2="390" y2="210" stroke="#8195a9"/>
           <line x1="210" y1="25" x2="210" y2="395" stroke="#8195a9"/>
           <Label x={385} y={237} tex="x"/><Label x={235} y={28} tex="y"/>
-          <Label x={190} y={242} tex="O"/>{point.x!==1&&<Label x={345} y={240} tex="1"/>}
+          <Label x={190} y={242} tex="O"/>{point.x!==1&&<Label x={345} y={190} tex="1"/>}
           <line x1="210" y1="210" x2={px(point.x)} y2={py(point.y)} stroke="#233d5b" strokeWidth="2"/>
           <line x1={px(point.x)} y1={py(point.y)} x2={px(point.x)} y2="210" stroke="#8195a9" strokeDasharray="5 4"/>
           <line x1={px(point.x)} y1={py(point.y)} x2="210" y2={py(point.y)} stroke="#8195a9" strokeDasharray="5 4"/>

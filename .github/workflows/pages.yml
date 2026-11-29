@@ -29,12 +29,14 @@ jobs:
           MATHCANVAS_PAGES: '1'
           NEXT_PUBLIC_SITE_BASE: /Math-site
       - run: node scripts/check-pages.mjs
-      - name: Check the change-of-base animation in WebKit
+      - name: Check lesson pages, diagram labels and formula animations in WebKit
         env:
           MATHCANVAS_PLAYWRIGHT_PACKAGE: ${{ runner.temp }}/mathcanvas-browser/node_modules/playwright/package.json
           MATHCANVAS_CHECK_URL: http://127.0.0.1:3013/Math-site
           MATHCANVAS_ENGINE: webkit
           MATHCANVAS_STATIC: '1'
+          MATHCANVAS_WIDTHS: '390'
+          MATHCANVAS_WORKERS: '2'
         run: |
           npm install --prefix "$RUNNER_TEMP/mathcanvas-browser" --no-audit --no-fund playwright@1.62.1
           "$RUNNER_TEMP/mathcanvas-browser/node_modules/.bin/playwright" install --with-deps webkit
@@ -42,11 +44,61 @@ jobs:
           trap 'kill $!' EXIT
           curl --fail --silent --retry 5 --retry-connrefused "$MATHCANVAS_CHECK_URL/learn/logarithm-base-change.html" -o /dev/null
           node scripts/check-base-change.mjs
+          node scripts/check-svg-label-paint.mjs
+          node scripts/check-formula-transfer-paint.mjs
+          node scripts/check-all-rendering.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/client
-  deploy:
+  lesson-displays:
+    name: Mobile lesson walkthrough (${{ matrix.subject }})
+    if: github.event_name == 'workflow_dispatch'
     needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        subject: [中学数学, 数学I, 数学II, 数学III, 数学A, 数学B, 数学C]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Open each lesson and advance through its explanations and examples
+        env:
+          MATHCANVAS_PLAYWRIGHT_PACKAGE: ${{ runner.temp }}/mathcanvas-browser/node_modules/playwright/package.json
+          MATHCANVAS_CHECK_URL: http://127.0.0.1:3013/Math-site
+          MATHCANVAS_SUBJECT: ${{ matrix.subject }}
+          MATHCANVAS_STATIC: '1'
+        run: |
+          mkdir -p dist/client
+          tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist/client
+          npm install --prefix "$RUNNER_TEMP/mathcanvas-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/mathcanvas-browser/node_modules/.bin/playwright" install --with-deps webkit
+          node scripts/preview-pages.mjs &
+          trap 'kill $!' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused "$MATHCANVAS_CHECK_URL/" -o /dev/null
+          node scripts/check-lesson-displays.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lesson-displays-${{ matrix.subject }}
+          path: outputs/lesson-displays
+          retention-days: 10
+  deploy:
+    needs: [build, lesson-displays]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && needs.build.result == 'success' &&
+      (needs.lesson-displays.result == 'success' || needs.lesson-displays.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       pages: write

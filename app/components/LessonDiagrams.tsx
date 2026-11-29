@@ -22,7 +22,7 @@ const figures:Record<string,Diagram[]>={
  ],
  "section-points":[
   {title:"内分点と中点の位置",description:"$P$ は $A$ から全体の三分の一、$M$ は半分の位置です。",xRange:[-1,7],yRange:[-2,3],
-   segments:[{from:[0,-1],to:[6,2],label:"$AP:PB=1:2$"}],points:[{x:0,y:-1,label:"$A(0,-1)$"},{x:2,y:0,label:"$P(2,0)$"},{x:3,y:.5,label:"$M(3,\\tfrac12)$"},{x:6,y:2,label:"$B(6,2)$"}]},
+   segments:[{from:[0,-1],to:[6,2],label:"$AP:PB=1:2$",labelOffset:[0,35]}],points:[{x:0,y:-1,label:"$A(0,-1)$"},{x:2,y:0,label:"$P(2,0)$"},{x:3,y:.5,label:"$M(3,\\tfrac12)$"},{x:6,y:2,label:"$B(6,2)$"}]},
   {title:"外分点は端点の外",description:"$A$ から $B$ へ進み、同じだけ延長すると $P$ です。$AP$ は $BP$ の二倍です。",xRange:[-2,6],yRange:[-1,7],
    segments:[{from:[-1,0],to:[2,3],label:"$AB=BP$"},{from:[2,3],to:[5,6],dashed:true}],points:[{x:-1,y:0,label:"$A(-1,0)$"},{x:2,y:3,label:"$B(2,3)$"},{x:5,y:6,label:"$P(5,6)$"}]}
  ],
@@ -41,16 +41,16 @@ const figures:Record<string,Diagram[]>={
  "point-line-distance":[
   {title:"距離は垂線の長さ",description:"青い線分が、点から直線までの最短の線分です。",xRange:[-2,2],yRange:[-2,2],
    curves:[{label:"$3x+4y+1=0$",value:x=>(-3*x-1)/4}],points:[{x:-1,y:-1,label:"$P(-1,-1)$"},{x:-7/25,y:-1/25,label:"垂足 $H(-\\tfrac7{25},-\\tfrac1{25})$"}],
-   segments:[{from:[-1,-1],to:[-7/25,-1/25],width:3,label:"$PH=\\tfrac65$"}]},
+   segments:[{from:[-1,-1],to:[-7/25,-1/25],width:3,label:"$PH=\\tfrac65$",labelOffset:[48,5]}]},
   {title:"原点からの距離",description:"直線上のどの点へ向かうかによって長さは変わります。ここでは垂線を使います。",xRange:[-1,2],yRange:[-1,2],tick:.5,
    curves:[{label:"$3x+4y-2=0$",value:x=>(2-3*x)/4}],points:[{x:0,y:0,label:"$P(0,0)$"},{x:6/25,y:8/25,label:"垂足 $H(\\tfrac6{25},\\tfrac8{25})$"}],
-   segments:[{from:[0,0],to:[6/25,8/25],width:3,label:"$PH=\\tfrac25$"}]}
+   segments:[{from:[0,0],to:[6/25,8/25],width:3,label:"$PH=\\tfrac25$",labelOffset:[52,-5]}]}
  ],
  "circle-equation":[
   {title:"中心から同じ距離にある点",description:"中心から円周までは、どの方向でも半径 $1$ です。",xRange:[-3,1],yRange:[-4,0],
    circles:[{x:-1,y:-2,r:1,label:"$(x+1)^2+(y+2)^2=1$"}],points:[{x:-1,y:-2,label:"中心 $C(-1,-2)$"},{x:0,y:-2,label:"円周上の点 $(0,-2)$"}],segments:[{from:[-1,-2],to:[0,-2],label:"半径 $1$"}]},
   {title:"直径の中点が中心",description:"直径全体は $4$、半径はその半分の $2$ です。",xRange:[-3,3],yRange:[-4,2],
-   circles:[{x:0,y:-1,r:2,label:"$x^2+(y+1)^2=4$"}],points:[{x:-2,y:-1,label:"$A(-2,-1)$"},{x:0,y:-1,label:"中心 $(0,-1)$"},{x:2,y:-1,label:"$B(2,-1)$"}],segments:[{from:[-2,-1],to:[2,-1],label:"直径 $AB=4$"}]},
+   circles:[{x:0,y:-1,r:2,label:"$x^2+(y+1)^2=4$"}],points:[{x:-2,y:-1,label:"$A(-2,-1)$"},{x:0,y:-1,label:"中心 $(0,-1)$"},{x:2,y:-1,label:"$B(2,-1)$"}],segments:[{from:[-2,-1],to:[2,-1],label:"直径 $AB=4$",labelOffset:[0,28]}]},
   {title:"三点を通る円",description:"三点は同じ中心から距離 $\\sqrt2$ の位置にあります。",xRange:[-1,3],yRange:[-1,3],
    circles:[{x:1,y:1,r:Math.sqrt(2),label:"$(x-1)^2+(y-1)^2=2$"}],points:[{x:0,y:0,label:"$O(0,0)$"},{x:2,y:0,label:"$A(2,0)$"},{x:0,y:2,label:"$B(0,2)$"},{x:1,y:1,label:"中心 $(1,1)$"}]}
  ],
@@ -90,8 +90,8 @@ const figures:Record<string,Diagram[]>={
  ],
  "circle-common-chord":[
   {title:"共通点を結ぶ直線",description:"太い部分は共通弦。その延長も直線ですが、円上にはありません。",xRange:[-4,4],yRange:[-3,3],
-   circles:[{x:-1,y:0,r:Math.sqrt(5),label:"$(x+1)^2+y^2=5$"},{x:1,y:0,r:Math.sqrt(5),label:"$(x-1)^2+y^2=5$",color:blue}],
-   segments:[{from:[0,-3],to:[0,3],dashed:true,label:"直線 $x=0$"},{from:[0,-2],to:[0,2],width:4}],points:[{x:0,y:-2,label:"$(0,-2)$"},{x:0,y:2,label:"$(0,2)$"}]},
+   circles:[{x:-1,y:0,r:Math.sqrt(5),label:"$(x+1)^2+y^2=5$",labelOffset:[13,20]},{x:1,y:0,r:Math.sqrt(5),label:"$(x-1)^2+y^2=5$",color:blue,labelOffset:[-13,20]}],
+   segments:[{from:[0,-3],to:[0,3],dashed:true,label:"直線 $x=0$"},{from:[0,-2],to:[0,2],width:4}],points:[{x:0,y:-2,label:"$(0,-2)$",labelOffset:[20,30]},{x:0,y:2,label:"$(0,2)$",labelOffset:[17,-15]}]},
   {title:"二次の項を消して読む",description:"両方の円の式を満たす点は、差の式 $x=1$ も満たします。",xRange:[-2,4],yRange:[-1,3],
    circles:[{x:0,y:1,r:Math.sqrt(2),label:"$x^2+(y-1)^2=2$"},{x:2,y:1,r:Math.sqrt(2),label:"$(x-2)^2+(y-1)^2=2$",color:blue}],
    segments:[{from:[1,-1],to:[1,3],dashed:true,label:"直線 $x=1$"},{from:[1,0],to:[1,2],width:4}],points:[{x:1,y:0,label:"$(1,0)$"},{x:1,y:2,label:"$(1,2)$"}]}

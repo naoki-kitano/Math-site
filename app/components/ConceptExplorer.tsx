@@ -42,8 +42,8 @@ function Axes({ vector = false }: { vector?: boolean }) {
     {[-2, -1, 0, 1, 2, 3, 4, 5].map(y => <line key={y} x1="50" x2="455" y1={gy(y)} y2={gy(y)} stroke="#e3eaf2" />)}
     <line x1="44" x2="460" y1={gy(0)} y2={gy(0)} stroke="#6b7b8c" /><line x1={gx(0)} x2={gx(0)} y1="18" y2="325" stroke="#6b7b8c" />
     <Label x={472} y={gy(0)} tex="x" width={30} /><Label x={gx(0)} y={15} tex="y" width={30} />
-    {[-2, 0, 1, 2, 3, 4].map(x => <Label key={x} x={gx(x)} y={gy(0) + 23} tex={String(x)} width={25} />)}
-    {(vector ? [-2, 2, 4] : [1, 3, 5]).map(y => <Label key={y} x={gx(0) - 20} y={gy(y)} tex={String(y)} width={25} />)}
+    {[-2, 0, 1, 2, 3, 4].map(x => <Label key={x} x={gx(x)} y={gy(0) + 23} tex={String(x)} width={44} />)}
+    {(vector ? [-2, 2, 4] : [1, 3, 5]).map(y => <Label key={y} x={gx(0) - 20} y={gy(y)} tex={String(y)} width={44} />)}
   </g>;
 }
 function Drawing({ kind, progress, id }: { kind: Kind; progress: number; id: string }) {

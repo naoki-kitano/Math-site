@@ -58,7 +58,7 @@
 .targeted-review>.repair-card>h3{font-family:var(--serif)}.targeted-review>.question{margin:20px 0}
 .targeted-review .button,.diagnostic-sequence .button{white-space:normal;max-width:100%;line-height:1.7}
 .diagnostic-sequence>.text-link{margin-top:18px;text-align:left}
-@media(max-width:600px){.review-guide{padding:16px}.review-guide .button{white-space:normal;line-height:1.6}.repair-exercise{padding:14px}.review-pagination{gap:12px}}
+@media(max-width:600px){.question-help>.review-guide{padding-inline:0;border-inline:0;border-radius:0;background:transparent}.review-guide{padding:16px}.review-guide .button{white-space:normal;line-height:1.6}.repair-exercise{padding:14px}.review-pagination{gap:12px}}
 
 /* Mathematical motion: same palette and typography as the existing lessons. */
 .walkthrough-cue{font-size:.9rem;color:var(--muted);margin:18px 0 8px}.walkthrough-actions{margin-top:14px}.example-walkthrough>.supplement{margin-top:18px}
@@ -186,3 +186,17 @@
 .m3-squeeze-band {transition: x .8s ease-in-out, y .8s ease-in-out, width .8s ease-in-out, height .8s ease-in-out}
 .m3-limit-structure[data-reduce="true"] * {transition: none}
 @media (prefers-reduced-motion: reduce) {.m3-limit-structure * {transition: none}}
+
+/* Positioned HTML inside foreignObject can paint outside the SVG coordinate
+   system in WebKit. KaTeX also emits MathML, which moves with the diagram. */
+@supports (math-style: normal) {
+  foreignObject .katex-html {display: none}
+  foreignObject .katex .katex-mathml {
+    position: static;
+    display: inline;
+    clip: auto;
+    width: auto;
+    height: auto;
+    overflow: visible;
+  }
+}

@@ -53,7 +53,7 @@ function coordinateFigure(kind:string,stage:number):Math1TrigPlaneProps{
 }
 function spaceFigure(stage:number,height=12):Math1TrigPlaneProps{
  if(stage===1)return{title:'底面の直角三角形 ABC',points:[{x:0,y:0,label:'A'},{x:3,y:0,label:'B'},{x:3,y:4,label:'C'}],edges:[{a:0,b:1,label:'3'},{a:1,b:2,label:'4'},{a:0,b:2,label:'AC=5',color:teal,dx:-28,dy:0}],right:[[0,1,2]]};
- if(stage>=2)return{title:'共通の辺 AC を含む断面 ACG',points:[{x:0,y:0,label:stage===3?m`A\ (\theta)`:'A',dx:0,dy:24},{x:5,y:0,label:'C'},{x:5,y:height,label:'G'}],edges:[{a:0,b:1,label:'AC=5',color:teal,dy:34},{a:1,b:2,label:String(height)},{a:0,b:2,label:stage===2?'AG':'AG',dx:-23,dy:-2}],right:[[0,1,2]],note:m`$CG\perp AC$。この図は断面 $ACG$ の平面図です。`};
+ if(stage>=2)return{title:'共通の辺 AC を含む断面 ACG',points:[{x:0,y:0,label:stage===3?m`A\ (\theta)`:'A',dx:-22,dy:14},{x:5,y:0,label:'C'},{x:5,y:height,label:'G'}],edges:[{a:0,b:1,label:'AC=5',color:teal,dy:34},{a:1,b:2,label:String(height)},{a:0,b:2,label:stage===2?'AG':'AG',dx:-23,dy:-2}],right:[[0,1,2]],note:m`$CG\perp AC$。この図は断面 $ACG$ の平面図です。`};
  return{title:'直方体の見取図',points:[{x:0,y:0,label:'A'},{x:4,y:0,label:'B'},{x:6,y:1.5,label:'C',dx:17,dy:8},{x:2,y:1.5,label:'D',dx:-13,dy:0},{x:0,y:5,label:'E'},{x:4,y:5,label:'F',dx:-4,dy:-17},{x:6,y:6.5,label:'G'},{x:2,y:6.5,label:'H'}],edges:[{a:0,b:1,label:'3'},{a:1,b:2,label:'4',dx:17,dy:12},{a:2,b:3,dash:true},{a:3,b:0,dash:true},{a:0,b:4},{a:1,b:5},{a:2,b:6,label:String(height)},{a:3,b:7,dash:true},{a:4,b:5},{a:5,b:6},{a:6,b:7},{a:7,b:4},{a:0,b:2,color:teal,dash:true},{a:0,b:6,dash:true}],note:'立体の見取図です。画面上の角度・縮尺は実際と異なります。'};
 }
 export function Math1TrigSpaceDiagram({stage,height=12}:{stage:number;height?:number}){return <Math1TrigPlane {...spaceFigure(stage,height)}/>}

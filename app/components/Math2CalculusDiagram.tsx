@@ -11,9 +11,9 @@ function plot(x0:number,x1:number,y0:number,y1:number):Plot{
 function Label({x,y,tex,width=70}:{x:number;y:number;tex:string;width?:number}){
  return <foreignObject x={x-width/2} y={y-19} width={width} height="45" aria-hidden="true"><div className="geometry-math"><Formula tex={tex}/></div></foreignObject>;
 }
-function Axes({p,xTicks,yTicks}:{p:Plot;xTicks:number[];yTicks:number[]}){
+function Axes({p,xTicks,yTicks,above=[]}:{p:Plot;xTicks:number[];yTicks:number[];above?:number[]}){
  return <g><path d={`M30 ${p.y(0)}H250 M${p.x(0)} 22V191`} fill="none" stroke="#7e91a3"/>
-  {xTicks.map(v=><g key={v}><path d={`M${p.x(v)} ${p.y(0)-3}v6`} stroke="#7e91a3"/><Label x={p.x(v)} y={p.y(0)+20} tex={String(v)} width={36}/></g>)}
+  {xTicks.map(v=><g key={v}><path d={`M${p.x(v)} ${p.y(0)-3}v6`} stroke="#7e91a3"/><Label x={p.x(v)} y={p.y(0)+(above.includes(v)?-16:20)} tex={String(v)} width={36}/></g>)}
   {yTicks.filter(v=>v!==0).map(v=><g key={v}><path d={`M${p.x(0)-3} ${p.y(v)}h6`} stroke="#7e91a3"/><Label x={p.x(0)-19} y={p.y(v)} tex={String(v)} width={35}/></g>)}
   <Label x={261} y={p.y(0)} tex="x" width={30}/><Label x={p.x(0)} y={20} tex="y" width={30}/>
  </g>;
@@ -94,8 +94,8 @@ function Area({stage,height=false}:{stage:number;height?:boolean}){
  const tri=(values:[number,number][])=>values.map(([x,y])=>`${p.x(x)},${p.y(y)}`).join(' ');
  return <Svg label={height?'左の区間では上が軸の0、下がx。縦の高さは0からxを引く。':stage===0?'左の三角形は負の二分の一、右は正の二分の一として数える。':'同じ左右の三角形を、面積ではどちらも正の二分の一として数える。'}>
   <polygon points={tri([[-1,-1],[-1,0],[0,0]])} fill={ochre} opacity=".15"/><polygon points={tri([[0,0],[1,0],[1,1]])} fill={teal} opacity=".15"/>
-  <Axes p={p} xTicks={[-1,1]} yTicks={[-1,1]}/><path d={p.path(x=>x,-1.2,1.2)} stroke={navy} fill="none" strokeWidth="2"/>
-  {height?<><path d={`M${p.x(-.65)} ${p.y(-.65)}V${p.y(0)}`} stroke={teal} strokeWidth="4"/><Label x={p.x(-.65)-10} y={p.y(0)-19} tex="0" width={40}/><Label x={p.x(-.65)} y={p.y(-.65)+22} tex="x" width={40}/><Label x={205} y={195} tex="0-x=-x" width={130}/></>:<><Label x={63} y={140} tex={m`\color{#936114}{${stage===0?'-':''}\dfrac12}`} width={65}/><Label x={212} y={68} tex={m`\color{#176c82}{\dfrac12}`} width={65}/></>}
+  <Axes p={p} xTicks={[-1,1]} yTicks={[-1,1]} above={[-1]}/><path d={p.path(x=>x,-1.2,1.2)} stroke={navy} fill="none" strokeWidth="2"/>
+  {height?<><path d={`M${p.x(-.65)} ${p.y(-.65)}V${p.y(0)}`} stroke={teal} strokeWidth="4"/><Label x={p.x(-.65)-10} y={p.y(0)-19} tex="0" width={40}/><Label x={p.x(-.65)} y={p.y(-.65)+22} tex="x" width={40}/><Label x={205} y={195} tex="0-x=-x" width={130}/></>:<><Label x={p.x(-.88)} y={p.y(-.34)} tex={m`\color{#936114}{${stage===0?'-':''}\dfrac12}`} width={65}/><Label x={p.x(.86)} y={p.y(.4)} tex={m`\color{#176c82}{\dfrac12}`} width={65}/></>}
  </Svg>;
 }
 function Between({stage}:{stage:number}){

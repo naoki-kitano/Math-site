@@ -46,9 +46,10 @@ function Digits({decimal}:{decimal:boolean}){
   <Formula tex={decimal?m`0.0001\le q<0.001`:m`100\le N<1000`} display/>
  </div>;
 }
+const logPowerTransfer={source:m`{\color{#936114}{2}}\log_3 6`,target:m`=\log_3(6^{\color{#936114}{2}})`,parts:[{tex:"2",color:ochre}]};
 export function LogPowerMatch(){
  return <div className="m2-explog-structure" role="group" aria-label="係数2が真数6全体の指数2に対応する">
-  <FormulaTransfer motion={{source:m`{\color{#936114}{2}}\log_3 6`,target:m`=\log_3(6^{\color{#936114}{2}})`,parts:[{tex:"2",color:ochre}]}} reduce={false}/>
+  <FormulaTransfer motion={logPowerTransfer} reduce={false}/>
   <p><MathText text={m`係数 $2$ は、真数 $6$ 全体を二乗する指数になります。`}/></p>
  </div>;
 }

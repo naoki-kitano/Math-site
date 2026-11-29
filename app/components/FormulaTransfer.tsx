@@ -1,59 +1,151 @@
 "use client";
-import {useEffect,useId,useRef,useState} from "react";
+import {memo,useId,useLayoutEffect,useRef,useState} from "react";
 import {Formula} from "./MathText";
-export type Transfer={source:string;target:string;template?:string;parts:{tex:string;color:string;sourceEdge?:"left"|"right";targetEdge?:"left"|"right"}[]};
-type Track={tex:string;color:string;sx:number;sy:number;tx:number;ty:number;from:number;to:number;sh:number;th:number;path:string};
-/** Measure typeset symbols so arrows follow the actual glyphs, at every width. */
+
+type Part={tex:string;color:string;sourceEdge?:"left"|"right";targetEdge?:"left"|"right"};
+export type Transfer={source:string;target:string;template?:string;parts:Part[]};
+type Box={left:number;right:number;top:number;bottom:number};
+type Layout={width:number;height:number;arrows:{path:string;color:string}[]};
+// Keep the measured KaTeX nodes when rendering the arrow overlay.
+const Typeset=memo(Formula);
+
+function coloredTerms(container:Element,color:string) {
+  const channels=color.slice(1).match(/../g)!.map(value=>parseInt(value,16));
+  const rgb="rgb("+channels.join(", ")+")";
+  return Array.from(container.querySelectorAll<HTMLElement>(".katex-html [style]")).filter(node=>node.style.color===rgb);
+}
+
+function bounds(nodes:HTMLElement[]):Box {
+  const boxes=nodes.map(node=>node.getBoundingClientRect());
+  return {left:Math.min(...boxes.map(r=>r.left)),right:Math.max(...boxes.map(r=>r.right)),
+    top:Math.min(...boxes.map(r=>r.top)),bottom:Math.max(...boxes.map(r=>r.bottom))};
+}
+
+function arrowPath(source:Box,target:Box,origin:Box,part:Part) {
+  const ax=(part.sourceEdge?(part.sourceEdge==="left"?source.left-6:source.right+6):(source.left+source.right)/2)-origin.left;
+  const ay=(part.sourceEdge?(source.top+source.bottom)/2:source.bottom+7)-origin.top;
+  const bx=(part.targetEdge?(part.targetEdge==="left"?target.left-9:target.right+9):(target.left+target.right)/2)-origin.left;
+  const by=(part.targetEdge?(target.top+target.bottom)/2:target.top-10)-origin.top;
+  if(!part.sourceEdge&&!part.targetEdge)return `M${ax} ${ay} L${bx} ${by}`;
+  const cx=part.sourceEdge?ax+(part.sourceEdge==="left"?-28:28):ax;
+  const dx=part.targetEdge?bx+(part.targetEdge==="left"?-28:28):bx;
+  return `M${ax} ${ay} C${cx} ${part.sourceEdge?ay:(ay+by)/2},${dx} ${part.targetEdge?by:(ay+by)/2},${bx} ${by}`;
+}
+
+// Align the typeset term itself. Fractions, powers and subscripts occupy different
+// parts of the line box, even when their surrounding font sizes match.
+function align(copy:Box,origin:Box,slot:Box) {
+  const scaleX=(slot.right-slot.left)/(copy.right-copy.left),scaleY=(slot.bottom-slot.top)/(copy.bottom-copy.top);
+  const x=slot.left-origin.left-(copy.left-origin.left)*scaleX;
+  const y=slot.top-origin.top-(copy.top-origin.top)*scaleY;
+  return `translate(${x}px,${y}px) scale(${scaleX},${scaleY})`;
+}
+
 export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:boolean}){
- const root=useRef<HTMLDivElement>(null),source=useRef<HTMLDivElement>(null),target=useRef<HTMLDivElement>(null);
- const id=useId().replaceAll(":","");
- const [settled,setSettled]=useState(false);
- const [layout,setLayout]=useState<{width:number;height:number;tracks:Track[]}|null>(null);
- useEffect(()=>{
-  const el=root.current;if(!el)return;
-  let cancelled=false,frame=0;
-  const bounds=(container:HTMLElement,color:string)=>{
-   const rgb=`rgb(${parseInt(color.slice(1,3),16)}, ${parseInt(color.slice(3,5),16)}, ${parseInt(color.slice(5,7),16)})`;
-   const nodes=[...container.querySelectorAll<HTMLElement>('.katex-html [style]')].filter(n=>n.style.color===rgb);
-   if(!nodes.length)return null;
-   const rects=nodes.map(n=>n.getBoundingClientRect());
-   return {left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom))};
-  };
-  const measure=()=>{
-   if(cancelled||!source.current||!target.current)return;
-   const box=el.getBoundingClientRect(),tracks:Track[]=[];
-   if(!box.width||!box.height)return;
-   for(const part of motion.parts){const s=bounds(source.current,part.color),t=bounds(target.current,part.color);if(!s||!t)continue;
-    const sx=(s.left+s.right)/2-box.left,sy=(s.top+s.bottom)/2-box.top,tx=(t.left+t.right)/2-box.left,ty=(t.top+t.bottom)/2-box.top;
-    const ax=part.sourceEdge?(part.sourceEdge==='left'?s.left-box.left-6:s.right-box.left+6):sx,ay=part.sourceEdge?sy:s.bottom-box.top+7;
-    const bx=part.targetEdge?(part.targetEdge==='left'?t.left-box.left-9:t.right-box.left+9):tx,by=part.targetEdge?ty:t.top-box.top-10;
-    const path=part.sourceEdge||part.targetEdge?`M${ax} ${ay} C${part.sourceEdge?ax+(part.sourceEdge==='left'?-28:28):ax} ${part.sourceEdge?ay:(ay+by)/2},${part.targetEdge?bx+(part.targetEdge==='left'?-28:28):bx} ${part.targetEdge?by:(ay+by)/2},${bx} ${by}`:`M${ax} ${ay} L${bx} ${by}`;
-    tracks.push({...part,path,sx:(s.left+s.right)/2-box.left,sy:(s.top+s.bottom)/2-box.top,tx:(t.left+t.right)/2-box.left,ty:(t.top+t.bottom)/2-box.top,from:s.bottom-box.top+7,to:t.top-box.top-10,sh:s.bottom-s.top,th:t.bottom-t.top});
-   }
-   setLayout({width:box.width,height:box.height,tracks});
-  };
-  const observer=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure);});observer.observe(el);
-  void document.fonts.ready.then(measure);
-  return()=>{cancelled=true;observer.disconnect();cancelAnimationFrame(frame);};
- },[motion]);
- useEffect(()=>{
-  if(!layout)return;
-  if(reduce||window.matchMedia('(prefers-reduced-motion: reduce)').matches){const frame=requestAnimationFrame(()=>setSettled(true));return()=>cancelAnimationFrame(frame);}
-  const animations=[...root.current!.querySelectorAll<HTMLElement>('.formula-flight')].map((el,i)=>{
-   const p=layout.tracks[i],height=el.querySelector('.katex-html')!.getBoundingClientRect().height;return el.animate([{transform:`translate(${p.sx}px,${p.sy}px) scale(${p.sh/height})`,opacity:1},{transform:`translate(${p.tx}px,${p.ty}px) scale(${p.th/height})`,opacity:1},{transform:`translate(${p.tx}px,${p.ty}px) scale(${p.th/height})`,opacity:0}],{duration:900,easing:'ease-in-out'});
-  });
-  if(motion.template){
-   const result=root.current!.querySelector('.transfer-result')!,template=root.current!.querySelector('.transfer-template')!;
-   animations.push(result.animate([{opacity:0,offset:0},{opacity:0,offset:.8},{opacity:1,offset:1}],{duration:900}),template.animate([{opacity:1,offset:0},{opacity:1,offset:.8},{opacity:0,offset:1}],{duration:900}));
-  }
-  let active=true;void Promise.all(animations.map(a=>a.finished)).then(()=>{if(active)setSettled(true);}).catch(()=>{});
-  return()=>{active=false;animations.forEach(a=>a.cancel());};
- },[layout,reduce,motion.template]);
- return <div ref={root} className={`formula-transfer ${motion.template?"has-template":""} ${settled||reduce?"is-settled":""}`}>
-  <div ref={source} className="transfer-source"><Formula tex={motion.source} display/></div>
-  <div className="transfer-target"><div ref={target} className="transfer-result"><Formula tex={motion.target} display/></div>{motion.template&&<div className="transfer-template" aria-hidden="true"><Formula tex={motion.template} display/></div>}</div>
-  {layout&&<div className="transfer-overlay" aria-hidden="true"><svg className="transfer-arrows" width="100%" height="100%" viewBox={`0 0 ${layout.width} ${layout.height}`} preserveAspectRatio="none" focusable="false">
-   {layout.tracks.map((p,i)=><g key={i}><defs><marker id={`${id}-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke={p.color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></marker></defs><path d={p.path} fill="none" stroke={p.color} strokeWidth="1.5" markerEnd={`url(#${id}-${i})`}/></g>)}
-  </svg>{layout.tracks.map((p,i)=><div key={i} className="formula-flight"><div><Formula tex={p.tex}/></div></div>)}</div>}
- </div>;
+  const root=useRef<HTMLDivElement>(null),played=useRef(false);
+  const id=useId().replaceAll(":","");
+  const [settled,setSettled]=useState(false);
+  const [layout,setLayout]=useState<Layout|null>(null);
+
+  useLayoutEffect(()=>{
+    const scene=root.current;
+    if(!scene)return;
+    const source=scene.querySelector<HTMLElement>(".transfer-source")!,target=scene.querySelector<HTMLElement>(".transfer-result")!;
+    const template=scene.querySelector<HTMLElement>(".transfer-template");
+    const copies=scene.querySelectorAll<HTMLElement>(".formula-flight");
+    const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hidden=new Set<HTMLElement>();
+    let animations:Animation[]=[],active=true,width=0,height=0,lastGeometry="";
+    function clear(){
+      animations.forEach(animation=>animation.cancel());animations=[];
+      hidden.forEach(node=>node.style.removeProperty("visibility"));hidden.clear();
+    }
+    function finish(){
+      clear();setSettled(true);
+    }
+    function measure(){
+      if(!active||!scene)return;
+      const origin=scene.getBoundingClientRect();
+      if(!origin.width||!origin.height)return;
+      width=origin.width;height=origin.height;
+      const slots=motion.parts.flatMap((part,i)=>{
+        const src=coloredTerms(source,part.color),dst=coloredTerms(target,part.color);
+        return src.length&&dst.length?[{part,copy:copies[i],dst,start:bounds(src),end:bounds(dst)}]:[];
+      });
+      // A font used elsewhere on the page can finish after this formula is ready.
+      const geometry=[width,height,...slots.flatMap(({start,end})=>[start,end].flatMap(box=>
+        [box.left-origin.left,box.top-origin.top,box.right-origin.left,box.bottom-origin.top]))].map(n=>n.toFixed(2)).join(",");
+      if(geometry===lastGeometry)return;
+      lastGeometry=geometry;
+      clear();
+      const animate=!played.current&&!reduce&&!preference.matches;
+      const arrows:Layout["arrows"]=[];
+      const flights:{copy:HTMLElement;from:string;to:string;sx:number;tx:number}[]=[];
+      for(const {part,copy,dst,start,end} of slots){
+        arrows.push({path:arrowPath(start,end,origin,part),color:part.color});
+        if(!animate)continue;
+        const terms=coloredTerms(copy,part.color);
+        if(!terms.length)continue;
+        const home=copy.getBoundingClientRect(),ink=bounds(terms);
+        if(ink.bottom<=ink.top||ink.right<=ink.left)continue;
+        for(const node of dst){node.style.visibility="hidden";hidden.add(node);}
+        flights.push({copy,from:align(ink,home,start),to:align(ink,home,end),sx:start.left+start.right,tx:end.left+end.right});
+      }
+      setLayout({width,height,arrows});
+      played.current=true;
+      if(!flights.length){finish();return;}
+      // When two terms exchange places, let them cross the center at different times.
+      const crossing=flights.some((a,i)=>flights.slice(i+1).some(b=>(a.sx-b.sx)*(a.tx-b.tx)<0));
+      for(const [i,flight] of flights.entries()){
+        const delay=crossing ? .4*i/(flights.length-1) : 0;
+        const arrival=crossing?delay+.6:1;
+        animations.push(flight.copy.animate([
+          {transform:flight.from,opacity:delay?0:1,offset:0},
+          {transform:flight.from,opacity:1,offset:delay,easing:"ease-in-out"},
+          {transform:flight.to,opacity:1,offset:arrival},
+          {transform:flight.to,opacity:1,offset:1},
+        ],{duration:900}));
+      }
+      if(template){
+        const fadeStart=crossing ? .34 : .55,fadeEnd=crossing ? .48 : .7;
+        // Keep the surrounding equation visible; only the receiving terms are empty.
+        for(const [node,from,to] of [[template,1,0],[target,0,1]] as const){
+          animations.push(node.animate([
+            {opacity:from,offset:0},{opacity:from,offset:fadeStart},{opacity:to,offset:fadeEnd},{opacity:to,offset:1},
+          ],{duration:900,fill:"forwards"}));
+        }
+      }
+      void Promise.all(animations.map(a=>a.finished)).then(()=>{if(active)finish();}).catch(()=>{});
+    }
+    const observer=new ResizeObserver(()=>{
+      const box=scene.getBoundingClientRect();
+      if(box.width!==width||box.height!==height)measure();
+    });
+    void document.fonts.ready.then(()=>{
+      if(!active)return;
+      measure();observer.observe(scene);
+      document.fonts.addEventListener("loadingdone",measure);
+    });
+    if(preference.addEventListener)preference.addEventListener("change",finish);
+    else preference.addListener(finish);
+    return ()=>{
+      active=false;observer.disconnect();clear();
+      document.fonts.removeEventListener("loadingdone",measure);
+      if(preference.removeEventListener)preference.removeEventListener("change",finish);
+      else preference.removeListener(finish);
+    };
+  },[motion,reduce]);
+
+  return <div ref={root} className={`formula-transfer ${motion.template?"has-template":""} ${settled||reduce?"is-settled":""}`}>
+    <div className="transfer-source"><Typeset tex={motion.source} display/></div>
+    <div className="transfer-target"><div className="transfer-result"><Typeset tex={motion.target} display/></div>
+      {motion.template&&<div className="transfer-template" aria-hidden="true"><Typeset tex={motion.template} display/></div>}
+    </div>
+    <div className="transfer-overlay" aria-hidden="true">
+      {layout&&<svg className="transfer-arrows" width="100%" height="100%" viewBox={`0 0 ${layout.width} ${layout.height}`} preserveAspectRatio="none" focusable="false">
+        {layout.arrows.map(({path,color},i)=><g key={i}><defs><marker id={`${id}-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></marker></defs><path d={path} fill="none" stroke={color} strokeWidth="1.5" markerEnd={`url(#${id}-${i})`}/></g>)}
+      </svg>}
+      {motion.parts.map((part,i)=><span key={i} className="formula-flight" style={{transformOrigin:"0 0"}}><Typeset tex={`\\displaystyle\\textcolor{${part.color}}{${part.tex}}`}/></span>)}
+    </div>
+  </div>;
 }

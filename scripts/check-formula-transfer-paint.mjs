@@ -1,0 +1,171 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {loadContent} from './content-module.mjs';
+
+const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url);
+const engine=process.env.MATHCANVAS_ENGINE??'chromium';
+const executablePath=process.env.MATHCANVAS_BROWSER??(engine==='chromium'?'/usr/bin/chromium':undefined);
+const browser=await require('playwright')[engine].launch({executablePath});
+const {formulaCorrespondence}=await loadContent('formula-correspondence');
+const filter=process.env.MATHCANVAS_SLUGS?.split(',');
+const base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000';
+const url=(slug,hash)=>base+'/learn/'+slug+(process.env.MATHCANVAS_STATIC==='1'?'.html':'')+'#'+hash;
+const output=process.env.MATHCANVAS_SCREENSHOTS;
+if(output)await mkdir(output,{recursive:true});
+const issues=[];
+let scenes=0,tracks=0;
+
+// Reading the PNG independently catches WebKit painting a correctly measured box elsewhere.
+async function inspect(scene,colors,fraction) {
+  await scene.evaluate((root,t)=>{
+    for(const animation of root.getAnimations({subtree:true})){
+      animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*t;
+    }
+  },fraction);
+  const shot=await scene.screenshot({scale:'css'});
+  const isolate=fraction===(colors.length>1 ? .5 : .26);
+  const stationary=isolate?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}'}):null;
+  const errors=await scene.evaluate(async(root,{colors,png,background,fraction})=>{
+    const canvas=document.createElement('canvas');
+    async function decode(base64){
+      const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();
+      canvas.width=image.width;canvas.height=image.height;
+      const context=canvas.getContext('2d');context.drawImage(image,0,0);
+      return context.getImageData(0,0,canvas.width,canvas.height).data;
+    }
+    const pixels=await decode(png),stationary=background?await decode(background):null;
+    const origin=root.getBoundingClientRect();
+    const errors=[];
+    const colored=(where,rgb)=>{
+      const nodes=[...where.querySelectorAll('.katex-html [style]')].filter(n=>n.style.color===rgb);
+      if(!nodes.length)return null;
+      const rects=nodes.map(n=>n.getBoundingClientRect());
+      return {left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom))};
+    };
+    function hasInk(box,rgb,tolerance=50,isolated=false){
+      for(let y=Math.max(0,Math.floor(box.top-origin.top)-1);y<Math.min(canvas.height,Math.ceil(box.bottom-origin.top)+1);y++){
+        for(let x=Math.max(0,Math.floor(box.left-origin.left)-1);x<Math.min(canvas.width,Math.ceil(box.right-origin.left)+1);x++){
+          const i=(y*canvas.width+x)*4;
+          if(rgb.every((channel,k)=>Math.abs(channel-pixels[i+k])<tolerance)&&
+            (!isolated||rgb.some((_,k)=>Math.abs(pixels[i+k]-stationary[i+k])>20)))return true;
+        }
+      }
+      return false;
+    }
+    const source=root.querySelector('.transfer-source'),target=root.querySelector('.transfer-result');
+    const flights=[...root.querySelectorAll('.formula-flight')],arrows=[...root.querySelectorAll('.transfer-arrows g > path')];
+    const flightBoxes=[];
+    if(colors.length!==arrows.length||colors.length!==flights.length)return ['Missing arrow or moving copy'];
+    for(const [i,color] of colors.entries()){
+      const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)),css='rgb('+rgb.join(', ')+')';
+      const s=colored(source,css),t=colored(target,css),flight=flights[i],arrow=arrows[i];
+      if(!s||!t){errors.push(color+' missing colored source/destination');continue;}
+      const close=(a,b)=>Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)<2.5;
+      if(!hasInk(s,rgb))errors.push(color+' missing painted source');
+      if(fraction<1){
+        const ink=colored(flight,css);
+        if(!ink){errors.push(color+' missing matching color on moving symbol');continue;}
+        flightBoxes.push(ink);
+        if(!hasInk(ink,rgb))errors.push(color+' missing paint at moving glyph');
+        if(stationary&&!close(ink,s)&&!close(ink,t)&&!hasInk(ink,rgb,60,true))errors.push(color+' missing moving ink against stationary comparison');
+        if(fraction>.98&&!hasInk(t,rgb))errors.push(color+' moving term not painted in receiving slot');
+        const destination=[...target.querySelectorAll('.katex-html [style]')].find(node=>node.style.color===css);
+        const template=root.querySelector('.transfer-template');
+        if(destination.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' duplicate destination during transfer');
+        if(template&&fraction>.75&&template.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' placeholder still visible on arrival');
+        if(template&&fraction>.75&&!target.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' surrounding equation disappeared on arrival');
+        const animation=flight.getAnimations()[0];const duration=Number(animation.effect.getTiming().duration);
+        const centerAt=progress=>{animation.currentTime=duration*progress;return colored(flight,css);};
+        const from=centerAt(0),to=centerAt(.9999);animation.currentTime=duration*fraction;
+        if(!close(from,s)||!close(to,t))errors.push(color+' displaced flight endpoint');
+      }else if(!hasInk(t,rgb))errors.push(color+' missing painted destination');
+      const transform=arrow.getScreenCTM();
+      const edgeDistance=(point,box)=>Math.hypot(Math.max(box.left-point.x,0,point.x-box.right),Math.max(box.top-point.y,0,point.y-box.bottom));
+      for(const [f,box] of [[0,s],[1,t]]){
+        const p=arrow.getPointAtLength(arrow.getTotalLength()*f).matrixTransform(transform);
+        const gap=edgeDistance(p,box);
+        if(gap<4||gap>12)errors.push(color+' connector detached from its term');
+      }
+      for(const f of [.12,.4,.75,.98]){
+        const p=arrow.getPointAtLength(arrow.getTotalLength()*f).matrixTransform(transform);
+        if(!hasInk({left:p.x-1,right:p.x+1,top:p.y-1,bottom:p.y+1},rgb,75)){
+          errors.push(color+' unpainted connector at '+f);break;
+        }
+      }
+    }
+    for(const [i,a] of flightBoxes.entries())for(const b of flightBoxes.slice(i+1)){
+      const dx=Math.min(a.right,b.right)-Math.max(a.left,b.left),dy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+      if(dx>2&&dy>2)errors.push('moving terms overlap');
+    }
+    return errors;
+  },{colors,png:shot.toString('base64'),background:stationary?.toString('base64'),fraction});
+  return {errors,shot};
+}
+
+try{
+  for(const width of (process.env.MATHCANVAS_WIDTHS??'320,390').split(',').map(Number)){
+    const page=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:engine==='webkit',hasTouch:engine==='webkit',reducedMotion:'no-preference'});
+    // Pause the real effect on creation, including the stage already open at navigation.
+    await page.addInitScript(theme=>{
+      localStorage.setItem('mathcanvas.appearance.v1',theme);
+      const animate=Element.prototype.animate;
+      Element.prototype.animate=function(...args){
+        const effect=animate.apply(this,args);
+        if(this.closest('.formula-transfer'))effect.pause();
+        return effect;
+      };
+    },process.env.MATHCANVAS_THEME??(width===390?'warm':'cool'));
+    async function inspectScene(scene,colors,label){
+      await scene.waitFor();await scene.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      try{
+        await page.waitForFunction(node=>node.querySelector('.formula-flight')?.getAnimations().length,await scene.elementHandle(),{timeout:10000});
+      }catch{issues.push({width,label,errors:['expected active transfer']});return;}
+      for(const t of (colors.length>1?[.26,.5,.8,.999,1]:[.26,.8,.999,1])){
+        if(t===1)await scene.evaluate(async root=>{
+          root.getAnimations({subtree:true}).forEach(animation=>animation.finish());
+          await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+        });
+        const {errors,shot}=await inspect(scene,colors,t);
+        if(errors.length){issues.push({width,label,t,errors});console.warn(JSON.stringify(issues.at(-1)));}
+        if(output)await writeFile(output+'/'+label+'-'+width+'-'+t+'.png',shot);
+      }
+      scenes++;tracks+=colors.length;
+    }
+    for(const [slug,{steps}] of Object.entries(formulaCorrespondence)){
+      if(!steps.some(s=>s.motion)||(filter&&!filter.includes(slug)))continue;
+      await page.goto(url(slug,'basics'),{waitUntil:'domcontentloaded'});
+      const panel=page.locator('[data-formula-lesson]');await panel.waitFor();
+      await page.waitForFunction(()=>{const button=document.querySelector('[data-formula-lesson] button');return button&&Object.keys(button).some(k=>k.startsWith('__reactProps$'));});
+      await page.evaluate(()=>document.fonts.ready);
+      for(const [stage,step] of steps.entries()){
+        if(stage)await panel.getByRole('button',{name:'次へ',exact:true}).click();
+        if(step.motion){
+          const scene=panel.locator('.formula-transfer');
+          await inspectScene(scene,step.motion.parts.map(p=>p.color),slug+'-'+stage);
+          const reduce=panel.getByLabel('動きを減らす');
+          await reduce.evaluate(input=>input.click());
+          assert.ok(await scene.evaluate(el=>!el.getAnimations({subtree:true}).length&&el.querySelector('.transfer-result').checkVisibility({checkOpacity:true})),slug+' reduced motion shows the completed formula');
+          await reduce.evaluate(input=>input.click());
+        }
+      }
+    }
+    if(!filter||filter.includes('logarithm-laws')){
+      await page.goto(url('logarithm-laws','example-2'),{waitUntil:'networkidle'});
+      const example=page.locator('[data-task-pane="example-1"]:visible');
+      const scene=example.locator('.formula-transfer');
+      const openExample=async()=>{
+        for(let i=0;i<4&&!await scene.isVisible();i++)await example.getByRole('button',{name:'次へ',exact:true}).click();
+        await scene.waitFor();
+      };
+      await openExample();
+      await inspectScene(scene,['#936114'],'logarithm-laws-example-2');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.reload({waitUntil:'networkidle'});
+      await openExample();
+      assert.ok(await scene.evaluate(el=>!el.getAnimations({subtree:true}).length&&el.querySelector('.transfer-result').checkVisibility({checkOpacity:true})),'example with system reduced motion');
+    }
+    await page.close();
+  }
+  console.log(JSON.stringify({scenes,tracks,issues}));assert.equal(issues.length,0);
+}finally{await browser.close();}
