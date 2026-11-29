@@ -40,7 +40,7 @@ export const math3FormulaCorrespondence:Record<string,FormulaLesson>={
  'm3-definite-substitution':{
   title:'式と一緒に、積分の両端も変える',goal:'置換した変数で上下端を求めます。',check:m`この例では $0\le x\le1$、$t=x^2+1$、$dt=2x\,dx$ です。`,steps:[
    {label:'置換する',text:m`$\int_0^1 2x\sqrt{x^2+1}\,dx$ では、根号内の微分が外の $2x$ と一致します。$t=x^2+1$ と置きます。`,formulas:[m`\sqrt{x^2+1}=\sqrt t,\quad 2x\,dx=dt`]},
-   {label:'両端の対応',text:m`下端 $x=0$ は $t=1$、上端 $x=1$ は $t=2$。それぞれ同じ役割の位置に入れます。`,formulas:[],motion:{source:m`x=0\longmapsto t={\color{#936114}{1}},\quad x=1\longmapsto t={\color{#176c82}{2}}`,target:m`\int_{{\color{#936114}{1}}}^{{\color{#176c82}{2}}}\sqrt t\,dt`,parts:[{tex:m`\color{#936114}{1}`,color:'#936114',targetEdge:'left'},{tex:m`\color{#176c82}{2}`,color:'#176c82',targetEdge:'right'}]}},
+   {label:'両端の対応',text:m`下端 $x=0$ は $t=1$、上端 $x=1$ は $t=2$。それぞれ同じ役割の位置に入れます。`,formulas:[],motion:{source:m`\begin{gathered}x=0\\[-.15em]\downarrow\\[-.15em]t={\color{#936114}{1}}\end{gathered}\qquad\qquad\begin{gathered}x=1\\[-.15em]\downarrow\\[-.15em]t={\color{#176c82}{2}}\end{gathered}`,target:m`\int\limits_{{\color{#936114}{1}}}^{{\color{#176c82}{2}}}\sqrt t\,dt`,parts:[{tex:m`\color{#936114}{1}`,color:'#936114',targetEdge:'left'},{tex:m`\color{#176c82}{2}`,color:'#176c82'}]}},
    {label:'新しい変数で計算',text:'式も両端も同じ変数で表せたので、原始関数に両端を代入します。',formulas:[m`\left[\dfrac23t^{\frac32}\right]_1^2`,m`=\dfrac23(2\sqrt2-1)`]}
   ]
  },

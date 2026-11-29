@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+
+const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url);
+const engine=process.env.MATHCANVAS_ENGINE??"webkit";
+const browser=await require("playwright")[engine].launch({
+  headless:true,
+  executablePath:process.env.MATHCANVAS_BROWSER,
+});
+const base=process.env.MATHCANVAS_CHECK_URL??"http://localhost:3000";
+const suffix=process.env.MATHCANVAS_STATIC==="1"?".html":"";
+const routes=[
+  ["jr-signed-add","examples"],["m1-special-angles","basics"],
+  ["ma-circular-permutation","basics"],["trig-unit-circle","basics"],
+  ["mb-normal-distribution","basics"],["m3-derivative-meaning","basics"],
+  ["mc-vector-components","examples"],
+];
+
+// Compare the same frame with each label black and then red. This locates its
+// painted ink even if the engine reports correct positions for misplaced text.
+async function checkFigure(figure,context) {
+  await figure.evaluate(svg=>svg.scrollIntoView({block:"center",behavior:"instant"}));
+  const page=figure.page();
+  await page.evaluate(()=>document.fonts.ready);
+  const labels=figure.locator("foreignObject");
+  const count=await labels.count();
+  assert.ok(count>0,context+" has diagram labels");
+  const screenshot=async()=>(await figure.screenshot({scale:"css"})).toString("base64");
+  const black=await screenshot();
+  const positions=new Set(count<=4?Array.from({length:count},(_,i)=>i):[0,Math.floor(count/2),count-1]);
+  let checked=0;
+  for(const i of positions){
+    const label=labels.nth(i);
+    const expected=await label.evaluate(node=>{
+      const svg=node.ownerSVGElement.getBoundingClientRect();
+      // Firefox reports a one-line rectangle for inline math. Its presentation
+      // child includes the full height of radicals, fractions and scripts.
+      const boxes=[...node.querySelectorAll(".katex-html .base,.katex-mathml math,.katex-mathml semantics > :first-child")].filter(
+        el=>el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&el.getBoundingClientRect().width
+      ).map(el=>{
+        const b=el.getBoundingClientRect();
+        return [b.left-svg.left,b.top-svg.top,b.right-svg.left,b.bottom-svg.top];
+      });
+      return {boxes,tex:[...node.querySelectorAll("[data-tex]")].map(el=>el.dataset.tex).join(" ")};
+    });
+    if(!expected.boxes.length)continue;
+    await label.evaluate(el=>el.style.setProperty("--qa-label-color","red"));
+    const red=await screenshot();
+    await label.evaluate(el=>el.style.removeProperty("--qa-label-color"));
+    const {inside,outside}=await page.evaluate(async({black,red,boxes})=>{
+      async function read(image) {
+        const img=new Image();img.src="data:image/png;base64,"+image;await img.decode();
+        const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;
+        const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);
+        return ctx.getImageData(0,0,img.width,img.height);
+      }
+      const [before,after]=await Promise.all([read(black),read(red)]);
+      let inside=0,outside=0;
+      for(let y=0;y<after.height;y++)for(let x=0;x<after.width;x++){
+        const p=(y*after.width+x)*4;
+        if(after.data[p]-before.data[p]<30)continue;
+        if(boxes.some(([l,t,r,b])=>x>=l-3&&x<=r+3&&y>=t-3&&y<=b+3))inside++;
+        else outside++;
+      }
+      return {inside,outside};
+    },{black,red,boxes:expected.boxes});
+    const desc=context+" label "+i+" ("+expected.tex+")";
+    assert.ok(inside>=2,desc+" has visible ink in its intended position");
+    assert.ok(outside<=Math.max(2,inside*.05),desc+" has ink outside its intended position");
+    checked++;
+  }
+  assert.ok(checked,context+" has painted mathematics");
+  return checked;
+}
+
+try {
+  let checked=0;
+  for(const width of [320,1100]){
+    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
+    for(const [slug,hash] of routes){
+      const url=base+"/learn/"+slug+suffix+"#"+hash;
+      await page.goto(url,{waitUntil:"networkidle"});
+      const active=page.locator(".task-pane:not([hidden])");
+      const figure=active.locator("svg:has(foreignObject):visible").first();
+      await figure.waitFor();
+      await page.addStyleTag({content:"foreignObject, foreignObject * {color:var(--qa-label-color, black)!important}"});
+      checked+=await checkFigure(figure,slug+" "+width+"px");
+      if(slug==="ma-circular-permutation"){
+        await active.getByRole("button",{name:"次へ",exact:true}).click();
+        checked+=await checkFigure(figure,slug+" after rotation "+width+"px");
+      }
+    }
+    await page.close();
+  }
+  console.log("Verified SVG label paint on "+routes.length+" lessons ("+checked+" labels).");
+}finally{await browser.close();}

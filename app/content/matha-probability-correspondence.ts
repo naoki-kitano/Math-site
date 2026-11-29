@@ -57,7 +57,7 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
  ]},
  'ma-probability-multiplication':{title:'事象の確率と、その条件での確率',goal:'与えられた二つの確率を、乗法定理へ対応させます。',check:m`$P(A)>0$。独立である必要はありません。`,steps:[
   {label:'条件付き確率から',text:'条件付き確率の式で、分母の確率を両辺に掛けます。',formulas:[m`P_A(B)=\frac{P(A\cap B)}{P(A)}`,m`P(A\cap B)=P(A)P_A(B)`]},
-  {label:'各確率の役割へ入れる',text:m`$P(A)=\frac35$、$P_A(B)=\frac12$ を、それぞれ対応する位置へ入れます。`,formulas:[],motion:{source:m`\underbrace{\color{#176c82}{\frac35}}_{P(A)}\quad\underbrace{\color{#936114}{\frac12}}_{P_A(B)}`,target:m`P(A\cap B)=\color{#176c82}{\frac35}\cdot\color{#936114}{\frac12}`,parts:[{tex:m`\color{#176c82}{\frac35}`,color:'#176c82'},{tex:m`\color{#936114}{\frac12}`,color:'#936114'}]}},
+  {label:'各確率の役割へ入れる',text:m`$P(A)=\frac35$、$P_A(B)=\frac12$ を、それぞれ対応する位置へ入れます。`,formulas:[],motion:{source:m`\overbrace{\color{#176c82}{\frac35}}^{P(A)}\quad\overbrace{\color{#936114}{\frac12}}^{P_A(B)}`,target:m`P(A\cap B)=\color{#176c82}{\frac35}\cdot\color{#936114}{\frac12}`,parts:[{tex:m`\color{#176c82}{\frac35}`,color:'#176c82'},{tex:m`\color{#936114}{\frac12}`,color:'#936114'}]}},
   {label:'積を求める',text:m`二つ目に掛けたのは、$A$ が起きたと分かったときの $B$ の確率です。`,formulas:[m`P(A\cap B)=\frac3{10}`]}
  ]},
  'ma-independent-exclusive':{title:'共通部分と、確率の変化を分けて調べる',goal:'排反と独立を別々に判断します。',check:'公平なさいころを一回投げます。',steps:[

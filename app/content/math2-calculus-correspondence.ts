@@ -9,7 +9,7 @@ export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
   title:'縦の変化を、横の変化で割る',goal:'図の二つの変化量を分数へ対応させます。',check:m`$f(x)=x^2$、始めは $a=1$、終わりは $b=3$。分子と分母を同じ順に引きます。`,
   steps:[
    {label:'横と縦の変化',text:m`$f(x)=x^2$ の $x=1$ から $3$ までを見ます。横は $3-1=2$、縦は $9-1=8$ 変わります。`,formulas:[],diagram:{kind:'m2-calculus-average',stage:0}},
-   {label:'分子と分母へ',text:'縦の変化を分子、横の変化を分母へ入れます。',formulas:[],motion:{source:m`\begin{aligned}f(3)-f(1)&=${t('8')}\\3-1&=${o('2')}\end{aligned}`,template:m`\dfrac{${t('f(3)-f(1)')}}{${o('3-1')}}`,target:m`\dfrac{${t('8')}}{${o('2')}}=4`,parts:[{tex:m`\color{#176c82}{8}`,color:teal},{tex:m`\color{#936114}{2}`,color:ochre,targetEdge:'right'}]}},
+   {label:'分子と分母へ',text:'縦の変化を分子、横の変化を分母へ入れます。',formulas:[],motion:{source:m`\mathord{3-1=${o('2')}}\qquad\mathord{f(3)-f(1)=${t('8')}}`,template:m`\dfrac{${t('f(3)-f(1)')}}{${o('3-1')}}`,target:m`\dfrac{${t('8')}}{${o('2')}}=4`,parts:[{tex:m`\color{#176c82}{8}`,color:teal},{tex:m`\color{#936114}{2}`,color:ochre,targetEdge:'left'}]}},
    {label:'二点を結ぶ傾き',text:m`横の変化 $1$ あたり、縦は平均して $4$ 変わります。二点を結ぶ直線の傾きです。`,formulas:[m`\dfrac{f(b)-f(a)}{b-a}=4`],diagram:{kind:'m2-calculus-average',stage:1}},
   ],
  },

@@ -29,24 +29,69 @@ jobs:
           MATHCANVAS_PAGES: '1'
           NEXT_PUBLIC_SITE_BASE: /Math-site
       - run: node scripts/check-pages.mjs
-      - name: Check the change-of-base animation in WebKit
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/client
+  lesson-displays:
+    name: Mobile WebKit (${{ matrix.subject }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every publish checks all entries. Manual runs also walk every teaching step.
+        subject: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["共通","中学数学","数学I","数学II","数学III","数学A","数学B","数学C"]' || '["共通"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Check the Pages build in WebKit
         env:
           MATHCANVAS_PLAYWRIGHT_PACKAGE: ${{ runner.temp }}/mathcanvas-browser/node_modules/playwright/package.json
           MATHCANVAS_CHECK_URL: http://127.0.0.1:3013/Math-site
+          MATHCANVAS_SUBJECT: ${{ matrix.subject }}
           MATHCANVAS_ENGINE: webkit
+          MATHCANVAS_WIDTHS: '390'
+          MATHCANVAS_WORKERS: '2'
           MATHCANVAS_STATIC: '1'
         run: |
+          mkdir -p dist/client
+          tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist/client
           npm install --prefix "$RUNNER_TEMP/mathcanvas-browser" --no-audit --no-fund playwright@1.62.1
           "$RUNNER_TEMP/mathcanvas-browser/node_modules/.bin/playwright" install --with-deps webkit
           node scripts/preview-pages.mjs &
           trap 'kill $!' EXIT
-          curl --fail --silent --retry 5 --retry-connrefused "$MATHCANVAS_CHECK_URL/learn/logarithm-base-change.html" -o /dev/null
-          node scripts/check-base-change.mjs
-      - uses: actions/upload-pages-artifact@v3
+          curl --fail --silent --retry 5 --retry-connrefused "$MATHCANVAS_CHECK_URL/" -o /dev/null
+          if [ "$MATHCANVAS_SUBJECT" = "共通" ]; then
+            node scripts/check-base-change.mjs
+            node scripts/check-svg-label-paint.mjs
+            node scripts/check-formula-transfer-paint.mjs
+            node scripts/check-all-rendering.mjs
+          else
+            node scripts/check-lesson-displays.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: dist/client
+          name: lesson-displays-${{ matrix.subject }}
+          path: |
+            outputs/lesson-displays
+            outputs/site-audit
+          if-no-files-found: ignore
+          retention-days: 10
   deploy:
-    needs: build
+    needs: lesson-displays
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

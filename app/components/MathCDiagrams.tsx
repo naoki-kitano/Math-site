@@ -1,7 +1,7 @@
 import {MathText} from "./MathText";
 import {mathCPlots} from "../content/mathc-diagrams";
 const m=String.raw;
-function Label({x,y,text}:{x:number;y:number;text:string}){return <foreignObject x={x-50} y={y} width="100" height="44"><div style={{textAlign:"center",fontSize:18,lineHeight:1.5}}><MathText text={text}/></div></foreignObject>;}
+function Label({x,y,text,width=100}:{x:number;y:number;text:string;width?:number}){return <foreignObject x={x-width/2} y={y} width={width} height="44"><div style={{textAlign:"center",fontSize:18,lineHeight:1.5}}><MathText text={text}/></div></foreignObject>;}
 export default function MathCDiagrams({slug,index}:{slug:string;index:number}){
  const target=["mc-parametric-elimination","mc-polar-equation"].includes(slug)?1:0;
  if(index!==target)return null;
@@ -24,7 +24,7 @@ export default function MathCDiagrams({slug,index}:{slug:string;index:number}){
  <path d="M110 245 L265 215 L265 95 M110 125 L265 95" fill="none" stroke="#328e7e" strokeWidth="2" strokeDasharray="5 4"/>
  <circle cx="265" cy="95" r="4" fill="#14243f"/><circle cx="265" cy="215" r="4" fill="#14243f"/>
  <Label x={320} y={250} text="$x$"/><Label x={35} y={265} text="$y$"/><Label x={110} y={0} text="$z$"/>
- <Label x={280} y={57} text="$P(3,-2,3)$"/><Label x={275} y={220} text="$H(3,-2,0)$"/><Label x={289} y={143} text="$3$"/>
+ <Label x={280} y={57} text="$P(3,-2,3)$" width={144}/><Label x={275} y={218} text="$H(3,-2,0)$" width={144}/><Label x={289} y={143} text="$3$"/>
  </svg><figcaption><MathText text={m`例題の見取り図。$xy$ 平面へ下ろすと高さだけが $0$ になります。投影図なので、紙面上の角度や長さは実際の値とは一致しません。`}/></figcaption></figure>;
  if(slug==="mc-data-representation")return <figure className="math-b-figure math-c-figure"><svg viewBox="0 0 360 260" role="img" aria-label="例題の要望件数を降順に並べた棒と累積比率">
  <path d="M40 20 V200 H305 V20" fill="none" stroke="#8293a5"/>

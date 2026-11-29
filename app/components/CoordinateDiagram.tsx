@@ -8,7 +8,7 @@ import Math2CoordinateDiagram from './Math2CoordinateDiagram';
 export type Curve = { label:string; value:(x:number)=>number; color?:string; dashed?:boolean; from?:number; to?:number };
 export type Dot = { x:number;y:number;label:string;open?:boolean;labelOffset?:[number,number] };
 export type Segment = { from:[number,number];to:[number,number];label?:string;dashed?:boolean;color?:string;width?:number;labelOffset?:[number,number] };
-export type Circle = { x:number;y:number;r:number;label:string;dashed?:boolean;color?:string };
+export type Circle = { x:number;y:number;r:number;label:string;dashed?:boolean;color?:string;labelOffset?:[number,number] };
 export type Area = { from:number;to:number;upper:(x:number)=>number;lower:(x:number)=>number;label:string };
 export type Arc = { x:number;y:number;r:number;from:number;to:number;label:string;color?:string;width?:number };
 export type CoordinateDiagramProps = {
