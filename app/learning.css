@@ -98,6 +98,11 @@
 
 .basics-reader .basic-passage>.basic-context{font-size:.9rem;color:#415971;border-bottom:1px solid #c6dcd7;padding-bottom:12px;margin-bottom:12px}
 .formula-transfer .transfer-target{display:grid;place-items:center}.transfer-result,.transfer-template{grid-area:1/1;display:flex;justify-content:center;max-width:100%;min-width:0}.transfer-template{opacity:0}.has-template:not(.is-settled) .transfer-result{opacity:0}.has-template:not(.is-settled) .transfer-template{opacity:1}@media(prefers-reduced-motion:reduce){.has-template:not(.is-settled) .transfer-result{opacity:1}.has-template:not(.is-settled) .transfer-template{opacity:0}}
+.formula-transfer.with-lower-source{display:grid;justify-items:center;align-items:center;row-gap:2em}
+.with-lower-source .transfer-source{display:contents}
+.with-lower-source .transfer-source>.formula{grid-row:1;grid-column:1}
+.with-lower-source .transfer-target{grid-row:2;grid-column:1;margin:0}
+.with-lower-source .transfer-source-below{grid-row:3;grid-column:1}
 
 @media(max-width:600px){.feedback{padding:12px}.example-walkthrough>.supplement{padding:12px 0;border-left:0;border-right:0;border-bottom:0;border-radius:0;background:transparent}}
 /* Let cell contents wrap at their natural boundaries; preserve full-size math. */

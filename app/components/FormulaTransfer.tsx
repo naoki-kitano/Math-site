@@ -3,7 +3,7 @@ import {memo,useId,useLayoutEffect,useRef,useState} from "react";
 import {Formula} from "./MathText";
 
 type Part={tex:string;color:string;sourceEdge?:"left"|"right";targetEdge?:"left"|"right"};
-export type Transfer={source:string;target:string;template?:string;parts:Part[]};
+export type Transfer={source:string;sourceBelow?:string;target:string;template?:string;parts:Part[]};
 type Box={left:number;right:number;top:number;bottom:number};
 type Layout={width:number;height:number;arrows:{path:string;templatePath:string;part:number}[]};
 // Keep the measured KaTeX nodes when rendering the arrow overlay.
@@ -21,7 +21,14 @@ function bounds(nodes:HTMLElement[]):Box {
     top:Math.min(...boxes.map(r=>r.top)),bottom:Math.max(...boxes.map(r=>r.bottom))};
 }
 
-function arrowPath(source:Box,target:Box,origin:Box,part:Part) {
+function arrowPath(source:Box,target:Box,origin:Box,part:Part,fromBelow?:boolean) {
+  if(fromBelow!==undefined){
+    const ax=(source.left+source.right)/2-origin.left;
+    const ay=(fromBelow?source.top-6:source.bottom+6)-origin.top;
+    const bx=target.right-origin.left+(fromBelow?2.5:3.5);
+    const by=(target.top+target.bottom)/2-origin.top;
+    return `M${ax} ${ay} C${ax} ${(ay+by)/2},${bx+18} ${by},${bx} ${by}`;
+  }
   const ax=(part.sourceEdge?(part.sourceEdge==="left"?source.left-6:source.right+6):(source.left+source.right)/2)-origin.left;
   const ay=(part.sourceEdge?(source.top+source.bottom)/2:source.bottom+7)-origin.top;
   const bx=(part.targetEdge?(part.targetEdge==="left"?target.left-9:target.right+9):(target.left+target.right)/2)-origin.left;
@@ -73,7 +80,8 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
       const slots=motion.parts.flatMap((part,i)=>{
         const src=coloredTerms(source,part.color),dst=coloredTerms(target,part.color);
         const placeholder=template?coloredTerms(template,part.color):[];
-        return src.length&&dst.length?[{part,i,copy:copies[i],dst,start:bounds(src),end:bounds(dst),before:placeholder.length?bounds(placeholder):null}]:[];
+        const fromBelow=motion.sourceBelow&&src.length?!!src[0].closest(".transfer-source-below"):undefined;
+        return src.length&&dst.length?[{part,i,copy:copies[i],dst,start:bounds(src),end:bounds(dst),before:placeholder.length?bounds(placeholder):null,fromBelow}]:[];
       });
       // A font used elsewhere on the page can finish after this formula is ready.
       const geometry=[width,height,...slots.flatMap(({start,end,before})=>(before?[start,end,before]:[start,end]).flatMap(box=>
@@ -84,9 +92,9 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
       const animate=!played.current&&!reduce&&!preference.matches;
       const arrows:Layout["arrows"]=[];
       const flights:{copy:HTMLElement;from:string;to:string;sx:number;tx:number}[]=[];
-      for(const {part,i,copy,dst,start,end,before} of slots){
-        const path=arrowPath(start,end,origin,part);
-        arrows.push({path,templatePath:before?arrowPath(start,before,origin,part):path,part:i});
+      for(const {part,i,copy,dst,start,end,before,fromBelow} of slots){
+        const path=arrowPath(start,end,origin,part,fromBelow);
+        arrows.push({path,templatePath:before?arrowPath(start,before,origin,part,fromBelow):path,part:i});
         if(!animate)continue;
         const terms=coloredTerms(copy,part.color);
         if(!terms.length)continue;
@@ -140,8 +148,10 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
     };
   },[motion,reduce]);
 
-  return <div ref={root} className={`formula-transfer ${motion.template?"has-template":""} ${settled||reduce?"is-settled":""}`}>
-    <div className="transfer-source"><Typeset tex={motion.source} display/></div>
+  return <div ref={root} className={`formula-transfer ${motion.template?"has-template":""} ${motion.sourceBelow?"with-lower-source":""} ${settled||reduce?"is-settled":""}`}>
+    <div className="transfer-source"><Typeset tex={motion.source} display/>
+      {motion.sourceBelow&&<div className="transfer-source-below"><Typeset tex={motion.sourceBelow} display/></div>}
+    </div>
     <div className="transfer-target"><div className="transfer-result"><Typeset tex={motion.target} display/></div>
       {motion.template&&<div className="transfer-template" aria-hidden="true"><Typeset tex={motion.template} display/></div>}
     </div>

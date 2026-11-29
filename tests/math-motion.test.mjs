@@ -193,7 +193,9 @@ test('formula correspondence keeps every stage typeset and retains its lesson co
     assert.doesNotMatch(html,/math-error|katex-error/,slug);
    }
    assert.doesNotMatch(renderToStaticMarkup(React.createElement(MathText,{text:step.text})),/math-error|katex-error/,slug);
-   for(const tex of [...step.formulas,...(step.motion?[step.motion.source,step.motion.target,...(step.motion.template?[step.motion.template]:[]),...step.motion.parts.map(p=>p.tex)]:[])]){
+   const motion=step.motion;
+   const motionFormulas=motion?[motion.source,motion.sourceBelow,motion.template,motion.target,...motion.parts.map(p=>p.tex)].filter(tex=>tex!==undefined):[];
+   for(const tex of [...step.formulas,...motionFormulas]){
     const html=renderToStaticMarkup(React.createElement(Formula,{tex,display:true}));
     assert.match(html,/<math /,slug);assert.doesNotMatch(html,/math-error|katex-error/,slug);
    }
