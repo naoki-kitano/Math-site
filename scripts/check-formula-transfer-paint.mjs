@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {loadContent} from './content-module.mjs';
+import katex from 'katex';
 
 const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url);
 const engine=process.env.MATHCANVAS_ENGINE??'chromium';
@@ -17,7 +18,7 @@ const issues=[];
 let scenes=0,tracks=0;
 
 // Reading the PNG independently catches WebKit painting a correctly measured box elsewhere.
-async function inspect(scene,colors,fraction) {
+async function inspect(scene,colors,fraction,integralReference) {
   await scene.evaluate((root,t)=>{
     for(const animation of root.getAnimations({subtree:true})){
       animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*t;
@@ -26,8 +27,9 @@ async function inspect(scene,colors,fraction) {
   const shot=await scene.screenshot({scale:'css'});
   const isolate=fraction===(colors.length>1 ? .5 : .26);
   const stationary=isolate?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}'}):null;
-  const bareResult=isolate&&!await scene.locator('.transfer-template').count()?await scene.screenshot({scale:'css',style:'.formula-flight,.transfer-arrows{visibility:hidden!important}'}):null;
-  const errors=await scene.evaluate(async(root,{colors,png,background,onlyText,fraction})=>{
+  const checkLimits=integralReference&&fraction===1;
+  const bareResult=(checkLimits||isolate&&!await scene.locator('.transfer-template').count())?await scene.screenshot({scale:'css',style:'.formula-flight,.transfer-arrows{visibility:hidden!important}'}):null;
+  const result=await scene.evaluate(async(root,{colors,png,background,onlyText,fraction,integralReference})=>{
     const canvas=document.createElement('canvas');
     async function decode(base64){
       const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();
@@ -37,28 +39,50 @@ async function inspect(scene,colors,fraction) {
     }
     const pixels=await decode(png),stationary=background?await decode(background):null,textPixels=onlyText?await decode(onlyText):null;
     const origin=root.getBoundingClientRect();
-    const errors=[];
+    const errors=[],limitGaps={};
     const colored=(where,rgb)=>{
       const nodes=[...where.querySelectorAll('.katex-html [style]')].filter(n=>n.style.color===rgb);
       if(!nodes.length)return null;
       const rects=nodes.map(n=>n.getBoundingClientRect());
       return {left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom))};
     };
-    function hasInk(box,rgb,tolerance=50,isolated=false,paint=pixels){
+    function coloredPixel(paint,i,rgb){
       const darkest=rgb.indexOf(Math.min(...rgb));
+      const alpha=(255-paint[i+darkest])/(255-rgb[darkest]);
+      return alpha>.4&&alpha<=1&&rgb.every((c,k)=>Math.abs(255+(c-255)*alpha-paint[i+k])<8);
+    }
+    function hasInk(box,rgb,tolerance=50,isolated=false,paint=pixels){
       for(let y=Math.max(0,Math.floor(box.top-origin.top)-1);y<Math.min(canvas.height,Math.ceil(box.bottom-origin.top)+1);y++){
         for(let x=Math.max(0,Math.floor(box.left-origin.left)-1);x<Math.min(canvas.width,Math.ceil(box.right-origin.left)+1);x++){
           const i=(y*canvas.width+x)*4;
-          const alpha=(255-paint[i+darkest])/(255-rgb[darkest]);
           // A small root index may contain only antialiased pixels at a 1x device scale.
-          const antialiased=alpha>.4&&alpha<=1&&rgb.every((c,k)=>Math.abs(255+(c-255)*alpha-paint[i+k])<8);
-          if((antialiased||rgb.every((channel,k)=>Math.abs(channel-paint[i+k])<tolerance))&&
+          if((coloredPixel(paint,i,rgb)||rgb.every((channel,k)=>Math.abs(channel-paint[i+k])<tolerance))&&
             (!isolated||rgb.some((_,k)=>Math.abs(paint[i+k]-stationary[i+k])>20)))return true;
         }
       }
       return false;
     }
     const source=root.querySelector('.transfer-source'),target=root.querySelector('.transfer-result');
+    if(integralReference&&fraction===1){
+      const reference=target.cloneNode(true);
+      reference.style.cssText='position:absolute;inset:0;visibility:hidden;pointer-events:none';
+      reference.querySelector('.formula').innerHTML=integralReference;
+      target.after(reference);
+      // Compare the actual positions relative to the operator, independent of centering and color.
+      const offsets=(formula)=>{
+        const operator=formula.querySelector('.katex-html .op-symbol').getBoundingClientRect();
+        return ['1','2'].map(digit=>{
+          const glyph=[...formula.querySelectorAll('.katex-html .mord')].find(el=>!el.children.length&&el.textContent===digit);
+          const box=glyph.getBoundingClientRect();
+          return {x:box.left-operator.left,y:box.top-operator.top};
+        });
+      };
+      const actual=offsets(target),standard=offsets(reference);
+      reference.remove();
+      for(const [i,point] of actual.entries()){
+        if(Math.hypot(point.x-standard[i].x,point.y-standard[i].y)>.75)errors.push('limit '+(i+1)+' differs from the normal integral limits');
+      }
+    }
     const template=root.querySelector('.transfer-template');
     const showingTemplate=template&&Number(getComputedStyle(template).opacity)>.5;
     const displayedGroup=root.querySelector(showingTemplate?'.transfer-template-arrows':'.transfer-final-arrows');
@@ -66,7 +90,7 @@ async function inspect(scene,colors,fraction) {
     const arrows=[...(displayedGroup?.querySelectorAll('path')??root.querySelectorAll('.transfer-arrows g > path'))];
     const flights=[...root.querySelectorAll('.formula-flight')];
     const flightBoxes=[];
-    if(colors.length!==arrows.length||colors.length!==flights.length)return ['Missing arrow or moving copy'];
+    if(colors.length!==arrows.length||colors.length!==flights.length)return {errors:['Missing arrow or moving copy'],limitGaps};
     for(const [i,color] of colors.entries()){
       const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)),css='rgb('+rgb.join(', ')+')';
       const s=colored(source,css),t=colored(target,css),flight=flights[i],arrow=arrows[i];
@@ -97,7 +121,30 @@ async function inspect(scene,colors,fraction) {
       for(const [f,box] of [[0,s],[1,displayedTerm]]){
         const p=arrow.getPointAtLength(arrow.getTotalLength()*f).matrixTransform(transform);
         const gap=edgeDistance(p,box);
-        if(gap<4||gap>12)errors.push(color+' connector detached from its term');
+        if(!(integralReference&&f===1)&&(gap<4||gap>12))errors.push(color+' connector detached from its term');
+        if(integralReference&&f===1&&fraction===1){
+          // Measure the visible space between the two sets of painted pixels, not the font line box.
+          const digit=[],tip=[];
+          const x0=Math.floor(p.x-origin.left),y0=Math.floor(p.y-origin.top);
+          const left=Math.max(0,Math.min(x0-8,Math.floor(box.left-origin.left)-2));
+          const right=Math.min(canvas.width,Math.max(x0+9,Math.ceil(box.right-origin.left)+2));
+          const top=Math.max(0,Math.min(y0-8,Math.floor(box.top-origin.top)-2));
+          const bottom=Math.min(canvas.height,Math.max(y0+9,Math.ceil(box.bottom-origin.top)+2));
+          for(let y=top;y<bottom;y++){
+            for(let x=left;x<right;x++){
+              const j=(y*canvas.width+x)*4;
+              if(coloredPixel(textPixels,j,rgb))digit.push([x,y]);
+              if(Math.abs(x-x0)<=8&&Math.abs(y-y0)<=8&&coloredPixel(pixels,j,rgb)&&
+                rgb.some((_,n)=>Math.abs(textPixels[j+n]-pixels[j+n])>55))tip.push([x,y]);
+            }
+          }
+          let distance=Infinity;
+          for(const [x,y] of digit)for(const [a,b] of tip){
+            distance=Math.min(distance,Math.hypot(Math.max(0,Math.abs(x-a)-1),Math.max(0,Math.abs(y-b)-1)));
+          }
+          limitGaps[i===0?'lower':'upper']=Number(distance.toFixed(1));
+          if(distance<1.5||distance>5.5)errors.push(color+' arrowhead-to-digit gap '+distance.toFixed(1)+'px (expected about 2–5px)');
+        }
       }
       for(const f of [.12,.4,.75,.98]){
         const p=arrow.getPointAtLength(arrow.getTotalLength()*f).matrixTransform(transform);
@@ -110,9 +157,9 @@ async function inspect(scene,colors,fraction) {
       const dx=Math.min(a.right,b.right)-Math.max(a.left,b.left),dy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
       if(dx>2&&dy>2)errors.push('moving terms overlap');
     }
-    return errors;
-  },{colors,png:shot.toString('base64'),background:stationary?.toString('base64'),onlyText:bareResult?.toString('base64'),fraction});
-  return {errors,shot};
+    return {errors,limitGaps};
+  },{colors,png:shot.toString('base64'),background:stationary?.toString('base64'),onlyText:bareResult?.toString('base64'),fraction,integralReference});
+  return {...result,shot};
 }
 
 try{
@@ -139,7 +186,9 @@ try{
           root.getAnimations({subtree:true}).forEach(animation=>animation.finish());
           await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
         });
-        const {errors,shot}=await inspect(scene,colors,t);
+        const reference=label==='m3-definite-substitution-1'?katex.renderToString(String.raw`\int_1^2\sqrt t\,dt`,{displayMode:true}):null;
+        const {errors,limitGaps,shot}=await inspect(scene,colors,t,reference);
+        if(Object.keys(limitGaps).length)console.log(JSON.stringify({width,label,limitGaps}));
         if(errors.length){issues.push({width,label,t,errors});console.warn(JSON.stringify(issues.at(-1)));}
         if(output)await writeFile(output+'/'+label+'-'+width+'-'+t+'.png',shot);
       }
