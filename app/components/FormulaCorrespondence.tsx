@@ -1,11 +1,12 @@
 "use client";
-import {useLayoutEffect,useRef,useState} from "react";
+import {useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
 import {formulaCorrespondence} from "../content/formula-correspondence";
 
 import FormulaTransfer from "./FormulaTransfer";
 import StructureDiagram from "./StructureDiagram";
 import LearningStepControls from "./LearningStepControls";
+import {useStepAlignment} from "../lib/use-step-alignment";
 
 const m=String.raw;
 
@@ -29,25 +30,8 @@ function MovingBase({stage,reduce}:{stage:number;reduce:boolean}){
 export default function FormulaCorrespondence({slug,onCompletionChange,onProgressChange,onContinue,onBack}:{slug:string;onCompletionChange?:(complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void}){
  const [stage,setStage]=useState(0),[reduce,setReduce]=useState(false);
  const panel=useRef<HTMLElement>(null);
- useLayoutEffect(()=>{
-  if(!slug.startsWith("mb-")&&!slug.startsWith("m3-")&&slug!=="logarithm-base-change")return;
-  const align=()=>{
-   const root=panel.current;
-   if(!root?.getClientRects().length)return;
-   const readout=root.querySelector(".formula-correspondence-readout");
-   const controls=root.querySelector(".learning-step-controls");
-   if(!readout||!controls)return;
-   const overlap=readout.getBoundingClientRect().bottom+8-controls.getBoundingClientRect().top;
-   const topbar=document.querySelector(".topbar")?.getBoundingClientRect().bottom??0;
-   const anchor=slug.startsWith("mb-")?root:readout;
-   const available=anchor.getBoundingClientRect().top-topbar-8;
-   if(overlap>0&&available>0)window.scrollBy({top:Math.min(overlap,available),behavior:"instant"});
-  };
-  const frame=requestAnimationFrame(align);
-  const observer=new ResizeObserver(align);
-  if(panel.current)observer.observe(panel.current);
-  return ()=>{cancelAnimationFrame(frame);observer.disconnect();};
- },[slug,stage]);
+ const mathB=slug.startsWith("mb-");
+ useStepAlignment(panel,stage,mathB||slug.startsWith("m3-")||slug==="logarithm-base-change",mathB);
  const data=formulaCorrespondence[slug];
  if(!data)return null;
  const current=data.steps[stage];

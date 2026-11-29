@@ -16,6 +16,7 @@
 .formula-correspondence[data-formula-lesson^="m3-"] .formula-correspondence-lines{padding:4px 8px}
 .formula-correspondence[data-formula-lesson^="m3-"] .formula-correspondence-lines .katex-display{margin:4px 0}
 @media(max-width:420px) and (max-height:650px){
+ .basics-reader[data-lesson^="m3-"] .basic-passage{padding:12px;line-height:1.6}
  .task-pane .formula-correspondence[data-formula-lesson^="m3-"]{padding:10px}
  .formula-correspondence[data-formula-lesson^="m3-"] h3{line-height:1.4;margin-bottom:6px}
  .formula-correspondence[data-formula-lesson^="m3-"] .formula-correspondence-readout>p{line-height:1.5;margin-bottom:4px}
