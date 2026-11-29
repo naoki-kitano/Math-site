@@ -105,8 +105,10 @@ try{
   await page.goto(url('logarithm-base-change'),{waitUntil:'networkidle'});
   assert.deepEqual(await visible(),['basics']);
   const baseFormula=page.locator('[data-formula-lesson="logarithm-base-change"]');await baseFormula.waitFor();
-  const moving=baseFormula.locator('.moving').nth(1),start=await moving.evaluate(e=>getComputedStyle(e).transform);
-  await next(baseFormula).click();assert.notEqual(await moving.evaluate(e=>getComputedStyle(e).transform),start);
+  const fraction=baseFormula.locator('.base-change-target');
+  assert.equal(await fraction.isVisible(),false);
+  await next(baseFormula).click();await fraction.waitFor();
+  assert.equal(await baseFormula.getAttribute('data-stage'),'1');
   for(let i=0;i<2;i++)await next(baseFormula).click();
   assert.equal(await baseFormula.getAttribute('data-stage'),'3');assert.equal(await baseFormula.locator('.start-check:visible').count(),1);
   await next(baseFormula).click();assert.deepEqual(await visible(),['example-0']);
