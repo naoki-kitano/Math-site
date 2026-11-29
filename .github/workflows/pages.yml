@@ -29,6 +29,19 @@ jobs:
           MATHCANVAS_PAGES: '1'
           NEXT_PUBLIC_SITE_BASE: /Math-site
       - run: node scripts/check-pages.mjs
+      - name: Check the change-of-base animation in WebKit
+        env:
+          MATHCANVAS_PLAYWRIGHT_PACKAGE: ${{ runner.temp }}/mathcanvas-browser/node_modules/playwright/package.json
+          MATHCANVAS_CHECK_URL: http://127.0.0.1:3013/Math-site
+          MATHCANVAS_ENGINE: webkit
+          MATHCANVAS_STATIC: '1'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mathcanvas-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/mathcanvas-browser/node_modules/.bin/playwright" install --with-deps webkit
+          node scripts/preview-pages.mjs &
+          trap 'kill $!' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused "$MATHCANVAS_CHECK_URL/learn/logarithm-base-change.html" -o /dev/null
+          node scripts/check-base-change.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/client
