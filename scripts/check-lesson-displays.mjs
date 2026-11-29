@@ -43,6 +43,7 @@ const outputPath = (name) => path.join(output, name);
 const ledger = outputPath('lesson-states.jsonl');
 const resume = process.env.MATHCANVAS_RESUME === '1';
 const completed = new Set();
+const retried = new Set();
 await mkdir(outputPath('captures'), { recursive: true });
 if (resume) {
   const lines = await readFile(ledger, 'utf8').catch(() => '');
@@ -375,10 +376,14 @@ async function worker() {
           timeout: 25000,
         });
         if (!response || response.status() !== 200) throw Error('Lesson HTTP ' + response?.status());
-        await page.waitForFunction(() => {
-          const b = document.querySelector('button.appearance-trigger');
-          return b && Object.keys(b).some((k) => k.startsWith('__reactProps$'));
-        });
+        await page.waitForFunction(
+          () => {
+            const b = document.querySelector('button.appearance-trigger');
+            return b && Object.keys(b).some((k) => k.startsWith('__reactProps$'));
+          },
+          undefined,
+          { timeout: 30000 },
+        );
         await page.evaluate(async () => {
           await Promise.all([document.fonts.load('16px KaTeX_Math', 'x'), document.fonts.load('16px KaTeX_Main', '1')]);
           await document.fonts.ready;
@@ -425,7 +430,6 @@ async function worker() {
         completed.add(lesson.slug);
       } catch (e) {
         const error = { slug: lesson.slug, type: 'path', message: String(e).slice(0, 450) };
-        errors.push(error);
         console.error(lesson.slug, error.message);
         await appendFile(outputPath('path-errors.jsonl'), JSON.stringify(error) + '\n');
         if (!browser.isConnected()) throw e;
@@ -433,6 +437,13 @@ async function worker() {
         context = await browser.newContext(contextOptions);
         page = undefined;
         await newPage();
+        if (!retried.has(lesson.slug) && /timeout|crash|page.*closed/i.test(error.message)) {
+          retried.add(lesson.slug);
+          results.splice(results.indexOf(row), 1);
+          queue.push(lesson);
+          continue;
+        }
+        errors.push(error);
       }
       await appendFile(ledger, JSON.stringify(row) + '\n');
       const problem = row.states.find((state) => state.failures.length);

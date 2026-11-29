@@ -54,7 +54,7 @@ function MidpointLocus(){
   <svg viewBox="0 0 480 415" role="img" aria-label="灰色の線分をQが動くと、原点との中点Pは長さが半分の線分上を動く">
    <path d="M95 209H392 M240 35V382" fill="none" stroke="#8195a9"/>
    <line x1={X(-1)} y1={Y(-2)} x2={X(1)} y2={Y(2)} stroke="#bbc7d1" strokeWidth="4"/>
-   {[-1,1].map(v=><g key={v}><circle cx={X(v)} cy={Y(2*v)} r="4" fill="#8498a7"/><Label x={X(v)+v*54} y={Y(2*v)} tex={`(${v},${2*v})`} width={150}/></g>)}
+   {[-1,1].map(v=><g key={v}><circle cx={X(v)} cy={Y(2*v)} r="4" fill="#8498a7"/><Label x={X(v)+(v<0?-76:54)} y={Y(2*v)} tex={`(${v},${2*v})`} width={150}/></g>)}
    {show&&<g><line x1={X(-.5)} y1={Y(-1)} x2={X(.5)} y2={Y(1)} stroke="#087c70" strokeWidth="7"/>{[-1,1].map(v=><g key={v}><circle cx={X(v/2)} cy={Y(v)} r="5" fill="#087c70"/><Label x={X(v/2)-(v<0?100:72)} y={Y(v)-20} tex={m`\left(${v<0?"-":""}\dfrac12,${v}\right)`} width={170}/></g>)}</g>}
    <line x1={X(0)} y1={Y(0)} x2={X(q[0])} y2={Y(q[1])} stroke="#bb7020" strokeWidth="2"/>
    <circle cx={X(q[0])} cy={Y(q[1])} r="6" fill="#bb7020"/>{t!==0&&<Label x={X(q[0])+32} y={Y(q[1])+23} tex="Q" width={30}/>}

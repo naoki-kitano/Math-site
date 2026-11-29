@@ -5,7 +5,7 @@ import {Formula} from "./MathText";
 type Part={tex:string;color:string;sourceEdge?:"left"|"right";targetEdge?:"left"|"right"};
 export type Transfer={source:string;target:string;template?:string;parts:Part[]};
 type Box={left:number;right:number;top:number;bottom:number};
-type Layout={width:number;height:number;arrows:{path:string;color:string}[]};
+type Layout={width:number;height:number;arrows:{path:string;templatePath:string;part:number}[]};
 // Keep the measured KaTeX nodes when rendering the arrow overlay.
 const Typeset=memo(Formula);
 
@@ -52,6 +52,8 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
     if(!scene)return;
     const source=scene.querySelector<HTMLElement>(".transfer-source")!,target=scene.querySelector<HTMLElement>(".transfer-result")!;
     const template=scene.querySelector<HTMLElement>(".transfer-template");
+    const finalArrows=scene.querySelector<SVGGElement>(".transfer-final-arrows")!;
+    const templateArrows=scene.querySelector<SVGGElement>(".transfer-template-arrows");
     const copies=scene.querySelectorAll<HTMLElement>(".formula-flight");
     const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
     const hidden=new Set<HTMLElement>();
@@ -70,10 +72,11 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
       width=origin.width;height=origin.height;
       const slots=motion.parts.flatMap((part,i)=>{
         const src=coloredTerms(source,part.color),dst=coloredTerms(target,part.color);
-        return src.length&&dst.length?[{part,copy:copies[i],dst,start:bounds(src),end:bounds(dst)}]:[];
+        const placeholder=template?coloredTerms(template,part.color):[];
+        return src.length&&dst.length?[{part,i,copy:copies[i],dst,start:bounds(src),end:bounds(dst),before:placeholder.length?bounds(placeholder):null}]:[];
       });
       // A font used elsewhere on the page can finish after this formula is ready.
-      const geometry=[width,height,...slots.flatMap(({start,end})=>[start,end].flatMap(box=>
+      const geometry=[width,height,...slots.flatMap(({start,end,before})=>(before?[start,end,before]:[start,end]).flatMap(box=>
         [box.left-origin.left,box.top-origin.top,box.right-origin.left,box.bottom-origin.top]))].map(n=>n.toFixed(2)).join(",");
       if(geometry===lastGeometry)return;
       lastGeometry=geometry;
@@ -81,8 +84,9 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
       const animate=!played.current&&!reduce&&!preference.matches;
       const arrows:Layout["arrows"]=[];
       const flights:{copy:HTMLElement;from:string;to:string;sx:number;tx:number}[]=[];
-      for(const {part,copy,dst,start,end} of slots){
-        arrows.push({path:arrowPath(start,end,origin,part),color:part.color});
+      for(const {part,i,copy,dst,start,end,before} of slots){
+        const path=arrowPath(start,end,origin,part);
+        arrows.push({path,templatePath:before?arrowPath(start,before,origin,part):path,part:i});
         if(!animate)continue;
         const terms=coloredTerms(copy,part.color);
         if(!terms.length)continue;
@@ -106,10 +110,10 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
           {transform:flight.to,opacity:1,offset:1},
         ],{duration:900}));
       }
-      if(template){
+      if(template&&templateArrows){
         const fadeStart=crossing ? .34 : .55,fadeEnd=crossing ? .48 : .7;
         // Keep the surrounding equation visible; only the receiving terms are empty.
-        for(const [node,from,to] of [[template,1,0],[target,0,1]] as const){
+        for(const [node,from,to] of [[template,1,0],[target,0,1],[templateArrows,1,0],[finalArrows,0,1]] as const){
           animations.push(node.animate([
             {opacity:from,offset:0},{opacity:from,offset:fadeStart},{opacity:to,offset:fadeEnd},{opacity:to,offset:1},
           ],{duration:900,fill:"forwards"}));
@@ -142,9 +146,11 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
       {motion.template&&<div className="transfer-template" aria-hidden="true"><Typeset tex={motion.template} display/></div>}
     </div>
     <div className="transfer-overlay" aria-hidden="true">
-      {layout&&<svg className="transfer-arrows" width="100%" height="100%" viewBox={`0 0 ${layout.width} ${layout.height}`} preserveAspectRatio="none" focusable="false">
-        {layout.arrows.map(({path,color},i)=><g key={i}><defs><marker id={`${id}-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></marker></defs><path d={path} fill="none" stroke={color} strokeWidth="1.5" markerEnd={`url(#${id}-${i})`}/></g>)}
-      </svg>}
+      <svg className="transfer-arrows" width="100%" height="100%" viewBox={layout?`0 0 ${layout.width} ${layout.height}`:undefined} preserveAspectRatio="none" focusable="false">
+        <defs>{motion.parts.map(({color},i)=><marker key={i} id={`${id}-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></marker>)}</defs>
+        <g className="transfer-final-arrows">{layout?.arrows.map(({path,part})=><path key={part} d={path} fill="none" stroke={motion.parts[part].color} strokeWidth="1.5" markerEnd={`url(#${id}-${part})`}/>)}</g>
+        {motion.template&&<g className="transfer-template-arrows" style={{opacity:0}}>{layout?.arrows.map(({templatePath,part})=><path key={part} d={templatePath} fill="none" stroke={motion.parts[part].color} strokeWidth="1.5" markerEnd={`url(#${id}-${part})`}/>)}</g>}
+      </svg>
       {motion.parts.map((part,i)=><span key={i} className="formula-flight" style={{transformOrigin:"0 0"}}><Typeset tex={`\\displaystyle\\textcolor{${part.color}}{${part.tex}}`}/></span>)}
     </div>
   </div>;

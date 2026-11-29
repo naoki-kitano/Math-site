@@ -54,7 +54,11 @@ async function inspect(scene,colors,fraction) {
       return false;
     }
     const source=root.querySelector('.transfer-source'),target=root.querySelector('.transfer-result');
-    const flights=[...root.querySelectorAll('.formula-flight')],arrows=[...root.querySelectorAll('.transfer-arrows g > path')];
+    const template=root.querySelector('.transfer-template');
+    const showingTemplate=template&&Number(getComputedStyle(template).opacity)>.5;
+    const displayedGroup=root.querySelector(showingTemplate?'.transfer-template-arrows':'.transfer-final-arrows');
+    const arrows=[...(displayedGroup?.querySelectorAll('path')??root.querySelectorAll('.transfer-arrows g > path'))];
+    const flights=[...root.querySelectorAll('.formula-flight')];
     const flightBoxes=[];
     if(colors.length!==arrows.length||colors.length!==flights.length)return ['Missing arrow or moving copy'];
     for(const [i,color] of colors.entries()){
@@ -71,7 +75,6 @@ async function inspect(scene,colors,fraction) {
         if(stationary&&!close(ink,s)&&!close(ink,t)&&!hasInk(ink,rgb,60,true))errors.push(color+' missing moving ink against stationary comparison');
         if(fraction>.98&&!hasInk(t,rgb))errors.push(color+' moving term not painted in receiving slot');
         const destination=[...target.querySelectorAll('.katex-html [style]')].find(node=>node.style.color===css);
-        const template=root.querySelector('.transfer-template');
         if(destination.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' duplicate destination during transfer');
         if(!template&&fraction<.6&&ink.bottom<t.top-3&&hasInk(t,rgb))errors.push(color+' extra painted copy at the destination');
         if(template&&fraction>.75&&template.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' placeholder still visible on arrival');
@@ -83,7 +86,9 @@ async function inspect(scene,colors,fraction) {
       }else if(!hasInk(t,rgb))errors.push(color+' missing painted destination');
       const transform=arrow.getScreenCTM();
       const edgeDistance=(point,box)=>Math.hypot(Math.max(box.left-point.x,0,point.x-box.right),Math.max(box.top-point.y,0,point.y-box.bottom));
-      for(const [f,box] of [[0,s],[1,t]]){
+      const displayedTerm=(showingTemplate&&colored(template,css))||t;
+      if(showingTemplate&&!hasInk(displayedTerm,rgb))errors.push(color+' unpainted placeholder');
+      for(const [f,box] of [[0,s],[1,displayedTerm]]){
         const p=arrow.getPointAtLength(arrow.getTotalLength()*f).matrixTransform(transform);
         const gap=edgeDistance(p,box);
         if(gap<4||gap>12)errors.push(color+' connector detached from its term');
