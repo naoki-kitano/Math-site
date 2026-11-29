@@ -26,7 +26,8 @@ async function inspect(scene,colors,fraction) {
   const shot=await scene.screenshot({scale:'css'});
   const isolate=fraction===(colors.length>1 ? .5 : .26);
   const stationary=isolate?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}'}):null;
-  const errors=await scene.evaluate(async(root,{colors,png,background,fraction})=>{
+  const bareResult=isolate&&!await scene.locator('.transfer-template').count()?await scene.screenshot({scale:'css',style:'.formula-flight,.transfer-arrows{visibility:hidden!important}'}):null;
+  const errors=await scene.evaluate(async(root,{colors,png,background,onlyText,fraction})=>{
     const canvas=document.createElement('canvas');
     async function decode(base64){
       const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();
@@ -34,7 +35,7 @@ async function inspect(scene,colors,fraction) {
       const context=canvas.getContext('2d');context.drawImage(image,0,0);
       return context.getImageData(0,0,canvas.width,canvas.height).data;
     }
-    const pixels=await decode(png),stationary=background?await decode(background):null;
+    const pixels=await decode(png),stationary=background?await decode(background):null,textPixels=onlyText?await decode(onlyText):null;
     const origin=root.getBoundingClientRect();
     const errors=[];
     const colored=(where,rgb)=>{
@@ -43,12 +44,16 @@ async function inspect(scene,colors,fraction) {
       const rects=nodes.map(n=>n.getBoundingClientRect());
       return {left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom))};
     };
-    function hasInk(box,rgb,tolerance=50,isolated=false){
+    function hasInk(box,rgb,tolerance=50,isolated=false,paint=pixels){
+      const darkest=rgb.indexOf(Math.min(...rgb));
       for(let y=Math.max(0,Math.floor(box.top-origin.top)-1);y<Math.min(canvas.height,Math.ceil(box.bottom-origin.top)+1);y++){
         for(let x=Math.max(0,Math.floor(box.left-origin.left)-1);x<Math.min(canvas.width,Math.ceil(box.right-origin.left)+1);x++){
           const i=(y*canvas.width+x)*4;
-          if(rgb.every((channel,k)=>Math.abs(channel-pixels[i+k])<tolerance)&&
-            (!isolated||rgb.some((_,k)=>Math.abs(pixels[i+k]-stationary[i+k])>20)))return true;
+          const alpha=(255-paint[i+darkest])/(255-rgb[darkest]);
+          // A small root index may contain only antialiased pixels at a 1x device scale.
+          const antialiased=alpha>.4&&alpha<=1&&rgb.every((c,k)=>Math.abs(255+(c-255)*alpha-paint[i+k])<8);
+          if((antialiased||rgb.every((channel,k)=>Math.abs(channel-paint[i+k])<tolerance))&&
+            (!isolated||rgb.some((_,k)=>Math.abs(paint[i+k]-stationary[i+k])>20)))return true;
         }
       }
       return false;
@@ -77,7 +82,7 @@ async function inspect(scene,colors,fraction) {
         if(fraction>.98&&!hasInk(t,rgb))errors.push(color+' moving term not painted in receiving slot');
         const destination=[...target.querySelectorAll('.katex-html [style]')].find(node=>node.style.color===css);
         if(destination.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' duplicate destination during transfer');
-        if(!template&&fraction<.6&&ink.bottom<t.top-3&&hasInk(t,rgb))errors.push(color+' extra painted copy at the destination');
+        if(textPixels&&hasInk(t,rgb,10,false,textPixels))errors.push(color+' extra painted copy at the destination');
         if(template&&fraction>.75&&template.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' placeholder still visible on arrival');
         if(template&&fraction>.75&&!target.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' surrounding equation disappeared on arrival');
         const animation=flight.getAnimations()[0];const duration=Number(animation.effect.getTiming().duration);
@@ -106,7 +111,7 @@ async function inspect(scene,colors,fraction) {
       if(dx>2&&dy>2)errors.push('moving terms overlap');
     }
     return errors;
-  },{colors,png:shot.toString('base64'),background:stationary?.toString('base64'),fraction});
+  },{colors,png:shot.toString('base64'),background:stationary?.toString('base64'),onlyText:bareResult?.toString('base64'),fraction});
   return {errors,shot};
 }
 
