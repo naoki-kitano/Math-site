@@ -147,6 +147,18 @@ function inspectDisplay({ kind, diagram }) {
   const body = main && visible(main) ? main.getBoundingClientRect() : null;
   const overlap =
     nav && body ? Math.max(0, Math.ceil(body.bottom - next.parentElement.getBoundingClientRect().top)) : 0;
+  // A tall explanation can use ordinary page scrolling. A diagram step that fits between
+  // the fixed header and controls should be fully readable immediately after advancing.
+  if (body && nav && /^example-\d+-\d+$/.test(kind) && main.classList.contains('walkthrough-current')) {
+    const aside = main.parentElement.querySelector('.walkthrough-visuals');
+    const hasFigure = [main, aside].some((part) => part?.querySelector('figure,.structure-diagram,[role="img"]'));
+    const bottom = Math.max(body.bottom, aside?.getBoundingClientRect().bottom ?? 0);
+    const toolbar = next.parentElement.getBoundingClientRect().top;
+    const header = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+    if (hasFigure && bottom - body.top <= toolbar - header - 16 && bottom > toolbar + 2) {
+      add('diagram-under-navigation', { overlap: Math.ceil(bottom - toolbar), height: Math.ceil(bottom - body.top) });
+    }
+  }
   const shapes = [];
   // SVG labels have their own pixel test. Keep the graph, formula or HTML-based diagram as the screenshot unit here.
   const visual = pane.querySelector(

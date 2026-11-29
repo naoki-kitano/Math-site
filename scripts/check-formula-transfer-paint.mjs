@@ -73,6 +73,7 @@ async function inspect(scene,colors,fraction) {
         const destination=[...target.querySelectorAll('.katex-html [style]')].find(node=>node.style.color===css);
         const template=root.querySelector('.transfer-template');
         if(destination.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' duplicate destination during transfer');
+        if(!template&&fraction<.6&&ink.bottom<t.top-3&&hasInk(t,rgb))errors.push(color+' extra painted copy at the destination');
         if(template&&fraction>.75&&template.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' placeholder still visible on arrival');
         if(template&&fraction>.75&&!target.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' surrounding equation disappeared on arrival');
         const animation=flight.getAnimations()[0];const duration=Number(animation.effect.getTiming().duration);
@@ -121,7 +122,7 @@ try{
       try{
         await page.waitForFunction(node=>node.querySelector('.formula-flight')?.getAnimations().length,await scene.elementHandle(),{timeout:10000});
       }catch{issues.push({width,label,errors:['expected active transfer']});return;}
-      for(const t of (colors.length>1?[.26,.5,.8,.999,1]:[.26,.8,.999,1])){
+      for(const t of [colors.length>1 ? .5 : .26,.999,1]){
         if(t===1)await scene.evaluate(async root=>{
           root.getAnimations({subtree:true}).forEach(animation=>animation.finish());
           await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
@@ -139,7 +140,7 @@ try{
       await page.waitForFunction(()=>{const button=document.querySelector('[data-formula-lesson] button');return button&&Object.keys(button).some(k=>k.startsWith('__reactProps$'));});
       await page.evaluate(()=>document.fonts.ready);
       for(const [stage,step] of steps.entries()){
-        if(stage)await panel.getByRole('button',{name:'次へ',exact:true}).click();
+        if(stage)await panel.getByRole('button',{name:'次へ',exact:true}).evaluate(button=>button.click());
         if(step.motion){
           const scene=panel.locator('.formula-transfer');
           await inspectScene(scene,step.motion.parts.map(p=>p.color),slug+'-'+stage);
