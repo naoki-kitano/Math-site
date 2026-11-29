@@ -84,9 +84,3 @@ export function checksFor(q:Pick<Exercise,"lesson"|"family"|"stage">):ReviewChec
  const chosen=source?lessonChecks[source].map(id=>byId.get(id)!):foundationsFor(q).map(slug=>byLesson.get(slug)).filter((x):x is ReviewCheck=>!!x);
  return chosen.filter(c=>c.lesson!==q.lesson).slice(0,2);
 }
-export function preparationChecks(slug:string):ReviewCheck[]{
- if(slug==="jr-angles")return [byId.get("straight-angle")!];
- const ids=lessonChecks[slug];
- const chosen=ids?ids.map(id=>byId.get(id)!):foundationsFor({lesson:slug,family:"",stage:"practice"}).map(s=>byLesson.get(s)).filter((c):c is ReviewCheck=>!!c);
- return chosen.filter(c=>c.lesson!==slug).slice(0,2);
-}

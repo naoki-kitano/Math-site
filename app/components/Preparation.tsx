@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {preparationChecks} from "../content/review-checks";
+import {preparationChecks} from "../content/prerequisite-checks";
 import {lessons,exercises} from "../content/lessons";
 import {knownExercise} from "../content/foundation-links";
 import {useQuery} from "../lib/use-query";

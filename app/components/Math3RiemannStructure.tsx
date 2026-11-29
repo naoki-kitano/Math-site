@@ -8,16 +8,25 @@ function Label({x,y,tex,width=70}:{x:number;y:number;tex:string;width?:number}){
 }
 const X=(x:number)=>40+235*x,Y=(y:number)=>230-180*y,round=(x:number)=>Number(x.toFixed(3));
 export default function Math3RiemannStructure({stage,reduce}:{stage:number;reduce:boolean}){
- const [n,setN]=useState(4),[side,setSide]=useState<'left'|'right'>('right');
+ const [n,setN]=useState(16),[side,setSide]=useState<'left'|'right'>('right');
  const count=stage<3?4:n,edge=stage<3?'right':side;
  const k=Math.round(3*count/4),sample=(k-(edge==='left'?1:0))/count,height=sample**2;
  const sum=squareRiemann(count)[edge==='right'?'upper':'lower'];
  const path=Array.from({length:81},(_,i)=>`${i?'L':'M'}${round(X(i/80))},${round(Y((i/80)**2))}`).join(' ');
  return <div className={`structure-riemann ${reduce?'reduce-motion':''}`}>
   <svg viewBox="0 0 360 300" role="img" aria-label={`y=xの二乗。0から1を${count}等分し、${edge==='right'?'右':'左'}端の高さで長方形を作る。黄土色は幅、青緑は高さ。`}>
-   {Array.from({length:count},(_,i)=>{
-    const h=((i+(edge==='right'?1:0))/count)**2;
-    return <rect key={i} x={X(i/count)} y={Y(h)} width={235/count} height={180*h} fill={i===k-1?'#dfedf1':'#eef3f5'} stroke="#aebdc5" opacity={stage>=2||i===k-1?1:0} className="riemann-piece"/>;
+   {Array.from({length:32},(_,i)=>{
+    // Adjacent cells of equal height form one rectangle; only its outer edges are drawn.
+    const cellsPerRectangle=32/count, bin=Math.floor(i/cellsPerRectangle);
+    const h=((bin+(edge==='right'?1:0))/count)**2;
+    const x=X(i/32), width=235/32;
+    const outline=`M${x} -180h${width}`+
+     (i%cellsPerRectangle===0?`M${x} -180V0`:'')+
+     (i%cellsPerRectangle===cellsPerRectangle-1?`M${x+width} -180V0`:'');
+    return <g key={i} className="riemann-piece" style={{transform:`translateY(230px) scaleY(${h})`}} opacity={stage>=2||bin===k-1?1:0}>
+     <rect x={x} y="-180" width={width} height="180" shapeRendering="crispEdges" fill={bin===k-1?'#dfedf1':'#eef3f5'}/>
+     <path d={outline} fill="none" stroke="#aebdc5" vectorEffect="non-scaling-stroke"/>
+    </g>;
    })}
    <path d="M25 230H291 M40 242V32" fill="none" stroke="#8195a9"/>
    <path d={path} fill="none" stroke="#0b1f3a" strokeWidth="2.5"/>
@@ -31,8 +40,8 @@ export default function Math3RiemannStructure({stage,reduce}:{stage:number;reduc
    </>}
   </svg>
   {stage===3&&<>
-   <p aria-live="polite"><MathText text={m`${edge==='right'?'右端':'左端'}の高さで作った $${count}$ 個の和は約 $${sum.toFixed(4)}$。`}/></p>
-   <details className="structure-options"><summary>分割数と高さの取り方を変える</summary>
+   <details className="structure-options"><summary>分割を変える</summary>
+    <p aria-live="polite"><MathText text={m`${edge==='right'?'右端':'左端'}の高さで作った $${count}$ 個の和は約 $${sum.toFixed(4)}$。`}/></p>
     <div className="graph-controls" role="group" aria-label="分割する個数">{[4,8,16,32].map(value=><button key={value} aria-pressed={n===value} onClick={()=>setN(value)}><MathText text={`$${value}$ 個`}/></button>)}</div>
     <div className="graph-controls" role="group" aria-label="高さを決める点">{(['left','right']as const).map(value=><button key={value} aria-pressed={side===value} onClick={()=>setSide(value)}>{value==='left'?'左端の高さ':'右端の高さ'}</button>)}</div>
    </details>

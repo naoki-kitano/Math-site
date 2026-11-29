@@ -32,7 +32,7 @@ function StaircaseSum({stage}: {stage: number}) {
   </svg><Result tex={stage ? m`2S_4=4\times5` : m`S_4=1+2+3+4`}/></>;
 }
 
-type StripKind = "geosum" | "weighted" | "cancel" | "partial";
+type StripKind = "geosum" | "weighted" | "cancel" | "reciprocals" | "partial";
 function AlignRows({kind, stage}: {kind: StripKind; stage: number}) {
   if (kind === "partial") {
     // Keep both rows in the layout while the three subtracted terms rise.
@@ -47,12 +47,13 @@ function AlignRows({kind, stage}: {kind: StripKind; stage: number}) {
       <div className="mb-seq-difference" aria-hidden={stage === 0}><Result tex="S_4-S_3=a_4"/></div>
     </div>;
   }
-  const weighted = kind === "weighted", cancel = kind === "cancel";
-  const first = weighted ? ["1", "2", "3"] : cancel ? ["b_1", "b_2", "b_3", "b_4"] : ["1", "2", "4", "8"];
-  const second = weighted ? first : cancel ? ["-b_2", "-b_3", "-b_4", "-b_5"] : ["2", "4", "8", "16"];
+  const weighted = kind === "weighted", reciprocal = kind === "reciprocals";
+  const cancel = kind === "cancel" || reciprocal;
+  const first = reciprocal ? ["1", m`\frac12`, m`\frac13`, m`\frac14`] : weighted ? ["1", "2", "3"] : cancel ? ["b_1", "b_2", "b_3", "b_4"] : ["1", "2", "4", "8"];
+  const second = reciprocal ? [m`-\frac12`, m`-\frac13`, m`-\frac14`, m`-\frac15`] : weighted ? first : cancel ? ["-b_2", "-b_3", "-b_4", "-b_5"] : ["2", "4", "8", "16"];
   const columns = weighted ? 4 : 5;
   const active = stage > 0;
-  const result = weighted ? m`S-rS=r+r^2+r^3-3r^4` : cancel ? m`b_1-b_5` : m`S-2S=1-16`;
+  const result = reciprocal ? m`S_4=1-\dfrac15` : weighted ? m`S-rS=r+r^2+r^3-3r^4` : cancel ? m`b_1-b_5` : m`S-2S=1-16`;
   return <>
     <div className="mb-seq-lanes" style={{gridTemplateColumns: `repeat(${columns}, minmax(0,1fr))`}}>
       {weighted && ["r", "r^2", "r^3", "r^4"].map((t, i) => <span key={t} style={{gridColumn: i + 1, gridRow: 1}} className="mb-seq-header"><M tex={t}/></span>)}
@@ -133,7 +134,7 @@ export default function MathBSequenceStructure({kind,stage,reduce}: {kind: strin
     case "gaps": picture = <Intervals values={stage ? [1,4,9,16] : [3,5,7,9]} operations={stage ? ["+3","+5","+7"] : ["+2","+2","+2"]}/>; break;
     case "ratio": picture = <Intervals values={[2,-4,8,-16]} operations={Array(3).fill(m`\times(-2)`)}/>; break;
     case "pairs": picture = <StaircaseSum stage={stage}/>; break;
-    case "geosum": case "weighted": case "cancel": case "partial": picture = <AlignRows kind={name} stage={stage}/>; break;
+    case "geosum": case "weighted": case "cancel": case "reciprocals": case "partial": picture = <AlignRows kind={name} stage={stage}/>; break;
     case "shell": picture = <CubeShell stage={stage}/>; break;
     case "fixed": picture = <FixedPoint stage={stage}/>; break;
     default: return null;

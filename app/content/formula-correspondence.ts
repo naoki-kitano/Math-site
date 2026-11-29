@@ -3,6 +3,7 @@ import {math3FormulaCorrespondence} from "./math3-formula-correspondence";
 import {math3CalculusCorrespondence} from './math3-calculus-correspondence';
 import {math3IntegralCorrespondence} from './math3-integral-correspondence';
 import {math3RiemannCorrespondence} from './math3-riemann-correspondence';
+import {math3FunctionLimitCorrespondence} from './math3-function-limit-correspondence';
 import {math3SequenceCorrespondence} from './math3-sequence-correspondence';
 import {math3GeometryCorrespondence} from './math3-geometry-correspondence';
 import {math2AlgebraCorrespondence} from './math2-algebra-correspondence';
@@ -55,6 +56,7 @@ export const formulaCorrespondence:Record<string,FormulaLesson>={
  ...math3IntegralCorrespondence,
  ...math3RiemannCorrespondence,
  ...math3SequenceCorrespondence,
+ ...math3FunctionLimitCorrespondence,
  ...math3GeometryCorrespondence,
  ...math1QuadraticCorrespondence,
  ...math1TrigCorrespondence,

@@ -8,8 +8,8 @@
       "description": "入れるものを一まとまりにして、式のすべての場所へ代入しよう。",
       "basicsTitle": "関数に数や式を代入する",
       "introduction": [
-        "$f(x)=x^2-2x$ は、入れた数を二乗し、その数の二倍を引く関数です。",
-        "$f(3)$ ではすべての $x$ に $3$ を入れます。$f(x+h)$ でも、$x+h$ 全体を一まとまりにして入れます。",
+        "$f(x)=x^2-2x$。入力を二乗し、その入力の $2$ 倍を引きます。",
+        "$f(x+h)$ では二つの $x$ に同じ $x+h$ が入ります。$f(x+h)=(x+h)^2-2(x+h)$。",
         "$f(x+h)$ は入力を変え、$f(x)+h$ は出力に足しています。"
       ],
       "rule": "置き換える式には括弧を付け、すべての場所へ代入してから整理します。$f(a)$ は掛け算ではなく、入力が $a$ のときの関数の値です。",
@@ -86,8 +86,8 @@
       "basicsTitle": "定義域と値域を区別する",
       "introduction": [
         "定義域は入力の範囲、値域は実際に出てくる値の範囲です。",
-        "分母はゼロ以外、平方根の中はゼロ以上、対数の真数は正とします。",
-        "入力範囲が指定されているときは、その範囲と式の条件を両方満たす値を使います。値域は単に両端を代入するだけでは決まらない場合があります。"
+        "分母は $0$ 以外、根号の中は $0$ 以上、対数の真数は正です。",
+        "$-1\\le x\\le2$ で $y=x^2$ を考えると、端の高さは $1,4$。途中の $x=0$ で最も低くなるので、値域は $0\\le y\\le4$ です。"
       ],
       "rule": "特に指定がなければ、式が実数として意味をもつ入力すべてを定義域とします。端の値を実際に取れるかも確認します。",
       "examples": [
@@ -158,7 +158,7 @@
       "basicsTitle": "分数関数のグラフを読む",
       "introduction": [
         "基準となる $y=\\dfrac1x$ のグラフを考えます。$x=0$ では定義されず、$y=0$ にもなりません。$(1,1),(2,\\dfrac12),(-1,-1),(-2,-\\dfrac12)$ を通り、$x>0$ では横軸より上、$x<0$ では横軸より下にあります。",
-        "$y=\\dfrac1{x-2}+1$ は、$y=\\dfrac1x$ のグラフを右へ $2$、上へ $1$ 平行移動したものです。同じ分母の値にするには $x$ を $2$ 増やし、そのときの $y$ の値も $1$ 増やします。例えば $(1,1)$ は $(3,2)$ に移ります。",
+        "$y=\\dfrac1{x-2}+1$ で分母を元と同じ値にするには、入力を $2$ 増やします。出力は $1$ 増えるので、点 $(1,1)$ は $(3,2)$ に移ります。",
         "グラフが限りなく近づく直線を漸近線といいます。$y=\\dfrac1x$ では $x=0$ と $y=0$ が漸近線です。平行移動すると、これらの直線も同じだけ移ります。"
       ],
       "rule": "$y=\\dfrac{k}{x-p}+q$（$k\\ne0$）の漸近線は $x=p,y=q$。定義域は $x\\ne p$、値域は $y\\ne q$ です。符号は $y-q$ について判断します。",
@@ -235,7 +235,7 @@
       "basicsTitle": "無理関数のグラフを読む",
       "introduction": [
         "基準となるのは $y=\\sqrt{x}$ のグラフです。$x\\ge0$ で定義され、$y\\ge0$ の値を取ります。端の点 $(0,0)$ から右上へ続き、$(1,1),(4,2)$ を通ります。",
-        "$y=\\sqrt{x+1}-2$ を基準の $y=\\sqrt{x}$ と比べます。根号内を同じ値にするには $x$ を $1$ 減らし、$y$ の値は $2$ 減ります。したがって左へ $1$、下へ $2$ の平行移動です。$(0,0),(1,1),(4,2)$ は $(-1,-2),(0,-1),(3,0)$ に移ります。",
+        "$y=\\sqrt{x+1}-2$ では、根号の中を同じ値にするため $x$ を $1$ 減らします。高さは $2$ 下がるので、端の点 $(0,0)$ は $(-1,-2)$ に移ります。",
         "根号の前に負号を付けた $y=-\\sqrt{x}$ は、$y=\\sqrt{x}$ と横軸について対称です。根号内の $x$ を $-x$ に替えた $y=\\sqrt{-x}$ は、縦軸について対称です。平行移動と対称移動を区別しましょう。"
       ],
       "rule": "最初に根号内がゼロ以上となる範囲を求めます。平方根は非負なので、移動や反転の後の出力範囲も確認します。",
@@ -307,7 +307,7 @@
       "basicsTitle": "合成関数の計算順を読む",
       "introduction": [
         "$f(x)=x^2,g(x)=x+1$ とします。$f(g(3))$ は、まず $g(3)=4$ を求め、その $4$ を $f$ に入れて $16$ とします。",
-        "$f(g(x))$ は $g$ の出力を $f$ の入力にします。$g(f(x))$ では順が逆です。",
+        "$f(g(x))$ は $g$ の出力を $f$ に入れます。逆順なら $f(3)=9$ が $g$ に入り、$g(f(3))=10$ です。",
         "合成を積と混同しないようにします。$f(x)g(x)$ は、それぞれ計算した出力の掛け算です。"
       ],
       "rule": "合成は内側から計算します。外側の式のすべての入力の場所へ、内側の式全体を代入します。順序を交換しても同じとは限りません。",
@@ -385,7 +385,7 @@
       "introduction": [
         "合成関数の入力には二つの条件があります。内側の関数が定義され、その出力が外側の関数の定義域に入ることです。",
         "例えば $f(u)=\\sqrt{u},g(x)=1-x^2$ なら、内側はすべての実数で計算できますが、外側へ入れるには $1-x^2\\ge0$ が必要です。",
-        "計算後の式が簡単になっても、途中で使えなかった入力は除いたままです。"
+        "$\\bigl(\\sqrt{x}\\bigr)^2=x$ と書けるのは、途中の $\\sqrt{x}$ が定義される $x\\ge0$ だけです。"
       ],
       "rule": "$f(g(x))$ では、$x$ が $g$ の定義域に入り、さらに $g(x)$ が $f$ の定義域に入ることを確かめます。",
       "examples": [
@@ -457,7 +457,7 @@
       "introduction": [
         "$y=2x+1$ では入力 $3$ から出力 $7$ が得られます。逆関数は、$7$ から元の $3$ へ戻す関数です。",
         "逆関数の記号 $f^{-1}$ は逆数 $\\dfrac{1}{f}$ とは異なります。元の出力が逆関数の入力になるので、定義域と値域は入れ替わります。",
-        "$y=x^2$ を実数全体で考えると、出力 $4$ から入力 $2,-2$ のどちらへ戻すか決まりません。入力を $x\\ge0$ に制限すると一つに決まります。"
+        "$y=x^2$ では、出力 $4$ の元の入力は $2,-2$ の二つです。定義域を $x\\ge0$ に限ると、$4$ に対応する入力は $2$ に決まります。"
       ],
       "rule": "元の式を入力について解き、元の入力・出力の範囲を交換します。グラフ上の点 $(a,b)$ は逆関数では $(b,a)$ になり、直線 $y=x$ について対称です。",
       "examples": [
@@ -527,8 +527,8 @@
       "description": "交点を求め、定義域の中で上下関係を確かめよう。",
       "basicsTitle": "グラフから方程式と不等式を読む",
       "introduction": [
-        "二つのグラフの交点では、同じ横の座標に対する縦の座標が等しくなります。方程式 $f(x)=g(x)$ はその横の座標を求めています。",
-        "不等式 $f(x)>g(x)$ は、同じ横の位置で一方のグラフが上にある範囲を求めています。",
+        "同じ $x$ で二つのグラフの高さが等しい点が交点です。方程式 $f(x)=g(x)$ の解は、その交点の $x$ 座標です。",
+        "不等式 $f(x)>g(x)$ の解は、$f$ のグラフが $g$ のグラフより上にある $x$ の範囲です。",
         "二乗や分母を掛ける操作には条件があります。グラフで見通しを立て、式で範囲を確かめます。"
       ],
       "rule": "定義域、交点、区間ごとの大小、端を含むかの順に確かめます。二乗する前には両辺の符号、分母を掛ける前には分母の符号を確認します。",
@@ -620,10 +620,6 @@
             {
               "title": "計算する",
               "text": "$(x+1)^2+(x+1)-(x^2+x)=2x+2$。"
-            },
-            {
-              "title": "答え",
-              "text": "$2x+2$"
             }
           ]
         },
@@ -764,17 +760,14 @@
         {
           "title": "式にして進める",
           "text": "$2\\cdot3+1=7$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$7$"
         }
       ],
       "repair": "value",
       "id": "m3-function-input-1-v1",
       "lesson": "m3-function-input",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "expression",
@@ -801,7 +794,8 @@
       "id": "m3-function-input-2-v1",
       "lesson": "m3-function-input",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -818,17 +812,14 @@
         {
           "title": "式にして進める",
           "text": "$(-3)^2+(-3)=9-3=6$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$6$"
         }
       ],
       "repair": "value",
       "id": "m3-function-input-3-v1",
       "lesson": "m3-function-input",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "expression",
@@ -845,17 +836,14 @@
         {
           "title": "式にして進める",
           "text": "$(x+2)^2+1=x^2+4x+5$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$x^2+4x+5$"
         }
       ],
       "repair": "expression",
       "id": "m3-function-input-4-v1",
       "lesson": "m3-function-input",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -872,17 +860,14 @@
         {
           "title": "式にして進める",
           "text": "$3\\cdot0-2=-2$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$-2$"
         }
       ],
       "repair": "value",
       "id": "m3-function-input-5-v1",
       "lesson": "m3-function-input",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "expression",
@@ -899,17 +884,14 @@
         {
           "title": "式にして進める",
           "text": "$(2x)^2-2x=4x^2-2x$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$4x^2-2x$"
         }
       ],
       "repair": "expression",
       "id": "m3-function-input-6-v1",
       "lesson": "m3-function-input",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -936,7 +918,8 @@
       "id": "m3-function-input-7-v1",
       "lesson": "m3-function-input",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "expression",
@@ -963,7 +946,8 @@
       "id": "m3-function-input-8-v1",
       "lesson": "m3-function-input",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -990,7 +974,8 @@
       "id": "m3-function-input-9-v1",
       "lesson": "m3-function-input",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "expression",
@@ -1007,17 +992,14 @@
         {
           "title": "式にして進める",
           "text": "$(-x)^2+3(-x)=x^2-3x$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$x^2-3x$"
         }
       ],
       "repair": "expression",
       "id": "m3-function-input-10-v1",
       "lesson": "m3-function-input",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -1044,7 +1026,8 @@
       "id": "m3-function-input-11-v1",
       "lesson": "m3-function-input",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "expression",
@@ -1061,17 +1044,14 @@
         {
           "title": "式にして進める",
           "text": "$(x+h)^2-x^2=2xh+h^2$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$2xh+h^2$"
         }
       ],
       "repair": "expression",
       "id": "m3-function-input-12-v1",
       "lesson": "m3-function-input",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -1088,17 +1068,14 @@
         {
           "title": "式にして進める",
           "text": "$(-4)^2-1=15$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$15$"
         }
       ],
       "repair": "value",
       "id": "m3-function-input-13-v1",
       "lesson": "m3-function-input",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "expression",
@@ -1115,17 +1092,14 @@
         {
           "title": "式にして進める",
           "text": "$(x+1)^2+2(x+1)=x^2+4x+3$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$x^2+4x+3$"
         }
       ],
       "repair": "expression",
       "id": "m3-function-input-14-v1",
       "lesson": "m3-function-input",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -1152,7 +1126,8 @@
       "id": "m3-function-input-15-v1",
       "lesson": "m3-function-input",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "expression",
@@ -1169,17 +1144,14 @@
         {
           "title": "式にして進める",
           "text": "$(x+h)^2-(x+h)-(x^2-x)=2xh+h^2-h$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$2xh+h^2-h$"
         }
       ],
       "repair": "expression",
       "id": "m3-function-input-16-v1",
       "lesson": "m3-function-input",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "domain",
@@ -1206,7 +1178,8 @@
       "id": "m3-domain-range-1-v1",
       "lesson": "m3-domain-range",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "range",
@@ -1233,7 +1206,8 @@
       "id": "m3-domain-range-2-v1",
       "lesson": "m3-domain-range",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "domain",
@@ -1260,7 +1234,8 @@
       "id": "m3-domain-range-3-v1",
       "lesson": "m3-domain-range",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "range",
@@ -1287,7 +1262,8 @@
       "id": "m3-domain-range-4-v1",
       "lesson": "m3-domain-range",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "domain",
@@ -1304,17 +1280,14 @@
         {
           "title": "式にして進める",
           "text": "$3-x\\ge0$ より $x\\le3$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$x\\le3$"
         }
       ],
       "repair": "domain",
       "id": "m3-domain-range-5-v1",
       "lesson": "m3-domain-range",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "range",
@@ -1341,7 +1314,8 @@
       "id": "m3-domain-range-6-v1",
       "lesson": "m3-domain-range",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "domain",
@@ -1368,7 +1342,8 @@
       "id": "m3-domain-range-7-v1",
       "lesson": "m3-domain-range",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "range",
@@ -1395,7 +1370,8 @@
       "id": "m3-domain-range-8-v1",
       "lesson": "m3-domain-range",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "domain",
@@ -1422,7 +1398,8 @@
       "id": "m3-domain-range-9-v1",
       "lesson": "m3-domain-range",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "range",
@@ -1449,7 +1426,8 @@
       "id": "m3-domain-range-10-v1",
       "lesson": "m3-domain-range",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "domain",
@@ -1476,7 +1454,8 @@
       "id": "m3-domain-range-11-v1",
       "lesson": "m3-domain-range",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "range",
@@ -1503,7 +1482,8 @@
       "id": "m3-domain-range-12-v1",
       "lesson": "m3-domain-range",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "domain",
@@ -1530,7 +1510,8 @@
       "id": "m3-domain-range-13-v1",
       "lesson": "m3-domain-range",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "range",
@@ -1557,7 +1538,8 @@
       "id": "m3-domain-range-14-v1",
       "lesson": "m3-domain-range",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "domain",
@@ -1584,7 +1566,8 @@
       "id": "m3-domain-range-15-v1",
       "lesson": "m3-domain-range",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "range",
@@ -1601,17 +1584,14 @@
         {
           "title": "式にして進める",
           "text": "$0\\le\\sqrt{x}<3$ より $-1\\le y<2$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$-1\\le y<2$"
         }
       ],
       "repair": "range",
       "id": "m3-domain-range-16-v1",
       "lesson": "m3-domain-range",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1638,7 +1618,8 @@
       "id": "m3-rational-functions-1-v1",
       "lesson": "m3-rational-functions",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -1665,7 +1646,8 @@
       "id": "m3-rational-functions-2-v1",
       "lesson": "m3-rational-functions",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -1692,7 +1674,8 @@
       "id": "m3-rational-functions-3-v1",
       "lesson": "m3-rational-functions",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1719,7 +1702,8 @@
       "id": "m3-rational-functions-4-v1",
       "lesson": "m3-rational-functions",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -1746,7 +1730,8 @@
       "id": "m3-rational-functions-5-v1",
       "lesson": "m3-rational-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1773,7 +1758,8 @@
       "id": "m3-rational-functions-6-v1",
       "lesson": "m3-rational-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -1800,7 +1786,8 @@
       "id": "m3-rational-functions-7-v1",
       "lesson": "m3-rational-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1827,7 +1814,8 @@
       "id": "m3-rational-functions-8-v1",
       "lesson": "m3-rational-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -1854,7 +1842,8 @@
       "id": "m3-rational-functions-9-v1",
       "lesson": "m3-rational-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1881,7 +1870,8 @@
       "id": "m3-rational-functions-10-v1",
       "lesson": "m3-rational-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -1908,7 +1898,8 @@
       "id": "m3-rational-functions-11-v1",
       "lesson": "m3-rational-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1935,7 +1926,8 @@
       "id": "m3-rational-functions-12-v1",
       "lesson": "m3-rational-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -1962,7 +1954,8 @@
       "id": "m3-rational-functions-13-v1",
       "lesson": "m3-rational-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1989,7 +1982,8 @@
       "id": "m3-rational-functions-14-v1",
       "lesson": "m3-rational-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2016,7 +2010,8 @@
       "id": "m3-rational-functions-15-v1",
       "lesson": "m3-rational-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2043,7 +2038,8 @@
       "id": "m3-rational-functions-16-v1",
       "lesson": "m3-rational-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2070,7 +2066,8 @@
       "id": "m3-radical-functions-1-v1",
       "lesson": "m3-radical-functions",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2097,7 +2094,8 @@
       "id": "m3-radical-functions-2-v1",
       "lesson": "m3-radical-functions",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2124,7 +2122,8 @@
       "id": "m3-radical-functions-3-v1",
       "lesson": "m3-radical-functions",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2151,7 +2150,8 @@
       "id": "m3-radical-functions-4-v1",
       "lesson": "m3-radical-functions",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2178,7 +2178,8 @@
       "id": "m3-radical-functions-5-v1",
       "lesson": "m3-radical-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2205,7 +2206,8 @@
       "id": "m3-radical-functions-6-v1",
       "lesson": "m3-radical-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2225,14 +2227,15 @@
         },
         {
           "title": "確かめる",
-          "text": "$x=2$ を元の式に入れると $0$ です。"
+          "text": "$x=2$ で高さが $0$ になるので、交点は $(2,0)$ です。"
         }
       ],
       "repair": "shape",
       "id": "m3-radical-functions-7-v1",
       "lesson": "m3-radical-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2259,7 +2262,8 @@
       "id": "m3-radical-functions-8-v1",
       "lesson": "m3-radical-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2286,7 +2290,8 @@
       "id": "m3-radical-functions-9-v1",
       "lesson": "m3-radical-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2313,7 +2318,8 @@
       "id": "m3-radical-functions-10-v1",
       "lesson": "m3-radical-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2340,7 +2346,8 @@
       "id": "m3-radical-functions-11-v1",
       "lesson": "m3-radical-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2367,7 +2374,8 @@
       "id": "m3-radical-functions-12-v1",
       "lesson": "m3-radical-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2394,7 +2402,8 @@
       "id": "m3-radical-functions-13-v1",
       "lesson": "m3-radical-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2421,7 +2430,8 @@
       "id": "m3-radical-functions-14-v1",
       "lesson": "m3-radical-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "shape",
@@ -2448,7 +2458,8 @@
       "id": "m3-radical-functions-15-v1",
       "lesson": "m3-radical-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2475,7 +2486,8 @@
       "id": "m3-radical-functions-16-v1",
       "lesson": "m3-radical-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "order",
@@ -2492,17 +2504,14 @@
         {
           "title": "式にして進める",
           "text": "$5-2=3$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$3$"
         }
       ],
       "repair": "order",
       "id": "m3-composition-1-v1",
       "lesson": "m3-composition",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "structure",
@@ -2529,7 +2538,8 @@
       "id": "m3-composition-2-v1",
       "lesson": "m3-composition",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "order",
@@ -2546,17 +2556,14 @@
         {
           "title": "式にして進める",
           "text": "$g(1)=4$、$f(4)=8$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$8$"
         }
       ],
       "repair": "order",
       "id": "m3-composition-3-v1",
       "lesson": "m3-composition",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "structure",
@@ -2583,7 +2590,8 @@
       "id": "m3-composition-4-v1",
       "lesson": "m3-composition",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "order",
@@ -2600,17 +2608,14 @@
         {
           "title": "式にして進める",
           "text": "$f(2)=1$、$g(1)=3$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$3$"
         }
       ],
       "repair": "order",
       "id": "m3-composition-5-v1",
       "lesson": "m3-composition",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "structure",
@@ -2637,7 +2642,8 @@
       "id": "m3-composition-6-v1",
       "lesson": "m3-composition",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "order",
@@ -2664,7 +2670,8 @@
       "id": "m3-composition-7-v1",
       "lesson": "m3-composition",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "structure",
@@ -2691,7 +2698,8 @@
       "id": "m3-composition-8-v1",
       "lesson": "m3-composition",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "order",
@@ -2708,17 +2716,14 @@
         {
           "title": "式にして進める",
           "text": "$2(x-1)+1=2x-1$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$2x-1$"
         }
       ],
       "repair": "order",
       "id": "m3-composition-9-v1",
       "lesson": "m3-composition",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "structure",
@@ -2745,7 +2750,8 @@
       "id": "m3-composition-10-v1",
       "lesson": "m3-composition",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "order",
@@ -2762,17 +2768,14 @@
         {
           "title": "式にして進める",
           "text": "$g(1)=2$、$f(2)=\\dfrac{1}{2}$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$\\dfrac{1}{2}$"
         }
       ],
       "repair": "order",
       "id": "m3-composition-11-v1",
       "lesson": "m3-composition",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "structure",
@@ -2799,7 +2802,8 @@
       "id": "m3-composition-12-v1",
       "lesson": "m3-composition",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "order",
@@ -2826,7 +2830,8 @@
       "id": "m3-composition-13-v1",
       "lesson": "m3-composition",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "structure",
@@ -2853,7 +2858,8 @@
       "id": "m3-composition-14-v1",
       "lesson": "m3-composition",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "order",
@@ -2870,17 +2876,14 @@
         {
           "title": "式にして進める",
           "text": "$(x-1)^2+1=x^2-2x+2$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$x^2-2x+2$"
         }
       ],
       "repair": "order",
       "id": "m3-composition-15-v1",
       "lesson": "m3-composition",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "structure",
@@ -2907,7 +2910,8 @@
       "id": "m3-composition-16-v1",
       "lesson": "m3-composition",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2934,7 +2938,8 @@
       "id": "m3-composition-domain-1-v1",
       "lesson": "m3-composition-domain",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "retained",
@@ -2961,7 +2966,8 @@
       "id": "m3-composition-domain-2-v1",
       "lesson": "m3-composition-domain",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -2988,7 +2994,8 @@
       "id": "m3-composition-domain-3-v1",
       "lesson": "m3-composition-domain",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "retained",
@@ -3015,7 +3022,8 @@
       "id": "m3-composition-domain-4-v1",
       "lesson": "m3-composition-domain",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -3042,7 +3050,8 @@
       "id": "m3-composition-domain-5-v1",
       "lesson": "m3-composition-domain",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "retained",
@@ -3069,7 +3078,8 @@
       "id": "m3-composition-domain-6-v1",
       "lesson": "m3-composition-domain",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -3096,7 +3106,8 @@
       "id": "m3-composition-domain-7-v1",
       "lesson": "m3-composition-domain",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "retained",
@@ -3123,7 +3134,8 @@
       "id": "m3-composition-domain-8-v1",
       "lesson": "m3-composition-domain",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -3150,7 +3162,8 @@
       "id": "m3-composition-domain-9-v1",
       "lesson": "m3-composition-domain",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "retained",
@@ -3177,7 +3190,8 @@
       "id": "m3-composition-domain-10-v1",
       "lesson": "m3-composition-domain",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -3204,7 +3218,8 @@
       "id": "m3-composition-domain-11-v1",
       "lesson": "m3-composition-domain",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "retained",
@@ -3231,7 +3246,8 @@
       "id": "m3-composition-domain-12-v1",
       "lesson": "m3-composition-domain",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -3258,7 +3274,8 @@
       "id": "m3-composition-domain-13-v1",
       "lesson": "m3-composition-domain",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "retained",
@@ -3285,7 +3302,8 @@
       "id": "m3-composition-domain-14-v1",
       "lesson": "m3-composition-domain",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -3312,7 +3330,8 @@
       "id": "m3-composition-domain-15-v1",
       "lesson": "m3-composition-domain",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "retained",
@@ -3339,7 +3358,8 @@
       "id": "m3-composition-domain-16-v1",
       "lesson": "m3-composition-domain",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "linear",
@@ -3366,7 +3386,8 @@
       "id": "m3-inverse-functions-1-v1",
       "lesson": "m3-inverse-functions",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "branch",
@@ -3393,7 +3414,8 @@
       "id": "m3-inverse-functions-2-v1",
       "lesson": "m3-inverse-functions",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "linear",
@@ -3420,7 +3442,8 @@
       "id": "m3-inverse-functions-3-v1",
       "lesson": "m3-inverse-functions",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "branch",
@@ -3447,7 +3470,8 @@
       "id": "m3-inverse-functions-4-v1",
       "lesson": "m3-inverse-functions",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "linear",
@@ -3474,7 +3498,8 @@
       "id": "m3-inverse-functions-5-v1",
       "lesson": "m3-inverse-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "branch",
@@ -3501,7 +3526,8 @@
       "id": "m3-inverse-functions-6-v1",
       "lesson": "m3-inverse-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "linear",
@@ -3528,7 +3554,8 @@
       "id": "m3-inverse-functions-7-v1",
       "lesson": "m3-inverse-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "branch",
@@ -3555,7 +3582,8 @@
       "id": "m3-inverse-functions-8-v1",
       "lesson": "m3-inverse-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "linear",
@@ -3582,7 +3610,8 @@
       "id": "m3-inverse-functions-9-v1",
       "lesson": "m3-inverse-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "branch",
@@ -3609,7 +3638,8 @@
       "id": "m3-inverse-functions-10-v1",
       "lesson": "m3-inverse-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "linear",
@@ -3636,7 +3666,8 @@
       "id": "m3-inverse-functions-11-v1",
       "lesson": "m3-inverse-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "branch",
@@ -3663,7 +3694,8 @@
       "id": "m3-inverse-functions-12-v1",
       "lesson": "m3-inverse-functions",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "linear",
@@ -3690,7 +3722,8 @@
       "id": "m3-inverse-functions-13-v1",
       "lesson": "m3-inverse-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "branch",
@@ -3717,7 +3750,8 @@
       "id": "m3-inverse-functions-14-v1",
       "lesson": "m3-inverse-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "linear",
@@ -3744,7 +3778,8 @@
       "id": "m3-inverse-functions-15-v1",
       "lesson": "m3-inverse-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "branch",
@@ -3771,7 +3806,8 @@
       "id": "m3-inverse-functions-16-v1",
       "lesson": "m3-inverse-functions",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -3798,7 +3834,8 @@
       "id": "m3-graph-equations-1-v1",
       "lesson": "m3-graph-equations",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -3825,7 +3862,8 @@
       "id": "m3-graph-equations-2-v1",
       "lesson": "m3-graph-equations",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -3852,7 +3890,8 @@
       "id": "m3-graph-equations-3-v1",
       "lesson": "m3-graph-equations",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -3879,7 +3918,8 @@
       "id": "m3-graph-equations-4-v1",
       "lesson": "m3-graph-equations",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -3906,7 +3946,8 @@
       "id": "m3-graph-equations-5-v1",
       "lesson": "m3-graph-equations",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -3933,7 +3974,8 @@
       "id": "m3-graph-equations-6-v1",
       "lesson": "m3-graph-equations",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -3960,7 +4002,8 @@
       "id": "m3-graph-equations-7-v1",
       "lesson": "m3-graph-equations",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -3987,19 +4030,20 @@
       "id": "m3-graph-equations-8-v1",
       "lesson": "m3-graph-equations",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
       "prompt": "$\\sqrt{x+2}=x$ を解きなさい。",
       "answer": "$x=2$",
       "hints": [
-        "左辺は平方根で非負なので、等しい右辺にも $x\\ge0$ が必要です。"
+        "左辺は平方根で非負です。等しい右辺 $x$ はどんな値を取れますか。"
       ],
       "steps": [
         {
           "title": "着目する",
-          "text": "左辺は平方根で非負なので、等しい右辺にも $x\\ge0$ が必要です。"
+          "text": "左辺は平方根で非負です。等しい右辺 $x$ はどんな値を取れますか。"
         },
         {
           "title": "式にして進める",
@@ -4007,14 +4051,15 @@
         },
         {
           "title": "確かめる",
-          "text": "$\\sqrt4=2$。$x=-1$ は元の式で $1\\ne-1$。"
+          "text": "$\\sqrt4=2$ なので $x=2$。$x=-1$ は $x\\ge0$ を満たしません。"
         }
       ],
       "repair": "root",
       "id": "m3-graph-equations-9-v1",
       "lesson": "m3-graph-equations",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -4041,7 +4086,8 @@
       "id": "m3-graph-equations-10-v1",
       "lesson": "m3-graph-equations",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -4068,7 +4114,8 @@
       "id": "m3-graph-equations-11-v1",
       "lesson": "m3-graph-equations",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -4095,7 +4142,8 @@
       "id": "m3-graph-equations-12-v1",
       "lesson": "m3-graph-equations",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -4122,7 +4170,8 @@
       "id": "m3-graph-equations-13-v1",
       "lesson": "m3-graph-equations",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -4149,7 +4198,8 @@
       "id": "m3-graph-equations-14-v1",
       "lesson": "m3-graph-equations",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -4176,7 +4226,8 @@
       "id": "m3-graph-equations-15-v1",
       "lesson": "m3-graph-equations",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -4203,7 +4254,8 @@
       "id": "m3-graph-equations-16-v1",
       "lesson": "m3-graph-equations",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-1-v1",
@@ -4225,12 +4277,9 @@
         {
           "title": "式にして進める",
           "text": "$2^2+1=5$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$5$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-2-v1",
@@ -4257,7 +4306,8 @@
           "title": "確かめる",
           "text": "$x\\ge1$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-3-v1",
@@ -4279,12 +4329,9 @@
         {
           "title": "式にして進める",
           "text": "$(x+2)^2-1=x^2+4x+3$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$x^2+4x+3$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-4-v1",
@@ -4306,12 +4353,9 @@
         {
           "title": "式にして進める",
           "text": "$u^2=9,u\\ge0$ より $u=3$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$3$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-5-v1",
@@ -4333,12 +4377,9 @@
         {
           "title": "式にして進める",
           "text": "$(2x)^2-2(2x)=4x^2-4x$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$4x^2-4x$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-6-v1",
@@ -4365,7 +4406,8 @@
           "title": "確かめる",
           "text": "$0\\le y\\le9$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-7-v1",
@@ -4392,7 +4434,8 @@
           "title": "確かめる",
           "text": "$x=2,y=1$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-8-v1",
@@ -4419,7 +4462,8 @@
           "title": "確かめる",
           "text": "$x\\ge1,y\\le2$、端 $(1,2)$。"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-9-v1",
@@ -4446,7 +4490,8 @@
           "title": "確かめる",
           "text": "$(3x-1)^2$ と $3x^2-1$。"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-10-v1",
@@ -4473,7 +4518,8 @@
           "title": "確かめる",
           "text": "$-2<x<2$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-11-v1",
@@ -4500,7 +4546,8 @@
           "title": "確かめる",
           "text": "$f^{-1}(x)=\\dfrac{x+1}{2}$、$1\\le x\\le5$。"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-12-v1",
@@ -4527,7 +4574,8 @@
           "title": "確かめる",
           "text": "$x=3$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-13-v1",
@@ -4549,12 +4597,9 @@
         {
           "title": "式にして進める",
           "text": "$(x-1)^2+3=x^2-2x+4$。"
-        },
-        {
-          "title": "確かめる",
-          "text": "$x^2-2x+4$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-14-v1",
@@ -4581,7 +4626,8 @@
           "title": "確かめる",
           "text": "$0\\le y\\le4$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-15-v1",
@@ -4608,7 +4654,8 @@
           "title": "確かめる",
           "text": "$x=1,y=1$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-16-v1",
@@ -4635,7 +4682,8 @@
           "title": "確かめる",
           "text": "$x\\ge-1,y\\le3$、端 $(-1,3)$。"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-17-v1",
@@ -4662,7 +4710,8 @@
           "title": "確かめる",
           "text": "$(2x-3)^2$ と $2x^2-3$。"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-18-v1",
@@ -4689,7 +4738,8 @@
           "title": "確かめる",
           "text": "$-1<x<1$"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-19-v1",
@@ -4716,7 +4766,8 @@
           "title": "確かめる",
           "text": "$f^{-1}(x)=\\dfrac{x-1}{3}$、$1\\le x\\le4$。"
         }
-      ]
+      ],
+      "answerInSteps": true
     },
     {
       "id": "m3-functions-check-20-v1",
@@ -4743,7 +4794,8 @@
           "title": "確かめる",
           "text": "$x=4$"
         }
-      ]
+      ],
+      "answerInSteps": true
     }
   ]
 }

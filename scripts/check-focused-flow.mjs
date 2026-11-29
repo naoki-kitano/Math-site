@@ -39,8 +39,7 @@ try{
   assert.equal(await page.locator('[data-task-pane="prepare"] .option').first().isVisible(),true);
   await page.getByRole('button',{name:'まだ分からない',exact:true}).click();await page.getByRole('button',{name:'次の確認へ',exact:true}).click();
   await page.getByRole('button',{name:'まだ分からない',exact:true}).click();await page.locator('[data-task-pane="prepare"]').getByRole('button',{name:'次へ',exact:true}).click();
-  assert.deepEqual(await visible(),['warmup']);
-  const warmup=page.locator('[data-task-pane="warmup"]');await finishQuestions(warmup);
+  assert.equal(await page.locator('[data-task-pane="warmup"]').count(),0);
   assert.deepEqual(await visible(),['basics']);assert.equal(await page.locator('.formula-progress:visible').count(),0);
   assert.equal(await page.locator('.focused-navigation:visible').count(),0);
   const formula=page.locator('[data-formula-lesson="logarithm-laws"]');
@@ -103,14 +102,25 @@ try{
   const completeReadingProgress=await progress();await previous(reader).click();const priorReadingProgress=await progress();assert.ok(priorReadingProgress<completeReadingProgress);
   await reader.getByText('説明をまとめて読む',{exact:true}).click();await settle();assert.equal(await progress(),completeReadingProgress);assert.equal(await reader.locator('.basic-passage:visible').count(),0);
   await reader.getByText('説明をまとめて読む',{exact:true}).click();await settle();assert.equal(await progress(),priorReadingProgress);
-  await page.goto(url('logarithm-base-change')+'#basics',{waitUntil:'networkidle'});
+  await page.goto(url('logarithm-base-change'),{waitUntil:'networkidle'});
+  assert.deepEqual(await visible(),['basics']);
   const baseFormula=page.locator('[data-formula-lesson="logarithm-base-change"]');await baseFormula.waitFor();
   const moving=baseFormula.locator('.moving').nth(1),start=await moving.evaluate(e=>getComputedStyle(e).transform);
   await next(baseFormula).click();assert.notEqual(await moving.evaluate(e=>getComputedStyle(e).transform),start);
   for(let i=0;i<2;i++)await next(baseFormula).click();
   assert.equal(await baseFormula.getAttribute('data-stage'),'3');assert.equal(await baseFormula.locator('.start-check:visible').count(),1);
+  await next(baseFormula).click();assert.deepEqual(await visible(),['example-0']);
+  for(const exampleId of ['example-0','example-1']){
+   const walk=page.locator('[data-task-pane="'+exampleId+'"]:visible .example-walkthrough');
+   await walk.getByText('解説をまとめて読む',{exact:true}).click();await settle();await next(walk).click();
+  }
+  assert.deepEqual(await visible(),['guided-all']);
+  await finishQuestions(page.locator('[data-task-pane="guided-all"]'));
+  assert.equal(await page.locator('#practice:visible .question').getAttribute('data-question-id'),'logarithm-base-change-ready-base-change-value-1-v1');
+  await page.goto(url('logarithm-laws')+'#warmup',{waitUntil:'networkidle'});
+  await page.locator('[data-formula-lesson="logarithm-laws"]:visible').waitFor();assert.deepEqual(await visible(),['basics']);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
-  assert.deepEqual(errors,[]);report.push({width,oneTaskAtATime:true,noJumpMenu:true,linearWarmupAndExamples:true,hintPreserved:true,reviewPreserved:true,paperRatingAfterExplanation:true,assistancePreserved:true,optionalExtraPractice:true,browserHistory:true,exampleDeepLink:true,baseChangeMotion:true,fullReadingProgress:true});
+  assert.deepEqual(errors,[]);report.push({width,oneTaskAtATime:true,noJumpMenu:true,prerequisitesBeforeExplanations:true,applicationsAfterExamples:true,hintPreserved:true,reviewPreserved:true,paperRatingAfterExplanation:true,assistancePreserved:true,optionalExtraPractice:true,browserHistory:true,exampleDeepLink:true,baseChangeMotion:true,fullReadingProgress:true});
   await context.close();
  }
  console.log(JSON.stringify({isStatic,report}));

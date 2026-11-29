@@ -9,29 +9,26 @@ const subscribe = (callback: () => void) => {
   media.addEventListener("change", callback);
   return () => media.removeEventListener("change", callback);
 };
-type Kind = "equation" | "conditional" | "sum" | "vector" | "derivative";
+type Kind = "equation" | "conditional" | "sum" | "vector";
 const kinds: Record<string, Kind> = {
   "jr-linear-equation": "equation", "ma-conditional-probability": "conditional",
-  "mb-arithmetic-sum": "sum", "mc-vector-sum": "vector", "m3-derivative-meaning": "derivative",
+  "mb-arithmetic-sum": "sum", "mc-vector-sum": "vector",
 };
 const titles: Record<Kind, string> = {
   equation: "左右を同じように変える", conditional: "条件を知ったあとの全体",
   sum: "逆順にすると、どの組も同じ和", vector: "矢印の先に、次の矢印をつなぐ",
-  derivative: "二点を近づけて、傾きを比べる",
 };
 const stages: Record<Kind, string[]> = {
   equation: ["1 元の式", "2 両辺から3を引く", "3 両辺を2で割る"],
   conditional: ["1 6枚から選ぶ", "2 条件に合う5枚", "3 偶数の3枚"],
   sum: ["1 同じ和を二行", "2 下の行を逆順に", "3 二行分を足す"],
   vector: ["1 同じ始点", "2 矢印をつなぐ", "3 和を描く"],
-  derivative: ["1 離れた二点", "2 点を近づける", "3 極限の接線"],
 };
 const readouts: Record<Kind, string[]> = {
   equation: ["左右は等しい量です。青緑の箱二つは、同じ未知の量を表します。", "左右から三つずつ取り除くので、等しさを保てます。", "残った左右をそれぞれ二等分します。一箱は三つ分です。"],
   conditional: ["どのカードも選ばれる確率は同じです。", "選ばれた番号が2以上と分かりました。1を除いた五枚を新しい全体にします。", "残った五枚のうち、偶数は三枚です。最初の六枚では割りません。"],
   sum: ["同じ和をもう一行書きます。二行あるので、合計は元の和の二倍です。", "下の行だけ順序を逆にします。足す順序を変えても和は同じです。", "各組の和は十四。それが五組です。最後に二で割り、一行分の和に戻します。"],
   vector: ["青緑が一つ目、橙が二つ目の移動です。", "橙の矢印は、同じ向きと長さを保ったまま動きます。", "紺の矢印は、最初の始点から最後の終点へ向かいます。これが二つの移動の和です。"],
-  derivative: ["固定した点と、もう一つの点を結ぶ割線を見ます。", "横の差を $0$ に近づけます。途中では差は $0$ でないので、傾きを割り算で求められます。", "接線を表示しています。横の差を $0$ にした割り算の値ではなく、傾きの極限です。"],
 };
 function Label({ x, y, tex, width = 110 }: { x: number; y: number; tex: string; width?: number }) {
   return <foreignObject x={x - width / 2} y={y - 18} width={width} height="40"><div className="unit-math-label"><Formula tex={tex} /></div></foreignObject>;
@@ -49,7 +46,7 @@ function Axes({ vector = false }: { vector?: boolean }) {
     {(vector ? [-2, 2, 4] : [1, 3, 5]).map(y => <Label key={y} x={gx(0) - 20} y={gy(y)} tex={String(y)} width={25} />)}
   </g>;
 }
-function Drawing({ kind, progress, id, side }: { kind: Kind; progress: number; id: string; side: number }) {
+function Drawing({ kind, progress, id }: { kind: Kind; progress: number; id: string }) {
   const t = Math.min(1, progress), second = Math.max(0, progress - 1);
   if (kind === "equation") return <g>
     <Label x={118} y={32} tex={progress === 2 ? "x" : progress >= 1 ? "2x" : "2x+3"} /><Label x={379} y={32} tex={progress === 2 ? "3" : progress >= 1 ? "6" : "9"} />
@@ -96,7 +93,7 @@ function Drawing({ kind, progress, id, side }: { kind: Kind; progress: number; i
     </g>)}
     {progress === 2 && <Label x={250} y={329} tex="2S=5\times14" width={250} />}
   </g>;
-  if (kind === "vector") return <g>
+  return <g>
     <Axes vector />
     <defs>{["teal", "orange", "navy"].map((c, i) => <marker key={c} id={`${id}-${c}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill={["#087c70", "#bb7c38", "#0b1f3a"][i]} /></marker>)}</defs>
     <path d={m`M${gx(0)},${gy(0)} L${gx(3)},${gy(-2)}`} stroke="#087c70" strokeWidth="3" markerEnd={`url(#${id}-teal)`} />
@@ -106,22 +103,11 @@ function Drawing({ kind, progress, id, side }: { kind: Kind; progress: number; i
     <Label x={gx(1.8)} y={gy(-1.5)} tex="\vec a" width={40} /><Label x={gx(-.8 + 3 * t)} y={gy(2 - 2 * t)} tex="\vec b" width={40} />
     {progress === 2 && <Label x={gx(2.4)} y={gy(1.5)} tex="\vec a+\vec b" width={105} />}
   </g>;
-  const h = progress === 2 ? 0 : side * Math.max(.01, 1 - progress / 2), slope = 2 + h;
-  const curve = Array.from({ length: 101 }, (_, i) => {
-    const x = -1.4 + i * 3.7 / 100;
-    return `${i ? "L" : "M"}${num(gx(x))},${num(gy(x * x))}`;
-  }).join(" ");
-  return <g>
-    <Axes /><path d={curve} fill="none" stroke="#087c70" strokeWidth="2.5" />
-    <path d={m`M${num(gx(-.2))},${num(gy(1 - 1.2 * slope))} L${num(gx(2.25))},${num(gy(1 + 1.25 * slope))}`} stroke={progress === 2 ? "#0b1f3a" : "#bb7c38"} strokeWidth="2.5" />
-    {progress < 2 && <><path d={m`M${gx(1)},${gy(1)} L${num(gx(1 + h))},${gy(1)} L${num(gx(1 + h))},${num(gy((1 + h) ** 2))}`} fill="none" stroke="#697f98" strokeDasharray="4 4" /><circle cx={num(gx(1 + h))} cy={num(gy((1 + h) ** 2))} r="6" fill="#bb7c38" />{Math.abs(h) >= .35 && <Label x={gx(1 + h) + side * 24} y={gy((1 + h) ** 2) - 27} tex="Q" width={30} />}</>}
-    <circle cx={gx(1)} cy={gy(1)} r="5" fill="#0b1f3a" /><Label x={gx(1) + 24} y={gy(1) - 14} tex="P" width={30} />
-    <Label x={92} y={35} tex="y=x^2" width={100} />
-  </g>;
+
 }
 function Explorer({ kind }: { kind: Kind }) {
   const [progress, setProgress] = useState(0), [playing, setPlaying] = useState(false);
-  const [manualReduced, setManualReduced] = useState(false), [side, setSide] = useState(1);
+  const [manualReduced, setManualReduced] = useState(false);
   const systemReduced = useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
   const reduced = systemReduced || manualReduced, current = useRef(0), id = useId().replace(/:/g, "");
   const move = (p: number) => { setPlaying(false); current.current = p; setProgress(p); };
@@ -147,29 +133,25 @@ function Explorer({ kind }: { kind: Kind }) {
     setPlaying(true);
   };
   const stage = progress < 1 ? 0 : progress < 2 ? 1 : 2;
-  const h = progress === 2 ? 0 : side * Math.max(.01, 1 - progress / 2);
   const tex = kind === "equation" ? ["2x+3=9", "2x=6", "x=3"][stage]
     : kind === "conditional" ? [m`P(B)=\frac36`, m`A=\{2,3,4,5,6\}`, m`P_A(B)=\frac35`][stage]
     : kind === "sum" ? ["S=3+5+7+9+11", "3+11=5+9=7+7=14", m`S=\frac{5\times14}{2}=35`][stage]
-    : kind === "vector" ? (stage === 2 ? m`\vec a+\vec b=(3-1,-2+3)=(2,1)` : m`\vec a=(3,-2),\quad\vec b=(-1,3)`)
-    : progress === 2 ? m`\lim_{h\to0}(2+h)=2=f'(1)` : m`h\approx${num(h)},\quad 2+h\approx${num(2 + h)}`;
+    : (stage === 2 ? m`\vec a+\vec b=(3-1,-2+3)=(2,1)` : m`\vec a=(3,-2),\quad\vec b=(-1,3)`);
   return <section className="concept-explorer panel" data-kind={kind} data-progress={progress} aria-labelledby={`${id}-heading`}>
     <p className="section-label">図で確かめる</p><h3 id={`${id}-heading`}>{titles[kind]}</h3>
     <p>{kind === "conditional" ? "「次の段階を見る」を押し、分母になる全体を確かめよう。" : "「変化を再生」を押し、動くものと変わらないものを追ってみよう。"}</p>
     <div className="unit-stages" role="group" aria-label="図の段階">{stages[kind].map((title, i) => <button key={title} aria-pressed={progress === i} onClick={() => move(i)}>{title}</button>)}</div>
     <svg viewBox="0 0 500 355" className="concept-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
       <title id={`${id}-title`}>{titles[kind]}</title><desc id={`${id}-desc`}>{readouts[kind][stage].replaceAll("$0$","0")}</desc>
-      <Drawing kind={kind} progress={progress} id={id} side={side} />
+      <Drawing kind={kind} progress={progress} id={id} />
     </svg>
     <div className="actions unit-controls"><button className="button" disabled={(reduced || kind === "conditional") && progress === 2} onClick={playing ? () => setPlaying(false) : play}>{playing ? "停止" : reduced || kind === "conditional" ? "次の段階を見る" : progress > 0 && progress < 2 ? "再生を続ける" : "変化を再生"}</button><button className="button secondary" onClick={() => move(0)}>リセット</button></div>
     {kind !== "conditional" && <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e => { setManualReduced(e.target.checked); move(Math.ceil(progress)); }} />動きを減らす{systemReduced && "（端末の設定を使用）"}</label>}
-    {kind === "derivative" && <div className="graph-controls" role="group" aria-label="点を近づける側">{[1, -1].map(s => <button key={s} aria-pressed={side === s} onClick={() => { setSide(s); move(0); }}>{s === 1 ? "右から近づける" : "左から近づける"}</button>)}</div>}
     <div className="translation-readout"><p aria-live="polite"><MathText text={readouts[kind][stage]}/></p><Formula tex={tex} display /></div>
     {kind === "equation" && <p><MathText text={progress === 2 ? "元の式へ代入すると $2\\cdot3+3=9$。左右が一致します。箱の図はこの正の解の例を表し、等式の操作自体は負の解の場合にも使えます。" : "小さい長方形一つを $1$ とします。大きい箱一つが、求めたい量 $x$ です。"} /></p>}
     {kind === "conditional" && <p><MathText text="$A$ は「2以上」、$B$ は「偶数」です。灰色のカードは、条件を知ったあとの全体に含めません。" /></p>}
     {kind === "sum" && <details className="supplement"><summary>何項でも同じになる理由</summary><p><MathText text="等差数列では $a_k=a_1+(k-1)d$、$a_{n+1-k}=a_1+(n-k)d$。足すと $2a_1+(n-1)d=a_1+a_n$ です。どの組も同じで、組の個数は $n$。だから $2S_n=n(a_1+a_n)$ となります。" /></p></details>}
     {kind === "vector" && <p><MathText text="橙の矢印の始点と終点に同じ移動量を足すので、終点から始点を引いた成分 $(-1,3)$ は変わりません。" /></p>}
-    {kind === "derivative" && <><p><MathText text="固定する点は $P(1,1)$。$h\ne0$ の間に約分します。" /></p><Formula tex="\frac{(1+h)^2-1}{h}=\frac{h(2+h)}h" display /><Formula tex="=2+h\quad(h\ne0)" display /><p><MathText text={progress === 2 ? "右からも左からも傾きは $2$ に近づきます。接線は $y-1=2(x-1)$、つまり $y=2x-1$。点の高さ $f(1)=1$ と傾き $f'(1)=2$ は別です。" : "破線の横の差は $h$、縦の差は $2h+h^2$。差は符号つきの量です。左から近づけると、この例ではどちらも負になります。"} /></p></>}
   </section>;
 }
 export default function ConceptExplorer({ slug }: { slug: string }) {

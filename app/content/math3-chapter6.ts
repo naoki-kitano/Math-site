@@ -2,9 +2,12 @@ import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
 type Q={family:string;prompt:string;answer:string;hint:string;working:string};
 const q=(family:string,prompt:string,answer:string,hint:string,working:string):Q=>({family,prompt,answer,hint,working});
-const iq=(family:string,integrand:string,result:string,domain:string,hint:string,working:string,check:string):Q=>q(family,
- m`次の不定積分を求め、微分して確かめなさい： $\int `+integrand+m`\,dx$。`+domain,
- "$"+result+m`+C$（$C$ は積分定数）。`+domain,hint,working+m` 検算：$`+check+"$。");
+function iq(family:string,integrand:string,result:string,domain:string,hint:string,working:string,check:string):Q {
+ const primitive=result==="0"?"C":result+"+C";
+ const prompt=m`$\int `+integrand+m`\,dx$ を求め、微分して確かめなさい。`+domain;
+ const answer=`$${primitive}$（$C$ は積分定数）。`+(domain===all?"":domain);
+ return q(family,prompt,answer,hint,working+m` 検算：$`+check+"$。");
+}
 const example=(title:string,item:Q):Example=>({title,prompt:item.prompt,steps:[{title:"着目する",text:item.hint},{title:"途中式と検算",text:item.working},{title:"答え",text:item.answer}]});
 type S=Lesson["supplements"][number];
 const s=(id:string,title:string,text:string,tex:string,check:string,answer:string):S=>({id,title,text,tex,check,answer});
@@ -15,7 +18,7 @@ function add(slug:string,title:string,description:string,introduction:string[],r
  const lesson:Lesson={slug:"m3-"+slug,title,description,basicsTitle:title,subject:"数学III",chapter:"不定積分",introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"関連する基礎"}]};
  math3Chapter6Lessons.push(lesson);
  for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)
-  items.forEach((item,i)=>math3Chapter6Exercises.push({id:lesson.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:lesson.slug,stage,family:item.family,repair:item.family,kind:"paper",prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]}));
+  items.forEach((item,i)=>math3Chapter6Exercises.push({id:lesson.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:lesson.slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]}));
 }
 const all="実数全体で考えます。";
 const pos=m`$x>0$ で考えます。`;
@@ -24,7 +27,7 @@ const constantSupport=s("constant","同じ微分になる関数の集まり",m`�
 add("antiderivative-constant","原始関数と積分定数","微分すると元に戻る関数を求めよう。",[
  m`$F'(x)=f(x)$ となる関数 $F$ を、$f$ の原始関数といいます。例えば $x^2$ を微分すると $2x$ なので、$x^2$ は $2x$ の原始関数です。`,
  m`$x^2+3$ や $x^2-5$ も微分すると $2x$。これらをまとめた $x^2+C$ を不定積分とし、$\int2x\,dx=x^2+C$ と書きます。$C$ は任意の定数です。`,
- m`$dx$ は、どの変数について積分するかを示します。不定積分は、一つの数を出すのでなく、微分すると指定された式に戻る関数を求める操作です。`
+ m`$dx$ は積分する変数が $x$ であることを表します。`
 ],m`答えを微分して元の式へ戻るか確認し、積分定数を付けます。原始関数の差が定数になるのは、一つの区間で考えるときです。`,[
  example("定数をまとめる",iq("constant","2x","x^2",all,m`微分すると $2x$ になる関数を考えます。`,m`$(x^2)'=2x$。定数を足しても微分は変わりません。`,"(x^2+C)'=2x")),
  example("条件から一つに決める",q("initial-value",m`$F'(x)=2x$、$F(1)=3$ を満たす $F$ を求めなさい。`,m`$F(x)=x^2+2$。`,m`先に $F=x^2+C$ としてから条件を代入します。`,m`$3=1+C$ より $C=2$。微分は $2x$、$F(1)=3$ の両方を満たします。`))
@@ -36,8 +39,8 @@ add("antiderivative-constant","原始関数と積分定数","微分すると元�
  q("initial-value",m`$F'=3x^2$、$F(1)=0$ なら $F$ は？`,m`$F=x^3-1$。`,m`$x^3+C$ に点の条件を入れます。`,m`$0=1+C$ なので $C=-1$。$(x^3-1)'=3x^2$、$F(1)=0$。`)
 ],[
  iq("constant","1","x",all,m`微分すると $1$ になる一次式です。`,m`$(x)'=1$ で、定数 $C$ を足しても導関数は $1$ です。`,"(x+C)'=1"),
- iq("constant","0","0",all,m`微分してゼロになる関数を考えます。`,m`一つの区間では定数関数です。$0+C=C$ と書けます。`,"(C)'=0"),
- iq("constant","2x+1","x^2+x",all,m`和の各項を逆にたどります。`,m`$(x^2)'=2x$、$(x)'=1$。`,"(x^2+x+C)'=2x+1"),
+ iq("constant","0","0",all,m`微分してゼロになる関数を考えます。`,m`一つの区間で導関数が常に $0$ なら、その関数は定数です。`,"(C)'=0"),
+ iq("constant","(2x+1)","x^2+x",all,m`和の各項を逆にたどります。`,m`$(x^2)'=2x$、$(x)'=1$。`,"(x^2+x+C)'=2x+1"),
  q("initial-value",m`$F'=1$、$F(2)=5$ を満たす $F$ は？`,m`$F=x+3$。`,m`$F=x+C$ に代入します。`,m`$5=2+C$ より $C=3$。$F'=1$ も確認できます。`),
  q("constant",m`$\int2x\,dx=x^2$ とだけ書くと、何が不足していますか。`,m`任意の積分定数 $C$。`,m`定数を足した原始関数もあります。`,m`不定積分は $x^2+C$。$x^2$ はその一つにすぎません。`),
  q("initial-value",m`$F'=2x+1$、$F(0)=-2$ のとき $F$ は？`,m`$F=x^2+x-2$。`,m`$F=x^2+x+C$ に、$x=0$ のとき $F=-2$ という条件を入れます。`,m`$F=x^2+x+C$、$C=-2$。微分すると $2x+1$。`)
@@ -65,7 +68,7 @@ add("power-integrals","べきと逆数の積分","指数を一つ増やす理由
 ],[
  iq("power",m`\dfrac1{\sqrt{x}}`,m`2\sqrt{x}`,pos,m`指数は $-\dfrac12$ です。`,m`$-\dfrac12+1=\dfrac12$ で割るので $2x^{\frac12}$。`,m`(2\sqrt{x}+C)'=\dfrac1{\sqrt{x}}`),
  iq("power",m`\dfrac3{x^4}`,m`-\dfrac1{x^3}`,nonzero,m`$3x^{-4}$ と読みます。`,m`$3\cdot\dfrac{x^{-3}}{-3}=-x^{-3}$。`,m`(-x^{-3}+C)'=3x^{-4}`),
- iq("power","2x^2-3x+1",m`\dfrac23x^3-\dfrac32x^2+x`,all,m`和は項ごとに積分します。`,m`各項の指数を増やしてその数で割ります。`,m`(\dfrac23x^3-\dfrac32x^2+x+C)'=2x^2-3x+1`),
+ iq("power","(2x^2-3x+1)",m`\dfrac23x^3-\dfrac32x^2+x`,all,m`和は項ごとに積分します。`,m`各項の指数を増やしてその数で割ります。`,m`(\dfrac23x^3-\dfrac32x^2+x+C)'=2x^2-3x+1`),
  iq("reciprocal",m`\dfrac1{2x}`,m`\dfrac12\log|x|`,nonzero,m`$\dfrac12$ 倍の逆数です。`,m`$\dfrac1{2x}=\dfrac12\cdot\dfrac1x$。`,m`(\dfrac12\log|x|+C)'=\dfrac1{2x}`),
  iq("power",m`x^{\frac23}`,m`\dfrac35x^{\frac53}`,pos,m`新しい指数は $\dfrac53$。`,m`$\dfrac53$ で割るので係数は $\dfrac35$。`,m`(\dfrac35x^{\frac53}+C)'=x^{\frac23}`),
  iq("reciprocal",m`\dfrac5x`,m`5\log|x|`,m`$x<0$ で考えます。`,m`負の範囲で $\log x$ は使えません。`,m`$\log|x|=\log(-x)$ を使います。`,m`(5\log(-x)+C)'=5\cdot\dfrac{-1}{-x}=\dfrac5x`)
@@ -79,7 +82,7 @@ add("trig-basic-integrals","三角関数の基本積分","微分公式を逆に�
  m`$(\sin x)'=\cos x$ より $\int\cos x\,dx=\sin x+C$。$(\cos x)'=-\sin x$ なので $\int\sin x\,dx=-\cos x+C$ です。`,
  m`$(\tan x)'=\dfrac1{\cos^2x}$ から $\int\dfrac1{\cos^2x}\,dx=\tan x+C$。分母がゼロになる点を含まない区間で使います。角は弧度法です。`
 ],m`微分公式と照合し、負号と定義される区間を確認します。`,[
- example("余弦の微分の負号を戻す",iq("sin-cos",m`\sin x`,m`-\cos x`,all,m`$\cos x$ を微分すると負号が付きます。`,m`原始関数を $-\cos x$ とすれば符号が戻ります。`,m`(-\cos x+C)'=\sin x`)),
+ example("余弦の微分の負号を戻す",iq("sin-cos",m`\sin x`,m`-\cos x`,all,m`$\cos x$ を微分すると負号が付きます。`,m`$(-\cos x)'=-(-\sin x)=\sin x$。`,m`(-\cos x+C)'=\sin x`)),
  example("正接の微分に戻す",iq("tan-primitive",m`\dfrac1{\cos^2x}`,m`\tan x`,trigDomain,m`$\tan x$ の導関数と一致します。`,m`$\cos x\ne0$ の区間で正接を使います。`,m`(\tan x+C)'=\dfrac1{\cos^2x}`))
 ],[
  s("sin-cos","正弦と余弦の符号",m`$(\cos x)'=-\sin x$ なので、$\sin x$ の原始関数は $-\cos x$。$\cos x$ の原始関数は $\sin x$ です。`,m`(-\cos x)'=\sin x,\quad(\sin x)'=\cos x`,m`$\int(\sin x+\cos x)\,dx$ は？`,m`$-\cos x+\sin x+C$。微分すると $\sin x+\cos x$。`),
@@ -93,19 +96,19 @@ add("trig-basic-integrals","三角関数の基本積分","微分公式を逆に�
 ],[
  iq("sin-cos",m`3\cos x`,m`3\sin x`,all,m`$(\sin x)'=\cos x$ なので、$3\cos x$ の原始関数も $3$ 倍します。`,m`$\sin x$ を三倍します。`,m`(3\sin x+C)'=3\cos x`),
  iq("sin-cos",m`-\sin x`,m`\cos x`,all,m`余弦の導関数そのものです。`,m`$(\cos x)'=-\sin x$ なので、$\cos x$ が原始関数です。`,m`(\cos x+C)'=-\sin x`),
- iq("sin-cos",m`\sin x+\cos x`,m`-\cos x+\sin x`,all,m`二つの項を別々に積分します。`,m`和の原始関数は原始関数の和です。`,m`(-\cos x+\sin x+C)'=\sin x+\cos x`),
+ iq("sin-cos",m`(\sin x+\cos x)`,m`-\cos x+\sin x`,all,m`二つの項を別々に積分します。`,m`和の原始関数は原始関数の和です。`,m`(-\cos x+\sin x+C)'=\sin x+\cos x`),
  iq("tan-primitive",m`\dfrac3{\cos^2x}`,m`3\tan x`,trigDomain,m`正接の微分の三倍です。`,m`$\cos x\ne0$ の区間を残します。`,m`(3\tan x+C)'=\dfrac3{\cos^2x}`),
- iq("sin-cos",m`2\cos x-\sin x`,m`2\sin x+\cos x`,all,m`第二項の負号は余弦の微分と一致します。`,m`各項に対応する原始関数を足します。`,m`(2\sin x+\cos x+C)'=2\cos x-\sin x`),
+ iq("sin-cos",m`(2\cos x-\sin x)`,m`2\sin x+\cos x`,all,m`第二項の負号は余弦の微分と一致します。`,m`各項に対応する原始関数を足します。`,m`(2\sin x+\cos x+C)'=2\cos x-\sin x`),
  iq("tan-primitive",m`\dfrac1{2\cos^2x}`,m`\dfrac12\tan x`,trigDomain,m`係数 $\dfrac12$ を残します。`,m`正接の導関数に $\dfrac12$ を掛けます。`,m`(\dfrac12\tan x+C)'=\dfrac1{2\cos^2x}`)
 ],[
- iq("sin-cos",m`\cos x-2\sin x`,m`\sin x+2\cos x`,all,m`第二項は $2\cos x$ の微分です。`,m`微分時の負号を見て決めます。`,m`(\sin x+2\cos x+C)'=\cos x-2\sin x`),
+ iq("sin-cos",m`(\cos x-2\sin x)`,m`\sin x+2\cos x`,all,m`第二項は $2\cos x$ の微分です。`,m`微分時の負号を見て決めます。`,m`(\sin x+2\cos x+C)'=\cos x-2\sin x`),
  iq("tan-primitive",m`-\dfrac2{\cos^2x}`,m`-2\tan x`,trigDomain,m`$\dfrac1{\cos^2x}$ の原始関数 $\tan x$ を $-2$ 倍します。`,m`元の分母がゼロになる点を除きます。`,m`(-2\tan x+C)'=-\dfrac2{\cos^2x}`)
 ],"m3-trigonometric-derivatives");
 
 add("exponential-integrals","指数関数の積分","底によって微分の係数が変わることを使おう。",[
  m`$e^x$ は微分しても $e^x$ なので、$\int e^x\,dx=e^x+C$。`,
  m`$a>0$、$a\ne1$ なら $(a^x)'=a^x\log a$。余分な係数 $\log a$ を打ち消すため、$\int a^x\,dx=\dfrac{a^x}{\log a}+C$ とします。$a=1$ なら $\int1\,dx=x+C$ を使います。`
-],m`指数関数の底を確認し、微分で出る係数を割って調整します。`,[
+],m`定数 $a>0$、$a\ne1$ では、微分で掛かる $\log a$ で割ります。`,[
  example("自然対数の底",iq("exponential","e^x","e^x",all,m`微分して変わらない関数です。`,m`原始関数にも $e^x$ を使います。`,"(e^x+C)'=e^x")),
  example("一般の底",iq("exponential","2^x",m`\dfrac{2^x}{\log2}`,all,m`微分すると $\log2$ が掛かります。`,m`定数 $\log2$ で割れば係数が消えます。`,m`(\dfrac{2^x}{\log2}+C)'=\dfrac{2^x\log2}{\log2}=2^x`))
 ],[s("exponential","微分で生じる係数を補う",m`$a>0$、$a\ne1$ のとき、$a^x$ の微分で $\log a$ が掛かります。原始関数ではこの定数で割ります。`,m`\int a^x\,dx=\frac{a^x}{\log a}+C`,m`$\int3^x\,dx$ は？`,m`$\dfrac{3^x}{\log3}+C$。微分すると分母の $\log3$ と微分で出る $\log3$ が消えます。`)],[
@@ -115,14 +118,14 @@ add("exponential-integrals","指数関数の積分","底によって微分の係
  iq("exponential","-e^x","-e^x",all,m`負の定数倍も残します。`,m`$e^x$ の原始関数の符号を反転します。`,"(-e^x+C)'=-e^x"),
  iq("exponential","5^x",m`\dfrac{5^x}{\log5}`,all,m`$(5^x)'=5^x\log5$ なので、微分で掛かる $\log5$ で割ります。`,m`原始関数は $\dfrac{5^x}{\log5}$。$\log5\ne0$ なので割れます。`,m`(\dfrac{5^x}{\log5}+C)'=5^x`)
 ],[
- iq("exponential","e^x+2","e^x+2x",all,m`定数項は一次式へ戻します。`,m`指数関数と定数を別々に積分します。`,"(e^x+2x+C)'=e^x+2"),
+ iq("exponential","(e^x+2)","e^x+2x",all,m`定数項は一次式へ戻します。`,m`指数関数と定数を別々に積分します。`,"(e^x+2x+C)'=e^x+2"),
  iq("exponential",m`2\cdot3^x`,m`\dfrac{2\cdot3^x}{\log3}`,all,m`係数 $2$ は残して $\log3$ を割ります。`,m`定数倍の積分を使います。`,m`(\dfrac{2\cdot3^x}{\log3}+C)'=2\cdot3^x`),
  iq("exponential",m`\left(\dfrac12\right)^x`,m`-\dfrac{(\frac12)^x}{\log2}`,all,m`$\log\dfrac12=-\log2$ です。`,m`一般の底の公式を使うと負の係数になります。`,m`(-\dfrac{(\frac12)^x}{\log2}+C)'=(\dfrac12)^x`),
- iq("exponential",m`e^x+2^x`,m`e^x+\dfrac{2^x}{\log2}`,all,m`二つの底で係数の扱いを変えます。`,m`項ごとに原始関数を求めます。`,m`(e^x+\dfrac{2^x}{\log2}+C)'=e^x+2^x`),
+ iq("exponential",m`(e^x+2^x)`,m`e^x+\dfrac{2^x}{\log2}`,all,m`二つの底で係数の扱いを変えます。`,m`項ごとに原始関数を求めます。`,m`(e^x+\dfrac{2^x}{\log2}+C)'=e^x+2^x`),
  iq("exponential",m`(\log2)2^x`,"2^x",all,m`これは $2^x$ の導関数そのものです。`,m`既に $\log2$ が付いているので原始関数は $2^x$。`,m`(2^x+C)'=(\log2)2^x`),
  iq("exponential","1^x","x",all,m`底が $1$ なら関数は定数です。`,m`$1^x=1$。$\log1$ で割る公式は使いません。`,"(x+C)'=1=1^x")
 ],[
- iq("exponential",m`e^x-3^x`,m`e^x-\dfrac{3^x}{\log3}`,all,m`各底の微分公式を使います。`,m`差も項ごとに積分できます。`,m`(e^x-\dfrac{3^x}{\log3}+C)'=e^x-3^x`),
+ iq("exponential",m`(e^x-3^x)`,m`e^x-\dfrac{3^x}{\log3}`,all,m`各底の微分公式を使います。`,m`差も項ごとに積分できます。`,m`(e^x-\dfrac{3^x}{\log3}+C)'=e^x-3^x`),
  iq("exponential",m`\left(\dfrac13\right)^x`,m`-\dfrac{(\frac13)^x}{\log3}`,all,m`底の対数は負になります。`,m`$\log\dfrac13=-\log3$ を使います。`,m`(-\dfrac{(\frac13)^x}{\log3}+C)'=(\dfrac13)^x`)
 ],"m3-exponential-log-derivatives");
 
@@ -133,7 +136,7 @@ add("linear-inner-integrals","一次式の中身と係数調整","内側の微�
  example("べきの係数を二段階で戻す",iq("linear-inner","(2x+1)^3",m`\dfrac{(2x+1)^4}8`,all,m`べきの微分で $4$、内側の微分で $2$ が掛かります。`,m`$(2x+1)^4$ を $4\cdot2=8$ で割ります。`,m`(\dfrac{(2x+1)^4}8+C)'=\dfrac{4(2x+1)^3\cdot2}8=(2x+1)^3`)),
  example("三角関数の中身を保つ",iq("linear-inner",m`\cos3x`,m`\dfrac13\sin3x`,all,m`$\sin3x$ の微分で係数 $3$ が出ます。`,m`原始関数の係数を $\dfrac13$ にします。`,m`(\dfrac13\sin3x+C)'=\cos3x`))
 ],[s("linear-inner","内側が一次式なら定数で割る",m`$F'=f$、$a\ne0$ のとき $\int f(ax+b)\,dx=\dfrac1aF(ax+b)+C$。元の式が定義される区間を保ちます。`,m`\left\{\frac1aF(ax+b)\right\}'=f(ax+b)`,m`$\int e^{-2x}\,dx$ は？`,m`$-\dfrac12e^{-2x}+C$。微分すると内側の $-2$ が掛かり $e^{-2x}$ に戻ります。`)],[
- iq("linear-inner","2x+1",m`\dfrac{(2x+1)^2}4`,all,m`二乗と中身の微分の両方を見ます。`,m`微分で $2\cdot2$ が出るので $4$ で割ります。`,m`(\dfrac{(2x+1)^2}4+C)'=2x+1`),
+ iq("linear-inner","(2x+1)",m`\dfrac{(2x+1)^2}4`,all,m`二乗と中身の微分の両方を見ます。`,m`微分で $2\cdot2$ が出るので $4$ で割ります。`,m`(\dfrac{(2x+1)^2}4+C)'=2x+1`),
  iq("linear-inner","e^{2x}",m`\dfrac12e^{2x}`,all,m`内側の微分は $2$。`,m`$(e^{2x})'=2e^{2x}$ なので、原始関数を $\dfrac12e^{2x}$ とします。`,m`(\dfrac12e^{2x}+C)'=e^{2x}`)
 ],[
  iq("linear-inner","(3x-1)^2",m`\dfrac{(3x-1)^3}9`,all,m`べきの $3$ と内側の $3$ を掛けます。`,m`$(3x-1)^3$ を $9$ で割ります。`,m`(\dfrac{(3x-1)^3}9+C)'=(3x-1)^2`),
@@ -178,8 +181,8 @@ add("reverse-chain-integrals","内側の微分を見付ける","中身の式と�
 
 add("log-derivative-integrals","分母の微分と対数","分子が分母の微分になっている形を見付けよう。",[
  m`$f(x)\ne0$ の区間では $\{\log|f(x)|\}'=\dfrac{f'(x)}{f(x)}$。分子が分母の微分なら、対数へ戻せます。`,
- m`元の分母がゼロになる点は除きます。分母が常に正なら絶対値を外せますが、負にもなる場合は勝手に外しません。`
-],m`分母を微分 → 分子との係数を比べる → 対数へ戻す → 定義域と絶対値を確認します。`,[
+ m`分母の符号で対数の中身が決まります。$f>0$ の区間では $\log f$、$f<0$ の区間では $\log(-f)$ です。`
+],m`分子が分母 $f(x)$ の微分の定数倍 $kf'(x)$ なら、原始関数は $k\log|f(x)|+C$。$f(x)=0$ は除きます。`,[
  example("常に正の分母",iq("log-form",m`\dfrac{2x}{x^2+1}`,m`\log(x^2+1)`,all,m`分母の微分が分子と一致します。`,m`$x^2+1>0$ なので絶対値は不要です。`,m`(\log(x^2+1)+C)'=\dfrac{2x}{x^2+1}`)),
  example("一次式の係数と絶対値",iq("log-form",m`\dfrac1{2x+1}`,m`\dfrac12\log|2x+1|`,m`$-\dfrac12$ を含まない区間。`,m`分母の微分は $2$ で、分子はその半分です。`,m`係数 $\dfrac12$ を付け、絶対値を残します。`,m`(\dfrac12\log|2x+1|+C)'=\dfrac1{2x+1}`))
 ],[s("log-form","分母の変化率を分子と照合する",m`分母がゼロでない一つの区間で使います。分母の微分に対して分子が定数倍なら、その定数を外へ出します。`,m`\int\frac{f'(x)}{f(x)}\,dx=\log|f(x)|+C`,m`$\int\dfrac{x}{x^2+1}\,dx$ は？`,m`$\dfrac12\log(x^2+1)+C$。微分は $\dfrac12\cdot\dfrac{2x}{x^2+1}$。分母は正なので絶対値を外せます。`)],[
@@ -311,7 +314,7 @@ add("parts-log-trig","三角関数・対数の部分積分","積が見えない�
 
 
 add("algebra-before-integrals","積分の前の式変形","展開や項別の割り算で、基本形の和に直そう。",[
- m`積や分数のまま難しそうに見えても、展開や項別の割り算で既知の積分の和に直せることがあります。`,
+ m`$(x+1)^2=x^2+2x+1$ と展開すれば、各項にべきの積分公式が使えます。`,
  m`$\dfrac{x^2+1}{x}=x+\dfrac1x$ は $x\ne0$ での等式です。式を簡単にしても、元の分母の条件は残します。`
 ],m`まず基本形の和へ直せるかを見ます。積の積分を、積分した結果どうしの積にしてはいけません。`,[
  example("積を展開する",iq("expand","(x+1)(x+2)",m`\dfrac{x^3}3+\dfrac32x^2+2x`,all,m`二つの一次式を展開します。`,m`$(x+1)(x+2)=x^2+3x+2$。項ごとに積分します。`,m`(\dfrac{x^3}3+\dfrac32x^2+2x+C)'=x^2+3x+2=(x+1)(x+2)`)),
@@ -340,7 +343,7 @@ add("algebra-before-integrals","積分の前の式変形","展開や項別の割
 add("partial-fractions","部分分数分解と積分","分数を基本的な分数の和に分けよう。",[
  m`分母が一次式の積なら、簡単な分数の和や差に分けることで対数の基本形に直せることがあります。`,
  m`$\dfrac1{x(x+1)}=\dfrac A x+\dfrac B{x+1}$ と置き、通分すると $1=A(x+1)+Bx$。定数項と一次の係数を比べて $A=1,B=-1$ です。`
-],m`分ける形を置く → 通分して分子の恒等式を作る → 係数を決める → 積分する。元の分母の条件を残します。`,[
+],m`係数を決めたら $\dfrac1x-\dfrac1{x+1}$ を項ごとに積分します。元の分母から $x=0,-1$ は除きます。`,[
  example("二つの逆数へ分ける",iq("partial-fractions",m`\dfrac1{x(x+1)}`,m`\log|x|-\log|x+1|`,m`$-1,0$ を含まない区間。`,m`$\dfrac A x+\dfrac B{x+1}$ と置きます。`,m`$1=A(x+1)+Bx$ より $A=1$、$A+B=0$、$B=-1$。`,m`(\log|x|-\log|x+1|+C)'=\dfrac1x-\dfrac1{x+1}=\dfrac1{x(x+1)}`)),
  example("差の係数を調整する",iq("partial-fractions",m`\dfrac1{x(x+2)}`,m`\dfrac12\log|x|-\dfrac12\log|x+2|`,m`$-2,0$ を含まない区間。`,m`二つの逆数の差を通分してみます。`,m`$\dfrac1x-\dfrac1{x+2}=\dfrac2{x(x+2)}$ なので半分にします。`,m`(\dfrac12\log|x|-\dfrac12\log|x+2|+C)'=\dfrac1{x(x+2)}`))
 ],[s("partial-fractions","通分して係数を決める",m`元の分母から $x\ne0,-1$ が必要です。$\frac A x+\frac B{x+1}$ と置いて通分すると、分子は $A(x+1)+Bx=(A+B)x+A$。これが常に $1$ となるには $A+B=0,A=1$、よって $B=-1$ です。分子の恒等式として係数を決め、通分で確かめます。`,m`\frac1{x(x+1)}=\frac1x-\frac1{x+1}`,m`$-1,0$ を含まない区間で、この式を積分しなさい。`,m`$\log|x|-\log|x+1|+C$。$-1,0$ を含まない区間で考え、微分して通分すると元に戻ります。`)],[
@@ -380,19 +383,19 @@ add("trig-transform-integrals","三角関数を積分できる形へ","二乗や
  iq("half-angle",m`\sin^2(2x)`,m`\dfrac x2-\dfrac18\sin4x`,all,m`半角公式で角は $4x$ になります。`,m`$\dfrac{1-\cos4x}2$ として積分します。`,m`(\dfrac x2-\dfrac18\sin4x+C)'=\sin^2(2x)`),
  iq("half-angle",m`\cos^2(3x)`,m`\dfrac x2+\dfrac1{12}\sin6x`,all,m`$\cos^2t=\dfrac{1+\cos2t}2$ の $t$ に $3x$ を当てはめます。`,m`$\dfrac{1+\cos6x}2$ に直します。`,m`(\dfrac x2+\dfrac1{12}\sin6x+C)'=\cos^2(3x)`),
  iq("product-sum",m`\sin x\cos2x`,m`-\dfrac16\cos3x+\dfrac12\cos x`,all,m`差の角は $-x$ です。`,m`$\dfrac12(\sin3x-\sin x)$ に直し、負号を保って積分します。`,m`(-\dfrac16\cos3x+\dfrac12\cos x+C)'=\sin x\cos2x`),
- iq("half-angle",m`\cos^2x-\sin^2x`,m`\dfrac12\sin2x`,all,m`二乗の差は倍角の余弦です。`,m`$\cos2x$ を積分します。`,m`(\dfrac12\sin2x+C)'=\cos2x=\cos^2x-\sin^2x`),
+ iq("half-angle",m`(\cos^2x-\sin^2x)`,m`\dfrac12\sin2x`,all,m`二乗の差は倍角の余弦です。`,m`$\cos2x$ を積分します。`,m`(\dfrac12\sin2x+C)'=\cos2x=\cos^2x-\sin^2x`),
  iq("product-sum",m`\sin2x\cos2x`,m`-\dfrac18\cos4x`,all,m`同じ角どうしの積なので倍角公式です。`,m`$\dfrac12\sin4x$ に直します。`,m`(-\dfrac18\cos4x+C)'=\sin2x\cos2x`),
- iq("half-angle",m`1-\cos^2x`,m`\dfrac x2-\dfrac14\sin2x`,all,m`$\cos^2x=\dfrac{1+\cos2x}2$ を代入すると、定数と余弦に分けられます。`,m`$\dfrac{1-\cos2x}2$ です。`,m`(\dfrac x2-\dfrac14\sin2x+C)'=1-\cos^2x`)
+ iq("half-angle",m`(1-\cos^2x)`,m`\dfrac x2-\dfrac14\sin2x`,all,m`$\cos^2x=\dfrac{1+\cos2x}2$ を代入すると、定数と余弦に分けられます。`,m`$\dfrac{1-\cos2x}2$ です。`,m`(\dfrac x2-\dfrac14\sin2x+C)'=1-\cos^2x`)
 ],[
  iq("half-angle",m`2\cos^2x`,m`x+\dfrac12\sin2x`,all,m`$1+\cos2x$ へ直します。`,m`余弦の内側の $2$ を調整します。`,m`(x+\dfrac12\sin2x+C)'=2\cos^2x`),
  iq("product-sum",m`\sin3x\cos x`,m`-\dfrac18\cos4x-\dfrac14\cos2x`,all,m`和の角 $4x$、差の角 $2x$ を作ります。`,m`$\dfrac12(\sin4x+\sin2x)$ を積分します。`,m`(-\dfrac18\cos4x-\dfrac14\cos2x+C)'=\sin3x\cos x`)
 ],"m3-trig-basic-integrals");
 
 add("substitution-integrals","置換積分と変数の統一","式と微分を一緒に置き換えて積分しよう。",[
- m`内側の式を新しい変数にすると、合成関数の積分を基本形として整理できます。$t=g(x)$ と置いたら $dt=g'(x)\,dx$ も一緒に使います。`,
+ m`合成関数に内側の微分が掛かっていれば、置換で基本形に戻せます。$t=g(x)$ と置いたら $dt=g'(x)\,dx$ も一緒に使います。`,
  m`$dt=g'(x)\,dx$ は積分の変数を変えるための書き方です。合成関数の微分 $\{F(g(x))\}'=F'(g(x))g'(x)$ が根拠です。`,
  m`積分の中を新しい変数だけで表し、計算後は元の変数に戻します。`
-],m`置換する式 → その微分 → 積分の中の変数を統一 → 積分 → 元に戻す → 微分で検算します。`,[
+],m`置換後の積分に $x$ が残っていないかを確かめ、最後に $t=g(x)$ を戻します。`,[
  example("根号の中身を一文字にする",iq("substitution",m`x\sqrt{x^2+1}`,m`\dfrac13(x^2+1)^{\frac32}`,all,m`$x^2+1$ を微分すると $2x$。根号の外の $x$ はその半分なので、$t=x^2+1$ と置きます。`,m`$x\,dx=\dfrac12dt$ なので $\dfrac12\int t^{\frac12}\,dt=\dfrac13t^{\frac32}+C$。$t=x^2+1$ に戻します。`,m`(\dfrac13(x^2+1)^{\frac32}+C)'=x\sqrt{x^2+1}`)),
  example("指数の中身を置き換える",iq("substitution","xe^{x^2}",m`\dfrac12e^{x^2}`,all,m`指数の $x^2$ を微分すると $2x$ なので、$t=x^2$、$x\,dx=\dfrac12dt$ と置けます。`,m`$\dfrac12\int e^t\,dt=\dfrac12e^t+C$。元の変数へ戻します。`,m`(\dfrac12e^{x^2}+C)'=xe^{x^2}`))
 ],[s("substitution","式だけでなく微分も置き換える",m`$t=x^2+1$ なら、$\sqrt{x^2+1}=\sqrt t$、$dt=2x\,dx$ より $x\,dx=\dfrac12dt$。この二つの対応で積分全体を $t$ の式にします。`,m`\int x\sqrt{x^2+1}\,dx=\frac12\int\sqrt t\,dt`,m`右辺を積分し、元へ戻しなさい。`,m`$\dfrac13t^{\frac32}+C=\dfrac13(x^2+1)^{\frac32}+C$。微分は $x\sqrt{x^2+1}$。`)],[
@@ -450,7 +453,7 @@ const choose=(slug:string,key:string):Q=>{
  if(!reason)throw new Error("Missing integral method reason: "+slug+"-"+key);
  const answer=reason+" "+item.answer;
  calculationAnswers.set(answer,item.answer);
- return {...item,prompt:"最初に行う操作と理由を述べてから、"+item.prompt,answer,hint:reason};
+ return {...item,prompt:item.prompt+" 最初の操作を選んだ理由も書きなさい。",answer,hint:reason};
 };
 const chooseReady=[choose("m3-linear-inner-integrals","ready-2"),choose("m3-reverse-chain-integrals","ready-1")];
 const chooseGuided=[choose("m3-reverse-chain-integrals","guided-1"),choose("m3-algebra-before-integrals","guided-1"),choose("m3-parts-introduction","guided-2")];
@@ -467,11 +470,11 @@ add("choose-integral","式の構造と積分法","最初の一手を選び、微
  return {...l.supplements.find(s=>s.id===family)!};
 }),chooseReady,chooseGuided,selections.flatMap(([slug,keys])=>keys.map(key=>choose(slug,key))),selections.map(([slug,,key])=>choose(slug,key)),"m3-parts-log-trig");
 
-// Practice already shows `answer` above the worked steps. Keep the concise reason
-// there, and leave the last step as the calculation result instead of repeating it.
+// Show the method before the calculation; the saved answer still includes both.
 for(const exercise of math3Chapter6Exercises.filter(e=>e.lesson==="m3-choose-integral")){
  const resultStep=exercise.steps[exercise.steps.length-1];
  resultStep.text=calculationAnswers.get(exercise.answer)!;
+ exercise.steps.unshift({title:"方法を選ぶ",text:exercise.hints[0]});
 }
 
 math3Chapter6Lessons.sort((a,b)=>math3AntiderivativeOrder.indexOf(a.slug)-math3AntiderivativeOrder.indexOf(b.slug));

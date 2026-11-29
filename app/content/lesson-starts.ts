@@ -28,11 +28,6 @@ export const lessonStarts: Record<string, LessonStart> = {
     steps: [],
     check: "回して比べるのは辺の長さです。最後の符号は、動かす前の点の位置で決めます。",
   },
-  "m3-derivative-meaning": {
-    goal: "まず、二点を結ぶ直線の傾きを求めます。一方の点を近づけると、傾きはどう変わるでしょう。",
-    steps: [],
-    check: "最初から$0$で割ることはできません。微分係数は、平均変化率の極限が有限の値として存在するときに定義します。",
-  },
   "mc-vector-sum": {
     goal: "まず、二つ目の矢印を一つ目の先につなぎます。向きと長さは変えずに動かそう。",
     steps: [],

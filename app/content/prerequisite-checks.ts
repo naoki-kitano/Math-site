@@ -1,4 +1,4 @@
-import {reviewChecks,type ReviewCheck} from "./review-checks";
+import {checksFor,reviewChecks,type ReviewCheck} from "./review-checks";
 const m=String.raw;
 export type PrerequisiteCheck=ReviewCheck&{
  repair:string;
@@ -197,4 +197,28 @@ export const prerequisiteById=new Map(prerequisiteChecks.map(c=>[c.id,c]));
 export function prerequisitesOf(c:PrerequisiteCheck,choice:number|null):PrerequisiteCheck[]{
  const ids=choice!==null&&c.wrong?.[choice]?c.wrong[choice]:c.requires;
  return ids.map(id=>prerequisiteById.get(id)!).filter(Boolean);
+}
+
+// An empty list uses the existing warm-up instead of repeating the lesson task
+// or checking the same prerequisite twice at the entrance.
+const entryChecks:Record<string,string[]>={
+ "jr-angles":["equation"],
+ "m1-substitution":[],
+ "m1-like-terms":[],
+ "m1-set-operations":[],
+ "m1-necessary-sufficient":["counterexample"],
+ "m1-function-values":[],
+ "m1-graph-points":[],
+ "m1-completing-square":[],
+ "m1-quadratic-factor-equation":[],
+ "ma-probability-count":[],
+ "points":[],
+ "mb-arithmetic-sum":["arithmetic-term"],
+ "mb-geometric-sum":["geometric-term"],
+ "m3-rationalizing-limits":[],
+ "m3-parts-introduction":["product-derivative","integral"],
+};
+export function preparationChecks(slug:string):ReviewCheck[]{
+ if(Object.hasOwn(entryChecks,slug))return entryChecks[slug].map(id=>prerequisiteById.get(id)!);
+ return checksFor({lesson:slug,family:"",stage:"practice"});
 }

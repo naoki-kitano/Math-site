@@ -22,6 +22,7 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
   const measure=()=>{
    if(cancelled||!source.current||!target.current)return;
    const box=el.getBoundingClientRect(),tracks:Track[]=[];
+   if(!box.width||!box.height)return;
    for(const part of motion.parts){const s=bounds(source.current,part.color),t=bounds(target.current,part.color);if(!s||!t)continue;
     const sx=(s.left+s.right)/2-box.left,sy=(s.top+s.bottom)/2-box.top,tx=(t.left+t.right)/2-box.left,ty=(t.top+t.bottom)/2-box.top;
     const ax=part.sourceEdge?(part.sourceEdge==='left'?s.left-box.left-6:s.right-box.left+6):sx,ay=part.sourceEdge?sy:s.bottom-box.top+7;
@@ -51,8 +52,8 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
  return <div ref={root} className={`formula-transfer ${motion.template?"has-template":""} ${settled||reduce?"is-settled":""}`}>
   <div ref={source} className="transfer-source"><Formula tex={motion.source} display/></div>
   <div className="transfer-target"><div ref={target} className="transfer-result"><Formula tex={motion.target} display/></div>{motion.template&&<div className="transfer-template" aria-hidden="true"><Formula tex={motion.template} display/></div>}</div>
-  {layout&&<><svg className="transfer-arrows" width={layout.width} height={layout.height} aria-hidden="true" focusable="false">
+  {layout&&<div className="transfer-overlay" aria-hidden="true"><svg className="transfer-arrows" width="100%" height="100%" viewBox={`0 0 ${layout.width} ${layout.height}`} preserveAspectRatio="none" focusable="false">
    {layout.tracks.map((p,i)=><g key={i}><defs><marker id={`${id}-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke={p.color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></marker></defs><path d={p.path} fill="none" stroke={p.color} strokeWidth="1.5" markerEnd={`url(#${id}-${i})`}/></g>)}
-  </svg>{layout.tracks.map((p,i)=><div key={i} className="formula-flight" aria-hidden="true"><div><Formula tex={p.tex}/></div></div>)}</>}
+  </svg>{layout.tracks.map((p,i)=><div key={i} className="formula-flight"><div><Formula tex={p.tex}/></div></div>)}</div>}
  </div>;
 }
