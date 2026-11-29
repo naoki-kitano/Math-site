@@ -87,7 +87,7 @@ export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,
         <circle cx={px(u)} cy={py(u * u)} r="4" fill="white" stroke="#8c9eaf" />
         <circle cx={px(u + h)} cy={py(u * u + k)} r={u === selected ? 7 : 4} fill={u === selected ? "#bb7c38" : "#087c70"} stroke="white" strokeWidth="1.5" />
       </g>)}
-      <Label x={selected + h + (selected >= 0 ? .65 : .5)} y={selected * selected + k + (selected >= 0 ? -.6 : .53)} tex={`(${number(selected + h)},${number(selected * selected + k)})`} width={132} />
+      <Label x={selected + h + (selected === 0 ? 0 : selected > 0 ? .65 : .5)} y={selected * selected + k + (selected === 0 ? 1.3 : selected > 0 ? -.6 : .53)} tex={`(${number(selected + h)},${number(selected * selected + k)})`} width={132} />
     </svg>
     <LearningStepControls className="unit-controls mathi-stage-controls" onPrevious={progress>0?()=>go(Math.max(0,Math.ceil(progress)-1)):onBack} onNext={progress<2?(playing?()=>setPlaying(false):play):onContinue} nextLabel={playing?"停止":"次へ"}/>
     <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e => { setManualReduced(e.target.checked); setPlaying(false); if (e.target.checked) setPosition(Math.ceil(progress)); }} />動きを減らす{systemReduced && "（端末の設定を使用）"}</label>

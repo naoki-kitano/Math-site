@@ -7,7 +7,7 @@ export const math2ExplogCorrespondence:Record<string,FormulaLesson>={
   check:m`$a>0$、$m$ は整数、$n$ は正の整数です。`,
   steps:[
    {label:'分数指数の意味',text:'分母は何乗根か、分子はその値を何乗するかを表します。',formulas:[m`a^{\frac mn}=(\sqrt[n]{a})^m`]},
-   {label:'分母は何乗根か',text:m`分母の $3$ は三乗根に対応します。`,formulas:[],motion:{source:m`27^{\frac{2}{\color{#176c82}{3}}}`,target:m`=(\sqrt[\color{#176c82}{3}]{27})^2`,parts:[{tex:'3',color:'#176c82',targetEdge:'left'}]}},
+   {label:'分母は何乗根か',text:m`分母の $3$ は三乗根に対応します。`,formulas:[],motion:{source:m`27^{\frac{2}{\color{#176c82}{3}}}`,target:m`=(\sqrt[\color{#176c82}{3}]{27})^2`,parts:[{tex:'3',color:'#176c82'}]}},
    {label:'分子は何乗か',text:m`分子の $2$ は、根を取った値全体の二乗に対応します。`,formulas:[],motion:{source:m`27^{\frac{\color{#936114}{2}}{3}}`,target:m`=(\sqrt[3]{27})^{\color{#936114}{2}}`,parts:[{tex:'2',color:'#936114'}]}},
    {label:'根を先に計算する',text:m`$3^3=27$ なので、三乗根は $3$ です。`,formulas:[m`27^{\frac23}=(\sqrt[3]{27})^2=3^2=9`]}
   ]

@@ -57,6 +57,7 @@ async function inspect(scene,colors,fraction) {
     const template=root.querySelector('.transfer-template');
     const showingTemplate=template&&Number(getComputedStyle(template).opacity)>.5;
     const displayedGroup=root.querySelector(showingTemplate?'.transfer-template-arrows':'.transfer-final-arrows');
+    if(displayedGroup&&Number(getComputedStyle(displayedGroup).opacity)<.99)errors.push('the connector does not match the displayed equation');
     const arrows=[...(displayedGroup?.querySelectorAll('path')??root.querySelectorAll('.transfer-arrows g > path'))];
     const flights=[...root.querySelectorAll('.formula-flight')];
     const flightBoxes=[];
@@ -127,7 +128,8 @@ try{
       try{
         await page.waitForFunction(node=>node.querySelector('.formula-flight')?.getAnimations().length,await scene.elementHandle(),{timeout:10000});
       }catch{issues.push({width,label,errors:['expected active transfer']});return;}
-      for(const t of [colors.length>1 ? .5 : .26,.999,1]){
+      const frames=colors.length>1&&await scene.locator('.transfer-template').count()?[.24,.5,.999,1]:[colors.length>1 ? .5 : .26,.999,1];
+      for(const t of frames){
         if(t===1)await scene.evaluate(async root=>{
           root.getAnimations({subtree:true}).forEach(animation=>animation.finish());
           await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
