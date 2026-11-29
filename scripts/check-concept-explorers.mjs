@@ -8,7 +8,7 @@ const staticMode=process.env.MATHCANVAS_STATIC==='1';
 const output=`outputs/seven-subjects/${staticMode?'static':'dev'}`;
 const cases=[
  ['jr-linear-equation','equation'],['ma-conditional-probability','conditional'],
- ['mb-arithmetic-sum','sum'],['mc-vector-sum','vector'],['m3-derivative-meaning','derivative'],
+ ['mb-arithmetic-sum','sum'],['mc-vector-sum','vector'],
 ];
 const browser=await chromium.launch({channel:'msedge',headless:true});
 await mkdir(output,{recursive:true});
@@ -65,13 +65,6 @@ try{
    assert.equal(await progress(),'2');
    await check(page);
    await panel.screenshot({path:`${output}/${kind}-end-${width}.png`,style:'.topbar{visibility:hidden}'});
-   if(kind==='derivative'){
-    await panel.getByRole('button',{name:'左から近づける',exact:true}).click();
-    assert.equal(await progress(),'0');
-    await panel.getByRole('button',{name:'2 点を近づける',exact:true}).click();
-    assert.match(await panel.locator('.translation-readout').innerText(),/−0.5|-0.5/);
-    await panel.screenshot({path:`${output}/derivative-left-${width}.png`,style:'.topbar{visibility:hidden}'});
-   }
    await page.locator('.original-explanation summary').click();await check(page);
    await panel.getByRole('button',{name:'リセット',exact:true}).click();assert.equal(await progress(),'0');
    if(kind!=='conditional'){

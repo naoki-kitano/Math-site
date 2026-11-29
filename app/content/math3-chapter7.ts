@@ -11,7 +11,7 @@ export const math3DefiniteOrder=["definite-meaning","endpoint-evaluation","integ
 function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:S[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string){
  const l:Lesson={slug:"m3-"+slug,title,description,basicsTitle:title,subject:"数学III",chapter:"定積分",introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"関連する基礎"}]};
  math3Chapter7Lessons.push(l);
- for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter7Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",prompt:a.prompt,answer:a.answer,hints:[a.hint],steps:[{title:"考えて進める",text:a.working},{title:"答え",text:a.answer}]}));
+ for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter7Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,prompt:a.prompt,answer:a.answer,hints:[a.hint],steps:[{title:"考えて進める",text:a.working},{title:"答え",text:a.answer}]}));
 }
 add("definite-meaning","不定積分と定積分","関数の集まりと、一つの数を区別しよう。",[
  m`$\int 2x\,dx=x^2+C$ は、微分すると $2x$ になる関数の集まりです。一方、$\int_0^1 2x\,dx=[x^2]_0^1=1$ は、区間を決めて得られる一つの数です。`,
@@ -57,7 +57,7 @@ add("endpoint-evaluation","原始関数と両端の値","下端の値全体を�
  q("endpoints",m`$\int_{-2}^0(2x+3)\,dx$ は？`,m`$2$。`,m`原始関数 $F(x)=x^2+3x$ の $F(0)-F(-2)$ を求めます。`,m`$[x^2+3x]_{-2}^0=0-(4-6)=2$。`),
  q("domain",m`$\int_{-2}^{-1}\dfrac1x\,dx$ に公式を使えますか。使えるなら値は？`,m`使えます。$-\log2$。`,m`負でもゼロを含まなければ連続です。`,m`$[\log|x|]_{-2}^{-1}=\log1-\log2=-\log2$。`),
  q("endpoints",m`$\int_0^{\pi}\sin x\,dx$ は？`,m`$2$。`,m`$(-\cos x)'=\sin x$ なので、$[-\cos x]_0^\pi$ を計算します。`,m`$[-\cos x]_0^\pi=-(-1)-(-1)=2$。`),
- q("domain",m`$\int_0^1\dfrac1x\,dx$ に連続関数の公式を使えますか。`,m`使えません。下端 $0$ で未定義です。`,m`公式には $[0,1]$ 全体での連続性が必要なので、下端 $0$ でも定義されるか調べます。`,m`$\log0$ は定義されず、区間全体での連続性もありません。`),
+ q("domain",m`$\int_0^1\dfrac1x\,dx$ に連続関数の公式を使えますか。`,m`使えません。下端 $0$ で未定義です。`,m`下端 $x=0$ で分母を確かめます。`,m`$\log0$ は定義されず、区間全体での連続性もありません。`),
  q("endpoints",m`$\int_0^{\log2}e^x\,dx$ は？`,m`$1$。`,m`$e^{\log2}=2$ を使います。`,m`$[e^x]_0^{\log2}=2-1=1$。`),
  q("domain",m`$\int_0^1\dfrac1{x+2}\,dx$ に公式を使えますか。使えるなら値は？`,m`使えます。$\log3-\log2$。`,m`分母は区間で正です。`,m`$x+2\ge2$ なので連続。$[\log(x+2)]_0^1=\log3-\log2$。`)
 ],[
@@ -66,34 +66,34 @@ add("endpoint-evaluation","原始関数と両端の値","下端の値全体を�
 ],"m3-definite-meaning");
 
 add("integral-properties","積分区間と基本性質","区間の向きとつながりを式にしよう。",[
- m`以下では、扱う区間全体で $f,g$ は連続、$c$ は定数とします。$\int_a^b(cf+g)\,dx=c\int_a^b f\,dx+\int_a^b g\,dx$。和と定数倍は項ごとに扱えます。`,
- m`$\int_b^a f(x)\,dx=-\int_a^b f(x)\,dx$、$\int_a^a f(x)\,dx=0$。両端を交換すると原始関数の差が逆になります。`,
- m`区間をつなぐと $\int_a^c f+\int_c^b f=\int_a^b f$。途中で分けても、向きを保って足せば元の積分に戻ります。`
+ m`区間全体で $f,g$ は連続、$c$ は定数とします。$\int_a^b(cf+g)\,dx=c\int_a^b f\,dx+\int_a^b g\,dx$。和と定数倍は項ごとに扱えます。`,
+ m`$\int_b^a f(x)\,dx=-\int_a^b f(x)\,dx$、$\int_a^a f(x)\,dx=0$。両端を交換すると、原始関数の差が $F(b)-F(a)$ から $F(a)-F(b)$ に変わります。`,
+ m`区間をつなぐと $\int_a^c f\,dx+\int_c^b f\,dx=\int_a^b f\,dx$。途中で分けても、向きを保って足せば元の積分に戻ります。`
 ],m`式の係数と積分区間の向きをそれぞれ確かめます。`,[
  ex("和と定数倍",q("linearity",m`$\int_0^1 f(x)\,dx=2$、$\int_0^1 g(x)\,dx=-1$ のとき、$\int_0^1(3f(x)-g(x))\,dx$ は？ 両関数は連続とします。`,m`$7$。`,m`同じ区間なので項別に分けます。`,m`$3\cdot2-(-1)=7$。`)),
  ex("区間の向きを反転する",q("orientation",m`連続な $f$ について $\int_1^3 f(x)\,dx=4$。$\int_3^1 f(x)\,dx$ は？`,m`$-4$。`,m`上下端を交換すると原始関数の差が逆になり、符号が反転します。`,m`$F(1)-F(3)=-(F(3)-F(1))$ です。`)),
  ex("残りの区間を取り出す",q("split",m`連続な $f$ について $\int_0^3 f(x)\,dx=5$、$\int_0^1 f(x)\,dx=2$。$\int_1^3 f(x)\,dx$ は？`,m`$3$。`,m`全体を二つに分けた式を書きます。`,m`$5=2+\int_1^3 f(x)\,dx$ なので $5-2=3$。`))
-],[s("linearity","同じ区間で項別に",m`連続な関数の和・定数倍は、同じ区間の定積分の和・定数倍にできます。積には一般に使えません。`,m`\int_a^b cf=c\int_a^b f`,m`$\int_0^1f=3$ なら $\int_0^1(-2f)$ は？`,m`$-6$。定数 $-2$ を外に出します。`),
+],[s("linearity","同じ区間で項別に",m`連続な関数の和・定数倍は、同じ区間の定積分の和・定数倍にできます。積には一般に使えません。`,m`\int_a^b cf\,dx=c\int_a^b f\,dx`,m`$\int_0^1f\,dx=3$ なら $\int_0^1(-2f)\,dx$ は？`,m`$-6$。定数 $-2$ を外に出します。`),
  s("linearity-scope","和の性質を積へ使わない",m`連続関数でも、積の積分は一般に積分の積とは一致しません。両方を別々に計算して比べます。`,m`\int_0^1x^2\,dx=\frac13\ne\left(\int_0^1x\,dx\right)^2=\frac14`,m`上の二つの値を求める途中式は？`,m`左は $\left[\dfrac{x^3}{3}\right]_0^1=\dfrac13$。右は $\left(\left[\dfrac{x^2}{2}\right]_0^1\right)^2=\left(\dfrac12\right)^2=\dfrac14$。`),
- s("orientation","両端の交換",m`連続関数の定積分で、両端を交換すると符号が反転します。同じ端ならゼロです。`,m`\int_b^a f=-\int_a^b f`,m`$\int_0^2 f=5$ なら $\int_2^0 f$ は？`,m`$-5$。`),
- s("split","区間の加法",m`連続関数を同じ向きの区間に分け、合計から既知部分を引きます。`,m`\int_0^3 f=\int_0^1 f+\int_1^3 f`,m`左辺が $7$、右辺第一項が $4$ なら残りは？`,m`$7-4=3$。`)],[
+ s("orientation","両端の交換",m`連続関数の定積分で、両端を交換すると符号が反転します。同じ端ならゼロです。`,m`\int_b^a f\,dx=-\int_a^b f\,dx`,m`$\int_0^2 f\,dx=5$ なら $\int_2^0 f\,dx$ は？`,m`$-5$。`),
+ s("split","区間の加法",m`連続関数を同じ向きの区間に分け、合計から既知部分を引きます。`,m`\int_0^3 f\,dx=\int_0^1 f\,dx+\int_1^3 f\,dx`,m`左辺が $7$、右辺第一項が $4$ なら残りは？`,m`$7-4=3$。`)],[
  q("linearity",m`$\int_0^1 2x\,dx$ を定数倍の性質で書き換えなさい。`,m`$2\int_0^1 x\,dx$。`,m`定数だけを外へ出します。`,m`$2$ は積分変数によらないので外へ出せます。`),
- q("orientation",m`連続な $f$ について $\int_2^2 f(x)\,dx$ は？`,m`$0$。`,m`同じ関数値を引きます。`,m`$F(2)-F(2)=0$。`)
+ q("orientation",m`連続な $f$ について $\int_2^2 f(x)\,dx$ は？`,m`$0$。`,m`上端と下端が同じなら、原始関数の同じ値を引きます。`,m`$F(2)-F(2)=0$。`)
 ],[
- q("linearity",m`$\int_0^1 f=3$、$\int_0^1 g=2$。連続な両関数について $\int_0^1(f-2g)$ は？`,m`$-1$。`,m`和と定数倍の性質から、$\int_0^1 f-2\int_0^1g$ に分けます。`,m`$3-2\cdot2=-1$。`),
+ q("linearity",m`連続な $f,g$ について $\int_0^1 f\,dx=3$、$\int_0^1 g\,dx=2$。$\int_0^1(f-2g)\,dx$ は？`,m`$-1$。`,m`和と定数倍の性質から、$\int_0^1 f\,dx-2\int_0^1g\,dx$ に分けます。`,m`$3-2\cdot2=-1$。`),
  q("orientation",m`$\int_0^2 x\,dx=2$ を用い $\int_2^0 x\,dx$ を求めなさい。`,m`$-2$。`,m`上下端を交換すると定積分の符号が反転します。`,m`$\int_2^0 x\,dx=-\int_0^2 x\,dx=-2$。`),
- q("split",m`連続な $f$ について $\int_0^4f=6$、$\int_0^2f=1$。$\int_2^4 f$ は？`,m`$5$。`,m`全体から最初の部分を引きます。`,m`$6=1+\int_2^4 f$。`)
+ q("split",m`連続な $f$ について $\int_0^4f\,dx=6$、$\int_0^2f\,dx=1$。$\int_2^4 f\,dx$ は？`,m`$5$。`,m`全体から最初の部分を引きます。`,m`$6=1+\int_2^4 f\,dx$。`)
 ],[
- q("linearity",m`連続な $f$ について $\int_0^2 f=3$。$\int_0^2(2f+1)$ は？`,m`$8$。`,m`定数関数 $1$ の積分は区間の長さです。`,m`$2\cdot3+[x]_0^2=6+2=8$。`),
- q("linearity-scope",m`$\int_0^1 x^2\,dx$ は $\left(\int_0^1x\,dx\right)^2$ と等しいですか。`,m`等しくありません。$\dfrac13$ と $\dfrac14$。`,m`和の性質を積へ使えるか、実際に計算します。`,m`$\int_0^1x^2=\dfrac13$、$\int_0^1x=\dfrac12$。二乗は $\dfrac14$ です。`),
+ q("linearity",m`連続な $f$ について $\int_0^2 f\,dx=3$。$\int_0^2(2f+1)\,dx$ は？`,m`$8$。`,m`定数関数 $1$ の積分は区間の長さです。`,m`$2\cdot3+[x]_0^2=6+2=8$。`),
+ q("linearity-scope",m`$\int_0^1 x^2\,dx$ は $\left(\int_0^1x\,dx\right)^2$ と等しいですか。`,m`等しくありません。$\dfrac13$ と $\dfrac14$。`,m`和の性質を積へ使えるか、実際に計算します。`,m`$\int_0^1x^2\,dx=\dfrac13$、$\int_0^1x\,dx=\dfrac12$。二乗は $\dfrac14$ です。`),
  q("orientation",m`$\int_3^1 2\,dx$ は？`,m`$-4$。`,m`向きを戻してから符号を変えます。`,m`$-\int_1^3 2\,dx=-4$。`),
  q("orientation",m`$\int_1^0 e^x\,dx$ は？`,m`$1-e$。`,m`$[F]_1^0=F(0)-F(1)$ なので、$e^0-e^1$ を求めます。`,m`$[e^x]_1^0=1-e$。`),
- q("split",m`連続な $f$ について $\int_0^1 f=-2$、$\int_1^3 f=5$。$\int_0^3 f$ は？`,m`$3$。`,m`区間の加法より、$\int_0^3f=\int_0^1f+\int_1^3f$ です。`,m`$-2+5=3$。`),
- q("split",m`連続な $f$ について $\int_0^3 f=4$、$\int_0^1 f=6$。$\int_1^3 f$ は？`,m`$-2$。`,m`区間の加法より、$\int_1^3f=\int_0^3f-\int_0^1f$ です。`,m`$4-6=-2$。`)
+ q("split",m`連続な $f$ について $\int_0^1 f\,dx=-2$、$\int_1^3 f\,dx=5$。$\int_0^3 f\,dx$ は？`,m`$3$。`,m`区間の加法より、$\int_0^3f\,dx=\int_0^1f\,dx+\int_1^3f\,dx$ です。`,m`$-2+5=3$。`),
+ q("split",m`連続な $f$ について $\int_0^3 f\,dx=4$、$\int_0^1 f\,dx=6$。$\int_1^3 f\,dx$ は？`,m`$-2$。`,m`区間の加法より、$\int_1^3f\,dx=\int_0^3f\,dx-\int_0^1f\,dx$ です。`,m`$4-6=-2$。`)
 ],[
- q("linearity",m`連続な $f$ について $\int_1^2 f=-1$。$\int_1^2(3f+2)$ は？`,m`$-1$。`,m`定数の積分も加えます。`,m`$3(-1)+2(2-1)=-1$。`),
+ q("linearity",m`連続な $f$ について $\int_1^2 f\,dx=-1$。$\int_1^2(3f+2)\,dx$ は？`,m`$-1$。`,m`定数の積分も加えます。`,m`$3(-1)+2(2-1)=-1$。`),
  q("orientation",m`$\int_2^1 2x\,dx$ は？`,m`$-3$。`,m`上端の値から下端の値を引きます。`,m`$[x^2]_2^1=1-4=-3$。`),
- q("split",m`連続な $f$ について $\int_0^2 f=7$、$\int_0^1 f=3$。$\int_1^2 f$ は？`,m`$4$。`,m`区間をつなぐ式を書きます。`,m`$7=3+\int_1^2 f$。`),
+ q("split",m`連続な $f$ について $\int_0^2 f\,dx=7$、$\int_0^1 f\,dx=3$。$\int_1^2 f\,dx$ は？`,m`$4$。`,m`区間をつなぐ式を書きます。`,m`$7=3+\int_1^2 f\,dx$。`),
  q("linearity-scope",m`$\int_0^2x^2\,dx$ と $\left(\int_0^2x\,dx\right)^2$ は等しいですか。`,m`等しくありません。$\dfrac83$ と $4$。`,m`二つの積分を別々に計算します。`,m`左は $\left[\dfrac{x^3}{3}\right]_0^2=\dfrac83$。右は $\left(\left[\dfrac{x^2}{2}\right]_0^2\right)^2=2^2=4$。`)
 ],"m3-endpoint-evaluation");
 
@@ -176,9 +176,9 @@ add("definite-parts","部分積分と境界の項","積の両端の値と、残�
 ],"m3-parts-introduction");
 
 add("integral-symmetry","偶奇性と対称区間","関数の対称性と、両端の対称性を確かめよう。",[
- m`$f(-x)=f(x)$ なら偶関数、$f(-x)=-f(x)$ なら奇関数です。連続な $f$ と $a>0$ について、区間が $[-a,a]$ なら、偶関数は $\int_{-a}^a f=2\int_0^a f$、奇関数は $\int_{-a}^a f=0$。`,
+ m`$f(-x)=f(x)$ なら偶関数、$f(-x)=-f(x)$ なら奇関数です。連続な $f$ と $a>0$ について、区間が $[-a,a]$ なら、偶関数は $\int_{-a}^a f\,dx=2\int_0^a f\,dx$、奇関数は $\int_{-a}^a f\,dx=0$。`,
  m`負の側で $x=-t$ と置くと $\int_{-a}^0 f(x)\,dx=\int_0^a f(-t)\,dt$。偶関数なら正の側と同じ値、奇関数なら反対の値になります。`,
- m`関数が奇関数でも、区間が $[0,1]$ ならこの打ち消しは使えません。また $\dfrac1x$ はゼロで未定義なので、$[-1,1]$ で連続な奇関数の公式を使うことはできません。`
+ m`$[0,1]$ には負の側がないので、奇関数でも左右の打ち消しは使えません。また $\dfrac1x$ はゼロで未定義なので、$[-1,1]$ で連続な奇関数の公式を使うことはできません。`
 ],m`偶奇性・区間の対称性・区間全体での連続性をそろえて確認します。`,[
  ex("奇数次の項が打ち消し合う",q("sym-value",m`$\int_{-1}^1(x^3+x^2)\,dx$ は？`,m`$\dfrac23$。`,m`対称区間なので、奇関数 $x^3$ の積分は打ち消し合い、偶関数 $x^2$ の積分は片側の二倍です。`,m`$\int_{-1}^1x^3\,dx=0$、$\int_{-1}^1x^2\,dx=2\int_0^1x^2\,dx=\dfrac23$。`)),
  ex("公式を使う前の確認",q("sym-condition",m`奇関数 $x^3$ について、$\int_0^1x^3\,dx=0$ といえますか。`,m`いえません。値は $\dfrac14$。`,m`区間は原点に対称ですか。`,m`$[0,1]$ は対称でないため公式は使えません。$\left[\dfrac{x^4}{4}\right]_0^1=\dfrac14$。`))
@@ -193,7 +193,7 @@ add("integral-symmetry","偶奇性と対称区間","関数の対称性と、両�
  q("sym-value",m`$\int_{-\frac{\pi}{2}}^{\frac{\pi}{2}}\cos x\,dx$ は？`,m`$2$。`,m`$\cos(-x)=\cos x$ で区間も対称なので、$\left[0,\dfrac\pi2\right]$ の積分を二倍します。`,m`$2\int_0^{\frac{\pi}{2}}\cos x\,dx=2[\sin x]_0^{\frac{\pi}{2}}=2$。`),
  q("sym-condition",m`$\int_{-2}^2\dfrac1x\,dx$ に奇関数の公式を使えますか。`,m`使えません。$0$ で未定義。`,m`対称性以外の条件も調べます。`,m`区間全体で連続ではありません。`),
  q("sym-value",m`$\int_{-1}^1(x^5+3x^2)\,dx$ は？`,m`$2$。`,m`対称区間なので奇関数 $x^5$ の積分は $0$、偶関数 $3x^2$ の積分は片側の二倍です。`,m`$0+6\int_0^1x^2\,dx=2$。`),
- q("sym-condition",m`$\int_{-1}^1 e^x\,dx$ に偶関数の二倍の公式を使えますか。`,m`使えません。$e^{-x}\ne e^x$ が一般に成り立ちます。`,m`$f(-x)$ を直接書きます。`,m`例えば $x=1$ で $e^{-1}\ne e$。連続ですが偶関数ではありません。`),
+ q("sym-condition",m`$\int_{-1}^1 e^x\,dx$ に偶関数の二倍の公式を使えますか。`,m`使えません。例えば $x=1$ で $e^{-1}\ne e$ なので偶関数ではありません。`,m`$f(-x)$ を直接書きます。`,m`例えば $x=1$ で $e^{-1}\ne e$。連続ですが偶関数ではありません。`),
  q("sym-value",m`$\int_{-\pi}^{\pi}(\sin x+2)\,dx$ は？`,m`$4\pi$。`,m`対称区間なので奇関数 $\sin x$ の積分は $0$。定数 $2$ の積分を残します。`,m`正弦の積分はゼロ、定数項は $2\cdot2\pi=4\pi$。`),
  q("sym-condition",m`連続な奇関数 $f$ について $\int_{-3}^3f(x)\,dx=0$ といえる理由は？`,m`区間が原点対称で、左右の積分が符号を反転して打ち消し合うから。`,m`$f(-t)=-f(t)$ を使います。`,m`$\int_{-3}^0f(x)\,dx=\int_0^3f(-t)\,dt=-\int_0^3f(t)\,dt$。`)
 ],[
@@ -231,7 +231,7 @@ add("integral-function","積分で定義された関数","上端が動くと積�
 add("moving-endpoints","動く上下端と合成関数","積分の微分にも、内側の微分を掛けよう。",[
  m`連続な $f$ に対し $G(u)=\int_a^u f(t)\,dt$ とおけば $G'(u)=f(u)$。上端が $g(x)$ なら合成関数 $G(g(x))$ なので、微分は $f(g(x))g'(x)$ です。`,
  m`例えば $\dfrac{d}{dx}\int_0^{x^2}f(t)\,dt=f(x^2)\cdot2x$。上端 $x^2$ での関数値 $f(x^2)$ に、上端の変化率 $2x$ を掛けます。$g$ は微分可能で、固定点と上端を含む区間で $f$ が連続であることが前提です。`,
- m`上下端の両方が動く場合、$\int_{h(x)}^{g(x)}f=\int_a^{g(x)}f-\int_a^{h(x)}f$ と分けます。$g,h$ が微分可能で必要な区間で $f$ が連続なら、微分は $f(g(x))g'(x)-f(h(x))h'(x)$。`
+ m`上下端の両方が動く場合、$\int_{h(x)}^{g(x)}f\,dx=\int_a^{g(x)}f\,dx-\int_a^{h(x)}f\,dx$ と分けます。$g,h$ が微分可能で必要な区間で $f$ が連続なら、微分は $f(g(x))g'(x)-f(h(x))h'(x)$。`
 ],m`上端側と下端側を別々の合成関数として微分し、下端側を引きます。`,[
  ex("上端の微分を掛ける",q("upper-chain",m`$F(x)=\int_0^{x^2}t\,dt$ の $F'$ は？`,m`$2x^3$。`,m`$F'(x)=f(g(x))g'(x)$ に、$f(t)=t$、$g(x)=x^2$ を当てはめます。`,m`$f(g(x))=x^2$、$g'(x)=2x$ なので、$F'(x)=x^2\cdot2x=2x^3$。`)),
  ex("下端からの寄与を引く",q("two-ends",m`$F(x)=\int_x^{2x}t^2\,dt$ の $F'$ は？`,m`$7x^2$。`,m`$F'=f(g)g'-f(h)h'$ に、$f(t)=t^2$、上端 $g(x)=2x$、下端 $h(x)=x$ を当てはめます。`,m`$(2x)^2\cdot2-x^2\cdot1=8x^2-x^2=7x^2$。`))
@@ -256,32 +256,32 @@ add("moving-endpoints","動く上下端と合成関数","積分の微分にも�
 
 add("integral-bounds","関数の大小と積分の評価","計算できなくても、積分値の範囲を調べよう。",[
  m`$a<b$、$f$ が $[a,b]$ で連続とします。区間全体で $m\le f(x)\le M$ なら $m(b-a)\le\int_a^b f(x)\,dx\le M(b-a)$。高さの上下限に区間の長さを掛けます。`,
- m`連続な $f,g$ が区間全体で $f(x)\le g(x)$ を満たすなら $\int_a^b f\le\int_a^b g$。差 $g-f$ が非負なので、その積分も非負だからです。`,
- m`一つの点での大小だけでは使えません。また $a>b$ に向きを逆転すると、不等号の向きも反転します。評価は積分の正確な値を求めることとは違います。`
+ m`連続な $f,g$ が区間全体で $f(x)\le g(x)$ を満たすなら $\int_a^b f\,dx\le\int_a^b g\,dx$。差 $g-f$ が非負なので、その積分も非負だからです。`,
+ m`区間を逆向きにすると、両辺に負号が付いて不等号が反転します。`
 ],m`大小関係が区間全体で成り立つことと、区間の長さ・向きを確かめます。`,[
  ex("高さの上下限で挟む",q("bounds",m`$0\le x\le1$ で $\dfrac12\le\dfrac1{1+x^2}\le1$ を示し、$I=\int_0^1\dfrac1{1+x^2}\,dx$ を評価しなさい。`,m`$\dfrac12\le I\le1$。`,m`分母の範囲を調べ、正の数の逆数を取ります。`,m`$1\le1+x^2\le2$ より指定の不等式。区間長は $1$ なので各辺を積分して $\dfrac12\le I\le1$。`)),
  ex("区間全体で比較する",q("compare",m`$\int_0^1x^2\,dx\le\int_0^1x\,dx$ を、関数の大小から説明しなさい。`,m`$[0,1]$ で $x^2\le x$ であり、連続関数を同じ向きに積分するので成り立ちます。`,m`差の符号を調べます。`,m`$x-x^2=x(1-x)\ge0$。したがって両積分の差も非負です。`))
-],[s("bounds","区間の長さを掛ける",m`$a<b$ で連続な $f$ が区間全体で $m\le f\le M$ を満たすとき、積分値を長方形の符号付きの値で挟めます。`,m`m(b-a)\le\int_a^bf(x)\,dx\le M(b-a)`,m`$[1,3]$ で連続な $f$ が $2\le f\le4$ なら？`,m`区間長は $2$。$4\le\int_1^3f\le8$。`),
- s("reverse-compare","向きを逆にすると大小も逆",m`$a<b$、連続な $f,g$ が $[a,b]$ 全体で $f\le g$ とします。正向きの積分を比べた後、両辺に負号を付けます。`,m`\int_a^b f\le\int_a^b g\ \Longrightarrow\ -\int_a^b f\ge-\int_a^b g`,m`$\int_b^a f$ と $\int_b^a g$ は？`,m`$\int_b^a f\ge\int_b^a g$。上下端の交換による負号が不等号を反転させます。`),
- s("compare-assumption","一点の大小では足りない",m`積分の大小を関数の比較から結論するには、同じ正向きの区間全体での大小が必要です。一点での大小だけでは反例があります。`,m`f(x)=x,\quad g(x)=0`,m`$f(0)=g(0)$ なら $\int_0^1f\le\int_0^1g$ といえる？`,m`いえません。$\int_0^1f=\dfrac12$、$\int_0^1g=0$ です。一点の等しさだけでは積分を比較できません。`),
- s("compare","差を非負と確認する",m`$a<b$、両関数は区間で連続とします。区間全体で $g-f\ge0$ なら $\int_a^b g-\int_a^b f\ge0$ です。`,m`\int_a^b(g-f)\,dx\ge0`,m`$[0,1]$ で $x^3\le x^2$ から何がいえる？`,m`$\int_0^1x^3\,dx\le\int_0^1x^2\,dx$。差は $x^2(1-x)\ge0$。`)],[
+],[s("bounds","区間の長さを掛ける",m`$a<b$ で連続な $f$ が区間全体で $m\le f\le M$ を満たすとき、積分値を長方形の符号付きの値で挟めます。`,m`m(b-a)\le\int_a^bf(x)\,dx\le M(b-a)`,m`$[1,3]$ で連続な $f$ が $2\le f\le4$ なら？`,m`区間長は $2$。$4\le\int_1^3f\,dx\le8$。`),
+ s("reverse-compare","向きを逆にすると大小も逆",m`$a<b$、連続な $f,g$ が $[a,b]$ 全体で $f\le g$ とします。正向きの積分を比べた後、両辺に負号を付けます。`,m`\int_a^b f\,dx\le\int_a^b g\,dx\ \Longrightarrow\ -\int_a^b f\,dx\ge-\int_a^b g\,dx`,m`$\int_b^a f\,dx$ と $\int_b^a g\,dx$ は？`,m`$\int_b^a f\,dx\ge\int_b^a g\,dx$。上下端の交換による負号が不等号を反転させます。`),
+ s("compare-assumption","一点の大小では足りない",m`積分の大小を関数の比較から結論するには、同じ正向きの区間全体での大小が必要です。一点での大小だけでは反例があります。`,m`f(x)=x,\quad g(x)=0`,m`$f(0)=g(0)$ なら $\int_0^1f\,dx\le\int_0^1g\,dx$ といえる？`,m`いえません。$\int_0^1f\,dx=\dfrac12$、$\int_0^1g\,dx=0$ です。一点の等しさだけでは積分を比較できません。`),
+ s("compare","差を非負と確認する",m`$a<b$、両関数は区間で連続とします。区間全体で $g-f\ge0$ なら $\int_a^b g\,dx-\int_a^b f\,dx\ge0$ です。`,m`\int_a^b(g-f)\,dx\ge0`,m`$[0,1]$ で $x^3\le x^2$ から何がいえる？`,m`$\int_0^1x^3\,dx\le\int_0^1x^2\,dx$。差は $x^2(1-x)\ge0$。`)],[
  q("bounds",m`区間 $[1,3]$ の長さは？`,m`$2$。`,m`右端から左端を引きます。`,m`$3-1=2$。`),
  q("compare",m`$0\le x\le1$ で $x(1-x)$ の符号は？`,m`非負。`,m`二つの因子の符号を見ます。`,m`$x\ge0$、$1-x\ge0$ なので積も非負です。`)
 ],[
  q("bounds",m`連続な $f$ が $[1,3]$ で $2\le f(x)\le5$ を満たします。$\int_1^3f(x)\,dx$ を評価しなさい。`,m`$4\le\int_1^3f(x)\,dx\le10$。`,m`区間長を両方の高さに掛けます。`,m`$2(3-1)=4$、$5(3-1)=10$。`),
  q("compare",m`$\int_0^1x^3\,dx\le\int_0^1x^2\,dx$ を関数の大小で説明しなさい。`,m`$x^2-x^3=x^2(1-x)\ge0$ が区間全体で成り立つため。`,m`大きい側から小さい側を引きます。`,m`両関数は連続で、差の積分は非負です。`)
 ],[
- q("bounds",m`連続な $f$ が $[0,2]$ で $-1\le f\le3$。$\int_0^2f$ を評価しなさい。`,m`$-2\le\int_0^2f\le6$。`,m`定数 $-1$ と $3$ を積分すると、それぞれに区間長 $2-0$ が掛かります。`,m`$(-1)\cdot2=-2$、$3\cdot2=6$ で挟みます。`),
- q("reverse-compare",m`$[0,1]$ で連続な $f,g$ が $f\le g$。$\int_1^0f$ と $\int_1^0g$ の大小は？`,m`$\int_1^0f\ge\int_1^0g$。`,m`正向きの積分に戻すと負号が付きます。`,m`$\int_0^1f\le\int_0^1g$ の両辺に $-1$ を掛けます。`),
+ q("bounds",m`連続な $f$ が $[0,2]$ で $-1\le f\le3$。$\int_0^2f\,dx$ を評価しなさい。`,m`$-2\le\int_0^2f\,dx\le6$。`,m`定数 $-1$ と $3$ を積分すると、それぞれに区間長 $2-0$ が掛かります。`,m`$(-1)\cdot2=-2$、$3\cdot2=6$ で挟みます。`),
+ q("reverse-compare",m`$[0,1]$ で連続な $f,g$ が $f\le g$。$\int_1^0f\,dx$ と $\int_1^0g\,dx$ の大小は？`,m`$\int_1^0f\,dx\ge\int_1^0g\,dx$。`,m`正向きの積分に戻すと負号が付きます。`,m`$\int_0^1f\,dx\le\int_0^1g\,dx$ の両辺に $-1$ を掛けます。`),
  q("bounds",m`$I=\int_0^1e^{-x^2}\,dx$ を $e^{-1}\le e^{-x^2}\le1$ から評価し、この大小の理由も述べなさい。`,m`$e^{-1}\le I\le1$。$-1\le-x^2\le0$ で指数関数は増加するからです。`,m`指数の範囲と区間長を確認します。`,m`$0\le x^2\le1$ なので指定の大小が全区間で成立。連続な関数を長さ $1$ の区間で積分します。`),
- q("compare-assumption",m`連続な $f,g$ が一点 $x=0$ で $f(0)\le g(0)$。それだけで $\int_0^1f\le\int_0^1g$ といえますか。反例も示しなさい。`,m`いえません。$f(x)=x$、$g(x)=0$ が反例。`,m`一点以外で大小が逆になる関数を考えます。`,m`$f(0)=g(0)=0$ ですが、$\int_0^1f=\dfrac12>0=\int_0^1g$。`),
+ q("compare-assumption",m`連続な $f,g$ が一点 $x=0$ で $f(0)\le g(0)$。それだけで $\int_0^1f\,dx\le\int_0^1g\,dx$ といえますか。反例も示しなさい。`,m`いえません。$f(x)=x$、$g(x)=0$ が反例。`,m`一点以外で大小が逆になる関数を考えます。`,m`$f(0)=g(0)=0$ ですが、$\int_0^1f\,dx=\dfrac12>0=\int_0^1g\,dx$。`),
  q("bounds",m`$I=\int_1^2\dfrac1x\,dx$ を関数の上下限で評価しなさい。`,m`$\dfrac12\le I\le1$。`,m`正の $x$ の範囲から逆数の範囲を出します。`,m`$1\le x\le2$ より $\dfrac12\le\dfrac1x\le1$。連続で区間長は $1$。`),
  q("compare",m`$0\le x\le1$ で $\sqrt x\ge x$ を用い、二つの積分の大小を理由付きで述べなさい。`,m`$\int_0^1\sqrt x\,dx\ge\int_0^1x\,dx$。連続な両関数の大小が区間全体で成り立つから。`,m`同じ正向きの区間で積分します。`,m`差 $\sqrt x-x\ge0$ を積分しても非負です。`)
 ],[
- q("bounds",m`連続な $f$ が $[-1,2]$ で $1\le f\le2$。$\int_{-1}^2f$ を評価しなさい。`,m`$3\le\int_{-1}^2f\le6$。`,m`区間長は端の差です。`,m`$2-(-1)=3$ なので下限 $3$、上限 $6$。`),
+ q("bounds",m`連続な $f$ が $[-1,2]$ で $1\le f\le2$。$\int_{-1}^2f\,dx$ を評価しなさい。`,m`$3\le\int_{-1}^2f\,dx\le6$。`,m`区間長は端の差です。`,m`$2-(-1)=3$ なので下限 $3$、上限 $6$。`),
  q("compare",m`$\int_0^1x^4\,dx\le\int_0^1x^2\,dx$ を関数の大小で説明しなさい。`,m`$x^2-x^4=x^2(1-x^2)\ge0$ が区間全体で成り立ち、両関数が連続だから。`,m`差を因数分解します。`,m`$x^2\ge0$、$1-x^2\ge0$。差の積分も非負です。`),
- q("reverse-compare",m`$[1,2]$ で連続な $f,g$ が $f\le g$。$\int_2^1 f$ と $\int_2^1g$ の大小を理由付きで答えなさい。`,m`$\int_2^1f\ge\int_2^1g$。正向きの大小の両辺に負号を付けるから。`,m`先に $1$ から $2$ へ積分した大小を書きます。`,m`$\int_1^2f\le\int_1^2g$。両辺に $-1$ を掛けて向きを反転します。`),
- q("compare-assumption",m`連続な $f,g$ で $f(0)\le g(0)$ だけ分かっています。$\int_0^2f\le\int_0^2g$ といえますか。反例も示しなさい。`,m`いえません。$f(x)=x$、$g(x)=0$ が反例です。`,m`$x=0$ では同じ値でも、$0<x\le2$ では $f>g$ となる関数を考えます。`,m`$f(0)=g(0)=0$ ですが $\int_0^2f=2>0=\int_0^2g$。`)
+ q("reverse-compare",m`$[1,2]$ で連続な $f,g$ が $f\le g$。$\int_2^1 f\,dx$ と $\int_2^1g\,dx$ の大小を理由付きで答えなさい。`,m`$\int_2^1f\,dx\ge\int_2^1g\,dx$。正向きの大小の両辺に負号を付けるから。`,m`先に $1$ から $2$ へ積分した大小を書きます。`,m`$\int_1^2f\,dx\le\int_1^2g\,dx$。両辺に $-1$ を掛けて向きを反転します。`),
+ q("compare-assumption",m`連続な $f,g$ で $f(0)\le g(0)$ だけ分かっています。$\int_0^2f\,dx\le\int_0^2g\,dx$ といえますか。反例も示しなさい。`,m`いえません。$f(x)=x$、$g(x)=0$ が反例です。`,m`$x=0$ では同じ値でも、$0<x\le2$ では $f>g$ となる関数を考えます。`,m`$f(0)=g(0)=0$ ですが $\int_0^2f\,dx=2>0=\int_0^2g\,dx$。`)
 ],"m3-riemann-sums");
 
 

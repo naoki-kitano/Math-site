@@ -11,11 +11,11 @@ export const math3IntegralApplicationOrder=["signed-area","between-curves","area
 function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:S[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string){
  const l:Lesson={slug:"m3-"+slug,title,description,basicsTitle:title,subject:"数学III",chapter:"積分の応用",introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"関連する基礎"}]};
  math3Chapter8Lessons.push(l);
- for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter8Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",prompt:a.prompt,answer:a.answer,hints:[a.hint],steps:[{title:"考えて進める",text:a.working},{title:"答え",text:a.answer}]}));
+ for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter8Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,prompt:a.prompt,answer:a.answer,hints:[a.hint],steps:[{title:"考えて進める",text:a.working},{title:"答え",text:a.answer}]}));
 }
-add("signed-area","定積分と面積","軸の下でも、面積は正に数えよう。",[
+add("signed-area","定積分と面積","軸の下にある部分の面積を、高さから求めよう。",[
  m`連続な $f$ と $a<b$ に対し、$y=f(x)$ と $x$ 軸の間の面積は $\int_a^b|f(x)|\,dx$。小さな縦の帯の高さは $|f(x)|$、幅は $dx$ です。`,
- m`定積分 $\int_a^bf(x)\,dx$ は軸の下を負に数えます。面積を求めるときは、指定区間内でゼロになる点と符号を調べ、負の区間では $-f(x)$ を積分します。`
+ m`軸の下では、帯の上端は $0$、下端は $f(x)$。高さは $0-f(x)$ なので、負の区間の面積は $-f(x)$ を積分します。`
 ],m`先に区間と符号を確認し、面積の各部分を正の量として足します。`,[
  ex("軸をまたぐ直線",q("area-setup",m`$y=x$ と $x$ 軸の間の $-1\le x\le2$ の面積を表す積分を立てなさい。`,m`$S=-\int_{-1}^0x\,dx+\int_0^2x\,dx$。`,m`ゼロは $x=0$。左右で符号が変わります。`,m`左の高さは $-x$、右は $x$。各高さに幅 $dx$ を掛けて足します。`)),
  ex("負の寄与と面積を区別",q("area-value",m`$y=x$ について $[-1,2]$ の定積分と $x$ 軸との面積を求めなさい。`,m`定積分は $\dfrac32$、面積は $\dfrac52$。`,m`面積では左側の負の値を正に直します。`,m`$\int_{-1}^2x\,dx=2-\dfrac12=\dfrac32$。面積は $\dfrac12+2=\dfrac52$。`))
@@ -64,7 +64,7 @@ add("between-curves","二曲線の間の面積","交点を求め、上の曲線�
 ],"m3-signed-area");
 
 add("area-splitting","上下が変わる面積","指定区間を最後まで調べ、交点で分けよう。",[
- m`連続な二曲線の間の指定区間 $[a,b]$ の面積は $\int_a^b|f-g|\,dx$。交点を見つけたら、その前後で上下が変わるか調べます。`,
+ m`$a<b$ とし、連続な二曲線 $y=f(x),\ y=g(x)$ を考えます。$[a,b]$ での面積は $\int_a^b|f-g|\,dx$。交点を見つけたら、その前後で上下が変わるか調べます。`,
  m`$y=x$ と $y=x^2$ を $[0,2]$ で考えると、$[0,1]$ では直線が上、$[1,2]$ では放物線が上です。帯の高さが $x-x^2$ から $x^2-x$ に変わるため、二つの積分の和で求めます。`
 ],m`指定端点と区間内の交点を順に並べ、区間ごとに「上−下」を書き直します。`,[
  ex("交点の先も含める",q("split-setup",m`$y=x$ と $y=x^2$ の間の $0\le x\le2$ の面積の式は？`,m`$\int_0^1(x-x^2)\,dx+\int_1^2(x^2-x)\,dx$。`,m`差 $x-x^2=x(1-x)$ の符号を調べます。`,m`$[0,1]$ の高さは $x-x^2$、$[1,2]$ の高さは $x^2-x$。それぞれの高さを積分して足します。`)),
@@ -89,7 +89,7 @@ add("area-splitting","上下が変わる面積","指定区間を最後まで調�
 ],"m3-between-curves");
 
 add("horizontal-area","横に切る面積","右から左を引き、高さの方向に積み重ねよう。",[
- m`曲線が $x=p(y)$、$x=q(y)$ と表されるときは、横長の帯を使うと自然です。右の座標から左の座標を引いた長さに、厚み $dy$ を掛けます。`,
+ m`同じ高さ $y$ で、左右の端の $x$ 座標を比べます。帯の長さは「右端の座標−左端の座標」です。`,
  m`$c\le y\le d$ で連続な $p,q$ が $p\ge q$ なら、面積は $\int_c^d(p(y)-q(y))\,dy$。両端も $y$ の値にそろえます。`
 ],m`積分方向を決めたら、帯の長さ・微小量・上下端を同じ変数で表します。`,[
  ex("交点の縦の座標を使う",q("horizontal-setup",m`$x=y^2$ と $x=2-y$ で囲まれた面積の式は？`,m`$\int_{-2}^1(2-y-y^2)\,dy$。`,m`交点を $y$ について求めます。`,m`$y^2=2-y$ より $(y+2)(y-1)=0$。間では $2-y-y^2=(1-y)(y+2)\ge0$ なので直線が右です。`)),
@@ -105,7 +105,7 @@ add("horizontal-area","横に切る面積","右から左を引き、高さの方
  q("horizontal-setup",m`$x=2y$ と $x=y^2$ で囲まれた面積の式は？`,m`$\int_0^2(2y-y^2)\,dy$。`,m`交点の縦座標が積分の端です。`,m`$y(y-2)=0$、間では $2y-y^2\ge0$。`),
  q("horizontal-value",m`$x=2y$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac43$。`,m`右の直線から左の放物線を引きます。`,m`$\left[y^2-\dfrac{y^3}{3}\right]_0^2=\dfrac43$。`),
  q("horizontal-setup",m`$x=1$、$x=y^2$ で囲まれた面積の式は？`,m`$\int_{-1}^1(1-y^2)\,dy$。`,m`囲まれる縦の範囲は、交点の条件 $y^2=1$ で決まります。`,m`$y=\pm1$。間では直線が右です。`),
- q("horizontal-value",m`$x=1$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac43$。`,m`縦方向の対称性を使えます。`,m`$2\int_0^1(1-y^2)\,dy=\dfrac43$。`),
+ q("horizontal-value",m`$x=1$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac43$。`,m`$1-y^2$ は偶関数なので、上下で同じ面積になります。`,m`$2\int_0^1(1-y^2)\,dy=\dfrac43$。`),
  q("horizontal-setup",m`$x=y+2$ と $x=y$ の間の $0\le y\le1$ の面積の式は？`,m`$\int_0^1((y+2)-y)\,dy$。`,m`指定された縦の範囲を使います。`,m`右−左は $2$、厚みは $dy$。`),
  q("horizontal-value",m`$x=y+2$ と $x=y$ の間の $0\le y\le1$ の面積は？`,m`$2$。`,m`横の長さは一定です。`,m`$\int_0^1 2\,dy=2$。`)
 ],[
@@ -141,7 +141,7 @@ add("cross-section-volume","断面積から体積へ","薄い一片の体積を�
 add("disk-volume","回転体と円板の断面","回転軸からの距離を半径にしよう。",[
  m`$0\le y\le f(x)$、$a\le x\le b$ の領域を $x$ 軸のまわりに回すと、垂直断面は半径 $f(x)$ の円です。連続な $f\ge0$ に対し $A(x)=\pi f(x)^2$、$V=\pi\int_a^bf(x)^2\,dx$。`,
  m`$f(x)=\sqrt x$ なら、円の面積 $A=\pi r^2$ の半径 $r$ に $\sqrt x$ を入れ、$A(x)=\pi(\sqrt x)^2=\pi x$。この断面積に厚み $dx$ を掛けて積み重ねます。`
-],m`回転軸→半径→円の面積→厚み、の順に式を立てます。`,[
+],m`回転軸から境界までの距離が半径です。その半径で円の面積を求めます。`,[
  ex("根号は半径",q("disk-setup",m`$0\le x\le1$、$0\le y\le\sqrt x$ を $x$ 軸のまわりに回した体積の式は？`,m`$V=\pi\int_0^1x\,dx$。`,m`半径は軸からの距離 $\sqrt x$。`,m`断面積は $\pi(\sqrt x)^2=\pi x$。厚みは $dx$。`)),
  ex("円の面積を積み重ねる",q("disk-value",m`$0\le x\le1$、$0\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$\dfrac{\pi}{2}$。`,m`円板の断面積を積分します。`,m`$\pi\int_0^1x\,dx=\pi\left[\dfrac{x^2}{2}\right]_0^1=\dfrac{\pi}{2}$。`))
 ],[s("disk-setup","半径を二乗する",m`軸から非負の高さまでを回す円板では、半径の二乗に円周率を掛けたものが断面積です。`,m`A=\pi r^2`,m`$0\le y\le2x$、$0\le x\le1$ を $x$ 軸回転すると体積の式は？`,m`$\pi\int_0^1(2x)^2\,dx=4\pi\int_0^1x^2\,dx$。`),
@@ -248,7 +248,7 @@ add("graph-length","曲線の長さと小線分","横と縦の変化を三平方
 
 add("parametric-length","媒介変数と曲線の長さ","二つの座標の変化から速さを作ろう。",[
  m`$\alpha<\beta$ とし、$x=x(t)$、$y=y(t)$ が $[\alpha,\beta]$ で連続微分可能なら、小線分の長さはおよそ $\sqrt{x'(t)^2+y'(t)^2}\Delta t$。たどった長さは $\int_\alpha^\beta\sqrt{x'(t)^2+y'(t)^2}\,dt$ です。`,
- m`同じ部分を往復すれば、その分も重ねて数えます。図形そのものの長さを求めるときは、その曲線を一度だけたどる範囲かを確認します。ここでは曲線を一度だけたどる例を使います。`
+ m`同じ部分を往復すると、この積分はその長さを二度数えます。図形そのものの長さには、一度だけたどる範囲を使います。`
 ],m`両方の座標を微分し、二乗和の平方根と媒介変数の範囲をそろえます。`,[
  ex("円の速さは一定",q("param-speed",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の速さを求め、長さの積分を立てなさい。`,m`速さは $1$、$L=\int_0^{\frac\pi2}1\,dt$。`,m`二つの座標の導関数を二乗して足します。`,m`$x'=-\sin t$、$y'=\cos t$。$\sqrt{\sin^2t+\cos^2t}=1$。四分円を一度たどります。`)),
  ex("速さを範囲全体で積分",q("param-length",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線の長さは？`,m`$\dfrac\pi2$。`,m`速さと範囲を確認します。`,m`速さは $1$。$L=\int_0^{\frac\pi2}1\,dt=\dfrac\pi2$。単位円周の四分の一です。`))
@@ -298,14 +298,14 @@ add("parametric-area","媒介変数と面積の向き","横の幅を媒介変数
 
 add("displacement-distance","変位と道のり","速度の符号を見て、進んだ長さを足そう。",[
  m`直線上の位置を $s(t)$、連続な速度を $v(t)=s'(t)$ とすると、時刻 $a$ から $b$ の変位は $s(b)-s(a)=\int_a^bv(t)\,dt$。位置の増減なので負にもなります。`,
- m`道のりは進んだ長さの合計で、速さ $|v(t)|$ を積分した $\int_a^b|v(t)|\,dt$ です。速度がゼロになる時刻と前後の符号を調べ、折り返すところで分割します。`,
+ m`道のりは進む向きによらず長さを足すので、速さ $|v(t)|$ を積分した $\int_a^b|v(t)|\,dt$ です。速度がゼロになる時刻と前後の符号を調べ、折り返すところで分割します。`,
  m`この教材では時刻の単位を秒、速度をメートル毎秒、位置・変位・道のりをメートルとします。初めの位置が必要なのは最終位置を求めるときです。`
 ],m`変位には符号付きの速度、道のりには非負の速さを使います。`,[
  ex("折り返す運動の変位",q("displacement",m`$v(t)=t-1$、$0\le t\le2$ の変位は？`,m`$0$ メートル。`,m`位置の差なので符号付きで積分します。`,m`$\int_0^2(t-1)\,dt=\left[\dfrac{t^2}{2}-t\right]_0^2=0$。初めの位置に戻ります。`)),
  ex("戻っても道のりは消えない",q("distance",m`$v(t)=t-1$、$0\le t\le2$ の道のりは？`,m`$1$ メートル。`,m`$t=1$ で負から正へ変わります。`,m`$-\int_0^1(t-1)\,dt+\int_1^2(t-1)\,dt=\dfrac12+\dfrac12=1$。`))
 ],[s("displacement","位置の変化を積分する",m`連続な速度は位置の導関数です。変位は速度の符号を保って積分します。`,m`s(b)-s(a)=\int_a^bv(t)\,dt`,m`$v=-2$ で $0$ 秒から $3$ 秒まで動く変位は？`,m`$-6$ メートル。$\int_0^3(-2)\,dt=-6$。`),
  s("distance","折り返しで分けて足す",m`道のりは連続な速度の絶対値を積分します。指定時間全体の符号を調べ、負の区間では速度を反転します。`,m`D=\int_a^b|v(t)|\,dt`,m`$v=t-1$、$0\le t\le3$ の道のりは？`,m`$-\int_0^1(t-1)\,dt+\int_1^3(t-1)\,dt=\dfrac12+2=\dfrac52$ メートル。`)],[
- q("displacement",m`初めの位置が $3$、終わりの位置が $1$ メートルなら変位は？`,m`$-2$ メートル。`,m`変位は「終わりの位置−初めの位置」と定義されます。`,m`$1-3=-2$。`),
+ q("displacement",m`初めの位置が $3$、終わりの位置が $1$ メートルなら変位は？`,m`$-2$ メートル。`,m`終わりの位置から初めの位置を引きます。`,m`$1-3=-2$。`),
  q("distance",m`速度が $-2$ メートル毎秒のとき速さは？`,m`$2$ メートル毎秒。`,m`速さは速度の絶対値です。`,m`$|-2|=2$。`)
 ],[
  q("displacement",m`$v(t)=t-1$、$0\le t\le3$ の変位は？`,m`$\dfrac32$ メートル。`,m`速度は位置の導関数なので、その積分が位置の差である変位になります。`,m`$\left[\dfrac{t^2}{2}-t\right]_0^3=\dfrac92-3=\dfrac32$。`),

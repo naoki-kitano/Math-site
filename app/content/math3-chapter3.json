@@ -10,7 +10,7 @@
       "introduction": [
         "$\\lim_{x\\to a}f(x)=L$ は、$x$ が $a$ と異なる値を取りながら近づくとき、$f(x)$ が $L$ に近づくことを表します。",
         "$f(x)=\\frac{x^2-1}{x-1}$ は $x=1$ では定義されません。しかし $x\\ne1$ では $f(x)=x+1$ なので、$x\\to1$ の極限は $2$ です。",
-        "点一つでの値を変更しても、近くの値を変更しなければ極限は変わりません。表やグラフは見通しを与えますが、極限の理由は式でも確かめます。"
+        "点そのものの値だけを変えても、そこへ近づく途中の値は変わりません。"
       ],
       "rule": "約分した式が元の式と等しいのは $x\\ne a$ の範囲です。極限値があっても、その点の関数値があるとは限りません。",
       "examples": [
@@ -81,7 +81,7 @@
       "introduction": [
         "$x\\to a+0$ は $a$ より大きい側から、$x\\to a-0$ は小さい側から近づくことです。",
         "両側からの極限が実数 $L$ となるには、左極限と右極限がともに $L$ となる必要があります。",
-        "$\\frac{|x|}{x}$ は $x>0$ で1、$x<0$ で-1です。左右が一致しないので $x\\to0$ の極限はありません。"
+        "$\\frac{|x|}{x}$ は $x>0$ で $1$、$x<0$ で $-1$。近づく側で値が違うので、$x\\to0$ の極限はありません。"
       ],
       "rule": "分母がゼロへ近づく場合は符号も確認します。$\\frac{1}{x}$ は右から正の無限大、左から負の無限大へ向かいます。",
       "examples": [
@@ -136,7 +136,7 @@
           "title": "左右の結果を比較",
           "text": "片側だけでは両側の極限は決まりません。無限大の場合も符号を保ちます。",
           "tex": "\\lim_{x\\to0+0}\\frac1x=+\\infty,\\quad\\lim_{x\\to0-0}\\frac1x=-\\infty",
-          "check": "$\\frac{1}{x^2}$ の左右からの極限は？",
+          "check": "$\\frac{1}{x^2}$ の $x\\to0$ での左右の極限は？",
           "answer": "どちらも正の無限大です。有限の極限値はありません。"
         }
       ],
@@ -152,7 +152,7 @@
       "introduction": [
         "多項式の極限は、近づく値を代入して求められます。和・積は各部分の極限から計算でき、商では分母の極限がゼロでないことを確かめます。",
         "平方根は定義域の中で連続に変化します。端の点では、定義される側からの極限を考えます。",
-        "代入して $\\frac{0}{0}$ になると、そのままでは極限を決められません。答えがゼロという意味ではなく、式変形が必要な合図です。"
+        "例えば $\\frac{x}{x}$ に $x=0$ を入れると $\\frac00$ 型です。$x\\ne0$ では常に $1$ なので、極限は $1$ です。"
       ],
       "rule": "代入できる条件を確かめたら、不要な因数分解や有理化はしません。",
       "examples": [
@@ -167,10 +167,6 @@
             {
               "title": "計算して確かめる",
               "text": "$2^2-3\\cdot2+4=2$。"
-            },
-            {
-              "title": "答え",
-              "text": "$2$"
             }
           ]
         },
@@ -185,10 +181,6 @@
             {
               "title": "計算して確かめる",
               "text": "$x+2\\to3\\ne0$ なので $\\frac{1^2+1}{1+2}=\\frac{2}{3}$。"
-            },
-            {
-              "title": "答え",
-              "text": "$\\frac{2}{3}$"
             }
           ]
         }
@@ -222,7 +214,7 @@
       "basicsTitle": "因数分解と不定形",
       "introduction": [
         "$\\frac{0}{0}$ 型は、分母と分子がともにゼロへ近づく形です。その速さの違いで、商の極限は変わります。",
-        "$\\frac{x^2-4}{x-2}$ では $x^2-4=(x-2)(x+2)$。$x\\ne2$ の近くなら共通因子を約分でき、$x+2$ の極限へ戻せます。",
+        "$\\frac{x^2-4}{x-2}$ では $x^2-4=(x-2)(x+2)$。$x\\ne2$ では共通因子で割れ、残る $x+2$ は $4$ に近づきます。",
         "一つ約分しても分母がゼロへ近づく場合は、残った式の符号や左右の極限まで調べます。"
       ],
       "rule": "分母と分子の「項」ではなく、積の「因子」を約分します。元の分母がゼロになる点は除いたままです。",
@@ -238,10 +230,6 @@
             {
               "title": "計算して確かめる",
               "text": "$x\\ne2$ で $\\frac{(x-2)(x+2)}{x-2}=x+2\\to4$。"
-            },
-            {
-              "title": "答え",
-              "text": "$4$"
             }
           ]
         },
@@ -276,7 +264,7 @@
         {
           "id": "compare",
           "title": "約分後の形を読む",
-          "text": "同じ$\\frac{0}{0}$型でも、約分後が定数・ゼロ・発散のどれになるかは別です。",
+          "text": "同じ $\\frac00$ 型でも、約分後に $x$ が残るか、定数 $1$ が残るかで極限は変わります。",
           "tex": "\\frac{x^2}{x}=x,\\quad\\frac{x}{x}=1\\quad(x\\ne0)",
           "check": "$\\lim_{x\\to0}\\frac{x^2}{x}$ と $\\lim_{x\\to0}\\frac{x}{x}$ は？",
           "answer": "順に $0,1$。"
@@ -294,7 +282,7 @@
       "introduction": [
         "$\\frac{\\sqrt{1+x}-1}{x}$ では、分子に共役な和を掛けて割ります。分子が $(1+x)-1=x$ になるため、ゼロになる因子が見えます。",
         "分数どうしの差なら、先に通分します。例えば $\\frac{\\frac{1}{1+x}-1}{x}$ の分子は $-\\frac{x}{1+x}$ です。",
-        "変形前後で同じ値になる範囲を残し、最後は分母がゼロでない極限に戻します。"
+        "どちらの変形でも $x=0$ 自体は除きます。$x\\ne0$ で共通因子を消すと、残る分母の極限を確かめられます。"
       ],
       "rule": "差を有理化・通分する目的は、ゼロになる因子を取り出すことです。",
       "examples": [
@@ -327,10 +315,6 @@
             {
               "title": "計算して確かめる",
               "text": "分子は $-\\frac{x}{1+x}$。$x\\ne0$ で全体は $-\\frac{1}{1+x}\\to-1$。"
-            },
-            {
-              "title": "答え",
-              "text": "$-1$"
             }
           ]
         }
@@ -365,9 +349,9 @@
       "introduction": [
         "無限遠の分数式では、分母・分子を同じ累乗で割り、小さくなる項を分離します。",
         "根号を含む式では $\\sqrt{x^2}=|x|$ が重要です。$x\\to+\\infty$ なら $|x|=x$、$x\\to-\\infty$ なら $|x|=-x$ です。",
-        "大きな量の差は、主要項が打ち消し合うことがあります。差のまま決めつけず有理化します。"
+        "$x\\to+\\infty$ で $\\sqrt{x^2+x}-x$ を考えます。和を掛けて割ると $\\dfrac{x}{\\sqrt{x^2+x}+x}$ となり、差のままでは見えなかった大きさを比べられます。"
       ],
-      "rule": "$+\\infty$ と $-\\infty$ の両方で、分母の符号と $\\frac{|x|}{x}$ を確認します。",
+      "rule": "根号から取り出すのは $\\sqrt{x^2}=|x|$ です。$\\dfrac{|x|}{x}$ は正の側で $1$、負の側で $-1$ になります。",
       "examples": [
         {
           "title": "最高次数でそろえる",
@@ -380,10 +364,6 @@
             {
               "title": "計算して確かめる",
               "text": "$\\frac{2+\\frac{1}{x}}{1+\\frac{3}{x}}\\to2$。"
-            },
-            {
-              "title": "答え",
-              "text": "$2$"
             }
           ]
         },
@@ -410,7 +390,7 @@
         {
           "id": "ratio",
           "title": "最高次数でそろえる",
-          "text": "定数として残る係数と、ゼロへ近づく項を分けます。",
+          "text": "$x\\ne0,-3$ で分子・分母を $x$ で割ると、定数として残る係数と $0$ に近づく項に分かれます。",
           "tex": "\\frac{2x+1}{x+3}=\\frac{2+\\frac{1}{x}}{1+\\frac{3}{x}}",
           "check": "$x\\to-\\infty$ でもこの比の極限は？",
           "answer": "$2$。$\\frac{1}{x}\\to0$ だからです。"
@@ -451,10 +431,6 @@
             {
               "title": "計算して確かめる",
               "text": "$\\frac{\\sin3x}{x}=3\\frac{\\sin3x}{3x}$。$3x\\to0$ なので $3\\cdot1=3$。"
-            },
-            {
-              "title": "答え",
-              "text": "$3$"
             }
           ]
         },
@@ -469,10 +445,6 @@
             {
               "title": "計算して確かめる",
               "text": "$\\frac{2\\sin^2 (\\frac{x}{2})}{x^2}=\\frac{1}{2}(\\frac{\\sin (\\frac{x}{2})}{\\frac{x}{2}})^2\\to\\frac{1}{2}$。"
-            },
-            {
-              "title": "答え",
-              "text": "$\\frac{1}{2}$"
             }
           ]
         }
@@ -481,7 +453,7 @@
         {
           "id": "match",
           "title": "角と分母をそろえる",
-          "text": "新しい中身もゼロへ近づくことを確認します。",
+          "text": "弧度法で $u\\to0$ のとき $\\frac{\\sin u}{u}\\to1$。角と分母を同じ式にし、外で倍率を補います。",
           "tex": "\\frac{\\sin3x}{x}=3\\frac{\\sin3x}{3x}",
           "check": "$\\lim_{x\\to0}\\frac{\\sin 2x}{x}$ は？",
           "answer": "$2$。"
@@ -506,10 +478,10 @@
       "basicsTitle": "自然対数への入口",
       "introduction": [
         "数列 $(1+\\frac{1}{n})^n$ は一つの実数へ収束します。その極限を自然対数の底と呼び、$e$ と書きます。$e=2.71828\\ldots$ です。",
-        "この収束は、数列が増加し上に有界であることから示せます。表の値だけを収束の証明とはしません。まずこの基本的な事実を用い、極限の形を読みます。",
+        "この数列は増加し、上に有界なので収束します。数項の値だけでは、その先のすべての項の振る舞いは決まりません。",
         "底を $e$ とする対数を自然対数といいます。この章以降、底のない $\\log x$ は自然対数です。$\\log x=y$ と $e^y=x$ は同じ関係で、$x>0$ が必要です。"
       ],
-      "rule": "$e$ は変数ではなく定数です。$\\log$ は掛け算の記号ではなく、指数を読み取る関数です。",
+      "rule": "$\\log x$ は「$e$ の何乗が $x$ になるか」を表します。例えば $e^0=1$ なので $\\log1=0$ です。",
       "examples": [
         {
           "title": "底の極限を読む",
@@ -522,10 +494,6 @@
             {
               "title": "計算して確かめる",
               "text": "$((1+\\frac{1}{n})^n)^2\\to e^2$。"
-            },
-            {
-              "title": "答え",
-              "text": "$e^2$"
             }
           ]
         },
@@ -611,10 +579,6 @@
             {
               "title": "計算して確かめる",
               "text": "$\\frac{e^{2x}-1}{x}=2\\frac{e^{2x}-1}{2x}$。$2x\\to0$ なので $2\\cdot1=2$。"
-            },
-            {
-              "title": "答え",
-              "text": "$2$"
             }
           ]
         }
@@ -719,7 +683,7 @@
       "basicsTitle": "中間値の定理と解の存在",
       "introduction": [
         "閉区間 $[a,b]$ で連続な関数は、$f(a)$ と $f(b)$ の間の値を必ず取ります。これが中間値の定理です。",
-        "特に $f(a)f(b)<0$ なら、$a<c<b$ を満たすどこかの $c$ で $f(c)=0$。両端の符号だけでなく、区間全体の連続性が必要です。",
+        "$f(a)f(b)<0$ なら両端の高さが $0$ をはさみます。区間全体で連続なので、途中のどこかで高さ $0$ を取ります。",
         "この定理が示すのは少なくとも一つの解の存在です。解が一つだけであることや正確な値は、これだけでは決まりません。"
       ],
       "rule": "両端の関数値、区間での連続性、結論の「少なくとも一つ」をそろえて書きます。",
@@ -765,10 +729,10 @@
         {
           "id": "exist",
           "title": "両端の符号と連続性",
-          "text": "$a<b$ とし、$f$ が閉区間 $[a,b]$ で連続で、$f(a)<0<f(b)$ なら、$a<c<b$ かつ $f(c)=0$ となる $c$ が少なくとも一つ存在します。多項式は実数全体で連続です。",
+          "text": "$a<b$ とし、$f$ は $[a,b]$ で連続とします。両端の関数値の符号が反対なら、その間に高さ $0$ があるので、開区間内に少なくとも一つ解があります。",
           "tex": "a<c<b,\\quad f(c)=0",
-          "check": "$f(x)=x^3+x-1$ の0と1での値は？",
-          "answer": "$f(0)=-1,f(1)=1$。連続なので0と1の間に解があります。"
+          "check": "$x^3+x-1=0$ に $0<x<1$ の解があるのはなぜですか。",
+          "answer": "$f(x)=x^3+x-1$ は $[0,1]$ で連続。$f(0)=-1<0<f(1)=1$ なので、中間値の定理により解があります。"
         },
         {
           "id": "scope",
@@ -875,7 +839,7 @@
         {
           "id": "infinity",
           "title": "最高次数でそろえる",
-          "text": "分母・分子を同じ累乗で割り、定数とゼロへ近づく項に分けます。根号を含む場合は $\\sqrt{x^2}=|x|$ と符号を確認します。",
+          "text": "$x\\ne0,-3$ で分子・分母を $x$ で割ると、定数として残る係数と $0$ に近づく項に分かれます。",
           "tex": "\\frac{2x+1}{x+3}=\\frac{2+\\frac{1}{x}}{1+\\frac{3}{x}}",
           "check": "$x\\to-\\infty$ でもこの比の極限は？",
           "answer": "$2$。$\\frac{1}{x}\\to0$ だからです。"
@@ -883,7 +847,7 @@
         {
           "id": "trig",
           "title": "角と分母をそろえる",
-          "text": "基本形 $\\frac{\\sin u}{u}$ の角と分母を同じ式にそろえ、補った係数を外に残します。弧度法で $u\\to0$ のとき極限は $1$ です。",
+          "text": "弧度法で $u\\to0$ のとき $\\frac{\\sin u}{u}\\to1$。角と分母を同じ式にし、外で倍率を補います。",
           "tex": "\\frac{\\sin3x}{x}=3\\frac{\\sin3x}{3x}",
           "check": "$\\lim_{x\\to0}\\frac{\\sin 2x}{x}$ は？",
           "answer": "$2$。"
@@ -915,10 +879,10 @@
         {
           "id": "intermediate",
           "title": "両端の符号と連続性",
-          "text": "$a<b$ とし、$f$ が閉区間 $[a,b]$ で連続で、$f(a)<0<f(b)$ なら、$a<c<b$ かつ $f(c)=0$ となる $c$ が少なくとも一つ存在します。多項式は実数全体で連続です。",
+          "text": "$a<b$ とし、$f$ は $[a,b]$ で連続とします。両端の関数値の符号が反対なら、その間に高さ $0$ があるので、開区間内に少なくとも一つ解があります。",
           "tex": "a<c<b,\\quad f(c)=0",
-          "check": "$f(x)=x^3+x-1$ の0と1での値は？",
-          "answer": "$f(0)=-1,f(1)=1$。連続なので0と1の間に解があります。"
+          "check": "$x^3+x-1=0$ に $0<x<1$ の解があるのはなぜですか。",
+          "answer": "$f(x)=x^3+x-1$ は $[0,1]$ で連続。$f(0)=-1<0<f(1)=1$ なので、中間値の定理により解があります。"
         }
       ],
       "prerequisites": [
@@ -995,7 +959,8 @@
       "id": "m3-limit-and-value-1-v1",
       "lesson": "m3-limit-and-value",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "point",
@@ -1012,17 +977,14 @@
         {
           "title": "計算して確かめる",
           "text": "$f(2)=2^2=4$。"
-        },
-        {
-          "title": "答え",
-          "text": "$4$"
         }
       ],
       "repair": "point",
       "id": "m3-limit-and-value-2-v1",
       "lesson": "m3-limit-and-value",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "near",
@@ -1039,17 +1001,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne2$ で $\\frac{(x-2)(x+2)}{x-2}=x+2\\to4$。"
-        },
-        {
-          "title": "答え",
-          "text": "$4$"
         }
       ],
       "repair": "near",
       "id": "m3-limit-and-value-3-v1",
       "lesson": "m3-limit-and-value",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "point",
@@ -1076,7 +1035,8 @@
       "id": "m3-limit-and-value-4-v1",
       "lesson": "m3-limit-and-value",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "near",
@@ -1093,17 +1053,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne0$ で $\\frac{x^2}{x}=x\\to0$。"
-        },
-        {
-          "title": "答え",
-          "text": "$0$"
         }
       ],
       "repair": "near",
       "id": "m3-limit-and-value-5-v1",
       "lesson": "m3-limit-and-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "point",
@@ -1130,7 +1087,8 @@
       "id": "m3-limit-and-value-6-v1",
       "lesson": "m3-limit-and-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "near",
@@ -1147,24 +1105,21 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne-1$ で $\\frac{(x-1)(x+1)}{x+1}=x-1\\to-2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-2$"
         }
       ],
       "repair": "near",
       "id": "m3-limit-and-value-7-v1",
       "lesson": "m3-limit-and-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "point",
       "prompt": "$f(0)=7$ という情報だけで $\\lim_{x\\to0}f(x)$ は決まりますか。",
       "answer": "決まりません。",
       "hints": [
-        "$f(0)=7$ を保ったまま、$x\\ne0$ での値を変えた二つの関数を考えます。"
+        "$f(0)=7$ を保ったまま、$x\\ne0$ の式を二通り選んでみます。"
       ],
       "steps": [
         {
@@ -1184,14 +1139,15 @@
       "id": "m3-limit-and-value-8-v1",
       "lesson": "m3-limit-and-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "near",
       "prompt": "$\\frac{x^2}{x}=x$ は $x=0$ でも元の式の等式として成り立ちますか。",
       "answer": "いいえ。元の左辺は $x=0$ では未定義です。",
       "hints": [
-        "元の左辺に $x=0$ を入れ、分母がゼロにならないか確認します。"
+        "$x$ で割るには $x\\ne0$ が必要です。元の左辺の分母を確かめます。"
       ],
       "steps": [
         {
@@ -1211,7 +1167,8 @@
       "id": "m3-limit-and-value-9-v1",
       "lesson": "m3-limit-and-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "point",
@@ -1238,7 +1195,8 @@
       "id": "m3-limit-and-value-10-v1",
       "lesson": "m3-limit-and-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "near",
@@ -1255,17 +1213,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne3$ で $\\frac{(x-3)(x+3)}{x-3}=x+3\\to6$。"
-        },
-        {
-          "title": "答え",
-          "text": "$6$"
         }
       ],
       "repair": "near",
       "id": "m3-limit-and-value-11-v1",
       "lesson": "m3-limit-and-value",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "point",
@@ -1292,7 +1247,8 @@
       "id": "m3-limit-and-value-12-v1",
       "lesson": "m3-limit-and-value",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "absolute",
@@ -1319,7 +1275,8 @@
       "id": "m3-one-sided-limits-1-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "sides",
@@ -1346,7 +1303,8 @@
       "id": "m3-one-sided-limits-2-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "absolute",
@@ -1373,7 +1331,8 @@
       "id": "m3-one-sided-limits-3-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "sides",
@@ -1400,7 +1359,8 @@
       "id": "m3-one-sided-limits-4-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "absolute",
@@ -1427,7 +1387,8 @@
       "id": "m3-one-sided-limits-5-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "sides",
@@ -1454,7 +1415,8 @@
       "id": "m3-one-sided-limits-6-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "absolute",
@@ -1481,7 +1443,8 @@
       "id": "m3-one-sided-limits-7-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "sides",
@@ -1508,14 +1471,15 @@
       "id": "m3-one-sided-limits-8-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "absolute",
       "prompt": "$\\frac{x}{|x|}$ の $x\\to0$ の極限はありますか。",
       "answer": "ありません。",
       "hints": [
-        "$x>0$ と $x<0$ で $|x|$ を外し、比の値が一致するか調べます。"
+        "$x>0$ では $|x|=x$、$x<0$ では $|x|=-x$ として、片側ずつ比を求めます。"
       ],
       "steps": [
         {
@@ -1535,7 +1499,8 @@
       "id": "m3-one-sided-limits-9-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "sides",
@@ -1552,17 +1517,14 @@
         {
           "title": "計算して確かめる",
           "text": "左は $x+1\\to1$、右は $2x+1\\to1$。"
-        },
-        {
-          "title": "答え",
-          "text": "$1$"
         }
       ],
       "repair": "sides",
       "id": "m3-one-sided-limits-10-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "absolute",
@@ -1589,7 +1551,8 @@
       "id": "m3-one-sided-limits-11-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "sides",
@@ -1616,7 +1579,8 @@
       "id": "m3-one-sided-limits-12-v1",
       "lesson": "m3-one-sided-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "evaluate",
@@ -1633,17 +1597,14 @@
         {
           "title": "計算して確かめる",
           "text": "$4+2=6$。"
-        },
-        {
-          "title": "答え",
-          "text": "$6$"
         }
       ],
       "repair": "evaluate",
       "id": "m3-direct-substitution-1-v1",
       "lesson": "m3-direct-substitution",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1670,7 +1631,8 @@
       "id": "m3-direct-substitution-2-v1",
       "lesson": "m3-direct-substitution",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "evaluate",
@@ -1687,17 +1649,14 @@
         {
           "title": "計算して確かめる",
           "text": "$2(-1)^2+(-1)=1$。"
-        },
-        {
-          "title": "答え",
-          "text": "$1$"
         }
       ],
       "repair": "evaluate",
       "id": "m3-direct-substitution-3-v1",
       "lesson": "m3-direct-substitution",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1714,17 +1673,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\sqrt4=2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$2$"
         }
       ],
       "repair": "condition",
       "id": "m3-direct-substitution-4-v1",
       "lesson": "m3-direct-substitution",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "evaluate",
@@ -1741,17 +1697,14 @@
         {
           "title": "計算して確かめる",
           "text": "$(3-1)(3+2)=2\\cdot5=10$。"
-        },
-        {
-          "title": "答え",
-          "text": "$10$"
         }
       ],
       "repair": "evaluate",
       "id": "m3-direct-substitution-5-v1",
       "lesson": "m3-direct-substitution",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1768,17 +1721,14 @@
         {
           "title": "計算して確かめる",
           "text": "分母は $(-1)^2+1=2$。分子は1なので$\\frac{1}{2}$。"
-        },
-        {
-          "title": "答え",
-          "text": "$\\frac{1}{2}$"
         }
       ],
       "repair": "condition",
       "id": "m3-direct-substitution-6-v1",
       "lesson": "m3-direct-substitution",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "evaluate",
@@ -1795,17 +1745,14 @@
         {
           "title": "計算して確かめる",
           "text": "$3\\cdot0^3-2\\cdot0+5=5$。"
-        },
-        {
-          "title": "答え",
-          "text": "$5$"
         }
       ],
       "repair": "evaluate",
       "id": "m3-direct-substitution-7-v1",
       "lesson": "m3-direct-substitution",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1832,7 +1779,8 @@
       "id": "m3-direct-substitution-8-v1",
       "lesson": "m3-direct-substitution",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "evaluate",
@@ -1849,17 +1797,14 @@
         {
           "title": "計算して確かめる",
           "text": "$(1^2+1)^2=2^2=4$。"
-        },
-        {
-          "title": "答え",
-          "text": "$4$"
         }
       ],
       "repair": "evaluate",
       "id": "m3-direct-substitution-9-v1",
       "lesson": "m3-direct-substitution",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1886,7 +1831,8 @@
       "id": "m3-direct-substitution-10-v1",
       "lesson": "m3-direct-substitution",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "evaluate",
@@ -1903,17 +1849,14 @@
         {
           "title": "計算して確かめる",
           "text": "$(-1)(-5)=5$。"
-        },
-        {
-          "title": "答え",
-          "text": "$5$"
         }
       ],
       "repair": "evaluate",
       "id": "m3-direct-substitution-11-v1",
       "lesson": "m3-direct-substitution",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "condition",
@@ -1930,17 +1873,14 @@
         {
           "title": "計算して確かめる",
           "text": "0の近くで根号は定義され、分母は1へ。$\\frac{\\sqrt{4}}{1}=2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$2$"
         }
       ],
       "repair": "condition",
       "id": "m3-direct-substitution-12-v1",
       "lesson": "m3-direct-substitution",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -1957,17 +1897,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x^2-9=x^2-3^2=(x-3)(x+3)$。"
-        },
-        {
-          "title": "答え",
-          "text": "$(x-3)(x+3)$"
         }
       ],
       "repair": "factor",
       "id": "m3-factorization-limits-1-v1",
       "lesson": "m3-factorization-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "compare",
@@ -1994,7 +1931,8 @@
       "id": "m3-factorization-limits-2-v1",
       "lesson": "m3-factorization-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -2011,17 +1949,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne3$ で $x+3\\to6$。"
-        },
-        {
-          "title": "答え",
-          "text": "$6$"
         }
       ],
       "repair": "factor",
       "id": "m3-factorization-limits-3-v1",
       "lesson": "m3-factorization-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "compare",
@@ -2048,7 +1983,8 @@
       "id": "m3-factorization-limits-4-v1",
       "lesson": "m3-factorization-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -2075,7 +2011,8 @@
       "id": "m3-factorization-limits-5-v1",
       "lesson": "m3-factorization-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "compare",
@@ -2092,17 +2029,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne1$ で $\\frac{(x-1)(x+1)}{-(x-1)}=-(x+1)\\to-2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-2$"
         }
       ],
       "repair": "compare",
       "id": "m3-factorization-limits-6-v1",
       "lesson": "m3-factorization-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -2119,17 +2053,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x^3-1=(x-1)(x^2+x+1)$。$x\\ne1$ で約分すると $x^2+x+1\\to3$。"
-        },
-        {
-          "title": "答え",
-          "text": "$3$"
         }
       ],
       "repair": "factor",
       "id": "m3-factorization-limits-7-v1",
       "lesson": "m3-factorization-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "compare",
@@ -2146,17 +2077,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne0$ で比は $x\\to0$。"
-        },
-        {
-          "title": "答え",
-          "text": "$0$"
         }
       ],
       "repair": "compare",
       "id": "m3-factorization-limits-8-v1",
       "lesson": "m3-factorization-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -2173,17 +2101,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne2$ で $\\frac{(x-2)(x+1)}{x-2}=x+1\\to3$。"
-        },
-        {
-          "title": "答え",
-          "text": "$3$"
         }
       ],
       "repair": "factor",
       "id": "m3-factorization-limits-9-v1",
       "lesson": "m3-factorization-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "compare",
@@ -2210,7 +2135,8 @@
       "id": "m3-factorization-limits-10-v1",
       "lesson": "m3-factorization-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -2227,17 +2153,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x^3+1=(x+1)(x^2-x+1)$。$x\\ne-1$ で約分すると $x^2-x+1\\to3$。"
-        },
-        {
-          "title": "答え",
-          "text": "$3$"
         }
       ],
       "repair": "factor",
       "id": "m3-factorization-limits-11-v1",
       "lesson": "m3-factorization-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "compare",
@@ -2254,17 +2177,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne3$ で $-(x-3)\\to0$。"
-        },
-        {
-          "title": "答え",
-          "text": "$0$"
         }
       ],
       "repair": "compare",
       "id": "m3-factorization-limits-12-v1",
       "lesson": "m3-factorization-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2291,7 +2211,8 @@
       "id": "m3-rationalizing-limits-1-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -2318,7 +2239,8 @@
       "id": "m3-rationalizing-limits-2-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2345,7 +2267,8 @@
       "id": "m3-rationalizing-limits-3-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -2362,17 +2285,14 @@
         {
           "title": "計算して確かめる",
           "text": "分子は $-\\frac{x}{2(2+x)}$。全体は $-\\frac{1}{2(2+x)}\\to-\\frac{1}{4}$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-\\frac{1}{4}$"
         }
       ],
       "repair": "fraction",
       "id": "m3-rationalizing-limits-4-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2389,17 +2309,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne0$ の近くで $\\frac{2x}{x(\\sqrt{1+2x}+1)}=\\frac2{\\sqrt{1+2x}+1}\\to1$。"
-        },
-        {
-          "title": "答え",
-          "text": "$1$"
         }
       ],
       "repair": "root",
       "id": "m3-rationalizing-limits-5-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -2416,17 +2333,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne1$ の近くで全体は $-\\frac{1}{x}\\to-1$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-1$"
         }
       ],
       "repair": "fraction",
       "id": "m3-rationalizing-limits-6-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2443,17 +2357,14 @@
         {
           "title": "計算して確かめる",
           "text": "和を掛けると分母は $x$。$x\\ne0$ で $\\sqrt{1+x}+1\\to2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$2$"
         }
       ],
       "repair": "root",
       "id": "m3-rationalizing-limits-7-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -2470,17 +2381,14 @@
         {
           "title": "計算して確かめる",
           "text": "分子は $\\frac{x}{1-x}$。全体は $\\frac{1}{1-x}\\to1$。"
-        },
-        {
-          "title": "答え",
-          "text": "$1$"
         }
       ],
       "repair": "fraction",
       "id": "m3-rationalizing-limits-8-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2497,17 +2405,14 @@
         {
           "title": "計算して確かめる",
           "text": "有理化後は $-\\frac{1}{1+\\sqrt{1+x}}\\to-\\frac{1}{2}$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-\\frac{1}{2}$"
         }
       ],
       "repair": "root",
       "id": "m3-rationalizing-limits-9-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -2524,17 +2429,14 @@
         {
           "title": "計算して確かめる",
           "text": "分子は $-\\frac{2x}{1-x^2}$。全体は $-\\frac{2}{1-x^2}\\to-2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-2$"
         }
       ],
       "repair": "fraction",
       "id": "m3-rationalizing-limits-10-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2551,17 +2453,14 @@
         {
           "title": "計算して確かめる",
           "text": "$x\\ne9$ で比は $\\frac{1}{\\sqrt{x}+3}\\to\\frac{1}{6}$。"
-        },
-        {
-          "title": "答え",
-          "text": "$\\frac{1}{6}$"
         }
       ],
       "repair": "root",
       "id": "m3-rationalizing-limits-11-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fraction",
@@ -2588,7 +2487,8 @@
       "id": "m3-rationalizing-limits-12-v1",
       "lesson": "m3-rationalizing-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "ratio",
@@ -2605,17 +2505,14 @@
         {
           "title": "計算して確かめる",
           "text": "絶対値は $\\frac{1}{|x|}\\to0$。"
-        },
-        {
-          "title": "答え",
-          "text": "$0$"
         }
       ],
       "repair": "ratio",
       "id": "m3-limits-at-infinity-1-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2642,7 +2539,8 @@
       "id": "m3-limits-at-infinity-2-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "ratio",
@@ -2659,17 +2557,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\frac{3+\\frac{1}{x}}{2-\\frac{1}{x^2}}\\to\\frac{3}{2}$。"
-        },
-        {
-          "title": "答え",
-          "text": "$\\frac{3}{2}$"
         }
       ],
       "repair": "ratio",
       "id": "m3-limits-at-infinity-3-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2696,7 +2591,8 @@
       "id": "m3-limits-at-infinity-4-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "ratio",
@@ -2713,17 +2609,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\frac{\\frac{1}{x}+\\frac{1}{x^2}}{1+\\frac{2}{x^2}}\\to0$。"
-        },
-        {
-          "title": "答え",
-          "text": "$0$"
         }
       ],
       "repair": "ratio",
       "id": "m3-limits-at-infinity-5-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2740,17 +2633,14 @@
         {
           "title": "計算して確かめる",
           "text": "$-\\sqrt{4+\\frac{1}{x^2}}\\to-2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-2$"
         }
       ],
       "repair": "root",
       "id": "m3-limits-at-infinity-6-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "ratio",
@@ -2777,7 +2667,8 @@
       "id": "m3-limits-at-infinity-7-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2804,7 +2695,8 @@
       "id": "m3-limits-at-infinity-8-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "ratio",
@@ -2821,17 +2713,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\frac{\\frac{1}{x}-2}{1+\\frac{2}{x}}\\to-2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-2$"
         }
       ],
       "repair": "ratio",
       "id": "m3-limits-at-infinity-9-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2858,7 +2747,8 @@
       "id": "m3-limits-at-infinity-10-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "ratio",
@@ -2875,17 +2765,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\frac{5-\\frac{1}{x^2}}{1+\\frac{1}{x}}\\to5$。"
-        },
-        {
-          "title": "答え",
-          "text": "$5$"
         }
       ],
       "repair": "ratio",
       "id": "m3-limits-at-infinity-11-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "root",
@@ -2902,17 +2789,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\frac{|x|}{x}=-1$ より $-\\sqrt{9+\\frac{1}{x}}\\to-3$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-3$"
         }
       ],
       "repair": "root",
       "id": "m3-limits-at-infinity-12-v1",
       "lesson": "m3-limits-at-infinity",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "match",
@@ -2939,7 +2823,8 @@
       "id": "m3-trigonometric-limits-1-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "transform",
@@ -2966,7 +2851,8 @@
       "id": "m3-trigonometric-limits-2-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "match",
@@ -2993,7 +2879,8 @@
       "id": "m3-trigonometric-limits-3-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "transform",
@@ -3010,17 +2897,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\frac{\\tan2x}{x}=2\\frac{\\sin2x}{2x}\\frac1{\\cos2x}\\to2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$2$"
         }
       ],
       "repair": "transform",
       "id": "m3-trigonometric-limits-4-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "match",
@@ -3047,7 +2931,8 @@
       "id": "m3-trigonometric-limits-5-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "transform",
@@ -3064,17 +2949,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\frac{x}{2}(\\frac{\\sin (\\frac{x}{2})}{\\frac{x}{2}})^2\\to0$。"
-        },
-        {
-          "title": "答え",
-          "text": "$0$"
         }
       ],
       "repair": "transform",
       "id": "m3-trigonometric-limits-6-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "match",
@@ -3091,17 +2973,14 @@
         {
           "title": "計算して確かめる",
           "text": "$\\frac{\\sin(-2x)}x=-2\\frac{\\sin(-2x)}{-2x}\\to-2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-2$"
         }
       ],
       "repair": "match",
       "id": "m3-trigonometric-limits-7-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "transform",
@@ -3118,17 +2997,14 @@
         {
           "title": "計算して確かめる",
           "text": "$(\\frac{\\sin x}{x})^2\\to1$。"
-        },
-        {
-          "title": "答え",
-          "text": "$1$"
         }
       ],
       "repair": "transform",
       "id": "m3-trigonometric-limits-8-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "match",
@@ -3155,7 +3031,8 @@
       "id": "m3-trigonometric-limits-9-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "transform",
@@ -3172,17 +3049,14 @@
         {
           "title": "計算して確かめる",
           "text": "$2(\\frac{\\sin x}{x})^2\\to2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$2$"
         }
       ],
       "repair": "transform",
       "id": "m3-trigonometric-limits-10-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "match",
@@ -3209,7 +3083,8 @@
       "id": "m3-trigonometric-limits-11-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "transform",
@@ -3236,7 +3111,8 @@
       "id": "m3-trigonometric-limits-12-v1",
       "lesson": "m3-trigonometric-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "constant",
@@ -3253,17 +3129,14 @@
         {
           "title": "計算して確かめる",
           "text": "$(1+\\frac11)^1=2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$2$"
         }
       ],
       "repair": "constant",
       "id": "m3-e-and-natural-log-1-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "log",
@@ -3290,7 +3163,8 @@
       "id": "m3-e-and-natural-log-2-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "constant",
@@ -3317,7 +3191,8 @@
       "id": "m3-e-and-natural-log-3-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "log",
@@ -3344,7 +3219,8 @@
       "id": "m3-e-and-natural-log-4-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "constant",
@@ -3371,7 +3247,8 @@
       "id": "m3-e-and-natural-log-5-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "log",
@@ -3398,7 +3275,8 @@
       "id": "m3-e-and-natural-log-6-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "constant",
@@ -3425,7 +3303,8 @@
       "id": "m3-e-and-natural-log-7-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "log",
@@ -3452,7 +3331,8 @@
       "id": "m3-e-and-natural-log-8-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "constant",
@@ -3479,7 +3359,8 @@
       "id": "m3-e-and-natural-log-9-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "log",
@@ -3506,7 +3387,8 @@
       "id": "m3-e-and-natural-log-10-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "constant",
@@ -3523,17 +3405,14 @@
         {
           "title": "計算して確かめる",
           "text": "$((1+\\frac{1}{n})^n)^3\\to e^3$。"
-        },
-        {
-          "title": "答え",
-          "text": "$e^3$"
         }
       ],
       "repair": "constant",
       "id": "m3-e-and-natural-log-11-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "log",
@@ -3560,7 +3439,8 @@
       "id": "m3-e-and-natural-log-12-v1",
       "lesson": "m3-e-and-natural-log",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "end",
@@ -3587,7 +3467,8 @@
       "id": "m3-exponential-log-limits-1-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "basic",
@@ -3614,7 +3495,8 @@
       "id": "m3-exponential-log-limits-2-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "end",
@@ -3641,7 +3523,8 @@
       "id": "m3-exponential-log-limits-3-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "basic",
@@ -3668,7 +3551,8 @@
       "id": "m3-exponential-log-limits-4-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "end",
@@ -3695,7 +3579,8 @@
       "id": "m3-exponential-log-limits-5-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "basic",
@@ -3712,17 +3597,14 @@
         {
           "title": "計算して確かめる",
           "text": "$-\\frac{e^{-x}-1}{-x}\\to-1$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-1$"
         }
       ],
       "repair": "basic",
       "id": "m3-exponential-log-limits-6-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "end",
@@ -3749,7 +3631,8 @@
       "id": "m3-exponential-log-limits-7-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "basic",
@@ -3776,7 +3659,8 @@
       "id": "m3-exponential-log-limits-8-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "end",
@@ -3803,7 +3687,8 @@
       "id": "m3-exponential-log-limits-9-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "basic",
@@ -3820,17 +3705,14 @@
         {
           "title": "計算して確かめる",
           "text": "$2^x=e^{x\\log2}$ より $\\frac{2^x-1}x=(\\log2)\\frac{e^{x\\log2}-1}{x\\log2}\\to\\log2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$\\log2$"
         }
       ],
       "repair": "basic",
       "id": "m3-exponential-log-limits-10-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "end",
@@ -3857,7 +3739,8 @@
       "id": "m3-exponential-log-limits-11-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "basic",
@@ -3884,7 +3767,8 @@
       "id": "m3-exponential-log-limits-12-v1",
       "lesson": "m3-exponential-log-limits",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fill",
@@ -3901,17 +3785,14 @@
         {
           "title": "計算して確かめる",
           "text": "$2+2=4$。"
-        },
-        {
-          "title": "答え",
-          "text": "$4$"
         }
       ],
       "repair": "fill",
       "id": "m3-continuity-1-v1",
       "lesson": "m3-continuity",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "check",
@@ -3928,17 +3809,14 @@
         {
           "title": "計算して確かめる",
           "text": "$0^2=0$。"
-        },
-        {
-          "title": "答え",
-          "text": "$0$"
         }
       ],
       "repair": "check",
       "id": "m3-continuity-2-v1",
       "lesson": "m3-continuity",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fill",
@@ -3965,7 +3843,8 @@
       "id": "m3-continuity-3-v1",
       "lesson": "m3-continuity",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "check",
@@ -3992,7 +3871,8 @@
       "id": "m3-continuity-4-v1",
       "lesson": "m3-continuity",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fill",
@@ -4019,14 +3899,15 @@
       "id": "m3-continuity-5-v1",
       "lesson": "m3-continuity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "check",
       "prompt": "$f(x)=0$（$x<0$）、$f(x)=1$（$x>0$）を、$f(0)$ の設定だけで0で連続にできますか。",
       "answer": "できません。",
       "hints": [
-        "連続なら左右の極限が同じ $f(0)$ に一致する必要があります。"
+        "$f(0)$ を変えたとき、左右から近づく高さは変わるでしょうか。"
       ],
       "steps": [
         {
@@ -4046,7 +3927,8 @@
       "id": "m3-continuity-6-v1",
       "lesson": "m3-continuity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fill",
@@ -4073,14 +3955,15 @@
       "id": "m3-continuity-7-v1",
       "lesson": "m3-continuity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "check",
       "prompt": "$f(x)=x^2$（$x\\ne1$）、$f(1)=3$ は1で連続ですか。",
       "answer": "連続ではありません。",
       "hints": [
-        "$x\\ne1$ の式 $x^2$ から極限を求め、指定された $f(1)=3$ と比べます。"
+        "$x\\ne1$ では $f(x)=x^2$。そこから近づく高さと、点での値 $3$ を比べます。"
       ],
       "steps": [
         {
@@ -4100,7 +3983,8 @@
       "id": "m3-continuity-8-v1",
       "lesson": "m3-continuity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fill",
@@ -4127,7 +4011,8 @@
       "id": "m3-continuity-9-v1",
       "lesson": "m3-continuity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "check",
@@ -4154,7 +4039,8 @@
       "id": "m3-continuity-10-v1",
       "lesson": "m3-continuity",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "fill",
@@ -4181,7 +4067,8 @@
       "id": "m3-continuity-11-v1",
       "lesson": "m3-continuity",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "check",
@@ -4208,7 +4095,8 @@
       "id": "m3-continuity-12-v1",
       "lesson": "m3-continuity",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exist",
@@ -4235,7 +4123,8 @@
       "id": "m3-intermediate-value-1-v1",
       "lesson": "m3-intermediate-value",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "scope",
@@ -4262,7 +4151,8 @@
       "id": "m3-intermediate-value-2-v1",
       "lesson": "m3-intermediate-value",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exist",
@@ -4289,7 +4179,8 @@
       "id": "m3-intermediate-value-3-v1",
       "lesson": "m3-intermediate-value",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "scope",
@@ -4316,7 +4207,8 @@
       "id": "m3-intermediate-value-4-v1",
       "lesson": "m3-intermediate-value",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exist",
@@ -4343,7 +4235,8 @@
       "id": "m3-intermediate-value-5-v1",
       "lesson": "m3-intermediate-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "scope",
@@ -4370,7 +4263,8 @@
       "id": "m3-intermediate-value-6-v1",
       "lesson": "m3-intermediate-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exist",
@@ -4397,7 +4291,8 @@
       "id": "m3-intermediate-value-7-v1",
       "lesson": "m3-intermediate-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "scope",
@@ -4424,7 +4319,8 @@
       "id": "m3-intermediate-value-8-v1",
       "lesson": "m3-intermediate-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exist",
@@ -4451,14 +4347,15 @@
       "id": "m3-intermediate-value-9-v1",
       "lesson": "m3-intermediate-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "scope",
       "prompt": "グラフに交点を一つ描いたことだけで、解が一つと証明できますか。",
       "answer": "できません。",
       "hints": [
-        "一意性を示すには、描いた点以外に解がない根拠が必要です。"
+        "交点を一つ見つけた後、ほかに交点がないことをどの性質から示せますか。"
       ],
       "steps": [
         {
@@ -4478,7 +4375,8 @@
       "id": "m3-intermediate-value-10-v1",
       "lesson": "m3-intermediate-value",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exist",
@@ -4505,7 +4403,8 @@
       "id": "m3-intermediate-value-11-v1",
       "lesson": "m3-intermediate-value",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "scope",
@@ -4532,7 +4431,8 @@
       "id": "m3-intermediate-value-12-v1",
       "lesson": "m3-intermediate-value",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "direct",
@@ -4549,17 +4449,14 @@
         {
           "title": "式と条件を確かめる",
           "text": "$1^2+1=2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$2$"
         }
       ],
       "repair": "direct",
       "id": "m3-function-limits-check-1-v1",
       "lesson": "m3-function-limits-check",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "side",
@@ -4586,7 +4483,8 @@
       "id": "m3-function-limits-check-2-v1",
       "lesson": "m3-function-limits-check",
       "stage": "ready",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -4603,17 +4501,14 @@
         {
           "title": "式と条件を確かめる",
           "text": "$x\\ne1$ で $x+1\\to2$。"
-        },
-        {
-          "title": "答え",
-          "text": "$2$"
         }
       ],
       "repair": "factor",
       "id": "m3-function-limits-check-3-v1",
       "lesson": "m3-function-limits-check",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exp",
@@ -4640,7 +4535,8 @@
       "id": "m3-function-limits-check-4-v1",
       "lesson": "m3-function-limits-check",
       "stage": "guided",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -4667,7 +4563,8 @@
       "id": "m3-function-limits-check-5-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "side",
@@ -4694,7 +4591,8 @@
       "id": "m3-function-limits-check-6-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "direct",
@@ -4721,7 +4619,8 @@
       "id": "m3-function-limits-check-7-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -4748,7 +4647,8 @@
       "id": "m3-function-limits-check-8-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "rationalize",
@@ -4775,7 +4675,8 @@
       "id": "m3-function-limits-check-9-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "infinity",
@@ -4792,17 +4693,14 @@
         {
           "title": "式と条件を確かめる",
           "text": "$\\frac{|x|}{x}=-1$ より $-\\sqrt{16+\\frac{1}{x^2}}\\to-4$。"
-        },
-        {
-          "title": "答え",
-          "text": "$-4$"
         }
       ],
       "repair": "infinity",
       "id": "m3-function-limits-check-10-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "trig",
@@ -4819,17 +4717,14 @@
         {
           "title": "式と条件を確かめる",
           "text": "$\\frac{\\sin6x}{2x}=3\\frac{\\sin6x}{6x}\\to3$。"
-        },
-        {
-          "title": "答え",
-          "text": "$3$"
         }
       ],
       "repair": "trig",
       "id": "m3-function-limits-check-11-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "natural",
@@ -4856,7 +4751,8 @@
       "id": "m3-function-limits-check-12-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exp",
@@ -4883,7 +4779,8 @@
       "id": "m3-function-limits-check-13-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "continuous",
@@ -4910,7 +4807,8 @@
       "id": "m3-function-limits-check-14-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "intermediate",
@@ -4937,7 +4835,8 @@
       "id": "m3-function-limits-check-15-v1",
       "lesson": "m3-function-limits-check",
       "stage": "practice",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "value",
@@ -4964,7 +4863,8 @@
       "id": "m3-function-limits-check-16-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "side",
@@ -4991,7 +4891,8 @@
       "id": "m3-function-limits-check-17-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "direct",
@@ -5018,7 +4919,8 @@
       "id": "m3-function-limits-check-18-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "factor",
@@ -5035,17 +4937,14 @@
         {
           "title": "式と条件を確かめる",
           "text": "$x^3-8=(x-2)(x^2+2x+4)$。$x\\ne2$ で約分すると $x^2+2x+4\\to12$。"
-        },
-        {
-          "title": "答え",
-          "text": "$12$"
         }
       ],
       "repair": "factor",
       "id": "m3-function-limits-check-19-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "rationalize",
@@ -5072,7 +4971,8 @@
       "id": "m3-function-limits-check-20-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "infinity",
@@ -5089,17 +4989,14 @@
         {
           "title": "式と条件を確かめる",
           "text": "$\\frac{4+\\frac{1}{x}}{1+\\frac{2}{x^2}}\\to4$。"
-        },
-        {
-          "title": "答え",
-          "text": "$4$"
         }
       ],
       "repair": "infinity",
       "id": "m3-function-limits-check-21-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "trig",
@@ -5126,7 +5023,8 @@
       "id": "m3-function-limits-check-22-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "natural",
@@ -5153,7 +5051,8 @@
       "id": "m3-function-limits-check-23-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "exp",
@@ -5170,17 +5069,14 @@
         {
           "title": "式と条件を確かめる",
           "text": "$\\frac{e^{4x}-1}{x}=4\\frac{e^{4x}-1}{4x}\\to4$。"
-        },
-        {
-          "title": "答え",
-          "text": "$4$"
         }
       ],
       "repair": "exp",
       "id": "m3-function-limits-check-24-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "continuous",
@@ -5207,7 +5103,8 @@
       "id": "m3-function-limits-check-25-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     },
     {
       "family": "intermediate",
@@ -5234,7 +5131,8 @@
       "id": "m3-function-limits-check-26-v1",
       "lesson": "m3-function-limits-check",
       "stage": "review",
-      "kind": "paper"
+      "kind": "paper",
+      "answerInSteps": true
     }
   ]
 }

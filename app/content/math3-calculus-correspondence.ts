@@ -7,6 +7,8 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
   goal:'基本形と、その外に残る倍率を分けます。',
   check:m`角は弧度法。式の整理は $x\ne0$ で行い、最後に $x\to0$ とします。`,
   steps:[
+   {label:'基本極限が1になる理由',text:m`角 $0<u<\frac\pi2$ は弧度法。半径 $1$ の円で、二つの三角形が扇形をはさみます。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
+   {label:'両側からはさむ',text:m`面積の不等式を直すと、比は $1$ に近づく二つの値の間にあります。$u$ の符号を変えても比は同じなので、左からも $1$ に近づきます。`,formulas:[m`\cos u<\dfrac{\sin u}{u}<1\quad\left(0<u<\dfrac\pi2\right)`,m`\lim_{u\to0}\dfrac{\sin u}{u}=1`]},
    {label:'使う基本形',text:m`$\displaystyle\lim_{x\to0}\dfrac{\sin3x}{x}$ を求めます。基本形では、正弦の角と分母が同じ $u$ です。`,formulas:[m`\lim_{u\to0}\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}=1`]},
    {label:'同じ中身にそろえる',text:m`$u=3x$ とすると、角と分母をともに $3x$ にした部分が基本形に対応します。`,formulas:[m`\dfrac{\sin{\color{#176c82}{3x}}}{{\color{#176c82}{3x}}}=\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}`]},
    {label:'倍率を補う',text:m`分母を $x$ から $3x$ にすると値は $\dfrac13$ 倍になるので、外で $3$ 倍して元の値を保ちます。`,formulas:[m`\dfrac{\sin3x}{x}={\color{#936114}{3}}\cdot{\color{#176c82}{\dfrac{\sin3x}{3x}}}`]},
@@ -16,6 +18,44 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
     target:m`\lim_{x\to0}\dfrac{\sin3x}{x}=3\cdot{\color{#176c82}{1}}=3`,
     parts:[{tex:m`\color{#176c82}{1}`,color:'#176c82'}]
    }}
+  ]
+ },
+ 'm3-derivative-meaning':{
+  title:'割線から接線へ',goal:'二点を結ぶ直線の傾きから、一点での傾きを求めます。',
+  check:m`差商は $h\ne0$ で考えます。`,
+  steps:[
+   {label:'二点を結ぶ',text:m`$y=x^2$ の点 $(1,1)$ を固定します。左の点 $(0,0)$ と結ぶと傾きは $1$、右の点 $(2,4)$ と結ぶと $3$ です。`,formulas:[],diagram:{kind:'derivative-secants',stage:0}},
+   {label:'両側から近づける',text:m`もう一つの点までの横の差を $h$ とします。割線の傾きは $2+h$。左では $2$ より小さく、右では大きくなります。`,formulas:[m`\dfrac{(1+h)^2-1}{h}=2+h`],diagram:{kind:'derivative-secants',stage:1}},
+   {label:'接線の傾き',text:m`両側から同じ傾き $2$ に近づきます。これが $x=1$ での微分係数です。`,formulas:[m`f'(1)=\lim_{h\to0}(2+h)=2`],diagram:{kind:'derivative-secants',stage:2}},
+   {label:'点を変えると',text:m`固定点の横座標を $1$ から $x$ に変えると、各点での傾きが得られます。この傾きを表す関数が導関数です。`,formulas:[m`\dfrac{(x+h)^2-x^2}{h}=2x+h`,m`f'(x)=\lim_{h\to0}(2x+h)=2x`]},
+  ]
+ },
+ 'm3-concavity-inflection':{
+  title:'接線の傾きと変曲点',goal:'曲線を右へたどり、接線の傾きの変わり方を見ます。',
+  check:'',
+  steps:[
+   {label:'曲線に沿って進む',text:m`$y=x^3$ の接線を曲線に沿って動かします。接線の傾きは $y'=3x^2$ です。`,formulas:[],diagram:{kind:'derivative-concavity',stage:0}},
+   {label:'傾きが小さくなる',text:m`左から原点に近づくと、曲線は上り続けながら接線が緩やかになります。$x<0$ では $y''=6x<0$ なので上に凸です。`,formulas:[],diagram:{kind:'derivative-concavity',stage:1}},
+   {label:'傾きが大きくなる',text:m`原点を過ぎると接線が急になります。$x>0$ では $y''>0$ で下に凸。凹凸が変わる原点が変曲点です。`,formulas:[],diagram:{kind:'derivative-concavity',stage:2}},
+  ]
+ },
+ 'm3-velocity-acceleration':{
+  title:'速度の向きと速さ',goal:'速度の符号で向きを、絶対値で速さを読みます。',
+  check:'',
+  steps:[
+   {label:'出発',text:m`位置は $s(t)=t^2-4t$ メートル、速度は $v(t)=2t-4$ メートル毎秒。速度の矢印の向きが進行方向、長さが速さです。`,formulas:[],diagram:{kind:'derivative-velocity',stage:0}},
+   {label:'左へ進む',text:m`$1$ 秒後、速度は $-4$ から $-2$ に増えました。矢印は左向きのまま短くなり、速さは落ちています。`,formulas:[],diagram:{kind:'derivative-velocity',stage:1}},
+   {label:'折り返す点',text:m`$2$ 秒後、速度が $0$ になります。このとき物体の位置は $-4\,\mathrm m$ です。`,formulas:[],diagram:{kind:'derivative-velocity',stage:2}},
+   {label:'右へ進む',text:m`$3$ 秒後、速度は $+2$。加速度はずっと正でも、速さは折り返す前に減り、その後に増えます。`,formulas:[m`a(t)=v'(t)=2\,\tfrac{\mathrm m}{\mathrm{s}^2}`],diagram:{kind:'derivative-velocity',stage:3}},
+  ]
+ },
+ 'm3-implicit-derivative':{
+  title:'円の式から傾きへ',goal:'円の式を保ったまま、その点での傾きを求めます。',
+  check:m`$y\ne0$ の円弧では、$y$ を $x$ の微分可能な関数とみなせます。`,
+  steps:[
+   {label:'ともに変わる座標',text:m`単位円の上では、$x$ が変わると $y$ も変わります。円の式を $x$ で微分します。`,formulas:[m`x^2+y^2=1`]},
+   {label:'縦座標の変化率',text:m`$y^2$ は $y(x)$ の二乗です。連鎖律で、外側の $2y$ に内側の変化率を掛けます。`,formulas:[],motion:{source:m`\dfrac{d}{dx}(y^2)={\color{#176c82}{2y\,\dfrac{dy}{dx}}}`,template:m`2x+{\color{#176c82}{\dfrac{d}{dx}(y^2)}}=0`,target:m`2x+{\color{#176c82}{2y\,\dfrac{dy}{dx}}}=0`,parts:[{tex:m`\color{#176c82}{2y\,\dfrac{dy}{dx}}`,color:'#176c82'}]}},
+   {label:'その点の傾き',text:m`$2y$ で割ると、円上の座標から接線の傾きが求まります。`,formulas:[m`\dfrac{dy}{dx}=-\dfrac{x}{y}\quad(y\ne0)`]},
   ]
  },
  'm3-inverse-derivative':{

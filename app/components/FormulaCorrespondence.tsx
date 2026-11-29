@@ -30,8 +30,8 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
  const [stage,setStage]=useState(0),[reduce,setReduce]=useState(false);
  const panel=useRef<HTMLElement>(null);
  useLayoutEffect(()=>{
-  if(!slug.startsWith("mb-"))return;
-  const frame=requestAnimationFrame(()=>{
+  if(!slug.startsWith("mb-")&&!slug.startsWith("m3-")&&slug!=="logarithm-base-change")return;
+  const align=()=>{
    const root=panel.current;
    if(!root?.getClientRects().length)return;
    const readout=root.querySelector(".formula-correspondence-readout");
@@ -39,10 +39,14 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
    if(!readout||!controls)return;
    const overlap=readout.getBoundingClientRect().bottom+8-controls.getBoundingClientRect().top;
    const topbar=document.querySelector(".topbar")?.getBoundingClientRect().bottom??0;
-   const available=root.getBoundingClientRect().top-topbar-8;
+   const anchor=slug.startsWith("mb-")?root:readout;
+   const available=anchor.getBoundingClientRect().top-topbar-8;
    if(overlap>0&&available>0)window.scrollBy({top:Math.min(overlap,available),behavior:"instant"});
-  });
-  return ()=>cancelAnimationFrame(frame);
+  };
+  const frame=requestAnimationFrame(align);
+  const observer=new ResizeObserver(align);
+  if(panel.current)observer.observe(panel.current);
+  return ()=>{cancelAnimationFrame(frame);observer.disconnect();};
  },[slug,stage]);
  const data=formulaCorrespondence[slug];
  if(!data)return null;

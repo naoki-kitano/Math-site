@@ -201,9 +201,29 @@ test('formula correspondence keeps every stage typeset and retains its lesson co
  }
 });
 
+test('two-sided secants and signed velocity follow the lesson controls',async()=>{
+ const {default:Structure}=await loadDisplay('Math3DerivativeStructures');
+ const {default:Concept}=await loadDisplay('ConceptExplorer');
+ assert.equal(renderToStaticMarkup(React.createElement(Concept,{slug:'m3-derivative-meaning'})),'');
+ const draw=(kind,stage)=>renderToStaticMarkup(React.createElement(Structure,{kind,stage,reduce:true}));
+ for(const [stage,gaps] of [[0,[-1,1]],[1,[-.5,.5]],[2,[0]]]){
+  const html=draw('derivative-secants',stage);
+  assert.deepEqual([...html.matchAll(/data-h="([^"]+)"/g)].map(match=>Number(match[1])),gaps);
+ }
+ for(const x of [-1,0,1]){
+  const html=draw('derivative-concavity',x+1);
+  assert.match(html,new RegExp('data-contact="'+x+'"'));
+ }
+ for(const [stage,position] of [[0,0],[1,-3],[2,-4],[3,-3]]){
+  const html=draw('derivative-velocity',stage);
+  assert.match(html,new RegExp('data-position="'+position+'"'));
+  assert.doesNotMatch(html,/<button|math-error/);
+ }
+});
+
 test('new concept figures render formulas through KaTeX and start without motion',async()=>{
  const {default:Component}=await loadDisplay('ConceptExplorer');
- for(const slug of ['jr-linear-equation','ma-conditional-probability','mb-arithmetic-sum','mc-vector-sum','m3-derivative-meaning']){
+ for(const slug of ['jr-linear-equation','ma-conditional-probability','mb-arithmetic-sum','mc-vector-sum']){
   const html=renderToStaticMarkup(React.createElement(Component,{slug}));
   assert.match(html,/data-progress="0"/);
   assert.doesNotMatch(html,/math-error|katex-error/);

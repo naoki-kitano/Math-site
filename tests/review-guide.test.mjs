@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import katex from 'katex';
 import {loadContent,contentModule} from '../scripts/content-module.mjs';
 const {lessons,exercises,exerciseById}=await loadContent('lessons');
-const {reviewChecks,lessonChecks,checksFor,preparationChecks}=await loadContent('review-checks');
+const {reviewChecks,lessonChecks,checksFor}=await loadContent('review-checks');
+const {preparationChecks}=await loadContent('prerequisite-checks');
+const {chapters,subjectForChapter}=await loadContent('chapters');
 const {legacyReviewGroups,preferredReviewIds}=await loadContent('review-family-refinement');
 const {parseBackup,stateFor,alternateFor,DAY}=await import(contentModule(new URL('../app/lib/progress.ts',import.meta.url)));
 const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?Object.values(x).flatMap(strings):[];
@@ -38,10 +40,29 @@ test('help is bounded, respects chapter source and does not turn conditions into
  const chapter=exercises.find(q=>q.family==='mc-vector-angle-angle'&&q.lesson!=='mc-vector-angle');
  assert.deepEqual(checksFor(chapter).map(c=>c.id),checksFor({lesson:'mc-vector-angle',family:'angle',stage:'practice'}).map(c=>c.id));
  assert.equal(preparationChecks('mb-mean-interval')[0].id,'standard-error');
- assert.equal(preparationChecks('jr-angles')[0].id,'straight-angle');
+ assert.equal(preparationChecks('jr-angles')[0].id,'equation');
  assert.equal(checksFor({lesson:'m3-second-derivative',family:'second-derivative',stage:'practice'})[0].id,'derivative');
  const visit=(slug,path=[])=>{assert.ok(!path.includes(slug),'review cycle '+[...path,slug]);for(const c of preparationChecks(slug)){if(c.lesson!==slug)visit(c.lesson,[...path,slug]);}};
  for(const slug of Object.keys(lessonChecks))visit(slug);
+});
+test('entry checks refer back to lessons already taught within the subject',()=>{
+ const preceding=new Set();
+ const catalogOrder=chapters.flatMap(chapter=>lessons.filter(l=>l.chapter===chapter.name));
+ assert.equal(catalogOrder.length,lessons.length);
+ for(const lesson of catalogOrder){
+  for(const check of preparationChecks(lesson.slug)){
+   const source=lessons.find(l=>l.slug===check.lesson);
+   assert.ok(source,check.lesson);
+   if(subjectForChapter(source.chapter)===subjectForChapter(lesson.chapter))assert.ok(preceding.has(source.slug),`${lesson.slug}: ${check.id} needs ${source.slug}`);
+  }
+  preceding.add(lesson.slug);
+ }
+ const entryIds=slug=>preparationChecks(slug).map(c=>c.id);
+ assert.deepEqual(entryIds('mb-arithmetic-sum'),['arithmetic-term']);
+ assert.deepEqual(entryIds('mb-geometric-sum'),['geometric-term']);
+ assert.deepEqual(entryIds('m1-necessary-sufficient'),['counterexample']);
+ for(const slug of ['points','m1-graph-points','m1-substitution','ma-probability-count'])assert.deepEqual(entryIds(slug),[]);
+ assert.deepEqual(entryIds('m3-parts-introduction'),['product-derivative','integral']);
 });
 test('refined inference families cover chapter decisions and retain legacy backups without false mastery',()=>{
  const old=exercises.filter(e=>e.lesson==='mb-inference-meaning'&&legacyReviewGroups.has(e.id));
@@ -83,4 +104,42 @@ test('endpoint angles and zero arguments occur in independent chapter practice a
   assert.ok(qs.every(q=>lessons.find(l=>l.slug===chapter).supplements.some(s=>s.id===q.repair)));
  }
  for(const slug of ['jr-linear-function','jr-quadratic-function','jr-proportion'])assert.ok(lessons.find(l=>l.slug===slug).introduction.join('').includes('a\\ne0'));
+});
+
+test('only prior knowledge can open a lesson, and deferred applications retain their original exercise IDs',async()=>{
+ const {lessonQuestionOrder,prerequisiteWarmupIds}=await loadContent('lesson-question-order');
+ const catalog=new Set();
+ for(const lesson of lessons){
+  const items=exercises.filter(q=>q.lesson===lesson.slug);
+  const {warmup,practice}=lessonQuestionOrder(lesson,items);
+  const ordinary=items.filter(q=>q.stage==='practice'),ready=items.filter(q=>q.stage==='ready');
+  assert.equal(new Set([...warmup,...practice]).size,warmup.length+practice.length,lesson.slug);
+  for(const q of warmup)assert.equal(q.stage,'ready',q.id);
+  for(const q of ordinary)assert.ok(practice.includes(q),q.id);
+  for(const q of ready.filter(q=>prerequisiteWarmupIds.has(q.id))){
+   assert.ok(warmup.includes(q),q.id);
+   catalog.add(q.id);
+  }
+  if(['中学数学','数学B','数学C'].includes(lesson.subject)){
+   assert.deepEqual(warmup,[],lesson.slug);assert.deepEqual(practice,ordinary,lesson.slug);
+  }else if(lesson.warmupIds!==undefined){
+   assert.deepEqual(warmup.map(q=>q.id),ready.filter(q=>lesson.warmupIds.includes(q.id)).map(q=>q.id),lesson.slug);
+   assert.deepEqual(practice,ordinary,lesson.slug);
+  }else{
+   for(const q of ready)assert.ok(warmup.includes(q)||practice.includes(q),q.id);
+  }
+ }
+ assert.deepEqual(catalog,prerequisiteWarmupIds);
+ const order=slug=>lessonQuestionOrder(lessons.find(l=>l.slug===slug),exercises.filter(q=>q.lesson===slug));
+ const base=order('logarithm-base-change');
+ assert.deepEqual(base.warmup,[]);
+ assert.deepEqual(base.practice.slice(0,2).map(q=>q.id),['logarithm-base-change-ready-base-change-value-1-v1','logarithm-base-change-ready-base-change-product-1-v1']);
+ const trig=order('m3-trigonometric-limits');
+ assert.deepEqual(trig.warmup.map(q=>q.id),['m3-trigonometric-limits-2-v1']);
+ assert.equal(trig.practice[0].id,'m3-trigonometric-limits-1-v1');
+ assert.deepEqual(order('m3-monotonicity-extrema').warmup,[]);
+ assert.deepEqual(order('m3-substitution-integrals').warmup,[]);
+ assert.deepEqual(order('m3-integral-applications-check').warmup.map(q=>q.id),['m3-integral-applications-check-ready-1-v1','m3-integral-applications-check-ready-2-v1']);
+ const fresh={...exerciseById['m3-trigonometric-limits-1-v1'],id:'new-untaught-operation'};
+ assert.deepEqual(lessonQuestionOrder({slug:'new'},[fresh]),{warmup:[],practice:[fresh]});
 });
