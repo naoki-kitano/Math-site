@@ -11,6 +11,7 @@
 .focused-layout .example>h2{font-size:1.3rem;margin-bottom:8px}
 .focused-layout .example>p{margin-bottom:8px}
 .focused-layout .example .step{padding:8px 0}
+.transfer-overlay{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .formula-correspondence[data-formula-lesson^="m3-"] :is(.formula-correspondence-readout,.formula-correspondence-lines){min-height:0}
 .formula-correspondence[data-formula-lesson^="m3-"] .formula-correspondence-lines{padding:4px 8px}
 .formula-correspondence[data-formula-lesson^="m3-"] .formula-correspondence-lines .katex-display{margin:4px 0}
