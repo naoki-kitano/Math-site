@@ -27,8 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body suppressHydrationWarning>
-        <script dangerouslySetInnerHTML={{__html:'try{document.body.dataset.appearance=localStorage.getItem("mathcanvas.appearance.v1")==="warm"?"warm":"cool"}catch{document.body.dataset.appearance="cool"}'}}/>
+      <body>
         <ProgressProvider><Header />{children}<Footer /></ProgressProvider>
       </body>
     </html>

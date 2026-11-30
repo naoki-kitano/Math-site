@@ -166,15 +166,14 @@ try{
   for(const width of (process.env.MATHCANVAS_WIDTHS??'320,390').split(',').map(Number)){
     const page=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:engine==='webkit',hasTouch:engine==='webkit',reducedMotion:'no-preference'});
     // Pause the real effect on creation, including the stage already open at navigation.
-    await page.addInitScript(theme=>{
-      localStorage.setItem('mathcanvas.appearance.v1',theme);
+    await page.addInitScript(()=>{
       const animate=Element.prototype.animate;
       Element.prototype.animate=function(...args){
         const effect=animate.apply(this,args);
         if(this.closest('.formula-transfer'))effect.pause();
         return effect;
       };
-    },process.env.MATHCANVAS_THEME??(width===390?'warm':'cool'));
+    });
     async function inspectScene(scene,colors,label){
       await scene.waitFor();await scene.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       try{

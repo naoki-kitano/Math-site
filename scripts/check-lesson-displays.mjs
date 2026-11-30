@@ -378,8 +378,8 @@ async function worker() {
         if (!response || response.status() !== 200) throw Error('Lesson HTTP ' + response?.status());
         await page.waitForFunction(
           () => {
-            const b = document.querySelector('button.appearance-trigger');
-            return b && Object.keys(b).some((k) => k.startsWith('__reactProps$'));
+            const pane = document.querySelector('.task-pane:not([hidden])');
+            return pane && Object.keys(pane).some((k) => k.startsWith('__reactProps$'));
           },
           undefined,
           { timeout: 30000 },

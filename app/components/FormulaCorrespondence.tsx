@@ -24,6 +24,7 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
    <p><MathText text={current.text}/></p>
    {current.diagram&&<div className="structure-diagram"><StructureDiagram kind={current.diagram.kind} stage={current.diagram.stage} reduce={reduce}/></div>}
    {slug==="logarithm-base-change"?<BaseChangeDiagram stage={stage} reduce={reduce}/>:current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
+   {current.question&&<p><MathText text={current.question}/></p>}
   </div>
   <LearningStepControls className="formula-correspondence-controls" onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<data.steps.length-1?()=>go(stage+1):onContinue}/>
   {data.check&&<p className="start-check"><MathText text={data.check}/></p>}

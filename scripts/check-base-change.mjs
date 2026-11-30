@@ -133,9 +133,8 @@ const waitForRest=scene=>scene.evaluate(async el=>{
   await Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{})));
 });
 try{
-  for(const [width,height,theme,reduction] of [[320,568,"cool","none"],[390,844,"warm","none"],[1100,850,"cool","none"],[390,844,"cool","system"],[320,568,"warm","manual"]]){
+  for(const [width,height,reduction] of [[320,568,"none"],[390,844,"none"],[1100,850,"none"],[390,844,"system"],[320,568,"manual"]]){
     const page=await browser.newPage({viewport:{width,height},reducedMotion:reduction==="system"?"reduce":"no-preference"});
-    await page.addInitScript(value=>localStorage.setItem("mathcanvas.appearance.v1",value),theme);
     await page.goto(route,{waitUntil:"networkidle"});
     const panel=page.locator('[data-formula-lesson="logarithm-base-change"]'),scene=panel.locator(".base-change-scene");
     await scene.waitFor();await page.evaluate(()=>document.fonts.ready);
@@ -156,7 +155,7 @@ try{
       await panel.getByRole("button",{name:"前へ",exact:true}).click();
       await waitForRest(scene);await checkInk(scene,1);
     }
-    report.push({width,theme,reduction,stages:7});
+    report.push({width,reduction,stages:7});
     await page.close();
   }
   console.log(JSON.stringify(report));

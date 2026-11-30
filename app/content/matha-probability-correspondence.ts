@@ -66,10 +66,11 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'共通部分があっても独立',text:'今度は偶数と3の倍数。共通する6の確率と、二つの確率の積が一致します。',formulas:[m`P(A\cap B)=\frac16=\frac12\times\frac13`],diagram:picture('exclusive',2)},
   {label:'条件を区別する',text:m`排反なら共通部分の確率は $0$。両方の確率が正なら積は正なので、独立にはなりません。片方が $0$ なら積も $0$ です。`,formulas:[m`P(A),P(B)>0\ \Longrightarrow\ P(A)P(B)>0`]}
  ]},
- 'ma-posterior-probability':{title:'赤玉を引いたとき、箱 $A$ から出た確率は？',goal:'引いた玉の色から、どちらの箱を選んだかを考えます。',check:'',steps:[
-  {label:'箱と玉',text:m`箱 $A$ を選ぶ確率は $\frac13$、箱 $B$ は $\frac23$。選んだ箱から、どの玉も同じ確率で一つ引きます。`,formulas:[],diagram:picture('posterior',0)},
+ 'ma-posterior-probability':{title:'二つの箱に入った玉',goal:'引いた玉の色から、どちらの箱を選んだかを考えます。',check:'',steps:[
+  {label:'箱と玉',text:m`友だちが箱 $A$ を $\frac13$、箱 $B$ を $\frac23$ の確率で選びます。その箱から、どの玉も同じ確率で一つ引きます。`,formulas:[],diagram:picture('posterior',0),
+   question:m`選んだ箱は見えず、赤玉だけが見えました。この玉が箱 $A$ から出た確率は？`},
   {label:'選ばれやすさを丸の数で表す',text:m`箱 $B$ は $A$ の $2$ 倍選ばれやすいので、$B$ の玉一つを丸二つで表します。`,formulas:[],diagram:picture('posterior',1)},
-  {label:'赤だけを集める',text:m`引いた玉は赤でした。青を除くと、赤は箱 $A$ から $3$ 個分、箱 $B$ から $4$ 個分です。`,formulas:[],diagram:picture('posterior',2)},
+  {label:'赤だけを集める',text:m`見えたのは赤玉なので、青玉を除きます。残る赤は箱 $A$ から $3$ 個分、箱 $B$ から $4$ 個分です。`,formulas:[],diagram:picture('posterior',2)},
   {label:'赤の中で比べる',text:m`赤の $7$ 個分を全体とすると、そのうち箱 $A$ からは $3$ 個分です。`,formulas:[m`P_{\text{赤}}(A)=\frac{3}{3+4}=\frac37`],diagram:picture('posterior',3)}
  ]},
  'ma-expected-value':{title:'同じ値を集め、値と確率を一組にする',goal:'期待値を確率で重み付けした平均として読みます。',check:'',steps:[
