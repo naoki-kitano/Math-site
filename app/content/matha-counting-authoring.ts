@@ -10,7 +10,7 @@ export type Skill={id:string;title:string;why:string;sample:Q;items:Q[]};
 export const skill=(id:string,title:string,why:string,sample:Q,items:Q[]):Skill=>({id,title,why,sample,items});
 export function arithmetic(a:number,b:number,add=false):Q{
  const op=add?"+":"\\times",v=add?a+b:a*b;
- return q(m`$${a}${op}${b}$ を計算しなさい。`,m`$${v}$。`,add?"二つの数を足します。":"同じ数を繰り返し足す積です。",m`$${a}${op}${b}=${v}$。`,v,{kind:add?"add":"multiply",args:[a,b]});
+ return q(m`$${a}${op}${b}$ を計算しなさい。`,m`$${v}$。`,add?m`数直線で $${a}$ から右へ $${b}$ 進みます。`:m`$${a}$ 個ずつの組が $${b}$ 組あります。`,m`$${a}${op}${b}=${v}$。`,v,{kind:add?"add":"multiply",args:[a,b]});
 }
 export const prepSkills=[
  skill("prep-add","足し算を確かめる","別々の個数を合わせる計算を確かめます。",arithmetic(3,4,true),[arithmetic(2,5,true),arithmetic(3,6,true),arithmetic(4,7,true)]),
@@ -65,7 +65,7 @@ export function sets(total:number,a:number,b:number,both:number,out=false):Q{
 export function perm(n:number,r:number,all=false):Q{
  const v=fact(n)/fact(n-r);
  return q(all?m`異なる本 $${n}$ 冊を一列にすべて並べます。何通りですか。`:m`$${n}$ 人から $${r}$ 人を選び、その発表順を決めます。一人は一度だけ発表します。何通りですか。`,m`$${v}$ 通り。`,
- "一番目を決めたら、次に選べる数は一つ減ります。",
+ all?"一冊置くたびに、次の場所に置ける本が一冊減ります。":"一人が発表できるのは一度なので、順番を一つ決めるたびに候補が一人減ります。",
  m`使ったものを除いて順に決めるので、$${product(n,r)}=${v}$ 通りです。`,v,{kind:"permutation",args:[n,r]});
 }
 export function repeat(k:number,r:number,integer=false):Q{

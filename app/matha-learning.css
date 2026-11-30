@@ -17,3 +17,48 @@
  .example-walkthrough:has(>.walkthrough-visuals>.math-a-figure)>.walkthrough-visuals{grid-column:2;grid-row:1}
  .example-walkthrough:has(>.walkthrough-visuals>.math-a-figure)>.supplement{grid-column:1 / -1}
 }
+
+.ma-grouping-scene {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.ma-grouping-moving {
+  transition: transform 520ms ease-in-out, opacity 350ms ease;
+}
+
+.ma-grouping-pair {
+  position: absolute;
+  width: 20%;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  transition: left 520ms ease-in-out, top 520ms ease-in-out, opacity 350ms ease;
+}
+
+.ma-grouping-group {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 46%;
+  height: 27%;
+  border: 1px solid #83a4b1;
+  border-radius: 8px;
+  transform: translate(-50%, -50%);
+  transition: opacity 400ms ease;
+}
+
+.ma-projection-angle {
+  transition: opacity 120ms ease;
+}
+
+.ma-grouping-scene[data-reduce='true'] * {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ma-grouping-scene * {
+    transition: none;
+  }
+}

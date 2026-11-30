@@ -1,5 +1,6 @@
 'use client';
 import {Formula} from './MathText';
+import Math1SquareArea from './Math1SquareArea';
 import CoordinateDiagram from './CoordinateDiagram';
 const m=String.raw,blue='#176c82',ochre='#936114';
 type Props={kind:string;stage:number;reduce:boolean};
@@ -15,7 +16,8 @@ function Rectangle({stage}:{stage:number}){
   {stage===1&&label(150,95,'S')}
  </svg><p className="m1-quadratic-caption">辺の対応を表す模式図</p></div>;
 }
-export default function Math1QuadraticDiagram({kind,stage}:Props){
+export default function Math1QuadraticDiagram({kind,stage,reduce}:Props){
+ if(kind==='m1-quadratic-square-area')return <Math1SquareArea reduce={reduce}/>;
  if(kind==='m1-quadratic-rectangle')return <Rectangle stage={stage}/>;
  if(kind==='m1-quadratic-domain')return <CoordinateDiagram responsive title="入力の端から出力の端へ" description={stage===0?m`閉じた点 $(0,2)$ を含みます。`:m`白い点 $(3,-1)$ は境界だけを示し、グラフには含みません。`} xRange={[-1,4]} yRange={[-2,3]} curves={[{label:m`$y=-x+2$、$0\le x<3$`,value:x=>-x+2,from:0,to:3}]} points={[{x:0,y:2,label:m`含む $(0,2)$`},{x:3,y:-1,open:true,label:stage>0?m`除く $(3,-1)$`:""}]} segments={stage>0?[{from:[3,-1],to:[0,-1],dashed:true,color:ochre},{from:[0,0],to:[0,2],color:blue,width:3}]:[]}/>;
  if(kind==='m1-quadratic-conditions')return <CoordinateDiagram responsive title={stage===2?'二つの条件を満たす放物線':'頂点と通る点'} description={stage===0?m`頂点 $(1,-2)$ は位置を決めます。`:m`点 $(2,1)$ は、横座標 $2$ と高さ $1$ の対応です。`} xRange={[-1,3]} yRange={[-3,5]} points={[{x:1,y:-2,label:m`頂点 $(1,-2)$`},...(stage>0?[{x:2,y:1,label:m`通る点 $(2,1)$`}]:[])]} curves={stage===2?[{label:m`$y=3(x-1)^2-2$`,value:x=>3*(x-1)**2-2}]:[]} segments={[{from:[1,-3],to:[1,5],dashed:true,label:m`軸 $x=1$`}]}/>;

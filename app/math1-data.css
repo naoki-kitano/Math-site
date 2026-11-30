@@ -3,7 +3,7 @@
 .m1-data-diagram h4,.m1-data-plot h4{font-size:1rem;line-height:1.65;font-weight:600;margin:.5rem 0}
 .m1-data-plot{margin:1rem 0;padding:0}
 .m1-data-plot>svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
-.m1-data-plot figcaption{font-size:.88rem;line-height:1.8;margin-top:.25rem}
+.m1-data-plot figcaption{display:flex;flex-wrap:wrap;gap:0 1em;font-size:.88rem;line-height:1.8;margin-top:.25rem}
 .m1-data-plot-label{display:flex;align-items:center;justify-content:center;height:100%;font-size:18px;line-height:1}
 .m1-data-plot-label .math-inline{max-width:none}
 .m1-data-plot-key{border-left:2px dashed #936114;padding-left:.6rem}
@@ -28,3 +28,5 @@
 .m1-data-mean{border-left:2px solid #936114;padding-left:.6rem}
 @media(max-width:540px){.m1-data-halves,.m1-data-paths{grid-template-columns:1fr;gap:.65rem}.m1-data-diagram .math-display{font-size:1rem}.m1-data-table{font-size:.88rem}}
 @media(prefers-reduced-motion:reduce){.m1-data-affine circle,.m1-data-average{transition:none}}
+
+.m1-data-weather-model { display: block; width: min(100%, 22rem); margin-inline: auto; }

@@ -3,7 +3,7 @@ const m=String.raw;
 export const math3FormulaCorrespondence:Record<string,FormulaLesson>={
  'm3-chain-rule':{
   title:'二つの変化率を掛ける',goal:'連鎖律の二つの因子を求めます。',check:'各関数が対応する点で微分可能なとき、連鎖律を使えます。',steps:[
-   {label:'求める変化率',text:m`$y=(2x+1)^3$ で $u=2x+1$ と置くと、$y=u^3$。$x$ から $u$、$u$ から $y$ への二つの変化率を掛けます。`,formulas:[m`\dfrac{dy}{dx}={\color{#176c82}{\dfrac{dy}{du}}}\cdot{\color{#936114}{\dfrac{du}{dx}}}`]},
+   {label:'求める変化率',text:m`$y=(2x+1)^3$ で $u=2x+1$ と置くと、$y=u^3$。$x$ の小さな変化は、まず $u$ に、その変化がさらに $y$ に伝わるので、二つの変化率を掛けます。`,formulas:[m`\dfrac{dy}{dx}={\color{#176c82}{\dfrac{dy}{du}}}\cdot{\color{#936114}{\dfrac{du}{dx}}}`]},
    {label:'外側の変化率',text:m`$y=u^3$ を $u$ で微分し、$\dfrac{dy}{du}$ に入れます。`,formulas:[],motion:{source:m`\dfrac{dy}{du}={\color{#176c82}{3u^2}}`,template:m`\dfrac{dy}{dx}={\color{#176c82}{\dfrac{dy}{du}}}\cdot\dfrac{du}{dx}`,target:m`\dfrac{dy}{dx}={\color{#176c82}{3u^2}}\cdot\dfrac{du}{dx}`,parts:[{tex:m`\color{#176c82}{3u^2}`,color:'#176c82'}]}},
    {label:'内側の変化率',text:m`$u=2x+1$ を $x$ で微分し、$\dfrac{du}{dx}$ に入れます。`,formulas:[],motion:{source:m`\dfrac{du}{dx}={\color{#936114}{2}}`,template:m`\dfrac{dy}{dx}=3u^2\cdot{\color{#936114}{\dfrac{du}{dx}}}`,target:m`\dfrac{dy}{dx}=3u^2\cdot{\color{#936114}{2}}`,parts:[{tex:m`\color{#936114}{2}`,color:'#936114'}]}},
    {label:'元の変数で表す',text:m`$u=2x+1$ を戻して、$x$ の式で答えます。`,formulas:[m`\dfrac{dy}{dx}=3(2x+1)^2\cdot2`,m`=6(2x+1)^2`]}

@@ -13,7 +13,7 @@ function add(slug:string,title:string,description:string,introduction:string[],r
  math3Chapter7Lessons.push(l);
  for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter7Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,prompt:a.prompt,answer:a.answer,hints:[a.hint],steps:[{title:"考えて進める",text:a.working},{title:"答え",text:a.answer}]}));
 }
-add("definite-meaning","不定積分と定積分","関数の集まりと、一つの数を区別しよう。",[
+add("definite-meaning","不定積分と定積分","定積分は両端での原始関数の差なので、積分定数が消えて一つの数になります。",[
  m`$\int 2x\,dx=x^2+C$ は、微分すると $2x$ になる関数の集まりです。一方、$\int_0^1 2x\,dx=[x^2]_0^1=1$ は、区間を決めて得られる一つの数です。`,
  m`$f$ が $[a,b]$ で連続で、$F'=f$ なら、$\int_a^b f(x)\,dx=F(b)-F(a)$ で計算できます。$[F(x)]_a^b$ はこの差の略記です。原始関数の定数は差で消えます。`,
  m`$a<b$ のとき、グラフが軸の上にあれば定積分は面積と一致し、下にあればその部分は負に数えます。上下にまたがる場合、面積の合計とは限りません。`
@@ -39,7 +39,7 @@ add("definite-meaning","不定積分と定積分","関数の集まりと、一�
  q("value",m`$F=x^3-4$ で $\int_1^2 3x^2\,dx$ を求めなさい。`,m`$7$。`,m`$F'=3x^2$ なので、$F(2)-F(1)$ を求めます。`,m`$(8-4)-(1-4)=7$。`)
 ],"m3-antiderivative-constant");
 
-add("endpoint-evaluation","原始関数と両端の値","下端の値全体を引き、定義域も確かめよう。",[
+add("endpoint-evaluation","原始関数と両端の値","原始関数に下端を入れた値は、括弧でまとめて引きます。",[
  m`$[F(x)]_a^b$ は $F(b)-F(a)$ です。下端が負の数のときも、まず $F(a)$ を括弧にまとめます。`,
  m`例えば $\int_{-1}^1(2x+1)\,dx=[x^2+x]_{-1}^1=(1+1)-(1-1)=2$。積分後の式の各項に両端を代入します。`,
  m`計算前に被積分関数が区間全体で連続か調べます。$\dfrac1x$ は $0$ で未定義なので、$\int_{-1}^1\dfrac1x\,dx$ にこの公式をそのまま使えません。この章ではそのような積分は扱いません。`
@@ -65,7 +65,7 @@ add("endpoint-evaluation","原始関数と両端の値","下端の値全体を�
  q("domain",m`$\int_{-1}^1\dfrac1{x+2}\,dx$ に公式を使えますか。使えるなら値は？`,m`使えます。$\log3$。`,m`分母ゼロは $x=-2$ です。`,m`その点は区間外。$[\log(x+2)]_{-1}^1=\log3-\log1=\log3$。`)
 ],"m3-definite-meaning");
 
-add("integral-properties","積分区間と基本性質","区間の向きとつながりを式にしよう。",[
+add("integral-properties","積分区間と基本性質","隣り合う区間をつなぐと積分は和になり、両端を逆にすると符号が変わります。",[
  m`区間全体で $f,g$ は連続、$c$ は定数とします。$\int_a^b(cf+g)\,dx=c\int_a^b f\,dx+\int_a^b g\,dx$。和と定数倍は項ごとに扱えます。`,
  m`$\int_b^a f(x)\,dx=-\int_a^b f(x)\,dx$、$\int_a^a f(x)\,dx=0$。両端を交換すると、原始関数の差が $F(b)-F(a)$ から $F(a)-F(b)$ に変わります。`,
  m`区間をつなぐと $\int_a^c f\,dx+\int_c^b f\,dx=\int_a^b f\,dx$。途中で分けても、向きを保って足せば元の積分に戻ります。`
@@ -97,12 +97,12 @@ add("integral-properties","積分区間と基本性質","区間の向きとつ�
  q("linearity-scope",m`$\int_0^2x^2\,dx$ と $\left(\int_0^2x\,dx\right)^2$ は等しいですか。`,m`等しくありません。$\dfrac83$ と $4$。`,m`二つの積分を別々に計算します。`,m`左は $\left[\dfrac{x^3}{3}\right]_0^2=\dfrac83$。右は $\left(\left[\dfrac{x^2}{2}\right]_0^2\right)^2=2^2=4$。`)
 ],"m3-endpoint-evaluation");
 
-add("dummy-variable","積分変数と定数","積分の中で動く文字を見分けよう。",[
+add("dummy-variable","積分変数と定数","どの文字が積分の中で動き、どの文字を固定するかを見ます。",[
  m`$\int_0^1 x^2\,dx=\int_0^1 t^2\,dt=\dfrac13$。積分変数の名前をそろえて変えても、値は変わりません。式の中だけで使われるこの文字をダミー変数ともいいます。`,
  m`$\int_0^1 a t\,dt$ では、動くのは $t$ であり、$a$ は $t$ によらない定数です。よって $a\int_0^1t\,dt=\dfrac a2$ です。`,
  m`$\int_0^x t\,dt$ では、上端の $x$ は区間を指定し、中の $t$ は積分変数です。役割を混同しないよう別の文字を使います。`
 ],m`まず $dx$ や $dt$ を見て、どの文字について積分するかを決めます。`,[
- ex("文字の名前を変える",q("dummy",m`$\int_0^1 x^2\,dx$ を積分変数 $t$ で書き直し、値を求めなさい。`,m`$\int_0^1t^2\,dt=\dfrac13$。`,m`中の式と微小量の記号を一緒に変えます。`,m`$\left[\dfrac{t^3}{3}\right]_0^1=\dfrac13$。`)),
+ ex("文字の名前を変える",q("dummy",m`$\int_0^1 x^2\,dx$ を積分変数 $t$ で書き直し、値を求めなさい。`,m`$\int_0^1t^2\,dt=\dfrac13$。`,m`$x$ は両端の間を動く文字です。$x^2$ と $dx$ の両方を同じ文字で書き換えます。`,m`$\left[\dfrac{t^3}{3}\right]_0^1=\dfrac13$。`)),
  ex("外の文字を定数として扱う",q("parameter",m`$x$ を定数として $\int_0^1 xt\,dt$ を求めなさい。`,m`$\dfrac x2$。`,m`$x$ は $t$ によらない定数なので、積分の外へ出せます。`,m`$x\int_0^1t\,dt=x\left[\dfrac{t^2}{2}\right]_0^1=\dfrac x2$。`))
 ],[s("dummy","式と微小量の文字をそろえる",m`変えるのは積分に使う文字の名前です。中の式と微小量を一緒に変えます。`,m`\int_0^2 x\,dx=\int_0^2 u\,du`,m`$\int_0^1 t^3\,dt$ を $u$ で書くと？`,m`$\int_0^1u^3\,du$。値は $\dfrac14$。`),
  s("parameter","積分変数によらない量",m`$dt$ なら、積分中に動くのは $t$ です。他の独立した文字は定数として扱います。`,m`\int_0^2 a\,dt=2a`,m`$\int_0^1(t+2x)\,dt$ は？`,m`$\left[\dfrac{t^2}{2}+2xt\right]_0^1=\dfrac12+2x$。`)],[
@@ -123,7 +123,7 @@ add("dummy-variable","積分変数と定数","積分の中で動く文字を見�
  q("parameter",m`$x$ を定数として $\int_0^2(t+x)\,dt$ は？`,m`$2+2x$。`,m`定数項も区間の長さを掛けます。`,m`$\left[\dfrac{t^2}{2}+xt\right]_0^2=2+2x$。`)
 ],"m3-integral-properties");
 
-add("definite-substitution","置換と積分範囲","式・微小量・両端を同じ変数にそろえよう。",[
+add("definite-substitution","置換と積分範囲","変数を置き換えたら、両端も新しい変数での値に移します。",[
  m`$\int_0^1 2xe^{x^2}\,dx$ では、指数の中身 $x^2$ の微分が外にある $2x$ です。$t=x^2$ とすれば $dt=2x\,dx$、$x=0,1$ は $t=0,1$ へ移ります。`,
  m`したがって $\int_0^1e^t\,dt=e-1$。新しい変数で積分したら、その変数の端を代入します。元の式に戻してから元の端を代入する方法も正しいですが、途中で混ぜません。`,
  m`$t=1-x$ なら $x=0,1$ は $t=1,0$ です。端の順序を勝手に並べ直さず、$dt=-dx$ の負号と区間の向きを両方保ちます。ここでは被積分関数が連続で、滑らかに置換できる区間を扱います。`
@@ -149,7 +149,7 @@ add("definite-substitution","置換と積分範囲","式・微小量・両端を
  q("sub-bounds",m`$\int_0^1(4-x)^2\,dx$ を $t=4-x$ で置換した式は？`,m`$-\int_4^3t^2\,dt=\int_3^4t^2\,dt$。`,m`元の下端から順に対応させます。`,m`$dt=-dx$、$t:4\to3$。`)
 ],"m3-substitution-integrals");
 
-add("definite-parts","部分積分と境界の項","積の両端の値と、残りの積分を分けよう。",[
+add("definite-parts","部分積分と境界の項","積の項は両端の差を取り、残る項は同じ区間で積分します。",[
  m`$u,v$ が区間で微分可能で、その導関数も連続なら、積の微分 $(uv)'=u'v+uv'$ を積分して $\int_a^b uv'\,dx=[uv]_a^b-\int_a^b u'v\,dx$。`,
  m`$\int_0^1 xe^x\,dx$ では、$x$ を微分すると $1$ になり、残りが簡単になります。$u=x$、$v'=e^x$ と選び、$[xe^x]_0^1-\int_0^1e^x\,dx$ とします。`,
  m`最初の $[uv]_a^b$ は積全体の上端と下端の差です。残りの積分にも同じ区間を付け、最後まで負号を保ちます。`
@@ -175,7 +175,7 @@ add("definite-parts","部分積分と境界の項","積の両端の値と、残�
  q("boundary",m`$[xe^x]_{-1}^0$ は？`,m`$e^{-1}$。`,m`負の下端の値全体を引きます。`,m`$0-(-e^{-1})=e^{-1}$。`)
 ],"m3-parts-introduction");
 
-add("integral-symmetry","偶奇性と対称区間","関数の対称性と、両端の対称性を確かめよう。",[
+add("integral-symmetry","偶奇性と対称区間","対称な区間では、左右の同じ幅の帯が足し合うか打ち消し合うかを見ます。",[
  m`$f(-x)=f(x)$ なら偶関数、$f(-x)=-f(x)$ なら奇関数です。連続な $f$ と $a>0$ について、区間が $[-a,a]$ なら、偶関数は $\int_{-a}^a f\,dx=2\int_0^a f\,dx$、奇関数は $\int_{-a}^a f\,dx=0$。`,
  m`負の側で $x=-t$ と置くと $\int_{-a}^0 f(x)\,dx=\int_0^a f(-t)\,dt$。偶関数なら正の側と同じ値、奇関数なら反対の値になります。`,
  m`$[0,1]$ には負の側がないので、奇関数でも左右の打ち消しは使えません。また $\dfrac1x$ はゼロで未定義なので、$[-1,1]$ で連続な奇関数の公式を使うことはできません。`
@@ -201,7 +201,7 @@ add("integral-symmetry","偶奇性と対称区間","関数の対称性と、両�
  q("sym-condition",m`$\int_0^\pi\sin x\,dx=0$ と奇関数の性質からいえますか。`,m`いえません。区間が原点対称でなく、値は $2$。`,m`奇関数でも両端の確認が必要です。`,m`$[-\cos x]_0^\pi=2$。`)
 ],"m3-integral-properties");
 
-add("integral-function","積分で定義された関数","上端が動くと積分値はどう変わるだろう。",[
+add("integral-function","積分で定義された関数","上端を少し動かすと、増えた面積は細い帯になります。",[
  m`$F(x)=\int_0^x t^2\,dt$ では、$t$ が積分変数、$x$ が動く上端です。計算すると $F(x)=\dfrac{x^3}{3}$、微分すると $F'(x)=x^2$。`,
  m`一般に $f$ が区間で連続で、その区間内の固定点 $a$ から $F(x)=\int_a^x f(t)\,dt$ とおくと、区間の内点で $F'(x)=f(x)$ です。`,
  m`理由は $F(x+h)-F(x)=\int_x^{x+h}f(t)\,dt$。これを $h$ で割った値は、小区間での $f$ の平均です。連続性により $h\to0$ で $f(x)$ に近づきます。$h<0$ でも向きと分母の負号が相殺され、同じ極限になります。`,
@@ -228,7 +228,7 @@ add("integral-function","積分で定義された関数","上端が動くと積�
  q("ftc",m`$F(x)=\int_2^x\cos(t^2)\,dt$ の $F'(1)$ は？`,m`$\cos1$。`,m`連続な $f(t)=\cos(t^2)$ に基本定理を使い、$F'(x)=\cos(x^2)$ に $x=1$ を代入します。`,m`被積分関数は連続。$F'(x)=\cos(x^2)$ より $\cos1$。`)
 ],"m3-dummy-variable");
 
-add("moving-endpoints","動く上下端と合成関数","積分の微分にも、内側の微分を掛けよう。",[
+add("moving-endpoints","動く上下端と合成関数","上端が動いて加わる量から、下端が動いて取り除かれる量を引きます。",[
  m`連続な $f$ に対し $G(u)=\int_a^u f(t)\,dt$ とおけば $G'(u)=f(u)$。上端が $g(x)$ なら合成関数 $G(g(x))$ なので、微分は $f(g(x))g'(x)$ です。`,
  m`例えば $\dfrac{d}{dx}\int_0^{x^2}f(t)\,dt=f(x^2)\cdot2x$。上端 $x^2$ での関数値 $f(x^2)$ に、上端の変化率 $2x$ を掛けます。$g$ は微分可能で、固定点と上端を含む区間で $f$ が連続であることが前提です。`,
  m`上下端の両方が動く場合、$\int_{h(x)}^{g(x)}f\,dx=\int_a^{g(x)}f\,dx-\int_a^{h(x)}f\,dx$ と分けます。$g,h$ が微分可能で必要な区間で $f$ が連続なら、微分は $f(g(x))g'(x)-f(h(x))h'(x)$。`
@@ -254,12 +254,12 @@ add("moving-endpoints","動く上下端と合成関数","積分の微分にも�
  q("two-ends",m`$\dfrac{d}{dx}\int_x^{x+1}t^2\,dt$ は？`,m`$2x+1$。`,m`$f(g)g'-f(h)h'$ に、$f(t)=t^2$、$g(x)=x+1$、$h(x)=x$ を入れます。`,m`$(x+1)^2-x^2=2x+1$。`)
 ],"m3-integral-function");
 
-add("integral-bounds","関数の大小と積分の評価","計算できなくても、積分値の範囲を調べよう。",[
+add("integral-bounds","関数の大小と積分の評価","区間全体で関数を上下からはさむと、その積分値もはさめます。",[
  m`$a<b$、$f$ が $[a,b]$ で連続とします。区間全体で $m\le f(x)\le M$ なら $m(b-a)\le\int_a^b f(x)\,dx\le M(b-a)$。高さの上下限に区間の長さを掛けます。`,
  m`連続な $f,g$ が区間全体で $f(x)\le g(x)$ を満たすなら $\int_a^b f\,dx\le\int_a^b g\,dx$。差 $g-f$ が非負なので、その積分も非負だからです。`,
  m`区間を逆向きにすると、両辺に負号が付いて不等号が反転します。`
 ],m`大小関係が区間全体で成り立つことと、区間の長さ・向きを確かめます。`,[
- ex("高さの上下限で挟む",q("bounds",m`$0\le x\le1$ で $\dfrac12\le\dfrac1{1+x^2}\le1$ を示し、$I=\int_0^1\dfrac1{1+x^2}\,dx$ を評価しなさい。`,m`$\dfrac12\le I\le1$。`,m`分母の範囲を調べ、正の数の逆数を取ります。`,m`$1\le1+x^2\le2$ より指定の不等式。区間長は $1$ なので各辺を積分して $\dfrac12\le I\le1$。`)),
+ ex("高さの上下限で挟む",q("bounds",m`$0\le x\le1$ で $\dfrac12\le\dfrac1{1+x^2}\le1$ を示し、$I=\int_0^1\dfrac1{1+x^2}\,dx$ を評価しなさい。`,m`$\dfrac12\le I\le1$。`,m`分母が大きいほど正の逆数は小さくなるので、上限と下限が入れ替わります。`,m`$1\le1+x^2\le2$ より指定の不等式。区間長は $1$ なので各辺を積分して $\dfrac12\le I\le1$。`)),
  ex("区間全体で比較する",q("compare",m`$\int_0^1x^2\,dx\le\int_0^1x\,dx$ を、関数の大小から説明しなさい。`,m`$[0,1]$ で $x^2\le x$ であり、連続関数を同じ向きに積分するので成り立ちます。`,m`差の符号を調べます。`,m`$x-x^2=x(1-x)\ge0$。したがって両積分の差も非負です。`))
 ],[s("bounds","区間の長さを掛ける",m`$a<b$ で連続な $f$ が区間全体で $m\le f\le M$ を満たすとき、積分値を長方形の符号付きの値で挟めます。`,m`m(b-a)\le\int_a^bf(x)\,dx\le M(b-a)`,m`$[1,3]$ で連続な $f$ が $2\le f\le4$ なら？`,m`区間長は $2$。$4\le\int_1^3f\,dx\le8$。`),
  s("reverse-compare","向きを逆にすると大小も逆",m`$a<b$、連続な $f,g$ が $[a,b]$ 全体で $f\le g$ とします。正向きの積分を比べた後、両辺に負号を付けます。`,m`\int_a^b f\,dx\le\int_a^b g\,dx\ \Longrightarrow\ -\int_a^b f\,dx\ge-\int_a^b g\,dx`,m`$\int_b^a f\,dx$ と $\int_b^a g\,dx$ は？`,m`$\int_b^a f\,dx\ge\int_b^a g\,dx$。上下端の交換による負号が不等号を反転させます。`),
@@ -285,12 +285,12 @@ add("integral-bounds","関数の大小と積分の評価","計算できなくて
 ],"m3-riemann-sums");
 
 
-add("riemann-sums","小長方形の和と定積分","幅・高さ・個数から積分を組み立てよう。",[
+add("riemann-sums","小長方形の和と定積分","一つの項を長方形の幅と高さに分け、足す区間を読み取ります。",[
  m`$[0,1]$ を $n$ 等分すると幅は $\dfrac1n$。$y=x^2$ の第 $k$ 区間の右端を使えば、高さは $\left(\dfrac kn\right)^2$。小長方形の面積の和は $\dfrac1n\sum_{k=1}^n\left(\dfrac kn\right)^2$ です。`,
  m`$[a,b]$ で連続な $f$ と $a<b$ について、幅 $\Delta x=\dfrac{b-a}{n}$、右端 $x_k=a+k\Delta x$ とすれば、$\lim_{n\to\infty}\sum_{k=1}^n f(x_k)\Delta x=\int_a^b f(x)\,dx$。負の高さは符号付きの寄与になります。`,
  m`連続関数では、小区間の最大値と最小値による和の差が、分割を細かくするとゼロへ近づきます。その間にある右端・左端の和も同じ極限になります。幅と高さの積が、一つの長方形の符号付きの面積に当たります。`
 ],m`先に一片の幅と高さを書き、足す個数を確かめてから極限を考えます。`,[
- ex("幅と高さを別々に書く",q("sum-setup",m`$[0,1]$ を $n$ 等分し、$y=x^2$ の右端の高さで作る長方形の和を書きなさい。`,m`$\dfrac1n\sum_{k=1}^n\left(\dfrac kn\right)^2$。`,m`幅は $\dfrac1n$、第 $k$ 右端は $\dfrac kn$。`,m`一片は $\left(\dfrac kn\right)^2\dfrac1n$、これを $n$ 個足します。`)),
+ ex("幅と高さを別々に書く",q("sum-setup",m`$[0,1]$ を $n$ 等分し、$y=x^2$ の右端の高さで作る長方形の和を書きなさい。`,m`$\dfrac1n\sum_{k=1}^n\left(\dfrac kn\right)^2$。`,m`幅は $\dfrac1n$。第 $k$ 番目の右端は、その幅を $k$ 個分進んだ位置です。`,m`一片は $\left(\dfrac kn\right)^2\dfrac1n$、これを $n$ 個足します。`)),
  ex("和の極限を積分で読む",q("sum-limit",m`$\lim_{n\to\infty}\dfrac1n\sum_{k=1}^n\left(\dfrac kn\right)^2$ を求めなさい。`,m`$\dfrac13$。`,m`$\Delta x=\dfrac1n$、$x_k=\dfrac kn$、高さは $x_k^2$。$[0,1]$ の $x^2$ の積分に対応します。`,m`$x^2$ は $[0,1]$ で連続なので、和の極限は $\int_0^1x^2\,dx=\left[\dfrac{x^3}{3}\right]_0^1=\dfrac13$。`))
 ],[s("sum-setup","左端から右端までの位置",m`$[a,b]$ を $n$ 等分した右端は $a+\dfrac{(b-a)k}{n}$。関数へ代入した高さと、幅を掛けます。`,m`\Delta x=\frac{b-a}{n},\quad x_k=a+\frac{(b-a)k}{n}`,m`$[1,2]$ の $y=x$ の右端の和は？`,m`$\dfrac1n\sum_{k=1}^n\left(1+\dfrac kn\right)$。幅は $\dfrac1n$、左端の $1$ を位置へ足します。`),
  s("sum-limit","連続関数の和を積分へ",m`幅がゼロへ近づく等分の和で、関数が区間で連続なら、幅と高さの積の和は定積分に収束します。`,m`\lim_{n\to\infty}\frac1n\sum_{k=1}^nf\left(\frac kn\right)=\int_0^1f(x)\,dx`,m`$f(x)=x$ のときの値は？`,m`$\int_0^1x\,dx=\dfrac12$。`)],[
@@ -335,7 +335,7 @@ function picked(slug:string,key:string):Q{
 }
 const checkExamples=[picked("definite-substitution","practice-3"),picked("moving-endpoints","practice-6")];
 const checkSupplements=math3Chapter7Lessons.flatMap(l=>l.supplements.map(a=>({...a,id:l.slug.slice(3)+"-"+a.id})));
-add("definite-integrals-check","定積分の総確認","文字・区間・計算方法を自分で確かめよう。",[
+add("definite-integrals-check","定積分の総確認","動く変数、両端、グラフの対称性から、積分の計算方法を選びます。",[
  m`積分変数、両端、区間内での連続性を確かめてから計算します。置換するなら微小量と範囲をそろえ、部分積分するなら境界の項を残します。`,
  m`積分で定義された関数の微分では、上端・下端の動きも見ます。和の極限や大小評価では、幅・高さ・区間全体の条件を先に確認します。`
 ],m`答えだけでなく、用いた関係と必要な条件が途中式から分かるように書きます。`,[

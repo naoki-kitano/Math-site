@@ -8,14 +8,14 @@ type Support=Lesson["supplements"][number];
 const support=(id:string,title:string,text:string,tex:string,check:string,answer:string):Support=>({id,title,text,tex,check,answer});
 export const math3Chapter5Lessons:Lesson[]=[];
 export const math3Chapter5Exercises:Exercise[]=[];
-function add(slug:string,title:string,introduction:string[],rule:string,examples:Example[],supplements:Support[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string){
- const lesson:Lesson={slug:"m3-"+slug,title,basicsTitle:title,chapter:"微分の応用",subject:"数学III",description:introduction[0],introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"前提を確かめる"}]};
+function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:Support[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string){
+ const lesson:Lesson={slug:"m3-"+slug,title,basicsTitle:title,chapter:"微分の応用",subject:"数学III",description,introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"前提を確かめる"}]};
  math3Chapter5Lessons.push(lesson);
  for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)
   items.forEach((item,i)=>math3Chapter5Exercises.push({id:lesson.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:lesson.slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]}));
 }
 
-add("tangent-at-point","接点と接線",[
+add("tangent-at-point","接点と接線","接点の高さは元の関数で、そこでの傾きは導関数で求めます。",[
  m`接線を決めるには、通る点と傾きが必要です。接点の高さは元の関数、傾きは導関数で求めます。`,
  m`$y=f(x)$ の $x=a$ における接点は $(a,f(a))$、傾きは $f'(a)$。点からの横の差が $x-a$、縦の差が $y-f(a)$ なので、$y-f(a)=f'(a)(x-a)$ です。`
 ],m`接点 $(a,f(a))$ の高さは $f(a)$、有限な接線の傾きは $f'(a)$。二つを $y-f(a)=f'(a)(x-a)$ に入れます。`,[
@@ -42,12 +42,12 @@ add("tangent-at-point","接点と接線",[
  q("tangent",m`$y=\log(x+1)$ の $x=0$ における接線は？`,m`$y=x$`,m`接点は $(0,f(0))$、接線の傾きは $f'(0)$ です。`,m`$0$ は定義域 $x>-1$ 内です。$f(0)=0$、$f'(x)=\dfrac1{x+1}$、$f'(0)=1$ より $y-0=1(x-0)$。`)
 ],"m3-derivative-meaning");
 
-add("normal-line","接線に垂直な法線",[
+add("normal-line","接線に垂直な法線","接点で接線を直角に回すと、法線の向きが決まります。",[
  m`接点を通り、接線に垂直な直線を法線といいます。接線と法線は同じ接点を通ります。`,
  m`接線の傾きが $m\ne0$ なら、法線の傾きは $-\dfrac1m$ です。傾きの積が $-1$ になることを使います。`,
  m`接線が水平なら法線は鉛直です。このときゼロの逆数を計算せず、接点の横の座標を使って $x=a$ と書きます。`
 ],m`接線の傾きが $m\ne0$ なら法線の傾きは $-\frac1m$。接線が水平なら法線は接点を通る鉛直線です。`,[
- ex("傾きの負の逆数を使う",m`$y=e^x$ の $x=0$ における法線を求めなさい。`,m`法線は接線と同じ接点を通り、二つの傾きの積は $-1$ です。`,m`接点 $(0,1)$、接線の傾き $1$。法線の傾きは $-1$ なので $y-1=-x$。`,m`$y=-x+1$。接線と法線の傾きの積は $-1$。`),
+ ex("傾きの負の逆数を使う",m`$y=e^x$ の $x=0$ における法線を求めなさい。`,m`この接線は水平ではないので、法線の傾きは接線の傾きの負の逆数です。`,m`接点 $(0,1)$、接線の傾き $1$。法線の傾きは $-1$ なので $y-1=-x$。`,m`$y=-x+1$。接線と法線の傾きの積は $-1$。`),
  ex("水平な接線に垂直な直線",m`$y=\cos x$ の $x=0$ における法線を求めなさい。`,m`接線の傾きがゼロなので、鉛直な直線を考えます。`,m`接点 $(0,1)$、接線は $y=1$。この点を通る鉛直線は $x=0$。`,m`$x=0$。`)
 ],[
  support("normal","傾きがゼロでない場合",m`接点で微分可能かつ $f'(a)\ne0$ なら、法線の傾きは接線の傾きの負の逆数です。`,m`y-f(a)=-\frac1{f'(a)}(x-a)`,m`$y=x^2$ の $x=1$ での法線は？`,m`接点 $(1,1)$、接線の傾き $2$。$y-1=-\dfrac12(x-1)$。`),
@@ -70,7 +70,7 @@ add("normal-line","接線に垂直な法線",[
  q("vertical-normal",m`$y=(x+2)^2$ の頂点での法線は？`,m`$x=-2$`,m`頂点の横の座標を求めます。`,m`$f'(x)=2(x+2)$ がゼロになる $x=-2$ で接線は水平です。`)
 ],"m3-tangent-at-point");
 
-add("unknown-contact","接点が未知の接線",[
+add("unknown-contact","接点が未知の接線","接点を文字で置き、そこに引いた接線が指定の点を通る条件を作ります。",[
  m`「ある点を通る接線」では、その点が接点とは限りません。接線が通る点と、曲線に触れる点を分けます。`,
  m`接点の横の座標を $t$ と置けば、縦の座標は $f(t)$、接線の傾きは $f'(t)$。まず $y-f(t)=f'(t)(x-t)$ と書き、指定された点を代入します。`
 ],m`接点の横の座標を $t$ と置き、通過条件や傾きの条件を $t$ の方程式にします。求まった各接点から接線を書きます。`,[
@@ -97,7 +97,7 @@ add("unknown-contact","接点が未知の接線",[
  q("parallel",m`$y=\dfrac1x$ の傾き $-1$ の接線をすべて求めなさい。`,m`$y=-x+2$、$y=-x-2$。`,m`$-\dfrac1{t^2}=-1$、$t\ne0$ を解きます。`,m`$t=\pm1$。接点 $(1,1)$、$(-1,-1)$ を使います。`)
 ],"m3-tangent-at-point");
 
-add("linear-approximation","接線による一次近似",[
+add("linear-approximation","接線による一次近似","基準点の高さに、そこからの横の変化と接線の傾きの積を加えます。",[
  m`計算しやすい点の近くでは、曲線の値を接線の値で近似できます。`,
  m`$a$ の近くの $a+h$ では、$f(a+h)\approx f(a)+f'(a)h$。出発点の値に、傾きと小さな入力の変化量の積を足します。`,
  m`微分可能なら、実際の増加量と $f'(a)h$ の差を $h$ で割ったものは $h\to0$ でゼロへ近づきます。ただし、有限の $h$ について何桁正しいかは、この式だけでは保証できません。`
@@ -125,7 +125,7 @@ add("linear-approximation","接線による一次近似",[
  q("approx-limit",m`$\sqrt{4.1}\approx2.025$ と得たとき、これは $\sqrt{4.1}=2.025$ という意味ですか。`,m`違います。近似値という意味です。`,m`二乗して厳密値かを確認できます。`,m`$2.025^2=4.100625\ne4.1$。この近似では等号は成り立ちません。`)
 ],"m3-tangent-at-point");
 
-add("mean-value-theorem","平均値の定理",[
+add("mean-value-theorem","平均値の定理","両端を結ぶ直線と平行な接線を、区間の途中で探します。",[
  m`区間全体の平均変化率と同じ傾きをもつ接線が、区間の途中に存在することを述べる定理です。`,
  m`$a<b$ とします。$f$ が閉区間 $[a,b]$ で連続、開区間 $(a,b)$ で微分可能なら、$f'(c)=\dfrac{f(b)-f(a)}{b-a}$ を満たす $c$ が $a<c<b$ に少なくとも一つ存在します。`,
  m`右辺は両端を結ぶ割線の傾きです。定理は「少なくとも一つ」を保証するもので、常に一つだけとは限りません。`
@@ -153,7 +153,7 @@ add("mean-value-theorem","平均値の定理",[
  q("mvt-hypotheses",m`$f(x)=|x|$ に $[1,2]$ で平均値の定理を適用できますか。`,m`できます。`,m`原点はこの区間に含まれません。`,m`この区間では $f(x)=x$ なので連続かつ微分可能です。`)
 ],"m3-differentiability");
 
-add("monotonicity-extrema","導関数の符号と極値",[
+add("monotonicity-extrema","導関数の符号と極値","導関数の符号を左右で比べると、増加と減少の切り替わりが見えます。",[
  m`導関数の符号は、関数の値が増える向きか減る向きかを教えます。微分した式は、符号を読みやすい積や商の形に整理します。`,
  m`一つの区間で $f'(x)>0$ なら増加、$f'(x)<0$ なら減少します。前の平均値の定理を任意の二点の間に適用すると、関数値の差の符号が分かります。`,
  m`$f$ が内部の点 $a$ で連続で、その両側で微分可能なとき、$f'$ が正から負に変われば $a$ で極大、負から正に変われば極小です。$f'(a)=0$ は候補を与えるだけで、前後の符号を調べる必要があります。`
@@ -181,12 +181,12 @@ add("monotonicity-extrema","導関数の符号と極値",[
  q("stationary",m`$f(x)=x^5$ の原点は極値点ですか。`,m`極値点ではありません。`,m`$5x^4$ の符号を見ます。`,m`原点でゼロでも、その左右で正なので増減は切り替わりません。`)
 ],"m3-mean-value-theorem");
 
-add("global-extrema","最大値・最小値と定義域",[
+add("global-extrema","最大値・最小値と定義域","定義域に含まれる端点も候補に加え、元の関数の値を比べます。",[
  m`極値は近くの値との比較、最大値・最小値は定義域全体での比較です。`,
  m`閉区間で連続な関数は最大値・最小値をもちます。内部で微分可能なら、導関数がゼロになる点と両端の値を比較します。微分不可能な内部の点があれば、その点も候補です。`,
  m`開区間や無限に続く範囲では、端に近づく極限も確かめます。ある値へ近づいても、その値を実際に取らなければ最小値・最大値とは呼べません。`
 ],m`候補の場所だけでなく関数値を比較し、その値を定義域内で実際に取るか確かめます。`,[
- ex("無限に続く定義域",m`$f(x)=\dfrac{\log x}{x}$（$x>0$）の最大値・最小値を求めなさい。`,m`増減と、定義域の両側の極限を調べます。`,m`$f'=\dfrac{1-\log x}{x^2}$ より $(0,e)$ で増加、$(e,\infty)$ で減少。$x\to0+$ で $f(x)\to-\infty$、$x\to\infty$ で $f(x)\to0$。後者は $t=\log x$ と置いた $\dfrac{t}{e^t}\to0$ です。`,m`$x=e$ で最大値 $\dfrac1e$。下へ限りなく小さくなるため最小値はありません。`),
+ ex("無限に続く定義域",m`$f(x)=\dfrac{\log x}{x}$（$x>0$）の最大値・最小値を求めなさい。`,m`端点を含まないので、極値に加えて $x\to0+0$ と $x\to\infty$ の振る舞いを見ます。`,m`$f'=\dfrac{1-\log x}{x^2}$ より $(0,e)$ で増加、$(e,\infty)$ で減少。$x\to0+$ で $f(x)\to-\infty$、$x\to\infty$ で $f(x)\to0$。後者は $t=\log x$ と置いた $\dfrac{t}{e^t}\to0$ です。`,m`$x=e$ で最大値 $\dfrac1e$。下へ限りなく小さくなるため最小値はありません。`),
  ex("両端も比較する",m`$f(x)=xe^{-x}$ の $0\le x\le2$ での最大値・最小値を求めなさい。`,m`この関数は微分可能なので、内部で極値を取れば導関数が $0$ です。その点と、閉区間に含まれる両端の値を比べます。`,m`$f'=e^{-x}(1-x)$。候補 $x=0,1,2$ で $f(0)=0$、$f(1)=\dfrac1e$、$f(2)=\dfrac2{e^2}$。$e>2$ なので $0<\dfrac2{e^2}<\dfrac1e$。`,m`最大値 $\dfrac1e$（$x=1$）、最小値 $0$（$x=0$）。`)
 ],[
  support("closed-max","閉区間の端点を忘れない",m`閉区間で連続、内部で微分可能な関数では、内部の停留点と両端の値を比較します。`,m`f(x)=x^2,\quad -1\le x\le2`,m`最大値・最小値は？`,m`候補は $-1,0,2$、値は $1,0,4$。最大値 $4$（$x=2$）、最小値 $0$（$x=0$）。`),
@@ -209,7 +209,7 @@ add("global-extrema","最大値・最小値と定義域",[
  q("open-max",m`$f(x)=\dfrac1x$ の $x>1$ での最大値・最小値は？`,m`どちらもありません。`,m`$0$ と $1$ を実際に取るか確かめます。`,m`単調減少し $0<f(x)<1$。端での極限は $1$ と $0$ ですが、どちらにも到達しません。`)
 ],"m3-monotonicity-extrema");
 
-add("concavity-inflection","凹凸と変曲点",[
+add("concavity-inflection","凹凸と変曲点","接線の傾きが増える側と減る側の境で、曲線の曲がり方が変わります。",[
  m`第一導関数はグラフの傾き、第二導関数はその傾きの変わり方を表します。`,
  m`区間で $f''(x)>0$ なら傾きが増え、グラフは下に凸です。$f''(x)<0$ なら傾きが減り、上に凸です。関数の増減を決める $f'$ の符号とは別です。`,
  m`ここでは、候補点の近くで二回微分可能な関数を扱います。グラフの凹凸がその点の前後で変わるとき、その点を変曲点といいます。$f''(a)=0$ だけでは決まらず、前後の符号を調べ、座標 $(a,f(a))$ で答えます。`
@@ -237,7 +237,7 @@ add("concavity-inflection","凹凸と変曲点",[
  q("inflection-test",m`$y=\dfrac1{x-1}$ の $x=1$ は変曲点ですか。`,m`変曲点ではありません。`,m`分母がゼロになる点です。`,m`凹凸が両側で違っても、$x=1$ にグラフ上の点はありません。`)
 ],"m3-second-derivative");
 
-add("curve-sketch","極限・増減・凹凸とグラフ",[
+add("curve-sketch","極限・増減・凹凸とグラフ","定義域の切れ目で区切り、増減・凹凸・端の振る舞いをつなぎます。",[
  m`概形は、定義域、座標軸との交点、端での極限、増減、凹凸を一つの図につなげて描きます。`,
  m`$f'$ は増減、$f''$ は凹凸を担当します。極値と変曲点を求めたら、どの点をどんな向きで結ぶかを考えます。`,
  m`定義されない点で区間を分けます。例えば $\dfrac1x$ は各区間で減少しても、原点を越えて一本の曲線につなぐことはできません。`
@@ -265,7 +265,7 @@ add("curve-sketch","極限・増減・凹凸とグラフ",[
  q("split-sketch",m`$y=\dfrac1{x+1}$ の増減・凹凸・漸近線は？`,m`各区間で減少。$x<-1$ で上に凸、$x>-1$ で下に凸。漸近線 $x=-1,y=0$。`,m`未定義の $-1$ を境に分けます。`,m`$f'=-\dfrac1{(x+1)^2}$、$f''=\dfrac2{(x+1)^3}$。左右の極限は $-\infty,+\infty$、無限遠では $0$。`)
 ],"m3-concavity-inflection");
 
-add("roots-existence-count","解の存在と個数",[
+add("roots-existence-count","解の存在と個数","単調な区間ごとに横軸との交点を数え、境目の解を一度だけ数えます。",[
  m`すべての項を左辺へ移して右辺を $0$ にし、左辺を $f(x)$ と置くと、方程式の解は $y=f(x)$ と横軸との交点の横の座標です。`,
  m`閉区間で連続な関数が両端で異なる符号を取れば、中間値の定理から途中に$0$ になる点があります。しかし、その議論だけでは解が一つだけとはいえません。`,
  m`定義域全体で狭義単調増加または狭義単調減少なら、$0$ になる点は高々一つです。「存在する」と「二つ以上ない」を組み合わせると、ちょうど一つと分かります。`
@@ -293,7 +293,7 @@ add("roots-existence-count","解の存在と個数",[
  q("two-roots",m`$x-\log x=3$（$x>0$）の解の個数は？`,m`二つ。`,m`$x=1$ での最小値を使います。`,m`左辺は $1$ まで減少、後で増加し、最小値 $1$。両端で $+\infty$ なので、連続性から各側で一度ずつ $3$ を取ります。`)
 ],"m3-global-extrema");
 
-add("velocity-acceleration","位置・速度・加速度",[
+add("velocity-acceleration","位置・速度・加速度","速度の符号は動く向き、速度の絶対値は速さを表します。",[
  m`一直線上の運動で、時刻 $t$ における位置を $s(t)$ とすると、速度は $v(t)=s'(t)$、加速度は $a(t)=v'(t)=s''(t)$ です。`,
  m`速度の符号は動く向きを表します。速さは速度の絶対値 $|v(t)|$ で、負になりません。加速度が正でも、負の向きへ動いている間は速さが小さくなることがあります。`,
  m`時間を秒、位置をメートルで表すと、速度の単位は $\dfrac{\mathrm m}{\mathrm s}$、加速度の単位は $\dfrac{\mathrm m}{\mathrm{s^2}}$ です。`
@@ -321,7 +321,7 @@ add("velocity-acceleration","位置・速度・加速度",[
  q("motion-direction",m`$v(t)=t(t-2)$ メートル毎秒。$0<t<3$ で向きが変わる時刻は？`,m`$2$ 秒。負から正の向きへ変わる。`,m`この区間では $t>0$ です。`,m`$t-2$ が符号を決めます。$t=0$ は指定区間外です。`)
 ],"m3-monotonicity-extrema");
 
-add("optimization-model","条件から作る最大・最小",[
+add("optimization-model","条件から作る最大・最小","条件から長さを一つの変数で表し、実際に作れる範囲で面積を比べます。",[
  m`長さや面積を最大にする問題では、まず何を変えられるか、何を最大にしたいかを決めます。`,
  m`条件を使って量を一つの変数の関数にし、その変数が動ける範囲を調べます。最大・最小を求めたら、答えを元の長さや面積へ戻します。`
 ],m`使える長さを固定すると、一辺を決めればもう一辺も決まります。面積を一辺の関数で表し、許された区間で最大・最小を調べます。`,[
@@ -348,7 +348,7 @@ add("optimization-model","条件から作る最大・最小",[
  q("fence",m`三辺の柵が計 $16\,\mathrm m$。壁に沿う長方形の最大面積と辺の長さは？`,m`$32\,\mathrm{m^2}$。垂直 $4\,\mathrm m$、平行 $8\,\mathrm m$。`,m`垂直な辺を $x$ とすると二本で $2x$。残る平行な辺は $16-2x$ なので、面積は二辺の積です。`,m`$A=x(16-2x)$、$0<x<8$。$A'=16-4x$ は $4$ で正から負。`)
 ],"m3-global-extrema");
 
-add("derivative-inequalities","差の最小値と不等式",[
+add("derivative-inequalities","差の最小値と不等式","両辺の差を一つの関数にすると、その最小値から大小を判断できます。",[
  m`二つの式の大小を示すときは、大きいと示したい式からもう一方を引きます。その差がいつもゼロ以上であることを示せば十分です。`,
  m`差を関数と見て微分し、最小値を調べます。不等式が成り立つ範囲と、等号が成り立つ値を最後に書きます。`
 ],m`示したい不等式の両辺の差が最小でも $0$ 以上なら、不等式は区間全体で成り立ちます。差が $0$ になる点で等号が成り立ちます。`,[
@@ -390,7 +390,6 @@ optimization.supplements.push(
  support("constrained-area","最大の候補が指定範囲に入るか",m`制約が付いたら、変数の範囲を更新します。周が $20$ の長方形でも、一辺を $2\le x\le4$ に限るなら正方形にはできません。`,m`A=x(10-x),\quad A'=10-2x`,m`$2\le x\le4$ の最大面積は？`,m`この全区間で $A'>0$ なので右端で最大。$x=4$、もう一辺 $6$、面積 $24$。制約を付ける前の停留点 $x=5$ は、指定範囲の外なので使えません。`)
 );
 const motion=math3Chapter5Lessons.find(l=>l.slug==="m3-velocity-acceleration")!;
-motion.description="位置を微分し、動く向きと速さの変化を調べよう。";
 motion.supplements.push(support("speed-change","速度の符号から速さの式へ",m`加速度は速度の変化率であり、速さの変化率とは限りません。速度が負の区間では、速さは $-v$ なので変化率は $-a$ です。速度の符号が変わる場合は区間を分けます。`,m`v=2t-4<0\quad(0<t<2),\qquad |v|=4-2t`,m`この区間で速さは増えますか。`,m`減ります。$|v|=4-2t$ の導関数は $-2$。加速度が $2$ と正でも、負の速度がゼロに近づくので速さは減ります。`));
 function extra(slug:string,stage:Exercise["stage"],id:string,item:Q){
  math3Chapter5Exercises.push({id:"m3-"+slug+"-"+stage+"-"+id+"-v1",lesson:"m3-"+slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]});
@@ -408,7 +407,6 @@ for(const slug of ["m3-global-extrema","m3-curve-sketch","m3-roots-existence-cou
  lesson.introduction.push(m`無限遠で使う $\dfrac{t}{e^t}\to0$ の根拠は、補足「指数関数と一次式の増え方」で確かめられます。`);
 }
 const roots=math3Chapter5Lessons.find(l=>l.slug==="m3-roots-existence-count")!;
-roots.description="すべての項を一方へ移して右辺をゼロにし、解をグラフと横軸の交点として捉えます。";
 roots.examples[1].steps[1].text+=m` 左端は $g(x)\ge-x-2\to+\infty$。右端は $e^x\ge\dfrac{x^2}4$ より $g(x)\ge\dfrac{x^2}4-x-2\to+\infty$ と確認できます。`;
 const rootSupport=roots.supplements.find(s=>s.id==="two-roots")!;
 rootSupport.text+=m` 無限遠の根拠も確かめます。左端では $g(x)\ge-x-2$、右端では「指数関数と一次式の増え方」の補足から $g(x)\ge\dfrac{x^2}4-x-2$。どちらの下限も $+\infty$ に向かいます。`;
@@ -429,7 +427,7 @@ const checkSources=math3ApplicationsCheckSelection.map(([slug,p,r])=>{
 });
 math3Chapter5Lessons.push({
  slug:chapterCheckSlug,title:"微分の応用を確かめる",basicsTitle:"微分で調べる量",subject:"数学III",chapter:"微分の応用",
- description:"接線、増減、グラフ、方程式や不等式を確かめよう。",
+ description:"傾き、関数値、解の個数のどれを知りたいかで、使う情報が決まります。",
  introduction:[m`微分して得た式から、傾き・増減・凹凸のどれを調べるかを選びます。`,m`答えの値だけでなく、定義域や等号が成り立つ条件も確かめましょう。`],
  rule:m`求められている量を確認し、途中式と判断の理由を書きます。`,
  guidedAfterExamples:true,

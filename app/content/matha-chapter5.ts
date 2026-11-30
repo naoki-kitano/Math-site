@@ -162,5 +162,11 @@ const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAInt
  "ma-coordinates-space-coordinate-axis":[1,2,3,4,7,8],
  "ma-mathematics-activities-stone-strategy":[1,2,3,4,7,8]
 });
-export const mathAChapter5Lessons=[...mathAIntegerTopics.map(b=>b.lesson),check.lesson];
+export const mathAChapter5Lessons=[...mathAIntegerTopics.map(b=>b.lesson),{
+ ...check.lesson,
+ basicsTitle:"割り算で残るもの",
+ description:"商と余り、素因数に注目して整数の条件を読みます。",
+ introduction:["正の整数を二つの因数の積にすると、約数を対にして探せます。","割る数と余りの組に移ると、数は小さくなっても公約数は同じです。"],
+ rule:"正の整数で割った余りは、その整数の倍数を足し引きしても変わりません。"
+}];
 export const mathAChapter5Exercises=[...mathAIntegerTopics.flatMap(b=>b.exercises),...check.exercises];

@@ -144,5 +144,11 @@ const check=chapterCheck("確率","ma-probability-check",mathAProbabilityTopics,
  "ma-probability-complement-zero-one":[2,5,7,8],
  "ma-expected-profit-net-profit":[1,3,4,7,8]
 });
-export const mathAChapter2Lessons=[...mathAProbabilityTopics.map(b=>b.lesson),check.lesson];
+export const mathAChapter2Lessons=[...mathAProbabilityTopics.map(b=>b.lesson),{
+ ...check.lesson,
+ basicsTitle:"確率を決める「全体」",
+ description:"全体と、その中で条件に合う結果を選びます。",
+ introduction:["全ての結果が等確率なら、当てはまる個数を全体の個数で割れます。","「赤だった」と分かったら、赤に至る経路だけが新しい全体です。"],
+ rule:"条件付き確率の分母は、条件に合う結果の確率です。"
+}];
 export const mathAChapter2Exercises=[...mathAProbabilityTopics.flatMap(b=>b.exercises),...check.exercises];

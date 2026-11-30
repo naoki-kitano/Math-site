@@ -21,7 +21,7 @@ const checked=(x:Q,kind:string,args:number[])=>{
  };
  x.model={kind,args};x.steps=steps[kind]?.();x.answerInSteps=true;geoAudit.push({q:x,kind,args});return x;
 };
-export function angle(a:number,b:number):Q{return checked(q(m`三角形 $ABC$ で $\angle A=${a}^\circ,\angle B=${b}^\circ$。$\angle C$ と理由を答えなさい。`,m`$${180-a-b}^\circ$。三角形の内角の和は $180^\circ$ だからです。`,"分かっている二角の和を、内角の和から引きます。",m`$\angle C=180^\circ-(${a}^\circ+${b}^\circ)=${180-a-b}^\circ$。`,180-a-b),"angle",[a,b]);}
+export function angle(a:number,b:number):Q{return checked(q(m`三角形 $ABC$ で $\angle A=${a}^\circ,\angle B=${b}^\circ$。$\angle C$ と理由を答えなさい。`,m`$${180-a-b}^\circ$。三角形の内角の和は $180^\circ$ だからです。`,m`三つの内角で $180^\circ$。分かっている二角がそのうちの何度分かを考えます。`,m`$\angle C=180^\circ-(${a}^\circ+${b}^\circ)=${180-a-b}^\circ$。`,180-a-b),"angle",[a,b]);}
 export function crossing(a:number):Q{return q(m`交わる二直線の一つの角が $${a}^\circ$ です。その対頂角と、それに隣り合う角を求め、理由も書きなさい。`,m`対頂角 $${a}^\circ$、隣の角 $${180-a}^\circ$。対頂角は等しく、一直線の角は $180^\circ$ です。`,"隣の角との和が平角になることを使います。",m`隣角は $180^\circ-${a}^\circ=${180-a}^\circ$。元の角と向かい合う角も、その隣角の補角なので $${a}^\circ$ になり、対頂角が等しいと分かります。`);}
 export function similar(a:number,b:number,c:number):Q{return checked(q(m`$\triangle ABC\sim\triangle DEF$ で $AB=${a},BC=${b},DE=${c}$。$EF$ を求め、対応する辺も答えなさい。`,m`$AB$ と $DE$、$BC$ と $EF$ が対応し、$EF=${f(b*c,a)}$。`,"相似を表す頂点の順序を、同じ位置どうしで対応させます。",m`$A,B,C$ は順に $D,E,F$ に対応します。倍率は $\frac{DE}{AB}=\frac{${c}}{${a}}$。$EF=${b}\times\frac{${c}}{${a}}=${f(b*c,a)}$。`,b*c/a),"similar",[a,b,c]);}
 export function congruence(a:number,b:number,angleGiven:boolean):Q{
@@ -76,14 +76,14 @@ export function cevian(a:number,b:number,c:number,d:number,menelaus=false):Q{
  const num=b*d,den=a*c,g=gcd(num,den);
  if(menelaus&&num<=den)throw Error("Impossible outer point");
  return checked(q(m`三角形 $ABC$ で、$D$ は辺 $BC$ の内部、$E$ は辺 $CA$ の内部です。${menelaus?"$F$ は辺 $AB$ の $B$ 側の延長上で、$D,E,F$ は一直線上にあります。":"$F$ は辺 $AB$ の内部で、$AD,BE,CF$ が一点で交わります。"}$BD:DC=${a}:${b},CE:EA=${c}:${d}$ のとき $AF:FB$ を求めなさい。`,
- m`$AF:FB=${num/g}:${den/g}$。`,"辺を巡る順序で比を書き、求める比以外を先に代入します。",
+ m`$AF:FB=${num/g}:${den/g}$。`,m`$B\to C\to A\to B$ と一周し、それぞれの辺で手前と先の長さを比にします。`,
  m`${menelaus?"メネラウス":"チェバ"}の定理より $\frac{BD}{DC}\frac{CE}{EA}\frac{AF}{FB}=1$。したがって $\frac{AF}{FB}=\frac{${b}\times${d}}{${a}\times${c}}=${f(num,den)}$。`+(menelaus?"外点なので、全体の線分が部分の線分より長いこととも一致します。":""),num/den),"cevian",[a,b,c,d,+menelaus]);
 }
 export function converse(a:number,b:number,menelaus=false,valid=true):Q{
  const r=valid?a*b:a*b+1;
  return q(m`三角形 $ABC$ で $D,E$ は辺 $BC,CA$ の内部、$F$ は${menelaus?"$AB$ の $B$ 側の延長上":"辺 $AB$ の内部"}にあります。$BD:DC=1:${a},CE:EA=1:${b},AF:FB=${r}:1$ です。${menelaus?"三点 $D,E,F$ が一直線上にある":"三線 $AD,BE,CF$ が一点で交わる"}といえますか。理由を答えなさい。`,
  valid?`いえます。比の積が一で、配置の条件も満たすため、${menelaus?"メネラウス":"チェバ"}の定理の逆を使えます。`:`いえません。もし${menelaus?"一直線上にある":"一点で交わる"}なら比の積は一になりますが、この比では一ではありません。`,
- "定理を使うのか、比から結論を出す逆を使うのかを区別します。",
+ menelaus?"比の積を求め、三点が一直線になる条件と比べます。":"比の積を求め、三本が一点で交わる条件と比べます。",
  m`比の積は $\frac1{${a}}\times\frac1{${b}}\times${r}=${f(r,a*b)}$。`+(valid?`${menelaus?"メネラウス":"チェバ"}の逆の条件がそろうので結論できます。`:"一ではないので、定理の必要条件に反します。"));
 }
 export function circleAngle(a:number,opposite=false):Q{return q(opposite?m`同じ円周上の点 $C,D$ が、弦 $AB$ を含む直線の反対側にあります。四点は異なります。$\angle ACB=${a}^\circ$ のとき $\angle ADB$ を求めなさい。`:m`円で、頂点 $C$ を含まない弧 $AB$ に対する中心角は $${a}^\circ$ です。円周角 $\angle ACB$ を求めなさい。`,
@@ -114,7 +114,7 @@ export function power(a:number,b:number,c:number,external=false,tangentCase=fals
  const tex=tangentCase?root(product):f(product,c);
  return checked(q(external?m`円外の点 $P$ から引く割線は $A,B$ の順に円と交わり、$PA=${a},AB=${b}$。${tangentCase?"接点 $T$ への接線の長さ $PT$ を求めなさい。":m`別の割線は $C,D$ の順に交わり、$PC=${c}$ です。$PD$ を求めなさい。`}`:
  m`円内の点 $P$ で二つの弦 $AB,CD$ が交わります。$PA=${a},PB=${b},PC=${c}$ のとき $PD$ を求めなさい。`,
- m`$${tangentCase?"PT":"PD"}=${tex}$。`,"すべての長さを、同じ点から測っているか確認します。"+(external?"外側の割線では近い部分と弦の長さを足します。":""),
+ m`$${tangentCase?"PT":"PD"}=${tex}$。`,external?m`$P$ から近い交点、遠い交点までの長さをそれぞれ測ります。遠い方には弦の長さも含まれます。`:m`それぞれの弦を $P$ で二つに分け、両端までの長さを掛けます。`,
  (external?m`$PB=PA+AB=${a+b}$。`:"")+m`方べきの定理から ${tangentCase?"$PT^2=PA\\cdot PB$":"$PA\\cdot PB=PC\\cdot PD$"}。`+
  (tangentCase?m`$PT^2=${a}\times${a+b}=${product}$。正の根を取り $PT=${rootCalculation(product)}$。`:m`$PD=\frac{${product}}{${c}}=${tex}$。`),ans),"power",[a,b,c,+external,+tangentCase]);
 }
@@ -135,5 +135,5 @@ export function commonTangent(r:number,s:number,d:number,inner=false):Q{
 }
 export const geoPrep=[
  skill("angle-prep","三角形の内角を確かめる","三角形の内角の和を使います。",angle(50,60),[angle(40,70),angle(35,65),angle(45,75)]),
- skill("ratio-prep","比から全体を分ける","比の和に全体が対応します。",q(m`$10$ を $2:3$ に分けなさい。`,"$4$ と $6$。","比の和で全体を割ります。",m`$10\div(2+3)=2$ を各比に掛け、$4,6$。`),[3,4,5].map(n=>q(m`$${5*n}$ を $2:3$ に分けなさい。`,m`$${2*n}$ と $${3*n}$。`,"比の和で全体を割ります。",m`$${5*n}\div5=${n}$ を各比に掛け、$${2*n},${3*n}$。`)))
+ skill("ratio-prep","比から全体を分ける","比の和に全体が対応します。",q(m`$10$ を $2:3$ に分けなさい。`,"$4$ と $6$。",m`全体が $2+3=5$ 個分です。まず $1$ 個分の大きさを求めます。`,m`$1$ 個分は $10\div(2+3)=2$。$2$ 個分は $4$、$3$ 個分は $6$ です。`),[3,4,5].map(n=>q(m`$${5*n}$ を $2:3$ に分けなさい。`,m`$${2*n}$ と $${3*n}$。`,m`全体が $2+3=5$ 個分です。まず $1$ 個分の大きさを求めます。`,m`$1$ 個分は $${5*n}\div5=${n}$。$2$ 個分は $${2*n}$、$3$ 個分は $${3*n}$ です。`)))
 ];

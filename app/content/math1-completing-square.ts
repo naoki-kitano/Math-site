@@ -17,7 +17,7 @@ const fraction=(a:number,b:number):Worked=>w(m`$${num(a)}+(${num(b)})$ を計算
 const expandPrep:Skill={id:"expand-square",title:"平方の中間項を確認",why:"平方の公式には、二つの積を合わせた中間項があります。",sample:expand(2),items:[expand(3),expand(-2),expand(-1)]};
 const fractionPrep:Skill={id:"fraction-sum",title:"分数の補正を計算",why:"平方完成で生じた分数も、分母をそろえて計算します。",sample:fraction(0.25,0.5),items:[fraction(0.5,0.25),fraction(1,-2.25),fraction(2,-0.25)]};
 const readVertex=(a:number,h:number,k:number):Worked=>w(m`$y=${vertexForm(a,h,k)}$ の頂点と軸を答えなさい。`,m`頂点は $(${num(h)},${num(k)})$、軸は $x=${num(h)}$。`,"平方の括弧がゼロになる入力を求め、そのとき残る高さを読みます。",m`$x=${num(h)}$ のとき平方の部分はゼロで $y=${num(k)}$。$a\ne0$ のとき $y=a(x-h)^2+k$ の頂点は $(h,k)$ です。`);
-export const squareBasic=topic("m1-completing-square","平方完成の基本",[
+export const squareBasic=topic("m1-completing-square","平方完成の基本","一次の係数を半分にすると、なぜ平方が作れるのだろう？",[
  m`平方完成は、二次式を平方のまとまりを使う形に直すことです。$x^2+6x+2$ を $(x+3)^2-7$ に直すと、関数 $y=(x+3)^2-7$ の頂点が $(-3,-7)$ と読めます。`,
  m`$(x+3)^2=x^2+6x+9$ なので、$x^2+6x$ を平方にするには $9$ が必要です。ただ足すと値が変わるため、同時に $9$ を引きます。$x^2+6x+2=(x+3)^2-9+2$ です。`,
  m`一次の係数が奇数でも同じです。$x^2+3x+1=(x+\frac32)^2-\frac94+1=(x+\frac32)^2-\frac54$。一次の係数の半分を使い、その二乗を補正します。`,
@@ -33,7 +33,7 @@ addPair(squareBasic,"completion-check","増えた定数を補正する","等し�
 ]);
 function factor(a:number,b:number):Worked{return w(m`$${poly(a,b,0)}$ から係数 $${a}$ をくくりなさい。`,m`$${a}(x^2${signed(b/a)}x)$。`,"それぞれの項を、くくる係数で割ります。",m`$${a}\cdot x^2=${a}x^2$、$${a}\cdot(${num(b/a)}x)=${b}x$ と戻ることを確かめます。`);}
 const factorPrep:Skill={id:"factor-leading",title:"二次と一次の項から係数をくくる",why:"括弧の中のすべての項を同じ係数で割ります。",sample:factor(2,8),items:[factor(3,6),factor(-1,4),factor(-2,8)]};
-export const squareLeading=topic("m1-completing-square-coefficient","係数をくくる平方完成",[
+export const squareLeading=topic("m1-completing-square-coefficient","係数をくくる平方完成","括弧の中で増えた数は、式全体ではいくつ分だろう？",[
  m`$ax^2+bx+c$（$a\ne0$）では、まず二次と一次の項から $a$ をくくります。定数項は外に残すと、補正をまとめやすくなります。`,
  m`$2x^2+8x+1=2(x^2+4x)+1=2\{(x+2)^2-4\}+1=2(x+2)^2-7$。括弧の中で引いた $4$ にも $2$ が掛かるので、補正は $-8$ です。`,
  m`$-x^2+4x+3=-(x^2-4x)+3=-\{(x-2)^2-4\}+3=-(x-2)^2+7$。負の係数をくくったときは、一次の項も補正項も符号に注意します。`,

@@ -1,4 +1,5 @@
 "use client";
+import {useId} from 'react';
 import {Formula,MathText} from './MathText';
 import FormulaTransfer from './FormulaTransfer';
 const m=String.raw;
@@ -16,25 +17,35 @@ export function LogInterval({stage=2}:{stage?:number}){
   </svg></div>)}
  </div>;
 }
-function Shift({stage}:{stage:number}){
- const px=(x:number)=>60+45*x,py=(y:number)=>110-45*y;
- const curve=(dx:number)=>Array.from({length:121},(_,i)=>{const u=.25+(3.75-dx/2)*i/120;return `${i?'L':'M'}${px(u+dx)} ${py(-Math.log2(u))}`;}).join(' ');
- const label=(tex:string,x:number,y:number,width=64)=><foreignObject x={x} y={y} width={width} height="34"><div className="m2-explog-plot-label"><Formula tex={tex}/></div></foreignObject>;
+const plotX=(value:number)=>42+42*value;
+const plotY=(value:number)=>90-36*value;
+const logCurve=Array.from({length:151},(_,i)=>{
+ const input=2**(-3+i/150*6);
+ return `${i===0?'M':'L'}${plotX(input).toFixed(2)} ${plotY(-Math.log2(input)).toFixed(2)}`;
+}).join(' ');
+
+function Shift({stage,reduce}:{stage:number;reduce:boolean}){
+ const clipId=useId();
+ const shifted=stage>=1;
+ const label=(tex:string,x:number,y:number,width=28)=><foreignObject x={x-width/2} y={y} width={width} height="27"><div className="m2-explog-plot-label"><span style={{backgroundColor:"white",paddingInline:1}}><Formula tex={tex}/></span></div></foreignObject>;
  return <div className="m2-explog-shift">
-  <div className="m2-explog-matching"><div><span>移動前</span><Formula tex="x=1" display/><Formula tex="(1,0)"/></div><div><span>移動後</span><Formula tex="x-2=1" display/><Formula tex="(3,0)"/></div></div>
-  <svg viewBox="0 0 300 230" role="img" aria-label="真数1の点が(1,0)から(3,0)へ右に2移る。元のグラフは灰色、移動後は青緑色。">
-   <line x1="15" y1="110" x2="285" y2="110" stroke="#91a2ad"/>
-   <line x1="60" y1="15" x2="60" y2="205" stroke="#91a2ad"/>
-   <path d={curve(0)} fill="none" stroke="#6d8192" strokeWidth="2" strokeDasharray="6 4"/>
-   <path d={curve(2)} fill="none" stroke={teal} strokeWidth="2.5"/>
-   {stage>=1&&<><line x1="150" y1="15" x2="150" y2="205" stroke={teal} strokeDasharray="5 4"/>{label('x=0',28,202)}{label('x=2',118,202)}</>}
-   <line x1="105" y1="110" x2="195" y2="110" stroke={ochre} strokeWidth="3"/>
-   <path d="M187 104 L195 110 L187 116" fill="none" stroke={ochre} strokeWidth="2"/>
-   <circle cx="105" cy="110" r="4" fill="#6d8192"/><circle cx="195" cy="110" r="4" fill={teal}/>
-   {label('(1,0)',73,124)}{label('(3,0)',170,124)}{label('+2',122,75)}{label('x',270,114,28)}{label('y',32,8,28)}
+  <Formula tex={shifted?m`y=\log_{\frac12}(x-2)`:m`y=\log_{\frac12}x`} display/>
+  <svg viewBox="0 0 302 179" className={'geometry-structure'+(reduce?' reduce-motion':'')} role="img"
+   aria-label={shifted?'元の曲線を右に2移すと、高さ0の点は横座標3、漸近線は横座標2に移る。':'底が2分の1の対数曲線。高さ0の点は横座標1、漸近線は横座標0。'}>
+   <defs><clipPath id={clipId}><rect x="12" y="8" width="278" height="153"/></clipPath></defs>
+   <path d="M12 90H289 M42 8V161" stroke="#8295a4" fill="none"/>
+   {[1,2,3].map(x=><line key={x} x1={plotX(x)} x2={plotX(x)} y1="88" y2="94" stroke="#8295a4"/>)}
+   <g clipPath={`url(#${clipId})`}>
+    {shifted&&<g stroke="#758791"><path d={logCurve} fill="none" strokeDasharray="4 4" strokeWidth="1.6"/><circle cx={plotX(1)} cy={plotY(0)} r="3.6" fill="white"/></g>}
+    <g className="geometry-moving" style={{transform:`translateX(${shifted?plotX(2)-plotX(0):0}px)`,transition:'transform 650ms ease-in-out'}}>
+     <line x1={plotX(0)} x2={plotX(0)} y1="8" y2="161" stroke={ochre} strokeDasharray="4 4" strokeWidth={stage===2?2.5:1.5}/>
+     <path d={logCurve} fill="none" stroke={teal} strokeWidth="2.6"/>
+     <circle cx={plotX(1)} cy={plotY(0)} r="4" fill={teal}/>
+    </g>
+   </g>
+   {[1,2,3].map(x=><g key={x}>{label(String(x),plotX(x),96)}</g>)}
+   {label('0',29,93)}{label('x',286,93)}{label('y',25,7)}
   </svg>
-  <div className="m2-explog-plot-key"><span className="figure-key" style={{background:'#6d8192'}}/><MathText text={m`移動前：$y=\log_{\frac12}x$`}/></div>
-  <div className="m2-explog-plot-key"><span className="figure-key" style={{background:teal}}/><MathText text={m`移動後：$y=\log_{\frac12}(x-2)$`}/></div>
  </div>;
 }
 function Digits({decimal}:{decimal:boolean}){
@@ -60,14 +71,14 @@ export function LogFactorCancellation(){
   <p><MathText text={m`$\log_2 3\ne0$ なので、同じ因子で分子と分母を割れます。`}/></p>
  </div>;
 }
-export default function Math2ExplogDiagram({kind,stage}:{kind:string;stage:number;reduce:boolean}){
+export default function Math2ExplogDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  let content;
  switch(kind){
   case 'm2-explog-product':content=<><Formula tex={m`\underbrace{a\cdot a}_{a^2}\;\underbrace{a\cdot a\cdot a}_{a^3}`} display/><Formula tex={m`a^2a^3=a^{2+3}=a^5`} display/></>;break;
   case 'm2-explog-power':content=<><Formula tex={m`\underbrace{(a\cdot a)(a\cdot a)(a\cdot a)}_{a^2\text{ を三つ}}`} display/><Formula tex={m`(a^2)^3=a^{2+2+2}=a^6`} display/></>;break;
   case 'm2-explog-substitution':content=<><Formula tex={m`\begin{aligned}(\underbrace{2^x}_{t})^2-3(\underbrace{2^x}_{t})+2&=0\\t^2-3t+2&=0\end{aligned}`} display/><Formula tex="t>0"/></>;break;
   case 'm2-explog-interval':content=<LogInterval stage={stage}/>;break;
-  case 'm2-explog-shift':content=<Shift stage={stage}/>;break;
+  case 'm2-explog-shift':content=<Shift stage={stage} reduce={reduce}/>;break;
   case 'm2-explog-digits':content=<Digits decimal={stage===1}/>;break;
   default:return null;
  }

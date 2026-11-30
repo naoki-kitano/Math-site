@@ -89,7 +89,9 @@ function makeScene(kind:string,stage:number):Scene|null{
  }
  if(kind==="projection"){
   const scene=box(s===0?"端点を垂直に写して正射影を取る":"元の線分と正射影が作る角");
-  scene.faces=[{names:["A","B","C","D"],color:amber}];highlight(scene,"A","G");scene.edges.push(edge("G","C",gray,true));highlight(scene,"A","C",amber);
+  // Flatten the depth direction in this view so AG does not appear to pass through D and F.
+  scene.points={A:[0,0],B:[4,0],C:[5.4,.7],D:[1.4,.7],E:[0,4.2],F:[4,4.2],G:[5.4,4.9],H:[1.4,4.9]};
+  scene.faces=[{names:["A","B","C","D"],color:amber}];highlight(scene,"A","G");scene.edges.push(edge("G","C",gray,true));
   if(s>=1)scene.faces.push({names:["A","C","G"],color:blue});
   return scene;
  }
@@ -131,16 +133,36 @@ function makeScene(kind:string,stage:number):Scene|null{
  }
  return null;
 }
-function Drawing({scene}:{scene:Scene}){
+function ProjectedDiagonal({fixed,tip,foot,projected}:{fixed:Point;tip:Point;foot:Point;projected:boolean}){
+ // GC is vertical in this view. A shear about A lowers each point by its distance
+ // along AG, so the drawing represents a projection, not a rigid rotation.
+ const drop=projected?foot[1]-tip[1]:0;
+ const slope=drop/(tip[0]-fixed[0]);
+ const arcPoint=(end:Point)=>{
+  const dx=end[0]-fixed[0],dy=end[1]-fixed[1],length=Math.hypot(dx,dy);
+  return `${fixed[0]+25*dx/length} ${fixed[1]+25*dy/length}`;
+ };
+ return <g stroke={amber} fill={amber}>
+  <path d={`M${arcPoint(tip)} A25 25 0 0 1 ${arcPoint(foot)}`} fill="none" strokeWidth="1.8"
+   className="ma-projection-angle" style={{opacity:projected?1:0,transitionDelay:projected?"400ms":"0ms"}}/>
+  <line x1={fixed[0]} y1={fixed[1]} x2={tip[0]} y2={tip[1]} strokeWidth="2.8"
+   className="ma-grouping-moving" style={{opacity:projected?1:0,transformOrigin:`${fixed[0]}px ${fixed[1]}px`,transform:`matrix(1,${slope},0,1,0,0)`}}/>
+  <circle cx={tip[0]} cy={tip[1]} r="4" className="ma-grouping-moving"
+   style={{opacity:projected?1:0,transform:`translateY(${drop}px)`}}/>
+ </g>;
+}
+function Drawing({scene,projectionStage,reduce}:{scene:Scene;projectionStage?:number;reduce:boolean}){
  // All future points and rings remain in the bounds: a new construction line never shifts the diagram.
  const bounds=[...Object.values(scene.points),...(scene.rings??[]).flatMap(c=>[[c.center[0]-c.radius,c.center[1]-c.radius],[c.center[0]+c.radius,c.center[1]+c.radius]])];
  const xmin=Math.min(...bounds.map(p=>p[0])),xmax=Math.max(...bounds.map(p=>p[0])),ymin=Math.min(...bounds.map(p=>p[1])),ymax=Math.max(...bounds.map(p=>p[1]));
  const scale=Math.min(245/(xmax-xmin||1),175/(ymax-ymin||1)),x=(n:number)=>round(160+(n-(xmin+xmax)/2)*scale),y=(n:number)=>round(120-(n-(ymin+ymax)/2)*scale);
- return <figure style={{margin:"0 auto",width:"100%",maxWidth:320}}>
+ return <figure className="ma-grouping-scene" data-reduce={reduce} style={{margin:"0 auto",width:"100%",maxWidth:320}}>
   <svg viewBox="0 0 320 240" role="img" aria-label={scene.caption} style={{display:"block",width:"100%",height:"auto"}}>
    {scene.faces?.map((face,i)=><polygon key={"f"+i} points={face.names.map(n=>x(scene.points[n][0])+","+y(scene.points[n][1])).join(" ")} fill={face.color} fillOpacity=".09"/>)}
    {scene.rings?.filter(r=>r.visible!==false).map((ring,i)=><circle key={"c"+i} cx={x(ring.center[0])} cy={y(ring.center[1])} r={round(ring.radius*scale)} fill="none" stroke={ring.color??gray} strokeWidth="1.4"/>)}
    {scene.edges.map((e,i)=><line key={"e"+i} x1={x(scene.points[e.a][0])} y1={y(scene.points[e.a][1])} x2={x(scene.points[e.b][0])} y2={y(scene.points[e.b][1])} stroke={e.color} strokeWidth={e.color===gray?"1.4":"2.8"} strokeDasharray={e.dashed?"5 4":undefined}/>)}
+   {projectionStage!==undefined&&<ProjectedDiagonal fixed={[x(scene.points.A[0]),y(scene.points.A[1])]}
+    tip={[x(scene.points.G[0]),y(scene.points.G[1])]} foot={[x(scene.points.C[0]),y(scene.points.C[1])]} projected={projectionStage>0}/>}
    {scene.rights?.map(([o,a,b],i)=>{
     const p=scene.points[o],pa=scene.points[a],pb=scene.points[b],la=Math.hypot(pa[0]-p[0],pa[1]-p[1]),lb=Math.hypot(pb[0]-p[0],pb[1]-p[1]);
     const u=[(pa[0]-p[0])/la*9,-(pa[1]-p[1])/la*9],v=[(pb[0]-p[0])/lb*9,-(pb[1]-p[1])/lb*9],px=x(p[0]),py=y(p[1]);
@@ -154,7 +176,7 @@ function Drawing({scene}:{scene:Scene}){
   </svg>
  </figure>;
 }
-export default function MathASpaceStructure({kind,stage}:{kind:string;stage:number;reduce:boolean}){
+export default function MathASpaceStructure({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  const scene=makeScene(kind.replace(/^ma-space-/,""),stage);
- return scene?<Drawing scene={scene}/>:null;
+ return scene?<Drawing scene={scene} reduce={reduce} projectionStage={kind==="ma-space-projection"?stage:undefined}/>:null;
 }

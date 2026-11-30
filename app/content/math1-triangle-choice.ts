@@ -35,7 +35,7 @@ function ssa(t:typeof ssaCases[number]):Worked{
  const valid=t.candidates.filter(B=>t.A+B<180),angles=valid.map(B=>m`$(B,C)=(${B}^\circ,${180-t.A-B}^\circ)$`).join("、");
  return w(m`三角形 $ABC$ で $A=${t.A}^\circ,a=${t.a},b=${t.b}$。可能な角 $B,C$ の組をすべて求めなさい。`,`${angles}。${valid.length} 通りです。`,t.candidates.length===1?m`正弦定理で $\sin B$ を求めます。値が $1$ なら候補は直角一つで、残る角が正かを調べます。`:m`正弦定理で $\sin B$ を求め、鋭角と鈍角の候補の両方で $A+B<180^\circ$ を調べます。`,[m`$\sin B=\frac{b\sin A}{a}=${t.s}$。`,...t.candidates.map(B=>m`$B=${B}^\circ$ の候補：$C=180^\circ-${t.A}^\circ-${B}^\circ=${180-t.A-B}^\circ$。${t.A+B<180?"残る内角が正なので採用します。":"残る内角が正でないので採用できません。"}`)].join("\n"));
 }
-export const triangleChoice=topic("m1-triangle-choice","定理の選択と三角形の決定",[
+export const triangleChoice=topic("m1-triangle-choice","定理の選択と三角形の決定","条件だけで三角形は一つに決まるだろうか？",[
  m`まず分かっている辺と角を図へ入れます。辺とその対角の一組があれば正弦定理、二辺とはさむ角なら余弦定理、三辺から角を求めるなら余弦定理が使えます。直角や正三角形なら、より簡単な定義・性質も使えます。`,
  m`二辺と一角が分かっていても、その角が二辺にはさまれていなければ、三角形が一つに決まるとは限りません。$\sin B$ を計算してから、$B$ の候補と $A+B<180^\circ$ を調べます。`,
  m`例えば $A=30^\circ,a=1,b=\sqrt2$ なら $\sin B=\frac{\sqrt2}{2}$。$B=45^\circ,135^\circ$ のどちらも角の和が $180^\circ$ 未満なので、二つの三角形ができます。見た目で鋭角だけを選んではいけません。`,

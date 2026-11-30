@@ -10,11 +10,11 @@ export type Bank={lesson:Lesson;exercises:Exercise[];skills:Skill[]};
 export function addRepairExample(banks:Bank[],slug:string,family:string,example:Q){
  const help=banks.find(b=>b.lesson.slug===slug)?.lesson.supplements.find(h=>h.id===family);
  if(!help)throw Error("Missing repair example "+slug+family);
- if(slug.startsWith("mb-")){
+ if(!slug.startsWith("ma-")){
   (help.additionalExamples??=[]).push({title:example.prompt,text:workedText(example.working,example.answer)});
- }else if(slug.startsWith("ma-")){
+ }else{
   (help.additionalExamples??=[]).push({title:"別の条件でも確かめる",text:workedText(example.prompt,example.working,example.answer)});
- }else help.text+="\n別の条件でも確かめる\n"+example.prompt+"\n"+workedText(example.working,example.answer);
+ }
 }
 export function topic(chapter:string,slug:string,title:string,description:string,introduction:string[],rule:string,skills:Skill[],prep:Skill[],section:string):Bank{
  const exercises:Exercise[]=[];

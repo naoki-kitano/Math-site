@@ -14,7 +14,7 @@ const domains:Worked[]=[
  [m`$\sqrt{-1}$ は実数として定義されますか。理由も述べなさい。`,"定義されません。実数の二乗は負にならないからです。","実数の範囲で考えます。",m`$r^2=-1$ を満たす実数 $r$ はありません。`],
  [m`$\sqrt{9}$ は実数として定義されますか。値も答えなさい。`,m`定義され、値は $3$。`,"根号の中は非負です。",m`$9\ge0$、$3^2=9$、$3\ge0$ より $\sqrt9=3$。`],
 ];
-export const rootMeaning=topic("m1-square-roots","平方根と根号の意味",[
+export const rootMeaning=topic("m1-square-roots","平方根と根号の意味","二乗して同じ数になる値は、いくつあるだろう？",[
  m`二乗すると $a$ になる数を $a$ の平方根といいます。実数の範囲で考えると、$a>0$ のとき正負二つ、$a=0$ のとき $0$ だけ、$a<0$ のとき存在しません。`,
  m`$a\ge0$ のとき、非負の平方根だけを $\sqrt a$ と書きます。$9$ の平方根は $3,-3$ ですが、$\sqrt9$ は $3$ です。根号そのものに正負両方の意味はありません。`,
  m`$\sqrt{(-3)^2}=\sqrt9=3$。二乗と根号を外して単に $-3$ としてはいけません。根号の値は非負だからです。一般に $\sqrt{x^2}$ は $x$ の符号を除いた大きさで、後の絶対値のページで $|x|$ と表します。`,
@@ -36,7 +36,7 @@ const products:Worked[]=[
  w(m`\frac{\sqrt{18}}{\sqrt2}`,"3","分母が正であることを確かめます。",m`\sqrt{\frac{18}2}=\sqrt9=3`),
 ];
 const sumInvalid:Worked=[m`$\sqrt{9+16}=\sqrt9+\sqrt{16}$ は正しいですか。両辺を計算して確かめなさい。`,m`正しくありません。左辺は $5$、右辺は $7$。`,"和の根号を項ごとに外さず、両辺を別々に計算します。",m`$\sqrt{25}=5$ に対し、$3+4=7$。積についての規則は和には使えません。`];
-export const radicals=topic("m1-radical-calculation","根号の整理と四則計算",[
+export const radicals=topic("m1-radical-calculation","根号の整理と四則計算","根号の中から平方数を取り出して、同じ根号を探そう。",[
  m`$a,b\ge0$ のとき $\sqrt a\sqrt b=\sqrt{ab}$。左辺は非負で、その二乗が $ab$ になるからです。割り算では $b>0$ のとき $\dfrac{\sqrt a}{\sqrt b}=\sqrt{\dfrac ab}$ です。分母をゼロにはできません。`,
  m`$\sqrt{12}=\sqrt{4\cdot3}=2\sqrt3$ のように、根号の中の平方数を外へ出します。$\sqrt{12}+\sqrt{27}=2\sqrt3+3\sqrt3=5\sqrt3$。同じ根号になったら係数を足せます。`,
  m`$\sqrt2+\sqrt3$ は同じ根号でないので、そのままです。$\sqrt{a+b}=\sqrt a+\sqrt b$ という規則はありません。例えば $\sqrt{9+16}=5$ と $3+4=7$ は異なります。`,
@@ -61,7 +61,7 @@ function conjugate(a:number,d:number,s:number):Worked {
  const answer=base===1?conj:m`\frac{${conj}}{${base}}`;
  return [t(m`\frac1{${denom}}`)+" の分母を有理化しなさい。",t(answer)+"。","根号の項の符号を反対にした式を、分子と分母の両方に掛けます。",t(m`\frac1{${denom}}=\frac{${conj}}{(${denom})(${conj})}=\frac{${conj}}{${a*a}-${d}}=${answer}`)+m`。二つの因数の積は ${t(m`${base}\ne0`)} なので、元の分母と掛ける式はどちらも$0$ ではありません。`];
 }
-export const rationalizing=topic("m1-rationalizing","分母の有理化",[
+export const rationalizing=topic("m1-rationalizing","分母の有理化","分母の根号を消すには、分子と分母に何を掛ければよいだろう？",[
  m`分母にある根号をなくす変形を有理化といいます。分数の値を保つには、分子と分母に$0$ でない同じ数を掛けます。$\dfrac1{\sqrt2}=\dfrac{\sqrt2}{2}$ です。分母だけに掛けると値が変わります。`,
  m`二項の分母では和と差の積を使います。$(a+b)(a-b)=a^2-b^2$ なので、$2+\sqrt3$ には $2-\sqrt3$ を掛けます。積は $4-3=1$ です。`,
  m`元の分母も、掛ける式もゼロでないことが必要です。ここで使う $a\pm\sqrt d$ は、$a^2-d\ne0$ なのでどちらもゼロではありません。有理化後は係数の約分も確かめます。`,
@@ -97,14 +97,14 @@ addPair(radicals,"unlike-roots","異なる根号はまとめない","根号を�
 ]);
 // Applicability of a new root rule belongs after its explanation, not in readiness.
 radicals.exercises.find(e=>e.id.endsWith("-sum-invalid-1-v1"))!.stage="practice";
-const squareBank=topic("m1-radical-calculation","",[],"",[],[prepSquare]);
+const squareBank=topic("m1-radical-calculation","","",[],"",[],[prepSquare]);
 radicals.exercises.push(...squareBank.exercises);
 radicals.lesson.supplements.push(...squareBank.lesson.supplements);
 
 function absolute(a:number,b:number):Worked{return w(m`|${a}-${b<0?m`(${b})`:b}|`,String(Math.abs(a-b)),"まず絶対値の中を計算し、原点からの距離に直します。",m`|${a}-${b<0?m`(${b})`:b}|=|${a-b}|=${Math.abs(a-b)}`)}
 function distance(a:number,r:number):Worked{return [t(m`|x${a<0?m`+${-a}`:m`-${a}`}|=${r}`)+" を満たす実数をすべて求めなさい。",t(r===0?m`x=${a}`:m`x=${a-r},\ ${a+r}`)+"。",m`数直線で ${t(String(a))} から距離 ${t(String(r))} の点を探します。`,r===0?m`距離がゼロなので ${t(m`x=${a}`)} だけです。`:m`中心 ${t(String(a))} から左右へ ${t(String(r))} 進むので、${t(m`${a}-${r}=${a-r}`)} と ${t(m`${a}+${r}=${a+r}`)}。両方を元の式に入れると距離は ${t(String(r))} です。`]}
 function interval(a:number,r:number,closed:boolean):Worked {const rel=closed?"\\le":"<";return [t(m`|x${a<0?m`+${-a}`:m`-${a}`}|${rel}${r}`)+" を満たす範囲を求めなさい。",t(m`${a-r}${rel} x${rel}${a+r}`)+"。",m`中心 ${t(String(a))} から距離 ${t(String(r))} ${closed?"以下":"未満"}の点を数直線で考えます。`,m`中心 ${t(String(a))} から左右へ ${t(String(r))} の境界は ${t(m`${a}-${r}=${a-r}`)} と ${t(m`${a}+${r}=${a+r}`)}。距離がちょうど ${t(String(r))} の両端は${closed?"含みます":"含みません"}。`]}
-export const absoluteValues=topic("m1-absolute-distance","絶対値と数直線上の距離",[
+export const absoluteValues=topic("m1-absolute-distance","絶対値と数直線上の距離","絶対値の式を、数直線上の二点の距離として読もう。",[
  m`実数 $a$ の絶対値 $|a|$ は、数直線上で原点から $a$ までの距離です。$|3|=3$、$|-3|=3$、$|0|=0$。距離なので負にはなりません。`,
  m`$a\ge0$ なら $|a|=a$、$a<0$ なら $|a|=-a$。負の数の符号を反対にすると非負になるからです。$\sqrt{x^2}=|x|$ も、二乗が $x^2$ になる非負の値を選んでいると分かります。`,
  m`二点 $a,b$ の距離は $|a-b|$。$|x-2|=3$ は $2$ から距離 $3$ の点を探すので、$x=-1,5$。$|x-2|<3$ はその両端より内側、$-1<x<5$ です。ここでは距離から直接読み、不等式の式変形は後で学びます。`,

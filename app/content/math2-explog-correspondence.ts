@@ -30,11 +30,11 @@ export const math2ExplogCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'logarithmic-graph':{
-  title:'同じ真数になる位置を追う',goal:m`$y=\log_{\frac12}(x-2)$ が右へ移る理由を確かめます。`,check:m`移動後の関数では、真数は $x-2>0$、つまり $x>2$ です。`,
+  title:'同じ高さの点を追う',goal:m`真数が同じ点は、移動しても高さが変わりません。`,check:'',
   steps:[
-   {label:'真数を一つ決める',text:m`$y=\log_{\frac12}(x-2)$ を考えます。元の $y=\log_{\frac12}x$ は、真数が $1$ のとき高さが $0$。点 $(1,0)$ を通ります。`,formulas:[m`\log_{\frac12}1=0`]},
-   {label:'同じ高さになるx',text:m`移動後も真数を $1$ にすれば、高さは $0$ のままです。$x-2=1$ を解くと $x=3$ になります。`,formulas:[],diagram:{kind:'m2-explog-shift',stage:0}},
-   {label:'境界も同じだけ移る',text:m`真数が $0$ に近づく境界は $x=2$。点も漸近線も右へ $2$ 移り、底が $1$ 未満なので減少する形は変わりません。`,formulas:[],diagram:{kind:'m2-explog-shift',stage:1}}
+   {label:'移動前の点',text:m`真数が $1$ なら対数は $0$。元の曲線は $(1,0)$ を通ります。`,formulas:[],diagram:{kind:'m2-explog-shift',stage:0,animated:true}},
+   {label:'同じ高さになる点',text:m`真数を $x-2$ にすると、$x-2=1$ となるのは $x=3$。高さ $0$ の点が右へ $2$ 移ります。`,formulas:[],diagram:{kind:'m2-explog-shift',stage:1,animated:true}},
+   {label:'動ける範囲',text:m`どの高さの点も右へ $2$ 移ります。漸近線は $x=2$、真数が正になる範囲はその右側の $x>2$ です。`,formulas:[],diagram:{kind:'m2-explog-shift',stage:2,animated:true}}
   ]
  },
  'logarithmic-equations':{

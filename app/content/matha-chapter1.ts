@@ -165,7 +165,7 @@ for(const s of source.skills){
 }
 export const mathACheckLesson:Lesson={slug,title:"場合の数の章末確認",subject:"数学A",chapter:"場合の数",section:"章末確認",description:"何を一通りと数えるかを決め、条件に合う方法で数えます。",basicsTitle:"数える対象と条件を確かめる",
  introduction:["同じ人や物でも、順番・役割・席番号が変われば別に数える場合があります。何を一通りとするかを決めます。","重ならない場合に分けた個数は足します。選択を続けるときは、どの選択にも同じ数の候補が続くことを確かめて掛けます。同じ結果を何度も数えたときは、その重複を除きます。"],
- rule:"順序を区別するか、何回ずつ同じ結果を数えるかで、式が決まります。",guidedAfterExamples:true,
+ rule:"入れ替えても同じ結果なら、一つの結果を何回ずつ数えたかで割ります。",guidedAfterExamples:true,
  examples:source.lesson.examples.map((e,i)=>({...e,id:`example-${i+1}`,guidedIds:[`${slug}-${source.skills[i].id}-guided-v1`]})),practiceGroups,supplements};
 export const mathAChapter1Lessons=[...mathACountingTopics.map(t=>t.lesson),mathACheckLesson];
 export const mathAChapter1Exercises=[...mathACountingTopics.flatMap(t=>t.exercises),...mathACheckExercises];

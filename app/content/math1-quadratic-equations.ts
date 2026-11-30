@@ -15,7 +15,7 @@ function squareSolve(h:number,c:number):Worked{
 }
 const zeroProduct=(p:number,q:number):Worked=>w(m`$${linearFactor(p)}${linearFactor(q)}=0$ から、それぞれの因数について成り立つ条件を書きなさい。`,m`$x${p===0?"":signed(-p)}=0$ または $x${q===0?"":signed(-q)}=0$。`,"両方がゼロとは限りません。少なくとも一方がゼロです。","二つともゼロでなければ積もゼロではないため、少なくとも一方がゼロです。");
 const zeroPrep:Skill={id:"zero-product",title:"積がゼロになる条件",why:"少なくとも一方がゼロという、またはの条件に分けます。",sample:zeroProduct(1,-2),items:[zeroProduct(2,-3),zeroProduct(0,4),zeroProduct(-1,3)]};
-export const factorEquation=topic("m1-quadratic-factor-equation","因数分解・平方根と二次方程式",[
+export const factorEquation=topic("m1-quadratic-factor-equation","因数分解・平方根と二次方程式","積が $0$ になる条件と、二乗して同じ値になる数を調べよう。",[
  m`二次方程式は $ax^2+bx+c=0$（$a\ne0$）の形に整理できる方程式です。ここでは実数の解をすべて求めます。`,
  m`積 $AB=0$ なら $A=0$ または $B=0$。例えば $(x-2)(x+3)=0$ なら $x=2,-3$。積がゼロでない場合には同じ分け方はできません。`,
  m`$x^2=9$ の解は $x=\pm3$。記号 $\sqrt9$ 自体は正の平方根 $3$ ですが、方程式の解は負の平方根も含みます。`,
@@ -53,7 +53,7 @@ function countRoots(a:number,b:number,c:number):Worked{
  const D=b*b-4*a*c,n=D>0?2:D===0?1:0;
  return w(m`$${poly(a,b,c)}=0$ の異なる実数解の個数を判別式で調べなさい。`,m`$${n}$ 個。`,"判別式の正・ゼロ・負だけで個数が分かり、解まで求める必要はありません。",m`$D=(${b})^2-4\cdot(${a})\cdot(${c})=${D}$。${D>0?"正負の平方根から異なる二つの解が得られます。":D===0?m`$\sqrt D=0$ なので、正負どちらも同じ一つの解（重解）です。`:"根号内が負になり、実数解はありません。"}`);
 }
-export const formulaEquation=topic("m1-quadratic-formula","解の公式と実数解の個数",[
+export const formulaEquation=topic("m1-quadratic-formula","解の公式と実数解の個数","平方根の中を見ると、実数解がいくつあるか分かるだろうか？",[
  m`$ax^2+bx+c=0$（$a\ne0$）を $a$ で割って平方完成すると、$(x+\frac b{2a})^2=\frac{b^2-4ac}{4a^2}$。分母 $4a^2$ は正なので、右辺の符号は $b^2-4ac$ で決まります。`,
  m`$D=b^2-4ac\ge0$ のとき、両辺を $4a^2$ 倍して $(2ax+b)^2=D$。よって $2ax+b=\pm\sqrt D$、$x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$ が解の公式です。$a$ が負でも使えます。`,
  m`$D>0$ なら異なる実数解が二つ、$D=0$ なら一つ（重解）、$D<0$ なら実数解はありません。`,
@@ -72,7 +72,7 @@ function interceptCount(a:number,b:number,c:number):Worked{
  const D=b*b-4*a*c,n=D>0?2:D===0?1:0;
  return w(m`$y=${poly(a,b,c)}$ と $x$ 軸の共有点の個数を、判別式で説明しなさい。`,m`$D${D>0?">":D===0?"=":"<"}0$ なので共有点は $${n}$ 個。`,m`$y=0$ の方程式の異なる実数解一つが、一つの共有点に対応します。`,[m`$x$ 軸上では $y=0$。方程式 $${poly(a,b,c)}=0$ の異なる実数解の個数を求めます。`,countRoots(a,b,c)[3],"異なる実数解を横座標、ゼロを縦座標とする点が、一つずつの共有点です。"]);
 }
-export const equationGraph=topic("m1-equation-graph","二次方程式とグラフ",[
+export const equationGraph=topic("m1-equation-graph","二次方程式とグラフ","解を、グラフと $x$ 軸が交わる点の横座標として読もう。",[
  m`$y=f(x)$ と $x$ 軸の共有点では $y=0$。したがって $f(x)=0$ の実数解は、共有点の横座標を表します。方程式の解と点の座標は答えの種類が違います。`,
  m`$y=x^2-x-2$ なら $(x-2)(x+1)=0$ より $x=-1,2$。共有点は $(-1,0),(2,0)$。実数解が二つなら二点で交わり、重解なら一点で接します。実数解がなければ共有点がありません。`,
 ],"方程式の解を横座標として読み、グラフとの対応を確かめます。",[

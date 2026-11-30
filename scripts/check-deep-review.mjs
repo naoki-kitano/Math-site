@@ -3,7 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import filePath from 'node:path';
 import assert from 'node:assert/strict';
-const require=createRequire('C:/Users/naoch/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json');
+const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url);
 const {chromium}=require('playwright');
 const staticMode=process.env.MATHCANVAS_STATIC==='1';
 let server,base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000';
@@ -22,7 +22,7 @@ if(staticMode){
 }
 const {loadContent}=await import('./content-module.mjs');
 const {prerequisiteById}=await loadContent('prerequisite-checks');
-const browser=await chromium.launch({channel:'msedge',headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.MATHCANVAS_CHROMIUM?{executablePath:process.env.MATHCANVAS_CHROMIUM}:{})});
 const key='mathcanvas.math2.progress.v1',origin='m3-sequence-radical-limit-reciprocal-1-v1',variant='m3-sequence-radical-limit-reciprocal-3-v1';
 const url=slug=>base+'/learn/'+slug+(staticMode?'.html':'');
 const report=[];
@@ -35,7 +35,7 @@ try{
   page.on('requestfailed',r=>console.error('request failed:',r.url(),r.failure()));
   page.on('response',r=>{if(r.status()>=400)console.error('HTTP:',r.status(),r.url());});
   const records=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{"attempts":[]}').attempts,key);
-  const go=async path=>{const response=await page.goto(path,{waitUntil:'networkidle'});assert.equal(response?.status(),200,path);};
+  const go=async path=>{const response=await page.goto(path,{waitUntil:'domcontentloaded'});assert.equal(response?.status(),200,path);};
   const inspect=async()=>{
    await page.evaluate(()=>document.fonts.ready);
    // Numeric-only repairs need not use KaTeX_Math. Still verify that the bundled
@@ -84,19 +84,19 @@ try{
   await current().getByRole('button',{name:'先に必要なところを確かめる',exact:true}).click();
   await answer(null);await inspect();
   assert.ok((await records()).every(a=>a.outcome==='seen'));
-  await current().locator('.review-recommendation a').click();await page.waitForLoadState('networkidle');
+  await current().locator('.review-recommendation a').click();await page.waitForLoadState('domcontentloaded');
   assert.match(page.url(),/jr-signed-product/);
   assert.equal(new URL(page.url()).searchParams.get('from'),origin);
   assert.equal(new URL(page.url()).searchParams.get('trail'),'conjugate,conjugate-product,expand-product,expand,signed-product');
   await page.locator('#targeted-review .repair-card').waitFor();
   assert.equal(await page.locator('#targeted-review .question').count(),0);
   assert.match(await page.locator('#targeted-review .repair-exercise').innerText(),/計算しなさい/);
-  await page.reload({waitUntil:'networkidle'});await inspect();
+  await page.reload({waitUntil:'domcontentloaded'});await inspect();
   await page.locator('#targeted-review').screenshot({path:`outputs/prerequisites/junior-return-${staticMode?'static':'dev'}-${width}.png`,style:'.topbar{visibility:hidden!important}'});
-  await page.locator('#targeted-review').getByRole('link',{name:/ひとつ前へ：/}).click();await page.waitForLoadState('networkidle');
+  await page.locator('#targeted-review').getByRole('link',{name:/ひとつ前へ：/}).click();await page.waitForLoadState('domcontentloaded');
   assert.match(page.url(),/jr-like-terms/);
   assert.equal(new URL(page.url()).searchParams.get('trail'),'conjugate,conjugate-product,expand-product,expand');
-  await page.getByRole('link',{name:'元の問題に戻る',exact:true}).click();await page.waitForLoadState('networkidle');
+  await page.getByRole('link',{name:'元の問題に戻る',exact:true}).click();await page.waitForLoadState('domcontentloaded');
   assert.equal(await question().getAttribute('data-question-id'),origin);
 
   // Correct probes and merely viewing a worked repair never create independent success.
@@ -109,7 +109,7 @@ try{
   await inspect();
   await guide().screenshot({path:`outputs/prerequisites/limit-working-${staticMode?'static':'dev'}-${width}.png`,style:'.topbar{visibility:hidden!important}'});
   await guide().getByRole('button',{name:'閉じる',exact:true}).click();
-  await question().getByRole('button',{name:'解き終えたので照合する',exact:true}).click();
+  await question().getByRole('button',{name:'答え合わせ',exact:true}).click();
   if(await question().getByText('解説をまとめて読む',{exact:true}).count())await question().getByText('解説をまとめて読む',{exact:true}).click();
   await question().getByRole('button',{name:'説明を使って解けた',exact:true}).click();
   assert.ok((await records()).some(a=>a.outcome==='assisted'));assert.ok((await records()).every(a=>a.outcome!=='independent'));
@@ -118,13 +118,13 @@ try{
   await question().getByRole('button',{name:'復習するところを探す',exact:true}).click();
   await current().locator('.option').nth(0).click();await answer(null);
   assert.equal(await current().getByText('この確認はできました',{exact:true}).count(),0);
-  await current().locator('.review-recommendation a').click();await page.waitForLoadState('networkidle');
+  await current().locator('.review-recommendation a').click();await page.waitForLoadState('domcontentloaded');
   assert.match(page.url(),/m1-rationalizing/);
   await page.locator('#targeted-review .question').waitFor();
   assert.match(await page.locator('#targeted-review .question').getAttribute('data-question-id'),/^m1-rationalizing-conjugate-/);
   assert.equal(new URL(page.url()).searchParams.get('fromReview'),origin);
   await inspect();
-  await page.locator('#targeted-review').getByRole('link',{name:'同じ問題を解き直す',exact:true}).click();await page.waitForLoadState('networkidle');
+  await page.locator('#targeted-review').getByRole('link',{name:'同じ問題を解き直す',exact:true}).click();await page.waitForLoadState('domcontentloaded');
   assert.equal(await question().getAttribute('data-question-id'),variant);
   assert.equal(new URL(page.url()).searchParams.get('reviewOf'),origin);
   for(const trail of ['conjugate,conjugate','conjugate,log','unknown']){

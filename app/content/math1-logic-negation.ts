@@ -37,7 +37,7 @@ const negateQuantifier=(c:typeof quantifiedNegations[number]):Worked=>{
  const answer=c.all?`ある${c.domain} ${math(c.v)} が存在して ${math(c.negative)}`:`すべての${c.domain} ${math(c.v)} について ${math(c.negative)}`;
  return w(`「${original}」の否定を書きなさい。真偽の判定ではなく、文の書き換えを答えます。`,answer+"。",c.all?"全部が満たすことの否定は、満たさないものが一つでもあることです。":"一つでもあることの否定は、一つもないことです。",`${c.all?"すべてを「ある」に":"あるを「すべて」に"}変え、条件 ${math(c.predicate)} を ${math(c.negative)} に否定します。数の範囲は${c.domain}のままです。`);
 };
-export const negation=logicTopic("m1-condition-negation","条件の否定",[
+export const negation=logicTopic("m1-condition-negation","条件の否定","ある条件を満たさないのは、どんな場合だろう？",[
  m`条件 $p$ の否定は「$p$ でない」という条件です。実数 $x$ について $x>2$ の否定は $x\le2$。$x<2$ とすると $x=2$ が抜けるので誤りです。元の条件と否定は、考えている範囲を重なりなく全部に分けます。`,
  m`「$p$ かつ $q$」でないとは、少なくとも一方が成り立たないこと。「$p$ または $q$」でないとは、両方とも成り立たないことです。例えば「$x>0$ かつ $y>0$」の否定は「$x\le0$ または $y\le0$」。`,
  m`「すべての数が条件を満たす」の否定は「条件を満たさない数がある」です。「ある数が条件を満たす」の否定は「すべての数が条件を満たさない」です。ここで「ある」は少なくとも一つ存在する意味です。`,
@@ -66,7 +66,7 @@ function equivalent(original:boolean,reverse:boolean,ask:"contra"|"inverse"):Wor
  const pair=ask==='contra'?m`$p\Rightarrow q$ と $\neg q\Rightarrow\neg p$`:m`$q\Rightarrow p$ と $\neg p\Rightarrow\neg q$`;
  return w(m`命題 $p\Rightarrow q$ は${original?"真":"偽"}、逆 $q\Rightarrow p$ は${reverse?"真":"偽"}です。${target}の真偽と、その根拠を答えなさい。`,`${target}は${result?"真":"偽"}です。${ask==="contra"?"元の命題と対偶":"逆と裏"}の真偽は一致するからです。`,`${ask==="contra"?"対偶は元の命題":"裏は逆"}と組にして考えます。`,`${pair} は互いに対偶なので、真偽が一致します。`);
 }
-export const contrapositive=logicTopic("m1-converse-contrapositive","逆・裏・対偶",[
+export const contrapositive=logicTopic("m1-converse-contrapositive","逆・裏・対偶","仮定と結論の順序と、それぞれの否定を追おう。",[
  m`命題 $p\Rightarrow q$ に対し、逆は $q\Rightarrow p$、裏は $\neg p\Rightarrow\neg q$、対偶は $\neg q\Rightarrow\neg p$ です。$\neg p$ は $p$ の否定を表します。対偶では順序の交換と否定の両方が必要です。`,
  m`元の命題と対偶の真偽は必ず一致します。元の命題が偽になるのは「$p$ が真で $q$ が偽」の場合です。対偶が偽になるのも「$q$ が偽で $p$ が真」の場合です。偽になる場合が同じなので、真偽が一致します。`,
  m`逆と裏も互いに対偶なので真偽が一致します。ただし元の命題と逆の真偽は一般には一致しません。「$x=2$ ならば $x^2=4$」は真ですが、逆は $x=-2$ が反例です。`,

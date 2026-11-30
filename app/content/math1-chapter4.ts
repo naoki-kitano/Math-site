@@ -78,6 +78,6 @@ const examples=[{bank:triangleChoice,index:0},{bank:trigApplicationTopics[2],ind
  const e=bank.lesson.examples[index],q=bank.exercises.find(q=>q.id===e.guidedIds[0])!;
  return {...e,id:`example-${n+1}`,guidedIds:[copy(q,"guided",String(n+1))]};
 });
-export const math1TrigCheckLesson:Lesson={slug,title:"図形と計量の章末確認",chapter:"図形と計量",subject:"数学I",section:"章末確認",basicsTitle:"角・辺・図を結び付ける",description:"分かっている量を図へ写し、必要な比や定理を選ぼう。",introduction:["角に着目して、向かいの辺とはさむ二辺を区別します。角の範囲が変われば、三角比の符号や角の候補も変わります。","求めるものが辺・角・面積のどれかを確かめ、使える条件から方法を選びます。最後に三角形の成立、角の全候補、長さや面積の単位を確かめます。"],rule:"図と条件を対応させ、答えを元の問いに戻して確認します。",examples,guidedAfterExamples:true,supplements,practiceGroups:groups};
+export const math1TrigCheckLesson:Lesson={slug,title:"図形と計量の章末確認",chapter:"図形と計量",subject:"数学I",section:"章末確認",basicsTitle:"角・辺・図を結び付ける",description:"辺と角のどの組が分かれば、求めたい量に届くだろう？",introduction:["角に着目して、向かいの辺とはさむ二辺を区別します。角の範囲が変われば、三角比の符号や角の候補も変わります。","求めるものが辺・角・面積のどれかを確かめ、使える条件から方法を選びます。最後に三角形の成立、角の全候補、長さや面積の単位を確かめます。"],rule:"図と条件を対応させ、答えを元の問いに戻して確認します。",examples,guidedAfterExamples:true,supplements,practiceGroups:groups};
 export const math1Chapter4Lessons=[...math1Chapter4Topics.map(t=>t.lesson),math1TrigCheckLesson];
 export const math1Chapter4Exercises=[...math1Chapter4Topics.flatMap(t=>t.exercises),...math1TrigCheckExercises];

@@ -94,7 +94,7 @@ const examples=[truth,direct].map((d,i)=>{
  return {...e,id:`example-${i+1}`,guidedIds:[copy(q,"guided",String(i+1))]};
 });
 export const math1LogicCheckLesson:Lesson={
- slug,title:"集合と命題の章末確認",subject:"数学I",chapter:"集合と命題",section:"章末確認",description:"範囲・向き・否定を確かめ、根拠とともに答えよう。",basicsTitle:"仮定と結論を読み分ける",
+ slug,title:"集合と命題の章末確認",subject:"数学I",chapter:"集合と命題",section:"章末確認",description:"条件の向きから、証明に使える仮定を読み取ろう。",basicsTitle:"仮定と結論を読み分ける",
  introduction:["集合では全体集合と要素を確かめます。条件の関係は、出発する条件を満たすすべての場合を考えます。反例は仮定を満たし、結論を満たさないことを両方示します。","必要・十分は二つの向き、否定は境界とかつ・または、すべて・あるを確認します。証明では文字の範囲と使った理由を残し、最後に何がいえたかを書きます。"],
  rule:"何を仮定し、何を示すかを先に書き分けます。",guidedAfterExamples:true,examples,supplements,practiceGroups:groups,warmupIds:[],
 };

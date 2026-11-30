@@ -3,7 +3,7 @@ const m=String.raw;
 
 export const collecting=defineMathOneLesson({
   slug:"m1-like-terms",title:"同類項と括弧の計算",basicsTitle:"文字の部分が同じ項をまとめる",
-  description:"括弧を外し、同じ文字の部分を見つけよう。",
+  description:"文字とその指数が同じ項を集めよう。",
   introduction:[
     m`$3x+2x$ は $x$ が三つと二つあるので $(3+2)x=5x$ です。文字の部分が同じ項を同類項といい、係数を足し引きしてまとめられます。$x$ と $x^2$ は同類項ではありません。`,
     m`足し算と掛け算は別です。$x+x=2x$ は二つの和、$x\cdot x=x^2$ は二つの積。$2x+3x=5x$ に対して $(2x)(3x)=6x^2$ となります。`,
@@ -22,7 +22,7 @@ export const collecting=defineMathOneLesson({
     ]},
   ],
   supplements:[
-    {id:"signed",title:"符号の違う数の足し算",text:m`正と負を同じ個数ずつ組にするとゼロになります。大きい側から小さい側の大きさを引き、残った側の符号を付けます。$-3+5$ は正の側が $2$ 残ります。`,tex:m`-3+5=2`,check:m`$-7+2$ は？`,answer:m`負の側が $7-2=5$ 残るので $-5$。`},
+    {id:"signed",title:"符号の違う数の足し算",text:m`大きさが等しく符号が反対の二数の和は $0$ です。$5=3+2$ と分けると、$-3$ と $3$ が打ち消し合い、$2$ が残ります。`,tex:m`-3+5=2`,check:m`$-7+2$ は？`,answer:m`負の側が $7-2=5$ 残るので $-5$。`},
     {id:"subtract-negative",title:"負の数を引く",text:m`ある数を引くことは、その符号を反対にした数を足すことです。負の数を引くと、正の数を足す形になります。`,tex:m`2-(-4)=2+4=6`,check:m`$-3-(-5)$ は？`,answer:m`$-3+5=2$。引く数 $-5$ を $+5$ に変えて足します。`},
     {id:"identify",title:"同類項を見つける",text:m`係数を除いた文字の部分を比べます。指数も含めて一致する必要があります。掛け算の順序は変えて構いません。`,tex:m`xy=yx`,check:m`$2x,-3x,x^2$ の同類項の組は？`,answer:m`$2x$ と $-3x$。文字の部分が同じ $x$ です。`},
     {id:"collect",title:"係数だけをまとめる",text:m`文字の部分を残して係数を計算します。係数がゼロになった項は消えます。`,tex:m`5x-2x=(5-2)x=3x`,check:m`$4x^2+x-x^2$ は？`,answer:m`$(4-1)x^2+x=3x^2+x$。`},
@@ -53,7 +53,7 @@ export const collecting=defineMathOneLesson({
   review:[
     q("v-signed-a","signed",m`$-6+4$ を計算しなさい。`,m`$-2$。`,m`負の側と正の側の大きさを比べます。`,m`負の側が $6-4=2$ 大きいので $-2$。`),
     q("v-signed-b","subtract-negative",m`$3-(-5)$ を計算しなさい。`,m`$8$。`,m`負の数を引くことを足し算に直します。`,m`$3+5=8$。`),
-    q("v-signed-c","signed",m`$-2+9$ を計算しなさい。`,m`$7$。`,m`正の側がどれだけ残るか考えます。`,m`正と負を $2$ 個ずつ組にするとゼロになり、正の $9-2=7$ が残ります。`),
+    q("v-signed-c","signed",m`$-2+9$ を計算しなさい。`,m`$7$。`,m`正の側がどれだけ残るか考えます。`,m`$9=2+7$ なので、$-2+9=(-2+2)+7=7$。`),
     q("v-subtract-negative","subtract-negative",m`$-4-(-6)$ を計算しなさい。`,m`$2$。`,m`引く数 $-6$ の符号を変えて足します。`,m`$-4-(-6)=-4+6=2$。`),
     q("v-identify-a","identify",m`$x^2,3x,-2x^2$ の同類項の組と理由を答えなさい。`,m`$x^2$ と $-2x^2$。文字の部分が $x^2$ で一致します。`,m`指数まで確かめます。`,m`$3x$ は文字の部分が $x$ なので異なります。`),
     q("v-identify-b","identify",m`$ab,2ba,a^2b$ の同類項の組と理由を答えなさい。`,m`$ab$ と $2ba$。$ba=ab$ だからです。`,m`文字を同じ順序に並べます。`,m`$2ba=2ab$。$a^2b$ は $a$ の指数が異なります。`),
@@ -64,7 +64,7 @@ export const collecting=defineMathOneLesson({
 
 export const terms=defineMathOneLesson({
   slug:"m1-terms-degree",title:"項・係数・次数",basicsTitle:"符号を含めて、式を項に分ける",
-  description:"着目する文字を確かめて、式の構造を読もう。",
+  description:"一つの文字に着目すると、どこまでが係数だろう？",
   introduction:[
     m`数や文字の積で表される式を単項式といいます。$-3x^2$ の数の部分 $-3$ が係数、文字の指数 $2$ が次数です。$-x$ の係数は $-1$。省かれた $1$ と負号を忘れないようにします。`,
     m`単項式の和として表される式を多項式といい、それぞれの単項式を項といいます。$2x^2-3x+5=2x^2+(-3x)+5$ なので、項は $2x^2,-3x,5$。文字を含まない項 $5$ が定数項です。`,

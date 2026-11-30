@@ -13,10 +13,13 @@ export function poly(a:number,b:number,c:number){
 }
 export const vertexForm=(a:number,h:number,k:number)=>`${a===1?"":a===-1?"-":num(a)}${h===0?"x^2":`(x${signed(-h)})^2`}${k===0?"":signed(k)}`;
 export const value=(a:number,b:number,c:number,x:number)=>a*x*x+b*x+c;
-export function quadraticTopic(slug:string,title:string,intro:string[],rule:string,skills:Skill[],prep:Skill[]){
- const bank=topic(slug,title,intro,rule,skills,prep);bank.lesson.chapter="二次関数";
+export function quadraticTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep:Skill[]){
+ const bank=topic(slug,title,description,intro,rule,skills,prep);bank.lesson.chapter="二次関数";
  // Practice renders the answer separately; do not repeat it as a second step.
- bank.exercises.forEach(e=>{e.steps=e.steps.slice(0,1);});
+ bank.exercises.forEach(e=>{
+  e.steps=e.steps.slice(0,1);
+  if(['signed-square','linear-substitution','evaluate','combine-values'].includes(e.family))e.answerInSteps=true;
+ });
  return bank;
 }
 export function addRepairExamples(bank:ReturnType<typeof quadraticTopic>,family:string,keys:string[]){

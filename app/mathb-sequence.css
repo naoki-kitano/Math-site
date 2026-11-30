@@ -1,5 +1,5 @@
 .mb-seq-scene {max-width: 28rem; margin: .3rem auto; text-align: center}
-.mb-seq-scene svg {display: block; max-width: 100%; margin: auto}
+.mb-seq-scene svg:not(:where(.katex *)) {display: block; max-width: 100%; margin: auto}
 .mb-seq-scene .mb-seq-pairs {width: 9.75rem}
 .mb-seq-scene .mb-seq-shell {width: 16rem}
 .mb-seq-scene .mb-seq-fixed {width: 15.5rem}

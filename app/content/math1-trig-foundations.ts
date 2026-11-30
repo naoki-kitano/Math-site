@@ -7,7 +7,7 @@ function sideRoles(vertices:string,right:number,focus:number):Worked{
 function pythagoras(a:number,b:number,c:number,missing:"hyp"|"leg"):Worked{
  return w(missing==="hyp"?m`直角三角形の斜辺でない二辺が $${a},${b}$ です。斜辺の長さ $x$ を求めなさい。`:m`直角三角形の斜辺が $${c}$、他の一辺が $${a}$ です。残る辺の長さ $x$ を求めなさい。`,m`$x=${missing==="hyp"?c:b}$。`,"斜辺の二乗だけを等式の片側に置きます。",missing==="hyp"?m`三平方の定理より $x^2=${a}^2+${b}^2=${c*c}$。長さは正なので $x=${c}$。`:m`三平方の定理より $${c}^2=${a}^2+x^2$。$x^2=${c*c}-${a*a}=${b*b}$ で、長さは正なので $x=${b}$。`);
 }
-export const rightTriangle=topic("m1-right-triangle","直角三角形と辺の対応",[
+export const rightTriangle=topic("m1-right-triangle","直角三角形と辺の対応","直角と着目する角を手掛かりに、辺の役割を決めよう。",[
  m`直角の向かいの辺を斜辺といいます。図を回転しても斜辺は変わりません。最も上にある辺、斜めに描かれた辺、という決め方はしません。`,
  m`直角でない一つの角に着目すると、残る二辺は「その角の向かい」と「その角に隣り合う辺」に分かれます。隣り合う二辺のうち斜辺でない方を使うので、まず斜辺を確定します。`,
  m`三平方の定理は、斜辺の長さを $c$、他の二辺を $a,b$ として $a^2+b^2=c^2$。直角三角形であることが前提です。斜辺以外を求めるときは、二乗の和ではなく差になります。`,
@@ -28,7 +28,7 @@ $\cos ${focus}=\frac{${adjacent}}{AB}=${ratio(a,h)}$。
 $\tan ${focus}=\frac{${opposite}}{${adjacent}}=${ratio(o,a)}$。`);
 }
 function scaledRatio(o:number,a:number,h:number,k:number):Worked{return w(m`ある鋭角 $\theta$ の向かい・隣・斜辺が $${o},${a},${h}$ の直角三角形を、辺の長さがすべて $${k}$ 倍になるよう拡大します。拡大後の $\sin\theta$ と、それが変わらない理由を答えなさい。`,m`$\sin\theta=${fraction(o,h)}$。向かいと斜辺をともに $${k}$ 倍するので、比は変わりません。`,"長さ自体と長さの比を区別します。",m`拡大後は $\sin\theta=\frac{${o*k}}{${h*k}}=\frac{${k}\cdot${o}}{${k}\cdot${h}}=${fraction(o,h)}$。相似な三角形では同じ角の三角比は等しくなります。`);}
-export const trigMeaning=topic("m1-trig-meaning","三角比の意味",[
+export const trigMeaning=topic("m1-trig-meaning","三角比の意味","三角形の大きさを変えても、同じ角ならどの比が保たれるだろう？",[
  m`ここでは $0^\circ<\theta<90^\circ$。直角三角形で $\sin\theta$（サイン）は「向かいの辺÷斜辺」、$\cos\theta$（コサイン）は「斜辺でない隣の辺÷斜辺」、$\tan\theta$（タンジェント）は「向かいの辺÷斜辺でない隣の辺」です。`,
  m`式では $\sin\theta=\frac{\text{向かい}}{\text{斜辺}}$、$\cos\theta=\frac{\text{隣}}{\text{斜辺}}$、$\tan\theta=\frac{\text{向かい}}{\text{隣}}$。三つとも長さではなく比なので、長さの単位は付きません。`,
  m`同じ鋭角を含む直角三角形は相似です。辺が同じ倍率で伸びるため、対応する辺の比は変わりません。三角比は三角形の大きさではなく角で決まります。`,
@@ -52,7 +52,7 @@ function specialDerived(angle:30|45|60,ratio:"sin"|"cos",scale:number):Worked{
  const hyp=angle===45?m`${scale}\sqrt2`:String(2*scale);
  return w(m`$\theta=${angle}^\circ$ の直角三角形で、向かい・隣・斜辺の長さは順に $${opp},${adj},${hyp}$ です。この長さから $${"\\"+(ratio)}\theta$ を求めなさい。`,m`$${"\\"+(ratio)}\theta=${specialValues[angle][ratio==="sin"?0:1]}$。`,ratio==="sin"?"正弦は、向かいの辺を斜辺で割った比です。":"余弦は、斜辺でない隣の辺を斜辺で割った比です。",m`$${"\\"+(ratio)}\theta=\frac{${ratio==="sin"?opp:adj}}{${hyp}}=${specialValues[angle][ratio==="sin"?0:1]}$。三角形の大きさによらず同じ比です。`);
 }
-export const specialAngles=topic("m1-special-angles","特別な角の三角比",[
+export const specialAngles=topic("m1-special-angles","特別な角の三角比","正三角形や正方形を半分にして、辺の比を作ろう。",[
  m`直角二等辺三角形で、等しい二辺を $1$ とすると斜辺は $\sqrt{1^2+1^2}=\sqrt2$。鋭角は両方 $45^\circ$ なので、$\sin45^\circ=\cos45^\circ=\frac1{\sqrt2}=\frac{\sqrt2}{2}$、$\tan45^\circ=1$ です。`,
  m`一辺 $2$ の正三角形に高さを下ろすと、斜辺 $2$、短い辺 $1$、残る辺 $\sqrt{2^2-1^2}=\sqrt3$ の直角三角形になります。角は $30^\circ,60^\circ,90^\circ$。どちらの角に着目するかで、向かいと隣が入れ替わります。`,
  m`$\sin30^\circ=\frac12,\ \cos30^\circ=\frac{\sqrt3}{2},\ \tan30^\circ=\frac{\sqrt3}{3}$。$\sin60^\circ=\frac{\sqrt3}{2},\ \cos60^\circ=\frac12,\ \tan60^\circ=\sqrt3$。表を忘れたら、二種類の直角三角形から作り直せます。`,
@@ -77,7 +77,7 @@ const sideTasks:SideTask[]=[
  {a:60,known:"2",which:"adj-to-opp",answer:m`2\sqrt3`},{a:45,known:"4",which:"opp-to-hyp",answer:m`4\sqrt2`},
 ];
 function angleFromRatio(a:30|45|60,k:0|1|2):Worked{return w(m`$0^\circ<\theta<90^\circ$ で $${"\\"+(["sin","cos","tan"][k])}\theta=${specialValues[a][k]}$。$\theta$ を求めなさい。`,m`$\theta=${a}^\circ$。`,"鋭角の範囲で、指定された種類の比が一致する角を探します。",m`特別な角の値から $${"\\"+(["sin","cos","tan"][k])}${a}^\circ=${specialValues[a][k]}$。鋭角ではこの値に対応する角は一つなので $\theta=${a}^\circ$。`);}
-export const sidesAndAngles=topic("m1-trig-sides-angles","三角比から辺・角へ",[
+export const sidesAndAngles=topic("m1-trig-sides-angles","三角比から辺・角へ","知っている辺と求めたい辺を、同じ比に入れよう。",[
  m`三角比で長さを求めるときは、先に「分かっている辺」と「求める辺」を含む比を選びます。式を書いてから数を入れると、掛けるのか割るのかを判断できます。`,
  m`例えば $\sin30^\circ=\frac{x}{8}$ なら $x=8\sin30^\circ=4$。一方 $\sin30^\circ=\frac3x$ なら $\frac12=\frac3x$ より $x=6$。同じ正弦でも、未知数の位置が違います。`,
  m`角を求める場合は、比が表のどの角と一致するかを逆に探します。このページでは鋭角に限定します。鈍角まで広げたときに同じ比をもつ角があるかは、後で確かめます。`,

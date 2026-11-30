@@ -2,7 +2,7 @@ import {quadraticTopic as topic,m,w,num,poly,value,substituted,vertexForm,signed
 import {addPair,type Worked} from "./math1-topic";
 const evalAt=(a:number,b:number,c:number,x:number):Worked=>w(m`$f(x)=${poly(a,b,c)}$ のとき $f(${num(x)})$ を求めなさい。`,m`$f(${num(x)})=${num(value(a,b,c,x))}$。`,m`すべての $x$ に同じ $${num(x)}$ を入れます。`,m`$f(${num(x)})=${substituted(a,b,c,x)}=${num(value(a,b,c,x))}$。`);
 const combine=(a:number,b:number,c:number,u:number,v:number):Worked=>w(m`$f(x)=${poly(a,b,c)}$ のとき $f(${u})+f(${v})$ を求めなさい。`,m`$${num(value(a,b,c,u)+value(a,b,c,v))}$。`,m`$f(${u})$ と $f(${v})$ を別々に計算してから足します。`,m`$f(${u})=${num(value(a,b,c,u))}$、$f(${v})=${num(value(a,b,c,v))}$。したがって和は $${num(value(a,b,c,u)+value(a,b,c,v))}$。`);
-export const functionValues=topic("m1-function-values","関数値と代入",[
+export const functionValues=topic("m1-function-values","関数値と代入","一つの入力が、どの出力に対応するか追おう。",[
  m`ある範囲の $x$ の値を一つ決めると、それに対応する $y$ の値がただ一つ決まるとき、$y$ は $x$ の関数といいます。$y=f(x)$ の $f$ は、その対応に付けた名前です。`,
  m`$f(x)=x^2-2x+3$ なら、$f(-1)$ は入力を $-1$ にしたときの値です。$f(-1)=(-1)^2-2(-1)+3=6$。$f(-1)$ は $f$ と $-1$ の掛け算ではありません。`,
  m`同じ入力には一つの出力が必要ですが、違う入力の出力が同じでも構いません。$y=x^2$ では $x=2$ と $x=-2$ のどちらにも $y=4$ が対応します。`,
@@ -18,7 +18,7 @@ addPair(functionValues,"function-uniqueness","同じ入力の出力が一つか"
 
 const membership=(a:number,b:number,c:number,x:number,y:number):Worked=>w(m`点 $(${x},${y})$ が $y=${poly(a,b,c)}$ のグラフ上にあるか、式で確かめなさい。`,value(a,b,c,x)===y?"グラフ上にあります。":"グラフ上にありません。",m`横座標 $${x}$ を右辺へ入れ、縦座標 $${y}$ と一致するか比べます。`,m`右辺は $${substituted(a,b,c,x)}=${num(value(a,b,c,x))}$。縦座標 $${y}$ と${value(a,b,c,x)===y?"一致する":"一致しない"}ので、${value(a,b,c,x)===y?"グラフ上にあります":"グラフ上にありません"}。`);
 const ordinate=(a:number,b:number,c:number,x:number):Worked=>w(m`$y=${poly(a,b,c)}$ のグラフ上で、横座標が $${x}$ の点の座標を求めなさい。`,m`$(${x},${num(value(a,b,c,x))})$。`,"横座標を式へ代入し、得られた縦座標と組にします。",m`$x=${x}$ を代入すると $y=${num(value(a,b,c,x))}$。対応する点は $(x,y)=(${x},${num(value(a,b,c,x))})$ です。`);
-export const graphPoints=topic("m1-graph-points","座標とグラフ上の点",[
+export const graphPoints=topic("m1-graph-points","座標とグラフ上の点","点の横座標を式に入れると、その点の高さになるだろうか？",[
  m`点 $(a,b)$ は、横座標が $a$、縦座標が $b$ の点です。横に $a$、縦に $b$ の位置をとります。`,
  m`関数 $y=f(x)$ のグラフは、対応する入力と出力を組にした点 $(x,f(x))$ の集まりです。入力に許される範囲を定義域といいます。点 $(a,b)$ がグラフ上にあるかは、$a$ が定義域に入り、$b=f(a)$ かを確かめます。`,
  m`例えば $y=x^2+1$ では $x=2$ のとき $y=5$。点 $(2,5)$ はグラフ上ですが、$(2,4)$ はグラフ上ではありません。見た目ではなく代入で判断できます。`,
@@ -41,7 +41,7 @@ function affineRange(a:number,b:number,l:number,r:number,closed=true):Worked{
  const range=a>0?m`${min}\le y${closed?"\\le":"<"}${max}`:m`${min}${closed?"\\le":"<"} y\le${max}`;
  return w(m`$y=${poly(0,a,b)}$ の定義域が $${domain}$ のとき、値域を求めなさい。`,m`$${range}$。`,m`$x$ が増えると $y$ は${a>0?"増え":"減り"}ます。両端の値と、端を含むかを調べます。`,[m`$x=${l}$ では $y=${p}$。${closed?m`$x=${r}$ では $y=${q}$。`:m`$x=${r}$ は含まないため、対応する境界の値 $${q}$ も含みません。`}`,m`一次関数は${a>0?"増加":"減少"}し、二つの端の間の値をすべてとります。小さい値から並べると $${range}$。`]);
 }
-export const domainRange=topic("m1-domain-range","定義域と値域",[
+export const domainRange=topic("m1-domain-range","定義域と値域","使える入力から、実際に届く出力の範囲を読もう。",[
  m`入力 $x$ がとる値全体を定義域、そこから得られる出力 $y$ がとる値全体を値域といいます。式だけでなく、入力をどこまで認めるかも関数の条件です。`,
  m`入力を $-1,0,1$ だけとする $y=x^2$ では、出力は順に $1,0,1$。定義域は $\{-1,0,1\}$、値域は $\{0,1\}$ です。指定した三つの入力の間を埋めてはいけません。`,
  m`実数の範囲 $0\le x\le2$ で $y=x+1$ を考えるなら、入力は区間のすべての実数です。出力も $1\le y\le3$ のすべての実数をとります。点を数個計算しただけで値域が決まるとは限りません。ここでは一次関数が一方向に増えることを使っています。`,
@@ -54,7 +54,7 @@ addPair(domainRange,"open-range","含まない入力端と対応する出力端"
 
 const basicShape=(a:number):Worked=>w(m`$y=${vertexForm(a,0,0)}$ の頂点・軸・開く向きを答え、$x=1,-1$ での点も求めなさい。`,m`頂点 $(0,0)$、軸 $x=0$。${a>0?"上向きに開く（下に凸）":"下向きに開く（上に凸）"}。点は $(1,${num(a)}),(-1,${num(a)})$。`,"二乗は非負で、正負の入力を入れ替えても値が同じです。係数の符号を見ます。",m`$x=0$ で $y=0$。$x^2\ge0$ より $y${a>0?"\\ge":"\\le"}0$。また $a(-x)^2=ax^2$ なので左右対称です。$x=\pm1$ では $y=${num(a)}$。`);
 const width=(a:number,b:number):Worked=>w(m`$y=${vertexForm(a,0,0)}$ と $y=${vertexForm(b,0,0)}$ では、どちらの放物線の開き方が狭いですか。$x=1$ の値を用いて説明しなさい。`,m`$y=${vertexForm(Math.abs(a)>Math.abs(b)?a:b,0,0)}$ の方が狭いです。$x=1$ での値はそれぞれ $${num(a)},${num(b)}$。同じ横座標で $|y|$ が大きい方なので、係数の絶対値が大きい方が狭くなります。`,"係数の符号は開く向き、絶対値は同じ横座標での関数値の絶対値に関わります。",m`$x=1$ のとき $y$ はそれぞれ $${num(a)},${num(b)}$。同じ $|x|$ で $|y|$ が大きい方、すなわち係数の絶対値が大きい方が狭くなります。`);
-export const basicParabola=topic("m1-basic-parabola","放物線の基本形",[
+export const basicParabola=topic("m1-basic-parabola","放物線の基本形","軸から同じだけ離れた二点の高さを比べよう。",[
  m`$y=ax^2$（$a\ne0$）のグラフを放物線といいます。$x$ と $-x$ の関数値が同じなので、直線 $x=0$ を軸として左右対称です。放物線と軸が交わる点 $(0,0)$ を頂点といいます。`,
  m`$a>0$ なら $ax^2\ge0$ なので上向きに開き、これを「下に凸」といいます。$a<0$ なら $ax^2\le0$ なので下向きに開き、「上に凸」といいます。頂点は点、軸は直線です。`,
  m`$|a|$ が大きいと、ゼロでない同じ横座標での $|y|$ が大きく、開き方は狭くなります。$a=0$ では $y=0$ という直線になり、二次関数ではありません。`,
@@ -65,7 +65,7 @@ export const basicParabola=topic("m1-basic-parabola","放物線の基本形",[
 
 function shiftRule(a:number,h:number,k:number):Worked{return w(m`$y=${vertexForm(a,0,0)}$ を、$x$ 軸方向へ $${h}$、$y$ 軸方向へ $${k}$ 平行移動したグラフの式と頂点を求めなさい。`,m`$y=${vertexForm(a,h,k)}$、頂点 $(${h},${k})$。`,"移動後の横座標から移動量を引くと、移動前の横座標に戻ります。",m`移動前の点を $(u,v)$、移動後を $(x,y)$ とすると $u=x${signed(-h)},v=y${signed(-k)}$。$v=${a===1?"":a===-1?"-":num(a)}u^2$ に代入すると $y=${vertexForm(a,h,k)}$。頂点 $(0,0)$ も $(${h},${k})$ へ移ります。`);}
 const shiftPoint=(x:number,y:number,h:number,k:number):Worked=>w(m`グラフを $x$ 軸方向へ $${h}$、$y$ 軸方向へ $${k}$ 平行移動します。点 $(${x},${y})$ はどこへ移りますか。`,m`$(${x+h},${y+k})$。`,"横座標に横の移動量、縦座標に縦の移動量を足します。",m`横座標は $${x}+(${h})=${x+h}$、縦座標は $${y}+(${k})=${y+k}$。`);
-export const translation=topic("m1-parabola-translation","平行移動と対応する点",[
+export const translation=topic("m1-parabola-translation","平行移動と対応する点","点の移動を逆にたどって、移動後の式を作ろう。",[
  m`点 $(u,v)$ を横に $h$、縦に $k$ 移すと $(u+h,v+k)$ になります。正の横移動は右、負なら左です。正の縦移動は上、負なら下です。`,
  m`$y=x^2$ を右に $2$、上に $1$ 移すと、頂点は $(2,1)$ です。新しい点の横座標を $x$ とすると、元の横座標は $x-2$。元の高さ $(x-2)^2$ に $1$ を足すので、式は $y=(x-2)^2+1$ です。`,
  m`一般に $y=ax^2$（$a\ne0$）を横に $h$、縦に $k$ 移すと $y=a(x-h)^2+k$。頂点は $(h,k)$、軸は $x=h$ です。点の移動では足し、式では元の入力に戻すために引きます。`,

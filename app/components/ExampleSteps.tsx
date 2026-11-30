@@ -22,6 +22,6 @@ export default function ExampleSteps({steps:sourceSteps,onCompletionChange,onSte
   {!!total&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{visual?<DiagramLayoutContext.Provider value={true}>{visualSteps[count-steps.length-1]}</DiagramLayoutContext.Provider>:<Steps steps={[steps[count-1]]} showNumbers={false}/>}</div>}
   <DiagramLayoutContext.Provider value={!expanded}><div className="walkthrough-visuals">{children}</div></DiagramLayoutContext.Provider>
   <LearningStepControls className="walkthrough-actions" onPrevious={action?action.onSecondary:count>1?()=>go(count-1):onBack} previousLabel={action?.secondaryLabel} onNext={action?action.onClick:complete?onContinue:()=>go(count+1)} nextLabel={action?.label}/>
-  {!!total&&<details ref={details} className="supplement" onToggle={e=>{setExpanded(e.currentTarget.open);report(count,e.currentTarget.open);}}><summary>解説をまとめて読む</summary><Steps steps={steps} showNumbers={false}/>{expanded&&visualSteps}</details>}
+  {total>1&&<details ref={details} className="supplement" onToggle={e=>{setExpanded(e.currentTarget.open);report(count,e.currentTarget.open);}}><summary>解説をまとめて読む</summary><Steps steps={steps} showNumbers={false}/>{expanded&&visualSteps}</details>}
  </div>;
 }

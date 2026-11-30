@@ -117,5 +117,11 @@ const check=chapterCheck("作図と空間図形","ma-space-construction-check",m
  "ma-space-lines-edge-position":[1,2,3,4,7,8],
  "ma-space-lines-diagonal-position":[1,2,3,4,7,8]
 });
-export const mathAChapter4Lessons=[...mathASpaceTopics.map(b=>b.lesson),check.lesson];
+export const mathAChapter4Lessons=[...mathASpaceTopics.map(b=>b.lesson),{
+ ...check.lesson,
+ basicsTitle:"一本の線を引ける理由",
+ description:"等距離な点や同じ面にある点を探します。",
+ introduction:["二つの円が交わる点は、両方の半径の条件を同時に満たします。","立体の切り口では、同じ面上の二点を結ぶと一辺が決まります。"],
+ rule:"見取図で交差する二直線が空間でも交わるには、同じ平面上にある必要があります。"
+}];
 export const mathAChapter4Exercises=[...mathASpaceTopics.flatMap(b=>b.exercises),...check.exercises];

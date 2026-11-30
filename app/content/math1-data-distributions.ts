@@ -12,7 +12,7 @@ const scopes=skill("survey-scope","調べた範囲と結論","調べた集団と
  w("ある店の月曜日の全売上を記録しました。これを週全体の売上として扱えますか。","扱えません。火曜日以降の記録がありません。","記録した期間と述べたい期間を比べます。","月曜日については全記録でも、一週間全体の記録ではありません。"),
  w("ある班全員の荷物の重さを測りました。この班の測定時の平均を求めてよいですか。","よいです。測定対象と結論の範囲が一致しています。","他の班や他の日にまで広げていないかを見ます。","この班の全員を測っているため、その時点の班の平均を計算できます。")
 ]);
-export const dataReading=dataTopic("m1-data-reading","データの対象と読み方",["数値だけでなく、その数値が何を記録したものかを読みます。"],"対象・量・単位・調査範囲を確かめてから比べます。",[objects,scopes]);
+export const dataReading=dataTopic("m1-data-reading","データの対象と読み方","誰の何を測った記録か、単位と合わせて読もう。",["数値だけでなく、その数値が何を記録したものかを読みます。"],"対象・量・単位・調査範囲を確かめてから比べます。",[objects,scopes]);
 
 export const histogramData={values:[2,5,5,8,10,12,14,15,18,19,21,24],edges:[0,5,10,15,20,25],counts:[1,3,3,3,2]};
 function frequency(xs:number[],lo:number,hi:number):Worked{
@@ -29,7 +29,7 @@ function groupedMean(counts:number[]):Worked{
  return w(m`時間（分）の階級 $0$ 以上 $10$ 未満、$10$ 以上 $20$ 未満、$20$ 以上 $30$ 未満の度数が順に $${list(counts)}$ です。階級値で平均を推定し、正確な平均かどうか答えなさい。`,m`推定平均 $${frac(total,n)}$ 分。一般には近似値です。`,"階級の中央の値を、その階級の個数だけ使います。",m`階級値は $5,15,25$ 分。推定平均は $\frac{5\cdot${counts[0]}+15\cdot${counts[1]}+25\cdot${counts[2]}}{${n}}=${frac(total,n)}$ 分です。各記録を階級値で置き換えたため、元の正確な平均とは限りません。`);
 }
 const classMeans=skill("class-mean","階級値で平均を推定する","階級値は区間の両端の平均です。各階級値にその階級の度数を掛け、積の合計を全体の個数で割ります。",groupedMean([2,4,2]),[[1,2,1],[2,3,1],[1,3,2],[4,1,1],[2,2,4],[3,2,1]].map(groupedMean));
-export const histograms=dataTopic("m1-histogram","度数分布とヒストグラム",["ばらばらの値を区間ごとに数えると、どのあたりに集まっているかを見渡せます。","ここでは等しい階級幅を使います。横軸は時間（分）、縦軸は度数（人）。隣り合う階級の柱を接して描きます。"],"階級の端を含むかを確かめ、度数の合計が全体の個数と一致するか確認します。",[classes,classMeans]);
+export const histograms=dataTopic("m1-histogram","度数分布とヒストグラム","境目の値が入る階級を決めて、一つの記録を一回だけ数えよう。",["ばらばらの値を区間ごとに数えると、どのあたりに集まっているかを見渡せます。","ここでは等しい階級幅を使います。横軸は時間（分）、縦軸は度数（人）。隣り合う階級の柱を接して描きます。"],"階級の端を含むかを確かめ、度数の合計が全体の個数と一致するか確認します。",[classes,classMeans]);
 
 function central(xs:number[],which:"mean"|"median"|"mode"):Worked{
  const sorted=[...xs].sort((a,b)=>a-b),counts=new Map<number,number>();xs.forEach(x=>counts.set(x,(counts.get(x)??0)+1));const max=Math.max(...counts.values()),modes=[...counts].filter(([,c])=>c===max).map(([x])=>x).sort((a,b)=>a-b);
@@ -41,9 +41,9 @@ function central(xs:number[],which:"mean"|"median"|"mode"):Worked{
 const means=skill("arithmetic-mean","全部の値をならす","平均値は合計を個数で割った値です。大きく離れた値の影響も受けます。",central([2,3,4,7],"mean"),[[1,2,3,6],[0,2,2,4],[3,3,5,9],[-2,0,2,4],[1,1,2,8],[2,4,5,7]].map(a=>central(a,"mean")));
 const medians=skill("median","順序の中央を読む","偶数個では中央の二つの平均を取り、奇数個では中央の一つを取ります。",central([8,2,3,1,6],"median"),[[6,1,2,4],[9,1,3,3,5],[1,7,2,5,4,3],[0,0,3,6,9],[-3,2,0,7],[2,8,4,5,1]].map(a=>central(a,"median")));
 const modes=skill("mode","最も多く現れる値","最頻値は出現回数で決めます。同じ最大回数の値が複数なら、すべて挙げます。",central([1,2,2,3,4],"mode"),[[2,2,3,4,4],[1,1,1,2,3],[0,1,1,2,2,3],[5,4,5,6,5],[1,3,3,4,4,5],[0,0,2,3,3,3]].map(a=>central(a,"mode")));
-function pooled(n:number,a:number,k:number,b:number):Worked{return w(m`$${n}$ 人の平均は $${a}$ 分、別の $${k}$ 人の平均は $${b}$ 分です。全員の平均を求めなさい。`,m`$${frac(n*a+k*b,n+k)}$ 分。`,"それぞれの合計に戻してから、一緒にした人数で割ります。",m`合計は $${n}\cdot${a}+${k}\cdot${b}=${n*a+k*b}$ 分。したがって平均は $\frac{${n*a+k*b}}{${n+k}}=${frac(n*a+k*b,n+k)}$ 分です。人数が違う場合、二つの平均の単純平均では一般に正しく求められません。`);}
+function pooled(n:number,a:number,k:number,b:number):Worked{return w(m`$${n}$ 人の平均は $${a}$ 分、別の $${k}$ 人の平均は $${b}$ 分です。全員の平均を求めなさい。`,m`$${frac(n*a+k*b,n+k)}$ 分。`,"それぞれの合計に戻してから、一緒にした人数で割ります。",m`合計は $${n}\cdot${a}+${k}\cdot${b}=${n*a+k*b}$ 分。したがって平均は $\frac{${n*a+k*b}}{${n+k}}=${frac(n*a+k*b,n+k)}$ 分です。`);}
 const pooledMeans=skill("pooled-mean","人数の違う平均を合わせる","各群の平均に人数を掛けて合計を復元し、全員の平均を求めます。",pooled(2,4,6,8),[pooled(3,4,2,9),pooled(2,6,4,3),pooled(5,8,1,2),pooled(4,5,2,8),pooled(2,3,3,8),pooled(1,10,4,5)]);
-export const representatives=dataTopic("m1-representative-values","平均値・中央値・最頻値",["「中心」を表す方法は一つではありません。合計をならす、順序の中央を見る、よく現れる値を探す、という違いがあります。"],"何を表したいかに応じて、代表値の求め方と意味を区別します。",[means,medians,modes,pooledMeans]);
+export const representatives=dataTopic("m1-representative-values","平均値・中央値・最頻値","「真ん中」を、順番・合計・出現回数のどれで捉えるだろう？",["「中心」を表す方法は一つではありません。合計をならす、順序の中央を見る、よく現れる値を探す、という違いがあります。"],"何を表したいかに応じて、代表値の求め方と意味を区別します。",[means,medians,modes,pooledMeans]);
 
 export const boxData=[8,1,5,2,7,4,9];
 function quartile(xs:number[]):Worked{
@@ -59,7 +59,7 @@ function quartile(xs:number[]):Worked{
 const quartileSkill=skill("quartiles","上下の組の中央値",quartileRule,quartile(boxData),[[7,1,3,5,9],[1,2,4,6,8,9],[2,2,3,4,5,7,9],[0,1,2,3,5,6,7,8],[-2,0,1,2,4],[1,3,4,5,7,8,9,11]].map(quartile));
 function spread(q:number[]):Worked{return w(m`箱ひげ図の最小値・$Q_1$・中央値・$Q_3$・最大値は順に $${list(q)}$ です。範囲と四分位範囲を求めなさい。ひげは最小値・最大値までです。`,m`範囲は $${q[4]-q[0]}$、四分位範囲は $${q[3]-q[1]}$。`,"全体の両端と、箱の両端を区別します。",m`範囲は $${q[4]}-(${q[0]})=${q[4]-q[0]}$。四分位範囲は $Q_3-Q_1=${q[3]}-(${q[1]})=${q[3]-q[1]}$。`);}
 const spreads=skill("range-iqr","全体と中央部分の広がり",m`範囲は最大値から最小値を引いた値、四分位範囲は $Q_3-Q_1$ です。`,spread([1,2,5,8,11]),[[0,2,4,6,10],[1,3,5,8,12],[2,4,4,7,9],[-3,-1,0,2,5],[0,0,2,5,8],[4,5,6,7,10]].map(spread));
-export const boxplots=dataTopic("m1-boxplot","四分位数と箱ひげ図",[quartileRule,"箱の左端・中の線・右端が、三つの四分位数です。図の位置を数値の目盛りと対応させます。"],"五つの要約値を数直線上に置き、箱とひげを描きます。",[quartileSkill,spreads]);
+export const boxplots=dataTopic("m1-boxplot","四分位数と箱ひげ図","並べた記録の中央と、上下それぞれの中央を探そう。",[quartileRule,"箱の左端・中の線・右端が、三つの四分位数です。図の位置を数値の目盛りと対応させます。"],"五つの要約値を数直線上に置き、箱とひげを描きます。",[quartileSkill,spreads]);
 
 const compare=skill("compare-distributions","比較する量を選ぶ","中央値は順序の中心、四分位範囲は中央部分の広がりです。どちらが大きいかは別々に調べます。",w(m`同じ単位の二群で、$A$ の中央値は $6$、四分位範囲は $4$。$B$ はそれぞれ $8,2$ です。中心と中央部分の散らばりを比べなさい。`,m`中央値は $B$ が大きく、中央部分の散らばりは $A$ が大きい。`,"中心の指標と散らばりの指標を取り違えないようにします。",m`中央値は $8>6$、四分位範囲は $4>2$。一方が大きいからといって両方大きいとは限りません。`),[
  w(m`時間（分）の二群で、$A$ は中央値 $10$、四分位範囲 $6$、$B$ は中央値 $12$、四分位範囲 $4$。何が比べられますか。`,m`中央値は $B$ が大きく、中央部分の広がりは $A$ が大きい。`,"二種類の数値をそれぞれ比較します。",m`$12>10$ なので中央値は $B$。$6>4$ なので四分位範囲は $A$。全員の大小まではいえません。`),
@@ -85,7 +85,7 @@ const outliers=skill("outlier-treatment","離れた値の背景を確かめる",
  w("一件だけ異なる単位で入力されていたことが元記録で分かりました。どうしますか。","共通の単位に換算し、修正内容を残します。","同じ量でも単位が違えば数値は違います。","元記録の単位を確認して換算します。値が離れているだけで捨てるのではなく、比較できる形に直します。"),
  w("記録の最大値が大きいので誤記と決め付けました。この判断は適切ですか。","不適切です。元記録や測定条件の確認が必要です。","大きい値が実際に起こり得るか考えます。","珍しい観測と入力ミスは別です。大きさだけではどちらか判定できません。")
 ]);
-export const distributions=dataTopic("m1-distribution-comparison","分布の比較と外れ値",["一つの代表値だけでは、集まり方の違いは見えません。何を比較するかを先に決めます。"],"中心・広がり・離れた値を分けて見て、図にない情報は断定しません。",[compare,boxLimits,outliers]);
+export const distributions=dataTopic("m1-distribution-comparison","分布の比較と外れ値","中心と広がりを分けて、二つの分布を比べよう。",["一つの代表値だけでは、集まり方の違いは見えません。何を比較するかを先に決めます。"],"中心・広がり・離れた値を分けて見て、図にない情報は断定しません。",[compare,boxLimits,outliers]);
 for(const bank of [dataReading,histograms,representatives,boxplots,distributions])for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);
 export const dataDistributionTopics=[dataReading,histograms,representatives,boxplots,distributions];
 // Preserve the actual decision during later review, including review questions themselves.

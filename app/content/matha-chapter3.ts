@@ -180,5 +180,11 @@ const check=chapterCheck("平面図形の性質","ma-plane-geometry-check",mathA
  "ma-geometry-converses-converse-ceva":[1,2,3,4,7,8],
  "ma-geometry-converses-converse-menelaus":[1,2,3,4,7,8]
 });
-export const mathAChapter3Lessons=[...mathAGeometryTopics.map(b=>b.lesson),check.lesson];
+export const mathAChapter3Lessons=[...mathAGeometryTopics.map(b=>b.lesson),{
+ ...check.lesson,
+ basicsTitle:"点の並びから使える性質を選ぶ",
+ description:"角・辺・点の配置から、使える定理を選びます。",
+ introduction:["二つの三角形を比べるときは、等しい角から頂点の相手を決めます。","三辺上の比では、頂点から引いた三線が一点に集まるか、三つの分点が一直線に並ぶかに注目します。"],
+ rule:"辺の比が同じ式を満たしても、使える定理は点の配置で決まります。"
+}];
 export const mathAChapter3Exercises=[...mathAGeometryTopics.flatMap(b=>b.exercises),...check.exercises];

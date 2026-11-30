@@ -5,9 +5,12 @@ import Math3LimitStructure from './Math3LimitStructure';
 import Math3SequenceStructures from './Math3SequenceStructures';
 import Math3LengthStructure from './Math3LengthStructure';
 import Math3RiemannStructure from './Math3RiemannStructure';
-import {CrossingCurves, IntegralIncrement, RotatingDisk} from './Math3AccumulationDiagrams';
+import {CrossingCurves, IntegralIncrement, OneSidedLimits, PrimitiveFamily, RotatingDisk, SignedArea} from './Math3AccumulationDiagrams';
 export default function Math3StructureDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  if(kind==='square-sections')return <Math3SquareSections stage={stage} reduce={reduce}/>;
+ if (kind === 'primitive-family') return <PrimitiveFamily stage={stage} reduce={reduce}/>;
+ if (kind === 'one-sided-jump') return <OneSidedLimits stage={stage} reduce={reduce}/>;
+ if (kind === 'signed-triangles') return <SignedArea stage={stage} reduce={reduce}/>;
  if (kind === 'crossing-curves') return <CrossingCurves stage={stage} reduce={reduce}/>;
  if (kind === 'integral-increment') return <IntegralIncrement stage={stage} reduce={reduce}/>;
  if (kind === 'rotating-disk') return <RotatingDisk stage={stage} reduce={reduce}/>;

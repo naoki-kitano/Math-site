@@ -176,6 +176,17 @@ test('formula correspondence keeps every stage typeset and retains its lesson co
      const outcomes=Array.from({length:faces.length/trials},(_,i)=>faces.slice(i*trials,(i+1)*trials).join(''));
      assert.equal(new Set(outcomes).size,outcomes.length,slug+' no duplicated outcomes');
      assert.deepEqual(outcomes.sort(),shownExpected.sort(),slug+' outcomes agree with the current mathematical step');
+    }else if(kind==='m1-data-weather'&&stage===2){
+     const labels=[...html.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]+)<\/text>/g)]
+      .map(([,x,y,name])=>({x:Number(x),y:Number(y),name}));
+     assert.deepEqual(labels.map(label=>label.name),['暑さ','アイスの販売数','プールの来場者数']);
+     const arrows=[...html.matchAll(/<path d="M([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) M/g)];
+     assert.equal(arrows.length,2,'heat has two distinct effects in the proposed explanation');
+     for(const [i,[,x1,y1,x2,y2]] of arrows.entries()){
+      const source=labels[0],target=labels[i+1];
+      assert.ok(Math.abs(Number(x1)-source.x)<20 && source.y<Number(y1));
+      assert.ok(Math.abs(Number(x2)-target.x)<15 && Number(y1)<Number(y2) && Number(y2)<target.y);
+     }
     }else if(kind==='mb-statistics-coins'&&stage===0){
      const faces=['表','裏'];
      const allPairs=faces.flatMap(first=>faces.map(second=>first+second));
@@ -230,7 +241,8 @@ test('new concept figures render formulas through KaTeX and start without motion
   assert.match(html,/data-progress="0"/);
   assert.doesNotMatch(html,/math-error|katex-error/);
   assert.match(html,/<math /);
-  assert.match(html,/リセット/);
+  assert.match(html,/次へ/);
+  assert.equal((html.match(/<button/g)??[]).length,1,"one primary control at entry");
  }
 });
 

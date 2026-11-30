@@ -49,6 +49,33 @@ function PairMeans({averaged}: {averaged: boolean}) {
   </Plot>;
 }
 
+function AffineDistances({transformed}: {transformed:boolean}) {
+  const mean = transformed ? -3 : 3;
+  const values = transformed ? [-1,-5] : [2,4];
+  const x = (value:number) => 32 + 28*(value+5);
+  return <Plot height={130} description={transformed
+    ? '二点は2から−1、4から−5へ移る。平均−3からの距離はどちらも2。'
+    : '等確率の二点2と4は平均3の左右にあり、距離はどちらも1。'}>
+    <line x1={18} x2={302} y1={94} y2={94} stroke={axis}/>
+    {Array.from({length:10},(_,i)=>i-5).map(value=><g key={value}>
+      <line x1={x(value)} x2={x(value)} y1={90} y2={98} stroke={axis}/>
+      <Label x={x(value)} y={98} width={28}>{`$${value}$`}</Label>
+    </g>)}
+    <g className="mb-stat-slide" style={{transform:`translateX(${x(mean)}px)`}}>
+      <Label x={0} y={0} width={78}>{`平均 $${mean}$`}</Label>
+      <path d="M0 30V90" fill="none" stroke={ink} strokeDasharray="3 3"/>
+      {values.map((value,i)=>{
+        const dx = 28*(value-mean), y = 43+i*31;
+        return <line key={i} className="mb-stat-slide" x1={0} x2={28} y1={y} y2={y}
+          stroke={i?ochre:teal} strokeWidth={3} style={{transform:`scaleX(${dx/28})`}}/>;
+      })}
+    </g>
+    {values.map((value,i)=><g key={i} className="mb-stat-slide" style={{transform:`translate(${x(value)}px,${43+i*31}px)`}}>
+      {i?<rect x={-5} y={-5} width={10} height={10} fill={ochre}/>:<circle r={5} fill={teal}/>}
+    </g>)}
+  </Plot>;
+}
+
 function Density({point}: {point:boolean}) {
   return <Plot height={133} description={point?'区間の右端が1へ戻り、幅も面積も0になる。':'0から4で密度は四分の一。幅1の帯の面積は四分の一。'}>
     <rect x={62} y={27} width={224} height={64} fill="#eef7f6" stroke={ink}/>
@@ -141,6 +168,7 @@ export default function MathBStatisticsStructure({kind,stage,reduce}:Props) {
   switch(scene){
     case 'coins': plot=<CoinCounts grouped={stage>0}/>; break;
     case 'averages': plot=<PairMeans averaged={stage>0}/>; break;
+    case 'affine-distances': plot=<AffineDistances transformed={stage>0}/>; break;
     case 'density': plot=<Density point={stage>0}/>; break;
     case 'correction': plot=<ContinuityCorrection corrected={stage>0}/>; break;
     case 'standard': case 'two-tails': case 'upper-tail': plot=<NormalPlot kind={scene} stage={stage}/>; break;

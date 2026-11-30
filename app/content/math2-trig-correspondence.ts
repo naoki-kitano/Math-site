@@ -2,13 +2,12 @@ import type {FormulaLesson} from './formula-correspondence';
 const m=String.raw;
 export const math2TrigCorrespondence:Record<string,FormulaLesson>={
  'trig-radians':{
-  title:'半径とラジアン角を公式に入れる',goal:'扇形の面積を、円全体に対する割合から求めます。',
-  check:m`半径 $r>0$、扇形の中心角は $0<\theta\le2\pi$。公式の角はラジアンです。`,
+  title:'弧の長さで角を測る',goal:'弧の長さを半径と比べると、円の大きさによらず角を測れます。',check:'',
   steps:[
-   {label:'一周に対する割合',text:m`半径 $3\,\mathrm{cm}$、中心角 $120^\circ$ の扇形です。一周の $\frac13$ なので、ラジアン角も $2\pi$ の $\frac13$ です。`,formulas:[m`\theta=\frac13\cdot2\pi=\frac{2\pi}3`]},
-   {label:'面積の公式',text:m`円の面積 $\pi r^2$ に、一周に対する割合 $\frac{\theta}{2\pi}$ を掛けます。`,formulas:[m`S=\pi r^2\cdot\frac{\theta}{2\pi}`,m`=\frac12r^2\theta`]},
-   {label:'角の位置へ入れる',text:m`$r=3$ とし、中心角 $\frac{2\pi}3$ を $\theta$ の位置に入れます。`,formulas:[],motion:{source:m`\theta={\color{#936114}{\frac{2\pi}3}}`,template:m`S=\frac12\cdot3^2\cdot{\color{#936114}{\theta}}`,target:m`S=\frac12\cdot3^2\cdot{\color{#936114}{\frac{2\pi}3}}`,parts:[{tex:m`\color{#936114}{\frac{2\pi}3}`,color:'#936114'}]}},
-   {label:'面積を求める',text:m`面積は円全体 $9\pi\,\mathrm{cm}^2$ の三分の一です。`,formulas:[m`S=3\pi\,\mathrm{cm}^2`]}
+   {label:'半径一本分の弧',text:m`青緑の弧の長さが半径 $r$ と同じとき、中心角を $1$ ラジアンといいます。`,formulas:[],diagram:{kind:'m2-trig-radian',stage:0,animated:true}},
+   {label:'半径を倍にする',text:m`同じ角のまま半径を $2r$ にすると、弧も $2r$。角を表す「弧の長さ÷半径」は $1$ のままです。`,formulas:[],diagram:{kind:'m2-trig-radian',stage:1,animated:true}},
+   {label:'一周の三分の一',text:m`一周の角は、円周を半径で割った $2\pi$ ラジアン。$120^\circ$ は一周の三分の一です。`,formulas:[m`120^\circ=\tfrac{2\pi}{3}\,\mathrm{rad}`],diagram:{kind:'m2-trig-radian',stage:2}},
+   {label:'扇形の面積',text:m`半径 $3\,\mathrm{cm}$ の円で、色を塗った扇形の面積も円全体の三分の一です。`,formulas:[m`S=\frac13\cdot\pi\cdot3^2=3\pi\,\mathrm{cm}^2`],diagram:{kind:'m2-trig-radian',stage:2}}
   ]
  },
  'trig-identities':{

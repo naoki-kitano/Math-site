@@ -2,6 +2,21 @@ import type {FormulaLesson} from './formula-correspondence';
 const m=String.raw;
 
 export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
+ 'm3-antiderivative-constant':{
+  title:'同じ傾きをもつ曲線',goal:'曲線の高さと傾きを見分けます。',check:'',
+  steps:[
+   {label:'傾きを読む',text:m`微分して $2x$ に戻る関数を、$2x$ の原始関数といいます。$F(x)=x^2$ がその一つで、$x=1$ での傾きは $2$ です。`,diagram:{kind:'primitive-family',stage:0,animated:false},formulas:[]},
+   {label:'曲線を上にずらす',text:m`曲線を上に $1$ ずらすと、接線も平行に移ります。高さに定数 $C$ を足しても、同じ $x$ での傾きは変わりません。`,diagram:{kind:'primitive-family',stage:1},formulas:[m`(x^2+C)'=2x`]},
+   {label:'高さを一つ決める',text:m`一つの区間では $2x$ の原始関数はすべて $x^2+C$。そのうち $(0,1)$ を通る曲線は $C=1$ の一本です。`,diagram:{kind:'primitive-family',stage:2,animated:false},formulas:[m`\int 2x\,dx=x^2+C`]}
+  ]
+ },
+ 'm3-signed-area':{
+  title:'軸の下の帯の高さ',goal:'グラフの高さから、面積に使う長さを読みます。',check:'',
+  steps:[
+   {label:'符号の違う二つの部分',text:m`$y=x$ の定積分では、軸より下の三角形は負、上の三角形は正に数えます。`,diagram:{kind:'signed-triangles',stage:0,animated:false},formulas:[m`\int_{-1}^{2} x\,dx=-\tfrac12+2`]},
+   {label:'下側の帯を折り返す',text:m`左の帯の長さは上端から下端を引いた $0-x$。軸で折り返すと、その長さが正の高さとして見えます。`,diagram:{kind:'signed-triangles',stage:1},formulas:[m`S=\int_{-1}^0(-x)\,dx+\int_0^2 x\,dx=\tfrac52`]}
+  ]
+ },
  'm3-integral-function':{
   title:'上端が動くと、どこが増えるか',goal:'面積の増え方を帯の高さで読みます。',check:'',
   steps:[

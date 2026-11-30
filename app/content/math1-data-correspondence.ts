@@ -1,6 +1,11 @@
 import type {FormulaLesson} from './formula-correspondence';
 const m=String.raw;
 export const math1DataCorrespondence:Record<string,FormulaLesson>={
+ 'm1-correlation-causality':{title:'気温ごとに同じ点を見る',goal:'',check:'',steps:[
+  {label:'全体の傾向',text:m`架空の $6$ 日間の記録です。一点が一日を表します。全体では、アイスがよく売れた日ほどプールの来場者も多く見えます。`,formulas:[],diagram:{kind:'m1-data-weather',stage:0,animated:false}},
+  {label:'気温で分ける',text:m`涼しい日だけを見ると、販売数が $1$ 個でも $3$ 個でも来場者は $2$ 人です。暑い日でも、販売数とともに来場者が増える傾向は見えません。`,formulas:[],diagram:{kind:'m1-data-weather',stage:1,animated:false}},
+  {label:'別の説明',text:m`暑さが両方を増やした可能性があります。この記録だけで「アイスを売ると来場者が増える」とは言えません。`,formulas:[],diagram:{kind:'m1-data-weather',stage:2,animated:false}},
+ ]},
  'm1-histogram':{
   title:'同じ記録を、階級・柱・割合へ',goal:'階級に入る個数を数えます。',check:'各階級は下端を含み、上端を含みません。',
   steps:[

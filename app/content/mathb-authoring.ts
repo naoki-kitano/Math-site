@@ -19,8 +19,41 @@ export const B=(chapter:string,slug:string,title:string,description:string,intro
  const bank=topic(chapter,"mb-"+slug,title,description,intro,rule,skills,prep,section);
  bank.lesson.subject="数学B";return bank;
 };
-export function finish(chapter:string,slug:string,banks:Bank[],sections:string[],selection:Record<string,number[]>={}){
- const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,selection);check.lesson.subject="数学B";
+const reviewDecisions = {
+ sequences: {
+  title: "項の変わり方と、和のそろえ方",
+  description: "隣り合う項の関係から、一般項や和の求め方を選びます。",
+  text: m`隣り合う項の差が一定なら等差、倍率が一定なら等比です。和では、逆順に重ねるか、公比倍して同じべきをそろえるかを選びます。`,
+  rule: m`差の和では、符号が逆で添字が同じ項が消え、端の項が残ります。`,
+ },
+ recurrence: {
+  title: "前の項から何が引き継がれるか",
+  description: "一項進んだときの変化から、一般項の求め方や証明の方針を選びます。",
+  text: m`差が分かれば初項から足し、倍率が分かれば初項から掛けます。$a_{n+1}=pa_n+q$ で $p\ne1$ なら、固定点からの差を見ると倍率が一定になります。`,
+  rule: m`帰納法では最初の成立を示し、ある $k$ での仮定を使って次の成立を導きます。`,
+ },
+ distributions: {
+  title: "値と確率を結び付ける",
+  description: "何を確率変数にするかを決め、確率や散らばりを求めます。",
+  text: "離散分布では、条件に合う値の確率を足します。連続分布では、条件に合う区間の面積が確率です。",
+  rule: "期待値は確率を重みにした平均です。分散は平均との差を二乗してから同じ重みで平均します。",
+ },
+ inference: {
+  title: "何のばらつきで測るか",
+  description: "標本のばらつきを使って、母集団の値を推定したり仮説を検定したりします。",
+  text: "個々の値の散らばりは標準偏差、標本平均や標本比率の散らばりは標準誤差で測ります。",
+  rule: "推定では標本の値を中心に区間を作ります。検定では帰無仮説の値を基準に、対立仮説の向きのずれを測ります。",
+ },
+ society: {
+  title: "モデルの予測を、観測と比べる",
+  description: "残高や観測データをモデルで表し、予測が成り立つ条件を読みます。",
+  text: "残高の変化では利率を掛ける時点を、観測データでは同じ条件に対する予測と実測の差を読みます。",
+  rule: "同じモデルで繰り返しても、実際の集団を代表するデータが得られるとは限りません。",
+ },
+};
+export function finish(chapter:string,slug:keyof typeof reviewDecisions,banks:Bank[],sections:string[],selection:Record<string,number[]>={}){
+ const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,selection);const focus=reviewDecisions[slug];
+ Object.assign(check.lesson,{subject:"数学B",description:focus.description,basicsTitle:focus.title,introduction:[focus.text],rule:focus.rule});
  return {lessons:[...banks.map(b=>b.lesson),check.lesson],exercises:[...banks.flatMap(b=>b.exercises),...check.exercises]};
 }
 export const nums=[5,2,3,4,6,7,8,9];

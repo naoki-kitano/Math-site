@@ -39,15 +39,15 @@ export const lessons: Lesson[] = [
       "$\\dfrac{3\\cdot5}{3\\cdot2}=\\dfrac52$ では、分子と分母を同じ数 $3$ で割っています。",
       "文字を含む式でも同じです。まず、分子と分母を掛け算の形にして、共通の因数を探します。",
     ],
-    rule: "約分できるのは、分子と分母に共通する因数です。元の分母がゼロになる値は、約分後も使えません。",
+    rule: "約分できるのは、分子と分母に共通する因数です。元の分母が$0$になる値は、約分後も使えません。",
     examples: [
       {title:"掛け算の形から約分する", prompt:"次の式を簡単にしなさい。", tex:"\\frac{(x-2)(x+3)}{x-2}", steps:[
-        {title:"分母を確かめる",text:"分母をゼロにする値は使えません。",tex:"x\\ne2"},
+        {title:"分母を確かめる",text:"分母を$0$にする値は使えません。",tex:"x\\ne2"},
         {title:"共通の因数を探す",text:"分子は二つの因数の積です。分子と分母の両方に $x-2$ があります。",tex:"\\frac{(x-2)(x+3)}{x-2}=x+3"},
         {title:"条件を添える",text:"約分しても、元の式で使えなかった値は使えません。",tex:"x+3\\quad(x\\ne2)"},
       ]},
       {title:"因数分解してから約分する",prompt:"次の式を簡単にしなさい。",tex:"\\frac{x^2-3x-4}{x-4}",steps:[
-        {title:"元の分母を見る",text:"分母がゼロにならない条件を先に残します。",tex:"x\\ne4"},
+        {title:"元の分母を見る",text:"分母が$0$にならない条件を先に残します。",tex:"x\\ne4"},
         {title:"分子を積の形にする",text:"積が $-4$、和が $-3$ になる二つの数は $-4$ と $1$ です。",tex:"x^2-3x-4=(x-4)(x+1)"},
         {title:"共通の因数で約分する",text:"分子と分母を $x-4$ で割ります。",tex:"\\frac{(x-4)(x+1)}{x-4}=x+1"},
         {title:"条件と計算を確かめる",text:"答えは $x+1$、ただし $x\\ne4$。$x=2$ を入れると、元の式も答えも $3$ になります。これは計算ミスの確認で、等しさの根拠は上の式変形です。"},
@@ -56,7 +56,7 @@ export const lessons: Lesson[] = [
     supplements:[
       {id:"factors",title:"項と因数を確かめる",text:"$x+3$ は和なので、$x$ と $3$ は項です。$(x-2)(x+3)$ は積なので、$x-2$ と $x+3$ が因数です。分子の一部分だけを消す約分はできません。",tex:"\\frac{x+3}{x}",check:"$\\dfrac{x+3}{x}$ の分子と分母の $x$ を消してよいですか。",answer:"消せません。分子全体が $x$ を因数にもつ形ではないからです。"},
       {id:"factorization",title:"因数分解を確かめる",text:"$x^2+px+q$ を $(x+a)(x+b)$ にするには、和が $p$、積が $q$ になる二つの数を探します。展開して戻るか確かめましょう。",tex:"(x+2)(x+3)=x^2+5x+6",check:"$x^2+x-6$ を因数分解しなさい。",answer:"$(x+3)(x-2)$。和は $1$、積は $-6$ です。"},
-      {id:"domain",title:"分母の条件を確かめる",text:"ゼロで割ることはできません。約分前の分母を見て、ゼロになる値を除きます。分母が積なら、それぞれの因数を確かめます。",tex:"(x-2)(x+3)\\ne0",check:"この分母で使えない $x$ の値は何ですか。",answer:"$2$ と $-3$ です。"},
+      {id:"domain",title:"分母の条件を確かめる",text:"$0$で割ることはできません。約分前の分母を見て、$0$になる値を除きます。分母が積なら、それぞれの因数を確かめます。",tex:"(x-2)(x+3)\\ne0",check:"この分母で使えない $x$ の値は何ですか。",answer:"$2$ と $-3$ です。"},
     ],
   },
   {
@@ -81,7 +81,7 @@ export const lessons: Lesson[] = [
       ]},
     ],
     supplements:[
-      {id:"coordinates",title:"座標の順序を確かめる",text:"$(a,b)$ の最初が横、次が縦です。$y$ 軸上の点は、横の座標がゼロです。",tex:"(0,3)",check:"この点の横の座標はいくつですか。",answer:"$0$ です。縦の座標は $3$ です。"},
+      {id:"coordinates",title:"座標の順序を確かめる",text:"$(a,b)$ の最初が横、次が縦です。$y$ 軸上の点は、横の座標が$0$です。",tex:"(0,3)",check:"この点の横の座標はいくつですか。",answer:"$0$ です。縦の座標は $3$ です。"},
       {id:"substitution",title:"負の数の代入を確かめる",text:"負の数は括弧を付けて代入します。$(-2)^2$ は $(-2)\\cdot(-2)$ なので $4$ です。",tex:"(-2)^2+1=5",check:"$f(x)=x^2+1$ のとき $f(-3)$ を求めなさい。",answer:"$(-3)^2+1=10$ です。"},
       {id:"reverse",title:"縦の座標から横の座標を求める",text:"$y=x^2$ で縦の座標が $4$ のとき、$x^2=4$ を解きます。横の座標は一つとは限りません。",tex:"x=2,\\quad x=-2",check:"$y=x^2$ 上で、縦の座標が $9$ の点をすべて挙げなさい。",answer:"$(3,9)$ と $(-3,9)$ です。"},
     ],
@@ -93,13 +93,13 @@ export const exercises: Exercise[] = [
   {id:"r-ready-factor-v1",lesson:r,stage:"ready",family:"factor",kind:"choice",prompt:"$x^2+x-6$ を因数分解した式を選びなさい。",options:["$(x+3)(x-2)$","$(x-3)(x+2)$","$(x+3)(x+2)$"],correct:0,answer:"$(x+3)(x-2)$",hints:["和が $1$、積が $-6$ になる二つの数を探します。"],steps:[{title:"和と積を確かめる",text:"$3+(-2)=1$、$3\\cdot(-2)=-6$ なので、$(x+3)(x-2)$ です。"}],repair:"factorization"},
   {id:"r-ready-structure-v1",lesson:r,stage:"ready",family:"structure",kind:"choice",prompt:"$\\dfrac{x+3}{x}$ の分子と分母の $x$ を消してよいですか。",options:["消してよい","消してはいけない"],correct:1,answer:"消してはいけません。",hints:["分子全体は、掛け算の形になっていますか。"],steps:[{title:"分子の形を見る",text:"分子は $x$ と $3$ の和です。共通の因数を割る操作ではないので、$x$ だけを消せません。"}],repair:"factors"},
   {id:"r-guide-factor-v1",lesson:r,stage:"guided",family:"cancel",kind:"number",prompt:"空欄に入る数を答えなさい。",tex:"x^2-3x-4=(x-4)(x+\\square)",correct:1,answer:"$1$",hints:["積が $-4$、和が $-3$ になる組を考えます。","$-4$ と組み合わせる数を探します。"],steps:[{title:"展開して確認",text:"$(x-4)(x+1)=x^2-3x-4$ です。"}],repair:"factorization"},
-  {id:"r-guide-domain-v1",lesson:r,stage:"guided",family:"domain",kind:"choice",prompt:"$\\dfrac{(x-4)(x+1)}{x-4}$ を約分した答えとして正しいものを選びなさい。",options:["$x+1$（すべての実数で使える）","$x+1$（$x\\ne4$）","$x-4$（$x\\ne-1$）"],correct:1,answer:"$x+1$、ただし $x\\ne4$。",hints:["元の分母がゼロになる値を確かめます。"],steps:[{title:"約分と条件",text:"共通の因数 $x-4$ で約分します。元の式は $x=4$ で定義されないので、その条件を残します。"}],repair:"domain"},
+  {id:"r-guide-domain-v1",lesson:r,stage:"guided",family:"domain",kind:"choice",prompt:"$\\dfrac{(x-4)(x+1)}{x-4}$ を約分した答えとして正しいものを選びなさい。",options:["$x+1$（すべての実数で使える）","$x+1$（$x\\ne4$）","$x-4$（$x\\ne-1$）"],correct:1,answer:"$x+1$、ただし $x\\ne4$。",hints:["元の分母が$0$になる値を確かめます。"],steps:[{title:"約分と条件",text:"共通の因数 $x-4$ で約分します。元の式は $x=4$ で定義されないので、その条件を残します。"}],repair:"domain"},
   {id:"r-practice-1-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{(x-3)(x+2)}{x-3}",answer:"$x+2$、ただし $x\\ne3$。",hints:["分子と分母に共通する因数を探します。","$x-3$ で約分します。"],steps:[{title:"共通の因数で割る",text:"$x\\ne3$ のもとで、分子と分母を $x-3$ で割ると $x+2$ です。"}],repair:"factors"},
   {id:"r-practice-2-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2-5x+6}{x-2}",answer:"$x-3$、ただし $x\\ne2$。",hints:["まず分子を因数分解します。","分子は $(x-2)(x-3)$ です。"],steps:[{title:"因数分解",text:"積が $6$、和が $-5$ になる数は $-2$ と $-3$。",tex:"x^2-5x+6=(x-2)(x-3)"},{title:"約分",text:"$x-2$ で約分し、$x\\ne2$ を残します。"}],repair:"factorization"},
   {id:"r-practice-3-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2-9}{x+3}",answer:"$x-3$、ただし $x\\ne-3$。",hints:["平方の差の因数分解を使います。","$x^2-9=(x-3)(x+3)$ です。"],steps:[{title:"因数分解して約分",text:"分子を $(x-3)(x+3)$ にして、$x+3$ で約分します。元の分母から $x\\ne-3$ です。"}],repair:"factorization"},
-  {id:"r-practice-4-v1",lesson:r,stage:"practice",family:"domain",kind:"paper",prompt:"次の式を簡単にし、使えない値もすべて書きなさい。",tex:"\\frac{x^2-9}{x^2-x-6}",answer:"$\\dfrac{x+3}{x+2}$、ただし $x\\ne3,-2$。",hints:["分子だけでなく、分母も因数分解します。","分母は $(x-3)(x+2)$ です。"],steps:[{title:"両方を因数分解",text:"分子は $(x-3)(x+3)$、分母は $(x-3)(x+2)$ です。"},{"title":"条件を残して約分",text:"$x-3$ で約分します。元の分母がゼロになる $3$ と $-2$ は、どちらも使えません。"}],repair:"domain"},
+  {id:"r-practice-4-v1",lesson:r,stage:"practice",family:"domain",kind:"paper",prompt:"次の式を簡単にし、使えない値もすべて書きなさい。",tex:"\\frac{x^2-9}{x^2-x-6}",answer:"$\\dfrac{x+3}{x+2}$、ただし $x\\ne3,-2$。",hints:["分子だけでなく、分母も因数分解します。","分母は $(x-3)(x+2)$ です。"],steps:[{title:"両方を因数分解",text:"分子は $(x-3)(x+3)$、分母は $(x-3)(x+2)$ です。"},{"title":"条件を残して約分",text:"$x-3$ で約分します。元の分母が$0$になる $3$ と $-2$ は、どちらも使えません。"}],repair:"domain"},
   {id:"r-practice-5-v1",lesson:r,stage:"practice",family:"structure",kind:"choice",prompt:"$\\dfrac{x^2+3}{x}$ で、$x$ を消して $x+3$ としてよいですか。",options:["してよい","してはいけない"],correct:1,answer:"してはいけません。",hints:["分子のすべての項が $x$ を因数にもっていますか。"],steps:[{title:"分子全体を見る",text:"$3$ は $x$ を因数にもっていません。正しく分けると $x+\\dfrac3x$（$x\\ne0$）です。"}],repair:"factors"},
-  {id:"r-practice-6-v1",lesson:r,stage:"practice",family:"domain",kind:"choice",prompt:"$\\dfrac{x^2-1}{x-1}=x+1$ と約分しました。元の式に $x=1$ を代入できますか。",options:["できる。値は $2$","できない。元の分母がゼロになる"],correct:1,answer:"代入できません。",hints:["約分前の分母を見ます。"],steps:[{title:"元の式の条件",text:"元の分母は $1-1=0$ です。約分後の式で計算できても、元の式が定義されるようにはなりません。"}],repair:"domain"},
+  {id:"r-practice-6-v1",lesson:r,stage:"practice",family:"domain",kind:"choice",prompt:"$\\dfrac{x^2-1}{x-1}=x+1$ と約分しました。元の式に $x=1$ を代入できますか。",options:["できる。値は $2$","できない。元の分母が$0$になる"],correct:1,answer:"代入できません。",hints:["約分前の分母を見ます。"],steps:[{title:"元の式の条件",text:"元の分母は $1-1=0$ です。約分後の式で計算できても、元の式が定義されるようにはなりません。"}],repair:"domain"},
   {id:"r-review-cancel-v1",lesson:r,stage:"review",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2+x-12}{x-3}",answer:"$x+4$、ただし $x\\ne3$。",hints:["積が $-12$、和が $1$ になる二つの数を探します。"],steps:[{title:"因数分解して約分",text:"$x^2+x-12=(x+4)(x-3)$ なので、$x-3$ で約分できます。元の分母から $x\\ne3$ です。"}],repair:"factorization"},
   {id:"r-review-domain-v1",lesson:r,stage:"review",family:"domain",kind:"paper",prompt:"次の式を簡単にし、使えない値もすべて書きなさい。",tex:"\\frac{x^2-4}{x^2+x-6}",answer:"$\\dfrac{x+2}{x+3}$、ただし $x\\ne2,-3$。",hints:["分母を因数分解し、使えない値を先に書きます。"],steps:[{title:"因数分解",text:"分子は $(x-2)(x+2)$、分母は $(x-2)(x+3)$ です。"},{"title":"約分",text:"$x-2$ で約分します。条件は $x\\ne2,-3$ です。"}],repair:"domain"},
   {id:"p-ready-order-v1",lesson:p,stage:"ready",family:"coordinates",kind:"number",prompt:"点 $(2,-3)$ の横の座標はいくつですか。",correct:2,answer:"$2$",hints:["座標の最初が横、次が縦です。"],steps:[{title:"順序を読む",text:"横の座標が $2$、縦の座標が $-3$ です。"}],repair:"coordinates"},
