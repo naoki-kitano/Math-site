@@ -12,5 +12,10 @@ export function Formula({ tex, display = false }: { tex: string; display?: boole
 }
 
 export function MathText({ text }: { text: string }) {
-  return <>{text.split(/(\$[^$]+\$)/g).map((part, i) => part.startsWith("$") && part.endsWith("$") ? <Formula key={i} tex={part.slice(1, -1)} /> : <span key={i}>{part}</span>)}</>;
+  const parts = text.split(/(\$[^$]+\$)/g);
+  return <>{parts.map((part, i) => {
+    if (i % 2 === 1) return <Formula key={i} tex={part.slice(1, -1)} />;
+    const beforeFormula = i + 1 < parts.length;
+    return <span key={i}>{beforeFormula && part.endsWith("。") ? part + " " : part}</span>;
+  })}</>;
 }
