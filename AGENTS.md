@@ -1,5 +1,7 @@
 # MathCanvas implementation gates
 
+Latest user instruction (2026-11-30, appearance): use the navy and teal site palette throughout. The warm palette and its header setting have been retired. Keep the softer Japanese typography and the colors that identify mathematical objects.
+
 Latest user instruction (2026-11-10, lesson entry): opening a lesson must display its first preparation question immediately. Do not put an extra disclosure or start button before the current task. Keep the preparation sequence and the existing review/progress behavior.
 
 Latest user instruction (2026-11-10, unanswered questions and warm palette): choice and number questions must both continue through the same primary control when unanswered. Label that action as viewing the explanation, record it as seen, and remove stale validation errors when the explanation opens or input is edited. An entered answer still uses answer checking. Make the warm palette somewhat more vivid while preserving text contrast, quiet backgrounds and mathematical correspondence colors.

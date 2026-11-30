@@ -28,7 +28,7 @@ import {mathBStatisticsCorrespondence} from "./mathb-statistics-correspondence";
 import {mathBSocietyCorrespondence} from "./mathb-society-correspondence";
 const m=String.raw;
 
-export type FormulaStep={label:string; text:string; formulas:string[];motion?:Transfer;diagram?:{kind:string;stage:number;animated?:boolean}};
+export type FormulaStep={label:string; text:string; formulas:string[];question?:string;motion?:Transfer;diagram?:{kind:string;stage:number;animated?:boolean}};
 export type FormulaLesson={title:string; goal:string; check:string; steps:FormulaStep[]};
 
 // Each displayed line remains a true equation. Color identifies the particular

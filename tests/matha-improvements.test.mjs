@@ -89,6 +89,21 @@ test('the posterior diagram starts with the physical balls, then weights each bo
  }
 });
 
+test('the first posterior scene shows the draw and the contents of both boxes before asking about the red ball',async()=>{
+ const slug='ma-posterior-probability';
+ const {formulaCorrespondence}=await loadContent('formula-correspondence');
+ const {default:Panel}=await loadDisplay('FormulaCorrespondence');
+ const {MathText}=await loadDisplay('MathText');
+ const {title,steps:[opening]}=formulaCorrespondence[slug];
+ assert.doesNotMatch(title,/[？?]/);
+ assert.match(opening.text,/どの玉も同じ確率/);
+ assert.match(opening.question,/赤玉.*。.*箱 \$A\$.*[？?]/);
+ const html=renderToStaticMarkup(React.createElement(Panel,{slug}));
+ const position=text=>html.indexOf(renderToStaticMarkup(React.createElement(MathText,{text})));
+ const setup=position(opening.text),diagram=html.indexOf('<figure'),end=html.indexOf('</figure>');
+ assert.ok(setup>=0&&setup<diagram&&diagram<end&&end<position(opening.question));
+});
+
 test('the second probability-tree example and its diagram use three red and two blue balls',async()=>{
  const lesson=mathA.find(item=>item.slug==='ma-probability-tree'),example=lesson.examples[1];
  assert.match(example.prompt,/赤玉 \$3\$ 個、青玉 \$2\$ 個/);

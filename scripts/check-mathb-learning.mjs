@@ -60,7 +60,7 @@ function inspect(){
    }
   }
  }
- return {raw,tags,innerBars,leaks,failed,issues,diagram:!!figure,figureContent:figure?.getAttribute('aria-label')??figure?.querySelector('[aria-label]')?.getAttribute('aria-label')??null,foreignObjectCandidates:bad,primary:rect?[rect.x,rect.y,rect.width,rect.height]:null,role:active.dataset.taskPane,formulaCount:shown.filter(n=>n.matches('.katex')).length,contentBelowControls:bar&&readout?Math.max(0,Math.round(readout.getBoundingClientRect().bottom-bar.top)):null,theme:document.body.dataset.appearance??'cool'};
+ return {raw,tags,innerBars,leaks,failed,issues,diagram:!!figure,figureContent:figure?.getAttribute('aria-label')??figure?.querySelector('[aria-label]')?.getAttribute('aria-label')??null,foreignObjectCandidates:bad,primary:rect?[rect.x,rect.y,rect.width,rect.height]:null,role:active.dataset.taskPane,formulaCount:shown.filter(n=>n.matches('.katex')).length,contentBelowControls:bar&&readout?Math.max(0,Math.round(readout.getBoundingClientRect().bottom-bar.top)):null};
 }
 
 async function record(page, slug, width, stage, kind, config){
@@ -111,9 +111,6 @@ async function run(width){
    const res=await page.goto(url(route,'basics'),{waitUntil:'networkidle'});assert.equal(res?.status(),200,route);
    const active=page.locator(pane+' [data-formula-lesson="'+route+'"]');
    await active.waitFor();
-   if(i===0&&width===320){
-    await page.getByRole('button',{name:'表示',exact:true}).click();await page.getByRole('radio',{name:'暖色'}).check();await page.keyboard.press('Escape');
-   }
    const box=active.getByRole('checkbox',{name:'動きを減らす'});
    const manual=process.env.MATHCANVAS_MANUAL_REDUCED==='1'&&await box.count()>0;
    if(manual)await box.check();

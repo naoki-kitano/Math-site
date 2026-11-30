@@ -48,6 +48,12 @@
   gap: .3em;
 }
 
+@media (max-width: 360px) and (max-height: 640px) {
+  .formula-correspondence[data-formula-lesson="ma-posterior-probability"][data-stage="0"] {
+    line-height: 1.5;
+  }
+}
+
 .ma-grouping-pair {
   position: absolute;
   width: 20%;
