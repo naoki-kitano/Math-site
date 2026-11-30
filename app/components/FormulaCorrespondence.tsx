@@ -19,7 +19,7 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
  const current=data.steps[stage];
  const go=(next:number)=>{setStage(next);onCompletionChange?.(next===data.steps.length-1);onProgressChange?.(next/Math.max(1,data.steps.length-1));};
  return <section ref={panel} className="panel formula-correspondence" data-formula-lesson={slug} data-stage={stage}>
-  <h3>{data.title}</h3>
+  <h3><MathText text={data.title}/></h3>
   <div className="formula-correspondence-readout" aria-live="polite" aria-atomic="true">
    <p><MathText text={current.text}/></p>
    {current.diagram&&<div className="structure-diagram"><StructureDiagram kind={current.diagram.kind} stage={current.diagram.stage} reduce={reduce}/></div>}

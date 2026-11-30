@@ -66,10 +66,11 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'共通部分があっても独立',text:'今度は偶数と3の倍数。共通する6の確率と、二つの確率の積が一致します。',formulas:[m`P(A\cap B)=\frac16=\frac12\times\frac13`],diagram:picture('exclusive',2)},
   {label:'条件を区別する',text:m`排反なら共通部分の確率は $0$。両方の確率が正なら積は正なので、独立にはなりません。片方が $0$ なら積も $0$ です。`,formulas:[m`P(A),P(B)>0\ \Longrightarrow\ P(A)P(B)>0`]}
  ]},
- 'ma-posterior-probability':{title:'結果に合う経路を分母に集める',goal:'原因から結果への確率と、結果から原因への確率を分けます。',check:'選んだ箱では、どの玉も同じ確率で引きます。',steps:[
-  {label:'箱を選ぶ重み',text:m`箱 $A$ は赤 $3$・青 $2$、箱 $B$ は赤 $2$・青 $3$。$B$ を選ぶ確率は $A$ の $2$ 倍なので、$B$ の玉は一つにつき $2$ 個分で表します。`,formulas:[],diagram:picture('posterior',0)},
-  {label:'赤に至る経路を残す',text:'赤が出たと分かったら、赤に当たる部分だけを集めます。',formulas:[],diagram:picture('posterior',1)},
-  {label:'求める経路の割合',text:m`赤だった部分が分母、赤かつ箱 $A$ だった部分が分子です。`,formulas:[m`P_{\text{赤}}(A)=\frac{\frac3{15}}{\frac7{15}}=\frac37`],diagram:picture('posterior',2)}
+ 'ma-posterior-probability':{title:'赤玉を引いたとき、箱 $A$ から出た確率は？',goal:'引いた玉の色から、どちらの箱を選んだかを考えます。',check:'',steps:[
+  {label:'箱と玉',text:m`箱 $A$ を選ぶ確率は $\frac13$、箱 $B$ は $\frac23$。選んだ箱から、どの玉も同じ確率で一つ引きます。`,formulas:[],diagram:picture('posterior',0)},
+  {label:'選ばれやすさを丸の数で表す',text:m`箱 $B$ は $A$ の $2$ 倍選ばれやすいので、$B$ の玉一つを丸二つで表します。`,formulas:[],diagram:picture('posterior',1)},
+  {label:'赤だけを集める',text:m`引いた玉は赤でした。青を除くと、赤は箱 $A$ から $3$ 個分、箱 $B$ から $4$ 個分です。`,formulas:[],diagram:picture('posterior',2)},
+  {label:'赤の中で比べる',text:m`赤の $7$ 個分を全体とすると、そのうち箱 $A$ からは $3$ 個分です。`,formulas:[m`P_{\text{赤}}(A)=\frac{3}{3+4}=\frac37`],diagram:picture('posterior',3)}
  ]},
  'ma-expected-value':{title:'同じ値を集め、値と確率を一組にする',goal:'期待値を確率で重み付けした平均として読みます。',check:'',steps:[
   {label:'等確率な六つの結果',text:m`等確率な六つの結果に、得点 $0,0,0,2,2,5$ が一つずつ対応します。`,formulas:[],diagram:picture('mean',0)},
