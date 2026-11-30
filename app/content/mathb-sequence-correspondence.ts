@@ -48,7 +48,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
   ]),
   "mb-differences": lesson("差を項の間に置く", [
     frame("増えた量", m`$1,4,9,16$ の隣り合う値を引くと、間に $3,5,7$ が並びます。`, "gaps", 1),
-    step("初項から戻す", m`第 $n$ 項へ着く最後の区間は $a_{n-1}$ から $a_n$。階差を定める規則が与えられれば、この区間までを足せます。`, m`a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)\quad(n\ge2)`),
+    step("初項から戻す", m`第 $n$ 項へ着く最後の区間は $a_{n-1}$ から $a_n$。初項に、ここまでの $n-1$ 個の差を足します。`, m`a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)\quad(n\ge2)`),
   ]),
   "mb-partial-fractions": lesson("通分後の分子から係数を決める", [
     step("因数の間隔", m`正の整数 $k$ で、二つの分母の間隔は2。逆数の差を通分すると、その2が分子に現れます。`, m`\frac1k-\frac1{k+2}=\frac{(k+2)-k}{k(k+2)}`),
@@ -75,18 +75,23 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
   ]),
   "mb-affine-recurrence": lesson("動かない点から距離を測る", [
     frame("動かない値", m`$a_{n+1}=2a_n+1$ で、$-1$ は更新後も $-1$。初項を0とし、この固定点から各項までを測ります。`, "fixed", 0),
-    frame("距離の倍率", m`項は $0,1,3$ と進みます。同じ固定点から測ると、距離は $1,2,4$ と毎回2倍です。`, "fixed", 1, true),
+    frame("距離の倍率", m`項 $0,1,3$ を固定点 $-1$ から測ると、距離は $1,2,4$ と倍になります。`, "fixed", 1, true),
     step("定数項が消える理由", m`一般に $a_{n+1}=pa_n+q$、$p\ne1$ なら、$L=pL+q$ を引くと、固定点からの符号付きの差が毎回 $p$ 倍になります。`, m`a_{n+1}-L=p(a_n-L)`),
     step("元の項に戻す", m`$p\ne0,1$ なら $a_n-L=(a_1-L)p^{n-1}$。$p=0$ なら第2項以降は $q$、$p=1$ なら公差 $q$ の等差数列です。`, m`a_n=L+(a_1-L)p^{n-1}\quad(p\ne0,1)`),
   ]),
   "mb-sum-to-term": lesson("二つの和の重なりを取り除く", [
-    frame("二つの和", m`$S_4$ と $S_3$ を初項から並べると、初めの三項が一致します。`, "partial", 0),
+    frame("二つの和", m`$S_n$ は初項から第 $n$ 項までの和。$S_4$ と $S_3$ では、初めの三項が重なります。`, "partial", 0),
     frame("最後の一項", m`$S_4$ から $S_3$ を引けば、重ならない $a_4$ だけが残ります。`, "partial", 1, true),
     step("初項の扱い", m`$S_n$ の式が $n\ge1$ で与えられたとき、$S_{n-1}$ にもこの式が使えるのは $n\ge2$ です。初項は $S_1$ で確かめます。`, m`a_1=S_1,\quad a_n=S_n-S_{n-1}\ (n\ge2)`),
   ]),
-  "mb-induction-identities": lesson("仮定した和を、次の左辺の中に探す", [
-    step("最初の成立", m`$1+\cdots+n=\frac{n(n+1)}2$ を示します。$n=1$ のとき、左辺も右辺も1です。`),
-    step("仮定を使う場所", m`ある正の整数 $k$ での成立を仮定します。次の左辺では、最後の一項より前が、仮定した和です。`, m`S_{k+1}=S_k+(k+1)`, m`=\frac{k(k+1)}2+(k+1)`),
+  "mb-induction-identities": lesson("次の和に仮定を使う", [
+    step("最初の成立", m`$S_n=1+\cdots+n$ とし、$S_n=\frac{n(n+1)}2$ を示します。$n=1$ では両辺とも $1$ です。`),
+    {label: "仮定を使う場所", text: m`ある正の整数 $k$ での等式を仮定します。次の和のうち、初めの $k$ 項をこの仮定で置き換えます。`, formulas: [], motion: {
+      source: m`S_k={\color{#176c82}{\frac{k(k+1)}2}}`,
+      template: m`S_{k+1}={\color{#176c82}{S_k}}+(k+1)`,
+      target: m`S_{k+1}={\color{#176c82}{\frac{k(k+1)}2}}+(k+1)`,
+      parts: [{tex: m`\color{#176c82}{\frac{k(k+1)}2}`, color: "#176c82"}],
+    }},
     step("次の式につなぐ", m`共通の $k+1$ をくくると、目標の右辺になります。初めが成り立ち、任意の $k$ から次へ進めるので、すべての正の整数で成立します。`, m`\frac{k(k+1)}2+(k+1)=\frac{(k+1)(k+2)}2`),
   ]),
   "mb-induction-properties": lesson("次の式に、仮定を使える形を作る", [

@@ -13,8 +13,8 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
   {label:'値域',text:m`この一次関数は減少し、両端の間の値をすべてとります。値域を小さい順に書きます。`,formulas:[m`-1<y\le2`],diagram:{kind:'m1-quadratic-domain',stage:2,animated:false}}
  ]},
  'm1-completing-square':{title:'平方の中間項と、増える数',goal:'',check:'',steps:[
-  {label:'中間項を合わせる',text:m`$x^2+6x+2$ を平方完成します。$(x+p)^2$ の中間項は $px+px=2px$ なので、$2p=6$ に合わせます。`,formulas:[m`(x+p)^2=x^2+\underbrace{px+px}_{2px}+p^2`,m`2p=6\quad\Longrightarrow\quad p=3`]},
-  {label:'半分を括弧へ',text:m`求めた $3$ を括弧に入れると、中間項は $6x$。新たに $3^2=9$ が加わります。`,formulas:[],motion:{source:m`p=\dfrac62={\color{#176c82}{3}}`,target:m`(x+{\color{#176c82}{3}})^2=x^2+6x+{\color{#936114}{9}}`,parts:[{tex:'3',color:blue}]}},
+  {label:'二辺に分ける',text:m`$x^2+6x+2$ のうち、$x^2+6x$ を面積で見ます（$x>0$）。$6x$ を $3x$ ずつ二辺に置くと、角に $3\times3$ の正方形が空きます。`,formulas:[],diagram:{kind:'m1-quadratic-square-area',stage:0,animated:true}},
+  {label:'半分を括弧へ',text:m`$(x+p)^2$ の中間項は $px+px=2px$。$2p=6$ から $p=3$ と決まり、平方には $3^2=9$ が加わります。`,formulas:[],motion:{source:m`p=\dfrac62={\color{#176c82}{3}}`,target:m`(x+{\color{#176c82}{3}})^2=x^2+6x+{\color{#936114}{9}}`,parts:[{tex:'3',color:blue}]}},
   {label:'増えた同じ数を引く',text:m`増えた $9$ を両辺から引けば、元の $x^2+6x$ に戻ります。`,formulas:[],motion:{source:m`(x+3)^2=x^2+6x+{\color{#936114}{9}}`,target:m`x^2+6x=(x+3)^2-{\color{#936114}{9}}`,parts:[{tex:'9',color:ochre}]}},
   {label:'元の定数を戻す',text:m`元からあった $2$ を加え、定数をまとめます。`,formulas:[m`\begin{aligned}x^2+6x+2&=(x+3)^2-9+2\\&=(x+3)^2-7\end{aligned}`]}
  ]},

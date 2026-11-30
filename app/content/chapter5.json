@@ -4,7 +4,7 @@
       "slug": "exponent-extension",
       "title": "指数を広げる",
       "chapter": "指数関数・対数関数",
-      "description": "根号と負の指数を、掛け算とつなげよう。",
+      "description": "指数を一つ下げるたびに底で割ると、負の指数の意味が見えます。",
       "basicsTitle": "何乗すると元に戻るか",
       "introduction": [
         "指数を一つ下げるたびに $2$ で割ると、$2^1=2$、$2^0=1$、$2^{-1}=\\frac12$ とつながります。負の指数は逆数を表します。",
@@ -73,7 +73,7 @@
       "slug": "exponent-laws",
       "title": "指数法則を整理する",
       "chapter": "指数関数・対数関数",
-      "description": "積・商・累乗を見分けよう。",
+      "description": "底が何個並ぶかを数えると、積では指数を足し、累乗では掛ける理由が分かります。",
       "basicsTitle": "外側の演算を読む",
       "introduction": [
         "$2^3\\cdot2^2$ は $2$ が合わせて五つなので $2^{3+2}$。同じ底の積では指数を足します。",
@@ -142,7 +142,7 @@
       "slug": "exponential-graph",
       "title": "指数関数のグラフ",
       "chapter": "指数関数・対数関数",
-      "description": "点・増減・近づく直線を一緒に読もう。",
+      "description": "横座標が $1$ 増えると、縦座標は底を掛けた値になります。",
       "basicsTitle": "底で増え方が変わる",
       "introduction": [
         "$y=2^x$ では $x=-1,0,1$ に対し $y=\\frac{1}{2},1,2$。右へ行くほど増えます。",
@@ -219,7 +219,7 @@
       "slug": "exponential-equations",
       "title": "指数方程式と不等式",
       "chapter": "指数関数・対数関数",
-      "description": "底をそろえ、指数の関係に直そう。",
+      "description": "同じ底にそろえると、指数の大小から元の数の大小を判断できます。",
       "basicsTitle": "指数を比べてよい理由",
       "introduction": [
         "$2^x=8$ は $2^x=2^3$。$y=2^x$ は増加し同じ値を二度取らないので、$x=3$ と決まります。",
@@ -322,7 +322,7 @@
       "slug": "logarithm-meaning",
       "title": "対数の意味",
       "chapter": "指数関数・対数関数",
-      "description": "何乗すればその数になるかを表そう。",
+      "description": "底を何乗すれば真数になるか、その指数を対数で表します。",
       "basicsTitle": "対数の答えは指数",
       "introduction": [
         "$2^3=8$ の指数 $3$ を、底と結果から表す記号が $\\log_2 8=3$ です。「底の $2$ を何乗すると真数の $8$ になるか」と読みます。",
@@ -399,7 +399,7 @@
       "slug": "logarithm-laws",
       "title": "対数の性質",
       "chapter": "指数関数・対数関数",
-      "description": "積・商・累乗を対数の足し引きに直そう。",
+      "description": "真数どうしの掛け算は、同じ底で表した指数の足し算になります。",
       "basicsTitle": "真数の演算を見る",
       "introduction": [
         "$a>0$、$a\\ne1$、$M,N>0$ とし、$r$ を実数とすると、",
@@ -473,12 +473,11 @@
       "slug": "logarithm-base-change",
       "title": "底の変換",
       "chapter": "指数関数・対数関数",
-      "description": "異なる底の対数を、共通の底で表そう。",
+      "description": "新しい底で対数をとり、元の真数の対数を元の底の対数で割ります。",
       "basicsTitle": "分母は元の底の対数",
       "introduction": [
         "$\\log_4 8$ は $4$ を何乗すると $8$ になるかを表します。両方を $2$ の累乗にすると計算しやすくなります。",
-        "$p=\\log_a M$ と置けば $a^p=M$。底が $c$ の対数を取ると $p\\log_c a=\\log_c M$ なので、$p=\\frac{\\log_c M}{\\log_c a}$ です。",
-        "新しい底は計算しやすい正の数を選び、$1$ を避けます。元の真数の対数を分子、元の底の対数を分母に置きます。どちらも同じ新しい底で表します。"
+        "$p=\\log_a M$ と置けば $a^p=M$。底が $c$ の対数を取ると $p\\log_c a=\\log_c M$ なので、$p=\\frac{\\log_c M}{\\log_c a}$ です。"
       ],
       "rule": "$a,c>0$、$a,c\\ne1$、$M>0$ のとき $\\log_a M=\\dfrac{\\log_c M}{\\log_c a}$。$a\\ne1$ により分母はゼロではありません。特に $\\log_a b\\log_b a=1$（$b>0,b\\ne1$）。",
       "examples": [
@@ -521,7 +520,7 @@
         {
           "id": "fraction",
           "title": "分子と分母の順序を保つ",
-          "text": "分子は元の真数の対数、分母は元の底の対数です。二つの対数は同じ底で書き、順序を保ちます。",
+          "text": "元の底を何乗したら真数になるかを求めます。同じ底で真数と元の底を測り、前者を後者で割ります。",
           "tex": "\\log_9 3=\\frac{\\log_3 3}{\\log_3 9}=\\frac12",
           "check": "$\\log_8 2$ を求めなさい。",
           "answer": "$\\dfrac{\\log_2 2}{\\log_2 8}=\\frac{1}{3}$。"
@@ -540,7 +539,7 @@
       "slug": "logarithmic-graph",
       "title": "対数関数のグラフ",
       "chapter": "指数関数・対数関数",
-      "description": "正の横座標から点を打ち、増減と定義域を読もう。",
+      "description": "真数が同じになる点を追うと、曲線がどちらに移るか分かります。",
       "basicsTitle": "指数関数と座標を交換する",
       "introduction": [
         "$2^3=8$ は $\\log_2 8=3$ と同じ内容です。指数関数の点 $(3,8)$ に対し対数関数の点は $(8,3)$。二つのグラフは直線 $y=x$ に関して対称です。",
@@ -619,7 +618,7 @@
       "slug": "logarithmic-equations",
       "title": "対数方程式と不等式",
       "chapter": "指数関数・対数関数",
-      "description": "真数条件を書き、解と重なる範囲を選ぼう。",
+      "description": "真数が正になる範囲を求め、その中で方程式や不等式を解きます。",
       "basicsTitle": "変形する前の条件を残す",
       "introduction": [
         "$\\log_2(x-1)=2$ なら、まず $x-1>0$ を書きます。そのあと $x-1=2^2$ と直して解き、最後に元の条件を確かめます。",
@@ -731,7 +730,7 @@
       "slug": "common-logarithm",
       "title": "常用対数と数量",
       "chapter": "指数関数・対数関数",
-      "description": "大きな数や小さな数を、十の累乗の間に置こう。",
+      "description": "どの二つの $10$ の累乗に挟まれるかで、桁数や最初の位が分かります。",
       "basicsTitle": "近似値と桁の境界を区別する",
       "introduction": [
         "底が $10$ の対数を常用対数といい、$\\log_{10}M$ を $\\log M$ と書きます。このページの $\\log$ の底はすべて $10$ です。$\\log100=2$ は $100=10^2$ の指数を表します。",
@@ -827,7 +826,7 @@
       "slug": "chapter-five-check",
       "title": "章末確認：指数関数・対数関数",
       "chapter": "指数関数・対数関数",
-      "description": "式の形と条件を見て、使う手順を自分で選ぼう。",
+      "description": "指数を求めるのか、真数を比べるのかを見分けて、底をそろえます。",
       "basicsTitle": "意味・条件・変形・答えをつなぐ",
       "introduction": [
         "指数の計算と対数の計算を、問題に必要な性質から考えます。",
@@ -1280,14 +1279,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$16^{\\frac{3}{4}}=(\\sqrt[4]{16})^3=2^3$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $8$。"
+          "text": "$16^{\\frac{3}{4}}=(\\sqrt[4]{16})^3=2^3=8$。"
         }
       ],
-      "repair": "rational-power"
+      "repair": "rational-power",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-practice-zero-negative-power-4-v1",
@@ -1308,14 +1304,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$(\\frac{1}{2})^{-2}=\\frac{1}{(\\frac{1}{2})^2}=\\frac{1}{\\frac{1}{4}}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $4$。"
+          "text": "$(\\frac{1}{2})^{-2}=\\frac{1}{(\\frac{1}{2})^2}=\\frac{1}{\\frac{1}{4}}=4$。"
         }
       ],
-      "repair": "reciprocal"
+      "repair": "reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-practice-root-rational-power-4-v1",
@@ -1364,14 +1357,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$7^0+2^{-1}=1+\\frac{1}{2}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $\\frac{3}{2}$。"
+          "text": "$7^0+2^{-1}=1+\\frac{1}{2}=\\frac{3}{2}$。"
         }
       ],
-      "repair": "reciprocal"
+      "repair": "reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-practice-root-rational-power-5-v1",
@@ -1420,14 +1410,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$(\\frac{1}{3})^{-2}=\\frac{1}{\\frac{1}{9}}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $9$。"
+          "text": "$(\\frac{1}{3})^{-2}=\\frac{1}{\\frac{1}{9}}=9$。"
         }
       ],
-      "repair": "reciprocal"
+      "repair": "reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-review-root-rational-power-6-v1",
@@ -1448,14 +1435,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$32^{\\frac{2}{5}}=(\\sqrt[5]{32})^2=2^2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $4$。"
+          "text": "$32^{\\frac{2}{5}}=(\\sqrt[5]{32})^2=2^2=4$。"
         }
       ],
-      "repair": "rational-power"
+      "repair": "rational-power",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-ready-power-operations-1-v1",
@@ -1582,14 +1566,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$a^{\\frac{1}{2}+\\frac{3}{2}}=a^{\\frac{4}{2}}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $a^2$。"
+          "text": "$a^{\\frac{1}{2}+\\frac{3}{2}}=a^{\\frac{4}{2}}=a^2$。"
         }
       ],
-      "repair": "operation"
+      "repair": "operation",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-practice-base-rewrite-3-v1",
@@ -1638,14 +1619,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$a^{\\frac{5}{3}-\\frac{2}{3}}=a^1$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $a$。"
+          "text": "$a^{\\frac{5}{3}-\\frac{2}{3}}=a^1=a$。"
         }
       ],
-      "repair": "operation"
+      "repair": "operation",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-practice-base-rewrite-4-v1",
@@ -1666,14 +1644,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$\\frac{(2^3)^{\\frac{2}{3}}}{(2^2)^{\\frac{1}{2}}}=2^{2-1}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $2$。"
+          "text": "$\\frac{(2^3)^{\\frac{2}{3}}}{(2^2)^{\\frac{1}{2}}}=2^{2-1}=2$。"
         }
       ],
-      "repair": "same-base"
+      "repair": "same-base",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-practice-power-operations-5-v1",
@@ -1772,14 +1747,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$\\frac{(3^3)^{\\frac{2}{3}}}{3}=3^{2-1}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $3$。"
+          "text": "$\\frac{(3^3)^{\\frac{2}{3}}}{3}=3^{2-1}=3$。"
         }
       ],
-      "repair": "same-base"
+      "repair": "same-base",
+      "answerInSteps": true
     },
     {
       "id": "exponential-graph-ready-exp-points-monotonicity-1-v1",
@@ -2961,14 +2933,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$\\log_5 (\\frac{30}{6})=\\log_5 5$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $1$。"
+          "text": "$\\log_5 (\\frac{30}{6})=\\log_5 5=1$。"
         }
       ],
-      "repair": "combine"
+      "repair": "combine",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-practice-log-power-expand-4-v1",
@@ -3073,14 +3042,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$\\log_2 (\\frac{15}{\\frac{15}{8}})=\\log_2 8$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $3$。"
+          "text": "$\\log_2 (\\frac{15}{\\frac{15}{8}})=\\log_2 8=3$。"
         }
       ],
-      "repair": "combine"
+      "repair": "combine",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-review-log-power-expand-6-v1",
@@ -3147,24 +3113,21 @@
       "prompt": "$\\log_4 16$ を底が $2$ の対数で表して求めなさい。",
       "answer": "$2$。",
       "hints": [
-        "分母に $\\log_2 4$、分子に $\\log_2 16$ を書きます。",
+        "元の真数 $16$ と元の底 $4$ を、どちらも $2$ の累乗で表します。",
         "$\\log_4 16=\\dfrac{\\log_2 16}{\\log_2 4}=\\dfrac42$。"
       ],
       "steps": [
         {
           "title": "使う考えを選ぶ",
-          "text": "分母に $\\log_2 4$、分子に $\\log_2 16$ を書きます。"
+          "text": "$16=2^4$、$4=2^2$。$4$ を何乗すれば $16$ になるかは、二つの指数の比で分かります。"
         },
         {
           "title": "途中式を書く",
-          "text": "$\\log_4 16=\\dfrac{\\log_2 16}{\\log_2 4}=\\dfrac42$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $2$。"
+          "text": "$\\log_4 16=\\dfrac{\\log_2 16}{\\log_2 4}=\\dfrac42=2$。"
         }
       ],
-      "repair": "fraction"
+      "repair": "fraction",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-ready-base-change-product-1-v1",
@@ -4721,14 +4684,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$16^{\\frac{3}{4}}=(\\sqrt[4]{16})^3=2^3$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $8$。"
+          "text": "$16^{\\frac{3}{4}}=(\\sqrt[4]{16})^3=2^3=8$。"
         }
       ],
-      "repair": "exponent-extension-rational-power"
+      "repair": "exponent-extension-rational-power",
+      "answerInSteps": true
     },
     {
       "kind": "paper",
@@ -4777,14 +4737,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$a^{\\frac{1}{2}+\\frac{3}{2}}=a^{\\frac{4}{2}}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $a^2$。"
+          "text": "$a^{\\frac{1}{2}+\\frac{3}{2}}=a^{\\frac{4}{2}}=a^2$。"
         }
       ],
-      "repair": "exponent-laws-operation"
+      "repair": "exponent-laws-operation",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-base-rewrite-basic-v1",
@@ -5464,14 +5421,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$(\\frac{1}{3})^{-2}=\\frac{1}{\\frac{1}{9}}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $9$。"
+          "text": "$(\\frac{1}{3})^{-2}=\\frac{1}{\\frac{1}{9}}=9$。"
         }
       ],
-      "repair": "exponent-extension-reciprocal"
+      "repair": "exponent-extension-reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-rational-power-retry-v1",
@@ -5492,14 +5446,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$32^{\\frac{2}{5}}=(\\sqrt[5]{32})^2=2^2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $4$。"
+          "text": "$32^{\\frac{2}{5}}=(\\sqrt[5]{32})^2=2^2=4$。"
         }
       ],
-      "repair": "exponent-extension-rational-power"
+      "repair": "exponent-extension-rational-power",
+      "answerInSteps": true
     },
     {
       "kind": "paper",
@@ -5574,14 +5525,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$\\frac{(2^3)^{\\frac{2}{3}}}{(2^2)^{\\frac{1}{2}}}=2^{2-1}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $2$。"
+          "text": "$\\frac{(2^3)^{\\frac{2}{3}}}{(2^2)^{\\frac{1}{2}}}=2^{2-1}=2$。"
         }
       ],
-      "repair": "exponent-laws-same-base"
+      "repair": "exponent-laws-same-base",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-exp-graph-retry-v1",
@@ -5822,14 +5770,11 @@
         },
         {
           "title": "途中式を書く",
-          "text": "$\\log_5 (\\frac{30}{6})=\\log_5 5$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "答えは $1$。"
+          "text": "$\\log_5 (\\frac{30}{6})=\\log_5 5=1$。"
         }
       ],
-      "repair": "logarithm-laws-combine"
+      "repair": "logarithm-laws-combine",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-power-expand-retry-v1",

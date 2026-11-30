@@ -29,7 +29,7 @@ function decision(c:DecisionCase):Worked{
 }
 const decisions=skill("simulation-decision","基準に照らして判断する",m`基準は結果を見る前に決めます。仮定の下での珍しさを判断しているのであって、「仮定が真である確率」を求めているのではありません。シミュレーションの割合は近似なので、基準の近くでは回数や不確かさも慎重に検討します。`,decision({rare:110,total:10000}),decisionCases.map(decision));
 decisions.why=coinModel+" "+decisions.why;
-export const hypothesisThinking=dataTopic("m1-hypothesis-thinking","仮説検定の考え方",[
+export const hypothesisThinking=dataTopic("m1-hypothesis-thinking","仮説検定の考え方","仮定が正しければ、観測した結果以上の偏りはどのくらい起きるだろう？",[
  "「偶然のばらつきだけでも、この結果はよく起こるだろうか」と考えます。まず比較の基準となる仮定をはっきりさせます。",
  coinAssumption,coinRule,
  "この問いは「表が出やすい」という片側の問いです。「表裏のどちらかに偏っているか」という問いなら、極端さの決め方も違います。結果を見た後に都合のよい側へ変えてはいけません。"
@@ -51,7 +51,7 @@ const inferenceLimits=skill("inference-design","判断の前提と限界","仮�
  w(m`観測以上の割合が $1\%$ でした。「仮定が真である確率は $1\%$」という解釈を直しなさい。`,"仮定の下で、今回以上に極端な結果が出る割合の推定がその値、という意味です。","仮定は計算の条件になっています。","仮定の真偽の確率ではありません。データの珍しさを根拠に仮定を疑うのであって、真である確率を直接計算していません。"),
  w("仮定を疑う基準に達しなかったので、試行を増やしても違いは絶対に出ないといいました。適切ですか。","不適切です。今回疑えなかったことは、将来も差が見つからない保証ではありません。","現在の証拠の強さと、差がない証明を区別します。","試行数が増えれば判断が変わることがあります。現在のデータで仮定を疑うに足りない、と範囲を限定します。")
 ]);
-export const dataJudgment=dataTopic("m1-data-judgment","データに基づく判断",["計算結果を、もとの問いへの答えに戻します。分かったことと、まだ確かめていないことを分けて述べます。"],"データ・指標・仮定が支える範囲で結論を述べます。",[summary,inferenceLimits]);
+export const dataJudgment=dataTopic("m1-data-judgment","データに基づく判断","誰について、どこまで言えるかをデータから判断しよう。",["計算結果を、もとの問いへの答えに戻します。分かったことと、まだ確かめていないことを分けて述べます。"],"データ・指標・仮定が支える範囲で結論を述べます。",[summary,inferenceLimits]);
 export const dataInferenceTopics=[hypothesisThinking,dataJudgment];
 for(const bank of dataInferenceTopics)for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);
 appendData(dataJudgment,"independence-check","extra",w("各回独立のコイン投げを仮定した計算機実験と比べますが、実験では前回が表なら次回も必ず表になる仕組みでした。そのまま比較できますか。","できません。独立という仮定を満たさない仕組みです。","前回の結果で次回の確率が変わるかを確かめます。","前回が表だと次回が決まるため、各回独立の仮定とは違います。モデルと実験の条件を合わせる必要があります。"),"practice");

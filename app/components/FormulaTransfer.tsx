@@ -70,7 +70,7 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
       hidden.forEach(node=>node.style.removeProperty("visibility"));hidden.clear();
     }
     function finish(){
-      clear();setSettled(true);
+      clear();played.current=true;setSettled(true);
     }
     function measure(){
       if(!active||!scene)return;
@@ -88,6 +88,10 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
         [box.left-origin.left,box.top-origin.top,box.right-origin.left,box.bottom-origin.top]))].map(n=>n.toFixed(2)).join(",");
       if(geometry===lastGeometry)return;
       lastGeometry=geometry;
+      // Font loading or a resized viewport can move both slots during a flight.
+      // Measure an untransformed copy, then continue from the same instant.
+      const elapsed=animations[0]?.currentTime;
+      const paused=animations[0]?.playState==="paused";
       clear();
       const animate=!played.current&&!reduce&&!preference.matches;
       const arrows:Layout["arrows"]=[];
@@ -104,8 +108,12 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
         flights.push({copy,from:align(ink,home,start),to:align(ink,home,end),sx:start.left+start.right,tx:end.left+end.right});
       }
       setLayout({width,height,arrows});
-      played.current=true;
-      if(!flights.length){finish();return;}
+      if(!flights.length){
+        if(!animate)finish();
+        else setSettled(true);
+        return;
+      }
+      setSettled(false);
       // When two terms exchange places, let them cross the center at different times.
       const crossing=flights.some((a,i)=>flights.slice(i+1).some(b=>(a.sx-b.sx)*(a.tx-b.tx)<0));
       for(const [i,flight] of flights.entries()){
@@ -127,7 +135,16 @@ export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:
           ],{duration:900,fill:"forwards"}));
         }
       }
-      void Promise.all(animations.map(a=>a.finished)).then(()=>{if(active)finish();}).catch(()=>{});
+      if(typeof elapsed==="number"){
+        for(const animation of animations){
+          if(paused)animation.pause();
+          animation.currentTime=elapsed;
+        }
+      }
+      const flight=animations[0];
+      void Promise.all(animations.map(a=>a.finished)).then(()=>{
+        if(active&&animations[0]===flight)finish();
+      }).catch(()=>{});
     }
     const observer=new ResizeObserver(()=>{
       const box=scene.getBoundingClientRect();

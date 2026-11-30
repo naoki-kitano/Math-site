@@ -15,7 +15,7 @@ function inequality(a:number,p:number,q:number,rel:Rel):Worked{
 const signAt=(a:number,p:number,q:number,x:number):Worked=>{
  const v=a*(x-p)*(x-q);return w(m`$y=${poly(a,-a*(p+q),a*p*q)}$ で $x=${x}$ の点は、$x$ 軸より上・下・軸上のどれですか。`,v>0?"上です。":v<0?"下です。":"軸上です。","関数値の正負が、軸の上か下かを表します。",m`$y=${v}$ なので、${v>0?"正で軸より上":v<0?"負で軸より下":"ゼロで軸上"}です。`);
 };
-export const quadraticInequality=topic("m1-quadratic-inequality","二次不等式とグラフの符号",[
+export const quadraticInequality=topic("m1-quadratic-inequality","二次不等式とグラフの符号","曲線が $x$ 軸より上・下にある区間を読もう。",[
  m`$f(x)>0$ はグラフの点が $x$ 軸より上にある入力、$f(x)<0$ は下にある入力を求める問いです。二次方程式の二つの解だけを答えるのではなく、入力の範囲を答えます。`,
  m`$x^2-x-2=(x+1)(x-2)$ では、$x<-1$ と $x>2$ で二因数の符号が同じなので積は正、$-1<x<2$ では符号が逆なので積は負です。`,
  m`二次の係数が負なら符号が逆になり、二つの境界の内側で正、外側で負です。「内側か外側か」を不等号だけで暗記せず、開く向きと軸の上下を確かめます。`,
@@ -34,7 +34,7 @@ function special(a:number,h:number,k:number,rel:Rel):Worked{
  const reason=k!==0?`左辺は常に${a>0?"正":"負"}なので、求める不等式は${same?"すべての実数で成り立ちます。":"成り立ちません。"}`:same?(closed?"したがって、すべての実数が解です。":m`厳密不等号なので、平方がゼロになる $x=${h}$ だけを除きます。`):(closed?m`求める向きと両立するのは左辺がゼロのときだけです。平方の中をゼロにすると $x=${h}$。`:`左辺が${a>0?"負":"正"}になることはないので、成り立ちません。`);
  return w(m`$${vertexForm(a,h,k)}${rel}0$ を解きなさい。`,answer,k===0&&closed&&!same?"平方の非負性と求める不等号を両立する値は何か考えます。":"平方の非負性から、左辺が求める符号になれるか考えます。",bound+reason);
 }
-export const specialInequality=topic("m1-quadratic-inequality-boundaries","接する・交わらない場合の不等式",[
+export const specialInequality=topic("m1-quadratic-inequality-boundaries","接する・交わらない場合の不等式","軸に接するとき、接点の前後で符号は変わるだろうか？",[
  m`実数解のない方程式と、解のない不等式は同じ意味ではありません。$x^2+1=0$ の実数解はありませんが、$x^2+1>0$ はすべての実数で成り立ちます。`,
  m`$(x-1)^2$ は $x=1$ でだけゼロ、それ以外で正です。したがって $(x-1)^2\ge0$ はすべての実数、$(x-1)^2>0$ は $x\ne1$、$(x-1)^2\le0$ は $x=1$、$(x-1)^2<0$ は解なしです。`,
  m`負の係数を掛ければ符号は逆になります。例えば $-(x-1)^2\ge0$ は $x=1$ のみ。$0$ になる点だけでなく、$0$ になる点以外の符号を必ず調べます。`,

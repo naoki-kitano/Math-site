@@ -13,6 +13,14 @@ export const math3FunctionLimitCorrespondence: Record<string, FormulaLesson> = {
       {label: '入力の範囲', text: m`$x^2\le4$ なら平方根を取れます。両端では根号の中が $0$ です。`, formulas: [m`f(g(x))=\sqrt{4-x^2}`, m`-2\le x\le2`]},
     ],
   },
+  'm3-one-sided-limits': {
+    title: '同じ位置に、左右から近づく', goal: '近づく側ごとに高さを読みます。', check: '',
+    steps: [
+      {label: '二つの枝', text: m`$f(x)=\dfrac{|x|}{x}$ は、$x>0$ で $1$、$x<0$ で $-1$。白丸は $x=0$ で値が定まらないことを表します。`, formulas: [], diagram: {kind: 'one-sided-jump', stage: 0, animated: false}},
+      {label: '右から近づく', text: m`右の枝に沿って $0$ に近づくと、高さはずっと $1$ です。`, formulas: [m`\lim_{x\to0+0}f(x)=1`], diagram: {kind: 'one-sided-jump', stage: 1}},
+      {label: '左から近づく', text: m`左の枝では高さが $-1$。左右が違う高さに近づくので、両側からの極限はありません。`, formulas: [m`\lim_{x\to0-0}f(x)=-1`], diagram: {kind: 'one-sided-jump', stage: 2}},
+    ],
+  },
   'm3-limit-and-value': {
     title: '近づく高さと、点の値', goal: '点の近くと、点そのものを分けて読みます。', check: '',
     steps: [

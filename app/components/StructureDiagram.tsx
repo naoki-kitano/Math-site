@@ -1,3 +1,5 @@
+import JuniorStructure from "./JuniorStructure";
+import MathCStructure from "./MathCStructure";
 import MathBSequenceStructure from "./MathBSequenceStructure";
 import MathBStatisticsStructure from "./MathBStatisticsStructure";
 import MathBSocietyStructure from "./MathBSocietyStructure";
@@ -20,6 +22,8 @@ import Math2CalculusDiagram from "./Math2CalculusDiagram";
 
 export default function StructureDiagram(props:{kind:string;stage:number;reduce:boolean}){
  const {kind}=props;
+ if(kind.startsWith("jr-"))return <JuniorStructure {...props}/>;
+ if(kind.startsWith("mc-"))return <MathCStructure {...props}/>;
  if(kind.startsWith("mb-sequence-"))return <MathBSequenceStructure {...props}/>;
  if(kind.startsWith("mb-statistics-"))return <MathBStatisticsStructure {...props}/>;
  if(kind.startsWith("mb-society-"))return <MathBSocietyStructure {...props}/>;

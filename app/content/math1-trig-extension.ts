@@ -7,7 +7,7 @@ function boundaryRatio(a:0|90|180,kind:0|1|2):Worked{
  const answer=value===null?m`$\tan90^\circ$ は定義されません。横座標が $0$ で、$0$ で割れないためです。`:kind===2?m`定義されます。単位円上の横座標は $${a===0?1:-1}\ne0$ なので、$${cmd}${a}^\circ=${value}$。`:m`$${cmd}${a}^\circ=${value}$。`;
  return w(prompt,answer,kind===0?"単位円の点の縦座標を読みます。":kind===1?"単位円の点の横座標を読みます。":m`$\tan\theta=\frac yx$ の分母が $0$ でないか確かめます。`,m`角 $${a}^\circ$ に対応する点は $${point}$。`+(value===null?m`$\tan\theta=\frac yx$ の分母が $0$ なので、$\tan90^\circ$ は定義されません。`:kind===2?m`横座標は $0$ でないので $\tan\theta=\frac yx$ を使えて、$${cmd}${a}^\circ=${value}$。`:m`$${kind===0?"\\sin\\theta=y":"\\cos\\theta=x"}$ の定義から $${cmd}${a}^\circ=${value}$。`));
 }
-export const trigCoordinates=topic("m1-trig-coordinates","座標で広げる三角比",[
+export const trigCoordinates=topic("m1-trig-coordinates","座標で広げる三角比","円上の点の座標から、鈍角の三角比も読み取ろう。",[
  m`直角三角形の鋭角だけでなく、$0^\circ\le\theta\le180^\circ$ へ広げます。原点 $O$ を中心とする半径 $r>0$ の上半円上の点を $P(x,y)$ とし、正の横軸から反時計回りに測った角を $\theta$ とします。`,
  m`$\sin\theta=\frac yr,\ \cos\theta=\frac xr$、$x\ne0$ のとき $\tan\theta=\frac yx$ と定めます。鋭角なら、垂線を下ろした直角三角形の比と一致します。半径を変えても相似により同じ値です。`,
  m`鈍角では $x<0,y>0$ なので、正弦は正、余弦と正接は負です。座標は符号をもつ数であり、辺の長さと同じではありません。`,
@@ -27,7 +27,7 @@ function transform(a:30|45|60,op:"complement"|"supplement",kind:0|1|2):Worked{
  const rhs=op==="complement"?(kind===0?m`\cos${a}^\circ`:kind===1?m`\sin${a}^\circ`:m`\frac1{\tan${a}^\circ}`):(kind===0?m`\sin${a}^\circ`:kind===1?m`-\cos${a}^\circ`:m`-\tan${a}^\circ`);
  return w(m`$${cmd}(${op==="complement"?90:180}^\circ-${a}^\circ)$ を、$${a}^\circ$ の三角比を使って表し、値も求めなさい。`,m`$${cmd}(${op==="complement"?90:180}^\circ-${a}^\circ)=${rhs}=${v}$。`,op==="complement"?"二つの鋭角を入れ替えると、向かいと隣が入れ替わります。":"上半円の左右対称な点で、横座標だけが反対符号になります。",m`${op==="complement"?"余角":"補角"}の関係を使うと $${cmd}${b}^\circ=${rhs}=${v}$。`);
 }
-export const trigRelations=topic("m1-trig-relations","三角比の相互関係",[
+export const trigRelations=topic("m1-trig-relations","三角比の相互関係","円の式を使って、一つの三角比から別の比を求めよう。",[
  m`半径 $r$ の円上で $x^2+y^2=r^2$。両辺を $r^2$ で割ると $\cos^2\theta+\sin^2\theta=1$ です。$\sin^2\theta$ は $(\sin\theta)^2$ の略記で、$\sin(\theta^2)$ ではありません。`,
  m`$\cos\theta\ne0$ なら $\frac{\sin\theta}{\cos\theta}=\frac{y}{x}=\tan\theta$。この条件で $1+\tan^2\theta=\frac1{\cos^2\theta}$ も得られます。$\theta=90^\circ$ では使えません。`,
  m`$0^\circ<\theta<90^\circ$ で、直角三角形の二つの鋭角は和が $90^\circ$。向かいと隣が入れ替わるので $\sin(90^\circ-\theta)=\cos\theta,\ \cos(90^\circ-\theta)=\sin\theta,\ \tan(90^\circ-\theta)=\frac1{\tan\theta}$。`,
@@ -51,7 +51,7 @@ function sineAngles(a:0|30|45|60|90,domain:"closed"|"interior"|"obtuse"):Worked{
  return w(m`$${range}$ で $\sin\theta=${specialValues[a][0]}$ を満たす $\theta$ をすべて求めなさい。`,candidates.length?m`$\theta=${candidates.map(v=>`${v}^\\circ`).join(",")}$。`:"該当する角はありません。","半径1の単位円上で同じ高さの点を探し、指定範囲と重複を確認します。",(a===90?m`単位円で $y=1$ となる点は $x^2+1=1$ より $(0,1)$ だけです。したがって候補は $90^\circ$ だけです。`:a===0?m`単位円で $y=0$ となる点は $(1,0),(-1,0)$ の二つだけなので、候補は $0^\circ,180^\circ$ です。`:m`半径1の単位円で $${a}^\circ$ と $${180-a}^\circ$ の異なる二点は同じ高さです。水平線と円の交点は高々二つなので、これらが全候補です。`)+(candidates.length?m`範囲 $${range}$ に入る全解は $\theta=${candidates.map(v=>`${v}^\\circ`).join(",")}$ です。`:m`候補 $0^\circ,180^\circ$ はともに範囲 $${range}$ の外なので、解はありません。`));
 }
 function cosineAngle(a:SpecialAngle):Worked{return w(m`$0^\circ\le\theta\le180^\circ$ で $\cos\theta=${specialValues[a][1]}$ を満たす角をすべて求めなさい。`,m`$\theta=${a}^\circ$。`,"単位円では余弦は横座標です。同じ高さの点を探す正弦とは区別します。",m`上半円では横座標が $1$ から $-1$ へ一方向に減るので、指定の横座標の点は一つ。$\cos${a}^\circ=${specialValues[a][1]}$ より答えは $${a}^\circ$ だけです。`);}
-export const equalSines=topic("m1-equal-sines","同じ正弦をもつ角",[
+export const equalSines=topic("m1-equal-sines","同じ正弦をもつ角","半円で同じ高さにある二点は、どんな角に対応するだろう？",[
  m`$\sin30^\circ=\sin150^\circ=\frac12$。半径1の単位円では正弦は高さなので、上半円の左右二点が同じ値をもちます。三角比の値が分かっても、角がただ一つに決まるとは限りません。`,
  m`$0^\circ\le\theta\le180^\circ$ で $0<s<1$ に対する $\sin\theta=s$ は、鋭角 $\alpha$ と鈍角 $180^\circ-\alpha$ が二つの解です。水平線と上半円の交点が二つあることから、ほかに解がないと分かります。`,
  m`$\sin\theta=1$ は頂点の $90^\circ$ だけ。$\sin\theta=0$ は両端の $0^\circ,180^\circ$ です。三角形の内角では両端を含まないので、範囲を必ず確かめます。`,

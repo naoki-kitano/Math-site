@@ -1,8 +1,9 @@
+import {worked} from "./mathb-worked";
 import {B,S,m,q,nums,checked,finish,type Q} from "./mathb-authoring";
 import {decimal} from "./mathb-distributions";
 import {addRepairExample} from "./matha-authoring";
 const chapter="統計的な推測",sec=["標本から分布へ","母集団を推定する","仮説を検定する"];
-const words=(rows:[string,string,string][]):Q[]=>rows.map(([prompt,answer,hint])=>q(prompt,answer,hint,answer));
+const words=(rows:[string,string,string][]):Q[]=>rows.map(([prompt,answer,hint])=>worked(q(prompt,answer,hint,answer)));
 const sampling=words([
  ["全校生徒の通学時間を知りたいとき、朝早く来た人だけを調べてよいですか。","偏るおそれがあります。到着時刻と通学時間が関係する可能性があるので、全校名簿から無作為に選びます。","選ばれやすさが調べたい量と関係しないか考えます。"],
  ["市民全体の意見を知るため、サイトで回答者を募集しました。人数が多ければ無作為標本ですか。","違います。サイトを使う人や回答したい人に偏る可能性があります。人数だけでは選び方の偏りは消えません。","回答しない人がどのような人か考えます。"],

@@ -13,7 +13,7 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
  const [stage,setStage]=useState(0),[reduce,setReduce]=useState(false);
  const panel=useRef<HTMLElement>(null);
  const mathB=slug.startsWith("mb-");
- useStepAlignment(panel,stage,mathB||slug.startsWith("m3-")||slug==="logarithm-base-change",mathB);
+ useStepAlignment(panel,stage,true,mathB);
  const data=formulaCorrespondence[slug];
  if(!data)return null;
  const current=data.steps[stage];

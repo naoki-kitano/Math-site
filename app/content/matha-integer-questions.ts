@@ -70,7 +70,7 @@ export function parity(a:number,b:number,product=false,diff=false):Q{
  const inner=product?poly([[2,"mn"],[b,"m"],[a,"n"],[Math.floor(a*b/2),""]]):poly([[1,"m"],[diff?-1:1,"n"],[(a+(diff?-b:b)-value)/2,""]]);
  const base=q(m`$m,n$ は整数です。$(${A})${product?"\\times":diff?"-":"+"}(${B})$ が偶数か奇数かを、式を変形して説明しなさい。`,
  m`${label}です。$2(${inner})${value?"+1":""}$ と表せ、括弧内が整数だからです。`,
- "二倍の整数、または二倍の整数に一を足した形を目指します。",
+ m`$2$ でくくれる項をまとめると、余りが $0$ か $1$ かを読めます。`,
  m`$(${A})${product?"\\times":diff?"-":"+"}(${B})=2(${inner})${value?"+1":""}$。$m,n$ が整数なので括弧内も整数です。したがって${label}です。`);
  return paced(base,[
  {title:"2の倍数をくくる",text:"偶数は整数の $2$ 倍、奇数はそれに $1$ を足した形です。",tex:m`(${A})${product?"\\times":diff?"-":"+"}(${B})=2(${inner})${value?"+1":""}`},
@@ -162,7 +162,7 @@ export function countSolutions(a:number,b:number,c:number,positive=false):Q{
  const pairs=range(Math.floor(c/b)+1).flatMap(y=>{const x=(c-b*y)/a;return Number.isInteger(x)&&x>=(positive?1:0)&&y>=(positive?1:0)?[[x,y]]:[];});
  const base=checked(q(m`$${a}x+${b}y=${c}$ を満たす${positive?"正の整数":"非負整数"} $x,y$ の組をすべて求めなさい。${positive?"どちらも$0$は含めません。":"$0$個も認めます。"}`,
  pairs.length?pairs.map(([x,y])=>`$(${x},${y})$`).join("、")+"。":"該当する組はありません。",
- "二つの個数の範囲を決め、一方を変えながら他方が整数かを調べます。",
+ m`$x$ の最小値は $${lower}$。そのときまで $y$ はいくつ増やせますか。`,
  m`$x\geqq${lower}$ より、$y$ は $${lower}$ 以上 $${upper}$ 以下の整数です。$x=\frac{${c}-${b}y}{${a}}$ が${positive?"正の整数":"非負整数"}になるものだけを残します。`+(a===2&&b===3?m`分子が偶数になるには、$y$ は${c%2?"奇数":"偶数"}です。`:"")+pairs.map(([x,y])=>m`$y=${y}$ では $x=${x}$。`).join(" ")+(pairs.length?"この範囲をすべて調べたので、他の組はありません。":"正の整数となる組はありません。"),pairs.length),"count-solutions",[a,b,c,+positive]);
  return paced(base,[
  {title:"条件から候補の範囲を決める",text:m`$x\geqq${lower}$ より $${b}y\leqq${c-a*lower}$。$y$ も $${lower}$ 以上の整数です。`,tex:m`${lower}\leqq y\leqq${upper}`},
@@ -264,6 +264,6 @@ export function stones(n:number):Q{
 ]);
 }
 export const integerPrep=[
- skill("multiply-prep","積を確かめる","因数を調べる前に積を確認します。",q("$3\\times4$ を計算しなさい。","$12$。","同じ数ずつ足す計算です。","$3\\times4=12$。"),[3,4,5].map(n=>q(m`$${n}\times6$ を計算しなさい。`,m`$${6*n}$。`,"同じ数ずつ足す計算です。",m`$${n}\times6=${6*n}$。`))),
+ skill("multiply-prep","積を確かめる","因数を調べる前に積を確認します。",q("$3\\times4$ を計算しなさい。","$12$。","三個ずつ四組あります。","$3\\times4=12$。"),[3,4,5].map(n=>q(m`$${n}\times6$ を計算しなさい。`,m`$${6*n}$。`,m`$${n}$ 個ずつの組が $6$ 組あります。`,m`$${n}\times6=${6*n}$。`))),
  skill("division-prep","正の整数の割り算を確かめる","商と余りで元の数に戻せるかを見ます。",division(17,5),[division(19,4),division(23,6),division(28,5)])
 ];

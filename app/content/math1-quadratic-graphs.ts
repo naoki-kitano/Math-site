@@ -14,7 +14,7 @@ function graph(a:number,h:number,k:number,expanded:boolean):Worked{
  m`軸から左右に $1$ 離れた $x=${num(h-1)},${num(h+1)}$ では、平方の中が $-1,1$。二乗が等しいので、ともに $y=${num(k+a)}$ です。頂点とこの二点を通る対称な放物線をかきます。`
  ]);
 }
-export const quadraticGraph=topic("m1-quadratic-graph","二次関数のグラフ",[
+export const quadraticGraph=topic("m1-quadratic-graph","二次関数のグラフ","平方が $0$ になる位置から、放物線を描こう。",[
  m`二次関数 $y=ax^2+bx+c$（$a\ne0$）を平方完成すると $y=a(x-h)^2+k$ の形になります。頂点 $(h,k)$、軸 $x=h$、係数 $a$ の符号による開く向きを順に調べます。`,
  m`形だけでなく位置を確かめるため、頂点の左右に同じ距離の点を取ります。$y=2(x-1)^2-3$ なら、頂点は $(1,-3)$、$x=0,2$ ではともに $y=-1$ です。`,
  m`グラフはすべての入力と出力の対応を表します。確認した数点だけで終わりではなく、軸に対称な滑らかな放物線として続きます。頂点を尖らせた折れ線にはしません。`,
@@ -46,7 +46,7 @@ function determineThree(a:number,b:number,c:number):Worked{
  m`二式を足すと $b$ が消え、$2a=${2*a}$ より $a=${a}\ne0$。$a+b=${a+b}$ へ戻すと $b=${b}$。得られた式は三点すべてを通ります。`
  ]);
 }
-export const determineQuadratic=topic("m1-determine-quadratic","条件から求める二次関数",[
+export const determineQuadratic=topic("m1-determine-quadratic","条件から求める二次関数","頂点・軸・通る点のうち、分かっている条件から式を選ぼう。",[
  m`与えられた条件が式に入りやすい形を選びます。頂点 $(h,k)$ が分かるなら $y=a(x-h)^2+k$、軸だけなら $y=a(x-h)^2+k$ の $k$ も未知数とします。`,
  m`頂点や軸が分からず三点を通るなら $y=ax^2+bx+c$ と置きます。点 $(s,t)$ を通る条件は $t=as^2+bs+c$ です。各点の横座標を $x$、縦座標を $y$ に代入して三つの等式を作ります。`,
  m`求めた係数が二次関数の条件 $a\ne0$ を満たすか、与えられたすべての点を通るかを最後に確かめます。条件が少なければ一つに決まらない場合もあります。`,
@@ -66,7 +66,7 @@ function globalExtreme(a:number,h:number,k:number,expanded=false):Worked{
 
 また $|x-(${num(h)})|$ をいくらでも大きくでき、$y$ は${a>0?"上へ":"下へ"}際限なく変わるので、${a>0?"最大値":"最小値"}はありません。`);
 }
-export const globalExtrema=topic("m1-parabola-extrema","放物線の最大値・最小値",[
+export const globalExtrema=topic("m1-parabola-extrema","放物線の最大値・最小値","平方が $0$ になるとき、放物線の高さはどうなるだろう？",[
  m`最大値・最小値は、定義域内で実際にとる $y$ の値です。その値をとる $x$ と組で答えます。頂点の座標そのものと、最大値・最小値を混同しないようにします。`,
  m`定義域が実数全体なら、$y=(x-2)^2+1$ は $(x-2)^2\ge0$ より $y\ge1$。$x=2$ で等号が成立するため、最小値は $1$ です。上にはいくらでも大きくなり、最大値はありません。`,
  m`$y=-(x+1)^2+3$ なら平方の係数が負なので $y\le3$。$x=-1$ で最大値 $3$ をとり、最小値はありません。頂点が最大になるか最小になるかは開く向きで決まります。`,
@@ -83,7 +83,7 @@ function interval(a:number,h:number,k:number,l:number,r:number):Worked{
  const answer=m`$x=${minAt.map(num).join(",")}$ で最小値 $${num(min)}$、$x=${maxAt.map(num).join(",")}$ で最大値 $${num(max)}$。`;
  return w(m`$y=${vertexForm(a,h,k)}$（$${l}\le x\le${r}$）の最大値・最小値と、それをとる $x$ をすべて求めなさい。`,answer,"頂点の横座標が定義域に入るかを先に調べ、両端の値と、使える場合の頂点の値を比べます。",m`頂点の横座標 $${h}$ は定義域 $${l}\le x\le${r}$ に${h>=l&&h<=r?"含まれます":"含まれません"}。$x=${l}$ では $y=${num(f(l))}$、$x=${r}$ では $y=${num(f(r))}$。${h>=l&&h<=r?m`頂点では $y=${num(k)}$。`:"区間内では軸からの距離が一方向に変わるため、両端を比べれば十分です。"}平方は軸からの距離の二乗なので、${a>0?"近いほど小さく、遠いほど大きい":"近いほど大きく、遠いほど小さい"}値になります。`);
 }
-export const intervalExtrema=topic("m1-interval-extrema","区間内の最大値・最小値",[
+export const intervalExtrema=topic("m1-interval-extrema","区間内の最大値・最小値","頂点は区間に入るだろうか？　両端の高さとも比べよう。",[
  m`定義域が指定されたら、頂点をそのまま答えにしてはいけません。頂点の横座標が区間に入っているかを最初に確認します。`,
  m`$y=(x-1)^2$（$0\le x\le3$）なら頂点の $x=1$ は使えます。頂点で $y=0$、両端では $y=1,4$。したがって最小値は $0$（$x=1$）、最大値は $4$（$x=3$）です。`,
  m`同じ式でも $2\le x\le3$ なら頂点は使えません。軸からの距離は $1$ から $2$ に増えるので、最小値は $1$（$x=2$）、最大値は $4$（$x=3$）です。`,

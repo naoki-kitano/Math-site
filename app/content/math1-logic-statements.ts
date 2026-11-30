@@ -22,7 +22,7 @@ export const counterClaims:FalseClaim[]=[
  {domain:m`実数 $a,b$`,p:"a^2=b^2",q:"a=b",value:"a=1,b=-1",check:m`$a^2=b^2=1$ ですが、$1\ne-1$。`,hint:"絶対値が同じでも符号が異なる数を考えます。"},
 ];
 const disprove=(c:FalseClaim):Worked=>w(`${c.domain} について「${math(c.p)} ならば ${math(c.q)}」が偽であることを、反例で示しなさい。`,m`偽です。反例は ${math(c.value)}。`+c.check,c.hint,`${c.check} 仮定を満たし結論を満たさない例が一つあるので、命題は偽です。`);
-export const truth=logicTopic("m1-statements-counterexamples","命題の真偽と反例",[
+export const truth=logicTopic("m1-statements-counterexamples","命題の真偽と反例","仮定を満たすのに、結論を満たさない例はあるだろうか？",[
  m`真か偽かが定まる文を命題といいます。「$2+3=5$」は真、「$2+3=6$」は偽です。「この数は大きい」のように基準が決まらない文は、ここでいう命題にはなりません。`,
  m`文字を含む $x>0$ だけでは、$x$ の値によって真偽が変わるので条件と呼びます。「すべての実数 $x$ で $x^2\ge0$」のように範囲と主張を定めると命題になります。`,
  m`「$p$ ならば $q$」では $p$ が仮定、$q$ が結論です。真であるとは、考えている範囲で $p$ を満たすものがすべて $q$ も満たすことです。数例がうまくいっても、全体の証明にはなりません。`,
@@ -51,7 +51,7 @@ function directions(f:boolean,b:boolean,target:"p"|"q"="p"):Worked {
  const answer=relationName(sufficient,necessary);
  return w(m`条件 $p,q$ について、$p\Rightarrow q$ は${f?"真":"偽"}、$q\Rightarrow p$ は${b?"真":"偽"}と分かっています。${math(target)} は ${math(other)} のどの条件ですか。`,m`${math(target)} は ${math(other)} の${answer}。`,m`${math(target)} から ${math(other)} に届けば十分、逆向きに必ず戻れれば必要です。`,m`${math(target+"\\Rightarrow "+other)} が${sufficient?"真なので十分条件":"偽なので十分条件ではありません"}。${math(other+"\\Rightarrow "+target)} が${necessary?"真なので必要条件":"偽なので必要条件ではありません"}。`);
 }
-export const necessary=logicTopic("m1-necessary-sufficient","必要条件・十分条件",[
+export const necessary=logicTopic("m1-necessary-sufficient","必要条件・十分条件","どちらの条件から、もう一方を言い切れるだろう？",[
  m`$p\Rightarrow q$ が真なら、$p$ は $q$ の十分条件です。$p$ が分かれば、$q$ だといえるだけの情報が「十分にある」と読みます。`,
  m`$q\Rightarrow p$ が真なら、$p$ は $q$ の必要条件です。$q$ が成り立つには、$p$ が必ず必要だと読みます。必要であっても、それだけで $q$ が成り立つとは限りません。`,
  m`両方向が真なら必要十分条件です。実数 $x$ について、「$x=2$」は「$x^2=4$」の十分条件ですが必要条件ではありません。$x=-2$ でも二乗は $4$ になるからです。`,

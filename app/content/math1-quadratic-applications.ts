@@ -6,7 +6,7 @@ function intersections(p:number,q:number,slope:number,constant:number,otherQuadr
  intersectionCases.push({f,g,xs,ys});
  return w(m`$y=${poly(f[0],f[1],f[2])}$ と $y=${poly(g[0],g[1],g[2])}$ の共有点を求めなさい。`,xs.map((x,i)=>m`$(${x},${ys[i]})$`).join("、")+"。","同じ点では横座標も縦座標も同じなので、二つの右辺を等しくします。",[m`共有点では二つの高さが等しいので、$${poly(f[0],f[1],f[2])}=${poly(g[0],g[1],g[2])}$。`,m`両辺の同類項をまとめると $${poly(1,-p-q,p*q)}=0$、つまり $${linearFactor(p)}${linearFactor(q)}=0$。したがって $x=${xs.join(",")}$。`,m`$y=${poly(g[0],g[1],g[2])}$ へ戻すと、${xs.map((x,i)=>m`$x=${x}$ のとき $y=${ys[i]}$`).join("、")}。どの点も二つの元の式を満たします。`]);
 }
-export const sharedPoints=topic("m1-graph-intersections","二つのグラフの共有点",[
+export const sharedPoints=topic("m1-graph-intersections","二つのグラフの共有点","同じ横座標で、二つのグラフの高さが等しい場所を探そう。",[
  m`二つのグラフの共有点は、二つの式を同時に満たす点です。同じ横座標で縦座標も等しいため、右辺同士を等しくして横座標を求めます。`,
  m`$y=x^2$ と $y=x+2$ なら $x^2=x+2$ より $(x-2)(x+1)=0$。$x=-1,2$ です。直線の式へ戻すと $y=1,4$ なので、共有点は $(-1,1),(2,4)$。横座標だけで終わりにしません。`,
  m`二つの放物線でも方法は同じです。整理後の二次の項が消えて一次方程式になる場合もあります。式の形を確かめてから解きます。`,
@@ -37,7 +37,7 @@ function heightModel(h:number,k:number,last:number):Worked{
  const b=2*h,c=k-h*h;
  return w(m`教材用のモデルとして、時刻 $t$ 秒の高さ $H$ メートルを $H=-t^2+${b}t+${c}$（$0\le t\le${last}$）で表します。この期間の最高の高さと、その時刻を求めなさい。`,m`$t=${h}$ 秒で、最高の高さは $${k}$ メートル。`,"入力は時刻、出力は高さです。平方完成して頂点の時刻が期間内か確かめます。",m`$H=-(t-${h})^2+${k}$。$0\le${h}\le${last}$ なので頂点の時刻は使えます。平方の係数が負だから、このとき最高の高さ $${k}$ メートルをとります。`);
 }
-export const quadraticModel=topic("m1-quadratic-model","数量を表す二次関数",[
+export const quadraticModel=topic("m1-quadratic-model","数量を表す二次関数","一つの長さを決めると、もう一方の長さはどう決まるだろう？",[
  m`文章から式を作るときは、まず入力と出力が何の量か、単位は何かを決めます。式を計算する前に、その場面で入力がとれる範囲を考えます。`,
  m`周の長さが $12\,\mathrm{cm}$ の長方形で一辺が $x\,\mathrm{cm}$ なら、他方は $(6-x)\,\mathrm{cm}$。面積は $S=x(6-x)$ ですが、長方形の辺が正という条件から $0<x<6$ が必要です。`,
  m`最大値を求めたら、数式の値だけでなく、どの量がいくらになるのかを単位付きで答えます。頂点が求める範囲に入らなければ、その値を場面の答えにはできません。`,

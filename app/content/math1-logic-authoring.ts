@@ -25,8 +25,8 @@ export const logicPreparation:Skill[]=[
  {id:"compare",title:"数と境界を比べる",why:"以下・以上には等しい場合も含みます。",sample:compare(2,2),items:[compare(3,4),compare(5,5),compare(4,3)]},
  {id:"substitute",title:"与えられた値を代入する",why:"文字を指定された数に置き換え、式の値を計算します。",sample:substitute(-2),items:[substitute(-3),substitute(0),substitute(-4)]},
 ];
-export function logicTopic(slug:string,title:string,intro:string[],rule:string,skills:Skill[],prep=logicPreparation){
- const result=topic(slug,title,intro,rule,skills,prep);
+export function logicTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep=logicPreparation){
+ const result=topic(slug,title,description,intro,rule,skills,prep);
  result.lesson.chapter="集合と命題";
  result.lesson.examples.forEach((e,i)=>{e.steps=[{title:'',text:logicWorking(skills[i].sample[3],skills[i].sample[1])}];});
  result.lesson.supplements=[...skills,...prep].map(s=>logicRepair(s.id,s.title,s.why,[s.sample],s.items[0]));

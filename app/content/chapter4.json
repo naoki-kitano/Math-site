@@ -4,7 +4,7 @@
       "slug": "trig-radians",
       "title": "一般角と弧度法",
       "chapter": "三角関数",
-      "description": "回転の向きと大きさを、度とラジアンで表そう。",
+      "description": "弧の長さを半径で割り、回転の向きで角の符号を決めます。",
       "basicsTitle": "半周を基準に、度とラジアンを直す",
       "introduction": [
         "角は正の横軸からの回転で考え、反時計回りを正、時計回りを負とします。一周を超えた角も使います。$390^\\circ$ と $30^\\circ$ は同じ向きですが、回転量は異なります。",
@@ -73,7 +73,7 @@
       "slug": "trig-unit-circle",
       "title": "単位円と三角関数",
       "chapter": "三角関数",
-      "description": "横・縦の座標から三角関数の値と符号を読もう。",
+      "description": "単位円上の点の横座標は余弦、縦座標は正弦です。",
       "basicsTitle": "正弦は縦、余弦は横の座標",
       "introduction": [
         "原点中心、半径 $1$ の円を単位円といいます。角 $\\theta$ の終辺と単位円の交点を $P(x,y)$ とすると、$\\cos\\theta=x$、$\\sin\\theta=y$ です。",
@@ -143,7 +143,7 @@
       "slug": "trig-angle-change",
       "title": "角を変えた三角関数の値",
       "chapter": "三角関数",
-      "description": "単位円の対称性で、知っている角の値に戻そう。",
+      "description": "角を変えたとき、単位円上のどちらの座標の符号が変わるかを追います。",
       "basicsTitle": "鋭角で長さを求め、元の象限で符号を決める",
       "introduction": [
         "角の数字だけを暗記せず、終辺がどの象限にあるかを先に見ます。基準になる鋭角で大きさを決め、座標で符号を決めます。",
@@ -213,7 +213,7 @@
       "slug": "trig-identities",
       "title": "三角関数の相互関係",
       "chapter": "三角関数",
-      "description": "一つの値から残りの値を、符号を確かめて求めよう。",
+      "description": "一つの値から別の値の二乗を求め、角の象限で符号を選びます。",
       "basicsTitle": "平方から大きさを求め、象限で符号を選ぶ",
       "introduction": [
         "単位円上では $x^2+y^2=1$。横が余弦、縦が正弦なので $\\sin^2\\theta+\\cos^2\\theta=1$ になります。",
@@ -282,7 +282,7 @@
       "slug": "trig-graphs",
       "title": "三角関数のグラフと周期",
       "chapter": "三角関数",
-      "description": "基準点と繰り返しからグラフの形をつかもう。",
+      "description": "同じ波形が繰り返す最小の幅が、グラフの周期です。",
       "basicsTitle": "中心・振れ幅・周期から基準点を決める",
       "introduction": [
         "横軸にラジアンの角 $x$、縦軸に三角関数の値を取ります。$y=\\sin x$ は $x=0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2},2\\pi$ で順に $0,1,0,-1,0$。$y=\\cos x$ は同じ角で $1,0,-1,0,1$ です。点をなめらかにつなぎます。",
@@ -352,7 +352,7 @@
       "slug": "trig-equations",
       "title": "三角方程式",
       "chapter": "三角関数",
-      "description": "単位円の交点を拾い、指定範囲の解をすべて書こう。",
+      "description": "値を座標に読み替えると、単位円との交点から角を求められます。",
       "basicsTitle": "中の角の範囲をそろえ、全解を探す",
       "introduction": [
         "三角方程式は、三角関数の値が指定された値になる角を探す問題です。$\\sin \\theta=\\frac{1}{2}$ なら単位円を横線 $y=\\frac{1}{2}$ で切り、二つの交点の角を読みます。",
@@ -438,7 +438,7 @@
       "slug": "trig-inequalities",
       "title": "三角不等式",
       "chapter": "三角関数",
-      "description": "境界の角を求め、円の弧やグラフの区間を選ぼう。",
+      "description": "境界の点を見つけ、座標が条件を満たす側の弧を読みます。",
       "basicsTitle": "境界を求め、間の値と端点を確かめる",
       "introduction": [
         "三角不等式の解は角の区間です。$\\sin \\theta>\\frac{1}{2}$ なら、単位円の縦座標が $\\frac{1}{2}$ より上にある弧に注目します。境界の二点だけを答えるのではありません。",
@@ -507,7 +507,7 @@
       "slug": "trig-addition",
       "title": "加法定理",
       "chapter": "三角関数",
-      "description": "角を二つに分け、知っている値から計算しよう。",
+      "description": "角を既知の二つの角の和や差に分けると、正弦や余弦を計算できます。",
       "basicsTitle": "知っている二つの角の和と差にする",
       "introduction": [
         "$\\sin(\\alpha+\\beta)$ は $\\sin\\alpha+\\sin\\beta$ ではありません。例えば $\\alpha=\\beta=\\frac{\\pi}{6}$ なら、左辺は $\\frac{\\sqrt{3}}{2}$、その和は $1$ で異なります。",
@@ -581,7 +581,7 @@
       "slug": "trig-double-half",
       "title": "二倍角と半角",
       "chapter": "三角関数",
-      "description": "角を倍・半分にする公式を、必要な値と符号に合わせて使おう。",
+      "description": "二倍の角から半分の角に戻すときは、角の範囲から符号を決めます。",
       "basicsTitle": "求める角の範囲から符号を決める",
       "introduction": [
         "加法定理で二つの角を同じにすると二倍角の公式になります。$\\sin(\\theta+\\theta)=\\sin\\theta\\cos\\theta+\\cos\\theta\\sin\\theta$ なので $\\sin2\\theta=2\\sin\\theta\\cos\\theta$ です。",
@@ -652,7 +652,7 @@
       "slug": "trig-synthesis",
       "title": "三角関数の合成",
       "chapter": "三角関数",
-      "description": "和を一つの波に直し、この章の基本を自力で確かめよう。",
+      "description": "加法定理を逆に使うと、正弦と余弦の和を一つの波にできます。",
       "basicsTitle": "角・値・条件を結び付ける",
       "introduction": [
         "$a\\sin\\theta+b\\cos\\theta$ を一つの正弦にまとめることを合成といいます。加法定理を逆向きに使い、係数を比べます。",
@@ -753,7 +753,7 @@
       "slug": "chapter-four-check",
       "title": "第4章のまとめ",
       "chapter": "三角関数",
-      "description": "単位円、角の範囲、式の変形を使って確かめる。",
+      "description": "値なら座標、角なら交点、範囲なら弧を単位円で読みます。",
       "basicsTitle": "座標と角の範囲に戻る",
       "introduction": [
         "正弦は縦の座標、余弦は横の座標です。三角関数の値から角を求めるときは、指定された範囲内の点をすべて探します。",
@@ -1107,17 +1107,14 @@
         {
           "title": "途中式を書く",
           "text": "$-\\frac{\\pi}{3}+2\\pi=\\frac{5\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{5\\pi}{3}$。"
         }
       ],
       "id": "trig-radians-practice-negative-v1",
       "lesson": "trig-radians",
       "stage": "practice",
       "kind": "paper",
-      "repair": "conversion"
+      "repair": "conversion",
+      "answerInSteps": true
     },
     {
       "family": "conversion",
@@ -1135,17 +1132,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\frac{13\\pi}{6}-2\\pi=\\frac{\\pi}{6}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{6}$。"
         }
       ],
       "id": "trig-radians-practice-overturn-v1",
       "lesson": "trig-radians",
       "stage": "practice",
       "kind": "paper",
-      "repair": "conversion"
+      "repair": "conversion",
+      "answerInSteps": true
     },
     {
       "family": "sector",
@@ -1315,17 +1309,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\frac{-\\frac{3}{5}}{\\frac{4}{5}}=-\\frac{3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-\\frac{3}{4}$。"
         }
       ],
       "id": "trig-unit-circle-guided-ratio-v1",
       "lesson": "trig-unit-circle",
       "stage": "guided",
       "kind": "paper",
-      "repair": "coordinate"
+      "repair": "coordinate",
+      "answerInSteps": true
     },
     {
       "family": "special",
@@ -1623,17 +1614,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\frac{\\pi}{2}-\\frac{\\pi}{6}=\\frac{\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{3}$。"
         }
       ],
       "id": "trig-angle-change-ready-complement-v1",
       "lesson": "trig-angle-change",
       "stage": "ready",
       "kind": "paper",
-      "repair": "complement"
+      "repair": "complement",
+      "answerInSteps": true
     },
     {
       "family": "reflection",
@@ -1651,17 +1639,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\sin (-\\frac{\\pi}{6})=-\\sin (\\frac{\\pi}{6})=-\\frac{1}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-\\frac{1}{2}$。"
         }
       ],
       "id": "trig-angle-change-guided-negative-v1",
       "lesson": "trig-angle-change",
       "stage": "guided",
       "kind": "paper",
-      "repair": "reflection"
+      "repair": "reflection",
+      "answerInSteps": true
     },
     {
       "family": "complement",
@@ -1707,17 +1692,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\sin (\\frac{2\\pi}{3})=\\sin (\\frac{\\pi}{3})=\\frac{\\sqrt{3}}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\sqrt{3}}{2}$。"
         }
       ],
       "id": "trig-angle-change-practice-sine-v1",
       "lesson": "trig-angle-change",
       "stage": "practice",
       "kind": "paper",
-      "repair": "reflection"
+      "repair": "reflection",
+      "answerInSteps": true
     },
     {
       "family": "reflection",
@@ -1903,17 +1885,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\sin (\\frac{\\pi}{2}-\\theta)=\\cos \\theta=\\frac{5}{13}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{5}{13}$。"
         }
       ],
       "id": "trig-angle-change-review-complement-v1",
       "lesson": "trig-angle-change",
       "stage": "review",
       "kind": "paper",
-      "repair": "complement"
+      "repair": "complement",
+      "answerInSteps": true
     },
     {
       "family": "recover",
@@ -2260,17 +2239,14 @@
         {
           "title": "途中式を書く",
           "text": "右端・上端・左端の縦は順に $0,1,0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$0,1,0$。"
         }
       ],
       "id": "trig-graphs-ready-wave-v1",
       "lesson": "trig-graphs",
       "stage": "ready",
       "kind": "paper",
-      "repair": "wave"
+      "repair": "wave",
+      "answerInSteps": true
     },
     {
       "family": "tangent-graph",
@@ -2316,17 +2292,14 @@
         {
           "title": "途中式を書く",
           "text": "$2T=2\\pi$ より $T=\\pi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\pi$。"
         }
       ],
       "id": "trig-graphs-guided-period-v1",
       "lesson": "trig-graphs",
       "stage": "guided",
       "kind": "paper",
-      "repair": "wave"
+      "repair": "wave",
+      "answerInSteps": true
     },
     {
       "family": "tangent-graph",
@@ -2344,17 +2317,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\cos x=0$ は $x=\\frac{\\pi}{2},\\frac{3\\pi}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$x=\\frac{\\pi}{2},\\frac{3\\pi}{2}$。"
         }
       ],
       "id": "trig-graphs-guided-asymptote-v1",
       "lesson": "trig-graphs",
       "stage": "guided",
       "kind": "paper",
-      "repair": "tangent-graph"
+      "repair": "tangent-graph",
+      "answerInSteps": true
     },
     {
       "family": "wave",
@@ -3268,17 +3238,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\frac{3\\pi}{12}+\\frac{2\\pi}{12}=\\frac{5\\pi}{12}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{5\\pi}{12}$。"
         }
       ],
       "id": "trig-addition-ready-angle-split-v1",
       "lesson": "trig-addition",
       "stage": "ready",
       "kind": "paper",
-      "repair": "sin-cos-addition"
+      "repair": "sin-cos-addition",
+      "answerInSteps": true
     },
     {
       "family": "tan-addition",
@@ -3329,17 +3296,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\frac{\\sqrt2}2\\frac{\\sqrt3}2+\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6+\\sqrt2}4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\dfrac{\\sqrt6+\\sqrt2}4$。"
         }
       ],
       "id": "trig-addition-guided-cosine-difference-v1",
       "lesson": "trig-addition",
       "stage": "guided",
       "kind": "paper",
-      "repair": "sin-cos-addition"
+      "repair": "sin-cos-addition",
+      "answerInSteps": true
     },
     {
       "family": "tan-addition",
@@ -3390,17 +3354,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\frac{\\sqrt2}2\\frac{\\sqrt3}2-\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6-\\sqrt2}4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\dfrac{\\sqrt6-\\sqrt2}4$。"
         }
       ],
       "id": "trig-addition-practice-sine-difference-v1",
       "lesson": "trig-addition",
       "stage": "practice",
       "kind": "paper",
-      "repair": "sin-cos-addition"
+      "repair": "sin-cos-addition",
+      "answerInSteps": true
     },
     {
       "family": "sin-cos-addition",
@@ -3423,17 +3384,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\frac{\\sqrt2}2\\frac{\\sqrt3}2-\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6-\\sqrt2}4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\dfrac{\\sqrt6-\\sqrt2}4$。"
         }
       ],
       "id": "trig-addition-practice-cosine-sum-v1",
       "lesson": "trig-addition",
       "stage": "practice",
       "kind": "paper",
-      "repair": "sin-cos-addition"
+      "repair": "sin-cos-addition",
+      "answerInSteps": true
     },
     {
       "family": "sin-cos-addition",
@@ -3517,17 +3475,14 @@
         {
           "title": "途中式を書く",
           "text": "$1-(\\frac{1}{2})(\\frac{1}{3})=\\frac{5}{6}\\ne0$、$\\frac{\\frac{1}{2}+\\frac{1}{3}}{1-\\frac{1}{6}}=1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$1$。"
         }
       ],
       "id": "trig-addition-practice-tan-known-v1",
       "lesson": "trig-addition",
       "stage": "practice",
       "kind": "paper",
-      "repair": "tan-addition"
+      "repair": "tan-addition",
+      "answerInSteps": true
     },
     {
       "family": "tan-addition",
@@ -3545,17 +3500,14 @@
         {
           "title": "途中式を書く",
           "text": "$1+2\\cdot1=3\\ne0$、$\\frac{2-1}{3}=\\frac{1}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{1}{3}$。"
         }
       ],
       "id": "trig-addition-practice-tan-difference-v1",
       "lesson": "trig-addition",
       "stage": "practice",
       "kind": "paper",
-      "repair": "tan-addition"
+      "repair": "tan-addition",
+      "answerInSteps": true
     },
     {
       "family": "sin-cos-addition",
@@ -3606,17 +3558,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\frac{\\frac{1}{3}+\\frac{1}{4}}{1-\\frac{1}{12}}=\\frac{\\frac{7}{12}}{\\frac{11}{12}}=\\frac{7}{11}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{7}{11}$。"
         }
       ],
       "id": "trig-addition-review-tan-known-v1",
       "lesson": "trig-addition",
       "stage": "review",
       "kind": "paper",
-      "repair": "tan-addition"
+      "repair": "tan-addition",
+      "answerInSteps": true
     },
     {
       "family": "double-angle",
@@ -3774,17 +3723,14 @@
         {
           "title": "途中式を書く",
           "text": "$1-(\\frac{1}{2})^2=\\frac{3}{4}\\ne0$、$\\tan 2\\theta=\\frac{2(\\frac{1}{2})}{\\frac{3}{4}}=\\frac{4}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{4}{3}$。"
         }
       ],
       "id": "trig-double-half-practice-double-tangent-v1",
       "lesson": "trig-double-half",
       "stage": "practice",
       "kind": "paper",
-      "repair": "double-angle"
+      "repair": "double-angle",
+      "answerInSteps": true
     },
     {
       "family": "double-angle",
@@ -4362,17 +4308,14 @@
         {
           "title": "途中式を書く",
           "text": "$\\sin^2 \\theta=1-(\\frac{1}{3})^2=\\frac{8}{9}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{8}{9}$。"
         }
       ],
       "stage": "ready",
       "id": "trig-synthesis-check-check-ready-square-v1",
       "lesson": "chapter-four-check",
       "kind": "paper",
-      "repair": "check-recover"
+      "repair": "check-recover",
+      "answerInSteps": true
     },
     {
       "family": "basic-equation",
@@ -5184,17 +5127,14 @@
         {
           "title": "途中式を書く",
           "text": "$1-\\frac{1}{8}=\\frac{7}{8}\\ne0$、$\\frac{\\frac{1}{2}+\\frac{1}{4}}{1-\\frac{1}{8}}=\\frac{\\frac{3}{4}}{\\frac{7}{8}}=\\frac{6}{7}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{6}{7}$。"
         }
       ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-tan-addition-v1",
       "lesson": "chapter-four-check",
       "kind": "paper",
-      "repair": "check-tan-addition"
+      "repair": "check-tan-addition",
+      "answerInSteps": true
     },
     {
       "family": "tan-addition",
@@ -5212,17 +5152,14 @@
         {
           "title": "途中式を書く",
           "text": "$1+\\frac{1}{8}=\\frac{9}{8}\\ne0$、$\\frac{\\frac{1}{2}-\\frac{1}{4}}{1+\\frac{1}{8}}=\\frac{\\frac{1}{4}}{\\frac{9}{8}}=\\frac{2}{9}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{2}{9}$。"
         }
       ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-tan-addition-v1",
       "lesson": "chapter-four-check",
       "kind": "paper",
-      "repair": "check-tan-addition"
+      "repair": "check-tan-addition",
+      "answerInSteps": true
     },
     {
       "family": "double-angle",

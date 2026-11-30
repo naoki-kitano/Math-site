@@ -1,8 +1,10 @@
-import {B,S,m,q,f,nums,checked,finish,comb,type Q} from "./mathb-authoring";
+import {worked} from "./mathb-worked";
+import {B,S,m,q,f,nums,checked as calculation,finish,comb,type Q} from "./mathb-authoring";
 import {binomialConditions,normalConditions} from "./mathb-conditions";
 import {addRepairExample} from "./matha-authoring";
 export const normalArea:Record<string,number>={"0":0,"0.5":0.1915,"1":0.3413,"1.5":0.4332,"1.64":0.4495,"1.645":0.45,"1.96":0.475,"2":0.4772,"2.58":0.4951};
 export const decimal=(x:number)=>Number(x.toFixed(4)).toString();
+const checked = (...args: Parameters<typeof calculation>) => worked(calculation(...args));
 const chapter="確率分布",sec=["値と確率","平均と散らばり","代表的な分布"];
 const dist=(a:number)=>m`確率変数 $X$ は $0,${a},${2*a}$ の値を取り、その確率は順に $\frac14,\frac12,\frac14$ です。`;
 const rv=(n:number,cumulative=false)=>{
@@ -28,10 +30,10 @@ const independent=(n:number,difference=false)=>{
  const v=n+4;
  return checked("independent-var",[n,4],v,m`$X,Y$ は独立で、$E(X)=${n},E(Y)=2,V(X)=${n},V(Y)=4$ です。$X${difference?"-":"+"}Y$ の期待値と分散を求めなさい。`,m`期待値 $${difference?n-2:n+2}$、分散 $${v}$。`,
  difference?"差を取るのは平均です。符号を反転しても分散は変わりません。":"独立なら二つのずれの積の期待値は0です。",
- m`$E(X${difference?"-":"+"}Y)=${n}${difference?"-":"+"}2=${difference?n-2:n+2}$。独立なので共分散は $0$。$V(X${difference?"-":"+"}Y)=V(X)+V(Y)=${n}+4=${v}$。`);
+ m`$E(X${difference?"-":"+"}Y)=${n}${difference?"-":"+"}2=${difference?n-2:n+2}$。独立なので、二つのずれの積の期待値は $0$。$V(X${difference?"-":"+"}Y)=V(X)+V(Y)=${n}+4=${v}$。`);
 };
 const dependent=(n:number)=>{
- return q(m`$V(X)=${n},Y=X$ とします。$V(X+Y)=V(X)+V(Y)$ としてよいですか。実際の分散も求めなさい。`,m`できません。$V(X+Y)=4V(X)=${4*n}$。`,"同じ値を二度足すと、平均との差も二倍になります。",m`$X+Y=2X$ なので $V(X+Y)=4V(X)=${4*n}$。単純に足すと $${2*n}$ になり一致しません。$V(X)>0$ で同じ変数を見ているため、独立ではありません。`);
+ return worked(q(m`$V(X)=${n},Y=X$ とします。$V(X+Y)=V(X)+V(Y)$ としてよいですか。実際の分散も求めなさい。`,m`できません。$V(X+Y)=4V(X)=${4*n}$。`,"同じ値を二度足すと、平均との差も二倍になります。",m`$X+Y=2X$ なので $V(X+Y)=4V(X)=${4*n}$。単純に足すと $${2*n}$ になり一致しません。$V(X)>0$ で同じ変数を見ているため、独立ではありません。`));
 };
 const binomial=(n:number,tail=false)=>{
  const k=2,p=1/2,v=tail?1-(1-p)**n:comb(n,k)*p**n;
@@ -47,7 +49,7 @@ const uniform=(n:number,point=false)=>{
  const v=point?0:1/n;
  return checked(point?"continuous-point":"uniform",[n],v,m`$X$ の確率密度は区間 $0\le x\le ${n}$ で高さ $\frac1{${n}}$、その外で$0$です。${point?m`$P(X=1)$`:m`$P(0\le X\le1)$`}を求めなさい。`,m`$${point?"0":f(1,n)}$。`,
  "連続分布の確率は高さではなく、区間の上の面積です。",
- point?m`一点の幅は$0$なので面積も$0$です。`:m`$P(0\le X\le1)=1\times\frac1{${n}}=${f(1,n)}$。全区間の面積は $${n}\times\frac1{${n}}=1$。`);
+ point?m`一点の幅は$0$なので面積も$0$です。`:m`$P(0\le X\le1)=1\times\frac1{${n}}=${f(1,n)}$。`);
 };
 export function normalQuestion(n:number,tail=false):Q{
  const mu=50+n,sigma=4,z=[0.5,1,1.5,2][n%4],a=normalArea[String(z)],v=tail?.5-a:2*a;

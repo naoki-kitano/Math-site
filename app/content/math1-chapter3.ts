@@ -82,7 +82,7 @@ const examples=[5,10].map((i,n)=>{
  const bank=math1Chapter3Topics[i],example=bank.lesson.examples[0],q=bank.exercises.find(e=>e.id===example.guidedIds[0])!;
  return {...example,id:`example-${n+1}`,guidedIds:[copy(q,"guided",String(n+1))]};
 });
-export const math1QuadraticCheckLesson:Lesson={slug,title:"二次関数の章末確認",chapter:"二次関数",subject:"数学I",section:"章末確認",basicsTitle:"式・点・範囲をつなぐ",description:"定義域と問いを確かめ、式とグラフを使って答えよう。",introduction:["点の座標、関数値、方程式の解、不等式の範囲はそれぞれ違う対象です。何を答える問題かを最初に確かめます。","平方完成で頂点を読み、定義域に含まれるかを確認します。方程式ではすべての解、不等式では境界の等号を残します。数量の問題は単位と入力の条件まで戻って答えます。"],rule:"求める対象と、使える入力の範囲を確認します。",examples,guidedAfterExamples:true,supplements,practiceGroups:groups};
+export const math1QuadraticCheckLesson:Lesson={slug,title:"二次関数の章末確認",chapter:"二次関数",subject:"数学I",section:"章末確認",basicsTitle:"式・点・範囲をつなぐ",description:"放物線のどの点や範囲が、問いの答えになるだろう？",introduction:["点の座標、関数値、方程式の解、不等式の範囲はそれぞれ違う対象です。何を答える問題かを最初に確かめます。","平方完成で頂点を読み、定義域に含まれるかを確認します。方程式ではすべての解、不等式では境界の等号を残します。数量の問題は単位と入力の条件まで戻って答えます。"],rule:"求める対象と、使える入力の範囲を確認します。",examples,guidedAfterExamples:true,supplements,practiceGroups:groups};
 export const math1Chapter3Lessons=[...math1Chapter3Topics.map(t=>t.lesson),math1QuadraticCheckLesson];
 export const math1Chapter3Exercises=[...math1Chapter3Topics.flatMap(t=>t.exercises),...math1QuadraticCheckExercises];
 
@@ -114,7 +114,7 @@ const quadraticWarmupIds:Record<string,string[]>={
  "m1-determine-quadratic":["m1-determine-quadratic-vertex-form-reading-1-v1"],
  "m1-parabola-extrema":["m1-parabola-extrema-vertex-form-reading-1-v1"],
  "m1-interval-extrema":["m1-interval-extrema-vertex-form-reading-1-v1","m1-interval-extrema-interval-membership-1-v1"],
- "m1-quadratic-factor-equation":["m1-quadratic-factor-equation-zero-product-1-v1"],
+ "m1-quadratic-factor-equation":["m1-quadratic-factor-equation-signed-square-1-v1"],
  "m1-quadratic-formula":["m1-quadratic-formula-signed-square-1-v1"],
  "m1-equation-graph":["m1-equation-graph-zero-product-1-v1"],
  "m1-quadratic-inequality":["m1-quadratic-inequality-graph-sign-1-v1","m1-quadratic-inequality-interval-membership-1-v1"],

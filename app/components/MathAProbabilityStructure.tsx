@@ -89,11 +89,29 @@ function DiceRectangle({stage}:{stage:number}){
   <Caption><Math text={stage===0?m`第一が $4$ 以上：$3$ 行`:m`第二が $3$ の倍数：$2$ 列。共通部分は $3\times2=6$ マス。`}/></Caption>
  </figure>;
 }
-function PosteriorPaths({stage}:{stage:number}){
- const rows=[{name:"A → 赤",tex:m`\frac13\times\frac35=\frac3{15}`,red:true,a:true},{name:"A → 青",tex:m`\frac13\times\frac25=\frac2{15}`,red:false,a:true},{name:"B → 赤",tex:m`\frac23\times\frac25=\frac4{15}`,red:true,a:false},{name:"B → 青",tex:m`\frac23\times\frac35=\frac6{15}`,red:false,a:false}];
- return <figure style={frame}><Caption><Math text={m`箱 $A$：赤 $3$・青 $2$、箱 $B$：赤 $2$・青 $3$`}/></Caption>
-  {rows.map(r=><div key={r.name} style={{...cell(stage>0&&r.red,r.a?blue:gold),display:"grid",gridTemplateColumns:"5em minmax(0,1fr)",gap:4,alignItems:"center",margin:"5px 0",opacity:stage>0&&!r.red ? .3 : 1}}><Math text={`$${r.a?"A":"B"}$ から${r.red?"赤":"青"}`}/><Math text={`$${r.tex}$`}/></div>)}
-  {stage>=1&&<Caption><Math text={m`赤だった経路だけを残す：$\frac3{15}+\frac4{15}=\frac7{15}$`}/></Caption>}
+function PosteriorPaths({stage,reduce}:{stage:number;reduce:boolean}){
+ // One dot is 1/15 of the original sample space, including the weight of its box.
+ const boxes=[{name:"A",total:5,redCount:3,tone:blue},{name:"B",total:10,redCount:4,tone:gold}];
+ return <figure style={frame}><div className="ma-grouping-scene" data-reduce={reduce}>
+  <svg viewBox="0 0 288 98" style={{display:"block",width:"100%"}} role="img"
+   aria-label={stage===0?"十五等分した確率。箱Aの五つのうち三つ、箱Bの十のうち四つが赤。":stage===1?"赤に当たる七つだけを集める。箱Aから三つ、箱Bから四つ。":"赤だった七つのうち、箱Aからの三つを囲む。"}>
+   {boxes.map((box,row)=><g key={box.name}>
+    <text x="5" y={34+row*41} fill={box.tone} fontSize="15" opacity={stage===0?1:0}>箱 {box.name}</text>
+    {Array.from({length:box.total},(_,i)=>{
+     const isRed=i<box.redCount;
+     const selected=stage>0&&isRed;
+     const x=selected?52+27*(i+row*3):58+i*23;
+     const y=selected?45:29+row*41;
+     return <g key={i} className="ma-grouping-moving" style={{transform:`translate(${x}px,${y}px)`,opacity:stage>0&&!isRed?0:1}}>
+      <circle r="8" stroke={box.tone} strokeWidth="2" fill={isRed?box.tone:"none"}/>
+     </g>;
+    })}
+   </g>)}
+   {stage>0&&<g fontSize="15" textAnchor="middle"><text x="79" y="79" fill={blue}>箱 A</text><text x="173.5" y="79" fill={gold}>箱 B</text></g>}
+   {stage===2&&<rect x="38" y="31" width="82" height="28" rx="10" fill="none" stroke={blue} strokeWidth="2"/>}
+  </svg>
+ </div>
+ <Caption><Math text={stage===0?m`● は赤玉、○ は青玉。一つ分の確率は $\frac1{15}$。`:stage===1?m`赤だったのは $3+4=7$ 個分。`:m`この $7$ 個分のうち、箱 $A$ は $3$ 個分。`}/></Caption>
  </figure>;
 }
 function ExpectedOutcomes({stage,profit=false}:{stage:number;profit?:boolean}){
@@ -104,7 +122,7 @@ function ExpectedOutcomes({stage,profit=false}:{stage:number;profit?:boolean}){
   {profit&&stage>=1&&<Caption><Math text={m`どの結果からも参加費 $100$ 円を引きます。`}/></Caption>}
  </figure>;
 }
-export default function MathAProbabilityStructure({kind,stage}:{kind:string;stage:number;reduce:boolean}){
+export default function MathAProbabilityStructure({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  if(kind==="ma-probability-events")return <CoinRows stage={stage}/>;
  if(kind==="ma-probability-equal")return <Balls stage={stage}/>;
  if(kind==="ma-probability-pairs")return <PairCards stage={stage}/>;
@@ -116,7 +134,7 @@ export default function MathAProbabilityStructure({kind,stage}:{kind:string;stag
  if(kind==="ma-probability-repeated")return <CoinRows stage={stage} repeated/>;
  if(kind==="ma-probability-conditional")return <DieCards kind="conditional" stage={stage}/>;
  if(kind==="ma-probability-exclusive")return <DieCards kind="exclusive" stage={stage}/>;
- if(kind==="ma-probability-posterior")return <PosteriorPaths stage={stage}/>;
+ if(kind==="ma-probability-posterior")return <PosteriorPaths stage={stage} reduce={reduce}/>;
  if(kind==="ma-probability-mean")return <ExpectedOutcomes stage={stage}/>;
  if(kind==="ma-probability-profit")return <ExpectedOutcomes stage={stage} profit/>;
  return null;

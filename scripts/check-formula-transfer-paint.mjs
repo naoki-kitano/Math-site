@@ -180,6 +180,23 @@ try{
       try{
         await page.waitForFunction(node=>node.querySelector('.formula-flight')?.getAnimations().length,await scene.elementHandle(),{timeout:10000});
       }catch{issues.push({width,label,errors:['expected active transfer']});return;}
+      // Exercise the same late remeasurement as font loading on a narrow screen.
+      if(label==='definite-integrals-2'){
+        const continued=await scene.evaluate(async root=>{
+          const copy=root.querySelector('.formula-flight');
+          const first=copy.getAnimations()[0];
+          for(const animation of root.getAnimations({subtree:true}))animation.currentTime=330;
+          const width=root.style.width;
+          root.style.width=(root.getBoundingClientRect().width-12)+'px';
+          for(let i=0;i<8&&copy.getAnimations()[0]===first;i++)await new Promise(requestAnimationFrame);
+          const current=copy.getAnimations()[0];
+          const result={remeasured:!!current&&current!==first,time:current?.currentTime};
+          root.style.width=width;
+          await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+          return result;
+        });
+        assert.ok(continued.remeasured&&Math.abs(continued.time-330)<2,'remeasuring the lower limit must preserve the moving term and its progress '+JSON.stringify(continued));
+      }
       const frames=colors.length>1&&await scene.locator('.transfer-template').count()?[.24,.5,.999,1]:[colors.length>1 ? .5 : .26,.999,1];
       for(const t of frames){
         if(t===1)await scene.evaluate(async root=>{
@@ -201,7 +218,10 @@ try{
       await page.waitForFunction(()=>{const button=document.querySelector('[data-formula-lesson] button');return button&&Object.keys(button).some(k=>k.startsWith('__reactProps$'));});
       await page.evaluate(()=>document.fonts.ready);
       for(const [stage,step] of steps.entries()){
-        if(stage)await panel.getByRole('button',{name:'次へ',exact:true}).evaluate(button=>button.click());
+        if(stage){
+          await panel.getByRole('button',{name:'次へ',exact:true}).evaluate(button=>button.click());
+          await page.waitForFunction(n=>Number(document.querySelector('[data-formula-lesson]')?.getAttribute('data-stage'))===n,stage);
+        }
         if(step.motion){
           const scene=panel.locator('.formula-transfer');
           await inspectScene(scene,step.motion.parts.map(p=>p.color),slug+'-'+stage);

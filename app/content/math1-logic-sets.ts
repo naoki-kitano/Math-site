@@ -4,14 +4,17 @@ const integerCheck=(tex:string,yes:boolean,why:string):Worked=>w(`${math(tex)} �
 const prepInteger:Skill={id:"integer-recognition",title:"整数の範囲",why:m`整数は $0,1,2,\ldots$ と $-1,-2,\ldots$ です。整数でない分数や小数は含みません。`,sample:integerCheck("-2",true,"負の整数も含まれます。"),items:[integerCheck("0",true,"ゼロも整数です。"),integerCheck(m`\frac12`,false,"ゼロと一の間にあり整数ではありません。"),integerCheck("-3",true,"負の整数も整数の範囲に含まれます。") ]};
 function member(a:number[],n:number):Worked {
  const yes=a.includes(n);
- return w(m`$A=${set(a)}$ とする。${math(String(n))} が $A$ の要素かを記号で表しなさい。`,math(m`${n}${yes?"\\in":"\\notin"} A`)+"。",m`$A$ の波括弧の中に ${math(String(n))} があるか確かめます。`,`${math(String(n))} は列挙された数に${yes?"含まれます":"含まれません"}。要素と集合の関係には ${math(yes?m`\in`:m`\notin`)} を使います。`);
+ const symbol=math(m`${n}${yes?"\\in":"\\notin"} A`)+ "。";
+ return w(m`$A=${set(a)}$ とする。${math(String(n))} が $A$ の要素かを記号で表しなさい。`,symbol,
+  m`$A$ の波括弧の中に ${math(String(n))} があるか確かめます。`,
+  `${math(String(n))} は $A$ の中に${yes?"ある":"ない"}ので、${symbol}`);
 }
 function enumerate(lo:number,hi:number,strict:boolean):Worked {
  const values=Array.from({length:hi-lo+(strict?-1:1)},(_,i)=>lo+i+(strict?1:0));
  const condition=m`${lo}${strict?"<":"\\le"} x${strict?"<":"\\le"}${hi}`;
  return w(m`$A=\{x\mid x\text{ は整数},\ ${condition}\}$ を、要素を書き並べて表しなさい。`,math(m`A=${set(values)}`)+"。","「整数である」と「不等式を満たす」の両方を確かめ、両端が含まれるか調べます。",`${math(condition)} を満たす数のうち、整数だけを集めると ${math(set(values))}。${strict?"不等号に等号がないので両端は除きます":"両端も等号を満たすので含めます"}。`);
 }
-export const sets=logicTopic("m1-sets-elements","集合と要素",[
+export const sets=logicTopic("m1-sets-elements","集合と要素","一つの要素と、それを包む集合を見分けよう。",[
  m`ある数が仲間に入るかどうかをはっきり決められる集まりを集合といいます。$A=\{1,3,5\}$ は三つの数からなる集合です。数 $3$ は $A$ の要素なので $3\in A$、数 $2$ は要素でないので $2\notin A$ と書きます。`,
  m`$\{1,3,5\}=\{5,1,3\}$。並べる順序や同じ要素の重複は集合を変えません。$3$ は数、$\{3\}$ はその数だけを要素とする集合で、別のものです。`,
  m`条件で表すときは $\{x\mid x\text{ が条件を満たす}\}$ と書きます。縦線の左に要素を表す文字、右にその条件を書きます。例えば $\{x\mid x\text{ は整数},\ 1\le x<4\}=\{1,2,3\}$ です。「整数である」と不等式の両方が条件です。`,
@@ -45,11 +48,11 @@ function operation(op:Op,c:typeof setCases[number]):Worked {
  const target=op==="intersection"?m`A\cap B`:op==="union"?m`A\cup B`:m`\overline A`;
  const result=op==="intersection"?c.a.filter(n=>c.b.includes(n)):op==="union"?[...new Set([...c.a,...c.b])].sort((a,b)=>a-b):c.u.filter(n=>!c.a.includes(n));
  const why=op==="intersection"?"両方の集合に入る数だけを残します。":op==="union"?"少なくとも一方に入る数を、重複させずに集めます。":"全体集合の中で、集合に入っていない数だけを残します。";
- const condition=op==='intersection'?m`$A$ と $B$ の両方に入る要素`:op==='union'?m`$A$ または $B$ に入る要素`:m`$U$ に入っていて $A$ に入らない要素`;
- const reason=result.length?`${condition}は ${math(set(result))} です。`: `${condition}はないので、空集合です。`;
- return w(m`全体集合 $U=${set(c.u)}$、$A=${set(c.a)}$、$B=${set(c.b)}$ とする。${math(target)} を求めなさい。`,math(`${target}=${set(result)}`)+"。",why,reason);
+ const answer=math(`${target}=${set(result)}`)+"。";
+ const reasoning=op==='intersection'?m`$A$ と $B$ の両方に入る数を残すと、`:op==='union'?m`$A$ と $B$ の要素を一度ずつ集めると、`:m`$U$ から $A$ の要素を除くと、`;
+ return w(m`全体集合 $U=${set(c.u)}$、$A=${set(c.a)}$、$B=${set(c.b)}$ とする。${math(target)} を求めなさい。`,answer,why,reasoning+answer);
 }
-export const operations=logicTopic("m1-set-operations","共通部分・和集合・補集合",[
+export const operations=logicTopic("m1-set-operations","共通部分・和集合・補集合","二つの集まりから、条件に合う要素を取り出そう。",[
  m`$A\cap B$ は両方に入る要素の集合（共通部分）、$A\cup B$ は少なくとも一方に入る要素の集合（和集合）です。「または」には両方を満たす場合も含みます。`,
  m`考える範囲全体を全体集合 $U$ といいます。$A$ の補集合 $\overline A$ は、$U$ に入っていて $A$ に入らない要素の集合です。$U$ を変えると補集合も変わることがあります。`,
  m`$U=\{1,2,3,4\},A=\{1,2\},B=\{2,3\}$ なら、$A\cap B=\{2\}$、$A\cup B=\{1,2,3\}$、$\overline A=\{3,4\}$。両方に入る $2$ は和集合にも入りますが、二回書く必要はありません。`,
@@ -65,7 +68,7 @@ function bound(a:number,b:number,closed:boolean):Worked {
  const counter=m`$x=${mid}$ は $${mid}>${a}$ を満たしますが、$${mid}<${b}$ なので ${math(q)} を満たしません。`;
  return w(m`$x$ は実数とする。条件 $p:${p}$ を満たす集合が、条件 $q:${q}$ を満たす集合に含まれるか、理由とともに答えなさい。`,yes?m`含まれます。${math(p)} なら必ず ${math(q)} だからです。`:"含まれません。"+counter,m`条件 $p$ を満たす数を出発点に、$q$ も必ず成り立つか見ます。`,yes?m`$x>${a}\ge${b}$ より ${math(q)}。したがって $p$ の集合は $q$ の集合に含まれます。`:counter);
 }
-export const inclusion=logicTopic("m1-condition-inclusion","条件と集合の包含",[
+export const inclusion=logicTopic("m1-condition-inclusion","条件と集合の包含","二つの条件を満たす範囲を、それぞれ集合として比べよう。",[
  m`$A$ の要素がすべて $B$ にも入るとき、$A$ は $B$ の部分集合といい、ここでは $A\subseteq B$ と書きます。等しい場合も含む記号です。教科書で $\subset$ を同じ意味に使うこともあります。`,
  m`実数 $x$ の条件を $p:x>3$、$q:x>1$ とすると、$p$ を満たす範囲は $q$ の範囲にすべて含まれます。このことを「$p$ ならば $q$」、$p\Rightarrow q$ と表します。`,
  m`「$p$ ならば $q$」を調べるときは、$p$ を満たすものから出発します。$q$ を満たす例を一つ見つけるだけでは不十分です。$p$ を満たすのに $q$ を満たさないものがないかを確かめます。`,

@@ -116,3 +116,65 @@ export function CrossingCurves({stage, reduce}: Props) {
     <Label x={262} y={143} tex="x" width={26}/>
   </svg>;
 }
+
+export function PrimitiveFamily({stage, reduce}: Props) {
+  const offset = usePosition(stage === 0 ? 0 : 1, reduce);
+  const X = (x: number) => 119 + 58*x, Y = (y: number) => 129 - 30*y;
+  // A quadratic Bézier exactly represents y=x²+C on this symmetric interval.
+  const r = 1.63;
+  const parabola = (c: number) => `M ${X(-r)} ${Y(r*r+c)} Q ${X(0)} ${Y(c-r*r)} ${X(r)} ${Y(r*r+c)}`;
+  const tangent = (c: number) => `M ${X(.55)} ${Y(.1+c)} L ${X(1.45)} ${Y(1.9+c)}`;
+  return <svg className="geometry-structure" viewBox="0 0 260 155" role="img"
+    aria-label={['放物線の横座標1の点に接線を引く。','曲線と接線が一緒に上へ動く。点の高さが変わっても接線は平行。','縦軸の高さ1を通る曲線を選ぶと、積分定数が1に決まる。'][stage]}>
+    <path d="M15 129H236 M119 140V12" fill="none" stroke={axis}/>
+    <Label x={246} y={129} tex="x" width={23}/>
+    <Label x={109} y={143} tex="0" width={22}/>
+    {stage > 0 && <g fill="none" stroke={axis} strokeDasharray="4 3">
+      <path d={parabola(0)}/><path d={tangent(0)}/>
+    </g>}
+    <path d={parabola(offset)} fill="none" stroke={teal} strokeWidth="2.5"/>
+    {stage < 2 && <>
+      <path d={tangent(offset)} fill="none" stroke={ochre} strokeWidth="2.5"/>
+      <path d={`M ${X(1)} ${Y(0)} V ${Y(1+offset)}`} stroke={axis} strokeDasharray="2 3"/>
+      <circle cx={X(1)} cy={Y(1+offset)} r="3" fill={ochre}/>
+      <Label x={X(1)} y={143} tex="1" width={20}/>
+    </>}
+    {stage === 2 && <>
+      <circle cx={X(0)} cy={Y(1)} r="4" fill={teal}/>
+      <Label x={X(0)+30} y={Y(1)+11} tex="(0,1)" width={58}/>
+    </>}
+  </svg>;
+}
+
+export function OneSidedLimits({stage, reduce}: Props) {
+  const right = usePosition(stage >= 1 ? .18 : 1.52, reduce);
+  const left = usePosition(stage >= 2 ? -.18 : -1.52, reduce);
+  const X = (x: number) => 132 + 57*x;
+  return <svg className="geometry-structure" viewBox="0 0 266 144" role="img"
+    aria-label={['原点の右に高さ1の枝、左に高さマイナス1の枝がある。','右から0に近づく点の高さは1。','左から近づく点の高さはマイナス1。左右の高さが違う。'][stage]}>
+    <path d="M19 73H245 M132 131V13" fill="none" stroke={axis}/>
+    <Label x={254} y={74} tex="x" width={21}/>
+    <Label x={121} y={85} tex="0" width={21}/>
+    <path d="M132 38H230" stroke={teal} strokeWidth="2.5"/>
+    <path d="M35 109H132" stroke={ochre} strokeWidth="2.5"/>
+    <circle cx={132} cy={38} r="4" fill="white" stroke={teal} strokeWidth="1.7"/>
+    <circle cx={132} cy={109} r="4" fill="white" stroke={ochre} strokeWidth="1.7"/>
+    <Label x={119} y={32} tex="1" width={20}/><Label x={151} y={110} tex="-1" width={32}/>
+    <circle cx={X(right)} cy={38} r="3.6" fill={teal}/>
+    {stage >= 1 && <circle cx={X(left)} cy={109} r="3.6" fill={ochre}/>}
+  </svg>;
+}
+
+export function SignedArea({stage, reduce}: Props) {
+  const reflection = usePosition(stage === 0 ? -1 : 1, reduce);
+  const X = (x: number) => 98+58*x, Y = (y: number) => 105-38*y;
+  return <svg className="geometry-structure" viewBox="0 0 262 159" role="img"
+    aria-label={stage === 0 ? '直線y=xの左の三角形は横軸の下、右の三角形は横軸の上にある。' : '左の三角形だけを横軸で折り返し、二つの正の面積を足す。'}>
+    <path d={`M${X(-1)} 105 V${Y(-1)} L98 105Z`} fill="none" stroke={axis} strokeDasharray="4 3"/>
+    <path d={`M${X(-1)} 105 V${Y(reflection)} L98 105Z`} fill="#f1dab0" stroke={ochre} strokeWidth="2"/>
+    <path d={`M98 105 L${X(2)} ${Y(2)} V105Z`} fill="#d5e9eb" stroke={teal} strokeWidth="2"/>
+    <path d="M19 105H242 M98 149V16" fill="none" stroke={axis}/>
+    <Label x={251} y={105} tex="x" width={20}/><Label x={87} y={119} tex="0" width={20}/>
+    <Label x={X(-1)-12} y={118} tex="-1" width={28}/><Label x={X(2)} y={120} tex="2" width={18}/>
+  </svg>;
+}

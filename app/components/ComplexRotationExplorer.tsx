@@ -1,17 +1,19 @@
 "use client";
-import {useEffect,useId,useRef,useState,useSyncExternalStore} from "react";
+import {useId,useRef,useState,useSyncExternalStore} from "react";
 import {Formula,MathText} from "./MathText";
+import LearningStepControls from "./LearningStepControls";
+import {useMathCStage} from "../lib/mathc-stage";
+import {useStepAlignment} from "../lib/use-step-alignment";
 import {centeredRotation} from "../lib/visual-models";
 const m=String.raw,query="(prefers-reduced-motion: reduce)";
 const subscribe=(cb:()=>void)=>{const media=window.matchMedia(query);media.addEventListener("change",cb);return()=>media.removeEventListener("change",cb);};
 const X=(x:number)=>Number((188+48*x).toFixed(3)),Y=(y:number)=>Number((333-48*y).toFixed(3));
-const stageNames=["初めの位置",m`$-\alpha$ で移す`,m`$i$ を掛けて回す`,m`$+\alpha$ で中心を戻す`];
 const headings=["原点以外の点を中心に回す","中心を原点へ移す","原点を中心に回す","中心の位置を戻す"];
 const explanations=[
  m`$\alpha=1+2i$ を中心に、点 $z=4+3i$ を反時計回りに $90^\circ$ 回します。`,
- m`原点を中心とする回転の式を使うため、中心と点の両方から $\alpha$ を引きます。どちらも左へ $1$、下へ $2$ 動きます。`,
+ m`中心を原点に合わせるため、二点とも左へ $1$、下へ $2$ 移します。`,
  m`$z-\alpha$ に $i$ を掛けます。原点からの距離を変えず、反時計回りに $90^\circ$ 回します。`,
- m`中心と点の両方に $\alpha$ を足します。右へ $1$、上へ $2$ 動かすと、中心が元の位置に戻ります。点は回転後の位置 $w$ に着きます。`,
+ m`二点に $\alpha$ を足して中心を元に戻すと、回転後の点 $w$ が決まります。`,
 ];
 const diagramDescriptions=[
  "実軸を横、虚軸を縦にした複素数平面。中心は座標1、2、回す点は座標4、3です。",
@@ -20,34 +22,35 @@ const diagramDescriptions=[
  "中心と点をどちらも右へ1、上へ2移します。中心は元の座標1、2へ戻り、回転後の点は座標0、5に着きます。",
 ];
 const operations=[m`z=4+3i,\quad\alpha=1+2i`,m`z\xrightarrow{-\alpha}z-\alpha`,m`z-\alpha\xrightarrow{\times i}i(z-\alpha)`,m`i(z-\alpha)\xrightarrow{+\alpha}w`];
-const calculations=["",m`(4+3i)-(1+2i)=3+i`,m`i(3+i)=-1+3i`,m`(-1+3i)+(1+2i)=5i`];
-function Label({x,y,tex,width=135}:{x:number;y:number;tex:string;width?:number}){return <foreignObject x={x-width/2} y={y-22} width={width} height="52"><div className="rotation-math-label"><Formula tex={tex}/></div></foreignObject>;}
+const calculations=["",m`z-\alpha=3+i`,m`i(z-\alpha)=i(3+i)=-1+3i`,m`w=\alpha+i(z-\alpha)=5i`];
+function Label({x,y,tex,width=135}:{x:number;y:number;tex:string;width?:number}){return <foreignObject x={x-width/2} y={y-22} width={width} height="52"><div className="rotation-math-label" style={{fontSize:22}}><Formula tex={tex}/></div></foreignObject>;}
 function arc(center:number[],from:number[],angle:number){
  const dx=from[0]-center[0],dy=from[1]-center[1];
  return Array.from({length:51},(_,i)=>{const t=angle*i/50;return `${i?"L":"M"}${X(center[0]+dx*Math.cos(t)-dy*Math.sin(t))},${Y(center[1]+dx*Math.sin(t)+dy*Math.cos(t))}`;}).join(" ");
 }
-export default function ComplexRotationExplorer(){
- const [progress,setProgress]=useState(0),[playing,setPlaying]=useState(false),[manual,setManual]=useState(false);
- const systemReduced=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false),reduced=systemReduced||manual;
- const current=useRef(0),target=useRef(0),id=useId().replace(/:/g,"");
+type Flow={onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(value:number)=>void};
+export default function ComplexRotationExplorer({onContinue,onBack,onProgressChange}:Flow={}){
+ const [selected,setSelected]=useState(0),[manual,setManual]=useState(false),[animate,setAnimate]=useState(true);
+ const systemReduced=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false);
+ const reduced=systemReduced||manual;
+ const progress=useMathCStage(selected,reduced||!animate);
+ const panel=useRef<HTMLElement>(null),id=useId().replace(/:/g,"");
+ useStepAlignment(panel,selected,true,true);
  const finished=Number.isInteger(progress),stage=Math.floor(progress),operation=finished?stage:Math.ceil(progress);
  const {center,point}=centeredRotation(progress);
- const go=(p:number)=>{setPlaying(false);current.current=p;setProgress(p);};
- useEffect(()=>{
-  if(!playing||reduced)return;
-  let frame:number,previous:number|undefined;
-  const tick=(now:number)=>{const elapsed=previous===undefined?0:Math.min(60,now-previous);previous=now;current.current=Math.min(target.current,current.current+elapsed/3200);setProgress(current.current);if(current.current>=target.current)setPlaying(false);else frame=requestAnimationFrame(tick);};
-  frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
- },[playing,reduced]);
- useEffect(()=>{const media=window.matchMedia(query),stop=()=>{if(media.matches)setPlaying(false);};media.addEventListener("change",stop);return()=>media.removeEventListener("change",stop);},[]);
- const next=()=>{const nextStage=Math.min(3,Math.floor(progress)+1);if(reduced)go(nextStage);else{target.current=nextStage;setPlaying(true);}};
+ const go=(n:number,withMotion:boolean)=>{setAnimate(withMotion);setSelected(n);onProgressChange?.(n/3);};
+ const next=()=>{
+  if(progress!==selected){setAnimate(false);return;}
+  if(selected<3)go(selected+1,true);
+  else onContinue?.();
+ };
  const pointLabel=finished?["z","z-\\alpha","i(z-\\alpha)","w"][stage]:null;
- return <section className="visual-lesson complex-rotation panel" data-visual="rotation" data-stage={stage} data-progress={progress}>
-  <div className="rotation-stages" role="group" aria-label="考える段階">{stageNames.map((name,i)=><button key={i} aria-pressed={finished&&stage===i} onClick={()=>go(i)}><MathText text={name}/></button>)}</div>
+ return <section ref={panel} className="visual-lesson complex-rotation panel" data-visual="rotation" data-stage={stage} data-progress={progress}>
   <h3>{headings[operation]}</h3>
+  <div className="walkthrough-current">
   <p className="rotation-instruction"><MathText text={explanations[operation]}/></p>
-  <div className="rotation-operation"><Formula tex={operations[operation]} display/></div>
-  <svg viewBox="0 0 520 405" className="rotation-board" role="img" aria-label={diagramDescriptions[operation]}>
+  {operation>0&&<div className="rotation-operation" aria-live="polite"><Formula tex={finished?calculations[stage]:operations[operation]} display/></div>}
+  <svg viewBox="0 0 520 405" className="rotation-board" style={{maxHeight:"min(38svh,290px)"}} role="img" aria-label={diagramDescriptions[operation]}>
    <defs>{[["move","#bd6f1c"],["turn","#087c70"]].map(([name,color])=><marker key={name} id={id+name} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill={color}/></marker>)}</defs>
    {[-2,-1,0,1,2,3,4,5,6].map(x=><line key={'x'+x} x1={X(x)} x2={X(x)} y1={Y(-1)} y2={Y(6)} stroke="#edf1f5"/>)}
    {[-1,0,1,2,3,4,5,6].map(y=><line key={'y'+y} x1={X(-3)} x2={X(6)} y1={Y(y)} y2={Y(y)} stroke="#edf1f5"/>)}
@@ -65,8 +68,8 @@ export default function ComplexRotationExplorer(){
    {finished&&<Label x={X(center[0])-20} y={Y(center[1])-24} tex={stage===0||stage===3?"\\alpha":"O"} width={40}/>}
    {pointLabel&&<Label x={X(point[0])+(stage===2?-35:42)} y={Y(point[1])+(stage===1?22:-26)} tex={pointLabel} width={stage===2?160:125}/>}
   </svg>
-  <div className="actions rotation-controls">{progress<3&&<button className="button" onClick={playing?()=>setPlaying(false):next}>{playing?"停止":!finished?"この移動を続ける":<MathText text={stageNames[Math.min(3,stage+1)]}/>}</button>}<button className="button secondary" disabled={progress===0} onClick={()=>go(Math.max(0,Math.ceil(progress)-1))}>一つ前へ</button><button className="text-link" onClick={()=>go(0)}>初めに戻す</button></div>
-  <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e=>{setManual(e.target.checked);go(Math.ceil(progress));}}/>動きを減らす</label>
-  {finished&&stage>0&&<div className="rotation-calculation" aria-live="polite"><Formula tex={calculations[stage]} display/>{stage===3&&<Formula tex="w=\alpha+i(z-\alpha)" display/>}</div>}
+  </div>
+  <LearningStepControls onPrevious={selected>0?()=>go(selected-1,false):onBack} onNext={selected<3||onContinue?next:undefined}/>
+  <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e=>setManual(e.target.checked)}/>動きを減らす</label>
  </section>;
 }

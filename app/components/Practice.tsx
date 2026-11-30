@@ -29,7 +29,8 @@ function Session({items,label,start,active,onComplete,onExtra,onStop,onBack,onPr
 function Question({item,label,index,next,onStop,onBack,onProgressChange}:{item:QueueItem;label:string;index:number;next:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
   const {add}=useProgress(), q=item.exercise;
   const inputId=useId(),invalidId=useId();
-  const hints=q.lesson==="rational"&&q.kind==="paper"?[...q.hints,"元の分母をゼロにする値も、忘れずに除きます。"]:q.hints;
+  const answerInSteps=q.answerInSteps||q.steps.some(step=>step.text.trim()===q.answer.trim());
+  const hints=q.lesson==="rational"&&q.kind==="paper"?[...q.hints,"元の分母が $0$ になる値を除きます。"]:q.hints;
   const [choice,setChoice]=useState<number|null>(null),[input,setInput]=useState(""),[hint,setHint]=useState(0);
   const [revealed,setRevealed]=useState(false),[paperDone,setPaperDone]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false),[usedHelp,setUsedHelp]=useState(false);
@@ -70,8 +71,8 @@ function Question({item,label,index,next,onStop,onBack,onProgressChange}:{item:Q
     <div hidden={helpOpen}>
     <h3 tabIndex={-1} ref={heading}><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display/>}</h3>
     {q.kind==="choice"&&<div className="options" role="group" aria-label="答えを選ぶ">{q.options!.map((o,i)=><button key={i} className={"option"+(choice===i?" chosen":"")} aria-pressed={choice===i} disabled={revealed} onClick={()=>{setChoice(i);setInvalid("");}}><MathText text={o}/></button>)}</div>}
-    {q.kind==="number"&&<form onSubmit={e=>{e.preventDefault();if(!revealed)check();}}><label className="input-label" htmlFor={inputId}>答え</label><input autoComplete="off" className="numeric" id={inputId} value={input} disabled={revealed} onChange={e=>{setInput(e.target.value);setInvalid("");}} aria-describedby={invalid?invalidId:undefined}/><span className="meta">負の数は「-」を付けて入力できます。</span></form>}
-    {q.kind==="paper"&&!revealed&&<p className="meta">紙に途中式と答えを書いてから、解答と比べてください。</p>}
+    {q.kind==="number"&&<form onSubmit={e=>{e.preventDefault();if(!revealed)check();}}><label className="input-label" htmlFor={inputId}>答え</label><input autoComplete="off" className="numeric" id={inputId} value={input} disabled={revealed} onChange={e=>{setInput(e.target.value);setInvalid("");}} aria-describedby={invalid?invalidId:undefined}/></form>}
+    {q.kind==="paper"&&!revealed&&<p className="meta">紙に途中式と答えを書きましょう。</p>}
     {invalid&&<p id={invalidId} className="error-text" role="alert">{invalid}</p>}
     {!revealed&&<><LearningStepControls onPrevious={onBack} onNext={q.kind==="paper"?()=>{preview();setPaperDone(true);setRevealed(true);}:check} nextLabel={hasAnswer?"答え合わせ":"解説を見る"}/><div className="actions">
       <button className="text-link" disabled={hint>=hints.length} onClick={()=>{preview();setHint(hint+1);}}>ヒント{hint?"をもう一つ":""}</button>
@@ -80,7 +81,7 @@ function Question({item,label,index,next,onStop,onBack,onProgressChange}:{item:Q
     {hint>0&&<div className="hint"><strong>ヒント</strong>{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
     {revealed&&<div className="feedback" aria-live="polite">
       <h4>{outcome==="retry"?"途中式を確かめよう":outcome==="independent"?"自力でできました":outcome==="assisted"?"説明を使ってできました":"解答"}</h4>
-      {!q.answerInSteps&&<p><MathText text={q.answer}/></p>}<ExerciseAnswerDiagram exercise={q}/><ExampleSteps steps={q.steps} onContinue={outcome?next:undefined} onBack={onBack} onProgressChange={onProgressChange} completionAction={q.kind==="paper"&&paperDone&&!outcome?{label:hint||usedHelp?"説明で解けた":"自力で解けた",onClick:()=>record(hint||usedHelp?"assisted":"independent"),secondaryLabel:"もう一度解く",onSecondary:()=>record("retry")}:undefined}/>
+      {!answerInSteps&&<p><MathText text={q.answer}/></p>}<ExerciseAnswerDiagram exercise={q}/><ExampleSteps steps={q.steps} onContinue={outcome?next:undefined} onBack={onBack} onProgressChange={onProgressChange} completionAction={q.kind==="paper"&&paperDone&&!outcome?{label:hint||usedHelp?"説明で解けた":"自力で解けた",onClick:()=>record(hint||usedHelp?"assisted":"independent"),secondaryLabel:"もう一度解く",onSecondary:()=>record("retry")}:undefined}/>
     </div>}
     {outcome&&onStop&&<button className="text-link" onClick={onStop}>ここまでにする</button>}
     </div>

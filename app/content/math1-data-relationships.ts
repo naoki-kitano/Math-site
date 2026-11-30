@@ -15,7 +15,7 @@ const directions=skill("scatter-direction","点の集まりの向きを読む","
  trend("左下と右上に多くの点があり、全体が右上がりです","正の相関が見られます。","横の値と縦の値が同じ方向に大きくなる傾向です。"),
  trend("左上と右下に多くの点があり、全体が右下がりです","負の相関が見られます。","横の値と縦の値が反対方向に変わる傾向です。")
 ]);
-export const scatterplots=dataTopic("m1-scatterplot","散布図と相関",["二つの量を調べるときは、同じ対象の二つの値を一組として扱います。","散布図に点を打ち、全体の傾向と、そこから離れた点の両方を確かめます。"],"横と縦の組を保ち、点の集まりとして関係を読みます。",[pairing,directions]);
+export const scatterplots=dataTopic("m1-scatterplot","散布図と相関","一人分の二つの記録を一点にして、点の並びを読もう。",["二つの量を調べるときは、同じ対象の二つの値を一組として扱います。","散布図に点を打ち、全体の傾向と、そこから離れた点の両方を確かめます。"],"横と縦の組を保ち、点の集まりとして関係を読みます。",[pairing,directions]);
 
 export const correlationCases:Pair[][]=[
  [[-1,-1],[0,1],[1,0]], [[-1,1],[0,-1],[1,0]], [[1,2],[2,4],[3,6]],
@@ -60,7 +60,7 @@ const nonlinear=skill("zero-correlation-limits","0が意味しないこと","相
  w(m`組 $(-3,9),(0,0),(3,9)$ の相関係数は$0$です。曲線的な関係はありますか。`,m`あります。三点は $y=x^2$ 上にあります。`,"各横の値を二乗してみます。",m`$(-3)^2=9,0^2=0,3^2=9$。$0$の相関係数と曲線的な関係は両立します。`),
  w("谷形に並ぶ点の相関係数が$0$でした。相関係数だけで分布を説明するのは十分ですか。","十分ではありません。谷形という曲線的な関係も示す必要があります。","一つの直線の傾きで谷形を表せるか考えます。","相関係数は曲線の形を伝えません。散布図と併せて説明します。")
 ]);
-export const correlationCoefficient=dataTopic("m1-correlation-coefficient","相関係数",["同じ対象の偏差同士を掛けると、同じ方向にずれる組は正、反対方向にずれる組は負になります。","同じ組の偏差の積を全組について平均し、それを二つの標準偏差の積で割ったものが相関係数です。両方の標準偏差が正であることを確かめます。"],"組を崩さず計算し、定義の条件・向き・直線的な強さを区別します。",[coefficients,defined,interpretation,nonlinear]);
+export const correlationCoefficient=dataTopic("m1-correlation-coefficient","相関係数","平均からの二つのずれは、同じ向きに出やすいだろうか？",["同じ対象の偏差同士を掛けると、同じ方向にずれる組は正、反対方向にずれる組は負になります。","同じ組の偏差の積を全組について平均し、それを二つの標準偏差の積で割ったものが相関係数です。両方の標準偏差が正であることを確かめます。"],"組を崩さず計算し、定義の条件・向き・直線的な強さを区別します。",[coefficients,defined,interpretation,nonlinear]);
 
 type CausalCase={association:string;claim:string;other:string};
 export const causalCases:CausalCase[]=[
@@ -81,7 +81,7 @@ const comparisons=skill("fair-comparison","比較する条件をそろえる","�
  w("二種類の種を比較したいのに、一方だけ水を多く与えました。どうしますか。","水の量など、種以外の条件をそろえます。","比べたい対象と変えてはいけない条件を分けます。","成長の差が種によるのか水によるのか分かりません。水・光などをそろえて比較します。"),
  w("方法を無作為に割り付けた一回の比較で差が出ました。方法の効果が確実に証明されたといえますか。","確実とまではいえません。偶然のばらつきや人数、実施条件も検討します。","偏りを減らすことと、偶然をなくすことを区別します。","無作為割付は系統的な偏りを減らしますが、偶然の差まで消すわけではありません。差の大きさや不確かさを調べます。")
 ]);
-export const causalReasoning=dataTopic("m1-correlation-causality","相関と因果関係",["相関を見つけることは、理由を考え始めるきっかけです。結論を急がず、ほかに関係している条件を確かめます。"],"観察された関連だけでは、原因の向きや効果は決まりません。",[causality,comparisons]);
+export const causalReasoning=dataTopic("m1-correlation-causality","相関と因果関係","二つの量が一緒に変わるとき、両方に関わる別の要因はあるだろうか？",["相関を見つけることは、理由を考え始めるきっかけです。結論を急がず、ほかに関係している条件を確かめます。"],"観察された関連だけでは、原因の向きや効果は決まりません。",[causality,comparisons]);
 export const dataRelationshipTopics=[scatterplots,correlationCoefficient,causalReasoning];
 for(const bank of dataRelationshipTopics)for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);
 appendData(causalReasoning,"randomized-uncertainty","extra",w("無作為に分けた二群の実験で平均に差が出ました。無作為だから偶然の差はないといえますか。","いえません。無作為な割付でも偶然のばらつきは残ります。","偏りを減らす工夫と、結果のばらつきの消失を区別します。","割付の系統的な偏りを減らせても、一回ごとの偶然の差は残ります。人数や差の大きさ、不確かさを確かめます。"),"practice");

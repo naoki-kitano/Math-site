@@ -1,5 +1,6 @@
+import {worked} from "./mathb-worked";
 import {q,m,type Q} from "./mathb-authoring";
-const make=(rows:[string,string,string][]):Q[]=>rows.map(([prompt,answer,hint])=>q(prompt,answer,hint,answer));
+const make=(rows:[string,string,string][]):Q[]=>rows.map(([prompt,answer,hint])=>worked(q(prompt,answer,hint,answer)));
 export const binomialConditions=make([
  ["同じ硬貨を、毎回独立に一定回数投げるとします。表の確率も各回一定です。表の回数を二項分布で扱えますか。","はい。試行回数が固定、各回は独立、成功確率が一定という条件を満たします。","表が「成功」です。投げる回数、各回の表の確率、前の結果との関係を調べます。"],
  ["赤玉と白玉の袋から、一個ずつ戻さずに取り出します。赤玉の個数に二項分布をそのまま使えますか。","一般には使えません。取り出した色によって次の赤玉の確率が変わり、試行も独立ではありません。","一回取り出した後の袋の中身を考えます。"],

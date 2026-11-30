@@ -18,7 +18,7 @@ function complete(k:number,a:number):Worked {
  const input=m`${term(k,"x^3")}${sign(-k*a*a)}x`,answer=m`${term(k,"x")}(x-${a})(x+${a})`;
  return [math(input)+" を整数係数でできるところまで因数分解しなさい。",math(answer)+"。",m`まず ${math(term(k,"x"))} をくくり、残る二乗の差を見ます。`,math(m`${input}=${term(k,"x")}(x^2-${a*a})=${answer}`)+m`。${math(m`${a*a}=${a}^2`)} なので、残った括弧も和と差の積へ直せます。`];
 }
-export const factors=topic("m1-common-factors","共通因数と因数分解",[
+export const factors=topic("m1-common-factors","共通因数と因数分解","どの項にも掛かっている因数を探そう。",[
  m`因数分解は、和の形の式を積の形に直すことです。$6x^2+9x=3x(2x+3)$ の右辺の $3x$ と $2x+3$ は因数です。左辺の $6x^2$ と $9x$ は項であり、因数とは区別します。`,
  m`分配法則 $a(b+c)=ab+ac$ を逆に使います。まず各項を掛け算に分け、共通して掛かっているものを括弧の外へ出します。残りの各項を括弧に入れ、掛け戻して確かめます。`,
  m`$x$ を共通因数としてくくることは、両辺を $x$ で割る操作ではありません。$x=0$ でも因数分解の等式は成り立ちます。くくった後の括弧も、さらに因数分解できるか確認します。`,
@@ -36,7 +36,7 @@ function nonmonic(a:number,b:number,k=2):Worked {
  const input=poly(k,k*b+a,a*b),answer=m`(${k}x${sign(a)})(x${sign(b)})`;
  return [math(input)+" を因数分解しなさい。",math(answer)+"。",m`先頭を ${math(m`${k}x\cdot x`)} とし、交差する積の和が ${math(term(k*b+a,"x"))} になる組を探します。`,m`${math(m`(${k}x)(${b})+(${a})x=${term(k*b+a,"x")}`)}、定数の積は ${math(m`(${a})(${b})=${a*b}`)}。したがって ${math(answer)}。展開すると ${math(input)} です。`];
 }
-export const quadratics=topic("m1-quadratic-factorization","二次式の因数分解",[
+export const quadratics=topic("m1-quadratic-factorization","二次式の因数分解","括弧を展開し直すと、どの積が一次の項を作るだろう？",[
  m`$(x+a)(x+b)=x^2+(a+b)x+ab$ を逆に読みます。$x^2+px+q$ では、和が $p$、積が $q$ となる二数を探します。積だけが合っても十分ではありません。`,
  m`$x^2+x-6$ なら、積が $-6$ なので二数の符号は反対です。$3$ と $-2$ は和も $1$ なので、$(x+3)(x-2)$ です。`,
  m`二次の係数が $1$ でない場合は、交差する積も確かめます。$(2x+1)(x+3)$ の一次の項は $6x+x=7x$。したがって $2x^2+7x+3=(2x+1)(x+3)$ です。`,
@@ -55,7 +55,7 @@ function groupFour(a:number,b:number):Worked {
  const input=m`xy${signedTerm(a,"x")}${signedTerm(b,"y")}${sign(a*b)}`,answer=m`(x${sign(b)})(y${sign(a)})`;
  return [math(input)+" を因数分解しなさい。",math(answer)+"。",math("x")+" を含む二項と、含まない二項に分けます。",math(m`${input}=x(y${sign(a)})+(${b})(y${sign(a)})=${answer}`)+"。二つの組から同じ括弧が現れるようにまとめます。"];
 }
-export const grouping=topic("m1-grouping","まとまりに注目する式変形",[
+export const grouping=topic("m1-grouping","まとまりに注目する式変形","同じ形の括弧を、一つの文字のように見よう。",[
  m`共通因数は一文字とは限りません。$2x(x+1)+(x+1)$ では $x+1$ 全体が共通因数なので、$(x+1)(2x+1)$ とできます。最初からすべてを展開しなくてもよいのです。`,
  m`まとまりを一時的に $A$ と置いても構いません。ただし、最後は元の式に戻します。$A=x+1$ なら $2xA+A=A(2x+1)$ です。`,
  m`四つの項も、共通の括弧が現れるよう組にできます。$xy+2x+3y+6=x(y+2)+3(y+2)=(x+3)(y+2)$。$x$ を含む項と含まない項に分けると見つけやすくなります。`,

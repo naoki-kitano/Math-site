@@ -3,7 +3,7 @@ const m=String.raw;
 
 export const expansion=defineMathOneLesson({
   slug:"m1-distributive-expansion",title:"分配法則と展開",basicsTitle:"一つずつ、すべての項に掛ける",
-  description:"掛け算の組を落とさず書き、同類項をまとめよう。",
+  description:"一つの項は、もう一方の括弧のどの項と掛け合うだろう？",
   prerequisites:[{slug:"m1-like-terms",label:"同類項と括弧の計算"}],
   introduction:[
     m`積の形の式を、和の形に直すことを展開といいます。基本は分配法則 $a(b+c)=ab+ac$ です。例えば、同じ袋が三つあり、一袋に赤い玉が $x$ 個、白い玉が $2$ 個なら、玉の総数は $3(x+2)$ 個とも $3x+6$ 個とも数えられます。`,
@@ -64,7 +64,7 @@ export const expansion=defineMathOneLesson({
 
 export const identities=defineMathOneLesson({
   slug:"m1-product-identities",title:"乗法公式と式の形",basicsTitle:"何を一つのまとまりと見るか",
-  description:"公式の形を確かめて、展開の手順を選ぼう。",
+  description:"二つの括弧で、同じ部分と符号が変わる部分を探そう。",
   prerequisites:[{slug:"m1-distributive-expansion",label:"分配法則と展開"}],
   introduction:[
     m`乗法公式は、分配法則で展開した結果を使いやすくまとめたものです。$(a+b)^2=(a+b)(a+b)=a^2+ab+ba+b^2=a^2+2ab+b^2$。交差する二つの積があるので、中間の項 $2ab$ が必要です。`,

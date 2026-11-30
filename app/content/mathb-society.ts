@@ -1,3 +1,4 @@
+import {worked} from "./mathb-worked";
 import {B,S,m,q,nums,checked,finish,type Q} from "./mathb-authoring";
 import {decimal} from "./mathb-distributions";
 import {addRepairExample} from "./matha-authoring";
@@ -72,8 +73,11 @@ const modelLimits=word([
  ["二つのモデルの精度を比べるとき、それぞれ別の観測点だけで誤差を比べてよいですか。","条件が異なるので公平な比較とは限りません。同じ評価用データと同じ尺度で比べます。","比較条件をそろえます。"]
 ]);
 const simulation=(n:number)=>{
- const tosses=100*n,heads=50*n+n,value=heads/tosses;
- return checked("frequency",[heads,tosses],value,m`公平な硬貨の計算機実験で、$${tosses}$ 回中 $${heads}$ 回表でした。相対度数を求め、理論確率が変わったといえるか答えなさい。`,m`相対度数 $0.51$。この結果だけで理論確率が変わったとはいえません。`,"実験の割合と、仮定したモデルの確率を区別します。",m`$\frac{${heads}}{${tosses}}=0.51$。公平なモデルの確率は $\frac12$ ですが、有限回の割合には変動があります。回数を増やしても、毎回単調に近づくとは限りません。`);
+ const tosses=100*n, heads=(48+n%5)*n, value=heads/tosses;
+ const answer=m`相対度数は $${decimal(value)}$。公平な硬貨のモデルでは、表の確率は $\frac12$ です。`;
+ return worked(checked("frequency",[heads,tosses],value,m`公平な硬貨の計算機実験で、$${tosses}$ 回中 $${heads}$ 回表でした。相対度数を求め、理論確率が変わったといえるか答えなさい。`,answer,
+  "相対度数の分母は試行回数、分子は表の出た回数です。",
+  m`相対度数は $\frac{${heads}}{${tosses}}=${decimal(value)}$。実験のたびに割合は変わり得ますが、公平なモデルの確率は $\frac12$ のままです。`));
 };
 const surveyDesign=word([
  ["全校の睡眠時間を調べる計画を立てます。対象、抽出、質問、報告に必要なことを挙げなさい。","全校生徒を対象に、名簿から無作為抽出する。平日か休日かと時間の単位をそろえて尋ね、回答率・分布・平均・調査の限界を報告する。","対象と測り方を先にそろえます。"],

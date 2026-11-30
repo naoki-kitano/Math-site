@@ -109,8 +109,35 @@ function AdditionFactors({stage}:{stage:number}){
   <div><Formula tex={first?m`\cos\beta`:m`\sin\beta`} display/><Formula tex={first?m`\cos\frac\pi6`:m`\sin\frac\pi6`} display/><Formula tex={first?m`\color{#936114}{\frac{\sqrt3}2}`:m`\color{#936114}{\frac12}`} display/></div>
  </div>;
 }
+// One radian subtends an arc as long as the radius, at every scale.
+function RadianDiagram({stage,reduce}:{stage:number;reduce:boolean}){
+ const radius=36,scale=stage===1?2:1,third=stage>=2,angle=third?2*Math.PI/3:1;
+ const arc=(r:number)=>`M${r} 0 A${r} ${r} 0 0 0 ${stable(r*Math.cos(angle))} ${stable(-r*Math.sin(angle))}`;
+ if(third)return <svg className="geometry-structure" viewBox="0 0 220 161" role="img" aria-label="円を中心角120度の扇形三つに分け、その一つを塗った図">
+  <g transform="translate(110 80)"><circle r="65" fill="none" stroke={muted} strokeWidth="1.5"/>
+   <path d={arc(65)+' L0 0 Z'} fill="#d6ecee" stroke={teal} strokeWidth="2"/>
+   <path d={`M0 0L${stable(65*Math.cos(2*angle))} ${stable(-65*Math.sin(2*angle))}`} stroke={muted}/>
+   <Label x={14} y={-25} tex={m`120^\circ`} width={60}/>
+  </g>
+ </svg>;
+ return <svg className={'geometry-structure'+(reduce?' reduce-motion':'')} viewBox="0 0 220 170" role="img" aria-label={stage===1?'半径を二倍にしても、弧の長さは半径と等しく、角は1ラジアンのまま。':'半径と、それと同じ長さの弧が作る中心角は1ラジアン。'}>
+  <g transform="translate(100 84)">
+   {stage===1&&<path d={arc(radius)+' L0 0 Z'} fill="none" stroke={muted} strokeDasharray="3 3"/>}
+   <g className="geometry-moving" style={{transform:`scale(${scale})`,transition:'transform 650ms ease-in-out'}}>
+    <circle r={radius} fill="none" stroke={muted} vectorEffect="non-scaling-stroke"/>
+    <path d={arc(radius)+' L0 0 Z'} fill="#e5f3f2" fillOpacity=".65"/>
+    <line x2={stable(radius*Math.cos(1))} y2={stable(-radius*Math.sin(1))} stroke={muted} vectorEffect="non-scaling-stroke"/>
+    <line x2={radius} stroke={ochre} strokeWidth="3" vectorEffect="non-scaling-stroke"/>
+    <path d={arc(radius)} fill="none" stroke={teal} strokeWidth="3" vectorEffect="non-scaling-stroke"/>
+   </g>
+   <Label x={stage===1?42:24} y={17} tex={stage===1?'2r':'r'} width={46}/>
+   <Label x={stage===1?79:48} y={stage===1?-44:-28} tex={stage===1?'2r':'r'} width={40}/>
+  </g>
+ </svg>;
+}
 export default function Math2TrigDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  const pi=Math.PI;
+ if(kind==='m2-trig-radian')return <RadianDiagram stage={stage} reduce={reduce}/>;
  if(kind==='m2-trig-double-range')return <RangePair top="u" bottom={m`\theta`} values={[{top:'0',bottom:'0'},{top:m`\pi`,bottom:m`\frac\pi2`},{top:m`2\pi`,bottom:m`\pi`},{top:m`3\pi`,bottom:m`\frac{3\pi}2`},{top:m`4\pi`,bottom:m`2\pi`}]} showPoints={stage>0}/>;
  if(kind==='m2-trig-wrap')return <WrapCircle stage={stage}/>;
  if(kind==='m2-trig-addition')return <Addition stage={stage} reduce={reduce}/>;

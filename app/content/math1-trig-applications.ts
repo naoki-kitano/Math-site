@@ -9,7 +9,7 @@ function areaHeight(base:number,side:number,A:30|90|150):Worked{
  const h=A===90?String(side):fraction(side,2),s=fraction(base*side,A===90?2:4);
  return w(m`三角形 $ABC$ で $AB=${base},AC=${side},A=${A}^\circ$。$AB$ を底辺とした高さ $h$ と面積 $S$ を求めなさい。`,m`$h=${h},\ S=${s}$。`,A===90?m`底辺に垂直な $AC$ が、そのまま高さです。`:m`$C$ から底辺の直線に下ろした垂線が高さです。`,m`$C$ から直線 $AB$ へ垂線を下ろすと $h=AC\sin A=${side}\cdot(${specialValues[A][0]})=${h}$。${A===150?"足は辺の延長上にあり、補角の正弦を使っても同じ高さです。":""}$S=\frac12\cdot${base}\cdot(${h})=${s}$。`);
 }
-export const triangleArea=topic("m1-triangle-area","三角形の面積",[
+export const triangleArea=topic("m1-triangle-area","三角形の面積","底辺に垂直な高さを、もう一辺とその間の角で表そう。",[
  m`三角形 $ABC$ で $AB=c,AC=b$ とすると、この二辺の間の角は $A$ です。底辺 $AB$ に対する高さは $b\sin A$ なので、面積は $S=\frac12bc\sin A$。三辺のうち任意の二辺と、その間の角で同様に表せます。`,
  m`高さは底辺そのものではなく、底辺を含む直線への垂直距離です。$A$ が鈍角なら垂線の足が延長上に出ますが、$\sin(180^\circ-A)=\sin A$ より高さは同じく $b\sin A$。`,
  m`例えば辺の長さがセンチメートルなら面積の単位は平方センチメートルです。正弦を余弦に置き換えたり、二辺にはさまれていない角を入れたりしないよう、図で対応を確かめます。`,
@@ -37,7 +37,7 @@ const triangulations=[
 ];
 function surveyTriangle(t:typeof triangulations[number]):Worked{return w(m`平面上の二地点 $A,B$ の距離が $${t.L}\,\mathrm{m}$。同じ平面上の地点 $C$ を見て、$\angle CAB=${t.A}^\circ,\angle ABC=${t.B}^\circ$ と測りました。距離 $AC$ を求めなさい。`,m`$AC=${t.answer}\,\mathrm{m}$。`,"既知の辺の対角を、内角の和から先に求めます。",m`$C=180^\circ-${t.A}^\circ-${t.B}^\circ=${t.C}^\circ$。$AC$ の対角は $B$、$AB$ の対角は $C$ なので $\frac{AC}{\sin${t.B}^\circ}=\frac{${t.L}\,\mathrm{m}}{\sin${t.C}^\circ}$。よって $AC=${t.answer}\,\mathrm{m}$。`);}
 function splitArea(diagonal:number,hB:number,hD:number):Worked{return w(m`凸四角形 $ABCD$ の対角線 $AC$ は $${diagonal}\,\mathrm{cm}$。$B,D$ から直線 $AC$ への垂直距離は、それぞれ $${hB}\,\mathrm{cm},${hD}\,\mathrm{cm}$ です。四角形の面積を求めなさい。`,m`$${fraction(diagonal*(hB+hD),2)}\,\mathrm{cm}^2$。`,"凸四角形の対角線で二つの三角形に分け、同じ底辺を使います。",m`$B,D$ は対角線の反対側にあり、二つの三角形の内部は重なりません。面積を $\mathrm{cm}^2$ 単位で計算すると、$\frac12\cdot${diagonal}\cdot${hB}+\frac12\cdot${diagonal}\cdot${hD}=${fraction(diagonal*(hB+hD),2)}$ です。`);}
-export const measurement=topic("m1-measurement","測量と図形の分割",[
+export const measurement=topic("m1-measurement","測量と図形の分割","必要な長さが辺になる三角形を、測量の図から取り出そう。",[
  m`文章から図へ移すときは、水平・垂直・同じ平面という条件を先に書きます。仰角は、見る位置から引いた水平線より上を見上げる角です。視線の長さと水平方向の距離は違います。`,
  m`目から塔の頂上を見る場合、三角比で出るのは目の水平線から上の高さです。塔全体の高さには目の高さを加えます。測定値を使う問題では、三角比表か電卓の度数設定を確認し、指定された精度で最後に丸めます。`,
  m`直接測れない距離でも、測れる一辺と二角から三角形を決められることがあります。既知の辺の対角がまだ分からなければ、内角の和で補います。`,
@@ -57,7 +57,7 @@ function pyramid(side:number,h:number):Worked{
  const half=side/2,slant2=half*half+h*h,edge2=side*side/2+h*h;
  return w(m`正方形 $ABCD$ を底面とする四角錐で、一辺は $${side}$。頂点 $V$ は底面の中心 $O$ の真上にあり、$VO=${h}$ です。辺 $AB$ の中点を $M$ として、側面の高さ $VM$ と側辺 $VA$ を求めなさい。`,m`$VM=${root(slant2)},\ VA=${root(edge2)}$。`,"側面の高さには辺の中点、側辺には底面の頂点を結ぶ断面を使います。",m`$OM=${half}$。$O$ は底面の対角線 $AC$ の中点なので、$OA=\frac{AC}{2}$。三平方の定理より $OA^2=\frac{${side}^2+${side}^2}{4}=${side*side/2}$。$VO$ は底面に垂直なので、三角形 $VOM,VOA$ は $O$ で直角です。$VM^2=${h}^2+${half}^2=${slant2}$、$VA^2=${h}^2+${side*side/2}=${edge2}$。長さは正なので $VM=${root(slant2)},VA=${root(edge2)}$。`);
 }
-export const spaceTriangles=topic("m1-space-triangles","空間図形の中の三角形",[
+export const spaceTriangles=topic("m1-space-triangles","空間図形の中の三角形","立体を二つの平面に分け、共通の辺を手掛かりにしよう。",[
  m`立体の図は紙の上に斜めに描くため、直角も鋭角に見えることがあります。見た目の角度ではなく、底面や高さの条件から、同じ平面上の三角形を取り出します。`,
  m`直方体の底面の対角線と、底面に垂直な辺を含む断面は長方形です。その半分の直角三角形を使えば、立体の対角線を求められます。まず底面、次に断面、と二回に分けます。`,
  m`正方形の中心の真上に頂点がある四角錐では、立体の高さ、側面の高さ、側辺は別の線分です。底面の中心・辺の中点・頂点のどこへ結ぶのかを、求めたい量に合わせて選びます。`,

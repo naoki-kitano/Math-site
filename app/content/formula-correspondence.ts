@@ -1,4 +1,6 @@
 import type {Transfer} from "../components/FormulaTransfer";
+import {juniorCorrespondence} from "./junior-correspondence";
+import {mathCCorrespondence} from "./mathc-correspondence";
 import {math3FormulaCorrespondence} from "./math3-formula-correspondence";
 import {math3CalculusCorrespondence} from './math3-calculus-correspondence';
 import {math3IntegralCorrespondence} from './math3-integral-correspondence';
@@ -51,6 +53,8 @@ export const formulaCorrespondence:Record<string,FormulaLesson>={
    {label:"指数で理由を確かめる",text:m`$M=a^p$、$N=a^q$ なら、積では指数が $p+q$ になります。`,formulas:[m`MN=a^p a^q=a^{p+q}`,m`\log_a(MN)=p+q=\log_a M+\log_a N`]},
   ],
  },
+ ...juniorCorrespondence,
+ ...mathCCorrespondence,
  ...math3FormulaCorrespondence,
  ...math3CalculusCorrespondence,
  ...math3IntegralCorrespondence,

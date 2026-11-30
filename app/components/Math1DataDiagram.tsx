@@ -91,8 +91,25 @@ function Tail({stage}:{stage:number}){
   {stage>=2&&<><p>観測以上の試行を、全試行で割る</p><Formula tex={m`\frac{110}{10000}=0.011=1.1\%`} display/></>}
  </div>;
 }
+const visitors:[number,number][]=[[1,2],[2,1],[3,2],[6,7],[7,6],[8,7]];
+function IceCreamAndVisitors({stage}:{stage:number}){
+ if(stage===2)return <svg className="m1-data-weather-model" viewBox="0 0 290 102" role="img"
+   aria-label="一つの仮説。暑さがアイスの販売数とプールの来場者数の両方に影響する。">
+   <g fill="none" stroke="#496773" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M133 31 81 66 M84 58 81 66 90 65"/><path d="M157 31 209 66 M200 65 209 66 206 58"/>
+   </g>
+   <g fill="#153048" textAnchor="middle" fontSize="16"><text x="145" y="22">暑さ</text>
+    <text x="77" y="92">アイスの販売数</text><text x="218" y="92">プールの来場者数</text></g>
+  </svg>;
+ return <Math1DataPlot figure={{title:'',description:'',kind:'points',
+  ariaLabel:stage===0?'六日の記録全体で、販売数が多い日ほど来場者も多く見える散布図。':'同じ六点を三日ずつに分類。涼しい日は来場者が2人、1人、2人。暑い日は7人、6人、7人。',
+  xLabel:'アイスの販売数（個）',yLabel:'プールの来場者数（人）',
+  xRange:[0,9],yMax:9,xTicks:[0,2,4,6,8],yTicks:[0,2,4,6,8],points:visitors,
+  pointGroups:stage===1?[{label:'涼しい日',x:[1,3],y:[1,2]},{label:'暑い日',x:[6,8],y:[6,7]}]:undefined}}/>;
+}
 export default function Math1DataDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  return <div className="m1-data-diagram">{
+  kind==='m1-data-weather'?<IceCreamAndVisitors stage={stage}/>:
   kind==='m1-data-quartiles'?<Quartiles stage={stage}/>:
   kind==='m1-data-frequency'?<Frequency stage={stage}/>:
   kind==='m1-data-variance'?<Variance stage={stage}/>:

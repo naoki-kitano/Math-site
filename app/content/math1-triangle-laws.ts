@@ -13,7 +13,7 @@ function pairing(known:"a"|"b"|"c",unknown:"a"|"b"|"c"):Worked{
  const A=known.toUpperCase(),B=unknown.toUpperCase();
  return w(m`三角形 $ABC$ で、辺 $${known}$ と角 $${A}$、角 $${B}$ が分かっています。辺 $${unknown}$ を求めるために使う正弦定理の等式を、必要な二つの比だけで書きなさい。`,m`$\frac{${known}}{\sin ${A}}=\frac{${unknown}}{\sin ${B}}$。`,"辺とその向かいの角を、同じ分数に置きます。",m`$${known}$ の対角は $${A}$、$${unknown}$ の対角は $${B}$ なので、この二組を使います。三角形の内角は $0^\circ$ と $180^\circ$ の間にあり、分母の正弦は正です。`);
 }
-export const sineLaw=topic("m1-sine-law","正弦定理と辺・角の対応",[
+export const sineLaw=topic("m1-sine-law","正弦定理と辺・角の対応","辺と向かいの角を一組にして、別の一組と結ぼう。",[
  notation,
  m`正弦定理は $\frac a{\sin A}=\frac b{\sin B}=\frac c{\sin C}$。各内角は $0^\circ$ より大きく $180^\circ$ より小さいので、分母は正です。辺とその向かいの角を一組にします。`,
  m`理由を高さで確かめます。$C$ から直線 $AB$ に下ろした高さを $h$ とすると、$h=b\sin A=a\sin B$。鈍角で垂線の足が辺の延長上に出ても、補角の正弦が同じなのでこの式が成り立ちます。正の $\sin A\sin B$ で割ると $\frac a{\sin A}=\frac b{\sin B}$。別の辺を底辺にしても同様です。`,
@@ -31,7 +31,7 @@ function sideFromRadius(R:number,A:30|60|90|120|150):Worked{
  const a=A===90?String(2*R):A===30||A===150?String(R):m`${R===1?"":R}\sqrt3`;
  return w(m`半径 $${R}$ の円に内接する三角形 $ABC$ で $A=${A}^\circ$。対辺 $a$ を求めなさい。`,m`$a=${a}$。`,m`$a=2R\sin A$ を使います。$R$ と $2R$ を区別します。`,m`$a=2\cdot${R}\sin${A}^\circ=2\cdot${R}\cdot(${specialValues[A][0]})=${a}$。`);
 }
-export const circumcircle=topic("m1-sine-circumcircle","正弦定理と外接円",[
+export const circumcircle=topic("m1-sine-circumcircle","正弦定理と外接円","同じ弦を見込む角から、外接円の直径に結び付けよう。",[
  notation,
  m`三角形の三つの頂点をすべて通る円を外接円といいます。その半径を $R$ とすると、正弦定理の共通の比は直径になり、$\frac a{\sin A}=\frac b{\sin B}=\frac c{\sin C}=2R$ です。辺は円の二点を結ぶ弦になっています。`,
  m`なぜ直径が現れるかを確かめます。円の同じ弦 $BC$ を、同じ側の円周上から見る角は等しく、反対側から見る角は和が $180^\circ$ です（円周角の定理）。どちらでも正弦は同じです。$B$ の反対側の直径端を $D$ とすると、$BD=2R$、$\angle BCD=90^\circ$。したがって $\sin\angle BDC=\frac{BC}{BD}=\frac a{2R}$。よって $a=2R\sin A$。$BC$ 自身が直径なら $A=90^\circ$ で、同じ式が成り立ちます。`,
@@ -52,7 +52,7 @@ function cosineSetup(target:"a"|"b"|"c",p:number,q:number,angle:number):Worked{
  const others={a:["b","c"],b:["c","a"],c:["a","b"]}[target],A=target.toUpperCase();
  return w(m`三角形 $ABC$ で $${others[0]}=${p},${others[1]}=${q},${A}=${angle}^\circ$。余弦定理で $${target}$ を求めるための式を書きなさい。計算は不要です。`,m`$${target}^2=${p}^2+${q}^2-2\cdot${p}\cdot${q}\cos${angle}^\circ$。`,"求める辺の向かいの角が、既知の二辺にはさまれる角です。",m`$${target}^2=${others[0]}^2+${others[1]}^2-2${others[0]}${others[1]}\cos ${A}$ 。$${others[0]},${others[1]}$ の間の角が $${A}$ なので、この組に条件を入れます。`);
 }
-export const cosineLawSide=topic("m1-cosine-law-side","余弦定理で辺を求める",[
+export const cosineLawSide=topic("m1-cosine-law-side","余弦定理で辺を求める","二辺のなす角が変わると、向かいの辺はどう変わるだろう？",[
  notation,
  m`二辺 $b,c$ とその間の角 $A$ が分かるとき、余弦定理 $a^2=b^2+c^2-2bc\cos A$ で残る辺を求められます。二辺と「どこかの角」ではなく、その二辺にはさまれる角が必要です。`,
  m`理由を座標で確かめます。$A$ を原点、$AB$ を正の横軸に置くと $B(c,0),C(b\cos A,b\sin A)$。三平方の定理による二点間の距離から $a^2=(b\cos A-c)^2+(b\sin A)^2=b^2(\cos^2 A+\sin^2 A)-2bc\cos A+c^2=b^2+c^2-2bc\cos A$。鈍角で横座標が負でも同じ式です。`,
@@ -68,7 +68,7 @@ function angleCos(a:number,b:number,c:number):Worked{
  return w(m`三角形 $ABC$ で $a=${a},b=${b},c=${c}$。$\cos A$ を求め、$A$ が鋭角・直角・鈍角のどれか判定しなさい。`,m`$\cos A=${cos}$。$A$ は${type}です。`,"調べたい角の向かいの辺の二乗を、分子で引きます。",m`$\cos A=\frac{b^2+c^2-a^2}{2bc}=\frac{${b}^2+${c}^2-${a}^2}{2\cdot${b}\cdot${c}}=${cos}$。内角は $0^\circ<A<180^\circ$ なので、余弦の${numerator>0?"正":numerator===0?"ゼロ":"負"}から${type}と分かります。`);
 }
 function exactAngle(a:string,b:string,c:string,cos:string,A:number):Worked{return w(m`三角形 $ABC$ で $a=${a},b=${b},c=${c}$。角 $A$ を求めなさい。`,m`$A=${A}^\circ$。`,"三辺から余弦を求め、内角の範囲で対応する角を読みます。",m`$\cos A=\frac{(${b})^2+(${c})^2-(${a})^2}{2(${b})(${c})}=${cos}$。$0^\circ<A<180^\circ$ でこの余弦をもつ角は一つなので $A=${A}^\circ$。`);}
-export const cosineLawAngle=topic("m1-cosine-law-angle","三辺から角を調べる",[
+export const cosineLawAngle=topic("m1-cosine-law-angle","三辺から角を調べる","角の向かいの辺を見つけて、三辺から角を調べよう。",[
  notation,
  m`三辺が分かれば、余弦定理を角について整理します。$2bc\cos A=b^2+c^2-a^2$ より $\cos A=\frac{b^2+c^2-a^2}{2bc}$。辺の長さは正なので分母で割れます。`,
  m`内角は $0^\circ<A<180^\circ$。$\cos A>0$ なら鋭角、$=0$ なら直角、$<0$ なら鈍角です。角度の数値まで求められなくても、符号だけで種類を判定できます。`,

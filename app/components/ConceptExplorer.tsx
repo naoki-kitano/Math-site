@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import LearningStepControls from "./LearningStepControls";
+import {useStepAlignment} from "../lib/use-step-alignment";
 import { Formula, MathText } from "./MathText";
 
 const m = String.raw;
@@ -18,17 +20,11 @@ const titles: Record<Kind, string> = {
   equation: "左右を同じように変える", conditional: "条件を知ったあとの全体",
   sum: "逆順にすると、どの組も同じ和", vector: "矢印の先に、次の矢印をつなぐ",
 };
-const stages: Record<Kind, string[]> = {
-  equation: ["1 元の式", "2 両辺から3を引く", "3 両辺を2で割る"],
-  conditional: ["1 6枚から選ぶ", "2 条件に合う5枚", "3 偶数の3枚"],
-  sum: ["1 同じ和を二行", "2 下の行を逆順に", "3 二行分を足す"],
-  vector: ["1 同じ始点", "2 矢印をつなぐ", "3 和を描く"],
-};
 const readouts: Record<Kind, string[]> = {
-  equation: ["左右は等しい量です。青緑の箱二つは、同じ未知の量を表します。", "左右から三つずつ取り除くので、等しさを保てます。", "残った左右をそれぞれ二等分します。一箱は三つ分です。"],
+  equation: ["大きい箱一つは $x$、小さい長方形一つは $1$。左右は同じ量です。", "左右から三つずつ取り除くので、等しさを保てます。", "残った左右をそれぞれ二等分します。一箱は三つ分です。"],
   conditional: ["どのカードも選ばれる確率は同じです。", "選ばれた番号が2以上と分かりました。1を除いた五枚を新しい全体にします。", "残った五枚のうち、偶数は三枚です。最初の六枚では割りません。"],
   sum: ["同じ和をもう一行書きます。二行あるので、合計は元の和の二倍です。", "下の行だけ順序を逆にします。足す順序を変えても和は同じです。", "各組の和は十四。それが五組です。最後に二で割り、一行分の和に戻します。"],
-  vector: ["青緑が一つ目、橙が二つ目の移動です。", "橙の矢印は、同じ向きと長さを保ったまま動きます。", "紺の矢印は、最初の始点から最後の終点へ向かいます。これが二つの移動の和です。"],
+  vector: ["二つの矢印は、それぞれ一回の移動を表します。", "二つ目の矢印を一つ目の先につなぎます。向きと長さは同じです。", "紺の矢印は、最初の始点から最後の終点へ向かいます。これが二つの移動の和です。"],
 };
 function Label({ x, y, tex, width = 110 }: { x: number; y: number; tex: string; width?: number }) {
   return <foreignObject x={x - width / 2} y={y - 18} width={width} height="40"><div className="unit-math-label"><Formula tex={tex} /></div></foreignObject>;
@@ -105,56 +101,48 @@ function Drawing({ kind, progress, id }: { kind: Kind; progress: number; id: str
   </g>;
 
 }
-function Explorer({ kind }: { kind: Kind }) {
-  const [progress, setProgress] = useState(0), [playing, setPlaying] = useState(false);
-  const [manualReduced, setManualReduced] = useState(false);
-  const systemReduced = useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
-  const reduced = systemReduced || manualReduced, current = useRef(0), id = useId().replace(/:/g, "");
-  const move = (p: number) => { setPlaying(false); current.current = p; setProgress(p); };
-  useEffect(() => {
-    if (!playing || reduced) return;
-    let frame: number, before: number | undefined;
-    const tick = (now: number) => {
-      const delta = before === undefined ? 0 : Math.min(80, now - before);
-      before = now; current.current = Math.min(2, current.current + delta / 2000);
-      setProgress(current.current);
-      if (current.current === 2) setPlaying(false); else frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [playing, reduced]);
-  useEffect(() => {
-    const media = window.matchMedia(query), stop = () => { if (media.matches) setPlaying(false); };
-    media.addEventListener("change", stop); return () => media.removeEventListener("change", stop);
-  }, []);
-  const play = () => {
-    if (reduced || kind === "conditional") { move(Math.min(2, Math.floor(progress) + 1)); return; }
-    if (progress === 2) { current.current = 0; setProgress(0); }
-    setPlaying(true);
+type Flow={onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(value:number)=>void};
+function Explorer({kind,onContinue,onBack,onProgressChange}: {kind:Kind}&Flow) {
+  const [stage,setStage]=useState(0),[position,setPosition]=useState(0),[manualReduced,setManualReduced]=useState(false);
+  const systemReduced=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false);
+  const reduced=systemReduced||manualReduced;
+  const current=useRef(0),panel=useRef<HTMLElement>(null),id=useId();
+  useStepAlignment(panel,stage,true);
+  useEffect(()=>{
+    if(reduced||current.current===stage)return;
+    const from=current.current, start=performance.now();
+    let frame=requestAnimationFrame(function advance(now){
+      const t=Math.min(1,(now-start)/700);
+      current.current=from+(stage-from)*t;
+      setPosition(current.current);
+      if(t<1)frame=requestAnimationFrame(advance);
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[stage,reduced]);
+  const progress=reduced?stage:position;
+  const go=(next:number)=>{
+    if(reduced){current.current=next;setPosition(next);}
+    setStage(next);onProgressChange?.(next/2);
   };
-  const stage = progress < 1 ? 0 : progress < 2 ? 1 : 2;
   const tex = kind === "equation" ? ["2x+3=9", "2x=6", "x=3"][stage]
     : kind === "conditional" ? [m`P(B)=\frac36`, m`A=\{2,3,4,5,6\}`, m`P_A(B)=\frac35`][stage]
     : kind === "sum" ? ["S=3+5+7+9+11", "3+11=5+9=7+7=14", m`S=\frac{5\times14}{2}=35`][stage]
     : (stage === 2 ? m`\vec a+\vec b=(3-1,-2+3)=(2,1)` : m`\vec a=(3,-2),\quad\vec b=(-1,3)`);
-  return <section className="concept-explorer panel" data-kind={kind} data-progress={progress} aria-labelledby={`${id}-heading`}>
-    <p className="section-label">図で確かめる</p><h3 id={`${id}-heading`}>{titles[kind]}</h3>
-    <p>{kind === "conditional" ? "「次の段階を見る」を押し、分母になる全体を確かめよう。" : "「変化を再生」を押し、動くものと変わらないものを追ってみよう。"}</p>
-    <div className="unit-stages" role="group" aria-label="図の段階">{stages[kind].map((title, i) => <button key={title} aria-pressed={progress === i} onClick={() => move(i)}>{title}</button>)}</div>
+  return <section ref={panel} className="concept-explorer panel" data-kind={kind} data-progress={progress} aria-labelledby={`${id}-heading`}>
+    <h3 id={`${id}-heading`}>{titles[kind]}</h3>
+    <div className="formula-correspondence-readout"><p aria-live="polite"><MathText text={readouts[kind][stage]}/></p>
     <svg viewBox="0 0 500 355" className="concept-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
       <title id={`${id}-title`}>{titles[kind]}</title><desc id={`${id}-desc`}>{readouts[kind][stage].replaceAll("$0$","0")}</desc>
       <Drawing kind={kind} progress={progress} id={id} />
     </svg>
-    <div className="actions unit-controls"><button className="button" disabled={(reduced || kind === "conditional") && progress === 2} onClick={playing ? () => setPlaying(false) : play}>{playing ? "停止" : reduced || kind === "conditional" ? "次の段階を見る" : progress > 0 && progress < 2 ? "再生を続ける" : "変化を再生"}</button><button className="button secondary" onClick={() => move(0)}>リセット</button></div>
-    {kind !== "conditional" && <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e => { setManualReduced(e.target.checked); move(Math.ceil(progress)); }} />動きを減らす{systemReduced && "（端末の設定を使用）"}</label>}
-    <div className="translation-readout"><p aria-live="polite"><MathText text={readouts[kind][stage]}/></p><Formula tex={tex} display /></div>
-    {kind === "equation" && <p><MathText text={progress === 2 ? "元の式へ代入すると $2\\cdot3+3=9$。左右が一致します。箱の図はこの正の解の例を表し、等式の操作自体は負の解の場合にも使えます。" : "小さい長方形一つを $1$ とします。大きい箱一つが、求めたい量 $x$ です。"} /></p>}
-    {kind === "conditional" && <p><MathText text="$A$ は「2以上」、$B$ は「偶数」です。灰色のカードは、条件を知ったあとの全体に含めません。" /></p>}
-    {kind === "sum" && <details className="supplement"><summary>何項でも同じになる理由</summary><p><MathText text="等差数列では $a_k=a_1+(k-1)d$、$a_{n+1-k}=a_1+(n-k)d$。足すと $2a_1+(n-1)d=a_1+a_n$ です。どの組も同じで、組の個数は $n$。だから $2S_n=n(a_1+a_n)$ となります。" /></p></details>}
-    {kind === "vector" && <p><MathText text="橙の矢印の始点と終点に同じ移動量を足すので、終点から始点を引いた成分 $(-1,3)$ は変わりません。" /></p>}
+    <Formula tex={tex} display/></div>
+    <LearningStepControls onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage===2?onContinue:()=>go(stage+1)}/>
+    <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e=>{
+      current.current=stage;setPosition(stage);setManualReduced(e.target.checked);
+    }}/>動きを減らす</label>
   </section>;
 }
-export default function ConceptExplorer({ slug }: { slug: string }) {
+export default function ConceptExplorer({ slug,...flow }: { slug: string }&Flow) {
   const kind = kinds[slug];
-  return kind ? <Explorer key={slug} kind={kind} /> : null;
+  return kind ? <Explorer key={slug} kind={kind} {...flow}/> : null;
 }

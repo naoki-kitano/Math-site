@@ -65,9 +65,24 @@ function Circle({stage,reduce}:{stage:number;reduce:boolean}){
  </svg>{stage>=2&&<Result tex={stage===2?'3!=6':'4!=24'}/>}</>;
 }
 const unordered=['AB','AC','AD','BC','BD','CD'];
-function Combination({stage}:{stage:number}){
- if(stage===0)return <><Grid columns={4}>{unordered.flatMap(pair=>[pair,[...pair].reverse().join('')]).map(pair=><Box key={pair} tex={pair}/>)}</Grid><Result tex={m`4\times3=12`}/></>;
- return <><Grid columns={2}>{unordered.map(pair=><Box key={pair} tone={teal}><F tex={`${pair}\\leftrightarrow ${[...pair].reverse().join('')}`}/></Box>)}</Grid><Result tex={stage===1?'2!=2':m`{}_4C_2=\frac{12}{2!}=6`}/></>;
+function Combination({stage,reduce}:{stage:number;reduce:boolean}){
+ const names='ABCD';
+ return <><div className="ma-grouping-scene" data-reduce={reduce} style={{height:144}} role="img"
+  aria-label={stage===0?'一人目ごとに並べた十二の並び':stage===1?'AB と BA のように、同じ二人を選ぶ並びを二つずつ集めた六つの枠':'各枠に順番のない二人組が一つずつ残る'}>
+  {unordered.map((pair,i)=><div aria-hidden="true" key={pair} className="ma-grouping-group"
+   style={{left:`${25+50*(i%2)}%`,top:`${(0.5+Math.floor(i/2))*100/3}%`,opacity:stage>0?1:0}}>
+   {stage===2&&<F tex={`\\{${pair[0]},${pair[1]}\\}`}/>}
+  </div>)}
+  {unordered.flatMap((pair,i)=>[pair,[...pair].reverse().join('')].map((order,j)=>{
+   const row=names.indexOf(order[0]);
+   const col=names.replace(order[0],'').indexOf(order[1]);
+   return <div aria-hidden="true" key={order} className="ma-grouping-pair" style={{
+    left:`${stage===0?(col+.5)*100/3:25+50*(i%2)+(j===0?-9:9)}%`,
+    top:`${stage===0?(row+.5)*25:(.5+Math.floor(i/2))*100/3}%`,
+    color:j===0?teal:ink,opacity:stage<2?1:0
+   }}><F tex={order}/></div>;
+  }))}
+ </div><Result tex={stage===0?m`4\times3=12`:stage===1?'2!=2':m`{}_4C_2=\frac{12}{2!}=6`}/></>;
 }
 function Order({stage}:{stage:number}){
  return stage===0?<><Row><Box label="持っていく組" tex={m`\{A,B\}`} tone={teal}/><F tex="="/><Box label="持っていく組" tex={m`\{B,A\}`} tone={teal}/></Row></>:<><Grid><Box label="左 → 右" tex="AB" tone={teal}/><Box label="左 → 右" tex="BA" tone={ochre}/></Grid><Result tex={m`(A,B)\ne(B,A)`}/></>;
@@ -93,6 +108,6 @@ function Complement({stage}:{stage:number}){
 }
 export default function MathACountingStructure({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  const name=kind.replace('ma-counting-','');
- const content=name==='listing'?<PairGrid stage={stage}/>:name==='sum-product'?<SumProduct stage={stage}/>:name==='changing'?<Changing stage={stage}/>:name==='sets'?<Sets stage={stage}/>:name==='permutation'?<Slots stage={stage}/>:name==='repeated'?<Slots stage={stage} repeated/>:name==='adjacent'?<Adjacent stage={stage}/>:name==='circle'?<Circle stage={stage} reduce={reduce}/>:name==='combination'?<Combination stage={stage}/>:name==='order'?<Order stage={stage}/>:name==='identical'?<Identical stage={stage}/>:name==='path'?<Path stage={stage}/>:name==='grouping'?<Grouping stage={stage}/>:name==='complement'?<Complement stage={stage}/>:null;
+ const content=name==='listing'?<PairGrid stage={stage}/>:name==='sum-product'?<SumProduct stage={stage}/>:name==='changing'?<Changing stage={stage}/>:name==='sets'?<Sets stage={stage}/>:name==='permutation'?<Slots stage={stage}/>:name==='repeated'?<Slots stage={stage} repeated/>:name==='adjacent'?<Adjacent stage={stage}/>:name==='circle'?<Circle stage={stage} reduce={reduce}/>:name==='combination'?<Combination stage={stage} reduce={reduce}/>:name==='order'?<Order stage={stage}/>:name==='identical'?<Identical stage={stage}/>:name==='path'?<Path stage={stage}/>:name==='grouping'?<Grouping stage={stage}/>:name==='complement'?<Complement stage={stage}/>:null;
  return content?<div data-kind={kind} data-stage={stage} style={{maxWidth:440,margin:'0 auto'}}>{content}</div>:null;
 }
