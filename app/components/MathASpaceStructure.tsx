@@ -134,10 +134,10 @@ function makeScene(kind:string,stage:number):Scene|null{
  return null;
 }
 function ProjectedDiagonal({fixed,tip,foot,projected}:{fixed:Point;tip:Point;foot:Point;projected:boolean}){
- // GC is vertical in this view. A shear about A lowers each point by its distance
- // along AG, so the drawing represents a projection, not a rigid rotation.
+ // GC is vertical in this view. Scaling only the vertical offset from A
+ // keeps every point on its own perpendicular, all the way to the base.
  const drop=projected?foot[1]-tip[1]:0;
- const slope=drop/(tip[0]-fixed[0]);
+ const verticalScale=projected?(foot[1]-fixed[1])/(tip[1]-fixed[1]):1;
  const arcPoint=(end:Point)=>{
   const dx=end[0]-fixed[0],dy=end[1]-fixed[1],length=Math.hypot(dx,dy);
   return `${fixed[0]+25*dx/length} ${fixed[1]+25*dy/length}`;
@@ -145,8 +145,8 @@ function ProjectedDiagonal({fixed,tip,foot,projected}:{fixed:Point;tip:Point;foo
  return <g stroke={amber} fill={amber}>
   <path d={`M${arcPoint(tip)} A25 25 0 0 1 ${arcPoint(foot)}`} fill="none" strokeWidth="1.8"
    className="ma-projection-angle" style={{opacity:projected?1:0,transitionDelay:projected?"400ms":"0ms"}}/>
-  <line x1={fixed[0]} y1={fixed[1]} x2={tip[0]} y2={tip[1]} strokeWidth="2.8"
-   className="ma-grouping-moving" style={{opacity:projected?1:0,transformOrigin:`${fixed[0]}px ${fixed[1]}px`,transform:`matrix(1,${slope},0,1,0,0)`}}/>
+  <line x1={fixed[0]} y1={fixed[1]} x2={tip[0]} y2={tip[1]} strokeWidth="2.8" vectorEffect="non-scaling-stroke"
+   className="ma-grouping-moving" style={{opacity:projected?1:0,transformOrigin:`${fixed[0]}px ${fixed[1]}px`,transform:`scaleY(${verticalScale})`}}/>
   <circle cx={tip[0]} cy={tip[1]} r="4" className="ma-grouping-moving"
    style={{opacity:projected?1:0,transform:`translateY(${drop}px)`}}/>
  </g>;

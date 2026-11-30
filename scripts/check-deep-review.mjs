@@ -111,7 +111,7 @@ try{
   await guide().getByRole('button',{name:'閉じる',exact:true}).click();
   await question().getByRole('button',{name:'答え合わせ',exact:true}).click();
   if(await question().getByText('解説をまとめて読む',{exact:true}).count())await question().getByText('解説をまとめて読む',{exact:true}).click();
-  await question().getByRole('button',{name:'説明を使って解けた',exact:true}).click();
+  await question().getByRole('button',{name:'説明で解けた',exact:true}).click();
   assert.ok((await records()).some(a=>a.outcome==='assisted'));assert.ok((await records()).every(a=>a.outcome!=='independent'));
 
   await go(url('m3-sequence-radical-limit')+'?exercise='+variant+'&reviewOf='+origin+'#return-question');

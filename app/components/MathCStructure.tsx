@@ -39,15 +39,15 @@ function Label({x,y,text,color=ink,width=44}:{x:number;y:number;text:string;colo
 function Dot({x,y,color=ink}:{x:number;y:number;color?:string}){
  return <circle cx={x} cy={y} r="3.5" fill={color}/>;
 }
-function Scene({height,label,caption,children}:{height:number;label:string;caption:string;children:ReactNode}){
+function Scene({height,label,caption,settled=true,children}:{height:number;label:string;caption:string;settled?:boolean;children:ReactNode}){
  return <figure className="math-b-figure math-c-figure" style={{width:"100%",maxWidth:360,margin:"0.35rem auto",padding:0}}>
   <svg viewBox={"0 0 320 "+height} role="img" aria-label={label} style={{display:"block",width:"100%",height:"auto",maxHeight:"min(31svh,205px)"}}>{children}</svg>
-  {caption&&<figcaption style={{textAlign:"center",marginTop:4}}><MathText text={caption}/></figcaption>}
+  {caption&&<figcaption style={{textAlign:"center",marginTop:4,visibility:settled?"visible":"hidden"}}><MathText text={caption}/></figcaption>}
  </figure>;
 }
 function Division({s,stage}:{s:number;stage:number}){
  const x=s<=2?40+40*s:mix(120,280,s-2);
- return <Scene height={91} label="線分を三等分し、内分点までの移動を示す" caption={[
+ return <Scene settled={s===stage} height={91} label="線分を三等分し、内分点までの移動を示す" caption={[
   "","$\\overrightarrow{AP}=\\frac13\\overrightarrow{AB}$","$\\overrightarrow{AP}=\\frac23\\overrightarrow{AB}$","$\\overrightarrow{AP}=2\\overrightarrow{AB}$"
  ][stage]}>
   <path d="M40 55H160" stroke={guide} strokeWidth="3"/>
@@ -62,7 +62,7 @@ function Division({s,stage}:{s:number;stage:number}){
 function Distance({s,stage}:{s:number;stage:number}){
  // Project (x,y,z) onto (117+38x-6y, 144+3x-12y-30z).
  const up=clamp(s),diagonal=clamp(s-1);
- return <Scene height={180} label="床の直角三角形の斜辺を空間の直角三角形の底辺にする見取り図" caption={[
+ return <Scene settled={s===stage} height={180} label="床の直角三角形の斜辺を空間の直角三角形の底辺にする見取り図" caption={[
   "$OH=\\sqrt{3^2+4^2}=5$","$HP=2,\\quad OH\\perp HP$","$OP=\\sqrt{5^2+2^2}=\\sqrt{29}$"
  ][stage]}>
   <path d="M117 144l114 9 -24 -48 -114 -9z" fill="#e8f1f2" stroke={guide}/>
@@ -82,7 +82,7 @@ function Distance({s,stage}:{s:number;stage:number}){
 function Roots({s,stage}:{s:number;stage:number}){
  const angle=s*2*Math.PI/3,cx=160,cy=86,r=62;
  const x=(a:number)=>cx+r*Math.cos(a),y=(a:number)=>cy-r*Math.sin(a);
- return <Scene height={179} label="単位円を反時計回りに三等分して三乗根を得る" caption={[
+ return <Scene settled={s===stage} height={179} label="単位円を反時計回りに三等分して三乗根を得る" caption={[
   "","$3\\cdot\\frac{2\\pi}3=2\\pi$","$3\\cdot\\frac{4\\pi}3=4\\pi$"
  ][stage]}>
   <path d="M59 86H263 M160 165V8" stroke={guide}/><circle cx={cx} cy={cy} r={r} stroke={guide} fill="none"/>
@@ -103,7 +103,7 @@ function Ellipse({s,stage,trace}:{s:number;stage:number;trace:boolean}){
  const boundary=67+(5+4*Math.cos(t))*18.6;
  const captions=trace?["$t=0,\\quad (x,y)=(3,0)$","$t=\\pi,\\quad (x,y)=(-3,0)$","$t=2\\pi,\\quad (x,y)=(3,0)$"]:
   ["$F_1P+PF_2=5+5=10$","$F_1P+PF_2=9+1=10$","$OF_2^2=5^2-3^2=16$"];
- return <Scene height={trace?170:166} label={trace?"媒介変数を増やしたときの点とその軌跡":"動く点から二焦点までの距離と、その和を示す帯"} caption={captions[stage]}>
+ return <Scene settled={!trace||s===stage} height={trace?170:166} label={trace?"媒介変数を増やしたときの点とその軌跡":"動く点から二焦点までの距離と、その和を示す帯"} caption={!trace&&s!==stage?"$F_1P+PF_2=10$":captions[stage]}>
   {trace&&<><path d="M43 80H271 M160 159V7" stroke={guide}/><Label x={280} y={80} text="$x$"/><Label x={173} y={12} text="$y$"/></>}
   <ellipse cx={cx} cy={cy} rx={rx} ry={ry} stroke={guide} strokeWidth="1.6" fill="none"/>
   {trace?s>0&&<path d={"M253 80A"+rx+" "+ry+" 0 0 0 "+(s<1?x:67)+" "+(s<1?y:80)+(s>1?"A"+rx+" "+ry+" 0 0 0 "+x+" "+y:"")} stroke={teal} strokeWidth="3" fill="none"/>:
@@ -123,7 +123,7 @@ function Ellipse({s,stage,trace}:{s:number;stage:number;trace:boolean}){
 }
 function Sales({s,stage}:{s:number;stage:number}){
  const pairing=clamp(s),alpha=clamp(1-3*pairing),product=clamp((pairing-.75)*4);
- return <Scene height={155} label="個数の行と単価の列から同じ商品の数を組にする" caption={[
+ return <Scene settled={s===stage} height={155} label="個数の行と単価の列から同じ商品の数を組にする" caption={[
   "",
   "","$200+150=350$ 円"
  ][stage]}>
