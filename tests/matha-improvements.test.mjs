@@ -64,6 +64,31 @@ test('each mathematics A correspondence module is registered and all its diagram
  assert.ok(stages>0);t.diagnostic(JSON.stringify({registeredLessons:seen.size,diagramStages:stages,renderedStates:stages*2}));
 });
 
+test('the posterior diagram starts with the physical balls, then weights each box before conditioning on red',async()=>{
+ const {formulaCorrespondence}=await loadContent('formula-correspondence');
+ const {default:Diagram}=await loadDisplay('StructureDiagram');
+ const stages=formulaCorrespondence['ma-posterior-probability'].steps.map(({diagram})=>
+  renderToStaticMarkup(React.createElement(Diagram,{...diagram,reduce:true})));
+ const legend=stages[0].split('<figcaption')[1];
+ const marks=[...legend.matchAll(/(<circle\b[^>]*>)<\/circle><\/svg>(赤玉|青玉)/g)];
+ assert.deepEqual(marks.map(match=>match[2]),['赤玉','青玉']);
+ const [redMark,blueMark]=marks.map(match=>match[1]);
+ assert.notEqual(redMark,blueMark);
+
+ const expected=[[[3,2],[2,3]],[[3,2],[4,6]],[[3,0],[4,0]],[[3,0],[4,0]]];
+ assert.equal(stages.length,expected.length);
+ for(const [stage,html] of stages.entries()){
+  const diagram=html.split('</svg>')[0];
+  const boxes=diagram.split(/<g data-box="[AB]">/).slice(1);
+  const counts=boxes.map(box=>{
+   const visible=[...box.matchAll(/<g\b[^>]*opacity:1[^>]*>(<circle\b[^>]*>)/g)].map(match=>match[1]);
+   assert.ok(visible.every(mark=>mark===redMark||mark===blueMark));
+   return [redMark,blueMark].map(color=>visible.filter(mark=>mark===color).length);
+  });
+  assert.deepEqual(counts,expected[stage]);
+ }
+});
+
 test('the second probability-tree example and its diagram use three red and two blue balls',async()=>{
  const lesson=mathA.find(item=>item.slug==='ma-probability-tree'),example=lesson.examples[1];
  assert.match(example.prompt,/赤玉 \$3\$ 個、青玉 \$2\$ 個/);

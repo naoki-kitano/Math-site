@@ -29,6 +29,25 @@
   transition: transform 520ms ease-in-out, opacity 350ms ease;
 }
 
+.ma-posterior-label {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.ma-ball-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25em 1em;
+}
+
+.ma-ball-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+}
+
 .ma-grouping-pair {
   position: absolute;
   width: 20%;

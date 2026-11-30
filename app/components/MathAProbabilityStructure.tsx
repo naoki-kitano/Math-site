@@ -3,6 +3,7 @@ import {MathText} from "./MathText";
 
 const m=String.raw;
 const blue="#176c82",gold="#936114",red="#a94442",ink="#263c53";
+const ballBlue="#336da6";
 const grid=(columns:number):CSSProperties=>({display:"grid",gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gap:6,margin:"12px 0"});
 const cell=(active=false,color=blue):CSSProperties=>({padding:"7px 3px",textAlign:"center",border:`1.5px solid ${active?color:"#d5dfe8"}`,borderRadius:7,background:active?`${color}0c`:"transparent",minWidth:0});
 const frame:CSSProperties={margin:0};
@@ -48,10 +49,10 @@ function Balls({stage,replace=false}:{stage:number;replace?:boolean}){
  return <figure style={frame}><Caption><Math text={m`赤 $3$ 個、青 $2$ 個（各玉を等確率で選ぶ）`}/></Caption>
   <div style={grid(5)}>{balls.map((name,i)=>{
    const removed=replace&&stage===1&&i===0;
-   return <div key={name} style={{...cell(!removed,i<3?red:blue),opacity:removed ? .25 : 1}}><Math text={`$${name}$`}/></div>;
+   return <div key={name} style={{...cell(!removed,i<3?red:ballBlue),opacity:removed ? .25 : 1}}><Math text={`$${name}$`}/></div>;
   })}</div>
   {!replace&&stage===0&&<Caption><Math text={m`どの一個も確率 $\frac15$。番号で区別します。`}/></Caption>}
-  {!replace&&stage>=1&&<div style={grid(2)}><div style={cell(true,red)}><Math text={m`赤：$3$ 個`}/></div><div style={cell(true,blue)}><Math text={m`青：$2$ 個`}/></div></div>}
+  {!replace&&stage>=1&&<div style={grid(2)}><div style={cell(true,red)}><Math text={m`赤：$3$ 個`}/></div><div style={cell(true,ballBlue)}><Math text={m`青：$2$ 個`}/></div></div>}
   {replace&&stage===1&&<Caption><Math text={m`最初が赤だった後：赤 $2$ 個、全体 $4$ 個`}/></Caption>}
   {replace&&stage===2&&<Caption><Math text={m`$R_1$ を袋に戻します。`}/></Caption>}
  </figure>;
@@ -89,29 +90,44 @@ function DiceRectangle({stage}:{stage:number}){
   <Caption><Math text={stage===0?m`第一が $4$ 以上：$3$ 行`:m`第二が $3$ の倍数：$2$ 列。共通部分は $3\times2=6$ マス。`}/></Caption>
  </figure>;
 }
+function BallMark({isRed}:{isRed:boolean}){
+ return <circle r="8" fill={isRed?red:"#dcebf9"} stroke={isRed?red:ballBlue} strokeWidth="2"/>;
+}
 function PosteriorPaths({stage,reduce}:{stage:number;reduce:boolean}){
- // One dot is 1/15 of the original sample space, including the weight of its box.
- const boxes=[{name:"A",total:5,redCount:3,tone:blue},{name:"B",total:10,redCount:4,tone:gold}];
- return <figure style={frame}><div className="ma-grouping-scene" data-reduce={reduce}>
-  <svg viewBox="0 0 288 98" style={{display:"block",width:"100%"}} role="img"
-   aria-label={stage===0?"十五等分した確率。箱Aの五つのうち三つ、箱Bの十のうち四つが赤。":stage===1?"赤に当たる七つだけを集める。箱Aから三つ、箱Bから四つ。":"赤だった七つのうち、箱Aからの三つを囲む。"}>
-   {boxes.map((box,row)=><g key={box.name}>
-    <text x="5" y={34+row*41} fill={box.tone} fontSize="15" opacity={stage===0?1:0}>箱 {box.name}</text>
-    {Array.from({length:box.total},(_,i)=>{
-     const isRed=i<box.redCount;
-     const selected=stage>0&&isRed;
-     const x=selected?52+27*(i+row*3):58+i*23;
-     const y=selected?45:29+row*41;
-     return <g key={i} className="ma-grouping-moving" style={{transform:`translate(${x}px,${y}px)`,opacity:stage>0&&!isRed?0:1}}>
-      <circle r="8" stroke={box.tone} strokeWidth="2" fill={isRed?box.tone:"none"}/>
-     </g>;
-    })}
-   </g>)}
-   {stage>0&&<g fontSize="15" textAnchor="middle"><text x="79" y="79" fill={blue}>箱 A</text><text x="173.5" y="79" fill={gold}>箱 B</text></g>}
-   {stage===2&&<rect x="38" y="31" width="82" height="28" rx="10" fill="none" stroke={blue} strokeWidth="2"/>}
-  </svg>
- </div>
- <Caption><Math text={stage===0?m`● は赤玉、○ は青玉。一つ分の確率は $\frac1{15}$。`:stage===1?m`赤だったのは $3+4=7$ 個分。`:m`この $7$ 個分のうち、箱 $A$ は $3$ 個分。`}/></Caption>
+ const boxes=[{name:"A",redCount:3,weight:1},{name:"B",redCount:2,weight:2}];
+ const weighted=stage>=1,gathered=stage>=2;
+ const descriptions=[
+  "箱Aに赤玉3個と青玉2個、箱Bに赤玉2個と青玉3個。",
+  "箱Bの玉は一つを丸二つで表す。Aは赤3・青2個分、Bは赤4・青6個分。",
+  "残った赤は箱Aから3個分、箱Bから4個分。",
+  "赤7個分のうち、箱Aから来た3個分を枠で囲んでいる。",
+ ];
+ return <figure style={frame}>
+  <div className="ma-grouping-scene" data-reduce={reduce} role="img" aria-label={descriptions[stage]}>
+   <svg viewBox="0 0 288 100" style={{display:"block",width:"100%"}} aria-hidden="true">
+    {boxes.map((box,row)=><g key={box.name} data-box={box.name}>
+     {Array.from({length:5},(_,ball)=>Array.from({length:box.weight},(_,copy)=>{
+      const isRed=ball<box.redCount,unit=ball*box.weight+copy;
+      const inGroup=gathered&&isRed;
+      const shift=weighted&&box.weight===2?(copy===0?-9.5:9.5):0;
+      const x=inGroup?(row===0?62:154)+24*unit:62+46*ball+shift;
+      const y=inGroup?42:28+44*row;
+      const visible=(weighted||copy===0)&&(!gathered||isRed);
+      return <g key={unit} className="ma-grouping-moving" style={{transform:`translate(${x}px,${y}px)`,opacity:visible?1:0}}>
+       <BallMark isRed={isRed}/>
+      </g>;
+     }))}
+    </g>)}
+    {stage===3&&<rect x="48" y="28" width="76" height="28" rx="10" fill="none" stroke="currentColor" strokeWidth="2"/>}
+   </svg>
+   {boxes.map((box,row)=><span key={box.name} className="ma-posterior-label" aria-hidden="true" style={
+    gathered?{left:`${(row===0?86:190)/288*100}%`,top:"75%",transform:"translate(-50%,-50%)"}:{left:0,top:`${28+44*row}%`,transform:"translateY(-50%)"}
+   }><MathText text={`箱 $${box.name}$`}/></span>)}
+  </div>
+  {stage===0&&<Caption><span className="ma-ball-key">
+   {[true,false].map(isRed=><span key={String(isRed)}><svg viewBox="-10 -10 20 20" width="15" height="15" aria-hidden="true"><BallMark isRed={isRed}/></svg>{isRed?"赤玉":"青玉"}</span>)}
+  </span></Caption>}
+  {stage===1&&<Caption><Math text={m`丸一つ分の確率は $\frac1{15}$ です。`}/></Caption>}
  </figure>;
 }
 function ExpectedOutcomes({stage,profit=false}:{stage:number;profit?:boolean}){

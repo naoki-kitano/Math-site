@@ -3,10 +3,14 @@ import {mkdir} from 'node:fs/promises';
 import {readdirSync,readFileSync} from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import {loadContent} from './content-module.mjs';
 const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??'C:/Users/naoch/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json');
 const {chromium}=require('playwright');
 const base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000';
 const staticMode=process.env.MATHCANVAS_STATIC==='1';
+const {lessons}=await loadContent('lessons');
+const mathCards=lessons.filter(lesson=>lesson.subject==='数学I'&&lesson.description.includes('$'));
+assert.ok(mathCards.length,'expected at least one math I description with a formula');
 const browser=await chromium.launch({...(process.env.MATHCANVAS_CHROMIUM?{executablePath:process.env.MATHCANVAS_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'msedge'}),headless:true});
 try{
  await mkdir('outputs/math-rendering',{recursive:true});
@@ -14,7 +18,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  for(const width of [1100,390]){
   await page.setViewportSize({width,height:900});
-  for(const route of ['/math-one','/math-two','/math-three','/math-a','/math-b','/math-c','/junior','/learn/m1-data-variance','/learn/m1-variance-calculation','/learn/m1-data-transformation']){
+  for(const route of ['/math-one','/math-two','/math-three','/math-a','/math-b','/math-c','/junior',...mathCards.map(lesson=>'/learn/'+lesson.slug)]){
    const response=await page.goto(base+route+(staticMode?'.html':''),{waitUntil:'networkidle'});
    assert.equal(response.status(),200,route);
    await page.evaluate(()=>document.fonts.ready);
@@ -32,7 +36,7 @@ try{
    assert.deepEqual(errors,[],route);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route);
    if(route==='/math-one'){
-    for(const title of ['分散の計算方法','データの変換']){
+    for(const {title} of mathCards){
      const tile=page.locator('.lesson-tile').filter({has:page.getByRole('heading',{name:title,exact:true})});
      assert.ok(await tile.locator('.katex').count()>0,title);
      assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family==='KaTeX_Math'&&f.status==='loaded')));
