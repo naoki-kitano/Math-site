@@ -7,6 +7,19 @@ import {loadDisplay} from '../scripts/test-display-module.mjs';
 const {originalTriangle,rotateClockwise}=await import(contentModule(new URL('../app/lib/unit-circle-motion.ts',import.meta.url)));
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
+test('inline math gets a breakable space after a Japanese sentence ending',async()=>{
+ const {MathText}=await loadDisplay('MathText');
+ const render=text=>renderToStaticMarkup(React.createElement(MathText,{text}));
+ const afterPeriod=render('$y=u^3$。$x$');
+ assert.match(afterPeriod,/<span>。 <\/span><span class="formula" data-tex="x">/);
+ assert.equal(afterPeriod,render('$y=u^3$。 $x$'));
+ for(const separator of ['、','。\n','。\u3000']){
+  assert.ok(render('ここ'+separator+'$x$').includes('<span>ここ'+separator+'</span>'));
+ }
+ assert.match(render(String.raw`$\text{値。}$。`),/data-tex="\\text\{値。\}"/);
+ assert.equal(render('ここ。'),'<span>ここ。</span>');
+});
+
 test('clarity revisions preserve mathematical reasons rather than generic instructions',async()=>{
  const {lessons,exercises}=await import(contentModule(new URL('../app/content/lessons.ts',import.meta.url)));
  const lesson=slug=>lessons.find(l=>l.slug===slug);
