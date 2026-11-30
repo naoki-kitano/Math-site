@@ -60,7 +60,7 @@ export default function LessonView({lesson}:{lesson:Lesson}) {
   const collectFormulaNotes=hasFormula;
   const mathBCheckpoint=subject==="数学B"&&lesson.section==="章末確認"&&lesson.examples.length>0;
   const basicsEntry=mathBCheckpoint?"example-0":"basics";
-  const hasPacedVisual=["jr-linear-equation","mc-vector-sum","rational","trig-unit-circle","trig-angle-change","m1-parabola-translation","m1-linear-inequalities","m1-interval-extrema","m1-quadratic-inequality"].includes(lesson.slug);
+  const hasPacedVisual=["jr-linear-equation","mc-vector-sum","mc-complex-rotation","rational","trig-unit-circle","trig-angle-change","m1-parabola-translation","m1-linear-inequalities","m1-interval-extrema","m1-quadratic-inequality"].includes(lesson.slug);
   const pacedBasics=!start;
   const [practiceGroup,setPracticeGroup]=useState(lesson.practiceGroups?.[0]?.id??"all");
   const [visitedGroups,setVisitedGroups]=useState<Set<string>>(()=>new Set([lesson.practiceGroups?.[0]?.id??"all"]));

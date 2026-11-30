@@ -91,6 +91,7 @@ function makeScene(kind:string,stage:number):Scene|null{
   const scene=box(s===0?"端点を垂直に写して正射影を取る":"元の線分と正射影が作る角");
   // Flatten the depth direction in this view so AG does not appear to pass through D and F.
   scene.points={A:[0,0],B:[4,0],C:[5.4,.7],D:[1.4,.7],E:[0,4.2],F:[4,4.2],G:[5.4,4.9],H:[1.4,4.9]};
+  Object.assign(scene.offsets!,{D:[8,-20],F:[-22,-24]});
   scene.faces=[{names:["A","B","C","D"],color:amber}];highlight(scene,"A","G");scene.edges.push(edge("G","C",gray,true));
   if(s>=1)scene.faces.push({names:["A","C","G"],color:blue});
   return scene;

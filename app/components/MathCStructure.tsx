@@ -1,36 +1,12 @@
 "use client";
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import type {ReactNode} from "react";
+import {useMathCStage} from "../lib/mathc-stage";
 import {MathText} from "./MathText";
 
 const teal="#176c82",gold="#936114",ink="#293f53",guide="#a6b5bf";
 const clamp=(v:number,min=0,max=1)=>Math.min(max,Math.max(min,v));
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 
-// Interpolate the mathematical parameter. Moving an ellipse point along a
-// screen-space chord would change its distance sum during the transition.
-function useStage(stage:number,reduce:boolean){
- const [position,setPosition]=useState(stage);
- const current=useRef(stage);
- useEffect(()=>{
-  const media=window.matchMedia("(prefers-reduced-motion: reduce)");
-  let frame=0;
-  const start=current.current;
-  const set=(value:number)=>{current.current=value;setPosition(value);};
-  const finish=()=>{cancelAnimationFrame(frame);set(stage);};
-  const preference=()=>{if(media.matches)finish();};
-  if(reduce||media.matches||start===stage){finish();return;}
-  const began=performance.now();
-  const tick=(time:number)=>{
-   const t=clamp((time-began)/760);
-   set(mix(start,stage,t*t*(3-2*t)));
-   if(t<1)frame=requestAnimationFrame(tick);
-  };
-  frame=requestAnimationFrame(tick);
-  media.addEventListener("change",preference);
-  return ()=>{cancelAnimationFrame(frame);media.removeEventListener("change",preference);};
- },[stage,reduce]);
- return reduce?stage:position;
-}
 function Label({x,y,text,color=ink,width=44}:{x:number;y:number;text:string;color?:string;width?:number}){
  return <foreignObject x={x-width/2} y={y-13} width={width} height={27}>
   <div style={{fontSize:16,color,textAlign:"center",lineHeight:"25px"}}><MathText text={text}/></div>
@@ -143,7 +119,7 @@ function Sales({s,stage}:{s:number;stage:number}){
  </Scene>;
 }
 export default function MathCStructure({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
- const s=useStage(stage,reduce);
+ const s=useMathCStage(stage,reduce);
  switch(kind){
   case "mc-division":return <Division s={s} stage={stage}/>;
   case "mc-distance":return <Distance s={s} stage={stage}/>;
