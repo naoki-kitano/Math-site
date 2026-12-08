@@ -24,8 +24,7 @@
 .lesson-tile h3{font-family:var(--serif);font-size:1.7rem;line-height:1.5;margin:16px 0 8px}
 .math-figure{margin-left:0;margin-right:0}.coordinate-diagram{display:block;width:100%;height:auto}.math-figure figcaption p{margin:4px 0}.figure-key{display:inline-block;width:22px;height:0;border-top:3px solid currentColor;vertical-align:middle;margin-right:10px}
 .figure-key[data-dashed="true"]{border-top-style:dashed}
-.figure-point-key{display:inline-block;width:9px;height:9px;box-sizing:border-box;border:1.5px solid #0b1f3a;border-radius:50%;background:#0b1f3a;vertical-align:middle;margin:0 16px 0 6px}
-.figure-point-key[data-open="true"]{background:white}
+.figure-point-key{display:inline-block;width:14px;height:14px;vertical-align:-.08em;margin-right:6px}.math-figure figcaption:empty{display:none}
 .coordinate-point-symbol{text-align:center;line-height:1.15;color:#0b1f3a;text-shadow:0 0 2px white}
 .trig-figure .diagram-label{font-size:18px;text-align:center;line-height:1;display:flex;align-items:center;justify-content:center;height:100%}
 .data-diagram-label{font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;height:100%}

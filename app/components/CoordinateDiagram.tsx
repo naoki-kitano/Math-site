@@ -4,6 +4,7 @@ import {DiagramLayoutContext} from "./DiagramLayout";
 const narrowQuery="(max-width: 600px)";
 const subscribeViewport=(callback:()=>void)=>{const media=window.matchMedia(narrowQuery);media.addEventListener("change",callback);return()=>media.removeEventListener("change",callback);};
 import { MathText } from "./MathText";
+import { pointMarkers, PointMark, PointCaption } from "./CoordinatePointMarkers";
 import Math2CoordinateDiagram from './Math2CoordinateDiagram';
 export type Curve = { label:string; value:(x:number)=>number; color?:string; dashed?:boolean; from?:number; to?:number };
 export type Dot = { x:number;y:number;label:string;symbol?:string;open?:boolean;labelOffset?:[number,number] };
@@ -26,7 +27,8 @@ export type CoordinateDiagramProps = {
 export default function CoordinateDiagram(props:CoordinateDiagramProps){
  return props.directLabels?<Math2CoordinateDiagram {...props}/>:<LegacyCoordinateDiagram {...props}/>;
 }
-function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,responsive=false,axisLabels=false,axisDescription="横軸は $x$、縦軸は $y$。"}:CoordinateDiagramProps){
+function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,responsive=false,axisLabels=false,axisDescription}:CoordinateDiagramProps){
+ const markers=pointMarkers(points);
  const clip=useId().replace(/:/g,"");
  const focused=useContext(DiagramLayoutContext),svgRef=useRef<SVGSVGElement>(null);
  const [renderedWidth,setRenderedWidth]=useState(0);
@@ -102,8 +104,9 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
     {arcs.map((a,i)=><path key={i} d={Array.from({length:161},(_,j)=>{const angle=a.from+(a.to-a.from)*j/160;return (j?"L":"M")+px(a.x+a.r*Math.cos(angle))+","+py(a.y+a.r*Math.sin(angle));}).join(" ")} fill="none" stroke={a.color??"#087c70"} strokeWidth={a.width??4}/>)}
     {curves.map((c,i)=><path key={i} d={path(c)} fill="none" stroke={c.color??"#087c70"} strokeWidth="2.5" strokeDasharray={c.dashed?"6 5":undefined}/>)}
     {segments.map((s,i)=><line key={i} x1={px(s.from[0])} y1={py(s.from[1])} x2={px(s.to[0])} y2={py(s.to[1])} stroke={s.color??"#42648b"} strokeWidth={s.width??2} strokeDasharray={s.dashed?"6 5":undefined}/>)}
-    {points.map((p,i)=><circle key={i} cx={px(p.x)} cy={py(p.y)} r="4.5" fill={p.open?"white":"#0b1f3a"} stroke={p.open?"#0b1f3a":"white"} strokeWidth="1.5"/>)}
    </g>
+   {markers.map(({point,shape},i)=>point.x>=xRange[0]&&point.x<=xRange[1]&&point.y>=yRange[0]&&point.y<=yRange[1]&&
+    <g key={i} transform={`translate(${px(point.x)},${py(point.y)})`} data-point-shape={shape}><PointMark shape={shape}/></g>)}
    {xTicks?xTicks.map(t=><foreignObject key={t.value} x={px(t.value)-28} y={Math.min(top+plotHeight+2,Math.max(top,py(0)+5))} width="56" height="32"><div style={{fontSize:focused?labelSize:small?18:13,lineHeight:1.2,textAlign:"center",color:"#43566b"}}><MathText text={t.label}/></div></foreignObject>):labeledTicks(xRange).filter(x=>x!==0).map(x=><text key={x} x={px(x)} y={xLabelY} textAnchor="middle" fontSize={labelSize} fill="#43566b">{Number(x.toFixed(2))}</text>)}
    {verticalLabels.map(y=><text key={y} x={yTextX} y={py(y)+5} textAnchor={labelOnRight?"start":"end"} fontSize={labelSize} fill="#43566b">{Number(y.toFixed(2))}</text>)}
    {points.map((point,i)=>{
@@ -118,11 +121,11 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
    })}
    {axisLabels&&<><foreignObject x={Math.min(width-24,left+plotWidth+6)} y={py(0)-27} width="24" height="28"><div style={{fontSize:labelSize,lineHeight:1.1}}><MathText text="$x$"/></div></foreignObject><foreignObject x={px(0)+12} y="2" width="24" height="28"><div style={{fontSize:labelSize,lineHeight:1.1}}><MathText text="$y$"/></div></foreignObject></>}
   </svg>
-  <figcaption><p className={axisLabels?"sr-only":"meta"}><MathText text={axisDescription}/></p>
+  <figcaption>{axisDescription&&<p className="meta"><MathText text={axisDescription}/></p>}
    {curves.filter(c=>c.label).map((c,i)=><p key={"curve"+i}><span className="figure-key" data-dashed={c.dashed} style={{color:c.color??"#087c70"}} aria-hidden="true"/><MathText text={c.label}/></p>)}
    {circles.map((c,i)=><p key={"circle"+i}><span aria-hidden="true" className="figure-key" data-dashed={c.dashed} style={{color:c.color??"#087c70"}}/><MathText text={c.label}/></p>)}
    {arcs.filter(a=>a.label).map((a,i)=><p key={"arc"+i}><span aria-hidden="true" className="figure-key" style={{color:a.color??"#087c70"}}/><MathText text={a.label}/></p>)}
-   {points.filter(p=>p.label).map((p,i)=><p key={"point"+i}><span aria-hidden="true" className="figure-point-key" data-open={p.open}/><MathText text={p.label}/></p>)}
+   <PointCaption entries={markers}/>
    {segments.filter(s=>s.label).map((s,i)=><p key={"line"+i}><span aria-hidden="true" className="figure-key" data-dashed={s.dashed} style={{color:s.color??"#42648b"}}/><MathText text={s.label!}/></p>)}
    {areas.map((a,i)=><p key={"area"+i}><MathText text={a.label}/></p>)}
   </figcaption>
