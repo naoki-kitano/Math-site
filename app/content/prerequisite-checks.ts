@@ -202,6 +202,8 @@ export function prerequisitesOf(c:PrerequisiteCheck,choice:number|null):Prerequi
 // An empty list uses the existing warm-up instead of repeating the lesson task
 // or checking the same prerequisite twice at the entrance.
 const entryChecks:Record<string,string[]>={
+ "jr-pythagoras":["root"],
+ "m3-telescoping-series":["sigma"],
  "jr-angles":["equation"],
  "m1-substitution":[],
  "m1-like-terms":[],

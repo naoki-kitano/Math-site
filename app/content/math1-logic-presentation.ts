@@ -26,7 +26,6 @@ const warmupKeys:Record<string,string[]>={
  'm1-necessary-sufficient':[],
  'm1-condition-negation':['compare-1'],
  'm1-converse-contrapositive':[],
- 'm1-direct-proof':['integer-form-1'],
  'm1-proof-contrapositive':['integer-form-1','expand-square-1'],
  'm1-proof-contradiction':[],
 };
@@ -40,7 +39,7 @@ function transformSteps(c:typeof transformations[number]):Exercise['steps']{
 }
 export function applyLogicPresentation(banks:Bank[]){
  for(const {lesson,exercises} of banks){
-  lesson.warmupIds=warmupKeys[lesson.slug].map(key=>`${lesson.slug}-${key}-v1`);
+  lesson.warmupIds=warmupKeys[lesson.slug]?.map(key=>`${lesson.slug}-${key}-v1`);
   for(const e of exercises){
    const isProof=lesson.slug.includes('proof')&&fullProofFamilies.has(e.family);
    e.steps=[{title:'',text:isProof?e.answer:logicWorking(...e.steps.map(s=>s.text),e.answer)}];

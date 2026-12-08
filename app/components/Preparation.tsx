@@ -1,19 +1,99 @@
 "use client";
-import {useState} from "react";
-import {preparationChecks} from "../content/prerequisite-checks";
-import {lessons,exercises} from "../content/lessons";
-import {knownExercise} from "../content/foundation-links";
-import {useQuery} from "../lib/use-query";
-import {CheckCard,ReviewLessonLink} from "./ReviewGuide";
-import Link from "./SiteLink";
-export default function Preparation({slug,onComplete,onProgressChange}:{slug:string;onComplete?:()=>void;onProgressChange?:(progress:number)=>void}){
- const checks=preparationChecks(slug),[index,setIndex]=useState(0),[result,setResult]=useState<boolean|null>(null);
- const params=useQuery(),origin=knownExercise(params.get("from"),exercises);
- if(!checks.length)return <p className="meta">下の説明と例題から始められます。途中で迷ったら、問題の「復習するところを探す」を使ってください。</p>;
- const check=checks[index];
- return <><h2>必要な基礎を確かめる</h2><div className="panel">
-  <CheckCard key={check.id} check={check} onResult={value=>{setResult(value);onProgressChange?.((index+1)/checks.length);}}/>
-  {result===false&&(origin?<ReviewLessonLink slug={check.lesson} exercise={origin}>{lessons.find(l=>l.slug===check.lesson)!.title}を復習する</ReviewLessonLink>:<Link className="text-link" href={"/learn/"+check.lesson+"#basics"}>{lessons.find(l=>l.slug===check.lesson)!.title}を復習する</Link>)}
-  {result!==null&&(index+1<checks.length?<div className="actions"><button className="button secondary" onClick={()=>{setIndex(index+1);setResult(null);}}>次の確認へ</button></div>:<div className="actions">{onComplete?<button className="button" onClick={onComplete}>次へ</button>:<a className="button" href="#basics">説明へ進む</a>}</div>)}
- </div></>;
+import { useRef, useState } from "react";
+import { useStepAlignment } from "../lib/use-step-alignment";
+import {
+  preparationChecks,
+  prerequisiteById,
+} from "../content/prerequisite-checks";
+import { lessons, exercises } from "../content/lessons";
+import { knownExercise } from "../content/foundation-links";
+import { useQuery } from "../lib/use-query";
+import { CheckCard, RepairCard, ReviewLessonLink } from "./ReviewGuide";
+import LearningStepControls from "./LearningStepControls";
+
+export default function Preparation({
+  slug,
+  onComplete,
+  onProgressChange,
+}: {
+  slug: string;
+  onComplete: () => void;
+  onProgressChange?: (progress: number) => void;
+}) {
+  const checks = preparationChecks(slug);
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<
+    "question" | "correct" | "feedback" | "repair"
+  >("question");
+  const panel = useRef<HTMLDivElement>(null);
+  const needsReview = phase === "feedback" || phase === "repair";
+  const origin = knownExercise(useQuery().get("from"), exercises);
+  const check = checks[index];
+  useStepAlignment(panel, `${index}-${phase}`, !!check);
+  if (!check) return null;
+  const target = prerequisiteById.get(check.id);
+  const repair =
+    needsReview && target
+      ? lessons
+          .find((l) => l.slug === target.lesson)
+          ?.supplements.find((s) => s.id === target.repair)
+      : undefined;
+  const next = () => {
+    if (index + 1 === checks.length) return onComplete();
+    setIndex(index + 1);
+    setPhase("question");
+  };
+  return (
+    <>
+      <h2>{phase === "repair" ? check.title : "必要な基礎を確かめる"}</h2>
+      <div className="panel" ref={panel}>
+        <div
+          data-step-content=""
+          data-answer-feedback={
+            phase === "correct" || phase === "feedback" ? "" : undefined
+          }
+        >
+          {phase === "repair" && repair ? (
+            <>
+              <RepairCard repair={repair} />
+              <LearningStepControls
+                onNext={() => setPhase("question")}
+                nextLabel="元の問いに戻る"
+              />
+            </>
+          ) : (
+            <>
+              <CheckCard
+                key={check.id}
+                check={check}
+                onResult={(correct) => {
+                  setPhase(correct ? "correct" : "feedback");
+                  onProgressChange?.((index + 1) / checks.length);
+                }}
+                advance={{
+                  label: index + 1 < checks.length ? "次の確認へ" : "次へ",
+                  run: next,
+                }}
+              />
+              {needsReview &&
+                (repair ? (
+                  <button
+                    className="text-link"
+                    onClick={() => setPhase("repair")}
+                  >
+                    {check.title}を復習する
+                  </button>
+                ) : (
+                  origin && (
+                    <ReviewLessonLink slug={check.lesson} exercise={origin}>
+                      {check.title}を復習する
+                    </ReviewLessonLink>
+                  )
+                ))}
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
 }

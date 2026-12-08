@@ -69,3 +69,16 @@
  .example-walkthrough[data-visual-step] .focused-coordinate>.coordinate-diagram{max-height:clamp(160px,calc(100dvh - 395px),250px);width:auto;max-width:100%}
  .example-walkthrough[data-visual-step] .focused-coordinate>figcaption{gap:4px 12px}
 }
+
+.lesson-operation.panel{padding:clamp(16px,3vw,28px);background:#f8fcfb}
+.lesson-operation h2{margin:0 0 .5rem;font-size:clamp(1.12rem,2.4vw,1.4rem)}
+.lesson-operation .formula-correspondence-readout{min-height:0}
+/* Keep the drawing still when a caption wraps to a different number of lines. */
+.operation-captions{display:grid;margin-bottom:.65rem}
+.operation-captions>p{grid-area:1/1;margin:0;line-height:1.65}
+.operation-captions>p[aria-hidden="true"]{visibility:hidden}
+.operation-drawing{min-width:0;background:#fff;border-radius:8px}
+.operation-drawing>svg,.operation-drawing>figure>svg{display:block;width:100%;max-width:36rem;max-height:min(38svh,300px);margin-inline:auto}
+.operation-drawing svg text{font-family:inherit}
+.operation-drawing foreignObject{overflow:visible}
+.lesson-operation label.formula-reduced{margin-top:.75rem}

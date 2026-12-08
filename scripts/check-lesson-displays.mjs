@@ -163,7 +163,7 @@ function inspectDisplay({ kind, diagram }) {
   const shapes = [];
   // SVG labels have their own pixel test. Keep the graph, formula or HTML-based diagram as the screenshot unit here.
   const visual = pane.querySelector(
-    '.structure-diagram,.base-change-diagram,.formula-transfer,.walkthrough-current>figure,.walkthrough-visuals',
+    '.operation-drawing,.structure-diagram,.base-change-diagram,.formula-transfer,.walkthrough-current>figure,.walkthrough-visuals',
   );
   const graphSelector =
     'svg:not(.transfer-arrows),.structure-diagram,figure,.formula-transfer,.relation-explorer,.walkthrough-visuals>*,.walkthrough-current>[role="img"]';
@@ -226,6 +226,9 @@ function inspectDisplay({ kind, diagram }) {
     }
   }
   if (diagram && (!visual || visual.getBoundingClientRect().height < 4)) add('missing-diagram', diagram);
+  if (pane.dataset.taskPane === 'operation' && visual && nav && visual.getBoundingClientRect().bottom > next.parentElement.getBoundingClientRect().top + 2) {
+    add('diagram-under-navigation', { bottom: visual.getBoundingClientRect().bottom, toolbar: next.parentElement.getBoundingClientRect().top });
+  }
   const mathFonts = [...document.fonts]
     .filter((f) => f.status === 'loaded' && f.family.startsWith('KaTeX'))
     .map((f) => f.family);
@@ -370,6 +373,18 @@ async function worker() {
         }
         return s;
       }
+      async function inspectOperation() {
+        if ((await readPane()) !== 'operation') return;
+        const drawing = page.locator(activeSelector + ' [data-operation]');
+        const last = Number(await drawing.getAttribute('data-last'));
+        if (!Number.isInteger(last) || last < 1) throw Error('Operation has no transition');
+        for (let stage = 0; stage <= last; stage++) {
+          if (Number(await drawing.getAttribute('data-stage')) !== stage) throw Error('Operation skipped a stage');
+          await inspect('operation-' + stage, lesson.slug);
+          await step();
+        }
+        if ((await readPane()) === 'operation') throw Error('Operation did not advance to the next task');
+      }
       try {
         const response = await page.goto(base + '/learn/' + lesson.slug + ext, {
           waitUntil: 'domcontentloaded',
@@ -413,6 +428,7 @@ async function worker() {
             await step();
           }
         }
+        await inspectOperation();
         for (let i = 0; i < lesson.examples.length; i++) {
           const id = 'example-' + i;
           if ((await readPane()) !== id) await jump(i === 0 ? 'first-example' : 'example-' + (i + 1), id);
@@ -426,6 +442,7 @@ async function worker() {
           }
           row.exampleCount++;
           if (hadDiagram) row.visualExamples++;
+          await inspectOperation();
         }
         completed.add(lesson.slug);
       } catch (e) {

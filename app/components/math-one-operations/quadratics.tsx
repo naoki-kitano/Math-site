@@ -1,0 +1,522 @@
+import type { ReactNode } from "react";
+import {
+  amber,
+  blue,
+  Dot,
+  lightAmber,
+  lightBlue,
+  line,
+  MathLabel,
+  mix,
+  m,
+  scene,
+  Segment,
+} from "./drawing";
+import type { Point } from "./drawing";
+
+type Curve = {
+  f: (x: number) => number;
+  color?: string;
+  from?: number;
+  to?: number;
+};
+type Limits = [number, number, number, number];
+type MapPoint = (x: number, y: number) => Point;
+function graph(
+  limits: Limits,
+  curves: Curve[],
+  overlay: (p: MapPoint) => ReactNode,
+  xMarks: number[],
+  yMarks: number[],
+) {
+  const [xmin, xmax, ymin, ymax] = limits,
+    left = 31,
+    right = 288,
+    top = 14,
+    bottom = 137;
+  const p: MapPoint = (x, y) => [
+    mix(left, right, (x - xmin) / (xmax - xmin)),
+    mix(bottom, top, (y - ymin) / (ymax - ymin)),
+  ];
+  const xAxis = Math.max(ymin, Math.min(ymax, 0)),
+    yAxis = Math.max(xmin, Math.min(xmax, 0));
+  return (
+    <>
+      <svg
+        x={left - 5}
+        y={top - 5}
+        width={right - left + 10}
+        height={bottom - top + 10}
+        viewBox={`${left - 5} ${top - 5} ${right - left + 10} ${bottom - top + 10}`}
+      >
+        <Segment a={p(xmin, xAxis)} b={p(xmax, xAxis)} color={line} />
+        <Segment a={p(yAxis, ymin)} b={p(yAxis, ymax)} color={line} />
+        {curves.map(({ f, color = blue, from = xmin, to = xmax }, i) => (
+          <polyline
+            key={i}
+            points={Array.from({ length: 101 }, (_, j) => {
+              const x = mix(from, to, j / 100);
+              return p(x, f(x)).join(",");
+            }).join(" ")}
+            fill="none"
+            stroke={color}
+            strokeWidth="1.8"
+          />
+        ))}
+        {overlay(p)}
+      </svg>
+      {xMarks.map((x) => (
+        <g key={x}>
+          <Segment
+            a={p(x, xAxis)}
+            b={[p(x, xAxis)[0], p(x, xAxis)[1] + 3]}
+            color={line}
+          />
+          <MathLabel
+            p={[p(x, xAxis)[0] + (x === 0 ? -11 : 0), p(x, xAxis)[1] + 15]}
+            tex={String(x)}
+            width={32}
+          />
+        </g>
+      ))}
+      {yMarks.map((y) => (
+        <MathLabel
+          key={y}
+          p={[p(yAxis, y)[0] - 14, p(yAxis, y)[1]]}
+          tex={String(y)}
+          width={27}
+        />
+      ))}
+      <MathLabel p={[305, p(xmax, xAxis)[1]]} tex="x" width={18} />
+      <MathLabel p={[p(yAxis, ymax)[0] - 12, 12]} tex="y" width={19} />
+    </>
+  );
+}
+function height(p: MapPoint, x: number, y: number, color = blue) {
+  return (
+    <>
+      <Segment a={p(x, 0)} b={p(x, y)} color={color} dash />
+      <Segment a={p(0, y)} b={p(x, y)} color={color} dash />
+      <Dot p={p(x, y)} color={color} />
+    </>
+  );
+}
+function trace(
+  t: number,
+  f: (x: number) => number,
+  xs: [number, number],
+  limits: Limits,
+  xMarks: number[],
+  yMarks: number[],
+) {
+  const x = mix(xs[0], xs[1], t);
+  return graph(limits, [{ f }], (p) => height(p, x, f(x)), xMarks, yMarks);
+}
+function domain(t: number) {
+  const f = (x: number) => 2 - x,
+    x = 3 * t;
+  return graph(
+    [-0.7, 4, -2, 3],
+    [{ f, from: 0, to: 3 }],
+    (p) => (
+      <>
+        <Segment a={p(0, 2)} b={p(0, f(x))} color={amber} width={4} />
+        <Segment a={p(0, f(x))} b={p(x, f(x))} color={amber} dash />
+        <Dot p={p(x, f(x))} open={t === 1} />
+        <Dot p={p(3, -1)} open />
+        <Dot p={p(0, 2)} />
+        <Dot p={p(0, f(x))} color={amber} open={t === 1} />
+      </>
+    ),
+    [3],
+    [2, -1],
+  );
+}
+function symmetric(t: number, h: number, k: number) {
+  const f = (x: number) => (x - h) ** 2 + k,
+    d = 1.6 * t;
+  return graph(
+    [h - 2.6, h + 2.6, Math.min(-0.7, k - 1), k + 4.5],
+    [{ f }],
+    (p) => (
+      <>
+        <Segment a={p(h, k - 0.3)} b={p(h, k + 4.3)} color={amber} dash />
+        <Segment a={p(h - d, f(h - d))} b={p(h + d, f(h + d))} color={amber} />
+        {[-1, 1].map((sign) => (
+          <Dot key={sign} p={p(h + sign * d, f(h + d))} />
+        ))}
+      </>
+    ),
+    [h],
+    [k + 2],
+  );
+}
+function squaredCopies(t: number) {
+  return (
+    <>
+      {[41, 185].map((x) => (
+        <g key={x}>
+          <rect
+            x={x}
+            y="33"
+            width="63"
+            height="63"
+            fill={lightBlue}
+            stroke={blue}
+          />
+          <MathLabel p={[x + 31, 65]} tex="x^2" />
+          <rect
+            x={x + 63}
+            y="33"
+            width="23"
+            height="63"
+            fill={lightBlue}
+            stroke={blue}
+          />
+          <rect
+            x={x}
+            y="96"
+            width="63"
+            height="23"
+            fill={lightBlue}
+            stroke={blue}
+          />
+          <rect
+            x={x + 63 + 20 * (1 - t)}
+            y={96 + 25 * (1 - t)}
+            width="23"
+            height="23"
+            fill={lightAmber}
+            stroke={amber}
+          />
+          <MathLabel
+            p={[x + 74 + 20 * (1 - t), 107 + 25 * (1 - t)]}
+            tex="4"
+            width={20}
+          />
+        </g>
+      ))}
+    </>
+  );
+}
+function parabolaFit(t: number) {
+  const a = 1 + 2 * t,
+    f = (x: number) => a * (x - 1) ** 2 - 2;
+  return graph(
+    [-1, 3, -3, 4],
+    [{ f }],
+    (p) => (
+      <>
+        <Dot p={p(1, -2)} />
+        <Dot p={p(2, 1)} color={amber} r={5} open />
+        <Dot p={p(2, f(2))} r={3} />
+        <Segment a={p(2, f(2))} b={p(2, 1)} color={amber} dash />
+      </>
+    ),
+    [1, 2],
+    [-2, 1],
+  );
+}
+function level(t: number) {
+  const h = 1,
+    f = (x: number) => (x - h) ** 2,
+    k = t <= 1 ? 2 * (1 - t) : 1 - t;
+  return graph(
+    [-1.2, 3.2, -1.5, 3],
+    [{ f }, { f: () => k, color: amber }],
+    (p) => (
+      <>
+        {k >= 0 &&
+          [-1, 1].map((s) => (
+            <Dot key={s} p={p(h + s * Math.sqrt(k), k)} color={amber} />
+          ))}
+      </>
+    ),
+    [1],
+    [2],
+  );
+}
+function intersections(t: number) {
+  const f = (x: number) => 2 * x * x - 2,
+    g = (x: number) => x * x + x,
+    x = -1 + 3 * t;
+  return graph(
+    [-1.6, 2.5, -3, 7.5],
+    [{ f }, { f: g, color: amber }],
+    (p) => (
+      <>
+        <Segment a={p(x, -3)} b={p(x, 7.5)} color={line} dash />
+        <Segment a={p(x, f(x))} b={p(x, g(x))} color={line} width={4} />
+        <Dot p={p(x, f(x))} />
+        <Dot p={p(x, g(x))} color={amber} r={3} />
+      </>
+    ),
+    [-1, 2],
+    [6],
+  );
+}
+function interval(t: number) {
+  const f = (x: number) => (x - 1) ** 2 + 1,
+    x = 3 * t;
+  return graph(
+    [-1, 3.6, -1, 6],
+    [
+      { f, color: line },
+      { f, from: 0, to: 3 },
+    ],
+    (p) => (
+      <>
+        <Segment a={p(0, 0)} b={p(3, 0)} width={4} color={amber} />
+        {[0, 1, 3].map((n) => (
+          <Dot key={n} p={p(n, f(n))} color={amber} r={3} />
+        ))}
+        {height(p, x, f(x))}
+      </>
+    ),
+    [1, 3],
+    [1, 5],
+  );
+}
+function signRegion(t: number, tangent: boolean) {
+  const f = tangent
+      ? (x: number) => (x - 1) ** 2
+      : (x: number) => (x - 1) * (x + 1),
+    x = tangent ? 2 * t : -1 + 2 * t;
+  return graph(
+    [-2.3, 3.1, -2.1, 4],
+    [{ f }],
+    (p) => (
+      <>
+        {tangent ? (
+          <Dot p={p(1, 0)} color={amber} />
+        ) : (
+          <>
+            <Segment a={p(-1, 0)} b={p(x, 0)} color={amber} width={4} />
+            <Dot p={p(-1, 0)} color={amber} open />
+            <Dot p={p(1, 0)} color={amber} open />
+          </>
+        )}
+        <Segment a={p(x, 0)} b={p(x, f(x))} dash />
+        <Dot p={p(x, f(x))} open={!tangent && (t === 0 || t === 1)} />
+      </>
+    ),
+    tangent ? [1, 2] : [-1, 1],
+    [2],
+  );
+}
+function rectangle(t: number) {
+  const x = 1 + 2 * t,
+    y = 6 - x,
+    scale = 22,
+    px = 159 - (x * scale) / 2,
+    py = 80 - (y * scale) / 2;
+  return (
+    <>
+      <rect
+        x={px}
+        y={py}
+        width={x * scale}
+        height={y * scale}
+        fill={lightBlue}
+        stroke={blue}
+        strokeWidth="2"
+      />
+      <MathLabel
+        p={[160, py + y * scale + 17]}
+        tex={t === 0 ? "1" : t === 1 ? "3" : "x"}
+      />
+      <MathLabel
+        p={[px - 29, 80]}
+        tex={t === 0 ? "5" : t === 1 ? "3" : "6-x"}
+        width={52}
+      />
+      {t === 1 && <MathLabel p={[160, 80]} tex="9" />}
+    </>
+  );
+}
+export const quadraticOperations = {
+  "m1-function-values": scene(
+    "入力から曲線の高さを読む",
+    [
+      m`$f(x)=x^2-2x+3$ のグラフで、入力を $0$ から $-1$ に動かします。`,
+      m`$x=-1$ から縦にたどった点の高さが $6$。したがって $f(-1)=6$ です。`,
+    ],
+    (t) =>
+      trace(
+        t,
+        (x) => x * x - 2 * x + 3,
+        [0, -1],
+        [-1.8, 3, -1, 8],
+        [-1, 1],
+        [3, 6],
+      ),
+  ),
+  "m1-graph-points": scene(
+    "候補の点と曲線の高さを照合する",
+    [
+      m`点 $(2,4)$ が $y=x^2$ 上にあるか、横座標 $2$ を固定して確かめます。`,
+      m`曲線に届く高さは $2^2=4$。候補の縦座標と一致します。`,
+    ],
+    (t) =>
+      graph(
+        [-2.6, 2.6, -1, 5],
+        [{ f: (x) => x * x }],
+        (p) => (
+          <>
+            <Dot p={p(2, 4)} open color={amber} r={6} />
+            <Segment a={p(2, 0)} b={p(2, 4 * t)} dash />
+            <Dot p={p(2, 4 * t)} />
+          </>
+        ),
+        [2],
+        [4],
+      ),
+  ),
+  "m1-domain-range": scene(
+    "入力の区間を高さの区間に写す",
+    [
+      m`$y=2-x$ で $0\le x<3$。入力を左から右へたどります。`,
+      m`高さは $2$ から $-1$ へ下がります。$x=3$ は除くので、値域は $-1<y\le2$ です。`,
+    ],
+    domain,
+  ),
+  "m1-basic-parabola": scene(
+    "軸から左右へ同じ距離をとる",
+    [
+      m`$y=x^2$ の頂点から、二つの入力を左右へ同じ距離だけ動かします。`,
+      m`$(-x)^2=x^2$ なので、二点の高さはいつも一致します。`,
+    ],
+    (t) => symmetric(t, 0, 0),
+  ),
+  "m1-parabola-translation": "existing" as const,
+  "m1-completing-square": "existing" as const,
+  "m1-completing-square-coefficient": scene(
+    "二枚分の補正を数える",
+    [
+      m`$2(x^2+4x)+1$ を平方完成します。$x>0$ の面積図では、各枚の角に $2\times2$ の穴が開きます。`,
+      m`二枚とも角を埋めると合計 $8$ 増えます。これを引き、$2(x+2)^2-8+1=2(x+2)^2-7$ です。`,
+    ],
+    squaredCopies,
+  ),
+  "m1-quadratic-graph": scene(
+    "頂点を基準に対称な点を描く",
+    [
+      m`$y=(x-1)^2-1$ の頂点 $(1,-1)$ を出発します。`,
+      m`横に同じ距離だけ離れると二乗の値が等しいので、同じ高さの点が左右に並びます。`,
+    ],
+    (t) => symmetric(t, 1, -1),
+  ),
+  "m1-determine-quadratic": scene(
+    "頂点を保って開きを合わせる",
+    [
+      m`頂点 $(1,-2)$ は固定し、$y=a(x-1)^2-2$ の開きを変えます。丸印を通るのはいつでしょう。`,
+      m`$(2,1)$ と重なると $1=a-2$。係数は $a=3$ です。`,
+    ],
+    parabolaFit,
+  ),
+  "m1-parabola-extrema": scene(
+    "曲線のいちばん低い点までたどる",
+    [
+      m`$y=(x-1)^2+1$ の曲線を、$x=-1$ から頂点へたどります。`,
+      m`平方が $0$ になる $x=1$ で高さは $1$。他では平方が正なので、これが最小値です。`,
+    ],
+    (t) =>
+      trace(
+        t,
+        (x) => (x - 1) ** 2 + 1,
+        [-1, 1],
+        [-1.6, 3.4, -1, 6],
+        [-1, 1],
+        [1, 5],
+      ),
+  ),
+  "m1-interval-extrema": scene(
+    "閉区間の中だけで高さを調べる",
+    [
+      m`$y=(x-1)^2+1$ の $0\le x\le3$ の部分をたどります。`,
+      m`頂点 $x=1$ で最小値 $1$。頂点から最も遠い端 $x=3$ で最大値 $5$ です。`,
+    ],
+    interval,
+  ),
+  "m1-quadratic-factor-equation": scene(
+    "積がゼロになる二つの場所",
+    [
+      m`$y=(x+1)(x-2)$ をたどり、$y=0$ になる入力を探します。`,
+      m`一つめの因数が $0$ の $x=-1$ と、二つめが $0$ の $x=2$ で曲線は横軸に戻ります。`,
+    ],
+    (t) =>
+      trace(
+        t,
+        (x) => (x + 1) * (x - 2),
+        [-1, 2],
+        [-1.9, 2.9, -3.2, 3],
+        [-1, 2],
+        [-2],
+      ),
+  ),
+  "m1-quadratic-formula": scene(
+    "水平線と交わる点の数を追う",
+    [
+      m`$(x-1)^2=k$ の解を、高さ $k$ の線との交点で見ます。$k=2$ なら二点です。`,
+      m`$k=0$ で二点は頂点に重なります。`,
+      m`$k<0$ になると交点は消えます。この式の判別式は $4k$ なので、その符号が解の個数を表します。`,
+    ],
+    level,
+  ),
+  "m1-equation-graph": scene(
+    "交点を横軸へ読み取る",
+    [
+      m`$y=x^2-1$ の曲線で、高さ $0$ になる場所を一方の交点から探します。`,
+      m`もう一方も横軸上です。横座標 $-1,1$ が $x^2-1=0$ の二つの解です。`,
+    ],
+    (t) =>
+      trace(
+        t,
+        (x) => x * x - 1,
+        [-1, 1],
+        [-2.2, 2.2, -1.8, 3.4],
+        [-1, 1],
+        [-1],
+      ),
+  ),
+  "m1-quadratic-inequality": scene(
+    "軸の下の弧を横軸に写す",
+    [
+      m`$(x+1)(x-1)<0$。横軸の下にある曲線の位置をたどります。`,
+      m`その弧に対応する横座標は $-1<x<1$。両端の値は $0$ なので除きます。`,
+    ],
+    (t) => signRegion(t, false),
+  ),
+  "m1-quadratic-inequality-boundaries": scene(
+    "接点の左右で符号を比べる",
+    [
+      m`$y=(x-1)^2$ で、入力を接点の左から右に動かします。`,
+      m`$x=1$ の一点で横軸に触れ、両側の曲線は上です。$(x-1)^2\le0$ の解は $1$ だけです。`,
+    ],
+    (t) => signRegion(t, true),
+  ),
+  "m1-graph-intersections": scene(
+    "同じ入力で二曲線の高さを比較する",
+    [
+      m`$y=2x^2-2$ と $y=x^2+x$ を同じ縦線で切ります。$x=-1$ では高さはどちらも $0$ です。`,
+      m`途中では離れ、$x=2$ で同じ高さ $6$ に戻ります。二つの高さを等しくすると共有点を求められます。`,
+    ],
+    intersections,
+  ),
+  "m1-quadratic-model": scene(
+    "周を保ったまま二辺を変える",
+    [
+      m`周が $12\,\mathrm{cm}$ の長方形。横を長くした分だけ縦を短くすると、二辺の和は $6\,\mathrm{cm}$ のままです。`,
+      m`縦横がともに $3\,\mathrm{cm}$ のとき面積は $9\,\mathrm{cm}^2$。式 $x(6-x)=9-(x-3)^2$ からも最大と分かります。`,
+    ],
+    rectangle,
+  ),
+  "m1-quadratics-check": scene(
+    "動く高さから区間の極値を選ぶ",
+    [
+      m`$0\le x\le3$ の範囲で $y=(x-1)^2+1$ を調べます。まず両端と頂点を印します。`,
+      m`端の高さは $2,5$、頂点の高さは $1$。この三点を比べると最大値・最小値が決まります。`,
+    ],
+    interval,
+  ),
+};
