@@ -54,6 +54,7 @@ function vectorFrame(t: number, kind: "components" | "distance" | "point") {
       <>
         <Axes plot={p} complex />
         <Line a={p(a)} b={p(b)} dashed />
+        {t > 1 && <Line a={p([0, 2])} b={p(b)} dashed />}
         <Arrow a={p(a)} b={p(between(a, corner, clamp(t)))} />
         <Arrow
           a={p(corner)}
@@ -61,7 +62,8 @@ function vectorFrame(t: number, kind: "components" | "distance" | "point") {
           color={gold}
         />
         <Dot at={p(current)} />
-        <Label at={add(p(b), [11, -10])} text="$z$" />
+        <Label at={add(p(a), [-12, 13])} text="$O$" />
+        {t === 2 && <Label at={add(p(b), [11, -10])} text="$z$" />}
         <Label at={add(p(corner), [0, 15])} text="$3$" />
         <Label at={add(p([0, 2]), [-12, 0])} text="$2$" />
       </>
@@ -118,7 +120,7 @@ function scaleVector(t: number, normalize: boolean) {
       />
       {t > 0.85 && (
         <Label
-          at={add(p(mult(v, k)), [normalize ? 42 : 0, normalize ? 12 : -17])}
+          at={add(p(mult(v, k)), [normalize ? 43 : -13, normalize ? 32 : -25])}
           width={83}
           text={normalize ? m`$(\frac45,\frac35)$` : m`$(-3,-\frac32)$`}
         />
@@ -147,14 +149,14 @@ function dotAngle(t: number, angle: boolean) {
       <Dot at={p(between(tip, foot, angle ? 1 : t))} />
       <Trace points={sample(0, theta, (a) => p(polar(0.55, a)))} />
       <Label
-        at={add(p(polar(0.95, theta / 2)), [4, -5])}
+        at={add(p(polar(angle ? 1.72 : 0.95, theta / 2)), [angle ? 7 : 4, angle ? 0 : -5])}
         width={54}
         text={`$${Math.round((theta * 180) / pi)}^\\circ$`}
       />
       {!angle && (
         <>
           <Label at={add(p([1, 0]), [-1, 15])} text="$1$" />
-          {t === 1 && <Label at={add(p(foot), [20, 14])} text={m`$\frac32$`} />}
+          {t === 1 && <Label at={add(p(foot), [0, 28])} text={m`$\frac32$`} />}
         </>
       )}
     </>
@@ -195,8 +197,8 @@ function basis(t: number) {
   return (
     <>
       <Axes plot={p} />
-      <Arrow a={p(origin)} b={p(a)} color={gold} />
-      <Arrow a={p(origin)} b={p(b)} color={grid} />
+      <Arrow a={p(origin)} b={p(a)} color={teal} />
+      <Arrow a={p(origin)} b={p(b)} color={gold} />
       <Arrow a={p(origin)} b={p(mult(elbow, clamp(t)))} />
       <Arrow
         a={p(elbow)}
@@ -205,9 +207,10 @@ function basis(t: number) {
       />
       <Line a={p(origin)} b={p(end)} dashed />
       <Dot at={p(end)} color={ink} />
+      <Label at={add(p(origin), [-12, 12])} text="$O$" />
       <Label at={add(p(end), [13, -9])} text="$P$" />
-      <Label at={add(p(a), [0, 15])} text={m`$\vec a$`} />
-      <Label at={add(p(b), [-12, -10])} text={m`$\vec b$`} />
+      <Label at={add(p(a), [0, 15])} text={m`$\vec a$`} color={teal} />
+      <Label at={add(p(b), [-12, -10])} text={m`$\vec b$`} color={gold} />
     </>
   );
 }
@@ -217,13 +220,19 @@ function walkLine(t: number, intersection: boolean) {
     b: Point = [2, 2];
   const s = intersection ? (t * 2) / 3 : 1.5 * t,
     tip = between(a, b, s);
+  const c: Point = [-1, 3], d: Point = [2, 0];
   return (
     <>
       <Axes plot={p} />
       <Line a={p(between(a, b, -0.4))} b={p(between(a, b, 2))} dashed />
       <Line a={p(a)} b={p(b)} color={teal} weight={3} />
       {intersection && (
-        <Line a={p([-1, 3])} b={p([2, 0])} color={gold} weight={2.5} />
+        <>
+          <Line a={p(c)} b={p(d)} color={gold} weight={2.5} />
+          <Label at={add(p(c), [-10, -9])} text="$C$" />
+          <Label at={add(p(d), [7, 14])} text="$D$" />
+          <Dot at={p(between(c, d, t * 5 / 9))} color={gold} />
+        </>
       )}
       {[a, b].map((v, i) => (
         <g key={i}>
@@ -231,12 +240,12 @@ function walkLine(t: number, intersection: boolean) {
           <Label at={add(p(v), [9, 13])} text={i ? "$B$" : "$A$"} />
         </g>
       ))}
-      <Dot at={p(tip)} color={gold} />
+      <Dot at={p(tip)} color={intersection ? teal : gold} />
       {t === 1 && (
         <Label
-          at={add(p(tip), [intersection ? -36 : 4, -17])}
+          at={add(p(tip), [intersection ? 2 : 4, -18])}
           width={65}
-          text={intersection ? m`$t=\frac23$` : m`$t=\frac32$`}
+          text={intersection ? "$P$" : m`$t=\frac32$`}
         />
       )}
     </>
@@ -257,6 +266,12 @@ function midpointProof(t: number) {
       <Dot at={p(u)} />
       <Dot at={p(v)} />
       <Label at={add(p(c), [0, -13])} text="$C$" />
+      <Label at={add(p(a), [-4, 15])} text="$A$" />
+      <Label at={add(p(b), [5, 15])} text="$B$" />
+      {t === 1 && <>
+        <Label at={add(p(u), [-13, 0])} text="$M$" />
+        <Label at={add(p(v), [14, 0])} text="$N$" />
+      </>}
     </>
   );
 }
@@ -311,6 +326,7 @@ function space(
           <Label at={add(p(v), [8, -6])} text={"$" + "xyz"[i] + "$"} />
         </g>
       ))}
+      <Label at={add(p(o), [-10, 12])} text="$O$" />
       {kind === "division" && (
         <>
           <Line a={p([0, 0, 0])} b={p([3, 2, 3])} color={ink} />
@@ -455,12 +471,19 @@ function complexTurn(
       )}
       <Arrow a={p(movingCenter)} b={p(end)} />
       <Dot at={p(end)} />
+      {kind === "product" && (
+        <>
+          <Label at={add(p(polar(radius, initial)), [14, 5])} text="$z$" />
+          {t === 1 && <Label at={add(p(end), [-15, -8])} text="$iz$" />}
+        </>
+      )}
       {(kind === "angle" || kind === "check") && (
         <>
           <Dot at={p(movingCenter)} color={ink} />
+          {Number.isInteger(t) && <Label at={add(p(movingCenter), [-12, 12])}
+            text={t === 0 || t === 3 ? m`$\alpha$` : "$O$"} />}
           {t === 0 && kind === "angle" && (
             <>
-              <Label at={add(p(movingCenter), [-12, 10])} text={m`$\alpha$`} />
               <Label
                 at={add(p(add(movingCenter, polar(radius, initial))), [10, 10])}
                 text={m`$\beta$`}
@@ -472,6 +495,12 @@ function complexTurn(
                 )}
                 text={m`$\gamma$`}
               />
+            </>
+          )}
+          {kind === "angle" && t >= 1 && (
+            <>
+              <Label at={add(p([radius, 0]), [15, 13])} text={m`$\beta-\alpha$`} width={63} />
+              <Label at={add(p([0, radius]), [-30, -7])} text={m`$\gamma-\alpha$`} width={63} />
             </>
           )}
         </>
@@ -517,6 +546,11 @@ function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
     const center: Point = [1, 0],
       at = (u: number) => p(add(center, polar(2, u))),
       s = t * 2 * pi;
+    // Place the length beside its radius, well clear of the centre's axis label.
+    const lengthLabel = add(p(add(center, polar(1.25, s))), [
+      -14 * Math.sin(s),
+      6 - 14 * Math.cos(s),
+    ]);
     return (
       <>
         <Axes plot={p} complex />
@@ -524,8 +558,8 @@ function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
         <Line a={p(center)} b={at(s)} color={gold} />
         <Dot at={p(center)} color={ink} />
         <Dot at={at(s)} />
-        <Label at={add(p(center), [0, 16])} text="$1$" />
-        <Label at={add(between(p(center), at(s), 0.5), [0, -13])} text="$2$" />
+        <Label at={add(p(center), [0, 19])} text="$1$" />
+        <Label at={lengthLabel} text="$2$" color={gold} />
       </>
     );
   }
@@ -644,6 +678,16 @@ function intersections(t: number, tangent: boolean) {
         [-1, 1].map((sign) => (
           <Dot key={sign} at={p([sign * x, h])} color={ink} />
         ))}
+      {t === 1 && (tangent
+        ? <Label at={add(p([0, 2]), [35, -13])} text="$(0,2)$" width={62} />
+        : [-1, 1].map((sign) => (
+          <g key={sign}>
+            <Line a={p([sign * x, h])} b={p([sign * x, 0])} dashed />
+            <Line a={add(p([sign * x, 0]), [0, -3])} b={add(p([sign * x, 0]), [0, 3])} color={ink} />
+            <Label at={add(p([sign * x, 0]), [sign < 0 ? 17 : -12, 15])}
+              text={sign < 0 ? m`$-\sqrt3$` : m`$\sqrt3$`} />
+          </g>
+        )))}
     </>
   );
 }
@@ -688,29 +732,27 @@ function traceCurve(t: number, kind: "eliminate" | "polar" | "range") {
 }
 function representation(t: number, kind: "bars" | "table" | "route" | "links") {
   if (kind === "bars") {
-    const values = [6, 15, 9],
-      targets = [2, 0, 1],
-      labels = ["座席", "蔵書", "時間"];
+    // Taller bars stay behind shorter ones when their paths cross.
+    const bars = [
+      { label: "蔵書", count: 15, from: 1, to: 0, fill: teal },
+      { label: "時間", count: 9, from: 2, to: 1, fill: pale },
+      { label: "座席", count: 6, from: 0, to: 2, fill: "white" },
+    ].map(bar => ({ ...bar, x: 60 + 97 * mix(bar.from, bar.to, t) }));
+    const headingOpacity = clamp(1 - 6 * t) + clamp(6 * t - 5);
     return (
       <>
-        {values.map((n, i) => {
-          const x = 60 + 97 * mix(i, targets[i], t);
-          return (
-            <g key={n}>
-              <rect
-                x={x - 18}
-                y={126 - 5 * n}
-                width={36}
-                height={5 * n}
-                fill={i === 1 ? teal : pale}
-                stroke={teal}
-              />
-              <Label at={[x, 112 - 5 * n]} text={"$" + n + "$"} />
-              <Label at={[x, 143]} text={labels[i]} />
-            </g>
-          );
-        })}
+        {bars.map(({ count, fill, x }) => (
+          <rect key={count} x={x - 18} y={126 - 5 * count} width={36}
+            height={5 * count} fill={fill} stroke={teal} />
+        ))}
         <Line a={[23, 127]} b={[292, 127]} />
+        {bars.map(({ count, label, x }) => (
+          <g key={label}>
+            <rect x={x - 10} y={100 - 5 * count} width={20} height={19} rx={3} fill="white" />
+            <Label at={[x, 112 - 5 * count]} text={`$${count}$`} />
+            {headingOpacity > 0 && <g opacity={headingOpacity}><Label at={[x, 143]} text={label} /></g>}
+          </g>
+        ))}
       </>
     );
   }
@@ -851,8 +893,8 @@ export const operationsC: OperationMap = {
   "mc-vector-intersection": scene(
     "交点が二つの線分に含まれるか",
     [
-      "一方は $A(-2,0)$ から $B(2,2)$、もう一方は $(-1,3)$ から $(2,0)$ までの線分です。",
-      m`一点で重なります。交点までは $A$ から全体の $\frac23$、もう一方の始点からは $\frac59$。どちらも $0$ と $1$ の間です。`,
+      "二点を $A(-2,0)$ から $B(2,2)$ へ、$C(-1,3)$ から $D(2,0)$ へ動かします。",
+      m`交点 $P$ まで、$A$ からは線分 $AB$ の $\frac23$、$C$ からは線分 $CD$ の $\frac59$ です。どちらも端点の間にあります。`,
     ],
     (t) => walkLine(t, true),
   ),
@@ -868,7 +910,7 @@ export const operationsC: OperationMap = {
     "二辺を同じ割合で進む",
     [
       "頂点 $C$ から、二辺 $CA,CB$ の上を同じ割合で進みます。",
-      m`それぞれ半分進んだ二点を結ぶと、下の辺と同じ向きで長さは半分です。二つの位置の差は $\frac12(\overrightarrow{CB}-\overrightarrow{CA})$ です。`,
+      m`中点 $M,N$ を結ぶと、$\overrightarrow{MN}=\frac12(\overrightarrow{CB}-\overrightarrow{CA})=\frac12\overrightarrow{AB}$。辺 $AB$ と同じ向きで、長さは半分です。`,
     ],
     midpointProof,
   ),
@@ -953,7 +995,7 @@ export const operationsC: OperationMap = {
   "mc-complex-product": scene(
     "長さを保って四分の一回転する",
     [
-      "原点から点までの矢印を、一つの複素数と見ます。",
+      "原点から点 $z$ への矢印を考えます。",
       m`$i$ を掛けると、絶対値はそのまま、向きは反時計回りに $\frac\pi2$ 回ります。`,
     ],
     (t) => complexTurn(t, "product"),
@@ -989,7 +1031,7 @@ export const operationsC: OperationMap = {
   "mc-complex-check": scene(
     "中心の位置と回転を順に扱う",
     [
-      "原点以外に中心を取って、破線の方向まで点を回します。",
+      m`原点以外の点 $\alpha$ を中心に、破線の方向まで点を回します。`,
       "中心と点を一緒に移し、中心を原点に合わせます。",
       "原点を中心に、点を反時計回りに直角だけ回します。",
       "中心と点を一緒に戻せば、最初の中心のまわりで回した点になります。",

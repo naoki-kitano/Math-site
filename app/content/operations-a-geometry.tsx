@@ -34,6 +34,17 @@ function trace(a: Point, b: Point, t: number, color = teal, width = 3) {
 function direction(a: Point, b: Point) {
   return Math.atan2(b[1] - a[1], b[0] - a[0]);
 }
+function rightAngle(p: Point, along: number, across: number, size = 8) {
+  const u = polar(p, size, along),
+    v = polar(p, size, across);
+  const corner: Point = [u[0] + v[0] - p[0], u[1] + v[1] - p[1]];
+  return (
+    <>
+      {line(u, corner, ink, 1.3)}
+      {line(corner, v, ink, 1.3)}
+    </>
+  );
+}
 function sideWithEndpoints(a: Point, b: Point, t: number, color = teal) {
   return (
     <>
@@ -75,6 +86,11 @@ function concurrency(t: number, extend: boolean) {
           <g key={i}>
             {line(v, foot, extend && i === 2 ? gold : teal)}
             {dot(foot, 3.7, ink)}
+            {label(
+              [foot[0] + [0, 13, -13][i], foot[1] + [14, -4, -4][i]],
+              ["D", "E", "F"][i],
+              24,
+            )}
           </g>
         );
       })}
@@ -102,7 +118,14 @@ function transversal(t: number) {
       {line(c, [283, 125], gray, 1, true)}
       {line(d, f, teal, 3)}
       {[d, e, f].map((pt, i) => (
-        <g key={i}>{dot(pt, 4, gold)}</g>
+        <g key={i}>
+          {dot(pt, 4, gold)}
+          {label(
+            [pt[0] + [-13, 11, 8][i], pt[1] + [-4, -10, 15][i]],
+            ["F", "E", "D"][i],
+            24,
+          )}
+        </g>
       ))}
     </>
   );
@@ -311,8 +334,8 @@ const geometry: OperationMap = {
   "ma-parallel-ratios": view(
     "平行を保ったまま辺を広げる",
     [
-      "頂点をはさんだ2辺の中点を結ぶと、底辺に平行な線分ができます。",
-      "線分を平行に動かして底辺へ重ねると、頂点からの両側の長さも線分の長さも2倍です。",
+      "$AB,AC$ の中点 $D,E$ を結ぶと、$DE$ は底辺 $BC$ に平行です。",
+      "$A$ を中心に2倍に拡大すると、$D$ は $B$ に、$E$ は $C$ に重なります。$BC$ の長さは $DE$ の2倍です。",
     ],
     (t) => {
       const k = mix(0.5, 1, t),
@@ -325,6 +348,9 @@ const geometry: OperationMap = {
           {line(v, w, gold, 3)}
           {dot(v)}
           {dot(w)}
+          {vertices(A, B, C)}
+          {t === 0 && label([v[0] - 13, v[1] - 2], "D", 24)}
+          {t === 0 && label([w[0] + 13, w[1] - 2], "E", 24)}
         </>
       );
     },
@@ -344,9 +370,14 @@ const geometry: OperationMap = {
         <>
           {polygon([a, b, c], "#deefeb", teal)}
           {line(a, h, gold, 2, true)}
+          {label([h[0] - 11, 82], "h", 22)}
+          {rightAngle(h, 0, -pi / 2)}
           {line(b, [233, 124], ink)}
           {seq(4).map((i) => (
-            <g key={i}>{line([68 + 50 * i, 125], [68 + 50 * i, 132], ink)}</g>
+            <g key={i}>
+              {line([68 + 50 * i, 125], [68 + 50 * i, 132], ink)}
+              {label([68 + 50 * i, 147], String(i), 24)}
+            </g>
           ))}
           {dot(c, 4, teal)}
         </>
@@ -402,6 +433,13 @@ const geometry: OperationMap = {
           {arc(a, 19, direction(a, c), direction(a, d), gold)}
           {arc(a, 22, direction(a, d), direction(a, b), teal)}
           {dot(d, 4, teal)}
+          {t === 1 && (
+            <>
+              {label([between(b, d, 0.5)[0], 151], "5", 24)}
+              {label([d[0], 151], ":", 16)}
+              {label([between(d, c, 0.5)[0], 151], "4", 24)}
+            </>
+          )}
         </>
       );
     },
@@ -409,9 +447,9 @@ const geometry: OperationMap = {
   "ma-centroid": view(
     "中線を三等分してたどる",
     [
-      "頂点と、向かいの辺の中点を結びます。ほかの頂点からの中線との交点が重心です。",
-      "頂点から同じ長さを二つ進むと重心です。",
-      "同じ長さをあと一つ進むと中点です。中線は頂点側から $2:1$ に分かれます。",
+      "頂点 $A$ と対辺の中点 $D$ を結びます。ほかの中線との交点 $G$ が重心です。",
+      "$A$ から同じ長さを二つ進むと、重心 $G$ に着きます。",
+      "あと一つ進むと中点 $D$。したがって $AG:GD=2:1$ です。",
     ],
     (t) => {
       const m = between(B, C, 0.5),
@@ -430,6 +468,9 @@ const geometry: OperationMap = {
           {seq(4).map((i) => (
             <g key={i}>{dot(between(A, m, i / 3), 2, gold)}</g>
           ))}
+          {label([A[0], A[1] - 14], "A", 22)}
+          {label([g[0] + 14, g[1] - 5], "G", 22)}
+          {label([m[0], m[1] + 14], "D", 22)}
         </>
       );
     },
@@ -453,6 +494,8 @@ const geometry: OperationMap = {
           {line(o, tip, gold, 2)}
           {dot(o)}
           {dot(tip, 3, gold)}
+          {label([o[0] - 12, o[1] - 8], "I", 22)}
+          {t === 0 && rightAngle([o[0], a[1]], 0, -pi / 2)}
         </>
       );
     },
@@ -461,7 +504,7 @@ const geometry: OperationMap = {
     "三本が通る点を動かす",
     [
       "三角形の内側の一点を通るように、各頂点から対辺へ線を引きます。",
-      "共通の点を動かすと三つの分点も連動します。辺を一周して取った三つの比の積は1です。",
+      "共通点を動かしても、辺を一周して取る比の積 $\\dfrac{BD}{DC}\\cdot\\dfrac{CE}{EA}\\cdot\\dfrac{AF}{FB}$ は1です。",
     ],
     (t) => concurrency(t, false),
   ),
@@ -563,6 +606,7 @@ const geometry: OperationMap = {
           )}
           {dot(p, 4)}
           {dot(center, 3, ink)}
+          {rightAngle(p, angle + pi, angle + pi / 2)}
         </>
       );
     },
@@ -594,8 +638,8 @@ const geometry: OperationMap = {
   "ma-power-of-point": view(
     "割線を回して二つの距離を測る",
     [
-      "円の外の点を固定し、そこから引いた直線が円と交わる二点を取ります。",
-      "直線を回すと近い方までの長さと遠い方までの長さは変わりますが、二つの長さの積は一定です。",
+      "円の外の点 $P$ から直線を引き、近い交点を $A$、遠い交点を $B$ とします。",
+      "直線を回すと $PA,PB$ は変わりますが、積 $PA\\cdot PB$ は一定です。どちらの長さも $P$ から測ります。",
     ],
     (t) => {
       const p: Point = [45, 88],
@@ -622,6 +666,8 @@ const geometry: OperationMap = {
           {dot(far, 4, gold)}
           {dot(p, 4, ink)}
           {label([p[0] - 4, p[1] + 16], "P")}
+          {label(offset(near, -20), "A", 24)}
+          {label(offset(far, 20), "B", 24)}
         </>
       );
     },
@@ -680,6 +726,9 @@ const geometry: OperationMap = {
           {trace([x, y + 19], b, t, gray, 1.5)}
           {dot(a)}
           {dot(b, 3, gold)}
+          {label([x + 14, y + 9], "r", 22)}
+          {t === 0 && label([a[0] - 13, 90], "R", 22)}
+          {t === 1 && label([a[0] - 27, 101], "R-r", 48)}
         </>
       );
     },
@@ -736,6 +785,9 @@ const constructionAndSpace: OperationMap = {
           ))}
           {line(p, q, teal, 3)}
           {dot(q, 4, gold)}
+          {t === 1 && label([between(a, q, 0.5)[0], 152], "2", 24)}
+          {t === 1 && label([q[0], 152], ":", 16)}
+          {t === 1 && label([between(q, b, 0.5)[0], 152], "3", 24)}
         </>
       );
     },
@@ -766,12 +818,16 @@ const constructionAndSpace: OperationMap = {
           {dot(o)}
           {dot(m, 3, ink)}
           {dot(p, 3, ink)}
+          {label([o[0] - 12, o[1] + 14], "O", 22)}
+          {label([p[0] + 14, p[1]], "P", 22)}
+          {label([m[0], m[1] + 16], "M", 22)}
           {arc(m, d / 2, pi, pi + 2 * pi * clamp(t), teal, 1.6)}
           {ends.map((e, i) => (
             <g key={i} opacity={clamp(t)}>
               {line(o, e, gold, 1.5)}
               {trace(p, e, t - 1, teal, 2.8)}
               {dot(e, 3, gold)}
+              {t === 2 && rightAngle(e, direction(e, o), direction(e, p))}
             </g>
           ))}
         </>

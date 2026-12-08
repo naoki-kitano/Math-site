@@ -139,13 +139,14 @@ export function view(
   title: string,
   frames: string[],
   draw: (t: number) => ReactNode,
+  height = 174,
 ) {
   return {
     title,
     frames,
     draw: (t: number) => (
       <svg
-        viewBox="0 0 320 174"
+        viewBox={`0 0 320 ${height}`}
         width="100%"
         role="img"
         aria-label={title}

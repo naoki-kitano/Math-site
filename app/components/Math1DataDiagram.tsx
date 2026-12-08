@@ -53,10 +53,9 @@ function Affine({stage,reduce}:{stage:number;reduce:boolean}){
    <line x1="22" x2="298" y1="104" y2="104" stroke="#284353"/>
    {[-14,-7,0,7,14].map(v=><g key={v}><line x1={X(v)} x2={X(v)} y1="104" y2="109" stroke="#284353"/><foreignObject x={X(v)-20} y="116" width="40" height="30"><div className="m1-data-plot-label"><Formula tex={String(v)}/></div></foreignObject></g>)}
    {values.map((v,i)=><circle key={i} cx="0" cy="0" r="5" style={{transform:`translate(${X(v)}px, ${58+i*10}px)`}} fill="#176c82" stroke="#fff" strokeWidth="1"/>)}
-   <g className="m1-data-average" style={{transform:`translate(${X(av)}px, 0)`}}><line x1="0" x2="0" y1="40" y2="104" stroke="#936114" strokeWidth="2" strokeDasharray="4 3"/></g>
+   <g className="m1-data-average" style={{transform:`translate(${X(av)}px, 0)`}}><text x="0" y="30" fontSize="15" fill="#775019" textAnchor="middle">{`平均 ${av}`}</text><line x1="0" x2="0" y1="40" y2="104" stroke="#936114" strokeWidth="2" strokeDasharray="4 3"/></g>
   </svg>
   <p>横軸：データの値</p><Values values={values}/>
-  <p className="m1-data-mean"><MathText text={`${stage===0?'平均は':'平均も同じ変換で'} $${av}$。`}/></p>
   {stage===1&&<Formula tex="(x_i+5)-(4+5)=x_i-4" display/>}
   {stage===2&&<Formula tex="(-2x_i)-(-8)=-2(x_i-4)" display/>}
   {stage===3&&<Formula tex={m`s_y^2=0,\quad s_y=0`} display/>}

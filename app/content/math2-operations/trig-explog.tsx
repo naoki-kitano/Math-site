@@ -25,9 +25,12 @@ function triangle(p: Plot, t: number) {
       {p.circle([0, 0], 1, "#bbccd3")}
       {p.area([[0, 0], [pt[0], 0], pt], pale, teal)}
       {p.line([0, 0], pt, navy)}
-      {p.line([pt[0], 0], pt, gold, 2.4)}
+      {p.arrow([0, 0], [pt[0], 0], teal)}
+      {p.arrow([pt[0], 0], pt, gold)}
       {p.dot(pt, teal)}
-      {p.label([pt[0] / 2, pt[1] / 2], "1", 0, -8)}
+      {p.label([pt[0] / 2, pt[1] / 2], "1", pt[0] < 0 ? 12 : -5, -9)}
+      {p.label([pt[0] / 2, 0], "\\cos\\theta", 0, 14, 54)}
+      {p.label([pt[0], pt[1] / 2], "\\sin\\theta", pt[0] < 0 ? -25 : 25, 0, 54)}
     </>
   );
 }
@@ -65,7 +68,11 @@ function levelArc(p: Plot, t: number, region: boolean) {
       {p.line([0, 0], unit(theta), teal)}
       {theta > from && theta < to && p.dot(unit(theta), navy)}
       {indexed([from, to].map((a) => p.dot(unit(a), gold, 3, region)))}
-      {p.label([-1.22, 0.5], "\\frac12", 3, -16)}
+      {p.label([-1.25, 0.5], "y=\\tfrac12", -24, 4, 52)}
+      {t === 1 && <>
+        {p.label(unit(from), "\\pi/6", 22, -10, 45)}
+        {p.label(unit(to), "5\\pi/6", -9, -19, 52)}
+      </>}
     </>
   );
 }
@@ -82,11 +89,12 @@ function doubleAngle(p: Plot, t: number) {
       {p.line([pt[0], 0], pt, gold, 1.7, true)}
       {p.dot(pt, teal)}
       {p.dot([pt[0], 0], gold, 3)}
+      {Number.isInteger(t) && p.label([pt[0], 0], t === 0 ? "\\tfrac12" : "-\\tfrac12", 0, 16)}
     </>
   );
 }
 function synthesis(p: Plot, t: number) {
-  const a = between(0, pi / 2, part(t)),
+  const a = between(0, pi / 4, part(t)),
     delta = pi / 6;
   // Rotate one radius vector at fixed length 2. Its height is the sum
   // of the vertical components after rotating its adjacent and opposite legs.
@@ -101,6 +109,20 @@ function synthesis(p: Plot, t: number) {
       {p.line([0, 0], end, navy, 1.4)}
       {p.line([end[0], 0], end, grey, 1, true)}
       {p.dot(end, navy)}
+      {t === 0 ? <>
+        {p.label([foot[0] / 2, 0], "\\sqrt3", 0, 15)}
+        {p.label([foot[0], 0.5], "1", 12)}
+        {p.label([end[0] / 2, end[1] / 2], "2", -3, -11)}
+      </> : <>
+        {p.line(foot, [2.6, foot[1]], grey, 1, true)}
+        {p.line(end, [2.6, end[1]], grey, 1, true)}
+        {p.line([2.6, 0], [2.6, foot[1]], teal, 3)}
+        {p.line([2.6, foot[1]], [2.6, end[1]], gold, 3)}
+        {t === 1 && <>
+          {p.label([2.6, foot[1] / 2], "\\sqrt3\\sin\\theta", 32, 3, 68)}
+          {p.label([2.6, (foot[1] + end[1]) / 2], "\\cos\\theta", 27, 2, 55)}
+        </>}
+      </>}
     </>
   );
 }
@@ -172,6 +194,7 @@ function exponentialGraph(p: Plot, t: number, decreasing: boolean) {
       {p.line([x, 0], [x, f(x)], grey, 1.2, true)}
       {p.line([0, f(x)], [x, f(x)], gold, 1.4, true)}
       {p.dot([x, f(x)], gold)}
+      {Number.isInteger(t) && p.label([0, f(x)], f(x) === 0.5 ? "\\tfrac12" : String(f(x)), decreasing && x < 0 ? 12 : -13)}
       {p.label([x, 0], Number.isInteger(x) ? String(x) : "x", 0, 14)}
     </>
   );

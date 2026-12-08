@@ -42,16 +42,19 @@ function sortOutcomes(
   items: string[],
   matches: (i: number) => boolean,
   rowNames = ["条件に合う", "残り"],
+  countedWithin?: (i: number) => boolean,
 ) {
   const kept = items.map((_, i) => i).filter(matches),
     rest = items.map((_, i) => i).filter((i) => !matches(i));
   return view(title, frames, (t) => (
     <>
-      <g opacity={clamp(t)}>
-        {words([37, 49], rowNames[0], teal)}
-        {words([37, 122], rowNames[1], gold)}
-        {line([65, 87], [299, 87], gray, 1, true)}
-      </g>
+      {t === 1 && (
+        <>
+          {words([37, 49], rowNames[0], teal)}
+          {words([37, 122], rowNames[1], gold)}
+          {line([65, 87], [299, 87], gray, 1, true)}
+        </>
+      )}
       {items.map((name, i) => {
         const yes = matches(i),
           group = yes ? kept : rest;
@@ -65,24 +68,25 @@ function sortOutcomes(
           rows,
           29,
         );
-        const start = grid(
-          i,
-          items.length,
-          160,
-          288,
-          items.length > 5 ? 49 : 81,
-          items.length > 5 ? 2 : 1,
-          56,
-        );
-        const p = between(start, end, t);
+        const start = grid(i, items.length, 160, 294, 84, 1);
+        // Separate the two rows before sliding cards sideways within each row.
+        const p: Point = [
+          mix(start[0], end[0], 2 * t - 1),
+          mix(start[1], end[1], 2 * t),
+        ];
         const width = Math.min(
           43,
           215 / Math.ceil(group.length / rows) - 2,
-          280 / Math.ceil(items.length / (items.length > 5 ? 2 : 1)) - 2,
+          294 / items.length - 2,
         );
         return (
           <g key={i}>
             {tag(p, name, t === 0 ? ink : yes ? teal : gold, width)}
+            {yes && countedWithin?.(i) && (
+              <g opacity={clamp(4 * t - 3)}>
+                {line([p[0] - 8, p[1] + 9], [p[0] + 8, p[1] + 9], teal, 2.5)}
+              </g>
+            )}
           </g>
         );
       })}
@@ -95,6 +99,7 @@ function tree(
   frames: string[],
   first: string[],
   next: string[][],
+  headings: [string, string],
   wide = false,
 ) {
   const total = next.reduce((n, row) => n + row.length, 0);
@@ -102,46 +107,55 @@ function tree(
   const starts = next.map((_, i) =>
     next.slice(0, i).reduce((sum, row) => sum + row.length, 0),
   );
-  return view(title, frames, (t) => (
-    <>
-      {dot([30, 86], 4, ink)}
-      {first.map((key, i) => {
-        const row = next[i],
-          y = rowY(starts[i] + (row.length - 1) / 2),
-          parent: Point = [128, y];
-        const firstWidth = wide ? 67 : 34,
-          lastWidth = wide ? 81 : 54,
-          branchStart: Point = [128 + firstWidth / 2, y];
-        const split = clamp(t),
-          pt = between([30, 86], parent, split);
-        return (
-          <g key={i}>
-            {line([30, 86], parent, gray, 1, true)}
-            {line([30, 86], pt, teal)}
-            {tag(parent, key, split > 0 ? teal : ink, firstWidth)}
-            {row.map((second, j) => {
-              const child: Point = [268, rowY(starts[i] + j)],
-                progress = clamp(t - 1);
-              const branchEnd: Point = [child[0] - lastWidth / 2, child[1]];
-              return (
-                <g key={j} opacity={split}>
-                  {line(branchStart, branchEnd, gray, 1, true)}
-                  {line(
-                    branchStart,
-                    between(branchStart, branchEnd, progress),
-                    gold,
-                  )}
-                  <g opacity={progress}>
-                    {tag(child, second, gold, lastWidth)}
-                  </g>
-                </g>
-              );
-            })}
-          </g>
-        );
-      })}
-    </>
-  ));
+  return view(
+    title,
+    frames,
+    (t) => (
+      <>
+        {words([128, 12], headings[0])}
+        {t > 0 && words([268, 12], headings[1])}
+        <g transform="translate(0 22)">
+          {dot([30, 86], 4, ink)}
+          {first.map((key, i) => {
+            const row = next[i],
+              y = rowY(starts[i] + (row.length - 1) / 2),
+              parent: Point = [128, y];
+            const firstWidth = wide ? 67 : 34,
+              lastWidth = wide ? 81 : 54,
+              branchStart: Point = [128 + firstWidth / 2, y];
+            const split = clamp(t),
+              pt = between([30, 86], parent, split);
+            return (
+              <g key={i}>
+                {line([30, 86], parent, gray, 1, true)}
+                {line([30, 86], pt, teal)}
+                {tag(parent, key, split > 0 ? teal : ink, firstWidth)}
+                {row.map((second, j) => {
+                  const child: Point = [268, rowY(starts[i] + j)],
+                    progress = clamp(t - 1);
+                  const branchEnd: Point = [child[0] - lastWidth / 2, child[1]];
+                  return (
+                    <g key={j} opacity={split}>
+                      {line(branchStart, branchEnd, gray, 1, true)}
+                      {line(
+                        branchStart,
+                        between(branchStart, branchEnd, progress),
+                        gold,
+                      )}
+                      <g opacity={progress}>
+                        {tag(child, second, gold, lastWidth)}
+                      </g>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </g>
+      </>
+    ),
+    196,
+  );
 }
 
 function swap(
@@ -189,6 +203,7 @@ function duplicateMembers(
       </g>
       {([left, right] as const).map((group, row) =>
         group.map((value, i) => {
+          if (t === 1 && row === 0 && right.includes(value)) return null;
           const start = grid(i, group.length, 179, 238, row ? 112 : 47, 1),
             end = grid(values.indexOf(value), values.length, 160, 284, 81, 1);
           const p = between(start, end, t);
@@ -210,11 +225,13 @@ function probabilityStrip(
   rows: number,
   selectCol: (i: number) => boolean,
   selectRow: (j: number) => boolean,
+  dice = false,
 ) {
   const dx = Math.min(35, 223 / cols),
     dy = Math.min(27, 110 / rows),
+    centerY = dice ? 107 : 88,
     x = 165 - (dx * (cols - 1)) / 2,
-    y = 88 - (dy * (rows - 1)) / 2;
+    y = centerY - (dy * (rows - 1)) / 2;
   const keptCols = seq(cols).filter(selectCol),
     keptRows = seq(rows).filter(selectRow);
   return view(title, frames, (t) => {
@@ -224,24 +241,35 @@ function probabilityStrip(
         ? mix(
             x + dx * i,
             165 + (keptCols.indexOf(i) - (keptCols.length - 1) / 2) * dx,
-            t,
+            2 * t - 1,
           )
         : x + dx * i;
     const cy = (j: number) =>
       selectRow(j)
         ? mix(
             y + dy * j,
-            88 + (keptRows.indexOf(j) - (keptRows.length - 1) / 2) * dy,
-            t - 1,
+            centerY + (keptRows.indexOf(j) - (keptRows.length - 1) / 2) * dy,
+            2 * (t - 1) - 1,
           )
         : y + dy * j;
-    const colOpacity = (i: number) => (selectCol(i) ? 1 : 1 - clamp(t));
-    const rowOpacity = (j: number) => (selectRow(j) ? 1 : 1 - clamp(t - 1));
-    const leftEdge = mix(x, 165 - ((keptCols.length - 1) * dx) / 2, t) - dx / 2;
+    const colOpacity = (i: number) => (selectCol(i) ? 1 : 1 - clamp(2 * t));
+    const rowOpacity = (j: number) =>
+      selectRow(j) ? 1 : 1 - clamp(2 * (t - 1));
+    const leftEdge =
+      mix(x, 165 - ((keptCols.length - 1) * dx) / 2, 2 * t - 1) - dx / 2;
     const topEdge =
-      mix(y, 88 - ((keptRows.length - 1) * dy) / 2, t - 1) - dy / 2;
+      mix(y, centerY - ((keptRows.length - 1) * dy) / 2, 2 * (t - 1) - 1) -
+      dy / 2;
     return (
       <>
+        {dice && (
+          <>
+            {words([165, 18], "1回目")}
+            <g transform="translate(25 87) rotate(-90)">
+              {words([0, 0], "2回目")}
+            </g>
+          </>
+        )}
         {seq(cols).map((i) =>
           seq(rows).map((j) => (
             <rect
@@ -301,6 +329,8 @@ function coins(t: number, onlyOne: boolean) {
           84 + (ids.indexOf(i) - (ids.length - 1) / 2) * 37,
         ];
         const p = between(start, end, t);
+        if (onlyOne && i < 2)
+          p[1] += (i === 0 ? -31 : 31) * Math.sin(Math.PI * t);
         return (
           <g key={i}>
             {pair.map((s, j) => {
@@ -321,10 +351,12 @@ function coins(t: number, onlyOne: boolean) {
           </g>
         );
       })}
-      <g opacity={clamp(t)}>
-        {words([88, 19], onlyOne ? "表が1回" : "表がある", teal)}
-        {words([232, 19], onlyOne ? "そのほか" : "すべて裏", gold)}
-      </g>
+      {t === 1 && (
+        <>
+          {words([88, 19], onlyOne ? "表が1回" : "表がある", teal)}
+          {words([232, 19], onlyOne ? "そのほか" : "すべて裏", gold)}
+        </>
+      )}
     </>
   );
 }
@@ -341,7 +373,7 @@ export const countingOperations: OperationMap = {
       <>
         {[0, 1].map((r) => (
           <g key={r}>
-            {label([70, 63 + 55 * r], "P_" + (r + 1))}
+            {words([65, 63 + 55 * r], "パン" + (r + 1))}
             {[0, 1, 2].map((c) => (
               <g key={c}>
                 <rect
@@ -367,7 +399,7 @@ export const countingOperations: OperationMap = {
           </g>
         ))}
         {[0, 1, 2].map((c) => (
-          <g key={c}>{label([119 + 57 * c, 22], "D_" + (c + 1))}</g>
+          <g key={c}>{words([119 + 57 * c, 22], "飲み物" + (c + 1))}</g>
         ))}
       </>
     ),
@@ -384,6 +416,7 @@ export const countingOperations: OperationMap = {
       ["D_1", "D_2", "D_3"],
       ["D_1", "D_2", "D_3"],
     ],
+    ["パン", "飲み物"],
   ),
   "ma-changing-options": tree(
     "一の位から候補を分ける",
@@ -394,6 +427,7 @@ export const countingOperations: OperationMap = {
     ],
     ["0", "2"],
     [["10", "20"], ["12"]],
+    ["一の位", "できた数"],
   ),
   "ma-set-count": duplicateMembers(
     "二つの集まりを重ねる",
@@ -417,6 +451,7 @@ export const countingOperations: OperationMap = {
       ["A", "C"],
       ["A", "B"],
     ],
+    ["代表", "副代表"],
   ),
   "ma-repeated-choice": tree(
     "同じ数字も次の枝に残す",
@@ -430,6 +465,7 @@ export const countingOperations: OperationMap = {
       ["00", "01"],
       ["10", "11"],
     ],
+    ["一文字目", "暗証番号"],
   ),
   "ma-restricted-permutation": view(
     "隣り合う二人を一組で動かす",
@@ -491,17 +527,17 @@ export const countingOperations: OperationMap = {
       <>
         {[0, 1].map((row) =>
           [0, 1, 2, 3].map((i) => {
+            if (t === 2 && row === 0) return null;
             const p: Point = [82 + 52 * i, mix(48 + row * 70, 84, t - 1)];
             const letter = i < 2 ? "A" : i === 2 ? "B" : "C";
+            const shade = Math.round(55 + 200 * clamp(t)).toString(16);
+            const subscript = 1 + ((i + row) % 2);
+            const tex =
+              i < 2 && t < 1
+                ? `A_{\\color{#${shade}${shade}${shade}}{${subscript}}}`
+                : letter;
             return (
-              <g key={row + "-" + i}>
-                {tag(p, letter, i < 2 ? teal : gold, 39)}
-                {i < 2 && (
-                  <g opacity={1 - clamp(t)}>
-                    {tag(p, "A_" + String(1 + ((i + row) % 2)), teal, 39)}
-                  </g>
-                )}
-              </g>
+              <g key={row + "-" + i}>{tag(p, tex, i < 2 ? teal : gold, 39)}</g>
             );
           }),
         )}
@@ -665,6 +701,7 @@ export const countingOperations: OperationMap = {
       ["\\text{表表}\\;\\tfrac14", "\\text{表裏}\\;\\tfrac14"],
       ["\\text{裏表}\\;\\tfrac14", "\\text{裏裏}\\;\\tfrac14"],
     ],
+    ["1回目", "2回の結果"],
     true,
   ),
   "ma-replacement": view(
@@ -724,6 +761,7 @@ export const countingOperations: OperationMap = {
     6,
     (i) => i % 2 === 1,
     (j) => j % 2 === 1,
+    true,
   ),
   "ma-repeated-trials": sortOutcomes(
     "表の出る二つの位置を選ぶ",
@@ -744,6 +782,7 @@ export const countingOperations: OperationMap = {
     ["1", "2", "3", "4", "5", "6"],
     (i) => i >= 2,
     ["3以上", "3未満"],
+    (i) => (i + 1) % 2 === 0,
   ),
   "ma-probability-multiplication": probabilityStrip(
     "全体を絞り、その中をさらに絞る",
@@ -766,6 +805,7 @@ export const countingOperations: OperationMap = {
     ["1", "2", "3", "4", "5", "6"],
     (i) => i % 2 === 1,
     ["偶数", "奇数"],
+    (i) => (i + 1) % 3 === 0,
   ),
   "ma-posterior-probability": "existing",
   "ma-expected-value": view(
@@ -776,6 +816,7 @@ export const countingOperations: OperationMap = {
     ],
     (t) => (
       <>
+        {words([160, 158], "出目")}
         {seq(6).map((i) => (
           <g key={i}>
             {line([36 + 44 * i, 121], [65 + 44 * i, 121], gray)}
@@ -806,6 +847,8 @@ export const countingOperations: OperationMap = {
     ],
     (t) => (
       <>
+        {words([26, 13], "円")}
+        {words([160, 166], "くじの番号")}
         {line([41, 107], [284, 107], gray)}
         {[300, 200, 0, -100].map((value) => (
           <g key={value}>
@@ -830,10 +873,11 @@ export const countingOperations: OperationMap = {
     "見えた情報で分母を選ぶ",
     [
       "$1$ から $8$ のカードを1枚ずつ用意し、1枚を等確率で引きます。",
-      "奇数だったと分かったら、分母は左から $1,3,5,7$ の4枚。このうち5以上は2枚です。",
+      "奇数だったと分かったら、残るのは $1,3,5,7$ の4枚。そのうち5以上は $5,7$ の2枚です。",
     ],
     seq(8).map((i) => String(i + 1)),
     (i) => i % 2 === 0,
     ["奇数", "偶数"],
+    (i) => i + 1 >= 5,
   ),
 };

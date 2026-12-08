@@ -33,7 +33,7 @@ export function geometryAnswerFigure(exercise:Exercise):CoordinateDiagramProps|n
    {from:h,to:h+r,upper:lower,lower:()=>k-3,label:'下側の円外'},
    {from:h+r,to:h+3,upper:()=>k+3,lower:()=>k-3,label:'右側の円外'}
   ]:[{from:h,to:h+r,upper,lower,label:'右半円の領域'}],
-  segments:outside?[{from:[h,k-3],to:[h,k-r]},{from:[h,k+r],to:[h,k+3]}]:[{from:[h,k-r],to:[h,k+r]}],
+  segments:outside?[{from:[h,k-3],to:[h,k-r],label:`境界 $x=${h}$`,labelOffset:[40,0]},{from:[h,k+r],to:[h,k+3]}]:[{from:[h,k-r],to:[h,k+r],label:`境界 $x=${h}$`,labelOffset:[-43,0]}],
   points:[{x:h,y:k-r,label:`$A(${h},${k-r})$`,open:!closed},{x:h,y:k+r,label:`$B(${h},${k+r})$`,open:!closed}]
  };
 }

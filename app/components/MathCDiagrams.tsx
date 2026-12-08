@@ -12,9 +12,9 @@ export default function MathCDiagrams({slug,index}:{slug:string;index:number}){
    <defs><marker id={id} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#328e7e"/></marker></defs>
    <path d="M25 180 H335 M180 335 V25" stroke="#8293a5" fill="none"/>
    <Label x={330} y={187} text={plot.axis?.[0]??"$x$"}/><Label x={180} y={3} text={plot.axis?.[1]??"$y$"}/>
-   <Label x={165} y={184} text="$0$"/>
-   <line x1={X(1)} x2={X(1)} y1="177" y2="183" stroke="#8293a5"/><Label x={X(1)} y={199} text="$1$"/>
-   <line x1="177" x2="183" y1={Y(1)} y2={Y(1)} stroke="#8293a5"/>
+   <Label x={165} y={plot.xTicksAbove?151:184} text="$0$"/>
+   {(plot.xTicks??[1]).map(x=><g key={x}><line x1={X(x)} x2={X(x)} y1="176" y2="184" stroke="#8293a5"/><Label x={X(x)} y={plot.xTicksAbove?150:190} text={`$${x}$`}/></g>)}
+   {(plot.yTicks??[1]).map(y=><g key={y}><line x1="176" x2="184" y1={Y(y)} y2={Y(y)} stroke="#8293a5"/>{plot.yTicks&&<Label x={159} y={Y(y)-14} text={`$${y}$`}/>}</g>)}
    {plot.paths.map((p,i)=><polyline key={i} points={p.points.map(([x,y])=>`${X(x).toFixed(2)},${Y(y).toFixed(2)}`).join(" ")} fill="none" stroke={p.dashed?"#8293a5":"#328e7e"} strokeWidth={p.dashed?1.4:2.4} strokeDasharray={p.dashed?"5 4":undefined} markerEnd={p.arrow?`url(#${id})`:undefined}/>)}
    {plot.points.map((p,i)=><g key={i}><circle cx={X(p.at[0])} cy={Y(p.at[1])} r="4" fill="#14243f"/><Label x={X(p.at[0])+(p.offset?.[0]??0)} y={Y(p.at[1])+(p.offset?.[1]??-30)} text={p.label}/></g>)}
   </svg><figcaption><MathText text={plot.caption}/></figcaption></figure>;

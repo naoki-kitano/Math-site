@@ -22,7 +22,11 @@
 @media(max-width:420px){.brand{font-size:1.2rem}.nav-links{gap:12px;font-size:.875rem}.nav-inner{padding:10px 14px;gap:10px}.wrap{padding-left:16px;padding-right:16px}.question,.example{padding:18px}.step{grid-template-columns:26px minmax(0,1fr);gap:9px}.actions .button{flex:1}.footer-inner{flex-direction:column}.lesson-tile{padding:23px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .lesson-tile h3{font-family:var(--serif);font-size:1.7rem;line-height:1.5;margin:16px 0 8px}
-.math-figure{margin-left:0;margin-right:0}.coordinate-diagram{display:block;width:100%;height:auto}.math-figure figcaption p{margin:4px 0}.figure-key{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:10px}
+.math-figure{margin-left:0;margin-right:0}.coordinate-diagram{display:block;width:100%;height:auto}.math-figure figcaption p{margin:4px 0}.figure-key{display:inline-block;width:22px;height:0;border-top:3px solid currentColor;vertical-align:middle;margin-right:10px}
+.figure-key[data-dashed="true"]{border-top-style:dashed}
+.figure-point-key{display:inline-block;width:9px;height:9px;box-sizing:border-box;border:1.5px solid #0b1f3a;border-radius:50%;background:#0b1f3a;vertical-align:middle;margin:0 16px 0 6px}
+.figure-point-key[data-open="true"]{background:white}
+.coordinate-point-symbol{text-align:center;line-height:1.15;color:#0b1f3a;text-shadow:0 0 2px white}
 .trig-figure .diagram-label{font-size:18px;text-align:center;line-height:1;display:flex;align-items:center;justify-content:center;height:100%}
 .data-diagram-label{font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;height:100%}
 @media(max-width:600px){.data-diagram-label{font-size:28px}}

@@ -36,7 +36,12 @@ function secant(p: Plot, t: number) {
       {p.dot([a, 1], gold)}
       {p.dot([b, b * b], teal)}
       {p.label([a, 0], "1", 0, 13)}
-      {t === 1 && p.label([b, 0], "3", 0, 13)}
+      {t === 0 && p.label([a,1], "(1,1)", -27, -4, 52)}
+      {t === 1 && <>
+        {p.label([(a+b)/2, 1], "2", 0, 10)}
+        {p.label([b, (1+b*b)/2], "8", 11)}
+        {p.label([b, b*b], "(3,9)", 24, -2, 48)}
+      </>}
     </>
   );
 }
@@ -71,12 +76,9 @@ function movingSlope(
       {p.line([x, 0], [x, y], grey, 1.2, true)}
       {p.line([x - dx, y - dy], [x + dx, y + dy], gold, 3)}
       {p.dot([x, y], navy, 3)}
-      {p.label(
-        [x, 0],
-        Math.abs(x) < 0.001 ? "0" : x === -1 ? "-1" : x === 1 ? "1" : "x",
-        0,
-        13,
-      )}
+      {(kind === "tangent" || kind === "height") && Number.isInteger(t)
+        ? p.label([x,y], `(${x},${y})`, x < 0 ? -30 : 29, -5, 62)
+        : (Math.abs(x) < 0.001 || x === -1 || x === 1) && p.label([x, 0], String(x), x === 0 ? -10 : 0, 14)}
     </>
   );
 }
@@ -90,8 +92,13 @@ function growSquare(p: Plot, t: number) {
       {p.box(0, x, x, h, sand, gold)}
       {p.box(x, x, h, h, "#b6a2ce", "#715388")}
       {p.label([x / 2, x / 2], "x^2")}
-      {p.label([x / 2, -0.25], "x")}
-      {p.label([x + h / 2, -0.25], "h")}
+      {h > 0.8 && <>
+        {p.label([x / 2, x + h / 2], "xh")}
+        {p.label([x + h / 2, x / 2], "xh")}
+        {p.label([x + h / 2, x + h / 2], "h^2")}
+      </>}
+      {p.label([x / 2, 0], "x", 0, 15)}
+      {p.label([x + h / 2, 0], "h", 0, 15)}
     </>
   );
 }
@@ -108,9 +115,10 @@ function interval(p: Plot, t: number) {
       {p.dot([x, f(x)], gold)}
       {p.label(
         [x, f(x)],
-        x === 1 ? "0" : x === -0.5 ? "2.25" : x === 2.8 ? "3.24" : "",
-        0,
-        -16,
+        x === 1 ? "(1,0)" : x === -0.5 ? "(-0.5,2.25)" : x === 2.8 ? "(2.8,3.24)" : "",
+        x === -0.5 ? -32 : x === 2.8 ? 32 : 0,
+        -14,
+        90,
       )}
     </>
   );
@@ -122,6 +130,7 @@ function level(p: Plot, t: number) {
       {p.axes()}
       {p.curve(cubic, -2.08, 2.09, teal)}
       {p.line([-2.15, h], [2.15, h], gold, 2.3)}
+      {p.label([-2.15, h], Number.isInteger(h) ? `k=${h}` : "y=k", -19, -10, 45)}
       {indexed([-1, 1].map((x) => p.dot([x, cubic(x)], navy, 3)))}
       {Math.abs(h) < 0.0001 &&
         indexed(
@@ -132,7 +141,7 @@ function level(p: Plot, t: number) {
     </>
   );
 }
-function primitives(p: Plot, t: number, coefficient: boolean) {
+function primitives(p: Plot, t: number, coefficient: boolean, target = false) {
   if (coefficient) {
     const a = between(1, 1 / 3, part(t)),
       f = (x: number) => a * x ** 3;
@@ -158,7 +167,10 @@ function primitives(p: Plot, t: number, coefficient: boolean) {
       {p.curve((z) => z * z + c, -1.7, 1.7, teal)}
       {p.line([x - 0.33, y - 0.66 * x], [x + 0.33, y + 0.66 * x], gold, 2.8)}
       {p.dot([0, c], teal, 3)}
-      {p.dot([0, 2], gold, 3, true)}
+      {target ? <>
+        {p.dot([0, 2], gold, 3, true)}
+        {p.label([0, 2], "(0,2)", -31, -5, 52)}
+      </> : p.line([x - 0.33, x*x-1-0.66*x], [x + 0.33, x*x-1+0.66*x], grey, 2, true)}
     </>
   );
 }
@@ -173,8 +185,11 @@ function accumulated(p: Plot, t: number) {
       {p.line([b, 1], [b, f(b)], gold, 3)}
       {p.dot([1, 1], teal, 3)}
       {p.dot([b, f(b)], gold)}
-      {p.label([1, 0], "1", 0, 14)}
-      {t === 1 && p.label([2, 0], "2", 0, 14)}
+      {p.label([1, 1], "(1,1)", -24, -4, 48)}
+      {t === 1 && <>
+        {p.label([2, 4], "(2,4)", 24, -4, 48)}
+        {p.label([2, 2.5], "3", 12)}
+      </>}
     </>
   );
 }
@@ -268,6 +283,10 @@ function areaBetween(p: Plot, t: number) {
       {p.dot([x, x * x], gold, 2.6)}
       {p.dot([0, 0], teal, 3)}
       {p.dot([2, 4], teal, 3)}
+      {p.label([0, 0], "0", -9, 12)}
+      {p.label([2, 4], "(2,4)", 24, -6, 48)}
+      {p.label([0.72, 1.44], "2x", -12, -10)}
+      {p.label([1.45, 2.1025], "x^2", 16, 9)}
     </>
   );
 }
@@ -399,7 +418,7 @@ export const calculusOperations: OperationMap = {
       "原点の真上で高さが $2$ になれば白丸に重なります。条件 $y(0)=2$ から $C=2$ です。",
     ],
     [-2.2, 2.2, -1.5, 5.3],
-    (p, t) => primitives(p, t, false),
+    (p, t) => primitives(p, t, false, true),
   ),
   "definite-integrals": scene(
     "原始関数の二つの高さの差を測る",

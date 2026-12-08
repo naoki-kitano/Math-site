@@ -51,3 +51,15 @@ test('operation captions and intermediate drawings render with finite coordinate
     }
   }
 });
+
+test('labels for a completed length, area or equation wait for the corresponding operation',()=>{
+  const at=(slug,t)=>renderToStaticMarkup(lessonOperations[slug].draw(t));
+  const has=(html,tex)=>html.includes(`data-tex="${tex}"`);
+  const moving=at('jr-pythagoras',1.9);
+  for(const area of ['a^2','b^2','c^2'])assert.equal(has(moving,area),false);
+  for(const area of ['a^2','b^2'])assert.ok(has(at('jr-pythagoras',2),area));
+  assert.equal(has(at('jr-signed-add',.5),'-5'),false);
+  assert.ok(has(at('jr-signed-add',1),'-5'));
+  assert.equal(at('m1-real-numbers',.5).split('data-tex="a="').length-1,1);
+  assert.ok(has(at('m1-real-numbers',1),'100a='));
+});

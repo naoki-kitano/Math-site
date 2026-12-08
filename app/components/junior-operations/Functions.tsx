@@ -114,10 +114,11 @@ export function ConstantProduct({ time }: { time: number }) {
         stroke={teal}
         strokeWidth="2"
       />
+      <Label x={left + (width * unit) / 2} y={bottom - (height * unit) / 2} tex="12" w={35} />
       {Number.isInteger(time) && (
         <>
-          <Label x={left + (width * unit) / 2} y={148} tex={String(width)} />
-          <Label x={84} y={bottom - (height * unit) / 2} tex={String(height)} />
+          <Label x={left + (width * unit) / 2} y={148} tex={`x=${width}`} w={65} />
+          <Label x={70} y={bottom - (height * unit) / 2} tex={`y=${height}`} w={65} />
         </>
       )}
     </Canvas>
@@ -156,7 +157,9 @@ export function Slope({ time }: { time: number }) {
       />
       <Dots x={x(0)} y={y(3)} color={gold} />
       <Dots x={x(step(time))} y={y(3 + 2 * step(time, 1))} />
+      <Label x={x(0) - 13} y={150} tex="0" />
       <Label x={x(0) - 15} y={y(3)} tex="3" />
+      {time === 2 && <Label x={x(1) + 36} y={y(5) - 4} tex="(1,5)" w={60} />}
       {time >= 1 && <Label x={x(1)} y={y(3) + 19} tex="+1" />}
       {time === 2 && <Label x={x(1) + 20} y={y(4)} tex="+2" />}
     </Canvas>

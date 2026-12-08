@@ -19,6 +19,7 @@ type Curve = {
   color?: string;
   from?: number;
   to?: number;
+  dashed?: boolean;
 };
 type Limits = [number, number, number, number];
 type MapPoint = (x: number, y: number) => Point;
@@ -51,7 +52,7 @@ function graph(
       >
         <Segment a={p(xmin, xAxis)} b={p(xmax, xAxis)} color={line} />
         <Segment a={p(yAxis, ymin)} b={p(yAxis, ymax)} color={line} />
-        {curves.map(({ f, color = blue, from = xmin, to = xmax }, i) => (
+        {curves.map(({ f, color = blue, from = xmin, to = xmax, dashed }, i) => (
           <polyline
             key={i}
             points={Array.from({ length: 101 }, (_, j) => {
@@ -60,6 +61,7 @@ function graph(
             }).join(" ")}
             fill="none"
             stroke={color}
+            strokeDasharray={dashed ? "5 3" : undefined}
             strokeWidth="1.8"
           />
         ))}
@@ -148,7 +150,7 @@ function symmetric(t: number, h: number, k: number) {
       </>
     ),
     [h],
-    [k + 2],
+    k === 0 ? [2] : [k, k + 2],
   );
 }
 function squaredCopies(t: number) {
@@ -165,6 +167,11 @@ function squaredCopies(t: number) {
             stroke={blue}
           />
           <MathLabel p={[x + 31, 65]} tex="x^2" />
+          {x === 41 && <>
+            <MathLabel p={[x + 31, 18]} tex="x" width={30} />
+            <MathLabel p={[x + 74, 18]} tex="2" width={25} />
+            <MathLabel p={[x - 14, 107]} tex="2" width={25} />
+          </>}
           <rect
             x={x + 63}
             y="33"
@@ -226,6 +233,7 @@ function level(t: number) {
     [{ f }, { f: () => k, color: amber }],
     (p) => (
       <>
+        <MathLabel p={[p(3, k)[0] - 9, p(3, k)[1] - 12]} tex={t === 0 ? "k=2" : t === 1 ? "k=0" : t === 2 ? "k<0" : "k"} width={52} color={amber} />
         {k >= 0 &&
           [-1, 1].map((s) => (
             <Dot key={s} p={p(h + s * Math.sqrt(k), k)} color={amber} />
@@ -240,19 +248,27 @@ function intersections(t: number) {
   const f = (x: number) => 2 * x * x - 2,
     g = (x: number) => x * x + x,
     x = -1 + 3 * t;
-  return graph(
-    [-1.6, 2.5, -3, 7.5],
-    [{ f }, { f: g, color: amber }],
-    (p) => (
-      <>
-        <Segment a={p(x, -3)} b={p(x, 7.5)} color={line} dash />
-        <Segment a={p(x, f(x))} b={p(x, g(x))} color={line} width={4} />
-        <Dot p={p(x, f(x))} />
-        <Dot p={p(x, g(x))} color={amber} r={3} />
-      </>
-    ),
-    [-1, 2],
-    [6],
+  return (
+    <>
+      {graph(
+        [-1.6, 2.5, -3, 7.5],
+        [{ f }, { f: g, color: amber, dashed: true }],
+        (p) => (
+          <>
+            <Segment a={p(x, -3)} b={p(x, 7.5)} color={line} dash />
+            <Segment a={p(x, f(x))} b={p(x, g(x))} color={line} width={4} />
+            <Dot p={p(x, f(x))} />
+            <Dot p={p(x, g(x))} color={amber} r={3} />
+          </>
+        ),
+        [-1, 2],
+        [6],
+      )}
+      <Segment a={[45, 151]} b={[66, 151]} />
+      <MathLabel p={[112, 151]} tex="2x^2-2" width={80} color={blue} />
+      <Segment a={[168, 151]} b={[189, 151]} color={amber} dash />
+      <MathLabel p={[225, 151]} tex="x^2+x" width={67} color={amber} />
+    </>
   );
 }
 function interval(t: number) {
@@ -273,8 +289,8 @@ function interval(t: number) {
         {height(p, x, f(x))}
       </>
     ),
-    [1, 3],
-    [1, 5],
+    [0, 1, 3],
+    [1, 2, 5],
   );
 }
 function signRegion(t: number, tangent: boolean) {
@@ -305,32 +321,32 @@ function signRegion(t: number, tangent: boolean) {
   );
 }
 function rectangle(t: number) {
-  const x = 1 + 2 * t,
-    y = 6 - x,
+  const vertical = 1 + 2 * t,
+    horizontal = 6 - vertical,
     scale = 22,
-    px = 159 - (x * scale) / 2,
-    py = 80 - (y * scale) / 2;
+    px = 159 - (horizontal * scale) / 2,
+    py = 80 - (vertical * scale) / 2;
   return (
     <>
       <rect
         x={px}
         y={py}
-        width={x * scale}
-        height={y * scale}
+        width={horizontal * scale}
+        height={vertical * scale}
         fill={lightBlue}
         stroke={blue}
         strokeWidth="2"
       />
       <MathLabel
-        p={[160, py + y * scale + 17]}
-        tex={t === 0 ? "1" : t === 1 ? "3" : "x"}
+        p={[160, py + vertical * scale + 17]}
+        tex={t === 0 ? m`5\,\mathrm{cm}` : t === 1 ? m`3\,\mathrm{cm}` : "6-x"}
       />
       <MathLabel
         p={[px - 29, 80]}
-        tex={t === 0 ? "5" : t === 1 ? "3" : "6-x"}
+        tex={t === 0 ? m`1\,\mathrm{cm}` : t === 1 ? m`3\,\mathrm{cm}` : "x"}
         width={52}
       />
-      {t === 1 && <MathLabel p={[160, 80]} tex="9" />}
+      {t === 1 && <MathLabel p={[160, 80]} tex={m`9\,\mathrm{cm}^2`} />}
     </>
   );
 }
@@ -506,7 +522,7 @@ export const quadraticOperations = {
   "m1-quadratic-model": scene(
     "周を保ったまま二辺を変える",
     [
-      m`周が $12\,\mathrm{cm}$ の長方形。横を長くした分だけ縦を短くすると、二辺の和は $6\,\mathrm{cm}$ のままです。`,
+      m`周が $12\,\mathrm{cm}$ の長方形。縦を長くした分だけ横を短くすると、二辺の和は $6\,\mathrm{cm}$ のままです。`,
       m`縦横がともに $3\,\mathrm{cm}$ のとき面積は $9\,\mathrm{cm}^2$。式 $x(6-x)=9-(x-3)^2$ からも最大と分かります。`,
     ],
     rectangle,

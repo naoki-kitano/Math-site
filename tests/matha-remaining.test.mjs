@@ -16,6 +16,17 @@ const lessons=[...p.mathAChapter2Lessons,...g.mathAChapter3Lessons,...s.mathACha
 const exercises=[...p.mathAChapter2Exercises,...g.mathAChapter3Exercises,...s.mathAChapter4Exercises,...i.mathAChapter5Exercises];
 const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?Object.values(x).flatMap(strings):[];
 
+test('the longest-side example places the three given lengths on the corresponding sides',async()=>{
+ const {geometryFigure}=await get('matha-geometry-figures');
+ const figure=geometryFigure('ma-triangle-sides-angles',1);
+ for(const [from,to,length] of [['A','B',3],['B','C',4],['C','A',5]]){
+  const a=figure.points[from],b=figure.points[to];
+  assert.ok(Math.abs(Math.hypot(a[0]-b[0],a[1]-b[1])-length)<1e-9);
+  assert.ok(figure.measures.some(([f,t,value])=>f===from&&t===to&&value===String(length)));
+ }
+ assert.match(figure.caption,/最長辺 \$CA\$ の向かいは、頂点 \$B\$/);
+});
+
 test('internal division diagram uses the proof points and preserves the required ratios',async()=>{
  const {spaceFigure}=await get('matha-space-figures');
  const figure=spaceFigure('ma-construction-division',1),{A,B,C,D,P}=figure.points;

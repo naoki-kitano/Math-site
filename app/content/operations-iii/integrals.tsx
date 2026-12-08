@@ -74,9 +74,10 @@ function primitive(
               </g>
             );
           })}
-          <MathLabel x={28} y={34} tex="F" />
-          <MathLabel x={28} y={109} tex="f" />
-          <MathLabel x={297} y={151} tex="x" />
+          <MathLabel x={28} y={34} tex="F(x)" width={49} />
+          <MathLabel x={28} y={109} tex="f(x)" width={49} />
+          <MathLabel x={297} y={height[0] <= 0 && height[1] >= 0 ? upper(0) : 74} tex="x" width={24} />
+          <MathLabel x={297} y={rates[0] <= 0 && rates[1] >= 0 ? lower(0) : 151} tex="x" width={24} />
           <polyline points={curve} fill="none" stroke={ink} strokeWidth="2.4" />
           <polyline
             points={derivative}
@@ -160,6 +161,7 @@ function changeVariable(
                   />
                 </g>
               ))}
+              {shrink && <MathLabel x={(coord[i][0] + coord[i][1]) / 2 + 18} y={i ? 164 : 77} tex={i ? m`\Delta u` : m`\Delta x`} width={54} />}
               <MathLabel
                 x={coord[i][0]}
                 y={i ? 143 : 26}
@@ -328,6 +330,10 @@ function variableCircle(): Scene {
           <path d={`M${ox} ${oy}H${x}`} stroke={ink} strokeWidth="4" />
           <path d={`M${x} ${oy}V${y}`} stroke={gold} strokeWidth="4" />
           <circle cx={x} cy={y} r="4.2" fill={ink} />
+          <MathLabel x={ox-12} y={oy+16} tex="O" width={24} />
+          <path d={`M${ox+26} ${oy}A26 26 0 0 ${angle<0?1:0} ${ox+26*Math.cos(angle)} ${oy-26*Math.sin(angle)}`} fill="none" stroke={slate} />
+          <MathLabel x={ox+43} y={oy-Math.sign(angle)*17} tex={m`\theta`} width={28} />
+          <MathLabel x={ox+Math.cos(angle)*r/2-13} y={oy-Math.sin(angle)*r/2-8} tex="1" width={20} />
           <MathLabel x={250} y={65} tex={m`x=\sin\theta`} width={98} />
           <MathLabel x={244} y={110} tex={m`\sqrt{1-x^2}`} width={93} />
           <path d="M209 79h68" stroke={gold} strokeWidth="3" />
@@ -355,6 +361,7 @@ function endpointDifference(): Scene {
           {d.line(0, t, 1.65, t, slate, true)}
           {d.line(1, 1 + t, 1.65, 1 + t, slate, true)}
           {d.line(1.65, t, 1.65, 1 + t, gold)}
+          <MathLabel x={d.X(1.65) + 16} y={d.Y(t + 0.5)} tex="1" width={22} />
         </>
       );
     },
@@ -444,7 +451,7 @@ export const integralOperations: OperationMap = {
   "m3-partial-fractions": graph(
     "二つの逆数の差を縦の長さにする",
     [
-      m`$x>0$ で $\frac1x$ と $\frac1{x+1}$ の高さを同じ入力で比べます。`,
+      m`$x>0$ で青緑の $y=\frac1x$ と灰色の $y=\frac1{x+1}$ の高さを同じ入力で比べます。`,
       m`茶色の線分の長さは $\frac1x-\frac1{x+1}=\frac1{x(x+1)}$。通分で一致を確かめれば、二つの逆数に分けて積分できます。`,
     ],
     [0, 3.5, -0.15, 2.1],
@@ -642,6 +649,8 @@ export const integralOperations: OperationMap = {
           {d.curve(f, [0, 3.2])}
           {d.line(x, 0, x, x, gold)}
           {d.line(2 * x, 0, 2 * x, 2 * x, ink)}
+          <MathLabel x={d.X(x) - 14} y={d.Y(0) - 18} tex="x" width={24} />
+          <MathLabel x={d.X(2 * x) + 16} y={d.Y(0) - 18} tex="2x" width={34} />
         </>
       );
     },

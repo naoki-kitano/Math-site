@@ -81,8 +81,9 @@ export function Isolate({
     spread = step(time, 1);
   return (
     <Canvas label="全体の帯から単位二個を取り、残りを等しい長さの帯に分ける">
-      <path d={`M${start} 53v-6h${count * part + unit * 2}v6`} stroke={axis} />
-      <Label x={160} y={28} tex={numeric ? "11" : "y"} />
+      <path d={`M${start - (count - 1) * 3.5 * spread} 53v-6h${count * part + unit * 2 * (1 - remove) + (count - 1) * 7 * spread}v6`} stroke={axis} />
+      {Number.isInteger(time) && <Label x={160 - unit * remove} y={28}
+        tex={remove === 0 ? (numeric ? "11" : "y") : (numeric ? "9" : "y-2")} w={74} />}
       {indices(count).map((i) => (
         <Tile
           key={i}
@@ -103,12 +104,14 @@ export function Isolate({
           secondary
         />
       ))}
+      <Label x={start + count * part + unit * 2 + 16 + 12 * remove} y={84 + 53 * remove} tex="2" w={24} />
       {spread > 0 && (
         <g opacity={spread}>
           <Label
             x={160}
-            y={129}
+            y={130}
             w={150}
+            h={44}
             tex={numeric ? "x=3" : "x=\\dfrac{y-2}{4}"}
           />
         </g>
@@ -178,6 +181,10 @@ export function RadicalSquares({ time }: { time: number }) {
           </g>
         );
       })}
+      <g opacity={1 - close} transform={`translate(${44 * close} ${8 * close})`}>
+        <path d="M65 70v4h51v-4" stroke={gold} />
+        <Label x={90.5} y={88} tex={"\\sqrt{3}"} />
+      </g>
       {close === 1 && (
         <>
           <path d="M109 130v5h102v-5" stroke={gold} />
@@ -191,8 +198,8 @@ export function RadicalSquares({ time }: { time: number }) {
 export function ZeroProduct({ time }: { time: number }) {
   const input =
     time <= 1 ? between(0, -1, time) : between(-1, 3, step(time, 1));
-  const origin = 162,
-    scale = 26;
+  const origin = 179,
+    scale = 23;
   return (
     <Canvas label="入力を動かして、二つの因数のそれぞれが0になる位置を探す">
       {[
@@ -217,7 +224,8 @@ export function ZeroProduct({ time }: { time: number }) {
           </g>
         );
       })}
-      <Segment x1={origin} x2={origin} y1={28} y2={130} color={navy} dashed />
+      {Number.isInteger(time) && <Label x={origin} y={14} tex={`x=${input}`} w={80} />}
+      <Segment x1={origin} x2={origin} y1={30} y2={130} color={navy} dashed />
       <Label x={origin} y={145} tex="0" />
     </Canvas>
   );

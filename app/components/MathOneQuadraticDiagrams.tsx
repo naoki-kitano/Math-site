@@ -37,5 +37,5 @@ export default function MathOneQuadraticDiagrams({slug,index,step,complete}:{slu
  return <>{slug==="m1-quadratic-inequality"&&index===1&&<div className="m1-quadratic-signs">
   <Formula tex={String.raw`-x^2+x+2=-(x+1)(x-2)`} display/>
   {((step??0)>=2||finished)&&<><div><Formula tex={String.raw`-1<x<2:\quad(x+1)(x-2)<0`}/></div><div><Formula tex={String.raw`(-1)(x+1)(x-2)>0`}/></div></>}
- </div>}<CoordinateDiagram responsive {...current}/></>;
+ </div>}<CoordinateDiagram responsive axisLabels={!current.axisDescription} {...current}/></>;
 }

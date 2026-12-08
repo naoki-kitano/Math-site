@@ -45,6 +45,13 @@ function histogram(t: number) {
       {[0, 5, 10, 15, 20, 25].map((n, i) => (
         <MathLabel key={n} p={[30 + 50 * i, 136]} tex={String(n)} width={24} />
       ))}
+      <g opacity={phase((t - 0.45) / 0.35)}>
+        <Word p={[20, 36]}>人数</Word>
+        {[1, 2, 3].map((n) => <g key={n}>
+          <Segment a={[25, 120 - 22 * n]} b={[30, 120 - 22 * n]} color={line} />
+          <MathLabel p={[16, 120 - 22 * n]} tex={String(n)} width={21} />
+        </g>)}
+      </g>
       {values.map((n, i) => {
         const bin = Math.floor(n / 5),
           level = stacks[bin]++;
@@ -105,10 +112,12 @@ function quartiles(t: number) {
   const values = [8, 1, 5, 2, 7, 4, 9],
     sorted = [...values].sort((a, b) => a - b);
   const x = (v: number) => 34 + (v - 1) * 31;
+  // Values in each row already have the same relative order before and after sorting.
+  const sortingRows = [25, 61, 97, 61, 97, 61, 61];
   return (
     <>
-      <Segment a={[23, 119]} b={[295, 119]} color={line} />
       <g opacity={phase(t, 1)}>
+        <Segment a={[23, 119]} b={[295, 119]} color={line} />
         <Segment a={[x(1), 90]} b={[x(9), 90]} />
         <rect
           x={x(2)}
@@ -126,11 +135,13 @@ function quartiles(t: number) {
       {values.map((n, i) => {
         const ordered = sorted.indexOf(n);
         const sortedP: Point = [40 + 40 * ordered, 59];
-        const p =
-          t <= 1
-            ? point([40 + 40 * i, 37], sortedP, t)
-            : point(sortedP, [x(n), 137], t - 1);
-        if (t < 1) p[1] += 23 * Math.sign(i - ordered) * Math.sin(Math.PI * t);
+        const sortingY = sortingRows[i];
+        const p: Point = t <= 1
+          ? [
+              mix(40 + 40 * i, sortedP[0], phase((t - 0.2) / 0.6)),
+              t < 0.2 ? mix(37, sortingY, t / 0.2) : mix(sortingY, sortedP[1], phase((t - 0.8) / 0.2)),
+            ]
+          : point(sortedP, [x(n), 137], t - 1);
         return (
           <g
             key={n}
@@ -201,6 +212,7 @@ function deviations(t: number) {
               color={dev < 0 ? amber : blue}
               width={3}
             />
+            {t === 1 && dev !== 0 && <MathLabel p={[x + 25, base - dev * scale / 2]} tex={String(dev)} width={32} />}
             <rect
               x={x}
               y={dev > 0 ? base - dist : base}
@@ -210,6 +222,7 @@ function deviations(t: number) {
               stroke={dev < 0 ? amber : blue}
               opacity={q}
             />
+            {q === 1 && dev !== 0 && <MathLabel p={[x + dist / 2, base - dev * scale / 2]} tex="4" width={22} />}
           </g>
         );
       })}
@@ -242,8 +255,8 @@ function varianceSquares(t: number, standard: boolean) {
               stroke={blue}
             />
             {w === 0 && <Dot p={[c, 116]} r={2} />}
-            {!standard && t === 1 && (
-              <MathLabel p={[c, 116 - w / 2]} tex="11.5" width={41} />
+            {t === 1 && (!standard || i === 0) && (
+              <MathLabel p={[c, 116 - w / 2]} tex={standard ? "8" : "11.5"} width={41} />
             )}
             <MathLabel
               p={[c, 138]}
@@ -376,6 +389,9 @@ function tail(t: number) {
   return (
     <>
       <Segment a={[26, base]} b={[298, base]} color={line} />
+      <Segment a={[27, base]} b={[27, 40]} color={line} />
+      <Word p={[42, 22]}>並び方（通り）</Word>
+      {[100, 200].map((n) => <MathLabel key={n} p={[14, base - 0.35 * n]} tex={String(n)} width={28} />)}
       {counts.map((v, i) => {
         const x = 31 + i * 24,
           h = v * 0.35;
@@ -531,7 +547,7 @@ export const dataOperations = {
   "m1-hypothesis-thinking": scene(
     "観測した偏り以上の棒を集める",
     [
-      m`公平な硬貨を独立に $10$ 回投げると仮定します。棒の高さは表の回数ごとの起こりやすさです。`,
+      m`公平な硬貨を独立に $10$ 回投げると仮定します。棒の高さは、その回数だけ表が出る並び方の数です。`,
       m`表が $9$ 回出たとき、表に偏る側で同じかそれ以上なのは $9,10$ 回です。二本の確率を合わせて仮定の下での珍しさを調べます。`,
     ],
     tail,

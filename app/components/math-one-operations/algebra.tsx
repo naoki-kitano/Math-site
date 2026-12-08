@@ -10,6 +10,7 @@ import {
   mix,
   m,
   NumberLine,
+  phase,
   point,
   scene,
   Segment,
@@ -149,43 +150,33 @@ function scope(t: number) {
   );
 }
 function opposingAreas(t: number) {
-  const a = 84,
-    b = 44;
+  // The negative cross term leaves below its row before passing the stationary −b².
+  const drop = phase(t / 0.23);
+  const slide = phase((t - 0.23) / 0.47);
+  const lift = phase((t - 0.7) / 0.25);
+  const tiles = [
+    { x: 40, y: 36, w: 84, h: 64, tex: "a^2", color: blue },
+    { x: mix(124, 215, t), y: mix(36, 46, t), w: mix(44, 65, t), h: mix(64, 31, t), tex: "ab", color: amber },
+    { x: mix(40, 215, slide), y: mix(mix(100, 133, drop), 86, lift), w: mix(84, 65, slide), h: mix(23, 31, lift), tex: "-ab", color: amber },
+    { x: 124, y: 100, w: 44, h: 23, tex: "-b^2", color: blue },
+  ];
   return (
     <>
-      {[
-        [40, 38, a, a, "a^2", blue],
-        [124, 38, b, a, "ab", amber],
-        [40, 122, a, 22, "-ab", amber],
-        [124, 122, b, 22, "-b^2", blue],
-      ].map(([x, y, w, h, tex, c], i) => {
-        // These are signed products in a multiplication table; cell area does not encode a negative number.
-        const px = mix(Number(x), i === 1 || i === 2 ? 215 : Number(x), t),
-          py = mix(Number(y), i === 1 ? 49 : i === 2 ? 86 : Number(y), t);
-        return (
-          <g key={i}>
-            <rect
-              x={px}
-              y={py}
-              width={i === 1 || i === 2 ? mix(Number(w), 65, t) : Number(w)}
-              height={i === 1 || i === 2 ? mix(Number(h), 31, t) : Number(h)}
-              fill={c === blue ? lightBlue : lightAmber}
-              stroke={String(c)}
-            />
-            <MathLabel
-              p={[
-                px +
-                  (i === 1 || i === 2 ? mix(Number(w), 65, t) : Number(w)) / 2,
-                py +
-                  (i === 1 || i === 2 ? mix(Number(h), 31, t) : Number(h)) / 2,
-              ]}
-              tex={String(tex)}
-            />
-          </g>
-        );
-      })}
-      <g opacity={t}>
-        <MathLabel p={[247, 135]} tex="ab-ab=0" width={110} />
+      <g opacity={1 - t}>
+        <MathLabel p={[82, 20]} tex="a" width={22} />
+        <MathLabel p={[146, 20]} tex="b" width={22} />
+        <MathLabel p={[23, 68]} tex="a" width={22} />
+        <MathLabel p={[22, 112]} tex="-b" width={33} />
+      </g>
+      {tiles.map(({ x, y, w, h, tex, color }) => (
+        <g key={tex}>
+          <rect x={x} y={y} width={w} height={h}
+            fill={color === blue ? lightBlue : lightAmber} stroke={color} />
+          <MathLabel p={[x + w / 2, y + h / 2]} tex={tex} />
+        </g>
+      ))}
+      <g opacity={phase((t - 0.9) / 0.1)}>
+        <MathLabel p={[247, 142]} tex="ab-ab=0" width={110} />
       </g>
     </>
   );
@@ -248,11 +239,12 @@ function decimalPlaces(t: number) {
     <>
       {[0, 1].map((row) => (
         <g key={row}>
-          <MathLabel
-            p={[35, row ? 104 : start]}
-            tex={row && t === 1 ? "100a" : "a"}
-          />
-          <MathLabel p={[x0, row ? 104 : start]} tex="." width={10} />
+          {(!row || t === 0 || t === 1) && (
+            <MathLabel p={[35, row ? 104 : start]} tex={row && t === 1 ? "100a=" : "a="} />
+          )}
+          {row && t > 0 && t < 1
+            ? <Segment a={[x0, 116]} b={[x0, 123]} color={amber} />
+            : <MathLabel p={[x0, row ? 104 : start]} tex="." width={10} />}
           {Array.from({ length: 8 }, (_, i) => {
             const pos = x0 + dx * (i - 0.5) - (row ? 2 * dx * t : 0);
             return (
@@ -272,10 +264,10 @@ function decimalPlaces(t: number) {
           />
         </g>
       ))}
-      <g opacity={t}>
+      {t === 1 && <>
         <Segment a={[x0 + 5, 126]} b={[x0 + 5 * dx, 126]} color={amber} />
         <Word p={[185, 146]}>同じ並び</Word>
-      </g>
+      </>}
     </>
   );
 }
@@ -341,6 +333,7 @@ function leftRight(t: number, kind: "distance" | "reflect" | "intersect") {
     return (
       <>
         <NumberLine min={-4} max={4} ticks={[-3, -1, 0, 1, 3]} />
+        {(t === 0 || t === 1) && <MathLabel p={[160, 20]} tex={t === 0 ? "1<3" : "-1>-3"} width={89} />}
         {[1, 3].map((n, i) => (
           <g key={n}>
             <Dot
@@ -351,8 +344,8 @@ function leftRight(t: number, kind: "distance" | "reflect" | "intersect") {
               color={i ? amber : blue}
             />
             <Segment
-              a={[x(n), 43]}
-              b={[x(n * (1 - 2 * t)), 43]}
+              a={[x(n), 39 + 9 * i]}
+              b={[x(n * (1 - 2 * t)), 39 + 9 * i]}
               color={i ? amber : blue}
             />
           </g>
@@ -386,7 +379,7 @@ function budget(t: number) {
     count = 6 + Math.round(t);
   return (
     <>
-      <Word p={[limit, 31]}>予算</Word>
+      <Word p={[limit, 31]}>予算 1000 円</Word>
       <Segment a={[limit, 48]} b={[limit, 109]} color={amber} dash />
       <rect
         x="32"
