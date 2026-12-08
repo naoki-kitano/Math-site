@@ -134,6 +134,9 @@ test('only prior knowledge can open a lesson, and deferred applications retain t
  const base=order('logarithm-base-change');
  assert.deepEqual(base.warmup,[]);
  assert.deepEqual(base.practice.slice(0,2).map(q=>q.id),['logarithm-base-change-ready-base-change-value-1-v1','logarithm-base-change-ready-base-change-product-1-v1']);
+ const proof=order('m1-direct-proof');
+ assert.equal(proof.warmup.length,0);
+ assert.ok(proof.practice.some(q=>q.id==='m1-direct-proof-integer-form-1-v1'));
  const trig=order('m3-trigonometric-limits');
  assert.deepEqual(trig.warmup.map(q=>q.id),['m3-trigonometric-limits-2-v1']);
  assert.equal(trig.practice[0].id,'m3-trigonometric-limits-1-v1');

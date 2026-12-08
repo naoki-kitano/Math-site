@@ -433,7 +433,7 @@ add("logarithmic-differentiation","対数を使う微分","底と指数がとも
  ex("指数の符号を残す",m`$y=x^{-x}$（$x>0$）を微分しなさい。`,m`$\log y=-x\log x$ とし、右辺全体の負号を残します。`,m`$\frac{y'}{y}=-(\log x+1)$。`,m`$y'=-x^{-x}(\log x+1)$（$x>0$）。`)
 ],[
  q(m`$x>0$ で $\log(x^x)$ を変形しなさい。`,m`$x\log x$`,m`対数では指数を係数に出せます。`,m`$\log(a^b)=b\log a$ を使います。`),
- q(m`正の関数 $y=y(x)$ に対し $(\log y)'$ は？`,m`$\frac{y'}{y}$`,m`合成関数として内側の微分を掛けます。`,m`$(\frac{1}{y})\cdot y'=\frac{y'}{y}$。`)
+ q(m`正で微分可能な関数 $y=y(x)$ に対し $(\log y)'$ は？`,m`$\frac{y'}{y}$`,m`合成関数として内側の微分を掛けます。`,m`$(\frac{1}{y})\cdot y'=\frac{y'}{y}$。`)
 ],[
  q(m`$y=x^{2x}$（$x>0$）を微分しなさい。`,m`$y'=2x^{2x}(\log x+1)$`,m`$\log y=2x\log x$ にします。`,m`$\frac{y'}{y}=2\log x+2$ より元の $y$ を掛けます。`),
  q(m`$y=x^{1-x}$（$x>0$）を微分しなさい。`,m`$y'=x^{1-x}(-\log x+\frac{1}{x}-1)$`,m`$(1-x)\log x$ を積の微分で扱います。`,m`$\frac{y'}{y}=-\log x+\frac{1-x}{x}=-\log x+\frac{1}{x}-1$。`)

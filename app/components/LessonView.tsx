@@ -21,11 +21,13 @@ import Link from "./SiteLink";
 import { exercises, lessons, type Lesson } from "../content/lessons";
 import { chapters, subjectForChapter,subjectPath } from "../content/chapters";
 import {lessonQuestionOrder} from "../content/lesson-question-order";
+import {operationAnchor} from "../lib/lesson-operation";
 import {guidedForExample,practiceForGroup} from "../lib/lesson-layout";
 import {distinctSteps} from "../lib/step-heading";
 import { Formula, MathText } from "./MathText";
 import { Practice } from "./Practice";
 import BasicReader from "./BasicReader";
+import SubjectOperation, {preloadOperation} from "./SubjectOperation";
 import LearningStepControls from "./LearningStepControls";
 import ExampleSteps from "./ExampleSteps";
 import UnitCircleExplorer from "./UnitCircleExplorer";
@@ -55,9 +57,10 @@ function PointGraph() {
   </svg><div><Formula tex="y=x^2+1" display/><div className="graph-controls"><button aria-pressed={point==="on"} onClick={()=>setPoint("on")}><MathText text="$(2,5)$"/></button><button aria-pressed={point==="off"} onClick={()=>setPoint("off")}><MathText text="$(2,4)$"/></button></div><div aria-live="polite"><Formula tex={point==="on"?"5=2^2+1":"4\\ne2^2+1"} display/><p>{point==="on"?"点の縦の座標と一致します。この点はグラフ上にあります。":"点の縦の座標と一致しません。この点はグラフ上にありません。"}</p></div></div></div></div>;
 }
 type LessonTask={id:string;label:string;hash:string};
-export default function LessonView({lesson}:{lesson:Lesson}) {
+export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;hasOperation?:boolean}) {
   const subject=subjectForChapter(lesson.chapter),start=lessonStarts[lesson.slug],hasFormula=Object.hasOwn(formulaCorrespondence,lesson.slug);
   const collectFormulaNotes=hasFormula;
+  const operationTask:LessonTask={id:"operation",label:"図で確かめる",hash:operationAnchor};
   const mathBCheckpoint=subject==="数学B"&&lesson.section==="章末確認"&&lesson.examples.length>0;
   const basicsEntry=mathBCheckpoint?"example-0":"basics";
   const hasPacedVisual=["jr-linear-equation","mc-vector-sum","mc-complex-rotation","rational","trig-unit-circle","trig-angle-change","m1-parabola-translation","m1-linear-inequalities","m1-interval-extrema","m1-quadratic-inequality"].includes(lesson.slug);
@@ -86,8 +89,10 @@ export default function LessonView({lesson}:{lesson:Lesson}) {
   if(hasPrep)tasks.push({id:"prepare",label:"必要な基礎",hash:"ready"});
   if(hasWarmup)tasks.push({id:"warmup",label:"計算・用語のウォームアップ",hash:"warmup"});
   if(!mathBCheckpoint)tasks.push({id:"basics",label:"基本の説明",hash:"basics"});
+  if(hasOperation&&!mathBCheckpoint)tasks.push(operationTask);
   lesson.examples.forEach((_,i)=>{
     tasks.push({id:`example-${i}`,label:lesson.examples.length>1?`例題 ${i+1}`:"例題",hash:i===0?"first-example":`example-${i+1}`});
+    if(i===0&&mathBCheckpoint&&hasOperation)tasks.push(operationTask);
     if(lesson.guidedAfterExamples&&guided(i).length)tasks.push({id:`guided-${i}`,label:"一緒に解く",hash:i===0?"guided":`guided-${i+1}`});
   });
   if(!lesson.guidedAfterExamples&&list("guided").length)tasks.push({id:"guided-all",label:"一緒に解く",hash:"guided"});
@@ -95,6 +100,9 @@ export default function LessonView({lesson}:{lesson:Lesson}) {
   tasks.push({id:"help",label:"復習",hash:"help"});
   const initial=tasks[0].id;
   const [task,setTask]=useState(initial),[visited,setVisited]=useState<Set<string>>(()=>new Set([initial]));
+  useEffect(()=>{
+    if(hasOperation && (task==="basics" || (mathBCheckpoint && task==="example-0"))) preloadOperation(subject);
+  },[hasOperation,task,mathBCheckpoint,subject]);
   const [lastTask,setLastTask]=useState<string|null>(null);
   const chapterLessons=lessons.filter(l=>l.chapter===lesson.chapter),position=chapterLessons.findIndex(l=>l.slug===lesson.slug);
   const previous=chapterLessons[position-1],next=chapterLessons[position+1];
@@ -111,7 +119,7 @@ export default function LessonView({lesson}:{lesson:Lesson}) {
       let hash="";try{hash=decodeURIComponent(window.location.hash.slice(1));}catch{/* Invalid fragments fall back to the first task. */}
       let id=tasks.find(t=>t.hash===hash)?.id;
       if(hash==="ready")id=hasPrep?"prepare":hasWarmup?"warmup":basicsEntry;
-      if(hash==="basics"||(hash==="warmup"&&!hasWarmup))id=basicsEntry;
+      if(hash==="basics"||(hash===operationAnchor&&!hasOperation)||(hash==="warmup"&&!hasWarmup))id=basicsEntry;
       if(hash==="examples")id="example-0";
       if(hash==="guided")id=tasks.find(t=>t.id.startsWith("guided"))?.id;
       if(hash==="practice-extra"&&hasExtra)id="practice-extra";
@@ -155,9 +163,9 @@ export default function LessonView({lesson}:{lesson:Lesson}) {
     {show("return")&&<div className="task-pane" data-task-pane="return" hidden={task!=="return"}><ReturnQuestion slug={lesson.slug}/></div>}
     {show("target")&&<div className="task-pane" data-task-pane="target" hidden={task!=="target"}><TargetedReview slug={lesson.slug}/></div>}
     {hasPrep&&show("prepare")&&<section className="block task-pane" id="ready" data-task-pane="prepare" hidden={task!=="prepare"}><Preparation slug={lesson.slug} onComplete={()=>go(afterPrep)} onProgressChange={value=>reportProgress("prepare",value)}/></section>}
-    {hasWarmup&&show("warmup")&&<section className="block task-pane" id="warmup" data-task-pane="warmup" hidden={task!=="warmup"}><h2>計算・用語のウォームアップ</h2><Practice label="ウォームアップ" items={warmup.map(exercise=>({exercise}))} onComplete={()=>go("basics")} onBack={flowFor("warmup").onBack} onProgressChange={flowFor("warmup").onProgressChange}/></section>}
+    {hasWarmup&&show("warmup")&&<section className="block task-pane" id="warmup" data-task-pane="warmup" hidden={task!=="warmup"}><h2>計算・用語のウォームアップ</h2><Practice label="ウォームアップ" items={warmup.map(exercise=>({exercise}))} onComplete={()=>go(basicsEntry)} onBack={flowFor("warmup").onBack} onProgressChange={flowFor("warmup").onProgressChange}/></section>}
     {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" hidden={task!=="basics"}>
-      {!hasFormula&&!hasPacedVisual&&<h2>{lesson.basicsTitle??(lesson.slug==="rational"?"約分できるのは、共通の因数":"点の座標を、式に入れてみる")}</h2>}
+      {!hasFormula&&!hasPacedVisual&&<h2>{lesson.basicsTitle??lesson.title}</h2>}
       {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
       {lesson.slug==="trig-unit-circle"&&<UnitCircleCoordinates {...basicsFlow}/>}{lesson.slug==="trig-angle-change"&&<UnitCircleExplorer {...basicsFlow}/>}{lesson.slug==="m1-parabola-translation"&&<ParabolaExplorer {...basicsFlow}/>}
       {!((subject==="数学A"||subject==="数学B")&&hasFormula)&&<ConceptExplorer slug={lesson.slug} {...basicsFlow}/>}{!hasFormula&&<VisualLessonExplorer slug={lesson.slug} {...(hasPacedVisual?basicsFlow:{})}/>}{hasFormula&&<FormulaCorrespondence key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
@@ -170,6 +178,9 @@ export default function LessonView({lesson}:{lesson:Lesson}) {
         <LessonTables slug={lesson.slug}/>
       </details>):start&&<>{!hasFormula&&!hasPacedVisual&&<p className="start-check"><MathText text={start.check}/></p>}<details className="supplement original-explanation"><summary>定義・公式とその根拠を読む</summary>{lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}<p><MathText text={lesson.rule}/></p></details></>}
       {lesson.slug==="points"&&<PointGraph/>}{!collectFormulaNotes&&subject!=="数学B"&&<LessonTables slug={lesson.slug} folded/>}
+    </section>}
+    {hasOperation&&show("operation")&&<section className="block task-pane" id={operationAnchor} data-task-pane="operation" hidden={task!=="operation"}>
+      <SubjectOperation key={lesson.slug} slug={lesson.slug} subject={subject} {...flowFor("operation")}/>
     </section>}
     {lesson.examples.map((e,i)=>{
       const visualSteps=subject==="数学B"?mathBExampleVisualSteps(lesson.slug,i):functionVisualSteps(lesson.slug,i);

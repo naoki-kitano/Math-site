@@ -1,0 +1,468 @@
+import {
+  amber,
+  blue,
+  Dot,
+  lightAmber,
+  lightBlue,
+  line,
+  MathLabel,
+  m,
+  mix,
+  point,
+  Polygon,
+  scene,
+  Segment,
+} from "./drawing";
+import type { Point } from "./drawing";
+
+const rad = (deg: number) => (deg * Math.PI) / 180;
+function polar(origin: Point, r: number, angle: number): Point {
+  return [
+    origin[0] + r * Math.cos(rad(angle)),
+    origin[1] - r * Math.sin(rad(angle)),
+  ];
+}
+function arc(
+  origin: Point,
+  radius: number,
+  from: number,
+  to: number,
+  color = amber,
+) {
+  const path = Array.from({ length: 41 }, (_, i) =>
+    polar(origin, radius, mix(from, to, i / 40)).join(","),
+  ).join(" ");
+  return (
+    <polyline points={path} fill="none" stroke={color} strokeWidth="2.4" />
+  );
+}
+function rightAngle(x: number, y: number, size = 7) {
+  return (
+    <path d={`M${x - size} ${y}v${-size}h${size}`} fill="none" stroke={line} />
+  );
+}
+function rightTriangle(t: number, mode: "role" | "similar" | "unknown") {
+  const factor = mode === "role" ? 1 : mix(0.58, 1, t),
+    x = 65,
+    y = 138,
+    u = 29 * factor;
+  const a: Point = [x, y],
+    b: Point = [x + 4 * u, y],
+    c: Point = [b[0], y - 3 * u];
+  const marker = point(a, c, t);
+  return (
+    <>
+      <Polygon points={[a, b, c]} />
+      {rightAngle(...b)}
+      <MathLabel
+        p={[x + 2 * u, y + 15]}
+        tex={mode === "role" || t === 1 ? "4" : "4k"}
+      />
+      <MathLabel
+        p={[b[0] + 19, y - 1.5 * u]}
+        tex={mode === "role" || t === 1 ? "3" : "3k"}
+      />
+      <MathLabel
+        p={[x + 2 * u - 8, y - 1.5 * u - 13]}
+        tex={mode === "role" || t === 1 ? "5" : "5k"}
+      />
+      {mode === "role" ? (
+        <>
+          <Dot p={marker} color={amber} />
+          <Segment
+            a={t < 0.5 ? b : a}
+            b={t < 0.5 ? c : b}
+            color={amber}
+            width={4}
+          />
+        </>
+      ) : (
+        <>
+          {arc(a, 17, 0, (Math.atan(0.75) * 180) / Math.PI)}
+          <Dot p={c} color={amber} />
+        </>
+      )}
+    </>
+  );
+}
+function altitude(
+  t: number,
+  mode: "equilateral" | "area" | "sine" | "measure",
+) {
+  const a: Point = [55, 132],
+    b: Point = [mode === "equilateral" ? 187 : 241, 132];
+  const c: Point =
+    mode === "equilateral"
+      ? [121, 132 - 66 * Math.sqrt(3)]
+      : mode === "measure"
+        ? [238, 30]
+        : [124, 35];
+  const foot: Point = [c[0], a[1]],
+    probe = point(c, foot, t);
+  return (
+    <>
+      <Polygon points={[a, b, c]} />
+      {mode === "measure" && (
+        <Segment a={[c[0], 143]} b={[c[0], 20]} color={line} />
+      )}
+      <Segment a={c} b={probe} color={amber} width={3} />
+      <Dot p={probe} color={amber} />
+      {t > 0.96 && rightAngle(foot[0], foot[1])}
+      {mode === "equilateral" ? (
+        <>
+          <MathLabel p={[87, 65]} tex="2" />
+          <MathLabel p={[88, 148]} tex="1" />
+          <MathLabel p={[154, 148]} tex="1" />
+          {t === 1 && <MathLabel p={[139, 81]} tex={m`\sqrt3`} />}
+        </>
+      ) : (
+        <>
+          <MathLabel p={[47, 147]} tex="A" width={21} />
+          <MathLabel p={[247, 147]} tex="B" width={24} />
+          <MathLabel p={[c[0] + 2, c[1] - 16]} tex="C" width={23} />
+          {t === 1 && (
+            <MathLabel p={[foot[0] + 16, (a[1] + c[1]) / 2]} tex="h" />
+          )}
+        </>
+      )}
+      {mode === "sine" && (
+        <>
+          {arc(
+            a,
+            16,
+            0,
+            (Math.atan2(a[1] - c[1], c[0] - a[0]) * 180) / Math.PI,
+          )}
+          {arc(
+            b,
+            17,
+            (Math.atan2(b[1] - c[1], c[0] - b[0]) * 180) / Math.PI,
+            180,
+          )}
+        </>
+      )}
+    </>
+  );
+}
+function circleAngle(t: number, mode: "coordinate" | "identity" | "mirror") {
+  const origin: Point = [158, 126],
+    radius = 92;
+  const angle =
+    mode === "coordinate"
+      ? mix(45, 120, t)
+      : mode === "mirror"
+        ? mix(35, 145, t)
+        : 120;
+  const p = polar(origin, radius, angle),
+    foot: Point = [p[0], origin[1]];
+  return (
+    <>
+      {arc(origin, radius, 0, 180, blue)}
+      <Segment a={[42, 126]} b={[281, 126]} color={line} />
+      <Segment a={[158, 141]} b={[158, 13]} color={line} />
+      <MathLabel p={[292, 126]} tex="x" width={22} />
+      <MathLabel p={[147, 12]} tex="y" width={22} />
+      <MathLabel p={[167, 143]} tex="0" width={22} />
+      {mode === "mirror" && (
+        <>
+          <Segment
+            a={polar(origin, radius, 35)}
+            b={polar(origin, radius, 145)}
+            dash
+            color={amber}
+          />
+          <Dot p={polar(origin, radius, 35)} open color={amber} />
+        </>
+      )}
+      <Segment a={origin} b={p} />
+      <Segment
+        a={p}
+        b={mode === "identity" ? point(p, foot, t) : foot}
+        color={amber}
+        dash
+      />
+      {mode === "identity" && (
+        <Segment a={foot} b={point(foot, origin, t)} color={amber} width={3} />
+      )}
+      {mode === "coordinate" && (
+        <Segment a={p} b={[origin[0], p[1]]} dash color={amber} />
+      )}
+      <Dot p={p} />
+    </>
+  );
+}
+function chord(t: number) {
+  const o: Point = [161, 81],
+    r = 64,
+    b = polar(o, r, 150),
+    c = polar(o, r, 30),
+    a = polar(o, r, mix(240, 330, t));
+  return (
+    <>
+      <circle
+        cx={o[0]}
+        cy={o[1]}
+        r={r}
+        stroke={line}
+        fill="none"
+        strokeWidth="1.5"
+      />
+      <Polygon points={[a, b, c]} fill="none" />
+      <Segment a={b} b={c} color={amber} width={4} />
+      <Dot p={o} color={line} r={2.8} />
+      <Dot p={a} />
+      <MathLabel p={[b[0] - 16, b[1] - 4]} tex="B" width={24} />
+      <MathLabel p={[c[0] + 16, c[1] - 4]} tex="C" width={24} />
+      <MathLabel
+        p={[a[0] + (t > 0.5 ? 13 : -12), a[1] + 12]}
+        tex="A"
+        width={24}
+      />
+      {t === 1 && <MathLabel p={[147, 101]} tex="2R" />}
+    </>
+  );
+}
+function hinge(t: number, angleTarget: boolean) {
+  const a: Point = [124, 136],
+    b: Point = [224, 136];
+  const end = angleTarget ? (Math.acos(1 / 9) * 180) / Math.PI : 110,
+    theta = mix(38, end, t);
+  const c = polar(a, 100, theta);
+  return (
+    <>
+      <Polygon points={[a, b, c]} fill="none" />
+      <Segment a={b} b={c} color={amber} width={3} />
+      {arc(a, 22, 0, theta)}
+      <MathLabel p={[174, 151]} tex="3" />
+      <MathLabel
+        p={[mix(a[0], c[0], 0.5) - 13, mix(a[1], c[1], 0.5) - 3]}
+        tex="3"
+      />
+      {angleTarget && t === 1 && (
+        <MathLabel
+          p={[mix(b[0], c[0], 0.5) + 14, mix(b[1], c[1], 0.5) - 4]}
+          tex="4"
+        />
+      )}
+    </>
+  );
+}
+function swing(t: number) {
+  const a: Point = [41, 129],
+    scale = 106,
+    c = polar(a, scale * Math.sqrt(2), 30);
+  // BC=1, AC=sqrt(2) and A=30°. At both ends of the swing B is on the base ray.
+  const tip = polar(c, scale, mix(-135, -45, t));
+  return (
+    <>
+      <Segment a={a} b={[300, 129]} color={line} />
+      <Segment a={a} b={c} />
+      {arc(a, 25, 0, 30)}
+      {arc(c, scale, -135, -45, line)}
+      <Segment a={c} b={tip} color={amber} width={3} />
+      <Dot p={tip} color={amber} />
+      <MathLabel p={[84, 145]} tex={m`30^\circ`} />
+      <MathLabel p={[86, 82]} tex={m`\sqrt2`} />
+      <MathLabel p={[c[0] + 35, c[1] - 2]} tex="1" />
+      <Dot p={polar(c, scale, -135)} open={t !== 0} />
+      <Dot p={polar(c, scale, -45)} open={t !== 1} />
+    </>
+  );
+}
+function space(t: number) {
+  // Three coordinates use the same scale on the face-on cross section.
+  const origin: Point = [76, 140],
+    v1: Point = [98, 0],
+    v2: Point = [50, -25],
+    vertical = 76;
+  const base: Point[] = [
+    origin,
+    [origin[0] + v1[0], origin[1]],
+    [origin[0] + v1[0] + v2[0], origin[1] + v2[1]],
+    [origin[0] + v2[0], origin[1] + v2[1]],
+  ];
+  const top = base.map(([x, y]): Point => [x, y - vertical]);
+  const a = point(base[0], [93, 140], t),
+    c = point(base[2], [143, 140], t),
+    g = point(top[2], [143, 20], t);
+  return (
+    <>
+      <g opacity={1 - t}>
+        {base.map((p, i) => (
+          <g key={i}>
+            <Segment a={p} b={base[(i + 1) % 4]} color={line} />
+            <Segment a={top[i]} b={top[(i + 1) % 4]} color={line} />
+            <Segment a={p} b={top[i]} color={line} />
+          </g>
+        ))}
+      </g>
+      <Polygon points={[a, c, g]} fill={lightBlue} />
+      <Segment a={a} b={c} color={amber} width={3} />
+      <MathLabel p={[a[0] - 14, a[1]]} tex="A" width={22} />
+      <MathLabel p={[c[0] + 12, c[1] + 10]} tex="C" width={22} />
+      <MathLabel p={[g[0] + 14, g[1]]} tex="G" width={22} />
+      <g opacity={t}>
+        <MathLabel p={[118, 153]} tex="5" />
+        <MathLabel p={[164, 79]} tex="12" />
+        {rightAngle(...c)}
+      </g>
+    </>
+  );
+}
+function measure(t: number) {
+  const a: Point = [35, 135],
+    b: Point = [252, 135],
+    c: Point = [252, 31];
+  const ray = point(a, c, t);
+  return (
+    <>
+      <Segment a={[20, 135]} b={[287, 135]} color={line} />
+      <rect
+        x="252"
+        y="31"
+        width="17"
+        height="104"
+        fill={lightAmber}
+        stroke={amber}
+      />
+      <Segment a={a} b={b} width={3} />
+      <Segment a={a} b={ray} color={blue} />
+      <Dot p={ray} />
+      {arc(a, 30, 0, (Math.atan2(104, 217) * 180) / Math.PI)}
+      {rightAngle(...b)}
+      <MathLabel p={[147, 150]} tex="d" />
+      <MathLabel p={[280, 78]} tex="h" />
+      <MathLabel p={[78, 124]} tex={m`\theta`} width={27} />
+    </>
+  );
+}
+export const trigonometryOperations = {
+  "m1-right-triangle": scene(
+    "見る角をもう一方に移す",
+    [
+      m`直角三角形の辺の長さは $3,4,5$。左の鋭角から見ると、長さ $3$ の辺が向かいです。`,
+      m`もう一方の鋭角から見ると、向かいは長さ $4$ の辺に替わります。斜辺はいつも直角の向かいです。`,
+    ],
+    (t) => rightTriangle(t, "role"),
+  ),
+  "m1-trig-meaning": scene(
+    "角を保ったまま三辺を伸ばす",
+    [
+      m`三辺が $3k,4k,5k$ の相似な直角三角形を拡大します。$k>0$ です。`,
+      m`三辺が同じ倍率で伸びるので、左下の角の正弦 $\dfrac{3k}{5k}=\dfrac35$ は一定です。`,
+    ],
+    (t) => rightTriangle(t, "similar"),
+  ),
+  "m1-special-angles": scene(
+    "正三角形に垂線を下ろす",
+    [
+      m`一辺 $2$ の正三角形で、頂点から底辺の中点へ線を引きます。`,
+      m`底辺の半分は $1$、高さは $\sqrt{2^2-1^2}=\sqrt3$。半分の直角三角形から三角比を読めます。`,
+    ],
+    (t) => altitude(t, "equilateral"),
+  ),
+  "m1-trig-sides-angles": scene(
+    "斜辺の長さまで相似に拡大する",
+    [
+      m`左下の角の正弦が $\dfrac35$ の直角三角形。斜辺の長さを $5$ に合わせます。`,
+      m`斜辺が $5$ に届くと、向かいの辺は $5\times\dfrac35=3$。角を保つので同じ比が使えます。`,
+    ],
+    (t) => rightTriangle(t, "unknown"),
+  ),
+  "m1-trig-coordinates": scene(
+    "半円上の点を鈍角側へ回す",
+    [
+      m`単位円で正の横軸からの角を $45^\circ$ から $120^\circ$ へ広げます。`,
+      m`点は縦軸の左、横軸の上です。横座標の $\cos120^\circ$ は負、縦座標の $\sin120^\circ$ は正です。`,
+    ],
+    (t) => circleAngle(t, "coordinate"),
+  ),
+  "m1-trig-relations": scene(
+    "半径と二つの座標で三角形を作る",
+    [
+      m`単位円上の点から横軸へ垂線を下ろします。半径は $1$ です。`,
+      m`直角をはさむ辺の長さは座標の絶対値。三平方の定理から $\cos^2\theta+\sin^2\theta=1$ です。`,
+    ],
+    (t) => circleAngle(t, "identity"),
+  ),
+  "m1-equal-sines": scene(
+    "同じ高さのもう一つの点を探す",
+    [
+      m`単位半円で $35^\circ$ の点と同じ高さになる点を、反対側で探します。`,
+      m`縦軸について対称な $145^\circ$ の点で再び重なります。二点の縦座標、つまり正弦は等しくなります。`,
+    ],
+    (t) => circleAngle(t, "mirror"),
+  ),
+  "m1-sine-law": scene(
+    "一本の高さを両側から測る",
+    [
+      m`三角形 $ABC$ で、$C$ から $AB$ に垂線を下ろします。`,
+      m`同じ高さが $AC\sin A$ と $BC\sin B$ の二通りで表せます。辺と向かいの角を組にする理由です。`,
+    ],
+    (t) => altitude(t, "sine"),
+  ),
+  "m1-sine-circumcircle": scene(
+    "弦を保ち、斜辺を直径にする",
+    [
+      m`円の弦 $BC$ を固定し、同じ弧上で頂点 $A$ を動かします。円周角 $A$ は一定です。`,
+      m`$AB$ が直径になったとき角 $C$ は直角。半径を $R$ とすると $BC=2R\sin A$ です。`,
+    ],
+    chord,
+  ),
+  "m1-cosine-law-side": scene(
+    "二辺の長さを保って角を開く",
+    [
+      m`長さ $3,3$ の二辺を固定し、間の角 $A$ を広げます。`,
+      m`向かいの辺 $a$ は伸びます。余弦定理 $a^2=18-18\cos A$ も、余弦が減るとこの辺が長くなることを表します。`,
+    ],
+    (t) => hinge(t, false),
+  ),
+  "m1-cosine-law-angle": scene(
+    "三辺がそろう開きを探す",
+    [
+      m`長さ $3,3$ の二辺を開き、向かいが $4$ になるところを探します。`,
+      m`三辺がそろうと角 $A$ が決まります。$4^2=3^2+3^2-2\cdot3\cdot3\cos A$ から $\cos A=\dfrac19$ です。`,
+    ],
+    (t) => hinge(t, true),
+  ),
+  "m1-triangle-choice": scene(
+    "同じ辺が底辺に届く二か所",
+    [
+      m`$A=30^\circ,\ AC=\sqrt2,\ BC=1$。$C$ を中心に長さ $1$ の辺を振ります。`,
+      m`底辺の半直線には二か所で届きます。二辺と、その間にない角を決めても、三角形が二通りできる例です。`,
+    ],
+    swing,
+  ),
+  "m1-triangle-area": scene(
+    "底辺に垂直な高さを取り出す",
+    [
+      m`$AB$ を底辺として、$C$ から垂線を下ろします。`,
+      m`高さ $h=AC\sin A$ を使うと、面積は $\dfrac12 AB\cdot AC\sin A$。二辺の間の角を使います。`,
+    ],
+    (t) => altitude(t, "area"),
+  ),
+  "m1-measurement": scene(
+    "見上げる線から直角三角形を取り出す",
+    [
+      m`水平な地面と同じ高さの観測点から、距離 $d$ だけ離れた建物の頂上を見ます。`,
+      m`視線と水平線の角が $\theta$ なら、向かいの高さ $h$ は $d\tan\theta$ です。`,
+    ],
+    measure,
+  ),
+  "m1-space-triangles": scene(
+    "対角線を含む断面を正面から見る",
+    [
+      m`底面が $3\times4$、高さが $12$ の直方体です。底面の対角線 $AC=5$ と縦の辺 $CG$ を含む断面を取り出します。`,
+      m`直角三角形 $ACG$ の二辺は $5,12$。空間の対角線 $AG=\sqrt{5^2+12^2}=13$ です。`,
+    ],
+    space,
+  ),
+  "m1-trigonometry-check": scene(
+    "二辺と間の角から面積を作る",
+    [
+      m`三角形で $AB,AC$ と間の角 $A$ が分かっています。底辺 $AB$ に必要な高さを作ります。`,
+      m`$AC$ の垂直方向の長さは $AC\sin A$。三辺を全て求める前に、底辺と高さで面積が決まります。`,
+    ],
+    (t) => altitude(t, "area"),
+  ),
+};

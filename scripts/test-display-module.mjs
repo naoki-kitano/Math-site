@@ -17,3 +17,4 @@ function compile(file){
  cache.set(file.href,result);return result;
 }
 export const loadDisplay=async name=>import(compile(new URL('../app/components/'+name+'.tsx',import.meta.url)));
+export const loadOperations = async () => import(compile(new URL('../app/content/lesson-operations.ts', import.meta.url)));

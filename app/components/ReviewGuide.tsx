@@ -10,14 +10,15 @@ import {MathText,Formula} from "./MathText";
 import Link from "./SiteLink";
 import ExerciseAnswerDiagram from "./ExerciseAnswerDiagram";
 
-export function CheckCard({check,onResult,initialResult}:{check:ReviewCheck;onResult:(correct:boolean,choice:number|null)=>void;initialResult?:{choice:number|null}}){
+export function CheckCard({check,onResult,initialResult,advance}:{check:ReviewCheck;onResult:(correct:boolean,choice:number|null)=>void;initialResult?:{choice:number|null};advance?:{label:string;run:()=>void}}){
  const [choice,setChoice]=useState<number|null>(initialResult?.choice??null),[done,setDone]=useState(!!initialResult);
  const id=useId();
- return <div className="review-check">
+ const answer=(selected:number|null)=>{setChoice(selected);setDone(true);onResult(selected===check.correct,selected);};
+ return <div className="review-check" data-check-id={check.id}>
   <p id={id}><MathText text={check.prompt}/></p>
-  <div className="options" role="group" aria-labelledby={id}>{check.options.map((o,i)=><button className={"option"+(choice===i?" chosen":"")+(done?(i===check.correct?" correct-option":choice===i?" not-correct":""):"")} key={i} disabled={done} aria-pressed={choice===i} onClick={()=>setChoice(i)}><MathText text={o}/>{done&&i===check.correct&&<span className="option-note">正しい答え</span>}{done&&choice===i&&i!==check.correct&&<span className="option-note">選んだ答えを見直そう</span>}</button>)}</div>
-  {!done&&<div className="actions"><button className="button" disabled={choice===null} onClick={()=>{setDone(true);onResult(choice===check.correct,choice);}}>確かめる</button><button className="text-link" onClick={()=>{setChoice(null);setDone(true);onResult(false,null);}}>まだ分からない</button></div>}
-  {done&&<div className="note" role="status"><strong>{choice===check.correct?"この確認はできました":"ここから確かめよう"}</strong><p><MathText text={check.explanation}/></p></div>}
+  <div className="options" role="group" aria-labelledby={id}>{check.options.map((o,i)=>advance&&done&&i!==choice&&i!==check.correct?null:<button className={"option"+(choice===i?" chosen":"")+(done?(i===check.correct?" correct-option":choice===i?" not-correct":""):"")} key={i} disabled={done} aria-pressed={choice===i} onClick={()=>setChoice(i)}><MathText text={o}/>{done&&i===check.correct&&<span className="option-note">正しい答え</span>}{done&&choice===i&&i!==check.correct&&<span className="option-note">選んだ答え</span>}</button>)}</div>
+  {advance?<div className="actions learning-step-controls"><button className="button step-next" onClick={done?advance.run:()=>answer(choice)}>{done?advance.label:choice===null?"解説を確かめる":"確かめる"}</button></div>:!done&&<div className="actions"><button className="button" disabled={choice===null} onClick={()=>answer(choice)}>確かめる</button><button className="text-link" onClick={()=>answer(null)}>まだ分からない</button></div>}
+  {done&&<div className="note" role="status">{!advance&&<strong>{choice===check.correct?"この確認はできました":"ここから確かめよう"}</strong>}<p><MathText text={check.explanation}/></p></div>}
  </div>;
 }
 export function RepairCard({repair}:{repair:Lesson["supplements"][number]}){
