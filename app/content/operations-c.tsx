@@ -732,29 +732,27 @@ function traceCurve(t: number, kind: "eliminate" | "polar" | "range") {
 }
 function representation(t: number, kind: "bars" | "table" | "route" | "links") {
   if (kind === "bars") {
-    const values = [6, 15, 9],
-      targets = [2, 0, 1],
-      labels = ["座席", "蔵書", "時間"];
+    // Taller bars stay behind shorter ones when their paths cross.
+    const bars = [
+      { label: "蔵書", count: 15, from: 1, to: 0, fill: teal },
+      { label: "時間", count: 9, from: 2, to: 1, fill: pale },
+      { label: "座席", count: 6, from: 0, to: 2, fill: "white" },
+    ].map(bar => ({ ...bar, x: 60 + 97 * mix(bar.from, bar.to, t) }));
+    const headingOpacity = clamp(1 - 6 * t) + clamp(6 * t - 5);
     return (
       <>
-        {values.map((n, i) => {
-          const x = 60 + 97 * mix(i, targets[i], t);
-          return (
-            <g key={n}>
-              <rect
-                x={x - 18}
-                y={126 - 5 * n}
-                width={36}
-                height={5 * n}
-                fill={i === 1 ? teal : pale}
-                stroke={teal}
-              />
-              <Label at={[x, 112 - 5 * n]} text={"$" + n + "$"} />
-              <Label at={[x, 143]} text={labels[i]} />
-            </g>
-          );
-        })}
+        {bars.map(({ count, fill, x }) => (
+          <rect key={count} x={x - 18} y={126 - 5 * count} width={36}
+            height={5 * count} fill={fill} stroke={teal} />
+        ))}
         <Line a={[23, 127]} b={[292, 127]} />
+        {bars.map(({ count, label, x }) => (
+          <g key={label}>
+            <rect x={x - 10} y={100 - 5 * count} width={20} height={19} rx={3} fill="white" />
+            <Label at={[x, 112 - 5 * count]} text={`$${count}$`} />
+            {headingOpacity > 0 && <g opacity={headingOpacity}><Label at={[x, 143]} text={label} /></g>}
+          </g>
+        ))}
       </>
     );
   }

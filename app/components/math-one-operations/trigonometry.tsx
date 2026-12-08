@@ -8,6 +8,7 @@ import {
   MathLabel,
   m,
   mix,
+  phase,
   point,
   Polygon,
   scene,
@@ -322,9 +323,10 @@ function space(t: number) {
   return (
     <>
       <g opacity={1 - t}>
-        <MathLabel p={[122, 152]} tex="3" width={20} />
-        <MathLabel p={[207, 138]} tex="4" width={20} />
-        <MathLabel p={[241, 72]} tex="12" width={28} />
+        <g opacity={1 - phase(t / 0.23)}>
+          <MathLabel p={[122, 152]} tex="3" width={20} />
+          <MathLabel p={[207, 138]} tex="4" width={20} />
+        </g>
         {base.map((p, i) => (
           <g key={i}>
             <Segment a={p} b={base[(i + 1) % 4]} color={line} />
@@ -338,10 +340,12 @@ function space(t: number) {
       <MathLabel p={[a[0] - 14, a[1]]} tex="A" width={22} />
       <MathLabel p={[c[0] + 12, c[1] + 10]} tex="C" width={22} />
       <MathLabel p={[g[0] + 14, g[1]]} tex="G" width={22} />
+      <MathLabel p={[(c[0] + g[0]) / 2 + 18, (c[1] + g[1]) / 2]} tex="12" width={28} />
+      <g opacity={phase((t - 0.5) / 0.45)}>
+        <MathLabel p={[(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 14]} tex="5" width={22} />
+      </g>
       {t === 1 && (
         <>
-          <MathLabel p={[118, 153]} tex="5" />
-          <MathLabel p={[164, 79]} tex="12" />
           {rightAngle(...c)}
           <MathLabel p={[101, 75]} tex="13" width={29} />
         </>

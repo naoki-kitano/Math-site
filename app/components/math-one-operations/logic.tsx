@@ -11,6 +11,7 @@ import {
   mix,
   m,
   NumberLine,
+  phase,
   point,
   scene,
   Segment,
@@ -51,13 +52,13 @@ function setSieve(t: number) {
       <MathLabel p={[x(4), 95]} tex="B" color={amber} width={25} />
       <path d={`M${x(3)-13} 76v7H${x(5)+13}v-7`} fill="none" stroke={amber} strokeWidth="1.8" />
       {numbers.map((n) => (
-        <g key={n} opacity={n === 3 ? 1 : 1 - 0.55 * t}>
+        <g key={n} opacity={n === 3 ? phase((t - 0.45) / 0.2) : 1 - 0.55 * t}>
           <Card p={[x(n), 60]} value={String(n)} width={31} />
         </g>
       ))}
       <rect x="79" y="110" width="162" height="44" rx="7" fill="#f5fafa" stroke={blue} />
       <MathLabel p={[112, 132]} tex={m`A\cap B`} width={58} />
-      {t > 0 && <Card p={point([x(3), 60], [173, 132], t)} value="3" width={31} />}
+      <Card p={point([x(3), 60], [173, 132], t)} value="3" width={31} />
     </>
   );
 }

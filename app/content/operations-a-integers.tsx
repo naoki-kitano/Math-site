@@ -98,13 +98,15 @@ export const integerOperations: OperationMap = {
         {label([41, 125], "\\times3", 50)}
         {[1, 2, 4].map((v, i) => {
           const x = 99 + 70 * i;
-          const p = between([x, 65], [x, 122], t);
+          const productY = mix(103, 122, t);
           return (
             <g key={i}>
               {label([x, 31], "2^" + i)}
               {tag([x, 69], String(v), teal)}
-              {line([x, 85], [x, mix(85, 105, t)], gray)}
-              <g opacity={clamp(t)}>{tag(p, String(3 * v), gold)}</g>
+              <g opacity={clamp(t)}>
+                {line([x, 84], [x, productY - 14], gray)}
+                {tag([x, productY], String(3 * v), gold)}
+              </g>
             </g>
           );
         })}

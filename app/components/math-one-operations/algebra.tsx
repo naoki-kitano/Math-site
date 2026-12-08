@@ -10,6 +10,7 @@ import {
   mix,
   m,
   NumberLine,
+  phase,
   point,
   scene,
   Segment,
@@ -149,49 +150,33 @@ function scope(t: number) {
   );
 }
 function opposingAreas(t: number) {
-  const a = 84,
-    b = 44;
+  // The negative cross term leaves below its row before passing the stationary −b².
+  const drop = phase(t / 0.23);
+  const slide = phase((t - 0.23) / 0.47);
+  const lift = phase((t - 0.7) / 0.25);
+  const tiles = [
+    { x: 40, y: 36, w: 84, h: 64, tex: "a^2", color: blue },
+    { x: mix(124, 215, t), y: mix(36, 46, t), w: mix(44, 65, t), h: mix(64, 31, t), tex: "ab", color: amber },
+    { x: mix(40, 215, slide), y: mix(mix(100, 133, drop), 86, lift), w: mix(84, 65, slide), h: mix(23, 31, lift), tex: "-ab", color: amber },
+    { x: 124, y: 100, w: 44, h: 23, tex: "-b^2", color: blue },
+  ];
   return (
     <>
       <g opacity={1 - t}>
         <MathLabel p={[82, 20]} tex="a" width={22} />
         <MathLabel p={[146, 20]} tex="b" width={22} />
-        <MathLabel p={[23, 80]} tex="a" width={22} />
-        <MathLabel p={[22, 133]} tex="-b" width={33} />
+        <MathLabel p={[23, 68]} tex="a" width={22} />
+        <MathLabel p={[22, 112]} tex="-b" width={33} />
       </g>
-      {[
-        [40, 38, a, a, "a^2", blue],
-        [124, 38, b, a, "ab", amber],
-        [40, 122, a, 22, "-ab", amber],
-        [124, 122, b, 22, "-b^2", blue],
-      ].map(([x, y, w, h, tex, c], i) => {
-        // These are signed products in a multiplication table; cell area does not encode a negative number.
-        const px = mix(Number(x), i === 1 || i === 2 ? 215 : Number(x), t),
-          py = mix(Number(y), i === 1 ? 49 : i === 2 ? 86 : Number(y), t);
-        return (
-          <g key={i}>
-            <rect
-              x={px}
-              y={py}
-              width={i === 1 || i === 2 ? mix(Number(w), 65, t) : Number(w)}
-              height={i === 1 || i === 2 ? mix(Number(h), 31, t) : Number(h)}
-              fill={c === blue ? lightBlue : lightAmber}
-              stroke={String(c)}
-            />
-            <MathLabel
-              p={[
-                px +
-                  (i === 1 || i === 2 ? mix(Number(w), 65, t) : Number(w)) / 2,
-                py +
-                  (i === 1 || i === 2 ? mix(Number(h), 31, t) : Number(h)) / 2,
-              ]}
-              tex={String(tex)}
-            />
-          </g>
-        );
-      })}
-      <g opacity={t}>
-        <MathLabel p={[247, 135]} tex="ab-ab=0" width={110} />
+      {tiles.map(({ x, y, w, h, tex, color }) => (
+        <g key={tex}>
+          <rect x={x} y={y} width={w} height={h}
+            fill={color === blue ? lightBlue : lightAmber} stroke={color} />
+          <MathLabel p={[x + w / 2, y + h / 2]} tex={tex} />
+        </g>
+      ))}
+      <g opacity={phase((t - 0.9) / 0.1)}>
+        <MathLabel p={[247, 142]} tex="ab-ab=0" width={110} />
       </g>
     </>
   );

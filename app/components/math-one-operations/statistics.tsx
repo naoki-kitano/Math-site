@@ -45,8 +45,8 @@ function histogram(t: number) {
       {[0, 5, 10, 15, 20, 25].map((n, i) => (
         <MathLabel key={n} p={[30 + 50 * i, 136]} tex={String(n)} width={24} />
       ))}
-      <g opacity={t}>
-        <Word p={[37, 39]}>人数</Word>
+      <g opacity={phase((t - 0.45) / 0.35)}>
+        <Word p={[20, 36]}>人数</Word>
         {[1, 2, 3].map((n) => <g key={n}>
           <Segment a={[25, 120 - 22 * n]} b={[30, 120 - 22 * n]} color={line} />
           <MathLabel p={[16, 120 - 22 * n]} tex={String(n)} width={21} />
