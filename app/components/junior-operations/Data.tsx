@@ -8,6 +8,7 @@ import {
   grid,
   indices,
   navy,
+  paleGold,
   paleTeal,
   paper,
   red,
@@ -32,7 +33,7 @@ export function Quartiles({ time }: { time: number }) {
               cx={x}
               cy={y}
               r={14}
-              fill={time > 1 && mid ? paleTeal : paper}
+              fill={time > 1 && mid ? (rank < 4 ? paleTeal : paleGold) : paper}
               stroke={time > 1 && mid ? color : axis}
               strokeWidth={time > 1 && mid ? 2.5 : 1.2}
             />
@@ -40,9 +41,9 @@ export function Quartiles({ time }: { time: number }) {
           </g>
         );
       })}
+      <path d="M13 103v7h138v-7M165 103v7h138v-7" stroke={axis} opacity={step(time)} />
       {time > 1 && (
         <g opacity={step(time, 1)}>
-          <path d="M13 103v7h138v-7M165 103v7h138v-7" stroke={axis} />
           <Label x={82} y={135} tex="Q_1=2.5" w={100} />
           <Label x={234} y={135} tex="Q_3=7.5" w={100} />
         </g>
@@ -100,16 +101,20 @@ export function TakeSample({ time }: { time: number }) {
   const sample = [1, 4, 7, 8, 12, 16, 19, 20, 26, 28];
   return (
     <Canvas label="中身を隠した集団から、無作為に選んだ十個の例を取り出して色を確かめる">
-      <rect x="10" y="13" width="166" height="133" rx="9" stroke={axis} />
+      <rect x="10" y="13" width="166" height="122" rx="9" stroke={axis} />
       <rect
         x="190"
         y="23"
         width="118"
-        height="113"
+        height="102"
         rx="9"
         stroke={teal}
         strokeDasharray="4 4"
       />
+      <g fill={navy} textAnchor="middle" fontSize="15">
+        <text x="93" y="155">{time === 0 ? "全体 30個" : time === 1 ? "残り 20個" : "残り"}</text>
+        <text x="249" y="155">{time === 1 ? "標本 10個" : "標本"}</text>
+      </g>
       {indices(30).map((i) => {
         const picked = sample.indexOf(i),
           startX = 30 + (i % 6) * 25,

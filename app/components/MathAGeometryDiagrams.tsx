@@ -19,6 +19,10 @@ export function GeometryDrawing({figure,className=""}:{figure:GeoFigure;classNam
   const p=figure.points[a],end=figure.points[b],dx=x(end[0])-x(p[0]),dy=y(end[1])-y(p[1]),len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=x(end[0]),py=y(end[1]);
   return <path key={"a"+i} d={`M${screen(px-8*ux-4*uy)} ${screen(py-8*uy+4*ux)} L${px} ${py} L${screen(px-8*ux+4*uy)} ${screen(py-8*uy-4*ux)}`} fill="none" stroke="#30485e" strokeWidth="1.5"/>;
  })}
+ {figure.measures?.map(([from,to,tex,dx,dy],i)=>{
+  const a=figure.points[from],b=figure.points[to],cx=x((a[0]+b[0])/2)+dx,cy=y((a[1]+b[1])/2)+dy;
+  return <foreignObject key={"m"+i} x={cx-33} y={cy-13} width="66" height="27"><div style={{fontSize:15,lineHeight:"24px",textAlign:"center"}}><MathText text={"$"+tex+"$"}/></div></foreignObject>;
+ })}
  {Object.entries(figure.points).map(([name,p])=>{const dx=p[0]-(xmin+xmax)/2,dy=p[1]-(ymin+ymax)/2;const offset=figure.labelOffsets?.[name]??(Math.abs(dx)>Math.abs(dy)?[dx>0?20:-20,0]:[0,dy>0?-22:22]);return <g key={name}><circle cx={x(p[0])} cy={y(p[1])} r="2.5" fill="#30485e"/>{figure.labels?.[name]!==""&&<foreignObject x={x(p[0])+offset[0]-28} y={y(p[1])+offset[1]-16} width="56" height="40"><div style={{fontSize:20,textAlign:"center",lineHeight:1.4}}><MathText text={"$"+(figure.labels?.[name]??name)+"$"}/></div></foreignObject>}</g>;})}
  </svg><figcaption><MathText text={figure.caption}/></figcaption></figure>;
 }

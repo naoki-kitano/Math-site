@@ -26,8 +26,7 @@ export function SignedSum({ time }: { time: number }) {
       <Arrow x1={x(3)} x2={x(n)} y={72} />
       <Segment x1={x(n)} x2={x(n)} y1={75} y2={94} dashed />
       <Dots x={x(n)} y={99} />
-      <Label x={x(3)} y={42} tex="3" />
-      {time === 1 && <Label x={x(-2)} y={42} tex="-2" />}
+      {time >= 1 && <Label x={(x(3) + x(n)) / 2} y={51} tex="-5" />}
     </Canvas>
   );
 }
@@ -118,6 +117,8 @@ export function ArrayAndTwo({ time }: { time: number }) {
           r={8}
         />
       ))}
+      <Label x={137} y={150} tex={first === 1 ? "9" : "3\\times3"} w={80} />
+      <Label x={between(241, 205, second)} y={150} tex="2" />
       {second > 0 && (
         <rect
           x="73"
@@ -167,6 +168,9 @@ export function Ratio({ time }: { time: number }) {
           </g>
         );
       })}
+      {separate > 0 && <g opacity={separate}>
+        <Label x={71} y={151} tex="6" /><Label x={217} y={151} tex="9" />
+      </g>}
     </Canvas>
   );
 }
@@ -234,6 +238,9 @@ export function Substitute({ time }: { time: number }) {
       <Arrow x1={x(0)} x2={x(a)} y={48} />
       <Arrow x1={x(a)} x2={x(a + b)} y={69} />
       {time > 2 && <Arrow x1={x(-6)} x2={x(a + b + c)} y={90} color={gold} />}
+      {time >= 1 && <Label x={x(-1.5)} y={30} tex="x" />}
+      {time >= 2 && <Label x={x(-4.5)} y={51} tex="x" />}
+      {time === 3 && <Label x={x(-4.5)} y={104} tex="+3" />}
       <Dots x={x(a + b + c)} y={116} />
     </Canvas>
   );
@@ -263,14 +270,11 @@ export function LikeTerms({ time }: { time: number }) {
 
 export function FactorBeads({ time }: { time: number }) {
   const join = step(time);
+  const beadX = (i: number) => between(i < 2 ? 39 + 43 * i : 169 + 43 * (i - 2), 59 + 50 * i, join);
   return (
     <Canvas label="二つの積にある文字の因数をつないで五つの因数を数える">
       {indices(5).map((i) => {
-        const x = between(
-          i < 2 ? 39 + 43 * i : 169 + 43 * (i - 2),
-          59 + 50 * i,
-          join,
-        );
+        const x = beadX(i);
         return (
           <g key={i}>
             <circle
@@ -283,11 +287,14 @@ export function FactorBeads({ time }: { time: number }) {
             />
             <Label x={x} y={80} tex="x" />
             {i < 4 && (
-              <Label x={x + (join ? 25 : 21)} y={80} tex={"\\cdot"} w={13} />
+              <Label x={(x + beadX(i + 1)) / 2} y={80} tex={"\\cdot"} w={13} />
             )}
           </g>
         );
       })}
+      <g opacity={1 - join}>
+        <Label x={60} y={45} tex="x^2" /><Label x={212} y={45} tex="x^3" />
+      </g>
       {join > 0 && (
         <g opacity={join}>
           <path
@@ -322,10 +329,14 @@ export function ProductArea({ time }: { time: number }) {
         fill={paleTeal}
         strokeWidth="2"
       />
-      <Label x={130.5} y={146} tex="x" />
-      <Label x={198} y={146} tex="2" />
-      <Label x={72} y={59.5} tex="x" />
-      <Label x={72} y={113.5} tex="1" />
+      <g opacity={1 - vertical}><Label x={157.5} y={146} tex="x+2" w={60} /></g>
+      <g opacity={vertical}>
+        <Label x={130.5} y={146} tex="x" /><Label x={198} y={146} tex="2" />
+      </g>
+      <g opacity={1 - horizontal}><Label x={59} y={73} tex="x+1" w={55} /></g>
+      <g opacity={horizontal}>
+        <Label x={72} y={59.5} tex="x" /><Label x={72} y={113.5} tex="1" />
+      </g>
       <Segment
         x1={splitX}
         x2={splitX}
@@ -390,6 +401,7 @@ export function FactorRows({
               y={15 + row * 35}
               w={21}
               h={21}
+              tex={row === 0 && col === 0 ? "1" : undefined}
               secondary
             />
           ))}

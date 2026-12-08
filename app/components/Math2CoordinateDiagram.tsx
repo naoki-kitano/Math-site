@@ -17,7 +17,7 @@ export default function Math2CoordinateDiagram({title,description,xRange,yRange,
  const curvePath=(f:(x:number)=>number,from:number,to:number)=>Array.from({length:201},(_,i)=>{const x=from+(to-from)*i/200;return `${i?'L':'M'}${X(x)},${Y(f(x))}`;}).join(' ');
  const cColor=(i:number)=>circles[i]?.color??(i===0?teal:ochre);
  const cName=(i:number)=>circles.length===1?'C':`C_{${i+1}}`;
- const pName=(i:number)=>{const p=points[i],center=circles.findIndex(c=>Math.abs(c.x-p.x)<1e-8&&Math.abs(c.y-p.y)<1e-8);if(center>=0)return cName(center);return p.label.match(/\$([A-Z])(?:\(|\$)/)?.[1]??(p.label.includes('垂足')?'H':`P_{${i+1}}`);};
+ const pName=(i:number)=>{const p=points[i],center=circles.findIndex(c=>Math.abs(c.x-p.x)<1e-8&&Math.abs(c.y-p.y)<1e-8);const named=p.symbol??p.label.match(/\$([A-Z])(?:\(|\$)/)?.[1];if(named)return named;if(center>=0)return cName(center);return (p.label.includes('垂足')?'H':`P_{${i+1}}`);};
  const inX=(v:number)=>v>=xRange[0]&&v<=xRange[1],inY=(v:number)=>v>=yRange[0]&&v<=yRange[1];
  return <figure className={`math-figure m2-coordinate-figure ${compact?'m2-compact':'panel'}`}>
   {!compact&&<><h3>{title}</h3><p><MathText text={description}/></p></>}
@@ -51,8 +51,8 @@ export default function Math2CoordinateDiagram({title,description,xRange,yRange,
   </svg>
   <figcaption>
    {!compact&&<p className="meta"><MathText text={axisDescription}/></p>}
-   {curves.map((c,i)=><p key={'l'+i}><span className="figure-key" style={{background:c.color??teal}}/><MathText text={c.label}/></p>)}
-   {circles.map((c,i)=><p key={'c'+i} style={{color:cColor(i)}}><Formula tex={cName(i)}/><span>：</span><MathText text={c.label}/></p>)}
+   {curves.map((c,i)=><p key={'l'+i}><span className="figure-key" data-dashed={c.dashed} style={{color:c.color??teal}} aria-hidden="true"/><MathText text={c.label}/></p>)}
+   {circles.map((c,i)=><p key={'c'+i} ><span className="figure-key" data-dashed={c.dashed} style={{color:cColor(i)}} aria-hidden="true"/><MathText text={c.label}/></p>)}
    {!compact&&(points.length>0||segments.some(s=>s.label))&&<details className="m2-figure-details"><summary>座標と長さを確かめる</summary>{points.map((p,i)=><p key={i}><Formula tex={pName(i)}/><span>：</span><MathText text={p.label}/></p>)}{segments.filter(s=>s.label).map((s,i)=><p key={'s'+i}><MathText text={s.label!}/></p>)}</details>}
   </figcaption>
  </figure>;

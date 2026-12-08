@@ -77,7 +77,7 @@ const figures:Record<string,Diagram[]>={
    circles:[{x:-1,y:0,r:5,label:"$(x+1)^2+y^2=25$"}],curves:[{label:"接線 $3x+4y=22$",value:x=>(22-3*x)/4,color:blue}],
    points:[{x:-1,y:0,label:"中心 $(-1,0)$"},{x:2,y:4,label:"接点 $T(2,4)$"}],segments:[{from:[-1,0],to:[2,4],label:"接点に引いた半径"}]},
   {title:"外部の点からの二本",description:"どちらの接線も指定点を通り、中心からの距離は半径 $3$ です。",xRange:[-4,6],yRange:[-4,6],
-   circles:[{x:0,y:1,r:3,label:"$x^2+(y-1)^2=9$"}],curves:[{label:"$y-1=\\tfrac34(x-5)$",value:x=>1+.75*(x-5),color:blue},{label:"$y-1=-\\tfrac34(x-5)$",value:x=>1-.75*(x-5),color:blue}],
+   circles:[{x:0,y:1,r:3,label:"$x^2+(y-1)^2=9$"}],curves:[{label:"右上がりの接線 $y-1=\\tfrac34(x-5)$",value:x=>1+.75*(x-5),color:blue},{label:"右下がりの接線 $y-1=-\\tfrac34(x-5)$",value:x=>1-.75*(x-5),color:"#936114"}],
    points:[{x:5,y:1,label:"$P(5,1)$"},{x:1.8,y:3.4,label:"上の接点 $(\\tfrac95,\\tfrac{17}5)$"},{x:1.8,y:-1.4,label:"下の接点 $(\\tfrac95,-\\tfrac75)$"}],
    segments:[{from:[0,1],to:[1.8,3.4],dashed:true},{from:[0,1],to:[1.8,-1.4],dashed:true}]}
  ],

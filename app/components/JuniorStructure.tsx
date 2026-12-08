@@ -5,8 +5,10 @@ const m=String.raw;
 function Fractions({stage,reduce}:{stage:number;reduce:boolean}){
  const joined=stage===2,divided=stage>0;
  return <figure className="jr-strip-figure" data-motion={!reduce}>
-  <svg viewBox="0 0 300 100" role="img" aria-label={joined?"六等分した帯で、三切れのすぐ右に二切れが並ぶ":divided?"等しい長さの帯をそれぞれ六等分したところ":"同じ長さの帯で、二分の一と三分の一を示す"}>
+  <svg viewBox="-30 0 330 100" role="img" aria-label={joined?"六等分した帯で、三切れのすぐ右に二切れが並ぶ":divided?"等しい長さの帯をそれぞれ六等分したところ":"同じ長さの帯で、二分の一と三分の一を示す"}>
+   <foreignObject x="-26" y="5" width="38" height="39"><div><Formula tex={joined?m`\tfrac56`:divided?m`\tfrac36`:m`\tfrac12`}/></div></foreignObject>
    <g className="jr-strip-second-track" style={{opacity:joined?0:1}}>
+    <foreignObject x="-26" y="55" width="38" height="39"><div><Formula tex={divided?m`\tfrac26`:m`\tfrac13`}/></div></foreignObject>
     <rect className="jr-strip-track" x="18" y="62" width="264" height="26"/>
     {Array.from({length:divided?5:2},(_,i)=>18+(i+1)*264/(divided?6:3)).map(x=><path key={x} className="jr-strip-rule" d={'M'+x+' 62v26'}/>)}
    </g>

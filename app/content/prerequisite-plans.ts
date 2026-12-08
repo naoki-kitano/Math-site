@@ -38,6 +38,7 @@ export const prerequisitePlans:PrerequisitePlan[]=[
  r("jr-similarity","length","ratio","対応する長さの倍率を使う。"),
  r("jr-similarity","area","ratio power","長さの倍率と面積の倍率を分ける。"),
  r("jr-circle-angles","inscribed central","triangle-angle","円の角の関係を、三角形の角と結び付ける。"),
+ r("jr-pythagoras","area-proof","","外枠から同じ四枚の面積を引く操作を専用の補足で確かめる。"),
  r("jr-pythagoras","hypotenuse leg","root power","二乗の等式から正の長さを求める。"),
  r("jr-area-volume","area volume","fraction-divide","公式中の分数の計算を確かめる。"),
  r("jr-averages","mean","fraction-divide","合計を個数で割る。"),

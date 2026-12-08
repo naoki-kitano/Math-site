@@ -20,10 +20,44 @@ test('inline math gets a breakable space after a Japanese sentence ending',async
  assert.equal(render('ここ。'),'<span>ここ。</span>');
 });
 
+test('the numerical Pythagoras triangle belongs to its matching example after the proof',async()=>{
+ const {default:Diagram}=await loadDisplay('JuniorDiagrams');
+ const paint=(index,exampleId)=>renderToStaticMarkup(React.createElement(Diagram,{slug:'jr-pythagoras',index,exampleId}));
+ assert.equal(paint(0,'area-proof'),'');
+ assert.match(paint(1,'hypotenuse'),/data-tex="9\^2\+12\^2=c\^2"/);
+ assert.equal(paint(2,'leg'),'');
+});
+
+test('a curve key follows its line style, and each named vertex labels its point in the limit proof',async()=>{
+ const {default:LimitDiagram}=await loadDisplay('Math3LimitDiagrams');
+ const limiting=renderToStaticMarkup(React.createElement(LimitDiagram,{slug:'m3-trigonometric-limits',index:0}));
+ const drawing=limiting.slice(limiting.indexOf('<svg'),limiting.indexOf('</svg>'));
+ for(const vertex of ['O','A','B','C']){
+  assert.ok(drawing.includes(`data-tex="${vertex}"`),vertex);
+ }
+ const {default:CoordinateDiagram}=await loadDisplay('CoordinateDiagram');
+ const props={title:'境界',description:'',xRange:[-1,1],yRange:[-1,1],curves:[{label:'境界',value:x=>x,dashed:true}]};
+ for(const directLabels of [false,true]){
+  const html=renderToStaticMarkup(React.createElement(CoordinateDiagram,{...props,directLabels}));
+  assert.match(html,/<path[^>]*stroke-dasharray/);
+  assert.match(html,/<figcaption>[\s\S]*class="figure-key" data-dashed="true"/);
+ }
+});
+
+test('junior example graphs keep the points asked for in that example',async()=>{
+ const {default:Diagram}=await loadDisplay('JuniorDiagrams');
+ const paint=(slug,exampleId)=>renderToStaticMarkup(React.createElement(Diagram,{slug,index:0,exampleId}));
+ assert.match(paint('jr-coordinates','read'),/data-tex="-2"/);
+ assert.doesNotMatch(paint('jr-coordinates','read'),/data-tex="P\(3,7\)"/);
+ assert.match(paint('jr-coordinates','on-graph'),/data-tex="P\(3,7\)"/);
+ assert.match(paint('jr-quadratic-function','symmetry'),/data-tex="18"/);
+ assert.equal(paint('jr-quadratic-function','rate'),'');
+});
+
 test('clarity revisions preserve mathematical reasons rather than generic instructions',async()=>{
  const {lessons,exercises}=await import(contentModule(new URL('../app/content/lessons.ts',import.meta.url)));
  const lesson=slug=>lessons.find(l=>l.slug===slug);
- assert.equal(lessons.length,466);assert.equal(exercises.length,11116);
+ assert.equal(lessons.length,466);assert.equal(exercises.length,11123);
  assert.match(JSON.stringify(lesson('mc-complex-rotation')),/中心.*原点/);
  assert.match(JSON.stringify(lesson('ma-space-lines-planes')),/二平面の平行と垂直/);
  assert.doesNotMatch(JSON.stringify(lesson('ma-expected-value')),/確率の大きい額ほど/);

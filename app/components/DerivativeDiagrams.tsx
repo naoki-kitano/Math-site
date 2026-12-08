@@ -17,7 +17,7 @@ export const derivativeFigures:Record<string,Record<number,Diagram>>={
  "average-rate":{
   0:{title:"両端を結ぶ直線の傾き",description:"横の差 $2$、縦の差 $8$ が、平均変化率の分母と分子になります。",xRange:[0,4],yRange:[0,10],
    curves:[{label:"$y=x^2$",value:x=>x*x},{label:"二点を結ぶ直線 $y=4x-3$",value:x=>4*x-3,color:blue}],
-   points:[{x:1,y:1,label:"$A(1,1)$"},{x:3,y:9,label:"$B(3,9)$"}],segments:[{from:[1,1],to:[3,1],dashed:true,label:"横の変化量 $2$"},{from:[3,1],to:[3,9],dashed:true,label:"縦の変化量 $8$、平均変化率 $\\frac{8}{2}=4$"}]},
+   points:[{x:1,y:1,symbol:"A",labelOffset:[-16,-12],label:"$A(1,1)$"},{x:3,y:9,symbol:"B",labelOffset:[-16,-12],label:"$B(3,9)$"}],segments:[{from:[1,1],to:[3,1],dashed:true,label:"横の変化量 $2$"},{from:[3,1],to:[3,9],dashed:true,label:"縦の変化量 $8$、平均変化率 $\\frac{8}{2}=4$"}]},
   1:{title:"両端では高さが下がっている",description:"曲線は途中で上がり始めますが、平均変化率では両端の高さだけを比べます。",xRange:[-3,2],yRange:[0,7],
    curves:[{label:"$y=x^2+1$",value:x=>x*x+1},{label:"二点を結ぶ直線 $y=-x+3$",value:x=>-x+3,color:blue}],points:[{x:-2,y:5,label:"$(-2,5)$"},{x:1,y:2,label:"$(1,2)$"}],segments:[{from:[-2,5],to:[1,5],dashed:true,label:"横の差 $3$"},{from:[1,5],to:[1,2],dashed:true,label:"縦の差 $-3$、平均変化率 $-1$"}]}
  },

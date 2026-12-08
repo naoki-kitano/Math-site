@@ -41,42 +41,23 @@ function selectIntegers(t: number) {
     </>
   );
 }
-function setSieve(
-  t: number,
-  keep: (n: number) => boolean,
-  numbers: number[],
-  top: string,
-  bottom: string,
-) {
-  const chosen = numbers.filter(keep);
+function setSieve(t: number) {
+  const numbers = [1, 2, 3, 4, 5, 6];
+  const x = (n: number) => 40 + 48 * (n - 1);
   return (
     <>
-      <Word p={[160, 22]}>{top}</Word>
-      <rect
-        x="25"
-        y="105"
-        width="270"
-        height="44"
-        rx="10"
-        fill="#f5fafa"
-        stroke={blue}
-      />
-      {numbers.map((n, i) => {
-        const original: Point = [40 + (i * 240) / (numbers.length - 1), 65],
-          idx = chosen.indexOf(n);
-        const dest: Point =
-          idx === -1
-            ? original
-            : [160 + 46 * (idx - (chosen.length - 1) / 2), 126];
-        return (
-          <g key={n} opacity={idx < 0 ? 1 - 0.68 * t : 1}>
-            <Card p={point(original, dest, t)} value={String(n)} width={31} />
-          </g>
-        );
-      })}
-      <g opacity={1 - t}>
-        <Word p={[160, 128]}>{bottom}</Word>
-      </g>
+      <MathLabel p={[x(2), 18]} tex="A" color={blue} width={25} />
+      <path d={`M${x(1)-13} 43v-12H${x(3)+13}v12`} fill="none" stroke={blue} strokeWidth="1.8" />
+      <MathLabel p={[x(4), 95]} tex="B" color={amber} width={25} />
+      <path d={`M${x(3)-13} 76v7H${x(5)+13}v-7`} fill="none" stroke={amber} strokeWidth="1.8" />
+      {numbers.map((n) => (
+        <g key={n} opacity={n === 3 ? 1 : 1 - 0.55 * t}>
+          <Card p={[x(n), 60]} value={String(n)} width={31} />
+        </g>
+      ))}
+      <rect x="79" y="110" width="162" height="44" rx="7" fill="#f5fafa" stroke={blue} />
+      <MathLabel p={[112, 132]} tex={m`A\cap B`} width={58} />
+      {t > 0 && <Card p={point([x(3), 60], [173, 132], t)} value="3" width={31} />}
     </>
   );
 }
@@ -85,6 +66,8 @@ function floorBands(t: number, a: number, b: number) {
   return (
     <>
       <NumberLine min={0} max={5} ticks={[0, 1, 2, 3, 4, 5]} y={114} />
+      <MathLabel p={[x(b) + 28, 96]} tex={`x>${b}`} color={amber} width={56} />
+      <MathLabel p={[x(a) + 30, mix(23, 54, t)]} tex={`x>${a}`} width={56} color={blue} />
       <Segment a={[x(b), 77]} b={[302, 77]} color={amber} width={5} />
       <Dot p={[x(b), 77]} color={amber} open />
       <Segment a={[x(a), mix(40, 72, t)]} b={[302, mix(40, 72, t)]} width={4} />
@@ -207,9 +190,11 @@ function addLeft(t: number, contradiction: boolean) {
       <NumberLine min={-6} max={3} ticks={[-5, -3, -2, 0, 2]} y={112} />
       <Segment a={[x(0), 71]} b={[x(-2), 71]} width={4} />
       <Dot p={[x(-2), 71]} />
+      <MathLabel p={[x(-1), 56]} tex="a" width={24} color={blue} />
       <g transform={`translate(${((-2 * 266) / 9) * t} ${-23 * t})`}>
         <Segment a={[x(0), 94]} b={[x(-3), 94]} color={amber} width={4} />
         <Dot p={[x(-3), 94]} color={amber} />
+        <MathLabel p={[x(-1.5), 82]} tex="b" width={24} color={amber} />
       </g>
       {contradiction && (
         <>
@@ -288,14 +273,7 @@ export const logicOperations = {
       m`$A=\{1,2,3\}$、$B=\{3,4,5\}$。二つの集合の共通部分を探します。`,
       m`両方に入る $3$ だけが集まるので $A\cap B=\{3\}$ です。`,
     ],
-    (t) =>
-      setSieve(
-        t,
-        (n) => n === 3,
-        [1, 2, 3, 4, 5, 6],
-        "全体集合の要素",
-        "共通部分",
-      ),
+    setSieve,
   ),
   "m1-statements-counterexamples": scene(
     "仮定を満たす値を結論に入れる",

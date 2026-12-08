@@ -33,7 +33,7 @@ function scene(
   };
 }
 // Marks stay in place. One jump is one update, even when the next term is negative.
-function jumps(values: number[], t: number, fromZero = false) {
+function jumps(values: number[], t: number, options: { fromZero?: boolean; showDifference?: boolean } = {}) {
   const lo = Math.min(0, ...values),
     hi = Math.max(...values);
   const x = (v: number) => 40 + (240 * (v - lo)) / (hi - lo);
@@ -47,7 +47,7 @@ function jumps(values: number[], t: number, fromZero = false) {
   return (
     <>
       <Line a={[21, 106]} b={[300, 106]} />
-      {fromZero && (
+      {options.fromZero && (
         <Line a={[x(0), 106]} b={[end[0], 106]} color={gold} weight={3} />
       )}
       {[...new Set(lo < 0 ? [0, ...values] : values)].map((v) => (
@@ -59,7 +59,12 @@ function jumps(values: number[], t: number, fromZero = false) {
           mix(x(values[i]), x(v), k),
           106 - 48 * Math.sin(Math.PI * k),
         ]);
-        return <Trace key={i} points={arc} color={i % 2 === 0 ? teal : gold} />;
+        return <g key={i}>
+          <Trace points={arc} color={i % 2 === 0 ? teal : gold} />
+          {options.showDifference && u === 1 && (
+            <Label at={[(x(values[i]) + x(v)) / 2, 44]} text={`$+${v - values[i]}$`} />
+          )}
+        </g>;
       })}
       <Dot at={end} color={ink} r={5.5} />
     </>
@@ -97,7 +102,7 @@ function indices(t: number) {
         );
       })}
       <Line a={[33, 133]} b={[287, 133]} />
-      <Label at={[159, 148]} text="集めた点" width={98} />
+      <Label at={[159, 148]} text={t === 1 ? "合計 $14$ 個" : "集めた点"} width={98} />
     </>
   );
 }
@@ -153,6 +158,11 @@ function fractionStrips(t: number) {
       />
       <Label at={[x + width / 4, y - 17]} text={m`$\frac12$`} />
       <Label at={[x + width / 8, y + 89]} text={m`$\frac14$`} />
+      {(t === 1 || t === 2) && <Label
+        at={[x + width * (0.375 - 0.0625 * half), y + 37]}
+        text={t === 1 ? m`$\frac14$` : m`$\frac18$`}
+        color={teal}
+      />}
     </>
   );
 }
@@ -266,11 +276,14 @@ function meanScores(t: number, variance: boolean) {
               />
             )}
             <Dot at={[x, y - d[i] * 13]} color={ink} />
+            {t === 1 && d[i] !== 0 && (
+              <Label at={[x + width / 2, y - d[i] * 6.5]} text="$4$" />
+            )}
             <Label at={[x, 141]} text={"$" + v + "$"} />
           </g>
         );
       })}
-      <Label at={[164, 25]} text="横線は平均の高さ" width={153} />
+      <Label at={[164, 25]} text="横線は平均 $2$" width={135} />
     </>
   );
 }
@@ -428,6 +441,12 @@ function testTail(t: number, two: boolean) {
       {two && <Tick x={x(-critical)} y={104} value={String(-critical)} />}
       <Arrow a={[x(0), 81]} b={[x(observed * t), 81]} />
       <Dot at={[x(observed * t), 81]} color={ink} />
+      {t === 1 && (
+        <>
+          <Line a={[x(observed), 85]} b={[x(observed), 104]} dashed />
+          <Label at={[x(observed), 65]} text={`$z=${observed}$`} width={72} />
+        </>
+      )}
     </>
   );
 }
@@ -514,7 +533,7 @@ export const operationsB: OperationMap = {
       "初項 $2$ に毎回 $-2$ を掛けます。点は $0$ の反対側へ移ります。",
       "符号が交互になり、$0$ からの距離は $2,4,8,16$ と倍になります。四番目の項は $-16$ です。",
     ],
-    (t) => jumps([2, -4, 8, -16], t, true),
+    (t) => jumps([2, -4, 8, -16], t, { fromZero: true }),
   ),
   "mb-geometric-sum": "existing",
   "mb-sigma": scene(
@@ -532,7 +551,7 @@ export const operationsB: OperationMap = {
       "数列 $1,4,9,16$ の項を数直線上に置きます。",
       "初項から幅 $3,5,7$ の順に進むと第4項に着きます。第4項を作るのに使う差は三つです。",
     ],
-    (t) => jumps([1, 4, 9, 16], t),
+    (t) => jumps([1, 4, 9, 16], t, { showDifference: true }),
   ),
   "mb-partial-fractions": scene(
     "二つの逆数の差を帯で測る",
@@ -551,7 +570,7 @@ export const operationsB: OperationMap = {
       "数列 $2,5,8,11$ に合う規則を数直線上で調べます。",
       "間の幅がすべて $3$。初めの項から幅を何回足すかで、離れた項を求められます。",
     ],
-    (t) => jumps([2, 5, 8, 11], t),
+    (t) => jumps([2, 5, 8, 11], t, { showDifference: true }),
   ),
   "mb-recurrence": scene(
     "出力を次の出発点にする",
@@ -567,7 +586,7 @@ export const operationsB: OperationMap = {
       "初項 $2$、$a_{n+1}=a_n+n$。第1項から、番号に合わせた幅で進みます。",
       "移動した幅は $1,2,3$。第4項は $2+1+2+3=8$ です。",
     ],
-    (t) => jumps([2, 3, 5, 8], t),
+    (t) => jumps([2, 3, 5, 8], t, { showDifference: true }),
   ),
   "mb-affine-recurrence": "existing",
   "mb-sum-to-term": "existing",
@@ -593,7 +612,7 @@ export const operationsB: OperationMap = {
       "初項が $4$、次の項へは $n$ を足します。移動する幅を調べます。",
       "第1項からの三つの幅は $1,2,3$。第4項は初項と増分の和 $4+1+2+3=10$ です。",
     ],
-    (t) => jumps([4, 5, 7, 10], t),
+    (t) => jumps([4, 5, 7, 10], t, { showDifference: true }),
   ),
   "mb-random-variable": "existing",
   "mb-expectation": scene(

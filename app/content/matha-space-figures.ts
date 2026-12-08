@@ -36,7 +36,7 @@ export function spaceFigure(slug:string,index:number):GeoFigure|null{
    if(index===0){points.P=[2.5,0];points.Q=[1,1];points.R=[0,2.5];es.push(["P","Q"],["Q","R"],["R","P"]);}
    else {points.P=[0,2.5];points.Q=[5,2.5];points.R=[7,4.5];points.S=[2,4.5];es.push(["P","Q"],["Q","R"],["R","S"],["S","P"]);}
   }
-  return {points,edges:es,dashed:ds,caption};
+  return {points,edges:es,dashed:ds,caption,measures:slug==="ma-space-angle-distance"&&index===0?[["A","B","3",0,15],["A","E","4",-15,0]]:undefined};
  }
  if(slug==="ma-polyhedron-counts"){
   if(index===0||index===2)return {caption:index===2?"頂点6個・面5枚という条件を満たす立体の一例です。オイラーの関係式を使って辺の本数を求めます。":"三角柱は三角形の底面が二つと、側面が三つです。奥の辺も含めて数えます。",points:{A:[0,0],B:[4,0],C:[2,2],D:[0,4],E:[4,4],F:[2,6]},edges:[["A","B"],["A","D"],["B","E"],["D","E"],["E","F"],["F","D"]],dashed:[["A","C"],["B","C"],["C","F"]]};

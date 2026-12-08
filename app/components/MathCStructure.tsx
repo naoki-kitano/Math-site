@@ -62,7 +62,7 @@ function Roots({s,stage}:{s:number;stage:number}){
   "","$3\\cdot\\frac{2\\pi}3=2\\pi$","$3\\cdot\\frac{4\\pi}3=4\\pi$"
  ][stage]}>
   <path d="M59 86H263 M160 165V8" stroke={guide}/><circle cx={cx} cy={cy} r={r} stroke={guide} fill="none"/>
-  <Label x={272} y={87} text="$\\mathrm{Re}$"/><Label x={181} y={12} text="$\\mathrm{Im}$"/>
+  <Label x={272} y={87} text={"$\\mathrm{Re}$"}/><Label x={181} y={14} text={"$\\mathrm{Im}$"}/>
   <path d={"M"+cx+" "+cy+"H"+(cx+r)} stroke={guide} strokeWidth="2"/>
   {[0,1,2].filter(k=>s>=k-.005).map(k=><Dot key={k} x={x(k*2*Math.PI/3)} y={y(k*2*Math.PI/3)} color={teal}/>)}
   {s>0&&<path d={"M"+x(0)+" "+y(0)+"A"+r+" "+r+" 0 "+(angle>Math.PI?1:0)+" 0 "+x(angle)+" "+y(angle)} fill="none" stroke={teal} strokeWidth="3"/>}
@@ -89,7 +89,8 @@ function Ellipse({s,stage,trace}:{s:number;stage:number;trace:boolean}){
     <Label x={left} y={97} text="$F_1$" color={teal}/><Label x={right} y={97} text="$F_2$" color={gold}/>
     {s>1&&<g opacity={clamp(s-1)}>
      <path d={"M"+cx+" 80L"+x+" "+y+"M"+cx+" 80H"+right} stroke={ink} strokeWidth="1.6" fill="none"/>
-     {s>1.99&&<><path d="M160 74h6v6" fill="none" stroke={ink}/><Label x={160} y={95} text="$O$"/></>}
+     {s>1.99&&<><path d="M160 74h6v6" fill="none" stroke={ink}/><Label x={160} y={95} text="$O$"/>
+      <Label x={150} y={54} text="$3$"/><Label x={207} y={44} text="$5$" color={gold}/></>}
     </g>}
     <path d={"M67 153H"+boundary} stroke={teal} strokeWidth="8"/><path d={"M"+boundary+" 153H253"} stroke={gold} strokeWidth="8"/>
     <path d={"M"+boundary+" 147v12"} stroke="white" strokeWidth="2"/>
@@ -111,7 +112,7 @@ function Sales({s,stage}:{s:number;stage:number}){
   <Label x={mix(226,103,pairing)} y={mix(49,95,pairing)} text="$100$" color={teal}/>
   <Label x={mix(226,217,pairing)} y={mix(77,95,pairing)} text="$50$" color={gold}/>
   <g opacity={product}><Label x={103} y={21} text="ノート" width={65}/><Label x={217} y={21} text="ペン"/>
-   <Label x={103} y={73} text="$\\times$"/><Label x={217} y={73} text="$\\times$"/>
+   <Label x={103} y={73} text={"$\\times$"}/><Label x={217} y={73} text={"$\\times$"}/>
    <path d="M75 111H131 M189 111H245" stroke={guide}/>
    <Label x={103} y={132} text="$200$" color={teal}/><Label x={217} y={132} text="$150$" color={gold}/>
   </g>

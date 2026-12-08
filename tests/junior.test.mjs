@@ -100,6 +100,27 @@ test('signs, powers, roots and geometric lengths use independently checked answe
  }
 });
 
+test('Pythagoras area proof is taught before calculation and returns through chapter practice',()=>{
+ const lesson=lessons.find(l=>l.slug==='jr-pythagoras');
+ assert.deepEqual(lesson.examples.map(e=>e.id),['area-proof','hypotenuse','leg']);
+ const guided=exercises.find(e=>e.id===lesson.examples[0].guidedIds[0]);
+ assert.equal(guided.stage,'guided');
+ assert.match(guided.answer,/同じ外枠から同じ4枚/);
+ assert.match(guided.answer,/c\^2=a\^2\+b\^2/);
+ const unit=exercises.find(q=>q.id==='jr-pythagoras-area-proof-2-v1');
+ const copy=exercises.find(q=>q.id==='jr-geometry-check-jr-pythagoras-area-proof-2-v1');
+ assert.match(unit.prompt,/外枠と三角形の面積から/);
+ assert.match(unit.answer,/7\^2-4\\cdot5=29/);
+ assert.equal(copy.prompt,unit.prompt);
+ const check=lessons.find(l=>l.slug===copy.lesson);
+ assert.ok(check.practiceGroups.some(group=>group.exerciseIds.includes(copy.id)));
+ for(const [l,q] of [[lesson,unit],[check,copy]]){
+  assert.equal(q.stage,'practice');
+  assert.ok(l.supplements.find(s=>s.id===q.repair).text.includes('余白'));
+  assert.ok(exercises.some(e=>e.stage==='review'&&e.lesson===l.slug&&e.family===q.family&&e.prompt.includes('辺の長さを変えても')));
+ }
+});
+
 test('quadratic rates distinguish vertical change from rate in practice and review',()=>{
  for(const question of qs('quadratic-function','rate')){
   const match=question.prompt.match(/が \$(\d+)\$ から \$(\d+)\$/);

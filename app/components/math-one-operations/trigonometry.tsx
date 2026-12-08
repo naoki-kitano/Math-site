@@ -125,7 +125,7 @@ function altitude(
           )}
         </>
       )}
-      {mode === "sine" && (
+      {(mode === "sine" || mode === "area") && (
         <>
           {arc(
             a,
@@ -133,7 +133,7 @@ function altitude(
             0,
             (Math.atan2(a[1] - c[1], c[0] - a[0]) * 180) / Math.PI,
           )}
-          {arc(
+          {mode === "sine" && arc(
             b,
             17,
             (Math.atan2(b[1] - c[1], c[0] - b[0]) * 180) / Math.PI,
@@ -165,6 +165,9 @@ function circleAngle(t: number, mode: "coordinate" | "identity" | "mirror") {
       <MathLabel p={[167, 143]} tex="0" width={22} />
       {mode === "mirror" && (
         <>
+          <Segment a={origin} b={polar(origin, radius, 35)} color={amber} dash />
+          <MathLabel p={[249, 58]} tex={m`35^\circ`} width={43} color={amber} />
+          {t === 1 && <MathLabel p={[68, 58]} tex={m`145^\circ`} width={52} />}
           <Segment
             a={polar(origin, radius, 35)}
             b={polar(origin, radius, 145)}
@@ -175,6 +178,27 @@ function circleAngle(t: number, mode: "coordinate" | "identity" | "mirror") {
         </>
       )}
       <Segment a={origin} b={p} />
+      {mode !== "mirror" && arc(origin, 14, 0, angle)}
+      {mode === "coordinate" && (
+        <>
+          <MathLabel p={polar(origin, 38, angle / 2)} tex={t === 0 ? m`45^\circ` : t === 1 ? m`120^\circ` : m`\theta`} width={46} />
+          {t === 1 && <>
+            <MathLabel p={[foot[0] - 8, 145]} tex={m`\cos120^\circ`} color={blue} width={75} />
+            <MathLabel p={[198, p[1]]} tex={m`\sin120^\circ`} color={amber} width={75} />
+          </>}
+        </>
+      )}
+      {mode === "identity" && (
+        <>
+          <MathLabel p={[145, 76]} tex="1" width={19} />
+          <MathLabel p={[177, 109]} tex={m`\theta`} width={22} />
+          {t === 1 && <>
+            <path d={`M${foot[0]} ${foot[1]-7}h7v7`} stroke={line} fill="none" />
+            <MathLabel p={[123, 145]} tex={m`|\cos\theta|`} width={72} />
+            <MathLabel p={[85, 86]} tex={m`\sin\theta`} width={48} />
+          </>}
+        </>
+      )}
       <Segment
         a={p}
         b={mode === "identity" ? point(p, foot, t) : foot}
@@ -218,7 +242,12 @@ function chord(t: number) {
         tex="A"
         width={24}
       />
-      {t === 1 && <MathLabel p={[147, 101]} tex="2R" />}
+      {t === 1 && (
+        <>
+          <path d={`M${c[0]-8} ${c[1]}v8h8`} stroke={line} fill="none" />
+          <MathLabel p={[152, 96]} tex="2R" />
+        </>
+      )}
     </>
   );
 }
@@ -233,6 +262,8 @@ function hinge(t: number, angleTarget: boolean) {
       <Polygon points={[a, b, c]} fill="none" />
       <Segment a={b} b={c} color={amber} width={3} />
       {arc(a, 22, 0, theta)}
+      <MathLabel p={[a[0] - 14, a[1] + 10]} tex="A" width={23} />
+      {!angleTarget && <MathLabel p={[mix(b[0], c[0], 0.5) + 16, mix(b[1], c[1], 0.5) - 3]} tex="a" color={amber} width={24} />}
       <MathLabel p={[174, 151]} tex="3" />
       <MathLabel
         p={[mix(a[0], c[0], 0.5) - 13, mix(a[1], c[1], 0.5) - 3]}
@@ -261,9 +292,12 @@ function swing(t: number) {
       {arc(c, scale, -135, -45, line)}
       <Segment a={c} b={tip} color={amber} width={3} />
       <Dot p={tip} color={amber} />
-      <MathLabel p={[84, 145]} tex={m`30^\circ`} />
+      <MathLabel p={[38, 148]} tex={m`A=30^\circ`} width={67} />
+      <MathLabel p={[c[0], c[1] - 18]} tex="C" width={22} />
+      <MathLabel p={[polar(c, scale, -135)[0], 148]} tex="B_1" width={28} />
+      <MathLabel p={[polar(c, scale, -45)[0], 148]} tex="B_2" width={28} />
       <MathLabel p={[86, 82]} tex={m`\sqrt2`} />
-      <MathLabel p={[c[0] + 35, c[1] - 2]} tex="1" />
+      <MathLabel p={[(c[0] + tip[0]) / 2 + 17, (c[1] + tip[1]) / 2]} tex="1" color={amber} width={23} />
       <Dot p={polar(c, scale, -135)} open={t !== 0} />
       <Dot p={polar(c, scale, -45)} open={t !== 1} />
     </>
@@ -288,6 +322,9 @@ function space(t: number) {
   return (
     <>
       <g opacity={1 - t}>
+        <MathLabel p={[122, 152]} tex="3" width={20} />
+        <MathLabel p={[207, 138]} tex="4" width={20} />
+        <MathLabel p={[241, 72]} tex="12" width={28} />
         {base.map((p, i) => (
           <g key={i}>
             <Segment a={p} b={base[(i + 1) % 4]} color={line} />
@@ -301,11 +338,14 @@ function space(t: number) {
       <MathLabel p={[a[0] - 14, a[1]]} tex="A" width={22} />
       <MathLabel p={[c[0] + 12, c[1] + 10]} tex="C" width={22} />
       <MathLabel p={[g[0] + 14, g[1]]} tex="G" width={22} />
-      <g opacity={t}>
-        <MathLabel p={[118, 153]} tex="5" />
-        <MathLabel p={[164, 79]} tex="12" />
-        {rightAngle(...c)}
-      </g>
+      {t === 1 && (
+        <>
+          <MathLabel p={[118, 153]} tex="5" />
+          <MathLabel p={[164, 79]} tex="12" />
+          {rightAngle(...c)}
+          <MathLabel p={[101, 75]} tex="13" width={29} />
+        </>
+      )}
     </>
   );
 }
@@ -429,7 +469,7 @@ export const trigonometryOperations = {
     "同じ辺が底辺に届く二か所",
     [
       m`$A=30^\circ,\ AC=\sqrt2,\ BC=1$。$C$ を中心に長さ $1$ の辺を振ります。`,
-      m`底辺の半直線には二か所で届きます。二辺と、その間にない角を決めても、三角形が二通りできる例です。`,
+      m`底辺の半直線に届く点 $B_1,B_2$ が、頂点 $B$ の候補です。二辺と、その間にない角を決めても、三角形が二通りできる例です。`,
     ],
     swing,
   ),

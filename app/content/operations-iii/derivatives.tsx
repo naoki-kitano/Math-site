@@ -82,6 +82,8 @@ function strips(power: boolean): Scene {
             stroke={slate}
             strokeDasharray="3 2"
           />
+          <MathLabel x={left + w + dw / 2} y={baseline + 14} tex={power ? "h" : m`\Delta u`} width={46} />
+          <MathLabel x={left + w + dw + 30} y={baseline - h - dh / 2} tex={power ? "h" : m`\Delta v`} width={48} />
           <MathLabel
             x={left + w / 2}
             y={baseline + 14}
@@ -178,6 +180,7 @@ function secant(
           {d.line(x + h, f(x), x + h, f(x + h), slate, true)}
           {d.dot(x, f(x), ink)}
           {d.dot(x + h, f(x + h))}
+          <MathLabel x={d.X(x + h / 2)} y={d.Y(f(x)) + 18} tex="h" width={24} />
         </>
       );
     },
@@ -480,6 +483,8 @@ export const derivativeOperations: OperationMap = {
           {d.curve((x) => x ** 1.5, [0, 2.75])}
           {d.line(1, 1, x, 1, ink, true)}
           {d.line(x, 1, x, y, gold)}
+          <MathLabel x={d.X((1 + x) / 2)} y={d.Y(1) + 18} tex={m`\Delta x`} width={50} />
+          <MathLabel x={Math.min(260, d.X(x) + 30)} y={d.Y((1 + y) / 2) - 16} tex={m`\Delta y`} width={50} />
           {d.line(1, 1, x, y, slate)}
           {d.dot(1, 1, ink)}
           {d.dot(x, y)}
@@ -500,7 +505,7 @@ export const derivativeOperations: OperationMap = {
     [-1.6, 1.6],
     -1,
     1,
-    { xs: [-1, 0, 1], ys: [-2, 1], yLabel: "f'" },
+    { xs: [-1, 0, 1], ys: [-2, 1], yLabel: "f'", yLabelOffset: 4 },
   ),
   "m3-choose-derivative": nestedProduct(),
   "m3-derivatives-check": productSlope(true),
@@ -567,7 +572,7 @@ export const derivativeOperations: OperationMap = {
   "m3-linear-approximation": graph(
     "曲線の近くで接線の高さを使う",
     [
-      m`$y=\sqrt{x}$ の $(4,2)$ に接線を引き、二つの高さを同じ横座標で比べます。`,
+      m`青緑の $y=\sqrt{x}$ の $(4,2)$ に灰色の接線を引き、二つの高さを同じ横座標で比べます。`,
       m`$x=4.1$ まで近づくと差は小さくなります。接線の高さ $2+\frac14(4.1-4)=2.025$ を近似値に使えます。`,
     ],
     [3.6, 7.3, 1.75, 3],
@@ -664,7 +669,7 @@ export const derivativeOperations: OperationMap = {
   "m3-derivative-inequalities": graph(
     "二つの高さの差が最も小さくなる点を探す",
     [
-      m`$e^x$ と $1+x$ の間を、同じ横座標の縦の線分で測ります。`,
+      m`青緑の $y=e^x$ と灰色の $y=1+x$ の間を、同じ横座標の縦の線分で測ります。`,
       m`差 $e^x-1-x$ の導関数は $e^x-1$。$x=0$ で負から正に変わり、差の最小値は $0$ です。`,
     ],
     [-1.65, 1.55, -0.8, 4.2],

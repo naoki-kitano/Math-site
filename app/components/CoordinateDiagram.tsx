@@ -6,11 +6,11 @@ const subscribeViewport=(callback:()=>void)=>{const media=window.matchMedia(narr
 import { MathText } from "./MathText";
 import Math2CoordinateDiagram from './Math2CoordinateDiagram';
 export type Curve = { label:string; value:(x:number)=>number; color?:string; dashed?:boolean; from?:number; to?:number };
-export type Dot = { x:number;y:number;label:string;open?:boolean;labelOffset?:[number,number] };
+export type Dot = { x:number;y:number;label:string;symbol?:string;open?:boolean;labelOffset?:[number,number] };
 export type Segment = { from:[number,number];to:[number,number];label?:string;dashed?:boolean;color?:string;width?:number;labelOffset?:[number,number] };
 export type Circle = { x:number;y:number;r:number;label:string;dashed?:boolean;color?:string;labelOffset?:[number,number] };
 export type Area = { from:number;to:number;upper:(x:number)=>number;lower:(x:number)=>number;label:string };
-export type Arc = { x:number;y:number;r:number;from:number;to:number;label:string;color?:string;width?:number };
+export type Arc = { x:number;y:number;r:number;from:number;to:number;label:string;symbol?:string;labelOffset?:[number,number];color?:string;width?:number };
 export type CoordinateDiagramProps = {
  title:string;description:string;xRange:[number,number];yRange:[number,number];
  curves?:Curve[];points?:Dot[];segments?:Segment[];circles?:Circle[];areas?:Area[];arcs?:Arc[];tick?:number;
@@ -54,10 +54,13 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
   const half=String(Number(x.toFixed(2))).length*labelSize*.32;
   return {left:px(x)-half,right:px(x)+half,top:xLabelY-labelSize,bottom:xLabelY+3};
  });
- const verticalLabels=labeledTicks(yRange).filter(y=>y!==0).filter(y=>{
-  if(!focused)return true;
-  const width=String(Number(y.toFixed(2))).length*labelSize*.64;
-  const bounds={left:yLabelX-width,right:yLabelX,top:py(y)+5-labelSize,bottom:py(y)+8};
+ const yTicks=labeledTicks(yRange).filter(y=>y!==0);
+ const tickWidth=(y:number)=>String(Number(y.toFixed(2))).length*labelSize*.64;
+ const labelOnRight=yTicks.some(y=>yLabelX-tickWidth(y)<2);
+ const yTextX=labelOnRight?Math.max(left+4,px(0)+8):yLabelX;
+ const verticalLabels=yTicks.filter(y=>{
+  const w=tickWidth(y),x=labelOnRight?yTextX:yTextX-w;
+  const bounds={left:x,right:x+w,top:py(y)+5-labelSize,bottom:py(y)+8};
   return !xLabelBoxes.some(x=>bounds.left<x.right+2&&bounds.right>x.left-2&&bounds.top<x.bottom+2&&bounds.bottom>x.top-2);
  });
  const path=(curve:Curve)=>{
@@ -77,6 +80,13 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
   return [...xs.map(x=>[px(x),py(area.upper(x))]),...xs.reverse().map(x=>[px(x),py(area.lower(x))])]
    .map(([x,y])=>x.toFixed(2)+","+y.toFixed(2)).join(" ");
  };
+ const symbolAt=(tex:string,x:number,y:number,key:string)=>{
+  const size=labelSize+2;
+  const cx=Math.max(size,Math.min(width-size,x)),cy=Math.max(size,Math.min(height-size,y));
+  return <foreignObject key={key} x={cx-size} y={cy-size*.7} width={2*size} height={2*size}>
+   <div className="coordinate-point-symbol" style={{fontSize:size}}><MathText text={`$${tex}$`}/></div>
+  </foreignObject>;
+ };
  return <figure className={`panel math-figure legacy-coordinate${focused?" focused-coordinate":""}${responsive?" responsive-coordinate":""}`}>
   <h3>{title}</h3><p id={`${clip}-description`}><MathText text={description}/></p>
   <svg ref={svgRef} className="coordinate-diagram" viewBox={"0 0 "+width+" "+height} role="img" aria-label={title} aria-describedby={`${clip}-description`}>
@@ -95,15 +105,25 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
     {points.map((p,i)=><circle key={i} cx={px(p.x)} cy={py(p.y)} r="4.5" fill={p.open?"white":"#0b1f3a"} stroke={p.open?"#0b1f3a":"white"} strokeWidth="1.5"/>)}
    </g>
    {xTicks?xTicks.map(t=><foreignObject key={t.value} x={px(t.value)-28} y={Math.min(top+plotHeight+2,Math.max(top,py(0)+5))} width="56" height="32"><div style={{fontSize:focused?labelSize:small?18:13,lineHeight:1.2,textAlign:"center",color:"#43566b"}}><MathText text={t.label}/></div></foreignObject>):labeledTicks(xRange).filter(x=>x!==0).map(x=><text key={x} x={px(x)} y={xLabelY} textAnchor="middle" fontSize={labelSize} fill="#43566b">{Number(x.toFixed(2))}</text>)}
-   {verticalLabels.map(y=><text key={y} x={yLabelX} y={py(y)+5} textAnchor="end" fontSize={labelSize} fill="#43566b">{Number(y.toFixed(2))}</text>)}
+   {verticalLabels.map(y=><text key={y} x={yTextX} y={py(y)+5} textAnchor={labelOnRight?"start":"end"} fontSize={labelSize} fill="#43566b">{Number(y.toFixed(2))}</text>)}
+   {points.map((point,i)=>{
+    if(!point.symbol)return null;
+    const [dx,dy]=point.labelOffset??[15,-16];
+    return symbolAt(point.symbol,px(point.x)+dx,py(point.y)+dy,"point-symbol"+i);
+   })}
+   {arcs.map((arc,i)=>{
+    if(!arc.symbol)return null;
+    const mid=(arc.from+arc.to)/2,[dx,dy]=arc.labelOffset??[0,0];
+    return symbolAt(arc.symbol,px(arc.x+arc.r*Math.cos(mid))+dx,py(arc.y+arc.r*Math.sin(mid))+dy,"arc-symbol"+i);
+   })}
    {axisLabels&&<><foreignObject x={Math.min(width-24,left+plotWidth+6)} y={py(0)-27} width="24" height="28"><div style={{fontSize:labelSize,lineHeight:1.1}}><MathText text="$x$"/></div></foreignObject><foreignObject x={px(0)+12} y="2" width="24" height="28"><div style={{fontSize:labelSize,lineHeight:1.1}}><MathText text="$y$"/></div></foreignObject></>}
   </svg>
   <figcaption><p className={axisLabels?"sr-only":"meta"}><MathText text={axisDescription}/></p>
-   {curves.filter(c=>c.label).map((c,i)=><p key={"curve"+i}><span className="figure-key" style={{background:c.color??"#087c70"}}/><MathText text={c.label}/></p>)}
-   {circles.map((c,i)=><p key={"circle"+i}><MathText text={c.label}/></p>)}
-   {arcs.map((a,i)=><p key={"arc"+i}><MathText text={a.label}/></p>)}
-   {points.filter(p=>p.label).map((p,i)=><p key={"point"+i}><MathText text={p.label}/></p>)}
-   {segments.filter(s=>s.label).map((s,i)=><p key={"line"+i}><MathText text={s.label!}/></p>)}
+   {curves.filter(c=>c.label).map((c,i)=><p key={"curve"+i}><span className="figure-key" data-dashed={c.dashed} style={{color:c.color??"#087c70"}} aria-hidden="true"/><MathText text={c.label}/></p>)}
+   {circles.map((c,i)=><p key={"circle"+i}><span aria-hidden="true" className="figure-key" data-dashed={c.dashed} style={{color:c.color??"#087c70"}}/><MathText text={c.label}/></p>)}
+   {arcs.filter(a=>a.label).map((a,i)=><p key={"arc"+i}><span aria-hidden="true" className="figure-key" style={{color:a.color??"#087c70"}}/><MathText text={a.label}/></p>)}
+   {points.filter(p=>p.label).map((p,i)=><p key={"point"+i}><span aria-hidden="true" className="figure-point-key" data-open={p.open}/><MathText text={p.label}/></p>)}
+   {segments.filter(s=>s.label).map((s,i)=><p key={"line"+i}><span aria-hidden="true" className="figure-key" data-dashed={s.dashed} style={{color:s.color??"#42648b"}}/><MathText text={s.label!}/></p>)}
    {areas.map((a,i)=><p key={"area"+i}><MathText text={a.label}/></p>)}
   </figcaption>
  </figure>;

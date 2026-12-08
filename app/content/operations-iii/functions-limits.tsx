@@ -41,6 +41,7 @@ function sequence(
             </g>
           ))}
           {d.line(last, limit, last, term(last), gold)}
+          {limit === 0 && <MathLabel x={d.X(8)} y={d.Y(0) - 16} tex="0" width={24} />}
         </>
       );
     },
@@ -82,6 +83,7 @@ function sumStrip(check: boolean, initial = false): Scene {
               <MathLabel x={105 + (second * unit) / 2} y={78} tex="4" />
             </g>
             <MathLabel x={25 + (first * unit) / 2} y={32} tex={String(first)} />
+            {(t === 0 || t === 1) && <MathLabel x={25 + (first * unit + second * unit * t) / 2} y={107} tex={t === 1 ? "S_2" : "a_1"} width={40} />}
             <path
               d={`M25 83v6h${first * unit + second * unit * t}v-6`}
               stroke={slate}
@@ -186,6 +188,7 @@ function shrinkSecant(a: number): Scene {
           )}
           {d.dot(a, root(a), ink)}
           {d.dot(b, y)}
+          <MathLabel x={d.X((a + b) / 2)} y={d.Y(root(a)) + 18} tex="h" width={24} />
         </>
       );
     },
@@ -339,7 +342,7 @@ export const functionLimitOperations: OperationMap = {
   "m3-graph-equations": graph(
     "二つの高さがそろうところを探す",
     [
-      m`$y=\sqrt{x}$ と $y=x$ を同じ横座標で比べます。`,
+      m`青緑の $y=\sqrt{x}$ と灰色の $y=x$ を同じ横座標で比べます。`,
       m`$0<x<1$ では根号の曲線が上にあり、$x=1$ で再び高さがそろいます。交点は $(0,0),(1,1)$ です。`,
     ],
     [-0.15, 1.7, -0.16, 1.7],
@@ -370,6 +373,7 @@ export const functionLimitOperations: OperationMap = {
           {d.line(t + 1, f(t), t + 1, f(t + 1), gold)}
           {d.dot(t, f(t), ink)}
           {d.dot(t + 1, f(t + 1))}
+          <MathLabel x={d.X(t + 0.5)} y={d.Y(f(t)) - 16} tex="1" width={24} />
         </>
       );
     },
@@ -602,6 +606,11 @@ function angleLimit(): Scene {
           <circle cx={x} cy={y} r="4" fill={slate} />
           <MathLabel x={ox - 13} y={oy + 9} tex="O" />
           <MathLabel x={ox + r + 13} y={oy + 12} tex="1" />
+          <MathLabel x={ox + (r + 20) * Math.cos(a / 2)} y={oy - (r + 20) * Math.sin(a / 2) - 7} tex="u" width={25} />
+          <MathLabel x={270} y={90} tex={m`\sin u`} width={55} />
+          <path d="M247 108h46" stroke={gold} strokeWidth="3" />
+          <path d={`M${ox+27} ${oy}A27 27 0 0 0 ${ox+27*Math.cos(a)} ${oy-27*Math.sin(a)}`} fill="none" stroke={slate} />
+          <MathLabel x={ox+44} y={oy-16} tex="u" width={22} />
         </Picture>
       );
     },

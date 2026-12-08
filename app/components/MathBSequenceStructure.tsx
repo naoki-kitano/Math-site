@@ -97,6 +97,8 @@ function Block({base, size, count, spread, visible}: {base: Point3; size: Point3
 
 function CubeShell({stage}: {stage: number}) {
   const masks = [0, 1, 2, 4, 3, 5, 6, 7];
+  const side = stage === 2 ? 4 : 3;
+  const [edgeX,edgeY] = project([side,0,side / 2]);
   return <><svg viewBox="0 0 240 177" className="mb-seq-shell" role="img" aria-label={["一辺三、体積二十七の立方体","立方体の外側に付ける三枚の板、三本の棒、角の一個を分離","三種の部品がもとの立方体の外側に収まった一辺四の立方体"][stage]}>
     {masks.map(mask => {
       const sides = [1, 2, 4].map(bit => (mask & bit) !== 0);
@@ -104,6 +106,12 @@ function CubeShell({stage}: {stage: number}) {
         size={sides.map(edge => edge ? 1 : 3) as Point3} count={sides.filter(Boolean).length}
         visible={stage > 0 || mask === 0} spread={stage <= 1}/>;
     })}
+    {stage !== 1 && <g>
+      <path d={`M${edgeX+5} ${edgeY-7.5*side}v${15*side}m-3 0h6m-6 ${-15*side}h6`} fill="none" stroke={ink}/>
+      <foreignObject x={edgeX+11} y={edgeY-10} width="44" height="25">
+        <div style={{fontSize:14}}><M tex={stage === 2 ? "k+1" : "k"}/></div>
+      </foreignObject>
+    </g>}
   </svg>
   {stage === 1 && <div className="mb-seq-legend">{["板", "棒", "角"].map((name, i) => <span key={name}><i style={{background:shellColors[i+1]}}/>{name} <M tex={["3k^2", "3k", "1"][i]}/></span>)}</div>}
   {stage === 2 && <Result tex={m`(k+1)^3-k^3=3k^2+3k+1`}/>}

@@ -153,6 +153,12 @@ function opposingAreas(t: number) {
     b = 44;
   return (
     <>
+      <g opacity={1 - t}>
+        <MathLabel p={[82, 20]} tex="a" width={22} />
+        <MathLabel p={[146, 20]} tex="b" width={22} />
+        <MathLabel p={[23, 80]} tex="a" width={22} />
+        <MathLabel p={[22, 133]} tex="-b" width={33} />
+      </g>
       {[
         [40, 38, a, a, "a^2", blue],
         [124, 38, b, a, "ab", amber],
@@ -248,11 +254,12 @@ function decimalPlaces(t: number) {
     <>
       {[0, 1].map((row) => (
         <g key={row}>
-          <MathLabel
-            p={[35, row ? 104 : start]}
-            tex={row && t === 1 ? "100a" : "a"}
-          />
-          <MathLabel p={[x0, row ? 104 : start]} tex="." width={10} />
+          {(!row || t === 0 || t === 1) && (
+            <MathLabel p={[35, row ? 104 : start]} tex={row && t === 1 ? "100a=" : "a="} />
+          )}
+          {row && t > 0 && t < 1
+            ? <Segment a={[x0, 116]} b={[x0, 123]} color={amber} />
+            : <MathLabel p={[x0, row ? 104 : start]} tex="." width={10} />}
           {Array.from({ length: 8 }, (_, i) => {
             const pos = x0 + dx * (i - 0.5) - (row ? 2 * dx * t : 0);
             return (
@@ -272,10 +279,10 @@ function decimalPlaces(t: number) {
           />
         </g>
       ))}
-      <g opacity={t}>
+      {t === 1 && <>
         <Segment a={[x0 + 5, 126]} b={[x0 + 5 * dx, 126]} color={amber} />
         <Word p={[185, 146]}>同じ並び</Word>
-      </g>
+      </>}
     </>
   );
 }
@@ -341,6 +348,7 @@ function leftRight(t: number, kind: "distance" | "reflect" | "intersect") {
     return (
       <>
         <NumberLine min={-4} max={4} ticks={[-3, -1, 0, 1, 3]} />
+        {(t === 0 || t === 1) && <MathLabel p={[160, 20]} tex={t === 0 ? "1<3" : "-1>-3"} width={89} />}
         {[1, 3].map((n, i) => (
           <g key={n}>
             <Dot
@@ -351,8 +359,8 @@ function leftRight(t: number, kind: "distance" | "reflect" | "intersect") {
               color={i ? amber : blue}
             />
             <Segment
-              a={[x(n), 43]}
-              b={[x(n * (1 - 2 * t)), 43]}
+              a={[x(n), 39 + 9 * i]}
+              b={[x(n * (1 - 2 * t)), 39 + 9 * i]}
               color={i ? amber : blue}
             />
           </g>
@@ -386,7 +394,7 @@ function budget(t: number) {
     count = 6 + Math.round(t);
   return (
     <>
-      <Word p={[limit, 31]}>予算</Word>
+      <Word p={[limit, 31]}>予算 1000 円</Word>
       <Segment a={[limit, 48]} b={[limit, 109]} color={amber} dash />
       <rect
         x="32"

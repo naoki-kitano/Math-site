@@ -85,7 +85,10 @@ function shell(p: Plot, t: number) {
       <g opacity={1 - lifted}>
         {block(p, [-0.8 * lifted, -0.4 * lifted, 0], [1, 1, 1], cubeColors[3])}
       </g>
-      {p.label([2 + 0.65 * open, -0.36], "a-b", 0, 0, 48)}
+      {t === 0 ? <>
+        {p.label(iso([0.5,0,0]), "b", 0, 13)}
+        {p.label(iso([3,3,1.5]), "a", 13)}
+      </> : p.label([2 + 0.65 * open, -0.36], "a-b", 0, 0, 48)}
     </>
   );
 }
@@ -177,6 +180,10 @@ function routes(n: number, k: number, t: number, p: Plot) {
           )}
         </g>
       )}
+      {t === 0 && <>
+        {p.label([0.74, 0], "x", 0, 13)}
+        {p.label([0.74, 0.48], "1", -5, -8)}
+      </>}
       {p.label(at(n, k), n - k === 1 ? "x" : "x^{" + (n - k) + "}", 23, -2, 35)}
     </>
   );
@@ -274,6 +281,8 @@ function linearComparison(p: Plot, t: number) {
       {p.line([x, 0], [x, 2 * x + 1], grey, 1, true)}
       {p.dot([x, 2 * x + 1], teal)}
       {p.dot([x, (1 + s) * x + 1], gold, 3)}
+      {p.label([1.15, 3.3], "2x+1", -25, -7, 58)}
+      {s < 0.98 && p.label([1.5, (1+s)*1.5+1], "ax+1", 28, 7, 60)}
     </>
   );
 }
@@ -289,6 +298,10 @@ function differenceSquares(p: Plot, t: number) {
       {p.box(-gap, -gap, 1, 3, sand, gold)}
       {p.box(1, 1, 2, 2, "none", grey)}
       {p.label([2, 2], "a-b")}
+      {t === 0 ? p.label([2, 0], "a+b", 0, 12) : <>
+        {p.label([1.5-gap, 4+gap], "a", 0, -10)}
+        {p.label([-gap, 3.5+gap], "b", -10)}
+      </>}
     </>
   );
 }
@@ -323,8 +336,8 @@ function fixedArea(p: Plot, t: number) {
   return (
     <>
       {p.box(0, 0, w, h, pale)}
-      {p.label([w / 2, -0.35], "x")}
-      {p.label([w + 0.36, h / 2], "\\frac4x", 5, 0, 44)}
+      {p.label([w / 2, -0.35], Number.isInteger(t) ? `x=${w}` : "x", 0, 1, 50)}
+      {p.label([0, h / 2], Number.isInteger(t) ? `\\tfrac4x=${h}` : "\\tfrac4x", -29, 2, 58)}
       {p.dot([w, h], gold)}
       {p.curve((x) => 4 / x, 1, 4, gold, 1.25)}
     </>
@@ -359,6 +372,9 @@ function complexAdd(p: Plot, t: number) {
       {second > 0 && p.arrow([0, 0], [second, 3 * second], navy)}
       {p.dot([2, 1])}
       {p.dot(end, gold)}
+      {p.label([2,1], "2+i", 10, 13, 48)}
+      {t === 0 && p.label(end, "-1+2i", -33, -9, 68)}
+      {t === 2 && p.label(end, "1+3i", 28, -6, 55)}
     </>
   );
 }
@@ -403,6 +419,7 @@ function discriminant(p: Plot, t: number) {
           ),
         )}
       {p.dot([0, k], teal, 3)}
+      {Number.isInteger(t) && p.label([0,k], `(0,${k})`, 26, k === 0 ? 12 : 0, 48)}
     </>
   );
 }
@@ -432,6 +449,7 @@ function divideValue(p: Plot, t: number, remainder: number) {
       {p.line([x, remainder], [x, f(x)], navy, 3)}
       {p.dot([x, f(x)], teal)}
       {p.dot([1, remainder], gold, 3)}
+      {t === 1 && p.label([1,remainder], `(1,${remainder})`, 24, -11, 48)}
       {p.label([1, 0], "1", 0, 14)}
     </>
   );
@@ -542,11 +560,11 @@ export const algebraOperations: OperationMap = {
     squareGap,
   ),
   amgm: scene(
-    "面積を保ったまま辺を変える",
+    "二辺の和が最小になる形",
     [
-      m`面積 $4$ の長方形の辺を $x,\frac4x$ とします。$x>0$ です。まず辺は $4,1$ です。`,
-      m`正方形になると辺は $2,2$。二辺の和は $5$ から $4$ になります。`,
-      m`さらに細くすると和はまた増えます。$x+\frac4x\ge4$ の等号は二辺が等しいときです。`,
+      m`辺が $4,1$ の長方形を、面積 $4$ のまま変形します。正の二辺 $x,\frac4x$ の和は、相加相乗平均より $2\sqrt4=4$ 以上です。`,
+      m`等号は二辺が等しいときだけ。正方形では $x=\frac4x=2$ となり、和は最小値 $4$ をとります。`,
+      m`縦と横が最初と入れ替わり、辺は $1,4$。面積は $4$ のまま、和は $5$ です。`,
     ],
     [-0.5, 5.1, -0.65, 4.5],
     fixedArea,

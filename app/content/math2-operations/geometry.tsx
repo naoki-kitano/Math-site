@@ -56,7 +56,13 @@ function coordinates(
         </>
       )}
       {p.dot(point, gold)}
-      {p.label([x, 0], x === 2 ? "2" : "x", 0, 14)}
+      {kind === "membership" && p.label([x, 0], "2", 0, 14)}
+      {slope && t === 1 && <>
+        {p.label([0,-2], "2", 0, 13)}
+        {p.label([1,0], "4", 13, -11)}
+      </>}
+      {distance && t >= 1 && p.label([0.5, 2], "3", 0, -11)}
+      {distance && t === 2 && p.label([2, 0], "4", 12, -8)}
       {!distance &&
         p.label(
           point,
@@ -66,10 +72,12 @@ function coordinates(
               : t === 0
                 ? "(2,4)"
                 : "P"
-            : "P",
-          16,
-          -9,
-          50,
+            : kind === "dependent" && Number.isInteger(t)
+              ? t === 0 ? "(-1,-1)" : "(2,5)"
+              : slope && t === 0 ? "(-1,-2)" : "P",
+          x < 0 ? -38 : 24,
+          x < 0 ? -3 : -9,
+          72,
         )}
     </>
   );
@@ -111,7 +119,9 @@ function compass(p: Plot, t: number, shift: boolean) {
       {p.line([cx, cy], pt, gold)}
       {p.dot([cx, cy], gold, 3)}
       {p.dot(pt, teal)}
-      {p.label([cx, cy], "C", 0, 15)}
+      {p.label([cx, cy], Number.isInteger(t) ? `C(${cx},${cy})` : "C", 0, 15, 75)}
+      {(theta === 0 || theta === 2 * Math.PI) &&
+        p.label([(cx + pt[0]) / 2, (cy + pt[1]) / 2], "2", 0, -11)}
       {p.line([cx, 0], [cx, cy], grey, 1, true)}
     </>
   );
@@ -152,10 +162,13 @@ function circleLine(p: Plot, t: number) {
       {p.circle([0, 0], 2)}
       {p.line([-3, d], [3, d], gold)}
       {p.line([0, 0], [0, d], navy, 2.4)}
+      {p.line([0, 0], [-2, 0], teal, 1.7)}
+      {p.label([-1, 0], "r", 0, 14)}
+      {p.label([0, d/2], "d", 12, d < 1 ? 12 : 0)}
       {p.dot([0, 0], navy, 3)}
       {d <= 2 &&
         indexed((d === 2 ? [0] : [-x, x]).map((x) => p.dot([x, d], gold)))}
-      {p.label([0, 0], "C", -11, 5)}
+      {p.label([0, 0], "C", -12, 14)}
     </>
   );
 }
@@ -193,7 +206,13 @@ function circles(p: Plot, t: number, chord: boolean) {
       {p.line([0, 0], [d, 0], grey, 1.5, true)}
       {p.dot([0, 0], teal, 3)}
       {p.dot([d, 0], gold, 3)}
-      {chord && p.line([x, -2.3], [x, 2.3], navy, 1.7)}
+      {chord ? p.line([x, -2.3], [x, 2.3], navy, 1.7) : <>
+        {p.line([0, 0], [0, -r], teal, 1.3)}
+        {p.line([d, 0], [d, -s], gold, 1.3)}
+        {p.label([0, -r/2], "3", -10)}
+        {p.label([d, -s/2], "1", 10)}
+        {p.label([d/2, 0], Number.isInteger(t) ? String(d) : "d", 0, -10)}
+      </>}
       {p.dot([x, y], navy, 3)}
       {y > 0 && p.dot([x, -y], navy, 3)}
     </>
@@ -219,7 +238,7 @@ function halfPlane(p: Plot, t: number) {
       {p.line([left, bottom], [right, top], teal, 1.8, true)}
       {p.line([x, x], [x, y], gold, 2.5)}
       {p.dot([x, y], gold)}
-      {p.label([x, y], "P", 14, -4)}
+      {p.label([x, y], Number.isInteger(t) ? `(1,${y})` : "P", t === 2 ? -27 : 26, t === 0 ? 14 : -7, 55)}
       {p.label([-1.4, 1.3], "y>x", 0, 0, 55)}
     </>
   );

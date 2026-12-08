@@ -46,6 +46,8 @@ function factorArrays(t: number) {
           />
         );
       })}
+      {Number.isInteger(t) &&
+        label([160, 142], ["1\\times12", "2\\times6", "3\\times4"][t], 86)}
     </>
   );
 }
@@ -139,16 +141,19 @@ export const integerOperations: OperationMap = {
             {label([47, 49], "12")}
             {label([47, 118], "18")}
           </g>
-          {vals.map((v, i) => (
-            <g key={i}>
-              {tag(
-                between(start[i], end[i], t),
-                String(v),
-                v === 2 ? teal : gold,
-              )}
-            </g>
-          ))}
-          <g opacity={clamp(t)}>{words([158, 117], "共通の因数")}</g>
+          {vals.map(
+            (v, i) =>
+              (t !== 1 || (i !== 3 && i !== 4)) && (
+                <g key={i}>
+                  {tag(
+                    between(start[i], end[i], t),
+                    String(v),
+                    v === 2 ? teal : gold,
+                  )}
+                </g>
+              ),
+          )}
+          {t === 1 && words([158, 117], "共通の因数")}
         </>
       );
     },
@@ -519,6 +524,13 @@ export const integerOperations: OperationMap = {
           {label([83, 84], "O")}
           {line(o, between(o, p, t), teal, 3)}
           {line(p, between(p, q, t - 1), gold, t > 1 ? 3 : 0)}
+          {t >= 1 && label([p[0], p[1] - 16], "3", 25)}
+          {t === 2 && (
+            <>
+              {line([o[0], q[1]], q, gray, 1, true)}
+              {label([o[0] - 18, q[1]], "-2", 32)}
+            </>
+          )}
           {dot(t <= 1 ? between(o, p, t) : between(p, q, t - 1), 4, ink)}
         </>
       );
@@ -595,6 +607,7 @@ export const integerOperations: OperationMap = {
           {line([x + 6 * s, y], [x + 6 * s, mix(y, y + 12 * s, t)], teal, 1.6)}
           {label([x + 9 * s, 155], "18")}
           {label([x - 20, y + 6 * s], "12")}
+          {label([x + 15 * s, y - 14], "6", 32)}
         </>
       );
     },

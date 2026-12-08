@@ -148,6 +148,7 @@ type Axes = {
   ys?: number[];
   xLabel?: string;
   yLabel?: string;
+  yLabelOffset?: number;
   equal?: boolean;
 };
 const tickTex = (n: number) => (n === Math.E ? "e" : String(n));
@@ -208,7 +209,7 @@ export function Graph({ label, w, draw, axes = {} }: GraphProps) {
         strokeWidth="1.3"
       />
       <MathLabel tex={axes.xLabel ?? "x"} x={310} y={H} width={28} />
-      <MathLabel tex={axes.yLabel ?? "y"} x={V + 10} y={9} width={36} />
+      <MathLabel tex={axes.yLabel ?? "y"} x={V + 10} y={9 + (axes.yLabelOffset ?? 0)} width={36} />
       <g clipPath={`url(#${id})`}>{draw(d)}</g>
     </Picture>
   );

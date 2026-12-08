@@ -26,12 +26,12 @@ import {
 } from "../components/junior-operations/Functions";
 import {
   Enlarge,
-  FourTriangles,
   Inscribed,
   OverlayTriangles,
   ParallelAngles,
   TriangleArea,
 } from "../components/junior-operations/Geometry";
+import { FourTriangles } from "../components/junior-operations/PythagorasProof";
 import {
   ChooseBall,
   LevelBars,
@@ -278,19 +278,21 @@ export const operationsJunior: OperationMap = {
     draw: (t) => <Inscribed time={t} />,
   },
   "jr-pythagoras": {
-    title: "四つの三角形を並べ替える",
+    title: "同じ枠のすき間を二通りに測る",
     frames: [
-      m`直角を挟む辺が $3,4$、斜辺が $c$ の同じ三角形が四枚。中央の正方形の面積は $c^2$ です。`,
-      m`外枠も四枚の面積も同じなので、すき間の面積は変わりません。$c^2=3^2+4^2=25$ です。`,
+      m`直角を挟む辺を $a,b$、斜辺を $c$ とします。合同な三角形を4枚並べると、外枠は一辺 $a+b$ の正方形です。`,
+      m`二つの印は、もとの直角三角形の二つの鋭角です。和は $90^\circ$ なので、間の角も $180^\circ-90^\circ=90^\circ$。四辺はすべて $c$ なので、中央は正方形です。`,
+      m`同じ4枚を移すと、今度は一辺 $a$ と一辺 $b$ の正方形が残ります。`,
+      m`どちらも同じ外枠から同じ4枚を除いた面積です。二通りに表すと $c^2=a^2+b^2$。この並べ方はどの直角三角形にも使えます。`,
     ],
     draw: (t) => <FourTriangles time={t} />,
   },
   "jr-area-volume": {
-    title: "底辺と高さで面積が決まる",
+    title: "三角形2枚で長方形を作る",
     frames: [
-      m`底辺 $6$、高さ $3$ の三角形です。頂点を底辺と平行に移してみます。`,
-      m`底辺と高さが同じなら面積は変わりません。頂点を左端の真上にそろえました。`,
-      m`同じ三角形をもう一つ合わせると長方形になります。三角形一つの面積は $6\times3\div2=9$ です。`,
+      m`底辺の長さを $b$ とします。向かいの頂点から底辺を含む直線に下ろした垂線の長さが、高さ $h$ です。`,
+      m`同じ三角形をもう1枚、右の斜めの辺の中点を中心に半回転すると、底辺 $b$、高さ $h$ の平行四辺形になります。`,
+      m`左端を右に移すと、2枚分の面積は長方形の $bh$。合同な三角形1枚の面積は $\dfrac{bh}{2}$ です。`,
     ],
     draw: (t) => <TriangleArea time={t} />,
   },

@@ -71,6 +71,8 @@ function verticalRotation(): Scene {
           <circle cx={edgeX} cy={edgeY} r="3.7" fill={gold} />
           <circle cx="145" cy={cy(y)} r="3.4" fill={slate} />
           <MathLabel x={265} y={cy(1) - 7} tex="y=1" width={65} />
+          <MathLabel x={130} y={165} tex="0" width={22} />
+          <MathLabel x={245} y={cy(y) + 21} tex={m`r=\sqrt y`} width={85} />
         </Picture>
       );
     },
@@ -81,7 +83,7 @@ export const applicationOperations: OperationMap = {
   "m3-between-curves": between(
     "縦の帯で二曲線の間を満たす",
     [
-      m`$0\le x\le1$ で $y=x$ が上、$y=x^2$ が下です。同じ入力で上と下を結びます。`,
+      m`$0\le x\le1$ で青緑の $y=x$ が上、灰色の $y=x^2$ が下です。同じ入力で上と下を結びます。`,
       m`$x=\frac12$ の帯の高さは $\frac12-\frac14=\frac14$ です。`,
       m`帯を右へ動かすと、右の交点で高さが $0$ になります。帯の高さ $x-x^2$ を $0$ から $1$ まで積分します。`,
     ],
@@ -96,7 +98,7 @@ export const applicationOperations: OperationMap = {
   "m3-horizontal-area": graph(
     "水平な帯の両端を測る",
     [
-      m`$x=y^2$ と $x=2-y$ の間に横の帯を置きます。交点の高さは $y=-2,1$ です。`,
+      m`青緑の $x=y^2$ と灰色の $x=2-y$ の間に横の帯を置きます。交点の高さは $y=-2,1$ です。`,
       m`高さ $0$ で、左端は $x=0$、右端は $x=2$。帯の長さは $2$ です。`,
       m`高さを上げながら右端から左端を引きます。帯の長さは $(2-y)-y^2$、足す向きは $dy$ です。`,
     ],
@@ -237,7 +239,7 @@ export const applicationOperations: OperationMap = {
   "m3-displacement-distance": {
     title: "行きと帰りをたどり、位置と道のりを比べる",
     frames: [
-      m`$v(t)=t-1$。$t=0$ で位置を $0$ とします。速度が負の間は左へ進みます。`,
+      m`時刻 $t$ は秒、位置 $s$ はメートルです。$v(t)=t-1$、$t=0$ で $s=0$ とします。速度が負の間は左へ進みます。`,
       m`$t=1$ で速度が $0$、位置は $-\frac12$。ここで折り返します。`,
       m`$t=2$ で位置 $0$ に戻りました。変位は $0$ でも、道のりは $\frac12+\frac12=1$ です。`,
     ],
@@ -250,6 +252,7 @@ export const applicationOperations: OperationMap = {
         <Picture label="折り返しを含む直線上の運動">
           <path d="M40 84H281" stroke={slate} />
           <MathLabel x={296} y={84} tex="s" width={28} />
+          <MathLabel x={162} y={28} tex={`t${Number.isInteger(t) ? "=" : m`\approx`}${Number(t.toFixed(2))}`} width={80} />
           <path
             d={`M${start} 78H${t <= 1 ? x : turn}`}
             stroke={ink}
@@ -268,7 +271,7 @@ export const applicationOperations: OperationMap = {
   "m3-integral-applications-check": graph(
     "帯の上下が入れ替わる点を見つける",
     [
-      m`$0\le x\le2$ で $y=x^2$ と $y=1$ の間を縦の帯で測ります。`,
+      m`$0\le x\le2$ で青緑の $y=x^2$ と灰色の $y=1$ の間を縦の帯で測ります。`,
       m`$x=1$ を越えると上と下が入れ替わります。面積は $\int_0^1(1-x^2)\,dx+\int_1^2(x^2-1)\,dx$ です。`,
     ],
     [-0.23, 2.35, -0.35, 4.75],

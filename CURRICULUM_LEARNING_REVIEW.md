@@ -496,7 +496,7 @@
 | [合同と証明の読み方](https://naoki-kitano.github.io/Math-site/learn/jr-congruence.html) | 対応する頂点をそろえ、どの辺と角が等しいかを確かめます。 |
 | [相似と長さ・面積の比](https://naoki-kitano.github.io/Math-site/learn/jr-similarity.html) | 相似な図形では、対応する辺の倍率はどの組でも同じです。 |
 | [円周角と中心角](https://naoki-kitano.github.io/Math-site/learn/jr-circle-angles.html) | 角の両辺を円周までたどり、どの弧を見込むかを確かめます。 |
-| [三平方の定理](https://naoki-kitano.github.io/Math-site/learn/jr-pythagoras.html) | まず直角の向かいの辺を見つけます。これが三平方の定理の斜辺です。 |
+| [三平方の定理](https://naoki-kitano.github.io/Math-site/learn/jr-pythagoras.html) | 一つの枠から同じ4枚を除き、二通りに表した残りの面積を等しいと置きます。 |
 | [面積・体積と高さ](https://naoki-kitano.github.io/Math-site/learn/jr-area-volume.html) | 底辺や底面を決めると、高さを測る向きはそれに垂直です。 |
 | [図形の基礎の章末確認](https://naoki-kitano.github.io/Math-site/learn/jr-geometry-check.html) | 合同や相似を使うときは、対応する頂点を同じ順に並べます。 |
 | [平均値と中央値](https://naoki-kitano.github.io/Math-site/learn/jr-averages.html) | 平均値は値の合計で、中央値は小さい順に並べたときの位置で決まります。 |
