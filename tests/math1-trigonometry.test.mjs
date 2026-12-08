@@ -100,7 +100,8 @@ test('all ordinary examples have diagrams, real right angles and circle coordina
   for(const e of f.edges)if(e.label)katex.renderToString(e.label,{throwOnError:true,strict:'error'});
  }
  for(const fs of Object.values(coordinates))for(const f of fs){
-  assert.match(f.axisDescription,/横座標.*縦座標/);
+  assert.equal(f.axisLabels,true);
+  assert.match(f.axisDescription,/正の向きから反時計回り/);
   for(const p of f.points)assert.ok(Math.abs(Math.hypot(p.x,p.y)-f.arcs[0].r)<1e-9);
  }
  walk([figures,coordinates,tables],(text)=>{

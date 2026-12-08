@@ -1,3 +1,4 @@
+import {useId} from 'react';
 import {Formula,MathText} from './MathText';
 
 export type DataFigure={
@@ -11,21 +12,30 @@ export type DataFigure={
 
 /** A compact coordinate drawing; text remains HTML/KaTeX at the surrounding size. */
 export default function Math1DataPlot({figure:f}:{figure:DataFigure}){
- const X=(x:number)=>40+(x-f.xRange[0])*258/(f.xRange[1]-f.xRange[0]);
+ const axesId=useId();
+ const left=f.yTicks.some(v=>String(v).length>=4)?56:40;
+ const X=(x:number)=>left+(x-f.xRange[0])*(298-left)/(f.xRange[1]-f.xRange[0]);
  const Y=(y:number)=>194-y*168/f.yMax;
- const label=(x:number,y:number,tex:string)=><foreignObject x={x-19} y={y-15} width="38" height="31"><div className="m1-data-plot-label"><Formula tex={tex}/></div></foreignObject>;
+ const label=(x:number,y:number,tex:string,width=38)=><foreignObject x={x-width/2} y={y-15} width={width} height="31"><div className="m1-data-plot-label"><Formula tex={tex}/></div></foreignObject>;
  const ticks=f.xTicks.filter((_,i)=>f.xTicks.length<=7||i%2===0||i===f.xTicks.length-1);
  return <figure className="m1-data-plot">
   {f.title&&<h4>{f.title}</h4>}
   {f.description&&<p><MathText text={f.description}/></p>}
-  <svg viewBox="0 0 320 232" role="img" aria-label={f.ariaLabel||f.title||'データの図'}>
+  <svg viewBox={f.kind==='box'?'0 68 320 187':'0 0 320 255'} role="img" aria-label={f.ariaLabel||f.title||'データの図'} aria-describedby={axesId}>
    <title>{f.ariaLabel||f.title||'データの図'}</title>
-   {f.kind!=='box'&&f.yTicks.map(v=><g key={v}><line x1="40" x2="298" y1={Y(v)} y2={Y(v)} stroke="#dce8e9"/>{label(19,Y(v),String(v))}</g>)}
-   <line x1="40" x2="298" y1="194" y2="194" stroke="#284353" strokeWidth="1.5"/>
-   {f.kind!=='box'&&<line x1="40" x2="40" y1="26" y2="194" stroke="#284353" strokeWidth="1.5"/>}
+   <desc id={axesId}>{`横軸：${f.xLabel.replaceAll('$','')}。${f.yLabel?`縦軸：${f.yLabel.replaceAll('$','')}。`:''}`}</desc>
+   {f.yLabel&&<foreignObject x={left} y="0" width={298-left} height="24" aria-hidden="true">
+    <div className="m1-data-axis-name"><MathText text={f.yLabel}/></div>
+   </foreignObject>}
+   <foreignObject x={left} y="231" width={298-left} height="24" aria-hidden="true">
+    <div className="m1-data-axis-name" style={{textAlign:'right'}}><MathText text={f.xLabel}/></div>
+   </foreignObject>
+   {f.kind!=='box'&&f.yTicks.map(v=><g key={v}><line x1={left} x2="298" y1={Y(v)} y2={Y(v)} stroke="#dce8e9"/>{label(left/2,Y(v),String(v),left-4)}</g>)}
+   <line x1={left} x2="298" y1="194" y2="194" stroke="#284353" strokeWidth="1.5"/>
+   {f.kind!=='box'&&<line x1={left} x2={left} y1="26" y2="194" stroke="#284353" strokeWidth="1.5"/>}
    {ticks.map(v=><g key={v}><line x1={X(v)} x2={X(v)} y1="194" y2="199" stroke="#284353"/>{label(X(v),216,String(v))}</g>)}
    {f.bars?.map((b,i)=><rect key={i} x={X(b.lo)} y={Y(b.value)} width={X(b.hi)-X(b.lo)} height={194-Y(b.value)} fill={b.highlight?'#176c82':'#bed6d1'} stroke="#fff" strokeWidth=".8"/>)}
-   {f.mean&&<g stroke="#936114" strokeWidth="1.5" strokeDasharray="4 3"><line x1={X(f.mean[0])} x2={X(f.mean[0])} y1="26" y2="194"/><line x1="40" x2="298" y1={Y(f.mean[1])} y2={Y(f.mean[1])}/></g>}
+   {f.mean&&<g stroke="#936114" strokeWidth="1.5" strokeDasharray="4 3"><line x1={X(f.mean[0])} x2={X(f.mean[0])} y1="26" y2="194"/><line x1={left} x2="298" y1={Y(f.mean[1])} y2={Y(f.mean[1])}/></g>}
    {f.pointGroups?.map((group,i)=><g key={group.label}>
      <rect x={X(group.x[0])-10} y={Y(group.y[1])-10}
        width={X(group.x[1])-X(group.x[0])+20} height={Y(group.y[0])-Y(group.y[1])+20}
@@ -41,6 +51,5 @@ export default function Math1DataPlot({figure:f}:{figure:DataFigure}){
   </svg>
   {f.mean&&<p className="m1-data-plot-key"><MathText text={`破線は平均 $\\bar x=${f.mean[0]}$、$\\bar y=${f.mean[1]}$。`}/></p>}
   {f.five&&f.showFiveLabels!==false&&<dl className="m1-data-five">{f.five.map((v,i)=><div key={i}><dt>{i===0?'最小値':i===4?'最大値':<Formula tex={`Q_${i}`}/>}</dt><dd><Formula tex={String(v)}/></dd></div>)}</dl>}
-  <figcaption><span><MathText text={`横軸：${f.xLabel}`}/></span>{f.yLabel&&<span><MathText text={`縦軸：${f.yLabel}`}/></span>}</figcaption>
  </figure>;
 }

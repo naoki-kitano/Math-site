@@ -7,7 +7,7 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
   goal:'基本形と、その外に残る倍率を分けます。',
   check:m`角は弧度法。式の整理は $x\ne0$ で行い、最後に $x\to0$ とします。`,
   steps:[
-   {label:'基本極限が1になる理由',text:m`角 $0<u<\frac\pi2$ は弧度法。半径 $1$ の円で、二つの三角形が扇形をはさみます。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
+   {label:'基本極限が1になる理由',text:m`半径は $1$、中心角 $u$ は弧度法で $0<u<\frac\pi2$ とします。点 $A$ での接線と半直線 $OB$ の交点を $C$ とします。面積は $\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
    {label:'両側からはさむ',text:m`面積の不等式を直すと、比は $1$ に近づく二つの値の間にあります。$u$ の符号を変えても比は同じなので、左からも $1$ に近づきます。`,formulas:[m`\cos u<\dfrac{\sin u}{u}<1\quad\left(0<u<\dfrac\pi2\right)`,m`\lim_{u\to0}\dfrac{\sin u}{u}=1`]},
    {label:'使う基本形',text:m`$\displaystyle\lim_{x\to0}\dfrac{\sin3x}{x}$ を求めます。基本形では、正弦の角と分母が同じ $u$ です。`,formulas:[m`\lim_{u\to0}\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}=1`]},
    {label:'同じ中身にそろえる',text:m`$u=3x$ とすると、角と分母をともに $3x$ にした部分が基本形に対応します。`,formulas:[m`\dfrac{\sin{\color{#176c82}{3x}}}{{\color{#176c82}{3x}}}=\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}`]},

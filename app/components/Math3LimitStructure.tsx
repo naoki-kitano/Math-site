@@ -3,8 +3,8 @@ import {Formula} from './MathText';
 const teal = '#176c82', ochre = '#936114', axis = '#73859a';
 const m = String.raw;
 
-function Label({x, y, tex}: {x: number; y: number; tex: string}) {
-  return <foreignObject x={x - 11} y={y - 11} width="22" height="23"><div className="m3-plot-label"><Formula tex={tex}/></div></foreignObject>;
+function Label({x, y, tex, width = 22}: {x: number; y: number; tex: string; width?: number}) {
+  return <foreignObject x={x - width / 2} y={y - 11} width={width} height="23"><div className="m3-plot-label"><Formula tex={tex}/></div></foreignObject>;
 }
 
 function Nearby({stage}: {stage: number}) {
@@ -54,12 +54,15 @@ function SectorAreas() {
   const ox = 69, oy = 129, ax = ox + radius;
   const bx = ox + radius * Math.cos(angle), by = oy - radius * Math.sin(angle);
   const cy = oy - radius * Math.tan(angle);
-  return <svg viewBox="0 0 255 154" role="img" aria-label="内側の三角形OABは扇形OABに含まれ、その扇形は接線で囲まれた三角形OACに含まれる">
+  return <svg viewBox="0 0 255 154" role="img" aria-label="三角形OABの高さは sin u、三角形OACの高さは tan u。どちらも底辺OAの長さは1で、二つの三角形の間に中心角uの扇形OABが収まる">
     <path d={`M${ox} ${oy}H${ax}V${cy}Z`} fill="#f6e9ce" stroke={ochre} strokeWidth="1.8"/>
     <path d={`M${ox} ${oy}H${ax}A${radius} ${radius} 0 0 0 ${bx} ${by}Z`} fill="#cbe6dd" stroke={teal} strokeWidth="1.8"/>
     <path d={`M${ox} ${oy}H${ax}L${bx} ${by}Z`} fill="#a7c4da" stroke="#3e6586" strokeWidth="1.8"/>
+    <path d={`M${bx} ${by}V${oy}`} fill="none" stroke="#3e6586" strokeDasharray="3 3"/>
+    <path d={`M${bx-5} ${oy}v-5h5 M${ax-5} ${oy}v-5h5`} fill="none" stroke={axis}/>
     <path d={`M${ox+25} ${oy}A25 25 0 0 0 ${ox+25*Math.cos(angle)} ${oy-25*Math.sin(angle)}`} fill="none" stroke={axis}/>
-    <Label x={ox+34} y={oy-14} tex="u"/><Label x={ox-10} y={oy+8} tex="O"/><Label x={ax+9} y={oy+7} tex="A"/>
+    <Label x={bx-22} y={oy-28} width={41} tex={m`\sin u`}/><Label x={ax+29} y={(oy+cy)/2} width={47} tex={m`\tan u`}/>
+    <Label x={ox+31} y={oy-12} tex="u"/><Label x={ox-10} y={oy+8} tex="O"/><Label x={ax+9} y={oy+7} tex="A"/>
     <Label x={bx-9} y={by-8} tex="B"/><Label x={ax+11} y={cy-5} tex="C"/><Label x={(ox+ax)/2} y={oy+13} tex="1"/>
   </svg>;
 }

@@ -62,7 +62,8 @@ const semicircle=(title:string,description:string,angles:number[],r=1):Diagram=>
  arcs:[{x:0,y:0,r,from:0,to:Math.PI,label:m`$x^2+y^2=${r*r}$`}],
  points:angles.map(a=>({x:r*Math.cos(a*Math.PI/180),y:r*Math.sin(a*Math.PI/180),label:Number.isInteger(a)?m`$\theta=${a}^\circ$`:m`$P$`})),
  segments:angles.flatMap(a=>[{from:[0,0] as [number,number],to:[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)] as [number,number],label:Number.isInteger(a)?"":m`$OP$`},{from:[r*Math.cos(a*Math.PI/180),0] as [number,number],to:[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)] as [number,number],dashed:true,label:""}]),
- axisDescription:"横軸は横座標 $x$、縦軸は縦座標 $y$。角は正の横軸から反時計回りに測ります。",
+ axisLabels:true,
+ axisDescription:"角は $x$ 軸の正の向きから反時計回りに測ります。",
 });
 export const mathOneTrigCoordinateFigures:Record<string,(Diagram|undefined)[]>={
  "m1-trig-coordinates":[{...semicircle("座標の符号と三角比",m`$P(-3,4),OP=5$。縦座標は正、横座標は負です。$\sin\theta=\frac45,\cos\theta=-\frac35,\tan\theta=-\frac43$。`,[Math.acos(-3/5)*180/Math.PI],5),points:[{x:-3,y:4,label:m`$P(-3,4)$`}]},semicircle("軸上の正弦と正接の条件",m`$\theta=90^\circ$ では点 $(0,1)$ なので $\sin90^\circ=1$。一方、正接は $\frac yx$ の分母がゼロになり、定義されません。`,[90])],

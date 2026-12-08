@@ -385,7 +385,7 @@
 数学III,因数分解と不定形,https://naoki-kitano.github.io/Math-site/learn/m3-factorization-limits.html,確認済み,本文の対象式・範囲と既存の軸/点/凡例を照合。$\dfrac{x^2-4}{x-2}$ は $x\ne2$ で $x+2$ と一致します。白丸の入力 $2$ では分母が $0$ です。,2,,,
 数学III,有理化と通分,https://naoki-kitano.github.io/Math-site/learn/m3-rationalizing-limits.html,改修,縮む横幅にhを追加。固定入力1、縦差、根号曲線は本文と目盛で対応。,2,,,
 数学III,無限遠と式の主要項,https://naoki-kitano.github.io/Math-site/learn/m3-limits-at-infinity.html,共通部品の改修を反映,本文の対象式・範囲と既存の軸/点/凡例を照合。$y=\dfrac{2x+1}{x+3}=2-\dfrac5{x+3}$ のグラフで、高さ $2$ までの差を測ります。,2,2,,
-数学III,三角関数の基本極限,https://naoki-kitano.github.io/Math-site/learn/m3-trigonometric-limits.html,改修,例題にも頂点 O・A・B・C と中心角 θ を描き、面積を比べる三角形と扇形を識別できるようにした。 弧と角uを追加し、縦の高さsin uを茶色の凡例で対応。弧度法・半径1を保持。,2,1,,
+数学III,三角関数の基本極限,https://naoki-kitano.github.io/Math-site/learn/m3-trigonometric-limits.html,改修,基本の説明で底辺OAの長さ1と二つの高さを図に置き、三角形OAB・扇形OAB・三角形OACの面積を比較。角と分母をそろえる例題の重複図を削除。,2,,,
 数学III,自然対数への入口,https://naoki-kitano.github.io/Math-site/learn/m3-e-and-natural-log.html,確認済み,本文の対象式・範囲と既存の軸/点/凡例を照合。元金を $1$ とし、年利 $100\%$ を年 $n$ 回に等分して複利で増やします。一回で $1+\frac1n$ 倍です。,2,,,
 数学III,指数・対数の基本極限,https://naoki-kitano.github.io/Math-site/learn/m3-exponential-log-limits.html,確認済み,"本文の対象式・範囲と既存の軸/点/凡例を照合。$y=e^x$ 上の $(0,1)$ と $(h,e^h)$ を結びます。弦の傾きは $\dfrac{e^h-1}{h}$ です。",2,,,
 数学III,連続性と点のつながり,https://naoki-kitano.github.io/Math-site/learn/m3-continuity.html,共通部品の改修を反映,本文の対象式・範囲と既存の軸/点/凡例を照合。$x\ne1$ では $f(x)=x+1$。$f(1)=4$ とすると、塗った点だけが白丸から離れます。,2,1、2,,

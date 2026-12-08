@@ -28,20 +28,45 @@ test('the numerical Pythagoras triangle belongs to its matching example after th
  assert.equal(paint(2,'leg'),'');
 });
 
-test('a curve key follows its line style, and each named vertex labels its point in the limit proof',async()=>{
+test('the nested areas are labelled in the proof and the coefficient example contains only its calculation',async()=>{
  const {default:LimitDiagram}=await loadDisplay('Math3LimitDiagrams');
- const limiting=renderToStaticMarkup(React.createElement(LimitDiagram,{slug:'m3-trigonometric-limits',index:0}));
- const drawing=limiting.slice(limiting.indexOf('<svg'),limiting.indexOf('</svg>'));
- for(const vertex of ['O','A','B','C']){
-  assert.ok(drawing.includes(`data-tex="${vertex}"`),vertex);
+ const {default:Structure}=await loadDisplay('Math3LimitStructure');
+ const proof=renderToStaticMarkup(React.createElement(Structure,{kind:'limit-sector',stage:0,reduce:true}));
+ for(const tex of ['O','A','B','C','u','1',String.raw`\sin u`,String.raw`\tan u`]){
+  assert.ok(proof.includes(`data-tex="${tex}"`),tex);
  }
+ assert.equal(renderToStaticMarkup(React.createElement(LimitDiagram,{slug:'m3-trigonometric-limits',index:0})),'');
+});
+
+test('keys match plotted marks and only authored axis information appears in captions',async()=>{
  const {default:CoordinateDiagram}=await loadDisplay('CoordinateDiagram');
  const props={title:'境界',description:'',xRange:[-1,1],yRange:[-1,1],curves:[{label:'境界',value:x=>x,dashed:true}]};
+ const render=extra=>renderToStaticMarkup(React.createElement(CoordinateDiagram,{...props,...extra}));
  for(const directLabels of [false,true]){
-  const html=renderToStaticMarkup(React.createElement(CoordinateDiagram,{...props,directLabels}));
+  const html=render({directLabels});
   assert.match(html,/<path[^>]*stroke-dasharray/);
   assert.match(html,/<figcaption>[\s\S]*class="figure-key" data-dashed="true"/);
+  assert.doesNotMatch(html,/横軸は/);
+  assert.match(render({directLabels,axisDescription:'時刻（秒）と速度'}),/時刻（秒）と速度/);
  }
+ const points=[{x:-1,y:0,label:'左の交点'},{x:0,y:1,label:'頂点'},{x:1,y:0,label:'右の交点'}];
+ const parts=render({points}).split('<figcaption>');
+ const marks=source=>[...source.matchAll(/data-point-shape="(\w+)"/g)].map(match=>match[1]);
+ const plotted=marks(parts[0]);
+ assert.equal(new Set(plotted).size,3);
+ assert.deepEqual(plotted,marks(parts[1]));
+ const endpoints=render({points:[{...points[0],open:true},points[1],{...points[2],open:true}]}).split('<figcaption>');
+ assert.deepEqual(marks(endpoints[0]),['open','circle','open']);
+ assert.deepEqual(marks(endpoints[1]),['open','circle']);
+ assert.match(endpoints[1],/左の交点、右の交点/);
+ const named=render({points:[{...points[0],symbol:'A',label:'$A(-1,0)$'},{...points[2],symbol:'B',label:'$B(1,0)$'}]}).split('<figcaption>');
+ assert.match(named[0],/data-tex="A"/);
+ assert.match(named[1],/data-tex="A\(-1,0\)"/);
+ assert.deepEqual(marks(named[1]),[]);
+ const details=render({directLabels:true,points:[{x:0,y:1,symbol:'A',label:'$A(0,1)$'},{x:1,y:1,label:'垂足 $(1,1)$'}]}).split('<details')[1];
+ assert.match(details,/data-tex="A\(0,1\)"/);
+ assert.doesNotMatch(details,/data-tex="A"/);
+ assert.match(details,/data-tex="H"/);
 });
 
 test('junior example graphs keep the points asked for in that example',async()=>{

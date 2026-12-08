@@ -6,7 +6,7 @@ const query='(max-width: 600px)';
 const subscribe=(onChange:()=>void)=>{const media=window.matchMedia(query);media.addEventListener('change',onChange);return()=>media.removeEventListener('change',onChange);};
 const teal='#176c82',ochre='#936114';
 /** Geometry-only opt-in: labels stay readable without changing other subjects. */
-export default function Math2CoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,axisDescription='横軸は $x$、縦軸は $y$。',compact=false,hideTickLabels=false}:CoordinateDiagramProps){
+export default function Math2CoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,axisDescription,compact=false,hideTickLabels=false}:CoordinateDiagramProps){
  const small=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false);
  const id=useId().replaceAll(':',''),width=small?320:640,height=small?300:440,pad=small?34:40;
  const scale=Math.min((width-2*pad)/(xRange[1]-xRange[0]),(height-2*pad)/(yRange[1]-yRange[0]));
@@ -50,10 +50,14 @@ export default function Math2CoordinateDiagram({title,description,xRange,yRange,
    {segments.filter(s=>s.label).map((s,i)=>{const full=s.label!.match(/\$([^$]+)\$/)?.[1];if(!full)return null;const parts=full.split('='),tex=parts.length>2?`${parts[0]}=${parts.at(-1)}`:full;const vertical=Math.abs(s.from[0]-s.to[0])<1e-8,offset=s.labelOffset??[vertical?29:0,vertical?0:-22];return label(tex,(X(s.from[0])+X(s.to[0]))/2+offset[0],(Y(s.from[1])+Y(s.to[1]))/2+offset[1],'s'+i,s.color??'#42648b',small?158:170);})}
   </svg>
   <figcaption>
-   {!compact&&<p className="meta"><MathText text={axisDescription}/></p>}
+   {axisDescription&&<p className="meta"><MathText text={axisDescription}/></p>}
    {curves.map((c,i)=><p key={'l'+i}><span className="figure-key" data-dashed={c.dashed} style={{color:c.color??teal}} aria-hidden="true"/><MathText text={c.label}/></p>)}
    {circles.map((c,i)=><p key={'c'+i} ><span className="figure-key" data-dashed={c.dashed} style={{color:cColor(i)}} aria-hidden="true"/><MathText text={c.label}/></p>)}
-   {!compact&&(points.length>0||segments.some(s=>s.label))&&<details className="m2-figure-details"><summary>座標と長さを確かめる</summary>{points.map((p,i)=><p key={i}><Formula tex={pName(i)}/><span>：</span><MathText text={p.label}/></p>)}{segments.filter(s=>s.label).map((s,i)=><p key={'s'+i}><MathText text={s.label!}/></p>)}</details>}
+   {!compact&&(points.length>0||segments.some(s=>s.label))&&<details className="m2-figure-details"><summary>座標と長さを確かめる</summary>{points.map((p,i)=>{
+    const name=pName(i);
+    const namedInLabel=p.label.includes(`$${name}(`)||p.label.includes(`$${name}$`);
+    return <p key={i}>{!namedInLabel&&<><Formula tex={name}/><span>：</span></>}<MathText text={p.label}/></p>;
+   })}{segments.filter(s=>s.label).map((s,i)=><p key={'s'+i}><MathText text={s.label!}/></p>)}</details>}
   </figcaption>
  </figure>;
 }
