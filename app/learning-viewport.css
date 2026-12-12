@@ -108,11 +108,15 @@
 @media(max-width:600px){
  .task-pane .question{padding:16px}
  .question-aids{gap:0 12px}
+ .question .hint{margin-top:6px;padding:2px 0 2px 10px}
+ .question .hint p{line-height:1.6;margin:0}
+ .question .hint p+p{margin-top:6px}
  .question-aids .text-link{font-size:.875rem}
- .question [data-step-content]>h3{margin:0 0 10px;font-size:1.07rem;line-height:1.7}
- .question [data-step-content]>.options{gap:8px}
- .question [data-step-content]>.options .option{padding:8px 12px;min-height:44px;line-height:1.55}
- .question [data-step-content]>.options .option.chosen{padding:7px 11px}
+ /* Opening the solution changes the scroll target, not the size of the question. */
+ .question>.question-body>h3{margin:0 0 10px;font-size:1.07rem;line-height:1.7}
+ .question>.question-body>.options{gap:8px}
+ .question>.question-body>.options .option{padding:8px 12px;min-height:44px;line-height:1.55}
+ .question>.question-body>.options .option.chosen{padding:7px 11px}
 }
 @media(max-width:420px) and (max-height:650px){
  .question .warmup-repair :is(p,.formula.display){line-height:1.55}
@@ -294,4 +298,122 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .question .feedback .example-walkthrough .m1alg-line-label{margin-bottom:0}
  .question .feedback .m1-data-plot>svg{max-height:210px}
  .question .feedback .m2-coordinate-figure>svg{max-height:260px;width:100%}
+}
+
+/* Include the reading and its drawing in the same measured step on
+   interactive lessons too. The optional variations stay below it. */
+.unit-position{position:relative}
+.unit-position>.unit-angle{position:absolute;top:0;left:0}
+.unit-position>.unit-diagram{margin-inline:auto}
+.visual-lesson[data-visual="extrema"] .visual-candidates{gap:6px 15px}
+.extrema-values{display:grid;justify-content:center;line-height:1.7}
+.extrema-values .formula{margin-inline-start:.5em}
+@media screen{
+ .task-pane :is(.parabola-diagram,.visual-svg){max-height:min(43svh,360px);margin:6px auto}
+ .task-pane .mathi-paced-visual [data-step-content]>:is(.translation-readout,.visual-readout){margin-block:6px}
+ .task-pane .mathi-paced-visual :is(.translation-readout,.visual-readout) p{margin-bottom:4px;line-height:1.6}
+ .task-pane .mathi-translation-formula{min-height:2.5rem}
+ .task-pane :is(.unit-coordinates,.unit-explorer,.mathi-paced-visual) [data-step-content] :is(.formula.display,.katex-display){margin-block:3px;padding-block:1px}
+ .task-pane :is(.unit-coordinates,.unit-explorer) [data-step-content] :is(h3,p){margin:0 0 4px;line-height:1.55}
+ .task-pane :is(.unit-coordinates,.unit-explorer) .unit-layout{margin:6px 0;align-items:center;gap:6px}
+ .task-pane .unit-answer{padding:4px 10px}
+ .task-pane .unit-explorer [data-step-content]>h3{font-size:1.15rem}
+}
+@media screen and (max-width:1050px){
+ .task-pane .unit-layout .unit-diagram{max-height:clamp(206px,calc(100svh - 350px),354px);width:auto;max-width:100%;margin-inline:auto}
+ .task-pane .unit-coordinates .unit-position{width:100%;max-width:392px;margin-inline:auto}
+ .task-pane .unit-layout .unit-explanation>.formula.display,
+ .task-pane .unit-answer .formula.display{text-align:center}
+}
+@media screen and (max-height:650px){
+ .task-pane :is(.unit-coordinates,.unit-explorer,.mathi-paced-visual).panel{padding:10px}
+ .task-pane :is(.unit-coordinates,.unit-explorer,.mathi-paced-visual) h3{font-size:1.1rem;line-height:1.4;margin-bottom:6px}
+ .task-pane .mathi-paced-visual .visual-svg{max-height:34svh}
+ .task-pane .unit-coordinates .unit-diagram{max-height:min(35svh,220px)}
+}
+
+/* A return to a prerequisite has one active explanation, question or answer. */
+.repair-reading .repair-card[data-step-content] {outline:none}
+.repair-reading [data-part="diagram"] .focused-coordinate.panel {border:0;padding:0;margin:0;background:transparent}
+.repair-reading [data-part="diagram"] .m1alg-answer-diagram {border:0;padding:0;margin:0}
+.repair-reading [data-part="diagram"] .m1alg-line-row {margin-block:4px}
+.repair-reading [data-part="diagram"] .m1alg-axis {height:54px;margin-top:0}
+.repair-reading [data-part="diagram"] .m1-data-plot {margin-block:4px}
+.repair-reading [data-part="diagram"] .m1-data-plot>svg {max-height:clamp(190px,38svh,300px)}
+.repair-reading .repair-card h3 {font-size:clamp(1.12rem,2.4vw,1.4rem);margin:0 0 .65rem}
+.repair-reading .repair-card>.math-paragraph {margin:0;white-space:pre-line}
+.repair-reading .repair-card>.repair-exercise {background:transparent;border:0;padding:0;margin:0}
+.repair-reading .repair-exercise p {line-height:1.7;margin:0}
+.repair-reading .repair-exercise p+.repair-solution {margin-top:.8rem;padding-top:.75rem;border-top:1px solid #ccdcd9}
+.repair-reading>.text-link {display:block;width:fit-content;padding:.65rem 0;line-height:1.6;min-height:44px;margin:.3rem 0 0}
+.targeted-review[data-view="practice"] {padding:0;border:0;background:transparent}
+.targeted-review[data-view="practice"]>.question {margin:0}
+@media(max-width:600px) {
+ .targeted-review {padding:16px}
+ .repair-reading .repair-card>.math-paragraph {line-height:1.65}
+}
+
+.diagnostic-sequence [data-step-content] > h3 {margin:0 0 10px;font-size:1.15rem;line-height:1.5}
+.diagnostic-sequence .review-check :is(p,.options) {margin-block:8px}
+.diagnostic-sequence .note {margin-block:10px}
+.diagnostic-sequence .note[role=status] p {margin:0}
+.diagnostic-sequence .option:disabled {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
+.diagnostic-sequence .option-note {margin-top:0}
+.diagnostic-sequence [data-step-content] > .text-link {display:block;min-height:44px;margin:0;text-align:left}
+@media(max-width:600px) {
+ .diagnostic-sequence .review-check .options {gap:8px}
+ .diagnostic-sequence .review-check .option {min-height:44px;line-height:1.5;padding:8px 12px}
+ .diagnostic-sequence .review-check .option.chosen {padding:7px 11px}
+ .diagnostic-sequence .note {padding:8px 12px;line-height:1.6}
+ .diagnostic-sequence .review-check .option:disabled {padding:6px 10px}
+}
+@media (max-height:640px) {
+ .diagnostic-sequence [data-answer-feedback] .review-check p {line-height:1.55}
+ .diagnostic-sequence [data-answer-feedback] .note {margin-block:6px}
+ .diagnostic-sequence [data-step-content] > h3 {margin-bottom:5px}
+}
+
+/* Keep the record filters together. Reuse the lesson card, navigation and
+   progress indicator for a review, with no list under the current question. */
+.wrap.review-hub {max-width:940px}
+@media(min-width:801px){
+ .review-hub {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px}
+ .review-hub>* {grid-column:1/-1}
+ .review-hub>.review-filters {grid-column:1}
+ .review-hub>.review-start {grid-column:2;margin:0;flex-direction:row-reverse}
+}
+.review-hub>h1 {color:var(--navy);font-size:1.65rem;font-weight:600;line-height:1.5;margin:0 0 20px}
+.review-hub .empty {margin-top:16px}
+.review-filters {display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,10rem);gap:12px}
+.review-filters select {
+  display:block;font:inherit;color:var(--ink);background:white;min-width:0;
+  border:1px solid #b8c8d9;border-radius:9px;padding:6px 10px;min-height:44px;
+}
+.review-start {display:flex;gap:16px;align-items:center;margin-block:16px}
+.review-hub .record-list {margin:12px 0 0}
+.review-hub .record-row {padding:20px 0;gap:16px}
+.review-hub .record-row:first-child {border-top:1px solid var(--line)}
+.record-prompt {min-width:0;max-width:100%}
+.record-prompt>p {line-height:1.7;margin:6px 0 10px}
+.record-meta,.record-actions {display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap}
+.record-actions {flex:0 0 auto}
+.record-actions>.text-link,.review-leave {min-height:44px;margin:0}
+.record-actions>.button {min-height:44px;padding:6px 14px}
+.review-hub .backups input {max-width:100%}
+.review-session {padding-top:12px}
+.review-leave {margin-bottom:8px}
+.review-record-guide .review-guide {border:0;padding:0;background:transparent}
+.review-session .lesson-body>.task-pane>.question {margin:0}
+@media(max-width:800px){
+ .wrap.review-hub {padding-top:18px}
+ .review-hub>h1 {font-size:1.4rem;margin-bottom:14px}
+ .review-hub .record-row {gap:8px;padding-block:16px}
+ .review-filters {grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:10px;max-width:26rem}
+ .review-filters select {padding:4px 7px;font-size:1rem}
+ .record-actions {justify-content:flex-start;gap:16px}
+ .review-start {margin-block:12px}
+ .review-start>.button {flex:1;max-width:21rem}
+ .review-pagination .button {padding-inline:10px}
+ .review-hub .empty h2 {font-size:1.1rem}
+ .review-session {padding-top:6px}
 }

@@ -1,6 +1,6 @@
 import type {FormulaLesson} from "./formula-correspondence";
 const m=String.raw;
-const d=(kind:string,stage:number)=>({kind:"ma-space-"+kind,stage,animated:kind==="projection"});
+const d=(kind:string,stage:number)=>({kind:"ma-space-"+kind,stage,animated:kind==="projection"||kind==="section"&&stage<3});
 export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
  "ma-construction-bisectors":{
   title:"等距離から二等分線へ",goal:"作図で作った等しさを、線や角に対応させます。",check:"目盛りのない定規とコンパスを使います。",
@@ -68,10 +68,10 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
  "ma-solid-sections":{
   title:"切り口を面ごとにつなぐ",goal:"三つの中点を通る切り口を作ります。",check:"一辺 $2$ の立方体です。図は位置関係を表す見取図です。",
   steps:[
-   {label:"同じ面の二点を探す",text:m`$AB,AD,AE$ の中点を $P,Q,R$ とします。$P,Q$ は同じ底面上にあるので、線分 $PQ$ が切り口の一辺です。`,formulas:[],diagram:d("section",0)},
+   {label:"同じ面の二点を探す",text:m`$A$ 側から見た立方体です。$AB,AD,AE$ の中点を $P,Q,R$ とし、底面上の $P,Q$ を結びます。`,formulas:[],diagram:d("section",0)},
    {label:"隣の面へ進む",text:m`$Q,R$ は側面 $ADHE$ にあります。切断面とこの側面の交わりが、次の辺 $QR$ です。`,formulas:[],diagram:d("section",1)},
    {label:"最初の点へ戻る",text:m`$R,P$ は側面 $ABFE$ にあります。$RP$ を結ぶと三辺が閉じ、切り口は三角形 $PQR$ になります。`,formulas:[],diagram:d("section",2)},
-   {label:"三辺の長さを対応させる",text:m`各辺は、直角を挟む二辺がともに $1$ の三角形の斜辺です。三辺とも同じ長さなので、切り口は正三角形です。`,formulas:[m`PQ=QR=RP=\sqrt{1^2+1^2}=\sqrt2`],diagram:d("section",3)},
+   {label:"三辺の長さを対応させる",text:m`$AP=AQ=AR=1$。切り口の三辺は、どれも直角を挟む二辺が $1$ の三角形の斜辺です。長さが等しいので正三角形です。`,formulas:[m`PQ=QR=RP=\sqrt{1^2+1^2}=\sqrt2`],diagram:d("section",3)},
    {label:"底面に平行な切り口",text:m`$AE,BF,CG,DH$ の中点は同じ高さにあります。結ぶと底面に平行な切り口になり、一辺 $2$ の正方形です。`,formulas:[],diagram:d("parallel-section",0)}
   ]
  },

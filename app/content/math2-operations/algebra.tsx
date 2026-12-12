@@ -201,7 +201,7 @@ function quotient(p: Plot, t: number) {
       {p.label([1.5, 0.5], "x")}
       {p.label([4 + 0.6 * (1 - s), 2.5], "2x")}
       {p.label([4 + 0.6 * (1 - s), 0.5], "2")}
-      {p.label([-0.46, 2], "x+1", 0, 0, 52)}
+      {p.label([-0.46, 2], "x+1", -10, 0, 52)}
       {p.label([1.5, -0.34], "x")}
       {p.label([4 + 0.6 * (1 - s), -0.34], "2")}
     </>
@@ -278,12 +278,12 @@ function linearComparison(p: Plot, t: number) {
     <>
       {p.axes()}
       {p.curve((x) => 2 * x + 1, -1.4, 1.6, teal)}
-      {p.curve((x) => (1 + s) * x + 1, -1.4, 1.6, gold, 2)}
+      {s<1 && p.curve((x) => (1 + s) * x + 1, -1.4, 1.6, gold, 2)}
       {p.line([x, 0], [x, 2 * x + 1], grey, 1, true)}
       {p.dot([x, 2 * x + 1], teal)}
       {p.dot([x, (1 + s) * x + 1], gold, 3)}
-      {p.label([1.15, 3.3], "2x+1", -25, -7, 58)}
-      {s < 0.98 && p.label([1.5, (1+s)*1.5+1], "ax+1", 28, 7, 60)}
+      {p.label([1.6, 4.2], m`\color{#176c82}{2x+1}`, 31, -6, 58)}
+      {s < 0.98 && p.label([1.6, (1+s)*1.6+1], m`\color{#936114}{ax+1}`, 31, 12, 60)}
     </>
   );
 }
@@ -307,27 +307,30 @@ function differenceSquares(p: Plot, t: number) {
   );
 }
 function squareGap(p: Plot, t: number) {
-  const a = 3,
-    b = between(1, a, part(t, 1)),
-    d = a - b;
-  const move = part(t),
-    x = between(3.5, 0, move),
-    y = between(0, a, move);
+  const a = 3, b = between(1, a, part(t, 1)), d = a - b;
+  // Move around the first square, then remove the seam of the new rectangle.
+  const move = part(t), x = between(a+.5, 0, part(2*move,1)), y = a*part(2*move);
   return (
     <>
-      {p.box(0, 0, a, b, pale, teal)}
-      {p.box(0, b, b, d, pale, teal)}
-      {d > 0.001 && p.box(b, b, d, d, sand, gold)}
-      {p.box(x, y, b, b, pale, teal)}
-      {p.label([a / 2, b / 2], "ab")}
-      {p.label(
-        [b / 2, between(b + d / 2, (b + a) / 2 + 0.5 * b, move)],
-        move === 1 ? "ab" : "",
-        0,
-        0,
-        35,
-      )}
-      {d > 0.65 && p.label([b + d / 2, b + d / 2], "(a-b)^2", 0, 0, 58)}
+      {move===0 ? <>
+        {p.box(0, 0, a, a)}
+        {p.box(x, y, b, b)}
+        {p.label([a/2, a/2], "a^2")}
+        {p.label([x+b/2, b/2], "b^2")}
+      </> : <>
+        {p.box(0, 0, a, b)}
+        {p.box(0, b, b, move===1 ? a : d)}
+        {move<1 && p.box(x, y, b, b)}
+        {d>0 && p.box(b, b, d, d, sand, gold)}
+        {p.label([a/2, b/2], "ab")}
+        {move===1 && p.label([b/2, b+a/2], "ab")}
+        {move===1 && d>.08 && <>
+          {p.line([b+d/2,b+d/2],[a+.65,b+d/2],gold,1.3)}
+          {p.label([a+.65,b+d/2], "(a-b)^2", 29, 0, 58)}
+        </>}
+      </>}
+      {p.label([a/2,0], "a", 0, 14)}
+      {move===0 ? p.label([x+b/2,0], "b", 0, 14) : p.label([0,b/2], "b", -12)}
     </>
   );
 }
@@ -394,7 +397,7 @@ function zeros(p: Plot, t: number, mode: "solve" | "build" | "cubic") {
         roots.map((r) => (
           <>
             {p.dot([r, 0], gold, 3)}
-            {p.label([r, 0], String(r), 0, 14)}
+            {p.label([r, 0], String(r), r<0?-13:12, cubic&&r<=0?-15:14)}
           </>
         )),
       )}
@@ -420,7 +423,7 @@ function discriminant(p: Plot, t: number) {
           ),
         )}
       {p.dot([0, k], teal, 3)}
-      {Number.isInteger(t) && p.label([0,k], `(0,${k})`, 26, k === 0 ? 12 : 0, 48)}
+      {Number.isInteger(t) && p.label([0,k], `(0,${k})`, 36, 13, 58)}
     </>
   );
 }
@@ -553,11 +556,11 @@ export const algebraOperations: OperationMap = {
   inequalities: scene(
     "差はどんな面積か",
     [
-      m`$a\ge b>0$ とします。二つの正方形の面積 $a^2+b^2$ から、長方形二枚分の $2ab$ を引きます。`,
-      m`小さい正方形を上に移すと、縦横が $a,b$ の長方形が二枚できます。黄土色に残るのは一辺 $a-b$ の正方形です。`,
-      m`$b=a$ にすると残りは消えます。式ではすべての実数で $a^2+b^2-2ab=(a-b)^2\ge0$ です。`,
+      m`$a\ge b>0$ とします。二つの正方形の面積の和 $a^2+b^2$ と $2ab$ の差を考えます。`,
+      m`小さい正方形を上に移すと、面積 $ab$ の長方形が二枚。残る正方形の一辺は $a-b$ です。`,
+      m`$b=a$ にすると残りは消えます。実数 $a,b$ ならいつでも $a^2+b^2-2ab=(a-b)^2\ge0$ です。`,
     ],
-    [-0.5, 5, -0.4, 6.4],
+    [-0.8, 6, -0.7, 6.4],
     squareGap,
   ),
   amgm: scene(

@@ -70,7 +70,7 @@ function Roots({s,stage}:{s:number;stage:number}){
   "","$3\\cdot\\frac{2\\pi}3=2\\pi$","$3\\cdot\\frac{4\\pi}3=4\\pi$"
  ][stage]}>
   <path d="M59 86H263 M160 165V8" stroke={guide}/><circle cx={cx} cy={cy} r={r} stroke={guide} fill="none"/>
-  <Label x={272} y={87} text={"$\\mathrm{Re}$"}/><Label x={181} y={14} text={"$\\mathrm{Im}$"}/>
+  <Label x={284} y={87} text={"$\\mathrm{Re}$"}/><Label x={181} y={14} text={"$\\mathrm{Im}$"}/>
   <path d={"M"+cx+" "+cy+"H"+(cx+r)} stroke={guide} strokeWidth="2"/>
   {[0,1,2].filter(k=>s>=k-.005).map(k=><Dot key={k} x={x(k*2*Math.PI/3)} y={y(k*2*Math.PI/3)} color={teal}/>)}
   {s>0&&<path d={"M"+x(0)+" "+y(0)+"A"+r+" "+r+" 0 "+(angle>Math.PI?1:0)+" 0 "+x(angle)+" "+y(angle)} fill="none" stroke={teal} strokeWidth="3"/>}
@@ -87,8 +87,9 @@ function Ellipse({s,stage,trace}:{s:number;stage:number;trace:boolean}){
  const boundary=67+(5+4*Math.cos(t))*18.6;
  const captions=trace?["$t=0,\\quad (x,y)=(3,0)$","$t=\\pi,\\quad (x,y)=(-3,0)$","$t=2\\pi,\\quad (x,y)=(3,0)$"]:
   ["$F_1P+PF_2=5+5=10$","$F_1P+PF_2=9+1=10$","$OF_2^2=5^2-3^2=16$"];
- return <Scene settled={!trace||s===stage} height={trace?170:166} label={trace?"媒介変数を増やしたときの点とその軌跡":"動く点から二焦点までの距離と、その和を示す帯"} caption={!trace&&s!==stage?"$F_1P+PF_2=10$":captions[stage]}>
-  {trace&&<><path d="M43 80H271 M160 159V7" stroke={guide}/><Label x={280} y={80} text="$x$"/><Label x={173} y={12} text="$y$"/></>}
+ return <Scene settled={!trace||s===stage} height={trace?184:166} label={trace?"媒介変数を増やしたときの点とその軌跡":"動く点から二焦点までの距離と、その和を示す帯"} caption={!trace&&s!==stage?"$F_1P+PF_2=10$":captions[stage]}>
+  <g transform={trace?"translate(0 14)":undefined}>
+  {trace&&<><path d="M43 80H271 M160 159V-5" stroke={guide}/><Label x={280} y={80} text="$x$"/><Label x={175} y={0} text="$y$"/></>}
   <ellipse cx={cx} cy={cy} rx={rx} ry={ry} stroke={guide} strokeWidth="1.6" fill="none"/>
   {trace?s>0&&<path d={"M253 80A"+rx+" "+ry+" 0 0 0 "+(s<1?x:67)+" "+(s<1?y:80)+(s>1?"A"+rx+" "+ry+" 0 0 0 "+x+" "+y:"")} stroke={teal} strokeWidth="3" fill="none"/>:
    <><path d={"M"+left+" 80L"+x+" "+y} stroke={teal} strokeWidth="3"/>
@@ -104,6 +105,7 @@ function Ellipse({s,stage,trace}:{s:number;stage:number;trace:boolean}){
     <path d={"M"+boundary+" 147v12"} stroke="white" strokeWidth="2"/>
    </>}
   <Dot x={x} y={y}/>{!trace&&<Label x={x+11} y={y-10} text="$P$"/>}
+  </g>
  </Scene>;
 }
 function Sales({s,stage}:{s:number;stage:number}){

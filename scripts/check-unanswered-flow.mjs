@@ -44,12 +44,12 @@ const cases=[
  {name:'paper-hint-self',kind:'paper',hint:true,expected:'assisted'},
 ];
 async function runCase(width,c){activeCase={case:c.name,width};const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'}),page=await ctx.newPage();observe(page);const qid=c.kind==='choice'?'amgm-8-v1':c.kind==='number'?'amgm-3-v1':'amgm-4-v1',reviewOf=c.kind==='choice'?'amgm-9-v1':c.kind==='number'?'amgm-2-v1':'amgm-5-v1';try{
- const q=await open(page,qid,reviewOf),slot=await primary(q).boundingBox();assert.equal(await primary(q).innerText(),c.kind==='paper'?'答え合わせ':'解説を見る');assert.equal(await q.getByRole('button',{name:'解答から確かめる',exact:true}).count(),c.kind==='paper'?1:0);
+ const q=await open(page,qid,reviewOf),slot=await primary(q).boundingBox();assert.equal(await primary(q).innerText(),c.kind==='paper'?'答え合わせ':'解説を見る');assert.equal(await q.getByRole('button',{name:'解答を見る',exact:true}).count(),c.kind==='paper'?1:0);
  let previewId;if(c.hint){await q.getByRole('button',{name:'ヒント',exact:true}).click();const a=await attempts(page);assert.equal(a.length,1);assert.equal(a[0].outcome,'seen');previewId=a[0].id;}
  if(c.help){await q.getByRole('button',{name:'復習するところを探す',exact:true}).click();await q.getByRole('button',{name:'閉じる',exact:true}).click();const a=await attempts(page);assert.equal(a.length,1);assert.equal(a[0].outcome,'seen');previewId=a[0].id;}
  if(c.invalid){await q.locator('input.numeric').fill(c.invalid);assert.equal(await primary(q).innerText(),'答え合わせ');await primary(q).click();assert.equal(await q.locator('.error-text').count(),1);assert.equal((await attempts(page)).length,0);assert.equal(await q.locator('.feedback').count(),0);}
  if(c.choice!==undefined)await q.locator('.option').nth(c.choice).click();if(c.input!==undefined){await q.locator('input.numeric').fill(c.input);assert.equal(await q.locator('.error-text').count(),0);}
- if(c.secondary)await q.getByRole('button',{name:'解答から確かめる',exact:true}).click();else if(c.enter)await q.locator('input.numeric').press('Enter');else await primary(q).click();
+ if(c.secondary)await q.getByRole('button',{name:'解答を見る',exact:true}).click();else if(c.enter)await q.locator('input.numeric').press('Enter');else await primary(q).click();
  await q.locator('.feedback').waitFor();assert.equal(await q.locator('.error-text').count(),0);assert.equal(await q.getByRole('button',{name:'解説を見る',exact:true}).count(),0);sameSlot(slot,await primary(q).boundingBox());
  if(c.kind==='paper'){
   const initial=await attempts(page);assert.equal(initial.length,1);assert.equal(initial[0].outcome,'seen');

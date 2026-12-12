@@ -5,11 +5,11 @@ import {
   preparationChecks,
   prerequisiteById,
 } from "../content/prerequisite-checks";
-import { lessons, exercises } from "../content/lessons";
+import { lessons, questionBank } from "../content/lessons";
 import { knownExercise } from "../content/foundation-links";
 import { useQuery } from "../lib/use-query";
-import { CheckCard, RepairCard, ReviewLessonLink } from "./ReviewGuide";
-import LearningStepControls from "./LearningStepControls";
+import { CheckCard, ReviewLessonLink } from "./ReviewGuide";
+import { GuidedRepair } from "./RepairPassage";
 
 export default function Preparation({
   slug,
@@ -27,9 +27,9 @@ export default function Preparation({
   >("question");
   const panel = useRef<HTMLDivElement>(null);
   const needsReview = phase === "feedback" || phase === "repair";
-  const origin = knownExercise(useQuery().get("from"), exercises);
+  const origin = knownExercise(useQuery().get("from"), questionBank);
   const check = checks[index];
-  useStepAlignment(panel, `${index}-${phase}`, !!check);
+  useStepAlignment(panel, `${index}-${phase}`, !!check && phase!=="repair");
   if (!check) return null;
   const target = prerequisiteById.get(check.id);
   const repair =
@@ -43,9 +43,16 @@ export default function Preparation({
     setIndex(index + 1);
     setPhase("question");
   };
+  if(phase==="repair"&&repair){
+    return <div className="panel">
+      <GuidedRepair repair={repair} next={
+        <button className="button step-next" onClick={()=>setPhase("question")}>元の問いに戻る</button>
+      }/>
+    </div>;
+  }
   return (
     <>
-      <h2>{phase === "repair" ? check.title : "必要な基礎を確かめる"}</h2>
+      <h2>必要な基礎を確かめる</h2>
       <div className="panel" ref={panel}>
         <div
           data-step-content=""
@@ -53,45 +60,33 @@ export default function Preparation({
             phase === "correct" || phase === "feedback" ? "" : undefined
           }
         >
-          {phase === "repair" && repair ? (
-            <>
-              <RepairCard repair={repair} />
-              <LearningStepControls
-                onNext={() => setPhase("question")}
-                nextLabel="元の問いに戻る"
-              />
-            </>
-          ) : (
-            <>
-              <CheckCard
-                key={check.id}
-                check={check}
-                onResult={(correct) => {
-                  setPhase(correct ? "correct" : "feedback");
-                  onProgressChange?.((index + 1) / checks.length);
-                }}
-                advance={{
-                  label: index + 1 < checks.length ? "次の確認へ" : "次へ",
-                  run: next,
-                }}
-              />
-              {needsReview &&
-                (repair ? (
-                  <button
-                    className="text-link"
-                    onClick={() => setPhase("repair")}
-                  >
-                    {check.title}を復習する
-                  </button>
-                ) : (
-                  origin && (
-                    <ReviewLessonLink slug={check.lesson} exercise={origin}>
-                      {check.title}を復習する
-                    </ReviewLessonLink>
-                  )
-                ))}
-            </>
-          )}
+          <CheckCard
+            key={check.id}
+            check={check}
+            onResult={(correct) => {
+              setPhase(correct ? "correct" : "feedback");
+              onProgressChange?.((index + 1) / checks.length);
+            }}
+            advance={{
+              label: index + 1 < checks.length ? "次の確認へ" : "次へ",
+              run: next,
+            }}
+          />
+          {needsReview &&
+            (repair ? (
+              <button
+                className="text-link"
+                onClick={() => setPhase("repair")}
+              >
+                {check.title}を復習する
+              </button>
+            ) : (
+              origin && (
+                <ReviewLessonLink slug={check.lesson} exercise={origin}>
+                  {check.title}を復習する
+                </ReviewLessonLink>
+              )
+            ))}
         </div>
       </div>
     </>

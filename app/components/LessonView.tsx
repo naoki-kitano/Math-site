@@ -1,4 +1,6 @@
 "use client";
+import LearningProgress from "./LearningProgress";
+import {returnToQuestion} from "../lib/return-to-question";
 import ReturnQuestion from "./ReturnQuestion";
 import TargetedReview from "./TargetedReview";
 import LessonHelp from "./LessonHelp";
@@ -10,7 +12,7 @@ import {mathBExampleVisualSteps} from "./MathBDiagrams";
 import MathBSimulation from "./MathBSimulation";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import Link from "./SiteLink";
-import { exercises, lessons, type Lesson } from "../content/lessons";
+import { exerciseById, exercises, questionBank, lessons, type Lesson } from "../content/lessons";
 import { chapters, subjectForChapter,subjectPath } from "../content/chapters";
 import {operationAnchor} from "../lib/lesson-operation";
 import {firstPracticeGroup,lessonPath,practiceForGroup} from "../lib/lesson-layout";
@@ -54,11 +56,11 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const reportProgress=(id:string,value:number)=>{const progress=Math.max(0,Math.min(1,value));setTaskProgress(old=>old[id]===progress?old:{...old,[id]:progress});};
   const [exampleProgress,setExampleProgress]=useState<Record<number,{step:number;complete:boolean}>>({});
   const params=useQuery(),queryKey=params.toString();
-  const origin=knownExercise(params.get("from"),exercises);
-  const targetQuestion=knownExercise(params.get("exercise"),exercises);
-  const guide=knownExercise(params.get("guide"),exercises)??origin;
+  const origin=knownExercise(params.get("from"),questionBank);
+  const targetQuestion=knownExercise(params.get("exercise"),questionBank);
+  const guide=knownExercise(params.get("guide"),questionBank)??origin;
   const target=diagnosticTarget(lesson.slug,params.get("trail"),guide);
-  const originReview=knownReviewOf(params.get("fromReview"),origin,exercises);
+  const originReview=knownReviewOf(params.get("fromReview"),origin,questionBank);
   const lessonItems=exercises.filter(e=>e.lesson===lesson.slug);
   const list=(stage:string)=>lessonItems.filter(e=>e.stage===stage).map(exercise=>({exercise}));
   const {tasks,warmup,practice,hasPrep,hasWarmup,mathBCheckpoint,basicsEntry,pairs}=lessonPath(lesson,lessonItems,hasOperation);
@@ -66,7 +68,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const hasExtra=subject!=="数学II"&&list("review").length>0;
   const groups=[{id:"core",title:"章の要点"},...lesson.practiceGroups??[],{id:"all",title:"すべて"}];
   const groupItems=(id:string)=>id==="remaining"
-    ? practice.filter(q=>remaining.includes(q.id))
+    ? remaining.map(id=>exerciseById[id])
     : practiceForGroup(lesson,id,practice);
   const initial=tasks[0].id;
   const [task,setTask]=useState(initial),[visited,setVisited]=useState<Set<string>>(()=>new Set([initial]));
@@ -106,18 +108,6 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   },[lesson.slug,queryKey]);
   // Position the pane before each reader measures its step. A later parent
   // scroll would push the foot of a tall first step back under the controls.
-  // Stick the quiet progress line to the actual header, including when a
-  // larger system font or a wrapped row changes the height of the header.
-  useLayoutEffect(()=>{
-    const bar=document.querySelector<HTMLElement>(".topbar");
-    const body=document.querySelector<HTMLElement>(".focused-layout .lesson-body");
-    if(!bar||!body)return;
-    const measure=()=>body.style.setProperty("--lesson-header",`${bar.getBoundingClientRect().height}px`);
-    measure();
-    const resize=new ResizeObserver(measure);
-    resize.observe(bar);
-    return ()=>resize.disconnect();
-  },[]);
   useLayoutEffect(()=>{
     const isOpeningTask=task===initial&&!window.location.hash;
     if(isOpeningTask&&task!=="prepare"&&task!=="warmup")return;
@@ -136,11 +126,11 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const fraction=taskProgress[task]??(exampleIndex>=0&&distinctSteps(lesson.examples[exampleIndex]?.steps??[]).length<=1?1:0);
   const progress=index<0?0:Math.min(100,Math.round(100*(index+fraction)/Math.max(1,tasks.length-1)));
   const afterPrep=hasWarmup?"warmup":basicsEntry;
-  const originHref=origin?"/learn/"+origin.lesson+"?exercise="+encodeURIComponent(origin.id)+(originReview?"&reviewOf="+encodeURIComponent(originReview):"")+"#return-question":null;
+  const originHref=origin?returnToQuestion(origin,originReview):null;
   return <main id="main"><section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1>{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
   <div className="wrap focused-layout"><div className="lesson-body">
-    {index>=0&&<div className="lesson-progress" role="progressbar" aria-label="この教材の進み具合" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={tasks[index].label}><span style={{width:`${progress}%`}}/></div>}
-    {originHref&&task!=="return"&&<div className="actions"><Link className="button secondary" href={originHref}>元の問題に戻る</Link></div>}
+    {index>=0&&<LearningProgress percent={progress} label="この教材の進み具合" description={tasks[index].label}/>}
+    {originHref&&task!=="return"&&task!=="target"&&<div className="actions"><Link className="button secondary" href={originHref}>元の問題に戻る</Link></div>}
     {!originHref&&targetQuestion?.lesson===lesson.slug&&task!=="return"&&<div className="actions"><button className="button secondary" onClick={()=>go("return")}>元の問題に戻る</button></div>}
     {show("return")&&<div className="task-pane" data-task-pane="return" hidden={task!=="return"}><ReturnQuestion slug={lesson.slug}/></div>}
     {show("target")&&<div className="task-pane" data-task-pane="target" hidden={task!=="target"}><TargetedReview slug={lesson.slug}/></div>}

@@ -82,9 +82,9 @@ const figures:Record<string,Diagram[]>={
    segments:[{from:[0,1],to:[1.8,3.4],dashed:true},{from:[0,1],to:[1.8,-1.4],dashed:true}]}
  ],
  "two-circle-position":[
-  {title:"和と差の間なら二点で交わる",description:"中心間距離 $4$ は、半径の差 $1$ より大きく、和 $5$ より小さい値です。",xRange:[-4,7],yRange:[-4,4],
+  {title:"和と差の間なら二点で交わる",description:"中心間距離 $d=4$ は、半径の差 $1$ より大きく、和 $5$ より小さい値です。",xRange:[-4,7],yRange:[-4,4],
    circles:[{x:0,y:0,r:3,label:"中心 $(0,0)$、半径 $3$"},{x:4,y:0,r:2,label:"中心 $(4,0)$、半径 $2$",color:blue}],
-   segments:[{from:[0,0],to:[4,0],label:"中心間距離 $d=4$",dashed:true}]},
+   segments:[{from:[0,0],to:[4,0],label:"中心間距離 $d$",labelOffset:[-20,-19],dashed:true}]},
   {title:"半径の和で外接する",description:"中心間距離 $4$ と半径の和 $3+1$ が一致します。",xRange:[-3,7],yRange:[-4,4],
    circles:[{x:1,y:0,r:3,label:"中心 $(1,0)$、半径 $3$"},{x:5,y:0,r:1,label:"中心 $(5,0)$、半径 $1$",color:blue}],points:[{x:4,y:0,label:"唯一の共有点 $(4,0)$"}]}
  ],
@@ -116,10 +116,10 @@ const figures:Record<string,Diagram[]>={
  "inequality-regions":[
   {title:"境界のどちら側かを試す",description:"点 $(0,2)$ は条件を満たすので、その点を含む上側です。破線上は含みません。",xRange:[-3,3],yRange:[-2,4],
    curves:[{label:"含まない境界 $y=x+1$",value:x=>x+1,dashed:true}],areas:[{from:-3,to:3,upper:()=>4,lower:x=>x+1,label:"色を付けた側が $y>x+1$（画面の外にも続きます）"}],points:[{x:0,y:2,label:"試す点 $(0,2)$"}]},
-  {title:"二つの条件の重なり",description:"円の内側と $x\\ge0$ の重なり。円周と直径の端点は含まず、直径の途中は含みます。",xRange:[-3,3],yRange:[-2,4],
+  {title:"二つの条件の重なり",description:"円の内側と $x\\ge0$ の重なり。円周は含みません。直径は $-1<y<3$ の部分を含みます。",xRange:[-3,3],yRange:[-2,4],
    circles:[{x:0,y:1,r:2,label:"含まない円周 $x^2+(y-1)^2=4$",dashed:true}],
    areas:[{from:0,to:2,upper:x=>1+Math.sqrt(4-x*x),lower:x=>1-Math.sqrt(4-x*x),label:"$x^2+(y-1)^2<4$ かつ $x\\ge0$"}],
-   segments:[{from:[0,-1],to:[0,3],label:"直径は $-1<y<3$ の部分だけ含む"}],points:[{x:0,y:-1,label:"$(0,-1)$ は除く",open:true},{x:0,y:3,label:"$(0,3)$ は除く",open:true}]}
+   segments:[{from:[0,-1],to:[0,3]}],points:[{x:0,y:-1,label:"$(0,-1)$ は除く",open:true},{x:0,y:3,label:"$(0,3)$ は除く",open:true}]}
  ]
 };
 export default function LessonDiagrams({slug,index}:{slug:string;index:number}){

@@ -16,7 +16,9 @@ export function useStepAlignment(
     const answer = root.closest(".feedback");
     const question = answer?.closest(".question");
     const prompt = example?.querySelector(":scope > p") ?? question?.querySelector(":scope > div > h3");
-    const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4") ?? root.querySelector(":scope > h3");
+    const returning = root.classList.contains("question") && !!root.closest("#return-question");
+    const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
+      ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
     const controls = root.querySelector(".learning-step-controls");
     if (!content || !controls || getComputedStyle(controls).position !== "fixed") return;
 
@@ -63,7 +65,7 @@ export function useStepAlignment(
       // line of the lesson introduction. Keep the whole title or start
       // at the task, without scrolling a student's manual reading.
       if (stepChanged || shift > 0) {
-        const intro = document.querySelector(".focused-hero")?.getBoundingClientRect();
+        const intro = document.querySelector(".focused-hero,.review-session .review-leave")?.getBoundingClientRect();
         const headerBottom = top - 8;
         if (intro && intro.top < headerBottom + shift - 2 && intro.bottom > headerBottom + shift) {
           shift = Math.max(shift, Math.min(spaceAbove, intro.bottom - headerBottom));
@@ -71,7 +73,12 @@ export function useStepAlignment(
       }
       if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: "instant" });
     };
-    const frame = requestAnimationFrame(() => align(true));
+    let frame = requestAnimationFrame(() => {
+      align(true);
+      // WebKit may restore the old fragment scroll one frame after a
+      // different question replaces the same #return-question element.
+      if (returning) frame = requestAnimationFrame(() => align(true));
+    });
     const observer = new ResizeObserver(() => align());
     observer.observe(content);
     if (figure) {

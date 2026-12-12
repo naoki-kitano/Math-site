@@ -34,7 +34,7 @@ export function skill(id:string,title:string,why:string,sample:Worked,items:Work
  if(items.length<3)throw new Error("Missing review variants "+id);
  return {id,title,why,sample,items};
 }
-export const fictional="このページの数値・調査例は、教材用の仮想データです。";
+export const fictional="数値と調査例は教材用の仮想データです。";
 export const quartileRule=m`小さい順に並べ、奇数個では全体の中央値を除いて上下に分けます。下半分・全体・上半分の中央値が、それぞれ $Q_1,Q_2,Q_3$ です。ひげは最小値・最大値まで引きます。`;
 function count(xs:number[]):Worked{
  const frequencies=[...new Set(xs)].map(value=>xs.filter(x=>x===value).length);
@@ -53,7 +53,7 @@ export const countPrep=skill("data-count","値の種類とデータの個数","�
 export const orderPrep=skill("data-order","小さい順に並べる","中央値を読む前に、順序をそろえます。",order([5,1,3,3]),[order([4,1,4,2,3]),order([0,-2,3,-1]),order([7,4,5,2,5,1])]);
 // Preparation has one ready item and one distinct review item; it is not a complete diagnosis.
 export function dataTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep:Skill[]=[countPrep,orderPrep]){
- const bank=topic(slug,title,description,[...intro,fictional],rule,skills,prep);
+ const bank=topic(slug,title,description,[intro[0]+" "+fictional,...intro.slice(1)],rule,skills,prep);
  bank.lesson.chapter="データの分析";
  // Counting and sorting support the topic. They stay available for
  // remediation and old records without recurring in every practice set.

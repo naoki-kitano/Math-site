@@ -55,8 +55,8 @@ const dependent=(n:number)=>{
 const binomial=(n:number,tail=false)=>{
  const k=2,p=1/2,v=tail?1-(1-p)**n:comb(n,k)*p**n;
  return checked(tail?"binomial-tail":"binomial",[n,k,p],v,m`表裏が同じ確率の硬貨を独立に $${n}$ 回投げます。表の回数を $X$ とします。${tail?"少なくとも一回表が出る確率":m`$P(X=2)$`}を求めなさい。`,m`$${f(tail?2**n-1:comb(n,2),2**n)}$。`,
- tail?"一回以上の反対は$0$回です。":"表になる位置の選び方と、一つの並びの確率を掛けます。",
- tail?m`$P(X\ge1)=1-P(X=0)=1-(\frac12)^{${n}}=${f(2**n-1,2**n)}$。`:m`$X$ は二項分布 $B(${n},\frac12)$ に従います。$P(X=2)={}_{${n}}C_2(\frac12)^2(\frac12)^{${n-2}}=${f(comb(n,2),2**n)}$。`);
+ tail?"一回以上の反対は $0$ 回です。":n===k?"表が二回出る並びを挙げてみましょう。":"表になる位置の選び方と、一つの並びの確率を掛けます。",
+ tail?m`$P(X\ge1)=1-P(X=0)=1-(\frac12)^{${n}}=${f(2**n-1,2**n)}$。`:n===k?m`二回とも表になる並びは一通りです。各回は独立なので、$P(X=2)=\frac12\cdot\frac12=\frac14$ です。`:m`$X$ は二項分布 $B(${n},\frac12)$ に従います。$P(X=2)={}_{${n}}C_2(\frac12)^2(\frac12)^{${n-2}}=${f(comb(n,2),2**n)}$。`);
 };
 const binomialMoment=(n:number)=>{
  const trials=n*4;

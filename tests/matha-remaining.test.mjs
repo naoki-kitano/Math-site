@@ -1,15 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import ts from 'typescript';
+import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
-const cache=new Map();
-function moduleURL(file){
- if(cache.has(file.href))return cache.get(file.href);
- const js=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/from\s+["'](\.\/[^"']+)["']/g,(_,p)=>'from '+JSON.stringify(moduleURL(new URL(p+'.ts',file))));
- const url='data:text/javascript;base64,'+Buffer.from(js).toString('base64');cache.set(file.href,url);return url;
-}
-const get=async file=>import(moduleURL(new URL('../app/content/'+file+'.ts',import.meta.url)));
 const g=await get('matha-chapter3'),s=await get('matha-chapter4'),i=await get('matha-chapter5'),p=await get('matha-chapter2');
 const banks=[...p.mathAProbabilityTopics,...g.mathAGeometryTopics,...s.mathASpaceTopics,...i.mathAIntegerTopics];
 const lessons=[...p.mathAChapter2Lessons,...g.mathAChapter3Lessons,...s.mathAChapter4Lessons,...i.mathAChapter5Lessons];

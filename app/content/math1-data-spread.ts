@@ -1,3 +1,4 @@
+import {math1DataReadingContext} from "./math1-data-reading-context";
 import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,frac,list,records,staged,sum,mean,variance} from "./math1-data-authoring";
 import type {Worked} from "./math1-topic";
 
@@ -18,7 +19,7 @@ function varianceFromData(xs:number[]):Worked{
  ];
  return staged(w(m`${records(xs)} の分散を、偏差の二乗の平均として求めなさい。`,m`分散は $${v}$。`,"平均との差を二乗し、記録の個数で割ります。",steps.map(s=>s.text).join('\n')),steps);
 }
-const variances=skill("deviation-variance","二乗してから平均する",m`分散 $s^2$ は偏差を一つずつ二乗して合計し、データの個数 $n$ で割った値です。負のずれも二乗で正になり、平均から離れた値ほど大きく数えられます。`,varianceFromData(deviationData),[[1,3,5],[2,2,5],[1,2,3,4],[0,2,4,6],[-2,0,2],[2,4,4,6]].map(varianceFromData));
+const variances=skill("deviation-variance","二乗してから平均する",m`分散 $s^2$ は偏差を一つずつ二乗して合計し、データの個数 $n$ で割った値です。負のずれも二乗で正になり、平均から離れた値ほど大きく数えられます。`,varianceFromData(deviationData),[[1,3,5],[2,2,5],[1,2,3,4],[0,2,4,6],[-2,0,2],[1,3,5,7]].map(varianceFromData));
 export const dataVariance=dataTopic("m1-data-variance","偏差と分散","正負のずれが打ち消し合わないように、平均からの距離をどう集めよう？",["同じ平均でも、一か所に集まるデータと広く散らばるデータがあります。平均からどれだけ離れているかを、一つずつ見ます。",m`$n$ 個の記録を $x_1,x_2,\ldots,x_n$ と書きます。$x_i$ は $i$ 番目の値、$\bar x$ は全体の平均です。添字は何番目の記録かを表します。`],m`偏差を二乗し、その平均を取って散らばりを表します。分散は必ず $0$ 以上です。`,[deviations,variances]);
 
 function radical(n:number):string{if(n===0)return "0";let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;return n===k*k?String(k):m`${k===1?"":k}\sqrt{${n/(k*k)}}`;}
@@ -34,7 +35,7 @@ const zeroSpread=skill("zero-spread","散らばりがないということ",m`�
  w(m`平均 $8$、分散 $0$。各値を答えなさい。`,m`全て $8$。`,"二乗した偏差は負にならないことを使います。",m`非負の二乗の平均が $0$ なので各偏差が $0$。各値は平均 $8$ と同じです。`),
  w(m`$7,7,7,7,7$ の標準偏差と、その意味を答えなさい。`,m`$0$。平均のまわりに散らばっていません。`,"全て同じ値のときの偏差を考えます。",m`平均は $7$ で偏差は全て $0$。分散は $0$、標準偏差も $0$ です。`)
 ]);
-export const dataSD=dataTopic("m1-standard-deviation","標準偏差","分散から、元のデータと同じ単位で散らばりを表そう。",["二乗で測った散らばりを、もとの量の単位で読み直します。"],"標準偏差は分散の非負の平方根。比較では量の種類と単位をそろえます。",[standard,compareSD,zeroSpread]);
+export const dataSD=dataTopic("m1-standard-deviation","標準偏差","分散から、元のデータと同じ単位で散らばりを表そう。",["時間を分で測ると、分散の単位は分の二乗です。分散が $9$ なら、標準偏差は $\\sqrt9=3$ 分。平方根をとると元の単位に戻ります。"],"標準偏差は分散の非負の平方根。比較では量の種類と単位をそろえます。",[standard,compareSD,zeroSpread]);
 
 function secondMoment(xs:number[]):Worked{
  const n=xs.length,s=sum(xs),ss=sum(xs.map(x=>x*x)),ans=frac(n*ss-s*s,n*n);
@@ -64,7 +65,7 @@ const transformedSpreads=skill("transformed-spread","偏差の変化から散ら
 export const dataTransform=dataTopic("m1-data-transformation","データの変換","すべての値を同じだけずらすと、平均との差はどうなるだろう？",["値の目盛りや基準を変えたとき、平均と散らばりは違う変化をします。変換後の値を一つずつ計算し直す代わりに、偏差がどう変わるかに着目します。"],m`$y=ax+b$ では、平均は $a\bar x+b$、分散は $a^2s_x^2$、標準偏差は $|a|s_x$。`,[transformedCenters,transformedSpreads]);
 export const dataSpreadTopics=[dataVariance,dataSD,varianceMethods,dataTransform];
 for(const bank of dataSpreadTopics)for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);
-const dataNotation=m`$x_i$ は一つずつの記録、$\bar x$ はその平均、$n$ は個数です。$s^2$ が分散、$s$ が標準偏差を表します。`;
+const dataNotation=m`$x_i$ は一つずつの記録、$\bar x$ はその平均、$n$ は個数です。`+math1DataReadingContext["m1-standard-deviation"];
 for(const bank of dataSpreadTopics){
  if(bank!==dataVariance)bank.lesson.introduction.splice(1,0,dataNotation);
  for(const supplement of bank.lesson.supplements)if(supplement.text.includes("x_i"))supplement.text=dataNotation+"\n"+supplement.text;

@@ -12,7 +12,7 @@ const scopes=skill("survey-scope","調べた範囲と結論","調べた集団と
  w("ある店の月曜日の全売上を記録しました。これを週全体の売上として扱えますか。","扱えません。火曜日以降の記録がありません。","記録した期間と述べたい期間を比べます。","月曜日については全記録でも、一週間全体の記録ではありません。"),
  w("ある班全員の荷物の重さを測りました。この班の測定時の平均を求めてよいですか。","よいです。測定対象と結論の範囲が一致しています。","他の班や他の日にまで広げていないかを見ます。","この班の全員を測っているため、その時点の班の平均を計算できます。")
 ]);
-export const dataReading=dataTopic("m1-data-reading","データの対象と読み方","誰の何を測った記録か、単位と合わせて読もう。",["数値だけでなく、その数値が何を記録したものかを読みます。"],"対象・量・単位・調査範囲を確かめてから比べます。",[objects,scopes]);
+export const dataReading=dataTopic("m1-data-reading","データの対象と読み方","誰の何を測った記録か、単位と合わせて読もう。",["「通学時間は $15$」だけでは、分か秒か、誰の記録かが分かりません。比べる前に、何をどの単位で測ったかを確かめます。"],"対象・量・単位・調査範囲を確かめてから比べます。",[objects,scopes]);
 
 export const histogramData={values:[2,5,5,8,10,12,14,15,18,19,21,24],edges:[0,5,10,15,20,25],counts:[1,3,3,3,2]};
 function frequency(xs:number[],lo:number,hi:number):Worked{
@@ -43,7 +43,7 @@ const medians=skill("median","順序の中央を読む","偶数個では中央�
 const modes=skill("mode","最も多く現れる値","最頻値は出現回数で決めます。同じ最大回数の値が複数なら、すべて挙げます。",central([1,2,2,3,4],"mode"),[[2,2,3,4,4],[1,1,1,2,3],[0,1,1,2,2,3],[5,4,5,6,5],[1,3,3,4,4,5],[0,0,2,3,3,3]].map(a=>central(a,"mode")));
 function pooled(n:number,a:number,k:number,b:number):Worked{return w(m`$${n}$ 人の平均は $${a}$ 分、別の $${k}$ 人の平均は $${b}$ 分です。全員の平均を求めなさい。`,m`$${frac(n*a+k*b,n+k)}$ 分。`,"それぞれの合計に戻してから、一緒にした人数で割ります。",m`合計は $${n}\cdot${a}+${k}\cdot${b}=${n*a+k*b}$ 分。したがって平均は $\frac{${n*a+k*b}}{${n+k}}=${frac(n*a+k*b,n+k)}$ 分です。`);}
 const pooledMeans=skill("pooled-mean","人数の違う平均を合わせる","各群の平均に人数を掛けて合計を復元し、全員の平均を求めます。",pooled(2,4,6,8),[pooled(3,4,2,9),pooled(2,6,4,3),pooled(5,8,1,2),pooled(4,5,2,8),pooled(2,3,3,8),pooled(1,10,4,5)]);
-export const representatives=dataTopic("m1-representative-values","平均値・中央値・最頻値","「真ん中」を、順番・合計・出現回数のどれで捉えるだろう？",["「中心」を表す方法は一つではありません。合計をならす、順序の中央を見る、よく現れる値を探す、という違いがあります。"],"何を表したいかに応じて、代表値の求め方と意味を区別します。",[means,medians,modes,pooledMeans]);
+export const representatives=dataTopic("m1-representative-values","平均値・中央値・最頻値","「真ん中」を、順番・合計・出現回数のどれで捉えるだろう？",["合計を個数で割ると平均値、小さい順の中央が中央値、最も多く現れる値が最頻値です。個数が偶数なら中央の二つの平均を中央値にします。"],"一つだけ極端に大きな値があれば、平均値は大きくなります。並べたときの中央を知りたいなら、中央値を使います。",[means,medians,modes,pooledMeans]);
 
 export const boxData=[8,1,5,2,7,4,9];
 function quartile(xs:number[]):Worked{

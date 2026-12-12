@@ -52,15 +52,36 @@ function specialDerived(angle:30|45|60,ratio:"sin"|"cos",scale:number):Worked{
  const hyp=angle===45?m`${scale}\sqrt2`:String(2*scale);
  return w(m`$\theta=${angle}^\circ$ の直角三角形で、向かい・隣・斜辺の長さは順に $${opp},${adj},${hyp}$ です。この長さから $${"\\"+(ratio)}\theta$ を求めなさい。`,m`$${"\\"+(ratio)}\theta=${specialValues[angle][ratio==="sin"?0:1]}$。`,ratio==="sin"?"正弦は、向かいの辺を斜辺で割った比です。":"余弦は、斜辺でない隣の辺を斜辺で割った比です。",m`$${"\\"+(ratio)}\theta=\frac{${ratio==="sin"?opp:adj}}{${hyp}}=${specialValues[angle][ratio==="sin"?0:1]}$。三角形の大きさによらず同じ比です。`);
 }
+function halfEquilateral(half:number,ratio:"sin"|"cos"):Worked{
+ const side=2*half,target=ratio==="sin"?m`\sin60^\circ`:m`\cos30^\circ`;
+ const leg=ratio==="sin"?m`$60^\circ$ の向かいの辺`:m`$30^\circ$ に隣り合う斜辺以外の辺`;
+ return w(
+  m`一辺 $${side}$ の正三角形の高さを求め、それを使って $${target}$ を導きなさい。`,
+  m`高さは $${half}\sqrt3$、$${target}=\frac{\sqrt3}{2}$。`,
+  "頂点から底辺に垂線を引くと、底辺はどう分かりますか。",
+  m`頂点からの垂線は底辺を二等分します。三平方の定理から高さは $h=\sqrt{${side}^2-${half}^2}=${half}\sqrt3$。高さが${leg}なので、$${target}=\frac{${half}\sqrt3}{${side}}=\frac{\sqrt3}{2}$。`,
+ );
+}
+function halfSquare(side:number,ratio:"sin"|"cos"):Worked{
+ const target=ratio==="sin"?m`\sin45^\circ`:m`\cos45^\circ`;
+ const leg=ratio==="sin"?"向かいの辺":"斜辺でない隣の辺";
+ return w(
+  m`一辺 $${side}$ の正方形の対角線の長さを求め、それを使って $${target}$ を導きなさい。`,
+  m`対角線の長さは $${side}\sqrt2$、$${target}=\frac{\sqrt2}{2}$。`,
+  "対角線を引くと、どんな直角三角形ができますか。",
+  m`直角二等辺三角形の斜辺は $\sqrt{${side}^2+${side}^2}=${side}\sqrt2$。$45^\circ$ の${leg}は $${side}$ なので、$${target}=\frac{${side}}{${side}\sqrt2}=\frac{\sqrt2}{2}$。`,
+ );
+}
 export const specialAngles=topic("m1-special-angles","特別な角の三角比","正三角形や正方形を半分にして、辺の比を作ろう。",[
  m`直角二等辺三角形で、等しい二辺を $1$ とすると斜辺は $\sqrt{1^2+1^2}=\sqrt2$。鋭角は両方 $45^\circ$ なので、$\sin45^\circ=\cos45^\circ=\frac1{\sqrt2}=\frac{\sqrt2}{2}$、$\tan45^\circ=1$ です。`,
  m`一辺 $2$ の正三角形に高さを下ろすと、斜辺 $2$、短い辺 $1$、残る辺 $\sqrt{2^2-1^2}=\sqrt3$ の直角三角形になります。角は $30^\circ,60^\circ,90^\circ$。どちらの角に着目するかで、向かいと隣が入れ替わります。`,
  m`$\sin30^\circ=\frac12,\ \cos30^\circ=\frac{\sqrt3}{2},\ \tan30^\circ=\frac{\sqrt3}{3}$。$\sin60^\circ=\frac{\sqrt3}{2},\ \cos60^\circ=\frac12,\ \tan60^\circ=\sqrt3$。表を忘れたら、二種類の直角三角形から作り直せます。`,
 ],"二種類の直角三角形から、角と辺の比を結び付けます。",[
  {id:"special-ratio",title:"角から必要な比を選ぶ",why:"直角二等辺三角形か、正三角形の半分かを選びます。",sample:special(30,2),items:[special(45,0),special(60,1),special(30,0),special(60,2),special(45,2),special(30,1),special(60,0),special(45,1)]},
- {id:"derive-special",title:"与えられた辺から確かめる",why:"正弦は、向かいの辺を斜辺で割った比です。",sample:specialDerived(45,"sin",2),items:[specialDerived(30,"cos",2),specialDerived(60,"sin",3),specialDerived(45,"cos",3),specialDerived(30,"sin",4),specialDerived(60,"cos",2),specialDerived(45,"sin",4)]},
+ {id:"derive-special",title:"与えられた辺から確かめる",why:"正弦は、向かいの辺を斜辺で割った比です。",sample:specialDerived(45,"sin",2),items:[specialDerived(30,"cos",2),halfEquilateral(3,"sin"),halfSquare(3,"cos"),specialDerived(30,"sin",4),halfEquilateral(2,"cos"),halfSquare(4,"sin")]},
 ],[lengthPrep,ratioPrep]);
 repairCases(specialAngles,"special-ratio",["1","2"]);
+repairCases(specialAngles,"derive-special",["5","6"]);
 type SideTask={a:30|45|60;known:string;which:"hyp-to-opp"|"hyp-to-adj"|"adj-to-opp"|"opp-to-hyp";answer:string};
 function sideFromAngle(t:SideTask):Worked{
  const names={"hyp-to-opp":["斜辺","向かいの辺","sin"],"hyp-to-adj":["斜辺","斜辺でない隣の辺","cos"],"adj-to-opp":["斜辺でない隣の辺","向かいの辺","tan"],"opp-to-hyp":["向かいの辺","斜辺","sin"]}[t.which];

@@ -87,3 +87,11 @@
     transition: none;
   }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .ma-grouping-scene[data-reduce='false'] .ma-trace-edge {
+    stroke-dasharray:1;
+    animation:ma-draw-edge .85s ease-out both;
+  }
+}
+@keyframes ma-draw-edge { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }

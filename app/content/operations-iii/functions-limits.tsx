@@ -41,11 +41,10 @@ function sequence(
             </g>
           ))}
           {d.line(last, limit, last, term(last), gold)}
-          {limit === 0 && <MathLabel x={d.X(8)} y={d.Y(0) - 16} tex="0" width={24} />}
         </>
       );
     },
-    { xLabel: "n", yLabel: axis, xs: [1, 5, 10], ys: [limit] },
+    { xLabel: "n", yLabel: axis, xs: [1, 5, 10], ys: [limit], showZeroY: true },
   );
 }
 
@@ -373,7 +372,7 @@ export const functionLimitOperations: OperationMap = {
           {d.line(t + 1, f(t), t + 1, f(t + 1), gold)}
           {d.dot(t, f(t), ink)}
           {d.dot(t + 1, f(t + 1))}
-          <MathLabel x={d.X(t + 0.5)} y={d.Y(f(t)) - 16} tex="1" width={24} />
+          <MathLabel x={d.X(t + 0.73)} y={d.Y(f(t)) - 12} tex="1" width={24} />
         </>
       );
     },
@@ -564,53 +563,71 @@ export const functionLimitOperations: OperationMap = {
   "m3-function-limits-check": shrinkSecant(4),
 };
 
+// Keep the pre-existing sector proof and compare the same two quantities.
+// When an arc of length L turns through b radians its radius is L/b.
+// Reducing b to zero straightens it without changing L.
+export function sectorComparison(position: number) {
+  const start = Math.PI / 4;
+  const unfold = clamp(position);
+  const u = mix(start, .13, clamp(position-1));
+  const ox = 32, oy = 136, r = 128;
+  const base = r * start;
+  const bend = (1-unfold)*start;
+  const height = base * Math.sin(u)/u;
+  const x = ox + r*Math.cos(u), y = oy - r*Math.sin(u);
+  const arcStart = mix(ox+r,292,unfold);
+  const points = Array.from({length:49},(_,i) => {
+    const fraction=i/48;
+    if (bend === 0) return [arcStart, oy-base*fraction];
+    const phi=bend*fraction;
+    return [arcStart-2*base*Math.sin(phi/2)**2/bend, oy-base*Math.sin(phi)/bend];
+  });
+  return {ox,oy,r,x,y,u,base,height,unfold,points};
+}
+
 function angleLimit(): Scene {
-  const title = "角を縮めて弧と縦の長さを比べる";
+  const title = "弧の長さと高さを比べる";
+  const blue = "#3e6586";
   return {
     title,
     frames: [
-      m`半径 $1$ の円で、角 $u$（弧度法）の弧の長さは $u$。端点の縦の高さは $\sin u$ です。`,
-      m`$u$ を $0$ に近づけると弧と縦の長さの比 $\frac{\sin u}{u}$ は $1$ に近づきます。負の側も対称です。`,
+      m`半径 $1$、中心角 $u$（弧度法）。弧 $AB$ の長さは $u$、点 $B$ の高さは $\sin u$ です。`,
+      m`弧をまっすぐに伸ばし、高さと並べます。$\sin u<u$ です。`,
+      m`右では弧の長さを $1$ にそろえます。$u\to 0$ で、高さ $\dfrac{\sin u}{u}$ は $1$ に近づきます。`,
     ],
     draw: (t) => {
-      const a = mix(1.06, 0.13, t),
-        ox = 81,
-        oy = 151,
-        r = 128,
-        x = ox + r * Math.cos(a),
-        y = oy - r * Math.sin(a);
+      const {ox,oy,r,x,y,u,base,height,unfold,points}=sectorComparison(t);
+      const normalized=t>1;
+      const heightX=mix(x,239,unfold);
+      const angleX=ox+48*Math.cos(u/2), angleY=oy-48*Math.sin(u/2);
       return (
         <Picture label={title}>
-          <path
-            d={`M30 ${oy}H268 M${ox} 157V10`}
-            stroke="#aebccb"
-            fill="none"
-          />
-          <path
-            d={`M${ox + r} ${oy}A${r} ${r} 0 0 0 ${ox} ${oy - r}`}
-            stroke="#aebccb"
-            fill="none"
-          />
-          <path
-            d={`M${ox} ${oy}L${x} ${y} M${ox} ${oy}H${ox + r}`}
-            stroke={slate}
-            fill="none"
-          />
-          <path
-            d={`M${ox + r} ${oy}A${r} ${r} 0 0 0 ${x} ${y}`}
-            stroke={ink}
-            strokeWidth="4"
-            fill="none"
-          />
-          <path d={`M${x} ${oy}V${y}`} stroke={gold} strokeWidth="3" />
-          <circle cx={x} cy={y} r="4" fill={slate} />
-          <MathLabel x={ox - 13} y={oy + 9} tex="O" />
-          <MathLabel x={ox + r + 13} y={oy + 12} tex="1" />
-          <MathLabel x={ox + (r + 20) * Math.cos(a / 2)} y={oy - (r + 20) * Math.sin(a / 2) - 7} tex="u" width={25} />
-          <MathLabel x={270} y={90} tex={m`\sin u`} width={55} />
-          <path d="M247 108h46" stroke={gold} strokeWidth="3" />
-          <path d={`M${ox+27} ${oy}A27 27 0 0 0 ${ox+27*Math.cos(a)} ${oy-27*Math.sin(a)}`} fill="none" stroke={slate} />
-          <MathLabel x={ox+44} y={oy-16} tex="u" width={22} />
+          <path d={`M${ox+r} ${oy}A${r} ${r} 0 0 0 ${ox} ${oy-r}`} stroke="#b2c2cc" fill="none" />
+          <path d={`M${x} ${y}L${ox} ${oy}H${ox+r}`} stroke={slate} strokeWidth="1.5" fill="none" />
+          <path d={`M${ox+27} ${oy}A27 27 0 0 0 ${ox+27*Math.cos(u)} ${oy-27*Math.sin(u)}`} fill="none" stroke={slate} />
+          <path d={`M${ox+r} ${oy}A${r} ${r} 0 0 0 ${x} ${y}`} stroke={ink} strokeWidth="3.5" fill="none" />
+          <path d={`M${x} ${oy}V${y}`} stroke={blue} strokeWidth="2.5" strokeDasharray="4 2"/>
+          <circle cx={x} cy={y} r="3.5" fill={slate} />
+          <MathLabel x={ox-10} y={oy+13} tex="O" width={24} />
+          <MathLabel x={ox+r+5} y={oy+16} tex="A" width={26} />
+          <MathLabel x={x-21} y={y-8} tex="B" width={26} />
+          <MathLabel x={ox+r/2} y={oy+16} tex="1" width={26} />
+          <g opacity={clamp((u-.38)/.16)}>
+            <MathLabel x={angleX} y={angleY} tex="u" width={22}/>
+          </g>
+          <g opacity={1-unfold}>
+            <MathLabel x={x-27} y={oy-32} tex={m`\sin u`} width={50}/>
+            <MathLabel x={ox+(r+19)*Math.cos(u/2)} y={oy-(r+19)*Math.sin(u/2)} tex="u" width={24}/>
+          </g>
+          <g opacity={clamp(unfold*4)}>
+            <g opacity={clamp((unfold-.65)/.35)}>
+              <path d={`M214 ${oy}H313 M214 ${oy-base}H313`} stroke="#aebccb" strokeDasharray="4 3"/>
+              <MathLabel x={239} y={normalized?149:155} tex={normalized?m`\dfrac{\sin u}{u}`:m`\sin u`} width={50}/>
+              <MathLabel x={292} y={155} tex={normalized?"1":"u"} width={28}/>
+            </g>
+            <path d={`M${heightX} ${oy}v${-height}`} strokeWidth="4" stroke={blue} fill="none"/>
+            <polyline points={points.map(p=>p.join(",")).join(" ")} stroke={ink} strokeWidth="4" fill="none"/>
+          </g>
         </Picture>
       );
     },

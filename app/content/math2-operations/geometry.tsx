@@ -58,7 +58,7 @@ function coordinates(
       {p.dot(point, gold)}
       {kind === "membership" && p.label([x, 0], "2", 0, 14)}
       {slope && t === 1 && <>
-        {p.label([0,-2], "2", 0, 13)}
+        {p.label([0,-2], "2", -11, 13)}
         {p.label([1,0], "4", 13, -11)}
       </>}
       {distance && t >= 1 && p.label([0.5, 2], "3", 0, -11)}
@@ -75,7 +75,7 @@ function coordinates(
             : kind === "dependent" && Number.isInteger(t)
               ? t === 0 ? "(-1,-1)" : "(2,5)"
               : slope && t === 0 ? "(-1,-2)" : "P",
-          x < 0 ? -38 : 24,
+          x < 0 ? -45 : 32,
           x < 0 ? -3 : -9,
           72,
         )}
@@ -119,10 +119,18 @@ function compass(p: Plot, t: number, shift: boolean) {
       {p.line([cx, cy], pt, gold)}
       {p.dot([cx, cy], gold, 3)}
       {p.dot(pt, teal)}
-      {p.label([cx, cy], Number.isInteger(t) ? `C(${cx},${cy})` : "C", 0, 15, 75)}
-      {(theta === 0 || theta === 2 * Math.PI) &&
-        p.label([(cx + pt[0]) / 2, (cy + pt[1]) / 2], "2", 0, -11)}
-      {p.line([cx, 0], [cx, cy], grey, 1, true)}
+      {cy!==0 && <>
+        {p.line([cx, 0], [cx, cy], grey, 1, true)}
+        {p.line([0, cy], [cx, cy], grey, 1, true)}
+      </>}
+      {Number.isInteger(t) && <>
+        {p.label([cx,cy],"C", 14,14)}
+        {cy!==0 && <>
+          {p.label([cx,0],String(cx),0,-13)}
+          {p.label([0,cy],String(cy),-13,0)}
+        </>}
+        {p.label([cx+1,cy],"2",0,-11)}
+      </>}
     </>
   );
 }
@@ -144,9 +152,9 @@ function intersections(p: Plot, t: number) {
             {p.label(
               [root, root * root],
               root < 0 ? "(-1,1)" : "(2,4)",
-              root < 0 ? -28 : 23,
+              root < 0 ? -39 : 34,
               -4,
-              50,
+              58,
             )}
           </>
         )),
@@ -208,10 +216,13 @@ function circles(p: Plot, t: number, chord: boolean) {
       {p.dot([d, 0], gold, 3)}
       {chord ? p.line([x, -2.3], [x, 2.3], navy, 1.7) : <>
         {p.line([0, 0], [0, -r], teal, 1.3)}
-        {p.line([d, 0], [d, -s], gold, 1.3)}
+        {p.line([d, 0], [d+s, 0], gold, 1.7)}
         {p.label([0, -r/2], "3", -10)}
-        {p.label([d, -s/2], "1", 10)}
-        {p.label([d/2, 0], Number.isInteger(t) ? String(d) : "d", 0, -10)}
+        {p.label([d+s, 0], "1", 13, 0)}
+        {p.line([0,3.28],[d,3.28],grey,1.2)}
+        {p.line([0,3.12],[0,3.44],grey,1.2)}
+        {p.line([d,3.12],[d,3.44],grey,1.2)}
+        {p.label([d/2, 3.28], Number.isInteger(t) ? `d=${d}` : "d", 0, -12, 55)}
       </>}
       {p.dot([x, y], navy, 3)}
       {y > 0 && p.dot([x, -y], navy, 3)}
@@ -238,7 +249,7 @@ function halfPlane(p: Plot, t: number) {
       {p.line([left, bottom], [right, top], teal, 1.8, true)}
       {p.line([x, x], [x, y], gold, 2.5)}
       {p.dot([x, y], gold)}
-      {p.label([x, y], Number.isInteger(t) ? `(1,${y})` : "P", t === 2 ? -27 : 26, t === 0 ? 14 : -7, 55)}
+      {p.label([x, y], Number.isInteger(t) ? `(1,${y})` : "P", t===2?0:34, t===0?14:t===2?-16:4, 55)}
       {p.label([-1.4, 1.3], "y>x", 0, 0, 55)}
     </>
   );
@@ -346,7 +357,7 @@ export const geometryOperations: OperationMap = {
       "中心を近づけると二か所で交わります。",
       "距離が $3-1=2$ になると内側で接します。接点は二つの中心を通る直線上にあります。",
     ],
-    [-3.4, 5.5, -3.45, 3.45],
+    [-3.4, 5.5, -3.3, 4.3],
     (p, t) => circles(p, t, false),
   ),
   "circle-common-chord": scene(

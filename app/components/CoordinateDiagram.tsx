@@ -7,7 +7,7 @@ import { MathText } from "./MathText";
 import { pointMarkers, PointMark, PointCaption } from "./CoordinatePointMarkers";
 import Math2CoordinateDiagram from './Math2CoordinateDiagram';
 import SectionDiagram, {type Measurements} from "./SectionDiagram";
-import {coordinateTicks} from "../lib/coordinate-ticks";
+import {coordinateTicks,tickLabelWidth} from "../lib/coordinate-ticks";
 export type Curve = { label:string; value:(x:number)=>number; color?:string; dashed?:boolean; from?:number; to?:number };
 export type Dot = { x:number;y:number;label:string;symbol?:string;open?:boolean;labelOffset?:[number,number] };
 export type Segment = { from:[number,number];to:[number,number];label?:string;dashed?:boolean;color?:string;width?:number;labelOffset?:[number,number] };
@@ -44,22 +44,26 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
   observer.observe(svg);return()=>observer.disconnect();
  },[focused]);
  const small=useSyncExternalStore(subscribeViewport,()=>(responsive||focused)&&window.matchMedia(narrowQuery).matches,()=>false);
- const width=focused?(small?320:360):small?320:640,padding=focused?30:small?32:36;
+ const width=focused?(small?320:360):small?320:640;
  const labelSize=focused?Math.max(18,14*width/(renderedWidth||width)):small?18:14;
+ const padding=focused?Math.max(30,Math.ceil(1.2*labelSize)+6):small?32:36;
  const height=focused?280:small?Math.max(260,Math.min(480,Math.round((width-2*padding)*(yRange[1]-yRange[0])/(xRange[1]-xRange[0])+2*padding))):440;
- const scale=Math.min((width-2*padding)/(xRange[1]-xRange[0]),(height-2*padding)/(yRange[1]-yRange[0]));
+ const ticks=(range:[number,number])=>Array.from({length:Math.max(0,Math.min(60,Math.floor(range[1]/tick)-Math.ceil(range[0]/tick)+1))},(_,i)=>(Math.ceil(range[0]/tick)+i)*tick);
+ const labeledTicks=(range:[number,number])=>{const values=ticks(range),stride=small||focused?Math.max(1,Math.ceil(values.length/(focused&&renderedWidth>0&&renderedWidth<260?5:7))):1;return values.filter((_,i)=>i%stride===0);};
+ const yNumbers=labeledTicks(yRange).filter(y=>y!==0);
+ // Leave room for signed / decimal tick labels outside the plotted lines.
+ const gutter=Math.max(padding,Math.ceil(Math.max(...yNumbers.map(v=>tickLabelWidth(v,labelSize)))+9));
+ const scale=Math.min((width-2*gutter)/(xRange[1]-xRange[0]),(height-2*padding)/(yRange[1]-yRange[0]));
  const plotWidth=(xRange[1]-xRange[0])*scale,plotHeight=(yRange[1]-yRange[0])*scale;
  const left=(width-plotWidth)/2,top=(height-plotHeight)/2;
  // SVG precision must be stable across the server and browser math libraries.
  const px=(x:number)=>Number((left+(x-xRange[0])*scale).toFixed(4)),py=(y:number)=>Number((top+(yRange[1]-y)*scale).toFixed(4));
- const ticks=(range:[number,number])=>Array.from({length:Math.max(0,Math.min(60,Math.floor(range[1]/tick)-Math.ceil(range[0]/tick)+1))},(_,i)=>(Math.ceil(range[0]/tick)+i)*tick);
- const labeledTicks=(range:[number,number])=>{const values=ticks(range),stride=small||focused?Math.max(1,Math.ceil(values.length/(focused&&renderedWidth>0&&renderedWidth<260?5:7))):1;return values.filter((_,i)=>i%stride===0);};
  const plotX=Math.min(left+plotWidth,Math.max(left,px(0)));
  const plotY=Math.min(top+plotHeight,Math.max(top,py(0)));
  const labels=coordinateTicks({
-  width,height,size:labelSize,axisX:plotX,axisY:plotY,
+  width,height,size:labelSize,grid:{left,top,right:left+plotWidth,bottom:top+plotHeight},
   horizontal:xTicks?[]:labeledTicks(xRange).filter(x=>x!==0).map(value=>({value,at:px(value)})),
-  vertical:labeledTicks(yRange).filter(y=>y!==0).map(value=>({value,at:py(value)})),
+  vertical:yNumbers.map(value=>({value,at:py(value)})),
   occupied:[
    ...points.flatMap(p=>{
     const x=px(p.x),y=py(p.y),[dx,dy]=p.labelOffset??[15,-16];
@@ -67,7 +71,7 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
     if(p.symbol)boxes.push({left:x+dx-labelSize*.55,right:x+dx+labelSize*.55,top:y+dy-labelSize*.7,bottom:y+dy+labelSize*.7});
     return boxes;
    }),
-   ...(xTicks??[]).map(t=>({left:px(t.value)-28,right:px(t.value)+28,top:plotY+2,bottom:plotY+37})),
+   ...(xTicks??[]).map(t=>({left:px(t.value)-28,right:px(t.value)+28,top:top+plotHeight+2,bottom:top+plotHeight+37})),
    ...(axisLabels?[{left:plotX+10,right:plotX+36,top:2,bottom:30},{left:left+plotWidth+4,right:width,top:plotY-28,bottom:plotY+1}]:[]),
   ],
  });
@@ -102,8 +106,8 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
    <title>{title}</title>
    <defs><clipPath id={clip}><rect x={left} y={top} width={plotWidth} height={plotHeight}/></clipPath></defs>
    <g clipPath={"url(#"+clip+")"}>
-    {(xTicks?.map(t=>t.value)??ticks(xRange)).map(x=><line key={"x"+x} x1={px(x)} y1={top} x2={px(x)} y2={top+plotHeight} stroke="#e3eaf2"/>)}
-    {ticks(yRange).map(y=><line key={"y"+y} x1={left} y1={py(y)} x2={left+plotWidth} y2={py(y)} stroke="#e3eaf2"/>)}
+    {(xTicks?.map(t=>t.value)??ticks(xRange)).map(x=><line key={"x"+x} x1={px(x)} y1={top} x2={px(x)} y2={top+plotHeight} stroke="#d7e3ed"/>)}
+    {ticks(yRange).map(y=><line key={"y"+y} x1={left} y1={py(y)} x2={left+plotWidth} y2={py(y)} stroke="#d7e3ed"/>)}
     {areas.map((a,i)=><polygon key={i} points={areaPath(a)} fill="#00a88b" fillOpacity=".16"/>)}
     <line x1={left} x2={left+plotWidth} y1={py(0)} y2={py(0)} stroke="#526176"/>
     <line x1={px(0)} x2={px(0)} y1={top} y2={top+plotHeight} stroke="#526176"/>
@@ -114,7 +118,7 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
    </g>
    {markers.map(({point,shape},i)=>point.x>=xRange[0]&&point.x<=xRange[1]&&point.y>=yRange[0]&&point.y<=yRange[1]&&
     <g key={i} transform={`translate(${px(point.x)},${py(point.y)})`} data-point-shape={shape}><PointMark shape={shape}/></g>)}
-   {xTicks?.map(t=><foreignObject key={t.value} x={px(t.value)-28} y={Math.min(top+plotHeight+2,Math.max(top,py(0)+5))} width="56" height="32"><div style={{fontSize:focused?labelSize:small?18:13,lineHeight:1.2,textAlign:"center",color:"#43566b"}}><MathText text={t.label}/></div></foreignObject>)}
+   {xTicks?.map(t=><foreignObject key={t.value} x={px(t.value)-28} y={top+plotHeight+2} width="56" height="32"><div style={{fontSize:focused?labelSize:small?18:13,lineHeight:1.2,textAlign:"center",color:"#43566b"}}><MathText text={t.label}/></div></foreignObject>)}
    {labels.map(({value,x,y,anchor})=><text key={anchor+value} x={x} y={y} textAnchor={anchor} fontSize={labelSize} fill="#43566b">{Number(value.toFixed(2))}</text>)}
    {points.map((point,i)=>{
     if(!point.symbol)return null;

@@ -29,12 +29,13 @@ function graph(
   overlay: (p: MapPoint) => ReactNode,
   xMarks: number[],
   yMarks: number[],
+  withLegend = false,
 ) {
   const [xmin, xmax, ymin, ymax] = limits,
     left = 31,
     right = 288,
-    top = 14,
-    bottom = 137;
+    top = 21,
+    bottom = withLegend ? 110 : 137;
   const p: MapPoint = (x, y) => [
     mix(left, right, (x - xmin) / (xmax - xmin)),
     mix(bottom, top, (y - ymin) / (ymax - ymin)),
@@ -50,6 +51,12 @@ function graph(
         height={bottom - top + 10}
         viewBox={`${left - 5} ${top - 5} ${right - left + 10} ${bottom - top + 10}`}
       >
+        {xMarks.filter(x=>x!==0).map(x=>
+          <Segment key={'x'+x} a={p(x,ymin)} b={p(x,ymax)} color="#d9e4eb" width={1}/>
+        )}
+        {yMarks.filter(y=>y!==0).map(y=>
+          <Segment key={'y'+y} a={p(xmin,y)} b={p(xmax,y)} color="#d9e4eb" width={1}/>
+        )}
         <Segment a={p(xmin, xAxis)} b={p(xmax, xAxis)} color={line} />
         <Segment a={p(yAxis, ymin)} b={p(yAxis, ymax)} color={line} />
         {curves.map(({ f, color = blue, from = xmin, to = xmax, dashed }, i) => (
@@ -70,12 +77,12 @@ function graph(
       {xMarks.map((x) => (
         <g key={x}>
           <Segment
-            a={p(x, xAxis)}
-            b={[p(x, xAxis)[0], p(x, xAxis)[1] + 3]}
+            a={p(x, ymin)}
+            b={[p(x, ymin)[0], bottom + 3]}
             color={line}
           />
           <MathLabel
-            p={[p(x, xAxis)[0] + (x === 0 ? -11 : 0), p(x, xAxis)[1] + 15]}
+            p={[p(x, ymin)[0], bottom + 15]}
             tex={String(x)}
             width={32}
           />
@@ -84,13 +91,13 @@ function graph(
       {yMarks.map((y) => (
         <MathLabel
           key={y}
-          p={[p(yAxis, y)[0] - 14, p(yAxis, y)[1]]}
+          p={[left - 15, p(xmin,y)[1]]}
           tex={String(y)}
           width={27}
         />
       ))}
       <MathLabel p={[305, p(xmax, xAxis)[1]]} tex="x" width={18} />
-      <MathLabel p={[p(yAxis, ymax)[0] - 12, 12]} tex="y" width={19} />
+      <MathLabel p={[p(yAxis, ymax)[0] - 10, 10]} tex="y" width={19} />
     </>
   );
 }
@@ -233,7 +240,7 @@ function level(t: number) {
     [{ f }, { f: () => k, color: amber }],
     (p) => (
       <>
-        <MathLabel p={[p(3, k)[0] - 9, p(3, k)[1] - 12]} tex={t === 0 ? "k=2" : t === 1 ? "k=0" : t === 2 ? "k<0" : "k"} width={52} color={amber} />
+        <MathLabel p={[273, p(3,k)[1] + (k<0?13:-13)]} tex={t === 0 ? "k=2" : t === 1 ? "k=0" : t === 2 ? "k<0" : "k"} width={52} color={amber} />
         {k >= 0 &&
           [-1, 1].map((s) => (
             <Dot key={s} p={p(h + s * Math.sqrt(k), k)} color={amber} />
@@ -263,6 +270,7 @@ function intersections(t: number) {
         ),
         [-1, 2],
         [6],
+        true,
       )}
       <Segment a={[45, 151]} b={[66, 151]} />
       <MathLabel p={[112, 151]} tex="2x^2-2" width={80} color={blue} />

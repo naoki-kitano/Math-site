@@ -185,7 +185,7 @@ function circleAngle(t: number, mode: "coordinate" | "identity" | "mirror") {
           <MathLabel p={polar(origin, 38, angle / 2)} tex={t === 0 ? m`45^\circ` : t === 1 ? m`120^\circ` : m`\theta`} width={46} />
           {t === 1 && <>
             <MathLabel p={[foot[0] - 8, 145]} tex={m`\cos120^\circ`} color={blue} width={75} />
-            <MathLabel p={[198, p[1]]} tex={m`\sin120^\circ`} color={amber} width={75} />
+            <MathLabel p={[242, p[1]]} tex={m`\sin120^\circ`} color={amber} width={75} />
           </>}
         </>
       )}
@@ -196,7 +196,7 @@ function circleAngle(t: number, mode: "coordinate" | "identity" | "mirror") {
           {t === 1 && <>
             <path d={`M${foot[0]} ${foot[1]-7}h7v7`} stroke={line} fill="none" />
             <MathLabel p={[123, 145]} tex={m`|\cos\theta|`} width={72} />
-            <MathLabel p={[85, 86]} tex={m`\sin\theta`} width={48} />
+            <MathLabel p={[40, 86]} tex={m`\sin\theta`} width={48} />
           </>}
         </>
       )}
@@ -340,7 +340,9 @@ function space(t: number) {
       <MathLabel p={[a[0] - 14, a[1]]} tex="A" width={22} />
       <MathLabel p={[c[0] + 12, c[1] + 10]} tex="C" width={22} />
       <MathLabel p={[g[0] + 14, g[1]]} tex="G" width={22} />
-      <MathLabel p={[(c[0] + g[0]) / 2 + 18, (c[1] + g[1]) / 2]} tex="12" width={28} />
+      <g opacity={1-phase((t-.04)/.16)+phase((t-.78)/.22)}>
+        <MathLabel p={[(c[0]+g[0])/2+20,(c[1]+g[1])/2]} tex="12" width={28} />
+      </g>
       <g opacity={phase((t - 0.5) / 0.45)}>
         <MathLabel p={[(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 14]} tex="5" width={22} />
       </g>

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import Link from "./SiteLink";
-import { lessons, exercises } from "../content/lessons";
+import { lessons, exerciseById } from "../content/lessons";
 import { chapters,subjectPath } from "../content/chapters";
 import { useProgress } from "./Progress";
 import { dueExercises } from "../lib/progress";
@@ -9,8 +9,9 @@ import { sitePath } from "../lib/site-path";
 export default function Home() {
  const {attempts,ready}=useProgress();
  const due=dueExercises(attempts);
- const last=[...attempts].sort((a,b)=>b.at-a.at)[0];
- const lesson=last&&lessons.find(l=>exercises.find(e=>e.id===last.exerciseId)?.lesson===l.slug);
+ const last=attempts.reduce<typeof attempts[number]|undefined>((recent,a)=>!recent||a.at>=recent.at?a:recent,undefined);
+ const lastQuestion=last&&exerciseById[last.reviewOf??last.exerciseId];
+ const lesson=lastQuestion&&lessons.find(l=>l.slug===lastQuestion.lesson);
  useEffect(()=>{
   const openOldLink=()=>{
    const hash=window.location.hash.slice(1),chapter=chapters.find(c=>c.id===hash);
@@ -30,7 +31,7 @@ export default function Home() {
    <article className="lesson-tile"><h2>数学III</h2><p>関数の基礎と極限から、微分・積分へ。</p><Link className="button" href="/math-three">数学IIIの教材を見る →</Link></article>
    <article className="lesson-tile"><h2>数学C</h2><p>平面・空間のベクトル、複素数平面、二次曲線、媒介変数と極座標、数学的な表現の工夫。</p><Link className="button" href="/math-c">数学Cの教材を見る →</Link></article>
   </div>
-  {ready&&lesson&&<section className="home-review"><div><h2>前回の続き</h2><p>{lesson.title}</p></div><Link className="button secondary" href={"/learn/"+lesson.slug}>続きを開く</Link></section>}
+  {ready&&lesson&&<section className="home-review"><div><h2>前回の教材</h2><p>{lesson.title}</p></div><Link className="button secondary" href={"/learn/"+lesson.slug}>教材を開く</Link></section>}
   <section className="home-review"><div><h2>今日の復習</h2><p>{!ready?"記録を読み込んでいます。":due.length?due.length+"問をもう一度確かめられます。":"今日の復習はありません。"}</p></div><Link href="/review" className="button secondary">復習を開く</Link></section>
   <p style={{marginTop:24}}><Link className="text-link" href="/record">学習記録を見る</Link></p>
  </div></main>;

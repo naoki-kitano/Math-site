@@ -1,8 +1,9 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
 import ComplexRotationExplorer from "./ComplexRotationExplorer";
 import RelationExplorer from "./RelationExplorer";
+import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 import {relationStarts} from "../content/relation-lessons";
 import {visualLessons,type VisualSlug,type VisualKind} from "../content/visual-lessons";
@@ -13,10 +14,13 @@ function Label({x,y,tex,width=90}:{x:number;y:number;tex:string;width?:number}){
  return <foreignObject x={x-width/2} y={y-23} width={width} height="62"><div className="unit-math-label"><Formula tex={tex}/></div></foreignObject>;
 }
 function Plane({complex=false}:{complex?:boolean}){
- return <g><line x1="40" x2="468" y1="327" y2="327" stroke="#8195a9"/><line x1="165" x2="165" y1="24" y2="360" stroke="#8195a9"/>
+ return <g><line x1="40" x2="468" y1="327" y2="327" stroke="#8195a9"/><line x1="165" x2="165" y1="24" y2="331" stroke="#8195a9"/>
   <Label x={472} y={350} tex={complex?m`\operatorname{Re}`:"x"} width={50}/><Label x={192} y={24} tex={complex?m`\operatorname{Im}`:"y"} width={50}/>
   {[-2,-1,0,1,2,3,4,5,6].map(x=><Label key={x} x={165+43*x} y={350} tex={String(x)} width={32}/>)}
-  {[1,2,3,4,5,6].map(y=><Label key={y} x={140} y={327-43*y} tex={String(y)} width={32}/>)}
+  {[1,2,3,4,5,6].map(y=><g key={y}>
+   <line x1="40" x2="460" y1={327-43*y} y2={327-43*y} stroke="#dce6ed"/>
+   <Label x={22} y={327-43*y} tex={String(y)} width={32}/>
+  </g>)}
  </g>;
 }
 const px=(x:number)=>round(165+43*x),py=(y:number)=>round(327-43*y);
@@ -57,12 +61,17 @@ function Extrema({stage,choice}:{stage:number;choice:number}){
    <Plane/><Curve a={-1.5} b={3.5} dashed/><Curve a={a} b={b}/>
    <line x1={px(a)} x2={px(b)} y1={py(0)} y2={py(0)} stroke="#087c70" strokeWidth="5" opacity=".4"/>
    <line x1={px(1)} x2={px(1)} y1="45" y2={py(0)} stroke="#8b9cab" strokeDasharray="3 5"/>
-   <Label x={px(1)+26} y={55} tex="x=1"/>
-   {[a,b,...(stage>0&&a<=1&&1<=b?[1]:[])].filter((v,i,arr)=>arr.indexOf(v)===i).map(x=><circle key={x} cx={px(x)} cy={py(parabolaValue(x))} r="6" fill="#087c70" stroke="white" strokeWidth="2"/>)}
+   <Label x={px(1)+51} y={48} tex="x=1"/>
+   {stage===2&&[result.min,result.max].map(y=><line key={y} x1="42" x2={px(b)+37} y1={py(y)} y2={py(y)} stroke={y===result.max?"#99590c":"#176c82"} strokeWidth="2" strokeDasharray="7 4"/>)}
+   {result.points.map(({x,y})=>stage===0&&x!==a&&x!==b?null:<circle key={x} cx={px(x)} cy={py(y)} r="7" fill={stage!==2?"#087c70":y===result.max?"#99590c":y===result.min?"#176c82":"#8793a3"} stroke="white" strokeWidth="2"/>)}
   </svg>
-  {stage>0&&<div className="visual-candidates">{result.points.map(p=><div key={p.x}><Formula tex={`x=${p.x}`}/><Formula tex={`y=${p.y}`}/></div>)}</div>}
-  {stage===2&&<div className="unit-answer"><Formula tex={`\\text{最小値 }${result.min}\\quad(x=${result.minX.join(",")})`} display/><Formula tex={`\\text{最大値 }${result.max}\\quad(x=${result.maxX.join(",")})`} display/></div>}
-  {stage===1&&<p>{a<=1&&1<=b?"頂点は区間内です。両端と頂点の三つの高さを比べます。":"頂点は区間外なので使えません。この区間では右へ行くほど高くなるため、両端を比べます。"}</p>}
+  {stage===1&&<div className="visual-candidates" aria-label="候補の座標">
+    {result.points.slice().sort((p,q)=>p.x-q.x).map(p=><Formula key={p.x} tex={`(${p.x},${p.y})`}/>)}
+  </div>}
+  {stage===2&&<div className="extrema-values">
+   <div>最小値 <Formula tex={`{\\color{#176c82}${result.min}}\\quad (x=${result.minX.join(",")})`}/></div>
+   <div>最大値 <Formula tex={`{\\color{#99590c}${result.max}}\\quad (x=${result.maxX.join(",")})`}/></div>
+  </div>}
  </>;
 }
 function Combinations({stage}:{stage:number}){
@@ -112,17 +121,21 @@ function Explorer({slug,onCompletionChange,onContinue,onBack,onProgressChange}:{
  const [stage,setStage]=useState(0),[choice,setChoice]=useState(0);
  useEffect(()=>{if(pacedMathI)onCompletionChange?.(stage===last);},[pacedMathI,stage,last,onCompletionChange]);
  const go=(next:number)=>{setStage(next);onProgressChange?.(last>0?next/last:1);if(!pacedMathI)onCompletionChange?.(next===last);};
- return <section className={`visual-lesson panel${pacedMathI?" mathi-paced-visual":""}`} data-visual={data.kind} data-stage={stage} data-progress={stage}>
+ const panel = useRef<HTMLElement>(null);
+ useStepAlignment(panel, `${stage}-${choice}`, true, true);
+ return <section ref={panel} className={`visual-lesson panel${pacedMathI?" mathi-paced-visual":""}`} data-visual={data.kind} data-stage={stage} data-progress={stage}>
   <h3>{data.title}</h3>
   {data.kind!=="cancel"&&!pacedMathI&&<div className="unit-stages" role="group" aria-label="考える段階">{data.steps.map((label,i)=><button key={label} aria-pressed={stage===i} onClick={()=>go(i)}>{i+1} {label}</button>)}</div>}
-  <div className="visual-readout" aria-live="polite" aria-atomic="true">
-   <p><MathText text={data.kind==="cancel"&&stage===0?"分母が $0$ になる値を除き、分子を掛け算の形に直します。":data.kind==="extrema"&&stage===0?"実線が、指定された区間のグラフです。この中で最も高い点・低い点を探します。":data.text[stage]}/></p>
+  <div data-step-content="">
+    <div className="visual-readout" aria-live="polite" aria-atomic="true">
+   <p><MathText text={data.kind==="cancel"&&stage===0?"分母が $0$ になる値を除き、分子を掛け算の形に直します。":data.kind==="extrema"&&stage===1&&intervalCases[choice].a>1?"頂点は区間外です。右ほど軸 $x=1$ から離れて高くなるので、両端を比べます。":data.text[stage]}/></p>
    {data.kind==="area"&&stage===2&&<><Formula tex="\int_{-1}^0(-x)\,dx=\dfrac12" display/><Formula tex="\int_0^2x\,dx=2" display/></>}
-   {data.kind!=="cancel"&&<Formula tex={data.tex[stage]} display/>}
-   {data.kind==="extrema"&&<p className="mathi-interval-domain"><MathText text={`定義域 $${intervalCases[choice].a}\\le x\\le${intervalCases[choice].b}$`}/></p>}
+   {data.kind!=="cancel"&&data.kind!=="extrema"&&<Formula tex={data.tex[stage]} display/>}
+   {data.kind==="extrema"&&<p className="mathi-interval-domain"><MathText text={`$${data.tex[stage]}$\u3000$${intervalCases[choice].a}\\le x\\le${intervalCases[choice].b}$`}/></p>}
   </div>
   <Drawing kind={data.kind} stage={stage} choice={choice}/>
-  {data.kind==="cancel"||pacedMathI?<LearningStepControls className={`unit-controls${pacedMathI?" mathi-stage-controls":""}`} onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<last?()=>go(stage+1):onContinue}/>:<div className="actions unit-controls">
+  </div>
+    {data.kind==="cancel"||pacedMathI?<LearningStepControls className={`unit-controls${pacedMathI?" mathi-stage-controls":""}`} onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<last?()=>go(stage+1):onContinue}/>:<div className="actions unit-controls">
    {stage<last&&<button className="button" aria-label="次の段階を見る" onClick={()=>go(stage+1)}>{data.steps[stage+1]}</button>}
    <button className="button secondary" onClick={()=>go(0)}>初めに戻す</button>
   </div>}

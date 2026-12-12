@@ -92,8 +92,8 @@ function groupPowers(t: number) {
         <Card
           key={i}
           p={[
-            mix(36 + 48 * i, targets[i], t),
-            mix(49, f === "x" ? 64 : 108, t),
+            mix(36 + 48 * i, targets[i], phase((t-.35)/.65)),
+            mix(49, f === "x" ? 64 : 108, phase(t/.35)),
           ]}
           value={f}
           width={32}
@@ -101,8 +101,8 @@ function groupPowers(t: number) {
           fill={f === "x" ? lightBlue : lightAmber}
         />
       ))}
-      <g opacity={t}>
-        <Word p={[76, 142]}>係数</Word>
+      <g opacity={phase((t-.83)/.17)}>
+        <MathLabel p={[78, 142]} tex="-2y^2" color={amber} />
         <MathLabel p={[198, 101]} tex="x^3" />
       </g>
     </>
@@ -130,21 +130,29 @@ function sharedLength(t: number, grouped: boolean) {
       );
 }
 function scope(t: number) {
+  // First expose the two factors of x². Both receive the same signed
+  // number. Hide the equalities while the two slots are empty.
+  const enter=phase((t-.08)/.72),leave=phase((t-.29)/.17);
+  const placed=phase((t-.78)/.12);
+  const y=mix(75,91,enter);
   return (
     <>
-      <Word p={[160, 22]}>二乗する数</Word>
-      <MathLabel p={[160, 50]} tex="(-3)^2" />
-      {[0, 1].map((i) => (
-        <Card
-          key={i}
-          p={point([i ? 182 : 138, 88], [i ? 223 : 99, 99], t)}
-          value="-3"
-          width={37}
-        />
+      <MathLabel p={[46,y]} tex={t<.8?"x^2":"(-3)^2"} width={66} />
+      <g opacity={1-leave+placed}>
+        <MathLabel p={[83,y]} tex="=" width={22} />
+      </g>
+      {[121,211].map(x=>(
+        <g key={x}>
+          <rect x={x-28} y={y-14} width={56} height={28} rx={5} fill={lightBlue} stroke={blue} opacity={1-phase((t-.46)/.17)}/>
+          <g opacity={1-leave}><MathLabel p={[x,y]} tex="x" width={46} color={blue}/></g>
+          {t>0&&<g opacity={phase(t/.16)}>
+            <Card p={[x,mix(23,91,enter)]} value="(-3)" width={56} />
+          </g>}
+        </g>
       ))}
-      <MathLabel p={[160, 97]} tex={m`\times`} width={24} />
-      <g opacity={t}>
-        <MathLabel p={[160, 139]} tex="=9" />
+      <MathLabel p={[166,y]} tex={m`\times`} width={24} />
+      <g opacity={phase((t-.86)/.14)}>
+        <MathLabel p={[264,y]} tex="=9" width={42} />
       </g>
     </>
   );
@@ -182,7 +190,7 @@ function opposingAreas(t: number) {
   );
 }
 function movingPairs(t: number) {
-  const terms = ["3x^2", "-2x", "5x", "-x^2"];
+  const terms = ["3x^2", "-2x", "+5x", "-x^2"];
   const dest: Point[] = [
     [66, 49],
     [190, 111],
@@ -194,16 +202,16 @@ function movingPairs(t: number) {
       {terms.map((s, i) => (
         <Card
           key={s}
-          p={point([51 + 72 * i, 80], dest[i], t)}
+          p={[mix(51 + 72 * i, dest[i][0], phase((t-.35)/.65)),mix(80,dest[i][1],phase(t/.35))]}
           value={s}
           width={55}
           color={i === 0 || i === 3 ? blue : amber}
           fill={i === 0 || i === 3 ? lightBlue : lightAmber}
         />
       ))}
-      <g opacity={t}>
-        <MathLabel p={[93, 86]} tex="2x^2" />
-        <MathLabel p={[217, 145]} tex="3x" />
+      <g opacity={phase((t-.84)/.16)}>
+        <MathLabel p={[93, 86]} tex="(3-1)x^2=2x^2" width={155} color={blue} />
+        <MathLabel p={[217, 145]} tex="(-2+5)x=3x" width={155} color={amber} />
       </g>
     </>
   );
@@ -422,8 +430,8 @@ export const algebraOperations = {
   "m1-substitution": scene(
     "負号も二乗に含める",
     [
-      m`$x=-3$ を $x^2$ に入れます。`,
-      m`二つの因数がどちらも $-3$ なので、積は $9$ です。`,
+      m`$x=-3$ のときの $x^2$ を考えます。二乗を二つの因数に分けます。`,
+      m`両方の $x$ に $(-3)$ を入れます。負の数どうしの積は正です。`,
     ],
     scope,
   ),

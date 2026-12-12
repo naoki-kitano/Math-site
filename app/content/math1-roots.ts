@@ -67,7 +67,7 @@ export const rationalizing=topic("m1-rationalizing","分母の有理化","分母
  m`元の分母も、掛ける式もゼロでないことが必要です。ここで使う $a\pm\sqrt d$ は、$a^2-d\ne0$ なのでどちらもゼロではありません。有理化後は係数の約分も確かめます。`,
 ],"分子と分母に$0$ でない同じ数を掛け、値を保ちます。",[
  {id:"single",title:"一項の分母を有理化",why:"分子・分母に$0$ でない同じ根号を掛けます。係数を約分できる場合は最後に簡単にします。",sample:rational(2),items:[rational(3),rational(5,2),rational(2,2),rational(3,3,2),rational(7,2),rational(5,5,2),rational(2,3,2)]},
- {id:"conjugate",title:"二項の分母は和と差の積",why:"根号の項の符号を反対にした式を掛けます。分母の積がゼロでないことも確かめます。",sample:conjugate(2,3,1),items:[[3,5,1],[3,7,-1],[2,2,1],[4,7,-1],[3,2,1],[4,5,1],[2,3,-1]].map(v=>conjugate(v[0],v[1],v[2]))},
+ {id:"conjugate",title:"二項の分母は和と差の積",why:"根号の項の符号を反対にした式を、分子と分母の両方に掛けます。新しい分母が $0$ でないことも確かめます。",sample:conjugate(2,3,1),items:[[3,5,1],[3,7,-1],[2,2,1],[4,7,-1],[3,2,1],[4,5,1],[2,3,-1]].map(v=>conjugate(v[0],v[1],v[2]))},
 ],P);
 
 // Preserve question IDs while giving distinct decisions their own repairs.

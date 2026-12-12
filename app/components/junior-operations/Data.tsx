@@ -1,3 +1,4 @@
+import {sortingPositions} from "../../lib/data-motion";
 import {
   Canvas,
   Label,
@@ -17,15 +18,13 @@ import {
 } from "./Drawing";
 
 export function Quartiles({ time }: { time: number }) {
-  const data = [9, 1, 7, 4, 6, 2, 8, 3],
-    sorted = [...data].sort((a, b) => a - b);
+  const positions = sortingPositions([9,1,7,4,6,2,8,3], time, {
+    left:25,step:38,startY:76,endY:76,centerY:76,gap:34,
+  });
   return (
     <Canvas label="八つの値を順に並べ、下半分と上半分のそれぞれの中央二つを取る">
-      {data.map((v, i) => {
-        const rank = sorted.indexOf(v),
-          mid = [1, 2, 5, 6].includes(rank);
-        const x = between(25 + i * 38, 25 + rank * 38, step(time));
-        const y = 76 + Math.sin(Math.PI * step(time)) * (rank - i) * 7;
+      {positions.map(({value:v,rank,x,y}) => {
+        const mid = [1,2,5,6].includes(rank);
         const color = rank < 4 ? teal : gold;
         return (
           <g key={v}>
@@ -41,7 +40,7 @@ export function Quartiles({ time }: { time: number }) {
           </g>
         );
       })}
-      <path d="M13 103v7h138v-7M165 103v7h138v-7" stroke={axis} opacity={step(time)} />
+      <path d="M13 103v7h138v-7M165 103v7h138v-7" stroke={axis} opacity={step((time-.96)/.04)} />
       {time > 1 && (
         <g opacity={step(time, 1)}>
           <Label x={82} y={135} tex="Q_1=2.5" w={100} />

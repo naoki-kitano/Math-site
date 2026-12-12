@@ -18,7 +18,7 @@ export function trigTopic(slug:string,title:string,description:string,intro:stri
  const bank=topic(slug,title,description,intro,rule,skills,prep);bank.lesson.chapter="図形と計量";
  bank.exercises.forEach(e=>{
   e.steps=e.steps.slice(0,1);
-  if(['angle-sum','positive-length','reduce-ratio','solve-ratio'].includes(e.family))e.answerInSteps=true;
+  if(['angle-sum','positive-length','reduce-ratio','solve-ratio','derive-special'].includes(e.family))e.answerInSteps=true;
  });
  // These two setup skills state their final equation separately from the reason.
  const separateAnswer=new Set(["sine-pairing","cosine-setup"]);

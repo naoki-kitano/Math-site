@@ -13,13 +13,19 @@ function pairing(known:"a"|"b"|"c",unknown:"a"|"b"|"c"):Worked{
  const A=known.toUpperCase(),B=unknown.toUpperCase();
  return w(m`三角形 $ABC$ で、辺 $${known}$ と角 $${A}$、角 $${B}$ が分かっています。辺 $${unknown}$ を求めるために使う正弦定理の等式を、必要な二つの比だけで書きなさい。`,m`$\frac{${known}}{\sin ${A}}=\frac{${unknown}}{\sin ${B}}$。`,"辺とその向かいの角を、同じ分数に置きます。",m`$${known}$ の対角は $${A}$、$${unknown}$ の対角は $${B}$ なので、この二組を使います。三角形の内角は $0^\circ$ と $180^\circ$ の間にあり、分母の正弦は正です。`);
 }
+const namedEdges=w(
+ m`三角形 $ABC$ で、辺 $BC$ と角 $A,B$ が分かっています。辺 $CA$ を求めるための正弦定理の等式を、二つの比で書きなさい。`,
+ m`$\frac{BC}{\sin A}=\frac{CA}{\sin B}$。`,
+ m`辺 $BC$ と向かい合う頂点はどれですか。`,
+ m`辺 $BC$ の対角は $A$、辺 $CA$ の対角は $B$ です。それぞれを同じ分数に置きます。`,
+);
 export const sineLaw=topic("m1-sine-law","正弦定理と辺・角の対応","辺と向かいの角を一組にして、別の一組と結ぼう。",[
  notation,
  m`正弦定理は $\frac a{\sin A}=\frac b{\sin B}=\frac c{\sin C}$。各内角は $0^\circ$ より大きく $180^\circ$ より小さいので、分母は正です。辺とその向かいの角を一組にします。`,
  m`理由を高さで確かめます。$C$ から直線 $AB$ に下ろした高さを $h$ とすると、$h=b\sin A=a\sin B$。鈍角で垂線の足が辺の延長上に出ても、補角の正弦が同じなのでこの式が成り立ちます。正の $\sin A\sin B$ で割ると $\frac a{\sin A}=\frac b{\sin B}$。別の辺を底辺にしても同様です。`,
  m`既知の辺と対角の一組があり、別の角が分かれば、別の辺を求められます。使わない三つ目の比まで書き続ける必要はありません。`,
 ],"既知の一組と、求めたい辺の一組だけを取り出します。",[
- {id:"sine-pairing",title:"向かい合う辺と角を組にする",why:"図の左右や並んだ順序ではなく、対角かどうかで対応を決めます。",sample:pairing("a","b"),items:[pairing("b","c"),pairing("c","a"),pairing("b","a"),pairing("a","c"),pairing("c","b"),pairing("a","b")]},
+ {id:"sine-pairing",title:"向かい合う辺と角を組にする",why:"図の左右や並んだ順序ではなく、対角かどうかで対応を決めます。",sample:pairing("a","b"),items:[pairing("b","c"),pairing("c","a"),pairing("b","a"),pairing("a","c"),pairing("c","b"),namedEdges]},
  {id:"sine-side",title:"必要な二つの比から長さを求める",why:"求める辺の分母にある正弦を、両辺に掛けます。",sample:sineSide({A:30,B:90,a:"2",b:"4"}),items:sineSideCases.map(sineSide)},
 ],[anglePrep,proportionPrep]);
 repairCases(sineLaw,"sine-side",["4","5","7"]);

@@ -67,7 +67,9 @@ test('rationalization, common denominators, root signs and finite sums are separ
  assert.deepEqual(ids(exerciseById['m3-limits-at-infinity-8-v1']),['root-square','conjugate']);
  assert.deepEqual(ids(exerciseById['m3-telescoping-series-3-v1']),['partial-gap']);
  assert.deepEqual(ids(exerciseById['m3-telescoping-series-4-v1']),['telescoping-two','partial-sum-limit']);
- assert.deepEqual(ids(exerciseById['m3-telescoping-series-2-v1']),['telescoping']);
+ // An expanded sum does not require reading sigma notation. The repair
+ // itself shows cancelling two terms before the student retries all three.
+ assert.deepEqual(ids(exerciseById['m3-telescoping-series-2-v1']),[]);
  assert.deepEqual(ids(exerciseById['m3-geometric-series-8-v1']),[]);
  assert.deepEqual(ids(exerciseById['m3-derivative-definition-practice-5-v1']),['cubic-expand','cancel-factor']);
 });

@@ -56,7 +56,7 @@ export default function PointGraph() {
                 stroke="#e3eaf2"
               />
               <text
-                x="160"
+                x="21"
                 y={290 - y * 35}
                 textAnchor="end"
                 fontSize="16"

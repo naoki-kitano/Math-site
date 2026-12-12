@@ -4,7 +4,7 @@ import katex from 'katex';
 import {loadContent} from '../scripts/content-module.mjs';
 
 const {lessons,exercises,exerciseById}=await loadContent('lessons');
-const {lessonPath,firstPracticeGroup,practiceForGroup}=await loadContent('../lib/lesson-layout');
+const {lessonPath,firstPracticeGroup,practiceForGroup,chapterRemainder}=await loadContent('../lib/lesson-layout');
 const {warmupRepairs}=await loadContent('warmup-repairs');
 const {preparationChecks,prerequisiteById}=await loadContent('prerequisite-checks');
 const {targetPractice}=await loadContent('diagnostic-paths');
@@ -41,7 +41,7 @@ test('one curriculum route chooses the exact preparation, application, example a
       if(group.length)assert.ok(order.indexOf('guided-'+i)>order.indexOf('example-'+i),l.slug);
    }
  }
- assert.equal(checks.length,131);
+ assert.equal(checks.length,122);
  assert.equal(warm.length,317);
  assert.deepEqual(new Set(ids(warm)),new Set(warmupRepairs.keys()));
  const base=path('logarithm-base-change');
@@ -123,7 +123,10 @@ test('the first chapter route checks each selected decision and has compatible a
 
 test('past backup records survive, but a later application cannot prove a warm-up skill',()=>{
  const warm=[...warmupRepairs.keys()];
- const legacy=warm.find(id=>alternateFor(id)&&!reviewAlternateFor(id)&&exerciseById[id].kind===alternateFor(id).kind);
+ const legacy=warm.find(id=>{
+   const application=alternateFor(id),original=exerciseById[id];
+   return application&&application.kind===original.kind&&!sameReviewSkill(original,application);
+ });
  assert.ok(legacy);
  const later=alternateFor(legacy);
  const raw=attempt(later.id,legacy);
@@ -134,7 +137,7 @@ test('past backup records survive, but a later application cannot prove a warm-u
  assert.equal(stateFor(legacy,history).retained,false);
  for(const id of warm){
    const alt=reviewAlternateFor(id);
-   if(!alt)continue;
+   assert.ok(alt,id+" must have a distinct review of the prerequisite");
    assert.equal(alt.kind,exerciseById[id].kind);
    assert.equal(alt.stage,'review');
    assert.equal(knownReviewOf(id,alt,exercises),id);
@@ -168,11 +171,15 @@ test('different IDs for the same stem do not provide another independent problem
 });
 
 test('numeric tick labels yield to the plotted point and stay on the same coordinate',()=>{
- const args={width:320,height:280,size:18,axisX:120,axisY:140,horizontal:[{value:2,at:160}],vertical:[]};
+ const grid={left:60,right:260,top:40,bottom:240};
+ const args={width:320,height:280,size:18,grid,horizontal:[{value:2,at:160}],vertical:[{value:-1.5,at:175}]};
  const below=coordinateTicks({...args,occupied:[]});
- const above=coordinateTicks({...args,occupied:[{left:152,right:168,top:152,bottom:168}]});
+ const above=coordinateTicks({...args,occupied:[{left:152,right:168,top:248,bottom:268}]});
  assert.equal(above[0].x,below[0].x);
- assert.ok(above[0].y<140 && below[0].y>140);
+ assert.ok(above[0].y<grid.top && below[0].y>grid.bottom);
+ assert.equal(above[1].anchor,'end');
+ assert.ok(above[1].x<grid.left);
+ assert.deepEqual(above[1],below[1]);
 });
 
 test('counterexamples and boundary conditions in the corrected math I and II problems',()=>{
@@ -220,6 +227,24 @@ test('the pictured and calculated coin experiment starts counting at the observe
  assert.equal(counts.reduce((a,b)=>a+b,0),trials);
  assert.deepEqual(counts.slice(9),[99,11]);
  assert.equal(counts.slice(9).reduce((a,b)=>a+b,0),110);
+ const tail=exercises.filter(q=>q.family.endsWith('simulation-tail'));
+ assert.equal(tail.length,9);
+ const observed=new Set();
+ const example=bySlug.get('m1-hypothesis-thinking').examples[0];
+ for(const q of [example,...tail]){
+  const n=Number(q.prompt.match(/実際には表が \$(\d+)\$ 回/)[1]);
+  observed.add(n);
+  const low=counts.slice(0,n).reduce((a,b)=>a+b,0);
+  const high=counts.slice(n+1).reduce((a,b)=>a+b,0);
+  const columns=[`0\\sim${n-1}`,n,...(n===10?[]:[n===9?10:`${n+1}\\sim10`])];
+  const frequencies=n===10?[low,counts[n]]:[low,counts[n],high];
+  assert.ok(q.prompt.includes(`\\text{回数}&${columns.join('&')}\\\\\\text{組数}&${frequencies.join('&')}\\end{array}`),q.id);
+  const total=counts[n]+high;
+  const result=`\\frac{${total}}{${trials}}`;
+  assert.ok(q.steps.some(s=>s.text.includes(result)),q.id);
+  if(q!==example)assert.equal(q.answer,`$${result}=${total/100}\\%$。`,q.id);
+ }
+ assert.deepEqual([...observed].sort((a,b)=>a-b),[4,5,6,7,8,9,10]);
  assert.equal(exercises.filter(q=>q.stage==='review'&&/-data-(count|order)-2-v1$/.test(q.id)).length,28);
 });
 
@@ -311,4 +336,201 @@ test('a labelled result follows its calculation, while a construction can guide 
   assert.ok(Math.abs(degrees-50)<1e-9);
   assert.ok(fig.measures.some(m=>m[2]==='50^\\circ'));
  }
+});
+
+test('continued chapter practice shows unseen questions first without transferring credit',()=>{
+ const chapter='jr-numbers-check';
+ const {practice}=path(chapter);
+ const core=practiceForGroup(bySlug.get(chapter),'core',practice);
+ const extra=practice.filter(q=>!core.includes(q));
+ const seen=attempt('jr-signed-add-add-2-v1');
+ const history=[seen,...core.map(q=>attempt(q.id))];
+ assert.equal(extra[0].prompt,exerciseById[seen.exerciseId].prompt);
+ const queue=chapterRemainder(practice,history,exerciseById);
+ assert.equal(queue[0].id,extra[1].id);
+ assert.ok(queue.indexOf(extra[0])>queue.indexOf(extra[1]));
+ assert.deepEqual(ids(queue).sort(),ids(extra).sort());
+ assert.equal(stateFor(extra[0].id,history).label,'未回答');
+ const parent=extra[0];
+ const alt=extra.find(q=>q.id!==parent.id&&q.family===parent.family&&sameReviewSkill(parent,q));
+ assert.ok(alt);
+ assert.equal(knownReviewOf(parent.id,alt,exercises),parent.id);
+ const variant=attempt(alt.id,parent.id);
+ const afterReview=chapterRemainder(extra,[variant],exerciseById);
+ assert.ok(afterReview.includes(alt)&&!afterReview.includes(parent));
+ assert.equal(afterReview.at(-1),alt);
+ assert.equal(stateFor(alt.id,[variant]).label,'未回答');
+ const base={...extra[0],id:'diagram-1',juniorDiagram:{kind:'circle',angle:65,side:'left'}};
+ const other={...base,id:'diagram-2',juniorDiagram:{...base.juniorDiagram,angle:35}};
+ const anotherKind={...base,id:'number',kind:'number'};
+ const repeat={...base,id:'repeat'};
+ assert.deepEqual(ids(chapterRemainder([repeat,other,anotherKind],[{exerciseId:base.id}],{[base.id]:base})),
+  [other.id,anotherKind.id,repeat.id]);
+ for(const l of lessons.filter(l=>firstPracticeGroup(l)==='core')){
+  const bank=path(l.slug).practice;
+  const attempts=bank.filter((_,i)=>i%3===0).map(q=>attempt(q.id));
+  const original=ids(bank);
+  const ordered=chapterRemainder(bank,attempts,exerciseById);
+  assert.deepEqual(ids(ordered).sort(),ids(bank.filter((_,i)=>i%3)).sort(),l.slug);
+  assert.deepEqual(ids(bank),original,l.slug+' keeps the authored order');
+ }
+});
+
+test('a repeated calculation result costs no extra press and never swallows a unit or condition',async()=>{
+ const {distinctSteps}=await loadContent('../lib/step-heading');
+ const answer=(text)=>({title:'答え',text});
+ const add={title:'足す',text:'$2+4=6$。'};
+ const pure=answer('$6$。');
+ assert.deepEqual(distinctSteps([add,pure]),[add]);
+ assert.deepEqual(distinctSteps([add,answer('$6$ 人。')]),[{...add,text:'$2+4=6$ 人。'}]);
+ const count={title:'並べる',text:'異なる本です。',tex:'3!=6'};
+ assert.deepEqual(distinctSteps([count,answer('$6$ 通り。')]),[{...count,tex:'3!=6\\;(\\text{通り})'}]);
+ for(const conclusion of [answer('$16$。'),answer('$6$（$x>0$ のとき）。'),
+  answer('$6$。どちらも満たすためです。'),answer('$\\frac{12}{2}$。'),
+  answer('$6$ と $-6$。'),{...pure,title:'答えと確認'},{...pure,tex:'6'}]){
+  assert.deepEqual(distinctSteps([add,conclusion]),[add,conclusion]);
+ }
+ for(const text of ['$4+2=6$ 人。','$4+2=6$ ではありません。','$x>=6$。','$x\\ne 6$。','$16$。','$6^2$。']){
+  const first={...add,text};
+  assert.deepEqual(distinctSteps([first,pure]),[first,pure]);
+ }
+ assert.deepEqual(distinctSteps([add,pure,{title:'検算',text:'$6-2=4$。'}]).length,3);
+ let merged=0,units=0;
+ for(const q of [...exercises,...lessons.flatMap(l=>l.examples)]){
+  const out=distinctSteps(q.steps);
+  assert.deepEqual(distinctSteps(out),out,q.id);
+  const last=q.steps.at(-1),terminal=out.at(-1);
+  if(q.steps.length<2||last.title!=='答え'||last===terminal||last.text===terminal.text)continue;
+  const m=/^\$([^$]+)\$(?:\s*(人|通り|円|メートル))?。?$/.exec(last.text.trim());
+  if(!m)continue;
+  merged++;
+  const text=terminal.text+(terminal.tex??'');
+  assert.ok(text.includes(m[1]),q.id);
+  if(m[2]){assert.ok(text.includes(m[2]),q.id);units++;}
+  if(terminal.tex)katex.renderToString(terminal.tex,{throwOnError:true,strict:'ignore'});
+ }
+ assert.ok(merged>0&&units>0);
+});
+
+test('the difference of two displacements reaches the head of the first vector from the head of the second',()=>{
+ const qs=exercises.filter(q=>q.lesson==='mc-vector-sum'||q.family.startsWith('mc-vector-sum-'))
+  .filter(q=>q.prompt.includes('\\vec a-\\vec b'));
+ assert.ok(qs.some(q=>q.lesson==='mc-vector-sum')&&qs.some(q=>q.lesson!=='mc-vector-sum'));
+ for(const q of qs){
+  const [a,b]=[...q.prompt.matchAll(/\((-?\d+),(-?\d+)\)/g)].map(m=>[+m[1],+m[2]]);
+  const delta=`(${a[0]-b[0]},${a[1]-b[1]})`;
+  assert.ok(q.answer.includes(delta),q.id);
+  assert.ok(q.steps.some(s=>s.text.includes(delta)),q.id);
+  assert.match(q.steps.map(s=>s.text).join(''),/\\vec b\$ の終点から \$\\vec a\$ の終点/);
+ }
+});
+
+test('signed integrals and geometric areas sometimes agree and sometimes differ',()=>{
+ const questions=items.get('definite-integrals').filter(q=>q.family==='signed-value');
+ const signs=questions.filter(q=>q.prompt.includes('面積に等しいか'));
+ assert.equal(signs.length,5);
+ const positive=signs.find(q=>q.tex.includes('x+2'));
+ assert.match(positive.answer,/どちらも.*\\frac52/);
+ assert.equal((2+3)/2,5/2);
+ const crossing=signs.find(q=>q.tex.includes('_{-1}^{1} x'));
+ assert.match(crossing.answer,/定積分は \$0\$.*面積.*\$1\$/);
+ for(const q of signs)assert.match(q.steps.at(-1).text,/下|上|負/);
+ const points=x=>x-2*x*x;
+ const primitive=x=>x*x/2-2*x*x*x/3;
+ assert.ok(points(.25)>0&&points(.50)===0&&points(.75)<0);
+ const left=primitive(.5)-primitive(0),right=primitive(.5)-primitive(1);
+ const split=exerciseById['area-between-curves-guided-between-split-1-v1'];
+ assert.match(split.prompt,/y=x.*y=2x\^2/);
+ assert.equal(Math.round(24*left),1);
+ assert.equal(Math.round(24*right),5);
+ assert.ok(Math.abs(left+right-1/4)<1e-12);
+ assert.match(split.answer,/S=\\frac14/);
+ assert.match(split.steps[1].tex,/x-2x\^2.*2x\^2-x/);
+});
+
+test('rebuild side ratios and explain the limit of an average in practice and review',()=>{
+ for(const stage of ['practice','review']){
+  const shapes=items.get('m1-special-angles').filter(q=>q.stage===stage&&q.family==='derive-special');
+  for(const shape of ['正三角形','正方形']){
+   const q=shapes.find(q=>q.prompt.includes(shape));
+   assert.ok(q);
+   const side=Number(q.prompt.match(/一辺 \$(\d+)\$/)[1]);
+   const equilateral=shape==='正三角形';
+   const multiplier=equilateral?side/2:side;
+   const radical=equilateral?3:2;
+   assert.equal(multiplier**2*radical,equilateral?side**2-(side/2)**2:2*side**2);
+   assert.ok(q.steps[0].text.includes(multiplier+'\\sqrt'+radical));
+   assert.ok(q.answer.includes('\\frac{\\sqrt'+radical+'}{2}'));
+   assert.doesNotMatch(q.prompt,/\\sqrt/);
+  }
+ }
+ const short=exercises.filter(q=>q.family.endsWith('ftc')&&q.prompt.includes('短い区間の平均'));
+ assert.equal(short.length,5);
+ for(const q of short){
+   const x=Number(q.prompt.match(/F'\((\d+)\)/)[1]);
+   const [working,result]=q.steps;
+   assert.match(working.text,/h\\ne0.*差商.*平均.*h<0/);
+   assert.match(result.text,/連続.*平均/);
+   const value=q.prompt.includes('\\cos')?'\\cos1':q.prompt.includes('e^')?String(Math.exp(x*x)):
+      String(q.prompt.includes('3t')?3*x*x-1:x*x+1);
+   assert.ok(result.text.includes("F'("+x+")="+value),q.id);
+ }
+});
+
+test('an introductory note belongs to one passage and always travels with that passage',async()=>{
+ const {readingPassages,readingReminders}=await loadContent('reading-passages');
+ const {expectedIntroduction}=await import('../scripts/lesson-introduction.mjs');
+ const f=lesson=>readingPassages(lesson.slug,lesson.introduction,lesson.rule);
+ for(const lesson of lessons){
+   const passages=f(lesson);
+   assert.ok(passages.every(step=>step.text&&!step.text.includes('undefined')),lesson.slug);
+   assert.ok(!passages.some(step=>/^このページの数値・調査例|^数値と調査例は教材用|^無限遠で使う/.test(step.text)),lesson.slug);
+   const first=passages[0];
+   assert.ok(first.text.length);
+ }
+ for(const [slug,rules] of Object.entries(readingReminders)){
+   const lesson=bySlug.get(slug);
+   const stages=f(lesson);
+   assert.equal(expectedIntroduction(lesson,path(slug).basicsEntry).mode,'passage',slug+' has no isolated paragraphs');
+   for(const item of rules){
+     const matched=stages.filter(s=>s.text.startsWith(item.opening));
+     assert.equal(matched.length,1,slug+' '+item.opening);
+     assert.ok(item.context&&!matched[0].text.includes(item.context),slug);
+     assert.equal(matched[0].context,item.context);
+     for(const expr of item.context.matchAll(/\$([^$]+)\$/g))katex.renderToString(expr[1],{strict:'error',throwOnError:true});
+   }
+   assert.equal(stages.filter(s=>s.context).length,rules.length,slug);
+   const reversed=readingPassages(slug,[...lesson.introduction].reverse(),lesson.rule);
+   for(const p of stages)assert.equal(reversed.find(a=>a.text===p.text).context,p.context,slug);
+ }
+ const even=f(bySlug.get('m3-integral-symmetry'));
+ assert.ok(!even[1].context&&even[1].text.includes('連続'));
+ assert.match(even[2].context,/連続/);
+ assert.equal(even[3].context,undefined);
+ const mvt=f(bySlug.get('m3-mean-value-theorem'));
+ assert.ok(!mvt[1].context&&mvt[1].text.includes('微分可能'));
+ assert.match(mvt[2].text,/f\(b\)-f\(a\)/);
+ assert.match(f(bySlug.get('jr-pythagoras'))[1].text,/a\^2\+b\^2=c\^2/);
+ assert.ok(f(bySlug.get('m1-standard-deviation'))[0].text.includes('\\sqrt9'));
+});
+
+test('the active explanation has its own preconditions, separate from folded notes',async()=>{
+ const {expectedIntroduction,observedIntroduction}=await import('../scripts/lesson-introduction.mjs');
+ const intro=slug=>expectedIntroduction(bySlug.get(slug),path(slug).basicsEntry);
+ const trig=intro('m3-trigonometric-limits');
+ assert.equal(trig.mode,'formula');
+ assert.ok(trig.steps[1].formulas.some(tex=>tex.includes('0<u<\\dfrac\\pi2')));
+ const inverse=intro('m3-inverse-derivative');
+ assert.ok(inverse.steps.every(s=>s.context.includes("f'(a)\\ne0")));
+ const ftc=intro('m3-integral-function');
+ assert.match(ftc.steps[0].formulas[0],/F\(x\)=\\int/);
+ assert.match(ftc.steps.at(-1).text,/連続.+内点/);
+ assert.equal(intro('mb-sequences-check').mode,'example');
+ assert.equal(intro('m3-integral-symmetry').mode,'passage');
+ assert.equal(intro('mc-complex-rotation').mode,'visual');
+ assert.equal(observedIntroduction({afterEntry:'example-0',states:[]}), 'example');
+ assert.equal(observedIntroduction({afterEntry:'basics',states:[]}), 'missing');
+ assert.equal(observedIntroduction({afterEntry:'basics',states:[
+   {kind:'basics-0',reading:{}},{kind:'basics-1',formulaStep:{}},
+ ]}), 'mixed');
 });

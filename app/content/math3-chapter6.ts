@@ -37,7 +37,7 @@ add("antiderivative-constant","原始関数と積分定数","曲線を上下に�
 ],m`答えを微分して元の式へ戻るか確認し、積分定数を付けます。原始関数の差が定数になるのは、一つの区間で考えるときです。`,[
  example("定数をまとめる",iq("constant","2x","x^2",all,m`微分すると $2x$ になる関数を考えます。`,m`$(x^2)'=2x$。定数を足しても微分は変わりません。`,"(x^2+C)'=2x")),
  example("条件から一つに決める",q("initial-value",m`$F'(x)=2x$、$F(1)=3$ を満たす $F$ を求めなさい。`,m`$F(x)=x^2+2$。`,m`先に $F=x^2+C$ としてから条件を代入します。`,m`$3=1+C$ より $C=2$。微分は $2x$、$F(1)=3$ の両方を満たします。`))
-],[constantSupport,s("initial-value","積分定数を条件から決める",m`微分だけでは定数 $C$ は決まりません。$F(0)=-1$ などの関数の値を使うと、$C$ を一つに決められます。`,m`F(x)=x^2+C`,m`$F'(x)=2x$、$F(0)=-1$ なら？`,m`$C=-1$、$F=x^2-1$。微分と点の条件を両方確認します。`)],[
+],[constantSupport,s("initial-value","積分定数を条件から決める",m`微分だけでは定数 $C$ は決まりません。$F(0)=-1$ などの関数の値を使うと、$C$ を一つに決められます。`,m`F(x)=x^2+C`,m`$F'(x)=2x$、$F(0)=-1$ のとき、$F(x)$ を求めなさい。`,m`$F'(x)=2x$ より $F(x)=x^2+C$。$F(0)=C=-1$ なので、$F(x)=x^2-1$ です。`)],[
  q("constant",m`$x^2$ と $x^2+7$ を微分し、違いを説明しなさい。`,m`どちらも $2x$。定数の違いは微分で消えます。`,m`定数 $7$ は $x$ が変わるとどうなりますか。`,m`$(x^2+7)'=2x+0=2x$。`),
  q("initial-value",m`$F(x)=x^2+C$、$F(0)=4$ なら $C$ は？`,m`$C=4$。`,m`$F(0)=4$ は、$x=0$ のとき $F(x)=4$ という条件です。`,m`$F(0)=0+C=4$。`)
 ],[
@@ -57,7 +57,7 @@ add("antiderivative-constant","原始関数と積分定数","曲線を上下に�
 
 add("power-integrals","べきと逆数の積分","微分で元のべきに戻すには、指数を一つ増やしてその指数で割ります。ただし指数がマイナス1のときは、対数を使います。",[
  m`$(x^{r+1})'=(r+1)x^r$ なので、$r\ne-1$ なら $\int x^r\,dx=\dfrac{x^{r+1}}{r+1}+C$。微分で掛かる係数で割ります。分数指数はまず $x>0$ で扱います。`,
- m`$r=-1$ では分母がゼロになるので、この公式は使えません。代わりに $(\log|x|)'=\dfrac1x$ より $\int\dfrac1x\,dx=\log|x|+C$ です。`,
+ m`$x^r$ の積分で $r=-1$ なら、$r+1=0$ なので $r+1$ で割れません。代わりに $(\log|x|)'=\dfrac1x$ より $\int\dfrac1x\,dx=\log|x|+C$ です。`,
  m`$\log|x|$ は $x>0$ では $\log x$、$x<0$ では $\log(-x)$。どちらも微分すると $\dfrac1x$。ゼロをまたがない一つの区間で考えます。`
 ],m`根号・分母を指数で読み、指数が $-1$ かを先に区別します。`,[
  example("負の指数を積分する",iq("power",m`x^{-2}`,m`-\dfrac1x`,nonzero,m`指数を $-1$ に増やし、$-1$ で割ります。`,m`$\dfrac{x^{-1}}{-1}=-x^{-1}$。`,m`(-x^{-1}+C)'=x^{-2}`)),
@@ -138,7 +138,7 @@ add("exponential-integrals","指数関数の積分","指数関数を微分する
 add("linear-inner-integrals","一次式の中身と係数調整","内側の一次式を微分すると一定の倍率が付きます。積分ではその倍率で割ります。",[
  m`$F'=f$ のとき $\{F(ax+b)\}'=a f(ax+b)$。$a\ne0$ なら原始関数を $\dfrac1aF(ax+b)$ とすれば、余分な係数が消えます。`,
  m`例えば $2x+1$ の原始関数をこの方法で求めると $\dfrac{(2x+1)^2}{4}=x^2+x+\dfrac14$。項ごとに積分した $x^2+x$ との差は定数です。`,
- m`内側の微分が定数なので割れます。変数を含む式で割ると、その式も微分されます。`
+ m`$ax+b$ の微分 $a$ は $0$ でない定数なので、原始関数を $a$ で割れます。変数を含む式で割ると、その式も微分されます。`
 ],m`中身を保って原始関数へ戻し、内側の微分の定数で割ります。微分して係数と符号を検算します。`,[
  example("べきの係数を二段階で戻す",iq("linear-inner","(2x+1)^3",m`\dfrac{(2x+1)^4}8`,all,m`べきの微分で $4$、内側の微分で $2$ が掛かります。`,m`$(2x+1)^4$ を $4\cdot2=8$ で割ります。`,m`(\dfrac{(2x+1)^4}8+C)'=\dfrac{4(2x+1)^3\cdot2}8=(2x+1)^3`)),
  example("三角関数の中身を保つ",iq("linear-inner",m`\cos3x`,m`\dfrac13\sin3x`,all,m`$\sin3x$ の微分で係数 $3$ が出ます。`,m`原始関数の係数を $\dfrac13$ にします。`,m`(\dfrac13\sin3x+C)'=\cos3x`))
@@ -216,7 +216,7 @@ add("radical-substitution","根号を外す置換","根号を新しい変数に�
 ],m`根号を置換したら、元の変数と微分も新しい変数で表します。分母の条件を変換前後で確かめます。`,[
  example("根号を一次式にする",iq("radical-sub",m`\dfrac1{\sqrt{x}+1}`,m`2\sqrt{x}-2\log(\sqrt{x}+1)`,pos,m`根号を $t$ と置くと $x=t^2$。$dx$ も $2t\,dt$ に変えられます。`,m`$\int\dfrac{2t}{t+1}\,dt=\int(2-\dfrac2{t+1})\,dt=2t-2\log(t+1)+C$。$t>0$ なので対数の中は正です。`,m`(2\sqrt{x}-2\log(\sqrt{x}+1)+C)'=\dfrac1{\sqrt{x}}-\dfrac1{\sqrt{x}(\sqrt{x}+1)}=\dfrac1{\sqrt{x}+1}`)),
  example("微分の因子を約分する",iq("radical-sub",m`\dfrac1{\sqrt{x}(\sqrt{x}+1)}`,m`2\log(\sqrt{x}+1)`,pos,m`$t=\sqrt{x}$ にすると分母の $t$ と $dx$ の因子を約分できます。`,m`$dx=2t\,dt$ なので $\int\dfrac2{t+1}\,dt=2\log(t+1)+C$。`,m`(2\log(\sqrt{x}+1)+C)'=\dfrac1{\sqrt{x}(\sqrt{x}+1)}`))
-],[s("radical-sub","根号・変数・微分を同時に変える",m`$x>0$ で $t=\sqrt{x}>0$ と置くと、$x=t^2$、$dx=2t\,dt$ です。例えば分子に根号がなくても、微分から因子 $2t$ が入ります。`,m`\int\frac1{\sqrt{x}+1}\,dx=\int\frac{2t}{t+1}\,dt`,m`右辺を積分して戻しなさい。`,m`$\dfrac{2t}{t+1}=2-\dfrac2{t+1}$ より $2t-2\log(t+1)+C$。戻すと $2\sqrt{x}-2\log(\sqrt{x}+1)+C$。微分すると元の分数へ戻ります。`)],[
+],[s("radical-sub","根号・変数・微分を同時に変える",m`$x>0$ で $t=\sqrt{x}>0$ と置くと、$x=t^2$、$dx=2t\,dt$ です。例えば分子に根号がなくても、微分から因子 $2t$ が入ります。`,m`\int\frac1{\sqrt{x}+1}\,dx=\int\frac{2t}{t+1}\,dt`,m`$t=\sqrt{x}$（$x>0$）と置いた後の $\int\frac{2t}{t+1}\,dt$ を積分し、$x$ に戻しなさい。`,m`$\dfrac{2t}{t+1}=2-\dfrac2{t+1}$ より $2t-2\log(t+1)+C$。戻すと $2\sqrt{x}-2\log(\sqrt{x}+1)+C$。微分すると元の分数へ戻ります。`)],[
  iq("radical-sub",m`\dfrac1{\sqrt{x}}`,m`2\sqrt{x}`,pos,m`$\dfrac1{\sqrt{x}}$ を $x$ のべきに直すと？`,m`$\dfrac1{\sqrt{x}}=x^{-\frac12}$。指数に $1$ を足すと $\dfrac12$ なので、$x^{\frac12}$ を $\dfrac12$ で割ります。`,m`(2\sqrt{x}+C)'=2\cdot\dfrac12 x^{-\frac12}=\dfrac1{\sqrt{x}}`),
  iq("radical-sub",m`\dfrac1{\sqrt{x}+2}`,m`2\sqrt{x}-4\log(\sqrt{x}+2)`,pos,m`$t=\sqrt{x}$ と置きます。`,m`$dx=2t\,dt$、$\dfrac{2t}{t+2}=2-\dfrac4{t+2}$ を積分します。`,m`(2\sqrt{x}-4\log(\sqrt{x}+2)+C)'=\dfrac1{\sqrt{x}}-\dfrac2{\sqrt{x}(\sqrt{x}+2)}=\dfrac1{\sqrt{x}+2}`)
 ],[
@@ -249,8 +249,8 @@ add("trig-substitution","三角置換と角の範囲","三角関数の恒等式�
  ]},
  example("根号が微分と消える",iq("trig-sub",m`\dfrac1{\sqrt{1-x^2}}`,m`\theta`,circleRange,m`同じ置換で、分母と $dx$ の余弦が約分できます。`,m`$\int\dfrac{\cos\theta}{\cos\theta}\,d\theta=\theta+C$。$\sin\theta=x$ を微分すると $\cos\theta\,\theta'=1$。`,m`(\theta+C)'=\dfrac1{\cos\theta}=\dfrac1{\sqrt{1-x^2}}`))
 ],[
- s("trig-sub","円の恒等式で置き換える",m`$-1<x<1$ で $x=\sin\theta$、$-\dfrac\pi2<\theta<\dfrac\pi2$ と選ぶと、$\sqrt{1-x^2}=\cos\theta>0$、$dx=\cos\theta\,d\theta$。`,m`\int\sqrt{1-x^2}\,dx=\int\cos^2\theta\,d\theta`,m`積分して、元の変数との関係を示しなさい。`,m`$\dfrac\theta2+\dfrac14\sin2\theta+C=\dfrac12(\theta+x\sqrt{1-x^2})+C$。$\sin\theta=x$、指定範囲の角です。$\theta'=\dfrac1{\sqrt{1-x^2}}$ を使って微分すると元へ戻ります。`),
- s("angle-sign","二乗の平方根は絶対値",m`$\sqrt{u^2}=|u|$ です。余弦に置き換えても、この原則は変わりません。角の範囲から余弦の符号を確かめます。`,m`\sqrt{\cos^2\theta}=|\cos\theta|`,m`$-\dfrac\pi2<\theta<\dfrac\pi2$ なら何になりますか。`,m`$\cos\theta>0$ なので $\cos\theta$。負になる範囲なら $-\cos\theta$ です。`)
+ s("trig-sub","円の恒等式で置き換える",m`$-1<x<1$ で $x=\sin\theta$、$-\dfrac\pi2<\theta<\dfrac\pi2$ と選ぶと、$\sqrt{1-x^2}=\cos\theta>0$、$dx=\cos\theta\,d\theta$。`,m`\int\sqrt{1-x^2}\,dx=\int\cos^2\theta\,d\theta`,m`$x=\sin\theta$、$-\frac\pi2<\theta<\frac\pi2$ と置きました。$\int\cos^2\theta\,d\theta$ を積分し、$x$ との関係を示しなさい。`,m`$\dfrac\theta2+\dfrac14\sin2\theta+C=\dfrac12(\theta+x\sqrt{1-x^2})+C$。$\sin\theta=x$、指定範囲の角です。$\theta'=\dfrac1{\sqrt{1-x^2}}$ を使って微分すると元へ戻ります。`),
+ s("angle-sign","二乗の平方根は絶対値",m`$\sqrt{u^2}=|u|$ です。余弦に置き換えても、この原則は変わりません。角の範囲から余弦の符号を確かめます。`,m`\sqrt{\cos^2\theta}=|\cos\theta|`,m`$-\frac\pi2<\theta<\frac\pi2$ で $\sqrt{\cos^2\theta}$ を簡単にしなさい。`,m`$\sqrt{\cos^2\theta}=|\cos\theta|$。この範囲では $\cos\theta>0$ なので、$\cos\theta$ です。`)
 ],[
  q("angle-sign",m`$\sqrt{\cos^2\theta}$ は、範囲の指定なしに $\cos\theta$ とできますか。`,m`できません。$|\cos\theta|$ です。`,m`負の数の二乗の平方根を考えます。`,m`例えば $\theta=\pi$ なら左辺は $1$、$\cos\theta=-1$。`),
  q("angle-sign",m`$-\dfrac\pi2<\theta<\dfrac\pi2$ のとき、$\sqrt{1-\sin^2\theta}$ を簡単にしなさい。`,m`$\cos\theta$。`,m`指定された角では、単位円上の点は左右どちら側にありますか。`,m`$\sqrt{\cos^2\theta}=|\cos\theta|=\cos\theta$。`)
@@ -301,8 +301,8 @@ add("parts-log-trig","三角関数・対数の部分積分","対数だけの式�
  example("余弦を積分して残りを簡単にする",iq("parts-trig",m`x\cos x`,m`x\sin x+\cos x`,all,m`$x$ を微分すると定数になるので、$u=x$、$v'=\cos x$ とします。$u'=1$、$v=\sin x$ です。`,m`$x\sin x-\int\sin x\,dx=x\sin x+\cos x+C$。`,m`(x\sin x+\cos x+C)'=\sin x+x\cos x-\sin x=x\cos x`)),
  example("一との積として見る",iq("parts-log",m`\log x`,m`x\log x-x`,pos,m`$\log x$ を微分して得る $\dfrac1x$ と、$1$ を積分して得る $x$ が約分できるので、$u=\log x$、$v'=1$ とします。`,m`$x\log x-\int x\cdot\dfrac1x\,dx=x\log x-x+C$。`,m`(x\log x-x+C)'=\log x+1-1=\log x`))
 ],[
- s("parts-trig","残りの積分の符号を追う",m`$u=x$、$v'=\cos x$ とすると、$u'=1$、$v=\sin x$。$\int\sin x\,dx=-\cos x+C$ なので、これを引くと $+\cos x$ になります。`,m`\int x\cos x\,dx=x\sin x-\int\sin x\,dx`,m`最後まで計算しなさい。`,m`$x\sin x+\cos x+C$。微分で余分な $\sin x$ が消えます。`),
- s("parts-log","対数を微分する側にする",m`$x>0$ で $\log x$ の微分は $\dfrac1x$。$1$ を積分して得る $x$ と打ち消せます。`,m`\int\log x\,dx=x\log x-\int1\,dx`,m`原始関数は？`,m`$x\log x-x+C$。微分すると $\log x+1-1=\log x$。`)
+ s("parts-trig","残りの積分の符号を追う",m`$u=x$、$v'=\cos x$ とすると、$u'=1$、$v=\sin x$。$\int\sin x\,dx=-\cos x+C$ なので、これを引くと $+\cos x$ になります。`,m`\int x\cos x\,dx=x\sin x-\int\sin x\,dx`,m`$\int x\cos x\,dx=x\sin x-\int\sin x\,dx$ の残りの積分を計算しなさい。`,m`$x\sin x+\cos x+C$。微分で余分な $\sin x$ が消えます。`),
+ s("parts-log","対数を微分する側にする",m`$x>0$ で $\log x$ の微分は $\dfrac1x$。$1$ を積分して得る $x$ と打ち消せます。`,m`\int\log x\,dx=x\log x-\int1\,dx`,m`$x>0$ で $\log x$ の原始関数を求めなさい。`,m`$\log x$ を微分する側にして部分積分すると、$x\log x-\int 1\,dx=x\log x-x+C$ です。`)
 ],[
  iq("parts-trig",m`x\sin x`,m`-x\cos x+\sin x`,all,m`$u=x$、$v'=\sin x$ と選ぶと、$u'=1$、$v=-\cos x$ です。`,m`$-x\cos x+\int\cos x\,dx$ を計算します。`,m`(-x\cos x+\sin x+C)'=x\sin x`),
  iq("parts-log",m`2\log x`,m`2x\log x-2x`,pos,m`$u=2\log x$、$v'=1$ と選ぶと、$u'=\dfrac2x$、$v=x$。残りは定数 $2$ の積分になります。`,m`$2x\log x-\int\dfrac2x\cdot x\,dx=2x\log x-2x+C$。`,m`(2x\log x-2x+C)'=2\log x`)
@@ -330,7 +330,7 @@ add("algebra-before-integrals","積分の前の式変形","分子の次数や項
  example("分子の各項を分母で割る",iq("divide",m`\dfrac{x^2+1}{x}`,m`\dfrac{x^2}2+\log|x|`,nonzero,m`分母の $x$ で二項をそれぞれ割ります。`,m`$x+\dfrac1x$ となり、べきと対数の基本形へ分かれます。`,m`(\dfrac{x^2}2+\log|x|+C)'=x+\dfrac1x=\dfrac{x^2+1}{x}`))
 ],[
  s("expand","先に積を展開する",m`積のままでは基本形に見えないとき、展開して各項を積分します。積分した式どうしを掛ける規則はありません。`,m`(x+1)^2=x^2+2x+1`,m`$\int(x+1)^2\,dx$ は？`,m`$\dfrac{x^3}3+x^2+x+C$。微分すると展開後の式へ戻ります。`),
- s("divide","分子の全項を割る",m`分子が和なら、その各項を同じ分母で割れます。変形前の分母がゼロになる値は除きます。`,m`\frac{x^2+1}{x}=x+\frac1x\quad(x\ne0)`,m`これを積分すると？`,m`$\dfrac{x^2}2+\log|x|+C$。ゼロを含まない区間で微分して元に戻ります。`)
+ s("divide","分子の全項を割る",m`分子が和なら、その各項を同じ分母で割れます。変形前の分母がゼロになる値は除きます。`,m`\frac{x^2+1}{x}=x+\frac1x\quad(x\ne0)`,m`$0$ を含まない区間で $\int\frac{x^2+1}{x}\,dx$ を求めなさい。`,m`$\frac{x^2+1}x=x+\frac1x$ なので、項ごとに積分すると $\frac{x^2}2+\log|x|+C$ です。`)
 ],[
  iq("expand","(x+1)^2",m`\dfrac{x^3}3+x^2+x`,all,m`平方を展開します。`,m`$x^2+2x+1$ を項別に積分します。`,m`(\dfrac{x^3}3+x^2+x+C)'=(x+1)^2`),
  iq("divide",m`\dfrac{x+1}x`,m`x+\log|x|`,nonzero,m`$1+\dfrac1x$ に分けます。`,m`定数と逆数の積分を使います。`,m`(x+\log|x|+C)'=\dfrac{x+1}x`)
@@ -355,7 +355,7 @@ add("partial-fractions","部分分数分解と積分","分母の因子ごとに�
 ],m`係数を決めたら $\dfrac1x-\dfrac1{x+1}$ を項ごとに積分します。元の分母から $x=0,-1$ は除きます。`,[
  example("二つの逆数へ分ける",iq("partial-fractions",m`\dfrac1{x(x+1)}`,m`\log|x|-\log|x+1|`,m`$-1,0$ を含まない区間。`,m`分母の因子 $x$ と $x+1$ に分けると、どちらも対数で積分できる形になります。`,m`$1=A(x+1)+Bx$ より $A=1$、$A+B=0$、$B=-1$。`,m`(\log|x|-\log|x+1|+C)'=\dfrac1x-\dfrac1{x+1}=\dfrac1{x(x+1)}`)),
  example("差の係数を調整する",iq("partial-fractions",m`\dfrac1{x(x+2)}`,m`\dfrac12\log|x|-\dfrac12\log|x+2|`,m`$-2,0$ を含まない区間。`,m`二つの逆数の差を通分してみます。`,m`$\dfrac1x-\dfrac1{x+2}=\dfrac2{x(x+2)}$ なので半分にします。`,m`(\dfrac12\log|x|-\dfrac12\log|x+2|+C)'=\dfrac1{x(x+2)}`))
-],[s("partial-fractions","通分して係数を決める",m`元の分母から $x\ne0,-1$ が必要です。$\frac A x+\frac B{x+1}$ と置いて通分すると、分子は $A(x+1)+Bx=(A+B)x+A$。これが常に $1$ となるには $A+B=0,A=1$、よって $B=-1$ です。分子の恒等式として係数を決め、通分で確かめます。`,m`\frac1{x(x+1)}=\frac1x-\frac1{x+1}`,m`$-1,0$ を含まない区間で、この式を積分しなさい。`,m`$\log|x|-\log|x+1|+C$。$-1,0$ を含まない区間で考え、微分して通分すると元に戻ります。`)],[
+],[s("partial-fractions","通分して係数を決める",m`元の分母から $x\ne0,-1$ が必要です。$\frac A x+\frac B{x+1}$ と置いて通分すると、分子は $A(x+1)+Bx=(A+B)x+A$。これが常に $1$ となるには $A+B=0,A=1$、よって $B=-1$ です。分子の恒等式として係数を決め、通分で確かめます。`,m`\frac1{x(x+1)}=\frac1x-\frac1{x+1}`,m`$-1,0$ を含まない区間で $\int\frac1{x(x+1)}\,dx$ を求めなさい。`,m`$\frac1{x(x+1)}=\frac1x-\frac1{x+1}$ なので、$\log|x|-\log|x+1|+C$ です。`)],[
  iq("partial-fractions",m`\dfrac1{x(x-1)}`,m`-\log|x|+\log|x-1|`,m`$0,1$ を含まない区間。`,m`$\dfrac A x+\dfrac B{x-1}$ を通分します。`,m`$1=A(x-1)+Bx$ より $A=-1,B=1$。`,m`(-\log|x|+\log|x-1|+C)'=\dfrac1{x(x-1)}`),
  iq("partial-fractions",m`\dfrac2{x(x+2)}`,m`\log|x|-\log|x+2|`,m`$-2,0$ を含まない区間。`,m`逆数の差で分子が $2$ になります。`,m`$\dfrac2{x(x+2)}=\dfrac1x-\dfrac1{x+2}$。`,m`(\log|x|-\log|x+2|+C)'=\dfrac2{x(x+2)}`)
 ],[
@@ -407,7 +407,7 @@ add("substitution-integrals","置換積分と変数の統一","中身とその�
 ],m`置換後の積分に $x$ が残っていないかを確かめ、最後に $t=g(x)$ を戻します。`,[
  example("根号の中身を一文字にする",iq("substitution",m`x\sqrt{x^2+1}`,m`\dfrac13(x^2+1)^{\frac32}`,all,m`$x^2+1$ を微分すると $2x$。根号の外の $x$ はその半分なので、$t=x^2+1$ と置きます。`,m`$x\,dx=\dfrac12dt$ なので $\dfrac12\int t^{\frac12}\,dt=\dfrac13t^{\frac32}+C$。$t=x^2+1$ に戻します。`,m`(\dfrac13(x^2+1)^{\frac32}+C)'=x\sqrt{x^2+1}`)),
  example("指数の中身を置き換える",iq("substitution","xe^{x^2}",m`\dfrac12e^{x^2}`,all,m`指数の $x^2$ を微分すると $2x$ なので、$t=x^2$、$x\,dx=\dfrac12dt$ と置けます。`,m`$\dfrac12\int e^t\,dt=\dfrac12e^t+C$。元の変数へ戻します。`,m`(\dfrac12e^{x^2}+C)'=xe^{x^2}`))
-],[s("substitution","式だけでなく微分も置き換える",m`$t=x^2+1$ なら、$\sqrt{x^2+1}=\sqrt t$、$dt=2x\,dx$ より $x\,dx=\dfrac12dt$。この二つの対応で積分全体を $t$ の式にします。`,m`\int x\sqrt{x^2+1}\,dx=\frac12\int\sqrt t\,dt`,m`右辺を積分し、元へ戻しなさい。`,m`$\dfrac13t^{\frac32}+C=\dfrac13(x^2+1)^{\frac32}+C$。微分は $x\sqrt{x^2+1}$。`)],[
+],[s("substitution","式だけでなく微分も置き換える",m`$t=x^2+1$ なら、$\sqrt{x^2+1}=\sqrt t$、$dt=2x\,dx$ より $x\,dx=\dfrac12dt$。この二つの対応で積分全体を $t$ の式にします。`,m`\int x\sqrt{x^2+1}\,dx=\frac12\int\sqrt t\,dt`,m`$t=x^2+1$ と置いた後の $\frac12\int\sqrt t\,dt$ を積分し、$x$ に戻しなさい。`,m`$\dfrac13t^{\frac32}+C=\dfrac13(x^2+1)^{\frac32}+C$。微分は $x\sqrt{x^2+1}$。`)],[
  iq("substitution","2x(x^2+1)",m`\dfrac12(x^2+1)^2`,all,m`$t=x^2+1$、$dt=2x\,dx$。`,m`$\int t\,dt=\dfrac12t^2+C$ から戻します。`,m`(\dfrac12(x^2+1)^2+C)'=2x(x^2+1)`),
  iq("substitution","2xe^{x^2}","e^{x^2}",all,m`$t=x^2$ と置きます。`,m`$dt=2x\,dx$ より $\int e^t\,dt=e^t+C$。`,"(e^{x^2}+C)'=2xe^{x^2}")
 ],[

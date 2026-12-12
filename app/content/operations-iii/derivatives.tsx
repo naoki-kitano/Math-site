@@ -484,7 +484,7 @@ export const derivativeOperations: OperationMap = {
           {d.line(1, 1, x, 1, ink, true)}
           {d.line(x, 1, x, y, gold)}
           <MathLabel x={d.X((1 + x) / 2)} y={d.Y(1) + 18} tex={m`\Delta x`} width={50} />
-          <MathLabel x={Math.min(260, d.X(x) + 30)} y={d.Y((1 + y) / 2) - 16} tex={m`\Delta y`} width={50} />
+          <MathLabel x={d.X(x)+19} y={d.Y((1+y)/2)} tex={m`\Delta y`} width={50} />
           {d.line(1, 1, x, y, slate)}
           {d.dot(1, 1, ink)}
           {d.dot(x, y)}

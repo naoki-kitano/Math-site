@@ -44,7 +44,14 @@ test('all data formulas use strict TeX and no accidental linebreaks',()=>{
   const formulas=[...text.matchAll(/\$([^$]+)\$/g)].map(m=>m[1]);
   if(path.endsWith('/tex')&&text)formulas.push(text);
   for(const tex of formulas){
-   assert.doesNotMatch(tex,/\/|\\binom|\\\\|\\sum/,tex);
+   // Only the row boundary of the two-row frequency table is intentional.
+   const table=tex.startsWith(String.raw`\begin{array}`);
+   if(table){
+     assert.match(tex,/^\\begin\{array\}\{r\|c+\}\\text\{回数\}.+\\\\\\text\{組数\}.+\\end\{array\}$/);
+     const [counts,groups]=tex.split(String.raw`\\`);
+     assert.equal(counts.split('&').length,groups.split('&').length);
+   }
+   assert.doesNotMatch(table?tex.replace(String.raw`\\\text{組数}`,''):tex,/\/|\\binom|\\\\|\\sum/,tex);
    const html=katex.renderToString(tex,{strict:'error',throwOnError:true,output:'htmlAndMathml'});
    if(tex.includes('\\sqrt'))assert.match(html,/<msqrt>/,tex);
   }

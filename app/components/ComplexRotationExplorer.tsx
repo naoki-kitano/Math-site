@@ -56,7 +56,7 @@ export default function ComplexRotationExplorer({onContinue,onBack,onProgressCha
    {[-1,0,1,2,3,4,5,6].map(y=><line key={'y'+y} x1={X(-3)} x2={X(6)} y1={Y(y)} y2={Y(y)} stroke="#edf1f5"/>)}
    <path d={`M${X(-3)},${Y(0)}H${X(6)} M${X(0)},${Y(-1)}V${Y(6)}`} fill="none" stroke="#8093a7"/>
    <Label x={X(6)+14} y={Y(0)+21} tex="\operatorname{Re}" width={42}/><Label x={X(0)+23} y={Y(6)-5} tex="\operatorname{Im}" width={42}/>
-   {[-2,0,2,4].map(x=><Label key={x} x={X(x)} y={Y(0)+28} tex={String(x)} width={30}/>)}
+   {[-2,0,2,4].map(x=><Label key={x} x={X(x)-(x===0?18:0)} y={Y(0)+28} tex={String(x)} width={30}/>)}
    {/* Keep 4 beyond both the translation path and the final radius. */}
    {[2,4,6].map(y=><Label key={y} x={X(0)+(y===4?40:-22)} y={Y(y)} tex={String(y)} width={30}/>)}
    {progress>0&&<g className="rotation-original"><line x1={X(1)} y1={Y(2)} x2={X(4)} y2={Y(3)} stroke="#8d9aa6" strokeDasharray="4 5"/><circle cx={X(1)} cy={Y(2)} r="5" fill="white" stroke="#8d9aa6"/><circle cx={X(4)} cy={Y(3)} r="5" fill="white" stroke="#8d9aa6"/><Label x={X(4)+32} y={Y(3)-18} tex="z" width={30}/>{progress<3&&<Label x={X(1)+24} y={Y(2)+28} tex="\alpha" width={30}/>}</g>}
@@ -66,7 +66,7 @@ export default function ComplexRotationExplorer({onContinue,onBack,onProgressCha
    <line x1={X(center[0])} y1={Y(center[1])} x2={X(point[0])} y2={Y(point[1])} stroke="#087c70" strokeWidth="3"/>
    <circle cx={X(center[0])} cy={Y(center[1])} r="6" fill="#0b1f3a" stroke="white" strokeWidth="2"/>
    <circle cx={X(point[0])} cy={Y(point[1])} r="7" fill="#087c70" stroke="white" strokeWidth="2"/>
-   {finished&&<Label x={X(center[0])-20} y={Y(center[1])-24} tex={stage===0||stage===3?"\\alpha":"O"} width={40}/>}
+   {finished&&<Label x={X(center[0])-(stage===2?36:20)} y={Y(center[1])-24} tex={stage===0||stage===3?"\\alpha":"O"} width={40}/>}
    {pointLabel&&<Label x={X(point[0])+(stage===2?-35:42)} y={Y(point[1])+(stage===1?22:-26)} tex={pointLabel} width={stage===2?160:125}/>}
   </svg>
   </div>

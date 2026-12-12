@@ -21,8 +21,15 @@ const choiceReasons=[
  "二辺とはさむ鈍角が分かっているので余弦定理を選びます。",
 ];
 methodTasks.forEach((q,i)=>{q[3]=choiceReasons[i]+q[3];});
+const chooseSines=w(
+ m`三角形 $ABC$ で $A=30^\circ,B=45^\circ,a=3$。$b$ を求め、使った方法と理由も答えなさい。`,
+ m`辺 $a$ と対角 $A$ の組が分かるので、正弦定理を使います。$b=3\sqrt2$ です。`,
+ m`長さと向かいの角が両方分かるのはどの辺ですか。`,
+ m`辺 $a$ と対角 $A$ が分かるので、正弦定理を選びます。$\frac{b}{\sin45^\circ}=\frac{3}{\sin30^\circ}$ より $b=3\sqrt2$ です。`,
+);
+const twoTriangles={A:30,a:"1",b:m`\sqrt2`,s:m`\frac{\sqrt2}{2}`,candidates:[45,135]};
 export const ssaCases=[
- {A:30,a:"1",b:m`\sqrt2`,s:m`\frac{\sqrt2}{2}`,candidates:[45,135]},
+ {A:45,a:m`\sqrt2`,b:"1",s:m`\frac12`,candidates:[30,150]},
  {A:30,a:"2",b:m`2\sqrt3`,s:m`\frac{\sqrt3}{2}`,candidates:[60,120]},
  {A:60,a:m`\sqrt3`,b:"1",s:m`\frac12`,candidates:[30,150]},
  {A:120,a:m`2\sqrt3`,b:"2",s:m`\frac12`,candidates:[30,150]},
@@ -41,8 +48,8 @@ export const triangleChoice=topic("m1-triangle-choice","定理の選択と三角
  m`例えば $A=30^\circ,a=1,b=\sqrt2$ なら $\sin B=\frac{\sqrt2}{2}$。$B=45^\circ,135^\circ$ のどちらも角の和が $180^\circ$ 未満なので、二つの三角形ができます。見た目で鋭角だけを選んではいけません。`,
  m`辺の長さは正で、最長辺は他の二辺の和より短い必要があります。また正弦の値は $-1$ 以上 $1$ 以下です。計算で $\sin B>1$ が出たら、その条件の三角形は存在しません。`,
 ],"既知の情報に合う方法を選び、できる三角形が一つとは限らないことも確かめます。",[
- {id:"choose-triangle-method",title:"条件から方法を選ぶ",why:"使える式と、なぜ使えるのかを条件に結び付けます。",sample:methodTasks[0],items:methodTasks},
- {id:"ssa-candidates",title:"二つの角の候補を検討",why:"正弦からの候補を列挙し、残る内角が正になるものを採用します。",sample:ssa(ssaCases[0]),items:ssaCases.map(ssa)},
+ {id:"choose-triangle-method",title:"条件から方法を選ぶ",why:"使える式と、なぜ使えるのかを条件に結び付けます。",sample:methodTasks[0],items:[chooseSines,...methodTasks.slice(1)]},
+ {id:"ssa-candidates",title:"二つの角の候補を検討",why:"正弦からの候補を列挙し、残る内角が正になるものを採用します。",sample:ssa(twoTriangles),items:ssaCases.map(ssa)},
 ],[anglePrep,proportionPrep]);
 repairCases(triangleChoice,"choose-triangle-method",["2","3","4","5","6"]);
 repairCases(triangleChoice,"ssa-candidates",["3","4","5"]);

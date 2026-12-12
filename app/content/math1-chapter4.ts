@@ -14,7 +14,7 @@ export const trigCheckSelection:Record<string,string[]>={
  "side-roles":["2","3","6"],pythagoras:["1","2"],
  "pythagoras-hypotenuse":["@pythagoras-1","@pythagoras-3"],"pythagoras-leg":["@pythagoras-2","@pythagoras-4"],
  "trig-ratios":["2","3","4"],"similarity-ratio":["2","3"],
- "special-ratio":["2","3","4","5","6","7","8"],"derive-special":["2","3"],
+ "special-ratio":["2","3","4","5","6","7","8"],"derive-special":["5","6"],
  "side-from-angle":["1","2","3","4","5","6","7","8"],"angle-from-ratio":["2","3","4"],"trig-approximation":["extra-1","extra-2"],
  "side-from-angle-numerator":["@side-from-angle-1","@side-from-angle-2","@side-from-angle-3","@side-from-angle-5","@side-from-angle-6","@side-from-angle-7"],
  "side-from-angle-denominator":["@side-from-angle-4","@side-from-angle-8"],

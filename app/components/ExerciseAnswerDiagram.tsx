@@ -4,7 +4,7 @@ import Math1DataAnswerDiagram from "./Math1DataAnswerDiagram";
 import {math1DataAnswerFigures} from "../content/math1-data-answer-figures";
 import Math1LogicAnswerDiagram from "./Math1LogicAnswerDiagram";
 import type {Exercise} from "../content/lessons";
-import Math2GeometryAnswerDiagram, {geometryAnswerSpecs} from "./Math2GeometryAnswerDiagram";
+import Math2GeometryAnswerDiagram from "./Math2GeometryAnswerDiagram";
 import Math2TrigAnswerDiagram, {trigAnswerDiagramIds} from "./Math2TrigAnswerDiagram";
 import Math2ExplogAnswerDiagram, {explogAnswerIds} from "./Math2ExplogAnswerDiagram";
 
@@ -15,7 +15,6 @@ for(const [ids,diagram] of [
  [math1AlgebraAnswerCaseIds,Math1AlgebraAnswerDiagram],
  [Object.keys(math1DataAnswerFigures),Math1DataAnswerDiagram],
  [math1QuadraticAnswerIds,Math1QuadraticAnswerDiagram],
- [Object.keys(geometryAnswerSpecs),Math2GeometryAnswerDiagram],
  [trigAnswerDiagramIds,Math2TrigAnswerDiagram],
  [explogAnswerIds,Math2ExplogAnswerDiagram],
 ] as const){
@@ -26,7 +25,7 @@ for(const [ids,diagram] of [
 }
 
 export function answerGraph(exercise:Exercise){
- const Graph=diagrams.get(exercise.id);
+ const Graph=exercise.region?Math2GeometryAnswerDiagram:diagrams.get(exercise.id);
  return Graph?<Graph key={exercise.id} exercise={exercise}/>:null;
 }
 

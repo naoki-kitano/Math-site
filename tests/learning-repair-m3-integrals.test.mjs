@@ -108,7 +108,10 @@ test('isolated motion and cross-section questions include the units or axis bein
     const all = [...prompts, ...l.supplements.map(s => s.check)];
     for (const text of all) {
       if (/v\(t\)=/.test(text)) assert.match(text, /時刻 \$t\$ は秒、速度 \$v\$ はメートル毎秒/);
-      if (/断面が|断面の面積が/.test(text)) assert.match(text, /\$x\$ 軸に垂直な断面/);
+      if (/断面が|断面の面積が/.test(text)) {
+        const vertical = /\\le y\\le/.test(text);
+        assert.match(text, vertical ? /\$y\$ 軸に垂直な断面/ : /\$x\$ 軸に垂直な断面/);
+      }
       assert.doesNotMatch(text, /垂直断面/);
     }
   }

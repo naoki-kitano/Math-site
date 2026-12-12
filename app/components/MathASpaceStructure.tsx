@@ -1,8 +1,10 @@
+import {compassPath,angleBisectorTraces,verticalBisectorTraces,type CompassCircle} from "../lib/compass";
+import {cubeSection} from "../lib/cube-section";
 import {MathText} from "./MathText";
 
 type Point=[number,number];
-type Edge={a:string;b:string;color?:string;dashed?:boolean};
-type Ring={center:Point;radius:number;visible?:boolean;color?:string};
+type Edge={a:string;b:string;color?:string;dashed?:boolean;trace?:boolean};
+type Ring=CompassCircle&{visible?:boolean;color?:string};
 type Face={names:string[];color:string};
 type Scene={
  points:Record<string,Point>;edges:Edge[];rings?:Ring[];faces?:Face[];
@@ -24,17 +26,17 @@ function makeScene(kind:string,stage:number):Scene|null{
  const s=Math.max(0,stage),u=Math.sqrt(3);
  if(kind==="bisectors"){
   const scene:Scene={points:{A:[-2,0],B:[2,0],P:[0,Math.sqrt(5)],Q:[0,-Math.sqrt(5)],M:[0,0]},edges:[edge("A","B")],
-   rings:[{center:[-2,0],radius:3},{center:[2,0],radius:3}],visible:s===0?["A","B"]:s===1?["A","B","P","Q"]:["A","B","P","Q","M"],
-   offsets:{A:[-24,4],B:[6,4],P:[6,-26],Q:[6,0],M:[5,3]},caption:s===0?"両端を中心とする同じ半径の円":s===1?"二つの交点から両端までの等しい距離":"交点を結んだ直線が、中点で垂直に交わる"};
+   rings:verticalBisectorTraces(),visible:s===0?["A","B"]:s===1?["A","B","P","Q"]:["A","B","P","Q","M"],
+   offsets:{A:[-24,4],B:[6,4],P:[-6,-32],Q:[-6,7],M:[10,4]},caption:s===0?"両端を中心とする同じ半径の円":s===1?"二つの交点から両端までの等しい距離":"交点を結んだ直線が、中点で垂直に交わる"};
   if(s>=1)scene.edges.push(edge("P","A",blue),edge("P","B",blue),edge("Q","A",amber),edge("Q","B",amber));
   if(s>=2){highlight(scene,"P","Q");scene.rights=[["M","B","P"]];}
   return scene;
  }
  if(kind==="angle-bisector"){
-  const scene:Scene={points:{O:[0,0],P:[3,0],Q:[1.5,1.5*u],R:[3,u],A:[5,0],B:[2.5,2.5*u]},
+  const scene:Scene={points:{O:[0,0],P:[3,0],Q:[1.5,1.5*u],R:[4.5,1.5*u],A:[5,0],B:[2.5,2.5*u]},
    edges:[edge("O","A"),edge("O","B"),edge("O","P",blue),edge("O","Q",blue),edge("P","R",amber),edge("Q","R",amber)],
-   rings:[{center:[0,0],radius:3},{center:[3,0],radius:u},{center:[1.5,1.5*u],radius:u}],
-   offsets:{O:[-22,3],P:[-8,3],Q:[-27,-25],R:[5,-18],A:[4,2],B:[-10,-27]},
+   rings:angleBisectorTraces(),
+   offsets:{O:[-22,3],P:[-22,4],Q:[-31,-4],R:[11,-28],A:[4,2],B:[-10,-27]},
    caption:s===0?"同じ円の半径と、同じ半径の二つの円弧":"二つの合同な三角形で、頂点の角が対応する"};
   if(s>=1){scene.faces=[{names:["O","P","R"],color:blue},{names:["O","Q","R"],color:amber}];highlight(scene,"O","R");}
   return scene;
@@ -43,8 +45,8 @@ function makeScene(kind:string,stage:number):Scene|null{
   const scene:Scene={points:{A:[-2,0],B:[2,0],P:[0,3],H:[0,0],X:[0,Math.sqrt(5)],Y:[0,-Math.sqrt(5)],L:[-3,3],N:[3,3]},
    visible:s===0?["A","B","P"]:s===1?["A","B","P","H"]:["A","B","P","H","N"],labels:{L:"",N:"\\ell",X:"",Y:""},
    edges:[edge("A","B"),edge("P","A",blue),edge("P","B",blue)],
-   rings:[{center:[0,3],radius:Math.sqrt(13)},{center:[-2,0],radius:3,visible:s>=1},{center:[2,0],radius:3,visible:s>=1}],
-   offsets:{A:[-24,3],B:[5,3],P:[7,-25],H:[5,4]},
+   rings:[{center:[0,3],radius:Math.sqrt(13)},...verticalBisectorTraces().map(c=>({...c,visible:s>=1}))],
+   offsets:{A:[-24,3],B:[5,3],P:[9,-30],H:[-24,-28],N:[13,-17]},
    caption:s===0?"外点から等距離の二点を元の直線上に取る":s===1?"二点の垂直二等分線は外点を通る":"同じ直線に垂直な二直線は平行"};
   if(s>=1){scene.edges.push(edge("X","Y",blue),edge("P","H",blue));scene.rights=[["H","B","P"]];}
   if(s>=2){highlight(scene,"L","N",amber);scene.rights?.push(["P","N","H"]);}
@@ -96,24 +98,20 @@ function makeScene(kind:string,stage:number):Scene|null{
   if(s>=1)scene.faces.push({names:["A","C","G"],color:blue});
   return scene;
  }
- if(kind==="section"){
-  const scene=box(["底面内の二点を結ぶ","隣の側面で二点を結ぶ","三つ目の面で切り口を閉じる","同じ直角三角形から切り口の三辺が等しい"][Math.min(s,3)]);
-  Object.assign(scene.points,{P:[2,0],Q:[.9,.8],R:[0,1.7]});
-  Object.assign(scene.offsets!,{P:[0,4],Q:[-27,-23],R:[-24,-10]});
+ if(kind==="section"||kind==="parallel-section"){
+  const parallel=kind==="parallel-section",cube=cubeSection(parallel);
+  const scene:Scene={
+   points:cube.points,
+   edges:[...cube.visible.map(([a,b])=>edge(a,b)),...cube.hidden.map(([a,b])=>edge(a,b,gray,true))],
+   offsets:Object.fromEntries(Object.entries(cube.offsets).map(([k,[dx,dy]])=>[k,[dx-7,dy-13]])),
+   caption:parallel?"同じ高さの中点を側面ごとに結ぶ":["底面の中点を結ぶ","隣の側面の中点を結ぶ","三つ目の面で切り口を閉じる","切り口の三辺は合同な直角三角形の斜辺"][Math.min(s,3)]
+  };
   const faces=[["A","B","C","D"],["A","D","H","E"],["A","B","F","E"]];
-  scene.faces=[{names:faces[Math.min(s,2)],color:amber}];
-  highlight(scene,"P","Q");
-  if(s>=1)highlight(scene,"Q","R");
-  if(s>=2)highlight(scene,"R","P");
-  if(s>=3){scene.faces=[{names:["P","Q","R"],color:blue}];scene.edges.push(edge("A","P",amber),edge("A","Q",amber),edge("A","R",amber));}
-  return scene;
- }
- if(kind==="parallel-section"){
-  const scene=box("底面に平行な切り口を各側面でつなぐ");
-  Object.assign(scene.points,{P:[0,1.7],Q:[4,1.7],R:[5.8,3.3],S:[1.8,3.3]});
-  Object.assign(scene.offsets!,{P:[-22,-10],Q:[4,-4],R:[4,-8],S:[-20,-25]});
-  scene.faces=[{names:["P","Q","R","S"],color:blue}];
-  for(const [a,b] of [["P","Q"],["Q","R"],["R","S"],["S","P"]])highlight(scene,a,b);
+  scene.faces=parallel||s>=3?[{names:cube.cut,color:blue}]:[{names:faces[s],color:amber}];
+  cube.edges.forEach(([a,b],i)=>{
+   if(parallel||i<=s)scene.edges.push({...edge(a,b,blue),trace:!parallel&&i===s});
+  });
+  if(!parallel&&s>=3)for(const p of cube.cut)highlight(scene,"A",p,amber);
   return scene;
  }
  if(kind==="counts"){
@@ -130,7 +128,7 @@ function makeScene(kind:string,stage:number):Scene|null{
  if(kind==="pyramid"){
   return {points:{A:[0,0],B:[4,0],C:[2,1.3],P:[2,4.3]},
    edges:[edge("A","B",blue),edge("B","C",blue,true),edge("C","A",blue,true),edge("A","P",amber),edge("B","P",amber),edge("C","P",amber,true)],
-   faces:[{names:["A","B","C"],color:blue}],offsets:{A:[-20,4],B:[5,4],C:[5,0],P:[-7,-28]},caption:"底面の三頂点から一つの頂点へつなぐ"};
+   faces:[{names:["A","B","C"],color:blue}],offsets:{A:[-20,4],B:[5,4],C:[-7,13],P:[-7,-28]},caption:"底面の三頂点から一つの頂点へつなぐ"};
  }
  return null;
 }
@@ -154,14 +152,14 @@ function ProjectedDiagonal({fixed,tip,foot,projected}:{fixed:Point;tip:Point;foo
 }
 function Drawing({scene,projectionStage,reduce}:{scene:Scene;projectionStage?:number;reduce:boolean}){
  // All future points and rings remain in the bounds: a new construction line never shifts the diagram.
- const bounds=[...Object.values(scene.points),...(scene.rings??[]).flatMap(c=>[[c.center[0]-c.radius,c.center[1]-c.radius],[c.center[0]+c.radius,c.center[1]+c.radius]])];
+ const bounds=[...Object.values(scene.points),...(scene.rings??[]).filter(c=>!c.arcs).flatMap(c=>[[c.center[0]-c.radius,c.center[1]-c.radius],[c.center[0]+c.radius,c.center[1]+c.radius]])];
  const xmin=Math.min(...bounds.map(p=>p[0])),xmax=Math.max(...bounds.map(p=>p[0])),ymin=Math.min(...bounds.map(p=>p[1])),ymax=Math.max(...bounds.map(p=>p[1]));
  const scale=Math.min(245/(xmax-xmin||1),175/(ymax-ymin||1)),x=(n:number)=>round(160+(n-(xmin+xmax)/2)*scale),y=(n:number)=>round(120-(n-(ymin+ymax)/2)*scale);
  return <figure className="ma-grouping-scene" data-reduce={reduce} style={{margin:"0 auto",width:"100%",maxWidth:320}}>
   <svg viewBox="0 0 320 240" role="img" aria-label={scene.caption} style={{display:"block",width:"100%",height:"auto"}}>
    {scene.faces?.map((face,i)=><polygon key={"f"+i} points={face.names.map(n=>x(scene.points[n][0])+","+y(scene.points[n][1])).join(" ")} fill={face.color} fillOpacity=".09"/>)}
-   {scene.rings?.filter(r=>r.visible!==false).map((ring,i)=><circle key={"c"+i} cx={x(ring.center[0])} cy={y(ring.center[1])} r={round(ring.radius*scale)} fill="none" stroke={ring.color??gray} strokeWidth="1.4"/>)}
-   {scene.edges.map((e,i)=><line key={"e"+i} x1={x(scene.points[e.a][0])} y1={y(scene.points[e.a][1])} x2={x(scene.points[e.b][0])} y2={y(scene.points[e.b][1])} stroke={e.color} strokeWidth={e.color===gray?"1.4":"2.8"} strokeDasharray={e.dashed?"5 4":undefined}/>)}
+   {scene.rings?.filter(r=>r.visible!==false).map((ring,i)=>ring.arcs?<path key={"c"+i} d={compassPath(x(ring.center[0]),y(ring.center[1]),round(ring.radius*scale),ring.arcs)} fill="none" stroke="#68818e" strokeWidth="1.6"/>:<circle key={"c"+i} cx={x(ring.center[0])} cy={y(ring.center[1])} r={round(ring.radius*scale)} fill="none" stroke={ring.color??gray} strokeWidth="1.4"/>)}
+   {scene.edges.map((e,i)=><line key={"e"+i} className={e.trace?"ma-trace-edge":undefined} pathLength={e.trace?1:undefined} x1={x(scene.points[e.a][0])} y1={y(scene.points[e.a][1])} x2={x(scene.points[e.b][0])} y2={y(scene.points[e.b][1])} stroke={e.color} strokeWidth={e.color===gray?"1.4":"2.8"} strokeDasharray={e.dashed?"5 4":undefined}/>)}
    {projectionStage!==undefined&&<ProjectedDiagonal fixed={[x(scene.points.A[0]),y(scene.points.A[1])]}
     tip={[x(scene.points.G[0]),y(scene.points.G[1])]} foot={[x(scene.points.C[0]),y(scene.points.C[1])]} projected={projectionStage>0}/>}
    {scene.rights?.map(([o,a,b],i)=>{

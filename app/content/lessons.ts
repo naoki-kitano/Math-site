@@ -1,6 +1,7 @@
 import { chapterOneLessons, chapterOneExercises, chapterOneOrder } from "./chapter1";
 import { chapterTwoLessons, chapterTwoExercises } from "./chapter2";
 import { chapters } from "./chapters";
+import { warmupReviewBank } from "./warmup-alternates";
 import chapterThreeData from "./chapter3.json";
 import chapterFourData from "./chapter4.json";
 import chapterFiveData from "./chapter5.json";
@@ -9,7 +10,16 @@ import chapterSevenData from "./chapter7.json";
 import mathThreeChapterOneData from "./math3-chapter1.json";
 export type Step = { title: string; text: string; tex?: string };
 export type Example = { id?:string; guidedIds?:string[]; title: string; prompt: string; tex?: string; steps: Step[] };
+// Shared by the region exercise and its answer graph. The circle problems
+// use radius 2 and include the vertical boundary wherever both tests hold.
+export type Region =
+  | {kind:"half-plane"; intercept:number; side:"above"|"below"; closed:boolean}
+  | {kind:"circle-region"; h:number; k:number; side:"left"|"right"; closed:boolean; outside?:false}
+  | {kind:"circle-region"; h:number; k:number; side:"right"; closed:false; outside:true};
 export type Exercise = {
+  region?: Region;
+  /** Only a dedicated warm-up variant has a fixed source for its records. */
+  warmupOf?: string;
   id: string; lesson: string; stage: "ready" | "guided" | "practice" | "review";
   family: string; prompt: string; tex?: string; kind: "choice" | "number" | "paper";
   options?: string[]; correct?: number; answer: string; hints: string[]; steps: Step[];
@@ -56,7 +66,7 @@ export const lessons: Lesson[] = [
     supplements:[
       {id:"factors",title:"項と因数を確かめる",text:"$x+3$ は和なので、$x$ と $3$ は項です。$(x-2)(x+3)$ は積なので、$x-2$ と $x+3$ が因数です。分子の一部分だけを消す約分はできません。",tex:"\\frac{x+3}{x}",check:"$\\dfrac{x+3}{x}$ の分子と分母の $x$ を消してよいですか。",answer:"消せません。分子全体が $x$ を因数にもつ形ではないからです。"},
       {id:"factorization",title:"因数分解を確かめる",text:"$x^2+px+q$ を $(x+a)(x+b)$ にするには、和が $p$、積が $q$ になる二つの数を探します。展開して戻るか確かめましょう。",tex:"(x+2)(x+3)=x^2+5x+6",check:"$x^2+x-6$ を因数分解しなさい。",answer:"$(x+3)(x-2)$。和は $1$、積は $-6$ です。"},
-      {id:"domain",title:"分母の条件を確かめる",text:"$0$で割ることはできません。約分前の分母を見て、$0$になる値を除きます。分母が積なら、それぞれの因数を確かめます。",tex:"(x-2)(x+3)\\ne0",check:"この分母で使えない $x$ の値は何ですか。",answer:"$2$ と $-3$ です。"},
+      {id:"domain",title:"分母の条件を確かめる",text:"$0$で割ることはできません。約分前の分母を見て、$0$になる値を除きます。分母が積なら、それぞれの因数を確かめます。",tex:"(x-2)(x+3)\\ne0",check:"分母が $(x-2)(x+3)$ のとき、使えない $x$ の値は？",answer:"分母が $0$ になるのは $x-2=0$ または $x+3=0$ のときです。$2$ と $-3$ を除きます。"},
     ],
   },
   {
@@ -81,9 +91,9 @@ export const lessons: Lesson[] = [
       ]},
     ],
     supplements:[
-      {id:"coordinates",title:"座標の順序を確かめる",text:"$(a,b)$ の最初が横、次が縦です。$y$ 軸上の点は、横の座標が$0$です。",tex:"(0,3)",check:"この点の横の座標はいくつですか。",answer:"$0$ です。縦の座標は $3$ です。"},
+      {id:"coordinates",title:"座標の順序を確かめる",text:"$(a,b)$ の最初が横、次が縦です。$y$ 軸上の点は、横の座標が$0$です。",tex:"(0,3)",check:"点 $(0,3)$ の $x$ 座標は？",answer:"最初の数が $x$ 座標なので、$0$ です。"},
       {id:"substitution",title:"負の数の代入を確かめる",text:"負の数は括弧を付けて代入します。$(-2)^2$ は $(-2)\\cdot(-2)$ なので $4$ です。",tex:"(-2)^2+1=5",check:"$f(x)=x^2+1$ のとき $f(-3)$ を求めなさい。",answer:"$(-3)^2+1=10$ です。"},
-      {id:"reverse",title:"縦の座標から横の座標を求める",text:"$y=x^2$ で縦の座標が $4$ のとき、$x^2=4$ を解きます。横の座標は一つとは限りません。",tex:"x=2,\\quad x=-2",check:"$y=x^2$ 上で、縦の座標が $9$ の点をすべて挙げなさい。",answer:"$(3,9)$ と $(-3,9)$ です。"},
+      {id:"reverse",title:"縦の座標から横の座標を求める",text:"$y=x^2$ で縦の座標が $4$ のとき、$x^2=4$ を解きます。横の座標は一つとは限りません。",tex:"x=2,\\quad x=-2",check:"$y=x^2$ 上で、縦の座標が $9$ の点をすべて挙げなさい。",answer:"$x^2=9$ の解は $x=\\pm3$ なので、点は $(3,9)$ と $(-3,9)$ です。"},
     ],
   },
 ];
@@ -180,7 +190,11 @@ exercises.push(...mathBExercises);
 lessons.sort((a,b)=>chapters.findIndex(c=>c.name===a.chapter)-chapters.findIndex(c=>c.name===b.chapter));
 addPrerequisiteScenarios(lessons,exercises);
 refinePrerequisiteRepairs(lessons);
-export const exerciseById = Object.fromEntries(exercises.map(e => [e.id, e]));
+// Lesson and chapter selection use exercises. Links, history and display
+// checks can resolve both regular items and the review-only collection.
+export const warmupReviews = warmupReviewBank(exercises);
+export const questionBank = [...exercises, ...warmupReviews.values()];
+export const exerciseById = Object.fromEntries(questionBank.map(e => [e.id, e]));
 import {addPrerequisiteScenarios} from "./prerequisite-scenarios";
 import {refinePrerequisiteRepairs} from "./prerequisite-repairs";
 import mathThreeChapterTwoData from "./math3-chapter2.json";

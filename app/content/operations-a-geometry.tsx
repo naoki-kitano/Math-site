@@ -1,3 +1,4 @@
+import {cube,edges,hiddenCorner,project,type XYZ} from "../lib/cube-view";
 import { Formula } from "../components/MathText";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
@@ -232,37 +233,6 @@ function commonTangent(t: number) {
     </>
   );
 }
-type XYZ = [number, number, number];
-const cube: XYZ[] = [
-  [0, 0, 0],
-  [1, 0, 0],
-  [1, 1, 0],
-  [0, 1, 0],
-  [0, 0, 1],
-  [1, 0, 1],
-  [1, 1, 1],
-  [0, 1, 1],
-];
-const edges = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [3, 0],
-  [4, 5],
-  [5, 6],
-  [6, 7],
-  [7, 4],
-  [0, 4],
-  [1, 5],
-  [2, 6],
-  [3, 7],
-];
-function project(v: XYZ, angle: number): Point {
-  const [x, y, z] = v;
-  const dx = (x - 0.5) * Math.cos(angle) - (y - 0.5) * Math.sin(angle);
-  const depth = (x - 0.5) * Math.sin(angle) + (y - 0.5) * Math.cos(angle);
-  return [160 + 100 * dx, 87 + 40 * depth - 81 * (z - 0.5)];
-}
 function solid(
   mode: "skew" | "planes" | "section" | "prism" | "check",
   t: number,
@@ -271,21 +241,27 @@ function solid(
   const projection = (v: XYZ) =>
     project(mode === "prism" ? [v[0], v[1], v[2] * clamp(t)] : v, yaw);
   const pt = cube.map(projection);
+  const behind = hiddenCorner(yaw);
   return (
     <>
       {edges.map(([i, j]) => (
         <g key={i + "-" + j}>
-          {line(pt[i], pt[j], gray, 1.4, i === 3 || j === 3)}
+          {line(pt[i], pt[j], gray, 1.4, i === behind || j === behind)}
         </g>
       ))}
       {(mode === "skew" || mode === "check") && (
         <>
+          {line(pt[2], pt[6], gold, 4, behind === 6)}
+          {line(pt[0], pt[1], "white", 8)}
           {line(pt[0], pt[1], teal, 4)}
-          {line(pt[2], pt[6], gold, 4)}
-          {label([pt[0][0] - 11, pt[0][1] + 7], "A")}
-          {label([pt[1][0] + 12, pt[1][1] + 8], "B")}
-          {label([pt[2][0] + 13, pt[2][1] + 7], "C")}
-          {label([pt[6][0] + 12, pt[6][1] - 5], "G")}
+          {label([pt[0][0] - 17, pt[0][1] - 11], "A")}
+          {/* In the edge-on projection B lies on the image of CG. Fade
+              the name there, and restore it on the open side of the edge. */}
+          <g opacity={clamp(Math.abs(yaw)/.12)}>
+            {label([pt[1][0]+(yaw>0?17:-10),pt[1][1]+(yaw>0?-11:20)],"B")}
+          </g>
+          {label([pt[2][0] + 14, pt[2][1] + 9], "C")}
+          {label([pt[6][0] + 16, pt[6][1] + 9], "G")}
         </>
       )}
       {mode === "planes" && (
@@ -577,7 +553,7 @@ const geometry: OperationMap = {
             <g key={i}>{dot(between(A, m, i / 3), 2, gold)}</g>
           ))}
           {label([A[0], A[1] - 14], "A", 22)}
-          {label([g[0] + 14, g[1] - 5], "G", 22)}
+          {label([g[0] + 18, g[1] + 9], "G", 22)}
           {label([m[0], m[1] + 14], "D", 22)}
         </>
       );
@@ -777,9 +753,9 @@ const geometry: OperationMap = {
           {dot(near, 4, teal)}
           {dot(far, 4, gold)}
           {dot(p, 4, ink)}
-          {label([p[0] - 4, p[1] + 16], "P")}
-          {label(offset(near, -20), "A", 24)}
-          {label(offset(far, 20), "B", 24)}
+          {label([p[0] - 7, p[1] + 21], "P")}
+          {label([near[0] - 21, near[1] - 24], "A", 24)}
+          {label([far[0] + 16, far[1] - 19], "B", 24)}
         </>
       );
     },
@@ -934,8 +910,8 @@ const constructionAndSpace: OperationMap = {
   "ma-space-lines": view(
     "立方体を回して二直線の位置を見る",
     [
-      "下の辺 $AB$ と、奥にある縦の辺 $CG$ に注目します。",
-      "見る向きを変えると、二直線が別の奥行きにあることが分かります。平行でも交わりもしない、ねじれの位置です。",
+      "少し下から見ると、手前の辺 $AB$ と奥の辺 $CG$ が交わって見えます。",
+      "$AB$ は手前の面、$CG$ は奥の面にあり、交わりません。向きも平行ではないので、ねじれの位置です。",
     ],
     (t) => solid("skew", t),
   ),

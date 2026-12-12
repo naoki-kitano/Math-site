@@ -105,5 +105,12 @@ export const contradiction=logicTopic("m1-proof-contradiction","背理法によ�
  {id:"irrational-root",title:"既約分数という条件を使う",why:"有理数という仮定を既約分数で表し、分子・分母が共通因数をもつ矛盾を示します。",sample:root2,items:[root3]},
  {id:"irrational-expression",title:"既知の無理数に戻す",why:"有理数だと仮定した式から、既に無理数と分かっている数を取り出します。",sample:irrationalShifts[0],items:irrationalShifts.slice(1)},
 ],P);
-// Full proofs, not plan-only tasks, remain available as independent alternates.
-addPair(contradiction,"irrational-root","既約分数からの矛盾",m`分子・分母を互いに素と置く必要があります。単に両方が偶数と分かるだけでは、普通の分数には矛盾しません。`,[root2,root3]);
+// The student must now justify why the fraction has to be in lowest terms.
+const lowestTerms=m`例えば $\frac24$ の分子と分母はともに偶数です。どちらも偶数であることが矛盾になるのは、既約分数としたからです。`;
+const justifyRoot=w(
+ m`$\sqrt{2}$ が無理数であることを背理法で証明しなさい。既約分数で表す理由も書きなさい。`,
+ root2[1]+lowestTerms,
+ m`分子も分母も偶数だと、どの仮定に矛盾しますか。`,
+ root2[3]+lowestTerms,
+);
+addPair(contradiction,"irrational-root","既約分数からの矛盾",m`分子・分母を互いに素と置く必要があります。単に両方が偶数と分かるだけでは、普通の分数には矛盾しません。`,[justifyRoot,root3]);

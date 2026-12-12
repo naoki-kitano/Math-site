@@ -1,4 +1,4 @@
-import { exerciseById, exercises } from "../content/lessons";
+import { exerciseById, exercises, warmupReviews } from "../content/lessons";
 import { sameReviewSkill } from "../content/foundation-links";
 import {legacyReviewGroups,preferredReviewIds} from "../content/review-family-refinement";
 export const STORAGE_KEY = "mathcanvas.math2.progress.v1";
@@ -10,9 +10,12 @@ export function validAttempt(a: unknown): a is Attempt {
   if (!a || typeof a !== "object") return false;
   const x = a as Attempt;
   if(typeof x.exerciseId!=="string"||!Object.hasOwn(exerciseById,x.exerciseId))return false;
+  const requiredSource=exerciseById[x.exerciseId].warmupOf;
+  if(requiredSource&&x.reviewOf!==requiredSource)return false;
   if(x.reviewOf!==undefined){
     if(typeof x.reviewOf!=="string"||!Object.hasOwn(exerciseById,x.reviewOf))return false;
     const source=exerciseById[x.exerciseId],target=exerciseById[x.reviewOf];
+    if(target.warmupOf)return false;
     const legacy=legacyReviewGroups.has(source.id)&&legacyReviewGroups.get(source.id)===legacyReviewGroups.get(target.id);
     if(source.lesson!==target.lesson||source.kind!==target.kind||source.family!==target.family&&!legacy)return false;
   }
@@ -38,13 +41,17 @@ export function mergeAttempts(a:Attempt[],b:Attempt[]) {
   if(merged.length>MAX_ATTEMPTS)throw new RangeError("記録の保存上限に達しました。今ある記録を先に書き出してください。記録は削除していません。");
   return merged.sort((x,y)=>x.at-y.at||x.id.localeCompare(y.id));
 }
+const chronological=(a:Attempt,b:Attempt)=>a.at-b.at||a.id.localeCompare(b.id);
 export function historyFor(id:string, attempts:Attempt[]) {
-  return attempts.filter(a=>(a.reviewOf??a.exerciseId)===id).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+  return attempts.filter(a=>(a.reviewOf??a.exerciseId)===id).sort(chronological);
 }
 export function stateFor(id:string,attempts:Attempt[],now=Date.now()) {
+  return stateFromHistory(historyFor(id,attempts),now);
+}
+function stateFromHistory(ordered:Attempt[],now:number) {
   // Preserve old records, but a legacy alternate from a different refined
   // decision is not evidence of independent success on this decision.
-  const history=historyFor(id,attempts).map(a=>a.reviewOf&&!sameReviewSkill(exerciseById[a.reviewOf],exerciseById[a.exerciseId])?{...a,outcome:"seen" as const}:a), last=history.at(-1);
+  const history=ordered.map(a=>a.reviewOf&&!sameReviewSkill(exerciseById[a.reviewOf],exerciseById[a.exerciseId])?{...a,outcome:"seen" as const}:a), last=history.at(-1);
   if(!last)return {label:"未回答",due:false,dueAt:0,needsHelp:false,retained:false};
   const breakAt=history.findLastIndex(a=>a.outcome!=="independent");
   const wins=history.slice(breakAt+1).filter(a=>a.outcome==="independent");
@@ -57,8 +64,29 @@ export function attemptedExercises(attempts:Attempt[]) {
   const ids=new Set(attempts.map(a=>a.reviewOf??a.exerciseId));
   return exercises.filter(e=>ids.has(e.id));
 }
+// Group once for the whole record screen. Re-scanning the full history
+// inside the due-date comparator makes a long-lived device progressively slower.
+export function reviewRecords(attempts:Attempt[],filter:"all"|"due"|"missed",now=Date.now()) {
+  const groups=new Map<string,Attempt[]>();
+  for(const attempt of attempts){
+    const id=attempt.reviewOf??attempt.exerciseId;
+    const list=groups.get(id);
+    if(list)list.push(attempt);
+    else groups.set(id,[attempt]);
+  }
+  // Preserve curriculum order for tied due dates and the unfiltered list.
+  const records=exercises.flatMap(exercise=>{
+    const history=groups.get(exercise.id);
+    if(!history)return [];
+    history.sort(chronological);
+    const state=stateFromHistory(history,now);
+    if(filter==="due"&&!state.due||filter==="missed"&&!state.needsHelp)return [];
+    return [{exercise,state,last:history[history.length-1]}];
+  });
+  return filter==="due"?records.sort((a,b)=>a.state.dueAt-b.state.dueAt):records;
+}
 export function dueExercises(attempts:Attempt[],now=Date.now()) {
-  return attemptedExercises(attempts).filter(e=>stateFor(e.id,attempts,now).due).sort((a,b)=>stateFor(a.id,attempts,now).dueAt-stateFor(b.id,attempts,now).dueAt);
+  return reviewRecords(attempts,"due",now).map(r=>r.exercise);
 }
 // Authored banks also use family neighbours when checking total coverage.
 // A learner's review additionally requires the same operation and answer mode.
@@ -77,6 +105,8 @@ export function alternateFor(id:string, attempts:Attempt[] = []){
 }
 
 export function reviewAlternateFor(id:string, attempts:Attempt[] = []){
+  const paired=warmupReviews.get(id);
+  if(paired)return sameReviewSkill(exerciseById[id],paired)?paired:undefined;
   return familyAlternate(id,attempts,true);
 }
 

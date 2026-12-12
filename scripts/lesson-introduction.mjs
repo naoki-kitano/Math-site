@@ -1,0 +1,32 @@
+// Only a paragraph shown on its own needs a carry-over from the last screen.
+// The text inside a folded set of notes is not the current explanation.
+import {loadContent} from './content-module.mjs';
+
+const {lessonStarts}=await loadContent('lesson-starts');
+const {formulaCorrespondence}=await loadContent('formula-correspondence');
+const {readingPassages}=await loadContent('reading-passages');
+
+export function expectedIntroduction(lesson,basicsEntry){
+  const {slug,introduction,rule}=lesson;
+  if(basicsEntry!=='basics')return {mode:'example',steps:[]};
+  const visual=formulaCorrespondence[slug];
+  if(visual)return {
+    mode:'formula',
+    steps:visual.steps.map(({text,question,formulas,diagram,motion})=>({
+      text,context:visual.check||'',...(question?{question}:{}),
+      // A transfer shows its two sides in place of the plain formula list.
+      formulas:motion?[motion.source,motion.sourceBelow,motion.target].filter(Boolean):formulas,
+      ...(diagram?{diagram:diagram.kind}:{}),
+    })),
+  };
+  if(lessonStarts[slug])return {mode:'visual',steps:[]};
+  return {mode:'passage',steps:readingPassages(slug,introduction,rule)};
+}
+
+export function observedIntroduction(row){
+  if(row.afterEntry?.startsWith('example-'))return 'example';
+  const steps=row.states.filter(s=>/^basics-\d+$/.test(s.kind));
+  if(!steps.length)return 'missing';
+  const modes=new Set(steps.map(s=>s.reading?'passage':s.formulaStep?'formula':'visual'));
+  return modes.size===1?[...modes][0]:'mixed';
+}

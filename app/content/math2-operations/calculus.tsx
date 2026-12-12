@@ -36,7 +36,7 @@ function secant(p: Plot, t: number) {
       {p.dot([a, 1], gold)}
       {p.dot([b, b * b], teal)}
       {p.label([a, 0], "1", 0, 13)}
-      {t === 0 && p.label([a,1], "(1,1)", -27, -4, 52)}
+      {t === 0 && p.label([a,1], "(1,1)", 33, 0, 52)}
       {t === 1 && <>
         {p.label([(a+b)/2, 1], "2", 0, 10)}
         {p.label([b, (1+b*b)/2], "8", 11)}
@@ -77,8 +77,8 @@ function movingSlope(
       {p.line([x - dx, y - dy], [x + dx, y + dy], gold, 3)}
       {p.dot([x, y], navy, 3)}
       {(kind === "tangent" || kind === "height") && Number.isInteger(t)
-        ? p.label([x,y], `(${x},${y})`, x < 0 ? -30 : 29, -5, 62)
-        : (Math.abs(x) < 0.001 || x === -1 || x === 1) && p.label([x, 0], String(x), x === 0 ? -10 : 0, 14)}
+        ? p.label([x,y], `(${x},${y})`, x < 0 ? -35 : 35, x===0?15:5, 62)
+        : (Math.abs(x) < 0.001 || x === -1 || x === 1) && p.label([x, 0], String(x), x === 0 ? -10 : 0, y<0?-14:14)}
     </>
   );
 }
@@ -117,7 +117,7 @@ function interval(p: Plot, t: number) {
         [x, f(x)],
         x === 1 ? "(1,0)" : x === -0.5 ? "(-0.5,2.25)" : x === 2.8 ? "(2.8,3.24)" : "",
         x === -0.5 ? -32 : x === 2.8 ? 32 : 0,
-        -14,
+        x===1?15:-14,
         90,
       )}
     </>
@@ -168,8 +168,8 @@ function primitives(p: Plot, t: number, coefficient: boolean, target = false) {
       {p.line([x - 0.33, y - 0.66 * x], [x + 0.33, y + 0.66 * x], gold, 2.8)}
       {p.dot([0, c], teal, 3)}
       {target ? <>
-        {p.dot([0, 2], gold, 3, true)}
-        {p.label([0, 2], "(0,2)", -31, -5, 52)}
+        {p.dot([0, 2], gold, 4, t<1)}
+        {Number.isInteger(t) && p.label([0, 2], "2", -15, 11)}
       </> : p.line([x - 0.33, x*x-1-0.66*x], [x + 0.33, x*x-1+0.66*x], grey, 2, true)}
     </>
   );
@@ -185,7 +185,7 @@ function accumulated(p: Plot, t: number) {
       {p.line([b, 1], [b, f(b)], gold, 3)}
       {p.dot([1, 1], teal, 3)}
       {p.dot([b, f(b)], gold)}
-      {p.label([1, 1], "(1,1)", -24, -4, 48)}
+      {p.label([1, 1], "(1,1)", 33, 13, 48)}
       {t === 1 && <>
         {p.label([2, 4], "(2,4)", 24, -4, 48)}
         {p.label([2, 2.5], "3", 12)}
@@ -224,7 +224,7 @@ function splitInterval(p: Plot, t: number) {
       )}
       {p.curve(f, -0.2, 2.3, navy, 1.7)}
       {p.line([b, 0], [b, f(b)], navy, 1.4)}
-      {indexed([0, 1, 2].map((x) => p.label([x, 0], String(x), 0, 13)))}
+      {indexed([0, 1, 2].map((x) => p.label([x, 0], String(x), x===0?-10:0, 13)))}
     </>
   );
 }

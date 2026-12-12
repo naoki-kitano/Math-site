@@ -83,8 +83,10 @@ function vectorFrame(t: number, kind: "components" | "distance" | "point") {
             color={teal}
             dashed
           />
-          <Label at={add(p([4, 0]), [0, 15])} text="$4$" />
-          <Label at={add(p([0, 1]), [-12, 0])} text="$1$" />
+          {t === 2 && <>
+            <Label at={add(p([4, 0]), [0, 15])} text="$4$" />
+            <Label at={add(p([0, 1]), [-12, -11])} text="$1$" />
+          </>}
           <Dot at={p(end)} />
         </g>
       )}
@@ -192,16 +194,18 @@ function dotAngle(t: number, angle: boolean) {
       />
       <Arrow a={p(origin)} b={p(mult(foot, angle ? 1 : t))} />
       <Dot at={p(between(tip, foot, angle ? 1 : t))} />
-      <Trace points={sample(0, theta, (a) => p(polar(0.55, a)))} />
+      <Trace points={sample(0, theta, (a) => p(polar(0.55, a)))} color={gold} />
       <Label
-        at={add(p(polar(angle ? 1.72 : 0.95, theta / 2)), [angle ? 7 : 4, angle ? 0 : -5])}
+        at={angle ? [243, 38] : [177, 108]}
+        color={gold}
         width={54}
         text={`$${Math.round((theta * 180) / pi)}^\\circ$`}
       />
       {!angle && (
         <>
+          <Line a={add(p([1, 0]), [0,-3])} b={add(p([1, 0]), [0,4])} color={ink} />
           <Label at={add(p([1, 0]), [-1, 15])} text="$1$" />
-          {t === 1 && <Label at={add(p(foot), [0, 18])} text="$2$" />}
+          {t === 1 && <Label at={add(p(foot), [0, 15])} text="$2$" color={teal} />}
         </>
       )}
     </>
@@ -644,7 +648,7 @@ function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
         <Line a={p(center)} b={at(s)} color={gold} />
         <Dot at={p(center)} color={ink} />
         <Dot at={at(s)} />
-        <Label at={add(p(center), [0, 19])} text="$1$" />
+        <Label at={add(p(center), [0, 19])} text="$1$" clearLine />
         <Label at={lengthLabel} text="$2$" color={gold} />
       </>
     );
@@ -661,7 +665,7 @@ function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
         <Line a={p([0, 1])} b={p(pt)} color={teal} weight={2.5} />
         <Line a={p([x, -1])} b={p(pt)} color={gold} weight={2.5} />
         <Dot at={p([0, 1])} color={ink} />
-        <Label at={add(p([0, 1]), [-14, -12])} text="$F$" />
+        <Label at={add(p([0, 1]), [-13, -24])} text="$F$" />
         <Dot at={p(pt)} />
         <Label at={add(p([4.75, -1]), [3, 15])} text="$y=-1$" width={59} />
         <Trace
@@ -698,9 +702,9 @@ function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
         weight={2.1}
       />
       <Dot at={p(at(s))} />
-      <Label at={add(p([2, 0]), [0, 14])} text="$2$" />
+      <Label at={add(p([2, 0]), [-12, 11])} text="$2$" clearLine />
       <Label
-        at={add(p([4.3, 2.15]), [15, -12])}
+        at={add(p([4.3, 2.15]), [0, -30])}
         text={m`$y=\frac{x}{2}$`}
         width={70}
       />
@@ -737,7 +741,7 @@ function conicShift(t: number) {
   );
 }
 function intersections(t: number, tangent: boolean) {
-  const p = plane(155, 89, 29),
+  const p = plane(155, 103, 27),
     r = 2,
     h = tangent ? mix(0, 2, t) : mix(2.8, 1, t);
   const x = Math.sqrt(Math.max(0, r * r - h * h));
@@ -746,8 +750,8 @@ function intersections(t: number, tangent: boolean) {
       <Axes plot={p} />
       <circle
         cx={155}
-        cy={89}
-        r={58}
+        cy={103}
+        r={54}
         stroke={teal}
         strokeWidth="2"
         fill="none"
@@ -1163,7 +1167,7 @@ export const operationsC: OperationMap = {
   ),
   "mc-ellipse": "existing",
   "mc-hyperbola": scene(
-    "枝に沿って漸近線との距離を見る",
+    "漸近線との高さの差を比べる",
     [
       m`双曲線 $\frac{x^2}{4}-y^2=1$ の右の頂点 $(2,0)$ から出発します。破線は $y=\pm\frac x2$ です。`,
       m`右上に進むと、同じ $x$ での直線 $y=\frac x2$ との高さの差が縮みます。有限の $x$ では重なりません。`,

@@ -44,7 +44,11 @@ export function applyLogicPresentation(banks:Bank[]){
    const isProof=lesson.slug.includes('proof')&&fullProofFamilies.has(e.family);
    e.steps=[{title:'',text:isProof?e.answer:logicWorking(...e.steps.map(s=>s.text),e.answer)}];
    e.answerInSteps=true;
-   if(e.family==='irrational-root')e.steps=rootProofSteps(e.prompt.includes('{3}')?3:2);
+   if(e.family==='irrational-root'){
+    const d=e.prompt.includes('{3}')?3:2;
+    e.steps=rootProofSteps(d);
+    if(d===2)e.steps[0].text+=m`例えば $\frac24$ は分子も分母も偶数です。既約分数を選んだので、両方が偶数だと示せば矛盾になります。`;
+   }
    if(lesson.slug==='m1-converse-contrapositive'&&e.family==='transform'){
     const number=Number(e.id.match(/-transform-(\d+)-v1$/)?.[1]);
     e.steps=transformSteps(transformations[number]);

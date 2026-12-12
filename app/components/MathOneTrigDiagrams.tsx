@@ -3,7 +3,7 @@ import Math1TrigDiagram,{Math1TrigPlane,Math1TrigSpaceDiagram,type Math1TrigPlan
 import CoordinateDiagram,{type CoordinateDiagramProps as Diagram} from "./CoordinateDiagram";
 type Point={x:number;y:number;label:string;labelOffset?:[number,number]};
 type Edge={from:number;to:number;label?:string;dashed?:boolean;teal?:boolean;labelOffset?:[number,number]};
-export type TrigFigure={title:string;description:string;points:Point[];edges:Edge[];right?:[number,number,number][];circle?:{x:number;y:number;r:number}};
+export type TrigFigure={title:string;description:string;points:Point[];edges:Edge[];angle?:Math1TrigPlaneProps["angle"];right?:[number,number,number][];circle?:{x:number;y:number;r:number}};
 const m=String.raw;
 // Round only screen coordinates so server and browser agree on SVG attributes.
 const tri=(title:string,description:string,b:number,c:number,A:number,labels:[string,string,string],sides:[string,string,string],right?:[number,number,number][]):TrigFigure=>({
@@ -28,8 +28,8 @@ export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
   tri("既知の組から別の辺へ",m`$a=2,A=30^\circ$ と $B=90^\circ$。$\frac b{\sin90^\circ}=\frac2{\sin30^\circ}$。`,4,2*Math.sqrt(3),30,[m`A\ (30^\circ)`,"B","C"],["2","b",m`2\sqrt3`],[[0,1,2]]),
  ],
  "m1-sine-circumcircle":[
-  {title:"弦とその対角、外接円の半径",description:m`$BC=6$、$\angle BAC=30^\circ$。$\frac6{\sin30^\circ}=12=2R$ なので半径は $6$ です。`,points:[{x:0,y:6,label:m`A\ (30^\circ)`},{x:-3,y:-3*Math.sqrt(3),label:"B"},{x:3,y:-3*Math.sqrt(3),label:"C"},{x:0,y:0,label:"O"}],edges:[{from:0,to:1},{from:0,to:2},{from:1,to:2,label:"6",teal:true},{from:3,to:0,label:"R",dashed:true}],circle:{x:0,y:0,r:6}},
-  {title:"半径から弦の長さへ",description:m`$R=3,\ A=60^\circ$ なら $BC=2\cdot3\sin60^\circ=3\sqrt3$。`,points:[{x:0,y:3,label:m`A\ (60^\circ)`},{x:-1.5*Math.sqrt(3),y:-1.5,label:"B"},{x:1.5*Math.sqrt(3),y:-1.5,label:"C"},{x:0,y:0,label:"O"}],edges:[{from:0,to:1},{from:0,to:2},{from:1,to:2,label:"a",teal:true},{from:3,to:0,label:"3",dashed:true}],circle:{x:0,y:0,r:3}},
+  {title:"弦とその対角、外接円の半径",description:m`$BC=6$、$\angle BAC=30^\circ$。$\frac6{\sin30^\circ}=12=2R$ なので半径は $6$ です。`,points:[{x:0,y:6,label:m`A\ (30^\circ)`},{x:-3,y:-3*Math.sqrt(3),label:"B"},{x:3,y:-3*Math.sqrt(3),label:"C"},{x:0,y:0,label:"O",labelOffset:[0,33]}],edges:[{from:0,to:1},{from:0,to:2},{from:1,to:2,label:"6",teal:true},{from:3,to:0,label:"R",dashed:true,labelOffset:[20,56]}],circle:{x:0,y:0,r:6}},
+  {title:"半径から弦の長さへ",description:m`$R=3,\ A=60^\circ$ なら $BC=2\cdot3\sin60^\circ=3\sqrt3$。`,points:[{x:0,y:3,label:m`A\ (60^\circ)`},{x:-1.5*Math.sqrt(3),y:-1.5,label:"B"},{x:1.5*Math.sqrt(3),y:-1.5,label:"C"},{x:0,y:0,label:"O",labelOffset:[-42,0]}],edges:[{from:0,to:1},{from:0,to:2},{from:1,to:2,label:"a",teal:true},{from:3,to:0,label:"3",dashed:true,labelOffset:[26,20]}],circle:{x:0,y:0,r:3}},
  ],
  "m1-cosine-law-side":[
   tri("二辺にはさまれる角",m`$b=3,c=4$ の間の角は $A=60^\circ$。求める辺 $a$ はその向かいです。`,3,4,60,[m`A\ (60^\circ)`,"B","C"],["a","3","4"]),
@@ -45,10 +45,10 @@ export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
  ],
  "m1-triangle-area":[
   tri("高さは辺と正弦の積",m`$AB=3,AC=4,A=60^\circ$。$C$ から直線 $AB$ への高さは $4\sin60^\circ$。`,4,3,60,[m`A\ (60^\circ)`,"B","C"],["","4","3"]),
-  {title:"高さの足が延長上に出る場合",description:m`$AB=6,AC=4,A=150^\circ$。$H$ は直線 $AB$ 上にあり、$CH=4\sin150^\circ=2$ です。`,points:[{x:0,y:0,label:m`A\ (150^\circ)`},{x:6,y:0,label:"B"},{x:-2*Math.sqrt(3),y:2,label:"C"},{x:-2*Math.sqrt(3),y:0,label:"H"}],edges:[{from:0,to:1,label:"6"},{from:0,to:2,label:"4"},{from:1,to:2},{from:0,to:3,dashed:true},{from:3,to:2,label:"h",teal:true}],right:[[0,3,2]]},
+  {title:"高さの足が延長上に出る場合",description:m`$AB=6,AC=4,A=150^\circ$。$H$ は直線 $AB$ 上にあり、$CH=4\sin150^\circ=2$ です。`,points:[{x:0,y:0,label:m`A\ (150^\circ)`},{x:6,y:0,label:"B"},{x:-2*Math.sqrt(3),y:2,label:"C"},{x:-2*Math.sqrt(3),y:0,label:"H"}],edges:[{from:0,to:1,label:"6",labelOffset:[0,40]},{from:0,to:2,label:"4",labelOffset:[-16,22]},{from:1,to:2},{from:0,to:3,dashed:true},{from:3,to:2,label:"h",teal:true}],right:[[0,3,2]]},
  ],
  "m1-measurement":[
-  {title:"目の水平線から上の高さ",description:m`水平距離は $10\,\mathrm{m}$、目の高さは $1.5\,\mathrm{m}$。仰角 $45^\circ$ の直角三角形から上の高さ $h$ を求め、最後に $1.5\,\mathrm{m}$ を足します。`,points:[{x:0,y:1.5,label:"P",labelOffset:[-32,-6]},{x:10,y:1.5,label:"Q",labelOffset:[26,-8]},{x:10,y:11.5,label:"T"},{x:0,y:0,label:"E",labelOffset:[-24,25]},{x:10,y:0,label:"F",labelOffset:[25,26]}],edges:[{from:0,to:1,label:"10",dashed:true},{from:0,to:2},{from:1,to:2,label:"h",teal:true},{from:0,to:3,label:"1.5",labelOffset:[-65,8]},{from:3,to:4},{from:4,to:1}],right:[[0,1,2]]},
+  {title:"目の水平線から上の高さ",description:m`塔の高さは $QT$ に $FQ$ を足した長さです。`,angle:{a:1,vertex:0,b:2,tex:m`45^\circ`},points:[{x:0,y:1.5,label:"P",labelOffset:[-32,-6]},{x:10,y:1.5,label:"Q",labelOffset:[26,-8]},{x:10,y:11.5,label:"T"},{x:0,y:0,label:"E",labelOffset:[-24,25]},{x:10,y:0,label:"F",labelOffset:[25,26]}],edges:[{from:0,to:1,label:"10",labelOffset:[52,-31],dashed:true},{from:0,to:2},{from:1,to:2,label:"h",teal:true},{from:0,to:3,label:"1.5",labelOffset:[-65,8]},{from:3,to:4},{from:4,to:1}],right:[[0,1,2]]},
   tri("基線の対角を先に求める",m`$AB=8\,\mathrm{m},A=B=45^\circ$。既知の辺 $AB$ の対角は $C=90^\circ$ です。`,4*Math.sqrt(2),8,45,[m`A\ (45^\circ)`,m`B\ (45^\circ)`,"C"],["","AC","8"],[[0,2,1]]),
   {title:"同じ底辺の二つの三角形",description:m`凸四角形を対角線 $AC=8$ で分けます。垂直距離 $3,4$ をそれぞれ高さにして、二つの面積を足します。`,points:[{x:0,y:0,label:"A"},{x:3,y:3,label:"B"},{x:8,y:0,label:"C"},{x:4,y:-4,label:"D"},{x:3,y:0,label:"H"},{x:4,y:0,label:"K"}],edges:[{from:0,to:1},{from:1,to:2},{from:2,to:3},{from:3,to:0},{from:0,to:2,label:"8",teal:true,labelOffset:[70,30]},{from:1,to:4,label:"3",dashed:true},{from:3,to:5,label:"4",dashed:true}],right:[[0,4,1],[2,5,3]]},
  ],
@@ -119,6 +119,6 @@ export default function MathOneTrigDiagrams({slug,index,step,complete}:{slug:str
   return <CoordinateDiagram responsive {...c}/>;
  }
  const f=mathOneTrigFigureAt(slug,index,step,complete);if(!f)return null;
- const props:Math1TrigPlaneProps={title:f.title,points:f.points.map(p=>({...p,dx:p.labelOffset?.[0]===undefined?undefined:p.labelOffset[0]/2,dy:p.labelOffset?.[1]===undefined?undefined:p.labelOffset[1]/2})),edges:f.edges.map(e=>({a:e.from,b:e.to,label:e.label,dash:e.dashed,color:e.teal?'#176c82':undefined,dx:e.labelOffset?.[0]===undefined?undefined:e.labelOffset[0]/2,dy:e.labelOffset?.[1]===undefined?undefined:e.labelOffset[1]/2})),right:f.right,circle:f.circle};
+ const props:Math1TrigPlaneProps={title:f.title,points:f.points.map(p=>({...p,dx:p.labelOffset?.[0]===undefined?undefined:p.labelOffset[0]/2,dy:p.labelOffset?.[1]===undefined?undefined:p.labelOffset[1]/2})),edges:f.edges.map(e=>({a:e.from,b:e.to,label:e.label,dash:e.dashed,color:e.teal?'#176c82':undefined,dx:e.labelOffset?.[0]===undefined?undefined:e.labelOffset[0]/2,dy:e.labelOffset?.[1]===undefined?undefined:e.labelOffset[1]/2})),angle:f.angle,right:f.right,circle:f.circle};
  return <section className="math1-trig-example"><h4>{f.title}</h4><Math1TrigPlane {...props} note={f.description}/></section>;
 }

@@ -162,7 +162,7 @@ function changeVariable(
                   />
                 </g>
               ))}
-              {shrink && <MathLabel x={(coord[i][0] + coord[i][1]) / 2 + 18} y={i ? 164 : 77} tex={i ? m`\Delta u` : m`\Delta x`} width={54} />}
+              {shrink && <MathLabel x={i ? (coord[1][0]+coord[1][1])/2 : mix(coord[0][1],coord[1][1],.38)+25} y={i ? 164 : 77} tex={i ? m`\Delta u` : m`\Delta x`} width={54} />}
               <MathLabel
                 x={coord[i][0]}
                 y={i ? 143 : 26}
@@ -339,7 +339,7 @@ function logarithmParts(): Scene {
           <MathLabel x={right} y={bottom+14} tex="b" width={24} />
           <MathLabel x={left-28} y={top} tex={m`\log b`} width={50} />
           <MathLabel x={(left+right)/2} y={top-17} tex={m`S=b\log b`} width={90} />
-          <g opacity={Math.min(1,position*2,(2-position)*2)}>
+          <g opacity={Math.max(0,Math.min(1,position*2,(1.6-position)*5))}>
             <line x1={left} y1={d.Y(y)} x2={d.X(x)} y2={d.Y(y)} stroke={gold} strokeWidth="4.5" />
             {d.line(x, 0, x, y, gold, true)}
           </g>

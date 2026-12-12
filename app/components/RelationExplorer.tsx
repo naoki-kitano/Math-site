@@ -107,7 +107,7 @@ function MidpointLocus({onCompletionChange,onContinue,onBack,onProgressChange}:F
    {t!==0&&<>{pointName(p,true)}{pointName(q,false)}</>}
    <circle cx={X(q[0])} cy={Y(q[1])} r="6" fill="#bb7020"/>
    <circle cx={X(p[0])} cy={Y(p[1])} r="6" fill="#087c70" stroke="white" strokeWidth="2"/>
-   {t===0?<Label x={X(0)+82} y={Y(0)-27} tex="P=Q=O" width={155}/>:<Label x={X(0)-24} y={Y(0)-24} tex="O" width={30}/>}
+   {t===0?<Label x={X(0)+102} y={Y(0)-34} tex="P=Q=O" width={155}/>:<Label x={X(0)-24} y={Y(0)-24} tex="O" width={30}/>}
    <Label x={398} y={230} tex="x" width={30}/><Label x={263} y={35} tex="y" width={30}/>
   </svg>
   {stage<2?<div className="relation-input">
@@ -154,7 +154,7 @@ function DotProjection({onCompletionChange,onContinue,onBack,onProgressChange}:F
    {Math.abs(x)>.27&&<path d={`M${X(x)},${Y(0)-12}h${x>0?-12:12}v12`} fill="none" stroke="#bb7020"/>}
    {Math.abs(x)>.15&&<line x1={X(0)} y1={Y(0)+10} x2={X(x)} y2={Y(0)+10} stroke="#bb7020" strokeWidth="4" markerEnd={`url(#${id}p)`}/>}
    <path d={arc} fill="none" stroke="#8195a9"/>
-   <Label x={X(1.1)} y={Y(.7)} tex={settled?`${current}^\\circ`:"\\theta"} width={74}/>
+   {settled&&<Label x={X(1.1)} y={Y(.7)} tex={`${current}^\\circ`} width={74}/>}
    <Label x={X(3)} y={Y(0)-26} tex="\vec a" width={55}/><Label x={X(x)-28} y={Y(y)-18} tex="\vec b" width={55}/>
    <Label x={X(0)} y={Y(0)+42} tex="O" width={30}/>
    {stage===1&&settled&&x!==0&&<Label x={X(x)} y={Y(0)+42} tex={value} width={40}/>}

@@ -7,6 +7,12 @@ function boundaryRatio(a:0|90|180,kind:0|1|2):Worked{
  const answer=value===null?m`$\tan90^\circ$ は定義されません。横座標が $0$ で、$0$ で割れないためです。`:kind===2?m`定義されます。単位円上の横座標は $${a===0?1:-1}\ne0$ なので、$${cmd}${a}^\circ=${value}$。`:m`$${cmd}${a}^\circ=${value}$。`;
  return w(prompt,answer,kind===0?"単位円の点の縦座標を読みます。":kind===1?"単位円の点の横座標を読みます。":m`$\tan\theta=\frac yx$ の分母が $0$ でないか確かめます。`,m`角 $${a}^\circ$ に対応する点は $${point}$。`+(value===null?m`$\tan\theta=\frac yx$ の分母が $0$ なので、$\tan90^\circ$ は定義されません。`:kind===2?m`横座標は $0$ でないので $\tan\theta=\frac yx$ を使えて、$${cmd}${a}^\circ=${value}$。`:m`$${kind===0?"\\sin\\theta=y":"\\cos\\theta=x"}$ の定義から $${cmd}${a}^\circ=${value}$。`));
 }
+const quarterTurn=w(
+ m`単位円で $90^\circ$ に対応する点の座標を答え、そこから $\sin90^\circ$ を求めなさい。`,
+ m`点の座標は $(0,1)$。正弦は縦座標なので $\sin90^\circ=1$ です。`,
+ m`点 $(1,0)$ を原点のまわりに反時計回りに $90^\circ$ 回すと、どこに移りますか。`,
+ m`点は $y$ 軸の正の部分にあり、原点からの距離は $1$ です。よって座標は $(0,1)$。正弦は縦座標なので $\sin90^\circ=1$ です。`,
+);
 export const trigCoordinates=topic("m1-trig-coordinates","座標で広げる三角比","円上の点の座標から、鈍角の三角比も読み取ろう。",[
  m`直角三角形の鋭角だけでなく、$0^\circ\le\theta\le180^\circ$ へ広げます。原点 $O$ を中心とする半径 $r>0$ の上半円上の点を $P(x,y)$ とし、正の横軸から反時計回りに測った角を $\theta$ とします。`,
  m`$\sin\theta=\frac yr,\ \cos\theta=\frac xr$、$x\ne0$ のとき $\tan\theta=\frac yx$ と定めます。鋭角なら、垂線を下ろした直角三角形の比と一致します。半径を変えても相似により同じ値です。`,
@@ -14,7 +20,7 @@ export const trigCoordinates=topic("m1-trig-coordinates","座標で広げる三�
  m`半径 $1$ の円を単位円といいます。$0^\circ,90^\circ,180^\circ$ の点は順に $(1,0),(0,1),(-1,0)$。$\tan90^\circ$ は分母が $0$ になるので定義されません。無限大という値をもつわけではありません。`,
 ],"座標の符号を保ち、正接では横座標がゼロでないか確認します。",[
  {id:"coordinate-ratios",title:"座標を比へ読み替える",why:"半径は正、座標には正負があります。",sample:coordinateRatio(-3,4,5),items:[coordinateRatio(3,4,5),coordinateRatio(-4,3,5),coordinateRatio(5,12,13),coordinateRatio(-5,12,13),coordinateRatio(-8,15,17),coordinateRatio(12,5,13),coordinateRatio(-12,5,13),coordinateRatio(8,15,17)]},
- {id:"endpoint-ratios",title:"軸上の点で定義を確かめる",why:"三角形がつぶれる角でも、円の点の座標で正弦と余弦は定まります。",sample:boundaryRatio(90,0),items:[boundaryRatio(0,0),boundaryRatio(90,0),boundaryRatio(180,1),boundaryRatio(90,2),boundaryRatio(90,1),boundaryRatio(180,0),boundaryRatio(0,1),boundaryRatio(180,2),boundaryRatio(0,2)]},
+ {id:"endpoint-ratios",title:"軸上の点で定義を確かめる",why:"三角形がつぶれる角でも、円の点の座標で正弦と余弦は定まります。",sample:boundaryRatio(90,0),items:[boundaryRatio(0,0),quarterTurn,boundaryRatio(180,1),boundaryRatio(90,2),boundaryRatio(90,1),boundaryRatio(180,0),boundaryRatio(0,1),boundaryRatio(180,2),boundaryRatio(0,2)]},
 ],[ratioPrep,lengthPrep]);
 repairCases(trigCoordinates,"coordinate-ratios",["1"]);
 repairCases(trigCoordinates,"endpoint-ratios",["1","2","3","5","9"]);

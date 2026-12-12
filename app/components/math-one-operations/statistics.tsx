@@ -1,3 +1,4 @@
+import {durationTiles,sortingPositions} from "../../lib/data-motion";
 import {coinSimulation} from "../../content/coin-simulation";
 import {
   amber,
@@ -38,35 +39,28 @@ function durations(t: number) {
   );
 }
 function histogram(t: number) {
-  const values = [2, 5, 5, 8, 10, 12, 14, 15, 18, 19, 21, 24];
-  const stacks = [0, 0, 0, 0, 0];
   return (
     <>
-      <Segment a={[27, 120]} b={[291, 120]} color={line} />
-      {[0, 5, 10, 15, 20, 25].map((n, i) => (
-        <MathLabel key={n} p={[30 + 50 * i, 136]} tex={String(n)} width={24} />
-      ))}
-      <g opacity={phase((t - 0.45) / 0.35)}>
-        <Word p={[20, 36]}>人数</Word>
-        {[1, 2, 3].map((n) => <g key={n}>
-          <Segment a={[25, 120 - 22 * n]} b={[30, 120 - 22 * n]} color={line} />
-          <MathLabel p={[16, 120 - 22 * n]} tex={String(n)} width={21} />
-        </g>)}
+      <g opacity={phase((t-.8)/.15)}>
+        <Segment a={[27, 120]} b={[291, 120]} color={line} />
+        {[0, 5, 10, 15, 20, 25].map((n, i) => (
+          <MathLabel key={n} p={[30 + 50 * i, 136]} tex={String(n)} width={24} />
+        ))}
+        <g opacity={phase((t-.82)/.18)}>
+          <Word p={[20, 36]}>人数</Word>
+          {[1, 2, 3].map((n) => <g key={n}>
+            <Segment a={[25, 120 - 22 * n]} b={[30, 120 - 22 * n]} color={line} />
+            <MathLabel p={[16, 120 - 22 * n]} tex={String(n)} width={21} />
+          </g>)}
+        </g>
       </g>
-      {values.map((n, i) => {
-        const bin = Math.floor(n / 5),
-          level = stacks[bin]++;
-        const [x, y] = point(
-          [39 + 21 * i, 30],
-          [55 + 50 * bin, 109 - 22 * level],
-          t,
-        );
+      {durationTiles(t).map(({value:n,bin,x,y,width}, i) => {
         return (
           <g key={i}>
             <rect
-              x={x - mix(9, 24.5, t)}
+              x={x - width/2}
               y={y - 10.5}
-              width={mix(18, 49, t)}
+              width={width}
               height={21}
               fill={bin === 1 ? lightAmber : lightBlue}
               stroke={bin === 1 ? amber : blue}
@@ -110,15 +104,24 @@ function leveling(t: number) {
   );
 }
 function quartiles(t: number) {
-  const values = [8, 1, 5, 2, 7, 4, 9],
-    sorted = [...values].sort((a, b) => a - b);
+  const positions=sortingPositions([8,1,5,2,7,4,9], t, {
+    left:40,step:40,startY:37,endY:59,centerY:61,gap:36,
+  });
   const x = (v: number) => 34 + (v - 1) * 31;
-  // Values in each row already have the same relative order before and after sorting.
-  const sortingRows = [25, 61, 97, 61, 97, 61, 61];
+  const travel=phase((t-1.1)/.7);
+  const draw=phase((t-1.78)/.22);
   return (
     <>
-      <g opacity={phase(t, 1)}>
+      <g opacity={phase((t-.96)/.04)*(1-phase((t-1)/.12))}>
+        {[80,240].map(cx=><g key={cx}>
+          <path d={`M${cx-54} 79v6h108v-6`} fill="none" stroke={blue} strokeWidth={1.5}/>
+          <circle cx={cx} cy={59} r={14} fill={lightBlue} stroke={blue}/>
+        </g>)}
+        <circle cx={160} cy={59} r={14} fill={lightAmber} stroke={amber}/>
+      </g>
+      <g opacity={draw}>
         <Segment a={[23, 119]} b={[295, 119]} color={line} />
+        {[1,2,5,8,9].map(n=><Segment key={n} a={[x(n),n===1||n===9?98:104]} b={[x(n),123]} color={n===5?amber:line} dash width={1.2}/>)}
         <Segment a={[x(1), 90]} b={[x(9), 90]} />
         <rect
           x={x(2)}
@@ -133,20 +136,13 @@ function quartiles(t: number) {
           <Segment key={n} a={[x(n), 83]} b={[x(n), 97]} />
         ))}
       </g>
-      {values.map((n, i) => {
-        const ordered = sorted.indexOf(n);
-        const sortedP: Point = [40 + 40 * ordered, 59];
-        const sortingY = sortingRows[i];
-        const p: Point = t <= 1
-          ? [
-              mix(40 + 40 * i, sortedP[0], phase((t - 0.2) / 0.6)),
-              t < 0.2 ? mix(37, sortingY, t / 0.2) : mix(sortingY, sortedP[1], phase((t - 0.8) / 0.2)),
-            ]
-          : point(sortedP, [x(n), 137], t - 1);
+      {positions.map(({value:n,x:slot,y}) => {
+        const p:Point = t<=1 ? [slot,y] : point([slot,y],[x(n),137],travel);
+        const used=[1,2,5,8,9].includes(n);
         return (
           <g
             key={n}
-            opacity={t > 1 && ![1, 2, 5, 8, 9].includes(n) ? 1 - (t - 1) : 1}
+            opacity={used?1:1-phase((t-1)/.2)}
           >
             <MathLabel
               p={p}
@@ -445,7 +441,7 @@ export const dataOperations = {
     durations,
   ),
   "m1-histogram": scene(
-    "一人ずつ階級の柱に積む",
+    "一人分を一段にして積む",
     [
       m`十二人の所要時間を幅 $5$ 分の階級に分けます。左端を含み、右端を除きます。`,
       m`$5,5,8$ は同じ階級の三人分。値を一つずつ積んだ高さが度数です。$10$ は次の階級へ入ります。`,

@@ -1,7 +1,11 @@
 import type { Example, Exercise, Lesson } from "../content/lessons";
 import { lessonQuestionOrder } from "../content/lesson-question-order";
 import { preparationChecks } from "../content/prerequisite-checks";
+import { exercisePromptKey } from "./exercise-prompt";
+import type { Attempt } from "./progress";
 import { operationAnchor } from "./lesson-operation";
+
+export { exercisePromptKey };
 
 export function guidedForExample(example:Example,index:number,items:Exercise[]):Exercise[] {
   return example.guidedIds?example.guidedIds.map(id=>items.find(e=>e.id===id)).filter((e):e is Exercise=>!!e):items[index]?[items[index]]:[];
@@ -44,6 +48,30 @@ export function practiceForGroup(lesson:Lesson,group:string,items:Exercise[]):Ex
     if(!item)throw Error("Missing chapter question "+lesson.slug+" "+(id??""));
     return item;
   });
+}
+
+/** Optional chapter practice keeps repetitions, but offers fresh problems
+ * first. A review counts toward its parent; the words seen belong to the
+ * variant. Seeing a copy never grants credit for an unattempted ID. */
+export function chapterRemainder(
+  practice:readonly Exercise[],
+  attempts:readonly Pick<Attempt,"exerciseId"|"reviewOf">[],
+  byId:Readonly<Record<string,Exercise>>,
+):Exercise[] {
+  const answered=new Set(attempts.map(a=>a.reviewOf??a.exerciseId));
+  const shown=new Set<string>();
+  for(const id of new Set(attempts.map(a=>a.exerciseId))){
+    if(byId[id])shown.add(exercisePromptKey(byId[id]));
+  }
+  const fresh:Exercise[]=[],repeat:Exercise[]=[];
+  for(const item of practice){
+    if(answered.has(item.id))continue;
+    const key=exercisePromptKey(item);
+    if(shown.has(key))repeat.push(item);
+    else fresh.push(item);
+    shown.add(key);
+  }
+  return [...fresh,...repeat];
 }
 
 export type LessonTask={id:string;label:string;hash:string};

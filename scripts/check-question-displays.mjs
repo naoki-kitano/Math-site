@@ -1,0 +1,264 @@
+// Check the real question, each progressive hint and every worked step.
+// This uses the exercise return route in a fresh local browser context. It
+// can also open every local repair (MATHCANVAS_REVIEW=1). That run verifies
+// each passage and a return to the same question. The URL does not establish that the ID is shown on the ordinary path. Use
+// check-lesson-displays and check-chapter-routes for that separate claim.
+import {createRequire} from 'node:module';
+import {appendFile,mkdir,readFile,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {loadContent} from './content-module.mjs';
+
+const env=process.env,engine=env.MATHCANVAS_ENGINE??'webkit';
+const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)('playwright');
+const base=(env.MATHCANVAS_CHECK_URL??'http://localhost:3000').replace(/\/$/,'');
+const ext=env.MATHCANVAS_STATIC==='1'?'.html':'';
+const width=Number(env.MATHCANVAS_WIDTH??320);
+const height=Number(env.MATHCANVAS_HEIGHT??(width<=320?568:width<760?844:850));
+const output=env.MATHCANVAS_SCREENSHOTS??'outputs/questions-'+engine+'-'+width;
+const review=env.MATHCANVAS_REVIEW==='1';
+const source=env.MATHCANVAS_QUESTION_BANK;
+const {lessons,questionBank:exercises}=source?await readFile(source,'utf8').then(text=>{
+ const lessons=JSON.parse(text);
+ return {lessons,questionBank:lessons.flatMap(l=>l.questions)};
+}):await loadContent('lessons');
+const {subjectForChapter}=await loadContent('chapters');
+const {distinctSteps}=await loadContent('../lib/step-heading');
+const subjects=new Map(lessons.map(l=>[l.slug,l.subject??subjectForChapter(l.chapter)]));
+const slugs=new Set(env.MATHCANVAS_SLUGS?.split(',').filter(Boolean));
+const ids=new Set(env.MATHCANVAS_QUESTION_IDS?JSON.parse(await readFile(env.MATHCANVAS_QUESTION_IDS,'utf8')):[]);
+const selected=exercises.filter(q=>(!slugs.size||slugs.has(q.lesson))&&(!ids.size||ids.has(q.id))&&
+ (!env.MATHCANVAS_SUBJECT||subjects.get(q.lesson)===env.MATHCANVAS_SUBJECT));
+assert.ok(selected.length);
+if(ids.size)assert.equal(ids.size,selected.length);
+const byLesson=Map.groupBy(selected,q=>q.lesson);
+await mkdir(output,{recursive:true});
+const name=review?'repairs':'questions';
+const ledger=output+'/'+name+'.jsonl',resume=env.MATHCANVAS_RESUME==='1';
+const rows=resume?(await readFile(ledger,'utf8').catch(()=>'')).trim().split('\n').filter(Boolean).map(JSON.parse):[];
+if(!resume)await writeFile(ledger,'');
+const done=new Set(rows.map(r=>r.id));
+assert.equal(done.size,rows.length,'Repeated ID in the existing results');
+const expected=new Set(selected.map(q=>q.id));
+assert.ok(rows.every(r=>expected.has(r.id)),'The existing results belong to another group');
+const jobs=[];
+const operations=review&&env.MATHCANVAS_DIAGNOSTIC_ROUTES
+ ?new Map(JSON.parse(await readFile(env.MATHCANVAS_DIAGNOSTIC_ROUTES,"utf8")).rows.map(r=>[r.id,r.checks])):null;
+if(operations)assert.ok(selected.every(q=>operations.has(q.id)),'Missing expected diagnostic route');
+const batchSize=env.MATHCANVAS_DIRECT==='1'?1:40;
+for(const [slug,bank]of byLesson){
+ // Bound history writes in a single document, particularly on WebKit.
+ const entries=bank.filter(q=>!done.has(q.id)).map(q=>({id:q.id,hints:q.hints.length,
+   steps:distinctSteps(q.steps).length,paper:q.kind==='paper',review,
+   expectedChecks:operations?.get(q.id)}));
+ for(let i=0;i<entries.length;i+=batchSize)jobs.push({slug,questions:entries.slice(i,i+batchSize)});
+}
+const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
+const errors=[];
+
+// Runs in a real hydrated page. Do not infer clipping from the whole
+// article, which also contains optional controls below the live step.
+async function measureBatch(questions){
+ const frame=()=>new Promise(r=>requestAnimationFrame(r));
+ const settle=async()=>{await frame();await document.fonts.ready;await frame()};
+ const visible=e=>!!e?.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+ const active=()=>document.querySelector('#return-question .question');
+ const output=[];
+ for(const [i,{id,hints,steps,paper,review,expectedChecks}] of questions.entries()){
+  if(i){
+   history.replaceState(history.state,'','?exercise='+encodeURIComponent(id)+'#return-question');
+   dispatchEvent(new PopStateEvent('popstate',{state:history.state}));
+  }
+  for(let j=0;j<90&&active()?.dataset.questionId!==id;j++)await frame();
+  if(i)await frame();
+  const root=active();
+  if(root?.dataset.questionId!==id||!visible(root))throw Error(id+' not opened');
+  const all=sel=>[...root.querySelectorAll(sel)].filter(visible);
+  const button=()=>all('.step-next')[0];
+  const record={id,phases:[],problems:[]};
+  const problem=(phase,issue,detail)=>record.problems.push({phase,issue,detail});
+  const rect=e=>e.getBoundingClientRect();
+  let center;
+  async function inspect(phase){
+   await settle();
+   const next=button();
+   if(!next||all('.step-next').length!==1)throw Error(id+' '+phase+' missing or repeated control');
+   const nav=rect(next.parentElement),top=rect(document.querySelector('.topbar')).bottom;
+   const b=rect(next),pos=[b.x+b.width/2,b.y+b.height/2];
+   if(!next.contains(document.elementFromPoint(...pos))||b.bottom>innerHeight+1||b.top<top-1)
+    problem(phase,'button',pos);
+   if(center&&center.some((v,i)=>Math.abs(v-pos[i])>2))problem(phase,'moved',[center,pos]);
+   center??=pos;
+   const scope=phase.startsWith('answer')?'.walkthrough-current,.walkthrough-visuals>*,.walkthrough-visuals>.focused-coordinate>*':'[data-step-content]';
+   const parts=all(scope).map(rect).filter(r=>r.height);
+   if(!parts.length)problem(phase,'empty');
+   const up=Math.ceil(Math.max(0,...parts.map(r=>top-r.top)));
+   const down=Math.ceil(Math.max(0,...parts.map(r=>r.bottom-nav.top)));
+   const wide=document.documentElement.scrollWidth-innerWidth;
+   if(up>2||down>2||wide>1)problem(phase,'fit',{up,down,wide});
+   if(root.querySelector('.math-error,.katex-error'))problem(phase,'math');
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   while(walker.nextNode()){
+    const n=walker.currentNode;
+    if(!n.parentElement?.closest('.katex,script,style,title,desc')&&/\$|\\[a-zA-Z]+/.test(n.textContent)){
+     problem(phase,'raw',n.textContent.slice(0,140));break;
+    }
+   }
+   // The card can be narrower than the page. Measure individual KaTeX
+   // runs because one formula can wrap onto several lines.
+   for(const el of all(':is(p,h2,h3,h4,li,td,th,.option) > .formula:not(.display)')){
+    if(el.getClientRects().length<=1||el.closest('foreignObject'))continue;
+    const pieces=[...el.querySelectorAll('.katex-html > .base')].map(rect);
+    const width=pieces.reduce((sum,b)=>sum+b.width,0);
+    if(pieces.length>1&&width+2<el.parentElement.clientWidth&&Math.max(...pieces.map(b=>b.top))>=Math.min(...pieces.map(b=>b.bottom))){
+     problem(phase,'split-short-expression',el.dataset.tex?.slice(0,140));break;
+    }
+   }
+   for(const part of all('.katex-html > .base')){
+    if(part.closest('foreignObject,.transfer-template,[aria-hidden="true"]:not(.katex-html)'))continue;
+    const box=part.closest('.step,.question-body>h3,.hint,.option,.answer-result,.repair-card,.diagnostic-sequence');
+    if(!box)continue;
+    const line=rect(part),area=rect(box);
+    if(!line.width)continue;
+    const excess=Math.ceil(Math.max(area.left-line.left,line.right-area.right));
+    if(excess>3){
+     problem(phase,'outside',{excess,tex:part.closest('[data-tex]')?.dataset.tex.slice(0,140)});
+     break;
+    }
+   }
+   const bars=all('.formula.display,.options,.option,.hint,.step,.answer-result,.walkthrough-current,.katex-display,.katex-display>.katex').filter(e=>{
+    const s=getComputedStyle(e);
+    return ((/auto|scroll/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+1)||
+     (/auto|scroll/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1));
+   });
+   if(bars.length)problem(phase,'scroll',bars.map(e=>e.className));
+   record.phases.push(phase);
+  }
+  await inspect('question');
+  if(review){
+   const prompt=root.querySelector('.question-body>h3').textContent;
+   const help=()=>all('button[aria-label="復習するところを探す"]')[0];
+   help().click();
+   await settle();
+   const [probe]=all('.diagnostic-sequence');
+   if(expectedChecks&&(probe?.dataset.checkId!==expectedChecks[0]))problem('repair','wrong-first-check',probe?.dataset.checkId);
+   if(probe){
+     record.first=probe.dataset.checkId;
+     if(probe.querySelector('.step-next'))await inspect('diagnostic');
+     const direct=all('.diagnostic-sequence button').find(b=>b.innerText==='問題の考え方を見る');
+     direct.click();
+     await settle();
+   }
+   const [local]=all('.local-repair,.warmup-repair');
+   if(!local)throw Error(id+' no local repair');
+   const parts=[];
+   const last=Number(local.dataset.last??0);
+   if(!(last>=0&&last<30))throw Error(id+' excessive or empty repair');
+   for(let stage=0;stage<=last;stage++){
+    if(stage)button().click();
+    await inspect('repair-'+stage);
+    const part=local.querySelector('.repair-card')?.dataset.part??'warmup';
+    parts.push(part);
+    if(Number(local.dataset.stage??0)!==stage)problem('repair-'+stage,'stage');
+    if(part==='check'&&local.querySelector('.repair-solution'))problem('repair-'+stage,'early-solution');
+    if(part==='diagram'&&!all('.repair-card svg:not(.katex *),.repair-card .m1alg-axis-track').some(e=>{const {width,height}=rect(e);return width>4&&height>0}))problem('repair-'+stage,'empty-figure');
+    if(part==='diagram'){
+     for(const axis of all('.repair-card .m1alg-axis')){
+      const line=axis.querySelector('.m1alg-axis-track');
+      const marks=[...axis.querySelectorAll('.m1alg-mark')];
+      if(!visible(line)||!marks.length||!marks.every(m=>visible(m)&&m.querySelector('.katex')))problem('repair-'+stage,'empty-number-line');
+     }
+    }
+    if(part==='solution'&&!all('.repair-solution').some(p=>p.textContent.trim()))problem('repair-'+stage,'empty-solution');
+   }
+   if(parts.includes('check')&&!parts.includes('solution'))problem('repair','missing-answer');
+   record.parts=parts;
+   if(button().innerText!=='元の問いに戻る')problem('repair','missing-return');
+   button().click();
+   await inspect('retried');
+   if(active()?.dataset.questionId!==id||active().querySelector('.question-body>h3')?.textContent!==prompt)
+    problem('retried','changed-question');
+   if(all('.review-guide,.feedback').length||!help())problem('retried','obstructed');
+   output.push(record);
+   continue;
+  }
+  const hint=()=>all('.question-aids button').find(b=>b.textContent.includes('ヒント'));
+  let iHint=0;
+  while(hint()&&iHint<=hints){
+   hint().click();
+   await inspect('hint-'+ ++iHint);
+  }
+  if(iHint<hints||hint())problem('hint','unavailable',iHint);
+  button().click();
+  for(let s=0;s<=steps;s++){
+   await inspect('answer-'+(s+1));
+   if(!root.querySelector('.feedback'))throw Error(id+' no feedback');
+   if(paper&&/解けた$/.test(button().textContent)){
+    if(iHint&&button().textContent==='自力で解けた')problem('answer','unassisted-after-hint');
+    break;
+   }
+   if(!paper&&s+1>=steps)break;
+   if(s===steps){problem('answer','incomplete',button().textContent);break;}
+   button().click();
+  }
+  if(record.phases.length<1+iHint+steps)problem('answer','missing step');
+  output.push(record);
+ }
+ return output;
+}
+let index=0;
+async function worker(){
+ const context=await browser.newContext({...(engine==='webkit'&&width<=430?devices['iPhone 13']:{}),
+  viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',locale:'ja-JP'});
+ // Never use or modify a student's storage.
+ await context.addInitScript(()=>localStorage.removeItem("mathcanvas.math2.progress.v1"));
+ let page,count=0,current;
+ try{
+  while(index<jobs.length){
+   const job=jobs[index++];current=job.slug;
+   if(!page||count++%24===0){
+    if(page)await page.close();
+    page=await context.newPage();
+    page.on('pageerror',e=>errors.push({slug:current,error:e.message}));
+   }
+   try{
+    const measure=async questions=>{
+     await page.goto(base+'/learn/'+current+ext+'?exercise='+questions[0].id+'#return-question',{waitUntil:'domcontentloaded'});
+     await page.locator('#return-question .question:visible').waitFor({timeout:15000});
+     const readings=await page.evaluate(measureBatch,questions);
+     assert.deepEqual(readings.map(r=>r.id),questions.map(q=>q.id));
+     return readings;
+    };
+    const batch=await measure(job.questions);
+    // A synthetic popstate used to reuse one document can restore the old
+    // scroll offset. Always open the real URL for such a candidate and keep
+    // both readings. Never dismiss a failure on a direct navigation.
+    for(let i=1;i<batch.length;i++){
+     const synthetic=batch[i].problems;
+     if(!synthetic.some(p=>p.issue==='fit'))continue;
+     const [direct]=await measure([job.questions[i]]);
+     batch[i]={...direct,synthetic};
+    }
+    rows.push(...batch);
+    await appendFile(ledger,batch.map(r=>JSON.stringify(r)).join('\n')+'\n');
+    if(index%15===0)console.log(rows.length,'/',selected.length,'flagged',rows.filter(r=>r.problems.length).length);
+   }catch(e){
+    errors.push({slug:current,error:String(e).slice(0,300)});
+    console.error(current,String(e).slice(0,190));
+    if(errors.length>10)throw e;
+   }
+  }
+ }finally{await context.close()}
+}
+try{
+ await Promise.all(Array.from({length:Number(env.MATHCANVAS_WORKERS??1)},worker));
+}finally{
+ await browser.close();
+ const report={engine,width,height,mode:name,expected:selected.length,observed:rows.length,lessons:byLesson.size,
+  phases:rows.reduce((n,r)=>n+r.phases.length,0),directRechecks:rows.filter(r=>r.synthetic).length,flagged:rows.filter(r=>r.problems.length),errors};
+ await writeFile(output+'/'+name+'.json',JSON.stringify(report,null,2));
+ console.log(engine,width,height,rows.length,name,report.phases,'states',report.flagged.length,'flagged',errors.length,'errors');
+ assert.equal(rows.length,selected.length);
+ assert.equal(new Set(rows.map(r=>r.id)).size,selected.length);
+ assert.equal(errors.length,0);
+ assert.equal(report.flagged.length,0);
+}

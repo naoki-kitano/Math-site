@@ -58,9 +58,9 @@ export const foundationMap: Record<string, string[]> = {
  "jr-sampling":["jr-ratio-percent","jr-frequency-quartiles"],
 };
 
-export function foundationsFor(q: Pick<Exercise,"lesson"|"family"|"stage">): string[] {
+export function foundationsFor(q: Pick<Exercise,"lesson"|"family"|"stage"|"warmupOf">): string[] {
  // A preparation question must not inherit the prerequisites of the main task.
- if(q.stage==="ready") return [];
+ if(q.stage==="ready"||q.warmupOf) return [];
  const source=Object.keys(foundationMap).sort((a,b)=>b.length-a.length)
    .find(slug=>q.lesson===slug || q.family.startsWith(slug+"-"));
  return source ? foundationMap[source].filter(slug=>slug!==q.lesson).slice(0,2) : [];
@@ -82,6 +82,8 @@ function signature(q:Exercise){
 export function sameReviewSkill(target:Exercise, candidate:Exercise):boolean {
  if(target.id===candidate.id||target.lesson!==candidate.lesson||target.family!==candidate.family||target.kind!==candidate.kind)return false;
  if(signature(target)===signature(candidate))return false;
+ if(target.warmupOf)return false;
+ if(candidate.warmupOf)return candidate.stage==="review"&&candidate.warmupOf===target.id&&warmupRepairs.has(target.id);
  if(warmupRepairs.has(target.id)){
   return (target.lesson.startsWith("m1-")||target.lesson.startsWith("ma-"))&&candidate.stage==="review";
  }
@@ -92,7 +94,7 @@ export function sameReviewSkill(target:Exercise, candidate:Exercise):boolean {
 // as narrow as that warm-up. The retry and its attribution stay on the variant.
 export function warmupRepairFor(q:Exercise, target?:Exercise){
  const source=target && sameReviewSkill(target,q)?target:q;
- return warmupRepairs.get(source.id);
+ return warmupRepairs.get(source.warmupOf??source.id);
 }
 
 export function knownReviewOf(id:string|null,q:Exercise|undefined,all:readonly Exercise[]):string|undefined {

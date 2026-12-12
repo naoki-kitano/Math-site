@@ -1,37 +1,84 @@
 "use client";
-import {useEffect,useState} from "react";
-import {exercises,lessons,type Exercise} from "../content/lessons";
-import {diagnosticTarget,targetPractice} from "../content/diagnostic-paths";
+
+import {useRef,useState} from "react";
+import {questionBank,type Exercise} from "../content/lessons";
+import {diagnosticTarget} from "../content/diagnostic-paths";
 import {prerequisitesOf,type PrerequisiteCheck} from "../content/prerequisite-checks";
+import {repairForCheck} from "../content/targeted-repair";
 import {knownExercise,knownReviewOf} from "../content/foundation-links";
 import {useQuery} from "../lib/use-query";
-import {DiagnosticSequence,RepairCard,ReviewLessonLink,RetryLink} from "./ReviewGuide";
+import {useStepAlignment} from "../lib/use-step-alignment";
+import {returnToQuestion,reviewLesson} from "../lib/return-to-question";
+import {sitePath} from "../lib/site-path";
+import {DiagnosticSequence} from "./ReviewGuide";
+import {answerGraph} from "./ExerciseAnswerDiagram";
+import {repairPages} from "../lib/repair-reading";
+import {RepairPassage,MoreExamples} from "./RepairPassage";
 import {Practice} from "./Practice";
+import Link from "./SiteLink";
 
-function Target({check,trail,guide,reviewOf}:{check:PrerequisiteCheck;trail:PrerequisiteCheck[];guide:Exercise;reviewOf?:string}){
- const [checking,setChecking]=useState(false);
- const repair=lessons.find(l=>l.slug===check.lesson)!.supplements.find(s=>s.id===check.repair)!;
- const items=targetPractice(check).map(exercise=>({exercise}));
- const prior=trail[trail.length-2],deeper=prerequisitesOf(check,null);
- useEffect(()=>{document.getElementById("targeted-review")?.scrollIntoView();},[check.id]);
- return <section className="block targeted-review" id="targeted-review" aria-label="いま必要な復習">
-  <p className="section-label">いま必要な復習</p><h2>{check.title}</h2>
-  <div hidden={checking}>
-  <RepairCard repair={repair}/>
-  {deeper.length>0&&<div className="question-help"><button className="button secondary" onClick={()=>setChecking(true)}>この説明の前に必要なところを確かめる</button></div>}
-  {items.length>0&&<><h3>この内容を使って解いてみよう</h3><Practice items={items} label="戻って確かめる練習"/></>}
-  <div className="actions">
-   {prior?<ReviewLessonLink slug={prior.lesson} exercise={guide} reviewOf={reviewOf} trail={trail.slice(0,-1).map(c=>c.id)}>ひとつ前へ：{prior.title}</ReviewLessonLink>:<RetryLink exercise={guide} reviewOf={reviewOf}/>}
-  </div>
-  </div>
-  {checking&&<DiagnosticSequence checks={deeper} exercise={guide} reviewOf={reviewOf} prefix={trail.map(c=>c.id)} onDone={()=>setChecking(false)}/>}
- </section>;
+type TargetProps={
+  check:PrerequisiteCheck;
+  trail:PrerequisiteCheck[];
+  guide:Exercise;
+  origin:Exercise;
+  attribution?:string;
+};
+
+function Target({check,trail,guide,origin,attribution}:TargetProps){
+  const [position,setPosition]=useState(0);
+  const [view,setView]=useState<"read"|"deeper"|"practice">("read");
+  const panel=useRef<HTMLElement>(null);
+  const pending=[guide,origin,knownExercise(attribution??null,questionBank)];
+  const {repair,practice,answerQuestion}=repairForCheck(check,pending);
+  const diagram=answerQuestion?answerGraph(answerQuestion):null;
+  const pages=repairPages(repair,!!diagram);
+  const last=pages.length-1,page=pages[position];
+  const prior=trail.at(-2);
+  const deeper=prerequisitesOf(check,null);
+  const prefix=trail.map(c=>c.id);
+  const rootURL=returnToQuestion(origin,attribution);
+  const backURL=prior
+    ?reviewLesson(prior.lesson,guide,origin,attribution,prefix.slice(0,-1))
+    :returnToQuestion(guide,guide.id===origin.id?attribution:undefined,origin,attribution);
+  const label=prior?"ひとつ前へ":guide.id===origin.id?"元の問題に戻る":"前の問いに戻る";
+  const backLink=(slot:string)=><Link href={backURL} className={`button ${slot}`}
+    aria-label={prior?`ひとつ前へ：${prior.title}`:label}>{label}</Link>;
+  useStepAlignment(panel,position,view==="read",true);
+  const go=(step:number)=>{
+    setPosition(step);
+    setView("read");
+    requestAnimationFrame(()=>panel.current?.querySelector<HTMLElement>("[data-step-content]")?.focus({preventScroll:true}));
+  };
+
+  return <section ref={panel} className="block targeted-review repair-reading" id="targeted-review"
+    data-probe={check.id} data-view={view} data-stage={position} data-last={last} aria-label="いま必要な復習">
+    {view==="read"&&<>
+      <RepairPassage key={position} title={repair.title} page={page} diagram={diagram}/>
+      {position===0&&deeper.length>0&&<button className="text-link" onClick={()=>setView("deeper")}>必要な基礎を確かめる</button>}
+      {position===last&&practice.length>0&&<button className="text-link" onClick={()=>setView("practice")}>別の問題で確かめる</button>}
+      {position===last&&<MoreExamples repair={repair}/>}
+      <div className="actions learning-step-controls">
+        {position===0?backLink("secondary step-previous"):
+          <button className="button secondary step-previous" onClick={()=>go(position-1)}>前へ</button>}
+        {position===last?backLink("step-next"):
+          <button className="button step-next" onClick={()=>go(position+1)}>{page.part==="check"?"答え合わせ":"次へ"}</button>}
+      </div>
+    </>}
+    {view==="practice"&&<Practice items={practice.map(exercise=>({exercise,afterHelp:true}))} label="戻って確かめる練習"
+      onBack={()=>go(last)} onComplete={()=>window.location.assign(sitePath(backURL))}/>}
+    {view==="deeper"&&<DiagnosticSequence checks={deeper} exercise={guide}
+      reviewOf={guide.id===origin.id?attribution:undefined} prefix={prefix} onDone={()=>go(0)}/>}
+    {backURL!==rootURL&&<Link className="text-link return-origin" href={rootURL}>元の問題に戻る</Link>}
+  </section>;
 }
+
 export default function TargetedReview({slug}:{slug:string}){
- const params=useQuery(),origin=knownExercise(params.get("from"),exercises);
- const guide=knownExercise(params.get("guide"),exercises)??origin;
- const target=diagnosticTarget(slug,params.get("trail"),guide);
- const reviewOf=guide?.id===origin?.id?knownReviewOf(params.get("fromReview"),guide,exercises):undefined;
- if(!target||!guide)return null;
- return <Target key={guide.id+":"+target.trail.map(c=>c.id).join(",")} {...target} guide={guide} reviewOf={reviewOf}/>;
+  const params=useQuery(),origin=knownExercise(params.get("from"),questionBank);
+  const guide=knownExercise(params.get("guide"),questionBank)??origin;
+  const target=diagnosticTarget(slug,params.get("trail"),guide);
+  if(!target||!guide)return null;
+  const attribution=knownReviewOf(params.get("fromReview"),origin,questionBank);
+  return <Target key={guide.id+":"+target.trail.map(c=>c.id).join(",")} {...target}
+    guide={guide} origin={origin??guide} attribution={attribution}/>;
 }

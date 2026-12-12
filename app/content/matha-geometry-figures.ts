@@ -1,6 +1,7 @@
+import type {CompassCircle} from "../lib/compass";
 export type Point=[number,number];
 type Measure = [from: string, to: string, tex: string, offsetX: number, offsetY: number];
-export type GeoFigure={caption:string;points:Record<string,Point>;edges:string[][];dashed?:string[][];circles?:{center:Point;radius:number}[];labels?:Record<string,string>;labelOffsets?:Record<string,Point>;rightAngles?:string[][];angleMarks?:[a:string,vertex:string,b:string,radius:number][];arrows?:string[][];measures?:Measure[]};
+export type GeoFigure={caption:string;points:Record<string,Point>;edges:string[][];dashed?:string[][];circles?:CompassCircle[];labels?:Record<string,string>;labelOffsets?:Record<string,Point>;rightAngles?:string[][];angleMarks?:[a:string,vertex:string,b:string,radius:number][];arrows?:string[][];measures?:Measure[]};
 const mix=(a:Point,b:Point,t:number):Point=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const tri=(ab:number,ac:number,bc:number)=>{const x=(ab*ab-ac*ac+bc*bc)/(2*bc);return {A:[x,Math.sqrt(ab*ab-x*x)] as Point,B:[0,0] as Point,C:[bc,0] as Point};};
 const edges=[["A","B"],["B","C"],["C","A"]];
@@ -26,7 +27,7 @@ export function geometryFigure(slug:string,index:number):GeoFigure|null{
   if(slug==="ma-area-ratios")return {caption:"二つの三角形は、同じ頂点から同じ直線への高さを使います。",points:{...pts,D:[4,0],H:[2,0]},edges:[...edges,["A","D"]],dashed:[["A","H"]]};
   // AB is five units, AC ten units, as in the first example.
   const base=tri(5,10,8),D=mix(base.A,base.B,0.4),E=mix(base.A,base.C,0.4);
-  return {caption:"$AD:DB=2:3$。平行な $DE$ と $BC$ から、二つの三角形を対応させます。",points:{...base,D,E},labelOffsets:{D:[-18,-9],E:[17,-13]},measures:[["A","D","2",-15,2],["D","B","3",-15,0],["A","C","AC=10",29,9]],edges:[...edges,["D","E"]]};
+  return {caption:"$AD:DB=2:3$。平行な $DE$ と $BC$ から、二つの三角形を対応させます。",points:{...base,D,E},labelOffsets:{D:[-18,-9],E:[17,-13]},measures:[["A","D","2",-15,2],["D","B","3",-15,0],["A","C","AC=10",44,-5]],edges:[...edges,["D","E"]]};
  }
  if(slug==="ma-triangle-sides-angles"&&index===1)return {caption:"最長辺 $CA$ の向かいは、頂点 $B$ の角です。",points:tri(3,5,4),measures:[["A","B","3",-16,0],["B","C","4",0,17],["C","A","5",14,-10]],edges};
  if(slug==="ma-angle-bisector"){
@@ -78,7 +79,7 @@ export function geometryFigure(slug:string,index:number):GeoFigure|null{
   if(index===1)return {caption:"遠い交点 $B$ までの長さ $PB$ には、円の外側の $PA$ も含みます。",points:{P:[0,0],A:[3,0],B:[8,0],C:[0,2],D:[0,12]},labelOffsets:{P:[-19,13],C:[-18,1],A:[0,22],B:[13,17],D:[-15,-24]},measures:[["P","A","3",-3,17],["A","B","5",0,-14],["P","C","2",-38,0]],edges:[["P","B"],["P","D"]],circles:[{center:[5.5,7],radius:Math.sqrt(55.25)}]};
   // Circle through x=3,8; tangent from origin has length sqrt24.
   const O:Point=[5.5,0],P:Point=[0,0],A:Point=[3,0],B:Point=[8,0],tx=24/5.5,T:Point=[tx,Math.sqrt(24-tx*tx)];
-  return {caption:"$PA=3,AB=5$ から $PB=8$ を作ります。接線なら $PT^2=3\\times8$ です。",points:{O,P,A,B,T},labelOffsets:{O:[0,18],P:[-14,17],A:[0,19],B:[14,17],T:[0,-21]},measures:[["P","A","3",-2,-12],["A","B","5",3,-12]],edges:[["P","B"],["P","T"]],dashed:[["O","T"]],circles:[{center:O,radius:2.5}]};
+  return {caption:"$PA=3,AB=5$ から $PB=8$ を作ります。接線なら $PT^2=3\\times8$ です。",points:{O,P,A,B,T},labelOffsets:{O:[0,18],P:[-14,17],A:[0,19],B:[14,17],T:[0,-21]},measures:[["P","A","3",1,15],["A","B","5",15,-15]],edges:[["P","B"],["P","T"]],dashed:[["O","T"]],circles:[{center:O,radius:2.5}]};
  }
  if(slug==="ma-two-circles"&&index===0)return {caption:"半径 $5,2$、中心間距離 $7$。二円は外側で一つの接点を共有します。",points:{O:[0,0],P:[7,0],T:[5,0]},labelOffsets:{O:[0,17],P:[0,17],T:[0,-18]},measures:[["O","T","5",0,-12],["T","P","2",0,-12]],edges:[["O","P"]],circles:[{center:[0,0],radius:5},{center:[7,0],radius:2}]};
  if(slug==="ma-common-tangents"){

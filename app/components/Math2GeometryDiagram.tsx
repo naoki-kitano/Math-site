@@ -46,7 +46,7 @@ function PointSlope({stage,reduce}:Omit<Props,'kind'>){
   <Label x={left?178:125} y={150} tex="A" width={40}/>
   <circle cx={left?110:205} cy={left?230:40} r="5" fill={ochre}/>
   <Label x={left?88:205} y={left?238:20} tex="P" width={40}/>
-  {left?<><Label x={130} y={125} tex={m`\Delta x<0`} width={110} color={teal}/><Label x={63} y={190} tex={m`\Delta y<0`} width={110} color={ochre}/></>:<><Label x={182} y={180} tex="x-(-1)" width={120} color={teal}/><Label x={258} y={100} tex="y-(-2)" width={120} color={ochre}/></>}
+  {left?<><Label x={130} y={125} tex={m`\Delta x<0`} width={110} color={teal}/><Label x={63} y={190} tex={m`\Delta y<0`} width={110} color={ochre}/></>:<><Label x={195} y={186} tex="x-(-1)" width={120} color={teal}/><Label x={258} y={100} tex="y-(-2)" width={120} color={ochre}/></>}
  </Frame>;
 }
 function Perpendicular({stage,reduce}:Omit<Props,'kind'>){
@@ -90,8 +90,8 @@ function TwoCircles({stage,reduce}:Omit<Props,'kind'>){
  return <Frame label={stage===0?'外接では中心と中心の間に接点があり、距離は半径3と1の和。':stage===1?'内接では大きい半径3が、中心間距離2と小さい半径1の和。':'中心間距離3は半径差2と半径和4の間。二円は二点で交わる。'} reduce={reduce} height={268}>
   <circle cx={cx} cy={cy} r={3*scale} stroke={teal} fill="none" strokeWidth="2.5"/><circle cx={second} cy={cy} r={scale} stroke={ochre} fill="none" strokeWidth="2.5"/>
   <circle cx={cx} cy={cy} r="3" fill={teal}/><circle cx={second} cy={cy} r="3" fill={ochre}/>
-  <Label x={cx} y={155} tex="C_1" width={55} color={teal}/><Label x={second} y={176} tex="C_2" width={55} color={ochre}/>
-  {stage<2?<><path d={`M${cx} ${cy}H${T}`} stroke={teal} strokeWidth="3"/><path d={`M${second} ${cy}H${T}`} stroke={ochre} strokeWidth="3"/><circle cx={T} cy={cy} r="4" fill="#0b1f3a"/><Label x={T} y={101} tex="T" width={30}/><Label x={(cx+T)/2} y={106} tex="3" color={teal} width={35}/><Label x={(second+T)/2} y={205} tex="1" color={ochre} width={35}/></>:<>{[-1,1].map(sign=><circle key={sign} cx={cx+scale*17/6} cy={cy+sign*scale*Math.sqrt(35)/6} r="4" fill="#0b1f3a"/>)}<Label x={88} y={80} tex="r=3" color={teal} width={75}/><Label x={second+34} y={82} tex="s=1" color={ochre} width={75}/></>}
+  <Label x={cx} y={155} tex="C_1" width={55} color={teal}/><Label x={second+(stage===2?23:stage===1?-15:0)} y={178} tex="C_2" width={55} color={ochre}/>
+  {stage<2?<><path d={`M${cx} ${cy}H${T}`} stroke={teal} strokeWidth="3"/><path d={`M${second} ${cy}H${T}`} stroke={ochre} strokeWidth="3"/><circle cx={T} cy={cy} r="4" fill="#0b1f3a"/><Label x={T+(stage===0?-16:21)} y={stage===0?154:132} tex="T" width={30}/><Label x={cx+25} y={98} tex="3" color={teal} width={35}/><Label x={second+(T-second)*.32} y={119} tex="1" color={ochre} width={35}/></>:<>{[-1,1].map(sign=><circle key={sign} cx={cx+scale*17/6} cy={cy+sign*scale*Math.sqrt(35)/6} r="4" fill="#0b1f3a"/>)}<Label x={88} y={80} tex="r=3" color={teal} width={75}/><Label x={second+34} y={82} tex="s=1" color={ochre} width={75}/></>}
   <path d={`M${cx} 222v8H${second}v-8`} fill="none" stroke="#526176"/>
   <Label x={(cx+second)/2} y={254} tex={`d=${d}`} width={100}/>
  </Frame>;
@@ -110,7 +110,7 @@ export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  if(short==='tangent')return <CoordinateDiagram directLabels compact hideTickLabels title="半径に垂直な接線" description="半径の横縦の変化は3,4。接線方向の変化は4,-3。" xRange={[-6,7]} yRange={[-6,7]} circles={[{x:-1,y:0,r:5,label:'$(x+1)^2+y^2=25$'}]} curves={stage?[{label:'接線 $3x+4y=22$',value:x=>(22-3*x)/4,color:ochre}]:[]} points={[{x:-1,y:0,label:'$C(-1,0)$',labelOffset:[-23,-12]},{x:2,y:4,label:'$T(2,4)$'}]} segments={stage===0?[{from:[-1,0],to:[2,4],width:3},{from:[-1,0],to:[2,0],dashed:true,label:'横 $3$',labelOffset:[0,23]},{from:[2,0],to:[2,4],dashed:true,label:'縦 $4$'}]:[{from:[-1,0],to:[2,4]},{from:[2,4],to:[6,4],dashed:true,label:'右へ $4$',color:ochre},{from:[6,4],to:[6,1],dashed:true,label:'下へ $3$',color:ochre}]}/>;
  if(short==='circle-line'){
   const y=[2,4,5][stage],d=y-1;
-  return <CoordinateDiagram directLabels compact hideTickLabels title="中心から直線への距離" description={`半径3と垂線の長さ${d}を比べる。`} xRange={[-4,4]} yRange={[-3,6]} circles={[{x:0,y:1,r:3,label:'$x^2+(y-1)^2=9$'}]} curves={[{label:`$y=${y}$`,value:()=>y,color:ochre}]} points={[{x:0,y:1,label:'$C(0,1)$',labelOffset:[24,14]},...(stage===0?[{x:-Math.sqrt(8),y,label:'$P$'},{x:Math.sqrt(8),y,label:'$Q$'}]:stage===1?[{x:0,y:4,label:'$T(0,4)$'}]:[])]} segments={[{from:[0,1],to:[0,y],label:`$d=${d}$`,color:ochre,width:3},{from:[0,1],to:[-3,1],label:'$r=3$',color:teal,dashed:true,labelOffset:[0,23]}]}/>;
+  return <CoordinateDiagram directLabels compact hideTickLabels title="中心から直線への距離" description={`半径3と垂線の長さ${d}を比べる。`} xRange={[-4,4]} yRange={[-3,6]} circles={[{x:0,y:1,r:3,label:'$x^2+(y-1)^2=9$'}]} curves={[{label:`$y=${y}$`,value:()=>y,color:ochre}]} points={[{x:0,y:1,label:'$C(0,1)$',labelOffset:[24,14]},...(stage===0?[{x:-Math.sqrt(8),y,label:'$P$'},{x:Math.sqrt(8),y,label:'$Q$'}]:stage===1?[{x:0,y:4,label:'$T(0,4)$'}]:[])]} segments={[{from:[0,1],to:[0,y],label:`$d=${d}$`,labelOffset:[45,-38],color:ochre,width:3},{from:[0,1],to:[-3,1],label:'$r=3$',color:teal,dashed:true,labelOffset:[0,23]}]}/>;
  }
  return null;
 }

@@ -146,6 +146,7 @@ export type Draw = ReturnType<typeof drawing>;
 type Axes = {
   xs?: number[];
   ys?: number[];
+  showZeroY?: boolean;
   xLabel?: string;
   yLabel?: string;
   yLabelOffset?: number;
@@ -195,7 +196,7 @@ export function Graph({ label, w, draw, axes = {} }: GraphProps) {
         </g>
       ))}
       {(axes.ys ?? [])
-        .filter((y) => y !== 0)
+        .filter((y) => y !== 0 || axes.showZeroY)
         .map((y) => (
           <g key={y}>
             <path d={`M${left - 3} ${d.Y(y)}H${right}`} stroke="#e7edf0" />

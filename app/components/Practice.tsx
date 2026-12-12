@@ -14,7 +14,7 @@ export {Steps} from "./StepList";
 import { useProgress } from "./Progress";
 import { matchesNumber, historyFor, type Outcome } from "../lib/progress";
 
-export type QueueItem={exercise:Exercise;reviewOf?:string};
+export type QueueItem={exercise:Exercise;reviewOf?:string;afterHelp?:boolean};
 export function Practice({items,label,resume=false,active=true,onComplete,onExtra,onStop,onBack,onProgressChange}:{items:QueueItem[];label:string;resume?:boolean;active?:boolean;onComplete?:()=>void;onExtra?:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
   const {attempts,ready}=useProgress();
   if(!ready)return <p role="status">練習を読み込んでいます。</p>;
@@ -36,7 +36,7 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
   const hints=q.lesson==="rational"&&q.kind==="paper"&&q.stage!=="ready"?[...q.hints,"元の分母が $0$ になる値を除きます。"]:q.hints;
   const [choice,setChoice]=useState<number|null>(null),[input,setInput]=useState(""),[hint,setHint]=useState(0);
   const [revealed,setRevealed]=useState(false),[paperDone,setPaperDone]=useState(false);
-  const [helpOpen,setHelpOpen]=useState(false),[usedHelp,setUsedHelp]=useState(false);
+  const [helpOpen,setHelpOpen]=useState(false),[usedHelp,setUsedHelp]=useState(item.afterHelp??false);
   const [outcome,setOutcome]=useState<Outcome|null>(null),[invalid,setInvalid]=useState("");
   const graph=revealed?answerGraph(q):null;
   const hasAnswer=q.kind==="choice"?choice!==null:q.kind==="number"?input.trim().length>0:true;
@@ -87,21 +87,21 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
     }
     closeHelp();
   };
-  const helpButton=<button className="text-link" onClick={()=>{preview();setUsedHelp(true);setHelpOpen(true);}}>復習するところを探す</button>;
+  const helpButton=<button className="text-link" aria-label="復習するところを探す" onClick={()=>{preview();setUsedHelp(true);setHelpOpen(true);}}>復習する</button>;
 
   return <article ref={panel} className="question" aria-label={label} data-question-id={q.id}>
-    <div hidden={helpOpen} data-step-content={revealed?undefined:""}>
+    <div className="question-body" hidden={helpOpen} data-step-content={revealed?undefined:""}>
     <h3 tabIndex={-1} ref={heading}><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display/>}</h3>
     <JuniorQuestionDiagram exercise={q}/>
     {q.kind==="choice"&&<div className="options" role="group" aria-label="答えを選ぶ">{q.options!.map((o,i)=><button key={i} className={"option"+(choice===i?" chosen":"")} aria-pressed={choice===i} disabled={revealed} onClick={()=>{setChoice(choice===i?null:i);setInvalid("");}}><MathText text={o}/></button>)}</div>}
     {q.kind==="number"&&<form onSubmit={e=>{e.preventDefault();if(!revealed)check();}}><label className="input-label" htmlFor={inputId}>答え</label><input autoComplete="off" className="numeric" id={inputId} value={input} disabled={revealed} onChange={e=>{setInput(e.target.value);setInvalid("");}} aria-describedby={invalid?invalidId:undefined}/></form>}
     {invalid&&<p id={invalidId} className="error-text" role="alert">{invalid}</p>}
     {!revealed&&<><LearningStepControls onPrevious={onBack} onNext={q.kind==="paper"?()=>{preview();setPaperDone(true);setRevealed(true);}:check} nextLabel={hasAnswer?"答え合わせ":"解説を見る"}/><div className="question-aids">
-      {hint<hints.length&&<button className="text-link" onClick={()=>{preview();setHint(hint+1);}}>ヒント{hint?"をもう一つ":""}</button>}
-      {hasAnswer&&<button className="text-link" onClick={revealAnswer}>解答から確かめる</button>}
+      {hint<hints.length&&<button className="text-link" onClick={()=>{preview();setHint(hint+1);}}>{hint?"次のヒント":"ヒント"}</button>}
+      {hasAnswer&&<button className="text-link" onClick={revealAnswer}>解答を見る</button>}
       {helpButton}
     </div></>}
-    {hint>0&&<div className="hint"><strong>ヒント</strong>{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
+    {hint>0&&<div className="hint" role="status" aria-label="ヒント">{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
     {revealed&&<div className="feedback" aria-live="polite">
       <h4>{outcome==="retry"?"途中式を確かめよう":outcome==="independent"?"自力でできました":outcome==="assisted"?"説明を使ってできました":"解答"}</h4>
       <Math1LogicAnswerDiagram exercise={q}/>

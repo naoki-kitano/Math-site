@@ -24,8 +24,17 @@ addPair(triangleArea,"area-angle-choice","二辺にはさまれた角を選ぶ",
  w(m`三角形 $ABC$ の辺 $c=AB,a=BC$ を使う面積公式を、角 $A,B,C$ から適切に選んで書きなさい。`,m`$S=\frac12ca\sin B$。`,"同じ辺の対角ではなく、二辺の間の角を選びます。",m`$AB$ と $BC$ は頂点 $B$ で交わるので、はさむ角は $B$ です。`),
 ]);
 function survey(distance:number,elevation:30|45|60,eye:number):Worked{
- const tan=specialValues[elevation][2]!,height=elevation===45?String(distance+eye):m`${eye}+${elevation===60?String(distance):fraction(distance,3)}\sqrt3`;
- return w(m`水平な地面に垂直な塔を、塔の根元から水平方向に $${distance}\,\mathrm{m}$ 離れた地点で見ます。地面から $${eye}\,\mathrm{m}$ の目の高さで、頂上への仰角は $${elevation}^\circ$ でした。塔の高さ $H$ を求めなさい。`,m`$H=(${height})\,\mathrm{m}$。`,"仰角は目から引いた水平線との角です。目の高さより上の部分を先に求めます。",m`長さをメートル単位の数値で計算します。目の水平線から頂上までの高さの数値を $h$ とすると $\frac h{${distance}}=\tan${elevation}^\circ=${tan}$。塔全体の高さは $(h+${eye})\,\mathrm{m}$ なので $H=(${height})\,\mathrm{m}$。`);
+ const tan=specialValues[elevation][2]!;
+ const above=elevation===45?String(distance):m`${elevation===60?String(distance):fraction(distance,3)}\sqrt3`;
+ const height=elevation===45?String(distance+eye):`(${eye}+${above})`;
+ const rise=elevation===45?above:m`${distance}\cdot${tan}=${above}`;
+ return w(
+  m`水平な地面に垂直な塔があります。根元から $${distance}\,\mathrm{m}$ 離れた地点で、目の高さは $${eye}\,\mathrm{m}$、頂上への仰角は $${elevation}^\circ$ です。塔の高さ $H$ を求めなさい。`,
+  m`$H=${height}\,\mathrm{m}$。`,
+  "仰角は目から引いた水平線との角です。目の高さより上の部分を先に求めます。",
+  m`目から上の高さをメートル単位の数値 $h$ で表すと、$h=${distance}\tan${elevation}^\circ=${rise}$。目の高さを足して $H=${height}\,\mathrm{m}$。`,
+ );
+
 }
 const triangulations=[
  {L:10,A:45,B:45,C:90,answer:m`5\sqrt2`},

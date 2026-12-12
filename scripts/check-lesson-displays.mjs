@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadContent } from './content-module.mjs';
+import { expectedIntroduction, observedIntroduction } from './lesson-introduction.mjs';
 
 const runnerPackage =
   process.env.RUNNER_TEMP &&
@@ -21,9 +22,9 @@ const catalog = process.env.MATHCANVAS_LESSON_INVENTORY
   ? JSON.parse(await readFile(process.env.MATHCANVAS_LESSON_INVENTORY, 'utf8'))
   : null;
 const { lessons } = catalog ?? (await loadContent('lessons'));
-const { formulaCorrespondence } = catalog ?? (await loadContent('formula-correspondence'));
 const { preparationChecks } = await loadContent('prerequisite-checks');
-const { lessonQuestionOrder } = await loadContent('lesson-question-order');
+const { lessonPath, firstPracticeGroup, practiceForGroup } = await loadContent('../lib/lesson-layout');
+const fullWalk = process.env.MATHCANVAS_FULL_WALK === '1';
 const bank = await loadContent('lessons');
 const bankLessons = new Map(bank.lessons.map(lesson=>[lesson.slug,lesson]));
 const questions = Map.groupBy(bank.exercises, q=>q.lesson);
@@ -63,7 +64,7 @@ if (resume) {
   for (const line of lines.trim().split('\n').filter(Boolean)) {
     const r = JSON.parse(line),
       lesson = inventory.find((l) => l.slug === r.slug);
-    if (!completed.has(r.slug) && r.entry && lesson && lesson.examples.length === r.exampleCount) {
+    if (!completed.has(r.slug) && r.entry && lesson && lesson.examples.length === r.exampleCount && (!fullWalk || r.finish==='help')) {
       results.push(r);
       completed.add(r.slug);
     }
@@ -140,6 +141,16 @@ function inspectDisplay({ kind, diagram }) {
       '.step,.question h3,.example>p,.basic-passage,.formula-correspondence-lines,.formula-transfer,.note,.lesson-start',
     );
     const candidates = [...el.children].filter((e) => e.classList.contains('base'));
+    // KaTeX can split even a short a+b at the right edge of a line.
+    // Keep it intact if it would fit on a fresh line. A genuinely long
+    // expression may still wrap at legitimate operator boundaries.
+    const inline=el.closest(':is(p,h2,h3,h4,li,td,th,.option) > .formula:not(.display)');
+    if(inline&&candidates.length>1&&inline.getClientRects().length>1){
+      const pieces=candidates.map(c=>c.getBoundingClientRect());
+      const span=pieces.reduce((sum,r)=>sum+r.width,0);
+      if(span+2<inline.parentElement.clientWidth&&Math.max(...pieces.map(r=>r.top))>=Math.min(...pieces.map(r=>r.bottom)))
+        add('split-short-expression',{tex,width:Math.round(span)});
+    }
     const box = content?.getBoundingClientRect();
     for (const part of candidates) {
       const r = part.getBoundingClientRect();
@@ -153,7 +164,9 @@ function inspectDisplay({ kind, diagram }) {
         });
     }
   }
-  const next = [...pane.querySelectorAll('.step-next')].find(visible);
+  const mainButtons = [...pane.querySelectorAll('.step-next')].filter(visible);
+  if (mainButtons.length !== 1) add('primary-count',mainButtons.length);
+  const next = mainButtons[0];
   const nav = next?.getBoundingClientRect();
   if (nav && (nav.top < 0 || nav.bottom > innerHeight + 2 || nav.right > width + 2 || nav.left < -2))
     add('navigation-outside-screen', { left: nav.left, top: nav.top, bottom: nav.bottom });
@@ -261,17 +274,44 @@ function inspectDisplay({ kind, diagram }) {
   const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
   const controls = next?.parentElement.getBoundingClientRect().top ?? innerHeight;
   const content = Array.from(pane.querySelectorAll(
-    '.relation-explorer>[data-step-content],.walkthrough-visuals figure,.walkthrough-visuals svg[role=img],.walkthrough-visuals .focused-coordinate>*,.walkthrough-current,.formula-correspondence-readout,.start-check,.basic-passage,.structure-diagram,.operation-drawing'
+    '[data-task-pane="basics"] [data-step-content],.question [data-step-content],.walkthrough-visuals figure,.walkthrough-visuals svg[role=img],.walkthrough-visuals .focused-coordinate>*,.walkthrough-current,.formula-correspondence-readout,.start-check,.basic-passage,.structure-diagram,.operation-drawing'
   )).filter(visible).map(el=>el.getBoundingClientRect());
   const edge=nav?Math.ceil(Math.max(0,...content.map(r=>r.bottom-controls))):0;
   const upperEdge=nav?Math.ceil(Math.max(0,...content.map(r=>top-r.top))):0;
   // The deliberately expanded full solution is a scrollable document.
   // The current step must fit without hiding its conditions or labels.
-  if (/^(?:basics-\d+|operation-\d+|example-\d+-\d+)$/.test(kind) && (edge>2 || upperEdge>2))
+  if (/^(?:basics-\d+|operation-\d+|example-\d+-\d+|(?:guided|practice|warmup)-\d+(?:-solution-\d+)?)$/.test(kind) && (edge>2 || upperEdge>2))
     add('current-step-outside-view',{edge,upperEdge});
+  // Reconstruct visible math from the formula nodes. Reading textContent
+  // directly would count both the HTML and MathML copies of an equation.
+  const intro=pane.querySelector('.basic-passage');
+  const asText=element=>{
+    if(!element||!visible(element))return '';
+    const copy=element.cloneNode(true);
+    for(const node of copy.querySelectorAll('.formula[data-tex]'))node.replaceWith('$'+node.dataset.tex+'$');
+    return copy.textContent.replace(/\s/g,'');
+  };
+  const reading=intro&&visible(intro)&&/^basics-\d+$/.test(kind)?{
+    text:asText(intro.querySelector('p:not(.basic-context)')),
+    context:asText(intro.querySelector('p.basic-context')),
+  }:null;
+  const formula=pane.querySelector('[data-formula-lesson]');
+  const formulaStep=formula&&visible(formula)&&/^basics-\d+$/.test(kind)?{
+    text:asText(formula.querySelector('.formula-correspondence-readout > p')),
+    context:asText(formula.querySelector('.start-check')),
+    question:asText(formula.querySelector('.formula-correspondence-readout > p ~ p')),
+    formulas:[...formula.querySelectorAll('.formula-correspondence-lines .formula[data-tex],.transfer-source .formula[data-tex],.transfer-result .formula[data-tex]')]
+      .filter(visible).map(el=>el.dataset.tex),
+  }:null;
+  const captionNodes=[...pane.querySelectorAll('.operation-captions>p')].filter(visible);
+  if(/^operation-\d+$/.test(kind) && (captionNodes.length!==1||!asText(captionNodes[0])))
+    add('operation-caption-count',captionNodes.length);
   const walk = pane.querySelector('.example-walkthrough');
   return {
     kind,
+    ...(reading?{reading}:{}),
+    ...(formulaStep?{formulaStep}:{}),
+    ...(captionNodes.length?{caption:asText(captionNodes[0])}:{}),
     pane: pane.dataset.taskPane,
     stage: walk?.dataset.step ?? pane.querySelector('[data-stage]')?.dataset.stage,
     equations: equations.length,
@@ -279,6 +319,7 @@ function inspectDisplay({ kind, diagram }) {
     graphSelector,
     targets,
     overlap,
+    slot:nav?[nav.x+nav.width/2,nav.y+nav.height/2]:null,
     edge, upperEdge,
     failures,
     ...(labels.length ? { labels: labels.slice(0, 12) } : {}),
@@ -294,6 +335,10 @@ function summary() {
     subject: subject ?? 'all',
     expectedLessons: inventory.length,
     expectedExamples,
+    fullWalk,
+    guided:results.reduce((sum,r)=>sum+(r.guided?.length??0),0),
+    practice:results.reduce((sum,r)=>sum+(r.practice?.length??0),0),
+    finish:results.filter(r=>r.finish==='help').length,
     lessonCount: completed.size,
     entries: results.filter((r) => r.entry).length,
     examples: results.reduce((a, r) => a + r.exampleCount, 0),
@@ -316,6 +361,7 @@ async function worker() {
   async function newPage() {
     if (page) await page.close().catch(() => {});
     page = await context.newPage();
+    if(fullWalk)await page.addInitScript(()=>localStorage.removeItem('mathcanvas.math2.progress.v1'));
     page.setDefaultTimeout(8500);
     page.on('pageerror', (err) => errors.push({ slug: active, type: 'browser', message: err.message }));
     page.on('response', (r) => {
@@ -352,7 +398,11 @@ async function worker() {
       active = lesson.slug;
       const row = { slug: lesson.slug, states: [], exampleCount: 0, visualExamples: 0 };
       results.push(row);
-      const formula = formulaCorrespondence[lesson.slug];
+      const data=bankLessons.get(lesson.slug);
+      const exercises=questions.get(lesson.slug);
+      const {warmup,practice,pairs,basicsEntry}=lessonPath(data,exercises,false);
+      const intro=expectedIntroduction(data,basicsEntry);
+      if(fullWalk){row.guided=[];row.practice=[];}
       async function disclosedVisuals(kind) {
         const disclosures = page.locator(activeSelector + ' details:visible');
         const count = await disclosures.count();
@@ -378,6 +428,17 @@ async function worker() {
         await page.evaluate(() => document.fonts.ready);
         const s = await page.evaluate(inspectDisplay, { kind, diagram });
         const { targets, graphSelector, ...state } = s;
+        if(fullWalk&&s.slot&&row.states[0]?.slot&&s.slot.some((v,i)=>Math.abs(v-row.states[0].slot[i])>2))
+          state.failures.push({type:'primary-moved',detail:[row.states[0].slot,s.slot]});
+        const current=s.reading??s.formulaStep;
+        if(current){
+          const expected=intro.steps[Number(kind.slice('basics-'.length))];
+          for(const key of Object.keys(current)){
+            const want=key==='formulas'?(expected?.formulas??[]):(expected?.[key]??'').replace(/\s/g,'');
+            if(!expected||JSON.stringify(want)!==JSON.stringify(current[key]))
+              state.failures.push({type:'wrong-'+intro.mode+'-'+key,detail:[want,current[key]]});
+          }
+        }
         row.states.push(state);
         const keys = s.shapes.map((v) => kind.split('-')[0] + '-' + v);
         if (s.labels?.length) keys.push('labels-' + lesson.slug + '-' + s.labels[0].type);
@@ -409,6 +470,30 @@ async function worker() {
           await writeFile(outputPath('captures.json'), JSON.stringify(Object.fromEntries(captures)));
         }
         return s;
+      }
+      async function inspectQuestions(task,items) {
+        const group=task.startsWith('guided')?'guided':task;
+        const current=page.locator(activeSelector+' .question:visible');
+        for(const question of items){
+          if((await readPane())!==task)throw Error('Expected '+task+' at '+question.id);
+          const id=await current.getAttribute('data-question-id');
+          if (id!==question.id) throw Error('Expected '+question.id+', found '+id);
+          row[group].push(id);
+          const prefix=group+'-'+row[group].length;
+          await inspect(prefix);
+          // Follow the same solution path for every paper problem without
+          // claiming that the student solved it unaided.
+          if(question.kind==='paper'){
+            await current.getByRole('button',{name:'解答を見る',exact:true}).evaluate(button=>button.click());
+            await settle();
+          } else await step();
+          for(let i=0;(await readPane())===task&&(await current.getAttribute('data-question-id'))===id;i++){
+            if(i>=24)throw Error('Solution did not advance '+id);
+            await inspect(prefix+'-solution-'+i);
+            await step();
+          }
+        }
+        if((await readPane())===task)throw Error('Unexpected extra question in '+task);
       }
       async function inspectOperation() {
         if ((await readPane()) !== 'operation') return;
@@ -445,7 +530,6 @@ async function worker() {
         // Compare the actual controls and question IDs. A URL jump to
         // #basics would silently bypass an early application or broken exit.
         const expectedChecks=preparationChecks(lesson.slug);
-        const {warmup}=lessonQuestionOrder(bankLessons.get(lesson.slug),questions.get(lesson.slug));
         row.prepare=[];
         row.warmup=[];
         for (const check of expectedChecks) {
@@ -459,27 +543,10 @@ async function worker() {
           await inspect('preparation-'+row.prepare.length);
           await step();
         }
-        for (const question of warmup) {
-          const current=page.locator('[data-task-pane="warmup"]:visible .question:visible');
-          const id=await current.getAttribute('data-question-id');
-          if (id!==question.id) throw Error('Expected warm-up '+question.id+', found '+id);
-          row.warmup.push(id);
-          const prefix='warmup-'+row.warmup.length;
-          await inspect(prefix);
-          // Reveal a solution without adding a claim of independent mastery.
-          if(question.kind==='paper'){
-            await current.getByRole('button',{name:'解答から確かめる',exact:true}).evaluate(button=>button.click());
-            await settle();
-          } else await step();
-          for(let i=0; (await readPane())==='warmup' && (await current.getAttribute('data-question-id'))===id; i++){
-            if(i>=24)throw Error('Warm-up did not advance '+id);
-            await inspect(prefix+'-solution-'+i);
-            await step();
-          }
-        }
+        await inspectQuestions('warmup',warmup);
         row.afterEntry=await readPane();
-        const startsWithExample=subjectOf(lesson)==='数学B' && lesson.section==='章末確認' && lesson.examples.length>0;
-        if(row.afterEntry!==(startsWithExample?'example-0':'basics'))
+        const startsWithExample=basicsEntry==='example-0';
+        if(row.afterEntry!==basicsEntry)
           throw Error('Unexpected first explanation '+row.afterEntry);
         if (!startsWithExample) {
           const tabs = page.locator(
@@ -497,15 +564,19 @@ async function worker() {
           }
           for (let i = 0; (await readPane()) === 'basics'; i++) {
             if (i >= 24) throw Error('Basic path did not reach an example');
-            const stepData = formula?.steps[i];
-            await inspect('basics-' + i, stepData?.diagram?.kind);
-            if (!formula || i === formula.steps.length - 1) await disclosedVisuals('basics-' + i);
+            await inspect('basics-' + i, intro.steps[i]?.diagram);
+            if (intro.mode!=='formula' || i === intro.steps.length - 1) await disclosedVisuals('basics-' + i);
             await step();
           }
         }
+        const mode=observedIntroduction(row);
+        if(mode!==intro.mode)throw Error('Expected introduction '+intro.mode+', got '+mode);
+        const read=row.states.filter(s=>s.reading||s.formulaStep).length;
+        if(read!==intro.steps.length)throw Error(mode+' path ended at '+read+' / '+intro.steps.length);
         await inspectOperation();
         for (let i = 0; i < lesson.examples.length; i++) {
           const id = 'example-' + i;
+          if (fullWalk&&(await readPane())!==id)throw Error('Expected '+id+', got '+await readPane());
           if ((await readPane()) !== id) await jump(i === 0 ? 'first-example' : 'example-' + (i + 1), id);
           let hadDiagram = false;
           for (let n = 0; (await readPane()) === id; n++) {
@@ -518,6 +589,19 @@ async function worker() {
           row.exampleCount++;
           if (hadDiagram) row.visualExamples++;
           await inspectOperation();
+          if(fullWalk&&data.guidedAfterExamples&&pairs[i].length)
+            await inspectQuestions('guided-'+i,pairs[i]);
+        }
+        if(fullWalk){
+          if(!data.guidedAfterExamples)
+            await inspectQuestions('guided-all',exercises.filter(q=>q.stage==='guided'));
+          await inspectQuestions('practice',practiceForGroup(data,firstPracticeGroup(data),practice));
+          row.finish=await readPane();
+          if(row.finish!=='help')throw Error('Did not finish the main path');
+          const ids=[...row.warmup,...row.guided,...row.practice];
+          const attempts=await page.evaluate(()=>JSON.parse(localStorage.getItem('mathcanvas.math2.progress.v1')??'{"attempts":[]}').attempts);
+          if(attempts.some(a=>a.outcome==='independent')||ids.some(id=>!attempts.some(a=>a.exerciseId===id)))
+            throw Error('Unexpected exercise history after viewing solutions');
         }
         completed.add(lesson.slug);
       } catch (e) {
@@ -552,6 +636,7 @@ try {
   const checked = summary();
   console.log(JSON.stringify(checked));
   if (
+    (fullWalk && checked.finish !== checked.expectedLessons) ||
     checked.errorCount ||
     checked.problemStates ||
     checked.lessonCount !== checked.expectedLessons ||

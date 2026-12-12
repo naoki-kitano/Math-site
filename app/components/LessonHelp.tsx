@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useId,useState,useSyncExternalStore} from "react";
 import {exerciseById,type Exercise,type Lesson} from "../content/lessons";
+import {chapterRemainder} from "../lib/lesson-layout";
 import {historyFor,stateFor} from "../lib/progress";
 import {useProgress} from "./Progress";
 import {MathText,Formula} from "./MathText";
@@ -12,14 +13,14 @@ export default function LessonHelp({lesson,items,chapterPractice,onContinue}:{le
  const {attempts,add}=useProgress(),[chosen,setChosen]=useState<string|null>(null),hash=useHash();
  const choose=useCallback((q:Exercise)=>{add({id:crypto.randomUUID(),exerciseId:q.id,at:Date.now(),outcome:"seen",method:q.kind==="paper"?"self":"auto"});setChosen(q.id);},[add]);
  const seen=new Set(attempts.map(a=>a.reviewOf??a.exerciseId));
- const remaining=chapterPractice?.filter(q=>!seen.has(q.id)).map(q=>q.id)??[];
+ const remaining=chapterPractice?chapterRemainder(chapterPractice,attempts,exerciseById).map(q=>q.id):[];
  const recent=items.filter(q=>seen.has(q.id)&&stateFor(q.id,attempts).needsHelp).sort((a,b)=>historyFor(b.id,attempts).at(-1)!.at-historyFor(a.id,attempts).at(-1)!.at).slice(0,3);
  const target=chosen?exerciseById[chosen]:undefined;
  const linked=lesson.supplements.find(s=>s.id===hash);
  useEffect(()=>{if(linked)document.getElementById(linked.id)?.scrollIntoView({block:"start"});},[linked]);
  return <section className="block" id="help"><h2>{recent.length?"もう一度確かめる":"復習"}</h2>
   {target?<ReviewGuide key={target.id} exercise={target} onClose={()=>setChosen(null)}/>:recent.length?<><div className="help-problems">{recent.map(q=><div className="help-problem" key={q.id}><span><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display/>}</span><JuniorQuestionDiagram exercise={q}/><button className="text-link" onClick={()=>choose(q)}>復習するところを探す →</button></div>)}</div></>:null}
-  {remaining.length>0&&!target&&<button className="text-link" onClick={()=>onContinue(remaining)}>まだ取り組んでいない問題を解く</button>}
+  {remaining.length>0&&!target&&<button className="text-link" onClick={()=>onContinue(remaining)}>この章の練習を続ける</button>}
   {linked&&<div id={linked.id} className="linked-repair"><RepairCard repair={linked}/></div>}
   <HelpLibrary key={lesson.slug} supplements={lesson.supplements} linkedId={linked?.id}/>
  </section>;

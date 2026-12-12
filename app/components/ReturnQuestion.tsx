@@ -1,21 +1,23 @@
 "use client";
+import {returnToQuestion} from "../lib/return-to-question";
 import {useQuery} from "../lib/use-query";
-import {exercises} from "../content/lessons";
+import {questionBank} from "../content/lessons";
 import {knownExercise,knownReviewOf} from "../content/foundation-links";
 import {Practice} from "./Practice";
 import Link from "./SiteLink";
 
 export default function ReturnQuestion({slug}:{slug:string}) {
  const params=useQuery();
- const origin=knownExercise(params.get("from"),exercises);
- const q=knownExercise(params.get("exercise"),exercises);
+ const origin=knownExercise(params.get("from"),questionBank);
+ const q=knownExercise(params.get("exercise"),questionBank);
  const target=q?.lesson===slug?q:undefined;
- const originReview=knownReviewOf(params.get("fromReview"),origin,exercises);
- const reviewOf=knownReviewOf(params.get("reviewOf"),target,exercises);
+ const afterHelp=params.get("afterHelp")==="1";
+ const originReview=knownReviewOf(params.get("fromReview"),origin,questionBank);
+ const reviewOf=knownReviewOf(target?.warmupOf??params.get("reviewOf"),target,questionBank);
  // LessonView aligns this pane to the header. A second smooth scroll to
  // the fragment would put the previous introduction back in the viewport.
  return <>
-  {origin&&<div className="note"><Link className="button secondary" href={"/learn/"+origin.lesson+"?exercise="+encodeURIComponent(origin.id)+(originReview?"&reviewOf="+encodeURIComponent(originReview):"")+"#return-question"}>元の問題に戻る</Link></div>}
-  {target&&<section className="block" id="return-question"><h2>元の問題をもう一度</h2><Practice key={target.id} label="復習後の確認" items={[{exercise:target,...(reviewOf?{reviewOf}:{})}]}/></section>}
+  {origin&&<div className="note"><Link className="button secondary" href={returnToQuestion(origin,originReview)}>元の問題に戻る</Link></div>}
+  {target&&<section className="block" id="return-question"><h2>元の問題をもう一度</h2><Practice key={target.id+(afterHelp?"-after-help":"")} label="復習後の確認" items={[{exercise:target,afterHelp,...(reviewOf?{reviewOf}:{})}]}/></section>}
  </>;
 }

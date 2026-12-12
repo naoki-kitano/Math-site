@@ -1,166 +1,284 @@
+// The ordinary lesson walk covers the default path. Exercise the optional
+// point selectors and the motion / pause / reduced-motion paths here.
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const require=createRequire('C:/Users/naoch/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json');
-const {chromium}=require('playwright');
-const base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3012';
-const staticMode=process.env.MATHCANVAS_STATIC==='1';
-const route=slug=>`${base}/learn/${slug}${staticMode?'.html':''}`;
-const output=`outputs/clarity-${staticMode?'static':'dev'}`;
-await mkdir(output,{recursive:true});
-const browser=await chromium.launch({channel:'msedge',headless:true});
+
+const env=process.env;
+const engine=env.MATHCANVAS_ENGINE??'webkit';
+const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)('playwright');
+const base=(env.MATHCANVAS_CHECK_URL??'http://localhost:3000').replace(/\/$/,'');
+const ext=env.MATHCANVAS_STATIC==='1'?'.html':'';
+const output=env.MATHCANVAS_SCREENSHOTS??'outputs/math-motion-'+engine;
+const widths=(env.MATHCANVAS_WIDTHS??'320,390,1200').split(',').map(Number);
+const angles=['0',String.raw`\dfrac\pi6`,String.raw`\dfrac\pi4`,String.raw`\dfrac\pi3`,String.raw`\dfrac\pi2`];
 const results=[];
-async function check(page,label){
- await page.evaluate(()=>document.fonts.ready);
- assert.equal(await page.locator('.math-error,.katex-error').count(),0,label);
- const raw=await page.evaluate(()=>{
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),bad=[];
-  while(walker.nextNode()){
-   const node=walker.currentNode;
-   if(node.parentElement?.closest('script,style,.katex,title,desc'))continue;
-   if(/\$|\\[a-zA-Z]+/.test(node.textContent))bad.push(node.textContent.slice(0,120));
-  }return bad;
- });
- assert.deepEqual(raw,[],label);
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' overflow');
- assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family==='KaTeX_Math'&&f.status==='loaded')),label+' bundled font');
-}
+await mkdir(output,{recursive:true});
+const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 try{
- for(const width of [1100,390]){
-  const context=await browser.newContext({viewport:{width,height:900},hasTouch:width===390});
-  const page=await context.newPage(),errors=[];
+ for(const width of widths){
+  const height=width<=320?568:width<=390?844:850;
+  const page=await browser.newPage({
+   ...(width<760&&engine==='webkit'?devices['iPhone 13']:{}),
+   locale:'ja-JP',viewport:{width,height},deviceScaleFactor:1,reducedMotion:'no-preference'
+  });
+  page.setDefaultTimeout(15000);
+  const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('console',message=>{
-   if(message.type()==='error'&&!message.text().startsWith('Failed to load resource:'))errors.push(message.text());
+  page.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource:'))errors.push(m.text())});
+  const pane=page.locator('.task-pane:visible');
+  const next=pane.locator('.step-next:visible'),back=pane.locator('.step-previous:visible');
+  const settle=()=>page.evaluate(async()=>{
+   await document.fonts.ready;
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   });
-  await page.goto(route('trig-unit-circle'),{waitUntil:'networkidle'});
-  assert.equal(await page.locator('.unit-explorer').count(),0,'no duplicate angle-reduction figure');
-  const coordinates=page.locator('.unit-coordinates');
-  const basic=coordinates.getByRole('group',{name:'基本角を順に確かめる'}).getByRole('button');
-  assert.equal(await basic.count(),5);
-  const expectedAngles=['0',String.raw`\dfrac\pi6`,String.raw`\dfrac\pi4`,String.raw`\dfrac\pi3`,String.raw`\dfrac\pi2`];
-  for(let i=0;i<5;i++){
-   await basic.nth(i).click();
-   assert.equal(await basic.nth(i).getAttribute('aria-pressed'),'true');
-   assert.ok(await basic.nth(i).evaluate(el=>getComputedStyle(el.querySelector('.formula')).color===getComputedStyle(el).color),'selected basic-angle formula contrast');
-   assert.equal(await coordinates.locator('.unit-explanation > .formula').first().locator('annotation').textContent(),String.raw`\theta=${expectedAngles[i]}`);
-   for(const fn of ['正弦','余弦','正接']){
-    await coordinates.getByRole('button',{name:fn,exact:true}).click();
-    await check(page,`coordinate-basic-${i}-${fn}-${width}`);
-   }
-   await coordinates.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/coordinate-basic-${i}-${width}.png`});
+  async function open(slug,selector,hash='basics'){
+   await page.goto(base+'/learn/'+slug+ext+'#'+hash,{waitUntil:'domcontentloaded'});
+   const panel=pane.locator(selector);
+   await panel.waitFor();
+   await page.waitForFunction(()=>Object.keys(document.querySelector('.task-pane:not([hidden])')??{}).some(k=>k.startsWith('__reactProps$')));
+   await settle();
+   return panel;
   }
-  for(const position of ['右上','左上','左下','右下','真上']){
-   await coordinates.getByRole('button',{name:position,exact:true}).click();
-   for(const fn of ['正弦','余弦','正接']){
-    await coordinates.getByRole('button',{name:fn,exact:true}).click();
-    await check(page,`coordinate-${position}-${fn}-${width}`);
+  async function click(control){
+   await control.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await control.click();
+   await settle();
+  }
+  async function check(label,capture=true){
+   await settle();
+   const data=await pane.evaluate(root=>{
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),raw=[];
+    while(walker.nextNode()){
+     const n=walker.currentNode;
+     if(!n.parentElement?.closest('script,style,.katex,title,desc')&&/\$|\\[a-zA-Z]+/.test(n.textContent))raw.push(n.textContent.slice(0,120));
+    }
+    const actions=[...root.querySelectorAll('.step-next')].filter(b=>b.getClientRects().length);
+    const b=actions[0],r=b?.getBoundingClientRect();
+    return {
+     raw,mathErrors:root.querySelectorAll('.math-error,.katex-error').length,
+     loaded:[...document.fonts].some(f=>f.family==='KaTeX_Math'&&f.status==='loaded'),
+     overflow:document.documentElement.scrollWidth>innerWidth+1,
+     available:actions.length===1&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    };
+   });
+   assert.deepEqual(data,{raw:[],mathErrors:0,loaded:true,overflow:false,available:true},label+' at '+width);
+   if(/^(?:unit-(?:length|sign)|parabola-[-\d]+-[12]|vector-\d|xz-\d)$/.test(label)){
+    const bounds=await pane.evaluate(root=>{
+     const el=root.querySelector('[data-step-content],.formula-correspondence-readout');
+     const rect=el.getBoundingClientRect();
+     const top=document.querySelector('.topbar').getBoundingClientRect().bottom;
+     const controls=root.querySelector('.learning-step-controls').getBoundingClientRect();
+     return [Math.max(0,top-rect.top), Math.max(0,rect.bottom-controls.top)];
+    });
+    assert.ok(bounds.every(n=>n<=2),label+' at '+width+' clipped by '+bounds);
+   }
+   results.push({width,height,label,...data});
+   if(capture)await page.screenshot({path:output+'/'+width+'-'+label+'.png'});
+  }
+
+  const coordinates=await open('trig-unit-circle','.unit-coordinates');
+  assert.equal(await pane.locator('.unit-explorer').count(),0);
+  const options=coordinates.locator('.unit-point-options');
+  await click(options.locator('summary'));
+  for(const group of ['angles','quadrants']){
+   await options.locator('select').selectOption(group);
+   const buttons=options.getByRole('group',{name:group==='angles'?'基本角':'点の位置'}).getByRole('button');
+   assert.equal(await buttons.count(),5);
+   for(let i=0;i<5;i++){
+    const button=buttons.nth(i);
+    await click(button);
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    if(group==='angles'){
+     assert.equal(await coordinates.locator('.unit-angle .formula').getAttribute('data-tex'),'\\theta='+angles[i]);
+     assert.ok(await button.evaluate(el=>getComputedStyle(el.querySelector('.formula')).color===getComputedStyle(el).color));
+    }
+    for(let stage=0;stage<=2;stage++){
+     if(stage)await next.click();
+     const name=group+'-'+i+'-'+stage;
+     assert.equal(await coordinates.getAttribute('data-stage'),String(stage),name);
+     const text=coordinates.locator('.unit-explanation');
+     assert.ok((await text.locator('.formula').first().getAttribute('data-tex')).startsWith(['\\sin','\\cos','\\tan'][stage]),name);
+     assert.equal((await text.innerText()).includes('正接は定義されません'),stage===2&&i===4,name);
+     await check(name);
+    }
+    await back.click();await back.click();
    }
   }
-  assert.match(await coordinates.innerText(),/正接は定義されません/);
-  await coordinates.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/coordinate-axis-${width}.png`});
-  await coordinates.getByRole('button',{name:'左上',exact:true}).click();
-  await coordinates.getByRole('button',{name:'正弦',exact:true}).click();
-  await coordinates.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/coordinate-left-${width}.png`});
-  await page.goto(route('trig-angle-change'),{waitUntil:'networkidle'});
-  assert.equal(await page.locator('.unit-coordinates').count(),0);
-  const explorer=page.locator('.unit-explorer'),diagram=explorer.locator('svg.unit-diagram');
-  const layout=await explorer.evaluate(el=>{
-   const diagram=el.querySelector('.unit-diagram').getBoundingClientRect();
-   const explanation=el.querySelector('.unit-explanation').getBoundingClientRect();
-   const controls=el.querySelector('.unit-controls').getBoundingClientRect();
-   return {diagramTop:diagram.top,diagramBottom:diagram.bottom,explanationTop:explanation.top,controlsBottom:controls.bottom};
-  });
-  assert.ok(layout.controlsBottom<=layout.diagramTop,'playback comes before the diagram');
-  if(width>1050)assert.ok(Math.abs(layout.explanationTop-layout.diagramTop)<2,'desktop explanation aligned with diagram');
-  else assert.ok(layout.explanationTop-layout.diagramBottom<80,'mobile explanation stays near diagram');
-  await explorer.scrollIntoViewIfNeeded();
-  await explorer.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/unit-start-${width}.png`});
-  assert.equal(await diagram.getAttribute('data-rotation'),'0');
-  await explorer.getByRole('button',{name:'時計回りに回す',exact:true}).click();
+
+  const unit=await open('trig-angle-change','.unit-explorer');
+  const circle=unit.locator('.unit-diagram');
+  const angle=async()=>Number(await circle.getAttribute('data-rotation'));
+  const completed=()=>unit.locator('.unit-diagram[data-rotation="180"]').waitFor();
+  assert.equal(await angle(),0);
+  await check('unit-start');
+  await next.click();
   await page.waitForFunction(()=>Number(document.querySelector('.unit-diagram').dataset.rotation)>15);
-  await explorer.getByRole('button',{name:'停止',exact:true}).click();
-  const stopped=Number(await diagram.getAttribute('data-rotation'));
+  assert.equal(await next.innerText(),'停止');
+  await next.click();
+  const stopped=await angle();
   assert.ok(stopped>0&&stopped<180);
   await page.waitForTimeout(180);
-  assert.equal(Number(await diagram.getAttribute('data-rotation')),stopped,'pause holds');
-  await explorer.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/unit-paused-${width}.png`});
-  await explorer.locator('.unit-manual summary').click();
-  const slider=explorer.getByRole('slider');
+  assert.equal(await angle(),stopped,'pause holds');
+  await check('unit-paused');
+  await click(unit.locator('.unit-manual summary'));
+  const slider=unit.getByRole('slider');
   await slider.focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');
-  assert.equal(Number(await diagram.getAttribute('data-rotation')),1);
-  await explorer.getByRole('button',{name:'再生を続ける',exact:true}).click();
-  await page.waitForFunction(()=>Number(document.querySelector('.unit-diagram').dataset.rotation)===180);
-  await check(page,`unit-length-${width}`);
-  await explorer.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/unit-length-${width}.png`});
-  await explorer.getByRole('button',{name:'元の点の符号をみる',exact:true}).click();
-  await check(page,`unit-sign-${width}`);
-  assert.equal(await explorer.locator('.unit-answer .katex').count(),1);
-  await explorer.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/unit-sign-${width}.png`});
-  await explorer.getByRole('button',{name:'リセット',exact:true}).click();
-  assert.equal(await diagram.getAttribute('data-rotation'),'0');
-  await explorer.getByRole('checkbox',{name:'動きを減らす',exact:true}).check();
-  await explorer.getByRole('button',{name:'半回転後を見る',exact:true}).click();
-  assert.equal(await diagram.getAttribute('data-rotation'),'180');
-  assert.equal(await explorer.getByRole('button',{name:'停止',exact:true}).count(),0);
-  await explorer.locator('.supplement > summary').click();await check(page,`unit-details-${width}`);
-  const first=page.locator('.example').first();
-  assert.equal(await first.locator('.example-walkthrough > div[aria-live] .step').count(),1);
-  await first.getByRole('button',{name:/次の手順/}).click();
-  assert.equal(await first.locator('.example-walkthrough > div[aria-live] .step').count(),2);
-  await first.getByRole('button',{name:/次の手順/}).click();
-  await first.locator('.example-walkthrough summary').click();
-  assert.ok(await first.locator('.example-walkthrough > div[aria-live]').isHidden(),'full reading avoids duplicate steps');
-  await check(page,`example-${width}`);
-  await first.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/example-${width}.png`});
-  await first.locator('.example-walkthrough summary').click();
-  await first.getByRole('button',{name:'手順1に戻す'}).click();
-  assert.equal(await first.locator('.example-walkthrough > div[aria-live] .step').count(),1);
+  assert.equal(await angle(),1);
+  await click(unit.locator('.unit-manual summary'));
+  await next.click();await completed();
+  await check('unit-length');
+  await next.click();
+  assert.equal(await unit.getAttribute('data-stage'),'2');
+  assert.match(await unit.locator('.unit-answer .formula').getAttribute('data-tex'),/=-\\frac/);
+  await check('unit-sign');
+  await back.click();assert.equal(await angle(),180);
+  await back.click();assert.equal(await angle(),0);
+  await next.click();
+  await page.waitForFunction(()=>Number(document.querySelector('.unit-diagram').dataset.rotation)>10);
+  await page.emulateMedia({reducedMotion:'reduce'});await completed();
+  assert.ok(await unit.getByRole('checkbox').isDisabled());
+  await check('unit-system');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await back.click();
+  await click(unit.getByRole('checkbox'));await next.click();
+  assert.equal(await angle(),180);
+  assert.equal(await next.innerText(),'次へ');
+  await click(unit.locator('.supplement > summary'));
+  await check('unit-details');
 
-  await page.goto(route('m1-parabola-translation'),{waitUntil:'networkidle'});
-  const parabola=page.locator('.parabola-explorer'),graph=parabola.locator('.parabola-diagram');
-  await parabola.scrollIntoViewIfNeeded();
-  await parabola.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/parabola-start-${width}.png`});
-  await parabola.getByRole('button',{name:'移動を再生',exact:true}).click();
+  const parabola=await open('m1-parabola-translation','.parabola-explorer');
+  const graph=parabola.locator('.parabola-diagram');
+  async function verifyPoint(u,step){
+   const data=await graph.evaluate(el=>{
+    const marker=el.querySelector('circle[r="7"]');
+    const arrow=el.querySelector('.point-translation');
+    return {coord:el.querySelector('.translated-coordinate .formula')?.dataset.tex,
+     dot:[marker.cx.baseVal.value,marker.cy.baseVal.value],
+     arrow:arrow&&['x1','y1','x2','y2'].map(k=>arrow[k].baseVal.value)};
+   });
+   const x=u+(step?2:0),y=u*u+(step===2?1:0);
+   assert.equal(data.coord,`(${x},${y})`);
+   assert.deepEqual(data.dot,[175+44*x,326-44*y]);
+   if(step){
+    const [x1,y1,x2,y2]=data.arrow;
+    assert.ok(step===1?x1<x2&&y1===y2:x1===x2&&y1>y2,'horizontal first, vertical second');
+   }else assert.equal(data.arrow,null);
+   await check('parabola-'+u+'-'+step);
+  }
+  await verifyPoint(0,0);
+  await next.click();
   await page.waitForFunction(()=>Number(document.querySelector('.parabola-diagram').dataset.progress)>.2);
-  await parabola.getByRole('button',{name:'停止',exact:true}).click();
-  const stoppedP=await graph.getAttribute('data-progress');await page.waitForTimeout(160);
-  assert.equal(await graph.getAttribute('data-progress'),stoppedP);
-  await parabola.getByRole('button',{name:'移動を再生',exact:true}).click();
-  await page.waitForFunction(()=>Number(document.querySelector('.parabola-diagram').dataset.progress)===2);
-  await parabola.getByRole('button',{name:/の点/}).last().click();
-  await check(page,`parabola-${width}`);
-  await parabola.screenshot({style:'.topbar{visibility:hidden}',path:`${output}/parabola-end-${width}.png`});
-  await parabola.getByRole('button',{name:'リセット',exact:true}).click();
-  assert.equal(await graph.getAttribute('data-progress'),'0');
-  await parabola.getByRole('checkbox',{name:'動きを減らす',exact:true}).check();
-  await parabola.getByRole('button',{name:'次の移動を見る'}).click();assert.equal(await graph.getAttribute('data-progress'),'1');
-  await parabola.getByRole('button',{name:'次の移動を見る'}).click();assert.equal(await graph.getAttribute('data-progress'),'2');
-  await parabola.locator('summary').click();await check(page,`parabola-details-${width}`);
-  for(const slug of ['rational','trig-angle-change','m3-rational-functions']){
-   await page.goto(route(slug),{waitUntil:'networkidle'});
-   const visual=slug==='trig-angle-change'||slug==='rational';
-   await page.getByRole('link',{name:visual?'まず図で確かめる':'まず例題を1問',exact:true}).click();
-   assert.ok(page.url().endsWith(visual?'#basics':'#first-example'));
-   const example=page.locator('.example').first();
-   await example.locator('.example-walkthrough summary').click();
-   await check(page,`${slug}-${width}`);
+  await next.click();
+  const paused=await graph.getAttribute('data-progress');
+  await page.waitForTimeout(160);
+  assert.equal(await graph.getAttribute('data-progress'),paused);
+  assert.equal(await graph.locator('.translated-coordinate').count(),0,'no rounded coordinates during motion');
+  await next.click();await parabola.locator('[data-progress="1"]').waitFor();
+  await verifyPoint(0,1);
+  await next.click();await parabola.locator('[data-progress="2"]').waitFor();
+  await verifyPoint(0,2);
+  await back.click();await back.click();
+  await next.click();
+  await page.waitForFunction(()=>Number(document.querySelector('.parabola-diagram').dataset.progress)>.1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await parabola.locator('[data-progress="1"]').waitFor();
+  await back.click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await click(parabola.getByRole('checkbox'));
+  const selector=parabola.locator('.mathi-visual-options').first();
+  for(const u of [-1,1]){
+   await click(selector.locator('summary'));
+   await click(selector.locator('.graph-controls button').nth(u+1));
+   await click(selector.locator('summary'));
+   await verifyPoint(u,0);
+   await next.click();await verifyPoint(u,1);
+   await next.click();await verifyPoint(u,2);
+   await back.click();await back.click();
+  }
+  await click(parabola.locator('.supplement summary'));await check('parabola-details');
+
+  const space=await open('ma-coordinates-space','.lesson-operation','math-operation');
+  const track=[];
+  for(const stage of [0,1,2]){
+   if(stage)await next.click();
+   const drawing=space.locator(`.operation-drawing[data-position="${stage}"]`);
+   await drawing.waitFor();
+   track.push(await drawing.locator('circle').evaluate(dot=>[dot.cx.baseVal.value,dot.cy.baseVal.value]));
+   await check('xz-'+stage);
+  }
+  const [[ox,oz],[mx,mz],[px,pz]]=track;
+  assert.deepEqual([oz,mx],[mz,px],'move along x first, then z');
+  assert.ok(mx>ox&&pz>mz,'positive x and negative z');
+  assert.equal((mx-ox)/3,(pz-mz)/2,'one unit has the same length on both axes');
+  const bounds=await space.evaluate(panel=>{
+   const frame=panel.querySelector('polygon').getBoundingClientRect();
+   const minus=Array.from(panel.querySelectorAll('foreignObject')).find(el=>el.querySelector('annotation')?.textContent==='-2');
+   const label=Array.from(minus.querySelectorAll('.katex-html, .katex-mathml semantics > :first-child'))
+     .find(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').getBoundingClientRect();
+   const dot=panel.querySelector('circle').getBoundingClientRect();
+   return {left:label.left-frame.left,dy:label.y+label.height/2-(dot.y+dot.height/2)};
+  });
+  assert.ok(bounds.left>=2&&Math.abs(bounds.dy)<6,'z tick belongs to the point and clears the plane frame '+JSON.stringify(bounds));
+
+  const vector=await open('mc-vector-sum','.concept-explorer');
+  const vectors=()=>vector.locator('svg > g > path[marker-end]').evaluateAll(paths=>paths.map(p=>{
+   const origin=p.getPointAtLength(0),end=p.getPointAtLength(p.getTotalLength());
+   return [origin.x,origin.y,end.x,end.y].map(Math.round);
+  }));
+  const [a,b]=await vectors();
+  const [x,y,ax,ay]=a;
+  const scale=(ax-x)/3;
+  assert.ok(scale>0);
+  assert.equal(ay-y,2*scale);
+  assert.deepEqual(b,[x,y,x-scale,y-3*scale]);
+  await check('vector-0');
+  await next.click();await vector.locator('[data-vector="b"]').waitFor();
+  await page.waitForFunction(()=>Number(document.querySelector('.concept-explorer').dataset.progress)>.1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await pane.locator('.concept-explorer[data-progress="1"]').waitFor();
+  await check('vector-1');
+  const moved=[ax,ay,ax-scale,ay-3*scale];
+  assert.deepEqual(await vectors(),[a,moved]);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await settle();
+  assert.equal(await vector.getAttribute('data-progress'),'1');
+  await next.click();
+  await pane.locator('.concept-explorer[data-progress="2"]').waitFor();
+  const total=[x,y,x+2*scale,y-scale];
+  assert.deepEqual(await vectors(),[a,moved,total]);
+  await check('vector-2');
+  await next.click();await pane.locator('.concept-explorer[data-progress="3"]').waitFor();
+  assert.deepEqual(await vectors(),[a,b]);
+  await check('vector-3');
+  await next.click();await pane.locator('.concept-explorer[data-progress="4"]').waitFor();
+  const difference=[b[2],b[3],ax,ay];
+  assert.deepEqual(await vectors(),[a,b,difference]);
+  assert.deepEqual([ax-b[2],ay-b[3]],[4*scale,5*scale]);
+  await check('vector-4');
+  await back.click();await pane.locator('.concept-explorer[data-progress="3"]').waitFor();
+  assert.deepEqual(await vectors(),[a,b]);
+  await back.click();await pane.locator('.concept-explorer[data-progress="2"]').waitFor();
+  assert.deepEqual(await vectors(),[a,moved,total]);
+  await back.click();
+  await pane.locator('.concept-explorer[data-progress="1"]').waitFor();
+  assert.deepEqual(await vectors(),[a,moved]);
+
+  for(const slug of ['trig-angle-change','rational','m3-rational-functions']){
+   const first=await open(slug,'.example-walkthrough','first-example');
+   const expander=first.locator(':scope > details > summary');
+   await click(expander);
+   assert.ok(await first.locator('.walkthrough-current').isHidden(),'avoid repeating a step in the complete explanation');
+   await check('explanation-'+slug,false);
+   await click(expander);
+   assert.ok(await first.locator('.walkthrough-current').isVisible());
   }
   assert.deepEqual(errors,[]);
-  results.push({width,touch:width===390,runtimeErrors:0,consoleErrors:0,rawTeX:0,overflow:false,controls:true});
-  await context.close();
+  console.log(width+'px complete');
+  await page.close();
  }
- const context=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
- const page=await context.newPage();
- for(const slug of ['trig-angle-change','m1-parabola-translation']){
-  await page.goto(route(slug),{waitUntil:'networkidle'});
-  const explorer=page.locator('.unit-explorer,.parabola-explorer');
-  assert.ok(await explorer.getByRole('checkbox').isChecked());assert.ok(await explorer.getByRole('checkbox').isDisabled());
-  await explorer.getByRole('button',{name:/半回転後を見る|次の移動を見る/}).click();
-  assert.equal(await explorer.getByRole('button',{name:'停止',exact:true}).count(),0);
-  await check(page,`system-reduced-${slug}`);
- }
- await context.close();results.push({systemReducedMotion:true});
- await writeFile(`${output}/results.json`,JSON.stringify(results,null,2));
- console.log(JSON.stringify(results));
-}finally{await browser.close();}
+ console.log(engine,results.length,'states checked');
+} finally {
+ await writeFile(output+'/motion.json',JSON.stringify(results));
+ await browser.close();
+}

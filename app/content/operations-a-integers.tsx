@@ -130,8 +130,8 @@ export const integerOperations: OperationMap = {
           [209, 118],
         ];
       const end: Point[] = [
-        [123, 81],
         [59, 49],
+        [123, 81],
         [194, 81],
         [123, 81],
         [194, 81],
@@ -139,7 +139,7 @@ export const integerOperations: OperationMap = {
       ];
       return (
         <>
-          <g opacity={1 - clamp(t)}>
+          <g opacity={1 - clamp(t*3)}>
             {label([47, 49], "12")}
             {label([47, 118], "18")}
           </g>
@@ -148,7 +148,7 @@ export const integerOperations: OperationMap = {
               (t !== 1 || (i !== 3 && i !== 4)) && (
                 <g key={i}>
                   {tag(
-                    between(start[i], end[i], t),
+                    [mix(start[i][0],end[i][0],t*2),mix(start[i][1],end[i][1],2*t-1)],
                     String(v),
                     v === 2 ? teal : gold,
                   )}
@@ -495,35 +495,36 @@ export const integerOperations: OperationMap = {
     ),
   ),
   "ma-coordinates-space": view(
-    "0の方向へは進まない",
+    "$y$ 座標が $0$ の点はどこにあるか",
     [
       "原点から点 $(3,0,-2)$ まで、座標の順に移動します。",
-      "$x$ 方向へ3進みます。$y$ 座標は $0$ なので奥へは進みません。",
-      "$z$ の負の向きへ2進みます。移動はすべて最初の $xz$ 平面内です。",
+      "$x$ 軸の正の向きに $3$ 進みます。$y$ 座標は $0$ なので奥へは進みません。",
+      "$z$ 軸の負の向きに $2$ 進みます。$y$ 座標はずっと $0$ なので、点は $xz$ 平面上にあります。",
     ],
     (t) => {
-      const o: Point = [94, 72],
-        p: Point = [205, 72],
-        q: Point = [205, 135];
+      const unit = 33;
+      const o: Point = [100, 70],
+        p: Point = [o[0] + 3 * unit, o[1]],
+        q: Point = [p[0], p[1] + 2 * unit];
       return (
         <>
           {polygon(
             [
-              [73, 31],
+              [60, 31],
               [229, 31],
-              [229, 145],
-              [73, 145],
+              [229, 150],
+              [60, 150],
             ],
             "#e5f2ee",
             gray,
           )}
-          {line([73, 72], [248, 72], ink)}
-          {line([94, 150], [94, 24], ink)}
-          {line(o, [52, 42], gray, 1.5, true)}
-          {label([257, 72], "x")}
-          {label([94, 13], "z")}
-          {label([45, 33], "y")}
-          {label([83, 84], "O")}
+          {line([60, o[1]], [248, o[1]], ink)}
+          {line([o[0], 154], [o[0], 24], ink)}
+          {line(o, [48, 38], gray, 1.5, true)}
+          {label([257, o[1]], "x")}
+          {label([o[0], 13], "z")}
+          {label([40, 29], "y")}
+          {label([o[0] - 12, o[1] + 13], "O")}
           {line(o, between(o, p, t), teal, 3)}
           {line(p, between(p, q, t - 1), gold, t > 1 ? 3 : 0)}
           {t >= 1 && label([p[0], p[1] - 16], "3", 25)}

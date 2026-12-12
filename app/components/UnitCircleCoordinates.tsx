@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Formula, MathText } from "./MathText";
+import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 export const coordinateCases = [
   { label:"右上",x:.6,y:.8,xTex:String.raw`\dfrac35`,yTex:String.raw`\dfrac45`,tan:String.raw`\dfrac43` },
@@ -27,36 +28,52 @@ export default function UnitCircleCoordinates({onCompletionChange,onContinue,onB
   const go=(next:number)=>{setStage(next);onCompletionChange?.(next===2);onProgressChange?.(next/2);};
   const axis=(["sin","cos","tan"] as const)[stage];
   const point=basic===null?coordinateCases[selected]:basicAngleCases[basic];
+  // A large coordinate leaves little room between its axis and the arc.
+  // Extend only that guide and keep the value on the same projection.
+  const outsideX=Math.abs(point.x)>.8, outsideY=Math.abs(point.y)>.75;
+  const xSide=point.y<0?-1:1, ySide=point.x<0?1:-1;
+  const yForX=210+xSide*(outsideX?130*Math.abs(point.y)+49:xSide<0?50:36);
+  const xForY=210+ySide*(outsideY?130*Math.abs(point.x)+45:38);
   const xColor="#936114", yColor="#176c82";
   const coordinate=(tex:string,color:string)=>`{\\color{${color}}{${tex}}}`;
-  return <section className="unit-coordinates panel" data-stage={stage}>
-    <h3>{["正弦は縦の座標", "余弦は横の座標", "正接は縦と横の商"][stage]}</h3>
-    <p><MathText text={String.raw`半径 $1$ の円で、正の横軸から点 $P$ への角を $\theta$ とします。反時計回りが正です。`}/></p>
+  const panel = useRef<HTMLElement>(null);
+  useStepAlignment(panel, `${stage}-${basic}-${selected}`, true, true);
+  return <section ref={panel} className="unit-coordinates panel" data-stage={stage}>
+    <div data-step-content="">
+    <h3>{["正弦は縦の座標", "余弦は横の座標", "正接は縦座標と横座標の比"][stage]}</h3>
+    <p><MathText text={String.raw`半径 $1$。正の $x$ 軸から $OP$ まで反時計回りに角 $\theta$ を測ります。`}/></p>
     <div className="unit-layout">
-      <div>
-        {basic!==null&&<Formula tex={String.raw`\theta=${basicAngleCases[basic].angle}`} display/>}
+      <div className="unit-position">
+        {basic!==null&&<span className="unit-angle"><Formula tex={String.raw`\theta=${basicAngleCases[basic].angle}`}/></span>}
         <svg className="unit-diagram" viewBox="0 0 420 430" role="img" aria-label="半径1の単位円。青緑が縦座標、黄土色が横座標。">
           <circle cx="210" cy="210" r="130" fill="#f8fafb" stroke="#8195a9"/>
           <line x1="25" y1="210" x2="390" y2="210" stroke="#8195a9"/>
           <line x1="210" y1="25" x2="210" y2="395" stroke="#8195a9"/>
           <Label x={385} y={237} tex="x"/><Label x={235} y={28} tex="y"/>
-          <Label x={190} y={242} tex="O"/>{point.x!==1&&<Label x={345} y={190} tex="1"/>}
+          <Label x={point.y<0?(point.x<0?249:171):point.x<0?231:189} y={point.y<0?168:238} tex="O"/>{point.x!==1&&<Label x={357} y={188} tex="1"/>}
           <line x1="210" y1="210" x2={px(point.x)} y2={py(point.y)} stroke="#233d5b" strokeWidth="2"/>
+          {point.x!==1&&<path d={`M248 210 A38 38 0 ${point.y<0?1:0} 0 ${210+38*point.x} ${210-38*point.y}`} stroke="#415971" strokeWidth="2.5" fill="none"/>}
           <line x1={px(point.x)} y1={py(point.y)} x2={px(point.x)} y2="210" stroke="#8195a9" strokeDasharray="5 4"/>
           <line x1={px(point.x)} y1={py(point.y)} x2="210" y2={py(point.y)} stroke="#8195a9" strokeDasharray="5 4"/>
           <line x1="210" y1="210" x2={px(point.x)} y2="210" stroke={xColor} strokeWidth={axis==="sin"?2:6} opacity={axis==="sin"?.45:1}/>
           <line x1="210" y1="210" x2="210" y2={py(point.y)} stroke={yColor} strokeWidth={axis==="cos"?2:6} opacity={axis==="cos"?.45:1}/>
           <circle cx={px(point.x)} cy={py(point.y)} r="6" fill="#087c70"/>
-          <Label x={px(point.x)+(point.x<0?-30:30)} y={py(point.y)} tex="P"/>
-          {point.x!==0&&<Label x={px(point.x)} y={point.y<0?173:252} tex={coordinate(point.xTex,xColor)}/>}
-          {point.y!==0&&<Label x={point.x<0?247:173} y={py(point.y)} tex={coordinate(point.yTex,yColor)}/>}
+          <Label x={px(point.x)+(point.x<0?-30:30)} y={py(point.y)-(point.y===0?21:0)} tex="P"/>
+          {outsideX&&<line x1={px(point.x)} x2={px(point.x)} y1={210} y2={yForX-32*xSide} stroke={xColor} strokeDasharray="4 4"/>}
+          {outsideY&&<line y1={py(point.y)} y2={py(point.y)} x1={210} x2={xForY-32*ySide} stroke={yColor} strokeDasharray="4 4"/>}
+          {point.x!==0&&<Label x={px(point.x)+(point.x===1?14:0)} y={yForX} tex={coordinate(point.xTex,xColor)}/>}
+          {point.y!==0&&<Label x={xForY} y={py(point.y)} tex={coordinate(point.yTex,yColor)}/>}
         </svg>
       </div>
       <div className="unit-explanation" aria-live="polite" aria-atomic="true">
-        {axis==="sin"?<><p>縦軸で、点の高さを読みます。</p><Formula tex={`\\sin\\theta=${coordinate("y",yColor)}=${coordinate(point.yTex,yColor)}`} display/></>:
-        axis==="cos"?<><p>横軸で、点の横の位置を読みます。</p><Formula tex={`\\cos\\theta=${coordinate("x",xColor)}=${coordinate(point.xTex,xColor)}`} display/></>:
-        <><p>縦の座標を横の座標で割ります。</p><Formula tex={`\\tan\\theta=\\dfrac{${coordinate("y",yColor)}}{${coordinate("x",xColor)}}\\quad(x\\ne0)`} display/>{point.tan===null?<><Formula tex="x=0" display/><p><MathText text="$0$ では割れないので、この点の正接は定義されません。"/></p></>:<Formula tex={`\\dfrac{${coordinate(point.yTex,yColor)}}{${coordinate(point.xTex,xColor)}}=${point.tan}`} display/>}</>}
+        {axis==="sin"?<Formula tex={`\\sin\\theta=${coordinate("y",yColor)}=${coordinate(point.yTex,yColor)}`} display/>:
+        axis==="cos"?<Formula tex={`\\cos\\theta=${coordinate("x",xColor)}=${coordinate(point.xTex,xColor)}`} display/>:
+        <><Formula tex={`\\tan\\theta=\\dfrac{${coordinate("y",yColor)}}{${coordinate("x",xColor)}}\\quad (x\\ne0)`} display/>
+        {point.tan===null?<p><MathText text="この点では $x=0$。$0$ で割れないので正接は定義されません。"/></p>:
+        <Formula tex={`${coordinate(point.yTex,yColor)}\\div\\left(${coordinate(point.xTex,xColor)}\\right)=${point.tan}`} display/>}</>}
+
       </div>
+    </div>
     </div>
     <LearningStepControls className="unit-controls" onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<2?()=>go(stage+1):onContinue}/>
     <details className="supplement unit-point-options">

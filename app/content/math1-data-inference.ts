@@ -2,23 +2,30 @@ import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,frac,sum,staged}
 import type {Worked} from "./math1-topic";
 import {coinSimulation} from "./coin-simulation";
 export {coinSimulation,simulateFairCoins} from "./coin-simulation";
-export const coinModel=m`各回で表の確率は $\frac12$、各回は互いに独立と仮定し、$10$ 回投げることを一試行とします。`;
+export const coinModel=m`硬貨を $10$ 回投げます。表の確率は $\frac12$、各回は互いに独立と仮定します。`;
 export const coinAssumption=m`表の確率 $\frac12$、各回は互いに独立と仮定し、$10$ 回投げる試行を計算機で $10000$ 回まねました。仮想実験の度数なので、やり直すと変わることがあります。`;
 export const coinRule=m`実験前に「表が出やすいか」を調べると決め、観測以上の回数を数えます。その割合が $5\%$ 以下なら仮定を疑う、という基準も事前に決めます。`;
 function upperTail(observed:number):Worked{
  const relevant=coinSimulation.counts.slice(observed);
  const count=sum(relevant), {trials}=coinSimulation;
- // Include one bar below the observed count so the learner must choose
- // which outcomes belong in the numerator, even at the upper endpoint.
- const frequencies=coinSimulation.counts.slice(observed-1).map((v,i)=>`$${observed-1+i}$ 回が $${v}$ 組`).join("、");
+ // Keep the observation separate from both tails. The same simulation
+ // also draws the full histogram. No rounded percentages are added here.
+ const bins=[m`0\sim${observed-1}`,String(observed)];
+ const values=[trials-count,relevant[0]];
+ const larger=sum(relevant.slice(1));
+ if(observed<10){
+  bins.push(observed===9?"10":m`${observed+1}\sim10`);
+  values.push(larger);
+ }
+ const frequencies=m`$\begin{array}{r|${"c".repeat(bins.length)}}\text{回数}&${bins.join("&")}\\\text{組数}&${values.join("&")}\end{array}$`;
  const steps=[
-  {title:"どこから数えるか",text:m`表が出やすいかを調べるので、表が $${observed}$ 回より少ない組は数えません。`},
-  {title:"該当する組の数",text:observed===10?m`表が $10$ 回の $${count}$ 組だけです。`:m`表が $${observed}$ 回から $10$ 回の組を足すと、$${relevant.join("+")} = ${count}$ 組です。`},
+  {title:"どこから数えるか",text:m`表が出やすいかを調べるので、表が $${observed}$ 回の組と、それより多い組を数えます。`},
+  {title:"該当する組の数",text:observed===10?m`表が $10$ 回の $${count}$ 組だけです。`:m`表が $${observed}$ 回の組と、それより多い組を合わせて $${relevant[0]}+${larger}=${count}$ 組です。`},
   {title:"全体に占める割合",text:m`全 $${trials}$ 組のうち $\frac{${count}}{${trials}}=${count/trials}$。仮定の下でこれほど表に偏る割合は、約 $${count/100}\%$ と見積もれます。`},
  ];
- return staged(w(m`${coinModel} 表が出やすいかを調べ、表が $${observed}$ 回出ました。計算機で $${trials}$ 組を試すと、表の回数別に ${frequencies} でした。観測結果と同じか、それ以上に表に偏った組の割合を求めなさい。`,
+ return staged(w(m`${coinModel} 実際には表が $${observed}$ 回。仮定の下での計算機実験 $${trials}$ 組のうち、観測結果と同じか、より表に偏った組の割合は？ ${frequencies}`,
   m`$\frac{${count}}{${trials}}=${count/100}\%$。`,
-  "調べたいのは表が出やすいかどうかです。観測した回数から、どちら側を含めますか。",steps.map(s=>s.text).join('\n')),steps);
+  "観測した回数と同じ組は、どちら側に含めますか。",steps.map(s=>s.text).join('\n')),steps);
 }
 const tails=skill("simulation-tail","同程度以上に極端な結果を数える",coinAssumption+" "+coinRule,upperTail(9),[upperTail(7),upperTail(8),upperTail(10),upperTail(6),upperTail(5),upperTail(4)]);
 type DecisionCase={rare:number;total:number};
@@ -27,7 +34,7 @@ function decision(c:DecisionCase):Worked{
  const reject=c.rare/c.total<=0.05;
  const conclusion=reject?'仮定の下では珍しい結果なので、仮定を疑う材料になります。ただし偶然にも起こり得るので、必ず誤りとは断定しません。':'この基準では仮定を疑うに足りません。データ不足で差を見逃す可能性もあり、仮定が正しいと証明されたわけではありません。';
  const steps=[{title:'事前の基準と比べる',text:m`観測以上の割合は $${frac(c.rare,c.total)}=${c.rare/c.total}$、$${100*c.rare/c.total}\%$。事前に決めた $5\%$ ${reject?'以下':'より大きい'}です。`},{title:'仮定の下での珍しさ',text:conclusion}];
- return staged(w(m`${coinModel} 「表が出やすいか」を調べ、仮定の下で観測以上となる割合が $5\%$ 以下なら仮定を疑うと事前に決めました。シミュレーション $${c.total}$ 回中、観測以上は $${c.rare}$ 回。基準に照らした結論と、断言できないことを答えなさい。`,reject?"基準より珍しいので、仮定を疑う材料になります。ただし仮定が必ず誤りとは断定しません。":"この基準では仮定を疑うに足りません。ただし仮定が正しいと証明されたわけではありません。","観測以上の割合を、結果を見る前に決めた基準と比べます。",steps.map(s=>s.text).join('\n')),steps);
+ return staged(w(m`${coinModel} 表が観測以上に出る割合が $5\%$ 以下なら仮定を疑うと先に決めました。仮定の下での計算機実験 $${c.total}$ 組中、該当は $${c.rare}$ 組。何が言えて、何を断定できませんか。`,reject?"基準より珍しいので、仮定を疑う材料になります。ただし仮定が必ず誤りとは断定しません。":"この基準では仮定を疑うに足りません。ただし仮定が正しいと証明されたわけではありません。","観測以上の割合と、事前の基準を比べます。",steps.map(s=>s.text).join('\n')),steps);
 }
 const decisions=skill("simulation-decision","基準に照らして判断する",m`基準は結果を見る前に決めます。仮定の下での珍しさを判断しているのであって、「仮定が真である確率」を求めているのではありません。シミュレーションの割合は近似なので、基準の近くでは回数や不確かさも慎重に検討します。`,decision({rare:110,total:10000}),decisionCases.map(decision));
 decisions.why=coinModel+" "+decisions.why;
@@ -56,7 +63,7 @@ const inferenceLimits=skill("inference-design","判断の前提と限界","仮�
  w(m`観測以上の割合が $1\%$ でした。「仮定が真である確率は $1\%$」という解釈を直しなさい。`,"仮定の下で、今回以上に極端な結果が出る割合の推定がその値、という意味です。","仮定は計算の条件になっています。","仮定の真偽の確率ではありません。データの珍しさを根拠に仮定を疑うのであって、真である確率を直接計算していません。"),
  w("仮定を疑う基準に達しなかったので、試行を増やしても違いは絶対に出ないといいました。適切ですか。","不適切です。今回疑えなかったことは、将来も差が見つからない保証ではありません。","現在の証拠の強さと、差がない証明を区別します。","試行数が増えれば判断が変わることがあります。現在のデータで仮定を疑うに足りない、と範囲を限定します。")
 ]);
-export const dataJudgment=dataTopic("m1-data-judgment","データに基づく判断","誰について、どこまで言えるかをデータから判断しよう。",["計算結果を、もとの問いへの答えに戻します。分かったことと、まだ確かめていないことを分けて述べます。"],"データ・指標・仮定が支える範囲で結論を述べます。",[summary,inferenceLimits]);
+export const dataJudgment=dataTopic("m1-data-judgment","データに基づく判断","誰について、どこまで言えるかをデータから判断しよう。",["図書室で読書時間を尋ねると、よく本を読む人が多く含まれるかもしれません。人数が多くても、その平均を全校の平均とは言い切れません。"],"データ・指標・仮定が支える範囲で結論を述べます。",[summary,inferenceLimits]);
 export const dataInferenceTopics=[hypothesisThinking,dataJudgment];
 for(const bank of dataInferenceTopics)for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);
 appendData(dataJudgment,"independence-check","extra",w("各回独立のコイン投げを仮定した計算機実験と比べますが、実験では前回が表なら次回も必ず表になる仕組みでした。そのまま比較できますか。","できません。独立という仮定を満たさない仕組みです。","前回の結果で次回の確率が変わるかを確かめます。","前回が表だと次回が決まるため、各回独立の仮定とは違います。モデルと実験の条件を合わせる必要があります。"),"practice");

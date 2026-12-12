@@ -88,7 +88,7 @@ export function RotatingDisk({stage, reduce}: Props) {
     <path d={`M${center} 109L${rim(x, angle)}Z`} fill="#d9edee" stroke={teal} strokeWidth="1.7"/>
     <line x1={center} y1="109" x2={tip[0]} y2={tip[1]} stroke={teal} strokeWidth="3.2"/>
     <circle cx={center} cy="109" r="2.6" fill="#30475b"/>
-    {stage === 0 && <Label x={center-28} y={86} tex={String.raw`\color{#176c82}{\sqrt x}`} width={58}/>}
+    {stage === 0 && <Label x={center+28} y={92} tex={String.raw`\color{#176c82}{\sqrt x}`} width={58}/>}
   </svg>;
 }
 
@@ -128,6 +128,7 @@ export function PrimitiveFamily({stage, reduce}: Props) {
     aria-label={['放物線の横座標1の点に接線を引く。','曲線と接線が一緒に上へ動く。点の高さが変わっても接線は平行。','縦軸の高さ1を通る曲線を選ぶと、積分定数が1に決まる。'][stage]}>
     <path d="M15 129H236 M119 140V12" fill="none" stroke={axis}/>
     <Label x={246} y={129} tex="x" width={23}/>
+    <Label x={107} y={16} tex="y" width={23}/>
     <Label x={109} y={143} tex="0" width={22}/>
     {stage > 0 && <g fill="none" stroke={axis} strokeDasharray="4 3">
       <path d={parabola(0)}/><path d={tangent(0)}/>
@@ -141,7 +142,7 @@ export function PrimitiveFamily({stage, reduce}: Props) {
     </>}
     {stage === 2 && <>
       <circle cx={X(0)} cy={Y(1)} r="4" fill={teal}/>
-      <Label x={X(0)+30} y={Y(1)+11} tex="(0,1)" width={58}/>
+      <Label x={X(0)+31} y={Y(1)-42} tex="(0,1)" width={58}/>
     </>}
   </svg>;
 }
@@ -174,7 +175,7 @@ export function SignedArea({stage, reduce}: Props) {
     <path d={`M${X(-1)} 105 V${Y(reflection)} L98 105Z`} fill="#f1dab0" stroke={ochre} strokeWidth="2"/>
     <path d={`M98 105 L${X(2)} ${Y(2)} V105Z`} fill="#d5e9eb" stroke={teal} strokeWidth="2"/>
     <path d="M19 105H242 M98 149V16" fill="none" stroke={axis}/>
-    <Label x={251} y={105} tex="x" width={20}/><Label x={87} y={119} tex="0" width={20}/>
-    <Label x={X(-1)-12} y={118} tex="-1" width={28}/><Label x={X(2)} y={120} tex="2" width={18}/>
+    <Label x={251} y={105} tex="x" width={20}/><Label x={111} y={123} tex="0" width={20}/>
+    <Label x={X(-1)-18} y={123} tex="-1" width={42}/><Label x={X(2)} y={123} tex="2" width={28}/>
   </svg>;
 }

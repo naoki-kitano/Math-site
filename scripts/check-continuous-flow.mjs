@@ -94,7 +94,7 @@ async function paperCase(width,mode){
  try{
   await goto(page,'m1-sets-elements','return-question',`exercise=${qid}&reviewOf=${reviewOf}`);const q=active(page).locator(`[data-question-id="${qid}"]`);await q.waitFor();
   if(mode==='assisted')await q.getByRole('button',{name:'ヒント',exact:true}).click();
-  await q.getByRole('button',{name:mode==='seen'?'解答から確かめる':'答え合わせ',exact:true}).click();
+  await q.getByRole('button',{name:mode==='seen'?'解答を見る':'答え合わせ',exact:true}).click();
   assert.ok(await q.locator('.feedback .katex').count()>0,'math answer remains rendered');
   await answerAssertions(page,qid,'seen',reviewOf);
   let ratingPosition;
@@ -141,7 +141,7 @@ async function resumeGroups(width){
   const context=await newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(route,{waitUntil:'networkidle'});await page.locator('.task-pane:visible .question:visible').waitFor();const before=await progress(page);await context.close();
   const ctx=await newContext({viewport:{width,height:950},reducedMotion:'reduce'});const seedCount=Math.floor(fixture.groups[0].items.length/2),seed=fixture.groups[0].items.slice(0,seedCount).map((q,i)=>({id:'qa-resume-'+i,exerciseId:q.id,at:Date.now()-60000+i,outcome:'independent',method:q.kind==='paper'?'self':'auto'}));await ctx.addInitScript(seed=>{if(location.protocol!=='http:'&&location.protocol!=='https:')return;if(!localStorage.getItem('mathcanvas.math2.progress.v1'))localStorage.setItem('mathcanvas.math2.progress.v1',JSON.stringify({version:1,attempts:seed}));},seed);
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(route,{waitUntil:'networkidle'});const pane=p.locator('[data-task-pane="practice"]:visible'),question=()=>pane.locator('.question:visible');await question().waitFor();assert.equal(await question().getAttribute('data-question-id'),fixture.groups[0].items[seedCount].id);await p.waitForFunction(before=>Number(document.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'))>before,before);const resumed=await progress(p);
-  const qid=await question().getAttribute('data-question-id');await question().getByRole('button',{name:/^(解答から確かめる|解説を見る)$/}).click();for(let step=0;await question().getAttribute('data-question-id')===qid;step++){
+  const qid=await question().getAttribute('data-question-id');await question().getByRole('button',{name:/^(解答を見る|解説を見る)$/}).click();for(let step=0;await question().getAttribute('data-question-id')===qid;step++){
     assert.ok(step<15,'chapter item should finish');
     await question().getByRole('button',{name:'次へ',exact:true}).click();
   }

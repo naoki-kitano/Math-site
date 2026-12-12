@@ -138,7 +138,9 @@ test('boundary repairs and alternates retain zero, unit sine and right SSA decis
 test('method choice is explained before calculation, sums carry units, and perpendicular planes are covered',()=>{
  for(const e of exercises.filter(e=>e.family.includes('choose-triangle-method')))assert.match(e.steps[0].text,/ので.*選びます/);
  for(const e of exercises.filter(e=>e.family==='survey-height')){
-  assert.match(e.answer,/H=\([^)]+\)\\,\\mathrm\{m\}/);
+  assert.match(e.answer,/H=(?:\d+(?:\.\d+)?|\([^)]+\))\\,\\mathrm\{m\}/);
+  assert.doesNotMatch(e.answer,/H=\(\d+(?:\.\d+)?\)/);
+  assert.match(e.steps[0].text,/h=\d+\\tan(?:30|45|60)\^\\circ=/);
   assert.match(e.steps[0].text,/メートル単位の数値/);
  }
  assert.match(lessons.find(l=>l.slug==='m1-space-triangles').introduction[3],/垂直.*90\^\\circ.*小さい方/);

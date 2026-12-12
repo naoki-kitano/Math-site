@@ -24,6 +24,9 @@ const shots=new Set([
  'm1-boxplot-draw-boxplot-one-v1','m1-scatterplot-paired-points-1-v1',
  'm1-proof-contradiction-irrational-root-extra-1-v1','m1-simultaneous-inequalities-empty-1-v1',
  'inequality-regions-guided-half-plane-region-1-v1','trig-graphs-practice-negative-v1',
+ 'inequality-regions-practice-half-plane-region-3-v1','inequality-regions-review-half-plane-region-1-v1',
+ 'inequality-regions-practice-intersection-region-2-v1','inequality-regions-practice-intersection-region-3-v1',
+ 'inequality-regions-review-intersection-region-1-v1','chapter-three-check-practice-intersection-region-v1',
  'trig-inequalities-review-tangent-v1','exponential-graph-practice-graph-read-v1',
 ]);
 
@@ -99,7 +102,7 @@ export async function checkAnswers(subject){
      // Paper self-assessment and plain reveal should both reach the same graph.
      const self=q.kind==='paper'&&width<390;
      if(self)await button.click();
-     else await question.getByRole('button',{name:/^(解答から確かめる|解説を見る)$/}).click();
+     else await question.getByRole('button',{name:/^(解答を見る|解説を見る)$/}).click();
      await question.locator('.feedback').waitFor();
      for(let i=1;i<=steps+1;i++){
       const state=await inspect(i);

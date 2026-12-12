@@ -203,12 +203,14 @@ function duplicateMembers(
       </g>
       {([left, right] as const).map((group, row) =>
         group.map((value, i) => {
-          if (t === 1 && row === 0 && right.includes(value)) return null;
+          // As identical cards meet, keep a single legible number.
+          const opacity = row === 0 && right.includes(value) ? clamp((0.73 - t) * 5) : 1;
+          if (opacity === 0) return null;
           const start = grid(i, group.length, 179, 238, row ? 112 : 47, 1),
             end = grid(values.indexOf(value), values.length, 160, 284, 81, 1);
           const p = between(start, end, t);
           return (
-            <g key={row + "-" + value}>
+            <g key={row + "-" + value} opacity={opacity}>
               {tag(p, String(value), row ? gold : teal, 31)}
             </g>
           );
@@ -529,7 +531,8 @@ export const countingOperations: OperationMap = {
       <>
         {[0, 1].map((row) =>
           [0, 1, 2, 3].map((i) => {
-            if (t === 2 && row === 0) return null;
+            const opacity = row === 0 ? clamp((1.75 - t) * 5) : 1;
+            if (opacity === 0) return null;
             const p: Point = [82 + 52 * i, mix(48 + row * 70, 84, t - 1)];
             const letter = i < 2 ? "A" : i === 2 ? "B" : "C";
             const shade = Math.round(55 + 200 * clamp(t)).toString(16);
@@ -539,7 +542,7 @@ export const countingOperations: OperationMap = {
                 ? `A_{\\color{#${shade}${shade}${shade}}{${subscript}}}`
                 : letter;
             return (
-              <g key={row + "-" + i}>{tag(p, tex, i < 2 ? teal : gold, 39)}</g>
+              <g key={row + "-" + i} opacity={opacity}>{tag(p, tex, i < 2 ? teal : gold, 39)}</g>
             );
           }),
         )}

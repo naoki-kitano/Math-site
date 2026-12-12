@@ -72,7 +72,7 @@ function verticalRotation(): Scene {
           <circle cx="145" cy={cy(y)} r="3.4" fill={slate} />
           <MathLabel x={265} y={cy(1) - 7} tex="y=1" width={65} />
           <MathLabel x={130} y={165} tex="0" width={22} />
-          <MathLabel x={245} y={cy(y) + 21} tex={m`r=\sqrt y`} width={85} />
+          <MathLabel x={270} y={cy(y) + 24} tex={m`r=\sqrt y`} width={85} />
         </Picture>
       );
     },

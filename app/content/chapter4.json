@@ -54,10 +54,10 @@
         {
           "id": "conversion",
           "title": "一周と単位を確かめる",
-          "text": "同じ向きの角は一周の整数倍だけ違います。例えば $-60^\\circ+360^\\circ=300^\\circ$。角そのものが等しいという意味ではありません。",
+          "text": "半回転は $180^\\circ$、弧度法では $\\pi$ ラジアンです。度数を $180$ で割り、半回転の何倍かを考えます。一周分の $360^\\circ$ を足しても、角の表す向きは同じです。",
           "tex": "180^\\circ=\\pi\\,\\mathrm{rad}",
           "check": "$90^\\circ$ をラジアンで表しなさい。",
-          "answer": "$\\frac{\\pi}{2}\\,\\mathrm{rad}$。"
+          "answer": "$90^\\circ$ は半回転の半分なので、$\\frac{\\pi}{2}\\,\\mathrm{rad}$ です。"
         },
         {
           "id": "sector",
@@ -65,7 +65,7 @@
           "text": "弧長は長さ、面積は広さです。半径 $2$、中心角 $1$ ラジアンなら弧長は $2$、面積も数値は $2$ ですが単位は異なります。",
           "tex": "l=r\\theta,\\qquad S=\\frac12r^2\\theta",
           "check": "半径 $4\\,\\mathrm{cm}$、中心角 $\\frac{1}{2}$ ラジアンの弧長は？",
-          "answer": "$4\\cdot\\frac12=2\\,\\mathrm{cm}$。"
+          "answer": "弧の長さは半径と中心角の弧度の積なので、$4\\cdot\\frac12=2\\,\\mathrm{cm}$ です。"
         }
       ]
     },
@@ -126,8 +126,8 @@
           "title": "横と縦を読む",
           "text": "点 $(\\frac{3}{5},-\\frac{4}{5})$ なら横は正、縦は負なので第四象限です。余弦を先、正弦を後に書く順を守ります。",
           "tex": "(x,y)=(\\cos\\theta,\\sin\\theta)",
-          "check": "点 $(0,-1)$ に対応する正弦は？",
-          "answer": "$-1$。"
+          "check": "単位円上の点 $(0,-1)$ に対応する角の正弦は？",
+          "answer": "正弦は単位円上の点の $y$ 座標なので $-1$ です。"
         },
         {
           "id": "special",
@@ -135,7 +135,7 @@
           "text": "$\\frac{\\pi}{6}$ では正弦が $\\frac{1}{2}$、余弦が $\\frac{\\sqrt{3}}{2}$。$\\frac{\\pi}{4}$ では両方 $\\frac{\\sqrt{2}}{2}$。正接は分母の余弦を調べてから求めます。",
           "tex": "\\sin\\frac\\pi3=\\frac{\\sqrt3}2,\\quad\\cos\\frac\\pi3=\\frac12",
           "check": "$\\tan (\\frac{\\pi}{3})$ を求めなさい。",
-          "answer": "$\\frac{\\frac{\\sqrt{3}}{2}}{\\frac{1}{2}}=\\sqrt{3}$。"
+          "answer": "正弦を余弦で割ります。$\\tan\\frac\\pi3=\\frac{\\sqrt3}2\\div\\frac12=\\sqrt3$。"
         }
       ]
     },
@@ -197,7 +197,7 @@
           "text": "$\\frac{4\\pi}{3}=\\pi+\\frac{\\pi}{3}$ は第三象限です。基準角は $\\frac{\\pi}{3}$、横も縦も負です。",
           "tex": "\\cos\\frac{4\\pi}3=-\\cos\\frac\\pi3=-\\frac12",
           "check": "$\\sin (\\frac{7\\pi}{6})$ の符号と値は？",
-          "answer": "負で、$-\\frac{1}{2}$。"
+          "answer": "$\\frac{7\\pi}6=\\pi+\\frac\\pi6$ は第三象限です。正弦は負で、値は $-\\sin\\frac\\pi6=-\\frac12$ です。"
         },
         {
           "id": "complement",
@@ -205,7 +205,7 @@
           "text": "直角三角形の二つの鋭角では、一方の向かいの辺が他方の隣の辺になります。例えば $\\sin (\\frac{\\pi}{6})=\\cos (\\frac{\\pi}{3})$。",
           "tex": "\\cos\\left(\\frac\\pi2-\\theta\\right)=\\sin\\theta",
           "check": "$0<\\theta<\\frac{\\pi}{2}$、$\\sin \\theta=\\frac{4}{5}$ のとき $\\cos (\\frac{\\pi}{2}-\\theta)$ は？",
-          "answer": "$\\frac{4}{5}$。"
+          "answer": "余角の余弦は元の角の正弦です。$\\cos(\\frac{\\pi}{2}-\\theta)=\\sin\\theta=\\frac45$。"
         }
       ]
     },
@@ -266,7 +266,7 @@
           "text": "$u^2=\\frac{4}{9}$ の解は $u=\\frac{\\pm2}{3}$。三角関数では象限の情報でどちらかを選びます。",
           "tex": "\\cos^2\\theta=1-\\sin^2\\theta",
           "check": "第二象限で $\\cos^2 \\theta=\\frac{1}{4}$ のとき余弦は？",
-          "answer": "$-\\frac{1}{2}$。"
+          "answer": "大きさは $\\sqrt{\\frac14}=\\frac12$。第二象限では横の座標が負なので、$\\cos\\theta=-\\frac12$ です。"
         },
         {
           "id": "identity",
@@ -274,7 +274,7 @@
           "text": "$1-\\sin^2\\theta$ は $\\cos^2\\theta$ に置き換えられます。割るときは割る量がゼロでない条件が必要です。",
           "tex": "1-\\sin^2\\theta=\\cos^2\\theta",
           "check": "$\\cos\\theta\\ne0$ のとき $\\frac{1-\\sin^2 \\theta}{\\cos \\theta}$ を簡単にしなさい。",
-          "answer": "$\\cos\\theta$。"
+          "answer": "$1-\\sin^2\\theta=\\cos^2\\theta$。$\\cos\\theta\\ne0$ なので約分でき、$\\cos\\theta$ が残ります。"
         }
       ]
     },
@@ -333,10 +333,10 @@
         {
           "id": "wave",
           "title": "中の角を基準角に合わせる",
-          "text": "$y=\\sin(2x)$ の山は $2x=\\frac{\\pi}{2}$ のときなので $x=\\frac{\\pi}{4}$。横幅は半分になります。",
+          "text": "$y=\\sin(2x)$ では、角 $2x$ が $0$ から $2\\pi$ まで動く間に、$x$ は $0$ から $\\pi$ まで動きます。山や谷の $x$ 座標も $y=\\sin x$ のときの半分です。",
           "tex": "2x=0,\\frac\\pi2,\\pi,\\frac{3\\pi}2,2\\pi",
-          "check": "$y=\\cos(2x)$ の周期は？",
-          "answer": "$\\pi$。"
+          "check": "$y=\\cos(2x)$ の最小の正の周期は？",
+          "answer": "$2x$ が $2\\pi$ 増えると一周するので、最小の正の周期は $2\\pi\\div2=\\pi$ です。"
         },
         {
           "id": "tangent-graph",
@@ -406,7 +406,7 @@
           "text": "$\\cos \\theta=-\\frac{1}{2}$ なら横が負なので第二・第三象限です。基準角は $\\frac{\\pi}{3}$ です。",
           "tex": "\\theta=\\frac{2\\pi}3,\\frac{4\\pi}3\\quad(0\\le\\theta<2\\pi)",
           "check": "$0\\le\\theta<2\\pi$ で $\\sin\\theta=-1$ の解は？",
-          "answer": "$\\theta=\\frac{3\\pi}{2}$。"
+          "answer": "単位円の一番下の点 $(0,-1)$ に対応する角は $\\theta=\\frac{3\\pi}{2}$ です。"
         },
         {
           "id": "transformed-equation",
@@ -499,7 +499,7 @@
           "text": "$\\tan\\theta\\ge0$ でも、$\\theta=\\frac{\\pi}{2}$ は値自体がないため含みません。ゼロとなる角は含めます。",
           "tex": "\\tan0=0,\\qquad \\cos\\frac\\pi2=0",
           "check": "$0\\le\\theta<\\pi$ で $\\tan\\theta\\ge0$ の解は？",
-          "answer": "$0\\le\\theta<\\frac{\\pi}{2}$。"
+          "answer": "$\\theta=0$ で $0$、第一象限で正、第二象限で負。$\\frac{\\pi}{2}$ では定義されないので、$0\\le\\theta<\\frac{\\pi}{2}$ です。"
         }
       ]
     },
@@ -636,7 +636,7 @@
           "text": "$\\sin2\\theta$ は $2\\sin\\theta$ ではありません。加法定理から、もう一つの因数 $\\cos\\theta$ が必要です。",
           "tex": "\\cos2\\theta=1-2\\sin^2\\theta",
           "check": "$\\sin \\theta=\\frac{1}{2}$ のとき $\\cos2\\theta$ は？",
-          "answer": "$1-2(\\frac{1}{2})^2=\\frac{1}{2}$。"
+          "answer": "正弦だけで表せる倍角の公式を使い、$\\cos2\\theta=1-2\\sin^2\\theta=1-2(\\frac12)^2=\\frac12$ です。"
         },
         {
           "id": "half-angle",
@@ -728,8 +728,8 @@
           "title": "係数を置く順を確かめる",
           "text": "$R\\sin(\\theta+\\varphi)$ では正弦の係数が $R\\cos\\varphi$、余弦の係数が $R\\sin\\varphi$ です。例えば $\\sin\\theta-\\cos\\theta$ なら位相角の正弦が負です。",
           "tex": "\\sin \\theta-\\cos \\theta=\\sqrt{2}\\sin (\\theta-\\frac{\\pi}{4})",
-          "check": "$\\sin\\theta+\\sqrt3\\cos\\theta$ の合成で $R$ と $\\varphi$ は？（$R>0,-\\pi<\\varphi\\le\\pi$）",
-          "answer": "$R=2,\\ \\varphi=\\frac{\\pi}{3}$。"
+          "check": "$\\sin\\theta+\\sqrt3\\cos\\theta=R\\sin(\\theta+\\varphi)$ がすべての $\\theta$ で成り立つように、$R>0$ と $-\\pi<\\varphi\\le\\pi$ を求めなさい。",
+          "answer": "加法定理で展開して係数を比べると $R\\cos\\varphi=1,\\ R\\sin\\varphi=\\sqrt3$。よって $R=\\sqrt{1+3}=2$、$\\cos\\varphi=\\frac12,\\ \\sin\\varphi=\\frac{\\sqrt3}2$ より $\\varphi=\\frac\\pi3$ です。"
         },
         {
           "id": "synthesis-range",
@@ -737,7 +737,7 @@
           "text": "$u=\\theta+\\frac{\\pi}{4}$ なら不等式の各辺に $\\frac{\\pi}{4}$ を足します。例えば $0\\le\\theta\\le\\frac{\\pi}{4}$ は $\\frac{\\pi}{4}\\le u\\le\\frac{\\pi}{2}$。方程式の解も、最後に元の角へ戻します。",
           "tex": "\\theta=u-\\frac{\\pi}{4}",
           "check": "$u=\\frac{3\\pi}{4}$ のとき $\\theta=u-\\frac{\\pi}{4}$ は？",
-          "answer": "$\\theta=\\frac{\\pi}{2}$。"
+          "answer": "ずらした分を引きます。$\\theta=\\frac{3\\pi}4-\\frac\\pi4=\\frac\\pi2$。"
         },
         {
           "id": "synthesis-equation",
@@ -805,15 +805,15 @@
           "text": "三角方程式は範囲内のすべての角、不等式は区間で答えます。正接は余弦がゼロなら未定義です。例えば $\\tan\\theta\\ge0$ でも漸近線上の角は入りません。",
           "tex": "\\sin^2\\theta+\\cos^2\\theta=1,\\qquad \\cos\\theta\\ne0\\ \\text{なら}\\ \\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}",
           "check": "$0\\le\\theta<2\\pi$ で正接が定義されない角をすべて答えなさい。",
-          "answer": "$\\theta=\\frac{\\pi}{2},\\frac{3\\pi}{2}$。"
+          "answer": "$\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}$ の分母が $0$ になるのは、$\\theta=\\frac{\\pi}{2},\\frac{3\\pi}{2}$ です。"
         },
         {
           "id": "check-conversion",
           "title": "一周と単位を確かめる",
-          "text": "同じ向きの角は一周の整数倍だけ違います。例えば $-60^\\circ+360^\\circ=300^\\circ$。角そのものが等しいという意味ではありません。",
+          "text": "半回転は $180^\\circ$、弧度法では $\\pi$ ラジアンです。度数を $180$ で割り、半回転の何倍かを考えます。一周分の $360^\\circ$ を足しても、角の表す向きは同じです。",
           "tex": "180^\\circ=\\pi\\,\\mathrm{rad}",
           "check": "$90^\\circ$ をラジアンで表しなさい。",
-          "answer": "$\\frac{\\pi}{2}\\,\\mathrm{rad}$。"
+          "answer": "$90^\\circ$ は半回転の半分なので、$\\frac{\\pi}{2}\\,\\mathrm{rad}$ です。"
         },
         {
           "id": "check-recover",
@@ -821,7 +821,7 @@
           "text": "$u^2=\\frac{4}{9}$ の解は $u=\\frac{\\pm2}{3}$。三角関数では象限の情報でどちらかを選びます。",
           "tex": "\\cos^2\\theta=1-\\sin^2\\theta",
           "check": "第二象限で $\\cos^2 \\theta=\\frac{1}{4}$ のとき余弦は？",
-          "answer": "$-\\frac{1}{2}$。"
+          "answer": "大きさは $\\sqrt{\\frac14}=\\frac12$。第二象限では横の座標が負なので、$\\cos\\theta=-\\frac12$ です。"
         },
         {
           "id": "check-basic-equation",
@@ -829,7 +829,7 @@
           "text": "$\\cos \\theta=-\\frac{1}{2}$ なら横が負なので第二・第三象限です。基準角は $\\frac{\\pi}{3}$ です。",
           "tex": "\\theta=\\frac{2\\pi}3,\\frac{4\\pi}3\\quad(0\\le\\theta<2\\pi)",
           "check": "$0\\le\\theta<2\\pi$ で $\\sin\\theta=-1$ の解は？",
-          "answer": "$\\theta=\\frac{3\\pi}{2}$。"
+          "answer": "単位円の一番下の点 $(0,-1)$ に対応する角は $\\theta=\\frac{3\\pi}{2}$ です。"
         },
         {
           "id": "check-half-angle",
@@ -845,15 +845,15 @@
           "text": "弧長は長さ、面積は広さです。半径 $2$、中心角 $1$ ラジアンなら弧長は $2$、面積も数値は $2$ ですが単位は異なります。",
           "tex": "l=r\\theta,\\qquad S=\\frac12r^2\\theta",
           "check": "半径 $4\\,\\mathrm{cm}$、中心角 $\\frac{1}{2}$ ラジアンの弧長は？",
-          "answer": "$4\\cdot\\frac12=2\\,\\mathrm{cm}$。"
+          "answer": "弧の長さは半径と中心角の弧度の積なので、$4\\cdot\\frac12=2\\,\\mathrm{cm}$ です。"
         },
         {
           "id": "check-coordinate",
           "title": "横と縦を読む",
           "text": "点 $(\\frac{3}{5},-\\frac{4}{5})$ なら横は正、縦は負なので第四象限です。余弦を先、正弦を後に書く順を守ります。",
           "tex": "(x,y)=(\\cos\\theta,\\sin\\theta)",
-          "check": "点 $(0,-1)$ に対応する正弦は？",
-          "answer": "$-1$。"
+          "check": "単位円上の点 $(0,-1)$ に対応する角の正弦は？",
+          "answer": "正弦は単位円上の点の $y$ 座標なので $-1$ です。"
         },
         {
           "id": "check-reflection",
@@ -861,7 +861,7 @@
           "text": "$\\frac{4\\pi}{3}=\\pi+\\frac{\\pi}{3}$ は第三象限です。基準角は $\\frac{\\pi}{3}$、横も縦も負です。",
           "tex": "\\cos\\frac{4\\pi}3=-\\cos\\frac\\pi3=-\\frac12",
           "check": "$\\sin (\\frac{7\\pi}{6})$ の符号と値は？",
-          "answer": "負で、$-\\frac{1}{2}$。"
+          "answer": "$\\frac{7\\pi}6=\\pi+\\frac\\pi6$ は第三象限です。正弦は負で、値は $-\\sin\\frac\\pi6=-\\frac12$ です。"
         },
         {
           "id": "check-identity",
@@ -869,15 +869,15 @@
           "text": "$1-\\sin^2\\theta$ は $\\cos^2\\theta$ に置き換えられます。割るときは割る量がゼロでない条件が必要です。",
           "tex": "1-\\sin^2\\theta=\\cos^2\\theta",
           "check": "$\\cos\\theta\\ne0$ のとき $\\frac{1-\\sin^2 \\theta}{\\cos \\theta}$ を簡単にしなさい。",
-          "answer": "$\\cos\\theta$。"
+          "answer": "$1-\\sin^2\\theta=\\cos^2\\theta$。$\\cos\\theta\\ne0$ なので約分でき、$\\cos\\theta$ が残ります。"
         },
         {
           "id": "check-wave",
           "title": "中の角を基準角に合わせる",
-          "text": "$y=\\sin(2x)$ の山は $2x=\\frac{\\pi}{2}$ のときなので $x=\\frac{\\pi}{4}$。横幅は半分になります。",
+          "text": "$y=\\sin(2x)$ では、角 $2x$ が $0$ から $2\\pi$ まで動く間に、$x$ は $0$ から $\\pi$ まで動きます。山や谷の $x$ 座標も $y=\\sin x$ のときの半分です。",
           "tex": "2x=0,\\frac\\pi2,\\pi,\\frac{3\\pi}2,2\\pi",
-          "check": "$y=\\cos(2x)$ の周期は？",
-          "answer": "$\\pi$。"
+          "check": "$y=\\cos(2x)$ の最小の正の周期は？",
+          "answer": "$2x$ が $2\\pi$ 増えると一周するので、最小の正の周期は $2\\pi\\div2=\\pi$ です。"
         },
         {
           "id": "check-tangent-graph",
@@ -909,7 +909,7 @@
           "text": "$\\tan\\theta\\ge0$ でも、$\\theta=\\frac{\\pi}{2}$ は値自体がないため含みません。ゼロとなる角は含めます。",
           "tex": "\\tan0=0,\\qquad \\cos\\frac\\pi2=0",
           "check": "$0\\le\\theta<\\pi$ で $\\tan\\theta\\ge0$ の解は？",
-          "answer": "$0\\le\\theta<\\frac{\\pi}{2}$。"
+          "answer": "$\\theta=0$ で $0$、第一象限で正、第二象限で負。$\\frac{\\pi}{2}$ では定義されないので、$0\\le\\theta<\\frac{\\pi}{2}$ です。"
         },
         {
           "id": "check-sin-cos-addition",
@@ -933,7 +933,7 @@
           "text": "$\\sin2\\theta$ は $2\\sin\\theta$ ではありません。加法定理から、もう一つの因数 $\\cos\\theta$ が必要です。",
           "tex": "\\cos2\\theta=1-2\\sin^2\\theta",
           "check": "$\\sin \\theta=\\frac{1}{2}$ のとき $\\cos2\\theta$ は？",
-          "answer": "$1-2(\\frac{1}{2})^2=\\frac{1}{2}$。"
+          "answer": "正弦だけで表せる倍角の公式を使い、$\\cos2\\theta=1-2\\sin^2\\theta=1-2(\\frac12)^2=\\frac12$ です。"
         }
       ]
     }

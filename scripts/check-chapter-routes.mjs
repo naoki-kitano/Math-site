@@ -27,6 +27,17 @@ async function inspect(page,lesson,record) {
   const core=practiceForGroup(lesson,'core',practice);
   const rest=practice.filter(q=>!core.includes(q));
   const groupIds=lesson.practiceGroups?.map(g=>g.id)??[];
+  // One real cross-lesson repeat. The chapter ID has not been answered,
+  // but two plus negative five was already displayed in the main lesson.
+  const seenCopy=lesson.slug==='jr-numbers-check';
+  if(seenCopy){
+    await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+    await page.evaluate(key=>{
+      const state=JSON.parse(localStorage.getItem(key)??'{"version":1,"attempts":[]}');
+      state.attempts.push({id:'earlier-practice',exerciseId:'jr-signed-add-add-2-v1',method:'self',outcome:'seen',at:Date.now()-60000});
+      localStorage.setItem(key,JSON.stringify(state));
+    },storage);
+  }
   const current=page.locator('#practice:visible [data-practice-group]:visible .question');
   await page.goto(base+'/learn/'+lesson.slug+ext+'#practice',{waitUntil:'domcontentloaded'});
   await current.waitFor();
@@ -84,10 +95,11 @@ async function inspect(page,lesson,record) {
   assert.ok(saved.every(a=>!a.reviewOf && ['seen','retry'].includes(a.outcome)));
   record.saved=saved.length;
   if(rest.length){
-    await page.getByRole('button',{name:'まだ取り組んでいない問題を解く'}).click();
-    await checkPrompt(rest[0].id);
+    await page.getByRole('button',{name:'この章の練習を続ける'}).click();
+    const first=rest[Number(seenCopy)].id;
+    await checkPrompt(first);
     assert.equal(await current.locator('..').getAttribute('data-practice-group'),'remaining');
-    record.remaining=rest[0].id;
+    record.remaining=first;
   } else await page.locator('[data-task-pane="help"] .step-previous').click();
   for(const [i,id] of [...groupIds,'all'].entries()){
     await page.locator('#practice>details>summary').click();

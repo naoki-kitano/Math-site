@@ -62,9 +62,26 @@ async function walk({checks,warmup}) {
       await click(link);
       const card = active().querySelector('.repair-card');
       row.help = card.querySelector('h3').innerText;
-      await click(card.querySelector('.repair-exercise summary'));
-      if (!visible(card.querySelector('details[open] p'))) throw Error('No answer '+check.id);
-      health();
+      const reading=active().querySelector('.repair-reading');
+      const parts=[];
+      const last=Number(reading?.dataset.last);
+      if(!Number.isInteger(last)||last<2)throw Error('Missing repair '+check.id);
+      row.pages=last+1;
+      row.answerEdge=-Infinity;
+      row.top=0;
+      for(let stage=0;stage<=last;stage++){
+        if(Number(reading.dataset.stage)!==stage)throw Error('Wrong repair stage '+check.id);
+        const item=reading.querySelector('.repair-card');
+        parts.push(item.dataset.part);
+        const content=item.getBoundingClientRect();
+        const top=document.querySelector('.topbar').getBoundingClientRect().bottom;
+        row.top=Math.max(row.top,Math.ceil(top-content.top));
+        row.answerEdge=Math.max(row.answerEdge,edge(item));
+        health();
+        if(stage<last)await advance();
+      }
+      if(!parts.includes('check')||!parts.includes('solution'))throw Error('No question and answer '+check.id);
+      if(row.top>2||row.answerEdge>2)throw Error('Repair layout '+check.id+' '+JSON.stringify(row));
       await advance();
       const back = active().querySelector('[data-check-id]');
       if (back?.dataset.checkId!==check.id || back.querySelector('p').textContent!==prompt ||
@@ -80,7 +97,7 @@ async function walk({checks,warmup}) {
     const q=question();
     if (q?.dataset.questionId!==id) throw Error('Unexpected warm-up '+id);
     const prompt=q.querySelector('h3').textContent;
-    const link=button(q,'復習するところを探す');
+    const link=button(q,'復習する');
     if (!link) throw Error('No explanation '+id);
     const row={id,branch:'warmup',edge:edge(link)};
     await click(link);
