@@ -70,7 +70,7 @@ const figures:Record<string,Diagram[]>={
   {title:"指定された区間だけを見る",description:"この区間では頂点を通りますが、波の最下点までは進みません。最小値は両端の $1$ です。横軸には元の角を取ります。",xRange:[-.2,pi/2+.2],yRange:[0,1.8],
    xTicks:[{value:0,label:"$0$"},{value:pi/4,label:"$\\frac{\\pi}{4}$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"}],tick:.5,
    curves:[{label:"$y=\\sin x+\\cos x$、$0\\le x\\le\\frac{\\pi}{2}$",value:x=>Math.sin(x)+Math.cos(x),from:0,to:pi/2}],points:[{x:0,y:1,label:"左端 $(0,1)$"},{x:pi/4,y:Math.sqrt(2),label:"最大の点 $(\\frac{\\pi}{4},\\sqrt{2})$"},{x:pi/2,y:1,label:"右端 $(\\frac{\\pi}{2},1)$"}]},
-  {title:"元の角の範囲で交点を確かめる",description:"合成した波が高さ $1$ になる位置を見ます。右端の $2\\pi$ は指定範囲に含まれません。横軸は元の角です。",xRange:[-.5,2*pi+.5],yRange:[-2,2],xTicks:quarterTicks,
+  {title:"元の角の範囲で交点を確かめる",description:"合成した波が高さ $1$ になる位置を見ます。右端の $2\\pi$ は指定範囲に含まれません。",xRange:[-.5,2*pi+.5],yRange:[-2,2],xTicks:quarterTicks,
    curves:[{label:"$y=\\sin x+\\cos x$",value:x=>Math.sin(x)+Math.cos(x),from:0,to:2*pi},{label:"$y=1$",value:()=>1,color:blue}],points:[{x:0,y:1,label:"解 $0$"},{x:pi/2,y:1,label:"解 $\\frac{\\pi}{2}$"},{x:2*pi,y:1,label:"$2\\pi$ は範囲外",open:true}]}
  ],
  "chapter-four-check":[

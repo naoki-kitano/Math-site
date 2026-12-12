@@ -25,8 +25,10 @@ const copies:Record<string,string>={
  'chapter-five-check-log-shift-retry-v1':'logarithmic-graph-review-log-range-shift-6-v1'
 };
 for(const[id,source]of Object.entries(copies))math2ExplogAnswerFigures[id]=math2ExplogAnswerFigures[source];
+const logIntervals=['logarithmic-equations-practice-log-inequality-5-v1','chapter-five-check-log-increasing-inequality-retry-v1'];
+export const explogAnswerIds=[...Object.keys(math2ExplogAnswerFigures),...logIntervals];
 export default function Math2ExplogAnswerDiagram({exercise}:{exercise:Exercise}){
- if(['logarithmic-equations-practice-log-inequality-5-v1','chapter-five-check-log-increasing-inequality-retry-v1'].includes(exercise.id))return <LogInterval/>;
+ if(logIntervals.includes(exercise.id))return <LogInterval/>;
  const spec=math2ExplogAnswerFigures[exercise.id];if(!spec)return null;
  const value=(x:number)=>spec.kind==='exp'?spec.base**(x-spec.dx)+spec.dy:Math.log(x-spec.dx)/Math.log(spec.base)+spec.dy;
  const props:CoordinateDiagramProps={title:'解答のグラフ',description:spec.kind==='exp'?`漸近線 $y=${spec.dy}$ に近づきますが、交わりません。`:`定義域は $x>${spec.dx}$。漸近線 $x=${spec.dx}$ に近づきますが、交わりません。`,xRange:spec.xRange,yRange:spec.yRange,curves:[{label:`$${spec.tex}$`,value,...(spec.kind==='log'?{from:spec.dx+.001}:{})}],points:spec.points.map(([x,y,tex])=>({x,y,label:`$${tex}$`}))};

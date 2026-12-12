@@ -6,7 +6,7 @@ type GraphKind = "read" | "on-graph" | "linear" | "quadratic";
 
 const graphText: Record<GraphKind, { description: string; caption: string }> = {
   read: { description: "点Pは原点から右に3、下に2の位置にある", caption: m`$P(3,-2)$ は、原点から右に $3$、下に $2$ の位置です。` },
-  "on-graph": { description: "点Pの高さ7と、同じ横座標での直線の高さ6を比較する", caption: m`$x=3$ のとき直線の高さは $6$。点 $P$ の高さは $7$ です。` },
+  "on-graph": { description: "点Pの高さ7と、同じ横座標での直線の高さ6を比較する", caption: m`点 $P$ は直線より $1$ だけ上にあります。` },
   linear: { description: "切片3から、右に1、上に2進む直線", caption: m`$y=2x+3$ は $(0,3)$ を通り、横に $1$ 進むと縦に $2$ 上がります。` },
   quadratic: { description: "放物線上の横の座標が−3と3の二点が同じ高さ18にある", caption: m`$y=2x^2$ では、$x=-3,3$ の二点はともに高さ $18$ です。` },
 };

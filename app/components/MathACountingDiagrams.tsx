@@ -1,3 +1,4 @@
+import MathTable from "./MathTable";
 import {MathText} from "./MathText";
 function Person({x,y,name}:{x:number;y:number;name:string}){
  return <foreignObject x={x-18} y={y-18} width={36} height={36}><div style={{textAlign:"center",fontSize:18}}><MathText text={"$"+name+"$"}/></div></foreignObject>;
@@ -10,13 +11,11 @@ export default function MathACountingDiagrams({slug,index}:{slug:string;index:nu
   </svg>)}</div><figcaption><MathText text="どちらも $A$ から時計回りに $B,C,D$。回転は同じ、裏返しは別です。"/></figcaption>
  </figure>;
  if(slug==="ma-listing"&&index===1)return <figure className="math-a-figure">
-  <p>十の位を決めてから、残るカードを一の位に置きます。</p>
-  <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:6,textAlign:"center"}}>
-   {["十の位","一の位","整数"].map(label=><strong style={{fontSize:14}} key={label}>{label}</strong>)}
-   {[1,2,3].flatMap(a=>[1,2,3].filter(b=>b!==a).map(b=><div key={10*a+b} style={{display:"contents"}}>
-    <span><MathText text={`$${a}$`}/></span><span><MathText text={`$${b}$`}/></span><span><MathText text={`$${10*a+b}$`}/></span>
-   </div>))}
-  </div><figcaption>各行が一つの整数です。使ったカードは一の位の候補から除きます。</figcaption>
+  <MathTable caption="十の位に使ったカードを除く" headers={["十の位","一の位","整数"]}
+   rows={[1,2,3].map(a=>{
+    const remaining=[1,2,3].filter(b=>b!==a);
+    return ["$"+a+"$","$"+remaining.join(",")+"$","$"+remaining.map(b=>10*a+b).join(",")+"$"];
+   })}/>
  </figure>;
  if(slug==="ma-identical-permutation"&&index===1)return <figure className="math-a-figure">
   <svg viewBox="0 0 260 190" role="img" aria-label="右三回、上二回の格子と一つの最短経路">

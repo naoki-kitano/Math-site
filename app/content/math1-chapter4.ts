@@ -1,3 +1,4 @@
+import {addMathOneCheck} from "./math1-chapter-decisions";
 import {trigFoundationTopics} from "./math1-trig-foundations";
 import {trigExtensionTopics} from "./math1-trig-extension";
 import {triangleLawTopics} from "./math1-triangle-laws";
@@ -59,8 +60,7 @@ math1Chapter4Topics.forEach(({lesson,exercises},i)=>{
    const oldIndex=original?trigCheckSelection[original].findIndex(key=>e.id===`${lesson.slug}-${original}-${key}-v1`):-1;
    const id=oldIndex>=0?`${slug}-${lesson.slug}-${original}-${oldIndex+1}-v1`:`${slug}-${checkFamily}-${n+1}-v1`,stage=reviewOnly.has(e.id)?"review":"practice";
    if(original)legacyReviewGroups.set(id,slug+":"+lesson.slug+"-"+original);
-   math1TrigCheckExercises.push({...e,id,lesson:slug,stage,family:checkFamily,repair:checkFamily});
-   if(stage==="practice")groups[groupOf(i)].exerciseIds.push(id);
+   addMathOneCheck(math1TrigCheckExercises,groups[groupOf(i)],{...e,id,lesson:slug,stage,family:checkFamily,repair:checkFamily});
   });
  }
  for(const original of new Set(Object.values(originalFamilies))){

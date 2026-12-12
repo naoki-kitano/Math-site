@@ -7,12 +7,13 @@ const step=(kind:string,stage:number,label:string,text:string):FormulaStep=>({
 
 export const mathCCorrespondence:Record<string,FormulaLesson>={
  "mc-vector-division":{
-  title:"内分点までどれだけ進む？",goal:"比を、始点から進む割合に直します。",check:"",
+  title:"比から点の位置を決める",goal:"比を、始点から進む割合に直します。",check:"",
   steps:[
    step("division",0,"全体を三等分する",m`$AP:PB=1:2$。$AB$ を同じ長さに区切ると、全体は三つ分です。`),
    step("division",1,"始点から一つ分",m`$A$ から $B$ へ一つ分進んだ点が $P$ です。`),
    step("division",2,"比を変える",m`$2:1$ に変えると、$P$ は二つ分の位置へ移ります。始点も終点も同じです。`),
-   step("division",3,"外分点は線分の外",m`$PA:PB=2:1$ で外分すると、$PB$ 一つ分が $AB$ に等しくなります。$A$ から $B$ を通り越して同じ長さだけ進みます。`),
+   step("division",3,"外分点が $B$ の先に来るとき",m`$PA:PB=2:1$ で外分します。$B$ に近いので、$B$ の先へ $AB$ と同じ長さだけ進みます。`),
+   step("division",4,"外分点が $A$ の手前に来るとき",m`$PA:PB=1:2$ なら、近いのは $A$ です。$A$ から $B$ と反対向きに $AB$ と同じ長さだけ進みます。`),
    {label:"始点からの倍率",text:m`$A,B$ は異なる点、$m,n>0$。$AP:PB=m:n$ のとき、上の式が内分、下が外分（$m\ne n$）です。`,formulas:[m`\overrightarrow{AP}=\frac{m}{m+n}\overrightarrow{AB}`,m`\overrightarrow{AP}=\frac{m}{m-n}\overrightarrow{AB}`]}
   ]
  },
@@ -20,8 +21,9 @@ export const mathCCorrespondence:Record<string,FormulaLesson>={
   title:"空間の距離を測る",goal:"床の対角線を、次の三角形の一辺にします。",check:"",
   steps:[
    step("distance",0,"床にできる直角三角形",m`$O$ から横に $3$、奥に $4$ 進んだ点を $H$ とします。床の対角線 $OH$ は、直角三角形の斜辺です。`),
-   step("distance",1,"高さを加える",m`$H$ の真上に $2$ 進むと $P(3,4,2)$ です。垂線の足 $H(3,4,0)$ は、高さだけが $0$ です。`),
-   step("distance",2,"二度目の三平方",m`$OH$ と $HP$ が直角に交わるので、空間の距離 $OP$ にも三平方の定理が使えます。`)
+   step("distance",1,"高さを加える",m`$H$ の真上に $3$ 進むと $P(3,4,3)$ です。垂線の足 $H(3,4,0)$ は、高さだけが $0$ です。`),
+   step("distance",2,"二度目の三平方",m`$OH$ と $HP$ が直角に交わるので、空間の距離 $OP$ にも三平方の定理が使えます。`),
+   step("distance",3,"平面の下に移す",m`$P$ を $H$ の真下の $(3,4,-3)$ に移します。足は同じ $H$ で、高さが負でも距離は正です。`)
   ]
  },
  "mc-complex-roots":{
@@ -54,9 +56,9 @@ export const mathCCorrespondence:Record<string,FormulaLesson>={
  "mc-matrix-product":{
   title:"一つの行と一つの列で、何が求まる？",goal:"商品の個数と単価から、一店舗の売上を求めます。",check:"",
   steps:[
-   step("sales",0,"行と列を読む",m`左の行はノート、ペンの個数です。右の列は同じ順の単価（円）です。`),
+   step("sales",0,"行と列を読む",m`左の行は食パン、菓子パンの販売個数です。右の列は同じ順の単価（円）です。`),
    step("sales",1,"同じ商品の数を組にする","それぞれの個数に、その商品の単価を掛けます。"),
-   step("sales",2,"一成分にまとめる","商品の種類がそろっているので、二組の金額を足せます。この合計が積の一成分です。")
+   step("sales",2,"一成分にまとめる","二種類のパンの売上を足すと、この店舗の売上が求まります。これが行列の積の一成分です。")
   ]
  }
 };

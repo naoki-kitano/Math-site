@@ -158,15 +158,16 @@ function routes(n: number, k: number, t: number, p: Plot) {
         }),
       )}
       {p.dot(at(0, 0), navy)}
-      {p.dot(at(n, k), teal)}
+      {/* A count replaces the dot as soon as the paths reach that column. */}
+      {t < 2 && p.dot(at(n, k), teal)}
       {t > 1 && (
-        <g opacity={part(t, 1)}>
+        <g>
           {indexed(
             Array.from({ length: n }, (_, r) =>
               indexed(
                 Array.from({ length: r + 2 }, (_, j) => {
                   const row = r + 1;
-                  if (!counts(row, j)) return null;
+                  if (row > n * part(t, 1) || !counts(row, j)) return null;
                   const position = at(row, j);
                   return (
                     <>
@@ -533,9 +534,9 @@ export const algebraOperations: OperationMap = {
   identities: scene(
     "どの入力でも同じ高さになる条件",
     [
-      m`$y=2x+1$ と $y=ax+1$ は、どんな $a$ でも $x=0$ で交わります。図は $a=1$ から始めます。`,
-      m`入力を動かすと、傾きが違う二直線は高さがずれます。`,
-      m`$a=2$ にそろえると二直線が重なります。どの入力でも等しいには、傾きも切片も一致します。`,
+      m`$y=2x+1$ と $y=ax+1$ は、どんな $a$ でも $x=0$ で高さが $1$ です。`,
+      m`$a=1$ のまま $x$ を動かすと、傾きが違うので高さがずれます。`,
+      m`$a=2$ にそろえると二直線が重なります。傾きも切片も同じなら、どの入力でも高さは同じです。`,
     ],
     [-1.65, 2, -2, 4.6],
     linearComparison,

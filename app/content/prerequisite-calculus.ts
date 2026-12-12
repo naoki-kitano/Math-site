@@ -252,6 +252,11 @@ export const calculusPrerequisites:PrerequisitePlan[]=[
 // Per-item exceptions are necessary when a historical family combines different operations.
 // These IDs, including their chapter copies, are tested; do not replace them with prose matching.
 export const exercisePrerequisites:Record<string,string[]>={
+ "jr-equations-check-jr-quadratic-equation-zero-product-2-v1":["common-letter","zero"],
+ "jr-equations-check-jr-quadratic-equation-zero-product-6-v1":["common-letter","zero"],
+ "jr-geometry-check-jr-angles-triangle-2-v1":["congruent-order","triangle-angle"],
+ "jr-geometry-check-jr-angles-triangle-6-v1":["congruent-order","triangle-angle"],
+ "jr-geometry-check-guided-2-v1":["congruent-order","triangle-angle"],
  "root-relations-6-v1":["square-expand"],
  "root-relations-7-v1":["square-expand"],
  "root-relations-10-v1":["square-expand"],
@@ -325,6 +330,7 @@ export const exercisePrerequisites:Record<string,string[]>={
  "m3-monotonicity-extrema-review-2-v1":["derivative-sign"],
  "m3-concavity-inflection-practice-5-v1":["denominator"],
  "m3-concavity-inflection-review-2-v1":["denominator"],
+ "m3-applications-check-practice-9-v1":["derivative-sign"],
  "m3-curve-sketch-guided-1-v1":["derivative-sign"],
  "m3-curve-sketch-practice-1-v1":["derivative-sign"],
  "m3-curve-sketch-practice-2-v1":["derivative-sign"],

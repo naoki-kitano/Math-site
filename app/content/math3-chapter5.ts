@@ -249,7 +249,7 @@ add("curve-sketch","極限・増減・凹凸とグラフ","定義域の切れ目
  support("split-sketch","定義されない場所で区切る",m`$\dfrac1{x-1}$ は $x=1$ で定義されません。左右の極限は別々に取り、グラフをつなぎません。`,m`\lim_{x\to1-}\frac1{x-1}=-\infty,\quad\lim_{x\to1+}\frac1{x-1}=+\infty`,m`増減と凹凸は？`,m`$f'=-\dfrac1{(x-1)^2}$ より各区間で減少。$f''=\dfrac2{(x-1)^3}$ より左は上に凸、右は下に凸。$x=1$ は変曲点ではありません。`)
 ],[
  q("smooth-sketch",m`$y=e^x$ の増減・凹凸・横軸との関係を述べなさい。`,m`増加、下に凸、横軸と交わらず左で上から近づく。`,m`一回・二回の導関数と負の無限遠の極限を使います。`,m`$f'=f''=e^x>0$、$e^x>0$、$x\to-\infty$ で $e^x\to0$。`),
- q("split-sketch",m`$y=\dfrac1x$ の左右の曲線を原点でつないでよいですか。`,m`いけません。`,m`定義域と左右の極限を確認します。`,m`$0$ で定義されず、左右では $-\infty,+\infty$ へ発散します。`)
+ q("split-sketch",m`$y=\dfrac1x$ の左右の曲線を原点でつないでよいですか。`,m`原点ではつなげません。`,m`原点の横座標を分母に入れられますか。`,m`$x=0$ では関数値がありません。$x$ が $0$ に近づくと、左では $-\infty$、右では $+\infty$ に発散します。`)
 ],[
  q("smooth-sketch",m`$y=xe^x$ の概形のため、極値・変曲点・左右の極限を求めなさい。`,m`極小点 $(-1,-\dfrac1e)$、変曲点 $(-2,-\dfrac2{e^2})$。左端 $0-$、右端 $+\infty$。`,m`$f'=e^x(x+1)$、$f''=e^x(x+2)$ を使います。`,m`$-1$ の前で減少、後で増加。$-2$ の前で上に凸、後で下に凸。左端は $t=-x$ と置き $-\dfrac{t}{e^t}\to0-$。`),
  q("split-sketch",m`$y=\dfrac1{x-1}$ の漸近線、増減、凹凸を求めなさい。`,m`漸近線 $x=1,y=0$。各区間で減少。$x<1$ で上に凸、$x>1$ で下に凸。`,m`分母が $0$ になる $x=1$ では定義されないので、その左右を別々に調べます。`,m`$f'=-\dfrac1{(x-1)^2}$、$f''=\dfrac2{(x-1)^3}$。左右の極限と無限遠の極限で漸近線を得ます。`)
@@ -321,31 +321,35 @@ add("velocity-acceleration","位置・速度・加速度","速度の符号は動
  q("motion-direction",m`$v(t)=t(t-2)$ メートル毎秒。$0<t<3$ で向きが変わる時刻は？`,m`$2$ 秒。負から正の向きへ変わる。`,m`この区間では $t>0$ です。`,m`$t-2$ が符号を決めます。$t=0$ は指定区間外です。`)
 ],"m3-monotonicity-extrema");
 
+// The learner may see any of these exercises separately during review.
+const fenceProblem=(length:number,task:string)=>
+ m`壁を一辺とする長方形の残り三辺に、全長 $${length}\,\mathrm m$ の柵を使います。${task}`;
+
 add("optimization-model","条件から作る最大・最小","条件から長さを一つの変数で表し、実際に作れる範囲で面積を比べます。",[
  m`長さや面積を最大にする問題では、まず何を変えられるか、何を最大にしたいかを決めます。`,
  m`条件を使って量を一つの変数の関数にし、その変数が動ける範囲を調べます。最大・最小を求めたら、答えを元の長さや面積へ戻します。`
 ],m`使える長さを固定すると、一辺を決めればもう一辺も決まります。面積を一辺の関数で表し、許された区間で最大・最小を調べます。`,[
  ex("周の長さから面積を作る",m`周の長さが $20\,\mathrm{cm}$ の長方形の面積を最大にしなさい。`,m`一辺を $x\,\mathrm{cm}$ と置き、もう一辺を周の条件で表します。`,m`もう一辺は $(10-x)\,\mathrm{cm}$。両辺が正なので $0<x<10$。面積 $A=x(10-x)$、$A'=10-2x$ は $5$ の前で正、後で負。`,m`$5\,\mathrm{cm}$ 四方で最大面積 $25\,\mathrm{cm^2}$。$x=5$ は定義域内です。`),
- ex("壁を使って囲む",m`壁に沿う長方形を、残り三辺の合計 $12\,\mathrm m$ の柵で囲みます。面積の最大値を求めなさい。`,m`壁に垂直な辺を $x\,\mathrm m$ と置くと、その辺の柵は二本必要です。`,m`壁に平行な辺は $(12-2x)\,\mathrm m$。$0<x<6$。$A=x(12-2x)$、$A'=12-4x$ より $x=3$ で増加から減少へ。`,m`垂直な辺 $3\,\mathrm m$、平行な辺 $6\,\mathrm m$、最大面積 $18\,\mathrm{m^2}$。`)
+ ex("壁を使って囲む",fenceProblem(12,"面積の最大値を求めなさい。"),m`壁に垂直な辺を $x\,\mathrm m$ と置くと、その辺の柵は二本必要です。`,m`壁に平行な辺は $(12-2x)\,\mathrm m$。$0<x<6$。$A=x(12-2x)$、$A'=12-4x$ より $x=3$ で増加から減少へ。`,m`垂直な辺 $3\,\mathrm m$、平行な辺 $6\,\mathrm m$、最大面積 $18\,\mathrm{m^2}$。`)
 ],[
  support("rectangle","制約からもう一辺を表す",m`周の長さが $20$ なら、二辺の和は $10$。一辺が $x$ ならもう一辺は $10-x$。両辺が正である条件も式にします。`,m`A=x(10-x),\quad0<x<10`,m`最大の面積と辺の長さは？`,m`$A'=10-2x$ が正から負に変わる $x=5$。二辺は $5,5$、最大面積 $25$。`),
- support("fence","同じ長さが何本あるか",m`壁に垂直な辺を $x$ と置くと、その長さの柵は二本。三辺の合計が $12$ なら残りは $12-2x$ です。`,m`A=x(12-2x),\quad0<x<6`,m`面積が最大になる配置は？`,m`$A'=12-4x$ より $x=3$ で最大。もう一辺は $6$、面積は $18$。`)
+ support("fence","同じ長さが何本あるか",fenceProblem(12,m`壁に垂直な二辺をそれぞれ $x\,\mathrm m$ とすると、残る一辺は $(12-2x)\,\mathrm m$ です。`),m`A=x(12-2x),\quad0<x<6`,m`面積が最大になる配置は？`,m`$A'=12-4x$ は $x=3$ で正から負に変わります。壁に垂直な辺 $3\,\mathrm m$、平行な辺 $6\,\mathrm m$ で最大面積 $18\,\mathrm{m^2}$ です。`)
 ],[
  q("rectangle",m`周 $12\,\mathrm{cm}$ の長方形で一辺を $x\,\mathrm{cm}$ とします。面積と $x$ の範囲を表し、最大値を求めなさい。`,m`$A=x(6-x)$、$0<x<6$。最大 $9\,\mathrm{cm^2}$、二辺 $3,3\,\mathrm{cm}$。`,m`周を半分にすると二辺の和です。`,m`$A'=6-2x$ は $3$ の前で正、後で負。`),
- q("fence",m`壁以外の三辺の柵の合計が $8\,\mathrm m$。壁に垂直な辺を $x$ として最大面積を求めなさい。`,m`$8\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $4\,\mathrm m$。`,m`垂直な辺は $x$ が二本なので、平行な辺は $8-2x$ です。`,m`$A=x(8-2x)$、$0<x<4$。$A'=8-4x$ は $2$ で正から負。`)
+ q("fence",fenceProblem(8,m`壁に垂直な辺を $x\,\mathrm m$ として最大面積を求めなさい。`),m`$8\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $4\,\mathrm m$。`,m`垂直な辺は $x$ が二本なので、平行な辺は $8-2x$ です。`,m`$A=x(8-2x)$、$0<x<4$。$A'=8-4x$ は $2$ で正から負。`)
 ],[
  q("rectangle",m`周 $16\,\mathrm{cm}$ の長方形の面積の最大値と辺の長さを求めなさい。`,m`最大 $16\,\mathrm{cm^2}$、二辺 $4,4\,\mathrm{cm}$。`,m`周の半分 $8$ が二辺の和なので、一辺を $x$ とするともう一辺は $8-x$ です。`,m`$A=x(8-x)$、$0<x<8$。$A'=8-2x$ が $4$ の前で正、後で負なので、$x=4$ で最大。`),
- q("fence",m`壁以外の三辺の柵が計 $20\,\mathrm m$。囲む面積の最大値と辺の長さは？`,m`最大 $50\,\mathrm{m^2}$。垂直 $5\,\mathrm m$、平行 $10\,\mathrm m$。`,m`二本ある辺の長さを $x$ とします。`,m`$A=x(20-2x)$、$0<x<10$。$A'=20-4x$ が $5$ で正から負。`)
+ q("fence",fenceProblem(20,"最大面積と、そのときの辺の長さは？"),m`最大 $50\,\mathrm{m^2}$。垂直 $5\,\mathrm m$、平行 $10\,\mathrm m$。`,m`壁に垂直な辺を $x\,\mathrm m$ とすると、同じ長さの柵が二本必要です。`,m`$A=x(20-2x)$、$0<x<10$。$A'=20-4x$ が $5$ で正から負。`)
 ],[
  q("rectangle",m`二つの正の数の和が $10$ です。積の最大値と二数を求めなさい。`,m`最大値 $25$、二数は $5,5$。`,m`一方が $x$ なら他方は $10-x$。`,m`$P=x(10-x)$、$0<x<10$。$P'=10-2x$ より $5$ で最大。`),
  q("rectangle",m`周 $20\,\mathrm{cm}$ の長方形の面積に最小値はありますか。辺は正とします。`,m`ありません。`,m`面積ゼロになる図形は長方形として許されるか考えます。`,m`$A=x(10-x)>0$、$0<x<10$。端で $0$ へ近づきますが、辺が正の間は取りません。`),
  q("rectangle",m`周 $20\,\mathrm{cm}$ の長方形で、一辺 $x$ を $2\le x\le4$ に限ると最大面積はいくらですか。`,m`$24\,\mathrm{cm^2}$。二辺 $4,6\,\mathrm{cm}$。`,m`$A=x(10-x)$ の導関数 $A'=10-2x$ の符号を、指定区間 $2\le x\le4$ で調べます。`,m`$A'=10-2x>0$ が指定区間で成り立つので、右端 $x=4$ で最大。`),
- q("fence",m`三辺の柵が計 $12\,\mathrm m$。壁に垂直な辺を $1\le x\le2$ に限ると最大面積は？`,m`$16\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $8\,\mathrm m$。`,m`$A=x(12-2x)$ の導関数 $A'=12-4x$ の符号を、指定区間 $1\le x\le2$ で調べます。`,m`$A=x(12-2x)$、$A'=12-4x>0$ なので右端 $x=2$ が最大。`),
- q("fence",m`三辺の柵が計 $12\,\mathrm m$。両辺を正とすると面積に最小値はありますか。`,m`ありません。`,m`$0<x<6$ の端に近づけます。`,m`$A=x(12-2x)>0$。$x\to0+$ で $A\to0$ ですが $0$ を取りません。`),
+ q("fence",fenceProblem(12,m`壁に垂直な辺が $x\,\mathrm m$ で、$1\le x\le2$ のとき、最大面積は？`),m`$16\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $8\,\mathrm m$。`,m`$A=x(12-2x)$ の導関数 $A'=12-4x$ の符号を、指定区間 $1\le x\le2$ で調べます。`,m`$A=x(12-2x)$、$A'=12-4x>0$ なので右端 $x=2$ が最大。`),
+ q("fence",fenceProblem(12,"各辺の長さが正のとき、面積に最小値はありますか。"),m`ありません。`,m`壁に垂直な辺を $x\,\mathrm m$ とします。$x$ を $0$ に近づけると面積はどうなりますか。`,m`$0<x<6$ なら $A=x(12-2x)>0$。$x\to0+$ で $A\to0$ ですが、正の辺だけでは面積は $0$ になりません。`),
  q("rectangle",m`周 $20\,\mathrm{cm}$ の長方形は、一辺が $5\,\mathrm{cm}$ のとき面積が最大になります。その最大面積を求めなさい。`,m`$25\,\mathrm{cm^2}$。`,m`もう一辺は周の半分から $5$ を引いた長さです。二辺の積で面積を求めます。`,m`もう一辺も $5\,\mathrm{cm}$。$A=5\cdot5=25\,\mathrm{cm^2}$ と元の量へ戻します。`)
 ],[
  q("rectangle",m`周 $24\,\mathrm{cm}$ の長方形の面積の最大値と辺の長さは？`,m`$36\,\mathrm{cm^2}$、二辺 $6,6\,\mathrm{cm}$。`,m`二辺の和は $12$。`,m`$A=x(12-x)$、$0<x<12$。$A'=12-2x$ が $6$ で正から負へ変わります。`),
- q("fence",m`三辺の柵が計 $16\,\mathrm m$。壁に沿う長方形の最大面積と辺の長さは？`,m`$32\,\mathrm{m^2}$。垂直 $4\,\mathrm m$、平行 $8\,\mathrm m$。`,m`垂直な辺を $x$ とすると二本で $2x$。残る平行な辺は $16-2x$ なので、面積は二辺の積です。`,m`$A=x(16-2x)$、$0<x<8$。$A'=16-4x$ は $4$ で正から負。`)
+ q("fence",fenceProblem(16,"最大面積と、そのときの辺の長さは？"),m`$32\,\mathrm{m^2}$。垂直 $4\,\mathrm m$、平行 $8\,\mathrm m$。`,m`垂直な辺を $x$ とすると二本で $2x$。残る平行な辺は $16-2x$ なので、面積は二辺の積です。`,m`$A=x(16-2x)$、$0<x<8$。$A'=16-4x$ は $4$ で正から負。`)
 ],"m3-global-extrema");
 
 add("derivative-inequalities","差の最小値と不等式","両辺の差を一つの関数にすると、その最小値から大小を判断できます。",[
@@ -395,8 +399,8 @@ function extra(slug:string,stage:Exercise["stage"],id:string,item:Q){
  math3Chapter5Exercises.push({id:"m3-"+slug+"-"+stage+"-"+id+"-v1",lesson:"m3-"+slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]});
 }
 extra("optimization-model","review","minimum",q("area-infimum",m`周 $12\,\mathrm{cm}$ の長方形で、辺は正です。面積に最小値はありますか。`,m`ありません。`,m`$0<x<6$ の端で面積がどうなるか調べます。`,m`$A=x(6-x)>0$ で、$x\to0+$ なら $A\to0$。ゼロの面積は取りません。`));
-extra("optimization-model","review","endpoint",q("constrained-area",m`三辺の柵の合計が $14\,\mathrm m$。壁に垂直な辺 $x$ を $1\le x\le2$ とすると、面積の最大値は？`,m`$20\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $10\,\mathrm m$。`,m`$A=x(14-2x)$ の増減を指定区間で見ます。`,m`$A'=14-4x>0$ なので右端 $x=2$ が最大。$A(2)=20$。`));
-extra("optimization-model","practice","parallel-side",q("fence",m`三辺の柵の合計が $12\,\mathrm m$。今度は壁に平行な辺を $x\,\mathrm m$ として、最大面積を求めなさい。`,m`最大面積 $18\,\mathrm{m^2}$。平行な辺 $6\,\mathrm m$、垂直な辺 $3\,\mathrm m$。`,m`残る $12-x$ を二本の同じ長さの辺へ分けます。`,m`垂直な辺は $\dfrac{12-x}{2}$。$A=\dfrac{x(12-x)}2$、$0<x<12$。$A'=6-x$ は $6$ で正から負なので $A(6)=18$ が最大。`));
+extra("optimization-model","review","endpoint",q("constrained-area",fenceProblem(14,m`壁に垂直な辺が $x\,\mathrm m$ で、$1\le x\le2$ のとき、最大面積は？`),m`$20\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $10\,\mathrm m$。`,m`$A=x(14-2x)$ の増減を指定区間で見ます。`,m`$A'=14-4x>0$ なので右端 $x=2$ が最大。$A(2)=20$。`));
+extra("optimization-model","practice","parallel-side",q("fence",fenceProblem(12,m`壁に平行な辺を $x\,\mathrm m$ として、面積を $x$ の式で表し、最大値を求めなさい。`),m`$A=\dfrac{x(12-x)}{2}$。$x=6$ で最大面積 $18\,\mathrm{m^2}$。`,m`平行な辺に使う柵を引いた残りは、どの二辺に分けますか。`,m`垂直な辺は $\dfrac{12-x}{2}\,\mathrm m$。$A=\dfrac{x(12-x)}2$、$0<x<12$。$A'=6-x$ は $6$ で正から負に変わります。`));
 extra("velocity-acceleration","practice","speed",q("speed-change",m`$s(t)=t^2-6t$ メートル。$0<t<3$ 秒で、速さは増えますか、減りますか。`,m`減ります。`,m`$v=2t-6$ はこの区間で負です。`,m`速さは $|v|=6-2t$、その導関数は $-2<0$。加速度は正ですが速さは減ります。`));
 extra("velocity-acceleration","review","speed",q("speed-change",m`$s(t)=e^{-t}$ メートル。$t>0$ 秒で、加速度の符号と速さの増減を求めなさい。`,m`加速度は正、速さは減少。`,m`速度が負なので絶対値を取ってから増減を調べます。`,m`$v=-e^{-t}<0$、$a=e^{-t}>0$。速さは $e^{-t}$、その導関数は $-e^{-t}<0$。`));
 
@@ -421,9 +425,93 @@ export const math3ApplicationsCheckSelection=[
  ["roots-existence-count",4,2],["derivative-inequalities",4,2],
  ["velocity-acceleration",3,2],["optimization-model",1,1]
 ] as const;
+// Keep the assessment family and review route, but change the mathematical
+// condition. A sign, an endpoint or a zero can change the conclusion.
+function checkTask(prompt:string,answer:string,hint:string,working:string){
+ return {prompt,answer,hints:[hint],steps:[{title:"考えて進める",text:working},{title:"答え",text:answer}]};
+}
+type CheckKey=(typeof math3ApplicationsCheckSelection)[number][0]|"closed"|"unique";
+const checkPractice:Record<CheckKey,ReturnType<typeof checkTask>>={
+ "tangent-at-point":checkTask(
+  m`$y=\sqrt{x+1}$ の $x=3$ における接線は？`,
+  m`$y=\dfrac{x+5}{4}$`,
+  m`接点の横座標と、根号の中の値を区別します。`,
+  m`接点は $(3,2)$。$y'=\frac{1}{2\sqrt{x+1}}$ より傾きは $\frac14$ なので、$y-2=\frac14(x-3)$ です。`),
+ "normal-line":checkTask(
+  m`$y=(x+3)^2-1$ の $x=-3$ での法線は？`,
+  m`$x=-3$`,
+  m`傾きの逆数を取る前に、接線の向きを確かめます。`,
+  m`$y'=2(x+3)$ は $x=-3$ で $0$。接線は水平なので、法線は $(-3,-1)$ を通る鉛直線です。`),
+ "unknown-contact":checkTask(
+  m`点 $(1,2)$ を通る $y=x^2+1$ の接線をすべて求めなさい。`,
+  m`$y=2x$ の一本です。`,
+  m`接点の横座標を $t$ として、指定された点が接線上にある条件を書きます。`,
+  m`接線は $y=2tx-t^2+1$。$(1,2)$ を代入すると $2=2t-t^2+1$、つまり $(t-1)^2=0$ なので $t=1$ だけです。`),
+ "linear-approximation":checkTask(
+  m`$x=1$ での一次近似を使って $\frac{1}{0.98}$ を求めなさい。`,
+  m`$\dfrac{1}{0.98}\approx1.02$`,
+  m`入力の変化量と接線の傾きの符号を、それぞれ確かめます。`,
+  m`$f(x)=\frac1x$ では $f(1)=1$、$f'(1)=-1$。入力の変化は $-0.02$ なので、$1+(-1)(-0.02)=1.02$ です。`),
+ "mean-value-theorem":checkTask(
+  m`$f(x)=\sqrt{x}$ に区間 $[0,9]$ で平均値の定理を使える理由を述べ、定理の $c$ を求めなさい。`,
+  m`定理を使えて、$c=\dfrac94$ です。`,
+  m`端点と区間の内部で、どの条件が必要ですか。`,
+  m`$[0,9]$ で連続、$(0,9)$ で微分可能です。$f'(c)=\frac{1}{2\sqrt c}=\frac{3-0}{9-0}=\frac13$ より $\sqrt c=\frac32$ です。`),
+ "monotonicity-extrema":checkTask(
+  m`$f(x)=x^3-3x^2+3x$ の増減と極値は？`,
+  m`実数全体で増加し、極値はありません。`,
+  m`導関数が $0$ になる点の左右で、符号が変わるかを調べます。`,
+  m`$f'(x)=3(x-1)^2$ は $x=1$ の両側で正です。$x=1$ でも関数は連続なので、増加から減少への切り替わりはありません。`),
+ "global-extrema":checkTask(
+  m`$f(x)=xe^{-x}$ の $x>1$ での最大値・最小値は？`,
+  m`最大値も最小値もありません。`,
+  m`導関数が $0$ になる点は、指定された範囲に入りますか。`,
+  m`$f'(x)=e^{-x}(1-x)<0$ なので減少します。$x=1$ は範囲外で、どの点でも左により大きい値、右により小さい値があります。`),
+ "concavity-inflection":checkTask(
+  m`$y=x^4+2x$ の凹凸を調べ、変曲点があれば求めなさい。`,
+  m`実数全体で下に凸で、変曲点はありません。`,
+  m`第二次導関数が $0$ になる点の前後で、凹凸は変わりますか。`,
+  m`$y'=4x^3+2$、$y''=12x^2$。$x=0$ では $y''=0$ ですが、左右とも $y''>0$ で符号は変わりません。`),
+ "curve-sketch":checkTask(
+  m`$y=-\log x$ の概形を、定義域・軸との交点・増減・凹凸・両端の極限から説明しなさい。`,
+  m`$x>0$ で減少し、下に凸です。軸との交点は $(1,0)$ のみ。$x\to0+$ で $+\infty$、$x\to+\infty$ で $-\infty$ に向かいます。`,
+  m`$\log x$ の前の負号が、傾きと両端の極限にどう影響するかを考えます。`,
+  m`$x>0$ で $y'=-\frac1x<0$、$y''=\frac1{x^2}>0$。$\log x=0$ は $x=1$ で、両端の極限は $\log x$ と符号が反対です。`),
+ "roots-existence-count":checkTask(
+  m`$e^x-x=4$ の実数解の個数を求めなさい。`,
+  m`実数解は二つです。`,
+  m`左辺の増減が切り替わる点で区間を分け、その両側で解の存在を確かめます。`,
+  m`$f(x)=e^x-x-4$ は連続です。$f'=e^x-1$ より $0$ まで減少し、その後増加します。$f(0)=-3$、$f(-4)=e^{-4}>0$、$f(3)=e^3-7>0$（$e>2$）なので左右に一つずつ解があります。`),
+ "derivative-inequalities":checkTask(
+  m`$x>0$ で $x\log x\ge x-1$ を証明し、等号が成り立つ条件も答えなさい。`,
+  m`不等式は成り立ち、等号は $x=1$ のときだけです。`,
+  m`左辺から右辺を引くと、どこで最小になりますか。`,
+  m`$F(x)=x\log x-x+1$ とすると、$F'(x)=\log x$ は $0<x<1$ で負、$x>1$ で正です。最小値は $F(1)=0$ です。`),
+ "velocity-acceleration":checkTask(
+  m`直線上の物体の $t$ 秒後の位置は $s(t)=t^3-3t^2+3t$ メートルです。$0<t<2$ で静止する時刻を求め、そのとき進む向きが変わるか答えなさい。`,
+  m`$1$ 秒後に静止しますが、向きは変わりません。`,
+  m`速度が $0$ の瞬間と、その前後の速度の符号を分けて調べます。`,
+  m`$v(t)=s'(t)=3(t-1)^2$。$t=1$ で $0$ になりますが、その前も後も正です。`),
+ "optimization-model":checkTask(
+  m`正の数 $x,y$ が $2x+y=12$ を満たします。積 $xy$ の最大値と、そのときの $x,y$ を求めなさい。`,
+  m`$x=3,\ y=6$ のとき最大値 $18$ です。`,
+  m`$x$ を一つ決めると $y$ はどう決まりますか。二数が正になる範囲も調べます。`,
+  m`$y=12-2x$ より $0<x<6$。$P=x(12-2x)$ とすると $P'=12-4x$ は $x=3$ で正から負に変わります。`),
+ closed:checkTask(
+  m`$f(x)=xe^{-x}$ の $1\le x\le3$ での最大値・最小値は？`,
+  m`最大値は $\dfrac1e$（$x=1$）、最小値は $\dfrac{3}{e^3}$（$x=3$）です。`,
+  m`区間内の増減を調べ、両端の値も比べます。`,
+  m`$1<x<3$ では $f'(x)=e^{-x}(1-x)<0$ なので減少します。両端を含むため、左端 $f(1)$ が最大、右端 $f(3)$ が最小です。`),
+ unique:checkTask(
+  m`$e^x=2-x$ の実数解の個数を求めなさい。`,
+  m`実数解は一つです。`,
+  m`解があることと、二つ以上はないことを分けて示します。`,
+  m`$f(x)=e^x+x-2$ は連続で $f(0)=-1<0<f(1)=e-1$。中間値の定理より解があり、$f'(x)=e^x+1>0$ なので一つだけです。`),
+};
 const checkSources=math3ApplicationsCheckSelection.map(([slug,p,r])=>{
  const lesson=math3Chapter5Lessons.find(l=>l.slug==="m3-"+slug)!;
- return {lesson,practice:math3Chapter5Exercises.find(e=>e.id===lesson.slug+"-practice-"+p+"-v1")!,review:math3Chapter5Exercises.find(e=>e.id===lesson.slug+"-review-"+r+"-v1")!};
+ const base=math3Chapter5Exercises.find(e=>e.id===lesson.slug+"-practice-"+p+"-v1")!;
+ return {lesson,practice:{...base,...checkPractice[slug]},review:math3Chapter5Exercises.find(e=>e.id===lesson.slug+"-review-"+r+"-v1")!};
 });
 math3Chapter5Lessons.push({
  slug:chapterCheckSlug,title:"微分の応用を確かめる",basicsTitle:"微分で調べる量",subject:"数学III",chapter:"微分の応用",
@@ -453,7 +541,7 @@ const closedAlternate=math3Chapter5Exercises.find(e=>e.id==="m3-global-extrema-r
 math3Chapter5Exercises.push({...closedAlternate,id:chapterCheckSlug+"-review-closed-v1",lesson:chapterCheckSlug,stage:"review",family:"m3-global-extrema-"+closedAlternate.family,repair:"m3-global-extrema-"+closedAlternate.repair});
 const oneRootAlternate=math3Chapter5Exercises.find(e=>e.id==="m3-roots-existence-count-review-1-v1")!;
 math3Chapter5Exercises.push({...oneRootAlternate,id:chapterCheckSlug+"-review-unique-v1",lesson:chapterCheckSlug,stage:"review",family:"m3-roots-existence-count-"+oneRootAlternate.family,repair:"m3-roots-existence-count-"+oneRootAlternate.repair});
-for(const [label,id] of [["closed","m3-global-extrema-practice-1-v1"],["unique","m3-roots-existence-count-practice-3-v1"]]){
+for(const [label,id] of [["closed","m3-global-extrema-practice-1-v1"],["unique","m3-roots-existence-count-practice-3-v1"]] as const){
  const source=math3Chapter5Exercises.find(e=>e.id===id)!;
- math3Chapter5Exercises.push({...source,id:chapterCheckSlug+"-practice-"+label+"-v1",lesson:chapterCheckSlug,stage:"practice",family:source.lesson+"-"+source.family,repair:source.lesson+"-"+source.repair});
+ math3Chapter5Exercises.push({...source,...checkPractice[label],id:chapterCheckSlug+"-practice-"+label+"-v1",lesson:chapterCheckSlug,stage:"practice",family:source.lesson+"-"+source.family,repair:source.lesson+"-"+source.repair});
 }

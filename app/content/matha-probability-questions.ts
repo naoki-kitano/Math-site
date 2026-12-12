@@ -19,7 +19,16 @@ export function coinEvent(n:number,k:number,atLeast=false):Q{
  const selected=all.filter(s=>atLeast?s.split("表").length-1>=k:s.split("表").length-1===k);
  return q(m`硬貨を $${n}$ 回投げます。順番を区別し、「表が${atLeast?"少なくとも":"ちょうど"} $${k}$ 回」という事象の結果をすべて書きなさい。`,selected.join("、")+"。",
  "最初の結果を固定し、次の表・裏へ枝を分けます。条件に合う列を残します。",
- `すべての列は ${all.join("、")}。表の回数を調べると、${selected.join("、")} が当てはまります。表が出る位置が違えば、別の結果です。`);
+ atLeast&&k===0?m`表の回数は $${range(n+1).join(",")}$ 回のどれでも $0$ 以上です。したがって全 $${all.length}$ 列が当てはまります。`:
+ k===0?"表が一度も出ないので、すべて裏です。":
+ n===2&&k===1&&!atLeast?"初めが裏なら次は表、初めが表なら次は裏です。":
+ m`表の回数は $${atLeast?range(n-k+1,k).join(","):k}$ 回です。表を置く位置が違えば、別の結果です。`);
+}
+export function checkCoinList(atLeast:boolean):Q {
+ return q(m`硬貨を $2$ 回投げます。表が${atLeast?"少なくとも":"ちょうど"} $1$ 回出る結果を「表裏、裏表」と書きました。これで全部ですか。理由も答えなさい。`,
+  atLeast?"表表が抜けています。表が $2$ 回でも $1$ 回以上です。":"この二つです。表が $2$ 回の表表は含みません。",
+  "表表と裏裏は、それぞれ表が何回出た列ですか。",
+  m`表裏と裏表では表が $1$ 回、裏裏では $0$ 回です。表表の $2$ 回が「${atLeast?"少なくとも":"ちょうど"} $1$ 回」に含まれるかを比べます。`);
 }
 export function color(r:number,b:number,judgment=false):Q{
  const p=r/(r+b);
@@ -33,11 +42,12 @@ export function color(r:number,b:number,judgment=false):Q{
 }
 export function diceSum(target:number):Q{
  const pairs=range(6,1).flatMap(a=>range(6,1).filter(b=>a+b===target).map(b=>`(${a},${b})`));
- return checked(q(m`独立な公平な赤・白のさいころを $1$ 回ずつ投げます。和が $${target}$ になる確率を求め、「和の種類は等確率」としてよいかも説明しなさい。`,
+ const equal=m`赤の $6$ 通りは等確率で、赤がどの目でも白の $6$ 通りは等確率です。したがって $6\times6=36$ 組は等確率です。`;
+ return checked(q(m`公平な赤と白のさいころを $1$ 回ずつ投げます。赤の目は白の出方に影響しません。和が $${target}$ になる確率を求め、「和の種類は等確率」としてよいかも説明しなさい。`,
  m`$${f(pairs.length,36)}$。和の種類は等確率ではありません。和ごとに出目の組の数が違います。`,
  "赤の目を一つずつ固定し、求める和になる白の目を探します。",
- m`等確率なのは順序付きの $36$ 組。条件に合う組は ${pairs.map(pair=>`$${pair}$`).join("、")} の $${pairs.length}$ 組なので $${reducedFraction(pairs.length,36)}$。和が $2$ の組は一つ、和が $7$ の組は六つで、和そのものは等確率ではありません。`,pairs.length/36),"sum",[target],[
- {title:"等確率の全体",text:m`赤と白を区別した順序付きの組は $6\times6=36$ 通りです。独立な公平なさいころなので、各組は等確率です。`},
+ equal+m`条件に合う組は ${pairs.map(pair=>`$${pair}$`).join("、")} の $${pairs.length}$ 組なので $${reducedFraction(pairs.length,36)}$。和が $2$ の組は一つ、和が $7$ の組は六つで、和そのものは等確率ではありません。`,pairs.length/36),"sum",[target],[
+ {title:"等確率の全体",text:equal},
  {title:"求める和の組",text:m`条件に合うのは ${pairs.map(pair=>`$${pair}$`).join("、")} の $${pairs.length}$ 組です。`},
  {title:"割合を求める",text:m`和が $2$ になるのは一組、和が $7$ になるのは六組。同じ確率で起こるのは和ではなく出目の組です。`,tex:reducedFraction(pairs.length,36)}
  ]);
@@ -62,11 +72,13 @@ export function card(n:number,k:number):Q{
  ]);
 }
 export function noHeads(n:number):Q{
- return checked(q(m`公平な硬貨を独立に $${n}$ 回投げます。少なくとも $1$ 回表が出る確率を求めなさい。`,m`$${f(2**n-1,2**n)}$。`,
+ const opposite=n===2?m`表表、表裏、裏表、裏裏の $4$ 列のうち、表が一度も出ないのは裏裏だけです。`:
+  m`各回に表と裏があるので全 $2^{${n}}=${2**n}$ 列。そのうち表が一度も出ないのは全部裏の $1$ 列です。`;
+ return checked(q(m`公平な硬貨を $${n}$ 回投げます。前の結果は次の出方に影響しません。少なくとも $1$ 回表が出る確率を求めなさい。`,m`$${f(2**n-1,2**n)}$。`,
  "求める事象の反対は、表が一度も出ないことです。",
- m`等確率の列は $2^{${n}}=${2**n}$ 通り。そのうち全部裏の一列だけを除きます。$1-\frac1{${2**n}}=${f(2**n-1,2**n)}$。`,1-1/2**n),"heads",[n],[
- {title:"反対の事象",text:m`等確率の列は $2^{${n}}=${2**n}$ 通り。そのうち「全部裏」は一列なので、確率は $\frac1{${2**n}}$ です。`},
- {title:"全体から引く",text:"「少なくとも一回表」と「全部裏」は重ならず、合わせると全体になるため、1から引きます。",tex:m`1-\frac1{${2**n}}=${f(2**n-1,2**n)}`}
+ opposite+m`どの列も等確率なので、$1-\frac1{${2**n}}=${f(2**n-1,2**n)}$。`,1-1/2**n),"heads",[n],[
+ {title:"反対の事象",text:opposite},
+ {title:"全体から引く",text:m`各列は等確率なので、全部裏の確率 $\frac{1}{${2**n}}$ だけを $1$ から引きます。`,tex:m`1-\frac1{${2**n}}=${f(2**n-1,2**n)}`}
  ]);
 }
 export function certain(k:number,impossible:boolean):Q{

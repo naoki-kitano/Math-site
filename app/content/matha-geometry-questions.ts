@@ -12,7 +12,7 @@ const checked=(x:Q,kind:string,args:number[])=>{
   similar:()=>[step("頂点から辺へ",m`$A\leftrightarrow D$、$B\leftrightarrow E$、$C\leftrightarrow F$。二つの頂点をそろえると、$AB\leftrightarrow DE$、$BC\leftrightarrow EF$ です。`),step("対応する比をそろえる",m`同じ向きに測った倍率をそろえて、$\frac{DE}{AB}=\frac{EF}{BC}$。したがって $\frac{${c}}{${a}}=\frac{EF}{${b}}$。`),step("長さを求める",m`$EF=${b}\times\frac{${c}}{${a}}=${f(b*c,a)}$。`)],
   parallel:()=>[step("部分から全体を作る",m`$AD=${a}$ と $DB=${b}$ をつなぐと、$AB=${a+b}$ です。`),step("相似の対応をそろえる",m`$DE\parallel BC$ による同位角と共通角から $\triangle ADE\sim\triangle ABC$。$AD\leftrightarrow AB$、$AE\leftrightarrow AC$ です。`),step("部分と全体の比を使う",m`$\frac{AE}{${c}}=\frac{${a}}{${a+b}}$ より、$AE=${f(a*c,a+b)}$。`)],
   area:()=>[step(c?"底辺と高さを対応させる":"共通の高さを見つける",c?m`相似な三角形では、対応する底辺も高さも $${a}:${b}$ です。`:m`$BD,DC$ は同じ直線上。頂点 $A$ からの高さ $h$ を共通に使えます。`),step("面積の式で比べる",x.working)],
-  exists:()=>[step("最長辺と二辺の和",m`正の長さを順に並べると、最長辺は $${c}$。残り二辺の和は $${a}+${b}=${a+b}$ です。`),step("三角形になる条件",m`三角形になるには $${a+b}>${c}$ が必要十分です。`+(a+b===c?"今回は等しいので一直線になり、作れません。":a+b>c?"この不等式を満たすので、作れます。":"この不等式を満たさないので、作れません。"))],
+  exists:()=>[step("最長辺に届くか","短い二辺の和が最長辺を超えるときだけ、三角形ができます。"),step("二辺の和と比べる",m`$${a}+${b}${a+b===c?"=":a+b>c?">":"<"}${c}$。`+(a+b===c?"等しいと一直線になるので、作れません。":a+b>c?"最長辺より大きいので、作れます。":"二辺をつないでも最長辺の両端に届かず、作れません。"))],
   bisector:()=>[step("二等分線の比",d?m`外角の二等分線より $BE:CE=AB:AC=${a}:${b}$。`:m`内角の二等分線より $BD:DC=AB:AC=${a}:${b}$。`),step(d?"差を元の辺に合わせる":"和を元の辺に合わせる",d?m`$E,B,C$ の順なので $CE=BE+BC$。比の差 $${b}-${a}=${b-a}$ が $BC=${c}$ に対応します。`:m`$B,D,C$ の順なので $BD+DC=BC$。比の和 $${a}+${b}=${a+b}$ が $BC=${c}$ に対応します。`),step("二つの長さ",x.answer)],
   cevian:()=>[step("点の配置から定理を選ぶ",e?m`$D,E$ は辺の内部、$F$ は $B$ 側の外点で、三点は一直線です。メネラウスの定理を使えます。`:m`$D,E,F$ は各辺の内部で、$AD,BE,CF$ は一点で交わります。チェバの定理を使えます。`),step("三辺を同じ向きに巡る",m`$B\to C$、$C\to A$、$A\to B$ の順に、$\frac{BD}{DC}\cdot\frac{CE}{EA}\cdot\frac{AF}{FB}=1$。`),step("残る比を求める",m`$\frac{${a}}{${b}}\cdot\frac{${c}}{${d}}\cdot\frac{AF}{FB}=1$ から、$\frac{AF}{FB}=\frac{${b}\times${d}}{${a}\times${c}}=${f(b*d,a*c)}$。`),step("比で答える",x.answer+(e?m`$AF=AB+BF>BF$ とも一致します。`:""))],
   tangent:()=>[step("半径で直角を作る",m`接点 $T$ と中心 $O$ を結ぶと $OT\perp PT$。直角三角形 $OTP$ の斜辺は $OP=${a}$ です。`),step("三平方の定理に対応させる",m`$PT^2+OT^2=OP^2$ なので、$PT^2=${a}^2-${b}^2=${a*a-b*b}$。`),step("正の長さを取る",x.answer)],
@@ -78,6 +78,16 @@ export function cevian(a:number,b:number,c:number,d:number,menelaus=false):Q{
  return checked(q(m`三角形 $ABC$ で、$D$ は辺 $BC$ の内部、$E$ は辺 $CA$ の内部です。${menelaus?"$F$ は辺 $AB$ の $B$ 側の延長上で、$D,E,F$ は一直線上にあります。":"$F$ は辺 $AB$ の内部で、$AD,BE,CF$ が一点で交わります。"}$BD:DC=${a}:${b},CE:EA=${c}:${d}$ のとき $AF:FB$ を求めなさい。`,
  m`$AF:FB=${num/g}:${den/g}$。`,m`$B\to C\to A\to B$ と一周し、それぞれの辺で手前と先の長さを比にします。`,
  m`${menelaus?"メネラウス":"チェバ"}の定理より $\frac{BD}{DC}\frac{CE}{EA}\frac{AF}{FB}=1$。したがって $\frac{AF}{FB}=\frac{${b}\times${d}}{${a}\times${c}}=${f(num,den)}$。`+(menelaus?"外点なので、全体の線分が部分の線分より長いこととも一致します。":""),num/den),"cevian",[a,b,c,d,+menelaus]);
+}
+export function outerRatio(a:number,b:number,beyondB:boolean):Q {
+ const correct=beyondB?a>b:b>a;
+ const order=beyondB?"A,B,F":"F,A,B";
+ const longer=beyondB?"AF=AB+BF>BF":"BF=AB+AF>AF";
+ return q(m`三角形 $ABC$ で、$F$ は辺 $AB$ の $${beyondB?"B":"A"}$ 側の延長上です。$AF:FB=${a}:${b}$ という答えは、この配置であり得ますか。理由も答えなさい。`,
+  (correct?"あり得ます。":"あり得ません。")+m`$${beyondB?"AF>FB":"AF<FB"}$ なので、比の前の数は後ろの数より${beyondB?"大きく":"小さく"}なります。`,
+  "三点を一直線上に描き、どちらがもう一方を含むか確かめます。",
+  m`$${order}$ の順に並ぶので $${longer}$ です。`+
+   (correct?m`$AB$ を $${Math.abs(a-b)}$、短い方の線分を $${Math.min(a,b)}$ にすれば、この比になります。`:m`ところが、与えられた比では $${a}${a>b?">":"<"}${b}$ と長短が逆です。`));
 }
 export function converse(a:number,b:number,menelaus=false,valid=true):Q{
  const r=valid?a*b:a*b+1;

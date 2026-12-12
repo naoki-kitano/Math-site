@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import {MathText} from './MathText';
+import {useMathCStage as useAnimatedStage} from '../lib/mathc-stage';
 
 const m = String.raw;
 const ink = '#193d55';
@@ -19,16 +20,23 @@ function Plot({height, description, children}: {height:number; description:strin
   return <svg viewBox={`0 0 320 ${height}`} role="img" aria-label={description}>{children}</svg>;
 }
 
-function CoinCounts({grouped}: {grouped: boolean}) {
+// Set foreignObject coordinates directly. Moving a parent group can leave
+// HTML labels behind their SVG marks in WebKit.
+function CoinCounts({stage, reduce}: Props) {
+  const t = useAnimatedStage(stage, reduce);
   const orders = ['裏裏', '表裏', '裏表', '表表'];
-  const columns = [55, 160, 160, 265];
-  const rows = [41, 65, 24, 41];
-  return <Plot height={119} description={grouped ? '表が0回の列は一列、1回の列は二列、2回の列は一列。' : '二回投げた結果は裏裏、表裏、裏表、表表の四列。'}>
-    {orders.map((name,i)=><g key={name} className="mb-stat-slide" style={{transform:`translate(${grouped ? columns[i] : 44+77*i}px, ${grouped ? rows[i] : 42}px)`}}>
-      <rect x={-28} y={-14} width={56} height={30} rx={6} fill="#eef7f6" stroke={teal}/>
-      <Label x={0} y={-14}>{name}</Label>
-    </g>)}
-    {grouped && [0,1,2].map((v)=><Label key={v} x={55+105*v} y={87}>{`$${v}$ 回`}</Label>)}
+  const columns = [55, 160, 160, 265], rows = [41, 65, 24, 41];
+  // Separate the two one-head outcomes vertically before joining their column.
+  const vertical = Math.min(1, t/.62), horizontal = Math.max(0, (t-.4)/.6);
+  return <Plot height={119} description={stage ? '表が0回の列は一列、1回の列は二列、2回の列は一列。' : '二回投げた結果は裏裏、表裏、裏表、表表の四列。'}>
+    {orders.map((name,i)=>{
+      const start = 44+77*i, x = start+(columns[i]-start)*horizontal, y = 42+(rows[i]-42)*vertical;
+      return <g key={name}>
+        <rect x={x-28} y={y-14} width={56} height={30} rx={6} fill="#eef7f6" stroke={teal}/>
+        <Label x={x} y={y-14}>{name}</Label>
+      </g>;
+    })}
+    {t===1 && [0,1,2].map((v)=><Label key={v} x={55+105*v} y={87}>{`$${v}$ 回`}</Label>)}
   </Plot>;
 }
 
@@ -49,30 +57,27 @@ function PairMeans({averaged}: {averaged: boolean}) {
   </Plot>;
 }
 
-function AffineDistances({transformed}: {transformed:boolean}) {
-  const mean = transformed ? -3 : 3;
-  const values = transformed ? [-1,-5] : [2,4];
+function AffineDistances({stage, reduce}: Props) {
+  const t = useAnimatedStage(stage, reduce);
+  const mean = 3-6*t, values = [2-3*t,4-9*t];
   const x = (value:number) => 32 + 28*(value+5);
-  return <Plot height={130} description={transformed
+  return <Plot height={130} description={stage
     ? '二点は2から−1、4から−5へ移る。平均−3からの距離はどちらも2。'
     : '等確率の二点2と4は平均3の左右にあり、距離はどちらも1。'}>
     <line x1={18} x2={302} y1={94} y2={94} stroke={axis}/>
     {Array.from({length:10},(_,i)=>i-5).map(value=><g key={value}>
       <line x1={x(value)} x2={x(value)} y1={90} y2={98} stroke={axis}/>
-      <Label x={x(value)} y={98} width={28}>{`$${value}$`}</Label>
+      {[-5,-3,-1,0,2,3,4].includes(value) && <Label x={x(value)} y={98} width={28}>{`$${value}$`}</Label>}
     </g>)}
-    <g className="mb-stat-slide" style={{transform:`translateX(${x(mean)}px)`}}>
-      <Label x={0} y={0} width={78}>{`平均 $${mean}$`}</Label>
-      <path d="M0 30V90" fill="none" stroke={ink} strokeDasharray="3 3"/>
-      {values.map((value,i)=>{
-        const dx = 28*(value-mean), y = 43+i*31;
-        return <line key={i} className="mb-stat-slide" x1={0} x2={28} y1={y} y2={y}
-          stroke={i?ochre:teal} strokeWidth={3} style={{transform:`scaleX(${dx/28})`}}/>;
-      })}
-    </g>
-    {values.map((value,i)=><g key={i} className="mb-stat-slide" style={{transform:`translate(${x(value)}px,${43+i*31}px)`}}>
-      {i?<rect x={-5} y={-5} width={10} height={10} fill={ochre}/>:<circle r={5} fill={teal}/>}
-    </g>)}
+    <Label x={x(mean)} y={0} width={78}>{t===0 || t===1 ? `平均 $${mean}$` : '平均'}</Label>
+    <path d={`M${x(mean)} 30V90`} fill="none" stroke={ink} strokeDasharray="3 3"/>
+    {values.map((value,i)=>{
+      const y=43+i*31;
+      return <g key={i}>
+        <line x1={x(mean)} x2={x(value)} y1={y} y2={y} stroke={i?ochre:teal} strokeWidth={3}/>
+        {i?<rect x={x(value)-5} y={y-5} width={10} height={10} fill={ochre}/>:<circle cx={x(value)} cy={y} r={5} fill={teal}/>}
+      </g>;
+    })}
   </Plot>;
 }
 
@@ -99,8 +104,9 @@ function normalPath(a:number,b:number,filled=false) {
   if(filled) points.push(`L${xZ(b)} 83 H${xZ(a)} Z`);
   return points.join(' ');
 }
-function NormalPlot({kind, stage}: {kind:string; stage:number}) {
+function NormalPlot({kind, stage, reduce}: Props) {
   const standard=kind==='standard', two=kind==='two-tails';
+  const ruler = useAnimatedStage(standard?stage:0, reduce);
   const threshold=two?1.96:1.645, observed=two?2.4:-2.4;
   const areas=standard?[[0,1]]:two?[[-3.6,-threshold],[threshold,3.6]]:[[threshold,3.6]];
   const direction=two?'左右の棄却域':'上側の棄却域';
@@ -113,11 +119,14 @@ function NormalPlot({kind, stage}: {kind:string; stage:number}) {
     {standard ? <>
       <Label x={27} y={87}>{'$X$'}</Label>
       {[-2,0,1,2].map(v=><Label key={v} x={xZ(v)} y={87}>{`$${50+4*v}$`}</Label>)}
-      <g className="mb-stat-slide" style={{transform:`translateY(${stage?0:16}px)`,opacity:stage?1:0}}>
-        <line x1={50} x2={270} y1={119} y2={119} stroke={teal}/>
+      {ruler>0 && <g>
+        <line x1={50} x2={50+220*ruler} y1={119} y2={119} stroke={teal}/>
         <Label x={27} y={119}>{'$Z$'}</Label>
-        {[-2,0,1,2].map(v=><g key={v}><line x1={xZ(v)} x2={xZ(v)} y1={116} y2={122} stroke={teal}/><Label x={xZ(v)} y={120}>{`$${v}$`}</Label></g>)}
-      </g>
+        {[-2,0,1,2].filter(v=>xZ(v)<=50+220*ruler).map(v=><g key={v}>
+          <line x1={xZ(v)} x2={xZ(v)} y1={116} y2={122} stroke={teal}/>
+          <Label x={xZ(v)} y={120}>{`$${v}$`}</Label>
+        </g>)}
+      </g>}
     </> : <>
       <Label x={xZ(0)} y={85}>{'$0$'}</Label>
       {(two?[-threshold,threshold]:[threshold]).map(v=><Label key={v} x={xZ(v)} y={85}>{`$${v}$`}</Label>)}
@@ -126,20 +135,19 @@ function NormalPlot({kind, stage}: {kind:string; stage:number}) {
   </Plot>;
 }
 
-function ContinuityCorrection({corrected}: {corrected:boolean}) {
-  const x=(k:number)=>25+(k-52)*44;
+function ContinuityCorrection({stage, reduce}: Props) {
+  const t = useAnimatedStage(stage, reduce);
+  const x=(k:number)=>25+(k-52)*44, boundary=x(55)-22*t;
   // Ratios of adjacent B(100, 1/2) probabilities, on a common vertical scale.
   const heights=[70];
   for(let k=52;k<58;k++) heights.push(heights.at(-1)!*(100-k)/(k+1));
-  return <Plot height={150} description={corrected?'55回以上に対応する棒の左端は54.5。':'52回から58回付近の二項確率。55回以上の棒を強調。'}>
+  return <Plot height={150} description={stage?'55回以上に対応する棒の左端は54.5。':'52回から58回付近の二項確率。55回以上の棒を強調。'}>
     {heights.map((h,i)=><g key={i}>
       <rect x={x(52+i)-22} y={101-h} width={44} height={h} fill={i<3?'#e3edef':pale} stroke={ink}/>
       {i%2===1&&<Label x={x(52+i)} y={102}>{`$${52+i}$`}</Label>}
     </g>)}
-    <g className="mb-stat-slide" style={{transform:`translateX(${corrected?-22:0}px)`}}>
-      <line x1={x(55)} x2={x(55)} y1={32} y2={101} stroke={ochre} strokeWidth={2.5}/>
-      <Label x={x(55)} y={2}>{corrected?'$54.5$':'$55$'}</Label>
-    </g>
+    <line x1={boundary} x2={boundary} y1={32} y2={101} stroke={ochre} strokeWidth={2.5}/>
+    {(t===0 || t===1) && <Label x={boundary} y={2}>{t===1?'$54.5$':'$55$'}</Label>}
   </Plot>;
 }
 
@@ -164,14 +172,15 @@ function Intervals({coverage, stage}: {coverage:boolean; stage:number}) {
 
 export default function MathBStatisticsStructure({kind,stage,reduce}:Props) {
   const scene=kind.slice('mb-statistics-'.length);
+  const props = {kind: scene, stage, reduce};
   let plot:ReactNode;
   switch(scene){
-    case 'coins': plot=<CoinCounts grouped={stage>0}/>; break;
+    case 'coins': plot=<CoinCounts {...props}/>; break;
     case 'averages': plot=<PairMeans averaged={stage>0}/>; break;
-    case 'affine-distances': plot=<AffineDistances transformed={stage>0}/>; break;
+    case 'affine-distances': plot=<AffineDistances {...props}/>; break;
     case 'density': plot=<Density point={stage>0}/>; break;
-    case 'correction': plot=<ContinuityCorrection corrected={stage>0}/>; break;
-    case 'standard': case 'two-tails': case 'upper-tail': plot=<NormalPlot kind={scene} stage={stage}/>; break;
+    case 'correction': plot=<ContinuityCorrection {...props}/>; break;
+    case 'standard': case 'two-tails': case 'upper-tail': plot=<NormalPlot {...props}/>; break;
     case 'interval': case 'coverage': plot=<Intervals coverage={scene==='coverage'} stage={stage}/>; break;
     default: return null;
   }

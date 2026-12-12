@@ -90,8 +90,8 @@ function TwoCircles({stage,reduce}:Omit<Props,'kind'>){
  return <Frame label={stage===0?'外接では中心と中心の間に接点があり、距離は半径3と1の和。':stage===1?'内接では大きい半径3が、中心間距離2と小さい半径1の和。':'中心間距離3は半径差2と半径和4の間。二円は二点で交わる。'} reduce={reduce} height={268}>
   <circle cx={cx} cy={cy} r={3*scale} stroke={teal} fill="none" strokeWidth="2.5"/><circle cx={second} cy={cy} r={scale} stroke={ochre} fill="none" strokeWidth="2.5"/>
   <circle cx={cx} cy={cy} r="3" fill={teal}/><circle cx={second} cy={cy} r="3" fill={ochre}/>
-  <Label x={cx} y={155} tex="C_1" width={55} color={teal}/><Label x={second} y={stage===1?174:155} tex="C_2" width={55} color={ochre}/>
-  {stage<2?<><path d={`M${cx} ${cy}H${T}`} stroke={teal} strokeWidth="3"/><path d={`M${second} ${cy}H${T}`} stroke={ochre} strokeWidth="3"/><circle cx={T} cy={cy} r="4" fill="#0b1f3a"/><Label x={T} y={101} tex="T" width={30}/><Label x={(cx+T)/2} y={106} tex="3" color={teal} width={35}/><Label x={(second+T)/2} y={stage===1?205:180} tex="1" color={ochre} width={35}/></>:<>{[-1,1].map(sign=><circle key={sign} cx={cx+scale*17/6} cy={cy+sign*scale*Math.sqrt(35)/6} r="4" fill="#0b1f3a"/>)}<Label x={68} y={66} tex="r=3" color={teal} width={75}/><Label x={second+25} y={89} tex="s=1" color={ochre} width={75}/></>}
+  <Label x={cx} y={155} tex="C_1" width={55} color={teal}/><Label x={second} y={176} tex="C_2" width={55} color={ochre}/>
+  {stage<2?<><path d={`M${cx} ${cy}H${T}`} stroke={teal} strokeWidth="3"/><path d={`M${second} ${cy}H${T}`} stroke={ochre} strokeWidth="3"/><circle cx={T} cy={cy} r="4" fill="#0b1f3a"/><Label x={T} y={101} tex="T" width={30}/><Label x={(cx+T)/2} y={106} tex="3" color={teal} width={35}/><Label x={(second+T)/2} y={205} tex="1" color={ochre} width={35}/></>:<>{[-1,1].map(sign=><circle key={sign} cx={cx+scale*17/6} cy={cy+sign*scale*Math.sqrt(35)/6} r="4" fill="#0b1f3a"/>)}<Label x={88} y={80} tex="r=3" color={teal} width={75}/><Label x={second+34} y={82} tex="s=1" color={ochre} width={75}/></>}
   <path d={`M${cx} 222v8H${second}v-8`} fill="none" stroke="#526176"/>
   <Label x={(cx+second)/2} y={254} tex={`d=${d}`} width={100}/>
  </Frame>;

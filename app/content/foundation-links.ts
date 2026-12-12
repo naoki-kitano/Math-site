@@ -1,3 +1,4 @@
+import { warmupRepairs } from "./warmup-repairs";
 import type { Exercise } from "./lessons";
 
 // Explicitly selected prerequisite lessons; this is not an automatic diagnosis.
@@ -68,7 +69,33 @@ export function foundationsFor(q: Pick<Exercise,"lesson"|"family"|"stage">): str
 export function knownExercise(id:string|null, all:readonly Exercise[]):Exercise|undefined {
  return id ? all.find(q=>q.id===id) : undefined;
 }
+// A new ID or a change of option order is not a second problem.
+function signature(q:Exercise){
+ const clean=(s:string)=>s.replace(/\\[dt]frac/g,"\\frac").replace(/\s+/g,"");
+ return JSON.stringify([clean(q.prompt),clean(q.tex??""),(q.options??[]).map(clean).sort()]);
+}
+
+// Older banks sometimes use one family for both an elementary prerequisite
+// and the application taught later. Only the audited prerequisite banks have
+// interchangeable variants. Keep old records readable, but never assign or
+// credit an application as an independent attempt on its prerequisite.
+export function sameReviewSkill(target:Exercise, candidate:Exercise):boolean {
+ if(target.id===candidate.id||target.lesson!==candidate.lesson||target.family!==candidate.family||target.kind!==candidate.kind)return false;
+ if(signature(target)===signature(candidate))return false;
+ if(warmupRepairs.has(target.id)){
+  return (target.lesson.startsWith("m1-")||target.lesson.startsWith("ma-"))&&candidate.stage==="review";
+ }
+ return !warmupRepairs.has(candidate.id);
+}
+
+// When trying a different problem from a warm-up record, keep the repair
+// as narrow as that warm-up. The retry and its attribution stay on the variant.
+export function warmupRepairFor(q:Exercise, target?:Exercise){
+ const source=target && sameReviewSkill(target,q)?target:q;
+ return warmupRepairs.get(source.id);
+}
+
 export function knownReviewOf(id:string|null,q:Exercise|undefined,all:readonly Exercise[]):string|undefined {
  const target=knownExercise(id,all);
- return q&&target&&target.id!==q.id&&target.lesson===q.lesson&&target.family===q.family&&target.kind===q.kind?target.id:undefined;
+ return q&&target&&sameReviewSkill(target,q)?target.id:undefined;
 }

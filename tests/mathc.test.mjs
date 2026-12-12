@@ -12,12 +12,16 @@ function moduleURL(file){
 const get=async f=>import(moduleURL(new URL('../app/content/'+f+'.ts',import.meta.url)));
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
 const {mathCPlots:plots}=await get('mathc-diagrams');
+const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?Object.values(x).flatMap(strings):[];
 const qs=(slug,family)=>{const s=banks.find(b=>b.lesson.slug==='mc-'+slug).skills.find(s=>s.id===family);return [s.sample,...s.items];};
 const ns=[3,1,2,4,5,6,7,8];
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const coordinates=text=>[...text.matchAll(/\((-?\d+),(-?\d+)(?:,(-?\d+))?\)/g)].map(p=>p.slice(1).filter(v=>v!=null).map(Number));
+const byId=new Map(exercises.map(e=>[e.id,e]));
 test('math C curriculum, stages, all alternates and chapter coverage',t=>{
  assert.equal(lessons.length,46);
+ assert.equal(exercises.length,1457);
  t.diagnostic(JSON.stringify({totalPages:lessons.length,examples:lessons.reduce((n,l)=>n+l.examples.length,0),questions:exercises.length,ordinaryQuestions:banks.reduce((n,b)=>n+b.exercises.length,0),supplements:lessons.reduce((n,l)=>n+l.supplements.length,0)}));
  assert.equal(new Set(exercises.map(e=>e.id)).size,exercises.length);
  for(const chapter of new Set(lessons.map(l=>l.chapter))){
@@ -34,6 +38,11 @@ test('math C curriculum, stages, all alternates and chapter coverage',t=>{
    assert.ok(l.supplements.some(s=>s.id===e.repair),e.id);
    assert.ok(es.some(a=>a.id!==e.id&&a.family===e.family&&a.prompt!==e.prompt&&['practice','review'].includes(a.stage)),e.id);
   }
+  for(const help of l.supplements)if(help.answerExerciseId){
+   const guided=byId.get(help.answerExerciseId);
+   assert.equal(guided?.prompt,help.check,l.slug+' '+help.id);
+   assert.equal(guided.stage,'guided');
+  }
   for(const p of l.prerequisites??[])assert.ok(lessons.some(x=>x.slug===p.slug),p.slug);
  }
  for(const b of banks){
@@ -41,7 +50,11 @@ test('math C curriculum, stages, all alternates and chapter coverage',t=>{
   for(const s of b.skills){
    assert.equal(new Set([s.sample,...s.items].map(q=>q.prompt)).size,s.items.length+1,b.lesson.slug+s.id);
    for(const e of b.exercises.filter(e=>e.stage==='practice'&&e.family===s.id)){
-    assert.ok(exercises.some(c=>c.lesson===check.slug&&c.stage==='practice'&&c.prompt===e.prompt&&c.family===b.lesson.slug+'-'+s.id),'check loses '+e.id);
+    const c=byId.get(check.slug+'-'+e.id);
+    assert.ok(c&&c.lesson===check.slug&&c.stage==='practice'&&c.family===b.lesson.slug+'-'+s.id,'check loses '+e.id);
+    const opening=check.practiceGroups.some(g=>g.exerciseIds[0]===c.id);
+    if(opening)assert.notEqual(c.prompt,e.prompt,c.id);
+    else for(const field of ['prompt','answer','steps','hints','answerInSteps'])assert.deepEqual(c[field],e[field],c.id);
    }
   }
  }
@@ -74,13 +87,27 @@ test('component operations, inner products, distances and intersections have che
   near(Math.acos((n*(n%2?n:-n))/(n*Math.hypot(n,n)))*180/Math.PI,n%2?45:135);
   assert.equal(qs('vector-angle','angle')[i].answer,`$${n%2?45:135}^\\circ$。`);
   assert.equal(qs('space-dot','dot')[i].answer,`$${[n,1,-2].reduce((s,v,j)=>s+v*[2,-n,3][j],0)}$。`);
-  assert.equal(qs('vector-intersection','intersection')[i].answer,`$(${n},${n})$。`);
+  const crossing=qs('vector-intersection','intersection')[i];
+  assert.ok(crossing.answer.includes(`$(${n},${n})$`));
+  if(crossing.prompt.includes('線分')){
+   // The two pairs need a break between them on narrow screens.
+   assert.match(crossing.prompt,/B\(\d+,\d+\)\$、\$C\(/);
+   const [a,b,c,d]=coordinates(crossing.prompt);
+   const t=(n-a[0])/(b[0]-a[0]),s=(n-c[0])/(d[0]-c[0]);
+   near(a[1]+t*(b[1]-a[1]),n);
+   near(c[1]+s*(d[1]-c[1]),n);
+   assert.equal(crossing.answer.includes('交わりません'),![s,t].every(v=>v>=0&&v<=1));
+  }
   assert.equal(qs('vector-basis','independent')[i].answer,`$s=${n},t=2$。`);
   // Check the returned division points against the stated ratio, not the authoring formula.
   const internal=Number(qs('vector-division','internal')[i].answer.match(/\$(-?\d+)\$/)[1]);
   const external=Number(qs('vector-division','external')[i].answer.match(/\$(-?\d+)\$/)[1]);
   near((internal-1)/(1+3*n-internal),2);
-  near(Math.abs(external-1)/Math.abs(external-(1+3*n)),2);
+  const outside=qs('vector-division','external')[i];
+  const [,u,v]=outside.prompt.match(/PA:PB=(\d+):(\d+)/);
+  near(Math.abs(external-1)/Math.abs(external-(1+3*n)),Number(u)/Number(v));
+  assert.ok(external<1||external>1+3*n);
+  assert.ok(outside.working.includes(external<1?'$A$ の左':'$B$ の右'));
  }
 });
 test('complex rotations and all roots agree with independent Cartesian computations',()=>{
@@ -143,7 +170,17 @@ test('matrix multiplication, graph path counting and visual geometry',()=>{
   assert.ok(qs('matrix-product','order')[i].answer.includes(`\\begin{pmatrix}${ab[0][0]}&${ab[0][1]}\\\\${ab[1][0]}&${ab[1][1]}\\end{pmatrix}`));
   const sales=mm([[n,2],[3,4]],[[200],[100]]);
   assert.ok(qs('matrix-product','sales')[i].answer.includes(`\\begin{pmatrix}${sales[0][0]}\\\\${sales[1][0]}\\end{pmatrix}`));
-  assert.ok(qs('discrete-graph','shortest')[i].answer.includes(`$${n+2}$`));
+  const path=qs('discrete-graph','shortest')[i];
+  const [abTime,bcTime,acTime]=[...path.prompt.matchAll(/(?:AB|BC|AC)=(\d+)/g)].map(m=>Number(m[1]));
+  const time=Math.min(abTime+bcTime,acTime);
+  assert.equal(path.answer,`$${time===acTime?'A\\to C':'A\\to B\\to C'}$、$${time}$ 分。`);
+  const two=qs('discrete-graph','two-step')[i];
+  const vertices=two.prompt.match(/頂点 \$([A-D,]+)\$/)[1].split(',');
+  const edges=[...two.prompt.matchAll(/([A-D])\\to ([A-D])/g)].map(m=>m[1]+m[2]);
+  const matrix=vertices.map(a=>vertices.map(b=>Number(edges.includes(a+b))));
+  const count=mm(matrix,matrix)[vertices.indexOf('A')][vertices.indexOf('C')];
+  assert.equal(two.answer,`$${count}$ 通り、$${n*2}$ 分。`);
+  assert.ok(two.working.includes(matrix.map(row=>row.join('&')).join('\\\\')));
  }
  assert.equal(mm([[0,1,1],[0,0,1],[1,0,0]],[[0,1,1],[0,0,1],[1,0,0]])[0][2],1);
  for(const plot of Object.values(plots))for(const path of plot.paths)for(const p of path.points)assert.ok(p.every(Number.isFinite));
@@ -168,11 +205,24 @@ test('added angle, tangent, representation and dimension decisions retain their 
   near(Math.acos((n*sign*n)/(Math.hypot(n,n,0)*Math.hypot(sign*n,0,n)))*180/Math.PI,sign>0?60:120);
   assert.equal(qs('space-dot','angle')[i].answer,`$${sign>0?60:120}^\\circ$。`);
   assert.ok(qs('space-line-plane','membership')[i].answer.startsWith(n%2?'ありません':'あります'));
-  assert.equal(qs('complex-product','polar-product')[i].answer,`$${2*n}i$。`);
-  assert.equal(qs('complex-product','polar-quotient')[i].answer,`$${n===1?'':n}i$。`);
+  for(const family of ['polar-product','polar-quotient']){
+   const item=qs('complex-product',family)[i];
+   const [[a,b],[c,d]]=[...item.prompt.matchAll(/[zw]=(\d*)\\left\(\\cos\\frac(?:\{(\d+)\\pi\}|\\pi)(\d+)/g)].map(m=>{
+    const size=Number(m[1]||1),angle=Math.PI*Number(m[2]||1)/Number(m[3]);
+    return [size*Math.cos(angle),size*Math.sin(angle)];
+   });
+   const [re,im]=family==='polar-product'?[a*c-b*d,a*d+b*c]:[(a*c+b*d)/(c*c+d*d),(b*c-a*d)/(c*c+d*d)];
+   const value=item.answer.slice(1,-2);
+   near(re,value.includes('i')?0:Number(value));
+   near(im,value.includes('i')?Number(value.slice(0,-1)||1):0);
+  }
   near((3*n)**2/(25*n*n)+16/25,1);
   near(3*(3*n)/n+4*4,25);
-  assert.ok(qs('conic-tangent','ellipse')[i].answer.endsWith('+4y=25$。'));
+  const coefficient=(u,d)=>d===1?u===1?'':String(u):`\\frac{${u}}{${d}}`;
+  const factor=n%3===0?3:1;
+  assert.equal(qs('conic-tangent','ellipse')[i].answer,`$${coefficient(3/factor,n/factor)}x+4y=25$。`);
+  const hfactor=n%2===0?2:1;
+  assert.equal(qs('conic-tangent','hyperbola')[i].answer,`$${coefficient(2/hfactor,n/hfactor)}x-y=1$。`);
   near((2*n)**2/(n*n)-3**2/3,1);
   near(2*(2*n)/n-3,1);
   for(const u of [-3,0,2,5])near(3*u*u-(2*u-1)**2-3,-((u-2)**2));
@@ -185,4 +235,179 @@ test('added angle, tangent, representation and dimension decisions retain their 
  assert.ok(help.text.includes('計算できません'));
  const graphHelp=banks.find(b=>b.lesson.slug==='mc-data-representation').lesson.supplements.find(s=>s.id==='purpose');
  for(const type of ['棒グラフ','折れ線グラフ','散布図'])assert.ok(graphHelp.text.includes(type));
+});
+
+test('each Math C chapter group opens with a new decision and a distinct review of it',()=>{
+ const expected={
+  'mc-vector-components-reverse':['$(4,2)$','$(-6,4)$'],
+  'mc-vector-dot-components':['$x=3$','$k=2$'],
+  'mc-vector-division-internal':['$AP:PB=1:3$','$AP:PB=3:1$'],
+  'mc-space-coordinates-projection':['$(2,-1,3)$ と $(2,-1,-3)$','$P(-1,4,-5)$'],
+  'mc-space-division-division':['違います。内分点は $(2,2,3)$','内分します。'],
+  'mc-complex-point-point':['$b=-4$、点 $(3,-4)$','$a=-4$、点 $(-4,3)$'],
+  'mc-complex-polar-quadrant':['\\theta=\\frac{5\\pi}4','\\theta=\\frac{7\\pi}4'],
+  'mc-complex-rotation-left':['$1+3i$','$(2+i)-2=i$'],
+  'mc-parabola-horizontal':['$y^2=-8x$','$y^2=12x$'],
+  'mc-conic-shift-parabola':['$(y-2)^2=4(x+1)$、焦点 $(0,2)$','$(y-3)^2=4(x-2)$、焦点 $(3,3)$'],
+  'mc-parametric-elimination-range':['$1\\leqq y<4$','$-3<y\\leqq0$'],
+  'mc-polar-coordinates-cartesian':['$(1,-\\sqrt3)$','$(-\\sqrt3,1)$'],
+  'mc-data-representation-pareto':['三項目です。累積比率は $85\\%$','二項目です。累積比率はちょうど $80\\%$'],
+  'mc-matrix-table-read':['支店が $4$','本店が $1$']
+ };
+ const visited=new Set();
+ for(const lesson of lessons.filter(l=>l.practiceGroups)){
+  const ordinary=new Set(banks.filter(b=>b.lesson.chapter===lesson.chapter).flatMap(b=>b.exercises.map(e=>e.prompt)));
+  const practice=exercises.filter(e=>e.lesson===lesson.slug&&e.stage==='practice');
+  assert.deepEqual(lesson.practiceGroups.flatMap(g=>g.exerciseIds).sort(),practice.map(e=>e.id).sort());
+  for(const g of lesson.practiceGroups){
+   const group=practice.filter(e=>g.exerciseIds.includes(e.id));
+   assert.deepEqual(group.map(e=>e.id),g.exerciseIds);
+   const first=group[0],review=exercises.find(e=>e.lesson===lesson.slug&&e.family===first.family&&e.stage==='review');
+   assert.ok(expected[first.family],first.family);
+   visited.add(first.family);
+   for(const [index,item] of [first,review].entries()){
+    assert.ok(item&&item.family===first.family&&item.repair===first.family);
+    assert.ok(!ordinary.has(item.prompt),item.id);
+    assert.ok(item.answer.includes(expected[item.family][index]),item.id);
+    assert.equal(item.steps.at(-1).text,item.answer,item.id);
+    assert.ok(!item.answerInSteps,item.id);
+   }
+   assert.notEqual(first.prompt,review.prompt);
+  }
+ }
+ assert.deepEqual(visited,new Set(Object.keys(expected)));
+ const firstEight=exercises.filter(e=>e.lesson==='mc-representation-check'&&e.stage==='practice').slice(0,8);
+ assert.deepEqual(firstEight.map(e=>e.family),['mc-data-representation-pareto','mc-matrix-table-read','mc-matrix-product-sales','mc-discrete-graph-shortest','mc-data-representation-bubble','mc-matrix-table-sum','mc-matrix-product-order','mc-discrete-graph-two-step']);
+ const vectors=lessons.find(l=>l.slug==='mc-vectors-check');
+ assert.match(vectors.examples[1].prompt,/平行.*垂直/);
+ const help=vectors.supplements.find(h=>h.id==='mc-vector-components-reverse');
+ const guided=byId.get(vectors.examples[1].guidedIds[0]);
+ assert.equal(help.answerExerciseId,guided.id);
+ assert.equal(help.check,guided.prompt);
+ assert.match(help.answer,/垂直.*反対向き/);
+});
+
+test('the signs, projected foot and sloped-plane decisions follow the actual coordinates',()=>{
+ const crossing=lessons.find(l=>l.slug==='mc-vector-intersection');
+ assert.match(crossing.introduction.join(''),/t=0.*t=1.*0\\leqq t\\leqq1/);
+ const cases=exercises.filter(e=>e.lesson===crossing.slug&&e.stage==='practice'&&e.family==='intersection');
+ assert.ok(cases.some(e=>e.answer.includes('交わりません')));
+ assert.ok(cases.some(e=>e.answer.includes('両方')));
+ const endpoints=new Set();
+ for(const item of qs('vector-intersection','segment')){
+  const [a,b,p]=coordinates(item.prompt);
+  const t=(p[1]-a[1])/(b[1]-a[1]);
+  near(a[0]+t*(b[0]-a[0]),p[0]);
+  assert.equal(item.answer.startsWith('線分上です'),t>=0&&t<=1);
+  if(t===0||t===1)endpoints.add(t);
+ }
+ assert.deepEqual(endpoints,new Set([0,1]));
+ const outside=exercises.filter(e=>e.lesson==='mc-vector-division'&&e.stage==='practice'&&e.family==='external');
+ assert.ok(outside.some(e=>e.answer.includes('左')));
+ assert.ok(outside.some(e=>e.answer.includes('右')));
+ for(const item of qs('space-coordinates','projection')){
+  const [[x,y,z]]=coordinates(item.prompt);
+  assert.equal(item.answer,`$H(${x},${y},0)$、$PH=${Math.abs(z)}$。`);
+  assert.ok(item.working.includes(`|${z}-0|=${Math.abs(z)}`));
+ }
+ const decisions=new Set();
+ for(const item of qs('space-line-plane','membership')){
+  const [a,u,v,p]=coordinates(item.prompt);
+  const components=p.map((x,j)=>x-a[j]);
+  // The two given directions use x and y as parameters. Test the third equation.
+  const on=components[2]===u[2]*components[0]+v[2]*components[1];
+  assert.equal(item.answer.startsWith('あります'),on);
+  if(u[2]!==0)decisions.add(on);
+ }
+ assert.deepEqual(decisions,new Set([true,false]));
+ for(const item of qs('space-line-plane','plane')){
+  const [a,b,c]=coordinates(item.prompt);
+  const [base,u,v]=coordinates(item.answer);
+  assert.deepEqual(base,a);
+  assert.deepEqual(u,b.map((x,i)=>x-a[i]));
+  assert.deepEqual(v,c.map((x,i)=>x-a[i]));
+ }
+});
+
+test('complex quotients use both directions, and polar angles respect the specified turn',()=>{
+ const polar=lessons.find(l=>l.slug==='mc-complex-polar');
+ assert.match(polar.examples[2].prompt,/z=-1.*-\\pi.*0\\leqq/);
+ assert.match(polar.examples[3].prompt,/0/);
+ const quotients=new Set();
+ for(const family of ['angle','collinear'])for(const item of qs('complex-angle',family)){
+  const [a,b,c]=[...item.prompt.matchAll(/\\(?:alpha|beta|gamma)=(-?\d+)\+(\d*)i/g)].map(m=>[Number(m[1]),Number(m[2]||1)]);
+  const [x,y]=b.map((v,i)=>v-a[i]),[u,v]=c.map((value,i)=>value-a[i]);
+  const dot=x*u+y*v,cross=x*v-u*y;
+  const re=dot/(x*x+y*y),im=cross/(x*x+y*y);
+  const ratio=im===0?String(re):re===0?'i':re+'+i';
+  quotients.add(ratio);
+  assert.ok(item.answer.includes('$'+ratio+'$'),item.prompt);
+  if(family==='collinear')assert.equal(item.answer.includes('一直線上にあります'),cross===0);
+  else {
+   const degrees=Math.atan2(Math.abs(cross),dot)*180/Math.PI;
+   near(Number(item.answer.match(/=(\d+)\^\\circ/)[1]),degrees);
+  }
+ }
+ for(const ratio of ['i','1+i','-2','2+i'])assert.ok(quotients.has(ratio),ratio);
+ for(const item of qs('polar-coordinates','polar')){
+  const [[x,y]]=coordinates(item.prompt);
+  const radius=Math.hypot(x,y);
+  const angle=(Math.atan2(y,x)+2*Math.PI)%(2*Math.PI);
+  if(y===0)assert.equal(item.answer,`$(r,\\theta)=(${radius},\\pi)$。`);
+  else {
+   const [,factor,numerator]=item.answer.match(/\((\d*)\\sqrt2,\\frac\{(\d+)\\pi\}4/);
+   near(Number(factor||1)*Math.SQRT2,radius);
+   near(Number(numerator)*Math.PI/4,angle);
+  }
+ }
+});
+test('Pareto and bubble answer sets depend on rank, total and area',()=>{
+ const ranks=new Set(),percentages=new Set(),radii=new Set();
+ for(const item of qs('data-representation','pareto')){
+  const counts=[...item.prompt.matchAll(/(座席|蔵書|開室時間) \$(\d+)\$ 件/g)].map(m=>[m[1],Number(m[2])]);
+  const order=counts.sort((a,b)=>b[1]-a[1]).map(c=>c[0]).join('、');
+  const total=counts.reduce((n,c)=>n+c[1],0);
+  const share=100*(total-counts[2][1])/total;
+  assert.ok(item.answer.startsWith(order+'の順'));
+  assert.ok(item.answer.includes(`$${share}\\%$`));
+  ranks.add(order);percentages.add(share);
+ }
+ for(const item of qs('data-representation','bubble')){
+  const [a,b]=[...item.prompt.matchAll(/\$(\d+)\$ 人/g)].map(m=>Number(m[1]));
+  const radius=Number(item.answer.match(/半径は \$(\d+)\$/)[1]);
+  near(radius**2/4,b/a);radii.add(radius);
+ }
+ assert.equal(ranks.size,3);assert.deepEqual(percentages,new Set([75,80,90]));assert.deepEqual(radii,new Set([4,6,8]));
+});
+
+test('diagrams and opening examples agree on the displacement, foot and intersection',()=>{
+ const projection=qs('space-coordinates','projection');
+ const distance=scenes['mc-space-coordinates'].steps;
+ assert.ok(distance[1].text.includes('P(3,4,3)'));
+ assert.ok(distance[3].text.includes('(3,4,-3)'));
+ assert.ok(projection[0].prompt.includes('P(3,4,3)'));
+ assert.ok(projection[2].prompt.includes('P(3,4,-3)'));
+ assert.equal(projection[0].answer,projection[2].answer);
+ assert.deepEqual(coordinates(projection[0].answer),[[3,4,0]]);
+ const division=scenes['mc-vector-division'].steps;
+ assert.match(division[3].text,/2:1/);
+ assert.match(division[4].text,/1:2/);
+ const plot=plots['mc-vector-intersection'];
+ const [p]=plot.points;
+ assert.deepEqual(p.at,[3,3]);
+ for(const {points} of plot.paths.filter(path=>!path.dashed)){
+  const [[x1,y1],[x2,y2]]=points,[x,y]=p.at;
+  near((x-x1)*(y2-y1),(y-y1)*(x2-x1));
+ }
+ const sample=qs('vector-intersection','intersection')[0];
+ assert.ok(sample.prompt.includes('t(6,6)'));
+ assert.ok(sample.prompt.includes('(6,0)+s(-6,6)'));
+ assert.ok(sample.working.includes('t=s=\\frac12'));
+ for(const lesson of ['mc-vector-length','mc-vectors-check']){
+  const practice=exercises.filter(e=>e.lesson===lesson&&e.stage==='practice');
+  const units=practice.filter(e=>e.family.endsWith('unit'));
+  assert.ok(units.every(e=>e.id.includes('varied')));
+  assert.ok(units.length>1);
+  assert.ok(units.every(e=>practice[practice.indexOf(e)-1]?.family!==e.family));
+ }
 });

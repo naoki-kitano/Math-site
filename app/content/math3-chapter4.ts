@@ -81,8 +81,8 @@ add("differentiability","連続性と微分可能性","グラフがつながっ�
  ex("左右の傾きが違う",m`$f(x)=|x|$ は $x=0$ で微分可能ですか。`,m`$f(0)=0$ として左右の差商を調べます。`,m`$\dfrac{f(h)-f(0)}h=\dfrac{|h|}h$ は $h>0$ で $1$、$h<0$ で $-1$。`,m`一致しないので微分不可能です。関数は $0$ で連続です。`),
  ex("式が分かれていても傾きは一致する",m`$f(x)=x|x|$ は $x=0$ で微分可能ですか。`,m`原点からの横の差は $h$、縦の差は $h|h|$。左右でこの比を比べます。`,m`$\frac{[f(h)-f(0)]}{h}=\frac{h|h|}{h}=|h|\to0$。`,m`左右とも $0$ に近づき、$f'(0)=0$。`)
 ],[
- q(m`$h<0$ のとき $\frac{|h|}{h}$ は？`,m`$-1$`,m`負の数の絶対値は $-h$ です。`,m`$\frac{|h|}{h}=\frac{-h}{h}=-1$。`),
- q(m`$f(x)=|x|$ の $\lim_{x\to0}f(x)$ と $f(0)$ は？`,m`どちらも $0$。`,m`左右どちらからでも絶対値はゼロに近づきます。`,m`$|x|\to0=|0|$ なので連続です。`)
+ q(m`$h<0$ のとき $\frac{|h|}{h}$ は？`,m`$-1$`,m`$h$ は負です。絶対値を外すときの符号に注意します。`,m`$h<0$ なので $|h|=-h$。$h\ne0$ なので $\frac{-h}{h}$ の $h$ を約分できます。`),
+ q(m`$f(x)=|x|$ の $\lim_{x\to0}f(x)$ と $f(0)$ は？`,m`どちらも $0$。`,m`$|x|$ は数直線上で $0$ からの距離です。`,m`どちらから $0$ に近づいても距離は $0$ に近づき、$x=0$ では距離そのものが $0$ です。`)
 ],[
  q(m`$f(x)=2|x|$ の $0$ での微分可能性を調べなさい。`,m`微分不可能。`,m`差商 $\frac{2|h|}{h}$ の左右を比べます。`,m`右極限 $2$、左極限 $-2$ で一致しません。`),
  q(m`$f(x)=x|x|+x$ の $f'(0)$ を定義から求めなさい。`,m`$f'(0)=1$`,m`差商を $|h|+1$ に直します。`,m`$\frac{[h|h|+h]}{h}=|h|+1\to1$。`)
@@ -108,7 +108,7 @@ add("power-derivatives","累乗の微分","根号や逆数を累乗に直すと�
  ex("根号を分数指数に直す",m`$y=\sqrt{x}+\frac{1}{\sqrt{x}}$ を微分しなさい。`,m`$x^{\frac{1}{2}}+x^{-\frac{1}{2}}$ と直します。元の分母により $x>0$ です。`,m`$y'=\frac{1}{2}x^{-\frac{1}{2}}-\frac{1}{2}x^{-\frac{3}{2}}$。指数は $\frac{1}{2}-1=-\frac{1}{2}$、$-\frac{1}{2}-1=-\frac{3}{2}$。`,m`$y'=\dfrac1{2\sqrt{x}}-\dfrac1{2x\sqrt{x}}$（$x>0$）。`)
 ],[
  q(m`$\frac{1}{x^3}$ を累乗で表しなさい。`,m`$x^{-3}$（$x\ne0$）。`,m`分母の累乗は負の指数で表します。`,m`$x^{-3}=\frac{1}{x^3}$ です。`),
- q(m`$\sqrt{x}$ の指数から $1$ を引くといくつですか。`,m`$-\frac{1}{2}$`,m`根号の指数は $\frac{1}{2}$ です。`,m`$\frac{1}{2}-1=\frac{1}{2}-\frac{2}{2}=-\frac{1}{2}$。`)
+ q(m`$x>0$ とします。$\sqrt{x}$ を $x$ の累乗で表し、その指数から $1$ を引くといくつですか。`,m`$-\frac{1}{2}$`,m`二乗すると $x$ になる累乗を考えます。`,m`$\sqrt{x}=x^{\frac12}$ なので、引き算は $\frac12-1=\frac12-\frac22$ です。`)
 ],[
  q(m`$y=\frac{2}{x}-3x^2+4$ を微分しなさい。`,m`$y'=-\frac{2}{x^2}-6x$（$x\ne0$）。`,m`$\frac{2}{x}=2x^{-1}$ として項ごとに微分します。`,m`$y'=2(-1)x^{-2}-3\cdot2x+0$。`),
  q(m`$y=2\sqrt{x}-\frac{1}{\sqrt{x}}$ を微分しなさい。`,m`$y'=\frac{1}{\sqrt{x}}+\frac{1}{2x\sqrt{x}}$（$x>0$）。`,m`第二項には元の負号と指数の負号があります。`,m`$y'=2\cdot\frac{1}{2}x^{-\frac{1}{2}}-(-\frac{1}{2})x^{-\frac{3}{2}}$。`)
@@ -139,7 +139,7 @@ add("trigonometric-derivatives","三角関数の微分","弧度法で余弦を�
  ex("負号を保って微分する",m`$y=2\sin x-3\cos x$ を微分しなさい。`,m`項ごとに微分し、余弦の微分の負号を残します。`,m`$y'=2\cos x-3(-\sin x)$。`,m`$y'=2\cos x+3\sin x$。`),
  ex("正接の傾き",m`$f(x)=\tan x$ の $f'(\frac{\pi}{4})$ は？`,m`接線の傾きは微分係数なので、導関数 $f'(x)=\frac1{\cos^2x}$ を使います。`,m`$f'(x)=\frac{1}{\cos^2 x}$。$\cos (\frac{\pi}{4})=\frac{1}{\sqrt{2}}$ より $f'(\frac{\pi}{4})=\frac{1}{\frac{1}{2}}$。`,m`$2$。この点では $\cos (\frac{\pi}{4})\ne0$ です。`)
 ],[
- q(m`$\sin0$ と $\cos0$ は？`,m`$\sin0=0$、$\cos0=1$。`,m`単位円の点 $(1,0)$ を考えます。`,m`横座標が余弦、縦座標が正弦です。`),
+ q(m`$\sin0$ と $\cos0$ は？`,m`$\sin0=0$、$\cos0=1$。`,m`単位円で角 $0$ に対応する点はどこですか。`,m`角 $0$ の点は右端の $(1,0)$。横座標が余弦、縦座標が正弦です。`),
  q(m`$\tan x$ が定義されない条件を $\cos x$ で表しなさい。`,m`$\cos x=0$`,m`$\tan x=\frac{\sin x}{\cos x}$ の分母を見ます。`,m`分母がゼロでは割れません。`)
 ],[
  q(m`$y=3\sin x-2\cos x$ を微分しなさい。`,m`$y'=3\cos x+2\sin x$`,m`$-2$ に $-\sin x$ を掛けます。`,m`$y'=3\cos x-2(-\sin x)$。`),
@@ -172,7 +172,7 @@ add("exponential-log-derivatives","指数・対数関数の微分","変数が指
  ex("対数の底をそろえる",m`$y=\log x+\log_2x$ を微分しなさい。`,m`$\log_2 x=\frac{\log x}{\log 2}$ で $\frac{1}{\log 2}$ は定数です。`,m`$y'=\dfrac1x+\dfrac1{\log2}\dfrac1x$。`,m`$y'=\frac{1}{x}+\frac{1}{x\log 2}$（$x>0$）。`)
 ],[
  q(m`$e^0$ と $\log1$ は？`,m`$e^0=1$、$\log1=0$。`,m`指数と対数の対応を使います。`,m`$e^0=1$。$e$ を何乗すると $1$ かを表す $\log 1$ は $0$ です。`),
- q(m`$\log_2x$ を自然対数で表しなさい。`,m`$\frac{\log x}{\log 2}$（$x>0$）。`,m`分子と分母の底をともに $e$ にそろえます。`,m`分母に底 $2$ の自然対数が入ります。`)
+ q(m`$x>0$ とします。$\log_2x$ を自然対数で表しなさい。`,m`$\frac{\log x}{\log 2}$（$x>0$）。`,m`$y=\log_2 x$ と置いて指数の式に戻します。`,m`$2^y=x$ の両辺の自然対数を取ると $y\log 2=\log x$。$y$ を求めるために $\log 2$ で割ります。`)
 ],[
  q(m`$y=x^3+3^x$ を微分しなさい。`,m`$y'=3x^2+3^x\log3$`,m`変数の位置で分けます。`,m`$(x^3)'=3x^2$、$(3^x)'=3^x\log3$。`),
  q(m`$y=2\log x-\log_3x$ を微分しなさい。`,m`$y'=\frac{2}{x}-\frac{1}{x\log 3}$（$x>0$）。`,m`底の変換で $\log_3x=\frac1{\log3}\log x$。$\frac1{\log3}$ は定数として残します。`,m`$y'=\frac{2\cdot1}{x}-\frac{(\frac{1}{\log 3})\cdot1}{x}$。`)
@@ -296,7 +296,7 @@ add("chain-rule-functions","三角・指数・対数の合成","内側の式に�
  ex("外側の違いを見分ける",m`$y=\sin^2x$ と $z=\sin(x^2)$ を微分しなさい。`,m`前者は正弦を二乗、後者は二乗して正弦です。`,m`$y'=2\sin x\cdot\cos x$、$z'=\cos(x^2)\cdot2x$。`,m`$y'=2\sin x\cos x$、$z'=2x\cos(x^2)$。操作の順序で導関数も変わります。`)
 ],[
  q(m`$\log(x^2+1)$ の内側と外側は？`,m`内側 $x^2+1$、外側は自然対数。`,m`最後に何を計算するかを見ます。`,m`$u=x^2+1$ とすれば $\log u$ です。`),
- q(m`$\cos^2x$ を括弧を使って書きなさい。`,m`$(\cos x)^2$`,m`余弦の値を二乗する記法です。`,m`二乗するのは、$\cos x$ 全体が表す値です。`)
+ q(m`$\cos^2x$ を括弧を使って書きなさい。`,m`$(\cos x)^2$`,m`指数 $2$ の位置を $\cos(x^2)$ と比べます。`,m`$\cos^2 x$ は角 $x$ の余弦を求めてから、その値を二乗する記号です。`)
 ],[
  q(m`$y=e^{3x}$ を微分しなさい。`,m`$y'=3e^{3x}$`,m`内側 $3x$ の微分を掛けます。`,m`$y'=e^{3x}\cdot3$。`),
  q(m`$y=\cos^2x$ を微分しなさい。`,m`$y'=-2\cos x\sin x$`,m`二乗の微分の後に余弦を微分します。`,m`$y'=2\cos x(-\sin x)$。`)
@@ -408,7 +408,7 @@ add("simplify-before-derivative","微分前の式整理","同じ関数をより�
  ex("約分後も条件を残す",m`$y=\frac{x^2-1}{x-1}$ を微分しなさい。`,m`分子を $(x-1)(x+1)$ と因数分解します。`,m`$y=x+1$ は $x\ne1$ で成り立ちます。その範囲で微分すると $y'=1$。`,m`$y'=1$（$x\ne1$）。元の関数に $x=1$ の値はありません。`)
 ],[
  q(m`$\frac{x^3+x}{x}$ を整理し、条件も答えなさい。`,m`$x^2+1$（$x\ne0$）。`,m`分子の各項を $x$ で割ります。`,m`$\frac{x^3}{x}+\frac{x}{x}=x^2+1$。`),
- q(m`$\sin^2x+\cos^2x$ は？`,m`$1$`,m`三角関数の基本の恒等式です。`,m`単位円の点の座標の二乗和は $1$ です。`)
+ q(m`$\sin^2x+\cos^2x$ は？`,m`$1$`,m`単位円上の点 $(\cos x,\sin x)$ と原点の距離を考えます。`,m`横座標と縦座標の二乗和は、半径 $1$ の二乗に等しくなります。`)
 ],[
  q(m`$y=\frac{x^3+1}{x}$ を微分しなさい。`,m`$y'=2x-\frac{1}{x^2}$（$x\ne0$）。`,m`$x^2+x^{-1}$ に直します。`,m`$y'=2x-x^{-2}$。`),
  q(m`$y=\frac{x^2-4}{x-2}$ を微分しなさい。`,m`$y'=1$（$x\ne2$）。`,m`$x^2-4=(x-2)(x+2)$ です。`,m`$y=x+2$（$x\ne2$）より $y'=1$。`)
@@ -493,10 +493,10 @@ add("inverse-derivative","逆関数の微分","入力と出力を交換すると
  q(m`$f(x)=\log x$ の逆関数を $g$ とする。$g'(0)$ は？`,m`$1$`,m`$\log1=0$ です。`,m`$f'(1)=1$ より $g'(0)=1$。`),
  q(m`$f(x)=x^2$ を全実数で考えたまま、一つの逆関数を作れますか。`,m`作れません。一対一ではありません。`,m`$1$ と $-1$ の出力を比べます。`,m`どちらも $1$ に写り、逆の出力が一意に決まりません。範囲を制限する必要があります。`),
  q(m`$f(x)=x^3$ の逆関数 $g$ の $g'(0)$ を、逆数の公式で有限値として求められますか。`,m`求められません。$f'(0)=0$ です。`,m`公式は元の傾きがゼロでないことを要求します。`,m`$g(y)=\sqrt[3]y$ の差商 $\frac{g(h)}{h}=\frac{1}{|h|^{\frac{2}{3}}}$ は発散し、有限の微分係数はありません。`),
- q(m`$f(1)=2,\ f'(1)=4$。この点の近くで逆関数の微分公式を使えるとき、$g'(2)$ は？`,m`$\frac{1}{4}$`,m`$f(1)=2$ なので $g(2)=1$。公式 $g'(2)=\frac1{f'(1)}$ を使います。`,m`$g'(2)=\frac{1}{f'(1)}=\frac{1}{4}$。`)
+ q(m`$f$ は $x=1$ の近くで連続微分可能で、$f(1)=2,\ f'(1)=4$ です。この範囲で $f$ の逆関数を $g$ とすると、$g'(2)$ は？`,m`$\frac{1}{4}$`,m`$g$ の入力 $2$ は、$f$ のどの入力に対応しますか。`,m`$f(1)=2$ なので $g(2)=1$。$f'(1)\ne0$ より $g'(2)=\frac{1}{f'(1)}=\frac{1}{4}$。`)
 ],[
  q(m`$f(x)=x^2$（$x>0$）の逆関数を $g$ とする。$g'(16)$ は？`,m`$\frac{1}{8}$`,m`逆関数への入力 $16$ は元の関数の出力なので、$f(a)=a^2=16$ を $a>0$ で解きます。`,m`$f'(4)=8$ より $g'(16)=\frac{1}{8}$。`),
- q(m`$f(2)=3,\ f'(2)=-2$。この点の近くで逆関数の微分公式を使えるとき、$g'(3)$ は？`,m`$-\frac{1}{2}$`,m`負の傾きも符号を保って逆数にします。`,m`$g'(3)=\frac{1}{f'(2)}=\frac{1}{-2}=-\frac{1}{2}$。`)
+ q(m`$f$ は $x=2$ の近くで連続微分可能で、$f(2)=3,\ f'(2)=-2$ です。この範囲で $f$ の逆関数を $g$ とすると、$g'(3)$ は？`,m`$-\frac{1}{2}$`,m`$f$ と $g$ で入力と出力が入れ替わる点を探します。`,m`$f(2)=3$ なので $g(3)=2$。$f'(2)\ne0$ より $g'(3)=\frac{1}{f'(2)}=-\frac{1}{2}$。`)
 ],"m3-chain-rule");
 
 math3Chapter4Lessons.sort((a,b)=>math3DerivativeOrder.indexOf(a.slug)-math3DerivativeOrder.indexOf(b.slug));
@@ -627,8 +627,82 @@ const checkLesson:Lesson={
  supplements:math3Chapter4Lessons.flatMap(l=>l.supplements.map(s=>({...s,id:s.id==="method"?l.slug:l.slug+"-"+s.id,title:l.title+"："+s.title}))),
 };
 math3Chapter4Lessons.push(checkLesson);
+// The practice variant changes what must be noticed. Its review and skill
+// still belong to the source selected below, including older progress records.
+const chapterPractice:Partial<Record<string,Question>>={
+ "m3-differentiability":q(
+  m`$f(x)=|x-1|$ は $x=-1$ で微分可能ですか。可能なら $f'(-1)$ を求めなさい。`,
+  m`微分可能で、$f'(-1)=-1$ です。`,
+  m`絶対値の中が $0$ になる点と、傾きを求める点を比べます。`,
+  m`$-1$ の近くでは $x-1<0$ なので、左右とも $f(x)=1-x$。傾きはどちらも $-1$ です。`),
+ "m3-trigonometric-derivatives":q(
+  m`$y=\cos x-2\sin x$ を微分しなさい。`,
+  m`$y'=-\sin x-2\cos x$`,
+  m`余弦を微分したときの符号と、第 $2$ 項の係数を別々に確かめます。`,
+  m`$(\cos x)'=-\sin x$、$(-2\sin x)'=-2\cos x$ です。`),
+ "m3-exponential-log-derivatives":q(
+  m`$y=3^x+x^3$ を微分しなさい。`,
+  m`$y'=3^x\log 3+3x^2$`,
+  m`変数 $x$ が指数にある項と、底にある項を分けます。`,
+  m`底が一定の $3^x$ には $\log 3$ を掛けます。指数が一定の $x^3$ の導関数は $3x^2$ です。`),
+ "m3-product-derivative":q(
+  m`$y=x^3\cos x$ を微分しなさい。`,
+  m`$y'=3x^2\cos x-x^3\sin x$`,
+  m`どちらの因子も変化します。一方だけを微分した項を二つ作ります。`,
+  m`$(x^3)'=3x^2$、$(\cos x)'=-\sin x$。積の微分で $3x^2\cos x+x^3(-\sin x)$ です。`),
+ "m3-quotient-derivative":q(
+  m`$y=\frac{x+1}{x-2}$ を微分し、導関数の定義域も答えなさい。`,
+  m`$y'=-\dfrac{3}{(x-2)^2}$（$x\ne2$）。`,
+  m`商の微分では、分子のどちらの積を引くかに注意します。`,
+  m`$x\ne2$ のとき、$y'=\dfrac{1\cdot(x-2)-(x+1)\cdot1}{(x-2)^2}$。分子は $x-2-x-1=-3$ です。`),
+ "m3-chain-rule":q(
+  m`$y=(x^2+1)^4$ を微分しなさい。`,
+  m`$y'=8x(x^2+1)^3$`,
+  m`括弧を $u$ と置き、$u$ 自身の変化率も求めます。`,
+  m`$u=x^2+1$ とすると $\frac{dy}{du}=4u^3$、$\frac{du}{dx}=2x$。二つを掛けて $4u^3\cdot2x$ です。`),
+ "m3-simplify-before-derivative":q(
+  m`$y=\frac{x^2-x}{x}$ を微分し、$x=0$ での微分係数があるか答えなさい。`,
+  m`$y'=1$（$x\ne0$）。$x=0$ での微分係数はありません。`,
+  m`元の分母から分かる条件を、約分した後も残します。`,
+  m`$x\ne0$ では $y=\frac{x(x-1)}{x}=x-1$。$x=0$ では元の関数値がないため、微分もできません。`),
+ "m3-logarithmic-differentiation":q(
+  m`$y=x^{x-1}$（$x>0$）を微分しなさい。`,
+  m`$y'=x^{x-1}\left(\log x+\dfrac{x-1}{x}\right)$`,
+  m`底と指数の両方が変わるので、両辺の自然対数を取ります。`,
+  m`$y>0$ より $\log y=(x-1)\log x$。積の微分で $\frac{y'}{y}=\log x+\frac{x-1}{x}$。両辺に $y$ を掛けます。`),
+ "m3-implicit-derivative":q(
+  m`$x^2+xy+y^2=3$ の点 $(1,1)$ での傾きは？ この点の近くで $y$ は $x$ の微分可能な関数とします。`,
+  m`傾きは $-1$ です。`,
+  m`$xy$ では、$x$ と一緒に $y$ も変化します。`,
+  m`両辺を微分すると $2x+y+xy'+2yy'=0$。$(1,1)$ を代入すると $3+3y'=0$ です。`),
+ "m3-inverse-derivative":q(
+  m`$f(x)=x^2$（$x<0$）の逆関数を $g$ とします。$g'(9)$ は？`,
+  m`$g'(9)=-\dfrac{1}{6}$`,
+  m`$f(a)=9$ の解のうち、定義域にあるのはどちらですか。`,
+  m`$a=-3$ なので $g(9)=-3$。$f'(-3)=-6$ より $g'(9)=\frac{1}{f'(-3)}$ です。`),
+ "m3-parametric-derivative":q(
+  m`$x=1-2t,\ y=t^2+t$ のとき、$\frac{dy}{dx}$ は？`,
+  m`$\dfrac{dy}{dx}=-\dfrac{2t+1}{2}$`,
+  m`$t$ が増えたとき、横座標はどちらに動きますか。`,
+  m`$\frac{dx}{dt}=-2$、$\frac{dy}{dt}=2t+1$。縦の変化率を横の変化率で割ると $\frac{2t+1}{-2}$ です。`),
+ "m3-second-derivative":q(
+  m`$y=\sin x+\cos x$ の第二次導関数を求めなさい。`,
+  m`$y''=-\sin x-\cos x$`,
+  m`一度微分した式にある二つの項を、もう一度微分します。`,
+  m`$y'=\cos x-\sin x$。$\cos x$ の微分は $-\sin x$、$-\sin x$ の微分は $-\cos x$ です。`),
+ "m3-choose-derivative":q(
+  m`$y=x\log(2x-1)$ を微分し、導関数の定義域も答えなさい。`,
+  m`$y'=\log(2x-1)+\dfrac{2x}{2x-1}$（$x>\frac12$）。`,
+  m`全体の積と、自然対数の中の合成を分けます。`,
+  m`真数が正なので $x>\frac12$。$(\log(2x-1))'=\frac{2}{2x-1}$ を積の微分に使うと、$\log(2x-1)+x\cdot\frac{2}{2x-1}$ です。`),
+};
 function checkCopy(source:Exercise,stage:Exercise["stage"],key:string){
- math3Chapter4Exercises.push({...source,id:checkSlug+"-"+stage+"-"+key+"-v1",lesson:checkSlug,stage,repair:source.repair==="method"?source.lesson:source.lesson+"-"+source.repair});
+ const variant=stage==="practice"?chapterPractice[key]:undefined;
+ const item={...source,id:checkSlug+"-"+stage+"-"+key+"-v1",lesson:checkSlug,stage,repair:source.repair==="method"?source.lesson:source.lesson+"-"+source.repair};
+ if(variant){
+  const [prompt,answer,hint,working]=variant;
+  math3Chapter4Exercises.push({...item,prompt,answer,hints:[hint],steps:[{title:"考えて進める",text:working},{title:"答え",text:answer}]});
+ }else math3Chapter4Exercises.push(item);
 }
 for(const slug of math3DerivativeOrder){
  const questions=math3Chapter4Exercises.filter(e=>e.lesson===slug);

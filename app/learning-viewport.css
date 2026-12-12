@@ -6,8 +6,15 @@
  padding:12px 16px max(12px,env(safe-area-inset-bottom));
  background:var(--paper,#f8faff);border-top:1px solid var(--line);
 }
-.focused-layout:has(.learning-step-controls){padding-bottom:110px}
+/* Keep enough page height to scroll past the complete title, even after
+   switching to a shorter step. Otherwise a clipped line reappears. */
+@media screen{
+ .focused-layout:has(.learning-step-controls){min-height:100dvh;padding-bottom:110px}
+}
 .focused-layout .lesson-progress{margin-bottom:14px;scroll-margin-top:80px}
+@media screen{
+ .focused-layout .lesson-progress{position:sticky;top:var(--lesson-header,67px);z-index:8;pointer-events:none}
+}
 .focused-layout .example>h2{font-size:1.3rem;margin-bottom:8px}
 .focused-layout .example>p{margin-bottom:8px}
 .focused-layout .example .step{padding:8px 0}
@@ -82,3 +89,209 @@
 .operation-drawing svg text{font-family:inherit}
 .operation-drawing foreignObject{overflow:visible}
 .lesson-operation label.formula-reduced{margin-top:.75rem}
+
+/* The question, a hint and the route back to a prerequisite belong together. */
+.question-aids{display:flex;align-items:center;flex-wrap:wrap;gap:0 1rem;margin-top:8px}
+.question-aids .text-link,.help-problem .text-link{padding:4px 0;min-height:44px;margin:0;text-align:start}
+.help-problem:has(button){cursor:auto}
+.help-problem .text-link{justify-self:start}
+.question>.review-guide{padding:0;border:0;background:transparent}
+.review-guide-head{justify-content:flex-end}
+.review-guide .repair-card>h3{margin:0 0 .5rem}
+.warmup-repair .repair-exercise{margin:12px 0 0;padding:12px;background:#f7fbfa}
+.warmup-repair :is(p,.formula.display){margin:0 0 8px;line-height:1.7}
+.warmup-repair .formula.display .katex-display{margin:0}
+.warmup-repair .repair-exercise p:last-child{margin:8px 0 0}
+.warmup-repair summary{cursor:pointer;line-height:1.55;padding-block:6px;color:#00685c}
+.warmup-diagram{display:block;width:min(100%,15rem);margin:0 auto 8px}
+.warmup-diagram foreignObject{overflow:visible}
+@media(max-width:600px){
+ .task-pane .question{padding:16px}
+ .question-aids{gap:0 12px}
+ .question-aids .text-link{font-size:.875rem}
+ .question [data-step-content]>h3{margin:0 0 10px;font-size:1.07rem;line-height:1.7}
+ .question [data-step-content]>.options{gap:8px}
+ .question [data-step-content]>.options .option{padding:8px 12px;min-height:44px;line-height:1.55}
+ .question [data-step-content]>.options .option.chosen{padding:7px 11px}
+}
+@media(max-width:420px) and (max-height:650px){
+ .question .warmup-repair :is(p,.formula.display){line-height:1.55}
+ .warmup-repair .repair-exercise{margin-top:8px;padding:8px 10px}
+ .warmup-diagram{width:min(100%,13.5rem)}
+}
+
+/* A diagram in a formula step already has the surrounding explanation.
+   Use the same equal-scale plot size and wrapping legend as an example. */
+.formula-correspondence .structure-diagram>.focused-coordinate{
+ border:0;background:transparent;padding:0;margin:6px 0;
+}
+.formula-correspondence .focused-coordinate>.coordinate-diagram{max-width:min(100%,19rem)}
+.formula-correspondence:has(.focused-coordinate) .formula-correspondence-lines{min-height:0;padding:4px 8px}
+.formula-correspondence:has(.focused-coordinate) .katex-display{margin:4px 0}
+.focused-coordinate .m2-figure-details{flex-basis:100%;margin-block:2px}
+@media(max-width:759px){
+ .formula-correspondence .focused-coordinate>.coordinate-diagram{max-width:min(100%,17rem)}
+ .formula-correspondence:has(.focused-coordinate) .formula-correspondence-readout>p{margin-bottom:6px}
+ .example .m2-coordinate-figure.focused-coordinate>.coordinate-diagram{max-width:min(100%,17.75rem)}
+ .m1-data-counterexample>section{margin-block:6px}
+ .m1-data-counterexample>section :is(h4,.m1-data-values,.formula.display,.katex-display){margin-block:4px}
+ .m1-data-counterexample>.m1-data-plot{margin-block:4px}
+}
+@media(max-width:420px) and (max-height:650px){
+ .question .warmup-repair .repair-card>h3{line-height:1.4;margin-bottom:4px}
+ .question .warmup-repair .repair-exercise{padding:6px 8px}
+ .question .warmup-repair :is(p,.formula.display,.warmup-diagram){margin-bottom:4px}
+ .question .warmup-repair .repair-exercise p:last-child{margin:4px 0 0}
+ .warmup-repair summary{padding-block:4px}
+}
+
+/* The fixed bar must not let a partly scrolled formula show through. */
+body:has(.focused-layout) .topbar{background:#0b1f3a}
+
+/* A condition belongs to the step. Keep its space in the measurement even
+   when navigation is fixed to the bottom of a short screen. */
+.formula-correspondence [data-step-content]>.start-check{margin:8px 0 0}
+@media(max-height:740px){
+ .task-pane .formula-correspondence.panel{padding:12px}
+ .task-pane .formula-correspondence h3{margin-bottom:6px;line-height:1.4}
+ .task-pane .formula-correspondence :is(.formula-correspondence-readout,.formula-correspondence-lines){min-height:0}
+ .task-pane .formula-correspondence .formula-correspondence-readout>p{line-height:1.55;margin-block:0 5px}
+ .task-pane .formula-correspondence [data-step-content]>.start-check{line-height:1.55;margin:6px 0 0;padding:5px 8px}
+ .task-pane .formula-correspondence .formula-correspondence-lines{padding:2px 6px}
+ .task-pane .formula-correspondence-lines .formula.display,
+ .task-pane .formula-correspondence-lines .katex-display{padding:0;margin-block:3px}
+ .task-pane .formula-correspondence .structure-options{margin-block:5px}
+ .formula-correspondence .structure-diagram>svg{max-height:12.5rem;width:100%;margin-block:4px}
+ .formula-correspondence .structure-diagram>.focused-coordinate>.coordinate-diagram{max-height:12.5rem;width:auto;max-width:100%}
+}
+
+/* Small phones retain the 48px forward action and full-size text. */
+@media(max-height:740px){
+ body:has(.focused-layout) .nav-inner{min-height:48px;padding-block:3px}
+ .task-pane .actions.learning-step-controls{padding-block:6px max(6px,env(safe-area-inset-bottom))}
+ .task-pane .formula-correspondence.panel{padding:10px}
+ .task-pane .formula-correspondence .structure-riemann{padding:0}
+ .task-pane .formula-correspondence .structure-riemann>svg{max-height:170px}
+ .task-pane .formula-correspondence .math1-trig-figure{margin:6px auto}
+ .task-pane .formula-correspondence .math1-trig-figure>svg{max-height:180px}
+ .task-pane .formula-correspondence .structure-diagram>figure{margin-block:4px}
+ .task-pane .formula-correspondence .math-figure,
+ .task-pane .formula-correspondence .m2-geometry-svg{margin-block:4px;padding-block:0}
+ .task-pane .m1-data-diagram :is(h4,p,.m1-data-values,.m1-data-table,.formula.display,.katex-display,.m1-data-plot,.m1-data-total){margin-block:4px}
+ .task-pane .m1-data-diagram :is(h4,p){line-height:1.5}
+ .task-pane .m1-data-diagram .m1-data-total{padding-block:2px}
+ .task-pane .m1-data-diagram .m1-data-plot>svg{max-height:188px}
+ .task-pane .m1-data-table :is(td,th){padding-block:4px}
+ .task-pane .m1-data-diagram .m1-data-halves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .task-pane .m1-data-diagram .m1-data-halves>div{padding:2px 6px}
+ .task-pane .m1-data-correlation-sums>section,.task-pane .m1-data-paths>section{padding-block:0;margin-block:4px}
+ .task-pane .m1-data-counterexample>section{padding-block:0}
+ .task-pane .m1-data-diagram .m1-data-halves .m1-data-values{gap:3px}
+ .focused-layout .example{padding:12px}
+ .focused-layout .example .step{padding-block:4px}
+ .focused-layout .example-walkthrough :is(h3,h4,p){line-height:1.55;margin-block:4px}
+ .focused-layout .example-walkthrough :is(.formula.display,.katex-display,.math-a-figure){margin-block:4px;padding-block:0}
+ .focused-layout .example-walkthrough :is(td,th){padding-block:3px}
+}
+
+.relation-explorer>[data-step-content]>svg{display:block;width:100%;height:auto;max-width:440px;max-height:min(36svh,280px);margin:8px auto}
+.relation-explorer .relation-input{display:flex;align-items:center;gap:14px}
+.relation-input label{flex:0 0 auto}
+.relation-input .relation-slider{min-width:40px;min-height:44px;margin:0}
+.relation-explorer .projection-value p{margin:6px 0}
+.relation-explorer .component-proof p{margin:10px 0;line-height:1.65}
+.relation-explorer .component-proof>.formula.display:last-of-type{background:#f2f8f6;padding:8px 12px}
+@media(max-height:740px){
+ .task-pane .relation-explorer.panel{padding:10px}
+ .relation-explorer h3{line-height:1.45;font-size:1.1rem;margin-bottom:6px}
+ .relation-explorer [data-step-content] :is(p,.katex-display,.formula.display){margin-block:4px}
+ .relation-explorer [data-step-content] p{line-height:1.5}
+ .relation-explorer [data-step-content]>.graph-controls{margin-block:4px}
+ .relation-explorer>[data-step-content]>svg{max-height:12.5rem;margin-block:4px}
+ .relation-explorer .relation-label{font-size:24px}
+}
+@media(max-height:740px){
+ .task-pane .formula-correspondence .m1-logic-diagram{gap:5px;margin-block:4px}
+ .task-pane .formula-correspondence :is(.m1-logic-card,.m1-logic-condition){gap:4px;padding:4px}
+ .task-pane .formula-correspondence :is(.m1-logic-card,.m1-logic-condition)>p{margin-block:0;line-height:1.5}
+ .task-pane .formula-correspondence .m1alg-diagram{padding:0}
+ .task-pane .formula-correspondence .m2-role-grid{gap:5px;margin:4px 0}
+ .task-pane .formula-correspondence .m2-role-grid>div{grid-template-columns:auto 1fr;gap:8px;align-items:baseline}
+ .task-pane .formula-correspondence .m2-line-distance>.m2-geometry-svg{max-height:clamp(160px,calc(100svh - 410px),216px)}
+ .task-pane .formula-correspondence .m2-geometry-label{font-size:20px}
+ .task-pane .formula-correspondence .m2-coordinate-figure>.coordinate-diagram{max-height:clamp(187px,calc(100svh - 407px),246px);width:auto;max-width:100%}
+ .task-pane .formula-correspondence .m2-coordinate-figure figcaption{display:flex;flex-wrap:wrap;gap:3px 12px}
+ .task-pane .formula-correspondence .m2-coordinate-figure figcaption p{margin:0;line-height:1.5}
+ .task-pane .formula-correspondence .m2-coordinate-figure figcaption .figure-key{width:16px;margin-right:5px}
+ .task-pane .formula-correspondence .m2-explog-structure{margin-block:4px;padding-block:2px}
+ .task-pane .formula-correspondence .m2-explog-interval-row{margin-block:3px}
+ .task-pane .formula-correspondence .math2-calculus-diagram>svg.geometry-structure{max-height:182px;margin:2px auto}
+ .task-pane .formula-correspondence .structure-diagram :is(.formula.display,.katex-display){margin-block:3px;padding-block:0}
+ .task-pane .formula-correspondence .structure-diagram :is(td,th){padding-block:4px}
+ .task-pane .formula-correspondence [data-step-content]>.start-check{padding:4px 6px;line-height:1.5}
+ .task-pane .formula-correspondence .formula-correspondence-readout>p{line-height:1.5;margin-bottom:4px}
+ .task-pane .formula-correspondence .structure-diagram>.math-a-figure{margin-block:4px}
+ .task-pane .walkthrough-visuals .math-b-figure{margin-block:6px;padding:0;border:0}
+ .task-pane .walkthrough-visuals .math-b-figure>svg{max-height:215px;width:100%}
+ .task-pane .walkthrough-visuals .math-a-figure>svg{max-height:206px;width:100%}
+ .task-pane .walkthrough-visuals .math-a-figure figcaption{line-height:1.5;margin-top:3px}
+ .task-pane .walkthrough-visuals .math-a-figure table :is(th,td){padding-block:2px;line-height:1.5}
+ .task-pane .walkthrough-visuals .math1-trig-figure{margin:4px auto}
+ .task-pane .walkthrough-visuals .math1-trig-figure>svg{max-height:184px}
+ .task-pane .walkthrough-visuals .m1-data-plot>svg{max-height:188px}
+ .task-pane .walkthrough-visuals .m1-data-plot{margin-block:4px}
+ .task-pane .walkthrough-visuals .focused-coordinate>svg.coordinate-diagram{max-height:clamp(186px,calc(100svh - 396px),258px);width:auto;max-width:100%}
+ .task-pane .example-walkthrough .focused-coordinate>figcaption{gap:3px 10px;line-height:1.45}
+ .task-pane .example-walkthrough .focused-coordinate>figcaption p{margin:0;line-height:1.45}
+}
+
+/* A graph that checks a result shares space with the calculation on a
+   tall screen. On a short screen it occupies its own step. */
+.example-walkthrough .worked-number-line{padding:0;margin:6px 0;border:0}
+.example-walkthrough .worked-number-line h3{font-size:1rem;line-height:1.5;margin-block:4px}
+.worked-number-line .m1alg-line-row{margin-block:4px}
+.worked-number-line .m1alg-axis{height:54px;margin-top:0}
+.example-walkthrough .math-a-figure .math-table-scroll{margin-block:4px}
+.example-walkthrough .math-a-figure .math-table{min-width:0;width:100%;table-layout:fixed}
+.example-walkthrough .math-a-figure .math-table :is(th,td){text-align:center;padding:5px 2px}
+@media(max-width:759px){
+ .example-walkthrough :is(.walkthrough-current,.walkthrough-visuals) .math-c-figure{margin-block:8px;padding:0;border:0}
+ .example-walkthrough :is(.walkthrough-current,.walkthrough-visuals) .math-c-figure>svg{max-height:min(34svh,285px);width:100%}
+ .example-walkthrough .math-c-figure figcaption{margin-top:5px;line-height:1.55}
+ .example-walkthrough[data-visual-step] .math-c-figure>svg{max-height:260px}
+}
+@media(max-height:740px){
+ .example-walkthrough[data-visual-step] .math-a-figure>svg{max-height:220px;margin:0 auto}
+ .example-walkthrough[data-visual-step] .math-a-figure figcaption{margin-top:4px;line-height:1.5}
+ .example-walkthrough[data-visual-step] .worked-number-line h3{margin-block:0}
+ .example-walkthrough[data-visual-step] .junior-figure{margin:0;padding:0;border:0}
+}
+
+/* Each column stays together until the pair becomes one point. */
+.m1-data-pairs{border-collapse:collapse;margin:12px auto;width:min(100%,24rem);table-layout:fixed;text-align:center}
+.m1-data-pairs :is(td,th){padding:5px 2px;border:1px solid #c4d9df}
+.m1-data-pairs td:nth-child(2){background:#d5eeec;color:#095965}
+
+.section-diagram>.coordinate-diagram{width:min(100%,20rem);margin:0 auto}
+.section-diagram .section-length{display:grid;height:100%;place-items:center;font-size:19px;line-height:1.15}
+.section-diagram foreignObject{overflow:visible}
+
+/* A worked solution and an answer graph are parts of the same explanation.
+   Keep the proof while it is needed. Show a plot only at its result. */
+.feedback .walkthrough-current>.answer-result{margin:4px 0 0}
+.feedback .walkthrough-current>.steps{margin-top:0}
+.feedback .example-walkthrough .m1alg-answer-diagram{border:0;padding:0;margin-block:6px}
+.feedback .example-walkthrough .m1alg-line-row{margin-block:4px}
+.feedback .example-walkthrough .m1alg-axis{height:54px;margin-top:0}
+.feedback .example-walkthrough .focused-coordinate.panel{border:0;padding:0;margin-block:4px;background:transparent}
+.feedback .example-walkthrough .m1-data-plot{margin-block:4px}
+@media(max-width:759px){
+ .question .feedback{margin-top:12px;padding:10px}
+ .question .feedback .step{padding-block:4px}
+ .question .feedback .step p,.question .feedback .step .katex-display{margin-block:4px}
+ .question .feedback h4{margin-block:0 6px}
+ .question .feedback .example-walkthrough :is(p,h3,h4){line-height:1.55}
+ .question .feedback .example-walkthrough .m1alg-line-label{margin-bottom:0}
+ .question .feedback .m1-data-plot>svg{max-height:210px}
+ .question .feedback .m2-coordinate-figure>svg{max-height:260px;width:100%}
+}

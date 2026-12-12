@@ -49,7 +49,7 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('左の三角形から',m`$\triangle ACH$ の斜辺は $b$、$A$ の向かいは $h$ です。`,[m`\sin A=\frac{\color{#176c82}{h}}b`,m`\color{#176c82}{h}=b\sin A`], 'sine',1),
  s('右の三角形から',m`$\triangle BCH$ でも高さは同じ $h$。斜辺は $a$ です。`,[m`\sin B=\frac{\color{#176c82}{h}}a`,m`\color{#176c82}{h}=a\sin B`], 'sine',2),
  s('共通の高さを結ぶ',m`二つの式は同じ高さを表すので等しくなります。正の $\sin A\sin B$ で割ると、辺とその対角が組になります。`,[m`b\sin A=a\sin B`,m`\frac a{\sin A}=\frac b{\sin B}`], 'sine',3),
- s('どの内角にも使う',m`同様にもう一辺も結べます。高さの足が延長上に出る鈍角の場合も、$\sin(180^\circ-A)=\sin A$ により同じ式になります。`,[m`\frac a{\sin A}=\frac b{\sin B}`,m`\frac b{\sin B}=\frac c{\sin C}`], 'sine',4),
+ s('どの内角にも使う',m`他の辺でも同様です。鈍角で高さの足が辺の延長上に出ても、$\sin(180^\circ-A)=\sin A$ です。`,[m`\frac a{\sin A}=\frac b{\sin B}=\frac c{\sin C}`], 'sine',4),
  ]},
  'm1-sine-circumcircle':{title:'共通の弦から直径へ',goal:'正弦定理の共通比を円の直径と結び付けます。',check:m`$R>0$ は三角形 $ABC$ の外接円の半径、$a=BC$ です。`,steps:[
  s('同じ弦を見る',m`外接円上の三角形 $ABC$ で $\angle BAC=A$。辺 $BC=a$ は円の弦です。`,[], 'circle',0),
@@ -79,10 +79,10 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('高さの位置に入れる',m`底辺 $c$ はそのまま、同じ高さ $h$ を $b\sin A$ に置き換えます。`,[m`S=\frac12c(\color{#176c82}{b\sin A})`,m`S=\frac12bc\sin A`], 'area',2),
  s('鈍角では延長上の高さ',m`$A$ が鈍角なら $H$ は辺の延長上。$\sin(180^\circ-A)=\sin A$ なので、高さも面積も同じ式で表せます。`,[m`h=b\sin A`], 'area',3),
  ]},
- 'm1-space-triangles':{title:'共通の辺で二つの平面をつなぐ',goal:'直方体の対角線を二つの直角三角形から求めます。',check:m`直方体 $ABCD$–$EFGH$ で $E,F,G,H$ は順に $A,B,C,D$ の真上。見取図の角度・縮尺は実際と異なります。`,steps:[
+ 'm1-space-triangles':{title:'共通の辺で二つの平面をつなぐ',goal:'直方体の対角線を二つの直角三角形から求めます。',check:m`$E,F,G,H$ は順に $A,B,C,D$ の真上。見取図は実際の角度や縮尺とは異なります。`,steps:[
  s('底面から調べる',m`$AB=3,BC=4,CG=12$ の直方体で対角線 $AG$ を求めます。まず底面の直角三角形 $ABC$ に着目します。`,[], 'space',0),
  s('底面の対角線を求める',m`底面が長方形なので $\angle ABC=90^\circ$。この三角形の斜辺が $AC$ です。`,[m`AC^2=3^2+4^2=25`,m`\color{#176c82}{AC}=5`], 'space',1),
- s('同じ辺を断面へ持ち込む',m`$CG$ は底面に垂直なので、底面上の $AC$ とも垂直です。今求めた $AC$ を三角形 $ACG$ の一辺として使います。`,[m`AG^2=\color{#176c82}{5}^2+12^2=169`,m`AG=13`], 'space',2),
+ s('同じ辺を断面へ持ち込む',m`$CG$ は底面に垂直なので $AC\perp CG$。断面の直角三角形でも $AC=5$ を使います。`,[m`AG^2=\color{#176c82}{5}^2+12^2=169`,m`AG=13`], 'space',2),
  s('底面との角を読む',m`$AG$ の底面への正射影は $AC$。したがって底面となす角は $\angle GAC=\theta$ です。`,[m`\tan\theta=\frac{CG}{AC}=\frac{12}{5}`], 'space',3),
  ]},
 };

@@ -8,21 +8,15 @@ import {pathToFileURL} from 'node:url';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 
+import { contentModule } from "../scripts/content-module.mjs";
 const compile = path => ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const url = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
-function contentModule(file){
-  const source=file.pathname.endsWith('.json')?'export default '+readFileSync(file,'utf8'):ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  return url(source.replace(/from\s+["'](\.\/[^"']+)["']/g,(_,relative)=>{
-    const dependency=new URL(/\.(ts|json)$/.test(relative)?relative:relative+'.ts',file);
-    return 'from '+JSON.stringify(contentModule(dependency));
-  }));
-}
 const contentURL = contentModule(new URL('../app/content/lessons.ts',import.meta.url));
 const {lessons,exercises,exerciseById} = await import(contentURL);
-const progress = await import(url(compile('../app/lib/progress.ts').replace('"../content/lessons"',JSON.stringify(contentURL)).replace('"../content/review-family-refinement"',JSON.stringify(contentModule(new URL('../app/content/review-family-refinement.ts',import.meta.url))))));
+const progress = await import(contentModule(new URL('../app/lib/progress.ts',import.meta.url)));
 const {DAY,parseBackup,mergeAttempts,stateFor,historyFor,attemptedExercises,alternateFor,matchesNumber,dueExercises} = progress;
 const at = Date.now()-10*DAY;
-const layout=await import(url(compile('../app/lib/lesson-layout.ts')));
+const layout=await import(contentModule(new URL('../app/lib/lesson-layout.ts',import.meta.url)));
 const {subjectPath}=await import(contentModule(new URL('../app/content/chapters.ts',import.meta.url)));
 const attempt=(id,exerciseId,outcome='independent',offset=0,reviewOf)=>({id,exerciseId,outcome,at:at+offset,method:exerciseById[exerciseId].kind==='paper'?'self':'auto',...(reviewOf?{reviewOf}:{})});
 
@@ -391,7 +385,11 @@ test('applications retain thirteen decisions, exercise volume, targeted repairs 
  for(const [i,[slug,p,r]] of math3ApplicationsCheckSelection.entries()){
   const cp=exerciseById['m3-applications-check-practice-'+(i+1)+'-v1'];
   const cr=exerciseById['m3-applications-check-review-'+(i+1)+'-v1'];
-  assert.equal(cp.prompt,exerciseById['m3-'+slug+'-practice-'+p+'-v1'].prompt);
+  const base=exerciseById['m3-'+slug+'-practice-'+p+'-v1'];
+  assert.equal(cp.family,base.lesson+'-'+base.family,slug);
+  assert.equal(cp.repair,base.lesson+'-'+base.repair,slug);
+  assert.notEqual(cp.prompt,base.prompt,slug);
+  assert.ok(!all.some(q=>q.lesson!==cp.lesson&&q.prompt===cp.prompt),slug);
   assert.equal(cr.prompt,exerciseById['m3-'+slug+'-review-'+r+'-v1'].prompt);
   assert.equal(cp.family,cr.family,slug);
  }
@@ -470,10 +468,14 @@ test('indefinite integrals preserve the approved scope, working and review decis
  assert.ok(math3IntegralCheckSelection.some(([s,p,r])=>s==='algebra-before-integrals'&&p==='practice-3'&&r==='review-1'));
  const methodItems=exercises.filter(e=>e.lesson==='m3-choose-integral');
  assert.equal(methodItems.length,17);
- assert.equal(new Set(methodItems.map(e=>e.hints[0])).size,17,'each method decision has its own reason');
+ assert.equal(new Set(methodItems.map(e=>e.hints[0])).size,17,'each method decision has its own clue');
+ assert.equal(new Set(methodItems.map(e=>e.steps[0].text)).size,17,'each method decision has its own reason');
  for(const e of methodItems){
-  assert.ok(e.answer.startsWith(e.hints[0]),e.id+': the revealed answer includes the reason without opening a hint');
-  assert.match(e.hints[0],/微分|展開/,e.id+': explain the operation that makes this integrand simpler');
+  const reason=e.steps[0].text;
+  assert.match(e.hints[0],/？|ますか。|ですか。/u,e.id+': invite a decision');
+  assert.ok(!e.answer.includes(e.hints[0]),e.id+': the hint should not give away the choice');
+  assert.ok(e.answer.startsWith(reason),e.id+': the revealed answer includes the reason without opening a hint');
+  assert.match(reason,/微分|展開/,e.id+': explain the operation that makes this integrand simpler');
   assert.ok(e.steps.some(s=>s.text.includes('検算')),e.id+': retain the derivative check');
  }
  for(const l of chapter){
@@ -483,9 +485,12 @@ test('indefinite integrals preserve the approved scope, working and review decis
   assert.equal(items.filter(e=>e.stage==='guided').length,l.examples.length);
   for(const e of items){const alt=alternateFor(e.id);assert.ok(alt,e.id);assert.equal(alt.family,e.family);assert.ok(l.supplements.some(s=>s.id===e.repair));}
  }
- for(const [i,[slug,p,r]] of math3IntegralCheckSelection.entries()){
+ for(const [i,[slug,p,r,variant]] of math3IntegralCheckSelection.entries()){
   const a=exerciseById['m3-indefinite-integrals-check-practice-'+(i+1)+'-v1'],b=exerciseById['m3-indefinite-integrals-check-review-'+(i+1)+'-v1'];
-  assert.equal(a.prompt,exerciseById['m3-'+slug+'-'+p+'-v1'].prompt);
+  const source=exerciseById['m3-'+slug+'-'+p+'-v1'];
+  assert.equal(a.family,"m3-"+slug+'-'+source.family);assert.equal(a.repair,"m3-"+slug+'-'+source.repair);
+  assert.equal(a.prompt,variant?.prompt??source.prompt);
+  if(variant){assert.equal(variant.family,source.family);assert.notEqual(a.prompt,source.prompt);}
   assert.equal(b.prompt,exerciseById['m3-'+slug+'-'+r+'-v1'].prompt);assert.equal(a.family,b.family);
  }
 });
@@ -528,9 +533,12 @@ test('definite integrals cover decisions, conditions and compatible repair varia
   assert.equal(items.filter(e=>e.lesson===l.slug&&e.stage==='guided').length,l.examples.length);
  }
  for(const e of items){const a=alternateFor(e.id);assert.ok(a,e.id);assert.equal(a.family,e.family);assert.notEqual(a.id,e.id);}
- for(const [i,[slug,p,r]] of math3DefiniteCheckSelection.entries()){
+ for(const [i,[slug,p,r,variant]] of math3DefiniteCheckSelection.entries()){
   const a=exerciseById['m3-definite-integrals-check-practice-'+(i+1)+'-v1'],b=exerciseById['m3-definite-integrals-check-review-'+(i+1)+'-v1'];
-  assert.equal(a.prompt,exerciseById['m3-'+slug+'-'+p+'-v1'].prompt);
+  const source=exerciseById['m3-'+slug+'-'+p+'-v1'];
+  assert.equal(a.family,slug+'-'+source.family);assert.equal(a.repair,slug+'-'+source.repair);
+  assert.equal(a.prompt,variant?.prompt??source.prompt);
+  if(variant){assert.equal(variant.family,source.family);assert.notEqual(a.prompt,source.prompt);}
   assert.equal(b.prompt,exerciseById['m3-'+slug+'-'+r+'-v1'].prompt);assert.equal(a.family,b.family);
  }
  for(const [id,family] of [['m3-integral-properties-practice-2','linearity-scope'],['m3-integral-bounds-practice-2','reverse-compare'],['m3-integral-bounds-practice-4','compare-assumption']]){
@@ -568,7 +576,7 @@ test('definite integral figures preserve widths, heights, signs and comparison i
  assert.equal(rectangles.reduce((sum,a)=>sum+(a.to-a.from)*a.upper(a.to),0),15/32);
  rectangles.forEach(a=>{assert.equal(a.to-a.from,1/4);assert.equal(a.upper(a.to),a.to*a.to);});
  const band=f['m3-integral-function'][0].areas[0];
- assert.equal(band.to-band.from,1/4);assert.ok(f['m3-integral-function'][0].axisDescription.includes('$t$'));
+ assert.equal(band.to-band.from,1/4);assert.deepEqual(f['m3-integral-function'][0].axisLabels,{x:'$t$',y:'$y$'});
  const {math3DefiniteTables:tables}=await import(contentModule(new URL('../app/content/math3-chapter7-tables.ts',import.meta.url)));
  assert.equal(Object.values(tables).flat().length,3);
  for(const table of Object.values(tables).flat())for(const row of table.rows){assert.equal(row.length,table.headers.length);for(const cell of row)for(const [,tex] of cell.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});}
@@ -592,9 +600,12 @@ test('integral applications preserve setup and calculation, scope and repairs',a
   assert.equal(items.filter(e=>e.lesson===l.slug&&e.stage==='guided').length,l.examples.length);
  }
  for(const e of items){const a=alternateFor(e.id);assert.ok(a,e.id);assert.equal(a.family,e.family);assert.notEqual(a.id,e.id);assert.ok(chapter.find(l=>l.slug===e.lesson).supplements.some(s=>s.id===e.repair));}
- for(const [i,[slug,p,r]] of math3ApplicationCheckSelection.entries()){
+ for(const [i,[slug,p,r,variant]] of math3ApplicationCheckSelection.entries()){
   const a=exerciseById['m3-integral-applications-check-practice-'+(i+1)+'-v1'],b=exerciseById['m3-integral-applications-check-review-'+(i+1)+'-v1'];
-  assert.equal(a.prompt,exerciseById['m3-'+slug+'-'+p+'-v1'].prompt);
+  const source=exerciseById['m3-'+slug+'-'+p+'-v1'];
+  assert.equal(a.family,slug+'-'+source.family);assert.equal(a.repair,slug+'-'+source.repair);
+  assert.equal(a.prompt,variant?.prompt??source.prompt);
+  if(variant){assert.equal(variant.family,source.family);assert.notEqual(a.prompt,source.prompt);}
   assert.equal(b.prompt,exerciseById['m3-'+slug+'-'+r+'-v1'].prompt);assert.equal(a.family,b.family);
  }
  const walk=(v,k)=>{
@@ -622,13 +633,21 @@ test('integral application figures retain nonnegative slices, axes and radii',as
  }
  const horizontal=f['m3-horizontal-area'][0];
  for(const p of horizontal.points){assert.equal(p.x,p.y*p.y);assert.equal(p.x,2-p.y);}
+ const {from:[leftX,row],to:[rightX,rightRow]}=horizontal.segments[0];
+ assert.equal(row,rightRow);
+ assert.equal(leftX,row*row);
+ assert.equal(rightX,2-row);
+ assert.notEqual(row,0); // distinguish the strip from the x-axis
  const washer=f['m3-washer-volume'][1].circles;
  assert.deepEqual(washer.map(c=>c.r),[1,0.5]);
+ assert.deepEqual(f['m3-washer-volume'][1].measurements,{shape:'disk',outer:'$1$',inner:'$\\frac12$'});
+ assert.equal(f['m3-disk-volume'][1].measurements.outer,'$\\frac12$');
+ assert.equal(f['m3-cross-section-volume'][0].measurements.shape,'rectangle');
  assert.equal(f['m3-disk-volume'][1].circles[0].r**2,0.25);
  const arc=f['m3-graph-length'][1].arcs[0];
  assert.ok(Math.abs(arc.to-arc.from-Math.PI/6)<1e-12);
  const speed=f['m3-displacement-distance'][1];
- assert.ok(speed.axisDescription.includes('$t$'));
+ assert.deepEqual(speed.axisLabels,{x:'$t$',y:'$v$'});
  assert.equal(speed.curves[0].value(1),0);
  assert.equal(f['m3-area-splitting'][0].areas[1].to,2);
 });

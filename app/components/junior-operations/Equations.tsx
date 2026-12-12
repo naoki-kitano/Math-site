@@ -36,13 +36,11 @@ export function Eliminate({ time }: { time: number }) {
               y={between(35 + 66 * row, 68, meet)}
               w={52}
               h={28}
-              tex={row === 0 ? "+y" : "-y"}
+              tex={meet<0.57?(row===0?"+y":"-y"):undefined}
               secondary
             />
           </g>
-          <g opacity={Math.max(1 - meet, divide)}>
-            <Label x={161} y={50 + row * 66} tex="=" />
-          </g>
+          {(meet<1 || divide>0)&&<Label x={161} y={50+row*66} tex="="/>}
         </g>
       ))}
       {indices(6).map((i) => {
@@ -61,7 +59,7 @@ export function Eliminate({ time }: { time: number }) {
           />
         );
       })}
-      {time === 1 && <Label x={160} y={82} tex="=" />}
+      {time===1&&<><Label x={82} y={82} tex="+"/><Label x={160} y={82} tex="="/></>}
     </Canvas>
   );
 }
@@ -105,8 +103,7 @@ export function Isolate({
         />
       ))}
       <Label x={start + count * part + unit * 2 + 16 + 12 * remove} y={84 + 53 * remove} tex="2" w={24} />
-      {spread > 0 && (
-        <g opacity={spread}>
+      {spread === 1 && (
           <Label
             x={160}
             y={130}
@@ -114,7 +111,6 @@ export function Isolate({
             h={44}
             tex={numeric ? "x=3" : "x=\\dfrac{y-2}{4}"}
           />
-        </g>
       )}
     </Canvas>
   );
@@ -181,10 +177,10 @@ export function RadicalSquares({ time }: { time: number }) {
           </g>
         );
       })}
-      <g opacity={1 - close} transform={`translate(${44 * close} ${8 * close})`}>
+      {close===0&&<>
         <path d="M65 70v4h51v-4" stroke={gold} />
         <Label x={90.5} y={88} tex={"\\sqrt{3}"} />
-      </g>
+      </>}
       {close === 1 && (
         <>
           <path d="M109 130v5h102v-5" stroke={gold} />
@@ -197,14 +193,14 @@ export function RadicalSquares({ time }: { time: number }) {
 
 export function ZeroProduct({ time }: { time: number }) {
   const input =
-    time <= 1 ? between(0, -1, time) : between(-1, 3, step(time, 1));
+    time <= 1 ? between(0, 3, time) : between(3, -2, step(time, 1));
   const origin = 179,
-    scale = 23;
+    scale = 20;
   return (
     <Canvas label="入力を動かして、二つの因数のそれぞれが0になる位置を探す">
       {[
-        [input + 1, "x+1", teal, paleTeal],
-        [input - 3, "x-3", gold, paleGold],
+        [input - 3, "x-3", teal, paleTeal],
+        [input + 2, "x+2", gold, paleGold],
       ].map(([value, tex, color, fill], i) => {
         const y = 48 + i * 61,
           end = origin + Number(value) * scale;

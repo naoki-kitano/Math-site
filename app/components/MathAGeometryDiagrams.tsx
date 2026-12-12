@@ -10,6 +10,17 @@ export function GeometryDrawing({figure,className=""}:{figure:GeoFigure;classNam
  return <figure className={`math-a-figure ${className}`.trim()}><svg viewBox="0 0 320 236" role="img" aria-label="本文の点と線分を対応させる図形">
  {(figure.circles??[]).map((c,i)=><circle key={i} cx={x(c.center[0])} cy={y(c.center[1])} r={screen(c.radius*scale)} fill="none" stroke="#4a9285" strokeWidth="2"/>)}
  {figure.edges.map((e,i)=>edge(e,i))}{figure.dashed?.map((e,i)=>edge(e,i,true))}
+ {figure.angleMarks?.map(([a,vertex,b,radius],i)=>{
+  // Draw the minor angle from the same two rays as the question.
+  const p=figure.points[vertex];
+  const ray=(name:string)=>{
+   const q=figure.points[name],dx=q[0]-p[0],dy=p[1]-q[1];
+   const ratio=radius/Math.hypot(dx,dy);
+   return [screen(dx*ratio),screen(dy*ratio)];
+  };
+  const [ax,ay]=ray(a),[bx,by]=ray(b);
+  return <path key={"angle"+i} d={`M${screen(x(p[0])+ax)} ${screen(y(p[1])+ay)} A${radius} ${radius} 0 0 ${ax*by-ay*bx>0?1:0} ${screen(x(p[0])+bx)} ${screen(y(p[1])+by)}`} fill="none" stroke="#087c70" strokeWidth="2"/>;
+ })}
  {figure.rightAngles?.map(([corner,a,b],i)=>{
   const p=figure.points[corner],pa=figure.points[a],pb=figure.points[b],da=Math.hypot(pa[0]-p[0],pa[1]-p[1]),db=Math.hypot(pb[0]-p[0],pb[1]-p[1]);
   const u=[(pa[0]-p[0])/da*8,-(pa[1]-p[1])/da*8],v=[(pb[0]-p[0])/db*8,-(pb[1]-p[1])/db*8],px=x(p[0]),py=y(p[1]);

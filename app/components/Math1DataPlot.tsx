@@ -5,14 +5,15 @@ export type DataFigure={
  title:string;description:string;ariaLabel?:string;kind:'bars'|'points'|'box';
  xLabel:string;yLabel:string;xRange:[number,number];yMax:number;
  xTicks:number[];yTicks:number[];points?:[number,number][];
- bars?:{lo:number;hi:number;value:number;highlight?:boolean}[];five?:number[];
+ bars?:{lo:number;hi:number;value:number;highlight?:boolean;callout?:[number,number]}[];five?:number[];
  pointGroups?:{label:string;x:[number,number];y:[number,number]}[];
- mean?:[number,number];selectedPoint?:number;showFiveLabels?:boolean;
+ mean?:[number,number];projectFirst?:boolean;shadeFirstProduct?:boolean;selectedPoint?:number;showFiveLabels?:boolean;
 };
 
 /** A compact coordinate drawing; text remains HTML/KaTeX at the surrounding size. */
 export default function Math1DataPlot({figure:f}:{figure:DataFigure}){
  const axesId=useId();
+ const first=f.points?.[0];
  const left=f.yTicks.some(v=>String(v).length>=4)?56:40;
  const X=(x:number)=>left+(x-f.xRange[0])*(298-left)/(f.xRange[1]-f.xRange[0]);
  const Y=(y:number)=>194-y*168/f.yMax;
@@ -34,7 +35,22 @@ export default function Math1DataPlot({figure:f}:{figure:DataFigure}){
    <line x1={left} x2="298" y1="194" y2="194" stroke="#284353" strokeWidth="1.5"/>
    {f.kind!=='box'&&<line x1={left} x2={left} y1="26" y2="194" stroke="#284353" strokeWidth="1.5"/>}
    {ticks.map(v=><g key={v}><line x1={X(v)} x2={X(v)} y1="194" y2="199" stroke="#284353"/>{label(X(v),216,String(v))}</g>)}
-   {f.bars?.map((b,i)=><rect key={i} x={X(b.lo)} y={Y(b.value)} width={X(b.hi)-X(b.lo)} height={194-Y(b.value)} fill={b.highlight?'#176c82':'#bed6d1'} stroke="#fff" strokeWidth=".8"/>)}
+   {f.bars?.map((b,i)=><rect key={i} x={X(b.lo)} y={Y(b.value)} width={X(b.hi)-X(b.lo)} height={194-Y(b.value)} fill={b.highlight?'#176c82':'#bed6d1'} stroke="#fff" strokeWidth={Math.min(.8,(194-Y(b.value))/3)}/>)}
+   {f.bars?.map((bar,i)=>{
+    if(!bar.callout)return null;
+    const [tx,ty]=bar.callout;
+    // Connect a short bar to its exact value without inflating its height.
+    return <g key={i}>
+     <path d={`M${tx} ${ty+14} L${X((bar.lo+bar.hi)/2)} ${Y(bar.value)-2}`} stroke="#176c82" strokeWidth="1.2"/>
+     {label(tx,ty,String(bar.value),46)}
+    </g>;
+   })}
+   {f.projectFirst&&first&&<path d={`M${left} ${Y(first[1])} H${X(first[0])} V194`}
+    stroke="#176c82" fill="none" strokeDasharray="4 3" strokeWidth="1.8"/>}
+   {f.shadeFirstProduct&&first&&f.mean&&<rect
+    x={X(Math.min(first[0],f.mean[0]))} y={Y(Math.max(first[1],f.mean[1]))}
+    width={Math.abs(X(first[0])-X(f.mean[0]))} height={Math.abs(Y(first[1])-Y(f.mean[1]))}
+    fill="#d5eeec" stroke="#176c82" strokeWidth="1.8"/>}
    {f.mean&&<g stroke="#936114" strokeWidth="1.5" strokeDasharray="4 3"><line x1={X(f.mean[0])} x2={X(f.mean[0])} y1="26" y2="194"/><line x1={left} x2="298" y1={Y(f.mean[1])} y2={Y(f.mean[1])}/></g>}
    {f.pointGroups?.map((group,i)=><g key={group.label}>
      <rect x={X(group.x[0])-10} y={Y(group.y[1])-10}

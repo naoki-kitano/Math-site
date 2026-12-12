@@ -1,7 +1,7 @@
 import {logicTopic,logicPreparation,m,math,set,w,addLogicPair as addPair} from "./math1-logic-authoring";
 import {type Worked,type Skill} from "./math1-topic";
-const integerCheck=(tex:string,yes:boolean,why:string):Worked=>w(`${math(tex)} は整数ですか。理由も答えなさい。`,`${yes?"整数です":"整数ではありません"}。${why}`,"整数には負の整数とゼロも含みます。小数部分をもつ値と区別します。",why);
-const prepInteger:Skill={id:"integer-recognition",title:"整数の範囲",why:m`整数は $0,1,2,\ldots$ と $-1,-2,\ldots$ です。整数でない分数や小数は含みません。`,sample:integerCheck("-2",true,"負の整数も含まれます。"),items:[integerCheck("0",true,"ゼロも整数です。"),integerCheck(m`\frac12`,false,"ゼロと一の間にあり整数ではありません。"),integerCheck("-3",true,"負の整数も整数の範囲に含まれます。") ]};
+const integerCheck=(tex:string,yes:boolean,why:string):Worked=>w(`${math(tex)} は整数ですか。理由も答えなさい。`,`${yes?"整数です":"整数ではありません"}。${why}`,"数直線の $0$ から左右に $1$ ずつ目盛りを打つと、どの数が目盛りに乗りますか。",why);
+const prepInteger:Skill={id:"integer-recognition",title:"整数の範囲",why:m`整数は $0,1,2,\ldots$ と $-1,-2,\ldots$ です。整数でない分数や小数は含みません。`,sample:integerCheck("-2",true,"$0$ から左へ $1$ ずつ二つ進んだ目盛りです。"),items:[integerCheck("0",true,m`整数は $\ldots,-2,-1,0,1,2,\ldots$ と並び、$-1$ と $1$ の間に $0$ があります。`),integerCheck(m`\frac12`,false,"$0$ と $1$ の間にあり、整数の目盛りに乗りません。"),integerCheck("-3",true,"$0$ から左へ $1$ ずつ三つ進んだ目盛りです。") ]};
 function member(a:number[],n:number):Worked {
  const yes=a.includes(n);
  const symbol=math(m`${n}${yes?"\\in":"\\notin"} A`)+ "。";

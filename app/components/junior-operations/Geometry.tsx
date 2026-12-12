@@ -1,3 +1,4 @@
+import { CubePyramids } from "./CubePyramids";
 import {
   Canvas,
   Dots,
@@ -60,11 +61,24 @@ export function OverlayTriangles({
   const x = between(start[0], stop[0], step(time)),
     y = between(start[1], stop[1], step(time));
   const turn = clockwise ? 90 : -90;
+  // The chapter example has angles A=60°, B=45°, C=75°.
+  const cx = clockwise ? 18 : 60 / (1 + Math.sqrt(3));
+  const cy = clockwise ? -39 : cx - 60;
+  const triangle = `0,0 60,0 ${cx},${cy}`;
+  const rotation = degrees(turn * step(time, 1));
+  // As C passes E, keep the label clear of the fixed triangle.
+  const movingX=x+cx*Math.cos(rotation)-cy*Math.sin(rotation);
+  const movingY=y+cx*Math.sin(rotation)+cy*Math.cos(rotation);
+  const labelY=Math.min(movingY-15,22+0.8*Math.abs(movingX-stop[0]));
+  const labelAt = (u:number,v:number,tex:string) => (
+    <Label x={x+u*Math.cos(rotation)-v*Math.sin(rotation)}
+      y={y+u*Math.sin(rotation)+v*Math.cos(rotation)} tex={tex} w={22}/>
+  );
   return (
-    <Canvas label="三角形を形を保って平行移動し、対応する頂点のまわりに回して重ねる">
+    <Canvas label={clockwise?"形を保って平行移動し、対応する頂点のまわりに回して重ねる":"三角形 ABC を平行移動し、頂点 A のまわりに回して三角形 DEF に重ねる"}>
       <g transform={`translate(${stop[0]} ${stop[1]}) rotate(${turn})`}>
         <polygon
-          points="0,0 60,0 18,-39"
+          points={triangle}
           stroke={gold}
           strokeWidth="3"
           fill={paleGold}
@@ -73,15 +87,28 @@ export function OverlayTriangles({
       </g>
       <g transform={`translate(${x} ${y}) rotate(${turn * step(time, 1)})`}>
         <polygon
-          points="0,0 60,0 18,-39"
+          points={triangle}
           fill={paleTeal}
           fillOpacity=".78"
           stroke={teal}
           strokeWidth="2"
         />
         <circle r="4.4" fill={teal} />
-        <path d="M28 -3v6" stroke={navy} strokeWidth="2" />
+        <path d="M30 -4v8" stroke={navy} strokeWidth="2" />
       </g>
+      {!clockwise&&<>
+        {time<0.4&&<g>
+          <Label x={231} y={115} tex="D" w={22}/>
+          <Label x={222} y={25} tex="E" w={22}/>
+          <Label x={169} y={78} tex="F" w={22}/>
+        </g>}
+        {time<1&&labelAt(-8,16,"A")}
+        {time>=1&&<Label x={225} y={117} tex="A,D" w={50}/>}
+        {time<2?<>{labelAt(69,13,"B")}<Label x={movingX} y={labelY} tex="C" w={22}/></>:<>
+          <Label x={224} y={24} tex="B,E" w={50}/>
+          <Label x={161} y={75} tex="C,F" w={50}/>
+        </>}
+      </>}
     </Canvas>
   );
 }
@@ -118,19 +145,19 @@ export function Enlarge({ time }: { time: number }) {
 
 export function Inscribed({ time }: { time: number }) {
   const cx = 160,
-    cy = 80,
-    r = 61;
+    cy = 83,
+    r = 56;
   const onCircle = (deg: number) => [
     cx + r * Math.cos(degrees(deg)),
     cy + r * Math.sin(degrees(deg)),
   ];
-  const a = onCircle(50),
-    b = onCircle(130),
+  const a = onCircle(130),
+    b = onCircle(50),
     p = onCircle(between(203, 328, step(time)));
   return (
-    <Canvas label="同じ弧の両端を固定し、反対側の円周上を頂点が動いても円周角は変わらない">
+    <Canvas label="弧 AB の両端を固定し、反対側の円周上で頂点 P を動かしても、円周角 APB は変わらない">
       <circle cx={cx} cy={cy} r={r} stroke={axis} strokeWidth="1.8" />
-      <path d={`M${a}A${r} ${r} 0 0 1 ${b}`} stroke={gold} strokeWidth="4.2" />
+      <path d={`M${b}A${r} ${r} 0 0 1 ${a}`} stroke={gold} strokeWidth="4.2" />
       <path d={`M${a}L${cx} ${cy}L${b}`} stroke={gold} strokeWidth="1.8" />
       <path
         d={sector(cx, cy, 16, degrees(50), degrees(130))}
@@ -151,28 +178,45 @@ export function Inscribed({ time }: { time: number }) {
       />
       <Dots x={p[0]} y={p[1]} />
       <Dots x={cx} y={cy} color={gold} />
-      <Label x={cx} y={cy + 31} tex={"80^\\circ"} w={38} />
-      {time > 0 && <g opacity={step(time)}>
-        <Label x={p[0] + (p[0] - cx) * .54} y={Math.max(13, p[1] + (p[1] - cy) * .35)} tex={"40^\\circ"} w={38} />
-      </g>}
+      <Label x={a[0]-10} y={a[1]+13} tex="A" w={24}/>
+      <Label x={b[0]+10} y={b[1]+13} tex="B" w={24}/>
+      {Number.isInteger(time)&&<Label x={cx} y={cy-13} tex="O" w={24}/>}
+      <Label x={p[0]+(p[0]-cx)*.25} y={p[1]+(p[1]-cy)*.25} tex="P" w={24}/>
+      <Label x={cx} y={cy+37} tex={"80^\\circ"} w={38}/>
+      {time===1&&<Label x={p[0]+38} y={p[1]+3} tex={"40^\\circ"} w={38}/>}
     </Canvas>
   );
 }
 
 
-export function TriangleArea({ time }: { time: number }) {
-  const left = 84, base = 112, overhang = 32;
-  const bottom = 116, top = 58, foot = left + overhang, right = left + base;
+export function AreaAndVolume({time}:{time:number}) {
+  const start=step(time,2);
+  return (
+    <Canvas label={time<2.5
+      ?"合同な三角形2枚を合わせ、左端を右へ移すと、底辺と高さを二辺とする長方形になる"
+      :"立方体の頂点 O を共有する合同な角錐三つを取り出し、向きをそろえてから立方体に戻す"}>
+      {start<1&&<g opacity={1-start}>
+        <TriangleArea time={Math.min(2,time)} showLabels={start===0}/>
+      </g>}
+      {start>0&&<g opacity={start}>
+        <CubePyramids time={time-3}/>
+      </g>}
+    </Canvas>
+  );
+}
+
+function TriangleArea({ time, showLabels }: { time: number; showLabels:boolean }) {
+  const left = 103, base = 112, overhang = 32;
+  const bottom = 121, top = 63, foot = left + overhang, right = left + base;
   const triangle = `${left},${bottom} ${right},${bottom} ${foot},${top}`;
   const pivotX = (right + foot) / 2, pivotY = (bottom + top) / 2;
   const turn = step(time), slide = step(time, 1);
   return (
-    <svg viewBox="33 3 216 149" role="img" fill="none"
-      aria-label="合同な三角形2枚で平行四辺形を作り、左端を右へ移すと、底辺と高さを二辺とする長方形になる">
-      <Segment x1={61} x2={foot} y1={top} y2={top} dashed />
-      <Segment x1={61} x2={foot} y1={bottom} y2={bottom} dashed />
-      <Segment x1={64} x2={64} y1={top} y2={bottom} />
-      <Label x={50} y={pivotY} tex="h" w={22} />
+    <g>
+      <Segment x1={80} x2={foot} y1={top} y2={top} dashed />
+      <Segment x1={80} x2={foot} y1={bottom} y2={bottom} dashed />
+      <Segment x1={83} x2={83} y1={top} y2={bottom} />
+      {showLabels&&<Label x={69} y={pivotY} tex="h" w={22} />}
       {slide === 0 ? (
         <polygon points={triangle} fill={paleTeal} stroke={teal} strokeWidth="2" />
       ) : (
@@ -198,12 +242,10 @@ export function TriangleArea({ time }: { time: number }) {
           transform={`translate(${base * slide} 0)`}
           fill={paleTeal} stroke={teal} strokeWidth="2" />
       )}
-      <g opacity={1 - turn}>
-        <Label x={left + base / 2} y={bottom + 16} tex="b" w={22} />
-      </g>
-      <g opacity={turn}>
-        <Label x={foot + base / 2} y={top - 16} tex="b" w={22} />
-      </g>
-    </svg>
+      {showLabels&&(turn<1
+        ?<Label x={left + base / 2} y={bottom + 16} tex="b" w={22} />
+        :<Label x={foot + base / 2} y={top - 16} tex="b" w={22} />
+      )}
+    </g>
   );
 }

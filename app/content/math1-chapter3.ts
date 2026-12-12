@@ -1,3 +1,4 @@
+import {addMathOneCheck} from "./math1-chapter-decisions";
 import {functionFoundationTopics} from "./math1-function-foundations";
 import {completingSquareTopics} from "./math1-completing-square";
 import {quadraticGraphTopics,quadraticGraphCases} from "./math1-quadratic-graphs";
@@ -67,8 +68,7 @@ math1Chapter3Topics.forEach(({lesson,exercises},i)=>{
   selected.forEach((e,n)=>{
    const stage=reviewOnly.has(e.id)?"review":"practice",id=`${slug}-${checkFamily}-${n+1}-v1`;
    const choice=reason?{prompt:choosePrompt(e.prompt),answer:"方法の一例："+reason+"\n"+e.answer,steps:[{title:"方法を選ぶ",text:reason},...e.steps]}:{};
-   math1QuadraticCheckExercises.push({...e,...choice,id,lesson:slug,stage,family:checkFamily,repair:checkFamily});
-   if(stage==="practice")groups[groupOf(i)].exerciseIds.push(id);
+   addMathOneCheck(math1QuadraticCheckExercises,groups[groupOf(i)],{...e,...choice,id,lesson:slug,stage,family:checkFamily,repair:checkFamily});
   });
  }
 });

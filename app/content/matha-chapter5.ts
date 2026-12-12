@@ -3,7 +3,7 @@ import type {Q} from "./matha-authoring";
 import * as i from "./matha-integer-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const sections=["約数・倍数・余り","互除法と整数解","数の表し方と位置","数学の活用"];
-const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("整数と数学の活用","ma-"+slug,title,description,intro,rule,skills,i.integerPrep,section);
+const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string,prep=i.integerPrep)=>topic("整数と数学の活用","ma-"+slug,title,description,intro,rule,skills,prep,section);
 const pairs=[[18,24],[20,30],[12,18],[16,24],[15,25],[14,21],[24,36],[18,30],[21,35]];
 const euclidPairs=[[84,30],[91,35],[119,51],[72,30],[96,36],[105,42],[78,30],[99,36],[130,55]];
 const parityPairs=[[0,1],[1,1],[1,0],[0,0],[1,3],[2,1],[3,1],[2,3],[3,3]];
@@ -102,7 +102,7 @@ export const mathAIntegerTopics=[
  ],"まず既約分数にし、分母を十の累乗にできるか調べます。",[
  S("finite-criterion","約分した分母を調べる","既約であることが判定の前提です。",[[7,40],[21,60],[14,35],[7,12],[5,18],[9,24],[8,30],[3,6],[11,25]].map(([a,b])=>i.decimal(a,b))),
  S("recurring-to-fraction","循環部分をそろえて引く","同じ小数部分が引き算で消えるように桁を動かします。",[3,6,12,27,45,81,18,24,36].map(i.recurring))
- ],sections[2]),
+ ],sections[2],i.decimalPrep),
  T("binary-notation","位取りと二進法","各桁が表す数を確かめ、数の表し方を変えます。",[
  "十進法では右から一・十・百の位、二進法では一・二・四・八の位です。位が左へ移るたび、その位の一個が表す量が二倍になります。二進法で使う数字は$0$と一です。",
  "十進法から二進法へは、二で割った余りで一の位が決まり、商に残りの上位桁が入ります。繰り返し割り、余りを最後から読む理由はここにあります。",
@@ -154,6 +154,24 @@ addRepairExample(mathAIntegerTopics,"ma-terminating-recurring","finite-criterion
 addRepairExample(mathAIntegerTopics,"ma-coordinates-space","coordinate-plane",i.coordinate(0,0,0));
 addRepairExample(mathAIntegerTopics,"ma-coordinates-space","coordinate-axis",i.coordinate(0,0,0,true));
 addRepairExample(mathAIntegerTopics,"ma-mathematics-activities","stone-strategy",i.stones(6));
+function divisorParity(even:boolean):Q{
+ return q(m`$72=2^3\times3^2$ の正の約数のうち${even?"偶数":"奇数"}は何個ありますか。`,
+  m`$${even?9:3}$ 個です。`,
+  "偶数か奇数かは、どの素因数を使うかで決まりますか。",
+  (even?"偶数には $2$ が必要なので、$2$ の指数は $1,2,3$ の $3$ 通りです。":"奇数は $2$ を含まないので、$2$ の指数は $0$ の $1$ 通りです。")+m`$3$ の指数は $0,1,2$ の $3$ 通り。よって $${even?3:1}\times3=${even?9:3}$ 個です。`);
+}
+function decimalPair(second:boolean):Q{
+ return q((second?m`$\frac{2}{15}$ と $\frac{3}{15}$`:m`$\frac{9}{30}$ と $\frac{10}{30}$`)+" のうち、有限小数で表せる方を選び、理由を答えなさい。",
+  (second?m`$\frac{3}{15}$`:m`$\frac{9}{30}$`)+" です。約分後の分母に $2,5$ 以外の素因数が残らないからです。",
+  "同じ分母でも、分子によってどの素因数を約分できるかが変わります。",
+  second?m`$\frac{2}{15}$ の分母には $3$ が残ります。$\frac{3}{15}=\frac15$ の分母には $5$ だけが残ります。`:m`$\frac{9}{30}=\frac{3}{10}$ の分母は $2\times5$。$\frac{10}{30}=\frac13$ の分母には $3$ が残ります。`);
+}
+function firstStone(n:16|17):Q{
+ return q(m`石が $${n}$ 個あります。交互に $1$ 個か $2$ 個取り、最後の石を取ると勝ちです。先手が最初に $1$ 個取った後、両者が最善を尽くすとどちらが勝ちますか。理由も答えなさい。`,
+  n===16?"先手です。後手に毎回 $3$ の倍数個を渡せます。":"後手です。次に $1$ 個取れば先手に毎回 $3$ の倍数個を渡せます。",
+  "最初の一手の後、残りを $3$ の倍数にして相手に渡せるのはどちらですか。",
+  (n===16?"残りは $15$ 個です。先手は":"残りは $16$ 個です。後手は $1$ 個取って $15$ 個を渡し、")+ "相手が $1$ 個なら $2$ 個、$2$ 個なら $1$ 個と返せば、二人で毎回 $3$ 個ずつ減らし、最後の石を取れます。");
+}
 const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAIntegerTopics,sections,{
  "ma-divisors-primes-prime-judgment":[1,2,3,4,7,8],
  "ma-remainder-classification-consecutive-product":[1,2,3,4],
@@ -161,6 +179,12 @@ const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAInt
  "ma-coordinates-space-coordinate-plane":[1,2,3,4,5,6,7,8],
  "ma-coordinates-space-coordinate-axis":[1,2,3,4,7,8],
  "ma-mathematics-activities-stone-strategy":[1,2,3,4,7,8]
+},{
+ "ma-integer-count-conditions-positive-solutions":{...i.countSolutions(2,3,14,true,true),review:i.countSolutions(2,3,26,true,true)},
+ "ma-integer-count-conditions-nonnegative-solutions":{...i.countSolutions(2,3,14,false,true),review:i.countSolutions(2,3,26,false,true)},
+ "ma-prime-factorization-divisor-count":{...divisorParity(true),review:divisorParity(false)},
+ "ma-terminating-recurring-finite-criterion":{...decimalPair(false),review:decimalPair(true)},
+ "ma-mathematics-activities-stone-strategy":{...firstStone(17),review:firstStone(16)}
 });
 export const mathAChapter5Lessons=[...mathAIntegerTopics.map(b=>b.lesson),{
  ...check.lesson,

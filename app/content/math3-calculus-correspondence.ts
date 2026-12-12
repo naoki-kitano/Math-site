@@ -5,11 +5,12 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
  'm3-trigonometric-limits':{
   title:'角と分母をそろえる',
   goal:'基本形と、その外に残る倍率を分けます。',
-  check:m`角は弧度法。式の整理は $x\ne0$ で行い、最後に $x\to0$ とします。`,
+  check:'',
   steps:[
-   {label:'基本極限が1になる理由',text:m`半径は $1$、中心角 $u$ は弧度法で $0<u<\frac\pi2$ とします。点 $A$ での接線と半直線 $OB$ の交点を $C$ とします。面積は $\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
-   {label:'両側からはさむ',text:m`面積の不等式を直すと、比は $1$ に近づく二つの値の間にあります。$u$ の符号を変えても比は同じなので、左からも $1$ に近づきます。`,formulas:[m`\cos u<\dfrac{\sin u}{u}<1\quad\left(0<u<\dfrac\pi2\right)`,m`\lim_{u\to0}\dfrac{\sin u}{u}=1`]},
-   {label:'使う基本形',text:m`$\displaystyle\lim_{x\to0}\dfrac{\sin3x}{x}$ を求めます。基本形では、正弦の角と分母が同じ $u$ です。`,formulas:[m`\lim_{u\to0}\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}=1`]},
+   {label:'基本極限が1になる理由',text:m`半径 $1$、$0<u<\frac\pi2$（弧度法）。$C$ は $A$ での接線と半直線 $OB$ の交点。面積は $\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
+   {label:'両側からはさむ',text:m`面積の不等式を $2$ 倍します。$\sin u<u$ は $u$ で割り、$u<\tan u$ の両辺には正の $\frac{\cos u}{u}$ を掛けます。`,formulas:[m`u<\tan u=\frac{\sin u}{\cos u}`,m`u\cdot{\color{#176c82}{\frac{\cos u}{u}}}<\frac{\sin u}{\cos u}\cdot{\color{#176c82}{\frac{\cos u}{u}}}`,m`\cos u<\dfrac{\sin u}{u}<1\quad\left(0<u<\dfrac\pi2\right)`]},
+   {label:'左右からの極限',text:m`$u\to0+0$ で $0<\sin u<u$ より $\sin u\to0$。下から押さえる $\cos u=\sqrt{1-\sin^2u}$ が $1$ に近づくので、比も $1$ に近づきます。$u$ の符号を変えても比は同じです。`,formulas:[m`\dfrac{\sin(-u)}{-u}=\dfrac{\sin u}{u}`,m`\lim_{u\to0}\dfrac{\sin u}{u}=1`]},
+   {label:'使う基本形',text:m`$\displaystyle\lim_{x\to0}\dfrac{\sin3x}{x}$ を求めます。$x\ne0$ のまま、正弦の角と分母を同じ式にそろえます。`,formulas:[m`\lim_{u\to0}\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}=1`]},
    {label:'同じ中身にそろえる',text:m`$u=3x$ とすると、角と分母をともに $3x$ にした部分が基本形に対応します。`,formulas:[m`\dfrac{\sin{\color{#176c82}{3x}}}{{\color{#176c82}{3x}}}=\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}`]},
    {label:'倍率を補う',text:m`分母を $x$ から $3x$ にすると値は $\dfrac13$ 倍になるので、外で $3$ 倍して元の値を保ちます。`,formulas:[m`\dfrac{\sin3x}{x}={\color{#936114}{3}}\cdot{\color{#176c82}{\dfrac{\sin3x}{3x}}}`]},
    {label:'基本形の極限を使う',text:m`$x\to0$ なら $3x\to0$。基本形の部分の極限が $1$ なので、外の倍率 $3$ が残ります。`,formulas:[],motion:{

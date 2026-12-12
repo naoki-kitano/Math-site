@@ -14,10 +14,10 @@ const figures:Record<string,Diagram[]>={
  ],
  "point-distance":[
   {title:"横・縦・斜辺を見分ける",description:"横に $3$、縦に $4$。求めたいのは点を直接結ぶ斜辺です。",xRange:[-1,5],yRange:[-1,5],
-   segments:[{from:[0,0],to:[3,0],label:"横の長さ $3$",dashed:true},{from:[3,0],to:[3,4],label:"縦の長さ $4$",dashed:true},{from:[0,0],to:[3,4],label:"$AB=\\sqrt{3^2+4^2}=5$",width:3}],
+   segments:[{from:[0,0],to:[3,0],label:"横の長さ $3$",dashed:true},{from:[3,0],to:[3,4],label:"縦の長さ $4$",dashed:true},{from:[0,0],to:[3,4],label:"$AB$",width:3}],
    points:[{x:0,y:0,label:"$A(0,0)$"},{x:3,y:4,label:"$B(3,4)$"}]},
   {title:"下向きの変化でも長さは正",description:"縦の差は $-4$、縦の辺の長さは $4$ です。",xRange:[-2,4],yRange:[-3,3],
-   segments:[{from:[-1,2],to:[2,2],dashed:true,label:"横の差 $3$"},{from:[2,2],to:[2,-2],dashed:true,label:"縦の差 $-4$"},{from:[-1,2],to:[2,-2],label:"$AB=5$",width:3}],
+   segments:[{from:[-1,2],to:[2,2],dashed:true,label:"横の差 $3$"},{from:[2,2],to:[2,-2],dashed:true,label:"縦の差 $-4$"},{from:[-1,2],to:[2,-2],label:"$AB$",width:3}],
    points:[{x:-1,y:2,label:"$A(-1,2)$"},{x:2,y:-2,label:"$B(2,-2)$"}]}
  ],
  "section-points":[
@@ -78,7 +78,7 @@ const figures:Record<string,Diagram[]>={
    points:[{x:-1,y:0,label:"中心 $(-1,0)$"},{x:2,y:4,label:"接点 $T(2,4)$"}],segments:[{from:[-1,0],to:[2,4],label:"接点に引いた半径"}]},
   {title:"外部の点からの二本",description:"どちらの接線も指定点を通り、中心からの距離は半径 $3$ です。",xRange:[-4,6],yRange:[-4,6],
    circles:[{x:0,y:1,r:3,label:"$x^2+(y-1)^2=9$"}],curves:[{label:"右上がりの接線 $y-1=\\tfrac34(x-5)$",value:x=>1+.75*(x-5),color:blue},{label:"右下がりの接線 $y-1=-\\tfrac34(x-5)$",value:x=>1-.75*(x-5),color:"#936114"}],
-   points:[{x:5,y:1,label:"$P(5,1)$"},{x:1.8,y:3.4,label:"上の接点 $(\\tfrac95,\\tfrac{17}5)$"},{x:1.8,y:-1.4,label:"下の接点 $(\\tfrac95,-\\tfrac75)$"}],
+   points:[{x:5,y:1,label:"$P(5,1)$"},{x:1.8,y:3.4,symbol:"A",label:"上の接点 $(\\tfrac95,\\tfrac{17}5)$"},{x:1.8,y:-1.4,symbol:"B",label:"下の接点 $(\\tfrac95,-\\tfrac75)$"}],
    segments:[{from:[0,1],to:[1.8,3.4],dashed:true},{from:[0,1],to:[1.8,-1.4],dashed:true}]}
  ],
  "two-circle-position":[

@@ -22,24 +22,30 @@ function Scene({height,label,caption,settled=true,children}:{height:number;label
  </figure>;
 }
 function Division({s,stage}:{s:number;stage:number}){
- const x=s<=2?40+40*s:mix(120,280,s-2);
- return <Scene settled={s===stage} height={91} label="線分を三等分し、内分点までの移動を示す" caption={[
-  "","$\\overrightarrow{AP}=\\frac13\\overrightarrow{AB}$","$\\overrightarrow{AP}=\\frac23\\overrightarrow{AB}$","$\\overrightarrow{AP}=2\\overrightarrow{AB}$"
+ // Keep AB fixed. When the external ratio is reversed, draw the other
+ // extension from A instead of carrying an exterior point through the segment.
+ const a=115,b=205,length=b-a;
+ const left=clamp((s-3.5)*2),right=clamp(1-(s-3)*2);
+ const x=s<=2?a+s*length/3:s<=3?mix(a+2*length/3,b+length,s-2):s<=3.5?b+length*right:a-length*left;
+ const alpha=s<=3?clamp(s*3):Math.max(right,left);
+ return <Scene settled={s===stage} height={91} label="内分点と、両端の外側にある外分点の位置" caption={[
+  "","$\\overrightarrow{AP}=\\frac13\\overrightarrow{AB}$","$\\overrightarrow{AP}=\\frac23\\overrightarrow{AB}$","$\\overrightarrow{AP}=2\\overrightarrow{AB}$","$\\overrightarrow{AP}=-\\overrightarrow{AB}$"
  ][stage]}>
-  <path d="M40 55H160" stroke={guide} strokeWidth="3"/>
-  {[40,80,120,160].map(px=><path key={px} d={"M"+px+" 48v14"} stroke={ink}/>)}
-  {s>2&&<path d="M160 55H280" stroke={guide} strokeDasharray="4 4"/>}
-  <path d={"M40 55H"+x} stroke={teal} strokeWidth="4"/>
-  {s>=2.99&&<path d="M160 50v10" stroke={ink} strokeWidth="2"/>}
-  <Label x={40} y={76} text="$A$"/><Label x={160} y={76} text="$B$"/>
-  {s>0.02&&<><Dot x={x} y={55} color={teal}/><Label x={x} y={33} text="$P$" color={teal}/></>}
+  <path d={`M${a} 55H${b}`} stroke={guide} strokeWidth="3"/>
+  {(s<=2?[a,a+length/3,a+2*length/3,b]:[a,b]).map(px=><path key={px} d={"M"+px+" 48v14"} stroke={ink}/>)}
+  {s>2&&<path d={s<=3.5?`M${b} 55H${b+length}`:`M${a} 55H${a-length}`} stroke={guide} strokeDasharray="4 4"/>}
+  <g opacity={alpha}>
+   <path d={`M${a} 55H${x}`} stroke={teal} strokeWidth="4"/>
+   <Dot x={x} y={55} color={teal}/><Label x={x} y={33} text="$P$" color={teal}/>
+  </g>
+  <Label x={a} y={76} text="$A$"/><Label x={b} y={76} text="$B$"/>
  </Scene>;
 }
 function Distance({s,stage}:{s:number;stage:number}){
- // Project (x,y,z) onto (117+38x-6y, 144+3x-12y-30z).
- const up=clamp(s),diagonal=clamp(s-1);
+ // Project (x,y,z) onto (117+38x-6y, 144+3x-12y-20z).
+ const down=clamp(s-2),height=clamp(s)-2*down,pointY=105-60*height,diagonal=clamp(s-1);
  return <Scene settled={s===stage} height={180} label="床の直角三角形の斜辺を空間の直角三角形の底辺にする見取り図" caption={[
-  "$OH=\\sqrt{3^2+4^2}=5$","$HP=2,\\quad OH\\perp HP$","$OP=\\sqrt{5^2+2^2}=\\sqrt{29}$"
+  "$OH=\\sqrt{3^2+4^2}=5$","$HP=3,\\quad OH\\perp HP$","$OP=\\sqrt{5^2+3^2}=\\sqrt{34}$","$HP=|-3|=3$"
  ][stage]}>
   <path d="M117 144l114 9 -24 -48 -114 -9z" fill="#e8f1f2" stroke={guide}/>
   <path d="M93 96l-10 -20 M231 153l32 3 M117 144V23" fill="none" stroke={guide}/>
@@ -48,11 +54,13 @@ function Distance({s,stage}:{s:number;stage:number}){
   <path d="M117 144L207 105" stroke={teal} strokeWidth="3.6"/>
   <Label x={115} y={162} text="$O$"/><Label x={174} y={163} text="$3$"/><Label x={234} y={129} text="$4$"/>
   <Dot x={207} y={105} color={teal}/><Label x={220} y={103} text="$H$" color={teal}/>
-  {up>0&&<g><path d={"M207 105V"+(105-60*up)} stroke={gold} strokeWidth="3.6"/>
-   <Dot x={207} y={105-60*up} color={gold}/>
-   {up>.8&&<><Label x={218} y={36} text="$P$" color={gold}/><Label x={219} y={75} text="$2$" color={gold}/></>}
+  {height!==0&&<g>
+   <path d={`M207 105V${pointY}`} stroke={gold} strokeWidth="3.6" strokeDasharray={height<0?"5 3":undefined}/>
+   <Dot x={207} y={pointY} color={gold}/>
+   {s>=1&&s<=2&&<><Label x={218} y={36} text="$P$" color={gold}/><Label x={219} y={75} text="$3$" color={gold}/></>}
+   {s===3&&<><Label x={221} y={165} text="$P$" color={gold}/><Label x={194} y={134} text="$3$" color={gold}/></>}
   </g>}
-  {diagonal>0&&<path d={"M117 144L"+mix(117,207,diagonal)+" "+mix(144,45,diagonal)} stroke={ink} strokeWidth="3.4"/>}
+  {diagonal>0&&down<0.5&&<path d={`M117 144L${mix(117,207,diagonal)} ${mix(144,pointY,diagonal)}`} opacity={1-2*down} stroke={ink} strokeWidth="3.4"/>}
  </Scene>;
 }
 function Roots({s,stage}:{s:number;stage:number}){
@@ -99,22 +107,24 @@ function Ellipse({s,stage,trace}:{s:number;stage:number;trace:boolean}){
  </Scene>;
 }
 function Sales({s,stage}:{s:number;stage:number}){
- const pairing=clamp(s),alpha=clamp(1-3*pairing),product=clamp((pairing-.75)*4);
+ const alpha=clamp(1-7*s),pairing=clamp((s-0.15)/0.85),product=clamp((pairing-0.85)/0.15);
+ // Route the second count above the first price as the columns cross.
+ const upper=mix(62,50,pairing)-20*Math.sin(Math.PI*pairing);
  return <Scene settled={s===stage} height={155} label="個数の行と単価の列から同じ商品の数を組にする" caption={[
   "",
-  "","$200+150=350$ 円"
+  "","$600+200=800$ 円"
  ][stage]}>
   <g opacity={alpha}><path d="M83 50q-9 12 0 25 M157 50q9 12 0 25 M203 35q-15 27 0 57 M249 35q15 27 0 57" stroke={ink} strokeWidth="1.5" fill="none"/>
    <Label x={120} y={30} text="個数"/><Label x={226} y={18} text="単価"/>
   </g>
-  <Label x={mix(100,103,pairing)} y={mix(62,50,pairing)} text="$2$" color={teal}/>
-  <Label x={mix(140,217,pairing)} y={mix(62,50,pairing)} text="$3$" color={gold}/>
-  <Label x={mix(226,103,pairing)} y={mix(49,95,pairing)} text="$100$" color={teal}/>
-  <Label x={mix(226,217,pairing)} y={mix(77,95,pairing)} text="$50$" color={gold}/>
-  <g opacity={product}><Label x={103} y={21} text="ノート" width={65}/><Label x={217} y={21} text="ペン"/>
+  <Label x={mix(100,103,pairing)} y={mix(62,50,pairing)} text="$3$" color={teal}/>
+  <Label x={mix(140,217,pairing)} y={upper} text="$2$" color={gold}/>
+  <Label x={mix(226,103,pairing)} y={mix(49,95,pairing)} text="$200$" color={teal}/>
+  <Label x={mix(226,217,pairing)} y={mix(77,95,pairing)} text="$100$" color={gold}/>
+  <g opacity={product}><Label x={103} y={21} text="食パン" width={65}/><Label x={217} y={21} text="菓子パン" width={84}/>
    <Label x={103} y={73} text={"$\\times$"}/><Label x={217} y={73} text={"$\\times$"}/>
    <path d="M75 111H131 M189 111H245" stroke={guide}/>
-   <Label x={103} y={132} text="$200$" color={teal}/><Label x={217} y={132} text="$150$" color={gold}/>
+   <Label x={103} y={132} text="$600$" color={teal}/><Label x={217} y={132} text="$200$" color={gold}/>
   </g>
   {s>1&&<g opacity={clamp(s-1)}><Label x={160} y={132} text="$+$"/></g>}
  </Scene>;

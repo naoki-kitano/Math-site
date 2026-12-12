@@ -1,3 +1,4 @@
+import {commonTangentPair} from "../content/matha-geometry-figures";
 import {Formula} from './MathText';
 type P=[number,number];
 type Edge={a:string;b:string;color?:string;dash?:boolean};
@@ -40,8 +41,14 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
   return {points:{A:[1,3],B:[0,0],C:[5,0],D:[2,0],H:[1,0]},edges:[...triangleEdges(),...edges(['AD']),...edges(['AH'],blue,true),...edges(['BD'],blue),...edges(['DC'],gold)],right:[['H','A','C']],labels:{H:''},offsets:{B:[-12,18],D:[0,18],C:[10,18]},fills:stage?[{names:['A','B','D'],color:blue},{names:['A','D','C'],color:gold}]:[],caption:'三角形ABDとADCは頂点Aから直線BCまでの高さが共通。'};
  }
  if(k==='triangle'){
-  if(stage===0)return {points:{A:[0,0],B:[2,0],C:[5,0]},edges:[...edges(['AB'],blue),...edges(['BC'],gold)],offsets:{A:[0,-23],B:[0,-23],C:[0,-23]},edgeLabels:[{a:'A',b:'B',tex:'2',offset:[0,22]},{a:'B',b:'C',tex:'3',offset:[0,22]}],caption:'長さ2と3をつないで長さ5にすると一直線になり、三角形にならない。'};
-  return {points:stage===1?tri(2,3,4):tri(3,4,5),edges:[...triangleEdges(),...(stage===2?edges(['BC'],gold):[])],offsets:{B:[-12,18],C:[12,18]},caption:stage===1?'長さ2、3、4の三角形':'最長辺BCの向かいの頂点はA'};
+  if(stage===0)return {points:{A:[2,0],B:[0,0],C:[5,0]},edges:[...edges(['AB'],blue),...edges(['AC'],gold)],offsets:{A:[0,-23],B:[0,-23],C:[0,-23]},edgeLabels:[{a:'A',b:'B',tex:'2',offset:[0,22]},{a:'A',b:'C',tex:'3',offset:[0,22]}],caption:'長さ2と3をつないで長さ5にすると一直線になり、三角形にならない。'};
+  const [ab,ac,bc]=stage===1?[2,3,4]:[3,5,4];
+  return {
+   points:tri(ab,ac,bc),edges:[...triangleEdges(),...edges(['CA'],gold),...(stage===1?edges(['AB'],blue):[])],
+   offsets:{B:[-12,18],C:[12,18]},
+   edgeLabels:[{a:'A',b:'B',tex:String(ab),offset:[-20,0]},{a:'A',b:'C',tex:String(ac),offset:[14,-14]},{a:'B',b:'C',tex:String(bc),offset:[0,18]}],
+   caption:stage===1?'長さ2、3、4の三角形':'最長辺CAの向かいの頂点はB'
+  };
  }
  if(k==='bisector'){
   if(stage===1)return {points:{E:[0,0],B:[2,0],C:[3,0]},edges:[...edges(['EB'],blue),...edges(['BC'],gold)],offsets:{E:[0,-23],B:[0,-23],C:[0,-23]},edgeLabels:[{a:'E',b:'B',tex:'20',offset:[0,22]},{a:'B',b:'C',tex:'10',offset:[0,22]}],caption:'外点EからB、Cの順。CEはBEとBCの和で、CEからBEを引くとBCになる。'};
@@ -73,8 +80,19 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
   return {points:{O:[0,0],...(stage<3?{P:[d,0] as P}:{}),...(stage<2?{T:[5,0] as P}:{})},edges:stage<2?[...edges(['OT'],blue),...edges(['PT'],gold)]:stage===2?edges(['OP']):[],circles:[{center:[0,0],r},{center:[d,0],r:s}],labels:{O:stage===3?'O=P':'O'},offsets:{O:[0,-24],P:[0,-24],T:[0,22]},caption:stage===0?'外接ではOTとTPを足すと中心間距離OPになる。':stage===1?'内接ではOTからPTを引くと中心間距離OPになる。':stage===2?'半径差より大きく半径和より小さい中心間距離なら二点で交わる。':'中心も半径も一致する二円は同じ円。'};
  }
  if(k==='common'){
-  const inner=stage===3,p:Record<string,P>=inner?{O:[0,0],P:[5,0],T:[1.2,1.6],U:[4.4,-.8],H:[1.8,2.4]}:{O:[0,0],P:[5,0],T:[2.4,3.2],U:[5.6,.8],...(stage?{H:[1.8,2.4] as P}:{})};
-  return {points:p,edges:[...edges(['TU'],gold),...edges(['OT','PU'],blue),...edges(['OP'],undefined,true),...(stage?[...edges(['HP'],gold,true),...edges(['OH'],blue),...(inner?edges(['TH'],blue,true):[])]:[])],circles:stage===2?[]:[{center:[0,0],r:inner?2:4},{center:[5,0],r:1}],right:stage?[['H','O','P']]:[['T','O','U'],['U','P','T']],offsets:{O:[-18,13],P:inner?[18,-15]:[15,18],T:inner?[-23,-10]:[0,-24],U:inner?[18,20]:[24,0],H:[-10,-25]},caption:stage===0?'二本の半径OTとPUは外共通接線TUに垂直で、中心は同じ側にある。':inner?'内共通接線ではOHが半径の和。OPを斜辺としHPが接点間の長さに等しい。':'外共通接線ではOHが半径の差。OPを斜辺としHPが接点間の長さに等しい。'};
+  const inner=stage===3,{O,P,T,U,H,r,s,d}=commonTangentPair(inner);
+  return {
+   points:{O,P,T,U,...(stage?{H}:{})},
+   edges:[...edges(['TU'],gold),...edges(['OT','PU'],blue),...edges(['OP'],undefined,true),...(stage?[...edges(['HP'],gold,true),...edges(['OH'],blue),...(inner?edges(['TH'],blue,true):[])]:[])],
+   circles:[{center:O,r},{center:P,r:s}],
+   fills:stage>=2?[{names:['O','H','P'],color:blue}]:[],
+   right:stage?[['H','O','P']]:[['T','O','U'],['U','P','T']],
+   offsets:{O:[-18,13],P:inner?[32,-14]:[32,14],T:inner?[-5,-33]:[0,-22],U:inner?[0,25]:[15,-20],H:inner?[15,-15]:[-20,-6]},
+   edgeLabels:[{a:'O',b:'P',tex:String(d),offset:[-13,20]},stage?
+    {a:'O',b:'H',tex:String(inner?r+s:r-s),offset:inner?[-11,-16]:[-22,4]}:
+    {a:'O',b:'T',tex:String(r),offset:[-18,-6]}],
+   caption:stage===0?'二本の半径OTとPUは外共通接線TUに垂直で、中心は同じ側にある。':inner?'内共通接線ではOHが半径の和。OPを斜辺としHPが接点間の長さに等しい。':'外共通接線ではOHが半径の差。OPを斜辺としHPが接点間の長さに等しい。'
+  };
  }
  return null;
 }

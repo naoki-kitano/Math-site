@@ -47,6 +47,23 @@ async function oneForward(page,root,label){
  const b=await next(root).boundingBox();assert.ok(b,label+' Next exists');return {x:b.x,width:b.width};
 }
 async function stageValue(root){return Number(await root.getAttribute('data-stage'));}
+async function afterBasics(page){
+ const pane=page.locator('[data-task-pane="operation"]:visible,[data-task-pane="example-0"]:visible');
+ await pane.waitFor();
+ await pane.locator('.learning-step-controls:visible').waitFor();
+ return pane.getAttribute('data-task-pane');
+}
+async function toFirstExample(page){
+ if(await afterBasics(page)==='operation'){
+   const operation=active(page).locator('[data-operation]');
+   const last=Number(await operation.getAttribute('data-last'));
+   for(let i=0;i<=last;i++){
+     assert.equal(await stageValue(operation),i);
+     await next(operation).click();
+   }
+ }
+ await page.locator('[data-task-pane="example-0"]:visible').waitFor();
+}
 async function completedOwner(page,slug,selector,count,width){
  await goto(page,slug);const owner=active(page).locator(selector);await owner.waitFor();const positions=[],progressValues=[];
  for(let i=0;i<count;i++){
@@ -59,14 +76,14 @@ async function completedOwner(page,slug,selector,count,width){
  assert.ok(progressValues.every((n,i)=>!i||n>progressValues[i-1]),slug+' progress increases at each internal step '+JSON.stringify(progressValues));
  await previous(owner).click();await page.waitForFunction(last=>Number(document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'))<last,progressValues.at(-1));const backProgress=await progress(page);await next(owner).click();await page.waitForFunction(last=>Number(document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'))===last,progressValues.at(-1));
 
- await next(owner).focus();await page.keyboard.press('Enter');await page.locator('[data-task-pane="example-0"]:visible').waitFor();
+ await next(owner).focus();await page.keyboard.press('Enter');const destination=await afterBasics(page);
  const f=await verify(page,`${slug}-${width}-continued`,active(page),slug==='m1-set-operations');assert.ok(f.focus.visible&&f.focus.inside,slug+' focus moves into the new task');const afterProgress=await progress(page);assert.ok(afterProgress>=progressValues.at(-1),slug+' progress does not fall at next task');
- assert.equal(await active(page).locator('.learning-step-controls:visible').count(),1,slug+' example owns continuation');
+ assert.equal(await active(page).locator('.learning-step-controls:visible').count(),1,slug+' '+destination+' owns continuation');
  await page.goBack({waitUntil:'networkidle'});await page.locator('[data-task-pane="basics"]:visible').waitFor();if(await owner.getAttribute('data-stage')!==null)assert.equal(await stageValue(owner),count-1,slug+' browserback keeps stage');
- await page.goForward({waitUntil:'networkidle'});await page.locator('[data-task-pane="example-0"]:visible').waitFor();
+ await page.goForward({waitUntil:'networkidle'});assert.equal(await afterBasics(page),destination);
  await previous(active(page)).click();await page.locator('[data-task-pane="basics"]:visible').waitFor();
  await oneForward(page,active(page),slug+' after back');
- records.push({label:`${slug}-${width}-position-history`,positions,progressValues,backProgress,afterProgress,browserBackPreservesStage:true,firstExamplePreviousReturnsBasics:true});
+ records.push({label:`${slug}-${width}-position-history`,positions,progressValues,backProgress,afterProgress,browserBackPreservesStage:true,destination,previousReturnsBasics:true});
 }
 async function answerAssertions(page,qid,expected,reviewOf){
  const result=await page.evaluate(({qid,reviewOf})=>JSON.parse(localStorage.getItem('mathcanvas.math2.progress.v1')||'{"attempts":[]}').attempts.filter(a=>a.exerciseId===qid&&(reviewOf===undefined||a.reviewOf===reviewOf)),{qid,reviewOf});
@@ -75,7 +92,7 @@ async function answerAssertions(page,qid,expected,reviewOf){
 async function paperCase(width,mode){
  const ctx=await newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await ctx.newPage(),qid='m1-sets-elements-membership-2-v1',reviewOf='m1-sets-elements-membership-1-v1';
  try{
-  await goto(page,'m1-sets-elements','return-question',`exercise=${qid}&reviewOf=${reviewOf}`);const q=page.locator(`[data-question-id="${qid}"]`);await q.waitFor();
+  await goto(page,'m1-sets-elements','return-question',`exercise=${qid}&reviewOf=${reviewOf}`);const q=active(page).locator(`[data-question-id="${qid}"]`);await q.waitFor();
   if(mode==='assisted')await q.getByRole('button',{name:'ヒント',exact:true}).click();
   await q.getByRole('button',{name:mode==='seen'?'解答から確かめる':'答え合わせ',exact:true}).click();
   assert.ok(await q.locator('.feedback .katex').count()>0,'math answer remains rendered');
@@ -94,7 +111,7 @@ async function paperCase(width,mode){
 async function multiStepPaper(width){
  const ctx=await newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await ctx.newPage(),qid='m3-sequence-radical-limit-reciprocal-1-v1';
  try{
-  await goto(page,'m3-sequence-radical-limit','return-question',`exercise=${qid}`);const q=page.locator(`[data-question-id="${qid}"]`);await q.getByRole('button',{name:'ヒント',exact:true}).click();await q.getByRole('button',{name:'答え合わせ',exact:true}).click();
+  await goto(page,'m3-sequence-radical-limit','return-question',`exercise=${qid}`);const q=active(page).locator(`[data-question-id="${qid}"]`);await q.getByRole('button',{name:'ヒント',exact:true}).click();await q.getByRole('button',{name:'答え合わせ',exact:true}).click();
   assert.equal(await q.getByRole('button',{name:'説明で解けた',exact:true}).count(),0,'rating waits for explanation');const firstNextPosition=await q.getByRole('button',{name:'次へ',exact:true}).boundingBox();let moves=0;while(!await q.getByRole('button',{name:'説明で解けた',exact:true}).count()){
    assert.equal(await q.getByRole('button',{name:'次へ',exact:true}).count(),1);await q.getByRole('button',{name:'次へ',exact:true}).click();assert.ok(++moves<12);
   }
@@ -102,24 +119,33 @@ async function multiStepPaper(width){
  }finally{await ctx.close();}
 }
 async function fullReadState(page,width){
- await goto(page,'m1-number-expression-check');const reader=active(page).locator('.basics-reader');await reader.getByText('説明をまとめて読む',{exact:true}).click();await oneForward(page,active(page),'full basic one row');await reader.getByText('説明をまとめて読む',{exact:true}).click();await next(reader).click();assert.equal(await page.locator('[data-task-pane="basics"]:visible').count(),1,'closing full reading restores internal progress');await reader.getByText('説明をまとめて読む',{exact:true}).click();await next(reader).click();await page.locator('[data-task-pane="example-0"]:visible').waitFor();
+ await goto(page,'m1-number-expression-check');const reader=active(page).locator('.basics-reader');await reader.getByText('説明をまとめて読む',{exact:true}).click();await oneForward(page,active(page),'full basic one row');await reader.getByText('説明をまとめて読む',{exact:true}).click();await next(reader).click();assert.equal(await page.locator('[data-task-pane="basics"]:visible').count(),1,'closing full reading restores internal progress');await reader.getByText('説明をまとめて読む',{exact:true}).click();await next(reader).click();await toFirstExample(page);
  const walkthrough=active(page).locator('.example-walkthrough');await walkthrough.getByText('解説をまとめて読む',{exact:true}).click();await oneForward(page,active(page),'full example one row');await walkthrough.getByText('解説をまとめて読む',{exact:true}).click();await next(walkthrough).click();assert.equal(await page.locator('[data-task-pane="example-0"]:visible').count(),1);await walkthrough.getByText('解説をまとめて読む',{exact:true}).click();await next(walkthrough).click();await page.locator('[data-task-pane="guided-0"]:visible').waitFor();records.push({label:`full-reading-${width}`,oneRow:true,closingRestoresStage:true,fullReadingAllowsContinuation:true});
 }
 async function autoCase(width,kind){
  const ctx=await newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await ctx.newPage(),qid=kind==='choice'?'r-ready-factor-v1':'r-guide-factor-v1';try{
-  await goto(page,'rational','return-question',`exercise=${qid}`);const q=page.locator(`[data-question-id="${qid}"]`);
+  await goto(page,'rational','return-question',`exercise=${qid}`);const q=active(page).locator(`[data-question-id="${qid}"]`);
   if(kind==='choice')await q.locator('.options .option').first().click();else await q.locator('input.numeric').fill('2');
   await q.getByRole('button',{name:'答え合わせ',exact:true}).click();const expected=kind==='choice'?'independent':'retry';const rows=await page.evaluate(qid=>JSON.parse(localStorage.getItem('mathcanvas.math2.progress.v1')).attempts.filter(a=>a.exerciseId===qid),qid);assert.equal(rows.length,1);assert.equal(rows[0].outcome,expected);assert.equal(rows[0].method,'auto');assert.equal(await q.getByRole('button',{name:'次へ',exact:true}).count(),1);assert.equal(await q.getByRole('button',{name:/次の問題へ|結果へ/}).count(),0);await verify(page,`auto-${kind}-${width}`,q);await q.getByRole('button',{name:'次へ',exact:true}).click();await page.locator('.complete:visible').waitFor();records.push({label:`auto-${kind}-${width}-record`,method:'auto',outcome:expected});
  }finally{await ctx.close();}
 }
 async function resumeGroups(width){
  const lesson=lessons.find(item=>item.slug==='m1-number-expression-check');
- const fixture={slug:lesson.slug,groups:lesson.practiceGroups.map(group=>({...group,items:exercises.filter(q=>q.lesson===lesson.slug&&q.stage==='practice'&&group.exerciseIds.includes(q.id))}))};
+ const questionById=id=>exercises.find(q=>q.id===id);
+ const untouched=lesson.practiceGroups.at(-1);
+ const fixture={slug:lesson.slug,groups:[
+   {title:'章の要点',items:lesson.practiceGroups.map(group=>questionById(group.exerciseIds[0]))},
+   {...untouched,items:untouched.exerciseIds.map(questionById)},
+ ]};
  const route=url(fixture.slug,'practice');
   const context=await newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(route,{waitUntil:'networkidle'});await page.locator('.task-pane:visible .question:visible').waitFor();const before=await progress(page);await context.close();
   const ctx=await newContext({viewport:{width,height:950},reducedMotion:'reduce'});const seedCount=Math.floor(fixture.groups[0].items.length/2),seed=fixture.groups[0].items.slice(0,seedCount).map((q,i)=>({id:'qa-resume-'+i,exerciseId:q.id,at:Date.now()-60000+i,outcome:'independent',method:q.kind==='paper'?'self':'auto'}));await ctx.addInitScript(seed=>{if(location.protocol!=='http:'&&location.protocol!=='https:')return;if(!localStorage.getItem('mathcanvas.math2.progress.v1'))localStorage.setItem('mathcanvas.math2.progress.v1',JSON.stringify({version:1,attempts:seed}));},seed);
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(route,{waitUntil:'networkidle'});const pane=p.locator('[data-task-pane="practice"]:visible'),question=()=>pane.locator('.question:visible');await question().waitFor();assert.equal(await question().getAttribute('data-question-id'),fixture.groups[0].items[seedCount].id);await p.waitForFunction(before=>Number(document.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'))>before,before);const resumed=await progress(p);
-  const qid=await question().getAttribute('data-question-id');await question().getByRole('button',{name:/^(解答から確かめる|解説を見る)$/}).click();await question().getByRole('button',{name:'次へ',exact:true}).click();await p.waitForTimeout(100);const preservedId=await question().getAttribute('data-question-id'),advanced=await progress(p);assert.ok(advanced>=resumed);
+  const qid=await question().getAttribute('data-question-id');await question().getByRole('button',{name:/^(解答から確かめる|解説を見る)$/}).click();for(let step=0;await question().getAttribute('data-question-id')===qid;step++){
+    assert.ok(step<15,'chapter item should finish');
+    await question().getByRole('button',{name:'次へ',exact:true}).click();
+  }
+  await p.waitForTimeout(100);const preservedId=await question().getAttribute('data-question-id'),advanced=await progress(p);assert.ok(advanced>=resumed);
   async function group(i){await pane.getByText('練習する内容を選ぶ',{exact:true}).click();await pane.getByRole('button',{name:fixture.groups[i].title,exact:true}).click();await p.waitForTimeout(250);}
   await group(1);assert.equal(await question().getAttribute('data-question-id'),fixture.groups[1].items[0].id);const switched=await progress(p);assert.equal(switched,before,'fresh group starts at practice boundary, hidden group cannot overwrite it');await p.waitForTimeout(200);assert.equal(await progress(p),switched);
   await group(0);assert.equal(await question().getAttribute('data-question-id'),preservedId);const restored=await progress(p);assert.equal(restored,advanced,'returning group restores exact internal progress');await pane.screenshot({path:`${out}/group-restored-${width}.png`,animations:'disabled',style:'.topbar{visibility:hidden}'});

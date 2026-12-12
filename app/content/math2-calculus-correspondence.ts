@@ -55,7 +55,7 @@ export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
   steps:[
    {label:'区切りを求める',text:m`導関数が $0$ になる $x=-1,1$ で、符号が変わる可能性があります。`,formulas:[m`f'(x)=-3(x+1)(x-1)`]},
    {label:'左の区間',text:m`$x<-1$ では二因子が負。係数 $-3$ も掛けるので、導関数は負です。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:0}},
-   {label:'中央の区間',text:m`$-1<x<1$ では二因子が異符号。係数 $-3$ を掛けると、導関数は正です。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:1}},
+   {label:'中央の区間',text:m`$-1<x<1$ では二因子の積が負。$-3$ 倍すると正です。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:1}},
    {label:'右の区間',text:m`$x>1$ では二因子が正。係数 $-3$ を掛けるので、導関数は負です。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:2}},
   ],
  },

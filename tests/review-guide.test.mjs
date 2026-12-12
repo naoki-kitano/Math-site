@@ -40,7 +40,7 @@ test('help is bounded, respects chapter source and does not turn conditions into
  const chapter=exercises.find(q=>q.family==='mc-vector-angle-angle'&&q.lesson!=='mc-vector-angle');
  assert.deepEqual(checksFor(chapter).map(c=>c.id),checksFor({lesson:'mc-vector-angle',family:'angle',stage:'practice'}).map(c=>c.id));
  assert.equal(preparationChecks('mb-mean-interval')[0].id,'standard-error');
- assert.equal(preparationChecks('jr-angles')[0].id,'equation');
+ assert.deepEqual(preparationChecks('jr-angles'),[]);
  assert.equal(checksFor({lesson:'m3-second-derivative',family:'second-derivative',stage:'practice'})[0].id,'derivative');
  const visit=(slug,path=[])=>{assert.ok(!path.includes(slug),'review cycle '+[...path,slug]);for(const c of preparationChecks(slug)){if(c.lesson!==slug)visit(c.lesson,[...path,slug]);}};
  for(const slug of Object.keys(lessonChecks))visit(slug);

@@ -3,6 +3,13 @@ import {worked} from "./mathb-worked";
 const checked = (...args: Parameters<typeof calculation>) => worked(calculation(...args));
 const chapter="数列と和",sec=["基本の数列と和","Σと和の公式","和を求める工夫"];
 function term(n:number,shift=false){
+ if(shift && (n===4 || n===8)){
+  const here=2*n-1;
+  return checked("term-next",[n],here+2,m`$a_n=2n-1$ です。$a_{${n}+1}$ と $a_{${n}}+1$ は同じ値ですか。それぞれ求めなさい。`,
+   m`$a_{${n}+1}=${here+2}$、$a_{${n}}+1=${here+1}$ で異なります。`,
+   "添字の中と外で、1を足す対象はどう変わりますか。",
+   m`番号に $1$ を足すと $a_{${n+1}}=2\times${n+1}-1=${here+2}$。値に $1$ を足すと $a_{${n}}+1=${here}+1=${here+1}$。二つは異なります。`);
+ }
  const v=2*(shift?n+1:n)-1;
  return checked(shift?"term-next":"term",[n],v,m`$a_n=2n-1$ とします。$${shift?`a_{${n}+1}`:`a_{${n}}`}$ を求め、添字の意味も答えなさい。`,m`第 $${shift?n+1:n}$ 項で、値は $${v}$。`,"添字を一つの数にすると、項の番号が決まります。",m`第 $${shift?n+1:n}$ 項なので、 $2\times${shift?n+1:n}-1=${v}$。`);
 }
@@ -32,6 +39,11 @@ function constantSum(n:number){
 }
 function sigma(n:number,constant=false){
  const v=constant?(n-1)*3:n*(n+1)/2-1;
+ if(n===2){
+  const answer=m`$k=2$ の一項だけなので、和は $${v}$。`;
+  return checked(constant?"sigma-constant":"sigma",[n],v,m`$\sum_{k=2}^{2}${constant?"3":"k"}$ を計算しなさい。`,
+   answer,"下端から上端までに、整数はいくつありますか。",answer);
+ }
  return checked(constant?"sigma-constant":"sigma",[n],v,m`$\sum_{k=2}^{${n}}${constant?"3":"k"}$ を省略せずに書いて計算しなさい。`,m`$${Array.from({length:n-1},(_,i)=>constant?3:i+2).join("+")}=${v}$。`,"下端から上端まで、添字に一つずつ整数を入れます。",m`$k=${n<=3?Array.from({length:n-1},(_,i)=>i+2).join(","):m`2,3,\ldots,${n}`}$ の $${n-1}$ 項を足します。$\sum_{k=2}^{${n}}${constant?"3":"k"}=${Array.from({length:n-1},(_,i)=>constant?3:i+2).join("+")}=${v}$。`);
 }
 function powers(n:number,cube=false){
@@ -94,4 +106,45 @@ const mixed=S("combine","和を分けて計算する","分配法則で和を分�
 // Rebuild this new lesson before registration so its additional decision gets its own repair.
 const extended=B(chapter,"power-sums",powersBank.lesson.title,powersBank.lesson.description,powersBank.lesson.introduction,powersBank.lesson.rule,[...powersBank.skills,mixed],sec[1]);
 sequenceBanks[sequenceBanks.indexOf(powersBank)]=extended;
-export const sequenceChapter=finish(chapter,"sequences",sequenceBanks,sec);
+export const sequenceChapter=finish(chapter,"sequences",sequenceBanks,sec,{
+ "mb-sequence-terms-term":{
+  prompt:m`$a_n=14-2n$ です。第 $4$ 項と、値が $4$ の項は同じですか。それぞれの番号と値を答えなさい。`,
+  hint:m`第 $4$ 項では、$n$ と $a_n$ のどちらが $4$ ですか。`,
+  answer:m`第 $4$ 項は $a_4=14-2\times4=6$。値が $4$ なら $14-2n=4$ より $n=5$。第 $5$ 項なので、別の項です。`,
+  review:{
+   prompt:m`$a_n=3n-6$ です。第 $3$ 項と、値が $3$ の項は同じですか。理由も答えなさい。`,
+   hint:"番号を決めて代入した結果と、値を指定して求めた番号を比べます。",
+   answer:m`第 $3$ 項の値は $3\times3-6=3$。また、$3n-6=3$ の解は $n=3$ なので、同じ項です。`
+  }
+ },
+ "mb-sigma-expand":{
+  prompt:m`$\sum_{j=0}^{3}(2j+1)$ は何項の和ですか。全項を書いて計算しなさい。`,
+  hint:"最初に入れる整数と、最後に入れる整数を確かめます。",
+  answer:m`$j=0,1,2,3$ の $4$ 項です。$j=0$ でも最初の項は $1$ なので、和は $1+3+5+7=16$。`,
+  review:{
+   prompt:m`$\sum_{j=3}^{5}(7-j)$ は何項の和ですか。全項を書いて計算しなさい。`,
+   hint:"下端と上端を両方含めて、添字を並べます。",
+   answer:m`$j=3,4,5$ の $3$ 項です。それぞれ $7$ から引くと、和は $4+3+2=9$。`
+  }
+ },
+ "mb-differences-odd":{
+  prompt:m`$a_1=4$、$a_{k+1}-a_k=2k+1$（$k\ge1$）です。第 $4$ 項までに足す差をすべて書き、$a_4$ を求めなさい。`,
+  hint:m`$a_4$ に着く最後の差を、二つの項の引き算で表します。`,
+  answer:m`最後の差は $a_4-a_3$ なので $k=1,2,3$ の分を足します。初項は $4$ だから、$a_4=4+3+5+7=19$。`,
+  review:{
+   prompt:m`$a_1=2$、$a_{k+1}-a_k=2k-1$（$k\ge1$）です。第 $5$ 項までに足す差をすべて書き、$a_5$ を求めなさい。`,
+   hint:"最初の差と、最後の差の添字を確かめます。",
+   answer:m`$a_2-a_1$ から $a_5-a_4$ までは $4$ 区間。$k=1,2,3,4$ を入れると $a_5=2+1+3+5+7=18$。`
+  }
+ },
+ "mb-sequence-terms-next":{
+  prompt:m`$a_n=n+4$ です。$a_{2+1}$ と $a_2+1$ は同じ値ですか。理由も答えなさい。`,
+  hint:"番号が一つ増えると、この数列の値はいくつ増えますか。",
+  answer:m`$a_{2+1}=a_3=7$、$a_2+1=6+1=7$。番号を一つ進めると値も $1$ 増える数列なので、一致します。`,
+  review:{
+   prompt:m`$a_n=10-n$ です。$a_{3+1}$ と $a_3+1$ は同じ値ですか。理由も答えなさい。`,
+   hint:"番号が増えると、この数列の値はどう変わりますか。",
+   answer:m`$a_{3+1}=a_4=6$、$a_3+1=7+1=8$。番号を一つ進めると値は $1$ 減るので、一致しません。`
+  }
+ },
+});

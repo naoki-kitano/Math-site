@@ -15,12 +15,12 @@ export const math3GeometryCorrespondence:Record<string,FormulaLesson>={
  'm3-optimization-model':{
   title:'図の辺から、面積の式を作る',
   goal:'同じ長さの辺の本数を数え、もう一辺を表します。',
-  check:m`長さは $\mathrm m$、面積 $A$ は $\mathrm{m^2}$。二辺が正なので $0<x<6$ です。`,
+  check:'',
   steps:[
-   {label:'同じ長さの辺',text:m`壁沿いの三辺を、長さ $12\,\mathrm m$ の柵で囲みます。垂直な二辺はともに $x\,\mathrm m$ です。`,formulas:[],diagram:{kind:'fence',stage:0}},
-   {label:'二本分を数える',text:m`同じ長さの柵が二本。並べると $x+x=2x$ です。`,formulas:[],diagram:{kind:'fence',stage:1}},
-   {label:'残る辺の長さ',text:m`全長 $12$ から二本分の $2x$ を引くと、壁に平行な辺が残ります。`,formulas:[],diagram:{kind:'fence',stage:2}},
-   {label:'二辺の積',text:'二辺の長さを掛けると面積になります。',formulas:[m`A={\color{#176c82}{x}}\,{\color{#936114}{(12-2x)}}`],diagram:{kind:'fence',stage:3}}
+   {label:'同じ長さの辺',text:m`壁を一辺とする長方形の残り三辺に、全長 $12\,\mathrm m$ の柵を使います。壁に垂直な二辺はともに $x\,\mathrm m$ です。`,formulas:[],diagram:{kind:'fence',stage:0}},
+   {label:'二本分を数える',text:m`壁に垂直な二本を並べると、合わせて $2x\,\mathrm m$ です。`,formulas:[],diagram:{kind:'fence',stage:1}},
+   {label:'残る辺の長さ',text:m`壁に平行な辺は残りの $(12-2x)\,\mathrm m$。二辺とも正なので、$0<x<6$ です。`,formulas:[],diagram:{kind:'fence',stage:2}},
+   {label:'二辺の積',text:m`壁に垂直な辺と平行な辺の長さを掛けると、面積 $A\,\mathrm{m^2}$ が求まります。`,formulas:[m`A={\color{#176c82}{x}}\,{\color{#936114}{(12-2x)}}\quad(0<x<6)`],diagram:{kind:'fence',stage:3}}
   ]
  },
  'm3-washer-volume':{

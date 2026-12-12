@@ -19,7 +19,7 @@ export function addLogicPair(bank:ReturnType<typeof topic>,id:string,title:strin
  const index=bank.lesson.supplements.findIndex(s=>s.id===id);
  bank.lesson.supplements[index]=logicRepair(id,title,why,[pair[0]],pair[1]);
 }
-const compare=(a:number,b:number):Worked=>w(`${math(String(a))} は ${math(String(b))} 以下ですか。`,a<=b?"はい。":"いいえ。",`${math(String(a))} と ${math(String(b))} の大小と等号を確かめます。`,`${math(`${a}${a<=b?m`\le`:" > "}${b}`)} なので、${a<=b?"条件を満たします":"条件を満たしません"}。`);
+export const compare=(a:number,b:number):Worked=>w(`${math(String(a))} は ${math(String(b))} 以下ですか。`,a<=b?"はい。":"いいえ。",`${math(String(a))} と ${math(String(b))} の大小と等号を確かめます。`,a===b?"「以下」は等しい場合も含みます。今回は同じ値なので条件を満たします。":`${math(`${a}${a<=b?m`\le`:" > "}${b}`)} なので、${a<=b?"条件を満たします":"条件を満たしません"}。`);
 const substitute=(n:number):Worked=>w(m`$x=${n}$ のとき $x^2$ の値を求めなさい。`,math(String(n*n))+"。",`${math(String(n))} を代入し、${n<0?"負の数全体を括弧で囲んで":""}同じ数を二つ掛け合わせます。`,math(m`(${n})^2=(${n})(${n})=${n*n}`)+"。");
 export const logicPreparation:Skill[]=[
  {id:"compare",title:"数と境界を比べる",why:"以下・以上には等しい場合も含みます。",sample:compare(2,2),items:[compare(3,4),compare(5,5),compare(4,3)]},

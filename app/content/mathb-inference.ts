@@ -14,7 +14,11 @@ const sampling=words([
  ["無作為に選んだ生徒のうち、半数が未回答でした。抽出が無作為なら偏りはありませんか。","いいえ。未回答と調査内容が関係する可能性があります。回答者と未回答者の違いを確認します。","抽出後にも偏りが生じ得ます。"],
  ["学年別に人数に比例して無作為抽出しました。全校を調べる方法として考えられますか。","はい。学年を層とする層化抽出です。各層で無作為に選び、人数比を保って集計します。","層ごとの選び方と集計の重みを確かめます。"]
 ]);
-const population=nums.map(n=>q(m`ある学校の全生徒 $${n*100}$ 人の睡眠時間を知るため、無作為に選んだ $${n*10}$ 人に尋ねました。母集団と標本を答えなさい。`,m`母集団は全生徒 $${n*100}$ 人、標本は選ばれた $${n*10}$ 人。`,"知りたい対象全体と、実際に調べた一部を分けます。",m`睡眠時間を知りたいのは全校生徒。そこから抽出した $${n*10}$ 人が標本です。`));
+const population=nums.map(n=>{
+ const answer=m`睡眠時間を知りたい全校生徒 $${n*100}$ 人が母集団、そのうち実際に調べた $${n*10}$ 人が標本です。`;
+ return worked(q(m`ある学校の全生徒 $${n*100}$ 人の睡眠時間を知るため、無作為に選んだ $${n*10}$ 人に尋ねました。母集団と標本を答えなさい。`,
+  answer,"知りたい対象全体と、実際に調べた一部を分けます。",answer));
+});
 const meanDist=(n:number,variance=false)=>{
  const count=n*n,v=variance?36/count:6/n;
  return checked(variance?"sample-var":"sample-sd",[count,36],v,m`母平均 $50$、母分散 $36$ の母集団から、独立に同じ分布に従う標本を $${count}$ 個取ります。標本平均の${variance?"期待値と分散":"標準偏差（標準誤差）"}を求めなさい。`,
@@ -24,28 +28,44 @@ const meanDist=(n:number,variance=false)=>{
 };
 const normalApprox=(n:number,correction=false)=>{
  const trials=100*n*n,mu=trials/2,sd=5*n;
- if(correction)return q(m`$X\sim B(${trials},\frac12)$ の $P(X\ge${mu+sd})$ を正規近似します。連続補正後の正規変数の境界と標準化した境界を書きなさい。`,
- m`境界は $${mu+sd} -\frac12$、標準化すると $1-\frac1{${2*sd}}$。`,
- "整数一個分を幅一の区間に対応させ、下端を半分下げます。",
- m`$Y\sim N(${mu},${trials/4})$ として $P(X\ge${mu+sd})\approx P(Y\ge${mu+sd}-\frac12)$。$Z=\frac{Y-${mu}}{${sd}}$ より下端は $1-\frac1{${2*sd}}$。`);
+ if(correction){
+  const below=n===7 || n===8, edge=mu+sd, boundary=edge+(below?.5:-.5);
+  const relation=below?m`\le`:m`\ge`;
+  const z=m`1${below?"+":"-"}\frac1{${2*sd}}`;
+  const prompt=m`$X\sim B(${trials},\frac12)$ の $P(X${relation}${edge})$ を正規近似します。連続補正後の境界を求め、標準化しなさい。`;
+  const bar=m`$${edge}$ の棒を丸ごと含めるので、${below?"右":"左"}端の $${boundary}$ を使います。`;
+  const standard=m`平均は $${mu}$、標準偏差は $${sd}$。標準化すると $\frac{${boundary}-${mu}}{${sd}}=${z}$。`;
+  return worked(checked("adjusted-boundary",[trials,edge,Number(below)],(boundary-mu)/sd,prompt,
+   m`境界は $${boundary}$、標準化すると $${z}$。`,
+   "端の整数を表す幅1の棒は、どちらの端まで含めますか。",bar+standard),bar,standard);
+ }
  return checked("normal-approx",[trials],.1587,m`$X\sim B(${trials},\frac12)$ です。連続補正をしない正規近似で $P(X\ge${mu+sd})$ を求めなさい。$P(0\le Z\le1)\approx0.3413$ を使います。`,m`約 $0.1587$。`,"二項分布の平均と分散から、近似する正規分布を決めます。",m`$np=${mu},n(1-p)=${mu}$ は十分大きい値です。平均 $${mu}$、標準偏差 $${sd}$。境界は平均より標準偏差一個分上です。$\frac12-0.3413=0.1587$。`);
 };
 function meanCI(n: number, unknown = false): Q {
- const mean = 40+n, sd = unknown ? 8 : 10, se = sd/10, margin = 1.96*se;
+ const count = unknown ? (n===8?400:100) : n===7?25:n===8?64:100;
+ const mean = 40+n, sd = unknown ? 8 : 10, se = sd/Math.sqrt(count), margin = 1.96*se;
  const sample = unknown ? '有限な分散をもち、大標本の正規近似が妥当な母集団' : '正規母集団';
  const deviation = unknown ? '標本から求めた標準偏差' : '既知の母標準偏差';
- const prompt = m`${sample}から独立に $100$ 個を無作為抽出しました。標本平均は $${mean}$、${deviation}は $${sd}$ です。母平均の${unknown?'近似的な':''} $95\%$ 信頼区間を求めなさい。$1.96$ を使います。`;
+ const prompt = m`${sample}から独立に $${count}$ 個を無作為抽出しました。標本平均は $${mean}$、${deviation}は $${sd}$ です。母平均の${unknown?'近似的な':''} $95\%$ 信頼区間を求めなさい。$1.96$ を使います。`;
  const answer = m`約 $[${decimal(mean-margin)},${decimal(mean+margin)}]$。`;
- const error = m`平均の標準誤差${unknown?'の推定値':''}は $\frac{${sd}}{\sqrt{100}}=${se}$。`;
+ const error = m`平均の標準誤差${unknown?'の推定値':''}は $\frac{${sd}}{\sqrt{${count}}}=${se}$。`;
  const width = m`標本平均 $${mean}$ から左右に $1.96\times${se}=${decimal(margin)}$ ずつ取ります。`;
  const hint = unknown ? '母標準偏差の代わりに標本の標準偏差を使います。' : '既知の母標準偏差を、標本数の平方根で割ります。';
  const working = `${error}${width}${answer}`;
- return {...checked(unknown?'ci-unknown':'ci-known',[mean,sd,100],margin,prompt,answer,hint,working),
+ return {...checked(unknown?'ci-unknown':'ci-known',[mean,sd,count],margin,prompt,answer,hint,working),
   steps: [{title:'平均のばらつき',text:error}, {title:'区間の両端',text:`${width}${answer}`}], answerInSteps:true};
 }
 const propCI=(n:number,width=false)=>{
  const p=n/10,success=40*n,failure=400-success,margin=1.96*Math.sqrt(p*(1-p)/400);
- if(width)return checked("sample-size-width",[n*n*100],.5,m`この正規近似による区間で、近似条件を満たすとします。同じ信頼係数、同じ標本比率で、標本数を $${n*n*100}$ から $${n*n*400}$ にすると、母比率の信頼区間の幅は何倍ですか。`,m`$\frac12$ 倍。`,"幅は標本数の平方根に反比例します。",m`標本数が $4$ 倍なので、標準誤差は $\frac1{\sqrt4}=\frac12$ 倍です。信頼区間の幅も同じ倍率です。`);
+ if(width){
+  const start=n===7?400:n===8?3600:n*n*100, end=n===7?3600:n===8?400:start*4;
+  const ratio=Math.sqrt(start/end);
+  const factor=ratio>1?String(ratio):m`\frac1{${Math.round(1/ratio)}}`;
+  const prompt=m`独立な無作為標本で、正規近似の条件を満たします。信頼係数と標本比率が同じとき、人数を $${start}$ 人から $${end}$ 人にすると、母比率の信頼区間の幅は何倍ですか。理由も答えなさい。`;
+  const answer=m`幅は標準誤差に比例し、人数の平方根に反比例します。したがって $\sqrt{\frac{${start}}{${end}}}=${factor}$ 倍です。`;
+  return worked(checked("sample-size-width",[start,end],ratio,prompt,answer,
+   "信頼区間の式で、人数を変えるとどの部分が変わりますか。",answer));
+ }
  const estimate = m`$\widehat p=\frac{${success}}{400}=${p}$。成功 $${success}$ 件、失敗 $${failure}$ 件と、どちらも十分多いので正規近似を使います。`;
  const se = m`$\widehat{\mathrm{SE}}=\sqrt{\frac{${p}(1-${p})}{400}}\approx${Math.sqrt(p*(1-p)/400).toFixed(5)}$。`;
  const answer = m`約 $[${(p-margin).toFixed(3)},${(p+margin).toFixed(3)}]$。`;
@@ -92,7 +112,7 @@ const testMeaning=words([
 export const inferenceBanks=[
  B(chapter,"sampling","母集団と標本調査","誰について知りたいのかを決めてから、調べる人を選びます。",["母集団は知りたい対象全体、標本は実際に調べた一部です。無作為抽出は、選ぶ確率を明確にして抽出する方法です。","無作為は「適当に選ぶ」という意味ではありません。未回答、対象からの漏れ、質問の表現による偏りも確認します。有限集団から非復元で抽出した標本は厳密には独立ではなく、抽出率が十分小さい場合などに独立近似を使います。"],"計算の前に、母集団と選び方を確かめます。",[S("target","母集団と標本を分ける","知りたい全体と調べた一部を区別します。",population),S("bias","抽出方法の偏り","誰が選ばれにくいかを考えます。",sampling)],sec[0]),
  B(chapter,"sample-mean","標本平均の分布","一人ずつの値の散らばりと、平均の散らばりを区別します。",[m`独立で同じ分布に従う $n$ 個の値の平均は $E(\overline X)=\mu,V(\overline X)=\frac{\sigma^2}{n}$。標準誤差は $\frac{\sigma}{\sqrt n}$ です。`,m`母集団が正規分布なら標本平均も正規分布です。そうでなくても有限な分散などの条件の下で、十分大きい標本数なら正規分布で近似できます（中心極限定理）。必要な標本数は分布の形にもよります。`],"標本数が増えると、平均の標準誤差が小さくなります。",[S("variance","平均の分散",m`独立な和を $n$ で割った分散を計算します。`,nums.map(n=>meanDist(n,true))),S("error","平均の標準誤差","分散の平方根を取ります。",nums.map(n=>meanDist(n)))],sec[0]),
- B(chapter,"binomial-normal","二項分布の正規近似","回数の分布を連続的な曲線で近似します。",[m`二項分布 $B(n,p)$ は $np,n(1-p)$ がともに十分大きいとき $N(np,np(1-p))$ で近似できます。端に極端に偏る場合は注意が必要です。`,m`整数の値 $k$ は幅一の区間に対応させられます。例えば $X\ge k$ の連続補正は、正規変数 $Y\ge k-\frac12$。近似値と厳密な二項確率は同一ではありません。`],"近似を使える状況と、補正の有無を明記します。",[S("probability","補正しない近似","平均と標準偏差を計算します。",nums.map(n=>normalApprox(n))),S("boundary","連続補正の境界","整数の境界を半分だけ外へ動かします。",nums.map(n=>normalApprox(n,true)))],sec[0]),
+ B(chapter,"binomial-normal","二項分布の正規近似","回数の分布を連続的な曲線で近似します。",[m`二項分布 $B(n,p)$ は $np,n(1-p)$ がともに十分大きいとき $N(np,np(1-p))$ で近似できます。端に極端に偏る場合は注意が必要です。`,m`整数の値 $k$ は幅一の区間に対応させられます。連続補正では、$X\ge k$ なら $Y\ge k-\frac12$、$X\le k$ なら $Y\le k+\frac12$ とします。近似値と厳密な二項確率は同一ではありません。`],"近似を使える状況と、補正の有無を明記します。",[S("probability","補正しない近似","平均と標準偏差を計算します。",nums.map(n=>normalApprox(n))),S("boundary","連続補正の境界","整数の境界を半分だけ外へ動かします。",nums.map(n=>normalApprox(n,true)))],sec[0]),
  B(chapter,"mean-interval","母平均の区間推定","標本平均の周りに、誤差を見込んだ区間を作ります。",[m`正規母集団、母標準偏差 $\sigma$ が既知、独立な無作為標本なら、$95\%$ 信頼区間は $\overline x\pm1.96\frac{\sigma}{\sqrt n}$ です。`,m`標準化した標本平均が $-1.96$ から $1.96$ に入る確率は約 $0.95$。この不等式を母平均について解くと、標本平均の前後に $1.96\frac{\sigma}{\sqrt n}$ ずつ取る区間になります。`,m`母標準偏差が未知の場合、十分な大標本で近似が妥当なら標本からの推定値で置き換えます。ここで標本の標準偏差は、平均との差の二乗の平均の平方根です。小標本に同じ方法を無条件では使えません。`],"平均の区間には、平均の標準誤差を使います。",[S("known","母標準偏差が既知","既知の標準偏差と標本数を使います。",nums.map(n=>meanCI(n))),S("estimated","大標本で標準偏差を推定","母標準偏差の代用であることを明記します。",nums.map(n=>meanCI(n,true)))],sec[1]),
  B(chapter,"proportion-interval","母比率の区間推定","人数を割合に直し、標本による変動を考えます。",[m`標本比率 $\widehat p$ と標本数 $n$ から、近似的な $95\%$ 信頼区間は $\widehat p\pm1.96\sqrt{\frac{\widehat p(1-\widehat p)}n}$。独立な無作為標本で、成功と失敗がともに十分多い場合に用います。`,m`賛成なら一、そうでなければ$0$という変数の平均が標本比率です。一人分の分散 $p(1-p)$ を $n$ で割ると平均の分散になり、未知の $p$ を $\widehat p$ で置き換えて標準誤差を推定します。`,m`比率が$0$や一に近い小標本では、この近似は不適切になり得ます。区間が確率の範囲を外れたとき、単に切り詰めて正確な区間と称してはいけません。`],"標本の人数と比率を混同せず、近似条件を確かめます。",[S("interval","比率の区間を計算する","割合の標準誤差を使います。",nums.map(n=>propCI(n))),S("size","標本数と区間の幅","平方根に反比例する関係を使います。",nums.map(n=>propCI(n,true)))],sec[1]),
  B(chapter,"two-sided-test","両側検定","仮説を仮定したとき、両方向の大きなずれを調べます。",[m`帰無仮説 $H_0$ を仮定し、観測結果がその下でどれほど珍しいか調べます。$H_1:\mu\ne\mu_0$ は両方向を見る対立仮説です。`,m`母標準偏差既知の正規母集団では $z=\frac{\overline x-\mu_0}{\frac{\sigma}{\sqrt n}}$。有意水準 $5\%$ の両側検定は $|z|>1.96$ を棄却域とします。比率の検定の標準誤差は、標本比率でなく帰無仮説の比率を使います。`],"仮説・条件・統計量・棄却域・言葉による結論の順に書きます。",[S("mean","母平均の両側検定","標準誤差何個分のずれかを計算します。",nums.map((_,i)=>testMean(i))),S("proportion","母比率の両側検定","帰無仮説の比率で標準化します。",nums.map(propTest))],sec[2]),
@@ -108,6 +128,59 @@ addRepairExample(inferenceBanks,"mb-inference-meaning","interval",ciMeaning[2]);
 addRepairExample(inferenceBanks,"mb-inference-meaning","testing",testMeaning[1]);
 addRepairExample(inferenceBanks,"mb-inference-meaning","testing",testMeaning[3]);
 export const inferenceChapter=finish(chapter,"inference",inferenceBanks,sec,{
+ "mb-sampling-target":{
+  prompt:m`全校生徒 $600$ 人のうち、$1$ 年生 $200$ 人の通学時間を知るため、$1$ 年生から無作為に $40$ 人を選んで調べました。母集団と標本を答えなさい。`,
+  hint:"何人を調べたかと、誰のことを知りたいかを分けます。",
+  answer:m`調べたいのは $1$ 年生全体なので、母集団は $1$ 年生 $200$ 人、標本はそのうち実際に調べた $40$ 人です。`,
+  review:{
+   prompt:m`全校生徒 $480$ 人の通学時間を知るため、$3$ 学年のそれぞれから無作為に $20$ 人ずつ選んで調べました。母集団と標本を人数とともに答えなさい。`,
+   hint:"各学年から選んだ人を合わせると、調べたのは何人ですか。",
+   answer:m`母集団は通学時間を知りたい全校生徒 $480$ 人です。標本は各学年で選んだ生徒を合わせた $20\times3=60$ 人です。`
+  }
+ },
+ "mb-mean-interval-known":{
+  prompt:m`母分散が $36$ と分かっている正規母集団から、独立に $16$ 個を無作為抽出しました。標本平均は $52$ です。$1.96$ を使って母平均の $95\%$ 信頼区間を求めなさい。`,
+  hint:"分散と標準偏差のどちらが分かっていますか。標準誤差の式を確かめます。",
+  answer:[
+   m`母標準偏差は $\sqrt{36}=6$。標本平均の標準誤差は $\frac6{\sqrt{16}}=1.5$ です。`,
+   m`標本平均 $52$ から左右に $1.96\times1.5=2.94$ ずつ取るので、信頼区間は約 $[49.06,54.94]$ です。`
+  ],
+  review:{
+   prompt:m`正規母集団の母分散は $16$ と分かっています。独立な無作為標本 $64$ 個の平均は $27$ でした。$1.96$ を使い、母平均の $95\%$ 信頼区間を求めなさい。`,
+   hint:"標本平均の分散を求めると、そこから標準誤差が分かります。",
+   answer:[
+    m`標本平均の分散は $\frac{16}{64}=\frac14$ なので、標準誤差は $\sqrt{\frac14}=0.5$ です。`,
+    m`左右の幅はそれぞれ $1.96\times0.5=0.98$。中心は $27$ なので、信頼区間は約 $[26.02,27.98]$ です。`
+   ]
+  }
+ },
+ "mb-two-sided-test-mean":{
+  prompt:m`正規母集団の母標準偏差は $12$ と分かっています。独立に $36$ 個を無作為抽出しました。標本平均は $95.6$ です。$H_0:\mu=100$ に対し $H_1:\mu\ne100$ を有意水準 $5\%$ で検定しなさい。両側の境界は $\pm1.96$ です。`,
+  hint:"平均が小さい側のずれも、対立仮説に含まれますか。",
+  answer:[
+   m`標準誤差は $\frac{12}{\sqrt{36}}=2$。帰無仮説の平均を基準にすると $z=\frac{95.6-100}{2}=-2.2$ です。`,
+   m`両側検定なので左側も調べます。$-2.2<-1.96$ より帰無仮説を棄却します。`
+  ],
+  review:{
+   prompt:m`正規母集団の母標準偏差は $8$ と分かっています。独立に $16$ 個を無作為抽出しました。標本平均は $103.6$ です。$H_0:\mu=100$ に対し $H_1:\mu\ne100$ を有意水準 $5\%$ で検定しなさい。両側の境界は $\pm1.96$ です。`,
+   hint:"平均のずれを、個々の値と標本平均のどちらのばらつきで測りますか。",
+   answer:[
+    m`標準誤差は $\frac8{\sqrt{16}}=2$。帰無仮説の平均を基準にすると $z=\frac{103.6-100}{2}=1.8$ です。`,
+    m`$-1.96<1.8<1.96$ なので帰無仮説を棄却しません。母平均が $100$ と異なると判断するには証拠が足りません。`
+   ]
+  }
+ },
+ "mb-sampling-bias":{
+  prompt:m`全校に $30$ 人ずつのクラスが $10$ 組あります。くじで等確率に $1$ クラスを選び、その全員を調べます。全校から $30$ 人を単純無作為抽出したといえますか。`,
+  hint:"違うクラスの生徒が同時に選ばれることはありますか。",
+  answer:m`いいえ。各生徒が選ばれる確率は $\frac1{10}$ ですが、複数のクラスにまたがる組は選ばれません。どの $30$ 人の組も等確率、という条件を満たしません。`,
+  review:{
+   prompt:m`男女 $20$ 人ずつのクラスで、男女からそれぞれ $5$ 人ずつを無作為に選びます。クラス全体からの $10$ 人の単純無作為抽出ですか。`,
+   hint:"男女の人数が違う組も選ばれますか。",
+   answer:m`いいえ。例えば男子 $6$ 人、女子 $4$ 人の組は選ばれません。各人の選ばれる確率が等しくても、すべての組が等確率にはなりません。`
+  }
+ },
+},{
  "mb-one-sided-test-upper":[2,3,5,6,7],
  "mb-inference-meaning-testing":[1,2,3,4,5,6,7],
  "mb-inference-meaning-interval":[1,2,3,4,5,6,7]

@@ -1,3 +1,5 @@
+import {loadContent as loadDecisions} from "../scripts/content-module.mjs";
+const {mathOneDecisions: decisions}=await loadDecisions("math1-chapter-decisions");
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -54,7 +56,9 @@ test('chapter check explicitly retains all families and all selected variants',(
   assert.ok(c.sourceIds.length>=2);
   for(const id of c.sourceIds){
    const source=es.find(e=>e.id===id);
-   assert.ok(exercises.some(e=>e.lesson===check.slug&&e.family===c.checkFamily&&e.prompt===source.prompt&&['practice','review'].includes(e.stage)),id);
+   const familyItems=exercises.filter(e=>e.lesson===check.slug&&e.family===c.checkFamily&&['practice','review'].includes(e.stage));
+   const item=familyItems[c.sourceIds.indexOf(id)];
+   assert.equal(item.prompt,decisions[c.checkFamily]&&item===familyItems.find(e=>e.stage==='practice')?decisions[c.checkFamily].prompt:source.prompt,id);
   }
  }
 });

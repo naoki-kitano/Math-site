@@ -42,17 +42,29 @@ function count(xs:number[]):Worked{
   m`同じ値の記録をまとめて数えると、$${frequencies.join('+')}=${xs.length}$ 個です。`;
  return w(m`$${list(xs)}$ のデータは何個ありますか。`,m`$${xs.length}$ 個。`,"同じ値でも、一つずつ数えます。",working);
 }
-function order(xs:number[]):Worked{return w(m`${records(xs)} を小さい順に並べなさい。`,m`${records([...xs].sort((a,b)=>a-b))}。`,"同じ値も別の記録として残します。"+(xs.some(x=>x<0)?"負の数は$0$や正の数より小さい数です。":""),m`記録の個数を変えずに並べると ${records([...xs].sort((a,b)=>a-b))}。`);}
+function order(xs:number[]):Worked{
+ const sorted=records([...xs].sort((a,b)=>a-b));
+ return w(m`${records(xs)} を小さい順に並べ、全部で何個か答えなさい。`,
+  m`${sorted} の $${xs.length}$ 個。`,
+  "同じ値も別の記録として残します。"+(xs.some(x=>x<0)?"負の数は $0$ や正の数より小さい数です。":""),
+  m`同じ値を消さずに小さい順に並べると ${sorted} で、全部で $${xs.length}$ 個です。`);
+}
 export const countPrep=skill("data-count","値の種類とデータの個数","同じ値でも別の記録なら個数に含めます。",count([2,2,4,5]),[count([1,3,3,4,4]),count([0,0,2,2,2,5]),count([2,2,2,2])]);
 export const orderPrep=skill("data-order","小さい順に並べる","中央値を読む前に、順序をそろえます。",order([5,1,3,3]),[order([4,1,4,2,3]),order([0,-2,3,-1]),order([7,4,5,2,5,1])]);
 // Preparation has one ready item and one distinct review item; it is not a complete diagnosis.
 export function dataTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep:Skill[]=[countPrep,orderPrep]){
  const bank=topic(slug,title,description,[...intro,fictional],rule,skills,prep);
  bank.lesson.chapter="データの分析";
- bank.exercises.forEach(e=>{e.steps=e.steps.slice(0,1);});
+ // Counting and sorting support the topic. They stay available for
+ // remediation and old records without recurring in every practice set.
+ const prerequisites=new Set(prep.map(s=>s.id));
+ for(const e of bank.exercises){
+  e.steps=e.steps.slice(0,1);
+  if(e.stage==="practice"&&prerequisites.has(e.family))e.stage="review";
+ }
  const warmups:Record<string,string[]>={
   'm1-data-reading':['data-count'],'m1-histogram':['data-count'],
-  'm1-representative-values':['data-count','data-order'],'m1-boxplot':['data-order'],
+  'm1-representative-values':['data-order'],'m1-boxplot':['data-order'],
   'm1-data-variance':['data-count'],
  };
  bank.lesson.warmupIds=(warmups[slug]??[]).map(id=>`${slug}-${id}-1-v1`);

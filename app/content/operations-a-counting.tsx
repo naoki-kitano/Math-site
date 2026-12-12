@@ -235,13 +235,15 @@ function probabilityStrip(
   const keptCols = seq(cols).filter(selectCol),
     keptRows = seq(rows).filter(selectRow);
   return view(title, frames, (t) => {
-    // A column or row keeps its die value as the surviving cells move together.
+    // Dice use rows for the first throw, matching the table in the explanation.
+    const rowTime = dice ? t : t - 1;
+    const colTime = dice ? t - 1 : t;
     const cx = (i: number) =>
       selectCol(i)
         ? mix(
             x + dx * i,
             165 + (keptCols.indexOf(i) - (keptCols.length - 1) / 2) * dx,
-            2 * t - 1,
+            2 * colTime - 1,
           )
         : x + dx * i;
     const cy = (j: number) =>
@@ -249,25 +251,25 @@ function probabilityStrip(
         ? mix(
             y + dy * j,
             centerY + (keptRows.indexOf(j) - (keptRows.length - 1) / 2) * dy,
-            2 * (t - 1) - 1,
+            2 * rowTime - 1,
           )
         : y + dy * j;
-    const colOpacity = (i: number) => (selectCol(i) ? 1 : 1 - clamp(2 * t));
+    const colOpacity = (i: number) => (selectCol(i) ? 1 : 1 - clamp(2 * colTime));
     const rowOpacity = (j: number) =>
-      selectRow(j) ? 1 : 1 - clamp(2 * (t - 1));
+      selectRow(j) ? 1 : 1 - clamp(2 * rowTime);
     const leftEdge =
-      mix(x, 165 - ((keptCols.length - 1) * dx) / 2, 2 * t - 1) - dx / 2;
+      mix(x, 165 - ((keptCols.length - 1) * dx) / 2, 2 * colTime - 1) - dx / 2;
     const topEdge =
-      mix(y, centerY - ((keptRows.length - 1) * dy) / 2, 2 * (t - 1) - 1) -
+      mix(y, centerY - ((keptRows.length - 1) * dy) / 2, 2 * rowTime - 1) -
       dy / 2;
     return (
       <>
         {dice && (
           <>
-            {words([165, 18], "1回目")}
-            <g transform="translate(25 87) rotate(-90)">
-              {words([0, 0], "2回目")}
-            </g>
+            {words([165, topEdge - 33], "2回目")}
+            {["1", "回", "目"].map((text, i) => (
+              <g key={i}>{words([leftEdge - 39, centerY + (i - 1) * 18], text)}</g>
+            ))}
           </>
         )}
         {seq(cols).map((i) =>
@@ -279,7 +281,7 @@ function probabilityStrip(
               width={dx - 2}
               height={dy - 2}
               rx="2"
-              fill={t >= 1 && selectCol(i) && selectRow(j) ? teal : "#cbdfdf"}
+              fill={(dice ? t > 1 : t >= 1) && selectCol(i) && selectRow(j) ? teal : "#cbdfdf"}
               stroke="#819c9c"
               strokeWidth=".6"
               opacity={colOpacity(i) * rowOpacity(j)}
@@ -675,8 +677,8 @@ export const countingOperations: OperationMap = {
   "ma-probability-complement": view(
     "全部裏の列を分ける",
     [
-      "公平な硬貨を独立に2回投げます。四つの列は同じ確率です。",
-      "表が少なくとも1回出る列は、全部裏の1列を除いた3列です。",
+      "公平な硬貨を $2$ 回投げます。初めの結果が次の出方に影響しないとき、$4$ 列は等確率です。",
+      "表が少なくとも $1$ 回出るのは、裏裏を除いた $3$ 列です。",
     ],
     (t) => coins(t, false),
   ),
@@ -753,9 +755,9 @@ export const countingOperations: OperationMap = {
   "ma-independent-trials": probabilityStrip(
     "一回目を固定して比べる",
     [
-      "公平なさいころを独立に2回振ります。列は1回目、行は2回目です。",
-      "1回目の出目を偶数に限ると、偶数の3列が残ります。",
-      "残る18マスのうち、2回目の出目も偶数のマスは9個。2回目が偶数の確率は、1回目を偶数に限っても半分です。",
+      "公平なさいころを独立に2回振ります。行は $1$ 回目、列は $2$ 回目です。",
+      "$1$ 回目が偶数の $3$ 行を残します。",
+      "残る $18$ マスのうち、$2$ 回目も偶数なのは $9$ マス。$1$ 回目を偶数に限っても、$2$ 回目が偶数の確率は半分です。",
     ],
     6,
     6,
@@ -842,13 +844,12 @@ export const countingOperations: OperationMap = {
   "ma-expected-profit": view(
     "すべての結果から参加費を引く",
     [
-      "等確率の4枚のくじで、1枚だけが300円、ほかは0円です。縦は金額（円）、横線は0円です。",
-      "参加費100円をどのくじでも引きます。収支は $200,-100,-100,-100$ 円で、平均は $-25$ 円です。",
+      "$4$ 枚のくじから等確率で一枚引きます。$1$ 番の賞金は $300$ 円、ほかは $0$ 円です。",
+      "どの賞金からも参加費 $100$ 円を引きます。収支は $200,-100,-100,-100$ 円で、平均は $-25$ 円です。",
     ],
     (t) => (
       <>
         {words([26, 13], "円")}
-        {words([160, 166], "くじの番号")}
         {line([41, 107], [284, 107], gray)}
         {[300, 200, 0, -100].map((value) => (
           <g key={value}>
@@ -862,7 +863,7 @@ export const countingOperations: OperationMap = {
             <g key={i}>
               {line([x, 107], [x, y], i === 0 ? teal : gold, 8)}
               {dot([x, y], 4, i === 0 ? teal : gold)}
-              {label([x, 151], String(i + 1))}
+              {words([x, 155], String(i + 1) + "番")}
             </g>
           );
         })}

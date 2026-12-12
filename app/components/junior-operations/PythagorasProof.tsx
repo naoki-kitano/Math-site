@@ -94,14 +94,16 @@ function AcuteAngles({ progress }: { progress: number }) {
   );
 }
 
-function SquareAreas() {
+// Position math labels in the outer viewBox. In WebKit a transformed SVG
+// group does not move the HTML inside foreignObject consistently.
+function SquareAreas({x,y}:{x:number;y:number}) {
   return (
     <>
-      <path d={`M0 0H${a}M${a} ${a}H${side}`} stroke={gold} strokeWidth="2" />
-      <Label x={a / 2} y={-10} tex="a" w={22} />
-      <Label x={a + b / 2} y={a - 10} tex="b" w={22} />
-      <Label x={a / 2} y={a / 2} tex="a^2" />
-      <Label x={a + b / 2} y={a + b / 2} tex="b^2" />
+      <path d={`M${x} ${y}h${a}M${x+a} ${y+a}h${b}`} stroke={gold} strokeWidth="2" />
+      <Label x={x+a/2} y={y-10} tex="a" w={22} />
+      <Label x={x+a+b/2} y={y+a-10} tex="b" w={22} />
+      <Label x={x+a/2} y={y+a/2} tex="a^2" />
+      <Label x={x+a+b/2} y={y+a+b/2} tex="b^2" />
     </>
   );
 }
@@ -110,22 +112,18 @@ export function FourTriangles({ time }: { time: number }) {
   const angles = time <= 1 ? step(time) : 0;
   const move = step(time, 1);
   const compare = step(time, 2);
-  const x = between(97, 180, compare);
+  const x = between(97, 180, compare), y = 22;
   return (
     <Canvas label="一辺がa+bの正方形から同じ直角三角形4枚を除き、残りの面積を二通りに表す">
       {compare > 0 && (
         <g transform={shift(14, 22)} opacity={step(2.5 * compare - 1.5)}>
           <Board move={0} />
-          <Label x={side / 2} y={side / 2} tex="c^2" />
         </g>
       )}
-      <g transform={shift(x, 22)}>
+      <g transform={shift(x, y)}>
         <Board move={move} />
         {time < 1 && (
           <g opacity={1 - step(time)}>
-            <Label x={a / 2} y={-10} tex="a" w={24} />
-            <Label x={-13} y={b / 2} tex="b" w={24} />
-            <Label x={a / 2 - 8} y={b / 2 - 9} tex="c" w={22} />
             <path d="M8 0v8H0" stroke={teal} strokeWidth="1.6" fill="none" />
           </g>
         )}
@@ -137,12 +135,18 @@ export function FourTriangles({ time }: { time: number }) {
               stroke={gold}
               strokeWidth="2"
             />
-            <Label x={side / 2} y={side / 2} tex="c^2" />
           </g>
         )}
         {time <= 1 && <AcuteAngles progress={step(time)} />}
-        {move === 1 && <SquareAreas />}
       </g>
+      {time<1&&<>
+        <Label x={x+a/2} y={y-10} tex="a" w={24}/>
+        <Label x={x-13} y={y+b/2} tex="b" w={24}/>
+        <Label x={x+a/2-8} y={y+b/2-9} tex="c" w={22}/>
+      </>}
+      {time===1&&<Label x={x+side/2} y={y+side/2} tex="c^2"/>}
+      {compare===1&&<Label x={14+side/2} y={y+side/2} tex="c^2"/>}
+      {move===1&&<SquareAreas x={x} y={y}/>}
     </Canvas>
   );
 }

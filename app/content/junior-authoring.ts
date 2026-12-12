@@ -2,7 +2,25 @@ import {workedText} from "./worked-text";
 import {topic,chapterCheck,skill,type Bank,type Q,type Skill,m,q,f} from "./matha-authoring";
 export {m,q,f,skill};
 export type {Bank,Q,Skill};
+
+// Keep the data needed to interpret a question with the question, including its chapter copy.
+export type JuniorDrawing =
+ | { kind:"parallel"; angle:number }
+ | { kind:"circle"; angle:number; side:"left"|"right" }
+ | { kind:"altitude"; base:number; height:number; slant:number };
+export type JuniorIllustration = {juniorDiagram?: JuniorDrawing};
+export function illustrated(item:Q, juniorDiagram:JuniorDrawing):Q & JuniorIllustration{
+ return {...item,juniorDiagram};
+}
+
+// A short explanation can include the conclusion in the same reveal.
+export function explained(prompt:string,hint:string,argument:string):Q{
+ return {...q(prompt,argument,hint,argument),steps:[{title:"",text:argument}],answerInSteps:true};
+}
 export const ns=[3,1,2,4,5,6,7,8];
+// The four independent questions and two retries have distinct roles in each set.
+export const questionSet=(sample:Q,guided:Q,practice:[Q,Q,Q,Q],review:[Q,Q])=>
+ [sample,guided,...practice,...review];
 export const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const add=(n:number)=>q(m`$${n}+2$ を計算しなさい。`,m`$${n+2}$。`,"二つ分だけ大きくします。",m`$${n}+2=${n+2}$。`);
 const times=(n:number)=>q(m`$${n}\times3$ を計算しなさい。`,m`$${n*3}$。`,"同じ数を三つ分合わせます。",m`$${n}+${n}+${n}=${3*n}$。`);
@@ -20,6 +38,11 @@ function preparation(chapter:string):Skill[]{
 export function J(chapter:string,slug:string,title:string,description:string,introduction:string[],rule:string,skills:Skill[],section:string):Bank{
  const b=topic(chapter,"jr-"+slug,title,description,introduction,rule,skills,preparation(chapter),section);b.lesson.subject="中学数学";
  for(const s of skills){
+  s.items.forEach((item:Q & JuniorIllustration,i)=>{
+   if(!item.juniorDiagram)return;
+   const e=b.exercises.find(e=>e.id===`${b.lesson.slug}-${s.id}-${i+1}-v1`)!;
+   Object.assign(e,{juniorDiagram:item.juniorDiagram});
+  });
   const h=b.lesson.supplements.find(h=>h.id===s.id)!;
   const x=s.items[s.id==="bias"?0:2];
   (h.additionalExamples??=[]).push({title:x.prompt,text:workedText(x.working,x.answer)});
@@ -34,10 +57,46 @@ const chapterDecisions:Record<string,[string,string,string]>={
  geometry:["対応する辺と角", "合同や相似を使うときは、対応する頂点を同じ順に並べます。", "三平方の定理では直角の向かいが斜辺です。高さは底辺や底面に垂直に測ります。"],
  data:["割合の基準とデータの位置", "割合を求めるときは、どこまでが全体かを決めます。", "中央値や四分位数は、値を小さい順に並べて位置を読み取ります。"],
 };
-export function finish(chapter:string,slug:string,banks:Bank[],sections:string[]){
- const selection=Object.fromEntries(banks.flatMap(b=>b.skills.map(s=>[b.lesson.slug+"-"+s.id,s.items.map((_,i)=>i+1).filter(i=>i>=2)])));
- const c=chapterCheck(chapter,"jr-"+slug+"-check",banks,sections,selection);c.lesson.subject="中学数学";
+// A new chapter question and retry stay in the original family and slots.
+// When a lead example changes, its guided question and repair change together.
+type ChapterCase = {
+ lesson:string; skill:string; practice:Q; review:Q;
+ example?:{title:string;sample:Q;guided:Q};
+};
+function chapterVersion(bank:Bank,changes:ChapterCase[]){
+ const l=bank.lesson;
+ const change=changes.find(v=>v.example && l.slug==="jr-"+v.lesson);
+ const example=change?.example;
+ if(!change||!example)return bank;
+ const skills=bank.skills.map(s=>{
+  if(s.id!==change.skill)return s;
+  const items=[...s.items];
+  items[0]=example.guided;
+  return {...s,title:example.title,sample:example.sample,items};
+ });
+ return J(l.chapter,l.slug.slice(3),l.title,l.description,l.introduction,l.rule,skills,l.section!);
+}
+
+export function finish(chapter:string,slug:string,banks:Bank[],sections:string[],changes:ChapterCase[]){
+ const chapterBanks=banks.map(bank=>chapterVersion(bank,changes));
+ const selection=Object.fromEntries(chapterBanks.flatMap(b=>b.skills.map(s=>[b.lesson.slug+"-"+s.id,s.items.map((_,i)=>i+1).filter(i=>i>=2)])));
+ const transfer=Object.fromEntries(changes.map(v=>["jr-"+v.lesson+"-"+v.skill,{...v.practice,review:v.review}]));
+ const c=chapterCheck(chapter,"jr-"+slug+"-check",chapterBanks,sections,selection,transfer);c.lesson.subject="中学数学";
+ const lead=changes.find(v=>v.example)?.skill;
+ if(lead)c.lesson.examples.sort((a,b)=>Number(b.id===lead)-Number(a.id===lead));
  const [heading,decision,check]=chapterDecisions[slug];
  Object.assign(c.lesson,{basicsTitle:heading,description:heading,introduction:[decision],rule:check});
- return {lessons:[...banks.map(b=>b.lesson),c.lesson],exercises:[...banks.flatMap(b=>b.exercises),...c.exercises]};
+ // Each group starts with one question per family before revisiting the same skill.
+ const rounds=new Map<string,number>();
+ const practice=c.exercises.filter(e=>e.stage==="practice").map(e=>{
+  const round=rounds.get(e.family)??0;
+  rounds.set(e.family,round+1);
+  return {e,round:round===0&&transfer[e.family]?-1:round};
+ }).sort((a,b)=>a.round-b.round).map(item=>item.e);
+ for(const group of c.lesson.practiceGroups!){
+  const ids=new Set(group.exerciseIds);
+  group.exerciseIds=practice.filter(e=>ids.has(e.id)).map(e=>e.id);
+ }
+ const rest=c.exercises.filter(e=>e.stage!=="practice");
+ return {lessons:[...banks.map(b=>b.lesson),c.lesson],exercises:[...banks.flatMap(b=>b.exercises),...practice,...rest]};
 }

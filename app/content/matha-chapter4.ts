@@ -7,7 +7,7 @@ const sections=["基本の作図","空間の位置関係","空間の角・距離
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("作図と空間図形","ma-"+slug,title,description,intro,rule,skills,geoPrep,section);
 const direction=["水平","右上がり","右下がり","鉛直","短く水平","長く水平","急な右上がり","緩やかな右上がり","緩やかな右下がり"];
 const positions=["右","左","上","下","右上","左上","右下","左下","右の離れた位置"];
-const cons=(kind:s.Construction)=>direction.map((d,i)=>s.construct(kind,i+2,kind==="bisect-angle"?["鋭角","直角","鈍角","右に開く鋭角","左に開く鋭角","上に開く鈍角","下に開く鈍角","大きく開いた鋭角","小さく開いた鋭角"][i]:kind.startsWith("tangent")?(kind==="tangent-point"&&i===8?"右上寄り":positions[i]):d));
+const cons=(kind:s.Construction)=>direction.map((d,i)=>s.construct(kind,i+2,kind==="bisect-angle"?["鋭角","直角","鈍角","右に開く鋭角","左に開く鋭角","上に開く鈍角","下に開く鈍角","大きく開いた鋭角","小さく開いた鋭角"][i]:kind.startsWith("tangent")?(kind==="tangent-point"&&i===8?"右上寄り":positions[i]):d,kind==="ratio"&&i===0?3:2));
 export const mathASpaceTopics=[
  T("construction-bisectors","垂直二等分線と角の二等分線","等しい半径の円弧を使って、線分や角を二等分します。",[
  "目盛りを使わない定規は二点を結ぶ直線を引くため、コンパスは中心から同じ距離の点を取るために使います。測って半分の印を付ける操作とは区別します。",
@@ -116,6 +116,10 @@ const check=chapterCheck("作図と空間図形","ma-space-construction-check",m
  "ma-space-lines-planes-line-plane":[1,3,5,6,7,8],
  "ma-space-lines-edge-position":[1,2,3,4,7,8],
  "ma-space-lines-diagonal-position":[1,2,3,4,7,8]
+},{
+ "ma-construction-division-construct-ratio":{...s.checkPartition(2,5,false),review:s.checkPartition(3,4,true)},
+ "ma-space-lines-edge-position":{...s.checkParallelEdges(true),review:s.checkParallelEdges(false)},
+ "ma-solid-sections-corner-section":{...s.sectionPerimeter(6),review:s.sectionPerimeter(4)}
 });
 export const mathAChapter4Lessons=[...mathASpaceTopics.map(b=>b.lesson),{
  ...check.lesson,

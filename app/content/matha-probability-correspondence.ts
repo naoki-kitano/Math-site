@@ -18,9 +18,9 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
  ]},
  'ma-probability-complement':{title:'「少なくとも一回」の反対を除く',goal:'余事象を全体と対応させます。',check:'',steps:[
   {label:'確率の範囲',text:'必ず起こる事象の確率は1、起こり得ない事象の確率は0です。',formulas:[m`0\leqq P(A)\leqq1`]},
-  {label:'全体を決める',text:'公平な硬貨を独立に三回投げると、八つの列は等確率です。',formulas:[],diagram:picture('complement',0)},
-  {label:'起こらない場合を除く',text:m`「少なくとも一回表」から外れるのは、三回とも裏の一列だけです。`,formulas:[],diagram:picture('complement',1)},
-  {label:'残る確率',text:'求める事象とその余事象は重ならず、合わせると全体になります。',formulas:[m`P(\text{少なくとも一回表})`,m`=1-P(\text{全部裏})=1-\frac18=\frac78`]}
+  {label:'全体を決める',text:'公平な硬貨を $2$ 回投げます。初めにどちらが出ても次は表と裏が等確率なので、$4$ 列は等確率です。',formulas:[],diagram:picture('complement',0)},
+  {label:'起こらない場合を除く',text:m`「少なくとも一回表」から外れるのは、裏裏の一列だけです。`,formulas:[],diagram:picture('complement',1)},
+  {label:'残る確率',text:'求める事象とその余事象は重ならず、合わせると全体になります。',formulas:[m`P(\text{少なくとも一回表})`,m`=1-P(\text{全部裏})=1-\frac14=\frac34`]}
  ]},
  'ma-probability-union':{title:'二度数えた共通部分を、一度戻す',goal:'和事象の式と重複を対応させます。',check:m`$1$～$12$ のカードを等確率で一枚選びます。`,steps:[
   {label:'一方を数える',text:m`事象 $A$ は $2$ の倍数。該当するカードは六枚です。`,formulas:[],diagram:picture('union',0)},
@@ -38,9 +38,9 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'戻さない',text:'赤を一個引いて戻さないと、赤も全体も一個ずつ減ります。',formulas:[m`P_{\text{最初が赤}}(\text{次が赤})=\frac24`],diagram:picture('replacement',1)},
   {label:'戻す',text:m`戻した袋は赤 $3$ 個、全体 $5$ 個。二回目も赤の確率は $\frac35$ です。`,formulas:[m`\text{戻す場合：}\frac35`],diagram:picture('replacement',2)}
  ]},
- 'ma-independent-trials':{title:'二つの条件を、別々の軸で絞る',goal:'独立な試行の積を組の数で確かめます。',check:'独立な公平な二つのさいころを投げます。',steps:[
-  {label:'第一の条件',text:m`一つ目が $4,5,6$ のどの行にも、二つ目の目は六つずつ並びます。`,formulas:[],diagram:picture('independent',0)},
-  {label:'第二の条件',text:m`第二の目が $3$ の倍数になる列を選びます。両方に合うのは六マスです。`,formulas:[],diagram:picture('independent',1)},
+ 'ma-independent-trials':{title:'二つの条件を、別々の軸で絞る',goal:'独立な試行の積を組の数で確かめます。',check:'公平なさいころを独立に $2$ 回投げます。',steps:[
+  {label:'第一の条件',text:m`各マスの確率は $\frac1{36}$。$1$ 回目の目が $4$ 以上の $3$ 行を選びます。`,formulas:[],diagram:picture('independent',0)},
+  {label:'第二の条件',text:m`$2$ 回目の目が $3$ の倍数の $2$ 列と重なるのは、$3\times2=6$ マスです。`,formulas:[],diagram:picture('independent',1)},
   {label:'個数の積と確率の積',text:'第一の結果で第二の確率が変わらないため、二つの割合を掛けられます。',formulas:[m`\frac{3\times2}{6\times6}=\frac36\times\frac26=\frac16`]}
  ]},
  'ma-repeated-trials':{title:'一列の確率と、成功位置の数',goal:'反復試行の公式の二つの役割を分けます。',check:m`各回は独立で成功確率が一定。一般式では $0<p<1$、$n$ は正の整数、$k$ は $0\leqq k\leqq n$ を満たす整数です。`,steps:[

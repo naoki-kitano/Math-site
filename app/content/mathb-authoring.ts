@@ -1,3 +1,4 @@
+import {worked} from "./mathb-worked";
 import {topic,chapterCheck,type Bank,type Q,type Skill,m,q,skill,f,range,comb} from "./matha-authoring";
 export {m,q,f,range,comb};
 export type {Q,Skill,Bank};
@@ -51,8 +52,18 @@ const reviewDecisions = {
   rule: "同じモデルで繰り返しても、実際の集団を代表するデータが得られるとは限りません。",
  },
 };
-export function finish(chapter:string,slug:keyof typeof reviewDecisions,banks:Bank[],sections:string[],selection:Record<string,number[]>={}){
- const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,selection);const focus=reviewDecisions[slug];
+type Decision = {prompt:string; hint:string; answer:string|string[]};
+type ChapterChallenges = Record<string, Decision & {review:Decision}>;
+function decision({prompt,hint,answer}:Decision) {
+ const parts=Array.isArray(answer)?answer:[answer], solution=parts.join(" ");
+ return worked(q(prompt,solution,hint,solution),...parts);
+}
+export function finish(chapter:string,slug:keyof typeof reviewDecisions,banks:Bank[],sections:string[],challenges:ChapterChallenges,selection:Record<string,number[]>={}){
+ const transfer=Object.fromEntries(Object.entries(challenges).map(([family,challenge])=>[
+  family,{...decision(challenge),review:decision(challenge.review)},
+ ]));
+ const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,selection,transfer);
+ const focus=reviewDecisions[slug];
  Object.assign(check.lesson,{subject:"数学B",description:focus.description,basicsTitle:focus.title,introduction:[focus.text],rule:focus.rule});
  return {lessons:[...banks.map(b=>b.lesson),check.lesson],exercises:[...banks.flatMap(b=>b.exercises),...check.exercises]};
 }

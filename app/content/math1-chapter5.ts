@@ -1,3 +1,4 @@
+import {addMathOneCheck} from "./math1-chapter-decisions";
 import {dataDistributionTopics} from "./math1-data-distributions";
 import {dataSpreadTopics} from "./math1-data-spread";
 import {dataRelationshipTopics} from "./math1-data-relationships";
@@ -61,8 +62,7 @@ math1Chapter5Topics.forEach(({lesson,exercises},i)=>{
   supplements.push({...repair,id:checkFamily,title:lesson.title+"："+repair.title});
   selected.forEach((e,n)=>{
    const id=`${slug}-${checkFamily}-${n+1}-v1`;
-   math1DataCheckExercises.push({...e,id,lesson:slug,stage:"practice",family:checkFamily,repair:checkFamily});
-   groups[groupOf(i)].exerciseIds.push(id);
+   addMathOneCheck(math1DataCheckExercises,groups[groupOf(i)],{...e,id,lesson:slug,stage:"practice",family:checkFamily,repair:checkFamily});
   });
  }
 });

@@ -12,7 +12,10 @@ export function Math1TrigPlane({title,points,edges,right=[],circle,note}:Math1Tr
  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),scale=Math.min(222/(xmax-xmin||1),154/(ymax-ymin||1)),cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;
  const xy=(p:{x:number;y:number})=>({x:round(160+(p.x-cx)*scale),y:round(118-(p.y-cy)*scale)}),ps=points.map(xy);
  const label=(x:number,y:number,tex:string,color=ink)=> <foreignObject x={round(x-45)} y={round(y-18)} width="90" height="36"><div className="math1-trig-label" style={{color}}><Formula tex={tex}/></div></foreignObject>;
- return <figure className="math1-trig-figure"><svg viewBox="0 0 320 240" role="img" aria-label={title}><title>{title}</title>
+ // Leave room for labels on both sides of the figure. Shallow triangles
+ // can use their natural height without shrinking the text.
+ const halfHeight=circle?120:Math.min(120,Math.ceil((ymax-ymin)*scale/2)+46);
+ return <figure className="math1-trig-figure"><svg viewBox={`0 ${120-halfHeight} 320 ${halfHeight*2}`} role="img" aria-label={title}><title>{title}</title>
  {circle&&(circle.half?<path d={`M ${xy({x:circle.x-circle.r,y:circle.y}).x} ${xy(circle).y} A ${round(circle.r*scale)} ${round(circle.r*scale)} 0 0 1 ${xy({x:circle.x+circle.r,y:circle.y}).x} ${xy(circle).y}`} fill="none" stroke="#a2b6c7" strokeWidth="1.7"/>:<circle cx={xy(circle).x} cy={xy(circle).y} r={round(circle.r*scale)} fill="none" stroke="#a2b6c7" strokeWidth="1.7"/>)}
  {edges.map((e,i)=>{const a=ps[e.a],b=ps[e.b],dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy)||1;return <g key={i}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={e.color||ink} strokeWidth={e.color?2.8:1.8} strokeDasharray={e.dash?'5 4':undefined}/>{e.label&&label((a.x+b.x)/2+(e.dx??dy/n*17),(a.y+b.y)/2+(e.dy??-dx/n*17),e.label,e.color)}</g>})}
  {right.map(([i,j,k],n)=>{const a=ps[i],o=ps[j],b=ps[k],l=Math.hypot(a.x-o.x,a.y-o.y),r=Math.hypot(b.x-o.x,b.y-o.y),u={x:(a.x-o.x)/l*8,y:(a.y-o.y)/l*8},v={x:(b.x-o.x)/r*8,y:(b.y-o.y)/r*8};return <polyline key={n} points={`${round(o.x+u.x)},${round(o.y+u.y)} ${round(o.x+u.x+v.x)},${round(o.y+u.y+v.y)} ${round(o.x+v.x)},${round(o.y+v.y)}`} fill="none" stroke={ink} strokeWidth="1.2"/>})}

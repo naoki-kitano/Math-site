@@ -79,7 +79,11 @@ try{
   // Going back must restore a completed unknown response, not a blank yet "passed" card.
   await current().getByRole('button',{name:'← ひとつ前の確認へ',exact:true}).click();
   assert.equal(await current().getAttribute('data-check-id'),'expand');
-  assert.equal(await current().locator('.option:disabled').count(),3);
+  // Only the correct option remains on an unanswered card. A restored
+  // parent must still be locked, unselected and marked for further work.
+  assert.equal(await current().locator('.option').count(),1);
+  assert.equal(await current().locator('.option.correct-option:disabled[aria-pressed="false"]').count(),1);
+  assert.equal(await current().locator('.option[aria-pressed="true"]').count(),0);
   assert.equal(await current().getByText('ここから確かめよう',{exact:true}).count(),1);
   await current().getByRole('button',{name:'先に必要なところを確かめる',exact:true}).click();
   await answer(null);await inspect();
@@ -116,7 +120,12 @@ try{
 
   await go(url('m3-sequence-radical-limit')+'?exercise='+variant+'&reviewOf='+origin+'#return-question');
   await question().getByRole('button',{name:'復習するところを探す',exact:true}).click();
-  await current().locator('.option').nth(0).click();await answer(null);
+  const selected=current().locator('.option').nth(0);
+  await selected.click();
+  assert.equal(await selected.getAttribute('aria-pressed'),'true');
+  await selected.click();  // Deselect to reveal the solution without submitting.
+  assert.equal(await selected.getAttribute('aria-pressed'),'false');
+  await answer(null);
   assert.equal(await current().getByText('この確認はできました',{exact:true}).count(),0);
   await current().locator('.review-recommendation a').click();await page.waitForLoadState('domcontentloaded');
   assert.match(page.url(),/m1-rationalizing/);

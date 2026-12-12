@@ -292,19 +292,17 @@ export function FactorBeads({ time }: { time: number }) {
           </g>
         );
       })}
-      <g opacity={1 - join}>
-        <Label x={60} y={45} tex="x^2" /><Label x={212} y={45} tex="x^3" />
-      </g>
-      {join > 0 && (
-        <g opacity={join}>
-          <path
-            d="M40 102q0 6 7 6h102q8 0 10 6q2-6 10-6h102q7 0 7-6"
-            stroke={teal}
-            strokeWidth="1.5"
-          />
-          <Label x={159} y={134} tex="x^5" />
-        </g>
-      )}
+      {join<1&&<>
+        <Label x={(beadX(0)+beadX(1))/2} y={45} tex="x^2"/>
+        <Label x={beadX(3)} y={45} tex="x^3"/>
+      </>}
+      {join>0&&<path
+        d="M40 102q0 6 7 6h102q8 0 10 6q2-6 10-6h102q7 0 7-6"
+        stroke={teal}
+        opacity={join}
+        strokeWidth="1.5"
+      />}
+      {join===1&&<Label x={159} y={134} tex="x^5"/>}
     </Canvas>
   );
 }
@@ -329,14 +327,12 @@ export function ProductArea({ time }: { time: number }) {
         fill={paleTeal}
         strokeWidth="2"
       />
-      <g opacity={1 - vertical}><Label x={157.5} y={146} tex="x+2" w={60} /></g>
-      <g opacity={vertical}>
+      {vertical<1?<Label x={157.5} y={146} tex="x+2" w={60} />:<>
         <Label x={130.5} y={146} tex="x" /><Label x={198} y={146} tex="2" />
-      </g>
-      <g opacity={1 - horizontal}><Label x={59} y={73} tex="x+1" w={55} /></g>
-      <g opacity={horizontal}>
+      </>}
+      {horizontal<1?<Label x={59} y={73} tex="x+1" w={55} />:<>
         <Label x={72} y={59.5} tex="x" /><Label x={72} y={113.5} tex="1" />
-      </g>
+      </>}
       <Segment
         x1={splitX}
         x2={splitX}

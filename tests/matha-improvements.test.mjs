@@ -128,3 +128,180 @@ test('the second probability-tree example and its diagram use three red and two 
  const guided=example.guidedIds.map(id=>exercises.find(question=>question.id===id));
  assert.ok(guided.every(question=>question?.family==='tree-union'));
 });
+
+const related=family=>exercises.filter(q=>q.lesson.startsWith('ma-')&&(q.family===family||q.family.endsWith('-'+family)));
+const example=(slug,id)=>mathA.find(l=>l.slug===slug).examples.find(e=>e.id===id);
+
+test('counting hints name the objects and constraints in the actual problem, including chapter copies',()=>{
+ const digits=[...related('list-digits'),...related('even-digits')];
+ assert.equal(digits.length,24);
+ for(const q of digits){
+  const cards=q.prompt.match(/数字 \$([\d,]+)\$/)[1].split(',').map(Number);
+  assert.equal(q.hints[0].includes('$0$'),cards.includes(0),q.id);
+  assert.ok(q.steps[0].text.includes(`残りは $${cards.length-1}$ 枚`),q.id);
+ }
+ const listing=example('ma-listing','list-digits');
+ assert.doesNotMatch(listing.steps[0].text,/0/);
+ const books=related('arrange-method');
+ assert.equal(books.length,12);
+ for(const q of books){
+  assert.doesNotMatch(q.hints[0],/発表|人/,q.id);
+  assert.match(q.hints[0],/冊.*減/,q.id);
+  const [,n,k]=q.prompt.match(/本 \$(\d+)\$ 冊から \$(\d+)\$ 冊/);
+  const total=Array.from({length:+k},(_,i)=>n-i).reduce((a,b)=>a*b,1);
+  assert.ok(q.answer.includes(String(total)),q.id);
+ }
+ for(const x of [example('ma-count-complement','nonadjacent'),...related('nonadjacent')]){
+  assert.match(x.steps[0].text,/全体.*隣り合う.*引/,x.id);
+ }
+});
+
+test('the warm-up repairs cover the actual math A entry questions and compare boundary cases',async()=>{
+ const {warmupRepairsA}=await loadContent('warmup-repairs-a');
+ const visible=mathA.flatMap(l=>l.warmupIds??exercises.filter(q=>q.lesson===l.slug&&q.stage==='ready').map(q=>q.id));
+ assert.deepEqual(Object.keys(warmupRepairsA).sort(),visible.sort());
+ for(const id of visible){
+  const card=warmupRepairsA[id];
+  assert.notEqual(card.check,exerciseById[id].prompt,id);
+  assert.ok(card.title&&card.text&&card.check&&card.answer,id);
+ }
+ const boundary=exerciseById['ma-probability-check-ready-2-v1'];
+ const reasoning=boundary.steps.map(s=>s.text).join('');
+ assert.match(reasoning,/0,1,2.*\$0\$ 以上/);
+ for(const pair of ['裏裏','裏表','表裏','表表'])assert.equal(reasoning.split(pair).length,2);
+ const repair=warmupRepairsA[boundary.id];
+ assert.match(repair.text,/裏裏、裏表、表裏、表表.*0,1,1,2/);
+ assert.match(repair.check,/ちょうど \$0\$ 回.*少なくとも \$0\$ 回/);
+ assert.match(exerciseById['ma-terminating-recurring-division-prep-1-v1'].answer,/0,1,2,3/);
+});
+
+test('ordered pairs and the all-tails complement are explained before using independence terminology',async()=>{
+ for(const q of [example('ma-equally-likely','sum-weight'),...related('sum-weight')]){
+  assert.match(q.prompt,/影響しません/,q.id);
+  assert.match(q.steps[0].text,/赤がどの目でも白.*等確率/,q.id);
+ }
+ const coin=example('ma-probability-complement','no-heads');
+ assert.match(coin.prompt,/\$2\$ 回/);
+ assert.match(coin.steps[0].text,/表表、表裏、裏表、裏裏/);
+ assert.ok(coin.steps.at(-1).tex.endsWith(String.raw`\frac{3}{4}`));
+ const {countingOperations}=await loadDisplay('../content/operations-a-counting');
+ const scene=countingOperations['ma-independent-trials'];
+ const rows=renderToStaticMarkup(scene.draw(1)).replace(/<g opacity="0">.*?<\/g>/g,'');
+ const labels=[...rows.matchAll(/data-tex="(\d+)"/g)].map(m=>Number(m[1]));
+ assert.deepEqual(labels,[1,2,3,4,5,6,2,4,6],'the first condition filters rows and leaves every column');
+});
+
+test('the triangle condition and the order of exterior points agree with all configurations',()=>{
+ const triangle=[example('ma-triangle-sides-angles','triangle-existence'),...related('triangle-existence')];
+ for(const q of triangle){
+  const [,a,b,c]=q.prompt.match(/長さ \$(\d+),(\d+),(\d+)\$/).map(Number);
+  const test=a+b-c;
+  const comparison=test===0?'=':test>0?'>':'<';
+  assert.ok(q.steps[1].text.includes(`${a}+${b}${comparison}${c}`),q.id);
+  assert.equal(q.steps[1].text.includes('作れます'),test>0,q.id);
+  if(test===0)assert.match(q.steps[1].text,/一直線/);
+ }
+ for(const q of related('outer-ratio')){
+  const [,side,a,b]=q.prompt.match(/\$([AB])\$ 側.*AF:FB=(\d+):(\d+)/);
+  assert.equal(q.answer.startsWith('あり得ます'),side==='B'?+a>+b:+a<+b,q.id);
+ }
+ for(const q of [...related('corner-section'),...related('parallel-section')]){
+  assert.doesNotMatch(q.prompt,/延長/,q.id);
+  assert.match(q.prompt,/ABCD.*EFGH.*AE,BF,CG,DH/,q.id);
+ }
+});
+
+test('the same two circles are used for both tangent lengths, through diagram and examples',async()=>{
+ const {geometryFigure}=await loadContent('matha-geometry-figures');
+ const {geometryStructureData}=await loadDisplay('MathAGeometryStructure');
+ const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+ for(const [i,expected] of [Math.sqrt(21),3].entries()){
+  const {points}=geometryFigure('ma-common-tangents',i);
+  const {O,P,T,U,H}=geometryStructureData('ma-geometry-common',i?3:2).points;
+  assert.deepEqual({O,P,T,U},points);
+  assert.ok(Math.abs(dist(O,T)-3)<1e-9&&Math.abs(dist(P,U)-1)<1e-9);
+  assert.equal(dist(O,P),5);
+  assert.ok(Math.abs(dist(O,H)-(i?4:2))<1e-9);
+  assert.ok(Math.abs(dist(T,U)-expected)<1e-9&&Math.abs(dist(H,P)-expected)<1e-9);
+  const q=example('ma-common-tangents',i?'internal-common':'external-common');
+  assert.match(q.prompt,/\$3,1\$.*\$5\$/);
+  assert.ok(q.steps.at(-1).text.endsWith(i?'=3$。':String.raw`=\sqrt{21}$。`));
+ }
+});
+
+test('each integer answer is complete, including when the lower bound is not an attainable minimum',()=>{
+ const all=[...related('nonnegative-solutions'),...related('positive-solutions')];
+ assert.equal(all.length,24);
+ let strict=0;
+ for(const q of all){
+  const c=Number(q.prompt.match(/2x\+3y=(\d+)/)[1]);
+  const lower=q.prompt.includes('非負整数')?0:1;
+  const expected=[];
+  for(let y=lower;y<=c;y++)for(let x=lower;x<=c;x++)if(2*x+3*y===c)expected.push([x,y]);
+  const found=[...q.answer.matchAll(/\((\d+),(\d+)\)/g)].map(m=>[Number(m[1]),Number(m[2])]);
+  assert.deepEqual(found,expected,q.id);
+  assert.doesNotMatch(q.hints[0],/最小値/,q.id);
+  assert.ok(q.hints[0].includes(String.raw`x\geqq ${lower}`),q.id);
+  assert.equal(q.steps[0].tex,String.raw`${lower}\leqq y\leqq${Math.floor((c-2*lower)/3)}`);
+  if(expected.every(([x])=>x>lower))strict++;
+ }
+ assert.ok(strict>0);
+ const help=mathA.find(l=>l.slug==='ma-prime-factorization').supplements.find(s=>s.id==='divisor-count');
+ assert.match(help.text,/36,18,9.*9=3\\times3/);
+ assert.match(help.answer,/30,15.*15=3\\times5/);
+});
+
+test('the moving Ceva drawing agrees with all three area ratios, including between stops',async()=>{
+ const {geometryOperations}=await loadDisplay('../content/operations-a-geometry');
+ const scene=geometryOperations['ma-ceva'];
+ const det=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const area=(a,b,c)=>Math.abs(det(a,b,c))/2;
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} != ${expected}`);
+ for(let tick=0;tick<=20;tick++){
+  const t=3+tick/20;
+  const html=renderToStaticMarkup(scene.draw(t));
+  const [a,b,c]=html.match(/<polygon points="([^"]+)" fill="none"/)[1].split(' ').map(pair=>pair.split(',').map(Number));
+  const [d,p,e,f]=[...html.matchAll(/<circle cx="([^"]+)" cy="([^"]+)"/g)].map(m=>[+m[1],+m[2]]);
+  for(const [vertex,foot] of [[a,d],[b,e],[c,f]])near(det(vertex,p,foot),0);
+  const X=area(p,a,b),Y=area(p,c,a),Z=area(p,b,c);
+  near(area(a,b,d)-area(p,b,d),X);
+  near(area(a,c,d)-area(p,c,d),Y);
+  near(dist(b,d)/dist(d,c),X/Y);
+  near(dist(c,e)/dist(e,a),Z/X);
+  near(dist(a,f)/dist(f,b),Y/Z);
+  near(X+Y+Z,area(a,b,c));
+  if(t===3){
+   near(X/Y,2/3);near(Z/X,3/4);near(Y/Z,2);
+  }
+  const strokes=[...html.matchAll(/<line x1="[^"]+" y1="([^"]+)"/g)].filter(m=>Number(m[1])>174);
+  if(t===3||t===4)assert.equal(strokes.length,t===4?6:0);
+  assert.equal(html.includes('data-tex="=1"'),t===4);
+ }
+});
+
+test('the new chapter decisions have distinct practice and review wording while preserving their families',()=>{
+ const list=[];
+ for(const lesson of mathA.filter(l=>l.practiceGroups)){
+  const practice=exercises.filter(q=>q.lesson===lesson.slug&&q.stage==="practice");
+  for(const group of lesson.practiceGroups){
+   const items=practice.filter(q=>group.exerciseIds.includes(q.id));
+   assert.deepEqual(items.map(q=>q.id),group.exerciseIds);
+   assert.notEqual(items[0].family,items[1].family,group.title);
+   list.push([lesson.slug,items[0].family]);
+  }
+ }
+ assert.equal(list.length,18);
+ for(const [slug,family] of list){
+  const copies=exercises.filter(q=>q.lesson===slug&&q.family===family);
+  const first=copies.find(q=>q.stage==='practice'),review=copies.find(q=>q.stage==='review');
+  assert.ok(first&&review,family);
+  assert.notEqual(first.prompt,review.prompt);
+  assert.notEqual(first.answer,review.answer);
+  for(const q of [first,review]){
+   assert.equal(q.repair,family);
+   assert.equal(q.kind,'paper');
+   assert.ok(!exercises.some(other=>other.lesson!==slug&&other.prompt===q.prompt),q.id);
+  }
+ }
+});

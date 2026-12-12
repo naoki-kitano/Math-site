@@ -1,15 +1,19 @@
-import {logicTopic,m,math,w} from "./math1-logic-authoring";
+import {logicTopic,logicPreparation,compare,m,math,w} from "./math1-logic-authoring";
 import type {Worked} from "./math1-topic";
 export const boundaryNegations=[
  ["x>2",m`x\le2`,"等しくなる場合も、元の条件を満たさない側に入ります。"],
  [m`x\ge-1`,"x<-1","等号は元の条件に含まれるので、否定には含めません。"],
- ["x<3",m`x\ge3`,"境界の三も元の条件を満たしません。"],
- [m`x\le0`,"x>0","ゼロは元の条件を満たすので除きます。"],
+ ["x<3",m`x\ge3`,"境界の $3$ も元の条件を満たしません。"],
+ [m`x\le0`,"x>0","$0$ は元の条件を満たすので除きます。"],
  ["x=4",m`x\ne4`,"等しくない実数をすべて含めます。"],
  [m`x\ne-2`,"x=-2","等しくないという条件を満たさないのは、等しい場合です。"],
- ["x>0",m`x\le0`,"負の数だけでなく、ゼロも入れます。"],
+ ["x>0",m`x\le0`,"負の数だけでなく、$0$ も入れます。"],
 ];
-const negateBoundary=(c:string[]):Worked=>w(m`$x$ を実数とする。条件 ${math(c[0])} の否定を書きなさい。`,math(c[1])+"。",c[2],c[2]);
+const negateBoundary=(c:string[]):Worked=>w(m`$x$ を実数とする。条件 ${math(c[0])} の否定を書きなさい。`,math(c[1])+"。",
+ c[0].includes("=")||c[0].includes("\\ne")
+   ?"数直線で、指定された値とそれ以外に分けます。元の条件が成り立たないのはどちらですか。"
+   :"数直線で境目の左右を調べます。境目の値も元の不等式に代入してみましょう。",
+ c[2]);
 export const compoundNegations=[
  {p:"x>0",q:"y>0",np:m`x\le0`,nq:m`y\le0`,and:true},
  {p:"x=0",q:"y=0",np:m`x\ne0`,nq:m`y\ne0`,and:true},
@@ -46,7 +50,7 @@ export const negation=logicTopic("m1-condition-negation","条件の否定","あ�
  {id:"boundary",title:"等号を含む側を確かめる",why:"元の条件を満たさない値を漏れなく集めます。",sample:negateBoundary(boundaryNegations[0]),items:boundaryNegations.slice(1).map(negateBoundary)},
  {id:"compound",title:"かつ・またはの否定",why:"各条件を否定するだけでなく、結び方も変わります。",sample:negateCompound(compoundNegations[0]),items:compoundNegations.slice(1).map(negateCompound)},
  {id:"quantifier",title:"すべて・あるの否定",why:"全体の主張を否定するときは、存在の言葉と条件を一緒に変えます。",sample:negateQuantifier(quantifiedNegations[0]),items:quantifiedNegations.slice(1).map(negateQuantifier)},
-]);
+],[{...logicPreparation[0],items:[compare(4,4),compare(5,5),compare(4,3)]},logicPreparation[1]]);
 
 export const transformations=[
  {p:"x=2",q:"x^2=4",np:m`x\ne2`,nq:m`x^2\ne4`},

@@ -1,3 +1,4 @@
+import {addMathOneCheck} from "./math1-chapter-decisions";
 import {math1Chapter1Drafts as drafts} from "./math1-chapter1";
 import type {Exercise,Lesson} from "./lessons";
 import {math1CheckSelection,math1SharedCheckSelection} from "./math1-check-selection";
@@ -31,8 +32,7 @@ drafts.forEach(({lesson,exercises},i)=>{
       const e=candidates.find(q=>q.id===`${lesson.slug}-${source}-v1`);
       if(!e)throw new Error(`Invalid chapter source: ${lesson.slug}/${source}`);
       const id=`${slug}-${stage}-${key}${n>1?`-form-${n}`:""}-v1`;
-      math1CheckExercises.push({...e,id,lesson:slug,family:key,repair:key,stage:stage as Exercise["stage"]});
-      if(stage==="practice")groups[sectionAt(i)].exerciseIds.push(id);
+      addMathOneCheck(math1CheckExercises,groups[sectionAt(i)],{...e,id,lesson:slug,family:key,repair:key,stage});
     }
     const original=lesson.supplements.find(s=>s.id===candidates[0].repair);
     if(!original)throw new Error(`Missing repair: ${key}`);

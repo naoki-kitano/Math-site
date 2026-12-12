@@ -1,4 +1,4 @@
-import {checksFor,reviewChecks,type ReviewCheck} from "./review-checks";
+import {reviewChecks,type ReviewCheck} from "./review-checks";
 const m=String.raw;
 export type PrerequisiteCheck=ReviewCheck&{
  repair:string;
@@ -25,6 +25,21 @@ const legacy:Record<string,[string,string[]]>={
  exponent:["reciprocal",["power","fraction-divide"]],square:["integer-completion",["square-expand"]]
 };
 export const prerequisiteChecks:PrerequisiteCheck[]=[
+ p("common-letter","共通する文字でくくる","jr-factorization","letter-factor",["expand"],
+  "$x^2-5x$ を $x$ でくくると、どれですか。",["$x(x-5)$","$x(x-5x)$","$x(x+5)$"],0,
+  m`$x^2=x\cdot x$、$5x=x\cdot5$ なので、$x$ を一つずつ取り出すと $x(x-5)$ です。`),
+ p("congruent-order","合同な三角形の頂点の順","jr-congruence","vertex-order",[],
+  m`$\triangle ABC\equiv\triangle EDF$ で、頂点 $B$ と対応するのはどの頂点ですか。`,
+  ["$E$","$D$","$F$"],1,"合同の式では同じ順に頂点を書きます。$B$ は二番目なので、対応するのは $D$ です。"),
+ p("divide-ratio","比の合計で分ける","jr-ratio-percent","ratio",["ratio"],
+  "$12$ を $1:2$ の比で分けると、小さい方はいくつですか。",["$4$","$6$","$8$"],0,
+  m`全部で $1+2=3$ 等分。小さい方はその一つ分なので $12\div3=4$ です。`),
+ p("coordinate-change","横と縦の変化","point-distance","differences",["coordinates","sign"],
+  "$A(-1,3)$ から $B(3,1)$ への変化を、横、縦の順に表すとどれですか。",["$(2,4)$","$(4,-2)$","$(-4,2)$"],1,
+  "終点から始点を引きます。横は $3-(-1)=4$、縦は $1-3=-2$ です。"),
+ p("cosine-sign","横座標と余弦の符号","m1-trig-coordinates","cosine-sign",["coordinates"],
+  m`$90^\circ<\theta<180^\circ$ のとき、$\cos\theta$ の符号は？`,["正","負","常に $0$"],1,
+  m`半円上の点は縦軸より左にあります。横座標が負で半径は正なので、$\cos\theta$ は負です。`),
  ...reviewChecks.map(c=>({...c,repair:legacy[c.id][0],requires:legacy[c.id][1]})),
  p("signed-product","掛け算の符号","jr-signed-product","multiply",[],
   "$(-2)\\times(-3)$ はどれですか。",["$-6$","$6$","$-5$"],1,"負の数どうしの積は正です。大きさは $2\\times3=6$ なので $6$。"),
@@ -185,7 +200,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
 ];
 // Where the destination has only broader exercises, use its focused worked check instead
 // of presenting a different operation as equivalent practice.
-const noBroaderPractice=["signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
+const noBroaderPractice=["common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
 for(const id of noBroaderPractice)prerequisiteChecks.find(c=>c.id===id)!.practice=[];
 const derivative=prerequisiteChecks.find(c=>c.id==="derivative")!;
 derivative.practice=["m3-derivative-meaning-practice-3-v1","m3-derivative-meaning-practice-5-v1","m3-derivative-meaning-practice-6-v1"];
@@ -199,28 +214,107 @@ export function prerequisitesOf(c:PrerequisiteCheck,choice:number|null):Prerequi
  return ids.map(id=>prerequisiteById.get(id)!).filter(Boolean);
 }
 
-// An empty list uses the existing warm-up instead of repeating the lesson task
-// or checking the same prerequisite twice at the entrance.
-const entryChecks:Record<string,string[]>={
- "jr-pythagoras":["root"],
- "m3-telescoping-series":["sigma"],
- "jr-angles":["equation"],
- "m1-substitution":[],
- "m1-like-terms":[],
- "m1-set-operations":[],
- "m1-necessary-sufficient":["counterexample"],
- "m1-function-values":[],
- "m1-graph-points":[],
- "m1-completing-square":[],
- "m1-quadratic-factor-equation":[],
- "ma-probability-count":[],
- "points":[],
- "mb-arithmetic-sum":["arithmetic-term"],
- "mb-geometric-sum":["geometric-term"],
- "m3-rationalizing-limits":[],
- "m3-parts-introduction":["product-derivative","integral"],
+// Entry is opt-in. A new link in the review graph must never put an
+// unannounced test before the lesson. Ids are in the student's actual order.
+export const entryChecks: Readonly<Record<string, readonly string[]>> = {
+  // 中学数学
+  "jr-signed-product": ["sign"],
+  "jr-substitution": ["power"],
+  "jr-like-terms": ["sign"],
+  "jr-monomials": ["power"],
+  "jr-expansion": ["expand"],
+  "jr-simultaneous": ["equation", "substitution"],
+  "jr-formula-quantities": ["equation"],
+  "jr-square-roots": ["power"],
+  "jr-root-calculation": ["root"],
+  "jr-quadratic-equation": ["root", "factor"],
+  "jr-coordinates": ["substitution"],
+  "jr-proportion": ["ratio", "point"],
+  "jr-linear-function": ["point"],
+  "jr-quadratic-function": ["point", "power"],
+  "jr-similarity": ["ratio"],
+  "jr-pythagoras": ["root"],
+  "jr-frequency-quartiles": ["mean", "ratio"],
+  "jr-sampling": ["ratio"],
+  // 数学I
+  "m1-linear-inequalities": ["sign", "equation"],
+  "m1-necessary-sufficient": ["counterexample"],
+  "m1-converse-contrapositive": ["negation"],
+  "m1-completing-square-coefficient": ["expand", "square"],
+  "m1-quadratic-graph": ["square"],
+  "m1-quadratic-formula": ["root", "substitution"],
+  "m1-trig-relations": ["trig", "root"],
+  "m1-sine-law": ["trig"],
+  "m1-data-variance": ["mean", "power"],
+  "m1-standard-deviation": ["mean", "root"],
+  "m1-variance-calculation": ["mean", "power"],
+  "m1-data-transformation": ["substitution", "mean"],
+  // 数学A
+  "ma-independent-trials": ["probability"],
+  "ma-repeated-trials": ["probability"],
+  "ma-conditional-probability": ["ratio", "probability"],
+  "ma-expected-value": ["probability", "mean"],
+  "ma-expected-profit": ["mean", "probability"],
+  "ma-area-ratios": ["ratio"],
+  // 数学II
+  "rational-product": ["factor"],
+  "rational-sum": ["fraction"],
+  "complex-numbers": ["root"],
+  "section-points": ["divide-ratio", "coordinate-change"],
+  "circle-equation": ["distance", "square"],
+  "trig-unit-circle": ["point", "trig"],
+  "trig-identities": ["trig", "root"],
+  "trig-equations": ["trig"],
+  "exponential-equations": ["exponent"],
+  "logarithm-laws": ["log", "exponent"],
+  "logarithmic-equations": ["log", "equation"],
+  // 数学B
+  "mb-sequence-terms": ["substitution"],
+  "mb-arithmetic-sum": ["arithmetic-term"],
+  "mb-geometric": ["power"],
+  "mb-geometric-sum": ["geometric-term"],
+  "mb-sigma": ["substitution"],
+  "mb-partial-fractions": ["fraction", "factor"],
+  "mb-telescoping": ["partial", "sigma"],
+  "mb-expectation": ["probability", "mean"],
+  "mb-variance": ["mean", "power"],
+  "mb-normal-distribution": ["density"],
+  "mb-sample-mean": ["mean"],
+  "mb-binomial-normal": ["density"],
+  "mb-mean-interval": ["standard-error"],
+  "mb-proportion-interval": ["ratio", "root"],
+  // 数学III
+  "m3-function-input": ["substitution"],
+  "m3-geometric-series": ["exponent", "sigma"],
+  "m3-telescoping-series": ["sigma"],
+  "m3-derivative-definition": ["expand"],
+  "m3-product-derivative": ["derivative"],
+  "m3-quotient-derivative": ["derivative"],
+  "m3-chain-rule": ["derivative"],
+  "m3-chain-rule-functions": ["chain"],
+  "m3-second-derivative": ["derivative"],
+  "m3-tangent-at-point": ["derivative", "slope"],
+  "m3-normal-line": ["slope"],
+  "m3-reverse-chain-integrals": ["chain", "integral"],
+  "m3-partial-fractions": ["partial", "integral"],
+  "m3-substitution-integrals": ["chain", "integral"],
+  "m3-parts-introduction": ["product-derivative", "integral"],
+  "m3-definite-substitution": ["substitution", "chain"],
+  // 数学C
+  "mc-vector-components": ["point", "sign"],
+  "mc-vector-sum": ["vector", "sign"],
+  "mc-vector-scalar": ["vector"],
+  "mc-vector-length": ["distance", "radical"],
+  "mc-vector-dot": ["vector", "substitution"],
+  "mc-vector-angle": ["trig", "root"],
+  "mc-space-dot": ["vector", "substitution"],
+  "mc-complex-point": ["point"],
+  "mc-complex-distance": ["distance"],
+  "mc-complex-polar": ["trig", "distance"],
+  "mc-conic-shift": ["square"],
+  "mc-conic-intersection": ["substitution", "zero"],
 };
-export function preparationChecks(slug:string):ReviewCheck[]{
- if(Object.hasOwn(entryChecks,slug))return entryChecks[slug].map(id=>prerequisiteById.get(id)!);
- return checksFor({lesson:slug,family:"",stage:"practice"});
+export function preparationChecks(slug:string):PrerequisiteCheck[]{
+ if(!Object.hasOwn(entryChecks,slug))return [];
+ return entryChecks[slug].map(id=>prerequisiteById.get(id)!);
 }

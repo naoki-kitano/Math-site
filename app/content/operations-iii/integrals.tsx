@@ -2,6 +2,7 @@ import type { OperationMap } from "../../lib/lesson-operation";
 import {
   MathLabel,
   Picture,
+  drawing,
   gold,
   graph,
   ink,
@@ -243,80 +244,135 @@ function pieces(): Scene {
     ),
   };
 }
-function byParts(logCase: boolean, definite = false): Scene {
-  const title = logCase
-    ? "長方形から、対数の下の面積を取り出す"
-    : "積の増加を、縦に足す分と横に足す分に分ける";
-  const frames = logCase
+function exponentialParts(definite = false): Scene {
+  const title = "長方形から曲線の下側を引く";
+  const frames = definite
     ? [
-        m`$1\le x\le b$ の $\log x$ の下を考えます。横 $b$、縦 $\log b$ の長方形を取ります。`,
-        m`残りを横に切ると、幅は $x=e^y$。その面積は $\int_0^{\log b}e^y\,dy=b-1$ なので、対数の下は $b\log b-(b-1)$ です。`,
+        m`右端は $1$。曲線 $y=e^t$ が、面積 $e$ の長方形を二つに分けます。`,
+        m`縦に切ると高さは $e^t$。下側の面積は $\int_0^1 e^t\,dt=e-1$ です。`,
+        m`高さ $e^t$ で横に切ると幅は $t$。厚さは $d(e^t)=e^t\,dt$ なので、上側の面積は $\int_0^1 te^t\,dt$ です。`,
+        m`上側は長方形から下側を引いた残りです。$\int_0^1 te^t\,dt=e-(e-1)=1$。`,
       ]
     : [
-        m`横 $x$、縦 $e^x$ の長方形を $x=0$ から伸ばします。曲線 $y=e^x$ が面積を二つに分けます。`,
-        definite
-          ? m`$x=1$ で長方形の面積は $e$。下側は $\int_0^1 e^x\,dx=e-1$ なので、残る $\int_0^1 xe^x\,dx=1$ です。`
-          : m`下側は $\int e^x\,dx$ に対応します。残りを横に切ると幅 $x$、高さの増分 $d(e^x)$。積の変化から下側を引けば、残りが求まります。`,
+        m`右端 $x>0$ を固定します。曲線 $y=e^t$ が、面積 $xe^x$ の長方形を二つに分けます。`,
+        m`縦に切ると高さは $e^t$。下側の面積は $\int_0^x e^t\,dt=e^x-1$ です。`,
+        m`高さ $e^t$ で横に切ると幅は $t$。厚さは $d(e^t)=e^t\,dt$ なので、上側の面積は $\int_0^x te^t\,dt$ です。`,
+        m`上側は $xe^x-(e^x-1)$。定数 $1$ を積分定数に含めると、$\int xe^x\,dx=xe^x-e^x+C$ です。`,
       ];
-  if (logCase)
-    return graph(
-      title,
-      frames,
-      [-0.3, 3.7, -0.2, 1.55],
-      (d, t) => {
-        const b = mix(1.4, 3.4, t),
-          v = log(b);
-        return (
-          <>
-            {d.area(() => v, zero, 0, b, gold)}
-            {d.area(log, zero, 1, b, ink)}
-            {d.curve(log, [1, 3.6])}
-            {d.line(0, v, b, v, slate)}
-            {d.line(b, 0, b, v, slate)}
-            {d.line(0, log((b + 1) / 2), (b + 1) / 2, log((b + 1) / 2), gold)}
-            {d.dot(b, v)}
-          </>
-        );
-      },
-      { xs: [0, 1, 3], ys: [1] },
-    );
-  return graph(
+  // Draw the representative case x = 1. The right endpoint stays fixed as
+  // the same point (t,e^t) locates first a vertical, then a horizontal strip.
+  const d = drawing([0, 1.12, 0, 3.2]);
+  const left = d.X(0), right = d.X(1), top = d.Y(Math.E), bottom = d.Y(0);
+  const lower = "#936114"; // u′v in the preceding formula
+  return {
     title,
     frames,
-    [-0.15, 1.35, -0.3, 3.5],
-    (d, t) => {
-      const b = mix(0.1, 1, t),
-        v = exp(b);
+    draw: (position) => {
+      const t = position <= 1 ? mix(0, 0.55, position)
+        : position <= 2 ? mix(0.55, 0.68, position - 1)
+        : mix(0.68, 1, position - 2);
+      const x = d.X(t), y = d.Y(exp(t));
+      const vertical = Math.min(position, 1, Math.max(0, 2 - position));
+      const horizontal = Math.max(0, Math.min(1, position - 1, (3 - position) * 2));
+      const marker = Math.max(0, Math.min(1, 6 * (t - 0.32), 8 * (0.81 - t)));
+      const result = Math.max(0, (position - 2.65) / 0.35);
       return (
-        <>
-          {d.area(() => v, zero, 0, b, gold)}
-          {d.area(exp, zero, 0, b, ink)}
-          {d.curve(exp, [0, 1.25])}
-          {d.line(0, v, b, v, slate)}
-          {d.line(b, 0, b, v, slate)}
-          {d.line(0, exp(b * 0.55), b * 0.55, exp(b * 0.55), gold)}
-          {d.dot(b, v)}
-        </>
+        <Picture label={title}>
+          {d.area(() => Math.E, exp, 0, 1, ink)}
+          {d.area(exp, zero, 0, 1, lower)}
+          <rect x={left} y={top} width={right - left} height={bottom - top} fill="none" stroke={ink} strokeWidth="1.6" />
+          {d.curve(exp, [0, 1], slate)}
+          <MathLabel x={left} y={bottom + 14} tex="0" width={24} />
+          <MathLabel x={right} y={bottom + 14} tex={definite ? "1" : "x"} width={24} />
+          <MathLabel x={left - 20} y={top} tex={definite ? "e" : "e^x"} width={34} />
+          <MathLabel x={left - 20} y={d.Y(1)} tex="1" width={24} />
+          <MathLabel x={(left + right) / 2} y={top - 17} tex={definite ? "S=e" : "S=xe^x"} />
+          <g opacity={vertical}>
+            <line x1={x} y1={bottom} x2={x} y2={y} stroke={lower} strokeWidth="4.5" />
+            <line x1={left} y1={y} x2={x} y2={y} stroke={lower} strokeDasharray="4 4" />
+          </g>
+          <g opacity={horizontal}>
+            <line x1={left} y1={y} x2={x} y2={y} stroke={ink} strokeWidth="4.5" />
+            <line x1={x} y1={bottom} x2={x} y2={y} stroke={ink} strokeDasharray="4 4" />
+          </g>
+          {marker > 0 && <g opacity={marker}>
+            {d.dot(t, exp(t), slate)}
+            <MathLabel x={left - 20} y={y} tex="e^t" width={34} />
+            <MathLabel x={x} y={bottom + 14} tex="t" width={24} />
+          </g>}
+          {result > 0 && <g opacity={result}>
+            <MathLabel x={left + 69} y={top + 21} tex={definite ? "1" : "xe^x-e^x+1"} width={130} />
+            <MathLabel x={right - 80} y={bottom - 30} tex={definite ? "e-1" : "e^x-1"} width={90} />
+          </g>}
+        </Picture>
       );
     },
-    { xs: [0, 1], ys: [1, Math.E] },
-  );
+  };
+}
+
+function logarithmParts(): Scene {
+  const title = "長方形から対数の下の面積を取り出す";
+  const b = 3.4, v = log(b);
+  const d = drawing([-0.4, 3.75, 0, 1.45]);
+  const left = d.X(0), right = d.X(b), top = d.Y(v), bottom = d.Y(0);
+  return {
+    title,
+    frames: [
+      m`$b>1$ とします。横 $b$、縦 $\log b$ の長方形を、曲線 $y=\log x$ が二つに分けます。`,
+      m`上側を高さ $y$ で横に切ると、幅は $x=e^y$。上側の面積は $\int_0^{\log b}e^y\,dy=b-1$ です。`,
+      m`長方形から上側を引くと、$\int_1^b\log x\,dx=b\log b-(b-1)$。定数をまとめれば、$\int\log x\,dx=x\log x-x+C$ です。`,
+    ],
+    draw: (position) => {
+      const y = position <= 1 ? v * 0.58 * position : mix(v * 0.58, v, position - 1);
+      const x = exp(y);
+      const marker = Math.max(0, Math.min(1, (position - 0.45) * 4, (1.42 - position) * 4));
+      const result = Math.max(0, (position - 1.6) * 2.5);
+      return (
+        <Picture label={title}>
+          {d.area(() => v, zero, 0, 1, gold)}
+          {d.area(() => v, log, 1, b, gold)}
+          {d.area(log, zero, 1, b, ink)}
+          <rect x={left} y={top} width={right-left} height={bottom-top} fill="none" stroke={ink} strokeWidth="1.6" />
+          {d.curve(log, [1, b], slate)}
+          <MathLabel x={left} y={bottom+14} tex="0" width={24} />
+          <MathLabel x={d.X(1)} y={bottom+14} tex="1" width={24} />
+          <MathLabel x={right} y={bottom+14} tex="b" width={24} />
+          <MathLabel x={left-28} y={top} tex={m`\log b`} width={50} />
+          <MathLabel x={(left+right)/2} y={top-17} tex={m`S=b\log b`} width={90} />
+          <g opacity={Math.min(1,position*2,(2-position)*2)}>
+            <line x1={left} y1={d.Y(y)} x2={d.X(x)} y2={d.Y(y)} stroke={gold} strokeWidth="4.5" />
+            {d.line(x, 0, x, y, gold, true)}
+          </g>
+          {marker > 0 && <g opacity={marker}>
+            {d.dot(x, y, slate)}
+            <MathLabel x={left-28} y={d.Y(y)} tex="y" width={24} />
+            <MathLabel x={d.X(x)} y={bottom+14} tex="e^y" width={34} />
+          </g>}
+          {result > 0 && <g opacity={result}>
+            <MathLabel x={left+48} y={top+28} tex="b-1" />
+            <MathLabel x={right-58} y={bottom-22} tex={m`b\log b-b+1`} width={128} />
+          </g>}
+        </Picture>
+      );
+    },
+  };
 }
 function variableCircle(): Scene {
   const title = "円周上の点を動かして根号を辺にする";
   return {
     title,
     frames: [
-      m`単位円で $x=\sin\theta$ とすると、縦の座標が $x$ になります。$-\frac\pi2<\theta<\frac\pi2$ に限ります。`,
-      m`点が円の右半分にあるので、横の長さは $\sqrt{1-x^2}=\cos\theta>0$。角をこの範囲に選ぶ理由です。`,
+      m`単位円で $x=\sin\theta$ と置きます。$-\frac\pi2<\theta<\frac\pi2$ の範囲で、角を $-\frac\pi6$ から $\frac\pi6$ まで動かします。`,
+      m`縦の座標 $x$ の符号が変わっても、点は右半円上です。横の長さは $\sqrt{1-x^2}=\cos\theta>0$ のままです。`,
     ],
     draw: (t) => {
-      const angle = mix(-0.74, 0.92, t),
+      const angle = mix(-Math.PI / 6, Math.PI / 6, t),
         ox = 91,
         oy = 92,
         r = 78,
         x = ox + r * Math.cos(angle),
-        y = oy - r * Math.sin(angle);
+        y = oy - r * Math.sin(angle),
+        labelOpacity = Math.max(0, Math.min(1, (Math.abs(angle) - 0.35) * 8));
       return (
         <Picture label={title}>
           <path d={`M42 ${oy}H229 M${ox} 8V174`} fill="none" stroke="#b7c4cc" />
@@ -326,14 +382,19 @@ function variableCircle(): Scene {
             stroke={slate}
             strokeWidth="2"
           />
+          <circle cx={ox} cy={oy-r} r="3.4" fill="white" stroke={slate} strokeWidth="1.5" />
+          <circle cx={ox} cy={oy+r} r="3.4" fill="white" stroke={slate} strokeWidth="1.5" />
           <path d={`M${ox} ${oy}L${x} ${y}`} stroke={slate} />
           <path d={`M${ox} ${oy}H${x}`} stroke={ink} strokeWidth="4" />
           <path d={`M${x} ${oy}V${y}`} stroke={gold} strokeWidth="4" />
           <circle cx={x} cy={y} r="4.2" fill={ink} />
           <MathLabel x={ox-12} y={oy+16} tex="O" width={24} />
           <path d={`M${ox+26} ${oy}A26 26 0 0 ${angle<0?1:0} ${ox+26*Math.cos(angle)} ${oy-26*Math.sin(angle)}`} fill="none" stroke={slate} />
-          <MathLabel x={ox+43} y={oy-Math.sign(angle)*17} tex={m`\theta`} width={28} />
-          <MathLabel x={ox+Math.cos(angle)*r/2-13} y={oy-Math.sin(angle)*r/2-8} tex="1" width={20} />
+          <g opacity={labelOpacity}>
+            <MathLabel x={ox+38*Math.cos(angle/2)} y={oy-38*Math.sin(angle/2)} tex={m`\theta`} width={24} />
+            <MathLabel x={ox+0.58*r*Math.cos(angle)-13*Math.abs(Math.sin(angle))}
+              y={oy-0.58*r*Math.sin(angle)-13*Math.sign(angle)*Math.cos(angle)} tex="1" width={20} />
+          </g>
           <MathLabel x={250} y={65} tex={m`x=\sin\theta`} width={98} />
           <MathLabel x={244} y={110} tex={m`\sqrt{1-x^2}`} width={93} />
           <path d="M209 79h68" stroke={gold} strokeWidth="3" />
@@ -510,8 +571,8 @@ export const integralOperations: OperationMap = {
     "t",
   ),
   "m3-trig-substitution": variableCircle(),
-  "m3-parts-introduction": byParts(false),
-  "m3-parts-log-trig": byParts(true),
+  "m3-parts-introduction": exponentialParts(),
+  "m3-parts-log-trig": logarithmParts(),
   "m3-choose-integral": changeVariable(
     "内側の向きと倍率を読み取る",
     [
@@ -606,7 +667,7 @@ export const integralOperations: OperationMap = {
     [-0.5, 4.6],
     "u",
   ),
-  "m3-definite-parts": byParts(false, true),
+  "m3-definite-parts": exponentialParts(true),
   "m3-integral-symmetry": graph(
     "反対側の帯と組にする",
     [

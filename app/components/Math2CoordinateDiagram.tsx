@@ -1,5 +1,6 @@
 "use client";
-import {useId,useSyncExternalStore} from 'react';
+import {DiagramLayoutContext} from './DiagramLayout';
+import {useContext,useId,useSyncExternalStore} from 'react';
 import {Formula,MathText} from './MathText';
 import type {CoordinateDiagramProps} from './CoordinateDiagram';
 const query='(max-width: 600px)';
@@ -7,6 +8,7 @@ const subscribe=(onChange:()=>void)=>{const media=window.matchMedia(query);media
 const teal='#176c82',ochre='#936114';
 /** Geometry-only opt-in: labels stay readable without changing other subjects. */
 export default function Math2CoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,axisDescription,compact=false,hideTickLabels=false}:CoordinateDiagramProps){
+ const focused=useContext(DiagramLayoutContext)&&!compact;
  const small=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false);
  const id=useId().replaceAll(':',''),width=small?320:640,height=small?300:440,pad=small?34:40;
  const scale=Math.min((width-2*pad)/(xRange[1]-xRange[0]),(height-2*pad)/(yRange[1]-yRange[0]));
@@ -19,9 +21,9 @@ export default function Math2CoordinateDiagram({title,description,xRange,yRange,
  const cName=(i:number)=>circles.length===1?'C':`C_{${i+1}}`;
  const pName=(i:number)=>{const p=points[i],center=circles.findIndex(c=>Math.abs(c.x-p.x)<1e-8&&Math.abs(c.y-p.y)<1e-8);const named=p.symbol??p.label.match(/\$([A-Z])(?:\(|\$)/)?.[1];if(named)return named;if(center>=0)return cName(center);return (p.label.includes('垂足')?'H':`P_{${i+1}}`);};
  const inX=(v:number)=>v>=xRange[0]&&v<=xRange[1],inY=(v:number)=>v>=yRange[0]&&v<=yRange[1];
- return <figure className={`math-figure m2-coordinate-figure ${compact?'m2-compact':'panel'}`}>
+ return <figure className={`math-figure m2-coordinate-figure ${compact?'m2-compact':focused?'panel focused-coordinate':'panel'}`}>
   {!compact&&<><h3>{title}</h3><p><MathText text={description}/></p></>}
-  <svg className="coordinate-diagram" style={{maxWidth:640,margin:'0 auto'}} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
+  <svg className="coordinate-diagram" style={{maxWidth:focused?undefined:640,margin:'0 auto'}} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
    <title>{title}</title><desc>{description.replaceAll('$','')}</desc>
    <defs><clipPath id={id}><rect x={left} y={top} width={pw} height={ph}/></clipPath></defs>
    <g clipPath={`url(#${id})`}>

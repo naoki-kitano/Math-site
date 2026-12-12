@@ -3,8 +3,10 @@ import {C,S,calculationSkill,m,q,nums,finish} from "./mathc-authoring";
 import {spaceAngle,planeMembership} from "./mathc-extra-skills";
 const chapter="空間ベクトル",sec=["座標と演算","点・直線・平面"];
 function coordinate(n:number,dist=false){
+ const x=n===2?3:n,y=x===3?4:-2;
+ const z=({2:-3,4:-3,5:1,6:5,7:-2,8:4} as Record<number,number>)[n]??3;
  return dist?q(m`$A(1,2,3),B(${n+1},4,5)$ の距離を求めなさい。`,m`$AB=${root(n*n+8)}$。`,"三方向それぞれの差を二乗して足します。",m`$\overrightarrow{AB}=(${n},2,2)$ より $AB=\sqrt{${n}^2+2^2+2^2}=${root(n*n+8)}$。`):
- q(m`点 $P(${n},-2,3)$ から $xy$ 平面へ垂線を下ろした足 $H$ と、距離 $PH$ を求めなさい。`,m`$H(${n},-2,0)$、$PH=3$。`,m`平面に垂直な方向の成分だけを $0$ にします。`,m`$xy$ 平面は $z=0$。横の位置 $x,y$ を保ち、高さ $z$ だけを $0$ にするので $H(${n},-2,0)$、距離は $|3|=3$。`);
+ q(m`点 $P(${x},${y},${z})$ から $xy$ 平面へ垂線を下ろした足 $H$ と、距離 $PH$ を求めなさい。`,m`$H(${x},${y},0)$、$PH=${Math.abs(z)}$。`,m`垂線に沿って変わるのはどの座標ですか。距離は座標の差の絶対値です。`,m`$xy$ 平面は $z=0$。$x,y$ は変わらないので $H(${x},${y},0)$。$PH=|${z}-0|=${Math.abs(z)}$ です。`);
 }
 function operation(n:number,dot=false){
  return dot?q(m`$\vec a=(${n},1,-2),\vec b=(2,-${n},3)$ の内積を求めなさい。`,m`$${n-6}$。`,"三組の成分の積を足します。",m`$\vec a\cdot\vec b=${n}\cdot2+1\cdot(-${n})+(-2)\cdot3=${n-6}$。`):
@@ -15,8 +17,15 @@ function point(n:number,centroid=false){
  q(m`$A(0,1,2),B(${3*n},4,5)$ を $1:2$ に内分する点を求めなさい。`,m`$P(${n},2,3)$。`,"点 $A$から全体の三分の一だけ進みます。",m`$\overrightarrow{OP}=\frac{2(0,1,2)+(${3*n},4,5)}3=(${n},2,3)$。`);
 }
 function represent(n:number,plane=false){
- return plane?q(m`$A(0,0,${n})$、$B(1,0,${n})$、$C(0,1,${n})$ を通る平面上の点を、二つの実数で表しなさい。`,m`$(x,y,z)=(0,0,${n})+s(1,0,0)+t(0,1,0)$、$s,t\in\mathbb R$。すなわち $z=${n}$。`,"一つの出発点から、平行でない二方向へ動きます。",m`$\overrightarrow{AB}=(1,0,0),\overrightarrow{AC}=(0,1,0)$ は平行でありません。任意の $(x,y,${n})$ は $s=x,t=y$ として表せます。`):
- q(m`$A(1,0,${n}),B(2,1,${n+2})$ を通る直線を、実数 $t$ で表しなさい。`,m`$(x,y,z)=(1,0,${n})+t(1,1,2)$、$t\in\mathbb R$。`,"まず二点の差から進む方向を求めます。",m`$\overrightarrow{AB}=(1,1,2)$。各座標では $x=1+t,y=t,z=${n}+2t$ です。`);
+ if(plane){
+  const h=n===3?2:n,dz=[2,4,7].includes(n)?1:0;
+  return q(m`$A(0,0,${h})$、$B(1,0,${h+dz})$、$C(0,1,${h})$ を通る平面上の点を、二つの実数で表しなさい。`,
+   m`$(x,y,z)=(0,0,${h})+s(1,0,${dz})+t(0,1,0)$、$s,t\in\mathbb R$。すなわち $z=${h}${dz?"+x":""}$ です。`,
+   m`点 $A$ から $B$ と $C$ に向かう二つの移動を調べます。`,
+   m`$\overrightarrow{AB}=(1,0,${dz})$、$\overrightarrow{AC}=(0,1,0)$ は平行ではありません。`+
+   (dz?m`前者を $s$ 倍すると、$x$ と $z$ がともに $s$ だけ増えます。`:m`$s=x,t=y$ とすれば、どの $(x,y,${h})$ にも届きます。`));
+ }
+ return q(m`$A(1,0,${n}),B(2,1,${n+2})$ を通る直線を、実数 $t$ で表しなさい。`,m`$(x,y,z)=(1,0,${n})+t(1,1,2)$、$t\in\mathbb R$。`,"まず二点の差から進む方向を求めます。",m`$\overrightarrow{AB}=(1,1,2)$。各座標では $x=1+t,y=t,z=${n}+2t$ です。`);
 }
 function normal(n:number,sphere=false){
  return sphere?q(m`中心 $C(1,-2,${n})$、半径 $${n}$ の球面の方程式を求めなさい。`,m`$(x-1)^2+(y+2)^2+(z-${n})^2=${n*n}$。`,"中心からの距離が半径に等しい点の集まりです。",m`球面上の点 $P(x,y,z)$ は $CP=${n}$ を満たします。どちらも $0$ 以上なので、二乗して $CP^2={(x-1)^2}+{(y+2)^2}+{(z-${n})^2}=${n*n}$。球の内部では $CP<${n}$ です。`):
@@ -29,4 +38,26 @@ export const spaceBanks=[
  C(chapter,"space-line-plane","空間の直線と平面","直線は一方向、平面は平行でない二方向で表します。",[m`直線は $\vec p=\vec a+t\vec u$、$\vec u\ne\vec0$。平面は $\vec p=\vec a+s\vec u+t\vec v$ で、$\vec u,\vec v$ がともに $\vec0$ でなく、平行でないことが必要です。`,m`平行な二方向では、動ける場所が一本の直線にとどまります。点が図形上にあるかは、同じ実数の値で全成分の式が成り立つか調べます。`],m`一点から一方向へ動くと直線、平行でない二方向へ独立に動くと平面を表せます。`,[S("line","直線を表す","二点の差を方向に使います。",nums.map(n=>represent(n))),S("plane","平面を表す","平行でない二つの移動を使います。",nums.map(n=>represent(n,true))),planeMembership],sec[1]),
  C(chapter,"space-normal-sphere","平面の法線と球面","垂直という条件と、距離が一定という条件を式にします。",[m`平面に垂直な $\vec0$ でないベクトルを法線ベクトルといいます。$\vec n\cdot(\vec p-\vec a)=0$ は、点 $A$ を通り $\vec n$ に垂直な平面です。`,m`球面は中心から一定の距離にある点の集まりです。距離を二乗した式は、平面の一次式とは異なる形になります。`],m`法線に垂直な移動を集めると平面、中心から一定の距離にある点を集めると球面になります。`,[S("normal","法線から平面へ",m`法線と移動の内積を $0$ にします。`,nums.map(n=>normal(n))),S("sphere","中心と半径から球面へ","距離を式にして二乗します。",nums.map(n=>normal(n,true)))],sec[1])
 ];
-export const spaceChapter=finish(chapter,"space",spaceBanks,sec);
+export const spaceChapter=finish(chapter,"space",spaceBanks,sec,{
+ family:"projection",
+ otherSections:{
+  "mc-space-division-division":[
+   q(m`$A(0,1,2),B(6,4,5)$ のとき、$P(2,2,4)$ は $AB$ を $1:2$ に内分する点ですか。理由も答えなさい。`,
+    m`違います。内分点は $(2,2,3)$ で、$z$ 座標が合いません。`,
+    "三方向とも同じ割合で進んでいるかを確かめます。",
+    m`$\overrightarrow{AB}=(6,3,3)$ の $\frac13$ は $(2,1,1)$。これを $A$ の座標に足します。`),
+   q(m`$A(0,1,2),B(6,4,5)$ のとき、$P(4,3,4)$ は $AB$ を $2:1$ に内分する点ですか。理由も答えなさい。`,
+    m`内分します。$\overrightarrow{AP}=\frac23\overrightarrow{AB}$ です。`,
+    m`$A$ から $P$ への移動を、$A$ から $B$ への移動と比べます。`,
+    m`$\overrightarrow{AP}=(4,2,2)$、$\overrightarrow{AB}=(6,3,3)$。三成分とも同じ割合です。`)
+  ]
+ },
+ review:q(m`点 $P$ は $xy$ 平面より下にあり、平面からの距離は $5$ です。垂線の足が $H(-1,4,0)$ のとき、$P$ の座標を求めなさい。`,
+  m`$P(-1,4,-5)$。`,
+  m`垂線に沿って変わる座標と、平面のどちら側にあるかを確かめます。`,
+  m`$x=-1,y=4$ は変わりません。$|z|=5$ で平面より下にあるので、$z<0$ の候補を選びます。`),
+ practice:q(m`点 $P$ から $xy$ 平面に下ろした垂線の足は $H(2,-1,0)$、距離は $PH=3$ です。点 $P$ の座標をすべて求めなさい。`,
+  m`$(2,-1,3)$ と $(2,-1,-3)$。`,
+  m`垂線に沿って動くと、変わるのはどの座標ですか。距離を絶対値で表します。`,
+  m`$P(2,-1,z)$ とおくと $PH=|z|=3$。平面の上にも下にも距離が $3$ の点があります。`)
+});

@@ -1,6 +1,7 @@
 'use client';
 import type {ReactNode} from 'react';
 import {Formula, MathText} from './MathText';
+import {useMathCStage as useAnimatedStage} from '../lib/mathc-stage';
 
 const blue = '#176c82';
 const gold = '#936114';
@@ -38,15 +39,15 @@ function Deposits({stage}: {stage: number}) {
   return <Picture height={155} label={`${stage + 1}年目の年末。各入金を預けた期間と、その元利合計（円）`}>
     {[0, 1, 2].map(i => <Label key={i} x={yearX(i)} y={14} width={70} text={`${i + 1}年末`}/>)}
     <Label x={259} y={14} width={70} text="金額(円)"/>
-    {[0, 1, 2].map(i => {
+    {amounts.map((amount, i) => {
       const y = 46 + 39 * i;
       const x = yearX(i);
       const end = yearX(Math.max(i, stage));
-      return <g key={i} style={{opacity: i <= stage ? 1 : 0}}>
+      return <g key={i}>
         <circle cx={x} cy={y} r="5" fill="white" stroke={blue} strokeWidth="2"/>
         <path d={`M${x} ${y}h76`} stroke={blue} strokeWidth="2" className="mb-model-move" style={{transformOrigin: `${x}px ${y}px`, transform: `scaleX(${(end - x) / 76})`}}/>
         <circle cx={x} cy={y} r="5" fill={blue} className="mb-model-move" style={{transform: `translateX(${end - x}px)`}}/>
-        {amounts[i] && <Label x={258} y={y} width={78} text={`$${amounts[i]}$`}/>}
+        <Label x={258} y={y} width={78} text={`$${amount}$`}/>
       </g>;
     })}
   </Picture>;
@@ -85,25 +86,37 @@ function Scatter({stage, residual}: {stage: number; residual?: boolean}) {
 }
 
 const experiments = [[1, 0, 0, 0], [0, 1, 1, 0], [1, 0, 0, 1], [1, 1, 1, 0]];
-function Trials({stage}: {stage: number}) {
-  const plot = stage === 2;
-  const slotX = (total: number) => 55 + 46 * total;
-  const levels = [0, 0, 0, 0, 0];
-  return <><Picture height={160} label={plot ? '実験ごとの表の回数は1回、2回、2回、3回。2回の列に二点が重なる。' : '一行に四投。一回の実験の結果から表の個数を数える。'}>
-    {plot && <><line x1="42" x2="254" y1="126" y2="126" stroke={ink}/>{levels.map((_, i) => <Label key={i} x={slotX(i)} y={142} text={`$${i}$`} width={30}/>)}</>}
-    {experiments.map((tosses, row) => {
-      const heads = tosses.reduce((a, b) => a + b, 0);
-      const y = 22 + 32 * row;
-      const stackY = 115 - 19 * levels[heads]++;
-      return <g key={row} opacity={stage === 0 && row > 0 ? 0 : 1}>
-        {!plot && tosses.map((head, j) => <circle key={j} cx={53 + 28 * j} cy={y} r="9" fill={head ? blue : 'white'} stroke={blue} strokeWidth="1.5"/>)}
-        <g className="mb-model-move" style={{transform: `translate(${plot ? slotX(heads) : 196}px,${plot ? stackY : y}px)`}}>
-          <circle r={plot ? 7 : 12} fill={plot ? blue : '#edf5f7'} stroke={blue}/>
-          {!plot && <Label x={0} y={0} width={24} text={`$${heads}$`}/>}
-        </g>
+const headsByRow = experiments.map(tosses => tosses.reduce((a,b)=>a+b,0));
+function Trials({stage, reduce}: {stage: number; reduce: boolean}) {
+  const t = useAnimatedStage(stage===2?1:0, reduce);
+  const slotX = (total: number) => 24 + 43 * total;
+  const horizontal = Math.min(1,t/.75), vertical = Math.max(0,(t-.2)/.8);
+  return <Picture height={175} label={stage===2 ? '表の回数は1回、2回、2回、3回。2回の列に二点が並ぶ。'
+    : stage===0 ? '四投で表が一回の実験。' : '一行に四投。各行の表の回数は1回、2回、2回、3回。'}>
+    {t>0 ? <>
+      <line x1="10" x2="210" y1="139" y2="139" stroke={ink}/>
+      {[0,1,2,3,4].map(i=><Label key={i} x={slotX(i)} y={155} text={`$${i}$`} width={30}/>)}
+      <Label x={253} y={138} width={84} text="表の回数"/>
+    </> : <>
+      <circle cx={48} cy={14} r={7} fill={blue}/>
+      <Label x={69} y={14} width={24} text="表"/>
+      <circle cx={109} cy={14} r={7} fill="white" stroke={blue} strokeWidth={1.5}/>
+      <Label x={130} y={14} width={24} text="裏"/>
+      <Label x={196} y={14} width={84} text="表の回数"/>
+    </>}
+    {experiments.slice(0,stage===0?1:4).map((tosses, row) => {
+      const heads=headsByRow[row], y=42+27*row;
+      // Keep equal counts in their original top-to-bottom order. Separate
+      // neighboring columns before the points reach the same height.
+      const below=headsByRow.slice(row+1).filter(h=>h===heads).length;
+      const cx=196+(slotX(heads)-196)*horizontal, cy=y+(128-19*below-y)*vertical;
+      return <g key={row}>
+        {t===0 && tosses.map((head,j)=><circle key={j} cx={48+28*j} cy={y} r={9} fill={head?blue:'white'} stroke={blue} strokeWidth={1.5}/>)}
+        <circle cx={cx} cy={cy} r={12-5*t} fill={t>0?blue:'#edf5f7'} stroke={blue}/>
+        {t===0 && <Label x={cx} y={cy} width={24} text={`$${heads}$`}/>}
       </g>;
     })}
-  </Picture><p className="mb-model-key">{plot ? '横軸は表の回数' : '塗りつぶしが表。右は表の回数。'}</p></>;
+  </Picture>;
 }
 
 export default function MathBSocietyStructure({kind, stage, reduce}: {kind: string; stage: number; reduce: boolean}) {
@@ -113,7 +126,7 @@ export default function MathBSocietyStructure({kind, stage, reduce}: {kind: stri
     case 'mb-society-deposits': picture = <Deposits stage={stage}/>; break;
     case 'mb-society-fit': picture = <Scatter stage={stage}/>; break;
     case 'mb-society-residual': picture = <Scatter stage={stage} residual/>; break;
-    case 'mb-society-trials': picture = <Trials stage={stage}/>; break;
+    case 'mb-society-trials': picture = <Trials stage={stage} reduce={reduce}/>; break;
     default: return null;
   }
   return <div className="mb-model-scene" data-reduce={reduce} data-kind={kind} data-stage={stage}>{picture}</div>;

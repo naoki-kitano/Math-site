@@ -15,7 +15,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     frame("一つ後の番号", m`$a_{3+1}$ は右隣の列の値。$a_3+1$ なら、元の列の値に1を足します。`, "indices", 1, true),
   ]),
   "mb-arithmetic": lesson("項の間にある区間を数える", [
-    frame("公差を足す回数", "初項3から第4項の9まで、公差2を足す区間は三つです。", "gaps", 0),
+    frame("公差を足す回数", m`等差数列では隣り合う項の差が一定です。この差を公差 $d$ といいます。図では $d=2$。初項から第 $4$ 項までに $3$ 回足します。`, "gaps", 0),
     step("離れた二項", m`$i<j$ のとき、第 $i$ 項から第 $j$ 項までに公差を $j-i$ 回足します。公差が負でも同じ式です。`, m`a_j-a_i=(j-i)d`, m`a_n=a_1+(n-1)d`),
   ]),
   "mb-arithmetic-sum": lesson("逆順の和を重ねる", [
@@ -24,7 +24,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     step("二枚分から一枚分へ", m`一般の等差数列でも、片方が公差だけ増えると相手は同じだけ減ります。各組の和は一定です。`, m`2S_n=n(a_1+a_n)`, m`S_n=\frac{n(a_1+a_n)}{2}`),
   ]),
   "mb-geometric": lesson("項の値を同じ倍率で動かす", [
-    frame("公比と符号", m`初項2から $-2$ 倍するたび、符号は交替し、絶対値は2倍になります。`, "ratio", 0),
+    frame("公比と符号", m`等比数列で毎回掛ける一定の数を公比 $r$ といいます。図では $r=-2$。符号が交互に変わり、絶対値は $2$ 倍ずつになります。`, "ratio", 0),
     step("倍率を掛けた回数", m`$a_1$ から $a_n$ までは $n-1$ 回。$r\ne0$ ならこの回数が指数です。`, m`a_n=a_1r^{n-1}`),
     step("公比が0のとき", m`掛け算の規則 $a_{n+1}=ra_n$ に戻ると、初項の次からすべて0です。前の項で割る方法は、その項が0のときは使えません。`),
   ]),

@@ -119,7 +119,7 @@ export const prerequisitePlans:PrerequisitePlan[]=[
  r("m1-equal-sines","sine-all-angles cosine-unique unit-sine-angle zero-sine-endpoints","trig-coordinate","指定された角の範囲で同じ座標の点を探す。"),
  r("m1-sine-law","sine-pairing sine-side","trig equation","向かい合う辺と角を対応させる。"),
  r("m1-sine-circumcircle","circumradius radius-to-chord","trig equation","比の式から半径または辺を解く。"),
- r("m1-cosine-law-side","cosine-setup cosine-side","trig root","二乗した長さから正の長さを求める。"),
+ r("m1-cosine-law-side","cosine-setup cosine-side","cosine-sign root","二乗した長さから正の長さを求める。"),
  r("m1-cosine-law-angle","cosine-angle-type cosine-exact-angle","trig equation","三辺から余弦の値を求める。"),
  r("m1-triangle-choice","ssa-candidates ssa-right-candidate ssa-angle-feasibility","trig-coordinate triangle-angle","同じ正弦の候補と三角形としての角の条件を調べる。"),
  r("m1-triangle-area","triangle-area height-and-area area-angle-choice","trig triangle-area","高さを三角比で表す。"),

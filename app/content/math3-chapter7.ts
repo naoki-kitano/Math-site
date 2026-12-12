@@ -49,7 +49,7 @@ add("endpoint-evaluation","原始関数と両端の値","原始関数に下端�
 ],[s("endpoints","下端を丸ごと引く",m`連続な関数の原始関数を求め、代入後の下端全体を括弧に入れます。`,m`[x^2-x]_{-1}^1=(1-1)-(1+1)=-2`,m`$\int_{-1}^1(2x-1)\,dx$ は？`,m`$-2$。下端の $(-1)^2-(-1)=2$ を引きます。`),
  s("domain","区間内の未定義点",m`分母ゼロや対数の真数条件を区間全体で確認します。未定義点をまたいで両端だけ引くことはできません。`,m`\int_1^2\frac1{x+1}\,dx=\log3-\log2`,m`$\int_{-2}^0\dfrac1{x+1}\,dx$ に同じ公式を使える？`,m`使えません。区間内の $x=-1$ で分母がゼロです。`)],[
  q("endpoints",m`$F=x^2-x$ の $F(-2)$ は？`,m`$6$。`,m`負の数を括弧で代入します。`,m`$(-2)^2-(-2)=4+2=6$。`),
- q("domain",m`$\dfrac1{x-1}$ が未定義となる値は？`,m`$x=1$。`,m`分母をゼロにします。`,m`$x-1=0$。`)
+ q("domain",m`$\dfrac1{x-1}$ が未定義となる値は？`,m`$x=1$。`,m`分母がいくつになると割り算ができませんか。`,m`$x-1=0$。`)
 ],[
  q("endpoints",m`$\int_{-1}^1(3x^2-2)\,dx$ を求めなさい。`,m`$-2$。`,m`$x^3-2x$ の下端の値を括弧にします。`,m`$(1-2)-(-1+2)=-1-1=-2$。`),
  q("domain",m`$\int_2^3\dfrac1{x-1}\,dx$ と $\int_0^2\dfrac1{x-1}\,dx$ に連続関数の公式を使えますか。`,m`前者は使えて $\log2$、後者は使えません。`,m`区間に $1$ が含まれるかを調べます。`,m`前者は $[\log(x-1)]_2^3=\log2$。後者には未定義点 $1$ があります。`)
@@ -106,7 +106,7 @@ add("dummy-variable","積分変数と定数","どの文字が積分の中で動�
  ex("外の文字を定数として扱う",q("parameter",m`$x$ を定数として $\int_0^1 xt\,dt$ を求めなさい。`,m`$\dfrac x2$。`,m`$x$ は $t$ によらない定数なので、積分の外へ出せます。`,m`$x\int_0^1t\,dt=x\left[\dfrac{t^2}{2}\right]_0^1=\dfrac x2$。`))
 ],[s("dummy","式と微小量の文字をそろえる",m`変えるのは積分に使う文字の名前です。中の式と微小量を一緒に変えます。`,m`\int_0^2 x\,dx=\int_0^2 u\,du`,m`$\int_0^1 t^3\,dt$ を $u$ で書くと？`,m`$\int_0^1u^3\,du$。値は $\dfrac14$。`),
  s("parameter","積分変数によらない量",m`$dt$ なら、積分中に動くのは $t$ です。他の独立した文字は定数として扱います。`,m`\int_0^2 a\,dt=2a`,m`$\int_0^1(t+2x)\,dt$ は？`,m`$\left[\dfrac{t^2}{2}+2xt\right]_0^1=\dfrac12+2x$。`)],[
- q("dummy",m`$\int_0^1 u^2\,du$ の積分変数は？`,m`$u$。`,m`末尾の微小量を見ます。`,m`$du$ が $u$ について積分することを示します。`),
+ q("dummy",m`$\int_0^1 u^2\,du$ の積分変数は？`,m`$u$。`,m`式の最後の $d$ に続く文字は何ですか。`,m`$du$ が $u$ について積分することを示します。`),
  q("parameter",m`$x$ は $t$ によらないとします。$xt$ を $t$ で微分すると？`,m`$x$。`,m`$x$ は定数です。`,m`$x\cdot1=x$。`)
 ],[
  q("dummy",m`$\int_1^2 x\,dx$ を $u$ で書き直し、計算しなさい。`,m`$\int_1^2u\,du=\dfrac32$。`,m`積分変数の名前だけを変えるので、$x$ と $dx$ を $u$ と $du$ に変え、区間は保ちます。`,m`$\left[\dfrac{u^2}{2}\right]_1^2=2-\dfrac12=\dfrac32$。`),
@@ -176,21 +176,22 @@ add("definite-parts","部分積分と境界の項","積の項は両端の差を�
 ],"m3-parts-introduction");
 
 add("integral-symmetry","偶奇性と対称区間","対称な区間では、左右の同じ幅の帯が足し合うか打ち消し合うかを見ます。",[
- m`$f(-x)=f(x)$ なら偶関数、$f(-x)=-f(x)$ なら奇関数です。連続な $f$ と $a>0$ について、区間が $[-a,a]$ なら、偶関数は $\int_{-a}^a f\,dx=2\int_0^a f\,dx$、奇関数は $\int_{-a}^a f\,dx=0$。`,
+ m`原点に対称な区間で、すべての $x$ について $f(-x)=f(x)$ なら偶関数、$f(-x)=-f(x)$ なら奇関数です。例えば $x^2$ は偶関数、$x^3$ は奇関数です。`,
+ m`$a>0$ で、$f$ が $[-a,a]$ で連続なら、偶関数では $\int_{-a}^a f(x)\,dx=2\int_0^a f(x)\,dx$、奇関数では $\int_{-a}^a f(x)\,dx=0$ です。`,
  m`負の側で $x=-t$ と置くと $\int_{-a}^0 f(x)\,dx=\int_0^a f(-t)\,dt$。偶関数なら正の側と同じ値、奇関数なら反対の値になります。`,
  m`$[0,1]$ には負の側がないので、奇関数でも左右の打ち消しは使えません。また $\dfrac1x$ はゼロで未定義なので、$[-1,1]$ で連続な奇関数の公式を使うことはできません。`
 ],m`偶奇性・区間の対称性・区間全体での連続性をそろえて確認します。`,[
  ex("奇数次の項が打ち消し合う",q("sym-value",m`$\int_{-1}^1(x^3+x^2)\,dx$ は？`,m`$\dfrac23$。`,m`対称区間なので、奇関数 $x^3$ の積分は打ち消し合い、偶関数 $x^2$ の積分は片側の二倍です。`,m`$\int_{-1}^1x^3\,dx=0$、$\int_{-1}^1x^2\,dx=2\int_0^1x^2\,dx=\dfrac23$。`)),
  ex("公式を使う前の確認",q("sym-condition",m`奇関数 $x^3$ について、$\int_0^1x^3\,dx=0$ といえますか。`,m`いえません。値は $\dfrac14$。`,m`区間は原点に対称ですか。`,m`$[0,1]$ は対称でないため公式は使えません。$\left[\dfrac{x^4}{4}\right]_0^1=\dfrac14$。`))
 ],[s("sym-value","左右の積分を合わせる",m`連続関数を原点に対称な区間で積分すると、奇関数の寄与は相殺し、偶関数の寄与は片側の二倍になります。`,m`\int_{-1}^1(x+x^2)\,dx=0+2\int_0^1x^2\,dx`,m`値は？`,m`$\dfrac23$。奇関数の項と偶関数の項を分けました。`),
- s("sym-condition","公式の三つの条件",m`関数の偶奇性だけでなく、区間が原点対称であり、その区間全体で関数が連続であることを確認します。`,m`f(-x)=-f(x),\quad [-a,a]\quad(a>0)`,m`$\int_{-1}^1\dfrac1x\,dx=0$ といえる？`,m`いえません。$0$ で未定義なので、この章の連続関数の公式を使えません。`)],[
- q("sym-condition",m`$f(x)=x^2$ の $f(-x)$ を求め、偶奇性を判定しなさい。`,m`$f(-x)=x^2=f(x)$。偶関数。`,m`$x$ に $-x$ を入れます。`,m`$(-x)^2=x^2$。`),
- q("sym-value",m`$\int_{-1}^1x\,dx$ は？`,m`$0$。`,m`連続な奇関数を対称区間で積分します。`,m`正と負の寄与が等しく反対になります。`)
+ s("sym-condition","公式の三つの条件",m`まず $f(-x)$ を $f(x)$ や $-f(x)$ と比べます。公式を使うには、区間が原点に対称で、その全体で関数が連続かも確かめます。`,m`\begin{aligned}\text{偶関数}&:\ f(-x)=f(x)\\\text{奇関数}&:\ f(-x)=-f(x)\end{aligned}`,m`$\int_{-1}^1\dfrac1x\,dx=0$ といえますか。`,m`いえません。$\dfrac1x$ は奇関数ですが、$0$ で未定義なので、この章の連続関数の公式を使えません。`)],[
+ q("sym-condition",m`$f(x)=x^2$ のとき、$f(-x)$ を求め、$f(x)$ と比べなさい。`,m`$f(-x)=x^2=f(x)$。`,m`$x$ を $(-x)$ に置き換えると？`,m`$f(-x)=(-x)^2$。負号が二つ掛かるので値は変わりません。`),
+ q("sym-value",m`$f(x)=x$ は偶関数と奇関数のどちらですか。$\int_{-1}^1 f(x)\,dx$ も求めなさい。`,m`奇関数で、定積分は $0$。`,m`$f(-x)$ は $f(x)$ と $-f(x)$ のどちらに一致しますか。`,m`$f(-x)=-x=-f(x)$。連続な奇関数を原点に対称な区間で積分するので、左右の寄与が打ち消し合います。`)
 ],[
  q("sym-value",m`$\int_{-2}^2(x^3+1)\,dx$ は？`,m`$4$。`,m`対称区間なので奇関数 $x^3$ の積分は $0$。定数 $1$ の積分を残します。`,m`$x^3$ の積分はゼロ、定数項は $2\int_0^2 1\,dx=4$。`),
  q("sym-condition",m`$\int_{-1}^2x\,dx$ を奇関数だからゼロとしてよいですか。`,m`よくありません。区間が非対称で、値は $\dfrac32$。`,m`両端の絶対値を比べます。`,m`$\left[\dfrac{x^2}{2}\right]_{-1}^2=2-\dfrac12=\dfrac32$。`)
 ],[
- q("sym-value",m`$\int_{-\frac{\pi}{2}}^{\frac{\pi}{2}}\cos x\,dx$ は？`,m`$2$。`,m`$\cos(-x)=\cos x$ で区間も対称なので、$\left[0,\dfrac\pi2\right]$ の積分を二倍します。`,m`$2\int_0^{\frac{\pi}{2}}\cos x\,dx=2[\sin x]_0^{\frac{\pi}{2}}=2$。`),
+ q("sym-value",m`$f(x)=\cos x$ は偶関数と奇関数のどちらですか。$\int_{-\frac{\pi}{2}}^{\frac{\pi}{2}} f(x)\,dx$ も求めなさい。`,m`偶関数で、定積分は $2$。`,m`角の符号を変えると、単位円上の点の横座標はどうなりますか。`,m`$\cos(-x)=\cos x$。連続な偶関数で区間も対称なので、$2\int_0^{\frac{\pi}{2}}\cos x\,dx=2[\sin x]_0^{\frac{\pi}{2}}=2$。`),
  q("sym-condition",m`$\int_{-2}^2\dfrac1x\,dx$ に奇関数の公式を使えますか。`,m`使えません。$0$ で未定義。`,m`対称性以外の条件も調べます。`,m`区間全体で連続ではありません。`),
  q("sym-value",m`$\int_{-1}^1(x^5+3x^2)\,dx$ は？`,m`$2$。`,m`対称区間なので奇関数 $x^5$ の積分は $0$、偶関数 $3x^2$ の積分は片側の二倍です。`,m`$0+6\int_0^1x^2\,dx=2$。`),
  q("sym-condition",m`$\int_{-1}^1 e^x\,dx$ に偶関数の二倍の公式を使えますか。`,m`使えません。例えば $x=1$ で $e^{-1}\ne e$ なので偶関数ではありません。`,m`$f(-x)$ を直接書きます。`,m`例えば $x=1$ で $e^{-1}\ne e$。連続ですが偶関数ではありません。`),
@@ -211,7 +212,7 @@ add("integral-function","積分で定義された関数","上端を少し動か�
  ex("積分を計算せずに微分する",q("ftc",m`$F(x)=\int_0^x e^{-t^2}\,dt$ の $F'(x)$ を求めなさい。`,m`$e^{-x^2}$。`,m`連続な $f(t)=e^{-t^2}$ に基本定理 $F'(x)=f(x)$ を使います。`,m`基本定理より $F'(x)=f(x)=e^{-x^2}$。`))
 ],[s("ftc-compute","上端が文字でも両端の差",m`積分変数について原始関数を求め、上端に動く文字を代入します。その後、得られた関数を微分します。`,m`F(x)=\int_1^x2t\,dt=x^2-1`,m`$F'(x)$ と $F(1)$ は？`,m`$F'=2x$、$F(1)=0$。`),
  s("ftc","増分を短い区間で表す",m`被積分関数が区間で連続で、固定下端と動く上端がその区間内にあれば、内点で基本定理が使えます。`,m`\frac{d}{dx}\int_a^xf(t)\,dt=f(x)`,m`$\dfrac{d}{dx}\int_0^x\cos(t^2)\,dt$ は？`,m`$\cos(x^2)$。被積分関数は全実数で連続です。`)],[
- q("ftc-compute",m`$\int_0^x2t\,dt$ で積分する文字と上端の文字は？`,m`積分変数は $t$、上端は $x$。`,m`末尾の微小量と上端を見ます。`,m`$dt$ は $t$ について積分する意味です。`),
+ q("ftc-compute",m`$\int_0^x2t\,dt$ で積分する文字と上端の文字は？`,m`積分変数は $t$、上端は $x$。`,m`積分記号の上と、式の末尾にある文字はそれぞれ何ですか。`,m`$dt$ は $t$ について積分する意味です。`),
  q("ftc",m`連続な $f$ について $F(x)=\int_a^x f(t)\,dt$。$F(a)$ は？`,m`$0$。`,m`両端が同じ定積分は $0$ なので、$x=a$ を代入します。`,m`$F(a)=\int_a^a f(t)\,dt=0$。`)
 ],[
  q("ftc-compute",m`$F(x)=\int_1^x2t\,dt$ の $F$ と $F'$ は？`,m`$F=x^2-1$、$F'=2x$。`,m`$2t$ の原始関数は $t^2$ なので、上端 $x$ の値から下端 $1$ の値を引きます。`,m`$[t^2]_1^x=x^2-1$。微分すると $2x$。`),
@@ -238,7 +239,7 @@ add("moving-endpoints","動く上下端と合成関数","上端が動いて加�
 ],[s("upper-chain","基本定理の後に合成関数",m`$f$ が必要な区間で連続、$g$ が微分可能なら、上端が $g(x)$ の積分を微分すると $f(g(x))g'(x)$ です。`,m`\frac{d}{dx}\int_0^{2x}e^t\,dt=2e^{2x}`,m`$\dfrac{d}{dx}\int_0^{x^2}\cos t\,dt$ は？`,m`$2x\cos(x^2)$。上端の微分 $2x$ を掛けます。`),
  s("two-ends","下端側は引く",m`必要な区間で $f$ は連続、両端の関数は微分可能とします。固定点からの二つの積分の差に分けます。`,m`\frac{d}{dx}\int_{h(x)}^{g(x)}f(t)\,dt=f(g(x))g'(x)-f(h(x))h'(x)`,m`$\dfrac{d}{dx}\int_x^1t^2\,dt$ は？`,m`$-x^2$。$\int_x^1t^2\,dt=-\int_1^xt^2\,dt$ と直し、基本定理で微分します。`)],[
  q("upper-chain",m`$g(x)=x^2$ の $g'$ は？`,m`$2x$。`,m`$\dfrac{d}{dx}x^n=nx^{n-1}$ に $n=2$ を入れます。`,m`べきの微分公式を使います。`),
- q("two-ends",m`連続な $f$ について $\int_x^1 f(t)\,dt$ を上下端を交換して書きなさい。`,m`$-\int_1^x f(t)\,dt$。`,m`向きを逆にすると符号が変わります。`,m`原始関数の差 $F(1)-F(x)$ は $-(F(x)-F(1))$ と書けます。`)
+ q("two-ends",m`連続な $f$ について $\int_x^1 f(t)\,dt$ を上下端を交換して書きなさい。`,m`$-\int_1^x f(t)\,dt$。`,m`積分の向きを逆にすると、符号はどうなりますか。`,m`原始関数の差 $F(1)-F(x)$ は $-(F(x)-F(1))$ と書けます。`)
 ],[
  q("upper-chain",m`$\dfrac{d}{dx}\int_0^{2x}e^t\,dt$ は？`,m`$2e^{2x}$。`,m`$f(g(x))g'(x)$ の $f(g(x))$ は $e^{2x}$、$g'(x)$ は $2$ です。`,m`$e^{2x}\cdot2=2e^{2x}$。`),
  q("two-ends",m`$\dfrac{d}{dx}\int_x^1t^2\,dt$ は？`,m`$-x^2$。`,m`$\int_x^1t^2\,dt=-\int_1^xt^2\,dt$ とすれば、基本定理を使えます。`,m`$0-x^2\cdot1=-x^2$。`)
@@ -265,7 +266,7 @@ add("integral-bounds","関数の大小と積分の評価","区間全体で関数
  s("reverse-compare","向きを逆にすると大小も逆",m`$a<b$、連続な $f,g$ が $[a,b]$ 全体で $f\le g$ とします。正向きの積分を比べた後、両辺に負号を付けます。`,m`\int_a^b f\,dx\le\int_a^b g\,dx\ \Longrightarrow\ -\int_a^b f\,dx\ge-\int_a^b g\,dx`,m`$\int_b^a f\,dx$ と $\int_b^a g\,dx$ は？`,m`$\int_b^a f\,dx\ge\int_b^a g\,dx$。上下端の交換による負号が不等号を反転させます。`),
  s("compare-assumption","一点の大小では足りない",m`積分の大小を関数の比較から結論するには、同じ正向きの区間全体での大小が必要です。一点での大小だけでは反例があります。`,m`f(x)=x,\quad g(x)=0`,m`$f(0)=g(0)$ なら $\int_0^1f\,dx\le\int_0^1g\,dx$ といえる？`,m`いえません。$\int_0^1f\,dx=\dfrac12$、$\int_0^1g\,dx=0$ です。一点の等しさだけでは積分を比較できません。`),
  s("compare","差を非負と確認する",m`$a<b$、両関数は区間で連続とします。区間全体で $g-f\ge0$ なら $\int_a^b g\,dx-\int_a^b f\,dx\ge0$ です。`,m`\int_a^b(g-f)\,dx\ge0`,m`$[0,1]$ で $x^3\le x^2$ から何がいえる？`,m`$\int_0^1x^3\,dx\le\int_0^1x^2\,dx$。差は $x^2(1-x)\ge0$。`)],[
- q("bounds",m`区間 $[1,3]$ の長さは？`,m`$2$。`,m`右端から左端を引きます。`,m`$3-1=2$。`),
+ q("bounds",m`区間 $[1,3]$ の長さは？`,m`$2$。`,m`数直線で左端から右端までいくつ進みますか。`,m`$3-1=2$。`),
  q("compare",m`$0\le x\le1$ で $x(1-x)$ の符号は？`,m`非負。`,m`二つの因子の符号を見ます。`,m`$x\ge0$、$1-x\ge0$ なので積も非負です。`)
 ],[
  q("bounds",m`連続な $f$ が $[1,3]$ で $2\le f(x)\le5$ を満たします。$\int_1^3f(x)\,dx$ を評価しなさい。`,m`$4\le\int_1^3f(x)\,dx\le10$。`,m`区間長を両方の高さに掛けます。`,m`$2(3-1)=4$、$5(3-1)=10$。`),
@@ -294,7 +295,7 @@ add("riemann-sums","小長方形の和と定積分","一つの項を長方形の
  ex("和の極限を積分で読む",q("sum-limit",m`$\lim_{n\to\infty}\dfrac1n\sum_{k=1}^n\left(\dfrac kn\right)^2$ を求めなさい。`,m`$\dfrac13$。`,m`$\Delta x=\dfrac1n$、$x_k=\dfrac kn$、高さは $x_k^2$。$[0,1]$ の $x^2$ の積分に対応します。`,m`$x^2$ は $[0,1]$ で連続なので、和の極限は $\int_0^1x^2\,dx=\left[\dfrac{x^3}{3}\right]_0^1=\dfrac13$。`))
 ],[s("sum-setup","左端から右端までの位置",m`$[a,b]$ を $n$ 等分した右端は $a+\dfrac{(b-a)k}{n}$。関数へ代入した高さと、幅を掛けます。`,m`\Delta x=\frac{b-a}{n},\quad x_k=a+\frac{(b-a)k}{n}`,m`$[1,2]$ の $y=x$ の右端の和は？`,m`$\dfrac1n\sum_{k=1}^n\left(1+\dfrac kn\right)$。幅は $\dfrac1n$、左端の $1$ を位置へ足します。`),
  s("sum-limit","連続関数の和を積分へ",m`幅がゼロへ近づく等分の和で、関数が区間で連続なら、幅と高さの積の和は定積分に収束します。`,m`\lim_{n\to\infty}\frac1n\sum_{k=1}^nf\left(\frac kn\right)=\int_0^1f(x)\,dx`,m`$f(x)=x$ のときの値は？`,m`$\int_0^1x\,dx=\dfrac12$。`)],[
- q("sum-setup",m`$[0,2]$ を $n$ 等分した幅は？`,m`$\dfrac2n$。`,m`全体の長さを個数で割ります。`,m`$\dfrac{2-0}{n}=\dfrac2n$。`),
+ q("sum-setup",m`$[0,2]$ を $n$ 等分した幅は？`,m`$\dfrac2n$。`,m`同じ幅を $n$ 個並べると、全体の長さはいくつですか。`,m`$\dfrac{2-0}{n}=\dfrac2n$。`),
  q("sum-limit",m`$\int_0^1x\,dx$ は？`,m`$\dfrac12$。`,m`$x$ の原始関数は $\dfrac{x^2}{2}$ なので、両端での値の差を求めます。`,m`$\left[\dfrac{x^2}{2}\right]_0^1=\dfrac12$。`)
 ],[
  q("sum-setup",m`$[0,2]$ を $n$ 等分し、各右端での $y=x$ を高さとする長方形の面積の和は？`,m`$\dfrac2n\sum_{k=1}^n\dfrac{2k}{n}$。`,m`幅は $\dfrac{2-0}{n}$、第 $k$ 右端は $0+k\dfrac2n$。$y=x$ なので高さも $\dfrac{2k}{n}$ です。`,m`幅 $\dfrac2n$、高さ $\dfrac{2k}{n}$、個数 $n$。`),
@@ -313,25 +314,56 @@ add("riemann-sums","小長方形の和と定積分","一つの項を長方形の
 
 // Derived checks are assembled only after every source lesson has been registered.
 math3Chapter7Lessons.sort((a,b)=>math3DefiniteOrder.indexOf(a.slug)-math3DefiniteOrder.indexOf(b.slug));
+// Contrast a changed hypothesis with the original task while keeping the review family.
+const continuousAtEnds=q("domain",m`$\int_0^1\dfrac1{x+1}\,dx$ に連続関数の公式を使えますか。理由も答えなさい。`,
+ m`使えます。分母が区間全体で正だからです。`,m`分母が $0$ になる点は区間に含まれますか。`,
+ m`$0\le x\le1$ なら $1\le x+1\le2$。$\dfrac1{x+1}$ は両端を含めて連続です。`);
+const decreasingSubstitution=q("sub-bounds",m`$\int_0^1(3-2x)^3\,dx$ を $t=3-2x$ で置換し、積分の下端を上端より小さくして表しなさい。`,
+ m`$\dfrac12\int_1^3t^3\,dt$。`,m`両端を移すと $t$ はどちら向きに動きますか。`,
+ m`$x=0,1$ のとき $t=3,1$。$dx=-\dfrac12dt$ より $-\dfrac12\int_3^1t^3\,dt$。上下端を入れ替えると符号が変わります。`);
+const symmetricSum=q("sym-value",m`$\int_{-2}^2(x^5+3x^2)\,dx$ を、左右の対称性を使って求めなさい。`,
+ m`$16$。`,m`$x$ を $-x$ に替えたとき、どちらの項が符号を変えますか。`,
+ m`両項とも連続です。対称区間なので奇関数 $x^5$ の積分は $0$。偶関数の項は $2\int_0^2 3x^2\,dx=2[x^3]_0^2=16$。`);
+const continuousOdd=q("sym-condition",m`$\int_{-2}^2\dfrac{x}{1+x^2}\,dx$ に奇関数の公式を使えますか。理由も答えなさい。`,
+ m`使えます。連続な奇関数を原点に対称な区間で積分するので、値は $0$ です。`,
+ m`入力の符号を変えたときの値と、分母が $0$ になる点を調べると？`,
+ m`$\dfrac{-x}{1+(-x)^2}=-\dfrac{x}{1+x^2}$。分母は $1$ 以上なので、$[-2,2]$ 全体で連続です。`);
+const movingBoth=q("two-ends",m`$\dfrac{d}{dx}\int_{x^2}^{2x}e^t\,dt$ は？`,
+ m`$2e^{2x}-2xe^{x^2}$。`,m`上端と下端はそれぞれどんな割合で変わりますか。`,
+ m`定積分は $e^{2x}-e^{x^2}$ です。上端の微分は $2$、下端の微分は $2x$ なので、下端からの項 $2xe^{x^2}$ を引きます。`);
+const leftRectangles=q("sum-setup",m`$[1,2]$ を $n$ 等分し、各小区間の左端での $y=x^2$ を高さとします。長方形の面積の和は？`,
+ m`$\dfrac1n\displaystyle\sum_{k=1}^n\left(1+\dfrac{k-1}{n}\right)^2$。`,
+ m`第 $1$ 区間の左端はどこですか。`,
+ m`幅は $\dfrac1n$。第 $k$ 区間の左端は、$1$ から幅を $k-1$ 個進んだ $1+\dfrac{k-1}n$ です。これを二乗して高さにします。`);
+const twoReversals=q("reverse-compare",m`$[0,1]$ で連続な $f,g$ が $f\le g$ を満たします。$\int_1^0(-f)\,dx$ と $\int_1^0(-g)\,dx$ の大小は？`,
+ m`$\int_1^0(-f)\,dx\le\int_1^0(-g)\,dx$。`,
+ m`両方の積分の上下端を入れ替えると、負号はどうなりますか。`,
+ m`$\int_1^0(-f)\,dx=\int_0^1 f\,dx$ で、$g$ も同様。$[0,1]$ 全体で $f\le g$ なので、その向きで比べられます。`);
+const productTest=q("linearity-scope",m`$\int_0^1 x(1-x)\,dx$ は $\left(\int_0^1x\,dx\right)\left(\int_0^1(1-x)\,dx\right)$ と等しいですか。`,
+ m`等しくありません。左は $\dfrac16$、右は $\dfrac14$ です。`,
+ m`左の積を展開してから、両辺を別々に計算すると？`,
+ m`左は $\int_0^1(x-x^2)\,dx=\dfrac12-\dfrac13$。右は $\dfrac12\cdot\dfrac12$。和に使える積分の性質を積には使えません。`);
 export const math3DefiniteCheckSelection=[
  ["definite-meaning","practice-1","review-1"],["definite-meaning","practice-4","review-2"],
- ["endpoint-evaluation","practice-3","review-1"],["endpoint-evaluation","practice-4","review-2"],
+ ["endpoint-evaluation","practice-3","review-1"],["endpoint-evaluation","practice-4","review-2",continuousAtEnds],
  ["integral-properties","practice-1","review-1"],["integral-properties","practice-3","review-2"],["integral-properties","practice-6","review-3"],
  ["dummy-variable","practice-5","review-1"],["dummy-variable","practice-4","review-2"],
- ["definite-substitution","practice-1","review-1"],["definite-substitution","practice-6","review-2"],
+ ["definite-substitution","practice-1","review-1"],["definite-substitution","practice-6","review-2",decreasingSubstitution],
  ["definite-parts","practice-1","review-1"],["definite-parts","practice-6","review-2"],
- ["integral-symmetry","practice-3","review-1"],["integral-symmetry","practice-2","review-2"],
+ ["integral-symmetry","practice-3","review-1",symmetricSum],["integral-symmetry","practice-2","review-2",continuousOdd],
  ["integral-function","practice-1","review-1"],["integral-function","practice-4","review-2"],
- ["moving-endpoints","practice-3","review-1"],["moving-endpoints","practice-4","review-2"],
- ["riemann-sums","practice-1","review-1"],["riemann-sums","practice-6","review-2"],
- ["integral-bounds","practice-3","review-1"],["integral-bounds","practice-2","review-3"],
+ ["moving-endpoints","practice-3","review-1"],["moving-endpoints","practice-4","review-2",movingBoth],
+ ["riemann-sums","practice-1","review-1",leftRectangles],["riemann-sums","practice-6","review-2"],
+ ["integral-bounds","practice-3","review-1"],["integral-bounds","practice-2","review-3",twoReversals],
  ["integral-bounds","practice-6","review-2"],["integral-bounds","practice-4","review-4"],
- ["integral-properties","practice-2","review-4"]
+ ["integral-properties","practice-2","review-4",productTest]
 ] as const;
-function picked(slug:string,key:string):Q{
+function picked(slug:string,key:string,variant?:Q):Q{
  const a=math3Chapter7Exercises.find(e=>e.id==="m3-"+slug+"-"+key+"-v1");
  if(!a)throw new Error("Missing definite integral source: "+slug+" "+key);
- return {family:slug+"-"+a.family,prompt:a.prompt,answer:a.answer,hint:a.hints[0],working:a.steps[0].text};
+ if(variant&&variant.family!==a.family)throw new Error("Definite integral practice family mismatch: "+slug+" "+key);
+ const item=variant??{prompt:a.prompt,answer:a.answer,hint:a.hints[0],working:a.steps[0].text};
+ return {...item,family:slug+"-"+a.family};
 }
 const checkExamples=[picked("definite-substitution","practice-3"),picked("moving-endpoints","practice-6")];
 const checkSupplements=math3Chapter7Lessons.flatMap(l=>l.supplements.map(a=>({...a,id:l.slug.slice(3)+"-"+a.id})));
@@ -344,4 +376,4 @@ add("definite-integrals-check","定積分の総確認","動く変数、両端、
  picked("dummy-variable","ready-1"),picked("integral-bounds","ready-1")
 ],[
  picked("definite-substitution","guided-1"),picked("moving-endpoints","guided-2")
-],math3DefiniteCheckSelection.map(([slug,p])=>picked(slug,p)),math3DefiniteCheckSelection.map(([slug,,r])=>picked(slug,r)),"m3-integral-bounds");
+],math3DefiniteCheckSelection.map(([slug,p,,variant])=>picked(slug,p,variant)),math3DefiniteCheckSelection.map(([slug,,r])=>picked(slug,r)),"m3-integral-bounds");

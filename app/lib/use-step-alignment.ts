@@ -12,8 +12,13 @@ export function useStepAlignment(
     if (!enabled || !root) return;
     const content = root.querySelector("[data-step-content],.basic-passage,.formula-correspondence-readout,.walkthrough-current");
     const figure = root.querySelector(".walkthrough-visuals");
+    const example = root.closest("article.example");
+    const answer = root.closest(".feedback");
+    const question = answer?.closest(".question");
+    const prompt = example?.querySelector(":scope > p") ?? question?.querySelector(":scope > div > h3");
+    const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4") ?? root.querySelector(":scope > h3");
     const controls = root.querySelector(".learning-step-controls");
-    if (!content || !controls) return;
+    if (!content || !controls || getComputedStyle(controls).position !== "fixed") return;
 
     const align = (stepChanged = false) => {
       if (!root.getClientRects().length) return;
@@ -25,20 +30,54 @@ export function useStepAlignment(
       const feedback = content.hasAttribute("data-answer-feedback") && box.height > bottom - top
         ? content.querySelector(".note[role=status]")
         : null;
-      const anchor = feedback ?? (keepHeading ? root : content);
+      // The desktop graph sits in a grid with display:contents. Measure
+      // its real children too, as its own box is then empty.
+      const end = Math.max(box.bottom, figure?.getBoundingClientRect().bottom ?? 0,
+        ...Array.from(figure?.querySelectorAll(".focused-coordinate > *") ?? [],
+          item => item.getBoundingClientRect().bottom));
+      const canKeepHeading = end - root.getBoundingClientRect().top <= bottom - top;
+      const anchor = feedback ?? (keepHeading && canKeepHeading ? root : content);
       const spaceAbove = anchor.getBoundingClientRect().top - top;
-      const overlap = Math.max(box.bottom, figure?.getBoundingClientRect().bottom ?? 0) - bottom;
       const restoreStart = content.hasAttribute("data-step-content") || content.classList.contains("walkthrough-current");
-      if (stepChanged && restoreStart && spaceAbove < 0) {
-        window.scrollBy({ top: spaceAbove, behavior: "instant" });
-      } else if (overlap > 0 && spaceAbove > 0) {
-        window.scrollBy({ top: Math.min(overlap, spaceAbove), behavior: "instant" });
+      let shift = Math.max(0, Math.min(end - bottom, spaceAbove));
+      if (stepChanged && restoreStart && spaceAbove < 0) shift = spaceAbove;
+
+      // If the full prompt fits, retain it when the next step is shorter.
+      // Otherwise start with the current reasoning, never a stray half line.
+      if (prompt && (stepChanged || shift > 0)) {
+        const room = prompt.getBoundingClientRect().top - top;
+        if (end - bottom <= room) {
+          if (room < shift) shift = room;
+        } else if (room < shift && spaceAbove > 0) {
+          shift = spaceAbove;
+        }
       }
+      if (heading && (stepChanged || shift > 0) && heading.getClientRects().length) {
+        const title = heading.getBoundingClientRect();
+        if (title.top < top + shift && title.bottom > top + shift - 8) {
+          const nextTop = answer ? box.top : prompt?.getBoundingClientRect().top ?? box.top;
+          shift = Math.max(shift, nextTop - top);
+        }
+      }
+      // A short adjustment or a fragment jump may expose only the last
+      // line of the lesson introduction. Keep the whole title or start
+      // at the task, without scrolling a student's manual reading.
+      if (stepChanged || shift > 0) {
+        const intro = document.querySelector(".focused-hero")?.getBoundingClientRect();
+        const headerBottom = top - 8;
+        if (intro && intro.top < headerBottom + shift - 2 && intro.bottom > headerBottom + shift) {
+          shift = Math.max(shift, Math.min(spaceAbove, intro.bottom - headerBottom));
+        }
+      }
+      if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: "instant" });
     };
     const frame = requestAnimationFrame(() => align(true));
     const observer = new ResizeObserver(() => align());
     observer.observe(content);
-    if (figure) observer.observe(figure);
+    if (figure) {
+      observer.observe(figure);
+      figure.querySelectorAll(".focused-coordinate > *").forEach(item=>observer.observe(item));
+    }
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();

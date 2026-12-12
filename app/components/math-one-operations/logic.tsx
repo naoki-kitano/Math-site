@@ -195,7 +195,7 @@ function addLeft(t: number, contradiction: boolean) {
       <g transform={`translate(${((-2 * 266) / 9) * t} ${-23 * t})`}>
         <Segment a={[x(0), 94]} b={[x(-3), 94]} color={amber} width={4} />
         <Dot p={[x(-3), 94]} color={amber} />
-        <MathLabel p={[x(-1.5), 82]} tex="b" width={24} color={amber} />
+        <MathLabel p={[x(-2.4), 82]} tex="b" width={24} color={amber} />
       </g>
       {contradiction && (
         <>

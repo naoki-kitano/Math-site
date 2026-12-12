@@ -130,7 +130,7 @@ test('scaffolds, full proofs, method choices and review variants remain separate
  assert.ok(choices.length>=12);
  for(const e of choices){
   assert.ok(!/対偶を用いて|背理法で/.test(e.prompt),e.id);
-  assert.ok(e.prompt.includes('理由')&&e.answer.includes('から。'),e.id);
+  assert.ok(e.prompt.includes('理由')&&/から(?:です)?。/.test(e.answer),e.id);
   const repair=check.supplements.find(s=>s.id===e.repair);
   assert.ok(repair.text.includes('方法の一例')&&repair.text.includes('別解'),e.id);
  }

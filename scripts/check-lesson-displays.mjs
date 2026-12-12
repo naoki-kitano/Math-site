@@ -11,7 +11,9 @@ const require = createRequire(
   process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE ??
     (runnerPackage && existsSync(runnerPackage) ? runnerPackage : import.meta.url),
 );
-const { webkit, devices } = require('playwright');
+const playwright = require('playwright');
+const { devices } = playwright;
+const engine = process.env.MATHCANVAS_ENGINE ?? 'webkit';
 const base = (process.env.MATHCANVAS_CHECK_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const ext = process.env.MATHCANVAS_STATIC === '1' ? '.html' : '';
 const output = process.env.MATHCANVAS_SCREENSHOTS ?? 'outputs/lesson-displays';
@@ -20,6 +22,11 @@ const catalog = process.env.MATHCANVAS_LESSON_INVENTORY
   : null;
 const { lessons } = catalog ?? (await loadContent('lessons'));
 const { formulaCorrespondence } = catalog ?? (await loadContent('formula-correspondence'));
+const { preparationChecks } = await loadContent('prerequisite-checks');
+const { lessonQuestionOrder } = await loadContent('lesson-question-order');
+const bank = await loadContent('lessons');
+const bankLessons = new Map(bank.lessons.map(lesson=>[lesson.slug,lesson]));
+const questions = Map.groupBy(bank.exercises, q=>q.lesson);
 const { subjectForChapter } = await loadContent('chapters');
 const subjectOf = (lesson) => lesson.subject ?? subjectForChapter(lesson.chapter);
 const subject = process.env.MATHCANVAS_SUBJECT;
@@ -33,11 +40,17 @@ if (!inventory.length || (slugs.size && inventory.length !== slugs.size)) {
   );
 }
 const expectedExamples = inventory.reduce((total, lesson) => total + lesson.examples.length, 0);
-const contextOptions = { ...devices['iPhone 13'], locale: 'ja-JP', reducedMotion: 'reduce' };
+const desktop = engine==='chromium';
+const contextOptions = { ...(desktop ? {viewport:{width:1200,height:850}} : devices['iPhone 13']), locale: 'ja-JP', reducedMotion: 'reduce' };
+if (process.env.MATHCANVAS_VIEWPORT) {
+  const [width,height] = process.env.MATHCANVAS_VIEWPORT.split('x').map(Number);
+  if (!(width>0&&height>0)) throw Error('Use a viewport like 320x568');
+  Object.assign(contextOptions,{viewport:{width,height},deviceScaleFactor:1});
+}
 const captures = new Map(),
   results = [],
   errors = [];
-const browser = await webkit.launch({ headless: true });
+const browser = await playwright[engine].launch({ headless: true, executablePath:process.env.MATHCANVAS_BROWSER });
 const activeSelector = '.task-pane:not([hidden])';
 const outputPath = (name) => path.join(output, name);
 const ledger = outputPath('lesson-states.jsonl');
@@ -144,7 +157,9 @@ function inspectDisplay({ kind, diagram }) {
   const nav = next?.getBoundingClientRect();
   if (nav && (nav.top < 0 || nav.bottom > innerHeight + 2 || nav.right > width + 2 || nav.left < -2))
     add('navigation-outside-screen', { left: nav.left, top: nav.top, bottom: nav.bottom });
-  const main = pane.querySelector('.formula-correspondence-readout,.basic-passage,.walkthrough-current');
+  if (nav && !next.contains(document.elementFromPoint(nav.x+nav.width/2,nav.y+nav.height/2)))
+    add('navigation-obscured',{label:next.textContent});
+  const main = pane.querySelector('.relation-explorer>[data-step-content],.formula-correspondence>[data-step-content],.formula-correspondence-readout,.basic-passage,.walkthrough-current');
   const body = main && visible(main) ? main.getBoundingClientRect() : null;
   const overlap =
     nav && body ? Math.max(0, Math.ceil(body.bottom - next.parentElement.getBoundingClientRect().top)) : 0;
@@ -194,10 +209,20 @@ function inspectDisplay({ kind, diagram }) {
     const g = svg.getBoundingClientRect(),
       clip = getComputedStyle(svg).overflow !== 'visible';
     const seen = [];
-    for (const label of svg.querySelectorAll('text')) {
-      if (label.ownerSVGElement !== svg || !visible(label) || getComputedStyle(label).opacity === '0') continue;
+    // Browser support for math-style determines whether the visible
+    // label is native MathML or the HTML copy of the same expression.
+    const markerSelector='foreignObject .katex-html,foreignObject .katex-mathml semantics > :first-child';
+    for (const label of svg.querySelectorAll('text,'+markerSelector)) {
+      const host=label.closest('foreignObject')??label;
+      if (host.ownerSVGElement !== svg || !visible(host)) continue;
+      if (!label.getClientRects().length || getComputedStyle(label).visibility==='hidden') continue;
+      const native=label.closest('.katex-mathml');
+      if (native && getComputedStyle(native).position==='absolute') continue;
+      let hidden=false;
+      for (let el=label;el&&el!==svg;el=el.parentElement) if(Number(getComputedStyle(el).opacity)<0.18){hidden=true;break;}
+      if(hidden)continue;
       const rect = label.getBoundingClientRect(),
-        text = label.textContent.trim();
+        text = label.closest('[data-tex]')?.dataset.tex ?? label.textContent.trim().replaceAll('\u200b','');
       if (!text || rect.width < 1 || rect.height < 1) continue;
       if (
         clip &&
@@ -215,14 +240,14 @@ function inspectDisplay({ kind, diagram }) {
       if (rect.left < -2 || rect.right > width + 2)
         labels.push({ type: 'screen-edge', text, excess: Math.ceil(Math.max(-rect.left, rect.right - width)) });
       for (const prior of seen) {
-        if (prior.text === text) continue;
+        if (prior.host===host) continue;
         const x = Math.min(rect.right, prior.rect.right) - Math.max(rect.left, prior.rect.left);
         const y = Math.min(rect.bottom, prior.rect.bottom) - Math.max(rect.top, prior.rect.top);
         const fraction = (x * y) / Math.min(rect.width * rect.height, prior.rect.width * prior.rect.height);
         if (x > 2 && y > 2 && fraction > 0.35)
           labels.push({ type: 'overlap', text: [prior.text, text], fraction: Number(fraction.toFixed(2)) });
       }
-      seen.push({ text, rect });
+      seen.push({ text, rect, host });
     }
   }
   if (diagram && (!visual || visual.getBoundingClientRect().height < 4)) add('missing-diagram', diagram);
@@ -233,6 +258,17 @@ function inspectDisplay({ kind, diagram }) {
     .filter((f) => f.status === 'loaded' && f.family.startsWith('KaTeX'))
     .map((f) => f.family);
   if (equations.length && !mathFonts.length) add('missing-font', 'KaTeX');
+  const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+  const controls = next?.parentElement.getBoundingClientRect().top ?? innerHeight;
+  const content = Array.from(pane.querySelectorAll(
+    '.relation-explorer>[data-step-content],.walkthrough-visuals figure,.walkthrough-visuals svg[role=img],.walkthrough-visuals .focused-coordinate>*,.walkthrough-current,.formula-correspondence-readout,.start-check,.basic-passage,.structure-diagram,.operation-drawing'
+  )).filter(visible).map(el=>el.getBoundingClientRect());
+  const edge=nav?Math.ceil(Math.max(0,...content.map(r=>r.bottom-controls))):0;
+  const upperEdge=nav?Math.ceil(Math.max(0,...content.map(r=>top-r.top))):0;
+  // The deliberately expanded full solution is a scrollable document.
+  // The current step must fit without hiding its conditions or labels.
+  if (/^(?:basics-\d+|operation-\d+|example-\d+-\d+)$/.test(kind) && (edge>2 || upperEdge>2))
+    add('current-step-outside-view',{edge,upperEdge});
   const walk = pane.querySelector('.example-walkthrough');
   return {
     kind,
@@ -243,15 +279,16 @@ function inspectDisplay({ kind, diagram }) {
     graphSelector,
     targets,
     overlap,
+    edge, upperEdge,
     failures,
     ...(labels.length ? { labels: labels.slice(0, 12) } : {}),
   };
 }
 function summary() {
   return {
-    engine: 'WebKit',
+    engine: desktop?'Chromium':'WebKit',
     version: browser.version(),
-    device: 'iPhone 13',
+    device: desktop?'Desktop':'iPhone 13',
     viewport: contextOptions.viewport,
     base,
     subject: subject ?? 'all',
@@ -405,8 +442,46 @@ async function worker() {
         });
         await settle();
         row.entry = (await inspect('entry')).pane;
-        if (!(subjectOf(lesson) === '数学B' && lesson.section === '章末確認' && lesson.examples.length)) {
-          if ((await readPane()) !== 'basics') await jump('basics', 'basics');
+        // Compare the actual controls and question IDs. A URL jump to
+        // #basics would silently bypass an early application or broken exit.
+        const expectedChecks=preparationChecks(lesson.slug);
+        const {warmup}=lessonQuestionOrder(bankLessons.get(lesson.slug),questions.get(lesson.slug));
+        row.prepare=[];
+        row.warmup=[];
+        for (const check of expectedChecks) {
+          const current=page.locator('[data-task-pane="prepare"]:visible .review-check');
+          const id=await current.getAttribute('data-check-id');
+          if(id!==check.id)throw Error('Expected preparation '+check.id+', found '+id);
+          row.prepare.push(id);
+          await current.locator('.option').nth(check.correct).evaluate(button=>button.click());
+          await settle();
+          await step();
+          await inspect('preparation-'+row.prepare.length);
+          await step();
+        }
+        for (const question of warmup) {
+          const current=page.locator('[data-task-pane="warmup"]:visible .question:visible');
+          const id=await current.getAttribute('data-question-id');
+          if (id!==question.id) throw Error('Expected warm-up '+question.id+', found '+id);
+          row.warmup.push(id);
+          const prefix='warmup-'+row.warmup.length;
+          await inspect(prefix);
+          // Reveal a solution without adding a claim of independent mastery.
+          if(question.kind==='paper'){
+            await current.getByRole('button',{name:'解答から確かめる',exact:true}).evaluate(button=>button.click());
+            await settle();
+          } else await step();
+          for(let i=0; (await readPane())==='warmup' && (await current.getAttribute('data-question-id'))===id; i++){
+            if(i>=24)throw Error('Warm-up did not advance '+id);
+            await inspect(prefix+'-solution-'+i);
+            await step();
+          }
+        }
+        row.afterEntry=await readPane();
+        const startsWithExample=subjectOf(lesson)==='数学B' && lesson.section==='章末確認' && lesson.examples.length>0;
+        if(row.afterEntry!==(startsWithExample?'example-0':'basics'))
+          throw Error('Unexpected first explanation '+row.afterEntry);
+        if (!startsWithExample) {
           const tabs = page.locator(
             activeSelector + ' .unit-stages button:visible,' + activeSelector + ' .rotation-stages button:visible',
           );

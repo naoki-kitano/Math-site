@@ -90,7 +90,7 @@ export const mathAGeometryTopics=[
  m`外点では $AF=AB+BF$ なので $AF>BF$ です。比の計算だけが合っていても、この配置と矛盾する値は使えません。`
  ],"外点では全体の線分と部分の線分を区別します。",[
  S("menelaus-ratio","一直線の三点から比を求める","相似をつくる平行な補助線が、比の積の根拠です。",ratios.map(([a,b])=>g.cevian(1,a,1,b,true))),
- S("outer-ratio","外点側の長短を確かめる","求めた比が、外点の位置と一致するか確かめます。",range(9,2).map(n=>g.cevian(1,n,1,2,true)))
+ S("outer-ratio","外点側の長短を確かめる","外点がどちら側にあるかを見て、二つの線分の長短を比べます。",[[1,4,1],[3,1,1],[1,5,0],[2,3,1],[4,3,0],[5,2,1],[3,4,0],[2,7,1],[5,3,0]].map(([a,b,side])=>g.outerRatio(a,b,!!side)))
  ],sections[1]),
  T("geometry-converses","辺の比による図形の証明","辺の比を使って、三本の線が一点で交わることや三点が一直線上にあることを示します。",[
  "チェバやメネラウスの逆は、比の積が一であることから、それぞれ三線が一点で交わる、三点が一直線に並ぶと結論する定理です。各定理の点の配置も確認します。",
@@ -154,8 +154,8 @@ export const mathAGeometryTopics=[
  m`中心が接線の同じ側なら垂直方向の距離は $|r-s|$、反対側なら $r+s$。接点間の長さは、それぞれ $\sqrt{d^2-(r-s)^2}$、$\sqrt{d^2-(r+s)^2}$ です。半径が等しい外共通接線では三角形がつぶれますが、二本の半径と接点間・中心間の線分が長方形をつくるので、接点間の長さは $d$ です。`,
  m`正の接点間距離を求めるには、前者は $d>|r-s|$、後者は $d>r+s$ が必要です。等号では接点が一致する接触境界であり、通常の正の線分とは区別します。`
  ],"二中心が接線の同じ側か反対側かを確かめます。",[
- S("external-common","半径の差を一辺にする","外共通接線では二中心が同じ側です。",[[4,1,5],[5,1,5],[3,1,5],[6,2,6],[5,2,5],[4,2,4],[6,3,5],[7,2,13],[8,3,13]].map(([r,s,d])=>g.commonTangent(r,s,d))),
- S("internal-common","半径の和を一辺にする","内共通接線では二中心が反対側です。",[[2,1,5],[3,1,5],[2,2,5],[4,1,13],[3,2,13],[4,2,10],[5,3,17],[2,3,6],[3,3,10]].map(([r,s,d])=>g.commonTangent(r,s,d,true)))
+ S("external-common","半径の差を一辺にする","外共通接線では二中心が同じ側です。",[[3,1,5],[5,1,5],[4,1,5],[6,2,6],[5,2,5],[4,2,4],[6,3,5],[7,2,13],[8,3,13]].map(([r,s,d])=>g.commonTangent(r,s,d))),
+ S("internal-common","半径の和を一辺にする","内共通接線では二中心が反対側です。",[[3,1,5],[2,1,5],[2,2,5],[4,1,13],[3,2,13],[4,2,10],[5,3,17],[2,3,6],[3,3,10]].map(([r,s,d])=>g.commonTangent(r,s,d,true)))
  ],sections[2])
 ];
 // Retain every readiness question, and present only preparation relevant to this lesson.
@@ -174,11 +174,35 @@ addRepairExample(mathAGeometryTopics,"ma-two-circles","circle-contact",g.circles
 addRepairExample(mathAGeometryTopics,"ma-two-circles","circle-position",g.circles(3,3,0));
 const positionHelp=mathAGeometryTopics.find(b=>b.lesson.slug==="ma-two-circles")!.lesson.supplements.find(h=>h.id==="circle-position")!;
 positionHelp.text+="\n"+m`半径を $r,s$、中心間距離を $d$ とすると、$d>r+s$ で外側に離れ、$|r-s|<d<r+s$ で二交点、$d<|r-s|$ で一方が内部にあり交点なしです。同心でも半径が違えば交わりません。`;
+function combinedArea(scale:number):Q{
+ return q(m`相似な二つの三角形の相似比は $2:3$、面積の和は $${13*scale}\,\mathrm{cm}^2$ です。小さい方の面積は何 $\mathrm{cm}^2$ ですか。`,
+  m`$${4*scale}\,\mathrm{cm}^2$ です。`,
+  "相似な三角形では、底辺の比と高さの比はどうなりますか。",
+  m`底辺も高さも $2:3$ なので、面積比は $2^2:3^2=4:9$。小さい方は全体の $\frac{4}{4+9}$ です。$${13*scale}\times\frac{4}{13}=${4*scale}$。`);
+}
+function compareTangents(r:number,s:number,d:number):Q{
+ const diff=r-s;
+ return q(m`半径 $${r},${s}$、中心間距離 $${d}$ の二円に外共通接線と内共通接線を引きます。接点間の長さが長い方を理由とともに答え、その長さを求めなさい。`,
+  m`外共通接線で、長さは $${Math.sqrt(d*d-diff*diff)}$ です。`,
+  "二つの直角三角形で、斜辺が同じときに他の二辺の長さがどう変わるか考えます。",
+  m`斜辺はどちらも $${d}$。半径の差 $${diff}$ は和 $${r+s}$ より小さいので、もう一辺は差を使う外共通接線の方が長くなります。$\sqrt{${d}^2-${diff}^2}=${Math.sqrt(d*d-diff*diff)}$ です。`);
+}
+function chooseConverse(outer:boolean):Q{
+ return q(m`三角形 $ABC$ で $D,E$ はそれぞれ辺 $BC,CA$ の内部、$F$ は${outer?"辺 $AB$ の $B$ 側の延長上":"辺 $AB$ の内部"}です。$BD:DC=1:2$、$CE:EA=2:5$、$AF:FB=5:1$ です。チェバの定理の逆から $AD,BE,CF$ が一点で交わるといえますか。理由も答えなさい。`,
+  outer?"いえません。$F$ が辺の外側なので、ここで使えるのはメネラウスの定理の逆です。":"いえます。三点とも辺の内部にあり、比の積が $1$ なので、$AD,BE,CF$ は一点で交わります。",
+  "比の積のほかに、三つの分点が辺の内側にあるか確かめます。",
+  m`$\frac12\cdot\frac25\cdot5=1$。`+(outer?"二点は辺の内部で、$F$ だけが延長上です。":"三点とも辺の内部です。"));
+}
 const check=chapterCheck("平面図形の性質","ma-plane-geometry-check",mathAGeometryTopics,sections,{
  "ma-two-circles-circle-position":[1,2,3,4,5,6,7,8],
  "ma-triangle-sides-angles-triangle-existence":[1,2,3,4,7,8],
  "ma-geometry-converses-converse-ceva":[1,2,3,4,7,8],
  "ma-geometry-converses-converse-menelaus":[1,2,3,4,7,8]
+},{
+ "ma-menelaus-outer-ratio":{...g.outerRatio(7,4,false),review:g.outerRatio(7,4,true)},
+ "ma-area-ratios-squared-ratio":{...combinedArea(3),review:combinedArea(5)},
+ "ma-common-tangents-external-common":{...compareTangents(6,1,13),review:compareTangents(7,1,10)},
+ "ma-geometry-converses-converse-ceva":{...chooseConverse(false),review:chooseConverse(true)}
 });
 export const mathAChapter3Lessons=[...mathAGeometryTopics.map(b=>b.lesson),{
  ...check.lesson,

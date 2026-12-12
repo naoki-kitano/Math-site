@@ -37,8 +37,23 @@ try{
   for(const name of ['まず図で確かめる','基本の説明','練習から'])assert.equal(await page.getByRole('link',{name,exact:true}).count(),0);
   assert.equal(await page.locator('[data-task-pane="prepare"] .review-check').isVisible(),true);
   assert.equal(await page.locator('[data-task-pane="prepare"] .option').first().isVisible(),true);
-  await page.getByRole('button',{name:'まだ分からない',exact:true}).click();await page.getByRole('button',{name:'次の確認へ',exact:true}).click();
-  await page.getByRole('button',{name:'まだ分からない',exact:true}).click();await page.locator('[data-task-pane="prepare"]').getByRole('button',{name:'次へ',exact:true}).click();
+  const preparation=page.locator('[data-task-pane="prepare"]');
+  for(const check of ['log','exponent']){
+    assert.equal(await preparation.locator('.review-check').getAttribute('data-check-id'),check);
+    await preparation.locator('.step-next').click();
+    await preparation.getByRole('status').waitFor();
+    await preparation.locator('.step-next').click();
+  }
+  const throughOperation=async slug=>{
+    const drawing=page.locator('[data-task-pane="operation"]:visible [data-operation="'+slug+'"]');
+    await drawing.waitFor();
+    const last=Number(await drawing.getAttribute('data-last'));
+    for(let i=0;i<=last;i++){
+      assert.equal(Number(await drawing.getAttribute('data-stage')),i);
+      await next(drawing).click();
+    }
+    assert.deepEqual(await visible(),['example-0']);
+  };
   assert.equal(await page.locator('[data-task-pane="warmup"]').count(),0);
   assert.deepEqual(await visible(),['basics']);assert.equal(await page.locator('.formula-progress:visible').count(),0);
   assert.equal(await page.locator('.focused-navigation:visible').count(),0);
@@ -47,7 +62,7 @@ try{
   await next(formula).click();assert.equal(await formula.locator('.start-check:visible').count(),1);
   await formula.locator('path[marker-end]').first().waitFor();assert.equal(await formula.locator('path[marker-end]').count(),2);
   await next(formula).click();assert.equal(await formula.locator('.start-check:visible').count(),1);
-  await next(formula).click();assert.deepEqual(await visible(),['example-0']);
+  await next(formula).click();await throughOperation('logarithm-laws');
   const walkthrough=page.locator('#first-example .example-walkthrough');
   assert.equal(await walkthrough.locator('[aria-live] .step').count(),1);
   const initialExampleProgress=await progress();
@@ -111,7 +126,7 @@ try{
   assert.equal(await baseFormula.getAttribute('data-stage'),'1');
   for(let i=0;i<2;i++)await next(baseFormula).click();
   assert.equal(await baseFormula.getAttribute('data-stage'),'3');assert.equal(await baseFormula.locator('.start-check:visible').count(),1);
-  await next(baseFormula).click();assert.deepEqual(await visible(),['example-0']);
+  await next(baseFormula).click();await throughOperation('logarithm-base-change');
   for(const exampleId of ['example-0','example-1']){
    const walk=page.locator('[data-task-pane="'+exampleId+'"]:visible .example-walkthrough');
    await walk.getByText('解説をまとめて読む',{exact:true}).click();await settle();await next(walk).click();

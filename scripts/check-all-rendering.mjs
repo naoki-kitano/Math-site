@@ -48,7 +48,8 @@ try{
     const response=await page.goto(base+path+(path==='/'?'':'.html'),{waitUntil:'load',timeout:60000});
     if(lessonPaths.has(path)){
      await page.locator('.task-pane:visible').first().waitFor();
-     await page.waitForFunction(()=>!document.body.innerText.includes('練習を読み込んでいます'));
+     await page.locator('.task-pane:visible .step-next:visible').first().waitFor();
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     }
     // Some lessons initially show only prose; their formulas are in closed details.
     // Explicitly test the bundled font rather than assuming it was already used.
@@ -65,6 +66,11 @@ try{
     if(lessonPaths.has(path)){
      state.title=await page.locator('h1').innerText();
      state.panes=await page.locator('.task-pane:visible').count();
+     state.primary=await page.locator('.task-pane:visible .step-next:visible').evaluateAll(controls=>{
+       if(controls.length!==1)return false;
+       const [button]=controls,r=button.getBoundingClientRect();
+       return r.top>=0&&r.bottom<=innerHeight+1&&button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+     });
     }
     if(subjectRoutes.includes(path)){
      state.listed=await page.locator('.lesson-tile').evaluateAll(tiles=>tiles.map(tile=>({
@@ -72,7 +78,7 @@ try{
       title:tile.querySelector('h3').innerText,
      })));
     }
-    const correctLesson=!lessonPaths.has(path)||(state.panes===1&&!!state.title);
+    const correctLesson=!lessonPaths.has(path)||(state.panes===1&&state.primary&&!!state.title);
     const fitsWidth=await page.evaluate(expected=>document.documentElement.scrollWidth<=expected+1,width);
     const ok=correctLesson&&fitsWidth&&response.status()===200&&!state.raw.length&&!state.mathErrors&&!state.overflow&&!errors.length&&!failedAssets.length&&(!state.formulas||state.font)&&(!state.needsMathFont||state.mathFont);
     results.push({path,width,status:response.status(),...state,errors:[...errors],failedAssets:[...failedAssets],ok});

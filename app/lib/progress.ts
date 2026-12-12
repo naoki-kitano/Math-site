@@ -1,4 +1,5 @@
 import { exerciseById, exercises } from "../content/lessons";
+import { sameReviewSkill } from "../content/foundation-links";
 import {legacyReviewGroups,preferredReviewIds} from "../content/review-family-refinement";
 export const STORAGE_KEY = "mathcanvas.math2.progress.v1";
 export type Outcome = "independent" | "assisted" | "seen" | "retry";
@@ -43,7 +44,7 @@ export function historyFor(id:string, attempts:Attempt[]) {
 export function stateFor(id:string,attempts:Attempt[],now=Date.now()) {
   // Preserve old records, but a legacy alternate from a different refined
   // decision is not evidence of independent success on this decision.
-  const history=historyFor(id,attempts).map(a=>a.reviewOf&&exerciseById[a.exerciseId].family!==exerciseById[a.reviewOf].family?{...a,outcome:"seen" as const}:a), last=history.at(-1);
+  const history=historyFor(id,attempts).map(a=>a.reviewOf&&!sameReviewSkill(exerciseById[a.reviewOf],exerciseById[a.exerciseId])?{...a,outcome:"seen" as const}:a), last=history.at(-1);
   if(!last)return {label:"未回答",due:false,dueAt:0,needsHelp:false,retained:false};
   const breakAt=history.findLastIndex(a=>a.outcome!=="independent");
   const wins=history.slice(breakAt+1).filter(a=>a.outcome==="independent");
@@ -59,16 +60,26 @@ export function attemptedExercises(attempts:Attempt[]) {
 export function dueExercises(attempts:Attempt[],now=Date.now()) {
   return attemptedExercises(attempts).filter(e=>stateFor(e.id,attempts,now).due).sort((a,b)=>stateFor(a.id,attempts,now).dueAt-stateFor(b.id,attempts,now).dueAt);
 }
-export function alternateFor(id:string, attempts:Attempt[] = []) {
+// Authored banks also use family neighbours when checking total coverage.
+// A learner's review additionally requires the same operation and answer mode.
+function familyAlternate(id:string, attempts:Attempt[], review:boolean) {
   const source=exerciseById[id];
   const last=historyFor(id,attempts).at(-1);
-  const compatible=exercises.filter(e=>e.id!==id&&e.lesson===source.lesson&&e.family===source.family&&(e.stage==="review"||e.stage==="practice"));
+  const compatible=exercises.filter(e=>e.id!==id&&e.lesson===source.lesson&&e.family===source.family&&(e.stage==="review"||e.stage==="practice")&&(!review||sameReviewSkill(source,e)));
   const preferred=compatible.filter(e=>preferredReviewIds.has(e.id));
   const candidates=preferred.length?preferred:compatible;
   return candidates.find(e=>e.id!==last?.exerciseId&&e.stage==="review")
     ?? candidates.find(e=>e.id!==last?.exerciseId)
     ?? candidates[0];
 }
+export function alternateFor(id:string, attempts:Attempt[] = []){
+  return familyAlternate(id,attempts,false);
+}
+
+export function reviewAlternateFor(id:string, attempts:Attempt[] = []){
+  return familyAlternate(id,attempts,true);
+}
+
 export function matchesNumber(input:string, expected:number) {
   const normalized=input.normalize("NFKC").replace(/−/g,"-").trim();
   return /^[+-]?\d+(?:\.\d+)?$/.test(normalized) && Number(normalized)===expected;

@@ -1,4 +1,5 @@
 import type {Exercise,Lesson} from "./lessons";
+import {orderMathAPractice,paperFields,q} from "./matha-authoring";
 import {m,skill,countingTopic,pairs,digits,menu,sets,perm,repeat,adjacent,ends,circle,choose,chooseOrArrange,identical,groups,complement,type Q,type Skill} from "./matha-counting-authoring";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const nums=[4,3,5,6,7,8,9,10,11];
@@ -13,7 +14,7 @@ export const mathACountingTopics=[
  "二桁の整数では十の位に$0$を置けません。数字の順序を入れ替えると別の整数になることにも注意します。"
  ],"何を一通りとするかを決め、一つの条件を固定して順に書きます。",[
  S("list-pairs","表に沿って書き出す","最初の番号を固定して、次の番号をすべて調べます。",twos.map(([a,b])=>pairs(a,b))),
- S("list-digits","十の位を固定する","整数は位の順序を区別します。先頭の$0$とカードの再使用を除きます。",digitSets.map(ds=>digits(ds)))
+ S("list-digits","十の位を固定する","十の位のカードを決めたら、残りのカードから一の位を選びます。",digitSets.map(ds=>digits(ds)))
  ],"書き出して数える"),
  topic("sum-product","和の法則・積の法則","場合を分けて足すのか、選択を続けて掛けるのかを考えます。",[
  "ケーキかアイスを一つだけ選ぶなら、ケーキを選ぶ場合とアイスを選ぶ場合に分けられます。この二つは重ならないので、それぞれの個数を足します。これが和の法則です。",
@@ -135,6 +136,38 @@ const practiceGroups=sections.map((title,i)=>({id:`part-${i+1}`,title,exerciseId
 const supplements:Lesson["supplements"]=[];
 export const mathACheckExercises:Exercise[]=[];
 export const mathACheckCoverage:{lesson:string;family:string;sourceIds:string[]}[]=[];
+const transfer:Record<string,Q & {review:Q}>={
+ "ma-changing-options-unequal-options":{
+  ...q("白パンには水かお茶、黒パンには水、お茶、牛乳のどれかを付けます。パンと飲み物を一つずつ選ぶとき、水を付けるセットをパンごとに別々に数えてよいですか。全体の数も答えなさい。",
+   "よいです。パンが違えば別のセットなので、$2+3=5$ 通りです。",
+   "一つのセットを決めるには、飲み物のほかに何が必要ですか。",
+   "白パンと水、黒パンと水は別のセットです。白パンには $2$ 種類、黒パンには $3$ 種類の飲み物が付きます。"),
+  review:q("白パンには水だけ、黒パンには水、お茶、牛乳のどれかを付けます。パンと飲み物を一つずつ選ぶとき、「飲み物は $3$ 種類だから、セットも $3$ 通り」でよいですか。理由と全体の数を答えなさい。",
+   "いいえ。水のときはパンが $2$ 通りあるので、全部で $2+1+1=4$ 通りです。",
+   "飲み物を一つ決めると、パンも決まりますか。",
+   "お茶と牛乳は黒パンだけです。水は白パンにも黒パンにも付きます。")
+ },
+ "ma-circular-permutation-circle":{
+  ...q(m`$4$ 人が番号のない円卓を囲み、回転して重なるものだけを同じとします。一人を固定した後、左右を反転した分も除いて $3!\div2$ 通りと考えてよいですか。理由も答えなさい。`,
+   "いいえ。一人を固定すれば回転の重複がなくなるので、$3!=6$ 通りです。",
+   "固定した人の右隣は、円卓全体を回す場合と左右を反転する場合でどう変わりますか。",
+   "回転では右隣の人は同じです。反転では左隣の人が右隣になるので別の配置です。"),
+  review:q(m`$5$ 人が番号のない円卓を囲み、回転して重なるものだけを同じとします。一列に並べてから両端をつなぐと考え、$5!\div5$ 通りとしてよいですか。理由も答えなさい。`,
+   m`よいです。どの配置も $5$ 回ずつ数えるので、$5!\div5=24$ 通りです。`,
+   "円卓の並びを一つ決め、誰から時計回りに読むかを変えてみましょう。",
+   "同じ円卓の並びでも、先頭にする人を $5$ 通りから選べるので、一列の並びが $5$ 通りできます。")
+ },
+ "ma-order-or-selection-arrange-method":{
+  ...q(m`異なる本 $5$ 冊から $2$ 冊を選び、棚の左から並べます。「左右を入れ替えると同じ組なので、$5\times4$ を $2$ で割る」という考えは正しいですか。理由と並べ方の数を答えなさい。`,
+   m`誤りです。左右の位置で区別するので $5\times4=20$ 通りです。`,
+   "左から一冊置くたびに、次に置ける本は一冊減ります。二冊の左右を入れ替えて比べましょう。",
+   "左に置く本は $5$ 通り、右は残り $4$ 通りです。例えば $A,B$ の順と $B,A$ の順は、棚の左端の本が違うので別に数えます。"),
+  review:q("異なる本 $4$ 冊から $2$ 冊を選び、棚の左から並べます。二冊の組は $6$ 通りです。これを $2$ 倍すれば並べ方の数になりますか。理由も答えなさい。",
+   m`なります。どの組にも左右の順が $2$ 通りあるので、$6\times2=12$ 通りです。`,
+   "選んだ二冊のうち、一冊を左に置くと、残りは一冊に減ります。左に選べるのは何冊ですか。",
+   "一組を $A,B$ とすると、左から $A,B$ と並べる場合と $B,A$ と並べる場合があります。")
+ }
+};
 mathACountingTopics.forEach((bank,i)=>{
  const group=i<4?0:i<8?1:2;
  for(const s of bank.skills){
@@ -149,11 +182,13 @@ mathACountingTopics.forEach((bank,i)=>{
   supplements.push({...help,id:family,title:bank.lesson.title+"："+help.title});
   selected.forEach((e,j)=>{
    const id=`${slug}-${family}-${j+1}-v1`;
-   mathACheckExercises.push({...e,id,lesson:slug,family,repair:family,stage:j===3?"review":"practice"});
+   const variant=j===0?transfer[family]:j===3?transfer[family]?.review:undefined;
+   mathACheckExercises.push({...(variant?paperFields(s.title,variant):e),id,lesson:slug,family,repair:family,stage:j===3?"review":"practice"});
    if(j!==3)practiceGroups[group].exerciseIds.push(id);
   });
  }
 });
+orderMathAPractice(practiceGroups,mathACheckExercises,transfer);
 // Readiness and guided checks use existing, matched families; no new scoring scheme.
 const source=mathACountingTopics[1];
 for(const s of source.skills){

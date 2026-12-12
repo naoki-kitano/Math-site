@@ -2,7 +2,6 @@ import {C,S,calculationSkill,m,q,nums,pair,f,finish} from "./mathc-authoring";
 import {vectorApplicationBanks} from "./mathc-vector-applications";
 import {unitCondition,angleCondition} from "./mathc-conditions";
 import {endpointAngle,variedUnits} from "./content-audit-additions";
-import {varyPractice} from "./review-family-refinement";
 const chapter="平面ベクトル",sec=["向き・成分・長さ","内積と角度","点と図形"];
 function displacement(n:number,reverse=false){
  const a=[n,-1],b=[2,n],v=reverse?[n-2,-1-n]:[2-n,n+1];
@@ -36,8 +35,16 @@ function perpendicular(n:number){
  return q(m`$\vec a=(${n},1),\vec b=${pair(b[0],b[1])}$ は垂直ですか。理由も答えなさい。`,yes?m`垂直。両方 $\vec0$ でなく内積が $0$ だからです。`:m`垂直ではありません。内積が $0$ ではないからです。`,"垂直かどうかは内積で確かめます。",m`$\vec a\cdot\vec b=${n}\cdot(${b[0]})+1\cdot${n}=${yes?0:2*n}$。`);
 }
 function section(n:number,external=false){
- const a=1,b=1+3*n,value=external?1+6*n:1+2*n;
- return q(m`数直線上の $A(${a}),B(${b})$ を $2:1$ に${external?"外分":"内分"}する点 $P$ の座標を求めなさい。`,m`$${value}$。`,external?"外分点は線分の外側です。ここでは点 $B$を越えた側にあります。":"全体を三等分し、点 $A$から二つ分進みます。",external?m`点 $P$ の座標は $\frac{2\cdot${b}-1\cdot${a}}{2-1}=${value}$。$PA=${6*n},PB=${3*n}$ で比は $2:1$。`:m`点 $P$ の座標は $\frac{1\cdot${a}+2\cdot${b}}{2+1}=${value}$。$AP=${2*n},PB=${n}$ で比は $2:1$。`);
+ const a=1,b=1+3*n;
+ if(external){
+  const left=[2,4,7].includes(n),u=left?1:2,v=left?2:1,value=a+u*(b-a)/(u-v);
+  const side=left?m`$PA<PB$ なので $A$ の左`:m`$PA>PB$ なので $B$ の右`;
+  return q(m`数直線上で $A(${a}),B(${b})$ を $PA:PB=${u}:${v}$ に外分する点 $P$ の座標を求め、どちら側にあるか、理由も答えなさい。`,
+   m`$${value}$。${side}です。`,
+   m`線分の外で、$A,B$ のどちらに近いかを比から読み取ります。`,
+   m`線分の外で ${side}です。座標は $\frac{${u}\cdot${b}-${v}\cdot${a}}{${u}-${v}}=${value}$。$PA=${Math.abs(value-a)},PB=${Math.abs(value-b)}$ で比は $${u}:${v}$ です。`);
+ }
+ return q(m`数直線上の $A(${a}),B(${b})$ を $2:1$ に内分する点 $P$ の座標を求めなさい。`,m`$${1+2*n}$。`,m`全体を三等分し、点 $A$ から二つ分進みます。`,m`点 $P$ の座標は $\frac{1\cdot${a}+2\cdot${b}}{2+1}=${1+2*n}$。$AP=${2*n},PB=${n}$ で比は $2:1$。`);
 }
 function centroid(n:number,mid=false){
  return q(m`$A(0,0),B(${3*n},0),C(0,6)$ について、${mid?m`辺 $BC$ の中点 $M$`:m`三角形 $ABC$ の重心 $G$`}の位置ベクトルを求めなさい。`,mid?m`$\overrightarrow{OM}=\left(${f(3*n,2)},3\right)$。`:m`$\overrightarrow{OG}=(${n},2)$。`,mid?m`$B,C$ の位置ベクトルを足し、$2$ で割ります。`:"三頂点の位置ベクトルを足し、3で割ります。",mid?m`$\overrightarrow{OM}=\frac{(3${m`\cdot`}${n},0)+(0,6)}2=\left(${f(3*n,2)},3\right)$。`:m`$\overrightarrow{OG}=\frac{(0,0)+(${3*n},0)+(0,6)}3=(${n},2)$。`);
@@ -62,5 +69,45 @@ export const vectorBanks=[
  C(chapter,"vector-proof","ベクトルによる図形の証明","平行は実数倍、垂直は内積で表します。",[m`図形の証明では、先に示したい関係を式へ直します。平行なら実数倍、垂直なら $\vec0$ でない二つのベクトルの内積が $0$ です。`,m`内積は分配でき、$\vec a\cdot\vec b=\vec b\cdot\vec a$、$\vec a\cdot\vec a=|\vec a|^2$ です。数例で成り立つことと、一般に成り立つ証明を区別します。`],m`点の関係を示すには、まず同じ始点から測ります。二本の向きは実数倍、直角は内積で判定できます。`,[S("midline","中点連結を示す","終点引く始点を使います。",nums.map(n=>proof(n))),S("diagonal","対角線の垂直を示す","和と差の内積を展開します。",nums.map(n=>proof(n,true)))],sec[2])
 ];
 vectorBanks.splice(8,0,...vectorApplicationBanks);
-export const vectorChapter=finish(chapter,"vectors",vectorBanks,sec);
-varyPractice(vectorBanks.find(b=>b.lesson.slug==="mc-vector-length")!,vectorChapter,"unit",variedUnits);
+export const vectorChapter=finish(chapter,"vectors",vectorBanks,sec,{
+ family:"reverse",
+ varied:{lesson:"mc-vector-length",family:"unit",items:variedUnits},
+ example:{
+  title:"始点をそろえて向きを比べる",
+  why:m`始点 $B$ から終点 $A$ への移動を求め、平行なら実数倍、垂直なら内積で確かめます。`,
+  sample:q(m`$A(3,-1),B(2,3)$ とします。$\overrightarrow{BA}$ を求め、$\vec u=(-2,8),\vec v=(4,1)$ のどちらが $\overrightarrow{BA}$ と平行で、どちらが垂直か示しなさい。`,
+   m`$\overrightarrow{BA}=(1,-4)$。$\vec u$ は反対向きに平行、$\vec v$ は垂直です。`,
+   m`始点は $B$ です。平行なら両成分に同じ倍率が使え、垂直なら内積が $0$ になります。`,
+   m`$\overrightarrow{BA}=(3-2,-1-3)=(1,-4)$。$\vec u=-2\overrightarrow{BA}$、$\overrightarrow{BA}\cdot\vec v=4-4=0$ です。`),
+  guided:q(m`$A(1,-1),B(2,1)$ とします。$\overrightarrow{BA}$ を求め、$\vec u=(2,-1),\vec v=(2,4)$ のどちらが $\overrightarrow{BA}$ と平行で、どちらが垂直か示しなさい。`,
+   m`$\overrightarrow{BA}=(-1,-2)$。$\vec u$ は垂直、$\vec v$ は反対向きに平行です。`,
+   m`$A$ の座標から $B$ の座標を引きます。両成分に同じ倍率が使えるのはどちらでしょう。`,
+   m`$\overrightarrow{BA}=(1-2,-1-1)=(-1,-2)$。$\vec v=-2\overrightarrow{BA}$、$\overrightarrow{BA}\cdot\vec u=-2+2=0$ です。`)
+ },
+ otherSections:{
+  "mc-vector-dot-components":[
+   q(m`$\vec a=(2,-1),\vec b=(x,6)$ が垂直になる実数 $x$ を求めなさい。`,m`$x=3$。`,
+    m`二本が $\vec0$ でないことを確認し、垂直の条件を内積で表します。`,
+    m`どちらも $\vec0$ ではないので、$\vec a\cdot\vec b=2x-6=0$ と置けます。`),
+   q(m`$\vec a=(-3,1),\vec b=(k,6)$ が垂直になる実数 $k$ を求めなさい。`,m`$k=2$。`,
+    m`同じ位置の成分の積を足して、垂直の条件を使います。`,
+    m`どちらも $\vec0$ ではないので、$\vec a\cdot\vec b=-3k+6=0$ と置けます。`)
+  ],
+  "mc-vector-division-internal":[
+   q(m`数直線上で $A(-2),B(10)$ の間に点 $P(1)$ があります。内分比 $AP:PB$ を求めなさい。`,m`$AP:PB=1:3$。`,
+    m`両端から点 $P$ までの距離を比べます。`,
+    m`$AP=1-(-2)=3$、$PB=10-1=9$ です。`),
+   q(m`数直線上で $A(-5),B(7)$ の間に点 $P(4)$ があります。内分比 $AP:PB$ を求めなさい。`,m`$AP:PB=3:1$。`,
+    m`比の前の項にどちらの長さが来るかを確かめます。`,
+    m`$AP=4-(-5)=9$、$PB=7-4=3$ です。`)
+  ]
+ },
+ review:q(m`$A(2,-1),B(-1,1)$ とします。$\overrightarrow{BA}$ と反対向きのベクトルを $(6,-4),(-6,4),(-6,3)$ から選び、理由を答えなさい。`,
+  m`$(-6,4)$ です。$\overrightarrow{BA}$ の $-2$ 倍です。`,
+  m`始点と終点を確認し、両成分が同じ負の倍率になるものを探します。`,
+  m`$\overrightarrow{BA}=(3,-2)$。$(6,-4)$ は $2$ 倍で同じ向きです。$(-6,3)$ は横を $-2$ 倍しても縦の倍率が合いません。`),
+ practice:q(m`$A(1,3),B(-1,2)$ とします。$\overrightarrow{BA}$ と同じ向きのベクトルを $(4,2),(-4,-2),(4,3)$ から選び、残りが違う理由を答えなさい。`,
+  m`$(4,2)$ です。$(-4,-2)$ は反対向きで、$(4,3)$ は平行ではありません。`,
+  m`$B$ から $A$ への移動を求め、二つの成分に共通の倍率とその符号を調べます。`,
+  m`$\overrightarrow{BA}=(1-(-1),3-2)=(2,1)$。初めの二つはそれぞれ $2$ 倍、$-2$ 倍です。最後のベクトルは横が $2$ 倍、縦が $3$ 倍です。`)
+});

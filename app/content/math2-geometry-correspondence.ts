@@ -23,7 +23,7 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
  'point-line-distance':{
   title:'直線の係数と、点の座標',goal:'公式のどこに何を入れるかを見分けます。',check:m`直線 $ax+by+c=0$ では $(a,b)\ne(0,0)$。距離は垂線の長さです。`,
   steps:[
-   {label:'役割を分ける',text:m`点 $P(-1,-1)$ と直線 $3x+4y+1=0$ を考えます。$a,b,c$ は直線の係数、$x_0,y_0$ は点の座標です。`,formulas:[m`d=\dfrac{|ax_0+by_0+c|}{\sqrt{a^2+b^2}}`],diagram:diagram('line-distance',0)},
+   {label:'役割を分ける',text:m`点 $P(-1,-1)$ と直線 $3x+4y+1=0$ の距離を求めます。`,formulas:[m`d=\dfrac{|ax_0+by_0+c|}{\sqrt{a^2+b^2}}`],diagram:diagram('line-distance',0)},
    {label:'分子には点を代入',text:'直線の左辺に点の座標を入れ、絶対値を取ります。',formulas:[m`3(-1)+4(-1)+1=-6`,m`|-6|=6`],diagram:diagram('line-distance',1)},
    {label:'分母は直線の係数から',text:m`分母には $a,b$ だけを使います。二乗和の平方根は $5$ なので、垂線の長さは $\dfrac65$ です。`,formulas:[m`\sqrt{3^2+4^2}=5`,m`d=\dfrac65`],diagram:diagram('line-distance',2)},
    {label:'同じ直線なら同じ距離',text:m`直線の式を二倍しても、直線は変わりません。分子も分母も二倍になるので、距離は同じです。`,formulas:[m`6x+8y+2=0`,m`d=\dfrac{12}{10}=\dfrac65`],diagram:diagram('line-distance',3)}
@@ -38,11 +38,11 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'parallel-perpendicular':{
-  title:'直角に回すと、横と縦が入れ替わる',goal:'垂直な方向の傾きを、横と縦の変化から読みます。',check:'両方の傾きがあるとき、その積は負の一です。縦線と横線は別に考えます。',
+  title:'直角に回すと、横と縦が入れ替わる',goal:'垂直な方向の傾きを、横と縦の変化から読みます。',check:m`垂直な二直線の傾きの積は $-1$。縦線と横線は別に考えます。`,
   steps:[
    {label:'元の方向',text:m`傾き $2$ の直線に垂直な方向を調べます。元の方向は、横に $1$、縦に $2$ 進む向きです。`,formulas:[m`m=\dfrac21=2`],diagram:diagram('perpendicular',0)},
    {label:'直角に回す',text:m`同じ矢印を直角に回すと、左に $2$、上に $1$。横の変化が $-2$ になるので、傾きは負になります。`,formulas:[m`m'=\dfrac{1}{-2}=-\dfrac12`],diagram:diagram('perpendicular',1,true)},
-   {label:'指定点を通す',text:m`この方向で $(0,1)$ を通るようにすると、次の直線になります。`,formulas:[m`y-1=-\dfrac12x`,m`2\left(-\dfrac12\right)=-1`],diagram:diagram('perpendicular',2)}
+   {label:'指定点を通す',text:m`点 $P(0,1)$ を通るので、切片は $1$ です。`,formulas:[m`2\left(-\dfrac12\right)=-1`],diagram:diagram('perpendicular',2)}
   ]
  },
  'circle-completing-square':{
@@ -59,15 +59,15 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   steps:[
    {label:'同じ項をそろえる',text:m`二円 $(x-1)^2+y^2=5$ と $(x+1)^2+y^2=5$ を展開します。同じ点は両式を満たすので、両式の差も $0$ です。`,formulas:[],diagram:diagram('chord-terms',0)},
    {label:'差を取る',text:m`上の式から下の式を引きます。$x^2$、$y^2$、定数が打ち消し合い、一次の項だけが残ります。`,formulas:[m`-4x=0`,m`x=0`],diagram:diagram('chord-terms',1,true)},
-   {label:'円の条件も満たす点',text:m`$x=0$ を円へ戻すと $y=\pm2$。この二点が、円と直線の両方を満たします。`,formulas:[m`1+y^2=5`,m`(0,-2),\quad(0,2)`],diagram:diagram('chord',0)}
+   {label:'円の条件も満たす点',text:m`$x=0$ を円の式に戻すと $y=\pm2$。共通点はこの二点です。`,formulas:[m`1+y^2=5`,m`(0,-2),\quad(0,2)`],diagram:diagram('chord',0)}
   ]
  },
  'circle-tangents':{
-  title:'半径の方向から、接線の式へ',goal:'接線の係数がどこから来るかを確かめます。',check:'接点は円上にあり、接線はその点への半径と垂直です。縦の直線には傾きを使いません。',
+  title:'半径の方向から、接線の式へ',goal:'接線の係数がどこから来るかを確かめます。',check:'接線は接点への半径と垂直です。縦の直線に傾きはありません。',
   steps:[
    {label:'半径の傾き',text:m`円 $(x+1)^2+y^2=25$ の中心は $C(-1,0)$、接点は $T(2,4)$。半径の横・縦の変化は $3,4$ です。`,formulas:[m`m_{CT}=\dfrac43`],diagram:diagram('tangent',0)},
    {label:'垂直な方向',text:m`接線は右に $4$、下に $3$ 進む方向です。半径に垂直なので傾きは $-\dfrac34$ になります。`,formulas:[m`m=-\dfrac34`],diagram:diagram('tangent',1)},
-   {label:'接点を通る式',text:m`接点 $T(2,4)$ と傾きを、点を通る式へ入れます。分母を払うと、半径の変化 $3,4$ が係数に現れます。`,formulas:[m`y-4=-\dfrac34(x-2)`,m`3(x-2)+4(y-4)=0`],diagram:diagram('tangent',2)}
+   {label:'接点を通る式',text:m`接点 $T(2,4)$ を通る式の分母を払うと、半径の変化 $3,4$ が係数になります。`,formulas:[m`y-4=-\dfrac34(x-2)`,m`3(x-2)+4(y-4)=0`],diagram:diagram('tangent',2)}
   ]
  },
  'two-circle-position':{

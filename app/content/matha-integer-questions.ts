@@ -24,13 +24,17 @@ export function prime(n:number):Q{
 }
 export function factorCount(n:number,square=false):Q{
  const fs=factors(n),count=fs.reduce((x,[,e])=>x*(e+1),1),need=fs.filter(([,e])=>e%2).reduce((x,[p])=>x*p,1),v=square?need:count;
+ const [p,e]=fs[0],rest=n/p**e;
+ const quotient=range(e).map(i=>n/p**(i+1)).join(",");
+ const divisionText=m`$${n}$ を $${p}$ で割れるだけ割ると、商は $${quotient}$。`+
+  (rest===1?m`$${p}$ だけで割り切れました。`:rest===fs[1][0]?m`残る $${rest}$ は素数です。`:m`残りは $${rest}=${fs.slice(1).flatMap(([prime,k])=>Array(k).fill(prime)).join("\\times")}$ です。`);
  const base=checked(q(m`$${n}$ を素因数分解し、${square?"掛けると平方数になる最小の正の整数":"正の約数の個数"}を求めなさい。`,
  m`$${n}=${factorTex(n)}$。${square?"掛ける数":"約数の個数"}は $${v}$${square?"":"個"}。`,
  square?"まず素因数分解し、奇数になっている指数を探します。平方数では各指数が偶数になるためです。":"まず小さい素数で順に割って素因数分解します。約数では各指数を$0$から元の指数まで選べるので、その選び方を数えます。",
  m`まず $${n}=${factorTex(n)}$。`+(square?need===1?m`指数はすべて偶数なので、すでに平方数です。掛ける正の整数の最小値は $1$ で、$${n}\times1=${n}=${Math.sqrt(n)}^2$ です。`:m`奇数の指数を一つずつ増やすには $${need}$ を掛けます。余分な素因数を加えないので最小です。$${n}\times${need}=${n*need}=${Math.sqrt(n*need)}^2$。`:
  m`指数の選び方は $${fs.map(([,e])=>`(${e}+1)`).join("\\times")}=${count}$ 通り。指数$0$（その素数を使わない選択）も含めます。`),v),square?"square-factor":"factor-count",[n]);
  return paced(base,[
- {title:"素数の積に分ける",text:"素因数ごとの指数を読みます。",tex:m`${n}=${factorTex(n)}`},
+ {title:"素数の積に分ける",text:divisionText,tex:m`${n}=${factorTex(n)}`},
  ...(square?[
   {title:"同じ素因数を二つずつ組にする",text:need===1?"指数がすべて偶数なので、そのまま平方数です。":fs.filter(([,e])=>e%2).map(([p,e])=>m`$${p}$ の指数 $${e}$ が奇数なので、$${p}$ を一つ補います。`).join(" ")},
   {title:"足りない分だけ掛ける",text:need===1?"掛ける正の整数の最小値は $1$ です。":m`補う素因数の積は $${need}$。これらは必ず必要で、他の因数を足さないので最小です。`,tex:m`${n}\times${need}=${n*need}=${Math.sqrt(n*need)}^2`}
@@ -157,15 +161,15 @@ export function integerSolutions(a:number,b:number,c:number,no=false):Q{
  {title:"すべての整数解",text:"どの解もこの形になり、逆にどの整数 $t$ を代入しても元の式が成り立ちます。",tex:m`\begin{aligned}x&=${x0}+${B}t\\ y&=${y0}-${A}t\end{aligned}\qquad(t\in\mathbb Z)`}
  ]);
 }
-export function countSolutions(a:number,b:number,c:number,positive=false):Q{
+export function countSolutions(a:number,b:number,c:number,positive=false,checkZero=false):Q{
  const lower=positive?1:0,upper=Math.floor((c-a*lower)/b);
  const pairs=range(Math.floor(c/b)+1).flatMap(y=>{const x=(c-b*y)/a;return Number.isInteger(x)&&x>=(positive?1:0)&&y>=(positive?1:0)?[[x,y]]:[];});
- const base=checked(q(m`$${a}x+${b}y=${c}$ を満たす${positive?"正の整数":"非負整数"} $x,y$ の組をすべて求めなさい。${positive?"どちらも$0$は含めません。":"$0$個も認めます。"}`,
- pairs.length?pairs.map(([x,y])=>`$(${x},${y})$`).join("、")+"。":"該当する組はありません。",
- m`$x$ の最小値は $${lower}$。そのときまで $y$ はいくつ増やせますか。`,
+ const base=checked(q(m`$${a}x+${b}y=${c}$ を満たす${positive?"正の整数":"非負整数"} $x,y$ の組をすべて求めなさい。${checkZero?m`「$y=0$ の組も解に含める」という考えは正しいですか。理由も答えなさい。`:positive?"どちらも $0$ は含めません。":"$0$ も認めます。"}`,
+ (checkZero?(positive?"誤りです。$0$ は正の整数に含みません。":c%a===0?m`正しいです。$y=0$ のとき $x=${c/a}$ で、どちらも非負整数です。`:"誤りです。$y=0$ では $x$ が整数になりません。"):"")+(pairs.length?pairs.map(([x,y])=>`$(${x},${y})$`).join("、")+"。":"該当する組はありません。"),
+ m`$x\geqq ${lower}$ なので、$${b}y=${c}-${a}x$ はいくつ以下ですか。`,
  m`$x\geqq${lower}$ より、$y$ は $${lower}$ 以上 $${upper}$ 以下の整数です。$x=\frac{${c}-${b}y}{${a}}$ が${positive?"正の整数":"非負整数"}になるものだけを残します。`+(a===2&&b===3?m`分子が偶数になるには、$y$ は${c%2?"奇数":"偶数"}です。`:"")+pairs.map(([x,y])=>m`$y=${y}$ では $x=${x}$。`).join(" ")+(pairs.length?"この範囲をすべて調べたので、他の組はありません。":"正の整数となる組はありません。"),pairs.length),"count-solutions",[a,b,c,+positive]);
  return paced(base,[
- {title:"条件から候補の範囲を決める",text:m`$x\geqq${lower}$ より $${b}y\leqq${c-a*lower}$。$y$ も $${lower}$ 以上の整数です。`,tex:m`${lower}\leqq y\leqq${upper}`},
+ {title:"条件から候補の範囲を決める",text:(checkZero?(positive?"$y=0$ は正の整数の条件に合いません。":"$0$ も非負整数なので、$y=0$ から調べます。"):"")+m`$x\geqq${lower}$ より $${b}y\leqq${c-a*lower}$。$y$ も $${lower}$ 以上の整数です。`,tex:m`${lower}\leqq y\leqq${upper}`},
  {title:"整数になる候補だけを残す",text:a===2&&b===3?m`分子が偶数になるには、$y$ は${c%2?"奇数":"偶数"}です。範囲内でこの条件を満たす値を代入します。`:"範囲内の整数を代入し、整数になる値を選びます。",tex:m`x=\frac{${c}-${b}y}{${a}}`},
  {title:"条件を満たす組",text:pairs.length?pairs.map(([x,y])=>m`$y=${y}$ のとき $x=${x}$。`).join(" ")+"範囲内の候補をすべて調べたので、これが全組です。":m`$x,y\geqq${lower}$ を満たす整数の組はありません。`}
 ]);
@@ -263,7 +267,17 @@ export function stones(n:number):Q{
  {title:"同じ条件を後手が保てる",text:"二人で合計 $3$ 個減るので、先手の番には再び $3$ の倍数個残ります。残り $3$ 個でも最後を取るのは後手です。先手が必ず勝つ方法はありません。"}
 ]);
 }
+function possibleRemainders(d:number):Q {
+ return q(m`整数を $${d}$ で割った余りは何種類ですか。すべて挙げなさい。`,
+  m`$${range(d).join(",")}$ の $${d}$ 種類です。`,
+  "割り切れる場合の余りと、もう一度割る数を引ける境目を考えます。",
+  m`余り $r$ は $0\leqq r<${d}$ を満たす整数です。$${d}$ 以上なら、もう一度 $${d}$ を引けます。`);
+}
 export const integerPrep=[
  skill("multiply-prep","積を確かめる","因数を調べる前に積を確認します。",q("$3\\times4$ を計算しなさい。","$12$。","三個ずつ四組あります。","$3\\times4=12$。"),[3,4,5].map(n=>q(m`$${n}\times6$ を計算しなさい。`,m`$${6*n}$。`,m`$${n}$ 個ずつの組が $6$ 組あります。`,m`$${n}\times6=${6*n}$。`))),
  skill("division-prep","正の整数の割り算を確かめる","商と余りで元の数に戻せるかを見ます。",division(17,5),[division(19,4),division(23,6),division(28,5)])
+];
+export const decimalPrep=[
+ integerPrep[0],
+ skill("division-prep","余りの種類を数える","余りは $0$ 以上、割る数未満です。",possibleRemainders(3),[possibleRemainders(4),possibleRemainders(6),possibleRemainders(5)])
 ];

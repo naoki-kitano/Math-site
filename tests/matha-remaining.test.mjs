@@ -19,6 +19,11 @@ const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&
 test('the longest-side example places the three given lengths on the corresponding sides',async()=>{
  const {geometryFigure}=await get('matha-geometry-figures');
  const figure=geometryFigure('ma-triangle-sides-angles',1);
+ const {mathAGeometryCorrespondence}=await get('matha-geometry-correspondence');
+ const steps=mathAGeometryCorrespondence['ma-triangle-sides-angles'].steps;
+ assert.match(steps.at(-2).text,/AB=3,BC=4,CA=5/);
+ assert.ok(steps.at(-1).text.includes(String.raw`最大の角は $\angle B$`));
+ assert.deepEqual(steps.at(-1).formulas,['AB<BC<CA',String.raw`\angle C<\angle A<\angle B`]);
  for(const [from,to,length] of [['A','B',3],['B','C',4],['C','A',5]]){
   const a=figure.points[from],b=figure.points[to];
   assert.ok(Math.abs(Math.hypot(a[0]-b[0],a[1]-b[1])-length)<1e-9);
@@ -31,10 +36,10 @@ test('internal division diagram uses the proof points and preserves the required
  const {spaceFigure}=await get('matha-space-figures');
  const figure=spaceFigure('ma-construction-division',1),{A,B,C,D,P}=figure.points;
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- assert.equal(distance(A,D)/distance(A,C),1/2);
- assert.equal(distance(A,P)/distance(A,B),1/2);
- assert.equal(distance(A,P),distance(P,B));
- assert.equal((P[0]-D[0])*(B[1]-C[1])-(P[1]-D[1])*(B[0]-C[0]),0);
+ assert.equal(distance(A,D)/distance(A,C),2/5);
+ assert.equal(distance(A,P)/distance(A,B),2/5);
+ assert.ok(Math.abs(distance(A,P)/distance(P,B)-2/3)<1e-12);
+ assert.ok(Math.abs((P[0]-D[0])*(B[1]-C[1])-(P[1]-D[1])*(B[0]-C[0]))<1e-12);
  assert.ok(figure.dashed.some(([a,b])=>a==='D'&&b==='P'));
  for(const index of [0,1]){
   const drawing=spaceFigure('ma-construction-division',index);

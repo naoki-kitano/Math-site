@@ -6,10 +6,10 @@ function inequality(a:number,p:number,q:number,rel:Rel):Worked{
  const positive=rel===">"||rel==="\\ge",closed=rel==="\\ge"||rel==="\\le",inside=positive?a<0:a>0;
  const edge=closed?"\\le":"<",ans=inside?m`$${p}${edge} x${edge}${q}$。`:m`$x${edge}${p}$ または $${q}${edge} x$。`;
  inequalityCases.push({a,p,q,rel,inside,closed});
- return w(m`$${poly(a,-a*(p+q),a*p*q)}${rel}0$ を解きなさい。`,ans,"因数がゼロになる境界を求め、区間ごとの積の符号を調べます。",[
- m`左辺を因数分解すると $${a===1?"":a===-1?"-":num(a)}${linearFactor(p)}${linearFactor(q)}$。ゼロになる境界は $${p},${q}$ です。`,
- m`二因子は $${p}<x<${q}$ で異符号、外側で同符号なので、その積は内側で負、外側で正です。${a<0?m`さらに外の負の係数 $${num(a)}$ が掛かるため、左辺は内側で正、外側で負になります。`:"外の係数は正なので、左辺も同じ符号です。"}`,
- m`${positive?"正":"負"}の${inside?"内側":"外側"}を選びます。${closed?"等号があるので、左辺がゼロになる両境界も含めます。":"等号がないので、左辺がゼロになる両境界は除きます。"}`
+ return w(m`$${poly(a,-a*(p+q),a*p*q)}${rel}0$ を解きなさい。`,ans,"因数が $0$ になる境界を求め、区間ごとの積の符号を調べます。",[
+ m`左辺を因数分解すると $${a===1?"":a===-1?"-":num(a)}${linearFactor(p)}${linearFactor(q)}$。$0$ になる境界は $${p},${q}$ です。`,
+ m`$${p}<x<${q}$ では二つの因数が異符号で、積は負。外側では同符号で、積は正です。${a<0?m`さらに $${num(a)}$ を掛けるので、正負が逆になります。`:a===1?"":m`正の数 $${num(a)}$ を掛けても符号は同じです。`}`,
+ m`左辺が${positive?"正":"負"}になるのは、二つの境界の${inside?"内側":"外側"}です。${closed?"等号があるので、両端を含めます。":"等号がないので、両端は除きます。"}`
  ]);
 }
 const signAt=(a:number,p:number,q:number,x:number):Worked=>{
@@ -21,8 +21,8 @@ export const quadraticInequality=topic("m1-quadratic-inequality","二次不等�
  m`二次の係数が負なら符号が逆になり、二つの境界の内側で正、外側で負です。「内側か外側か」を不等号だけで暗記せず、開く向きと軸の上下を確かめます。`,
  m`$\ge,\le$ では関数値ゼロも認めるので境界を含め、$>,<$ では除きます。外側の二つの範囲は「または」で結びます。`,
 ],"境界、開く向き、等号の有無を確かめて解の範囲を選びます。",[
- {id:"positive-leading-sign",title:"下に凸の放物線で範囲を選ぶ",why:"関数値が $0$ になる二点の内側では負、外側では正になります。",sample:inequality(1,-1,2,"<"),items:[inequality(1,-2,3,"<"),inequality(1,1,4,"\\ge"),inequality(2,-1,2,">"),inequality(1,0,3,"\\le"),inequality(1,-3,-1,"\\ge"),inequality(2,1,3,"<"),inequality(1,-2,2,"\\le"),inequality(1,0,2,">")]},
- {id:"negative-leading-sign",title:"上に凸の放物線で範囲を選ぶ",why:"負の係数により、関数値が $0$ になる二点の内側で正、外側で負になります。",sample:inequality(-1,-1,2,">"),items:[inequality(-1,0,3,">"),inequality(-1,-2,1,"\\le"),inequality(-2,1,4,"<"),inequality(-1,-3,2,"\\ge"),inequality(-2,-2,2,"\\ge"),inequality(-1,-1,3,"<"),inequality(-1,1,3,"\\le"),inequality(-2,0,2,">")]},
+ {id:"positive-leading-sign",title:"下に凸の放物線で範囲を選ぶ",why:"積が負になるのは、二つの因数の符号が異なるときです。",sample:inequality(1,-1,2,"<"),items:[inequality(1,-2,3,"<"),inequality(1,1,4,"\\ge"),inequality(2,-1,2,">"),inequality(1,0,3,"\\le"),inequality(1,-3,-1,"\\ge"),inequality(2,1,3,"<"),inequality(1,-2,2,"\\le"),inequality(1,0,2,">")]},
+ {id:"negative-leading-sign",title:"上に凸の放物線で範囲を選ぶ",why:"因数の積に負の数を掛けると、正負が逆になります。",sample:inequality(-1,-1,2,">"),items:[inequality(-1,0,3,">"),inequality(-1,-2,1,"\\le"),inequality(-2,1,4,"<"),inequality(-1,-3,2,"\\ge"),inequality(-2,-2,2,"\\ge"),inequality(-1,-1,3,"<"),inequality(-1,1,3,"\\le"),inequality(-2,0,2,">")]},
 ],[boundaryPrep,{id:"graph-sign",title:"関数値の符号と軸の上下",why:"縦座標が正なら上、負なら下、ゼロなら軸上です。",sample:signAt(1,-1,2,0),items:[signAt(1,-1,2,3),signAt(1,-1,2,-1),signAt(-1,0,3,1)]}]);
 
 export const specialSignCases:{a:number;h:number;k:number;rel:Rel;answer:string}[]=[];

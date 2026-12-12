@@ -47,7 +47,7 @@ export function digits(ds:number[],even=false):Q{
  const vals=rows.flat(),v=vals.length;
  return q(m`数字 $${ds.join(",")}$ のカードが各 $1$ 枚あります。$2$ 枚を使ってできる二桁の${even?"偶数":"整数"}をすべて書き、その個数も答えなさい。`,
  m`$${vals.join(",")}$ の $${v}$ 個。`,
- even?"十の位を固定して書き出し、一の位が偶数になるものを残します。十の位は$0$にできず、同じカードも二度使えません。":"十の位を固定します。$0$を十の位にせず、使ったカードを一の位から除きます。",
+ (ds.includes(0)?"二桁なので十の位に $0$ は使えません。":"")+m`十の位に $1$ 枚使うと、残りは $${ds.length-1}$ 枚です。`+(even?"その中で一の位に使えるのは偶数だけです。":""),
  rows.map(r=>m`十の位が $${Math.floor(r[0]/10)}$ のとき $${r.join(",")}$。`).join(" ")+m`合計 $${v}$ 個です。`,v,{kind:even?"even-digits":"digits",args:ds});
 }
 export function menu(a:number,b:number,mode:"sum"|"product"|"unequal"):Q{
@@ -78,7 +78,7 @@ export function adjacent(n:number,apart=false):Q{
  const adj=2*fact(n-1),v=apart?fact(n)-adj:adj;
  return q(m`異なる $${n}$ 人が一列に並びます。その中の $A$ さんと $B$ さんが${apart?"隣り合わない":"隣り合う"}並び方は何通りですか。`,m`$${v}$ 通り。`,
  apart?"全体の並びから、二人が隣り合う並びを引きます。":"二人を一つにまとめ、その中の順序も数えます。",
- m`二人をまとめると $${n-1}$ 個の対象。内部は $AB,BA$ の $2$ 通りなので、隣り合う並びは $${n-1}!\times2=${adj}$。`+(apart?m`全体から引き $${n}!- ${adj}=${v}$。`:""),v,{kind:apart?"apart":"adjacent",args:[n]});
+ (apart?"全体から隣り合う並びを引きます。":"")+m`二人をまとめると $${n-1}$ 個の対象。内部は $AB,BA$ の $2$ 通りなので、隣り合う並びは $${n-1}!\times2=${adj}$。`+(apart?m`全体から引き $${n}!- ${adj}=${v}$。`:""),v,{kind:apart?"apart":"adjacent",args:[n]});
 }
 export function ends(n:number,both=false):Q{
  const v=both?2*fact(n-2):fact(n-1);
@@ -100,8 +100,11 @@ export function choose(n:number,r:number,reason=false):Q{
  r===0?"何も選ばない組は一つだけなので、$1$ 通りです。":r===n?"すべてを選ぶ組は一つだけなので、$1$ 通りです。":m`順番を付けて選ぶと $${product(n,r)}$ 通り。同じ組を $${r}!$ 回数えるので、その回数で割ります。$ {}_{${n}}C_{${r}}=\dfrac{${product(n,r)}}{${r}!}=${v}$。`+(reason?"選ぶ順序は答えの違いにはなりません。":""),v,{kind:"choose",args:[n,r]});
 }
 export function chooseOrArrange(n:number,r:number):Q{
- const base=perm(n,r);
- return {...base,prompt:m`異なる本 $${n}$ 冊から $${r}$ 冊を選び、棚の左から並べます。何通りですか。並べる順序を区別する理由も説明しなさい。`,answer:base.answer+"同じ本でも左右の順序が変わると別の並びです。",working:base.working+"同じ本の組でも、順序が違えば別なので割りません。"};
+ const v=fact(n)/fact(n-r);
+ return q(m`異なる本 $${n}$ 冊から $${r}$ 冊を選び、棚の左から並べます。何通りですか。並べる順序を区別する理由も説明しなさい。`,
+ m`$${v}$ 通り。同じ本の組でも左右の順序が変わると別の並びです。`,
+ "左から一冊置くたびに、次に置ける本は一冊減ります。",
+ m`左から $${r}$ 冊分の場所を順に埋めると $${product(n,r)}=${v}$ 通り。同じ本の組でも順序が違えば別なので、$${r}!$ では割りません。`,v,{kind:"permutation",args:[n,r]});
 }
 export function identical(a:number,b:number,c=0,path=false):Q{
  const n=a+b+c,v=fact(n)/(fact(a)*fact(b)*fact(c));
@@ -135,7 +138,7 @@ function countingSteps(question:Q):Step[]|undefined{
   {title:"行ごとに書く",text:question.working},answer
  ];
  if(kind==="digits"||kind==="even-digits")return [
-  {title:"使えるカード",text:kind==="even-digits"?"二桁の偶数なので、十の位は$0$以外、一の位は偶数です。同じカードは二度使えません。":"二桁の整数なので、十の位は$0$以外です。使ったカードを一の位の候補から除きます。"},
+  {title:"使えるカード",text:question.hint},
   {title:"十の位ごとに分ける",text:question.working},answer
  ];
  if(kind==="union"||kind==="outside")return [
@@ -151,7 +154,7 @@ function countingSteps(question:Q):Step[]|undefined{
   {title:"残りの各桁",text:m`数字は再使用できるため、残り $${b-1}$ 桁の候補はそれぞれ $${a}$ 通りです。`,tex:`${kind==="integer-repeat"?a-1:a}\\times${a}^{${b-1}}=${question.value}`},answer
  ];
  if(kind==="adjacent"||kind==="apart")return [
-  {title:"二人を一つのまとまりにする",text:m`$A,B$ を一つにまとめると、残り $${a-2}$ 人と合わせて $${a-1}$ 個の対象です。`},
+  {title:"二人を一つのまとまりにする",text:(kind==="apart"?question.hint:"")+m`$A,B$ を一つにまとめると、残り $${a-2}$ 人と合わせて $${a-1}$ 個の対象です。`},
   {title:"中と外の順序",text:m`外側は $${a-1}!$ 通り。各配置に、内部の $AB,BA$ の $2$ 通りがあります。`,tex:`${a-1}!\\times2=${2*fact(a-1)}`},
   ...(kind==="apart"?[{title:"隣り合う並びを除く",text:"すべての並びは、隣り合う場合と隣り合わない場合に分かれます。",tex:`${a}!- ${2*fact(a-1)}=${question.value}`}]:[]),answer
  ];

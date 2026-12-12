@@ -8,12 +8,29 @@ const checked = (...args: Parameters<typeof calculation>) => worked(calculation(
 const chapter="確率分布",sec=["値と確率","平均と散らばり","代表的な分布"];
 const dist=(a:number)=>m`確率変数 $X$ は $0,${a},${2*a}$ の値を取り、その確率は順に $\frac14,\frac12,\frac14$ です。`;
 const rv=(n:number,cumulative=false)=>{
- const v=cumulative?3/4:1/4;
- return checked(cumulative?"dist-cumulative":"dist-point",[n],v,dist(n)+(cumulative?m`$P(X\le ${n})$ を求めなさい。`:m`$P(X=${2*n})$ を求めなさい。`),m`$${f(cumulative?3:1,4)}$。`,cumulative?"条件を満たす値を先に選び、それらの確率を足します。":"求めたい値に対応する確率を読みます。",cumulative?m`条件を満たす値は $0,${n}$。互いに同時には取らないので $\frac14+\frac12=\frac34$。`:m`値 $${2*n}$ と対応する確率は $\frac14$。`);
+ if(cumulative){
+  const inclusive=n!==7 && n!==9;
+  const event=m`P(X${inclusive?m`\le `:"<"}${n})`;
+  return checked("dist-cumulative",[n,Number(inclusive)],inclusive?3/4:1/4,
+   dist(n)+m`$${event}$ を求めなさい。`,inclusive?m`$\frac34$。`:m`$\frac14$。`,
+   m`境界の $${n}$ を含むか、不等号で確かめます。`,
+   inclusive?m`条件に合うのは $0,${n}$。同時には起こらないので $\frac14+\frac12=\frac34$。`:
+    m`$${n}$ 以下なら $0$ と $${n}$ を含みます。$${n}$ 未満は $0$ だけなので、$${event}=P(X=0)=\frac14$。`);
+ }
+ const middle=n===4 || n===8, target=middle?n:2*n, probability=middle?m`\frac12`:m`\frac14`;
+ return checked("dist-point",[n,target],middle?1/2:1/4,dist(n)+m`$P(X=${target})$ を求めなさい。`,m`$${probability}$。`,
+  "値の並びと、確率の並びの同じ位置を見ます。",m`$${target}$ は $${middle?2:3}$ 番目の値です。対応する確率は $${probability}$。`);
 };
 const expected=(n:number,square=false)=>{
+ if(!square && (n===3 || n===8)){
+  const a=n===3?2:4;
+  return checked("expectation",[a,2,1,1],3*a/4,
+   m`得点 $X$ は $0,${a},${2*a}$ で、確率は順に $\frac12,\frac14,\frac14$ です。$E(X)$ を求めなさい。`,
+   m`$${f(3*a,4)}$。`,"等確率のカード4枚で表すと、どの得点が2枚になりますか。",
+   m`$0$ 点が他の得点の $2$ 倍出やすいので、$E(X)=\frac{0+0+${a}+${2*a}}{4}=${f(3*a,4)}$。`);
+ }
  const v=square?1.5*n*n:n;
- return checked(square?"second-moment":"expectation",[n],v,dist(n)+m`$${square?"E(X^2)":"E(X)"}$ を求めなさい。`,m`$${f(square?3*n*n:2*n,2)}$。`,square?"値を二乗してから、元の確率を掛けて足します。":"値に、それが起こる確率を掛けて足します。",m`$${square?"E(X^2)":"E(X)"}=0${square?"^2":""}\times\frac14+${n}${square?"^2":""}\times\frac12+${2*n}${square?"^2":""}\times\frac14=${f(square?3*n*n:2*n,2)}$。`);
+ return checked(square?"second-moment":"expectation",[n,1,2,1],v,dist(n)+m`$${square?"E(X^2)":"E(X)"}$ を求めなさい。`,m`$${f(square?3*n*n:2*n,2)}$。`,square?"値を二乗してから、元の確率を掛けて足します。":"値に、それが起こる確率を掛けて足します。",m`$${square?"E(X^2)":"E(X)"}=0${square?"^2":""}\times\frac14+${n}${square?"^2":""}\times\frac12+${2*n}${square?"^2":""}\times\frac14=${f(square?3*n*n:2*n,2)}$。`);
 };
 const variance=(n:number,sd=false)=>{
  const v=sd?n/Math.sqrt(2):n*n/2;
@@ -46,10 +63,13 @@ const binomialMoment=(n:number)=>{
  return checked("binomial-moments",[trials,1/4],3*n/4,m`$X$ は二項分布 $B(${trials},\frac14)$ に従います。期待値と分散を求めなさい。`,m`$E(X)=${n},V(X)=${f(3*n,4)}$。`,"成功を $1$、失敗を $0$ と書くと、その和が成功回数です。",m`各試行の指標の平均は $\frac14$、分散は $\frac14(1-\frac14)$。独立な $${trials}$ 個を足すので $E(X)=${trials}\times\frac14=${n}$、$V(X)=${trials}\times\frac14\times\frac34=${f(3*n,4)}$。`);
 };
 const uniform=(n:number,point=false)=>{
- const v=point?0:1/n;
- return checked(point?"continuous-point":"uniform",[n],v,m`$X$ の確率密度は区間 $0\le x\le ${n}$ で高さ $\frac1{${n}}$、その外で$0$です。${point?m`$P(X=1)$`:m`$P(0\le X\le1)$`}を求めなさい。`,m`$${point?"0":f(1,n)}$。`,
- "連続分布の確率は高さではなく、区間の上の面積です。",
- point?m`一点の幅は$0$なので面積も$0$です。`:m`$P(0\le X\le1)=1\times\frac1{${n}}=${f(1,n)}$。`);
+ const left=(!point && (n===6 || n===8))?1:0;
+ const right=left===0?1:n/2, width=right-left;
+ const event=point?"P(X=1)":m`P(${left}\le X\le ${right})`;
+ return checked(point?"continuous-point":"uniform",[n,left,right],point?0:width/n,
+  m`$X$ の確率密度は区間 $0\le x\le ${n}$ で高さ $\frac1{${n}}$、その外で $0$ です。$${event}$ を求めなさい。`,
+  m`$${point?"0":f(width,n)}$。`,"確率を表す長方形の幅と高さを読み取ります。",
+  point?m`一点の幅は $0$ なので面積も $0$ です。`:m`幅は $${right}-${left}=${width}$。確率は面積なので $${width}\times\frac1{${n}}=${f(width,n)}$。`);
 };
 export function normalQuestion(n:number,tail=false):Q{
  const mu=50+n,sigma=4,z=[0.5,1,1.5,2][n%4],a=normalArea[String(z)],v=tail?.5-a:2*a;
@@ -71,7 +91,7 @@ export const distributionBanks=[
 ];
 const normalBank=distributionBanks.find(b=>b.lesson.slug==="mb-normal-distribution")!;
 distributionBanks[distributionBanks.indexOf(normalBank)]=B(chapter,"normal-distribution",normalBank.lesson.title,normalBank.lesson.description,[...normalBank.lesson.introduction,m`両端が同じ側にある区間は、中央から測った大きな面積から小さな面積を引きます。負の側は左右対称を使って正の側へ移せます。`],normalBank.lesson.rule,[...normalBank.skills,S("between","同じ側にある区間","中央からの面積の差を取ります。",nums.map(normalBetween))],sec[2]);
-distributionBanks.push(B(chapter,"distribution-conditions","分布を選ぶ条件","計算の前に、使う分布の条件を確認します。",["二項分布には、固定した試行回数・一定の成功確率・独立性が必要です。計算式へ数を入れる前に三つを確かめます。","正規近似では成功と失敗の期待回数、標本数、母集団の形を確認します。標本平均が正確に正規分布になる場合と、大標本で近似する場合は違います。"],"条件が足りないときは、適用できると決めつけません。",[S("binomial","二項分布を使えるか","何を数え、どんな試行をしているか確認します。",binomialConditions),S("normal","正規分布を使えるか","正確な分布と近似を分けて条件を確かめます。",normalConditions)],sec[2]));
+distributionBanks.push(B(chapter,"distribution-conditions","分布を選ぶ条件","計算の前に、使う分布の条件を確認します。",["二項分布には、固定した試行回数・一定の成功確率・独立性が必要です。計算式へ数を入れる前に三つを確かめます。","調べたい集団を母集団、そこから取り出した値の平均を標本平均といいます。標本平均を正規分布で扱うときは、母集団の分布、抽出方法、標本の大きさを確認します。"],"条件が足りないときは、適用できると決めつけません。",[S("binomial","二項分布を使えるか","何を数え、どんな試行をしているか確認します。",binomialConditions),S("normal","正規分布を使えるか","回数なら成功・失敗の期待回数を調べます。標本平均は、母集団から抽出した値の平均です。母集団の分布と抽出方法、個数を確かめます。",normalConditions)],sec[2]));
 addRepairExample(distributionBanks,"mb-independent-sum","sum",independent(2,true));
 addRepairExample(distributionBanks,"mb-normal-distribution","between",normalBetween(2));
 addRepairExample(distributionBanks,"mb-distribution-conditions","binomial",binomialConditions[1]);
@@ -81,6 +101,47 @@ addRepairExample(distributionBanks,"mb-distribution-conditions","normal",normalC
 addRepairExample(distributionBanks,"mb-distribution-conditions","normal",normalConditions[5]);
 addRepairExample(distributionBanks,"mb-distribution-conditions","normal",normalConditions[6]);
 export const distributionChapter=finish(chapter,"distributions",distributionBanks,sec,{
+ "mb-random-variable-point":{
+  prompt:m`$-3,-2,-1,0,1,2$ のカードから等確率で $1$ 枚引きます。書かれた数の絶対値を $X$ とするとき、$P(X=2)$ を求めなさい。`,
+  hint:"絶対値が同じになるカードをすべて探します。",
+  answer:m`絶対値が $2$ なのは $-2$ と $2$ の $2$ 枚です。全 $6$ 枚は等確率なので $P(X=2)=\frac26=\frac13$。`,
+  review:{
+   prompt:m`$-2,-1,1,2,4$ のカードから等確率で $1$ 枚引きます。書かれた数の二乗を $X$ とするとき、$P(X=4)$ を求めなさい。`,
+   hint:"カードに書かれた数と、二乗した後の値を分けます。",
+   answer:m`二乗して $4$ になるのは $-2$ と $2$ の $2$ 枚です。$4$ のカードは二乗すると $16$ なので、$P(X=4)=\frac25$。`
+  }
+ },
+ "mb-expectation-mean":{
+  prompt:m`$1$ 回 $100$ 円のくじで、賞金は $0$ 円か $300$ 円、確率は順に $\frac23,\frac13$ です。賞金から代金を引いた損益 $X$ の期待値を求めなさい。`,
+  hint:"どちらの結果でも代金を支払います。手元の金額がどう変わるかを先に書きます。",
+  answer:m`損益は $-100$ 円か $200$ 円です。確率を掛けて足すと $E(X)=(-100)\times\frac23+200\times\frac13=0$ 円です。`,
+  review:{
+   prompt:m`$1$ 回 $150$ 円のくじで、賞金は $0$ 円か $500$ 円、確率は順に $\frac45,\frac15$ です。賞金から代金を引いた損益 $X$ の期待値を求めなさい。`,
+   hint:"賞金を受け取れなかった場合の損益はいくらですか。",
+   answer:m`損益は $-150$ 円か $350$ 円です。確率を掛けて足すと $E(X)=(-150)\times\frac45+350\times\frac15=-50$ 円です。`
+  }
+ },
+ "mb-binomial-distribution-exact":{
+  prompt:m`毎回の成功確率が $\frac13$ の試行を独立に $3$ 回行います。ちょうど $1$ 回成功する確率を求めなさい。`,
+  hint:"成功する位置の選び方と、一つの並びが起こる確率を分けます。",
+  answer:m`成功する位置は $3$ 通り。失敗の確率は $\frac23$ なので、求める確率は $3\times\frac13\times(\frac23)^2=\frac49$ です。`,
+  review:{
+   prompt:m`毎回の成功確率が $\frac14$ の試行を独立に $3$ 回行います。ちょうど $2$ 回成功する確率を求めなさい。`,
+   hint:"失敗する位置を決めると、成功する位置も決まります。",
+   answer:m`失敗する位置は $3$ 通り。一つの並びには成功が $2$ 回、失敗が $1$ 回あるので、$3\times(\frac14)^2\times\frac34=\frac9{64}$ です。`
+  }
+ },
+ "mb-random-variable-cumulative":{
+  prompt:dist(2)+m`$P(0<X\le2)$ を求めなさい。`,
+  hint:"両端の不等号を一つずつ読みます。",
+  answer:m`$0$ は含まず、$2$ は含みます。条件に合うのは $2$ だけなので、$P(0<X\le2)=P(X=2)=\frac12$。`,
+  review:{
+   prompt:dist(3)+m`$P(0\le X<6)$ を求めなさい。`,
+   hint:"両端のうち、等号があるのはどちらですか。",
+   answer:m`$0$ と $3$ は含み、$6$ は含まないので、$P(0\le X<6)=\frac14+\frac12=\frac34$。`
+  }
+ },
+},{
  "mb-distribution-conditions-binomial":[1,2,3,4,5,6,7],
  "mb-distribution-conditions-normal":[1,2,3,4,5,6,7]
 });

@@ -29,7 +29,7 @@ import {
   Inscribed,
   OverlayTriangles,
   ParallelAngles,
-  TriangleArea,
+  AreaAndVolume,
 } from "../components/junior-operations/Geometry";
 import { FourTriangles } from "../components/junior-operations/PythagorasProof";
 import {
@@ -185,9 +185,9 @@ export const operationsJunior: OperationMap = {
   "jr-quadratic-equation": {
     title: "どちらの因数が0になるか",
     frames: [
-      m`$(x+1)(x-3)=0$ を考えます。二本の帯は各因数の値を示し、左向きは負です。初めは $x=0$ です。`,
-      m`$x=-1$ で上の因数 $x+1$ が $0$ になり、積も $0$ です。`,
-      m`$x=3$ で下の因数 $x-3$ が $0$。積が $0$ になる解はこの二つです。`,
+      m`$(x-3)(x+2)=0$ を考えます。二本の帯は各因数の値を示し、左向きは負です。初めは $x=0$ です。`,
+      m`$x=3$ で上の因数 $x-3$ が $0$ になり、積も $0$ です。`,
+      m`$x=-2$ で下の因数 $x+2$ が $0$。積が $0$ になる解はこの二つです。`,
     ],
     draw: (t) => <ZeroProduct time={t} />,
   },
@@ -272,8 +272,8 @@ export const operationsJunior: OperationMap = {
   "jr-circle-angles": {
     title: "同じ弧を見込む角",
     frames: [
-      m`黄土色の弧に対する中心角は $80^\circ$。反対側の円周上に頂点を取ります。`,
-      m`頂点を動かしても、同じ弧を見込む円周角は中心角の半分、$40^\circ$ のままです。`,
+      m`黄土色の弧 $AB$ に対する中心角は $\angle AOB=80^\circ$。反対側の円周上で $P$ を動かします。`,
+      m`両端が $A,B$ の同じ弧を見込むので、$\angle APB$ は中心角の半分の $40^\circ$ のままです。`,
     ],
     draw: (t) => <Inscribed time={t} />,
   },
@@ -288,20 +288,24 @@ export const operationsJunior: OperationMap = {
     draw: (t) => <FourTriangles time={t} />,
   },
   "jr-area-volume": {
-    title: "三角形2枚で長方形を作る",
+    title: "三角形の面積と角錐の体積",
     frames: [
       m`底辺の長さを $b$ とします。向かいの頂点から底辺を含む直線に下ろした垂線の長さが、高さ $h$ です。`,
       m`同じ三角形をもう1枚、右の斜めの辺の中点を中心に半回転すると、底辺 $b$、高さ $h$ の平行四辺形になります。`,
       m`左端を右に移すと、2枚分の面積は長方形の $bh$。合同な三角形1枚の面積は $\dfrac{bh}{2}$ です。`,
+      m`一辺 $a$ の立方体で、一つの頂点を $O$ とします。$O$ を通らない三つの面を、それぞれ角錐の底面にします。`,
+      m`$O$ を頂点とする三つの角錐に分けます。青緑の角錐の高さは、底面と直角に交わる立方体の一辺 $a$ です。`,
+      m`両側の角錐を回して向きをそろえます。どれも一辺 $a$ の正方形の同じ角から、垂直に $a$ だけ離れた点が頂点です。三つは合同です。`,
+      m`この形の角錐は三つで立方体をぴったり埋めます。一つの体積は立方体の $\frac13$、つまり $\frac{a^2\cdot a}{3}$ です。`,
     ],
-    draw: (t) => <TriangleArea time={t} />,
+    draw: (t) => <AreaAndVolume time={t} />,
   },
   "jr-geometry-check": {
     title: "向きの違う三角形で対応する辺を探す",
     frames: [
-      m`向きの違う二つの三角形で、印の付いた辺の相手を探します。`,
-      m`まず頂点を一つ重ねます。`,
-      m`辺が重なるまで回します。印の付いた辺に対応するのは、黄土色の三角形の縦の辺です。`,
+      m`三角形 $ABC$ の辺 $AB$ は、三角形 $DEF$ のどの辺に重なるでしょう。`,
+      m`平行移動で $A$ を $D$ に重ねます。`,
+      m`その点を中心に回すと $B$ は $E$ に、$C$ は $F$ に重なります。辺 $AB$ に対応するのは $DE$ です。`,
     ],
     draw: (t) => <OverlayTriangles time={t} clockwise={false} />,
   },

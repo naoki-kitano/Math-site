@@ -1,3 +1,4 @@
+import {addMathOneCheck} from "./math1-chapter-decisions";
 import {logicWorking} from './math1-logic-authoring';
 import {applyLogicPresentation} from './math1-logic-presentation';
 import {sets,operations,inclusion} from "./math1-logic-sets";
@@ -74,8 +75,7 @@ math1Chapter2Topics.forEach(({lesson,exercises},i)=>{
     item.steps=[{title:"方法を選ぶ",text:choiceReason},...e.steps];
     item.answerInSteps=true;
    }
-   copied.push(item);math1LogicCheckExercises.push(item);
-   if(stage==="practice")groups[sectionOf(i)].exerciseIds.push(id);
+   copied.push(addMathOneCheck(math1LogicCheckExercises,groups[sectionOf(i)],item));
   });
   const repair=lesson.supplements.find(s=>s.id===family);
   if(!repair)throw new Error(`Missing logic repair: ${family}`);

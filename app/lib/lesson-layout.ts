@@ -1,8 +1,77 @@
-import type {Example,Exercise,Lesson} from "../content/lessons";
+import type { Example, Exercise, Lesson } from "../content/lessons";
+import { lessonQuestionOrder } from "../content/lesson-question-order";
+import { preparationChecks } from "../content/prerequisite-checks";
+import { operationAnchor } from "./lesson-operation";
+
 export function guidedForExample(example:Example,index:number,items:Exercise[]):Exercise[] {
   return example.guidedIds?example.guidedIds.map(id=>items.find(e=>e.id===id)).filter((e):e is Exercise=>!!e):items[index]?[items[index]]:[];
 }
+
+// Chapters without section groups use explicitly chosen decisions. A change
+// of array order must not silently change the skills checked in a chapter.
+export const chapterDecisions:Readonly<Record<string,readonly string[]>> = {
+  "chapter-one-check": ["product","binomial","identity","amgm"],
+  "chapter-two-check": ["complex-arithmetic","discriminant","root-relations","remainder-theorem","higher-equations"],
+  "chapter-three-check": ["external-section","perpendicular-line","circle-line-position","tangents-from-point","distance-ratio-locus"],
+  "chapter-four-check": ["sector","recover","transformed-equation","half-angle"],
+  "chapter-five-check": ["rational-power","exp-decreasing-inequality","base-change-value","log-sum-equation","growth-count"],
+  "chapter-six-check": ["derivative-at-point","tangent-line","closed-interval-extrema","equation-root-count"],
+  "chapter-seven-check": ["initial-value","reverse-bounds","axis-split","between-split"],
+  "m3-functions-check": ["domain","composite-domain","inverse","equation"],
+  "m3-sequences-check": ["convergence","geometric","series","telescope","recurrence"],
+  "m3-function-limits-check": ["side","factor","trig","continuous","intermediate"],
+  "m3-derivatives-check": ["differentiability","product-derivative","chain-rule","implicit-derivative","choose-derivative"],
+  "m3-applications-check": ["m3-normal-line-vertical-normal","m3-global-extrema-open-max","m3-curve-sketch-smooth-sketch","m3-optimization-model-rectangle"],
+  "m3-indefinite-integrals-check": ["m3-power-integrals-reciprocal","m3-reverse-chain-integrals-applicability","m3-trig-substitution-angle-sign","m3-parts-log-trig-parts-log"],
+  "m3-definite-integrals-check": ["endpoint-evaluation-domain","definite-substitution-sub-bounds","integral-symmetry-sym-condition","moving-endpoints-two-ends","riemann-sums-sum-setup"],
+  "m3-integral-applications-check": ["area-splitting-split-setup","washer-volume-shifted-setup","parametric-length-param-length","parametric-area-param-area-direction","displacement-distance-distance"],
+};
+
+export function firstPracticeGroup(lesson: Lesson) {
+  return lesson.practiceGroups?.length || Object.hasOwn(chapterDecisions,lesson.slug) ? "core" : "all";
+}
+
 export function practiceForGroup(lesson:Lesson,group:string,items:Exercise[]):Exercise[] {
-  const ids=lesson.practiceGroups?.find(g=>g.id===group)?.exerciseIds;
-  return ids?items.filter(e=>ids.includes(e.id)):items;
+  if(group==="all")return items;
+  const order=group==="core"
+    ? lesson.practiceGroups?.map(g=>g.exerciseIds[0]) ??
+      chapterDecisions[lesson.slug]?.map(family=>items.find(q=>q.family===family)?.id)
+    : lesson.practiceGroups?.find(g=>g.id===group)?.exerciseIds;
+  if(!order)return items;
+  const byId=new Map(items.map(q=>[q.id,q]));
+  return order.map(id=>{
+    const item=id&&byId.get(id);
+    if(!item)throw Error("Missing chapter question "+lesson.slug+" "+(id??""));
+    return item;
+  });
+}
+
+export type LessonTask={id:string;label:string;hash:string};
+
+// Shared by the actual student page and the curriculum audit. Only the
+// tasks on the normal route count towards lesson progress. Deep links to
+// a particular retry or section remain available outside that route.
+export function lessonPath(lesson:Lesson,items:Exercise[],hasOperation:boolean){
+  const {warmup,practice}=lessonQuestionOrder(lesson,items);
+  const hasPrep=preparationChecks(lesson.slug).length>0;
+  const hasWarmup=warmup.length>0;
+  const mathBCheckpoint=lesson.subject==="数学B"&&lesson.section==="章末確認"&&lesson.examples.length>0;
+  const basicsEntry=mathBCheckpoint?"example-0":"basics";
+  const operation:LessonTask={id:"operation",label:"図で確かめる",hash:operationAnchor};
+  const guidedItems=items.filter(e=>e.stage==="guided");
+  const pairs=lesson.examples.map((example,i)=>guidedForExample(example,i,guidedItems));
+  const tasks:LessonTask[]=[];
+  if(hasPrep)tasks.push({id:"prepare",label:"必要な基礎",hash:"ready"});
+  if(hasWarmup)tasks.push({id:"warmup",label:"計算・用語のウォームアップ",hash:"warmup"});
+  if(!mathBCheckpoint)tasks.push({id:"basics",label:"基本の説明",hash:"basics"});
+  if(hasOperation&&!mathBCheckpoint)tasks.push(operation);
+  lesson.examples.forEach((_,i)=>{
+    tasks.push({id:`example-${i}`,label:lesson.examples.length>1?`例題 ${i+1}`:"例題",hash:i===0?"first-example":`example-${i+1}`});
+    if(i===0&&mathBCheckpoint&&hasOperation)tasks.push(operation);
+    if(lesson.guidedAfterExamples&&pairs[i].length)tasks.push({id:`guided-${i}`,label:"一緒に解く",hash:i===0?"guided":`guided-${i+1}`});
+  });
+  if(!lesson.guidedAfterExamples&&guidedItems.length)tasks.push({id:"guided-all",label:"一緒に解く",hash:"guided"});
+  if(practice.length)tasks.push({id:"practice",label:"自分で解く",hash:"practice"});
+  tasks.push({id:"help",label:"復習",hash:"help"});
+  return {tasks,warmup,practice,hasPrep,hasWarmup,mathBCheckpoint,basicsEntry,pairs};
 }

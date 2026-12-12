@@ -1,7 +1,9 @@
+import { Formula } from "../components/MathText";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
   arc,
   between,
+  blue,
   clamp,
   dot,
   gold,
@@ -63,70 +65,170 @@ function vertices(a: Point, b: Point, c: Point) {
     </>
   );
 }
-function splitPoint(a: Point, b: Point, m: number, n: number): Point {
-  return between(a, b, n / (m + n));
+// Ratios use the same area names on the diagram, in the three identities,
+// and in the product. A pair is crossed out only once all factors are present.
+function cevaFormula(x: number, y: number, width: number, tex: string) {
+  return (
+    <foreignObject x={x} y={y} width={width} height={54}>
+      <div style={{ display: "grid", placeItems: "center", height: "100%", fontSize: 15, color: ink }}>
+        <Formula tex={tex} />
+      </div>
+    </foreignObject>
+  );
 }
-function concurrency(t: number, extend: boolean) {
-  // Move one interior barycentric coordinate. Every ray through P hits the side at the weighted average of its endpoints.
-  const weights = [1, 1 + clamp(t) * 1.9, 1.3],
-    pts = [A, B, C];
-  const total = weights.reduce((x, y) => x + y, 0);
-  const p: Point = [0, 1].map(
-    (k) => pts.reduce((s, v, i) => s + v[k] * weights[i], 0) / total,
-  ) as Point;
+function cevaAreas(t: number) {
+  const a: Point = [84, 29], b: Point = [24, 146], c: Point = [168, 146];
+  // P has positive barycentric coordinates throughout. Initially the ratios
+  // BD/DC = 2/3, CE/EA = 3/4, AF/FB = 2 agree with the first example.
+  const move = clamp(t - 3);
+  const x = mix(3, 6, move), y = mix(6, 4, move), z = mix(4, 5, move);
+  const d = between(b, c, z / (y + z));
+  const e = between(c, a, x / (z + x));
+  const f = between(a, b, y / (x + y));
+  const p = between(a, d, (y + z) / (x + y + z));
+  const divide = clamp(t), remove = clamp(t - 1), all = clamp(t - 2);
+  const color = (name: string, tone: string) => String.raw`{\color{${tone}}{[${name}]}}`;
+  const left = color("PAB", teal), right = color("PCA", gold), base = color("PBC", blue);
+  const ratio = (side: string, part: string, whole: string) =>
+    String.raw`\dfrac{${side.slice(0,2)}}{${side.slice(2)}}=\dfrac{${part}}{${whole}}`;
+  // Chromium and WebKit render the MathML cancellation mark differently.
+  // Give each fraction a fixed cell and draw matching strokes in SVG units.
+  function crossedRatio(center: number, above: string, below: string, first: number, second: number) {
+    const strike = (mid: number, pair: number) => {
+      const progress = clamp(move*3-pair);
+      return progress>0 && trace([center-25,mid+7],[center+25,mid-7],progress,ink,1.5);
+    };
+    return (
+      <g>
+        {cevaFormula(center-32,174,64,String.raw`\dfrac{${above}}{${below}}`)}
+        {strike(188,first)}
+        {strike(211,second)}
+      </g>
+    );
+  }
   return (
     <>
-      {polygon(pts)}
-      {vertices(A, B, C)}
-      {pts.map((v, i) => {
-        const j = (i + 1) % 3,
-          k = (i + 2) % 3,
-          foot = splitPoint(pts[j], pts[k], weights[j], weights[k]);
-        return (
-          <g key={i}>
-            {line(v, foot, extend && i === 2 ? gold : teal)}
-            {dot(foot, 3.7, ink)}
-            {label(
-              [foot[0] + [0, 13, -13][i], foot[1] + [14, -4, -4][i]],
-              ["D", "E", "F"][i],
-              24,
-            )}
-          </g>
-        );
-      })}
-      {dot(p, 4, gold)}
-      {label([p[0] + 13, p[1] - 10], "P")}
+      <g opacity=".16">
+        {polygon([p,a,b],teal,"none")}
+        {polygon([p,c,a],gold,"none")}
+      </g>
+      <g opacity={(1-remove)*(.16+.25*divide)}>
+        {polygon([p,b,d],teal,"none")}
+        {polygon([p,d,c],gold,"none")}
+      </g>
+      <g opacity={all*.18}>{polygon([p,b,c],blue,"none")}</g>
+      {polygon([a,b,c])}
+      {line(a,d,ink,1.6)}
+      {dot(d,3,ink)}
+      {label([84,15],"A",22)}
+      {label([15,155],"B",22)}
+      {label([180,155],"C",22)}
+      {label([d[0],161],"D",22)}
+      <g opacity={divide}>
+        {line(p,between(p,b,divide),ink,1.6)}
+        {line(p,between(p,c,divide),ink,1.6)}
+        {dot(p,3.5,ink)}
+        {label([p[0]-11-5*move,p[1]-17-7*move],"P",22)}
+      </g>
+      {all > 0 && <g opacity={all}>
+        {line(p,between(p,e,all),ink,1.4)}
+        {line(p,between(p,f,all),ink,1.4)}
+        {dot(e,3,ink)}
+        {dot(f,3,ink)}
+        {label([e[0]+14,e[1]-6],"E",22)}
+        {label([f[0]-15,f[1]-5],"F",22)}
+      </g>}
+      {all < 1 && <g opacity={clamp(1-2*all)}>
+        {cevaFormula(189,6,130,ratio("BDDC",color("ABD",teal),color("ACD",gold)))}
+        {divide > 0 && <g opacity={divide}>
+          {cevaFormula(189,61,130,ratio("BDDC",color("PBD",teal),color("PCD",gold)))}
+        </g>}
+        {remove > 0 && <g opacity={remove}>
+          {cevaFormula(189,116,130,ratio("BDDC",left,right))}
+          {cevaFormula(0,174,320,String.raw`\dfrac{[ABD]-[PBD]}{[ACD]-[PCD]}=\dfrac{${left}}{${right}}`)}
+        </g>}
+      </g>}
+      {all > 0 && <g opacity={clamp(2*all-1)}>
+        {cevaFormula(189,6,130,ratio("BDDC",left,right))}
+        {cevaFormula(189,61,130,ratio("CEEA",base,left))}
+        {cevaFormula(189,116,130,ratio("AFFB",right,base))}
+        {crossedRatio(76,left,right,0,1)}
+        {label([111,201],"\\cdot",14)}
+        {crossedRatio(146,base,left,2,0)}
+        {label([181,201],"\\cdot",14)}
+        {crossedRatio(216,right,base,1,2)}
+        {move===1 && label([267,201],"=1",40)}
+      </g>}
     </>
   );
 }
 function transversal(t: number) {
-  const a: Point = [128, 25],
-    b: Point = [76, 125],
-    c: Point = [194, 125];
-  const u = mix(0.35, 0.49, t),
-    v = 0.81,
-    d = between(a, b, u),
-    e = between(a, c, v),
-    extra = (1 - u) / (v - u);
-  const f: Point = [d[0] + (e[0] - d[0]) * extra, b[1]];
+  const a: Point = [62,25], b: Point = [62,108], c: Point = [246,108];
+  const d = between(b,c,1/3);
+  // Keep D on BC. Vary BF while preserving the order A, B, F and
+  // the collinearity of F, D, E. Initially AF:FB = 6:1 as in the example.
+  const bf = mix(83/5,83/2,t);
+  const f: Point = [b[0],b[1]+bf];
+  const e = between(c,a,2*bf/(83+3*bf));
   return (
     <>
-      {polygon([a, b, c])}
-      {label([a[0], a[1] - 15], "A")}
-      {label([b[0] - 10, b[1] + 12], "B")}
-      {label([c[0] - 4, c[1] + 14], "C")}
-      {line(c, [283, 125], gray, 1, true)}
-      {line(d, f, teal, 3)}
-      {[d, e, f].map((pt, i) => (
-        <g key={i}>
-          {dot(pt, 4, gold)}
-          {label(
-            [pt[0] + [-13, 11, 8][i], pt[1] + [-4, -10, 15][i]],
-            ["F", "E", "D"][i],
-            24,
-          )}
-        </g>
-      ))}
+      {polygon([a,b,c])}
+      {line(a,b,teal,3)}
+      {line(b,f,gold,3)}
+      {line(f,e,ink,2)}
+      {dot(b,3,ink)}
+      {dot(d,3,ink)}
+      {dot(e,3,ink)}
+      {dot(f,3,ink)}
+      {label([a[0]-12,a[1]-8],"A",24)}
+      {label([b[0]-14,b[1]-5],"B",24)}
+      {label([c[0]+15,c[1]+6],"C",24)}
+      {label([d[0],d[1]+15],"D",24)}
+      {label([e[0]+2,e[1]-16],"E",24)}
+      {label([f[0]-14,f[1]+5],"F",24)}
+    </>
+  );
+}
+function commonTangent(t: number) {
+  // Rotate only the two radii when switching tangents. The circles are fixed,
+  // and no intermediate line is shown as a common tangent.
+  const unit=18, o: Point=[116,111], p: Point=[116+Math.sqrt(21)*unit,75];
+  const turn=clamp((t-1.2)/.6), inner=t>=1.8;
+  const theta=mix(-pi/2,direction(o,p)-Math.acos(4/5),turn);
+  const T=polar(o,3*unit,theta), U=polar(p,unit,theta+pi*turn);
+  const shift=t<=1?t:t<=1.2?clamp(6-5*t):clamp(t-2);
+  const h=between(p,polar(o,(inner?4:2)*unit,theta),shift);
+  const top=between(U,T,shift);
+  const tangent=turn===0||turn===1;
+  return (
+    <>
+      {ring(o,3*unit,teal)}
+      {ring(p,unit,gold)}
+      {line(o,p,gray,1.7,true)}
+      {line(o,T,teal,3)}
+      {line(p,U,gold,3)}
+      {dot(o,3,ink)}
+      {dot(p,3,ink)}
+      {label([o[0]-14,o[1]+10],"O",22)}
+      {label([p[0]+32,p[1]+2],"P",22)}
+      {label([148,112],"5",22)}
+      {tangent && <>
+        {line(polar(T,42,theta-pi/2),polar(U,42,theta+pi/2),ink,2)}
+        {line(top,h,gold,3.5)}
+        {shift>0 && line(h,p,gray,1.6,true)}
+        {dot(T,3,ink)}
+        {dot(U,3,ink)}
+        {label([T[0]-13,T[1]-(inner?19:14)],"T",22)}
+        {label([U[0]+(inner?-7:10),U[1]+(inner?17:-15)],"U",22)}
+        {shift<1 && label([o[0]-13+turn*17,o[1]-26],"3",22)}
+        {label([p[0]+10,p[1]-1],"1",18)}
+        {shift===1 && <>
+          {dot(h,3,ink)}
+          {label([h[0]+(inner?13:-16),h[1]-(inner?9:0)],"H",22)}
+          {rightAngle(h,direction(h,o),direction(h,p))}
+          {label([165,20],inner?"OH=3+1=4":"OH=3-1=2",140)}
+        </>}
+      </>}
     </>
   );
 }
@@ -385,30 +487,36 @@ const geometry: OperationMap = {
     },
   ),
   "ma-triangle-sides-angles": view(
-    "二つの端が届くか確かめる",
+    "二辺の長さを保って底辺を変える",
     [
-      "底辺の両端から、長さを決めた二辺を動かします。先端はそれぞれ円弧をたどります。",
-      "二つの円弧が交わるところで三角形が閉じます。二辺の和が底辺に等しいと、三点は一直線です。",
+      "長さ $2$ と $3$ の二辺を、底辺の両端から伸ばします。$2+3=5$ では先端が一直線上で重なるだけです。",
+      "底辺を $4$ に縮めます。$2+3>4$ なので、先端が底辺から離れた点 $A$ で重なり、三角形ができます。",
+      "底辺を $6$ に伸ばすと、$2+3<6$。二辺をまっすぐ伸ばしても届きません。",
     ],
     (t) => {
-      const b: Point = [97, 122],
-        c: Point = [214, 122],
-        r = 77,
-        s = 66,
-        d = 117;
-      const theta = Math.acos((r * r + d * d - s * s) / (2 * r * d)),
-        phi = Math.acos((s * s + d * d - r * r) / (2 * s * d));
-      const p = polar(b, r, mix(-1.44, -theta, t)),
-        q = polar(c, s, mix(pi + 1.52, pi + phi, t));
+      const unit=34, r=2*unit, s=3*unit;
+      const d=unit*(t<=1?mix(5,4,t):mix(4,6,t-1));
+      const b: Point=[160-d/2,128], c: Point=[160+d/2,128];
+      const x=(r*r+d*d-s*s)/(2*d);
+      const p: Point=d<=r+s?[b[0]+x,b[1]-Math.sqrt(Math.max(0,r*r-x*x))]:[b[0]+r,b[1]];
+      const q: Point=d<=r+s?p:[c[0]-s,c[1]];
       return (
         <>
-          {line(b, c, ink, 3)}
-          {arc(b, r, -1.48, 0, gray, 1)}
-          {arc(c, s, pi, pi + 1.55, gray, 1)}
-          {line(b, p, teal, 4)}
-          {line(c, q, gold, 4)}
-          {dot(p, 4, teal)}
-          {dot(q, 4, gold)}
+          {arc(b,r,-pi/2,0,gray,1)}
+          {arc(c,s,pi,pi*1.5,gray,1)}
+          {line(b,c,ink,2)}
+          {line(b,p,teal,4)}
+          {line(c,q,gold,4)}
+          {dot(b,3,ink)}
+          {dot(c,3,ink)}
+          {dot(p,3,d<=r+s?ink:teal)}
+          {d>r+s&&dot(q,3,gold)}
+          {d<=r+s&&<>{dot([p[0],p[1]-16],10,"white")}{label([p[0],p[1]-16],"A",22)}</>}
+          {label([b[0]-13,136],"B",22)}
+          {label([c[0]+13,136],"C",22)}
+          {label([(b[0]+p[0])/2-10,(b[1]+p[1])/2-14],"2",20)}
+          {label([(c[0]+q[0])/2+10,(c[1]+q[1])/2-14],"3",20)}
+          {Number.isInteger(t)&&label([160,150],"BC="+d/unit,80)}
         </>
       );
     },
@@ -501,18 +609,22 @@ const geometry: OperationMap = {
     },
   ),
   "ma-ceva": view(
-    "三本が通る点を動かす",
+    "三つの面積が約分できる理由",
     [
-      "三角形の内側の一点を通るように、各頂点から対辺へ線を引きます。",
-      "共通点を動かしても、辺を一周して取る比の積 $\\dfrac{BD}{DC}\\cdot\\dfrac{CE}{EA}\\cdot\\dfrac{AF}{FB}$ は1です。",
+      "角括弧は三角形の面積です。$ABD$ と $ACD$ は高さが同じなので、面積比は底辺の比 $BD:DC$ です。",
+      "$AD$ 上に点 $P$ を取ります。下の二つの三角形も高さが同じで、面積比は $BD:DC$ です。",
+      "同じ比で分かれた面積を左右から引くと、残る $PAB$ と $PCA$ の面積比も $BD:DC$ です。",
+      "$BE,CF$ も $P$ を通るように引きます。同じ考えで、残りの二つの辺の比も面積比に直せます。",
+      "$P$ を動かすと面積は変わります。それでも各面積が分子と分母に一度ずつ現れ、積は $1$ です。",
     ],
-    (t) => concurrency(t, false),
+    cevaAreas,
+    230,
   ),
   "ma-menelaus": view(
     "一直線が切る三つの点を追う",
     [
-      "一本の直線が三角形の二辺と残る辺の延長を横切ります。",
-      "直線を傾けても、三つ目の交点は延長上にあります。長さの比を取るときは、辺の外側も含めます。",
+      "直線が辺 $BC,CA$ と交わる点を $D,E$、辺 $AB$ の延長と交わる点を $F$ とします。",
+      "この動きでは $A,B,F$ の順が変わりません。$AF=AB+BF$ なので、常に $AF>FB$ です。",
     ],
     transversal,
   ),
@@ -705,33 +817,14 @@ const geometry: OperationMap = {
     },
   ),
   "ma-common-tangents": view(
-    "小さい半径を大きい半径に重ねる",
+    "同じ二円で半径の差と和を比べる",
     [
-      "共通の外接線に向けて、二円の中心から半径を引きます。二本の半径は平行です。",
-      "小さい半径を平行移動すると、大きい半径に残るのは二つの半径の差です。",
+      "外共通接線では、両方の中心が接線の同じ側にあります。接点から中心への向きは同じです。",
+      "$UP$ を $T$ まで平行移動すると、$OT$ から半径 $1$ を引いた長さが残ります。",
+      "今度は内共通接線です。二つの中心は接線の反対側にあり、接点から中心への向きも逆になります。",
+      "$UP$ を $T$ まで移すと、半径 $1$ だけ長くなります。斜辺 $OP$ は同じなので、接点間の長さ $TU=HP$ は短くなります。",
     ],
-    (t) => {
-      const a: Point = [102, 111],
-        b: Point = [224, 88],
-        x = mix(b[0], a[0], t),
-        y = 69;
-      return (
-        <>
-          {ring(a, 42, teal)}
-          {ring(b, 19, gold)}
-          {line([40, y], [271, y], ink)}
-          {line(a, b, gray, 1.5, true)}
-          {line(a, [a[0], y], teal, 4)}
-          {line([x, y], [x, y + 19], gold, 4)}
-          {trace([x, y + 19], b, t, gray, 1.5)}
-          {dot(a)}
-          {dot(b, 3, gold)}
-          {label([x + 14, y + 9], "r", 22)}
-          {t === 0 && label([a[0] - 13, 90], "R", 22)}
-          {t === 1 && label([a[0] - 27, 101], "R-r", 48)}
-        </>
-      );
-    },
+    commonTangent,
   ),
   "ma-plane-geometry-check": view(
     "三辺の交点を一直線に保つ",
@@ -765,8 +858,8 @@ const constructionAndSpace: OperationMap = {
   "ma-construction-division": view(
     "平行線で等分した目盛りを移す",
     [
-      "線分の左端から別の半直線を伸ばし、同じ長さを5回取ります。最後の印を元の線分の右端へ結びます。",
-      "この線を平行に移して2番目の印に合わせると、元の線分にも $2:3$ の分点ができます。",
+      "$A$ から補助半直線に同じ長さを $5$ 回取ります。二つ目の印を $D$ とし、最後の印 $C$ と $B$ を結びます。",
+      "$CB$ を平行に移して $D$ に合わせます。相似から $AP:AB=2:5$。残りが $3$ なので $AP:PB=2:3$ です。",
     ],
     (t) => {
       const a: Point = [55, 136],
@@ -785,8 +878,12 @@ const constructionAndSpace: OperationMap = {
           ))}
           {line(p, q, teal, 3)}
           {dot(q, 4, gold)}
+          {label([40,143],"A",22)}
+          {label([278,143],"B",22)}
+          {label([171,17],"C",22)}
+          {label([88,86],"D",22)}
           {t === 1 && label([between(a, q, 0.5)[0], 152], "2", 24)}
-          {t === 1 && label([q[0], 152], ":", 16)}
+          {t === 1 && label([q[0], 152], "P", 22)}
           {t === 1 && label([between(q, b, 0.5)[0], 152], "3", 24)}
         </>
       );

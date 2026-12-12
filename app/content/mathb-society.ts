@@ -5,14 +5,17 @@ import {addRepairExample} from "./matha-authoring";
 const chapter="数学と社会生活",sec=["変化を式にする","データを関数で読む","調査と実験を考える"];
 const compound = (years: number, simple = false) => {
  const principal = 10000, rate = .02;
- const value = simple ? principal + 200 * years : principal * (1 + rate) ** years;
+ const interest = principal * rate;
+ const value = simple ? principal + interest * years : principal * (1 + rate) ** years;
  const kind = simple ? '単利' : '複利';
- return checked(simple ? 'simple-interest' : 'compound-interest', [principal, rate, years], value,
-  m`元金 $10000$ 円、年率 $2\%$ の${kind}で $${years}$ 年後はいくらですか。年末に利息を付け、入出金・税・手数料はなく、最後に円未満を四捨五入します。`,
-  m`$${Math.round(value)}$ 円。`,
-  simple ? '毎年、どの金額に利率を掛けますか。' : '二年目には一年目の利息にも利息が付きます。',
-  simple ? m`元金は変わらないので、毎年の利息は $10000\times0.02=200$ 円。$10000+200\times${years}=${value}$ 円です。`
-         : m`前年の残高に利息を付けるので、$1.02$ 倍を $${years}$ 回繰り返します。$10000(1.02)^{${years}}\approx${value.toFixed(2)}$ 円です。`);
+ const prompt = m`元金 $${principal}$ 円、年率 $2\%$ の${kind}で毎年末に利息が付きます。入出金・税・手数料はありません。$${years}$ 年後の残高はいくらですか。`
+  + (simple ? "" : "最後に円未満を四捨五入します。");
+ const hint = simple ? '何を基準に、毎年の利息を計算しますか。' : '二年目の利息は、どの残高を基に計算しますか。';
+ const answer = simple
+  ? m`毎年の利息は最初の元金の $2\%$ なので、$${principal}\times0.02=${interest}$ 円。$${years}$ 年後は $${principal}+${interest}\times${years}=${value}$ 円です。`
+  : m`前年の残高に利息が付くので、毎年 $1.02$ 倍です。$${years}$ 年後は $${principal}(1.02)^{${years}}${Number.isInteger(Number(decimal(value)))?"=":m`\approx `}${Math.round(value)}$ 円です。`;
+ return worked(checked(simple ? 'simple-interest' : 'compound-interest', [principal, rate, years], value,
+  prompt,answer,hint,answer));
 };
 const saving = (n: number, loan = false) => {
  const initial = loan ? 10000 : 0, payment = loan ? -1000 : 1000, factor = 1.02;
@@ -41,13 +44,27 @@ const saving = (n: number, loan = false) => {
  return {...question, steps, answerInSteps: true};
 };
 const fitting = (intercept: number, rate = false) => {
- const end = intercept + 8;
- return checked(rate ? 'fit-slope' : 'fit-prediction', [intercept, 2], rate ? 2 : intercept + 6,
-  m`代表点は $(0,${intercept})$ と $(4,${end})$ です。${rate ? '二点を通る直線の傾きと、その意味を答えなさい。' : m`二点を通る一次関数と、$x=3$ での予測値を求めなさい。`}`,
-  rate ? m`傾きは $2$。$x$ が一単位増えると、モデルの $y$ は二単位増えます。` : m`$y=2x+${intercept}$、予測値は $${intercept + 6}$。`,
-  rate ? '横に四つ進んだときの縦の変化を、横一つ分に直します。' : '横一単位あたりの変化と、出発点の高さを読みます。',
-  m`横に $4$ 進むと縦に $${end}-${intercept}=8$ 上がるので、傾きは $\frac{8}{4}=2$。`+
-  (rate ? '' : m`$x=0$ で $y=${intercept}$。従って $x=3$ なら $y=${intercept}+2\times3=${intercept+6}$。`));
+ const water = intercept===7 || intercept===8;
+ const x0 = water?2:0, x1 = water?6:4;
+ const y0 = water?(intercept===7?18:24):intercept, y1 = water?y0-12:y0+8;
+ const slope = (y1-y0)/(x1-x0), offset = y0-slope*x0;
+ const x = water ? 5 : 3, prediction = slope*x+offset;
+ const model = m`y=${slope}x+${offset}`;
+ const situation = water
+  ? m`$x$ 分後の水量を $y$ L とします。$${x0}$ 分後に $${y0}$ L、$${x1}$ 分後に $${y1}$ L でした。`
+  : m`代表点は $(${x0},${y0})$ と $(${x1},${y1})$ です。`;
+ const task = rate ? "二点を通る直線の傾きと、その意味を答えなさい。"
+  : m`二点を通る一次関数を求め、${water?m`$${x}$ 分後の水量`:m`$x=${x}$ での値`}を予測しなさい。`;
+ const change = m`傾きは $\frac{${y1}-${y0}}{${x1}-${x0}}=${slope}$。`;
+ const meaning = water ? m`この区間では、平均して毎分 $${-slope}$ L 減っています。`
+  : m`$x$ が $1$ 増えると、モデルの $y$ は $${slope}$ 増えます。`;
+ const equation = water
+  ? m`$(${x0},${y0})$ を通るので切片は $${y0}- (${slope})\times${x0}=${offset}$。`
+  : m`$x=0$ のとき $y=${y0}$ なので、切片は $${offset}$。`;
+ const estimate = m`$${model}$ に $x=${x}$ を入れると、予測値は $${prediction}$${water?" L ":""}です。`;
+ const answer = rate ? change+meaning : change+equation+estimate;
+ return worked(checked(rate ? 'fit-slope' : 'fit-prediction', [x0,y0,x1,y1,x], rate ? slope : prediction,
+  situation+task,answer,rate?'横の変化量と縦の変化量を同じ順で求めます。':'二点から傾きを求め、どちらかの点を使って切片を決めます。',answer));
 };
 const residual = (x: number, compare = false) => {
  const prediction = 2*x + 1, error = x%5 - 2, observed = prediction + error;
@@ -68,7 +85,7 @@ const modelLimits=word([
  ["観測した温度範囲内で予測するときも、直線モデルの予測値は必ず実測値に一致しますか。","一致するとは限りません。測定値にはばらつきがあるため、同じ条件でも予測からずれることがあります。","予測と観測を区別します。"],
  ["散布図が曲がっているのに、直線だけを使い続けてよいですか。","残差が正、負、正とまとまって現れるなら、直線が曲がりを捉えていません。別の関数や範囲分けを検討します。","残差に規則的な形が残っていないか見ます。"],
  ["一つの外れた観測を消すと相関が強くなりました。理由を調べず削除してよいですか。","よくありません。記録ミスか、重要な実際の観測かを確認し、除外する理由と影響を説明します。","都合のよさと妥当な除外理由を区別します。"],
- ["気温を摂氏から華氏へ変えると、回帰直線の係数はそのまま使えますか。","温度の一単位の大きさと原点が変わるため、傾きと切片を換算します。","係数にも単位の意味があります。"],
+ [m`気温の予測式は、摂氏で $y=2x+1$ です。$x$ はそのままで、気温を華氏 $F=1.8y+32$ に直します。新しい予測式の傾きと切片を求めなさい。`,m`気温の式全体を換算するので、$F=1.8(2x+1)+32=3.6x+33.8$。傾きは $3.6$、切片は $33.8$ です。`,m`換算式の $y$ に、予測式の右辺を入れます。`],
  ["モデルを作ったデータだけで誤差が小さければ、将来にもよく当たりますか。","保証はありません。別のデータで確かめ、社会状況や測定条件が変わっていないか確認します。","モデル作成と確かめるデータを分けます。"],
  ["二つのモデルの精度を比べるとき、それぞれ別の観測点だけで誤差を比べてよいですか。","条件が異なるので公平な比較とは限りません。同じ評価用データと同じ尺度で比べます。","比較条件をそろえます。"]
 ]);
@@ -102,6 +119,37 @@ addRepairExample(societyBanks,"mb-residuals","limits",modelLimits[1]);
 addRepairExample(societyBanks,"mb-residuals","limits",modelLimits[3]);
 addRepairExample(societyBanks,"mb-survey-simulation","design",surveyDesign[2]);
 export const societyChapter=finish(chapter,"society",societyBanks,sec,{
+ "mb-data-function-slope":{
+  prompt:m`出発から $x$ 時間後の道のりを $y$ km とします。$1$ 時間後に $12$ km、$1$ 時間 $30$ 分後に $22$ km でした。二点を結ぶ直線の傾きと、その意味を答えなさい。`,
+  hint:m`横の変化量を $x$ と同じ単位で表します。$30$ 分は何時間ですか。`,
+  answer:m`$30$ 分は $0.5$ 時間なので、傾きは $\frac{22-12}{0.5}=20$。この区間での平均の速さは時速 $20$ km です。`,
+  review:{
+   prompt:m`走り始めて $x$ 分後のゴールまでの残りの道のりを $y$ m とします。$2$ 分後に $600$ m、$2$ 分 $30$ 秒後に $450$ m でした。二点を結ぶ直線の傾きと、その意味を答えなさい。`,
+   hint:"時間の単位をそろえ、残りの道のりが増えたか減ったかを確かめます。",
+   answer:m`$30$ 秒は $0.5$ 分なので、傾きは $\frac{450-600}{0.5}=-300$。この区間では、残りの道のりが平均して毎分 $300$ m 減っています。`
+  }
+ },
+ "mb-survey-simulation-design":{
+  prompt:m`公平な硬貨を独立に $4$ 回投げたときの表の回数を調べます。計算機で $1$ 回分の結果を作り、同じ結果を $4$ 回分に使ってよいですか。理由と改善案を答えなさい。`,
+  hint:"同じ結果を使った場合、表が出る回数をすべて挙げてみます。",
+  answer:m`同じ結果を使うと表は $0$ 回か $4$ 回に限られます。独立な試行を再現するため、毎回新たに表裏を等確率で選び、$4$ 回ごとに表の回数を記録します。`,
+  review:{
+   prompt:m`公平な硬貨を独立に $4$ 回投げ、表がちょうど $2$ 回出る確率を推定します。計算機で独立に $400$ 回投げ、表の総数だけを記録しました。どう記録し直せば目的に合いますか。`,
+   hint:"一回の実験には何投が必要ですか。その実験を何回行えますか。",
+   answer:m`総数だけでは、どの $4$ 投で表が $2$ 回だったか分かりません。$4$ 投ずつ $100$ 組に分けて表の回数を記録し、表が $2$ 回の組数を $100$ で割ります。`
+  }
+ },
+ "mb-compound-growth-simple":{
+  prompt:m`元金 $10000$ 円、年率 $2\%$ の単利です。入出金・税・手数料はありません。年末に利息が付くとき、$2$ 年目の利息を $10200\times0.02$ としてよいですか。正しい利息を求めなさい。`,
+  hint:"単利で、利率を掛ける金額は毎年変わりますか。",
+  answer:m`いいえ。$10200$ 円には初年度の利息が含まれています。単利は最初の元金が基準なので、$2$ 年目も $10000\times0.02=200$ 円です。`,
+  review:{
+   prompt:m`元金 $12000$ 円、年率 $3\%$ の単利で、年末に利息が付きます。入出金・税・手数料はありません。$3$ 年目だけの利息は、$3$ 年間の利息の合計といくら違いますか。`,
+   hint:"一年分の利息を、何回分ずつ比べますか。",
+   answer:m`毎年の利息は $12000\times0.03=360$ 円です。$3$ 年間の合計は $1080$ 円で、$3$ 年目だけの利息より $1080-360=720$ 円多くなります。`
+  }
+ },
+},{
  "mb-residuals-residual":[1,2,4,6,7],
  "mb-residuals-squared":[1,2,4,6,7]
 });

@@ -1,28 +1,19 @@
 "use client";
-import MathACountingDiagrams from "./MathACountingDiagrams";
-import MathAProbabilityDiagrams from "./MathAProbabilityDiagrams";
-import MathAGeometryDiagrams from "./MathAGeometryDiagrams";
-import MathASpaceDiagrams from "./MathASpaceDiagrams";
-import MathAIntegerDiagrams from "./MathAIntegerDiagrams";
-import MathCDiagrams from "./MathCDiagrams";
 import ReturnQuestion from "./ReturnQuestion";
 import TargetedReview from "./TargetedReview";
 import LessonHelp from "./LessonHelp";
 import Preparation from "./Preparation";
-import {preparationChecks} from "../content/prerequisite-checks";
 import {knownExercise,knownReviewOf} from "../content/foundation-links";
 import {diagnosticTarget} from "../content/diagnostic-paths";
 import {useQuery} from "../lib/use-query";
-import JuniorDiagrams from "./JuniorDiagrams";
 import {mathBExampleVisualSteps} from "./MathBDiagrams";
 import MathBSimulation from "./MathBSimulation";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import Link from "./SiteLink";
 import { exercises, lessons, type Lesson } from "../content/lessons";
 import { chapters, subjectForChapter,subjectPath } from "../content/chapters";
-import {lessonQuestionOrder} from "../content/lesson-question-order";
 import {operationAnchor} from "../lib/lesson-operation";
-import {guidedForExample,practiceForGroup} from "../lib/lesson-layout";
+import {firstPracticeGroup,lessonPath,practiceForGroup} from "../lib/lesson-layout";
 import {distinctSteps} from "../lib/step-heading";
 import { Formula, MathText } from "./MathText";
 import { Practice } from "./Practice";
@@ -38,23 +29,26 @@ import VisualLessonExplorer from "./VisualLessonExplorer";
 import FormulaCorrespondence from "./FormulaCorrespondence";
 import {formulaCorrespondence} from "../content/formula-correspondence";
 import { lessonStarts } from "../content/lesson-starts";
-import LessonDiagrams from "./LessonDiagrams";
+import {relationStarts} from "../content/relation-lessons";
+import ExampleDiagram from "./ExampleDiagram";
 import LessonTables from "./LessonTables";
-import MathOneDiagrams from "./MathOneDiagrams";
 import {functionVisualSteps} from "./Math3FunctionDiagrams";
 
 import PointGraph from "./PointGraph";
-type LessonTask={id:string;label:string;hash:string};
+import {illustratedStep,calculusVisualAfter} from "../lib/example-diagram-order";
 export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;hasOperation?:boolean}) {
   const subject=subjectForChapter(lesson.chapter),start=lessonStarts[lesson.slug],hasFormula=Object.hasOwn(formulaCorrespondence,lesson.slug);
   const collectFormulaNotes=hasFormula;
-  const operationTask:LessonTask={id:"operation",label:"図で確かめる",hash:operationAnchor};
-  const mathBCheckpoint=subject==="数学B"&&lesson.section==="章末確認"&&lesson.examples.length>0;
-  const basicsEntry=mathBCheckpoint?"example-0":"basics";
-  const hasPacedVisual=["jr-linear-equation","mc-vector-sum","mc-complex-rotation","rational","trig-unit-circle","trig-angle-change","m1-parabola-translation","m1-linear-inequalities","m1-interval-extrema","m1-quadratic-inequality"].includes(lesson.slug);
+  const hasPacedVisual=Object.hasOwn(relationStarts,lesson.slug)||["jr-linear-equation","mc-vector-sum","mc-complex-rotation","rational","trig-unit-circle","trig-angle-change","m1-parabola-translation","m1-linear-inequalities","m1-interval-extrema"].includes(lesson.slug);
   const pacedBasics=!start;
-  const [practiceGroup,setPracticeGroup]=useState(lesson.practiceGroups?.[0]?.id??"all");
-  const [visitedGroups,setVisitedGroups]=useState<Set<string>>(()=>new Set([lesson.practiceGroups?.[0]?.id??"all"]));
+  const defaultGroup=firstPracticeGroup(lesson);
+  const [practiceGroup,setPracticeGroup]=useState<string>(defaultGroup);
+  const [visitedGroups,setVisitedGroups]=useState<Set<string>>(()=>new Set([defaultGroup]));
+  const [remaining,setRemaining]=useState<string[]>([]);
+  const selectGroup=(group:string)=>{
+    setVisitedGroups(old=>old.has(group)?old:new Set([...old,group]));
+    setPracticeGroup(group);
+  };
   const [taskProgress,setTaskProgress]=useState<Record<string,number>>({});
   const hasReader=pacedBasics&&!hasFormula&&!hasPacedVisual;
   const reportProgress=(id:string,value:number)=>{const progress=Math.max(0,Math.min(1,value));setTaskProgress(old=>old[id]===progress?old:{...old,[id]:progress});};
@@ -67,25 +61,13 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const originReview=knownReviewOf(params.get("fromReview"),origin,exercises);
   const lessonItems=exercises.filter(e=>e.lesson===lesson.slug);
   const list=(stage:string)=>lessonItems.filter(e=>e.stage===stage).map(exercise=>({exercise}));
-  const guided=(i:number)=>guidedForExample(lesson.examples[i],i,lessonItems.filter(e=>e.stage==="guided")).map(exercise=>({exercise}));
-  const {warmup,practice}=lessonQuestionOrder(lesson,lessonItems);
-  const practiceItems=practiceForGroup(lesson,practiceGroup,practice);
-  const hasPrep=preparationChecks(lesson.slug).length>0;
-  const hasWarmup=warmup.length>0;
+  const {tasks,warmup,practice,hasPrep,hasWarmup,mathBCheckpoint,basicsEntry,pairs}=lessonPath(lesson,lessonItems,hasOperation);
+  const guided=(i:number)=>pairs[i].map(exercise=>({exercise}));
   const hasExtra=subject!=="数学II"&&list("review").length>0;
-  const tasks:LessonTask[]=[];
-  if(hasPrep)tasks.push({id:"prepare",label:"必要な基礎",hash:"ready"});
-  if(hasWarmup)tasks.push({id:"warmup",label:"計算・用語のウォームアップ",hash:"warmup"});
-  if(!mathBCheckpoint)tasks.push({id:"basics",label:"基本の説明",hash:"basics"});
-  if(hasOperation&&!mathBCheckpoint)tasks.push(operationTask);
-  lesson.examples.forEach((_,i)=>{
-    tasks.push({id:`example-${i}`,label:lesson.examples.length>1?`例題 ${i+1}`:"例題",hash:i===0?"first-example":`example-${i+1}`});
-    if(i===0&&mathBCheckpoint&&hasOperation)tasks.push(operationTask);
-    if(lesson.guidedAfterExamples&&guided(i).length)tasks.push({id:`guided-${i}`,label:"一緒に解く",hash:i===0?"guided":`guided-${i+1}`});
-  });
-  if(!lesson.guidedAfterExamples&&list("guided").length)tasks.push({id:"guided-all",label:"一緒に解く",hash:"guided"});
-  if(practiceItems.length)tasks.push({id:"practice",label:"自分で解く",hash:"practice"});
-  tasks.push({id:"help",label:"復習",hash:"help"});
+  const groups=[{id:"core",title:"章の要点"},...lesson.practiceGroups??[],{id:"all",title:"すべて"}];
+  const groupItems=(id:string)=>id==="remaining"
+    ? practice.filter(q=>remaining.includes(q.id))
+    : practiceForGroup(lesson,id,practice);
   const initial=tasks[0].id;
   const [task,setTask]=useState(initial),[visited,setVisited]=useState<Set<string>>(()=>new Set([initial]));
   useEffect(()=>{
@@ -122,17 +104,29 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     // The task list is derived from the current lesson; query changes may select a review route.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[lesson.slug,queryKey]);
-  useEffect(()=>{
+  // Position the pane before each reader measures its step. A later parent
+  // scroll would push the foot of a tall first step back under the controls.
+  // Stick the quiet progress line to the actual header, including when a
+  // larger system font or a wrapped row changes the height of the header.
+  useLayoutEffect(()=>{
+    const bar=document.querySelector<HTMLElement>(".topbar");
+    const body=document.querySelector<HTMLElement>(".focused-layout .lesson-body");
+    if(!bar||!body)return;
+    const measure=()=>body.style.setProperty("--lesson-header",`${bar.getBoundingClientRect().height}px`);
+    measure();
+    const resize=new ResizeObserver(measure);
+    resize.observe(bar);
+    return ()=>resize.disconnect();
+  },[]);
+  useLayoutEffect(()=>{
     const isOpeningTask=task===initial&&!window.location.hash;
-    if(isOpeningTask&&task!=="prepare")return;
-    const frame=requestAnimationFrame(()=>{
-      const pane=document.querySelector<HTMLElement>(".task-pane:not([hidden])");
-      if(isOpeningTask&&pane&&pane.getBoundingClientRect().bottom<=window.innerHeight)return;
-      const anchor=document.querySelector<HTMLElement>(".lesson-progress")??pane;
-      const topbar=document.querySelector<HTMLElement>(".topbar");
-      if(anchor)window.scrollTo({top:Math.max(0,anchor.getBoundingClientRect().top+window.scrollY-(topbar?.offsetHeight??66)-12),behavior:"instant"});
-    });
-    return()=>cancelAnimationFrame(frame);
+    if(isOpeningTask&&task!=="prepare"&&task!=="warmup")return;
+    const pane=document.querySelector<HTMLElement>(".task-pane:not([hidden])");
+    const bar=pane?.querySelector<HTMLElement>(".learning-step-controls");
+    if(isOpeningTask&&pane&&pane.getBoundingClientRect().bottom<=(bar?.getBoundingClientRect().top??window.innerHeight))return;
+    const anchor=document.querySelector<HTMLElement>(".focused-layout .lesson-body")??pane;
+    const topbar=document.querySelector<HTMLElement>(".topbar");
+    if(anchor)window.scrollTo({top:Math.max(0,anchor.getBoundingClientRect().top+window.scrollY-(topbar?.offsetHeight??66)-12),behavior:"instant"});
   },[task,initial]);
   const show=(id:string)=>visited.has(id)||task===id;
   const index=tasks.findIndex(t=>t.id===task),before=task==="help"&&lastTask==="practice-extra"?{id:"practice-extra",label:"別の問題",hash:"practice-extra"}:tasks[index-1];
@@ -171,17 +165,50 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
       <SubjectOperation key={lesson.slug} slug={lesson.slug} subject={subject} {...flowFor("operation")}/>
     </section>}
     {lesson.examples.map((e,i)=>{
-      const visualSteps=subject==="数学B"?mathBExampleVisualSteps(lesson.slug,i):functionVisualSteps(lesson.slug,i);
+      const figure={slug:lesson.slug,index:i,exampleId:e.id};
+      const paired=illustratedStep(lesson.slug,i);
+      const visualAfter=paired??calculusVisualAfter(lesson.slug,i);
+      const visualSteps=visualAfter!==undefined
+        ? [<ExampleDiagram key={e.id??i} {...figure}/>]
+        : subject==="数学B"?mathBExampleVisualSteps(lesson.slug,i):functionVisualSteps(lesson.slug,i);
       const id=`example-${i}`,guidedId=`guided-${i}`,pair=guided(i),afterExample=tasks[tasks.findIndex(t=>t.id===id)+1];
       return <Fragment key={e.id??i}>
-        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps steps={e.steps} visualSteps={visualSteps} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>{!visualSteps.length&&<LessonDiagrams slug={lesson.slug} index={i}/>}<MathOneDiagrams slug={lesson.slug} index={i} step={exampleProgress[i]?.step??0} complete={exampleProgress[i]?.complete??(distinctSteps(e.steps).length<=1)}/><MathACountingDiagrams slug={lesson.slug} index={i}/><MathAProbabilityDiagrams slug={lesson.slug} index={i}/><MathAGeometryDiagrams slug={lesson.slug} index={i}/><MathASpaceDiagrams slug={lesson.slug} index={i}/><MathAIntegerDiagrams slug={lesson.slug} index={i}/><MathCDiagrams slug={lesson.slug} index={i}/><JuniorDiagrams slug={lesson.slug} index={i} exampleId={e.id}/></ExampleSteps></article></section>}
+        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={paired!==undefined} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
+          {!visualSteps.length&&<ExampleDiagram {...figure} step={exampleProgress[i]?.step??0}
+            complete={exampleProgress[i]?.complete??(distinctSteps(e.steps).length<=1)}/>}
+        </ExampleSteps></article></section>}
         {lesson.guidedAfterExamples&&pair.length>0&&show(guidedId)&&<section className="block task-pane" id={i===0?"guided":`guided-${i+1}`} data-task-pane={guidedId} hidden={task!==guidedId}><h2>一緒に解く</h2><Practice items={pair} label="一緒に解く" onBack={flowFor(guidedId).onBack} onProgressChange={flowFor(guidedId).onProgressChange} onComplete={afterExample&&tasks[tasks.findIndex(t=>t.id===guidedId)+1]?()=>go(tasks[tasks.findIndex(t=>t.id===guidedId)+1].id):undefined}/></section>}
       </Fragment>;
     })}
     {!lesson.guidedAfterExamples&&list("guided").length>0&&show("guided-all")&&<section className="block task-pane" id="guided" data-task-pane="guided-all" hidden={task!=="guided-all"}><h2>一緒に解く</h2><Practice items={list("guided")} label="一緒に解く" onBack={flowFor("guided-all").onBack} onProgressChange={flowFor("guided-all").onProgressChange} onComplete={()=>go(tasks.some(t=>t.id==="practice")?"practice":"help")}/></section>}
-    {practiceItems.length>0&&show("practice")&&<section className="block task-pane" id="practice" data-task-pane="practice" hidden={task!=="practice"}><h2>自分で解く</h2>{lesson.practiceGroups&&<details className="supplement"><summary>練習する内容を選ぶ</summary><div className="page-tools" role="group" aria-label="確認する内容">{[{id:"all",title:"すべて"},...lesson.practiceGroups].map(g=><button className={"button "+(practiceGroup===g.id?"":"secondary")} aria-pressed={practiceGroup===g.id} key={g.id} onClick={e=>{setVisitedGroups(old=>new Set([...old,g.id]));setPracticeGroup(g.id);e.currentTarget.closest("details")?.removeAttribute("open");}}>{g.title}</button>)}</div></details>}{[...visitedGroups].map(group=><div key={group} hidden={practiceGroup!==group}><Practice items={practiceForGroup(lesson,group,practice).map(exercise=>({exercise}))} label="自分で解く" resume active={practiceGroup===group&&task==="practice"} onBack={flowFor("practice").onBack} onProgressChange={flowFor("practice").onProgressChange} onComplete={()=>go("help")} onExtra={hasExtra?()=>go("practice-extra"):undefined} onStop={()=>go("help")}/></div>)}</section>}
+    {practice.length>0&&show("practice")&&<section className="block task-pane" id="practice" data-task-pane="practice" hidden={task!=="practice"}>
+      <h2>{practiceGroup==="core"?"章の要点を確かめる":"自分で解く"}</h2>
+      {defaultGroup==="core"&&<details className="supplement"><summary>練習する内容を選ぶ</summary>
+        <div className="page-tools" role="group" aria-label="確認する内容">{groups.map(g=>
+          <button className={"button "+(practiceGroup===g.id?"":"secondary")} aria-pressed={practiceGroup===g.id} key={g.id} onClick={e=>{
+            selectGroup(g.id);
+            e.currentTarget.closest("details")?.removeAttribute("open");
+            requestAnimationFrame(()=>document.querySelector<HTMLElement>("#practice [data-practice-group]:not([hidden]) h3")?.focus({preventScroll:true}));
+          }}><MathText text={g.title}/></button>
+        )}</div>
+      </details>}
+      {[...visitedGroups].map(group=>
+        <div key={group} data-practice-group={group} hidden={practiceGroup!==group}>
+          <Practice key={group==="remaining"?remaining.join(","):group} items={groupItems(group).map(exercise=>({exercise}))}
+            label="自分で解く" resume={group!=="remaining"} active={practiceGroup===group&&task==="practice"}
+            onBack={flowFor("practice").onBack} onProgressChange={flowFor("practice").onProgressChange}
+            onComplete={()=>go("help")} onExtra={hasExtra?()=>go("practice-extra"):undefined} onStop={()=>go("help")}/>
+        </div>)}
+    </section>}
     {hasExtra&&show("practice-extra")&&<section className="block task-pane" id="practice-extra" data-task-pane="practice-extra" hidden={task!=="practice-extra"}><h2>別の問題</h2><Practice items={list("review")} label="追加練習" onBack={()=>go("practice")} onComplete={()=>go("help")}/></section>}
-    {show("help")&&<div className="task-pane" data-task-pane="help" hidden={task!=="help"}><LessonHelp key={lesson.slug+":"+practiceGroup} lesson={lesson} items={practiceItems}/>{hasExtra&&<button className="text-link" onClick={()=>go("practice-extra")}>別の問題を解く</button>}<nav className="actions" aria-label="学習ページの移動">{previous&&<Link className="button secondary" href={"/learn/"+previous.slug}>← {previous.title}</Link>}{next&&<Link className="button" href={"/learn/"+next.slug}>{next.title} →</Link>}</nav><Link className="text-link" href={subjectPath(subject)+"#"+chapters.find(c=>c.name===lesson.chapter)?.id}>{subject}の学習一覧へ戻る</Link></div>}
+    {show("help")&&<div className="task-pane" data-task-pane="help" hidden={task!=="help"}><LessonHelp
+      key={lesson.slug+":"+practiceGroup} lesson={lesson} items={lessonItems}
+      chapterPractice={defaultGroup==="core"?practice:undefined}
+      onContinue={ids=>{
+        // Freeze the unanswered set on entry. A preview or answer must never
+        // remove the current question while its solution is being read.
+        setRemaining(ids);selectGroup("remaining");go("practice");
+      }}/>{hasExtra&&<button className="text-link" onClick={()=>go("practice-extra")}>別の問題を解く</button>}<nav className="actions" aria-label="学習ページの移動">{previous&&<Link className="button secondary" href={"/learn/"+previous.slug}>← {previous.title}</Link>}{next&&<Link className="button" href={"/learn/"+next.slug}>{next.title} →</Link>}</nav><Link className="text-link" href={subjectPath(subject)+"#"+chapters.find(c=>c.name===lesson.chapter)?.id}>{subject}の学習一覧へ戻る</Link></div>}
     {task==="help"&&before&&<LearningStepControls onPrevious={()=>go(before.id)}/>}
   </div></div></main>;
 }

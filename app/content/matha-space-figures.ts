@@ -14,11 +14,11 @@ export function spaceFigure(slug:string,index:number):GeoFigure|null{
   return base;
  }
  if(slug==="ma-construction-division"){
-  if(index===1)return {caption:"補助半直線上に同じ長さの区間を四つ取り、二番目の点を $D$、最後の点を $C$ とします。$DP\\parallel CB$ より $AP:AB=2:4$、残りの $PB$ も比で $2$ です。",points:{A:[0,0],B:[8,0],C:[4,4],D:[2,2],P:[4,0],T_1:[1,1],T_3:[3,3]},labels:{T_1:"",T_3:""},edges:[["A","B"],["A","C"],["C","B"]],dashed:[["D","P"]]};
+  if(index===1)return {caption:"$DP\\parallel CB$ より $AP:AB=AD:AC=2:5$。残りの $PB$ は $5-2=3$ 区間分なので、$AP:PB=2:3$ です。",points:{A:[0,0],B:[8,0],C:[5,5],D:[2,2],P:[3.2,0],T_1:[1,1],T_3:[3,3],T_4:[4,4]},labels:{T_1:"",T_3:"",T_4:""},edges:[["A","B"],["A","C"],["C","B"]],dashed:[["D","P"]]};
   const n=2,points:Record<string,Point>={A:[0,0],B:[8,0]},es=[["A","B"]],ds:string[][]=[];
   for(let i=1;i<=n;i++){points["P_"+i]=[i,i];if(i<n){points["Q_"+i]=[8*i/n,0];ds.push(["P_"+i,"Q_"+i]);}}
   es.push(["A","P_"+n],["P_"+n,"B"]);
-  return {caption:"補助半直線を同じ間隔で区切り、最後の点と $B$ を結びます。途中の点から平行線を作ります。",points,edges:es,dashed:ds};
+  return {caption:"補助半直線を同じ間隔で区切り、最後の点と $B$ を結びます。途中の点から平行線を作ります。",points,labelOffsets:{P_1:[-25,-16],P_2:[-16,-21]},edges:es,dashed:ds};
  }
  if(slug==="ma-construction-tangents"){
   if(index===0)return {caption:"$T$ で半径 $OT$ に垂線を作図します。直線上の等距離二点から円弧を描きます。",points:{O:[0,0],T:[3,0],A:[2,0],B:[4,0],P:[3,Math.sqrt(3)],Q:[3,-Math.sqrt(3)]},edges:[["O","B"],["P","Q"]],circles:[{center:[0,0],radius:3},{center:[2,0],radius:2},{center:[4,0],radius:2}]};

@@ -282,10 +282,10 @@
         {
           "id": "signed",
           "title": "符号を付けて数える",
-          "text": "$y=-2$ は軸の下にあります。幅が $3$ でも定積分は負です。面積は正になります。",
+          "text": "$x$ 軸より上の部分は正、下の部分は負として加えます。例えば $y=-2$ で横幅が $3$ なら、定積分は $-6$、面積は $6$ です。",
           "tex": "\\int_0^3(-2)\\,dx=-6",
-          "check": "同じ長方形の面積はいくつですか。",
-          "answer": "$6$。定積分 $-6$ と区別します。"
+          "check": "上の面積が $2$、下の面積が $3$ のとき、定積分と面積の合計をそれぞれ求めなさい。",
+          "answer": "定積分は $2-3=-1$。面積はどちらも正として足すので、$2+3=5$ です。"
         }
       ]
     },
@@ -1868,7 +1868,7 @@
       "id": "definite-integrals-guided-signed-value-1-v1",
       "lesson": "definite-integrals",
       "stage": "guided",
-      "repair": "bounds"
+      "repair": "signed"
     },
     {
       "family": "evaluate-definite",
@@ -2000,7 +2000,7 @@
       "id": "definite-integrals-practice-signed-value-1-v1",
       "lesson": "definite-integrals",
       "stage": "practice",
-      "repair": "bounds"
+      "repair": "signed"
     },
     {
       "family": "signed-value",
@@ -2037,7 +2037,7 @@
       "id": "definite-integrals-practice-signed-value-2-v1",
       "lesson": "definite-integrals",
       "stage": "practice",
-      "repair": "bounds"
+      "repair": "signed"
     },
     {
       "family": "signed-value",
@@ -2073,7 +2073,7 @@
       "id": "definite-integrals-practice-signed-value-3-v1",
       "lesson": "definite-integrals",
       "stage": "practice",
-      "repair": "bounds"
+      "repair": "signed"
     },
     {
       "family": "evaluate-definite",
@@ -2141,7 +2141,7 @@
       "id": "definite-integrals-review-signed-value-1-v1",
       "lesson": "definite-integrals",
       "stage": "review",
-      "repair": "bounds"
+      "repair": "signed"
     },
     {
       "family": "reverse-bounds",
@@ -3786,36 +3786,36 @@
     {
       "family": "between-split",
       "kind": "paper",
-      "prompt": "$y=x^{2}$ と $y=2x$ および直線 $x=0$、$x=3$ で囲まれる部分の面積を求めなさい。交点と上下関係を先に調べ、必要なら区間を分けなさい。",
-      "answer": "$S=\\frac{8}{3}$",
+      "prompt": "$0\\le x\\le3$ で、$y=x^2$ と $y=x$ のグラフの間にある部分の面積を求めなさい。",
+      "answer": "$S=\\frac{29}{6}$。",
       "hints": [
-        "指定された区間内に交点があるか調べます。区間内の交点で区切り、各区間全体で二つの式の差の符号を調べます。交点がなければ指定区間全体を調べます。",
-        "各区間で高さを「上の式から下の式を引く」で表し、面積を足します。"
+        "指定された区間内に交点があるかを調べます。交点の前後で、各区間全体の上下関係はどうなりますか。",
+        "高さは上の式から下の式を引いた値です。"
       ],
       "steps": [
         {
-          "title": "交点と上下を調べる",
-          "text": "$x^2=2x$ より交点は $(0,0),(2,4)$。差 $x(x-2)$ は $0\\le x\\le2$ で非正、$2\\le x\\le3$ で非負です。"
+          "title": "どこで上下が入れ替わるか",
+          "text": "交点は $(0,0),(1,1)$。差 $x^2-x=x(x-1)$ は $0<x<1$ で負、$1<x\\le3$ で正です。"
         },
         {
-          "title": "非負の高さで積分を立てる",
-          "text": "上の式から下の式を引きます。$0\\le x\\le 2$：高さは $2x-(x^{2})$。$2\\le x\\le 3$：高さは $x^{2}-(2x)$。",
-          "tex": "\\begin{aligned}S&=\\int_{0}^{2}\\{2x-(x^{2})\\}\\,dx\\\\&\\quad+\\int_{2}^{3}\\{x^{2}-(2x)\\}\\,dx\\end{aligned}"
+          "title": "高さを正に取る",
+          "text": "左は直線が上、右は放物線が上です。",
+          "tex": "\\begin{aligned}S&=\\int_0^1(x-x^2)\\,dx\\\\&\\quad+\\int_1^3(x^2-x)\\,dx\\end{aligned}"
         },
         {
-          "title": "左の区間を計算する",
-          "text": "原始関数の上端の値から下端の値を引きます。",
-          "tex": "\\begin{aligned}&\\left[-\\frac{1}{3}x^{3}+x^{2}\\right]_{0}^{2}\\\\&=\\frac{4}{3}-\\left(0\\right)=\\frac{4}{3}\\end{aligned}"
+          "title": "左の面積",
+          "text": "直線から放物線を引いた分です。",
+          "tex": "\\left[\\frac{x^2}{2}-\\frac{x^3}{3}\\right]_0^1=\\frac16"
         },
         {
-          "title": "右の区間を計算する",
-          "text": "原始関数の上端の値から下端の値を引きます。",
-          "tex": "\\begin{aligned}&\\left[\\frac{1}{3}x^{3}-x^{2}\\right]_{2}^{3}\\\\&=0-\\left(-\\frac{4}{3}\\right)=\\frac{4}{3}\\end{aligned}"
+          "title": "右の面積",
+          "text": "下端 $x=1$ での値は $-\\frac16$。この値を引きます。",
+          "tex": "\\begin{aligned}\\left[\\frac{x^3}{3}-\\frac{x^2}{2}\\right]_1^3 &=\\frac92-\\left(-\\frac16\\right)\\\\&=\\frac{14}{3}\\end{aligned}"
         },
         {
-          "title": "面積を確かめる",
-          "text": "左右の面積を足します。",
-          "tex": "S=\\frac{4}{3}+\\frac{4}{3}=\\frac{8}{3}"
+          "title": "両方の面積を足す",
+          "text": "どちらも正の面積です。",
+          "tex": "S=\\frac16+\\frac{14}{3}=\\frac{29}{6}"
         }
       ],
       "stage": "practice",

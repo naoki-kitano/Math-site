@@ -62,6 +62,12 @@ export const equalSines=topic("m1-equal-sines","同じ正弦をもつ角","半�
 ],[anglePrep,ratioPrep]);
 repairCases(equalSines,"sine-all-angles",["3","4","5","6"]);
 export const trigExtensionTopics=[trigCoordinates,trigRelations,equalSines];
+trigCoordinates.lesson.supplements.push({
+ id:"cosine-sign", title:"余弦の符号を横座標から読む",tex:"",
+ text:m`原点を中心とする上半円で、正の横軸から角を測ります。半径 $r$ は正なので、$\cos\theta=\frac{x}{r}$ の符号は点の横座標 $x$ と同じです。`,
+ check:m`$\theta=120^\circ$ のとき、$\cos\theta$ の符号は？`,
+ answer:m`$90^\circ$ を超えて縦軸の左側にあるので、$x<0$。余弦も負です。`,
+});
 trigCoordinates.lesson.warmupIds=["m1-trig-coordinates-reduce-ratio-1-v1"];
 trigRelations.lesson.warmupIds=["m1-trig-relations-reduce-ratio-1-v1"];
 equalSines.lesson.warmupIds=[];

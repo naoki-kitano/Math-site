@@ -3,7 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import filePath from 'node:path';
 import assert from 'node:assert/strict';
-const require=createRequire('C:/Users/naoch/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json');
+const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url);
 const {chromium}=require('playwright');
 const staticMode=process.env.MATHCANVAS_STATIC==='1';
 let server,base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000';
@@ -27,7 +27,7 @@ if(staticMode){
 const {loadContent}=await import('./content-module.mjs');
 const {lessons,exercises}=await loadContent('lessons');
 const {reviewChecks}=await loadContent('review-checks');
-const browser=await chromium.launch({channel:'msedge',headless:true});
+const browser=await chromium.launch({executablePath:process.env.MATHCANVAS_BROWSER,headless:true});
 const key='mathcanvas.math2.progress.v1';
 const url=path=>base+path+(staticMode&&path!=='/'?'.html':'');
 const origin=exercises.find(q=>q.lesson==='m3-partial-fractions'&&q.stage==='practice');

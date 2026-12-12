@@ -1,24 +1,26 @@
 import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,frac,sum,staged} from "./math1-data-authoring";
 import type {Worked} from "./math1-topic";
-// Reproducible computer simulation, not observed student data and not an exact probability table.
-export function simulateFairCoins(seed=20260922,trials=10000){
- let state=seed>>>0;const counts=Array<number>(11).fill(0);
- for(let i=0;i<trials;i++){let heads=0;for(let j=0;j<10;j++){state=(Math.imul(state,1664525)+1013904223)>>>0;if(state<2147483648)heads++;}counts[heads]++;}
- return counts;
-}
-export const coinSimulation={seed:20260922,trials:10000,tosses:10,counts:simulateFairCoins()};
+import {coinSimulation} from "./coin-simulation";
+export {coinSimulation,simulateFairCoins} from "./coin-simulation";
 export const coinModel=m`各回で表の確率は $\frac12$、各回は互いに独立と仮定し、$10$ 回投げることを一試行とします。`;
 export const coinAssumption=m`表の確率 $\frac12$、各回は互いに独立と仮定し、$10$ 回投げる試行を計算機で $10000$ 回まねました。仮想実験の度数なので、やり直すと変わることがあります。`;
 export const coinRule=m`実験前に「表が出やすいか」を調べると決め、観測以上の回数を数えます。その割合が $5\%$ 以下なら仮定を疑う、という基準も事前に決めます。`;
 function upperTail(observed:number):Worked{
- const count=sum(coinSimulation.counts.slice(observed));
+ const relevant=coinSimulation.counts.slice(observed);
+ const count=sum(relevant), {trials}=coinSimulation;
+ // Include one bar below the observed count so the learner must choose
+ // which outcomes belong in the numerator, even at the upper endpoint.
+ const frequencies=coinSimulation.counts.slice(observed-1).map((v,i)=>`$${observed-1+i}$ 回が $${v}$ 組`).join("、");
  const steps=[
-  {title:'観測以上の範囲',text:m`表が出やすいかを調べるので、表が $${observed}$ 回から $10$ 回までを数えます。該当する試行は合計 $${count}$ 回です。`},
-  {title:'全試行を分母にする',text:m`試行総数 $10000$ 回で割ると、$\frac{${count}}{10000}=${count/10000}$、つまり $${count/100}\%$。これは仮定の下で観測以上が出る割合の推定です。`}
+  {title:"どこから数えるか",text:m`表が出やすいかを調べるので、表が $${observed}$ 回より少ない組は数えません。`},
+  {title:"該当する組の数",text:observed===10?m`表が $10$ 回の $${count}$ 組だけです。`:m`表が $${observed}$ 回から $10$ 回の組を足すと、$${relevant.join("+")} = ${count}$ 組です。`},
+  {title:"全体に占める割合",text:m`全 $${trials}$ 組のうち $\frac{${count}}{${trials}}=${count/trials}$。仮定の下でこれほど表に偏る割合は、約 $${count/100}\%$ と見積もれます。`},
  ];
- return staged(w(m`${coinModel} 表が出やすいかを調べます。$10$ 回中 $${observed}$ 回が表でした。同じ仮定でのシミュレーションで、表が $${observed}$ 回以上の試行は $${coinSimulation.counts.slice(observed).join("+")}$ 回です。「観測以上」の割合を求めなさい。試行総数は $10000$ 回です。`,m`$\frac{${count}}{10000}=${count/10000}$、$${count/100}\%$。`,"ちょうど観測回数だけでなく、それ以上の全てを足します。",steps.map(s=>s.text).join('\n')),steps);
+ return staged(w(m`${coinModel} 表が出やすいかを調べ、表が $${observed}$ 回出ました。計算機で $${trials}$ 組を試すと、表の回数別に ${frequencies} でした。観測結果と同じか、それ以上に表に偏った組の割合を求めなさい。`,
+  m`$\frac{${count}}{${trials}}=${count/100}\%$。`,
+  "調べたいのは表が出やすいかどうかです。観測した回数から、どちら側を含めますか。",steps.map(s=>s.text).join('\n')),steps);
 }
-const tails=skill("simulation-tail","同程度以上に極端な結果を数える",coinAssumption+" "+coinRule,upperTail(9),[upperTail(8),upperTail(7),upperTail(10),upperTail(6),upperTail(5),upperTail(4)]);
+const tails=skill("simulation-tail","同程度以上に極端な結果を数える",coinAssumption+" "+coinRule,upperTail(9),[upperTail(7),upperTail(8),upperTail(10),upperTail(6),upperTail(5),upperTail(4)]);
 type DecisionCase={rare:number;total:number};
 export const decisionCases:DecisionCase[]=[{rare:18,total:1000},{rare:120,total:1000},{rare:8,total:400},{rare:160,total:2000},{rare:12,total:1000},{rare:90,total:500}];
 function decision(c:DecisionCase):Worked{
@@ -37,7 +39,10 @@ export const hypothesisThinking=dataTopic("m1-hypothesis-thinking","仮説検定
 
 const summary=skill("data-conclusion","根拠に合う結論にする","何を、誰について、どの指標で判断したかを明記します。調べていない人や記録にまで結論を広げません。",w("二つの待ち列の中央値は同じでした。「どちらでも待ち時間は全く同じ」と報告してよいですか。","いけません。「中央値は同じ」と述べ、散らばりや長い待ち時間も確かめます。","一つの要約値と、全部の分布を区別します。","中央値が同じでも、長い待ち時間の多さやばらつきは異なり得ます。目的に合った指標と分布を確認します。"),[
  w("二群の平均だけを比べて「全ての人で一方が大きい」と報告しました。どう直しますか。","平均の比較に限定し、個々の値の大小までは言わないようにします。","平均は各人の比較を表しているでしょうか。","平均は全体の合計をならした値です。平均が大きい群にも小さい値が含まれ得るので、全員については断定できません。"),
- w("来店者アンケートの結果を「地域の全員の希望」として報告しました。どう直しますか。","調べた来店者の回答についての結果と明記します。","回答者以外が含まれているかを確かめます。","未調査の住民への一般化はできません。調査対象、時期、回答人数を併記します。"),
+ w("店の来店者の半数が営業時間の延長を希望しました。さらに地域の全世帯から一人ずつ回答を得て、その半数が延長を希望しました。二つ目の結果なら、誰の希望として報告できますか。",
+  "地域の各世帯から一人ずつ選ばれた回答者のうち半数、という結果です。",
+  "同じ世帯のほかの人も答えたでしょうか。",
+  "店に来なかった人を含む全世帯から回答を得ましたが、回答は一世帯一人です。住民全員の半数とはいえません。"),
  w("平均待ち時間だけが示されています。長時間待つ人がいるか知るには何を追加で見ますか。","分布や最大値、四分位数などを見ます。","中心の値だけで端の状況が分かるかを考えます。","平均が小さくても一部の待ち時間は長い場合があります。どの程度長い値がどれだけあるかを分布で確認します。"),
  w("相関係数が大きかったので「一方を増やせば他方も必ず増える」と報告しました。どう直しますか。","このデータで直線的な関連が見られたと述べ、原因は未確定とします。","観察と、操作した場合の効果を分けます。","第三の要因や逆の因果も考えられます。相関だけから操作の効果や「必ず」を結論しません。"),
  w("二群の中央値が等しかったので「分布も同じ」と報告しました。どう直しますか。","中央値が等しいとだけ述べ、四分位範囲や範囲、分布形状も調べます。","中心以外に比較していない量を挙げます。","中心が等しくても散らばりは異なり得ます。一つの指標の一致と分布全体の一致は別です。"),

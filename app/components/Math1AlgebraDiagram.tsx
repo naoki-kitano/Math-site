@@ -46,6 +46,7 @@ function Common({stage,group=false}:{stage:number;group?:boolean}){
  return <>{stage===0?<div className="m1alg-pairs"><div><Tag tex={factor}/><F tex="\cdot 2x"/></div><div><Tag tex={factor}/><F tex={group?m`\cdot 1`:m`\cdot 3`}/></div></div>:<div className="m1alg-expression"><Tag tex={factor}/><F tex={group?'(2x+1)':'(2x+3)'}/></div>}{stage===0?lines(group?'2x(x+1)+(x+1)':'6x^2+9x'):lines(group?'2x(x+1)+(x+1)':'6x^2+9x',group?'=(x+1)(2x+1)':'=3x(2x+3)')}</>;
 }
 function Quadratic({stage}:{stage:number}){
+ if(stage===0)return <><Product rows={['2x','3']} cols={['x','1']} cells={ [['2x^2','2x'],['3x','3']] } highlight={['0,1','1,0']}/>{lines('2x+3x=5x')}</>;
  return <><Product rows={['2x','1']} cols={['x','3']} cells={ [['2x^2','6x'],['x','3']] } highlight={stage>0?['0,1','1,0']:[]}/>{stage>0&&lines('6x+x=7x')}{stage===2&&lines('2x^2+7x+3','=(2x+1)(x+3)')}</>;
 }
 function Grouping({stage}:{stage:number}){

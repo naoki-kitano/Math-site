@@ -75,29 +75,46 @@ test('math B numeric answers checked by direct enumeration, moments and recurren
    case'telescoping':v=sum(a[0],j=>1/(j*(j+1)));break;case'telescoping-wide':v=sum(a[0],j=>1/(j*(j+2)));break;
    case'weighted':v=sum(a[0],j=>j*2**j);break;case'weighted-half':v=sum(a[0],j=>j/2**j);break;
    case'recurrence-values':v=a[0];for(let j=0;j<3;j++)v=a[1]*v+a[2];break;
-   case'dist-point':v=.25;break;case'dist-cumulative':v=.25+.5;break;
-   case'expectation':v=0*.25+a[0]*.5+2*a[0]*.25;break;
-   case'second-moment':v=a[0]**2*.5+(2*a[0])**2*.25;break;
+   case'dist-point':case'dist-cumulative':{
+    const [n,boundary]=a, cards=[0,n,n,2*n];
+    v=cards.filter(x=>kind==='dist-point'?x===boundary:boundary?x<=n:x<n).length/cards.length;break;
+   }
+   case'expectation':case'second-moment':{
+    const [n,...weights]=a;
+    v=weights.reduce((total,w,i)=>total+w*(i*n)**(kind==='expectation'?1:2),0)/weights.reduce((x,y)=>x+y);
+    break;
+   }
    case'variance':case'sd':v=(0-a[0])**2*.25+(2*a[0]-a[0])**2*.25;if(kind==='sd')v=Math.sqrt(v);break;
    case'transform-mean':v=a[0]*a[2]+a[1];break;case'transform-var':v=a[0]**2*a[3];break;
    case'independent-var':v=a[0]+a[1];break;
    case'binomial':v=0;for(let mask=0;mask<2**a[0];mask++)if(mask.toString(2).replaceAll('0','').length===a[1])v+=1/2**a[0];break;
    case'binomial-tail':v=1-1/2**a[0];break;
    case'binomial-moments':{const [n,p]=a;const mean=n*p;v=sum(n,k=>(k-mean)**2*choose(n,k)*p**k*(1-p)**(n-k),0);break;}
-   case'uniform':v=1/a[0];break;case'continuous-point':v=0;break;
+   case'uniform':v=(a[2]-a[1])/a[0];break;case'continuous-point':v=0;break;
    case'normal-middle':case'normal-tail':{const z=a[2],h=z/10000,area=sum(10000,j=>Math.exp(-(((j-.5)*h)**2)/2)/Math.sqrt(2*Math.PI))*h;v=kind==='normal-middle'?2*area:.5-area;assert.ok(Math.abs(value-v)<.00011,kind);continue;}
    case'normal-between':{const h=(a[2]-a[1])/10000;v=sum(10000,j=>Math.exp(-((a[1]+(j-.5)*h)**2)/2)/Math.sqrt(2*Math.PI))*h;assert.ok(Math.abs(value-v)<.00011);continue;}
    case'sample-var':v=a[1]/a[0];break;case'sample-sd':v=Math.sqrt(a[1]/a[0]);break;
    case'normal-approx':v=.1587;break;
+   case'adjusted-boundary':{
+    const [trials,bound,below]=a;
+    const adjacent=bound+(below?1:-1),mid=(adjacent+bound)/2;
+    v=(mid-trials*.5)/Math.sqrt(trials*.5*.5);break;
+   }
    case'ci-known':case'ci-unknown':v=1.96*a[1]/Math.sqrt(a[2]);break;
    case'ci-proportion':v=1.96*Math.sqrt(a[0]*(1-a[0])/a[1]);break;
-   case'sample-size-width':v=Math.sqrt(a[0])/Math.sqrt(4*a[0]);break;
+   case'sample-size-width':{
+    const width=n=>2*1.96*Math.sqrt(.4*.6/n);
+    v=width(a[1])/width(a[0]);break;
+   }
    case'hypothesis':v=+(a[1]===0?Math.abs(a[0])>1.96:a[1]>0?a[0]>1.645:a[0]<-1.645);break;
    case'proportion-test':v=+(Math.abs((a[0]-.5*a[1])/Math.sqrt(.25*a[1]))>1.96);break;
    case'simple-interest':v=a[0]+a[2]*a[0]*a[1];break;
    case'compound-interest':v=a[0];for(let j=0;j<a[2];j++)v*=1+a[1];break;
    case'saving':case'loan':v=a[0];for(let j=0;j<a[3];j++)v=v*a[1]+a[2];assert.ok(v>0);break;
-   case'fit-slope':v=((a[0]+8)-a[0])/4;break;case'fit-prediction':v=3*a[1]+a[0];break;
+   case'fit-slope':case'fit-prediction':{
+    const [x0,y0,x1,y1,x]=a;
+    v=kind==='fit-slope'?(y1-y0)/(x1-x0):((x1-x)*y0+(x-x0)*y1)/(x1-x0);break;
+   }
    case'residual':v=a[1];break;case'squared-errors':v=a[1]**2;break;
    case'frequency':v=a[0]/a[1];break;
    default:assert.fail('unchecked '+kind);
@@ -135,4 +152,159 @@ test('all math B tables have strict math, and the simulation is reproducible',as
  for(let i=0;i<10;i++){const r=coinSample(seed);assert.ok(r.heads>=0&&r.heads<=100);total+=r.heads;counts.push(r.heads);seed=r.seed;}
  assert.ok(new Set(counts).size>1);assert.ok(total>350&&total<650);
  assert.throws(()=>coinSample(1,0));
+});
+
+const item=id=>exercises.find(e=>e.id==='mb-'+id+'-v1');
+const explanation=e=>e.steps.map(s=>s.text).join(' ');
+test('math B practices and alternates make the tempting shortcut give a different answer',()=>{
+ const q=item('sequence-terms-next-3');
+ assert.match(q.prompt,/a_\{4\+1\}.*a_\{4\}\+1/);
+ assert.match(explanation(q),/=9.*=8/);
+ for(const id of ['expand','constant']){
+  const one=item('sigma-'+id+'-1'), value=id==='expand'?2:3;
+  const help=lessons.find(l=>l.slug==='mb-sigma').supplements.find(h=>h.id===id);
+  assert.match(one.answer,/k=2.*一項/);
+  assert.ok(one.answer.includes('$'+value+'$'));
+  assert.equal(help.answer,one.answer);
+  assert.doesNotMatch(help.answer,/2=2|3=3/);
+ }
+ for(const [id,expected] of [
+  ['random-variable-point-3',String.raw`\frac12`],
+  ['random-variable-cumulative-5',String.raw`\frac14`],
+  ['expectation-mean-2',String.raw`\frac{3}{2}`],
+  ['continuous-distribution-interval-4',String.raw`\frac{1}{3}`],
+  ['binomial-normal-boundary-5',String.raw`1+\frac1{70}`],
+  ['mean-interval-known-5','[43.08,50.92]'],
+  ['proportion-interval-size-5',String.raw`\frac1{3}`],
+  ['data-function-slope-5','=-3'],
+  ['data-function-predict-5','$9$ L'],
+  ['residuals-limits-5','3.6x+33.8'],
+ ]){
+  const q=item(id);
+  assert.equal(q.stage,'practice',id);
+  assert.ok(q.answer.includes(expected)&&explanation(q).includes(expected),id);
+ }
+ assert.match(item('random-variable-cumulative-5').prompt,/X<7/);
+ assert.match(item('expectation-mean-2').prompt,/\\frac12,\\frac14,\\frac14/);
+ assert.match(explanation(item('continuous-distribution-interval-4')), /3-1=2/);
+ assert.match(explanation(item('binomial-normal-boundary-5')), /右端.*2485\.5/);
+ assert.match(explanation(item('mean-interval-known-5')), /\\sqrt\{25\}.*3\.92/);
+ assert.match(item('proportion-interval-size-5').prompt,/400.*3600/);
+ assert.match(item('data-function-slope-5').answer,/毎分.*3.*L.*減/);
+ assert.match(item('residuals-limits-5').prompt,/y=2x\+1.*F=1\.8y\+32/);
+ assert.match(item('binomial-normal-boundary-6').answer,/1\+\\frac/);
+ assert.match(item('proportion-interval-size-6').answer,/=3\$\s*倍/);
+});
+
+test('math B first explanations supply the definitions and the variance identity used in examples',async()=>{
+ const {mathBSequenceCorrespondence:seq}=await get('mathb-sequence-correspondence');
+ const {mathBStatisticsCorrespondence:stats}=await get('mathb-statistics-correspondence');
+ assert.match(seq['mb-arithmetic'].steps[0].text,/差.*一定.*公差 \$d\$/);
+ assert.match(seq['mb-geometric'].steps[0].text,/掛ける.*公比 \$r\$/);
+ const variance=stats['mb-variance'].steps;
+ const origin=variance.findIndex(s=>s.formulas.some(f=>f.includes('4+0+0+4')));
+ const moments=variance.findIndex(s=>s.formulas.some(f=>f.includes('E(X^2)')&&f.endsWith('6-4=2')));
+ assert.ok(origin>=0&&moments>origin);
+ assert.match(stats['mb-distribution-conditions'].steps.map(s=>s.text).join(' '),/母集団.*値の平均が標本平均.*独立/);
+ for(const prefix of ['', 'distributions-check-mb-']){
+  assert.match(item(prefix+'distribution-conditions-normal-5').prompt,/母集団.*独立.*平均（標本平均）/);
+ }
+ for(const text of strings({seq,stats})){
+  for(const [,tex] of text.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error'});
+ }
+});
+
+test('each of the 15 math B group starters transfers a decision and has its own first review',async()=>{
+ const {loadContent}=await import('../scripts/content-module.mjs');
+ const {alternateFor}=await loadContent('../lib/progress');
+ const checks=lessons.filter(l=>l.practiceGroups);
+ assert.equal(checks.length,5);
+ for(const check of checks){
+  assert.equal(check.practiceGroups.length,3,check.slug);
+  const earlier=new Set(exercises.filter(q=>q.lesson!==check.slug&&lessons.find(l=>l.slug===q.lesson)?.chapter===check.chapter).map(q=>q.prompt));
+  for(const group of check.practiceGroups){
+   const firstId=group.exerciseIds[0],practice=exercises.find(q=>q.id===firstId);
+   assert.equal(practice.lesson,check.slug,firstId);
+   assert.equal(practice.stage,'practice',firstId);
+   const review=alternateFor(firstId);
+   assert.equal(review.stage,'review',firstId);
+   assert.equal(review.lesson,check.slug,firstId);
+   assert.equal(review.family,practice.family,firstId);
+   assert.notEqual(review.prompt,practice.prompt,firstId);
+   for(const q of [practice,review]){
+    assert.ok(!earlier.has(q.prompt),q.id);
+    assert.ok(check.supplements.some(h=>h.id===q.repair),q.id);
+    assert.equal(q.kind,'paper');
+    assert.ok(q.answerInSteps&&q.steps.map(s=>s.text).join(' ')===q.answer,q.id);
+   }
+  }
+ }
+ const first=lessons.find(l=>l.slug==='mb-society-check').examples[0];
+ assert.equal(first.steps.length,1);
+ assert.match(first.steps[0].text,/10000.*0\.02=200.*10000\+200.*5=11000/);
+});
+
+test('math B chapter pictures keep the first example throughout the operation',async()=>{
+ const {loadOperations}=await import('../scripts/test-display-module.mjs');
+ const {renderToStaticMarkup}=await import('react-dom/server');
+ const {lessonOperations}=await loadOperations();
+ const frame=(chapter,t)=>renderToStaticMarkup(lessonOperations['mb-'+chapter+'-check'].draw(t));
+ const tex=html=>Array.from(html.matchAll(/data-tex="([^"]+)"/g),m=>m[1]);
+ for(const [chapter,terms,jump] of [['sequences',[1,3,5,7,9],'+2'],['recurrence',[5,8,11,14],'+3']]){
+  const start=tex(frame(chapter,0)),end=tex(frame(chapter,1));
+  assert.ok(start.includes(String(terms[0]))&&!start.includes(String(terms.at(-1))));
+  assert.deepEqual(end.filter(t=>/^\d+$/.test(t)).map(Number),terms);
+  assert.equal(end.filter(t=>t===jump).length,terms.length-1);
+  assert.ok(end.includes('a_{'+terms.length+'}'));
+ }
+ const cards=tex(frame('distributions',1));
+ assert.deepEqual(cards.slice(0,4),['0','5','5','10']);
+ assert.deepEqual(cards.slice(4).map(t=>t.match(/frac\{(\d+)\}4/)[1]),['1','2','1']);
+ const classList=frame('inference',1);
+ const roster=Array.from(classList.matchAll(/M([\d.]+) ([\d.]+)h\.01/g),m=>m[1]+','+m[2]);
+ const marks=Array.from(classList.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g),m=>m[1]+','+m[2]);
+ assert.equal(new Set(roster).size,500);
+ assert.equal(new Set(marks.filter(p=>roster.includes(p))).size,50);
+ assert.equal(new Set(marks.filter(p=>!roster.includes(p))).size,50);
+ const firstYear=tex(frame('society',0)),lastYear=tex(frame('society',1));
+ assert.equal(firstYear.filter(t=>t==='+200').length,1);
+ assert.ok(!firstYear.some(t=>t.includes('11000')));
+ assert.equal(lastYear.filter(t=>t==='+200').length,5);
+ assert.ok(lastYear.includes('10000+1000=11000'));
+});
+
+test('math B moving SVG labels have explicit coordinates and no hidden or transformed group in WebKit',async()=>{
+ const {loadDisplay,loadOperations}=await import('../scripts/test-display-module.mjs');
+ const {renderToStaticMarkup}=await import('react-dom/server');
+ const {createElement}=await import('react');
+ const {lessonOperations}=await loadOperations();
+ const check=(name,svg)=>{
+  const groups=[];
+  for(const [tag]of svg.matchAll(/<\/?g\b[^>]*>|<foreignObject\b[^>]*>/g)){
+   if(tag.startsWith('</g'))groups.pop();
+   else if(tag.startsWith('<g'))groups.push(tag);
+   else assert.ok(!groups.some(g=>/transform[=:]|opacity[=:]/.test(g)),name+' '+groups.join(''));
+  }
+ };
+ for(const [component,kinds] of [
+  ['MathBStatisticsStructure',['mb-statistics-coins','mb-statistics-affine-distances','mb-statistics-standard','mb-statistics-correction']],
+  ['MathBSocietyStructure',['mb-society-deposits','mb-society-trials']],
+ ]){
+  const {default:Shape}=await loadDisplay(component);
+  for(const kind of kinds)for(const stage of kind.startsWith('mb-society')?[0,1,2]:[0,1]){
+   const html=renderToStaticMarkup(createElement(Shape,{stage,kind,reduce:false}));
+   check(kind,html);
+   if(kind==='mb-statistics-standard'&&stage===0)assert.ok(!html.includes('data-tex="Z"'));
+   if(kind==='mb-society-trials'&&stage===0)assert.equal((html.match(/data-tex=/g)??[]).length,1);
+  }
+ }
+ for(const t of [0,.5,1]){
+  const html=renderToStaticMarkup(lessonOperations['mb-independent-sum'].draw(t));
+  check('independent products',html);
+  const cells=Array.from(html.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g),m=>m.slice(1).map(Number));
+  assert.equal(cells.length,4);
+  for(const [i,[x,y,w,h]] of cells.entries())for(const [u,v,a,b] of cells.slice(i+1)){
+   assert.ok(x+w<=u||u+a<=x||y+h<=v||v+b<=y,'product cards overlap at '+t);
+  }
+ }
 });

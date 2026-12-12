@@ -1,3 +1,5 @@
+import {loadContent as loadDecisions} from "../scripts/content-module.mjs";
+const {mathOneDecisions: decisions}=await loadDecisions("math1-chapter-decisions");
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -54,7 +56,11 @@ test('chapter check retains explicit decisions in its practice body',()=>{
  assert.deepEqual(check.practiceGroups.flatMap(g=>g.exerciseIds).sort(),practice.map(e=>e.id).sort());
  for(const{lesson,exercises:es}of topics)for(const family of new Set(es.map(e=>e.family))){
   const c=coverage.find(c=>c.lesson===lesson.slug&&c.family===family);assert.ok(c,lesson.slug+'/'+family);assert.ok(c.sourceIds.length>=2);
-  for(const id of c.sourceIds){const q=es.find(e=>e.id===id);assert.ok(practice.some(e=>e.family===c.checkFamily&&e.prompt===q.prompt),id);}
+  const familyItems=practice.filter(e=>e.family===c.checkFamily);
+  for(const [i,id] of c.sourceIds.entries()){
+   const q=es.find(e=>e.id===id), replacement=i===0&&decisions[c.checkFamily];
+   assert.equal(familyItems[i].prompt,replacement?replacement.prompt:q.prompt,id);
+  }
  }
 });
 test('quartiles use sorted halves excluding an odd overall median',()=>{

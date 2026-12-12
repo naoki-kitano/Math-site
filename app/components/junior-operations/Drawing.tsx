@@ -19,12 +19,14 @@ export const indices = (count: number) =>
 export function Canvas({
   label,
   children,
+  viewBox = "0 0 320 164",
 }: {
   label: string;
+  viewBox?: string;
   children: ReactNode;
 }) {
   return (
-    <svg viewBox="0 0 320 164" role="img" aria-label={label} fill="none">
+    <svg viewBox={viewBox} role="img" aria-label={label} fill="none">
       {children}
     </svg>
   );

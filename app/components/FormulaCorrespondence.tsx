@@ -20,14 +20,16 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
  const go=(next:number)=>{setStage(next);onCompletionChange?.(next===data.steps.length-1);onProgressChange?.(next/Math.max(1,data.steps.length-1));};
  return <section ref={panel} className="panel formula-correspondence" data-formula-lesson={slug} data-stage={stage}>
   <h3><MathText text={data.title}/></h3>
+  <div data-step-content="">
   <div className="formula-correspondence-readout" aria-live="polite" aria-atomic="true">
    <p><MathText text={current.text}/></p>
    {current.diagram&&<div className="structure-diagram"><StructureDiagram kind={current.diagram.kind} stage={current.diagram.stage} reduce={reduce}/></div>}
    {slug==="logarithm-base-change"?<BaseChangeDiagram stage={stage} reduce={reduce}/>:current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
    {current.question&&<p><MathText text={current.question}/></p>}
   </div>
-  <LearningStepControls className="formula-correspondence-controls" onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<data.steps.length-1?()=>go(stage+1):onContinue}/>
   {data.check&&<p className="start-check"><MathText text={data.check}/></p>}
+  </div>
+  <LearningStepControls className="formula-correspondence-controls" onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<data.steps.length-1?()=>go(stage+1):onContinue}/>
   {(slug==="logarithm-base-change"||data.steps.some(step=>step.motion||(step.diagram&&(step.diagram.animated??!/^m[12]-/.test(step.diagram.kind)))))&&<label className="formula-reduced"><input type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)}/>動きを減らす</label>}
  </section>;
 }

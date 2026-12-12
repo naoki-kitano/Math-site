@@ -1,7 +1,7 @@
 import {m,q,f} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 export type Construction="bisect-segment"|"bisect-angle"|"perpendicular"|"parallel"|"divide"|"ratio"|"tangent-point"|"tangent-outside";
-export function construct(kind:Construction,n:number,orientation:string):Q{
+export function construct(kind:Construction,n:number,orientation:string,tail=2):Q{
  const start="目盛りのない定規とコンパスを使い、円弧と補助線、根拠を残しなさい。";
  const prompt={
   "bisect-segment":m`${orientation}に線分 $AB$ を描きます。垂直二等分線を作図しなさい。`,
@@ -9,7 +9,7 @@ export function construct(kind:Construction,n:number,orientation:string):Q{
   "perpendicular":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ から直線への垂線を作図しなさい。`,
   "parallel":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ を通る平行線を作図しなさい。`,
   "divide":m`${orientation}の線分 $AB$ を $${n}$ 等分しなさい。`,
-  "ratio":m`${orientation}の線分 $AB$ に $AP:PB=${n}:2$ となる点 $P$ を作図しなさい。`,
+  "ratio":m`${orientation}の線分 $AB$ に $AP:PB=${n}:${tail}$ となる点 $P$ を作図しなさい。`,
   "tangent-point":m`円上で${orientation}にある点 $T$ を一つ取り、その点での接線を作図しなさい。`,
   "tangent-outside":m`円の外で${orientation}にある点 $P$ を一つ取り、$P$ からの二本の接線を作図しなさい。`
  }[kind];
@@ -19,7 +19,7 @@ export function construct(kind:Construction,n:number,orientation:string):Q{
   "perpendicular":m`$P$ を中心とし、直線と二点 $A,B$ で交わる円を描きます。$PA=PB$ なので、$AB$ の垂直二等分線は $P$ を通ります。$A,B$ を中心に、$AB$ の半分より大きい同じ半径で円弧を描き、二交点を結んで垂直二等分線を作ります。`,
   "parallel":m`まず $P$ から元の直線への垂線を作ります。その垂線上で $P$ から等距離の二点 $A,B$ を円で取り、$AB$ の垂直二等分線を作ります。これは $P$ を通り、最初の垂線に垂直です。同じ平面で同じ直線に垂直な二直線なので、元の直線に平行です。`,
   "divide":m`$A$ から、直線 $AB$ 上にない半直線を引き、コンパスの幅を変えずに同じ長さずつ $P_1,\ldots,P_{${n}}$ を順に取ります。$P_{${n}}B$ を結び、途中の各点からこの線に平行な線を作図します。途中の点 $P_j$（$${n===2?"j=1":`j=1,\\ldots,${n-1}`}$）から引いた平行線と $AB$ の交点を $Q_j$ とします。$\triangle AP_jQ_j\sim\triangle AP_{${n}}B$ より $AQ_j:AB=AP_j:AP_{${n}}=j:${n}$。したがって交点は $AB$ の等分点です。平行線は垂線を二回作って引きます。`,
-  "ratio":m`$A$ から、直線 $AB$ 上にない半直線を引き、同じ長さずつ $${n+2}$ 個の区間をコンパスで取ります。最後の点を $C$、$${n}$ 番目の点を $D$ とします。$CB$ を結び、$D$ からそれに平行な線を作図し、$AB$ との交点を $P$ とします。$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AP:AB=AD:AC=${n}:${n+2}$ なので、残りの $PB$ は比で $2$、$AP:PB=${n}:2$ です。平行線は垂線を二回作って引きます。`,
+  "ratio":m`$A$ から、直線 $AB$ 上にない半直線を引き、コンパスで同じ長さを $${n}+${tail}=${n+tail}$ 回取ります。最後の点を $C$、$${n}$ 番目の点を $D$ とします。$CB$ を結び、$D$ からそれに平行な線を作図し、$AB$ との交点を $P$ とします。$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AP:AB=AD:AC=${n}:${n+tail}$ なので、残りの $PB$ は比で $${tail}$、$AP:PB=${n}:${tail}$ です。平行線は垂線を二回作って引きます。`,
   "tangent-point":m`中心 $O$ と $T$ を結びます。$T$ を中心とする円で直線 $OT$ 上に等距離の二点を取り、その二点の垂直二等分線を作図します。これは $T$ を通り $OT$ に垂直なので、元の円の接線です。`,
   "tangent-outside":m`中心 $O$ と $P$ を結び、$OP$ の垂直二等分線で中点 $M$ を作ります。中心 $M$、半径 $MO$ の円を描き、元の円との二交点を $T,U$ とします。$PT,PU$ を引きます。直径 $OP$ に対する円周角は直角なので $OT\perp PT,OU\perp PU$。よって二本とも接線です。`
  }[kind];
@@ -39,7 +39,7 @@ export function construct(kind:Construction,n:number,orientation:string):Q{
   "perpendicular":m`円で取った二交点 $A,B$ の垂直二等分線。$PA=PB$ なので $P$ を通ります。`,
   "parallel":m`$P$ で最初の垂線に立てた垂線。同じ平面で同じ直線に垂直なので、元の直線に平行です。`,
   "divide":m`補助半直線上の $${n}$ 等分を平行線で移した図。相似により $AB$ も $${n}$ 等分されます。`,
-  "ratio":m`補助半直線上の $${n+2}$ 区間のうち、$${n}$ 番目を対応させた点 $P$。相似より $AP:PB=${n}:2$ です。`,
+  "ratio":m`補助半直線上の $${n+tail}$ 区間のうち、$${n}$ 番目を対応させた点 $P$。相似より $AP:PB=${n}:${tail}$ です。`,
   "tangent-point":m`$T$ を通り半径 $OT$ に垂直な直線。円への接線の条件を満たします。`,
   "tangent-outside":m`直径 $OP$ の円と元の円との交点 $T,U$ を使った $PT,PU$。直径に対する円周角が直角なので、どちらも半径に垂直な接線です。`
  }[kind];
@@ -59,7 +59,16 @@ export function construct(kind:Construction,n:number,orientation:string):Q{
  return {...q(prompt+start,answer,hint,working),steps,answerInSteps:true};
 }
 export const cubeVertices:Record<string,[number,number,number]>={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],E:[0,0,1],F:[1,0,1],G:[1,1,1],H:[0,1,1]};
-export const cubeIntro=m`直方体の下の面を $ABCD$、上の面を $EFGH$ とし、上下を結ぶ辺を $AE,BF,CG,DH$ とします。辺を含む直線は、両方向へ延長して考えます。`;
+export function checkPartition(a:number,b:number,useTotal:boolean):Q {
+ const steps=useTotal?a+b:b;
+ return q(m`線分 $AB$ を $AP:PB=${a}:${b}$ に内分します。$A$ から直線 $AB$ と異なる向きに半直線を引き、同じ長さを $${steps}$ 回取りました。最後の点と $B$ を結び、$${a}$ 番目の点からそれに平行な直線を引けば $P$ が作れますか。理由も答えなさい。`,
+  (useTotal?"作れます。":"作れません。")+m`全体は $${a}+${b}=${a+b}$ 区間に対応するからです。`,
+  m`平行線で移す比の後ろの数は、$PB$ と $AB$ のどちらに対応しますか。`,
+  m`相似から $AP:AB=${a}:${steps}$。残りは $${steps}-${a}=${steps-a}$ 区間なので、$AP:PB=${a}:${steps-a}$ になります。`);
+}
+const boxVertices=m`下の面を $ABCD$、上の面を $EFGH$ とし、上下を結ぶ辺を $AE,BF,CG,DH$ とします。`;
+const boxIntro="直方体の"+boxVertices;
+export const cubeIntro=boxIntro+"辺を含む直線は、両方向へ延長して考えます。";
 type V=[number,number,number];
 const sub=(a:V,b:V):V=>a.map((v,i)=>v-b[i]) as V;
 const cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -104,24 +113,36 @@ export function planes(face:string,other:string,perp:boolean):Q{
  const edge=shared.join(""),first=perp?side(face):"",second=perp?side(other):"";
  const reason=perp?m`交線は $${edge}$ です。点 $${vertex}$ から、平面 $${face}$ 内では $${first}$、平面 $${other}$ 内では $${second}$ を取ります。両方とも交線に垂直なので、この二辺の角が二面の角です。直方体の辺 $${first},${second}$ は垂直だから、二面も垂直です。`:
  m`$${face}$ と $${other}$ は直方体の向かい合う二面です。面を広げても交わらないので平行です。`;
- return q(cubeIntro+m`平面 $${face}$ と平面 $${other}$ は平行ですか、垂直ですか。理由も答えなさい。`,
+ return q(boxIntro+m`平面 $${face}$ と平面 $${other}$ は平行ですか、垂直ですか。理由も答えなさい。`,
  (perp?"垂直です。":"平行です。")+reason,
  perp?m`交線 $${edge}$ の点 $${vertex}$ から、各面内で交線に垂直な辺を取ります。`:"直方体の向かい合う面かどうかを確かめます。",reason);
 }
 export function spaceDistance(a:number,h:number):Q{
- return q(cubeIntro+m`$AB=${a},AE=${h}$ です。点 $E$ から点 $B$ までの距離と、点 $E$ から底面 $ABCD$ までの距離を求めなさい。`,
+ return q(boxIntro+m`$AB=${a},AE=${h}$ です。点 $E$ から点 $B$ までの距離と、点 $E$ から底面 $ABCD$ までの距離を求めなさい。`,
  m`$EB=${Math.sqrt(a*a+h*h)}$、底面までの距離は $${h}$。`,
  "面までの距離には垂線 $EA$、点までの距離には直角三角形 $EAB$ を使います。",
  m`側面 $ABFE$ の直角三角形で $EB=\sqrt{${a}^2+${h}^2}=${Math.sqrt(a*a+h*h)}$。底面への垂線は $EA$ なので、面までの距離は $EA=${h}$ です。`);
 }
 export function projection(top:string,bottom:string,foot:string):Q{
- return q(cubeIntro+m`線分 $${bottom}${top}$ と底面 $ABCD$ のなす角を、三文字の角で答えなさい。`,
+ return q(boxIntro+m`線分 $${bottom}${top}$ と底面 $ABCD$ のなす角を、三文字の角で答えなさい。`,
  m`$\angle ${top}${bottom}${foot}$（または $\angle ${foot}${bottom}${top}$）。`,
  "上の点から底面への垂線の足を取り、底面上の影を結びます。",
  m`$${top}$ から底面への垂線の足は $${foot}$ です。線分の正射影は $${bottom}${foot}$。したがって線と面の角は、元の線分とこの影との角 $\angle ${top}${bottom}${foot}$ です。`);
 }
+export function checkParallelEdges(skew:boolean):Q{
+ return q(boxIntro+m`辺 $AB$ と辺 $${skew?"CG":"CD"}$ は端点を共有しません。これらを含む直線は平行ですか。理由も答えなさい。`,
+  skew?"平行ではありません。ねじれの位置です。":"平行です。長方形 $ABCD$ の向かい合う二辺だからです。",
+  "端点の有無だけで決めず、底面に対する二直線の向きを確かめます。",
+  skew?"直線 $CG$ は底面に垂直で、底面上の $AB$ と平行にはなりません。底面と交わる点 $C$ は $AB$ 上にないので、二直線は交わりません。":"二辺は同じ底面にあり、どちらも辺 $BC$ に垂直です。");
+}
+export function sectionPerimeter(n:number):Q{
+ return q(m`一辺 $${n}$ の立方体の${boxVertices}辺 $AB,AD,AE$ の中点をそれぞれ $P,Q,R$ とします。この三点を通る平面で切ったとき、切り口の周の長さを求めなさい。`,
+  m`$${3*n/2}\sqrt2$ です。`,
+  "同じ面にある二つの中点を結び、切り口の一辺をどの三角形で求められるか考えます。",
+  m`$AP=AQ=AR=${n/2}$。$PQ,QR,RP$ はどれも二等辺直角三角形の斜辺なので、長さは $${n/2}\sqrt2$。切り口は正三角形で、周の長さは $3\times ${n/2}\sqrt2$ です。`);
+}
 export function cut(n:number,corner=true):Q{
- return q(cubeIntro+m`一辺 $${n}$ の立方体です。${corner?"辺 $AB,AD,AE$ の中点をそれぞれ $P,Q,R$ とします。この三点を通る平面":"上下を結ぶ四辺の中点を通り、底面に平行な平面"}で切ったときの切り口を、紙に描き、その形と辺の長さ、理由を答えなさい。`,
+ return q(m`一辺 $${n}$ の立方体の${boxVertices}${corner?"辺 $AB,AD,AE$ の中点をそれぞれ $P,Q,R$ とします。この三点を通る平面":"上下を結ぶ四辺の中点を通り、底面に平行な平面"}で切ったときの切り口を、紙に描き、その形と辺の長さ、理由を答えなさい。`,
  corner?m`正三角形。各辺は $${n===2?"":f(n,2)}\sqrt2$。隣り合う面ごとの二等辺直角三角形で、三辺が同じ長さになるからです。` :m`一辺 $${n}$ の正方形。底面に平行で、側面内の各辺が底面の辺と同じ長さだからです。`,
  corner?m`$P,Q$ は同じ底面上です。残る二組はどの側面で結べますか。`:"四つの中点は同じ高さです。隣り合う中点を各側面で結びます。",
  corner?m`$P,Q$ は底面、$Q,R$ と $R,P$ はそれぞれ側面にあります。三つの線分で切り口が閉じます。各線分は直角を挟む二辺が $\frac{${n}}2$ の二等辺直角三角形の斜辺なので、すべて $${n===2?"":f(n,2)}\sqrt2$。`:

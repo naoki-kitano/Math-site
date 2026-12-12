@@ -30,17 +30,17 @@ function DieCards({kind,stage}:{kind:string;stage:number}){
  </figure>;
 }
 function CoinRows({stage,complement=false,repeated=false}:{stage:number;complement?:boolean;repeated?:boolean}){
- const rows=repeated?["表表裏","表裏表","裏表表"]:complement?["表表表","表表裏","表裏表","表裏裏","裏表表","裏表裏","裏裏表","裏裏裏"]:["表表","表裏","裏表","裏裏"];
+ const rows=repeated?["表表裏","表裏表","裏表表"]:["表表","表裏","裏表","裏裏"];
  const shown=repeated&&stage===0?rows.slice(0,1):rows;
- return <figure style={frame}><Caption>{repeated?(stage===0?"一つの並び：表・表・裏":"表が出る位置を変えた三つの列"):complement?"公平な硬貨を独立に三回投げる":"硬貨を二回投げた結果"}</Caption>
+ return <figure style={frame}><Caption>{repeated?(stage===0?"一つの並び：表・表・裏":"表が出る位置を変えた三つの列"):"硬貨を二回投げた結果"}</Caption>
   <div style={grid(repeated?1:2)}>{shown.map((row,i)=>{
-   const select=repeated?stage>0||i===0:complement?stage>0&&row!=="裏裏裏":stage>0&&[...row].filter(x=>x==="表").length===1;
-   return <div key={row} style={{...cell(select),display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:complement&&stage>0&&row==="裏裏裏" ? .35 : 1}}>
+   const select=repeated?stage>0||i===0:complement?stage>0&&row!=="裏裏":stage>0&&[...row].filter(x=>x==="表").length===1;
+   return <div key={row} style={{...cell(select),display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:complement&&stage>0&&row==="裏裏" ? .35 : 1}}>
     {[...row].map((value,j)=><span key={j} style={{color:value==="表"?blue:ink,fontSize:16}}>{value}</span>)}
     {repeated&&stage>=2&&<span style={{marginLeft:10}}><Math text={m`$\frac18$`}/></span>}
    </div>;
   })}</div>
-  {complement&&stage>0&&<Caption>除いた列：裏裏裏</Caption>}
+  {complement&&stage>0&&<Caption>除いた列：裏裏</Caption>}
   {!complement&&!repeated&&stage>0&&<Caption><Math text={m`「表がちょうど一回」$=\{\text{表裏},\text{裏表}\}$`}/></Caption>}
  </figure>;
 }
@@ -83,11 +83,20 @@ export function ProbabilityPaths({stage=2}:{stage?:number}){
  </figure>;
 }
 function DiceRectangle({stage}:{stage:number}){
- return <figure style={frame}><Caption><Math text={m`縦：第一の目、横：第二の目。各マスは確率 $\frac1{36}$。`}/></Caption>
-  <div style={{...grid(7),gap:3,fontSize:14,textAlign:"center"}}><span/>{[1,2,3,4,5,6].map(n=><Math key={"h"+n} text={`$${n}$`}/>)}
-   {[1,2,3,4,5,6].map(a=><div key={a} style={{display:"contents"}}><Math text={`$${a}$`}/>{[1,2,3,4,5,6].map(b=><span key={b} style={{...cell(stage===0?a>=4:a>=4&&b%3===0),minHeight:25,padding:1}}>{stage>=2&&a>=4&&b%3===0?"●":""}</span>)}</div>)}
+ const faces=[1,2,3,4,5,6];
+ return <figure style={frame}>
+  <div style={{display:"grid",gridTemplateColumns:"auto 1.5rem repeat(6,minmax(0,1fr))",gap:3,alignItems:"center",fontSize:14,textAlign:"center"}}>
+   <span style={{gridColumn:"3 / span 6"}}>2回目</span>
+   <span style={{gridColumn:1,gridRow:"3 / span 6",writingMode:"vertical-rl",textOrientation:"upright"}}>1回目</span>
+   <span style={{gridColumn:"1 / span 2",gridRow:2}}/>{faces.map(n=><Math key={"h"+n} text={`$${n}$`}/>)}
+   {faces.map(a=><div key={a} style={{display:"contents"}}>
+    <Math text={`$${a}$`}/>
+    {faces.map(b=>{
+     const selected=a>=4&&(stage===0||b%3===0);
+     return <span key={b} style={{...cell(selected),background:selected?(stage===0?"#d3e9ea":blue):"transparent",minHeight:23,padding:1}}/>;
+    })}
+   </div>)}
   </div>
-  <Caption><Math text={stage===0?m`第一が $4$ 以上：$3$ 行`:m`第二が $3$ の倍数：$2$ 列。共通部分は $3\times2=6$ マス。`}/></Caption>
  </figure>;
 }
 function BallMark({isRed}:{isRed:boolean}){

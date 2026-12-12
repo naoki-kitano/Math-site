@@ -116,8 +116,15 @@ test('relations preserve factor signs, midpoint coverage, projection and Riemann
  for(const [angle,value] of [[60,6],[90,0],[120,-6]])close(dotProjection(angle).dot,value);
  for(const n of [4,8,16,32]){const r=squareRiemann(n);close(r.upper-r.lower,1/n);assert.ok(r.lower<1/3&&1/3<r.upper);}
  const {default:Component}=await loadDisplay('RelationExplorer');
- for(const slug of ['m1-quadratic-inequality','locus-equations','mc-vector-dot','m3-riemann-sums']){
+ for(const slug of ['m1-quadratic-inequality','locus-equations','mc-vector-dot']){
   const html=renderToStaticMarkup(React.createElement(Component,{slug}));assert.match(html,/<math /);assert.doesNotMatch(html,/math-error|katex-error/);
+ }
+ const {default:Riemann}=await loadDisplay('Math3RiemannStructure');
+ for(const stage of [0,1,2,3]){
+  const html=renderToStaticMarkup(React.createElement(Riemann,{stage,reduce:true}));
+  assert.match(html,/<math /);assert.doesNotMatch(html,/math-error|katex-error/);
+  assert.equal((html.match(/class="riemann-piece"/g)??[]).length,32);
+  assert.equal(html.includes('分割を変える'),stage===3);
  }
  const {default:Rotation}=await loadDisplay('ComplexRotationExplorer');
  const html=renderToStaticMarkup(React.createElement(Rotation));
@@ -238,7 +245,7 @@ test('formula correspondence keeps every stage typeset and retains its lesson co
    if(step.diagram){
     const html=renderToStaticMarkup(React.createElement(Structure,{...step.diagram,reduce:true}));
     const {kind,stage}=step.diagram;
-    const wordCoins=kind==='ma-probability-events'&&stage===0?{trials:2}:['ma-probability-complement','ma-probability-repeated'].includes(kind)&&stage<=1?{trials:3,heads:kind==='ma-probability-repeated'?2:undefined}:null;
+    const wordCoins=(kind==='ma-probability-events'&&stage===0)||(kind==='ma-probability-complement'&&stage<=1)?{trials:2}:kind==='ma-probability-repeated'&&stage<=1?{trials:3,heads:2}:null;
     if(wordCoins&&!html.includes('<math ')){
      const {trials,heads}=wordCoins;
      const expected=Array.from({length:2**trials},(_,mask)=>Array.from({length:trials},(_,i)=>(mask>>i)&1?'表':'裏').join('')).filter(row=>heads===undefined||[...row].filter(face=>face==='表').length===heads);

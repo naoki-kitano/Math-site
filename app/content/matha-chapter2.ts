@@ -1,4 +1,4 @@
-import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authoring";
+import {topic,chapterCheck,m,q,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import * as p from "./matha-probability-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
@@ -17,7 +17,7 @@ export const mathAProbabilityTopics=[
  T("equally-likely","同様に確からしい結果","数えた結果が、どれも同じ確率で起こるかを確かめます。",[
  "すべての結果が同じ確率で起こるとき、「同様に確からしい」といいます。「種類が同じ数ある」だけでは、この条件を満たしません。",
  "赤二個・青一個から各玉を等確率で選ぶとき、等確率なのは三個の玉です。二色ではありません。同色の玉にも仮の番号を付けて考えます。",
- m`独立な公平な二つのさいころでは、出目の組は $36$ 通りで等確率です。しかし和 $2$ は一組、和 $7$ は六組なので、和の種類を等確率として数えてはいけません。`
+ m`公平な赤と白のさいころで、赤の目が白の出方に影響しなければ、出目の $36$ 組は等確率です。しかし和 $2$ は一組、和 $7$ は六組なので、和の種類を等確率として数えてはいけません。`
  ],"何が等確率なのかを、問題の選び方から確かめます。",[
  S("color-weight","玉の個数で重みを考える","色が同じでも、等確率で選ばれる玉は一個ずつ数えます。",bags.map(([r,b])=>p.color(r,b,true))),
  S("sum-weight","和になる組を数える","さいころを区別し、赤と白の順序付きの組を数えます。",range(9,2).map(p.diceSum))
@@ -35,7 +35,7 @@ export const mathAProbabilityTopics=[
  m`全体のうち $A$ に含まれない結果を集めた事象を、$A$ の余事象 $\overline A$ といいます。両者は重ならず全体を覆うので、$P(A)+P(\overline A)=1$。`,
  "「少なくとも一回表」の反対は「一度も表が出ない」です。「ちょうど一回」の反対は$0$回または二回以上なので、反対の条件を言葉にしてから計算します。"
  ],"求める条件の反対を書き、全体の1から引きます。",[
- S("no-heads","表が一度も出ない列を除く","硬貨は公平で、各回の結果は独立なので、表・裏の各列は等確率です。",range(9,1).map(p.noHeads)),
+ S("no-heads","表が一度も出ない列を除く","前の結果にかかわらず、毎回表と裏が同じ確率で出るので、どの列も等確率です。",range(9,2).map(p.noHeads)),
  S("zero-one","起こらない・必ず起こるを調べる","さいころの目は一から六であり、それ以外の目は出ません。",[p.certain(7,true),...range(4,8).map(k=>p.certain(k,true)),...range(4,6).map(k=>p.certain(k,false))])
  ],sections[1]),
  T("probability-union","「または」の確率","二つの出来事に共通する結果を、二度足さないようにします。",[
@@ -138,11 +138,35 @@ for(const bank of mathAProbabilityTopics){
  const family=slug==="ma-events"?null:slug==="ma-probability-complement"?"fraction-complement":"fraction";
  bank.lesson.warmupIds=family?[`${slug}-${family}-1-v1`]:[];
 }
+function countOverlap(n:10|12):Q{
+ const one=n===10;
+ return q(m`$1$ から $${n}$ の番号札を一枚ずつ用意し、等確率で一枚引きます。$2$ の倍数または $3$ の倍数を数えるとき、重複するのは $6$ だけですか。確率も求めなさい。`,
+  one?m`はい。確率は $\frac{7}{10}$ です。`:m`$12$ も重複します。確率は $\frac{8}{12}=\frac23$ です。`,
+  "二つの条件をどちらも満たす札を小さい方から探します。",
+  one?m`$2$ の倍数は $5$ 枚、$3$ の倍数は $3$ 枚。両方に入るのは $6$ だけなので、$5+3-1=7$ 枚です。`:m`$2$ の倍数は $6$ 枚、$3$ の倍数は $4$ 枚。$6,12$ を二度ずつ数えたので、$6+4-2=8$ 枚です。`);
+}
+function secondEven(replace:boolean):Q{
+ return q(m`$1,2,3,4$ の札を一枚ずつ袋に入れ、各回よく混ぜて一枚ずつ等確率で引きます。最初の札は${replace?"袋に戻します":"戻しません"}。最初の番号が偶数だと分かっても、次が偶数の確率は $\frac12$ ですか。理由も答えなさい。`,
+  replace?m`はい。$\frac24=\frac12$ のままです。`:m`いいえ。$\frac13$ に変わります。`,
+  "二度目に引く直前に、袋の中の札と偶数の札を数えます。",
+  replace?"最初の札を戻すので、袋の $4$ 枚のうち偶数は $2$ 枚です。":"偶数が一枚減ります。残る $3$ 枚のうち偶数は $1$ 枚です。");
+}
+function netTicket(fee:number):Q{
+ return q(m`当たると $200$ 円、外れると $0$ 円を受け取るくじがあります。当たる確率は $\frac14$、参加費は $${fee}$ 円です。$1$ 回の利益の期待値は何円ですか。`,
+  m`$${50-fee}$ 円です。`,
+  "参加費は当たりと外れのどちらで支払いますか。",
+  m`受け取る額の期待値は $200\times\frac14=50$ 円です。毎回支払う参加費を引くと $50-${fee}=${50-fee}$ 円です。`);
+}
 const check=chapterCheck("確率","ma-probability-check",mathAProbabilityTopics,sections,{
  "ma-repeated-trials-binomial-probability":[2,4,5,6,7,8],
  "ma-independent-exclusive-exclusive-dependent":[1,2,5,3,4],
  "ma-probability-complement-zero-one":[2,5,7,8],
  "ma-expected-profit-net-profit":[1,3,4,7,8]
+},{
+ "ma-events-coin-event":{...p.checkCoinList(true),review:p.checkCoinList(false)},
+ "ma-probability-union-union":{...countOverlap(12),review:countOverlap(10)},
+ "ma-independent-trials-dependence":{...secondEven(false),review:secondEven(true)},
+ "ma-expected-profit-net-profit":{...netTicket(50),review:netTicket(30)}
 });
 export const mathAChapter2Lessons=[...mathAProbabilityTopics.map(b=>b.lesson),{
  ...check.lesson,

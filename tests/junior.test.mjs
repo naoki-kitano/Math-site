@@ -12,9 +12,47 @@ function moduleURL(file){
 const get=async f=>import(moduleURL(new URL('../app/content/'+f+'.ts',import.meta.url)));
 const {juniorLessons:lessons,juniorExercises:exercises,juniorBanks:banks}=await get('junior');
 const {foundationMap,foundationsFor,knownExercise,knownReviewOf}=await get('foundation-links');
-const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?Object.values(x).flatMap(strings):[];
+// A dedicated tex field is rendered by Formula, so it has no inline
+// delimiters. Treat its entire value as a single expression, including
+// isolated variables, and apply exactly the same strict parser below.
+function* strings(value,key=''){
+ if(typeof value==='string'){
+  if(key==='tex'){
+   assert.doesNotMatch(value,/\$/);
+   yield '$'+value+'$';
+  }else yield value;
+ }else if(value&&typeof value==='object'){
+  for(const [k,v] of Object.entries(value))yield* strings(v,k);
+ }
+}
 const qs=(slug,family)=>{const s=banks.find(b=>b.lesson.slug==='jr-'+slug).skills.find(s=>s.id===family);return [s.sample,...s.items];};
 const ns=[3,1,2,4,5,6,7,8];
+const chapterCases={
+ 'jr-numbers-check':[
+  ['jr-order-powers-power',/括弧を一組/,/負の数どうし/],
+  ['jr-ratio-percent-percent',/値引き前/,/div0.8/],
+ ],
+ 'jr-algebra-check':[
+  ['jr-like-terms-distribute',/正しい展開/,/定数の項/],
+  ['jr-factorization-common',/いつも .*の倍数/,/も整数/],
+ ],
+ 'jr-equations-check':[
+  ['jr-linear-equation-linear',/変形は正しい/,/定数の項も/],
+  ['jr-quadratic-equation-zero-product',/両辺を .*で割る/,/解 .*を落とします/],
+ ],
+ 'jr-functions-check':[
+  ['jr-proportion-direct',/増えますか/,/倍にすると/],
+  ['jr-quadratic-function-rate',/両端の点の位置/,/対称.*=0\$/],
+ ],
+ 'jr-geometry-check':[
+  ['jr-angles-triangle',/対応する辺と/,/内角の和から/],
+  ['jr-area-volume-volume',/同じ体積/,/倍にする/],
+ ],
+ 'jr-data-check':[
+  ['jr-frequency-quartiles-relative',/相対度数が大きい/,/割合で比べる/],
+  ['jr-probability-count',/赤玉が出やすい/,/赤玉の割合/],
+ ],
+};
 
 test('junior curriculum, stages, all alternates and chapter coverage',t=>{
  assert.equal(lessons.length,37);
@@ -41,7 +79,10 @@ test('junior curriculum, stages, all alternates and chapter coverage',t=>{
   for(const s of b.skills){
    assert.equal(new Set([s.sample,...s.items].map(q=>q.prompt)).size,s.items.length+1,b.lesson.slug+s.id);
    for(const e of b.exercises.filter(e=>e.stage==='practice'&&e.family===s.id)){
-    assert.ok(exercises.some(c=>c.lesson===check.slug&&c.stage==='practice'&&c.prompt===e.prompt&&c.family===b.lesson.slug+'-'+s.id),'check loses '+e.id);
+    const c=exercises.find(c=>c.id===check.slug+'-'+e.id);
+    assert.ok(c&&c.lesson===check.slug&&c.stage==='practice'&&c.family===b.lesson.slug+'-'+s.id,'check loses '+e.id);
+    if(chapterCases[check.slug].some(([family])=>e.id===family+'-2-v1')) assert.notEqual(c.prompt,e.prompt);
+    else assert.equal(c.prompt,e.prompt);
    }
   }
  }
@@ -95,7 +136,11 @@ test('signs, powers, roots and geometric lengths use independently checked answe
   assert.equal(qs('square-roots','radical')[i].answer,`$${Math.sqrt(n*n)}$。`);
   assert.equal(qs('pythagoras','hypotenuse')[i].answer,`$${Math.hypot(3*n,4*n)}$。`);
   assert.equal(qs('pythagoras','leg')[i].answer,`$${Math.sqrt((5*n)**2-(3*n)**2)}$。`);
-  assert.equal(qs('similarity','area')[i].answer,`$${n*3*3}$。`);
+  const area=qs('similarity','area')[i];
+  if(area.prompt.includes('小さい方の面積を求め')){
+   const [,ratio,large]=area.prompt.match(/1:(\d+).*面積が \$(\d+)/).map(Number);
+   assert.ok(area.answer.includes(`$${large/ratio**2}\\,\\mathrm{cm}^2$`));
+  }else assert.equal(area.answer,`$${n*3*3}$。`);
   assert.equal(qs('averages','mean')[i].answer,`$${[n+5,n,n+2,n+1].reduce((s,x)=>s+x,0)/4}$。`);
  }
 });
@@ -123,14 +168,14 @@ test('Pythagoras area proof is taught before calculation and returns through cha
 
 test('quadratic rates distinguish vertical change from rate in practice and review',()=>{
  for(const question of qs('quadratic-function','rate')){
-  const match=question.prompt.match(/が \$(\d+)\$ から \$(\d+)\$/);
+  const match=question.prompt.match(/が \$(-?\d+)\$ から \$(-?\d+)\$/);
   assert.ok(match,question.prompt);
   const [,from,to]=match.map(Number);
   assert.equal(question.answer,`$${(to*to-from*from)/(to-from)}$。`);
  }
  for(const lesson of ['jr-quadratic-function','jr-functions-check'])for(const stage of ['practice','review']){
   const rates=exercises.filter(e=>e.lesson===lesson&&e.stage===stage&&(e.family==='rate'||e.family.endsWith('-rate')));
-  assert.ok(rates.some(e=>{const [,a,b]=e.prompt.match(/が \$(\d+)\$ から \$(\d+)\$/).map(Number);return b-a>1;}),lesson+' '+stage);
+  assert.ok(rates.some(e=>{const [,a,b]=e.prompt.match(/が \$(-?\d+)\$ から \$(-?\d+)\$/).map(Number);return b-a>1;}),lesson+' '+stage);
  }
  const interval=qs('quadratic-function','rate').find(q=>q.prompt.includes('が $2$ から $4$'));
  assert.equal(interval.answer,'$6$。');
@@ -152,4 +197,120 @@ test('completed-square answers keep both roots and simplify exact radicals',()=>
  assert.equal(formulas.find(q=>q.prompt.includes('x^2-2x-3')).answer,'$x=3,-1$。');
  assert.equal(formulas.find(q=>q.prompt.includes('x^2-2x-7')).answer,'$x=1\\pm2\\sqrt{2}$。');
  assert.equal(formulas.find(q=>q.prompt.includes('x^2-2x-8')).answer,'$x=4,-2$。');
+});
+
+test('each junior chapter keeps new reasoning and a corresponding retry within the original family',()=>{
+ for(const [slug,cases] of Object.entries(chapterCases)){
+  const chapter=lessons.find(l=>l.slug===slug);
+  const ordinary=exercises.filter(q=>q.lesson!==slug&&q.stage==='practice'&&lessons.find(l=>l.slug===q.lesson).chapter===chapter.chapter);
+  assert.equal(cases.length,chapter.practiceGroups.length);
+  for(const [i,[family,prompt,answer]] of cases.entries()){
+   const group=chapter.practiceGroups[i];
+   const variants=exercises.filter(q=>q.lesson===slug&&q.family===family&&['practice','review'].includes(q.stage)&&prompt.test(q.prompt));
+   assert.deepEqual(variants.map(q=>q.stage),['practice','review'],slug);
+   assert.notEqual(variants[0].prompt,variants[1].prompt);
+   assert.equal(group.exerciseIds[0],variants[0].id);
+   for(const variant of variants){
+    assert.ok(!ordinary.some(q=>q.prompt===variant.prompt),variant.id);
+    assert.equal(variant.repair,family);
+    assert.match(variant.answer,answer);
+    assert.equal(variant.steps.at(-1).text,variant.answer);
+   }
+   const qs=exercises.filter(q=>group.exerciseIds.includes(q.id));
+   const width=new Set(qs.map(q=>q.family)).size;
+   assert.equal(new Set(qs.slice(0,width).map(q=>q.family)).size,width,slug);
+   assert.deepEqual(group.exerciseIds,qs.map(q=>q.id));
+  }
+ }
+});
+
+test('multiplication, division, distribution and factorization vary the sign and recompute each answer',()=>{
+ for(const family of ['multiply','divide']){
+  const items=qs('signed-product',family);
+  const signs=items.map(item=>{
+   const [a,b]=item.prompt.match(/-?\d+/g).map(Number);
+   const value=family==='multiply'?a*b:a/b;
+   assert.ok(item.answer.includes('='+value+'$'),item.prompt);
+   return Math.sign(value);
+  });
+  assert.equal(new Set(signs.slice(2,6)).size,2);
+  assert.equal(new Set(signs.slice(-2)).size,2);
+ }
+ for(const {prompt,answer} of qs('like-terms','distribute')){
+  const [a,b]=prompt.match(/-?\d+/g).map(Number);
+  assert.ok(answer.includes(`=${a}x${a*b<0?'':'+'}${a*b}$`),prompt);
+ }
+ const products=qs('factorization','product');
+ for(const {prompt,answer} of products){
+  const [,middle,constant]=prompt.match(/x\^2([+-]\d*)x([+-]\d+)/);
+  const [a,other]=Array.from(answer.matchAll(/\(x([+-]\d+)\)/g),m=>Number(m[1]));
+  const b=other??a;
+  assert.equal(a+b,Number(middle.length===1?middle+'1':middle),prompt);
+  assert.equal(a*b,Number(constant),prompt);
+  assert.equal(other===undefined,answer.endsWith(')^2$。'),answer);
+ }
+ assert.ok(products.slice(2,6).some(q=>q.prompt.includes('x^2+x-6')));
+});
+
+test('root simplification and two-point decisions are verified from independent inputs',()=>{
+ const roots=qs('square-roots','both');
+ assert.ok(roots.slice(2,6).some(q=>q.answer.includes('$0$ だけ')));
+ assert.ok(roots.slice(-2).some(q=>q.answer.includes('+0=-0=0')));
+ const simplified=qs('root-calculation','simplify');
+ for(const {prompt,answer} of simplified){
+  const value=Number(prompt.match(/\d+/)[0]);
+  const [,k,n]=answer.match(/=(\d+)\\sqrt\{(\d+)\}\$/).map(Number);
+  assert.equal(k*k*n,value);
+  for(let i=2;i*i<=n;i++)assert.notEqual(n%(i*i),0);
+ }
+ assert.ok(simplified.slice(2,6).some(q=>q.prompt.includes('45')));
+ const on=lessons.find(l=>l.slug==='jr-coordinates').examples.find(e=>e.id==='on-graph');
+ assert.equal(on.steps.length,1);
+ assert.match(on.steps[0].text,/2x=6.*7.*直線上にありません/);
+ for(const family of ['direct','inverse']){
+  const mixed=qs('proportion',family).filter(q=>q.prompt.includes('比例または反比例'));
+  assert.equal(mixed.length,2);
+  for(const q of mixed){
+   const [x,y,u,v]=q.prompt.match(/\d+/g).map(Number);
+   if(family==='direct'){
+    assert.equal(y/x,v/u);
+    assert.ok(q.answer.includes('y='+y/x+'x'));
+   }else{
+    assert.equal(x*y,u*v);
+    assert.ok(q.answer.includes('y=\\frac{'+x*y+'}x'));
+   }
+  }
+ }
+ const slopes=qs('linear-function','slope').map(q=>{
+  const [x,y,u,v]=q.prompt.match(/-?\d+/g).map(Number);
+  const slope=(v-y)/(u-x);
+  assert.ok(q.answer.includes('='+slope+'$'),q.prompt);
+  return slope;
+ });
+ assert.ok(slopes.slice(2,6).some(s=>s<0));
+ assert.ok(slopes.slice(-2).some(s=>s<0));
+});
+
+test('the median, quartiles and probabilities distinguish a changed condition from a changed count',()=>{
+ const changed=qs('averages','median').filter(q=>q.prompt.includes('最大値'));
+ assert.equal(changed.length,2);
+ for(const {prompt,answer} of changed){
+  const [a,b,c,d,e,last]=prompt.match(/\d+/g).map(Number);
+  const median=[a,b,c,d,last].sort((x,y)=>x-y)[2];
+  assert.ok(answer.includes('='+ (last-e)/5+'$'));
+  assert.ok(answer.includes('中央値は $'+median+'$'));
+ }
+ const even=qs('frequency-quartiles','quartile').filter(q=>q.prompt.match(/\d+/g).length===8);
+ assert.equal(even.length,3);
+ for(const {prompt,answer} of even){
+  const values=prompt.match(/\d+/g).map(Number),sorted=[...values].sort((a,b)=>a-b);
+  assert.notDeepEqual(sorted,values);
+  for(const start of [1,5])assert.ok(answer.includes('='+ (sorted[start]+sorted[start+1])/2+'$'));
+ }
+ const relative=qs('frequency-quartiles','relative');
+ assert.equal(new Set(relative.slice(2,6).map(q=>q.answer)).size,4);
+ assert.ok(relative.some(q=>q.answer.includes('\\frac{7}{20}')&&q.answer.includes('\\frac{7}{40}')));
+ const probability=qs('probability','count');
+ assert.ok(probability.slice(2,6).some(q=>q.prompt.includes('二色だから')&&q.answer.includes('\\frac{3}{5}')));
+ assert.ok(probability.slice(-2).some(q=>q.answer.includes('理由は不十分')));
 });

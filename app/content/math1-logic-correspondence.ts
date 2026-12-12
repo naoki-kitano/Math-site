@@ -50,7 +50,7 @@ export const math1LogicCorrespondence:Record<string,FormulaLesson>={
  'm1-proof-contrapositive':{title:'対偶で、計算できる仮定へ',goal:'結論全体の否定から仮定の否定へつなぎます。',check:m`$a,b$ は実数です。`,steps:[
   step('contra-proof',0,'結論全体を否定する',m`「$a+b>0$ ならば $a>0$ または $b>0$」を証明します。結論の否定は「$a\le0$ かつ $b\le0$」です。`),
   step('contra-proof',1,'二つの不等式を足す',m`$a\le0$ と $b\le0$ を仮定すると、和は $a+b\le0$。元の仮定の否定が得られます。`),
-  step('contra-proof',2,'元の命題へ戻る',m`対偶が真と示せました。元の命題と対偶の真偽は一致するので、元の命題も真です。`),
+  step('contra-proof',2,'元の命題へ戻る',m`元の命題も対偶も、反例には $a+b>0$ と $a\le0$、$b\le0$ が同時に必要です。`),
  ]},
  'm1-proof-contradiction':{title:'どの二つが矛盾するか',goal:'保つ仮定と否定する結論を区別します。',check:m`$a,b$ は実数です。`,steps:[
   step('contradiction',0,'元の仮定を保つ',m`「$a+b>0$ ならば、少なくとも一方は正」を証明します。元の仮定 $a+b>0$ はそのまま保ちます。`),

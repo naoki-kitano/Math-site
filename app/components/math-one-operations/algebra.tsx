@@ -231,46 +231,46 @@ function twoRoots(t: number) {
   );
 }
 function decimalPlaces(t: number) {
-  // One fixed decimal boundary, with the second repeating digit pair sliding two places.
-  const x0 = 123,
-    dx = 21,
-    start = 52;
+  // Hold a and both decimal points still. Shift only the digits in the
+  // minuend, then cancel corresponding columns from the right.
+  const shift = phase(t), cancel = phase(t, 1);
+  const x0 = 125, dx = 21;
   return (
     <>
-      {[0, 1].map((row) => (
-        <g key={row}>
-          {(!row || t === 0 || t === 1) && (
-            <MathLabel p={[35, row ? 104 : start]} tex={row && t === 1 ? "100a=" : "a="} />
-          )}
-          {row && t > 0 && t < 1
-            ? <Segment a={[x0, 116]} b={[x0, 123]} color={amber} />
-            : <MathLabel p={[x0, row ? 104 : start]} tex="." width={10} />}
-          {Array.from({ length: 8 }, (_, i) => {
-            const pos = x0 + dx * (i - 0.5) - (row ? 2 * dx * t : 0);
-            return (
-              <g key={i} opacity={row && i === 0 ? 1 - t : 1}>
-                <MathLabel
-                  p={[pos, row ? 104 : start]}
-                  tex={String(i === 0 ? 0 : i % 2 ? 2 : 7)}
-                  width={19}
-                />
-              </g>
-            );
-          })}
-          <MathLabel
-            p={[x0 + dx * 7.65 - (row ? 2 * dx * t : 0), row ? 104 : start]}
-            tex={m`\ldots`}
-            width={24}
-          />
-        </g>
-      ))}
-      {t === 1 && <>
-        <Segment a={[x0 + 5, 126]} b={[x0 + 5 * dx, 126]} color={amber} />
-        <Word p={[185, 146]}>同じ並び</Word>
+      {[43, 88].map((y, row) => {
+        const slide = row === 0 ? shift : 0;
+        return (
+          <g key={row}>
+            {(slide === 0 || slide === 1) && (
+              <MathLabel p={[slide===1?35:46,y]} tex={slide === 1 ? "100a=" : "a="} />
+            )}
+            {slide>0&&slide<1?<Segment a={[x0,y+9]} b={[x0,y+16]} color={amber}/>:cancel<1&&<MathLabel p={[x0,y]} tex="." width={10}/>}
+            {Array.from({length:9},(_,i)=>{
+              const x=x0+dx*(i-.5-2*slide);
+              if((slide>0&&i===0)||x>x0+dx*5.55)return null;
+              const removed=cancel>0&&x>x0&&x>x0+dx*6*(1-cancel);
+              return removed?null:<MathLabel key={i} p={[x,y]}
+                tex={String(i===0?0:i%2?2:7)} width={18}
+                color={t>=1&&x>x0?blue:undefined}/>;
+            })}
+            {cancel===0&&<MathLabel p={[x0+dx*6.6,y]} tex={m`\ldots`} width={26}/>}
+          </g>
+        );
+      })}
+      {t>=1&&<>
+        <MathLabel p={[16,88]} tex="-" width={20}/>
+        <Segment a={[6,108]} b={[285,108]} color={amber}/>
+      </>}
+      {t===1&&<Word p={[199,133]}>小数部が同じ</Word>}
+      {t===2&&<>
+        <MathLabel p={[39,135]} tex="99a="/>
+        <MathLabel p={[x0-1.5*dx,135]} tex="2" width={18}/>
+        <MathLabel p={[x0-.5*dx,135]} tex="7" width={18}/>
       </>}
     </>
   );
 }
+
 function squareTiles(t: number) {
   const size = 45,
     starts: Point[] = [
@@ -414,7 +414,8 @@ export const algebraOperations = {
     "小数点にそろえて引く",
     [
       m`$a=0.272727\ldots$ の並びを二段に置きます。`,
-      m`下だけ $100$ 倍すると小数部が一致します。差は $100a-a=27$ です。`,
+      m`上だけ $100$ 倍します。二桁ずれても小数部の並びは同じです。`,
+      m`上の式から下の式を引くと、小数部が消えて $100a-a=27$ です。`,
     ],
     decimalPlaces,
   ),

@@ -16,9 +16,9 @@ export const mathOneNumberLines:Record<string,Figure[]>={
   {title:"負の数で割ると向きが反転",description:"$-2x+1<7$ の解は $x>-3$。白丸の $-3$ を含まず、右へ続きます。",min:-6,max:2,marks:[-3,0],rows:[{from:-3,to:2,openFrom:true,label:"$x>-3$"}]},
  ],
  "m1-simultaneous-inequalities":[
-  {title:"二つの範囲の共通部分",description:"上の二つの範囲を重ねると、共通部分は $1<x\\le4$。下の段が両方を満たす範囲です。",min:-1,max:6,marks:[1,4],rows:[{from:1,to:6,openFrom:true,label:"$x>1$"},{from:-1,to:4,label:"$x\\le4$"},{from:1,to:4,openFrom:true,label:"$1<x\\le4$"}]},
+  {title:"二つの範囲の共通部分",description:"一番下が両方を満たす範囲です。",min:-1,max:6,marks:[1,4],rows:[{from:1,to:6,openFrom:true,label:"$x>1$"},{from:-1,to:4,label:"$x\\le4$"},{from:1,to:4,openFrom:true,label:"$1<x\\le4$"}]},
   {title:"共通部分がない場合",description:"$x>3$ と $x\\le2$ は重なりません。どちらか一方ではなく、両方を満たす必要があります。",min:0,max:5,marks:[2,3],rows:[{from:3,to:5,openFrom:true,label:"$x>3$"},{from:0,to:2,label:"$x\\le2$"}]},
-  {title:"計算後の範囲を重ねる",description:"それぞれを解いて $x>1$ と $x\\le4$。共通範囲は $1<x\\le4$ です。",min:-1,max:6,marks:[1,4],rows:[{from:1,to:6,openFrom:true,label:"$x>1$"},{from:-1,to:4,label:"$x\\le4$"},{from:1,to:4,openFrom:true,label:"$1<x\\le4$"}]},
+  {title:"計算後の範囲を重ねる",description:"白丸は含めず、黒丸は含めます。",min:-1,max:6,marks:[1,4],rows:[{from:1,to:6,openFrom:true,label:"$x>1$"},{from:-1,to:4,label:"$x\\le4$"},{from:1,to:4,openFrom:true,label:"$1<x\\le4$"}]},
  ],
 };
 import MathOneDataDiagrams from "./MathOneDataDiagrams";
@@ -26,5 +26,5 @@ export default function MathOneDiagrams({slug,index,step,complete}:{slug:string;
  const f=mathOneNumberLines[slug]?.[index];
  if(!f)return <><Math1LogicExampleDiagram slug={slug} index={index} step={step} complete={complete}/><MathOneQuadraticDiagrams slug={slug} index={index} step={step} complete={complete}/><MathOneTrigDiagrams slug={slug} index={index} step={step} complete={complete}/><MathOneDataDiagrams slug={slug} index={index} step={step} complete={complete}/></>;
  if(step!==undefined&&!complete)return null;
- return <figure className="panel"><h3>{f.title}</h3><p><MathText text={f.description}/></p><Math1AlgebraNumberLine min={f.min} max={f.max} marks={f.marks} rows={f.rows.map(r=>({label:r.label,ranges:[{from:r.from===f.min?null:r.from,to:r.to===f.max?null:r.to,openFrom:r.openFrom,openTo:r.openTo}]}))}/></figure>;
+ return <figure className="panel worked-number-line"><h3>{f.title}</h3><p><MathText text={f.description}/></p><Math1AlgebraNumberLine min={f.min} max={f.max} marks={f.marks} rows={f.rows.map(r=>({label:r.label,ranges:[{from:r.from===f.min?null:r.from,to:r.to===f.max?null:r.to,openFrom:r.openFrom,openTo:r.openTo}]}))}/></figure>;
 }

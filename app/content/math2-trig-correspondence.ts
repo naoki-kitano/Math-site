@@ -64,7 +64,8 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   title:'半角の平方を求め、範囲から符号を選ぶ',goal:'二倍角の公式の中身を対応させ、平方と符号を分けて考えます。',
   check:m`この例は $\pi<\theta<2\pi$、$\cos\theta=-\frac35$。`,
   steps:[
-   {label:'二倍角の公式から',text:m`$\sin\frac\theta2$ と $\cos\frac\theta2$ を求めます。$u=\frac\theta2$ と置くと、$2u=\theta$。二倍角の公式の二つの角を、それぞれ対応させます。`,formulas:[m`\cos({\color{#176c82}{2u}})=1-2\sin^2{\color{#936114}{u}}`,m`\cos{\color{#176c82}{\theta}}=1-2\sin^2{\color{#936114}{\frac\theta2}}`]},
+   {label:'同じ角を二つ足す',text:m`加法定理に同じ角 $u$ を入れます。$\cos^2u=1-\sin^2u$ で正弦にそろえます。`,formulas:[m`\cos(u+u)=\cos^2u-\sin^2u`,m`\cos 2u=1-2\sin^2u`]},
+   {label:'角を半分にする',text:m`$\theta$ から半角の値を求めたいので、$2u=\theta$、つまり $u=\frac\theta2$ と置きます。`,formulas:[m`\cos({\color{#176c82}{2u}})=1-2\sin^2{\color{#936114}{u}}`,m`\cos{\color{#176c82}{\theta}}=1-2\sin^2{\color{#936114}{\frac\theta2}}`]},
    {label:'平方の値を取り出す',text:m`両辺を整理して、$2\sin^2\frac\theta2=1-\cos\theta$。$2$ で割ると平方の値が得られます。`,formulas:[m`\sin^2\frac\theta2=\frac{1-\cos\theta}2=\frac45`,m`\cos^2\frac\theta2=1-\frac45=\frac15`]},
    {label:'半角の範囲',text:m`元の範囲の各辺を $2$ で割ります。半角は第二象限なので、正弦は正、余弦は負です。`,formulas:[],diagram:{kind:'m2-trig-half-range',stage:0}},
    {label:'座標の符号を選ぶ',text:m`平方から分かる大きさに、半角の座標の符号を付けます。`,formulas:[m`\sin\frac\theta2=\frac{2\sqrt5}5`,m`\cos\frac\theta2=-\frac{\sqrt5}5`],diagram:{kind:'m2-trig-half-sign',stage:0}}

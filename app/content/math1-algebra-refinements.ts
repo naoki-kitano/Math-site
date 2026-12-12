@@ -11,7 +11,7 @@ function withoutRepeatedConclusion(text:string){
 const warmups:Record<string,string[]>={
  'm1-common-factors':['m1-common-factors-expand-1-v1'],
  'm1-quadratic-factorization':['m1-quadratic-factorization-expand-1-v1'],
- 'm1-grouping':['m1-grouping-expand-1-v1'],
+ 'm1-grouping':[],
  'm1-square-roots':['m1-square-roots-number-square-1-v1'],
  'm1-radical-calculation':[],
  'm1-rationalizing':[],

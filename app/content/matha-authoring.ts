@@ -16,10 +16,15 @@ export function addRepairExample(banks:Bank[],slug:string,family:string,example:
   (help.additionalExamples??=[]).push({title:"別の条件でも確かめる",text:workedText(example.prompt,example.working,example.answer)});
  }
 }
+// Generate the complete paper task together. A new question must never inherit
+// the previous prompt's hints, answer, or answerInSteps setting.
+export function paperFields(title:string,x:Q) {
+ return {kind:"paper" as const,prompt:x.prompt,answer:x.answer,hints:[x.hint],steps:x.steps??[{title,text:x.working},{title:"答え",text:x.answer}],...(x.answerInSteps?{answerInSteps:true}:{})};
+}
 export function topic(chapter:string,slug:string,title:string,description:string,introduction:string[],rule:string,skills:Skill[],prep:Skill[],section:string):Bank{
  const exercises:Exercise[]=[];
  const add=(s:Skill,x:Q,i:number,stage:Exercise["stage"])=>{
-  exercises.push({id:`${slug}-${s.id}-${i+1}-v1`,lesson:slug,family:s.id,repair:s.id,stage,kind:"paper",prompt:x.prompt,answer:x.answer,hints:[x.hint],steps:x.steps??[{title:s.title,text:x.working},{title:"答え",text:x.answer}],...(x.answerInSteps?{answerInSteps:true}:{})});
+  exercises.push({id:`${slug}-${s.id}-${i+1}-v1`,lesson:slug,family:s.id,repair:s.id,stage,...paperFields(s.title,x)});
  };
  for(const s of skills){if(s.items.length<4)throw Error("Missing practice "+slug+s.id);s.items.forEach((x,i)=>add(s,x,i,i===0?"guided":i>=s.items.length-2?"review":"practice"));}
  for(const s of prep)s.items.forEach((x,i)=>add(s,x,i,i===0?"ready":"review"));
@@ -35,9 +40,39 @@ export function topic(chapter:string,slug:string,title:string,description:string
   examples:skills.map(s=>({id:s.id,title:s.title,prompt:s.sample.prompt,guidedIds:[`${slug}-${s.id}-1-v1`],steps:s.sample.steps??[{title:"",text:s.sample.hint},{title:s.title,text:s.sample.working},{title:"答え",text:s.sample.answer}]})),
   supplements:[...skills,...prep].map(s=>({id:s.id,title:s.title,text:workedText(s.why,s.sample.prompt,s.sample.working,s.sample.answer),tex:"",check:s.items[0].prompt,answer:workedText(s.items[0].working,s.items[0].answer),...(/^m[ab]-/.test(slug)?{answerExerciseId:`${slug}-${s.id}-1-v1`}:{})}))}};
 }
+// Keep the item order and the group IDs in sync: group selection filters the
+// original exercise list. The first new decision leads its group; subsequent
+// questions alternate families without renumbering practice or review records.
+export function orderMathAPractice(groups:NonNullable<Lesson["practiceGroups"]>,exercises:Exercise[],transfer:Record<string,Q>){
+ const byId=new Map(exercises.map(item=>[item.id,item]));
+ const practice:Exercise[]=[];
+ for(const group of groups){
+  const families=new Map<string,Exercise[]>();
+  for(const id of group.exerciseIds){
+   const item=byId.get(id)!;
+   if(!families.has(item.family))families.set(item.family,[]);
+   families.get(item.family)!.push(item);
+  }
+  const first=Object.keys(transfer).find(family=>families.has(family));
+  if(!first)throw Error("Missing transfer problem for "+group.title);
+  const queues=Array.from(families.values());
+  const ordered:Exercise[]=[families.get(first)!.shift()!];
+  while(ordered.length<group.exerciseIds.length){
+   const remaining=queues.filter(queue=>queue.length&&queue[0].family!==ordered.at(-1)!.family);
+   const next=remaining.sort((a,b)=>b.length-a.length)[0]??queues.find(queue=>queue.length)!;
+   ordered.push(next.shift()!);
+  }
+  group.exerciseIds=ordered.map(q=>q.id);
+  practice.push(...ordered);
+ }
+ const other=exercises.filter(e=>e.stage!=="practice");
+ if(practice.length+other.length!==exercises.length)throw Error("Incomplete chapter groups");
+ exercises.splice(0,exercises.length,...practice,...other);
+}
 // Explicit family coverage: one practice and two distinct review questions per decision.
 // All supplied selections are IDs within that family, not the order of lesson cards.
-export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],selection:Record<string,number[]>={}):Bank{
+// Each transfer pair occupies the first practice slot and optionally the first review slot.
+export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q}>={}):Bank{
  const exercises:Exercise[]=[],supplements:Lesson["supplements"]=[];
  const practiceGroups=sections.map((title,i)=>({id:`part-${i+1}`,title,exerciseIds:[] as string[]}));
  for(const b of banks)for(const s of b.skills){
@@ -50,10 +85,15 @@ export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:st
    const e=b.exercises.find(e=>e.id===`${b.lesson.slug}-${s.id}-${key}-v1`)!;
    if(!e)throw Error("Missing selected item "+family+key);
    const id=`${slug}-${family}-${key}-v1`,stage=i<unique.length-2?"practice":"review";
-   exercises.push({...e,id,lesson:slug,family,repair:family,stage});
+   const variant=i===0?transfer[family]:i===unique.length-2?transfer[family]?.review:undefined;
+   exercises.push({...(variant?paperFields(s.title,variant):e),id,lesson:slug,family,repair:family,stage});
    if(stage==="practice")practiceGroups[sections.indexOf(b.lesson.section!)].exerciseIds.push(id);
   });
  }
+ for(const family of Object.keys(transfer)){
+  if(!supplements.some(s=>s.id===family))throw Error("Missing chapter transfer family "+family);
+ }
+ if(slug.startsWith("ma-")&&Object.keys(transfer).length)orderMathAPractice(practiceGroups,exercises,transfer);
  const first=banks[0],skills=first.skills.slice(0,2);
  for(const [i,s] of skills.entries()){
   const family=`${first.lesson.slug}-${s.id}`;

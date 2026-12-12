@@ -36,12 +36,12 @@ export type FormulaLesson={title:string; goal:string; check:string; steps:Formul
 export const formulaCorrespondence:Record<string,FormulaLesson>={
  "logarithm-base-change":{
   title:"真数と底の行き先",goal:m`$\log_a b$ を、別の底 $c$ を使って表します。`,
-  check:m`$a,c>0$、$a,c\ne1$、$b>0$ です。新しい底 $c$ は分子・分母で同じです。`,
+  check:m`$a,c>0$、$a,c\ne1$、$b>0$。`,
   steps:[
    {label:"元の式",text:m`$a$ は底、$b$ は真数です。`,formulas:[]},
-   {label:"真数を分子へ",text:m`元の真数 $b$ は、分子の対数の真数になります。`,formulas:[]},
-   {label:"底を分母へ",text:m`元の底 $a$ は、分母の対数の真数になります。`,formulas:[]},
-   {label:"新しい底をそろえる",text:m`分子と分母の底を、ともに $c$ にします。`,formulas:[]},
+   {label:"真数を分子へ",text:m`真数 $b$ を分子へ移します。`,formulas:[]},
+   {label:"底を分母へ",text:m`底 $a$ は、分母の真数になります。`,formulas:[]},
+   {label:"新しい底をそろえる",text:m`$p=\log_a b$ なら $a^p=b$。両辺の対数を底 $c$ でとると $p\log_c a=\log_c b$。$\log_c a$ で割ります。`,formulas:[]},
   ],
  },
  "logarithm-laws":{

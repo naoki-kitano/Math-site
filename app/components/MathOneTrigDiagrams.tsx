@@ -41,7 +41,7 @@ export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
  ],
  "m1-triangle-choice":[
   tri("既知の辺と対角を見つける",m`$A=30^\circ,B=60^\circ,a=2$。$a,A$ の組があるので正弦定理を使えます。`,2*Math.sqrt(3),4,30,[m`A\ (30^\circ)`,m`B\ (60^\circ)`,"C"],["2","b","4"]),
-  {title:"同じ条件から二つの三角形",description:m`$A=30^\circ,a=1,b=\sqrt2$。$B$ は横の半直線上の二点が候補です。$B=45^\circ$ または $135^\circ$ で、どちらも残る角は正です。`,points:[{x:0,y:0,label:m`A\ (30^\circ)`},{x:Math.sqrt(1.5),y:Math.sqrt(.5),label:"C"},{x:Math.sqrt(1.5)+Math.sqrt(.5),y:0,label:"B_1"},{x:Math.sqrt(1.5)-Math.sqrt(.5),y:0,label:"B_2"}],edges:[{from:0,to:1,label:m`\sqrt2`},{from:0,to:2},{from:1,to:2,label:"1",teal:true},{from:1,to:3,label:"1",dashed:true,teal:true}]},
+  {title:"同じ条件から二つの三角形",description:m`遠い $B_1$ では $45^\circ$、近い $B_2$ では $135^\circ$。どちらも $BC=1$ です。`,points:[{x:0,y:0,label:m`A\ (30^\circ)`,labelOffset:[-8,44]},{x:Math.sqrt(1.5),y:Math.sqrt(.5),label:"C"},{x:Math.sqrt(1.5)+Math.sqrt(.5),y:0,label:"B_1",labelOffset:[8,44]},{x:Math.sqrt(1.5)-Math.sqrt(.5),y:0,label:"B_2",labelOffset:[0,44]}],edges:[{from:0,to:1,label:m`\sqrt2`},{from:0,to:2},{from:1,to:2,label:"1",teal:true},{from:1,to:3,label:"1",dashed:true,teal:true}]},
  ],
  "m1-triangle-area":[
   tri("高さは辺と正弦の積",m`$AB=3,AC=4,A=60^\circ$。$C$ から直線 $AB$ への高さは $4\sin60^\circ$。`,4,3,60,[m`A\ (60^\circ)`,"B","C"],["","4","3"]),

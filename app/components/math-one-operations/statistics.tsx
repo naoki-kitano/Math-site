@@ -1,3 +1,4 @@
+import {coinSimulation} from "../../content/coin-simulation";
 import {
   amber,
   blue,
@@ -383,47 +384,29 @@ function groupPoints(t: number) {
   );
 }
 function tail(t: number) {
-  // Binomial probabilities for ten independent fair tosses, shown in units of one equiprobable ordered outcome.
-  const counts = [1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1],
-    base = 123;
+  const {counts}=coinSimulation, base=121, scale=.036;
   return (
     <>
-      <Segment a={[26, base]} b={[298, base]} color={line} />
-      <Segment a={[27, base]} b={[27, 40]} color={line} />
-      <Word p={[42, 22]}>並び方（通り）</Word>
-      {[100, 200].map((n) => <MathLabel key={n} p={[14, base - 0.35 * n]} tex={String(n)} width={28} />)}
-      {counts.map((v, i) => {
-        const x = 31 + i * 24,
-          h = v * 0.35;
-        return (
-          <g key={i}>
-            <rect
-              x={x}
-              y={base - h}
-              width="17"
-              height={h}
-              fill={i >= 9 ? amber : blue}
-              opacity={i >= 9 ? 1 : 1 - 0.65 * t}
-            />
-            {[0, 5, 9, 10].includes(i) && (
-              <MathLabel p={[x + 8, 140]} tex={String(i)} width={21} />
-            )}
-          </g>
-        );
+      <Segment a={[42,base]} b={[300,base]} color={line}/>
+      <Segment a={[42,base]} b={[42,29]} color={line}/>
+      <Word p={[55,13]}>試行の度数</Word>
+      {[1000,2000].map(n=><MathLabel key={n} p={[20,base-n*scale]} tex={String(n)} width={40}/>)}
+      {counts.map((v,i)=>{
+        const x=48+i*23, h=v*scale;
+        return <g key={i}>
+          <rect x={x} y={base-h} width="16" height={h}
+            fill={i>=9&&t>0?amber:blue} opacity={i>=9?1:1-.65*t}/>
+          {[0,5,8,9,10].includes(i)&&<MathLabel p={[x+8,136]} tex={String(i)} width={21}/>}
+        </g>;
       })}
-      <g opacity={t}>
-        <path
-          d="M244 125V102H291V125"
-          stroke={amber}
-          fill="none"
-          strokeWidth="2"
-        />
-        <Segment a={[267, 98]} b={[267, 61]} dash color={amber} />
-      </g>
-      <g opacity={t}>
-        <Word p={[267, 49]}>観測以上</Word>
-      </g>
-      <Word p={[117, 155]}>表の回数</Word>
+      {t>0&&<path d="M251 122V99H300V122" stroke={amber} fill="none" strokeWidth="1.6" opacity={t}/>}
+      {t>.5&&<>
+        {[9,10].map(i=><MathLabel key={i} p={[56+i*23,86]} tex={String(counts[i])} width={24} color={amber}/>)}
+        <MathLabel p={[260,36]} tex="99+11=110" width={108} color={amber}/>
+        <Segment a={[263,70]} b={[255,52]} color={amber} dash/>
+        <Segment a={[286,70]} b={[271,52]} color={amber} dash/>
+      </>}
+      <Word p={[145,155]}>表の回数</Word>
     </>
   );
 }
@@ -547,8 +530,8 @@ export const dataOperations = {
   "m1-hypothesis-thinking": scene(
     "観測した偏り以上の棒を集める",
     [
-      m`公平な硬貨を独立に $10$ 回投げると仮定します。棒の高さは、その回数だけ表が出る並び方の数です。`,
-      m`表が $9$ 回出たとき、表に偏る側で同じかそれ以上なのは $9,10$ 回です。二本の確率を合わせて仮定の下での珍しさを調べます。`,
+      m`公平な硬貨を独立に $10$ 回投げる実験を $10000$ 回まねた結果です。表が $9$ 回出たとき、表に偏る側を調べます。`,
+      m`観測した $9$ 回に、さらに多い $10$ 回も含めます。合わせて $110$ 試行で、全体の $\frac{110}{10000}=1.1\%$ です。`,
     ],
     tail,
   ),

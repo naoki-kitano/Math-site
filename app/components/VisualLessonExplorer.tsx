@@ -130,7 +130,9 @@ function Explorer({slug,onCompletionChange,onContinue,onBack,onProgressChange}:{
  </section>;
 }
 export default function VisualLessonExplorer({slug,onCompletionChange,onContinue,onBack,onProgressChange}:{slug:string;onCompletionChange?:(complete:boolean)=>void;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}){
- const continuation=["rational","m1-linear-inequalities","m1-interval-extrema","m1-quadratic-inequality"].includes(slug)?{onContinue,onBack,onProgressChange}:{};
+ // LessonView owns navigation. Forward the same action to every paced
+ // explanation, including newly added relations and the final diagram.
+ const continuation={onContinue,onBack,onProgressChange};
  if(Object.hasOwn(relationStarts,slug))return <RelationExplorer slug={slug} onCompletionChange={onCompletionChange} {...continuation}/>;
  if(slug==="mc-complex-rotation")return <ComplexRotationExplorer onContinue={onContinue} onBack={onBack} onProgressChange={onProgressChange}/>;
  return Object.hasOwn(visualLessons,slug)?<Explorer key={slug} slug={slug as VisualSlug} onCompletionChange={onCompletionChange} {...continuation}/>:null;

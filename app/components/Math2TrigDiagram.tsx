@@ -24,7 +24,8 @@ export function TrigPlot({xMin,xMax,yMin,yMax,curves,ticks,points=[],asymptotes=
   {points.map((p,i)=><circle key={i} cx={X(p.x)} cy={Y(p.y)} r="4" fill={p.open?'white':p.color??teal} stroke={p.color??teal} strokeWidth="2"/>)}
   <path d="M43 188H329" stroke={muted}/>
   {ticks.map(t=><g key={t.x}><path d={`M${X(t.x)} 188v5`} stroke={muted}/><Label x={X(t.x)} y={213} tex={t.tex} width={57}/></g>)}
-  <Label x={20} y={213} tex={xLabel} width={30}/><Label x={22} y={16} tex="y" width={30}/>
+  {secondAxis?<Label x={20} y={213} tex={xLabel} width={30}/>:<Label x={346} y={Y(0)+3} tex={xLabel} width={26}/>}
+  <Label x={22} y={16} tex="y" width={30}/>
   {secondAxis&&<><path d="M43 242H329" stroke={muted}/><Label x={20} y={264} tex={secondAxis.label} width={30}/>{ticks.map((t,i)=><g key={t.x}><path d={`M${X(t.x)} 238v8`} stroke={muted}/><Label x={X(t.x)} y={264} tex={secondAxis.values[i]} width={57}/></g>)}</>}
  </svg>;
 }
