@@ -1,18 +1,12 @@
 "use client";
 import CoordinateDiagram, {type CoordinateDiagramProps as Diagram} from "./CoordinateDiagram";
-import Math2TrigDiagram,{TrigTangentRegion} from "./Math2TrigDiagram";
+import Math2TrigDiagram from "./Math2TrigDiagram";
 import {MathText} from "./MathText";
 const pi=Math.PI,blue="#42648b";
 const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,number],tick:.5,circles:[{x:0,y:0,r:1,label:"単位円 $x^2+y^2=1$"}]};
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
-const figures:Record<string,Diagram[]>={
- "trig-inequalities":[
-  {title:"二点ではなく、その間の弧",description:"縦の座標が $\\frac{1}{2}$ 以上になる上側の弧を選びます。等号があるので両端も含みます。",...unit,
-   curves:[{label:"境界の高さ $y=\\frac{1}{2}$",value:()=>.5,dashed:true,color:blue}],arcs:[{x:0,y:0,r:1,from:pi/6,to:5*pi/6,label:"$\\frac{\\pi}{6}\\le\\theta\\le\\frac{5\\pi}{6}$",width:6}],points:[circlePoint(pi/6,"角の範囲の下端 $\\frac{\\pi}{6}$"),circlePoint(5*pi/6,"角の範囲の上端 $\\frac{5\\pi}{6}$")]},
-  {title:"傾きが一より大きい弧",description:"第一象限と第三象限で、縦を横で割った値が $1$ より大きくなります。縦軸上では正接が定義されません。",...unit,
-   curves:[{label:"境界の傾き $y=x$",value:x=>x,dashed:true,color:blue}],arcs:[{x:0,y:0,r:1,from:pi/4,to:pi/2,label:"$\\frac{\\pi}{4}<\\theta<\\frac{\\pi}{2}$",width:6},{x:0,y:0,r:1,from:5*pi/4,to:3*pi/2,label:"$\\frac{5\\pi}{4}<\\theta<\\frac{3\\pi}{2}$",width:6}],points:[pi/4,pi/2,5*pi/4,3*pi/2].map(a=>({...circlePoint(a,"白丸は含まない端点"),open:true}))}
- ],
+const figures:Record<string,(Diagram|null)[]>={
  "trig-addition":[
   {title:"知っている角を足す",description:"$\\frac{5\\pi}{12}=\\frac{\\pi}{4}+\\frac{\\pi}{6}$。四十五度の方向から、さらに三十度だけ回した点です。",...unit,
    segments:[{from:[0,0],to:[Math.SQRT1_2,Math.SQRT1_2],dashed:true},{from:[0,0],to:[Math.cos(5*pi/12),Math.sin(5*pi/12)]}],arcs:[{x:0,y:0,r:.5,from:pi/4,to:5*pi/12,label:"追加の角 $\\frac{\\pi}{6}$"}],points:[circlePoint(5*pi/12,"求める縦の座標 $\\sin (\\frac{5\\pi}{12})$")]},
@@ -35,8 +29,7 @@ const figures:Record<string,Diagram[]>={
    curves:[{label:"$y=\\sin x+\\cos x$",value:x=>Math.sin(x)+Math.cos(x),from:0,to:2*pi},{label:"$y=1$",value:()=>1,color:blue}],points:[{x:0,y:1,label:"解 $0$"},{x:pi/2,y:1,label:"解 $\\frac{\\pi}{2}$"},{x:2*pi,y:1,label:"$2\\pi$ は範囲外",open:true}]}
  ],
  "chapter-four-check":[
-  {title:"余弦は横の座標で判断する",description:"横の座標が $\\frac{1}{2}$ 以上の弧を選びます。角がゼロをまたぐので、指定範囲では二つの区間に分けて答えます。",...unit,
-   segments:[{from:[.5,-1.4],to:[.5,1.4],dashed:true,label:"境界 $x=\\frac{1}{2}$"}],arcs:[{x:0,y:0,r:1,from:0,to:pi/3,label:"$0\\le\\theta\\le\\frac{\\pi}{3}$",width:6},{x:0,y:0,r:1,from:5*pi/3,to:2*pi,label:"$\\frac{5\\pi}{3}\\le\\theta<2\\pi$",width:6}],points:[circlePoint(pi/3,"境界の角 $\\frac{\\pi}{3}$"),circlePoint(5*pi/3,"境界の角 $\\frac{5\\pi}{3}$"),{x:1,y:0,label:"角 $0$ は含む（$2\\pi$ は範囲外）"}]},
+  null,
   {title:"半角の余弦は負を選ぶ",description:"半角は第二象限です。平方根の正の値ではなく、左側の座標を答えます。",...unit,
    points:[{x:-1/3,y:2*Math.sqrt(2)/3,label:"半角の点 $(-\\frac{1}{3},\\frac{2\\sqrt{2}}{3})$"}],segments:[{from:[0,0],to:[-1/3,2*Math.sqrt(2)/3]},{from:[-1/3,0],to:[-1/3,2*Math.sqrt(2)/3],dashed:true},{from:[0,0],to:[-1/3,0],width:4,label:"横の座標 $\\cos (\\frac{\\theta}{2})=-\\frac{1}{3}$"}]}
  ]
@@ -44,6 +37,5 @@ const figures:Record<string,Diagram[]>={
 export {figures as trigFigures};
 export default function TrigDiagrams({slug,index}:{slug:string;index:number}){
  if(slug==="trig-synthesis"&&(index===1||index===2))return <figure className="panel math-figure"><h3>{index===1?"指定範囲と、対応する合成後の角":"交点の角を、元の角へ戻す"}</h3><p><MathText text={String.raw`$u=\theta+\frac\pi4$。上下の目盛は、同じ点の元の角 $\theta$ と合成後の角 $u$ です。`}/></p><Math2TrigDiagram kind={index===1?"m2-trig-synthesis-range":"m2-trig-synthesis-equation"} stage={0} reduce/></figure>;
- if(slug==="trig-inequalities"&&index===1)return <figure className="panel math-figure"><h3>枝ごとに、境界より上の部分を選ぶ</h3><p><MathText text={String.raw`曲線 $y=\tan\theta$ は枝ごとに増加します。直線 $y=1$ との交点を越えてから、次の漸近線の手前までが解です。`}/></p><TrigTangentRegion negative={false} inclusive={false}/></figure>;
  const figure=figures[slug]?.[index];return figure?<CoordinateDiagram {...figure}/>:null;
 }

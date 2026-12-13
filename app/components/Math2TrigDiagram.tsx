@@ -1,3 +1,4 @@
+import {BandPlot} from "./BandPicture";
 import {AngleExample} from "./AnglePicture";
 import {useId, type CSSProperties} from "react";
 import {Formula} from './MathText';
@@ -79,33 +80,6 @@ function RangePair({top,bottom,values,topOpen=[false,true],bottomOpen=topOpen,sh
   </g>;})}
  </svg>;
 }
-export function TrigTangentRegion({inclusive=true,negative=true,threshold=negative?-1:1,thresholdTex=negative?'-1':'1',limit=2*Math.PI}:{inclusive?:boolean;negative?:boolean;threshold?:number;thresholdTex?:string;limit?:number}){
- const pi=Math.PI,poles=[pi/2,3*pi/2].filter(x=>x<limit);
- const crossing=Math.atan(threshold)+(negative?pi:0),bounds=[crossing,crossing+pi].filter(x=>x>=0&&x<limit);
- const starts=negative?poles:bounds,ends=negative?[crossing,crossing+pi]:[pi/2,3*pi/2];
- const split=[0,...poles,limit];
- const ticks=limit===pi?[{x:0,tex:'0'},{x:pi/4,tex:m`\frac\pi4`},{x:pi/2,tex:m`\frac\pi2`},{x:3*pi/4,tex:m`\frac{3\pi}4`},{x:pi,tex:m`\pi`}]:[{x:0,tex:'0'},{x:pi/2,tex:m`\frac\pi2`},{x:pi,tex:m`\pi`},{x:3*pi/2,tex:m`\frac{3\pi}2`},{x:2*pi,tex:m`2\pi`}];
- return <div>
-  <TrigPlot xMin={0} xMax={limit} yMin={-3} yMax={3} xLabel={m`\theta`} description="正接の枝と境界の水平線。条件を満たす部分を青緑で示し、漸近線上には有限の点を置いていない。"
-   ticks={ticks} asymptotes={poles} level={threshold}
-   curves={[...split.slice(0,-1).map((a,i)=>({value:Math.tan,from:a+(i?0.0001:0),to:split[i+1]-.0001,color:muted})),...starts.map((a,i)=>({value:Math.tan,from:a+.0001,to:Math.min(ends[i],limit)-.0001,color:teal,width:4}))]}
-   points={bounds.map(x=>({x,y:threshold,open:!inclusive}))}/>
-  <Formula tex={m`\tan\theta${negative?(inclusive?m`\le`:'<'):(inclusive?m`\ge`:'>')}${thresholdTex}`} display/>
- </div>;
-}
-function WrapCircle({stage}:{stage:number}){
- const p=Math.PI,X=(t:number)=>180+88*Math.cos(t),Y=(t:number)=>112-88*Math.sin(t);
- const arc=(a:number,b:number)=>Array.from({length:81},(_,i)=>{const t=a+(b-a)*i/80;return `${i?'L':'M'}${stable(X(t))} ${stable(Y(t))}`;}).join(' ');
- return <svg viewBox="0 0 360 330" role="img" aria-label="余弦が二分の一より大きい右側の弧と、ゼロから二πまでの角の数直線。ゼロは含み、二πは含まない。" style={{display:'block',width:'100%',maxWidth:500,margin:'12px auto'}}>
-  <circle cx="180" cy="112" r="88" stroke={muted} fill="none"/><path d="M75 112H288 M180 12V214" stroke={muted}/>
-  <path d="M224 20V205" stroke={ochre} strokeDasharray="4 4"/>
-  {stage>0&&<path d={arc(-p/3,p/3)} fill="none" stroke={teal} strokeWidth="5"/>}
-  {[p/3,5*p/3].map(t=><circle key={t} cx={stable(X(t))} cy={stable(Y(t))} r="4" fill="white" stroke={teal} strokeWidth="2"/>)}
-  <Label x={249} y={27} tex={m`\frac\pi3`}/><Label x={251} y={200} tex={m`\frac{5\pi}3`}/><Label x={303} y={113} tex="0" width={30}/><Label x={208} y={227} tex={m`x=\frac12`} width={110}/>
-  {stage>0&&<><path d="M43 270H326" stroke={muted}/><path d="M43 270H90.167 M278.833 270H326" stroke={teal} strokeWidth="5"/>
-   {[{x:43,t:'0',open:false},{x:90.167,t:m`\frac\pi3`,open:true},{x:278.833,t:m`\frac{5\pi}3`,open:true},{x:326,t:m`2\pi`,open:true}].map(v=><g key={v.x}><circle cx={v.x} cy="270" r="4" fill={v.open?'white':teal} stroke={teal} strokeWidth="2"/><Label x={v.x} y={302} tex={v.t} width={54}/></g>)}<Label x={18} y={270} tex={m`\theta`} width={30}/></>}
- </svg>;
-}
 function Addition({stage,reduce}:{stage:number;reduce:boolean}){
  const O={x:48,y:228},r=178,a=Math.PI/4,b=Math.PI/6,c=Math.cos(a),s=Math.sin(a),H={x:O.x+r*c*Math.cos(b),y:O.y-r*c*Math.sin(b)},P={x:O.x+r*Math.cos(a+b),y:O.y-r*Math.sin(a+b)};
  return <svg viewBox="0 0 360 280" role="img" aria-label={stage===0?'元の角が四分のπの直角三角形。横の移動が青緑、縦の移動が黄土色。':'同じ三角形を六分のπだけ反時計回りに回した図。二つの移動の縦成分を足したものが、回転後の点の高さ。'} style={{display:'block',width:'100%',maxWidth:520,margin:'12px auto'}}>
@@ -151,13 +125,13 @@ export default function Math2TrigDiagram({kind,stage,reduce}:{kind:string;stage:
  const pi=Math.PI;
  if(kind==='m2-trig-radian')return <AngleExample stage={stage} reduce={reduce}/>;
  if(kind==='m2-trig-double-range')return <RangePair top="u" bottom={m`\theta`} values={[{top:'0',bottom:'0'},{top:m`\pi`,bottom:m`\frac\pi2`},{top:m`2\pi`,bottom:m`\pi`},{top:m`3\pi`,bottom:m`\frac{3\pi}2`},{top:m`4\pi`,bottom:m`2\pi`}]} showPoints={stage>0}/>;
- if(kind==='m2-trig-wrap')return <WrapCircle stage={stage}/>;
+ if(kind==='m2-trig-wrap')return <BandPlot key={stage} task={{fn:"cos",at:60,op:"gt"}} reduced={reduce} boundaries={stage===0}/>;
  if(kind==='m2-trig-addition')return <Addition stage={stage} reduce={reduce}/>;
  if(kind==='m2-trig-half-range')return <RangePair top={m`\theta`} bottom={m`\frac\theta2`} values={[{top:m`\pi`,bottom:m`\frac\pi2`},{top:m`2\pi`,bottom:m`\pi`}]} topOpen={[true,true]}/>;
  if(kind==='m2-trig-half-sign')return <HalfCircle/>;
  if(kind==='m2-trig-addition-factors')return <AdditionFactors stage={stage}/>;
  if(kind==='m2-trig-coefficients')return <Coefficients stage={stage}/>;
- if(kind==='m2-trig-tangent')return <TrigTangentRegion/>;
+ if(kind==='m2-trig-tangent')return <BandPlot task={{fn:"tan",at:135,op:"le",half:true}} reduced={reduce}/>;
  if(kind==='m2-trig-shift')return <SineShift direction={1} shown={stage>0} animate={!reduce}/>;
  if(kind==='m2-trig-synthesis-range')return <TrigPlot xMin={0} xMax={pi/2} yMin={0} yMax={1.7} yTicks={[{y:1,tex:'1'},{y:Math.SQRT2,tex:m`\sqrt2`}]} xLabel={m`\theta`} description="正弦と余弦の和の指定範囲。元の角θと合成した角uの目盛を上下に対応させる。" ticks={[{x:0,tex:'0'},{x:pi/4,tex:m`\frac\pi4`},{x:pi/2,tex:m`\frac\pi2`}]} curves={[{value:x=>Math.sin(x)+Math.cos(x)}]} points={[{x:0,y:1},{x:pi/4,y:Math.SQRT2},{x:pi/2,y:1}]} secondAxis={{label:'u',values:[m`\frac\pi4`,m`\frac\pi2`,m`\frac{3\pi}4`]}}/>;
  if(kind==='m2-trig-synthesis-equation')return <TrigPlot xMin={0} xMax={2*pi} yMin={-1.7} yMax={1.7} xLabel={m`\theta`} description="正弦と余弦の和が1になる二つの角。右端二πは含まない。下に合成した角uを対応させる。" ticks={[{x:0,tex:'0'},{x:pi/2,tex:m`\frac\pi2`},{x:pi,tex:m`\pi`},{x:3*pi/2,tex:m`\frac{3\pi}2`},{x:2*pi,tex:m`2\pi`}]} curves={[{value:x=>Math.sin(x)+Math.cos(x)}]} level={1} points={[{x:0,y:1},{x:pi/2,y:1},{x:2*pi,y:1,open:true}]} secondAxis={{label:'u',values:[m`\frac\pi4`,m`\frac{3\pi}4`,m`\frac{5\pi}4`,m`\frac{7\pi}4`,m`\frac{9\pi}4`]}}/>;

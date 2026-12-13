@@ -367,3 +367,67 @@ test('solution diagrams stay with their own decision in both practice and the fu
     assert.equal(full.match(/data-time="1"/g)?.length,2,q.id);
   }
 });
+test('an arc can cross zero while the written interval cannot cross its excluded upper end',async()=>{
+  const {bandData,bandSpan,bandAngle}=await loadContent('../lib/trig-band');
+  const all=cases("band");
+  assert.equal(all.length,24);
+  for(const q of all){
+    const exercise=task(q,"band");
+    const {fn,op,at,twice}=exercise;
+    const {points,spans,singles,roots,poles,end}=bandData(exercise);
+    assert.equal(end,exercise.half?180:360);
+    assert.deepEqual(singles,[]);
+    assert.equal(points[0].a,0);
+    assert.equal(points.at(-1).a,end);
+    assert.equal(points.at(-1).included,false);
+    const f=d=>Math[fn](d*Math.PI/180),k=f(at);
+    if(twice)assert.match(q.prompt,/2\\(?:sin|cos)/);
+    for(const d of poles)assert.equal(fn==='tan'&&d%180===90,true);
+    for(const d of roots)near(f(d),k);
+    const steps=q.steps.map(s=>s.text+(s.tex||"")).join("");
+    if(!spans.length){
+      assert.equal(k===1&&op==="gt"||k===-1&&op==="lt",true);
+      assert.ok(steps.includes("解はありません"));
+    }
+    for(const s of spans){
+      assert.ok(s.lo<s.hi&&s.lo>=0&&s.hi<=end);
+      assert.ok(steps.includes(bandSpan(s)),q.id??q.title);
+    }
+    for(let i=0;i<=4*end;i++){
+      const d=i/4;
+      const v=f(d)-k;
+      const yes=d!==end&&(fn!=="tan"||d%180!==90)&&
+        (Math.abs(v)<1e-10?op.endsWith('e'):op.startsWith('g')?v>0:v<0);
+      const hit=spans.filter(s=>(d>s.lo||d===s.lo&&s.left)&&(d<s.hi||d===s.hi&&s.right));
+      assert.equal(hit.length,Number(yes),(q.id??q.title)+" / "+d);
+      if(points.some(p=>p.a===d))assert.equal(points.find(p=>p.a===d).included,yes);
+    }
+    const progress=Array.from({length:251},(_,i)=>bandAngle(points,i/250));
+    assert.equal(progress.at(-1),end);
+    assert.ok(progress.every((v,i)=>v>=0&&v<=end&&(!i||progress[i-1]<=v)));
+    for(const p of points)assert.ok(progress.includes(p.a));
+  }
+  assert.deepEqual(bandData({fn:"cos",op:"gt",at:60}).spans,[
+    {lo:0,hi:60,left:true,right:false},{lo:300,hi:360,left:false,right:false}
+  ]);
+  assert.deepEqual(bandData({fn:"cos",op:"ge",at:0}).singles,[0]);
+  assert.deepEqual(bandData({fn:"sin",op:"ge",at:270}).spans,[{lo:0,hi:360,left:true,right:false}]);
+  assert.throws(()=>bandData({fn:"tan",op:"lt",at:90}));
+});
+test('a branch, a pole, a sign and an unattainable height are not interchangeable review tasks',async()=>{
+  const {reviewAlternateFor}=await loadContent('../lib/progress');
+  const classify=q=>{
+    const a=task(q,"band"),level=Math[a.fn](a.at*Math.PI/180);
+    const sign=Math.abs(level)<1e-9;
+    return a.fn==="tan"?["slope",!!a.half,sign]:[
+      "coordinate",!!a.twice,sign,Math.abs(level)===1,
+      !sign&&Math.abs(level)<1&&(a.op.startsWith("g")?(a.fn==="cos"?1:0)>level:(a.fn==="cos"?1:0)<level),
+    ];
+  };
+  for(const q of questionBank.filter(q=>!q.pairedReviewOf&&task(q,"band"))){
+    const other=reviewAlternateFor(q.id);
+    assert.ok(task(other,"band"));
+    assert.deepEqual(classify(other),classify(q),q.id);
+    assert.notEqual(other.prompt,q.prompt);
+  }
+});

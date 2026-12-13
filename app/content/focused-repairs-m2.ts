@@ -612,6 +612,21 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`単位円で正弦が $0$ なら左右の端、余弦が $0$ なら上下の端です。いずれも一つ目の角を $u$ とすれば、半回転ずつ進み、戻る角をすべて含めて $u+k\pi$（$k$ は整数）と書けます。`,
   },
   {
+    ids: ["trig-inequalities-ready-sine-sign-v1"],
+    title: "符号で半円を選ぶ",
+    text: m`正弦は単位円の点の縦の座標、余弦は横の座標です。符号から上下か左右の半円を選び、等号がなければ座標が $0$ の端は除きます。`,
+  },
+  {
+    ids: ["trig-inequalities-practice-value-range-v1"],
+    title: "半径と座標の限界",
+    text: m`半径 $1$ の円では、どの点も原点から横にも縦にも $1$ より遠くへは行けません。端にちょうど届く場合を含むかは、不等号で決まります。`,
+  },
+  {
+    ids: ["trig-inequalities-ready-tangent-sign-v1", "trig-inequalities-practice-tangent-nonnegative-v1"],
+    title: "傾きの符号",
+    text: m`正接は原点から単位円の点への傾きです。右上がりなら正、右下がりなら負、水平なら $0$。垂直なときは定義されません。半回転ごとに同じ傾きになります。`,
+  },
+  {
     ids: [
       "trig-addition-practice-sine-difference-v1", "trig-addition-practice-degree-v1",
     ],

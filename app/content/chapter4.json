@@ -355,68 +355,48 @@
       "slug": "trig-inequalities",
       "title": "三角不等式",
       "chapter": "三角関数",
-      "description": "境界の点を見つけ、座標が条件を満たす側の弧を読みます。",
+      "description": "条件を満たす弧やグラフを、角の区間に読み替えます。",
       "basicsTitle": "境界を求め、間の値と端点を確かめる",
       "introduction": [
         "三角不等式の解は角の区間です。$\\sin \\theta>\\frac{1}{2}$ なら、単位円の縦座標が $\\frac{1}{2}$ より上にある弧に注目します。境界の二点だけを答えるのではありません。",
         "まず等号にした方程式で境界を求め、その間のどちら側が条件を満たすかを座標やグラフで判断します。等号から求めた境界点は、不等号に等号がある場合に含めます。指定範囲の端点は、元の不等式を満たすかも確認します。",
         "正接のグラフは漸近線で区切られます。正弦と余弦の比として扱っても、符号の変わる余弦をそのまま両辺に掛けてはいけません。未定義点を除き、各区間で増加することを使います。"
       ],
-      "rule": "指定範囲を書く → 等号で境界を求める → 条件を満たす弧やグラフの部分を選ぶ → 境界の包含と未定義点を確認する。$\\sin\\theta,\\cos\\theta$ の値は必ず $-1$ 以上 $1$ 以下です。",
+      "rule": "座標がとれる値を確かめます。等号になる角と定義されない角で区切り、元の条件を満たす区間と端だけを残します。",
       "examples": [
         {
-          "title": "境界より上の弧を選ぶ",
-          "prompt": "$0\\le\\theta<2\\pi$ で $\\sin \\theta\\ge\\frac{1}{2}$ を解きなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "縦が $\\frac{1}{2}$ 以上の上側の弧を探します。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "境界は $\\theta=\\frac{\\pi}{6},\\frac{5\\pi}{6}$。その間では円の点が横線以上にあります。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\frac{\\pi}{6}\\le\\theta\\le\\frac{5\\pi}{6}$。 等号があるので両境界を含めます。"
-            }
-          ]
+          "title": "境界を含む弧",
+          "band": {
+            "fn": "sin",
+            "at": 30,
+            "op": "ge"
+          }
         },
         {
-          "title": "正接の定義される区間ごとに選ぶ",
-          "prompt": "$0\\le\\theta<2\\pi$ で $\\tan\\theta>1$ を解きなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "未定義点 $\\frac{\\pi}{2},\\frac{3\\pi}{2}$ で区切り、各区間でグラフが右上がりであることを使います。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "等号は $\\frac{\\pi}{4},\\frac{5\\pi}{4}$。そこから右へ進み、次の漸近線までが $1$ より大きい部分です。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\frac{\\pi}{4}<\\theta<\\frac{\\pi}{2}$ または $\\frac{5\\pi}{4}<\\theta<\\frac{3\\pi}{2}$。 等号の点も未定義点も含みません。"
-            }
-          ]
+          "title": "漸近線で区切る",
+          "band": {
+            "fn": "tan",
+            "at": 45,
+            "op": "gt"
+          }
         }
       ],
       "supplements": [
         {
           "id": "sine-cosine-region",
-          "title": "点の集合を角の区間にする",
-          "text": "$\\cos\\theta<0$ は単位円の左半分です。$0\\le\\theta<2\\pi$ では上端から下端までですが、横がゼロの端は含みません。",
-          "tex": "\\frac\\pi2<\\theta<\\frac{3\\pi}2",
-          "check": "$0\\le\\theta<2\\pi$ で $\\sin\\theta\\ge0$ の解は？",
-          "answer": "$0\\le\\theta\\le\\pi$。$2\\pi$ は指定範囲に含みません。"
+          "title": "境界の前後を比べる",
+          "text": "単位円では正弦は縦、余弦は横の座標です。等号になる点で区切り、例えば高さが正なら上半分を選びます。端は不等号と指定範囲の両方で判断します。",
+          "tex": "\\sin\\theta=y,\\quad\\cos\\theta=x",
+          "check": "$0\\le\\theta<2\\pi$ で $\\cos\\theta\\ge0$ の解は？",
+          "answer": "円の右半分で横の座標が $0$ 以上です。右端をまたぐので、$0\\le\\theta\\le\\frac\\pi2$ または $\\frac{3\\pi}2\\le\\theta<2\\pi$ です。"
         },
         {
           "id": "tangent-region",
-          "title": "漸近線は等号でも含めない",
-          "text": "$\\tan\\theta\\ge0$ でも、$\\theta=\\frac{\\pi}{2}$ は値自体がないため含みません。ゼロとなる角は含めます。",
-          "tex": "\\tan0=0,\\qquad \\cos\\frac\\pi2=0",
-          "check": "$0\\le\\theta<\\pi$ で $\\tan\\theta\\ge0$ の解は？",
-          "answer": "$\\theta=0$ で $0$、第一象限で正、第二象限で負。$\\frac{\\pi}{2}$ では定義されないので、$0\\le\\theta<\\frac{\\pi}{2}$ です。"
+          "title": "枝の切れ目は含めない",
+          "text": "正接は余弦が $0$ の角で定義されません。そこを除くと各枝で増加するので、同じ枝で境界より右なら値が大きく、左なら小さくなります。",
+          "tex": "\\tan\\theta=\\dfrac{\\sin\\theta}{\\cos\\theta}",
+          "check": "$-\\frac\\pi2<\\theta<\\frac\\pi2$ で $\\tan\\theta\\le1$ の解は？",
+          "answer": "$\\tan\\frac\\pi4=1$。交点とその左を選び、左の漸近線は除くので、$-\\frac\\pi2<\\theta\\le\\frac\\pi4$ です。"
         }
       ]
     },
@@ -679,22 +659,13 @@
       "rule": "値を求めるのか、角を求めるのか、角の区間を求めるのかを区別します。計算後は元の条件と範囲を確かめます。",
       "examples": [
         {
-          "title": "境界と端点を確かめる",
-          "prompt": "$0\\le\\theta<2\\pi$ で $2\\cos\\theta\\ge1$ を解きなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "正の数二で割り、横座標が $\\frac{1}{2}$ 以上の弧を選びます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\cos \\theta\\ge\\frac{1}{2}$、境界は $\\frac{\\pi}{3},\\frac{5\\pi}{3}$。右側の弧は範囲の両端に分かれます。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$0\\le\\theta\\le\\frac{\\pi}{3}$ または $\\frac{5\\pi}{3}\\le\\theta<2\\pi$。 不等式の境界は含みますが、指定範囲の上端は含みません。"
-            }
-          ]
+          "title": "両端に分かれる弧",
+          "band": {
+            "fn": "cos",
+            "at": 60,
+            "op": "ge",
+            "twice": true
+          }
         },
         {
           "title": "半角の符号を選ぶ",
@@ -814,19 +785,19 @@
         },
         {
           "id": "check-sine-cosine-region",
-          "title": "点の集合を角の区間にする",
-          "text": "$\\cos\\theta<0$ は単位円の左半分です。$0\\le\\theta<2\\pi$ では上端から下端までですが、横がゼロの端は含みません。",
-          "tex": "\\frac\\pi2<\\theta<\\frac{3\\pi}2",
-          "check": "$0\\le\\theta<2\\pi$ で $\\sin\\theta\\ge0$ の解は？",
-          "answer": "$0\\le\\theta\\le\\pi$。$2\\pi$ は指定範囲に含みません。"
+          "title": "境界の前後を比べる",
+          "text": "係数が正なら、不等号の向きを変えずに両辺をその係数で割れます。単位円では正弦は縦、余弦は横の座標です。等号になる点で区切り、例えば高さが正なら上半分を選びます。端は不等号と指定範囲の両方で判断します。",
+          "tex": "\\sin\\theta=y,\\quad\\cos\\theta=x",
+          "check": "$0\\le\\theta<2\\pi$ で $\\cos\\theta\\ge0$ の解は？",
+          "answer": "円の右半分で横の座標が $0$ 以上です。右端をまたぐので、$0\\le\\theta\\le\\frac\\pi2$ または $\\frac{3\\pi}2\\le\\theta<2\\pi$ です。"
         },
         {
           "id": "check-tangent-region",
-          "title": "漸近線は等号でも含めない",
-          "text": "$\\tan\\theta\\ge0$ でも、$\\theta=\\frac{\\pi}{2}$ は値自体がないため含みません。ゼロとなる角は含めます。",
-          "tex": "\\tan0=0,\\qquad \\cos\\frac\\pi2=0",
-          "check": "$0\\le\\theta<\\pi$ で $\\tan\\theta\\ge0$ の解は？",
-          "answer": "$\\theta=0$ で $0$、第一象限で正、第二象限で負。$\\frac{\\pi}{2}$ では定義されないので、$0\\le\\theta<\\frac{\\pi}{2}$ です。"
+          "title": "枝の切れ目は含めない",
+          "text": "正接は余弦が $0$ の角で定義されません。そこを除くと各枝で増加するので、同じ枝で境界より右なら値が大きく、左なら小さくなります。",
+          "tex": "\\tan\\theta=\\dfrac{\\sin\\theta}{\\cos\\theta}",
+          "check": "$-\\frac\\pi2<\\theta<\\frac\\pi2$ で $\\tan\\theta\\le1$ の解は？",
+          "answer": "$\\tan\\frac\\pi4=1$。交点とその左を選び、左の漸近線は除くので、$-\\frac\\pi2<\\theta\\le\\frac\\pi4$ です。"
         },
         {
           "id": "check-sin-cos-addition",
@@ -1936,339 +1907,149 @@
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin\\theta>0$ を解きなさい。",
-      "answer": "$0<\\theta<\\pi$。",
-      "hints": [
-        "円の上半分のうち横軸上を除きます。",
-        "上半分は $0$ から $\\pi$、端では正弦がゼロです。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "円の上半分のうち横軸上を除きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "上半分は $0$ から $\\pi$、端では正弦がゼロです。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$0<\\theta<\\pi$。"
-        }
-      ],
       "id": "trig-inequalities-ready-sine-sign-v1",
       "lesson": "trig-inequalities",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "sine-cosine-region"
+      "repair": "sine-cosine-region",
+      "band": {
+        "fn": "sin",
+        "at": 0,
+        "op": "gt"
+      }
     },
     {
       "family": "tangent-region",
-      "prompt": "$0\\le\\theta<\\pi$ で $\\tan\\theta<0$ を解きなさい。",
-      "answer": "$\\frac{\\pi}{2}<\\theta<\\pi$。",
-      "hints": [
-        "第二象限では縦が正、横が負です。",
-        "$\\frac{\\pi}{2}$ は未定義、$\\theta=0$ ではゼロです。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第二象限では縦が正、横が負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\pi}{2}$ は未定義、$\\theta=0$ ではゼロです。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{2}<\\theta<\\pi$。"
-        }
-      ],
       "id": "trig-inequalities-ready-tangent-sign-v1",
       "lesson": "trig-inequalities",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "tangent-region"
+      "repair": "tangent-region",
+      "band": {
+        "fn": "tan",
+        "at": 0,
+        "op": "lt",
+        "half": true
+      }
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\cos \\theta\\le-\\frac{1}{2}$ を解きなさい。まず境界を求めましょう。",
-      "answer": "$\\frac{2\\pi}{3}\\le\\theta\\le\\frac{4\\pi}{3}$。",
-      "hints": [
-        "横が $-\\frac{1}{2}$ 以下の左側の弧です。",
-        "等号は $\\frac{2\\pi}{3},\\frac{4\\pi}{3}$。その間の左側の弧を選びます。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "横が $-\\frac{1}{2}$ 以下の左側の弧です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "等号は $\\frac{2\\pi}{3},\\frac{4\\pi}{3}$。その間の左側の弧を選びます。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{2\\pi}{3}\\le\\theta\\le\\frac{4\\pi}{3}$。"
-        }
-      ],
       "id": "trig-inequalities-guided-cosine-v1",
       "lesson": "trig-inequalities",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "sine-cosine-region"
+      "repair": "sine-cosine-region",
+      "band": {
+        "fn": "cos",
+        "at": 120,
+        "op": "le"
+      }
     },
     {
       "family": "tangent-region",
-      "prompt": "$0\\le\\theta<\\pi$ で $\\tan\\theta\\ge1$ を解きなさい。漸近線で区切りましょう。",
-      "answer": "$\\frac{\\pi}{4}\\le\\theta<\\frac{\\pi}{2}$。",
-      "hints": [
-        "等号は $\\frac{\\pi}{4}$、次の漸近線は $\\frac{\\pi}{2}$ です。",
-        "第一象限にあるグラフの部分で $\\frac{\\pi}{4}$ 以後を選びます。第二象限では負です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "等号は $\\frac{\\pi}{4}$、次の漸近線は $\\frac{\\pi}{2}$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "第一象限にあるグラフの部分で $\\frac{\\pi}{4}$ 以後を選びます。第二象限では負です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{4}\\le\\theta<\\frac{\\pi}{2}$。"
-        }
-      ],
       "id": "trig-inequalities-guided-tangent-v1",
       "lesson": "trig-inequalities",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "tangent-region"
+      "repair": "tangent-region",
+      "band": {
+        "fn": "tan",
+        "at": 45,
+        "op": "ge",
+        "half": true
+      }
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin \\theta<-\\frac{1}{2}$ を解きなさい。",
-      "answer": "$\\frac{7\\pi}{6}<\\theta<\\frac{11\\pi}{6}$。",
-      "hints": [
-        "縦が $-\\frac{1}{2}$ より下の弧です。",
-        "境界 $\\frac{7\\pi}{6},\\frac{11\\pi}{6}$ の間で、等号の点を除きます。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "縦が $-\\frac{1}{2}$ より下の弧です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "境界 $\\frac{7\\pi}{6},\\frac{11\\pi}{6}$ の間で、等号の点を除きます。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{7\\pi}{6}<\\theta<\\frac{11\\pi}{6}$。"
-        }
-      ],
       "id": "trig-inequalities-practice-sine-negative-v1",
       "lesson": "trig-inequalities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "sine-cosine-region"
+      "repair": "sine-cosine-region",
+      "band": {
+        "fn": "sin",
+        "at": 210,
+        "op": "lt"
+      }
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\cos \\theta>\\frac{1}{2}$ を解きなさい。",
-      "answer": "$0\\le\\theta<\\frac{\\pi}{3}$ または $\\frac{5\\pi}{3}<\\theta<2\\pi$。",
-      "hints": [
-        "右側の弧は指定範囲の始めと終わりに分かれます。",
-        "境界は $\\frac{\\pi}{3},\\frac{5\\pi}{3}$。$\\theta=0$ で値は $1$ です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "右側の弧は指定範囲の始めと終わりに分かれます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "境界は $\\frac{\\pi}{3},\\frac{5\\pi}{3}$。$\\theta=0$ で値は $1$ です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$0\\le\\theta<\\frac{\\pi}{3}$ または $\\frac{5\\pi}{3}<\\theta<2\\pi$。"
-        }
-      ],
       "id": "trig-inequalities-practice-cosine-positive-v1",
       "lesson": "trig-inequalities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "sine-cosine-region"
+      "repair": "sine-cosine-region",
+      "band": {
+        "fn": "cos",
+        "at": 30,
+        "op": "gt"
+      }
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin \\theta\\le\\frac{\\sqrt{2}}{2}$ を解きなさい。",
-      "answer": "$0\\le\\theta\\le\\frac{\\pi}{4}$ または $\\frac{3\\pi}{4}\\le\\theta<2\\pi$。",
-      "hints": [
-        "上の山のうち境界より高い部分を除きます。",
-        "等号は $\\frac{\\pi}{4},\\frac{3\\pi}{4}$。その間だけが $\\frac{\\sqrt{2}}{2}$ より大きくなります。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "上の山のうち境界より高い部分を除きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "等号は $\\frac{\\pi}{4},\\frac{3\\pi}{4}$。その間だけが $\\frac{\\sqrt{2}}{2}$ より大きくなります。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$0\\le\\theta\\le\\frac{\\pi}{4}$ または $\\frac{3\\pi}{4}\\le\\theta<2\\pi$。"
-        }
-      ],
       "id": "trig-inequalities-practice-sine-low-v1",
       "lesson": "trig-inequalities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "sine-cosine-region"
+      "repair": "sine-cosine-region",
+      "band": {
+        "fn": "sin",
+        "at": 45,
+        "op": "le"
+      }
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\cos\\theta>1$ を解きなさい。",
-      "answer": "解なし。",
-      "hints": [
-        "余弦の最大値を確かめます。",
-        "$-1\\le\\cos\\theta\\le1$ なので $1$ を超えません。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余弦の最大値を確かめます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$-1\\le\\cos\\theta\\le1$ なので $1$ を超えません。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "解なし。"
-        }
-      ],
       "id": "trig-inequalities-practice-value-range-v1",
       "lesson": "trig-inequalities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "sine-cosine-region"
+      "repair": "sine-cosine-region",
+      "band": {
+        "fn": "cos",
+        "at": 0,
+        "op": "gt"
+      }
     },
     {
       "family": "tangent-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\tan\\theta\\ge0$ を解きなさい。",
-      "answer": "$0\\le\\theta<\\frac{\\pi}{2}$ または $\\pi\\le\\theta<\\frac{3\\pi}{2}$。",
-      "hints": [
-        "正接が正の第一・第三象限に、ゼロの点を加えます。",
-        "ゼロは $0,\\pi$。$\\frac{\\pi}{2},\\frac{3\\pi}{2}$ は未定義です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正接が正の第一・第三象限に、ゼロの点を加えます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "ゼロは $0,\\pi$。$\\frac{\\pi}{2},\\frac{3\\pi}{2}$ は未定義です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$0\\le\\theta<\\frac{\\pi}{2}$ または $\\pi\\le\\theta<\\frac{3\\pi}{2}$。"
-        }
-      ],
       "id": "trig-inequalities-practice-tangent-nonnegative-v1",
       "lesson": "trig-inequalities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "tangent-region"
+      "repair": "tangent-region",
+      "band": {
+        "fn": "tan",
+        "at": 0,
+        "op": "ge"
+      }
     },
     {
       "family": "tangent-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\tan\\theta<-1$ を解きなさい。",
-      "answer": "$\\frac{\\pi}{2}<\\theta<\\frac{3\\pi}{4}$ または $\\frac{3\\pi}{2}<\\theta<\\frac{7\\pi}{4}$。",
-      "hints": [
-        "グラフが横軸より下にある各区間で、等号の角より左側を選びます。",
-        "境界は $\\frac{3\\pi}{4},\\frac{7\\pi}{4}$。それぞれ前の漸近線から境界までです。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "グラフが横軸より下にある各区間で、等号の角より左側を選びます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "境界は $\\frac{3\\pi}{4},\\frac{7\\pi}{4}$。それぞれ前の漸近線から境界までです。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{2}<\\theta<\\frac{3\\pi}{4}$ または $\\frac{3\\pi}{2}<\\theta<\\frac{7\\pi}{4}$。"
-        }
-      ],
       "id": "trig-inequalities-practice-tangent-negative-v1",
       "lesson": "trig-inequalities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "tangent-region"
+      "repair": "tangent-region",
+      "band": {
+        "fn": "tan",
+        "at": 135,
+        "op": "lt"
+      }
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\cos \\theta\\ge\\frac{\\sqrt{2}}{2}$ を解きなさい。",
-      "answer": "$0\\le\\theta\\le\\frac{\\pi}{4}$ または $\\frac{7\\pi}{4}\\le\\theta<2\\pi$。",
-      "hints": [
-        "横が $\\frac{\\sqrt{2}}{2}$ 以上の右側の弧です。",
-        "等号は $\\frac{\\pi}{4},\\frac{7\\pi}{4}$、始点 $0$ は含め、終点 $2\\pi$ は除きます。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "横が $\\frac{\\sqrt{2}}{2}$ 以上の右側の弧です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "等号は $\\frac{\\pi}{4},\\frac{7\\pi}{4}$、始点 $0$ は含め、終点 $2\\pi$ は除きます。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$0\\le\\theta\\le\\frac{\\pi}{4}$ または $\\frac{7\\pi}{4}\\le\\theta<2\\pi$。"
-        }
-      ],
       "id": "trig-inequalities-review-cosine-v1",
       "lesson": "trig-inequalities",
       "stage": "review",
-      "kind": "paper",
-      "repair": "sine-cosine-region"
+      "repair": "sine-cosine-region",
+      "band": {
+        "fn": "cos",
+        "at": 45,
+        "op": "ge"
+      }
     },
     {
       "family": "tangent-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\tan\\theta\\le-\\sqrt3$ を解きなさい。",
-      "answer": "$\\frac{\\pi}{2}<\\theta\\le\\frac{2\\pi}{3}$ または $\\frac{3\\pi}{2}<\\theta\\le\\frac{5\\pi}{3}$。",
-      "hints": [
-        "グラフが横軸より下の区間で等号までを選び、漸近線を除きます。",
-        "等号は $\\frac{2\\pi}{3},\\frac{5\\pi}{3}$。それぞれの区間の左端は $\\frac{\\pi}{2},\\frac{3\\pi}{2}$ です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "グラフが横軸より下の区間で等号までを選び、漸近線を除きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "等号は $\\frac{2\\pi}{3},\\frac{5\\pi}{3}$。それぞれの区間の左端は $\\frac{\\pi}{2},\\frac{3\\pi}{2}$ です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{2}<\\theta\\le\\frac{2\\pi}{3}$ または $\\frac{3\\pi}{2}<\\theta\\le\\frac{5\\pi}{3}$。"
-        }
-      ],
       "id": "trig-inequalities-review-tangent-v1",
       "lesson": "trig-inequalities",
       "stage": "review",
-      "kind": "paper",
-      "repair": "tangent-region"
+      "repair": "tangent-region",
+      "band": {
+        "fn": "tan",
+        "at": 120,
+        "op": "le"
+      }
     },
     {
       "family": "sin-cos-addition",
@@ -3705,115 +3486,53 @@
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $2\\sin\\theta\\ge\\sqrt3$ を解きなさい。",
-      "answer": "$\\frac{\\pi}{3}\\le\\theta\\le\\frac{2\\pi}{3}$。",
-      "hints": [
-        "縦が $\\frac{\\sqrt{3}}{2}$ 以上の弧を選びます。",
-        "境界は $\\frac{\\pi}{3},\\frac{2\\pi}{3}$。その間が横線以上です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "縦が $\\frac{\\sqrt{3}}{2}$ 以上の弧を選びます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "境界は $\\frac{\\pi}{3},\\frac{2\\pi}{3}$。その間が横線以上です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{3}\\le\\theta\\le\\frac{2\\pi}{3}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-inequality-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-sine-cosine-region"
+      "repair": "check-sine-cosine-region",
+      "band": {
+        "fn": "sin",
+        "at": 60,
+        "op": "ge",
+        "twice": true
+      }
     },
     {
       "family": "sine-cosine-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $2\\cos\\theta<-\\sqrt3$ を解きなさい。",
-      "answer": "$\\frac{5\\pi}{6}<\\theta<\\frac{7\\pi}{6}$。",
-      "hints": [
-        "横が $-\\frac{\\sqrt{3}}{2}$ より左の弧を選びます。",
-        "境界は $\\frac{5\\pi}{6},\\frac{7\\pi}{6}$。等号がないので境界を除きます。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "横が $-\\frac{\\sqrt{3}}{2}$ より左の弧を選びます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "境界は $\\frac{5\\pi}{6},\\frac{7\\pi}{6}$。等号がないので境界を除きます。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{5\\pi}{6}<\\theta<\\frac{7\\pi}{6}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-inequality-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-sine-cosine-region"
+      "repair": "check-sine-cosine-region",
+      "band": {
+        "fn": "cos",
+        "at": 150,
+        "op": "lt",
+        "twice": true
+      }
     },
     {
       "family": "tangent-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\tan\\theta\\ge\\sqrt3$ を解きなさい。",
-      "answer": "$\\frac{\\pi}{3}\\le\\theta<\\frac{\\pi}{2}$ または $\\frac{4\\pi}{3}\\le\\theta<\\frac{3\\pi}{2}$。",
-      "hints": [
-        "グラフが横軸より上の区間で、等号の角から次の漸近線までを選びます。",
-        "等号は $\\frac{\\pi}{3},\\frac{4\\pi}{3}$。次の未定義点は $\\frac{\\pi}{2},\\frac{3\\pi}{2}$ です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "グラフが横軸より上の区間で、等号の角から次の漸近線までを選びます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "等号は $\\frac{\\pi}{3},\\frac{4\\pi}{3}$。次の未定義点は $\\frac{\\pi}{2},\\frac{3\\pi}{2}$ です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{3}\\le\\theta<\\frac{\\pi}{2}$ または $\\frac{4\\pi}{3}\\le\\theta<\\frac{3\\pi}{2}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-tangent-inequality-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-tangent-region"
+      "repair": "check-tangent-region",
+      "band": {
+        "fn": "tan",
+        "at": 60,
+        "op": "ge"
+      }
     },
     {
       "family": "tangent-region",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\tan\\theta\\le-1$ を解きなさい。",
-      "answer": "$\\frac{\\pi}{2}<\\theta\\le\\frac{3\\pi}{4}$ または $\\frac{3\\pi}{2}<\\theta\\le\\frac{7\\pi}{4}$。",
-      "hints": [
-        "グラフが横軸より下の区間で、前の漸近線の直後から等号の角までを選びます。",
-        "等号は $\\frac{3\\pi}{4},\\frac{7\\pi}{4}$、前の未定義点は $\\frac{\\pi}{2},\\frac{3\\pi}{2}$ です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "グラフが横軸より下の区間で、前の漸近線の直後から等号の角までを選びます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "等号は $\\frac{3\\pi}{4},\\frac{7\\pi}{4}$、前の未定義点は $\\frac{\\pi}{2},\\frac{3\\pi}{2}$ です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{2}<\\theta\\le\\frac{3\\pi}{4}$ または $\\frac{3\\pi}{2}<\\theta\\le\\frac{7\\pi}{4}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-tangent-inequality-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-tangent-region"
+      "repair": "check-tangent-region",
+      "band": {
+        "fn": "tan",
+        "at": 135,
+        "op": "le"
+      }
     },
     {
       "family": "sin-cos-addition",

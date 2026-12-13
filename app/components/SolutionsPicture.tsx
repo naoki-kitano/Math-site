@@ -22,7 +22,7 @@ function CircleStage({task,reduced}:{task:Extract<SolutionStage,{show:"circle"}>
   const dx=X(Math.cos(alpha)),dy=Y(Math.sin(alpha)),cursor=toRail(deg);
   const cos=fn==="cos",sin=fn==="sin";
   const run=(r+12)/Math.hypot(1,k);
-  const cut=cos?`M${X(k)} 14 V190`:sin?`M92 ${Y(k)} H268`:
+  const cut=cos?`M${X(k)} 14 V190`:sin?`M103 ${Y(k)} H268`:
     `M${O[0]-run} ${O[1]+run*k} L${O[0]+run} ${O[1]-run*k}`;
   const note=(cos?"縦線":sin?"横線":"原点を通る直線")+"と単位円との交点を反時計回りにたどり、各点の角を下の数直線に並べる。右端は含まない。";
   return <svg viewBox="0 0 360 272" role="img" aria-label={note} data-time={t}>
@@ -31,7 +31,7 @@ function CircleStage({task,reduced}:{task:Extract<SolutionStage,{show:"circle"}>
     <Label x={295} y={102} width={25} tex="x"/>
     <Label x={207} y={13} width={23} tex="y"/>
     <path d={cut} data-condition="" stroke={teal} strokeWidth="2.6" fill="none"/>
-    <Label x={sin?42:55} y={sin?Y(k):33} width={sin?82:106} tex={line} color={teal}/>
+    <Label x={sin?52:55} y={sin?Y(k):33} width={sin?102:106} tex={line} color={teal}/>
     <path d={circularPath(O,r,alpha)} fill="none" stroke={ink} strokeWidth="2.2"/>
     {t<1&&<line x1={O[0]} y1={O[1]} x2={dx} y2={dy} stroke={teal} strokeWidth="2"/>}
     <line x1="33" x2="317" y1="211" y2="211" stroke={axis} strokeWidth="2"/>

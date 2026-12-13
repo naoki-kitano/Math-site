@@ -38,7 +38,9 @@ const selected=examples?
     .concat(questionBank.filter(q=>areaFor(q)||linked(q)).flatMap(q=>eachDrawing(q.id,q)));
 const catalogue=Object.fromEntries(selected);
 assert.equal(Object.keys(catalogue).length,selected.length);
+const selectedIds=new Set(env.MATHCANVAS_PICTURE_IDS?.split(",").filter(Boolean));
 const cases=Object.keys(catalogue).filter(id=>{
+ if(selectedIds.size&&!selectedIds.has(id))return false;
  const q=catalogue[id],picture=linked(q);
  if(group==="waves")return picture?.kind==="wave"||picture?.kind==="poles";
  if(group==="identities")return picture?.kind==="sign"||picture?.kind==="trig-cancel";
@@ -49,6 +51,7 @@ const cases=Object.keys(catalogue).filter(id=>{
  return group==="all"||(group==="linked"&&picture)||(picture?.kind??(areaFor(q)?"probability":"integral"))===group;
 });
 assert.ok(cases.length>0&&new Set(cases).size===cases.length,group);
+for(const id of selectedIds)assert.ok(cases.includes(id),"Unknown diagram "+id+" in "+group);
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 const context=await browser.newContext({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
   viewport:{width,height},deviceScaleFactor:1,reducedMotion:"no-preference",locale:"ja-JP"});
@@ -65,7 +68,10 @@ async function open(id) {
   const slug=catalogue[id].lesson;
   const anchor=examples?catalogue[id].anchor:"return-question";
   const target=(examples?"":"?exercise="+catalogue[id].id)+"#"+anchor;
-  await page.goto(base+"/learn/"+slug+(env.MATHCANVAS_STATIC==="1"?".html":"")+target,{waitUntil:"domcontentloaded"});
+  const response=await page.goto(base+"/learn/"+slug+(env.MATHCANVAS_STATIC==="1"?".html":"")+target,{waitUntil:"domcontentloaded"});
+  // Chromium can reuse the document (and the current step) for fragment
+  // navigation. Test the next construction from the start of the question.
+  if(!response)await page.reload({waitUntil:"domcontentloaded"});
   await page.waitForFunction(anchor=>{
     const t=document.getElementById(anchor)?.querySelector(".step-next");
     return t&&t.getClientRects().length>0&&Object.keys(t).some(k=>k.startsWith("__reactProps$"));
@@ -76,6 +82,7 @@ async function open(id) {
   const steps=catalogue[id].steps;
   const drawingIndex=steps.findIndex(s=>s.drawing);
   const limit=drawingIndex<0?steps.length+1:drawingIndex+1;
+  if(!examples)assert.equal(await page.locator(task).count(),0,id+" reopened on a solved step");
   if(catalogue[id].comparison){
     if(!examples)await next.click();
     for(let i=0;i<drawingIndex;i++)await next.click();

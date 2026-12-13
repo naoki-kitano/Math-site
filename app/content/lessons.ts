@@ -25,6 +25,7 @@ export type StepDrawing = {
   | {kind:"wave"; task: import("../lib/wave-math").Wave}
   | {kind:"poles"; task: import("../lib/pole-graph").Poles}
   | {kind:"solutions"; task: import("../lib/trig-equation").SolutionStage}
+  | {kind:"band"; task: import("../lib/trig-band").Band}
   | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}
   | {kind:"locus"; task: import("../lib/locus").Locus}

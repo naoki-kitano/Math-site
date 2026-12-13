@@ -658,6 +658,27 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
       "trig-equations-practice-double-v1", "trig-equations-review-double-v2",
     ],
   },
+  // 三角不等式 / sine-cosine-region
+  {
+    "座標の符号から半円を選ぶ": ["trig-inequalities-ready-sine-sign-v1"],
+    "二つの境界に挟まれた弧を選ぶ": [
+      "trig-inequalities-guided-cosine-v1", "trig-inequalities-practice-sine-negative-v1",
+    ],
+    "右端をまたぐ弧を二つの区間で表す": [
+      "trig-inequalities-practice-cosine-positive-v1", "trig-inequalities-practice-sine-low-v1",
+      "trig-inequalities-review-cosine-v1",
+    ],
+    "座標の限界から解の有無を調べる": ["trig-inequalities-practice-value-range-v1"],
+  },
+  // 三角不等式 / tangent-region
+  {
+    "半周分で正接の符号を調べる": ["trig-inequalities-ready-tangent-sign-v1"],
+    "半周分で境界と漸近線を調べる": ["trig-inequalities-guided-tangent-v1"],
+    "一周分で正接の符号を調べる": ["trig-inequalities-practice-tangent-nonnegative-v1"],
+    "一周分で境界と漸近線を調べる": [
+      "trig-inequalities-practice-tangent-negative-v1", "trig-inequalities-review-tangent-v1",
+    ],
+  },
   // 加法定理 / sin-cos-addition
   {
     "指定された加法定理を使う": ["trig-addition-guided-cosine-difference-v1"],

@@ -44,12 +44,13 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'trig-inequalities':{
-  title:'選んだ弧を、角の区間へ対応させる',goal:'同じ点に見える0と2πを、指定範囲の両端として区別します。',
-  check:m`$0\le\theta<2\pi$ で $\cos\theta>\frac12$ を解きます。`,
+  title:'境界と、その間の角',goal:'条件に合う弧やグラフを角の区間で表します。',check:'',
   steps:[
-   {label:'横の座標で選ぶ',text:m`余弦は横の座標なので、縦線 $x=\frac12$ より右の弧を選びます。境界の二点は含みません。`,formulas:[],diagram:{kind:'m2-trig-wrap',stage:0}},
-   {label:'角の範囲を開いて見る',text:m`右側の弧は、指定範囲の初めと終わりに分かれます。$\cos0=1$ なので $0$ は含みますが、$2\pi$ は指定範囲にありません。`,formulas:[],diagram:{kind:'m2-trig-wrap',stage:1}},
-   {label:'二つの区間で答える',text:m`境界 $\frac\pi3,\frac{5\pi}3$ では余弦が $\frac12$ なので、厳密な不等号では除きます。`,formulas:[m`0\le\theta<\frac\pi3`,m`\text{または}\quad\frac{5\pi}3<\theta<2\pi`]}
+   {label:'横の座標で選ぶ',text:m`$0\le\theta<2\pi$ で $\cos\theta>\frac12$ を解きます。余弦は横の座標なので、直線 $x=\frac12$ より右の弧を選びます。`,formulas:[],diagram:{kind:'m2-trig-wrap',stage:0}},
+   {label:'円の右端をまたぐ',text:m`円では一つにつながった弧も、角で読むと初めと終わりに分かれます。$\cos 0=1$ なので $0$ は含みますが、$2\pi$ は指定範囲の外です。`,formulas:[],diagram:{kind:'m2-trig-wrap',stage:1,animated:true}},
+   {label:'二つの区間',text:m`境界の $\frac\pi3,\frac{5\pi}3$ では余弦がちょうど $\frac12$ です。今回は等号がないので、両方とも除きます。`,formulas:[m`0\le\theta<\frac\pi3`,m`\text{または}\quad\frac{5\pi}3<\theta<2\pi`]},
+   {label:'正接は枝ごとに',text:m`次は $0\le\theta<\pi$ で $\tan\theta\le-1$ を解きます。$\theta=\frac\pi2$ では正接が定義されません。前半は $0$ 以上なので後半を調べます。`,formulas:[m`\tan\frac{3\pi}4=-1`]},
+   {label:'含む端と除く端',text:m`正接は各枝で増加するので、交点とその左側を選びます。等号があっても、正接が定義されない角は除きます。`,formulas:[m`\frac\pi2<\theta\le\frac{3\pi}4`],diagram:{kind:'m2-trig-tangent',stage:1,animated:true}}
   ]
  },
  'trig-addition':{

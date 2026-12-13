@@ -791,6 +791,7 @@ test('trigonometry diagrams cover examples with strict math and correctly placed
   walk(lessonTables);
   for(const list of Object.values(lessonTables))for(const table of list)for(const row of table.rows)assert.equal(row.length,table.headers.length);
   for(const list of Object.values(trigFigures))for(const d of list){
+    if(!d)continue;
     if(d.circles?.[0]?.r===1)for(const p of d.points||[])assert.ok(Math.abs(p.x*p.x+p.y*p.y-1)<1e-12,d.title);
     for(const tick of d.xTicks||[])assert.ok(tick.value>=d.xRange[0]&&tick.value<=d.xRange[1]);
   }
@@ -802,8 +803,12 @@ test('trigonometry diagrams cover examples with strict math and correctly placed
   assert.equal(curves.length,3);
   assert.ok(curves[0].right< -1&&curves[1].left> -1);
   assert.ok(curves[1].right<1&&curves[2].left>1);
-  const sineRegion=trigFigures['trig-inequalities'][0].arcs[0];
-  for(let i=0;i<=100;i++)assert.ok(Math.sin(sineRegion.from+(sineRegion.to-sineRegion.from)*i/100)>=.5-1e-12);
+  const {bandData}=await import(contentModule(new URL('../app/lib/trig-band.ts',import.meta.url)));
+  const sineRegion=lessons.find(l=>l.slug==='trig-inequalities').examples[0].steps.find(s=>s.drawing?.kind==='band').drawing.task;
+  assert.equal(sineRegion.fn,"sin");
+  const {spans}=bandData(sineRegion);
+  assert.deepEqual(spans,[{lo:30,hi:150,left:true,right:true}]);
+  for(let i=0;i<=360;i++)assert.equal(i>=spans[0].lo&&i<=spans[0].hi,i!==360&&Math.sin(i*Math.PI/180)>=.5-1e-12);
 });
 test('exponential and logarithmic figures respect their domains and answer coordinates',async()=>{
   const {exponentialFigures}=await import(displayModule(new URL('../app/components/ExponentialDiagrams.tsx',import.meta.url)));

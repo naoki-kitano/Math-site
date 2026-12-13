@@ -4,6 +4,7 @@ import {signReview} from "./sign-exercises";
 import {waveReview} from "./wave-exercises";
 import {polesReview} from "./poles-exercises";
 import {solutionsReview} from "./solutions-exercises";
+import {bandReview} from "./band-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -768,6 +769,12 @@ export const practiceAlternatesM2 = {
   "trig-equations-guided-cosine-v1": solutionsReview({fn:"cos",at:150,form:"twice"}),
   "trig-equations-guided-double-v1": solutionsReview({fn:"cos",at:90,form:"scaled",scale:3,turns:1}),
   "trig-equations-practice-general-v1": solutionsReview({fn:"sin",at:0,form:"general"}),
+  // 三角不等式
+  "trig-inequalities-ready-sine-sign-v1": bandReview({fn:"cos",at:90,op:"lt"}),
+  "trig-inequalities-ready-tangent-sign-v1": bandReview({fn:"tan",at:0,op:"gt",half:true}),
+  "trig-inequalities-guided-tangent-v1": bandReview({fn:"tan",at:120,op:"le",half:true}),
+  "trig-inequalities-practice-value-range-v1": bandReview({fn:"sin",at:270,op:"lt"}),
+  "trig-inequalities-practice-tangent-nonnegative-v1": bandReview({fn:"tan",at:0,op:"lt"}),
   // 加法定理
   "trig-addition-ready-tan-denominator-v1": {
     kind: "paper", prompt: m`$\alpha=\dfrac{\pi}4,\ \beta=0$ のとき、正接の和の公式の分母 $1-\tan\alpha\tan\beta$ の値と、公式を使えるかを答えなさい。`,

@@ -960,6 +960,85 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function bandAt(t){
+    const end=task.half?180:360,tan=task.fn==="tan",sin=task.fn==="sin";
+    const radians=d=>d*Math.PI/180;
+    const value=d=>Math[task.fn](radians(d)),level=value(task.at);
+    const x=d=>51+262*d/end,y=v=>112-24*v;
+    const point=d=>tan?[x(d),y(value(d))]:[180+70*Math.cos(radians(d)),103-70*Math.sin(radians(d))];
+    const second=sin?180-task.at:tan?task.at+180:-task.at;
+    const roots=[...new Set([task.at,(second+360)%360])].filter(a=>a<end);
+    const poles=tan?(end===180?[90]:[90,270]):[];
+    const cuts=[...new Set([0,...roots,...poles,end])].sort((a,b)=>a-b);
+    const accept=d=>d>=0&&d<end&&!poles.includes(d)&&(
+      Math.abs(value(d)-level)<1e-9?task.op.endsWith("e"):task.op.startsWith("g")?value(d)>level:value(d)<level);
+    compare(all("[data-pole]").length,poles.length);
+    compare(all("[data-limit]").length,roots.length);
+    compare(all("[data-end]").length,cuts.length);
+    for(const d of roots){
+      const node=required('[data-limit="'+d+'"]'),p=point(d);
+      compare(val(node,"cx"),p[0]);
+      compare(val(node,"cy"),p[1]);
+      check((node.getAttribute("fill")!=="white")===accept(d),"equality at "+d);
+    }
+    for(const d of cuts){
+      const mark=required('[data-end="'+d+'"]'),dot=mark.querySelector("circle");
+      check(Boolean(dot&&dot.getAttribute("fill")!=="white")===accept(d),"endpoint "+d);
+      if(dot)compare(val(dot,"cx"),x(d));
+      if(poles.includes(d)){
+        const line=required('[data-pole="'+d+'"]');
+        compare(val(line,"x1"),x(d));
+        compare(val(line,"x2"),x(d));
+      }
+    }
+    if(tan){
+      compare(attr("[data-level]","y1"),y(level));
+      const upper=required("[data-open-end]");
+      compare(val(upper,"cx"),x(end));compare(val(upper,"cy"),y(0));
+      check(upper.getAttribute("fill")==="white","upper limit included");
+      compare(all("[data-branch]").length,poles.length+1);
+    }
+    const head=t===1?end:(attr("[data-reading]","cx")-51)*end/262;
+    const cursor=all("[data-cursor]");
+    if(t<1&&(!tan||Math.abs(value(head))<=3-1e-6)){
+      compare(cursor.length,1);
+      const p=point(head);
+      compare(val(cursor[0],"cx"),p[0]);
+      compare(val(cursor[0],"cy"),p[1]);
+    }
+    if(tan&&Math.abs(value(head))>3+1e-6)compare(cursor.length,0);
+    let active=0;
+    for(let i=1;i<cuts.length;i++){
+      const a=cuts[i-1],b=cuts[i],to=Math.min(b,head);
+      if(!accept((a+b)/2)||head<=a+1e-8)continue;
+      active++;
+      const section=required('[data-band="'+a+'"]');
+      const strip=section.querySelector("[data-span]");
+      compare(val(strip,"x1"),x(a));
+      compare(val(strip,"x2"),x(to));
+      const path=section.querySelector("[data-arc]");
+      if(!path){
+        check(tan&&value(to)<-3+1e-6,"missing active arc");
+        continue;
+      }
+      const ends=path.getAttribute("d").match(/-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/gi).map(Number);
+      if(tan){
+        for(let j=0;j<ends.length;j+=2){
+          const d=(ends[j]-51)*end/262;
+          check(d>=a-1e-7&&d<=to+1e-7,"crossed an asymptote");
+          compare(ends[j+1],y(value(d)));
+        }
+        const offset=90-180*Math.atan(3)/Math.PI;
+        compare(ends[0],x(poles.includes(a)?a+offset:a));
+        compare(ends.at(-2),x(Math.min(to,poles.includes(b)?b-offset:b)));
+      }else{
+        const p=point(a),q=point(to);
+        compare(ends[0],p[0]);compare(ends[1],p[1]);
+        compare(ends.at(-2),q[0]);compare(ends.at(-1),q[1]);
+      }
+    }
+    compare(all("[data-span]").filter(n=>val(n,"x2")-val(n,"x1")>1e-8).length,active);
+  }
   function missingValue(t){
     const a=task.excluded,b=task.form==="reciprocal"?-a:a;
     const holes=all("circle[data-exclusion]");
@@ -1250,6 +1329,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="wave")waveAt(t);
       else if(kind==="poles")polesAt(t);
       else if(kind==="solutions")solutionAt(t);
+      else if(kind==="band")bandAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);
