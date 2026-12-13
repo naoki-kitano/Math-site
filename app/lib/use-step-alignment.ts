@@ -81,9 +81,11 @@ export function useStepAlignment(
     };
     let frame = requestAnimationFrame(() => {
       align(true);
-      // WebKit may restore the old fragment scroll one frame after a
-      // different question replaces the same #return-question element.
-      if (returning) frame = requestAnimationFrame(() => align(true));
+      // WebKit can position a native fragment after our first measurement,
+      // including a different question under the same #return-question.
+      if (returning || root.closest(".task-pane:target")) {
+        frame = requestAnimationFrame(() => align(true));
+      }
     });
     const observer = new ResizeObserver(() => align());
     observer.observe(content);
