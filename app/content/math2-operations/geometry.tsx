@@ -6,7 +6,6 @@ import {
   grey,
   indexed,
   navy,
-  pale,
   part,
   scene,
   teal,
@@ -100,31 +99,6 @@ function circleLine(p: Plot, t: number) {
     </>
   );
 }
-const halfPlaneWindow = [-2.45, 2.7, -2.45, 2.7] as const;
-function halfPlane(p: Plot, t: number) {
-  const x = 1,
-    y = along([0, 1, 2], t);
-  const [left, right, bottom, top] = halfPlaneWindow;
-  return (
-    <>
-      {p.area(
-        [
-          [left, bottom],
-          [left, top],
-          [right, top],
-        ],
-        pale,
-        "none",
-      )}
-      {p.axes()}
-      {p.line([left, bottom], [right, top], teal, 1.8, true)}
-      {p.line([x, x], [x, y], gold, 2.5)}
-      {p.dot([x, y], gold)}
-      {p.label([x, y], Number.isInteger(t) ? `(1,${y})` : "P", t===2?0:34, t===0?14:t===2?-16:4, 55)}
-      {p.label([-1.4, 1.3], "y>x", 0, 0, 55)}
-    </>
-  );
-}
 export const geometryOperations: OperationMap = {
   points: scene(
     "式が指定する高さと照合する",
@@ -174,16 +148,7 @@ export const geometryOperations: OperationMap = {
   "two-circle-position": "existing",
   "circle-common-chord": "existing",
   "locus-equations": "existing",
-  "inequality-regions": scene(
-    "境界線を越えると不等号が変わる",
-    [
-      "点 $P$ の横座標を $1$ に固定します。$y=0$ では直線 $y=x$ の下側です。",
-      "$y=1$ で境界に届きます。条件 $y>x$ に等号はないので、境界は含みません。",
-      "$y=2$ まで上げると $y>x$。同じ横座標で境界より高い点が色の領域に入ります。",
-    ],
-    halfPlaneWindow,
-    halfPlane,
-  ),
+  "inequality-regions": "existing",
   "chapter-three-check": scene(
     "方程式を解く前に交点の数を読む",
     [

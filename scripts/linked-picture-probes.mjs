@@ -31,7 +31,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -44,7 +44,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
       }
     }
-    if(kind==="locus"){
+    if(kind==="locus"||kind==="region"){
       const dots=all('circle:not([data-locus-circle])').map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         const dx=Math.max(0,Math.abs(dot.x+dot.width/2-p.x-p.width/2)-p.width*.44);
@@ -141,6 +141,61 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function region(t){
+    const ox=val(svg,"data-ox"),oy=val(svg,"data-oy"),scale=val(svg,"data-unit");
+    const project=(x,y)=>new DOMPoint(ox+x*scale,oy-y*scale);
+    const straight=task.kind==="half-plane",h=straight?0:task.h,k=straight?task.intercept:task.k;
+    const pass=(value,closed)=>value>1e-8||closed&&value>=-1e-8;
+    function classify(x,y){
+      if(straight)return [pass((y-task.slope*x-k)*(task.side==="above"?1:-1),task.closed)];
+      return [pass(((x-h)**2+(y-k)**2-4)*(task.outside?1:-1),task.closed),
+        pass((x-h)*(task.side==="left"?-1:1),task.cutClosed)];
+    }
+    const point=required("[data-test-point]");
+    const x=(val(point,"cx")-ox)/scale,y=(oy-val(point,"cy"))/scale;
+    const answers=all("[data-condition]");
+    const expected=classify(x,y);
+    compare(answers.length,expected.length);
+    answers.forEach((a,i)=>{
+      const actual=a.dataset.pass==="true";
+      check(actual===expected[i],"wrong truth value for "+[x,y,i]);
+      const glyph=a.querySelectorAll("[data-tex]");
+      check(glyph[0].dataset.tex===a.dataset.condition,"missing condition");
+      check(glyph[1].dataset.tex===(actual?"\\checkmark":"\\times"),"wrong glyph");
+    });
+    const closed=(s,v)=>check(required(s).hasAttribute("stroke-dasharray")!==v,"boundary "+s);
+    if(straight){
+      closed("[data-edge]",task.closed);
+      compare(x,0);
+      if(t>.4&&t<.6)compare(y,k);
+      if(t===1)compare(y,k+(task.side==="above"?1:-1));
+    }else{
+      closed("[data-arc]",task.closed);
+      closed("[data-cut]",task.cutClosed);
+      compare(all("[data-cut]").length,task.outside?2:1);
+      const tips=all("[data-tip]");
+      compare(tips.length,2);
+      tips.forEach((dot,i)=>{
+        const pt=project(h,k+(i?2:-2));
+        compare(val(dot,"cx"),pt.x);compare(val(dot,"cy"),pt.y);
+        check((dot.getAttribute("fill")!=="white")===(task.closed&&task.cutClosed),"endpoints are the intersection");
+      });
+      if(t<.38)compare(Math.hypot(x-h,y-k),task.outside?2.6:1);
+      else compare(x,h);
+      if(t===1)compare(y,k+2);
+    }
+    if(!rows.length||t===1){
+      // Ask the browser whether each point is inside the actual SVG fill.
+      // Stay off its edges, whose inclusion is encoded in strokes and dots.
+      const paint=required("[data-region-fill]");
+      for(let i=-7;i<8;i++)for(let j=-5;j<6;j++){
+        const u=h+i/2+.08,v=k+j/2-.09;
+        if(!straight&&Math.abs(Math.hypot(u-h,v-k)-2)<.04)continue;
+        const painted=paint.isPointInFill(project(u,v));
+        check(painted===classify(u,v).every(Boolean),"wrong side at "+[u,v]);
+      }
+    }
   }
   function locus(t){
     const ox=val(svg,"data-ox"),oy=val(svg,"data-oy"),s=val(svg,"data-unit");
@@ -768,7 +823,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="locus")locus(t);
+      if(kind==="region")region(t);
+      else if(kind==="locus")locus(t);
       else if(kind==="chord")chord(t);
       else if(kind==="circles")circles(t);
       else if(kind==="pivot")pivot(t);

@@ -266,7 +266,10 @@ test('the diagram occupies one meaningful place and going back visits the same d
  let paired=0,standalone=0,attached=0;
  for(const {slug,examples} of lessons)for(const [index,e] of examples.entries()){
   const picture=stepPicture(e.steps,e.id??index);
-  if(picture)attached++;
+  if(picture){
+   attached++;
+   assert.equal(illustratedStep(slug,index),undefined,slug+" has a second, obsolete diagram");
+  }
   const together=picture?.after??illustratedStep(slug,index),after=together??calculusVisualAfter(slug,index);
   if(after===undefined)continue;
   const label=slug+' #'+(index+1);
@@ -296,7 +299,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,36);
+ assert.equal(attached,38);
  assert.equal(paired,221);
  assert.equal(standalone,1);
 });

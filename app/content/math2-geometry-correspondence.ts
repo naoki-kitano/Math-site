@@ -109,6 +109,16 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
    {label:'実数解を調べる',text:m`二つの式を連立し、実数解をすべて求めます。一方の座標が分かったら、元の式に戻してもう一方を求めます。`,formulas:[],question:'連立した式に実数解がなければ、交点はありません。'}
   ]
  },
+ 'inequality-regions':{
+  title:'境界のどちら側か',goal:'同じ横座標で高さを比べます。',check:'',
+  steps:[
+   {label:'同じ横座標',text:m`$y>x$ を満たす点の集まりを考えます。$P(0,-1)$ は直線 $y=x$ の下側で、$y>x$ を満たしません。`,formulas:[],diagram:diagram('region',0)},
+   {label:'境界上',text:m`横座標を $0$ に保って上げると、原点で $y=x$。$y>x$ に等号はないので、境界は含まず破線です。`,formulas:[],diagram:diagram('region',1,true)},
+   {label:'境界の上側',text:m`さらに上げて $P(0,1)$ なら $1>0$。どの横座標でも、直線より上にある点が条件を満たします。`,formulas:[],diagram:diagram('region',2,true)},
+   {label:'等号を加える',text:m`$y\geqq x$ なら原点でも成り立ちます。上側は変わらず、直線も含むので実線です。`,formulas:[],diagram:diagram('region',3)},
+   {label:'二つの条件',text:m`$x^2+y^2<4$ は半径 $2$ の円の内部。$x\geqq0$ も満たすのは右半分です。`,formulas:[],diagram:diagram('region',4,true),question:m`$(0,2)$ は $x\geqq0$ でも、円周上なので含みません。`}
+  ]
+ },
  'circle-line-position':{
   title:'中心からの距離と半径',goal:'共有点の個数を、最短距離と半径から決めます。',check:'',
   steps:[

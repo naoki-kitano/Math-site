@@ -57,7 +57,6 @@ const figures:Record<string,(number|null)[]>={
   "circle-equation":[2,null,null],
   "circle-completing-square":[2,2],
   "chapter-three-check":[2,2],
-  "inequality-regions":[2,2],
   // Identify the operation, then compare the calculated limits with the graph.
   "m3-limit-and-value":[2,2],
   "m3-one-sided-limits":[2,2],

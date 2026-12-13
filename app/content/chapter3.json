@@ -1040,67 +1040,66 @@
       "slug": "inequality-regions",
       "title": "不等式の領域",
       "chapter": "図形と方程式",
-      "description": "境界で分かれた領域ごとに一点を選び、不等式を満たすか調べます。",
-      "basicsTitle": "等号の有無で境界が変わる",
+      "description": "不等式を満たす点を集め、境界上でも条件が成り立つかを確かめます。",
+      "basicsTitle": "境界のどちら側か",
       "introduction": [
-        "不等式の領域は、座標を代入すると不等式を満たす点全体です。まず等号で境界を描き、境界上でない点を代入して塗る側を決めます。",
-        "中心 $(a,b)$、半径 $r>0$ の円では、中心からの距離を考えます。$(x-a)^2+(y-b)^2<r^2$ は内部、$>r^2$ は外部です。連立不等式はすべての条件の重なりを取ります。"
+        "不等式を満たす点の集まりを領域といいます。直線が境界なら、直線上にない点を試して、塗る側を判断します。",
+        "中心 $(a,b)$ からの距離を $d$、円の半径を $r$ とします。$d<r$ は内部、$d>r$ は外部です。連立不等式では、すべての条件が成り立つ部分を残します。"
       ],
-      "rule": "等号を含む境界は実線、含まない境界は破線で描きます。$\\le,\\ge$ は境界を含み、$<,>$ は含みません。重なりの角や端点でも、すべての不等式を確認します。",
+      "rule": "境界を含む部分は実線、含まない部分は破線です。二つの境界が交わる点では、両方の不等式を確かめます。",
       "examples": [
         {
-          "title": "境界と塗る側を決める",
-          "prompt": "不等式 $y>x+1$ の表す領域を図示し、境界を含むかも書きなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "まず等号にした境界線を描き、境界上でない点を代入してどちら側か確かめます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "境界は $y=x+1$。点 $(0,2)$ では $2>1$ で不等式を満たすため、その点を含む上側を塗ります。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$y=x+1$ の上側で、境界は含みません。 等号がないので、境界線上の点は除きます。"
-            }
-          ]
+          "title": "直線のどちら側を塗るか",
+          "region": {
+            "kind": "half-plane",
+            "slope": -1,
+            "intercept": 1,
+            "side": "below",
+            "closed": true
+          }
         },
         {
-          "title": "二つの条件の重なりを取る",
-          "prompt": "連立不等式 $x^2+(y-1)^2<4,\\ x\\ge0$ の表す領域を図示し、境界を含むかも書きなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "円の条件と半平面の条件を別々に描き、両方を満たす重なりだけを残します。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "最初は中心からの距離が $<2$ の領域。次は直線 $x=0$ の右側で境界を含みます。したがって右半円の領域です。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "中心 $(0,1)$、半径 $2$ の円の内部の右半分です。円周は含まず、直径は両端を除いて含みます。 縦の境界に乗る点も円の不等式を満たす必要があります。直径の端点は円周上なので除外します。"
-            }
-          ]
+          "title": "円弧は含んでも",
+          "region": {
+            "kind": "circle-region",
+            "h": 0,
+            "k": 1,
+            "side": "right",
+            "closed": true,
+            "cutClosed": false
+          }
         }
       ],
       "supplements": [
         {
           "id": "test-side",
           "title": "境界上でない点を選ぶ",
-          "text": "$y>x$ の判定に原点を使うと境界上なので側が分かりません。例えば $(0,1)$ なら成立し、上側を選べます。",
-          "tex": "1>0",
-          "check": "$y<x$ は直線のどちら側で、境界を含みますか。",
-          "answer": "下側で、境界は含みません。"
+          "text": "$y>x+4$ なら、$x=0$ で比べると $y>4$。同じ横座標で境界より上の点を選びます。等号がないので直線は含みません。",
+          "tex": "5>4",
+          "check": "$y<-x+3$ では、直線のどちら側を塗りますか。境界も含みますか。",
+          "answer": "例えば $x=0$ なら $y<3$ なので、境界より下側です。等号がないので境界は含みません。"
         },
         {
           "id": "overlap-boundary",
           "title": "重なりの端点も確認する",
           "text": "$x^2+y^2<1$ は円の内部です。$x\\ge0$ なら右半分、$x\\le0$ なら左半分を残します。直径の両端は円周上なので除きます。",
           "tex": "0^2+1^2=1",
-          "check": "$x^2+y^2\\le1$、$x\\le0$ なら、どちら側を残しますか。点 $(0,1)$ は含みますか。",
-          "answer": "$x\\le0$ なので左半分です。$(0,1)$ は両方の不等式で等号が成立するため含みます。"
+          "check": "$x^2+y^2<9$、$x\\le0$ です。$(0,1)$ と $(0,3)$ は含みますか。",
+          "answer": "どちらも $x=0$ です。$(0,1)$ は $1<9$ なので含み、$(0,3)$ は円周上なので含みません。"
+        },
+        {
+          "id": "closed-ends",
+          "title": "円と直線の両方で等号になる点",
+          "text": "端点では円の式と直線の式がどちらも等号になります。二つの不等式がどちらも等号を許すなら、端点も含みます。",
+          "check": "$x^2+y^2\\le9,\\ x\\le0$ の領域に $(0,3)$ は入りますか。",
+          "answer": "$0^2+3^2=9$ かつ $x=0$ で、両方とも等号を許すので入ります。"
+        },
+        {
+          "id": "exterior",
+          "title": "直径の外側を調べる",
+          "text": "円の外部では、中心からの距離は半径より大きくなります。中心を通る縦の直線上では、中心より上と下の二方向を考えます。",
+          "check": "$x^2+y^2>9,\\ x\\le0$ を満たす $x=0$ 上の点はどこですか。",
+          "answer": "$x=0$ では $y^2>9$。$y<-3$ または $y>3$ です。円周との交点は含みません。"
         }
       ]
     },
@@ -1358,17 +1357,17 @@
           "id": "operation-half-plane-region",
           "title": "境界と塗る側を決める",
           "text": "等号の直線を境界にし、境界外の一点を代入して側を選びます。等号を含む場合だけ境界を実線にします。",
-          "tex": "y>x+1",
-          "check": " $y>x+1$ はどちら側で、境界を含みますか。",
-          "answer": "$(0,2)$ は $2>1$ を満たすので上側です。等号がないため境界は含まず破線です。"
+          "tex": "y>2x-1",
+          "check": "$y>2x-1$ は直線のどちら側ですか。境界は含みますか。",
+          "answer": "$(0,0)$ は $0>-1$ を満たすので上側です。等号がないため境界は含みません。"
         },
         {
           "id": "operation-intersection-region",
           "title": "両方を満たす部分だけ残す",
-          "text": "円の内外と半平面を別に考えます。$x\\ge a$ は直線 $x=a$ の右側、$x\\le a$ は左側で、どちらも直線を含みます。境界上でも両方の条件を確かめます。",
-          "tex": "x^2+y^2<4,\\quad x\\ge0",
-          "check": "$x^2+y^2<4$ かつ $x\\ge0$ の領域は、$(0,2)$ と $(0,1)$ をそれぞれ含みますか。",
-          "answer": "$(0,2)$ は $x^2+y^2=4$ なので含みません。$(0,1)$ は $1<4$ と $x\\ge0$ をともに満たすので含みます。"
+          "text": "直線に等号がないときは、その上の点を除きます。円周上の点でも、もう一つの条件が必要です。",
+          "tex": "x^2+y^2\\le1,\\quad x<0",
+          "check": "$x^2+y^2\\le1,\\ x<0$ の共通部分に $(-1,0)$ と $(0,1)$ は含まれますか。",
+          "answer": "どちらも円周上です。$(-1,0)$ は $x<0$ なので含み、$(0,1)$ は $x=0$ なので含みません。"
         },
         {
           "id": "operation-circle-through-three-points",
@@ -4615,21 +4614,16 @@
       "prompt": "不等式 $y>x+1$ の境界線の式を書き、境界を含むか答えなさい。",
       "answer": "境界は $y=x+1$。含まないので破線。",
       "hints": [
-        "不等号を等号にした線が境界です。",
-        "$y=x+1$ と置きます。もとの不等号は $>$ で等号を含みません。"
+        "直線上で、左辺と右辺の大小はどうなりますか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "不等号を等号にした線が境界です。"
+          "title": "境界での値",
+          "text": "両辺が等しい点を集めると直線 $y=x+1$ です。例えば $(0,1)$ では両辺が $1$ になります。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$y=x+1$ と置きます。もとの不等号は $>$ で等号を含みません。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "例えば $(0,1)$ は境界上ですが不等式を満たしません。"
+          "title": "等号を許すか",
+          "text": "元の条件は $y>x+1$。等しい点は含まないので、境界 $y=x+1$ は破線です。"
         }
       ],
       "family": "half-plane-region",
@@ -4637,27 +4631,20 @@
       "lesson": "inequality-regions",
       "stage": "ready",
       "kind": "paper",
-      "repair": "test-side"
+      "repair": "test-side",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $(1,0)$ は連立不等式 $x^2+y^2\\le4,\\ x\\ge0$ の領域に入りますか。両方を代入して答えなさい。",
+      "prompt": "点 $(1,0)$ は $x^2+y^2\\le4$ と $x\\ge0$ の共通部分に入りますか。両方の式に代入して答えなさい。",
       "answer": "$1^2+0^2=1\\le4$、$1\\ge0$ と両方を満たすので、領域に入ります。",
       "hints": [
-        "連立では一方だけでなく、両方の条件が必要です。",
-        "$1^2+0^2=1\\le4$、$1\\ge0$。"
+        "二つの式を別々に確かめます。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "連立では一方だけでなく、両方の条件が必要です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$1^2+0^2=1\\le4$、$1\\ge0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも満たすので共通部分に入ります。"
+          "title": "どちらの条件も満たすか",
+          "text": "どちらの不等式も成り立つので、点 $(1,0)$ は共通部分に入ります。",
+          "tex": "1^2+0^2=1\\le4,\\quad 1\\ge0"
         }
       ],
       "family": "intersection-region",
@@ -4665,325 +4652,153 @@
       "lesson": "inequality-regions",
       "stage": "ready",
       "kind": "paper",
-      "repair": "overlap-boundary"
+      "repair": "overlap-boundary",
+      "answerInSteps": true
     },
     {
-      "prompt": "不等式 $y>x+2$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "直線 $y=x+2$ の上側。境界は含まないので破線で描きます。",
-      "hints": [
-        "不等号を等号にすると境界が分かります。境界上で不等式は成り立ちますか。",
-        "直線上にない点 $(0,3)$ を不等式に代入してみましょう。"
-      ],
-      "steps": [
-        {
-          "title": "境界を決める",
-          "text": "等号にすると直線 $y=x+2$ です。境界は含まないので破線で描きます。"
-        },
-        {
-          "title": "塗る側を決める",
-          "text": "点 $(0,3)$ では $3>2$ が成り立ちます。この点を含む、直線の上側を塗ります。"
-        }
-      ],
       "family": "half-plane-region",
       "id": "inequality-regions-guided-half-plane-region-1-v1",
       "lesson": "inequality-regions",
       "stage": "guided",
-      "kind": "paper",
       "repair": "test-side",
-      "answerInSteps": true,
       "region": {
         "kind": "half-plane",
+        "slope": 1,
         "intercept": 2,
         "side": "above",
         "closed": false
       }
     },
     {
-      "prompt": "連立不等式 $(x-1)^2+(y-1)^2<4,\\ x\\ge1$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "中心 $(1,1)$、半径 $2$ の円の内部のうち右半分。円弧は含まず、直径は両端を除いて含みます。",
-      "hints": [
-        "円の中心と半径を読み、中心を通る直線で円を二つに分けます。",
-        "直線 $x=1$ 上の点も、円の不等式を満たす必要があります。"
-      ],
-      "steps": [
-        {
-          "title": "重なる部分を選ぶ",
-          "text": "中心 $(1,1)$、半径 $2$ の円の内部で、$x\\ge1$ を満たすのは、縦の直径とその右側です。"
-        },
-        {
-          "title": "境界を確かめる",
-          "text": "直径の両端 $(1,-1),(1,3)$ は円周上です。円の条件に等号がないので、円弧は含まず、直径は両端を除いて含みます。"
-        }
-      ],
       "family": "intersection-region",
       "id": "inequality-regions-guided-intersection-region-1-v1",
       "lesson": "inequality-regions",
       "stage": "guided",
-      "kind": "paper",
       "repair": "overlap-boundary",
-      "answerInSteps": true,
       "region": {
         "kind": "circle-region",
         "h": 1,
         "k": 1,
         "side": "right",
-        "closed": false
+        "closed": false,
+        "cutClosed": true
       }
     },
     {
-      "prompt": "不等式 $y\\ge x+1$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "直線 $y=x+1$ の上側。境界も含むので実線で描きます。",
-      "hints": [
-        "境界を含めるかを決めるには、不等号に等号があるかを見ます。",
-        "直線上にない点 $(0,2)$ を不等式に代入してみましょう。"
-      ],
-      "steps": [
-        {
-          "title": "境界を決める",
-          "text": "等号にすると直線 $y=x+1$ です。境界も含むので実線で描きます。"
-        },
-        {
-          "title": "塗る側を決める",
-          "text": "点 $(0,2)$ では $2\\ge 1$ が成り立ちます。この点を含む、直線の上側を塗ります。"
-        }
-      ],
       "family": "half-plane-region",
       "id": "inequality-regions-practice-half-plane-region-1-v1",
       "lesson": "inequality-regions",
       "stage": "practice",
-      "kind": "paper",
       "repair": "test-side",
-      "answerInSteps": true,
       "region": {
         "kind": "half-plane",
+        "slope": 1,
         "intercept": 1,
         "side": "above",
         "closed": true
       }
     },
     {
-      "prompt": "連立不等式 $x^2+(y-1)^2\\le4,\\ x\\ge0$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "中心 $(0,1)$、半径 $2$ の円の内部のうち右半分。円弧も直径も両端を含めて描きます。",
-      "hints": [
-        "二つの条件をともに満たす点だけを残します。",
-        "直線 $x=0$ 上の点も、円の不等式を満たす必要があります。"
-      ],
-      "steps": [
-        {
-          "title": "重なる部分を選ぶ",
-          "text": "中心 $(0,1)$、半径 $2$ の円の内部で、$x\\ge0$ を満たすのは、縦の直径とその右側です。"
-        },
-        {
-          "title": "境界を確かめる",
-          "text": "直径の両端 $(0,-1),(0,3)$ は円周上です。両方の条件に等号があるので、円弧も直径も両端を含めて描きます。"
-        }
-      ],
       "family": "intersection-region",
       "id": "inequality-regions-practice-intersection-region-1-v1",
       "lesson": "inequality-regions",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "overlap-boundary",
-      "answerInSteps": true,
+      "repair": "closed-ends",
       "region": {
         "kind": "circle-region",
         "h": 0,
         "k": 1,
         "side": "right",
-        "closed": true
+        "closed": true,
+        "cutClosed": true
       }
     },
     {
-      "prompt": "不等式 $y>x+3$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "直線 $y=x+3$ の上側。境界は含まないので破線で描きます。",
-      "hints": [
-        "$y=x+3$ を満たす点は元の不等式を満たしますか。",
-        "直線上にない点 $(0,4)$ を不等式に代入してみましょう。"
-      ],
-      "steps": [
-        {
-          "title": "境界を決める",
-          "text": "等号にすると直線 $y=x+3$ です。境界は含まないので破線で描きます。"
-        },
-        {
-          "title": "塗る側を決める",
-          "text": "点 $(0,4)$ では $4>3$ が成り立ちます。この点を含む、直線の上側を塗ります。"
-        }
-      ],
       "family": "half-plane-region",
       "id": "inequality-regions-practice-half-plane-region-2-v1",
       "lesson": "inequality-regions",
       "stage": "practice",
-      "kind": "paper",
       "repair": "test-side",
-      "answerInSteps": true,
       "region": {
         "kind": "half-plane",
-        "intercept": 3,
+        "slope": -1,
+        "intercept": 1,
         "side": "above",
         "closed": false
       }
     },
     {
-      "prompt": "連立不等式 $x^2+y^2>4,\\ x\\ge0$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "原点中心・半径 $2$ の円の外部のうち右半平面。円周は含まず、$x=0$ のうち $y>2$ または $y<-2$ は含みます。",
-      "hints": [
-        "円の外部と右半平面を別々に描き、重なる部分を残します。",
-        "円の条件は中心からの距離が $2$ より大きい点。$x=0$ 上では $y^2>4$、すなわち $y>2$ または $y<-2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "円の外部と右半平面を別々に描き、重なる部分を残します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "円の条件は中心からの距離が $2$ より大きい点。$x=0$ 上では $y^2>4$、すなわち $y>2$ または $y<-2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "円と軸の交点 $(0,2),(0,-2)$ は円の不等式を満たさず、除きます。"
-        }
-      ],
       "family": "intersection-region",
       "id": "inequality-regions-practice-intersection-region-2-v1",
       "lesson": "inequality-regions",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "overlap-boundary",
+      "repair": "exterior",
       "region": {
         "kind": "circle-region",
         "h": 0,
         "k": 0,
+        "side": "right",
         "closed": false,
-        "outside": true,
-        "side": "right"
+        "cutClosed": true,
+        "outside": true
       }
     },
     {
-      "prompt": "不等式 $y\\le x+2$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "直線 $y=x+2$ の下側。境界も含むので実線で描きます。",
-      "hints": [
-        "$x$ を一つ決めたとき、$y$ はどちら側の値を取りますか。",
-        "直線上にない点 $(0,1)$ を不等式に代入してみましょう。"
-      ],
-      "steps": [
-        {
-          "title": "境界を決める",
-          "text": "等号にすると直線 $y=x+2$ です。境界も含むので実線で描きます。"
-        },
-        {
-          "title": "塗る側を決める",
-          "text": "点 $(0,1)$ では $1\\le 2$ が成り立ちます。この点を含む、直線の下側を塗ります。"
-        }
-      ],
       "family": "half-plane-region",
       "id": "inequality-regions-practice-half-plane-region-3-v1",
       "lesson": "inequality-regions",
       "stage": "practice",
-      "kind": "paper",
       "repair": "test-side",
-      "answerInSteps": true,
       "region": {
         "kind": "half-plane",
+        "slope": 1,
         "intercept": 2,
         "side": "below",
         "closed": true
       }
     },
     {
-      "prompt": "連立不等式 $(x-1)^2+(y-1)^2\\le4,\\ x\\le1$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "中心 $(1,1)$、半径 $2$ の円の内部のうち左半分。円弧も直径も両端を含めて描きます。",
-      "hints": [
-        "$x$ 座標が $1$ 以下となるのは、直線 $x=1$ のどちら側ですか。",
-        "直線 $x=1$ 上の点も、円の不等式を満たす必要があります。"
-      ],
-      "steps": [
-        {
-          "title": "重なる部分を選ぶ",
-          "text": "中心 $(1,1)$、半径 $2$ の円の内部で、$x\\le1$ を満たすのは、縦の直径とその左側です。"
-        },
-        {
-          "title": "境界を確かめる",
-          "text": "直径の両端 $(1,-1),(1,3)$ は円周上です。両方の条件に等号があるので、円弧も直径も両端を含めて描きます。"
-        }
-      ],
       "family": "intersection-region",
       "id": "inequality-regions-practice-intersection-region-3-v1",
       "lesson": "inequality-regions",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "overlap-boundary",
-      "answerInSteps": true,
+      "repair": "closed-ends",
       "region": {
         "kind": "circle-region",
         "h": 1,
         "k": 1,
         "side": "left",
-        "closed": true
+        "closed": true,
+        "cutClosed": true
       }
     },
     {
-      "prompt": "不等式 $y<x+1$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "直線 $y=x+1$ の下側。境界は含まないので破線で描きます。",
-      "hints": [
-        "$y=x+1$ を満たす点が領域に入るか確かめます。",
-        "直線上にない点 $(0,0)$ を不等式に代入してみましょう。"
-      ],
-      "steps": [
-        {
-          "title": "境界を決める",
-          "text": "等号にすると直線 $y=x+1$ です。境界は含まないので破線で描きます。"
-        },
-        {
-          "title": "塗る側を決める",
-          "text": "点 $(0,0)$ では $0<1$ が成り立ちます。この点を含む、直線の下側を塗ります。"
-        }
-      ],
       "family": "half-plane-region",
       "id": "inequality-regions-review-half-plane-region-1-v1",
       "lesson": "inequality-regions",
       "stage": "review",
-      "kind": "paper",
       "repair": "test-side",
-      "answerInSteps": true,
       "region": {
         "kind": "half-plane",
-        "intercept": 1,
+        "slope": 1,
+        "intercept": 0,
         "side": "below",
         "closed": false
       }
     },
     {
-      "prompt": "連立不等式 $x^2+(y-1)^2<4,\\ x\\le0$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "中心 $(0,1)$、半径 $2$ の円の内部のうち左半分。円弧は含まず、直径は両端を除いて含みます。",
-      "hints": [
-        "原点と、そこから左に $1$ 進んだ点で、二つの条件を確かめましょう。",
-        "直線 $x=0$ 上の点も、円の不等式を満たす必要があります。"
-      ],
-      "steps": [
-        {
-          "title": "重なる部分を選ぶ",
-          "text": "中心 $(0,1)$、半径 $2$ の円の内部で、$x\\le0$ を満たすのは、縦の直径とその左側です。"
-        },
-        {
-          "title": "境界を確かめる",
-          "text": "直径の両端 $(0,-1),(0,3)$ は円周上です。円の条件に等号がないので、円弧は含まず、直径は両端を除いて含みます。"
-        }
-      ],
       "family": "intersection-region",
       "id": "inequality-regions-review-intersection-region-1-v1",
       "lesson": "inequality-regions",
       "stage": "review",
-      "kind": "paper",
       "repair": "overlap-boundary",
-      "answerInSteps": true,
       "region": {
         "kind": "circle-region",
         "h": 0,
         "k": 1,
         "side": "left",
-        "closed": false
+        "closed": false,
+        "cutClosed": true
       }
     },
     {
@@ -5901,129 +5716,61 @@
       }
     },
     {
-      "prompt": "不等式 $y\\ge x+3$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "直線 $y=x+3$ の上側。境界も含むので実線で描きます。",
-      "hints": [
-        "直線を描く前に、境界を含むかどうかを確認しましょう。",
-        "直線上にない点 $(0,4)$ を不等式に代入してみましょう。"
-      ],
-      "steps": [
-        {
-          "title": "境界を決める",
-          "text": "等号にすると直線 $y=x+3$ です。境界も含むので実線で描きます。"
-        },
-        {
-          "title": "塗る側を決める",
-          "text": "点 $(0,4)$ では $4\\ge 3$ が成り立ちます。この点を含む、直線の上側を塗ります。"
-        }
-      ],
       "family": "half-plane-region",
       "id": "chapter-three-check-practice-half-plane-region-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
       "repair": "operation-half-plane-region",
-      "answerInSteps": true,
       "region": {
         "kind": "half-plane",
-        "intercept": 3,
+        "slope": -1,
+        "intercept": -1,
         "side": "above",
         "closed": true
       }
     },
     {
-      "prompt": "不等式 $y<x+2$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "直線 $y=x+2$ の下側。境界は含まないので破線で描きます。",
-      "hints": [
-        "境界上と、その上下に点を一つずつ取ると区別できます。",
-        "直線上にない点 $(0,1)$ を不等式に代入してみましょう。"
-      ],
-      "steps": [
-        {
-          "title": "境界を決める",
-          "text": "等号にすると直線 $y=x+2$ です。境界は含まないので破線で描きます。"
-        },
-        {
-          "title": "塗る側を決める",
-          "text": "点 $(0,1)$ では $1<2$ が成り立ちます。この点を含む、直線の下側を塗ります。"
-        }
-      ],
       "family": "half-plane-region",
       "id": "chapter-three-check-review-half-plane-region-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
       "repair": "operation-half-plane-region",
-      "answerInSteps": true,
       "region": {
         "kind": "half-plane",
+        "slope": -1,
         "intercept": 2,
         "side": "below",
         "closed": false
       }
     },
     {
-      "prompt": "連立不等式 $(x+1)^2+(y-1)^2\\le4,\\ x\\ge-1$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "中心 $(-1,1)$、半径 $2$ の円の内部のうち右半分。円弧も直径も両端を含めて描きます。",
-      "hints": [
-        "$x$ 座標を中心の $x$ 座標と比べて、残す側を決めます。",
-        "直線 $x=-1$ 上の点も、円の不等式を満たす必要があります。"
-      ],
-      "steps": [
-        {
-          "title": "重なる部分を選ぶ",
-          "text": "中心 $(-1,1)$、半径 $2$ の円の内部で、$x\\ge-1$ を満たすのは、縦の直径とその右側です。"
-        },
-        {
-          "title": "境界を確かめる",
-          "text": "直径の両端 $(-1,-1),(-1,3)$ は円周上です。両方の条件に等号があるので、円弧も直径も両端を含めて描きます。"
-        }
-      ],
       "family": "intersection-region",
       "id": "chapter-three-check-practice-intersection-region-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
       "repair": "operation-intersection-region",
-      "answerInSteps": true,
       "region": {
         "kind": "circle-region",
         "h": -1,
         "k": 1,
         "side": "right",
-        "closed": true
+        "closed": true,
+        "cutClosed": false
       }
     },
     {
-      "prompt": "連立不等式 $x^2+(y-1)^2\\le4,\\ x\\le0$ の表す領域を図示し、境界を含むか答えなさい。",
-      "answer": "中心 $(0,1)$、半径 $2$ の円の内部のうち左半分。円弧も直径も両端を含めて描きます。",
-      "hints": [
-        "中心から $x$ 軸と平行に動き、条件を満たす向きを探しましょう。",
-        "直線 $x=0$ 上の点も、円の不等式を満たす必要があります。"
-      ],
-      "steps": [
-        {
-          "title": "重なる部分を選ぶ",
-          "text": "中心 $(0,1)$、半径 $2$ の円の内部で、$x\\le0$ を満たすのは、縦の直径とその左側です。"
-        },
-        {
-          "title": "境界を確かめる",
-          "text": "直径の両端 $(0,-1),(0,3)$ は円周上です。両方の条件に等号があるので、円弧も直径も両端を含めて描きます。"
-        }
-      ],
       "family": "intersection-region",
       "id": "chapter-three-check-review-intersection-region-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
       "repair": "operation-intersection-region",
-      "answerInSteps": true,
       "region": {
         "kind": "circle-region",
         "h": 0,
         "k": 1,
         "side": "left",
-        "closed": true
+        "closed": true,
+        "cutClosed": false
       }
     },
     {

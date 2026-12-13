@@ -378,60 +378,78 @@ test('the arc is straightened without stretching, then both heights are rescaled
  assert.ok(ratio>.997);
 });
 
-test('the inequality in each question determines the painted side, line style and endpoints',async()=>{
- const {exercises}=await import(contentModule(new URL('../app/content/lessons.ts',import.meta.url)));
- const {geometryAnswerFigure}=await loadDisplay('Math2GeometryAnswerDiagram');
+test('one region gives the statement, boundary, side, moving test and endpoint decision',async()=>{
+ const {exercises,lessons,questionBank}=await import(contentModule(new URL('../app/content/lessons.ts',import.meta.url)));
+ const {regionPlot,pointTests}=await import(contentModule(new URL('../app/lib/regions.ts',import.meta.url)));
+ const {reviewCandidatesFor}=await import(contentModule(new URL('../app/lib/progress.ts',import.meta.url)));
  const {answerGraph}=await loadDisplay('ExerciseAnswerDiagram');
- const problems=exercises.filter(q=>['half-plane-region','intersection-region'].includes(q.family)&&q.stage!=='ready');
- assert.equal(problems.length,14);
- assert.deepEqual(exercises.filter(e=>e.region).map(e=>e.id),problems.map(e=>e.id));
- const directions=new Set(),angles=new Set();
- const square=(letter,h)=>h?'('+letter+(h>0?'-':'+')+Math.abs(h)+')^2':letter+'^2';
- for(const q of problems){
-  const f=geometryAnswerFigure(q),spec=q.region;
-  assert.ok(spec&&answerGraph(q)&&f,q.id);
-  const shaded=(x,y)=>f.areas.some(a=>a.from<=x&&x<=a.to&&a.lower(x)<y&&y<a.upper(x));
-  const statement=q.prompt.split('$')[1].replaceAll(' ','');
+ const get=q=>q.steps?.find(s=>s.drawing?.kind==='region')?.drawing.task;
+ const originals=exercises.filter(q=>['half-plane-region','intersection-region'].includes(q.family)&&q.stage!=='ready');
+ const problems=questionBank.filter(get),samples=lessons.flatMap(l=>l.examples).filter(get);
+ assert.equal(originals.length,14);
+ assert.deepEqual(exercises.filter(get).map(q=>q.id),originals.map(q=>q.id));
+ assert.equal(problems.length,15);
+ assert.equal(samples.length,2);
+ const directions=new Set(),angles=new Set(),tips=new Set();
+ const sign=v=>v>0?'+'+v:v<0?String(v):'';
+ const square=(letter,h)=>h?'('+letter+sign(-h)+')^2':letter+'^2';
+ const compare=(more,closed)=>more?(closed?'\\ge':'>'):(closed?'\\le':'<');
+ const match=(d,closed)=>closed?d>=0:d>0;
+ for(const q of [...problems,...samples]){
+  const spec=get(q),scene=regionPlot(spec),id=q.id||q.title;
+  if(q.answer)assert.ok(answerGraph(q),id);
+  const statement=q.prompt.split('$')[1];
   const work=q.steps.map(s=>s.text).join(' ');
+  const texts=[work,q.answer].filter(Boolean);
   if(spec.kind==='half-plane'){
    const b=spec.intercept,above=spec.side==='above';
-   const op=above?(spec.closed?'\\ge':'>'):(spec.closed?'\\le':'<');
+   const op=compare(above,spec.closed);
    directions.add(op);
-   assert.equal(statement,'y'+op+'x+'+b,q.id);
-   assert.equal(f.curves[0].dashed,!spec.closed);
-   for(const x of [-2,0,2]){
-    assert.equal(f.curves[0].value(x),x+b,q.id);
-    assert.equal(shaded(x,x+b+.5),above,q.id);
-    assert.equal(shaded(x,x+b-.5),!above,q.id);
+   assert.equal(statement,'y'+op+' '+(spec.slope>0?'':'-')+'x'+sign(b),id);
+   assert.equal(scene.condition,statement);
+   for(const x of [-2,0,2])for(const delta of [-.5,0,.5]){
+    const y=spec.slope*x+b+delta;
+    assert.deepEqual(pointTests(spec,[x,y]),[match(above?delta:-delta,spec.closed)],id);
    }
-   for(const s of [q.answer,f.description,work]){
-    assert.ok(s.includes(above?'上側':'下側'),q.id);
-    assert.ok(s.includes(spec.closed?'実線':'破線'),q.id);
+   for(const s of texts){
+    assert.ok(s.includes(above?'上側':'下側'),id);
+    assert.ok(s.includes(spec.closed?'実線':'破線'),id);
    }
-  }else{
-   const {h,k,outside,closed}=spec,side=spec.side==='left'?-1:1;
-   const op=outside?'>':closed?'\\le':'<';
-   const condition=square('x',h)+'+'+square('y',k)+op+'4,\\x'+(side<0?'\\le':'\\ge')+h;
-   assert.equal(statement,condition,q.id);
-   const circle=f.circles[0];
-   assert.deepEqual([circle.x,circle.y,circle.r,circle.dashed],[h,k,2,!closed]);
-   assert.deepEqual(f.points.map(p=>[p.x,p.y,p.open]),[[h,k-2,!closed],[h,k+2,!closed]]);
-   if(outside){
-    assert.equal(shaded(h+1,k),false);
-    assert.equal(shaded(h+1,k+2),true);
-    assert.equal(shaded(h-1,k+2),false);
-    assert.equal(shaded(h+2.4,k),true);
-    assert.equal(f.segments.length,2);
-   }else{
-    angles.add(spec.side+'-'+closed);
-    assert.equal(shaded(h+side,k),true,q.id);
-    assert.equal(shaded(h-side,k),false,q.id);
-    assert.equal(shaded(h+side,k+2),false,q.id);
-    assert.deepEqual(f.segments.map(s=>[s.from,s.to]),[[[h,k-2],[h,k+2]]]);
-    for(const s of [q.answer,f.description,work])assert.ok(s.includes(side<0?'左':'右'),q.id);
+   for(const t of [0,.5,1]){
+    assert.deepEqual(scene.probe(t).ok,[t===.5?spec.closed:t===1],id);
+   }
+   continue;
+  }
+  const {h,k,outside,closed,cutClosed}=spec,right=spec.side==='right';
+  const condition=square('x',h)+'+'+square('y',k)+compare(outside,closed)+'4,\\ x'+compare(right,cutClosed)+h;
+  assert.equal(statement,condition,id);
+  assert.equal(scene.first+',\\ '+scene.second,statement);
+  assert.deepEqual([scene.includeArc,scene.includeCut,scene.includeTips],[closed,cutClosed,closed&&cutClosed]);
+  assert.deepEqual([scene.bottom,scene.top],[scene.project([h,k-2]),scene.project([h,k+2])]);
+  assert.equal(scene.cuts.length,outside?2:1);
+  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
+   const square=i*i+j*j;
+   assert.deepEqual(pointTests(spec,[h+i,k+j]),[match(outside?square-4:4-square,closed),match(right?i:-i,cutClosed)],id);
+  }
+  assert.deepEqual(scene.probe(0).ok,[true,true]);
+  assert.deepEqual(scene.probe(.5).ok,[true,cutClosed]);
+  assert.deepEqual(scene.probe(1).ok,[closed,cutClosed]);
+  for(const s of texts){
+   assert.ok(s.includes(right?'右':'左')&&s.includes(outside?'外部':'内部'),id);
+   assert.ok(s.includes('両端')||outside&&s.includes('または'),id);
+  }
+  if(!outside)angles.add(spec.side+'-'+closed);
+  tips.add(closed+'-'+cutClosed);
+  if(q.answer&&!q.pairedReviewOf){
+   const candidates=reviewCandidatesFor(id);
+   assert.ok(candidates.length,id);
+   for(const alt of candidates){
+    const task=get(alt);
+    assert.deepEqual([!!task.outside,task.closed,task.cutClosed],[!!outside,closed,cutClosed],alt.id);
    }
   }
  }
  assert.equal(directions.size,4);
  assert.equal(angles.size,4);
+ assert.equal(tips.size,3);
 });

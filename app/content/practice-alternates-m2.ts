@@ -1,3 +1,4 @@
+import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
 import {chordReview} from "./chord-exercises";
 import {pairReview} from "./two-circle-exercises";
@@ -646,6 +647,9 @@ export const practiceAlternatesM2 = {
     kind:"distances",axis:"x",a:-1,b:2,ratio:2,
   }),
   // 不等式の領域
+  "inequality-regions-practice-intersection-region-2-v1":regionReview({
+    kind:"circle-region",h:-1,k:1,side:"left",closed:false,cutClosed:true,outside:true,
+  }),
   "inequality-regions-ready-half-plane-region-1-v1": {
     kind: "paper", prompt: m`不等式 $y\le2x-1$ の表す領域の境界線の式を書き、境界を含むか答えなさい。`,
     hint: m`境界上では左右の値が等しくなります。`,

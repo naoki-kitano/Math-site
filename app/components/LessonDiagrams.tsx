@@ -61,14 +61,6 @@ const figures:Record<string,Diagram[]>={
    circles:[{x:1,y:0,r:2,label:"$(x-1)^2+y^2=4$"}],curves:[{label:"$y=0$",value:()=>0,color:blue}],points:[{x:-1,y:0,label:"$A(-1,0)$"},{x:1,y:0,label:"中心 $(1,0)$"},{x:3,y:0,label:"$B(3,0)$"}]},
   {title:"中点でも範囲を確かめる",description:"元の点の横の座標が $0$ から $2$ までなら、中点では $0$ から $1$ までです。両端も含みます。",xRange:[-1,3],yRange:[-1,3],
    curves:[{label:"$Q$ の線分：$y=x$、$0\\le x\\le2$",value:x=>x,from:0,to:2,color:blue}],segments:[{from:[0,0],to:[1,1],width:5,label:"$P$ の軌跡：$y=x$、$0\\le x\\le1$"}],points:[{x:0,y:0,label:"$(0,0)$"},{x:1,y:1,label:"$(1,1)$"},{x:2,y:2,label:"元の線分の端 $(2,2)$"}]}
- ],
- "inequality-regions":[
-  {title:"境界のどちら側かを試す",description:"点 $(0,2)$ は条件を満たすので、その点を含む上側です。破線上は含みません。",xRange:[-3,3],yRange:[-2,4],
-   curves:[{label:"含まない境界 $y=x+1$",value:x=>x+1,dashed:true}],areas:[{from:-3,to:3,upper:()=>4,lower:x=>x+1,label:"色を付けた側が $y>x+1$（画面の外にも続きます）"}],points:[{x:0,y:2,label:"試す点 $(0,2)$"}]},
-  {title:"二つの条件の重なり",description:"円の内側と $x\\ge0$ の重なり。円周は含みません。直径は $-1<y<3$ の部分を含みます。",xRange:[-3,3],yRange:[-2,4],
-   circles:[{x:0,y:1,r:2,label:"含まない円周 $x^2+(y-1)^2=4$",dashed:true}],
-   areas:[{from:0,to:2,upper:x=>1+Math.sqrt(4-x*x),lower:x=>1-Math.sqrt(4-x*x),label:"$x^2+(y-1)^2<4$ かつ $x\\ge0$"}],
-   segments:[{from:[0,-1],to:[0,3]}],points:[{x:0,y:-1,label:"$(0,-1)$ は除く",open:true},{x:0,y:3,label:"$(0,3)$ は除く",open:true}]}
  ]
 };
 export default function LessonDiagrams({slug,index}:{slug:string;index:number}){

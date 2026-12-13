@@ -1,3 +1,4 @@
+import {regionQuestion,regionSample,type RegionQuestion,type RegionSample} from "./region-exercises";
 import {locusQuestion,locusSample,type LocusQuestion,type LocusSample} from "./locus-exercises";
 import {chordQuestion,chordSample,type ChordQuestion,type ChordSample} from "./chord-exercises";
 import {pairQuestion,pairSample,type PairQuestion,type PairSample} from "./two-circle-exercises";
@@ -30,6 +31,7 @@ export type StepDrawing = {
   /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
   workingTex?: string;
 } & (
+  | {kind:"region"; task: import("../lib/regions").Region}
   | {kind:"locus"; task: import("../lib/locus").Locus}
   | {kind:"chord"; task: import("../lib/common-chord").CommonLine}
   | {kind:"circles"; task: import("../lib/two-circles").TwoCircles}
@@ -53,14 +55,7 @@ export type StepDrawing = {
 );
 export type Step = {title:string; text:string; tex?:string; drawing?:StepDrawing};
 export type Example = { id?:string; guidedIds?:string[]; title: string; prompt: string; tex?: string; steps: Step[] };
-// Shared by the region exercise and its answer graph. The circle problems
-// use radius 2 and include the vertical boundary wherever both tests hold.
-export type Region =
-  | {kind:"half-plane"; intercept:number; side:"above"|"below"; closed:boolean}
-  | {kind:"circle-region"; h:number; k:number; side:"left"|"right"; closed:boolean; outside?:false}
-  | {kind:"circle-region"; h:number; k:number; side:"right"; closed:false; outside:true};
 export type Exercise = {
-  region?: Region;
   /** A review-only question can only count towards its original question. */
   pairedReviewOf?: string;
   /** Reserve this equivalent prerequisite too, without equating the skills or their records. */
@@ -196,14 +191,15 @@ exercises.push(...chapterOneExercises);
 lessons.push(...chapterTwoLessons);
 exercises.push(...chapterTwoExercises);
 const chapterThree=chapterThreeData as {
- lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample|IntersectionSample|ContactSample|PivotSample|PairSample|ChordSample|LocusSample)[]})[];
- exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion|IntersectionQuestion|ContactQuestion|PivotQuestion|PairQuestion|ChordQuestion|LocusQuestion)[];
+ lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample|IntersectionSample|ContactSample|PivotSample|PairSample|ChordSample|LocusSample|RegionSample)[]})[];
+ exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion|IntersectionQuestion|ContactQuestion|PivotQuestion|PairQuestion|ChordQuestion|LocusQuestion|RegionQuestion)[];
 };
 for(const l of chapterThree.lessons){
-  lessons.push({...l,examples:l.examples.map(e=>"locus" in e?locusSample(e):"chord" in e?chordSample(e):"pair" in e?pairSample(e):"pivot" in e?pivotSample(e):"contact" in e?contactSample(e):"intersection" in e?intersectionSample(e):"circle" in e?circleExample(e):e)});
+  lessons.push({...l,examples:l.examples.map(e=>"region" in e?regionSample(e):"locus" in e?locusSample(e):"chord" in e?chordSample(e):"pair" in e?pairSample(e):"pivot" in e?pivotSample(e):"contact" in e?contactSample(e):"intersection" in e?intersectionSample(e):"circle" in e?circleExample(e):e)});
 }
 for(const q of chapterThree.exercises){
-  if("locus" in q)exercises.push(locusQuestion(q));
+  if("region" in q)exercises.push(regionQuestion(q));
+  else if("locus" in q)exercises.push(locusQuestion(q));
   else if("chord" in q)exercises.push(chordQuestion(q));
   else if("pair" in q)exercises.push(pairQuestion(q));
   else if("pivot" in q)exercises.push(pivotQuestion(q));

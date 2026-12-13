@@ -513,11 +513,13 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 不等式の領域 / intersection-region
   {
     "指定された点が共通部分に入るか調べる": ["inequality-regions-ready-intersection-region-1-v1"],
-    "共通部分全体を図示する": [
-      "inequality-regions-guided-intersection-region-1-v1", "inequality-regions-practice-intersection-region-1-v1",
-      "inequality-regions-practice-intersection-region-2-v1", "inequality-regions-practice-intersection-region-3-v1",
-      "inequality-regions-review-intersection-region-1-v1",
+    "円周を含まない半円の両端を確かめる": [
+      "inequality-regions-guided-intersection-region-1-v1","inequality-regions-review-intersection-region-1-v1",
     ],
+    "両方の等号を許す半円を図示する": [
+      "inequality-regions-practice-intersection-region-1-v1","inequality-regions-practice-intersection-region-3-v1",
+    ],
+    "円外と半平面の共通部分を図示する": ["inequality-regions-practice-intersection-region-2-v1"],
   },
   // 章末確認：図形と方程式 / coordinate-conditions
   {

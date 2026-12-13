@@ -1,4 +1,5 @@
 import {teal as firstCircle,amber as secondCircle} from "../lib/intersections";
+import {RegionExample} from "./RegionPicture";
 import {ChordExample} from "./ChordPicture";
 import {PairExample} from "./CirclePairPicture";
 import {PivotExample} from "./PivotPicture";
@@ -95,6 +96,7 @@ export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  if(short==='two-circles')return <PairExample stage={stage} reduce={reduce}/>;
  if(short==='crossing')return <IntersectionExample stage={stage} reduce={reduce}/>;
  if(short==='completed-circle')return <CircleLevel key={stage} stage={stage} reduce={reduce}/>;
+ if(short==="region")return <RegionExample stage={stage} reduce={reduce}/>;
  if(short==="chord")return <ChordExample stage={stage} reduce={reduce}/>;
  if(short==="tangent")return <PivotExample stage={stage} reduce={reduce}/>;
  if(short==="circle-line")return <ContactExample stage={stage} reduce={reduce}/>;

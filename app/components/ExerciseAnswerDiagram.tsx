@@ -4,7 +4,6 @@ import Math1DataAnswerDiagram from "./Math1DataAnswerDiagram";
 import {math1DataAnswerFigures} from "../content/math1-data-answer-figures";
 import Math1LogicAnswerDiagram from "./Math1LogicAnswerDiagram";
 import type {Exercise} from "../content/lessons";
-import Math2GeometryAnswerDiagram from "./Math2GeometryAnswerDiagram";
 import Math2TrigAnswerDiagram, {trigAnswerDiagramIds} from "./Math2TrigAnswerDiagram";
 import Math2ExplogAnswerDiagram, {explogAnswerIds} from "./Math2ExplogAnswerDiagram";
 
@@ -41,7 +40,7 @@ export function QuestionDiagram({exercise,revealed=false}:{exercise:Exercise;rev
 export function answerPicture(exercise:Exercise){
  const picture=stepPicture(exercise.steps,exercise.id);
  if(picture)return picture;
- const Graph=exercise.region?Math2GeometryAnswerDiagram:diagrams.get(exercise.id);
+ const Graph=diagrams.get(exercise.id);
  if(!Graph)return null;
  // For a moving boundary or a retraced segment, see the setup first.
  return {
