@@ -41,6 +41,7 @@ const cases=(examples?Object.keys(catalogue):[
  ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
 ]).filter(id=>{
  const q=catalogue[id],picture=linked(q);
+ if(group==="identities")return picture?.kind==="sign"||picture?.kind==="trig-cancel";
  if(group==="reference-triangles")return picture?.kind==="unit"&&picture.task.kind==="special"&&picture.task.degrees%90!==0;
  if(group==="lines")return picture?.kind==="slope"||picture?.kind==="fixed";
  if(group==="working")return picture?.workingTex!==undefined;

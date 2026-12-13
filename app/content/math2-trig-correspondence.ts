@@ -12,13 +12,14 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'trig-identities':{
-  title:'同じ因数を作って約分する',goal:'平方和の関係と、約分できる条件を結び付けます。',
-  check:m`元の分母を $0$ にしないため、$\cos\theta\ne-1$ とします。`,
+  title:'二乗の和から分かること',goal:'単位円の式を使い、座標の大きさと符号を分けます。',check:'',
   steps:[
-   {label:'使う平方和',text:m`$\frac{\sin^2\theta}{1+\cos\theta}$ を簡単にします。単位円の式から、正弦と余弦の平方和は $1$ です。`,formulas:[m`\sin^2\theta+\cos^2\theta=1`]},
-   {label:'分子を直す',text:m`平方和の関係を使い、分子を余弦の式に直します。`,formulas:[m`{\color{#176c82}{\sin^2\theta}}={\color{#176c82}{1-\cos^2\theta}}`,m`\frac{\sin^2\theta}{1+\cos\theta}=\frac{1-\cos^2\theta}{1+\cos\theta}`]},
-   {label:'共通する因数',text:m`和と差の積にすると、分母と同じ因数が見えます。`,formulas:[m`\frac{(1-\cos\theta){\color{#936114}{(1+\cos\theta)}}}{{\color{#936114}{1+\cos\theta}}}`]},
-   {label:'0でない同じ因数で割る',text:m`$1+\cos\theta\ne0$ なので、分子と分母をその因数で割れます。`,formulas:[m`\frac{\sin^2\theta}{1+\cos\theta}=1-\cos\theta`]}
+   {label:'単位円の式',text:m`単位円上の点を $(\cos\theta,\sin\theta)$ と書くと、原点からの距離は $1$。三平方の定理が使えます。`,formulas:[m`\cos^2\theta+\sin^2\theta=1`]},
+   {label:'二乗から分かること',text:m`$\sin\theta=\frac45$ なら、余弦の二乗は $1-\frac{16}{25}=\frac9{25}$。同じ高さに点が二つあるので、余弦はまだ一つに決まりません。`,formulas:[m`\cos\theta=\pm\frac35`]},
+   {label:'角で符号を決める',text:m`さらに $\frac{\pi}{2}<\theta<\pi$ なら、点は左側です。横の座標は負の方を選びます。`,formulas:[m`\cos\theta=-\frac35`]},
+   {label:'正接が分かるとき',text:m`$\cos\theta\ne0$ なら、二乗の和の両辺を $\cos^2\theta$ で割れます。正接から余弦の二乗が分かります。`,formulas:[m`1+\frac{\sin^2\theta}{\cos^2\theta}=\frac{1}{\cos^2\theta}`,m`1+\tan^2\theta=\frac{1}{\cos^2\theta}`]},
+   {label:'分母と同じ因数を作る',text:m`$\cos\theta\ne-1$ のとき、$\frac{\sin^2\theta}{1+\cos\theta}$ を簡単にします。分母に合わせて分子も余弦で書きます。`,formulas:[m`\sin^2\theta=1-\cos^2\theta`,m`=(1-\cos\theta)(1+\cos\theta)`]},
+   {label:'0でない同じ因数で割る',text:m`$1+\cos\theta\ne0$ なので、この因数で分子と分母を割れます。`,formulas:[m`\frac{(1-\cos\theta){\color{#126960}{(1+\cos\theta)}}}{{\color{#126960}{1+\cos\theta}}}=1-\cos\theta`]}
   ]
  },
  'trig-graphs':{

@@ -7,12 +7,6 @@ const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,nu
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
 const figures:Record<string,Diagram[]>={
- "trig-identities":[
-  {title:"平方根の候補から象限で選ぶ",description:"同じ縦の座標でも横には正負の二候補があります。第二象限の条件があるので左側を選びます。",...unit,
-   curves:[{label:"$y=\\frac{3}{5}$",value:()=>.6,color:blue}],points:[{x:-.8,y:.6,label:"選ぶ点 $(-\\frac{4}{5},\\frac{3}{5})$"},{x:.8,y:.6,label:"第一象限の候補は条件外",open:true}]},
-  {title:"平方和の関係に戻る",description:"正弦と余弦は単位円の縦と横です。円の式から平方和が $1$ と分かります。約分には、正弦がゼロでない条件が必要です。",...unit,
-   segments:[{from:[0,0],to:[.8,.6],label:"斜辺 $1$"},{from:[0,0],to:[.8,0],label:"横 $\\cos\\theta$"},{from:[.8,0],to:[.8,.6],label:"縦 $\\sin\\theta$"}],points:[{x:.8,y:.6,label:"第一象限の点で図示（平方和は全象限で成立）"}]}
- ],
  "trig-graphs":[
   {title:"縦を二倍にして、上へ一移動する",description:"中心は $y=1$、そこから上下へ $2$ ずつ振れます。一周分の横の長さは変わりません。",xRange:[-.5,2*pi+.5],yRange:[-2,4],xTicks:quarterTicks,
    curves:[{label:"$y=2\\sin x+1$",value:x=>2*Math.sin(x)+1,from:0,to:2*pi},{label:"中心 $y=1$",value:()=>1,dashed:true,color:blue}],points:quarterTicks.map(t=>({x:t.value,y:2*Math.sin(t.value)+1,label:t.label+" で $y="+Math.round(2*Math.sin(t.value)+1)+"$"}))},

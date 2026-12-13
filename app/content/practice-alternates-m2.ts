@@ -1,5 +1,6 @@
 import {unitReview} from "./unit-exercises";
 import {changeReview} from "./change-exercises";
+import {signReview} from "./sign-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -707,11 +708,37 @@ export const practiceAlternatesM2 = {
     title: "引く順に注意する", reason: m`$\cos^2\theta+\sin^2\theta=1$ なので、$\cos^2\theta-1=\cos^2\theta-(\cos^2\theta+\sin^2\theta)=-\sin^2\theta$ です。`,
     answer: m`$-\sin^2\theta$`,
   },
+  "trig-identities-guided-sign-v1": signReview({given:"cos",legs:[5,-12],onlySign:true}),
+  "trig-identities-guided-cancel-v1": {
+    kind: "paper", prompt: m`$\sin\theta\ne0$ のとき、$\dfrac{1-\cos^2\theta}{\sin\theta}$ を簡単にしなさい。`,
+    hint: m`分母と同じ因数を作るため、分子を正弦だけで表せますか。`,
+    steps: [
+      {title:"分母の二乗を作る",text:m`正弦と余弦の二乗の和が $1$ なので、分子を正弦の二乗に直せます。`,tex:m`1-\cos^2\theta=\sin^2\theta`},
+      {title:"同じ因数で割る",text:m`$\sin\theta\ne0$ なので、同じ因数どうしの商は $1$ です。`,tex:m`\sin\theta\quad(\sin\theta\ne0)`,
+        drawing:{kind:"trig-cancel",task:{trig:"sin"},workingTex:""}},
+    ],
+    answer: m`$\sin\theta$（$\sin\theta\ne0$）。`,
+  },
+  "trig-identities-practice-product-identity-v1": {
+    kind: "paper", prompt: m`$(1+\cos\theta)(1-\cos\theta)=\sin^2\theta$ を証明しなさい。`,
+    hint: m`$1$ と余弦の和と差を掛けると、余弦の一次の項はどうなりますか。`,
+    title: "平方の差にする", reason: m`和と差の積なので左辺は $1-\cos^2\theta$。単位円上では横と縦の二乗の和が $1$ なので、$\sin^2\theta$ に等しくなります。`,
+    answer: m`左辺は $1-\cos^2\theta=\sin^2\theta$。`,
+  },
+  "trig-identities-review-identity-v1": {
+    kind: "paper", prompt: m`$\sin\theta\ne-1$ のとき、$\dfrac{\cos^2\theta}{1+\sin\theta}=1-\sin\theta$ を証明しなさい。`,
+    hint: m`分子を正弦で表すと、分母と同じ因数を作れますか。`,
+    steps:[
+      {title:"平方の差を因数分解する",text:"単位円の式を使うと、分子は次の積になります。",tex:m`\cos^2\theta=1-\sin^2\theta=(1+\sin\theta)(1-\sin\theta)`},
+      {title:"分母と同じ因数で割る",text:m`$1+\sin\theta\ne0$ なのでこの因数で分子と分母を割ると、$1-\sin\theta$ が残ります。`},
+    ],
+    answer: m`$1+\sin\theta\ne0$ より、この因数で割ると $1-\sin\theta$ になります。`,
+  },
   "trig-identities-practice-ratio-identity-v1": {
-    kind: "paper", prompt: m`$\cos t\ne0$ のとき、$\dfrac1{\cos^2 t}-\tan^2 t=1$ を証明しなさい。`,
-    hint: m`正接を正弦と余弦で表し、左辺を通分します。`,
-    title: "分子と分母を同じ形にする", reason: m`$\cos t\ne0$ なので左辺は $\dfrac{1-\sin^2t}{\cos^2t}$ です。二乗の和が $1$ なので分子は $\cos^2t$。よって左辺は $1$ です。`,
-    answer: m`$\dfrac1{\cos^2 t}-\tan^2 t=1$`,
+    kind: "paper", prompt: m`$\cos t\ne0$ のとき、$\dfrac{1}{1+\tan^2 t}=\cos^2 t$ を証明しなさい。`,
+    hint: m`正接を正弦と余弦で表し、分子と分母に同じ数を掛けます。`,
+    title: "分母を二乗の和にする", reason: m`$1+\tan^2t>0$ です。正接を商で表し、上下に $0$ でない $\cos^2t$ を掛けると $\dfrac{\cos^2t}{\cos^2t+\sin^2t}$。分母は $1$ なので $\cos^2t$ です。`,
+    answer: m`左辺は $\dfrac{\cos^2t}{\cos^2t+\sin^2t}=\cos^2t$。`,
   },
   // 三角関数のグラフと周期
   "trig-graphs-ready-tangent-period-v1": {

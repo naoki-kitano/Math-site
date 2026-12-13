@@ -32,15 +32,15 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(kind==="displacement"||kind==="slope"||kind==="fixed"){
-      const dots=all("circle").map(r);
+    if(kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"){
+      const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
       }
@@ -831,16 +831,52 @@ export async function sampleLinked(svg,{kind,task}){
       check(display===expected,"distance label "+display);
     }
   }
+  function signChoice(t){
+    const [a,b]=task.legs,l=Math.hypot(a,b),x=a/l,y=b/l;
+    const vertical=task.given==="cos",tilt=task.given==="tan";
+    const norm=(n,m)=>[(n-180)/80,(114-m)/80];
+    const line=required("[data-constraint]");
+    const f=Math.min(1,t/.34);
+    const along=2*f-1;
+    const [sx,sy]=norm(val(line,"x1"),val(line,"y1"));
+    const [u,v]=norm(val(line,"x2"),val(line,"y2"));
+    compare(sx,tilt?-x:vertical?x:-Math.abs(x));
+    compare(sy,tilt?-y:vertical?-Math.abs(y):y);
+    compare(u,tilt?x*along:vertical?x:Math.abs(x)*along);
+    compare(v,tilt?y*along:vertical?Math.abs(y)*along:y);
+    const marks=all("[data-choice]");
+    check(marks.length===(f===1?2:0),"two intersections");
+    for(const mark of marks){
+      const selected=mark.dataset.choice==="keep";
+      const dot=mark.querySelector("circle");
+      const [i,j]=norm(val(dot,"cx"),val(dot,"cy"));
+      compare(i,selected||vertical?x:-x);
+      compare(j,selected||task.given==="sin"?y:-y);
+      compare(i*i+j*j,1);
+      const positive=(vertical?j:i)>0;
+      const label=mark.querySelector("[data-tex]").dataset.tex;
+      check(label.startsWith(vertical?"y=":"x=")&&!label.includes("=-")===positive,"component and sign");
+      if(t>=.88)check((dot.getAttribute("fill")==="#006b60")===selected,"wrong quadrant");
+    }
+    if(t>=.88){
+      const sector=required("[data-sector]");
+      for(const [i,j] of [[x,y],[vertical?x:-x,task.given==="sin"?y:-y]]){
+        const p=new DOMPoint(180+80*i,114-80*j).matrixTransform(sector.getCTM().inverse().multiply(svg.getCTM()));
+        check(sector.isPointInFill(p)===(i===x&&j===y),"interval excludes selected point");
+      }
+    }
+  }
   function cancel(time){
     const factor=n=>n<0?"x+"+-n:n===0?"x":"x-"+n;
     const texts=sel=>all(sel+" [data-tex]").map(s=>s.dataset.tex);
     const common=texts("[data-common]"),rest=texts("[data-rest]");
-    const a=factor(task.shared),b=factor(task.top);
-    const c=task.bottom===undefined?null:factor(task.bottom);
-    check(common[0]==="("+a+")"&&common[1]===(c?"("+a+")":a),"common factor");
-    check(rest[0]==="("+b+")"&&(c?rest[1]==="("+c+")":rest.length===1),"remaining factors");
+    const trig=kind==="trig-cancel";
+    const a=trig?"\\"+task.trig+"\\theta":factor(task.shared),b=trig?a:factor(task.top);
+    const c=task.otherInDenominator?"\\cos\\theta":task.bottom===undefined?null:factor(task.bottom);
+    check(common[0]===(trig?a:"("+a+")")&&common[1]===(c&&!trig?"("+a+")":a),"common factor");
+    check(rest[0]===(trig?b:"("+b+")")&&(c?rest[1]===(trig?c:"("+c+")"):rest.length===1),"remaining factors");
     const domain=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
-    check(domain==="x\\ne"+[task.shared,task.bottom].filter(n=>n!==undefined).join(","),"lost restriction");
+    check(domain===(trig?a+"\\ne0"+(c?",\\quad "+c+"\\ne0":""):"x\\ne"+[task.shared,task.bottom].filter(n=>n!==undefined).join(",")),"lost restriction");
     const top=all("[data-common] foreignObject"),cx=node=>val(node,"x")+val(node,"width")/2;
     compare(cx(top[0])-40,attr("[data-common] line","x1"));
     const restY=attr("[data-rest] foreignObject","y")+14;
@@ -1056,7 +1092,8 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="section")section(t);
       else if(kind==="displacement"||kind==="slope")displacement(t);
       else if(kind==="fixed")fixed(t);
-      else if(kind==="cancel")cancel(t);
+      else if(kind==="sign")signChoice(t);
+      else if(kind==="trig-cancel"||kind==="cancel")cancel(t);
       else if(kind==="gap")gap(t);
       else if(kind==="tangent")tangent(t);
       else if(kind==="variation")variation(t);

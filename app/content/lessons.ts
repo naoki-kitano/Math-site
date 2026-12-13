@@ -20,6 +20,7 @@ export type StepDrawing = {
 } & (
   | {kind:"unit"; task: import("../lib/trig-point").UnitTask}
   | {kind:"change"; task: import("../lib/point-change").Change}
+  | {kind:"sign"; task: import("../lib/choose-sign").SignTask}
   | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}
   | {kind:"locus"; task: import("../lib/locus").Locus}
@@ -35,6 +36,7 @@ export type StepDrawing = {
   | {kind:"slope"; task: import("../lib/point-gap").Endpoints}
   | {kind:"section"; task: import("../lib/segment-division").Section}
   | {kind:"displacement"; task: import("../lib/point-gap").Endpoints}
+  | {kind:"trig-cancel"; task: import("../lib/factor-division").TrigFactor}
   | {kind:"cancel"; task: import("../lib/factor-division").Cancellation}
   | {kind:"gap"; task: import("../lib/area-gap").AreaTask}
   | {kind:"variation"; task: import("../lib/polynomial-variation").Variation}

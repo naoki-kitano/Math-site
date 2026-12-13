@@ -163,3 +163,66 @@ test('reflections bisect perpendiculars and rotations preserve the unit length t
   assert.match(turn.steps[0].text,/2\\pi=/);
   assert.equal(turn.steps[1].drawing.task.via,'cycle');
 });
+const {constraint,signChoice}=await loadContent('../lib/choose-sign');
+test('a known coordinate or slope leaves two points and exactly one is inside the given interval',()=>{
+  const items=cases('sign');
+  assert.equal(items.length,10);
+  for(const item of items){
+    const v=task(item,'sign');
+    const {x,y,angle,quadrant:q,candidate:[u,w],signed,other}=signChoice(v);
+    assert.ok(item.prompt.includes(angle));
+    const {from,to}=quadrant(q);
+    const within=(x,y)=>{const t=(Math.atan2(y,x)+2*Math.PI)%(2*Math.PI);return from<t&&t<to};
+    assert.ok(within(x,y)&&!within(u,w));
+    near(Math.hypot(x,y),1);
+    near(Math.hypot(u,w),1);
+    if(v.given==='tan')near(y/x,w/u);
+    else if(v.given==='sin')near(y,w);
+    else near(x,u);
+    assert.equal(signed.startsWith('-'),(v.given==='cos'?y:x)<0);
+    assert.equal(other,signed.startsWith('-')?signed.slice(1):'-'+signed);
+    for(let t=0;t<=100;t++){
+      const {start:[a,b],end:[c,d],wedge,visible,selected}=constraint(v,t/100);
+      near((x-a)*(d-b),(y-b)*(c-a));
+      near((u-a)*(d-b),(w-b)*(c-a));
+      assert.equal(visible,t>=34);
+      assert.equal(selected,t>=88);
+      assert.ok(wedge>=0&&wedge<=Math.PI/2);
+    }
+    const lines=item.steps.map(s=>(s.tex??'')+s.text).join('|');
+    assert.ok(lines.includes(signed));
+    if(v.given==='tan')assert.match(lines,/\\cos\\theta\\ne0/);
+    else if(v.onlySign)assert.ok(lines.includes('象限'));
+  }
+  assert.throws(()=>signChoice({legs:[0,1],given:'sin'}));
+  assert.throws(()=>signChoice({legs:[3,3],given:'tan'}));
+});
+test('rewriting a square, distributing a product and dividing by a nonzero factor are not interchangeable',async()=>{
+  const {divisionParts}=await loadContent('../lib/factor-division');
+  const items=cases('trig-cancel');
+  assert.equal(items.length,5);
+  for(const q of items){
+    const step=q.steps.find(s=>s.drawing),{common,upper,lower,domain,result}=divisionParts(task(q,'trig-cancel'));
+    assert.equal(common,upper);
+    if(lower){
+      assert.equal(common,'\\sin\\theta');
+      assert.equal(lower,'\\cos\\theta');
+      assert.equal(result,m`\frac{\sin\theta}{\cos\theta}`);
+      assert.ok(domain.split(',\\quad ').every(test=>q.prompt.includes(test)));
+      assert.ok(step.tex.includes(result)&&q.steps.at(-1).tex===result+'=\\tan\\theta');
+      continue;
+    }
+    assert.equal(result,common);
+    assert.equal(lower,null);
+    assert.equal(domain,common+'\\ne0');
+    assert.ok(q.prompt.includes(domain)&&step.tex.includes(domain));
+    assert.equal(step.drawing.workingTex,'');
+    assert.ok(q.steps.at(-2).tex.includes(common.replace('\\theta','^2\\theta')));
+  }
+  const find=id=>questionBank.find(v=>v.id==='trig-identities-'+id+'-v1');
+  const proof=find('practice-product-identity');
+  for(const other of ['review-identity','guided-cancel','practice-ratio-identity']){
+    assert.equal(sameReviewSkill(proof,find(other)),false);
+  }
+  assert.equal(sameReviewSkill(find('guided-sign'),find('practice-sine-given')),false);
+});

@@ -545,6 +545,26 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`単位円の式 $x^2+y^2=1$ に、$x=\cos\theta,\ y=\sin\theta$ を入れます。求めるのが二乗なら、片方の二乗を移項するだけで、角の位置から符号を選ぶ必要はありません。`,
   },
   {
+    ids: ["trig-identities-practice-tangent-given-v1","trig-identities-practice-tangent-negative-v1"],
+    title: "傾きから横の座標を求める",
+    text: m`正接が定義されるとき、横の座標は $0$ ではありません。単位円の式を $\cos^2\theta$ で割ると $1+\tan^2\theta=\frac1{\cos^2\theta}$。余弦の二乗を求め、象限で符号を選びます。正弦は正接と余弦の積です。`,
+  },
+  {
+    ids: ["trig-identities-practice-product-identity-v1"],
+    title: "和と差の積",
+    text: m`$(1-u)(1+u)=1-u^2$ です。$u$ が正弦なら残るのは余弦の二乗、$u$ が余弦なら正弦の二乗です。`,
+  },
+  {
+    ids: ["trig-identities-review-identity-v1"],
+    title: "分母を見て因数分解する",
+    text: m`単位円の式で分子を $1-u^2$ に直すと、$(1-u)(1+u)$ と書けます。分母がこの一方なら、その因数が $0$ にならない範囲で約分できます。`,
+  },
+  {
+    ids: ["trig-synthesis-check-check-identity-v1","trig-synthesis-check-check-review-identity-v1"],
+    title: "積から分母の二乗を作る",
+    text: m`和と差の積を $1-u^2$ と書くと、正弦と余弦の二乗の和が $1$ という関係が使えます。分子を分母の二乗に直し、分母が $0$ でないことを確かめて約分します。`,
+  },
+  {
     ids: ["trig-identities-practice-ratio-identity-v1"],
     title: "正弦と余弦で書き直す",
     text: m`$\cos\theta\ne0$ なら $\tan\theta=\dfrac{\sin\theta}{\cos\theta}$。二乗して分母を $\cos^2\theta$ にそろえると、二乗の和が $1$ になる関係を使えます。`,

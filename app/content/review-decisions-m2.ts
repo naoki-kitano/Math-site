@@ -604,8 +604,9 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 三角関数の相互関係 / recover
   {
     "二乗の和から残る二乗を求める": ["trig-identities-ready-square-v1"],
-    "象限から平方根の符号を選ぶ": [
-      "trig-identities-guided-sign-v1", "trig-identities-practice-sine-given-v1",
+    "横から縦を求めて符号を説明する": ["trig-identities-guided-sign-v1"],
+    "象限から値を選び正接まで求める": [
+      "trig-identities-practice-sine-given-v1",
       "trig-identities-practice-cosine-given-v1", "trig-identities-review-recover-v1",
     ],
     "正接から正弦と余弦を求める": [
@@ -615,10 +616,9 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 三角関数の相互関係 / identity
   {
     "二乗の和の公式を使う": ["trig-identities-ready-rewrite-v1"],
-    "商を含む式を簡単にする": [
-      "trig-identities-guided-cancel-v1", "trig-identities-practice-product-identity-v1",
-      "trig-identities-review-identity-v1",
-    ],
+    "分子を分母の二乗にする": ["trig-identities-guided-cancel-v1"],
+    "和と差の積を平方の差にする": ["trig-identities-practice-product-identity-v1"],
+    "和と差の積を作って条件付きで割る": ["trig-identities-review-identity-v1"],
     "恒等式を証明する": ["trig-identities-practice-ratio-identity-v1"],
   },
   // 三角関数のグラフと周期 / wave

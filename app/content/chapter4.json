@@ -160,48 +160,51 @@
       "slug": "trig-identities",
       "title": "三角関数の相互関係",
       "chapter": "三角関数",
-      "description": "一つの値から別の値の二乗を求め、角の象限で符号を選びます。",
+      "description": "二乗が同じ二つの候補から、角の範囲を使って値を決めます。",
       "basicsTitle": "平方から大きさを求め、象限で符号を選ぶ",
       "introduction": [
-        "単位円上では $x^2+y^2=1$。横が余弦、縦が正弦なので $\\sin^2\\theta+\\cos^2\\theta=1$ になります。",
-        "平方から値を求めるときは正負の候補があります。角の範囲から象限を決めて符号を選びます。$\\cos^2 \\theta=\\frac{9}{25}$ だけでは $\\cos \\theta=\\frac{3}{5}$ と決められません。",
-        "$\\cos\\theta\\ne0$ のとき相互関係の両辺を $\\cos^2\\theta$ で割ると $1+\\tan^2 \\theta=\\frac{1}{\\cos^2 \\theta}$。正接から余弦を求めるときにも使えます。"
+        "単位円上の点の座標は $(\\cos\\theta,\\sin\\theta)$。原点からの距離が $1$ なので、$\\cos^2\\theta+\\sin^2\\theta=1$ です。",
+        "例えば $\\sin\\theta=\\frac35$ なら、$\\cos^2\\theta=1-\\frac9{25}=\\frac{16}{25}$。余弦の候補は $\\pm\\frac45$ で、角が第2象限なら負の方です。",
+        "$\\cos\\theta\\ne0$ のとき、二乗の和を $\\cos^2\\theta$ で割ると、$1+\\tan^2\\theta=\\dfrac{1}{\\cos^2\\theta}$。正接から余弦の二乗が分かります。"
       ],
-      "rule": "平方の関係で大きさを求める → 象限で符号を決める → 必要なら $\\tan \\theta=\\frac{\\sin \\theta}{\\cos \\theta}$。恒等式の証明は条件のもとで式を変形して示します。",
+      "rule": "分数を簡単にするときは、分母と同じ因数を作ります。約分しても、元の分母が $0$ になる値は除きます。",
       "examples": [
         {
-          "title": "平方根の符号を選ぶ",
-          "prompt": "$\\frac{\\pi}{2}<\\theta<\\pi$、$\\sin \\theta=\\frac{3}{5}$ のとき、余弦と正接を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "第二象限なので余弦は負です。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\cos^2 \\theta=1-\\frac{9}{25}=\\frac{16}{25}$、$\\cos \\theta=-\\frac{4}{5}$、$\\tan \\theta=\\frac{\\frac{3}{5}}{-\\frac{4}{5}}=-\\frac{3}{4}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\cos \\theta=-\\frac{4}{5},\\ \\tan \\theta=-\\frac{3}{4}$。 平方和は $\\frac{9}{25}+\\frac{16}{25}=1$、商は負です。"
-            }
-          ]
+          "title": "同じ高さの二点",
+          "sign": {
+            "given": "sin",
+            "legs": [
+              -4,
+              3
+            ]
+          }
         },
         {
-          "title": "条件を付けて式を変形する",
-          "prompt": "$\\sin\\theta\\ne0$ のとき、$\\frac{1-\\cos^2 \\theta}{\\sin \\theta}=\\sin \\theta$ を証明しなさい。",
+          "title": "分母を見て分子を直す",
+          "prompt": "$\\sin\\theta\\ne0$、$\\cos\\theta\\ne0$ のとき、$\\dfrac{1-\\cos^2\\theta}{\\sin\\theta\\cos\\theta}=\\tan\\theta$ を証明しなさい。",
           "steps": [
             {
-              "title": "注目するものを決める",
-              "text": "分子を相互関係で正弦の平方にします。"
+              "title": "分母にある正弦を作る",
+              "text": "右辺は正弦と余弦の商です。分母の正弦と約分できるよう、分子を正弦の式にします。",
+              "tex": "1-\\cos^2\\theta=\\sin^2\\theta"
             },
             {
-              "title": "途中式を書く",
-              "text": "$\\frac{1-\\cos^2\\theta}{\\sin\\theta}=\\frac{\\sin^2\\theta}{\\sin\\theta}=\\sin\\theta$。"
+              "title": "共通因数で割る",
+              "text": "正弦も余弦も $0$ でないので、分母は $0$ になりません。分子と分母を $\\sin\\theta$ で割ります。",
+              "drawing": {
+                "kind": "trig-cancel",
+                "task": {
+                  "trig": "sin",
+                  "otherInDenominator": true
+                },
+                "workingTex": ""
+              },
+              "tex": "\\frac{\\sin^2\\theta}{\\sin\\theta\\cos\\theta}=\\frac{\\sin\\theta}{\\cos\\theta}"
             },
             {
-              "title": "答えと条件を確かめる",
-              "text": "条件 $\\sin\\theta\\ne0$ のもとで、左辺を右辺に変形できました。 分母がゼロの場合まで広げることはできません。"
+              "title": "残った商を読む",
+              "text": "横の座標は $0$ でないので、縦を横で割った値は正接です。",
+              "tex": "\\frac{\\sin\\theta}{\\cos\\theta}=\\tan\\theta"
             }
           ]
         }
@@ -209,19 +212,19 @@
       "supplements": [
         {
           "id": "recover",
-          "title": "平方根には符号の判断が必要",
-          "text": "$u^2=\\frac{4}{9}$ の解は $u=\\frac{\\pm2}{3}$。三角関数では象限の情報でどちらかを選びます。",
-          "tex": "\\cos^2\\theta=1-\\sin^2\\theta",
-          "check": "第二象限で $\\cos^2 \\theta=\\frac{1}{4}$ のとき余弦は？",
-          "answer": "大きさは $\\sqrt{\\frac14}=\\frac12$。第二象限では横の座標が負なので、$\\cos\\theta=-\\frac12$ です。"
+          "title": "二乗と符号を分ける",
+          "text": "横と縦の二乗の和は $1$ です。まず未知の座標の二乗を求め、角の範囲で正負を決めます。横が $0$ でなければ、正接は縦を横で割った値です。",
+          "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+          "check": "第2象限で $\\sin\\theta=\\frac8{17}$ のとき、余弦と正接は？",
+          "answer": "余弦の二乗は $1-\\frac{64}{289}=\\frac{225}{289}$。点は左側にあるので余弦は $-\\frac{15}{17}$ です。正接は $\\frac8{17}\\div\\left(-\\frac{15}{17}\\right)=-\\frac8{15}$ です。"
         },
         {
           "id": "identity",
-          "title": "相互関係で同じ式へ直す",
-          "text": "$\\sin^2\\theta+\\cos^2\\theta=1$ を使い、分子に分母と共通の因数を作ります。約分では、元の分母が $0$ でない条件を残します。",
-          "tex": "1-\\sin^2\\theta=\\cos^2\\theta",
-          "check": "$\\sin\\theta\\ne0$ のとき、$\\frac{1-\\cos^2\\theta}{\\sin\\theta}$ を簡単にしなさい。",
-          "answer": "分子は $\\sin^2\\theta$。分母は $0$ でないので、約分すると $\\sin\\theta$ です。"
+          "title": "分母と同じ因数を作る",
+          "text": "単位円の式を使い、分子を分母と同じ三角関数で表します。約分しても、元の分母を $0$ にする値は除きます。",
+          "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+          "check": "$u\\ne0$ のとき $\\dfrac{u^2}{u}$ は？",
+          "answer": "分子は $u\\cdot u$。$u\\ne0$ なので $u$ で割ると、一つの $u$ が残ります。"
         }
       ]
     },
@@ -764,11 +767,11 @@
         },
         {
           "id": "check-recover",
-          "title": "平方根には符号の判断が必要",
-          "text": "$u^2=\\frac{4}{9}$ の解は $u=\\frac{\\pm2}{3}$。三角関数では象限の情報でどちらかを選びます。",
-          "tex": "\\cos^2\\theta=1-\\sin^2\\theta",
-          "check": "第二象限で $\\cos^2 \\theta=\\frac{1}{4}$ のとき余弦は？",
-          "answer": "大きさは $\\sqrt{\\frac14}=\\frac12$。第二象限では横の座標が負なので、$\\cos\\theta=-\\frac12$ です。"
+          "title": "二乗と符号を分ける",
+          "text": "横と縦の二乗の和は $1$ です。まず未知の座標の二乗を求め、角の範囲で正負を決めます。横が $0$ でなければ、正接は縦を横で割った値です。",
+          "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+          "check": "第2象限で $\\sin\\theta=\\frac8{17}$ のとき、余弦と正接は？",
+          "answer": "余弦の二乗は $1-\\frac{64}{289}=\\frac{225}{289}$。点は左側にあるので余弦は $-\\frac{15}{17}$ です。正接は $\\frac8{17}\\div\\left(-\\frac{15}{17}\\right)=-\\frac8{15}$ です。"
         },
         {
           "id": "check-basic-equation",
@@ -812,11 +815,11 @@
         },
         {
           "id": "check-identity",
-          "title": "相互関係で同じ式へ直す",
-          "text": "$\\sin^2\\theta+\\cos^2\\theta=1$ を使い、分子に分母と共通の因数を作ります。約分では、元の分母が $0$ でない条件を残します。",
-          "tex": "1-\\sin^2\\theta=\\cos^2\\theta",
-          "check": "$\\sin\\theta\\ne0$ のとき、$\\frac{1-\\cos^2\\theta}{\\sin\\theta}$ を簡単にしなさい。",
-          "answer": "分子は $\\sin^2\\theta$。分母は $0$ でないので、約分すると $\\sin\\theta$ です。"
+          "title": "分母と同じ因数を作る",
+          "text": "単位円の式を使い、分子を分母と同じ三角関数で表します。約分しても、元の分母を $0$ にする値は除きます。",
+          "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+          "check": "$u\\ne0$ のとき $\\dfrac{u^2}{u}$ は？",
+          "answer": "分子は $u\\cdot u$。$u\\ne0$ なので $u$ で割ると、一つの $u$ が残ります。"
         },
         {
           "id": "check-wave",
@@ -1377,332 +1380,241 @@
     },
     {
       "family": "recover",
-      "prompt": "$\\sin \\theta=\\frac{1}{2}$ のとき $\\cos^2\\theta$ を求めなさい。",
-      "answer": "$\\frac{3}{4}$。",
-      "hints": [
-        "余弦そのものではなく平方を求めます。",
-        "$\\cos^2 \\theta=1-(\\frac{1}{2})^2=\\frac{3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "$\\sin^2\\theta+\\cos^2\\theta=1$ より、$\\cos^2\\theta=1-\\left(\\frac12\\right)^2=\\frac34$。平方の値なので、符号を選ぶ必要はありません。"
-        }
-      ],
       "id": "trig-identities-ready-square-v1",
       "lesson": "trig-identities",
       "stage": "ready",
       "kind": "paper",
-      "repair": "recover"
-    },
-    {
-      "family": "identity",
-      "prompt": "$1-\\cos^2\\theta$ を正弦だけで表しなさい。",
-      "answer": "$\\sin^2\\theta$。",
+      "repair": "recover",
+      "prompt": "$\\sin\\theta=\\frac12$ のとき、$\\cos^2\\theta$ を求めなさい。",
       "hints": [
-        "平方和が $1$ になる関係を移項します。",
-        "$\\sin^2\\theta+\\cos^2\\theta=1$。"
+        "求めるのは余弦そのものですか、二乗ですか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "平方和が $1$ になる関係を移項します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2\\theta+\\cos^2\\theta=1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin^2\\theta$。"
+          "title": "二乗のまま求める",
+          "text": "単位円の半径は $1$ なので、縦の二乗を $1$ から引きます。",
+          "tex": "\\cos^2\\theta=1-\\left(\\frac12\\right)^2=\\frac34"
         }
       ],
+      "answer": "$\\frac34$。",
+      "answerInSteps": true
+    },
+    {
+      "family": "identity",
       "id": "trig-identities-ready-rewrite-v1",
       "lesson": "trig-identities",
       "stage": "ready",
       "kind": "paper",
-      "repair": "identity"
+      "repair": "identity",
+      "prompt": "$1-\\cos^2\\theta$ を正弦だけで表しなさい。",
+      "hints": [
+        "$1$ を単位円の二つの座標で表せますか。"
+      ],
+      "steps": [
+        {
+          "title": "単位円の式",
+          "text": "半径の二乗から横の二乗を引くと、縦の二乗が残ります。",
+          "tex": "1-\\cos^2\\theta=\\sin^2\\theta"
+        }
+      ],
+      "answer": "$\\sin^2\\theta$。",
+      "answerInSteps": true
     },
     {
       "family": "recover",
-      "prompt": "$\\pi<\\theta<\\frac{3\\pi}{2}$、$\\cos \\theta=-\\frac{3}{5}$ のとき正弦を求めなさい。符号も説明しなさい。",
-      "answer": "$\\sin\\theta=-\\frac45$。第三象限では縦座標が負だからです。",
-      "hints": [
-        "第三象限では正弦が負です。",
-        "$\\sin^2 \\theta=1-\\frac{9}{25}=\\frac{16}{25}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第三象限では正弦が負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 \\theta=1-\\frac{9}{25}=\\frac{16}{25}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin\\theta=-\\frac45$。第三象限では縦座標が負だからです。"
-        }
-      ],
       "id": "trig-identities-guided-sign-v1",
       "lesson": "trig-identities",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "recover"
+      "repair": "recover",
+      "sign": {
+        "given": "cos",
+        "legs": [
+          -3,
+          -4
+        ],
+        "onlySign": true
+      }
     },
     {
       "family": "identity",
-      "prompt": "$\\cos\\theta\\ne0$ のとき、$\\frac{1-\\sin^2 \\theta}{\\cos \\theta}$ を簡単にしなさい。",
-      "answer": "$\\cos\\theta$（$\\cos\\theta\\ne0$）。",
-      "hints": [
-        "分子を余弦の平方にします。",
-        "$\\frac{\\cos^2 \\theta}{\\cos \\theta}=\\cos \\theta$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "分子を余弦の平方にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\cos^2 \\theta}{\\cos \\theta}=\\cos \\theta$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\cos\\theta$（$\\cos\\theta\\ne0$）。"
-        }
-      ],
       "id": "trig-identities-guided-cancel-v1",
       "lesson": "trig-identities",
       "stage": "guided",
       "kind": "paper",
-      "repair": "identity"
-    },
-    {
-      "family": "recover",
-      "prompt": "$0<\\theta<\\frac{\\pi}{2}$、$\\sin \\theta=\\frac{4}{5}$ のとき余弦と正接を求めなさい。",
-      "answer": "余弦 $\\frac{3}{5}$、正接 $\\frac{4}{3}$。",
+      "repair": "identity",
+      "prompt": "$\\cos\\theta\\ne0$ のとき、$\\dfrac{1-\\sin^2\\theta}{\\cos\\theta}$ を簡単にしなさい。",
       "hints": [
-        "第一象限では両方正です。",
-        "$\\cos^2 \\theta=\\frac{9}{25}$、$\\cos \\theta=\\frac{3}{5}$、$\\tan \\theta=\\frac{\\frac{4}{5}}{\\frac{3}{5}}=\\frac{4}{3}$。"
+        "分子を余弦だけで表すと、分母と同じ因数はありますか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "第一象限では両方正です。"
+          "title": "分母と同じ因数を作る",
+          "text": "正弦と余弦の二乗の和は $1$。分子を $\\cos\\theta$ の二乗に直します。",
+          "tex": "1-\\sin^2\\theta=\\cos^2\\theta"
         },
         {
-          "title": "途中式を書く",
-          "text": "$\\cos^2 \\theta=\\frac{9}{25}$、$\\cos \\theta=\\frac{3}{5}$、$\\tan \\theta=\\frac{\\frac{4}{5}}{\\frac{3}{5}}=\\frac{4}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "余弦 $\\frac{3}{5}$、正接 $\\frac{4}{3}$。"
+          "title": "分母と同じ因数で割る",
+          "text": "$\\cos\\theta\\ne0$ なので、同じ因数どうしの商は $1$ です。",
+          "drawing": {
+            "kind": "trig-cancel",
+            "task": {
+              "trig": "cos"
+            },
+            "workingTex": ""
+          },
+          "tex": "\\cos\\theta\\quad(\\cos\\theta\\ne0)"
         }
       ],
+      "answer": "$\\cos\\theta$（$\\cos\\theta\\ne0$）。",
+      "answerInSteps": true
+    },
+    {
+      "family": "recover",
       "id": "trig-identities-practice-sine-given-v1",
       "lesson": "trig-identities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "recover"
+      "repair": "recover",
+      "sign": {
+        "given": "sin",
+        "legs": [
+          3,
+          4
+        ]
+      }
     },
     {
       "family": "recover",
-      "prompt": "$\\frac{3\\pi}{2}<\\theta<2\\pi$、$\\cos \\theta=\\frac{3}{5}$ のとき正弦と正接を求めなさい。",
-      "answer": "正弦 $-\\frac{4}{5}$、正接 $-\\frac{4}{3}$。",
-      "hints": [
-        "第四象限では正弦が負です。",
-        "$\\sin^2 \\theta=\\frac{16}{25}$、$\\sin \\theta=-\\frac{4}{5}$、$\\tan \\theta=-\\frac{4}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第四象限では正弦が負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 \\theta=\\frac{16}{25}$、$\\sin \\theta=-\\frac{4}{5}$、$\\tan \\theta=-\\frac{4}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $-\\frac{4}{5}$、正接 $-\\frac{4}{3}$。"
-        }
-      ],
       "id": "trig-identities-practice-cosine-given-v1",
       "lesson": "trig-identities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "recover"
+      "repair": "recover",
+      "sign": {
+        "given": "cos",
+        "legs": [
+          3,
+          -4
+        ]
+      }
     },
     {
       "family": "recover",
-      "prompt": "$0<\\theta<\\frac{\\pi}{2}$、$\\tan\\theta=2$ のとき正弦と余弦を求めなさい。",
-      "answer": "正弦 $\\frac{2\\sqrt{5}}{5}$、余弦 $\\frac{\\sqrt{5}}{5}$。",
-      "hints": [
-        "正接から $\\frac{1}{\\cos^2 \\theta}$ を求めます。",
-        "$\\frac{1}{\\cos^2 \\theta}=1+4=5$、$\\cos \\theta=\\frac{1}{\\sqrt{5}}$、$\\sin \\theta=\\frac{2}{\\sqrt{5}}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正接から $\\frac{1}{\\cos^2 \\theta}$ を求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{1}{\\cos^2 \\theta}=1+4=5$、$\\cos \\theta=\\frac{1}{\\sqrt{5}}$、$\\sin \\theta=\\frac{2}{\\sqrt{5}}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $\\frac{2\\sqrt{5}}{5}$、余弦 $\\frac{\\sqrt{5}}{5}$。"
-        }
-      ],
       "id": "trig-identities-practice-tangent-given-v1",
       "lesson": "trig-identities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "recover"
+      "repair": "recover",
+      "sign": {
+        "given": "tan",
+        "legs": [
+          1,
+          2
+        ]
+      }
     },
     {
       "family": "recover",
-      "prompt": "$\\frac{\\pi}{2}<\\theta<\\pi$、$\\tan \\theta=-\\frac{3}{4}$ のとき正弦と余弦を求めなさい。",
-      "answer": "正弦 $\\frac{3}{5}$、余弦 $-\\frac{4}{5}$。",
-      "hints": [
-        "余弦は負、正弦は正です。",
-        "$\\frac{1}{\\cos^2 \\theta}=1+\\frac{9}{16}=\\frac{25}{16}$、$\\cos \\theta=-\\frac{4}{5}$、$\\sin \\theta=(-\\frac{3}{4})(-\\frac{4}{5})=\\frac{3}{5}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余弦は負、正弦は正です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{1}{\\cos^2 \\theta}=1+\\frac{9}{16}=\\frac{25}{16}$、$\\cos \\theta=-\\frac{4}{5}$、$\\sin \\theta=(-\\frac{3}{4})(-\\frac{4}{5})=\\frac{3}{5}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $\\frac{3}{5}$、余弦 $-\\frac{4}{5}$。"
-        }
-      ],
       "id": "trig-identities-practice-tangent-negative-v1",
       "lesson": "trig-identities",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "recover"
+      "repair": "recover",
+      "sign": {
+        "given": "tan",
+        "legs": [
+          -4,
+          3
+        ]
+      }
     },
     {
       "family": "identity",
-      "prompt": "$(1-\\sin\\theta)(1+\\sin\\theta)=\\cos^2\\theta$ を証明しなさい。",
-      "answer": "すべての実数 $\\theta$ で成立します。",
-      "hints": [
-        "左辺は和と差の積です。",
-        "$(1-\\sin\\theta)(1+\\sin\\theta)=1-\\sin^2\\theta=\\cos^2\\theta$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "左辺は和と差の積です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(1-\\sin\\theta)(1+\\sin\\theta)=1-\\sin^2\\theta=\\cos^2\\theta$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "すべての実数 $\\theta$ で成立します。"
-        }
-      ],
       "id": "trig-identities-practice-product-identity-v1",
       "lesson": "trig-identities",
       "stage": "practice",
       "kind": "paper",
-      "repair": "identity"
-    },
-    {
-      "family": "identity",
-      "prompt": "$\\cos\\theta\\ne0$ のとき、$1+\\tan^2 \\theta=\\frac{1}{\\cos^2 \\theta}$ を証明しなさい。",
-      "answer": "条件 $\\cos\\theta\\ne0$ のもとで成立します。",
+      "repair": "identity",
+      "prompt": "$(1-\\sin\\theta)(1+\\sin\\theta)=\\cos^2\\theta$ を証明しなさい。",
       "hints": [
-        "正接を正弦と余弦の商に直して通分します。",
-        "$1+\\frac{\\sin^2\\theta}{\\cos^2\\theta}=\\frac{\\cos^2\\theta+\\sin^2\\theta}{\\cos^2\\theta}=\\frac1{\\cos^2\\theta}$。"
+        "$1$ と $\\sin\\theta$ の和と差が並んでいます。積にすると、どの項が消えますか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "正接を正弦と余弦の商に直して通分します。"
+          "title": "和と差の積",
+          "text": "左辺の積では、正弦の一次の項が打ち消し合います。",
+          "tex": "(1-\\sin\\theta)(1+\\sin\\theta)=1-\\sin^2\\theta"
         },
         {
-          "title": "途中式を書く",
-          "text": "$1+\\frac{\\sin^2\\theta}{\\cos^2\\theta}=\\frac{\\cos^2\\theta+\\sin^2\\theta}{\\cos^2\\theta}=\\frac1{\\cos^2\\theta}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "条件 $\\cos\\theta\\ne0$ のもとで成立します。"
+          "title": "平方和の関係",
+          "text": "単位円では横と縦の二乗の和が $1$ なので、右辺と一致します。",
+          "tex": "1-\\sin^2\\theta=\\cos^2\\theta"
         }
       ],
+      "answer": "左辺は $1-\\sin^2\\theta=\\cos^2\\theta$。",
+      "answerInSteps": true
+    },
+    {
+      "family": "identity",
       "id": "trig-identities-practice-ratio-identity-v1",
       "lesson": "trig-identities",
       "stage": "practice",
       "kind": "paper",
-      "repair": "identity"
+      "repair": "identity",
+      "prompt": "$\\cos\\theta\\ne0$ のとき、$\\dfrac{\\tan^2\\theta}{1+\\tan^2\\theta}=\\sin^2\\theta$ を証明しなさい。",
+      "hints": [
+        "正接を正弦と余弦の商に直します。分数をなくすには何を掛けますか。"
+      ],
+      "steps": [
+        {
+          "title": "分子と分母に同じ数を掛ける",
+          "text": "$1+\\tan^2\\theta>0$ です。正接を $\\dfrac{\\sin\\theta}{\\cos\\theta}$ と書き、上下に $0$ でない $\\cos^2\\theta$ を掛けます。",
+          "tex": "\\frac{\\tan^2\\theta}{1+\\tan^2\\theta}=\\frac{\\sin^2\\theta}{\\cos^2\\theta+\\sin^2\\theta}"
+        },
+        {
+          "title": "分母をまとめる",
+          "text": "分母は単位円の半径の二乗なので $1$。右辺と一致します。",
+          "tex": "\\frac{\\sin^2\\theta}{1}=\\sin^2\\theta"
+        }
+      ],
+      "answer": "分子と分母に $\\cos^2\\theta$ を掛けると、分母が $1$、分子が $\\sin^2\\theta$ になります。",
+      "answerInSteps": true
     },
     {
       "family": "recover",
-      "prompt": "$\\pi<\\theta<\\frac{3\\pi}{2}$、$\\sin \\theta=-\\frac{5}{13}$ のとき余弦と正接を求めなさい。",
-      "answer": "余弦 $-\\frac{12}{13}$、正接 $\\frac{5}{12}$。",
-      "hints": [
-        "第三象限なので余弦も負です。",
-        "$\\cos^2 \\theta=1-\\frac{25}{169}=\\frac{144}{169}$、$\\cos \\theta=-\\frac{12}{13}$、$\\tan \\theta=\\frac{5}{12}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第三象限なので余弦も負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos^2 \\theta=1-\\frac{25}{169}=\\frac{144}{169}$、$\\cos \\theta=-\\frac{12}{13}$、$\\tan \\theta=\\frac{5}{12}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "余弦 $-\\frac{12}{13}$、正接 $\\frac{5}{12}$。"
-        }
-      ],
       "id": "trig-identities-review-recover-v1",
       "lesson": "trig-identities",
       "stage": "review",
-      "kind": "paper",
-      "repair": "recover"
+      "repair": "recover",
+      "sign": {
+        "given": "sin",
+        "legs": [
+          -12,
+          -5
+        ]
+      }
     },
     {
       "family": "identity",
-      "prompt": "$\\cos\\theta\\ne-1$ のとき、$\\frac{\\sin^2 \\theta}{1+\\cos \\theta}=1-\\cos \\theta$ を証明しなさい。",
-      "answer": "$\\cos\\theta\\ne-1$ のもとで成立します。",
-      "hints": [
-        "分子を平方の差にして因数分解します。",
-        "$\\frac{1-\\cos^2\\theta}{1+\\cos\\theta}=\\frac{(1-\\cos\\theta)(1+\\cos\\theta)}{1+\\cos\\theta}=1-\\cos\\theta$。"
-      ],
-      "steps": [
-        {
-          "title": "平方和の関係で分子を直す",
-          "text": "$\\sin^2\\theta+\\cos^2\\theta=1$ より、$\\sin^2\\theta=1-\\cos^2\\theta$。"
-        },
-        {
-          "title": "共通する因数を作る",
-          "text": "$1-\\cos^2\\theta=(1-\\cos\\theta)(1+\\cos\\theta)$。"
-        },
-        {
-          "title": "0でない同じ因数で割る",
-          "text": "$\\cos\\theta\\ne-1$ なので $1+\\cos\\theta\\ne0$。分子と分母をこの因数で割ります。",
-          "tex": "\\frac{(1-\\cos\\theta)(1+\\cos\\theta)}{1+\\cos\\theta}=1-\\cos\\theta"
-        }
-      ],
       "id": "trig-identities-review-identity-v1",
       "lesson": "trig-identities",
       "stage": "review",
       "kind": "paper",
-      "repair": "identity"
+      "repair": "identity",
+      "prompt": "$\\cos\\theta\\ne1$ のとき、$\\dfrac{\\sin^2\\theta}{1-\\cos\\theta}=1+\\cos\\theta$ を証明しなさい。",
+      "hints": [
+        "分子に $1-\\cos\\theta$ という因数を作れますか。"
+      ],
+      "steps": [
+        {
+          "title": "平方の差を作る",
+          "text": "分母が余弦の式なので、分子も余弦で表し、和と差の積にします。",
+          "tex": "\\sin^2\\theta=1-\\cos^2\\theta=(1-\\cos\\theta)(1+\\cos\\theta)"
+        },
+        {
+          "title": "共通因数で割る",
+          "text": "$\\cos\\theta\\ne1$ なので $1-\\cos\\theta$ は $0$ になりません。",
+          "tex": "\\frac{(1-\\cos\\theta)(1+\\cos\\theta)}{1-\\cos\\theta}=1+\\cos\\theta"
+        }
+      ],
+      "answer": "$1-\\cos\\theta\\ne0$ なので、この因数で割ると $1+\\cos\\theta$ が残ります。",
+      "answerInSteps": true
     },
     {
       "family": "wave",
@@ -3759,27 +3671,23 @@
     },
     {
       "family": "recover",
-      "prompt": "$\\cos \\theta=\\frac{1}{3}$ のとき $\\sin^2\\theta$ を求めなさい。",
-      "answer": "$\\frac{8}{9}$。",
-      "hints": [
-        "平方和が $1$ になる関係を使います。",
-        "$\\sin^2 \\theta=1-(\\frac{1}{3})^2=\\frac{8}{9}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "平方和が $1$ になる関係を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 \\theta=1-(\\frac{1}{3})^2=\\frac{8}{9}$。"
-        }
-      ],
       "stage": "ready",
       "id": "trig-synthesis-check-check-ready-square-v1",
       "lesson": "chapter-four-check",
       "kind": "paper",
       "repair": "check-recover",
+      "prompt": "$\\cos\\theta=\\frac13$ のとき、$\\sin^2\\theta$ を求めなさい。",
+      "hints": [
+        "単位円の半径と横の座標から、縦の二乗を求めます。"
+      ],
+      "steps": [
+        {
+          "title": "二乗の和",
+          "text": "正弦と余弦の二乗の和は、単位円の半径の二乗です。",
+          "tex": "\\sin^2\\theta=1-\\left(\\frac13\\right)^2=\\frac89"
+        }
+      ],
+      "answer": "$\\frac89$。",
       "answerInSteps": true
     },
     {
@@ -3946,115 +3854,107 @@
     },
     {
       "family": "recover",
-      "prompt": "$\\frac{\\pi}{2}<\\theta<\\pi$、$\\cos \\theta=-\\frac{5}{13}$ のとき正弦と正接を求めなさい。",
-      "answer": "正弦 $\\frac{12}{13}$、正接 $-\\frac{12}{5}$。",
-      "hints": [
-        "第二象限なので正弦は正、正接は負です。",
-        "$\\sin^2 \\theta=1-\\frac{25}{169}=\\frac{144}{169}$、$\\sin \\theta=\\frac{12}{13}$、$\\tan \\theta=-\\frac{12}{5}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第二象限なので正弦は正、正接は負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 \\theta=1-\\frac{25}{169}=\\frac{144}{169}$、$\\sin \\theta=\\frac{12}{13}$、$\\tan \\theta=-\\frac{12}{5}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $\\frac{12}{13}$、正接 $-\\frac{12}{5}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-recover-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-recover"
+      "repair": "check-recover",
+      "sign": {
+        "given": "cos",
+        "legs": [
+          -5,
+          12
+        ]
+      }
     },
     {
       "family": "recover",
-      "prompt": "$\\frac{3\\pi}{2}<\\theta<2\\pi$、$\\sin \\theta=-\\frac{12}{13}$ のとき余弦と正接を求めなさい。",
-      "answer": "余弦 $\\frac{5}{13}$、正接 $-\\frac{12}{5}$。",
-      "hints": [
-        "第四象限なので余弦は正です。",
-        "$\\cos^2 \\theta=1-\\frac{144}{169}=\\frac{25}{169}$、$\\cos \\theta=\\frac{5}{13}$、$\\tan \\theta=-\\frac{12}{5}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第四象限なので余弦は正です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos^2 \\theta=1-\\frac{144}{169}=\\frac{25}{169}$、$\\cos \\theta=\\frac{5}{13}$、$\\tan \\theta=-\\frac{12}{5}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "余弦 $\\frac{5}{13}$、正接 $-\\frac{12}{5}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-recover-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-recover"
+      "repair": "check-recover",
+      "sign": {
+        "given": "sin",
+        "legs": [
+          5,
+          -12
+        ]
+      }
     },
     {
       "family": "identity",
-      "prompt": "$\\sin\\theta\\ne0$ のとき $\\frac{(1-\\cos \\theta)(1+\\cos \\theta)}{\\sin \\theta}=\\sin \\theta$ を証明しなさい。",
-      "answer": "$\\sin\\theta\\ne0$ のもとで成立します。",
-      "hints": [
-        "分子の和と差の積を平方の差に直します。",
-        "$\\frac{(1-\\cos\\theta)(1+\\cos\\theta)}{\\sin\\theta}=\\frac{1-\\cos^2\\theta}{\\sin\\theta}=\\frac{\\sin^2\\theta}{\\sin\\theta}=\\sin\\theta$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "分子の和と差の積を平方の差に直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{(1-\\cos\\theta)(1+\\cos\\theta)}{\\sin\\theta}=\\frac{1-\\cos^2\\theta}{\\sin\\theta}=\\frac{\\sin^2\\theta}{\\sin\\theta}=\\sin\\theta$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin\\theta\\ne0$ のもとで成立します。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-identity-v1",
       "lesson": "chapter-four-check",
       "kind": "paper",
-      "repair": "check-identity"
-    },
-    {
-      "family": "identity",
-      "prompt": "$\\cos\\theta\\ne0$ のとき $\\frac{(1-\\sin \\theta)(1+\\sin \\theta)}{\\cos \\theta}=\\cos \\theta$ を証明しなさい。",
-      "answer": "$\\cos\\theta\\ne0$ のもとで成立します。",
+      "repair": "check-identity",
+      "prompt": "$\\sin\\theta\\ne0$ のとき、$\\dfrac{(1-\\cos\\theta)(1+\\cos\\theta)}{\\sin\\theta}=\\sin\\theta$ を証明しなさい。",
       "hints": [
-        "分子を $1-\\sin^2\\theta$ にします。",
-        "$\\frac{(1-\\sin\\theta)(1+\\sin\\theta)}{\\cos\\theta}=\\frac{\\cos^2\\theta}{\\cos\\theta}=\\cos\\theta$。"
+        "分子の積を平方の差に直すと、$\\sin\\theta$ だけで表せますか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "分子を $1-\\sin^2\\theta$ にします。"
+          "title": "分子を平方の差にする",
+          "text": "積を展開すると、一次の項が打ち消し合います。",
+          "tex": "(1-\\cos\\theta)(1+\\cos\\theta)=1-\\cos^2\\theta"
         },
         {
-          "title": "途中式を書く",
-          "text": "$\\frac{(1-\\sin\\theta)(1+\\sin\\theta)}{\\cos\\theta}=\\frac{\\cos^2\\theta}{\\cos\\theta}=\\cos\\theta$。"
+          "title": "分母の二乗を作る",
+          "text": "正弦と余弦の二乗の和は $1$ です。",
+          "tex": "1-\\cos^2\\theta=\\sin^2\\theta"
         },
         {
-          "title": "答えと条件を確かめる",
-          "text": "$\\cos\\theta\\ne0$ のもとで成立します。"
+          "title": "分母と同じ因数で割る",
+          "text": "$\\sin\\theta\\ne0$ なので、同じ因数どうしの商は $1$ です。",
+          "drawing": {
+            "kind": "trig-cancel",
+            "task": {
+              "trig": "sin"
+            },
+            "workingTex": ""
+          },
+          "tex": "\\sin\\theta\\quad(\\sin\\theta\\ne0)"
         }
       ],
+      "answer": "分子は $\\sin^2\\theta$。分母は $0$ でないので、割ると $\\sin\\theta$ になります。",
+      "answerInSteps": true
+    },
+    {
+      "family": "identity",
       "stage": "review",
       "id": "trig-synthesis-check-check-review-identity-v1",
       "lesson": "chapter-four-check",
       "kind": "paper",
-      "repair": "check-identity"
+      "repair": "check-identity",
+      "prompt": "$\\cos\\theta\\ne0$ のとき、$\\dfrac{(1-\\sin\\theta)(1+\\sin\\theta)}{\\cos\\theta}=\\cos\\theta$ を証明しなさい。",
+      "hints": [
+        "分子の積を平方の差に直すと、$\\cos\\theta$ だけで表せますか。"
+      ],
+      "steps": [
+        {
+          "title": "分子を平方の差にする",
+          "text": "積を展開すると、一次の項が打ち消し合います。",
+          "tex": "(1-\\sin\\theta)(1+\\sin\\theta)=1-\\sin^2\\theta"
+        },
+        {
+          "title": "分母の二乗を作る",
+          "text": "正弦と余弦の二乗の和は $1$ です。",
+          "tex": "1-\\sin^2\\theta=\\cos^2\\theta"
+        },
+        {
+          "title": "分母と同じ因数で割る",
+          "text": "$\\cos\\theta\\ne0$ なので、同じ因数どうしの商は $1$ です。",
+          "drawing": {
+            "kind": "trig-cancel",
+            "task": {
+              "trig": "cos"
+            },
+            "workingTex": ""
+          },
+          "tex": "\\cos\\theta\\quad(\\cos\\theta\\ne0)"
+        }
+      ],
+      "answer": "分子は $\\cos^2\\theta$。分母は $0$ でないので、割ると $\\cos\\theta$ になります。",
+      "answerInSteps": true
     },
     {
       "family": "wave",
