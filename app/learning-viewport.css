@@ -219,9 +219,6 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .task-pane .formula-correspondence :is(.m1-logic-card,.m1-logic-condition){gap:4px;padding:4px}
  .task-pane .formula-correspondence :is(.m1-logic-card,.m1-logic-condition)>p{margin-block:0;line-height:1.5}
  .task-pane .formula-correspondence .m1alg-diagram{padding:0}
- .task-pane .formula-correspondence .m2-role-grid{gap:5px;margin:4px 0}
- .task-pane .formula-correspondence .m2-role-grid>div{grid-template-columns:auto 1fr;gap:8px;align-items:baseline}
- .task-pane .formula-correspondence .m2-line-distance>.m2-geometry-svg{max-height:clamp(160px,calc(100svh - 410px),216px)}
  .task-pane .formula-correspondence .m2-geometry-label{font-size:20px}
  .task-pane .formula-correspondence .m2-coordinate-figure>.coordinate-diagram{max-height:clamp(187px,calc(100svh - 407px),246px);width:auto;max-width:100%}
  .task-pane .formula-correspondence .m2-coordinate-figure figcaption{display:flex;flex-wrap:wrap;gap:3px 12px}
@@ -488,6 +485,6 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .area-picture svg{max-height:min(40svh,250px)}
 }
 
-:is(.cancel-picture,.distance-picture,.section-picture,.direction-picture) .moving-label{font-size:20px}
+:is(.cancel-picture,.distance-picture,.section-picture,.direction-picture,.foot-picture) .moving-label{font-size:20px}
 .moving-label.slope-result{height:100%;display:grid;place-items:center}
 .moving-label.slope-result :is(.formula,.katex-display){margin:0;padding:0}

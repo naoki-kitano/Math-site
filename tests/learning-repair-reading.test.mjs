@@ -58,7 +58,7 @@ test("separate the review question and its answer, without splitting mathematics
     pagesAreReadable(c,id);count++;
   }
   assert.equal(count,lessons.reduce((n,l)=>n+l.supplements.length,0),"all supplement IDs are unique per lesson");
-  assert.equal(count,2451);
+  assert.equal(count,2452);
   for(const [slug,id] of [["ma-divisors-primes","multiple-factor"],["jr-order-powers","natural-power"],["jr-area-volume","disk-area"]]){
     assert.ok(cards.get(slug).has(id),slug+"/"+id);
   }
@@ -491,4 +491,16 @@ test("reserve equivalent inequalities and color-swapped paths, not every equal n
     assert.ok(sameReviewSkill(item(4),item(8)));
   }
   assert.match(view(exerciseById["ma-probability-tree-tree-path-3-v1"]).text,/\\frac/);
+});
+
+test("a number-line check may reveal the exact distance to an axis-parallel line",async()=>{
+  const {calculationKeys,requestedCalculations}=await import("../scripts/review-overlap.mjs");
+  const matches=(ask,help)=>[...requestedCalculations(ask).keys()].some(k=>calculationKeys(help).has(k));
+  const prompt="点 $P(-1,4)$ と直線 $x=2$ の距離は？";
+  assert.ok(matches(prompt,"数直線上の二点 $2,-1$ の間の距離はどれですか。"));
+  assert.ok(matches(prompt,"$|2-(-1)|=3$"));
+  assert.ok(matches(prompt,"$A(0,2)$ と $B(0,-1)$ の距離は？"));
+  assert.ok(!matches(prompt,"数直線上の二点 $4,1$ の間の距離は？"));
+  assert.ok(!matches(prompt,"点 $P(-1,4)$ と直線 $y=2$ の距離は？"));
+  assert.ok(!matches(prompt,"$A(1,2)$ と $B(0,-1)$ の距離は？"));
 });

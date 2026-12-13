@@ -125,11 +125,29 @@ function countKeys(text,keys){
    }
  }
 }
+// A perpendicular to x=k or y=k can reduce a two-dimensional question
+// to exactly the calculation shown by a number-line reminder. Match the
+// two coordinates in either order. Equal lengths on their own do not count.
+function axisDistanceKeys(text,keys){
+ const t=text.replace(/\s/g,"");
+ function pair(x,y,formula){
+   const [a,b]=[Number(x),Number(y)].sort((a,b)=>a-b);
+   keys.set("axis-distance:"+a+","+b,formula);
+ }
+ for(const m of t.matchAll(/(?:数直線上の)?(?:二点|2点)\$(-?\d{1,4}),(-?\d{1,4})\$(?:の間|間|の)?の?距離/g))pair(m[1],m[2],m[0]);
+ for(const m of t.matchAll(/\$[A-Z]?\((-?\d{1,4}),(-?\d{1,4})\)\$と(?:直線|縦線|横線)?\$([xy])=(-?\d{1,4})\$(?:と)?(?:の間)?の距離/g))pair(m[3]==="x"?m[1]:m[2],m[4],m[0]);
+ for(const m of t.matchAll(/\$[A-Z]?\((-?\d{1,4}),(-?\d{1,4})\)\$[、と]\$[A-Z]?\((-?\d{1,4}),(-?\d{1,4})\)\$(?:の間|間|の)?の?距離/g)){
+   if(m[1]===m[3])pair(m[2],m[4],m[0]);
+   else if(m[2]===m[4])pair(m[1],m[3],m[0]);
+ }
+ for(const m of t.matchAll(/\|(-?\d{1,4})-(?:\((-?\d{1,4})\)|(\d{1,4}))\|/g))pair(m[1],m[2]??m[3],m[0]);
+}
 export function calculationKeys(text){
  const keys=new Map();
  angleKeys(text,keys);
  logKeys(text,keys,false);
  countKeys(text,keys);
+ axisDistanceKeys(text,keys);
  // Keep the color/count pairs together. A question about the two colors
  // being equally likely can disclose the same calculation as a direct draw.
  for(const m of text.matchAll(/([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個[、と]\s*([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個/g)){
@@ -186,7 +204,9 @@ export function requestedCalculations(prompt){
      continue;
    }
    if(verification)continue;
-   if(key.startsWith("factor:")){
+   if(key.startsWith("axis-distance:")){
+    if(/距離/.test(prompt))out.set(key,formula);
+   }else if(key.startsWith("factor:")){
     if(/因数分解|因数に分け|空欄|\\square/.test(prompt))out.set(key,formula);
    }else if(key.startsWith("data:")){
     // Frequency by class is an ordered vector. Sorting it changes which values are weighted.

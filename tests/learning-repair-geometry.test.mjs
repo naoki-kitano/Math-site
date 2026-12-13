@@ -774,3 +774,51 @@ test('a translated arrow retains both projections and a quarter turn swaps them 
   // y=2x+1 already passes through (1,3). No distinct parallel through it.
   assert.throws(()=>directionQuestion({direction:{run:1,rise:2,turn:false,intercept:1,point:[1,3]}}),/parallel/);
 });
+
+test("line distance is unchanged by rescaling, includes incidence, and only credits the same operation",async()=>{
+  const {lineGap,footFrame}=await loadContent("../lib/line-gap");
+  const {reviewAlternateFor}=await loadContent("../lib/progress");
+  const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+  const {requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
+  const distances=questionBank.filter(q=>q.family==="point-line-distance"&&q.lesson==="point-line-distance"&&q.repair!=="standard-form");
+  const axis=distances.filter(q=>q.repair==="vertical-distance");
+  const asSlope=distances.filter(q=>q.repair==="rearrange-distance");
+  const onLine=distances.filter(q=>q.answer==="$0$。");
+  for(const items of [axis,asSlope,onLine]){
+    assert.equal(items.length,2);
+    assert.ok(items.includes(reviewAlternateFor(items[0].id)));
+  }
+  for(const q of axis) {
+    const [x,y,k]=q.prompt.match(/-?\d+/g).map(Number);
+    assert.equal(q.answer,"$"+Math.abs(x-k)+"$。");
+    const request=requestedCalculations(q.prompt);
+    assert.equal(request.size,1);
+    for(const check of diagnosticChecksFor(q)){
+      for(const field of [check.prompt,check.explanation]){
+        for(const k of request.keys())assert.ok(!calculationKeys(field).has(k),field);
+      }
+    }
+    assert.deepEqual(q.steps[0].drawing.task.point,[x,y]);
+  }
+  assert.equal(lineGap({a:1,b:-1,c:1,point:[1,0]}).answer,"\\sqrt{2}");
+  assert.equal(lineGap({a:2,b:2,c:-1,point:[0,0]}).answer,"\\frac{\\sqrt{2}}{4}");
+  assert.throws(()=>lineGap({point:[0,1],a:0,b:0,c:2}));
+  const compare=distances.filter(q=>q.steps[0].drawing?.kind==="foot");
+  assert.equal(compare.length,4);
+  for(const task of [...compare.map(q=>q.steps[0].drawing.task),{point:[-1,-1],a:3,b:4,c:1}]){
+    const {point,a,b,c}=task;
+    const {answer,foot}=lineGap(task);
+    close(a*foot[0]+b*foot[1]+c,0);
+    close(dot(diff(point,foot),[b,-a]),0);
+    for(const k of [-3,2]){
+      const scaled=lineGap({point,a:a*k,b:b*k,c:c*k});
+      assert.equal(scaled.answer,answer);
+      closePoint(scaled.foot,foot);
+    }
+    for(let i=0;i<=40;i++){
+      const {P,H,Q,moving}=footFrame(task,i/40);
+      close(dot(diff(P,H),diff(Q,H)),0);
+      close(dist(P,moving),Math.hypot(dist(P,H),dist(H,Q)*(1-i/40)));
+    }
+  }
+});

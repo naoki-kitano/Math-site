@@ -1,3 +1,4 @@
+import {lineGapReview} from "./line-gap-exercises";
 import {directionReview} from "./direction-exercises";
 import {lineReview} from "./line-exercises";
 import {sectionReview} from "./segment-exercises";
@@ -7,6 +8,8 @@ import {monotoneReview} from "./variation-exercises";
 const m = String.raw;
 
 export const practiceAlternatesM2 = {
+  "point-line-distance-practice-point-line-distance-3-v1":lineGapReview({point:[-1,1],a:1,b:-1,c:-2,form:"intercept"}),
+  "point-line-distance-practice-point-line-distance-5-v1":lineGapReview({point:[4,-1],a:1,b:0,c:4,form:"vertical"}),
   // 三次式を展開する
   "cubic-expansion-2-v1": {
     kind: "number", prompt: m`$(x-2)^3$ を展開したときの $x^2$ の係数は？`, correct: -6,

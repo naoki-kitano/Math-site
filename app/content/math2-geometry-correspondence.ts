@@ -22,12 +22,14 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'point-line-distance':{
-  title:'直線の係数と、点の座標',goal:'公式のどこに何を入れるかを見分けます。',check:m`直線 $ax+by+c=0$ では $(a,b)\ne(0,0)$。距離は垂線の長さです。`,
+  title:'垂線の長さを測る',goal:'なぜ直線の係数で割るのかを考えます。',check:'',
   steps:[
-   {label:'役割を分ける',text:m`点 $P(-1,-1)$ と直線 $3x+4y+1=0$ の距離を求めます。`,formulas:[m`d=\dfrac{|ax_0+by_0+c|}{\sqrt{a^2+b^2}}`],diagram:diagram('line-distance',0)},
-   {label:'分子には点を代入',text:'直線の左辺に点の座標を入れ、絶対値を取ります。',formulas:[m`3(-1)+4(-1)+1=-6`,m`|-6|=6`],diagram:diagram('line-distance',1)},
-   {label:'分母は直線の係数から',text:m`分母には $a,b$ だけを使います。二乗和の平方根は $5$ なので、垂線の長さは $\dfrac65$ です。`,formulas:[m`\sqrt{3^2+4^2}=5`,m`d=\dfrac65`],diagram:diagram('line-distance',2)},
-   {label:'同じ直線なら同じ距離',text:m`直線の式を二倍しても、直線は変わりません。分子も分母も二倍になるので、距離は同じです。`,formulas:[m`6x+8y+2=0`,m`d=\dfrac{12}{10}=\dfrac65`],diagram:diagram('line-distance',3)}
+   {label:'最短の線分',text:m`点 $P(-1,-1)$ から直線 $3x+4y+1=0$ へ。垂線 $PH$ は、ほかの点 $Q$ へ結ぶ斜辺より短くなります。`,formulas:[m`PQ^2=PH^2+HQ^2`],diagram:diagram('line-distance',0,true)},
+   {label:'直線の左辺を見る',text:m`点 $P$ から垂直にどれだけ進むと、左辺 $3x+4y+1$ は $0$ になるでしょうか。`,formulas:[m`3(-1)+4(-1)+1=-6`],diagram:diagram('line-distance',1,true)},
+   {label:'垂直に進む',text:m`直線に沿う向き $(4,-3)$ を左に直角に回すと $(3,4)$。この向きに $5$ 進むと、$3x+4y+1$ は $25$ 増えます。`,formulas:[m`3\cdot 3+4\cdot 4=25`],diagram:diagram('line-distance',2,true)},
+   {label:'長さに直す',text:m`垂直に $1$ 進むと、左辺は $25\div5=5$ 増えます。$-6$ から $0$ までの差を $5$ で割ります。`,formulas:[m`PH=\dfrac65`],diagram:diagram('line-distance',3,true)},
+   {label:'一般の直線',text:m`直線 $ax+by+c=0$ も同じです。横に $a$、縦に $b$ 進む向きは直線に垂直です。ただし $(a,b)\ne(0,0)$。`,formulas:[m`\dfrac{a^2+b^2}{\sqrt{a^2+b^2}}=\sqrt{a^2+b^2}`],question:m`左辺の変化量を進んだ長さで割ると、垂直に $1$ 進むごとの変化の大きさになります。`},
+   {label:'距離の公式',text:m`点 $P(x_0,y_0)$ から直線 $ax+by+c=0$ までの距離は、左辺を $0$ にするための変化の大きさを、垂直に $1$ 進むごとの変化の大きさで割ります。`,formulas:[m`d=\dfrac{|ax_0+by_0+c|}{\sqrt{a^2+b^2}}`],question:m`$(a,b)\ne(0,0)$。点 $P$ が直線上なら、分子も距離も $0$ です。`}
   ]
  },
  'line-equations':{

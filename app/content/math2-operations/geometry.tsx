@@ -82,28 +82,6 @@ function coordinates(
     </>
   );
 }
-function shortest(p: Plot, t: number) {
-  const x = between(2, 0, part(t));
-  return (
-    <>
-      {p.line([-2.7, 0], [2.7, 0], teal)}
-      {p.dot([0, 2], gold)}
-      {p.line([0, 2], [x, 0], gold, 2.8)}
-      {p.dot([x, 0], teal)}
-      {p.line([0, 0], [0, 2], grey, 1, true)}
-      {p.poly(
-        [
-          [0, 0.24],
-          [0.24, 0.24],
-          [0.24, 0],
-        ],
-        grey,
-        1.2,
-      )}
-      {p.label([0, 2], "P", -14, -4)}
-    </>
-  );
-}
 function compass(p: Plot, t: number, shift: boolean) {
   const cx = shift ? 2 * part(t) : 1,
     cy = shift ? -part(t) : -1,
@@ -294,15 +272,7 @@ export const geometryOperations: OperationMap = {
     (p, t) => coordinates(p, t, "slope"),
   ),
   "parallel-perpendicular": "existing",
-  "point-line-distance": scene(
-    "直線上の行き先を動かす",
-    [
-      "点 $P$ と直線上の点を結びます。直線上の行き先によって線分の長さが変わります。",
-      "垂線の足に到着すると最短です。ほかの行き先への線分は、垂線を一辺とする直角三角形の斜辺になります。",
-    ],
-    [-2.8, 2.8, -0.6, 2.6],
-    shortest,
-  ),
+  "point-line-distance": "existing",
   "circle-equation": scene(
     "中心までの距離を保って動く",
     [

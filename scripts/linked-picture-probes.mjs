@@ -31,7 +31,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["cancel","displacement","slope","fixed"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -118,6 +118,31 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function foot(time){
+    const {a,b,c,point:[x,y]}=task;
+    const P=required("[data-normal]"),Q=required("[data-long]"),R=required("[data-shortening]");
+    const u=(l,i)=>[val(l,"x"+i),val(l,"y"+i)];
+    const [px,py]=u(P,1),[hx,hy]=u(P,2),[qx,qy]=u(Q,2),[rx,ry]=u(R,2);
+    const scale=Math.hypot(a,b),sign=Math.sign(a*x+b*y+c);
+    compare((px-hx)/92,a*sign/scale);
+    compare((py-hy)/92,-b*sign/scale);
+    compare((qx-hx)/131,b/scale);
+    compare((qy-hy)/131,a/scale);
+    for(const line of [R,Q]){
+      compare(u(line,1)[0],px);
+      compare(u(line,1)[1],py);
+    }
+    compare(rx,hx+(qx-hx)*(1-time));
+    compare(ry,hy+(qy-hy)*(1-time));
+    compare(Math.hypot(rx-px,ry-py),Math.hypot(92,131*(1-time)));
+    const given=required("[data-given]");
+    for(const i of [1,2]){
+      const [gx,gy]=u(given,i);
+      compare(a*(gx-hx)-b*(gy-hy),0);
+    }
+    const value=!b&&time===1?"="+Math.abs(x+c):"";
+    check(all("[data-tex]").map(n=>n.dataset.tex).sort().join("")==="HPQd"+value,"point names and length");
   }
   function fixed(time){
     const {normal,point:[a,b]}=task;
@@ -433,7 +458,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="direction")direction(t);
+      if(kind==="foot")foot(t);
+      else if(kind==="direction")direction(t);
       else if(kind==="section")section(t);
       else if(kind==="displacement"||kind==="slope")displacement(t);
       else if(kind==="fixed")fixed(t);

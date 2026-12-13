@@ -1,3 +1,4 @@
+import {FootExample} from "./FootPicture";
 import {FigureLabel as Spot} from "./MovingFigure";
 import {DirectionExample} from "./DirectionPicture";
 import {DivisionExample,ProjectionExample} from './SectionPicture';
@@ -66,20 +67,6 @@ function Perpendicular({stage,reduce}:Omit<Props,'kind'>){
  </svg>;
  return <DirectionExample reduced={reduce} turn={stage===1}/>;
 }
-function LineDistance({stage,reduce}:Omit<Props,'kind'>){
- return <div className="m2-line-distance">
-  {stage<2&&<div className="m2-role-grid"><div><span>直線の係数</span><Formula tex={m`{\color{#176c82}{a=3}},\ b=4,\ c=1`}/></div><div><span>点の座標</span><Formula tex={m`{\color{#936114}{x_0=-1}},\ y_0=-1`}/></div></div>}
-  <Frame label="点Pから直線への垂線PH。直線の式全体を二倍しても同じ線で、垂線の長さは変わらない。" reduce={reduce} height={240}>
-   <path d="M60 42.5L280 207.5" stroke={teal} strokeWidth="2.5"/>
-   <path d="M110 155L146 107" stroke={ochre} strokeWidth="3"/>
-   <path d="M140 115L148 121L154 113" fill="none" stroke="#8192a4"/>
-   <circle cx="110" cy="155" r="4" fill="#0b1f3a"/><circle cx="146" cy="107" r="4" fill="#0b1f3a"/>
-   <Label x={94} y={180} tex="P" width={35}/><Label x={160} y={87} tex="H" width={35}/>
-   <Label x={102} y={121} tex={stage>=2?m`\dfrac65`:'d'} color={ochre} width={70}/>
-   <Label x={173} y={20} tex={stage===3?'6x+8y+2=0':'3x+4y+1=0'} width={270} color={teal}/>
-  </Frame>
- </div>;
-}
 function ChordTerms({stage,reduce}:Omit<Props,'kind'>){
  return <div className={`m2-chord-terms ${stage?'m2-cancel':''} ${reduce?'m2-reduce':''}`} role="group" aria-label="上の円の式から下の円の式を引き、xの二乗、yの二乗、定数を打ち消す">
   {[['x^2','-2x','+y^2','-4','=0'],['x^2','+2x','+y^2','-4','=0']].map((row,i)=><div key={i} className="m2-chord-row"><span className="m2-chord-sign">{i===1&&stage?<Formula tex="-"/>:null}</span>{row.map((tex,j)=><span key={j} className={j===0||j===2||j===3?'m2-common-term':''}><Formula tex={tex}/></span>)}</div>)}
@@ -106,7 +93,7 @@ export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  if(short==='distance')return <Distance stage={stage} reduce={reduce}/>;
  if(short==='point-slope')return <PointSlope stage={stage} reduce={reduce}/>;
  if(short==='perpendicular')return <Perpendicular stage={stage} reduce={reduce}/>;
- if(short==='line-distance')return <LineDistance stage={stage} reduce={reduce}/>;
+ if(short==='line-distance')return <FootExample stage={stage} reduced={reduce}/>;
  if(short==='chord-terms')return <ChordTerms stage={stage} reduce={reduce}/>;
  if(short==='two-circles')return <TwoCircles stage={stage} reduce={reduce}/>;
  if(short==='completed-circle')return <CoordinateDiagram directLabels compact title="中心と半径" description="中心(1,-1)、半径1の円" xRange={[-1,3]} yRange={[-3,1]} circles={[{x:1,y:-1,r:1,label:m`$(x-1)^2+(y+1)^2=1$`}]}/>;

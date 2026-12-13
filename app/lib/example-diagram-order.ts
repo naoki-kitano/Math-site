@@ -53,7 +53,7 @@ const figures:Record<string,(number|null)[]>={
   "section-points":[5,3],
   "line-equations":[2,2],
   "parallel-perpendicular":[2,2],
-  "point-line-distance":[3,3],
+  "point-line-distance":[3,2],
   "circle-equation":[2,2,3],
   "circle-completing-square":[2,2],
   "figure-intersections":[2,2],

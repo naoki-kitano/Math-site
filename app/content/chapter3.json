@@ -358,32 +358,34 @@
       "slug": "point-line-distance",
       "title": "点と直線の距離",
       "chapter": "図形と方程式",
-      "description": "点から直線までの最短距離は、その点から下ろした垂線の長さです。",
+      "description": "直線上のどの点まで測れば、いちばん短くなるでしょうか。",
       "basicsTitle": "垂直に測った最短距離",
       "introduction": [
-        "直線の外の点から垂線を下ろすと、直線上のほかの点を結ぶ線分は直角三角形の斜辺です。いちばん短い垂線の長さが距離です。点が直線上なら距離は $0$ です。",
-        "公式を使う前に、直線を $ax+by+c=0$ に直します。$y=2x+1$ のまま係数を拾わず、$2x-y+1=0$ として読み取ります。"
+        "直線の外の点 $P$ から下ろした垂線の足を $H$ とします。直線上の点 $Q$ について $PQ^2=PH^2+HQ^2$。$Q=H$ のとき最短です。点 $P$ が直線上なら距離は $0$ です。",
+        "直線 $ax+by+c=0$ では $(a,b)\\ne(0,0)$。横に $b$、縦に $-a$ 動いても、左辺の変化は $ab-ba=0$。これは直線に沿う向きです。",
+        "この向きを左に直角に回すと、横に $a$、縦に $b$。長さ $\\sqrt{a^2+b^2}$ だけ進み、左辺は $a^2+b^2$ 増えます。逆に進むと同じだけ減ります。",
+        "垂直に $1$ 進むと、左辺は $\\sqrt{a^2+b^2}$ だけ変わります。左辺を $0$ にするのに必要な変化の大きさを、この値で割ります。"
       ],
-      "rule": "点 $(x_0,y_0)$ と直線 $ax+by+c=0$ の距離は $d=\\dfrac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$。ただし $(a,b)\\ne(0,0)$。式全体を同じゼロでない数倍しても距離は変わりません。",
+      "rule": "点 $P(x_0,y_0)$ と直線 $ax+by+c=0$ の距離は $d=\\dfrac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$。ただし $(a,b)\\ne(0,0)$。直線の式全体を $0$ でない定数倍しても、分子と分母に同じ倍率の絶対値が掛かるので、距離は変わりません。",
       "examples": [
         {
           "title": "絶対値を付けて距離にする",
           "prompt": "点 $P(-1,-1)$ と直線 $3x+4y+1=0$ の距離を求めなさい。",
           "steps": [
             {
-              "title": "",
-              "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-              "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
+              "title": "点での値",
+              "text": "左辺に点 $P$ の座標を入れます。直線上では $0$ なので、差の大きさは $6$ です。",
+              "tex": "3(-1)+4(-1)+1=-6"
             },
             {
-              "title": "",
-              "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-              "tex": "|3\\cdot(-1)+4\\cdot(-1)+1|=6"
+              "title": "距離に直す",
+              "text": "垂直に $1$ 進むごとに、左辺の値は $5$ ずつ変わります。",
+              "tex": "\\sqrt{3^2+4^2}=5,\\quad d=\\dfrac65"
             },
             {
-              "title": "",
-              "text": "",
-              "tex": "d=\\dfrac{6}5"
+              "title": "係数をすべて倍にすると",
+              "text": "同じ直線を $6x+8y+2=0$ と書くと、分子も分母も $2$ 倍になります。",
+              "tex": "d=\\dfrac{12}{10}=\\dfrac65"
             }
           ]
         },
@@ -392,19 +394,14 @@
           "prompt": "点 $P(0,0)$ と直線 $3x+4y-2=0$ の距離を求めなさい。",
           "steps": [
             {
-              "title": "",
-              "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-              "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-            },
-            {
-              "title": "",
-              "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
+              "title": "原点を代入",
+              "text": "原点では $x,y$ の項がどちらも $0$ になり、定数項だけが残ります。",
               "tex": "|3\\cdot0+4\\cdot0-2|=2"
             },
             {
-              "title": "",
-              "text": "",
-              "tex": "d=\\dfrac{2}5"
+              "title": "垂線の長さ",
+              "text": "垂直に $1$ 進んだときの左辺の変化の大きさで割ります。",
+              "tex": "d=\\dfrac{2}{\\sqrt{3^2+4^2}}=\\dfrac25"
             }
           ]
         }
@@ -412,11 +409,11 @@
       "supplements": [
         {
           "id": "absolute-distance",
-          "title": "直線の係数と点の座標",
-          "text": "直線を $ax+by+c=0$ にそろえます。点 $(x_0,y_0)$ を分子に代入し、係数 $a,b$ から分母を作ります。$(a,b)\\ne(0,0)$ が必要です。",
+          "title": "左辺の値と垂線の長さ",
+          "text": "直線 $ax+by+c=0$ では $(a,b)\\ne(0,0)$。左辺を $0$ にするために必要な変化の大きさを、垂直に $1$ 進むごとの変化の大きさで割ります。",
           "tex": "d=\\dfrac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}",
-          "check": "点 $(1,0)$ と $3x+4y-8=0$ の距離は？",
-          "answer": "分子は $|3-8|=5$、分母は $\\sqrt{9+16}=5$。距離は $1$ です。"
+          "check": "点 $(1,0)$ と直線 $6x+8y-9=0$ の距離は？",
+          "answer": "分子は $|6-9|=3$、分母は $\\sqrt{36+64}=10$。距離は $\\frac3{10}$ です。"
         },
         {
           "id": "standard-form",
@@ -433,6 +430,14 @@
           "tex": "d=|x_0-a|",
           "check": "点 $(-2,3)$ から直線 $x=4$ までの距離は？",
           "answer": "$|-2-4|=6$。縦の座標は距離に影響しません。"
+        },
+        {
+          "id": "rearrange-distance",
+          "title": "右辺を0にしてから距離を求める",
+          "text": "$y=x-3$ なら $x-y-3=0$。$y$ の係数は $-1$ です。点を代入した左辺の絶対値を、係数の二乗和の平方根で割ります。",
+          "tex": "d=\\dfrac{|x_0-y_0-3|}{\\sqrt{1^2+(-1)^2}}",
+          "check": "点 $(-1,1)$ と直線 $y=x+3$ の距離は？",
+          "answer": "$x-y+3=0$ なので $d=\\frac{|-1-1+3|}{\\sqrt2}=\\frac{\\sqrt2}2$ です。"
         }
       ]
     },
@@ -1215,11 +1220,11 @@
         },
         {
           "id": "operation-point-line-distance",
-          "title": "直線の係数と点の座標",
-          "text": "直線を $ax+by+c=0$ にそろえます。点 $(x_0,y_0)$ を分子に代入し、係数 $a,b$ から分母を作ります。$(a,b)\\ne(0,0)$ が必要です。",
+          "title": "左辺の値と垂線の長さ",
+          "text": "直線 $ax+by+c=0$ では $(a,b)\\ne(0,0)$。左辺を $0$ にするために必要な変化の大きさを、垂直に $1$ 進むごとの変化の大きさで割ります。",
           "tex": "d=\\dfrac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}",
-          "check": "点 $(1,0)$ と $3x+4y-8=0$ の距離は？",
-          "answer": "分子は $|3-8|=5$、分母は $\\sqrt{9+16}=5$。距離は $1$ です。"
+          "check": "点 $(1,0)$ と直線 $6x+8y-9=0$ の距離は？",
+          "answer": "分子は $|6-9|=3$、分母は $\\sqrt{36+64}=10$。距離は $\\frac3{10}$ です。"
         },
         {
           "id": "operation-circle-center-radius",
@@ -2503,21 +2508,17 @@
       "prompt": "$y=2x+3$ を $ax+by+c=0$ に直し、係数の一組を書きなさい。",
       "answer": "$2x-y+3=0$、$(a,b,c)=(2,-1,3)$。",
       "hints": [
-        "すべての項を左辺へ集めます。",
-        "両辺から $y$ を引いて $2x-y+3=0$。"
+        "すべての項を左辺へ集めます。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "すべての項を左辺へ集めます。"
+          "title": "同じ側に集める",
+          "text": "両辺から $y$ を引くと、$y$ の係数は $-1$ です。",
+          "tex": "\\begin{gathered}2x-y+3=0\\\\(a,b,c)=(2,-1,3)\\end{gathered}"
         },
         {
-          "title": "途中式を書く",
-          "text": "両辺から $y$ を引いて $2x-y+3=0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "式全体の符号を逆にした $(-2,1,-3)$ も同じ直線を表します。"
+          "title": "符号を反対にしてもよい",
+          "text": "式全体を $-1$ 倍しても同じ直線なので、$(-2,1,-3)$ も正解です。"
         }
       ],
       "family": "point-line-distance",
@@ -2525,342 +2526,186 @@
       "lesson": "point-line-distance",
       "stage": "ready",
       "kind": "paper",
-      "repair": "standard-form"
+      "repair": "standard-form",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $(0,0)$ と直線 $3x+4y-5=0$ の距離を求めなさい。",
-      "answer": "$1$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $-5$。絶対値は $5$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot0+4\\cdot0-5|=5"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{5}5=1"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-ready-point-line-distance-2-v1",
       "lesson": "point-line-distance",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          0,
+          0
+        ],
+        "a": 6,
+        "b": 8,
+        "c": -5
+      }
     },
     {
-      "prompt": "点 $P(0,-1)$ と直線 $3x+4y-1=0$ の距離を求めなさい。 直線の式を左辺にまとめた形で読み、点の座標を代入した値の絶対値を取ります。 この方針で途中式を書きなさい。",
-      "answer": "$1$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $-5$。絶対値は $5$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot0+4\\cdot(-1)-1|=5"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{5}5=1"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-guided-point-line-distance-1-v1",
       "lesson": "point-line-distance",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          0,
+          -1
+        ],
+        "a": 3,
+        "b": 4,
+        "c": -1
+      }
     },
     {
-      "prompt": "点 $P(1,0)$ と直線 $3x+4y+2=0$ の距離を求めなさい。 直線の式を左辺にまとめた形で読み、点の座標を代入した値の絶対値を取ります。 この方針で途中式を書きなさい。",
-      "answer": "$1$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $5$。絶対値は $5$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot1+4\\cdot0+2|=5"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{5}5=1"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-guided-point-line-distance-2-v1",
       "lesson": "point-line-distance",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          1,
+          0
+        ],
+        "a": 5,
+        "b": -12,
+        "c": 2
+      }
     },
     {
-      "prompt": "点 $P(-1,1)$ と直線 $3x+4y-3=0$ の距離を求めなさい。",
-      "answer": "$\\dfrac{2}{5}$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $-2$。絶対値は $2$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot(-1)+4\\cdot1-3|=2"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{2}5"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-practice-point-line-distance-1-v1",
       "lesson": "point-line-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          -1,
+          1
+        ],
+        "a": 3,
+        "b": 4,
+        "c": -3
+      }
     },
     {
-      "prompt": "点 $P(0,2)$ と直線 $3x+4y+4=0$ の距離を求めなさい。",
-      "answer": "$\\dfrac{12}{5}$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $12$。絶対値は $12$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot0+4\\cdot2+4|=12"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{12}5"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-practice-point-line-distance-2-v1",
       "lesson": "point-line-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          0,
+          2
+        ],
+        "a": 6,
+        "b": 8,
+        "c": 4
+      }
     },
     {
-      "prompt": "点 $(1,0)$ と直線 $y=x+1$ の距離を求めなさい。",
-      "answer": "$\\sqrt2$。",
-      "hints": [
-        "公式を使う前に、直線を右辺がゼロの形へ直します。",
-        "$x-y+1=0$ なので $d=\\frac{|1-0+1|}{\\sqrt{1^2+(-1)^2}}=\\frac{2}{\\sqrt{2}}=\\sqrt{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "公式を使う前に、直線を右辺がゼロの形へ直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x-y+1=0$ なので $d=\\frac{|1-0+1|}{\\sqrt{1^2+(-1)^2}}=\\frac{2}{\\sqrt{2}}=\\sqrt{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "絶対値と正の分母により非負の距離です。"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-practice-point-line-distance-3-v1",
       "lesson": "point-line-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "rearrange-distance",
+      "gap": {
+        "point": [
+          1,
+          0
+        ],
+        "a": 1,
+        "b": -1,
+        "c": 1,
+        "form": "intercept"
+      }
     },
     {
-      "prompt": "点 $P(-1,0)$ と直線 $3x+4y-2=0$ の距離を求めなさい。",
-      "answer": "$1$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $-5$。絶対値は $5$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot(-1)+4\\cdot0-2|=5"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{5}5=1"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-practice-point-line-distance-4-v1",
       "lesson": "point-line-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          -1,
+          0
+        ],
+        "a": 3,
+        "b": 4,
+        "c": -2
+      }
     },
     {
-      "prompt": "点 $(-1,2)$ と直線 $x=2$ の距離を求めなさい。",
-      "answer": "$3$。",
-      "hints": [
-        "縦線への最短距離は横の差の絶対値です。",
-        "$d=|2-(-1)|=3$。公式でも $x-2=0$ より $\\frac{|-1-2|}{1}=3$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦線への最短距離は横の差の絶対値です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$d=|2-(-1)|=3$。公式でも $x-2=0$ より $\\frac{|-1-2|}{1}=3$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "縦の座標が変わっても、この縦線までの距離は同じです。"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-practice-point-line-distance-5-v1",
       "lesson": "point-line-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "vertical-distance"
+      "family": "point-line-distance",
+      "repair": "vertical-distance",
+      "gap": {
+        "point": [
+          -5,
+          2
+        ],
+        "a": 1,
+        "b": 0,
+        "c": -2,
+        "form": "vertical"
+      }
     },
     {
-      "prompt": "点 $P(1,2)$ と直線 $3x+4y=0$ の距離を求めなさい。",
-      "answer": "$\\dfrac{11}{5}$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $11$。絶対値は $11$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot1+4\\cdot2+0|=11"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{11}5"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-practice-point-line-distance-6-v1",
       "lesson": "point-line-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          1,
+          2
+        ],
+        "a": 2,
+        "b": -1,
+        "c": 0
+      }
     },
     {
-      "prompt": "点 $P(-1,-1)$ と直線 $3x+4y-1=0$ の距離を求めなさい。",
-      "answer": "$\\dfrac{8}{5}$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $-8$。絶対値は $8$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot(-1)+4\\cdot(-1)-1|=8"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{8}5"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-review-point-line-distance-1-v1",
       "lesson": "point-line-distance",
       "stage": "review",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          -1,
+          -1
+        ],
+        "a": 5,
+        "b": 12,
+        "c": -1
+      }
     },
     {
-      "prompt": "点 $P(0,0)$ と直線 $3x+4y+2=0$ の距離を求めなさい。",
-      "answer": "$\\dfrac{2}{5}$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $2$。絶対値は $2$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot0+4\\cdot0+2|=2"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{2}5"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "point-line-distance-review-point-line-distance-2-v1",
       "lesson": "point-line-distance",
       "stage": "review",
-      "kind": "paper",
-      "repair": "absolute-distance"
+      "family": "point-line-distance",
+      "repair": "absolute-distance",
+      "gap": {
+        "point": [
+          2,
+          -1
+        ],
+        "a": 2,
+        "b": 3,
+        "c": -1
+      }
     },
     {
       "prompt": "中心 $(1,-2)$、半径 $3$ の円を $(x-a)^2+(y-b)^2=R$ と書くとき、$a,b,R$ を求めなさい。",
@@ -6435,66 +6280,36 @@
       }
     },
     {
-      "prompt": "点 $P(1,1)$ と直線 $3x+4y-3=0$ の距離を求めなさい。",
-      "answer": "$\\dfrac{4}{5}$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $4$。絶対値は $4$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot1+4\\cdot1-3|=4"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{4}5"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "chapter-three-check-practice-point-line-distance-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-point-line-distance"
+      "family": "point-line-distance",
+      "repair": "operation-point-line-distance",
+      "gap": {
+        "point": [
+          1,
+          1
+        ],
+        "a": 3,
+        "b": -4,
+        "c": -3
+      }
     },
     {
-      "prompt": "点 $P(-1,2)$ と直線 $3x+4y+4=0$ の距離を求めなさい。",
-      "answer": "$\\dfrac{9}{5}$。",
-      "hints": [
-        "点の座標は分子に、直線の係数 $a,b$ は分母にも使います。",
-        "点を入れた左辺は $9$。絶対値は $9$、分母は $5$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "直線の係数は $a=3,b=4$。分母はこの二つだけで決まります。",
-          "tex": "\\sqrt{a^2+b^2}=\\sqrt{3^2+4^2}=5"
-        },
-        {
-          "title": "",
-          "text": "直線のどちら側でも距離は非負なので、代入した値の絶対値を取ります。",
-          "tex": "|3\\cdot(-1)+4\\cdot2+4|=9"
-        },
-        {
-          "title": "",
-          "text": "",
-          "tex": "d=\\dfrac{9}5"
-        }
-      ],
-      "family": "point-line-distance",
       "id": "chapter-three-check-review-point-line-distance-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-point-line-distance"
+      "family": "point-line-distance",
+      "repair": "operation-point-line-distance",
+      "gap": {
+        "point": [
+          -1,
+          2
+        ],
+        "a": 12,
+        "b": 5,
+        "c": 4
+      }
     },
     {
       "prompt": "中心が $C(1,0)$、半径が $3$ の円の方程式を求めなさい。",

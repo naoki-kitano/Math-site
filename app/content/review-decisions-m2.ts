@@ -341,11 +341,21 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 点と直線の距離 / point-line-distance
   {
-    "点と直線の距離を自力で求める": [
-      "point-line-distance-ready-point-line-distance-2-v1", "point-line-distance-practice-point-line-distance-1-v1",
-      "point-line-distance-practice-point-line-distance-2-v1", "point-line-distance-practice-point-line-distance-3-v1",
-      "point-line-distance-practice-point-line-distance-4-v1", "point-line-distance-practice-point-line-distance-5-v1",
-      "point-line-distance-practice-point-line-distance-6-v1", "point-line-distance-review-point-line-distance-1-v1",
+    "一般形の直線までの距離を求める": [
+      "point-line-distance-ready-point-line-distance-2-v1",
+      "point-line-distance-practice-point-line-distance-1-v1",
+      "point-line-distance-practice-point-line-distance-2-v1",
+      "point-line-distance-practice-point-line-distance-4-v1",
+      "point-line-distance-review-point-line-distance-1-v1",
+    ],
+    "直線を一般形に直して距離を求める": [
+      "point-line-distance-practice-point-line-distance-3-v1",
+    ],
+    "縦線へ垂線を下ろす": [
+      "point-line-distance-practice-point-line-distance-5-v1",
+    ],
+    "直線上にある点の距離": [
+      "point-line-distance-practice-point-line-distance-6-v1",
       "point-line-distance-review-point-line-distance-2-v1",
     ],
     "指定された方針で距離を計算する": [
