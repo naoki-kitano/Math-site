@@ -30,7 +30,8 @@ function OperationDrawing({
     if (from === stage) return;
     let frame: number;
     let start: number | undefined;
-    const duration = Math.max(180, Math.min(950, Math.abs(stage - from) * 800));
+    const pace = operation.duration ?? 800;
+    const duration = Math.max(180, Math.min(pace + 150, Math.abs(stage - from) * pace));
     const paint = (time: number) => {
       start ??= time;
       const elapsed = reduced ? 1 : Math.min(1, (time - start) / duration);
@@ -41,7 +42,7 @@ function OperationDrawing({
     };
     frame = requestAnimationFrame(paint);
     return () => cancelAnimationFrame(frame);
-  }, [stage, reduced]);
+  }, [stage, reduced, operation.duration]);
 
   return (
     <div

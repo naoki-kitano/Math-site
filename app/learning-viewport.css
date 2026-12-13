@@ -91,6 +91,7 @@ html:has(.focused-layout){scroll-padding-top:var(--lesson-header,67px);scroll-be
 .operation-drawing{min-width:0;background:#fff;border-radius:8px}
 .operation-drawing>svg,.operation-drawing>figure>svg{display:block;width:100%;max-width:36rem;max-height:min(38svh,300px);margin-inline:auto}
 .operation-drawing svg text{font-family:inherit}
+.volume-label{font-size:17px;line-height:32px;text-align:center;white-space:nowrap}
 .operation-drawing foreignObject{overflow:visible}
 .lesson-operation label.formula-reduced{margin-top:.75rem}
 

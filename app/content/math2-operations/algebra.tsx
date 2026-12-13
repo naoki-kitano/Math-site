@@ -1,3 +1,4 @@
+import {cubeExpansion,cubeDifference} from "./cubic-volumes";
 import type { OperationMap } from "../../lib/lesson-operation";
 import {
   along,
@@ -16,82 +17,6 @@ import {
 } from "./plot";
 
 const m = String.raw;
-type Corner = [number, number, number];
-const iso = ([x, y, z]: Corner): Point => [x + 0.53 * y, z + 0.38 * y];
-function block(p: Plot, origin: Corner, size: Corner, fills: string[]) {
-  const pt = (i: number, j: number, k: number): Point =>
-    iso([
-      origin[0] + i * size[0],
-      origin[1] + j * size[1],
-      origin[2] + k * size[2],
-    ]);
-  return (
-    <>
-      {p.area(
-        [pt(0, 0, 0), pt(1, 0, 0), pt(1, 0, 1), pt(0, 0, 1)],
-        fills[0],
-        navy,
-      )}
-      {p.area(
-        [pt(1, 0, 0), pt(1, 1, 0), pt(1, 1, 1), pt(1, 0, 1)],
-        fills[1],
-        navy,
-      )}
-      {p.area(
-        [pt(0, 0, 1), pt(1, 0, 1), pt(1, 1, 1), pt(0, 1, 1)],
-        fills[2],
-        navy,
-      )}
-    </>
-  );
-}
-const cubeColors = [
-  ["#d8eded", "#a8d1cd", "#e7f3f0"],
-  ["#eed9b4", "#d6b97e", "#f7ecd5"],
-  ["#b8d2e0", "#8cb0c4", "#d6e6ed"],
-  ["#b9bdce", "#9a9fb7", "#dce0ec"],
-];
-function cube(p: Plot, t: number) {
-  const gap = 0.62 * part(t);
-  return (
-    <>
-      {indexed(
-        [1, 0].flatMap((y) =>
-          [0, 1].flatMap((z) =>
-            [0, 1].map((x) =>
-              block(
-                p,
-                [x * (2 + gap), y * (2 + gap), z * (2 + gap)],
-                [x ? 1 : 2, y ? 1 : 2, z ? 1 : 2],
-                cubeColors[x + y + z],
-              ),
-            ),
-          ),
-        ),
-      )}
-      {p.label([1, -0.36], "a")}
-      {p.label([2.5 + gap, -0.36], "b")}
-    </>
-  );
-}
-function shell(p: Plot, t: number) {
-  const open = part(t, 1),
-    lifted = part(t);
-  return (
-    <>
-      {block(p, [0, 1 + 0.45 * open, 0], [1, 2, 1], cubeColors[2])}
-      {block(p, [0, 0, 1 + 0.5 * open], [1, 3, 2], cubeColors[1])}
-      {block(p, [1 + 0.65 * open, 0, 0], [2, 3, 3], cubeColors[0])}
-      <g opacity={1 - lifted}>
-        {block(p, [-0.8 * lifted, -0.4 * lifted, 0], [1, 1, 1], cubeColors[3])}
-      </g>
-      {t === 0 ? <>
-        {p.label(iso([0.5,0,0]), "b", 0, 13)}
-        {p.label(iso([3,3,1.5]), "a", 13)}
-      </> : p.label([2 + 0.65 * open, -0.36], "a-b", 0, 0, 48)}
-    </>
-  );
-}
 function routes(n: number, k: number, t: number, p: Plot) {
   const X = (row: number) => 1.5 * row;
   // A rising segment chooses 1 and a level segment chooses x.
@@ -459,25 +384,8 @@ function divideValue(p: Plot, t: number, remainder: number) {
   );
 }
 export const algebraOperations: OperationMap = {
-  "cubic-expansion": scene(
-    "立方体を八つに分ける",
-    [
-      m`各辺を正の長さ $a,b$ に分けます。立方体の体積は $(a+b)^3$ です。`,
-      m`縦・横・高さのどれを $b$ にするかで、$a^2b$ の直方体が三つできます。一辺だけ $a$ にした $ab^2$ も三つです。`,
-    ],
-    [-0.5, 6, -0.5, 5.5],
-    cube,
-  ),
-  "cubic-factorization": scene(
-    "小さな立方体を抜き取る",
-    [
-      m`一辺 $a$ の立方体の角から、一辺 $b$ の立方体を取り除きます。図では $a>b>0$ です。`,
-      m`残った体積は $a^3-b^3$。残りを三つの直方体に分けます。`,
-      m`どれも一方向の長さは $a-b$。それに垂直な面の面積が $a^2,ab,b^2$ です。`,
-    ],
-    [-0.6, 5.8, -0.5, 5.5],
-    shell,
-  ),
+  "cubic-expansion": cubeExpansion,
+  "cubic-factorization": cubeDifference,
   "binomial-meaning": scene(
     "同じ項に着く選び方",
     [

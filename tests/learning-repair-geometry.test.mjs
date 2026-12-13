@@ -1461,3 +1461,66 @@ test("a reading figure belongs only to its own passage, and moving to the graph 
     assert.ok(p.text.includes(`$(${model.x},${model.y})$`));
   }
 });
+
+test("the two cubic identities rearrange solids rigidly, without overlap or hidden volumes",async()=>{
+  const {cubeVolumes,corners,visibleSides}=await loadContent("../lib/cube-volumes");
+  const edges=v=>[1,2,4].map(i=>diff(v[i],v[0]));
+  const span=vv=>Array.from({length:3},(_,i)=>Math.max(...vv.map(v=>v[i]))-Math.min(...vv.map(v=>v[i])));
+  const disjoint=(a,b)=>{
+    // Face normals already suffice here. A separating plane is a witness
+    // that no interior points of these two boxes coincide.
+    return [...edges(a),...edges(b)].some(n=>{
+      const A=a.map(v=>dot(n,v)),B=b.map(v=>dot(n,v));
+      return Math.max(...A)<=Math.min(...B)+1e-8||Math.max(...B)<=Math.min(...A)+1e-8;
+    });
+  };
+  for(const [kind,last,count] of [["expand",1,8],["factor",3,4]]){
+    const start=cubeVolumes(kind,0);
+    const initial=new Map(start.pieces.map(p=>[p.key,p.size]));
+    assert.equal(initial.size,count);
+    for(const p of start.pieces)for(const v of corners(p))for(const x of v)assert.ok(x>=0&&x<=3);
+    assert.equal(start.pieces.reduce((v,p)=>v+p.size.reduce((a,b)=>a*b),0),27);
+    for(let i=0;i<=last*100;i++){
+      const t=i/100;
+      const {pieces,project}=cubeVolumes(kind,t);
+      assert.equal(pieces.length,count-Number(kind==="factor"&&t>=2));
+      for(const [j,p] of pieces.entries()){
+        const v=corners(p);
+        const E=edges(v);
+        for(const [k,e] of E.entries()){
+          close(Math.hypot(...e),initial.get(p.key)[k]);
+          close(dot(e,E[(k+1)%3]),0);
+        }
+        assert.ok(visibleSides(p).length>=2);
+        for(const point of v){
+          const [x,y]=project(point);
+          assert.ok(point[2]>=-1e-8,`${kind} ${t} below floor`);
+          assert.ok(x>2&&x<358&&y>2&&y<238);
+        }
+        for(const q of pieces.slice(j+1))assert.ok(disjoint(v,corners(q)),`${kind} ${t} ${p.key} ${q.key}`);
+      }
+    }
+    const {pieces,project}=cubeVolumes(kind,last);
+    const rects=pieces.map(p=>corners(p).map(project));
+    for(const [i,a] of rects.entries())for(const b of rects.slice(i+1)){
+      const interval=(u,j)=>u.map(p=>p[j]);
+      assert.ok([0,1].some(j=>{
+        const A=interval(a,j),B=interval(b,j);
+        return Math.max(...A)+4<Math.min(...B)||Math.max(...B)+4<Math.min(...A);
+      }),kind+" must leave room to count each piece");
+    }
+    const byGroup=[...pieces].sort((a,b)=>a.group-b.group);
+    if(kind==="expand"){
+      assert.deepEqual(byGroup.map(p=>p.group),[0,1,1,1,2,2,2,3]);
+      for(const p of pieces)assert.equal(p.size.filter(v=>v===1).length,p.group);
+    }else{
+      assert.deepEqual(byGroup.map(p=>p.key),["slab","strip","small"]);
+      for(const p of pieces){
+        const [a,b,h]=span(corners(p));
+        close(h,2);
+        close(a*b,[9,3,1][p.group]);
+        close(Math.min(...corners(p).map(v=>v[2])),0);
+      }
+    }
+  }
+});
