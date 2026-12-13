@@ -1,4 +1,5 @@
 import {topic,answered,addPair,type Worked,type Skill} from "./math1-topic";
+import {overlapInputs,emptyInputs,systemInputs,singletonInputs,sameDirectionInputs,askBoth} from "./math1-number-lines";
 import {prepMultiply} from "./math1-factoring";
 const m=String.raw,t=(s:string)=>m`$${s}$`;
 const sign=(n:number)=>n<0?String(n):m`+${n}`;
@@ -44,9 +45,9 @@ export const simultaneous=topic("m1-simultaneous-inequalities","連立不等式�
  m`$x>1$ と $x\le4$ の共通部分は $1<x\le4$。$1$ は含まず、$4$ は含みます。数直線の二つの範囲を重ねて確かめられます。`,
  m`$x>3$ と $x\le2$ は重ならないので解なしです。境界が同じでも、$x>2$ と $x\le2$ は両立しません。一方 $x\ge2$ と $x\le2$ なら共通部分は $x=2$ だけです。`,
 ],"各不等式を解いてから、両方を満たす共通範囲を取ります。",[
- {id:"overlap",title:"二つの範囲を重ねる",why:"下限と上限を両方守る範囲だけを選びます。",sample:overlap(1,4,false),items:[overlap(0,3,true),overlap(-2,1,false),overlap(2,5,true),overlap(-3,-1,false),overlap(1,2,true),overlap(-1,4,false),overlap(0,2,true)]},
- {id:"empty",title:"重ならなければ解なし",why:"範囲が離れている場合や、唯一の境界が含まれない場合は共通部分がありません。",sample:empty(3,2),items:[empty(2,1),empty(1,1),empty(0,-2),empty(-1,-1),empty(4,2)]},
- {id:"solve-system",title:"解いてから共通範囲へ",why:"式を解く計算と、二つの範囲の共通部分を選ぶ判断を分けます。",sample:system(1,4),items:[[0,3],[-1,2],[2,5],[-3,0],[1,3],[-2,4],[0,2]].map(v=>system(v[0],v[1]))},
+ {id:"overlap",title:"二つの範囲を重ねる",why:"下限と上限を両方守る範囲だけを選びます。",sample:overlap(1,4,false),items:overlapInputs.map(([a,b,closed])=>overlap(a,b,closed))},
+ {id:"empty",title:"重ならなければ解なし",why:"範囲が離れている場合や、唯一の境界が含まれない場合は共通部分がありません。",sample:empty(3,2),items:emptyInputs.map(([a,b])=>empty(a,b))},
+ {id:"solve-system",title:"解いてから共通範囲へ",why:"式を解く計算と、二つの範囲の共通部分を選ぶ判断を分けます。",sample:system(1,4),items:systemInputs.map(([a,b])=>system(a,b))},
 ],[prepMultiply,prepEndpoint]);
 
 function budget(price:number,fixed:number,limit:number):Worked {
@@ -78,12 +79,12 @@ for(const e of simultaneous.exercises.filter(e=>e.family==="empty")) {
  e.steps[e.steps.length-1].text=e.answer;
 }
 addPair(simultaneous,"singleton","共通部分が一点になるとき","上下の境界が一致し、どちらもその境界を含むときは、その一点だけが解です。",[
- [m`$x\ge2$ と $x\le2$ を同時に満たす範囲を求めなさい。`,m`$x=2$。`,"両方の等号が許す値を確かめます。",m`$2$ より小さい値は前者を、大きい値は後者を満たしません。$x=2$ は両方を満たします。`],
- [m`$x\le-1$ と $x\ge-1$ を同時に満たす範囲を求めなさい。`,m`$x=-1$。`,"境界を両方の条件に代入します。",m`両方とも等号を含むので、境界の $x=-1$ だけが二つの条件を満たします。`],
+ [askBoth(singletonInputs[0]),m`$x=2$。`,"両方の等号が許す値を確かめます。",m`$2$ より小さい値は前者を、大きい値は後者を満たしません。$x=2$ は両方を満たします。`],
+ [askBoth(singletonInputs[1]),m`$x=-1$。`,"境界を両方の条件に代入します。",m`両方とも等号を含むので、境界の $x=-1$ だけが二つの条件を満たします。`],
 ],true);
 addPair(simultaneous,"same-direction","同じ向きの条件を重ねる","両方を満たすには、より狭い範囲を選びます。同じ境界では、等号を含まない条件にも従います。",[
- [m`$x>1$ と $x\ge3$ を同時に満たす範囲を求めなさい。`,m`$x\ge3$。`,"一方の範囲が他方に含まれるか確かめます。",m`$x\ge3$ なら必ず $x>1$。境界の $x=3$ も含めて、共通範囲は $x\ge3$ です。`],
- [m`$x\le2$ と $x<2$ を同時に満たす範囲を求めなさい。`,m`$x<2$。`,"等号を含まない方の条件も守る必要があります。",m`$x<2$ なら $x\le2$ も成り立ちます。境界の $x=2$ は二つ目を満たさないので、共通範囲は $x<2$ です。`],
+ [askBoth(sameDirectionInputs[0]),m`$x\ge3$。`,"一方の範囲が他方に含まれるか確かめます。",m`$x\ge3$ なら必ず $x>1$。境界の $x=3$ も含めて、共通範囲は $x\ge3$ です。`],
+ [askBoth(sameDirectionInputs[1]),m`$x<2$。`,"等号を含まない方の条件も守る必要があります。",m`$x<2$ なら $x\le2$ も成り立ちます。境界の $x=2$ は二つ目を満たさないので、共通範囲は $x<2$ です。`],
 ],true);
 addPair(inequalities,"both-sides","両辺の文字をまとめる","両辺から同じ文字式を引き、文字の項を一方に集めます。係数で割る段階で不等号の向きを確かめます。",[
  [m`$3x+2<x+8$ を解きなさい。`,m`$x<3$。`,m`両辺から $x$ と $2$ を引きます。`,m`$2x<6$。正の数 $2$ で割るので $x<3$。`],

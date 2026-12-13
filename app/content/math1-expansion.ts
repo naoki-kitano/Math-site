@@ -1,4 +1,4 @@
-import {defineMathOneLesson,question as q} from "./math1-authoring";
+import {defineMathOneLesson,completedQuestion,question as q} from "./math1-authoring";
 const m=String.raw;
 
 export const expansion=defineMathOneLesson({
@@ -40,7 +40,7 @@ export const expansion=defineMathOneLesson({
     q("g-two","two",m`$(3x-2)(x+1)$ を展開しなさい。`,m`$3x^2+x-2$。`,m`$3x(x+1)-2(x+1)$ と分けます。`,m`$3x^2+3x-2x-2=3x^2+x-2$。`),
   ],
   practice:[
-    q("p-one-a","one",m`$2x(x+3)$ を展開しなさい。`,m`$2x^2+6x$。`,m`$2x$ を両方の項に掛けます。`,m`$2x\cdot x+2x\cdot3=2x^2+6x$。`),
+    completedQuestion("p-one-a","one",m`$4x(x+2)$ を展開しなさい。`,m`$4x^2+8x$。`,m`$4x$ を両方の項に掛けます。`,m`$4x\cdot x+4x\cdot2=4x^2+8x$。`),
     q("p-one-b","one",m`$3x(2x+1)$ を展開しなさい。`,m`$6x^2+3x$。`,m`定数 $1$ にも掛けます。`,m`$3x\cdot2x+3x\cdot1=6x^2+3x$。`),
     q("p-negative","one",m`$-4x(x-2)$ を展開しなさい。`,m`$-4x^2+8x$。`,m`二つ目の積では、係数 $-4$ と $-2$ を掛けます。`,m`$(-4x)x+(-4x)(-2)=-4x^2+8x$。`),
     q("p-fraction","one",m`$\dfrac12x(4x-6)$ を展開しなさい。`,m`$2x^2-3x$。`,m`係数の分数も各項に掛けます。`,m`$\dfrac12\cdot4x^2-\dfrac12\cdot6x=2x^2-3x$。`),
@@ -48,7 +48,7 @@ export const expansion=defineMathOneLesson({
     q("p-two-b","two",m`$(x-3)(x+2)$ を展開しなさい。`,m`$x^2-x-6$。`,m`$-3$ を $x$ と $2$ の両方に掛けます。`,m`$x^2+2x-3x-6=x^2-x-6$。`),
     q("p-two-c","two",m`$(2x+1)(x-4)$ を展開しなさい。`,m`$2x^2-7x-4$。`,m`一次の項が二つ生まれます。`,m`$2x^2-8x+x-4=2x^2-7x-4$。`),
     q("p-two-d","two",m`$(x-2)(x-5)$ を展開しなさい。`,m`$x^2-7x+10$。`,m`定数同士は負と負の積です。`,m`$x^2-5x-2x+10=x^2-7x+10$。`),
-    q("p-three","three",m`$(x+1)(x^2-x+2)$ を展開しなさい。`,m`$x^3+x+2$。`,m`$x$ と $1$ をそれぞれ後ろの三項すべてに掛けます。`,m`$x^3-x^2+2x+x^2-x+2=x^3+x+2$。二次の項は打ち消し合います。`),
+    completedQuestion("p-three","three",m`$(x+2)(x^2-2x+3)$ を展開しなさい。`,m`$x^3-x+6$。`,m`$x$ と $2$ をそれぞれ後ろの三項に掛けます。`,m`$x$ を掛けると $x^3-2x^2+3x$、$2$ を掛けると $2x^2-4x+6$。足すと二次の項が消えて $x^3-x+6$ です。`),
     q("p-two-variables","two",m`$(x+2y)(x-y)$ を展開しなさい。`,m`$x^2+xy-2y^2$。`,m`$xy$ と $yx$ は同じなのでまとめられます。`,m`$x^2-xy+2xy-2y^2=x^2+xy-2y^2$。`),
   ],
   review:[

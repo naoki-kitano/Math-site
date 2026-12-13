@@ -1,3 +1,4 @@
+import {distanceInputs,zeroDistanceInputs,intervalInputs,interval} from "./math1-number-lines";
 import {topic,answered,addPair,type Worked,type Skill} from "./math1-topic";
 import {prepMultiply} from "./math1-factoring";
 const m=String.raw;
@@ -106,18 +107,17 @@ radicals.lesson.supplements.push(...squareBank.lesson.supplements);
 
 function absolute(a:number,b:number):Worked{return w(m`|${a}-${b<0?m`(${b})`:b}|`,String(Math.abs(a-b)),"まず絶対値の中を計算し、原点からの距離に直します。",m`|${a}-${b<0?m`(${b})`:b}|=|${a-b}|=${Math.abs(a-b)}`)}
 function distance(a:number,r:number):Worked{const result:Worked=[t(m`|x${a<0?m`+${-a}`:m`-${a}`}|=${r}`)+" を満たす実数をすべて求めなさい。",t(r===0?m`x=${a}`:m`x=${a-r},\ ${a+r}`)+"。",m`数直線で ${t(String(a))} から距離 ${t(String(r))} の点を探します。`,r===0?m`距離がゼロなので ${t(m`x=${a}`)} だけです。`:m`中心 ${t(String(a))} から左右へ ${t(String(r))} 進むので、${t(m`${a}-${r}=${a-r}`)} と ${t(m`${a}+${r}=${a+r}`)}。両方を元の式に入れると距離は ${t(String(r))} です。`];return r===0?answered(result):result}
-function interval(a:number,r:number,closed:boolean):Worked {const rel=closed?"\\le":"<";return [t(m`|x${a<0?m`+${-a}`:m`-${a}`}|${rel}${r}`)+" を満たす範囲を求めなさい。",t(m`${a-r}${rel} x${rel}${a+r}`)+"。",m`中心 ${t(String(a))} から距離 ${t(String(r))} ${closed?"以下":"未満"}の点を数直線で考えます。`,m`中心 ${t(String(a))} から左右へ ${t(String(r))} の境界は ${t(m`${a}-${r}=${a-r}`)} と ${t(m`${a}+${r}=${a+r}`)}。距離がちょうど ${t(String(r))} の両端は${closed?"含みます":"含みません"}。`]}
 export const absoluteValues=topic("m1-absolute-distance","絶対値と数直線上の距離","絶対値の式を、数直線上の二点の距離として読もう。",[
  m`実数 $a$ の絶対値 $|a|$ は、数直線上で原点から $a$ までの距離です。$|3|=3$、$|-3|=3$、$|0|=0$。距離なので負にはなりません。`,
  m`$a\ge0$ なら $|a|=a$、$a<0$ なら $|a|=-a$。負の数の符号を反対にすると非負になるからです。$\sqrt{x^2}=|x|$ も、二乗が $x^2$ になる非負の値を選んでいると分かります。`,
  m`二点 $a,b$ の距離は $|a-b|$。$|x-2|=3$ は $2$ から距離 $3$ の点を探すので、$x=-1,5$。$|x-2|<3$ はその両端より内側、$-1<x<5$ です。ここでは距離から直接読み、不等式の式変形は後で学びます。`,
 ],"絶対値は距離。中心と距離を数直線で確かめます。",[
  {id:"value",title:"絶対値の中を先に計算",why:"中の計算結果が負なら符号を反対にし、非負ならそのままにします。",sample:absolute(2,5),items:[[1,4],[5,2],[-2,3],[-3,-1],[2,2],[-4,-2],[1,-3]].map(v=>absolute(v[0],v[1]))},
- {id:"distance",title:"中心から左右の点を探す",why:"正の距離なら中心の左右に一つずつ、距離ゼロなら中心だけです。",sample:distance(2,3),items:[[1,2],[-2,3],[3,1],[2,0],[-1,2],[4,2],[0,3]].map(v=>distance(v[0],v[1]))},
- {id:"interval",title:"距離から範囲を読む",why:"中心の左右の境界を求め、等号があるかで端点を含むか決めます。",sample:interval(2,3,false),items:[interval(1,2,true),interval(-2,3,false),interval(3,2,true),interval(-1,1,false),interval(2,1,true)]},
+ {id:"distance",title:"中心から左右の点を探す",why:"正の距離なら中心の左右に一つずつ、距離ゼロなら中心だけです。",sample:distance(2,3),items:distanceInputs.map(([a,r])=>distance(a,r))},
+ {id:"interval",title:"距離から範囲を読む",why:"中心の左右の境界を求め、等号があるかで端点を含むか決めます。",sample:interval(2,3,false),items:intervalInputs.map(([a,r,closed])=>interval(a,r,closed))},
 ],P);
 addPair(absoluteValues,"zero-distance","距離ゼロは中心だけ","距離がゼロの点は中心そのものです。左右に異なる二点はありません。",[
- distance(-1,0),distance(4,0),
+ distance(...zeroDistanceInputs[0]),distance(...zeroDistanceInputs[1]),
 ],true);
 const zeroDistance=absoluteValues.exercises.find(e=>e.id.endsWith("-distance-4-v1"))!;
 zeroDistance.family=zeroDistance.repair="zero-distance";

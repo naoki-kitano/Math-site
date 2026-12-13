@@ -766,3 +766,48 @@ test('selecting and leaving the same books cannot serve as consecutive checks',a
     assert.notEqual(view.repair.answerExerciseId,`ma-combination-combination-${id}-v1`);
   }
 });
+
+
+test('every number line uses the bounds in its own question, including alternate chapter forms',async()=>{
+  const {math1AlgebraAnswerCases:cases}=await loadContent('math1-algebra-answer-cases');
+  const inside=(row,x)=>(row.points??[]).includes(x)||(row.ranges??[]).some(({from,to,openFrom,openTo})=>
+    (from==null||x>from||(!openFrom&&x===from))&&(to==null||x<to||(!openTo&&x===to)));
+  const compare=(a,op,b)=>({'>':a>b,'<':a<b,'\\ge':a>=b,'\\le':a<=b,'=':a===b})[op];
+  const clean=text=>text.replace(/[\s。]/g,'');
+  assert.equal(Object.keys(cases).length,56);
+  for(const [id,{marks,min,max,rows,verification}] of Object.entries(cases)){
+    const {prompt,answer}=exerciseById[id];
+    const result=rows.at(-1),math=clean(result.label.replace(/^共通部分/,''));
+    if(math==='なし')assert.match(answer,/ありません/,id);
+    else assert.ok(clean(answer).includes(math),id);
+    const {kind}=verification;
+    let expected;
+    if(kind==='absolute'){
+      const [,offset,relation,r]=prompt.match(/\|x([+-]\d+)\|(=|<|\\le)(\d+)/);
+      const c=-Number(offset)||0;
+      assert.deepEqual(marks,[...new Set([c-Number(r),c,c+Number(r)])],id);
+      assert.equal(result.radius,Number(r),id);
+      expected=x=>[compare(Math.abs(x-c),relation,Number(r))];
+    }else{
+      const system=prompt.match(/2x\+1>(-?\d+)\\\\-x\+4\\ge(-?\d+)/);
+      if(system)expected=x=>[2*x+1>Number(system[1]),4-x>=Number(system[2])];
+      else if(prompt.startsWith('$2x\\ge4$ と $x+1\\le3$'))expected=x=>[2*x>=4,x+1<=3];
+      else{
+        const tests=Array.from(prompt.matchAll(/x(>|<|\\le|\\ge)(-?\d+)/g));
+        assert.equal(tests.length,2,id);
+        expected=x=>tests.map(([,op,n])=>compare(x,op,Number(n)));
+      }
+      for(const {ranges:[range]} of rows.slice(0,2)){
+        for(const end of [range.from,range.to])if(end!==null)assert.ok(marks.includes(end),id);
+      }
+    }
+    assert.ok(min<marks[0]&&max>marks.at(-1),id);
+    // Boundaries are integers. A sample on each side detects swapped
+    // directions, missed singletons, and mistaken closed/open endpoints.
+    for(let x=min;x<=max;x+=0.5){
+      const conditions=expected(x);
+      assert.equal(inside(result,x),conditions.every(Boolean),id+' at '+x);
+      if(kind==='intersection')assert.deepEqual(rows.slice(0,2).map(row=>inside(row,x)),conditions,id+' at '+x);
+    }
+  }
+});

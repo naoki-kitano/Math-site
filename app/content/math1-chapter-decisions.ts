@@ -1,3 +1,4 @@
+import {chapterInterval,interval} from "./math1-number-lines";
 import type { Exercise } from "./lessons";
 
 type Decision = Pick<Exercise,"prompt"|"hints"|"steps"|"answer"> & {reserveSource?:true};
@@ -132,20 +133,96 @@ export const mathOneDecisions: Readonly<Record<string,Decision>> = {
   ),
 };
 
+// Also vary questions whose solution was worked out in a preceding example.
+// These stay at their original positions, with the same repair and alternate.
+function intervalVariant():Decision {
+  const [prompt,answer,hint,reason]=interval(...chapterInterval);
+  return {prompt,hints:[hint],steps:[{title:"",text:reason+"\n"+answer}],answer};
+}
+
+function irrationalRoot():Decision {
+  const steps=[
+    {title:"方法を選ぶ",text:"背理法を選びます。有理数と仮定すれば、既約分数の分子と分母に共通の因数が現れることを示せるからです。"},
+    {title:"既約分数で表す",text:m`$\sqrt6=\frac ab$ と仮定します。$a,b$ には互いに素な正の整数を選びます。二乗すると $a^2=6b^2$。`},
+    {title:"分子の偶奇を調べる",text:m`奇数 $2m+1$（$m$ は整数）の平方は $2(2m^2+2m)+1$ で奇数です。$a^2=6b^2$ は偶数なので、$a=2k$（$k$ は整数）と書けます。`},
+    {title:"分母の偶奇を調べる",text:m`$4k^2=6b^2$ より $2k^2=3b^2$。左辺は偶数です。$3$ は奇数なので、$b^2$ も $b$ も偶数です。`},
+    {title:"既約という条件に戻る",text:m`$a,b$ がともに偶数なら、$2$ で約分できます。これは既約分数であることに矛盾します。よって $\sqrt6$ は無理数です。`},
+  ];
+  return {
+    prompt:m`$\sqrt6$ が無理数であることを証明しなさい。証明方法を選んだ理由も示しなさい。`,
+    hints:[m`有理数と仮定すると、互いに素な正の整数の比で表せます。二乗して分子と分母の偶奇を調べます。`],
+    steps,answer:steps.map(step=>step.text).join("\n"),
+  };
+}
+
+const chapterVariants:Readonly<Record<string,Decision>>={
+  "m1-distributive-expansion-three":ask(
+    m`$(x-2)(x^2+3x-1)$ を展開しなさい。`,
+    m`後ろの三項に $x$ を掛けた式と $-2$ を掛けた式を作ります。`,
+    m`$x$ を掛けると $x^3+3x^2-x$、$-2$ を掛けると $-2x^2-6x+2$。`,
+    m`同じ次数の項を足すと $x^3+x^2-7x+2$ です。`,
+  ),
+  "m1-product-identities-distribute":ask(
+    m`$(2x-3)(x+4)$ を展開しなさい。`,
+    m`$-3$ の符号も含めて、四つの積を作ります。`,
+    m`$2x$ と $-3$ をそれぞれ分配すると $2x^2+8x-3x-12$。`,
+    m`一次の項をまとめると $2x^2+5x-12$ です。`,
+  ),
+  "m1-quadratic-factorization-monic":ask(
+    m`$x^2-2x-15$ を因数分解しなさい。`,
+    m`積が負なので、符号が異なる二数を探します。`,
+    m`積が $-15$、和が $-2$ になるのは $-5$ と $3$ です。`,
+    m`したがって $(x-5)(x+3)$ です。`,
+  ),
+  "m1-absolute-distance-interval":intervalVariant(),
+  "m1-statements-counterexamples-counter-candidate":ask(
+    m`実数 $x$ の命題「$x^2<9$ ならば $x<2$」に対し、$x=2$ は反例になりますか。理由も答えなさい。`,
+    "同じ値を仮定と結論の両方に入れます。",
+    m`$2^2=4<9$ なので仮定を満たします。一方、$2<2$ は成り立ちません。`,
+    m`仮定が真で結論が偽になるので、$x=2$ は反例です。`,
+  ),
+  "m1-proof-contrapositive-parity-contra-plan":ask(
+    m`整数 $n$ について「$n^2+1$ が偶数なら $n$ は奇数」の対偶を書きなさい。$n=2k$（$k$ は整数）として対偶を確かめ、元の命題の真偽を答えなさい。`,
+    "結論を否定した条件から出発します。",
+    m`対偶は「$n$ が偶数なら $n^2+1$ は奇数」です。`,
+    m`$n=2k$ なら $n^2+1=2(2k^2)+1$。$2k^2$ は整数なので、$n^2+1$ は奇数です。対偶が真なので、元の命題も真です。`,
+  ),
+  "m1-proof-contradiction-contradiction-plan":ask(
+    m`実数 $a,b$ について「$2a+b>6$ ならば少なくとも一方は $2$ より大きい」を背理法で示します。結論の否定と、矛盾する二つの式を書きなさい。`,
+    m`$a,b$ がどちらも $2$ 以下なら、$2a+b$ は最大でいくつですか。`,
+    m`結論の否定は「$a\le2$ かつ $b\le2$」です。`,
+    m`$2a+b\le2\cdot2+2=6$ となり、仮定 $2a+b>6$ と矛盾します。`,
+  ),
+  "m1-proof-contradiction-root-plan":ask(
+    m`$\sqrt7$ が有理数だと仮定し、既約分数 $\frac ab$ で表します。正の整数 $a,b$ に必要な条件と二乗後の式を書き、両方が $7$ の倍数なら何に矛盾するか答えなさい。`,
+    "約分できない分数では、分子と分母の最大公約数はいくつですか。",
+    m`$a,b$ は互いに素です。$\sqrt7=\frac ab$ を二乗して分母を払うと $a^2=7b^2$。`,
+    m`両方が $7$ の倍数なら $7$ で約分でき、互いに素という条件に矛盾します。`,
+  ),
+  "m1-proof-contradiction-irrational-plan":ask(
+    m`$\sqrt2$ は無理数です。$2\sqrt2-1=r$（$r$ は有理数）と仮定すると、$\sqrt2$ は $r$ でどう表せますか。何に矛盾するかも答えなさい。`,
+    m`$\sqrt2$ だけを左辺に残します。`,
+    m`両辺に $1$ を足し、$2$ で割ると $\sqrt2=\dfrac{r+1}{2}$。`,
+    m`右辺は有理数です。$\sqrt2$ が無理数であることに矛盾します。`,
+  ),
+  "m1-proof-contradiction-choose-irrational-root":irrationalRoot(),
+};
+
 export function addMathOneCheck(
   bank: Exercise[], group: {exerciseIds:string[]}, question: Exercise,
 ): Exercise {
   const transfer=question.stage==="practice"&&mathOneDecisions[question.family];
-  const first=transfer&&!bank.some(q=>q.family===question.family&&q.stage==="practice");
+  const variant=transfer||(question.stage==="practice"&&chapterVariants[question.family]);
+  const first=variant&&!bank.some(q=>q.family===question.family&&q.stage==="practice");
   let item=question;
-  if(first&&transfer){
-    const {reserveSource,...work}=transfer;
+  if(first&&variant){
+    const {reserveSource,...work}=variant;
     item={...question,...work,sameCalculation:undefined,answerInSteps:true,
       ...(reserveSource&&{reserveDuringRepair:[question.prompt]})};
   }
   bank.push(item);
   if(item.stage==="practice"){
-    if(first)group.exerciseIds.unshift(item.id);
+    if(first&&transfer)group.exerciseIds.unshift(item.id);
     else group.exerciseIds.push(item.id);
   }
   return item;

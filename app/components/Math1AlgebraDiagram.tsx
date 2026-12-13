@@ -67,7 +67,7 @@ function Rationalize({stage}:{stage:number}){
  return <>{lines(m`(2+\sqrt3)(2-\sqrt3)=1`,m`\frac1{2+\sqrt3}=2-\sqrt3`)}</>;
 }
 function Absolute({stage}:{stage:number}){
- return <>{stage===0&&lines('|x+2|=|x-(-2)|')}{stage===1&&lines('-2-3=-5','-2+3=1')}<Math1AlgebraNumberLine min={-6} max={2} marks={[-5,-2,1]} rows={stage===0?[{label:'中心 $-2$',points:[-2]}]:stage===1?[{label:'中心から距離 $3$ の境界',points:[-5,1]}]:[{label:'$-5<x<1$',ranges:[{from:-5,to:1,openFrom:true,openTo:true}]}]}/></>;
+ return <>{stage===0&&lines('|x+2|=|x-(-2)|')}{stage===1&&lines('-2-3=-5','-2+3=1')}<Math1AlgebraNumberLine min={-6} max={2} marks={[-5,-2,1]} rows={stage===0?[{label:'中心 $-2$',points:[-2]}]:stage===1?[{label:'中心から距離 $3$ の境界',points:[-5,1],radius:3}]:[{label:'$-5<x<1$',radius:3,ranges:[{from:-5,to:1,openFrom:true,openTo:true}]}]}/></>;
 }
 function Intersection({stage}:{stage:number}){
  return <Math1AlgebraNumberLine min={0} max={5} marks={stage<2?[1,4]:[2]} rows={stage<2?[

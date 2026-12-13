@@ -30,7 +30,7 @@ const negateCompound=(c:typeof compoundNegations[number]):Worked=>{
 export const quantifiedNegations=[
  {domain:"実数",v:"x",predicate:m`x^2\ge0`,negative:"x^2<0",all:true},
  {domain:"実数",v:"x",predicate:"x>0",negative:m`x\le0`,all:true},
- {domain:"整数",v:"n",predicate:"n^2=2",negative:m`n^2\ne2`,all:false},
+ {domain:"整数",v:"n",predicate:"n^2=7",negative:m`n^2\ne7`,all:false},
  {domain:"実数",v:"x",predicate:"x^2=4",negative:m`x^2\ne4`,all:false},
  {domain:"整数",v:"n",predicate:m`n^2\ge n`,negative:"n^2<n",all:true},
  {domain:"実数",v:"x",predicate:"x^2<0",negative:m`x^2\ge0`,all:false},

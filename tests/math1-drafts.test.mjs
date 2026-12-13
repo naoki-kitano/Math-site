@@ -180,7 +180,7 @@ test('expansion answers agree with independent polynomial coefficient multiplica
   const cases=[
     ['m1-distributive-expansion','g-one',[0,-2],[-4,3]],
     ['m1-distributive-expansion','g-two',[-2,3],[1,1]],
-    ['m1-distributive-expansion','p-one-a',[0,2],[3,1]],
+    ['m1-distributive-expansion','p-one-a',[0,4],[2,1]],
     ['m1-distributive-expansion','p-one-b',[0,3],[1,2]],
     ['m1-distributive-expansion','p-negative',[0,-4],[-2,1]],
     ['m1-distributive-expansion','p-fraction',[0,0.5],[-6,4]],
@@ -188,7 +188,7 @@ test('expansion answers agree with independent polynomial coefficient multiplica
     ['m1-distributive-expansion','p-two-b',[-3,1],[2,1]],
     ['m1-distributive-expansion','p-two-c',[1,2],[-4,1]],
     ['m1-distributive-expansion','p-two-d',[-2,1],[-5,1]],
-    ['m1-distributive-expansion','p-three',[1,1],[2,-1,1]],
+    ['m1-distributive-expansion','p-three',[2,1],[3,-2,1]],
     ['m1-distributive-expansion','v-three',[2,1],[1,-1,1]],
     ['m1-product-identities','g-square',[-2,3],[-2,3]],
     ['m1-product-identities','g-conjugates',[3,2],[-3,2]],

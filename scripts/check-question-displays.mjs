@@ -96,6 +96,17 @@ async function measureBatch(questions){
    const wide=document.documentElement.scrollWidth-innerWidth;
    if(up>2||down>2||wide>1)problem(phase,'fit',{up,down,wide});
    if(root.querySelector('.math-error,.katex-error'))problem(phase,'math');
+   // At rest both distances start at the center, and end at exactly the
+   // coordinates on the axis, even after a mobile column has narrowed.
+   for(const measure of all('.m1alg-distances')){
+    const [left,right]=[...measure.querySelectorAll('.m1alg-arrow')].map(rect);
+    const marks=[...measure.nextElementSibling.querySelectorAll('.m1alg-mark')].map(el=>{
+     const box=rect(el);return (box.left+box.right)/2;
+    });
+    if(!left||!right||marks.length!==3||Math.max(Math.abs(left.left-marks[0]),Math.abs(left.right-marks[1]),
+      Math.abs(right.left-marks[1]),Math.abs(right.right-marks[2]))>1)
+      problem(phase,'distance-endpoints',marks);
+   }
    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
    while(walker.nextNode()){
     const n=walker.currentNode;
