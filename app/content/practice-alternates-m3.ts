@@ -486,13 +486,6 @@ export const practiceAlternatesM3 = {
     title: "右端には左から近づく", reason: m`定義域内では左からだけ近づけます。$x\to3-0$ で $3-x\to0$ なので $\sqrt{3-x}\to0=f(3)$。したがって連続です。`,
     answer: m`連続です。定義域内からの極限と関数値はともに $0$ です。`,
   },
-  // 中間値の定理と解の存在
-  "m3-intermediate-value-10-v1": {
-    kind: "paper", prompt: m`$[-1,1]$ で連続、$f(-1)<0<f(1)$ なら、$f(x)=0$ の解は区間内に一つだけですか。$f(x)=x\left(x^2-\dfrac14\right)$ を例に確かめなさい。`,
-    hint: m`端の符号を確かめたら、積が $0$ になる条件をそれぞれ調べます。`,
-    title: "少なくとも一つと、一つだけを区別する", reason: m`例の多項式は連続で、端の値は $-\dfrac34$ と $\dfrac34$。解は $x=0,\ \pm\dfrac12$ の三つです。中間値の定理で存在は言えても、一つとは限りません。`,
-    answer: m`一つとは限りません。例の解は $-\dfrac12,\ 0,\ \dfrac12$ の三つです。`,
-  },
   // 関数の極限・章末確認
   "m3-function-limits-check-4-v1": {
     kind: "paper", prompt: m`$\lim_{u\to0+0}\dfrac{e^u-1}{u}$ の値を求めなさい。`,

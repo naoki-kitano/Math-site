@@ -1,3 +1,4 @@
+import { intermediateReview } from "./intermediate-review";
 import {algebraReview} from "./algebra-review";
 import type { Exercise, Step } from "./lessons";
 import { warmupAlternatesM2 } from "./warmup-alternates-m2";
@@ -55,6 +56,7 @@ export function makeReviewBanks(exercises: readonly Exercise[]) {
   add(practiceAlternatesM2);
   add(algebraReview.alternates);
   add(practiceAlternatesM3);
+  add(intermediateReview.alternates);
   return {
     pairedReviews: pairs as ReadonlyMap<string, Exercise>,
     warmupReviews: warmups as ReadonlyMap<string, Exercise>,

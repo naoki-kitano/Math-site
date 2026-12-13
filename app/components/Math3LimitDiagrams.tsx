@@ -1,4 +1,15 @@
 import CoordinateDiagram, {type CoordinateDiagramProps as Diagram} from "./CoordinateDiagram";
+// The drawn curve is strictly increasing, so its sign change determines this plotted crossing.
+const crossing = (() => {
+  let left = 0,
+    right = 1;
+  for (let i = 0; i < 50; i++) {
+    const middle = (left + right) / 2;
+    if (middle ** 3 + middle < 1) left = middle;
+    else right = middle;
+  }
+  return (left + right) / 2;
+})();
 const blue="#42648b";
 export const limitFigures:Record<string,Record<number,Diagram>>={
  "m3-limit-and-value":{
@@ -17,8 +28,25 @@ export const limitFigures:Record<string,Record<number,Diagram>>={
   1:{title:"式が切り替わっても、値はつながる",description:"左は $x+1$、右は $2x+1$。両方とも $(0,1)$ へつながります。",xRange:[-2,2],yRange:[-2,5],curves:[{label:"$y=x+1$（$x<0$）",value:x=>x+1,to:0},{label:"$y=2x+1$（$x\\ge0$）",value:x=>2*x+1,from:0,color:blue}],points:[{x:0,y:1,label:"左右の極限と関数値は $1$"}]}
  },
  "m3-intermediate-value":{
-  0:{title:"負の値から正の値へ",description:"$f(x)=x^3+x-1$ は $[0,1]$ で連続です。端の値が $-1$ と $1$ なので、途中で高さ $0$ を通ります。",xRange:[-.3,1.3],yRange:[-1.5,1.5],tick:.5,curves:[{label:"$y=x^3+x-1$、$0\\le x\\le1$",value:x=>x*x*x+x-1,from:0,to:1}],points:[{x:0,y:-1,label:"$f(0)=-1$"},{x:1,y:1,label:"$f(1)=1$"}]},
-  1:{title:"連続性がなければ、途中で0を通るとは限らない",description:"$y=\\frac{1}{x}$ は $x=0$ で定義されません。両端の符号が違っても、この区間には中間値の定理を適用できません。",xRange:[-2,2],yRange:[-3,3],curves:[{label:"$y=\\frac{1}{x}$：$x<0$",value:x=>1/x,to:-.02},{label:"$x>0$ の枝",value:x=>1/x,from:.02}],points:[{x:-1,y:-1,label:"$(-1,-1)$"},{x:1,y:1,label:"$(1,1)$"}]}
+  0:{
+   title:"交点の横座標を読む",
+   description:"$0$ と $1$ の間に、二つのグラフが交わる横座標 $c$ があります。",
+   xRange:[-.17,1.19],yRange:[-.25,2.35],independentAxes:true,
+   xTicks:[{value:0,label:"$0$"},{value:crossing,label:"$c$"},{value:1,label:"$1$"}],
+   curves:[{label:"$y=x^3+x$",value:x=>x*x*x+x,from:0,to:1}],
+   segments:[
+    {from:[0,1],to:[1,1],label:"$y=1$",color:"#925d16",width:2.5},
+    {from:[crossing,0],to:[crossing,1],dashed:true},
+   ],
+   points:[{x:crossing,y:1,label:""}]
+  },
+  1:{
+   title:"途中で途切れるグラフ",
+   description:"$y=\\dfrac1x$ は $x=0$ で途切れ、$x$ 軸と交わりません。",
+   xRange:[-1.7,1.7],yRange:[-2.6,2.6],independentAxes:true,
+   curves:[{label:"",value:x=>1/x,to:-.02},{label:"",value:x=>1/x,from:.02}],
+   points:[{x:-1,y:-1,label:"$(-1,-1)$"},{x:1,y:1,label:"$(1,1)$"}]
+  }
  }
 };
 export default function Math3LimitDiagrams({slug,index}:{slug:string;index:number}){

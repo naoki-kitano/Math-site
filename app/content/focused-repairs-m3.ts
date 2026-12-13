@@ -1,7 +1,9 @@
+import { intermediateReview } from "./intermediate-review";
 import type { FocusedRepair } from "./local-repair";
 const m = String.raw;
 
 export const focusedRepairsM3: FocusedRepair[] = [
+  ...intermediateReview.reminders,
   {
     ids: [
       "m3-antiderivative-constant-practice-1-v1", "m3-antiderivative-constant-practice-2-v1",
@@ -371,11 +373,6 @@ export const focusedRepairsM3: FocusedRepair[] = [
     ids: ["m3-continuity-10-v1"],
     title: "定義域の内側から近づく",
     text: m`$\sqrt{x-1}$ の定義域は $x\ge1$。左端 $1$ には右からだけ近づきます。右極限が $0$ で端の値とも一致するので、端でも連続です。`,
-  },
-  {
-    ids: ["m3-intermediate-value-10-v1"],
-    title: "一つあることと、ほかにないこと",
-    text: m`連続な関数が区間の両端で異なる符号をとれば、途中で少なくとも一度は $0$ になります。一つに限るには、区間全体で増え続けるなど、再び $0$ にはならない根拠も必要です。`,
   },
   {
     ids: [

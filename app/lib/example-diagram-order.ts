@@ -61,7 +61,7 @@ const figures:Record<string,(number|null)[]>={
   "m3-one-sided-limits":[2,2],
   "m3-limits-at-infinity":[null,2],
   "m3-continuity":[2,2],
-  "m3-intermediate-value":[2,2],
+  "m3-intermediate-value":[1,1],
   "m3-derivative-meaning":[2,2],
   "m3-differentiability":[2,2],
   "m3-implicit-derivative":[3],

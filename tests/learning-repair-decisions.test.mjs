@@ -75,7 +75,7 @@ test("two originals with dedicated reviews need an explicit reason to share cred
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,528);
+  assert.equal(pairedReviews.size-warmupReviews.size,535);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);

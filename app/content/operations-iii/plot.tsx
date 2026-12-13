@@ -27,19 +27,22 @@ export function MathLabel({
   y,
   tex,
   width = 60,
+  size = 14,
 }: {
   x: number;
   y: number;
   tex: string;
   width?: number;
+  size?: number;
 }) {
+  const height = size > 18 ? 40 : 24;
   return (
-    <foreignObject x={x - width / 2} y={y - 12} width={width} height="28">
+    <foreignObject x={x - width / 2} y={y - height / 2} width={width} height={height + 4}>
       <div
         style={{
           textAlign: "center",
-          fontSize: 14,
-          lineHeight: "24px",
+          fontSize: size,
+          lineHeight: height + "px",
           whiteSpace: "nowrap",
         }}
       >
@@ -51,15 +54,17 @@ export function MathLabel({
 export function Picture({
   label,
   children,
+  height = 181,
 }: {
   label: string;
   children: ReactNode;
+  height?: number;
 }) {
   return (
     <svg
       role="img"
       aria-label={label}
-      viewBox="0 0 324 181"
+      viewBox={"0 0 324 " + height}
       style={{
         display: "block",
         width: "100%",
@@ -144,8 +149,11 @@ export function drawing(w: Window) {
 }
 export type Draw = ReturnType<typeof drawing>;
 type Axes = {
-  xs?: number[];
+  xs?: Array<number | {value: number; tex: string}>;
   ys?: number[];
+  // Reserve this space even before the first fraction appears, so
+  // the curve and its endpoints stay still as its tick labels change.
+  fractionTicks?: boolean;
   showZeroY?: boolean;
   xLabel?: string;
   yLabel?: string;
@@ -176,31 +184,37 @@ export function Graph({ label, w, draw, axes = {} }: GraphProps) {
       cy + (unit * (bottom - top)) / 2,
     ];
   }
+  const tickSize = axes.fractionTicks ? 17 : 14;
   const d = drawing(w);
   const H = d.Y(Math.min(w[3], Math.max(w[2], 0))),
     V = d.X(Math.min(w[1], Math.max(w[0], 0)));
   return (
-    <Picture label={label}>
+    <Picture label={label} height={axes.fractionTicks ? 198 : 181}>
       <defs>
         <clipPath id={id}>
           <rect x={left} y={top} width={right - left} height={bottom - top} />
         </clipPath>
       </defs>
-      {(axes.xs ?? []).map((x) => (
-        <g key={x}>
-          {x !== 0 && (
-            <path d={`M${d.X(x)} ${top}V${bottom}`} stroke="#e7edf0" />
-          )}
-          <path d={`M${d.X(x)} ${bottom}v3`} stroke={grid} />
-          <MathLabel x={d.X(x)} y={bottom + 15} tex={tickTex(x)} width={38} />
-        </g>
-      ))}
+      {(axes.xs ?? []).map((tick) => {
+        const x = typeof tick === "number" ? tick : tick.value;
+        const tex = typeof tick === "number" ? tickTex(tick) : tick.tex;
+        return (
+          <g key={x}>
+            {x !== 0 && (
+              <path d={`M${d.X(x)} ${top}V${bottom}`} stroke="#e7edf0" />
+            )}
+            <path d={`M${d.X(x)} ${bottom}v3`} stroke={grid} />
+            <MathLabel x={d.X(x)} y={bottom + (axes.fractionTicks ? 23 : 15)}
+              tex={tex} width={38} size={typeof tick === "number" ? tickSize : 22} />
+          </g>
+        );
+      })}
       {(axes.ys ?? [])
         .filter((y) => y !== 0 || axes.showZeroY)
         .map((y) => (
           <g key={y}>
             <path d={`M${left - 3} ${d.Y(y)}H${right}`} stroke="#e7edf0" />
-            <MathLabel x={left - 18} y={d.Y(y)} tex={tickTex(y)} width={36} />
+            <MathLabel size={tickSize} x={left - 18} y={d.Y(y)} tex={tickTex(y)} width={36} />
           </g>
         ))}
       <path
@@ -209,8 +223,8 @@ export function Graph({ label, w, draw, axes = {} }: GraphProps) {
         stroke={grid}
         strokeWidth="1.3"
       />
-      <MathLabel tex={axes.xLabel ?? "x"} x={310} y={H} width={28} />
-      <MathLabel tex={axes.yLabel ?? "y"} x={V + 10} y={9 + (axes.yLabelOffset ?? 0)} width={36} />
+      <MathLabel size={tickSize} tex={axes.xLabel ?? "x"} x={310} y={H} width={28} />
+      <MathLabel size={tickSize} tex={axes.yLabel ?? "y"} x={V + 10} y={9 + (axes.yLabelOffset ?? 0)} width={36} />
       <g clipPath={`url(#${id})`}>{draw(d)}</g>
     </Picture>
   );

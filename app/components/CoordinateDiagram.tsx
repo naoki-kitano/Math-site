@@ -22,6 +22,8 @@ export type CoordinateDiagramProps = {
  measurements?:Measurements;
  directLabels?:boolean;
  responsive?:boolean;
+ /** Use the full panel to compare function values. Keep geometric figures to scale. */
+ independentAxes?:boolean;
  /** The surrounding step already explains and names this graph. */
  integrated?:boolean;
  compact?:boolean;
@@ -33,7 +35,7 @@ export default function CoordinateDiagram(props:CoordinateDiagramProps){
  if(props.measurements)return <SectionDiagram figure={props} measurements={props.measurements}/>;
  return props.directLabels?<Math2CoordinateDiagram {...props}/>:<LegacyCoordinateDiagram {...props}/>;
 }
-function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,responsive=false,integrated=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
+function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,responsive=false,integrated=false,independentAxes=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
  const markers=pointMarkers(points);
  const clip=useId().replace(/:/g,"");
  const focused=useContext(DiagramLayoutContext)||integrated,svgRef=useRef<SVGSVGElement>(null);
@@ -53,11 +55,15 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
  const yNumbers=labeledTicks(yRange).filter(y=>y!==0);
  // Leave room for signed / decimal tick labels outside the plotted lines.
  const gutter=Math.max(padding,Math.ceil(Math.max(...yNumbers.map(v=>tickLabelWidth(v,labelSize)))+9));
- const scale=Math.min((width-2*gutter)/(xRange[1]-xRange[0]),(height-2*padding)/(yRange[1]-yRange[0]));
- const plotWidth=(xRange[1]-xRange[0])*scale,plotHeight=(yRange[1]-yRange[0])*scale;
+ const fitX=(width-2*gutter)/(xRange[1]-xRange[0]);
+ const fitY=(height-2*padding)/(yRange[1]-yRange[0]);
+ const scale=Math.min(fitX,fitY);
+ const separate=independentAxes&&!circles.length&&!arcs.length;
+ const scaleX=separate?fitX:scale,scaleY=separate?fitY:scale;
+ const plotWidth=(xRange[1]-xRange[0])*scaleX,plotHeight=(yRange[1]-yRange[0])*scaleY;
  const left=(width-plotWidth)/2,top=(height-plotHeight)/2;
  // SVG precision must be stable across the server and browser math libraries.
- const px=(x:number)=>Number((left+(x-xRange[0])*scale).toFixed(4)),py=(y:number)=>Number((top+(yRange[1]-y)*scale).toFixed(4));
+ const px=(x:number)=>Number((left+(x-xRange[0])*scaleX).toFixed(4)),py=(y:number)=>Number((top+(yRange[1]-y)*scaleY).toFixed(4));
  const plotX=Math.min(left+plotWidth,Math.max(left,px(0)));
  const plotY=Math.min(top+plotHeight,Math.max(top,py(0)));
  const labels=coordinateTicks({

@@ -1,5 +1,7 @@
+import { intermediateMotion } from "../../lib/intermediate-value";
 import type { OperationMap } from "../../lib/lesson-operation";
 import {
+  Graph,
   MathLabel,
   Picture,
   clamp,
@@ -194,17 +196,6 @@ function shrinkSecant(a: number): Scene {
     { xs: [a], ys: [root(a)] },
   );
 }
-// The drawn curve is strictly increasing, so its sign change determines this plotted crossing.
-const crossing = (() => {
-  let left = 0,
-    right = 1;
-  for (let i = 0; i < 50; i++) {
-    const middle = (left + right) / 2;
-    if (middle ** 3 + middle < 1) left = middle;
-    else right = middle;
-  }
-  return (left + right) / 2;
-})();
 const poly = (x: number) => x * x - 3 * x + 4;
 function tripToLimit(): Scene {
   return graph(
@@ -533,33 +524,41 @@ export const functionLimitOperations: OperationMap = {
     ),
     { xs: [0, 1, 2], ys: [2, 4] },
   ),
-  "m3-intermediate-value": graph(
-    "両端の間で高さ0を通る",
-    [
-      m`$f(x)=x^3+x-1$ は $[0,1]$ で連続です。左端の高さは $-1$、右端の高さは $1$ です。`,
-      m`つながったグラフを左端から右端へたどると、高さ $0$ を通ります。横軸に残った点の横座標 $c$ が、区間内の解です。`,
+  "m3-intermediate-value": {
+    title: "交点は一つに決まるか",
+    frames: [
+      m`直線 $y=2x-1$ は、点 $(0,-1)$ と $(1,1)$ を結びます。`,
+      m`直線は $x=\frac12$ で $x$ 軸と交わります。両端を固定して曲げると、交点の数は変わるでしょうか。`,
+      m`$y=-\cos(3\pi x)$ では交点が三つ。定理が保証するのは「少なくとも一つ」です。`,
     ],
-    [-0.18, 1.22, -1.45, 1.65],
-    (d, t) => {
-      const f = (x: number) => x * x * x + x - 1;
-      return (
-        <>
-          {d.curve(f, [0, 1], slate)}
-          {d.curve(f, [0, t])}
-          {d.dot(0, -1, slate)}
-          {d.dot(1, 1, slate)}
-          {d.dot(t, f(t), ink)}
-          {t >= crossing && (
-            <>
-              {d.dot(crossing, 0, gold)}
-              <MathLabel x={d.X(crossing)} y={d.Y(0) + 15} tex="c" width={20} />
-            </>
-          )}
-        </>
-      );
+    duration: 1300,
+    draw(t) {
+      const { height, trace, bend, roots, distance } = intermediateMotion(t);
+      const middle = {value: 0.5, tex: m`\frac12`};
+      const marks = bend === 1
+        ? [{value: 1/6, tex: m`\frac16`}, middle, {value: 5/6, tex: m`\frac56`}]
+        : trace >= 0.5 ? [middle] : [];
+      return <Graph
+        label="両端の高さを固定した連続な曲線と横軸の交点"
+        w={[-0.11, 1.11, -1.4, 1.5]}
+        axes={{xs:[0, ...marks, 1], ys:[-1, 1], fractionTicks:true}}
+        draw={d => (
+          <g data-curve="intermediate">
+            {trace < 1 && d.curve(height, [0, 1], slate)}
+            {trace > 0 && d.curve(height, [0, trace])}
+            {d.dot(0, -1, slate)}
+            {d.dot(1, 1, slate)}
+            {trace > 0 && trace < 1 && d.dot(trace, height(trace), ink)}
+            {roots.filter(x => x <= trace).map((x, i) => (
+              <g key={i} data-intersection={x} opacity={x === 0.5 ? 1 : clamp(distance / 0.05)}>
+                {d.dot(x, 0, gold)}
+              </g>
+            ))}
+          </g>
+        )}
+      />;
     },
-    { xs: [0, 1], ys: [-1, 1] },
-  ),
+  },
   "m3-function-limits-check": shrinkSecant(4),
 };
 

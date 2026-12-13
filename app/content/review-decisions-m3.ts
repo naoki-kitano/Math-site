@@ -1,5 +1,7 @@
+import { intermediateReview } from "./intermediate-review";
 // Group together only questions that can check the same decision. See review-decisions.ts.
 export const reviewGroupsM3: readonly Record<string,string[]>[] = [
+  ...intermediateReview.groups,
   // 関数に数や式を代入する / value
   {
     "与えられた値を代入する": [
@@ -476,16 +478,6 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
     ],
     "一点の値で直せる不連続か調べる": ["m3-continuity-6-v1"],
     "定義域の端で片側から調べる": ["m3-continuity-10-v1"],
-  },
-  // 中間値の定理と解の存在 / scope
-  {
-    "解の存在と一意性を区別する": [
-      "m3-intermediate-value-2-v1", "m3-intermediate-value-10-v1",
-    ],
-    "中間値の定理の仮定と結論を照合する": [
-      "m3-intermediate-value-4-v1", "m3-intermediate-value-6-v1",
-      "m3-intermediate-value-8-v1", "m3-intermediate-value-12-v1",
-    ],
   },
   // 関数の極限・章末確認 / side
   {
