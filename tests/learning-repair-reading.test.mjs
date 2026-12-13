@@ -564,3 +564,23 @@ test("the excluded input stays open on the line and in the plotted domain after 
     }
   }
 });
+test("the warmup explains how to read heights without giving the ordered answers",async()=>{
+  const {calculationKeys,requestedCalculations}=await import("../scripts/review-overlap.mjs");
+  const id="trig-graphs-ready-wave-v1";
+  const q=exerciseById[id],review=warmupReviews.get(id);
+  const help=warmupRepairs.get(id);
+  for(const item of [q,review]){
+    const target=requestedCalculations(questionStatement(item),item.answer);
+    const key=item===q?"values:0,1,0":"values:1,0,-1";
+    assert.ok(target.has(key),item.answer);
+    for(const value of [help.text,help.check,help.answer]){
+      assert.ok(!calculationKeys(value).has(key),value);
+    }
+  }
+  assert.ok(calculationKeys("高さは $0,1,0$ と変わります。").has("values:0,1,0"));
+  assert.ok(calculationKeys(String.raw`$0,\ 1,\quad 0$`).has("values:0,1,0"));
+  for(const value of ["$(0,1,0)$","$0,1,0,-1$","$1,0,0$"]){
+    assert.ok(!calculationKeys(value).has("values:0,1,0"),value);
+  }
+  assert.equal(requestedCalculations("値を順に $0,1,0$ とおきます。","$0,1,0$").has("values:0,1,0"),false);
+});

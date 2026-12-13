@@ -311,9 +311,9 @@ export const warmupRepairsM2 = {
   "trig-graphs-ready-wave-v1": {
     ...card(
       "正弦は単位円の点の高さ",
-      m`右端から真上を通って左端へ進むと、高さは $0,1,0$ と変わります。`,
-      m`$\pi$ から $\frac{3\pi}{2}$ までの正弦の変化は？`,
-      m`左端から真下へ進むので、$0$ から $-1$ に下がります。`,
+      m`角 $\theta$ に対応する単位円上の点を $P$ とすると、$\sin\theta$ は $P$ の縦の座標です。`,
+      m`$P\left(-\dfrac35,\dfrac45\right)$ なら $\sin\theta$ は？`,
+      m`縦の座標を読むと $\sin\theta=\dfrac45$ です。`,
     ),
     diagram: "sine",
   },

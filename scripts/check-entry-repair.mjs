@@ -107,6 +107,13 @@ async function walk({checks,warmup}) {
     const card=guide.querySelector('.warmup-repair .repair-card');
     if (!visible(card)) throw Error('Missing repair '+id);
     row.help=card.querySelector('h3').innerText;
+    if(card.querySelector('.warmup-diagram')){
+      const figure=card.querySelector('.warmup-diagram');
+      const bounds=figure.getBoundingClientRect();
+      if(!bounds.width||!bounds.height||bounds.left<0||bounds.right>innerWidth||edge(figure)>2)
+        throw Error('Warm-up figure outside the visible area '+id);
+      await window.captureWarmup?.(id);
+    }
     row.checkEdge=edge(card);
     await click(card.querySelector('.repair-exercise summary'));
     await settle();
@@ -134,6 +141,13 @@ try {
     if(index%20===0){
       await page?.close();
       page=await context.newPage();
+      if(process.env.MATHCANVAS_ENTRY_SHOTS==="1"){
+        const tab=page;
+        await tab.exposeFunction("captureWarmup",async id=>{
+          assert.ok(/^[a-z0-9-]+$/.test(id));
+          await tab.screenshot({path:out+"/"+id+".png"});
+        });
+      }
       page.on('pageerror',e=>errors.push({url:page.url(),message:e.message}));
     }
     const {slug}=task;

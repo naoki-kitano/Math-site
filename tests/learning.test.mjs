@@ -794,10 +794,14 @@ test('trigonometry diagrams cover examples with strict math and correctly placed
     if(d.circles?.[0]?.r===1)for(const p of d.points||[])assert.ok(Math.abs(p.x*p.x+p.y*p.y-1)<1e-12,d.title);
     for(const tick of d.xTicks||[])assert.ok(tick.value>=d.xRange[0]&&tick.value<=d.xRange[1]);
   }
-  const tan=trigFigures['trig-graphs'][1];
-  assert.equal(tan.curves.length,3);
-  assert.ok(tan.curves[0].to<-Math.PI/4&&tan.curves[1].from>-Math.PI/4);
-  assert.ok(tan.curves[1].to<Math.PI/4&&tan.curves[2].from>Math.PI/4);
+  const graph=lessons.find(l=>l.slug==="trig-graphs").examples[1];
+  const tan=graph.steps.find(s=>s.drawing?.kind==="poles").drawing.task;
+  const {pieces,poleData}=await import(contentModule(new URL('../app/lib/pole-graph.ts',import.meta.url)));
+  const poles=poleData(tan),curves=pieces(poles.ends,1);
+  assert.deepEqual(poles.poles.map(poles.angle),[String.raw`-\frac{\pi}{4}`,String.raw`\frac{\pi}{4}`]);
+  assert.equal(curves.length,3);
+  assert.ok(curves[0].right< -1&&curves[1].left> -1);
+  assert.ok(curves[1].right<1&&curves[2].left>1);
   const sineRegion=trigFigures['trig-inequalities'][0].arcs[0];
   for(let i=0;i<=100;i++)assert.ok(Math.sin(sineRegion.from+(sineRegion.to-sineRegion.from)*i/100)>=.5-1e-12);
 });

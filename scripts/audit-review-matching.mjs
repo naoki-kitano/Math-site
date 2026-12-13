@@ -21,7 +21,7 @@ const errors=[],rows=[],covered=new Set(),probeIds=new Set();
 let pairs=0,visits=0,practiceChecks=0;
 const problem=(path,issue,detail)=>errors.push({path,issue,detail});
 // Distinguish advisory mathematical matches from broken links/attribution.
-const requests=new Map(questionBank.map(q=>[q.id,requestedCalculations(questionStatement(q))]));
+const requests=new Map(questionBank.map(q=>[q.id,requestedCalculations(questionStatement(q),q.answer)]));
 const formulaCache=new Map(),matches=new Map();
 function compareCalculations(pending,lines,path,where){
  for(const q of pending){

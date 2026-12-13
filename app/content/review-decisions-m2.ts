@@ -624,12 +624,10 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 三角関数のグラフと周期 / wave
   {
     "中の角の変化から周期を求める": ["trig-graphs-guided-period-v1"],
-    "周期と値域を読む": [
-      "trig-graphs-practice-amplitude-v1", "trig-graphs-review-wave-v1",
-    ],
-    "基準点を取って描く": [
-      "trig-graphs-practice-negative-v1", "trig-graphs-practice-frequency-v1",
-    ],
+    "高さだけを変えて周期と値域を読む": ["trig-graphs-practice-amplitude-v1"],
+    "角と高さの両方を変えて周期と値域を読む": ["trig-graphs-review-wave-v1"],
+    "高さを反転して描く": ["trig-graphs-practice-negative-v1"],
+    "中の角を変えて基準点を描く": ["trig-graphs-practice-frequency-v1"],
     "平行移動として読む": ["trig-graphs-practice-shift-v1"],
   },
   // 三角関数のグラフと周期 / tangent-graph

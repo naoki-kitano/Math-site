@@ -23,13 +23,14 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'trig-graphs':{
-  title:'同じ高さを取る入力を対応させる',goal:'式の中の引き算から、グラフの移動方向を読み取ります。',
-  check:m`角はラジアン。$u,x$ は実数です。`,
+  title:'同じ形に戻る横幅',goal:'中の角と、グラフの高さの変化を分けて考えます。',check:'',
   steps:[
-   {label:'元の入力',text:m`$y=\sin u$ の点は $(u,\sin u)$。高さを変えずに $y=\sin(x-\frac\pi2)$ の点へ対応させます。`,formulas:[],diagram:{kind:'m2-trig-shift',stage:0}},
-   {label:'中の角をそろえる',text:m`同じ正弦の値を使うため、中の角を元の入力 $u$ と同じにします。`,formulas:[m`x-\frac\pi2=u`,m`x=u+\frac\pi2`]},
-   {label:'点の対応',text:m`白抜きの点は、高さを変えずに右へ $\frac\pi2$ 移ります。`,formulas:[],diagram:{kind:'m2-trig-shift',stage:1,animated:true}},
-   {label:'周期は保たれる',text:m`すべての点を同じだけ右へ動かすので、一周分の横幅 $2\pi$ は変わりません。`,formulas:[m`y=\sin\left(x-\frac\pi2\right)`]}
+   {label:'周期',text:m`図は $y=\sin x$ です。角はラジアンで表します。グラフ全体が重なる最小の正の横幅を周期と呼びます。正弦も余弦も、一周ごとに次の山が現れるので、周期は $2\pi$ です。`,formulas:[],diagram:{kind:'m2-trig-shift',stage:0}},
+   {label:'高さを読む',text:m`単位円を右端から四分の一周ずつ進むと、正弦は $0,1,0,-1,0$、余弦は $1,0,-1,0,1$ と変わります。外の係数は高さに掛けます。`,formulas:[m`-1\le \sin x\le 1`,m`-1\le \cos x\le 1`]},
+   {label:'中の角の増え方',text:m`$y=\sin(bx)$ で $x$ が $T$ 増えると、中の角は $bT$ 増えます。角が一周する幅が周期です。余弦も同じです。`,formulas:[m`|b|T=2\pi\quad (b\ne0)`]},
+   {label:'点の対応',text:m`$y=\sin(x-\frac\pi2)$ では、中の角を元の角 $u$ とそろえます。各点は右へ $\frac\pi2$ 移り、周期は変わりません。`,formulas:[m`x-\frac\pi2=u\quad\Rightarrow\quad x=u+\frac\pi2`],diagram:{kind:'m2-trig-shift',stage:1,animated:true}},
+   {label:'正接の周期',text:m`正接は、原点と単位円上の点を結ぶ直線の傾きです。半回転で初めて同じ傾きに戻るので、周期は $\pi$ です。`,formulas:[m`\tan x=\dfrac{\sin x}{\cos x}\quad(\cos x\ne0)`]},
+   {label:'正接の切れ目',text:m`単位円の真上と真下では余弦が $0$、正弦は $\pm1$。近づくと正接の絶対値が限りなく大きくなります。このときグラフが近づく縦の直線を漸近線といいます。`,formulas:[m`x=\frac{\pi}{2}+k\pi\quad(k\in\mathbb Z)`]}
   ]
  },
  'trig-equations':{

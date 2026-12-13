@@ -14,21 +14,20 @@ export default function WarmupDiagram({ kind }: { kind: NonNullable<WarmupRepair
     </svg>
   ) : (
     <svg className="warmup-diagram" viewBox="0 0 260 164" role="img" fill="none"
-      aria-label="単位円の右端、真上、左端の角は順に0、2分のπ、π。高さは順に0、1、0。">
-      <path d="M32 94H225 M130 156V22" stroke={axis} strokeWidth="1.3"/>
-      <path d="M76 94A54 54 0 0 0 184 94" stroke={axis} strokeDasharray="4 4"/>
-      <path d="M184 94A54 54 0 0 0 76 94" stroke={teal} strokeWidth="2.6"/>
-      <path d="M130 94V40" stroke={teal} strokeWidth="2"/>
-      <g fill={navy}>
-        <circle cx="184" cy="94" r="3.5"/><circle cx="130" cy="40" r="3.5"/><circle cx="76" cy="94" r="3.5"/>
-      </g>
-      <Label x={237} y={94} w={26} tex="x"/>
-      <Label x={115} y={19} w={20} tex="y"/>
-      <Label x={116} y={107} w={20} tex="O"/>
-      <Label x={199} y={76} tex="0"/>
-      <Label x={151} y={22} tex="\frac{\pi}{2}" h={36}/>
-      <Label x={61} y={76} tex="\pi"/>
-      <Label x={117} y={64} w={18} tex="1"/>
+      aria-label="単位円上の点 P と原点を結び、正の横軸からの角を θ とする。横軸から点 P までの高さが正弦。">
+      <path d="M35 82H230 M133 154V7" stroke={axis} strokeWidth="1.3"/>
+      <circle cx="133" cy="82" r="65" stroke={axis} strokeWidth="1.4"/>
+      <path d="M133 82L94 30" stroke={navy} strokeWidth="2"/>
+      <path d="M156 82A23 23 0 0 0 119.2 63.6" stroke={axis} strokeWidth="1.5"/>
+      <path d="M94 82V30" stroke={teal} strokeWidth="3"/>
+      <path d="M51 56H90 M94 30H133" stroke={teal} strokeWidth="1.4" strokeDasharray="4 3"/>
+      <circle cx="94" cy="30" r="3.8" fill={teal}/>
+      <Label x={244} y={82} w={26} tex="x"/>
+      <Label x={171} y={13} w={20} tex="y"/>
+      <Label x={120} y={95} w={20} tex="O"/>
+      <Label x={82} y={17} w={22} tex="P"/>
+      <Label x={150} y={53} w={20} tex="\theta"/>
+      <Label x={26} y={56} w={50} tex="\sin\theta"/>
     </svg>
   );
 }

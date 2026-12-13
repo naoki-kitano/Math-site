@@ -232,69 +232,54 @@
       "slug": "trig-graphs",
       "title": "三角関数のグラフと周期",
       "chapter": "三角関数",
-      "description": "同じ波形が繰り返す最小の幅が、グラフの周期です。",
-      "basicsTitle": "中心・振れ幅・周期から基準点を決める",
+      "description": "同じ形に戻るまでに、横にどれだけ進むかを調べます。",
+      "basicsTitle": "一周の幅と点の高さ",
       "introduction": [
-        "横軸にラジアンの角 $x$、縦軸に三角関数の値を取ります。$y=\\sin x$ は $x=0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2},2\\pi$ で順に $0,1,0,-1,0$。$y=\\cos x$ は同じ角で $1,0,-1,0,1$ です。点をなめらかにつなぎます。",
-        "グラフ全体が重なる横方向の移動量のうち最小の正の値を、ここでは周期と呼びます。正弦・余弦の周期は $2\\pi$、正接の周期は $\\pi$ です。",
-        "$y=\\tan x$ は $-\\frac{\\pi}{2}<x<\\frac{\\pi}{2}$ で原点を通り右上がりです。$x=\\frac{\\pi}{2}+k\\pi$（$k$ は整数）は定義されず、そこに縦の漸近線があります。漸近線を横切って線をつなぎません。",
-        "$y=a\\sin(bx)+d$ では縦の中心が $d$、中心からの振れ幅が $|a|$。$a,b\\ne0$ なら周期は $\\frac{2\\pi}{|b|}$。$y=\\sin(x-c)$ は右へ $c$ 移動します。正接の周期は $\\frac{\\pi}{|b|}$ です。"
+        "角はラジアンで表します。単位円を右端から四分の一周ずつ進むと、正弦は $0,1,0,-1,0$、余弦は $1,0,-1,0,1$ と変わります。",
+        "ここでは、グラフ全体が重なる最小の正の横移動の幅を周期と呼びます。正弦と余弦は、最大になる位置が一周ごとに現れるので、周期は $2\\pi$ です。",
+        "正接は原点からの傾きです。半回転で同じ傾きに戻るので、周期は $\\pi$ です。$x=\\dfrac{\\pi}2+k\\pi$（$k$ は整数）では分母の余弦が $0$ です。正弦は $\\pm1$ なので、正接のグラフはこの直線に限りなく近づきます。",
+        "$y=a\\sin(bx)+d$ では、高さの中心が $d$、振れ幅が $|a|$。$a,b\\ne0$ なら周期は $\\dfrac{2\\pi}{|b|}$ です。余弦でも同じです。",
+        "$y=\\sin(x-c)$ では、元の角 $u$ と同じ角になるのが $x=u+c$。元の各点を横に $c$ だけ移すので、周期は変わりません。"
       ],
-      "rule": "中の角が一周期分変化する横の幅を求めます。正弦・余弦は $|b|T=2\\pi$、正接は $|b|T=\\pi$。平行移動は周期を変えず、縦の拡大も横の周期を変えません。",
+      "rule": "中の角が $bx$（$b\\ne0$）のとき、正弦・余弦の周期 $T$ は $|b|T=2\\pi$、正接では $|b|T=\\pi$ を満たします。",
       "examples": [
         {
-          "title": "縦と横の変化を分ける",
-          "prompt": "$y=2\\sin x+1$ の周期、最大値、最小値を求め、$0\\le x\\le2\\pi$ のグラフの基準点を書きなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "横の角は変わらず、正弦の値を二倍してから $1$ を足します。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$-1\\le\\sin x\\le1$ より $-1\\le2\\sin x+1\\le3$。基準点は $(0,1)$、$(\\frac{\\pi}{2},3)$、$(\\pi,1)$、$(\\frac{3\\pi}{2},-1)$、$(2\\pi,1)$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "周期 $2\\pi$、最大値 $3$、最小値 $-1$。 基準点をなめらかにつなぎ、中心線 $y=1$ に対する振れ幅が $2$ と確かめます。"
-            }
-          ]
+          "title": "高さを変えても周期は同じ",
+          "wave": {
+            "fn": "sin",
+            "a": 2,
+            "b": 1,
+            "d": 1,
+            "ask": "full"
+          }
         },
         {
-          "title": "正接の途切れを残す",
-          "prompt": "$y=\\tan(2x)$ の周期と、$-\\frac{\\pi}{2}<x<\\frac{\\pi}{2}$ にある縦の漸近線を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "正接の中の角は $\\pi$ ごとに繰り返し、余弦がゼロになる場所では定義されません。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$2T=\\pi$ より $T=\\frac{\\pi}{2}$。$2x=\\frac{\\pi}{2}+k\\pi$ より $x=\\frac{\\pi}{4}+\\frac{k\\pi}{2}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "周期 $\\frac{\\pi}{2}$、指定範囲の漸近線は $x=-\\frac{\\pi}{4},\\frac{\\pi}{4}$。 漸近線上には点を打たず、漸近線を越えてグラフをつなぎません。"
-            }
-          ]
+          "title": "余弦が 0 になる角",
+          "poles": {
+            "b": 2,
+            "lo": -2,
+            "hi": 2,
+            "open": true,
+            "ask": "both"
+          }
         }
       ],
       "supplements": [
         {
           "id": "wave",
-          "title": "中の角を基準角に合わせる",
-          "text": "$y=\\sin(3x)$ の横の位置は、中の角 $3x$ から決めます。$3x$ が $2\\pi$ 増える間に $x$ は $\\frac{2\\pi}3$ 増えます。",
-          "tex": "3x=0,\\frac\\pi2,\\pi,\\frac{3\\pi}2,2\\pi",
-          "check": "$y=\\cos(4x)$ の最小の正の周期は？",
-          "answer": "$4x$ が $2\\pi$ 増えると一周するので、最小の正の周期は $\\frac{2\\pi}4=\\frac\\pi2$ です。"
+          "title": "四分の一周ずつ進む",
+          "text": "中の角を $0$ から $\\dfrac{\\pi}2$ ずつ増やすと、正弦や余弦のグラフでは中心と山または谷の間を移ります。式の外の係数は高さに掛けます。",
+          "tex": "u=0,\\quad\\dfrac{\\pi}2,\\quad\\pi,\\quad\\dfrac{3\\pi}2,\\quad 2\\pi",
+          "check": "$y=3\\sin(4x)$ で、$x=0$ から最初の山まで進んだ点の座標は？",
+          "answer": "$4x=\\dfrac{\\pi}2$ で正弦は $1$ になるので、$\\left(\\dfrac{\\pi}8,3\\right)$ です。"
         },
         {
           "id": "tangent-graph",
-          "title": "正接の分母がゼロになる場所",
-          "text": "$\\tan x=\\frac{\\sin x}{\\cos x}$ なので $x=\\frac{\\pi}{2}+k\\pi$ ではグラフがありません。例えば $x=\\frac{\\pi}{2}$ は漸近線です。",
-          "tex": "\\cos x=0\\iff x=\\frac\\pi2+k\\pi\\quad(k\\in\\mathbb Z)",
-          "check": "$y=\\tan x$ の周期と $x=\\frac{\\pi}{2}$ での値は？",
-          "answer": "周期は $\\pi$、その点の値は定義されません。"
+          "title": "縦の漸近線の間隔",
+          "text": "正接は半回転で同じ傾きに戻り、分母の余弦が $0$ になるたびに途切れます。中の角が $u=bx$（$b>0$）なら、角を $b$ で割って $x$ に戻します。",
+          "tex": "\\cos u=0\\iff u=\\dfrac{\\pi}2+k\\pi\\quad(k\\in\\mathbb Z)",
+          "check": "$y=\\tan(4x)$ の周期と、$x>0$ で最も左にある漸近線は？",
+          "answer": "$4x$ が $\\pi$ 増える幅は $\\dfrac{\\pi}4$。最初の漸近線は $4x=\\dfrac{\\pi}2$ より $x=\\dfrac{\\pi}8$ です。"
         }
       ]
     },
@@ -823,19 +808,19 @@
         },
         {
           "id": "check-wave",
-          "title": "中の角を基準角に合わせる",
-          "text": "$y=\\sin(3x)$ の横の位置は、中の角 $3x$ から決めます。$3x$ が $2\\pi$ 増える間に $x$ は $\\frac{2\\pi}3$ 増えます。",
-          "tex": "3x=0,\\frac\\pi2,\\pi,\\frac{3\\pi}2,2\\pi",
-          "check": "$y=\\cos(4x)$ の最小の正の周期は？",
-          "answer": "$4x$ が $2\\pi$ 増えると一周するので、最小の正の周期は $\\frac{2\\pi}4=\\frac\\pi2$ です。"
+          "title": "四分の一周ずつ進む",
+          "text": "中の角を $0$ から $\\dfrac{\\pi}2$ ずつ増やすと、正弦や余弦のグラフでは中心と山または谷の間を移ります。式の外の係数は高さに掛けます。",
+          "tex": "u=0,\\quad\\dfrac{\\pi}2,\\quad\\pi,\\quad\\dfrac{3\\pi}2,\\quad 2\\pi",
+          "check": "$y=3\\sin(4x)$ で、$x=0$ から最初の山まで進んだ点の座標は？",
+          "answer": "$4x=\\dfrac{\\pi}2$ で正弦は $1$ になるので、$\\left(\\dfrac{\\pi}8,3\\right)$ です。"
         },
         {
           "id": "check-tangent-graph",
-          "title": "正接の分母がゼロになる場所",
-          "text": "$\\tan x=\\frac{\\sin x}{\\cos x}$ なので $x=\\frac{\\pi}{2}+k\\pi$ ではグラフがありません。例えば $x=\\frac{\\pi}{2}$ は漸近線です。",
-          "tex": "\\cos x=0\\iff x=\\frac\\pi2+k\\pi\\quad(k\\in\\mathbb Z)",
-          "check": "$y=\\tan x$ の周期と $x=\\frac{\\pi}{2}$ での値は？",
-          "answer": "周期は $\\pi$、その点の値は定義されません。"
+          "title": "縦の漸近線の間隔",
+          "text": "正接は半回転で同じ傾きに戻り、分母の余弦が $0$ になるたびに途切れます。中の角が $u=bx$（$b>0$）なら、角を $b$ で割って $x$ に戻します。",
+          "tex": "\\cos u=0\\iff u=\\dfrac{\\pi}2+k\\pi\\quad(k\\in\\mathbb Z)",
+          "check": "$y=\\tan(4x)$ の周期と、$x>0$ で最も左にある漸近線は？",
+          "answer": "$4x$ が $\\pi$ 増える幅は $\\dfrac{\\pi}4$。最初の漸近線は $4x=\\dfrac{\\pi}2$ より $x=\\dfrac{\\pi}8$ です。"
         },
         {
           "id": "check-transformed-equation",
@@ -1618,330 +1603,197 @@
     },
     {
       "family": "wave",
-      "prompt": "$y=\\sin x$ の $x=0,\\frac{\\pi}{2},\\pi$ での値を順に書きなさい。",
-      "answer": "$0,1,0$。",
-      "hints": [
-        "単位円の縦を読みます。",
-        "右端・上端・左端の縦は順に $0,1,0$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "単位円の縦を読みます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "右端・上端・左端の縦は順に $0,1,0$。"
-        }
-      ],
       "id": "trig-graphs-ready-wave-v1",
       "lesson": "trig-graphs",
       "stage": "ready",
       "kind": "paper",
       "repair": "wave",
+      "prompt": "$\\sin 0$、$\\sin\\dfrac{\\pi}2$、$\\sin\\pi$ を順に求めなさい。",
+      "hints": [
+        "単位円を右端から四分の一周ずつ進みます。どの座標が正弦ですか。"
+      ],
+      "steps": [
+        {
+          "title": "点の高さを読む",
+          "text": "正弦は単位円上の点の縦の座標です。右端、真上、左端の順に読みます。",
+          "tex": "0,\\quad 1,\\quad 0"
+        }
+      ],
+      "answer": "$0,1,0$。",
       "answerInSteps": true
     },
     {
       "family": "tangent-graph",
-      "prompt": "$y=\\tan x$ の周期を答えなさい。",
-      "answer": "$\\pi$。",
-      "hints": [
-        "半周後は横・縦が両方反転し、商は同じです。",
-        "$\\tan(x+\\pi)=\\tan x$（定義される角）。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半周後は横・縦が両方反転し、商は同じです。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\tan(x+\\pi)=\\tan x$（定義される角）。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\pi$。"
-        }
-      ],
       "id": "trig-graphs-ready-tangent-period-v1",
       "lesson": "trig-graphs",
       "stage": "ready",
       "kind": "paper",
-      "repair": "tangent-graph"
-    },
-    {
-      "family": "wave",
-      "prompt": "$y=\\sin(2x)$ の周期を、中の角が $2\\pi$ 増える条件から求めなさい。",
-      "answer": "$\\pi$。",
+      "repair": "tangent-graph",
+      "prompt": "$y=\\tan x$ の最小の正の周期を求めなさい。",
       "hints": [
-        "横の増分を $T$ とすると角の増分は $2T$ です。",
-        "$2T=2\\pi$ より $T=\\pi$。"
+        "単位円で、同じ傾きの直線上に次に来る点を探します。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "横の増分を $T$ とすると角の増分は $2T$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2T=2\\pi$ より $T=\\pi$。"
+          "title": "同じ傾きに戻る角",
+          "text": "原点を通る直線と単位円の交点は正反対です。正接が定まる角では、半回転で初めて傾きが戻るので周期は $\\pi$ です。",
+          "tex": "\\tan(x+\\pi)=\\tan x"
         }
       ],
+      "answer": "$\\pi$。",
+      "answerInSteps": true
+    },
+    {
+      "family": "wave",
       "id": "trig-graphs-guided-period-v1",
       "lesson": "trig-graphs",
       "stage": "guided",
-      "kind": "paper",
       "repair": "wave",
-      "answerInSteps": true
+      "wave": {
+        "fn": "sin",
+        "a": 1,
+        "b": 2,
+        "d": 0,
+        "ask": "period"
+      }
     },
     {
       "family": "tangent-graph",
-      "prompt": "$y=\\tan x$ について、$0\\le x<2\\pi$ の縦の漸近線をすべて書きなさい。",
-      "answer": "$x=\\frac{\\pi}{2},\\frac{3\\pi}{2}$。",
-      "hints": [
-        "分母の余弦がゼロになる場所です。",
-        "$\\cos x=0$ は $x=\\frac{\\pi}{2},\\frac{3\\pi}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "分母の余弦がゼロになる場所です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos x=0$ は $x=\\frac{\\pi}{2},\\frac{3\\pi}{2}$。"
-        }
-      ],
       "id": "trig-graphs-guided-asymptote-v1",
       "lesson": "trig-graphs",
       "stage": "guided",
-      "kind": "paper",
       "repair": "tangent-graph",
-      "answerInSteps": true
+      "poles": {
+        "b": 1,
+        "lo": 0,
+        "hi": 4,
+        "open": false,
+        "ask": "poles"
+      }
     },
     {
       "family": "wave",
-      "prompt": "$y=3\\cos x$ の周期、最大値、最小値を求めなさい。",
-      "answer": "周期 $2\\pi$、最大値 $3$、最小値 $-3$。",
-      "hints": [
-        "縦だけ三倍なので周期は変わりません。",
-        "$-1\\le\\cos x\\le1$ より $-3\\le3\\cos x\\le3$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "縦だけ三倍なので周期は変わりません。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$-1\\le\\cos x\\le1$ より $-3\\le3\\cos x\\le3$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $2\\pi$、最大値 $3$、最小値 $-3$。"
-        }
-      ],
       "id": "trig-graphs-practice-amplitude-v1",
       "lesson": "trig-graphs",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "wave"
+      "repair": "wave",
+      "wave": {
+        "fn": "cos",
+        "a": 3,
+        "b": 1,
+        "d": 0,
+        "ask": "range"
+      }
     },
     {
       "family": "wave",
-      "prompt": "$y=-\\sin x$ の $0\\le x\\le2\\pi$ のグラフを、五つの基準点とともにかきなさい。",
-      "answer": "$(0,0)$、$(\\frac\\pi2,-1)$、$(\\pi,0)$、$(\\frac{3\\pi}2,1)$、$(2\\pi,0)$ をなめらかにつなぐ曲線。周期 $2\\pi$。",
-      "hints": [
-        "正弦のグラフを横軸について反転します。",
-        "基準点は $(0,0)$、$(\\frac{\\pi}{2},-1)$、$(\\pi,0)$、$(\\frac{3\\pi}{2},1)$、$(2\\pi,0)$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正弦のグラフを横軸について反転します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "基準点は $(0,0)$、$(\\frac{\\pi}{2},-1)$、$(\\pi,0)$、$(\\frac{3\\pi}{2},1)$、$(2\\pi,0)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$(0,0)$、$(\\frac\\pi2,-1)$、$(\\pi,0)$、$(\\frac{3\\pi}2,1)$、$(2\\pi,0)$ をなめらかにつなぐ曲線。周期 $2\\pi$。"
-        }
-      ],
       "id": "trig-graphs-practice-negative-v1",
       "lesson": "trig-graphs",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "wave"
+      "repair": "wave",
+      "wave": {
+        "fn": "sin",
+        "a": -1,
+        "b": 1,
+        "d": 0,
+        "ask": "reflect"
+      }
     },
     {
       "family": "wave",
-      "prompt": "$y=\\cos(2x)$ の周期と $0\\le x\\le\\pi$ の五つの基準点を書いてグラフをかきなさい。",
-      "answer": "周期 $\\pi$。$(0,1)$、$(\\frac{\\pi}{4},0)$、$(\\frac{\\pi}{2},-1)$、$(\\frac{3\\pi}{4},0)$、$(\\pi,1)$ をなめらかにつなぎます。",
-      "hints": [
-        "中の角を四分の一周ずつ増やします。",
-        "$x=0,\\frac{\\pi}{4},\\frac{\\pi}{2},\\frac{3\\pi}{4},\\pi$ で値は $1,0,-1,0,1$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "中の角を四分の一周ずつ増やします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x=0,\\frac{\\pi}{4},\\frac{\\pi}{2},\\frac{3\\pi}{4},\\pi$ で値は $1,0,-1,0,1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $\\pi$。$(0,1)$、$(\\frac{\\pi}{4},0)$、$(\\frac{\\pi}{2},-1)$、$(\\frac{3\\pi}{4},0)$、$(\\pi,1)$ をなめらかにつなぎます。"
-        }
-      ],
       "id": "trig-graphs-practice-frequency-v1",
       "lesson": "trig-graphs",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "wave"
+      "repair": "wave",
+      "wave": {
+        "fn": "cos",
+        "a": 1,
+        "b": 2,
+        "d": 0,
+        "ask": "sketch"
+      }
     },
     {
       "family": "wave",
-      "prompt": "$y=\\sin (x-\\frac{\\pi}{2})$ は $y=\\sin x$ をどちらへどれだけ移動したグラフですか。周期と $x=0$ での値も求めなさい。",
-      "answer": "右へ $\\frac{\\pi}{2}$。周期 $2\\pi$、$x=0$ で $-1$。",
-      "hints": [
-        "元の角を $u$ とすると、同じ高さを取る条件は $x-\\frac\\pi2=u$ です。",
-        "$x=u+\\frac\\pi2$ なので、元の各点が右へ $\\frac\\pi2$ 移ります。$x=0$ では $\\sin(-\\frac\\pi2)=-1$。"
-      ],
-      "steps": [
-        {
-          "title": "同じ入力にそろえる",
-          "text": "元の角を $u$ とすると、同じ高さを取る条件は $x-\\frac\\pi2=u$ です。"
-        },
-        {
-          "title": "点の移動を読む",
-          "text": "元の点 $(u,\\sin u)$ に対応する点は $(u+\\frac\\pi2,\\sin u)$。高さを保って右へ $\\frac\\pi2$ 移るので、周期は $2\\pi$ のままです。"
-        },
-        {
-          "title": "値を求める",
-          "text": "$x=0$ なら $x-\\frac\\pi2=-\\frac\\pi2$。したがって値は $-1$ です。"
-        }
-      ],
       "id": "trig-graphs-practice-shift-v1",
       "lesson": "trig-graphs",
       "stage": "practice",
       "kind": "paper",
-      "repair": "wave"
-    },
-    {
-      "family": "tangent-graph",
-      "prompt": "$y=\\tan(3x)$ の周期と、$0\\le x<\\pi$ の縦の漸近線をすべて求めなさい。",
-      "answer": "周期 $\\frac{\\pi}{3}$、漸近線 $x=\\frac{\\pi}{6},\\frac{\\pi}{2},\\frac{5\\pi}{6}$。",
+      "repair": "wave",
+      "prompt": "$y=\\sin\\left(x-\\dfrac{\\pi}2\\right)$ は $y=\\sin x$ を左右どちらへどれだけ動かしたグラフですか。最も短い移動で答え、周期と $x=0$ での値も求めなさい。",
       "hints": [
-        "$3T=\\pi$、未定義は $3x=\\frac{\\pi}{2}+k\\pi$ です。",
-        "$T=\\frac{\\pi}{3}$、$x=\\frac{\\pi}{6}+\\frac{k\\pi}{3}$。"
+        "元のグラフで角が $0$ だった点に注目します。移動後に中の角が $0$ になるのはどこですか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "$3T=\\pi$、未定義は $3x=\\frac{\\pi}{2}+k\\pi$ です。"
+          "title": "中の角をそろえる",
+          "text": "元の角を $u$ とおきます。どの点も高さを保って右に $\\dfrac{\\pi}2$ ずつ移ります。",
+          "tex": "x-\\frac{\\pi}2=u\\quad\\Rightarrow\\quad x=u+\\frac{\\pi}2"
         },
         {
-          "title": "途中式を書く",
-          "text": "$T=\\frac{\\pi}{3}$、$x=\\frac{\\pi}{6}+\\frac{k\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $\\frac{\\pi}{3}$、漸近線 $x=\\frac{\\pi}{6},\\frac{\\pi}{2},\\frac{5\\pi}{6}$。"
+          "title": "間隔と高さ",
+          "text": "周期は変わらず $2\\pi$。左に移すには少なくとも $\\dfrac{3\\pi}2$ 必要です。移動後の $x=0$ は、元の $u=-\\dfrac{\\pi}2$ に当たります。",
+          "tex": "\\sin\\left(-\\frac{\\pi}2\\right)=-1"
         }
       ],
+      "answer": "右へ $\\dfrac{\\pi}2$。周期 $2\\pi$、$x=0$ で $-1$。",
+      "answerInSteps": true
+    },
+    {
+      "family": "tangent-graph",
       "id": "trig-graphs-practice-tangent-scale-v1",
       "lesson": "trig-graphs",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "tangent-graph"
+      "repair": "tangent-graph",
+      "poles": {
+        "b": 3,
+        "lo": 0,
+        "hi": 6,
+        "open": false,
+        "ask": "both"
+      }
     },
     {
       "family": "tangent-graph",
-      "prompt": "$y=\\tan x$ の $-\\frac{\\pi}{2}<x<\\frac{\\pi}{2}$ のグラフを、三点と漸近線を示してかきなさい。",
-      "answer": "三点 $(-\\frac{\\pi}{4},-1)$、$(0,0)$、$(\\frac{\\pi}{4},1)$ を通る右上がりの曲線。漸近線は $x=\\frac{\\pm\\pi}{2}$。",
-      "hints": [
-        "原点と左右の特別角を使い、端では線を途切れさせます。",
-        "$\\tan (-\\frac{\\pi}{4})=-1,\\ \\tan 0=0,\\ \\tan (\\frac{\\pi}{4})=1$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "原点と左右の特別角を使い、端では線を途切れさせます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\tan (-\\frac{\\pi}{4})=-1,\\ \\tan 0=0,\\ \\tan (\\frac{\\pi}{4})=1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "三点 $(-\\frac{\\pi}{4},-1)$、$(0,0)$、$(\\frac{\\pi}{4},1)$ を通る右上がりの曲線。漸近線は $x=\\frac{\\pm\\pi}{2}$。 左端に近づくと値は限りなく小さく、右端に近づくと限りなく大きくなります。"
-        }
-      ],
       "id": "trig-graphs-practice-tangent-branch-v1",
       "lesson": "trig-graphs",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "tangent-graph"
+      "repair": "tangent-graph",
+      "poles": {
+        "b": 1,
+        "lo": -1,
+        "hi": 1,
+        "open": true,
+        "ask": "branch"
+      }
     },
     {
       "family": "wave",
-      "prompt": "$y=2\\cos (\\frac{x}{2})-1$ の周期、最大値、最小値を求めなさい。",
-      "answer": "周期 $4\\pi$、最大値 $1$、最小値 $-3$。",
-      "hints": [
-        "角が一周する横幅と、縦の値域を別々に求めます。",
-        "$\\frac{T}{2}=2\\pi$、$-2\\le2\\cos (\\frac{x}{2})\\le2$ から $-3\\le y\\le1$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "角が一周する横幅と、縦の値域を別々に求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{T}{2}=2\\pi$、$-2\\le2\\cos (\\frac{x}{2})\\le2$ から $-3\\le y\\le1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $4\\pi$、最大値 $1$、最小値 $-3$。"
-        }
-      ],
       "id": "trig-graphs-review-wave-v1",
       "lesson": "trig-graphs",
       "stage": "review",
-      "kind": "paper",
-      "repair": "wave"
+      "repair": "wave",
+      "wave": {
+        "fn": "cos",
+        "a": 2,
+        "b": 0.5,
+        "d": -1,
+        "ask": "range"
+      }
     },
     {
       "family": "tangent-graph",
-      "prompt": "$y=\\tan (\\frac{x}{2})$ の周期と、$0\\le x<4\\pi$ の縦の漸近線を求めなさい。",
-      "answer": "周期 $2\\pi$、漸近線 $x=\\pi,3\\pi$。",
-      "hints": [
-        "中の角が $\\pi$ 増える横幅を求めます。",
-        "$\\frac{T}{2}=\\pi$、$\\frac{x}{2}=\\frac{\\pi}{2}+k\\pi$ より $x=\\pi+2k\\pi$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "中の角が $\\pi$ 増える横幅を求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{T}{2}=\\pi$、$\\frac{x}{2}=\\frac{\\pi}{2}+k\\pi$ より $x=\\pi+2k\\pi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $2\\pi$、漸近線 $x=\\pi,3\\pi$。"
-        }
-      ],
       "id": "trig-graphs-review-tangent-v1",
       "lesson": "trig-graphs",
       "stage": "review",
-      "kind": "paper",
-      "repair": "tangent-graph"
+      "repair": "tangent-graph",
+      "poles": {
+        "b": 0.5,
+        "lo": 0,
+        "hi": 4,
+        "open": false,
+        "ask": "both"
+      }
     },
     {
       "family": "basic-equation",
@@ -3958,115 +3810,59 @@
     },
     {
       "family": "wave",
-      "prompt": "$y=2\\sin(2x)$ の周期、最大値、最小値を求め、$0\\le x\\le\\pi$ のグラフを五つの基準点とともにかきなさい。",
-      "answer": "周期 $\\pi$、最大値 $2$、最小値 $-2$。$(0,0)$、$(\\frac{\\pi}{4},2)$、$(\\frac{\\pi}{2},0)$、$(\\frac{3\\pi}{4},-2)$、$(\\pi,0)$ をなめらかにつなぎます。",
-      "hints": [
-        "中の角を四分の一周ずつ増やし、縦は二倍にします。",
-        "$2T=2\\pi$。$x=0,\\frac{\\pi}{4},\\frac{\\pi}{2},\\frac{3\\pi}{4},\\pi$ で値は $0,2,0,-2,0$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "中の角を四分の一周ずつ増やし、縦は二倍にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2T=2\\pi$。$x=0,\\frac{\\pi}{4},\\frac{\\pi}{2},\\frac{3\\pi}{4},\\pi$ で値は $0,2,0,-2,0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $\\pi$、最大値 $2$、最小値 $-2$。$(0,0)$、$(\\frac{\\pi}{4},2)$、$(\\frac{\\pi}{2},0)$、$(\\frac{3\\pi}{4},-2)$、$(\\pi,0)$ をなめらかにつなぎます。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-wave-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-wave"
+      "repair": "check-wave",
+      "wave": {
+        "fn": "sin",
+        "a": 2,
+        "b": 2,
+        "d": 0,
+        "ask": "full"
+      }
     },
     {
       "family": "wave",
-      "prompt": "$y=2\\cos(2x)$ の周期、最大値、最小値を求め、$0\\le x\\le\\pi$ のグラフを五つの基準点とともにかきなさい。",
-      "answer": "周期 $\\pi$、最大値 $2$、最小値 $-2$。$(0,2)$、$(\\frac{\\pi}{4},0)$、$(\\frac{\\pi}{2},-2)$、$(\\frac{3\\pi}{4},0)$、$(\\pi,2)$ をなめらかにつなぎます。",
-      "hints": [
-        "余弦は最初に最大値を取り、二倍角で横幅が半分になります。",
-        "$2T=2\\pi$。$x=0,\\frac{\\pi}{4},\\frac{\\pi}{2},\\frac{3\\pi}{4},\\pi$ で値は $2,0,-2,0,2$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余弦は最初に最大値を取り、二倍角で横幅が半分になります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2T=2\\pi$。$x=0,\\frac{\\pi}{4},\\frac{\\pi}{2},\\frac{3\\pi}{4},\\pi$ で値は $2,0,-2,0,2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $\\pi$、最大値 $2$、最小値 $-2$。$(0,2)$、$(\\frac{\\pi}{4},0)$、$(\\frac{\\pi}{2},-2)$、$(\\frac{3\\pi}{4},0)$、$(\\pi,2)$ をなめらかにつなぎます。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-wave-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-wave"
+      "repair": "check-wave",
+      "wave": {
+        "fn": "cos",
+        "a": 2,
+        "b": 0.5,
+        "d": 0,
+        "ask": "full"
+      }
     },
     {
       "family": "tangent-graph",
-      "prompt": "$y=\\tan(2x)$ の周期と、$0\\le x<2\\pi$ にある未定義の位置をすべて求めなさい。",
-      "answer": "周期 $\\frac{\\pi}{2}$。未定義は $x=\\frac{\\pi}{4},\\frac{3\\pi}{4},\\frac{5\\pi}{4},\\frac{7\\pi}{4}$。",
-      "hints": [
-        "正接の周期は中の角で $\\pi$。未定義は中の角の余弦がゼロのときです。",
-        "$2T=\\pi$、$2x=\\frac{\\pi}{2}+k\\pi$ より $x=\\frac{\\pi}{4}+\\frac{k\\pi}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正接の周期は中の角で $\\pi$。未定義は中の角の余弦がゼロのときです。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2T=\\pi$、$2x=\\frac{\\pi}{2}+k\\pi$ より $x=\\frac{\\pi}{4}+\\frac{k\\pi}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $\\frac{\\pi}{2}$。未定義は $x=\\frac{\\pi}{4},\\frac{3\\pi}{4},\\frac{5\\pi}{4},\\frac{7\\pi}{4}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-tangent-graph-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-tangent-graph"
+      "repair": "check-tangent-graph",
+      "poles": {
+        "b": 2,
+        "lo": 0,
+        "hi": 8,
+        "open": false,
+        "ask": "domain"
+      }
     },
     {
       "family": "tangent-graph",
-      "prompt": "$y=\\tan(3x)$ の周期と、$-\\frac{\\pi}{2}<x<\\frac{\\pi}{2}$ にある未定義の位置をすべて求めなさい。",
-      "answer": "周期 $\\frac{\\pi}{3}$。未定義は $x=-\\frac{\\pi}{6},\\frac{\\pi}{6}$。",
-      "hints": [
-        "$3x$ の余弦がゼロとなる場所を調べます。",
-        "$T=\\frac{\\pi}{3}$、$x=\\frac{\\pi}{6}+\\frac{k\\pi}{3}$。指定範囲にあるのは $-\\frac{\\pi}{6},\\frac{\\pi}{6}$ です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$3x$ の余弦がゼロとなる場所を調べます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$T=\\frac{\\pi}{3}$、$x=\\frac{\\pi}{6}+\\frac{k\\pi}{3}$。指定範囲にあるのは $-\\frac{\\pi}{6},\\frac{\\pi}{6}$ です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "周期 $\\frac{\\pi}{3}$。未定義は $x=-\\frac{\\pi}{6},\\frac{\\pi}{6}$。 範囲の両端 $\\frac{\\pm\\pi}{2}$ は指定範囲外です。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-tangent-graph-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-tangent-graph"
+      "repair": "check-tangent-graph",
+      "poles": {
+        "b": 3,
+        "lo": -3,
+        "hi": 3,
+        "open": true,
+        "ask": "domain"
+      }
     },
     {
       "family": "basic-equation",

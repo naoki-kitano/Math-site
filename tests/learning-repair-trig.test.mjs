@@ -226,3 +226,72 @@ test('rewriting a square, distributing a product and dividing by a nonzero facto
   }
   assert.equal(sameReviewSkill(find('guided-sign'),find('practice-sine-given')),false);
 });
+test('each quarter turn moves first to its new input, then through the vertical changes',async()=>{
+  const {waveData,waveMotion}=await loadContent('../lib/wave-math');
+  const waves=cases("wave");
+  assert.equal(waves.length,13);
+  for(const q of waves){
+    const w=task(q,"wave");
+    const {a,b,d,fn}=w,{landmarks,period,expr,lo,hi}=waveData(w);
+    assert.equal(period,piRatio(360/b));
+    assert.ok(q.prompt.includes(expr),q.id);
+    assert.deepEqual([lo,hi],[Math.min(...landmarks.map(v=>v.end)),Math.max(...landmarks.map(v=>v.end))]);
+    for(let i=0;i<=120;i++){
+      const {width,factor,offset}=waveMotion(w,i/120);
+      assert.ok(width>0);
+      if(factor!==1)near(width,1/b);
+      if(offset!==0)near(factor,a);
+      for(const [j,p] of landmarks.entries()){
+        const x=j*Math.PI/2*width;
+        const v=fn==="sin"?Math.sin(x/width):Math.cos(x/width);
+        near(v,p.start);
+        const y=factor*v+offset;
+        if(!i)near(y,p.start);
+        if(i===120){
+          near(x*b,j*Math.PI/2);
+          assert.equal(p.x,piRatio(j*90/b));
+          near(y,p.end);
+        }
+      }
+    }
+  }
+  const {reviewAlternateFor}=await loadContent('../lib/progress');
+  for(const id of ["negative","frequency","amplitude"]){
+    const key="trig-graphs-practice-"+id+"-v1";
+    const a=task(waves.find(q=>q.id===key),"wave");
+    const b=task(reviewAlternateFor(key),"wave");
+    assert.equal(a.ask,b.ask);
+    assert.notEqual(a.fn,b.fn);
+  }
+});
+test('a zero of cosine in the specified interval cuts the tangent into separate pieces',async()=>{
+  const {bound,poleData,pieces,poleHeight}=await loadContent('../lib/pole-graph');
+  const all=cases("poles");
+  assert.equal(all.length,9);
+  for(const q of all){
+    const u=task(q,"poles"),{b,lo,hi,open}=u;
+    const {poles,angle,period,points,ends}=poleData(u);
+    assert.equal(period,piRatio(180/b));
+    const exact=[];
+    for(let i=-10;i<=10;i++){
+      const k=1+2*i;
+      if((open?k>lo:k>=lo)&&k<hi)exact.push(k);
+    }
+    assert.deepEqual(poles,exact);
+    for(const k of poles){
+      near(Math.cos(k*Math.PI/2),0);
+      assert.equal(angle(k),piRatio(k*90/b));
+      assert.ok(q.steps.at(-1).tex.includes(angle(k)));
+    }
+    for(const p of points)near(poleHeight(p.k),p.value);
+    assert.equal(pieces(ends,1).length,ends.length-1);
+    for(let i=0;i<=100;i++)for(const {left,right} of pieces(ends,i/100)){
+      assert.ok(left<right&&right<=hi&&left>=lo);
+      assert.ok(poleHeight(left)<poleHeight(right));
+      assert.ok(poleHeight(left)>=-bound-1e-9&&poleHeight(right)<=bound+1e-9);
+      for(const k of exact)assert.ok(left>k||right<k);
+    }
+  }
+  const clipped=all.find(q=>q.id==="trig-synthesis-check-check-review-tangent-graph-v1");
+  assert.deepEqual(poleData(task(clipped,"poles")).poles,[-1,1]);
+});

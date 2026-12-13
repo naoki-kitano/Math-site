@@ -7,14 +7,6 @@ const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,nu
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
 const figures:Record<string,Diagram[]>={
- "trig-graphs":[
-  {title:"縦を二倍にして、上へ一移動する",description:"中心は $y=1$、そこから上下へ $2$ ずつ振れます。一周分の横の長さは変わりません。",xRange:[-.5,2*pi+.5],yRange:[-2,4],xTicks:quarterTicks,
-   curves:[{label:"$y=2\\sin x+1$",value:x=>2*Math.sin(x)+1,from:0,to:2*pi},{label:"中心 $y=1$",value:()=>1,dashed:true,color:blue}],points:quarterTicks.map(t=>({x:t.value,y:2*Math.sin(t.value)+1,label:t.label+" で $y="+Math.round(2*Math.sin(t.value)+1)+"$"}))},
-  {title:"漸近線ではつながない",description:"$x=-\\frac{\\pi}{4},\\frac{\\pi}{4}$ では定義されません。その左右は別の枝としてかきます。",xRange:[-pi/2,pi/2],yRange:[-3,3],
-   xTicks:[{value:-pi/2,label:"$-\\frac{\\pi}{2}$"},{value:-pi/4,label:"$-\\frac{\\pi}{4}$"},{value:0,label:"$0$"},{value:pi/4,label:"$\\frac{\\pi}{4}$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"}],
-   curves:[{label:"$y=\\tan(2x)$、周期 $\\frac{\\pi}{2}$",value:x=>Math.tan(2*x),from:-pi/2,to:-pi/4-.001},{label:"中央の枝",value:x=>Math.tan(2*x),from:-pi/4+.001,to:pi/4-.001},{label:"右の枝",value:x=>Math.tan(2*x),from:pi/4+.001,to:pi/2}],
-   segments:[{from:[-pi/4,-3],to:[-pi/4,3],dashed:true,label:"漸近線 $x=-\\frac{\\pi}{4}$"},{from:[pi/4,-3],to:[pi/4,3],dashed:true,label:"漸近線 $x=\\frac{\\pi}{4}$"}]}
- ],
  "trig-equations":[
   {title:"同じ高さに二つの点",description:"上半円で縦の座標が $\\frac{\\sqrt{3}}{2}$ になる点を二つ探します。",...unit,
    curves:[{label:"$y=\\frac{\\sqrt{3}}{2}$",value:()=>Math.sqrt(3)/2,color:blue}],points:[circlePoint(pi/3,"$\\theta=\\frac{\\pi}{3}$"),circlePoint(2*pi/3,"$\\theta=\\frac{2\\pi}{3}$")]},

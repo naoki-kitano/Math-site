@@ -594,7 +594,7 @@ export const focusedRepairsM2: FocusedRepair[] = [
   {
     ids: ["trig-graphs-practice-negative-v1"],
     title: "縦の座標の符号を変える",
-    text: m`$y=-\cos x$ は、$y=\cos x$ の各点を $x$ 軸に関して対称移動したものです。横の座標を保ち、縦の符号だけを変えるので、$(0,1)$ は $(0,-1)$ に移ります。`,
+    text: m`$y=f(x)$ を $y=-f(x)$ にすると、どの点も横の座標を保って、縦の符号だけが変わります。例えば、$(1,2)$ は $(1,-2)$ に移ります。`,
   },
   {
     ids: ["trig-graphs-practice-shift-v1"],

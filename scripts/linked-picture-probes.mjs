@@ -831,6 +831,74 @@ export async function sampleLinked(svg,{kind,task}){
       check(display===expected,"distance label "+display);
     }
   }
+  function waveAt(t){
+    const {a,b,d,fn}=task;
+    const w=268*Math.min(1,b);
+    const top=Math.max(Math.abs(a),Math.abs(a)+d),bottom=Math.min(-Math.abs(a),d-Math.abs(a));
+    const height=k=>34+138*(top-k)/(top-bottom);
+    const f=fn==="sin"?Math.sin:Math.cos;
+    let s=t*[b!==1,a!==1,d!==0].filter(Boolean).length;
+    const shift=active=>{
+      if(!active)return 0;
+      const u=Math.min(1,Math.max(0,s--));
+      return u*u*(3-2*u);
+    };
+    const sx=w*(1+(1/b-1)*shift(b!==1));
+    const sy=1+(a-1)*shift(a!==1),dy=d*shift(d!==0);
+    const nodes=all("[data-landmark]");
+    compare(nodes.length,5);
+    for(const [i,p] of nodes.entries()){
+      compare(val(p,"cx"),48+i*sx/4);
+      compare(val(p,"cy"),height(sy*f(i*Math.PI/2)+dy));
+    }
+    const trace=required("[data-wave]").getAttribute("d").slice(1).split("L");
+    compare(trace.length,121);
+    for(let i=0;i<=120;i+=5){
+      const [x,y]=trace[i].split(" ").map(Number);
+      compare(x,48+sx*i/120);
+      compare(y,height(dy+sy*f(i*Math.PI/60)));
+    }
+  }
+  function polesAt(t){
+    const {lo,hi,b,ask}=task;
+    const x=k=>95+232*(k-lo)/(hi-lo),u=p=>lo+(p-95)*(hi-lo)/232;
+    const edges=Array.from({length:hi-lo+1},(_,i)=>lo+i);
+    const poles=edges.filter(k=>k%2);
+    const marks=all("line[data-pole]");
+    compare(marks.length,poles.length);
+    for(const [i,k] of poles.entries()){
+      const el=marks[i];
+      compare(val(el,"x1"),x(k));
+      compare(val(el,"x2"),x(k));
+      compare(val(el,"y1"),39);
+      compare(Math.cos(k*Math.PI/2),0);
+    }
+    const curves=all("[data-branch]");
+    const expectation=edges.filter(k=>k!==hi&&(k===lo||k%2)&&(k+(k%2?2*Math.atan(1/2.6)/Math.PI:0))<lo+t*(hi-lo));
+    compare(curves.length,expectation.length);
+    for(const el of curves){
+      const path=el.getAttribute("d").slice(1).split("L").map(pair=>pair.split(" ").map(Number));
+      const start=u(path[0][0]),end=u(path.at(-1)[0]);
+      check(!poles.some(k=>start<=k&&k<=end),"curve crosses a pole");
+      check(end<lo+t*(hi-lo)+1e-7,"curve continued past cursor");
+      for(let i=0;i<path.length;i+=5){
+        const [cx,cy]=path[i],theta=Math.PI*u(cx)/(2*b);
+        compare(cy,147-54*Math.tan(b*theta)/2.6);
+      }
+    }
+    const ticks=all("circle[data-value]");
+    compare(ticks.length,ask==="branch"?3:0);
+    for(const tick of ticks){
+      const k=u(val(tick,"cx"));
+      compare(Math.tan(k*Math.PI/2),val(tick,"data-value"));
+      compare(val(tick,"cy"),147-54*val(tick,"data-value")/2.6);
+    }
+    for(const el of all("circle[data-end]")){
+      const k=val(el,"data-end");
+      check((k===hi||task.open)===(el.getAttribute("fill")==="white"),"endpoint inclusion");
+      compare(val(el,"cx"),x(k));
+    }
+  }
   function missingValue(t){
     const a=task.excluded,b=task.form==="reciprocal"?-a:a;
     const holes=all("circle[data-exclusion]");
@@ -1118,6 +1186,8 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="section")section(t);
       else if(kind==="displacement"||kind==="slope")displacement(t);
       else if(kind==="fixed")fixed(t);
+      else if(kind==="wave")waveAt(t);
+      else if(kind==="poles")polesAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);

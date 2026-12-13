@@ -209,8 +209,17 @@ export function numericScaleQuotient(tex){
 }
 
 
+function valueLists(text,keys){
+ // Match a complete ordered list of numbers, never the entries of
+ // a coordinate, a fraction or part of a longer answer.
+ const re=/\$(-?\d+(?:\s*,\s*(?:\\[,;]|\\quad|\\ )?\s*-?\d+){2,})\$/g;
+ for(const [tex,values] of text.matchAll(re)){
+   keys.set("values:"+values.replace(/\\(?:[,;]|quad| )|\s/g,""),tex);
+ }
+}
 export function calculationKeys(text){
  const keys=new Map();
+ valueLists(text,keys);
  // When simplifying f(g(x)), repeating the outer formula is expected.
  // Compare both supplied functions in their actual roles.
  if(text.includes("frac")){
@@ -265,7 +274,7 @@ export function calculationKeys(text){
 // Report only queries actually asking for that decision. A coordinate tuple
 // or a polynomial supplied in a graphing task is not a set of statistics or
 // an equation-solving exercise.
-export function requestedCalculations(prompt){
+export function requestedCalculations(prompt,answer=""){
  const out=new Map();
  const verification=/この変形|誤りを|正しいですか|正しいか|理由だけ/.test(prompt);
  if(!verification)logKeys(prompt,out,true);
@@ -276,7 +285,13 @@ export function requestedCalculations(prompt){
    circleCutKeys(prompt,cut);
    if(cut.size)return cut;
  }
- for(const [key,formula] of calculationKeys(prompt)){
+ const question=calculationKeys(prompt);
+ if(!verification&&/順に|順番に/.test(prompt)){
+   valueLists(answer,out);
+   for(const key of question.keys())if(key.startsWith("values:"))out.delete(key);
+ }
+ for(const [key,formula] of question){
+   if(key.startsWith("values:"))continue;
    if(key.startsWith("log:"))continue;
    if(key.startsWith("external-slopes:")){
      if(!verification&&/接線を/.test(prompt))out.set(key,formula);

@@ -1,6 +1,8 @@
 import {unitReview} from "./unit-exercises";
 import {changeReview} from "./change-exercises";
 import {signReview} from "./sign-exercises";
+import {waveReview} from "./wave-exercises";
+import {polesReview} from "./poles-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -747,31 +749,19 @@ export const practiceAlternatesM2 = {
     title: "角のずれと繰り返しを分ける", reason: m`正接は角が $\pi$ 増えると初めて同じ値に戻ります。$x$ に一定の数を加えても、その間隔は変わらないので周期は $\pi$ です。`,
     answer: m`$\pi$`,
   },
-  "trig-graphs-guided-period-v1": {
-    kind: "paper", prompt: m`$y=\sin(3x)$ の周期を、中の角が $2\pi$ 増える条件から求めなさい。`,
-    hint: m`$x$ が $T$ 増えると $3x$ はどれだけ増えますか。`,
-    title: "角の一周を横の長さに直す", reason: m`$x$ を $T$ 増やすと角の増加は $3T$ です。$3T=2\pi$ を満たす $T=\dfrac{2\pi}3$ が周期です。`,
-    answer: m`$\dfrac{2\pi}3$`,
-  },
-  "trig-graphs-guided-asymptote-v1": {
-    kind: "paper", prompt: m`$y=\tan x$ について、$-\pi\le x<\pi$ にある縦の漸近線をすべて書きなさい。`,
-    hint: m`正弦が $0$ にならず、余弦が $0$ に近づく場所を調べます。`,
-    title: "分母だけが0に近づく場所", reason: m`$\cos x=0$ となる場所では $\sin x=\pm1$ なので、近づくと正接の絶対値はいくらでも大きくなります。漸近線は $x=-\dfrac{\pi}2$ と $x=\dfrac{\pi}2$ です。`,
-    answer: m`$x=-\dfrac{\pi}2,\ \dfrac{\pi}2$`,
-  },
+  "trig-graphs-guided-period-v1": waveReview({fn:"sin",a:1,b:3,d:0,ask:"period"}),
+  "trig-graphs-guided-asymptote-v1": polesReview({b:1,lo:-2,hi:2,open:false,ask:"poles"}),
+  "trig-graphs-practice-amplitude-v1": waveReview({fn:"sin",a:2,b:1,d:0,ask:"range"}),
+  "trig-graphs-practice-negative-v1": waveReview({fn:"cos",a:-1,b:1,d:0,ask:"reflect"}),
+  "trig-graphs-practice-frequency-v1": waveReview({fn:"sin",a:1,b:.5,d:0,ask:"sketch"}),
+  "trig-graphs-review-wave-v1": waveReview({fn:"sin",a:3,b:2,d:-1,ask:"range"}),
   "trig-graphs-practice-shift-v1": {
     kind: "paper", prompt: m`$y=\sin\left(x+\dfrac{\pi}2\right)$ は $y=\sin x$ を左右のどちらへどれだけ動かしたグラフですか。最も短い移動で答え、周期と $x=0$ での値も求めなさい。`,
     hint: m`中の角が $0$ になる $x$ を探します。`,
     title: "同じ角になる位置を追う", reason: m`中の角が $0$ になるのは $x=-\dfrac{\pi}2$。最も短い移動は左へ $\dfrac{\pi}2$ です。角の増え方は同じなので周期は $2\pi$。$x=0$ で $\sin\dfrac{\pi}2=1$ です。`,
     answer: m`左へ $\dfrac{\pi}2$。周期 $2\pi$、$x=0$ で $1$。`,
   },
-  "trig-graphs-practice-tangent-branch-v1": {
-    kind: "paper", prompt: m`$y=\tan x$ の $\dfrac{\pi}2<x<\dfrac{3\pi}2$ のグラフを、三点と漸近線を示してかきなさい。`,
-    hint: m`原点を通る部分を、正接の周期だけずらします。`,
-    first: { title: "繰り返す間隔を見る", text: m`周期は $\pi$ です。原点を通る部分を右に $\pi$ ずらすので、漸近線もずれて $x=\dfrac{\pi}2$ と $x=\dfrac{3\pi}2$ になります。` },
-    title: "三点と両端を結び付ける", reason: m`$(\dfrac{3\pi}4,-1)$、$(\pi,0)$、$(\dfrac{5\pi}4,1)$ を通ります。左端に近づくと $y$ は限りなく小さく、右端に近づくと限りなく大きくなります。両方の漸近線に近づく右上がりの曲線をかきます。`,
-    answer: m`$(\dfrac{3\pi}4,-1),(\pi,0),(\dfrac{5\pi}4,1)$ を通る増加曲線。漸近線は $x=\dfrac{\pi}2,\dfrac{3\pi}2$。`,
-  },
+  "trig-graphs-practice-tangent-branch-v1": polesReview({b:1,lo:1,hi:3,open:true,ask:"branch"}),
   // 三角方程式
   "trig-equations-guided-double-v1": {
     kind: "paper", prompt: m`$0\le\theta<\dfrac{2\pi}3$ で $\cos(3\theta)=0$ を解きなさい。$u=3\theta$ とおきます。`,

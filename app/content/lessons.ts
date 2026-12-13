@@ -22,6 +22,8 @@ export type StepDrawing = {
   | {kind:"change"; task: import("../lib/point-change").Change}
   | {kind:"hole"; task: import("../lib/missing-value").MissingValue}
   | {kind:"sign"; task: import("../lib/choose-sign").SignTask}
+  | {kind:"wave"; task: import("../lib/wave-math").Wave}
+  | {kind:"poles"; task: import("../lib/pole-graph").Poles}
   | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}
   | {kind:"locus"; task: import("../lib/locus").Locus}
