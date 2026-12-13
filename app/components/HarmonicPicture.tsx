@@ -55,6 +55,7 @@ function Plot({task,t}:{task:Heights;t:number}){
   const {r,R}=coefficients(task);
   const line=task.mode==="roots"?intersections(task):null;
   const levelY=line?cy-radius*line.target/r:cy;
+  const wideLevel=task.mode==="roots"&&task.level==="sqrt3";
   const extremaAt=task.mode!=="roots"?extrema(task):null;
   const marks=line?line.all:extremaAt!.candidates;
   const key=line?line.all:[...extremaAt!.max,...extremaAt!.min];
@@ -77,8 +78,8 @@ function Plot({task,t}:{task:Heights;t:number}){
     <Label x={ox} y={158} width={66} tex={"-"+R}/>
     <Label x={left} y={10} tex="y" width={22}/>
     {line&&<>
-      <line data-level="" x1="33" y1={levelY} x2={right+4} y2={levelY} stroke={yColor} strokeWidth="2.2"/>
-      <Label x={14} y={levelY} width={30} tex={line.height} color={yColor}/>
+      <line data-level="" x1={wideLevel?42:33} y1={levelY} x2={right+4} y2={levelY} stroke={yColor} strokeWidth="2.2"/>
+      <Label x={wideLevel?21:14} y={levelY} width={wideLevel?42:28} tex={line.height} color={yColor}/>
     </>}
     {end!==360&&<path data-domain="" d={`M${C(0)} ${Y(0)}A${radius} ${radius} 0 0 0 ${C(end)} ${Y(end)}`}
        stroke={teal} strokeWidth="5" fill="none"/>}

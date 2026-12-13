@@ -1,3 +1,4 @@
+import {ordinateExample,ordinateQuestion,coordinateReading} from "./ordinate-exercises";
 import {chapterThree} from "./chapter-three";
 import {reduceFraction} from "./rational-reduction";
 import { chapterOneLessons, chapterOneExercises, chapterOneOrder } from "./chapter1";
@@ -29,6 +30,7 @@ export type StepDrawing = {
   | {kind:"addition"; task: import("../lib/compound-angle").Compound}
   | {kind:"scaled"; task: import("../lib/scaled-angle").ScaledAngle}
   | {kind:"harmonic"; task: import("../lib/harmonic-angle").Harmonic}
+  | {kind:"point-read";task:import("../lib/ordinate").Ordinate}
   | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}
   | {kind:"locus"; task: import("../lib/locus").Locus}
@@ -78,6 +80,8 @@ export type Lesson = {
   warmupIds?: string[];
   prerequisites?: {slug:string;label:string}[];
   slug: string; title: string; chapter: string; description: string; basicsTitle?: string;
+  // Bind each figure to the passage it illustrates, even if the order changes.
+  readingFigures?: {text:string;drawing:StepDrawing}[];
   introduction: string[]; rule: string; ruleTex?: string; examples: Example[];
   supplements: { id: string; title: string; text: string; tex: string; check: string; answer: string; answerExerciseId?:string; additionalExamples?: {title:string;text:string;tex?:string}[] }[];
 };
@@ -111,28 +115,20 @@ export const lessons: Lesson[] = [
   },
   {
     slug:"points",title:"座標とグラフ上の点",chapter:"図形と方程式",
-    description:"「グラフ上にある」を、式で確かめよう。",
+    description:"同じ横の座標で、点とグラフの高さを比べます。",
     introduction:[
-      "点の座標 $(a,b)$ は、横の座標が $a$、縦の座標が $b$ という意味です。",
-      "$y=x^2+1$ では、横の座標 $x$ を決めると、縦の座標 $y$ は $x^2+1$ で決まります。",
-      "$y=x^2+1$ に $x=2$ を入れると $y=5$。点 $(2,5)$ はこのグラフ上にありますが、点 $(2,4)$ はありません。",
+      "点 $(a,b)$ の横の座標は $a$、縦の座標は $b$ です。",
+      ...coordinateReading.map(p=>p.text),
     ],
-    rule:"$a$ が関数 $f$ の定義域に入っているとき、点 $(a,b)$ が $y=f(x)$ 上にあることと、$b=f(a)$ が成り立つことは同じ条件です。",
+    readingFigures:coordinateReading,
+    rule:"$a$ が関数 $f$ の定義域に入っているとき、点 $(a,b)$ が $y=f(x)$ 上にある条件は $b=f(a)$ です。",
     examples:[
-      {title:"点がグラフ上にあるか確かめる",prompt:"点 $(2,5)$ は $y=x^2+1$ 上にありますか。",steps:[
-        {title:"横と縦を読み取る",text:"点の横の座標は $2$、縦の座標は $5$ です。",tex:"x=2,\\quad y=5"},
-        {title:"横の座標を式に入れる",text:"右辺の $x$ に $2$ を入れ、グラフが決める縦の座標を計算します。",tex:"2^2+1=5"},
-        {title:"点の縦の座標と比べる",text:"計算結果と点の縦の座標が一致するので、この点はグラフ上にあります。"},
-      ]},
-      {title:"分からない座標を求める",prompt:"点 $(3,b)$ が直線 $y=2x+1$ 上にあるとき、$b$ を求めなさい。",steps:[
-        {title:"分かっている座標を見る",text:"横の座標は $3$。縦の座標が $b$ です。"},
-        {title:"点が式を満たすことを使う",text:"$x$ に $3$、$y$ に $b$ を入れます。",tex:"b=2\\cdot3+1"},
-        {title:"計算して確かめる",text:"縦の座標は $7$。点 $(3,7)$ は直線の式を満たします。",tex:"b=7"},
-      ]},
+      ordinateExample("点とグラフの高さを比べる",{mode:"compare",x:-2,y:7,intercept:3}),
+      ordinateExample("縦の座標を求める",{mode:"read",x:3,slope:2,intercept:1}),
     ],
     supplements:[
-      {id:"coordinates",title:"座標の順序を確かめる",text:"$(a,b)$ の最初が横、次が縦です。$y$ 軸上の点は、横の座標が$0$です。",tex:"(0,3)",check:"点 $(0,3)$ の $x$ 座標は？",answer:"最初の数が $x$ 座標なので、$0$ です。"},
-      {id:"substitution",title:"負の数の代入を確かめる",text:"負の数は括弧を付けて代入します。$(-2)^2$ は $(-2)\\cdot(-2)$ なので $4$ です。",tex:"(-2)^2+1=5",check:"$f(x)=x^2+1$ のとき $f(-3)$ を求めなさい。",answer:"$(-3)^2+1=10$ です。"},
+      {id:"coordinates",title:"座標の順序を確かめる",text:"$(a,b)$ の最初が横、次が縦です。$y$ 軸上の点は、横の座標が $0$ です。",tex:"(0,3)",check:"点 $(0,3)$ の $x$ 座標は？",answer:"最初の数が $x$ 座標なので、$0$ です。"},
+      {id:"substitution",title:"負の数の代入を確かめる",text:"負の数は括弧を付けて代入します。$(-2)^2$ は $(-2)\\cdot(-2)$ なので $4$ です。",tex:"(-2)^2+2=6",check:"$f(x)=x^2+1$ のとき $f(-3)$ を求めなさい。",answer:"$(-3)^2+1=10$ です。"},
       {id:"reverse",title:"縦の座標から横の座標を求める",text:"$y=x^2$ で縦の座標が $25$ なら、$x^2=25$ を解きます。二乗が同じになる横の座標を両方探します。",tex:"x=5,\\quad x=-5",check:"$y=x^2$ 上で、縦の座標が $9$ の点をすべて挙げなさい。",answer:"$x^2=9$ の解は $x=\\pm3$ なので、点は $(3,9)$ と $(-3,9)$ です。"},
     ],
   },
@@ -171,18 +167,24 @@ export const exercises: Exercise[] = [
     {title:"分子も積に直す",text:"分子は二乗の差です。",tex:"\\frac{(x-2)(x+2)}{(x-2)(x+3)}"},
     reduceFraction({shared:2,top:-2,bottom:-3})
   ],answerInSteps:true,repair:"domain"},
-  {id:"p-ready-order-v1",lesson:p,stage:"ready",family:"coordinates",kind:"number",prompt:"点 $(2,-3)$ の横の座標はいくつですか。",correct:2,answer:"$2$",hints:["座標の最初が横、次が縦です。"],steps:[{title:"順序を読む",text:"横の座標が $2$、縦の座標が $-3$ です。"}],repair:"coordinates"},
-  {id:"p-ready-negative-v1",lesson:p,stage:"ready",family:"substitution",kind:"number",prompt:"$f(x)=x^2+1$ のとき、$f(-2)$ を求めなさい。",correct:5,answer:"$5$",hints:["負の数を括弧で囲んで代入します。"],steps:[{title:"代入",text:"$(-2)^2+1=4+1=5$ です。"}],repair:"substitution"},
-  {id:"p-guide-1-v1",lesson:p,stage:"guided",family:"membership",kind:"number",prompt:"点 $(2,5)$ が $y=x^2+1$ 上にあるか調べます。右辺に $x=2$ を入れた値はいくつですか。",correct:5,answer:"$5$",hints:["$2^2+1$ を計算します。"],steps:[{title:"縦の座標を計算",text:"$2^2+1=5$。点の縦の座標 $5$ と一致するので、グラフ上にあります。"}],repair:"substitution"},
-  {id:"p-guide-2-v1",lesson:p,stage:"guided",family:"coordinate",kind:"choice",prompt:"点 $(3,b)$ が $y=2x+1$ 上にあります。条件を表す式を選びなさい。",options:["$3=2b+1$","$b=2\\cdot3+1$","$b=3+1$"],correct:1,answer:"$b=2\\cdot3+1$",hints:["横の座標を $x$、縦の座標を $y$ に入れます。"],steps:[{title:"座標を代入",text:"$x=3$、$y=b$ なので $b=2\\cdot3+1$。計算すると $b=7$ です。"}],repair:"coordinates"},
-  {id:"p-practice-1-v1",lesson:p,stage:"practice",family:"membership",kind:"choice",prompt:"点 $(1,3)$ は $y=2x+1$ 上にありますか。",options:["ある","ない"],correct:0,answer:"あります。",hints:["$x=1$ のときの右辺を計算します。"],steps:[{title:"代入して比較",text:"$2\\cdot1+1=3$ で、縦の座標と一致します。"}],repair:"substitution"},
-  {id:"p-practice-2-v1",lesson:p,stage:"practice",family:"membership",kind:"choice",prompt:"点 $(2,4)$ は $y=x^2+1$ 上にありますか。",options:["ある","ない"],correct:1,answer:"ありません。",hints:["横の座標 $2$ を式に入れます。"],steps:[{title:"縦の座標と比較",text:"$2^2+1=5$ ですが、点の縦の座標は $4$ です。一致しません。"}],repair:"substitution"},
-  {id:"p-practice-3-v1",lesson:p,stage:"practice",family:"coordinate",kind:"number",prompt:"点 $(2,b)$ が $y=3x-1$ 上にあるとき、$b$ を求めなさい。",correct:5,answer:"$b=5$",hints:["$x=2$、$y=b$ を代入します。"],steps:[{title:"代入して計算",text:"$b=3\\cdot2-1=5$ です。"}],repair:"substitution"},
-  {id:"p-practice-4-v1",lesson:p,stage:"practice",family:"substitution",kind:"number",prompt:"点 $(-2,b)$ が $y=x^2+1$ 上にあるとき、$b$ を求めなさい。",correct:5,answer:"$b=5$",hints:["負の数は括弧で囲んで代入します。"],steps:[{title:"負数を代入",text:"$b=(-2)^2+1=5$ です。"}],repair:"substitution"},
-  {id:"p-practice-5-v1",lesson:p,stage:"practice",family:"reverse",kind:"choice",prompt:"$y=x^2$ 上で、縦の座標が $4$ の点をすべて挙げたものを選びなさい。",options:["$(2,4)$ だけ","$(4,2)$ と $(4,-2)$","$(2,4)$ と $(-2,4)$"],correct:2,answer:"$(2,4)$ と $(-2,4)$",hints:["$x^2=4$ を満たす $x$ をすべて求めます。"],steps:[{title:"横の座標を求める",text:"$x^2=4$ の解は $2$ と $-2$。縦の座標はいずれも $4$ です。"}],repair:"reverse"},
-  {id:"p-practice-6-v1",lesson:p,stage:"practice",family:"coordinate",kind:"number",prompt:"直線 $y=2x+c$ が点 $(1,5)$ を通るとき、定数 $c$ を求めなさい。",correct:3,answer:"$c=3$",hints:["点の二つの座標を、直線の式のどこに入れますか。"],steps:[{title:"条件を式にする",text:"$5=2\\cdot1+c$ なので $c=3$。直線 $y=2x+3$ に点 $(1,5)$ を代入すると成立します。"}],repair:"coordinates"},
-  {id:"p-review-membership-v1",lesson:p,stage:"review",family:"membership",kind:"choice",prompt:"点 $(-1,2)$ は $y=x^2+1$ 上にありますか。",options:["ある","ない"],correct:0,answer:"あります。",hints:["$(-1)^2+1$ を計算して、縦の座標と比べます。"],steps:[{title:"代入して比較",text:"$(-1)^2+1=2$ で、点の縦の座標と一致します。"}],repair:"substitution"},
-  {id:"p-review-coordinate-v1",lesson:p,stage:"review",family:"coordinate",kind:"number",prompt:"点 $(-1,b)$ が $y=3x+2$ 上にあるとき、$b$ を求めなさい。",correct:-1,answer:"$b=-1$",hints:["$x=-1$ を代入します。"],steps:[{title:"代入して計算",text:"$b=3\\cdot(-1)+2=-1$ です。"}],repair:"substitution"},
+  {id:"p-ready-order-v1",lesson:p,stage:"ready",family:"coordinates",kind:"number",prompt:"点 $(2,-3)$ の横の座標はいくつですか。",correct:2,answer:"$2$",hints:["座標はどの順に書きますか。"],steps:[{title:"順序を読む",text:"$(x,y)$ の最初の数を読むと、$x=2$ です。"}],answerInSteps:true,repair:"coordinates"},
+  {id:"p-ready-negative-v1",lesson:p,stage:"ready",family:"substitution",kind:"number",prompt:"$f(x)=x^2+1$ のとき、$f(-2)$ を求めなさい。",correct:5,answer:"$5$",hints:["負の数を括弧で囲んで代入します。"],steps:[{title:"代入",text:"$(-2)^2+1=4+1=5$ です。"}],answerInSteps:true,repair:"substitution"},
+  ordinateQuestion("p-guide-1-v1","guided","membership","substitution",{mode:"compare",x:1,y:2,intercept:1,askValue:true}),
+  {id:"p-guide-2-v1",lesson:p,stage:"guided",family:"coordinate",kind:"choice",
+    prompt:"点 $(-4,b)$ が $y=3x+1$ 上にあります。条件を表す式を選びなさい。",
+    options:["$-4=3b+1$","$b=3\\cdot(-4)+1$","$b=-4+1$"],correct:1,answer:"$b=3\\cdot(-4)+1$",
+    hints:["点の二つの座標は、それぞれ式のどこに入りますか。"],
+    steps:[{title:"点と式の対応",text:"最初の数が $x$、次の文字が $y$ です。",
+      tex:"\\begin{aligned}({\\color{#176c82}x},{\\color{#936114}y})&=({\\color{#176c82}{-4}},{\\color{#936114}b})\\\\{\\color{#936114}b}&=3\\cdot({\\color{#176c82}{-4}})+1\\end{aligned}"}],
+    answerInSteps:true,repair:"coordinates"},
+  ordinateQuestion("p-practice-1-v1","practice","membership","substitution",{mode:"compare",x:1,y:3,slope:2,intercept:1}),
+  ordinateQuestion("p-practice-2-v1","practice","membership","substitution",{mode:"compare",x:-1,y:3,intercept:1}),
+  ordinateQuestion("p-practice-3-v1","practice","coordinate","substitution",{mode:"read",x:2,slope:3,intercept:-1}),
+  ordinateQuestion("p-practice-4-v1","practice","substitution","substitution",{mode:"read",x:-2,intercept:-1}),
+  ordinateQuestion("p-practice-5-v1","practice","reverse","reverse",{mode:"level",root:2}),
+  ordinateQuestion("p-practice-6-v1","practice","coordinate","coordinates",{mode:"intercept",x:1,y:5,slope:2}),
+  ordinateQuestion("p-review-membership-v1","review","membership","substitution",{mode:"compare",x:-1,y:2,intercept:1}),
+  ordinateQuestion("p-review-coordinate-v1","review","coordinate","substitution",{mode:"read",x:-1,slope:3,intercept:2}),
 ];
 
 lessons.push(...chapterOneLessons);

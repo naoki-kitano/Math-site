@@ -1,22 +1,61 @@
 "use client";
-import {useRef,useState} from "react";
+import {Fragment,useRef,useState} from "react";
+import type {Lesson} from "../content/lessons";
 import {readingPassages} from "../content/reading-passages";
-import {MathText} from "./MathText";
-import LearningStepControls from "./LearningStepControls";
 import {useStepAlignment} from "../lib/use-step-alignment";
-export default function BasicReader({slug,introduction,rule,onCompletionChange,onProgressChange,onContinue,onBack}:{slug:string;introduction:string[];rule:string;onCompletionChange?:(complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void}){
- const passages=readingPassages(slug,introduction,rule);
- const [position,setPosition]=useState(0),[expanded,setExpanded]=useState(false);const full=useRef<HTMLDetailsElement>(null);
- const {context,text}=passages[position];
- const panel=useRef<HTMLDivElement>(null);
- useStepAlignment(panel,position,!expanded);
- const go=(next:number)=>{setPosition(next);onCompletionChange?.(next===passages.length-1||!!full.current?.open);onProgressChange?.(full.current?.open?1:next/Math.max(1,passages.length-1));};
- return <div className="basics-reader" ref={panel} data-lesson={slug}>
-  <div className="basic-passage" aria-live="polite" aria-atomic="true">
-   {context&&<p className="basic-context"><MathText text={context}/></p>}
-   <p><MathText text={text}/></p>
-  </div>
-  <LearningStepControls onPrevious={position>0?()=>go(position-1):onBack} onNext={expanded||position===passages.length-1?onContinue:()=>go(position+1)}/>
-  {passages.length>1&&<details ref={full} className="supplement" onToggle={e=>{setExpanded(e.currentTarget.open);onCompletionChange?.(e.currentTarget.open||position===passages.length-1);onProgressChange?.(e.currentTarget.open?1:position/Math.max(1,passages.length-1));}}><summary>説明をまとめて読む</summary>{passages.map(({text},i)=><p key={i}><MathText text={text}/></p>)}</details>}
- </div>;
+import {StillIllustrations} from "./DiagramLayout";
+import LearningStepControls from "./LearningStepControls";
+import {MathText} from "./MathText";
+import {picture} from "./StepPicture";
+
+type Props=Pick<Lesson,"slug"|"introduction"|"rule"> & {
+  figures?:Lesson["readingFigures"];
+  onCompletionChange?:(complete:boolean)=>void;
+  onProgressChange?:(progress:number)=>void;
+  onContinue?:()=>void;
+  onBack?:()=>void;
+};
+
+export default function BasicReader({
+  slug,figures,introduction,rule,onCompletionChange,onProgressChange,onContinue,onBack,
+}:Props){
+  const passages=readingPassages(slug,introduction,rule);
+  const [position,setPosition]=useState(0);
+  const [expanded,setExpanded]=useState(false);
+  const panel=useRef<HTMLDivElement>(null);
+  const {context,text}=passages[position];
+  const last=passages.length-1;
+  useStepAlignment(panel,position,!expanded);
+
+  function show(next:number,all:boolean){
+    setPosition(next);
+    setExpanded(all);
+    onCompletionChange?.(all||next===last);
+    onProgressChange?.(all?1:next/Math.max(1,last));
+  }
+  function illustration(passage:string,key:number){
+    const drawing=figures?.find(entry=>entry.text===passage)?.drawing;
+    return drawing&&picture(drawing,key);
+  }
+
+  return <div className="basics-reader" ref={panel} data-lesson={slug}>
+    <div className="basic-passage" aria-live="polite" aria-atomic="true">
+      {context&&<p className="basic-context"><MathText text={context}/></p>}
+      <p><MathText text={text}/></p>
+      {!expanded&&illustration(text,position)}
+    </div>
+    <LearningStepControls
+      onPrevious={position>0?()=>show(position-1,expanded):onBack}
+      onNext={expanded||position===last?onContinue:()=>show(position+1,false)}
+    />
+    {last>0&&<details className="supplement" onToggle={e=>show(position,e.currentTarget.open)}>
+      <summary>説明をまとめて読む</summary>
+      <StillIllustrations.Provider value={true}>
+        {passages.map(({text},i)=><Fragment key={i}>
+          <p><MathText text={text}/></p>
+          {expanded&&illustration(text,i)}
+        </Fragment>)}
+      </StillIllustrations.Provider>
+    </details>}
+  </div>;
 }

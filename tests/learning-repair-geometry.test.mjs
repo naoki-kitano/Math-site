@@ -1380,3 +1380,84 @@ test("an exercise or example has one complete source and its figure cannot be si
   assert.equal(stepPicture(ex.steps,'A').after,2);
   assert.throws(()=>stepPicture([...ex.steps,...ex.steps],'A'),/Multiple diagrams/);
 });
+
+test("reading a point keeps a proposed height distinct from the value of the function",async()=>{
+  const {heightData,ordinateFrame}=await loadContent("../lib/ordinate");
+  const cases=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==="point-read"));
+  const examples=lessons.find(l=>l.slug==="points").examples;
+  assert.equal(cases.length,13);
+  assert.equal(examples.length,2);
+  const comparisons=new Set();
+  for(const q of [...cases,...examples]){
+    const task=q.steps.find(s=>s.drawing?.kind==="point-read").drawing.task;
+    const {x,h,y,intercept,slope,f}=heightData(task);
+    assert.equal(h,(slope===undefined?x*x:x*slope)+intercept);
+    if(task.mode==="compare"){
+      comparisons.add(h===y);
+      if(q.kind==="choice")assert.equal(q.correct,h===y?0:1);
+      if(q.kind==="number")assert.equal(q.correct,h);
+    }else if(task.mode==="read"){
+      if(q.kind)assert.equal(q.correct,h);
+    }else if(task.mode==="level"){
+      assert.equal(f(-x),h);
+      assert.equal(f(x),h);
+      if(q.kind)assert.equal(q.options[q.correct],`$(${x},${h})$ と $(${-x},${h})$`);
+    }else{
+      const start=ordinateFrame(task,0);
+      if(q.kind)assert.equal(q.correct,y-x*slope);
+      for(const t of [0,.35,.5,.95,1]){
+        const frame=ordinateFrame(task,t);
+        close(frame.X(x),start.X(x));
+        close(frame.Y(y),start.Y(y));
+        close(frame.c,t*(y-x*slope));
+        if(t===1)close(slope*x+frame.c,y);
+      }
+    }
+    if(!slope){
+      const end=ordinateFrame(task,1);
+      const [a,b,c,d,e,g]=end.path.slice(1).split(/[ Q]+/).map(Number);
+      for(const t of [0,.15,.5,.8,1]){
+        const u=(a*(1-t)**2+2*t*(1-t)*c+e*t*t-end.X(0))/end.dx;
+        close(b*(1-t)**2+2*t*(1-t)*d+g*t*t,end.Y(u*u+intercept));
+      }
+    }
+  }
+  assert.equal(comparisons.size,2);
+  assert.throws(()=>heightData({mode:"level",root:-1}));
+});
+
+test("coordinate preparation models another input before the student tries the point",async()=>{
+  const {coordinates}=await loadContent("warmup-arithmetic");
+  const ready=questionBank.filter(q=>q.id.endsWith("p-ready-order-v1"));
+  assert.equal(ready.length,2);
+  for(const q of ready)assert.ok(!JSON.stringify(coordinates).includes(`(${q.correct},`));
+  const guided=questionBank.find(q=>q.id==="p-guide-2-v1");
+  assert.equal(guided.options[guided.correct],guided.answer);
+  assert.equal(guided.answer,String.raw`$b=3\cdot(-4)+1$`);
+});
+
+test("a reading figure belongs only to its own passage, and moving to the graph leaves it fixed",async()=>{
+  const {readingPassages}=await loadContent("reading-passages");
+  const {ordinateFrame}=await loadContent("../lib/ordinate");
+  for(const lesson of lessons.filter(l=>l.readingFigures?.length)){
+    const passages=readingPassages(lesson.slug,lesson.introduction,lesson.rule);
+    const targets=new Set();
+    for(const {text} of lesson.readingFigures){
+      assert.equal(passages.filter(p=>p.text===text).length,1,lesson.slug);
+      assert.ok(!targets.has(text),lesson.slug);
+      targets.add(text);
+    }
+  }
+  const lesson=lessons.find(l=>l.slug==="points");
+  const [start,end]=lesson.readingFigures;
+  const a=start.drawing.task,b=end.drawing.task;
+  const f=ordinateFrame(a,1),g=ordinateFrame(b,0);
+  assert.equal(f.x,g.x);
+  assert.equal(f.path,g.path);
+  assert.equal(g.Y(b.fromY),f.Y(a.y));
+  assert.equal(f.h-f.y,1);
+  assert.equal(g.h,g.y);
+  for(const [p,model] of [[start,f],[end,g]]){
+    assert.ok(p.text.includes(`$(${model.x},${model.y})$`));
+  }
+});

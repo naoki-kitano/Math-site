@@ -7,6 +7,7 @@ import {solutionsReview} from "./solutions-exercises";
 import {bandReview} from "./band-exercises";
 import {additionReview} from "./addition-exercises";
 import {scaledReview} from "./scaled-exercises";
+import {readGraph} from "./ordinate-exercises";
 import {harmonicReview} from "./harmonic-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
@@ -555,38 +556,17 @@ export const practiceAlternatesM2 = {
     answer: m`$(x-2)(x-3)(x+3)$`,
   },
   // 座標とグラフ上の点
-  "p-guide-1-v1": {
-    kind: "number", prompt: m`点 $(3,7)$ が $y=x^2-1$ 上にあるか調べます。右辺に $x=3$ を入れた値は？`, correct: 8,
-    hint: m`点の一つ目の座標を右辺に使います。`,
-    title: "点の高さと比べる", reason: m`右辺は $3^2-1=8$ です。点の $y$ 座標 $7$ とは違うので、この点はグラフ上にありません。`,
-    answer: m`$8$`,
-  },
+  "p-guide-1-v1":readGraph({mode:"compare",x:3,y:7,intercept:-1,askValue:true}),
   "p-guide-2-v1": {
-    kind: "choice", prompt: m`点 $(2,b)$ が直線 $y=3x-1$ 上にあります。この条件を表す式は？`,
-    correct: 0, options: [m`$b=3\cdot2-1$`, m`$2=3b-1$`, m`$b=3\cdot2+1$`],
+    kind: "choice", prompt: m`点 $(4,b)$ が直線 $y=3x-2$ 上にあります。この条件を表す式は？`,
+    correct: 0, options: [m`$b=3\cdot4-2$`, m`$4=3b-2$`, m`$b=3\cdot4+2$`],
     hint: m`座標の順は $(x,y)$ です。`,
-    title: "点の座標を式に入れる", reason: m`$x$ が $2$、$y$ が $b$ です。直線上では式を満たすので $b=3\cdot2-1$ です。`,
-    answer: m`$b=3\cdot2-1$`,
+    title: "点の座標を式に入れる", reason: m`$x$ が $4$、$y$ が $b$ です。直線上で式を満たすので $b=3\cdot4-2$ です。`,
+    answer: m`$b=3\cdot4-2$`,
   },
-  "p-practice-4-v1": {
-    kind: "number", prompt: m`点 $(-3,b)$ が $y=x^2-2$ 上にあるとき、$b$ を求めなさい。`, correct: 7,
-    hint: m`$x$ 座標を括弧で囲み、二乗します。`,
-    title: "横の座標から縦の座標を決める", reason: m`$x=-3$ のとき、$b=(-3)^2-2=9-2=7$ です。`,
-    answer: m`$7$`,
-  },
-  "p-practice-5-v1": {
-    kind: "choice", prompt: m`$y=x^2$ 上で、$y$ 座標が $16$ の点をすべて挙げたものはどれですか。`,
-    correct: 2, options: [m`$(4,16)$ だけ`, m`$(16,4)$ と $(16,-4)$`, m`$(4,16)$ と $(-4,16)$`],
-    hint: m`$y$ が分かっているので、$x$ について解きます。`,
-    title: "同じ高さの点を両方取る", reason: m`$x^2=16$ を満たすのは $x=4,-4$。どちらも $y=16$ なので、点は $(4,16)$ と $(-4,16)$ です。`,
-    answer: m`$(4,16)$ と $(-4,16)$`,
-  },
-  "p-practice-6-v1": {
-    kind: "number", prompt: m`直線 $y=3x+c$ が点 $(2,4)$ を通るとき、定数 $c$ を求めなさい。`, correct: -2,
-    hint: m`点の二つの座標を両方使います。`,
-    title: "通る点で切片を決める", reason: m`点 $(2,4)$ を通るので $4=3\cdot2+c$ が成り立ちます。両辺から $6$ を引いて $c=-2$ です。`,
-    answer: m`$-2$`,
-  },
+  "p-practice-4-v1": readGraph({mode:"read",x:-3,intercept:-2}),
+  "p-practice-5-v1": readGraph({mode:"level",root:4}),
+  "p-practice-6-v1": readGraph({mode:"intercept",x:2,y:4,slope:3}),
   // 条件から点の座標を表す
   "coordinate-conditions-practice-coordinate-conditions-4-v1": {
     kind: "paper", prompt: m`点 $P$ が直線 $x-2y=5$ の上を動きます。$y$ 座標を $t$ として、点の座標と $t$ の範囲を書きなさい。`,

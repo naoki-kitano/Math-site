@@ -361,11 +361,19 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`前半と後半で別々にくくり、$x^2(x+a)-b^2(x+a)$ にできれば、共通の $x+a$ を取り出せます。残る $x^2-b^2$ も平方の差です。`,
   },
   {
-    ids: [
-      "p-guide-2-v1", "p-practice-6-v1",
-    ],
-    title: "座標を式に入れる",
-    text: m`例えば $y=2x+c$ が $(3,8)$ を通るなら、$x=3,\ y=8$ として $8=2\cdot3+c$ です。未知の座標や切片を、この式から決められます。`,
+    ids: ["p-guide-1-v1","p-practice-1-v1","p-practice-2-v1","p-review-membership-v1"],
+    title: "横を式に入れ、縦と比べる",
+    text: m`点 $(3,6)$ は $y=2x+2$ 上にあるでしょうか。$x=3$ での高さは $2\cdot3+2=8$。点の高さ $6$ とは違うので、点は直線上にありません。`,
+  },
+  {
+    ids: ["p-guide-2-v1","p-practice-3-v1","p-review-coordinate-v1"],
+    title: "縦の座標が決まる式",
+    text: m`点 $(-3,b)$ が $y=2x+2$ 上にあるなら、最初の数を $x$ に、次の文字を $y$ に入れます。$b=2\cdot(-3)+2$ なので $b=-4$ です。`,
+  },
+  {
+    ids: ["p-practice-6-v1"],
+    title: "傾きはそのままで切片を求める",
+    text: m`直線 $y=2x+c$ が点 $(3,8)$ を通るなら、$8=2\cdot3+c$ です。両辺から $6$ を引くと $c=2$。この分だけ直線 $y=2x$ を上げると、点に重なります。`,
   },
   {
     ids: [

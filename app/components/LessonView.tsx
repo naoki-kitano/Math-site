@@ -40,7 +40,6 @@ import ExampleDiagram from "./ExampleDiagram";
 import LessonTables from "./LessonTables";
 import {functionVisualSteps} from "./Math3FunctionDiagrams";
 
-import PointGraph from "./PointGraph";
 import {illustratedStep,calculusVisualAfter} from "../lib/example-diagram-order";
 export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;hasOperation?:boolean}) {
   const subject=subjectForChapter(lesson.chapter),start=lessonStarts[lesson.slug],hasFormula=Object.hasOwn(formulaCorrespondence,lesson.slug);
@@ -174,7 +173,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     {hasWarmup&&show("warmup")&&<section className="block task-pane" id="warmup" data-task-pane="warmup" hidden={task!=="warmup"}><h2>計算・用語のウォームアップ</h2><Practice startAt={startAt("warmup")} active={task==="warmup"} label="ウォームアップ" items={warmup.map(exercise=>({exercise}))} onComplete={()=>go(basicsEntry)} onBack={flowFor("warmup").onBack} onProgressChange={flowFor("warmup").onProgressChange}/></section>}
     {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" hidden={task!=="basics"}>
       {!hasFormula&&!hasPacedVisual&&<h2>{lesson.basicsTitle??lesson.title}</h2>}
-      {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
+      {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} figures={lesson.readingFigures} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
       {lesson.slug==="trig-unit-circle"&&<UnitCircleCoordinates {...basicsFlow}/>}{lesson.slug==="trig-angle-change"&&<UnitCircleExplorer {...basicsFlow}/>}{lesson.slug==="m1-parabola-translation"&&<ParabolaExplorer {...basicsFlow}/>}
       {!((subject==="数学A"||subject==="数学B")&&hasFormula)&&<ConceptExplorer slug={lesson.slug} {...basicsFlow}/>}{!hasFormula&&<VisualLessonExplorer slug={lesson.slug} {...(hasPacedVisual?basicsFlow:{})}/>}{hasFormula&&<FormulaCorrespondence key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
       {!hasFormula&&!hasPacedVisual&&!hasReader&&<LearningStepControls onPrevious={basicsFlow.onBack} onNext={basicsFlow.onContinue}/>}
@@ -185,7 +184,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
         <p><MathText text={lesson.rule}/></p>
         <LessonTables slug={lesson.slug}/>
       </details>):start&&<>{!hasFormula&&!hasPacedVisual&&<p className="start-check"><MathText text={start.check}/></p>}<details className="supplement original-explanation"><summary>定義・公式とその根拠を読む</summary>{lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}<p><MathText text={lesson.rule}/></p></details></>}
-      {lesson.slug==="points"&&<PointGraph/>}{!collectFormulaNotes&&subject!=="数学B"&&<LessonTables slug={lesson.slug} folded/>}
+      {!collectFormulaNotes&&subject!=="数学B"&&<LessonTables slug={lesson.slug} folded/>}
     </section>}
     {hasOperation&&show("operation")&&<section className="block task-pane" id={operationAnchor} data-task-pane="operation" hidden={task!=="operation"}>
       <SubjectOperation key={lesson.slug} slug={lesson.slug} subject={subject} {...flowFor("operation")}/>

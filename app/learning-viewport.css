@@ -490,14 +490,14 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 }
 
 :is(.cancel-picture,.distance-picture,.section-picture,.direction-picture,.foot-picture,.circle-picture,.crossing-picture,.contact-picture,.pivot-picture,.pair-picture,.chord-picture,.locus-picture,.region-picture) .moving-label{font-size:20px}
-:is(.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture,.locus-picture,.region-picture) .moving-label .formula{color:inherit}
-:is(.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture,.region-picture) .moving-label{display:flex;align-items:center;justify-content:center;height:100%}
+:is(.ordinate-picture,.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture,.locus-picture,.region-picture) .moving-label .formula{color:inherit}
+:is(.ordinate-picture,.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture,.region-picture) .moving-label{display:flex;align-items:center;justify-content:center;height:100%}
 :is(.locus-name,.probe-letter,.tip-caption) .moving-label{text-shadow:-1px -1px 0 white,1px -1px 0 white,1px 1px 0 white,-1px 1px 0 white}
 .moving-label.slope-result{height:100%;display:grid;place-items:center}
 .moving-label.slope-result :is(.formula,.katex-display){margin:0;padding:0}
 
-:is(.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture) .moving-label{font-size:20px}
-:is(.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture) foreignObject{overflow:visible}
+:is(.ordinate-picture,.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture) .moving-label{font-size:20px}
+:is(.ordinate-picture,.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture) foreignObject{overflow:visible}
 .comparison-steps{display:grid;gap:14px}
 .comparison-steps>div{min-width:0}
 @media (min-width:1000px){
@@ -513,4 +513,4 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .wave-picture figcaption > span::before{content:"";display:inline-block;width:.9rem;margin-right:4px;vertical-align:middle;border-bottom:2px solid currentColor}
 .wave-picture figcaption > span:first-child::before{border-bottom-style:dashed}
 
-.structure-diagram>svg:is(.harmonic-picture,.scaled-picture,.band-picture,.addition-picture){display:block;width:100%;max-height:min(33svh,286px);margin:6px auto}
+.structure-diagram>svg:is(.ordinate-picture,.harmonic-picture,.scaled-picture,.band-picture,.addition-picture){display:block;width:100%;max-height:min(33svh,286px);margin:6px auto}

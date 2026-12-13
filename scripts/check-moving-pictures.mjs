@@ -18,7 +18,9 @@ function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.dra
 // Every step-bound animation enters this audit by default. Boxes have
 // their own camera test, probability areas use the sampler below.
 const linked=q=>q.steps.find(s=>s.drawing&&!["box","probability"].includes(s.drawing.kind))?.drawing;
-const examples=env.MATHCANVAS_PICTURE_SOURCE==="examples";
+const basics=env.MATHCANVAS_PICTURE_SOURCE==="basics";
+const examples=env.MATHCANVAS_PICTURE_SOURCE==="examples"||basics;
+const {readingPassages}=await loadContent("reading-passages");
 const {distinctSteps}=await loadContent("../lib/step-heading");
 function eachDrawing(id,{steps:source,...meta}){
   const steps=distinctSteps(source);
@@ -31,7 +33,13 @@ function eachDrawing(id,{steps:source,...meta}){
     return [[count>1?id+"-step-"+(j+1):id,item]];
   });
 }
-const selected=examples?
+const selected=basics?
+  lessons.flatMap(l=>(l.readingFigures??[]).map(({text,drawing})=>{
+    const steps=readingPassages(l.slug,l.introduction,l.rule);
+    const i=steps.findIndex(s=>s.text===text);
+    assert.equal(steps.filter(s=>s.text===text).length,1,l.slug);
+    return [l.slug+"-passage-"+(i+1),{lesson:l.slug,anchor:"basics",steps:steps.map((s,k)=>i===k?{...s,drawing}:s)}];
+  })):examples?
   lessons.flatMap(l=>l.examples.flatMap((e,i)=>eachDrawing(l.slug+"-"+(i+1),
     {lesson:l.slug,steps:e.steps,anchor:i?"example-"+(i+1):"examples"}))):
   [...Object.keys(slices),...Object.keys(roundTrips)].map(id=>[id,exerciseById[id]])
@@ -60,7 +68,7 @@ page.setDefaultTimeout(12000);
 const errors=[],rows=[];
 page.on("pageerror",e=>errors.push(String(e)));
 await mkdir(dir,{recursive:true});
-const task=examples?'.task-pane:not([hidden]) .example':"#return-question .feedback";
+const task=basics?'#basics .basics-reader':examples?'.task-pane:not([hidden]) .example':"#return-question .feedback";
 const figure=page.locator(task+" .moving-figure:visible");
 const svg=figure.locator("svg[data-sweep],svg[data-time]");
 const next=page.locator((examples?task:"#return-question")+" .step-next:visible");
@@ -83,7 +91,9 @@ async function open(id) {
   const drawingIndex=steps.findIndex(s=>s.drawing);
   const limit=drawingIndex<0?steps.length+1:drawingIndex+1;
   if(!examples)assert.equal(await page.locator(task).count(),0,id+" reopened on a solved step");
-  if(catalogue[id].comparison){
+  if(basics){
+    for(let i=0;i<drawingIndex;i++)await next.click();
+  }else if(catalogue[id].comparison){
     if(!examples)await next.click();
     for(let i=0;i<drawingIndex;i++)await next.click();
     assert.equal(await page.locator(task+" .example-walkthrough").getAttribute("data-step"),String(drawingIndex),id);
@@ -103,7 +113,7 @@ async function layout(at,description){
   const actual=await next.boundingBox();
   assert.ok(Math.abs(actual.x-at.x)<2&&Math.abs(actual.y-at.y)<2,description+" control");
   const info=await figure.evaluate(el=>{
-    const rect=e=>e.getBoundingClientRect(),b=rect(el),btn=el.closest(".example,.question").querySelector(".step-next");
+    const rect=e=>e.getBoundingClientRect(),b=rect(el),btn=el.closest(".example,.question,.basics-reader").querySelector(".step-next");
     const B=rect(btn),above=rect(document.querySelector(".topbar")).bottom;
     const painted=btn.contains(document.elementFromPoint(B.x+B.width/2,B.y+B.height/2));
     const collisions=[];
@@ -128,7 +138,7 @@ async function layout(at,description){
       if(Math.min(r.right,p.right)>Math.max(r.left,p.left)&&Math.min(r.bottom,p.bottom)>Math.max(r.top,p.top))
         collisions.push(["extent",t.textContent]);
     }
-    const heading=rect(el.closest(".question")?.querySelector(".question-body>h3")??el.closest(".example").querySelector("p"));
+    const heading=rect(el.closest(".question")?.querySelector(".question-body>h3")??el.closest(".example,.basic-passage").querySelector("p"));
     const skipped=b.bottom-heading.top<=rect(btn.parentElement).top-above-16&&heading.top<above-1;
     return {skipped,wide:document.documentElement.scrollWidth-innerWidth,errors:document.querySelectorAll(".math-error,.katex-error").length,
       top:b.top-above,bottom:rect(btn.parentElement).top-b.bottom,

@@ -1272,6 +1272,73 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function pointReadAt(t){
+    const reverse=task.mode==="level",shift=task.mode==="intercept";
+    const a=reverse?task.root:task.x;
+    const c=shift?task.y-task.slope*a:reverse?0:task.intercept;
+    const base=x=>task.slope?task.slope*x:x*x;
+    const h=base(a)+c,y=task.mode==="compare"?task.y:h;
+    const lo=Math.min(0,c,h,y,shift?base(a):0),hi=Math.max(0,c,h,y,shift?base(a):0);
+    const X=x=>182+x*100/Math.abs(a),Y=y=>54+125*(hi-y)/(hi-lo);
+    const point=(el,x,y)=>{compare(val(el,"cx"),X(x));compare(val(el,"cy"),Y(y));};
+    const text=all("[data-tex]").map(e=>e.dataset.tex);
+    check(text.includes("x")&&text.includes("y")&&text.includes("O"),"axes and origin");
+    const label="y="+(task.slope?task.slope+"x":"x^2")+(shift?"+c":!c?"":c<0?String(c):"+"+c);
+    check(text.includes(label),"wrong function label "+label);
+    const path=required("[data-graph]").getAttribute("d").slice(1).split(/[QL ]/).map(Number);
+    check(path.length===(task.slope?4:6),"missing graph");
+    for(let j=0;j<=32;j++){
+      const u=j/32,v=1-u;
+      const px=v*path[0]+u*path.at(-2);
+      const py=task.slope?v*path[1]+u*path[3]:v*v*path[1]+2*u*v*path[3]+u*u*path[5];
+      const x=(px-182)*Math.abs(a)/100;
+      compare(py,Y(base(x)+(shift?c*t:c)));
+      check(px>=31.99&&px<=332.01&&py>=31.99&&py<=201.01,"clipped graph");
+    }
+    const trace=task.fromY===undefined?t:1;
+    const v=Math.min(2*trace,1),w=Math.max(0,2*trace-1);
+    const hits=all("[data-hit]");
+    if(reverse){
+      check(text.includes(String(h)),"given height");
+      const line=required("[data-level]");
+      compare(val(line,"x1"),X(-v*a));compare(val(line,"x2"),X(v*a));
+      compare(val(line,"y1"),Y(h));compare(val(line,"y2"),Y(h));
+      check(hits.length===(v===1?2:0),"loss of an intersection");
+      const drops=all("[data-drop]");
+      hits.forEach((p,i)=>{
+        const x=i?a:-a;
+        point(p,x,h);
+        compare(val(drops[i],"x1"),X(x));compare(val(drops[i],"x2"),X(x));
+        compare(val(drops[i],"y1"),Y(h));compare(val(drops[i],"y2"),Y(h*(1-w)));
+        if(t===1)check(text.includes(String(x)),"preimage");
+      });
+      return;
+    }
+    check(text.includes(String(a)),"given input");
+    if(shift||task.mode==="compare"){
+      const start=task.fromY??y;
+      point(required("[data-given-point]"),a,start*(1-t)+y*t);
+      if(start===y||t===1)check(text.includes(String(y)),"given height");
+    }
+    if(shift){
+      compare(attr("[data-shift]","x2"),X(a));
+      compare(attr("[data-shift]","y1"),Y(y));
+      compare(attr("[data-shift]","y2"),Y(base(a)+c*t));
+      point(required("[data-intercept]"),0,c*t);
+      point(hits[0],a,base(a)+c*t);
+      if(t===1)check(text.includes("c="+c),"intercept");
+      return;
+    }
+    compare(attr("[data-input]","x1"),X(a));compare(attr("[data-input]","x2"),X(a));
+    compare(attr("[data-input]","y1"),Y(0));compare(attr("[data-input]","y2"),Y(h*v));
+    point(required("[data-path-tip]"),a*(1-w),h*v);
+    if(v===1){
+      point(hits[0],a,h);
+      compare(attr("[data-output]","x2"),X(a*(1-w)));
+      compare(attr("[data-output]","y1"),Y(h));compare(attr("[data-output]","y2"),Y(h));
+    }
+    if(t===1)check(text.includes(String(h)),"missing computed height");
+  }
   function missingValue(t){
     const a=task.excluded,b=task.form==="reciprocal"?-a:a;
     const holes=all("circle[data-exclusion]");
@@ -1566,6 +1633,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="addition")additionAt(t);
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
+      else if(kind==="point-read")pointReadAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);
