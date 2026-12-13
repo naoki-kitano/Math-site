@@ -279,6 +279,13 @@ test("review comparisons preserve signs, powers, repeated data and the decision 
   for(const unsupported of ["x^5=1","x^12=1","xy=1","x+y=0","1/x=2","x(x+1)=2","-x+=2","x^2=2=3"])
     assert.equal(poly(unsupported),undefined,unsupported);
   const overlap=(prompt,help)=>[...requestedCalculations(prompt).keys()].some(k=>calculationKeys(help).has(k));
+  const full="$6x+9y=3$ の整数解をすべて求めなさい。";
+  assert.ok(overlap(full,"$4x+6y=2$"));
+  assert.ok(overlap(full,String.raw`$-8x-12y=-4\iff2x+3y=1$`));
+  assert.ok(overlap("$x-2y=0$ の整数解を全て求めなさい。","$-3x+6y=0$"));
+  assert.ok(!overlap(full,"$2x+3y=2$"));
+  assert.ok(!overlap(full,"$2x-3y=1$"));
+  assert.ok(!overlap("$6x+9y=3$ に整数解はありますか。","$2x+3y=1$"));
   assert.ok(overlap("$x^2+3x-10=(x+5)(x+\\square)$ の空欄は？","$x^{2}+3x-10$ を因数分解。"));
   assert.ok(overlap("$x^3+8$ を因数分解。","$(x+2)(x^2-2x+4)=x^3+8$"));
   assert.ok(!overlap("$2x^2-8$ を因数分解。","$x^2-4$"));

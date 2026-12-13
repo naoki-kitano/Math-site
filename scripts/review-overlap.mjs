@@ -217,6 +217,19 @@ function valueLists(text,keys){
    keys.set("values:"+values.replace(/\\(?:[,;]|quad| )|\s/g,""),tex);
  }
 }
+// Integer-solution sets survive a common nonzero scale. Use this only
+// for the two-variable equations actually assigned in the integer unit.
+function integerLines(tex,keys){
+ for(const line of tex.split(/\\(?:iff|Longleftrightarrow)/)){
+   const terms=/^([+-]?\d*)x([+-]\d*)y=([+-]?\d+)$/.exec(line);
+   if(!terms)continue;
+   const factor=s=>/^[+-]?$/.test(s)?(s==="-"?-1:1):Number(s);
+   const values=[factor(terms[1]),factor(terms[2]),Number(terms[3])];
+   if(!values.every(Number.isSafeInteger)||!values[0]||!values[1])continue;
+   const scale=values.reduce(gcd)*Math.sign(values[0]);
+   keys.set("integer-line:"+values.map(n=>n/scale).join(","),line);
+ }
+}
 export function calculationKeys(text){
  const keys=new Map();
  valueLists(text,keys);
@@ -242,6 +255,7 @@ export function calculationKeys(text){
  }
  for(const [,raw] of text.matchAll(/\$([^$]+)\$/g)){
   const t=raw.replace(/\s/g,"");
+  if(t.includes("x")&&t.includes("y="))integerLines(t,keys);
   if(/^-?\d+(?:\.\d+)?(?:,-?\d+(?:\.\d+)?){2,}$/.test(t)){
    keys.set("data:"+t.split(",").sort().join(","),raw);
   }
@@ -297,6 +311,10 @@ export function requestedCalculations(prompt,answer=""){
  for(const [key,formula] of question){
    if(key.startsWith("values:"))continue;
    if(key.startsWith("log:"))continue;
+   if(key.startsWith("integer-line:")){
+     if(!verification&&/整数解を(?:すべて|全て)/.test(prompt))out.set(key,formula);
+     continue;
+   }
    if(key.startsWith("external-slopes:")){
      if(!verification&&/接線を/.test(prompt))out.set(key,formula);
      continue;

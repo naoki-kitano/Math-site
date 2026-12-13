@@ -125,7 +125,9 @@ test('chapter sections retain critical variants and choices do not name the meth
  const counts=topics.find(t=>t.lesson.slug==='m1-equation-graph').exercises.filter(e=>e.family==='intercept-count');
  for(const e of counts){const working=e.steps.map(s=>s.text).join('\n');assert.match(working,/D=/,e.id);assert.match(working,/異なる実数解/,e.id);assert.match(working,/横座標/,e.id);assert.match(working,/縦座標/,e.id);}
  const formulas=topics.find(t=>t.lesson.slug==='m1-quadratic-formula').exercises;
- assert.equal(formulas.find(e=>e.id.endsWith('quadratic-formula-7-v1')).answer,'$x=1\\pm\\sqrt{2}$。');
+ const negative=formulas.find(e=>e.id.endsWith('quadratic-formula-7-v1'));
+ assert.ok(negative.prompt.includes('$-x^2+4x+3=0$'));
+ assert.equal(negative.answer,'$x=2\\pm\\sqrt{7}$。');
  assert.equal(formulas.find(e=>e.id.endsWith('quadratic-formula-8-v1')).answer,'$x=\\frac{1\\pm\\sqrt{3}}{2}$。');
 });
 test('new figures keep finite geometry and explicitly distinguish discrete and interval inputs',()=>{

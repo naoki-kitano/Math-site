@@ -96,7 +96,7 @@ function sideFromAngle(t:SideTask):Worked{
 }
 const sideTasks:SideTask[]=[
  {a:30,known:"8",which:"hyp-to-opp",answer:"4"},{a:60,known:"10",which:"hyp-to-adj",answer:"5"},
- {a:45,known:"6",which:"adj-to-opp",answer:"6"},{a:30,known:"3",which:"opp-to-hyp",answer:"6"},
+ {a:45,known:"6",which:"adj-to-opp",answer:"6"},{a:30,known:"9",which:"opp-to-hyp",answer:"18"},
  {a:60,known:"4",which:"hyp-to-opp",answer:m`2\sqrt3`},{a:30,known:"6",which:"hyp-to-adj",answer:m`3\sqrt3`},
  {a:60,known:"2",which:"adj-to-opp",answer:m`2\sqrt3`},{a:45,known:"4",which:"opp-to-hyp",answer:m`4\sqrt2`},
 ];
@@ -116,7 +116,7 @@ addPair(sidesAndAngles,"trig-approximation","三角比表と近似値","角度�
 ],true);
 splitTrigOperation(sidesAndAngles,"side-from-angle",[
  {id:"side-from-angle-numerator",title:"分子の未知数を求める",why:m`向かい・隣・斜辺のうち使う二辺を選びます。未知数が分子なら、分母の長さを両辺に掛けます。`,keys:[1,2,3,5,6,7]},
- {id:"side-from-angle-denominator",title:"分母の未知数を求める",why:m`未知の斜辺は分母に入ります。長さ $x>0$ を両辺に掛けてから、正の正弦の値で割ります。`,keys:[4,8]},
+ {id:"side-from-angle-denominator",title:"分母の未知数を求める",why:m`未知の斜辺は分母に入ります。長さ $x>0$ を両辺に掛けてから、用いた三角比の正の値で割ります。`,keys:[4,8]},
 ]);
 trigMeaning.lesson.warmupIds=["m1-trig-meaning-reduce-ratio-1-v1"];
 sidesAndAngles.lesson.warmupIds=["m1-trig-sides-angles-solve-ratio-1-v1"];

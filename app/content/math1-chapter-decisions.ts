@@ -155,7 +155,25 @@ function irrationalRoot():Decision {
   };
 }
 
-const chapterVariants:Readonly<Record<string,Decision>>={
+export const chapterVariants:Readonly<Record<string,Decision>>={
+  "m1-quadratic-inequality-graph-sign":ask(
+    m`$y=x^2+2x-8$ で、$x=2$ の点は $x$ 軸より上・下・軸上のどれですか。`,
+    m`$x=2$ を代入して、高さの符号を調べます。`,
+    m`$y=2^2+2\cdot2-8=0$。`,
+    m`高さが $0$ なので、点 $(2,0)$ は $x$ 軸上です。`,
+  ),
+  "m1-quadratic-inequality-boundaries-no-intersection-sign":ask(
+    m`$(x+3)^2+4<0$ を解きなさい。`,
+    "平方の部分の最小値はいくつですか。",
+    m`実数の平方は $0$ 以上なので、$(x+3)^2+4\ge4$。`,
+    m`$0$ より小さくなることはなく、解はありません。`,
+  ),
+  "m1-trig-sides-angles-side-from-angle-numerator":ask(
+    m`直角三角形で、斜辺の長さは $16$ です。$30^\circ$ の角の向かいの辺の長さ $x$ を求めなさい。`,
+    "向かいの辺と斜辺を比べる三角比を選びます。",
+    m`向かいの辺を斜辺で割ると、$\dfrac{x}{16}=\sin30^\circ=\dfrac12$。`,
+    m`両辺に斜辺の長さを掛けて、$x=16\times\dfrac12=8$。`,
+  ),
   "m1-distributive-expansion-three":ask(
     m`$(x-2)(x^2+3x-1)$ を展開しなさい。`,
     m`後ろの三項に $x$ を掛けた式と $-2$ を掛けた式を作ります。`,

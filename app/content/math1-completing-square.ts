@@ -14,7 +14,7 @@ export function complete(a:number,b:number,c:number):Worked{
 }
 const expand=(t:number):Worked=>w(m`$(x${signed(t)})^2$ を展開しなさい。`,m`$${poly(1,2*t,t*t)}$。`,"同じ括弧を二つ掛け、中間項も計算します。",m`$(x${signed(t)})(x${signed(t)})=x^2${signed(t)}x${signed(t)}x+${num(t*t)}=${poly(1,2*t,t*t)}$。`);
 const fraction=(a:number,b:number):Worked=>w(m`$${num(a)}+(${num(b)})$ を計算しなさい。`,m`$${num(a+b)}$。`,"分母をそろえてから、分子を足します。",m`$${num(a)}=\frac{${a*4}}4$、$${num(b)}=\frac{${b*4}}4$。和は $\frac{${a*4+b*4}}4=${num(a+b)}$。`);
-const expandPrep:Skill={id:"expand-square",title:"平方の中間項を確認",why:"平方の公式には、二つの積を合わせた中間項があります。",sample:expand(2),items:[expand(3),expand(-2),expand(-1)]};
+const expandPrep:Skill={id:"expand-square",title:"平方の中間項を確認",why:"平方の公式には、二つの積を合わせた中間項があります。",sample:expand(2),items:[expand(3),expand(-5),expand(-1)]};
 const fractionPrep:Skill={id:"fraction-sum",title:"分数の補正を計算",why:"平方完成で生じた分数も、分母をそろえて計算します。",sample:fraction(0.25,0.5),items:[fraction(0.5,0.25),fraction(1,-2.25),fraction(2,-0.25)]};
 const readVertex=(a:number,h:number,k:number):Worked=>w(m`$y=${vertexForm(a,h,k)}$ の頂点と軸を答えなさい。`,m`頂点は $(${num(h)},${num(k)})$、軸は $x=${num(h)}$。`,"平方の括弧がゼロになる入力を求め、そのとき残る高さを読みます。",m`$x=${num(h)}$ のとき平方の部分はゼロで $y=${num(k)}$。$a\ne0$ のとき $y=a(x-h)^2+k$ の頂点は $(h,k)$ です。`);
 export const squareBasic=topic("m1-completing-square","平方完成の基本","一次の係数を半分にすると、なぜ平方が作れるのだろう？",[
@@ -32,7 +32,7 @@ addPair(squareBasic,"completion-check","増えた定数を補正する","等し�
  w(m`$x^2-6x+2=(x-3)^2+2$ という変形を直し、理由を答えなさい。`,m`正しくは $(x-3)^2-7$。平方で増えた $9$ を引きます。`,"平方には正の九が含まれます。",m`$(x-3)^2=x^2-6x+9$。$2-9=-7$ と補正します。`),
 ]);
 function factor(a:number,b:number):Worked{return w(m`$${poly(a,b,0)}$ から係数 $${a}$ をくくりなさい。`,m`$${a}(x^2${signed(b/a)}x)$。`,"それぞれの項を、くくる係数で割ります。",m`$${a}\cdot x^2=${a}x^2$、$${a}\cdot(${num(b/a)}x)=${b}x$ と戻ることを確かめます。`);}
-const factorPrep:Skill={id:"factor-leading",title:"二次と一次の項から係数をくくる",why:"括弧の中のすべての項を同じ係数で割ります。",sample:factor(2,8),items:[factor(3,6),factor(-1,4),factor(-2,8)]};
+const factorPrep:Skill={id:"factor-leading",title:"二次と一次の項から係数をくくる",why:"括弧の中のすべての項を同じ係数で割ります。",sample:factor(2,8),items:[factor(3,6),factor(-1,8),factor(-2,8)]};
 export const squareLeading=topic("m1-completing-square-coefficient","係数をくくる平方完成","括弧の中で増えた数は、式全体ではいくつ分だろう？",[
  m`$ax^2+bx+c$（$a\ne0$）では、まず二次と一次の項から $a$ をくくります。定数項は外に残すと、補正をまとめやすくなります。`,
  m`$2x^2+8x+1=2(x^2+4x)+1=2\{(x+2)^2-4\}+1=2(x+2)^2-7$。括弧の中で引いた $4$ にも $2$ が掛かるので、補正は $-8$ です。`,
@@ -51,5 +51,5 @@ squareLeading.lesson.prerequisites=[{slug:"m1-completing-square",label:"平方�
 export const completingSquareTopics=[squareBasic,squareLeading];
 for(const [bank,family,key]of [[squareBasic,"fraction-sum","fraction-sum-2"],[squareLeading,"factor-leading","factor-leading-2"]] as const){
  const e=bank.exercises.find(e=>e.id===`${bank.lesson.slug}-${key}-v1`)!;
- (bank.lesson.supplements.find(s=>s.id===family)!.additionalExamples??=[]).push({title:e.prompt,text:[e.steps[0].text,e.answer].join("\n")});
+ (bank.lesson.supplements.find(s=>s.id===family)!.additionalExamples??=[]).push({title:e.prompt,text:[...e.steps.map(step=>step.text),e.answer].join("\n")});
 }

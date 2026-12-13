@@ -90,7 +90,7 @@ const similarAreas=questionSet(
  [smallerArea(3,6),similar(8,true)],
 );
 const inscribedAngles=questionSet(
- circle(20),circle(1),[circle(2),circle(4),arcEnds(80,"left"),circle(6)],[arcEnds(96,"right"),circle(8)],
+ circle(20),circle(1),[circle(2),circle(4),arcEnds(104,"left"),circle(6)],[arcEnds(96,"right"),circle(8)],
 );
 const triangleAreas=questionSet(
  measure(3),measure(1),[measure(2),measure(4),chooseHeight(7,3,5),measure(6)],[chooseHeight(10,4,5),measure(8)],

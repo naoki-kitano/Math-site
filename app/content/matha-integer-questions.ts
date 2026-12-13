@@ -99,15 +99,23 @@ export function squareClassification(d:number):Q{
 ]);
 }
 export function oddSquare(k:number):Q{
- const evenPair=k===7,productForm=![1,3,5,7].includes(k);
- const prompt=k===1?m`奇数の平方を $8$ で割った余りが $1$ であることを説明しなさい。`:k===3?m`奇数の平方から $1$ を引くと $8$ の倍数になることを説明しなさい。`:k===5?m`奇数 $n$ について $n^2=8v+1$ となる整数 $v$ があることを説明しなさい。`:evenPair?"連続する二つの偶数の積が、八の倍数になることを説明しなさい。":m`奇数 $n$ に対して $(n-1)(n+1)$ が $8$ の倍数になることを説明しなさい。`;
+ if(k===5){
+  const prompt=m`奇数 $n$ について $\dfrac{n^2-1}{4}$ は偶数ですか、奇数ですか。理由も説明しなさい。`;
+  const answer=m`$n=2u+1$（$u$ は整数）とすると $\dfrac{n^2-1}{4}=u(u+1)$。連続する二整数の一方は偶数なので、積も偶数です。`;
+  return paced(q(prompt,answer,m`奇数を $2u+1$ と表し、分子から $4$ をくくります。`,""),[
+   {title:"奇数を表す",text:m`整数 $u$ を使って $n=2u+1$ とします。`,tex:m`n^2-1=4u^2+4u=4u(u+1)`},
+   {title:"連続する二整数の積",text:m`$u$ と $u+1$ の一方は偶数です。したがって、この商も必ず偶数です。`,tex:m`\dfrac{n^2-1}{4}=u(u+1)`}
+  ]);
+ }
+ const evenPair=k===7,productForm=![1,3,7].includes(k);
+ const prompt=k===1?m`奇数の平方を $8$ で割った余りが $1$ であることを説明しなさい。`:k===3?m`奇数の平方から $1$ を引くと $8$ の倍数になることを説明しなさい。`:evenPair?"連続する二つの偶数の積が、八の倍数になることを説明しなさい。":m`奇数 $n$ に対して $(n-1)(n+1)$ が $8$ の倍数になることを説明しなさい。`;
  const target=evenPair?m`(2u)(2u+2)`:productForm?m`(n-1)(n+1)`:m`n^2-1`;
  const conclusion=evenPair||productForm||k===3?m`${target}=8v`:m`n^2=8v+1`;
- const answer=k===1?m`余りは $1$ です。$n^2=8v+1$（$v$ は整数）と表せるからです。`:k===5?m`$n=2u+1$ とすると、$u(u+1)=2v$ となる整数 $v$ があり、$n^2=8v+1$ です。`:m`$${conclusion}$（$u,v$ は整数）と表せるので、$8$ の倍数です。`;
+ const answer=k===1?m`余りは $1$ です。$n^2=8v+1$（$v$ は整数）と表せるからです。`:m`$${conclusion}$（$u,v$ は整数）と表せるので、$8$ の倍数です。`;
  const steps:Step[]=[
   {title:evenPair?"連続する偶数を表す":productForm?"奇数の前後を偶数で表す":"奇数の平方から1を引く",text:evenPair?m`整数 $u$ を使い、二つの偶数を $2u,2u+2$ とします。`:productForm?m`$n=2u+1$（$u$ は整数）とすると、$n-1=2u$、$n+1=2u+2$ です。`:m`整数 $u$ を使い、奇数を $n=2u+1$ とします。`,tex:m`${target}=4u(u+1)`},
   {title:"連続する整数の積を使う",text:m`$u,u+1$ の一方は偶数なので、整数 $v$ を使って $u(u+1)=2v$ と書けます。`,tex:m`4u(u+1)=4\times2v=8v`},
-  {title:k===1?"余りを読む":k===5?"求める整数が見つかる":"8の倍数になる",text:k===1?m`$v$ は整数で、$0\leqq1<8$。したがって余りは $1$ です。`:k===5?m`$v=\frac{u(u+1)}{2}$ は整数なので、求める整数 $v$ が存在します。`:"整数 $v$ の $8$ 倍なので、求める式は $8$ の倍数です。",tex:conclusion}
+  {title:k===1?"余りを読む":"8の倍数になる",text:k===1?m`$v$ は整数で、$0\leqq1<8$。したがって余りは $1$ です。`:"整数 $v$ の $8$ 倍なので、求める式は $8$ の倍数です。",tex:conclusion}
  ];
  return paced(q(prompt,answer,evenPair?m`連続する二つの偶数を $2u,2u+2$（$u$ は整数）と置いて掛けます。`:m`奇数を $2u+1$（$u$ は整数）と置きます。連続する整数 $u,u+1$ の積が偶数であることを使います。`,""),steps);
 }
@@ -155,7 +163,7 @@ export function integerSolutions(a:number,b:number,c:number,no=false):Q{
  const xDiff=poly([[1,"x"],[-x0,""]]),yDiff=poly([[1,"y"],[-y0,""]]);
  return paced(base,[
  ...(d>1?[{title:"共通因数で割る",text:m`両辺を $${d}$ で割ると、係数が互いに素になります。`,tex:m`${A}x+${B}y=${C}`}]:[]),
- {title:"一組の解を見つける",text:m`$x=${x0}$ とすると $y=${y0}$。この一組を、ほかの解を表す基準にします。`,tex:m`${A}\times${x0}+${B}\times(${y0})=${C}`},
+ {title:"一組の解を見つける",text:m`$${C}-${A}x$ が $${B}$ の倍数になるように、$x$ を $0$ から順に試します。$x=${x0}$ のとき $y=${y0}$ です。`,tex:m`${C}-${A}\times${x0}=${B}\times(${y0})`},
  {title:"同じ右辺の式を引く",text:"任意の解の式から、今見つけた一組の式を引くと、右辺が $0$ になります。",tex:m`${A}(${xDiff})=-${B}(${yDiff})`},
  {title:"差を整数の倍数で表す",text:m`$${A}$ と $${B}$ は互いに素なので、$${xDiff}$ は $${B}$ の倍数です。整数 $t$ を使って表し、もう一方の差も求めます。`,tex:m`\begin{aligned}${xDiff}&=${B}t\\ ${yDiff}&=-${A}t\end{aligned}`},
  {title:"すべての整数解",text:"どの解もこの形になり、逆にどの整数 $t$ を代入しても元の式が成り立ちます。",tex:m`\begin{aligned}x&=${x0}+${B}t\\ y&=${y0}-${A}t\end{aligned}\qquad(t\in\mathbb Z)`}

@@ -30,7 +30,7 @@ export const factorEquation=topic("m1-quadratic-factor-equation","因数分解�
  m`$x^2=9$ の解は $x=\pm3$。記号 $\sqrt9$ 自体は正の平方根 $3$ ですが、方程式の解は負の平方根も含みます。`,
  m`$x^2=3x$ で両辺を $x$ で割ると $x=0$ の可能性を失います。$x(x-3)=0$ と整理して $x=0,3$ を求めます。ゼロかもしれない式では、そのまま割りません。`,
 ],"ゼロの積か平方の形に直し、すべての実数解を残します。",[
- {id:"factor-equation",title:"ゼロの積へ直す",why:"右辺をゼロにして積の形にすると、二つの一次方程式へ分けられます。",sample:factorSolve(2,-3),items:[factorSolve(1,4),factorSolve(-2,3),factorSolve(0,3),factorSolve(-1,-4),factorSolve(1,3,2),factorSolve(2,2),factorSolve(-3,1),factorSolve(0,-2)]},
+ {id:"factor-equation",title:"ゼロの積へ直す",why:"右辺をゼロにして積の形にすると、二つの一次方程式へ分けられます。",sample:factorSolve(2,-3),items:[factorSolve(1,4),factorSolve(-2,3),factorSolve(0,7),factorSolve(-1,-4),factorSolve(1,3,2),factorSolve(2,2),factorSolve(-3,1),factorSolve(0,-2)]},
  {id:"square-equation",title:"平方根の正負を残す",why:"中身の二乗が正の数なら、中身は正負二つの平方根です。",sample:squareSolve(0,9),items:[squareSolve(1,4),squareSolve(-2,9),squareSolve(0,5),squareSolve(2,3),squareSolve(-1,16),squareSolve(0,7)]},
 ],[zeroPrep,squarePrep]);
 addPair(factorEquation,"square-zero","平方がゼロの解","正負に書いてもゼロは同じ数です。中身がゼロになる一つの値を求めます。",[squareSolve(3,0),squareSolve(-2,0)]);
@@ -67,7 +67,7 @@ export const formulaEquation=topic("m1-quadratic-formula","解の公式と実数
  m`$D=b^2-4ac\ge0$ のとき、両辺を $4a^2$ 倍して $(2ax+b)^2=D$。よって $2ax+b=\pm\sqrt D$、$x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$ が解の公式です。$a$ が負でも使えます。`,
  m`$D>0$ なら異なる実数解が二つ、$D=0$ なら一つ（重解）、$D<0$ なら実数解はありません。`,
 ],"係数を符号ごと代入し、根号の中の値から実数解の個数を調べます。",[
- {id:"quadratic-formula",title:"符号を保って公式へ代入する",why:m`公式の分子にある $-b$ は、一次の係数 $b$ の符号を反転したものです。根号の項と分けて計算します。`,sample:formula(1,-2,-1),repairExample:formula(1,-6,2),items:[formula(1,2,-1),formula(2,-2,-5),formula(1,-1,-1),formula(3,2,-2),formula(2,1,-2),formula(1,4,1),formula(-1,2,1),formula(-2,2,1)]},
+ {id:"quadratic-formula",title:"符号を保って公式へ代入する",why:m`公式の分子にある $-b$ は、一次の係数 $b$ の符号を反転したものです。根号の項と分けて計算します。`,sample:formula(1,-2,-1),repairExample:formula(1,-6,2),items:[formula(1,2,-1),formula(2,-2,-5),formula(1,-1,-1),formula(3,2,-2),formula(2,1,-2),formula(1,4,1),formula(-1,4,3),formula(-2,2,1)]},
  {id:"discriminant-count",title:"判別式の符号で個数を決める",why:"平方に等しい数が正・ゼロ・負のどれかを調べます。",sample:countRoots(1,-4,4),items:[countRoots(1,2,-1),countRoots(1,2,1),countRoots(1,0,2),countRoots(-1,2,-1),countRoots(2,1,-1),countRoots(2,0,3)]},
 ],[squarePrep,substitutionPrep]);
 addPair(formulaEquation,"formula-no-real","公式と実数の範囲","根号内が負なら実数の平方根がなく、実数解はありません。",[formula(1,2,3),formula(2,2,2)]);

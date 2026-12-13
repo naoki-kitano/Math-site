@@ -1,5 +1,5 @@
 import {loadContent as loadDecisions} from "../scripts/content-module.mjs";
-const {mathOneDecisions: decisions}=await loadDecisions("math1-chapter-decisions");
+const {mathOneDecisions: decisions,chapterVariants}=await loadDecisions("math1-chapter-decisions");
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -58,7 +58,13 @@ test('chapter check explicitly retains all families and all selected variants',(
    const source=es.find(e=>e.id===id);
    const familyItems=exercises.filter(e=>e.lesson===check.slug&&e.family===c.checkFamily&&['practice','review'].includes(e.stage));
    const item=familyItems[c.sourceIds.indexOf(id)];
-   assert.equal(item.prompt,decisions[c.checkFamily]&&item===familyItems.find(e=>e.stage==='practice')?decisions[c.checkFamily].prompt:source.prompt,id);
+   const first=(decisions[c.checkFamily]??chapterVariants[c.checkFamily])&&item===familyItems.find(e=>e.stage==='practice');
+   if(first){
+    const transfer=decisions[c.checkFamily]??chapterVariants[c.checkFamily];
+    assert.equal(item.prompt,transfer.prompt,id);
+    assert.equal(item.answer,transfer.answer,id);
+    assert.notEqual(item.prompt,source.prompt,id);
+   }else assert.equal(item.prompt,source.prompt,id);
   }
  }
 });
