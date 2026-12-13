@@ -4,10 +4,11 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
  'trig-radians':{
   title:'弧の長さで角を測る',goal:'弧の長さを半径と比べると、円の大きさによらず角を測れます。',check:'',
   steps:[
-   {label:'半径一本分の弧',text:m`青緑の弧の長さが半径 $r$ と同じとき、中心角を $1$ ラジアンといいます。`,formulas:[],diagram:{kind:'m2-trig-radian',stage:0,animated:true}},
-   {label:'半径を倍にする',text:m`同じ角のまま半径を $2r$ にすると、弧も $2r$。角を表す「弧の長さ÷半径」は $1$ のままです。`,formulas:[],diagram:{kind:'m2-trig-radian',stage:1,animated:true}},
-   {label:'一周の三分の一',text:m`一周の角は、円周を半径で割った $2\pi$ ラジアン。$120^\circ$ は一周の三分の一です。`,formulas:[m`120^\circ=\tfrac{2\pi}{3}\,\mathrm{rad}`],diagram:{kind:'m2-trig-radian',stage:2}},
-   {label:'扇形の面積',text:m`半径 $3\,\mathrm{cm}$ の円で、色を塗った扇形の面積も円全体の三分の一です。`,formulas:[m`S=\frac13\cdot\pi\cdot3^2=3\pi\,\mathrm{cm}^2`],diagram:{kind:'m2-trig-radian',stage:2}}
+   {label:'半径一本分の弧',text:m`半径と同じ長さの線を、長さを変えずに円周に沿わせます。この弧に対する中心角が $1$ ラジアンです。`,formulas:[],diagram:{kind:'m2-trig-radian',stage:0,animated:true}},
+   {label:'半径を倍にする',text:m`角を保って半径を $2$ 倍にすると、弧も $2$ 倍。弧の長さ $\ell$ を半径 $r$ で割れば、円の大きさによらず角を表せます。`,formulas:[m`\theta=\dfrac{\ell}{r}\quad\Longleftrightarrow\quad\ell=r\theta`],diagram:{kind:'m2-trig-radian',stage:1,animated:true}},
+   {label:'一周を基準にする',text:m`一周は $2\pi r\div r=2\pi$ ラジアンです。$120^\circ$ は一周の三分の一なので、ラジアンでも $2\pi$ の三分の一です。`,formulas:[m`120^\circ=\dfrac{2\pi}{3}\,\mathrm{rad}`],diagram:{kind:'m2-trig-radian',stage:2,animated:true}},
+   {label:'扇形の面積',text:m`半径 $3\,\mathrm{cm}$、中心角 $120^\circ$ なら、弧も面積も全体の三分の一。角が $\theta$ ラジアンならその割合は $\frac{\theta}{2\pi}$ です。`,formulas:[m`S=\dfrac{\theta}{2\pi}\cdot\pi r^2=\dfrac12r^2\theta`],diagram:{kind:'m2-trig-radian',stage:3,animated:true}},
+   {label:'回転と向き',text:m`右向きから反時計回りを正、時計回りを負とします。$-90^\circ$ と $270^\circ$ は一周分違っても同じ向きです。`,formulas:[m`-90^\circ+360^\circ=270^\circ`],diagram:{kind:'m2-trig-radian',stage:4,animated:true}}
   ]
  },
  'trig-identities':{

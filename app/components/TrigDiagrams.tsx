@@ -7,12 +7,6 @@ const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,nu
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
 const figures:Record<string,Diagram[]>={
- "trig-radians":[
-  {title:"半周を基準に角を直す",description:"$150^\\circ$ は $180^\\circ$ の $\\frac{5}{6}$ 倍なので、弧も半円の $\\frac{5}{6}$ です。",...unit,
-   arcs:[{x:0,y:0,r:1,from:0,to:5*pi/6,label:"$150^\\circ=\\frac{5\\pi}{6}\\,\\mathrm{rad}$",width:5}],segments:[{from:[0,0],to:[1,0]},{from:[0,0],to:[-Math.sqrt(3)/2,.5]}],points:[circlePoint(5*pi/6,"終辺と単位円の交点")]},
-  {title:"円の三分の一の扇形",description:"中心角 $120^\\circ$ は一周の三分の一。弧長も面積も、円全体の三分の一です。",xRange:[-4,4],yRange:[-4,4],
-   circles:[{x:0,y:0,r:3,label:"半径 $3\\,\\mathrm{cm}$ の円"}],arcs:[{x:0,y:0,r:3,from:0,to:2*pi/3,label:"弧長 $2\\pi\\,\\mathrm{cm}$",width:5}],segments:[{from:[0,0],to:[3,0]},{from:[0,0],to:[-1.5,3*Math.sqrt(3)/2],label:"二本の半径と弧で囲む面積は $3\\pi\\,\\mathrm{cm}^2$"}]}
- ],
  "trig-unit-circle":[
   {title:"横が余弦、縦が正弦",description:"横は負、縦は正です。正接は縦を横で割るので負になります。",...unit,
    points:[{x:-.6,y:.8,symbol:"P",labelOffset:[-17,-17],label:"$P(-\\frac{3}{5},\\frac{4}{5})$"}],segments:[{from:[0,0],to:[-.6,.8],label:"半径 $1$"},{from:[0,0],to:[-.6,0],label:"$\\cos \\theta=-\\frac{3}{5}$"},{from:[-.6,0],to:[-.6,.8],dashed:true,label:"$\\sin \\theta=\\frac{4}{5}$"}]},

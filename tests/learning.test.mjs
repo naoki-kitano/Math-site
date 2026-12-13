@@ -756,7 +756,14 @@ test('chapter three review fixes keep circle equations and verification conditio
 test('trigonometry diagrams cover examples with strict math and correctly placed unit-circle points',async()=>{
   const require=createRequire(import.meta.url);
   const {trigFigures}=await import(displayModule(new URL('../app/components/TrigDiagrams.tsx',import.meta.url)));
-  for(const l of lessons.filter(l=>l.chapter==='三角関数'))assert.equal(trigFigures[l.slug]?.length,l.examples.length,l.slug);
+  for(const l of lessons.filter(l=>l.chapter==='三角関数')){
+    const saved=trigFigures[l.slug]??[];
+    assert.ok(saved.length<=l.examples.length,l.slug);
+    for(const [i,example] of l.examples.entries()){
+      const drawn=example.steps.filter(s=>s.drawing);
+      assert.equal(Number(!!saved[i])+drawn.length,1,l.slug+" "+(i+1));
+    }
+  }
   const walk=value=>{
     if(typeof value==='string'){
       const expressions=[...value.matchAll(/\$([^$]+)\$/g)];

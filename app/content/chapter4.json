@@ -8,46 +8,28 @@
       "basicsTitle": "半周を基準に、度とラジアンを直す",
       "introduction": [
         "角は正の横軸からの回転で考え、反時計回りを正、時計回りを負とします。一周を超えた角も使います。$390^\\circ$ と $30^\\circ$ は同じ向きですが、回転量は異なります。",
-        "半径と同じ長さの弧に対する中心角が $1\\,\\mathrm{rad}$ です。半径 $r$、弧の長さ $l$ なら角は $\\frac{l}{r}$ ラジアン。一周では $l=2\\pi r$ なので $360^\\circ=2\\pi\\,\\mathrm{rad}$ です。",
+        "半径と同じ長さの弧に対する中心角が $1\\,\\mathrm{rad}$ です。半径 $r$、弧の長さ $\\ell$ なら角は $\\frac{\\ell}{r}$ ラジアン。一周では $\\ell=2\\pi r$ なので $360^\\circ=2\\pi\\,\\mathrm{rad}$ です。",
         "ラジアンでは単位記号を省くことがあります。この章では度には必ず $^\\circ$ を付け、それ以外の角はラジアンです。扇形の弧長と面積では中心角をラジアンに直します。"
       ],
-      "rule": "度からラジアンへは $\\frac{\\pi}{180}$ 倍、ラジアンから度へは $\\frac{180}{\\pi}$ 倍。扇形では $r>0$、$0<\\theta\\le2\\pi$ として $l=r\\theta$、$S=\\frac12r^2\\theta$。面積式は円全体に対する割合 $\\frac{\\theta}{2\\pi}$ から得られます。",
+      "rule": "度からラジアンへは $\\frac{\\pi}{180}$ 倍、ラジアンから度へは $\\frac{180}{\\pi}$ 倍。扇形では $r>0$、$0<\\theta\\le2\\pi$ として $\\ell=r\\theta$、$S=\\frac12r^2\\theta$。面積式は円全体に対する割合 $\\frac{\\theta}{2\\pi}$ から得られます。",
       "examples": [
         {
-          "title": "度からラジアンへ直す",
-          "prompt": "$150^\\circ$ をラジアンで表しなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "半周 $180^\\circ$ が $\\pi$ ラジアンなので、度数に $\\frac{\\pi}{180}$ を掛けます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$150\\cdot\\frac\\pi{180}=\\frac{5\\pi}6$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\frac{5\\pi}6\\,\\mathrm{rad}$。 半周より小さい値になっています。"
-            }
-          ]
+          "title": "半回転を基準にする",
+          "angle": {
+            "kind": "turn",
+            "degrees": 150,
+            "ask": "radians"
+          }
         },
         {
-          "title": "弧と面積を求める",
-          "prompt": "半径 $3\\,\\mathrm{cm}$、中心角 $120^\\circ$ の扇形の弧の長さと面積を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "弧長・面積の公式に入れる前に中心角をラジアンに直します。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$120^\\circ=\\frac{2\\pi}3\\,\\mathrm{rad}$。$l=3\\cdot\\frac{2\\pi}3=2\\pi$、$S=\\frac12\\cdot9\\cdot\\frac{2\\pi}3=3\\pi$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "弧長 $2\\pi\\,\\mathrm{cm}$、面積 $3\\pi\\,\\mathrm{cm}^2$。 円周・円の面積のそれぞれ三分の一です。"
-            }
-          ]
+          "title": "弧と面積に共通する割合",
+          "angle": {
+            "kind": "sector",
+            "radius": 5,
+            "given": "degrees",
+            "ask": "both",
+            "degrees": 72
+          }
         }
       ],
       "supplements": [
@@ -62,10 +44,10 @@
         {
           "id": "sector",
           "title": "弧長と面積を区別する",
-          "text": "中心角を固定すると、弧の長さは半径に、面積は半径の二乗に比例します。半径 $6\\,\\mathrm{cm}$、中心角 $1$ ラジアンなら、弧の長さは $6\\,\\mathrm{cm}$、面積は $18\\,\\mathrm{cm}^2$ です。",
-          "tex": "l=r\\theta,\\qquad S=\\frac12r^2\\theta",
-          "check": "半径 $4\\,\\mathrm{cm}$、中心角 $\\frac{1}{2}$ ラジアンの弧長は？",
-          "answer": "弧の長さは半径と中心角の弧度の積なので、$4\\cdot\\frac12=2\\,\\mathrm{cm}$ です。"
+          "text": "中心角 $\\theta$ をラジアンで表します。弧は円周の $\\frac{\\theta}{2\\pi}$ 倍で、面積も円全体の同じ割合です。",
+          "tex": "\\ell=r\\theta,\\qquad S=\\frac12r^2\\theta",
+          "check": "半径 $3\\,\\mathrm{cm}$、中心角 $45^\\circ$ の扇形は、円全体の何倍ですか。弧の長さと面積は？",
+          "answer": "$45\\div360=\\frac18$ なので、弧の長さは $6\\pi\\div8=\\frac{3\\pi}{4}\\,\\mathrm{cm}$、面積は $9\\pi\\div8=\\frac{9\\pi}{8}\\,\\mathrm{cm}^2$ です。"
         }
       ]
     },
@@ -842,10 +824,10 @@
         {
           "id": "check-sector",
           "title": "弧長と面積を区別する",
-          "text": "中心角を固定すると、弧の長さは半径に、面積は半径の二乗に比例します。半径 $6\\,\\mathrm{cm}$、中心角 $1$ ラジアンなら、弧の長さは $6\\,\\mathrm{cm}$、面積は $18\\,\\mathrm{cm}^2$ です。",
-          "tex": "l=r\\theta,\\qquad S=\\frac12r^2\\theta",
-          "check": "半径 $4\\,\\mathrm{cm}$、中心角 $\\frac{1}{2}$ ラジアンの弧長は？",
-          "answer": "弧の長さは半径と中心角の弧度の積なので、$4\\cdot\\frac12=2\\,\\mathrm{cm}$ です。"
+          "text": "中心角 $\\theta$ をラジアンで表します。弧は円周の $\\frac{\\theta}{2\\pi}$ 倍で、面積も円全体の同じ割合です。",
+          "tex": "\\ell=r\\theta,\\qquad S=\\frac12r^2\\theta",
+          "check": "半径 $3\\,\\mathrm{cm}$、中心角 $45^\\circ$ の扇形は、円全体の何倍ですか。弧の長さと面積は？",
+          "answer": "$45\\div360=\\frac18$ なので、弧の長さは $6\\pi\\div8=\\frac{3\\pi}{4}\\,\\mathrm{cm}$、面積は $9\\pi\\div8=\\frac{9\\pi}{8}\\,\\mathrm{cm}^2$ です。"
         },
         {
           "id": "check-coordinate",
@@ -941,317 +923,156 @@
   "exercises": [
     {
       "family": "conversion",
-      "prompt": "$180^\\circ$ をラジアンで表しなさい。",
-      "answer": "$\\pi\\,\\mathrm{rad}$。",
-      "hints": [
-        "一周の半分です。",
-        "$2\\pi\\div2=\\pi$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "一周 $360^\\circ$ が $2\\pi$ ラジアンなので、半周 $180^\\circ$ は $\\pi$ ラジアンです。"
-        }
-      ],
       "id": "trig-radians-ready-half-turn-v1",
       "lesson": "trig-radians",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "conversion"
+      "repair": "conversion",
+      "angle": {
+        "kind": "turn",
+        "degrees": 180,
+        "ask": "radians"
+      }
     },
     {
       "family": "sector",
-      "prompt": "半径 $2\\,\\mathrm{cm}$、中心角 $1$ ラジアンの扇形の弧長を求めなさい。",
-      "answer": "$2\\,\\mathrm{cm}$。",
-      "hints": [
-        "弧長は半径とラジアン角の積です。",
-        "$l=2\\cdot1=2$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "弧長は $l=r\\theta$。中心角はラジアンなので、$l=2\\cdot1=2\\,\\mathrm{cm}$ です。"
-        }
-      ],
       "id": "trig-radians-ready-arc-v1",
       "lesson": "trig-radians",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "sector"
+      "repair": "sector",
+      "angle": {
+        "kind": "sector",
+        "radius": 2,
+        "given": "unit",
+        "ask": "arc"
+      }
     },
     {
       "family": "conversion",
-      "prompt": "$60^\\circ$ をラジアンに直しなさい。$180^\\circ$ の何倍か考えましょう。",
-      "answer": "$\\frac{\\pi}{3}\\,\\mathrm{rad}$。",
-      "hints": [
-        "$\\frac{60}{180}$ 倍です。",
-        "$\\frac{60\\cdot\\pi}{180}=\\frac{\\pi}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\frac{60}{180}$ 倍です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{60\\cdot\\pi}{180}=\\frac{\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{3}\\,\\mathrm{rad}$。"
-        }
-      ],
       "id": "trig-radians-guided-degree-v1",
       "lesson": "trig-radians",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "conversion"
+      "repair": "conversion",
+      "angle": {
+        "kind": "turn",
+        "degrees": 60,
+        "ask": "radians"
+      }
     },
     {
       "family": "sector",
-      "prompt": "半径 $2\\,\\mathrm{cm}$、中心角 $\\frac{\\pi}{2}$ の扇形の面積を求めなさい。円の何分の一かも確かめましょう。",
-      "answer": "$\\pi\\,\\mathrm{cm}^2$。",
-      "hints": [
-        "中心角は一周の四分の一です。",
-        "$S=\\frac12\\cdot2^2\\cdot\\frac\\pi2=\\pi$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "中心角は一周の四分の一です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$S=\\frac12\\cdot2^2\\cdot\\frac\\pi2=\\pi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\pi\\,\\mathrm{cm}^2$。"
-        }
-      ],
       "id": "trig-radians-guided-area-v1",
       "lesson": "trig-radians",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "sector"
+      "repair": "sector",
+      "angle": {
+        "kind": "sector",
+        "radius": 2,
+        "given": "radians",
+        "ask": "area",
+        "degrees": 90
+      }
     },
     {
       "family": "conversion",
-      "prompt": "$225^\\circ$ をラジアンで表しなさい。",
-      "answer": "$\\frac{5\\pi}{4}\\,\\mathrm{rad}$。",
-      "hints": [
-        "度数に $\\frac{\\pi}{180}$ を掛けます。",
-        "$\\frac{225\\pi}{180}=\\frac{5\\pi}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "度数に $\\frac{\\pi}{180}$ を掛けます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{225\\pi}{180}=\\frac{5\\pi}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{5\\pi}{4}\\,\\mathrm{rad}$。"
-        }
-      ],
       "id": "trig-radians-practice-to-radian-v1",
       "lesson": "trig-radians",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "conversion"
+      "repair": "conversion",
+      "angle": {
+        "kind": "turn",
+        "degrees": 225,
+        "ask": "radians"
+      }
     },
     {
       "family": "conversion",
-      "prompt": "$\\frac{7\\pi}{6}$ ラジアンを度で表しなさい。",
-      "answer": "$210^\\circ$。",
-      "hints": [
-        "ラジアン角に $\\frac{180}{\\pi}$ を掛けます。",
-        "$\\frac{7\\pi}6\\cdot\\frac{180}\\pi=210$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "ラジアン角に $\\frac{180}{\\pi}$ を掛けます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{7\\pi}6\\cdot\\frac{180}\\pi=210$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$210^\\circ$。"
-        }
-      ],
       "id": "trig-radians-practice-to-degree-v1",
       "lesson": "trig-radians",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "conversion"
+      "repair": "conversion",
+      "angle": {
+        "kind": "turn",
+        "degrees": 210,
+        "ask": "degrees"
+      }
     },
     {
       "family": "conversion",
-      "prompt": "$-\\frac{\\pi}{3}$ と同じ向きで、$0\\le\\theta<2\\pi$ にある角を求めなさい。",
-      "answer": "$\\theta=\\frac{5\\pi}{3}$。",
-      "hints": [
-        "負の角に一周を加えて範囲に入れます。",
-        "$-\\frac{\\pi}{3}+2\\pi=\\frac{5\\pi}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "負の角に一周を加えて範囲に入れます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$-\\frac{\\pi}{3}+2\\pi=\\frac{5\\pi}{3}$。"
-        }
-      ],
       "id": "trig-radians-practice-negative-v1",
       "lesson": "trig-radians",
       "stage": "practice",
-      "kind": "paper",
       "repair": "conversion",
-      "answerInSteps": true
+      "angle": {
+        "kind": "turn",
+        "degrees": -60,
+        "ask": "wrap"
+      }
     },
     {
       "family": "conversion",
-      "prompt": "$\\frac{13\\pi}{6}$ と同じ向きで、$0\\le\\theta<2\\pi$ にある角を求めなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{6}$。",
-      "hints": [
-        "一周を引いて範囲に入れます。",
-        "$\\frac{13\\pi}{6}-2\\pi=\\frac{\\pi}{6}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "一周を引いて範囲に入れます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{13\\pi}{6}-2\\pi=\\frac{\\pi}{6}$。"
-        }
-      ],
       "id": "trig-radians-practice-overturn-v1",
       "lesson": "trig-radians",
       "stage": "practice",
-      "kind": "paper",
       "repair": "conversion",
-      "answerInSteps": true
+      "angle": {
+        "kind": "turn",
+        "degrees": 390,
+        "ask": "wrap"
+      }
     },
     {
       "family": "sector",
-      "prompt": "半径 $4\\,\\mathrm{cm}$、中心角 $\\frac{\\pi}{3}$ の扇形の弧長を求めなさい。",
-      "answer": "$\\frac{4\\pi}{3}\\,\\mathrm{cm}$。",
-      "hints": [
-        "中心角はすでにラジアンです。",
-        "$l=\\frac{4\\cdot\\pi}{3}=\\frac{4\\pi}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "中心角はすでにラジアンです。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$l=\\frac{4\\cdot\\pi}{3}=\\frac{4\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{4\\pi}{3}\\,\\mathrm{cm}$。"
-        }
-      ],
       "id": "trig-radians-practice-arc-v1",
       "lesson": "trig-radians",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "sector"
+      "repair": "sector",
+      "angle": {
+        "kind": "sector",
+        "radius": 4,
+        "given": "radians",
+        "ask": "arc",
+        "degrees": 60
+      }
     },
     {
       "family": "sector",
-      "prompt": "半径 $2\\,\\mathrm{cm}$、中心角 $90^\\circ$ の扇形の面積を求めなさい。",
-      "answer": "$\\pi\\,\\mathrm{cm}^2$。",
-      "hints": [
-        "まず $90^\\circ$ をラジアンに直します。",
-        "$90^\\circ=\\frac{\\pi}{2}\\,\\mathrm{rad}$、$S=\\frac12\\cdot2^2\\cdot\\frac\\pi2=\\pi$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "まず $90^\\circ$ をラジアンに直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$90^\\circ=\\frac{\\pi}{2}\\,\\mathrm{rad}$、$S=\\frac12\\cdot2^2\\cdot\\frac\\pi2=\\pi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\pi\\,\\mathrm{cm}^2$。"
-        }
-      ],
       "id": "trig-radians-practice-area-v1",
       "lesson": "trig-radians",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "sector"
+      "repair": "sector",
+      "angle": {
+        "kind": "sector",
+        "radius": 6,
+        "given": "degrees",
+        "ask": "area",
+        "degrees": 150
+      }
     },
     {
       "family": "conversion",
-      "prompt": "$-\\frac{3\\pi}{2}$ を度で表し、同じ向きで $0^\\circ\\le\\alpha<360^\\circ$ にある角も求めなさい。",
-      "answer": "$-270^\\circ$、指定範囲では $90^\\circ$。",
-      "hints": [
-        "まず単位を直し、その後で一周を加えます。",
-        "$\\left(-\\frac{3\\pi}{2}\\right)\\cdot\\frac{180}{\\pi}=-270$、$-270^\\circ+360^\\circ=90^\\circ$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "まず単位を直し、その後で一周を加えます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\left(-\\frac{3\\pi}{2}\\right)\\cdot\\frac{180}{\\pi}=-270$、$-270^\\circ+360^\\circ=90^\\circ$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-270^\\circ$、指定範囲では $90^\\circ$。"
-        }
-      ],
       "id": "trig-radians-review-negative-v1",
       "lesson": "trig-radians",
       "stage": "review",
-      "kind": "paper",
-      "repair": "conversion"
+      "repair": "conversion",
+      "angle": {
+        "kind": "turn",
+        "degrees": -270,
+        "ask": "degrees-range"
+      }
     },
     {
       "family": "sector",
-      "prompt": "半径 $3\\,\\mathrm{cm}$、弧長 $\\pi\\,\\mathrm{cm}$ の扇形の中心角と面積を求めなさい。",
-      "answer": "中心角 $\\frac{\\pi}{3}$ ラジアン、面積 $\\frac{3\\pi}{2}\\,\\mathrm{cm}^2$。",
-      "hints": [
-        "$l=r\\theta$ から角を出します。",
-        "$\\theta=\\frac{\\pi}{3}$、$S=\\frac12\\cdot3^2\\cdot\\frac\\pi3=\\frac{3\\pi}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$l=r\\theta$ から角を出します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\theta=\\frac{\\pi}{3}$、$S=\\frac12\\cdot3^2\\cdot\\frac\\pi3=\\frac{3\\pi}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "中心角 $\\frac{\\pi}{3}$ ラジアン、面積 $\\frac{3\\pi}{2}\\,\\mathrm{cm}^2$。"
-        }
-      ],
       "id": "trig-radians-review-sector-v1",
       "lesson": "trig-radians",
       "stage": "review",
-      "kind": "paper",
-      "repair": "sector"
+      "repair": "sector",
+      "angle": {
+        "kind": "sector",
+        "radius": 3,
+        "given": "arc",
+        "ask": "inverse",
+        "arcPi": 1
+      }
     },
     {
       "family": "coordinate",
@@ -4266,31 +4087,15 @@
     },
     {
       "family": "conversion",
-      "prompt": "$\\frac{\\pi}{2}$ ラジアンを度で表しなさい。",
-      "answer": "$90^\\circ$。",
-      "hints": [
-        "半周 $\\pi$ ラジアンを基準にします。",
-        "$\\frac\\pi2\\cdot\\frac{180}{\\pi}=90$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半周 $\\pi$ ラジアンを基準にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac\\pi2\\cdot\\frac{180}{\\pi}=90$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$90^\\circ$。"
-        }
-      ],
       "stage": "ready",
       "id": "trig-synthesis-check-check-ready-unit-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-conversion"
+      "repair": "check-conversion",
+      "angle": {
+        "kind": "turn",
+        "degrees": 90,
+        "ask": "degrees"
+      }
     },
     {
       "family": "recover",
@@ -4375,115 +4180,55 @@
     },
     {
       "family": "conversion",
-      "prompt": "$-120^\\circ$ をラジアンで表し、同じ向きで $0\\le\\theta<2\\pi$ にある角も求めなさい。",
-      "answer": "$-\\frac{2\\pi}{3}$ ラジアン、指定範囲の角は $\\frac{4\\pi}{3}$。",
-      "hints": [
-        "度数を換算した後、一周を加えて指定範囲へ移します。",
-        "$-\\frac{120\\pi}{180}=-\\frac{2\\pi}{3}$、$-\\frac{2\\pi}{3}+2\\pi=\\frac{4\\pi}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "度数を換算した後、一周を加えて指定範囲へ移します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$-\\frac{120\\pi}{180}=-\\frac{2\\pi}{3}$、$-\\frac{2\\pi}{3}+2\\pi=\\frac{4\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-\\frac{2\\pi}{3}$ ラジアン、指定範囲の角は $\\frac{4\\pi}{3}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-conversion-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-conversion"
+      "repair": "check-conversion",
+      "angle": {
+        "kind": "turn",
+        "degrees": -120,
+        "ask": "radians-range"
+      }
     },
     {
       "family": "conversion",
-      "prompt": "$-135^\\circ$ をラジアンで表し、同じ向きで $0\\le\\theta<2\\pi$ にある角も求めなさい。",
-      "answer": "$-\\frac{3\\pi}{4}$ ラジアン、指定範囲の角は $\\frac{5\\pi}{4}$。",
-      "hints": [
-        "度からラジアンに直し、負の角に一周を加えます。",
-        "$-\\frac{135\\pi}{180}=-\\frac{3\\pi}{4}$、$-\\frac{3\\pi}{4}+2\\pi=\\frac{5\\pi}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "度からラジアンに直し、負の角に一周を加えます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$-\\frac{135\\pi}{180}=-\\frac{3\\pi}{4}$、$-\\frac{3\\pi}{4}+2\\pi=\\frac{5\\pi}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-\\frac{3\\pi}{4}$ ラジアン、指定範囲の角は $\\frac{5\\pi}{4}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-conversion-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-conversion"
+      "repair": "check-conversion",
+      "angle": {
+        "kind": "turn",
+        "degrees": -135,
+        "ask": "radians-range"
+      }
     },
     {
       "family": "sector",
-      "prompt": "半径 $6\\,\\mathrm{cm}$、中心角 $60^\\circ$ の扇形の弧長と面積を求めなさい。",
-      "answer": "弧長 $2\\pi\\,\\mathrm{cm}$、面積 $6\\pi\\,\\mathrm{cm}^2$。",
-      "hints": [
-        "中心角をラジアンに直します。",
-        "$60^\\circ=\\frac{\\pi}{3}\\,\\mathrm{rad}$。$l=\\frac{6\\pi}{3}=2\\pi$、$S=\\frac12\\cdot6^2\\cdot\\frac\\pi3=6\\pi$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "中心角をラジアンに直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$60^\\circ=\\frac{\\pi}{3}\\,\\mathrm{rad}$。$l=\\frac{6\\pi}{3}=2\\pi$、$S=\\frac12\\cdot6^2\\cdot\\frac\\pi3=6\\pi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "弧長 $2\\pi\\,\\mathrm{cm}$、面積 $6\\pi\\,\\mathrm{cm}^2$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-sector-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-sector"
+      "repair": "check-sector",
+      "angle": {
+        "kind": "sector",
+        "radius": 6,
+        "given": "degrees",
+        "ask": "both",
+        "degrees": 60
+      }
     },
     {
       "family": "sector",
-      "prompt": "半径 $4\\,\\mathrm{cm}$、中心角 $135^\\circ$ の扇形の弧長と面積を求めなさい。",
-      "answer": "弧長 $3\\pi\\,\\mathrm{cm}$、面積 $6\\pi\\,\\mathrm{cm}^2$。",
-      "hints": [
-        "$135^\\circ$ は $\\frac{3\\pi}{4}$ ラジアンです。",
-        "$l=\\frac{4\\cdot3\\pi}{4}=3\\pi$、$S=\\frac12\\cdot4^2\\cdot\\frac{3\\pi}4=6\\pi$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$135^\\circ$ は $\\frac{3\\pi}{4}$ ラジアンです。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$l=\\frac{4\\cdot3\\pi}{4}=3\\pi$、$S=\\frac12\\cdot4^2\\cdot\\frac{3\\pi}4=6\\pi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "弧長 $3\\pi\\,\\mathrm{cm}$、面積 $6\\pi\\,\\mathrm{cm}^2$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-sector-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-sector"
+      "repair": "check-sector",
+      "angle": {
+        "kind": "sector",
+        "radius": 8,
+        "given": "degrees",
+        "ask": "both",
+        "degrees": 135
+      }
     },
     {
       "family": "coordinate",

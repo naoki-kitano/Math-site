@@ -4,7 +4,7 @@ import { chapterOneLessons, chapterOneExercises, chapterOneOrder } from "./chapt
 import { chapterTwoLessons, chapterTwoExercises } from "./chapter2";
 import { chapters } from "./chapters";
 import { makeReviewBanks } from "./review-alternates";
-import chapterFourData from "./chapter4.json";
+import {chapterFour} from "./chapter-four";
 import chapterFiveData from "./chapter5.json";
 import chapterSixData from "./chapter6.json";
 import {variationSets} from "./variation-chapter";
@@ -18,6 +18,7 @@ export type StepDrawing = {
   /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
   workingTex?: string;
 } & (
+  | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}
   | {kind:"locus"; task: import("../lib/locus").Locus}
   | {kind:"chord"; task: import("../lib/common-chord").CommonLine}
@@ -179,7 +180,6 @@ lessons.push(...chapterTwoLessons);
 exercises.push(...chapterTwoExercises);
 lessons.push(...chapterThree.lessons);
 exercises.push(...chapterThree.exercises);
-const chapterFour=chapterFourData as {lessons:Lesson[];exercises:Exercise[]};
 lessons.push(...chapterFour.lessons);
 exercises.push(...chapterFour.exercises);
 const chapterFive=chapterFiveData as {lessons:Lesson[];exercises:Exercise[]};

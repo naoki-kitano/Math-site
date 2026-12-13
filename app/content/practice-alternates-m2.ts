@@ -1,3 +1,4 @@
+import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
 import {chordReview} from "./chord-exercises";
@@ -678,30 +679,10 @@ export const practiceAlternatesM2 = {
     answer: m`$P=(t,4),\ t<0$`,
   },
   // 一般角と弧度法
-  "trig-radians-practice-to-degree-v1": {
-    kind: "paper", prompt: m`$\dfrac{5\pi}{4}$ ラジアンを度で表しなさい。`,
-    hint: m`半回転が何度で、何ラジアンかを比べます。`,
-    title: "半回転を基準にする", reason: m`$\pi$ ラジアンが $180^\circ$ なので、その $\dfrac54$ 倍は $\dfrac54\cdot180^\circ=225^\circ$ です。`,
-    answer: m`$225^\circ$`,
-  },
-  "trig-radians-practice-arc-v1": {
-    kind: "paper", prompt: m`半径 $5\,\mathrm{cm}$、中心角 $\dfrac{2\pi}{5}$ ラジアンの扇形の弧の長さを求めなさい。`,
-    hint: m`ラジアンで表した中心角は、弧の長さが半径の何倍かを表します。`,
-    title: "半径を基準に長さを求める", reason: m`弧の長さは半径と中心角の積なので、$5\cdot\dfrac{2\pi}5=2\pi\,\mathrm{cm}$ です。`,
-    answer: m`$2\pi\,\mathrm{cm}$`,
-  },
-  "trig-radians-review-negative-v1": {
-    kind: "paper", prompt: m`$-\dfrac{2\pi}3$ ラジアンを度で表し、同じ向きで $0^\circ\le\alpha<360^\circ$ にある角も求めなさい。`,
-    hint: m`半回転の角度を使って度に直し、向きを変えない回転を加えます。`,
-    title: "一周分ずらして範囲に入れる", reason: m`$-\dfrac23\cdot180^\circ=-120^\circ$。一周すると同じ向きなので、$-120^\circ+360^\circ=240^\circ$ です。`,
-    answer: m`$-120^\circ$、指定範囲では $240^\circ$。`,
-  },
-  "trig-radians-review-sector-v1": {
-    kind: "paper", prompt: m`半径 $4\,\mathrm{cm}$、弧の長さ $2\pi\,\mathrm{cm}$ の扇形の中心角をラジアンで求め、面積も求めなさい。`,
-    hint: m`弧の長さが半径の何倍かを求めます。`,
-    title: "弧の長さから角を決める", reason: m`中心角は $\theta=\dfrac{2\pi}4=\dfrac{\pi}2$ ラジアンです。面積は $\dfrac12r^2\theta=\dfrac12\cdot16\cdot\dfrac{\pi}2=4\pi\,\mathrm{cm}^2$ です。`,
-    answer: m`中心角 $\dfrac{\pi}{2}$ ラジアン、面積 $4\pi\,\mathrm{cm}^2$。`,
-  },
+  "trig-radians-practice-to-degree-v1": angleReview({kind:"turn", degrees:135, ask:"degrees"}),
+  "trig-radians-practice-arc-v1": angleReview({kind:"sector", radius:7, given:"radians", ask:"arc", degrees:72}),
+  "trig-radians-review-negative-v1": angleReview({kind:"turn", degrees:-120, ask:"degrees-range"}),
+  "trig-radians-review-sector-v1": angleReview({kind:"sector", radius:4, given:"arc", ask:"inverse", arcPi:2}),
   // 単位円と三角関数
   "trig-unit-circle-ready-horizontal-v1": {
     kind: "paper", prompt: m`単位円で角 $\theta$ に対応する点が $\left(-\dfrac45,\dfrac35\right)$ のとき、$\cos\theta$ を求めなさい。`,

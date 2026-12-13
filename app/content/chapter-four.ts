@@ -1,0 +1,15 @@
+import type {Exercise,Example,Lesson} from "./lessons";
+import {reader,spec} from "./topic-items";
+import {angleQuestion,angleSample} from "./radian-exercises";
+import data from "./chapter4.json";
+
+const example=reader<Example>(["id","title","guidedIds"],[
+  spec("angle",angleSample),
+]);
+const exercise=reader<Exercise>(["id","lesson","stage","family","repair"],[
+  spec("angle",angleQuestion),
+]);
+export const chapterFour:{lessons:Lesson[];exercises:Exercise[]}={
+  lessons:data.lessons.map(l=>({...l,examples:l.examples.map(example)})),
+  exercises:data.exercises.map(exercise),
+};

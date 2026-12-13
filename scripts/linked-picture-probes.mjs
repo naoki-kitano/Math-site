@@ -22,6 +22,7 @@ export async function sampleLinked(svg,{kind,task}){
   };
   function checkInk(){
     const region=r(svg);
+    check(!svg.querySelector(".math-error,.katex-error"),"formula rendering");
     const labels=all("foreignObject [data-tex]").map(n=>{
       const html=n.querySelector(".katex-html"),name=n.dataset.tex;
       const mathml=n.querySelector(".katex-mathml semantics>:first-child");
@@ -31,7 +32,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -81,6 +82,81 @@ export async function sampleLinked(svg,{kind,task}){
     }
   }
   const given=svg.querySelector("[data-given]");
+  function angle(t){
+    const disk=required("[data-disk]"),x=val(disk,"cx"),y=val(disk,"cy"),r=val(disk,"r");
+    const tau=2*Math.PI;
+    const length=(path,expected)=>{
+      // SVG arc lengths use browser-specific approximations.
+      const measured=path.getTotalLength();
+      check(Math.abs(measured-expected)<.04+.00045*expected,"length "+measured+" vs "+expected);
+    };
+    const at=(point,a,d)=>[x+d*Math.cos(a)-point[0],y-d*Math.sin(a)-point[1]];
+    const center=(node,a,d)=>{
+      const [dx,dy]=at([val(node,"cx"),val(node,"cy")],a,d);
+      compare(dx,0);compare(dy,0);
+    };
+    const ray=(node,a,d)=>{
+      compare(val(node,"x1"),x);compare(val(node,"y1"),y);
+      const [dx,dy]=at([val(node,"x2"),val(node,"y2")],a,d);
+      compare(dx,0);compare(dy,0);
+    };
+    if(task.kind==="rolling"){
+      compare(r,task.growing?44*(1+t):88);
+      ray(required("[data-radius]"),0,r);
+      const rolled=required("[data-rolled]");
+      length(rolled,r);
+      const begin=rolled.getPointAtLength(0),end=rolled.getPointAtLength(rolled.getTotalLength());
+      const tip=required("[data-end]");
+      check(Math.hypot(begin.x-(x+r),begin.y-y)<.04,"unattached end");
+      check(Math.hypot(end.x-val(tip,"cx"),end.y-val(tip,"cy"))<.04,"moving end");
+      if(task.growing||t===1)center(tip,1,r);
+      return;
+    }
+    const measures=all("[data-share]");
+    const shares=f=>{
+      for(const g of measures){
+        const bar=g.querySelector("line"),ref=g.querySelector("path");
+        compare(val(bar,"x2")-val(bar,"x1"),ref.getTotalLength()*f);
+        const tex=g.querySelector("[data-tex]").dataset.tex;
+        check(tex===g.dataset.share&&!tex.includes("\\\\"),"unit "+tex);
+      }
+    };
+    const a=task.given==="unit"?1:task.given==="arc"?Math.PI*task.arcPi/task.radius:task.degrees*Math.PI/180;
+    if(task.kind==="turn"){
+      const wrap=task.ask==="wrap"||task.ask.endsWith("-range");
+      const hands=all("[data-turn]");
+      compare(measures.length,wrap?0:2);
+      compare(hands.length,wrap?2:1);
+      for(const [i,hand] of hands.entries()){
+        const theta=t*(i?(a%tau+tau)%tau:a);
+        const paths=[...hand.querySelectorAll("path")],base=i?r-19:r;
+        const second=theta>tau,d=second?base+9:base;
+        compare(paths.length,second?2:1);
+        center(hand.querySelector("circle"),theta,d);
+        ray(hand.querySelector("line"),theta,d);
+        length(paths[0],Math.min(tau,Math.abs(theta))*base);
+        if(second)length(paths[1],(theta-tau)*d);
+      }
+      if(!wrap)shares(t*a/tau);
+      return;
+    }
+    const size=task.ask!=="arc",arc=task.ask!=="area";
+    compare(measures.length,Number(size)+Number(arc));
+    const theta=t*a;
+    ray(required("[data-spoke]"),theta,r);
+    length(required("[data-arc]"),r*theta);
+    shares(theta/tau);
+    compare(all("[data-wedge]").length,size?1:0);
+    if(size){
+      const region=required("[data-wedge]");
+      for(let i=1;i<36;i+=2){
+        const q=i*Math.PI/18;
+        if(Math.abs(q-theta)<.015)continue;
+        const p=new DOMPoint(x+.73*r*Math.cos(q),y-.73*r*Math.sin(q));
+        check(region.isPointInFill(p)===(q<theta),"sector fill at "+i);
+      }
+    }
+  }
   function tangent(time){
     const {p,q,c}=task,t=val(svg,"data-contact"),height=2*p*t-t*t+c;
     compare(val(svg,"data-height"),height);
@@ -833,7 +909,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="region")region(t);
+      if(kind==="angle")angle(t);
+      else if(kind==="region")region(t);
       else if(kind==="locus")locus(t);
       else if(kind==="chord")chord(t);
       else if(kind==="circles")circles(t);

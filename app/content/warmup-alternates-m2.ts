@@ -1,3 +1,4 @@
+import {angleReview} from "./radian-exercises";
 import {lineReview} from "./line-exercises";
 import type { ReviewAlternate } from "./review-alternates";
 const m = String.raw;
@@ -402,12 +403,7 @@ export const warmupAlternatesM2 = {
     title: "両端を同じだけずらす", reason: m`各辺から $\frac{\pi}{4}$ を引きます。左端だけを含むので $-\frac{\pi}{4}\le u<\frac{3\pi}{4}$ です。`,
     answer: m`$-\frac{\pi}{4}\le u<\frac{3\pi}{4}$`,
   },
-  "trig-synthesis-check-check-ready-unit-v1": {
-    kind: "paper", prompt: m`$\frac{\pi}{4}$ ラジアンは何度ですか。`,
-    hint: m`半回転の何分の一かを考えます。`,
-    title: "半回転を基準にする", reason: m`$\pi$ ラジアンは $180^\circ$ です。その $4$ 分の $1$ なので $45^\circ$ です。`,
-    answer: m`$45^\circ$`,
-  },
+  "trig-synthesis-check-check-ready-unit-v1": angleReview({kind:"turn", degrees:45, ask:"degrees"}),
   "trig-synthesis-check-check-ready-square-v1": {
     kind: "paper", prompt: m`$\cos\theta=-\frac23$ のとき、$\sin^2\theta$ を求めなさい。`,
     hint: m`正弦と余弦の二乗の和を使います。`,
