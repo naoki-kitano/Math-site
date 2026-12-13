@@ -20,7 +20,7 @@ export function useStepAlignment(
     const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
       ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
     const secondary = root.querySelectorAll(
-      ":scope > .supplement:not([open]) > summary, :scope > .formula-reduced, :scope.repair-reading > .text-link",
+      ":scope > .supplement:not([open]) > summary, :scope > .formula-reduced, :scope.repair-reading > .text-link, :scope > .question-help > .text-link",
     );
     const controls = root.querySelector(".learning-step-controls");
     if (!content || !controls || getComputedStyle(controls).position !== "fixed") return;

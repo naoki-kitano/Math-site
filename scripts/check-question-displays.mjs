@@ -131,6 +131,32 @@ async function measureBatch(questions){
      (/auto|scroll/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1));
    });
    if(bars.length)problem(phase,'scroll',bars.map(e=>e.className));
+   // A learner can compare the question and the current step when both
+   // fit. Measure text separately from the padding of a secondary action.
+   if(parts.length&&(phase.startsWith('answer-')||phase.startsWith('repair-'))){
+    const prompt=all('.question-body>h3')[0];
+    const room=nav.top-top-16;
+    let start=Math.min(...parts.map(r=>r.top));
+    const end=Math.max(...parts.map(r=>r.bottom));
+    if(prompt){
+     const header=rect(prompt);
+     if(header.top<top-2)(record.scrolledPrompt??=[]).push(phase);
+     if(end-header.top<=room){
+      start=header.top;
+      if(header.top<top-2)problem(phase,'lost-prompt',Math.ceil(top-header.top));
+     }
+    }
+    for(const action of all('.question-help>.text-link,.example-walkthrough>.supplement:not([open])>summary,.repair-reading>.text-link')){
+     const range=document.createRange();
+     range.selectNodeContents(action);
+     const text=range.getBoundingClientRect();
+     if(text.top<nav.top-1&&text.bottom>nav.top+1){
+      const label=action.textContent.trim();
+      if(rect(action).bottom-start<=room)problem(phase,'covered-link',label);
+      else (record.tightLinks??=[]).push({phase,label});
+     }
+    }
+   }
    record.phases.push(phase);
   }
   await inspect('question');
@@ -253,7 +279,7 @@ async function worker(){
     // both readings. Never dismiss a failure on a direct navigation.
     for(let i=1;i<batch.length;i++){
      const synthetic=batch[i].problems;
-     if(!synthetic.some(p=>p.issue==='fit'))continue;
+     if(!synthetic.some(p=>['fit','lost-prompt','covered-link'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
      batch[i]={...direct,synthetic};
     }
@@ -273,6 +299,7 @@ try{
 }finally{
  await browser.close();
  const report={engine,width,height,mode:name,expected:selected.length,observed:rows.length,lessons:byLesson.size,
+  scrolledPrompts:rows.reduce((n,r)=>n+(r.scrolledPrompt?.length??0),0),tightLinks:rows.reduce((n,r)=>n+(r.tightLinks?.length??0),0),
   phases:rows.reduce((n,r)=>n+r.phases.length,0),directRechecks:rows.filter(r=>r.synthetic).length,flagged:rows.filter(r=>r.problems.length),errors};
  await writeFile(output+'/'+name+'.json',JSON.stringify(report,null,2));
  console.log(engine,width,height,rows.length,name,report.phases,'states',report.flagged.length,'flagged',errors.length,'errors');

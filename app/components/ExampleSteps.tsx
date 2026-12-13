@@ -18,7 +18,7 @@ function subscribeToSize(callback:()=>void) {
 
 export type CompletionAction={label:string;onClick:()=>void;secondaryLabel?:string;onSecondary?:()=>void};
 /** One control continues the explanation, then the next learning task. */
-export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,comparisons,onCompletionChange,onStepChange,onProgressChange,onContinue,onBack,completionAction,children,visualSteps=[],visualAfter,pairWithStep=false}:{contextTitle?:string;conclusion?:ReactNode;steps:Step[];comparisons?:ReadonlyMap<number,ReactNode>;onCompletionChange?:(complete:boolean)=>void;onStepChange?:(step:number,complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void;completionAction?:CompletionAction;children?:ReactNode;visualSteps?:ReactNode[];visualAfter?:number;pairWithStep?:boolean|"always"}){
+export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,comparisons,onCompletionChange,onStepChange,onProgressChange,onContinue,onBack,completionAction,reviewAction,children,visualSteps=[],visualAfter,pairWithStep=false}:{contextTitle?:string;conclusion?:ReactNode;steps:Step[];comparisons?:ReadonlyMap<number,ReactNode>;onCompletionChange?:(complete:boolean)=>void;onStepChange?:(step:number,complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void;completionAction?:CompletionAction;reviewAction?:ReactNode;children?:ReactNode;visualSteps?:ReactNode[];visualAfter?:number;pairWithStep?:boolean|"always"}){
  const steps=distinctSteps(sourceSteps),[count,setCount]=useState(1),[expanded,setExpanded]=useState(false);
  const id=useId(),details=useRef<HTMLDetailsElement>(null),panel=useRef<HTMLDivElement>(null);
  // A diagram can be the reason to choose the next calculation. Keep it
@@ -69,5 +69,6 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
     </>}
     {expanded&&children}
   </details></StillIllustrations.Provider>}
+  {reviewAction}
  </div>;
 }

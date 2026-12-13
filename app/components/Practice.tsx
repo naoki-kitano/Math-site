@@ -103,18 +103,18 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
       {hasAnswer&&<button className="text-link" onClick={revealAnswer}>解答を見る</button>}
       {helpButton}
     </div></>}
-    {hint>0&&<div className="hint" role="status" aria-label="ヒント">{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
+    {!revealed&&hint>0&&<div className="hint" role="status" aria-label="ヒント">{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
     {revealed&&<div className="feedback" role="region" aria-label="解説" aria-live="polite">
       {outcome&&outcome!=="seen"&&<h4>{outcome==="retry"?"途中式を確かめよう":outcome==="independent"?"自力でできました":"説明を使ってできました"}</h4>}
       <Math1LogicAnswerDiagram exercise={q}/>
       <ExampleSteps steps={q.steps} comparisons={comparisons}
+        reviewAction={outcome!=="independent"&&<div className="question-help">{helpButton}</div>}
         conclusion={!answerInSteps&&<p className="answer-result"><MathText text={q.answer}/></p>}
         visualSteps={graph?[graph.node]:[]} visualAfter={graph?.after} pairWithStep={graph?.pair}
         onContinue={outcome?next:undefined} onBack={onBack} onProgressChange={onProgressChange}
         completionAction={q.kind==="paper"&&paperDone&&!outcome?{label:hint||usedHelp?"説明で解けた":"自力で解けた",onClick:()=>record(hint||usedHelp?"assisted":"independent"),secondaryLabel:"もう一度解く",onSecondary:()=>record("retry")}:undefined}/>
     </div>}
     {outcome&&onStop&&<button className="text-link" onClick={onStop}>ここまでにする</button>}
-    {revealed&&outcome!=="independent"&&<div className="question-help">{helpButton}</div>}
     </div>
     {helpOpen&&<ReviewGuide exercise={q} reviewOf={item.reviewOf} onClose={closeHelp} onReturn={retry}/>}
   </article>;
