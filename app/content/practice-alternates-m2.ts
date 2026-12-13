@@ -1,3 +1,4 @@
+import {lineReview} from "./line-exercises";
 import {sectionReview} from "./segment-exercises";
 import {reduceFraction} from "./rational-reduction";
 import type { ReviewAlternate } from "./review-alternates";
@@ -573,12 +574,8 @@ export const practiceAlternatesM2 = {
   "section-points-guided-internal-section-1-v1": sectionReview({a:[1,0],b:[7,6],m:2,n:1,external:false},true),
   "section-points-guided-external-section-1-v1": sectionReview({a:[1,-2],b:[5,2],m:3,n:1,external:true},true),
   // 直線の式
-  "line-equations-ready-axis-parallel-line-1-v1": {
-    kind: "paper", prompt: m`二点 $(-2,3),(-2,-1)$ を通る直線の式を求めなさい。`,
-    hint: m`二点のどちらの座標が変わっていませんか。`,
-    title: "変わらない座標を式にする", reason: m`二点は $x$ 座標が同じで縦に並びます。この直線では $y$ が変わっても $x$ は一定なので $x=-2$ です。`,
-    answer: m`$x=-2$`,
-  },
+  "line-equations-ready-axis-parallel-line-1-v1": lineReview({mode:"equation",points:{a:[-2,3],b:[1,3]}}),
+  "parallel-perpendicular-practice-perpendicular-line-2-v1": lineReview({mode:"fixed",fixed:{point:[4,1],normal:{fixed:"y",value:-2}}}),
   "line-equations-practice-line-through-points-3-v1": {
     kind: "paper", prompt: m`点 $(4,1)$ を通り、傾きが $-\dfrac12$ の直線の式を求めなさい。`,
     hint: m`通る点からの横と縦の変化を使います。`,

@@ -670,3 +670,65 @@ test('an internal point uses the sum and an external point uses the difference, 
   assert.throws(()=>sectionPlan({m:2,n:2,external:true}));
   assert.throws(()=>sectionPlan({m:0,n:2,external:false}));
 });
+
+test('two signed differences determine a finite slope only if the horizontal change is nonzero',async()=>{
+  const {slopeRule}=await loadContent("../lib/point-gap");
+  const {fraction}=await loadContent("../lib/exact-tex");
+  const cases=questionBank.filter(q=>q.steps[0].drawing?.kind==="slope");
+  assert.equal(cases.length,10);
+  const situations=new Set();
+  for(const q of cases){
+    const {a,b}=q.steps[0].drawing.task;
+    assert.deepEqual(q.prompt.match(/-?\d+/g).map(Number),a.concat(b));
+    const dx=b[0]-a[0],dy=b[1]-a[1];
+    situations.add(!dx?"vertical":!dy?"horizontal":dx<0?"backwards":"forwards");
+    if(!dx){
+      assert.equal(q.answer,"$x="+a[0]+"$。");
+      assert.throws(()=>slopeRule(dx,dy));
+      continue;
+    }
+    const ratio=slopeRule(dx,dy);
+    assert.ok(q.answerInSteps&&q.steps[0].tex.includes(ratio),q.id);
+    assert.ok(ratio.endsWith(fraction(dy,dx))||fraction(dy,dx).replace("\\frac","\\dfrac")===ratio.slice(2),q.id);
+    assert.equal(slopeRule(-dx,-dy).split("=").at(-1).replace("\\dfrac","\\frac"),fraction(dy,dx));
+    if(!dy)assert.equal(q.answer,"$y="+a[1]+"$。");
+  }
+  assert.equal(situations.size,4);
+  assert.equal(slopeRule(2,3),"m=\\dfrac{3}{2}");
+  assert.equal(slopeRule(-2,3),"m=\\dfrac{3}{-2}=-\\frac{3}{2}");
+});
+test('a line at right angles to an axis-parallel line never earns credit for multiplying slopes',async()=>{
+  const {fixedFrame}=await loadContent("../lib/fixed-line");
+  const {sameReviewSkill}=await loadContent("foundation-links");
+  const {reviewAlternateFor}=await loadContent("../lib/progress");
+  const cases=questionBank.filter(q=>q.steps[0].drawing?.kind==="fixed");
+  assert.equal(cases.length,9);
+  const axes=new Set();
+  for(const q of cases){
+    const task=q.steps[0].drawing.task;
+    const {point:[a,b],normal}=task;
+    assert.deepEqual(q.prompt.match(/-?\d+/g).map(Number),[a,b,...(normal?[normal.value]:[])]);
+    const t=fixedFrame(task,1);
+    if(normal){
+      axes.add(normal.fixed);
+      const x=normal.fixed==="x";
+      close(t.u,t.x+(x?normal.value-a:0)*t.unit);
+      close(t.v,t.y-(x?0:normal.value-b)*t.unit);
+      assert.equal(q.answer,"$"+(x?"y="+b:"x="+a)+"$。");
+      const peers=questionBank.filter(other=>sameReviewSkill(q,other));
+      if(q.pairedReviewOf){
+        assert.equal(peers.length,0,q.id); // a companion never creates a second review record
+        assert.equal(reviewAlternateFor(q.pairedReviewOf).id,q.id);
+      }else{
+        assert.equal(peers.length,1,q.id);
+        assert.equal(peers[0].steps[0].drawing.task.normal.fixed,x?"y":"x");
+        assert.equal(reviewAlternateFor(q.id).id,peers[0].id);
+      }
+    }else{
+      close(t.u,t.x);close(t.v,t.y);
+      assert.ok(q.answer.includes("$x="+a+"$")&&q.answer.includes("$y="+b+"$"));
+    }
+    assert.ok(t.verticalTip<t.v&&t.horizontalTip>t.u);
+  }
+  assert.equal(axes.size,2);
+});

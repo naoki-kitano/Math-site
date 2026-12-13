@@ -44,8 +44,8 @@ function PointSlope({stage,reduce}:Omit<Props,'kind'>){
   <path d={left?'M150 150H110V230':'M150 150H205V40'} stroke="#8195a9" fill="none" strokeDasharray="5 4"/>
   <Label x={left?178:125} y={150} tex="A" width={40}/>
   <circle cx={left?110:205} cy={left?230:40} r="5" fill={ochre}/>
-  <Label x={left?88:205} y={left?238:20} tex="P" width={40}/>
-  {left?<><Label x={130} y={125} tex={m`\Delta x<0`} width={110} color={teal}/><Label x={63} y={190} tex={m`\Delta y<0`} width={110} color={ochre}/></>:<><Label x={195} y={186} tex="x-(-1)" width={120} color={teal}/><Label x={258} y={100} tex="y-(-2)" width={120} color={ochre}/></>}
+  <Label x={left?82:181} y={left?226:28} tex="P" width={40}/>
+  {left?<><Label x={100} y={119} tex={m`\Delta x<0`} width={110} color={teal}/><Label x={63} y={184} tex={m`\Delta y<0`} width={110} color={ochre}/></>:<><Label x={195} y={186} tex="x-(-1)" width={120} color={teal}/><Label x={258} y={100} tex="y-(-2)" width={120} color={ochre}/></>}
  </Frame>;
 }
 function Perpendicular({stage,reduce}:Omit<Props,'kind'>){

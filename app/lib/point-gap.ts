@@ -1,3 +1,5 @@
+import {fraction} from "./exact-tex";
+
 export type Pair=[number,number];
 export type Endpoints={a:Pair;b:Pair};
 
@@ -5,6 +7,13 @@ export function displacement({a,b}:Endpoints){
   const dx=b[0]-a[0],dy=b[1]-a[1];
   if(![...a,...b].every(Number.isSafeInteger)||dx===0&&dy===0)throw Error("Expected two distinct lattice points");
   return {dx,dy,squared:dx*dx+dy*dy,axis:dx===0||dy===0};
+}
+
+// The two measured changes are already the reduced slope in some cases.
+export function slopeRule(dx:number,dy:number,x=String(dx),y=String(dy)){
+  const value=fraction(dy,dx);
+  const quotient="\\frac{"+dy+"}{"+dx+"}";
+  return "m=\\dfrac{"+y+"}{"+x+"}"+(value===quotient?"":"="+value);
 }
 
 // Both directions use the same scale. A zero component leaves a single

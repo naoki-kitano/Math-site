@@ -218,7 +218,9 @@
 /* Positioned HTML inside foreignObject can paint outside the SVG coordinate
    system in WebKit. KaTeX also emits MathML, which moves with the diagram. */
 @supports (math-style: normal) {
-  foreignObject .katex-html {display: none}
+  /* KaTeX gives block equations a more specific display rule. Keep
+     exactly one painted copy in both inline and display mathematics. */
+  foreignObject .formula .katex .katex-html {display: none}
   foreignObject .katex .katex-mathml {
     position: static;
     display: inline;

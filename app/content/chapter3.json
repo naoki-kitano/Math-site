@@ -221,26 +221,28 @@
       "description": "通る点からの横の変化と縦の変化を結ぶのが、直線の傾きです。",
       "basicsTitle": "まず横の座標が変わるかを見る",
       "introduction": [
-        "傾きは横に進んだ量に対する縦の変化の割合です。二点の横の差がゼロでなければ、縦の差を横の差で割ります。",
-        "傾き $m$ で点 $(a,b)$ を通る直線は $y-b=m(x-a)$。点からの横の差と縦の差を結び付けた式です。"
+        "横にどう動くかを見ます。横の変化が $0$ なら縦の直線です。それ以外なら、縦の変化を横の変化で割った値が傾きです。",
+        "点 $(a,b)$ を通り傾きが $m$ なら、その点からの縦の変化は横の変化の $m$ 倍です。"
       ],
-      "rule": "横の差がゼロでなければ傾きを求め、$y-b=m(x-a)$ に代入します。横の座標が常に $a$ なら $x=a$、縦が常に $b$ なら $y=b$ です。",
+      "rule": "傾きが $m$ なら $y-b=m(x-a)$。横の直線では $m=0$ なので $y=b$。縦の直線は $x=a$ で、傾きは定義できません。",
       "examples": [
         {
           "title": "二点から傾きを求める",
           "prompt": "二点 $A(-1,-2),B(1,2)$ を通る直線の式を求めなさい。",
           "steps": [
             {
-              "title": "条件と使う方法",
-              "text": "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。"
+              "title": "同じ向きに差を取る",
+              "text": "$A$ から $B$ へ、横は $1-(-1)=2$、縦は $2-(-2)=4$ 増えます。",
+              "tex": "m=\\dfrac42=2"
             },
             {
-              "title": "途中式を書く",
-              "text": "$m=\\dfrac{2-(-2)}{1-(-1)}=2$。点 $A$ を使って $y+2=2(x+1)$。"
+              "title": "点からの変化",
+              "text": "$A(-1,-2)$ からの縦の変化は横の変化の $2$ 倍です。",
+              "tex": "y+2=2(x+1)"
             },
             {
-              "title": "答えと条件を確かめる",
-              "text": "直線は $y=2x$ です。$A(-1,-2)$ では両辺が $-2$、$B(1,2)$ では両辺が $2$ になり、異なる二点を通ります。"
+              "title": "二点を通るか",
+              "text": "整理すると $y=2x$。$x=-1$ のとき $y$ は $-2$、$x=1$ のとき $y$ は $2$ になり、どちらの点も通ります。"
             }
           ]
         },
@@ -249,16 +251,14 @@
           "prompt": "点 $(0,-1)$ を通る縦の直線と横の直線の式をそれぞれ求めなさい。",
           "steps": [
             {
-              "title": "条件と使う方法",
-              "text": "縦の直線では横の座標が、横の直線では縦の座標が一定です。"
+              "title": "縦に動かす",
+              "text": "上下に動いても横の座標は $0$ のままです。縦の座標を $t$ とすると、直線上の点は $(0,t)$ です。",
+              "tex": "x=0"
             },
             {
-              "title": "途中式を書く",
-              "text": "縦の直線上の点は $(0,t)$ なので $x=0$。横の直線上の点は $(t,-1)$ なので $y=-1$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "縦線は $x=0$、横線は $y=-1$。 どちらも指定点を通ります。縦の直線には傾きが定義されないため、傾きの式で割り算をしません。"
+              "title": "横に動かす",
+              "text": "左右に動いても縦の座標は $-1$ のままです。直線上の点は $(t,-1)$ と書けます。",
+              "tex": "y=-1"
             }
           ]
         }
@@ -266,11 +266,11 @@
       "supplements": [
         {
           "id": "slope",
-          "title": "差の順序をそろえる",
-          "text": "縦も横も同じ点から同じ点へ引きます。",
-          "tex": "m=\\frac{y_2-y_1}{x_2-x_1}\\quad(x_2\\ne x_1)",
-          "check": "$(0,1),(2,5)$ を通る直線の傾きは？",
-          "answer": "縦の変化量を横の変化量で割り、$\\frac{5-1}{2-0}=2$ です。"
+          "title": "二点の差から直線の式へ",
+          "text": "横の変化が $0$ なら縦の直線です。それ以外は、縦の変化を横の変化で割って傾きを求めます。どちらも同じ点から出発します。",
+          "tex": "\\begin{gathered}m=\\dfrac{y_2-y_1}{x_2-x_1}\\quad(x_2\\ne x_1)\\\\y-y_1=m(x-x_1)\\end{gathered}",
+          "check": "$(2,1), (5,0)$ を通る直線の式は？",
+          "answer": "横は $3$、縦は $-1$ 変わるので、傾きは $-\\frac13$ です。点 $(2,1)$ からの変化を使い $y-1=-\\frac13(x-2)$。"
         },
         {
           "id": "vertical",
@@ -1180,10 +1180,10 @@
         {
           "id": "operation-line-through-points",
           "title": "傾きから点を通る式へ",
-          "text": "二点 $(x_1,y_1),(x_2,y_2)$ の横の差が$0$でなければ、縦の差を横の差で割って傾きを求めます。",
+          "text": "横の変化が $0$ でなければ、傾きが使えます。二点の順を逆にすると分子も分母も符号が変わるため、商は同じです。",
           "tex": "\\begin{gathered}m=\\dfrac{y_2-y_1}{x_2-x_1}\\\\y-y_1=m(x-x_1)\\end{gathered}",
-          "check": "$(0,1),(2,5)$ を通る直線は？",
-          "answer": "$m=\\dfrac{5-1}{2-0}=2$。点 $(0,1)$ を使い $y-1=2x$。"
+          "check": "$(4,0), (1,-1)$ を通る直線は？",
+          "answer": "横の変化は $-3$、縦の変化は $-1$ なので、$m=\\frac{-1}{-3}=\\frac13$。点 $(4,0)$ からの変化は $y=\\frac13(x-4)$ を満たします。"
         },
         {
           "id": "operation-axis-parallel-line",
@@ -2076,248 +2076,164 @@
       }
     },
     {
-      "prompt": "点 $(0,1),(2,5)$ を通る直線の傾きを求めなさい。",
-      "answer": "$2$。",
-      "hints": [
-        "横の差を分母、縦の差を分子にします。",
-        "$m=\\frac{5-1}{2-0}=\\frac{4}{2}=2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "横の差を分母、縦の差を分子にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$m=\\frac{5-1}{2-0}=\\frac{4}{2}=2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "横に $1$ 進むごとに縦に $2$ 増える方向です。"
-        }
-      ],
-      "family": "line-through-points",
       "id": "line-equations-ready-line-through-points-1-v1",
       "lesson": "line-equations",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "slope"
+      "family": "line-through-points",
+      "repair": "slope",
+      "line": {
+        "mode": "slope",
+        "points": {
+          "a": [
+            0,
+            1
+          ],
+          "b": [
+            2,
+            5
+          ]
+        }
+      }
     },
     {
-      "prompt": "二点 $(3,0),(3,2)$ を通る直線の式を求めなさい。",
-      "answer": "$x=3$。",
-      "hints": [
-        "横の座標が同じなので、縦の直線です。",
-        "どちらの点も $x=3$。縦の座標に制限を置かず $x=3$ と表します。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "横の座標が同じなので、縦の直線です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "どちらの点も $x=3$。縦の座標に制限を置かず $x=3$ と表します。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "傾きを求めようとすると分母がゼロになるので、傾きは使いません。"
-        }
-      ],
-      "family": "axis-parallel-line",
       "id": "line-equations-ready-axis-parallel-line-1-v1",
       "lesson": "line-equations",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "vertical"
+      "family": "axis-parallel-line",
+      "repair": "vertical",
+      "line": {
+        "mode": "equation",
+        "points": {
+          "a": [
+            3,
+            0
+          ],
+          "b": [
+            3,
+            2
+          ]
+        }
+      }
     },
     {
-      "prompt": "二点 $A(0,2),B(2,6)$ を通る直線の式を求めなさい。 途中式も書きなさい。",
-      "answer": "$y-2=2x$。",
-      "hints": [
-        "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。",
-        "$m=\\dfrac{6-(2)}{2-(0)}=2$。点 $A$ を使って $y-2=2x$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$m=\\dfrac{6-(2)}{2-(0)}=2$。点 $A$ を使って $y-2=2x$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$A$ では両辺がゼロ、$B$ では両辺が $4$ になり、異なる二点を通ります。"
-        }
-      ],
-      "family": "line-through-points",
       "id": "line-equations-guided-line-through-points-1-v1",
       "lesson": "line-equations",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "slope"
+      "family": "line-through-points",
+      "repair": "slope",
+      "line": {
+        "mode": "equation",
+        "points": {
+          "a": [
+            0,
+            2
+          ],
+          "b": [
+            2,
+            6
+          ]
+        }
+      }
     },
     {
-      "prompt": "点 $(1,-2)$ を通る縦の直線と横の直線の式をそれぞれ求めなさい。 途中式も書きなさい。",
-      "answer": "縦の直線：$x=1$。横の直線：$y=-2$。",
-      "hints": [
-        "縦の直線では横の座標が、横の直線では縦の座標が一定です。",
-        "縦の直線上の点は $(1,t)$ なので $x=1$。横の直線上の点は $(t,-2)$ なので $y=-2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の直線では横の座標が、横の直線では縦の座標が一定です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦の直線上の点は $(1,t)$ なので $x=1$。横の直線上の点は $(t,-2)$ なので $y=-2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも指定点を通ります。縦の直線には傾きが定義されないため、傾きの式で割り算をしません。"
-        }
-      ],
-      "family": "axis-parallel-line",
       "id": "line-equations-guided-axis-parallel-line-1-v1",
       "lesson": "line-equations",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "vertical"
+      "family": "axis-parallel-line",
+      "repair": "vertical",
+      "line": {
+        "mode": "fixed",
+        "fixed": {
+          "point": [
+            1,
+            -2
+          ]
+        }
+      }
     },
     {
-      "prompt": "二点 $A(-1,-1),B(1,3)$ を通る直線の式を求めなさい。",
-      "answer": "$y+1=2(x+1)$。",
-      "hints": [
-        "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。",
-        "$m=\\dfrac{3-(-1)}{1-(-1)}=2$。点 $A$ を使って $y+1=2(x+1)$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$m=\\dfrac{3-(-1)}{1-(-1)}=2$。点 $A$ を使って $y+1=2(x+1)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$A$ では両辺がゼロ、$B$ では両辺が $4$ になり、異なる二点を通ります。"
-        }
-      ],
-      "family": "line-through-points",
       "id": "line-equations-practice-line-through-points-1-v1",
       "lesson": "line-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "slope"
+      "family": "line-through-points",
+      "repair": "slope",
+      "line": {
+        "mode": "equation",
+        "points": {
+          "a": [
+            -1,
+            -1
+          ],
+          "b": [
+            1,
+            2
+          ]
+        }
+      }
     },
     {
-      "prompt": "点 $(0,0)$ を通る縦の直線と横の直線の式をそれぞれ求めなさい。",
-      "answer": "縦の直線：$x=0$。横の直線：$y=0$。",
-      "hints": [
-        "縦の直線では横の座標が、横の直線では縦の座標が一定です。",
-        "縦の直線上の点は $(0,t)$ なので $x=0$。横の直線上の点は $(t,0)$ なので $y=0$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の直線では横の座標が、横の直線では縦の座標が一定です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦の直線上の点は $(0,t)$ なので $x=0$。横の直線上の点は $(t,0)$ なので $y=0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも指定点を通ります。縦の直線には傾きが定義されないため、傾きの式で割り算をしません。"
-        }
-      ],
-      "family": "axis-parallel-line",
       "id": "line-equations-practice-axis-parallel-line-1-v1",
       "lesson": "line-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "vertical"
+      "family": "axis-parallel-line",
+      "repair": "vertical",
+      "line": {
+        "mode": "fixed",
+        "fixed": {
+          "point": [
+            0,
+            0
+          ]
+        }
+      }
     },
     {
-      "prompt": "二点 $A(-1,3),B(1,-1)$ を通る直線の式を求めなさい。",
-      "answer": "$y=-2x+1$。",
-      "hints": [
-        "縦の変化が負でも、同じ順序で差を取ります。",
-        "$m=\\frac{-1-3}{1-(-1)}=-\\frac{4}{2}=-2$。$y-3=-2(x+1)$ より $y=-2x+1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の変化が負でも、同じ順序で差を取ります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$m=\\frac{-1-3}{1-(-1)}=-\\frac{4}{2}=-2$。$y-3=-2(x+1)$ より $y=-2x+1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両点を代入すると、それぞれ $3=2+1$、$-1=-2+1$ が成立します。"
-        }
-      ],
-      "family": "line-through-points",
       "id": "line-equations-practice-line-through-points-2-v1",
       "lesson": "line-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "slope"
+      "family": "line-through-points",
+      "repair": "slope",
+      "line": {
+        "mode": "equation",
+        "points": {
+          "a": [
+            -1,
+            3
+          ],
+          "b": [
+            1,
+            -1
+          ]
+        }
+      }
     },
     {
-      "prompt": "点 $(-1,2)$ を通る縦の直線と横の直線の式をそれぞれ求めなさい。",
-      "answer": "縦の直線：$x=-1$。横の直線：$y=2$。",
-      "hints": [
-        "縦の直線では横の座標が、横の直線では縦の座標が一定です。",
-        "縦の直線上の点は $(-1,t)$ なので $x=-1$。横の直線上の点は $(t,2)$ なので $y=2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の直線では横の座標が、横の直線では縦の座標が一定です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦の直線上の点は $(-1,t)$ なので $x=-1$。横の直線上の点は $(t,2)$ なので $y=2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも指定点を通ります。縦の直線には傾きが定義されないため、傾きの式で割り算をしません。"
-        }
-      ],
-      "family": "axis-parallel-line",
       "id": "line-equations-practice-axis-parallel-line-2-v1",
       "lesson": "line-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "vertical"
+      "family": "axis-parallel-line",
+      "repair": "vertical",
+      "line": {
+        "mode": "fixed",
+        "fixed": {
+          "point": [
+            -1,
+            2
+          ]
+        }
+      }
     },
     {
       "prompt": "点 $(2,-1)$ を通り、傾きが $\\frac{1}{2}$ の直線の式を求めなさい。",
       "answer": "$y=\\dfrac12x-2$。",
       "hints": [
-        "傾きが与えられているので、点を通る形へ直接入れます。",
-        "$y+1=\\dfrac12(x-2)=\\dfrac12x-1$ より $y=\\dfrac12x-2$。"
+        "通る点から見た横の変化と縦の変化を、それぞれ式にします。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "傾きが与えられているので、点を通る形へ直接入れます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$y+1=\\dfrac12(x-2)=\\dfrac12x-1$ より $y=\\dfrac12x-2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$x=2$ で $y=-1$、傾きも指定された $\\frac{1}{2}$ です。"
+          "title": "点からの変化",
+          "text": "$(2,-1)$ から $(x,y)$ への変化は、横が $x-2$、縦が $y+1$。縦の変化は横の変化の半分です。",
+          "tex": "\\begin{aligned}y+1&=\\dfrac12(x-2)\\\\y&=\\dfrac12x-2\\end{aligned}"
         }
       ],
       "family": "line-through-points",
@@ -2325,91 +2241,60 @@
       "lesson": "line-equations",
       "stage": "practice",
       "kind": "paper",
-      "repair": "slope"
+      "repair": "slope",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $(1,-1)$ を通る縦の直線と横の直線の式をそれぞれ求めなさい。",
-      "answer": "縦の直線：$x=1$。横の直線：$y=-1$。",
-      "hints": [
-        "縦の直線では横の座標が、横の直線では縦の座標が一定です。",
-        "縦の直線上の点は $(1,t)$ なので $x=1$。横の直線上の点は $(t,-1)$ なので $y=-1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の直線では横の座標が、横の直線では縦の座標が一定です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦の直線上の点は $(1,t)$ なので $x=1$。横の直線上の点は $(t,-1)$ なので $y=-1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも指定点を通ります。縦の直線には傾きが定義されないため、傾きの式で割り算をしません。"
-        }
-      ],
-      "family": "axis-parallel-line",
       "id": "line-equations-practice-axis-parallel-line-3-v1",
       "lesson": "line-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "vertical"
+      "family": "axis-parallel-line",
+      "repair": "vertical",
+      "line": {
+        "mode": "fixed",
+        "fixed": {
+          "point": [
+            1,
+            -1
+          ]
+        }
+      }
     },
     {
-      "prompt": "二点 $A(-1,0),B(1,4)$ を通る直線の式を求めなさい。",
-      "answer": "$y=2(x+1)$。",
-      "hints": [
-        "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。",
-        "$m=\\dfrac{4-(0)}{1-(-1)}=2$。点 $A$ を使って $y=2(x+1)$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$m=\\dfrac{4-(0)}{1-(-1)}=2$。点 $A$ を使って $y=2(x+1)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$A$ では両辺がゼロ、$B$ では両辺が $4$ になり、異なる二点を通ります。"
-        }
-      ],
-      "family": "line-through-points",
       "id": "line-equations-review-line-through-points-1-v1",
       "lesson": "line-equations",
       "stage": "review",
-      "kind": "paper",
-      "repair": "slope"
+      "family": "line-through-points",
+      "repair": "slope",
+      "line": {
+        "mode": "equation",
+        "points": {
+          "a": [
+            -1,
+            4
+          ],
+          "b": [
+            2,
+            4
+          ]
+        }
+      }
     },
     {
-      "prompt": "点 $(0,1)$ を通る縦の直線と横の直線の式をそれぞれ求めなさい。",
-      "answer": "縦の直線：$x=0$。横の直線：$y=1$。",
-      "hints": [
-        "縦の直線では横の座標が、横の直線では縦の座標が一定です。",
-        "縦の直線上の点は $(0,t)$ なので $x=0$。横の直線上の点は $(t,1)$ なので $y=1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の直線では横の座標が、横の直線では縦の座標が一定です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦の直線上の点は $(0,t)$ なので $x=0$。横の直線上の点は $(t,1)$ なので $y=1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも指定点を通ります。縦の直線には傾きが定義されないため、傾きの式で割り算をしません。"
-        }
-      ],
-      "family": "axis-parallel-line",
       "id": "line-equations-review-axis-parallel-line-1-v1",
       "lesson": "line-equations",
       "stage": "review",
-      "kind": "paper",
-      "repair": "vertical"
+      "family": "axis-parallel-line",
+      "repair": "vertical",
+      "line": {
+        "mode": "fixed",
+        "fixed": {
+          "point": [
+            0,
+            1
+          ]
+        }
+      }
     },
     {
       "prompt": "直線 $y=-2x+1$ に平行な、傾きのある直線の傾きはいくつですか。",
@@ -2608,32 +2493,24 @@
       "repair": "direction"
     },
     {
-      "prompt": "点 $(-1,2)$ を通り、直線 $x=3$ に垂直な直線を求めなさい。",
-      "answer": "$y=2$。",
-      "hints": [
-        "縦線に垂直な線は横線です。",
-        "横線は縦の座標が一定なので、指定点から $y=2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦線に垂直な線は横線です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "横線は縦の座標が一定なので、指定点から $y=2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "点 $(-1,2)$ を通り、縦線 $x=3$ と直角に交わります。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "parallel-perpendicular-practice-perpendicular-line-2-v1",
       "lesson": "parallel-perpendicular",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "axes"
+      "family": "perpendicular-line",
+      "repair": "axes",
+      "line": {
+        "mode": "fixed",
+        "fixed": {
+          "point": [
+            -1,
+            2
+          ],
+          "normal": {
+            "fixed": "x",
+            "value": 3
+          }
+        }
+      }
     },
     {
       "prompt": "点 $(0,2)$ を通り、直線 $y=2x+5$ に平行な直線を求めなさい。",
@@ -6550,116 +6427,76 @@
       }
     },
     {
-      "prompt": "二点 $A(1,2),B(3,6)$ を通る直線の式を求めなさい。",
-      "answer": "$y-2=2(x-1)$。",
-      "hints": [
-        "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。",
-        "$m=\\dfrac{6-(2)}{3-(1)}=2$。点 $A$ を使って $y-2=2(x-1)$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$m=\\dfrac{6-(2)}{3-(1)}=2$。点 $A$ を使って $y-2=2(x-1)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$A$ では両辺がゼロ、$B$ では両辺が $4$ になり、異なる二点を通ります。"
-        }
-      ],
-      "family": "line-through-points",
       "id": "chapter-three-check-practice-line-through-points-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-line-through-points"
+      "family": "line-through-points",
+      "repair": "operation-line-through-points",
+      "line": {
+        "mode": "equation",
+        "points": {
+          "a": [
+            3,
+            1
+          ],
+          "b": [
+            1,
+            4
+          ]
+        }
+      }
     },
     {
-      "prompt": "二点 $A(0,-1),B(2,3)$ を通る直線の式を求めなさい。",
-      "answer": "$y+1=2x$。",
-      "hints": [
-        "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。",
-        "$m=\\dfrac{3-(-1)}{2-(0)}=2$。点 $A$ を使って $y+1=2x$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "二点の横の座標が異なるので、縦の差を横の差で割り、傾きを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$m=\\dfrac{3-(-1)}{2-(0)}=2$。点 $A$ を使って $y+1=2x$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$A$ では両辺がゼロ、$B$ では両辺が $4$ になり、異なる二点を通ります。"
-        }
-      ],
-      "family": "line-through-points",
       "id": "chapter-three-check-review-line-through-points-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-line-through-points"
+      "family": "line-through-points",
+      "repair": "operation-line-through-points",
+      "line": {
+        "mode": "equation",
+        "points": {
+          "a": [
+            2,
+            3
+          ],
+          "b": [
+            -1,
+            -3
+          ]
+        }
+      }
     },
     {
-      "prompt": "点 $(-1,-2)$ を通る縦の直線と横の直線の式をそれぞれ求めなさい。",
-      "answer": "縦の直線：$x=-1$。横の直線：$y=-2$。",
-      "hints": [
-        "縦の直線では横の座標が、横の直線では縦の座標が一定です。",
-        "縦の直線上の点は $(-1,t)$ なので $x=-1$。横の直線上の点は $(t,-2)$ なので $y=-2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の直線では横の座標が、横の直線では縦の座標が一定です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦の直線上の点は $(-1,t)$ なので $x=-1$。横の直線上の点は $(t,-2)$ なので $y=-2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも指定点を通ります。縦の直線には傾きが定義されないため、傾きの式で割り算をしません。"
-        }
-      ],
-      "family": "axis-parallel-line",
       "id": "chapter-three-check-practice-axis-parallel-line-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-axis-parallel-line"
+      "family": "axis-parallel-line",
+      "repair": "operation-axis-parallel-line",
+      "line": {
+        "mode": "fixed",
+        "fixed": {
+          "point": [
+            -1,
+            -2
+          ]
+        }
+      }
     },
     {
-      "prompt": "点 $(1,0)$ を通る縦の直線と横の直線の式をそれぞれ求めなさい。",
-      "answer": "縦の直線：$x=1$。横の直線：$y=0$。",
-      "hints": [
-        "縦の直線では横の座標が、横の直線では縦の座標が一定です。",
-        "縦の直線上の点は $(1,t)$ なので $x=1$。横の直線上の点は $(t,0)$ なので $y=0$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の直線では横の座標が、横の直線では縦の座標が一定です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦の直線上の点は $(1,t)$ なので $x=1$。横の直線上の点は $(t,0)$ なので $y=0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも指定点を通ります。縦の直線には傾きが定義されないため、傾きの式で割り算をしません。"
-        }
-      ],
-      "family": "axis-parallel-line",
       "id": "chapter-three-check-review-axis-parallel-line-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-axis-parallel-line"
+      "family": "axis-parallel-line",
+      "repair": "operation-axis-parallel-line",
+      "line": {
+        "mode": "fixed",
+        "fixed": {
+          "point": [
+            1,
+            0
+          ]
+        }
+      }
     },
     {
       "prompt": "点 $(1,2)$ を通り、直線 $y=2x+5$ に平行な直線を求めなさい。",

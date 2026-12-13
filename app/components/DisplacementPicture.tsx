@@ -1,6 +1,7 @@
 "use client";
-import {gapFrame,type Endpoints} from "../lib/point-gap";
+import {gapFrame,slopeRule,type Endpoints} from "../lib/point-gap";
 import {useSweep} from "../lib/use-figure-motion";
+import {Formula} from "./MathText";
 import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 
 const ink="#153553",teal="#006c60",amber="#9a520a";
@@ -8,16 +9,18 @@ const m=String.raw;
 const tint=(color:string,t:string)=>"\\textcolor{"+color+"}{"+t+"}";
 const square=(n:number,color:string)=>tint(color,n<0?"("+n+")":String(n))+"^2";
 
-function Trace({task,reduced}:{task:Endpoints;reduced:boolean}){
+function Trace({task,reduced,slope}:{task:Endpoints;reduced:boolean;slope:boolean}){
   const t=useSweep(reduced,4100);
   const {ax,ay,bx,by,cx,dx,dy,sx,sy,axis,x,y,startOffset,endOffset,xLabel,yLabel,progress,show}=gapFrame(task,t);
-  const abstract=axis
+  const abstract=slope
+    ?dx===0?"x="+task.a[0]:slopeRule(dx,dy,tint(teal,String(dx)),tint(amber,String(dy)))
+    :axis
     ?m`AB=\left|${tint(dx?teal:amber,String(dx||dy))}\right|=${Math.abs(dx||dy)}`
     :"AB^2="+square(dx,teal)+"+"+square(dy,amber);
   const description=`A (${task.a}) から B (${task.b}) への変化は横が ${dx}、縦が ${dy}。`+
-    (axis?"二点間の距離は、変化した方の絶対値。":"この二つの変化が直角をはさむので、距離の二乗は変化の二乗の和。");
+    (slope?dx?"傾きは縦の変化を横の変化で割った値。":"横の変化が 0 なので x が一定。":axis?"二点間の距離は、変化した方の絶対値。":"この二つの変化が直角をはさむので、距離の二乗は変化の二乗の和。");
   const horizontal=dy===0;
-  return <svg viewBox="0 0 350 212" role="img" aria-label={description} data-time={t}>
+  return <svg viewBox={slope?"0 0 350 258":"0 0 350 212"} role="img" aria-label={description} data-time={t}>
     <path d={`M${ax} ${ay}L${bx} ${by}`} stroke="#8497a7" strokeWidth="2" strokeDasharray="4 4"/>
     <g fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
       {dx!==0&&<g stroke={teal}>
@@ -38,12 +41,13 @@ function Trace({task,reduced}:{task:Endpoints;reduced:boolean}){
     <Label x={dx?bx:bx-69} y={dx?by-22*(sy||1):by} width={125} color={ink} tex={"B("+task.b+")"}/>
     <g opacity={xLabel}><Label x={dx?cx:bx-57} y={dx?ay+23*(sy||1):92} width={100} color={dx?teal:ink} tex={m`\Delta x=${dx}`}/></g>
     <g opacity={yLabel}><Label x={dy?bx+endOffset*(sx||1):cx} y={dy?92:147} width={100} color={dy?amber:ink} tex={m`\Delta y=${dy}`}/></g>
-    {show>0&&<g data-rule="" opacity={show}><Label x={175} y={192} width={330} color={ink} tex={abstract}/></g>}
+    {show>0&&<g data-rule="" opacity={show}>{slope?<foreignObject x="0" y="176" width="350" height="82"><div className="moving-label slope-result"><Formula tex={abstract} display/></div></foreignObject>:
+        <Label x={175} y={192} width={330} color={ink} tex={abstract}/>}</g>}
   </svg>;
 }
 
-export default function DisplacementPicture({task}:{task:Endpoints}){
-  return <MovingFigure className="distance-picture" data-passage="displacement">
-    {reduced=><Trace task={task} reduced={reduced}/>}
+export default function DisplacementPicture({task,slope=false}:{task:Endpoints;slope?:boolean}){
+  return <MovingFigure className="distance-picture" data-passage={slope?"slope":"displacement"}>
+    {reduced=><Trace task={task} reduced={reduced} slope={slope}/>}
   </MovingFigure>;
 }

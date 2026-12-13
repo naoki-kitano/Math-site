@@ -313,7 +313,7 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 直線の式 / axis-parallel-line
   {
-    "二点から垂直な直線を見抜く": ["line-equations-ready-axis-parallel-line-1-v1"],
+    "二点の一定の座標を式にする": ["line-equations-ready-axis-parallel-line-1-v1"],
     "一点を通る縦と横の直線を書く": [
       "line-equations-guided-axis-parallel-line-1-v1", "line-equations-practice-axis-parallel-line-1-v1",
       "line-equations-practice-axis-parallel-line-2-v1", "line-equations-practice-axis-parallel-line-3-v1",
@@ -332,9 +332,10 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 平行と垂直 / perpendicular-line
   {
     "垂直な直線の傾きを求める": ["parallel-perpendicular-ready-perpendicular-line-1-v1"],
-    "指定点を通る垂線を求める": [
+    "軸に平行な直線の垂線を求める": ["parallel-perpendicular-practice-perpendicular-line-2-v1"],
+    "傾きの積から指定点を通る垂線を求める": [
       "parallel-perpendicular-guided-perpendicular-line-1-v1", "parallel-perpendicular-practice-perpendicular-line-1-v1",
-      "parallel-perpendicular-practice-perpendicular-line-2-v1", "parallel-perpendicular-practice-perpendicular-line-3-v1",
+      "parallel-perpendicular-practice-perpendicular-line-3-v1",
       "parallel-perpendicular-review-perpendicular-line-1-v1",
     ],
   },

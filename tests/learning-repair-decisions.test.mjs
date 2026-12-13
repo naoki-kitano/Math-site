@@ -63,7 +63,7 @@ test("separate every member of a split family and reject accidental cross-credit
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,470);
+  assert.equal(pairedReviews.size-warmupReviews.size,471);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);

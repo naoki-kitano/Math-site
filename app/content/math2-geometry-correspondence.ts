@@ -31,11 +31,11 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'line-equations':{
-  title:'点からの差を結ぶ',goal:'点を通る式を、横と縦の変化から作ります。',check:m`傾きは横の差が $0$ でないときに使えます。縦の直線は $x=a$ です。`,
+  title:'直線上の横と縦の変化',goal:'点を通る式を、横と縦の変化から作ります。',check:m`傾きは横の差が $0$ でないときに使えます。縦の直線は $x=a$ です。`,
   steps:[
-   {label:'点からの変化',text:m`傾き $2$ で $A(-1,-2)$ を通る直線を作ります。まず $A$ の右上の点 $P(x,y)$ を考え、横と縦の差を読みます。`,formulas:[],diagram:diagram('point-slope',0)},
+   {label:'点からの変化',text:m`点 $A(-1,-2)$ を通り、傾きが $2$ の直線を考えます。$A$ から右上の点 $P(x,y)$ までの変化を見ます。`,formulas:[],diagram:diagram('point-slope',0)},
    {label:'縦は横の二倍',text:m`傾きが $2$ なので、縦の変化は横の変化の二倍です。`,formulas:[m`y-(-2)=2\{x-(-1)\}`,m`y+2=2(x+1)`],diagram:diagram('point-slope',1)},
-   {label:'一般の点へ',text:m`差を符号付きの変化と考えれば、$A$ の左下でも同じ式です。一般に、点 $A(a,b)$ を通り傾きが $m$ なら $y-b=m(x-a)$。この例では $a=-1,b=-2,m=2$ です。`,formulas:[m`y+2=2(x+1)`,m`y=2x`],diagram:diagram('point-slope',2)}
+   {label:'一般の点へ',text:m`左下へ進むと横も縦も負になります。傾きは同じです。一般に、点 $(a,b)$ を通り傾きが $m$ なら $y-b=m(x-a)$ です。`,formulas:[m`y+2=2(x+1)`,m`y=2x`],diagram:diagram('point-slope',2)}
   ]
  },
  'parallel-perpendicular':{

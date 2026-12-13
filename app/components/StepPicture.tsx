@@ -1,6 +1,7 @@
 import type {Step,StepDrawing} from "../content/lessons";
 import {movesBox} from "../lib/box-geometry";
 import {distinctSteps} from "../lib/step-heading";
+import FixedLinePicture from "./FixedLinePicture";
 import SectionPicture from "./SectionPicture";
 import DisplacementPicture from "./DisplacementPicture";
 import CancellationPicture from "./CancellationPicture";
@@ -13,6 +14,8 @@ import ConfidencePicture from "./ConfidencePicture";
 
 function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
+    case "fixed":return <FixedLinePicture key={key} task={drawing.task}/>;
+    case "slope":return <DisplacementPicture key={key} task={drawing.task} slope/>;
     case "section":return <SectionPicture key={key} task={drawing.task}/>;
     case "displacement":return <DisplacementPicture key={key} task={drawing.task}/>;
     case "cancel":return <CancellationPicture key={key} task={drawing.task}/>;

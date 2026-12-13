@@ -14,6 +14,7 @@ const routes=[
   ["ma-circular-permutation","basics"],["trig-unit-circle","basics"],
   ["mb-normal-distribution","basics"],["m3-derivative-meaning","basics"],
   ["mc-vector-components","examples"],
+  ["line-equations","return-question","line-equations-ready-line-through-points-1-v1"],
 ];
 
 // Compare the same frame with each label black and then red. This locates its
@@ -77,11 +78,30 @@ try {
   let checked=0;
   for(const width of [320,1100]){
     const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
-    for(const [slug,hash] of routes){
-      const url=base+"/learn/"+slug+suffix+"#"+hash;
+    for(const [slug,hash,exercise] of routes){
+      const url=base+"/learn/"+slug+suffix+(exercise?"?exercise="+exercise:"")+"#"+hash;
       await page.goto(url,{waitUntil:"networkidle"});
       const active=page.locator(".task-pane:not([hidden])");
+      if(exercise){
+        await active.locator(".step-next:visible").first().click();
+        const printed=active.locator("[data-rule] [data-tex]:visible").first();
+        await printed.waitFor();
+        const copies=await printed.evaluate(node=>{
+          const html=node.querySelector(".katex-html"),math=node.querySelector(".katex-mathml");
+          return Number(html.getBoundingClientRect().width>0)+Number(getComputedStyle(math).position==="static"&&math.getBoundingClientRect().width>0);
+        });
+        assert.equal(copies,1,"exactly one visible block equation in an SVG");
+      }
+      console.log("Checking",slug,width);
+      // In the narrow layout the numerical vector follows the introductory
+      // arrow, while a wider layout can show both at once.
       const figure=active.locator("svg:has(foreignObject):visible").first();
+      if(slug==="mc-vector-components"&&!await figure.count()){
+        const task=await active.getAttribute("data-task-pane");
+        await active.locator(".step-next:visible").first().click();
+        await figure.waitFor();
+        assert.equal(await active.getAttribute("data-task-pane"),task);
+      }
       await figure.waitFor();
       await page.addStyleTag({content:"foreignObject, foreignObject * {color:var(--qa-label-color, black)!important}"});
       checked+=await checkFigure(figure,slug+" "+width+"px");

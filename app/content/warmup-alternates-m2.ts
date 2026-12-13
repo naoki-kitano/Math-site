@@ -1,3 +1,4 @@
+import {lineReview} from "./line-exercises";
 import type { ReviewAlternate } from "./review-alternates";
 const m = String.raw;
 
@@ -296,12 +297,7 @@ export const warmupAlternatesM2 = {
     title: "長さの正の値をとる", reason: m`斜辺を $c$ とすると、三平方の定理より $c^2=4^2+1^2=17$。$c>0$ なので $c=\sqrt{17}$ です。`,
     answer: m`$\sqrt{17}$`,
   },
-  "line-equations-ready-line-through-points-1-v1": {
-    kind: "paper", prompt: m`二点 $(-1,4),(2,-2)$ を通る直線の傾きは？`,
-    hint: m`横に $1$ 進むときの縦の変化を求めます。`,
-    title: "変化量の比をとる", reason: m`横の変化は $2-(-1)=3$、縦は $-2-4=-6$。傾きは $\frac{-6}{3}=-2$ です。`,
-    answer: m`$-2$`,
-  },
+  "line-equations-ready-line-through-points-1-v1": lineReview({mode:"slope",points:{a:[-1,4],b:[2,-2]}}),
   "point-line-distance-ready-point-line-distance-1-v1": {
     kind: "paper", prompt: m`直線 $y=-2x+5$ を $ax+by+c=0$ と表し、$(a,b,c)$ の一組を答えなさい。`,
     hint: m`両辺から右辺を引き、同じ文字の項を見比べます。`,

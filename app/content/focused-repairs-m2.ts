@@ -409,8 +409,8 @@ export const focusedRepairsM2: FocusedRepair[] = [
   },
   {
     ids: ["parallel-perpendicular-practice-perpendicular-line-2-v1"],
-    title: "縦の直線に垂直な方向",
-    text: m`$x=-5$ は縦の直線です。これに垂直な直線は横向きなので、点 $(3,-1)$ を通るなら縦の座標を固定し、$y=-1$ と書きます。`,
+    title: "縦と横の直線が交わる角",
+    text: m`$x=-5$ は縦の直線です。これに垂直な直線は横向きなので、点 $(3,-1)$ を通るなら $y=-1$。逆に、横の直線に垂直でこの点を通る直線は $x=3$ です。`,
   },
   {
     ids: ["circle-equation-practice-circle-center-radius-2-v1"],

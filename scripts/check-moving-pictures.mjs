@@ -15,12 +15,13 @@ const {slices,roundTrips}=await loadContent("../lib/integral-pictures");
 const {variation}=await loadContent("../lib/polynomial-variation");
 const group=env.MATHCANVAS_PICTURE_GROUP??"all";
 function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.drawing.task;}
-const linked=q=>q.steps.find(s=>["confidence","tangent","variation","gap","cancel","displacement","section"].includes(s.drawing?.kind))?.drawing;
+const linked=q=>q.steps.find(s=>["confidence","tangent","variation","gap","cancel","displacement","section","slope","fixed"].includes(s.drawing?.kind))?.drawing;
 const cases=[
  ...Object.keys(slices),...Object.keys(roundTrips),
  ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
 ].filter(id=>{
  const q=exerciseById[id],picture=linked(q);
+ if(group==="lines")return picture?.kind==="slope"||picture?.kind==="fixed";
  if(group==="working")return picture?.workingTex!==undefined;
  if(group==="ordinate")return picture?.kind==="variation"&&picture.task.goal==="graph-sketch"&&picture.task.curve[2]!==0;
  return group==="all"||(group==="linked"&&picture)||(picture?.kind??(areaFor(q)?"probability":"integral"))===group;
@@ -165,7 +166,7 @@ try{
     const area=areaFor(exerciseById[id]);
     const scene=linked(exerciseById[id]),timer=scene?"data-time":"data-sweep";
     const tag=scene?.kind==="tangent"?"tangent-"+(1+Math.sign(scene.task.p**2+scene.task.c-scene.task.q)):
-      scene&&["gap","cancel","displacement","section"].includes(scene.kind)?scene.kind+"-"+id:
+      scene&&["gap","cancel","displacement","section","slope","fixed"].includes(scene.kind)?scene.kind+"-"+id:
       scene?.kind==="variation"?"variation-"+variation(scene.task.curve).kind+"-"+scene.task.goal:
       scene?"confidence-"+scene.task.from+"-"+scene.task.to:null;
     const trip=!!roundTrips[id],key=tag??(area?area.kind+(

@@ -24,19 +24,21 @@ export async function sampleLinked(svg,{kind,task}){
     const region=r(svg);
     const labels=all("foreignObject [data-tex]").map(n=>{
       const html=n.querySelector(".katex-html"),name=n.dataset.tex;
-      const el=r(html).width?html:n.querySelector(".katex-mathml semantics>:first-child");
+      const mathml=n.querySelector(".katex-mathml semantics>:first-child");
+      check(!(r(html).width&&getComputedStyle(n.querySelector(".katex-mathml")).position==="static"&&r(mathml).width),"two painted copies of "+name);
+      const el=r(html).width?html:mathml;
       const box=r(el);
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(kind==="cancel"||kind==="displacement"?4:5),"missing labels");
+    check(labels.length>=(["cancel","displacement","slope","fixed"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(kind==="displacement"){
+    if(kind==="displacement"||kind==="slope"||kind==="fixed"){
       const dots=all("circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -117,6 +119,36 @@ export async function sampleLinked(svg,{kind,task}){
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
   }
+  function fixed(time){
+    const {normal,point:[a,b]}=task;
+    const x=attr("[data-anchor]","cx"),y=attr("[data-anchor]","cy");
+    const u=attr("[data-vertical]","x1"),v=attr("[data-horizontal]","y1");
+    compare(u,attr("[data-vertical]","x2"));compare(v,attr("[data-horizontal]","y2"));
+    const ink=all("foreignObject [data-tex]").map(n=>n.dataset.tex);
+    check(ink.includes("P("+task.point+")"),"specified point");
+    if(normal){
+      const {fixed,value}=normal;
+      check(ink.includes(fixed+"="+value),"given line");
+      if(fixed==="x"){
+        compare(v,y);
+        check(ink.includes("y="+b)&&(value-a)*(u-x)>0,"line on wrong side");
+      }else{
+        compare(u,x);
+        check(ink.includes("x="+a)&&(value-b)*(v-y)<0,"line on wrong side");
+      }
+    }else{
+      compare(x,u);compare(y,v);
+      check(ink.includes("x="+a)&&ink.includes("y="+b),"missing equations");
+    }
+    if(normal?.fixed!=="x")check(ink.includes("("+a+",t)"),"variable ordinate");
+    if(normal?.fixed!=="y")check(ink.includes("(t,"+b+")"),"variable abscissa");
+    const vert=attr("[data-vertical]","y2"),across=attr("[data-horizontal]","x2");
+    for(const dot of all("circle:not([data-anchor])")){
+      const a=val(dot,"cx"),b=val(dot,"cy");
+      check(a===u&&b===vert||a===across&&b===v,"detached moving point");
+    }
+    if(time===1)check(vert<v&&across>u,"incomplete intersection");
+  }
   function displacement(time){
     const dx=task.b[0]-task.a[0],dy=task.b[1]-task.a[1];
     const [a,b]=all("circle");
@@ -145,6 +177,14 @@ export async function sampleLinked(svg,{kind,task}){
       compare(attr("[data-rule]","opacity"),1);
       const term=n=>(n<0?"("+n+")":String(n))+"^2";
       const display=labels[4].replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
+      if(kind==="slope"){
+        const gcd=(a,b)=>b?gcd(b,a%b):a;
+        const g=gcd(Math.abs(dx),Math.abs(dy)),n=dy/g*Math.sign(dx),d=Math.abs(dx)/g;
+        const value=d===1?String(n):(n<0?"-":"")+"\\frac{"+Math.abs(n)+"}{"+d+"}";
+        const raw="\\frac{"+dy+"}{"+dx+"}";
+        check(display===(dx?"m=\\dfrac{"+dy+"}{"+dx+"}"+(value===raw?"":"="+value):"x="+task.a[0]),"slope "+display);
+        return;
+      }
       const expected=dx&&dy?"AB^2="+term(dx)+"+"+term(dy):"AB=\\left|"+(dx||dy)+"\\right|="+Math.abs(dx||dy);
       check(display===expected,"distance label "+display);
     }
@@ -359,7 +399,8 @@ export async function sampleLinked(svg,{kind,task}){
     if(t!==rows.at(-1)?.[0]){
       checkInk();
       if(kind==="section")section(t);
-      else if(kind==="displacement")displacement(t);
+      else if(kind==="displacement"||kind==="slope")displacement(t);
+      else if(kind==="fixed")fixed(t);
       else if(kind==="cancel")cancel(t);
       else if(kind==="gap")gap(t);
       else if(kind==="tangent")tangent(t);

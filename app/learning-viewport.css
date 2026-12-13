@@ -489,3 +489,5 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 }
 
 :is(.cancel-picture,.distance-picture,.section-picture) .moving-label{font-size:20px}
+.moving-label.slope-result{height:100%;display:grid;place-items:center}
+.moving-label.slope-result :is(.formula,.katex-display){margin:0;padding:0}
