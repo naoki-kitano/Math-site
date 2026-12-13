@@ -1,3 +1,4 @@
+import {balanceExperience,exchangeRows} from "../../lib/paired-records";
 import {durationTiles,sortingPositions} from "../../lib/data-motion";
 import {coinSimulation} from "../../content/coin-simulation";
 import {
@@ -282,100 +283,74 @@ function varianceSquares(t: number, standard: boolean) {
     </>
   );
 }
-function scatter(t: number, means: boolean) {
-  const x = (n: number) => 65 + n * 55,
-    y = (n: number) => 127 - n * 29;
-  const records = [
-    [1, 1],
-    [2, 3],
-    [3, 2],
-  ];
+// The table and plot use the same row positions throughout the exchange.
+// The right-hand square is shown only when the second positive product exists.
+function scatter(t: number, compare: boolean) {
+  const rows = exchangeRows(compare ? t : 0);
+  const x = (v: number) => 155 + 41 * v;
+  const y = (v: number) => 134 - 35 * v;
+  const rowY = (v: number) => 17 + 37 * v;
+  const added = t === 1;
+  const colors = [blue, amber, "#5850a1"];
   return (
     <>
-      <Segment a={[48, 127]} b={[270, 127]} color={line} />
-      <Segment a={[65, 140]} b={[65, 19]} color={line} />
-      <MathLabel p={[281, 127]} tex="x" width={22} />
-      <MathLabel p={[58, 12]} tex="y" width={19} />
-      {[1, 2, 3].map((v) => (
-        <g key={v}>
-          <MathLabel p={[x(v), 143]} tex={String(v)} width={20} />
-          <MathLabel p={[50, y(v)]} tex={String(v)} width={18} />
-        </g>
-      ))}
-      {means && (
-        <>
-          <Segment a={[x(2), y(0)]} b={[x(2), y(3.5)]} color={amber} dash />
-          <Segment a={[x(0), y(2)]} b={[x(3.5), y(2)]} color={amber} dash />
-        </>
-      )}
-      {records.map(([a, b], i) => (
-        <g key={a}>
-          {means ? (
-            <>
-              <Segment a={[x(a), y(b)]} b={[mix(x(a), x(2), t), y(b)]} />
-              <Segment
-                a={[mix(x(a), x(2), t), y(b)]}
-                b={[mix(x(a), x(2), t), mix(y(b), y(2), t)]}
-                color={amber}
-              />
-            </>
-          ) : (
-            <Segment a={[x(a), y(0)]} b={[x(a), y(b * t)]} dash />
-          )}
-          <Dot
-            p={[x(a), y(means ? b : b * t)]}
-            color={i === 0 ? amber : blue}
-          />
-        </g>
-      ))}
+      <MathLabel p={[28, 17]} tex="x" width={22} size={17} />
+      <MathLabel p={[87, 17]} tex="y" width={22} size={17} />
+      <Segment a={[8, 34]} b={[108, 34]} color={line} width={1} />
+      <Segment a={[x(0), y(0)]} b={[298, y(0)]} color={line} />
+      <Segment a={[x(0), y(0)]} b={[x(0), 14]} color={line} />
+      <MathLabel p={[309, y(0)]} tex="x" size={16} width={20} />
+      <MathLabel p={[170, 15]} tex="y" size={16} width={20} />
+      {compare && <>
+        <rect x={x(1)} y={y(2)} width={41} height={35} fill={lightBlue} />
+        <MathLabel p={[x(1.5), y(1.5)]} tex="+1" size={16} width={38} color={blue} />
+        {added && <g>
+          <rect x={x(2)} y={y(3)} width={41} height={35} fill={lightBlue} />
+          <MathLabel p={[x(2.5), y(2.5)]} tex="+1" size={16} width={38} color={blue} />
+        </g>}
+        <Segment a={[x(2), y(0)]} b={[x(2), 14]} color={line} width={1.4} dash />
+        <Segment a={[x(0), y(2)]} b={[298, y(2)]} color={line} width={1.4} dash />
+      </>}
+      {rows.map(({x:a,y:b,row,offset},i) => {
+        const color = colors[i];
+        const dot:Point = [x(row), y(compare ? b : b * t)];
+        return (
+          <g key={a} data-pair={a}>
+            <MathLabel p={[28, rowY(a)]} tex={String(a)} width={22} size={17} />
+            <MathLabel p={[87 + offset, rowY(row)]} tex={String(b)} width={22} size={17} color={color} />
+            <MathLabel p={[x(a), 150]} tex={String(a)} width={22} size={15} />
+            <MathLabel p={[139, y(a)]} tex={String(a)} width={22} size={15} />
+            {!compare && <Segment a={[x(a),y(0)]} b={dot} color={color} dash width={1.3} />}
+            <Dot p={dot} color={color} r={4.8} />
+          </g>
+        );
+      })}
     </>
   );
 }
-function groupPoints(t: number) {
-  const groups = [
-    [
-      [1, 2],
-      [2, 1],
-      [2, 3],
-      [3, 2],
-    ],
-    [
-      [6, 7],
-      [7, 6],
-      [7, 8],
-      [8, 7],
-    ],
-  ];
+
+function assignment(t: number) {
   return (
     <>
-      <Segment a={[39, 129]} b={[285, 129]} color={line} />
-      <Segment a={[39, 129]} b={[39, 18]} color={line} />
-      <Word p={[218, 148]}>アイス販売数</Word>
-      <Word p={[69, 13]}>プール来場者数</Word>
-      {groups.map((group, g) => (
-        <g key={g}>
-          {group.map(([x, y], i) => (
-            <Dot
-              key={i}
-              p={[48 + x * 25, 125 - y * 11]}
-              color={g && t > 0.5 ? amber : blue}
-            />
-          ))}
-          <ellipse
-            cx={48 + (g ? 7 : 2) * 25}
-            cy={125 - (g ? 7 : 2) * 11}
-            rx={32 * t}
-            ry={18 * t}
-            stroke={g ? amber : blue}
-            fill="none"
-          />
-          <g opacity={t}>
-            <Word p={[g ? 251 : 102, g ? 75 : 70]} color={g ? amber : blue}>
-              {g ? "暑い日" : "涼しい日"}
-            </Word>
-          </g>
+      {[76, 244].map((x, i) => (
+        <g key={x}>
+          <rect x={x-74} y="24" width="148" height="140" fill="#f5f8fa" rx={10} />
+          <text x={x-9} y={12} textAnchor="middle" dominantBaseline="central" fontSize={15} fill="#233d55">方法</text>
+          <MathLabel p={[x+16, 12]} tex={i ? "B" : "A"} width={22} size={16} />
         </g>
       ))}
+      {balanceExperience(t).map(({x,y,experienced}, i) => {
+        const color=experienced ? blue : amber;
+        return (
+          <g key={i} data-participant={i}>
+            <rect x={x-31} y={y-13} width={62} height={26} rx={5}
+              stroke={color} fill={experienced ? lightBlue : lightAmber} />
+            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill={color} fontSize={16}>
+              {experienced ? "経験者" : "初めて"}
+            </text>
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -502,27 +477,34 @@ export const dataOperations = {
   "m1-scatterplot": scene(
     "同じ人の二つの値を一点にする",
     [
-      m`三人の組 $(1,1),(2,3),(3,2)$ を散布図にします。まず各人の最初の値を横軸に取ります。`,
-      m`同じ人の二番目の値だけ上に進みます。値の組を保つので、一点が一人分を表します。`,
+      m`表の一行が一人分です。まず $x$ の値で点の横の位置を決めます。`,
+      m`同じ行の $y$ の高さまで上げます。二人目の点は $(2,3)$ です。`,
     ],
     (t) => scatter(t, false),
   ),
-  "m1-correlation-coefficient": scene(
-    "横と縦を同じ平均点から測る",
-    [
-      m`三つの組 $(1,1),(2,3),(3,2)$ の平均点は $(2,2)$。点ごとに横と縦の偏差を取り出します。`,
-      m`左下の点では二つの偏差がともに $-1$、積は正。他の点はどちらかの偏差が $0$ です。この積の和が相関係数の分子になります。`,
-    ],
-    (t) => scatter(t, true),
-  ),
-  "m1-correlation-causality": scene(
-    "同じ気温帯の点を囲んでみる",
-    [
-      m`アイス販売数とプール来場者数の例です。全体の点は右上がりに見えます。`,
-      m`暑い日と涼しい日を分けると、各組の中に同じ右上がりは見えません。両方に関係する気温も考える必要があります。`,
-    ],
-    groupPoints,
-  ),
+  "m1-correlation-coefficient": {
+    ...scene(
+      "片方の列だけを並べ替えると？",
+      [
+        m`例題の三人の記録です。破線はそれぞれの平均。偏差の積が $+1$ なのは左下の点だけで、$r=\frac12$ です。`,
+        m`$y$ だけを小さい順にすると、右上にも積が $+1$ の点ができます。二乗和は変わらないのに、$r=\frac{1+1}{2}=1$。`,
+        m`二人目と三人目の $y$ を元に戻すと、$r=\frac12$。別の人の値を組にしないよう、並べ替えるときは行ごと動かします。`,
+      ],
+      (t) => scatter(t, true),
+    ),
+    duration: 1250,
+  },
+  "m1-correlation-causality": {
+    ...scene(
+      "経験の違いをそろえる",
+      [
+        m`実験前に組分けを見直します。方法 $A$ の $4$ 人は全員が経験者、方法 $B$ の $4$ 人は全員が初めてです。`,
+        m`それぞれ $2$ 人ずつ入れ替えると、経験者はどちらも半数です。経験の有無をそろえて、方法の違いを比べられます。`,
+      ],
+      assignment,
+    ),
+    duration: 1250,
+  },
   "m1-hypothesis-thinking": scene(
     "観測した偏り以上の棒を集める",
     [

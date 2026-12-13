@@ -1,4 +1,5 @@
 import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,sum,frac,staged} from "./math1-data-authoring";
+import {pairedRecords} from "../lib/paired-records";
 import type {Worked} from "./math1-topic";
 export type Pair=[number,number];
 export const scatterData:Pair[]=[[1,2],[2,1],[3,3],[4,3],[5,5]];
@@ -25,7 +26,7 @@ export const scatterplots=dataTopic("m1-scatterplot","散布図と相関","一�
 
 export const correlationCases:Pair[][]=[
  [[1,5],[2,2],[4,4],[5,1]], [[-1,1],[0,-1],[1,0]], [[1,2],[2,4],[3,6]],
- [[1,6],[2,4],[3,2]], [[-1,1],[0,0],[1,1]], [[-2,-1],[0,1],[2,0]],
+ [[1,6],[2,4],[3,2]], [[1,2],[2,4],[4,4],[5,2]], [[0,2],[1,1],[3,5],[4,4]],
 ];
 export function correlationParts(pairs:Pair[]){
  const n=pairs.length,sx=sum(pairs.map(p=>p[0])),sy=sum(pairs.map(p=>p[1]));
@@ -33,17 +34,20 @@ export function correlationParts(pairs:Pair[]){
  const xx=sum(dx.map(x=>x*x)),yy=sum(dy.map(y=>y*y)),xy=sum(dx.map((x,i)=>x*dy[i]));
  return {n,sx,sy,dx,dy,xx,yy,xy};
 }
-function correlation(pairs:Pair[]):Worked{
+function correlation(pairs:Pair[], withTable=false):Worked{
  const {n,sx,sy,dx,dy,xx,yy,xy}=correlationParts(pairs),product=xx*yy;
- const pairsWork=dx.map((x,i)=>m`$(${frac(x,n)},${frac(dy[i],n)})$`).join("、");
- const products=dx.map((x,i)=>m`(${frac(x,n)})\cdot(${frac(dy[i],n)})`).join("+");
- const squaresX=dx.map(x=>`(${frac(x,n)})^2`).join("+"),squaresY=dy.map(y=>`(${frac(y,n)})^2`).join("+");
+ const productSum=!withTable
+  ? "偏差の組は "+dx.map((x,i)=>m`$(${frac(x,n)},${frac(dy[i],n)})$`).join("、")+"。積の和は"
+  : m`平均を引き、同じ組の偏差を掛けます。積の和は`;
+ const factor=(x:number)=>x<0||x%n!==0?`(${frac(x,n)})`:frac(x,n);
+ const products=dx.map((x,i)=>m`${factor(x)}\cdot${factor(dy[i])}`).join("+");
+ const squares=(v:number[])=>v.map(x=>`${factor(x)}^2`).join("+");
  const r=xy===0?"0":Number.isInteger(Math.sqrt(product))?frac(xy,Math.sqrt(product)):m`\frac{${xy}}{\sqrt{${product}}}`;
  const steps=[
-  {title:'それぞれの平均',text:m`横の値の平均は $\bar x=${frac(sx,n)}$、縦は $\bar y=${frac(sy,n)}$ です。`},
-  {title:'同じ対象の偏差の組',text:m`各値からその平均を引くと、偏差の組は ${pairsWork}。同じ組を掛けるので、積の和は $${products}=${frac(xy,n*n)}$ です。`},
-  {title:'二種類の二乗和',text:m`横の偏差の二乗和は $${squaresX}=${frac(xx,n*n)}$。縦の偏差の二乗和は $${squaresY}=${frac(yy,n*n)}$。`},
-  {title:'積の和を分母で割る',text:m`二乗和はどちらも正です。偏差の積の和を、二乗和の積の平方根で割ると、$r=\frac{${frac(xy,n*n)}}{\sqrt{${frac(xx,n*n)}\cdot${frac(yy,n*n)}}}=${r}$。`}
+  {title:'それぞれの平均',text:m`$\bar x=${frac(sx,n)}$、$\bar y=${frac(sy,n)}$。この二つを基準にします。`},
+  {title:'同じ組の偏差を掛ける',text:m`${productSum} $${products}=${frac(xy,n*n)}$。`},
+  {title:'偏差の二乗和',text:m`$x$ は $${squares(dx)}=${frac(xx,n*n)}$。$y$ は $${squares(dy)}=${frac(yy,n*n)}$。`},
+  {title:'相関係数',text:m`両方の二乗和が正なので、$r=\frac{${frac(xy,n*n)}}{\sqrt{${frac(xx,n*n)}\cdot${frac(yy,n*n)}}}=${r}$。`}
  ];
  return staged(w(m`対応する組 $(x,y)$ が ${pairs.map(p=>`$(${p[0]},${p[1]})$`).join('、')} です。相関係数を求めなさい。`,m`$r=${r}$。`,"同じ対象の偏差同士を掛けます。",steps.map(s=>s.text).join('\n')),steps);
 }
@@ -57,10 +61,14 @@ const changeOnePair=staged(w(
   {title:"変わる前",text:"平均は $(2,4)$ です。最後の組の偏差の積は $(3-2)(6-4)=2$ です。"},
   {title:"平均を求め直す",text:"横の平均はそのままで、縦の平均は $2$ に下がります。最後の組の偏差の積は $(3-2)(0-2)=-2$。正から負に変わります。"},
  ]);
-const coefficients=skill("correlation-calculation","同じ組の偏差を掛ける",m`同じ組の偏差の積を全組について平均した値を $s_{xy}$ と書くと、相関係数は $r=\frac{s_{xy}}{s_xs_y}$。$s_x,s_y$ はそれぞれの標準偏差で、両方が正のときだけ定義します。分子と分母を同じ個数倍すると、「偏差の積の和」を「二つの偏差の二乗和の積の平方根」で割っても同じ値になります。`,correlation([[1,1],[2,3],[3,2]]),correlationCases.map((pairs,i)=>i===2?changeOnePair:correlation(pairs)));
+const coefficients=skill("correlation-calculation","同じ組の偏差を掛ける",m`同じ組の偏差の積を全組について平均した値を $s_{xy}$ と書くと、相関係数は $r=\frac{s_{xy}}{s_xs_y}$。$s_x,s_y$ はそれぞれの標準偏差で、両方が正のときだけ定義します。分子と分母を同じ個数倍すると、「偏差の積の和」を「二つの偏差の二乗和の積の平方根」で割っても同じ値になります。`,correlation(pairedRecords,true),correlationCases.map((pairs,i)=>i===2?changeOnePair:correlation(pairs)));
 function applicability(sx:number,sy:number):Worked{return w(m`二つの変量の標準偏差は $s_x=${sx},s_y=${sy}$ です。相関係数は定義できますか。理由も述べなさい。`,sx*sy===0?"定義できません。分母が$0$になります。":"定義できます。両方の標準偏差が正です。","公式の分母を確かめます。",m`分母は $s_xs_y=${sx*sy}$。${sx*sy===0?`$0$ で割れないので、相関係数を $0$ と置くこともできません。`:"正なので相関係数を定義できます。数値を計算するには偏差の積の情報も必要です。"}`);}
-const defined=skill("correlation-domain","定義できる条件",m`片方が全て同じ値なら、その標準偏差は $0$。相関係数は分母が $0$ となり、定義できません。「相関係数が$0$」とは違います。`,applicability(0,2),[applicability(2,0),applicability(3,2),applicability(0,0),applicability(1,4),applicability(0,5),applicability(2,3)]);
-const interpretation=skill("correlation-strength","符号と直線的な強さ",m`$-1\le r\le1$。符号が傾向の向き、$|r|$ が直線的な関係の強さを表します。`,w(m`$A$ の相関係数は $-0.9$、$B$ は $0.4$。直線的な関係が強いのはどちらですか。`,m`$A$。負でも絶対値が大きいからです。`,"符号ではなく絶対値を比べます。",m`$|-0.9|=0.9>0.4$。$A$ は強い右下がり、$B$ はそれより弱い右上がりです。`),[
+// In a short judgement, give the decisive comparison and the conclusion together.
+function judgement(sample:Worked,title:string,text:string){
+ return staged(sample,[{title,text}]);
+}
+const defined=skill("correlation-domain","定義できる条件",m`片方が全て同じ値なら、その標準偏差は $0$。相関係数は分母が $0$ となり、定義できません。「相関係数が$0$」とは違います。`,judgement(applicability(0,2),"分母を確かめる",m`$s_xs_y=0\cdot2=0$ で割れないため、相関係数は定義できません。$r=0$ とは違います。`),[applicability(2,0),applicability(3,2),applicability(0,0),applicability(1,4),applicability(0,5),applicability(2,3)]);
+const interpretation=skill("correlation-strength","符号と直線的な強さ",m`$-1\le r\le1$。符号が傾向の向き、$|r|$ が直線的な関係の強さを表します。`,judgement(w(m`$A$ の相関係数は $-0.9$、$B$ は $0.4$。直線的な関係が強いのはどちらですか。`,m`$A$。負でも絶対値が大きいからです。`,"符号ではなく絶対値を比べます。",m`$|-0.9|=0.9>0.4$。$A$ は強い右下がり、$B$ はそれより弱い右上がりです。`),"強さは絶対値で比べる",m`$|-0.9|=0.9>0.4$ なので、直線的な関係は $A$ の方が強く、向きは右下がりです。`),[
  w(m`相関係数 $0.8$ と $-0.3$ では、直線的な関係が強いのはどちらですか。`,m`$0.8$ の方。`,"絶対値を比べます。",m`$|0.8|=0.8>|-0.3|=0.3$。正負では強さを決めません。`),
  w(m`相関係数 $-0.7$ と $0.7$ の直線的な関係の強さと向きを比べなさい。`,"強さは同じで、向きは反対です。","強さには絶対値、向きには符号を使います。",m`絶対値はどちらも $0.7$。前者は右下がり、後者は右上がりの傾向です。`),
  w(m`相関係数 $-0.95$ と $0.6$ では、直線的な関係が強いのはどちらですか。`,m`$-0.95$ の方。`,"負の数であっても絶対値を見ます。",m`$0.95>0.6$ なので、右下がりの関係の方が直線的には強いです。`),
@@ -68,7 +76,7 @@ const interpretation=skill("correlation-strength","符号と直線的な強さ",
  w(m`相関係数 $0.5$ と $-0.9$ ではどちらの直線的な関係が強いですか。`,m`$-0.9$ の方。`,"二つの絶対値を比べます。",m`$0.9>0.5$。符号は向きであって、負だから弱いわけではありません。`),
  w(m`相関係数 $0.6$ と $-0.6$ の強さと向きを比べなさい。`,"直線的な強さは同じ、向きは反対です。","同じ絶対値かどうかを確かめます。",m`絶対値はともに $0.6$。正は右上がり、負は右下がりです。`)
 ]);
-const nonlinear=skill("zero-correlation-limits","0が意味しないこと","相関係数が測るのは直線的な関係です。散布図も併せて見ます。",w(m`組 $(-1,1),(0,0),(1,1)$ の相関係数は $0$。二つの変量には何の関係もないといえますか。`,m`いえません。$y=x^2$ という曲線的な関係があります。`,"点が曲線上に並ぶ可能性を考えます。",m`左側と右側で偏差の積が打ち消し合い、$r=0$。しかし三点は全て $y=x^2$ を満たします。`),[
+const nonlinear=skill("zero-correlation-limits","相関係数が0のとき","相関係数が測るのは直線的な関係です。散布図も併せて見ます。",judgement(w(m`組 $(-1,1),(0,0),(1,1)$ の相関係数は $0$。二つの変量には何の関係もないといえますか。`,m`いえません。$y=x^2$ という曲線的な関係があります。`,"点が曲線上に並ぶ可能性を考えます。",m`左側と右側で偏差の積が打ち消し合い、$r=0$。しかし三点は全て $y=x^2$ を満たします。`),"直線以外の関係を探す",m`左右で偏差の積が打ち消し合っても、三点は全て $y=x^2$ 上にあります。無関係とはいえません。`),[
  w(m`$r=0$ でした。「二つの量は無関係」と断言してよいですか。`,"断言できません。曲線的な関係が残る可能性があります。","直線的な関係と、あらゆる関係を区別します。","相関係数が$0$でも、散布図が曲線状になる例があります。まず散布図を確かめます。"),
  w(m`組 $(-2,4),(0,0),(2,4)$ で $r=0$ です。関係を確かめるには何を見ますか。`,"散布図を見ます。放物線上に並んでいます。","各点が同じ式を満たすか調べます。",m`三点はいずれも $y=x^2$。相関係数だけでなく、曲線状の並びを読みます。`),
  w("散布図が左右対称な谷形で、相関係数が$0$でした。矛盾していますか。","矛盾しません。直線的な傾向が打ち消し合っても曲線的な関係はあり得ます。","谷の左右で、増減の方向が違うことを考えます。","左側の右下がりと右側の右上がりが打ち消し合うことがあります。相関係数だけでは谷形を説明しきれません。"),
@@ -77,6 +85,7 @@ const nonlinear=skill("zero-correlation-limits","0が意味しないこと","相
  w("谷形に並ぶ点の相関係数が$0$でした。相関係数だけで分布を説明するのは十分ですか。","十分ではありません。谷形という曲線的な関係も示す必要があります。","一つの直線の傾きで谷形を表せるか考えます。","相関係数は曲線の形を伝えません。散布図と併せて説明します。")
 ]);
 export const correlationCoefficient=dataTopic("m1-correlation-coefficient","相関係数","平均からの二つのずれは、同じ向きに出やすいだろうか？",["同じ対象の偏差同士を掛けると、同じ方向にずれる組は正、反対方向にずれる組は負になります。","同じ組の偏差の積を全組について平均し、それを二つの標準偏差の積で割ったものが相関係数です。両方の標準偏差が正であることを確かめます。"],"組を崩さず計算し、定義の条件・向き・直線的な強さを区別します。",[coefficients,defined,interpretation,nonlinear]);
+correlationCoefficient.lesson.operationAt={example:"correlation-calculation",position:"after"};
 
 type CausalCase={association:string;claim:string;other:string};
 export const causalCases:CausalCase[]=[
@@ -93,8 +102,25 @@ function causal(c:CausalCase):Worked{
   "二つの量を同時に変えそうなものを探します。",
   `${c.other}が両方に影響したかもしれません。${c.other}をそろえても、ほかの要因が残れば原因は断定できません。`);
 }
-const causality=skill("correlation-not-cause","関連と原因を区別する","一緒に変わることと、一方が他方を変えることは別です。第三の要因や、因果の逆方向も考えます。",causal({association:"暑い日に、アイスの販売数とプールの来場者数がともに多かった",claim:"アイスを売ればプールの来場者が増える",other:"気温"}),causalCases.map(causal));
-const comparisons=skill("fair-comparison","比較する条件をそろえる","方法の効果を調べたいときは、方法以外の条件が違っていないかを確認します。無作為な割付は偏りを減らす工夫ですが、一度の結果を絶対的な証明にはしません。",w("二つの学習方法を比べますが、一方は既に経験のある人だけ、他方は初めての人だけでした。結果の差を方法の効果だけといえますか。","いえません。経験の違いが混ざっています。","方法以外に違う条件を探します。","事前の経験をそろえる、無作為に方法を割り付けるなどの工夫が必要です。人数や実施時間も確認します。"),[
+const direction=w(
+ "欠席が多い生徒ほど、補習を受けた日数も多くなっていました。補習が欠席を増やしたといえますか。",
+ "いえません。欠席が多いために補習を受けた可能性もあります。",
+ "原因と結果を入れ替えた説明も考えます。",
+ "授業を休んだ分を補うために、補習を受けたのかもしれません。相関だけでは原因の向きは分かりません。"
+);
+const causality=skill("correlation-not-cause","関連と原因を区別する",
+ "二つの量が一緒に変わったら、第三の要因や、因果の逆方向も考えます。",
+ judgement(direction,"逆向きの説明もできる","そうとはいえません。"+direction[3]),
+ causalCases.map(causal));
+const experience=w(
+ "二つの学習方法を同じ人数で比べます。一方は全員が経験者、もう一方は全員が初めてです。成績の差は方法の効果といえますか。",
+ "いえません。どちらの方法にも経験者と初めての人を同じ割合で入れると、経験の差を小さくできます。",
+ "方法以外に違う条件を探します。",
+ "人数は同じでも、経験の差が成績に影響したかもしれません。方法だけの効果とはいえません。"
+);
+const comparisons=skill("fair-comparison","比較する条件をそろえる",
+ "方法の効果を調べるには、方法以外の条件も確認します。無作為な割付で偏りを減らしても、偶然の差は残ります。",
+ judgement(experience,"人数以外の違い",experience[3]),[
  w("肥料の有無を比べたいのに、肥料ありの鉢だけ日当たりがよい場所でした。何を直しますか。","日当たりなど肥料以外の条件をそろえます。","比べたい要因以外の違いを探します。","成長の差に日当たりの効果が混ざります。場所の割付などを工夫して、肥料以外の条件の偏りを減らします。"),
  w("二つの練習方法を比べたら、一方だけ練習時間が長くなりました。方法だけの効果といえますか。","いえません。練習時間をそろえて比較します。","結果に影響しそうな別の違いを探します。","練習時間の差が結果に影響した可能性があります。同じ時間で比べるなど条件をそろえます。"),
  w("自分で選んだ方法の利用者ほど結果がよかった場合、その方法が原因だと即断できますか。","できません。もともとの意欲や経験の差も考えます。","その方法を選んだ人の特徴を考えます。","選択した人の特徴が結果にも関係した可能性があります。事前の状態や割付方法を確認します。"),
@@ -103,6 +129,7 @@ const comparisons=skill("fair-comparison","比較する条件をそろえる","�
  w("方法を無作為に割り付けた一回の比較で差が出ました。方法の効果が確実に証明されたといえますか。","確実とまではいえません。偶然のばらつきや人数、実施条件も検討します。","偏りを減らすことと、偶然をなくすことを区別します。","無作為割付は系統的な偏りを減らしますが、偶然の差まで消すわけではありません。差の大きさや不確かさを調べます。")
 ]);
 export const causalReasoning=dataTopic("m1-correlation-causality","相関と因果関係","二つの量が一緒に変わるとき、両方に関わる別の要因はあるだろうか？",["相関を見つけることは、理由を考え始めるきっかけです。結論を急がず、ほかに関係している条件を確かめます。"],"観察された関連だけでは、原因の向きや効果は決まりません。",[causality,comparisons]);
+causalReasoning.lesson.operationAt={example:"fair-comparison",position:"after"};
 export const dataRelationshipTopics=[scatterplots,correlationCoefficient,causalReasoning];
 for(const bank of dataRelationshipTopics)for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);
 appendData(causalReasoning,"randomized-uncertainty","extra",w("無作為に分けた二群の実験で平均に差が出ました。無作為だから偶然の差はないといえますか。","いえません。無作為な割付でも偶然のばらつきは残ります。","偏りを減らす工夫と、結果のばらつきの消失を区別します。","割付の系統的な偏りを減らせても、一回ごとの偶然の差は残ります。人数や差の大きさ、不確かさを確かめます。"),"practice");

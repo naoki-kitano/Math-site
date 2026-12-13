@@ -56,15 +56,13 @@ export const math1DataCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'm1-correlation-coefficient':{
-  title:'同じ組の偏差から相関係数へ',goal:'散布図・偏差・相関係数を対応させます。',check:'相関係数は、両方の標準偏差が正のときに定義します。',
+  title:'偏差の積と相関係数',goal:'',check:'',
   steps:[
-   {label:'平均を基準にする',text:m`対応する組は $(1,1)$、$(2,3)$、$(3,2)$。横と縦の平均はどちらも $2$ です。`,formulas:[],diagram:{kind:'m1-data-correlation',stage:0}},
-   {label:'同じ行の偏差を掛ける',text:'一つの点が一つの対象です。横と縦を別の対象と組み替えず、同じ行の偏差を掛けます。',formulas:[],diagram:{kind:'m1-data-correlation',stage:1}},
-   {label:'三つの集計を区別する',text:'分子には偏差の積の和を使います。分母には横と縦、それぞれの偏差の二乗和を使います。',formulas:[],diagram:{kind:'m1-data-correlation',stage:2}},
-   {label:'役割に合わせて入れる',text:m`偏差の積の和は $1$。$x,y$ の偏差の二乗和はどちらも $2$ です。積の和を、二乗和の積の平方根で割ります。`,formulas:[],diagram:{kind:'m1-data-correlation',stage:3}},
-   {label:'平均を使う公式との関係',text:m`偏差の積の平均を $s_{xy}$、横と縦の標準偏差を $s_x,s_y$ と書きます。この三組では $s_{xy}=\frac13$、$s_xs_y=\frac23$。分子・分母の個数分の割り算が打ち消し合います。`,formulas:[m`r=\frac{s_{xy}}{s_xs_y}`,m`=\frac{\frac13}{\frac23}=\frac12`]},
-   {label:'値の意味',text:m`符号は傾向の向き、絶対値は直線的な関係の強さを表します。$r=0$ でも曲線的な関係は残ることがあるので、散布図も確かめます。`,formulas:[m`-1\le r\le1`]}
-  ]
+   {label:'平均からの向き',text:m`同じ人の $x,y$ から、それぞれの平均を引きます。二つの偏差が同符号なら積は正、異符号なら負。どちらかが $0$ なら積も $0$ です。`,formulas:[],diagram:{kind:'m1-data-correlation',stage:0}},
+   {label:'共分散から相関係数へ',text:m`同じ人の偏差の積を全員で平均した値が共分散 $s_{xy}$ です。標準偏差 $s_x,s_y$ がともに正なら、その積で割って相関係数 $r$ を求めます。`,formulas:[m`r=\frac{s_{xy}}{s_xs_y}`]},
+   {label:'和を使って計算する',text:m`$n$ 組の偏差の積の和は $ns_{xy}$、偏差の二乗和は $ns_x^2$ と $ns_y^2$。和のまま計算しても、分子と分母の $n$ が消えます。`,formulas:[m`r=\frac{ns_{xy}}{\sqrt{ns_x^2\cdot ns_y^2}}`,m`=\frac{s_{xy}}{s_xs_y}`]},
+   {label:'値の意味',text:m`$r$ が正なら右上がり、負なら右下がりの傾向があります。$|r|$ が大きいほど直線的な関係が強く、$r=0$ でも曲線的な関係はあり得ます。`,formulas:[m`-1\le r\le1`]}
+ ]
  },
  'm1-distribution-comparison':{
   title:'同じ箱ひげ図でも、平均は変わる',goal:'箱ひげ図に残る情報を確かめます。',check:'奇数個なら中央値を除いて二分します。ひげの端は最小値と最大値です。',

@@ -126,7 +126,7 @@ ratioReview.text=[
  m`例えば $\cos\theta=\frac12$ なら、隣が $1$、斜辺が $2$ の直角三角形を考えます。`,
  m`一辺 $2$ の正三角形を半分にした形なので、隣が $1$ となる鋭角は $60^\circ$ です。`,
 ].join("\n");
-sidesAndAngles.lesson.operationBeforeExample="angle-from-ratio";
+sidesAndAngles.lesson.operationAt={example:"angle-from-ratio",position:"before"};
 sidesAndAngles.lesson.warmupIds=["m1-trig-sides-angles-solve-ratio-1-v1"];
 for(const [bank,id,key] of [[rightTriangle,"pythagoras",2],[sidesAndAngles,"side-from-angle",4]] as const){
  const repair=bank.lesson.supplements.find(s=>s.id===id)!;

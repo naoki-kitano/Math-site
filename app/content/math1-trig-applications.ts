@@ -80,7 +80,7 @@ addPair(spaceTriangles,"line-plane-angle","対角線と底面のなす角",m`直
  w(m`直方体 $ABCD\text{-}EFGH$ で上の頂点は下の同じ順の頂点の真上です。$AB=3,BC=4,CG=5\sqrt3$ のとき、$AG$ と底面 $ABCD$ のなす角 $\theta$ を求めなさい。`,m`$\theta=60^\circ$。`,"立体の図の見た目ではなく、底面の対角線と高さの比を使います。",m`$AC=5$、$\theta=\angle GAC$。$\tan\theta=\frac{5\sqrt3}{5}=\sqrt3$。鋭角の範囲で $\theta=60^\circ$。`),
 ],true);
 triangleArea.lesson.warmupIds=[];
-spaceTriangles.lesson.operationBeforeExample="pyramid-section";
+spaceTriangles.lesson.operationAt={example:"pyramid-section",position:"before"};
 spaceTriangles.lesson.warmupIds=["m1-space-triangles-positive-length-1-v1"];
 export const trigApplicationTopics=[triangleArea,measurement,spaceTriangles];
 

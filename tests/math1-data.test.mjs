@@ -107,7 +107,7 @@ test('population variance and affine transformation preserve squared deviations'
  assert.equal(frac(0,5),'0');assert.equal(frac(3,-6),'-\\frac{1}{2}');
 });
 test('paired products yield positive negative and zero correlations',()=>{
- const expected=[-0.6,-0.5,1,-1,0,0.5];
+ const expected=[-0.6,-0.5,1,-1,0,0.8];
  correlationCases.forEach((pairs,i)=>{const p=correlationParts(pairs);assert.ok(p.xx>0&&p.yy>0);assert.ok(Math.abs(p.xy/Math.sqrt(p.xx*p.yy)-expected[i])<1e-12);});
 });
 test('simulation is reproducible and evaluates upper tails, not exact counts',()=>{
@@ -169,4 +169,54 @@ test('example guidance, repair checks and variance method choice preserve their 
  assert.ok(methods.every(q=>/理由/.test(q.prompt)&&/他の|別解/.test(q.answer+q.steps[0].text)));
  const c=coverage.find(c=>c.lesson==='m1-variance-calculation'&&c.family==='variance-method-choice');
  assert.equal(c.sourceIds.length,4);
+});
+
+test('sorting just one column preserves both marginal distributions, but changes r',async()=>{
+ const {exchangeRows,pairedRecords}=await loadDecisions('../lib/paired-records');
+ const lesson=lessons.find(l=>l.slug==='m1-correlation-coefficient');
+ assert.deepEqual(figures[lesson.slug][0].points,pairedRecords);
+ const example=lesson.examples[0];
+ for(const [x,y] of pairedRecords)assert.ok(example.prompt.includes(`(${x},${y})`));
+ const {lessonPath}=await loadDecisions('../lib/lesson-layout');
+ const path=lessonPath(lesson,exercises.filter(e=>e.lesson===lesson.slug),true);
+ const ids=path.tasks.map(t=>t.id);
+ const n=ids.indexOf('example-0');
+ assert.deepEqual(ids.slice(n,n+4),['example-0','operation','guided-0','example-1']);
+ assert.equal(ids.filter(id=>id==='operation').length,1);
+ assert.equal(lesson.operationAt.example,example.id);
+ for(const t of [0,1,2]){
+  const records=exchangeRows(t).map(({row,y})=>[row,y]).sort((a,b)=>a[0]-b[0]);
+  assert.deepEqual(records,t===1?[[1,1],[2,2],[3,3]]:pairedRecords);
+  const {n,sx,sy,xx,yy,xy}=correlationParts(records);
+  assert.deepEqual([sx/n,sy/n,xx/(n*n),yy/(n*n)],[2,2,2,2]);
+  assert.equal(xy/Math.sqrt(xx*yy),t===1?1:0.5);
+ }
+ for(let i=0;i<=200;i++){
+  const t=i/100;
+  const [a,b,c]=exchangeRows(t);
+  assert.equal(a.row,1);
+  assert.ok(Math.hypot(c.offset-b.offset,(c.row-b.row)*37)>24);
+  assert.ok(Math.abs(exchangeRows(2-t)[1].row-b.row)<1e-10);
+ }
+});
+
+test('a fairer comparison changes who studies together, keeping the participants and the two sizes',async()=>{
+ const {balanceExperience}=await import(moduleURL(new URL('../app/lib/paired-records.ts',import.meta.url)));
+ const lesson=lessons.find(l=>l.slug==='m1-correlation-causality');
+ const {lessonPath}=await loadDecisions('../lib/lesson-layout');
+ const ids=lessonPath(lesson,exercises.filter(e=>e.lesson===lesson.slug),true).tasks.map(t=>t.id);
+ const n=ids.indexOf('example-1');
+ assert.deepEqual(ids.slice(n,n+3),['example-1','operation','guided-1']);
+ for(let frame=0;frame<=200;frame++){
+  const assignment=balanceExperience(frame/200);
+  assert.deepEqual(assignment.map(p=>p.experienced),[true,true,false,false,true,true,false,false]);
+  for(const [i,p] of assignment.entries())for(const other of assignment.slice(i+1)){
+   assert.ok(Math.abs(other.x-p.x)>63||Math.abs(other.y-p.y)>27);
+  }
+  if(frame===0||frame===200){
+   const groups=[true,false].map(left=>assignment.filter(p=>(p.x<160)===left));
+   assert.deepEqual(groups.map(group=>group.length),[4,4]);
+   assert.deepEqual(groups.map(group=>group.filter(p=>p.experienced).length),frame?[2,2]:[4,0]);
+  }
+ }
 });

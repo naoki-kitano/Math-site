@@ -69,7 +69,7 @@ test("an operation first needed in the second example follows the first guided e
     ]);
     const last=path.pairs[0].at(-1);
     assert.deepEqual(afterRepair(lesson,bank,path,"guided-0",last,[],exerciseById),{task:"operation"});
-    assert.throws(()=>lessonPath({...lesson,operationBeforeExample:"unknown"},bank,true),/Operation/);
+    assert.throws(()=>lessonPath({...lesson,operationAt:{example:"unknown",position:"before"}},bank,true),/Operation/);
     assert.throws(()=>lessonPath({...lesson,examples:[...lesson.examples,lesson.examples[1]]},bank,true),/Operation/);
   }
 });

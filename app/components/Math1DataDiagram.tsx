@@ -1,5 +1,6 @@
 import {Formula,MathText} from './MathText';
 import Math1DataPlot from './Math1DataPlot';
+import {MathLabel} from "./math-one-operations/drawing";
 import {coinSimulation} from '../content/coin-simulation';
 
 const m=String.raw;
@@ -59,16 +60,20 @@ function Affine({stage,reduce}:{stage:number;reduce:boolean}){
   {stage===3&&<Formula tex={m`s_y^2=0,\quad s_y=0`} display/>}
  </div>;
 }
-function Correlation({stage}:{stage:number}){
- if(stage===0)return <><Math1DataPlot figure={{title:'',ariaLabel:'平均を通る縦線と横線で、各点の偏差を読む',description:'',kind:'points',xLabel:'変量 $x$',yLabel:'変量 $y$',xRange:[0,4],yMax:4,xTicks:[0,1,2,3,4],yTicks:[0,1,2,3,4],points:[[1,1],[2,3],[3,2]],mean:[2,2],selectedPoint:0}}/><p><MathText text={m`点 $(1,1)$ の偏差の積は $(-1)(-1)=1$。`}/></p></>;
- if(stage===1)return <table className="m1-data-table"><thead><tr><th>同じ組</th><th>偏差の組</th><th>積</th></tr></thead><tbody>{[['(1,1)','(-1,-1)','1'],['(2,3)','(0,1)','0'],['(3,2)','(1,0)','0']].map((row,i)=><tr key={i}>{row.map((v,k)=><td key={k}><Formula tex={v}/></td>)}</tr>)}</tbody></table>;
- return <div className="m1-data-correlation-sums">
-  {stage===2&&<><section><h4>同じ組の偏差の積の和</h4><Formula tex="1+0+0=1" display/></section>
-  <section><h4>横の偏差の二乗和</h4><Formula tex="(-1)^2+0^2+1^2=2" display/></section>
-  <section><h4>縦の偏差の二乗和</h4><Formula tex="(-1)^2+1^2+0^2=2" display/></section>
-  </>}
-  {stage>=3&&<div className="m1-data-total"><Formula tex={m`r=\frac{\overbrace{1}^{\text{積の和}}}{\sqrt{\underbrace{2}_{x}\cdot\underbrace{2}_{y}}}=\frac12`} display/></div>}
- </div>;
+function ProductSigns(){
+ return <svg viewBox="0 0 300 172" className="deviation-signs" role="img" aria-label="偏差の積は右上と左下で正、左上と右下で負。軸上では0">
+  {[-1,1].flatMap(dx=>[-1,1].map(dy=>{
+   const positive=dx===dy;
+   return <g key={`${dx},${dy}`}>
+    <rect x={dx<0?41:140} y={dy>0?29:95} width="99" height="66" fill={positive?'#dceff1':'#f9eddb'}/>
+    <MathLabel p={[140+49.5*dx,95-33*dy]} tex={positive?'+':'-'} size={23} color={positive?'#146a7c':'#936018'}/>
+   </g>;
+  }))}
+  <path d="M35 95H249m-6 -4 6 4 -6 4M140 168V24m-4 6 4 -6 4 6" stroke="#63798c" strokeWidth="1.5" fill="none"/>
+  <MathLabel p={[140,12]} tex={m`y-\bar y`} size={16}/>
+  <MathLabel p={[274,95]} tex={m`x-\bar x`} size={16} width={50}/>
+  <MathLabel p={[129,109]} tex="0" size={14} width={18}/>
+ </svg>;
 }
 function WeightedMean({grouped=false,stage}:{grouped?:boolean;stage:number}){
  const rows=grouped?[[2,5],[4,15],[2,25]]:[[2,4],[6,8]],total=rows.reduce((s,[n,x])=>s+n*x,0),n=rows.reduce((s,[n])=>s+n,0);
@@ -116,7 +121,7 @@ export default function Math1DataDiagram({kind,stage,reduce}:{kind:string;stage:
   kind==='m1-data-variance'?<Variance stage={stage}/>:
   kind==='m1-data-moments'?<Moments stage={stage}/>:
   kind==='m1-data-affine'?<Affine stage={stage} reduce={reduce}/>:
-  kind==='m1-data-correlation'?<Correlation stage={stage}/>:
+  kind==='m1-data-correlation'?<ProductSigns/>:
   kind==='m1-data-pooled'?<WeightedMean stage={stage}/>:
   kind==='m1-data-grouped'?<WeightedMean grouped stage={stage}/>:
   kind==='m1-data-box-limits'?<BoxLimits stage={stage}/>:

@@ -84,8 +84,9 @@ export type Lesson = {
   section?:string;
   practiceGroups?:{id:string;title:string;exerciseIds:string[]}[];
   guidedAfterExamples?: boolean;
-  // Put a drawing that introduces a later example immediately before it.
-  operationBeforeExample?: string;
+  // A construction can introduce one example, or test its reasoning before
+  // the paired exercise. Keep the link stable when examples are reordered.
+  operationAt?: { example: string; position: "before" | "after" };
   /** Existing ready-question IDs to show by default. An empty list skips warmup. */
   warmupIds?: string[];
   prerequisites?: {slug:string;label:string}[];

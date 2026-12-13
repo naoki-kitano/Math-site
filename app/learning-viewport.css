@@ -193,7 +193,7 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .task-pane .m1-data-table :is(td,th){padding-block:4px}
  .task-pane .m1-data-diagram .m1-data-halves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .task-pane .m1-data-diagram .m1-data-halves>div{padding:2px 6px}
- .task-pane .m1-data-correlation-sums>section,.task-pane .m1-data-paths>section{padding-block:0;margin-block:4px}
+ .task-pane .m1-data-paths>section{padding-block:0;margin-block:4px}
  .task-pane .m1-data-counterexample>section{padding-block:0}
  .task-pane .m1-data-diagram .m1-data-halves .m1-data-values{gap:3px}
  .focused-layout .example{padding:12px}

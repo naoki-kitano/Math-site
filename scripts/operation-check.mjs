@@ -159,7 +159,27 @@ export function recordDiagram(el,end){
       return [p.x,p.y];
     }):[];
     const labels=probes.map(({tex})=>tex);
-    window.operationFrames.push({t,labels,problems,lines,triangle});
+    const records=[...svg.querySelectorAll("g[data-pair]")].map(row=>{
+      const [first,second]=row.querySelectorAll("foreignObject");
+      const dot=row.querySelector("circle");
+      const center=(node,axis,side)=>node[axis].baseVal.value+node[side].baseVal.value/2;
+      return {
+        x:Number(first.querySelector("[data-tex]").dataset.tex),
+        y:Number(second.querySelector("[data-tex]").dataset.tex),
+        cy:center(second,"y","height"),
+        point:[dot.cx.baseVal.value,dot.cy.baseVal.value],
+        ink:getComputedStyle(second.firstElementChild).color,
+        color:getComputedStyle(dot).fill,
+      };
+    });
+    const participants=[...svg.querySelectorAll("g[data-participant]")].map(group=>{
+      const tag=group.querySelector("text");
+      const card=rect(group.querySelector("rect")),word=rect(tag);
+      if(word.left<card.left||word.right>card.right||word.top<card.top||word.bottom>card.bottom)
+        problems.push("name outside its card");
+      return {label:tag.textContent,x:card.x,y:card.y,w:card.width,h:card.height};
+    });
+    window.operationFrames.push({t,labels,problems,lines,triangle,records,participants});
     if(t!==end)requestAnimationFrame(sample);
   }
   sample();
