@@ -19,6 +19,14 @@ test('inline math gets a breakable space after a Japanese sentence ending',async
   assert.ok(withStop.includes(mark+'</span><span>次の式</span>'));
  }
  assert.ok(!render('$x$ から').includes('formula-phrase'));
+ const grouped=render('傾き（$x\\ne0$）。$y$');
+ assert.match(grouped,/傾き<\/span><span class="formula-phrase parenthesized with-stop">（<span class="formula"/);
+ assert.match(grouped,/）。<\/span><span> <\/span><span class="formula" data-tex="y"/);
+ assert.equal(grouped,render('傾き（$x\\ne0$）。 $y$'));
+ assert.ok(!render('（$x$ は整数）').includes('parenthesized'));
+ const repeated=render('（$a$）（$b$）。');
+ assert.equal(repeated.split("（").length,3);
+ assert.equal(repeated.split("）").length,3);
  for(const separator of ['、','。\n','。\u3000']){
   assert.ok(render('ここ'+separator+'$x$').includes('<span>ここ'+separator+'</span>'));
  }

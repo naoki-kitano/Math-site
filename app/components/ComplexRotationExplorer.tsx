@@ -1,12 +1,13 @@
 "use client";
-import {useId,useRef,useState,useSyncExternalStore} from "react";
+import {useFigureMotion} from "../lib/use-figure-motion";
+import {useId,useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
 import LearningStepControls from "./LearningStepControls";
 import {useMathCStage} from "../lib/mathc-stage";
 import {useStepAlignment} from "../lib/use-step-alignment";
 import {centeredRotation} from "../lib/visual-models";
-const m=String.raw,query="(prefers-reduced-motion: reduce)";
-const subscribe=(cb:()=>void)=>{const media=window.matchMedia(query);media.addEventListener("change",cb);return()=>media.removeEventListener("change",cb);};
+const m=String.raw;
+
 const X=(x:number)=>Number((188+48*x).toFixed(3)),Y=(y:number)=>Number((333-48*y).toFixed(3));
 const headings=["原点以外の点を中心に回す","中心を原点へ移す","原点を中心に回す","中心の位置を戻す"];
 const explanations=[
@@ -30,9 +31,8 @@ function arc(center:number[],from:number[],angle:number){
 }
 type Flow={onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(value:number)=>void};
 export default function ComplexRotationExplorer({onContinue,onBack,onProgressChange}:Flow={}){
- const [selected,setSelected]=useState(0),[manual,setManual]=useState(false),[animate,setAnimate]=useState(true);
- const systemReduced=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false);
- const reduced=systemReduced||manual;
+ const [selected,setSelected]=useState(0),[animate,setAnimate]=useState(true);
+ const {system:systemReduced,reduced,setManual}=useFigureMotion();
  const progress=useMathCStage(selected,reduced||!animate);
  const panel=useRef<HTMLElement>(null),id=useId().replace(/:/g,"");
  useStepAlignment(panel,selected,true,true);

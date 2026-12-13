@@ -1,4 +1,5 @@
 "use client";
+import {useFigureMotion} from "../lib/use-figure-motion";
 import {useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
 import {formulaCorrespondence} from "../content/formula-correspondence";
@@ -10,13 +11,17 @@ import LearningStepControls from "./LearningStepControls";
 import {useStepAlignment} from "../lib/use-step-alignment";
 
 export default function FormulaCorrespondence({slug,onCompletionChange,onProgressChange,onContinue,onBack}:{slug:string;onCompletionChange?:(complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void}){
- const [stage,setStage]=useState(0),[reduce,setReduce]=useState(false);
+ const [stage,setStage]=useState(0);
+ const {reduced:reduce,setManual:setReduce,system}=useFigureMotion();
  const panel=useRef<HTMLElement>(null);
  const mathB=slug.startsWith("mb-");
  useStepAlignment(panel,stage,true,mathB);
  const data=formulaCorrespondence[slug];
  if(!data)return null;
  const current=data.steps[stage];
+ const figure=current.diagram;
+ const moving=slug==="logarithm-base-change"||!!current.motion||
+   (figure&&(figure.animated??!/^m[12]-/.test(figure.kind)));
  const go=(next:number)=>{setStage(next);onCompletionChange?.(next===data.steps.length-1);onProgressChange?.(next/Math.max(1,data.steps.length-1));};
  return <section ref={panel} className="panel formula-correspondence" data-formula-lesson={slug} data-stage={stage}>
   <h3><MathText text={data.title}/></h3>
@@ -30,6 +35,6 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
   {data.check&&<p className="start-check"><MathText text={data.check}/></p>}
   </div>
   <LearningStepControls className="formula-correspondence-controls" onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<data.steps.length-1?()=>go(stage+1):onContinue}/>
-  {(slug==="logarithm-base-change"||data.steps.some(step=>step.motion||(step.diagram&&(step.diagram.animated??!/^m[12]-/.test(step.diagram.kind)))))&&<label className="formula-reduced"><input type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)}/>動きを減らす</label>}
+  {!system&&moving&&<label className="formula-reduced"><input type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)}/>動きを減らす</label>}
  </section>;
 }

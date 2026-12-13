@@ -1,15 +1,50 @@
 "use client";
 import {useEffect,useState,useSyncExternalStore} from "react";
 
-const query="(prefers-reduced-motion: reduce)";
-function subscribe(callback:()=>void) {
-  const media=window.matchMedia(query);
+export const motionQuery="(prefers-reduced-motion: reduce)";
+const key="mathcanvas:reduce-motion";
+const listeners=new Set<()=>void>();
+let fallback=false;
+let unavailable=false;
+
+// A manual choice follows the student through a lesson, a repair detour and
+// the review queue. It stays separate from the learning record. A denied
+// storage write must not disable the switch for the current document.
+function readManual(){
+  if(!unavailable){
+    try{return window.sessionStorage.getItem(key)==="1";}
+    catch{return fallback;}
+  }
+  return fallback;
+}
+function setManual(value:boolean){
+  fallback=value;
+  try{
+    if(value)window.sessionStorage.setItem(key,"1");
+    else window.sessionStorage.removeItem(key);
+    unavailable=false;
+  }catch{unavailable=true;}
+  for(const notify of listeners)notify();
+}
+function subscribeManual(callback:()=>void){
+  listeners.add(callback);
+  // A page restored from Safari's history can have a different preference.
+  window.addEventListener("pageshow",callback);
+  return ()=>{
+    listeners.delete(callback);
+    window.removeEventListener("pageshow",callback);
+  };
+}
+function subscribeSystem(callback:()=>void) {
+  const media=window.matchMedia(motionQuery);
   media.addEventListener("change",callback);
   return ()=>media.removeEventListener("change",callback);
 }
+const systemMotion=()=>window.matchMedia(motionQuery).matches;
+const server=()=>false;
 export function useFigureMotion(){
-  const [manual,setManual]=useState(false);
-  const system=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false);
+  const system=useSyncExternalStore(subscribeSystem,systemMotion,server);
+  const manual=useSyncExternalStore(subscribeManual,readManual,server);
   return {reduced:system||manual,system,setManual};
 }
 

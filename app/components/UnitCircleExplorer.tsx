@@ -1,17 +1,11 @@
 "use client";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {useFigureMotion,motionQuery} from "../lib/use-figure-motion";
+import { useEffect, useId, useRef, useState } from "react";
 import { Formula, MathText } from "./MathText";
 import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 import { originalTriangle, rotateClockwise, type Point } from "../lib/unit-circle-motion";
 
-const motionQuery = "(prefers-reduced-motion: reduce)";
-const subscribeMotion = (callback: () => void) => {
-  const media = window.matchMedia(motionQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-};
-const motionSnapshot = () => window.matchMedia(motionQuery).matches;
 const px = (x: number) => 210 + 130 * x;
 const py = (y: number) => 210 - 130 * y;
 const svgPoint = ([x, y]: Point) => `${px(x)},${py(y)}`;
@@ -29,9 +23,7 @@ export default function UnitCircleExplorer({onCompletionChange,onContinue,onBack
   const [stage, setStage] = useState(0);
   const [rotation, setRotation] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const systemReduced = useSyncExternalStore(subscribeMotion, motionSnapshot, () => false);
-  const reduced = systemReduced || reduceMotion;
+  const {system:systemReduced,reduced,setManual:setReduceMotion}=useFigureMotion();
   const rotationRef = useRef(0);
   const uid = useId().replace(/:/g, "");
   const original = originalTriangle.point;

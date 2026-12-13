@@ -1,4 +1,5 @@
 "use client";
+import {useFigureMotion} from "../lib/use-figure-motion";
 import {memo,useId,useLayoutEffect,useRef,useState} from "react";
 import {Formula} from "./MathText";
 
@@ -48,7 +49,9 @@ function align(copy:Box,origin:Box,slot:Box) {
   return `translate(${x}px,${y}px) scale(${scaleX},${scaleY})`;
 }
 
-export default function FormulaTransfer({motion,reduce}:{motion:Transfer;reduce:boolean}){
+export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;reduce:boolean}){
+  const {reduced}=useFigureMotion();
+  const reduce=still||reduced;
   const root=useRef<HTMLDivElement>(null),played=useRef(false);
   const id=useId().replaceAll(":","");
   const [settled,setSettled]=useState(false);

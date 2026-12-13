@@ -249,6 +249,7 @@ try{
     assert.equal(await svg.getAttribute(timer),"1");
     await layout(action,id+" manual");
     if(scene)assert.ok((await svg.evaluate(sampleLinked,scene))[0][1]<.001,id+" stopped");
+    await stop.uncheck();
     await page.emulateMedia({reducedMotion:"reduce"});
     const other=await open(id);
     assert.equal(await svg.getAttribute(timer),"1");

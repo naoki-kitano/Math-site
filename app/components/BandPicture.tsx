@@ -10,7 +10,7 @@ const alpha=(a:number)=>Math.PI*a/180;
 const radius=70,height=103,rail=216;
 const px=(a:number)=>180+radius*Math.cos(alpha(a));
 const py=(a:number)=>height-radius*Math.sin(alpha(a));
-const origin=51,span=262;
+const origin=67,span=246;
 const X=(a:number,end:number)=>origin+span*a/end;
 const Y=(v:number)=>112-24*v;
 const clip=Math.atan(3)*180/Math.PI;
@@ -59,7 +59,7 @@ export function BandPlot({task,reduced,boundaries=false}:{task:Band;reduced:bool
       {bounds.slice(1).map((b,i)=><path key={b} data-branch=""
         d={branchPath(bounds[i],b,end)} stroke={axis} strokeWidth="2.5" fill="none"/>)}
       <line data-level="" x1={origin} x2={origin+span} y1={Y(k)} y2={Y(k)} stroke={blue} strokeWidth="2"/>
-      <Label x={24} y={Y(k)} width={48} tex={large(value)} color={blue}/>
+      <Label x={33} y={Y(k)} width={66} tex={large(value)} color={blue}/>
     </g>:<g>
       <path d="M92 103 H268 M180 15 V192" fill="none" stroke={axis} strokeWidth="1.6"/>
       <Label x={283} y={height} width={25} tex="x"/>

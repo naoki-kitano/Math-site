@@ -964,7 +964,7 @@ export async function sampleLinked(svg,{kind,task}){
     const end=task.half?180:360,tan=task.fn==="tan",sin=task.fn==="sin";
     const radians=d=>d*Math.PI/180;
     const value=d=>Math[task.fn](radians(d)),level=value(task.at);
-    const x=d=>51+262*d/end,y=v=>112-24*v;
+    const x=d=>67+246*d/end,y=v=>112-24*v;
     const point=d=>tan?[x(d),y(value(d))]:[180+70*Math.cos(radians(d)),103-70*Math.sin(radians(d))];
     const second=sin?180-task.at:tan?task.at+180:-task.at;
     const roots=[...new Set([task.at,(second+360)%360])].filter(a=>a<end);
@@ -998,7 +998,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(upper.getAttribute("fill")==="white","upper limit included");
       compare(all("[data-branch]").length,poles.length+1);
     }
-    const head=t===1?end:(attr("[data-reading]","cx")-51)*end/262;
+    const head=t===1?end:(attr("[data-reading]","cx")-67)*end/246;
     const cursor=all("[data-cursor]");
     if(t<1&&(!tan||Math.abs(value(head))<=3-1e-6)){
       compare(cursor.length,1);
@@ -1024,7 +1024,7 @@ export async function sampleLinked(svg,{kind,task}){
       const ends=path.getAttribute("d").match(/-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/gi).map(Number);
       if(tan){
         for(let j=0;j<ends.length;j+=2){
-          const d=(ends[j]-51)*end/262;
+          const d=(ends[j]-67)*end/246;
           check(d>=a-1e-7&&d<=to+1e-7,"crossed an asymptote");
           compare(ends[j+1],y(value(d)));
         }

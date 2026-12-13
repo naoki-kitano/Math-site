@@ -31,7 +31,7 @@ function CircleStage({task,reduced}:{task:Extract<SolutionStage,{show:"circle"}>
     <Label x={295} y={102} width={25} tex="x"/>
     <Label x={207} y={13} width={23} tex="y"/>
     <path d={cut} data-condition="" stroke={teal} strokeWidth="2.6" fill="none"/>
-    <Label x={sin?52:55} y={sin?Y(k):33} width={sin?102:106} tex={line} color={teal}/>
+    <Label x={sin?52:cos?55:64} y={sin?Y(k):33} width={sin?102:cos?106:126} tex={line} color={teal}/>
     <path d={circularPath(O,r,alpha)} fill="none" stroke={ink} strokeWidth="2.2"/>
     {t<1&&<line x1={O[0]} y1={O[1]} x2={dx} y2={dy} stroke={teal} strokeWidth="2"/>}
     <line x1="33" x2="317" y1="211" y2="211" stroke={axis} strokeWidth="2"/>

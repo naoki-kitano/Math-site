@@ -1,15 +1,10 @@
 "use client";
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
+import {useFigureMotion,motionQuery} from "../lib/use-figure-motion";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Formula, MathText } from "./MathText";
 import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 
-const query = "(prefers-reduced-motion: reduce)";
-const subscribe = (callback: () => void) => {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-};
 const px = (x: number) => 175 + 44 * x;
 const py = (y: number) => 326 - 44 * y;
 const curve = (h: number, k: number) => Array.from({ length: 121 }, (_, i) => {
@@ -25,9 +20,7 @@ function Label({ x, y, tex, width = 100 }: { x: number; y: number; tex: string; 
 export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,onProgressChange }: { onCompletionChange?: (complete: boolean) => void;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void } = {}) {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [manualReduced, setManualReduced] = useState(false);
-  const systemReduced = useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
-  const reduced = systemReduced || manualReduced;
+  const {system:systemReduced,reduced,setManual:setManualReduced}=useFigureMotion();
   const [selected, setSelected] = useState(0);
   const current = useRef(0);
   const target = useRef(1);
@@ -61,7 +54,7 @@ export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,
     return () => cancelAnimationFrame(frame);
   }, [playing, reduced]);
   useEffect(() => {
-    const media = window.matchMedia(query);
+    const media = window.matchMedia(motionQuery);
     const stop = () => {
       if (!media.matches) return;
       setPlaying(false);

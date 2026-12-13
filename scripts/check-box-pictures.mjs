@@ -141,6 +141,7 @@ async function run(q){
  }
  if(keep||result.solution.failures.length||result.question.failures.length)
   await page.screenshot({path:dir+"/"+file+"-a.png"});
+ if(play)await picture.locator("input").uncheck();
  pictures.add(task.kind);rows.push(result);
 }
 try{

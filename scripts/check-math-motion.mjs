@@ -148,6 +148,8 @@ try{
   await check('unit-details');
 
   const parabola=await open('m1-parabola-translation','.parabola-explorer');
+  assert.ok(await parabola.getByRole('checkbox').isChecked(),'carry the setting to another lesson');
+  await parabola.getByRole('checkbox').uncheck();
   const graph=parabola.locator('.parabola-diagram');
   async function verifyPoint(u,step){
    const data=await graph.evaluate(el=>{
@@ -198,6 +200,7 @@ try{
   }
   await click(parabola.locator('.supplement summary'));await check('parabola-details');
 
+  await parabola.getByRole('checkbox').uncheck();
   const space=await open('ma-coordinates-space','.lesson-operation','math-operation');
   const track=[];
   for(const stage of [0,1,2]){

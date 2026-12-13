@@ -1,4 +1,5 @@
 "use client";
+import {useFigureMotion} from "../lib/use-figure-motion";
 import {useEffect,useId,useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
 import LearningStepControls from "./LearningStepControls";
@@ -121,7 +122,8 @@ function MidpointLocus({onCompletionChange,onContinue,onBack,onProgressChange}:F
  </section>;
 }
 function DotProjection({onCompletionChange,onContinue,onBack,onProgressChange}:Flow){
- const [stage,setStage]=useState(0),[angle,setAngle]=useState(60),[reduce,setReduce]=useState(false);
+ const [stage,setStage]=useState(0),[angle,setAngle]=useState(60);
+ const {reduced:reduce,setManual:setReduce,system}=useFigureMotion();
  const panel=useRef<HTMLElement>(null),id=useId().replace(/:/g,"");
  useStepAlignment(panel,stage,true,true);
  const go=(n:number)=>{setStage(n);onProgressChange?.(n/2);onCompletionChange?.(n===2);};
@@ -169,7 +171,7 @@ function DotProjection({onCompletionChange,onContinue,onBack,onProgressChange}:F
    </>}
   </div>
   <LearningStepControls onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<2?()=>go(stage+1):onContinue}/>
-  {stage===1&&<label className="unit-reduced"><input type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)}/>動きを減らす</label>}
+  {stage===1&&!system&&<label className="unit-reduced"><input type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)}/>動きを減らす</label>}
  </section>;
 }
 export default function RelationExplorer({slug,...flow}:{slug:string}&Flow){

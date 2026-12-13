@@ -1,16 +1,11 @@
 "use client";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {useFigureMotion} from "../lib/use-figure-motion";
+import { useEffect, useId, useRef, useState } from "react";
 import LearningStepControls from "./LearningStepControls";
 import {useStepAlignment} from "../lib/use-step-alignment";
 import { Formula, MathText } from "./MathText";
 
 const m = String.raw;
-const query = "(prefers-reduced-motion: reduce)";
-const subscribe = (callback: () => void) => {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-};
 type Kind = "equation" | "conditional" | "sum" | "vector";
 const kinds: Record<string, Kind> = {
   "jr-linear-equation": "equation", "ma-conditional-probability": "conditional",
@@ -141,9 +136,8 @@ function VectorDrawing({progress,id}:{progress:number;id:string}) {
 
 type Flow={onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(value:number)=>void};
 function Explorer({kind,onContinue,onBack,onProgressChange}: {kind:Kind}&Flow) {
-  const [stage,setStage]=useState(0),[position,setPosition]=useState(0),[manualReduced,setManualReduced]=useState(false);
-  const systemReduced=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false);
-  const reduced=systemReduced||manualReduced;
+  const [stage,setStage]=useState(0),[position,setPosition]=useState(0);
+  const {system:systemReduced,reduced,setManual:setManualReduced}=useFigureMotion();
   const current=useRef(0),panel=useRef<HTMLElement>(null),id=useId();
   useStepAlignment(panel,stage,true);
   useEffect(()=>{
