@@ -25,6 +25,22 @@ const legacy:Record<string,[string,string[]]>={
  exponent:["reciprocal",["natural-power"]],square:["integer-completion",["square-expand"]]
 };
 export const prerequisiteChecks:PrerequisiteCheck[]=[
+ // Review these four decisions within the material already reached in Math II.
+ p("average-slope","平均変化率の分母と分子","average-rate","rate",["difference"],
+  "$x$ が $2$ から $6$ まで変わり、関数の値は $3$ から $11$ になりました。平均変化率を求める式は？",
+  [m`$\frac{6-2}{11-3}$`,m`$\frac{11-3}{6-2}$`,m`$\frac{11}{6}$`],1,
+  m`出力の変化量を入力の変化量で割るので、$\frac{11-3}{6-2}=2$ です。`),
+ p("shifted-input","式を丸ごと代入する","derivative-at-point","whole-input",["substitution"],
+  "$f(t)=t^2+4t$ です。$f(x+h)$ を表す式は？",
+  ["$(x+h)^2+4(x+h)$","$x^2+4x+h$","$(x+h)^2+4x$"],0,
+  "二つの $t$ をどちらも $x+h$ に置き換えます。二乗するのは $x+h$ 全体です。"),
+ p("slope-value","接線の傾きと関数の値","derivative-function","notation",["power-derivative","substitution"],
+  "$f(x)=x^2+4$ のグラフで、$x=3$ での接線の傾きは？",
+  ["$13$","$2x$","$6$"],2,
+  "$f'(x)=2x$ なので傾きは $f'(3)=6$ です。$f(3)=13$ は接点の高さです。",{1:["substitution"]}),
+ p("primitive-power","微分して原始関数を選ぶ","antiderivatives","primitive",["power-derivative"],
+  "$8x$ の原始関数はどれですか。",["$8x^2$","$4x^2$","$8$"],1,
+  m`$4x^2$ の微分は $4\cdot2x=8x$ です。`),
  p("fractional-power","根号を分数の指数で表す","exponent-extension","rational-power",[],
   m`$a>0$ のとき、$\sqrt[3]{a^2}$ と等しいものはどれですか。`,
   [m`$a^{\frac32}$`,m`$a^{\frac23}$`,"$a^{-2}$"],1,
@@ -228,7 +244,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
 ];
 // Where the destination has only broader exercises, use its focused worked check instead
 // of presenting a different operation as equivalent practice.
-const noBroaderPractice=["multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
+const noBroaderPractice=["average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
 for(const id of noBroaderPractice)prerequisiteChecks.find(c=>c.id===id)!.practice=[];
 const derivative=prerequisiteChecks.find(c=>c.id==="derivative")!;
 derivative.practice=["m3-derivative-meaning-practice-3-v1","m3-derivative-meaning-practice-5-v1","m3-derivative-meaning-practice-6-v1"];
