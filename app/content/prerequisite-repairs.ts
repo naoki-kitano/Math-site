@@ -14,6 +14,14 @@ export function refinePrerequisiteRepairs(lessons:Lesson[]){
  const add=(slug:string,id:string,title:string,text:string,check:string,answer:string)=>{
   lessons.find(l=>l.slug===slug)!.supplements.push({id,title,text,tex:"",check,answer});
  };
+ add("m1-domain-range","root-input","実数の平方根がある範囲",
+  m`実数の二乗は $0$ 以上です。$\sqrt{x-11}$ なら $x-11\ge0$、つまり $x\ge11$ で定義されます。$x=11$ では $\sqrt0=0$ です。`,
+  m`$\sqrt{9-x}$ が実数として定義される $x$ の範囲を求めなさい。`,
+  m`$9-x\ge0$ の両辺に $x$ を足すと $9\ge x$。よって $x\le9$ です。`);
+ add("polynomial-differentiation","value-and-slope","高さと傾きの違い",
+  m`$f(x)=3x^2+2$ のグラフで、$x=3$ のときの高さは $f(3)=29$。傾きは、先に微分して $f'(x)=6x$ に $3$ を代入した $f'(3)=18$ です。`,
+  m`$f(x)=3x^2+2$ で、$x=-1$ での高さと接線の傾きを求めなさい。`,
+  m`高さは $f(-1)=3(-1)^2+2=5$、接線の傾きは $f'(-1)=6(-1)=-6$ です。`);
  add("jr-coordinates","delta","前後の座標の差",
   m`$A(1,6)$ から $B(4,2)$ へ動くとき、横の変化は $4-1=3$、縦の変化は $2-6=-4$ です。後の座標から、対応する前の座標を引きます。`,
   m`$A(-2,4)$ から $B(1,-1)$ への横と縦の変化をそれぞれ求めなさい。`,

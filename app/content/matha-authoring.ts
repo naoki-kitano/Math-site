@@ -26,7 +26,7 @@ function explanation(title:string,x:Q,answerTitle="答え"){
  return x.steps??[{title,text:x.working},...(x.answerInSteps?[]:[{title:answerTitle,text:x.answer}])];
 }
 export function paperFields(title:string,x:Q,answerTitle="答え") {
- return {kind:"paper" as const,prompt:x.prompt,...(x.reserveDuringRepair&&{reserveDuringRepair:x.reserveDuringRepair}),answer:x.answer,hints:[x.hint],steps:explanation(title,x,answerTitle),...(x.answerInSteps?{answerInSteps:true}:{})};
+ return {kind:"paper" as const,prompt:x.prompt,...(x.sameCalculation&&{sameCalculation:x.sameCalculation}),...(x.reserveDuringRepair&&{reserveDuringRepair:x.reserveDuringRepair}),answer:x.answer,hints:[x.hint],steps:explanation(title,x,answerTitle),...(x.answerInSteps?{answerInSteps:true}:{})};
 }
 export function topic(chapter:string,slug:string,title:string,description:string,introduction:string[],rule:string,skills:Skill[],prep:Skill[],section:string):Bank{
  const exercises:Exercise[]=[];

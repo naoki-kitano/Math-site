@@ -155,9 +155,23 @@ try{
   assert.ok((await records()).some(a=>a.exerciseId===variant&&a.reviewOf===origin&&a.outcome==='assisted'));
   for(const trail of ['conjugate,conjugate','conjugate,log','unknown']){
    await go(url('m1-rationalizing')+'?from='+origin+'&trail='+encodeURIComponent(trail)+'#targeted-review');
+   await page.locator('#return-question [data-question-id="'+origin+'"]').waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('afterHelp'),'1');
    assert.equal(await page.locator('#targeted-review').count(),0);
   }
-  report.push({width,firstInteractiveMs,depth:5,wrongChoiceBranch:true,restoredParentAnswer:true,exactTargetPractice:true,reload:true,oneStepReturn:true,originalQuestionReturn:true,reviewAttribution:true,probesNotMastery:true,invalidPathsIgnored:true,errors});
+  // A bookmark with an intact trail follows a moved supplement. The
+  // obsolete lesson must not become the learner's next task.
+  const pending="m3-domain-range-5-v1";
+  const bookmark='?from='+pending+'&guide='+pending+'&queue=practice&trail=root-domain#targeted-review';
+  await go(url("m1-square-roots")+bookmark);
+  await page.locator('#targeted-review[data-probe="root-domain"] .repair-card').waitFor();
+  assert.equal(page.url().split('?')[0],url("m1-domain-range"));
+  assert.equal(new URL(page.url()).searchParams.get("queue"),"practice");
+  await page.getByRole('link',{name:'元の問題に戻る',exact:true}).click();
+  await page.locator('#return-question [data-question-id="'+pending+'"]').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('afterHelp'),'1');
+  assert.deepEqual(errors,[]);
+  report.push({width,firstInteractiveMs,depth:5,wrongChoiceBranch:true,restoredParentAnswer:true,exactTargetPractice:true,reload:true,oneStepReturn:true,originalQuestionReturn:true,reviewAttribution:true,probesNotMastery:true,invalidPathsIgnored:true,retiredTrailReturn:true,movedTargetRestored:true,errors});
   await context.close();
  }
  await writeFile(`outputs/prerequisites/ui-${staticMode?'static':'dev'}.json`,JSON.stringify({staticMode,report},null,2));

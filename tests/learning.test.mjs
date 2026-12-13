@@ -18,12 +18,13 @@ const progress = await import(contentModule(new URL('../app/lib/progress.ts',imp
 const {DAY,parseBackup,mergeAttempts,stateFor,historyFor,attemptedExercises,alternateFor,matchesNumber,dueExercises} = progress;
 const at = Date.now()-10*DAY;
 const layout=await import(contentModule(new URL('../app/lib/lesson-layout.ts',import.meta.url)));
-const {subjectPath}=await import(contentModule(new URL('../app/content/chapters.ts',import.meta.url)));
+const {subjectPath,subjectOrder}=await import(contentModule(new URL('../app/content/chapters.ts',import.meta.url)));
 const attempt=(id,exerciseId,outcome='independent',offset=0,reviewOf)=>({id,exerciseId,outcome,at:at+offset,method:exerciseById[exerciseId].kind==='paper'?'self':'auto',...(reviewOf?{reviewOf}:{})});
 
 test('function explanations identify the base graph and home starts with junior mathematics',()=>{
  const home=readFileSync(new URL('../app/components/Home.tsx',import.meta.url),'utf8');
- assert.ok(home.indexOf('<h2>中学数学</h2>')<home.indexOf('<h2>数学I</h2>'));
+ assert.deepEqual(subjectOrder,['中学数学','数学I','数学A','数学II','数学B','数学III','数学C']);
+ assert.ok(home.includes('subjectOrder.map(')&&home.includes('<h2>{subject}</h2>'));
  const radical=lessons.find(l=>l.slug==='m3-radical-functions');
  const text=JSON.stringify(radical);
  assert.ok(text.includes('基準'));

@@ -198,3 +198,29 @@ test('all diagnostic questions and targeted worked repairs use actual shared mat
   assert.doesNotMatch(plain.join(''),/\$|\\[a-zA-Z]+/,c.id);
  }
 });
+
+test("the catalogue, entry checks, all review variants and every child respect teaching order", async()=>{
+ const {checkPrerequisiteOrder}=await import("../scripts/prerequisite-order.mjs");
+ const {subjectOrder,chapters}=await loadContent("chapters");
+ const {questionBank}=await loadContent("lessons");
+ const {preparationChecks}=await loadContent("prerequisite-checks");
+ const {errors,summary}=checkPrerequisiteOrder({subjectOrder,chapters,lessons,questionBank,preparationChecks,diagnosticChecksFor,prerequisiteChecks,targetPractice});
+ assert.deepEqual(errors,[]);
+ assert.equal(summary.questions,questionBank.length);
+ assert.equal(summary.entryChecks,122);
+ assert.ok(summary.reviewVisits>summary.linked&&summary.childEdges>0&&summary.paired>0&&summary.localVisits>0);
+ // A wrong option can lead to a later check even though both checks
+ // precede the original exercise. Do not check just the two endpoints.
+ const early={id:"a",lesson:"first",requires:[],wrong:{1:["b"]}};
+ const late={id:"b",lesson:"second",requires:[]};
+ const fixture={subjectOrder:["数学II"],chapters:[{subject:"数学II",name:"unit"}],
+  lessons:["first","second","third"].map(slug=>({slug,chapter:"unit"})),
+  questionBank:[{id:"review",lesson:"third",pairedReviewOf:"origin"}],
+  preparationChecks:slug=>slug==="first"?[early]:[],diagnosticChecksFor:()=>[early],
+  prerequisiteChecks:[early,late],targetPractice:()=>[]};
+ const bad=checkPrerequisiteOrder(fixture).errors;
+ assert.deepEqual(bad.map(e=>e.reason),["child","entry","entry"]);
+ assert.deepEqual(bad[0].trail,["a","b"]);
+ assert.ok(checkPrerequisiteOrder({...fixture,questionBank:[{id:"review",lesson:"first",pairedReviewOf:"origin"}]}).errors
+   .some(e=>e.reason==="review"&&e.id==="review"&&e.to==="second"));
+});

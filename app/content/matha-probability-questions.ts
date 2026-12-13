@@ -106,7 +106,8 @@ export function disjoint(n:number,a:number,b:number):Q{
 }
 export function successive(r:number,b:number,replace:boolean,different=false):Q{
  const n=r+b,num=different?2*r*b:r*(replace?r:r-1),den=n*(replace?n:n-1);
- return checked(q(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から $1$ 個ずつ $2$ 回引きます。毎回、残っている各玉を等確率で選びます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。${different?"二個の色が異なる":"二個とも赤になる"}確率を求めなさい。`,m`$${f(num,den)}$。`,
+ const prompt=(r:number,b:number)=>m`赤玉 $${r}$ 個、青玉 $${b}$ 個から $1$ 個ずつ $2$ 回引きます。毎回、残っている各玉を等確率で選びます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。${different?"二個の色が異なる":"二個とも赤になる"}確率を求めなさい。`;
+ const item=checked(q(prompt(r,b),m`$${f(num,den)}$。`,
  different?"赤の後に青、青の後に赤という二経路を別々に求めて足します。":replace?"戻すので、二回目の全体も赤の数も元に戻ります。":"一回目が赤の枝では、全体も赤も一個ずつ減ります。",
  different?m`赤青は $\frac{${r}}{${n}}\times\frac{${b}}{${replace?n:n-1}}$、青赤は $\frac{${b}}{${n}}\times\frac{${r}}{${replace?n:n-1}}$。この二経路は重ならないので足し、$${f(num,den)}$。`:
  m`最初が赤の確率は $\frac{${r}}{${n}}$。赤を引${replace?"いて戻した":"いた"}後、赤は $${replace?r:r-1}$ 個、全体は $${replace?n:n-1}$ 個。経路に沿って掛け、$\frac{${r}}{${n}}\times\frac{${replace?r:r-1}}{${replace?n:n-1}}=${f(num,den)}$。`,num/den),"successive",[r,b,+replace,+different],different?[
@@ -117,6 +118,11 @@ export function successive(r:number,b:number,replace:boolean,different=false):Q{
  {title:"最初が赤の後",text:m`最初が赤の確率は $\frac{${r}}{${n}}$。赤を引${replace?"いて戻した":"いた"}後、赤は $${replace?r:r-1}$ 個、全体は $${replace?n:n-1}$ 個です。`},
  {title:"一経路の確率",text:"二つ目には、最初が赤だった後での赤の割合を掛けます。",tex:m`\frac{${r}}{${n}}\times\frac{${replace?r:r-1}}{${replace?n:n-1}}=${f(num,den)}`}
  ]);
+ // Interchanging the two colors changes neither the event nor the two
+ // products for "different colors". A red-red event is asymmetric.
+ if(different&&r<b)item.sameCalculation=prompt(b,r);
+ if(different&&r>b)item.reserveDuringRepair=[prompt(b,r)];
+ return item;
 }
 export function independent(k:number,j:number):Q{
  const a=range(6,1).filter(x=>x>=k).length,b=range(6,1).filter(x=>x%j===0).length;

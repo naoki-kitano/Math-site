@@ -1,12 +1,13 @@
 "use client";
 import LearningProgress from "./LearningProgress";
-import {returnToQuestion} from "../lib/return-to-question";
+import {returnToQuestion,reviewLesson} from "../lib/return-to-question";
 import ReturnQuestion from "./ReturnQuestion";
 import TargetedReview from "./TargetedReview";
 import LessonHelp from "./LessonHelp";
 import Preparation from "./Preparation";
 import {knownExercise,knownReviewOf} from "../content/foundation-links";
-import {diagnosticTarget} from "../content/diagnostic-paths";
+import {sitePath} from "../lib/site-path";
+import {diagnosticTarget,validDiagnosticTrail} from "../content/diagnostic-paths";
 import {useQuery} from "../lib/use-query";
 import {stepPicture} from "./StepPicture";
 import {mathBExampleVisualSteps} from "./MathBDiagrams";
@@ -109,6 +110,19 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
       if(hash==="practice-extra"&&hasExtra)id="practice-extra";
       if(hash==="return-question"&&targetQuestion?.lesson===lesson.slug)id="return";
       if(hash==="targeted-review"&&target)id="target";
+      // A saved help link can outlive a change of prerequisite. Follow a
+      // still valid trail to its new lesson. For a retired trail restore
+      // the pending question, never the first task of an unrelated lesson.
+      if(hash==="targeted-review"&&!target&&origin&&params.has("trail")){
+        const trail=validDiagnosticTrail(params.get("trail"),guide);
+        const destination=trail.at(-1)?.lesson;
+        const queueId=params.get("queue")?.slice(0,80);
+        const href=destination&&guide
+          ?reviewLesson(destination,guide,origin,originReview,trail.map(c=>c.id),queueId)
+          :returnToQuestion(origin,originReview,undefined,undefined,queueId);
+        window.location.replace(sitePath(href));
+        return;
+      }
       if(lesson.supplements.some(s=>s.id===hash))id="help";
       setLastTask(typeof window.history.state?.mathcanvasFrom==="string"?window.history.state.mathcanvasFrom:null);
       visit(id??initial);

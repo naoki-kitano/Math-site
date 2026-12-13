@@ -42,7 +42,7 @@ function pagesAreReadable(repair,id){
 
 function reserved(repair,pending){
   const id=pending.map(q=>q.id).join(", ");
-  const blocked=new Set(pending.flatMap(q=>q.sameCalculation?[qkey(q),repairKey(q.sameCalculation)]:[qkey(q)]));
+  const blocked=new Set(pending.flatMap(q=>[qkey(q),...(q.sameCalculation?[repairKey(q.sameCalculation)]:[]),...(q.reserveDuringRepair??[]).map(repairKey)]));
   const prose=[repair.check,repair.answer,repair.text,repair.tex,...repair.additionalExamples?.flatMap(a=>[a.title,a.text])??[]];
   for(const line of prose.filter(Boolean).flatMap(t=>t.split("\n")))assert.ok(!blocked.has(repairKey(line)),id);
   assert.ok(!pending.some(q=>q.id===repair.answerExerciseId),id);
@@ -58,7 +58,7 @@ test("separate the review question and its answer, without splitting mathematics
     pagesAreReadable(c,id);count++;
   }
   assert.equal(count,lessons.reduce((n,l)=>n+l.supplements.length,0),"all supplement IDs are unique per lesson");
-  assert.equal(count,2438);
+  assert.equal(count,2447);
   for(const [slug,id] of [["ma-divisors-primes","multiple-factor"],["jr-order-powers","natural-power"],["jr-area-volume","disk-area"]]){
     assert.ok(cards.get(slug).has(id),slug+"/"+id);
   }
@@ -467,4 +467,24 @@ test("return to a new common-log computation, with verified integer bounds",()=>
   const decreased=exerciseById["logarithmic-equations-guided-log-inequality-2-v1"];
   assert.doesNotMatch(decreased.hints.join(""),/x\\ge/);
   assert.ok(decreased.steps.at(-1).text.includes("x\\ge\\frac14"));
+});
+
+test("reserve equivalent inequalities and color-swapped paths, not every equal numerical answer",()=>{
+  const q=exerciseById["m1-number-expression-check-practice-m1-simultaneous-inequalities-singleton-v1"];
+  const view=q=>repairForStudent(cards.get(q.lesson).get(q.repair),[q]);
+  assert.doesNotMatch(view(q).text,/2/);
+  assert.match(view(q).check,/-1/);
+  for(const family of ["ma-probability-tree-tree-union","ma-probability-multiplication-conditional-path"]){
+    for(const prefix of ["","ma-probability-check-"]){
+      const other=exerciseById[prefix+family+"-3-v1"];
+      assert.doesNotMatch(view(other).text,/\\frac/);
+      assert.match(view(other).check,/赤玉/);
+    }
+    const item=i=>exerciseById[family+"-"+i+"-v1"];
+    assert.ok(!view(item(5)).check);
+    assert.match(view(item(5)).text,/\\frac/);
+    assert.equal(sameReviewSkill(item(4),item(7)),false);
+    assert.ok(sameReviewSkill(item(4),item(8)));
+  }
+  assert.match(view(exerciseById["ma-probability-tree-tree-path-3-v1"]).text,/\\frac/);
 });

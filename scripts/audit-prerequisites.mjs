@@ -1,8 +1,10 @@
 import {mkdir,writeFile} from 'node:fs/promises';
 import {loadContent} from './content-module.mjs';
-const {lessons,exercises}=await loadContent('lessons');
-const {prerequisiteChecks}=await loadContent('prerequisite-checks');
-const {allPrerequisitePlans,diagnosticPlan,targetPractice}=await loadContent('diagnostic-paths');
+import {checkPrerequisiteOrder} from './prerequisite-order.mjs';
+const {subjectOrder,chapters}=await loadContent('chapters');
+const {lessons,exercises,questionBank}=await loadContent('lessons');
+const {prerequisiteChecks,preparationChecks}=await loadContent('prerequisite-checks');
+const {allPrerequisitePlans,diagnosticPlan,diagnosticChecksFor,targetPractice}=await loadContent('diagnostic-paths');
 const errors=[];
 for(const c of prerequisiteChecks){
  const l=lessons.find(l=>l.slug===c.lesson);
@@ -17,8 +19,11 @@ const visit=(c,path=[])=>{if(path.includes(c.id)){errors.push(['cycle',...path,c
 for(const c of prerequisiteChecks)visit(c);
 const rows=exercises.map(q=>{const p=diagnosticPlan(q);return {id:q.id,subject:lessons.find(l=>l.slug===q.lesson).subject??'数学II',lesson:q.lesson,family:q.family,repair:q.repair,stage:q.stage,scope:p.scope,source:p.sourceId,checks:p.checks.map(c=>c?.id),reason:p.reason};});
 const groups=Object.groupBy(rows,r=>r.subject);
-const summary={lessons:lessons.length,questions:rows.length,checks:prerequisiteChecks.length,rules:allPrerequisitePlans.length,bySubject:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,{total:v.length,linked:v.filter(r=>r.checks.length).length,explicitLocal:v.filter(r=>!r.checks.length&&r.scope!=='local').length,localRepair:v.filter(r=>r.scope==='local').length}])),errors};
+const order=checkPrerequisiteOrder({subjectOrder,chapters,lessons,questionBank,preparationChecks,diagnosticChecksFor,prerequisiteChecks,targetPractice});
+for(const e of order.errors)errors.push(['order',e]);
+const summary={order:order.summary,lessons:lessons.length,questions:rows.length,checks:prerequisiteChecks.length,rules:allPrerequisitePlans.length,bySubject:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,{total:v.length,linked:v.filter(r=>r.checks.length).length,explicitLocal:v.filter(r=>!r.checks.length&&r.scope!=='local').length,localRepair:v.filter(r=>r.scope==='local').length}])),errors};
 await mkdir('outputs/prerequisites',{recursive:true});
+await writeFile('outputs/prerequisites/order.json',JSON.stringify(order,null,2));
 await writeFile('outputs/prerequisites/coverage.json',JSON.stringify({summary,rows},null,2));
 await writeFile('outputs/prerequisites/targets.json',JSON.stringify(prerequisiteChecks.map(c=>({...c,practice:targetPractice(c).map(q=>q.id)})),null,2));
 console.log(JSON.stringify(summary,null,2));

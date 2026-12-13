@@ -34,7 +34,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
   "$f(t)=t^2+4t$ です。$f(x+h)$ を表す式は？",
   ["$(x+h)^2+4(x+h)$","$x^2+4x+h$","$(x+h)^2+4x$"],0,
   "二つの $t$ をどちらも $x+h$ に置き換えます。二乗するのは $x+h$ 全体です。"),
- p("slope-value","接線の傾きと関数の値","derivative-function","notation",["power-derivative","substitution"],
+ p("slope-value","接線の傾きと関数の値","polynomial-differentiation","value-and-slope",["power-derivative","substitution"],
   "$f(x)=x^2+4$ のグラフで、$x=3$ での接線の傾きは？",
   ["$13$","$2x$","$6$"],2,
   "$f'(x)=2x$ なので傾きは $f'(3)=6$ です。$f(3)=13$ は接点の高さです。",{1:["substitution"]}),
@@ -259,7 +259,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
   "成功確率が毎回同じ $p$ の試行を $n$ 回行います。二項分布を使うには、さらに何が必要ですか。",["各試行が独立であること","成功と失敗の回数が同じこと","$p$ が必ず半分であること"],0,"各試行の独立性も必要です。確率が同じという条件だけでは二項分布とは限りません。"),
  p("distance-sign","二点間の距離と符号","m1-absolute-distance","two-points",["absolute"],
   "数直線上の二点 $2,-1$ の間の距離はどれですか。",["$-3$","$3$","$1$"],1,"座標の差は $-1-2=-3$ ですが、二点間の距離はその絶対値 $|-1-2|=3$ です。"),
- p("root-domain","根号の中が満たす条件","m1-square-roots","real-domain",["root","inequality-end"],
+ p("root-domain","根号の中が満たす条件","m1-domain-range","root-input",["root","inequality-end"],
   m`$\sqrt{x+7}$ が実数として定義される条件はどれですか。`,[m`$x>-7$`,m`$x\geqq-7$`,m`$x\ne-7$`],1,m`根号の中が非負、つまり $x+7\geqq0$ なので $x\geqq-7$。$\sqrt0=0$ も定義されています。`),
  p("root-squared","根号を二乗する","jr-square-roots","squared",["root"],
   m`$(\sqrt5)^2$ はどれですか。`,["$5$",m`$\sqrt5$`,"$25$"],0,m`$\sqrt5$ は二乗すると $5$ になる非負の数です。したがって $(\sqrt5)^2=5$。`),
@@ -268,7 +268,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
 ];
 // Where the destination has only broader exercises, use its focused worked check instead
 // of presenting a different operation as equivalent practice.
-const noBroaderPractice=["coordinate-delta","semicircle","sine-pair","remaining-balls","inclusive-terms","average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
+const noBroaderPractice=["root-domain","coordinate-delta","semicircle","sine-pair","remaining-balls","inclusive-terms","average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
 for(const id of noBroaderPractice)prerequisiteChecks.find(c=>c.id===id)!.practice=[];
 const derivative=prerequisiteChecks.find(c=>c.id==="derivative")!;
 derivative.practice=["m3-derivative-meaning-practice-3-v1","m3-derivative-meaning-practice-5-v1","m3-derivative-meaning-practice-6-v1"];
