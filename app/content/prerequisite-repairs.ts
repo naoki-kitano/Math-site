@@ -60,7 +60,7 @@ export function refinePrerequisiteRepairs(lessons:Lesson[]){
   m`$\cos2x=2\cos^2x-1$ から $\cos^2x$ を表しなさい。`,
   m`両辺に $1$ を足して $2$ で割ると、$\cos^2x=\frac{1+\cos2x}{2}$。`);
  add("cubic-factorization","cubic-signs","中間の項を打ち消す",
-  m`$a^3-b^3=(a-b)(a^2+ab+b^2)$。右辺を展開すると、$a^2b$ と $ab^2$ がそれぞれ正負で打ち消し合います。$b$ を $-b$ に替えると、$a^3+b^3=(a+b)(a^2-ab+b^2)$ です。`,
+  m`$a^3-b^3=\left(a-b\right)\left(a^2+ab+b^2\right)$。右辺を展開すると、$a^2b$ と $ab^2$ がそれぞれ正負で打ち消し合います。$b$ を $-b$ に替えると、$a^3+b^3=\left(a+b\right)\left(a^2-ab+b^2\right)$ です。`,
   m`$x^3+64$ を因数分解しなさい。`,
   m`$64=4^3$ なので、$x^3+64=(x+4)(x^2-4x+16)$。掛け戻すと二次と一次の項が消えます。`);
  add("m1-proof-contradiction","square-mod-three","平方が3の倍数なら元の整数も3の倍数",
@@ -104,7 +104,7 @@ export function refinePrerequisiteRepairs(lessons:Lesson[]){
   m`数直線上の二点 $-4,2$ の間の距離は？`,
   m`$|2-(-4)|=|6|=6$。`);
  add("cubic-expansion","binomial-cube","括弧全体の三乗を展開する",
-  m`$(x+h)^3=(x+h)^2(x+h)=(x^2+2xh+h^2)(x+h)$。項ごとに掛けてまとめると $x^3+3x^2h+3xh^2+h^3$。$x^3$ と $h^3$ だけではありません。`,
+  m`$(x+h)^3=(x+h)^2(x+h)$。まず二乗を展開して $\left(x^2+2xh+h^2\right)(x+h)$ とします。掛けて同類項をまとめると $x^3+3x^2h+3xh^2+h^3$ です。`,
   m`$(x+5)^3$ を展開しなさい。`,
   m`$h=5$ として $x^3+3x^2\cdot5+3x\cdot5^2+5^3=x^3+15x^2+75x+125$。`);
 }

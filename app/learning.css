@@ -217,6 +217,19 @@
 .formula-phrase.parenthesized.with-stop > .formula {max-width: calc(100% - 3em)}
 .formula-phrase > .formula {display: inline-block; max-width: calc(100% - 1em); white-space: normal}
 
+/* Let the last KaTeX segment and the Japanese stop share a line.
+   Keeping the whole formula in a box put the stop at the far edge
+   of that box after a wrap. Keep short phrases atomic in the prose. */
+@supports (text-wrap: balance) {
+  .formula-phrase {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .formula-phrase > .formula {display: inline; white-space: normal}
+}
+
 /* Positioned HTML inside foreignObject can paint outside the SVG coordinate
    system in WebKit. KaTeX also emits MathML, which moves with the diagram. */
 @supports (math-style: normal) {

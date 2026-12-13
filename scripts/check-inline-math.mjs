@@ -1,0 +1,101 @@
+// Use the real renderer, stylesheet and fonts at narrow prose widths.
+// A page can have no horizontal overflow and still leave the stop one
+// line below the formula, or far to the right of the last short segment.
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {mkdir,writeFile} from "node:fs/promises";
+import React from "react";
+import {renderToStaticMarkup} from "react-dom/server";
+import {loadContent} from "./content-module.mjs";
+import {loadDisplay} from "./test-display-module.mjs";
+
+const env=process.env;
+const {MathText}=await loadDisplay("MathText");
+const {lessons,questionBank}=await loadContent("lessons");
+const {formulaCorrespondence}=await loadContent("formula-correspondence");
+const {focusedRepairById}=await loadContent("local-repair");
+const {warmupRepairs}=await loadContent("warmup-repairs");
+const {prerequisiteChecks}=await loadContent("prerequisite-checks");
+const {reviewChecks}=await loadContent("review-checks");
+const phrases=new Map();
+function collect(value,source){
+  if(value&&typeof value==="object"){
+    for(const v of Object.values(value))collect(v,source);
+  }else if(typeof value==="string"&&value.includes("$")){
+    for(const [phrase] of value.matchAll(/（\$[^$\n]+\$）[。、]?|\$[^$\n]+\$[。、]/g)){
+      if(!phrases.has(phrase))phrases.set(phrase,source);
+    }
+  }
+}
+for(const q of [...questionBank,...prerequisiteChecks,...reviewChecks])collect(q,q.id);
+for(const lesson of lessons)collect(lesson,lesson.slug);
+for(const [slug,detail] of Object.entries(formulaCorrespondence))collect(detail,slug);
+for(const rows of [focusedRepairById,warmupRepairs])for(const [id,detail] of rows)collect(detail,id);
+const samples=Array.from(phrases,([phrase,source])=>({phrase,source}));
+assert.ok(samples.length>10000);
+const engine=env.MATHCANVAS_ENGINE??"chromium";
+const widths=(env.MATHCANVAS_TEXT_WIDTHS??"234,254,320").split(",").map(Number);
+const {devices,...playwright}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
+const browser=await playwright[engine].launch(env.MATHCANVAS_BROWSER?{executablePath:env.MATHCANVAS_BROWSER}:{});
+const output=env.MATHCANVAS_AUDIT_OUTPUT??"outputs/inline-math";
+const url=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000")+"/learn/binomial-meaning"+(env.MATHCANVAS_STATIC?".html":"")+"#basics";
+const issues=[],stats=widths.map(width=>({width,checked:0,wrapped:0}));
+try{
+  const page=await browser.newPage({...devices["iPhone 13"],viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:"reduce"});
+  await page.goto(url);
+  await page.waitForSelector(".task-pane:visible .step-next");
+  // Isolate the samples within an ordinary repair paragraph. The real site
+  // handles typesetting. This fixture only varies the available line width.
+  await page.evaluate(()=>{
+    document.body.innerHTML='<main class="focused-layout"><section class="task-pane"><div class="repair-card"></div></section></main>';
+  });
+  await page.addStyleTag({content:".repair-card p.math-paragraph{font-size:16px;margin:0 0 1em;max-width:none}"});
+  for(let i=0;i<samples.length;i+=100){
+    const batch=samples.slice(i,i+100);
+    const html=batch.map(({phrase},j)=>'<p class="math-paragraph">'+(j%2?"例えば":"値を求めると、")+
+      renderToStaticMarkup(React.createElement(MathText,{text:phrase}))+"次に進みます。</p>").join("");
+    const report=await page.evaluate(async({html,widths})=>{
+      const card=document.querySelector(".repair-card");
+      card.innerHTML=html;
+      if(card.querySelector(".math-error,.katex-error"))throw Error("undeclared or invalid expression");
+      await document.fonts.ready;
+      const markRect=node=>{
+        const r=document.createRange();
+        r.setStart(node,0);
+        r.setEnd(node,1);
+        return r.getBoundingClientRect();
+      };
+      const rows=Array.from(card.children);
+      return widths.map(width=>{
+        for(const p of rows)p.style.width=width+"px";
+        let wrapped=0;
+        const failures=[];
+        for(const [index,p] of rows.entries()){
+          const group=p.querySelector(".formula-phrase");
+          const boxes=[...p.querySelectorAll(".formula-phrase .katex > .katex-html > .base")]
+            .map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);
+          if(!group||!boxes.length){failures.push({index,reason:"missing"});continue;}
+          const first=boxes[0],last=boxes.at(-1),mark=markRect(group.lastChild);
+          if(first.bottom<last.top)wrapped++;
+          const gap=Math.round(mark.left-last.right);
+          const over=Math.round(Math.max(mark.right,...boxes.map(r=>r.right))-p.getBoundingClientRect().right);
+          const open=group.classList.contains("parenthesized")?markRect(group.firstChild):null;
+          if(Math.abs(gap)>3||mark.top>=last.bottom||over>2||open&&open.bottom<=first.top){
+            failures.push({index,gap,over,misplacedOpen:!!open&&open.bottom<=first.top});
+          }
+        }
+        return {wrapped,failures};
+      });
+    },{html,widths});
+    for(const [j,{wrapped,failures}] of report.entries()){
+      stats[j].checked+=batch.length;
+      stats[j].wrapped+=wrapped;
+      for(const {index,...detail} of failures)issues.push({...batch[index],width:widths[j],...detail});
+    }
+  }
+  await mkdir(output,{recursive:true});
+  await writeFile(`${output}/inline-${engine}.json`,JSON.stringify({engine,stats,issues},null,2));
+  console.log(JSON.stringify({engine,stats,issues:issues.length}));
+  assert.ok(stats.every(s=>s.checked===samples.length&&s.wrapped>0));
+  assert.equal(issues.length,0,JSON.stringify(issues.slice(0,5)));
+}finally{await browser.close();}
