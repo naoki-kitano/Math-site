@@ -155,6 +155,25 @@ function circleCutKeys(text,keys){
    if(key)keys.set("polynomial:"+key,m[0]);
  }
 }
+// Translate the center to the origin. For an exterior point (u,v),
+// (um-v)^2=r^2(m^2+1) determines the slopes. Keeping a zero leading
+// coefficient records the presence of the vertical tangent as well.
+function tangentKeys(text,keys){
+ if(!text.includes("接線")&&!text.includes("m"))return;
+ const clean=text.replace(/\s/g,"").replaceAll("^{2}","^2").replace(/\\[lr]vert/g,"|");
+ function record(u,v,square,formula){
+   if(square<=0||u*u+v*v<=square)return;
+   const terms=[u*u-square,-2*u*v,v*v-square];
+   const k=terms.reduce(gcd)*Math.sign(terms.find(Boolean));
+   keys.set("external-slopes:"+terms.map(x=>x/k).join(","),formula);
+ }
+ for(const found of clean.matchAll(/\$(?:x|\(x([+-]\d{1,3})\))\^2\+(?:y|\(y([+-]\d{1,3})\))\^2=(\d{1,5})\$に、?(?:点)?\$P?\((-?\d{1,3}),(-?\d{1,3})\)\$から引(?:く|ける|いた)接線/g)){
+   record(Number(found[4])+Number(found[1]??0),Number(found[5])+Number(found[2]??0),Number(found[3]),found[0]);
+ }
+ for(const found of clean.matchAll(/\\d?frac\{(\d{1,3})\|m\|\}\{\\sqrt\{m\^2\+1\}\}=(?:\{(\d{1,3})\}|(\d{1,3}))(?![\d.])/g)){
+   record(Number(found[1]),0,Number(found[2]??found[3])**2,found[0]);
+ }
+}
 export function calculationKeys(text){
  const keys=new Map();
  angleKeys(text,keys);
@@ -162,6 +181,7 @@ export function calculationKeys(text){
  countKeys(text,keys);
  axisDistanceKeys(text,keys);
  circleCutKeys(text,keys);
+ tangentKeys(text,keys);
  // Keep the color/count pairs together. A question about the two colors
  // being equally likely can disclose the same calculation as a direct draw.
  for(const m of text.matchAll(/([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個[、と]\s*([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個/g)){
@@ -212,6 +232,10 @@ export function requestedCalculations(prompt){
  }
  for(const [key,formula] of calculationKeys(prompt)){
    if(key.startsWith("log:"))continue;
+   if(key.startsWith("external-slopes:")){
+     if(!verification&&/接線を/.test(prompt))out.set(key,formula);
+     continue;
+   }
    if(key.startsWith("growth:")||key.startsWith("digits:")){
      if(!verification)out.set(key,formula);
      continue;

@@ -100,27 +100,6 @@ function circleLine(p: Plot, t: number) {
     </>
   );
 }
-function tangent(p: Plot, t: number) {
-  const a = between(0, Math.PI * 0.6, part(t)),
-    c = Math.cos(a),
-    s = Math.sin(a),
-    pt: Point = [2 * c, 2 * s];
-  return (
-    <>
-      {p.circle([0, 0], 2)}
-      {p.dot([0, 0], navy, 3)}
-      {p.line([0, 0], pt, teal)}
-      {p.line(
-        [pt[0] - 1.4 * s, pt[1] + 1.4 * c],
-        [pt[0] + 1.4 * s, pt[1] - 1.4 * c],
-        gold,
-        2.6,
-      )}
-      {p.dot(pt, gold)}
-      {p.label([0, 0], "C", -12, 4)}
-    </>
-  );
-}
 function circles(p: Plot, t: number, chord: boolean) {
   const r = chord ? 2 : 3,
     s = chord ? 2 : 1,
@@ -219,15 +198,7 @@ export const geometryOperations: OperationMap = {
   "circle-completing-square": "existing",
   "figure-intersections": "existing",
   "circle-line-position": "existing",
-  "circle-tangents": scene(
-    "接点と一緒に半径と接線を回す",
-    [
-      "円周上の接点を動かします。中心 $C$ と接点を結ぶ青緑の線が半径です。",
-      "接点が変わっても黄土色の接線は半径に垂直です。接点とこの方向から直線が決まります。",
-    ],
-    [-3.2, 3.2, -2.6, 3.25],
-    tangent,
-  ),
+  "circle-tangents": "existing",
   "two-circle-position": scene(
     "二つの中心の距離を縮める",
     [

@@ -752,71 +752,66 @@
       "slug": "circle-tangents",
       "title": "円の接線",
       "chapter": "図形と方程式",
-      "description": "接点では、半径と接線が直角に交わります。",
-      "basicsTitle": "接線は半径に垂直で、中心から半径だけ離れる",
+      "description": "与えられた点が接点か、円の外の点かで、使う条件を選びます。",
+      "basicsTitle": "接点が分かるとき、分からないとき",
       "introduction": [
-        "円上の点での接線は、その点へ引いた半径に垂直です。まず与えられた点が円上にあるか確かめます。",
-        "円の外の点から接線を引くときは、通る点を使って直線を表し、中心からの距離を半径に等しくします。傾きで書けない縦線を忘れず調べます。"
+        "接点が分かれば、その点を通り半径に垂直な直線を作ります。",
+        "円の外の点から引くときは、中心から直線までの距離を半径に等しくします。縦の直線は傾きで表せないので、別に調べます。"
       ],
-      "rule": "中心 $(a,b)$、半径 $r>0$、円上の接点 $(u,v)$ での接線は $(u-a)(x-a)+(v-b)(y-b)=r^2$。外部の点からは距離条件 $d=r$ を解き、得た直線を元の条件で確認します。",
+      "rule": "中心 $(a,b)$、半径 $r>0$ の円で、点 $(u,v)$ が円周上にあるとき、接線は $(u-a)(x-u)+(v-b)(y-v)=0$ です。",
       "examples": [
         {
-          "title": "半径に垂直な直線を作る",
-          "prompt": "円 $(x+1)^2+y^2=25$ 上の点 $T(2,4)$ における接線を求めなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "接点へ向かう半径と接線は垂直です。中心から接点への横・縦の差を係数に使います。"
-            },
-            {
-              "title": "",
-              "text": "半径の傾きは $\\dfrac43$。接線は半径に垂直なので、傾きは $-\\dfrac34$ です。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "中心から接点への横・縦の差は、それぞれ $3,4$ です。接線は $3(x-2)+4(y-4)=0$、整理して $3(x+1)+4y=25$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "接線は $3x+4y=22$。接点 $(2,4)$ では左辺が $3\\cdot2+4\\cdot4=22$ となり、右辺と一致します。接線の傾きは $-\\frac{3}{4}$、半径の傾きは $\\frac{4}{3}$ なので積は $-1$ です。"
-            }
-          ]
+          "title": "接点と半径",
+          "pivot": {
+            "center": [
+              -1,
+              0
+            ],
+            "radius": 5,
+            "point": [
+              2,
+              4
+            ]
+          }
         },
         {
-          "title": "外部の点からの接線を調べる",
-          "prompt": "円 $x^2+(y-1)^2=9$ に、点 $P(5,1)$ から引いた接線をすべて求めなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$y-1=m(x-5)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "接線は $y-1=\\pm\\tfrac34(x-5)$ の二本。 得た二つの傾きは元の距離条件を満たします。縦線 $x=5$ は中心からの距離が $5>3$ で接しません。よって二本が全解です。"
-            }
-          ]
+          "title": "円の外の点",
+          "pivot": {
+            "center": [
+              0,
+              1
+            ],
+            "radius": 3,
+            "point": [
+              5,
+              1
+            ]
+          }
         }
       ],
       "supplements": [
         {
           "id": "radius-normal",
-          "title": "半径の向きを使う",
-          "text": "円 $x^2+y^2=4$ の接点 $(2,0)$ では半径が横向きなので接線は縦線です。",
-          "tex": "x=2",
-          "check": "円 $x^2+y^2=4$ の点 $(0,-2)$ での接線は？",
-          "answer": "半径は縦向きです。これに垂直で $(0,-2)$ を通る直線は $y=-2$ です。"
+          "title": "接点を通る垂線",
+          "text": "円 $x^2+y^2=25$ の接点 $(4,-3)$ を考えます。半径の傾きは $-\\frac34$ なので、接線の傾きは $\\frac43$ です。",
+          "tex": "y+3=\\dfrac43(x-4)",
+          "check": "円 $x^2+y^2=5$ の点 $(1,2)$ での接線は？",
+          "answer": "半径の傾きは $2$。接線の傾きは $-\\frac12$ なので、$y-2=-\\frac12(x-1)$、つまり $x+2y=5$ です。"
         },
         {
           "id": "distance-tangent",
-          "title": "二乗前の条件を確認する",
-          "text": "距離と半径はともに非負なので、距離の等式を二乗できます。分母の平方根は正です。",
-          "tex": "\\frac{5|m|}{\\sqrt{m^2+1}}=3",
-          "check": "$\\frac{5|m|}{\\sqrt{m^2+1}}=3$ の両辺を二乗し、分母を払いなさい。",
-          "answer": "$|m|^2=m^2$ より $\\frac{25m^2}{m^2+1}=9$。両辺に $m^2+1$ を掛け、$25m^2=9(m^2+1)$ です。"
+          "title": "距離の式から傾きを求める",
+          "text": "原点と直線 $y=m(x-17)$ の距離が $8$ になる条件です。両辺は $0$ 以上なので、二乗しても同じ条件になります。",
+          "tex": "\\dfrac{17|m|}{\\sqrt{m^2+1}}=8",
+          "check": "この条件を満たす $m$ は？",
+          "answer": "$289m^2=64(m^2+1)$ より $225m^2=64$。$m=\\pm\\frac8{15}$ です。"
+        },
+        {
+          "id": "vertical-tangent",
+          "title": "傾きで書けない接線",
+          "text": "点 $(3,5)$ を通る縦の直線は $x=3$。原点からの距離が $3$ なので、円 $x^2+y^2=9$ に接します。傾きのある直線は別に調べます。",
+          "check": "円 $x^2+y^2=16$ に、点 $(-4,1)$ を通る縦の直線は接しますか。",
+          "answer": "$x=-4$ と原点の距離は $|-4|=4$。半径と等しいので接します。"
         }
       ]
     },
@@ -1300,10 +1295,10 @@
         {
           "id": "operation-tangents-from-point",
           "title": "接する距離条件を作る",
-          "text": "外部の点を通る直線を置き、中心からの距離を半径と等しくします。傾きで表せない縦線も別に調べます。",
-          "tex": "\\dfrac{5|m|}{\\sqrt{m^2+1}}=3",
-          "check": "円 $x^2+y^2=9$ に $(5,0)$ から引く接線は？",
-          "answer": "$y=m(x-5)$ と置くと左の距離条件です。二乗して $16m^2=9$ より $m=\\pm\\dfrac34$。縦線 $x=5$ は距離 $5>3$ なので接しません。"
+          "text": "円の外の点から引く接線は、中心からの距離が半径と等しくなります。傾きで表せない縦の直線も調べます。",
+          "tex": "\\dfrac{13|m|}{\\sqrt{m^2+1}}=12",
+          "check": "円 $x^2+y^2=144$ に点 $(13,0)$ から引いた接線は？",
+          "answer": "直線 $y=m(x-13)$ では、距離の式を二乗して $25m^2=144$。縦の直線 $x=13$ は距離が $13>12$ で接しません。接線は $y=\\pm\\frac{12}5(x-13)$ です。"
         },
         {
           "id": "operation-two-circle-position",
@@ -3745,343 +3740,222 @@
       }
     },
     {
-      "prompt": "円 $x^2+y^2=9$ の点 $(3,0)$ における接線を求めなさい。",
-      "answer": "$x=3$。",
-      "hints": [
-        "接点への半径は水平で、接線はそれに垂直です。",
-        "接点を通る縦線なので $x=3$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "接点への半径は水平で、接線はそれに垂直です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "接点を通る縦線なので $x=3$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "接線から中心までの距離は $3$ で半径と等しいです。"
-        }
-      ],
       "family": "tangent-at-point",
       "id": "circle-tangents-ready-tangent-at-point-1-v1",
       "lesson": "circle-tangents",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "radius-normal"
+      "repair": "radius-normal",
+      "pivot": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 3,
+        "point": [
+          3,
+          0
+        ]
+      }
     },
     {
-      "prompt": "点 $(5,0)$ を通る縦線以外の直線を傾き $m$ で表し、円 $x^2+y^2=9$ に接するための距離の等式を書きなさい。",
-      "answer": "$y=m(x-5)$、$\\frac{5|m|}{\\sqrt{m^2+1}}=3$。",
-      "hints": [
-        "通る点の条件を先に式にし、中心からの距離を半径に等しくします。",
-        "$mx-y-5m=0$ より原点からの距離は $\\frac{|-5m|}{\\sqrt{m^2+1}}$。これが半径 $3$ と等しい条件を書きます。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "通る点の条件を先に式にし、中心からの距離を半径に等しくします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$mx-y-5m=0$ より原点からの距離は $\\frac{|-5m|}{\\sqrt{m^2+1}}$。これが半径 $3$ と等しい条件を書きます。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "縦線はこの形に含まれません。接線をすべて求める段階では別に確かめます。"
-        }
-      ],
       "family": "tangents-from-point",
       "id": "circle-tangents-ready-tangents-from-point-1-v1",
       "lesson": "circle-tangents",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "distance-tangent"
+      "repair": "distance-tangent",
+      "pivot": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 3,
+        "point": [
+          5,
+          0
+        ],
+        "setup": true
+      }
     },
     {
-      "prompt": "円 $x^2+y^2=25$ 上の点 $T(3,4)$ における接線を求めなさい。 接点へ向かう半径と接線は垂直です。中心から接点への横・縦の差を係数に使います。 この方針で途中式を書きなさい。",
-      "answer": "$3x+4y=25$。",
-      "hints": [
-        "半径の横・縦の変化から傾きを求めます。接線は垂直なので、その傾きの負の逆数を使います。",
-        "中心から接点への横・縦の差は、それぞれ $3,4$ です。接線は $3(x-3)+4(y-4)=0$、整理して $3x+4y=25$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "接点へ向かう半径と接線は垂直です。中心から接点への横・縦の差を係数に使います。"
-        },
-        {
-          "title": "",
-          "text": "半径の傾きは $\\dfrac43$。接線は半径に垂直なので、傾きは $-\\dfrac34$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "中心から接点への横・縦の差は、それぞれ $3,4$ です。接線は $3(x-3)+4(y-4)=0$、整理して $3x+4y=25$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "接点では左辺が $9+16=25$。接線の傾きは $-\\frac{3}{4}$、半径の傾きは $\\frac{4}{3}$ なので積は $-1$ です。"
-        }
-      ],
       "family": "tangent-at-point",
       "id": "circle-tangents-guided-tangent-at-point-1-v1",
       "lesson": "circle-tangents",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "radius-normal"
+      "repair": "radius-normal",
+      "pivot": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 5,
+        "point": [
+          3,
+          4
+        ],
+        "perpendicular": true
+      }
     },
     {
-      "prompt": "円 $(x-1)^2+(y-1)^2=9$ に、点 $P(6,1)$ から引いた接線をすべて求めなさい。 途中式も書きなさい。",
-      "answer": "$y-1=\\pm\\dfrac34(x-6)$ の二本。",
-      "hints": [
-        "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。",
-        "$y-1=m(x-6)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$y-1=m(x-6)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "得た二つの傾きは元の距離条件を満たします。縦線 $x=6$ は中心からの距離が $5>3$ で接しません。よって二本が全解です。"
-        }
-      ],
       "family": "tangents-from-point",
       "id": "circle-tangents-guided-tangents-from-point-1-v1",
       "lesson": "circle-tangents",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "distance-tangent"
+      "repair": "distance-tangent",
+      "pivot": {
+        "center": [
+          1,
+          1
+        ],
+        "radius": 3,
+        "point": [
+          6,
+          1
+        ]
+      }
     },
     {
-      "prompt": "円 $(x+1)^2+y^2=25$ 上の点 $T(4,0)$ における接線を求めなさい。",
-      "answer": "$x=4$。",
-      "hints": [
-        "中心と接点を結ぶ半径はどちらを向いていますか。",
-        "接線は接点を通り、その半径と垂直です。"
-      ],
-      "steps": [
-        {
-          "title": "半径の向きを見る",
-          "text": "中心 $(-1,0)$ と接点 $(4,0)$ は縦座標が同じです。半径は水平です。"
-        },
-        {
-          "title": "接点から垂直に引く",
-          "text": "接線は縦の直線です。接点と横座標が同じ点が並ぶので $x=4$ です。"
-        }
-      ],
       "family": "tangent-at-point",
       "id": "circle-tangents-practice-tangent-at-point-1-v1",
       "lesson": "circle-tangents",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "radius-normal"
+      "repair": "radius-normal",
+      "pivot": {
+        "center": [
+          -1,
+          0
+        ],
+        "radius": 5,
+        "point": [
+          4,
+          0
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+(y-1)^2=16$ に、点 $P(5,1)$ から引いた接線をすべて求めなさい。",
-      "answer": "$y-1=\\pm\\frac{4}{3}(x-5)$ の二本。",
-      "hints": [
-        "接線と中心の距離は何に等しくなりますか。",
-        "点 $P$ を通る直線を傾きで表します。傾きのない縦の直線は別に調べます。"
-      ],
-      "steps": [
-        {
-          "title": "接する条件を作る",
-          "text": "縦の直線以外を $y-1=m(x-5)$ と置きます。中心 $(0,1)$ からの距離を半径 $4$ と等しくします。",
-          "tex": "\\frac{5|m|}{\\sqrt{m^2+1}}=4"
-        },
-        {
-          "title": "傾きを二つ求める",
-          "text": "両辺が $0$ 以上なので二乗します。$25m^2=16(m^2+1)$ より $9m^2=16$。",
-          "tex": "m=\\pm\\frac{4}{3}"
-        },
-        {
-          "title": "縦の直線も確認する",
-          "text": "直線 $x=5$ と中心の距離は $5>4$。接線は求めた二本です。",
-          "tex": "y-1=\\pm\\frac{4}{3}(x-5)"
-        }
-      ],
       "family": "tangents-from-point",
       "id": "circle-tangents-practice-tangents-from-point-1-v1",
       "lesson": "circle-tangents",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "distance-tangent"
+      "repair": "distance-tangent",
+      "pivot": {
+        "center": [
+          0,
+          1
+        ],
+        "radius": 4,
+        "point": [
+          5,
+          1
+        ]
+      }
     },
     {
-      "prompt": "円 $(x-1)^2+(y+1)^2=4$ 上の点 $(1,1)$ における接線を求めなさい。",
-      "answer": "$y=1$。",
-      "hints": [
-        "中心から接点への半径が縦向きなので、接線は横向きです。",
-        "中心 $(1,-1)$ と接点 $(1,1)$ は横の座標が等しいため、接点を通る横線 $y=1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "中心から接点への半径が縦向きなので、接線は横向きです。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "中心 $(1,-1)$ と接点 $(1,1)$ は横の座標が等しいため、接点を通る横線 $y=1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "中心からの距離は $|1-(-1)|=2$ で半径と等しいです。"
-        }
-      ],
       "family": "tangent-at-point",
       "id": "circle-tangents-practice-tangent-at-point-2-v1",
       "lesson": "circle-tangents",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "radius-normal"
+      "repair": "radius-normal",
+      "pivot": {
+        "center": [
+          1,
+          -1
+        ],
+        "radius": 2,
+        "point": [
+          1,
+          1
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+y^2=1$ に点 $(1,2)$ から引いた接線をすべて求めなさい。",
-      "answer": "$x=1$ と $y=\\dfrac34x+\\dfrac54$。",
-      "hints": [
-        "縦線を先に確認し、残りを傾きで表します。",
-        "縦線 $x=1$ は中心からの距離が $1$ なので接線。ほかは $y-2=m(x-1)$。$\\frac{|2-m|}{\\sqrt{m^2+1}}=1$ より $(2-m)^2=m^2+1$、$m=\\frac{3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦線を先に確認し、残りを傾きで表します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦線 $x=1$ は中心からの距離が $1$ なので接線。ほかは $y-2=m(x-1)$。$\\frac{|2-m|}{\\sqrt{m^2+1}}=1$ より $(2-m)^2=m^2+1$、$m=\\frac{3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$m=\\frac{3}{4}$ では距離は $\\frac{\\frac{5}{4}}{\\frac{5}{4}}=1$。縦線と傾きのある直線をすべて調べたので二本が全解です。"
-        }
-      ],
       "family": "tangents-from-point",
       "id": "circle-tangents-practice-tangents-from-point-2-v1",
       "lesson": "circle-tangents",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "distance-tangent"
+      "repair": "vertical-tangent",
+      "pivot": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 1,
+        "point": [
+          1,
+          2
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+y^2=25$ 上の点 $(-3,4)$ における接線を求めなさい。",
-      "answer": "$-3x+4y=25$。",
-      "hints": [
-        "接点の負の座標も符号ごと係数に入れます。",
-        "$(-3)^2+4^2=25$ より円上です。接線は $-3(x+3)+4(y-4)=0$、整理して $-3x+4y=25$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "接点の負の座標も符号ごと係数に入れます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(-3)^2+4^2=25$ より円上です。接線は $-3(x+3)+4(y-4)=0$、整理して $-3x+4y=25$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "接点を通り、中心から直線までの距離は $\\frac{25}{5}=5$ です。"
-        }
-      ],
       "family": "tangent-at-point",
       "id": "circle-tangents-practice-tangent-at-point-3-v1",
       "lesson": "circle-tangents",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "radius-normal"
+      "repair": "radius-normal",
+      "pivot": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 5,
+        "point": [
+          -3,
+          4
+        ]
+      }
     },
     {
-      "prompt": "円 $(x-1)^2+(y-1)^2=9$ に、点 $P(6,1)$ から引いた接線をすべて求めなさい。",
-      "answer": "$y-1=\\pm\\dfrac34(x-6)$ の二本。",
-      "hints": [
-        "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。",
-        "$y-1=m(x-6)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$y-1=m(x-6)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "得た二つの傾きは元の距離条件を満たします。縦線 $x=6$ は中心からの距離が $5>3$ で接しません。よって二本が全解です。"
-        }
-      ],
       "family": "tangents-from-point",
       "id": "circle-tangents-practice-tangents-from-point-3-v1",
       "lesson": "circle-tangents",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "distance-tangent"
+      "repair": "distance-tangent",
+      "pivot": {
+        "center": [
+          -1,
+          2
+        ],
+        "radius": 5,
+        "point": [
+          -14,
+          2
+        ]
+      }
     },
     {
-      "prompt": "円 $(x+1)^2+(y-2)^2=25$ 上の点 $(2,-2)$ における接線を求めなさい。",
-      "answer": "$3(x+1)-4(y-2)=25$。",
-      "hints": [
-        "中心から接点への差を符号ごと求めます。",
-        "中心は $(-1,2)$、差は $(3,-4)$。接線は $3(x-2)-4(y+2)=0$、整理して $3(x+1)-4(y-2)=25$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "中心から接点への差を符号ごと求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "中心は $(-1,2)$、差は $(3,-4)$。接線は $3(x-2)-4(y+2)=0$、整理して $3(x+1)-4(y-2)=25$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "接点を代入すると左辺は $9+16=25$。中心からの距離は $\\frac{25}{5}=5$ です。"
-        }
-      ],
       "family": "tangent-at-point",
       "id": "circle-tangents-review-tangent-at-point-1-v1",
       "lesson": "circle-tangents",
       "stage": "review",
-      "kind": "paper",
-      "repair": "radius-normal"
+      "repair": "radius-normal",
+      "pivot": {
+        "center": [
+          -1,
+          2
+        ],
+        "radius": 5,
+        "point": [
+          2,
+          -2
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+y^2=1$ に点 $(-1,2)$ から引いた接線をすべて求めなさい。",
-      "answer": "$x=-1$ と $y=-\\dfrac34x+\\dfrac54$。",
-      "hints": [
-        "傾きで表せない縦線と、それ以外の直線を両方確認します。",
-        "縦線 $x=-1$ は中心からの距離が $1$ なので接線。ほかは $y-2=m(x+1)$。$\\frac{|m+2|}{\\sqrt{m^2+1}}=1$ より $(m+2)^2=m^2+1$、$m=-\\frac{3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "傾きで表せない縦線と、それ以外の直線を両方確認します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦線 $x=-1$ は中心からの距離が $1$ なので接線。ほかは $y-2=m(x+1)$。$\\frac{|m+2|}{\\sqrt{m^2+1}}=1$ より $(m+2)^2=m^2+1$、$m=-\\frac{3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "得た直線の距離は $\\frac{\\frac{5}{4}}{\\frac{5}{4}}=1$。縦線も含め、この二本が全解です。"
-        }
-      ],
       "family": "tangents-from-point",
       "id": "circle-tangents-review-tangents-from-point-1-v1",
       "lesson": "circle-tangents",
       "stage": "review",
-      "kind": "paper",
-      "repair": "distance-tangent"
+      "repair": "vertical-tangent",
+      "pivot": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 1,
+        "point": [
+          -1,
+          3
+        ]
+      }
     },
     {
       "prompt": "半径が $3$ と $2$ の二円について、半径の和と差の絶対値を求めなさい。",
@@ -6174,124 +6048,76 @@
       }
     },
     {
-      "prompt": "円 $(x-1)^2+y^2=25$ 上の点 $T(4,4)$ における接線を求めなさい。",
-      "answer": "$3(x-1)+4y=25$。",
-      "hints": [
-        "半径の横・縦の変化から傾きを求めます。接線は垂直なので、その傾きの負の逆数を使います。",
-        "中心から接点への横・縦の差は、それぞれ $3,4$ です。接線は $3(x-4)+4(y-4)=0$、整理して $3(x-1)+4y=25$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "接点へ向かう半径と接線は垂直です。中心から接点への横・縦の差を係数に使います。"
-        },
-        {
-          "title": "",
-          "text": "半径の傾きは $\\dfrac43$。接線は半径に垂直なので、傾きは $-\\dfrac34$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "中心から接点への横・縦の差は、それぞれ $3,4$ です。接線は $3(x-4)+4(y-4)=0$、整理して $3(x-1)+4y=25$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "接点では左辺が $9+16=25$。接線の傾きは $-\\frac{3}{4}$、半径の傾きは $\\frac{4}{3}$ なので積は $-1$ です。"
-        }
-      ],
       "family": "tangent-at-point",
       "id": "chapter-three-check-practice-tangent-at-point-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-tangent-at-point"
+      "repair": "operation-tangent-at-point",
+      "pivot": {
+        "center": [
+          1,
+          0
+        ],
+        "radius": 5,
+        "point": [
+          4,
+          4
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+y^2=25$ 上の点 $T(3,4)$ における接線を求めなさい。",
-      "answer": "$3x+4y=25$。",
-      "hints": [
-        "半径の横・縦の変化から傾きを求めます。接線は垂直なので、その傾きの負の逆数を使います。",
-        "中心から接点への横・縦の差は、それぞれ $3,4$ です。接線は $3(x-3)+4(y-4)=0$、整理して $3x+4y=25$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "接点へ向かう半径と接線は垂直です。中心から接点への横・縦の差を係数に使います。"
-        },
-        {
-          "title": "",
-          "text": "半径の傾きは $\\dfrac43$。接線は半径に垂直なので、傾きは $-\\dfrac34$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "中心から接点への横・縦の差は、それぞれ $3,4$ です。接線は $3(x-3)+4(y-4)=0$、整理して $3x+4y=25$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "接点では左辺が $9+16=25$。接線の傾きは $-\\frac{3}{4}$、半径の傾きは $\\frac{4}{3}$ なので積は $-1$ です。"
-        }
-      ],
       "family": "tangent-at-point",
       "id": "chapter-three-check-review-tangent-at-point-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-tangent-at-point"
+      "repair": "operation-tangent-at-point",
+      "pivot": {
+        "center": [
+          -1,
+          1
+        ],
+        "radius": 5,
+        "point": [
+          -5,
+          -2
+        ]
+      }
     },
     {
-      "prompt": "円 $(x+1)^2+(y-1)^2=9$ に、点 $P(4,1)$ から引いた接線をすべて求めなさい。",
-      "answer": "$y-1=\\pm\\dfrac34(x-4)$ の二本。",
-      "hints": [
-        "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。",
-        "$y-1=m(x-4)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$y-1=m(x-4)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "得た二つの傾きは元の距離条件を満たします。縦線 $x=4$ は中心からの距離が $5>3$ で接しません。よって二本が全解です。"
-        }
-      ],
       "family": "tangents-from-point",
       "id": "chapter-three-check-practice-tangents-from-point-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-tangents-from-point"
+      "repair": "operation-tangents-from-point",
+      "pivot": {
+        "center": [
+          -1,
+          1
+        ],
+        "radius": 3,
+        "point": [
+          4,
+          1
+        ]
+      }
     },
     {
-      "prompt": "円 $(x-1)^2+(y-1)^2=9$ に、点 $P(6,1)$ から引いた接線をすべて求めなさい。",
-      "answer": "$y-1=\\pm\\dfrac34(x-6)$ の二本。",
-      "hints": [
-        "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。",
-        "$y-1=m(x-6)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "外の点を通る直線を傾きで表し、中心からの距離が半径になる条件を使います。縦線も別に確認します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$y-1=m(x-6)$ と置くと、中心からの距離は $\\frac{5|m|}{\\sqrt{m^2+1}}$。$\\dfrac{5|m|}{\\sqrt{m^2+1}}=3$ より $25m^2=9(m^2+1)$、$16m^2=9$、$m=\\frac{\\pm3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "得た二つの傾きは元の距離条件を満たします。縦線 $x=6$ は中心からの距離が $5>3$ で接しません。よって二本が全解です。"
-        }
-      ],
       "family": "tangents-from-point",
       "id": "chapter-three-check-review-tangents-from-point-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-tangents-from-point"
+      "repair": "operation-tangents-from-point",
+      "pivot": {
+        "center": [
+          2,
+          1
+        ],
+        "radius": 4,
+        "point": [
+          -3,
+          1
+        ]
+      }
     },
     {
       "prompt": "二円 $x^2+y^2=9$ と $(x-4)^2+y^2=1$ の位置関係と共有点の個数を答えなさい。",

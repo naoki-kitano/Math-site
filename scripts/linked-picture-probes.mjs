@@ -31,7 +31,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(kind==="contact"?1:kind==="crossing"?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(kind==="contact"?1:["crossing","pivot"].includes(kind)?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -42,6 +42,21 @@ export async function sampleLinked(svg,{kind,task}){
       const dots=all("circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
+      }
+    }
+    if(kind==="pivot"){
+      for(const line of all("line")){
+        const m=line.getScreenCTM();
+        const end=i=>new DOMPoint(val(line,"x"+i),val(line,"y"+i)).matrixTransform(m);
+        const a=end(1),b=end(2),dx=b.x-a.x,dy=b.y-a.y;
+        // Inspect the core of the typeset letter, leaving the invisible
+        // space for the ascender/descender out of the collision test.
+        for(const {box,name} of labels){
+          const x=(box.left+box.right)/2,y=(box.top+box.bottom)/2;
+          const w=box.width*.47,h=box.height*.34;
+          if(Math.abs(a.x+b.x-2*x)>2*w+Math.abs(dx)||Math.abs(a.y+b.y-2*y)>2*h+Math.abs(dy))continue;
+          check(Math.abs((x-a.x)*dy-(y-a.y)*dx)>w*Math.abs(dy)+h*Math.abs(dx),"stroke through "+name);
+        }
       }
     }
     // A bridge connects two panels. No stroke should pass through the
@@ -118,6 +133,40 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function pivot(t){
+    const r=attr("[data-pivot-circle]","r");
+    const x=attr("[data-pivot-circle]","cx"),y=attr("[data-pivot-circle]","cy");
+    const u=attr("[data-pivot]","cx")-x,v=attr("[data-pivot]","cy")-y;
+    compare(u/r,(task.point[0]-task.center[0])/task.radius);
+    compare(v/r,(task.center[1]-task.point[1])/task.radius);
+    const length=Math.hypot(u,v);
+    const ext=length>r+.001;
+    const normals=all("[data-pivot-normal]");
+    check(normals.length===(ext?2:1),"number of lines");
+    for(const [i,e] of normals.entries()){
+      const h=val(e,"x2")-x,k=val(e,"y2")-y;
+      compare(val(e,"x1"),x);compare(val(e,"y1"),y);
+      const from=ext?Math.asin(.42*r/length):0;
+      const angle=from+(ext?Math.asin(r/length)-from:Math.PI/2)*t;
+      compare(Math.hypot(h,k),Math.sin(angle)*length);
+      const line=all("[data-pivot-line]")[i];
+      const a=val(line,"x1")-x,b=val(line,"y1")-y;
+      const dx=val(line,"x2")-x-a,dy=val(line,"y2")-y-b;
+      const norm=Math.hypot(dx,dy);
+      compare((h*dx+k*dy)/norm,0);
+      const onLine=(q,s)=>compare(((q-a)*dy-(s-b)*dx)/norm,0);
+      onLine(u,v);onLine(h,k);
+      if(!ext&&t<1){
+        const m=attr("[data-second]","cx")-x,n=attr("[data-second]","cy")-y;
+        onLine(m,n);compare(Math.hypot(m,n),r);
+        compare(m+u,2*h);compare(n+v,2*k);
+      }
+      if(t===1)compare(Math.hypot(h,k),r);
+    }
+    const names=all("foreignObject [data-tex]").map(e=>e.dataset.tex);
+    for(const name of ["C",ext?"P":"T"])check(names.includes(name),"missing "+name);
+    for(const name of ["A","B"])check(names.includes(name)===(ext&&t===1),"early or missing "+name);
   }
   function contact(t){
     const r=attr("[data-circle]","r"),x=attr("[data-circle]","cx"),y=attr("[data-circle]","cy");
@@ -571,7 +620,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="contact")contact(t);
+      if(kind==="pivot")pivot(t);
+      else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
       else if(kind==="circle")circle(t);
       else if(kind==="foot")foot(t);

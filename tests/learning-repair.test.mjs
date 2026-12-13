@@ -296,7 +296,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,27);
+ assert.equal(attached,29);
  assert.equal(paired,221);
  assert.equal(standalone,1);
 });
@@ -324,7 +324,6 @@ test('a labelled result follows its calculation, while a construction can guide 
   'm3-antiderivative-constant':[2], 'm3-integral-bounds':[2,2],
   'm3-parametric-derivative':[null,3],
   'trig-double-half':[2,3],           // choose the sign from the quadrant
-  'circle-tangents':[3,3],
   'ma-power-of-point':[1,1,2],       // leave the second length undetermined
   'point-distance':[1,1], 'm3-disk-volume':[1,1]
  };

@@ -77,11 +77,13 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'circle-tangents':{
-  title:'半径の方向から、接線の式へ',goal:'接線の係数がどこから来るかを確かめます。',check:'接線は接点への半径と垂直です。縦の直線に傾きはありません。',
+  title:'円の接線の求め方',goal:'与えられた点の位置で、接線の求め方を選びます。',check:'',
   steps:[
-   {label:'半径の傾き',text:m`円 $(x+1)^2+y^2=25$ の中心は $C(-1,0)$、接点は $T(2,4)$。半径の横・縦の変化は $3,4$ です。`,formulas:[m`m_{CT}=\dfrac43`],diagram:diagram('tangent',0)},
-   {label:'垂直な方向',text:m`接線は右に $4$、下に $3$ 進む方向です。半径に垂直なので傾きは $-\dfrac34$ になります。`,formulas:[m`m=-\dfrac34`],diagram:diagram('tangent',1)},
-   {label:'接点を通る式',text:m`接点 $T(2,4)$ を通る式の分母を払うと、半径の変化 $3,4$ が係数になります。`,formulas:[m`y-4=-\dfrac34(x-2)`,m`3(x-2)+4(y-4)=0`],diagram:diagram('tangent',2)}
+   {label:'接点を通る直線',text:m`円 $x^2+y^2=25$ 上の点 $T(4,3)$ を通る直線を回します。もう一つの交点が $T$ に重なると、直線はそこで円に接します。`,diagram:diagram('tangent',0,true),formulas:[],question:m`接点 $T$ は中心 $C$ に最も近い直線上の点なので、接線は半径 $CT$ に垂直です。`},
+   {label:'垂直な直線の式',text:m`$C$ から $T$ へ右に $4$、上に $3$。半径の傾きは $\frac34$ なので、接線の傾きは $-\frac43$ です。`,diagram:diagram('tangent',1),formulas:[m`y-3=-\dfrac43(x-4)`,m`4(x-4)+3(y-3)=0`]},
+   {label:'外から引く二本',text:m`今度は円 $x^2+y^2=4$ の外に点 $P(2,4)$ があります。$P$ を通る直線を回し、中心 $C$ からの距離が半径 $2$ に達すると、垂線の足が接点になります。`,diagram:diagram('tangent',2,true),formulas:[],question:m`接点は $A,B$ の二つ。$B$ での接線は縦の直線 $x=2$ です。`},
+   {label:'縦の直線が抜ける理由',text:m`$P(2,4)$ を通る直線を $y-4=m(x-2)$ とおくと、$x=2$ のとき必ず $y=4$ です。これでは縦の直線 $x=2$ を表せません。`,formulas:[],question:'外の点から接線をすべて求めるときは、縦の直線と、傾きで表せる直線を分けて調べます。'},
+   {label:'もう一本',text:m`$y-4=m(x-2)$ を変形すると $mx-y+4-2m=0$。原点からの距離を半径 $2$ と等しくします。`,formulas:[m`\dfrac{|4-2m|}{\sqrt{m^2+1}}=2`],question:m`両辺を二乗すると $(4-2m)^2=4(m^2+1)$。$m^2$ が消え、$16m=12$ なので、もう一本は $y-4=\frac34(x-2)$ です。`}
   ]
  },
  'two-circle-position':{

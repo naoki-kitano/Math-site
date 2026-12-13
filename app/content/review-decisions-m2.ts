@@ -434,9 +434,12 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 円の接線 / tangent-at-point
   {
-    "円上の点で接線を求める": [
+    "水平・垂直な半径から接線を求める": [
       "circle-tangents-ready-tangent-at-point-1-v1", "circle-tangents-practice-tangent-at-point-1-v1",
-      "circle-tangents-practice-tangent-at-point-2-v1", "circle-tangents-practice-tangent-at-point-3-v1",
+      "circle-tangents-practice-tangent-at-point-2-v1",
+    ],
+    "斜めの半径から接線を求める": [
+      "circle-tangents-practice-tangent-at-point-3-v1",
       "circle-tangents-review-tangent-at-point-1-v1",
     ],
     "指定された方針で接線を求める": ["circle-tangents-guided-tangent-at-point-1-v1"],
@@ -446,7 +449,10 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     "接する条件の式を作る": ["circle-tangents-ready-tangents-from-point-1-v1"],
     "外部の点から引ける接線をすべて求める": [
       "circle-tangents-guided-tangents-from-point-1-v1", "circle-tangents-practice-tangents-from-point-1-v1",
-      "circle-tangents-practice-tangents-from-point-2-v1", "circle-tangents-practice-tangents-from-point-3-v1",
+      "circle-tangents-practice-tangents-from-point-3-v1",
+    ],
+    "縦の接線も解に含める": [
+      "circle-tangents-practice-tangents-from-point-2-v1",
       "circle-tangents-review-tangents-from-point-1-v1",
     ],
   },

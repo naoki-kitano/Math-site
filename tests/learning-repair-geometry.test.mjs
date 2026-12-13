@@ -1038,3 +1038,88 @@ test("a moving radius reaches the perpendicular foot at a double root and falls 
     }
   }
 });
+
+test("a line turns around a fixed point. Both tangent feet reach the circle, including a vertical tangent",async()=>{
+  const {pivotFrame,throughContact,throughOutside,tangentData}=await loadContent("../lib/circle-tangents");
+  const {reviewCandidatesFor}=await loadContent("../lib/progress");
+  const get=q=>q.steps.find(s=>s.drawing?.kind==="pivot")?.drawing.task;
+  const cases=questionBank.filter(get);
+  assert.equal(cases.length,16);
+  const examples=lessons.find(l=>l.slug==="circle-tangents").examples;
+  assert.deepEqual(examples.map(e=>e.steps.findIndex(s=>s.drawing)+1),[3,4]);
+  const decision=t=>{
+    const {external,a,b,vertical}=tangentData(t);
+    return external?(vertical?"one vertical":"two slopes"):a&&b?"oblique":"fixed coordinate";
+  };
+  for(const q of cases){
+    const task=get(q);
+    assert.ok(q.answerInSteps);
+    const result=q.steps.at(-1).tex;
+    assert.ok(result);
+    assert.equal(result.replace(/\\quad|[,\s]/g,""),q.answer.replace(/[\s$と、。]|の二本/g,""));
+    if(!q.pairedReviewOf){
+      for(const other of reviewCandidatesFor(q.id))assert.equal(decision(get(other)),decision(task),q.id);
+    }
+  }
+  for(const task of [throughContact,throughOutside,...examples.map(get),...cases.map(get)]){
+    const d=dist(task.center,task.point);
+    const count=d>task.radius?2:1;
+    let previous=-1;
+    for(let j=0;j<=100;j++){
+      const {C,P,R,unit,branches}=pivotFrame(task,j/100);
+      closePoint(diff(P,C),diff(task.point,task.center).map((v,i)=>unit*v*(i?-1:1)));
+      assert.equal(branches.length,count);
+      for(const {H,line,second} of branches){
+        const [e,f]=line;
+        close(dist(e,P)+dist(P,f),dist(e,f));
+        close(dist(e,H)+dist(H,f),dist(e,f));
+        close(dot(diff(e,f),diff(H,C)),0);
+        assert.ok(dist(C,H)>previous);
+        if(j<100)assert.ok(dist(C,H)<R);else close(dist(C,H),R);
+        if(count===1){
+          close(dist(C,second),R);
+          closePoint(midpoint(P,second),H);
+          if(j===100)closePoint(P,H);
+        }
+      }
+      previous=dist(C,branches[0].H);
+      if(count===2){
+        const [a,b]=branches.map(s=>s.H);
+        assert.ok(dist(a,b)>0);
+        close(dist(C,a),dist(C,b));
+        if(j===100){
+          const vertical=branches.filter(({line:[u,v]})=>Math.abs(u[0]-v[0])<1e-8);
+          assert.equal(vertical.length,Number(Math.abs(task.point[0]-task.center[0])===task.radius));
+          if(task===throughOutside)closePoint(b,[P[0],C[1]]);
+        }
+      }
+    }
+  }
+  assert.throws(()=>pivotFrame({center:[0,0],point:[0,1],radius:2},.4));
+});
+
+test("a translation, reflection or dilation can preserve the same pair of tangent slopes in a repair",async()=>{
+  const {requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
+  const {localRepairFor}=await loadContent("local-repair");
+  const key=q=>[...requestedCalculations(q).keys()].find(k=>k.startsWith("external-slopes:"));
+  const example="円 $(x-1)^2+(y-1)^2=9$ に、点 $P(6,1)$ から引ける接線をすべて求めなさい。";
+  assert.equal(key(example),"external-slopes:16,0,-9");
+  for(const s of ["円 $x^2+y^2=9$ に点 $(5,0)$ から引いた接線は？",
+                  "円 $x^2+(y+1)^2=36$ に点 $(-10,-1)$ から引く接線は？",
+                  String.raw`$\dfrac{10|m|}{\sqrt{m^2+1}}=6$`])
+    assert.ok(calculationKeys(s).has(key(example)),s);
+  assert.notEqual(key(example),key(example.replace("=9","=16")));
+  assert.notEqual(key(example),key(example.replace("(6,1)","(6,2)")));
+  assert.notEqual(key("円 $x^2+y^2=1$ に点 $(1,2)$ から引く接線を求める。"),
+                  key("円 $x^2+y^2=1$ に点 $(-1,2)$ から引く接線を求める。"));
+  const candidates=questionBank.filter(q=>q.family==="tangents-from-point"&&q.steps.some(s=>s.drawing?.kind==="pivot"));
+  assert.equal(candidates.length,7);
+  for(const q of candidates){
+    const expected=key(q.prompt);
+    assert.ok(expected,q.id);
+    const repair=localRepairFor(q);
+    for(const line of [repair.text,repair.check,repair.tex,repair.answer]){
+      assert.ok(!calculationKeys(line??"").has(expected),q.id);
+    }
+  }
+});

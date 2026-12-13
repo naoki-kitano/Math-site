@@ -1,3 +1,4 @@
+import {pivotReview} from "./pivot-exercises";
 import {contactReview} from "./contact-exercises";
 import {intersectionReview} from "./intersection-exercises";
 import {circleReview} from "./circle-exercises";
@@ -613,18 +614,8 @@ export const practiceAlternatesM2 = {
   // 円と直線の位置関係
   "circle-line-position-ready-circle-line-position-2-v1":contactReview(5,3),
   // 円の接線
-  "circle-tangents-ready-tangents-from-point-1-v1": {
-    kind: "paper", prompt: m`点 $(-5,0)$ を通る縦線以外の直線を傾き $m$ で表し、円 $x^2+y^2=16$ に接するための距離の等式を書きなさい。`,
-    hint: m`直線を左辺にまとめ、原点から直線までの距離を調べます。`,
-    title: "距離を半径と等しくする", reason: m`直線は $y=m(x+5)$、つまり $mx-y+5m=0$ です。接するとき原点からの距離は半径 $4$ に等しいので、$\dfrac{5\lvert m\rvert}{\sqrt{m^2+1}}=4$ です。`,
-    answer: m`$y=m(x+5)$、$\dfrac{5\lvert m\rvert}{\sqrt{m^2+1}}=4$。`,
-  },
-  "circle-tangents-guided-tangent-at-point-1-v1": {
-    kind: "paper", prompt: m`円 $x^2+y^2=25$ 上の点 $T(-4,3)$ における接線を求めなさい。半径と接線の垂直を使って、途中式も書きなさい。`,
-    hint: m`中心と接点を結ぶ直線の傾きから、接線の傾きを求めます。`,
-    title: "半径と直交する直線を作る", reason: m`原点と $T$ を結ぶ直線の傾きは $-\dfrac34$ です。垂直なので接線の傾きは $\dfrac43$。点 $T$ を通るので $y-3=\dfrac43(x+4)$、すなわち $-4x+3y=25$ です。`,
-    answer: m`$-4x+3y=25$`,
-  },
+  "circle-tangents-ready-tangents-from-point-1-v1":pivotReview({center:[0,0],radius:4,point:[-5,0],setup:true}),
+  "circle-tangents-guided-tangent-at-point-1-v1":pivotReview({center:[0,0],radius:5,point:[-4,3],perpendicular:true}),
   // 二円の位置関係
   "two-circle-position-ready-two-circle-position-2-v1": {
     kind: "paper", prompt: m`半径が $5$ と $2$、中心間距離が $3$ の二円の位置関係と共有点の個数を答えなさい。`,
