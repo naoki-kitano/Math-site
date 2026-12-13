@@ -32,7 +32,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -1416,6 +1416,40 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function differenceAt(t){
+    const {index,offset,first}=task;
+    const steps=index-1;
+    const travel=Math.min(1,Math.max(0,(t-.08)/.81))*steps;
+    const span=Math.min(86,294/steps),lift=steps>=7?20:0;
+    const x=k=>168+span*(k-steps/2);
+    const value=k=>first+k*(k+1+offset);
+    check(all("[data-term]").length===index&&all("[data-gap]").length===steps,"one less gap than terms");
+    for(let k=0;k<index;k++){
+      const term=required(`[data-term="${k+1}"]`);
+      compare(val(term.querySelector("circle"),"cx"),x(k));
+      const labels=[...term.querySelectorAll("[data-tex]")].map(el=>el.dataset.tex);
+      check(labels.at(-1)===`a_{${k+1}}`,"term number");
+      check(travel>=k?labels.length===2&&labels[0]===String(value(k)):labels.length===1,"term not reached or missing");
+      if(k===steps)break;
+      const gap=required(`[data-gap="${k+1}"]`);
+      check(gap.querySelector("[data-tex]").dataset.tex==="+"+(value(k+1)-value(k)),"wrong change");
+      const u=Math.max(0,Math.min(1,travel-k));
+      const labelY=16+(k%2===0?lift:0);
+      compare(val(gap.querySelector("foreignObject"),"y")+14,labelY);
+      compare(val(gap.querySelector("[data-difference]"),"opacity"),k===0?1:Math.min(1,Math.max(0,(travel-k+.1)*5)));
+      compare(val(gap.querySelector("[data-covered]"),"stroke-dashoffset"),1-u);
+      const dot=gap.querySelector("[data-adding]");
+      check(!!dot===(u>0&&u<1),"active interval");
+      if(dot){
+        compare(val(dot,"cx"),x(k)+5+(span-10)*u);
+        compare(val(dot,"cy"),56+lift-(90+(k%2?4*lift:0))*u*(1-u));
+      }
+    }
+    const caption=svg.closest("figure").querySelector("figcaption");
+    const end=value(steps);
+    check(caption.querySelector("[data-tex]").dataset.tex===`a_{${index}}=${first}+${end-first}=${end}`,"wrong sum");
+    compare(Number(caption.style.opacity),Math.min(1,Math.max(0,(t-.89)/.11)));
+  }
   function matrixAt(t){
     const {op,a,b}=task;
     const smooth=(lo,hi,x)=>{
@@ -1817,6 +1851,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="point-read")pointReadAt(t);
       else if(kind==="binomial")binomialAt(t);
+      else if(kind==="difference-walk")differenceAt(t);
       else if(kind==="matrix")matrixAt(t);
       else if(kind==="posterior")posteriorAt(t);
       else if(kind==="affine")affineAt(t);

@@ -47,7 +47,7 @@ test('math B formulas are actual strict TeX with fractions and no control charac
  // Step.tex and other display fields are passed straight to Formula.
  // Treat them as math and validate the complete string in strict mode too.
  const data=JSON.parse(JSON.stringify({lessons,exercises},(key,value)=>{
-  if(key!=="tex"||!value)return value;
+  if((key!=="tex"&&key!=="workingTex")||!value)return value;
   assert.equal(typeof value,"string");
   assert.ok(!value.includes("$"),"unexpected delimiter in display formula: "+value);
   return "$"+value+"$";
@@ -69,7 +69,7 @@ test('math B numeric answers checked by direct enumeration, moments and recurren
  for(const {kind,args:a,value}of audit){
   let v;
   switch(kind){
-   case'term':v=2*a[0]-1;break;case'term-next':v=2*(a[0]+1)-1;break;
+   case'term':v=a[1]*a[0]+a[2];break;case'term-next':v=a[1]*(a[0]+1)+a[2];break;
    case'arithmetic':v=a[0];for(let j=1;j<a[2];j++)v+=a[1];break;
    case'arithmetic-sum':v=sum(a[2],j=>a[0]+(j-1)*a[1]);break;
    case'difference':v=((a[0]+(a[3]-1)*a[1])-(a[0]+(a[2]-1)*a[1]))/(a[3]-a[2]);break;
@@ -79,7 +79,7 @@ test('math B numeric answers checked by direct enumeration, moments and recurren
    case'sigma':v=sum(a[0],j=>j,2);break;case'sigma-constant':v=sum(a[0],()=>3,2);break;
    case'square-sum':v=sum(a[0],j=>j*j);break;case'cube-sum':v=sum(a[0],j=>j**3);break;
    case'mixed-power':v=sum(a[0],j=>2*j*j-j);break;
-   case'difference-even':v=2+sum(a[0]-1,j=>2*j);break;case'difference-odd':v=1+sum(a[0]-1,j=>2*j+1);break;
+   case'difference-even':case'difference-odd':v=a[1]+sum(a[0]-1,j=>2*j+a[2]);break;
    case'telescoping':v=sum(a[0],j=>1/(j*(j+1)));break;case'telescoping-wide':v=sum(a[0],j=>1/(j*(j+2)));break;
    case'weighted':v=sum(a[0],j=>j*2**j);break;case'weighted-half':v=sum(a[0],j=>j/2**j);break;
    case'recurrence-values':v=a[0];for(let j=0;j<3;j++)v=a[1]*v+a[2];break;
@@ -195,7 +195,12 @@ const explanation=e=>e.steps.map(s=>s.text).join(' ');
 test('math B practices and alternates make the tempting shortcut give a different answer',()=>{
  const q=item('sequence-terms-next-3');
  assert.match(q.prompt,/a_\{4\+1\}.*a_\{4\}\+1/);
- assert.match(explanation(q),/=9.*=8/);
+ assert.match(explanation(q),/=1\$。.*=5\$。.*減るので、一致しません/);
+ const same=item('sequence-terms-next-6');
+ assert.match(explanation(same),/=12.*=12.*増えるので、一致します/);
+ for(const e of exercises.filter(e=>e.lesson==='mb-sequence-terms'&&e.stage==='practice')){
+  assert.ok(!e.prompt.includes('2n-1'),e.id);
+ }
  for(const id of ['expand','constant']){
   const one=item('sigma-'+id+'-1'), value=id==='expand'?2:3;
   const help=lessons.find(l=>l.slug==='mb-sigma').supplements.find(h=>h.id===id);
@@ -345,5 +350,56 @@ test('math B moving SVG labels have explicit coordinates and no hidden or transf
   for(const [i,[x,y,w,h]] of cells.entries())for(const [u,v,a,b] of cells.slice(i+1)){
    assert.ok(x+w<=u||u+a<=x||y+h<=v||v+b<=y,'product cards overlap at '+t);
   }
+ }
+});
+
+test('the difference walk uses the given first term and stops before the requested index',async()=>{
+ const {walk}=await get('difference-walk');
+ const groups={odd:new Set(),even:new Set()};
+ const questions=exercises.filter(e=>e.steps.some(s=>s.drawing?.kind==='difference-walk'));
+ const examples=lessons.find(l=>l.slug==='mb-differences').examples;
+ assert.ok(questions.length>=14&&questions.some(e=>e.lesson==='mb-sequences-check'));
+ for(const q of [...examples,...questions]){
+  const [step]=q.steps;
+  const task=step.drawing.task,{deltas,values,total}=walk(task);
+  const [,start,change='',index]=q.prompt.match(/a_1=(\d+).*a_k=2k([+-]\d+)?.*a_\{(\d+)\}/);
+  assert.equal(values.length,Number(index));
+  assert.equal(values[0],Number(start));
+  assert.equal(deltas.length,values.length-1);
+  for(let i=1;i<values.length;i++){
+   assert.equal(deltas[i-1],2*i+Number(change));
+   assert.equal(values[i]-values[i-1],deltas[i-1]);
+  }
+  if(+index>2)assert.ok(step.tex.includes('^{'+(Number(index)-1)+'}'));
+  else assert.ok(step.tex.includes('2\\times1'));
+  assert.ok(step.tex.endsWith('='+total));
+  if(q.answer)assert.equal(q.answer,'$'+total+'$。');
+  groups[change?'odd':'even'].add(Number(start));
+ }
+ assert.ok(groups.odd.size>=3&&groups.even.size>=3);
+ // Earlier images retain every intermediate value. Do not let a student
+ // read a later answer directly from the example or from a retry.
+ const ordinary=[...examples,...questions.filter(q=>q.lesson==='mb-differences')];
+ const seen=new Set();
+ for(const q of ordinary){
+  const {first,offset}=q.steps[0].drawing.task;
+  const name=first+','+offset;
+  assert.ok(!seen.has(name),'Repeated sequence '+name);
+  seen.add(name);
+ }
+});
+test('induction on a multiple may leave more than one copy of the divisor',()=>{
+ const questions=exercises.filter(q=>q.id.includes('induction-properties-divisibility-'));
+ assert.ok(questions.some(q=>q.lesson==='mb-recurrence-check'));
+ for(const q of questions){
+   const [,b,d]=q.prompt.match(/\$(\d+)\^n-1\$ が \$(\d+)\$/);
+   assert.ok(+b>1&&+d>1);
+   assert.notEqual(+b,4,'the introduction already proves the case 4');
+   const copies=(b-1)/d;
+   assert.ok(Number.isInteger(copies));
+   const text=explanation(q);
+   assert.ok(text.includes(`${b}^k-1=${d}t`));
+   assert.ok(text.includes(`${b}(${b}^k-1)+${b-1}=${d}(${b}t+${copies})`));
+   assert.ok(text.includes('も整数')&&text.includes('すべての正の整数'));
  }
 });
