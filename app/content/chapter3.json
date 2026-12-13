@@ -17,16 +17,13 @@
           "prompt": "点 $P$ は直線 $y=2x+2$ 上を、$-1\\le x\\le2$ の範囲で動きます。横の座標を $t$ として座標と $t$ の範囲を書きなさい。",
           "steps": [
             {
-              "title": "条件と使う方法",
-              "text": "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。"
+              "title": "縦の座標を決める",
+              "text": "$x=t$ を直線の式に入れると $y=2t+2$ です。"
             },
             {
-              "title": "途中式を書く",
-              "text": "$x=t$ を代入して $y=2t+2$。もとの横の範囲から $-1\\le t\\le2$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$P=(t,2t+2)$、$-1\\le t\\le2$。 この範囲のどの $t$ でも直線上の点が得られ、指定範囲の点はすべてこの形で表せます。"
+              "title": "動ける範囲",
+              "text": "横の座標の制限は、そのまま $t$ の範囲になります。両端を含みます。",
+              "tex": "P=(t,2t+2),\\quad -1\\le t\\le2"
             }
           ]
         },
@@ -35,16 +32,13 @@
           "prompt": "点 $P$ は縦の座標が $1$ で、横の座標が正です。横の座標を $t$ として、座標と $t$ の範囲を書きなさい。",
           "steps": [
             {
-              "title": "条件と使う方法",
-              "text": "固定されている座標は数のまま、変えられる座標だけ文字にします。"
+              "title": "固定する座標",
+              "text": "横に動いても縦の座標は $1$ のままなので、$P=(t,1)$ です。"
             },
             {
-              "title": "途中式を書く",
-              "text": "横の座標を $t$ と置くと $P=(t,1)$。横の座標が正なので $t>0$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$P=(t,1)$、$t>0$。 正という条件はゼロを含みません。逆に $t>0$ なら指定条件をすべて満たします。"
+              "title": "端を含むか",
+              "text": "横の座標が正なので、$t=0$ となる点 $(0,1)$ は除きます。",
+              "tex": "P=(t,1),\\quad t>0"
             }
           ]
         }
@@ -53,7 +47,7 @@
         {
           "id": "coordinate-range",
           "title": "軸と範囲を読み取る",
-          "text": "$y$ 軸上で原点より上なら、横はゼロ、縦は正です。",
+          "text": "$y$ 軸上で原点より上なら、横の座標は $0$、縦の座標は正です。",
           "tex": "P=(0,t),\\quad t>0",
           "check": "$x$ 軸上で原点より左の点を文字で表しなさい。",
           "answer": "$x$ 軸上では $y=0$、原点の左では $x<0$。よって $(t,0)$（$t<0$）です。"
@@ -123,6 +117,14 @@
           "tex": "",
           "check": "$A(1,-2)$ から $B(-1,3)$ への横と縦の変化は？",
           "answer": "横は $-1-1=-2$、縦は $3-(-2)=5$ です。"
+        },
+        {
+          "id": "single-change",
+          "title": "一方の座標が同じとき",
+          "text": "横か縦の一方しか変わらないので、距離はその変化の絶対値です。例えば $(4,2)$ から $(0,2)$ へは横の変化が $-4$、距離は $4$ です。",
+          "tex": "",
+          "check": "$(3,5)$ と $(3,2)$ の距離は？",
+          "answer": "縦だけが変わるので、距離は $|2-5|=3$ です。"
         }
       ]
     },
@@ -1147,9 +1149,9 @@
           "id": "operation-coordinate-conditions",
           "title": "条件を座標へ直す",
           "text": "自由な座標を文字で置き、他の座標を条件から求めます。範囲も同じ文字へ移します。",
-          "tex": "P=(t,2t+1),\\quad -1\\le t\\le2",
-          "check": "直線 $x+2y=4$ 上の点を、縦の座標 $t$ で表しなさい。",
-          "answer": " $y=t$ より $x=4-2t$。したがって $(4-2t,t)$、$t$ は全実数です。"
+          "tex": "y=3x+5,\\ x=t\\ \\Rightarrow\\ P=(t,3t+5)",
+          "check": "直線 $y=3x+5$ 上の点で、横の座標は負です。$x=t$ としたとき、$t$ の範囲は？",
+          "answer": "「負」は $0$ を含まないので $t<0$ です。"
         },
         {
           "id": "operation-point-distance",
@@ -1359,21 +1361,12 @@
       "prompt": "点 $P$ は $x$ 軸上にあり、横の座標を $t$ とします。$P$ の座標を表しなさい。",
       "answer": "$(t,0)$、$t$ は全実数。",
       "hints": [
-        "軸上でゼロになる座標を見分けます。",
-        "$x$ 軸上では $y=0$。横を $t$ とすると $P=(t,0)$。"
+        "原点から横だけに動くと、変わらないのはどちらの座標ですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "軸上でゼロになる座標を見分けます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x$ 軸上では $y=0$。横を $t$ とすると $P=(t,0)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "横の座標の制限は与えられていないので、$t$ は全実数です。"
+          "title": "軸の向き",
+          "text": "$x$ 軸上では、左右に動いても縦の座標は $0$ のままです。横にはどこまでも動けるので、$P=(t,0)$、$t$ はすべての実数です。"
         }
       ],
       "family": "coordinate-conditions",
@@ -1381,27 +1374,20 @@
       "lesson": "coordinate-conditions",
       "stage": "ready",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
       "prompt": "点 $P$ は $y$ 軸上で、縦の座標が負です。縦の座標を $t$ として座標と範囲を書きなさい。",
       "answer": "$(0,t)$、$t<0$。",
       "hints": [
-        "縦の軸上では横の座標がゼロです。",
-        "$x=0,y=t$ より $P=(0,t)$。負の条件から $t<0$。"
+        "原点から下に動かしたとき、変わるのはどちらの座標ですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "縦の軸上では横の座標がゼロです。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x=0,y=t$ より $P=(0,t)$。負の条件から $t<0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "原点は縦の座標がゼロなので含みません。"
+          "title": "負の向き",
+          "text": "$y$ 軸上では横の座標は $0$。原点より下なので、縦の座標 $t$ は負です。",
+          "tex": "P=(0,t),\\quad t<0"
         }
       ],
       "family": "coordinate-conditions",
@@ -1409,27 +1395,25 @@
       "lesson": "coordinate-conditions",
       "stage": "ready",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は直線 $y=2x+3$ 上を、$-1\\le x\\le2$ の範囲で動きます。横の座標を $t$ として座標と $t$ の範囲を書きなさい。 途中式も書きなさい。",
+      "prompt": "点 $P$ は $y=2x+3$ 上にあり、$-1\\le x\\le2$ です。$x$ 座標を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。途中式も書きなさい。",
       "answer": "$P=(t,2t+3),\\ -1\\le t\\le2$。",
       "hints": [
-        "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。",
-        "$x=t$ を代入して $y=2t+3$。もとの横の範囲から $-1\\le t\\le2$。"
+        "$x$ が決まると、$y$ はどの式で決まりますか。",
+        "式と不等式の両方で $x$ を $t$ に置きかえます。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。"
+          "title": "縦の座標を決める",
+          "text": "$x=t$ を代入すると $y=2t+3$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x=t$ を代入して $y=2t+3$。もとの横の範囲から $-1\\le t\\le2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "この範囲のどの $t$ でも直線上の点が得られ、指定範囲の点はすべてこの形で表せます。"
+          "title": "端を含むか",
+          "text": "両端を含むので、不等号にはどちらも等号がつきます。",
+          "tex": "P=(t,2t+3),\\quad -1\\le t\\le2"
         }
       ],
       "family": "coordinate-conditions",
@@ -1437,27 +1421,20 @@
       "lesson": "coordinate-conditions",
       "stage": "guided",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は縦の座標が $-2$ で、横の座標が正です。横の座標を $t$ として、座標と $t$ の範囲を書きなさい。 途中式も書きなさい。",
-      "answer": "$P=(t,-2),\\ t>0$。",
+      "prompt": "点 $P$ の縦の座標は $-2$ で、横の座標は正です。横を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。途中式も書きなさい。",
+      "answer": "$P=(t,-2),\\quad t>0$。",
       "hints": [
-        "固定されている座標は数のまま、変えられる座標だけ文字にします。",
-        "横の座標を $t$ と置くと $P=(t,-2)$。横の座標が正なので $t>0$。"
+        "点を動かしても値が変わらないのは、どちらの座標ですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "固定されている座標は数のまま、変えられる座標だけ文字にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "横の座標を $t$ と置くと $P=(t,-2)$。横の座標が正なので $t>0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正という条件はゼロを含みません。逆に $t>0$ なら指定条件をすべて満たします。"
+          "title": "固定する座標",
+          "text": "縦の座標は $-2$ のままです。横の座標が正なので、$t=0$ は含みません。",
+          "tex": "P=(t,-2),\\quad t>0"
         }
       ],
       "family": "coordinate-conditions",
@@ -1465,27 +1442,25 @@
       "lesson": "coordinate-conditions",
       "stage": "guided",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は直線 $y=2x+1$ 上を、$-1\\le x\\le2$ の範囲で動きます。横の座標を $t$ として座標と $t$ の範囲を書きなさい。",
-      "answer": "$P=(t,2t+1),\\ -1\\le t\\le2$。",
+      "prompt": "点 $P$ は $y=2x+1$ 上にあり、$-1\\le x\\le 2$ です。$x$ 座標を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
+      "answer": "$P=(t,2t+1),\\ -1\\le t\\le 2$。",
       "hints": [
-        "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。",
-        "$x=t$ を代入して $y=2t+1$。もとの横の範囲から $-1\\le t\\le2$。"
+        "$x$ が決まると、$y$ はどの式で決まりますか。",
+        "式と不等式の両方で $x$ を $t$ に置きかえます。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。"
+          "title": "縦の座標を決める",
+          "text": "$x=t$ を代入すると $y=2t+1$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x=t$ を代入して $y=2t+1$。もとの横の範囲から $-1\\le t\\le2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "この範囲のどの $t$ でも直線上の点が得られ、指定範囲の点はすべてこの形で表せます。"
+          "title": "端を含むか",
+          "text": "両端を含むので、不等号にはどちらも等号がつきます。",
+          "tex": "P=(t,2t+1),\\quad -1\\le t\\le 2"
         }
       ],
       "family": "coordinate-conditions",
@@ -1493,27 +1468,20 @@
       "lesson": "coordinate-conditions",
       "stage": "practice",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は縦の座標が $2$ で、横の座標が正です。横の座標を $t$ として、座標と $t$ の範囲を書きなさい。",
-      "answer": "$P=(t,2),\\ t>0$。",
+      "prompt": "点 $P$ の縦の座標は $2$ で、横の座標は正です。横を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
+      "answer": "$P=(t,2),\\quad t>0$。",
       "hints": [
-        "固定されている座標は数のまま、変えられる座標だけ文字にします。",
-        "横の座標を $t$ と置くと $P=(t,2)$。横の座標が正なので $t>0$。"
+        "点を動かしても値が変わらないのは、どちらの座標ですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "固定されている座標は数のまま、変えられる座標だけ文字にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "横の座標を $t$ と置くと $P=(t,2)$。横の座標が正なので $t>0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正という条件はゼロを含みません。逆に $t>0$ なら指定条件をすべて満たします。"
+          "title": "固定する座標",
+          "text": "縦の座標は $2$ のままです。横の座標が正なので、$t=0$ は含みません。",
+          "tex": "P=(t,2),\\quad t>0"
         }
       ],
       "family": "coordinate-conditions",
@@ -1521,27 +1489,25 @@
       "lesson": "coordinate-conditions",
       "stage": "practice",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は放物線 $y=x^2$ 上で、横の座標が $-2$ 以上 $1$ 以下です。横の座標を $t$ として、座標と範囲を表しなさい。",
-      "answer": "$P=(t,t^2),\\ -2\\le t\\le1$。",
+      "prompt": "点 $P$ は $y=x^2$ 上にあり、$-2\\le x\\le 1$ です。$x$ 座標を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
+      "answer": "$P=(t,t^2),\\ -2\\le t\\le 1$。",
       "hints": [
-        "曲線上でも、横の座標を決めれば縦の座標が決まります。",
-        "$x=t$ を $y=x^2$ に代入して $y=t^2$。範囲は $-2\\le t\\le1$。"
+        "$x$ が決まると、$y$ はどの式で決まりますか。",
+        "式と不等式の両方で $x$ を $t$ に置きかえます。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "曲線上でも、横の座標を決めれば縦の座標が決まります。"
+          "title": "縦の座標を決める",
+          "text": "$x=t$ を代入すると $y=t^2$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x=t$ を $y=x^2$ に代入して $y=t^2$。範囲は $-2\\le t\\le1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆に指定範囲のどの $t$ でも条件を満たし、両端も含まれます。"
+          "title": "端を含むか",
+          "text": "制限は横の座標にあります。縦の座標を $t^2$ と表しても、$t$ の範囲は変わりません。",
+          "tex": "P=(t,t^2),\\quad -2\\le t\\le 1"
         }
       ],
       "family": "coordinate-conditions",
@@ -1549,27 +1515,24 @@
       "lesson": "coordinate-conditions",
       "stage": "practice",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
       "prompt": "点 $P$ は直線 $x+2y=4$ 上にあります。縦の座標を $t$ として、座標と $t$ の範囲を書きなさい。",
       "answer": "$P=(4-2t,t)$、$t$ は全実数。",
       "hints": [
-        "縦を自由な文字にして、条件から横を解きます。",
-        "$y=t$ より $x+2t=4$、$x=4-2t$。"
+        "座標を $(x,t)$ とおき、直線の式に代入します。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "縦を自由な文字にして、条件から横を解きます。"
+          "title": "縦の座標を先に決める",
+          "text": "縦が $t$ なので、$x+2t=4$ から横の座標は $x=4-2t$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$y=t$ より $x+2t=4$、$x=4-2t$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆に $x+2y=(4-2t)+2t=4$。制限がないので $t$ は全実数です。"
+          "title": "横、縦の順に戻す",
+          "text": "どの実数 $t$ に対しても横の座標が一つ決まります。",
+          "tex": "P=(4-2t,t)"
         }
       ],
       "family": "coordinate-conditions",
@@ -1577,27 +1540,25 @@
       "lesson": "coordinate-conditions",
       "stage": "practice",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は直線 $y=2x+3$ 上を、$-1\\le x\\le2$ の範囲で動きます。横の座標を $t$ として座標と $t$ の範囲を書きなさい。",
-      "answer": "$P=(t,2t+3),\\ -1\\le t\\le2$。",
+      "prompt": "点 $P$ は $y=1-3x$ 上にあり、$-2<x\\le1$ です。$x$ 座標を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
+      "answer": "$P=(t,1-3t),\\ -2<t\\le1$。",
       "hints": [
-        "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。",
-        "$x=t$ を代入して $y=2t+3$。もとの横の範囲から $-1\\le t\\le2$。"
+        "$x$ が決まると、$y$ はどの式で決まりますか。",
+        "式と不等式の両方で $x$ を $t$ に置きかえます。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。"
+          "title": "縦の座標を決める",
+          "text": "$x=t$ を代入すると $y=1-3t$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x=t$ を代入して $y=2t+3$。もとの横の範囲から $-1\\le t\\le2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "この範囲のどの $t$ でも直線上の点が得られ、指定範囲の点はすべてこの形で表せます。"
+          "title": "端を含むか",
+          "text": "下端の $-2$ は含まず、上端の $1$ は含みます。",
+          "tex": "P=(t,1-3t),\\quad -2<t\\le1"
         }
       ],
       "family": "coordinate-conditions",
@@ -1605,27 +1566,20 @@
       "lesson": "coordinate-conditions",
       "stage": "practice",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は縦の座標が $-2$ で、横の座標が正です。横の座標を $t$ として、座標と $t$ の範囲を書きなさい。",
-      "answer": "$P=(t,-2),\\ t>0$。",
+      "prompt": "点 $P$ の縦の座標は $3$ で、横の座標は負です。横を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
+      "answer": "$P=(t,3),\\quad t<0$。",
       "hints": [
-        "固定されている座標は数のまま、変えられる座標だけ文字にします。",
-        "横の座標を $t$ と置くと $P=(t,-2)$。横の座標が正なので $t>0$。"
+        "点を動かしても値が変わらないのは、どちらの座標ですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "固定されている座標は数のまま、変えられる座標だけ文字にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "横の座標を $t$ と置くと $P=(t,-2)$。横の座標が正なので $t>0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正という条件はゼロを含みません。逆に $t>0$ なら指定条件をすべて満たします。"
+          "title": "固定する座標",
+          "text": "縦の座標は $3$ のままです。横の座標が負なので、点は $y$ 軸の左側にあります。",
+          "tex": "P=(t,3),\\quad t<0"
         }
       ],
       "family": "coordinate-conditions",
@@ -1633,27 +1587,25 @@
       "lesson": "coordinate-conditions",
       "stage": "practice",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は直線 $y=-x+2$ 上で、横の座標が $0$ 以上 $3$ 未満です。横の座標を $t$ として、座標と範囲を表しなさい。",
+      "prompt": "点 $P$ は $y=-x+2$ 上にあり、横の座標が $0$ 以上 $3$ 未満です。$x$ 座標を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
       "answer": "$P=(t,-t+2),\\ 0\\le t<3$。",
       "hints": [
-        "直線の式への代入と、端点を含むかの確認を分けて行います。",
-        "$x=t$ と置くと $y=-t+2$。横の範囲は $0\\le t<3$。"
+        "$x$ が決まると、$y$ はどの式で決まりますか。",
+        "式と不等式の両方で $x$ を $t$ に置きかえます。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "直線の式への代入と、端点を含むかの確認を分けて行います。"
+          "title": "縦の座標を決める",
+          "text": "$x=t$ を代入すると $y=-t+2$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x=t$ と置くと $y=-t+2$。横の範囲は $0\\le t<3$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$t=0$ は含みますが、$t=3$ は含みません。逆に範囲内の点はすべて条件を満たします。"
+          "title": "端を含むか",
+          "text": "「$0$ 以上」は $0$ を含み、「$3$ 未満」は $3$ を含みません。",
+          "tex": "P=(t,-t+2),\\quad 0\\le t<3"
         }
       ],
       "family": "coordinate-conditions",
@@ -1661,27 +1613,20 @@
       "lesson": "coordinate-conditions",
       "stage": "review",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は縦の座標が $-1$ で、横の座標が正です。横の座標を $t$ として、座標と $t$ の範囲を書きなさい。",
-      "answer": "$P=(t,-1),\\ t>0$。",
+      "prompt": "点 $P$ の縦の座標は $-1$ で、横の座標は$0$ 以上です。横を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
+      "answer": "$P=(t,-1),\\quad t\\ge0$。",
       "hints": [
-        "固定されている座標は数のまま、変えられる座標だけ文字にします。",
-        "横の座標を $t$ と置くと $P=(t,-1)$。横の座標が正なので $t>0$。"
+        "点を動かしても値が変わらないのは、どちらの座標ですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "固定されている座標は数のまま、変えられる座標だけ文字にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "横の座標を $t$ と置くと $P=(t,-1)$。横の座標が正なので $t>0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正という条件はゼロを含みません。逆に $t>0$ なら指定条件をすべて満たします。"
+          "title": "固定する座標",
+          "text": "縦の座標は $-1$ のままです。「以上」には、$y$ 軸上の $t=0$ も含まれます。",
+          "tex": "P=(t,-1),\\quad t\\ge0"
         }
       ],
       "family": "coordinate-conditions",
@@ -1689,27 +1634,19 @@
       "lesson": "coordinate-conditions",
       "stage": "review",
       "kind": "paper",
-      "repair": "coordinate-range"
+      "repair": "coordinate-range",
+      "answerInSteps": true
     },
     {
       "prompt": "点 $A(-1,2)$ から点 $B(2,6)$ への横の差と縦の差を求めなさい。",
       "answer": "横の差は $3$、縦の差は $4$。",
       "hints": [
-        "到着点の座標から出発点の座標を引きます。",
-        "横は $2-(-1)=3$、縦は $6-2=4$。"
+        "出発点と到着点の順に注意します。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "到着点の座標から出発点の座標を引きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "横は $2-(-1)=3$、縦は $6-2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "符号付きの変化を求めました。距離にはこの二つの差の二乗を使えます。"
+          "title": "到着点から出発点を引く",
+          "text": "横は $2-(-1)=3$、縦は $6-2=4$ です。右に $3$、上に $4$ の変化です。"
         }
       ],
       "family": "point-distance",
@@ -1717,27 +1654,19 @@
       "lesson": "point-distance",
       "stage": "ready",
       "kind": "paper",
-      "repair": "differences"
+      "repair": "differences",
+      "answerInSteps": true
     },
     {
       "prompt": "直角三角形の直角をはさむ二辺が $1,2$ のとき、斜辺の長さを求めなさい。",
       "answer": "$\\sqrt5$。",
       "hints": [
-        "三平方の定理で、斜辺の二乗を求めます。",
-        "斜辺を $c>0$ とすると $c^2=1^2+2^2=5$。"
+        "斜辺を $c$ とすると、三平方の定理で求まるのは $c$ と $c^2$ のどちらですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "三平方の定理で、斜辺の二乗を求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "斜辺を $c>0$ とすると $c^2=1^2+2^2=5$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "長さは正なので $c=\\sqrt5$。"
+          "title": "直角の向かいの辺",
+          "text": "三平方の定理より、斜辺の長さ $c$ の二乗は $c^2=1^2+2^2=5$。長さは正なので $c=\\sqrt5$ です。"
         }
       ],
       "family": "point-distance",
@@ -1745,317 +1674,178 @@
       "lesson": "point-distance",
       "stage": "ready",
       "kind": "paper",
-      "repair": "differences"
+      "repair": "differences",
+      "answerInSteps": true
     },
     {
-      "prompt": "二点 $A(0,1),B(3,5)$ の距離を求めなさい。 横と縦の差をそれぞれ二乗して足し、非負の平方根を取ります。三平方の定理から得られる距離の式を使います。 この方針で途中式を書きなさい。",
-      "answer": "$5$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $3$、縦の差は $4$。二乗和は $25$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=3,\\quad\\Delta y=4"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=3^2+4^2=25"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{25}=5"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-guided-point-distance-1-v1",
       "lesson": "point-distance",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "differences",
+      "distance": {
+        "a": [
+          0,
+          1
+        ],
+        "b": [
+          2,
+          4
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(-2,0),B(1,4)$ の距離を求めなさい。 横と縦の差をそれぞれ二乗して足し、非負の平方根を取ります。三平方の定理から得られる距離の式を使います。 この方針で途中式を書きなさい。",
-      "answer": "$5$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $3$、縦の差は $4$。二乗和は $25$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=3,\\quad\\Delta y=4"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=3^2+4^2=25"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{25}=5"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-guided-point-distance-2-v1",
       "lesson": "point-distance",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "differences",
+      "distance": {
+        "a": [
+          -2,
+          0
+        ],
+        "b": [
+          4,
+          -8
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(1,2),B(4,6)$ の距離を求めなさい。",
-      "answer": "$5$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $3$、縦の差は $4$。二乗和は $25$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=3,\\quad\\Delta y=4"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=3^2+4^2=25"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{25}=5"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-practice-point-distance-1-v1",
       "lesson": "point-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "differences",
+      "distance": {
+        "a": [
+          1,
+          2
+        ],
+        "b": [
+          4,
+          6
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(-1,-1),B(2,3)$ の距離を求めなさい。",
-      "answer": "$5$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $3$、縦の差は $4$。二乗和は $25$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=3,\\quad\\Delta y=4"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=3^2+4^2=25"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{25}=5"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-practice-point-distance-2-v1",
       "lesson": "point-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "differences",
+      "distance": {
+        "a": [
+          -1,
+          -1
+        ],
+        "b": [
+          3,
+          1
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(2,3),B(-1,-1)$ の距離を求めなさい。",
-      "answer": "$5$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $-3$、縦の差は $-4$。二乗和は $25$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=-3,\\quad\\Delta y=-4"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=(-3)^2+(-4)^2=25"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{25}=5"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-practice-point-distance-3-v1",
       "lesson": "point-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "differences",
+      "distance": {
+        "a": [
+          2,
+          3
+        ],
+        "b": [
+          -1,
+          2
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(1,-2),B(3,0)$ の距離を求めなさい。",
-      "answer": "$2\\sqrt2$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $2$、縦の差は $2$。二乗和は $8$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=2,\\quad\\Delta y=2"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=2^2+2^2=8"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{8}=2 \\sqrt{2}"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-practice-point-distance-4-v1",
       "lesson": "point-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "differences",
+      "distance": {
+        "a": [
+          1,
+          -2
+        ],
+        "b": [
+          3,
+          0
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(0,0),B(1,1)$ の距離を求めなさい。",
-      "answer": "$\\sqrt{2}$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $1$、縦の差は $1$。二乗和は $2$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=1,\\quad\\Delta y=1"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=1^2+1^2=2"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{2}"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-practice-point-distance-5-v1",
       "lesson": "point-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "differences",
+      "distance": {
+        "a": [
+          0,
+          0
+        ],
+        "b": [
+          1,
+          1
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(-2,1),B(2,1)$ の距離を求めなさい。",
-      "answer": "$4$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $4$、縦の差は $0$。二乗和は $16$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=4,\\quad\\Delta y=0"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=4^2+0^2=16"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{16}=4"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-practice-point-distance-6-v1",
       "lesson": "point-distance",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "single-change",
+      "distance": {
+        "a": [
+          3,
+          1
+        ],
+        "b": [
+          -2,
+          1
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(-1,2),B(2,6)$ の距離を求めなさい。",
-      "answer": "$5$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $3$、縦の差は $4$。二乗和は $25$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=3,\\quad\\Delta y=4"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=3^2+4^2=25"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{25}=5"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-review-point-distance-1-v1",
       "lesson": "point-distance",
       "stage": "review",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "differences",
+      "distance": {
+        "a": [
+          -1,
+          2
+        ],
+        "b": [
+          2,
+          -4
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(1,3),B(1,-1)$ の距離を求めなさい。",
-      "answer": "$4$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $0$、縦の差は $-4$。二乗和は $16$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=0,\\quad\\Delta y=-4"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=0^2+(-4)^2=16"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{16}=4"
-        }
-      ],
-      "family": "point-distance",
       "id": "point-distance-review-point-distance-2-v1",
       "lesson": "point-distance",
       "stage": "review",
-      "kind": "paper",
-      "repair": "differences"
+      "family": "point-distance",
+      "repair": "single-change",
+      "distance": {
+        "a": [
+          1,
+          3
+        ],
+        "b": [
+          1,
+          -3
+        ]
+      }
     },
     {
       "prompt": "数直線上の $A=0,B=6$ を $AP:PB=1:2$ に内分する点の座標を求めなさい。",
@@ -6692,21 +6482,12 @@
       "prompt": "点 $P$ が直線 $y=3x-1$ 上にあるとき、横の座標を $t$ として $P$ の座標を表しなさい。",
       "answer": "$(t,3t-1)$、$t$ は全実数。",
       "hints": [
-        "直線の式に横の座標を入れます。",
-        "$x=t$ より $y=3t-1$。"
+        "横の座標が決まると、縦の座標はどう決まりますか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "直線の式に横の座標を入れます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x=t$ より $y=3t-1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どの実数 $t$ でも式を満たします。"
+          "title": "直線の式を使う",
+          "text": "$x=t$ を代入すると $y=3t-1$ なので $P=(t,3t-1)$ です。$t$ にはどの実数も使えます。"
         }
       ],
       "family": "coordinate-conditions",
@@ -6714,7 +6495,8 @@
       "lesson": "chapter-three-check",
       "stage": "ready",
       "kind": "paper",
-      "repair": "operation-coordinate-conditions"
+      "repair": "operation-coordinate-conditions",
+      "answerInSteps": true
     },
     {
       "prompt": "円 $(x+1)^2+(y-2)^2=4$ の中心と半径を求めなさい。",
@@ -6801,24 +6583,21 @@
       "repair": "operation-circle-line-intersection"
     },
     {
-      "prompt": "点 $P$ は直線 $y=2x+4$ 上を、$-1\\le x\\le2$ の範囲で動きます。横の座標を $t$ として座標と $t$ の範囲を書きなさい。",
+      "prompt": "点 $P$ は $y=2x+4$ 上にあり、$-1\\le x\\le2$ です。$x$ 座標を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
       "answer": "$P=(t,2t+4),\\ -1\\le t\\le2$。",
       "hints": [
-        "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。",
-        "$x=t$ を代入して $y=2t+4$。もとの横の範囲から $-1\\le t\\le2$。"
+        "$x$ が決まると、$y$ はどの式で決まりますか。",
+        "式と不等式の両方で $x$ を $t$ に置きかえます。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "自由に変えられる横の座標を $t$ と置き、縦の座標を直線の式で表します。"
+          "title": "縦の座標を決める",
+          "text": "$x=t$ を代入すると $y=2t+4$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x=t$ を代入して $y=2t+4$。もとの横の範囲から $-1\\le t\\le2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "この範囲のどの $t$ でも直線上の点が得られ、指定範囲の点はすべてこの形で表せます。"
+          "title": "端を含むか",
+          "text": "両端を含むので、不等号にはどちらも等号がつきます。",
+          "tex": "P=(t,2t+4),\\quad -1\\le t\\le2"
         }
       ],
       "family": "coordinate-conditions",
@@ -6826,27 +6605,20 @@
       "lesson": "chapter-three-check",
       "stage": "practice",
       "kind": "paper",
-      "repair": "operation-coordinate-conditions"
+      "repair": "operation-coordinate-conditions",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $P$ は縦の座標が $-3$ で、横の座標が正です。横の座標を $t$ として、座標と $t$ の範囲を書きなさい。",
-      "answer": "$P=(t,-3),\\ t>0$。",
+      "prompt": "点 $P$ の縦の座標は $-3$ で、横の座標は正です。横を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
+      "answer": "$P=(t,-3),\\quad t>0$。",
       "hints": [
-        "固定されている座標は数のまま、変えられる座標だけ文字にします。",
-        "横の座標を $t$ と置くと $P=(t,-3)$。横の座標が正なので $t>0$。"
+        "点を動かしても値が変わらないのは、どちらの座標ですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "固定されている座標は数のまま、変えられる座標だけ文字にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "横の座標を $t$ と置くと $P=(t,-3)$。横の座標が正なので $t>0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正という条件はゼロを含みません。逆に $t>0$ なら指定条件をすべて満たします。"
+          "title": "固定する座標",
+          "text": "縦の座標は $-3$ のままです。横の座標が正なので、$t=0$ は含みません。",
+          "tex": "P=(t,-3),\\quad t>0"
         }
       ],
       "family": "coordinate-conditions",
@@ -6854,69 +6626,42 @@
       "lesson": "chapter-three-check",
       "stage": "review",
       "kind": "paper",
-      "repair": "operation-coordinate-conditions"
+      "repair": "operation-coordinate-conditions",
+      "answerInSteps": true
     },
     {
-      "prompt": "二点 $A(-2,-1),B(1,3)$ の距離を求めなさい。",
-      "answer": "$5$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $3$、縦の差は $4$。二乗和は $25$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=3,\\quad\\Delta y=4"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=3^2+4^2=25"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{25}=5"
-        }
-      ],
-      "family": "point-distance",
       "id": "chapter-three-check-practice-point-distance-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-point-distance"
+      "family": "point-distance",
+      "repair": "operation-point-distance",
+      "distance": {
+        "a": [
+          -2,
+          -1
+        ],
+        "b": [
+          3,
+          2
+        ]
+      }
     },
     {
-      "prompt": "二点 $A(1,1),B(3,3)$ の距離を求めなさい。",
-      "answer": "$2\\sqrt2$。",
-      "hints": [
-        "横と縦の差を求め、三平方の定理を使います。",
-        "横の差は $2$、縦の差は $2$。二乗和は $8$ です。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "横も縦も、$A$ から $B$ への変化を取ります。",
-          "tex": "\\Delta x=2,\\quad\\Delta y=2"
-        },
-        {
-          "title": "",
-          "text": "三平方の定理より、距離の二乗は二つの差の二乗和です。",
-          "tex": "AB^2=2^2+2^2=8"
-        },
-        {
-          "title": "",
-          "text": "距離は非負なので、非負の平方根を取ります。",
-          "tex": "AB=\\sqrt{8}=2 \\sqrt{2}"
-        }
-      ],
-      "family": "point-distance",
       "id": "chapter-three-check-review-point-distance-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-point-distance"
+      "family": "point-distance",
+      "repair": "operation-point-distance",
+      "distance": {
+        "a": [
+          1,
+          1
+        ],
+        "b": [
+          -2,
+          4
+        ]
+      }
     },
     {
       "prompt": "$A(0,1),B(6,4)$ に対し、$AP:PB=1:2$ となる内分点 $P$ と中点 $M$ を求めなさい。",

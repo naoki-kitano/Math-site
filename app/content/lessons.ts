@@ -1,3 +1,4 @@
+import {distanceQuestion,type DistanceQuestion} from "./point-distance";
 import {reduceFraction} from "./rational-reduction";
 import { chapterOneLessons, chapterOneExercises, chapterOneOrder } from "./chapter1";
 import { chapterTwoLessons, chapterTwoExercises } from "./chapter2";
@@ -14,14 +15,19 @@ import chapterSevenData from "./chapter7.json";
 import mathThreeChapterOneData from "./math3-chapter1.json";
 // A drawing belongs to the mathematical step that needs it. The topic,
 // chapter check and review all carry the same parameters and timing.
-export type StepDrawing =
+export type StepDrawing = {
+  /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
+  workingTex?: string;
+} & (
+  | {kind:"displacement"; task: import("../lib/point-gap").Endpoints}
   | {kind:"cancel"; task: import("../lib/factor-division").Cancellation}
   | {kind:"gap"; task: import("../lib/area-gap").AreaTask}
   | {kind:"variation"; task: import("../lib/polynomial-variation").Variation}
   | {kind:"box"; task: import("../lib/box-geometry").BoxTask}
   | {kind:"confidence"; task: import("../lib/confidence").ConfidenceComparison}
   | {kind:"tangent"; task: import("../lib/tangent-height").TangentTarget}
-  | {kind:"probability"; task: import("./probability-area").ProbabilityArea};
+  | {kind:"probability"; task: import("./probability-area").ProbabilityArea}
+);
 export type Step = {title:string; text:string; tex?:string; drawing?:StepDrawing};
 export type Example = { id?:string; guidedIds?:string[]; title: string; prompt: string; tex?: string; steps: Step[] };
 // Shared by the region exercise and its answer graph. The circle problems
@@ -166,9 +172,9 @@ lessons.sort((a,b) => (chapterOneOrder.indexOf(a.slug)<0?99:chapterOneOrder.inde
 exercises.push(...chapterOneExercises);
 lessons.push(...chapterTwoLessons);
 exercises.push(...chapterTwoExercises);
-const chapterThree=chapterThreeData as {lessons:Lesson[];exercises:Exercise[]};
+const chapterThree=chapterThreeData as {lessons:Lesson[];exercises:(Exercise|DistanceQuestion)[]};
 lessons.push(...chapterThree.lessons);
-exercises.push(...chapterThree.exercises);
+for(const q of chapterThree.exercises)exercises.push("distance" in q?distanceQuestion(q):q);
 const chapterFour=chapterFourData as {lessons:Lesson[];exercises:Exercise[]};
 lessons.push(...chapterFour.lessons);
 exercises.push(...chapterFour.exercises);

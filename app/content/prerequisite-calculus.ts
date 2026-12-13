@@ -366,6 +366,8 @@ export const exercisePrerequisites:Record<string,string[]>={
  "ma-repeated-trials-binomial-probability-7-v1":["independent-product"],
  "ma-repeated-trials-binomial-probability-8-v1":["independent-product"],
  "cubic-factorization-7-v1":["factor-common"],
+ "point-distance-practice-point-distance-6-v1":["distance-sign"],
+ "point-distance-review-point-distance-2-v1":["distance-sign"],
  "rational-product-2-v1":["nonzero-divisor"],
  "rational-product-8-v1":["denominator","nonzero-divisor"],
  "equation-from-roots-2-v1":["zero"],

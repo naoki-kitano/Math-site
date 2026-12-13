@@ -15,12 +15,13 @@ const {slices,roundTrips}=await loadContent("../lib/integral-pictures");
 const {variation}=await loadContent("../lib/polynomial-variation");
 const group=env.MATHCANVAS_PICTURE_GROUP??"all";
 function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.drawing.task;}
-const linked=q=>q.steps.find(s=>["confidence","tangent","variation","gap","cancel"].includes(s.drawing?.kind))?.drawing;
+const linked=q=>q.steps.find(s=>["confidence","tangent","variation","gap","cancel","displacement"].includes(s.drawing?.kind))?.drawing;
 const cases=[
  ...Object.keys(slices),...Object.keys(roundTrips),
  ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
 ].filter(id=>{
  const q=exerciseById[id],picture=linked(q);
+ if(group==="working")return picture?.workingTex!==undefined;
  if(group==="ordinate")return picture?.kind==="variation"&&picture.task.goal==="graph-sketch"&&picture.task.curve[2]!==0;
  return group==="all"||(group==="linked"&&picture)||(picture?.kind??(areaFor(q)?"probability":"integral"))===group;
 });
@@ -48,6 +49,12 @@ async function open(id) {
   const action=await next.boundingBox();
   for(let i=0;i<5&&!(await figure.count());i++)await next.click();
   await svg.waitFor();
+  const work=exerciseById[id].steps.find(s=>s.drawing?.workingTex!==undefined);
+  if(work){
+    const printed=await page.locator("#return-question .feedback .walkthrough-current [data-tex]").evaluateAll(els=>els.map(n=>n.dataset.tex));
+    assert.ok(!printed.includes(work.tex),id+" result printed before the motion");
+    if(work.drawing.workingTex)assert.ok(printed.includes(work.drawing.workingTex),id+" missing working: "+printed.join(" / "));
+  }
   return action;
 }
 async function layout(at,description){
@@ -158,7 +165,7 @@ try{
     const area=areaFor(exerciseById[id]);
     const scene=linked(exerciseById[id]),timer=scene?"data-time":"data-sweep";
     const tag=scene?.kind==="tangent"?"tangent-"+(1+Math.sign(scene.task.p**2+scene.task.c-scene.task.q)):
-      scene?.kind==="gap"||scene?.kind==="cancel"?scene.kind+"-"+id:
+      scene?.kind==="gap"||scene?.kind==="cancel"||scene?.kind==="displacement"?scene.kind+"-"+id:
       scene?.kind==="variation"?"variation-"+variation(scene.task.curve).kind+"-"+scene.task.goal:
       scene?"confidence-"+scene.task.from+"-"+scene.task.to:null;
     const trip=!!roundTrips[id],key=tag??(area?area.kind+(

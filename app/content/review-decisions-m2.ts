@@ -279,8 +279,10 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     "二点の位置関係から距離を求める": [
       "point-distance-practice-point-distance-1-v1", "point-distance-practice-point-distance-2-v1",
       "point-distance-practice-point-distance-3-v1", "point-distance-practice-point-distance-4-v1",
-      "point-distance-practice-point-distance-5-v1", "point-distance-practice-point-distance-6-v1",
-      "point-distance-review-point-distance-1-v1", "point-distance-review-point-distance-2-v1",
+      "point-distance-practice-point-distance-5-v1", "point-distance-review-point-distance-1-v1",
+    ],
+    "一方の座標が同じとき、変化の絶対値を取る": [
+      "point-distance-practice-point-distance-6-v1", "point-distance-review-point-distance-2-v1",
     ],
   },
   // 内分点と外分点 / internal-section

@@ -488,4 +488,4 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .area-picture svg{max-height:min(40svh,250px)}
 }
 
-.cancel-picture .moving-label{font-size:20px}
+:is(.cancel-picture,.distance-picture) .moving-label{font-size:20px}

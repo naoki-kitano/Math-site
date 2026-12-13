@@ -546,6 +546,7 @@ test('the common quotient equals one on the original domain and leaves exactly t
   for(const p of [...exercises,...examples]){
     const step=p.steps.at(-1);
     const task=step.drawing.task;
+    assert.equal(step.drawing.workingTex,"");
     const {shared:a,top:b,bottom:c}=task;
     const {common,upper,lower,result,domain}=divisionParts(task);
     assert.deepEqual([common,upper,lower],[factor(a),factor(b),c===undefined?null:factor(c)]);
@@ -570,4 +571,43 @@ test('the common quotient equals one on the original domain and leaves exactly t
     }
   }
   assert.throws(()=>divisionParts({shared:1,top:2,bottom:1}));
+});
+
+test('a signed displacement and its distance have the same endpoints and units',async()=>{
+  const {gapFrame,displacement}=await loadContent("../lib/point-gap");
+  const {sameReviewSkill}=await loadContent("foundation-links");
+  const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+  const items=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==="displacement"));
+  assert.equal(items.length,12);
+  const guided=new Set();
+  for(const q of items){
+    const task=q.steps[0].drawing.task;
+    const [a,b,c,d]=q.prompt.match(/-?\d+/g).map(Number);
+    assert.deepEqual(task,{a:[a,b],b:[c,d]});
+    const {dx,dy,squared,axis}=displacement(task);
+    assert.equal(dx,c-a);assert.equal(dy,d-b);
+    close(Math.hypot(c-a,d-b)**2,squared);
+    const value=q.answer.match(/^\$(\d+)?(?:\\sqrt\{(\d+)\})?\$。$/);
+    assert.ok(value&&q.answerInSteps&&q.steps.at(-1).tex.endsWith("="+value[0].slice(1,-2)),q.id);
+    assert.equal(Number(value[1]??1)**2*Number(value[2]??1),squared,q.id);
+    if(q.stage==="guided")guided.add(squared);
+    if(axis){
+      assert.deepEqual(diagnosticChecksFor(q).map(p=>p.id),["distance-sign"]);
+      assert.equal(q.steps.length,1);
+      const lead=q.steps[0].drawing.workingTex;
+      assert.ok(lead.startsWith(dx?"\\Delta x=":"\\Delta y=")&&lead.endsWith("="+(dx||dy)));
+      const peers=items.filter(v=>sameReviewSkill(q,v));
+      assert.equal(peers.length,1);
+      assert.equal(displacement(peers[0].steps[0].drawing.task).axis,true);
+    }
+    for(let i=0;i<=128;i++){
+      const t=i/128;
+      const {ax,ay,bx,by,x,y,scale}=gapFrame(task,t);
+      close(bx-ax,scale*dx);close(ay-by,scale*dy);
+      if(y!==ay)close(x,bx);
+      if(t>=.68){assert.equal(x,bx);assert.equal(y,by);}
+    }
+  }
+  assert.equal(guided.size,2);
+  assert.throws(()=>displacement({a:[1,2],b:[1,2]}));
 });

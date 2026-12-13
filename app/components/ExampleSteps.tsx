@@ -42,10 +42,11 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
   onProgressChange?.(open?1:f.progress);
  };
  const go=(next:number)=>{setCount(next);report(next,!!details.current?.open);};
- // The quotient drawing arrives at the answer. Keep the formula in the
- // standalone solution, without pre-printing it above the moving factors.
+ // Keep the full, accessible solution in the expanded view. A paired
+ // picture can supply the result after showing how to reach it.
  const entry=steps[step];
- const currentStep=paired&&entry?.drawing?.kind==="cancel"?{...entry,tex:undefined}:entry;
+ const working=entry?.drawing?.workingTex;
+ const currentStep=paired&&!expanded&&working!==undefined?{...entry,tex:working}:entry;
  const action=complete?completionAction:undefined;
  useStepAlignment(panel,`${current}-${together}`,!expanded);
  return <div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>

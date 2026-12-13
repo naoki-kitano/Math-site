@@ -29,11 +29,17 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(kind==="cancel"?4:5),"missing labels");
+    check(labels.length>=(kind==="cancel"||kind==="displacement"?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
+      }
+    }
+    if(kind==="displacement"){
+      const dots=all("circle").map(r);
+      for(const {name,box:p} of labels)for(const dot of dots){
+        check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
       }
     }
     // A bridge connects two panels. No stroke should pass through the
@@ -85,6 +91,38 @@ export async function sampleLinked(svg,{kind,task}){
         compare(2*p*t-t*t+c,roots.length?q:p*p+c);
       }
       compare(nodes.length,roots.length);
+    }
+  }
+  function displacement(time){
+    const dx=task.b[0]-task.a[0],dy=task.b[1]-task.a[1];
+    const [a,b]=all("circle");
+    const x=val(a,"cx"),y=val(a,"cy"),end=val(b,"cx"),top=val(b,"cy");
+    const labels=all("foreignObject [data-tex]").map(n=>n.dataset.tex);
+    check(labels[0]==="A("+task.a+")"&&labels[1]==="B("+task.b+")","endpoint names");
+    check(labels[2]==="\\Delta x="+dx&&labels[3]==="\\Delta y="+dy,"signed change");
+    if(dx&&dy){
+      compare((end-x)/dx,(y-top)/dy);
+      compare(attr("[data-direct]","x2"),end);
+      compare(attr("[data-direct]","y2"),top);
+    }else check(!svg.querySelector("[data-direct]"),"spurious triangle");
+    for(const [selector,u,v,c]of [
+      ["[data-horizontal]",x,end,y],["[data-vertical]",y,top,end]
+    ]){
+      const [s,t]=selector.includes("horizontal")?["x","y"]:["y","x"];
+      const line=svg.querySelector(selector);
+      if(u===v){check(!line,"zero arrow");continue;}
+      compare(val(line,s+"1"),u);compare(val(line,t+"1"),c);compare(val(line,t+"2"),c);
+      const progress=(val(line,s+"2")-u)/(v-u);
+      check(progress>=0&&progress<=1,"displacement overshoot");
+      if(s==="y"&&dx&&time<.37)compare(progress,0);
+      if(time>.68)compare(progress,1);
+    }
+    if(time===1){
+      compare(attr("[data-rule]","opacity"),1);
+      const term=n=>(n<0?"("+n+")":String(n))+"^2";
+      const display=labels[4].replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
+      const expected=dx&&dy?"AB^2="+term(dx)+"+"+term(dy):"AB=\\left|"+(dx||dy)+"\\right|="+Math.abs(dx||dy);
+      check(display===expected,"distance label "+display);
     }
   }
   function cancel(time){
@@ -296,7 +334,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="cancel")cancel(t);
+      if(kind==="displacement")displacement(t);
+      else if(kind==="cancel")cancel(t);
       else if(kind==="gap")gap(t);
       else if(kind==="tangent")tangent(t);
       else if(kind==="variation")variation(t);

@@ -7,6 +7,6 @@ export function reduceFraction(task:Cancellation):Step{
     title:"共通因数で割る",
     text:"$"+common+"$ が $0$ でないとき、分子と分母をこの因数で割れます。",
     tex:result+"\\quad("+domain+")",
-    drawing:{kind:"cancel",task}
+    drawing:{kind:"cancel",task,workingTex:""}
   };
 }
