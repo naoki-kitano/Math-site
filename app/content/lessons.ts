@@ -8,11 +8,13 @@ import chapterFiveData from "./chapter5.json";
 import chapterSixData from "./chapter6.json";
 import {variationSets} from "./variation-chapter";
 import {variationExercise} from "./variation-exercises";
+import {areaQuestion,areaExample,type AreaQuestion,type AreaExample} from "./area-exercises";
 import chapterSevenData from "./chapter7.json";
 import mathThreeChapterOneData from "./math3-chapter1.json";
 // A drawing belongs to the mathematical step that needs it. The topic,
 // chapter check and review all carry the same parameters and timing.
 export type StepDrawing =
+  | {kind:"gap"; task: import("../lib/area-gap").AreaTask}
   | {kind:"variation"; task: import("../lib/polynomial-variation").Variation}
   | {kind:"box"; task: import("../lib/box-geometry").BoxTask}
   | {kind:"confidence"; task: import("../lib/confidence").ConfidenceComparison}
@@ -166,9 +168,14 @@ for(const q of chapterSix.exercises){
  }else exercises.push(q);
 }
 if(pendingSets.size)throw Error("Missing exercise sets: "+[...pendingSets].join(", "));
-const chapterSeven=chapterSevenData as {lessons:Lesson[];exercises:Exercise[]};
-lessons.push(...chapterSeven.lessons);
-exercises.push(...chapterSeven.exercises);
+const chapterSeven=chapterSevenData as {
+ lessons:(Omit<Lesson,"examples">&{examples:(Example|AreaExample)[]})[];
+ exercises:(Exercise|AreaQuestion)[];
+};
+for(const l of chapterSeven.lessons){
+ lessons.push({...l,examples:l.examples.map(e=>"area" in e?areaExample(e):e)});
+}
+for(const q of chapterSeven.exercises)exercises.push("area" in q?areaQuestion(q):q);
 const mathThreeChapterOne=mathThreeChapterOneData as {lessons:Lesson[];exercises:Exercise[]};
 lessons.push(...mathThreeChapterOne.lessons);
 exercises.push(...mathThreeChapterOne.exercises);

@@ -262,14 +262,17 @@ test('the diagram occupies one meaningful place and going back visits the same d
  const {default:Diagram}=await loadDisplay('ExampleDiagram');
  const {createElement}=await import('react');
  const {renderToStaticMarkup}=await import('react-dom/server');
- let paired=0,standalone=0;
+ const {stepPicture}=await loadDisplay("StepPicture");
+ let paired=0,standalone=0,attached=0;
  for(const {slug,examples} of lessons)for(const [index,e] of examples.entries()){
-  const together=illustratedStep(slug,index),after=together??calculusVisualAfter(slug,index);
+  const picture=stepPicture(e.steps,e.id??index);
+  if(picture)attached++;
+  const together=picture?.after??illustratedStep(slug,index),after=together??calculusVisualAfter(slug,index);
   if(after===undefined)continue;
   const label=slug+' #'+(index+1);
   const length=distinctSteps(e.steps).length;
   assert.ok(after>0&&after<=length,label);
-  const html=renderToStaticMarkup(createElement(Diagram,{slug,index,exampleId:e.id}));
+  const html=renderToStaticMarkup(picture?.node??createElement(Diagram,{slug,index,exampleId:e.id}));
   assert.match(html,/<svg\b|<table\b|class="m1alg-number-lines"/,label);
   assert.doesNotMatch(html,/math-error|katex-error/,label);
   if(together)paired++;else standalone++;
@@ -293,8 +296,9 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(paired,201);
- assert.equal(standalone,6);
+ assert.equal(attached,19);
+ assert.equal(paired,219);
+ assert.equal(standalone,1);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{

@@ -15,7 +15,7 @@ const {slices,roundTrips}=await loadContent("../lib/integral-pictures");
 const {variation}=await loadContent("../lib/polynomial-variation");
 const group=env.MATHCANVAS_PICTURE_GROUP??"all";
 function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.drawing.task;}
-const linked=q=>q.steps.find(s=>["confidence","tangent","variation"].includes(s.drawing?.kind))?.drawing;
+const linked=q=>q.steps.find(s=>["confidence","tangent","variation","gap"].includes(s.drawing?.kind))?.drawing;
 const cases=[
  ...Object.keys(slices),...Object.keys(roundTrips),
  ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
@@ -80,12 +80,15 @@ async function layout(at,description){
       if(Math.min(r.right,p.right)>Math.max(r.left,p.left)&&Math.min(r.bottom,p.bottom)>Math.max(r.top,p.top))
         collisions.push(["extent",t.textContent]);
     }
-    return {wide:document.documentElement.scrollWidth-innerWidth,errors:document.querySelectorAll(".math-error,.katex-error").length,
+    const heading=rect(el.closest(".question").querySelector(".question-body>h3"));
+    const skipped=b.bottom-heading.top<=rect(btn.parentElement).top-above-16&&heading.top<above-1;
+    return {skipped,wide:document.documentElement.scrollWidth-innerWidth,errors:document.querySelectorAll(".math-error,.katex-error").length,
       top:b.top-above,bottom:rect(btn.parentElement).top-b.bottom,
       control:painted&&B.bottom<=innerHeight+1&&B.top>=above,collisions};
   });
   assert.ok(info.wide<=1&&info.top>=-2&&info.bottom>=-2&&info.errors===0&&info.control,description+" "+JSON.stringify(info));
   assert.deepEqual(info.collisions,[],description);
+  assert.ok(!info.skipped,description+" prompt fits above the controls but is scrolled away");
   return info;
 }
 async function sample(el){
@@ -155,6 +158,7 @@ try{
     const area=areaFor(exerciseById[id]);
     const scene=linked(exerciseById[id]),timer=scene?"data-time":"data-sweep";
     const tag=scene?.kind==="tangent"?"tangent-"+(1+Math.sign(scene.task.p**2+scene.task.c-scene.task.q)):
+      scene?.kind==="gap"?"gap-"+id:
       scene?.kind==="variation"?"variation-"+variation(scene.task.curve).kind+"-"+scene.task.goal:
       scene?"confidence-"+scene.task.from+"-"+scene.task.to:null;
     const trip=!!roundTrips[id],key=tag??(area?area.kind+(

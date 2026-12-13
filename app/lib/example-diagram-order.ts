@@ -130,7 +130,7 @@ const figures:Record<string,(number|null)[]>={
   "chapter-six-check":[3,2],
   "antiderivatives":[2,1],
   "integral-constant":[2,2],
-  "definite-integrals":[3,3],
+  "definite-integrals":[3],
   "chapter-seven-check":[2],
   "exponential-graph":[2,2],
   "exponential-equations":[3,2],
@@ -143,12 +143,9 @@ export function illustratedStep(slug:string,index:number) {
   return figures[slug]?.[index]??undefined;
 }
 
-// First locate the zeros or intersections. The graph then determines the
-// height to integrate. For a derivative compare secants before taking the limit.
+// Compare secants before taking the limit. Area diagrams travel with their step.
 export function calculusVisualAfter(slug:string,index:number) {
  if(slug==="derivative-at-point"&&index===0)return 2;
- if(((slug==="area-between-curves"||slug==="area-with-axis")&&index<2)
-   ||(slug==="chapter-seven-check"&&index===1))return 1;
 }
 
 /** Store a one-based position in the complete sequence, including figures.

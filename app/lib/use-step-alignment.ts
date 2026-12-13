@@ -46,9 +46,11 @@ export function useStepAlignment(
 
       // If the full prompt fits, retain it when the next step is shorter.
       // Otherwise start with the current reasoning, never a stray half line.
-      if (prompt && (stepChanged || shift > 0)) {
-        const room = prompt.getBoundingClientRect().top - top;
-        if (end - bottom <= room) {
+      const promptTop = prompt?.getBoundingClientRect().top;
+      const fitsPrompt = promptTop !== undefined && end - promptTop <= bottom - top;
+      if (promptTop !== undefined && (stepChanged || shift > 0)) {
+        const room = promptTop - top;
+        if (fitsPrompt) {
           if (room < shift) shift = room;
         } else if (room < shift && spaceAbove > 0) {
           shift = spaceAbove;
@@ -57,7 +59,10 @@ export function useStepAlignment(
       if (heading && (stepChanged || shift > 0) && heading.getClientRects().length) {
         const title = heading.getBoundingClientRect();
         if (title.top < top + shift && title.bottom > top + shift - 8) {
-          const nextTop = answer ? box.top : prompt?.getBoundingClientRect().top ?? box.top;
+          // A clipped section title precedes the question on a return
+          // page. Scrolling to the answer in this case loses the whole
+          // prompt even when there is room for both prompt and diagram.
+          const nextTop = fitsPrompt && title.bottom <= promptTop ? promptTop : box.top;
           shift = Math.max(shift, nextTop - top);
         }
       }

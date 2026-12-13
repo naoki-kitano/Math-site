@@ -87,6 +87,66 @@ export async function sampleLinked(svg,{kind,task}){
       compare(nodes.length,roots.length);
     }
   }
+  function gap(time){
+    const f=task.first,g=task.second??[0,0,0];
+    const at=([a,b,c],u)=>a*u**2+b*u+c;
+    const bounds=all("[data-boundary]").map(n=>val(n,"data-boundary"));
+    const l=bounds[0],r=bounds.at(-1),position=val(svg,"data-sample");
+    check(l<r&&position>=l&&position<=r&&position>=lastT-1e-8,"sweep interval");
+    if(task.interval){
+      compare(l,task.interval[0]);compare(r,task.interval[1]);
+    }else for(const u of [l,r])compare(at(f,u),at(g,u));
+    for(const u of bounds.slice(1,-1))compare(at(f,u),at(g,u));
+    lastT=position;
+    const extremes=[0,...[f,g].flatMap(p=>{
+      const v=p[0]?-p[1]/(2*p[0]):l;
+      return [l,r,Math.max(l,Math.min(r,v))].map(u=>at(p,u));
+    })];
+    const lo=Math.min(...extremes),hi=Math.max(...extremes);
+    const x=u=>47+266*(u-l)/(r-l),y=v=>45+112*(hi-v)/(hi-lo);
+    const strips=all("[data-strip]");
+    compare(strips.length,time===1?bounds.length-1:1);
+    for(const [i,strip] of strips.entries()){
+      const u=val(strip,"data-strip"),line=strip.querySelector("line");
+      compare(u,time===1?(bounds[i]+bounds[i+1])/2:position);
+      compare(val(line,"x1"),x(u));compare(val(line,"x2"),x(u));
+      compare(val(line,"y1"),y(Math.max(at(f,u),at(g,u))));
+      compare(val(line,"y2"),y(Math.min(at(f,u),at(g,u))));
+    }
+    const detail=svg.querySelector("[data-detail]");
+    if(detail){
+      const u=val(detail,"data-detail"),cut=attr("[data-enlarged]","data-enlarged");
+      compare(cut,bounds[1]);
+      compare(u,position<=cut?position:cut/2);
+      // Measure after the enlargement transform in the shared SVG space.
+      const m=svg.getScreenCTM().inverse().multiply(detail.getScreenCTM());
+      const top=new DOMPoint(val(detail,"x1"),val(detail,"y1")).matrixTransform(m);
+      const bottom=new DOMPoint(val(detail,"x2"),val(detail,"y2")).matrixTransform(m);
+      const ordinate=h=>105-61*h/at(f,cut);
+      compare(top.x,75+111*u/cut);compare(bottom.x,top.x);
+      compare(top.y,ordinate(Math.max(at(f,u),at(g,u))));
+      compare(bottom.y,ordinate(Math.min(at(f,u),at(g,u))));
+    }
+    const order=bounds.slice(1).map((v,i)=>{
+      const u=(v+bounds[i])/2;
+      return at(f,u)>at(g,u)?1:-1;
+    }).filter((s,i,seq)=>i===0||s!==seq[i-1]);
+    const bands=all("[data-band]");
+    compare(bands.length,order.length);
+    for(const [i,b] of bands.entries())compare(val(b,"data-band"),order[i]);
+    if(!task.signed){
+      const rows=all("[data-order]");
+      compare(rows.length,order.length);
+      for(const [i,row] of rows.entries()){
+        const ink=row.querySelector("[data-tex]").dataset.tex;
+        const upper=order[i]===1?"first":"second";
+        check(row.dataset.order===upper,"wrong top boundary");
+        const colors=[...ink.matchAll(/\\textcolor\{(#[0-9a-f]+)\}/g)].map(m=>m[1]);
+        const color=n=>n==="second"&&!task.second?"#153553":required('[data-curve="'+n+'"]').getAttribute("stroke");
+        check(colors[0]===color(upper)&&colors[1]===color(upper==="first"?"second":"first"),"subtraction order");
+      }
+    }
+  }
   function variation(time){
     const [a,b,c,d]=task.curve;
     const f=x=>a*x**3+b*x**2+c*x+d,df=x=>3*a*x**2+2*b*x+c;
@@ -205,7 +265,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="tangent")tangent(t);
+      if(kind==="gap")gap(t);
+      else if(kind==="tangent")tangent(t);
       else if(kind==="variation")variation(t);
       else confidence();
       rows.push([t,peak]);

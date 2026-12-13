@@ -1,20 +1,6 @@
 "use client";
 import CoordinateDiagram, {type CoordinateDiagramProps as Diagram} from "./CoordinateDiagram";
 const blue="#42648b";
-const between=(coefficient:number,end:number):Diagram=>{
- const split=Math.min(coefficient,end);
- return {title:end>coefficient?"交点で上と下が入れ替わる":"上の曲線から下の曲線を引く",
-  description:end>coefficient?"同じ位置で上の式から下の式を引きます。交点の左右で、引く順が逆になります。":"同じ横座標で、上の式から下の式を引くと縦の長さになります。",
-  axisLabels:true,xRange:[-.5,end+.5],yRange:[-.5,end*end+.5],
-  curves:[{label:"直線 $y="+(coefficient===1?"x":coefficient+"x")+"$",value:x=>coefficient*x},{label:"放物線 $y=x^2$",value:x=>x*x,color:blue}],
-  areas:[{from:0,to:split,upper:x=>coefficient*x,lower:x=>x*x,label:"$0\\le x\\le"+split+"$：高さ $"+(coefficient===1?"x":coefficient+"x")+"-x^2$"},
-   ...(end>coefficient?[{from:coefficient,to:end,upper:(x:number)=>x*x,lower:(x:number)=>coefficient*x,label:"$"+coefficient+"\\le x\\le"+end+"$：高さ $x^2-"+(coefficient===1?"x":coefficient+"x")+"$"}]:[])],
-  segments:[{from:[split/2,(split/2)**2],to:[split/2,coefficient*split/2],width:3,color:"#936114"},
-   ...(end>coefficient?[{from:[end,coefficient*end] as [number,number],to:[end,end*end] as [number,number],label:"右端の境界 $x="+end+"$"},
-    {from:[(coefficient+end)/2,coefficient*(coefficient+end)/2] as [number,number],to:[(coefficient+end)/2,((coefficient+end)/2)**2] as [number,number],width:3,color:"#936114"}]:[])],
-  points:[{x:0,y:0,label:"交点 $(0,0)$"},{x:coefficient,y:coefficient*coefficient,label:"交点 $("+coefficient+","+(coefficient*coefficient)+")$"}]
- };
-};
 export const integralFigures:Record<string,Record<number,Diagram>>={
  "antiderivatives":{
   0:{title:"定数を足しても傾きは同じ",description:"曲線の高さは違っても、同じ横の値での傾きは一致します。どちらも微分すると同じ関数になります。",xRange:[-2,2],yRange:[-1,6],
@@ -32,21 +18,10 @@ export const integralFigures:Record<string,Record<number,Diagram>>={
  "definite-integrals":{
   0:{title:"軸より上の部分を足し合わせる",description:"この区間では高さが非負なので、定積分は三角形の面積と一致します。",xRange:[-.5,2.5],yRange:[-.5,4.5],
    curves:[{label:"$y=2x$",value:x=>2*x}],areas:[{from:0,to:2,upper:x=>2*x,lower:()=>0,label:"$\\int_0^2 2x\\,dx=4$"}],segments:[{from:[2,0],to:[2,4],label:"右端 $x=2$"}],points:[{x:0,y:0,label:"$(0,0)$"},{x:2,y:4,label:"$(2,4)$"}]},
-  1:{title:"軸の下では負として数える",description:"左の部分を $-\\frac94$、右の部分を $\\frac14$ として足すと、定積分は $-2$ になります。",xRange:[-1.5,1.5],yRange:[-3.5,1.5],
-   curves:[{label:"$y=2x-1$",value:x=>2*x-1}],areas:[{from:-1,to:.5,upper:()=>0,lower:x=>2*x-1,label:"下側の寄与 $-\\frac{9}{4}$"},{from:.5,to:1,upper:x=>2*x-1,lower:()=>0,label:"上側の寄与 $\\frac{1}{4}$"}],segments:[{from:[-1,-3],to:[-1,0]},{from:[1,0],to:[1,1]}],points:[{x:.5,y:0,label:"$x$ 軸との交点 $(\\frac{1}{2},0)$"}]}
  },
- "area-with-axis":{
-  0:{axisLabels:true,title:"非負の高さを積分する",description:"底辺は $2$、高さは $2$ の三角形です。縦の長さは直線の高さに等しくなります。",xRange:[-.5,2.5],yRange:[-.5,2.5],
-   curves:[{label:"$y=x$",value:x=>x}],areas:[{from:0,to:2,upper:x=>x,lower:()=>0,label:"縦の長さ $x-0=x$"}],segments:[{from:[2,0],to:[2,2],label:"境界 $x=2$"}],points:[{x:0,y:0,label:"$(0,0)$"},{x:2,y:2,label:"$(2,2)$"}]},
-  1:{axisLabels:true,title:"軸の下の面積も正で足す",description:"左では横軸が上、右では直線が上です。どちらも上から下を引けば、縦の長さになります。",xRange:[-.5,2.5],yRange:[-1.5,1.5],
-   curves:[{label:"$y=x-1$",value:x=>x-1}],areas:[{from:0,to:1,upper:()=>0,lower:x=>x-1,label:"$0\\le x\\le1$ では $0-(x-1)=1-x$"},{from:1,to:2,upper:x=>x-1,lower:()=>0,label:"$1\\le x\\le2$ では $(x-1)-0=x-1$"}],
-   segments:[{from:[0,-1],to:[0,0]},{from:[2,0],to:[2,1]},{from:[.5,-.5],to:[.5,0],width:3,color:"#936114"},{from:[1.5,0],to:[1.5,.5],width:3,color:"#936114"}],points:[{x:1,y:0,label:"分ける点 $(1,0)$"}]}
- },
- "area-between-curves":{0:between(1,1),1:between(1,2)},
  "chapter-seven-check":{
   0:{title:"導関数と点の二つの条件を見る",description:"曲線は指定点を通り、各点の傾きは与えられた導関数と一致します。",xRange:[-3,2],yRange:[0,6],
    curves:[{label:"$y=x^2+x+2$",value:x=>x*x+x+2}],points:[{x:-1,y:2,label:"指定点 $(-1,2)$"}]},
-  1:between(2,3)
  }
 };
 export default function IntegralDiagrams({slug,index}:{slug:string;index:number}){

@@ -1,6 +1,7 @@
 import type {Step,StepDrawing} from "../content/lessons";
 import {movesBox} from "../lib/box-geometry";
 import {distinctSteps} from "../lib/step-heading";
+import AreaPicture from "./AreaPicture";
 import {BoxAnswer} from "./BoxPicture";
 import ProbabilityPicture from "./ProbabilityPicture";
 import TangentPicture from "./TangentPicture";
@@ -9,6 +10,7 @@ import ConfidencePicture from "./ConfidencePicture";
 
 function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
+    case "gap":return <AreaPicture key={key} task={drawing.task}/>;
     case "variation":return <VariationPicture key={key} task={drawing.task}/>;
     case "box":return <BoxAnswer key={key} task={drawing.task}/>;
     case "tangent":return <TangentPicture key={key} target={drawing.task}/>;

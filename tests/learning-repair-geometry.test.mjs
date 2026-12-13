@@ -449,3 +449,87 @@ test('the moving tangent pauses on every zero and the exact graph does not turn 
   }
   assert.deepEqual([...kinds].sort(),["flat","linear","strict","turns"]);
 });
+
+const {areaBands,curveFormula,fractionText}=await loadContent("../lib/area-gap");
+const {areaPlot}=await loadContent("../lib/area-motion");
+const areaDrawing=q=>q.steps.find(s=>s.drawing?.kind==="gap")?.drawing;
+const areaQuestions=questionBank.filter(areaDrawing);
+const areaExamples=lessons.flatMap(l=>l.examples).filter(areaDrawing);
+
+test("the same curves give the question, its height on each interval, and its exact area",()=>{
+  assert.equal(areaQuestions.length,40);
+  assert.equal(areaExamples.length,6);
+  const value=([a,b,c],x)=>a*x*x+b*x+c;
+  const signed=[];
+  for(const q of [...areaQuestions,...areaExamples]){
+    const task=areaDrawing(q).task;
+    const {left,right,first,second,pieces,contacts,integral,area}=areaBands(task);
+    const f=x=>value(first,x),g=x=>value(second,x);
+    if(task.signed){
+      signed.push([integral/24,area/24]);
+      assert.ok(q.tex.includes(curveFormula(first)));
+    }else{
+      assert.ok(q.prompt.includes("$y="+curveFormula(first)+"$"));
+      if(task.second)assert.ok(q.prompt.includes("$y="+curveFormula(second)+"$"));
+      else assert.match(q.prompt,/\$x\$ 軸/);
+      if(q.answer)assert.equal(q.answer,"$S="+fractionText(area)+"$。");
+      if(task.interval)assert.ok(q.prompt.startsWith("$"+left+"\\le x\\le "+right+"$"),q.prompt);
+      else {close(f(left),g(left));close(f(right),g(right));}
+    }
+    for(const u of contacts)close(f(u),g(u));
+    let net=0,total=0;
+    for(const [j,p] of pieces.entries()){
+      assert.ok(p.from<p.to&&p.amount>0);
+      close(p.from,j?pieces[j-1].to:left);
+      if(j)assert.notEqual(p.above,pieces[j-1].above);
+      // Simpson integration of the signed difference is exact here.
+      const diff=x=>f(x)-g(x);
+      const result=(p.to-p.from)*(diff(p.from)+4*diff((p.to+p.from)/2)+diff(p.to))/6;
+      close(result,(p.above?1:-1)*p.amount/24);
+      net+=result;total+=Math.abs(result);
+      for(let k=0;k<=50;k++){
+        const x=p.from+(p.to-p.from)*k/50;
+        close(Math.abs(diff(x)),value(p.height,x));
+        close(Math.max(f(x),g(x)),value(p.upper,x));
+        close(Math.min(f(x),g(x)),value(p.lower,x));
+      }
+    }
+    close(pieces.at(-1).to,right);
+    close(integral/24,net);close(area/24,total);
+  }
+  assert.deepEqual(signed,[[-6,6],[-3,3],[0,1],[5/2,5/2],[0,4],[-2,5/2]]);
+  const contact=areaBands({first:[-1,0,0],interval:[-1,1]});
+  assert.equal(contact.pieces.length,1);
+  assert.ok(!contact.pieces[0].above);
+  assert.deepEqual(contact.contacts,[0]);
+  assert.throws(()=>areaBands({first:[1,0,-2]}),/limits/);
+  assert.throws(()=>areaBands({first:[0,1,2],interval:[2,1]}),/limits/);
+  assert.throws(()=>areaBands({first:[1,0,0],second:[1,0,0],interval:[0,1]}),/Distinct/);
+});
+
+test("the moving strip stops at the crossing or tangency and magnifies only a very thin first interval",()=>{
+  let enlarged=0;
+  for(const q of [...areaQuestions,...areaExamples]){
+    const task=areaDrawing(q).task;
+    const {left,right,contacts}=areaBands(task);
+    const stops=new Set();
+    let previous=left;
+    for(let k=0;k<=100;k++){
+      const {t,x,y,detail,first,second,curve,patch}=areaPlot(task,k/100);
+      assert.ok(t>=previous&&t<=right);
+      previous=t;
+      stops.add(t);
+      for(const path of [curve(first),curve(second),patch(left,t)])assert.doesNotMatch(path,/NaN|Infinity/);
+      if(detail){
+        assert.equal(left,0);
+        close(detail.scaleX*(x(detail.to)-x(0)),detail.right-detail.left);
+        close(detail.scaleY*(y(0)-y(detail.height)),detail.bottom-detail.top);
+        close(detail.at,t<=detail.to?t:detail.to/2);
+        assert.ok(detail.at>=left&&detail.at<=detail.to);
+        if(k===100)enlarged++;
+      }
+    }
+    for(const point of [left,...contacts,right])assert.ok(stops.has(point),q.prompt);
+  }
+  assert.equal(enlarged,3);
+});

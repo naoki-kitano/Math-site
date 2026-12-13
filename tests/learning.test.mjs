@@ -830,8 +830,16 @@ test('integral diagrams preserve positive heights, intersections, and area value
   const bounded=exercises.filter(e=>/between-(bounded|split)-/.test(e.id));
   assert.equal(bounded.length,12);
   for(const e of bounded){
-    if(e.hints[0].includes('上下関係が変わりません'))assert.ok(e.hints[0].includes('上の式から下の式'));
-    else {assert.ok(e.hints[0].includes('指定された区間内'));assert.ok(e.hints[0].includes('各区間全体'));}
+    const t=e.steps[0].drawing.task;
+    assert.ok(t.interval&&t.second&&e.hints.length===2);
+    const [f,g]=[t.first,t.second];
+    if(f[0]===g[0]&&f[1]===g[1]){
+      assert.match(e.hints[0],/差は.*変わり/);
+      assert.match(e.hints[1],/上の式から下の式/);
+    }else{
+      assert.match(e.hints[0],/指定された区間内/);
+      assert.match(e.hints.join(""),/各区間全体|区間の端/);
+    }
   }
   const require=createRequire(import.meta.url);
   const source=readFileSync(new URL('../app/components/IntegralDiagrams.tsx',import.meta.url),'utf8');
@@ -839,7 +847,20 @@ test('integral diagrams preserve positive heights, intersections, and area value
     .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
     .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/, 'const CoordinateDiagram=()=>null;');
   const {integralFigures}=await import(url(compiled));
-  for(const l of lessons.filter(l=>l.chapter==='積分の考え'&&!['polynomial-integrals','definite-properties'].includes(l.slug)))assert.equal(Object.keys(integralFigures[l.slug]??{}).length,l.examples.length,l.slug);
+  const {areaBands,evaluate}=await import(contentModule(new URL('../app/lib/area-gap.ts',import.meta.url)));
+  for(const l of lessons.filter(l=>l.chapter==='積分の考え'&&!['polynomial-integrals','definite-properties'].includes(l.slug))){
+    for(const [i,ex] of l.examples.entries()){
+      const drawing=ex.steps.find(st=>st.drawing?.kind==="gap")?.drawing;
+      if(!drawing)continue;
+      const {pieces}=areaBands(drawing.task);
+      const list=integralFigures[l.slug]??=(Object.create(null));
+      assert.ok(!list[i],"exactly one mathematical illustration");
+      list[i]={title:ex.title,areas:pieces.map(({from,to,upper,lower})=>({
+        from,to,upper:x=>evaluate(upper,x),lower:x=>evaluate(lower,x)
+      }))};
+    }
+    assert.equal(Object.keys(integralFigures[l.slug]??{}).length,l.examples.length,l.slug);
+  }
   const walk=value=>{
     if(typeof value==='string')for(const [,tex] of value.matchAll(/\$([^$]+)\$/g))assert.doesNotThrow(()=>katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false}),tex);
     else if(Array.isArray(value))value.forEach(walk);
