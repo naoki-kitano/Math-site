@@ -318,8 +318,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,65);
- assert.equal(paired,223);
+ assert.equal(attached,68);
+ assert.equal(paired,226);
  assert.equal(standalone,1);
 });
 
@@ -692,5 +692,77 @@ test('a separate, short-lived queue keeps later exercises and exact review attri
     assert.equal(storage.size,0);
     assert.equal(read().session.items[0].reviewOf,original.id);
     assert.equal(startReviewQueue(record,bank,view,fallback),undefined);
+  }
+});
+const {chooseFactors}=await loadContent('../lib/binomial-choice');
+const {binomialItem}=await loadContent('binomial-exercises');
+test('one row per choice of brackets and the coefficient agrees with polynomial multiplication',()=>{
+  let pictured=0;
+  for(const q of [...exercises,...lessons.flatMap(l=>l.examples)]){
+    for(const {drawing} of q.steps){
+      if(drawing?.kind!=='binomial')continue;
+      pictured++;
+      const {n,scale,constant,power}=drawing.task;
+      const expected=binomialItem(n,scale,constant,power,q.prompt.includes('の項を')?'term':'coefficient');
+      assert.equal(q.prompt,expected.prompt);
+      if(q.id){
+        assert.equal(q.answer,expected.answer,q.id);
+        assert.equal(q.correct,expected.correct,q.id);
+        assert.ok(q.answerInSteps);
+      }
+    }
+  }
+  assert.equal(pictured,18);
+  for(let n=2;n<=5;n++)for(let scale=1;scale<=3;scale++)for(let constant=-4;constant<=4;constant++){
+    if(!constant)continue;
+    let p=[1];
+    for(let i=0;i<n;i++){
+      p=Array.from({length:p.length+1},(_,j)=>scale*(p[j-1]??0)+constant*(p[j]??0));
+    }
+    for(let power=1;power<n;power++){
+      const {rows,count,one,total}=chooseFactors({n,scale,constant,power});
+      assert.equal(total,p[power]);
+      assert.equal(count*one,total);
+      assert.equal(rows.length,count);
+      assert.equal(new Set(rows.map(row=>row.join())).size,count);
+      for(const row of rows){
+        assert.equal(row.length,n);
+        assert.equal(row.filter(isConstant=>!isConstant).length,power);
+        assert.equal(row.reduce((y,isConstant)=>y*(isConstant?constant:scale),1),one);
+      }
+      assert.equal(binomialItem(n,scale,constant,power).correct,p[power]);
+    }
+  }
+});
+
+test('a unit product leaves the combination itself for the learner to find',async()=>{
+  const {repairForStudent}=await loadContent('../lib/repair-reading');
+  const source=bySlug.get('ma-combination').supplements.find(s=>s.id==='combination');
+  const first=repairForStudent(source,[exerciseById['binomial-meaning-5-v1']]);
+  assert.equal(first.check,'');
+  assert.equal(first.answer,'');
+  assert.equal(first.text,source.text);
+  const second=repairForStudent(source,[exerciseById['binomial-coefficient-4-v1']]);
+  assert.equal(second.text,source.text.split('\n')[0]);
+  assert.equal(second.answer,source.answer);
+  const nonUnit=repairForStudent(source,[exerciseById['binomial-coefficient-7-v1']]);
+  assert.equal(nonUnit.check,source.check);
+  assert.equal(nonUnit.text,source.text);
+});
+test('selecting and leaving the same books cannot serve as consecutive checks',async()=>{
+  const {repairForCheck}=await loadContent('targeted-repair');
+  const probe=prerequisiteById.get('combination');
+  const {repair,practice}=repairForCheck(probe,[exerciseById['binomial-meaning-5-v1']]);
+  assert.equal(repair.answerExerciseId,'ma-combination-combination-2-v1');
+  assert.deepEqual(practice.map(q=>q.id),['ma-combination-combination-4-v1','ma-combination-combination-6-v1']);
+  // 8 choose 2 is genuinely different from 8 choose 3.
+  assert.ok(repairForCheck(probe,[exerciseById['ma-order-or-selection-choose-method-6-v1']])
+    .practice.some(q=>q.id==='ma-combination-combination-6-v1'));
+  for(const [i,id] of [[2,2],[7,6]]){
+    const pending=exerciseById[`ma-order-or-selection-choose-method-${i}-v1`];
+    const view=repairForCheck(probe,[pending]);
+    assert.ok(view.practice.length>0);
+    assert.ok(!view.practice.some(q=>q.id===`ma-combination-combination-${id}-v1`));
+    assert.notEqual(view.repair.answerExerciseId,`ma-combination-combination-${id}-v1`);
   }
 });

@@ -1339,6 +1339,31 @@ export async function sampleLinked(svg,{kind,task}){
     }
     if(t===1)check(text.includes(String(h)),"missing computed height");
   }
+  function binomialAt(t){
+    const {n,power,scale,constant}=task;
+    const k=n-power;
+    const fac=x=>x<2?1:x*fac(x-1);
+    const total=fac(n)/(fac(k)*fac(power));
+    const num=Math.min(total,Math.floor(t*total)+1);
+    const rows=all("[data-picks]");
+    check(rows.length===num,"unexplained number of selections");
+    const choices=new Set();
+    for(const row of rows){
+      const factors=[...row.querySelectorAll("[data-factor]")];
+      const pattern=factors.map(el=>el.dataset.factor);
+      check(pattern.length===n&&pattern.filter(x=>x==="x").length===power,"wrong degree");
+      choices.add(pattern.join(""));
+      for(const [i,el] of factors.entries()){
+        const label=el.querySelector("[data-tex]").dataset.tex;
+        check(label===(pattern[i]==="x"?(scale===1?"":String(scale))+"x":String(constant)),"wrong factor");
+      }
+    }
+    check(choices.size===num,"duplicate selection");
+    check(required("[data-count] [data-tex]").dataset.tex===num+"\\text{ 通り}","count changed prematurely");
+    const value=scale**power*constant**k;
+    const term=(value===1?"":value===-1?"-":String(value))+"x"+(power===1?"":"^"+power);
+    check(required("[data-product] [data-tex]").dataset.tex.endsWith("="+term),"wrong single product");
+  }
   function missingValue(t){
     const a=task.excluded,b=task.form==="reciprocal"?-a:a;
     const holes=all("circle[data-exclusion]");
@@ -1634,6 +1659,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="point-read")pointReadAt(t);
+      else if(kind==="binomial")binomialAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);

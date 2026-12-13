@@ -1,3 +1,4 @@
+import {ChoiceGrid} from './BinomialPicture';
 import {Formula,MathText} from './MathText';
 const m=String.raw;
 type Props={kind:string;stage:number;reduce:boolean};
@@ -12,18 +13,45 @@ function PairTable({heads,rows}:{heads:string[];rows:string[][]}){
  return <div className="m2a-pair-table" role="table"><div className="m2a-table-row m2a-table-head" role="row">{heads.map(head=><div role="columnheader" key={head}><MathText text={head}/></div>)}</div>{rows.map((row,i)=><div className="m2a-table-row" role="row" key={i}>{row.map((tex,j)=><div role="cell" key={j}><Formula tex={tex}/></div>)}</div>)}</div>;
 }
 function CubeParts({stage}:{stage:number}){
- return stage===0?<><Formula tex={m`({\color{#176c82}a}-{\color{#936114}b})^3`} display/><Formula tex={m`({\color{#176c82}{2x}}-{\color{#936114}1})^3`} display/><PairTable heads={['$a$ に入るまとまり','$b$ に入るまとまり']} rows={[[m`\color{#176c82}{2x}`,m`\color{#936114}1`]]}/></>:<PairTable heads={['公式の項','対応する項']} rows={[[m`a^3`,m`({\color{#176c82}{2x}})^3`],[m`-3a^2b`,m`-3({\color{#176c82}{2x}})^2\cdot1`],[m`+3ab^2`,m`+3({\color{#176c82}{2x}})\cdot1^2`],[m`-b^3`,m`-1^3`]]}/>;
+ const first=(x:string)=>m`{\color{#176c82}{${x}}}`;
+ const second=(x:string)=>m`{\color{#936114}{${x}}}`;
+ const a=first("a"),b=second("b"),x=first("2x"),y=second("1");
+ if(stage===0)return <>
+  <Formula tex={m`(${a}-${b})^3`} display/>
+  <Formula tex={m`(${x}-${y})^3`} display/>
+ </>;
+ return <PairTable heads={['公式の項','対応する項']} rows={[
+  [m`${a}^3`,m`(${x})^3`],
+  [m`-3${a}^2${b}`,m`-3(${x})^2\cdot${y}`],
+  [m`+3${a}${b}^2`,m`+3(${x})\cdot${y}^2`],
+  [m`-${b}^3`,m`-${y}^3`],
+ ]}/>;
 }
 function CubeCancel({stage}:{stage:number}){
  const cancel=stage>0;
- return <><p className="m2a-small"><MathText text="$x$ 倍の行と $2$ 倍の行を足します。"/></p><Rows columns={4} rows={[[m`x^3`,m`-2x^2`,m`+4x`,``],[``,m`+2x^2`,m`-4x`,m`+8`]]} cancel={cancel?[[1,2],[1,2]]:[]}/>{cancel&&<div className="m2a-result"><Formula tex="x^3+8" display/></div>}</>;
+ return <><Rows columns={4} rows={[[m`x^3`,m`-2x^2`,m`+4x`,``],[``,m`+2x^2`,m`-4x`,m`+8`]]} cancel={cancel?[[1,2],[1,2]]:[]}/>{cancel&&<div className="m2a-result"><Formula tex="x^3+8" display/></div>}</>;
 }
-function Choice({stage}:{stage:number}){
- const groups=stage<2?[[1,'x','x'],['x',1,'x'],['x','x',1]]:[[2,2,'x','x'],[2,'x',2,'x'],[2,'x','x',2],['x',2,2,'x'],['x',2,'x',2],['x','x',2,2]];
- return <><div className={stage<2?'m2a-choice-list':'m2a-choice-grid'}>{groups.map((row,i)=><div className="m2a-choice-row" key={i}><Formula tex={row.map(v=>typeof v==='number'?m`{\color{#176c82}{${v}}}`:v).join(m`\cdot `)+(stage<2?'=x^2':'')}/></div>)}</div>{stage===1&&<div className="m2a-result"><Formula tex="x^2+x^2+x^2=3x^2" display/></div>}{stage===2&&<div className="m2a-result"><p className="m2a-small">どの選び方でも、一通りの積は同じ</p><Formula tex={m`x^2\cdot2^2=4x^2`} display/></div>}</>;
+function Choice({stage,reduce}:{stage:number;reduce:boolean}){
+ const x=m`{\color{#00695f}x}`,one=m`{\color{#945006}1}`;
+ if(stage===0)return <>
+  <Formula tex={m`(x+${one})(${x}+1)(${x}+1)`} display/>
+  <Formula tex={m`${one}\cdot${x}\cdot${x}=x^2`} display/>
+ </>;
+ return <div className="binomial-picture">
+  <ChoiceGrid key={stage} task={{n:stage+2,scale:1,power:2,constant:stage}} reduced={reduce}/>
+ </div>;
 }
 function Degree({stage}:{stage:number}){
- return <>{stage===0?<><Formula tex={m`{}_5C_r x^{\color{#176c82}{5-r}}2^r`} display/><PairTable heads={['一般項の次数','求める次数']} rows={[[m`\color{#176c82}{5-r}`,m`\color{#176c82}3`]]}/><Formula tex="5-r=3" display/></>:<><Formula tex="r=2" display/><PairTable heads={['個数を決める前','決めた後']} rows={[[m`{}_5C_r`,m`{}_5C_{\color{#176c82}2}`],[m`x^{5-r}`,m`x^{5-2}=x^3`],[m`2^r`,m`2^{\color{#176c82}2}=4`]]}/></> }</>;
+ const r=m`{\color{#176c82}r}`,two=m`{\color{#176c82}2}`;
+ if(stage===0)return <>
+  <Formula tex={m`{}_5C_r x^{\color{#176c82}{5-r}}2^r`} display/>
+  <Formula tex={m`{\color{#176c82}{5-r}}={\color{#176c82}3}`} display/>
+ </>;
+ return <PairTable heads={['個数を決める前','決めた後']} rows={[
+  [m`{}_5C_${r}`,m`{}_5C_${two}`],
+  [m`x^{5-${r}}`,m`x^{5-${two}}=x^3`],
+  [m`2^${r}`,m`2^${two}=4`],
+ ]}/>;
 }
 function SubtractionRows({top,bottom,result,cancel=false}:{top:string[];bottom:string[];result?:string[];cancel?:boolean}){
  return <div className="m2a-subtraction" style={{gridTemplateColumns:`18px repeat(${top.length},minmax(0,1fr))`}}>
@@ -70,7 +98,7 @@ function FactorTree({stage}:{stage:number}){
 export default function Math2AlgebraDiagram({kind,stage,reduce}:Props){
  if(!kind.startsWith('m2-algebra-'))return null;
  const name=kind.slice('m2-algebra-'.length);
- const diagram=name==='cube-parts'?<CubeParts stage={stage}/>:name==='cube-cancel'?<CubeCancel stage={stage}/>:name==='choice'?<Choice stage={stage}/>:name==='degree'?<Degree stage={stage}/>:name==='division'?<Division stage={stage}/>:name==='common-denominator'?<CommonDenominator stage={stage}/>:name==='subtract'?<Subtract/>:name==='compare'?<Compare stage={stage}/>:name==='proof-squares'?<ProofSquares stage={stage}/>:name==='amgm'?<Amgm stage={stage}/>:name==='conjugate'?<Conjugate stage={stage}/>:name==='vieta'?<Vieta stage={stage}/>:name==='square-sum'?<SquareSum/>:name==='remainder'?<Remainder stage={stage}/>:name==='factor-tree'?<FactorTree stage={stage}/>:null;
+ const diagram=name==='cube-parts'?<CubeParts stage={stage}/>:name==='cube-cancel'?<CubeCancel stage={stage}/>:name==='choice'?<Choice stage={stage} reduce={reduce}/>:name==='degree'?<Degree stage={stage}/>:name==='division'?<Division stage={stage}/>:name==='common-denominator'?<CommonDenominator stage={stage}/>:name==='subtract'?<Subtract/>:name==='compare'?<Compare stage={stage}/>:name==='proof-squares'?<ProofSquares stage={stage}/>:name==='amgm'?<Amgm stage={stage}/>:name==='conjugate'?<Conjugate stage={stage}/>:name==='vieta'?<Vieta stage={stage}/>:name==='square-sum'?<SquareSum/>:name==='remainder'?<Remainder stage={stage}/>:name==='factor-tree'?<FactorTree stage={stage}/>:null;
  if(!diagram)return null;
  return <div className={`m2-algebra-diagram${reduce?' m2a-reduce':''}`} data-m2-algebra={name} data-stage={stage}>{diagram}</div>;
 }

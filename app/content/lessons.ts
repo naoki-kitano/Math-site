@@ -30,6 +30,7 @@ export type StepDrawing = {
   | {kind:"addition"; task: import("../lib/compound-angle").Compound}
   | {kind:"scaled"; task: import("../lib/scaled-angle").ScaledAngle}
   | {kind:"harmonic"; task: import("../lib/harmonic-angle").Harmonic}
+  | {kind:"binomial";task:import("../lib/binomial-choice").BinomialChoice}
   | {kind:"point-read";task:import("../lib/ordinate").Ordinate}
   | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}

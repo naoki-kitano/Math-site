@@ -45,7 +45,7 @@ export const focusedRepairsM2: FocusedRepair[] = [
       "binomial-meaning-10-v1", "binomial-meaning-11-v1",
       "binomial-coefficient-4-v1", "binomial-coefficient-5-v1",
       "binomial-coefficient-6-v1", "binomial-coefficient-7-v1",
-      "binomial-coefficient-10-v1",
+      "binomial-coefficient-10-v1", "chapter-one-check-8-v1", "chapter-one-check-14-v1",
     ],
     title: "同じ項になる選び方を数える",
     text: m`$(x+3)^3$ で $x$ の項を作るには、一つの括弧から $x$、残りから $3$ を選びます。一通りの積は $9x$。$x$ を選ぶ場所は $ {}_3 C_1=3$ 通りなので、$x$ の係数は $9\times3=27$ です。`,

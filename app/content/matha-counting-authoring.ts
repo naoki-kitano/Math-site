@@ -41,7 +41,7 @@ export function countingTopic(slug:string,title:string,description:string,introd
  const exercises:Exercise[]=[];
  const add=(s:Skill,x:Q,i:number,stage:Exercise["stage"])=>{
   const id=`${slug}-${s.id}-${i+1}-v1`,steps=x.steps??countingSteps(x);
-  exercises.push({id,lesson:slug,family:s.id,repair:s.id,stage,kind:"paper",prompt:x.prompt,...(x.sameCalculation&&{sameCalculation:x.sameCalculation}),answer:x.answer,hints:[x.hint],steps:steps??[{title:s.title,text:x.working},{title:"答え",text:x.answer}],answerInSteps:x.answerInSteps??!!steps});
+  exercises.push({id,lesson:slug,family:s.id,repair:s.id,stage,kind:"paper",prompt:x.prompt,...(x.sameCalculation&&{sameCalculation:x.sameCalculation}),...(x.reserveDuringRepair&&{reserveDuringRepair:x.reserveDuringRepair}),answer:x.answer,hints:[x.hint],steps:steps??[{title:s.title,text:x.working},{title:"答え",text:x.answer}],answerInSteps:x.answerInSteps??!!steps});
   auditQuestions.push({id,q:x});return id;
  };
  for(const s of main){
@@ -119,7 +119,11 @@ export function choose(n:number,r:number,reason=false):Q{
  const item=q(base+(reason?"順番を付けて数える場合との違いも説明しなさい。":""),m`$${v}$ 通り。`+(reason?"同じ本の組なら、選ぶ順序を変えても同じです。":""),
  r===0?"何も選ばない組が何個あるか考えます。":r===n?"すべての本を選ぶ組が何個あるか考えます。":"同じ組の中で順序を入れ替えた分を除きます。",
  r===0?"何も選ばない組は一つだけなので、$1$ 通りです。":r===n?"すべてを選ぶ組は一つだけなので、$1$ 通りです。":m`順番を付けて選ぶと $${product(n,r)}$ 通り。同じ組を $${r}!$ 回数えるので、その回数で割ります。$ {}_{${n}}C_{${r}}=\dfrac{${product(n,r)}}{${r}!}=${v}$。`+(reason?"選ぶ順序は答えの違いにはなりません。":""),v,{kind:"choose",args:[n,r]});
- if(reason)item.sameCalculation=base;
+ if(reason){
+  item.sameCalculation=base;
+  // Selecting r books and leaving n-r books behind give the same count.
+  if(2*r!==n)item.reserveDuringRepair=[choose(n,n-r).prompt];
+ }
  return item;
 }
 export function chooseOrArrange(n:number,r:number):Q{

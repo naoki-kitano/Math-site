@@ -285,6 +285,9 @@ const derivative=prerequisiteChecks.find(c=>c.id==="derivative")!;
 derivative.practice=["m3-derivative-meaning-practice-3-v1","m3-derivative-meaning-practice-5-v1","m3-derivative-meaning-practice-6-v1"];
 derivative.wrong={2:["substitution"]};
 prerequisiteChecks.find(c=>c.id==="difference-quotient")!.practice=["m3-derivative-meaning-practice-1-v1","m3-derivative-meaning-practice-2-v1","m3-derivative-meaning-practice-4-v1"];
+// Use three different totals. If one becomes the worked check, the next
+// problem cannot simply ask for its complementary selection.
+prerequisiteChecks.find(c=>c.id==="combination")!.practice=[2,4,6].map(i=>"ma-combination-combination-"+i+"-v1");
 prerequisiteChecks.find(c=>c.id==="cancel-factor")!.practice=["r-practice-5-v1"];
 prerequisiteChecks.find(c=>c.id==="chain")!.wrong={2:["input-expression"]};
 export const prerequisiteById=new Map(prerequisiteChecks.map(c=>[c.id,c]));
