@@ -44,6 +44,14 @@ export async function sampleLinked(svg,{kind,task}){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
       }
     }
+    if(kind==="locus"){
+      const dots=all('circle:not([data-locus-circle])').map(r);
+      for(const {name,box:p} of labels)for(const dot of dots){
+        const dx=Math.max(0,Math.abs(dot.x+dot.width/2-p.x-p.width/2)-p.width*.44);
+        const dy=Math.max(0,Math.abs(dot.y+dot.height/2-p.y-p.height/2)-p.height*.33);
+        check(Math.hypot(dx,dy)>dot.width/2,"label covers a moving point or endpoint "+name);
+      }
+    }
     if(kind==="pivot"){
       for(const line of all("line")){
         const m=line.getScreenCTM();
@@ -133,6 +141,62 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function locus(t){
+    const ox=val(svg,"data-ox"),oy=val(svg,"data-oy"),s=val(svg,"data-unit");
+    const read=(e,h="cx",k="cy")=>[(val(e,h)-ox)/s,(oy-val(e,k))/s];
+    const mark=name=>read(required('[data-locus="'+name+'"]'));
+    const same=([x,y],[u,v])=>{compare(x,u);compare(y,v);};
+    const length=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+    if(task.kind==="middle"){
+      const {lo,hi,slope,intercept,exclude}=task;
+      const x=exclude==="right"?hi-t*(hi-lo):lo+t*(hi-lo),y=slope*x+intercept;
+      for(const [name,k] of [["P",.5],["Q",1]]){
+        const path=required('[data-map="'+name+'"]');
+        for(const [i,v] of [lo,hi].entries()){
+          const endpoint=required('[data-end="'+name+i+'"]');
+          const e=[v*k,(slope*v+intercept)*k];
+          same(read(endpoint),e);
+          same(read(path,"x"+(i+1),"y"+(i+1)),e);
+          check((endpoint.getAttribute("fill")==="white")===(exclude===(i?"right":"left")),"wrong endpoint");
+        }
+        if(exclude&&t===0)check(!svg.querySelector('[data-locus="'+name+'"]'),"excluded endpoint attained");
+        else same(mark(name),[x*k,y*k]);
+      }
+      if(t||!exclude){
+        const line=required("[data-common-midpoint]");
+        same(read(line,"x1","y1"),[0,0]);same(read(line,"x2","y2"),mark("Q"));
+        compare(length([0,0],mark("P")),length(mark("P"),mark("Q")));
+      }
+      return;
+    }
+    const {a,b,axis,ratio}=task;
+    const point=v=>axis==="x"?[v,0]:[0,v];
+    const p=mark("P"),A=mark("A"),B=mark("B");
+    same(A,point(a));same(B,point(b));
+    compare(length(p,A),ratio*length(p,B));
+    const barScale=val(svg,"data-length-scale");
+    for(const name of ["A","B"]){
+      const side=required('[data-segment="'+name+'"]');
+      same(read(side,"x1","y1"),mark(name));same(read(side,"x2","y2"),p);
+      const bar=required('[data-length="'+name+'"]');
+      compare(val(bar,"x2")-val(bar,"x1"),barScale*length(mark(name),p)*s);
+    }
+    const copies=all("[data-copy]");
+    compare(copies.length,ratio-1);
+    copies.forEach((line,j)=>compare(val(line,"x1"),72+barScale*length(p,B)*s*(j+1)));
+    if(ratio===1){
+      const i=axis==="x"?0:1;
+      compare(p[i],(a+b)/2);compare(p[1-i],.74*Math.abs(a-b)*(2*t-1));
+      const line=required("[data-locus-line]");
+      for(const k of [1,2])compare(read(line,"x"+k,"y"+k)[i],p[i]);
+    }else{
+      const ring=required("[data-locus-circle]");
+      const h=(ratio**2*b-a)/(ratio**2-1),r=ratio*Math.abs(a-b)/(ratio**2-1);
+      same(read(ring),point(h));compare(val(ring,"r"),r*s);
+      const theta=Math.PI/3+2*Math.PI*t,[u,v]=point(h);
+      same(p,[u+r*Math.cos(theta),v+r*Math.sin(theta)]);
+    }
   }
   function chord(t){
     const ox=val(svg,"data-ox"),oy=val(svg,"data-oy"),s=val(svg,"data-unit");
@@ -704,7 +768,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="chord")chord(t);
+      if(kind==="locus")locus(t);
+      else if(kind==="chord")chord(t);
       else if(kind==="circles")circles(t);
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);

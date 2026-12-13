@@ -1,3 +1,4 @@
+import {locusQuestion,locusSample,type LocusQuestion,type LocusSample} from "./locus-exercises";
 import {chordQuestion,chordSample,type ChordQuestion,type ChordSample} from "./chord-exercises";
 import {pairQuestion,pairSample,type PairQuestion,type PairSample} from "./two-circle-exercises";
 import {pivotQuestion,pivotSample,type PivotQuestion,type PivotSample} from "./pivot-exercises";
@@ -29,6 +30,7 @@ export type StepDrawing = {
   /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
   workingTex?: string;
 } & (
+  | {kind:"locus"; task: import("../lib/locus").Locus}
   | {kind:"chord"; task: import("../lib/common-chord").CommonLine}
   | {kind:"circles"; task: import("../lib/two-circles").TwoCircles}
   | {kind:"pivot"; task: import("../lib/circle-tangents").CircleTangent}
@@ -194,14 +196,15 @@ exercises.push(...chapterOneExercises);
 lessons.push(...chapterTwoLessons);
 exercises.push(...chapterTwoExercises);
 const chapterThree=chapterThreeData as {
- lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample|IntersectionSample|ContactSample|PivotSample|PairSample|ChordSample)[]})[];
- exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion|IntersectionQuestion|ContactQuestion|PivotQuestion|PairQuestion|ChordQuestion)[];
+ lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample|IntersectionSample|ContactSample|PivotSample|PairSample|ChordSample|LocusSample)[]})[];
+ exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion|IntersectionQuestion|ContactQuestion|PivotQuestion|PairQuestion|ChordQuestion|LocusQuestion)[];
 };
 for(const l of chapterThree.lessons){
-  lessons.push({...l,examples:l.examples.map(e=>"chord" in e?chordSample(e):"pair" in e?pairSample(e):"pivot" in e?pivotSample(e):"contact" in e?contactSample(e):"intersection" in e?intersectionSample(e):"circle" in e?circleExample(e):e)});
+  lessons.push({...l,examples:l.examples.map(e=>"locus" in e?locusSample(e):"chord" in e?chordSample(e):"pair" in e?pairSample(e):"pivot" in e?pivotSample(e):"contact" in e?contactSample(e):"intersection" in e?intersectionSample(e):"circle" in e?circleExample(e):e)});
 }
 for(const q of chapterThree.exercises){
-  if("chord" in q)exercises.push(chordQuestion(q));
+  if("locus" in q)exercises.push(locusQuestion(q));
+  else if("chord" in q)exercises.push(chordQuestion(q));
   else if("pair" in q)exercises.push(pairQuestion(q));
   else if("pivot" in q)exercises.push(pivotQuestion(q));
   else if("contact" in q)exercises.push(contactQuestion(q));

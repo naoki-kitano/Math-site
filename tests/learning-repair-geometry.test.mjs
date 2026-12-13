@@ -1246,3 +1246,74 @@ test("the difference line is necessary, and only zero residuals on that line giv
   }
   assert.deepEqual([...counts].sort(),[0,1,2]);
 });
+
+test("both directions of a locus hold throughout the trace, including its exact interval limits",async()=>{
+  const {distanceDrawing,middleDrawing,placement}=await loadContent("../lib/locus");
+  const {reviewCandidatesFor}=await loadContent("../lib/progress");
+  const examples=lessons.find(l=>l.slug==="locus-equations").examples;
+  const get=q=>q.steps.find(s=>s.drawing?.kind==="locus")?.drawing.task;
+  const items=questionBank.filter(get);
+  assert.equal(items.length,17);
+  assert.deepEqual(examples.map(e=>e.steps.findIndex(s=>s.drawing)+1),[3,3,4]);
+  const tasks=[...examples,...items].map(get);
+  assert.equal(new Set(tasks.map(task=>JSON.stringify(task))).size,tasks.length);
+  const contrast=new Set(),ratios=new Set();
+  for(const q of items){
+    if(q.pairedReviewOf)continue;
+    const work=t=>t.kind==="middle"?(t.exclude?"excluded":"closed"):t.ratio===1?"bisector":"ratio";
+    const peers=reviewCandidatesFor(q.id);
+    assert.ok(peers.length,q.id);
+    for(const other of peers)assert.equal(work(get(other)),work(get(q)),q.id);
+  }
+  for(const task of tasks){
+    const mid=task.kind==="middle",f=mid?middleDrawing(task):distanceDrawing(task);
+    const {ox,oy,s}=f.frame;
+    const read=([u,v])=>[(u-ox)/s,(oy-v)/s];
+    const show=p=>placement(f.frame,p);
+    if(mid)contrast.add(task.exclude??"none");
+    else ratios.add(task.ratio);
+    for(let j=0;j<=200;j++){
+      const t=j/200,sample=f.sample(t);
+      const {P}=sample,[x,y]=read(P);
+      let names,dots;
+      if(mid){
+        const {Q,active,pName,qName}=sample;
+        const {slope:m,intercept:b,lo,hi,exclude}=task;
+        assert.equal(active,!exclude||j>0);
+        close(y,m*x+b/2);
+        closePoint(read(Q),[2*x,2*y]);
+        closePoint(midpoint(f.O,Q),P);
+        if(j===0||j===200)close(2*x,(j===0)!==(exclude==="right")?lo:hi);
+        if(active){
+          assert.ok(2*x>=lo-1e-9&&2*x<=hi+1e-9);
+          if(exclude==="right")assert.ok(2*x<hi);
+          if(exclude==="left")assert.ok(2*x>lo);
+        }
+        names=[f.origin,pName,qName];
+        dots=[f.O,...f.domain,...f.image,P,Q];
+      }else{
+        const {A,B,C,R,barScale}=f;
+        const {ratio:k,axis,a,b}=task;
+        closePoint(read(A),axis==="x"?[a,0]:[0,a]);
+        closePoint(read(B),axis==="x"?[b,0]:[0,b]);
+        close(dist(P,A),k*dist(P,B));
+        close(sample.pa,barScale*dist(P,A));
+        close(sample.pb,barScale*dist(P,B));
+        assert.ok(0<sample.pb&&sample.pa<=225+1e-9);
+        if(k>1){
+          close(dist(P,C),R);
+          if(!j)closePoint(P,f.sample(1).P);
+        }else close(axis==="x"?x:y,(a+b)/2);
+        names=[show(f.first),show(f.second),show(sample.label)];
+        dots=[A,B,P];
+      }
+      names.push([327,oy],[ox,13]);
+      for(const [i,[u,v]] of names.entries()){
+        for(const [x,y] of names.slice(i+1))assert.ok(Math.abs(u-x)>20||Math.abs(v-y)>21);
+        for(const [x,y] of dots)assert.ok(Math.hypot(Math.max(0,Math.abs(u-x)-8),Math.max(0,Math.abs(v-y)-10))>6);
+      }
+    }
+  }
+  assert.deepEqual([...contrast].sort(),["left","none","right"]);
+  assert.deepEqual([...ratios].sort(),[1,2,3]);
+});

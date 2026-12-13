@@ -56,17 +56,6 @@ const figures:Record<string,Diagram[]>={
   {title:"右辺は半径の二乗",description:"$(x+1)^2+y^2=4$ なので、半径は $2$ です。",xRange:[-4,2],yRange:[-3,3],
    circles:[{x:-1,y:0,r:2,label:"中心 $(-1,0)$、半径 $2$"}],points:[{x:-1,y:0,label:"中心 $(-1,0)$"}]}
  ],
- "locus-equations":[
-  {title:"等距離の点はどこに並ぶ？",description:"直線上のどの高さの点でも、左右の定点までの距離が等しくなります。",xRange:[-5,1],yRange:[-3,3],
-   segments:[{from:[-2,-3],to:[-2,3],width:3,label:"軌跡 $x=-2$"},{from:[-4,0],to:[-2,2],dashed:true},{from:[0,0],to:[-2,2],dashed:true}],
-   points:[{x:-4,y:0,label:"$A(-4,0)$"},{x:0,y:0,label:"$B(0,0)$"},{x:-2,y:2,label:"例えば $P(-2,2)$ では $PA=PB$"}]},
-  {title:"元の線分と中点の線分",description:"中点では二つの座標がどちらも半分になります。太い線分が中点の軌跡です。",xRange:[-2,2],yRange:[-3,3],
-   curves:[{label:"元の動点 $Q$：$y=2x$、$-1\\le x\\le1$",value:x=>2*x,from:-1,to:1,color:blue}],
-   segments:[{from:[-.5,-1],to:[.5,1],width:5,color:"#087c70",label:"中点 $P$：$y=2x$、$-\\tfrac12\\le x\\le\\tfrac12$"}],
-   points:[{x:-.5,y:-1,label:"中点の軌跡の左端 $(-\\tfrac12,-1)$"},{x:.5,y:1,label:"右端 $(\\tfrac12,1)$"}]},
-  {title:"距離の比から円へ",description:"条件から得た円の中心は $(4,0)$、半径は $2$ です。円上の点が元の距離の条件を満たすことも、式で確かめます。",xRange:[-1,7],yRange:[-3,3],
-   circles:[{x:4,y:0,r:2,label:"軌跡 $(x-4)^2+y^2=4$"}],points:[{x:0,y:0,label:"$A(0,0)$"},{x:3,y:0,label:"$B(3,0)$"},{x:2,y:0,label:"例えば $(2,0)$：$PA=2$、$PB=1$"},{x:6,y:0,label:"例えば $(6,0)$：$PA=6$、$PB=3$"}]}
- ],
  "chapter-three-check":[
   {title:"直径から円、円から交点へ",description:"中心は直径の中点です。直線 $y=0$ との共有点は、直径の両端と一致します。",xRange:[-2,4],yRange:[-3,3],
    circles:[{x:1,y:0,r:2,label:"$(x-1)^2+y^2=4$"}],curves:[{label:"$y=0$",value:()=>0,color:blue}],points:[{x:-1,y:0,label:"$A(-1,0)$"},{x:1,y:0,label:"中心 $(1,0)$"},{x:3,y:0,label:"$B(3,0)$"}]},

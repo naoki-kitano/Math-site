@@ -485,6 +485,8 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .area-picture svg{max-height:min(40svh,250px)}
 }
 
-:is(.cancel-picture,.distance-picture,.section-picture,.direction-picture,.foot-picture,.circle-picture,.crossing-picture,.contact-picture,.pivot-picture,.pair-picture,.chord-picture) .moving-label{font-size:20px}
+:is(.cancel-picture,.distance-picture,.section-picture,.direction-picture,.foot-picture,.circle-picture,.crossing-picture,.contact-picture,.pivot-picture,.pair-picture,.chord-picture,.locus-picture) .moving-label{font-size:20px}
+.locus-picture .moving-label .formula{color:inherit}
+.locus-name .moving-label{text-shadow:-1px -1px 0 white,1px -1px 0 white,1px 1px 0 white,-1px 1px 0 white}
 .moving-label.slope-result{height:100%;display:grid;place-items:center}
 .moving-label.slope-result :is(.formula,.katex-display){margin:0;padding:0}

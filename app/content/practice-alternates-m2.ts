@@ -1,3 +1,4 @@
+import {locusReview} from "./locus-exercises";
 import {chordReview} from "./chord-exercises";
 import {pairReview} from "./two-circle-exercises";
 import {pivotReview} from "./pivot-exercises";
@@ -641,13 +642,9 @@ export const practiceAlternatesM2 = {
     answer: m`$0$。共通点では $F=0$ と $G=0$ が同時に成り立ちます。`,
   },
   // 軌跡
-  "locus-equations-guided-distance-ratio-locus-1-v1": {
-    kind: "paper", prompt: m`点 $A(0,0),B(3,0)$ に対し、$PA=2PB$ を満たす点 $P(x,y)$ の軌跡を求め、逆も確認しなさい。二乗から平方完成までの途中式も書きなさい。`,
-    hint: m`距離の比を二乗すると、右辺の係数も二乗されます。`,
-    first: { title: "距離の式を二乗する", text: m`$x^2+y^2=4\{(x-3)^2+y^2\}$。展開して $3$ で割ると $x^2-8x+y^2=-12$ です。` },
-    title: "円上の点から逆にたどる", reason: m`$(x-4)^2+y^2=4$ です。この円上なら式を逆にたどって $PA^2=4PB^2$。距離は非負なので $PA=2PB$ も成り立ち、軌跡はこの円全体です。`,
-    answer: m`円 $(x-4)^2+y^2=4$。両辺が非負なので逆も成り立ちます。`,
-  },
+  "locus-equations-guided-distance-ratio-locus-1-v1": locusReview({
+    kind:"distances",axis:"x",a:-1,b:2,ratio:2,
+  }),
   // 不等式の領域
   "inequality-regions-ready-half-plane-region-1-v1": {
     kind: "paper", prompt: m`不等式 $y\le2x-1$ の表す領域の境界線の式を書き、境界を含むか答えなさい。`,

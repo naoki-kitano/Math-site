@@ -961,86 +961,78 @@
       "slug": "locus-equations",
       "title": "軌跡",
       "chapter": "図形と方程式",
-      "description": "式が成り立つ点が、元の条件を本当に満たすかまで調べます。",
-      "basicsTitle": "候補の図形の全部が本当に動けるか",
+      "description": "条件に合う点が動ける範囲を求め、逆にその範囲のどの点も作れるか確かめます。",
+      "basicsTitle": "点が動ける範囲",
       "introduction": [
-        "軌跡は、条件を満たす点の集まりです。点を $(x,y)$ として条件を式にすると、点が乗る図形の候補が分かります。",
-        "ただし式を出すだけでは、候補の図形の全点が実際に取れるとは限りません。元の動点を復元するなどして逆を示し、端点や除外点も書きます。",
-        "距離の比が与えられたら、倍率も含めて二乗します。例えば $PA=2PB$ は $PA^2=4PB^2$。式を整理して平方完成すると、円になることがあります。"
+        "ある条件を満たす点をすべて集めた図形が、軌跡です。",
+        "点が線分を動くときは、方程式に加えて範囲と両端を含むかも調べます。"
       ],
-      "rule": "条件から式を導く → 図形と範囲を読む → その範囲の任意の点が元の条件を満たすことを確かめる、の順に書きます。距離を二乗したら、逆向きでは距離の非負性を使います。",
+      "rule": "条件から図形を求めたら、逆にその図形のどの点も条件を満たすか確かめます。距離の等式を二乗したときは、元の両辺が負にならないことを使います。",
       "examples": [
         {
-          "title": "等距離の条件を式にする",
-          "prompt": "点 $P(x,y)$ が二点 $A(-4,0),B(0,0)$ から等距離にあるとき、$P$ の軌跡を求め、逆にその図形上の全点が条件を満たすことも示しなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "距離は非負なので、等距離の条件を二乗した距離の等式に直します。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$(x+4)^2+y^2=x^2+y^2$ を整理すると $8(x+2)=0$、したがって $x=-2$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "軌跡は直線 $x=-2$ 全体です。 逆に $P=(-2,y)$ では両距離の二乗が $4+y^2$ で等しく、距離も等しいです。$y$ は全実数を動けるので直線全体です。"
-            }
-          ]
+          "title": "等距離の点を集める",
+          "locus": {
+            "kind": "distances",
+            "axis": "x",
+            "a": -4,
+            "b": 0,
+            "ratio": 1
+          }
         },
         {
-          "title": "中点の動く範囲を確かめる",
-          "prompt": "点 $Q$ が線分 $y=2x,\\ -1\\le x\\le1$ 上を動きます。原点 $O$ と $Q$ の中点 $P$ の軌跡を求め、逆向きと端点も確認しなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$Q=(t,2t),\\ -1\\le t\\le1$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$-0.5\\le x\\le0.5$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "軌跡は線分 $y=2x$、$-\\tfrac12\\le x\\le\\tfrac12$（両端を含む）です。 逆にこの範囲の $P=(x,2x)$ に対し $t=2x$ とすれば $-1\\le t\\le1$。$Q=(2x,4x)$ は指定線分上で、$P$ はその原点との中点です。両端も実現します。"
-            }
-          ]
+          "title": "中点と両端",
+          "locus": {
+            "kind": "middle",
+            "slope": 1,
+            "intercept": 6,
+            "lo": -3,
+            "hi": 1,
+            "exclude": "left"
+          }
         },
         {
-          "title": "距離の比から円を求める",
-          "prompt": "点 $P(x,y)$ が $A(0,0),B(3,0)$ に対して $PA=2PB$ を満たすときの軌跡を求め、逆も確認しなさい。",
-          "steps": [
-            {
-              "title": "距離の条件を二乗する",
-              "text": "距離は非負なので、二乗した等式へ直せます。倍率も二乗して $x^2+y^2=4\\{(x-3)^2+y^2\\}$。"
-            },
-            {
-              "title": "整理して図形を読む",
-              "text": "展開して $x^2+y^2=4x^2-24x+36+4y^2$。整理すると $x^2-8x+y^2+12=0$、平方完成して $(x-4)^2+y^2=4$。中心 $(4,0)$、半径 $2$ の円が候補です。"
-            },
-            {
-              "title": "円全体が条件を満たすか確認する",
-              "text": "逆にこの円上の任意の点では式変形を戻して $PA^2=4PB^2$ が成立します。両距離は非負なので $PA=2PB$。したがって円全体が軌跡で、除く点はありません。"
-            }
-          ]
+          "title": "距離が二倍の点を集める",
+          "locus": {
+            "kind": "distances",
+            "axis": "x",
+            "a": 0,
+            "b": 3,
+            "ratio": 2
+          }
         }
       ],
       "supplements": [
         {
           "id": "reverse-distance",
           "title": "二乗した距離から戻す",
-          "text": "距離は非負なので $PA^2=PB^2$ なら $PA=PB$。一般の実数にはそのまま使えません。",
+          "text": "距離の等式を二乗するなら、倍率も二乗します。逆に戻すときは、両辺が負にならないので符号が決まります。",
           "tex": "PA^2=4PB^2\\Rightarrow PA=2PB",
-          "check": "距離の等式 $PA=3PB$ を二乗すると？",
-          "answer": "右辺の $3$ も二乗します。$PA^2=(3PB)^2=9PB^2$。"
+          "check": "距離で $PA^2=16PB^2$ が成り立ちます。元の距離ではどんな関係ですか。",
+          "answer": "$PA=4PB$。距離なので、両辺の非負の平方根を取れば戻せます。"
         },
         {
           "id": "parameter-range",
           "title": "文字の範囲を移す",
-          "text": "$0\\le t\\le2$ で $x=\\frac{t}{2}$ なら $0\\le x\\le1$ です。",
+          "text": "$Q=(t,2t+6)$ と原点の中点は $P=(\\frac t2,t+3)$。範囲の両端も半分にします。",
           "tex": "t=2x",
           "check": "$x=\\frac{t}{2}$、$0\\le t\\le2$ です。$0\\le x\\le1$ のどの $x$ も作れることを示しなさい。",
           "answer": "$t=2x$ と置けば $0\\le t\\le2$。端点も対応します。"
+        },
+        {
+          "id": "equal-lengths",
+          "title": "等距離を式にする",
+          "text": "同じ長さなら二乗も等しくなります。逆に二乗が等しければ、距離は負にならないので元の長さも同じです。",
+          "tex": "PA=PB\\ \\Longleftrightarrow\\ PA^2=PB^2",
+          "check": "点 $A(0,1),B(0,5)$ と $P(x,y)$ について、$PA=PB$ を二乗の等式で表しなさい。",
+          "answer": "$x^2+(y-1)^2=x^2+(y-5)^2$。横の差の二乗は共通です。"
+        },
+        {
+          "id": "open-end",
+          "title": "端の点を作れるか",
+          "text": "横座標を半分にするとき、元の点が取れない端は、中点も取れません。",
+          "tex": "2<t\\leqq 4\\ \\Longleftrightarrow\\ 1<\\frac t2\\leqq2",
+          "check": "$x=\\frac t2$、$-4\\leqq t<2$ です。$x$ の範囲と、含まない端を答えなさい。",
+          "answer": "$-2\\leqq x<1$。$x=1$ に必要な $t=2$ は選べません。"
         }
       ]
     },
@@ -1350,17 +1342,17 @@
           "id": "operation-equidistance-locus",
           "title": "等距離を二乗の等式へ",
           "text": "距離は非負なので、等距離を二乗して比較できます。求めた図形の全点が元の条件へ戻ることも確かめます。",
-          "tex": "(x+2)^2+y^2=(x-2)^2+y^2",
-          "check": " $(-2,0),(2,0)$ から等距離の点の軌跡は？",
-          "answer": "$8x=0$ より $x=0$。逆に $(0,y)$ の両距離の二乗は $4+y^2$ なので、縦軸全体です。"
+          "tex": "PA^2=PB^2",
+          "check": "二点 $(2,0),(6,0)$ から等距離の点の軌跡を求めなさい。",
+          "answer": "$(x-2)^2+y^2=(x-6)^2+y^2$ より $x=4$。逆にこの直線上なら両方の距離の二乗は $4+y^2$ で、等距離です。"
         },
         {
           "id": "operation-midpoint-range-locus",
           "title": "中点と範囲を同時に移す",
           "text": "元の点を文字で表し、中点では横も縦も半分にします。文字の範囲も移します。",
-          "tex": "Q=(t,2t),\\quad P=\\left(\\dfrac t2,t\\right)",
-          "check": " $Q$ が $y=2x,0\\le x\\le2$ を動くとき、原点との中点の軌跡は？",
-          "answer": "$x=\\dfrac t2$、$y=t$ なので $y=2x,0\\le x\\le1$。逆に $t=2x$ と置けば元の線分に戻り、両端も実現します。"
+          "tex": "Q=(t,t+2),\\quad P=\\left(\\dfrac t2,\\dfrac t2+1\\right)",
+          "check": "$Q$ が $y=x+2,\\ 0\\leqq x\\leqq2$ を動くとき、原点との中点の軌跡は？",
+          "answer": "$y=x+1,\\ 0\\leqq x\\leqq1$。逆に $t=2x$ と置けば $0\\leqq t\\leqq2$ なので両端も含めて対応します。"
         },
         {
           "id": "operation-half-plane-region",
@@ -4423,24 +4415,25 @@
       }
     },
     {
-      "prompt": "距離の条件 $PA=2PB$ を、距離の二乗の等式に直しなさい。またその等式から元へ戻れる理由を書きなさい。",
+      "prompt": "距離の等式 $PA=2PB$ の両辺を二乗しなさい。二乗後の式から元へ戻れる理由も書きなさい。",
       "answer": "$PA^2=4PB^2$。距離が非負なので元へ戻れます。",
       "hints": [
-        "倍率も二乗し、距離の非負性を確認します。",
-        "$(2PB)^2=4PB^2$ より $PA^2=4PB^2$。"
+        "$PA$ と $2PB$ は、それぞれ負になることがありますか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "倍率も二乗し、距離の非負性を確認します。"
+          "title": "右辺全体を二乗する",
+          "text": "積の二乗では、どちらの因数も二乗します。",
+          "tex": "(2PB)^2=2^2PB^2"
         },
         {
-          "title": "途中式を書く",
-          "text": "$(2PB)^2=4PB^2$ より $PA^2=4PB^2$。"
+          "title": "距離の二乗の等式",
+          "text": "左辺の $PA$ も二乗します。",
+          "tex": "PA^2=4PB^2"
         },
         {
-          "title": "答えと条件を確かめる",
-          "text": "逆に非負の平方根を取ると $PA=2PB$。距離がゼロでも成立します。"
+          "title": "逆も成り立つ理由",
+          "text": "距離は $0$ 以上です。両辺の非負の平方根を取れば、$PA=2PB$ に戻ります。"
         }
       ],
       "family": "distance-ratio-locus",
@@ -4448,27 +4441,24 @@
       "lesson": "locus-equations",
       "stage": "ready",
       "kind": "paper",
-      "repair": "reverse-distance"
+      "repair": "reverse-distance",
+      "answerInSteps": true
     },
     {
       "prompt": "二点 $A(-1,0),B(1,0)$ から点 $P(0,t)$ までの距離の二乗をそれぞれ求め、等距離か答えなさい。",
       "answer": "ともに $1+t^2$。すべての実数 $t$ で等距離です。",
       "hints": [
-        "二点間距離の二乗を比較します。",
-        "$PA^2=(0+1)^2+t^2=1+t^2$、$PB^2=(0-1)^2+t^2=1+t^2$。"
+        "横座標の差と縦座標の差を、それぞれ二乗します。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "二点間距離の二乗を比較します。"
+          "title": "横の差は逆符号",
+          "text": "横の差は $1$ と $-1$。二乗すると等しくなります。",
+          "tex": "\\begin{gathered}PA^2=1^2+t^2\\\\PB^2=(-1)^2+t^2\\end{gathered}"
         },
         {
-          "title": "途中式を書く",
-          "text": "$PA^2=(0+1)^2+t^2=1+t^2$、$PB^2=(0-1)^2+t^2=1+t^2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "二乗が等しく両距離は非負なので、距離も等しくなります。"
+          "title": "距離に戻す",
+          "text": "どちらの二乗も $1+t^2$ で、距離は $0$ 以上です。どの実数 $t$ でも $PA=PB$ です。"
         }
       ],
       "family": "equidistance-locus",
@@ -4476,308 +4466,150 @@
       "lesson": "locus-equations",
       "stage": "ready",
       "kind": "paper",
-      "repair": "reverse-distance"
+      "repair": "reverse-distance",
+      "answerInSteps": true
     },
     {
-      "prompt": "点 $Q$ が線分 $y=2x,\\ 2\\le x\\le4$ 上を動きます。原点 $O$ と $Q$ の中点 $P$ の軌跡を求め、逆向きと端点も確認しなさい。 途中式も書きなさい。",
-      "answer": "$y=2x,\\ 1\\le x\\le2$ の線分（両端を含む）。",
-      "hints": [
-        "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。",
-        "$Q=(t,2t),\\ 2\\le t\\le4$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$1\\le x\\le2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$Q=(t,2t),\\ 2\\le t\\le4$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$1\\le x\\le2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆にこの範囲の $P=(x,2x)$ に対し $t=2x$ とすれば $2\\le t\\le4$。$Q=(2x,4x)$ は指定線分上で、$P$ はその原点との中点です。両端も実現します。"
-        }
-      ],
       "family": "midpoint-range-locus",
       "id": "locus-equations-guided-midpoint-range-locus-1-v1",
       "lesson": "locus-equations",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "parameter-range"
+      "repair": "parameter-range",
+      "locus": {
+        "kind": "middle",
+        "slope": 2,
+        "intercept": 0,
+        "lo": 2,
+        "hi": 3
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が $A(-2,0),B(1,0)$ に対して $PA=2PB$ を満たすときの軌跡を求め、逆も確認しなさい。 距離の等式を二乗すると倍率も二乗されます。整理後は平方完成します。 この方針で途中式を書きなさい。",
-      "answer": "中心 $(2,0)$、半径 $2$ の円 $(x-2)^2+y^2=4$。",
-      "hints": [
-        "距離の式を二乗し、倍率も二乗します。",
-        "$(x+2)^2+y^2=4\\{(x-1)^2+y^2\\}$。展開して同類項をまとめ、$x$ のまま平方完成します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "距離は非負なので二乗できます。倍率 $2$ も二乗して $4$ にします。",
-          "tex": "(x+2)^2+y^2=4\\{(x-1)^2+y^2\\}"
-        },
-        {
-          "title": "",
-          "text": "展開して同類項をまとめます。",
-          "tex": "x^{2}-4x+y^{2}=0"
-        },
-        {
-          "title": "",
-          "text": "平方完成して、中心と半径を読みます。",
-          "tex": "(x-2)^2+y^2=4"
-        },
-        {
-          "title": "",
-          "text": "逆にこの円上では、式を戻すと $PA^2=4PB^2$。距離は非負なので $PA=2PB$ となり、円の全点が条件を満たします。"
-        }
-      ],
       "family": "distance-ratio-locus",
       "id": "locus-equations-guided-distance-ratio-locus-1-v1",
       "lesson": "locus-equations",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "reverse-distance"
+      "repair": "reverse-distance",
+      "locus": {
+        "kind": "distances",
+        "axis": "x",
+        "a": -2,
+        "b": 1,
+        "ratio": 2
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が二点 $A(-3,0),B(1,0)$ から等距離にあるとき、$P$ の軌跡を求め、逆にその図形上の全点が条件を満たすことも示しなさい。",
-      "answer": "直線 $x=-1$ 全体。",
-      "hints": [
-        "距離は非負なので、等距離の条件を二乗した距離の等式に直します。",
-        "$(x+3)^2+y^2=(x-1)^2+y^2$ を整理すると $8(x+1)=0$、したがって $x=-1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "距離は非負なので、等距離の条件を二乗した距離の等式に直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(x+3)^2+y^2=(x-1)^2+y^2$ を整理すると $8(x+1)=0$、したがって $x=-1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆に $P=(-1,y)$ では両距離の二乗が $4+y^2$ で等しく、距離も等しいです。$y$ は全実数を動けるので直線全体です。"
-        }
-      ],
       "family": "equidistance-locus",
       "id": "locus-equations-practice-equidistance-locus-1-v1",
       "lesson": "locus-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "reverse-distance"
+      "repair": "equal-lengths",
+      "locus": {
+        "kind": "distances",
+        "axis": "x",
+        "a": -3,
+        "b": 1,
+        "ratio": 1
+      }
     },
     {
-      "prompt": "点 $Q$ が線分 $y=2x,\\ 0\\le x\\le2$ 上を動きます。原点 $O$ と $Q$ の中点 $P$ の軌跡を求め、逆向きと端点も確認しなさい。",
-      "answer": "$y=2x,\\ 0\\le x\\le1$ の線分（両端を含む）。",
-      "hints": [
-        "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。",
-        "$Q=(t,2t),\\ 0\\le t\\le2$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$0\\le x\\le1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$Q=(t,2t),\\ 0\\le t\\le2$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$0\\le x\\le1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆にこの範囲の $P=(x,2x)$ に対し $t=2x$ とすれば $0\\le t\\le2$。$Q=(2x,4x)$ は指定線分上で、$P$ はその原点との中点です。両端も実現します。"
-        }
-      ],
       "family": "midpoint-range-locus",
       "id": "locus-equations-practice-midpoint-range-locus-1-v1",
       "lesson": "locus-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "parameter-range"
+      "repair": "parameter-range",
+      "locus": {
+        "kind": "middle",
+        "slope": 1,
+        "intercept": 4,
+        "lo": -2,
+        "hi": 1
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が $A(1,0),B(4,0)$ に対して $PA=2PB$ を満たすときの軌跡を求め、逆も確認しなさい。",
-      "answer": "中心 $(5,0)$、半径 $2$ の円 $(x-5)^2+y^2=4$。",
-      "hints": [
-        "距離の式を二乗し、倍率も二乗します。",
-        "$(x-1)^2+y^2=4\\{(x-4)^2+y^2\\}$。展開して同類項をまとめ、$x$ のまま平方完成します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "距離は非負なので二乗できます。倍率 $2$ も二乗して $4$ にします。",
-          "tex": "(x-1)^2+y^2=4\\{(x-4)^2+y^2\\}"
-        },
-        {
-          "title": "",
-          "text": "展開して同類項をまとめます。",
-          "tex": "x^{2}-10x+y^{2}+21=0"
-        },
-        {
-          "title": "",
-          "text": "平方完成して、中心と半径を読みます。",
-          "tex": "(x-5)^2+y^2=4"
-        },
-        {
-          "title": "",
-          "text": "逆にこの円上では、式を戻すと $PA^2=4PB^2$。距離は非負なので $PA=2PB$ となり、円の全点が条件を満たします。"
-        }
-      ],
       "family": "distance-ratio-locus",
       "id": "locus-equations-practice-distance-ratio-locus-1-v1",
       "lesson": "locus-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "reverse-distance"
+      "repair": "reverse-distance",
+      "locus": {
+        "kind": "distances",
+        "axis": "x",
+        "a": 1,
+        "b": 4,
+        "ratio": 2
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が二点 $A(0,0),B(4,0)$ から等距離にあるとき、$P$ の軌跡を求め、逆にその図形上の全点が条件を満たすことも示しなさい。",
-      "answer": "直線 $x=2$ 全体。",
-      "hints": [
-        "距離は非負なので、等距離の条件を二乗した距離の等式に直します。",
-        "$x^2+y^2=(x-4)^2+y^2$ を整理すると $8(x-2)=0$、したがって $x=2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "距離は非負なので、等距離の条件を二乗した距離の等式に直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+y^2=(x-4)^2+y^2$ を整理すると $8(x-2)=0$、したがって $x=2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆に $P=(2,y)$ では両距離の二乗が $4+y^2$ で等しく、距離も等しいです。$y$ は全実数を動けるので直線全体です。"
-        }
-      ],
       "family": "equidistance-locus",
       "id": "locus-equations-practice-equidistance-locus-2-v1",
       "lesson": "locus-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "reverse-distance"
+      "repair": "equal-lengths",
+      "locus": {
+        "kind": "distances",
+        "axis": "y",
+        "a": 0,
+        "b": 4,
+        "ratio": 1
+      }
     },
     {
-      "prompt": "点 $Q$ が線分 $y=2x,\\ -2\\le x\\le0$ 上を動きます。原点 $O$ と $Q$ の中点 $P$ の軌跡を求め、逆向きと端点も確認しなさい。",
-      "answer": "$y=2x,\\ -1\\le x\\le0$ の線分（両端を含む）。",
-      "hints": [
-        "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。",
-        "$Q=(t,2t),\\ -2\\le t\\le0$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$-1\\le x\\le0$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$Q=(t,2t),\\ -2\\le t\\le0$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$-1\\le x\\le0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆にこの範囲の $P=(x,2x)$ に対し $t=2x$ とすれば $-2\\le t\\le0$。$Q=(2x,4x)$ は指定線分上で、$P$ はその原点との中点です。両端も実現します。"
-        }
-      ],
       "family": "midpoint-range-locus",
       "id": "locus-equations-practice-midpoint-range-locus-2-v1",
       "lesson": "locus-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "parameter-range"
+      "repair": "open-end",
+      "locus": {
+        "kind": "middle",
+        "slope": -1,
+        "intercept": 6,
+        "lo": -1,
+        "hi": 2,
+        "exclude": "left"
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が $A(-1,0),B(2,0)$ に対して $PA=2PB$ を満たすときの軌跡を求め、逆も確認しなさい。",
-      "answer": "中心 $(3,0)$、半径 $2$ の円 $(x-3)^2+y^2=4$。",
-      "hints": [
-        "距離の式を二乗し、倍率も二乗します。",
-        "$(x+1)^2+y^2=4\\{(x-2)^2+y^2\\}$。展開して同類項をまとめ、$x$ のまま平方完成します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "距離は非負なので二乗できます。倍率 $2$ も二乗して $4$ にします。",
-          "tex": "(x+1)^2+y^2=4\\{(x-2)^2+y^2\\}"
-        },
-        {
-          "title": "",
-          "text": "展開して同類項をまとめます。",
-          "tex": "x^{2}-6x+y^{2}+5=0"
-        },
-        {
-          "title": "",
-          "text": "平方完成して、中心と半径を読みます。",
-          "tex": "(x-3)^2+y^2=4"
-        },
-        {
-          "title": "",
-          "text": "逆にこの円上では、式を戻すと $PA^2=4PB^2$。距離は非負なので $PA=2PB$ となり、円の全点が条件を満たします。"
-        }
-      ],
       "family": "distance-ratio-locus",
       "id": "locus-equations-practice-distance-ratio-locus-2-v1",
       "lesson": "locus-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "reverse-distance"
+      "repair": "reverse-distance",
+      "locus": {
+        "kind": "distances",
+        "axis": "x",
+        "a": -4,
+        "b": 4,
+        "ratio": 3
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が二点 $A(-2,0),B(2,0)$ から等距離にあるとき、$P$ の軌跡を求め、逆にその図形上の全点が条件を満たすことも示しなさい。",
-      "answer": "直線 $x=0$ 全体。",
-      "hints": [
-        "距離は非負なので、等距離の条件を二乗した距離の等式に直します。",
-        "$(x+2)^2+y^2=(x-2)^2+y^2$ を整理すると $8x=0$、したがって $x=0$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "距離は非負なので、等距離の条件を二乗した距離の等式に直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(x+2)^2+y^2=(x-2)^2+y^2$ を整理すると $8x=0$、したがって $x=0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆に $P=(0,y)$ では両距離の二乗が $4+y^2$ で等しく、距離も等しいです。$y$ は全実数を動けるので直線全体です。"
-        }
-      ],
       "family": "equidistance-locus",
       "id": "locus-equations-review-equidistance-locus-1-v1",
       "lesson": "locus-equations",
       "stage": "review",
-      "kind": "paper",
-      "repair": "reverse-distance"
+      "repair": "equal-lengths",
+      "locus": {
+        "kind": "distances",
+        "axis": "x",
+        "a": -2,
+        "b": 2,
+        "ratio": 1
+      }
     },
     {
-      "prompt": "点 $Q$ が線分 $y=2x,\\ 1\\le x\\le3$ 上を動きます。原点 $O$ と $Q$ の中点 $P$ の軌跡を求め、逆向きと端点も確認しなさい。",
-      "answer": "$y=2x,\\ 0.5\\le x\\le1.5$ の線分（両端を含む）。",
-      "hints": [
-        "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。",
-        "$Q=(t,2t),\\ 1\\le t\\le3$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$0.5\\le x\\le1.5$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$Q=(t,2t),\\ 1\\le t\\le3$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$0.5\\le x\\le1.5$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆にこの範囲の $P=(x,2x)$ に対し $t=2x$ とすれば $1\\le t\\le3$。$Q=(2x,4x)$ は指定線分上で、$P$ はその原点との中点です。両端も実現します。"
-        }
-      ],
       "family": "midpoint-range-locus",
       "id": "locus-equations-review-midpoint-range-locus-1-v1",
       "lesson": "locus-equations",
       "stage": "review",
-      "kind": "paper",
-      "repair": "parameter-range"
+      "repair": "open-end",
+      "locus": {
+        "kind": "middle",
+        "slope": 2,
+        "intercept": -8,
+        "lo": 1,
+        "hi": 3,
+        "exclude": "right"
+      }
     },
     {
       "prompt": "不等式 $y>x+1$ の境界線の式を書き、境界を含むか答えなさい。",
@@ -5985,186 +5817,88 @@
       }
     },
     {
-      "prompt": "点 $P(x,y)$ が $A(2,0),B(5,0)$ に対して $PA=2PB$ を満たすときの軌跡を求め、逆も確認しなさい。",
-      "answer": "中心 $(6,0)$、半径 $2$ の円 $(x-6)^2+y^2=4$。",
-      "hints": [
-        "距離の式を二乗し、倍率も二乗します。",
-        "$(x-2)^2+y^2=4\\{(x-5)^2+y^2\\}$。展開して同類項をまとめ、$x$ のまま平方完成します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "距離は非負なので二乗できます。倍率 $2$ も二乗して $4$ にします。",
-          "tex": "(x-2)^2+y^2=4\\{(x-5)^2+y^2\\}"
-        },
-        {
-          "title": "",
-          "text": "展開して同類項をまとめます。",
-          "tex": "x^{2}-12x+y^{2}+32=0"
-        },
-        {
-          "title": "",
-          "text": "平方完成して、中心と半径を読みます。",
-          "tex": "(x-6)^2+y^2=4"
-        },
-        {
-          "title": "",
-          "text": "逆にこの円上では、式を戻すと $PA^2=4PB^2$。距離は非負なので $PA=2PB$ となり、円の全点が条件を満たします。"
-        }
-      ],
       "family": "distance-ratio-locus",
       "id": "chapter-three-check-practice-distance-ratio-locus-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-distance-ratio-locus"
+      "repair": "operation-distance-ratio-locus",
+      "locus": {
+        "kind": "distances",
+        "axis": "y",
+        "a": -3,
+        "b": 0,
+        "ratio": 2
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が $A(0,0),B(3,0)$ に対して $PA=2PB$ を満たすときの軌跡を求め、逆も確認しなさい。",
-      "answer": "中心 $(4,0)$、半径 $2$ の円 $(x-4)^2+y^2=4$。",
-      "hints": [
-        "距離の式を二乗し、倍率も二乗します。",
-        "$x^2+y^2=4\\{(x-3)^2+y^2\\}$。展開して同類項をまとめ、$x$ のまま平方完成します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "距離は非負なので二乗できます。倍率 $2$ も二乗して $4$ にします。",
-          "tex": "x^2+y^2=4\\{(x-3)^2+y^2\\}"
-        },
-        {
-          "title": "",
-          "text": "展開して同類項をまとめます。",
-          "tex": "x^{2}-8x+y^{2}+12=0"
-        },
-        {
-          "title": "",
-          "text": "平方完成して、中心と半径を読みます。",
-          "tex": "(x-4)^2+y^2=4"
-        },
-        {
-          "title": "",
-          "text": "逆にこの円上では、式を戻すと $PA^2=4PB^2$。距離は非負なので $PA=2PB$ となり、円の全点が条件を満たします。"
-        }
-      ],
       "family": "distance-ratio-locus",
       "id": "chapter-three-check-review-distance-ratio-locus-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-distance-ratio-locus"
+      "repair": "operation-distance-ratio-locus",
+      "locus": {
+        "kind": "distances",
+        "axis": "x",
+        "a": 4,
+        "b": -4,
+        "ratio": 3
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が二点 $A(-4,0),B(0,0)$ から等距離にあるとき、$P$ の軌跡を求め、逆にその図形上の全点が条件を満たすことも示しなさい。",
-      "answer": "直線 $x=-2$ 全体。",
-      "hints": [
-        "距離は非負なので、等距離の条件を二乗した距離の等式に直します。",
-        "$(x+4)^2+y^2=x^2+y^2$ を整理すると $8(x+2)=0$、したがって $x=-2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "距離は非負なので、等距離の条件を二乗した距離の等式に直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(x+4)^2+y^2=x^2+y^2$ を整理すると $8(x+2)=0$、したがって $x=-2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆に $P=(-2,y)$ では両距離の二乗が $4+y^2$ で等しく、距離も等しいです。$y$ は全実数を動けるので直線全体です。"
-        }
-      ],
       "family": "equidistance-locus",
       "id": "chapter-three-check-practice-equidistance-locus-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-equidistance-locus"
+      "repair": "operation-equidistance-locus",
+      "locus": {
+        "kind": "distances",
+        "axis": "y",
+        "a": -4,
+        "b": 2,
+        "ratio": 1
+      }
     },
     {
-      "prompt": "点 $P(x,y)$ が二点 $A(-1,0),B(3,0)$ から等距離にあるとき、$P$ の軌跡を求め、逆にその図形上の全点が条件を満たすことも示しなさい。",
-      "answer": "直線 $x=1$ 全体。",
-      "hints": [
-        "距離は非負なので、等距離の条件を二乗した距離の等式に直します。",
-        "$(x+1)^2+y^2=(x-3)^2+y^2$ を整理すると $8(x-1)=0$、したがって $x=1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "距離は非負なので、等距離の条件を二乗した距離の等式に直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(x+1)^2+y^2=(x-3)^2+y^2$ を整理すると $8(x-1)=0$、したがって $x=1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆に $P=(1,y)$ では両距離の二乗が $4+y^2$ で等しく、距離も等しいです。$y$ は全実数を動けるので直線全体です。"
-        }
-      ],
       "family": "equidistance-locus",
       "id": "chapter-three-check-review-equidistance-locus-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-equidistance-locus"
+      "repair": "operation-equidistance-locus",
+      "locus": {
+        "kind": "distances",
+        "axis": "x",
+        "a": -1,
+        "b": 3,
+        "ratio": 1
+      }
     },
     {
-      "prompt": "点 $Q$ が線分 $y=2x,\\ -1\\le x\\le1$ 上を動きます。原点 $O$ と $Q$ の中点 $P$ の軌跡を求め、逆向きと端点も確認しなさい。",
-      "answer": "$y=2x,\\ -0.5\\le x\\le0.5$ の線分（両端を含む）。",
-      "hints": [
-        "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。",
-        "$Q=(t,2t),\\ -1\\le t\\le1$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$-0.5\\le x\\le0.5$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$Q=(t,2t),\\ -1\\le t\\le1$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$-0.5\\le x\\le0.5$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆にこの範囲の $P=(x,2x)$ に対し $t=2x$ とすれば $-1\\le t\\le1$。$Q=(2x,4x)$ は指定線分上で、$P$ はその原点との中点です。両端も実現します。"
-        }
-      ],
       "family": "midpoint-range-locus",
       "id": "chapter-three-check-practice-midpoint-range-locus-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-midpoint-range-locus"
+      "repair": "operation-midpoint-range-locus",
+      "locus": {
+        "kind": "middle",
+        "slope": -2,
+        "intercept": 8,
+        "lo": 1,
+        "hi": 3
+      }
     },
     {
-      "prompt": "点 $Q$ が線分 $y=2x,\\ 2\\le x\\le4$ 上を動きます。原点 $O$ と $Q$ の中点 $P$ の軌跡を求め、逆向きと端点も確認しなさい。",
-      "answer": "$y=2x,\\ 1\\le x\\le2$ の線分（両端を含む）。",
-      "hints": [
-        "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。",
-        "$Q=(t,2t),\\ 2\\le t\\le4$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$1\\le x\\le2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "動く点を文字で表し、中点の座標から文字を消します。文字の範囲も同時に移します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$Q=(t,2t),\\ 2\\le t\\le4$ と置くと $P=(\\frac{t}{2},t)$。$x=\\frac{t}{2},y=t$ より $y=2x$、$1\\le x\\le2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "逆にこの範囲の $P=(x,2x)$ に対し $t=2x$ とすれば $2\\le t\\le4$。$Q=(2x,4x)$ は指定線分上で、$P$ はその原点との中点です。両端も実現します。"
-        }
-      ],
       "family": "midpoint-range-locus",
       "id": "chapter-three-check-review-midpoint-range-locus-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-midpoint-range-locus"
+      "repair": "operation-midpoint-range-locus",
+      "locus": {
+        "kind": "middle",
+        "slope": 1,
+        "intercept": -6,
+        "lo": -1,
+        "hi": 3
+      }
     },
     {
       "prompt": "不等式 $y\\ge x+3$ の表す領域を図示し、境界を含むか答えなさい。",

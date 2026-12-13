@@ -485,9 +485,18 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     ],
     "二乗の係数をそろえて共通弦を求める": ["circle-common-chord-practice-circle-common-chord-5-v1"],
   },
+  // 軌跡 / midpoint-range-locus
+  {
+    "両端を含む範囲と逆を示す": [
+      "locus-equations-guided-midpoint-range-locus-1-v1", "locus-equations-practice-midpoint-range-locus-1-v1",
+    ],
+    "片方の端を除く範囲と逆を示す": [
+      "locus-equations-practice-midpoint-range-locus-2-v1", "locus-equations-review-midpoint-range-locus-1-v1",
+    ],
+  },
   // 軌跡 / distance-ratio-locus
   {
-    "指定された方針で等距離の条件を式にする": ["locus-equations-guided-distance-ratio-locus-1-v1"],
+    "指定された方針で距離の比を式にする": ["locus-equations-guided-distance-ratio-locus-1-v1"],
     "軌跡を求めて逆も確認する": [
       "locus-equations-practice-distance-ratio-locus-1-v1", "locus-equations-practice-distance-ratio-locus-2-v1",
     ],

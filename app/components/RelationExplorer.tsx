@@ -61,7 +61,7 @@ function FactorSigns({onCompletionChange,onContinue,onBack,onProgressChange}:Flo
 }
 function MidpointLocus({onCompletionChange,onContinue,onBack,onProgressChange}:Flow){
  const [t,setT]=useState(1),[stage,setStage]=useState(0),id=useId(),{p,q}=midpointOnSegment(t);
- const panel=useRef<HTMLElement>(null),show=stage>0;
+ const panel=useRef<HTMLElement>(null),show=stage>0,reverse=stage===2;
  useStepAlignment(panel,stage,true,true);
  const go=(n:number)=>{setStage(n);onProgressChange?.(n/2);onCompletionChange?.(n===2);};
  const X=(v:number)=>240+68*v,Y=(v:number)=>209-68*v;
@@ -80,15 +80,15 @@ function MidpointLocus({onCompletionChange,onContinue,onBack,onProgressChange}:F
   </g>;
  };
  return <section ref={panel} className="panel relation-explorer" data-relation="locus" data-stage={stage}>
-  <h3>{["中点はどこを動くか","両端を含めて範囲を求める","線分のどの点も中点になるか"][stage]}</h3>
+  <h3>{["中点の軌跡","両端を含めて範囲を求める","線分のどの点も中点になるか"][stage]}</h3>
   <div data-step-content="">
-  {stage===0?<><p><MathText text={m`$Q$ は $y=2x$ 上を $-1\le x\le 1$ で動きます。原点 $O$ との中点 $P$ は、両座標が $Q$ の半分です。`}/></p>
+  {stage===0?<><p><MathText text={m`条件に合う点の集まりが軌跡です。$Q$ は $y=2x$ 上を $-1\le x\le 1$ で動き、$P$ は原点 $O$ と $Q$ の中点です。`}/></p>
    <Formula tex={m`Q=(t,2t)\ \longrightarrow\ P=\left(\frac t2,t\right)`} display/></>
    :stage===1?<><p><MathText text={m`$P=(\frac t2,t)$ では $y=2x$。$-1\le t\le1$ から、横座標の範囲も半分になります。`}/></p>
     <Formula tex={m`y=2x,\quad-\frac12\le x\le\frac12`} display/></>
-   :<><p><MathText text={m`逆に、濃い線分上の $P=(x,2x)$ を選びます。座標を倍にして $Q$ を作ると、`}/></p>
+   :<><p><MathText text={m`濃い線分上のどの $P=(x,2x)$ も、座標を倍にすれば元の線分上の $Q$ に戻ります。`}/></p>
     <Formula tex={m`Q=(2x,4x),\quad -1\le 2x\le 1`} display/></>}
-  <svg viewBox="0 0 480 415" role="img" aria-label="灰色の線分をQが動くと、原点との中点Pは長さが半分の線分上を動く">
+  <svg viewBox="0 0 480 415" role="img" aria-label={reverse?"濃い線分上のPから、座標を倍にしたQを元の線分上に作る":"灰色の線分をQが動くと、原点との中点Pは長さが半分の線分上を動く"}>
    <path d="M95 209H392 M240 35V382" fill="none" stroke="#8195a9"/>
    <line x1={X(-1)} y1={Y(-2)} x2={X(1)} y2={Y(2)} stroke="#bbc7d1" strokeWidth="4"/>
    {[-1,1].map(v=><g key={v}>
@@ -110,10 +110,12 @@ function MidpointLocus({onCompletionChange,onContinue,onBack,onProgressChange}:F
    {t===0?<Label x={X(0)+102} y={Y(0)-34} tex="P=Q=O" width={155}/>:<Label x={X(0)-24} y={Y(0)-24} tex="O" width={30}/>}
    <Label x={398} y={230} tex="x" width={30}/><Label x={263} y={35} tex="y" width={30}/>
   </svg>
-  {stage<2?<div className="relation-input">
-    <label htmlFor={id}><MathText text={`$t=${num(t)}$`}/></label>
-    <input id={id} className="relation-slider" aria-label="点Qの位置" type="range" min="-1" max="1" step=".05" value={t} onChange={e=>setT(Number(e.target.value))}/>
-   </div>:<p><MathText text={m`$Q$ は元の線分上にあります。両端も含め、どの $P$ も $OQ$ の中点にできます。`}/></p>}
+  <div className="relation-input">
+    <label htmlFor={id}><MathText text={reverse?`$x=${num(t/2)}$`:`$t=${num(t)}$`}/></label>
+    <input id={id} className="relation-slider" aria-label={reverse?"中点Pの横座標":"点Qの横座標"} type="range"
+      min={reverse?-.5:-1} max={reverse ? .5 : 1} step={reverse ? .025 : .05} value={reverse?t/2:t}
+      onChange={e=>setT(Number(e.target.value)*(reverse?2:1))}/>
+   </div>
   </div>
   <LearningStepControls onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<2?()=>go(stage+1):onContinue}/>
  </section>;

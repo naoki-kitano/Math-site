@@ -60,7 +60,7 @@ try{
    for(let stage=0;stage<stages;stage++){
     assert.equal(await panel.getAttribute('data-stage'),String(stage),slug);
     await check('step-'+stage);
-    if((slug==='m1-quadratic-inequality'&&stage===2)||(slug==='locus-equations'&&stage<2)){
+    if((slug==='m1-quadratic-inequality'&&stage===2)||slug==='locus-equations'){
      const sign=slug==='m1-quadratic-inequality';
      if(sign){
       await panel.locator('summary').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -71,14 +71,20 @@ try{
      await slider.waitFor();
      const points=sign?[-2,-1.2,-1,0,1.8,2,3]:[-1,-.5,-.05,0,.05,.5,.65,1];
      for(const t of points){
-      await slider.fill(String(t));
+      const input=sign||stage<2?t:t/2;
+      await slider.fill(String(input));
       await slider.dispatchEvent('input');
       await settle();
-      assert.equal(Number(await slider.inputValue()),t);
+      assert.equal(Number(await slider.inputValue()),input);
       const svg=panel.locator('svg[role="img"]');
       const pt=await svg.locator(':scope > circle').last().evaluate(c=>[c.cx.baseVal.value,c.cy.baseVal.value]);
       const expected=sign?[64+(t+2)*68,207-(t+1)*(t-2)*31]:[240+34*t,209-68*t];
       assert.ok(pt.every((n,i)=>Math.abs(n-expected[i])<.01),slug+' '+t);
+      if(!sign){
+       const q=await svg.locator(':scope > circle').first().evaluate(c=>[c.cx.baseVal.value,c.cy.baseVal.value]);
+       assert.ok(q.every((n,i)=>Math.abs(n-[240+68*t,209-136*t][i])<.01));
+       if(stage===2)assert.equal(await slider.getAttribute("aria-label"),"中点Pの横座標");
+      }
       if(!sign&&t===0)assert.equal(await svg.locator('[data-tex="P=Q=O"]').count(),1);
       await check(stage+'-value-'+t,!sign||t===-1||t===0);
      }
