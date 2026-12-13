@@ -611,3 +611,62 @@ test('a signed displacement and its distance have the same endpoints and units',
   assert.equal(guided.size,2);
   assert.throws(()=>displacement({a:[1,2],b:[1,2]}));
 });
+
+test('an internal point uses the sum and an external point uses the difference, including the far side of A',async()=>{
+  const {sectionPlan,sectionFrame}=await loadContent("../lib/segment-division");
+  const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+  const {fraction}=await loadContent("../lib/exact-tex");
+  const items=questionBank.filter(q=>q.steps[0].drawing?.kind==="section");
+  assert.equal(items.length,20);
+  assert.equal(items.filter(q=>q.pairedReviewOf).length,4);
+  const patterns=new Set();
+  for(const q of items){
+    const task=q.steps[0].drawing.task;
+    const {a,b,m,n,external}=task;
+    const line=typeof a==="number";
+    const values=q.prompt.match(/-?\d+/g).map(Number);
+    assert.deepEqual(values,[a,b,m,n].flat(),q.id);
+    assert.equal(external,q.prompt.includes('外分'));
+    assert.deepEqual(diagnosticChecksFor(q).map(p=>p.id),line?[]:[
+      external?'ratio-difference':'divide-ratio','coordinate-change'
+    ]);
+    // Independent check using weighted endpoints, including a negative denominator.
+    const w=external?-n:n;
+    const part=(a,b)=>fraction(a*w+b*m,w+m);
+    if(line){
+      assert.ok(q.answer.endsWith("$"+part(a,b)+"$。"));
+      if(external)assert.ok(q.answer.includes(m>n?"$B$ の先":"$A$ の外側"));
+    }else{
+      const point="P=("+part(a[0],b[0])+","+part(a[1],b[1])+")";
+      const middle=midpoint(a,b).map(x=>fraction(2*x,2)).join(",");
+      assert.equal(q.answer,"$"+point+(external?"":",\\quad M=("+middle+")")+"$。",q.id);
+      assert.ok(q.steps.at(-1).tex.replaceAll('&','').includes(point),q.id);
+    }
+    assert.ok(q.answerInSteps);
+    const {ab,p,order}=sectionPlan(task);
+    assert.equal(Math.abs(p),m);
+    assert.equal(Math.abs(p-ab),n);
+    assert.equal(order,external?m<n?"PAB":"ABP":"APB");
+    assert.equal(ab,Math.abs(m+w));
+    patterns.add([line,order].join());
+    for(let i=0;i<=128;i++){
+      const {bands,points,unit}=sectionFrame(task,i/128);
+      const {A,P,B}=points;
+      close(B-A,ab*unit);
+      close(P-A,p*unit);
+      const lengths=[m,n,ab];
+      for(const [k,{key,start,end,tip,ticks}] of bands.entries()){
+        close(start,points[key[0]]);close(end,points[key[1]]);
+        close(tip,Math.max(Math.min(start,end),Math.min(tip,Math.max(start,end))));
+        if(i===0)close(tip,start);
+        if(i===128)close(tip,end);
+        if(k&&tip!==start)close(bands[k-1].tip,bands[k-1].end);
+        assert.equal(ticks.length,lengths[k]+1);
+        ticks.slice(1).forEach((x,j)=>close(Math.abs(x-ticks[j]),unit));
+      }
+    }
+  }
+  assert.equal(patterns.size,6);
+  assert.throws(()=>sectionPlan({m:2,n:2,external:true}));
+  assert.throws(()=>sectionPlan({m:0,n:2,external:false}));
+});

@@ -1,3 +1,4 @@
+import {sectionQuestion,type SectionQuestion} from "./segment-exercises";
 import {distanceQuestion,type DistanceQuestion} from "./point-distance";
 import {reduceFraction} from "./rational-reduction";
 import { chapterOneLessons, chapterOneExercises, chapterOneOrder } from "./chapter1";
@@ -19,6 +20,7 @@ export type StepDrawing = {
   /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
   workingTex?: string;
 } & (
+  | {kind:"section"; task: import("../lib/segment-division").Section}
   | {kind:"displacement"; task: import("../lib/point-gap").Endpoints}
   | {kind:"cancel"; task: import("../lib/factor-division").Cancellation}
   | {kind:"gap"; task: import("../lib/area-gap").AreaTask}
@@ -172,9 +174,13 @@ lessons.sort((a,b) => (chapterOneOrder.indexOf(a.slug)<0?99:chapterOneOrder.inde
 exercises.push(...chapterOneExercises);
 lessons.push(...chapterTwoLessons);
 exercises.push(...chapterTwoExercises);
-const chapterThree=chapterThreeData as {lessons:Lesson[];exercises:(Exercise|DistanceQuestion)[]};
+const chapterThree=chapterThreeData as {lessons:Lesson[];exercises:(Exercise|DistanceQuestion|SectionQuestion)[]};
 lessons.push(...chapterThree.lessons);
-for(const q of chapterThree.exercises)exercises.push("distance" in q?distanceQuestion(q):q);
+for(const q of chapterThree.exercises){
+  if("section" in q)exercises.push(sectionQuestion(q));
+  else if("distance" in q)exercises.push(distanceQuestion(q));
+  else exercises.push(q);
+}
 const chapterFour=chapterFourData as {lessons:Lesson[];exercises:Exercise[]};
 lessons.push(...chapterFour.lessons);
 exercises.push(...chapterFour.exercises);

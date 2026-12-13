@@ -1,3 +1,4 @@
+import {sectionReview} from "./segment-exercises";
 import {reduceFraction} from "./rational-reduction";
 import type { ReviewAlternate } from "./review-alternates";
 import {monotoneReview} from "./variation-exercises";
@@ -567,30 +568,10 @@ export const practiceAlternatesM2 = {
     answer: m`$P=(5+2t,t)$、$t$ はすべての実数。`,
   },
   // 内分点と外分点
-  "section-points-ready-internal-section-1-v1": {
-    kind: "paper", prompt: m`数直線上の $A=1,\ B=9$ を $AP:PB=1:3$ に内分する点 $P$ の座標を求めなさい。`,
-    hint: m`線分を合計で何等分するか考えます。`,
-    title: "始点から一つ分進む", reason: m`長さ $9-1=8$ を $1+3=4$ 等分すると、一つ分は $2$ です。$A$ から $B$ へ $2$ 進むので座標は $1+2=3$ です。`,
-    answer: m`$3$`,
-  },
-  "section-points-ready-external-section-1-v1": {
-    kind: "paper", prompt: m`数直線上の $A=2,\ B=6$ を $AP:PB=1:3$ に外分する点 $P$ は、どちらの端の外側にあり、座標はいくつですか。`,
-    hint: m`近い方の端を決め、二つの距離の差を線分の長さと比べます。`,
-    title: "距離の差から一つ分を求める", reason: m`$AP<PB$ なので $P$ は $A$ の外側です。$PB-AP=4$ が比の $3-1=2$ 個分なので $AP=2$。座標は $2-2=0$ です。`,
-    answer: m`$A$ の外側で、座標は $0$。`,
-  },
-  "section-points-guided-internal-section-1-v1": {
-    kind: "paper", prompt: m`$A(1,0),B(7,6)$ に対し、$AP:PB=2:1$ に内分する点 $P$ と中点 $M$ を求めなさい。$A$ から進む割合を使い、途中式も書きなさい。`,
-    hint: m`$A$ から $B$ への座標の変化を、比の合計で割ります。`,
-    title: "端から進む割合を変える", reason: m`$A$ から $B$ へは横、縦ともに $6$ 増えます。$P$ へは $\dfrac23$ だけ進み $(1+4,0+4)=(5,4)$。中点へは半分進み $M=(1+3,0+3)=(4,3)$ です。`,
-    answer: m`$P=(5,4),\ M=(4,3)$`,
-  },
-  "section-points-guided-external-section-1-v1": {
-    kind: "paper", prompt: m`$A(1,-2),B(5,2)$ を $AP:PB=3:1$ に外分する点 $P$ を求めなさい。線分のどちら側かを決め、途中式も書きなさい。`,
-    hint: m`$AB$ の長さは、比のいくつ分に当たりますか。`,
-    title: "端から延ばす割合を決める", reason: m`$AP>PB$ なので $P$ は $B$ の先です。$AB$ は比の $3-1=2$ 個分で、$PB$ はその半分。$A$ から $B$ への変化 $(4,4)$ の半分だけ先へ進み、$P=(5+2,2+2)=(7,4)$ です。`,
-    answer: m`$P=(7,4)$`,
-  },
+  "section-points-ready-internal-section-1-v1": sectionReview({a:1,b:9,m:1,n:3,external:false}),
+  "section-points-ready-external-section-1-v1": sectionReview({a:2,b:6,m:1,n:3,external:true}),
+  "section-points-guided-internal-section-1-v1": sectionReview({a:[1,0],b:[7,6],m:2,n:1,external:false},true),
+  "section-points-guided-external-section-1-v1": sectionReview({a:[1,-2],b:[5,2],m:3,n:1,external:true},true),
   // 直線の式
   "line-equations-ready-axis-parallel-line-1-v1": {
     kind: "paper", prompt: m`二点 $(-2,3),(-2,-1)$ を通る直線の式を求めなさい。`,

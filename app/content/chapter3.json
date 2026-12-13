@@ -135,8 +135,8 @@
       "description": "どの点から、線分のどの向きへ、どれだけ進むかで座標を求めます。",
       "basicsTitle": "どちらの端から何倍進むか",
       "introduction": [
-        "$AP:PB=m:n$ と書いたら、まず点の並びを描きます。内分では $A$ から全体の $\\frac{m}{m+n}$ だけ進みます。",
-        "外分では端点の外に点を置きます。$m>n$ なら $B$ の先、$m<n$ なら $A$ の先です。"
+        "まず $A,P,B$ の並びを決めます。内分では $P$ が間にあるので、$AB=AP+PB$ です。",
+        "外分では $P$ は近い方の端の外にあります。$AB$ は $AP$ と $PB$ の重ならない部分なので、二つの長さの差です。"
       ],
       "rule": "異なる二点 $A(a,b),B(c,d)$、$m,n>0$ に対し、内分点は $\\left(\\dfrac{na+mc}{m+n},\\dfrac{nb+md}{m+n}\\right)$、外分点は $\\left(\\dfrac{mc-na}{m-n},\\dfrac{md-nb}{m-n}\\right)$。外分は $m=n$ では定義されません。中点は座標の平均です。",
       "examples": [
@@ -146,7 +146,7 @@
           "steps": [
             {
               "title": "",
-              "text": "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。"
+              "text": "$P$ は $A$ と $B$ の間です。$AB$ は $1+2=3$ 区間分で、$AP$ はそのうちの $1$ 区間分です。"
             },
             {
               "title": "",
@@ -160,12 +160,12 @@
             },
             {
               "title": "",
-              "text": "横と縦を組にして内分点を表します。",
+              "text": "横と縦の変化に同じ割合を掛けるので、点は線分 $AB$ の上にあります。",
               "tex": "P=(2,0)"
             },
             {
               "title": "",
-              "text": "中点は二つの座標をそれぞれ平均します。",
+              "text": "中点は半分進んだ点です。両端の座標の平均を取ります。",
               "tex": "M=(3,\\dfrac{1}{2})"
             }
           ]
@@ -190,7 +190,7 @@
             },
             {
               "title": "",
-              "text": "$P=(5,6)$。$AP:PB=2:1$ となり、指定した側の外にあります。"
+              "text": "$P=(5,6)$。$A$ から $B$ へも、$B$ から $P$ へも、右に $3$、上に $3$ 進みます。したがって $AP:PB=2:1$ です。"
             }
           ]
         }
@@ -206,11 +206,11 @@
         },
         {
           "id": "outside",
-          "title": "外側の位置を確かめる",
-          "text": "数直線上で $A=0,B=3$ を $1:2$ に外分すると $P=-3$。外分点が常に右側とは限りません。",
-          "tex": "\\frac{1\\cdot3-2\\cdot0}{1-2}=-3",
-          "check": "$A=0,B=2$ を $1:2$ に外分する点は？",
-          "answer": "$-2$。距離は $2:4=1:2$。"
+          "title": "外分でどちらに進むか",
+          "text": "外分点は、近い方の端の外側です。$AP:PB=2:5$ なら $P,A,B$ と並び、$PB$ のうち $AP$ と重ならない部分が $AB$ です。",
+          "tex": "AB=PB-AP",
+          "check": "$A=3,B=12$ を $AP:PB=2:5$ に外分する点の座標は？",
+          "answer": "$AB=9$ が $5-2=3$ 区間分。$AP$ は $2$ 区間分の $6$ なので、$A$ から左へ進み、座標は $3-6=-3$ です。"
         }
       ]
     },
@@ -1164,15 +1164,15 @@
         {
           "id": "operation-internal-section",
           "title": "内分は進む割合",
-          "text": "$A(a,b),B(c,d)$ を比 $AP:PB=1:2$ に内分すると、$A$ から全体の三分の一だけ進みます。横と縦に同じ割合を使います。",
+          "text": "内分点は線分の中にあります。$AP:PB=1:2$ なら、$AB$ は $1+2=3$ 区間分です。$A(a,b)$ から $B(c,d)$ へ横も縦も全体の $\\frac13$ だけ進みます。中点なら半分です。",
           "tex": "x_P=a+\\dfrac{c-a}3=\\dfrac{2a+c}3",
           "check": "点 $A(-3,1),B(6,7)$ を $1:2$ に内分する点は？",
           "answer": "横は $-3+\\dfrac{6-(-3)}3=0$、縦は $1+\\dfrac{7-1}3=3$。内分点は $(0,3)$ です。"
         },
         {
           "id": "operation-external-section",
-          "title": "外分は端の外へ進む",
-          "text": "$A(a,b),B(c,d)$ を $AP:PB=2:1$ に外分する点は $B$ の先です。$AB=BP$ なので、$A$ から $B$ への変化の二倍だけ進みます。",
+          "title": "外分では距離の差を見る",
+          "text": "外分点は近い方の端の外側です。$AP:PB=2:1$ なら $P$ は $B$ の先。$AB=AP-PB$ が $2-1=1$ 区間分なので、$A(a,b)$ から $B(c,d)$ への変化の二倍だけ進みます。",
           "tex": "x_P=a+2(c-a)",
           "check": " $A(0,1),B(2,3)$ を $2:1$ に外分する点は？",
           "answer": "横は $0+2(2-0)=4$、縦は $1+2(3-1)=5$。$P=(4,5)$ で距離の比は $2:1$ です。"
@@ -1848,426 +1848,232 @@
       }
     },
     {
-      "prompt": "数直線上の $A=0,B=6$ を $AP:PB=1:2$ に内分する点の座標を求めなさい。",
-      "answer": "$2$。",
-      "hints": [
-        "線分を比の合計である三等分します。",
-        "$AB=6$ なので一つ分は $\\frac{6}{1+2}=2$。$A$ から一つ分進むので座標は $0+2=2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "線分を比の合計である三等分します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$AB=6$ なので一つ分は $\\frac{6}{1+2}=2$。$A$ から一つ分進むので座標は $0+2=2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "距離は $AP=2,PB=4$ で $1:2$ です。"
-        }
-      ],
-      "family": "internal-section",
       "id": "section-points-ready-internal-section-1-v1",
       "lesson": "section-points",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "ratio-order"
+      "family": "internal-section",
+      "repair": "ratio-order",
+      "section": {
+        "a": 0,
+        "b": 6,
+        "m": 1,
+        "n": 2,
+        "external": false
+      }
     },
     {
-      "prompt": "数直線上の $A=0,B=2$ を $AP:PB=2:1$ に外分する点は、どちらの端の外側にあり、座標はいくつですか。",
-      "answer": "$B$ の先で、座標は $4$。",
-      "hints": [
-        "$A$ からの距離の方が大きいため、$B$ の先に置きます。",
-        "$P$ の座標を $p>2$ とすると $p=2(p-2)$ より $p=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "$A$ からの距離の方が大きいため、$B$ の先に置きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$P$ の座標を $p>2$ とすると $p=2(p-2)$ より $p=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "距離は $4$ と $2$、比は $2:1$ です。"
-        }
-      ],
-      "family": "external-section",
       "id": "section-points-ready-external-section-1-v1",
       "lesson": "section-points",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "outside"
+      "family": "external-section",
+      "repair": "outside",
+      "section": {
+        "a": 0,
+        "b": 2,
+        "m": 2,
+        "n": 1,
+        "external": true
+      }
     },
     {
-      "prompt": "$A(-2,0),B(4,3)$ に対し、$AP:PB=1:2$ となる内分点 $P$ と中点 $M$ を求めなさい。 内分点は線分の内側です。端点から全体のどれだけ進むかを先に考えます。 この方針で途中式を書きなさい。",
-      "answer": "$P=(0,1),\\ M=(1,1.5)$。",
-      "hints": [
-        "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。",
-        "横は $x_P=-2+\\dfrac{6}3=0$。縦は $y_P=0+\\dfrac{3}3=1$。中点では二つの座標をそれぞれ平均します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。"
-        },
-        {
-          "title": "",
-          "text": "横の変化の三分の一を、出発点の横座標に足します。",
-          "tex": "x_P=-2+\\dfrac{6}3=0"
-        },
-        {
-          "title": "",
-          "text": "縦も同じ割合だけ進みます。",
-          "tex": "y_P=0+\\dfrac{3}3=1"
-        },
-        {
-          "title": "",
-          "text": "横と縦を組にして内分点を表します。",
-          "tex": "P=(0,1)"
-        },
-        {
-          "title": "",
-          "text": "中点は二つの座標をそれぞれ平均します。",
-          "tex": "M=(1,\\dfrac{3}{2})"
-        }
-      ],
-      "family": "internal-section",
       "id": "section-points-guided-internal-section-1-v1",
       "lesson": "section-points",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "ratio-order"
+      "family": "internal-section",
+      "repair": "ratio-order",
+      "section": {
+        "a": [
+          -2,
+          0
+        ],
+        "b": [
+          4,
+          3
+        ],
+        "m": 1,
+        "n": 2,
+        "external": false
+      }
     },
     {
-      "prompt": "$A(0,1),B(3,4)$ に対し、$AP:PB=2:1$ となる外分点 $P$ を求めなさい。 外分点は線分の外側です。今回は $A$ からの距離が大きいので、$B$ の先にあります。 この方針で途中式を書きなさい。",
-      "answer": "$P=(6,7)$。",
-      "hints": [
-        "$AP>PB$ なので、外分点は $B$ の先です。$A$ から $B$ への変化を二倍して進みます。",
-        "横は $x_P=0+2\\cdot3=6$。縦は $y_P=1+2\\cdot3=7$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "$AP>PB$ なので、外分点は $B$ の先です。$A$ から $B$ への変化を二倍して進みます。"
-        },
-        {
-          "title": "",
-          "text": "横と縦の変化を、同じ倍率にします。",
-          "tex": "x_P=0+2\\cdot3=6"
-        },
-        {
-          "title": "",
-          "text": "縦の座標も求めます。",
-          "tex": "y_P=1+2\\cdot3=7"
-        },
-        {
-          "title": "",
-          "text": "$P=(6,7)$。$AP:PB=2:1$ となり、指定した側の外にあります。"
-        }
-      ],
-      "family": "external-section",
       "id": "section-points-guided-external-section-1-v1",
       "lesson": "section-points",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "outside"
+      "family": "external-section",
+      "repair": "outside",
+      "section": {
+        "a": [
+          0,
+          1
+        ],
+        "b": [
+          3,
+          4
+        ],
+        "m": 2,
+        "n": 1,
+        "external": true
+      }
     },
     {
-      "prompt": "$A(1,-1),B(7,2)$ に対し、$AP:PB=1:2$ となる内分点 $P$ と中点 $M$ を求めなさい。",
-      "answer": "$P=(3,0),\\ M=(4,0.5)$。",
-      "hints": [
-        "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。",
-        "横は $x_P=1+\\dfrac{6}3=3$。縦は $y_P=-1+\\dfrac{3}3=0$。中点では二つの座標をそれぞれ平均します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。"
-        },
-        {
-          "title": "",
-          "text": "横の変化の三分の一を、出発点の横座標に足します。",
-          "tex": "x_P=1+\\dfrac{6}3=3"
-        },
-        {
-          "title": "",
-          "text": "縦も同じ割合だけ進みます。",
-          "tex": "y_P=-1+\\dfrac{3}3=0"
-        },
-        {
-          "title": "",
-          "text": "横と縦を組にして内分点を表します。",
-          "tex": "P=(3,0)"
-        },
-        {
-          "title": "",
-          "text": "中点は二つの座標をそれぞれ平均します。",
-          "tex": "M=(4,\\dfrac{1}{2})"
-        }
-      ],
-      "family": "internal-section",
       "id": "section-points-practice-internal-section-1-v1",
       "lesson": "section-points",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "ratio-order"
+      "family": "internal-section",
+      "repair": "ratio-order",
+      "section": {
+        "a": [
+          1,
+          -1
+        ],
+        "b": [
+          7,
+          2
+        ],
+        "m": 1,
+        "n": 2,
+        "external": false
+      }
     },
     {
-      "prompt": "$A(-1,2),B(2,0)$ に対し、$AP:PB=2:1$ となる外分点 $P$ を求めなさい。",
-      "answer": "$P(5,-2)$。",
-      "hints": [
-        "$AP$ と $PB$ のどちらが長いですか。",
-        "$A,B,P$ の順なら、$AB$ は比の差に当たります。"
-      ],
-      "steps": [
-        {
-          "title": "外分点の側を決める",
-          "text": "$AP>PB$ なので、$P$ は $B$ の先にあります。$AB=AP-PB$ が比の $1$ に当たるので、$AP=2AB$ です。"
-        },
-        {
-          "title": "横と縦の変化を使う",
-          "text": "$A$ から $B$ へは右に $3$、下に $2$。$A$ からその $2$ 倍進みます。",
-          "tex": "\\begin{aligned}x_P&=-1+2\\cdot3=5\\\\y_P&=2+2(-2)=-2\\end{aligned}"
-        },
-        {
-          "title": "位置を確かめる",
-          "text": "$P(5,-2)$。$B$ から $P$ へも右に $3$、下に $2$ 進むので、$AP:PB=2:1$ です。"
-        }
-      ],
-      "family": "external-section",
       "id": "section-points-practice-external-section-1-v1",
       "lesson": "section-points",
       "stage": "practice",
-      "kind": "paper",
+      "family": "external-section",
       "repair": "outside",
-      "answerInSteps": true
+      "section": {
+        "a": [
+          -1,
+          2
+        ],
+        "b": [
+          2,
+          0
+        ],
+        "m": 2,
+        "n": 1,
+        "external": true
+      }
     },
     {
-      "prompt": "$A(2,1),B(8,4)$ に対し、$AP:PB=1:2$ となる内分点 $P$ と中点 $M$ を求めなさい。",
-      "answer": "$P=(4,2),\\ M=(5,2.5)$。",
-      "hints": [
-        "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。",
-        "横は $x_P=2+\\dfrac{6}3=4$。縦は $y_P=1+\\dfrac{3}3=2$。中点では二つの座標をそれぞれ平均します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。"
-        },
-        {
-          "title": "",
-          "text": "横の変化の三分の一を、出発点の横座標に足します。",
-          "tex": "x_P=2+\\dfrac{6}3=4"
-        },
-        {
-          "title": "",
-          "text": "縦も同じ割合だけ進みます。",
-          "tex": "y_P=1+\\dfrac{3}3=2"
-        },
-        {
-          "title": "",
-          "text": "横と縦を組にして内分点を表します。",
-          "tex": "P=(4,2)"
-        },
-        {
-          "title": "",
-          "text": "中点は二つの座標をそれぞれ平均します。",
-          "tex": "M=(5,\\dfrac{5}{2})"
-        }
-      ],
-      "family": "internal-section",
       "id": "section-points-practice-internal-section-2-v1",
       "lesson": "section-points",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "ratio-order"
+      "family": "internal-section",
+      "repair": "ratio-order",
+      "section": {
+        "a": [
+          2,
+          1
+        ],
+        "b": [
+          8,
+          4
+        ],
+        "m": 2,
+        "n": 1,
+        "external": false
+      }
     },
     {
-      "prompt": "$A(0,0),B(2,2)$ を $AP:PB=1:2$ に外分する点 $P$ を求めなさい。",
-      "answer": "$P=(-2,-2)$。",
-      "hints": [
-        "$AP<PB$ なので、外分点は $A$ の先です。$A$ から $B$ と反対向きに、同じ長さだけ進みます。",
-        "横は $x_P=0+(-1)\\cdot2=-2$。縦は $y_P=0+(-1)\\cdot2=-2$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "$AP<PB$ なので、外分点は $A$ の先です。$A$ から $B$ と反対向きに、同じ長さだけ進みます。"
-        },
-        {
-          "title": "",
-          "text": "横と縦の変化を、同じ倍率にします。",
-          "tex": "x_P=0+(-1)\\cdot2=-2"
-        },
-        {
-          "title": "",
-          "text": "縦の座標も求めます。",
-          "tex": "y_P=0+(-1)\\cdot2=-2"
-        },
-        {
-          "title": "",
-          "text": "$P=(-2,-2)$。$AP:PB=1:2$ となり、指定した側の外にあります。"
-        }
-      ],
-      "family": "external-section",
       "id": "section-points-practice-external-section-2-v1",
       "lesson": "section-points",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "outside"
+      "family": "external-section",
+      "repair": "outside",
+      "section": {
+        "a": [
+          0,
+          0
+        ],
+        "b": [
+          2,
+          2
+        ],
+        "m": 1,
+        "n": 2,
+        "external": true
+      }
     },
     {
-      "prompt": "$A(0,0),B(6,3)$ に対し、$AP:PB=1:2$ となる内分点 $P$ と中点 $M$ を求めなさい。",
-      "answer": "$P=(2,1),\\ M=(3,1.5)$。",
-      "hints": [
-        "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。",
-        "横は $x_P=0+\\dfrac{6}3=2$。縦は $y_P=0+\\dfrac{3}3=1$。中点では二つの座標をそれぞれ平均します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。"
-        },
-        {
-          "title": "",
-          "text": "横の変化の三分の一を、出発点の横座標に足します。",
-          "tex": "x_P=0+\\dfrac{6}3=2"
-        },
-        {
-          "title": "",
-          "text": "縦も同じ割合だけ進みます。",
-          "tex": "y_P=0+\\dfrac{3}3=1"
-        },
-        {
-          "title": "",
-          "text": "横と縦を組にして内分点を表します。",
-          "tex": "P=(2,1)"
-        },
-        {
-          "title": "",
-          "text": "中点は二つの座標をそれぞれ平均します。",
-          "tex": "M=(3,\\dfrac{3}{2})"
-        }
-      ],
-      "family": "internal-section",
       "id": "section-points-practice-internal-section-3-v1",
       "lesson": "section-points",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "ratio-order"
+      "family": "internal-section",
+      "repair": "ratio-order",
+      "section": {
+        "a": [
+          0,
+          4
+        ],
+        "b": [
+          8,
+          0
+        ],
+        "m": 3,
+        "n": 1,
+        "external": false
+      }
     },
     {
-      "prompt": "$A(1,1),B(4,4)$ に対し、$AP:PB=2:1$ となる外分点 $P$ を求めなさい。",
-      "answer": "$P=(7,7)$。",
-      "hints": [
-        "$AP>PB$ なので、外分点は $B$ の先です。$A$ から $B$ への変化を二倍して進みます。",
-        "横は $x_P=1+2\\cdot3=7$。縦は $y_P=1+2\\cdot3=7$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "$AP>PB$ なので、外分点は $B$ の先です。$A$ から $B$ への変化を二倍して進みます。"
-        },
-        {
-          "title": "",
-          "text": "横と縦の変化を、同じ倍率にします。",
-          "tex": "x_P=1+2\\cdot3=7"
-        },
-        {
-          "title": "",
-          "text": "縦の座標も求めます。",
-          "tex": "y_P=1+2\\cdot3=7"
-        },
-        {
-          "title": "",
-          "text": "$P=(7,7)$。$AP:PB=2:1$ となり、指定した側の外にあります。"
-        }
-      ],
-      "family": "external-section",
       "id": "section-points-practice-external-section-3-v1",
       "lesson": "section-points",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "outside"
+      "family": "external-section",
+      "repair": "outside",
+      "section": {
+        "a": [
+          4,
+          -1
+        ],
+        "b": [
+          0,
+          -3
+        ],
+        "m": 3,
+        "n": 1,
+        "external": true
+      }
     },
     {
-      "prompt": "$A(-1,-1),B(5,2)$ に対し、$AP:PB=1:2$ となる内分点 $P$ と中点 $M$ を求めなさい。",
-      "answer": "$P=(1,0),\\ M=(2,0.5)$。",
-      "hints": [
-        "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。",
-        "横は $x_P=-1+\\dfrac{6}3=1$。縦は $y_P=-1+\\dfrac{3}3=0$。中点では二つの座標をそれぞれ平均します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。"
-        },
-        {
-          "title": "",
-          "text": "横の変化の三分の一を、出発点の横座標に足します。",
-          "tex": "x_P=-1+\\dfrac{6}3=1"
-        },
-        {
-          "title": "",
-          "text": "縦も同じ割合だけ進みます。",
-          "tex": "y_P=-1+\\dfrac{3}3=0"
-        },
-        {
-          "title": "",
-          "text": "横と縦を組にして内分点を表します。",
-          "tex": "P=(1,0)"
-        },
-        {
-          "title": "",
-          "text": "中点は二つの座標をそれぞれ平均します。",
-          "tex": "M=(2,\\dfrac{1}{2})"
-        }
-      ],
-      "family": "internal-section",
       "id": "section-points-review-internal-section-1-v1",
       "lesson": "section-points",
       "stage": "review",
-      "kind": "paper",
-      "repair": "ratio-order"
+      "family": "internal-section",
+      "repair": "ratio-order",
+      "section": {
+        "a": [
+          -1,
+          -1
+        ],
+        "b": [
+          4,
+          9
+        ],
+        "m": 2,
+        "n": 3,
+        "external": false
+      }
     },
     {
-      "prompt": "$A(1,1),B(3,1)$ を $AP:PB=1:2$ に外分する点 $P$ を求めなさい。",
-      "answer": "$P=(-1,1)$。",
-      "hints": [
-        "$AP<PB$ なので、外分点は $A$ の先です。$A$ から $B$ と反対向きに、同じ長さだけ進みます。",
-        "横は $x_P=1+(-1)\\cdot2=-1$。縦は $y_P=1+(-1)\\cdot0=1$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "$AP<PB$ なので、外分点は $A$ の先です。$A$ から $B$ と反対向きに、同じ長さだけ進みます。"
-        },
-        {
-          "title": "",
-          "text": "横と縦の変化を、同じ倍率にします。",
-          "tex": "x_P=1+(-1)\\cdot2=-1"
-        },
-        {
-          "title": "",
-          "text": "縦の座標も求めます。",
-          "tex": "y_P=1+(-1)\\cdot0=1"
-        },
-        {
-          "title": "",
-          "text": "$P=(-1,1)$。$AP:PB=1:2$ となり、指定した側の外にあります。"
-        }
-      ],
-      "family": "external-section",
       "id": "section-points-review-external-section-1-v1",
       "lesson": "section-points",
       "stage": "review",
-      "kind": "paper",
-      "repair": "outside"
+      "family": "external-section",
+      "repair": "outside",
+      "section": {
+        "a": [
+          1,
+          1
+        ],
+        "b": [
+          3,
+          1
+        ],
+        "m": 1,
+        "n": 3,
+        "external": true
+      }
     },
     {
       "prompt": "点 $(0,1),(2,5)$ を通る直線の傾きを求めなさい。",
@@ -6664,152 +6470,84 @@
       }
     },
     {
-      "prompt": "$A(0,1),B(6,4)$ に対し、$AP:PB=1:2$ となる内分点 $P$ と中点 $M$ を求めなさい。",
-      "answer": "$P=(2,2),\\ M=(3,2.5)$。",
-      "hints": [
-        "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。",
-        "横は $x_P=0+\\dfrac{6}3=2$。縦は $y_P=1+\\dfrac{3}3=2$。中点では二つの座標をそれぞれ平均します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。"
-        },
-        {
-          "title": "",
-          "text": "横の変化の三分の一を、出発点の横座標に足します。",
-          "tex": "x_P=0+\\dfrac{6}3=2"
-        },
-        {
-          "title": "",
-          "text": "縦も同じ割合だけ進みます。",
-          "tex": "y_P=1+\\dfrac{3}3=2"
-        },
-        {
-          "title": "",
-          "text": "横と縦を組にして内分点を表します。",
-          "tex": "P=(2,2)"
-        },
-        {
-          "title": "",
-          "text": "中点は二つの座標をそれぞれ平均します。",
-          "tex": "M=(3,\\dfrac{5}{2})"
-        }
-      ],
-      "family": "internal-section",
       "id": "chapter-three-check-practice-internal-section-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-internal-section"
+      "family": "internal-section",
+      "repair": "operation-internal-section",
+      "section": {
+        "a": [
+          0,
+          1
+        ],
+        "b": [
+          6,
+          4
+        ],
+        "m": 2,
+        "n": 1,
+        "external": false
+      }
     },
     {
-      "prompt": "$A(1,0),B(7,3)$ に対し、$AP:PB=1:2$ となる内分点 $P$ と中点 $M$ を求めなさい。",
-      "answer": "$P=(3,1),\\ M=(4,1.5)$。",
-      "hints": [
-        "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。",
-        "横は $x_P=1+\\dfrac{6}3=3$。縦は $y_P=0+\\dfrac{3}3=1$。中点では二つの座標をそれぞれ平均します。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "比 $1:2$ の内分点は、$A$ から $B$ へ全体の三分の一進んだ点です。"
-        },
-        {
-          "title": "",
-          "text": "横の変化の三分の一を、出発点の横座標に足します。",
-          "tex": "x_P=1+\\dfrac{6}3=3"
-        },
-        {
-          "title": "",
-          "text": "縦も同じ割合だけ進みます。",
-          "tex": "y_P=0+\\dfrac{3}3=1"
-        },
-        {
-          "title": "",
-          "text": "横と縦を組にして内分点を表します。",
-          "tex": "P=(3,1)"
-        },
-        {
-          "title": "",
-          "text": "中点は二つの座標をそれぞれ平均します。",
-          "tex": "M=(4,\\dfrac{3}{2})"
-        }
-      ],
-      "family": "internal-section",
       "id": "chapter-three-check-review-internal-section-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-internal-section"
+      "family": "internal-section",
+      "repair": "operation-internal-section",
+      "section": {
+        "a": [
+          1,
+          6
+        ],
+        "b": [
+          9,
+          2
+        ],
+        "m": 1,
+        "n": 3,
+        "external": false
+      }
     },
     {
-      "prompt": "$A(-2,-1),B(1,2)$ に対し、$AP:PB=2:1$ となる外分点 $P$ を求めなさい。",
-      "answer": "$P=(4,5)$。",
-      "hints": [
-        "$AP>PB$ なので、外分点は $B$ の先です。$A$ から $B$ への変化を二倍して進みます。",
-        "横は $x_P=-2+2\\cdot3=4$。縦は $y_P=-1+2\\cdot3=5$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "$AP>PB$ なので、外分点は $B$ の先です。$A$ から $B$ への変化を二倍して進みます。"
-        },
-        {
-          "title": "",
-          "text": "横と縦の変化を、同じ倍率にします。",
-          "tex": "x_P=-2+2\\cdot3=4"
-        },
-        {
-          "title": "",
-          "text": "縦の座標も求めます。",
-          "tex": "y_P=-1+2\\cdot3=5"
-        },
-        {
-          "title": "",
-          "text": "$P=(4,5)$。$AP:PB=2:1$ となり、指定した側の外にあります。"
-        }
-      ],
-      "family": "external-section",
       "id": "chapter-three-check-practice-external-section-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-external-section"
+      "family": "external-section",
+      "repair": "operation-external-section",
+      "section": {
+        "a": [
+          -2,
+          -1
+        ],
+        "b": [
+          4,
+          3
+        ],
+        "m": 3,
+        "n": 1,
+        "external": true
+      }
     },
     {
-      "prompt": "$A(0,1),B(3,4)$ に対し、$AP:PB=2:1$ となる外分点 $P$ を求めなさい。",
-      "answer": "$P=(6,7)$。",
-      "hints": [
-        "$AP>PB$ なので、外分点は $B$ の先です。$A$ から $B$ への変化を二倍して進みます。",
-        "横は $x_P=0+2\\cdot3=6$。縦は $y_P=1+2\\cdot3=7$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "$AP>PB$ なので、外分点は $B$ の先です。$A$ から $B$ への変化を二倍して進みます。"
-        },
-        {
-          "title": "",
-          "text": "横と縦の変化を、同じ倍率にします。",
-          "tex": "x_P=0+2\\cdot3=6"
-        },
-        {
-          "title": "",
-          "text": "縦の座標も求めます。",
-          "tex": "y_P=1+2\\cdot3=7"
-        },
-        {
-          "title": "",
-          "text": "$P=(6,7)$。$AP:PB=2:1$ となり、指定した側の外にあります。"
-        }
-      ],
-      "family": "external-section",
       "id": "chapter-three-check-review-external-section-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-external-section"
+      "family": "external-section",
+      "repair": "operation-external-section",
+      "section": {
+        "a": [
+          -3,
+          1
+        ],
+        "b": [
+          3,
+          4
+        ],
+        "m": 1,
+        "n": 4,
+        "external": true
+      }
     },
     {
       "prompt": "二点 $A(1,2),B(3,6)$ を通る直線の式を求めなさい。",

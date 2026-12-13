@@ -3,13 +3,14 @@ const m=String.raw;
 const diagram=(kind:string,stage:number,animated=false)=>({kind:`m2-geometry-${kind}`,stage,animated});
 export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
  'section-points':{
-  title:'比から、座標の重みへ',goal:'端から進む割合を、座標の式に表します。',
-  check:m`異なる二点を $m:n$ に内分するとき、$m,n>0$ です。`,
+  title:'点の並びと長さの比',goal:'端から進む割合を、座標の式に表します。',
+  check:'',
   steps:[
-   {label:'三つに分ける',text:m`$A(0,-1)$、$B(6,2)$ を $AP:PB=1:2$ に内分します。全体を三等分すると、$AP$ は一つ分です。`,formulas:[],diagram:diagram('section',0)},
-   {label:'一つ分進む',text:m`$A$ から $B$ へ、横の変化 $6-0$ の三分の一だけ進みます。`,formulas:[m`x_P=0+\dfrac{6-0}{3}=2`],diagram:diagram('section',1,true)},
-   {label:'重みが入れ替わる理由',text:m`横の座標を $a,c$ と書くと、$A$ の座標には $1-\dfrac13=\dfrac23$ が掛かります。これが、比 $1:2$ に対して重みが $2:1$ になる理由です。`,formulas:[m`x_P=a+\dfrac{c-a}{3}`,m`=\dfrac{2a+c}{3}`],diagram:diagram('section',2)},
-   {label:'縦も同じ割合',text:m`縦の変化も三分の一です。横と縦を組にして、点の座標に戻します。`,formulas:[m`y_P=-1+\dfrac{2-(-1)}3=0`,m`P=(2,0)`],diagram:diagram('section',3)}
+   {label:'三つに分ける',text:m`$A(0,-1)$、$B(6,2)$ を $AP:PB=1:2$ に内分します。全体を三等分すると、$AP$ は一つ分です。`,formulas:[],diagram:diagram('section',0,true)},
+   {label:'一つ分進む',text:m`$A$ から $B$ へ、横の変化 $6-0$ の三分の一だけ進みます。`,formulas:[m`x_P=0+\dfrac{6-0}{3}=2`],diagram:diagram('section',1)},
+   {label:'重みが入れ替わる理由',text:m`$x_A=a,x_B=c$ とします。$a$ の係数は $1-\frac13=\frac23$。比 $1:2$ に対し、重みは $2:1$ です。`,formulas:[m`x_P=a+\dfrac{c-a}{3}`,m`=\dfrac{2a+c}{3}`],diagram:diagram('section',2)},
+   {label:'縦も同じ割合',text:m`横も縦も変化の三分の一だけ進むと、右に $2$、上に $1$ です。`,formulas:[m`y_P=-1+\dfrac{2-(-1)}3=0`,m`P=(2,0)`],diagram:diagram('section',3,true)},
+   {label:'外分では重なりを引く',text:m`$AP:PB=1:2$ に外分すると、$P$ は近い方の $A$ の外側です。$AB$ は $2-1=1$ 区間分なので、$AP=AB$ です。`,formulas:[],diagram:diagram('section-outside',0,true),question:m`異なる二点を $m:n$ に分けるとき、$m,n>0$。外分では $m\ne n$ です。`}
   ]
  },
  'point-distance':{

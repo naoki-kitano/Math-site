@@ -87,9 +87,13 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
  p("congruent-order","合同な三角形の頂点の順","jr-congruence","vertex-order",[],
   m`$\triangle ABC\equiv\triangle EDF$ で、頂点 $B$ と対応するのはどの頂点ですか。`,
   ["$E$","$D$","$F$"],1,"合同の式では同じ順に頂点を書きます。$B$ は二番目なので、対応するのは $D$ です。"),
- p("divide-ratio","比の合計で分ける","jr-ratio-percent","ratio",["ratio"],
+ p("divide-ratio","比の合計で分ける","jr-ratio-percent","ratio",[],
   "$12$ を $1:2$ の比で分けると、小さい方はいくつですか。",["$4$","$6$","$8$"],0,
   m`全部で $1+2=3$ 等分。小さい方はその一つ分なので $12\div3=4$ です。`),
+ p("ratio-difference","比と長さの差","jr-ratio-percent","ratio-difference",[],
+  m`長さの比が $5:3$ のひもが $2$ 本あります。長さの差が $8$ cm のとき、比の $1$ にあたる長さは？`,
+  ["$1$ cm","$4$ cm","$8$ cm"],1,
+  m`差が $5-3=2$ 区間分なので、$1$ 区間分は $8\div2=4$ cm です。`),
  p("coordinate-change","横と縦の変化","point-distance","differences",["coordinates","sign"],
   "$A(-1,3)$ から $B(3,1)$ への変化を、横、縦の順に表すとどれですか。",["$(2,4)$","$(4,-2)$","$(-4,2)$"],1,
   "終点から始点を引きます。横は $3-(-1)=4$、縦は $1-3=-2$ です。"),
@@ -274,7 +278,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
 ];
 // Where the destination has only broader exercises, use its focused worked check instead
 // of presenting a different operation as equivalent practice.
-const noBroaderPractice=["square-difference","nonzero-divisor","root-domain","coordinate-delta","semicircle","sine-pair","remaining-balls","inclusive-terms","average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
+const noBroaderPractice=["ratio-difference","square-difference","nonzero-divisor","root-domain","coordinate-delta","semicircle","sine-pair","remaining-balls","inclusive-terms","average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
 for(const id of noBroaderPractice)prerequisiteChecks.find(c=>c.id===id)!.practice=[];
 const derivative=prerequisiteChecks.find(c=>c.id==="derivative")!;
 derivative.practice=["m3-derivative-meaning-practice-3-v1","m3-derivative-meaning-practice-5-v1","m3-derivative-meaning-practice-6-v1"];

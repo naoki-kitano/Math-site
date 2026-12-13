@@ -93,6 +93,30 @@ export async function sampleLinked(svg,{kind,task}){
       compare(nodes.length,roots.length);
     }
   }
+  function section(time){
+    const {m,n,external}=task;
+    const a=attr('[data-point="A"] line',"x1"),p=attr('[data-point="P"] line',"x1"),b=attr('[data-point="B"] line',"x1");
+    check(a<b&&(external?(m>n?p>b:p<a):p>a&&p<b),"point order");
+    const ab=external?Math.abs(m-n):m+n;
+    const unit=(b-a)/ab;
+    compare(Math.abs(p-a),m*unit);
+    compare(Math.abs(b-p),n*unit);
+    for(const [key,u,v,count,begin,finish] of [
+      ["AP",a,p,m,.04,.30],["PB",p,b,n,.335,.595],["AB",a,b,ab,.63,.89]
+    ]){
+      const select='[data-band="'+key+'"] ',band=required(select+"[data-extent]");
+      compare(attr(select+"line","x1"),u);
+      compare(attr(select+"line","x2"),v);
+      compare(val(band,"x1"),u);
+      const distance=(val(band,"x2")-u)/(v-u);
+      compare(distance,Math.min(1,Math.max(0,(time-begin)/(finish-begin))));
+      const ticks=all(select+"[data-count]");
+      compare(ticks.length,count-1);
+      for(const [i,tick] of ticks.entries())compare(val(tick,"x1"),u+Math.sign(v-u)*(i+1)*unit);
+    }
+    const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
+    check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
   function displacement(time){
     const dx=task.b[0]-task.a[0],dy=task.b[1]-task.a[1];
     const [a,b]=all("circle");
@@ -334,7 +358,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="displacement")displacement(t);
+      if(kind==="section")section(t);
+      else if(kind==="displacement")displacement(t);
       else if(kind==="cancel")cancel(t);
       else if(kind==="gap")gap(t);
       else if(kind==="tangent")tangent(t);

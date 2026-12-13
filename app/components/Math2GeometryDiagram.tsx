@@ -1,3 +1,4 @@
+import {DivisionExample,ProjectionExample} from './SectionPicture';
 import type {ReactNode} from 'react';
 import {Formula} from './MathText';
 import CoordinateDiagram from './CoordinateDiagram';
@@ -10,19 +11,17 @@ function Frame({children,label,reduce,height=240}:{children:ReactNode;label:stri
  return <svg className={`m2-geometry-svg ${reduce?'m2-reduce':''}`} viewBox={`0 0 320 ${height}`} role="img" aria-label={label}>{children}</svg>;
 }
 function Section({stage,reduce}:Omit<Props,'kind'>){
- const moved=stage>0;
- return <Frame label="横の座標だけを数直線に示す。横の変化6を三等分し、Aの横座標から一つ分進む。" reduce={reduce} height={220}>
+ const symbolic=stage===2;
+ return <Frame label={symbolic?"横の座標の差 c−a の三分の一だけ a から進む。":"横の変化 6 を三等分し、0 から一つ分進む。"} reduce={reduce} height={symbolic?163:187}>
   <path d="M40 90H280" stroke="#a9bac6" strokeWidth="4"/>
   {[40,120,200,280].map(x=><path key={x} d={`M${x} 82V98`} stroke="#64798e" strokeWidth="2"/>)}
-  {stage!==2&&[80,160,240].map((x,i)=><Label key={x} x={x} y={119} tex="2" width={35} color={i===0?teal:'#64798e'}/>)}
-  <path d="M40 140v8H280v-8" stroke="#64798e" fill="none"/>
-  <Label x={160} y={175} tex={stage===2?'c-a':'6'} width={100}/><text x="160" y="209" textAnchor="middle" className="m2-geometry-text">横の変化</text>
-  <Label x={44} y={30} tex={stage===2?'x_A=a':'x_A=0'} width={88}/><Label x={276} y={30} tex={stage===2?'x_B=c':'x_B=6'} width={88}/>
-  {!moved&&<><circle cx="120" cy="90" r="4" fill="white" stroke={teal}/><Label x={120} y={66} tex="x_P" width={80} color={teal}/></>}
-  <path d="M40 90H120" stroke={teal} strokeWidth="5" style={{opacity:moved?1:0,transition:reduce?'none':'opacity .6s'}}/>
-  <g className="m2-section-point" style={{transform:`translate(${moved?80:0}px,0)`,opacity:moved?1:0,transition:reduce?'none':'transform .8s ease,opacity .4s'}}>
-   <circle cx="40" cy="90" r="5" fill={teal}/><Label x={40} y={66} tex={stage===2?'x_P':'x_P=2'} width={95} color={teal}/>
-  </g>
+  {!symbolic&&[80,160,240].map((x,i)=><Label key={x} x={x} y={119} tex="2" width={35} color={i===0?teal:'#64798e'}/>)}
+  <path d={symbolic?"M40 108v8H280v-8":"M40 135v8H280v-8"} stroke="#64798e" fill="none"/>
+  <Label x={160} y={symbolic?138:165} tex={symbolic?'c-a':'6'} width={100}/>
+  <Label x={44} y={30} tex={symbolic?'x_A=a':'x_A=0'} width={88}/><Label x={276} y={30} tex={symbolic?'x_B=c':'x_B=6'} width={88}/>
+  <path d="M40 90H120" stroke={teal} strokeWidth="5"/>
+  <circle cx="120" cy="90" r="5" fill={teal}/>
+  <Label x={120} y={66} tex={symbolic?'x_P':'x_P=2'} width={95} color={teal}/>
  </Frame>;
 }
 function Distance({stage,reduce}:Omit<Props,'kind'>){
@@ -98,6 +97,9 @@ function TwoCircles({stage,reduce}:Omit<Props,'kind'>){
 }
 export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  const short=kind.replace('m2-geometry-','');
+ if(short==='section-outside')return <DivisionExample reduced={reduce} external/>;
+ if(short==='section'&&stage===0)return <DivisionExample reduced={reduce} external={false}/>;
+ if(short==='section'&&stage===3)return <ProjectionExample reduced={reduce}/>;
  if(short==='section')return <Section stage={stage} reduce={reduce}/>;
  if(short==='distance')return <Distance stage={stage} reduce={reduce}/>;
  if(short==='point-slope')return <PointSlope stage={stage} reduce={reduce}/>;
