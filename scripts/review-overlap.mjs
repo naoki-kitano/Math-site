@@ -142,12 +142,26 @@ function axisDistanceKeys(text,keys){
  }
  for(const m of t.matchAll(/\|(-?\d{1,4})-(?:\((-?\d{1,4})\)|(\d{1,4}))\|/g))pair(m[1],m[2]??m[3],m[0]);
 }
+// Fixing y=1 or y=-1 in x²+y²=5 reveals exactly the same unknown
+// x-coordinates. Compare the equation that remains after substitution,
+// retaining the unknown and both translations. Only match complete givens.
+function circleCutKeys(text,keys){
+ const clean=text.replace(/\s/g,"").replaceAll("^{2}","^2");
+ for(const m of clean.matchAll(/\$(?:x|\(x([+-]\d{1,3})\))\^2\+(?:y|\(y([+-]\d{1,3})\))\^2=(\d{1,5})\$(?:と|、)(?:直線)?\$([xy])=(-?\d{1,3})\$/g)){
+   const vertical=m[4]==="x";
+   const shift=m[vertical?2:1],given=Number(m[5])+Number(m[vertical?1:2]??0);
+   const u=vertical?"y":"x",remaining=Number(m[3])-given**2;
+   const key=polynomialRelation((shift?"("+u+shift+")":u)+"^2="+remaining);
+   if(key)keys.set("polynomial:"+key,m[0]);
+ }
+}
 export function calculationKeys(text){
  const keys=new Map();
  angleKeys(text,keys);
  logKeys(text,keys,false);
  countKeys(text,keys);
  axisDistanceKeys(text,keys);
+ circleCutKeys(text,keys);
  // Keep the color/count pairs together. A question about the two colors
  // being equally likely can disclose the same calculation as a direct draw.
  for(const m of text.matchAll(/([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個[、と]\s*([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個/g)){
@@ -189,6 +203,13 @@ export function requestedCalculations(prompt){
  const out=new Map();
  const verification=/この変形|誤りを|正しいですか|正しいか|理由だけ/.test(prompt);
  if(!verification)logKeys(prompt,out,true);
+ if(!verification&&/(?:交点|共有点)(?:を|の座標|は)/.test(prompt)){
+   // A follow-up direction to solve the quadratic does not make the
+   // fixed coordinate (e.g. y = -1) a second equation to be solved.
+   const cut=new Map();
+   circleCutKeys(prompt,cut);
+   if(cut.size)return cut;
+ }
  for(const [key,formula] of calculationKeys(prompt)){
    if(key.startsWith("log:"))continue;
    if(key.startsWith("growth:")||key.startsWith("digits:")){

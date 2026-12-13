@@ -1,3 +1,4 @@
+import {intersectionReview} from "./intersection-exercises";
 import {circleReview} from "./circle-exercises";
 import {lineGapReview} from "./line-gap-exercises";
 import {directionReview} from "./direction-exercises";
@@ -9,6 +10,9 @@ import {monotoneReview} from "./variation-exercises";
 const m = String.raw;
 
 export const practiceAlternatesM2 = {
+  "figure-intersections-practice-line-intersection-2-v1":intersectionReview({method:"add",first:[-3,6],second:[2,1]}),
+  "figure-intersections-practice-line-intersection-3-v1":intersectionReview({method:"height",first:[-1,2],second:[-1,-2]}),
+  "figure-intersections-practice-circle-line-intersection-3-v1":intersectionReview({method:"oblique",line:[-1,2],square:10}),
   "point-line-distance-practice-point-line-distance-3-v1":lineGapReview({point:[-1,1],a:1,b:-1,c:-2,form:"intercept"}),
   "point-line-distance-practice-point-line-distance-5-v1":lineGapReview({point:[4,-1],a:1,b:0,c:4,form:"vertical"}),
   // 三次式を展開する
@@ -668,12 +672,7 @@ export const practiceAlternatesM2 = {
   },
   // 章末確認：図形と方程式
   "chapter-three-check-guided-perpendicular-v1": directionReview({run:1,rise:2,turn:true,point:[2,2],intercept:5,product:true}),
-  "chapter-three-check-guided-intersection-v1": {
-    kind: "paper", prompt: m`円 $x^2+y^2=13$ と直線 $y=2$ の交点をすべて求めなさい。円の式に代入して、二乗の方程式を解きなさい。`,
-    hint: m`同じ数を二乗で作る $x$ がいくつあるか考えます。`,
-    title: "両方の式に合う点を探す", reason: m`$y=2$ を入れると $x^2+4=13$ なので $x^2=9$。$x=3,-3$ より、交点は $(-3,2),(3,2)$ です。`,
-    answer: m`$(-3,2),(3,2)$`,
-  },
+  "chapter-three-check-guided-intersection-v1":intersectionReview({method:"fixed",center:[0,0],square:13,axis:"y",at:2}),
   "chapter-three-check-practice-coordinate-conditions-v1": {
     kind: "paper", prompt: m`点 $P$ は直線 $y=5-2x$ 上を $0<x\le3$ の範囲で動きます。$x$ 座標を $t$ として、座標と $t$ の範囲を書きなさい。`,
     hint: m`直線の式と範囲の両方に $x=t$ を入れます。`,

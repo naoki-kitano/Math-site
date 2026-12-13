@@ -392,6 +392,33 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
       "circle-completing-square-practice-circle-completing-square-6-v1",
     ],
   },
+  // 図形の交点 / line-intersection
+  {
+    "二つの高さをそろえる": [
+      "figure-intersections-ready-line-intersection-1-v1",
+      "figure-intersections-guided-line-intersection-1-v1",
+      "figure-intersections-practice-line-intersection-1-v1",
+      "figure-intersections-review-line-intersection-1-v1",
+    ],
+    "符号が反対の項を足して消す": [
+      "figure-intersections-practice-line-intersection-2-v1",
+    ],
+    "高さの差が一定の二直線を調べる": [
+      "figure-intersections-practice-line-intersection-3-v1",
+    ],
+  },
+  {
+    "固定した座標を代入して二点を求める": [
+      "figure-intersections-ready-circle-line-intersection-1-v1",
+      "figure-intersections-guided-circle-line-intersection-1-v1",
+      "figure-intersections-practice-circle-line-intersection-1-v1",
+      "figure-intersections-practice-circle-line-intersection-2-v1",
+      "figure-intersections-review-circle-line-intersection-1-v1",
+    ],
+    "直線の一次式全体を二乗して解く": [
+      "figure-intersections-practice-circle-line-intersection-3-v1",
+    ],
+  },
   // 円と直線の位置関係 / circle-line-position
   {
     "与えられた距離と半径を比べる": ["circle-line-position-ready-circle-line-position-2-v1"],

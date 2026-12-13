@@ -607,67 +607,82 @@
       "slug": "figure-intersections",
       "title": "図形の交点",
       "chapter": "図形と方程式",
-      "description": "交点の座標は、どちらの図形の式も満たします。",
-      "basicsTitle": "交点は連立方程式の解",
+      "description": "二つの式を同時に満たす点をすべて求めます。",
+      "basicsTitle": "二つの条件を同時に満たす点",
       "introduction": [
-        "図では二つの線が重なる場所、式では両方の条件が成立する点が交点です。まず連立し、一つの文字を消します。",
-        "円と直線では二次方程式になることがあります。実数解をすべて求め、それぞれに対応するもう一方の座標を書きます。"
+        "交点では、同じ座標が両方の式を満たします。変数を一つ消し、求めた値を元の式に戻します。",
+        "円と直線なら、代入してできる二次方程式の実数解をすべて調べます。"
       ],
-      "rule": "一方の式を他方へ代入し、実数解をすべて求めて元の両式を確認します。実数解なしなら交点なし。接するときは同じ点を二度数えません。",
+      "rule": "交点は、両方の式を同時に満たす点です。二式を連立し、すべての実数解を求めます。実数解がなければ交点はありません。",
       "examples": [
         {
-          "title": "二つの直線を連立する",
-          "prompt": "二直線 $y=x+1$ と $y=-x+3$ の交点を求めなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "交点は二つの式を同時に満たす点なので、同じ縦の座標を等しいと置きます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$x+1=-x+3$ より $2x=2$、$x=1$。代入して $y=1+1=2$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "交点は $(1,2)$。 もう一方でも $y=-1+3=2$。一次方程式の解が一つなので交点はこれだけです。"
-            }
-          ]
+          "title": "二直線の交点",
+          "intersection": {
+            "method": "height",
+            "first": [
+              1,
+              1
+            ],
+            "second": [
+              -1,
+              3
+            ]
+          }
         },
         {
-          "title": "円と直線の交点をすべて求める",
-          "prompt": "円 $x^2+y^2=5$ と直線 $y=1$ の交点をすべて求めなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$x^2+1=5$ より $x^2=4$。したがって $x=\\pm2$、$x=-2,2$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "交点は $(-2,1),(2,1)$。 両方の点で円の左辺は $4+1=5$、縦の座標は直線の指定値です。平方根の正負の両方を残します。"
-            }
-          ]
+          "title": "円と直線の交点",
+          "intersection": {
+            "method": "fixed",
+            "center": [
+              2,
+              -1
+            ],
+            "square": 10,
+            "axis": "y",
+            "at": 0
+          }
         }
       ],
       "supplements": [
         {
           "id": "simultaneous",
-          "title": "同時に満たすこと",
-          "text": "$y=x+1$ と $y=3$ の交点では $3=x+1$ を解きます。",
-          "tex": "x=2,\\quad y=3",
-          "check": "$y=x+2$ と $y=0$ の交点は？",
-          "answer": "交点では $x+2=0$ なので $x=-2$。よって $(-2,0)$ です。"
+          "title": "二つの高さをそろえる",
+          "text": "交点では二つの式に同じ $x$ を入れると、同じ $y$ になります。$y=x+2$ と $y=-x+6$ で比べます。",
+          "tex": "x+2=-x+6\\ \\Rightarrow\\ x=2,\\ y=4",
+          "check": "二直線 $y=3x+1$ と $y=x+7$ の交点は？",
+          "answer": "$3x+1=x+7$ より $2x=6$。$x=3$ を戻すと $y=10$ なので、交点は $(3,10)$ です。"
         },
         {
           "id": "both-roots",
-          "title": "平方根の正負を残す",
-          "text": "$u^2=4$ の解は $u=2,-2$ の両方です。",
-          "tex": "(x-1)^2=4\\Rightarrow x=3,-1",
-          "check": "$x^2=9$ の全実数解は？",
-          "answer": "$3$ と $-3$ はともに二乗すると $9$ です。解は $x=\\pm3$ です。"
+          "title": "直線の条件を円に代入する",
+          "text": "円 $x^2+y^2=17$ と直線 $x=1$ なら、円の式の $x$ を $1$ に固定します。",
+          "tex": "1+y^2=17\\ \\Rightarrow\\ y=\\pm4",
+          "check": "円 $x^2+y^2=20$ と直線 $y=-2$ の交点は？",
+          "answer": "$x^2+4=20$ より $x=\\pm4$。$y=-2$ は共通なので、交点は $(-4,-2),(4,-2)$ です。"
+        },
+        {
+          "id": "add-equations",
+          "title": "係数が反対の項を消す",
+          "text": "二直線 $x+y=5$ と $x-y=3$ の式を足すと、$y$ と $-y$ が消えます。",
+          "tex": "2x=8\\ \\Rightarrow\\ x=4,\\ y=1",
+          "check": "二直線 $3x+y=5$ と $x-y=3$ の交点は？",
+          "answer": "足すと $4x=8$ より $x=2$。$2-y=3$ より $y=-1$ なので、交点は $(2,-1)$ です。"
+        },
+        {
+          "id": "parallel",
+          "title": "同じ項を消したあとの等式",
+          "text": "交点では二つの式の $y$ が等しくなります。$y=3x+2$ と $y=3x-1$ なら、両辺の $3x$ が消えます。",
+          "tex": "3x+2=3x-1\\ \\Rightarrow\\ 2=-1",
+          "check": "二直線 $y=-2x+3$ と $y=-2x+1$ に交点はありますか。",
+          "answer": "$-2x+3=-2x+1$ から $3=1$ が必要ですが、成り立ちません。交点はありません。"
+        },
+        {
+          "id": "oblique",
+          "title": "直線の右辺を括弧ごと代入する",
+          "text": "円 $x^2+y^2=10$ と直線 $y=x+2$ なら、$y^2$ は $(x+2)^2$ です。展開して $2$ で割ります。",
+          "tex": "x^2+(x+2)^2=10\\ \\Rightarrow\\ (x+3)(x-1)=0",
+          "check": "円 $x^2+y^2=13$ と直線 $y=x-1$ の交点は？",
+          "answer": "$x^2+(x-1)^2=13$ より $x^2-x-6=(x-3)(x+2)=0$。$y=x-1$ に戻すと、交点は $(-2,-3),(3,2)$ です。"
         }
       ]
     },
@@ -1259,10 +1274,10 @@
         {
           "id": "operation-circle-line-intersection",
           "title": "直線の条件を円へ入れる",
-          "text": "交点は円と直線の両方を満たします。直線で決まる座標を円に代入し、残る座標をすべて求めます。",
-          "tex": "x^2+1=5",
-          "check": " $x^2+y^2=5$ と $y=1$ の交点は？",
-          "answer": "$x^2=4$ より $x=\\pm2$。$(-2,1),(2,1)$ の二点です。"
+          "text": "円と直線の交点では、直線で決まる座標を円の式に代入します。例えば、円 $x^2+y^2=65$ と直線 $y=-1$ なら、",
+          "tex": "x^2+1=65\\ \\Rightarrow\\ x=\\pm8",
+          "check": "円 $x^2+y^2=26$ と直線 $y=1$ の交点は？",
+          "answer": "$x^2=25$ より $x=\\pm5$。交点は $(-5,1),(5,1)$ です。"
         },
         {
           "id": "operation-circle-line-position",
@@ -3295,336 +3310,212 @@
       "answerInSteps": true
     },
     {
-      "prompt": "直線 $y=x+1$ と直線 $y=2$ の交点を求めなさい。",
-      "answer": "$(1,2)$。",
-      "hints": [
-        "同じ点の縦の座標が両方の式を満たします。",
-        "$x+1=2$ より $x=1$、$y=2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "同じ点の縦の座標が両方の式を満たします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x+1=2$ より $x=1$、$y=2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両式へ代入して $2=1+1$ と $y=2$ を満たします。"
-        }
-      ],
       "family": "line-intersection",
       "id": "figure-intersections-ready-line-intersection-1-v1",
       "lesson": "figure-intersections",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "simultaneous"
+      "repair": "simultaneous",
+      "intersection": {
+        "method": "height",
+        "first": [
+          1,
+          1
+        ],
+        "second": [
+          0,
+          2
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+y^2=1$ と直線 $y=0$ の交点をすべて求めなさい。",
-      "answer": "$(-1,0),(1,0)$。",
-      "hints": [
-        "直線で決まった縦の座標を円に代入します。",
-        "$x^2+0^2=1$ より $x=\\pm1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直線で決まった縦の座標を円に代入します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+0^2=1$ より $x=\\pm1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正負の両方が円と直線を満たすので二点です。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "figure-intersections-ready-circle-line-intersection-1-v1",
       "lesson": "figure-intersections",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "both-roots"
+      "repair": "both-roots",
+      "intersection": {
+        "method": "fixed",
+        "center": [
+          0,
+          0
+        ],
+        "square": 1,
+        "axis": "y",
+        "at": 0
+      }
     },
     {
-      "prompt": "二直線 $y=x+1$ と $y=-x+5$ の交点を、途中式とともに求めなさい。",
-      "answer": "$(2,3)$。",
-      "hints": [
-        "交点の $y$ 座標はどちらの直線でも同じです。",
-        "二つの右辺を等しいと置き、$x$ を求めます。"
-      ],
-      "steps": [
-        {
-          "title": "二つの式を結ぶ",
-          "text": "同じ点なので、二つの式の $y$ は等しくなります。",
-          "tex": "x+1=-x+5"
-        },
-        {
-          "title": "両方の座標を求める",
-          "text": "$2x=4$ より $x=2$。$y=2+1=3$ です。"
-        },
-        {
-          "title": "もう一方に代入する",
-          "text": "$-2+5=3$ も成り立つので、交点は $(2,3)$ です。"
-        }
-      ],
       "family": "line-intersection",
       "id": "figure-intersections-guided-line-intersection-1-v1",
       "lesson": "figure-intersections",
       "stage": "guided",
-      "kind": "paper",
       "repair": "simultaneous",
-      "answerInSteps": true
+      "intersection": {
+        "method": "height",
+        "first": [
+          1,
+          1
+        ],
+        "second": [
+          -1,
+          5
+        ]
+      }
     },
     {
-      "prompt": "円 $(x-1)^2+y^2=5$ と直線 $y=1$ の交点をすべて求めなさい。 途中式も書きなさい。",
-      "answer": "$(-1,1),(3,1)$。",
-      "hints": [
-        "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。",
-        "$(x-1)^2+1=5$ より $(x-1)^2=4$。したがって $x-1=\\pm2$、$x=-1,3$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(x-1)^2+1=5$ より $(x-1)^2=4$。したがって $x-1=\\pm2$、$x=-1,3$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両方の点で円の左辺は $4+1=5$、縦の座標は直線の指定値です。平方根の正負の両方を残します。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "figure-intersections-guided-circle-line-intersection-1-v1",
       "lesson": "figure-intersections",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "both-roots"
+      "repair": "both-roots",
+      "intersection": {
+        "method": "fixed",
+        "center": [
+          1,
+          0
+        ],
+        "square": 5,
+        "axis": "y",
+        "at": 1
+      }
     },
     {
-      "prompt": "二直線 $y=x+3$ と $y=-x+5$ の交点を求めなさい。",
-      "answer": "$(1,4)$。",
-      "hints": [
-        "交点は二つの式を同時に満たす点なので、同じ縦の座標を等しいと置きます。",
-        "$x+3=-x+5$ より $2x=2$、$x=1$。代入して $y=1+3=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "交点は二つの式を同時に満たす点なので、同じ縦の座標を等しいと置きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x+3=-x+5$ より $2x=2$、$x=1$。代入して $y=1+3=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "もう一方でも $y=-1+5=4$。一次方程式の解が一つなので交点はこれだけです。"
-        }
-      ],
       "family": "line-intersection",
       "id": "figure-intersections-practice-line-intersection-1-v1",
       "lesson": "figure-intersections",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "simultaneous"
+      "repair": "simultaneous",
+      "intersection": {
+        "method": "height",
+        "first": [
+          1,
+          3
+        ],
+        "second": [
+          -1,
+          5
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+(y-2)^2=5$ と直線 $y=3$ の交点をすべて求めなさい。",
-      "answer": "$(-2,3),(2,3)$。",
-      "hints": [
-        "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。",
-        "$x^2+1=5$ より $x^2=4$。したがって $x=\\pm2$、$x=-2,2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+1=5$ より $x^2=4$。したがって $x=\\pm2$、$x=-2,2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両方の点で円の左辺は $4+1=5$、縦の座標は直線の指定値です。平方根の正負の両方を残します。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "figure-intersections-practice-circle-line-intersection-1-v1",
       "lesson": "figure-intersections",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "both-roots"
+      "repair": "both-roots",
+      "intersection": {
+        "method": "fixed",
+        "center": [
+          0,
+          2
+        ],
+        "square": 5,
+        "axis": "y",
+        "at": 3
+      }
     },
     {
-      "prompt": "直線 $2x+y=4$ と直線 $x-y=2$ の交点を求めなさい。",
-      "answer": "$(2,0)$。",
-      "hints": [
-        "縦の項の符号が逆なので、両式を足すと消えます。",
-        "$3x=6$ より $x=2$。$x-y=2$ に戻して $2-y=2$、$y=0$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "縦の項の符号が逆なので、両式を足すと消えます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$3x=6$ より $x=2$。$x-y=2$ に戻して $2-y=2$、$y=0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$2\\cdot2=4$、$2-0=2$ で両式を満たします。"
-        }
-      ],
       "family": "line-intersection",
       "id": "figure-intersections-practice-line-intersection-2-v1",
       "lesson": "figure-intersections",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "simultaneous"
+      "repair": "add-equations",
+      "intersection": {
+        "method": "add",
+        "first": [
+          -2,
+          4
+        ],
+        "second": [
+          1,
+          -2
+        ]
+      }
     },
     {
-      "prompt": "円 $(x+1)^2+y^2=5$ と直線 $y=1$ の交点をすべて求めなさい。",
-      "answer": "$(-3,1),(1,1)$。",
-      "hints": [
-        "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。",
-        "$(x+1)^2+1=5$ より $(x+1)^2=4$。したがって $x+1=\\pm2$、$x=-3,1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(x+1)^2+1=5$ より $(x+1)^2=4$。したがって $x+1=\\pm2$、$x=-3,1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両方の点で円の左辺は $4+1=5$、縦の座標は直線の指定値です。平方根の正負の両方を残します。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "figure-intersections-practice-circle-line-intersection-2-v1",
       "lesson": "figure-intersections",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "both-roots"
+      "repair": "both-roots",
+      "intersection": {
+        "method": "fixed",
+        "center": [
+          -1,
+          0
+        ],
+        "square": 5,
+        "axis": "y",
+        "at": 1
+      }
     },
     {
-      "prompt": "二直線 $y=2x+1$ と $y=2x-1$ の共有点を求めなさい。",
-      "answer": "共有点はありません。",
-      "hints": [
-        "同じ縦の座標を等しいと置き、解があるかを調べます。",
-        "$2x+1=2x-1$ より $1=-1$ となり、成立しません。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "同じ縦の座標を等しいと置き、解があるかを調べます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2x+1=2x-1$ より $1=-1$ となり、成立しません。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "異なる平行線なので、図でも交点がないことと一致します。"
-        }
-      ],
       "family": "line-intersection",
       "id": "figure-intersections-practice-line-intersection-3-v1",
       "lesson": "figure-intersections",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "simultaneous"
+      "repair": "parallel",
+      "intersection": {
+        "method": "height",
+        "first": [
+          2,
+          1
+        ],
+        "second": [
+          2,
+          -1
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+y^2=5$ と直線 $y=x+1$ の交点をすべて求めなさい。",
-      "answer": "$(1,2),(-2,-1)$。",
-      "hints": [
-        "斜めの直線でも、縦の座標の式を円へ代入します。",
-        "$x^2+(x+1)^2=5$ より $2x^2+2x-4=0$、$(x+2)(x-1)=0$。$x=1,-2$ に対して $y=2,-1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "斜めの直線でも、縦の座標の式を円へ代入します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+(x+1)^2=5$ より $2x^2+2x-4=0$、$(x+2)(x-1)=0$。$x=1,-2$ に対して $y=2,-1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "どちらも二乗和が $5$ で、$y=x+1$ を満たします。二次方程式の全解を残しました。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "figure-intersections-practice-circle-line-intersection-3-v1",
       "lesson": "figure-intersections",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "both-roots"
+      "repair": "oblique",
+      "intersection": {
+        "method": "oblique",
+        "square": 5,
+        "line": [
+          1,
+          1
+        ]
+      }
     },
     {
-      "prompt": "二直線 $y=2x-1$ と $y=-x-4$ の交点を求めなさい。",
-      "answer": "$(-1,-3)$。",
-      "hints": [
-        "一つの点が両方の式を満たす条件を考えます。",
-        "二つの式の右辺を等しいと置きます。"
-      ],
-      "steps": [
-        {
-          "title": "同じ高さになる位置を求める",
-          "text": "$2x-1=-x-4$ より $3x=-3$、$x=-1$ です。"
-        },
-        {
-          "title": "両方の式で確かめる",
-          "text": "$2(-1)-1=-3$、$-(-1)-4=-3$ なので、交点は $(-1,-3)$ です。"
-        }
-      ],
       "family": "line-intersection",
       "id": "figure-intersections-review-line-intersection-1-v1",
       "lesson": "figure-intersections",
       "stage": "review",
-      "kind": "paper",
       "repair": "simultaneous",
-      "answerInSteps": true
+      "intersection": {
+        "method": "height",
+        "first": [
+          2,
+          -1
+        ],
+        "second": [
+          -1,
+          -4
+        ]
+      }
     },
     {
-      "prompt": "円 $x^2+y^2=5$ と直線 $x=-1$ の交点をすべて求めなさい。",
-      "answer": "$(-1,2),(-1,-2)$。",
-      "hints": [
-        "直線上の点はどれも $x$ 座標が同じです。",
-        "$y^2$ から $y$ を求めるときは、負の解にも注意します。"
-      ],
-      "steps": [
-        {
-          "title": "直線の条件を円に代入する",
-          "text": "$x=-1$ より $1+y^2=5$、すなわち $y^2=4$ です。"
-        },
-        {
-          "title": "二つの解を点に戻す",
-          "text": "$y=\\pm2$。どちらも円と直線の式を満たすので、交点は $(-1,2),(-1,-2)$ の二つです。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "figure-intersections-review-circle-line-intersection-1-v1",
       "lesson": "figure-intersections",
       "stage": "review",
-      "kind": "paper",
       "repair": "both-roots",
-      "answerInSteps": true
+      "intersection": {
+        "method": "fixed",
+        "center": [
+          0,
+          0
+        ],
+        "square": 5,
+        "axis": "x",
+        "at": -1
+      }
     },
     {
       "prompt": "円 $x^2+y^2=4$ の半径と、中心から直線 $y=1$ までの距離を求めなさい。",
@@ -5795,32 +5686,21 @@
       }
     },
     {
-      "prompt": "円 $x^2+y^2=5$ と直線 $y=-1$ の交点をすべて求めなさい。円に縦の座標を代入し、横の座標の正負を両方調べなさい。",
-      "answer": "$(-2,-1),(2,-1)$。",
-      "hints": [
-        "直線で決まる縦の座標を円へ代入します。",
-        "$x^2+(-1)^2=5$ より $x^2=4$、$x=\\pm2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直線で決まる縦の座標を円へ代入します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+(-1)^2=5$ より $x^2=4$、$x=\\pm2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両方とも二乗和が $5$ で、縦の座標は $-1$ です。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "chapter-three-check-guided-intersection-v1",
       "lesson": "chapter-three-check",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "operation-circle-line-intersection"
+      "repair": "operation-circle-line-intersection",
+      "intersection": {
+        "method": "fixed",
+        "center": [
+          0,
+          0
+        ],
+        "square": 5,
+        "axis": "y",
+        "at": -1
+      }
     },
     {
       "prompt": "点 $P$ は $y=2x+4$ 上にあり、$-1\\le x\\le2$ です。$x$ 座標を $t$ として、$P$ の座標と $t$ の範囲を書きなさい。",
@@ -6292,116 +6172,74 @@
       "answerInSteps": true
     },
     {
-      "prompt": "二直線 $y=x+3$ と $y=-x+5$ の交点を求めなさい。",
-      "answer": "$(1,4)$。",
-      "hints": [
-        "交点は二つの式を同時に満たす点なので、同じ縦の座標を等しいと置きます。",
-        "$x+3=-x+5$ より $2x=2$、$x=1$。代入して $y=1+3=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "交点は二つの式を同時に満たす点なので、同じ縦の座標を等しいと置きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x+3=-x+5$ より $2x=2$、$x=1$。代入して $y=1+3=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "もう一方でも $y=-1+5=4$。一次方程式の解が一つなので交点はこれだけです。"
-        }
-      ],
       "family": "line-intersection",
       "id": "chapter-three-check-practice-line-intersection-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-line-intersection"
+      "repair": "operation-line-intersection",
+      "intersection": {
+        "method": "height",
+        "first": [
+          2,
+          3
+        ],
+        "second": [
+          -1,
+          0
+        ]
+      }
     },
     {
-      "prompt": "二直線 $y=x+1$ と $y=-x+3$ の交点を求めなさい。",
-      "answer": "$(1,2)$。",
-      "hints": [
-        "交点は二つの式を同時に満たす点なので、同じ縦の座標を等しいと置きます。",
-        "$x+1=-x+3$ より $2x=2$、$x=1$。代入して $y=1+1=2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "交点は二つの式を同時に満たす点なので、同じ縦の座標を等しいと置きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x+1=-x+3$ より $2x=2$、$x=1$。代入して $y=1+1=2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "もう一方でも $y=-1+3=2$。一次方程式の解が一つなので交点はこれだけです。"
-        }
-      ],
       "family": "line-intersection",
       "id": "chapter-three-check-review-line-intersection-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-line-intersection"
+      "repair": "operation-line-intersection",
+      "intersection": {
+        "method": "height",
+        "first": [
+          1,
+          -1
+        ],
+        "second": [
+          -1,
+          5
+        ]
+      }
     },
     {
-      "prompt": "円 $(x+1)^2+(y-2)^2=5$ と直線 $y=3$ の交点をすべて求めなさい。",
-      "answer": "$(-3,3),(1,3)$。",
-      "hints": [
-        "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。",
-        "$(x+1)^2+1=5$ より $(x+1)^2=4$。したがって $x+1=\\pm2$、$x=-3,1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(x+1)^2+1=5$ より $(x+1)^2=4$。したがって $x+1=\\pm2$、$x=-3,1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両方の点で円の左辺は $4+1=5$、縦の座標は直線の指定値です。平方根の正負の両方を残します。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "chapter-three-check-practice-circle-line-intersection-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-circle-line-intersection"
+      "repair": "operation-circle-line-intersection",
+      "intersection": {
+        "method": "fixed",
+        "center": [
+          -1,
+          2
+        ],
+        "square": 5,
+        "axis": "y",
+        "at": 3
+      }
     },
     {
-      "prompt": "円 $(x-1)^2+y^2=5$ と直線 $y=1$ の交点をすべて求めなさい。",
-      "answer": "$(-1,1),(3,1)$。",
-      "hints": [
-        "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。",
-        "$(x-1)^2+1=5$ より $(x-1)^2=4$。したがって $x-1=\\pm2$、$x=-1,3$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直線の条件で縦の座標が決まるので、円に代入して横の座標をすべて求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(x-1)^2+1=5$ より $(x-1)^2=4$。したがって $x-1=\\pm2$、$x=-1,3$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両方の点で円の左辺は $4+1=5$、縦の座標は直線の指定値です。平方根の正負の両方を残します。"
-        }
-      ],
       "family": "circle-line-intersection",
       "id": "chapter-three-check-review-circle-line-intersection-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-circle-line-intersection"
+      "repair": "operation-circle-line-intersection",
+      "intersection": {
+        "method": "fixed",
+        "center": [
+          -2,
+          1
+        ],
+        "square": 5,
+        "axis": "y",
+        "at": -1
+      }
     },
     {
       "prompt": "円 $(x-1)^2+y^2=16$ と直線 $y=1$ は、二点で交わる・接する・共有点がない、のどれですか。理由も書きなさい。",

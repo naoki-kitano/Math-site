@@ -82,34 +82,6 @@ function coordinates(
     </>
   );
 }
-function intersections(p: Plot, t: number) {
-  const x = between(-1, 2, part(t)),
-    y = x * x;
-  return (
-    <>
-      {p.axes()}
-      {p.curve((z) => z * z, -1.9, 2.3, teal)}
-      {p.curve((z) => z + 2, -1.9, 2.3, gold)}
-      {p.line([x, y], [x, x + 2], navy, 2.6)}
-      {p.dot([x, y], teal, 3)}
-      {p.dot([x, x + 2], gold, 3)}
-      {indexed(
-        [-1, 2].map((root) => (
-          <>
-            {p.dot([root, root * root], navy, 3)}
-            {p.label(
-              [root, root * root],
-              root < 0 ? "(-1,1)" : "(2,4)",
-              root < 0 ? -39 : 34,
-              -4,
-              58,
-            )}
-          </>
-        )),
-      )}
-    </>
-  );
-}
 function circleLine(p: Plot, t: number) {
   const d = along([0.65, 2, 2.6], t),
     x = Math.sqrt(Math.max(0, 4 - d * d));
@@ -245,15 +217,7 @@ export const geometryOperations: OperationMap = {
   "point-line-distance": "existing",
   "circle-equation": "existing",
   "circle-completing-square": "existing",
-  "figure-intersections": scene(
-    "同じ入力で二つの高さを比べる",
-    [
-      "$y=x^2$ と $y=x+2$ の同じ横座標に点を置きます。",
-      "高さが一致する入力は $x^2=x+2$ の解 $x=-1,2$。対応する高さまで求めると交点が決まります。",
-    ],
-    [-2.25, 2.8, -0.6, 5.7],
-    intersections,
-  ),
+  "figure-intersections": "existing",
   "circle-line-position": scene(
     "直線を円から遠ざける",
     [

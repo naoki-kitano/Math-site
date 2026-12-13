@@ -31,7 +31,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(kind==="crossing"?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -118,6 +118,45 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function crossing(time){
+    const ox=val(svg,"data-ox"),oy=val(svg,"data-oy"),s=val(svg,"data-unit");
+    const pair=(sel,i)=>[(attr(sel,"x"+i)-ox)/s,(oy-attr(sel,"y"+i))/s];
+    const axes=all("foreignObject [data-tex]").map(n=>n.dataset.tex);
+    check(axes[0]==="x"&&axes[1]==="y","missing axes");
+    const onLine=([x,y],[m,n])=>compare(y,m*x+n);
+    if(task.first){
+      for(const i of [1,2]){
+        onLine(pair("[data-first]",i),task.first);
+        onLine(pair("[data-second]",i),task.second);
+      }
+      const a=pair("[data-gap]",1),b=pair("[data-gap]",2);
+      onLine(a,task.first);onLine(b,task.second);compare(a[0],b[0]);
+      const parallel=task.first[0]===task.second[0];
+      const gap=Math.abs(a[1]-b[1]);
+      compare(gap,parallel?Math.abs(task.first[1]-task.second[1]):Math.abs(task.first[0]-task.second[0])*1.6*(1-time));
+      if(time===1)check(axes.includes("P")===!parallel,"point at nonintersection");
+    }else{
+      const [x,y]=task.center??[0,0];
+      compare(attr("[data-locus]","cx"),ox+s*x);compare(attr("[data-locus]","cy"),oy-s*y);
+      compare(attr("[data-locus]","r"),s*Math.sqrt(task.square));
+      const onGiven=pt=>task.method==="fixed"?compare(pt[task.axis==="x"?0:1],task.at):onLine(pt,task.line);
+      const [a,b]=[1,2].map(i=>pair("[data-span]",i));
+      for(const i of [1,2]){
+        onGiven(pair("[data-given]",i));
+        const point=pair("[data-span]",i);
+        onGiven(point);
+        const q=(point[0]-x)**2+(point[1]-y)**2;
+        if(time===1||task.method==="oblique"&&i===1)compare(q,task.square);
+        else check(q<=task.square+.0001,"the highlighted part left the circle");
+      }
+      const j=task.axis==="x"?1:0;
+      if(task.method==="fixed"){
+        compare(a[j]+b[j],2*task.center[j]);
+        compare(b[j]-a[j],2*Math.sqrt(task.square-(task.at-task.center[1-j])**2)*time);
+      }
+      if(time===1)check(a[j]<b[j]&&axes.slice(2).join("")==="PQC","ordered intersections");
+    }
   }
   function circle(time){
     const curve=required("[data-circumference]");
@@ -498,7 +537,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="circle")circle(t);
+      if(kind==="crossing")crossing(t);
+      else if(kind==="circle")circle(t);
       else if(kind==="foot")foot(t);
       else if(kind==="direction")direction(t);
       else if(kind==="section")section(t);

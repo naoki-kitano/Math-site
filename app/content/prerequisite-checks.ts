@@ -148,6 +148,8 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
   "値が $-2$ から $3$ へ変わりました。「後の値から前の値を引く」とどれですか。",["$3-(-2)=5$","$-2-3=-5$","$3-2=1$"],0,"後の値 $3$ から前の値 $-2$ を引きます。順序と負号の両方を確かめます。"),
  p("vertex","平方の形と頂点","m1-completing-square","vertex-reading",["power","equation"],
   "$y=(x-2)^2+3$ の頂点はどれですか。",["$(-2,3)$","$(2,3)$","$(2,-3)$"],1,"二乗が$0$になるのは $x=2$。そのとき $y=3$ なので頂点は $(2,3)$。"),
+ p("two-roots","二乗の方程式","jr-quadratic-equation","square",["natural-power"],
+  "$x^2=36$ の解をすべて選んだものは？",["$x=6$","$x=-6$","$x=6,-6$"],2,"$6$ と $-6$ は、どちらも二乗すると $36$ です。絶対値が $6$ の数はこの二つです。"),
  p("quadratic-solve","二次方程式の解の公式","m1-quadratic-formula","quadratic-formula",["power","root"],
   "$x^2-6x+3=0$ の解はどれですか。",[m`$3\pm\sqrt6$`,m`$-3\pm\sqrt6$`,"$3$"],0,m`$a=1,b=-6,c=3$ を代入すると、$x=\frac{6\pm\sqrt{36-12}}{2}=3\pm\sqrt6$。`),
  p("discriminant","実数解の個数","m1-quadratic-formula","discriminant-count",["power"],

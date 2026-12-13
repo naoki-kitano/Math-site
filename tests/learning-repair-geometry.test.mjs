@@ -892,3 +892,90 @@ test("a circle, a single point and an empty set require the same decision before
     assert.ok(q.answerInSteps);
   }
 });
+
+test("both equations hold at each intersection. Parallel lines never earn credit for a unique crossing",async()=>{
+  const {crossing,cut,chord}=await loadContent("../lib/intersections");
+  const {reviewCandidatesFor}=await loadContent("../lib/progress");
+  const taskFor=q=>q.steps.find(s=>s.drawing?.kind==="crossing")?.drawing.task;
+  const questions=questionBank.filter(taskFor);
+  const tasks=new Set();
+  assert.equal(questions.length,21);
+  for(const q of questions){
+    const task=taskFor(q);
+    tasks.add(task.method);
+    assert.ok(q.answerInSteps);
+    const work=q.steps.map(s=>s.text+(s.tex??"")).join(" ");
+    if(!q.pairedReviewOf){
+      const next=reviewCandidatesFor(q.id);
+      assert.ok(next.length,q.id);
+      for(const v of next){
+        const t=taskFor(v);
+        assert.equal(t.method,task.method);
+        if("first" in task)assert.equal(t.first[0]===t.second[0],task.first[0]===task.second[0]);
+      }
+    }
+    const verify=p=>{
+      assert.ok(q.answer.includes("("+p.join(",")+")"),q.id);
+      assert.ok(work.includes("("+p.join(",")+")"),q.id);
+    };
+    if(task.first){
+      const p=crossing(task);
+      if(!p){
+        assert.match(work,/交点はありません/);
+        assert.equal(task.first[0],task.second[0]);
+        assert.notEqual(task.first[1],task.second[1]);
+        continue;
+      }
+      for(const [m,b] of [task.first,task.second])close(p[1],m*p[0]+b);
+      verify(p);continue;
+    }
+    const {center,square,foot,line,points}=cut(task);
+    assert.equal(points.length,2);
+    close(dist(foot,points[0])**2+dist(foot,center)**2,square);
+    closePoint(midpoint(...points),foot);
+    for(const p of points){
+      close(dist(center,p)**2,square);
+      close(line.a*p[0]+line.b*p[1]+line.c,0);
+      verify(p);
+    }
+    for(const k of [-3,2]){
+      const other=chord(center,square,{a:k*line.a,b:k*line.b,c:k*line.c});
+      other.points.forEach((p,i)=>closePoint(p,points[i]));
+    }
+  }
+  assert.equal(tasks.size,4);
+  assert.throws(()=>crossing({first:[1,0],second:[1,0]}));
+  assert.throws(()=>chord([0,0],0,{a:1,b:0,c:-1}));
+});
+
+test("an opposite sign in the fixed coordinate can still disclose both unknown coordinates",async()=>{
+  const {requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
+  const request=text=>[...requestedCalculations(text).keys()];
+  const equivalent=(left,right)=>request(left).some(k=>calculationKeys(right).has(k));
+  const task="円 $x^2+y^2=5$ と直線 $y=-1$ の交点をすべて求めなさい。";
+  assert.ok(equivalent(task,"$x^2+y^2=5$ と $y=1$ の交点は？"));
+  assert.ok(equivalent(task,"$x^2+1=5$ です。"));
+  const guided=task+"　直線の条件を代入し、二乗の方程式の解をすべて調べなさい。";
+  assert.ok(equivalent(guided,"$x^2=4$"));
+  assert.ok(!equivalent(guided,"$y=-1$"));
+  assert.ok(!equivalent(guided,"円 $x^2+y^2=65$ と直線 $y=-1$ の交点は？"));
+  assert.ok(!equivalent(task,"$x^2+y^2=5$ と $x=1$ の交点は？"));
+  assert.ok(!equivalent(task,"$(x+1)^2+y^2=5$ と $y=1$ の交点は？"));
+  assert.ok(equivalent("円 $(x+1)^2+(y-2)^2=5$ と直線 $x=-2$ の交点は？","$(y-2)^2=4$"));
+  assert.deepEqual(request(task.replace("交点をすべて","共有点の個数を")),[]);
+  const {repairForCheck}=await loadContent("targeted-repair");
+  const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+  const {reviewCandidatesFor}=await loadContent("../lib/progress");
+  const fixed=q=>q.steps.some(s=>s.drawing?.kind==="crossing"&&s.drawing.task.method==="fixed");
+  for(const q of questionBank.filter(fixed)){
+    for(const r of [q,...reviewCandidatesFor(q.id)]){
+      for(const c of diagnosticChecksFor(r)){
+        const {repair,practice}=repairForCheck(c,[q,r]);
+        for(const pending of [q,r]){
+          for(const row of [repair.text,repair.check,repair.answer,...practice.map(e=>e.prompt)])
+            assert.ok(!equivalent(pending.prompt,row),pending.id+" / "+row);
+        }
+      }
+    }
+  }
+});

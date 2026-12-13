@@ -6,6 +6,7 @@ import { practiceAlternatesM2 } from "./practice-alternates-m2";
 import { practiceAlternatesM3 } from "./practice-alternates-m3";
 
 export type ReviewAlternate = {
+  reserveDuringRepair?: string[];
   prompt: string;
   hint: string;
   answer: string;

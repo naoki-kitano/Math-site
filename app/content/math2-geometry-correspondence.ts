@@ -92,6 +92,14 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
    {label:'二つの境目',text:m`一般には外接で $d=r+s$、内接で $d=|r-s|$。二つの境目の間なら、二点で交わります。`,formulas:[m`|r-s|<d<r+s`],diagram:diagram('two-circles',2)}
   ]
  },
+ 'figure-intersections':{
+  title:'二つの条件を同時に満たす点',goal:'二つの式から一つの文字を消し、交点をすべて求めます。',check:'',
+  steps:[
+   {label:'二直線',text:m`直線 $y=x+3$ と $y=1$ の交点 $P$ を探します。同じ $x$ で比べて、高さの差が $0$ になる点です。`,diagram:diagram('crossing',0,true),formulas:[m`{\color{#006c60}{x+3}}={\color{#9a520a}{1}}\ \Rightarrow\ P(-2,1)`]},
+   {label:'円と直線',text:m`直線 $y=1$ はそのままに、相手を円 $x^2+y^2=5$ に変えます。$x^2=4$ より $x=\pm2$。交点は二つです。`,diagram:diagram('crossing',1,true),formulas:[m`P(-2,1),\quad Q(2,1)`]},
+   {label:'実数解を調べる',text:m`二つの式を連立し、実数解をすべて求めます。一方の座標が分かったら、元の式に戻してもう一方を求めます。`,formulas:[],question:'連立した式に実数解がなければ、交点はありません。'}
+  ]
+ },
  'circle-line-position':{
   title:'同じ円で、距離を比べる',goal:'中心からの距離が変わると、交点がどう変わるかを見ます。',check:m`半径 $r>0$、垂線の長さ $d\ge0$ を比べます。`,
   steps:[

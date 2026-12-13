@@ -1,6 +1,7 @@
 import type {Step,StepDrawing} from "../content/lessons";
 import {movesBox} from "../lib/box-geometry";
 import {distinctSteps} from "../lib/step-heading";
+import IntersectionPicture from "./IntersectionPicture";
 import CirclePicture from "./CirclePicture";
 import FootPicture from "./FootPicture";
 import DirectionPicture from "./DirectionPicture";
@@ -17,6 +18,7 @@ import ConfidencePicture from "./ConfidencePicture";
 
 function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
+    case "crossing":return <IntersectionPicture key={key} task={drawing.task}/>;
     case "circle":return <CirclePicture key={key} task={drawing.task}/>;
     case "foot":return <FootPicture key={key} task={drawing.task}/>;
     case "direction":return <DirectionPicture key={key} task={drawing.task}/>;
@@ -44,6 +46,6 @@ export function stepPicture(steps:Step[],key:string|number){
   return {
     after,
     node:picture(drawing,key),
-    pair:drawing.workingTex!==undefined||drawing.kind==="box"&&!movesBox(drawing.task)?"always":true,
+    pair:drawing.workingTex!==undefined||drawing.kind==="crossing"||drawing.kind==="box"&&!movesBox(drawing.task)?"always":true,
   } as const;
 }

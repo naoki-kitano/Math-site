@@ -56,12 +56,6 @@ const figures:Record<string,Diagram[]>={
   {title:"右辺は半径の二乗",description:"$(x+1)^2+y^2=4$ なので、半径は $2$ です。",xRange:[-4,2],yRange:[-3,3],
    circles:[{x:-1,y:0,r:2,label:"中心 $(-1,0)$、半径 $2$"}],points:[{x:-1,y:0,label:"中心 $(-1,0)$"}]}
  ],
- "figure-intersections":[
-  {title:"両方の直線上にある一点",description:"同じ点の縦の座標を二通りに表すと、連立する式ができます。",xRange:[-2,4],yRange:[-1,5],
-   curves:[{label:"$y=x+1$",value:x=>x+1},{label:"$y=-x+3$",value:x=>-x+3,color:blue}],points:[{x:1,y:2,label:"交点 $(1,2)$"}]},
-  {title:"同じ縦の座標、二つの交点",description:"$y=1$ を円の式へ入れると、横の座標が二つ求まります。",xRange:[-3,3],yRange:[-3,3],
-   circles:[{x:0,y:0,r:Math.sqrt(5),label:"$x^2+y^2=5$"}],curves:[{label:"$y=1$",value:()=>1,color:blue}],points:[{x:-2,y:1,label:"$(-2,1)$"},{x:2,y:1,label:"$(2,1)$"}]}
- ],
  "circle-line-position":[
   {title:"距離が半径より小さい",description:"中心が直線上にあるので距離は $0$。円を横切り、交点が二つあります。",xRange:[-5,3],yRange:[-4,4],
    circles:[{x:-1,y:0,r:3,label:"中心 $(-1,0)$、半径 $3$"}],curves:[{label:"直線 $y=0$",value:()=>0,color:blue}],points:[{x:-4,y:0,label:"交点 $(-4,0)$"},{x:2,y:0,label:"交点 $(2,0)$"}]},

@@ -1,3 +1,4 @@
+import {intersectionQuestion,intersectionSample,type IntersectionQuestion,type IntersectionSample} from "./intersection-exercises";
 import {circleQuestion,circleExample,type CircleQuestion,type CircleExample} from "./circle-exercises";
 import {lineGapQuestion,type LineGapQuestion} from "./line-gap-exercises";
 import {directionQuestion,type DirectionQuestion} from "./direction-exercises";
@@ -24,6 +25,7 @@ export type StepDrawing = {
   /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
   workingTex?: string;
 } & (
+  | {kind:"crossing"; task: import("../lib/intersections").Intersection}
   | {kind:"circle"; task: import("../lib/circle-construction").CircleConstruction}
   | {kind:"foot"; task: import("../lib/line-gap").LineGap}
   | {kind:"direction"; task: import("../lib/line-direction").Direction}
@@ -184,14 +186,15 @@ exercises.push(...chapterOneExercises);
 lessons.push(...chapterTwoLessons);
 exercises.push(...chapterTwoExercises);
 const chapterThree=chapterThreeData as {
- lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample)[]})[];
- exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion)[];
+ lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample|IntersectionSample)[]})[];
+ exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion|IntersectionQuestion)[];
 };
 for(const l of chapterThree.lessons){
-  lessons.push({...l,examples:l.examples.map(e=>"circle" in e?circleExample(e):e)});
+  lessons.push({...l,examples:l.examples.map(e=>"intersection" in e?intersectionSample(e):"circle" in e?circleExample(e):e)});
 }
 for(const q of chapterThree.exercises){
-  if("circle" in q)exercises.push(circleQuestion(q));
+  if("intersection" in q)exercises.push(intersectionQuestion(q));
+  else if("circle" in q)exercises.push(circleQuestion(q));
   else if("gap" in q)exercises.push(lineGapQuestion(q));
   else if("direction" in q)exercises.push(directionQuestion(q));
   else if("line" in q)exercises.push(lineQuestion(q));
