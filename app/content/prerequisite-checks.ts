@@ -41,6 +41,30 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
  p("primitive-power","微分して原始関数を選ぶ","antiderivatives","primitive",["power-derivative"],
   "$8x$ の原始関数はどれですか。",["$8x^2$","$4x^2$","$8$"],1,
   m`$4x^2$ の微分は $4\cdot2x=8x$ です。`),
+ p("coordinate-delta","二点の座標の変化","jr-coordinates","delta",["coordinates","sign"],
+  "$A(2,-1)$ から $B(5,4)$ へ動きます。縦の座標の変化を表す式は？",
+  ["$5-2$","$4-(-1)$","$-1-4$"],1,
+  "縦の座標は $-1$ から $4$ へ変わります。後の値から前の値を引くので、$4-(-1)=5$ です。"),
+ p("semicircle","半径が1の上半円と三角比","m1-trig-coordinates","endpoint-ratios",["coordinates","trig"],
+  m`原点を中心とする半径 $1$ の上半円で、角 $\theta$ に対応する点が $(x,y)$ です。$\sin\theta$ はどれですか。`,
+  ["$x$","$-y$","$y$"],2,
+  m`正弦は縦の座標を半径で割った値です。半径が $1$ なので $\sin\theta=y$ です。`),
+ p("sine-pair","同じ正弦をもつ二つの角","m1-equal-sines","same-height",["semicircle"],
+  m`$0^\circ$ 以上 $180^\circ$ 以下で、$35^\circ$ と正弦が等しい別の角は？`,
+  [m`$55^\circ$`,m`$145^\circ$`,m`$125^\circ$`],1,
+  m`上半円で左右対称の二点は高さが同じです。もう一方の角は $180^\circ-35^\circ=145^\circ$ です。`),
+ p("remaining-balls","取り出した後に残る個数","ma-equally-likely","remaining",["probability"],
+  m`赤玉 $5$ 個、青玉 $4$ 個から赤玉を $1$ 個取り除きました。残った玉からどれも同じ確率で $1$ 個選ぶとき、赤玉の確率は？`,
+  [m`$\frac48$`,m`$\frac49$`,m`$\frac58$`],0,
+  m`赤玉は $5-1=4$ 個、全部で $9-1=8$ 個なので、赤玉の確率は $\frac48$ です。`),
+ p("independent-product","独立な二つの試行で両方とも起こる確率","ma-independent-trials","independent-product",["probability"],
+  m`独立な二つの試行の成功確率がそれぞれ $\frac14$、$\frac13$ です。両方で成功する確率は？`,
+  [m`$\frac7{12}$`,m`$\frac1{12}$`,m`$\frac13$`],1,
+  m`独立なので、最初が成功でも次の成功確率は $\frac13$ のままです。両方が成功する確率は $\frac14\times\frac13=\frac1{12}$ です。`),
+ p("inclusive-terms","両端を含む項数","mb-sequence-terms","count-indices",[],
+  "第 $4$ 項から第 $8$ 項まで、両端を含めると何項ですか。",
+  ["$4$ 項","$8$ 項","$5$ 項"],2,
+  "添字は $4,5,6,7,8$ です。間隔は $8-4=4$ 個で、最初の項も数えると $5$ 項です。"),
  p("fractional-power","根号を分数の指数で表す","exponent-extension","rational-power",[],
   m`$a>0$ のとき、$\sqrt[3]{a^2}$ と等しいものはどれですか。`,
   [m`$a^{\frac32}$`,m`$a^{\frac23}$`,"$a^{-2}$"],1,
@@ -231,7 +255,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
   "$-7$ を $3$ で割った商と余りはどれですか。余りは $0$ 以上 $3$ 未満とします。",["商 $-2$、余り $-1$","商 $-3$、余り $2$","商 $-3$、余り $-2$"],1,"$-7=3\\cdot(-3)+2$。余りは $0\\leqq2<3$ を満たします。"),
  p("parity","偶数・奇数の文字による表示","m1-direct-proof","parity-algebra",[],
   "奇数を表す式はどれですか。$k$ は整数とします。",["$2k$","$2k+1$","$k+1$"],1,"奇数は $2$ で割ると余り $1$ になるので、$2k+1$ と表せます。$k+1$ は偶数にもなります。"),
- p("binomial-condition","反復試行の条件","ma-repeated-trials","binomial-condition",["independence"],
+ p("binomial-condition","反復試行の条件","ma-repeated-trials","binomial-condition",["independent-product"],
   "成功確率が毎回同じ $p$ の試行を $n$ 回行います。二項分布を使うには、さらに何が必要ですか。",["各試行が独立であること","成功と失敗の回数が同じこと","$p$ が必ず半分であること"],0,"各試行の独立性も必要です。確率が同じという条件だけでは二項分布とは限りません。"),
  p("distance-sign","二点間の距離と符号","m1-absolute-distance","two-points",["absolute"],
   "数直線上の二点 $2,-1$ の間の距離はどれですか。",["$-3$","$3$","$1$"],1,"座標の差は $-1-2=-3$ ですが、二点間の距離はその絶対値 $|-1-2|=3$ です。"),
@@ -244,7 +268,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
 ];
 // Where the destination has only broader exercises, use its focused worked check instead
 // of presenting a different operation as equivalent practice.
-const noBroaderPractice=["average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
+const noBroaderPractice=["coordinate-delta","semicircle","sine-pair","remaining-balls","inclusive-terms","average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
 for(const id of noBroaderPractice)prerequisiteChecks.find(c=>c.id===id)!.practice=[];
 const derivative=prerequisiteChecks.find(c=>c.id==="derivative")!;
 derivative.practice=["m3-derivative-meaning-practice-3-v1","m3-derivative-meaning-practice-5-v1","m3-derivative-meaning-practice-6-v1"];
