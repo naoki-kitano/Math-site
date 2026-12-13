@@ -6,6 +6,7 @@ import {polesReview} from "./poles-exercises";
 import {solutionsReview} from "./solutions-exercises";
 import {bandReview} from "./band-exercises";
 import {additionReview} from "./addition-exercises";
+import {scaledReview} from "./scaled-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -787,24 +788,11 @@ export const practiceAlternatesM2 = {
   "trig-synthesis-check-check-tan-addition-v1": additionReview({fn:"tan",first:[1,2],second:[1,5],sign:1}),
   "trig-synthesis-check-check-review-tan-addition-v1": additionReview({fn:"tan",first:[1,2],second:[1,5],sign:-1}),
   // 二倍角と半角
-  "trig-double-half-guided-double-cosine-v1": {
-    kind: "paper", prompt: m`$\cos\theta=-\dfrac45$ のとき、余弦だけの公式を使って $\cos2\theta$ を求めなさい。`,
-    hint: m`正弦の値が要らない形を選びます。`,
-    title: "余弦の二乗を使う", reason: m`$\cos2\theta=2\cos^2\theta-1$ なので、$2\left(-\dfrac45\right)^2-1=\dfrac{32}{25}-1=\dfrac7{25}$ です。`,
-    answer: m`$\dfrac7{25}$`,
-  },
-  "trig-double-half-practice-double-tangent-v1": {
-    kind: "paper", prompt: m`$\tan\theta=2$ のとき $\tan2\theta$ を求めなさい。`,
-    hint: m`正接の二倍角の公式で、分母が $0$ にならないかも確かめます。`,
-    title: "二乗の前の負号に注意する", reason: m`分母は $1-\tan^2\theta=1-4=-3$ で $0$ ではありません。$\tan2\theta=\dfrac{2\tan\theta}{1-\tan^2\theta}=\dfrac4{-3}=-\dfrac43$ です。`,
-    answer: m`$-\dfrac43$`,
-  },
-  "trig-double-half-practice-double-undefined-v1": {
-    kind: "paper", prompt: m`$\theta=\dfrac{3\pi}4$ で $\tan2\theta$ は定義されますか。理由も答えなさい。`,
-    hint: m`二倍した角の単位円上の位置を考えます。`,
-    title: "二倍した角の余弦を調べる", reason: m`$2\theta=\dfrac{3\pi}2$ なので余弦は $0$ です。正接は正弦を余弦で割るため、定義されません。`,
-    answer: m`定義されません。$\cos2\theta=0$ です。`,
-  },
+  "trig-double-half-ready-double-form-v1": scaledReview({mode:"value",given:"sin",ratio:[2,5]}),
+  "trig-double-half-guided-double-cosine-v1": scaledReview({mode:"value",given:"cos",ratio:[-4,5],supplied:true}),
+  "trig-double-half-practice-double-tangent-v1": scaledReview({mode:"slope",ratio:[2,1]}),
+  "trig-double-half-practice-double-undefined-v1": scaledReview({mode:"exists",angle:90}),
+  "trig-double-half-practice-half-negative-v1": scaledReview({mode:"half",cos:[2,3],below:false,ask:"cos"}),
   // 三角関数の合成
   "trig-synthesis-check-guided-maximum-v1": {
     kind: "paper", prompt: m`すべての実数 $\theta$ について、$\sin\theta-\cos\theta$ を合成して最大値と最小値を求めなさい。`,
@@ -815,12 +803,7 @@ export const practiceAlternatesM2 = {
   },
   // 第4章のまとめ
   "trig-synthesis-check-check-guided-boundary-v1": solutionsReview({fn:"sin",at:210,form:"twice"}),
-  "trig-synthesis-check-check-guided-half-v1": {
-    kind: "paper", prompt: m`$0<\theta<\pi$ で $\cos\theta=-\dfrac79$ です。先に半角の範囲を書き、$\cos\dfrac{\theta}2$ を求めなさい。`,
-    hint: m`符号を先に決めてから、半角の公式で二乗を求めます。`,
-    title: "半角がある側で符号を選ぶ", reason: m`$0<\dfrac\theta2<\dfrac\pi2$ なので余弦は正です。$\cos^2\dfrac\theta2=\dfrac{1+\cos\theta}{2}=\dfrac19$ より、$\cos\dfrac\theta2=\dfrac13$ です。`,
-    answer: m`$\dfrac13$`,
-  },
+  "trig-synthesis-check-check-guided-half-v1": scaledReview({mode:"half",cos:[-7,9],below:false,ask:"cos",rangeFirst:true}),
   // 指数を広げる
   "exponent-extension-ready-zero-negative-power-1-v1": {
     kind: "paper", prompt: m`$\left(\dfrac13\right)^0$ を求めなさい。`,

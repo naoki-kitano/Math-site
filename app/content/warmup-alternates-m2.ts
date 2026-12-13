@@ -1,3 +1,4 @@
+import {scaledReview} from "./scaled-exercises";
 import {angleReview} from "./radian-exercises";
 import {lineReview} from "./line-exercises";
 import type { ReviewAlternate } from "./review-alternates";
@@ -385,12 +386,7 @@ export const warmupAlternatesM2 = {
     title: "同じ分母で数える", reason: m`$\frac{\pi}{2}$ は $\frac{\pi}{6}$ の三つ分です。合わせると $\frac{4\pi}{6}=\frac{2\pi}{3}$ です。`,
     answer: m`$\frac{2\pi}{3}$`,
   },
-  "trig-double-half-ready-half-range-v1": {
-    kind: "paper", prompt: m`$\frac{\pi}{2}<\theta<\pi$ のとき、$\frac{\theta}{2}$ の範囲とその余弦の符号を答えなさい。`,
-    hint: m`端の角も半分にして、終辺の位置を決めます。`,
-    title: "半分の角の象限を見る", reason: m`各辺を $2$ で割ると $\frac{\pi}{4}<\frac{\theta}{2}<\frac{\pi}{2}$。第 $1$ 象限で $x$ 座標が正なので、余弦は正です。`,
-    answer: m`$\frac{\pi}{4}<\frac{\theta}{2}<\frac{\pi}{2}$、正`,
-  },
+  "trig-double-half-ready-half-range-v1": scaledReview({mode:"wedge",lo:90,hi:180}),
   "trig-synthesis-check-ready-coefficients-v1": {
     kind: "paper", prompt: m`$a$ は定数です。$3\sin(x+a)$ を展開し、$\sin x$ と $\cos x$ の係数をそれぞれ答えなさい。`,
     hint: m`正弦の加法定理を使い、どの項にも外の数を掛けます。`,

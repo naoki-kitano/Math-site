@@ -66,15 +66,20 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   ],
  },
  'trig-double-half':{
-  title:'半角の平方を求め、範囲から符号を選ぶ',goal:'二倍角の公式の中身を対応させ、平方と符号を分けて考えます。',
-  check:m`この例は $\pi<\theta<2\pi$、$\cos\theta=-\frac35$。`,
+  title:'二倍角と半角',goal:'分かっている値に合う式を選び、角の範囲から符号を決めます。',check:'',
   steps:[
-   {label:'同じ角を二つ足す',text:m`加法定理に同じ角 $u$ を入れます。$\cos^2u=1-\sin^2u$ で正弦にそろえます。`,formulas:[m`\cos(u+u)=\cos^2u-\sin^2u`,m`\cos 2u=1-2\sin^2u`]},
-   {label:'角を半分にする',text:m`$\theta$ から半角の値を求めたいので、$2u=\theta$、つまり $u=\frac\theta2$ と置きます。`,formulas:[m`\cos({\color{#176c82}{2u}})=1-2\sin^2{\color{#936114}{u}}`,m`\cos{\color{#176c82}{\theta}}=1-2\sin^2{\color{#936114}{\frac\theta2}}`]},
-   {label:'平方の値を取り出す',text:m`両辺を整理して、$2\sin^2\frac\theta2=1-\cos\theta$。$2$ で割ると平方の値が得られます。`,formulas:[m`\sin^2\frac\theta2=\frac{1-\cos\theta}2=\frac45`,m`\cos^2\frac\theta2=1-\frac45=\frac15`]},
-   {label:'半角の範囲',text:m`元の範囲の各辺を $2$ で割ります。半角は第二象限なので、正弦は正、余弦は負です。`,formulas:[],diagram:{kind:'m2-trig-half-range',stage:0}},
-   {label:'座標の符号を選ぶ',text:m`平方から分かる大きさに、半角の座標の符号を付けます。`,formulas:[m`\sin\frac\theta2=\frac{2\sqrt5}5`,m`\cos\frac\theta2=-\frac{\sqrt5}5`],diagram:{kind:'m2-trig-half-sign',stage:0}}
-  ]
+   {label:'同じ角をもう一度回す',text:m`角を倍にするには、同じ角をもう一度足します。加法定理に $\theta$ を二つ入れると、正弦では同じ積が二つできます。`,
+    formulas:[m`\sin2\theta=2\sin\theta\cos\theta`,m`\cos2\theta=\cos^2\theta-\sin^2\theta`],diagram:{kind:'m2-trig-scale',stage:0,animated:true}},
+   {label:'一つの値が分かればよい理由',text:m`高さが同じ二点は、角を倍にすると横の座標がそろいます。$\cos^2\theta$ を $1-\sin^2\theta$ に替えると、正弦だけで計算できます。`,
+    formulas:[m`\cos2\theta=1-2\sin^2\theta`],diagram:{kind:'m2-trig-scale',stage:1,animated:true}},
+   {label:'余弦だけが分かるとき',text:m`反対に、$\sin^2\theta$ を $1-\cos^2\theta$ に替えれば、余弦だけで計算できます。`,formulas:[m`\begin{aligned}\cos2\theta&=\cos^2\theta-(1-\cos^2\theta)\\&=2\cos^2\theta-1\end{aligned}`]},
+   {label:'正接の分母',text:m`$\tan\theta$ が定義され、$1-\tan^2\theta\ne0$ なら、正接の和の公式にも同じ角を入れられます。公式が使えないときは $\cos2\theta$ が $0$ かを調べます。`,
+    formulas:[m`\tan 2\theta=\dfrac{2\tan\theta}{1-\tan^2\theta}`]},
+   {label:'角を半分にする',text:m`$2u=\theta$ とすれば $u=\frac\theta2$。二倍角の式で、分かっている角を左に、求めたい角を右に置きます。`,formulas:[m`\cos{\color{#176c82}{2u}}=1-2\sin^2{\color{#936114}{u}}`,m`\cos{\color{#176c82}{\theta}}=1-2\sin^2{\color{#936114}{\frac\theta2}}`]},
+   {label:'二乗の値を取り出す',text:m`移項して $2$ で割ります。余弦だけの式でも同じようにすると、半角の余弦の二乗が分かります。`,formulas:[m`\sin^2\frac\theta2=\frac{1-\cos\theta}2`,m`\cos^2\frac\theta2=\frac{1+\cos\theta}2`]},
+   {label:'半角の符号',text:m`$\pi<\theta<2\pi$ なら、半角は第2象限です。平方根のうち、正弦には正、余弦には負の値を選びます。`,formulas:[m`\frac\pi2<\frac\theta2<\pi`],diagram:{kind:'m2-trig-scale',stage:2,animated:true}},
+   {label:'半角の正接',text:m`余弦が $0$ でなければ、符号を決めた正弦を余弦で割れます。`,formulas:[m`\tan\frac\theta2=\frac{\sin\frac\theta2}{\cos\frac\theta2}`]},
+  ],
  },
  'trig-synthesis':{
   title:'同じ関数の係数をそろえる',goal:'合成する式と展開した式の、同じ役割の部分を対応させます。',

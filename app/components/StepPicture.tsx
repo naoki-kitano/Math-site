@@ -10,6 +10,7 @@ import PolesPicture from "./PolesPicture";
 import SolutionsPicture from "./SolutionsPicture";
 import BandPicture from "./BandPicture";
 import AdditionPicture from "./AdditionPicture";
+import ScaledPicture from "./ScaledPicture";
 import AnglePicture from "./AnglePicture";
 import RegionPicture from "./RegionPicture";
 import LocusPicture from "./LocusPicture";
@@ -43,6 +44,7 @@ function picture(drawing:StepDrawing,key:string|number){
     case "solutions":return <SolutionsPicture key={key} task={drawing.task}/>;
     case "band":return <BandPicture key={key} task={drawing.task}/>;
     case "addition":return <AdditionPicture key={key} task={drawing.task}/>;
+    case "scaled":return <ScaledPicture key={key} task={drawing.task}/>;
     case "angle":return <AnglePicture key={key} task={drawing.task}/>;
     case "region":return <RegionPicture key={key} task={drawing.task}/>;
     case "locus":return <LocusPicture key={key} task={drawing.task}/>;
@@ -73,7 +75,7 @@ function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined)return "always";
   switch(drawing.kind){
-    case "unit":case "change":case "hole":case "sign":case "wave":case "poles":case "solutions":case "band":case "addition":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
+    case "unit":case "change":case "hole":case "sign":case "wave":case "poles":case "solutions":case "band":case "addition":case "scaled":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";
     default:return true;

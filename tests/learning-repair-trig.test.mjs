@@ -475,3 +475,47 @@ test("angle choice, tangent validity and known values stay distinct at review",(
   assert.ok(!sameReviewSkill(q("ready-tan-denominator"),q("guided-tan-sum")));
   assert.ok(!sameReviewSkill(q("practice-tan-known"),q("practice-tan-difference")));
 });
+const {halfValues,anglePairs,signedRoot}=await loadContent("../lib/scaled-angle");
+test("rotation preserves both candidates and the sign of the half angle",()=>{
+  const items=cases("scaled");
+  assert.equal(items.length,27);
+  const seen=new Set();
+  for(const q of items){
+    const c=task(q,"scaled");
+    seen.add(c.mode);
+    const half=["wedge","half"].includes(c.mode);
+    const tips=anglePairs(c,1);
+    assert.equal(tips.length,c.mode==="value"||c.mode==="slope"?2:1);
+    for(const {angle:a,image:b} of tips){
+      near(b,a*(half ? .5 : 2));
+      const x=Math.cos(a),y=Math.sin(a),u=Math.cos(b),v=Math.sin(b);
+      if(c.mode==="wedge"){near(a,c.hi*Math.PI/180);near(b,c.hi*Math.PI/360);}
+      if(c.mode==="value"||c.mode==="slope"){
+        const p=c.ratio[0]/c.ratio[1];
+        near(c.mode==="slope"?y/x:c.given==="sin"?y:x,p);
+        near(u,Math.cos(tips[0].image));
+        if(c.mode==="slope")near(v,Math.sin(tips[0].image));
+      }
+      if(c.mode==="double"){
+        const [p,z,r]=c.point;
+        near(x,p/r);near(y,z/r);
+        near(v,2*p*z/r**2);near(u,(p*p-z*z)/r**2);
+      }
+      if(c.mode==="exists")assert.equal(Math.abs(u)<1e-9,c.angle!==90);
+      if(c.mode!=="half")continue;
+      const [p,z]=c.cos;
+      near(x,p/z);near(v**2,(z-p)/(2*z));near(u**2,(z+p)/(2*z));
+      assert.equal(u<0,c.below);
+      assert.ok(v>0);
+      const values=halfValues(c);
+      assert.equal(values.cos.startsWith("-"),c.below);
+      assert.equal(values.tan.startsWith("-"),c.below);
+      assert.ok(!values.sin.startsWith("-"));
+    }
+  }
+  assert.equal(seen.size,6);
+  assert.equal(signedRoot(4,9,true),m`-\frac{2}{3}`);
+  assert.equal(signedRoot(8,9,true),m`-\frac{2\sqrt{2}}{3}`);
+  assert.equal(signedRoot(4,8),m`\frac{\sqrt{2}}{2}`);
+  assert.equal(signedRoot(3,1),m`\sqrt{3}`);
+});

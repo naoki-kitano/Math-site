@@ -650,6 +650,11 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`$\sin(\alpha+\beta)$ は $\sin\alpha\cos\beta+\cos\alpha\sin\beta$ です。不足する正弦や余弦は二乗の和が $1$ になることから求めます。二つの角が鋭角なら、いずれも正の値を選びます。`,
   },
   {
+    ids: ["trig-double-half-ready-double-form-v1"],
+    title: "正弦だけの式に直す",
+    text: m`$\cos2\theta=\cos^2\theta-\sin^2\theta$ で $\cos^2\theta=1-\sin^2\theta$ と置くと、$1-2\sin^2\theta$ になります。余弦の符号を決める必要はありません。`,
+  },
+  {
     ids: ["trig-double-half-guided-double-cosine-v1"],
     title: "与えられた余弦だけで計算する",
     text: m`$\cos2\theta=\cos^2\theta-\sin^2\theta$ の右辺で $\sin^2\theta=1-\cos^2\theta$ とします。すると $2\cos^2\theta-1$ になり、正弦の符号を決める必要がありません。`,
@@ -662,7 +667,7 @@ export const focusedRepairsM2: FocusedRepair[] = [
   {
     ids: ["trig-double-half-practice-double-undefined-v1"],
     title: "倍にした角の余弦を見る",
-    text: m`正接は正弦を余弦で割った値です。$\tan\theta$ が定義できても、角を倍にして $\cos2\theta$ が $0$ になれば、$\tan2\theta$ は定義できません。`,
+    text: m`正接は正弦を余弦で割った値です。$\tan 2\theta$ の有無は $\cos2\theta$ で決まります。もとの $\tan\theta$ が定義されるかだけでは判定できません。`,
   },
   {
     ids: ["trig-synthesis-check-guided-maximum-v1"],

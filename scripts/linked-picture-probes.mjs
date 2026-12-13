@@ -1080,6 +1080,99 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function scaledAt(t){
+    const xs=[85,265],cy=98,r=60,pi=Math.PI;
+    const names=all("[data-tex]").map(e=>e.dataset.tex);
+    const half=task.mode==="half"||task.mode==="wedge";
+    check(names.join(",")===["x","y","\\theta","x","y",half?"\\dfrac{\\theta}2":"2\\theta"].join(","),"axis captions");
+    const X=(j,a)=>xs[j]+r*Math.cos(a),Y=a=>cy-r*Math.sin(a);
+    if(task.mode==="wedge"){
+      const wedges=all("[data-wedge]");
+      check(wedges.length===2,"two intervals");
+      wedges.forEach((node,j)=>{
+        const k=j?pi/360:pi/180;
+        const points=node.querySelectorAll("circle");
+        check(points.length===2,"two limits");
+        [task.lo,task.hi].forEach((v,i)=>{
+          const point=points[i];check(point.getAttribute("fill")==="white","open endpoint");
+          compare(val(point,"cx"),X(j,v*k));compare(val(point,"cy"),Y(v*k));
+        });
+        const a=(task.lo+t*(task.hi-task.lo))*k;
+        if(t>0){
+          const parts=node.querySelector("path").getAttribute("d").split(" ");
+          compare(+parts.at(-2),X(j,a));compare(+parts.at(-1),Y(a));
+        }
+        if(t>0&&t<1){
+          const ray=node.querySelector("[data-ray]");
+          compare(val(ray,"x2"),X(j,a));compare(val(ray,"y2"),Y(a));
+        }
+      });
+      return;
+    }
+    let angles=[];
+    const ratio=([p,q])=>p/q;
+    switch(task.mode){
+      case "double":{
+        const [x,y]=task.point;
+        angles=[Math.atan2(y,x)+(y<0?2*pi:0)];break;
+      }
+      case "half":{
+        const a=Math.acos(ratio(task.cos));
+        angles=[task.below?2*pi-a:a];break;
+      }
+      case "slope":{
+        const a=Math.atan(ratio(task.ratio));
+        angles=[a,a-pi];break;
+      }
+      case "value":{
+        const sin=task.given==="sin",a=(sin?Math.asin:Math.acos)(ratio(task.ratio));
+        angles=[a,sin?pi-a:-a];break;
+      }
+      case "exists":angles=[task.angle*pi/180];break;
+      default:throw Error(task.mode);
+    }
+    const disks=all("[data-angle]");
+    check(disks.length===2,"two circles");
+    const tips=[];
+    disks.forEach((node,j)=>{
+      const marks=[...node.querySelectorAll("[data-position]")];
+      check(marks.length===angles.length,"lost a solution");
+      const colors=new Set();
+      const projected=key=>[...node.querySelectorAll('[data-read="'+key+'"]')];
+      const two=task.mode==="double"||task.mode==="half"&&["both","all"].includes(task.ask);
+      const show=!(task.mode==="slope"||task.mode==="exists");
+      const hasX=show&&(j?task.ask!=="sin":task.given!=="sin");
+      const hasY=show&&(j?two||task.ask==="sin":!hasX);
+      check(projected("x").length===(hasX?angles.length:0)&&projected("y").length===(hasY?angles.length:0),"coordinates");
+      marks.forEach((mark,i)=>{
+        const a=angles[i]*(1+(j?(half?-.5:1)*t:0));
+        const tip=mark.querySelector("[data-tip]"),ray=mark.querySelector("[data-radius]");
+        const x=val(tip,"cx"),y=val(tip,"cy");
+        compare(x,X(j,a));compare(y,Y(a));
+        compare(val(ray,"x1"),xs[j]);compare(val(ray,"y1"),cy);
+        compare(val(ray,"x2"),x);compare(val(ray,"y2"),y);
+        if(hasX){compare(val(projected("x")[i],"cx"),x);compare(val(projected("x")[i],"cy"),cy);}
+        if(hasY){compare(val(projected("y")[i],"cx"),xs[j]);compare(val(projected("y")[i],"cy"),y);}
+        const color=tip.getAttribute("fill");
+        colors.add(color);
+        if(j){
+          check(tips[i]===color,"color identity");
+          const trace=mark.querySelector("[data-sweep-arc]");
+          if(Math.abs(a-angles[i])>.001){
+            const d=trace.getAttribute("d").split(" ");
+            check(+d[5]===+(Math.abs(a-angles[i])>pi)&&+d[6]===+(a<angles[i]),"turn direction or long arc");
+          }
+        }else tips.push(color);
+      });
+      check(colors.size===angles.length,"same color for different points");
+      const pair=node.querySelector("[data-shared]");
+      if(j&&t===1&&task.mode==="slope"){
+        check(pair&&pair.querySelector("circle").getAttribute("fill")===tips[1]&&pair.querySelector("path").getAttribute("fill")===tips[0],"both colors remain at the shared point");
+        const [x,y]=pair.getAttribute("transform").slice(10,-1).split(" ").map(Number);
+        for(const a of angles){compare(x,X(j,2*a));compare(y,Y(2*a));}
+      }else check(!pair,"early meeting");
+    });
+  }
   function missingValue(t){
     const a=task.excluded,b=task.form==="reciprocal"?-a:a;
     const holes=all("circle[data-exclusion]");
@@ -1372,6 +1465,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="solutions")solutionAt(t);
       else if(kind==="band")bandAt(t);
       else if(kind==="addition")additionAt(t);
+      else if(kind==="scaled")scaledAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);

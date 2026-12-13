@@ -246,7 +246,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
   "$(x+h)^3-x^3$ はどれですか。",["$h^3$","$3x^2h+3xh^2+h^3$","$3x^2h+h^3$"],1,"$(x+h)^2(x+h)$ を展開すると $x^3+3x^2h+3xh^2+h^3$。$x^3$ だけが引き算で消えます。"),
  p("difference-quotient","差商で割る量","m3-derivative-meaning","method",["difference"],
   "入力が $x$ から $x+h$ に変わったとき（$h\\ne0$）、平均変化率はどれですか。",[m`$\frac{f(x+h)-f(x)}h$`,m`$\frac{f(x+h)}h$`,m`$f(x+h)-f(x)$`],0,m`出力の変化量 $f(x+h)-f(x)$ を、入力の変化量 $(x+h)-x=h$ で割ります。`),
- p("trig-double","二倍角から二乗を直す","trig-double-half","double-angle",["trig-identity"],
+ p("trig-double","二倍角から二乗を直す","trig-double-half","power-reduction",["trig-identity"],
   m`$\sin^2 x$ と等しい式はどれですか。`,[m`$\frac{1-\cos 2x}{2}$`,m`$\frac{1+\cos 2x}{2}$`,m`$\frac{\sin 2x}{2}$`],0,m`$\cos 2x=1-2\sin^2x$ を変形します。$\sin^2x=\frac{1-\cos2x}{2}$。`),
  p("vector-scale","成分の実数倍","mc-vector-scalar","scale",["signed-product"],
   "$-2(1,-3)$ はどれですか。",["$(-2,6)$","$(-2,-3)$","$(-2,-6)$"],0,"両方の成分に $-2$ を掛けます。$(-2\\cdot1,(-2)(-3))=(-2,6)$。"),

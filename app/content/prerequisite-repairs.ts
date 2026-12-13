@@ -55,8 +55,8 @@ export function refinePrerequisiteRepairs(lessons:Lesson[]){
   m`$x\ne0,-4$ のとき、$\frac1x$ の分子と分母に $x+4$ を、$\frac1{x+4}$ の分子と分母に $x$ を掛けます。$\frac1x-\frac1{x+4}=\frac{(x+4)-x}{x(x+4)}=\frac4{x(x+4)}$。`,
   m`$\frac1{x-1}-\frac1{x+2}$ を通分しなさい。ただし $x\ne1,-2$。`,
   m`分母を $(x-1)(x+2)$ にそろえると、分子は $(x+2)-(x-1)=3$。答えは $\frac3{(x-1)(x+2)}$（$x\ne1,-2$）。`);
- extend("trig-double-half","double-angle","二倍角の式を変形する",
-  m`$\cos2x=1-2\sin^2x$ の両辺を移項すると $2\sin^2x=1-\cos2x$。したがって $\sin^2x=\frac{1-\cos2x}{2}$。二乗を一つの三角関数の一次式に直せます。`,
+ add("trig-double-half","power-reduction","二乗を二倍角の余弦で表す",
+  m`$\cos2x=1-2\sin^2x$ で、二乗の項を左辺に、余弦を右辺に移すと $2\sin^2x=1-\cos2x$。したがって $\sin^2x=\frac{1-\cos2x}{2}$。`,
   m`$\cos2x=2\cos^2x-1$ から $\cos^2x$ を表しなさい。`,
   m`両辺に $1$ を足して $2$ で割ると、$\cos^2x=\frac{1+\cos2x}{2}$。`);
  add("cubic-factorization","cubic-signs","中間の項を打ち消す",

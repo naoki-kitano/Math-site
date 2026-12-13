@@ -701,9 +701,8 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 二倍角と半角 / double-angle
   {
-    "一つの比から倍角の余弦を求める": [
-      "trig-double-half-ready-double-form-v1", "trig-double-half-guided-double-cosine-v1",
-    ],
+    "正弦だけから余弦の式を選ぶ": ["trig-double-half-ready-double-form-v1"],
+    "指定された余弦だけの式を使う": ["trig-double-half-guided-double-cosine-v1"],
     "符号を決めて倍角の正弦と余弦を求める": [
       "trig-double-half-practice-double-sine-v1", "trig-double-half-review-double-v1",
     ],
@@ -712,10 +711,10 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 二倍角と半角 / half-angle
   {
-    "指定された半角の比を求める": [
+    "半角の正弦を求める": [
       "trig-double-half-guided-half-positive-v1", "trig-double-half-practice-half-sine-v1",
-      "trig-double-half-practice-half-negative-v1",
     ],
+    "半角の余弦の符号を決める": ["trig-double-half-practice-half-negative-v1"],
     "半角の正接まで求める": [
       "trig-double-half-practice-half-both-v1", "trig-double-half-review-half-v1",
     ],

@@ -225,8 +225,9 @@ try{
       }
     }
     const frames=await drawing;
-    assert.ok(frames[0][0]<.28&&frames.at(-1)[0]===1&&frames.length>=10,"short playback "+id);
-    assert.ok([.25,.5,.75].every(f=>frames.some(([at])=>Math.abs(at-f)<.125)),id);
+    const span=frames.map(([t])=>Math.round(t*1000)/1000);
+    assert.ok(frames[0][0]<.28&&frames.at(-1)[0]===1&&frames.length>=10,"short playback "+id+" "+span);
+    assert.ok([.25,.5,.75].every(f=>frames.some(([at])=>Math.abs(at-f)<.125)),"incomplete playback "+id+" "+span);
     let peak=0,last=0;
     for(const [f,...values] of frames){
       assert.ok(f>=last&&f<=1,id);

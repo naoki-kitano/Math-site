@@ -7,12 +7,6 @@ const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,nu
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
 const figures:Record<string,(Diagram|null)[]>={
- "trig-double-half":[
-  {title:"角を二倍にしても座標は二倍ではない",description:"元の点も二倍角の点も単位円上です。二倍角の公式から、新しい横と縦を求めます。",...unit,
-   points:[{x:.8,y:.6,label:"元の角：$(\\frac{4}{5},\\frac{3}{5})$"},{x:.28,y:.96,label:"二倍角：$(\\frac{7}{25},\\frac{24}{25})$"}],segments:[{from:[0,0],to:[.8,.6]},{from:[0,0],to:[.28,.96],color:blue}]},
-  {title:"半分にした角の象限を見る",description:"元の角は下半円、半角は第二象限です。したがって半角の正弦は正、余弦は負です。",...unit,
-   points:[{x:-.6,y:-.8,label:"元の角：$(-\\frac{3}{5},-\\frac{4}{5})$"},{x:-1/Math.sqrt(5),y:2/Math.sqrt(5),label:"半角：$(-\\frac{\\sqrt{5}}{5},\\frac{2\\sqrt{5}}{5})$"}],segments:[{from:[0,0],to:[-.6,-.8],color:blue},{from:[0,0],to:[-1/Math.sqrt(5),2/Math.sqrt(5)]}]}
- ],
  "trig-synthesis":[
   {title:"係数を半径で割って角を決める",description:"係数の組 $(\\sqrt3,1)$ を長さ $2$ で割ると単位円上の点になります。横が余弦、縦が正弦なので、角は $\\frac{\\pi}{6}$ です。",...unit,
    points:[circlePoint(pi/6,"$(\\cos \\varphi,\\sin \\varphi)=(\\frac{\\sqrt{3}}{2},\\frac{1}{2})$")],segments:[{from:[0,0],to:[Math.sqrt(3)/2,.5],label:"$\\sqrt{3}\\sin \\theta+\\cos \\theta=2\\sin (\\theta+\\frac{\\pi}{6})$"}]},
@@ -22,11 +16,6 @@ const figures:Record<string,(Diagram|null)[]>={
   {title:"元の角の範囲で交点を確かめる",description:"合成した波が高さ $1$ になる位置を見ます。右端の $2\\pi$ は指定範囲に含まれません。",xRange:[-.5,2*pi+.5],yRange:[-2,2],xTicks:quarterTicks,
    curves:[{label:"$y=\\sin x+\\cos x$",value:x=>Math.sin(x)+Math.cos(x),from:0,to:2*pi},{label:"$y=1$",value:()=>1,color:blue}],points:[{x:0,y:1,label:"解 $0$"},{x:pi/2,y:1,label:"解 $\\frac{\\pi}{2}$"},{x:2*pi,y:1,label:"$2\\pi$ は範囲外",open:true}]}
  ],
- "chapter-four-check":[
-  null,
-  {title:"半角の余弦は負を選ぶ",description:"半角は第二象限です。平方根の正の値ではなく、左側の座標を答えます。",...unit,
-   points:[{x:-1/3,y:2*Math.sqrt(2)/3,label:"半角の点 $(-\\frac{1}{3},\\frac{2\\sqrt{2}}{3})$"}],segments:[{from:[0,0],to:[-1/3,2*Math.sqrt(2)/3]},{from:[-1/3,0],to:[-1/3,2*Math.sqrt(2)/3],dashed:true},{from:[0,0],to:[-1/3,0],width:4,label:"横の座標 $\\cos (\\frac{\\theta}{2})=-\\frac{1}{3}$"}]}
- ]
 };
 export {figures as trigFigures};
 export default function TrigDiagrams({slug,index}:{slug:string;index:number}){

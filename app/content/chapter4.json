@@ -452,7 +452,7 @@
       "slug": "trig-double-half",
       "title": "二倍角と半角",
       "chapter": "三角関数",
-      "description": "二倍の角から半分の角に戻すときは、角の範囲から符号を決めます。",
+      "description": "角を倍にすると、点はどこに移るでしょうか。半分に戻すときは、角の範囲が座標の符号を決めます。",
       "basicsTitle": "求める角の範囲から符号を決める",
       "introduction": [
         "加法定理で二つの角を同じにすると二倍角の公式になります。$\\sin(\\theta+\\theta)=\\sin\\theta\\cos\\theta+\\cos\\theta\\sin\\theta$ なので $\\sin2\\theta=2\\sin\\theta\\cos\\theta$ です。",
@@ -464,58 +464,46 @@
       "rule": "$\\sin2\\theta=2\\sin\\theta\\cos\\theta$、$\\cos2\\theta=2\\cos^2\\theta-1=1-2\\sin^2\\theta$。$\\tan 2\\theta=\\frac{2\\tan \\theta}{1-\\tan^2 \\theta}$ は $\\tan\\theta$ が定義され、$1-\\tan^2\\theta\\ne0$ のときに使えます。半角は平方を求めてから半角自身の範囲で符号を選びます。",
       "examples": [
         {
-          "title": "分かっている値に公式を合わせる",
-          "prompt": "$0<\\theta<\\frac{\\pi}{2}$、$\\sin \\theta=\\frac{3}{5}$ のとき、$\\sin2\\theta$ と $\\cos2\\theta$ を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "正弦の二倍角には余弦も必要です。余弦の二倍角には正弦だけの形を使えます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\cos \\theta=\\sqrt{1-\\frac{9}{25}}=\\frac{4}{5}$。$\\sin 2\\theta=2\\cdot\\frac{3}{5}\\cdot\\frac{4}{5}=\\frac{24}{25}$、$\\cos 2\\theta=1-2\\cdot\\frac{9}{25}=\\frac{7}{25}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\sin 2\\theta=\\frac{24}{25},\\ \\cos 2\\theta=\\frac{7}{25}$。 平方和は $\\frac{576+49}{625}=1$。式変形で求めた値の計算を確認できます。"
-            }
-          ]
+          "title": "二倍角の正弦と余弦",
+          "scaled": {
+            "mode": "double",
+            "given": "sin",
+            "point": [
+              4,
+              3,
+              5
+            ]
+          }
         },
         {
-          "title": "半分にした角で符号を選ぶ",
-          "prompt": "$\\pi<\\theta<2\\pi$、$\\cos \\theta=-\\frac{3}{5}$ のとき、$\\sin (\\frac{\\theta}{2})$ と $\\cos (\\frac{\\theta}{2})$ を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "範囲を半分にすると第二象限なので、半角の正弦は正、余弦は負です。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{3}{5}}{2}=\\frac{4}{5}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{1-\\frac{3}{5}}{2}=\\frac{1}{5}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\sin (\\frac{\\theta}{2})=\\frac{2\\sqrt{5}}{5},\\ \\cos (\\frac{\\theta}{2})=-\\frac{\\sqrt{5}}{5}$。 符号は $\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$ から決めています。"
-            }
-          ]
+          "title": "半角の符号",
+          "scaled": {
+            "mode": "half",
+            "cos": [
+              -3,
+              5
+            ],
+            "below": true,
+            "ask": "both"
+          }
         }
       ],
       "supplements": [
         {
           "id": "double-angle",
-          "title": "二倍角を展開して見分ける",
-          "text": "$\\sin2\\theta$ は $2\\sin\\theta$ ではありません。加法定理から、もう一つの因数 $\\cos\\theta$ が必要です。",
-          "tex": "\\cos2\\theta=1-2\\sin^2\\theta",
-          "check": "$\\sin \\theta=\\frac{1}{2}$ のとき $\\cos2\\theta$ は？",
-          "answer": "正弦だけで表せる倍角の公式を使い、$\\cos2\\theta=1-2\\sin^2\\theta=1-2(\\frac12)^2=\\frac12$ です。"
+          "title": "同じ角を二度足す",
+          "text": "加法定理で二つの角を同じにします。正弦と余弦が両方必要なら、二乗の和が $1$ になることと、もとの角の象限から足りない値を求めます。",
+          "tex": "\\begin{aligned}\\sin2\\theta&=2\\sin\\theta\\cos\\theta\\\\\\cos2\\theta&=\\cos^2\\theta-\\sin^2\\theta\\end{aligned}",
+          "check": "$\\theta$ が第1象限にあるとき、$\\sin2\\theta$ の符号は？",
+          "answer": "正弦も余弦も正なので、積は正です。"
         },
         {
           "id": "half-angle",
-          "title": "平方の値と平方根を分ける",
-          "text": "$\\cos^2(\\frac\\theta2)=\\frac49$ だけでは符号は未定です。半角が第 $2$ 象限なら、横の座標は負なので $\\cos(\\frac\\theta2)=-\\frac23$ です。",
-          "tex": "\\pi<\\theta<2\\pi\\ \\Longrightarrow\\ \\frac\\pi2<\\frac\\theta2<\\pi",
-          "check": "$0<\\theta<\\pi$ のとき半角の正弦と余弦の符号は？",
-          "answer": "半角は第一象限なので、どちらも正。"
+          "title": "平方と符号を分ける",
+          "text": "二倍角の余弦の式で、もとの角を $\\frac\\theta2$ に替えて移項します。二乗の値だけでは符号は決まりません。角の範囲を半分にして座標の符号を決めます。",
+          "tex": "\\begin{aligned}\\sin^2\\frac{\\theta}2&=\\frac{1-\\cos\\theta}2\\\\\\cos^2\\frac{\\theta}2&=\\frac{1+\\cos\\theta}2\\end{aligned}",
+          "check": "$\\pi<\\theta<\\frac{3\\pi}2$ のとき、半角の余弦の符号は？",
+          "answer": "$\\frac\\pi2<\\frac\\theta2<\\frac{3\\pi}4$ なので、半角は第2象限にあり、余弦は負です。"
         }
       ]
     },
@@ -642,22 +630,16 @@
           }
         },
         {
-          "title": "半角の符号を選ぶ",
-          "prompt": "$\\pi<\\theta<2\\pi$、$\\cos \\theta=-\\frac{7}{9}$ のとき $\\cos (\\frac{\\theta}{2})$ を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "半角は第二象限なので余弦は負です。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\cos^2 (\\frac{\\theta}{2})=\\frac{1-\\frac{7}{9}}{2}=\\frac{1}{9}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\cos (\\frac{\\theta}{2})=-\\frac{1}{3}$。 元の角の符号ではなく、$\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$ を根拠に選びました。"
-            }
-          ]
+          "title": "半角の余弦",
+          "scaled": {
+            "mode": "half",
+            "cos": [
+              -7,
+              9
+            ],
+            "below": true,
+            "ask": "cos"
+          }
         }
       ],
       "supplements": [
@@ -695,11 +677,11 @@
         },
         {
           "id": "check-half-angle",
-          "title": "平方の値と平方根を分ける",
-          "text": "$\\cos^2(\\frac\\theta2)=\\frac49$ だけでは符号は未定です。半角が第 $2$ 象限なら、横の座標は負なので $\\cos(\\frac\\theta2)=-\\frac23$ です。",
-          "tex": "\\pi<\\theta<2\\pi\\ \\Longrightarrow\\ \\frac\\pi2<\\frac\\theta2<\\pi",
-          "check": "$0<\\theta<\\pi$ のとき半角の正弦と余弦の符号は？",
-          "answer": "半角は第一象限なので、どちらも正。"
+          "title": "平方と符号を分ける",
+          "text": "二倍角の余弦の式で、もとの角を $\\frac\\theta2$ に替えて移項します。二乗の値だけでは符号は決まりません。角の範囲を半分にして座標の符号を決めます。",
+          "tex": "\\begin{aligned}\\sin^2\\frac{\\theta}2&=\\frac{1-\\cos\\theta}2\\\\\\cos^2\\frac{\\theta}2&=\\frac{1+\\cos\\theta}2\\end{aligned}",
+          "check": "$\\pi<\\theta<\\frac{3\\pi}2$ のとき、半角の余弦の符号は？",
+          "answer": "$\\frac\\pi2<\\frac\\theta2<\\frac{3\\pi}4$ なので、半角は第2象限にあり、余弦は負です。"
         },
         {
           "id": "check-sector",
@@ -791,11 +773,11 @@
         },
         {
           "id": "check-double-angle",
-          "title": "二倍角を展開して見分ける",
-          "text": "$\\sin2\\theta$ は $2\\sin\\theta$ ではありません。加法定理から、もう一つの因数 $\\cos\\theta$ が必要です。",
-          "tex": "\\cos2\\theta=1-2\\sin^2\\theta",
-          "check": "$\\sin \\theta=\\frac{1}{2}$ のとき $\\cos2\\theta$ は？",
-          "answer": "正弦だけで表せる倍角の公式を使い、$\\cos2\\theta=1-2\\sin^2\\theta=1-2(\\frac12)^2=\\frac12$ です。"
+          "title": "同じ角を二度足す",
+          "text": "加法定理で二つの角を同じにします。正弦と余弦が両方必要なら、二乗の和が $1$ になることと、もとの角の象限から足りない値を求めます。",
+          "tex": "\\begin{aligned}\\sin2\\theta&=2\\sin\\theta\\cos\\theta\\\\\\cos2\\theta&=\\cos^2\\theta-\\sin^2\\theta\\end{aligned}",
+          "check": "$\\theta$ が第1象限にあるとき、$\\sin2\\theta$ の符号は？",
+          "answer": "正弦も余弦も正なので、積は正です。"
         }
       ]
     }
@@ -2203,336 +2185,183 @@
     },
     {
       "family": "double-angle",
-      "prompt": "$\\sin \\theta=\\frac{1}{3}$ のとき $\\cos2\\theta$ を求めなさい。",
-      "answer": "$\\frac{7}{9}$。",
-      "hints": [
-        "正弦だけを使う形を選びます。",
-        "$\\cos 2\\theta=1-2(\\frac{1}{3})^2=1-\\frac{2}{9}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正弦だけを使う形を選びます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos 2\\theta=1-2(\\frac{1}{3})^2=1-\\frac{2}{9}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{7}{9}$。"
-        }
-      ],
       "id": "trig-double-half-ready-double-form-v1",
       "lesson": "trig-double-half",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "double-angle"
+      "repair": "double-angle",
+      "scaled": {
+        "mode": "value",
+        "given": "sin",
+        "ratio": [
+          1,
+          3
+        ]
+      }
     },
     {
       "family": "half-angle",
-      "prompt": "$\\pi<\\theta<2\\pi$ のとき、$\\frac{\\theta}{2}$ の範囲と余弦の符号を答えなさい。",
-      "answer": "$\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$、$\\cos (\\frac{\\theta}{2})<0$。",
-      "hints": [
-        "不等式の各辺を二で割ります。",
-        "$\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$ は第二象限です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "不等式の各辺を二で割ります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$ は第二象限です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$、$\\cos (\\frac{\\theta}{2})<0$。"
-        }
-      ],
       "id": "trig-double-half-ready-half-range-v1",
       "lesson": "trig-double-half",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "half-angle"
+      "repair": "half-angle",
+      "scaled": {
+        "mode": "wedge",
+        "lo": 180,
+        "hi": 360
+      }
     },
     {
       "family": "double-angle",
-      "prompt": "$\\cos \\theta=\\frac{2}{3}$ のとき $\\cos2\\theta$ を求めなさい。余弦だけの公式を選びましょう。",
-      "answer": "$-\\frac{1}{9}$。",
-      "hints": [
-        "$2\\cos^2\\theta-1$ を使います。",
-        "$2(\\frac{2}{3})^2-1=\\frac{8}{9}-1$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$2\\cos^2\\theta-1$ を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2(\\frac{2}{3})^2-1=\\frac{8}{9}-1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-\\frac{1}{9}$。"
-        }
-      ],
       "id": "trig-double-half-guided-double-cosine-v1",
       "lesson": "trig-double-half",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "double-angle"
+      "repair": "double-angle",
+      "scaled": {
+        "mode": "value",
+        "given": "cos",
+        "ratio": [
+          2,
+          3
+        ],
+        "supplied": true
+      }
     },
     {
       "family": "half-angle",
-      "prompt": "$0<\\theta<\\pi$、$\\cos \\theta=\\frac{1}{2}$ のとき、$\\sin (\\frac{\\theta}{2})$ を求めなさい。",
-      "answer": "$\\frac{1}{2}$。",
-      "hints": [
-        "半角は第一象限なので正の平方根を選びます。",
-        "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1-\\frac{1}{2}}{2}=\\frac{1}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半角は第一象限なので正の平方根を選びます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1-\\frac{1}{2}}{2}=\\frac{1}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{1}{2}$。"
-        }
-      ],
       "id": "trig-double-half-guided-half-positive-v1",
       "lesson": "trig-double-half",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "half-angle"
+      "repair": "half-angle",
+      "scaled": {
+        "mode": "half",
+        "cos": [
+          1,
+          2
+        ],
+        "below": false,
+        "ask": "sin"
+      }
     },
     {
       "family": "double-angle",
-      "prompt": "$\\frac{\\pi}{2}<\\theta<\\pi$、$\\sin \\theta=\\frac{4}{5}$ のとき、$\\sin2\\theta$ と $\\cos2\\theta$ を求めなさい。",
-      "answer": "$\\sin 2\\theta=-\\frac{24}{25},\\ \\cos 2\\theta=-\\frac{7}{25}$。",
-      "hints": [
-        "第二象限なので $\\cos \\theta=-\\frac{3}{5}$ です。",
-        "$\\sin 2\\theta=2\\cdot\\frac{4}{5}\\cdot(-\\frac{3}{5})=-\\frac{24}{25}$、$\\cos 2\\theta=1-\\frac{2\\cdot16}{25}=-\\frac{7}{25}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第二象限なので $\\cos \\theta=-\\frac{3}{5}$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin 2\\theta=2\\cdot\\frac{4}{5}\\cdot(-\\frac{3}{5})=-\\frac{24}{25}$、$\\cos 2\\theta=1-\\frac{2\\cdot16}{25}=-\\frac{7}{25}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin 2\\theta=-\\frac{24}{25},\\ \\cos 2\\theta=-\\frac{7}{25}$。"
-        }
-      ],
       "id": "trig-double-half-practice-double-sine-v1",
       "lesson": "trig-double-half",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "double-angle"
+      "repair": "double-angle",
+      "scaled": {
+        "mode": "double",
+        "given": "sin",
+        "point": [
+          -3,
+          4,
+          5
+        ]
+      }
     },
     {
       "family": "double-angle",
-      "prompt": "$\\tan \\theta=\\frac{1}{2}$ のとき $\\tan2\\theta$ を求めなさい。",
-      "answer": "$\\frac{4}{3}$。",
-      "hints": [
-        "正接の二倍角の分母がゼロでないか見ます。",
-        "$1-(\\frac{1}{2})^2=\\frac{3}{4}\\ne0$、$\\tan 2\\theta=\\frac{2(\\frac{1}{2})}{\\frac{3}{4}}=\\frac{4}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正接の二倍角の分母がゼロでないか見ます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$1-(\\frac{1}{2})^2=\\frac{3}{4}\\ne0$、$\\tan 2\\theta=\\frac{2(\\frac{1}{2})}{\\frac{3}{4}}=\\frac{4}{3}$。"
-        }
-      ],
       "id": "trig-double-half-practice-double-tangent-v1",
       "lesson": "trig-double-half",
       "stage": "practice",
-      "kind": "paper",
       "repair": "double-angle",
-      "answerInSteps": true
+      "scaled": {
+        "mode": "slope",
+        "ratio": [
+          1,
+          2
+        ]
+      }
     },
     {
       "family": "double-angle",
-      "prompt": "$\\theta=\\frac{\\pi}{4}$ のとき、$\\tan2\\theta$ は定義されますか。理由を答えなさい。",
-      "answer": "定義されません。$\\cos2\\theta=0$ になるためです。",
-      "hints": [
-        "倍にした角と公式の分母を確かめます。",
-        "$2\\theta=\\frac{\\pi}{2}$、$1-\\tan^2\\theta=1-1=0$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "倍にした角と公式の分母を確かめます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2\\theta=\\frac{\\pi}{2}$、$1-\\tan^2\\theta=1-1=0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "定義されません。$\\cos2\\theta=0$ になるためです。"
-        }
-      ],
       "id": "trig-double-half-practice-double-undefined-v1",
       "lesson": "trig-double-half",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "double-angle"
+      "repair": "double-angle",
+      "scaled": {
+        "mode": "exists",
+        "angle": 45
+      }
     },
     {
       "family": "half-angle",
-      "prompt": "$0<\\theta<\\pi$、$\\cos \\theta=-\\frac{1}{2}$ のとき、$\\sin (\\frac{\\theta}{2})$ を求めなさい。",
-      "answer": "$\\frac{\\sqrt{3}}{2}$。",
-      "hints": [
-        "半角は第一象限です。",
-        "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{1}{2}}{2}=\\frac{3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半角は第一象限です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{1}{2}}{2}=\\frac{3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\sqrt{3}}{2}$。"
-        }
-      ],
       "id": "trig-double-half-practice-half-sine-v1",
       "lesson": "trig-double-half",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "half-angle"
+      "repair": "half-angle",
+      "scaled": {
+        "mode": "half",
+        "cos": [
+          -1,
+          2
+        ],
+        "below": false,
+        "ask": "sin"
+      }
     },
     {
       "family": "half-angle",
-      "prompt": "$\\pi<\\theta<2\\pi$、$\\cos \\theta=\\frac{1}{2}$ のとき、$\\cos (\\frac{\\theta}{2})$ を求めなさい。",
-      "answer": "$-\\frac{\\sqrt{3}}{2}$。",
-      "hints": [
-        "半角は第二象限なので余弦は負です。",
-        "$\\cos^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{1}{2}}{2}=\\frac{3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半角は第二象限なので余弦は負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{1}{2}}{2}=\\frac{3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-\\frac{\\sqrt{3}}{2}$。"
-        }
-      ],
       "id": "trig-double-half-practice-half-negative-v1",
       "lesson": "trig-double-half",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "half-angle"
+      "repair": "half-angle",
+      "scaled": {
+        "mode": "half",
+        "cos": [
+          1,
+          2
+        ],
+        "below": true,
+        "ask": "cos"
+      }
     },
     {
       "family": "half-angle",
-      "prompt": "$0<\\theta<\\pi$、$\\cos \\theta=\\frac{3}{5}$ のとき、$\\sin (\\frac{\\theta}{2})$、$\\cos (\\frac{\\theta}{2})$、$\\tan (\\frac{\\theta}{2})$ を求めなさい。",
-      "answer": "正弦 $\\frac{\\sqrt{5}}{5}$、余弦 $\\frac{2\\sqrt{5}}{5}$、正接 $\\frac{1}{2}$。",
-      "hints": [
-        "半角は第一象限なのでどちらも正です。",
-        "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1}{5}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{4}{5}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半角は第一象限なのでどちらも正です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1}{5}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{4}{5}$。 $\\tan (\\frac{\\theta}{2})=\\frac{\\frac{\\sqrt{5}}{5}}{\\frac{2\\sqrt{5}}{5}}=\\frac{1}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $\\frac{\\sqrt{5}}{5}$、余弦 $\\frac{2\\sqrt{5}}{5}$、正接 $\\frac{1}{2}$。 半角の余弦は正で、ゼロではありません。"
-        }
-      ],
       "id": "trig-double-half-practice-half-both-v1",
       "lesson": "trig-double-half",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "half-angle"
+      "repair": "half-angle",
+      "scaled": {
+        "mode": "half",
+        "cos": [
+          3,
+          5
+        ],
+        "below": false,
+        "ask": "all"
+      }
     },
     {
       "family": "double-angle",
-      "prompt": "$\\frac{3\\pi}{2}<\\theta<2\\pi$、$\\cos \\theta=\\frac{4}{5}$ のとき、$\\sin2\\theta$ と $\\cos2\\theta$ を求めなさい。",
-      "answer": "$\\sin 2\\theta=-\\frac{24}{25},\\ \\cos 2\\theta=\\frac{7}{25}$。",
-      "hints": [
-        "第四象限では $\\sin \\theta=-\\frac{3}{5}$ です。",
-        "$\\sin 2\\theta=2(-\\frac{3}{5})(\\frac{4}{5})=-\\frac{24}{25}$、$\\cos 2\\theta=2(\\frac{4}{5})^2-1=\\frac{7}{25}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第四象限では $\\sin \\theta=-\\frac{3}{5}$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin 2\\theta=2(-\\frac{3}{5})(\\frac{4}{5})=-\\frac{24}{25}$、$\\cos 2\\theta=2(\\frac{4}{5})^2-1=\\frac{7}{25}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin 2\\theta=-\\frac{24}{25},\\ \\cos 2\\theta=\\frac{7}{25}$。"
-        }
-      ],
       "id": "trig-double-half-review-double-v1",
       "lesson": "trig-double-half",
       "stage": "review",
-      "kind": "paper",
-      "repair": "double-angle"
+      "repair": "double-angle",
+      "scaled": {
+        "mode": "double",
+        "given": "cos",
+        "point": [
+          4,
+          -3,
+          5
+        ]
+      }
     },
     {
       "family": "half-angle",
-      "prompt": "$\\pi<\\theta<2\\pi$、$\\cos \\theta=-\\frac{1}{2}$ のとき、半角の正弦・余弦・正接を求めなさい。",
-      "answer": "正弦 $\\frac{\\sqrt{3}}{2}$、余弦 $-\\frac{1}{2}$、正接 $-\\sqrt3$。",
-      "hints": [
-        "半角の第二象限では正弦は正、余弦は負です。",
-        "$\\sin^2 (\\frac{\\theta}{2})=\\frac{3}{4}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{1}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半角の第二象限では正弦は正、余弦は負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 (\\frac{\\theta}{2})=\\frac{3}{4}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{1}{4}$。 $\\tan (\\frac{\\theta}{2})=\\frac{\\frac{\\sqrt{3}}{2}}{-\\frac{1}{2}}=-\\sqrt{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $\\frac{\\sqrt{3}}{2}$、余弦 $-\\frac{1}{2}$、正接 $-\\sqrt3$。 分母の余弦はゼロではありません。"
-        }
-      ],
       "id": "trig-double-half-review-half-v1",
       "lesson": "trig-double-half",
       "stage": "review",
-      "kind": "paper",
-      "repair": "half-angle"
+      "repair": "half-angle",
+      "scaled": {
+        "mode": "half",
+        "cos": [
+          -1,
+          2
+        ],
+        "below": true,
+        "ask": "all"
+      }
     },
     {
       "family": "synthesis-expression",
@@ -2945,31 +2774,20 @@
     },
     {
       "family": "half-angle",
-      "prompt": "$\\pi<\\theta<2\\pi$、$\\cos \\theta=\\frac{7}{9}$ のとき、$\\cos (\\frac{\\theta}{2})$ を求めなさい。先に半角の範囲を書きましょう。",
-      "answer": "$-\\frac{2\\sqrt{2}}{3}$。",
-      "hints": [
-        "$\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$ なので余弦は負です。",
-        "$\\cos^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{7}{9}}{2}=\\frac{8}{9}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$ なので余弦は負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{7}{9}}{2}=\\frac{8}{9}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-\\frac{2\\sqrt{2}}{3}$。"
-        }
-      ],
       "stage": "guided",
       "id": "trig-synthesis-check-check-guided-half-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-half-angle"
+      "repair": "check-half-angle",
+      "scaled": {
+        "mode": "half",
+        "cos": [
+          7,
+          9
+        ],
+        "below": true,
+        "ask": "cos",
+        "rangeFirst": true
+      }
     },
     {
       "family": "conversion",
@@ -3405,115 +3223,67 @@
     },
     {
       "family": "double-angle",
-      "prompt": "$\\frac{\\pi}{2}<\\theta<\\pi$、$\\cos \\theta=-\\frac{4}{5}$ のとき、$\\sin2\\theta$ と $\\cos2\\theta$ を求めなさい。",
-      "answer": "$\\sin 2\\theta=-\\frac{24}{25},\\ \\cos 2\\theta=\\frac{7}{25}$。",
-      "hints": [
-        "第二象限から $\\sin \\theta=\\frac{3}{5}$ と決めます。",
-        "$\\sin 2\\theta=2(\\frac{3}{5})(-\\frac{4}{5})=-\\frac{24}{25}$、$\\cos 2\\theta=2(\\frac{16}{25})-1=\\frac{7}{25}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第二象限から $\\sin \\theta=\\frac{3}{5}$ と決めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin 2\\theta=2(\\frac{3}{5})(-\\frac{4}{5})=-\\frac{24}{25}$、$\\cos 2\\theta=2(\\frac{16}{25})-1=\\frac{7}{25}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin 2\\theta=-\\frac{24}{25},\\ \\cos 2\\theta=\\frac{7}{25}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-double-angle-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-double-angle"
+      "repair": "check-double-angle",
+      "scaled": {
+        "mode": "double",
+        "given": "cos",
+        "point": [
+          -4,
+          3,
+          5
+        ]
+      }
     },
     {
       "family": "double-angle",
-      "prompt": "$\\pi<\\theta<\\frac{3\\pi}{2}$、$\\sin \\theta=-\\frac{4}{5}$ のとき、$\\sin2\\theta$ と $\\cos2\\theta$ を求めなさい。",
-      "answer": "$\\sin 2\\theta=\\frac{24}{25},\\ \\cos 2\\theta=-\\frac{7}{25}$。",
-      "hints": [
-        "第三象限から $\\cos \\theta=-\\frac{3}{5}$ と決めます。",
-        "$\\sin 2\\theta=2(-\\frac{4}{5})(-\\frac{3}{5})=\\frac{24}{25}$、$\\cos 2\\theta=1-2(\\frac{16}{25})=-\\frac{7}{25}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第三象限から $\\cos \\theta=-\\frac{3}{5}$ と決めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin 2\\theta=2(-\\frac{4}{5})(-\\frac{3}{5})=\\frac{24}{25}$、$\\cos 2\\theta=1-2(\\frac{16}{25})=-\\frac{7}{25}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin 2\\theta=\\frac{24}{25},\\ \\cos 2\\theta=-\\frac{7}{25}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-double-angle-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-double-angle"
+      "repair": "check-double-angle",
+      "scaled": {
+        "mode": "double",
+        "given": "sin",
+        "point": [
+          -3,
+          -4,
+          5
+        ]
+      }
     },
     {
       "family": "half-angle",
-      "prompt": "$\\pi<\\theta<2\\pi$、$\\cos \\theta=\\frac{1}{3}$ のとき、$\\sin (\\frac{\\theta}{2})$ と $\\cos (\\frac{\\theta}{2})$ および半角の正接を求めなさい。",
-      "answer": "正弦 $\\frac{\\sqrt{3}}{3}$、余弦 $-\\frac{\\sqrt{6}}{3}$、正接 $-\\frac{\\sqrt{2}}{2}$。",
-      "hints": [
-        "半角は第二象限なので正弦は正、余弦は負です。",
-        "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1-\\frac{1}{3}}{2}=\\frac{1}{3}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{1}{3}}{2}=\\frac{2}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半角は第二象限なので正弦は正、余弦は負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1-\\frac{1}{3}}{2}=\\frac{1}{3}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{1}{3}}{2}=\\frac{2}{3}$。 $\\tan (\\frac{\\theta}{2})=\\frac{\\frac{\\sqrt{3}}{3}}{-\\frac{\\sqrt{6}}{3}}=-\\frac{\\sqrt{2}}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $\\frac{\\sqrt{3}}{3}$、余弦 $-\\frac{\\sqrt{6}}{3}$、正接 $-\\frac{\\sqrt{2}}{2}$。 半角の余弦はゼロではありません。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-half-angle-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-half-angle"
+      "repair": "check-half-angle",
+      "scaled": {
+        "mode": "half",
+        "cos": [
+          1,
+          3
+        ],
+        "below": true,
+        "ask": "all"
+      }
     },
     {
       "family": "half-angle",
-      "prompt": "$0<\\theta<\\pi$、$\\cos \\theta=-\\frac{1}{3}$ のとき、$\\sin (\\frac{\\theta}{2})$ と $\\cos (\\frac{\\theta}{2})$ および半角の正接を求めなさい。",
-      "answer": "正弦 $\\frac{\\sqrt{6}}{3}$、余弦 $\\frac{\\sqrt{3}}{3}$、正接 $\\sqrt2$。",
-      "hints": [
-        "半角は第一象限なのでどちらも正です。",
-        "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{1}{3}}{2}=\\frac{2}{3}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{1-\\frac{1}{3}}{2}=\\frac{1}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "半角は第一象限なのでどちらも正です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin^2 (\\frac{\\theta}{2})=\\frac{1+\\frac{1}{3}}{2}=\\frac{2}{3}$、$\\cos^2 (\\frac{\\theta}{2})=\\frac{1-\\frac{1}{3}}{2}=\\frac{1}{3}$。 $\\tan (\\frac{\\theta}{2})=\\frac{\\frac{\\sqrt{6}}{3}}{\\frac{\\sqrt{3}}{3}}=\\sqrt{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $\\frac{\\sqrt{6}}{3}$、余弦 $\\frac{\\sqrt{3}}{3}$、正接 $\\sqrt2$。 半角の余弦はゼロではありません。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-half-angle-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-half-angle"
+      "repair": "check-half-angle",
+      "scaled": {
+        "mode": "half",
+        "cos": [
+          -1,
+          3
+        ],
+        "below": false,
+        "ask": "all"
+      }
     },
     {
       "id": "trig-equations-review-double-v2",

@@ -1,4 +1,6 @@
 import type {Compound} from "../lib/compound-angle";
+import {ScaledPlot} from "./ScaledPicture";
+import type {ScaledAngle} from "../lib/scaled-angle";
 import {AdditionPlot} from "./AdditionPicture";
 import {BandPlot} from "./BandPicture";
 import {AngleExample} from "./AnglePicture";
@@ -82,17 +84,6 @@ function RangePair({top,bottom,values,topOpen=[false,true],bottomOpen=topOpen,sh
   </g>;})}
  </svg>;
 }
-function HalfCircle(){
- const X=(x:number)=>180+87*x,Y=(y:number)=>110-87*y;
- return <svg viewBox="0 0 360 245" role="img" aria-label="半角は第二象限。縦座標は正、横座標は負。元の点は灰色で第三象限に示す。" style={{display:'block',width:'100%',maxWidth:440,margin:'12px auto'}}>
-  <circle cx="180" cy="110" r="87" fill="none" stroke={muted}/><path d="M74 110H289 M180 10V212" stroke={muted}/>
-  <path d={`M180 110L${X(-.6)} ${Y(-.8)}`} stroke={muted} strokeDasharray="4 4"/>
-  <path d={`M180 110H${stable(X(-1/Math.sqrt(5)))}V${stable(Y(2/Math.sqrt(5)))}L180 110`} stroke={teal} fill="none" strokeWidth="3"/>
-  <circle cx={stable(X(-1/Math.sqrt(5)))} cy={stable(Y(2/Math.sqrt(5)))} r="4" fill={teal}/>
-  <Label x={113} y={19} tex={m`\frac\theta2`} width={60}/><Label x={112} y={199} tex={m`\theta`} width={35}/>
-  <Label x={172} y={231} tex={m`\sin\frac\theta2>0,\quad\cos\frac\theta2<0`} width={330}/>
- </svg>;
-}
 function Coefficients({stage}:{stage:number}){
  const a=stage?'\\sqrt3':'a',b=stage?'1':'b';
  return <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px',textAlign:'center',padding:'12px 4px',background:'white',borderRadius:8}} aria-label="正弦と余弦を固定した、対応する係数の二列">
@@ -110,8 +101,14 @@ export default function Math2TrigDiagram({kind,stage,reduce}:{kind:string;stage:
     {fn:stage===2||stage===3?"cos":"sin",b:30,sign:stage===3||stage===4?-1:1};
   return <AdditionPlot key={stage} task={task} start={stage===0} reduced={reduce}/>;
  }
- if(kind==='m2-trig-half-range')return <RangePair top={m`\theta`} bottom={m`\frac\theta2`} values={[{top:m`\pi`,bottom:m`\frac\pi2`},{top:m`2\pi`,bottom:m`\pi`}]} topOpen={[true,true]}/>;
- if(kind==='m2-trig-half-sign')return <HalfCircle/>;
+ if(kind==='m2-trig-scale'){
+  const tasks:ScaledAngle[]=[
+   {mode:"double",point:[3,4,5],given:"sin"},
+   {mode:"value",given:"sin",ratio:[3,5]},
+   {mode:"wedge",lo:180,hi:360},
+  ];
+  return <ScaledPlot key={stage} task={tasks[stage]} reduced={reduce}/>;
+ }
  if(kind==='m2-trig-coefficients')return <Coefficients stage={stage}/>;
  if(kind==='m2-trig-tangent')return <BandPlot task={{fn:"tan",at:135,op:"le",half:true}} reduced={reduce}/>;
  if(kind==='m2-trig-shift')return <SineShift direction={1} shown={stage>0} animate={!reduce}/>;

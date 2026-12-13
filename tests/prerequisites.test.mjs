@@ -224,3 +224,16 @@ test("the catalogue, entry checks, all review variants and every child respect t
  assert.ok(checkPrerequisiteOrder({...fixture,questionBank:[{id:"review",lesson:"first",pairedReviewOf:"origin"}]}).errors
    .some(e=>e.reason==="review"&&e.id==="review"&&e.to==="second"));
 });
+
+test('recovering a square in an integral and doubling an angle use separate practice',()=>{
+ const check=prerequisiteById.get('trig-double');
+ const lesson=lessons.find(l=>l.slug===check.lesson);
+ const reduction=lesson.supplements.find(s=>s.id===check.repair);
+ const direct=lesson.supplements.find(s=>s.id==='double-angle');
+ assert.ok(reduction&&direct&&reduction!==direct);
+ assert.match(reduction.check,/\\cos\^2x/);
+ assert.match(reduction.answer,/1\+\\cos2x/);
+ assert.match(direct.check,/\\sin2\\theta/);
+ assert.doesNotMatch(direct.text,/\\cos2x/);
+ assert.ok(exercises.some(q=>q.lesson==='m3-trig-transform-integrals'&&ids(q).includes(check.id)));
+});
