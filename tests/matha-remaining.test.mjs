@@ -54,7 +54,15 @@ test('math A chapters 2–5 preserve all planned pages and every review decision
   for(const example of l.examples)assert.ok(example.guidedIds.every(id=>qs.some(e=>e.id===id&&e.stage==='guided')),l.slug);
   for(const e of qs){
    assert.ok(e.hints[0].length>5,e.id);
-   assert.ok(e.steps.length>=2||(e.answerInSteps&&e.steps.length===1&&e.steps[0].text===e.answer&&e.answer.length>12),e.id);
+   assert.ok(e.steps.length>0,e.id);
+   if(e.steps.length===1){
+    const text=e.steps[0].text;
+    assert.ok(e.answerInSteps&&text.length>12,e.id);
+    // A self-contained calculation can give a short answer in context.
+    // Check every listed plane/axis and the explicit negative case too.
+    if(e.answer==="どれにも属しません。")assert.match(text,/どの座標(?:軸|平面)にも属しません/,e.id);
+    else for(const answer of e.answer.replace(/。$/,"").split("、"))assert.ok(text.includes(answer),e.id+" "+answer);
+   }
    assert.ok(l.supplements.some(h=>h.id===e.repair),e.id);
    assert.ok(qs.some(v=>v.id!==e.id&&v.family===e.family&&v.prompt!==e.prompt&&['practice','review'].includes(v.stage)),e.id);
   }
@@ -162,7 +170,7 @@ test('mixed practice alternates decisions and repairs include changed conditions
   ['ma-divisors-primes','prime-judgment',['$1$ は素数ですか','素数ではありません','正の約数が一つ']],
   ['ma-divisors-primes','prime-judgment',['$21$ は素数ですか',String.raw`21=3\times7`,'素数ではありません']],
   ['ma-linear-diophantine','all-integer-solutions',['au+bv=1','互いに素']],
-  ['ma-coordinates-space','coordinate-axis',['$(0,0,0)$','三つすべての座標軸']]]){
+  ['ma-coordinates-space','coordinate-axis',['$(0,0,0)$','$x=y=z=0$','$x$ 軸、$y$ 軸、$z$ 軸のすべて']]]){
   const help=lessons.find(l=>l.slug===slug).supplements.find(s=>s.id===family);
   const passages=[help.text,...(help.additionalExamples??[]).map(example=>example.text)];
   assert.ok(passages.some(text=>needed.every(part=>text.includes(part))),slug+' must retain the changed condition and its conclusion in the same example');

@@ -1,9 +1,9 @@
-import {m,q,f,gcd,comb,range,skill} from "./matha-authoring";
+import {m,q,solved,f,gcd,comb,range,skill} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 export const probabilityAudit:{q:Q;kind:string;args:number[]}[]=[];
 const checked=(x:Q,kind:string,args:number[],steps?:Q["steps"])=>{const item=steps?{...x,steps,answerInSteps:true}:x;probabilityAudit.push({q:item,kind,args});return item;};
 const reducedFraction=(a:number,b:number)=>{const original=m`\frac{${a}}{${b}}`,simplified=f(a,b);return original===simplified?original:m`${original}=${simplified}`;};
-export const fraction=(a:number,b:number)=>q(m`分数 $\frac{${a}}{${b}}$ を約分しなさい。`,m`$${f(a,b)}$。`,m`$${a}$ と $${b}$ をどちらも割り切る数を探します。`,m`分子と分母を $${gcd(a,b)}$ で割って $${f(a,b)}$。値は変わりません。`);
+export const fraction=(a:number,b:number)=>solved(m`分数 $\frac{${a}}{${b}}$ を約分しなさい。`,m`$${f(a,b)}$。`,m`$${a}$ と $${b}$ をどちらも割り切る数を探します。`,m`分子と分母を同じ数で割ると、分数の値は変わりません。$${gcd(a,b)}$ で割ると $${f(a,b)}$ です。`);
 export const prep=[
  skill("fraction","分数を約分する","割合を表す分数も、分子と分母を同じ数で割れます。",fraction(2,6),[fraction(4,10),fraction(6,8),fraction(9,12)]),
  skill("fraction-complement","全体から一部分を引く","全体の $1$ を同じ分母の分数で表します。",q(m`$1-\frac38$ を計算しなさい。`,m`$\frac58$。`,m`$1=\frac88$ と書くと、八等分したうちの何個分を引くか分かります。`,m`$\frac88-\frac38=\frac58$。`),[2,3,4].map(a=>q(m`$1-\frac{${a}}{${a+3}}$ を計算しなさい。`,m`$${f(3,a+3)}$。`,m`分母は $${a+3}$。全体を $\frac{${a+3}}{${a+3}}$ と書いてみましょう。`,m`$\frac{${a+3}}{${a+3}}-\frac{${a}}{${a+3}}=${f(3,a+3)}$。`)))

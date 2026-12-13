@@ -1,7 +1,7 @@
 import {workedText} from "./worked-text";
 import type {Exercise,Lesson} from "./lessons";
-import {skillRepair,type Q,type Skill} from "./matha-counting-authoring";
-export {m,q,skill,comb} from "./matha-counting-authoring";
+import {skillRepair,solutionText,type Q,type Skill} from "./matha-counting-authoring";
+export {m,q,solved,solutionText,skill,comb} from "./matha-counting-authoring";
 export type {Q,Skill};
 // A short explanation can include the conclusion in the same reveal.
 export function explained(prompt:string,hint:string,argument:string):Q{
@@ -15,15 +15,18 @@ export function addRepairExample(banks:Bank[],slug:string,family:string,example:
  const help=banks.find(b=>b.lesson.slug===slug)?.lesson.supplements.find(h=>h.id===family);
  if(!help)throw Error("Missing repair example "+slug+family);
  if(!slug.startsWith("ma-")){
-  (help.additionalExamples??=[]).push({title:example.prompt,text:workedText(example.working,example.answer)});
+  (help.additionalExamples??=[]).push({title:example.prompt,text:solutionText(example)});
  }else{
-  (help.additionalExamples??=[]).push({title:"別の条件でも確かめる",text:workedText(example.prompt,example.working,example.answer)});
+  (help.additionalExamples??=[]).push({title:"別の条件でも確かめる",text:workedText(example.prompt,solutionText(example))});
  }
 }
 // Generate the complete paper task together. A new question must never inherit
 // the previous prompt's hints, answer, or answerInSteps setting.
-export function paperFields(title:string,x:Q) {
- return {kind:"paper" as const,prompt:x.prompt,...(x.reserveDuringRepair&&{reserveDuringRepair:x.reserveDuringRepair}),answer:x.answer,hints:[x.hint],steps:x.steps??[{title,text:x.working},{title:"答え",text:x.answer}],...(x.answerInSteps?{answerInSteps:true}:{})};
+function explanation(title:string,x:Q,answerTitle="答え"){
+ return x.steps??[{title,text:x.working},...(x.answerInSteps?[]:[{title:answerTitle,text:x.answer}])];
+}
+export function paperFields(title:string,x:Q,answerTitle="答え") {
+ return {kind:"paper" as const,prompt:x.prompt,...(x.reserveDuringRepair&&{reserveDuringRepair:x.reserveDuringRepair}),answer:x.answer,hints:[x.hint],steps:explanation(title,x,answerTitle),...(x.answerInSteps?{answerInSteps:true}:{})};
 }
 export function topic(chapter:string,slug:string,title:string,description:string,introduction:string[],rule:string,skills:Skill[],prep:Skill[],section:string):Bank{
  const exercises:Exercise[]=[];
@@ -41,7 +44,7 @@ export function topic(chapter:string,slug:string,title:string,description:string
  const other=exercises.filter(e=>e.stage!=="practice");
  if(firstPractice>=0){other.splice(Math.min(firstPractice,other.length),0,...mixed);exercises.splice(0,exercises.length,...other);}
  return {skills,exercises,lesson:{slug,title,subject:"数学A",chapter,section,description,introduction,rule,basicsTitle:title,guidedAfterExamples:true,
-  examples:skills.map(s=>({id:s.id,title:s.title,prompt:s.sample.prompt,guidedIds:[`${slug}-${s.id}-1-v1`],steps:s.sample.steps??[{title:"",text:s.sample.hint},{title:s.title,text:s.sample.working},{title:"答え",text:s.sample.answer}]})),
+  examples:skills.map(s=>({id:s.id,title:s.title,prompt:s.sample.prompt,guidedIds:[`${slug}-${s.id}-1-v1`],steps:s.sample.steps??[{title:"",text:s.sample.hint},...explanation(s.title,s.sample)]})),
   supplements:[...skills,...prep].map(s=>skillRepair(slug,s))}};
 }
 // Keep the item order and the group IDs in sync: group selection filters the

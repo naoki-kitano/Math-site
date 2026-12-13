@@ -1,4 +1,4 @@
-import {J,S,m,q,f,ns,finish,explained,questionSet} from "./junior-authoring";
+import {J,S,m,q,solved,f,ns,finish,explained,questionSet} from "./junior-authoring";
 const chapter="データと確率の基礎",sec=["データを読む","確率と調査"];
 const fractionCalculation=(a:number,b:number)=>{
  const raw=m`\frac{${a}}{${b}}`,reduced=f(a,b);
@@ -57,7 +57,7 @@ function colorProbability(red:number,white:number){
   m`${red===white?"値は合っていますが、理由は不十分です。":""}同じ確率で選ばれるのは玉一つずつです。$${total}$ 個のうち赤は $${red}$ 個なので、赤の確率は $${fractionCalculation(red,total)}$ です。${red===white?"二色の個数が等しいときに限り、半分になります。":"二色でも個数が違うので、半分にはなりません。"}`,
  );
 }
-const chance=(n:number,complement=false)=>q(complement?m`$1$ から $${n+2}$ までの番号を一つずつ書いた $${n+2}$ 枚のカードから、どのカードも同じ確率で一枚選びます。$1$ でない確率を求めなさい。`:m`袋に赤玉 $${n}$ 個、白玉 $2$ 個があり、どの玉も同じ確率で一つ引きます。赤玉を引く確率を求めなさい。`,m`$${complement?f(n+1,n+2):f(n,n+2)}$。`,complement?m`「$1$ が出る」と「$1$ でない数が出る」に分け、全体の $1$ から「$1$ が出る確率」を引きます。`:"色ではなく、一個一個の玉を同じ確率の結果として数えます。",complement?m`$1$ のカードは $${n+2}$ 枚中一枚なので、その確率は $\frac1{${n+2}}$。求める確率は $1-\frac1{${n+2}}=${f(n+1,n+2)}$ です。`:m`全体は $${n+2}$ 通り、赤は $${n}$ 通りなので $${fractionCalculation(n,n+2)}$。色が二種類でも確率が半分とは限りません。`);
+const chance=(n:number,complement=false)=>solved(complement?m`$1$ から $${n+2}$ までの番号を一つずつ書いた $${n+2}$ 枚のカードから、どのカードも同じ確率で一枚選びます。$1$ でない確率を求めなさい。`:m`袋に赤玉 $${n}$ 個、白玉 $2$ 個があり、どの玉も同じ確率で一つ引きます。赤玉を引く確率を求めなさい。`,m`$${complement?f(n+1,n+2):f(n,n+2)}$。`,complement?m`「$1$ が出る」と「$1$ でない数が出る」に分け、全体の $1$ から「$1$ が出る確率」を引きます。`:"色ではなく、一個一個の玉を同じ確率の結果として数えます。",complement?m`$1$ のカードは $${n+2}$ 枚中一枚なので、その確率は $\frac1{${n+2}}$。求める確率は $1-\frac1{${n+2}}=${f(n+1,n+2)}$ です。`:m`全体は $${n+2}$ 通り、赤は $${n}$ 通りなので $${fractionCalculation(n,n+2)}$。色が二種類でも確率が半分とは限りません。`);
 const sample=(n:number,bias=false)=>q(bias?m`全校 $${100*n}$ 人の通学時間を知るため、朝いちばん早く来た $20$ 人だけに聞きました。全校の傾向を推定する標本として適切ですか。理由を答えなさい。`:
  m`十分混ぜた大量の球から無作為に $100$ 個取り出すと、赤が $${n*5}$ 個でした。全体 $2000$ 個の赤の個数を推定しなさい。`,
  bias?"適切とはいえません。早く来る人に偏り、全校を代表するとは限らないためです。":m`約 $${n*100}$ 個。`,
@@ -78,7 +78,7 @@ const medians=questionSet(
  [replaceMaximum(4,10),center(8,true)],
 );
 const colorQuestions=questionSet(
- chance(3),chance(1),[chance(2),chance(4),colorProbability(3,2),chance(6)],
+ chance(5),chance(1),[chance(2),chance(4),colorProbability(3,2),chance(6)],
  [colorProbability(4,4),chance(8)],
 );
 export const dataBanks=[

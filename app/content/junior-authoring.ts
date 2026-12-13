@@ -1,5 +1,4 @@
-import {workedText} from "./worked-text";
-import {topic,chapterCheck,skill,type Bank,type Q,type Skill,m,q,f} from "./matha-authoring";
+import {topic,chapterCheck,skill,solutionText,type Bank,type Q,type Skill,m,q,f} from "./matha-authoring";
 export {m,q,f,skill};
 export type {Bank,Q,Skill};
 
@@ -13,7 +12,7 @@ export function illustrated(item:Q, juniorDiagram:JuniorDrawing):Q & JuniorIllus
  return {...item,juniorDiagram};
 }
 
-export {explained} from "./matha-authoring";
+export {explained,solved} from "./matha-authoring";
 export const ns=[3,1,2,4,5,6,7,8];
 // The four independent questions and two retries have distinct roles in each set.
 export const questionSet=(sample:Q,guided:Q,practice:[Q,Q,Q,Q],review:[Q,Q])=>
@@ -42,7 +41,7 @@ export function J(chapter:string,slug:string,title:string,description:string,int
   });
   const h=b.lesson.supplements.find(h=>h.id===s.id)!;
   const x=s.items[s.id==="bias"?0:2];
-  (h.additionalExamples??=[]).push({title:x.prompt,text:workedText(x.working,x.answer)});
+  (h.additionalExamples??=[]).push({title:x.prompt,text:solutionText(x)});
  }
  return b;
 }

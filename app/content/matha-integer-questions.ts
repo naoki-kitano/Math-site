@@ -1,4 +1,4 @@
-import {m,q,f,gcd,range,skill} from "./matha-authoring";
+import {m,q,solved,f,gcd,range,skill} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import type {Step} from "./lessons";
 const paced=(question:Q,steps:Step[]):Q=>({...question,steps,answerInSteps:true,working:steps.map(step=>step.text+(step.tex?` $${step.tex}$。`:"")).join("\n")});
@@ -10,8 +10,8 @@ const poly=(terms:[number,string][])=>terms.filter(([c])=>c!==0).map(([c,v],i)=>
 const squareInner=(r:number,d:number)=>poly([[d,"k^2"],[2*r,"k"],[Math.floor(r*r/d),""]]);
 export function divisors(n:number):Q{
  const ds=range(n,1).filter(d=>n%d===0),pairs=ds.filter(d=>d*d<=n).map(d=>`${d}\\times${n/d}`).join("=");
- return checked(q(m`$${n}$ の正の約数をすべて求めなさい。`,m`$${ds.join(",")}$。`,"小さい方の因数を順に試し、積の相手も一緒に記録します。",
- m`$${n}=${pairs}$。積の組から $${ds.join(",")}$ を得ます。小さい側が平方根を超えると既に調べた組が逆になるので、これですべてです。`,ds.length),"divisors",[n]);
+ return checked(solved(m`$${n}$ の正の約数をすべて求めなさい。`,m`$${ds.join(",")}$。`,"小さい方の因数を順に試し、積の相手も一緒に記録します。",
+ m`両方の因数が $\sqrt{${n}}$ より大きいと積は $${n}$ を超えます。小さい方から調べると $${n}=${pairs}$。正の約数は $${ds.join(",")}$ です。`,ds.length),"divisors",[n]);
 }
 export function prime(n:number):Q{
  const ds=range(Math.max(0,n-2),2).filter(d=>n%d===0),ok=n>=2&&!ds.length;
@@ -234,11 +234,27 @@ export function binaryAdd(a:number,b:number):Q{
 ]);
 }
 export function coordinate(x:number,y:number,z:number,axes=false):Q{
- const vals=[x,y,z],planes=vals.flatMap((v,i)=>v===0?[["yz","xz","xy"][i]]:[]),ax=vals.flatMap((_,i)=>vals.every((v,j)=>i===j||v===0)?[["x","y","z"][i]]:[]);
- return q(m`空間の直交座標で点 $(${x},${y},${z})$ が属する${axes?"座標軸":"座標平面"}をすべて答えなさい。`,
- (axes?ax:planes).length?(axes?ax:planes).map(v=>`$${v}$ ${axes?"軸":"平面"}`).join("、")+"。":"どれにも属しません。",
- axes?"軸上なら、残る二つの座標が$0$です。":"座標平面では、それに垂直な方向の座標が$0$です。",
- m`$x=${x},y=${y},z=${z}$ です。`+(planes.length===3?`原点なので、三つすべての${axes?"座標軸":"座標平面"}に属します。`:axes?(ax.length?m`残る二成分が$0$なので $${ax[0]}$ 軸上です。$0$ でない成分があるため、ほかの座標軸には属しません。`:m`$0$の成分は $${planes.length}$ 個です。二つそろわないので、どの座標軸にも属しません。`):planes.length?vals.flatMap((v,i)=>v===0?[m`$${["x","y","z"][i]}=0$ なので $${["yz","xz","xy"][i]}$ 平面上です。`]:[]).join("")+"残る成分は$0$でないので、ほかの座標平面には属しません。":"$0$の成分がないので、どの座標平面にも属しません。"));
+ const values=[x,y,z],coords=["x","y","z"],opposite=["yz","xz","xy"];
+ const zeros=values.flatMap((value,i)=>value===0?[i]:[]);
+ const names=axes?coords.filter((_,i)=>values.every((v,j)=>i===j||v===0)):zeros.map(i=>opposite[i]);
+ const title=axes?"座標軸":"座標平面";
+ const answer=names.length?names.map(v=>m`$${v}$ ${axes?"軸":"平面"}`).join("、")+"。":"どれにも属しません。";
+ const condition=axes?"軸上なら、残る二つの座標が $0$ です。":"座標平面では、それに垂直な方向の座標が $0$ です。";
+ const zero=coords.filter((_,i)=>values[i]===0).join("=");
+ const list=answer.slice(0,-1);
+ let work:string;
+ if(zeros.length===3){
+  work=m`原点は $x=y=z=0$ なので、${list}のすべてに属します。`;
+ }else if(axes){
+  work=names.length?m`$${zero}=0$ なので、${list}上です。$${names[0]}\ne0$ なので、ほかの軸には属しません。`:
+    "軸上では少なくとも二つの成分が $0$ です。この点では二つそろわないので、どの座標軸にも属しません。";
+ }else{
+  work=names.length?zeros.map(i=>m`$${coords[i]}=0$ は $${opposite[i]}$ 平面を表します。`).join("")+
+    "残りの成分は $0$ でないので、ほかの座標平面には属しません。":
+    "どの成分も $0$ でないので、どの座標平面にも属しません。";
+ }
+ return solved(m`空間の直交座標で点 $(${x},${y},${z})$ が属する${title}をすべて答えなさい。`,
+  answer,condition,work);
 }
 export function tiling(a:number,b:number):Q{
  const d=gcd(a,b),count=a*b/(d*d);

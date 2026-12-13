@@ -142,6 +142,7 @@ export const focusedRepairs: FocusedRepair[] = [
   {
     ids: [
       "jr-probability-count-4-v1", "jr-probability-count-6-v1",
+      "jr-data-check-jr-probability-count-4-v1",
     ],
     title: "同じ確率で選ばれるもの",
     text: m`どの玉も同じ確率で選ぶとき、赤玉 $2$ 個、白玉 $1$ 個なら、赤の確率は $\dfrac23$ です。二色の確率が等しくなるには、それぞれの色の玉が同じ数だけ必要です。`,

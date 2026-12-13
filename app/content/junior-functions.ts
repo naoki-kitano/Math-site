@@ -1,4 +1,4 @@
-import {J,S,m,q,ns,finish,explained,questionSet} from "./junior-authoring";
+import {J,S,m,q,solved,ns,finish,explained,questionSet} from "./junior-authoring";
 const chapter="座標と関数の基礎",sec=["座標と比例","一次関数と二乗"];
 const point=(n:number)=>explained(
  m`点 $P(${n},-2)$ の横の座標と縦の座標を答えなさい。`,
@@ -13,7 +13,7 @@ function onGraph(n:number){
   m`$x=${n}$ のとき $2x=${2*n}$。${y===2*n?"縦の座標と一致するので、$P$ は直線上にあります。":m`縦の座標 $${y}$ とは異なるので、$P$ は直線上にありません。`}`,
  );
 }
-const proportion=(n:number,inverse=false)=>q(inverse?m`$y$ は $x$ に反比例し、$x=2$ のとき $y=${3*n}$ です。関係を式にしなさい。`:m`$y$ は $x$ に比例し、$x=2$ のとき $y=${2*n}$ です。関係を式にしなさい。`,inverse?m`$y=\frac{${6*n}}x$、$x\ne0$。`:m`$y=${n===1?"":n}x$。`,inverse?"反比例では二つの値の積が一定です。":"比例では縦の値を横の値で割った比が一定です。",inverse?m`$xy=2\cdot${3*n}=${6*n}$ なので $y=\frac{${6*n}}x$。`:m`比例なので $y=ax$ と置くと、$${2*n}=2a$ より $a=${n}$。したがって $y=${n===1?"":n}x$ です。$x=2$ を入れると $y=${2*n}$ になり、与えられた組と一致します。`);
+const proportion=(n:number,inverse=false)=>solved(inverse?m`$y$ は $x$ に反比例し、$x=2$ のとき $y=${3*n}$ です。関係を式にしなさい。`:m`$y$ は $x$ に比例し、$x=2$ のとき $y=${2*n}$ です。関係を式にしなさい。`,inverse?m`$y=\frac{${6*n}}x$、$x\ne0$。`:m`$y=${n===1?"":n}x$。`,inverse?"反比例では二つの値の積が一定です。":"比例では $x\\ne0$ のとき、$y$ を $x$ で割った値が一定です。",inverse?m`$xy=2\cdot${3*n}=${6*n}$ なので $x\ne0$。両辺を $x$ で割ると $y=\frac{${6*n}}x$ です。`:m`比例なので $y=ax$ と置くと、$${2*n}=2a$ より $a=${n}$。したがって $y=${n===1?"":n}x$ です。$x=2$ を入れると $y=${2*n}$ になり、与えられた組と一致します。`);
 function chooseRelation(k:number,inverse:boolean){
  const y=inverse?3*k:2*k;
  const z=inverse?2*k:3*k;

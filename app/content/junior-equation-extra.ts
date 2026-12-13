@@ -1,5 +1,5 @@
 import {reserveRoots} from "./junior-squares";
-import {J,S,m,q,ns,skill,explained} from "./junior-authoring";
+import {J,S,m,q,solved,ns,skill,explained} from "./junior-authoring";
 const radicands=[3,2,5,6,7,10,11,13];
 function simplify(k:number,n:number){
  const a=k*k;
@@ -35,7 +35,10 @@ export const generalQuadratic=S("formula","平方の形と解の公式","因数�
  let outside=1;for(let candidate=2;candidate*candidate<=rad;candidate++)if(rad%(candidate*candidate)===0)outside=candidate;
  const root=integerRoot?String(Math.sqrt(rad)):outside===1?m`\sqrt{${rad}}`:m`${outside}\sqrt{${rad/(outside*outside)}}`;
  const solution=integerRoot?m`x=${1+Math.sqrt(rad)},${1-Math.sqrt(rad)}`:m`x=1\pm${root}`;
- return q(m`$x^2-2x-${n+1}=0$ を実数の範囲で解きなさい。`,m`$${solution}$。`,
- "左辺の最初の二項に何を足すと、差の二乗になるか考えます。",
- m`$(x-1)^2=x^2-2x+1$ なので、平方の形にするには $1$ を補います。$x^2-2x=${n+1}$ の両辺に $1$ を足すと $(x-1)^2=${rad}$。$x-1=\pm${root}$ より $${solution}$。両方を元の式へ代入すると$0$になります。`);
+ const first=m`$(x-1)^2=x^2-2x+1$ なので、平方を作るには $1$ が必要です。$x^2-2x=${n+1}$ の両辺に $1$ を足すと $(x-1)^2=${rad}$。`;
+ const extract=!integerRoot&&outside>1?m`$\sqrt{${rad}}=\sqrt{${outside**2}\times${rad/(outside**2)}}=${root}$。`:"";
+ const last=extract+m`$x-1=\pm${root}$ なので、両辺に $1$ を足すと $${solution}$。`;
+ return {...solved(m`$x^2-2x-${n+1}=0$ を実数の範囲で解きなさい。`,m`$${solution}$。`,
+   "左辺の最初の二項に何を足すと、差の二乗になるか考えます。",first+"\n"+last),
+   steps:[{title:"平方を作る",text:first},{title:"平方根を二つとも使う",text:last}]};
 }));

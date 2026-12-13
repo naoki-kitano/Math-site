@@ -1,4 +1,4 @@
-import {m,q,skill,f} from "./matha-authoring";
+import {m,q,solved,skill,f} from "./matha-authoring";
 export const endpointAngle=skill("endpoint-angle","同じ向き・反対向きの角度",m`どちらも $\vec 0$ でないとき、なす角には $0^\circ$ と $180^\circ$ も含まれます。`,
  q(m`$\vec a=(1,0),\vec b=(2,0)$ の内積は正です。なす角は鋭角ですか。`,m`いいえ。同じ向きなので $0^\circ$ です。`,"正の実数倍になるとき、二つの向きはどうなりますか。",m`$\cos\theta=\frac2{1\cdot2}=1$、$0\leqq\theta\leqq180^\circ$ より $\theta=0^\circ$。`),
  [
@@ -17,10 +17,10 @@ export const zeroArgument=skill("argument-existence","偏角が定まる条件",
   q(m`$z=i^2+1$ の偏角は定まりますか。`,"定まりません。$0$になるためです。","虚数単位の二乗を先に計算します。",m`$i^2=-1$ より $z=0$。`),
   q(m`$z=-3i$ は実部が$0$です。偏角は定まりますか。`,m`定まります。例えば $-\frac\pi2$。`,"複素数全体が$0$ でなければ方向があります。",m`$|-3i|=3>0$。負の虚軸方向です。`)
  ]);
-export const variedUnits=[[4,3,5],[-3,4,5],[0,-2,2],[5,12,13],[-4,-3,5],[1,0,1]].map(([x,y,r])=>q(
+export const variedUnits=[[4,3,5],[-3,4,5],[0,-2,2],[5,12,13],[-4,-3,5],[1,0,1]].map(([x,y,r])=>solved(
  m`$\vec a=(${x},${y})$ と同じ向きの単位ベクトルを求めなさい。`,
  m`$\left(${f(x,r)},${f(y,r)}\right)$。`,"$0$ でない長さを求め、その長さで両成分を割ります。",
- m`$|\vec a|=\sqrt{(${x})^2+(${y})^2}=${r}>0$。両成分を $${r}$ で割ると $\left(${f(x,r)},${f(y,r)}\right)$。長さは一で、向きは同じです。`
+ m`$|\vec a|=\sqrt{(${x})^2+(${y})^2}=${r}>0$。両成分を $${r}$ で割ると $\left(${f(x,r)},${f(y,r)}\right)$。正の数で割るので向きは同じで、長さは $1$ です。`
  ));
 export const variedFrequencies=[[200,94],[100,53],[400,200],[500,255],[1000,497],[200,106]].map(([total,heads])=>q(
  m`公平な硬貨を $${total}$ 回投げる計算機実験で、表が $${heads}$ 回でした。相対度数を求め、理論確率と区別しなさい。`,

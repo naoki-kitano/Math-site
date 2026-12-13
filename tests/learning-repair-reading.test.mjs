@@ -6,6 +6,7 @@ import {loadContent} from "../scripts/content-module.mjs";
 const {lessons,exercises,exerciseById,questionBank,warmupReviews,pairedReviews}=await loadContent("lessons");
 const {warmupRepairs}=await loadContent("warmup-repairs");
 const {warmupRepairFor,foundationsFor,knownReviewOf,sameReviewSkill}=await loadContent("foundation-links");
+const {localRepairFor}=await loadContent("local-repair");
 const {diagnosticChecksFor,targetPractice}=await loadContent("diagnostic-paths");
 const {lessonQuestionOrder}=await loadContent("lesson-question-order");
 const {prerequisiteById}=await loadContent("prerequisite-checks");
@@ -271,6 +272,12 @@ test("review comparisons preserve signs, powers, repeated data and the decision 
   for(const unsupported of ["x^5=1","x^12=1","xy=1","x+y=0","1/x=2","x(x+1)=2","-x+=2","x^2=2=3"])
     assert.equal(poly(unsupported),undefined,unsupported);
   const overlap=(prompt,help)=>[...requestedCalculations(prompt).keys()].some(k=>calculationKeys(help).has(k));
+  const bag=exerciseById["jr-data-check-jr-probability-count-4-v1"];
+  const statement=questionStatement(bag);
+  assert.ok(overlap(statement,"赤玉 $3$ 個、白玉 $2$ 個から一つ引きます。"));
+  assert.ok(overlap(statement,"白玉 $2$ 個と赤玉 $3$ 個から一つ引きます。"));
+  assert.ok(!overlap(statement,"白玉 $3$ 個と赤玉 $2$ 個から一つ引きます。"));
+  assert.ok(!overlap(statement,localRepairFor(bag).text));
   assert.ok(overlap("$3,2,2,5$ の平均は？","データは $5,2,3,2$ です。"));
   assert.ok(!overlap("$3,2,2,5$ の平均は？","データは $5,2,3,3$ です。"));
   assert.ok(!overlap("$3,2,5$ の中央値は？","データは $5,2,2,3$ です。"));

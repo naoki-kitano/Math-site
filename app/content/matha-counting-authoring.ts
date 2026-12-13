@@ -1,8 +1,16 @@
 import {workedText} from "./worked-text";
 import type {Exercise,Lesson,Step} from "./lessons";
 export const m=String.raw;
-export type Q={prompt:string;answer:string;hint:string;working:string;sameCalculation?:string;reserveDuringRepair?:string[];value?:number;model?:{kind:string;args:number[]};steps?:Step[];answerInSteps?:boolean};
+export type Q={prompt:string;answer:string;hint:string;working:string;sameCalculation?:string;reserveDuringRepair?:string[];value?:number;model?:{kind:string;args:number[]};steps?:Step[];answerInSteps?:boolean;answerInWorking?:true};
 export const q=(prompt:string,answer:string,hint:string,working:string,value?:number,model?:Q["model"]):Q=>({prompt,answer,hint,working,value,model});
+// Opt in only when the working already includes the full answer. Keep the
+// independent answer for marking, export and mathematical checks.
+export function solved(...args:Parameters<typeof q>):Q{
+ return {...q(...args),answerInSteps:true,answerInWorking:true};
+}
+export function solutionText(item:Q){
+ return item.answerInWorking?item.working:workedText(item.working,item.answer);
+}
 export const fact=(n:number):number=>n<2?1:n*fact(n-1);
 export const comb=(n:number,r:number)=>r<0||r>n?0:fact(n)/fact(r)/fact(n-r);
 export const product=(n:number,r:number)=>Array.from({length:r},(_,i)=>n-i).join("\\times");
@@ -15,8 +23,8 @@ export function skillRepair(slug:string,s:Skill):Lesson["supplements"][number]{
  const number=s.repairCheckNumber??1;
  const check=s.items[number-1];
  if(!check)throw Error(`Missing check ${slug}/${s.id}/${number}`);
- return {id:s.id,title:s.title,tex:"",text:workedText(s.why,example.prompt,example.working,example.answer),
-  check:check.prompt,answer:workedText(check.working,check.answer),
+ return {id:s.id,title:s.title,tex:"",text:workedText(s.why,example.prompt,solutionText(example)),
+  check:check.prompt,answer:solutionText(check),
   ...(/^m[ab]-/.test(slug)?{answerExerciseId:`${slug}-${s.id}-${number}-v1`}:{})};
 }
 export const skill=(id:string,title:string,why:string,sample:Q,items:Q[]):Skill=>({id,title,why,sample,items});

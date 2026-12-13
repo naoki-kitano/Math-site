@@ -42,6 +42,11 @@ export function polynomialRelation(formula){
 
 export function calculationKeys(text){
  const keys=new Map();
+ // Keep the color/count pairs together. A question about the two colors
+ // being equally likely can disclose the same calculation as a direct draw.
+ for(const m of text.matchAll(/([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個[、と]\s*([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個/g)){
+   if(m[1]!==m[3])keys.set("balls:"+[m[1]+m[2],m[3]+m[4]].sort().join(","),m[0]);
+ }
  for(const [,raw] of text.matchAll(/\$([^$]+)\$/g)){
   const t=raw.replace(/\s/g,"");
   if(/^-?\d+(?:\.\d+)?(?:,-?\d+(?:\.\d+)?){2,}$/.test(t)){
@@ -68,8 +73,13 @@ export function calculationKeys(text){
 // an equation-solving exercise.
 export function requestedCalculations(prompt){
  const out=new Map();
- if(/この変形|誤りを|正しいですか|正しいか|理由だけ/.test(prompt))return out;
+ const verification=/この変形|誤りを|正しいですか|正しいか|理由だけ/.test(prompt);
  for(const [key,formula] of calculationKeys(prompt)){
+   if(key.startsWith("balls:")){
+     if(/確率/.test(prompt)&&/一つ|一個|\$1\$\s*個引/.test(prompt)&&!/袋\s*\$[AB]\$|箱\s*\$[AB]\$/.test(prompt))out.set(key,formula);
+     continue;
+   }
+   if(verification)continue;
    if(key.startsWith("data:")){
     // Frequency by class is an ordered vector. Sorting it changes which values are weighted.
     if(/階級|度数が順に/.test(prompt))continue;
