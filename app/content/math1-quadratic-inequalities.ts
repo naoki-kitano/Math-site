@@ -13,7 +13,12 @@ function inequality(a:number,p:number,q:number,rel:Rel):Worked{
  ]);
 }
 const signAt=(a:number,p:number,q:number,x:number):Worked=>{
- const v=a*(x-p)*(x-q);return w(m`$y=${poly(a,-a*(p+q),a*p*q)}$ で $x=${x}$ の点は、$x$ 軸より上・下・軸上のどれですか。`,v>0?"上です。":v<0?"下です。":"軸上です。","関数値の正負が、軸の上か下かを表します。",m`$y=${v}$ なので、${v>0?"正で軸より上":v<0?"負で軸より下":"ゼロで軸上"}です。`);
+ const expr=poly(a,-a*(p+q),a*p*q),v=a*(x-p)*(x-q);
+ const at=expr.replace(/x/g,`(${x})`);
+ const position=v>0?"上":v<0?"下":"軸上";
+ return solved(m`$y=${expr}$ で $x=${x}$ の点は、$x$ 軸より上・下・軸上のどれですか。`,
+  position+"です。","縦座標を $0$ と比べます。",
+  m`$y=${at}=${v}${v>0?">0":v<0?"<0":""}$ なので、`+(v===0?"点は $x$ 軸上です。":m`点は $x$ 軸より${position}です。`));
 };
 export const quadraticInequality=topic("m1-quadratic-inequality","二次不等式とグラフの符号","曲線が $x$ 軸より上・下にある区間を読もう。",[
  m`$f(x)>0$ はグラフの点が $x$ 軸より上にある入力、$f(x)<0$ は下にある入力を求める問いです。二次方程式の二つの解だけを答えるのではなく、入力の範囲を答えます。`,
@@ -23,7 +28,7 @@ export const quadraticInequality=topic("m1-quadratic-inequality","二次不等�
 ],"境界、開く向き、等号の有無を確かめて解の範囲を選びます。",[
  {id:"positive-leading-sign",title:"下に凸の放物線で範囲を選ぶ",why:"積が負になるのは、二つの因数の符号が異なるときです。",sample:inequality(1,-1,2,"<"),items:[inequality(1,-2,3,"<"),inequality(1,1,4,"\\ge"),inequality(2,-1,2,">"),inequality(1,0,3,"\\le"),inequality(1,-3,-1,"\\ge"),inequality(2,1,3,"<"),inequality(1,-2,2,"\\le"),inequality(1,0,2,">")]},
  {id:"negative-leading-sign",title:"上に凸の放物線で範囲を選ぶ",why:"因数の積に負の数を掛けると、正負が逆になります。",sample:inequality(-1,-1,2,">"),items:[inequality(-1,0,3,">"),inequality(-1,-2,1,"\\le"),inequality(-2,1,4,"<"),inequality(-1,-3,2,"\\ge"),inequality(-2,-2,2,"\\ge"),inequality(-1,-1,3,"<"),inequality(-1,1,3,"\\le"),inequality(-2,0,2,">")]},
-],[boundaryPrep,{id:"graph-sign",title:"関数値の符号と軸の上下",why:"縦座標が正なら上、負なら下、ゼロなら軸上です。",sample:signAt(1,-1,2,0),items:[signAt(1,-1,2,3),signAt(1,-1,2,-1),signAt(-1,0,3,1)]}]);
+],[boundaryPrep,{id:"graph-sign",title:"関数値の符号と軸の上下",why:"縦座標が正なら上、負なら下、$0$ なら軸上です。",sample:signAt(1,-1,2,0),items:[signAt(1,-1,2,3),signAt(1,-1,2,-1),signAt(-1,0,3,4)]}]);
 
 export const specialSignCases:{a:number;h:number;k:number;rel:Rel;answer:string}[]=[];
 function special(a:number,h:number,k:number,rel:Rel):Worked{

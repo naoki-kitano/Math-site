@@ -73,11 +73,11 @@ function copy(e:Exercise,stage:"ready"|"guided",key:string){
 }
 math1Chapter5Topics[0].exercises.filter(e=>e.stage==="ready").forEach((e,i)=>copy(e,"ready",String(i+1)));
 for(const [family,key,prompt,answer,hint,working] of [
- ["data-count","count","$1,1,2,2,3,4,4$ の記録は何個ですか。","$7$ 個。","同じ値も別の記録として数えます。","値の種類ではなく、並んでいる記録を数えると $7$ 個です。"],
- ["data-order","order","$6,2,4,2,1$ を小さい順に並べなさい。","$1,2,2,4,6$。","同じ値を消さずに並べます。","$1$ が最小、次が二つの $2$、その後に $4,6$ と続きます。"],
+ ["data-count","count","$1,1,2,2,3,4,4$ の記録は何個ですか。","$7$ 個。","同じ値も別の記録として数えます。","値が $1,2,3,4$ の記録は順に $2,2,1,2$ 個。合計は $2+2+1+2=7$ 個です。"],
+ ["data-order","order","$6,2,4,2,1$ を小さい順に並べなさい。","$1,2,2,4,6$。","同じ値を消さずに並べます。","$2$ は二つとも残します。小さい順に $1,2,2,4,6$ です。"],
  ]){
  const repair=math1DataCoverage.find(c=>c.family===family)!.checkFamily;
- math1DataCheckExercises.push({id:`${slug}-review-${key}-v1`,lesson:slug,stage:"review",family:repair,repair,kind:"paper",prompt,answer,hints:[hint],steps:[{title:"考えて進める",text:working}]});
+ math1DataCheckExercises.push({id:`${slug}-review-${key}-v1`,lesson:slug,stage:"review",family:repair,repair,kind:"paper",prompt,answer,answerInSteps:true,hints:[hint],steps:[{title:"考えて進める",text:working}]});
 }
 const examples=[dataSpreadTopics[0],dataRelationshipTopics[1]].map((bank,n)=>{
  const e=bank.lesson.examples[0],q=bank.exercises.find(q=>q.id===e.guidedIds[0])!;

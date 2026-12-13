@@ -400,3 +400,28 @@ test("counting, prices and positive scores need an endpoint, not negative divisi
     assert.equal(limits.length,8);
   }
 });
+
+test("give a reason for the whole range and justify the quotient before revealing a limit",()=>{
+  for(const n of [4,6,14]){
+    const q=exerciseById[`m3-radical-functions-${n}-v1`];
+    const probes=diagnosticChecksFor(q).map(p=>p.id);
+    assert.ok(probes.includes("root-domain"));
+    assert.equal(probes.includes("inequality-linear"),n!==6);
+    assert.match(q.steps.at(-1).text,/t\\ge0.*x=.*y=.*値域/);
+    assert.match(localRepairFor(q).text,/x=.*t\^2/);
+  }
+  for(const q of exercises.filter(q=>q.family.endsWith("reciprocal-limit"))){
+    assert.equal(q.steps.length,4,q.id);
+    assert.equal(q.answerInSteps,true,q.id);
+    assert.doesNotMatch(q.steps[2].tex,/longrightarrow/);
+    assert.match(q.steps.at(-1).text,/分母は .*\\ne0/);
+    assert.doesNotMatch(localRepairFor(q).tex,/n\^2\+n\+1/);
+    assert.match(localRepairFor(q).tex,/n\^2\+5n\+2/);
+  }
+  for(const q of exercises.filter(q=>/^log-(increasing|decreasing)-inequality$/.test(q.family))){
+    // The direct application stored as ready already has a worked log inequality.
+    const local=q.id==="logarithmic-equations-ready-log-inequality-1-v1";
+    assert.deepEqual(diagnosticChecksFor(q).map(p=>p.id),local?[]:["log"],q.id);
+    if(local)assert.match(localRepairFor(q).answer,/底が.*不等号/);
+  }
+});

@@ -9,9 +9,18 @@ function factorSolve(p:number,q:number,a=1):Worked{
  return w(m`$${expr}=0$ を解きなさい。`,m`$x=${[...new Set([p,q])].sort((a,b)=>a-b).map(num).join(",")}$。`,"左辺を因数分解し、積がゼロになる条件を調べます。",m`$${a===1?"":num(a)}${product}=0$。`+division+condition);
 }
 function squareSolve(h:number,c:number):Worked{
- const left=h===0?"x^2":`(x${signed(-h)})^2`,r=Math.sqrt(c);
- const answer=c<0?"実数解はありません。":c===0?m`$x=${num(h)}$。`:Number.isInteger(r)?m`$x=${num(h-r)},${num(h+r)}$。`:m`$x=${h===0?"":num(h)}\pm\sqrt{${c}}$。`;
- return w(m`$${left}=${c}$ を実数の範囲で解きなさい。`,answer,c<0?"実数の平方は負になりません。":c===0?"平方がゼロなら中身もゼロです。":h===0?"正負の二つの数が同じ平方になります。":"平方根の正負両方を残し、括弧の中から $x$ を求めます。",c<0?m`左辺は非負、右辺は $${c}<0$ なので等しくなりません。`:c===0?m`$x${h===0?"":signed(-h)}=0$。`:m`$x${h===0?"":signed(-h)}=\pm${Number.isInteger(r)?num(r):m`\sqrt{${c}}`}$。正負どちらも二乗すると $${c}$ になります。`);
+ const inner=h===0?"x":`x${signed(-h)}`,left=h===0?"x^2":`(${inner})^2`;
+ const prompt=m`$${left}=${c}$ を実数の範囲で解きなさい。`;
+ if(c<0)return solved(prompt,"実数解はありません。","実数の二乗が取れる値を考えます。",
+  m`実数の二乗は $0$ 以上です。右辺は $${c}<0$ なので、実数解はありません。`);
+ if(c===0)return solved(prompt,m`$x=${num(h)}$。`,"二乗して $0$ になる数を考えます。",
+  m`二乗して $0$ になるのは $0$ だけ。$${inner}=0$`+(h===0?" です。":m` より $x=${num(h)}$。`));
+ const r=Math.sqrt(c),root=Number.isInteger(r)?num(r):m`\sqrt{${c}}`;
+ const answer=Number.isInteger(r)?m`$x=${num(h-r)},${num(h+r)}$。`:m`$x=${h===0?"":num(h)}\pm${root}$。`;
+ const sign=m`正負どちらも二乗すると $${c}$ になるので、$${inner}=\pm${root}$`;
+ return solved(prompt,answer,"二乗して同じ値になる数を、符号に注意して考えます。",
+  sign+(h!==0?(h>0?m`。両辺に $${num(h)}$ を足すと、`:m`。両辺から $${num(-h)}$ を引くと、`)+answer
+    :Number.isInteger(r)?"。つまり "+answer:"。"));
 }
 const zeroProduct=(p:number,q:number):Worked=>w(m`$${linearFactor(p)}${linearFactor(q)}=0$ から、それぞれの因数について成り立つ条件を書きなさい。`,m`$x${p===0?"":signed(-p)}=0$ または $x${q===0?"":signed(-q)}=0$。`,"どちらの因数も $0$ でないとすると、積は $0$ になりますか。","二つとも $0$ でなければ積も $0$ にはなりません。積が $0$ なら、少なくとも一方の因数は $0$ です。");
 const zeroPrep:Skill={id:"zero-product",title:"積がゼロになる条件",why:"少なくとも一方がゼロという、またはの条件に分けます。",sample:zeroProduct(1,-2),items:[zeroProduct(2,-3),zeroProduct(0,4),zeroProduct(-1,3)]};

@@ -86,6 +86,11 @@ export const focusedRepairsM3: FocusedRepair[] = [
     text: m`$\dfrac{x+3}{x+1}=1+\dfrac2{x+1}$（$x\ne-1$）。分子を $(x+1)+2$ に分けました。縦軸上では $x=0$ なので交点は $(0,3)$ です。`,
   },
   {
+    ids: ["m3-radical-functions-4-v1","m3-radical-functions-6-v1","m3-radical-functions-14-v1"],
+    title: "根号の中と外を分ける",
+    text: m`$y=1-\sqrt{x-5}$ では $x-5\ge0$ より $x\ge5$。$\sqrt{x-5}$ は $0$ からいくらでも大きくなるので、$y$ は $1$ から下がります。実際、$t\ge0$ に対して $x=5+t^2$ とすれば $y=1-t$。値域は $y\le1$ です。`,
+  },
+  {
     ids: ["m3-radical-functions-2-v1"],
     title: "横の座標を入れ、縦の座標を求める",
     text: m`$y=\sqrt{x}$ に $x=16$ を入れると $y=\sqrt{16}=4$。対応する点は $(16,4)$ です。`,
