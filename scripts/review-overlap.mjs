@@ -51,8 +51,48 @@ export function polynomialRelation(formula){
  return variable+(direction>0?operator:flip[operator])+":"+coefficients.map(x=>x/factor).join(",");
 }
 
+// When the requested quantities are angles or trigonometric ratios,
+// uniformly scaling the sides preserves the answer. Compare squared sides
+// so integer multiples of simple radicals stay exact. Do not apply this
+// equivalence to a requested length or area.
+function squaredLength(t){
+ const length=t.match(/^([1-9]\d{0,2})?(?:\\sqrt(?:\{([1-9]\d{0,2})\}|([1-9])))?$/);
+ if(!t||!length)return;
+ return Number(length[1]??1)**2*Number(length[2]??length[3]??1);
+}
+function sideRatio(parts,symmetric=false){
+ const lengths=parts.map(squaredLength);
+ if(lengths.some(x=>!x))return;
+ if(symmetric&&lengths[1]>lengths[2])[lengths[1],lengths[2]]=[lengths[2],lengths[1]];
+ const divisor=lengths.reduce(gcd);
+ return lengths.map(x=>x/divisor).join(",");
+}
+function angleKeys(text,keys){
+ for(const line of text.split("\n")){
+  const t=line.replace(/\s/g,"");
+  for(const match of t.matchAll(/\$A=(\d{1,3})\^\\circ,a=([^,$=]+),b=([^,$=]+)\$/g)){
+   const ratio=sideRatio(match.slice(2));
+   if(ratio)keys.set("angle:ssa:"+match[1]+":"+ratio,match[0]);
+  }
+  for(const match of t.matchAll(/\$a=([^,$=]+),b=([^,$=]+),c=([^,$=]+)\$/g)){
+   const ratio=sideRatio(match.slice(1),true);
+   if(ratio)keys.set("angle:sss:"+ratio,match[0]);
+  }
+  for(const match of t.matchAll(/\$([AB])C=(\d+),([AB])C=(\d+),AB=(\d+)\$。?\$\\sin([AB]),\\cos\6,\\tan\6\$/g)){
+   const [,first,x,second,y,h,focus]=match;
+   if(first===second)continue;
+   const ratio=sideRatio(focus===first?[y,x,h]:[x,y,h]);
+   if(ratio)keys.set("angle:trig:"+ratio,match[0]);
+  }
+  for(const match of t.matchAll(/向かい・隣・斜辺が\$(\d+),(\d+),(\d+)\$/g)){
+   const ratio=sideRatio(match.slice(1));
+   if(ratio)keys.set("angle:scale:"+ratio,match[0]);
+  }
+ }
+}
 export function calculationKeys(text){
  const keys=new Map();
+ angleKeys(text,keys);
  // Keep the color/count pairs together. A question about the two colors
  // being equally likely can disclose the same calculation as a direct draw.
  for(const m of text.matchAll(/([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個[、と]\s*([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個/g)){
@@ -86,6 +126,10 @@ export function requestedCalculations(prompt){
  const out=new Map();
  const verification=/この変形|誤りを|正しいですか|正しいか|理由だけ/.test(prompt);
  for(const [key,formula] of calculationKeys(prompt)){
+   if(key.startsWith("angle:")){
+     if(/角 \$B,C\$ の組|角 \$A\$ を求め|\\cos A\$ を求め|\\tan [AB]\$ を求め|拡大後の/.test(prompt))out.set(key,formula);
+     continue;
+   }
    if(key.startsWith("balls:")){
      if(/確率/.test(prompt)&&/一つ|一個|\$1\$\s*個引/.test(prompt)&&!/袋\s*\$[AB]\$|箱\s*\$[AB]\$/.test(prompt))out.set(key,formula);
      continue;

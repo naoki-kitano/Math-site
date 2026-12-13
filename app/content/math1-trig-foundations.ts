@@ -37,8 +37,8 @@ export const trigMeaning=topic("m1-trig-meaning","三角比の意味","三角形
  m`同じ鋭角を含む直角三角形は相似です。辺が同じ倍率で伸びるため、対応する辺の比は変わりません。三角比は三角形の大きさではなく角で決まります。`,
  m`着目する角をもう一つの鋭角に変えると、向かいと隣が入れ替わります。辺に固定された「サインの辺」があるわけではありません。`,
 ],"角を一つ決め、必要な二辺の比を書きます。",[
- {id:"trig-ratios",title:"辺の対応を三つの比へ",why:"斜辺を固定し、着目する角を基準に分子と分母を決めます。",sample:trigRatios(3,4,5),items:[trigRatios(4,3,5),trigRatios(5,12,13),trigRatios(12,5,13,"B"),trigRatios(8,15,17,"B"),trigRatios(15,8,17),trigRatios(6,8,10,"B"),trigRatios(8,6,10),trigRatios(9,12,15,"B")]},
- {id:"similarity-ratio",title:"大きさを変えても比は同じ",why:"長さに掛かった倍率は分子と分母で約分されます。",sample:scaledRatio(3,4,5,2),items:[scaledRatio(4,3,5,3),scaledRatio(5,12,13,2),scaledRatio(12,5,13,3),scaledRatio(8,15,17,2),scaledRatio(15,8,17,3),scaledRatio(3,4,5,4)]},
+ {id:"trig-ratios",title:"辺の対応を三つの比へ",why:"斜辺を固定し、着目する角を基準に分子と分母を決めます。",sample:trigRatios(3,4,5),items:[trigRatios(4,3,5),trigRatios(5,12,13),trigRatios(12,5,13,"B"),trigRatios(8,15,17,"B"),trigRatios(15,8,17),trigRatios(14,48,50,"B"),trigRatios(48,14,50),trigRatios(40,42,58,"B")]},
+ {id:"similarity-ratio",title:"大きさを変えても比は同じ",why:"長さに掛かった倍率は分子と分母で約分されます。",sample:scaledRatio(3,4,5,2),items:[scaledRatio(4,3,5,3),scaledRatio(5,12,13,2),scaledRatio(12,5,13,3),scaledRatio(8,15,17,2),scaledRatio(15,8,17,3),scaledRatio(21,20,29,2)]},
 ],[ratioPrep,anglePrep]);
 function special(a:30|45|60,k:0|1|2):Worked{
  const name=["sin","cos","tan"][k],value=specialValues[a][k]!;

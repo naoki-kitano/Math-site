@@ -35,12 +35,12 @@ export const ssaCases=[
  {A:120,a:m`2\sqrt3`,b:"2",s:m`\frac12`,candidates:[30,150]},
  {A:30,a:"3",b:"6",s:"1",candidates:[90]},
  {A:45,a:m`\sqrt2`,b:"2",s:"1",candidates:[90]},
- {A:30,a:"4",b:m`4\sqrt2`,s:m`\frac{\sqrt2}{2}`,candidates:[45,135]},
- {A:60,a:m`3\sqrt3`,b:"3",s:m`\frac12`,candidates:[30,150]},
+ {A:45,a:m`4\sqrt2`,b:m`4\sqrt3`,s:m`\frac{\sqrt3}{2}`,candidates:[60,120]},
+ {A:60,a:m`3\sqrt3`,b:m`3\sqrt2`,s:m`\frac{\sqrt2}{2}`,candidates:[45,135]},
 ];
 function ssa(t:typeof ssaCases[number]):Worked{
  const valid=t.candidates.filter(B=>t.A+B<180),angles=valid.map(B=>m`$(B,C)=(${B}^\circ,${180-t.A-B}^\circ)$`).join("、");
- return w(m`三角形 $ABC$ で $A=${t.A}^\circ,a=${t.a},b=${t.b}$。可能な角 $B,C$ の組をすべて求めなさい。`,`${angles}。${valid.length} 通りです。`,t.candidates.length===1?m`正弦定理で $\sin B$ を求めます。値が $1$ なら候補は直角一つで、残る角が正かを調べます。`:m`正弦定理で $\sin B$ を求め、鋭角と鈍角の候補の両方で $A+B<180^\circ$ を調べます。`,[m`$\sin B=\frac{b\sin A}{a}=${t.s}$。`,...t.candidates.map(B=>m`$B=${B}^\circ$ の候補：$C=180^\circ-${t.A}^\circ-${B}^\circ=${180-t.A-B}^\circ$。${t.A+B<180?"残る内角が正なので採用します。":"残る内角が正でないので採用できません。"}`)].join("\n"));
+ return w(m`三角形 $ABC$ で $A=${t.A}^\circ,a=${t.a},b=${t.b}$。可能な角 $B,C$ の組をすべて求めなさい。`,`${angles}。${valid.length} 通りです。`,t.candidates.length===1?m`正弦定理で $\sin B$ を求めます。値が $1$ なら候補は直角一つで、残る角が正かを調べます。`:m`正弦定理で $\sin B$ を求め、鋭角と鈍角の候補の両方で $A+B<180^\circ$ を調べます。`,[m`$\sin B=\frac{b\sin A}{a}=${t.s}$。`,...t.candidates.map(B=>m`$B=${B}^\circ$ なら $C=180^\circ-${t.A}^\circ-${B}^\circ=${180-t.A-B}^\circ$。${t.A+B<180?"残る角が正なので、この組は解です。":"残る角が正でないので、この組は除きます。"}`)].join("\n"));
 }
 export const triangleChoice=topic("m1-triangle-choice","定理の選択と三角形の決定","条件だけで三角形は一つに決まるだろうか？",[
  m`まず分かっている辺と角を図へ入れます。辺とその対角の一組があれば正弦定理、二辺とはさむ角なら余弦定理、三辺から角を求めるなら余弦定理が使えます。直角や正三角形なら、より簡単な定義・性質も使えます。`,
@@ -53,7 +53,7 @@ export const triangleChoice=topic("m1-triangle-choice","定理の選択と三角
 ],[anglePrep,proportionPrep]);
 repairCases(triangleChoice,"choose-triangle-method",["2","3","4","5","6"]);
 repairCases(triangleChoice,"ssa-candidates",["3","4","5"]);
-regroupTrig(triangleChoice,["ssa-candidates-5","ssa-candidates-6"],"ssa-right-candidate","正弦が1なら角の候補は直角一つ",m`$\sin B=1$ の場合、単位円の上端に対応する角 $B=90^\circ$ だけを候補にします。残る内角 $C$ が正であることも確認します。`);
+regroupTrig(triangleChoice,["ssa-candidates-5","ssa-candidates-6"],"ssa-right-candidate","角の候補が直角だけのとき",m`$\sin B=1$ の場合、単位円の上端に対応する角 $B=90^\circ$ だけを候補にします。残る内角 $C$ が正であることも確認します。`);
 addPair(triangleChoice,"ssa-impossible","正弦の値から存在を判断",m`三角形の内角の正弦は $0$ より大きく $1$ 以下です。この範囲を超えたら、別の角を探す前に不成立と判断できます。`,[
  w(m`$A=30^\circ,a=1,b=3$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在しません。正弦定理では $\sin B=\frac32>1$ となるからです。`,"計算した正弦の値が取り得る範囲に入るか調べます。",m`正弦定理より $\sin B=\dfrac{3\sin30^\circ}{1}=\dfrac32$。正弦は $1$ を超えないので、この三角形は存在しません。`),
  w(m`$A=30^\circ,a=2,b=5$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在しません。$\sin B=\frac54>1$ となるからです。`,"辺と対角の既知の組から、もう一つの角の正弦を調べます。",m`正弦定理より $\sin B=\dfrac{5\sin30^\circ}{2}=\dfrac54$。正弦の上限 $1$ を超えるので、この三角形は存在しません。`),
@@ -64,7 +64,7 @@ addPair(triangleChoice,"triangle-length-condition","三辺が三角形を作れ�
 ],true);
 appendTrigQuestion(triangleChoice,"ssa-impossible","possible-1",w(m`$A=30^\circ,a=1,b=2$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在します。$\sin B=1$ より $B=90^\circ$、$C=60^\circ>0^\circ$ となるからです。`,"正弦の範囲内であれば、角の候補と内角の和まで確かめます。",m`$\sin B=\frac{2\sin30^\circ}{1}=1$。候補 $B=90^\circ$ のとき $C=180^\circ-30^\circ-90^\circ=60^\circ$。三内角と辺の比が条件を満たすので存在します。`));
 const sineExistence=triangleChoice.lesson.supplements.find(s=>s.id==="ssa-impossible")!;
-appendTrigQuestion(triangleChoice,"ssa-impossible","possible-2",w(m`$A=30^\circ,a=b=2$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在します。$B=30^\circ,C=120^\circ$ が内角の条件と辺の比を満たすからです。`,"正弦の範囲内でも、内角の条件による確認を続けます。",m`$\sin B=\frac{2\sin30^\circ}{2}=\frac12$。$B=30^\circ$ なら $C=120^\circ$ で採用。もう一つの候補 $B=150^\circ$ は $C=0^\circ$ となり不採用です。`));
+appendTrigQuestion(triangleChoice,"ssa-impossible","possible-2",w(m`$A=30^\circ,a=b=2$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在します。$B=30^\circ,C=120^\circ$ が内角の条件と辺の比を満たすからです。`,"正弦の範囲内でも、内角の条件による確認を続けます。",m`$\sin B=\frac{2\sin30^\circ}{2}=\frac12$。$B=30^\circ$ なら $C=120^\circ$ で採用。もう一つの候補 $B=150^\circ$ は $C=0^\circ$ なので除きます。前者が条件を満たすので、三角形は存在します。`));
 sineExistence.title="正弦の範囲と三角形の存在";
 sineExistence.text+=m`正弦が範囲内に入るだけでは十分ではなく、角の候補から残る内角が正になるものがあるかも調べます。`;
 repairCases(triangleChoice,"ssa-impossible",["possible-1","possible-2"]);

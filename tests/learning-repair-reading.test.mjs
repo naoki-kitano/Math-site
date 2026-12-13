@@ -279,6 +279,17 @@ test("review comparisons preserve signs, powers, repeated data and the decision 
   for(const unsupported of ["x^5=1","x^12=1","xy=1","x+y=0","1/x=2","x(x+1)=2","-x+=2","x^2=2=3"])
     assert.equal(poly(unsupported),undefined,unsupported);
   const overlap=(prompt,help)=>[...requestedCalculations(prompt).keys()].some(k=>calculationKeys(help).has(k));
+  const ssa=String.raw`$A=45^\circ,a=\sqrt2,b=\sqrt3$。角 $B,C$ の組を答えなさい。`;
+  assert.ok(overlap(ssa,String.raw`$A=45^\circ,a=4\sqrt{2},b=4\sqrt3$`));
+  assert.ok(!overlap(ssa,String.raw`$A=60^\circ,a=4\sqrt2,b=4\sqrt3$`));
+  assert.ok(!overlap(ssa,String.raw`$A=45^\circ,a=4\sqrt3,b=4\sqrt2$`));
+  const sides="$a=3,b=4,c=5$。角 $A$ を求めなさい。";
+  assert.ok(overlap(sides,"$a=6,b=10,c=8$"));
+  assert.ok(!overlap(sides,"$a=10,b=8,c=6$"));
+  assert.ok(!overlap("$a=3,b=4,c=5$。面積を求めなさい。","$a=6,b=8,c=10$"));
+  const triple=String.raw`$AC=3,BC=4,AB=5$。$\sin A,\cos A,\tan A$ を求めなさい。`;
+  assert.ok(overlap(triple,String.raw`$BC=8,AC=6,AB=10$。$\sin A,\cos A,\tan A$`));
+  assert.ok(!overlap(triple,String.raw`$BC=8,AC=6,AB=10$。$\sin B,\cos B,\tan B$`));
   const bag=exerciseById["jr-data-check-jr-probability-count-4-v1"];
   const statement=questionStatement(bag);
   assert.ok(overlap(statement,"赤玉 $3$ 個、白玉 $2$ 個から一つ引きます。"));
@@ -366,5 +377,26 @@ test("keep the numerical roots for the retry, including chapter copies, without 
         ...practice.map(questionStatement)].join("\n");
       for(const key of targets.keys())assert.ok(!calculationKeys(text).has(key),pending.id+" "+checkId+" "+key);
     }
+  }
+});
+
+test("counting, prices and positive scores need an endpoint, not negative division",()=>{
+  const counting=exercises.filter(q=>/(?:^|-)(budget|threshold|nonnegative-solutions|positive-solutions)$/.test(q.family)
+    && /^(?:m1-inequality-modeling|m1-number-expression-check|ma-integer-count-conditions|ma-integers-check)$/.test(q.lesson));
+  assert.equal(counting.length,44);
+  for(const q of counting)assert.deepEqual(diagnosticChecksFor(q).map(p=>p.id),["inequality-end"],q.id);
+  const lesson=lessons.find(l=>l.slug==="m1-inequality-modeling");
+  for(const example of lesson.examples.filter(e=>["budget","threshold"].includes(e.id))){
+    const numbers=text=>[...text.matchAll(/\$(\d+)\$/g)].map(m=>Number(m[1]));
+    const boundary=text=>{
+      const [a,b,c]=numbers(text);
+      return example.id==="budget"?(c-b)/a:b/a;
+    };
+    const limits=[boundary(example.prompt)];
+    for(const q of exercises.filter(q=>q.lesson===lesson.slug&&q.family===example.id)){
+      assert.ok(!limits.includes(boundary(q.prompt)),q.id);
+      limits.push(boundary(q.prompt));
+    }
+    assert.equal(limits.length,8);
   }
 });

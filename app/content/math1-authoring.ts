@@ -23,6 +23,9 @@ export function defineMathOneLesson(lesson: LessonDraft, questions: Record<Exerc
   const result: MathOneLesson = {...lesson,subject:"数学I",chapter:"数と式",guidedAfterExamples:true};
   return {lesson:result,exercises};
 }
+export function completedQuestion(...args:Parameters<typeof question>):QuestionDraft {
+  return {...question(...args),answerInWorking:true};
+}
 export function question(key:string,family:string,prompt:string,answer:string,hint:string,working:string):QuestionDraft {
   return {key,family,prompt,answer,hint,working};
 }

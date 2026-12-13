@@ -18,7 +18,8 @@ export function repairForCheck(check:PrerequisiteCheck, pending:readonly (Exerci
     const substitute=exercises.find(q=>q.kind==="paper" && !q.options);
     if(substitute){
       const lines=distinctSteps(substitute.steps).map(step=>step.text+(step.tex?` $${step.tex}$`:""));
-      if(!substitute.answerInSteps&&!lines.some(s=>key(s).includes(key(substitute.answer))))lines.push(substitute.answer);
+      // A value can also occur as a given, bound or sign in the reasoning.
+      if(!substitute.answerInSteps&&!lines.some(s=>key(s)===key(substitute.answer)))lines.push(substitute.answer);
       repair={...source,check:statement(substitute),answer:lines.join("\n"),answerExerciseId:substitute.id};
     }
   }

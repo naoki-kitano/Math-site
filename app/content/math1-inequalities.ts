@@ -1,4 +1,4 @@
-import {topic,addPair,type Worked,type Skill} from "./math1-topic";
+import {topic,answered,addPair,type Worked,type Skill} from "./math1-topic";
 import {prepMultiply} from "./math1-factoring";
 const m=String.raw,t=(s:string)=>m`$${s}$`;
 const sign=(n:number)=>n<0?String(n):m`+${n}`;
@@ -8,7 +8,7 @@ const fraction=(n:number,d:number)=>{if(d<0){n=-n;d=-d;}const g=gcd(Math.abs(n),
 function solve(a:number,b:number,c:number,inclusive:boolean):Worked {
  const rel=inclusive?"\\le":"<",out=a>0?rel:(inclusive?"\\ge":">");
  const answer=m`x${out}${fraction(c-b,a)}`;
- return [t(m`${linear(a,b)}${rel}${c}`)+" を解きなさい。",t(answer)+"。",m`両辺から ${t(String(b))} を引き、${t(String(a))} で割ります。${a<0?"負の数で割るので不等号を反対にします。":"正の数で割るので不等号は変えません。"}`,t(m`${a}x${rel}${c-b}`)+m`。${t(String(a))} で割ると ${t(answer)}。${a<0?"数直線の向きが反転するので不等号も反転します。":"正の数で割っても大小の順序は変わりません。"}`];
+ return answered([t(m`${linear(a,b)}${rel}${c}`)+" を解きなさい。",t(answer)+"。",m`両辺から ${t(String(b))} を引き、${t(String(a))} で割ります。${a<0?"負の数で割るので不等号を反対にします。":"正の数で割るので不等号は変えません。"}`,t(m`${a}x${rel}${c-b}`)+m`。${t(String(a))} で割ると ${t(answer)}。${a<0?"数直線の向きが反転するので不等号も反転します。":"正の数で割っても大小の順序は変わりません。"}`]);
 }
 const endpoints:Worked[]=[
  [m`$x<3$ と $x\le3$ の違いを、端の値について説明しなさい。`,m`前者は $3$ を含まず、後者は $3$ を含みます。`,"等号があるかを確かめます。",m`$3<3$ は偽、$3\le3$ は真です。`],
@@ -28,7 +28,7 @@ export const inequalities=topic("m1-linear-inequalities","一次不等式と不�
 
 function overlap(a:number,b:number,closed:boolean):Worked {
  const l=closed?"\\le":"<",r="\\le";
- return [t(m`x${closed?"\\ge":">"}${a}`)+" と "+t(m`x\le${b}`)+" を同時に満たす範囲を求めなさい。",t(m`${a}${l} x${r}${b}`)+"。",m`左の条件は ${t(String(a))} より${closed?"右（端を含む）":"右（端を含まない）"}、右の条件は ${t(String(b))} 以下です。`,"両方が重なる部分を取ります。"+t(m`${a}${l} x${r}${b}`)+" はどちらの条件も満たします。"];
+ return answered([t(m`x${closed?"\\ge":">"}${a}`)+" と "+t(m`x\le${b}`)+" を同時に満たす範囲を求めなさい。",t(m`${a}${l} x${r}${b}`)+"。",m`左の条件は ${t(String(a))} より${closed?"右（端を含む）":"右（端を含まない）"}、右の条件は ${t(String(b))} 以下です。`,"両方が重なる部分を取ります。"+t(m`${a}${l} x${r}${b}`)+" はどちらの条件も満たします。"]);
 }
 function empty(a:number,b:number):Worked{
  const hint=a===b?m`境界 ${t(String(a))} が両方の条件を満たすか確かめます。`:m`二つの境界 ${t(String(a))} と ${t(String(b))} の順序を比べます。`;
@@ -37,7 +37,7 @@ function empty(a:number,b:number):Worked{
 }
 function system(a:number,b:number):Worked {
  const lower=2*a+1,upper=4-b;
- return [t(m`\begin{cases}2x+1>${lower}\\-x+4\ge${upper}\end{cases}`)+" を解きなさい。",t(m`${a}<x\le${b}`)+"。", "各不等式を別々に解き、最後に共通範囲を取ります。二つ目は負の数で割ります。",m`${t(m`2x>${2*a}`)} より ${t(m`x>${a}`)}。${t(m`-x\ge${-b}`)} より ${t(m`x\le${b}`)}。共通部分は ${t(m`${a}<x\le${b}`)} です。`];
+ return answered([t(m`\begin{cases}2x+1>${lower}\\-x+4\ge${upper}\end{cases}`)+" を解きなさい。",t(m`${a}<x\le${b}`)+"。", "各不等式を別々に解き、最後に共通範囲を取ります。二つ目は負の数で割ります。",m`${t(m`2x>${2*a}`)} より ${t(m`x>${a}`)}。${t(m`-x\ge${-b}`)} より ${t(m`x\le${b}`)}。共通部分は ${t(m`${a}<x\le${b}`)} です。`]);
 }
 export const simultaneous=topic("m1-simultaneous-inequalities","連立不等式と共通範囲","二つの条件を数直線に置き、重なった範囲を読もう。",[
  m`連立不等式は、すべての不等式を同時に満たす値を求めます。別々に解いた範囲の「どちらか」ではなく「両方に入る部分」を取ります。`,
@@ -51,11 +51,11 @@ export const simultaneous=topic("m1-simultaneous-inequalities","連立不等式�
 
 function budget(price:number,fixed:number,limit:number):Worked {
  const n=Math.floor((limit-fixed)/price);
- return [m`一個 ${t(String(price))} 円の商品を買い、送料が ${t(String(fixed))} 円かかります。合計を ${t(String(limit))} 円以下にするとき、買える個数の最大を求めなさい。商品は一個以上買うものとします。`,t(String(n))+" 個。", "個数を整数として置き、代金と送料の合計を予算以下にします。",m`個数を ${t("x")} とすると ${t(m`x\ge1`)} の整数で、${t(m`${price}x+${fixed}\le${limit}`)}。${t(m`x\le${fraction(limit-fixed,price)}`)} だから最大 ${t(String(n))} 個。${t(String(price*n+fixed))} 円なら予算内、次の ${t(String(n+1))} 個では ${t(String(price*(n+1)+fixed))} 円となり超えます。`];
+ return answered([m`一個 ${t(String(price))} 円の商品を買い、送料が ${t(String(fixed))} 円かかります。合計を ${t(String(limit))} 円以下にするとき、買える個数の最大を求めなさい。商品は一個以上買うものとします。`,t(String(n))+" 個。", "個数を整数として置き、代金と送料の合計を予算以下にします。",m`個数を ${t("x")} とすると ${t(m`x\ge1`)} の整数で、${t(m`${price}x+${fixed}\le${limit}`)}。${t(m`x\le${fraction(limit-fixed,price)}`)} だから最大 ${t(String(n))} 個。${t(String(price*n+fixed))} 円なら予算内、次の ${t(String(n+1))} 個では ${t(String(price*(n+1)+fixed))} 円となり超えます。`]);
 }
 function threshold(points:number,target:number):Worked {
  const n=Math.floor(target/points)+1;
- return [m`一回ごとに ${t(String(points))} 点を得ます。合計が ${t(String(target))} 点を超えるには、最低何回必要ですか。最初の点数はゼロです。`,t(String(n))+" 回。", "「超える」は等号を含まないので、整数の最小を考えます。",m`回数 ${t("x")} は非負整数で ${t(m`${points}x>${target}`)}。${t(m`x>${fraction(target,points)}`)} より最小 ${t(String(n))} 回。${t(String(n-1))} 回の ${t(String(points*(n-1)))} 点では超えず、${t(String(n))} 回の ${t(String(points*n))} 点で超えます。`];
+ return answered([m`一回ごとに ${t(String(points))} 点を得ます。合計が ${t(String(target))} 点を超えるには、最低何回必要ですか。最初は $0$ 点です。`,t(String(n))+" 回。", "「超える」は等号を含まないので、整数の最小を考えます。",m`回数 ${t("x")} は非負整数で ${t(m`${points}x>${target}`)}。${t(m`x>${fraction(target,points)}`)} より最小 ${t(String(n))} 回。${t(String(n-1))} 回の ${t(String(points*(n-1)))} 点では超えず、${t(String(n))} 回の ${t(String(points*n))} 点で超えます。`]);
 }
 const words:Worked[]=[
  [m`「重さが $5$ kg以上」を、重さ $x$ kgの不等式で表しなさい。`,m`$x\ge5$。`,"「以上」はちょうどの値を含みます。",m`$5$ kgも許されるので等号を含めます。`],
@@ -66,11 +66,11 @@ const words:Worked[]=[
 const prepWords:Skill={id:"words",title:"以上・以下・未満を式にする",why:"言葉が端の値を含むかを確かめ、数量の単位と範囲も保ちます。",sample:words[0],items:words.slice(1)};
 export const modeling=topic("m1-inequality-modeling","数量の条件と不等式","使える金額や必要な個数を、不等号の向きに結び付けよう。",[
  m`まず何を文字で表すかと単位を決めます。個数や回数なら整数、長さなら非負という条件も必要です。次に「以下」「以上」「未満」「超える」を不等号に直します。`,
- m`一個 $80$ 円の商品を $x$ 個、送料 $200$ 円で買うなら合計は $80x+200$ 円。$1000$ 円以下という条件は $80x+200\le1000$ です。商品を一個以上買うなら $x\ge1$ の整数です。`,
- m`計算の結果が $x\le7.5$ なら、個数の最大は $7$ 個です。$x>4$ なら整数の最小は $5$。機械的な四捨五入でなく、元の不等号を満たす整数を選びます。最後に求めた個数と、その隣の個数の金額を確かめます。`,
+ m`一個 $120$ 円の商品を $x$ 個、送料 $200$ 円で買います。合計が $1000$ 円以下なら $120x+200\le1000$。一個以上買うので $x$ は $1$ 以上の整数です。`,
+ m`予算の「以下」はちょうどの金額を含みます。得点が目標を「超える」なら、ちょうどの点数は含みません。境目の前後を元の条件で確かめます。`,
 ],"数量と単位を決め、整数条件を保ち、元の場面で答えを確かめます。",[
- {id:"budget",title:"予算以内で買える最大個数",why:"品物代と固定費の合計を式にし、不等式の解から許される整数を選びます。",sample:budget(80,200,1000),items:[[120,200,1000],[150,100,1000],[80,150,700],[200,300,1800],[90,100,1000],[130,200,1200],[70,250,900]].map(v=>budget(v[0],v[1],v[2]))},
- {id:"threshold",title:"目標を超える最小回数",why:"「超える」は等号を含みません。境界が整数でも、その次の整数が必要です。",sample:threshold(5,20),items:[[3,12],[4,10],[6,24],[7,42],[5,17],[8,40],[9,50]].map(v=>threshold(v[0],v[1]))},
+ {id:"budget",title:"予算以内で買える最大個数",why:"品物代と固定費の合計を式にし、不等式の解から許される整数を選びます。",sample:budget(120,200,1000),items:[[80,200,840],[150,100,850],[80,150,700],[200,300,1800],[90,100,1000],[130,200,1200],[70,250,900]].map(v=>budget(v[0],v[1],v[2]))},
+ {id:"threshold",title:"目標を超える最小回数",why:"「超える」は等号を含みません。境界が整数でも、その次の整数が必要です。",sample:threshold(5,40),items:[[3,12],[4,10],[6,42],[7,42],[5,17],[8,40],[9,50]].map(v=>threshold(v[0],v[1]))},
 ],[prepWords,prepMultiply]);
 
 for(const e of simultaneous.exercises.filter(e=>e.family==="empty")) {
@@ -79,20 +79,20 @@ for(const e of simultaneous.exercises.filter(e=>e.family==="empty")) {
 }
 addPair(simultaneous,"singleton","共通部分が一点になるとき","上下の境界が一致し、どちらもその境界を含むときは、その一点だけが解です。",[
  [m`$x\ge2$ と $x\le2$ を同時に満たす範囲を求めなさい。`,m`$x=2$。`,"両方の等号が許す値を確かめます。",m`$2$ より小さい値は前者を、大きい値は後者を満たしません。$x=2$ は両方を満たします。`],
- [m`$x\le-1$ と $x\ge-1$ を同時に満たす範囲を求めなさい。`,m`$x=-1$。`,"境界を両方の条件に代入します。",m`$-1$ だけが上下の条件を同時に満たします。両方に等号があるので、この点は除きません。`],
-]);
+ [m`$x\le-1$ と $x\ge-1$ を同時に満たす範囲を求めなさい。`,m`$x=-1$。`,"境界を両方の条件に代入します。",m`両方とも等号を含むので、境界の $x=-1$ だけが二つの条件を満たします。`],
+],true);
 addPair(simultaneous,"same-direction","同じ向きの条件を重ねる","両方を満たすには、より狭い範囲を選びます。同じ境界では、等号を含まない条件にも従います。",[
- [m`$x>1$ と $x\ge3$ を同時に満たす範囲を求めなさい。`,m`$x\ge3$。`,"一方の範囲が他方に含まれるか確かめます。",m`$x\ge3$ なら必ず $x>1$。$x=3$ も両方を満たすので含みます。`],
- [m`$x\le2$ と $x<2$ を同時に満たす範囲を求めなさい。`,m`$x<2$。`,"等号を含まない方の条件も守る必要があります。",m`$x<2$ なら $x\le2$ も成り立ちます。$x=2$ は二つ目を満たさないので除きます。`],
-]);
+ [m`$x>1$ と $x\ge3$ を同時に満たす範囲を求めなさい。`,m`$x\ge3$。`,"一方の範囲が他方に含まれるか確かめます。",m`$x\ge3$ なら必ず $x>1$。境界の $x=3$ も含めて、共通範囲は $x\ge3$ です。`],
+ [m`$x\le2$ と $x<2$ を同時に満たす範囲を求めなさい。`,m`$x<2$。`,"等号を含まない方の条件も守る必要があります。",m`$x<2$ なら $x\le2$ も成り立ちます。境界の $x=2$ は二つ目を満たさないので、共通範囲は $x<2$ です。`],
+],true);
 addPair(inequalities,"both-sides","両辺の文字をまとめる","両辺から同じ文字式を引き、文字の項を一方に集めます。係数で割る段階で不等号の向きを確かめます。",[
  [m`$3x+2<x+8$ を解きなさい。`,m`$x<3$。`,m`両辺から $x$ と $2$ を引きます。`,m`$2x<6$。正の数 $2$ で割るので $x<3$。`],
  [m`$2x+5\le4x-1$ を解きなさい。`,m`$x\ge3$。`,m`両辺から $4x$ と $5$ を引いてみましょう。`,m`$-2x\le-6$。負の数 $-2$ で割るので、不等号を反対にして $x\ge3$。`],
-]);
+],true);
 addPair(inequalities,"brackets","括弧を外してから解く","分配法則で括弧を外し、同類項をまとめてから不等式を解きます。",[
  [m`$2(x-1)\le x+3$ を解きなさい。`,m`$x\le5$。`,m`$2$ を括弧の両方の項に掛けます。`,m`$2x-2\le x+3$ より、両辺から $x$ を引いて $x-2\le3$。両辺に $2$ を足して $x\le5$。`],
  [m`$3-2(x+1)>5$ を解きなさい。`,m`$x<-2$。`,"括弧の前の負号も含めて分配します。",m`$3-2x-2>5$、$-2x>4$。負の数 $-2$ で割って $x<-2$。`],
-]);
+],true);
 addPair(modeling,"integer-words","人数は整数で表す","人数や個数は整数です。不等号の向きとともに、整数という条件も残します。",[
  [m`「人数が $4$ 人未満」を、人数 $x$ 人の条件で表しなさい。`,m`$0\le x<4$、$x$ は整数。`,"$0$ 人を含め、可能な人数を考えます。",m`人数は $0,1,2,3$。非負整数で、上端 $4$ は含みません。`],
  [m`「人数が $6$ 人以上」を、人数 $x$ 人の条件で表しなさい。`,m`$x\ge6$、$x$ は整数。`,"以上には端の人数を含みます。",m`$6,7,8,\ldots$ 人なので、$x\ge6$ という範囲に整数条件を付けます。`],

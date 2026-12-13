@@ -1,5 +1,10 @@
 import {defineMathOneLesson,question} from "./math1-authoring";
 export type Worked = [prompt:string,answer:string,hint:string,working:string] & {sameCalculation?:string;answerInWorking?:true};
+// A full formula in the working can already be the conclusion. Never infer
+// this from a shorter string also occurring in the input, e.g. an exponent.
+export function answered(item:Worked):Worked{
+ return Object.assign(item,{answerInWorking:true as const});
+}
 export type Skill = {id:string;title:string;why:string;sample:Worked;repairExample?:Worked;items:Worked[]};
 // Use a separate check when even the other member of the pair gives away the same result.
 export type PairCheck={check:string;answer:string};

@@ -1,8 +1,8 @@
-import {topic,type Skill,type Worked} from "./math1-topic";
+import {topic,answered,type Skill,type Worked} from "./math1-topic";
 export const m=String.raw;
 export const w=(prompt:string,answer:string,hint:string,working:string|string[]):Worked=>[prompt,answer,hint,Array.isArray(working)?working.join("\n\n"):working];
 // Only use solved when every branch of the working gives the answer.
-export const solved=(...args:Parameters<typeof w>):Worked=>Object.assign(w(...args),{answerInWorking:true as const});
+export const solved=(...args:Parameters<typeof w>):Worked=>answered(w(...args));
 export function num(n:number):string {
  if(Number.isInteger(n))return String(n);
  for(const d of [2,4,8,16])if(Number.isInteger(n*d))return `${n<0?"-":""}\\frac{${Math.abs(n*d)}}{${d}}`;

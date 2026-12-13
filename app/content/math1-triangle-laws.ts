@@ -68,10 +68,10 @@ export const cosineLawSide=topic("m1-cosine-law-side","余弦定理で辺を求�
  {id:"cosine-side",title:"余弦の符号を含めて計算",why:"鈍角の余弦は負なので、引く項全体の符号に注意します。",sample:cosineSide({b:2,c:2,A:120}),items:cosineSideCases.map(cosineSide)},
 ],[lengthPrep,proportionPrep]);
 repairCases(cosineLawSide,"cosine-side",["1","3","4"]);
-export const cosineAngleCases:[number,number,number][]=[[3,3,3],[5,3,4],[7,5,3],[3,4,5],[4,3,5],[5,5,6],[2,2,3],[8,5,5]];
+export const cosineAngleCases:[number,number,number][]=[[6,5,5],[5,3,4],[7,5,3],[3,4,5],[4,3,5],[5,5,6],[2,2,3],[8,5,5]];
 function angleCos(a:number,b:number,c:number):Worked{
  const numerator=b*b+c*c-a*a,den=2*b*c,cos=fraction(numerator,den),type=numerator>0?"鋭角":numerator===0?"直角":"鈍角";
- return w(m`三角形 $ABC$ で $a=${a},b=${b},c=${c}$。$\cos A$ を求め、$A$ が鋭角・直角・鈍角のどれか判定しなさい。`,m`$\cos A=${cos}$。$A$ は${type}です。`,"調べたい角の向かいの辺の二乗を、分子で引きます。",m`$\cos A=\frac{b^2+c^2-a^2}{2bc}=\frac{${b}^2+${c}^2-${a}^2}{2\cdot${b}\cdot${c}}=${cos}$。内角は $0^\circ<A<180^\circ$ なので、余弦の${numerator>0?"正":numerator===0?"ゼロ":"負"}から${type}と分かります。`);
+ return w(m`三角形 $ABC$ で $a=${a},b=${b},c=${c}$。$\cos A$ を求め、$A$ が鋭角・直角・鈍角のどれか判定しなさい。`,m`$\cos A=${cos}$。$A$ は${type}です。`,"調べたい角の向かいの辺の二乗を、分子で引きます。",m`$\cos A=\frac{b^2+c^2-a^2}{2bc}=\frac{${b}^2+${c}^2-${a}^2}{2\cdot${b}\cdot${c}}=${cos}$。内角の範囲 $0^\circ<A<180^\circ$ で、$\cos A${numerator>0?">":numerator===0?"=":"<"}0$ なので $A$ は${type}です。`);
 }
 function exactAngle(a:string,b:string,c:string,cos:string,A:number):Worked{return w(m`三角形 $ABC$ で $a=${a},b=${b},c=${c}$。角 $A$ を求めなさい。`,m`$A=${A}^\circ$。`,"三辺から余弦を求め、内角の範囲で対応する角を読みます。",m`$\cos A=\frac{(${b})^2+(${c})^2-(${a})^2}{2(${b})(${c})}=${cos}$。$0^\circ<A<180^\circ$ でこの余弦をもつ角は一つなので $A=${A}^\circ$。`);}
 export const cosineLawAngle=topic("m1-cosine-law-angle","三辺から角を調べる","角の向かいの辺を見つけて、三辺から角を調べよう。",[
@@ -81,7 +81,7 @@ export const cosineLawAngle=topic("m1-cosine-law-angle","三辺から角を調�
  m`三つの正の数が三角形の辺になるには、最長辺が他の二辺の和より短いことが必要十分です。等しければ一直線につぶれてしまいます。この条件を満たさない数から、三角形の角を計算することはできません。`,
 ],"他の二辺の二乗和から、求める角の対辺の二乗を引きます。",[
  {id:"cosine-angle-type",title:"余弦の符号から角を判定",why:"分母は正なので、引き算の符号がそのまま角の種類を決めます。",sample:angleCos(4,3,3),items:cosineAngleCases.map(t=>angleCos(...t))},
- {id:"cosine-exact-angle",title:"余弦の値から内角へ",why:"三辺から計算した比を、特別な角の表と照らし合わせます。",sample:exactAngle(m`\sqrt3`,"1","1",m`-\frac12`,120),items:[exactAngle("2","2","2",m`\frac12`,60),exactAngle("5","3","4","0",90),exactAngle(m`2\sqrt3`,"2","2",m`-\frac12`,120),exactAngle(m`\sqrt2`,"1","1","0",90),exactAngle("3","3","3",m`\frac12`,60),exactAngle(m`3\sqrt3`,"3","3",m`-\frac12`,120)]},
+ {id:"cosine-exact-angle",title:"余弦の値から内角へ",why:"三辺から計算した比を、特別な角の表と照らし合わせます。",sample:exactAngle(m`\sqrt3`,"1","1",m`-\frac12`,120),items:[exactAngle("2","2","2",m`\frac12`,60),exactAngle("13","5","12","0",90),exactAngle(m`\sqrt7`,"1","2",m`-\frac12`,120),exactAngle(m`\sqrt2`,"1","1","0",90),exactAngle("7","5","8",m`\frac12`,60),exactAngle(m`\sqrt{13}`,"1","3",m`-\frac12`,120)]},
 ],[lengthPrep,anglePrep]);
 repairCases(cosineLawAngle,"cosine-angle-type",["2","3"]);
 repairCases(cosineLawAngle,"cosine-exact-angle",["1","2"]);

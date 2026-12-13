@@ -1,13 +1,5 @@
 import type {defineMathOneLesson} from './math1-authoring';
 const m=String.raw;
-const compact=(text:string)=>text.replaceAll('$','').replaceAll('\\dfrac','\\frac').replace(/[\s。、「」]/g,'');
-// Only remove a conclusion already written in the immediately preceding work.
-// New reasons, conditions and answers absent from that work are retained.
-function withoutRepeatedConclusion(text:string){
- const lines=text.split('\n');
- if(lines.length>1&&compact(lines.at(-2)!).includes(compact(lines.at(-1)!)))lines.pop();
- return lines.join('\n');
-}
 const warmups:Record<string,string[]>={
  'm1-common-factors':['m1-common-factors-expand-1-v1'],
  'm1-quadratic-factorization':['m1-quadratic-factorization-expand-1-v1'],
@@ -23,13 +15,7 @@ const warmups:Record<string,string[]>={
 export function refineMath1Algebra(drafts:ReturnType<typeof defineMathOneLesson>[]){
  for(const {lesson,exercises} of drafts){
   if(Object.hasOwn(warmups,lesson.slug))lesson.warmupIds=warmups[lesson.slug];
-  for(const example of lesson.examples){
-   const last=example.steps.at(-1),before=example.steps.at(-2);
-   if(last&&before&&['答え','答えと確認'].includes(last.title)&&compact(before.text).includes(compact(last.text)))example.steps.pop();
-  }
   for(const supplement of lesson.supplements){
-   supplement.text=withoutRepeatedConclusion(supplement.text);
-   supplement.answer=withoutRepeatedConclusion(supplement.answer);
    const exact=exercises.find(q=>q.prompt===supplement.check);
    if(exact)supplement.answerExerciseId=exact.id;
   }
