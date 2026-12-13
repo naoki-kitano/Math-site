@@ -58,7 +58,7 @@ test("separate the review question and its answer, without splitting mathematics
     pagesAreReadable(c,id);count++;
   }
   assert.equal(count,lessons.reduce((n,l)=>n+l.supplements.length,0),"all supplement IDs are unique per lesson");
-  assert.equal(count,2469);
+  assert.equal(count,2498);
   for(const [slug,id] of [["ma-divisors-primes","multiple-factor"],["jr-order-powers","natural-power"],["jr-area-volume","disk-area"]]){
     assert.ok(cards.get(slug).has(id),slug+"/"+id);
   }
@@ -583,4 +583,32 @@ test("the warmup explains how to read heights without giving the ordered answers
     assert.ok(!calculationKeys(value).has("values:0,1,0"),value);
   }
   assert.equal(requestedCalculations("値を順に $0,1,0$ とおきます。","$0,1,0$").has("values:0,1,0"),false);
+});
+test("chapter practice returns to the operation being learned and leaves an independent check",()=>{
+  const found=new Map();
+  for(const q of exercises.filter(q=>q.repair.startsWith("recall-"))){
+    assert.equal(q.repair,"recall-"+q.family,q.id);
+    assert.notEqual(q.stage,"ready",q.id);
+    const repair=localRepairFor(q);
+    assert.ok(repair.check&&repair.answer,q.id);
+    assert.deepEqual(repair,repairForStudent(cards.get(q.lesson).get(q.repair),[q]),q.id);
+    reserved(repair,[q]);
+    assert.notEqual(repairKey(repair.check),qkey(q),q.id);
+    const items=found.get(q.lesson)??new Set();
+    items.add(q.family);found.set(q.lesson,items);
+  }
+  assert.deepEqual(Object.fromEntries([...found].map(([slug,set])=>[slug,set.size])),{
+    "chapter-one-check":10,"chapter-two-check":6,"chapter-six-check":8,"chapter-seven-check":5,
+  });
+  assert.equal(exercises.filter(q=>q.repair.startsWith("recall-")).length,60);
+  for(const slug of found.keys()){
+    const uses=new Map();
+    for(const q of exercises.filter(q=>q.lesson===slug&&q.stage!=="ready"&&!warmupRepairs.has(q.id))){
+      const active=localRepairFor(q);
+      const key=active.text;
+      const old=uses.get(key);
+      if(old)assert.equal(old.family,q.family,old.id+" and "+q.id);
+      uses.set(key,q);
+    }
+  }
 });

@@ -1,4 +1,5 @@
 import {ordinateExample,ordinateQuestion,coordinateReading} from "./ordinate-exercises";
+import {addChapterRepairs} from "./chapter-repairs-m2";
 import {chapterThree} from "./chapter-three";
 import {reduceFraction} from "./rational-reduction";
 import { chapterOneLessons, chapterOneExercises, chapterOneOrder } from "./chapter1";
@@ -264,6 +265,7 @@ exercises.push(...mathBExercises);
 lessons.sort((a,b)=>chapters.findIndex(c=>c.name===a.chapter)-chapters.findIndex(c=>c.name===b.chapter));
 addPrerequisiteScenarios(lessons,exercises);
 refinePrerequisiteRepairs(lessons);
+addChapterRepairs(lessons,exercises);
 // Lesson and chapter selection use exercises. Links, history and display
 // checks can resolve both regular items and the review-only collection.
 export const { warmupReviews, pairedReviews } = makeReviewBanks(exercises);
