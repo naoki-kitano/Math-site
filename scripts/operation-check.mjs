@@ -5,7 +5,7 @@ import {createRequire} from "node:module";
 import {mkdir,writeFile} from "node:fs/promises";
 
 function surfaceCheck(el,{topSelector,panelSelector,labelsOutside}){
-  const b=n=>n.getBoundingClientRect(),panel=el.querySelector(panelSelector),svg=el.querySelector("svg");
+  const b=n=>n.getBoundingClientRect(),panel=el.querySelector(panelSelector),svg=el.querySelector(".operation-drawing svg, .structure-diagram svg");
   const boxes=[...svg.querySelectorAll("[data-tex]")].map(node=>{
     const html=node.querySelector(".katex-html");
     const text=b(html).width?html:node.querySelector(".katex-mathml semantics>:first-child");
@@ -109,4 +109,58 @@ export async function checkOperations({prefix,cases,record,checkFrames,checkStat
     await writeFile(output+"/"+prefix+"s.json",JSON.stringify({results,failures}));
     await browser.close();
   }
+}
+
+export function recordDiagram(el,end){
+  const svg=el.querySelector(".operation-drawing svg, .structure-diagram svg");
+  const moving=svg.matches("[data-cuboid-plane]")?svg:el.querySelector(".operation-drawing");
+  const rect=node=>node.getBoundingClientRect();
+  const visible=node=>{
+    for(let e=node;e&&e!==svg;e=e.parentElement)if(Number(getComputedStyle(e).opacity)<.22)return false;
+    return true;
+  };
+  window.operationFrames=[];
+  function sample(){
+    const t=Number(moving.dataset.cuboidPlane??moving.dataset.position);
+    const bounds=rect(svg);
+    const probes=[...svg.querySelectorAll("[data-tex]")].filter(visible).map(node=>{
+      const html=node.querySelector(".katex-html");
+      const text=rect(html).width?html:node.querySelector(".katex-mathml semantics>:first-child");
+      return {box:rect(text),tex:node.dataset.tex};
+    });
+    const problems=[];
+    const wires=[...svg.querySelectorAll("line,polyline,path,polygon")].filter(visible)
+      .filter(line=>line.getAttribute("stroke")&&line.getAttribute("stroke")!=="none");
+    const inverse=svg.getScreenCTM().inverse();
+    for(const {box:b,tex} of probes){
+      if(!b.width||b.left<bounds.left||b.right>bounds.right||b.top<bounds.top||b.bottom>bounds.bottom)
+        problems.push("clipped "+tex);
+      for(const {box:a,tex:other} of probes)
+        if(b!==a&&Math.max(a.x,b.x)<Math.min(a.right,b.right)-1&&Math.max(a.y,b.y)<Math.min(a.bottom,b.bottom)-1)
+          problems.push(tex+" touches "+other);
+      // Only count strokes that actually enter a glyph box. Avoid using the
+      // whitespace above the ascenders and below the baseline as ink.
+      let hit=false;
+      for(let y=b.top+1;y<=b.bottom-1&&!hit;y+=1)for(let x=b.left+1;x<=b.right-1;x+=1){
+        const p=new DOMPoint(x,y).matrixTransform(inverse);
+        if(wires.some(line=>line.isPointInStroke(p))){hit=true;break;}
+      }
+      if(hit)problems.push("line through "+tex);
+    }
+    const top=rect(document.querySelector(".topbar")).bottom,bottom=rect(el.querySelector(".learning-step-controls")).top;
+    if(bounds.top<top-1||bounds.bottom>bottom+1)problems.push("figure behind controls");
+    // Sample the rendered segments in SVG coordinates for independent
+    // checks of ratios, projections and distances.
+    const lines=[...svg.querySelectorAll("line")].map(line=>["1","2"].map(end=>
+      [line["x"+end].baseVal.value,line["y"+end].baseVal.value]));
+    const polygon=svg.querySelector("polygon")?.points;
+    const triangle=polygon?Array.from({length:polygon.numberOfItems},(_,i)=>{
+      const p=polygon.getItem(i);
+      return [p.x,p.y];
+    }):[];
+    const labels=probes.map(({tex})=>tex);
+    window.operationFrames.push({t,labels,problems,lines,triangle});
+    if(t!==end)requestAnimationFrame(sample);
+  }
+  sample();
 }

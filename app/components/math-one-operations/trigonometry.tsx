@@ -87,64 +87,85 @@ function rightTriangle(t: number, mode: "role" | "similar" | "unknown") {
     </>
   );
 }
-function altitude(
-  t: number,
-  mode: "equilateral" | "area" | "sine" | "measure",
-) {
-  const a: Point = [55, 132],
-    b: Point = [mode === "equilateral" ? 187 : 241, 132];
-  const c: Point =
-    mode === "equilateral"
-      ? [121, 132 - 66 * Math.sqrt(3)]
-      : mode === "measure"
-        ? [238, 30]
-        : [124, 35];
-  const foot: Point = [c[0], a[1]],
-    probe = point(c, foot, t);
-  return (
-    <>
-      <Polygon points={[a, b, c]} />
-      {mode === "measure" && (
-        <Segment a={[c[0], 143]} b={[c[0], 20]} color={line} />
-      )}
-      <Segment a={c} b={probe} color={amber} width={3} />
-      <Dot p={probe} color={amber} />
-      {t > 0.96 && rightAngle(foot[0], foot[1])}
-      {mode === "equilateral" ? (
-        <>
-          <MathLabel p={[87, 65]} tex="2" />
-          <MathLabel p={[88, 148]} tex="1" />
-          <MathLabel p={[154, 148]} tex="1" />
-          {t === 1 && <MathLabel p={[139, 81]} tex={m`\sqrt3`} />}
-        </>
-      ) : (
-        <>
-          <MathLabel p={[47, 147]} tex="A" width={21} />
-          <MathLabel p={[247, 147]} tex="B" width={24} />
-          <MathLabel p={[c[0] + 2, c[1] - 16]} tex="C" width={23} />
-          {t === 1 && (
-            <MathLabel p={[foot[0] + 16, (a[1] + c[1]) / 2]} tex="h" />
-          )}
-        </>
-      )}
-      {(mode === "sine" || mode === "area") && (
-        <>
-          {arc(
-            a,
-            16,
-            0,
-            (Math.atan2(a[1] - c[1], c[0] - a[0]) * 180) / Math.PI,
-          )}
-          {mode === "sine" && arc(
-            b,
-            17,
-            (Math.atan2(b[1] - c[1], c[0] - b[0]) * 180) / Math.PI,
-            180,
-          )}
-        </>
-      )}
-    </>
-  );
+const accent="#176c82",opposite="#936114";
+const naming=(p:Point,tex:string,color=ink)=>
+  <MathLabel p={p} tex={tex} color={color} width={42} size={15}/>;
+
+function squareDiagonal(t:number){
+  const a:Point=[102,136],b:Point=[218,136],c:Point=[218,20],d:Point=[102,20];
+  const show=clamp((t-.78)/.22);
+  return <g data-triangle="square">
+    <polygon points={[a,b,c].join(" ")} fill={lightBlue} opacity={show}/>
+    <polyline points={[a,d,c].join(" ")} stroke={line} strokeWidth="2" fill="none" opacity={1-show*.72}/>
+    <polyline points={[a,b,c].join(" ")} stroke={accent} strokeWidth="2.6" fill="none"/>
+    {rightAngle(...b,10)}
+    {naming([160,152],"1",accent)}
+    {naming([234,78],"1",accent)}
+    <Segment a={a} b={point(a,c,t)} color={opposite} width={3}/>
+    {show>0&&<g opacity={show}>
+      {arc(a,26,0,45,accent)}
+      {arc(c,26,-135,-90,accent)}
+      {naming([146,64],m`\sqrt2`,opposite)}
+      {naming([153,116],m`45^\circ`)}
+      {naming([197,71],m`45^\circ`)}
+    </g>}
+  </g>;
+}
+
+function sharedHeight(t:number){
+  const shift=clamp(t-1);
+  const a:Point=[44,132],b:Point=[276,132],c:Point=[113+94*shift,37],h:Point=[c[0],132];
+  const alpha=Math.atan2(95,h[0]-a[0])*180/Math.PI,beta=Math.atan2(95,h[0]-b[0])*180/Math.PI;
+  return <g data-triangle="shared-height">
+    {t>1&&<Segment a={[83,37]} b={[238,37]} color={line} dash/>}
+    <Polygon points={[a,b,c]} color={ink} fill={lightBlue}/>
+    <Segment a={c} b={point(c,h,clamp(t))} color={accent} width={3.3}/>
+    {arc(a,19,0,alpha,opposite)}
+    {arc(b,19,beta,180,opposite)}
+    {naming([35,146],"A")}{naming([285,146],"B")}{naming([c[0],19],"C")}
+    {naming([(a[0]+c[0])/2-12,70],"b")}
+    {naming([(b[0]+c[0])/2+12,70],"a")}
+    {t>.85&&<g opacity={clamp((t-.85)/.15)}>
+      {rightAngle(...h,9)}
+      {naming([h[0],149],"H")}
+      {naming([h[0]+14,88],"h",accent)}
+    </g>}
+  </g>;
+}
+
+function altitude(t:number){
+  const a:Point=[48,132],b:Point=[265,132],c:Point=[122,33],h:Point=[c[0],132];
+  return <g data-triangle="area">
+    <Polygon points={[a,b,c]} color={ink}/>
+    <Segment a={c} b={point(c,h,t)} color={accent} width={3}/>
+    {arc(a,20,0,Math.atan2(99,74)*180/Math.PI)}
+    {naming([40,147],"A")}{naming([273,147],"B")}{naming([122,17],"C")}
+    {t>.9&&<g opacity={clamp((t-.9)/.1)}>
+      {rightAngle(...h,9)}
+      {naming([h[0],148],"H")}
+      {naming([h[0]+14,85],"h",accent)}
+    </g>}
+  </g>;
+}
+
+function supplementaryHeight(t:number){
+  const a:Point=[119,130],b:Point=[261,130],angle=60+60*t;
+  const c=polar(a,99,angle),h:Point=[c[0],a[1]];
+  const delta=c[0]-a[0],visible=clamp((Math.abs(delta)-19)/20);
+  const start=polar(a,99,60),end=polar(a,99,120);
+  return <g data-triangle="area-turn">
+    <Polygon points={[a,b,c]} color={ink} fill={lightBlue}/>
+    {t>0&&<Segment a={start} b={end} color={line} dash/>}
+    {delta<0&&<Segment a={a} b={h} color={line} dash/>}
+    <Segment a={c} b={h} color={accent} width={3.2}/>
+    {arc(a,24,0,angle,opposite)}
+    {naming([a[0],148],"A")}{naming([273,148],"B")}{naming([c[0],c[1]-16],"C")}
+    {visible>0&&<g opacity={visible}>
+      <path d={`M${h[0]} 121 h9 v9`} stroke={line} strokeWidth="1.7" fill="none"/>
+      {naming([h[0],148],"H")}
+      {naming([h[0]+Math.sign(delta)*14,83],"h",accent)}
+    </g>}
+  </g>;
 }
 function circleAngle(t: number, mode: "coordinate" | "identity" | "mirror") {
   const origin: Point = [158, 126],
@@ -217,41 +238,26 @@ function circleAngle(t: number, mode: "coordinate" | "identity" | "mirror") {
     </>
   );
 }
-function chord(t: number) {
-  const o: Point = [161, 81],
-    r = 64,
-    b = polar(o, r, 150),
-    c = polar(o, r, 30),
-    a = polar(o, r, mix(240, 330, t));
-  return (
-    <>
-      <circle
-        cx={o[0]}
-        cy={o[1]}
-        r={r}
-        stroke={line}
-        fill="none"
-        strokeWidth="1.5"
-      />
-      <Polygon points={[a, b, c]} fill="none" />
-      <Segment a={b} b={c} color={amber} width={4} />
-      <Dot p={o} color={line} r={2.8} />
-      <Dot p={a} />
-      <MathLabel p={[b[0] - 16, b[1] - 4]} tex="B" width={24} />
-      <MathLabel p={[c[0] + 16, c[1] - 4]} tex="C" width={24} />
-      <MathLabel
-        p={[a[0] + (t > 0.5 ? 13 : -12), a[1] + 12]}
-        tex="A"
-        width={24}
-      />
-      {t === 1 && (
-        <>
-          <path d={`M${c[0]-8} ${c[1]}v8h8`} stroke={line} fill="none" />
-          <MathLabel p={[152, 96]} tex="2R" />
-        </>
-      )}
-    </>
-  );
+function chord(t:number){
+  const o:Point=[160,76],r=59,angle=mix(240,330,t);
+  const b=polar(o,r,150),c=polar(o,r,30),a=polar(o,r,angle);
+  const direction=(to:Point)=>Math.atan2(a[1]-to[1],to[0]-a[0])*180/Math.PI;
+  const final=clamp((t-.92)/.08);
+  return <g data-triangle="chord">
+    <circle cx={o[0]} cy={o[1]} r={r} stroke={line} fill="none" strokeWidth="1.6"/>
+    <Segment a={a} b={c} color={ink}/>
+    <Segment a={a} b={b} color={opposite} width={2.6}/>
+    <Segment a={b} b={c} color={accent} width={3.2}/>
+    {arc(a,18,direction(c),direction(b),accent)}
+    <Dot p={o} color={ink} r={2.4}/><Dot p={a} color={accent} r={3.3}/>
+    {naming([b[0]-16,b[1]-5],"B")}{naming([c[0]+16,c[1]-5],"C")}
+    {naming(polar(o,r+17,angle),"A")}
+    {final>0&&<g opacity={final}>
+      {naming([140,90],"2R",opposite)}
+      {naming([175,63],"O")}
+    </g>}
+    {t===1&&<path d={`M${c[0]-8} ${c[1]}v8h8`} stroke={line} strokeWidth="1.8" fill="none"/>}
+  </g>;
 }
 function hinge(t: number, angleTarget: boolean) {
   const a: Point = [124, 136],
@@ -280,30 +286,34 @@ function hinge(t: number, angleTarget: boolean) {
     </>
   );
 }
-function swing(t: number) {
-  const a: Point = [41, 129],
-    scale = 106,
-    c = polar(a, scale * Math.sqrt(2), 30);
-  // BC=1, AC=sqrt(2) and A=30°. At both ends of the swing B is on the base ray.
-  const tip = polar(c, scale, mix(-135, -45, t));
-  return (
-    <>
-      <Segment a={a} b={[300, 129]} color={line} />
-      <Segment a={a} b={c} />
-      {arc(a, 25, 0, 30)}
-      {arc(c, scale, -135, -45, line)}
-      <Segment a={c} b={tip} color={amber} width={3} />
-      <Dot p={tip} color={amber} />
-      <MathLabel p={[38, 148]} tex={m`A=30^\circ`} width={67} />
-      <MathLabel p={[c[0], c[1] - 18]} tex="C" width={22} />
-      <MathLabel p={[polar(c, scale, -135)[0], 148]} tex="B_1" width={28} />
-      <MathLabel p={[polar(c, scale, -45)[0], 148]} tex="B_2" width={28} />
-      <MathLabel p={[86, 82]} tex={m`\sqrt2`} />
-      <MathLabel p={[(c[0] + tip[0]) / 2 + 17, (c[1] + tip[1]) / 2]} tex="1" color={amber} width={23} />
-      <Dot p={polar(c, scale, -135)} open={t !== 0} />
-      <Dot p={polar(c, scale, -45)} open={t !== 1} />
-    </>
-  );
+function swing(t:number) {
+  const a:Point=[44,124],scale=104,c=polar(a,scale*Math.sqrt(2),30);
+  // Use the same point names, angles and colours as the derivation and example.
+  const far=polar(c,scale,-45),near=polar(c,scale,-135);
+  const theta=mix(-45,-135,t),tip=polar(c,scale,theta);
+  return <g data-triangle="two-sides">
+    <Segment a={a} b={[301,124]} color={ink}/>
+    <Segment a={a} b={c} color={ink}/>
+    {arc(a,23,0,30,ink)}
+    {t>0&&arc(c,scale,-45,theta,line)}
+    <Segment a={c} b={far} color={accent} width={2.6}/>
+    {t>0&&<g opacity={clamp(t/.13)}>
+      <Segment a={c} b={tip} color={opposite} width={2.6} dash={t===1}/>
+      <Dot p={tip} color={opposite}/>
+    </g>}
+    {naming([c[0],c[1]-17],"C")}
+    <MathLabel p={[41,144]} tex={m`A=30^\circ`} width={70} size={15}/>
+    {naming([far[0]+10,145],"B_1",accent)}
+    {naming([91,77],m`\sqrt2`)}
+    {naming(polar(point(c,far,.48),17,45),"1",accent)}
+    <Dot p={far} color={accent}/>
+    {arc(far,21,135,180,accent)}
+    {t===1&&<g>
+      {arc(near,17,45,180,opposite)}
+      {naming([near[0]-6,145],"B_2",opposite)}
+      {naming(polar(point(c,near,.48),17,-45),"1",opposite)}
+    </g>}
+  </g>;
 }
 function pyramid(t: number) {
   const {v,o,m,a,b,c,d,p,face,travel}=pyramidPlanes(t);
@@ -389,12 +399,12 @@ export const trigonometryOperations = {
     (t) => rightTriangle(t, "similar"),
   ),
   "m1-special-angles": scene(
-    "正三角形に垂線を下ろす",
+    "正方形から作る 45 度",
     [
-      m`一辺 $2$ の正三角形で、頂点から底辺の中点へ線を引きます。`,
-      m`底辺の半分は $1$、高さは $\sqrt{2^2-1^2}=\sqrt3$。半分の直角三角形から三角比を読めます。`,
+      m`一辺 $1$ の正方形に対角線を引きます。`,
+      m`等しい二辺をもつ直角三角形では、二つの鋭角がともに $45^\circ$。斜辺は $\sqrt{1^2+1^2}=\sqrt2$ です。`,
     ],
-    (t) => altitude(t, "equilateral"),
+    squareDiagonal,
   ),
   "m1-trig-sides-angles": scene(
     "斜辺の長さまで相似に拡大する",
@@ -429,18 +439,19 @@ export const trigonometryOperations = {
     (t) => circleAngle(t, "mirror"),
   ),
   "m1-sine-law": scene(
-    "一本の高さを両側から測る",
+    "高さが変わらない動かし方",
     [
-      m`三角形 $ABC$ で、$C$ から $AB$ に垂線を下ろします。`,
-      m`同じ高さが $AC\sin A$ と $BC\sin B$ の二通りで表せます。辺と向かいの角を組にする理由です。`,
+      m`$AC=b$、$BC=a$ とします。$C$ から底辺 $AB$ に垂線を下ろします。`,
+      m`左の三角形では $h=b\sin A$、右では $h=a\sin B$。高さ $CH$ は共通です。`,
+      m`$C$ を $AB$ と平行に動かすと、辺も角も変わります。それでも高さは同じなので、$b\sin A=a\sin B$ は一定です。`,
     ],
-    (t) => altitude(t, "sine"),
+    sharedHeight,
   ),
   "m1-sine-circumcircle": scene(
     "弦を保ち、斜辺を直径にする",
     [
-      m`円の弦 $BC$ を固定し、同じ弧上で頂点 $A$ を動かします。円周角 $A$ は一定です。`,
-      m`$AB$ が直径になったとき角 $C$ は直角。半径を $R$ とすると $BC=2R\sin A$ です。`,
+      m`弦 $BC$ を固定し、$A$ を同じ弧の上で動かします。同じ弧を見込むので、角 $A$ は一定です。`,
+      m`$AB$ が中心 $O$ を通ると、角 $C$ は直角です。半径を $R$ とすると斜辺は $2R$。したがって $BC=2R\sin A$ です。`,
     ],
     chord,
   ),
@@ -463,18 +474,18 @@ export const trigonometryOperations = {
   "m1-triangle-choice": scene(
     "同じ辺が底辺に届く二か所",
     [
-      m`$A=30^\circ,\ AC=\sqrt2,\ BC=1$。$C$ を中心に長さ $1$ の辺を振ります。`,
-      m`底辺の半直線に届く点 $B_1,B_2$ が、頂点 $B$ の候補です。二辺と、その間にない角を決めても、三角形が二通りできる例です。`,
+      m`$A=30^\circ,\ AC=\sqrt2,\ BC=1$。$C$ を中心に、長さ $1$ の辺を遠い点 $B_1$ から振ります。`,
+      m`近い点 $B_2$ でも底辺に届きます。$A$ の方を向いた角は、$B_1$ では $45^\circ$、$B_2$ では $135^\circ$ です。`,
     ],
     swing,
   ),
   "m1-triangle-area": scene(
-    "底辺に垂直な高さを取り出す",
+    "角を補角に変えて面積を比べる",
     [
-      m`$AB$ を底辺として、$C$ から垂線を下ろします。`,
-      m`高さ $h=AC\sin A$ を使うと、面積は $\dfrac12 AB\cdot AC\sin A$。二辺の間の角を使います。`,
+      m`角 $A$ は $60^\circ$。$AB$ と $AC$ の長さを保ち、角 $A$ を $120^\circ$ まで広げます。`,
+      m`垂線の足 $H$ は底辺の延長上に移ります。$\sin120^\circ=\sin60^\circ$ なので、最後は元と同じ高さ、同じ面積です。`,
     ],
-    (t) => altitude(t, "area"),
+    supplementaryHeight,
   ),
   "m1-measurement": scene(
     "見上げる線から直角三角形を取り出す",
@@ -503,6 +514,6 @@ export const trigonometryOperations = {
       m`三角形で $AB,AC$ と間の角 $A$ が分かっています。底辺 $AB$ に必要な高さを作ります。`,
       m`$AC$ の垂直方向の長さは $AC\sin A$。三辺を全て求める前に、底辺と高さで面積が決まります。`,
     ],
-    (t) => altitude(t, "area"),
+    altitude,
   ),
 };

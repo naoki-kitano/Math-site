@@ -247,6 +247,22 @@ test('all seven subject routes keep typeset instructions and their existing defi
  assert.equal(subjects.size,7);
 });
 
+// KaTeX's \color is a declaration. Braces around just its first term
+// do not restore the colour of a following equality or factor.
+function checkColorGroups(tex,slug){
+ for(const part of tex.matchAll(/\\color\{[^{}]+\}(?=\{)/g)){
+  const start=part.index+part[0].length;
+  let depth=0;
+  for(let i=start;i<tex.length;i++){
+   if(tex[i]==='\\'){i++;continue;}
+   if(tex[i]==='{')depth++;
+   if(tex[i]==='}'&&--depth===0){
+    assert.match(tex.slice(i+1),/^\s*(?:[}\]]|$)/,slug+' use \\textcolor for a single term in '+tex);
+    break;
+   }
+  }
+ }
+}
 test('formula correspondence keeps every stage typeset and retains its lesson conditions',async()=>{
  const {formulaCorrespondence}=await import(contentModule(new URL('../app/content/formula-correspondence.ts',import.meta.url)));
  const {MathText,Formula}=await loadDisplay('MathText');
@@ -305,6 +321,7 @@ test('formula correspondence keeps every stage typeset and retains its lesson co
    const motion=step.motion;
    const motionFormulas=motion?[motion.source,motion.sourceBelow,motion.template,motion.target,...motion.parts.map(p=>p.tex)].filter(tex=>tex!==undefined):[];
    for(const tex of [...step.formulas,...motionFormulas]){
+    checkColorGroups(tex,slug);
     const html=renderToStaticMarkup(React.createElement(Formula,{tex,display:true}));
     assert.match(html,/<math /,slug);assert.doesNotMatch(html,/math-error|katex-error/,slug);
    }

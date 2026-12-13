@@ -46,8 +46,8 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  ]},
  'm1-sine-law':{title:'同じ高さを二つの角で表す',goal:'正弦定理を高さから導きます。',check:'',steps:[
  s('高さを共通にする',m`鋭角三角形 $ABC$ で $a=BC$、$b=CA$、$c=AB$ とします。垂線 $CH$ の長さ $h$ を二通りに表します。`,[], 'sine',0),
- s('左の三角形から',m`$\triangle ACH$ の斜辺は $b$、$A$ の向かいは $h$ です。`,[m`\sin A=\frac{\color{#176c82}{h}}b`,m`\color{#176c82}{h}=b\sin A`], 'sine',1),
- s('右の三角形から',m`$\triangle BCH$ でも高さは同じ $h$。斜辺は $a$ です。`,[m`\sin B=\frac{\color{#176c82}{h}}a`,m`\color{#176c82}{h}=a\sin B`], 'sine',2),
+ s('左の三角形から',m`$\triangle ACH$ の斜辺は $b$、$A$ の向かいは $h$ です。`,[m`\sin A=\frac{\color{#176c82}{h}}{\color{#936114}{b}}`,m`\textcolor{#176c82}{h}=\textcolor{#936114}{b}\sin A`], 'sine',1),
+ s('右の三角形から',m`$\triangle BCH$ でも高さは同じ $h$。斜辺は $a$ です。`,[m`\sin B=\frac{\color{#176c82}{h}}{\color{#936114}{a}}`,m`\textcolor{#176c82}{h}=\textcolor{#936114}{a}\sin B`], 'sine',2),
  s('共通の高さを結ぶ',m`高さが同じなので二式を結べます。内角の正弦は正なので $\sin A\sin B$ で割れます。`,[m`b\sin A=a\sin B`,m`\frac a{\sin A}=\frac b{\sin B}`], 'sine',3),
  s('どの内角にも使う',m`他の辺でも同様です。鈍角なら $\sin(180^\circ-A)=\sin A$、直角なら $\sin90^\circ=1$ を使います。`,[m`\frac a{\sin A}=\frac b{\sin B}=\frac c{\sin C}`], 'sine',4),
  ]},
@@ -58,10 +58,10 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('半径と直径を区別する',m`$a=6$、$A=30^\circ$ ならどうでしょう。鈍角の場合も補角の正弦は同じです。$A=90^\circ$ なら $BC$ が直径です。`,[m`2R=\frac6{\sin30^\circ}=12`,m`R=6`], 'circle',3),
  ]},
  'm1-cosine-law-side':{title:'射影から第三の辺へ',goal:'余弦定理を直角三角形から導きます。',check:m`$a=BC,b=CA,c=AB$、$0^\circ<A<180^\circ$。$a,b,c>0$。`,steps:[
- s('底辺への射影を取る',m`$A$ を原点、$AB$ を横軸に置きます。$AC=b$ を横と縦に分けると、$C$ の座標が決まります。`,[m`C=(b\cos A,b\sin A)`,m`B=(c,0)`], 'cosine',0),
- s('横と縦の差を使う',m`$BC=a$ の二乗は、横の差と縦の差の二乗の和です。`,[m`\begin{aligned}a^2&=(c-b\cos A)^2\\&\quad+(b\sin A)^2\end{aligned}`], 'cosine',1),
+ s('底辺への射影を取る',m`$A$ を原点、$AB$ を横軸に置きます。$AC=b$ を横と縦に分けると、$C$ の座標が決まります。`,[m`C=(\textcolor{#936114}{b\cos A},\textcolor{#176c82}{b\sin A})`,m`B=(c,0)`], 'cosine',0),
+ s('横と縦の差を使う',m`$BC=a$ の二乗は、横の差と縦の差の二乗の和です。`,[m`\begin{aligned}a^2&=(c-\textcolor{#936114}{b\cos A})^2\\&\quad+(\textcolor{#176c82}{b\sin A})^2\end{aligned}`], 'cosine',1),
  s('同じ辺の成分をまとめる',m`展開すると、$b^2$ に掛かる二つの二乗の和は $1$ です。`,[m`b^2(\cos^2 A+\sin^2 A)=b^2`,m`a^2=b^2+c^2-2bc\cos A`], 'cosine',2),
- s('鈍角の射影を読む',m`鈍角では $b\cos A<0$ となり、$C$ は $A$ の左にあります。横の差 $c-b\cos A$ が長くなることも同じ式で表せます。`,[m`a^2=b^2+c^2-2bc\cos A`], 'cosine',3),
+ s('鈍角の射影を読む',m`$A$ が鈍角なら $H$ の横座標 $b\cos A$ は負です。$H$ は $A$ の左にあるので、$HB$ は $AB$ より長くなります。`,[m`AH=-b\cos A>0`,m`HB=c+AH=c-b\cos A`], 'cosine',3),
  ]},
  'm1-cosine-law-angle':{title:'向かいの辺とはさむ二辺',goal:'三辺から角の余弦を求めます。',check:m`三角形の三辺は正で、三角不等式を満たします。内角 $0^\circ<A<180^\circ$。`,steps:[
  s('角と三辺を対応させる',m`$A$ の向かいは $a=BC=4$。$A$ をはさむ二辺は $b=CA=3$、$c=AB=3$ です。三辺から $\cos A$ を求めます。`,[m`a^2=b^2+c^2-2bc\cos A`], 'cosangle',0),
@@ -70,13 +70,13 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  ]},
  'm1-triangle-choice':{title:'二辺と対角では候補を残す',goal:'正弦定理で現れる二つの角を調べます。',check:m`$a=BC,b=CA$。三角形の各内角は正で、和は $180^\circ$ です。`,steps:[
  s('分かる組を使う',m`$A=30^\circ,a=1,b=\sqrt2$ の三角形を調べます。辺 $a$ とその対角 $A$ が分かるので、正弦定理を使えます。`,[m`\frac{\sin B}{\sqrt2}=\frac{\sin30^\circ}1`], 'ssa',0),
- s('二つの角を候補にする',m`正弦が同じ内角は補角の組になることがあります。図でも、長さ $BC=1$ を満たす点が半直線上に二つあります。`,[m`\sin B=\frac{\sqrt2}{2}`,m`B=45^\circ\ \text{または}\ 135^\circ`], 'ssa',1),
- s('残る内角を確かめる',m`どちらも $C=180^\circ-A-B>0$。この条件では二つの三角形が成立します。`,[m`B=45^\circ\ \Rightarrow\ C=105^\circ`,m`B=135^\circ\ \Rightarrow\ C=15^\circ`], 'ssa',2),
+ s('二つの角を候補にする',m`正弦が同じでも、角は鋭角と鈍角の二通りが考えられます。$BC=1$ を満たすのは $B_1,B_2$ の二点です。`,[m`\sin B=\frac{\sqrt2}{2}`,m`B=\textcolor{#176c82}{45^\circ}\ \text{または}\ \textcolor{#936114}{135^\circ}`], 'ssa',1),
+ s('残る内角を確かめる',m`$A$ から遠い $B_1$ では鋭角、近い $B_2$ では鈍角です。どちらも残る角 $C$ が正なので、三角形ができます。`,[m`B=\textcolor{#176c82}{45^\circ}\ \Rightarrow\ C=105^\circ`,m`B=\textcolor{#936114}{135^\circ}\ \Rightarrow\ C=15^\circ`], 'ssa',2),
  ]},
  'm1-triangle-area':{title:'辺から高さを作って面積へ',goal:'二辺とその間の角から面積を求めます。',check:m`三角形 $ABC$ で $AB=c,AC=b$、$0^\circ<A<180^\circ$。`,steps:[
  s('底辺と高さを取る',m`$C$ から直線 $AB$ への垂線を $CH=h$ とします。面積 $S$ は、底辺 $c$ と高さ $h$ の積の半分です。`,[m`S=\frac12c\,\color{#176c82}{h}`], 'area',0),
- s('同じ高さを辺と角で表す',m`$\triangle ACH$ の正弦の定義から、高さは辺 $b$ の縦の成分です。`,[m`\color{#176c82}{h}=b\sin A`], 'area',1),
- s('高さの位置に入れる',m`底辺 $c$ はそのまま、同じ高さ $h$ を $b\sin A$ に置き換えます。`,[m`S=\frac12c(\color{#176c82}{b\sin A})`,m`S=\frac12bc\sin A`], 'area',2),
+ s('同じ高さを辺と角で表す',m`$\triangle ACH$ の正弦の定義から、高さは辺 $b$ の縦の成分です。`,[m`\textcolor{#176c82}{h}=b\sin A`], 'area',1),
+ s('高さの位置に入れる',m`底辺 $c$ はそのまま、同じ高さ $h$ を $b\sin A$ に置き換えます。`,[m`S=\frac12c(\textcolor{#176c82}{b\sin A})`,m`S=\frac12bc\sin A`], 'area',2),
  s('鈍角では延長上の高さ',m`$A$ が鈍角なら $H$ は辺の延長上。$\sin(180^\circ-A)=\sin A$ なので、高さも面積も同じ式で表せます。`,[m`h=b\sin A`], 'area',3),
  ]},
  'm1-space-triangles':{title:'二つの三角形をつなぐ辺',goal:'直方体の対角線を二つの直角三角形から求めます。',check:'',steps:[
