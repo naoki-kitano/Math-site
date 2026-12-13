@@ -31,7 +31,7 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
   steps:[
    {label:'交点の左',text:m`$y=x$ と $y=2-x$ の間を、$0\le x\le2$ で縦に切ります。$x=1$ より左では、上が $2-x$ です。`,diagram:{kind:'crossing-curves',stage:0},formulas:[m`\text{高さ}={\color{#176c82}{(2-x)}}-{\color{#936114}{x}}`]},
    {label:'交点の右',text:m`交点で高さが $0$ になり、その先は $x$ が上になります。高さは上から下を引くので、引く順序も入れ替わります。`,diagram:{kind:'crossing-curves',stage:1},formulas:[m`\text{高さ}={\color{#936114}{x}}-{\color{#176c82}{(2-x)}}`]},
-   {label:'二つの面積',text:m`それぞれの高さを、上下関係が同じ区間で積分して足します。`,diagram:{kind:'crossing-curves',stage:2},formulas:[m`S=\int_0^1(2-2x)\,dx+\int_1^2(2x-2)\,dx`]}
+   {label:'二つの面積',text:m`それぞれの高さを、上下関係が同じ区間で積分して足します。`,diagram:{kind:'crossing-curves',stage:2},formulas:[m`S=\int_0^1(2-2x)\,dx+{\int_1^2(2x-2)\,dx}`]}
   ]
  },
  'm3-disk-volume':{

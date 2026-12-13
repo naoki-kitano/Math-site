@@ -1,6 +1,6 @@
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
 const m=String.raw;
-const diagram=(kind:string,stage:number)=>({kind:'ma-geometry-'+kind,stage,animated:false});
+const diagram=(kind:string,stage:number)=>({kind:'ma-geometry-'+kind,stage,animated:false,...(kind==='converse'?{beforeText:true}:{})});
 const s=(label:string,text:string,formulas:string[]=[],kind?:string,stage=0):FormulaStep=>({label,text,formulas,...(kind?{diagram:diagram(kind,stage)}:{})});
 const blue=(tex:string)=>m`{\color{#176c82}{${tex}}}`;
 const gold=(tex:string)=>m`{\color{#936114}{${tex}}}`;
@@ -38,7 +38,7 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
  ]},
  'ma-angle-bisector':{title:'内側は和、外側は差',goal:'二等分線の比を元の辺の長さに結び付けます。',check:m`$AB=6,AC=9,BC=10$。外角の場合は $AB\ne AC$ です。`,steps:[
   s('内側の二つの部分',m`内角の二等分線より $BD:DC=AB:AC=2:3$。$BD$ と $DC$ をつなぐと $BC$ になります。`,[], 'bisector',0),
-  s('比の和に全体を当てる',m`比の合計 $5$ に長さ $10$ が対応するので、比の $1$ は長さ $2$ です。`,[m`BD=2\times2=4,\qquad DC=3\times2=6`]),
+  s('比の和に全体を当てる',m`比の合計 $5$ に長さ $10$ が対応するので、比の $1$ は長さ $2$ です。`,[m`BD=2\times2=4`,m`DC=3\times2=6`]),
   s('外点から同じ方向に測る',m`$E,B,C$ の順に並ぶので、外分では $BC=CE-BE$。$BE:CE=2:3$ の差の一目盛りが $BC$ です。`,[], 'bisector',1),
   s('比の差に元の辺を当てる',m`残る $BC=10$ に対応するのは、比の差 $3-2=1$ です。`,[m`CE-BE=10`,m`BE=20,\qquad CE=30`])
  ]},
@@ -64,11 +64,11 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('同じ順序の積を使う',m`メネラウスの定理の比に、そのまま対応させます。`,[m`\frac12\cdot\frac13\cdot\frac{AF}{FB}=1`,m`AF:FB=6:1`]),
   s('配置と比を確かめる',m`$F$ は $B$ 側の外点なので $AF>FB$。求めた比もこの条件を満たします。`)
  ]},
- 'ma-geometry-converses':{title:'比から図形の関係へ',goal:'定理とその逆を区別します。',check:'点の配置を確かめてから、それぞれの逆を使います。',steps:[
-  s('分かっていること',m`$BD:DC=1:2,CE:EA=1:3,AF:FB=6:1$ のとき、まず三つの比の積を計算します。`,[m`\frac12\cdot\frac13\cdot6=1`]),
+ 'ma-geometry-converses':{title:'同じ比で点の位置を変える',goal:'定理とその逆を区別します。',check:'',steps:[
+  s('分かっていること',m`$\triangle ABC$ の辺 $BC,CA$ の内点を $D,E$、直線 $AB$ 上の点を $F$ とします。$BD:DC=1:2$、$CE:EA=1:3$、$AF:FB=6:1$。三つの比を掛けます。`,[m`\frac12\cdot\frac13\cdot6=1`]),
   s('三辺の内部なら',m`$D,E,F$ が各辺の内部なら、チェバの定理の逆から $AD,BE,CF$ は一点で交わります。`,[], 'converse',0),
-  s('内点二つと外点一つなら',m`$D,E$ は辺の内部、$F$ は $B$ 側の延長上。比の積が $1$ なら、メネラウスの定理の逆で $D,E,F$ は一直線上です。`,[], 'converse',1),
-  s('積が一でなければ','もし求める関係が成り立つなら、順方向の定理で積は一になるはずです。一でない場合は、その必要条件に反します。')
+  s('内点二つと外点一つなら',m`$F$ だけを $B$ 側の延長上に取り直し、$AF:FB=6:1$ にします。積は同じ $1$。メネラウスの定理の逆より、$D,E,F$ は一直線上です。`,[], 'converse',1),
+  s('積が一でなければ',m`三直線が一点で交わる場合も、三点が一直線上に並ぶ場合も、定理から比の積は必ず $1$ です。積が $1$ でなければ、どちらも起こりません。`)
  ]},
  'ma-inscribed-angle':{title:'同じ弧を見る二つの角',goal:'中心角と円周角が見込む弧をそろえます。',check:'円周角が見込むのは、その頂点を含まない方の弧です。',steps:[
   s('角の両端をたどる',m`円周角 $ACB$ の二辺が円に届く点は $A,B$。頂点 $C$ を含まない弧 $AB$ を選びます。`,[], 'arc',0),
@@ -90,7 +90,7 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
  'ma-tangent-chord':{title:'接線の向きと円周角',goal:'接弦角に対応する円周角を選びます。',check:m`$A,B,C$ は円上の異なる点です。`,steps:[
   s('弦を先に選ぶ',m`円周角 $ACB$ の両端は $A,B$。対応させる接線との角も、この弦 $AB$ を一辺にします。`,[], 'tangent-chord',0),
   s('接線の半直線を選ぶ',m`接線のうち、直線 $AB$ を挟んで $C$ と反対側にある半直線を $AT$ とすると、$\angle TAB=\angle ACB$ です。`,[], 'tangent-chord',1),
-  s('反対向きの半直線',m`$AT$ と反対向きを $AS$ とすると、二つの接弦角の和は $180^\circ$ です。`,[m`\angle TAB=50^\circ\quad\Rightarrow\quad\angle SAB=130^\circ`], 'tangent-chord',2)
+  s('反対向きの半直線',m`図のように $\angle TAB=50^\circ$ とします。$AS$ は $AT$ の反対向きなので、二つの接弦角の和は $180^\circ$ です。`,[m`\angle SAB=180^\circ-50^\circ=130^\circ`], 'tangent-chord',2)
  ]},
  'ma-power-of-point':{title:'同じ起点から測る積',goal:'割線の全長を作ってから方べきに対応させます。',check:'',steps:[
   s('円内の交点から両端へ',m`二つの弦 $AB,CD$ が円内の点 $P$ で交わります。各弦の両端までを、どちらも $P$ から測ります。`,[], 'power',3),

@@ -23,7 +23,7 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
   {label:'括弧内の平方',text:m`$2(x^2+4x)+1$ の括弧内を平方の形にします。増えた $4$ を、同じ括弧内で引きます。`,formulas:[],motion:{source:m`(x+2)^2=x^2+4x+{\color{#936114}{4}}`,target:m`2\{(x+2)^2-{\color{#936114}{4}}\}+1`,parts:[{tex:'4',color:ochre}]}},
   {label:'外の係数を掛ける',text:m`外の $2$ は、平方の項にも補正 $-4$ にも掛かります。`,formulas:[],motion:{source:m`{\color{#176c82}{2}}\{(x+2)^2-4\}+1`,target:m`=2(x+2)^2+{\color{#176c82}{2}}(-4)+1`,parts:[{tex:'2',color:blue}]}},
   {label:'正の係数の結果',text:m`括弧の外では補正は $-8$。元の定数 $1$ と合わせます。`,formulas:[m`2(-4)+1=-7`,m`2x^2+8x+1=2(x+2)^2-7`]},
-  {label:'外が負の場合',text:m`$-x^2+4x+3$ なら、$-(x^2-4x)+3$ とくくります。$(x-2)^2=x^2-4x+4$ なので、括弧内では同じ $4$ を引きます。`,formulas:[m`-x^2+4x+3=-\{(x-2)^2-4\}+3`]},
+  {label:'外が負の場合',text:m`$-x^2+4x+3$ なら、$-(x^2-4x)+3$ とくくります。$(x-2)^2=x^2-4x+4$ なので、括弧内では同じ $4$ を引きます。`,formulas:[m`-x^2+4x+3={-\{(x-2)^2-4\}+3}`]},
   {label:'負号と補正',text:m`外の $-1$ が内の $-4$ にも掛かり、補正は $+4$ になります。`,formulas:[],motion:{source:m`{\color{#176c82}{-1}}\{(x-2)^2-4\}+3`,target:m`=-(x-2)^2+({\color{#176c82}{-1}})(-4)+3`,parts:[{tex:'-1',color:blue}]}},
   {label:'負の係数の結果',text:m`$(-1)(-4)=4$ なので、定数は $4+3=7$ です。`,formulas:[m`-x^2+4x+3=-(x-2)^2+7`]}
  ]},
@@ -35,7 +35,7 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
  ]},
  'm1-quadratic-graph':{title:'平方の形とグラフの位置',goal:'',check:'',steps:[
   {label:'頂点',text:m`$y=2(x-1)^2-3$ のグラフを考えます。平方がゼロになる $x=1$ で $y=-3$。ここが頂点です。`,formulas:[m`x-1=0\quad\Longrightarrow\quad(1,-3)`],diagram:{kind:'m1-quadratic-vertex',stage:0,animated:false}},
-  {label:'対称な点',text:m`軸 $x=1$ から左右に $1$ 離れると、平方の中は $-1,1$。どちらも二乗が $1$ なので高さは同じです。`,formulas:[m`x=0,2\quad\Longrightarrow\quad y=2\cdot1-3=-1`],diagram:{kind:'m1-quadratic-vertex',stage:1,animated:false}},
+  {label:'対称な点',text:m`軸 $x=1$ から左右に $1$ 離れると、平方の中は $-1,1$。どちらも二乗が $1$ なので高さは同じです。`,formulas:[m`x=0,2\ \Rightarrow\  y=2\cdot1-3=-1`],diagram:{kind:'m1-quadratic-vertex',stage:1,animated:false}},
   {label:'曲線',text:m`平方の係数が正なので上向きに開きます。頂点と対称な二点を通る滑らかな放物線です。`,formulas:[],diagram:{kind:'m1-quadratic-vertex',stage:2,animated:false}}
  ]},
  'm1-quadratic-formula':{title:'係数を公式の役割へ',goal:'',check:m`$ax^2+bx+c=0$、$a\ne0$。ここでは実数解を考えます。`,steps:[

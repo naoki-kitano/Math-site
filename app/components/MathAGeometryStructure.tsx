@@ -3,7 +3,7 @@ import {Formula} from './MathText';
 type P=[number,number];
 type Edge={a:string;b:string;color?:string;dash?:boolean};
 type Arc={center:P;r:number;start:number;end:number;color:string};
-type SketchData={points:Record<string,P>;edges:Edge[];circles?:{center:P;r:number}[];arcs?:Arc[];labels?:Record<string,string>;offsets?:Record<string,P>;fills?:{names:string[];color:string}[];right?:[string,string,string][];edgeLabels?:{a:string;b:string;tex:string;offset?:P}[];ticks?:string[];caption:string};
+type SketchData={points:Record<string,P>;edges:Edge[];extent?:P[];highlight?:string;circles?:{center:P;r:number}[];arcs?:Arc[];labels?:Record<string,string>;offsets?:Record<string,P>;fills?:{names:string[];color:string}[];right?:[string,string,string][];edgeLabels?:{a:string;b:string;tex:string;offset?:P}[];ticks?:string[];caption:string};
 const blue='#176c82',gold='#936114',ink='#30485e';
 const rd=(n:number)=>Number(n.toFixed(4));
 const lerp=(a:P,b:P,t:number):P=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -11,7 +11,7 @@ const pt=(angle:number,r=4):P=>[r*Math.cos(angle*Math.PI/180),r*Math.sin(angle*M
 const tri=(ab:number,ac:number,bc:number):Record<string,P>=>{const x=(ab*ab-ac*ac+bc*bc)/(2*bc);return {A:[x,Math.sqrt(ab*ab-x*x)],B:[0,0],C:[bc,0]};};
 const edges=(pairs:string[],color?:string,dash=false):Edge[]=>pairs.map(pair=>({a:pair[0],b:pair[1],color,dash}));
 export function GeometrySketch({data}:{data:SketchData}){
- const all=[...Object.values(data.points),...(data.circles??[]).flatMap(c=>[[c.center[0]-c.r,c.center[1]-c.r],[c.center[0]+c.r,c.center[1]+c.r]] as P[])];
+ const all=[...Object.values(data.points),...(data.extent??[]),...(data.circles??[]).flatMap(c=>[[c.center[0]-c.r,c.center[1]-c.r],[c.center[0]+c.r,c.center[1]+c.r]] as P[])];
  const xmin=Math.min(...all.map(p=>p[0])),xmax=Math.max(...all.map(p=>p[0])),ymin=Math.min(...all.map(p=>p[1])),ymax=Math.max(...all.map(p=>p[1]));
  const scale=Math.min(220/(xmax-xmin||1),158/(ymax-ymin||1));
  const x=(n:number)=>rd(160+(n-(xmin+xmax)/2)*scale),y=(n:number)=>rd(118-(n-(ymin+ymax)/2)*scale);
@@ -24,7 +24,7 @@ export function GeometrySketch({data}:{data:SketchData}){
  {data.right?.map(([c,a,b],i)=>{const p=data.points[c],pa=data.points[a],pb=data.points[b],da=Math.hypot(pa[0]-p[0],pa[1]-p[1]),db=Math.hypot(pb[0]-p[0],pb[1]-p[1]),px=x(p[0]),py=y(p[1]),u=[(pa[0]-p[0])/da*9,-(pa[1]-p[1])/da*9],v=[(pb[0]-p[0])/db*9,-(pb[1]-p[1])/db*9];return <path key={'r'+i} d={`M${rd(px+u[0])} ${rd(py+u[1])} l${rd(v[0])} ${rd(v[1])} l${rd(-u[0])} ${rd(-u[1])}`} fill="none" stroke={blue} strokeWidth="1.5"/>;})}
  {data.ticks?.map((n,i)=>{const p=data.points[n];return <line key={'tick'+i} x1={x(p[0])-5} y1={y(p[1])} x2={x(p[0])+5} y2={y(p[1])} stroke={ink} strokeWidth="2"/>;})}
  {data.edgeLabels?.map((label,i)=>{const p=lerp(data.points[label.a],data.points[label.b],.5),offset=label.offset??[0,0];return <foreignObject key={'label'+i} x={x(p[0])+offset[0]-31} y={y(p[1])+offset[1]-17} width="62" height="40"><div style={{fontSize:20,textAlign:'center',lineHeight:1.4}}><Formula tex={label.tex}/></div></foreignObject>;})}
- {Object.entries(data.points).map(([name,p])=>{const offset=data.offsets?.[name]??[0,-23],label=data.labels?.[name]??name,boxWidth=label.length>1?100:56;return <g key={name}>{label&&<circle cx={x(p[0])} cy={y(p[1])} r="2.5" fill={ink}/>} {label&&<foreignObject x={x(p[0])+offset[0]-boxWidth/2} y={y(p[1])+offset[1]-16} width={boxWidth} height="40"><div style={{fontSize:20,textAlign:'center',lineHeight:1.4,color:ink,whiteSpace:'nowrap'}}><Formula tex={label}/></div></foreignObject>}</g>;})}
+ {Object.entries(data.points).map(([name,p])=>{const offset=data.offsets?.[name]??[0,-23],label=data.labels?.[name]??name,boxWidth=label.length>1?100:56;return <g key={name} data-point={name}>{label&&<circle cx={x(p[0])} cy={y(p[1])} r={data.highlight===name?5:2.5} fill={data.highlight===name?gold:ink}/>} {label&&<foreignObject x={x(p[0])+offset[0]-boxWidth/2} y={y(p[1])+offset[1]-16} width={boxWidth} height="40"><div style={{fontSize:20,textAlign:'center',lineHeight:1.4,color:ink,whiteSpace:'nowrap'}}><Formula tex={label}/></div></foreignObject>}</g>;})}
  </svg></figure>;
 }
 const triangleEdges=()=>edges(['AB','BC','CA']);
@@ -60,11 +60,24 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
   if(stage===1)return {points:{A:pt(80,2),B:pt(200,2),C:pt(330,2),O:[0,0]},edges:[...triangleEdges(),...edges(['OA','OB','OC'],blue)],circles:[{center:[0,0],r:2}],offsets:{B:[-13,12],C:[13,12],O:[-22,-10]},caption:'外心Oから三頂点までの距離は外接円の半径'};
   return {points:{A:[0,1.8],B:[0,0],C:[2.4,0],O:[1.2,.9]},edges:[...triangleEdges(),...edges(['OA','OC'],blue),...edges(['OB'],blue,true)],circles:[{center:[1.2,.9],r:1.5}],right:[['B','A','C']],offsets:{B:[-12,16],C:[14,16],O:[16,-18]},caption:'直角三角形の斜辺ACの中点Oが外心'};
  }
- if(k==='ceva'||k==='menelaus'||k==='converse'){
-  const outer=k==='menelaus'||k==='converse'&&stage===1;
+ if(k==='converse'){
+  const A:P=[2,6],B:P=[0,0],C:P=[10,0],D=lerp(B,C,1/3),E=lerp(C,A,1/4);
+  // The same unsigned ratio AF:FB=6:1 has two solutions. Include the
+  // exterior point in both viewports so A,B,C,D,E never move.
+  const inside=lerp(A,B,6/7),outside=lerp(A,B,6/5),outer=stage===1;
+  return {
+   points:{A,B,C,D,E,F:outer?outside:inside},extent:[outside],highlight:'F',
+   edges:[...triangleEdges(),...edges([outer?'AF':'AB'],gold),
+    ...edges(outer?['FE']:['AD','BE','CF'],blue,true)],
+   offsets:{A:[0,-22],B:[-20,5],C:[14,18],D:[0,20],E:[18,-8],F:outer?[-15,16]:[-18,-15]},
+   caption:outer?'辺ABのB側延長上にFを取ると、F、D、Eは一直線上に並ぶ。':'三辺の内点D、E、Fに向かうAD、BE、CFは一点で交わる。',
+  };
+ }
+ if(k==='ceva'||k==='menelaus'){
+  const outer=k==='menelaus';
   const p:Record<string,P>=outer?{A:[0,6],B:[0,0],C:[9,0],D:[3,0],E:[6.75,1.5],F:[0,-1.2]}:{A:[2,6],B:[0,0],C:[10,0]};
-  if(!outer){p.D=lerp(p.B,p.C,k==='ceva'?.4:1/3);p.E=lerp(p.C,p.A,k==='ceva'?3/7:1/4);p.F=lerp(p.A,p.B,k==='ceva'?2/3:6/7);}
-  return {points:p,edges:[...triangleEdges(),...(outer?edges(['DF','FE'],undefined,true):edges(['AD','BE','CF'],undefined,true)),...edges(['BD'],blue),...edges(['DC'],gold),...(stage||k==='converse'? [...edges(['CE','AF'],blue),...edges(['EA','FB'],gold)]:[])],offsets:{A:[0,-22],B:[-20,4],C:[13,18],D:[0,20],E:[18,-6],F:outer?[-15,16]:[-20,-15]},caption:outer?'三辺をBC、CA、ABの順に巡る。FはABのB側延長上で、AFにはBFを含む。':'三辺をBC、CA、ABの順に巡り、各辺の前半を分子、後半を分母にする。'};
+  if(!outer){p.D=lerp(p.B,p.C,.4);p.E=lerp(p.C,p.A,3/7);p.F=lerp(p.A,p.B,2/3);}
+  return {points:p,edges:[...triangleEdges(),...(outer?edges(['DF','FE'],undefined,true):edges(['AD','BE','CF'],undefined,true)),...edges(['BD'],blue),...edges(['DC'],gold),...(stage? [...edges(['CE','AF'],blue),...edges(['EA','FB'],gold)]:[])],offsets:{A:[0,-22],B:[-20,4],C:[13,18],D:[0,20],E:[18,-6],F:outer?[-15,16]:[-20,-15]},caption:outer?'三辺をBC、CA、ABの順に巡る。FはABのB側延長上で、AFにはBFを含む。':'三辺をBC、CA、ABの順に巡り、各辺の前半を分子、後半を分母にする。'};
  }
  if(k==='arc')return {points:{A:pt(20),B:pt(70),C:pt(220),O:[0,0],...(stage===2?{D:pt(45)}:{})},edges:[...edges(['CA','CB'],blue),...(stage>=1?edges(['OA','OB'],blue,true):[]),...(stage===2?edges(['DA','DB'],gold):[])],circles:[{center:[0,0],r:4}],arcs:[{center:[0,0],r:4,start:20,end:70,color:blue},...(stage===2?[{center:[0,0] as P,r:4,start:70,end:380,color:gold}]:[])],labels:{O:stage?'O':''},offsets:{A:[21,3],B:[5,-23],C:[-15,15],D:[22,-10],O:[-11,7]},caption:'円周角ACBと中心角AOBは同じ弧ABに対応。Dが反対側なら残りの弧を見込む。'};
  if(k==='cyclic')return {points:{A:pt(170),B:pt(40),C:pt(0),D:pt(-60)},edges:[...edges(['AB','AD'],blue),...edges(['BC','CD'],stage?gold:undefined)],circles:[{center:[0,0],r:4}],arcs:[{center:[0,0],r:4,start:300,end:400,color:blue},...(stage?[{center:[0,0] as P,r:4,start:40,end:300,color:gold}]:[])],offsets:{A:[-20,0],B:[15,-18],C:[20,4],D:[10,20]},caption:'角Aが見込む弧BCDと、角Cが見込む弧BADは、合わせて円一周。'};

@@ -77,6 +77,58 @@ try{
    if(capture)await page.screenshot({path:output+'/'+width+'-'+label+'.png'});
   }
 
+  // Changing the configuration should move just F. Even a correct
+  // ratio in two independent coordinate systems masks that comparison.
+  const converse=await open('ma-geometry-converses','[data-formula-lesson]');
+  const points=()=>converse.evaluate(root=>Object.fromEntries(
+   [...root.querySelectorAll('g[data-point]')].map(group=>{
+    const box=group.querySelector('circle').getBoundingClientRect();
+    return [group.dataset.point,[box.left+box.width/2,box.top+box.height/2]];
+   })
+  ));
+  await click(next);
+  const inside=await points();
+  await check('converse-inside');
+  await click(next);
+  const outside=await points();
+  await check('converse-outside');
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  for(const key of 'ABCDE')assert.ok(distance(inside[key],outside[key])<=1,key+' moved while switching cases');
+  for(const {A,B,F} of [inside,outside])assert.ok(Math.abs(distance(A,F)/distance(F,B)-6)<.01);
+  assert.ok(inside.F[1]<inside.B[1]&&outside.F[1]>outside.B[1]);
+
+  // Sample actual frames, with both signs of h. Reusing the completed
+  // right-hand sweep used to skip the motion on the other side.
+  const secant=await open('derivative-at-point','[data-formula-lesson]');
+  await click(next);
+  for(const sign of [1,-1]){
+   await click(next);
+   const sample=await secant.evaluate(async(root,sign)=>{
+    const deadline=performance.now()+7000,frames=[],errors=[];
+    while(performance.now()<deadline){
+     const point=root.querySelector('[data-secant-width]');
+     const h=Number(point.dataset.secantWidth);
+     const value=root.querySelector('.structure-diagram .formula.display').dataset.tex;
+     if(!value.includes('h\\simeq'+h.toFixed(2))||!value.endsWith('4+h\\simeq'+(4+h).toFixed(2)))errors.push({value,h});
+     const x=Number(point.getAttribute('cx')),y=Number(point.getAttribute('cy'));
+     const expectedX=38+(2+h)/3.2*204,expectedY=184-((2+h)**2+.5)/10.5*154;
+     if(Math.hypot(x-expectedX,y-expectedY)>.01)errors.push({x,y,h});
+     frames.push(h*sign);
+     if(h*sign===.25)break;
+     await new Promise(requestAnimationFrame);
+    }
+    return {frames,errors};
+   },sign);
+   assert.deepEqual(sample.errors,[]);
+   const values=sample.frames;
+   assert.ok(values[0]>.8&&values.at(-1)===.25&&values.some(n=>n>.4&&n<.75),'the secant should approach from the selected side');
+   assert.ok(values.every((n,i)=>n>0&&(!i||n<=values[i-1])),'h must stay on the selected side');
+   await check(sign===1?'secant-right':'secant-left');
+  }
+  await click(next);
+  assert.equal(await secant.locator('[data-secant-width]').count(),0);
+  await check('secant-tangent');
+
   const coordinates=await open('trig-unit-circle','.unit-coordinates');
   assert.equal(await pane.locator('.unit-explorer').count(),0);
   const options=coordinates.locator('.unit-point-options');

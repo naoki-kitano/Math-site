@@ -48,7 +48,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
   ]),
   "mb-differences": lesson("差を項の間に置く", [
     frame("増えた量", m`$1,4,9,16$ の隣り合う値を引くと、間に $3,5,7$ が並びます。`, "gaps", 1),
-    step("初項から戻す", m`第 $n$ 項へ着く最後の区間は $a_{n-1}$ から $a_n$。初項に、ここまでの $n-1$ 個の差を足します。`, m`a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)\quad(n\ge2)`),
+    step("初項から戻す", m`$n\ge2$ のとき、第 $n$ 項へ進む最後の一歩は $a_{n-1}$ から $a_n$。初項に $n-1$ 個の差を足します。`, m`a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)`),
   ]),
   "mb-partial-fractions": lesson("通分後の分子から係数を決める", [
     step("因数の間隔", m`正の整数 $k$ で、二つの分母の間隔は2。逆数の差を通分すると、その2が分子に現れます。`, m`\frac1k-\frac1{k+2}=\frac{(k+2)-k}{k(k+2)}`),
@@ -70,7 +70,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
   ]),
   "mb-recurrence-difference": lesson("更新一回分を、隣の項の差へ", [
     step("変わる量", m`$a_{n+1}=a_n+n$ で決まっているのは、一回で増える量です。$a_2-a_1=1$、$a_3-a_2=2$ と並びます。`),
-    step("最初と最後を残す", m`第 $n$ 項までの $n-1$ 個の差を足すと、途中の項は符号が逆で消えます。`, m`a_n-a_1=1+\cdots+(n-1)\quad(n\ge2)`),
+    step("最初と最後を残す", m`$n\ge2$ では第 $n$ 項までの差は $n-1$ 個。足すと、途中の項は逆符号で打ち消し合います。`, m`a_n-a_1=1+\cdots+(n-1)`),
     step("初項を戻す", m`両辺に $a_1$ を足します。$n=1$ でも増分が0になるので、初項にも合います。`, m`a_n=a_1+\frac{n(n-1)}2\quad(n\ge1)`),
   ]),
   "mb-affine-recurrence": lesson("動かない点から距離を測る", [

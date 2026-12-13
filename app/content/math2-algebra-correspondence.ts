@@ -170,7 +170,7 @@ export const math2AlgebraCorrespondence:Record<string,FormulaLesson>={
  'factor-theorem':{
   title:'余りゼロを因数へ結ぶ',goal:'因数をもつ条件と、代入してゼロになる条件を結び付けます。',check:m`$P(x),Q(x)$ は多項式です。`,
   steps:[
-   line('余りがゼロなら積になる',m`$x-a$ で割った余りは $P(a)$。$P(a)=0$ なら、余りのない積の形です。`,m`P(x)=(x-a)Q(x)+P(a)`,m`P(a)=0\quad\Longrightarrow\quad P(x)=(x-a)Q(x)`),
+   line('余りがゼロなら積になる',m`$x-a$ で割った余りは $P(a)$。$P(a)=0$ なら、余りのない積の形です。`,m`P(x)=(x-a)Q(x)+P(a)`,m`P(a)=0\Rightarrow P(x)={(x-a)Q(x)}`),
    line('逆向きも確かめる',m`$P(x)=(x-a)Q(x)$ に $x=a$ を入れると、積が $0$。二つの条件は同値です。`,m`P(a)=(a-a)Q(a)=0`),
    line('因数を具体的に使う',m`$P(x)=x^3-2x^2-x+2$ は $P(1)=0$。$x-1$ で割った商は $x^2-x-2$ です。`,m`P(x)=(x-1)(x^2-x-2)`),
    line('商も積にする',m`商の二次式は、和が $-1$、積が $-2$ の二数を使って分けられます。`,m`x^2-x-2=(x-2)(x+1)`,m`P(x)=(x-1)(x-2)(x+1)`)

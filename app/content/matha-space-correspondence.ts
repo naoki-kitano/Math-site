@@ -71,7 +71,7 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
    {label:"同じ面の二点を探す",text:m`一辺 $2$ の立方体で、$AB,AD,AE$ の中点を $P,Q,R$ とします。まず同じ底面にある $P,Q$ を結びます。`,formulas:[],diagram:d("section",0)},
    {label:"隣の面へ進む",text:m`$Q,R$ は側面 $ADHE$ にあります。切断面とこの側面の交わりが、次の辺 $QR$ です。`,formulas:[],diagram:d("section",1)},
    {label:"最初の点へ戻る",text:m`$R,P$ は側面 $ABFE$ にあります。$RP$ を結ぶと三辺が閉じ、切り口は三角形 $PQR$ になります。`,formulas:[],diagram:d("section",2)},
-   {label:"三辺の長さを対応させる",text:m`$AP=AQ=AR=1$。切り口の三辺はどれも、長さ $1$ の二辺が直角をなす三角形の斜辺です。よって切り口は正三角形です。`,formulas:[m`PQ=QR=RP=\sqrt{1^2+1^2}=\sqrt2`],diagram:d("section",3)},
+   {label:"三辺の長さを対応させる",text:m`$AP=AQ=AR=1$。切り口の三辺はどれも、長さ $1$ の二辺が直角をなす三角形の斜辺です。よって切り口は正三角形です。`,formulas:[m`PQ=\sqrt{1^2+1^2}=\sqrt2`,m`PQ=QR=RP`],diagram:d("section",3)},
    {label:"底面に平行な切り口",text:m`今度は一辺 $2$ の立方体で、$AE,BF,CG,DH$ の中点を結びます。どれも同じ高さなので、切り口は底面に平行な一辺 $2$ の正方形です。`,formulas:[],diagram:d("parallel-section",0)}
   ]
  },

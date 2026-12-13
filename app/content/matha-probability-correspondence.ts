@@ -60,11 +60,11 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'各確率の役割へ入れる',text:m`全体のうち $A$ が $\frac35$、その中で $B$ が $\frac12$。二つを掛けると共通部分の割合です。`,formulas:[],motion:{source:m`\overbrace{\color{#176c82}{\frac35}}^{P(A)}\quad\overbrace{\color{#936114}{\frac12}}^{P_A(B)}`,target:m`P(A\cap B)=\color{#176c82}{\frac35}\cdot\color{#936114}{\frac12}`,parts:[{tex:m`\color{#176c82}{\frac35}`,color:'#176c82'},{tex:m`\color{#936114}{\frac12}`,color:'#936114'}]}},
   {label:'積を求める',text:m`二つ目に掛けたのは、$A$ が起きたと分かったときの $B$ の確率です。`,formulas:[m`P(A\cap B)=\frac3{10}`]}
  ]},
- 'ma-independent-exclusive':{title:'共通部分と、確率の変化を分けて調べる',goal:'排反と独立を別々に判断します。',check:'公平なさいころを一回投げます。',steps:[
-  {label:'共通部分を見る',text:'偶数と奇数に共通する目はありません。したがって二つの事象は排反です。',formulas:[m`P(A\cap B)=0`],diagram:picture('exclusive',0)},
+ 'ma-independent-exclusive':{title:'排反と独立の違い',goal:'排反と独立を別々に判断します。',check:'',steps:[
+  {label:'共通部分を見る',text:'公平なさいころを一回投げます。偶数と奇数に共通する目はないので、二つの事象は排反です。',formulas:[m`P(A\cap B)=0`],diagram:picture('exclusive',0)},
   {label:'確率の積と比べる',text:'偶数と分かれば奇数の確率は0になります。もとの確率と異なるので独立ではありません。',formulas:[m`P(A)P(B)=\frac12\times\frac12=\frac14`,m`P(A\cap B)\ne P(A)P(B)`]},
   {label:'共通部分があっても独立',text:'今度は偶数と3の倍数。共通する6の確率と、二つの確率の積が一致します。',formulas:[m`P(A\cap B)=\frac16=\frac12\times\frac13`],diagram:picture('exclusive',2)},
-  {label:'条件を区別する',text:m`排反なら共通部分の確率は $0$。両方の確率が正なら積は正なので、独立にはなりません。片方が $0$ なら積も $0$ です。`,formulas:[m`P(A),P(B)>0\ \Longrightarrow\ P(A)P(B)>0`]}
+  {label:'条件を区別する',text:m`排反なら共通部分の確率は $0$。両方の確率が正なら、積と一致せず独立ではありません。一方の確率が $0$ なら積も $0$ で、独立です。`,formulas:[m`P(A),P(B)>0\Rightarrow{P(A)P(B)>0}`]}
  ]},
  'ma-posterior-probability':{title:'二つの箱に入った玉',goal:'引いた玉の色から、どちらの箱を選んだかを考えます。',check:'',steps:[
   {label:'箱と玉',text:m`友だちが箱 $A$ を $\frac13$、箱 $B$ を $\frac23$ の確率で選びます。その箱から、どの玉も同じ確率で一つ引きます。`,formulas:[],diagram:picture('posterior',0),

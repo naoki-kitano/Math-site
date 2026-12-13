@@ -64,7 +64,7 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('鈍角の射影を読む',m`鈍角では $b\cos A<0$ となり、$C$ は $A$ の左にあります。横の差 $c-b\cos A$ が長くなることも同じ式で表せます。`,[m`a^2=b^2+c^2-2bc\cos A`], 'cosine',3),
  ]},
  'm1-cosine-law-angle':{title:'向かいの辺とはさむ二辺',goal:'三辺から角の余弦を求めます。',check:m`三角形の三辺は正で、三角不等式を満たします。内角 $0^\circ<A<180^\circ$。`,steps:[
- s('角と三辺を対応させる',m`$a=BC=4,b=CA=3,c=AB=3$ のとき $A$ を調べます。$A$ の向かいが $a$、$A$ をはさむ二辺が $b,c$ です。`,[m`a^2=b^2+c^2-2bc\cos A`], 'cosangle',0),
+ s('角と三辺を対応させる',m`$A$ の向かいは $a=BC=4$。$A$ をはさむ二辺は $b=CA=3$、$c=AB=3$ です。三辺から $\cos A$ を求めます。`,[m`a^2=b^2+c^2-2bc\cos A`], 'cosangle',0),
  s('余弦を取り出す',m`向かいの辺の二乗を引き、はさむ二辺の積の $2$ 倍で割ります。`,[m`\cos A=\frac{b^2+c^2-a^2}{2bc}`,m`\cos A=\frac{9+9-16}{18}=\frac19`], 'cosangle',1),
  s('符号から角を判断する',m`内角の範囲では、余弦が正なら鋭角、$0$ なら直角、負なら鈍角です。この $A$ は鋭角です。`,[m`0^\circ<A<90^\circ`], 'cosangle',2),
  ]},

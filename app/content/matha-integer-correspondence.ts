@@ -85,7 +85,7 @@ export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
   title:'個数に合う整数を選ぶ',goal:'非負と正の条件を区別します。',check:'',
   steps:[
    step('整数になる条件を使う',m`$2x+3y=12$ を満たす個数 $x,y$ を求めます。$3y=12-2x$ は偶数なので $y=2t$ と置けます。`,[m`x=6-3t,\quad y=2t\quad(t\in\mathbb Z)`]),
-   step('0も認める場合',m`$x=6-3t\geqq0$ から $t\leqq2$、$y=2t\geqq0$ から $t\geqq0$。両方を満たす整数だけを残します。`,[],'nonnegative',0),
+   step('0も認める場合',m`$x=6-3t\geqq0$ から $t\leqq2$、$y=2t\geqq0$ から $t\geqq0$。両方を満たす整数 $t$ を表にします。`,[],'nonnegative',0),
    step('両方正の場合',m`両方とも一個以上なら $x,y>0$。$0<t<2$ を満たす整数は $t=1$ だけです。`,[],'nonnegative',1)
   ]
  },
