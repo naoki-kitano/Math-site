@@ -18,10 +18,10 @@ export const math1LogicCorrespondence:Record<string,FormulaLesson>={
   step('counterexample',0,'仮定は真、結論は偽',m`「$x^2=4$ ならば $x=2$」を調べます。$x=-2$ は仮定を満たし、結論を満たしません。この一例で命題は偽と分かります。`),
   step('counterexample',1,'仮定に入っているか',m`同じ命題で $x=0$ を調べると、仮定を満たしません。結論が偽でも、反例にはなりません。`),
  ]},
- 'm1-condition-inclusion':{title:'条件の範囲と、命題の向き',goal:'条件を満たす集合の包含から含意を読みます。',check:m`$x$ は実数です。`,steps:[
-  step('inclusion',0,'出発する範囲が全部入る',m`$p:x>3$、$q:x>1$ とします。$p$ を満たす集合 $P$ は、$q$ を満たす集合 $Q$ にすべて含まれます。`),
+ 'm1-condition-inclusion':{title:'条件の範囲と、命題の向き',goal:'条件を満たす集合の包含から含意を読みます。',check:'',steps:[
+  step('inclusion',0,'出発する範囲が全部入る',m`実数 $x$ について $p:x>3$、$q:x>1$ とします。$p$ を満たす集合 $P$ は、$q$ を満たす集合 $Q$ に含まれます。`),
   step('inclusion',1,'包含を命題として読む',m`$P$ のどの要素も $Q$ に入るので、「$p$ ならば $q$」は真です。`),
-  step('inclusion',2,'逆向きは一点で確かめる',m`$x=2$ は $Q$ に入りますが、$P$ には入りません。したがって逆向きの「$q$ ならば $p$」は偽です。`),
+  step('inclusion',2,'逆向きは一点で確かめる',m`$x=2$ は $Q$ に入り、$P$ に入りません。反例があるので逆は偽です。`),
  ]},
  'm1-necessary-sufficient':{title:'二つの向きから条件の名前へ',goal:'条件の名前を、保証できる向きに対応させます。',check:m`$x$ は実数です。`,steps:[
   step('necessary',0,'この条件があれば十分',m`$p:x=2$、$q:x^2=4$ とします。$x=2$ と分かれば二乗は $4$。$p$ は $q$ を保証する十分条件です。`),
@@ -47,10 +47,10 @@ export const math1LogicCorrespondence:Record<string,FormulaLesson>={
   step('direct',2,'連続する関係を表す',m`次は連続する三整数の和です。最小を整数 $n$ とすれば、残りは $n+1,n+2$ と表せます。`),
   step('direct',3,'三の倍数の定義へ戻す',m`和は $3(n+1)$。$n+1$ は整数なので、和は三の倍数です。`),
  ]},
- 'm1-proof-contrapositive':{title:'対偶で、計算できる仮定へ',goal:'結論全体の否定から仮定の否定へつなぎます。',check:m`$a,b$ は実数です。`,steps:[
-  step('contra-proof',0,'結論全体を否定する',m`「$a+b>0$ ならば $a>0$ または $b>0$」を証明します。結論の否定は「$a\le0$ かつ $b\le0$」です。`),
+ 'm1-proof-contrapositive':{title:'対偶なら不等式を足せる',goal:'結論全体の否定から仮定の否定へつなぎます。',check:'',steps:[
+  step('contra-proof',0,'結論全体を否定する',m`実数 $a,b$ で下の命題を証明します。「どちらかが正」の否定は「どちらも $0$ 以下」です。`),
   step('contra-proof',1,'二つの不等式を足す',m`$a\le0$ と $b\le0$ を仮定すると、和は $a+b\le0$。元の仮定の否定が得られます。`),
-  step('contra-proof',2,'元の命題へ戻る',m`元の命題も対偶も、反例には $a+b>0$ と $a\le0$、$b\le0$ が同時に必要です。`),
+  step('contra-proof',2,'元の命題へ戻る',m`元の命題と対偶は反例が共通です。両方とも $0$ 以下で和が正になる組はありません。`),
  ]},
  'm1-proof-contradiction':{title:'どの二つが矛盾するか',goal:'保つ仮定と否定する結論を区別します。',check:m`$a,b$ は実数です。`,steps:[
   step('contradiction',0,'元の仮定を保つ',m`「$a+b>0$ ならば、少なくとも一方は正」を証明します。元の仮定 $a+b>0$ はそのまま保ちます。`),

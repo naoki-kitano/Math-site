@@ -82,22 +82,22 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
  'm3-parametric-derivative':{
   title:'縦と横の変化率を比べる',
   goal:'二つの変化率を、傾きの分子と分母へ対応させます。',
-  check:m`両関数は微分可能で、横の変化率は近くで連続かつ注目点で $0$ でないとします。この例は $t>0$ です。`,
+  check:'',
   steps:[
-   {label:'傾きの公式',text:m`$x=t^2$、$y=t^3$（$t>0$）。傾きは、縦の変化率を横の変化率で割って求めます。`,formulas:[m`\dfrac{dy}{dx}=\dfrac{{\color{#176c82}{\dfrac{dy}{dt}}}}{{\color{#936114}{\dfrac{dx}{dt}}}}`]},
-   {label:'分子は縦の変化率',text:m`$y=t^3$ を $t$ で微分します。その結果を、分子の $\dfrac{dy}{dt}$ に入れます。`,formulas:[],motion:{
+   {label:'傾きの公式',condition:m`両関数は微分可能とします。$x'(t)$ は注目点の近くで連続で、注目点で $0$ でないとします。`,text:m`$x=t^2$、$y=t^3$（$t>0$）。接線の傾きは、縦の変化率を横の変化率で割って求めます。`,formulas:[m`\dfrac{dy}{dx}=\dfrac{{\color{#176c82}{\dfrac{dy}{dt}}}}{{\color{#936114}{\dfrac{dx}{dt}}}}`]},
+   {label:'分子は縦の変化率',text:m`$y=t^3$ を $t$ で微分し、縦の変化率を分子に入れます。`,formulas:[],motion:{
     source:m`\dfrac{dy}{dt}={\color{#176c82}{3t^2}}`,
     template:m`\dfrac{dy}{dx}=\dfrac{{\color{#176c82}{\dfrac{dy}{dt}}}}{\dfrac{dx}{dt}}`,
     target:m`\dfrac{dy}{dx}=\dfrac{{\color{#176c82}{3t^2}}}{\dfrac{dx}{dt}}`,
     parts:[{tex:m`\color{#176c82}{3t^2}`,color:'#176c82'}]
    }},
-   {label:'分母は横の変化率',text:m`$x=t^2$ を $t$ で微分します。分母の $\dfrac{dx}{dt}$ に入れ、$2t\ne0$ を確かめます。`,formulas:[],motion:{
+   {label:'分母は横の変化率',text:m`$x=t^2$ を $t$ で微分し、横の変化率を分母に入れます。$t>0$ なので $2t\ne0$ です。`,formulas:[],motion:{
     source:m`\dfrac{dx}{dt}={\color{#936114}{2t}}`,
     template:m`\dfrac{dy}{dx}=\dfrac{3t^2}{{\color{#936114}{\dfrac{dx}{dt}}}}`,
     target:m`\dfrac{dy}{dx}=\dfrac{3t^2}{{\color{#936114}{2t}}}`,
     parts:[{tex:m`\color{#936114}{2t}`,color:'#936114',targetEdge:'right'}]
    }},
-   {label:'比を整理する',text:m`$t>0$ なので、分子と分母の共通因子 $t$ で割れます。`,formulas:[m`\dfrac{dy}{dx}=\dfrac{3t^2}{2t}=\dfrac{3t}{2}`]}
+   {label:'比を整理する',text:m`$t>0$ なので、分子と分母を $t$ で割れます。`,formulas:[m`\dfrac{dy}{dx}=\dfrac{3t^2}{2t}=\dfrac{3t}{2}`]}
   ]
  },
  'm3-tangent-at-point':{

@@ -30,11 +30,11 @@ export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-quotient-remainder':{
-  title:'余りは、下側の倍数からの距離',goal:'負の数も同じ余りの範囲で表します。',check:m`割る数 $b$ は正の整数、$a=bq+r$、$0\leqq r<b$ です。`,
+  title:'小さい方の倍数から測る',goal:'負の数も同じ余りの範囲で表します。',check:m`割る数 $b$ は正の整数、$a=bq+r$、$0\leqq r<b$ です。`,
   steps:[
-   step('元の数を倍数で挟む',m`$-7$ を $3$ の隣り合う倍数で挟みます。`,[],'negative-remainder',0),
-   step('下側の倍数から測る',m`下側の倍数 $-9$ から $-7$ まで右へ $2$ 進むので、余りは $2$ です。`,[],'negative-remainder',1),
-   step('商と余りを対応させる',m`下側の倍数は $3\times(-3)$。したがって商は $-3$、余りは $2$ です。`,[m`-7=3\times\underbrace{(-3)}_{\text{商}}+\underbrace{2}_{\text{余り}}`,m`0\leqq2<3`])
+   step('元の数を倍数で挟む',m`$-7$ を挟む $3$ の倍数は $-9$ と $-6$。余りが負にならないのは、どちらから測ったときでしょう。`,[],'negative-remainder',0),
+   step('下側の倍数から測る',m`$-9$ から $-7$ へは右に $2$。$0\leqq2<3$ なので、余りは $2$ です。`,[],'negative-remainder',1),
+   step('商と余りを対応させる',m`下側の倍数は $3\times(-3)$。したがって商は $-3$、余りは $2$ です。`,[m`-7=3\times\underbrace{(-3)}_{\text{商}}+\underbrace{\vphantom{(}2}_{\text{余り}}`,m`0\leqq2<3`])
   ]
  },
  'ma-parity-proofs':{

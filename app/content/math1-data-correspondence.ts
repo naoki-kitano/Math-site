@@ -15,13 +15,13 @@ export const math1DataCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'm1-boxplot':{
-  title:'上下の組の中央を、箱の位置へ',goal:'四分位数から箱ひげ図を作ります。',check:'奇数個では全体の中央値を除いて上下に分けます。ひげは最小値・最大値までです。',
+  title:'四分位数から箱ひげ図へ',goal:'四分位数から箱ひげ図を作ります。',check:'',
   steps:[
    {label:'小さい順',text:m`記録 $8$、$1$、$5$、$2$、$7$、$4$、$9$ を小さい順に並べます。`,formulas:[],diagram:{kind:'m1-data-quartiles',stage:0}},
-   {label:'全体の中央',text:m`$7$ 個の中央は第 $4$ 番目。その値 $5$ が第二四分位数 $Q_2$ です。`,formulas:[],diagram:{kind:'m1-data-quartiles',stage:1}},
+   {label:'全体の中央',text:m`第 $4$ 番目の $5$ が中央値 $Q_2$ です。データが奇数個なので、中央値を除いて上下に分けます。`,formulas:[],diagram:{kind:'m1-data-quartiles',stage:1}},
    {label:'下半分の中央',text:m`第一四分位数 $Q_1$ は下半分の中央値です。下の三つの中央は $2$。`,formulas:[],diagram:{kind:'m1-data-quartiles',stage:2}},
    {label:'上半分の中央',text:m`第三四分位数 $Q_3$ は上半分の中央値です。上の三つの中央は $8$。`,formulas:[],diagram:{kind:'m1-data-quartiles',stage:3}},
-   {label:'数直線の位置にする',text:m`$Q_1=2$ から $Q_3=8$ が箱、$Q_2=5$ が箱の中の線。最小値 $1$ と最大値 $9$ までひげを伸ばします。`,formulas:[],diagram:{kind:'m1-data-quartiles',stage:4}}
+   {label:'数直線の位置にする',text:m`$Q_1=2$ から $Q_3=8$ までが箱、$Q_2=5$ が中の線です。ひげは最小値 $1$ と最大値 $9$ まで伸ばします。`,formulas:[],diagram:{kind:'m1-data-quartiles',stage:4}}
   ]
  },
  'm1-data-variance':{

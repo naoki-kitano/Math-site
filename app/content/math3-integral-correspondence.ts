@@ -95,11 +95,11 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
  'm3-graph-length':{
   title:'縦横の変化から長さへ',
   goal:'線分の長さを、傾きと横幅で表します。',
-  check:m`$f$ は区間で連続微分可能とします。$\Delta x>0$、$\Delta s$ は二点を結ぶ線分の長さです。`,
+  check:'',
   steps:[
-   {label:'三平方で一片を求める',text:m`$y=x^2$ 上の二点を結びます。線分は、横 $\Delta x$、縦 $\Delta y$ の直角三角形の斜辺です。`,diagram:{kind:'arc-length',stage:0},formulas:[m`\Delta s=\sqrt{({\color{#176c82}{\Delta x}})^2+({\color{#936114}{\Delta y}})^2}`]},
+   {label:'三平方で一片を求める',text:m`$y=x^2$（$0\le x\le1$）の二点を結ぶ線分の長さを $\Delta s$ とします。横幅と高さの差から、三平方の定理で求めます。`,diagram:{kind:'arc-length',stage:0},formulas:[m`\Delta s=\sqrt{({\color{#176c82}{\Delta x}})^2+({\color{#936114}{\Delta y}})^2}`]},
    {label:'横幅を取り出す',text:m`横幅 $\Delta x>0$ をくくると、根号の中に線分の傾きが現れます。`,diagram:{kind:'arc-length',stage:1},formulas:[m`\Delta s={\color{#176c82}{\Delta x}}\sqrt{1+\left(\dfrac{{\color{#936114}{\Delta y}}}{{\color{#176c82}{\Delta x}}}\right)^2}`]},
-   {label:'線分の和の極限を取る',text:m`分割を細かくすると、線分の傾きは $f'(x)$ に近づきます。折れ線の長さの極限が弧長です。`,diagram:{kind:'arc-length',stage:2},formulas:[m`L=\int_0^1\sqrt{1+[f'(x)]^2}\,dx`]},
+   {label:'線分の和の極限を取る',text:m`$f$ は $[0,1]$ で連続微分可能とします。分割を細かくすると線分の傾きは $f'(x)$ に近づき、折れ線の長さは弧長に近づきます。`,diagram:{kind:'arc-length',stage:2},formulas:[m`L=\int_0^1\sqrt{1+[f'(x)]^2}\,dx`]},
    {label:'傾きを公式に入れる',text:m`長さの式に入るのは縦の変化率 $f'(x)$。$f(x)=x^2$ を微分した $2x$ を入れます。`,formulas:[],motion:{
     source:m`f'(x)={\color{#176c82}{2x}}`,
     template:m`L=\int_0^1\sqrt{1+({\color{#176c82}{f'(x)}})^2}\,dx`,

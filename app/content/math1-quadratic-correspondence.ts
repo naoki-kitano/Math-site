@@ -7,10 +7,10 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
   {label:'出力',text:m`負号も含めて二乗し、掛け算から計算します。`,formulas:[m`f(-1)=1+2+3=6`]},
   {label:'出力同士',text:m`$f(1)+f(2)$ は、二つの出力の和です。今の関数では $f(1)=2$、$f(2)=3$。`,formulas:[m`\underbrace{f(1)}_{2}+\underbrace{f(2)}_{3}=5`]}
  ]},
- 'm1-domain-range':{title:'入力の端と出力の端',goal:'',check:m`ここでは $y=-x+2$、定義域は $0\le x<3$ です。`,steps:[
-  {label:'含む端',text:m`定義域は使える入力の集合です。$x=0$ は含むので、対応する出力 $y=2$ も含みます。`,formulas:[m`x=0\ \longmapsto\ y=2`],diagram:{kind:'m1-quadratic-domain',stage:0,animated:false}},
-  {label:'含まない端',text:m`$x=3$ は除いた境界です。近づける出力 $-1$ も除きます。`,formulas:[m`x\to3\ \longmapsto\ y\to-1`],diagram:{kind:'m1-quadratic-domain',stage:1,animated:false}},
-  {label:'値域',text:m`この一次関数は減少し、両端の間の値をすべてとります。値域を小さい順に書きます。`,formulas:[m`-1<y\le2`],diagram:{kind:'m1-quadratic-domain',stage:2,animated:false}}
+ 'm1-domain-range':{title:'入力の端と出力の端',goal:'',check:'',steps:[
+  {label:'含む端',text:m`$y=-x+2$ で、入力の範囲（定義域）は $0\le x<3$。$x=0$ を含むので $y=2$ をとります。`,formulas:[m`x=0\ \longmapsto\ y=2`],diagram:{kind:'m1-quadratic-domain',stage:0,animated:false}},
+  {label:'含まない端',text:m`$y=-1$ になるのは $x=3$ のときだけ。$x<3$ なので、この値はとりません。`,formulas:[m`x\to3\ \longmapsto\ y\to-1`],diagram:{kind:'m1-quadratic-domain',stage:1,animated:false}},
+  {label:'値域',text:m`$y$ は $2$ から $-1$ に向かって切れ目なく減ります。出力の範囲が値域です。`,formulas:[m`-1<y\le2`],diagram:{kind:'m1-quadratic-domain',stage:2,animated:false}}
  ]},
  'm1-completing-square':{title:'平方の中間項と、増える数',goal:'',check:'',steps:[
   {label:'二辺に分ける',text:m`$x^2+6x+2$ のうち、$x^2+6x$ を面積で見ます（$x>0$）。$6x$ を $3x$ ずつ二辺に置くと、角に $3\times3$ の正方形が空きます。`,formulas:[],diagram:{kind:'m1-quadratic-square-area',stage:0,animated:true}},
@@ -54,10 +54,10 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
   {label:'ゼロ以下の入力',text:m`次に $(x-1)^2\le0$。平方は $0$ 以上なので、両立するのは $0$ のときだけです。`,formulas:[m`(x-1)^2=0\quad\Longrightarrow\quad x=1`],diagram:{kind:'m1-quadratic-boundaries',stage:1,animated:false}},
   {label:'負にならない式',text:m`$(x-1)^2+2<0$ なら、左辺は常に $2$ 以上。負にはならず、解はありません。`,formulas:[m`(x-1)^2+2\ge2>0`],diagram:{kind:'m1-quadratic-boundaries',stage:2,animated:false}}
  ]},
- 'm1-graph-intersections':{title:'二つの式が同じ高さになるとき',goal:'',check:'',steps:[
+ 'm1-graph-intersections':{title:'高さをそろえて交点を探す',goal:'',check:'',steps:[
   {label:'高さを等しくする',text:m`$y=2x^2-2$ と $y=x^2+x$ の共有点を求めます。同じ横座標で高さも等しくなる条件を書きます。`,formulas:[m`{\color{#176c82}{2x^2-2}}={\color{#936114}{x^2+x}}`],diagram:{kind:'m1-quadratic-intersections',stage:0,animated:false}},
-  {label:'横座標を解く',text:m`両辺から $x^2+x$ を引き、ゼロの積へ直します。`,formulas:[m`x^2-x-2=0`,m`(x+1)(x-2)=0\quad\Longrightarrow\quad x=-1,2`],diagram:{kind:'m1-quadratic-intersections',stage:1,animated:false}},
-  {label:'高さへ戻す',text:m`元の式 $y=x^2+x$ へ戻すと、$x=-1$ では $y=0$、$x=2$ では $y=6$。どちらも二つの曲線上の点です。`,formulas:[m`(-1,0),\quad(2,6)`],diagram:{kind:'m1-quadratic-intersections',stage:2,animated:false}}
+  {label:'横座標を解く',text:m`両辺から $x^2+x$ を引き、左辺を因数分解します。積が $0$ ならどちらかの因数が $0$ です。`,formulas:[m`x^2-x-2=0`,m`(x+1)(x-2)=0\quad\Longrightarrow\quad x=-1,2`],diagram:{kind:'m1-quadratic-intersections',stage:1,animated:false}},
+  {label:'高さへ戻す',text:m`$x=-1,2$ を $y=x^2+x$ に戻して、各交点の高さを求めます。`,formulas:[m`(-1,0),\quad(2,6)`],diagram:{kind:'m1-quadratic-intersections',stage:2,animated:false}}
  ]},
  'm1-quadratic-model':{title:'辺の長さを面積の式へ',goal:'',check:m`長方形の二辺は正。長さは $\mathrm{cm}$、面積は $\mathrm{cm}^2$ です。`,steps:[
   {label:'周から辺へ',text:m`周が $12\,\mathrm{cm}$ の長方形です。一辺を $x$、他方を $y$ とすると、同じ長さの辺が二本ずつあります。`,formulas:[m`2x+2y=12\quad\Longrightarrow\quad y=6-x`],diagram:{kind:'m1-quadratic-rectangle',stage:0,animated:false}},

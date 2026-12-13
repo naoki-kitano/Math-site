@@ -30,7 +30,7 @@ export default function Math3RiemannStructure({stage,reduce}:{stage:number;reduc
    })}
    <path d="M25 230H291 M40 242V32" fill="none" stroke="#8195a9"/>
    <path d={path} fill="none" stroke="#0b1f3a" strokeWidth="2.5"/>
-   <Label x={22} y={250} tex="0" width={30}/><Label x={275} y={250} tex="1" width={30}/><Label x={304} y={246} tex="x" width={28}/><Label x={23} y={26} tex="y" width={28}/><Label x={229} y={27} tex="y=x^2" width={110}/>
+   <Label x={22} y={250} tex="0" width={30}/><Label x={275} y={250} tex="1" width={30}/><Label x={304} y={246} tex="x" width={28}/><Label x={52} y={19} tex="y" width={28}/><path d="M36 50h8" stroke="#8195a9"/><Label x={20} y={50} tex="1" width={28}/><Label x={229} y={27} tex="y=x^2" width={110}/>
    {stage<3&&<>
     <path d={`M${X((k-1)/count)} 237V267H${X(k/count)}V237`} fill="none" stroke={ochre} strokeWidth="2"/>
     <Label x={(X(k/count)+X((k-1)/count))/2} y={286} tex={m`\color{#936114}{\Delta x}`} width={70}/>

@@ -38,10 +38,10 @@ export const math3SequenceCorrespondence:Record<string,FormulaLesson>={
  'm3-recurrence-limit':{
   title:'候補との差は等比数列',
   goal:'固定値の式を引く理由と、実際に収束する根拠を分けます。',
-  check:m`$n$ は正の整数。$a_1=0$、$a_{n+1}=\dfrac{a_n+2}{2}$ の場合を考えます。`,
+  check:m`$a_1=0$、$a_{n+1}=\dfrac{a_n+2}{2}$（$n$ は正の整数）。`,
   steps:[
    {label:'変わらない値を求める',text:m`収束するなら、その極限 $L$ は漸化式に入れても変わりません。この方程式から得る値は、極限の候補です。`,formulas:[m`L=\dfrac{L+2}{2}`,m`L=2`]},
-   {label:'同じ定数項を引く',text:m`元の式と、候補 $2$ が満たす式を引きます。同じ位置にある定数項 $1$ が消え、$2$ との差だけの関係になります。`,formulas:[],diagram:{kind:'sequence-recurrence-cancellation',stage:0}},
+   {label:'同じ定数項を引く',text:m`$2$ の満たす式を漸化式から引くと、共通の定数項 $1$ が消えます。`,formulas:[],diagram:{kind:'sequence-recurrence-cancellation',stage:0}},
    {label:'差の一般項を求める',text:m`$2$ との差は、一つ進むたびに半分になります。最初の差は $a_1-2=-2$ なので、等比数列の一般項を使えます。`,formulas:[m`a_n-2=-2\left(\dfrac12\right)^{n-1}`]},
    {label:'収束を証明する',text:m`$\left(\dfrac12\right)^{n-1}\to0$ なので、$2$ との差は $0$ に近づきます。ここから、実際に $a_n\to2$ と分かります。`,formulas:[m`a_n=2-2\left(\dfrac12\right)^{n-1}`,m`\lim_{n\to\infty}a_n=2`]}
   ]

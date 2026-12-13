@@ -24,14 +24,14 @@ export const math3GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'm3-washer-volume':{
-  title:'軸からの距離を、二つの半径へ',
+  title:'軸から測る二つの半径',
   goal:'外側の円と穴の円の面積を、別々に求めます。',
-  check:m`外半径 $R$、内半径 $r$ は $R\ge r\ge0$。回転軸に垂直な断面を考えます。`,
+  check:'',
   steps:[
-   {label:'回転軸を確かめる',text:m`$0\le x\le1$、$1\le y\le2$ の領域を、直線 $y=-1$ のまわりに回します。`,formulas:[],diagram:{kind:'washer',stage:0}},
-   {label:'軸から測る',text:m`軸から遠い境界までが外半径 $R$、近い境界までが内半径 $r$ です。`,formulas:[m`R=2-(-1)={\color{#176c82}{3}}`,m`r=1-(-1)={\color{#936114}{2}}`],diagram:{kind:'washer',stage:1}},
-   {label:'二つの円に対応させる',text:'内側には穴が残ります。外の円から穴の円の面積を引きます。',formulas:[m`A=\pi{\color{#176c82}{R^2}}-\pi{\color{#936114}{r^2}}`],diagram:{kind:'washer',stage:2}},
-   {label:'断面積を積分する',text:m`断面積はどこでも同じ。これを $x=0$ から $1$ まで積分します。`,formulas:[m`A=\pi\cdot{\color{#176c82}{3^2}}-\pi\cdot{\color{#936114}{2^2}}=5\pi`,m`V=\int_0^1 5\pi\,dx=5\pi`],diagram:{kind:'washer',stage:3}}
+   {label:'回転軸を確かめる',text:m`$0\le x\le1$、$1\le y\le2$ の長方形を直線 $y=-1$ のまわりに回し、軸に垂直に切ります。`,formulas:[],diagram:{kind:'washer',stage:0}},
+   {label:'軸から測る',text:m`軸から遠い辺までが外半径 $R$、近い辺までが内半径 $r$ です。`,formulas:[m`R=2-(-1)={\color{#176c82}{3}}`,m`r=1-(-1)={\color{#936114}{2}}`],diagram:{kind:'washer',stage:1}},
+   {label:'二つの円に対応させる',text:m`$R\ge r\ge0$。外の円から、穴の円の面積を引きます。`,formulas:[m`A=\pi{\color{#176c82}{R^2}}-\pi{\color{#936114}{r^2}}`],diagram:{kind:'washer',stage:2}},
+   {label:'断面積を積分する',text:m`断面積はどこでも同じなので、$x=0$ から $1$ まで積分します。`,formulas:[m`A=\pi\cdot{\color{#176c82}{3^2}}-\pi\cdot{\color{#936114}{2^2}}=5\pi`,m`V=\int_0^1 5\pi\,dx=5\pi`],diagram:{kind:'washer',stage:3}}
   ]
  }
 };

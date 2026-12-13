@@ -15,10 +15,10 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('向かいと隣',m`正接は、向かいの辺を斜辺でない隣の辺で割った比です。`,[m`\tan A=\frac{\color{#176c82}{BC}}{\color{#936114}{AC}}=\frac34`], 'ratios',2),
  s('同じ倍率なら同じ比',m`三辺をすべて $2$ 倍すると角は同じ。分子と分母の倍率が約分されます。`,[m`\frac{2\cdot3}{2\cdot5}=\frac35`], 'similarity',0),
  ]},
- 'm1-special-angles':{title:'正三角形から比を作る',goal:'30度と60度の三角比を作ります。',check:'角は度数法です。',steps:[
+ 'm1-special-angles':{title:'正三角形から比を作る',goal:'30度と60度の三角比を作ります。',check:'',steps:[
  s('正三角形を半分にする',m`一辺 $2$ の正三角形 $ABC$ で、$A$ から $BC$ の中点 $H$ に線を引きます。二つの三角形は合同なので、$AH\perp BC$、$\angle BAH=30^\circ$ です。`,[m`BH=1`], 'special',0),
  s('残る辺を求める',m`直角三角形 $ABH$ の斜辺は $AB=2$。三平方の定理から高さが決まります。`,[m`AH^2=2^2-1^2=3`,m`AH=\sqrt3`], 'special',1),
- s('30 度から二辺を選ぶ',m`直角三角形 $ABH$ で $\angle BAH=30^\circ$。この角の向かいは $BH$、隣は $AH$ です。`,[m`\sin30^\circ=\frac12`,m`\cos30^\circ=\frac{\sqrt3}{2}`,m`\tan30^\circ=\frac1{\sqrt3}`], 'special',2),
+ s('30 度から二辺を選ぶ',m`$\angle BAH=30^\circ$ の向かいは $BH$、隣は $AH$ です。`,[m`\sin30^\circ=\frac12`,m`\cos30^\circ=\frac{\sqrt3}{2}`,m`\tan30^\circ=\frac1{\sqrt3}`], 'special',2),
  s('60 度から見直す',m`今度は $\angle ABH=60^\circ$ に着目すると、向かいと隣が入れ替わります。斜辺は $AB=2$ のままです。`,[m`\sin60^\circ=\frac{\sqrt3}{2}`,m`\cos60^\circ=\frac12`,m`\tan60^\circ=\sqrt3`], 'special',3),
  ]},
  'm1-trig-sides-angles':{title:'未知の辺を比の中に置く',goal:'正弦の定義から未知の斜辺を求めます。',check:m`直角三角形の長さ $x$ は正です。`,steps:[
@@ -44,18 +44,18 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('余弦なら横座標',m`今度は $\cos\theta=-\frac12$。縦の直線 $x=-\frac12$ と上半円との交点は一つです。`,[m`\theta=120^\circ`], 'equal',2),
  s('端の高さも確かめる',m`$y=1$ では上端の一点。$y=0$ では左右の端点が対応します。`,[m`\sin\theta=1\ \Rightarrow\ \theta=90^\circ`,m`\sin\theta=0\ \Rightarrow\ \theta=0^\circ,180^\circ`], 'equal',3),
  ]},
- 'm1-sine-law':{title:'同じ高さを二つの角で表す',goal:'正弦定理を高さから導きます。',check:m`三角形 $ABC$ で $a=BC,b=CA,c=AB$。内角は $0^\circ<A,B,C<180^\circ$。図は鋭角の場合です。`,steps:[
- s('高さを共通にする',m`$C$ から $AB$ に垂線 $CH=h$ を下ろします。同じ高さ $h$ が二つの直角三角形に含まれます。`,[], 'sine',0),
+ 'm1-sine-law':{title:'同じ高さを二つの角で表す',goal:'正弦定理を高さから導きます。',check:'',steps:[
+ s('高さを共通にする',m`鋭角三角形 $ABC$ で $a=BC$、$b=CA$、$c=AB$ とします。垂線 $CH$ の長さ $h$ を二通りに表します。`,[], 'sine',0),
  s('左の三角形から',m`$\triangle ACH$ の斜辺は $b$、$A$ の向かいは $h$ です。`,[m`\sin A=\frac{\color{#176c82}{h}}b`,m`\color{#176c82}{h}=b\sin A`], 'sine',1),
  s('右の三角形から',m`$\triangle BCH$ でも高さは同じ $h$。斜辺は $a$ です。`,[m`\sin B=\frac{\color{#176c82}{h}}a`,m`\color{#176c82}{h}=a\sin B`], 'sine',2),
- s('共通の高さを結ぶ',m`二つの式は同じ高さを表すので等しくなります。正の $\sin A\sin B$ で割ると、辺とその対角が組になります。`,[m`b\sin A=a\sin B`,m`\frac a{\sin A}=\frac b{\sin B}`], 'sine',3),
- s('どの内角にも使う',m`他の辺でも同様です。鈍角で高さの足が辺の延長上に出ても、$\sin(180^\circ-A)=\sin A$ です。`,[m`\frac a{\sin A}=\frac b{\sin B}=\frac c{\sin C}`], 'sine',4),
+ s('共通の高さを結ぶ',m`高さが同じなので二式を結べます。内角の正弦は正なので $\sin A\sin B$ で割れます。`,[m`b\sin A=a\sin B`,m`\frac a{\sin A}=\frac b{\sin B}`], 'sine',3),
+ s('どの内角にも使う',m`他の辺でも同様です。鈍角なら $\sin(180^\circ-A)=\sin A$、直角なら $\sin90^\circ=1$ を使います。`,[m`\frac a{\sin A}=\frac b{\sin B}=\frac c{\sin C}`], 'sine',4),
  ]},
- 'm1-sine-circumcircle':{title:'共通の弦から直径へ',goal:'正弦定理の共通比を円の直径と結び付けます。',check:m`$R>0$ は三角形 $ABC$ の外接円の半径、$a=BC$ です。`,steps:[
- s('同じ弦を見る',m`外接円上の三角形 $ABC$ で $\angle BAC=A$。辺 $BC=a$ は円の弦です。`,[], 'circle',0),
- s('直径を引く',m`$B$ の正反対の点を $D$ とすると、$BD=2R$。直径に対する円周角なので $\angle BCD=90^\circ$ です。`,[], 'circle',1),
- s('同じ弦の角を結ぶ',m`図の $A,D$ は弦 $BC$ の同じ側にあるので、$\angle BDC=A$。直角三角形 $BCD$ で正弦を読むと、分母は直径です。`,[m`\sin A=\frac{\color{#176c82}{a}}{\color{#936114}{2R}}`,m`\frac a{\sin A}=2R`], 'circle',2),
- s('半径と直径を区別する',m`$a=6,A=30^\circ$ のとき、共通比は直径 $2R$ です。$A$ が鈍角なら二つの円周角は補角ですが、正弦は等しくなります。$A=90^\circ$ なら $BC$ 自体が直径です。`,[m`2R=\frac6{\sin30^\circ}=12`,m`R=6`], 'circle',3),
+ 'm1-sine-circumcircle':{title:'共通の弦から直径へ',goal:'正弦定理の共通比を円の直径と結び付けます。',check:'',steps:[
+ s('同じ弦を見る',m`三角形 $ABC$ の外接円の半径を $R$ とします。$\angle BAC=A$ が見込む弦は $BC=a$ です。`,[], 'circle',0),
+ s('直径を引く',m`図のように $B$ の正反対に $D$ をとると、$BD=2R$。直径に対する円周角なので $\angle BCD=90^\circ$ です。`,[], 'circle',1),
+ s('同じ弦の角を結ぶ',m`$A,D$ は弦 $BC$ の同じ側にあり、$\angle BDC=A$。この直角三角形の斜辺が直径です。`,[m`\sin A=\frac{\color{#176c82}{a}}{\color{#936114}{2R}}`,m`\frac a{\sin A}=2R`], 'circle',2),
+ s('半径と直径を区別する',m`$a=6$、$A=30^\circ$ ならどうでしょう。鈍角の場合も補角の正弦は同じです。$A=90^\circ$ なら $BC$ が直径です。`,[m`2R=\frac6{\sin30^\circ}=12`,m`R=6`], 'circle',3),
  ]},
  'm1-cosine-law-side':{title:'射影から第三の辺へ',goal:'余弦定理を直角三角形から導きます。',check:m`$a=BC,b=CA,c=AB$、$0^\circ<A<180^\circ$。$a,b,c>0$。`,steps:[
  s('底辺への射影を取る',m`$A$ を原点、$AB$ を横軸に置きます。$AC=b$ を横と縦に分けると、$C$ の座標が決まります。`,[m`C=(b\cos A,b\sin A)`,m`B=(c,0)`], 'cosine',0),
@@ -79,10 +79,10 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('高さの位置に入れる',m`底辺 $c$ はそのまま、同じ高さ $h$ を $b\sin A$ に置き換えます。`,[m`S=\frac12c(\color{#176c82}{b\sin A})`,m`S=\frac12bc\sin A`], 'area',2),
  s('鈍角では延長上の高さ',m`$A$ が鈍角なら $H$ は辺の延長上。$\sin(180^\circ-A)=\sin A$ なので、高さも面積も同じ式で表せます。`,[m`h=b\sin A`], 'area',3),
  ]},
- 'm1-space-triangles':{title:'共通の辺で二つの平面をつなぐ',goal:'直方体の対角線を二つの直角三角形から求めます。',check:m`$E,F,G,H$ は順に $A,B,C,D$ の真上。見取図は実際の角度や縮尺とは異なります。`,steps:[
- s('底面から調べる',m`$AB=3,BC=4,CG=12$ の直方体で対角線 $AG$ を求めます。まず底面の直角三角形 $ABC$ に着目します。`,[], 'space',0),
+ 'm1-space-triangles':{title:'共通の辺を別の断面で使う',goal:'直方体の対角線を二つの直角三角形から求めます。',check:'',steps:[
+ s('底面から調べる',m`$AB=3$、$BC=4$、$CG=12$ の直方体で対角線 $AG$ を求めます。$G$ の真下の点 $C$ と $A$ を結びます。`,[], 'space',0),
  s('底面の対角線を求める',m`底面が長方形なので $\angle ABC=90^\circ$。この三角形の斜辺が $AC$ です。`,[m`AC^2=3^2+4^2=25`,m`\color{#176c82}{AC}=5`], 'space',1),
- s('同じ辺を断面へ持ち込む',m`$CG$ は底面に垂直なので $AC\perp CG$。断面の直角三角形でも $AC=5$ を使います。`,[m`AG^2=\color{#176c82}{5}^2+12^2=169`,m`AG=13`], 'space',2),
- s('底面との角を読む',m`$AG$ の底面への正射影は $AC$。したがって底面となす角は $\angle GAC=\theta$ です。`,[m`\tan\theta=\frac{CG}{AC}=\frac{12}{5}`], 'space',3),
+ s('同じ辺を断面へ持ち込む',m`$CG$ は底面に垂直なので、$AC$ とも直角です。断面で $AC=5$ を使います。`,[m`AG^2=\color{#176c82}{5}^2+12^2=169`,m`AG=13`], 'space',2),
+ s('底面との角を読む',m`$G$ を底面に垂直に下ろすと $C$ に重なります。$AG$ と底面のなす角は、$AG$ と $AC$ のなす角 $\theta$ です。`,[m`\tan\theta=\frac{CG}{AC}=\frac{12}{5}`], 'space',3),
  ]},
 };

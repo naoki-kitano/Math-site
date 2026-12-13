@@ -296,6 +296,10 @@ test('formula correspondence keeps every stage typeset and retains its lesson co
     }else assert.match(html,/<math /,`${slug}: diagram must contain its mathematical labels`);
     assert.doesNotMatch(html,/math-error|katex-error/,slug);
    }
+   if(step.condition){
+    assert.equal(lesson.check,"",slug+" cannot replace a shared condition");
+    assert.doesNotMatch(renderToStaticMarkup(React.createElement(MathText,{text:step.condition})),/math-error|katex-error/,slug);
+   }
    assert.doesNotMatch(renderToStaticMarkup(React.createElement(MathText,{text:step.text})),/math-error|katex-error/,slug);
    const motion=step.motion;
    const motionFormulas=motion?[motion.source,motion.sourceBelow,motion.template,motion.target,...motion.parts.map(p=>p.tex)].filter(tex=>tex!==undefined):[];

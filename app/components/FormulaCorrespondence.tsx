@@ -18,6 +18,8 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
  const data=formulaCorrespondence[slug];
  if(!data)return null;
  const current=data.steps[stage];
+ // Conditions for a particular formula belong beside that formula.
+ const condition=current.condition??data.check;
  const figure=current.diagram;
  const moving=slug==="logarithm-base-change"||!!current.motion||
    (figure&&(figure.animated??!/^m[12]-/.test(figure.kind)));
@@ -31,7 +33,7 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
    {slug==="logarithm-base-change"?<BaseChangeDiagram stage={stage} reduce={reduce}/>:current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
    {current.question&&<p><MathText text={current.question}/></p>}
   </div>
-  {data.check&&<p className="start-check"><MathText text={data.check}/></p>}
+  {condition&&<p className="start-check"><MathText text={condition}/></p>}
   </div>
   <LearningStepControls className="formula-correspondence-controls" onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage<data.steps.length-1?()=>go(stage+1):onContinue}/>
   {!system&&moving&&<label className="formula-reduced"><input type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)}/>動きを減らす</label>}

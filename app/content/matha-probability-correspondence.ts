@@ -43,11 +43,11 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'第二の条件',text:m`$2$ 回目の目が $3$ の倍数の $2$ 列と重なるのは、$3\times2=6$ マスです。`,formulas:[],diagram:picture('independent',1)},
   {label:'個数の積と確率の積',text:'第一の結果で第二の確率が変わらないため、二つの割合を掛けられます。',formulas:[m`\frac{3\times2}{6\times6}=\frac36\times\frac26=\frac16`]}
  ]},
- 'ma-repeated-trials':{title:'一列の確率と、成功位置の数',goal:'反復試行の公式の二つの役割を分けます。',check:m`各回は独立で成功確率が一定。一般式では $0<p<1$、$n$ は正の整数、$k$ は $0\leqq k\leqq n$ を満たす整数です。`,steps:[
-  {label:'一つの並び',text:m`公平な硬貨を独立に三回投げます。表が二回出る並びのうち、まず「表・表・裏」に注目します。`,formulas:[],diagram:picture('repeated',0)},
-  {label:'表の位置を選ぶ',text:'表の位置が違えば別の結果です。三か所から二か所を選ぶと、この三列になります。',formulas:[m`{}_3C_2=3`],diagram:picture('repeated',1)},
-  {label:'同じ確率を集める',text:'どの列も表二回・裏一回。同じ確率の三列を足します。',formulas:[m`{}_3C_2\left(\frac12\right)^2\frac12=\frac38`],diagram:picture('repeated',2)},
-  {label:'公式の役割',text:'組合せは成功する位置の数、積は一列の確率を表します。',formulas:[m`\underbrace{{}_nC_k}_{\text{位置の数}}\,\underbrace{p^k(1-p)^{n-k}}_{\text{一列の確率}}`]}
+ 'ma-repeated-trials':{title:'並びの数と確率',goal:'反復試行の公式の二つの役割を分けます。',check:'',steps:[
+  {label:'一つの並び',text:'公平な硬貨を独立に三回投げます。表が二回出る並びの一つは「表・表・裏」です。',formulas:[],diagram:picture('repeated',0)},
+  {label:'表の位置を選ぶ',text:'表の位置が違えば別の結果です。三か所から表の二か所を選びます。',formulas:[m`{}_3C_2=3`],diagram:picture('repeated',1)},
+  {label:'同じ確率を集める',text:'どの並びも表二回、裏一回で、確率は同じです。一つの並びの確率を三倍します。',formulas:[m`{}_3C_2\left(\frac12\right)^2\frac12=\frac38`],diagram:picture('repeated',2)},
+  {label:'公式の役割',condition:m`$0<p<1$、$n$ は正の整数、$k$ は $0\leqq k\leqq n$ を満たす整数です。`,text:m`$n$ 回の独立な試行で、毎回の成功確率を $p$ とします。成功 $k$ 回、失敗 $n-k$ 回の確率を並び順に掛け、並びの数を掛けます。`,formulas:[m`\underbrace{\vphantom{(}{}_nC_k}_{\text{並びの数}}\times\underbrace{p^k(1-p)^{n-k}}_{\text{一通りの確率}}`]}
  ]},
  'ma-conditional-probability':{title:'条件に合う結果を、新しい全体にする',goal:'条件付き確率の分母を見える形にします。',check:'各カードを等確率で選びます。条件に合うカードが0枚なら、この割合は定義できません。',steps:[
   {label:'元の全体',text:m`$1$～$6$ のカードを一枚引くと、番号は $3$ 以上でした。この中で偶数はどれでしょう。`,formulas:[],diagram:picture('conditional',0)},
