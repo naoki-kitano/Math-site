@@ -81,6 +81,7 @@ export const calculusPrerequisites:PrerequisitePlan[]=[
  r("closed-interval-extrema","closed-interval-extrema","derivative-sign substitution","停留点と定義域の端の値を比べる。"),
  r("derivative-applications","equation-root-count inequality-monotonicity inequality-proof","derivative-sign","差の増減や極値から根や符号を判断する。"),
  r("antiderivatives","recognize-antiderivative indefinite","power-derivative","微分して元に戻る関数を探す。"),
+ r("chapter-seven-check","polynomial-antiderivative","expand-product integral","積を和に直し、各項の積分を微分で確かめる。"),
  r("polynomial-integrals","indefinite","integral","既に和の形になった式を項ごとに積分する。"),
  r("polynomial-integrals","expand-integrate","integral expand-product","積を展開して項ごとに積分できる形へ直す。"),
  r("integral-constant","initial-value","substitution equation","与えられた点を原始関数に入れて定数を決める。"),

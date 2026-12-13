@@ -715,6 +715,7 @@ export const focusedRepairsM2: FocusedRepair[] = [
   {
     ids: [
       "antiderivatives-guided-indefinite-1-v1", "polynomial-integrals-guided-indefinite-1-v1",
+      "antiderivatives-practice-indefinite-1-v1", "antiderivatives-review-indefinite-1-v1",
     ],
     title: "微分したときの係数を先に割る",
     text: m`例えば $8x^3$ の次数を一つ上げると $4$ です。微分で係数に $4$ が掛かるので、先に $8$ を $4$ で割り、$2x^4+C$ とします。定数 $C$ は微分すると消えます。`,
@@ -735,9 +736,37 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`原始関数を $F$ として、定積分を $F(b)-F(a)$ と書きます。$a=b$ なら同じ値を引くので $F(a)-F(a)=0$ です。`,
   },
   {
-    ids: ["chapter-seven-check-guided-initial-value-1-v1"],
+    ids: [
+      "chapter-seven-check-guided-initial-value-1-v1", "chapter-seven-check-practice-initial-value-1-v1",
+      "chapter-seven-check-review-initial-value-1-v1",
+    ],
     title: "積分定数を決める",
     text: m`まず積分して $F(x)=G(x)+C$ とします。$F(a)=b$ を使うと $G(a)+C=b$ なので、定数は $C=b-G(a)$ と決まります。`,
+  },
+  {
+    ids: [
+      "antiderivatives-ready-recognize-antiderivative-1-v1", "antiderivatives-guided-recognize-antiderivative-1-v1",
+      "antiderivatives-practice-recognize-antiderivative-1-v1", "antiderivatives-practice-recognize-antiderivative-2-v1",
+      "antiderivatives-practice-recognize-antiderivative-3-v1", "antiderivatives-review-recognize-antiderivative-1-v1",
+      "chapter-seven-check-practice-recognize-antiderivative-1-v1", "chapter-seven-check-review-recognize-antiderivative-1-v1",
+    ],
+    title: "微分した式が一致するか",
+    text: m`例えば $F(x)=4x^2+1$ なら $F'(x)=8x$。どの $x$ でも成り立つので、$F$ は実数全体で $8x$ の原始関数です。$8x+1$ の原始関数にはなりません。`,
+  },
+  {
+    ids: ["chapter-seven-check-practice-polynomial-antiderivative-1-v1","chapter-seven-check-review-polynomial-antiderivative-1-v1"],
+    title: "和に直して項ごとに積分する",
+    text: m`例えば $x(x+4)=x^2+4x$。次数を一つ上げ、その次数で割ると $\frac{x^3}{3}+2x^2+C$ です。$C$ は任意の定数で、微分すると元の $x^2+4x$ に戻ります。`,
+  },
+  {
+    ids: ["chapter-seven-check-practice-linear-integral-1-v1","chapter-seven-check-review-linear-integral-1-v1"],
+    title: "同じ区間で係数と符号を保つ",
+    text: m`連続な $f$ と $g$ の同じ区間での積分がそれぞれ $-3$ と $4$ なら、$3f-g$ の積分は $3\cdot(-3)-4=-13$ です。定数の係数と引き算はそのまま使えます。`,
+  },
+  {
+    ids: ["chapter-seven-check-practice-evaluate-definite-1-v1","chapter-seven-check-review-evaluate-definite-1-v1"],
+    title: "原始関数の値の差",
+    text: m`$2x+3$ の原始関数の一つは $F(x)=x^2+3x$。$-1$ から $1$ までの定積分は、上端での値から下端での値を引くので $F(1)-F(-1)=4-(-2)=6$ です。`,
   },
   {
     ids: ["chapter-seven-check-review-split-interval-1-v1"],
