@@ -857,7 +857,7 @@ export const practiceAlternatesM3 = {
   "m3-unknown-contact-ready-1-v1": {
     kind: "paper", prompt: m`放物線 $y=x^2$ の点 $(t,t^2)$ での接線が $(0,-9)$ を通ります。$t$ の条件を求め、接線をすべて答えなさい。`,
     hint: m`与えられた点は接点とは限りません。接線を $t$ で表してから、その点を通す条件を使います。`,
-    first: { title: "接点の座標を使って接線を書く", text: m`$x=t$ での傾きは $2t$ です。$y-t^2=2t(x-t)$ を整理すると $y=2tx-t^2$ です。` },
+    first: { title:"指定点と高さをそろえる", drawing:{kind:"tangent",task:{p:0,q:-9,c:0}}, text: m`傾きは $2t$。$y-t^2=2t(x-t)$ を整理すると $y=2tx-t^2$。$x=0$ での高さは $h=-t^2$ です。` },
     title: "通る点から接点を絞る", reason: m`$(0,-9)$ を入れると $-9=-t^2$。$t^2=9$ より $t=\pm3$ なので、接線は $y=6x-9$ と $y=-6x-9$ です。`,
     answer: m`$t^2=9$。接線は $y=6x-9,\ y=-6x-9$。`,
   },

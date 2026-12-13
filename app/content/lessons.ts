@@ -8,7 +8,14 @@ import chapterFiveData from "./chapter5.json";
 import chapterSixData from "./chapter6.json";
 import chapterSevenData from "./chapter7.json";
 import mathThreeChapterOneData from "./math3-chapter1.json";
-export type Step = { title: string; text: string; tex?: string; box?: import("../lib/box-geometry").BoxTask; probabilityArea?: import("./probability-area").ProbabilityArea };
+// A drawing belongs to the mathematical step that needs it. The topic,
+// chapter check and review all carry the same parameters and timing.
+export type StepDrawing =
+  | {kind:"box"; task: import("../lib/box-geometry").BoxTask}
+  | {kind:"confidence"; task: import("../lib/confidence").ConfidenceComparison}
+  | {kind:"tangent"; task: import("../lib/tangent-height").TangentTarget}
+  | {kind:"probability"; task: import("./probability-area").ProbabilityArea};
+export type Step = {title:string; text:string; tex?:string; drawing?:StepDrawing};
 export type Example = { id?:string; guidedIds?:string[]; title: string; prompt: string; tex?: string; steps: Step[] };
 // Shared by the region exercise and its answer graph. The circle problems
 // use radius 2 and include the vertical boundary wherever both tests hold.

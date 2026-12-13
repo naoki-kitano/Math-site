@@ -1,4 +1,5 @@
 import type { Example, Exercise, Lesson } from "../content/lessons";
+import { subjectForChapter } from "../content/chapters";
 import { lessonQuestionOrder } from "../content/lesson-question-order";
 import { preparationChecks } from "../content/prerequisite-checks";
 import { exercisePromptKey } from "./exercise-prompt";
@@ -102,4 +103,58 @@ export function lessonPath(lesson:Lesson,items:Exercise[],hasOperation:boolean){
   if(practice.length)tasks.push({id:"practice",label:"自分で解く",hash:"practice"});
   tasks.push({id:"help",label:"復習",hash:"help"});
   return {tasks,warmup,practice,hasPrep,hasWarmup,mathBCheckpoint,basicsEntry,pairs};
+}
+
+// A detour into a prerequisite can leave the current page. Carry only the
+// name of the queue, never an arbitrary destination or an earned result.
+// Recompute the next question from today's lesson, including reordered warmups.
+export function lessonQueue(task:string,group:string):string|undefined {
+  if(task==="practice")return "practice:"+group;
+  if(/^(warmup|guided-(all|\d+)|practice-extra)$/.test(task))return task;
+}
+
+export type AfterRepair={
+  task:string;
+  group?:string;
+  startAt?:string;
+  remaining?:string[];
+};
+
+export function afterRepair(
+  lesson:Lesson,
+  items:Exercise[],
+  path:ReturnType<typeof lessonPath>,
+  source:string|undefined,
+  question:Exercise,
+  history:readonly Pick<Attempt,"exerciseId"|"reviewOf">[],
+  byId:Readonly<Record<string,Exercise>>,
+):AfterRepair|undefined {
+  if(!source||question.lesson!==lesson.slug||question.pairedReviewOf)return;
+  const [task,group,...rest]=source.split(":");
+  if(rest.length||task!=="practice"&&group!==undefined)return;
+  const pos=path.tasks.findIndex(t=>t.id===task);
+  if(pos<0&&task!=="practice-extra")return;
+  let queue:Exercise[];
+  if(task==="warmup")queue=path.warmup;
+  else if(task==="guided-all")queue=items.filter(q=>q.stage==="guided");
+  else if(task.startsWith("guided-"))queue=path.pairs[Number(task.slice(7))]??[];
+  else if(task==="practice-extra"&&subjectForChapter(lesson.chapter)!=="数学II")queue=items.filter(q=>q.stage==="review");
+  else if(task==="practice"){
+    const grouped=firstPracticeGroup(lesson)==="core";
+    if(grouped&&group==="remaining"){
+      if(!path.practice.some(q=>q.id===question.id))return;
+      // The original has just been retried. Freeze the still-unanswered
+      // chapter tasks before presenting the next one.
+      const remaining=chapterRemainder(path.practice,history,byId)
+        .filter(q=>q.id!==question.id).map(q=>q.id);
+      return remaining.length?{task,group,remaining,startAt:remaining[0]}:{task:"help"};
+    }
+    if(!group||!(group==="all"||grouped&&(group==="core"||lesson.practiceGroups?.some(g=>g.id===group))))return;
+    queue=practiceForGroup(lesson,group,path.practice);
+  }else return;
+  const index=queue.findIndex(q=>q.id===question.id);
+  if(index<0)return;
+  if(index+1<queue.length)return {task,group,startAt:queue[index+1].id};
+  const next=task==="practice-extra"?"help":path.tasks[pos+1]?.id;
+  return next?{task:next}:undefined;
 }

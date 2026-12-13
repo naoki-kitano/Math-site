@@ -19,6 +19,7 @@ export function MovingFigure({children,className,...attributes}:{
  "data-integral"?:string;
  "data-probability"?:string;
  "data-box-task"?:string;
+ "data-passage"?:string;
 }){
  const {reduced,system,setManual}=useFigureMotion();
  return <figure {...attributes} className={`moving-figure ${className}`}>

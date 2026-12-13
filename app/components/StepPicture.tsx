@@ -1,0 +1,30 @@
+import type {Step,StepDrawing} from "../content/lessons";
+import {movesBox} from "../lib/box-geometry";
+import {distinctSteps} from "../lib/step-heading";
+import {BoxAnswer} from "./BoxPicture";
+import ProbabilityPicture from "./ProbabilityPicture";
+import TangentPicture from "./TangentPicture";
+import ConfidencePicture from "./ConfidencePicture";
+
+function picture(drawing:StepDrawing,key:string|number){
+  switch(drawing.kind){
+    case "box":return <BoxAnswer key={key} task={drawing.task}/>;
+    case "tangent":return <TangentPicture key={key} target={drawing.task}/>;
+    case "confidence":return <ConfidencePicture key={key} task={drawing.task}/>;
+    case "probability":return <ProbabilityPicture key={key} area={drawing.task}/>;
+  }
+}
+
+// Select once for examples, practice and review, using the same step order
+// as ExampleSteps. A redundant answer may have been merged into its proof.
+export function stepPicture(steps:Step[],key:string|number){
+  const drawing=steps.find(s=>s.drawing)?.drawing;
+  if(!drawing)return null;
+  const after=distinctSteps(steps).findIndex(s=>s.drawing===drawing)+1;
+  if(!after)throw Error("Lost drawing in "+key);
+  return {
+    after,
+    node:picture(drawing,key),
+    pair:drawing.kind==="box"&&!movesBox(drawing.task)?"always":true,
+  } as const;
+}

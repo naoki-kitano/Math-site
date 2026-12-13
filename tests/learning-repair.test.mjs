@@ -541,3 +541,119 @@ test('the active explanation has its own preconditions, separate from folded not
    {kind:'basics-0',reading:{}},{kind:'basics-1',formulaStep:{}},
  ]}), 'mixed');
 });
+
+const {afterRepair,lessonQueue}=await loadContent('../lib/lesson-layout');
+const {subjectForChapter}=await loadContent('chapters');
+const {returnToQuestion,reviewLesson}=await loadContent('../lib/return-to-question');
+
+test('returning across a lesson boundary continues the exact queue, including moved warmups and chapter groups',t=>{
+  const counts=new Map();
+  for(const l of lessons){
+    const p=path(l.slug),qs=items.get(l.slug);
+    const run=(queue,q,attempts=[])=>afterRepair(l,qs,p,queue,q,attempts,exerciseById);
+    function check(task,arr,group){
+      const key=lessonQueue(task,group);
+      const at=p.tasks.findIndex(t=>t.id===task);
+      const following=task==='practice-extra'?'help':p.tasks[at+1].id;
+      assert.ok(key&&arr.length);
+      for(const [i,q] of arr.entries()){
+        counts.set(task.split('-')[0],(counts.get(task.split('-')[0])??0)+1);
+        const actual=run(key,q);
+        assert.ok(actual,q.id+' '+key);
+        assert.equal(actual.task,i+1<arr.length?task:following,q.id);
+        assert.equal(actual.startAt,arr[i+1]?.id,q.id);
+        if(i+1<arr.length)assert.equal(actual.group,group);
+        assert.equal(run('practice:not-a-group',q),undefined);
+        assert.equal(run(undefined,q),undefined);
+      }
+    }
+    for(const task of p.tasks){
+      const id=task.id;
+      if(id==='warmup')check(id,p.warmup);
+      if(id==='guided-all')check(id,qs.filter(q=>q.stage==='guided'));
+      else if(id.startsWith('guided-'))check(id,p.pairs[Number(id.slice(7))]);
+      if(id!=='practice')continue;
+      check('practice',p.practice,'all');
+      if(firstPracticeGroup(l)!=='core')continue;
+      for(const name of ['core',...l.practiceGroups?.map(g=>g.id)??[]]){
+        const group=practiceForGroup(l,name,p.practice);
+        check('practice',group,name);
+        const other=p.practice.find(q=>!group.includes(q));
+        if(other)assert.equal(run(lessonQueue('practice',name),other),undefined);
+      }
+      const remaining=lessonQueue('practice','remaining');
+      const order=chapterRemainder(p.practice,[],exerciseById);
+      for(let i=0;i<order.length;i++){
+        const history=order.slice(0,i+1).map(q=>({exerciseId:q.id}));
+        const next=run(remaining,order[i],history);
+        assert.equal(next.startAt,order[i+1]?.id,order[i].id);
+        assert.equal(next.task,i+1<order.length?'practice':'help');
+      }
+    }
+    const extra=qs.filter(q=>q.stage==='review');
+    if(subjectForChapter(l.chapter)!=='数学II'&&extra.length)check('practice-extra',extra);
+  }
+  t.diagnostic(JSON.stringify(Object.fromEntries(counts)));
+});
+test('a retry in a lesson retains its source during nested review. Scheduled reviews never borrow it',()=>{
+  const root=exerciseById['m3-sequence-radical-limit-5-v1'];
+  const queue=lessonQueue('practice','all');
+  const read=s=>new URL(s,'https://example.test/').searchParams;
+  const outward=read(reviewLesson('m1-rationalizing',root,root,undefined,['conjugate'],queue));
+  assert.equal(outward.get('queue'),queue);
+  const incoming=read(returnToQuestion(root,undefined,undefined,undefined,outward.get('queue')));
+  assert.equal(incoming.get('afterHelp'),'1');
+  assert.equal(incoming.get('exercise'),root.id);
+  assert.equal(incoming.get('queue'),queue);
+  assert.ok(!read(returnToQuestion(root)).has('queue'));
+  for(const link of [
+    returnToQuestion(root,root.id,undefined,undefined,queue),
+    reviewLesson('m1-rationalizing',root,root,root.id,['conjugate'],queue),
+  ])assert.ok(!read(link).has('queue'));
+});
+
+const {readReviewQueue,startReviewQueue,finishReviewQueue}=await loadContent('../lib/review-session');
+test('a separate, short-lived queue keeps later exercises and exact review attribution across a prerequisite',()=>{
+  const storage=new Map();
+  const store=()=>({getItem:key=>storage.get(key)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)});
+  const fallback=()=>{throw Error("unavailable");};
+  const original=exerciseById["m3-sequence-radical-limit-reciprocal-1-v1"];
+  const alternate=reviewAlternateFor(original.id);
+  assert.ok(sameReviewSkill(original,alternate));
+  const second=exerciseById["m3-sequence-radical-limit-5-v1"];
+  const next=exerciseById["m3-unknown-contact-guided-1-v1"];
+  const bank=[{exercise:second},{exercise:alternate,reviewOf:original.id},{exercise:next}];
+  const view={subject:"数学III",filter:"due",top:218,page:2};
+  const subjects=["数学III"];
+  for(const record of [false,true]){
+    const key=startReviewQueue(record,bank,view,store);
+    const route=record?"/record":"/review";
+    const link=new URL(returnToQuestion(alternate,original.id,undefined,undefined,key),'https://example.test');
+    assert.equal(link.pathname,route);
+    const params=link.searchParams;
+    assert.equal(params.get('queue'),key);
+    const read=(st=store)=>readReviewQueue(record,params,subjects,st);
+    const restored=read();
+    assert.deepEqual(restored.view,view);
+    assert.deepEqual(restored.session.items,[bank[0],{...bank[1],afterHelp:true},bank[2]]);
+    assert.equal(restored.session.startAt,alternate.id);
+    assert.equal(restored.session.queue,key);
+    assert.ok(![...storage.values()][0].includes("outcome"));
+    assert.ok(![...storage.values()][0].includes(original.prompt));
+    assert.equal(readReviewQueue(!record,params,subjects,store),undefined);
+    assert.equal(read(fallback).session.items.length,1);
+    assert.equal(read(fallback).session.items[0].afterHelp,true);
+    assert.equal(new URL(returnToQuestion(next,undefined,alternate,original.id,key),'https://example.test').pathname,"/learn/"+next.lesson);
+    params.set('reviewOf',next.id);
+    assert.equal(read(),undefined);
+    params.set('reviewOf',original.id);
+    const secondKey=startReviewQueue(record,[bank[0]],view,store);
+    finishReviewQueue(key,store);
+    assert.equal(storage.size,1);
+    assert.equal(read().session.items.length,1);
+    finishReviewQueue(secondKey,store);
+    assert.equal(storage.size,0);
+    assert.equal(read().session.items[0].reviewOf,original.id);
+    assert.equal(startReviewQueue(record,bank,view,fallback),undefined);
+  }
+});

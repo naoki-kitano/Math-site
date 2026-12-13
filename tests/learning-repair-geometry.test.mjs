@@ -164,8 +164,8 @@ test('the histogram keeps one visible tile per person, with the left endpoint in
 const {boxScene,cubeVertices,movesBox}=await loadContent('../lib/box-geometry');
 const {questionBank,lessons}=await loadContent('lessons');
 const {localRepairFor}=await loadContent('local-repair');
-const boxes=questionBank.filter(q=>q.steps[0]?.box);
-const boxExamples=lessons.flatMap(l=>l.examples).filter(e=>e.steps[0]?.box);
+const boxes=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==="box"));
+const boxExamples=lessons.flatMap(l=>l.examples).filter(e=>e.steps.some(s=>s.drawing?.kind==="box"));
 
 test('box statements, working, guided questions, chapter copies and diagrams share all givens',()=>{
   const match=q=>/^(?:ma-space-lines(?:-planes)?|ma-space-angle-distance|ma-solid-sections|ma-space-construction-check)$/.test(q.lesson)
@@ -173,7 +173,7 @@ test('box statements, working, guided questions, chapter copies and diagrams sha
   assert.deepEqual(questionBank.filter(match).map(q=>q.id).sort(),boxes.map(q=>q.id).sort());
   assert.ok(boxExamples.length>=8);
   for(const q of [...boxes,...boxExamples]){
-    const item=q.steps[0].box,proof=q.steps.map(step=>step.text).join("");
+    const item=q.steps.find(s=>s.drawing?.kind==="box").drawing.task,proof=q.steps.map(step=>step.text).join("");
     const has=term=>assert.ok(q.prompt.includes(term),q.id+" "+term);
     if(item.kind==="projection"){
       has(item.bottom+item.top);
@@ -208,7 +208,7 @@ test('box statements, working, guided questions, chapter copies and diagrams sha
   }
 });
 test('the rotating view preserves the solid and ends face-on with a true triangle or section',()=>{
-  const drawings=[...boxes,...boxExamples].map(q=>q.steps[0].box).filter(movesBox);
+  const drawings=[...boxes,...boxExamples].map(q=>q.steps.find(s=>s.drawing?.kind==="box").drawing.task).filter(movesBox);
   assert.ok(drawings.some(d=>d.kind==="section")&&drawings.some(d=>d.kind==="projection")&&drawings.some(d=>d.kind==="distance"));
   for(const task of drawings){
     const before=boxScene(task,0);
@@ -249,4 +249,101 @@ test('a geometry reminder does not classify the lines being retried as an interm
       if(family==="diagonal")assert.ok(beforeRetry.includes("$BG$ と $CF$"),q.id);
     }
   }
+});
+
+const {distinctSteps}=await loadContent('../lib/step-heading');
+const {tangentValue,tangentHeight,heightTex,contactValues,contactSweep}=await loadContent('../lib/tangent-height');
+test('a drawing follows its own explanation through the removal of redundant lines',()=>{
+  const tasks=[...questionBank,...lessons.flatMap(l=>l.examples)];
+  for(const q of tasks){
+    const drawings=q.steps.filter(s=>s.drawing).map(s=>s.drawing);
+    assert.ok(drawings.length<=1,q.id);
+    assert.deepEqual(distinctSteps(q.steps).flatMap(s=>s.drawing?[s.drawing]:[]),drawings,q.id);
+  }
+  const drawing={kind:'tangent',task:{p:1,q:0,c:0}};
+  const intro={title:'準備',text:'接点と指定点を分けます。'};
+  const reason={title:'',text:'高さを比べます。',drawing};
+  const same={title:'通過条件',text:reason.text};
+  assert.deepEqual(distinctSteps([intro,reason,same]),[intro,{...reason,title:same.title}]);
+  assert.deepEqual(distinctSteps([intro,{...intro,drawing}]),[intro,{...intro,drawing}]);
+});
+
+const contactCases=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==='tangent'));
+test('point of tangency and given point are independent. Height at the latter gives all and only the required lines',()=>{
+  const counts=new Set();
+  assert.ok(contactCases.length>=9);
+  for(const item of contactCases){
+    const step=item.steps.find(s=>s.drawing),target=step.drawing.task;
+    const {p,q,c}=target;
+    assert.ok(item.prompt.includes(`(${p},${q})`),item.id);
+    assert.ok(item.prompt.includes('y=x^2'+(c?'+'+c:'')+'$'),item.id);
+    assert.ok(step.text.includes('x='+p+'$')&&step.text.includes('h='+heightTex(target)+'$'),item.id);
+    const roots=contactValues(target),gap=p*p+c-q;
+    assert.equal(roots.length,Math.sign(gap)+1);
+    counts.add(roots.length);
+    for(const t of roots){
+      close(tangentHeight(target,t),q);
+      const k=2*t,b=c-t*t;
+      const line="y="+(k?k+"x":"")+(b>0?(k?"+":"")+b:b?String(b):k?"":"0");
+      assert.ok(item.answer.includes(line),item.id+" "+line);
+    }
+    if(!roots.length)assert.match(item.answer,/存在しません/);
+    let previous=-Infinity;
+    for(let i=0;i<=200;i++){
+      const {t,span,low,high,saved}=contactSweep(target,i/200);
+      assert.ok(t>=previous-1e-10);
+      previous=t;
+      close(tangentValue(target,t,t),t*t+c);
+      close(tangentValue(target,t,t+1)-tangentValue(target,t,t-1),4*t);
+      close(tangentHeight(target,t),p*p+c-(t-p)**2);
+      for(const v of [t*t+c,tangentHeight(target,t),q,0])assert.ok(low<v&&v<high);
+      assert.ok(p-span<t&&t<p+span);
+      assert.deepEqual(saved,roots.filter(v=>v<=t+1e-9));
+      if(i===200)assert.deepEqual(saved,roots);
+    }
+  }
+  assert.deepEqual([...counts].sort(),[0,1,2]);
+});
+
+const {confidenceSweep,criticalValue,rounded}=await loadContent('../lib/confidence');
+test('two-sided confidence levels are areas. The same quantile sets the two margins around the unchanged sample mean',()=>{
+  const density=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+  for(const [n,z] of Object.entries(criticalValue)){
+    // Independent composite Simpson integral, without using the normal table.
+    const steps=2000;
+    let area=density(0)+density(z);
+    for(let i=1;i<steps;i++)area+=(i%2?4:2)*density(z*i/steps);
+    close(2*area*z/(3*steps),Number(n)/100,2e-12);
+  }
+  const items=questionBank.filter(q=>q.family.endsWith('interval-confidence'));
+  assert.ok(items.length>=8);
+  const pairs=new Set();
+  for(const q of items){
+    const {kind,task}=q.steps[0].drawing;
+    assert.equal(kind,'confidence');
+    const {from,to}=task;
+    assert.notEqual(from,to);
+    pairs.add([from,to].join('-'));
+    assert.ok(q.prompt.includes("母平均")&&q.prompt.includes("両側")&&q.prompt.includes("正規分布"));
+    const givens=Array.from(q.prompt.matchAll(/(\d+)\\%/g),m=>Number(m[1]));
+    if(givens.length)assert.deepEqual(givens,[from,to],q.id);
+    else assert.ok(to<from,q.id);
+    let previous=criticalValue[from];
+    for(let i=0;i<=200;i++){
+      const {before,current,level,progress}=confidenceSweep(task,i/200);
+      close((current.left+current.right)/2,50);
+      close(current.right-current.left,2*current.k);
+      close(before.k,criticalValue[from]);
+      assert.ok((current.k-previous)*(to-from)>=-1e-10);
+      previous=current.k;
+      if(progress===0)assert.equal(level,from);
+      else if(progress===1)assert.equal(level,to);
+      else assert.equal(level,null);
+      if(i===200){
+        close(current.k,criticalValue[to]);
+        for(const s of [-1,1])close(50+s*Number(rounded(current.k)),Number(rounded(s<0?current.left:current.right)));
+      }
+    }
+  }
+  assert.deepEqual([...pairs].sort(),['90-95','95-90','95-99','99-95']);
 });

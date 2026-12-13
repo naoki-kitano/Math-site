@@ -44,7 +44,15 @@ test('math B formulas are actual strict TeX with fractions and no control charac
  for(const text of strings(banks.find(b=>b.lesson.slug==='mb-weighted-geometric'))){
   assert.doesNotMatch(text,/\b\d+2\^\{/,'numeric coefficient must not merge with base: '+text);
  }
- for(const text of strings({lessons,exercises})){
+ // Step.tex and other display fields are passed straight to Formula.
+ // Treat them as math and validate the complete string in strict mode too.
+ const data=JSON.parse(JSON.stringify({lessons,exercises},(key,value)=>{
+  if(key!=="tex"||!value)return value;
+  assert.equal(typeof value,"string");
+  assert.ok(!value.includes("$"),"unexpected delimiter in display formula: "+value);
+  return "$"+value+"$";
+ }));
+ for(const text of strings(data)){
   assert.ok([...text].every(c=>c.charCodeAt(0)>=32||c==='\n'||c==='\r'),'control character '+text);
   assert.equal((text.match(/\$/g)||[]).length%2,0,text);
   assert.doesNotMatch(text.replace(/\$[^$]*\$/g,''),/\b[nkXYS]\b|[₀-₉]/,'plain math variable: '+text);

@@ -9,7 +9,7 @@ export function checked(kind:string,args:number[],value:number,prompt:string,ans
 }
 export function areaQuestion(area:ProbabilityArea,calculation:Q,conclusion:string){
  const task=worked(calculation,calculation.working,conclusion);
- task.steps![0].probabilityArea=area;
+ task.steps![0].drawing={kind:"probability",task:area};
  return task;
 }
 export const S=(id:string,title:string,why:string,qs:Q[])=>{

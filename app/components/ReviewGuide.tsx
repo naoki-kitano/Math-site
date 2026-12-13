@@ -1,6 +1,7 @@
 "use client";
 import {returnToQuestion,reviewLesson} from "../lib/return-to-question";
-import {useEffect,useId,useRef,useState} from "react";
+import {LessonQueue} from "./LessonQueue";
+import {useContext,useEffect,useId,useRef,useState} from "react";
 import {questionBank,lessons,exerciseById,type Exercise,type Lesson} from "../content/lessons";
 import {type ReviewCheck} from "../content/review-checks";
 import {prerequisitesOf,type PrerequisiteCheck} from "../content/prerequisite-checks";
@@ -63,16 +64,16 @@ export function RepairCard({repair}:{repair:Repair}){
  </div>;
 }
 export function ReviewLessonLink({slug,exercise,reviewOf,children,onClick,trail,quiet,primary}:{quiet?:boolean;primary?:boolean;slug:string;exercise:Exercise;reviewOf?:string;children:React.ReactNode;onClick?:()=>void;trail?:string[]}){
- const params=useQuery();
+ const params=useQuery(),queue=useContext(LessonQueue);
  const from=knownExercise(params.get("from"),questionBank),origin=from??exercise;
  const attribution=knownReviewOf(from?params.get("fromReview"):reviewOf??null,origin,questionBank);
- return <Link className={quiet?"text-link":primary?"button step-next":"button teal"} onClick={onClick} href={reviewLesson(slug,exercise,origin,attribution,trail)}>{children}</Link>;
+ return <Link className={quiet?"text-link":primary?"button step-next":"button teal"} onClick={onClick} href={reviewLesson(slug,exercise,origin,attribution,trail,queue)}>{children}</Link>;
 }
 export function RetryLink({exercise,reviewOf,primary}:{exercise:Exercise;reviewOf?:string;primary?:boolean}){
- const params=useQuery(),origin=knownExercise(params.get("from"),questionBank);
+ const params=useQuery(),queue=useContext(LessonQueue),origin=knownExercise(params.get("from"),questionBank);
  const rootReview=knownReviewOf(params.get("fromReview"),origin,questionBank);
  const attribution=knownReviewOf(reviewOf??null,exercise,questionBank);
- return <Link className={primary?"button step-next":"button secondary"} href={returnToQuestion(exercise,attribution,origin,rootReview)}>同じ問題を解き直す</Link>;
+ return <Link className={primary?"button step-next":"button secondary"} href={returnToQuestion(exercise,attribution,origin,rootReview,queue)}>同じ問題を解き直す</Link>;
 }
 type CheckFrame={checks:PrerequisiteCheck[];index:number;result:boolean|null;choice:number|null;prefix:string[]};
 export function DiagnosticSequence({checks,exercise,reviewOf,onDone,onClose,prefix=[]}:{checks:PrerequisiteCheck[];exercise:Exercise;reviewOf?:string;onDone:()=>void;onClose?:()=>void;prefix?:string[]}){

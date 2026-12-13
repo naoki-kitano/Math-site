@@ -1,4 +1,4 @@
-import type { Exercise } from "./lessons";
+import type { Exercise, Step } from "./lessons";
 import { warmupAlternatesM2 } from "./warmup-alternates-m2";
 import { warmupAlternatesM3 } from "./warmup-alternates-m3";
 import { practiceAlternates } from "./practice-alternates";
@@ -11,7 +11,7 @@ export type ReviewAlternate = {
   title: string;
   reason: string;
   answer: string;
-  first?: { title:string; text:string };
+  first?: Step;
 } & (
   | { kind: "paper" }
   | { kind: "number"; correct: number }

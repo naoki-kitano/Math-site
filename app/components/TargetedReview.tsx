@@ -1,6 +1,7 @@
 "use client";
 
-import {useRef,useState} from "react";
+import {LessonQueue} from "./LessonQueue";
+import {useContext,useRef,useState} from "react";
 import {questionBank,type Exercise} from "../content/lessons";
 import {diagnosticTarget} from "../content/diagnostic-paths";
 import {prerequisitesOf,type PrerequisiteCheck} from "../content/prerequisite-checks";
@@ -37,10 +38,11 @@ function Target({check,trail,guide,origin,attribution}:TargetProps){
   const prior=trail.at(-2);
   const deeper=prerequisitesOf(check,null);
   const prefix=trail.map(c=>c.id);
-  const rootURL=returnToQuestion(origin,attribution);
+  const queue=useContext(LessonQueue);
+  const rootURL=returnToQuestion(origin,attribution,undefined,undefined,queue);
   const backURL=prior
-    ?reviewLesson(prior.lesson,guide,origin,attribution,prefix.slice(0,-1))
-    :returnToQuestion(guide,guide.id===origin.id?attribution:undefined,origin,attribution);
+    ?reviewLesson(prior.lesson,guide,origin,attribution,prefix.slice(0,-1),queue)
+    :returnToQuestion(guide,guide.id===origin.id?attribution:undefined,origin,attribution,queue);
   const label=prior?"ひとつ前へ":guide.id===origin.id?"元の問題に戻る":"前の問いに戻る";
   const backLink=(slot:string)=><Link href={backURL} className={`button ${slot}`}
     aria-label={prior?`ひとつ前へ：${prior.title}`:label}>{label}</Link>;

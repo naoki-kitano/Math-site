@@ -27,12 +27,12 @@ export function distinctSteps(steps:Step[]){
  const result:Step[]=[];
  for(const [index,step] of steps.entries()){
   const previous=result.at(-1),plain=(s:Step)=>!stepHeading(s.title)||genericAnswer.has(s.title);
-  if(previous&&index===steps.length-1){
+  if(previous&&!step.drawing&&index===steps.length-1){
    const combined=workingWithResult(previous,step);
    if(combined){result[result.length-1]=combined;continue;}
   }
-  if(previous&&previous.text===step.text&&previous.tex===step.tex&&(previous.title===step.title||plain(previous)||plain(step))){
-   if(plain(previous)&&!plain(step))result[result.length-1]=step;
+  if(previous&&!step.drawing&&previous.text===step.text&&previous.tex===step.tex&&(previous.title===step.title||plain(previous)||plain(step))){
+   if(plain(previous)&&!plain(step))result[result.length-1]={...previous,title:step.title};
   }else result.push(step);
  }
  return result;

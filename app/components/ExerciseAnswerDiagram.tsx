@@ -9,8 +9,8 @@ import Math2TrigAnswerDiagram, {trigAnswerDiagramIds} from "./Math2TrigAnswerDia
 import Math2ExplogAnswerDiagram, {explogAnswerIds} from "./Math2ExplogAnswerDiagram";
 
 import JuniorQuestionDiagram from "./JuniorQuestionDiagram";
-import {BoxAnswer,BoxGivens} from "./BoxPicture";
-import ProbabilityPicture from "./ProbabilityPicture";
+import {BoxGivens} from "./BoxPicture";
+import {stepPicture} from "./StepPicture";
 import IntegralAnswerPicture, {integralAnswerIds} from "./IntegralAnswerPicture";
 import Math3AnswerDiagram, {limitAndRangeFigures} from "./Math3AnswerDiagram";
 
@@ -33,24 +33,26 @@ for(const [ids,diagram] of [
 }
 
 export function QuestionDiagram({exercise,revealed=false}:{exercise:Exercise;revealed?:boolean}){
- const box=exercise.steps[0]?.box;
- if(box)return revealed?null:<BoxGivens task={box}/>;
+ const picture=exercise.steps.find(s=>s.drawing)?.drawing;
+ if(picture?.kind==="box")return revealed?null:<BoxGivens task={picture.task}/>;
  return <JuniorQuestionDiagram exercise={exercise}/>;
 }
 
-// The moving boundary (or retraced segment) explains the setup before
-// the learner evaluates the integral or compares the two final lengths.
-export function answerVisualAfter(exercise:Exercise){
- return exercise.steps[0]?.box||exercise.steps[0]?.probabilityArea||integralAnswerIds.includes(exercise.id)?1:undefined;
+export function answerPicture(exercise:Exercise){
+ const picture=stepPicture(exercise.steps,exercise.id);
+ if(picture)return picture;
+ const Graph=exercise.region?Math2GeometryAnswerDiagram:diagrams.get(exercise.id);
+ if(!Graph)return null;
+ // For a moving boundary or a retraced segment, see the setup first.
+ return {
+   after:integralAnswerIds.includes(exercise.id)?1:undefined,
+   node:<Graph key={exercise.id} exercise={exercise}/>,
+   pair:true,
+ } as const;
 }
 
 export function answerGraph(exercise:Exercise){
- const box=exercise.steps[0]?.box;
- if(box)return <BoxAnswer key={exercise.id} task={box}/>;
- const area=exercise.steps[0]?.probabilityArea;
- if(area)return <ProbabilityPicture key={exercise.id} area={area}/>;
- const Graph=exercise.region?Math2GeometryAnswerDiagram:diagrams.get(exercise.id);
- return Graph?<Graph key={exercise.id} exercise={exercise}/>:null;
+ return answerPicture(exercise)?.node??null;
 }
 
 export default function ExerciseAnswerDiagram({exercise}:{exercise:Exercise}){

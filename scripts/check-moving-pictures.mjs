@@ -1,6 +1,7 @@
 // Open the actual question, step into its solution and sample the actual marks
 // during playback. Use page time (never a replacement animation timeline).
 import assert from "node:assert/strict";
+import {sampleLinked} from "./linked-picture-probes.mjs";
 import {createRequire} from "node:module";
 import {mkdir,writeFile} from "node:fs/promises";
 import {loadContent} from "./content-module.mjs";
@@ -12,10 +13,15 @@ const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE?
 const {exerciseById,questionBank}=await loadContent("lessons");
 const {slices,roundTrips}=await loadContent("../lib/integral-pictures");
 const group=env.MATHCANVAS_PICTURE_GROUP??"all";
+function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.drawing.task;}
+const linked=q=>q.steps.find(s=>["confidence","tangent"].includes(s.drawing?.kind))?.drawing;
 const cases=[
  ...Object.keys(slices),...Object.keys(roundTrips),
- ...questionBank.filter(q=>q.steps[0]?.probabilityArea).map(q=>q.id),
-].filter(id=>group==="all"||(exerciseById[id].steps[0]?.probabilityArea?"probability":"integral")===group);
+ ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
+].filter(id=>{
+ const q=exerciseById[id],picture=linked(q);
+ return group==="all"||(group==="linked"&&picture)||(picture?.kind??(areaFor(q)?"probability":"integral"))===group;
+});
 assert.ok(cases.length>0&&new Set(cases).size===cases.length,group);
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 const context=await browser.newContext({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
@@ -26,7 +32,7 @@ const errors=[],rows=[];
 page.on("pageerror",e=>errors.push(String(e)));
 await mkdir(dir,{recursive:true});
 const figure=page.locator("#return-question .feedback .moving-figure:visible");
-const svg=figure.locator("svg[data-sweep]");
+const svg=figure.locator("svg[data-sweep],svg[data-time]");
 const next=page.locator("#return-question .step-next:visible");
 async function open(id) {
   const slug=exerciseById[id].lesson;
@@ -137,16 +143,23 @@ function expectedProbability(area,f){
   return [Math.min(0,far),Math.max(0,far),Math.abs(at),at,126-105*Math.exp(-(at**2)/2)];
 }
 const photo=async tag=>page.screenshot({path:dir+"/"+tag+".png"});
-const see=async fraction=>page.waitForFunction(f=>Number(document.querySelector("#return-question [data-sweep]")?.getAttribute("data-sweep"))>=f,fraction);
+const see=async (fraction,replaying=false)=>page.waitForFunction(([f,again])=>{
+  const data=document.querySelector("#return-question .feedback .moving-figure svg")?.dataset;
+  const t=Number(data?.sweep??data?.time);
+  return again?t<f:t>=f;
+},[fraction,replaying]);
 try{
   for(const id of cases){
-    const area=exerciseById[id].steps[0]?.probabilityArea;
-    const trip=!!roundTrips[id],key=area?area.kind+(
+    const area=areaFor(exerciseById[id]);
+    const scene=linked(exerciseById[id]),timer=scene?"data-time":"data-sweep";
+    const tag=scene?.kind==="tangent"?"tangent-"+(1+Math.sign(scene.task.p**2+scene.task.c-scene.task.q)):
+      scene?"confidence-"+scene.task.from+"-"+scene.task.to:null;
+    const trip=!!roundTrips[id],key=tag??(area?area.kind+(
       area.kind==="tail"?(area.boundary<0?"-add":"-subtract"):
       area.kind==="between"?(area.lo<0?"-left":"-right"):""
-    ):trip?"trip":slices[id].variable;
+    ):trip?"trip":slices[id].variable);
     const action=await open(id);
-    const drawing=svg.evaluate(sample);
+    const drawing=scene?svg.evaluate(sampleLinked,scene):svg.evaluate(sample);
     const shot=!rows.some(r=>r.kind===key);
     if(shot){
       await photo(key+"-first");
@@ -163,7 +176,7 @@ try{
       assert.ok(f>=last&&f<=1,id);
       last=f;
       const t=2*f-1,t2=t*t;
-      const expected=area?expectedProbability(area,f):trip?[t2,t2,f,(t<=0?1-t2:1)/2,(1+Math.sign(t)*t2)/2]:[f,f,f,f,0,0,0,0];
+      const expected=scene?[0]:area?expectedProbability(area,f):trip?[t2,t2,f,(t<=0?1-t2:1)/2,(1+Math.sign(t)*t2)/2]:[f,f,f,f,0,0,0,0];
       assert.equal(values.length,expected.length,id);
       for(const [i,x] of values.entries())peak=Math.max(peak,Math.abs(x-expected[i]));
     }
@@ -174,15 +187,17 @@ try{
     await stop.check();
     await see(1);
     await stop.uncheck();
-    await page.waitForFunction(()=>Number(document.querySelector("#return-question [data-sweep]")?.getAttribute("data-sweep"))<.9);
+    await see(.9,true);
     await stop.check();
-    assert.equal(await svg.getAttribute("data-sweep"),"1");
+    assert.equal(await svg.getAttribute(timer),"1");
     await layout(action,id+" manual");
+    if(scene)assert.ok((await svg.evaluate(sampleLinked,scene))[0][1]<.001,id+" stopped");
     await page.emulateMedia({reducedMotion:"reduce"});
     const other=await open(id);
-    assert.equal(await svg.getAttribute("data-sweep"),"1");
+    assert.equal(await svg.getAttribute(timer),"1");
     assert.equal(await stop.count(),0);
     await layout(other,id+" system");
+    if(scene)assert.ok((await svg.evaluate(sampleLinked,scene))[0][1]<.001,id+" system");
     if(shot)await photo(key+"-still");
     await page.emulateMedia({reducedMotion:"no-preference"});
     rows.push({id,kind:key,frames:frames.length,peak,info});

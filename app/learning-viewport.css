@@ -455,3 +455,17 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .box-givens svg{max-height:min(30svh,184px)}
  .walkthrough-visuals>.box-picture svg{max-height:180px}
 }
+
+.tangent-picture{max-width:435px}
+.tangent-picture .moving-label{font-size:20px}
+@media (max-width:419px){
+ .feedback .tangent-picture{margin-inline:-9px}
+ .tangent-picture .moving-label{font-size:22px}
+}
+
+.confidence-picture .moving-label{font-size:18px}
+.confidence-picture figcaption{margin-bottom:4px}
+@media (max-width:419px){
+ .feedback .confidence-picture{margin-inline:-9px}
+ .confidence-picture .moving-label{font-size:20px}
+}

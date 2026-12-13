@@ -64,7 +64,7 @@ export function construct(kind:Construction,n:number,orientation:string,tail=2):
 function pictured(box:BoxTask,item:Q):Q{
  if(!item.steps?.length)throw Error("A box needs an explanation");
  const [first,...rest]=item.steps;
- return {...item,steps:[{...first,box},...rest]};
+ return {...item,steps:[{...first,drawing:{kind:"box",task:box}},...rest]};
 }
 export function checkPartition(a:number,b:number,useTotal:boolean):Q {
  const steps=useTotal?a+b:b;

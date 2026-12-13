@@ -1,13 +1,18 @@
 import {q,m,type Bank,type Q} from "./matha-authoring";
+import {confidenceQuestion} from "./confidence-comparison";
+import type {ConfidenceComparison} from "../lib/confidence";
 import {refineFamily} from "./review-family-refinement";
 import type {Lesson,Exercise} from "./lessons";
 
 type Part={id:string;title:string;why:string;keys:number[];sample:Q;items:Q[]};
-type Case=[prompt:string,answer:string,hint:string];
+type Case=[prompt:string,answer:string,hint:string,comparison?:ConfidenceComparison];
 
 // The explanation can name the conclusion. A hint must leave the decision to the learner.
 function part(id:string,title:string,why:string,keys:number[],[example,...items]:[Case,Case,...Case[]]):Part{
- const build=([prompt,answer,hint]:Case)=>q(prompt,answer,hint,answer);
+ const build=([prompt,answer,hint,comparison]:Case)=>{
+  const item=q(prompt,answer,hint,answer);
+  return comparison?confidenceQuestion(item,comparison):item;
+ };
  return {id,title,why,keys,sample:build(example),items:items.map(build)};
 }
 
@@ -65,9 +70,9 @@ export function refineInference(bank:Bank,chapter:{lessons:Lesson[];exercises:Ex
   ]),
   part("interval-confidence","信頼係数と幅","正規分布を使う両側の信頼区間では、標準誤差が同じなら信頼係数が高いほど幅が広がります。",[3],[
    [m`標本平均 $50$、標準誤差 $1$ です。正規分布を使い、両側 $95\%$ 信頼区間の幅を求めなさい。係数は $1.96$ とします。`,m`中心から両端までの距離は $1.96\times1$ です。区間は $[48.04,51.96]$ で、幅は $2\times1.96=3.92$ です。`,"中心から同じ距離だけ左右に進み、両端を比べます。"],
-   [m`同じ標本で正規分布を使い、母平均の両側信頼区間を作ります。$90\%$ と $95\%$ ではどちらが広いですか。`,m`$95\%$ の方です。標準誤差は変わらず、正規分布の中央により大きな面積を取るためです。`,"中央に取る面積と、境界から中心までの距離を結び付けます。"],
-   ["同じ標本で正規分布を使う両側の信頼区間を作ります。信頼係数を下げると、幅はどうなりますか。","狭くなります。中央に取る面積が減ると両端が中心に近づきます。標準誤差は同じです。","正規分布の両側に残る面積は、合わせてどう変わりますか。"],
-   ["同じ標本で正規分布を使う両側の信頼区間を二つ作りました。狭い方が必ず優れていますか。","いいえ。信頼係数を下げても幅は狭くなります。どの程度の信頼係数が必要かも考えます。","幅を狭くしたとき、母数を含む割合はどうなりますか。"]
+   [m`同じ標本で正規分布を使い、母平均の両側信頼区間を作ります。$90\%$ と $95\%$ ではどちらが広いですか。`,m`$95\%$ の方です。標準誤差は変わらず、正規分布の中央により大きな面積を取るためです。`,"中央に取る面積と、境界から中心までの距離を結び付けます。",{from:90,to:95}],
+   ["同じ標本で、正規分布を使って母平均の両側信頼区間を作ります。信頼係数を下げると、幅はどうなりますか。","狭くなります。中央に取る面積が減ると両端が中心に近づきます。標準誤差は同じです。","正規分布の両側に残る面積は、合わせてどう変わりますか。",{from:95,to:90}],
+   ["同じ標本で、正規分布を使って母平均の両側信頼区間を二つ作りました。狭い方が必ず優れていますか。","いいえ。信頼係数を下げても幅は狭くなります。どの程度の信頼係数が必要かも考えます。","同じ方法で幅を狭くしたとき、母平均を含む区間の割合はどうなりますか。",{from:99,to:95}]
   ]),
   part("interval-repeat","標本によって変わる区間","同じ母集団の母数は固定されています。標本が変わると区間は変わり得ます。",[4,7],[
    ["同じ母集団から $2$ 回標本を取り、別々の信頼区間が得られました。母平均が変化した証拠ですか。","いいえ。母平均が同じでも、標本平均が異なれば区間の位置は変わります。","区間の中心を決める値は、どのデータから求めましたか。"],

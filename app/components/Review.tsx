@@ -13,6 +13,8 @@ import { Practice, type QueueItem } from "./Practice";
 import {QuestionDiagram} from "./ExerciseAnswerDiagram";
 import ReviewGuide from "./ReviewGuide";
 import LearningProgress from "./LearningProgress";
+import {startReviewQueue,readReviewQueue,finishReviewQueue} from "../lib/review-session";
+import {LessonQueue} from "./LessonQueue";
 
 const filters = { due: "今日の復習", missed: "もう一度", all: "すべての記録" };
 const subjects = ["数学I","数学A","数学II","数学B","数学III","数学C","中学数学"];
@@ -20,7 +22,7 @@ const lessonsBySlug = new Map(lessons.map(l=>[l.slug,l]));
 const date = (timestamp:number) => new Date(timestamp).toLocaleDateString("ja-JP");
 const pageSize = 10;
 
-type Session = {items: QueueItem[]; help?: Exercise};
+type Session = {items: QueueItem[]; help?: Exercise; queue?: string; startAt?:string};
 function ReviewSession({session,finish,record}:{session:Session;finish:()=>void;record:boolean}){
   const [help,setHelp] = useState(session.help);
   const [progress,setProgress] = useState(0);
@@ -39,25 +41,39 @@ function ReviewSession({session,finish,record}:{session:Session;finish:()=>void;
       <div className="task-pane">
         {help?<div id="record-help" className="review-record-guide">
           <ReviewGuide exercise={help} onClose={finish} onReturn={()=>setHelp(undefined)}/>
-        </div>:<Practice items={session.items} label="復習" onProgressChange={setProgress} onComplete={finish}/>}
+        </div>:<Practice startAt={session.startAt} items={session.items} label="復習" onProgressChange={setProgress} onComplete={finish}/>}
       </div>
     </div>
   </main>;
 }
 
 export default function Review({record=false}:{record?:boolean}) {
-  const {attempts,ready,importData,add}=useProgress();
-  const [page,setPage]=useState(0);
-  const [filter,setFilter]=useState<keyof typeof filters>(record?"all":"due");
-  const [subject,setSubject]=useState("すべて");
-  const [session,setSession]=useState<Session|null>(null);
+  const {ready}=useProgress();
+  if(!ready)return <main id="main" className="wrap review-hub">
+    <h1>{record?"学習記録":"復習"}</h1>
+    <p role="status">記録を読み込んでいます。</p>
+  </main>;
+  return <ReviewList record={record}/>;
+}
+
+function ReviewList({record}:{record:boolean}){
+  const {attempts,importData,add}=useProgress();
+  const [returning]=useState(()=>readReviewQueue(record,new URLSearchParams(window.location.search),subjects));
+  const view=returning?.view;
+  const [page,setPage]=useState(view?.page??0);
+  const [filter,setFilter]=useState<keyof typeof filters>(view?.filter??(record?"all":"due"));
+  const [subject,setSubject]=useState(view?.subject??"すべて");
+  const [session,setSession]=useState<Session|null>(returning?.session??null);
   const [notice,setNotice]=useState("");
-  const resume=useRef<{top:number;id?:string}>({top:0});
+  const resume=useRef<{top:number;id?:string}>({top:view?.top??0,id:view?.id});
   function begin(next:Session,id?:string){
     resume.current={top:window.scrollY,id};
-    setSession(next);
+    const queue=startReviewQueue(record,next.items,{page,subject,filter,...resume.current});
+    setSession({...next,queue});
   }
   function finish(){
+    finishReviewQueue(session?.queue);
+    if(returning)window.history.replaceState(window.history.state,"",window.location.pathname);
     setSession(null);
     requestAnimationFrame(()=>{
       const {top,id}=resume.current;
@@ -67,7 +83,9 @@ export default function Review({record=false}:{record?:boolean}) {
       target?.focus({preventScroll:true});
     });
   }
-  if(session)return <ReviewSession session={session} finish={finish} record={record}/>;
+  if(session)return <LessonQueue value={session.queue}>
+    <ReviewSession session={session} finish={finish} record={record}/>
+  </LessonQueue>;
 
   const selected=reviewRecords(attempts,filter);
   const visible=selected.filter(({exercise})=>subject==="すべて"||subjectForChapter(lessonsBySlug.get(exercise.lesson)!.chapter)===subject);
@@ -89,7 +107,6 @@ export default function Review({record=false}:{record?:boolean}) {
   };
   return <main id="main" className="wrap review-hub">
     <h1>{record?"学習記録":"復習"}</h1>
-    {!ready?<p role="status">記録を読み込んでいます。</p>:<>
       {!!attempts.length&&<div className="review-filters">
         <select aria-label="科目の絞り込み" value={subject} onChange={e=>{setSubject(e.target.value);setPage(0);}}>
           <option value="すべて">全科目</option>
@@ -135,8 +152,7 @@ export default function Review({record=false}:{record?:boolean}) {
         <span className="meta" role="status">{current+1} / {pages}ページ</span>
         <button className="button secondary" disabled={current===pages-1} onClick={()=>turn(current+1)}>次の10問</button>
       </nav>}
-    </>}
-    {record&&ready&&<section className="backups">
+    {record&&<section className="backups">
       <h2>記録を持ち運ぶ</h2>
       <p>記録はこのブラウザに保存されます。端末を替えるときやデータを消す前に書き出してください。</p>
       <button className="button secondary" onClick={()=>{downloadBackup(attempts);setNotice("学習記録を書き出しました。")}}>記録を書き出す</button>

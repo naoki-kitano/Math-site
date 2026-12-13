@@ -1,7 +1,8 @@
-import type {Lesson, Exercise, Example} from "./lessons";
+import {heightTex,lineTex,type TangentTarget} from "../lib/tangent-height";
+import type {Lesson, Exercise, Example, Step} from "./lessons";
 const m=String.raw;
 export const math3ApplicationsOrder=["tangent-at-point","normal-line","unknown-contact","linear-approximation","mean-value-theorem","monotonicity-extrema","global-extrema","concavity-inflection","curve-sketch","roots-existence-count","derivative-inequalities","velocity-acceleration","optimization-model"].map(s=>"m3-"+s);
-type Q={family:string;prompt:string;answer:string;hint:string;working:string};
+type Q={family:string;prompt:string;answer:string;hint:string;working:string;steps?:Step[]};
 const q=(family:string,prompt:string,answer:string,hint:string,working:string):Q=>({family,prompt,answer,hint,working});
 const ex=(title:string,prompt:string,focus:string,working:string,answer:string):Example=>({title,prompt,steps:[{title:"着目する",text:focus},{title:"式をつなぐ",text:working},{title:"答えと確認",text:answer}]});
 type Support=Lesson["supplements"][number];
@@ -12,7 +13,7 @@ function add(slug:string,title:string,description:string,introduction:string[],r
  const lesson:Lesson={slug:"m3-"+slug,title,basicsTitle:title,chapter:"微分の応用",subject:"数学III",description,introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"前提を確かめる"}]};
  math3Chapter5Lessons.push(lesson);
  for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)
-  items.forEach((item,i)=>math3Chapter5Exercises.push({id:lesson.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:lesson.slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]}));
+  items.forEach((item,i)=>math3Chapter5Exercises.push({id:lesson.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:lesson.slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:item.steps??[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]}));
 }
 
 add("tangent-at-point","接点と接線","接点の高さは元の関数で、そこでの傾きは導関数で求めます。",[
@@ -70,6 +71,21 @@ add("normal-line","接線に垂直な法線","接点で接線を直角に回す�
  q("vertical-normal",m`$y=(x+2)^2$ の頂点での法線は？`,m`$x=-2$`,m`頂点の横の座標を求めます。`,m`$f'(x)=2(x+2)$ がゼロになる $x=-2$ で接線は水平です。`)
 ],"m3-tangent-at-point");
 
+// The graph is attached to the decision to compare heights. The algebra
+// must still establish every possible t, including a double root or none.
+function heightSteps(tangent:TangentTarget,reason:string,answer:string):Step[]{
+ const {p,q}=tangent;
+ const text=m`接点の横座標を $t$ とすると傾きは $2t$。接線 $y=${lineTex(tangent)}$ の $x=${p}$ での高さ $h=${heightTex(tangent)}$ を、指定点の高さ $${q}$ と比べます。`;
+ return [
+  {title:"指定点と高さをそろえる",text,drawing:{kind:"tangent",task:tangent}},
+  {title:m`高さが $h=${q}$ になる条件`,text:reason+answer},
+ ];
+}
+function through(tangent:TangentTarget,prompt:string,answer:string,reason:string):Q{
+ const hint=m`接点の横座標を $t$ とします。接線上で $x=${tangent.p}$ のとき、$y$ はいくつならよいでしょうか。`;
+ return {...q("through-point",prompt,answer,hint,reason),steps:heightSteps(tangent,reason,answer)};
+}
+
 add("unknown-contact","接点が未知の接線","接点を文字で置き、そこに引いた接線が指定の点を通る条件を作ります。",[
  m`「ある点を通る接線」では、その点が接点とは限りません。接線が通る点と、曲線に触れる点を分けます。`,
  m`接点の横の座標を $t$ と置けば、縦の座標は $f(t)$、接線の傾きは $f'(t)$。まず $y-f(t)=f'(t)(x-t)$ と書き、指定された点を代入します。`
@@ -80,20 +96,20 @@ add("unknown-contact","接点が未知の接線","接点を文字で置き、そ
  support("through-point","通る点を接線の式に代入する",m`接点 $(t,f(t))$ と指定点 $(p,q)$ を区別します。接点で微分可能なら、指定点を接線の式に代入して $t$ を求められます。`,m`q-f(t)=f'(t)(p-t)`,m`$(0,-4)$ を通る $y=x^2$ の接線は？`,m`$y=2tx-t^2$ に代入し $t^2=4$。$t=\pm2$ から $y=4x-4$ と $y=-4x-4$。`),
  support("parallel","傾きから接点を決める",m`接線の傾きが分かっているなら、接点での導関数の値と等しくします。その後、関数値から接点の高さを求めます。`,m`f'(t)=m`,m`$y=x^2$ の接線のうち、傾きが $4$ のものを求めなさい。`,m`$2t=4$ より $t=2$。接点 $(2,4)$ から $y-4=4(x-2)$、$y=4x-4$。`)
 ],[
- q("through-point",m`$y=x^2$ の接点を $(t,t^2)$ とした接線が $(0,-4)$ を通る条件を求め、接線も書きなさい。`,m`$t^2=4$。$y=4x-4$、$y=-4x-4$。`,m`$y=2tx-t^2$ に指定点を代入します。`,m`$-4=-t^2$ より $t=\pm2$。両方を接線の式へ戻します。`),
+ through({p:0,q:-4,c:0},m`$y=x^2$ の接点を $(t,t^2)$ とした接線が $(0,-4)$ を通る条件を求め、接線も書きなさい。`,m`$t^2=4$。$t=\pm2$ を戻すと、$y=4x-4$、$y=-4x-4$。`,m`$-t^2=-4$ より、条件は `),
  q("parallel",m`$y=x^2$ の傾き $2$ の接線は？`,m`$y=2x-1$`,m`接点 $x=t$ での傾きは $f'(t)=2t$。これを指定された傾き $2$ と等しくします。`,m`$t=1$、接点 $(1,1)$。$y-1=2(x-1)$。`)
 ],[
- q("through-point",m`点 $(1,0)$ を通る $y=x^2$ の接線をすべて求めなさい。`,m`$y=0$、$y=4x-4$。`,m`$y=2tx-t^2$ に、通る点 $(1,0)$ の座標を入れます。`,m`接線 $y=2tx-t^2$ に $(1,0)$ を入れると $0=2t-t^2$。$t(t-2)=0$ より $t=0,2$ を接線の式に戻します。`),
+ through({p:1,q:0,c:0},m`点 $(1,0)$ を通る $y=x^2$ の接線をすべて求めなさい。`,m`$y=0$、$y=4x-4$。`,m`$2t-t^2=0$ より $t(2-t)=0$。$t=0,2$ を接線の式に戻すと、`),
  q("parallel",m`$y=\log x$ の接線で $y=x$ と平行なものは？`,m`$y=x-1$`,m`接点は $t>0$、傾きは $\dfrac1t$。`,m`$\dfrac1t=1$ より $t=1$。点 $(1,0)$ を通る傾き $1$ の直線です。`)
 ],[
- q("through-point",m`$(0,-9)$ を通る $y=x^2$ の接線をすべて求めなさい。`,m`$y=6x-9$、$y=-6x-9$。`,m`$y=2tx-t^2$ に、通る点 $(0,-9)$ の座標を入れます。`,m`$-9=-t^2$ より $t=\pm3$。$y=2tx-t^2$ に戻します。`),
- q("through-point",m`$(0,0)$ を通る $y=x^2+1$ の接線をすべて求めなさい。`,m`$y=2x$、$y=-2x$。`,m`接線は $y=2tx-t^2+1$ です。`,m`指定点より $0=1-t^2$。$t=\pm1$ を代入します。`),
- q("through-point",m`$(0,1)$ を通る $y=x^2$ の接線は存在しますか。`,m`存在しません。`,m`通過条件が実数の接点を与えるか調べます。`,m`接点 $(t,t^2)$ での接線は $y=2tx-t^2$。$(0,1)$ を通るには $1=-t^2$ が必要で、実数の解はありません。`),
+ through({p:0,q:-9,c:0},m`$(0,-9)$ を通る $y=x^2$ の接線をすべて求めなさい。`,m`$y=6x-9$、$y=-6x-9$。`,m`$-t^2=-9$ より $t=\pm3$。それぞれ接線の式に戻すと、`),
+ through({p:0,q:0,c:1},m`$(0,0)$ を通る $y=x^2+1$ の接線をすべて求めなさい。`,m`$y=2x$、$y=-2x$。`,m`$-t^2+1=0$ より $t=\pm1$。それぞれ接線の式に戻すと、`),
+ through({p:0,q:1,c:0},m`$(0,1)$ を通る $y=x^2$ の接線は存在しますか。`,m`存在しません。`,m`実数 $t$ では $-t^2\leqq0$。高さ $1$ には届かないので、条件を満たす接線は`),
  q("parallel",m`$y=x^3$ の接線で、傾きが $3$ のものをすべて求めなさい。`,m`$y=3x-2$、$y=3x+2$。`,m`接点 $x=t$ での傾き $f'(t)=3t^2$ を、指定された傾き $3$ と等しくします。`,m`$t=\pm1$。$(1,1)$ と $(-1,-1)$ で点傾き式を作ります。`),
  q("parallel",m`$y=e^x$ の傾き $e$ の接線は？`,m`$y=ex$`,m`$e^t=e$ より接点を求めます。`,m`$t=1$、接点 $(1,e)$。$y-e=e(x-1)$。`),
  q("parallel",m`$y=\log x$ の傾き $\dfrac12$ の接線は？`,m`$y=\dfrac{x}{2}+\log2-1$`,m`$\dfrac1t=\dfrac12$ を解きます。`,m`$t=2>0$、$y-\log2=\dfrac12(x-2)$。`)
 ],[
- q("through-point",m`$(0,-2)$ を通る $y=x^2+2$ の接線をすべて求めなさい。`,m`$y=4x-2$、$y=-4x-2$。`,m`接線 $y=2tx-t^2+2$ に指定点を入れます。`,m`$-2=-t^2+2$ より $t=\pm2$。両方の式を求めます。`),
+ through({p:0,q:-2,c:2},m`$(0,-2)$ を通る $y=x^2+2$ の接線をすべて求めなさい。`,m`$y=4x-2$、$y=-4x-2$。`,m`$-t^2+2=-2$ より $t=\pm2$。それぞれ接線の式に戻すと、`),
  q("parallel",m`$y=\dfrac1x$ の傾き $-1$ の接線をすべて求めなさい。`,m`$y=-x+2$、$y=-x-2$。`,m`$-\dfrac1{t^2}=-1$、$t\ne0$ を解きます。`,m`$t=\pm1$。接点 $(1,1)$、$(-1,-1)$ を使います。`)
 ],"m3-tangent-at-point");
 
@@ -396,7 +412,7 @@ optimization.supplements.push(
 const motion=math3Chapter5Lessons.find(l=>l.slug==="m3-velocity-acceleration")!;
 motion.supplements.push(support("speed-change","速度の符号から速さの式へ",m`速度が負の区間では速さは $-v$ なので、速さの変化率は加速度 $a$ の符号を変えた $-a$ です。速度の符号が変わるときは区間を分けます。`,m`v=3t-12<0\quad(0<t<4),\qquad |v|=12-3t`,m`時刻 $t$ 秒での速度が $v=3t-12$ メートル毎秒のとき、$0<t<4$ で速さは増えますか。`,m`$v<0$ なので速さは $|v|=12-3t$ メートル毎秒です。変化率が $-3$ で負なので、速さは減ります。`));
 function extra(slug:string,stage:Exercise["stage"],id:string,item:Q){
- math3Chapter5Exercises.push({id:"m3-"+slug+"-"+stage+"-"+id+"-v1",lesson:"m3-"+slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]});
+ math3Chapter5Exercises.push({id:"m3-"+slug+"-"+stage+"-"+id+"-v1",lesson:"m3-"+slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:item.steps??[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]});
 }
 extra("optimization-model","review","minimum",q("area-infimum",m`周 $12\,\mathrm{cm}$ の長方形で、辺は正です。面積に最小値はありますか。`,m`ありません。`,m`$0<x<6$ の端で面積がどうなるか調べます。`,m`$A=x(6-x)>0$ で、$x\to0+$ なら $A\to0$。ゼロの面積は取りません。`));
 extra("optimization-model","review","endpoint",q("constrained-area",fenceProblem(14,m`壁に垂直な辺が $x\,\mathrm m$ で、$1\le x\le2$ のとき、最大面積は？`),m`$20\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $10\,\mathrm m$。`,m`$A=x(14-2x)$ の増減を指定区間で見ます。`,m`$A'=14-4x>0$ なので右端 $x=2$ が最大。$A(2)=20$。`));
@@ -434,8 +450,8 @@ export const math3ApplicationsCheckSelection=[
 ] as const;
 // Keep the assessment family and review route, but change the mathematical
 // condition. A sign, an endpoint or a zero can change the conclusion.
-function checkTask(prompt:string,answer:string,hint:string,working:string){
- return {prompt,answer,hints:[hint],steps:[{title:"考えて進める",text:working},{title:"答え",text:answer}]};
+function checkTask(prompt:string,answer:string,hint:string,working:string,tangent?:TangentTarget){
+ return {prompt,answer,hints:[hint],steps:tangent?heightSteps(tangent,working,answer):[{title:"考えて進める",text:working},{title:"答え",text:answer}]};
 }
 type CheckKey=(typeof math3ApplicationsCheckSelection)[number][0]|"closed"|"unique";
 const checkPractice:Record<CheckKey,ReturnType<typeof checkTask>>={
@@ -453,7 +469,7 @@ const checkPractice:Record<CheckKey,ReturnType<typeof checkTask>>={
   m`点 $(1,2)$ を通る $y=x^2+1$ の接線をすべて求めなさい。`,
   m`$y=2x$ の一本です。`,
   m`接点の横座標を $t$ として、指定された点が接線上にある条件を書きます。`,
-  m`接線は $y=2tx-t^2+1$。$(1,2)$ を代入すると $2=2t-t^2+1$、つまり $(t-1)^2=0$ なので $t=1$ だけです。`),
+  m`$2t-t^2+1=2$ は $(t-1)^2=0$ と同じです。接点の横座標は $t=1$ だけなので、接線は `,{p:1,q:2,c:1}),
  "linear-approximation":checkTask(
   m`$x=1$ での一次近似を使って $\frac{1}{0.98}$ を求めなさい。`,
   m`$\dfrac{1}{0.98}\approx1.02$`,

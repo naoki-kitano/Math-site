@@ -13,7 +13,7 @@ const dir=env.MATHCANVAS_SCREENSHOTS??"outputs/boxes-"+engine+"-"+width;
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
 const {questionBank}=await loadContent("lessons");
 const {movesBox}=await loadContent("../lib/box-geometry");
-const all=questionBank.filter(q=>q.steps[0]?.box);
+const all=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==="box"));
 const selected=all.filter(q=>!env.MATHCANVAS_BOX_FILTER||new RegExp(env.MATHCANVAS_BOX_FILTER).test(q.id));
 assert.ok(selected.length);
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
@@ -54,7 +54,7 @@ async function sample(el,follow){
   return lo<=hi;
  }
  let frames=0,first=null,last=null,previous=-1,start=performance.now();
- do{
+ for(;;){
   const t=Number(svg.dataset.time);
   first??=t;last=t;
   if(previous!==t){
@@ -87,7 +87,7 @@ async function sample(el,follow){
   if(!follow||t===1)break;
   if(performance.now()-start>8500){warn("incomplete",{t});break;}
   await new Promise(requestAnimationFrame);
- }while(true);
+ }
  const current=document.querySelector("#return-question .step-next");
  const c=rect(current),bottom=rect(current.parentElement).top,above=rect(document.querySelector(".topbar")).bottom;
  const shown=current.contains(document.elementFromPoint(c.left+c.width/2,c.top+c.height/2));
@@ -100,7 +100,7 @@ async function sync(){
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))});
 }
 async function run(q){
- const task=q.steps[0].box;
+ const task=q.steps.find(s=>s.drawing?.kind==="box").drawing.task;
  const key=task.kind==="section"?task.kind+"-"+task.parallel:JSON.stringify(task);
  const play=motion&&movesBox(task)&&!sampled.has(key);
  const file=q.id.replace(/^ma-space-construction-check-ma-/,"chapter-");

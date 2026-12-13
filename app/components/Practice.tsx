@@ -1,13 +1,12 @@
 "use client";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { useStepAlignment } from "../lib/use-step-alignment";
-import {movesBox} from "../lib/box-geometry";
 import ReviewGuide from "./ReviewGuide";
 import Link from "./SiteLink";
 import { type Exercise } from "../content/lessons";
 import { MathText, Formula } from "./MathText";
 import ExampleSteps from "./ExampleSteps";
-import {answerGraph,answerVisualAfter,QuestionDiagram} from "./ExerciseAnswerDiagram";
+import {answerPicture,QuestionDiagram} from "./ExerciseAnswerDiagram";
 import Math1LogicAnswerDiagram from "./Math1LogicAnswerDiagram";
 import LearningStepControls from "./LearningStepControls";
 export {Steps} from "./StepList";
@@ -15,11 +14,12 @@ import { useProgress } from "./Progress";
 import { matchesNumber, historyFor, makeAttempt, type Outcome } from "../lib/progress";
 
 export type QueueItem={exercise:Exercise;reviewOf?:string;afterHelp?:boolean};
-export function Practice({items,label,resume=false,active=true,onComplete,onExtra,onStop,onBack,onProgressChange}:{items:QueueItem[];label:string;resume?:boolean;active?:boolean;onComplete?:()=>void;onExtra?:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
+export function Practice({items,label,resume=false,startAt,active=true,onComplete,onExtra,onStop,onBack,onProgressChange}:{items:QueueItem[];label:string;resume?:boolean;startAt?:string;active?:boolean;onComplete?:()=>void;onExtra?:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
   const {attempts,ready}=useProgress();
   if(!ready)return <p role="status">練習を読み込んでいます。</p>;
-  const next=resume?items.findIndex(item=>!historyFor(item.reviewOf??item.exercise.id,attempts).length):0;
-  return <Session items={items} label={label} start={next<0?0:next} active={active} onComplete={onComplete} onExtra={onExtra} onStop={onStop} onBack={onBack} onProgressChange={onProgressChange}/>;
+  const requested=startAt?items.findIndex(item=>item.exercise.id===startAt):-1;
+  const next=requested>=0?requested:resume?items.findIndex(item=>!historyFor(item.reviewOf??item.exercise.id,attempts).length):0;
+  return <Session key={startAt} items={items} label={label} start={next<0?0:next} active={active} onComplete={onComplete} onExtra={onExtra} onStop={onStop} onBack={onBack} onProgressChange={onProgressChange}/>;
 }
 function Session({items,label,start,active,onComplete,onExtra,onStop,onBack,onProgressChange}:{items:QueueItem[];label:string;start:number;active:boolean;onComplete?:()=>void;onExtra?:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
   const [index,setIndex]=useState(start),[questionProgress,setQuestionProgress]=useState(0);
@@ -38,8 +38,7 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
   const [revealed,setRevealed]=useState(false),[paperDone,setPaperDone]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false),[usedHelp,setUsedHelp]=useState(item.afterHelp??false);
   const [outcome,setOutcome]=useState<Outcome|null>(null),[invalid,setInvalid]=useState("");
-  const box=q.steps[0]?.box;
-  const graph=revealed?answerGraph(q):null;
+  const graph=revealed?answerPicture(q):null;
   const hasAnswer=q.kind==="choice"?choice!==null:q.kind==="number"?input.trim().length>0:true;
   const heading=useRef<HTMLHeadingElement>(null),recorded=useRef(false),previewed=useRef(false);
   const panel=useRef<HTMLElement>(null);
@@ -108,7 +107,7 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
       <Math1LogicAnswerDiagram exercise={q}/>
       <ExampleSteps steps={q.steps}
         conclusion={!answerInSteps&&<p className="answer-result"><MathText text={q.answer}/></p>}
-        visualSteps={graph?[graph]:[]} visualAfter={answerVisualAfter(q)} pairWithStep={box&&!movesBox(box)?"always":true}
+        visualSteps={graph?[graph.node]:[]} visualAfter={graph?.after} pairWithStep={graph?.pair}
         onContinue={outcome?next:undefined} onBack={onBack} onProgressChange={onProgressChange}
         completionAction={q.kind==="paper"&&paperDone&&!outcome?{label:hint||usedHelp?"説明で解けた":"自力で解けた",onClick:()=>record(hint||usedHelp?"assisted":"independent"),secondaryLabel:"もう一度解く",onSecondary:()=>record("retry")}:undefined}/>
     </div>}

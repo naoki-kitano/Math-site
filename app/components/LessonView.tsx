@@ -8,9 +8,7 @@ import Preparation from "./Preparation";
 import {knownExercise,knownReviewOf} from "../content/foundation-links";
 import {diagnosticTarget} from "../content/diagnostic-paths";
 import {useQuery} from "../lib/use-query";
-import {BoxAnswer} from "./BoxPicture";
-import {movesBox} from "../lib/box-geometry";
-import ProbabilityPicture from "./ProbabilityPicture";
+import {stepPicture} from "./StepPicture";
 import {mathBExampleVisualSteps} from "./MathBDiagrams";
 import MathBSimulation from "./MathBSimulation";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
@@ -18,7 +16,9 @@ import Link from "./SiteLink";
 import { exerciseById, exercises, questionBank, lessons, type Lesson } from "../content/lessons";
 import { chapters, subjectForChapter,subjectPath } from "../content/chapters";
 import {operationAnchor} from "../lib/lesson-operation";
-import {firstPracticeGroup,lessonPath,practiceForGroup} from "../lib/lesson-layout";
+import {afterRepair,firstPracticeGroup,lessonPath,lessonQueue,practiceForGroup,type AfterRepair} from "../lib/lesson-layout";
+import {useProgress} from "./Progress";
+import {LessonQueue} from "./LessonQueue";
 import {distinctSteps} from "../lib/step-heading";
 import { Formula, MathText } from "./MathText";
 import { Practice } from "./Practice";
@@ -47,6 +47,9 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const hasPacedVisual=Object.hasOwn(relationStarts,lesson.slug)||["jr-linear-equation","mc-vector-sum","mc-complex-rotation","rational","trig-unit-circle","trig-angle-change","m1-parabola-translation","m1-linear-inequalities","m1-interval-extrema"].includes(lesson.slug);
   const pacedBasics=!start;
   const defaultGroup=firstPracticeGroup(lesson);
+  const {attempts}=useProgress();
+  const [rejoined,setRejoined]=useState<AfterRepair>();
+  const startAt=(id:string,group?:string)=>rejoined?.task===id&&rejoined.group===group?rejoined.startAt:undefined;
   const [practiceGroup,setPracticeGroup]=useState<string>(defaultGroup);
   const [visitedGroups,setVisitedGroups]=useState<Set<string>>(()=>new Set([defaultGroup]));
   const [remaining,setRemaining]=useState<string[]>([]);
@@ -66,7 +69,8 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const originReview=knownReviewOf(params.get("fromReview"),origin,questionBank);
   const lessonItems=exercises.filter(e=>e.lesson===lesson.slug);
   const list=(stage:string)=>lessonItems.filter(e=>e.stage===stage).map(exercise=>({exercise}));
-  const {tasks,warmup,practice,hasPrep,hasWarmup,mathBCheckpoint,basicsEntry,pairs}=lessonPath(lesson,lessonItems,hasOperation);
+  const path=lessonPath(lesson,lessonItems,hasOperation);
+  const {tasks,warmup,practice,hasPrep,hasWarmup,mathBCheckpoint,basicsEntry,pairs}=path;
   const guided=(i:number)=>pairs[i].map(exercise=>({exercise}));
   const hasExtra=subject!=="数学II"&&list("review").length>0;
   const groups=[{id:"core",title:"章の要点"},...lesson.practiceGroups??[],{id:"all",title:"すべて"}];
@@ -82,10 +86,15 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const chapterLessons=lessons.filter(l=>l.chapter===lesson.chapter),position=chapterLessons.findIndex(l=>l.slug===lesson.slug);
   const previous=chapterLessons[position-1],next=chapterLessons[position+1];
   const visit=(id:string)=>{setVisited(old=>old.has(id)?old:new Set([...old,id]));setTask(id);};
-  const go=(id:string)=>{
+  const go=(id:string,rejoin=false)=>{
     const item=tasks.find(t=>t.id===id)??(id==="practice-extra"&&hasExtra?{id,hash:"practice-extra"}:id==="return"&&targetQuestion?.lesson===lesson.slug?{id,hash:"return-question"}:id==="target"&&target?{id,hash:"targeted-review"}:undefined);
     if(!item)return;
-    window.history.pushState({...window.history.state,mathcanvasFrom:task},"",`#${item.hash}`);
+    // A repaired exercise has rejoined the lesson. Remove only the detour
+    // from the new history entry, so browser Back still reaches the retry.
+    const url=new URL(window.location.href);
+    if(rejoin)for(const name of ["exercise","afterHelp","queue"])url.searchParams.delete(name);
+    url.hash=item.hash;
+    window.history.pushState({...window.history.state,mathcanvasFrom:task},"",url);
     setLastTask(task);visit(id);
     requestAnimationFrame(()=>{const pane=document.querySelector<HTMLElement>('.task-pane:not([hidden])'),heading=Array.from(pane?.querySelectorAll<HTMLElement>("h2,h3")??[]).find(element=>element.getClientRects().length>0)??pane;if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}});
   };
@@ -129,16 +138,26 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const fraction=taskProgress[task]??(exampleIndex>=0&&distinctSteps(lesson.examples[exampleIndex]?.steps??[]).length<=1?1:0);
   const progress=index<0?0:Math.min(100,Math.round(100*(index+fraction)/Math.max(1,tasks.length-1)));
   const afterPrep=hasWarmup?"warmup":basicsEntry;
-  const originHref=origin?returnToQuestion(origin,originReview):null;
-  return <main id="main"><section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1>{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
+  const queue=origin||task==="return"||task==="target"
+    ?params.get("queue")?.slice(0,80):lessonQueue(task,practiceGroup);
+  const originHref=origin?returnToQuestion(origin,originReview,undefined,undefined,queue):null;
+  const continuation=task==="return"&&targetQuestion&&!origin&&!params.has("reviewOf")&&params.get("afterHelp")==="1"
+    ?afterRepair(lesson,lessonItems,path,queue,targetQuestion,attempts,exerciseById):undefined;
+  const rejoin=continuation?()=>{
+    if(continuation.remaining)setRemaining(continuation.remaining);
+    if(continuation.group)selectGroup(continuation.group);
+    setRejoined(continuation);
+    go(continuation.task,true);
+  }:undefined;
+  return <LessonQueue value={queue}><main id="main"><section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1>{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
   <div className="wrap focused-layout"><div className="lesson-body">
     {index>=0&&<LearningProgress percent={progress} label="この教材の進み具合" description={tasks[index].label}/>}
     {originHref&&task!=="return"&&task!=="target"&&<div className="actions"><Link className="button secondary" href={originHref}>元の問題に戻る</Link></div>}
     {!originHref&&targetQuestion?.lesson===lesson.slug&&task!=="return"&&<div className="actions"><button className="button secondary" onClick={()=>go("return")}>元の問題に戻る</button></div>}
-    {show("return")&&<div className="task-pane" data-task-pane="return" hidden={task!=="return"}><ReturnQuestion slug={lesson.slug}/></div>}
+    {show("return")&&<div className="task-pane" data-task-pane="return" hidden={task!=="return"}><ReturnQuestion slug={lesson.slug} onComplete={rejoin}/></div>}
     {show("target")&&<div className="task-pane" data-task-pane="target" hidden={task!=="target"}><TargetedReview slug={lesson.slug}/></div>}
     {hasPrep&&show("prepare")&&<section className="block task-pane" id="ready" data-task-pane="prepare" hidden={task!=="prepare"}><Preparation slug={lesson.slug} onComplete={()=>go(afterPrep)} onProgressChange={value=>reportProgress("prepare",value)}/></section>}
-    {hasWarmup&&show("warmup")&&<section className="block task-pane" id="warmup" data-task-pane="warmup" hidden={task!=="warmup"}><h2>計算・用語のウォームアップ</h2><Practice label="ウォームアップ" items={warmup.map(exercise=>({exercise}))} onComplete={()=>go(basicsEntry)} onBack={flowFor("warmup").onBack} onProgressChange={flowFor("warmup").onProgressChange}/></section>}
+    {hasWarmup&&show("warmup")&&<section className="block task-pane" id="warmup" data-task-pane="warmup" hidden={task!=="warmup"}><h2>計算・用語のウォームアップ</h2><Practice startAt={startAt("warmup")} active={task==="warmup"} label="ウォームアップ" items={warmup.map(exercise=>({exercise}))} onComplete={()=>go(basicsEntry)} onBack={flowFor("warmup").onBack} onProgressChange={flowFor("warmup").onProgressChange}/></section>}
     {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" hidden={task!=="basics"}>
       {!hasFormula&&!hasPacedVisual&&<h2>{lesson.basicsTitle??lesson.title}</h2>}
       {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
@@ -159,22 +178,22 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     </section>}
     {lesson.examples.map((e,i)=>{
       const figure={slug:lesson.slug,index:i,exampleId:e.id};
-      const area=e.steps[0]?.probabilityArea,box=e.steps[0]?.box;
-      const paired=area||box?1:illustratedStep(lesson.slug,i);
+      const picture=stepPicture(e.steps,e.id??i);
+      const paired=picture?.after??illustratedStep(lesson.slug,i);
       const visualAfter=paired??calculusVisualAfter(lesson.slug,i);
-      const visualSteps=box?[<BoxAnswer key={e.id??i} task={box}/>]:area?[<ProbabilityPicture key={e.id??i} area={area}/>]:visualAfter!==undefined
+      const visualSteps=picture?[picture.node]:visualAfter!==undefined
         ? [<ExampleDiagram key={e.id??i} {...figure}/>]
         : subject==="数学B"?mathBExampleVisualSteps(lesson.slug,i):functionVisualSteps(lesson.slug,i);
       const id=`example-${i}`,guidedId=`guided-${i}`,pair=guided(i),afterExample=tasks[tasks.findIndex(t=>t.id===id)+1];
       return <Fragment key={e.id??i}>
-        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={box&&!movesBox(box)?"always":paired!==undefined} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
+        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={picture?.pair??(paired!==undefined)} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
           {!visualSteps.length&&<ExampleDiagram {...figure} step={exampleProgress[i]?.step??0}
             complete={exampleProgress[i]?.complete??(distinctSteps(e.steps).length<=1)}/>}
         </ExampleSteps></article></section>}
-        {lesson.guidedAfterExamples&&pair.length>0&&show(guidedId)&&<section className="block task-pane" id={i===0?"guided":`guided-${i+1}`} data-task-pane={guidedId} hidden={task!==guidedId}><h2>一緒に解く</h2><Practice items={pair} label="一緒に解く" onBack={flowFor(guidedId).onBack} onProgressChange={flowFor(guidedId).onProgressChange} onComplete={afterExample&&tasks[tasks.findIndex(t=>t.id===guidedId)+1]?()=>go(tasks[tasks.findIndex(t=>t.id===guidedId)+1].id):undefined}/></section>}
+        {lesson.guidedAfterExamples&&pair.length>0&&show(guidedId)&&<section className="block task-pane" id={i===0?"guided":`guided-${i+1}`} data-task-pane={guidedId} hidden={task!==guidedId}><h2>一緒に解く</h2><Practice startAt={startAt(guidedId)} active={task===guidedId} items={pair} label="一緒に解く" onBack={flowFor(guidedId).onBack} onProgressChange={flowFor(guidedId).onProgressChange} onComplete={afterExample&&tasks[tasks.findIndex(t=>t.id===guidedId)+1]?()=>go(tasks[tasks.findIndex(t=>t.id===guidedId)+1].id):undefined}/></section>}
       </Fragment>;
     })}
-    {!lesson.guidedAfterExamples&&list("guided").length>0&&show("guided-all")&&<section className="block task-pane" id="guided" data-task-pane="guided-all" hidden={task!=="guided-all"}><h2>一緒に解く</h2><Practice items={list("guided")} label="一緒に解く" onBack={flowFor("guided-all").onBack} onProgressChange={flowFor("guided-all").onProgressChange} onComplete={()=>go(tasks.some(t=>t.id==="practice")?"practice":"help")}/></section>}
+    {!lesson.guidedAfterExamples&&list("guided").length>0&&show("guided-all")&&<section className="block task-pane" id="guided" data-task-pane="guided-all" hidden={task!=="guided-all"}><h2>一緒に解く</h2><Practice startAt={startAt("guided-all")} active={task==="guided-all"} items={list("guided")} label="一緒に解く" onBack={flowFor("guided-all").onBack} onProgressChange={flowFor("guided-all").onProgressChange} onComplete={()=>go(tasks.some(t=>t.id==="practice")?"practice":"help")}/></section>}
     {practice.length>0&&show("practice")&&<section className="block task-pane" id="practice" data-task-pane="practice" hidden={task!=="practice"}>
       <h2>{practiceGroup==="core"?"章の要点を確かめる":"自分で解く"}</h2>
       {defaultGroup==="core"&&<details className="supplement"><summary>練習する内容を選ぶ</summary>
@@ -188,13 +207,13 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
       </details>}
       {[...visitedGroups].map(group=>
         <div key={group} data-practice-group={group} hidden={practiceGroup!==group}>
-          <Practice key={group==="remaining"?remaining.join(","):group} items={groupItems(group).map(exercise=>({exercise}))}
+          <Practice startAt={startAt("practice",group)} key={group==="remaining"?remaining.join(","):group} items={groupItems(group).map(exercise=>({exercise}))}
             label="自分で解く" resume={group!=="remaining"} active={practiceGroup===group&&task==="practice"}
             onBack={flowFor("practice").onBack} onProgressChange={flowFor("practice").onProgressChange}
             onComplete={()=>go("help")} onExtra={hasExtra?()=>go("practice-extra"):undefined} onStop={()=>go("help")}/>
         </div>)}
     </section>}
-    {hasExtra&&show("practice-extra")&&<section className="block task-pane" id="practice-extra" data-task-pane="practice-extra" hidden={task!=="practice-extra"}><h2>別の問題</h2><Practice items={list("review")} label="追加練習" onBack={()=>go("practice")} onComplete={()=>go("help")}/></section>}
+    {hasExtra&&show("practice-extra")&&<section className="block task-pane" id="practice-extra" data-task-pane="practice-extra" hidden={task!=="practice-extra"}><h2>別の問題</h2><Practice startAt={startAt("practice-extra")} active={task==="practice-extra"} items={list("review")} label="追加練習" onBack={()=>go("practice")} onComplete={()=>go("help")}/></section>}
     {show("help")&&<div className="task-pane" data-task-pane="help" hidden={task!=="help"}><LessonHelp
       key={lesson.slug+":"+practiceGroup} lesson={lesson} items={lessonItems}
       pending={[origin,guide,targetQuestion,originReview?exerciseById[originReview]:undefined,
@@ -206,5 +225,5 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
         setRemaining(ids);selectGroup("remaining");go("practice");
       }}/>{hasExtra&&<button className="text-link" onClick={()=>go("practice-extra")}>別の問題を解く</button>}<nav className="actions" aria-label="学習ページの移動">{previous&&<Link className="button secondary" href={"/learn/"+previous.slug}>← {previous.title}</Link>}{next&&<Link className="button" href={"/learn/"+next.slug}>{next.title} →</Link>}</nav><Link className="text-link" href={subjectPath(subject)+"#"+chapters.find(c=>c.name===lesson.chapter)?.id}>{subject}の学習一覧へ戻る</Link></div>}
     {task==="help"&&before&&<LearningStepControls onPrevious={()=>go(before.id)}/>}
-  </div></div></main>;
+  </div></div></main></LessonQueue>;
 }
