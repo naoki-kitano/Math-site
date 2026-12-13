@@ -57,17 +57,19 @@ test("VOM and VOA use the same VO. The moving point remains on the edge from M t
   }
 });
 
-test("a section first needed in the second example follows the first guided exercise, including after repair",async()=>{
+test("an operation first needed in the second example follows the first guided exercise, including after repair",async()=>{
   const {lessons,exercises,exerciseById}=await loadContent("lessons");
   const {lessonPath,afterRepair}=await loadContent("../lib/lesson-layout");
-  const lesson=lessons.find(l=>l.slug==="m1-space-triangles");
-  const bank=exercises.filter(q=>q.lesson===lesson.slug);
-  const path=lessonPath(lesson,bank,true);
-  assert.deepEqual(path.tasks.map(t=>t.id),[
-    "warmup","basics","example-0","guided-0","operation","example-1","guided-1","practice","help"
-  ]);
-  const last=path.pairs[0].at(-1);
-  assert.deepEqual(afterRepair(lesson,bank,path,"guided-0",last,[],exerciseById),{task:"operation"});
-  assert.throws(()=>lessonPath({...lesson,operationBeforeExample:"unknown"},bank,true),/Operation/);
-  assert.throws(()=>lessonPath({...lesson,examples:[...lesson.examples,lesson.examples[1]]},bank,true),/Operation/);
+  for(const slug of ["m1-space-triangles","m1-trig-sides-angles"]){
+    const lesson=lessons.find(l=>l.slug===slug);
+    const bank=exercises.filter(q=>q.lesson===lesson.slug);
+    const path=lessonPath(lesson,bank,true);
+    assert.deepEqual(path.tasks.map(t=>t.id),[
+      "warmup","basics","example-0","guided-0","operation","example-1","guided-1","practice","help"
+    ]);
+    const last=path.pairs[0].at(-1);
+    assert.deepEqual(afterRepair(lesson,bank,path,"guided-0",last,[],exerciseById),{task:"operation"});
+    assert.throws(()=>lessonPath({...lesson,operationBeforeExample:"unknown"},bank,true),/Operation/);
+    assert.throws(()=>lessonPath({...lesson,examples:[...lesson.examples,lesson.examples[1]]},bank,true),/Operation/);
+  }
 });

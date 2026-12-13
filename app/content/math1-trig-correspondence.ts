@@ -22,21 +22,21 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('60 度から見直す',m`今度は $\angle ABH=60^\circ$ に着目すると、向かいと隣が入れ替わります。斜辺は $AB=2$ のままです。`,[m`\sin60^\circ=\frac{\sqrt3}{2}`,m`\cos60^\circ=\frac12`,m`\tan60^\circ=\sqrt3`], 'special',3),
  ]},
  'm1-trig-sides-angles':{title:'未知の辺を比の中に置く',goal:'正弦の定義から未知の斜辺を求めます。',check:m`直角三角形の長さ $x$ は正です。`,steps:[
- s('使う二辺を決める',m`$\angle C=90^\circ,\angle A=30^\circ,BC=4$。斜辺 $AB=x$ を求めます。分かる辺は $A$ の向かいなので正弦を使います。`,[m`\sin A=\frac{\text{向かい}}{\text{斜辺}}`], 'unknown',0),
- s('同じ役割の場所に置く',m`向かいの $4$ が分子、未知の斜辺 $x$ が分母に入ります。`,[m`\sin30^\circ=\frac{\color{#176c82}{4}}{\color{#936114}{x}}`], 'unknown',1),
- s('長さを求める',m`$\sin30^\circ=\frac12$。両辺に $2x$ を掛けると、分母がなくなります。`,[m`\frac12=\frac4x`,m`x=8`], 'unknown',2),
+ s('使う二辺を決める',m`$\angle C=90^\circ,\angle A=30^\circ,BC=7$。斜辺 $AB=x$ を求めます。分かる辺は $A$ の向かいなので正弦を使います。`,[m`\sin A=\frac{\text{向かい}}{\text{斜辺}}`], 'unknown',0),
+ s('同じ役割の場所に置く',m`向かいの $7$ が分子、未知の斜辺 $x$ が分母に入ります。`,[m`\sin30^\circ=\frac{\color{#176c82}{7}}{\color{#936114}{x}}`], 'unknown',1),
+ s('長さを求める',m`$\sin30^\circ=\frac12$。両辺に $2x$ を掛けると、分母がなくなります。`,[m`\frac12=\frac7x`,m`x=14`], 'unknown',2),
  ]},
  'm1-trig-coordinates':{title:'座標を三角比に対応させる',goal:'鈍角の三角比を座標から読みます。',check:m`$0^\circ\le\theta\le180^\circ$、$r>0$。正接は $x\ne0$ のときに定義されます。`,steps:[
- s('長さと座標を区別する',m`原点から点 $P(-3,4)$ への距離は $r=5$。正の横軸から反時計回りに $OP$ まで測った角を $\theta$ とします。横座標 $x=-3$ は負でも、距離 $r$ は正です。`,[], 'coordinates',0),
- s('縦座標を使う',m`正弦は縦座標を半径で割った比です。`,[m`\sin\theta=\frac{\color{#176c82}{y}}{\color{#936114}{r}}=\frac45`], 'coordinates',1),
- s('横座標を使う',m`余弦は横座標を半径で割った比。点が縦軸の左にあるので負です。`,[m`\cos\theta=\frac{\color{#176c82}{x}}{\color{#936114}{r}}=-\frac35`], 'coordinates',2),
- s('縦と横を比べる',m`正接では横座標で割ります。$x=-3\ne0$ なので、この値を使えます。`,[m`\tan\theta=\frac{\color{#176c82}{y}}{\color{#936114}{x}}=-\frac43`], 'coordinates',3),
+ s('長さと座標を区別する',m`原点から点 $P(-4,3)$ への距離は $r=5$。正の横軸から反時計回りに $OP$ まで測った角を $\theta$ とします。横座標 $x=-4$ は負でも、距離 $r$ は正です。`,[], 'coordinates',0),
+ s('縦座標を使う',m`正弦は縦座標を半径で割った比です。`,[m`\sin\theta=\frac{\color{#176c82}{y}}{\color{#936114}{r}}=\frac35`], 'coordinates',1),
+ s('横座標を使う',m`余弦は横座標を半径で割った比。点が縦軸の左にあるので負です。`,[m`\cos\theta=\frac{\color{#176c82}{x}}{\color{#936114}{r}}=-\frac45`], 'coordinates',2),
+ s('縦と横を比べる',m`正接では横座標で割ります。$x=-4\ne0$ なので、この値を使えます。`,[m`\tan\theta=\frac{\color{#176c82}{y}}{\color{#936114}{x}}=-\frac34`], 'coordinates',3),
  ]},
  'm1-trig-relations':{title:'円の関係から二つの比へ',goal:'相互関係の根拠と符号を確かめます。',check:m`$0^\circ\le\theta\le180^\circ$、$r>0$。`,steps:[
  s('座標の二乗を結ぶ',m`半径 $r$ の上半円上に $P(x,y)$ を取ります。正の横軸から反時計回りに $OP$ まで測った角を $\theta$ とすると、三平方の定理で座標と半径が結ばれます。`,[m`x^2+y^2=r^2`], 'identity',0),
- s('同じ半径で割る',m`両辺を $r^2$ で割ります。横座標と縦座標の比が、それぞれ余弦と正弦です。`,[m`\left(\frac{\color{#176c82}{x}}r\right)^2+\left(\frac{\color{#936114}{y}}r\right)^2=1`,m`\cos^2\theta+\sin^2\theta=1`], 'identity',1),
- s('二乗から大きさを求める',m`ここからは $\sin\theta=\frac35$、$90^\circ<\theta<180^\circ$ とします。二乗の式では、余弦の符号はまだ決まりません。`,[m`\cos^2\theta=1-\frac9{25}=\frac{16}{25}`,m`\cos\theta=\pm\frac45`], 'identity',2),
- s('角の範囲で符号を決める',m`鈍角の点は縦軸の左側なので $x<0$。余弦も負です。`,[m`\cos\theta=-\frac45`], 'identity',3),
+ s('同じ半径で割る',m`両辺を $r^2$ で割ります。$x/r$ が余弦、$y/r$ が正弦です。`,[m`\left(\frac{\color{#176c82}{x}}r\right)^2+\left(\frac{\color{#936114}{y}}r\right)^2=1`,m`\cos^2\theta+\sin^2\theta=1`], 'identity',1),
+ s('二乗から大きさを求める',m`ここからは $\sin\theta=\frac45$、$90^\circ<\theta<180^\circ$ とします。二乗の式では、余弦の符号はまだ決まりません。`,[m`\cos^2\theta=1-\frac{16}{25}=\frac9{25}`,m`\cos\theta=\pm\frac35`], 'identity',2),
+ s('角の範囲で符号を決める',m`鈍角の点は縦軸の左側なので $x<0$。余弦も負です。`,[m`\cos\theta=-\frac35`], 'identity',3),
  ]},
  'm1-equal-sines':{title:'同じ比を持つ点を探す',goal:'角の候補を上半円上で探します。',check:m`$0^\circ\le\theta\le180^\circ$。単位円では $P=(\cos\theta,\sin\theta)$ です。`,steps:[
  s('正弦を高さに直す',m`$\sin\theta=\frac12$ を解きます。上半円と、高さ $y=\frac12$ の直線との交点を探します。`,[], 'equal',0),
@@ -55,7 +55,7 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('同じ弦を見る',m`三角形 $ABC$ の外接円の半径を $R$ とします。$\angle BAC=A$ が見込む弦は $BC=a$ です。`,[], 'circle',0),
  s('直径を引く',m`図のように $B$ の正反対に $D$ をとると、$BD=2R$。直径に対する円周角なので $\angle BCD=90^\circ$ です。`,[], 'circle',1),
  s('同じ弦の角を結ぶ',m`$A,D$ は弦 $BC$ の同じ側にあり、$\angle BDC=A$。この直角三角形の斜辺が直径です。`,[m`\sin A=\frac{\color{#176c82}{a}}{\color{#936114}{2R}}`,m`\frac a{\sin A}=2R`], 'circle',2),
- s('半径と直径を区別する',m`$a=6$、$A=30^\circ$ ならどうでしょう。鈍角の場合も補角の正弦は同じです。$A=90^\circ$ なら $BC$ が直径です。`,[m`2R=\frac6{\sin30^\circ}=12`,m`R=6`], 'circle',3),
+ s('弦の反対側から見る',m`$A,D$ が弦 $BC$ の反対側にあると、円に内接する四角形の対角なので補角です。正弦は変わりません。$A=90^\circ$ なら $BC$ が直径です。`,[m`\sin A=\sin(180^\circ-A)`,m`\frac a{\sin A}=2R`], 'circle',3),
  ]},
  'm1-cosine-law-side':{title:'射影から第三の辺へ',goal:'余弦定理を直角三角形から導きます。',check:m`$a=BC,b=CA,c=AB$、$0^\circ<A<180^\circ$。$a,b,c>0$。`,steps:[
  s('底辺への射影を取る',m`$A$ を原点、$AB$ を横軸に置きます。$AC=b$ を横と縦に分けると、$C$ の座標が決まります。`,[m`C=(\textcolor{#936114}{b\cos A},\textcolor{#176c82}{b\sin A})`,m`B=(c,0)`], 'cosine',0),
@@ -64,9 +64,9 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('鈍角の射影を読む',m`$A$ が鈍角なら $H$ の横座標 $b\cos A$ は負です。$H$ は $A$ の左にあるので、$HB$ は $AB$ より長くなります。`,[m`AH=-b\cos A>0`,m`HB=c+AH=c-b\cos A`], 'cosine',3),
  ]},
  'm1-cosine-law-angle':{title:'向かいの辺とはさむ二辺',goal:'三辺から角の余弦を求めます。',check:m`三角形の三辺は正で、三角不等式を満たします。内角 $0^\circ<A<180^\circ$。`,steps:[
- s('角と三辺を対応させる',m`$A$ の向かいは $a=BC=4$。$A$ をはさむ二辺は $b=CA=3$、$c=AB=3$ です。三辺から $\cos A$ を求めます。`,[m`a^2=b^2+c^2-2bc\cos A`], 'cosangle',0),
- s('余弦を取り出す',m`向かいの辺の二乗を引き、はさむ二辺の積の $2$ 倍で割ります。`,[m`\cos A=\frac{b^2+c^2-a^2}{2bc}`,m`\cos A=\frac{9+9-16}{18}=\frac19`], 'cosangle',1),
- s('符号から角を判断する',m`内角の範囲では、余弦が正なら鋭角、$0$ なら直角、負なら鈍角です。この $A$ は鋭角です。`,[m`0^\circ<A<90^\circ`], 'cosangle',2),
+ s('角と三辺を対応させる',m`$A$ の向かいは $a=BC$。$A$ をはさむ二辺は $b=CA$、$c=AB$ です。`,[m`\textcolor{#176c82}{a}^2=b^2+c^2-2bc\cos A`], 'cosangle',0),
+ s('余弦を取り出す',m`向かいの辺の二乗を引き、はさむ二辺の積の $2$ 倍で割ります。`,[m`\cos A=\frac{b^2+c^2-\textcolor{#176c82}{a}^2}{2bc}`], 'cosangle',1),
+ s('符号から角を判断する',m`分母 $2bc$ は正です。分子が正なら鋭角、$0$ なら直角、負なら鈍角です。`,[m`b^2+c^2-\textcolor{#176c82}{a}^2`], 'cosangle',2),
  ]},
  'm1-triangle-choice':{title:'二辺と対角では候補を残す',goal:'正弦定理で現れる二つの角を調べます。',check:m`$a=BC,b=CA$。三角形の各内角は正で、和は $180^\circ$ です。`,steps:[
  s('分かる組を使う',m`$A=30^\circ,a=1,b=\sqrt2$ の三角形を調べます。辺 $a$ とその対角 $A$ が分かるので、正弦定理を使えます。`,[m`\frac{\sin B}{\sqrt2}=\frac{\sin30^\circ}1`], 'ssa',0),
@@ -75,9 +75,9 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  ]},
  'm1-triangle-area':{title:'辺から高さを作って面積へ',goal:'二辺とその間の角から面積を求めます。',check:m`三角形 $ABC$ で $AB=c,AC=b$、$0^\circ<A<180^\circ$。`,steps:[
  s('底辺と高さを取る',m`$C$ から直線 $AB$ への垂線を $CH=h$ とします。面積 $S$ は、底辺 $c$ と高さ $h$ の積の半分です。`,[m`S=\frac12c\,\color{#176c82}{h}`], 'area',0),
- s('同じ高さを辺と角で表す',m`$\triangle ACH$ の正弦の定義から、高さは辺 $b$ の縦の成分です。`,[m`\textcolor{#176c82}{h}=b\sin A`], 'area',1),
+ s('同じ高さを辺と角で表す',m`$A$ が鋭角なら、直角三角形 $ACH$ で $\sin A=\frac hb$ です。`,[m`\textcolor{#176c82}{h}=b\sin A`], 'area',1),
  s('高さの位置に入れる',m`底辺 $c$ はそのまま、同じ高さ $h$ を $b\sin A$ に置き換えます。`,[m`S=\frac12c(\textcolor{#176c82}{b\sin A})`,m`S=\frac12bc\sin A`], 'area',2),
- s('鈍角では延長上の高さ',m`$A$ が鈍角なら $H$ は辺の延長上。$\sin(180^\circ-A)=\sin A$ なので、高さも面積も同じ式で表せます。`,[m`h=b\sin A`], 'area',3),
+ s('鈍角では延長上の高さ',m`$A=90^\circ$ なら $h=b$。鈍角なら $H$ は延長上にあり、$\sin(180^\circ-A)=\sin A$ を使えます。`,[m`h=b\sin A`], 'area',3),
  ]},
  'm1-space-triangles':{title:'二つの三角形をつなぐ辺',goal:'直方体の対角線を二つの直角三角形から求めます。',check:'',steps:[
  s('真下の点を結ぶ',m`直方体の対角線 $AG$ を求めます。$G$ の真下は $C$。まず底面で $A$ と $C$ を結びます。`,[], 'space',0),

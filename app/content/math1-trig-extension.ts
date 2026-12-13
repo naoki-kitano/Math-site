@@ -19,8 +19,8 @@ export const trigCoordinates=topic("m1-trig-coordinates","座標で広げる三�
  m`鈍角では $x<0,y>0$ なので、正弦は正、余弦と正接は負です。座標は符号をもつ数であり、辺の長さと同じではありません。`,
  m`半径 $1$ の円を単位円といいます。$0^\circ,90^\circ,180^\circ$ の点は順に $(1,0),(0,1),(-1,0)$。$\tan90^\circ$ は分母が $0$ になるので定義されません。無限大という値をもつわけではありません。`,
 ],"正接を求めるときは、横座標が $0$ でないことを確かめます。",[
- {id:"coordinate-ratios",title:"座標を比へ読み替える",why:"半径は正、座標には正負があります。",sample:coordinateRatio(-3,4,5),items:[coordinateRatio(3,4,5),coordinateRatio(-4,3,5),coordinateRatio(5,12,13),coordinateRatio(-5,12,13),coordinateRatio(-8,15,17),coordinateRatio(12,5,13),coordinateRatio(-12,5,13),coordinateRatio(8,15,17)]},
- {id:"endpoint-ratios",title:"軸上の点で定義を確かめる",why:"三角形がつぶれる角でも、円の点の座標で正弦と余弦は定まります。",sample:boundaryRatio(90,0),items:[boundaryRatio(0,0),quarterTurn,boundaryRatio(180,1),boundaryRatio(90,2),boundaryRatio(90,1),boundaryRatio(180,0),boundaryRatio(0,1),boundaryRatio(180,2),boundaryRatio(0,2)]},
+ {id:"coordinate-ratios",title:"座標を比へ読み替える",why:"半径は正、座標には正負があります。",sample:coordinateRatio(-3,4,5),items:[coordinateRatio(3,4,5),coordinateRatio(-20,21,29),coordinateRatio(5,12,13),coordinateRatio(-5,12,13),coordinateRatio(-8,15,17),coordinateRatio(12,5,13),coordinateRatio(-12,5,13),coordinateRatio(8,15,17)]},
+ {id:"endpoint-ratios",title:"軸上の点で定義を確かめる",why:"単位円上の点の縦座標が正弦、横座標が余弦です。",sample:boundaryRatio(90,0),items:[boundaryRatio(0,0),quarterTurn,boundaryRatio(180,1),boundaryRatio(90,2),boundaryRatio(90,1),boundaryRatio(180,0),boundaryRatio(0,1),boundaryRatio(180,2),boundaryRatio(0,2)]},
 ],[ratioPrep,lengthPrep]);
 repairCases(trigCoordinates,"coordinate-ratios",["1"]);
 // An angle and its coordinates are asked in both directions. Use a different
@@ -46,9 +46,9 @@ export const trigRelations=topic("m1-trig-relations","三角比の相互関係",
  m`上半円で角 $\theta$ と $180^\circ-\theta$ の点は左右対称です。$0^\circ\le\theta\le180^\circ$ で $\sin(180^\circ-\theta)=\sin\theta,\ \cos(180^\circ-\theta)=-\cos\theta$。$\theta\ne90^\circ$ なら $\tan(180^\circ-\theta)=-\tan\theta$。`,
  m`二乗の値から元へ戻すときには、角の範囲で符号を選びます。$\sin\theta=\frac35$ でも、鋭角なら $\cos\theta=\frac45$、鈍角なら $-\frac45$ です。`,
 ],"二乗から求める大きさと、角の範囲から選ぶ符号を分けます。",[
- {id:"recover-cosine",title:"二乗の関係と符号",why:"二乗だけでは正負が決まらないので、角の範囲を最後まで使います。",sample:recoverCos(3,4,5,true),items:[recoverCos(3,4,5,false),recoverCos(4,3,5,true),recoverCos(5,12,13,false),recoverCos(12,5,13,true),recoverCos(8,15,17,true),recoverCos(15,8,17,false),recoverCos(5,12,13,true),recoverCos(4,3,5,false)]},
+ {id:"recover-cosine",title:"二乗の関係と符号",why:"二乗の式から余弦の大きさを、単位円上の点の横座標から符号を決めます。",sample:recoverCos(3,4,5,true),items:[recoverCos(3,4,5,false),recoverCos(15,8,17,true),recoverCos(5,12,13,false),recoverCos(12,5,13,true),recoverCos(8,15,17,true),recoverCos(15,8,17,false),recoverCos(5,12,13,true),recoverCos(4,3,5,false)]},
  {id:"complement-ratio",title:"和が直角となる二つの角",why:"直角三角形の二つの鋭角を交換すると、向かいと隣が入れ替わります。",sample:transform(30,"complement",0),items:[transform(60,"complement",0),transform(30,"complement",1),transform(45,"complement",2),transform(60,"complement",2),transform(45,"complement",0),transform(30,"complement",2)]},
- {id:"supplement-ratio",title:"左右対称な点の符号",why:"横座標だけが反対符号になることを三つの定義に入れます。",sample:transform(30,"supplement",1),items:[transform(60,"supplement",0),transform(45,"supplement",1),transform(30,"supplement",2),transform(60,"supplement",2),transform(30,"supplement",0),transform(45,"supplement",2)]},
+ {id:"supplement-ratio",title:"左右対称な点の符号",why:"単位円上で左右対称な二点は、縦座標が同じで横座標だけが反対符号です。",sample:transform(30,"supplement",1),items:[transform(60,"supplement",0),transform(45,"supplement",1),transform(30,"supplement",2),transform(60,"supplement",2),transform(30,"supplement",0),transform(45,"supplement",2)]},
 ],[ratioPrep,anglePrep]);
 repairCases(trigRelations,"recover-cosine",["1"]);
 repairCases(trigRelations,"complement-ratio",["2","4"]);

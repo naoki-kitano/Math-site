@@ -68,7 +68,7 @@ export const cosineLawSide=topic("m1-cosine-law-side","余弦定理で辺を求�
  {id:"cosine-side",title:"余弦の符号を含めて計算",why:"鈍角の余弦は負なので、引く項全体の符号に注意します。",sample:cosineSide({b:2,c:2,A:120}),items:cosineSideCases.map(cosineSide)},
 ],[lengthPrep,proportionPrep]);
 repairCases(cosineLawSide,"cosine-side",["1","3","4"]);
-export const cosineAngleCases:[number,number,number][]=[[6,5,5],[5,3,4],[7,5,3],[3,4,5],[4,3,5],[5,5,6],[2,2,3],[8,5,5]];
+export const cosineAngleCases:[number,number,number][]=[[6,5,5],[17,8,15],[7,5,3],[3,4,5],[4,3,5],[5,5,6],[2,2,3],[8,5,5]];
 function angleCos(a:number,b:number,c:number):Worked{
  const numerator=b*b+c*c-a*a,den=2*b*c,cos=fraction(numerator,den),type=numerator>0?"鋭角":numerator===0?"直角":"鈍角";
  return w(m`三角形 $ABC$ で $a=${a},b=${b},c=${c}$。$\cos A$ を求め、$A$ が鋭角・直角・鈍角のどれか判定しなさい。`,m`$\cos A=${cos}$。$A$ は${type}です。`,"調べたい角の向かいの辺の二乗を、分子で引きます。",m`$\cos A=\frac{b^2+c^2-a^2}{2bc}=\frac{${b}^2+${c}^2-${a}^2}{2\cdot${b}\cdot${c}}=${cos}$。内角の範囲 $0^\circ<A<180^\circ$ で、$\cos A${numerator>0?">":numerator===0?"=":"<"}0$ なので $A$ は${type}です。`);

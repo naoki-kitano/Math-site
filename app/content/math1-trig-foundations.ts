@@ -95,7 +95,7 @@ function sideFromAngle(t:SideTask):Worked{
  return w(m`直角三角形で $\theta=${t.a}^\circ$、${knownSide}の長さは $${t.known}$ です。${unknownSide}の長さ $x$ を求めなさい。`,m`$x=${t.answer}$。`,m`既知の辺と未知の辺を含む比は $${"\\"+(names[2])}\theta$ です。未知数が分子か分母かを確かめます。`,m`この二辺の比を表す $${"\\"+(names[2])}${t.a}^\circ$ の定義から、$${eq}$。`+(t.which==="opp-to-hyp"?m`$x>0$ なので両辺に $x$ を掛けると $${t.known}=\left(${ratio}\right)x$。正の数 $${ratio}$ で割って $x=\dfrac{${t.known}}{${ratio}}=${t.answer}$。`:m`両辺に $${t.known}$ を掛けると $x=${t.known}\times\left(${ratio}\right)=${t.answer}$。`));
 }
 const sideTasks:SideTask[]=[
- {a:30,known:"8",which:"hyp-to-opp",answer:"4"},{a:60,known:"10",which:"hyp-to-adj",answer:"5"},
+ {a:30,known:"12",which:"hyp-to-opp",answer:"6"},{a:60,known:"10",which:"hyp-to-adj",answer:"5"},
  {a:45,known:"6",which:"adj-to-opp",answer:"6"},{a:30,known:"9",which:"opp-to-hyp",answer:"18"},
  {a:60,known:"4",which:"hyp-to-opp",answer:m`2\sqrt3`},{a:30,known:"6",which:"hyp-to-adj",answer:m`3\sqrt3`},
  {a:60,known:"2",which:"adj-to-opp",answer:m`2\sqrt3`},{a:45,known:"4",which:"opp-to-hyp",answer:m`4\sqrt2`},
@@ -107,7 +107,7 @@ export const sidesAndAngles=topic("m1-trig-sides-angles","三角比から辺・�
  m`角を求める場合は、比が表のどの角と一致するかを逆に探します。このページでは鋭角に限定します。鈍角まで広げたときに同じ比をもつ角があるかは、後で確かめます。`,
 ],"使う二辺を決めて比の式を立て、未知数の位置に合わせて解きます。",[
  {id:"side-from-angle",title:"二辺を含む比で立式",why:"向かいの辺と斜辺を使うので、正弦の定義で式を立てます。",sample:sideFromAngle({a:30,known:"4",which:"opp-to-hyp",answer:"8"}),items:sideTasks.map(sideFromAngle)},
- {id:"angle-from-ratio",title:"値から鋭角を読む",why:"三角比の種類と角の範囲を固定して、表を逆向きに読みます。",sample:angleFromRatio(60,1),items:[angleFromRatio(30,0),angleFromRatio(45,2),angleFromRatio(60,0),angleFromRatio(30,1),angleFromRatio(60,2),angleFromRatio(45,1)]},
+ {id:"angle-from-ratio",title:"値から鋭角を読む",why:"余弦は隣の辺を斜辺で割った値です。鋭角の中で、この比をもつ角を探します。",sample:angleFromRatio(60,1),items:[angleFromRatio(30,0),angleFromRatio(45,2),angleFromRatio(60,0),angleFromRatio(30,1),angleFromRatio(60,2),angleFromRatio(45,1)]},
 ],[proportionPrep,anglePrep]);
 repairCases(sidesAndAngles,"side-from-angle",["1","2","3","5","6","7","8"]);
 addPair(sidesAndAngles,"trig-approximation","三角比表と近似値","角度は度数法です。電卓ではDEG（度）の設定を確認します。途中で丸め直さず、問いの指定に合わせて最後に丸めます。",[
@@ -119,6 +119,14 @@ splitTrigOperation(sidesAndAngles,"side-from-angle",[
  {id:"side-from-angle-denominator",title:"分母の未知数を求める",why:m`未知の斜辺は分母に入ります。長さ $x>0$ を両辺に掛けてから、用いた三角比の正の値で割ります。`,keys:[4,8]},
 ]);
 trigMeaning.lesson.warmupIds=["m1-trig-meaning-reduce-ratio-1-v1"];
+// The worked example uses cosine. Its review is shared with sine and tangent.
+const ratioReview=sidesAndAngles.lesson.supplements.find(s=>s.id==="angle-from-ratio")!;
+ratioReview.text=[
+ m`正弦は向かいと斜辺、余弦は隣と斜辺、正接は向かいと隣の比です。`,
+ m`例えば $\cos\theta=\frac12$ なら、隣が $1$、斜辺が $2$ の直角三角形を考えます。`,
+ m`一辺 $2$ の正三角形を半分にした形なので、隣が $1$ となる鋭角は $60^\circ$ です。`,
+].join("\n");
+sidesAndAngles.lesson.operationBeforeExample="angle-from-ratio";
 sidesAndAngles.lesson.warmupIds=["m1-trig-sides-angles-solve-ratio-1-v1"];
 for(const [bank,id,key] of [[rightTriangle,"pythagoras",2],[sidesAndAngles,"side-from-angle",4]] as const){
  const repair=bank.lesson.supplements.find(s=>s.id===id)!;

@@ -40,6 +40,34 @@ function checkFrames(frames,kind,from,to){
           close(by(a),length(c,h));
         }
       }
+    }else if(kind==="classify"||kind==="hinge"){
+      const [a,b,c]=triangle;
+      const unit=length(a,c)/3,comparison=kind==="classify";
+      close(length(a,b),unit*(comparison?4:3));
+      close(cosine(a,b,c),Math.cos((comparison?60+30*t:38+72*t)*Math.PI/180));
+      if(comparison){
+        if(t===1)close(length(c,b)/unit,5);
+        if(t===0||t===2)assert.equal(length(c,b)/unit<5,t===0);
+      }
+    }else if(kind==="inverse"){
+      const [a,b,c]=triangle;
+      close(length(a,c),length(frames[0].triangle[0],frames[0].triangle[2]));
+      close(cosine(b,a,c),0);
+      close(cosine(a,b,c),Math.cos((27+18*t)*Math.PI/180));
+      if(t===1)close(length(a,b),length(b,c));
+    }else if(kind==="survey"){
+      const [eye,level,top]=triangle;
+      const [ground]=lines[0];
+      const [start,stop]=lines.at(-1);
+      close(start[0],stop[0]);
+      close(start[1],ground[1]);
+      close(stop[1],eye[1]);
+      close(level[0],top[0]);
+      close(eye[1],level[1]);
+      const rise=length(top,level),distance=length(eye,level);
+      close(rise,distance*Math.tan(Math.acos(cosine(eye,level,top))));
+      close(start[0],eye[0]+distance*Math.max(0,t-1));
+      if(t===2)close(length(top,start),rise+length(start,stop));
     }else if(kind==="chord"){
       const [[a,c],[,b]]=lines;
       assert.deepEqual(lines[2],frames[0].lines[2]);
@@ -60,6 +88,10 @@ function checkFrames(frames,kind,from,to){
 
 const option={labelsOutside:false};
 const cases=[
+  ["m1-cosine-law-angle","classify",2,option],
+  ["m1-cosine-law-side","hinge",1,option],
+  ["m1-trig-sides-angles","inverse",1,option],
+  ["m1-measurement","survey",2,option],
   ["m1-triangle-choice","two-sides",1,option],
   ["m1-special-angles","square",1,option],
   ["m1-sine-law","shared-height",2,option],

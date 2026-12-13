@@ -43,7 +43,7 @@ function rightAngle(x: number, y: number, size = 7) {
     <path d={`M${x - size} ${y}v${-size}h${size}`} fill="none" stroke={line} />
   );
 }
-function rightTriangle(t: number, mode: "role" | "similar" | "unknown") {
+function rightTriangle(t: number, mode: "role" | "similar") {
   const factor = mode === "role" ? 1 : mix(0.58, 1, t),
     x = 65,
     y = 138,
@@ -259,32 +259,21 @@ function chord(t:number){
     {t===1&&<path d={`M${c[0]-8} ${c[1]}v8h8`} stroke={line} strokeWidth="1.8" fill="none"/>}
   </g>;
 }
-function hinge(t: number, angleTarget: boolean) {
-  const a: Point = [124, 136],
-    b: Point = [224, 136];
-  const end = angleTarget ? (Math.acos(1 / 9) * 180) / Math.PI : 110,
-    theta = mix(38, end, t);
-  const c = polar(a, 100, theta);
-  return (
-    <>
-      <Polygon points={[a, b, c]} fill="none" />
-      <Segment a={b} b={c} color={amber} width={3} />
-      {arc(a, 22, 0, theta)}
-      <MathLabel p={[a[0] - 14, a[1] + 10]} tex="A" width={23} />
-      {!angleTarget && <MathLabel p={[mix(b[0], c[0], 0.5) + 16, mix(b[1], c[1], 0.5) - 3]} tex="a" color={amber} width={24} />}
-      <MathLabel p={[174, 151]} tex="3" />
-      <MathLabel
-        p={[mix(a[0], c[0], 0.5) - 13, mix(a[1], c[1], 0.5) - 3]}
-        tex="3"
-      />
-      {angleTarget && t === 1 && (
-        <MathLabel
-          p={[mix(b[0], c[0], 0.5) + 14, mix(b[1], c[1], 0.5) - 4]}
-          tex="4"
-        />
-      )}
-    </>
-  );
+function hinge(t:number,compare:boolean){
+  const a:Point=[114,131],b:Point=[compare?242:210,131];
+  const theta=compare?60+30*t:mix(38,110,t),c=polar(a,96,theta);
+  const marker=compare&&t===1;
+  const apex=compare?clamp(1-Math.abs(t-1)*5):0;
+  return <g data-triangle={compare?"classify":"hinge"}>
+    <Polygon points={[a,b,c]} fill="none" color={ink}/>
+    <Segment a={b} b={c} color={accent} width={3}/>
+    {marker?<path d="M114 120 h11 v11" stroke={accent} strokeWidth="2" fill="none"/>:arc(a,22,0,theta,accent)}
+    {naming([a[0]-6,149],"A")}{naming([b[0]+14,144],"B")}{naming([c[0],c[1]-17],"C")}
+    {naming([(b[0]+c[0])/2+21,(b[1]+c[1])/2-13],marker?"a=5":"a",accent)}
+    {naming([(a[0]+b[0])/2,148],compare?"4":"3",opposite)}
+    {naming([(a[0]+c[0])/2-17,(a[1]+c[1])/2-6],"3",opposite)}
+    {apex>0&&<Dot p={c} color={accent} r={3*apex}/>}
+  </g>;
 }
 function swing(t:number) {
   const a:Point=[44,124],scale=104,c=polar(a,scale*Math.sqrt(2),30);
@@ -354,33 +343,56 @@ function pyramid(t: number) {
     </g>}
   </g>;
 }
-function measure(t: number) {
-  const a: Point = [35, 135],
-    b: Point = [252, 135],
-    c: Point = [252, 31];
-  const ray = point(a, c, t);
-  return (
-    <>
-      <Segment a={[20, 135]} b={[287, 135]} color={line} />
-      <rect
-        x="252"
-        y="31"
-        width="17"
-        height="104"
-        fill={lightAmber}
-        stroke={amber}
-      />
-      <Segment a={a} b={b} width={3} />
-      <Segment a={a} b={ray} color={blue} />
-      <Dot p={ray} />
-      {arc(a, 30, 0, (Math.atan2(104, 217) * 180) / Math.PI)}
-      {rightAngle(...b)}
-      <MathLabel p={[147, 150]} tex="d" />
-      <MathLabel p={[280, 78]} tex="h" />
-      <MathLabel p={[78, 124]} tex={m`\theta`} width={27} />
-    </>
-  );
+function angleForRatio(t:number){
+  const unit=104;
+  const pivot:Point=[91,128],target:Point=[pivot[0]+unit,128];
+  const theta=mix(27,45,t),tip=polar(pivot,unit*Math.SQRT2,theta);
+  const foot:Point=[tip[0],pivot[1]];
+  return <g data-triangle="inverse">
+    <polygon points={[pivot,foot,tip].join(" ")} fill={lightBlue}/>
+    <Segment a={pivot} b={tip} color={opposite} width={3}/>
+    <Segment a={tip} b={foot} color={line}/>
+    <Segment a={pivot} b={foot} color={accent} width={3}/>
+    {rightAngle(...foot,9)}
+    {arc(pivot,25,0,theta,ink)}
+    {naming(polar(pivot,62,theta/2),t===1?m`45^\circ`:m`\theta`)}
+    {naming(polar(point(pivot,tip,.47),18,theta+90),m`\sqrt2`,opposite)}
+    <Dot p={foot} color={accent} r={3.4}/>
+    <path d={`M91 135 v5 h${unit} v-5`} stroke={accent} strokeWidth="1.5" fill="none"/>
+    {naming([143,153],"1",accent)}
+    {t===1&&naming([target[0]+15,76],"1")}
+  </g>;
 }
+
+function measure(t:number){
+  const eye:Point=[50,108],foot:Point=[50,147];
+  const tower:Point=[244,147],top:Point=[244,16],level:Point=[244,108];
+  const along=clamp(t),slide=clamp(t-1);
+  const movingFoot=point(foot,tower,slide),movingEye=point(eye,level,slide);
+  const reveal=clamp((along-.77)/.23);
+  return <g data-triangle="survey">
+    <Segment a={[18,147]} b={[287,147]} color={line}/>
+    <rect x={top[0]} y={top[1]} width={11} height={tower[1]-top[1]} stroke={line} fill={lightAmber}/>
+    <polygon points={[eye,level,top].join(" ")} fill={lightBlue} opacity={along}/>
+    <Segment a={eye} b={top} color={ink}/>
+    <Segment a={eye} b={level} color={ink} dash={t===0}/>
+    {arc(eye,31,0,Math.atan2(92,194)*180/Math.PI,opposite)}
+    {naming([110,94],m`\theta`,opposite)}
+    {slide>.16&&<g opacity={clamp((slide-.16)/.14)}>
+      <Segment a={foot} b={eye} color={line} dash/>
+    </g>}
+    <Dot p={eye} color={ink} r={3.8}/>
+    {reveal>0&&<g opacity={reveal}>
+      <Segment a={level} b={top} color={accent} width={4}/>
+      {rightAngle(...level,10)}
+      {naming([269,61],"h",accent)}
+    </g>}
+    <Segment a={movingFoot} b={movingEye} color={opposite} width={4}/>
+    {naming([movingFoot[0]-16,127],"e",opposite)}
+    {naming([148,93],"d")}
+  </g>;
+}
+
 export const trigonometryOperations = {
   "m1-right-triangle": scene(
     "見る角をもう一方に移す",
@@ -407,12 +419,12 @@ export const trigonometryOperations = {
     squareDiagonal,
   ),
   "m1-trig-sides-angles": scene(
-    "斜辺の長さまで相似に拡大する",
+    "辺の比から角を探す",
     [
-      m`左下の角の正弦が $\dfrac35$ の直角三角形。斜辺の長さを $5$ に合わせます。`,
-      m`斜辺が $5$ に届くと、向かいの辺は $5\times\dfrac35=3$。角を保つので同じ比が使えます。`,
+      m`$\cos\theta=\dfrac1{\sqrt2}$ となる鋭角を探します。斜辺を $\sqrt2$ に保ち、隣の辺が $1$ になるまで角を開きます。`,
+      m`角を開くほど隣の辺は短くなります。隣が $1$ のとき、向かいも $\sqrt{(\sqrt2)^2-1^2}=1$。二等辺なので $\theta=45^\circ$ です。`,
     ],
-    (t) => rightTriangle(t, "unknown"),
+    angleForRatio,
   ),
   "m1-trig-coordinates": scene(
     "半円上の点を鈍角側へ回す",
@@ -464,10 +476,11 @@ export const trigonometryOperations = {
     (t) => hinge(t, false),
   ),
   "m1-cosine-law-angle": scene(
-    "三辺がそろう開きを探す",
+    "直角のときの長さと比べる",
     [
-      m`長さ $3,3$ の二辺を開き、向かいが $4$ になるところを探します。`,
-      m`三辺がそろうと角 $A$ が決まります。$4^2=3^2+3^2-2\cdot3\cdot3\cos A$ から $\cos A=\dfrac19$ です。`,
+      m`$AB=4$、$AC=3$ を保ち、鋭角 $A$ を直角まで開きます。向かいの辺 $a$ はどこまで伸びるでしょう。`,
+      m`直角になると $a=\sqrt{3^2+4^2}=5$。鋭角のときは、これより短いので $3^2+4^2-a^2>0$ です。`,
+      m`さらに開くと $a>5$。$3^2+4^2-a^2<0$ なので、余弦が負になるのは鈍角のときです。`,
     ],
     (t) => hinge(t, true),
   ),
@@ -488,10 +501,11 @@ export const trigonometryOperations = {
     supplementaryHeight,
   ),
   "m1-measurement": scene(
-    "見上げる線から直角三角形を取り出す",
+    "目の高さから塔を見上げる",
     [
-      m`水平な地面と同じ高さの観測点から、距離 $d$ だけ離れた建物の頂上を見ます。`,
-      m`視線と水平線の角が $\theta$ なら、向かいの高さ $h$ は $d\tan\theta$ です。`,
+      m`塔は水平な地面に垂直です。根元までの水平距離を $d$、目の高さを $e$、頂上への仰角を $\theta$ とします。`,
+      m`角 $\theta$ の向かいは、塔のうち水平線より上の部分です。この高さは $h=d\tan\theta$。`,
+      m`水平線から下は目の高さ $e$ と同じです。塔の高さは $h+e=d\tan\theta+e$ です。`,
     ],
     measure,
   ),
