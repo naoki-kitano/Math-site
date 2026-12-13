@@ -100,29 +100,18 @@ function circleLine(p: Plot, t: number) {
     </>
   );
 }
-function circles(p: Plot, t: number, chord: boolean) {
-  const r = chord ? 2 : 3,
-    s = chord ? 2 : 1,
-    d = chord ? along([3, 2, 1.2], t) : along([4, 3, 2], t);
-  const x = (d * d + r * r - s * s) / (2 * d),
+function chord(p: Plot, t: number) {
+  const r=2, d=along([3,2,1.2],t);
+  const x = d/2,
     y = Math.sqrt(Math.max(0, r * r - x * x));
   return (
     <>
       {p.circle([0, 0], r)}
-      {p.circle([d, 0], s, gold)}
+      {p.circle([d, 0], r, gold)}
       {p.line([0, 0], [d, 0], grey, 1.5, true)}
       {p.dot([0, 0], teal, 3)}
       {p.dot([d, 0], gold, 3)}
-      {chord ? p.line([x, -2.3], [x, 2.3], navy, 1.7) : <>
-        {p.line([0, 0], [0, -r], teal, 1.3)}
-        {p.line([d, 0], [d+s, 0], gold, 1.7)}
-        {p.label([0, -r/2], "3", -10)}
-        {p.label([d+s, 0], "1", 13, 0)}
-        {p.line([0,3.28],[d,3.28],grey,1.2)}
-        {p.line([0,3.12],[0,3.44],grey,1.2)}
-        {p.line([d,3.12],[d,3.44],grey,1.2)}
-        {p.label([d/2, 3.28], Number.isInteger(t) ? `d=${d}` : "d", 0, -12, 55)}
-      </>}
+      {p.line([x, -2.3], [x, 2.3], navy, 1.7)}
       {p.dot([x, y], navy, 3)}
       {y > 0 && p.dot([x, -y], navy, 3)}
     </>
@@ -199,16 +188,7 @@ export const geometryOperations: OperationMap = {
   "figure-intersections": "existing",
   "circle-line-position": "existing",
   "circle-tangents": "existing",
-  "two-circle-position": scene(
-    "二つの中心の距離を縮める",
-    [
-      "半径 $3,1$ の二円は、中心間の距離が $4$ のとき外側で接します。",
-      "中心を近づけると二か所で交わります。",
-      "距離が $3-1=2$ になると内側で接します。接点は二つの中心を通る直線上にあります。",
-    ],
-    [-3.4, 5.5, -3.3, 4.3],
-    (p, t) => circles(p, t, false),
-  ),
+  "two-circle-position": "existing",
   "circle-common-chord": scene(
     "共有点を結ぶ直線を追う",
     [
@@ -217,7 +197,7 @@ export const geometryOperations: OperationMap = {
       "この例では二つの円の式を引くと、二中心の垂直二等分線の式が残ります。",
     ],
     [-2.45, 5.4, -2.65, 2.65],
-    (p, t) => circles(p, t, true),
+    chord,
   ),
   "locus-equations": "existing",
   "inequality-regions": scene(

@@ -11,6 +11,8 @@ export type DrawingLabel = {
   // A measurement may slide along its own segment. A point name must
   // remain close to its point, even in a crowded construction.
   along?: Stroke;
+  /** Search the gaps between multiple nearby arcs, in projected units. */
+  searchRadius?: number;
 };
 type Drawing = {
   width: number;
@@ -29,7 +31,7 @@ function crosses([a, b]: Stroke, x: number, y: number, w: number, h: number) {
   return Math.abs((x-a[0])*dy-(y-a[1])*dx) <= w*Math.abs(dy)+h*Math.abs(dx);
 }
 
-function* candidates({anchor:[x,y],offset,width,height,along}: DrawingLabel): Generator<XY> {
+function* candidates({anchor:[x,y],offset,width,height,along,searchRadius}: DrawingLabel): Generator<XY> {
   yield [x+offset[0],y+offset[1]];
   if (along) {
     const [a,b]=along, dx=b[0]-a[0], dy=b[1]-a[1], length=Math.hypot(dx,dy)||1;
@@ -44,6 +46,12 @@ function* candidates({anchor:[x,y],offset,width,height,along}: DrawingLabel): Ge
   const u=width/2+10, v=height/2+10;
   for(const [a,b] of [[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]]) {
     for(const f of a*b===0?[1,1.25,1.6,2.1]:[.87,1.17]) yield [x+a*u*f,y+b*v*f];
+  }
+  if(searchRadius){
+    for(let r=20;r<=searchRadius;r+=4)for(let j=0;j<24;j++){
+      const theta=Math.PI*j/12;
+      yield [x+r*Math.cos(theta),y+r*Math.sin(theta)];
+    }
   }
   // A vertical chord and a circle can meet at a steep angle. Try a
   // position to one side of the extended chord, outside the circle.

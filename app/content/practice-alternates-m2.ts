@@ -1,3 +1,4 @@
+import {pairReview} from "./two-circle-exercises";
 import {pivotReview} from "./pivot-exercises";
 import {contactReview} from "./contact-exercises";
 import {intersectionReview} from "./intersection-exercises";
@@ -617,12 +618,8 @@ export const practiceAlternatesM2 = {
   "circle-tangents-ready-tangents-from-point-1-v1":pivotReview({center:[0,0],radius:4,point:[-5,0],setup:true}),
   "circle-tangents-guided-tangent-at-point-1-v1":pivotReview({center:[0,0],radius:5,point:[-4,3],perpendicular:true}),
   // 二円の位置関係
-  "two-circle-position-ready-two-circle-position-2-v1": {
-    kind: "paper", prompt: m`半径が $5$ と $2$、中心間距離が $3$ の二円の位置関係と共有点の個数を答えなさい。`,
-    hint: m`中心間距離を、半径の和と差の両方と比べます。`,
-    title: "内側で触れる条件を見る", reason: m`中心間距離 $3$ は半径の差 $5-2$ に等しいので、小さい円が内側から接します。内接し、共有点は $1$ 個です。`,
-    answer: m`内接し、共有点は $1$ 個。`,
-  },
+  "two-circle-position-ready-two-circle-position-2-v1":pairReview({a:0,b:3,r:5,s:2,distancesGiven:true}),
+  "two-circle-position-practice-two-circle-position-5-v1":pairReview({a:0,b:0,r:2,s:2,scale:2}),
   // 二円の共通点を通る直線
   "circle-common-chord-ready-circle-common-chord-1-v1": {
     kind: "paper", prompt: m`二円 $x^2+y^2=9$ と $(x-3)^2+y^2=9$ の二つ目の式から一つ目の式を引き、一次方程式にしなさい。`,

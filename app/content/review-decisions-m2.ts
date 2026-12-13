@@ -458,12 +458,13 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 二円の位置関係 / two-circle-position
   {
+    "中心が同じときに半径を比べる": ["two-circle-position-practice-two-circle-position-5-v1"],
     "与えられた中心間距離で判定する": ["two-circle-position-ready-two-circle-position-2-v1"],
     "二つの円の式から位置関係を調べる": [
       "two-circle-position-guided-two-circle-position-1-v1", "two-circle-position-guided-two-circle-position-2-v1",
       "two-circle-position-practice-two-circle-position-1-v1", "two-circle-position-practice-two-circle-position-2-v1",
       "two-circle-position-practice-two-circle-position-3-v1", "two-circle-position-practice-two-circle-position-4-v1",
-      "two-circle-position-practice-two-circle-position-5-v1", "two-circle-position-practice-two-circle-position-6-v1",
+      "two-circle-position-practice-two-circle-position-6-v1",
       "two-circle-position-review-two-circle-position-1-v1", "two-circle-position-review-two-circle-position-2-v1",
     ],
   },

@@ -1123,3 +1123,70 @@ test("a translation, reflection or dilation can preserve the same pair of tangen
     }
   }
 });
+
+test("two radii agree on their common points and only a shared center with equal radii has infinitely many",async()=>{
+  const {position,shared,circleStops,circlePairFrame,circlePairNames}=await loadContent("../lib/two-circles");
+  const {reviewCandidatesFor}=await loadContent("../lib/progress");
+  const get=q=>q.steps.find(s=>s.drawing?.kind==="circles")?.drawing.task;
+  const items=questionBank.filter(get),counts=new Set();
+  assert.equal(items.length,15);
+  const examples=lessons.find(l=>l.slug==="two-circle-position").examples;
+  assert.deepEqual(examples.map(e=>e.steps.findIndex(s=>s.drawing)+1),[3,2]);
+  for(const q of items){
+    const {a,b,r,s}=get(q);
+    const n=shared(r,s,b-a)?.length??Infinity;
+    counts.add(n);
+    if(!n)assert.match(q.answer,/共有点はありません/);
+    else if(n===Infinity)assert.match(q.answer,/無数/);
+    else assert.ok(q.answer.includes("$"+n+"$ 個"),q.id);
+    if(a===b&&!q.pairedReviewOf){
+      const peers=reviewCandidatesFor(q.id);
+      assert.equal(peers.length,1);
+      const alt=get(peers[0]);
+      assert.equal(alt.a,alt.b);
+      assert.notEqual(alt.r===alt.s,r===s);
+    }
+  }
+  assert.deepEqual([...counts].sort((x,y)=>x-y),[0,1,2,Infinity]);
+  assert.ok(items.some(q=>get(q).r<get(q).s));
+  const lengths=({A,B,R,S,U,V,points,d,unit})=>{
+    close(dist(A,B),d*unit);
+    close(dist(A,U),R);close(dist(B,V),S);
+    for(const p of points??[]){close(dist(A,p),R);close(dist(B,p),S);}
+    if(points===null){close(R,S);closePoint(A,B);}
+    if(points?.length===2)close(points[0][1]+points[1][1],2*A[1]);
+  };
+  for(const [intro,tasks] of [[false,[...items,...examples].map(get)],[true,circleStops]]){
+    for(const [i,task] of tasks.entries()){
+      const names=circlePairNames(task,intro);
+      assert.ok(names.some(p=>p.name==="A"||p.name==="C"));
+      for(let j=0;j<=100;j++){
+        const f=circlePairFrame(task,j/100,intro);
+        const {A,B,R,S,U,V}=f;
+        lengths(f);
+        if(j===100||intro)close(dist(U,V),Math.max(0,dist(A,B)-R-S,Math.abs(R-S)-dist(A,B)),1e-6);
+        if(intro&&i>0&&j===0){
+          const prev=circlePairFrame(tasks[i-1],1,true);
+          for(const p of ["A","B","U","V"])closePoint(f[p],prev[p]);
+          close(f.R,prev.R);close(f.S,prev.S);
+        }
+      }
+      const {A,B,R,S}=circlePairFrame(task,1,intro);
+      for(const {name,x,y} of names)for(const [[cx,cy],radius] of [[A,R],[B,S]]){
+        const dx=Math.abs(x-cx),dy=Math.abs(y-cy);
+        const far=Math.hypot(dx+8,dy+9);
+        const near=Math.hypot(Math.max(0,dx-8),Math.max(0,dy-9));
+        assert.ok(radius>far||radius<near,name+" on circle "+JSON.stringify(task));
+      }
+    }
+  }
+  // Check the exceptional cases independently of the order of the radii.
+  for(let r=1;r<=6;r++)for(let s=1;s<=6;s++)for(let d=0;d<=13;d++){
+    assert.equal(position(r,s,d),position(s,r,d));
+    const pts=shared(r,s,d);
+    const disc=4*d*d*r*r-(d*d+r*r-s*s)**2;
+    const count=!d&&r===s?Infinity:1+Math.sign(disc);
+    assert.equal(pts?.length??Infinity,count);
+    for(const p of pts??[]){close(dist(p,[0,0]),r);close(dist(p,[d,0]),s);}
+  }
+});

@@ -15,7 +15,9 @@ const {slices,roundTrips}=await loadContent("../lib/integral-pictures");
 const {variation}=await loadContent("../lib/polynomial-variation");
 const group=env.MATHCANVAS_PICTURE_GROUP??"all";
 function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.drawing.task;}
-const linked=q=>q.steps.find(s=>["confidence","tangent","variation","gap","cancel","displacement","section","slope","fixed","direction","foot","circle","crossing","contact","pivot"].includes(s.drawing?.kind))?.drawing;
+// Every step-bound animation enters this audit by default. Boxes have
+// their own camera test, probability areas use the sampler below.
+const linked=q=>q.steps.find(s=>s.drawing&&!["box","probability"].includes(s.drawing.kind))?.drawing;
 const cases=[
  ...Object.keys(slices),...Object.keys(roundTrips),
  ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
@@ -166,7 +168,7 @@ try{
     const area=areaFor(exerciseById[id]);
     const scene=linked(exerciseById[id]),timer=scene?"data-time":"data-sweep";
     const tag=scene?.kind==="tangent"?"tangent-"+(1+Math.sign(scene.task.p**2+scene.task.c-scene.task.q)):
-      scene&&["gap","cancel","displacement","section","slope","fixed","direction","foot","circle","crossing","contact","pivot"].includes(scene.kind)?scene.kind+"-"+id:
+      scene&&!["variation","confidence"].includes(scene.kind)?scene.kind+"-"+id:
       scene?.kind==="variation"?"variation-"+variation(scene.task.curve).kind+"-"+scene.task.goal:
       scene?"confidence-"+scene.task.from+"-"+scene.task.to:null;
     const trip=!!roundTrips[id],key=tag??(area?area.kind+(

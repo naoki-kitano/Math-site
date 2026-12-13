@@ -1,3 +1,4 @@
+import {pairQuestion,pairSample,type PairQuestion,type PairSample} from "./two-circle-exercises";
 import {pivotQuestion,pivotSample,type PivotQuestion,type PivotSample} from "./pivot-exercises";
 import {contactQuestion,contactSample,type ContactQuestion,type ContactSample} from "./contact-exercises";
 import {intersectionQuestion,intersectionSample,type IntersectionQuestion,type IntersectionSample} from "./intersection-exercises";
@@ -27,6 +28,7 @@ export type StepDrawing = {
   /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
   workingTex?: string;
 } & (
+  | {kind:"circles"; task: import("../lib/two-circles").TwoCircles}
   | {kind:"pivot"; task: import("../lib/circle-tangents").CircleTangent}
   | {kind:"contact"; task: import("../lib/circle-contact").Contact}
   | {kind:"crossing"; task: import("../lib/intersections").Intersection}
@@ -190,14 +192,15 @@ exercises.push(...chapterOneExercises);
 lessons.push(...chapterTwoLessons);
 exercises.push(...chapterTwoExercises);
 const chapterThree=chapterThreeData as {
- lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample|IntersectionSample|ContactSample|PivotSample)[]})[];
- exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion|IntersectionQuestion|ContactQuestion|PivotQuestion)[];
+ lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample|IntersectionSample|ContactSample|PivotSample|PairSample)[]})[];
+ exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion|IntersectionQuestion|ContactQuestion|PivotQuestion|PairQuestion)[];
 };
 for(const l of chapterThree.lessons){
-  lessons.push({...l,examples:l.examples.map(e=>"pivot" in e?pivotSample(e):"contact" in e?contactSample(e):"intersection" in e?intersectionSample(e):"circle" in e?circleExample(e):e)});
+  lessons.push({...l,examples:l.examples.map(e=>"pair" in e?pairSample(e):"pivot" in e?pivotSample(e):"contact" in e?contactSample(e):"intersection" in e?intersectionSample(e):"circle" in e?circleExample(e):e)});
 }
 for(const q of chapterThree.exercises){
-  if("pivot" in q)exercises.push(pivotQuestion(q));
+  if("pair" in q)exercises.push(pairQuestion(q));
+  else if("pivot" in q)exercises.push(pivotQuestion(q));
   else if("contact" in q)exercises.push(contactQuestion(q));
   else if("intersection" in q)exercises.push(intersectionQuestion(q));
   else if("circle" in q)exercises.push(circleQuestion(q));

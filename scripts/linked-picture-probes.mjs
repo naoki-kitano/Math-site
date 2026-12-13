@@ -31,7 +31,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(kind==="contact"?1:["crossing","pivot"].includes(kind)?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["circles","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -133,6 +133,47 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function circles(t){
+    const [primary,secondary]=all("[data-round]");
+    const [p,q]=all("[data-arm]");
+    const x=val(primary,"cx"),y=val(primary,"cy");
+    const u=val(secondary,"cx"),v=val(secondary,"cy");
+    const r=val(primary,"r"),s=val(secondary,"r");
+    const scale=r/task.r;
+    const moving=task.intro;
+    const expand=moving&&task.r===task.s;
+    const d=task.b-task.a+(moving&&!expand?1-t:0);
+    compare(x+d*scale,u);compare(y,v);
+    compare(s,(expand?1+2*t:task.s)*scale);
+    const pk=(e,k)=>[val(e,"x"+k),val(e,"y"+k)];
+    for(const [i,j,c,e,a] of [[x,y,r,p,primary],[u,v,s,q,secondary]]){
+      const [a1,a2]=pk(e,1),[b1,b2]=pk(e,2);
+      compare(i,a1);compare(j,a2);
+      compare(Math.hypot(b1-i,b2-j),c);
+      check(val(a,"r")>0,"missing radius");
+    }
+    const picture=required('[data-tex^="d"]');
+    if(t===1||!moving)check(picture.dataset.tex==="d="+d,"wrong d");
+    if(t===1||moving){
+      const [ax,ay]=pk(p,2),[bx,by]=pk(q,2);
+      compare(Math.hypot(bx-ax,by-ay),Math.max(0,u-x-r-s,Math.abs(r-s)-(u-x)));
+      const lower=svg.querySelector("[data-mirror]");
+      const two=x+d*scale<x+r+s-1e-6&&d*scale>Math.abs(r-s)+1e-6;
+      if(two)check(lower,"second intersection");
+      if(lower){
+        compare(val(lower,"cx"),ax);
+        compare(val(lower,"cy")+ay,2*y);
+        compare(Math.hypot(val(lower,"cx")-x,val(lower,"cy")-y),r);
+        compare(Math.hypot(val(lower,"cx")-u,val(lower,"cy")-v),s);
+      }
+      if(t===1){
+        const names=all("[data-tex]").map(e=>e.dataset.tex);
+        check(d?names.includes("A")&&names.includes("B"):names.includes("C"),"wrong center names");
+        for(const k of ["P","Q"])check(names.includes(k)===two,"wrong intersections");
+        check(names.includes("T")===(d!==0&&(d===task.r+task.s||d===Math.abs(task.r-task.s))),"wrong contact");
+      }
+    }
   }
   function pivot(t){
     const r=attr("[data-pivot-circle]","r");
@@ -620,7 +661,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="pivot")pivot(t);
+      if(kind==="circles")circles(t);
+      else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
       else if(kind==="circle")circle(t);
@@ -633,7 +675,8 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="gap")gap(t);
       else if(kind==="tangent")tangent(t);
       else if(kind==="variation")variation(t);
-      else confidence();
+      else if(kind==="confidence")confidence();
+      else throw Error("No geometry check for "+kind);
       rows.push([t,peak]);
     }
     if(t===1||performance.now()-start>9500)break;

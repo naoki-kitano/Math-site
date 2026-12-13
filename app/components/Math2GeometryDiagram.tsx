@@ -1,3 +1,4 @@
+import {PairExample} from "./CirclePairPicture";
 import {PivotExample} from "./PivotPicture";
 import {ContactExample} from "./ContactPicture";
 import {IntersectionExample} from "./IntersectionPicture";
@@ -78,17 +79,6 @@ function ChordTerms({stage,reduce}:Omit<Props,'kind'>){
   {stage>0&&<div className="m2-chord-remainder"><Formula tex="-2x-(+2x)=-4x" display/></div>}
  </div>;
 }
-function TwoCircles({stage,reduce}:Omit<Props,'kind'>){
- const d=stage===0?4:stage===1?2:3,scale=28,cx=94,cy=127,second=cx+d*scale,T=cx+3*scale;
- return <Frame label={stage===0?'外接では中心と中心の間に接点があり、距離は半径3と1の和。':stage===1?'内接では大きい半径3が、中心間距離2と小さい半径1の和。':'中心間距離3は半径差2と半径和4の間。二円は二点で交わる。'} reduce={reduce} height={268}>
-  <circle cx={cx} cy={cy} r={3*scale} stroke={teal} fill="none" strokeWidth="2.5"/><circle cx={second} cy={cy} r={scale} stroke={ochre} fill="none" strokeWidth="2.5"/>
-  <circle cx={cx} cy={cy} r="3" fill={teal}/><circle cx={second} cy={cy} r="3" fill={ochre}/>
-  <Label x={cx} y={155} tex="C_1" width={55} color={teal}/><Label x={second+(stage===2?23:stage===1?-15:0)} y={178} tex="C_2" width={55} color={ochre}/>
-  {stage<2?<><path d={`M${cx} ${cy}H${T}`} stroke={teal} strokeWidth="3"/><path d={`M${second} ${cy}H${T}`} stroke={ochre} strokeWidth="3"/><circle cx={T} cy={cy} r="4" fill="#0b1f3a"/><Label x={T+(stage===0?-16:21)} y={stage===0?154:132} tex="T" width={30}/><Label x={cx+25} y={98} tex="3" color={teal} width={35}/><Label x={second+(T-second)*.32} y={119} tex="1" color={ochre} width={35}/></>:<>{[-1,1].map(sign=><circle key={sign} cx={cx+scale*17/6} cy={cy+sign*scale*Math.sqrt(35)/6} r="4" fill="#0b1f3a"/>)}<Label x={88} y={80} tex="r=3" color={teal} width={75}/><Label x={second+34} y={82} tex="s=1" color={ochre} width={75}/></>}
-  <path d={`M${cx} 222v8H${second}v-8`} fill="none" stroke="#526176"/>
-  <Label x={(cx+second)/2} y={254} tex={`d=${d}`} width={100}/>
- </Frame>;
-}
 export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  const short=kind.replace('m2-geometry-','');
  if(short==='section-outside')return <DivisionExample reduced={reduce} external/>;
@@ -101,7 +91,7 @@ export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  if(short==='radius')return <RadiusExample reduced={reduce}/>;
  if(short==='line-distance')return <FootExample stage={stage} reduced={reduce}/>;
  if(short==='chord-terms')return <ChordTerms stage={stage} reduce={reduce}/>;
- if(short==='two-circles')return <TwoCircles stage={stage} reduce={reduce}/>;
+ if(short==='two-circles')return <PairExample stage={stage} reduce={reduce}/>;
  if(short==='crossing')return <IntersectionExample stage={stage} reduce={reduce}/>;
  if(short==='completed-circle')return <CircleLevel key={stage} stage={stage} reduce={reduce}/>;
  if(short==='chord')return <CoordinateDiagram directLabels compact title="差の式を満たす直線と二つの共通点" description="二円の共通点は(0,-2),(0,2)。直線全体が円上にあるのではない。" xRange={[-4,4]} yRange={[-3,3]} circles={[{x:-1,y:0,r:Math.sqrt(5),label:'$(x+1)^2+y^2=5$',labelOffset:[13,20]},{x:1,y:0,r:Math.sqrt(5),label:'$(x-1)^2+y^2=5$',color:ochre,labelOffset:[-13,20]}]} segments={[{from:[0,-3],to:[0,3],dashed:true},{from:[0,-2],to:[0,2],width:4}]} points={[{x:0,y:-2,label:'$P(0,-2)$',labelOffset:[20,30]},{x:0,y:2,label:'$Q(0,2)$',labelOffset:[17,-15]}]}/>;

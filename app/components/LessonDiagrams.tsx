@@ -56,13 +56,6 @@ const figures:Record<string,Diagram[]>={
   {title:"右辺は半径の二乗",description:"$(x+1)^2+y^2=4$ なので、半径は $2$ です。",xRange:[-4,2],yRange:[-3,3],
    circles:[{x:-1,y:0,r:2,label:"中心 $(-1,0)$、半径 $2$"}],points:[{x:-1,y:0,label:"中心 $(-1,0)$"}]}
  ],
- "two-circle-position":[
-  {title:"和と差の間なら二点で交わる",description:"中心間距離 $d=4$ は、半径の差 $1$ より大きく、和 $5$ より小さい値です。",xRange:[-4,7],yRange:[-4,4],
-   circles:[{x:0,y:0,r:3,label:"中心 $(0,0)$、半径 $3$"},{x:4,y:0,r:2,label:"中心 $(4,0)$、半径 $2$",color:blue}],
-   segments:[{from:[0,0],to:[4,0],label:"中心間距離 $d$",labelOffset:[-20,-19],dashed:true}]},
-  {title:"半径の和で外接する",description:"中心間距離 $4$ と半径の和 $3+1$ が一致します。",xRange:[-3,7],yRange:[-4,4],
-   circles:[{x:1,y:0,r:3,label:"中心 $(1,0)$、半径 $3$"},{x:5,y:0,r:1,label:"中心 $(5,0)$、半径 $1$",color:blue}],points:[{x:4,y:0,label:"唯一の共有点 $(4,0)$"}]}
- ],
  "circle-common-chord":[
   {title:"共通点を結ぶ直線",description:"太い部分は共通弦。その延長も直線ですが、円上にはありません。",xRange:[-4,4],yRange:[-3,3],
    circles:[{x:-1,y:0,r:Math.sqrt(5),label:"$(x+1)^2+y^2=5$",labelOffset:[13,20]},{x:1,y:0,r:Math.sqrt(5),label:"$(x-1)^2+y^2=5$",color:blue,labelOffset:[-13,20]}],

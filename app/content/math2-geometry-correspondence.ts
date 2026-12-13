@@ -87,11 +87,15 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'two-circle-position':{
-  title:'接点の位置が、和と差を決める',goal:'中心間の距離を、二つの半径と比べます。',check:m`半径 $r,s>0$。中心が同じ場合は、異なる半径なら共有点なし、同じ半径なら同一円です。`,
+  title:'二円が接する二つの距離',goal:'半径の和と差が境目になる理由を確かめます。',check:'',
   steps:[
-   {label:'外側で接する',text:m`半径が $3$ と $1$ の二円を考えます。外接するとき、接点は二つの中心の間にあるので、中心間の距離は二半径の和です。`,formulas:[m`d=3+1=4`],diagram:diagram('two-circles',0)},
-   {label:'内側で接する',text:'内接するとき、大きい半径は中心間の距離と小さい半径の和になります。',formulas:[m`3=d+1`,m`d=3-1=2`],diagram:diagram('two-circles',1)},
-   {label:'二つの境目',text:m`一般には外接で $d=r+s$、内接で $d=|r-s|$。二つの境目の間なら、二点で交わります。`,formulas:[m`|r-s|<d<r+s`],diagram:diagram('two-circles',2)}
+   {label:'外接',text:m`半径 $3$ と $1$ の二円を近づけます。中心間の距離 $d$ が半径の和より大きいと、二つの半径を向かい合わせても届きません。`,diagram:diagram('two-circles',0,true),formulas:[],question:m`$d=3+1=4$ で先端が重なります。中心の間で接するので外接です。`},
+   {label:'二つの交点',text:m`さらに近づけると、二つの半径と中心間の距離 $d$ を三辺とする三角形ができます。`,diagram:diagram('two-circles',1,true),formulas:[],question:m`$3-1<d<3+1$ なら三角形が上下にでき、交点は $P,Q$ の二つです。`},
+   {label:'内接',text:m`中心を近づけると、二つの交点は再び重なります。今度は半径が同じ向きです。`,diagram:diagram('two-circles',2,true),formulas:[],question:m`接点 $T$ までの長さは $3=d+1$。$d=3-1=2$ で内接します。`},
+   {label:'内側で離れる',text:m`$d$ が半径の差より小さくなると、小さい円のいちばん遠い点も大きい円の内側です。`,diagram:diagram('two-circles',3,true),formulas:[m`d<2\ \Longrightarrow\ d+1<3`],question:'共有点はありません。'},
+   {label:'同じ中心',text:m`中心を重ねても、半径が $3$ と $1$ では円周は重なりません。`,diagram:diagram('two-circles',4,true),formulas:[],question:m`中心が同じときは、半径だけを比べます。`},
+   {label:'同じ円',text:'中心を重ねたまま、小さい円の半径を大きくします。半径が等しくなると、円周がすべて重なります。',diagram:diagram('two-circles',5,true),formulas:[],question:'同じ円なので、共有点は無数にあります。'},
+   {label:'二つの境目',text:m`中心が異なるとき、外接は半径 $r,s$ の和、内接は差の絶対値が境目です。`,formulas:[m`d=r+s\quad\text{外接}`,m`d=|r-s|\quad\text{内接}`],question:m`$|r-s|<d<r+s$ なら二点で交わり、$d<|r-s|$ または $d>r+s$ なら共有点はありません。`}
   ]
  },
  'figure-intersections':{
