@@ -342,7 +342,14 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .repair-reading [data-part="diagram"] .m1alg-axis {height:54px;margin-top:0}
 .repair-reading [data-part="diagram"] .m1-data-plot {margin-block:4px}
 .repair-reading [data-part="diagram"] .m1-data-plot>svg {max-height:clamp(190px,38svh,300px)}
-.repair-reading .repair-card h3 {font-size:clamp(1.12rem,2.4vw,1.4rem);margin:0 0 .65rem}
+.repair-reading .repair-card h3 {font-size:clamp(1.12rem,2.4vw,1.4rem);margin:0 0 .65rem;line-height:1.45;text-wrap:balance}
+@media(max-width:759px) and (max-height:740px) {
+ :is(.example-walkthrough,.basics-reader)>.supplement:not([open]) {margin-block:0;padding:0;border:0;background:transparent}
+ :is(.example-walkthrough,.basics-reader)>.supplement:not([open])>summary {min-height:44px;padding-block:9px;line-height:1.6;font-size:.92rem;color:var(--muted)}
+ .question form:has(.numeric:disabled) {display:flex;align-items:center;gap:.6rem}
+ .question .input-label:has(+ .numeric:disabled) {margin:0;flex-shrink:0}
+ .question .numeric:disabled {min-width:0;padding:.25rem .5rem}
+}
 .repair-reading .repair-card>.math-paragraph {margin:0;white-space:pre-line}
 .repair-reading .repair-card>.repair-exercise {background:transparent;border:0;padding:0;margin:0}
 .repair-reading .repair-exercise p {line-height:1.7;margin:0}

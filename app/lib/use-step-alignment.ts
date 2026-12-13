@@ -19,6 +19,9 @@ export function useStepAlignment(
     const returning = root.classList.contains("question") && !!root.closest("#return-question");
     const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
       ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
+    const secondary = root.querySelectorAll(
+      ":scope > .supplement:not([open]) > summary, :scope > .formula-reduced, :scope.repair-reading > .text-link",
+    );
     const controls = root.querySelector(".learning-step-controls");
     if (!content || !controls || getComputedStyle(controls).position !== "fixed") return;
 
@@ -54,6 +57,17 @@ export function useStepAlignment(
           if (room < shift) shift = room;
         } else if (room < shift && spaceAbove > 0) {
           shift = spaceAbove;
+        }
+      }
+      // Use spare space for the optional action below a short passage.
+      // Never sacrifice the prompt or move a page the learner is reading.
+      if (stepChanged || shift > 0) {
+        const limit = fitsPrompt ? Math.min(spaceAbove, promptTop - top) : spaceAbove;
+        for (const action of secondary) {
+          const rect = action.getBoundingClientRect();
+          if (rect.height && rect.top < bottom + 8 + shift && rect.bottom - bottom <= limit) {
+            shift = Math.max(shift, rect.bottom - bottom);
+          }
         }
       }
       if (heading && (stepChanged || shift > 0) && heading.getClientRects().length) {
