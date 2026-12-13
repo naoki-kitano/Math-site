@@ -228,6 +228,35 @@ test('rewriting a square, distributing a product and dividing by a nonzero facto
   }
   assert.equal(sameReviewSkill(find('guided-sign'),find('practice-sine-given')),false);
 });
+test("a shifted sine uses the same displacement for its formula, shortest path and point labels",async()=>{
+  const {sineTranslation}=await loadContent("../lib/wave-math");
+  const questions=cases("shift");
+  assert.equal(questions.length,2);
+  assert.deepEqual(questions.map(q=>task(q,"shift").degrees).sort((x,y)=>x-y),[-90,135]);
+  for(const q of questions){
+    const spec=task(q,"shift");
+    const {ticks,offset,input,output,argument,value,other,direction,size}=sineTranslation(spec);
+    const right=spec.degrees>0;
+    near(offset,spec.degrees*Math.PI/180);
+    assert.ok(Math.abs(offset)<Math.PI);
+    assert.equal(size,piRatio(Math.abs(spec.degrees)));
+    assert.equal(direction,right?"右":"左");
+    assert.equal(argument,piRatio(-spec.degrees));
+    assert.equal(value,right?m`-\frac{\sqrt{2}}{2}`:"1");
+    assert.equal(other,piRatio(360-Math.abs(spec.degrees)));
+    assert.equal(input,"x"+(right?"-":"+")+size);
+    assert.equal(output,"u"+(right?"+":"-")+size);
+    assert.ok(q.prompt.includes(input)&&q.steps[0].tex.includes(output));
+    assert.ok(q.answer.includes(value)&&q.answer.includes(direction));
+    for(const deg of [0,90,spec.degrees,90+spec.degrees]){
+      const mark=ticks.find(tick=>tick.tex===piRatio(deg));
+      assert.ok(mark,deg+"°");
+      near(mark.x,Math.PI*deg/180);
+    }
+  }
+  assert.throws(()=>sineTranslation({degrees:180}));
+});
+
 test('each quarter turn moves first to its new input, then through the vertical changes',async()=>{
   const {waveData,waveMotion}=await loadContent('../lib/wave-math');
   const waves=cases("wave");

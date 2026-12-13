@@ -1,7 +1,7 @@
 import {unitReview} from "./unit-exercises";
 import {changeReview} from "./change-exercises";
 import {signReview} from "./sign-exercises";
-import {waveReview} from "./wave-exercises";
+import {shiftReview,waveReview} from "./wave-exercises";
 import {polesReview} from "./poles-exercises";
 import {solutionsReview} from "./solutions-exercises";
 import {bandReview} from "./band-exercises";
@@ -716,12 +716,7 @@ export const practiceAlternatesM2 = {
   "trig-graphs-practice-negative-v1": waveReview({fn:"cos",a:-1,b:1,d:0,ask:"reflect"}),
   "trig-graphs-practice-frequency-v1": waveReview({fn:"sin",a:1,b:.5,d:0,ask:"sketch"}),
   "trig-graphs-review-wave-v1": waveReview({fn:"sin",a:3,b:2,d:-1,ask:"range"}),
-  "trig-graphs-practice-shift-v1": {
-    kind: "paper", prompt: m`$y=\sin\left(x+\dfrac{\pi}2\right)$ は $y=\sin x$ を左右のどちらへどれだけ動かしたグラフですか。最も短い移動で答え、周期と $x=0$ での値も求めなさい。`,
-    hint: m`中の角が $0$ になる $x$ を探します。`,
-    title: "同じ角になる位置を追う", reason: m`中の角が $0$ になるのは $x=-\dfrac{\pi}2$。最も短い移動は左へ $\dfrac{\pi}2$ です。角の増え方は同じなので周期は $2\pi$。$x=0$ で $\sin\dfrac{\pi}2=1$ です。`,
-    answer: m`左へ $\dfrac{\pi}2$。周期 $2\pi$、$x=0$ で $1$。`,
-  },
+  "trig-graphs-practice-shift-v1": shiftReview({degrees:-90}),
   "trig-graphs-practice-tangent-branch-v1": polesReview({b:1,lo:1,hi:3,open:true,ask:"branch"}),
   // 三角方程式
   "trig-equations-ready-sine-zero-v1": solutionsReview({fn:"cos",at:90,form:"direct"}),

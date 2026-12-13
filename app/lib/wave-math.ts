@@ -1,3 +1,4 @@
+import {specialPoint} from "./trig-point";
 import {piRatio} from "./radians";
 const m=String.raw;
 export type Wave={
@@ -36,4 +37,22 @@ export function waveMotion({a,b,d}:Wave,t:number){
     return p*p*(3-2*p);
   }
   return {width:1+(1/b-1)*phase(changes[0]),factor:1+(a-1)*phase(changes[1]),offset:d*phase(changes[2])};
+}
+
+// Positive offsets move the graph to the right. All are strictly less
+// than half a turn, so there is a unique shortest horizontal translation.
+export type Shift={degrees:-90|90|135};
+export function sineTranslation({degrees}:Shift){
+  if(![-90,90,135].includes(degrees))throw Error("Unsupported sine displacement");
+  const right=degrees>0,size=piRatio(Math.abs(degrees));
+  const offset=degrees*Math.PI/180;
+  const input="x"+(right?"-":"+")+size;
+  const output="u"+(right?"+":"-")+size;
+  const ticks=degrees===135?[0,90,135,225,360]:right?[0,90,180,270,360]:[-90,0,90,180,270];
+  return {
+    right,size,offset,input,output,origin:right?0:-Math.PI/2,
+    direction:right?"右":"左",other:piRatio(360-Math.abs(degrees)),
+    value:specialPoint(-degrees).s,argument:piRatio(-degrees),
+    ticks:ticks.map(n=>({x:n*Math.PI/180,tex:piRatio(n)})),
+  };
 }

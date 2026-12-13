@@ -831,6 +831,32 @@ export async function sampleLinked(svg,{kind,task}){
       check(display===expected,"distance label "+display);
     }
   }
+  function shiftAt(t){
+    const {degrees}=task;
+    const offset=degrees*Math.PI/180;
+    const left=(degrees>0?-1:-2)*Math.PI/2;
+    const X=x=>43+286*(x-left)/(3*Math.PI);
+    const Y=y=>103-170*y/2.8;
+    const layer=required("[data-shift-layer]");
+    const matrix=layer.transform.baseVal.getItem(0).matrix;
+    const dots=[...layer.querySelectorAll("circle")];
+    compare(dots.length,2);
+    for(const [i,dot] of dots.entries()){
+      const shifted=new DOMPoint(val(dot,"cx"),val(dot,"cy")).matrixTransform(matrix);
+      compare(shifted.x,X(i*Math.PI/2+offset*t));
+      compare(shifted.y,Y(i));
+    }
+    // The translation also has to agree with the entire plotted sine,
+    // independently of where the two highlighted points were placed.
+    const trace=layer.querySelector("path").getAttribute("d").slice(1).split("L");
+    check(trace.length>100,"incomplete graph");
+    for(let j=0;j<trace.length;j+=8){
+      const [x,y]=trace[j].split(" ").map(Number);
+      const point=new DOMPoint(x,y).matrixTransform(matrix);
+      const angle=left+3*Math.PI*(point.x-43)/286;
+      compare(point.y,Y(Math.sin(angle-offset*t)));
+    }
+  }
   function waveAt(t){
     const {a,b,d,fn}=task;
     const w=268*Math.min(1,b);
@@ -1651,6 +1677,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="section")section(t);
       else if(kind==="displacement"||kind==="slope")displacement(t);
       else if(kind==="fixed")fixed(t);
+      else if(kind==="shift")shiftAt(t);
       else if(kind==="wave")waveAt(t);
       else if(kind==="poles")polesAt(t);
       else if(kind==="solutions")solutionAt(t);

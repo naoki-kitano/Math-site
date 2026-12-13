@@ -6,6 +6,7 @@ import ChangePicture from "./ChangePicture";
 import HolePicture from "./HolePicture";
 import SignPicture from "./SignPicture";
 import WavePicture from "./WavePicture";
+import {ShiftPicture} from "./Math2TrigDiagram";
 import PolesPicture from "./PolesPicture";
 import SolutionsPicture from "./SolutionsPicture";
 import BandPicture from "./BandPicture";
@@ -42,6 +43,7 @@ export function picture(drawing:StepDrawing,key:string|number){
     case "change":return <ChangePicture key={key} task={drawing.task}/>;
     case "hole":return <HolePicture key={key} task={drawing.task}/>;
     case "sign":return <SignPicture key={key} task={drawing.task}/>;
+    case "shift":return <ShiftPicture key={key} task={drawing.task}/>;
     case "wave":return <WavePicture key={key} task={drawing.task}/>;
     case "poles":return <PolesPicture key={key} task={drawing.task}/>;
     case "solutions":return <SolutionsPicture key={key} task={drawing.task}/>;
@@ -81,7 +83,7 @@ export function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined)return "always";
   switch(drawing.kind){
-    case "unit":case "change":case "hole":case "sign":case "wave":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
+    case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";
     default:return true;

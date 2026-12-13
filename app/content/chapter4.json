@@ -1586,30 +1586,14 @@
       }
     },
     {
-      "family": "wave",
       "id": "trig-graphs-practice-shift-v1",
       "lesson": "trig-graphs",
       "stage": "practice",
-      "kind": "paper",
+      "family": "wave",
       "repair": "wave",
-      "prompt": "$y=\\sin\\left(x-\\dfrac{\\pi}2\\right)$ は $y=\\sin x$ を左右どちらへどれだけ動かしたグラフですか。最も短い移動で答え、周期と $x=0$ での値も求めなさい。",
-      "hints": [
-        "元のグラフで角が $0$ だった点に注目します。移動後に中の角が $0$ になるのはどこですか。"
-      ],
-      "steps": [
-        {
-          "title": "中の角をそろえる",
-          "text": "元の角を $u$ とおきます。どの点も高さを保って右に $\\dfrac{\\pi}2$ ずつ移ります。",
-          "tex": "x-\\frac{\\pi}2=u\\quad\\Rightarrow\\quad x=u+\\frac{\\pi}2"
-        },
-        {
-          "title": "間隔と高さ",
-          "text": "周期は変わらず $2\\pi$。左に移すには少なくとも $\\dfrac{3\\pi}2$ 必要です。移動後の $x=0$ は、元の $u=-\\dfrac{\\pi}2$ に当たります。",
-          "tex": "\\sin\\left(-\\frac{\\pi}2\\right)=-1"
-        }
-      ],
-      "answer": "右へ $\\dfrac{\\pi}2$。周期 $2\\pi$、$x=0$ で $-1$。",
-      "answerInSteps": true
+      "shift": {
+        "degrees": 135
+      }
     },
     {
       "family": "tangent-graph",
@@ -2654,7 +2638,7 @@
       "repair": "check-reflection",
       "change": {
         "kind": "pair",
-        "reference": 30
+        "reference": 45
       }
     },
     {
@@ -3004,9 +2988,9 @@
         "mode": "double",
         "given": "cos",
         "point": [
-          -4,
-          3,
-          5
+          -12,
+          5,
+          13
         ]
       }
     },

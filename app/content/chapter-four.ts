@@ -4,7 +4,7 @@ import {angleQuestion,angleSample} from "./radian-exercises";
 import {unitQuestion,unitSample} from "./unit-exercises";
 import {changeQuestion,changeSample} from "./change-exercises";
 import {signQuestion,signSample} from "./sign-exercises";
-import {waveQuestion,waveSample} from "./wave-exercises";
+import {shiftQuestion,waveQuestion,waveSample} from "./wave-exercises";
 import {polesQuestion,polesSample} from "./poles-exercises";
 import {solutionsQuestion,solutionsSample} from "./solutions-exercises";
 import {bandQuestion,bandSample} from "./band-exercises";
@@ -31,6 +31,7 @@ const exercise=reader<Exercise>(["id","lesson","stage","family","repair"],[
   spec("change",changeQuestion),
   spec("sign",signQuestion),
   spec("wave",waveQuestion),
+  spec("shift",shiftQuestion),
   spec("poles",polesQuestion),
   spec("solutions",solutionsQuestion),
   spec("band",bandQuestion),

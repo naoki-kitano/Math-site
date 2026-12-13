@@ -5,7 +5,10 @@ import type {ScaledAngle} from "../lib/scaled-angle";
 import {AdditionPlot} from "./AdditionPicture";
 import {BandPlot} from "./BandPicture";
 import {AngleExample} from "./AnglePicture";
-import {useId, type CSSProperties} from "react";
+import {useId} from "react";
+import {MovingFigure} from "./MovingFigure";
+import {useSweep} from "../lib/use-figure-motion";
+import {sineTranslation,type Shift} from "../lib/wave-math";
 import {Formula} from './MathText';
 const m=String.raw;
 const teal='#176c82',ochre='#936114',ink='#172d46',muted='#9baaba';
@@ -13,7 +16,7 @@ const stable=(n:number)=>Number(n.toFixed(4));
 function Label({x,y,tex,width=74}:{x:number;y:number;tex:string;width?:number}){
  return <foreignObject x={x-width/2} y={y-15} width={width} height={38}><div style={{fontSize:19,lineHeight:1.2,textAlign:'center',color:ink}}><Formula tex={tex}/></div></foreignObject>;
 }
-export type TrigPlotProps={xMin:number;xMax:number;yMin:number;yMax:number;curves:{value:(x:number)=>number;from?:number;to?:number;color?:string;width?:number}[];ticks:{x:number;tex:string}[];points?:{x:number;y:number;open?:boolean;color?:string}[];asymptotes?:number[];level?:number;sineShift?:{offset:number;anchors:[number,number][];animate:boolean};yTicks?:{y:number;tex:string}[];xLabel?:string;secondAxis?:{label:string;values:string[]};description:string};
+export type TrigPlotProps={xMin:number;xMax:number;yMin:number;yMax:number;curves:{value:(x:number)=>number;from?:number;to?:number;color?:string;width?:number}[];ticks:{x:number;tex:string}[];points?:{x:number;y:number;open?:boolean;color?:string}[];asymptotes?:number[];level?:number;sineShift?:{offset:number;anchors:[number,number][];time:number};yTicks?:{y:number;tex:string}[];xLabel?:string;secondAxis?:{label:string;values:string[]};description:string};
 /** Curves stop at poles; open dots denote finite values only. */
 export function TrigPlot({xMin,xMax,yMin,yMax,curves,ticks,points=[],asymptotes=[],level,sineShift,yTicks,xLabel='x',secondAxis,description}:TrigPlotProps){
  const X=(x:number)=>stable(43+286*(x-xMin)/(xMax-xMin)),Y=(y:number)=>stable(18+170*(yMax-y)/(yMax-yMin));
@@ -23,7 +26,7 @@ export function TrigPlot({xMin,xMax,yMin,yMax,curves,ticks,points=[],asymptotes=
   for(let i=0;i<=280;i++){const x=a+(b-a)*i/280,y=f.value(x);if(!Number.isFinite(y)||y<yMin||y>yMax){started=false;continue;}d+=`${started?'L':'M'}${X(x)} ${Y(y)} `;started=true;}
   return d;
  };
- return <svg viewBox={`0 0 360 ${secondAxis?285:240}`} role="img" aria-label={description} style={{display:'block',width:'100%',maxWidth:600,margin:'12px auto'}}>
+ return <svg data-time={sineShift?.time} viewBox={`0 0 360 ${secondAxis?285:240}`} role="img" aria-label={description} style={{display:'block',width:'100%',maxWidth:600,margin:'12px auto'}}>
   <path d={`M43 ${Y(0)}H329`+(xMin<=0&&xMax>=0?` M${X(0)} 18V188`:"")} fill="none" stroke={muted}/>
   {(yTicks??[-2,-1,1,2].filter(y=>y>=yMin&&y<=yMax).map(y=>({y,tex:String(y)}))).map(({y,tex})=><g key={y}><path d={`M39 ${Y(y)}H329`} stroke="#e2e9ed"/><Label x={24} y={Y(y)} tex={tex} width={43}/></g>)}
   {asymptotes.map(x=><path key={x} d={`M${X(x)} 18V188`} stroke={ochre} strokeDasharray="5 4"/>)}
@@ -35,14 +38,13 @@ export function TrigPlot({xMin,xMax,yMin,yMax,curves,ticks,points=[],asymptotes=
    {sineShift.anchors.map(([x,y])=>{
     const from=X(x),to=X(x+sineShift.offset),cy=Y(y),mid=(from+to)/2;
     const tail=mid-6*Math.sign(sineShift.offset);
-    return <g key={x}>
+    return <g key={x} data-shift-start={x}>
      <path d={`M${from} ${cy}H${to}`} stroke={teal} strokeDasharray="4 3" strokeWidth="1.6"/>
      <path d={`M${tail} ${cy-4}L${mid} ${cy}L${tail} ${cy+4}`} stroke={teal} strokeWidth="2" fill="none"/>
     </g>;
    })}
    <g clipPath={`url(#${id})`}>
-    <g className={sineShift.animate?"trig-horizontal-move":undefined}
-      style={{"--start-x":(X(0)-X(sineShift.offset))+"px"} as CSSProperties}>
+    <g data-shift-layer="" transform={`translate(${(X(0)-X(sineShift.offset))*(1-sineShift.time)} 0)`}>
      <path d={path({value:x=>Math.sin(x-sineShift.offset),from:xMin-Math.abs(sineShift.offset),to:xMax+Math.abs(sineShift.offset)})}
        fill="none" stroke={teal} strokeWidth="2.5"/>
      {sineShift.anchors.map(([x,y])=><circle key={x} cx={X(x+sineShift.offset)} cy={Y(y)} r={5} fill={teal}/>)}
@@ -59,18 +61,22 @@ export function TrigPlot({xMin,xMax,yMin,yMax,curves,ticks,points=[],asymptotes=
 }
 // The marked points and the curve travel the same distance. Open points
 // keep the starting positions visible, including with reduced motion.
-export function SineShift({direction,shown=true,animate=false}:{direction:1|-1;shown?:boolean;animate?:boolean}){
- const pi=Math.PI,offset=direction*pi/2;
- const anchors:[number,number][]=[[0,0],[pi/2,1]];
- const tex=direction===1?["0",m`\frac\pi2`,m`\pi`,m`\frac{3\pi}2`,m`2\pi`]
-   :[m`-\frac\pi2`,"0",m`\frac\pi2`,m`\pi`,m`\frac{3\pi}2`];
- const origin=direction===1?0:-pi/2;
- return <TrigPlot xMin={origin-pi/2} xMax={origin+5*pi/2} yMin={-1.4} yMax={1.4}
-   description={shown?`正弦曲線の白抜きの点を、高さを保って${direction===1?"右":"左"}へ π/2 移した先が青緑の点。`:"正弦曲線に原点と最初の山の頂点を示す。"}
-   ticks={tex.map((t,i)=>({x:origin+i*pi/2,tex:t}))}
+function SineShift({task,shown=true,reduced}:{task:Shift;shown?:boolean;reduced:boolean}){
+ const {offset,ticks,origin,direction}=sineTranslation(task);
+ const t=useSweep(reduced||!shown,1850);
+ const anchors:[number,number][]=[[0,0],[Math.PI/2,1]];
+ const distance=task.degrees===135?"3π/4":"π/2";
+ return <TrigPlot xMin={origin-Math.PI/2} xMax={origin+5*Math.PI/2} yMin={-1.4} yMax={1.4}
+   description={shown?`正弦曲線の白抜きの点を、高さを保って${direction}へ ${distance} 移した先が青緑の点。`:"正弦曲線に原点と最初の山の頂点を示す。"}
+   ticks={ticks}
    curves={[{value:Math.sin,color:shown?"#75869a":teal}]}
    points={anchors.map(([x,y])=>({x,y,open:shown,color:shown?"#75869a":teal}))}
-   sineShift={shown?{offset,anchors,animate}:undefined}/>;
+   sineShift={shown?{offset,anchors,time:t*t*(3-2*t)}:undefined}/>;
+}
+export function ShiftPicture({task}:{task:Shift}){
+ return <MovingFigure className="sine-shift">
+  {reduced=><SineShift task={task} reduced={reduced}/>}
+ </MovingFigure>;
 }
 function RangePair({top,bottom,values,topOpen=[false,true],bottomOpen=topOpen,showPoints=true}:{top:string;bottom:string;values:{top:string;bottom:string}[];topOpen?:boolean[];bottomOpen?:boolean[];showPoints?:boolean}){
  const X=(i:number)=>58+268*i/(values.length-1);
@@ -111,7 +117,7 @@ export default function Math2TrigDiagram({kind,stage,reduce}:{kind:string;stage:
  }
  if(kind==='m2-trig-coefficients')return <Coefficients stage={stage}/>;
  if(kind==='m2-trig-tangent')return <BandPlot task={{fn:"tan",at:135,op:"le",half:true}} reduced={reduce}/>;
- if(kind==='m2-trig-shift')return <SineShift direction={1} shown={stage>0} animate={!reduce}/>;
+ if(kind==='m2-trig-shift')return <SineShift task={{degrees:90}} shown={stage>0} reduced={reduce}/>;
  if(kind==='m2-trig-direction')return <HarmonicPlot task={{mode:"combine",phase:30}} reduced={reduce}/>;
  if(kind==='m2-trig-height')return <HarmonicPlot task={{mode:"extrema",phase:30,end:60}} reduced={reduce}/>;
  return null;

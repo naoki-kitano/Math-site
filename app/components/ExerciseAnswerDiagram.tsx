@@ -4,7 +4,6 @@ import Math1DataAnswerDiagram from "./Math1DataAnswerDiagram";
 import {math1DataAnswerFigures} from "../content/math1-data-answer-figures";
 import Math1LogicAnswerDiagram from "./Math1LogicAnswerDiagram";
 import type {Exercise} from "../content/lessons";
-import Math2TrigAnswerDiagram, {trigAnswerDiagramIds} from "./Math2TrigAnswerDiagram";
 import Math2ExplogAnswerDiagram, {explogAnswerIds} from "./Math2ExplogAnswerDiagram";
 
 import JuniorQuestionDiagram from "./JuniorQuestionDiagram";
@@ -21,7 +20,6 @@ for(const [ids,diagram] of [
  [math1AlgebraAnswerCaseIds,Math1AlgebraAnswerDiagram],
  [Object.keys(math1DataAnswerFigures),Math1DataAnswerDiagram],
  [math1QuadraticAnswerIds,Math1QuadraticAnswerDiagram],
- [trigAnswerDiagramIds,Math2TrigAnswerDiagram],
  [explogAnswerIds,Math2ExplogAnswerDiagram],
  [Object.keys(limitAndRangeFigures),Math3AnswerDiagram],
  [integralAnswerIds,IntegralAnswerPicture],

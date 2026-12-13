@@ -14,8 +14,7 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
  const [stage,setStage]=useState(0);
  const {reduced:reduce,setManual:setReduce,system}=useFigureMotion();
  const panel=useRef<HTMLElement>(null);
- const mathB=slug.startsWith("mb-");
- useStepAlignment(panel,stage,true,mathB);
+ useStepAlignment(panel,stage,true,true);
  const data=formulaCorrespondence[slug];
  if(!data)return null;
  const current=data.steps[stage];

@@ -1,6 +1,6 @@
 import type {Exercise,Example,Step} from "./lessons";
 import type {ReviewAlternate} from "./review-alternates";
-import {waveData,type Wave} from "../lib/wave-math";
+import {sineTranslation,waveData,type Shift,type Wave} from "../lib/wave-math";
 const m=String.raw;
 type Question=Pick<Exercise,"id"|"lesson"|"stage"|"family"|"repair">&{wave:Wave};
 type Sample=Pick<Example,"id"|"title"|"guidedIds">&{wave:Wave};
@@ -59,4 +59,25 @@ export function waveReview(task:Wave):ReviewAlternate{
 export function waveSample({wave,...meta}:Sample):Example{
   const {prompt,steps}=transform(wave);
   return {...meta,prompt,steps};
+}
+
+export function shiftReview(shift:Shift){
+  const {direction,size,input,output,value,other,argument}=sineTranslation(shift);
+  return {
+    kind:"paper" as const,
+    prompt:m`$y=\sin\left(${input}\right)$ は $y=\sin x$ を左右のどちらへどれだけ動かしたグラフですか。最も短い移動で答え、周期と $x=0$ での値も求めなさい。`,
+    hint:m`移動前の角を $u$ とし、移動後に中の角が $u$ になる $x$ を求めます。`,
+    steps:[
+      {title:"同じ高さの点を追う",text:m`中の角が $u$ なら高さは $\sin u$ のまま。どの点も${direction}へ $${size}$ 移ります。`,
+        tex:m`{${input}=u}\Rightarrow{x=${output}}`,
+        drawing:{kind:"shift" as const,task:shift}},
+      {title:"周期と縦軸との交点",text:m`点の間隔が変わらないので周期は $2\pi$。逆向きの最短距離は $2\pi-${size}=${other}$。$x=0$ では中の角が $${argument}$ です。`,
+        tex:m`\sin\left(${argument}\right)=${value}`},
+    ],
+    answer:m`${direction}へ $${size}$。周期 $2\pi$、$x=0$ で $${value}$。`,
+  };
+}
+export function shiftQuestion({shift,...meta}:Omit<Question,"wave">&{shift:Shift}):Exercise{
+  const {hint,...fields}=shiftReview(shift);
+  return {...meta,...fields,hints:[hint],answerInSteps:true};
 }

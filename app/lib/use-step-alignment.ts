@@ -40,8 +40,12 @@ export function useStepAlignment(
       const end = Math.max(box.bottom, figure?.getBoundingClientRect().bottom ?? 0,
         ...Array.from(figure?.querySelectorAll(".focused-coordinate > *") ?? [],
           item => item.getBoundingClientRect().bottom));
-      const canKeepHeading = end - root.getBoundingClientRect().top <= bottom - top;
-      const anchor = feedback ?? (keepHeading && canKeepHeading ? root : content);
+      // After a tall step, bring the title back as soon as the next one
+      // fits. The panel's padding is optional, the last line is not.
+      const titleStart = heading?.parentElement === root && heading.getClientRects().length
+        ? heading : root;
+      const start = end - root.getBoundingClientRect().top <= bottom - top ? root : titleStart;
+      const anchor = feedback ?? (keepHeading && end - start.getBoundingClientRect().top <= bottom - top ? start : content);
       const spaceAbove = anchor.getBoundingClientRect().top - top;
       const restoreStart = content.hasAttribute("data-step-content") || content.classList.contains("walkthrough-current");
       let shift = Math.max(0, Math.min(end - bottom, spaceAbove));
