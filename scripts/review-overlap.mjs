@@ -174,8 +174,52 @@ function tangentKeys(text,keys){
    record(Number(found[1]),0,Number(found[2]??found[3])**2,found[0]);
  }
 }
+// Fraction tasks can be identical after removing a nonzero *number*.
+ // Preserve the two full polynomials separately. In particular x/x must
+ // not match 1: a variable factor can restrict the original domain.
+function quotientSide(source){
+ const group=source.match(/^([+-]?)([1-9]\d{0,4})?\(([^()]+)\)$/);
+ const factor=group?(group[1]==="-"?-1:1)*Number(group[2]||1):1;
+ const expression=group?group[3]:source;
+ const terms=new Map();
+ // Deliberately small grammar. Refuse products, nested fractions, powers
+ // of sums and multiple-angle arguments instead of flattening them.
+ const term=/([+-]?)(\d{0,5})((?:[a-z](?:\^[2-4])?|\\(?:sin|cos|tan)(?:\^2)?(?:\\theta|[a-z])))?/y;
+ while(term.lastIndex<expression.length){
+  const i=term.lastIndex,m=term.exec(expression);
+  if(!m||i&&!m[1]||!m[2]&&!m[3]||m[2].startsWith("0")&&m[2]!=="0")return;
+  const key=m[3]??"",c=factor*(m[1]==="-"?-1:1)*Number(m[2]||1);
+  // Keep the original expression intact if two terms would cancel.
+  if(!c||terms.has(key))return;
+  terms.set(key,c);
+ }
+ return [...terms].sort(([i],[j])=>i<j?-1:i===j?0:1);
+}
+
+export function numericScaleQuotient(tex){
+ if(tex.length>220||!tex.includes("frac"))return;
+ const source=tex.replace(/\s|\\left|\\right/g,"").replace(/\^\{([2-4])\}/g,"^$1");
+ const match=source.match(/^([+-]?)\\[dt]?frac\{([^{}]+)\}(?:\{([^{}]+)\}|([a-z]))$/);
+ if(!match)return;
+ const top=quotientSide(match[2]),bottom=quotientSide(match[3]??match[4]);
+ if(!top?.length||!bottom?.length||[...top,...bottom].every(([key])=>!key))return;
+ const divisor=Math.sign(bottom[0][1])*[...top,...bottom].map(([,n])=>Math.abs(n)).reduce(gcd);
+ const side=(terms,sign)=>terms.map(([key,n])=>sign*n/divisor+":"+key).join(",");
+ return side(top,match[1]==="-"?-1:1)+"/"+side(bottom,1);
+}
+
+
 export function calculationKeys(text){
  const keys=new Map();
+ // When simplifying f(g(x)), repeating the outer formula is expected.
+ // Compare both supplied functions in their actual roles.
+ if(text.includes("frac")){
+   const query=text.replace(/\s/g,"").match(/f\(u\)=([^,$]+),g\(x\)=([^,$]+)/);
+   if(query){
+     const outer=numericScaleQuotient(query[1]),inner=numericScaleQuotient(query[2]);
+     if(outer&&inner)keys.set("composition:"+outer+"|"+inner,query[0]);
+   }
+ }
  angleKeys(text,keys);
  logKeys(text,keys,false);
  countKeys(text,keys);
@@ -199,6 +243,8 @@ export function calculationKeys(text){
    // on its other side. Do not divide coefficients by a gcd here: 2x²−8
    // and x²−4 may have the same zeros but are different factorizations.
    for(const side of part.split("=")){
+     const quotient=numericScaleQuotient(side);
+     if(quotient)keys.set("quotient:"+quotient,raw);
      const p=side.replace(/\^\{([2-4])\}/g,"^$1");
      if(/^[\d+^xyz-]{3,50}$/.test(p)&&/[xyz]\^[2-4]/.test(p)&&polynomialRelation(p+"=0"))
        keys.set("factor:"+p,raw);
@@ -249,7 +295,12 @@ export function requestedCalculations(prompt){
      continue;
    }
    if(verification)continue;
-   if(key.startsWith("axis-distance:")){
+   if(key.startsWith("composition:")){
+     if(/f\(g\(x\)\)/.test(prompt.replace(/\s/g,"")))out.set(key,formula);
+   }else if(key.startsWith("quotient:")){
+     if(/f\(g\(x\)\)|g\(f\(x\)\)/.test(prompt.replace(/\s/g,"")))continue;
+     if(/簡単に|約分|式を整理|恒等式|証明し/.test(prompt))out.set(key,formula);
+   }else if(key.startsWith("axis-distance:")){
     if(/距離/.test(prompt))out.set(key,formula);
    }else if(key.startsWith("factor:")){
     if(/因数分解|因数に分け|空欄|\\square/.test(prompt))out.set(key,formula);

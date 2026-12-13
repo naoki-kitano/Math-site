@@ -504,3 +504,63 @@ test("a number-line check may reveal the exact distance to an axis-parallel line
   assert.ok(!matches(prompt,"点 $P(-1,4)$ と直線 $y=2$ の距離は？"));
   assert.ok(!matches(prompt,"$A(1,2)$ と $B(0,-1)$ の距離は？"));
 });
+test("a review after cancelling a numeric scale cannot borrow its full result from a reminder",async()=>{
+  const {numericScaleQuotient:key,calculationKeys,requestedCalculations}=await import("../scripts/review-overlap.mjs");
+  const m=String.raw;
+  const simple=m`\frac{1-\cos^2\theta}{\sin\theta}`;
+  const original=m`\dfrac{2(1-\cos^2\theta)}{2\sin\theta}`;
+  assert.ok(key(simple));
+  assert.equal(key(original),key(simple));
+  assert.equal(key(m`\frac{2\cos^{2}\theta-2}{-2\sin\theta}`),key(simple));
+  assert.equal(key(m`-\frac{2\left(1-\cos^2\theta\right)}{-2\sin\theta}`),key(simple));
+  assert.notEqual(key(m`\frac{2(1-\cos^2\theta)}{\sin\theta}`),key(simple));
+  assert.notEqual(key(m`\frac{1-\cos^2\theta}{\sin x}`),key(simple));
+  assert.notEqual(key(m`\frac{1-\sin^2\theta}{\cos\theta}`),key(simple));
+  assert.equal(key(m`\frac{2(x^2-1)}{2x}`),key(m`\frac{x^2-1}x`));
+  assert.notEqual(key(m`\frac{x^2-x}x`),key(m`\frac{x-1}{1}`));
+  for(const f of [m`\frac{x}{0}`,m`\frac{x}{x-x}`,m`\frac{2x}{2xy}`,m`\frac{1-\cos^2(2x)}{\sin(2x)}`,
+    m`\frac{1}{\frac1x}`,m`\frac{2(x+1)^2}{2x}`,m`\frac{(x-1)(x+1)}{x}`,m`\frac{2}{4}`]){
+    assert.equal(key(f),undefined,f);
+  }
+  const request=requestedCalculations(m`$\sin\theta\ne0$ のとき、$${original}$ を簡単にしなさい。`);
+  const seen=calculationKeys(m`$${simple}=\sin\theta$。`);
+  assert.ok([...request.keys()].some(k=>seen.has(k)));
+  assert.equal(requestedCalculations(m`$${original}$ の定義域は？`).size,0);
+  const pair=m`$f(u)=\dfrac{1}{u},g(x)=\dfrac{1}{x}$ の合成 $f(g(x))$ を簡単にし、定義域を求めなさい。`;
+  const required=requestedCalculations(pair);
+  assert.ok(required.size);
+  const has=statement=>[...required.keys()].some(k=>calculationKeys(statement).has(k));
+  assert.ok(has(pair.replace("{1}{u}","{2}{2u}")));
+  assert.ok(!has(pair.replace("{1}{x}","{1}{x+2}")));
+});
+test("a simplified expression in a prerequisite question is also reserved for the original retry",()=>{
+  const check=prerequisiteById.get("denominator");
+  const q=exerciseById["m3-rational-functions-8-v1"],r=exerciseById["m3-rational-functions-16-v1"];
+  const example=exerciseById["r-practice-6-v1"];
+  assert.ok(targetPractice(check).some(i=>i.id===example.id));
+  assert.deepEqual(q.reserveDuringRepair,[questionStatement(example)]);
+  assert.deepEqual(r.reserveDuringRepair,[questionStatement(pairedReviews.get(example.id))]);
+  for(const pending of [[q],[q,r],[r,q]]){
+    const {practice}=repairForCheck(check,pending);
+    assert.ok(practice.length&&practice.every(item=>item.id!==example.id));
+  }
+});
+test("the excluded input stays open on the line and in the plotted domain after cancellation or composition",async()=>{
+  const {traceDomain,missingPoint}=await loadContent("../lib/missing-value");
+  const holes=questionBank.flatMap(q=>q.steps.filter(s=>s.drawing?.kind==="hole").map(s=>[q,s.drawing.task]));
+  assert.equal(holes.length,4);
+  for(const [q,task] of holes){
+    const {a,height,line}=missingPoint(task);
+    assert.ok(q.answer.includes("x\\ne"+a)&&q.answer.includes(line));
+    if(task.form==="square")assert.ok(q.answer.includes("("+a+","+height+")"));
+    for(let i=0;i<=100;i++){
+      const {ends,moving}=traceDomain(task,i/100);
+      assert.ok(ends[0].x<=a&&ends[1].x>=a);
+      for(const {x,y} of ends){
+        if(x===a){assert.equal(moving,false);continue}
+        const original=task.form==="square"?(x*x-a*a)/(x-a):1/(1/(x-a));
+        assert.ok(Math.abs(original-y)<1e-10);
+      }
+    }
+  }
+});

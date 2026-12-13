@@ -11,14 +11,16 @@ async function cases(){
   const {diagnosticChecksFor,targetPractice}=await loadContent('diagnostic-paths');
   const {prerequisiteById}=await loadContent('prerequisite-checks');
   const {repairForCheck}=await loadContent('targeted-repair');
-  const {repairPages}=await loadContent('../lib/repair-reading');
+  const {repairPages,repairKey,questionStatement}=await loadContent('../lib/repair-reading');
   const {exercisePromptKey}=await loadContent('../lib/exercise-prompt');
   const {reviewLesson,returnToQuestion}=await loadContent('../lib/return-to-question');
   const active=new Map(), special=new Map();
-  const keys=new Map(),examples=new Map();
+  const keys=new Map(),examples=new Map(),statements=new Map();
   const prompt=q=>(q.prompt+(q.tex?'$'+q.tex+'$':'')).replace(/\s/g,'').replace(/。$/,'');
   for(const t of prerequisiteById.values()){
-    keys.set(t.id,new Set(targetPractice(t).map(exercisePromptKey)));
+    const set=targetPractice(t);
+    keys.set(t.id,new Set(set.map(exercisePromptKey)));
+    statements.set(t.id,new Set(set.map(q=>repairKey(questionStatement(q)))));
     const source=lessons.find(x=>x.slug===t.lesson).supplements.find(e=>e.id===t.repair);
     examples.set(t.id,source.check.replace(/\s/g,'').replace(/。$/,''));
   }
@@ -32,7 +34,8 @@ async function cases(){
       const t=prerequisiteById.get(id);
       const entry={origin,trail,t};
       if(!active.has(id)||trail.length<active.get(id).trail.length)active.set(id,entry);
-      if(keys.get(id).has(key)||examples.get(id)===prompt(origin))special.set(id+'-'+origin.id,entry);
+      const reserved=origin.reserveDuringRepair?.some(s=>statements.get(id).has(repairKey(s)));
+      if(reserved||keys.get(id).has(key)||examples.get(id)===prompt(origin))special.set(id+'-'+origin.id,entry);
       for(const child of new Set([...t.requires,...Object.values(t.wrong??{}).flat()]))paths.push([...trail,child]);
     }
   }
@@ -43,6 +46,9 @@ async function cases(){
     const previous=trail.length>1?prerequisiteById.get(trail.at(-2)):null;
     const href=previous?reviewLesson(previous.lesson,origin,origin,undefined,trail.slice(0,-1)):returnToQuestion(origin);
     assert.ok(practice.every(q=>exercisePromptKey(q)!==exercisePromptKey(origin)),name+' repeats pending practice');
+    for(const supplied of origin.reserveDuringRepair??[]){
+      assert.ok(practice.every(q=>repairKey(questionStatement(q))!==repairKey(supplied)),name+' reveals an intermediate answer');
+    }
     assert.notEqual(repair.check.replace(/\s/g,'').replace(/。$/,''),prompt(origin),name+' repeats pending question');
     return {name,slug:t.lesson,origin:origin.id,check:t.id,trail,href,practice:practice.map(q=>q.id),
       url:reviewLesson(t.lesson,origin,origin,undefined,trail),pages:repairPages(repair,false)};
@@ -130,6 +136,7 @@ async function worker(){
           const q=panel.locator('[data-question-id]:visible');
           assert.equal(await q.getAttribute('data-question-id'),t.practice[0]);
           assert.notEqual(t.practice[0],t.origin);
+          if(selected)await page.screenshot({path:dir+'/'+t.name+'-practice.png'});
           assert.equal(await panel.locator('[data-view="read"],.repair-card').count(),0);
           await panel.locator('.step-previous:visible').first().click();
           await panel.locator('.repair-card').waitFor();

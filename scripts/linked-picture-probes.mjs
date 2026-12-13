@@ -831,6 +831,32 @@ export async function sampleLinked(svg,{kind,task}){
       check(display===expected,"distance label "+display);
     }
   }
+  function missingValue(t){
+    const a=task.excluded,b=task.form==="reciprocal"?-a:a;
+    const holes=all("circle[data-exclusion]");
+    check(holes.length===2&&holes.every(el=>el.getAttribute("fill")==="white"),"both points open");
+    const cx=val(holes[0],"cx"),cy=val(holes[0],"cy"),rail=val(holes[1],"cy");
+    compare(val(holes[1],"cx"),cx);
+    const texts=all("[data-tex]").map(s=>s.dataset.tex);
+    check(texts.includes(String(a))&&texts.includes("("+a+","+(a+b)+")"),"missing input and pair");
+    for(const [i,g] of all("[data-side]").entries()){
+      const input=g.querySelector("line[data-domain]"),point=g.querySelector("line[data-image]");
+      compare(val(input,"y2"),rail);
+      compare(val(point,"x2"),val(input,"x2"));
+      const x=a+(val(input,"x2")-cx)/16;
+      const y=a+b+(cy-val(point,"y2"))/16;
+      compare(x,a+(i?1:-1)*4.8*Math.max(0,Math.min(1,(t-.14)/.81)));
+      compare(y,x+b);
+      if(x!==a)compare(y,task.form==="square"?(x*x-a*a)/(x-a):1/(1/(x-a)));
+      const dots=[...g.querySelectorAll("circle")];
+      if(dots.length){
+        check(dots.length===2&&Math.abs(x-a)>.8,"filled excluded point");
+        for(const dot of dots)compare(val(dot,"cx"),val(input,"x2"));
+        compare(val(dots[0],"cy"),val(point,"y2"));
+        compare(val(dots[1],"cy"),rail);
+      }
+    }
+  }
   function signChoice(t){
     const [a,b]=task.legs,l=Math.hypot(a,b),x=a/l,y=b/l;
     const vertical=task.given==="cos",tilt=task.given==="tan";
@@ -1092,6 +1118,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="section")section(t);
       else if(kind==="displacement"||kind==="slope")displacement(t);
       else if(kind==="fixed")fixed(t);
+      else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);
       else if(kind==="gap")gap(t);

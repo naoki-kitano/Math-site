@@ -20,6 +20,7 @@ export type StepDrawing = {
 } & (
   | {kind:"unit"; task: import("../lib/trig-point").UnitTask}
   | {kind:"change"; task: import("../lib/point-change").Change}
+  | {kind:"hole"; task: import("../lib/missing-value").MissingValue}
   | {kind:"sign"; task: import("../lib/choose-sign").SignTask}
   | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}
