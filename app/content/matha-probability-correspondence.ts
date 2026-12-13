@@ -23,7 +23,7 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'残る確率',text:'求める事象とその余事象は重ならず、合わせると全体になります。',formulas:[m`P(\text{少なくとも一回表})`,m`=1-P(\text{全部裏})=1-\frac14=\frac34`]}
  ]},
  'ma-probability-union':{title:'重なりは一度だけ数える',goal:'和事象の式と重複を対応させます。',check:'',steps:[
-  {label:'一方を数える',text:m`$1$～$12$ のカードを等確率で一枚引きます。$2$ または $3$ の倍数になる確率は？　まず $2$ の倍数は六枚です。`,formulas:[],diagram:picture('union',0)},
+  {label:'一方を数える',text:m`$1$～$12$ のカードを等確率で一枚引きます。$2$ または $3$ の倍数になる確率は？ まず $2$ の倍数は六枚です。`,formulas:[],diagram:picture('union',0)},
   {label:'もう一方も数える',text:m`$3$ の倍数は四枚。六枚に足すと、$6,12$ を二度ずつ数えます。`,formulas:[],diagram:picture('union',1)},
   {label:'共通部分を一度引く',text:m`両方に含まれる $6,12$ を一度ずつ引けば、条件に合う各カードを一度だけ数えられます。`,formulas:[m`P(A\cup B)=\frac{6+4-2}{12}=\frac23`],diagram:picture('union',2)},
   {label:'公式の各項',text:'共通部分の確率を引けば、和事象の確率になります。排反なら引く項は0です。',formulas:[m`P(A\cup B)+P(A\cap B)`,m`=P(A)+P(B)`]}

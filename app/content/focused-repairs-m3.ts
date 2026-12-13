@@ -221,6 +221,11 @@ export const focusedRepairsM3: FocusedRepair[] = [
     text: m`正弦も余弦も絶対値は $1$ 以下です。例えば $\left\lvert\dfrac{2\sin n}{n}\right\rvert\le\dfrac2n\to0$ なので、定数にこの項を足しても極限は変わりません。`,
   },
   {
+    ids: ["m3-sequence-squeeze-8-v1"],
+    title: "同じ範囲にある二つの数列",
+    text: m`どの項も $0$ 以上 $1$ 以下でも、$0,0,0,\ldots$ は収束し、$0,1,0,1,\ldots$ は収束しません。「必ず収束する」を否定するには、条件を満たして収束しない例が一つあれば十分です。`,
+  },
+  {
     ids: ["m3-infinite-series-meaning-6-v1"],
     title: "項と部分和は別の数列",
     text: m`例えば $4,0,0,\ldots$ は項の極限が $0$ でも、部分和は $4,4,4,\ldots$。級数の和は、足した結果である部分和の極限です。`,

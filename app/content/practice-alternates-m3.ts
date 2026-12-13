@@ -256,6 +256,13 @@ export const practiceAlternatesM3 = {
     title: "揺れの大きさを押さえる", reason: m`$\lvert\cos n\rvert\le1$ なので $0\le\lvert a_n+2\rvert\le\dfrac1n$ です。右端が $0$ に近づくので $a_n$ は $-2$ に収束します。`,
     answer: m`$-2$`,
   },
+  "m3-sequence-squeeze-8-v1": {
+    kind: "paper", prompt: m`すべての正の整数 $n$ で $6<a_n<10$ なら、数列 $\{a_n\}$ は必ず収束しますか。理由も述べなさい。`,
+    hint: m`区間の両端は使えません。区間の内側で、値が揺れ続ける数列は作れますか。`,
+    title: "両端を使わずに反例を作る",
+    reason: m`例えば $a_n=8+(-1)^n$ は、$6$ と $10$ の間で $7$ と $9$ を交互に取ります。一つの値に近づかないので、必ず収束するとはいえません。`,
+    answer: m`いいえ。例えば $a_n=8+(-1)^n$ は条件を満たしますが、収束しません。`,
+  },
   // 無限級数を部分和で考える
   "m3-infinite-series-meaning-6-v1": {
     kind: "paper", prompt: m`$a_1=-3,\ a_2=1$、$n\ge3$ で $a_n=0$ です。「$a_n\to0$ なら級数の和は $0$」といえるか、この例の部分和を使って答えなさい。`,

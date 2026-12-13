@@ -72,10 +72,23 @@ test("two originals with dedicated reviews need an explicit reason to share cred
   }
 });
 
+test("a counterexample to convergence is checked with a counterexample, not a squeeze calculation",()=>{
+  const source=exerciseById["m3-sequence-squeeze-8-v1"];
+  const alt=reviewAlternateFor(source.id);
+  assert.equal(alt.pairedReviewOf,source.id);
+  assert.match(alt.prompt,/6<a_n<10/);
+  assert.match(alt.steps.map(s=>s.text).join(""),/8\+\(-1\)\^n.*交互.*必ず収束するとはいえません/);
+  for(const n of [4,10,12]){
+    const computation=exerciseById[`m3-sequence-squeeze-${n}-v1`];
+    assert.ok(!sameReviewSkill(source,computation));
+    assert.notEqual(reviewAlternateFor(computation.id).id,source.id);
+  }
+});
+
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,535);
+  assert.equal(pairedReviews.size-warmupReviews.size,536);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);

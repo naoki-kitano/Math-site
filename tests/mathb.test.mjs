@@ -239,8 +239,11 @@ test('math B first explanations supply the definitions and the variance identity
  assert.match(seq['mb-geometric'].steps[0].text,/掛ける.*公比 \$r\$/);
  const variance=stats['mb-variance'].steps;
  const origin=variance.findIndex(s=>s.formulas.some(f=>f.includes('4+0+0+4')));
- const moments=variance.findIndex(s=>s.formulas.some(f=>f.includes('E(X^2)')&&f.endsWith('6-4=2')));
+ const moments=variance.findIndex(s=>s.formulas.includes(String.raw`V(X)=E(X^2)-\{E(X)\}^2`));
  assert.ok(origin>=0&&moments>origin);
+ const lines=variance[moments].formulas;
+ assert.ok(lines[0].startsWith('E(X^2)=')&&lines[0].endsWith('=6'));
+ assert.equal(lines.at(-1),'V(X)=6-4=2');
  assert.match(stats['mb-distribution-conditions'].steps.map(s=>s.text).join(' '),/母集団.*値の平均が標本平均.*独立/);
  for(const prefix of ['', 'distributions-check-mb-']){
   assert.match(item(prefix+'distribution-conditions-normal-5').prompt,/母集団.*独立.*平均（標本平均）/);

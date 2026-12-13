@@ -234,7 +234,9 @@ add("graph-length","曲線の長さと小線分","曲線の短い区間を線分
  q("length-setup",m`$y=2x$、$0\le x\le1$ の長さの積分は？`,m`$\int_0^1\sqrt{1+2^2}\,dx$。`,m`縦の変化率は $f'(x)=2$。弧長の式 $\sqrt{1+f'(x)^2}$ にこの $2$ を入れます。`,m`$f'=2$、微小長さは $\sqrt5\,dx$。`),
  q("length-value",m`$y=\dfrac34x$、$0\le x\le4$ の長さは？`,m`$5$。`,m`根号は一定です。`,m`$\int_0^4\dfrac54\,dx=5$。両端の距離 $\sqrt{4^2+3^2}=5$ と一致します。`)
 ],[
- q("length-setup",m`$y=x^2$、$0\le x\le1$ の長さの積分を立てなさい。計算は不要です。`,m`$\int_0^1\sqrt{1+4x^2}\,dx$。`,m`弧長の式には縦の変化率 $f'(x)$ が必要なので、$x^2$ を微分します。`,m`$f'=2x$ なので $1+(2x)^2=1+4x^2$。`),
+ q("length-setup",m`曲線 $y=2x^2+1$ のうち、$0\le x\le2$ の部分の長さを積分で表しなさい。`,m`$\displaystyle\int_0^2\sqrt{1+16x^2}\,dx$。`,
+  m`短い区間の傾きから長さを作ります。根号の中で二乗するのは、曲線の高さですか、傾きですか。`,
+  m`$y'=4x$。弧長の式の $\sqrt{1+(y')^2}$ は $\sqrt{1+16x^2}$ です。これを $x=0$ から $2$ まで積分します。`),
  q("length-value",m`$y=2x$、$0\le x\le1$ の長さは？`,m`$\sqrt5$。`,m`導関数は一定です。`,m`$\int_0^1\sqrt{1+4}\,dx=\sqrt5$。`),
  q("length-setup",m`$y=\dfrac23x^{\frac32}$、$0\le x\le1$ の長さの積分は？`,m`$\int_0^1\sqrt{1+x}\,dx$。`,m`弧長の式 $\sqrt{1+f'(x)^2}$ に入る導関数を求めます。`,m`$f'=\sqrt x$ はこの区間で連続。$1+f'^2=1+x$。`),
  q("length-value",m`$y=\dfrac23x^{\frac32}$、$0\le x\le1$ の長さは？`,m`$\dfrac23(2\sqrt2-1)$。`,m`導関数の二乗を使って根号を簡単にします。`,m`$f'=\sqrt x$、$L=\int_0^1\sqrt{1+x}\,dx=\left[\dfrac23(1+x)^{\frac32}\right]_0^1$。`),
@@ -284,7 +286,10 @@ add("parametric-area","媒介変数と面積の向き","横の幅を媒介変数
  q("param-area-direction",m`$x=1-t$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積の積分は？`,m`$-\int_0^1t(-1)\,dt$。`,m`横は減少、縦は非負です。`,m`$dx=-dt$。左向きの積分を反転して面積にします。`),
  q("param-area-value",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積は？`,m`$\dfrac23$。`,m`右向きなので $y\,dx$ をそのまま積分します。`,m`$dx=2t\,dt$ より $\int_0^1 2t^2\,dt=\dfrac23$。`)
 ],[
- q("param-area-direction",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の $x$ 軸との面積の積分は？`,m`$-\int_0^{\frac\pi2}\sin t(-\sin t)\,dt$。`,m`横座標は $1$ から $0$ へ減少します。`,m`$dx=-\sin t\,dt$。左向きなので負号を反転します。`),
+ q("param-area-direction",m`$x=2\cos t$、$y=3\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,
+  m`$-\displaystyle\int_0^{\frac\pi2}3\sin t\,(-2\sin t)\,dt$。`,
+  m`$t$ が増えると $x$ はどちらへ進みますか。縦の帯の幅を正にします。`,
+  m`$dx=-2\sin t\,dt$。$x$ は $2$ から $0$ へ減るので、帯の幅は $-dx$。高さ $3\sin t$ に掛けて足します。`),
  q("param-area-value",m`$x=1-t$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積は？`,m`$\dfrac12$。`,m`左向きの積分を面積に直します。`,m`$-\int_0^1t(-1)\,dt=\int_0^1t\,dt=\dfrac12$。`),
  q("param-area-direction",m`$x=2t$、$y=t^2$、$0\le t\le1$ の曲線と $x$ 軸の間の面積の式は？`,m`$\int_0^1 2t^2\,dt$。`,m`帯の横幅は $dx=x'(t)\,dt$。ここでは $x=2t$ なので $dx=2\,dt$ です。`,m`$dx=2dt$、右へ一度進み、$y\ge0$ です。`),
  q("param-area-value",m`$x=2t$、$y=t^2$、$0\le t\le1$ の曲線と $x$ 軸の間の面積は？`,m`$\dfrac23$。`,m`帯の面積は高さ $t^2$ と横幅 $2\,dt$ の積です。`,m`$\int_0^1 t^2\cdot2\,dt=\dfrac23$。`),
@@ -359,6 +364,10 @@ const newOuterRadius=q("washer-setup",m`$0\le x\le1$、$x^2\le y\le\sqrt x$ の�
 const axisBelow=q("shifted-value",m`$0\le x\le1$、$x^2\le y\le x$ の領域を $y=-1$ のまわりに回した体積は？`,
  m`$\dfrac{7\pi}{15}$。`,m`回転軸から二つの境界までの距離を測ると？`,
  m`軸が領域の下にあるので、外半径は $x+1$、内半径は $x^2+1$。二乗の差は $(x+1)^2-(x^2+1)^2=2x-x^2-x^4$。$\pi\int_0^1(2x-x^2-x^4)\,dx=\pi\left(1-\dfrac13-\dfrac15\right)$。`);
+const concaveParabola=q("length-setup",m`曲線 $y=3-x^2$ のうち、$-1\le x\le1$ の部分の長さを積分で表しなさい。`,
+ m`$\displaystyle\int_{-1}^1\sqrt{1+4x^2}\,dx$。`,
+ m`傾きの符号が変わるとき、弧長の式の根号の中はどうなりますか。`,
+ m`$y'=-2x$。傾きは $x=0$ で符号が変わりますが、弧長にはその二乗 $4x^2$ が入るので、区間を分ける必要はありません。`);
 export const math3ApplicationCheckSelection=[
  ["signed-area","practice-3","review-1"],["signed-area","practice-4","review-2"],
  ["between-curves","practice-3","review-1"],["between-curves","practice-4","review-2"],
@@ -368,7 +377,7 @@ export const math3ApplicationCheckSelection=[
  ["disk-volume","practice-3","review-1"],["disk-volume","practice-4","review-2"],
  ["washer-volume","practice-5","review-3",lowerAxisSetup],["washer-volume","practice-2","review-2",cubicInnerRadius],
  ["rotation-direction","practice-5","review-1"],["rotation-direction","practice-4","review-4",verticalRadii],
- ["graph-length","practice-1","review-1"],["graph-length","practice-4","review-2"],
+ ["graph-length","practice-1","review-1",concaveParabola],["graph-length","practice-4","review-2"],
  ["parametric-length","practice-3","review-1"],["parametric-length","practice-2","review-2",retracedSegment],
  ["parametric-area","practice-5","review-1",leftwardCurve],["parametric-area","practice-6","review-2"],
  ["displacement-distance","practice-5","review-1",netMotion],["displacement-distance","practice-6","review-2",totalMotion],

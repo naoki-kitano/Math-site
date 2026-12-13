@@ -258,10 +258,10 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 値の範囲ではさむ / shift
   {
-    "与えられた上下界で挟み撃ちが使えるか調べる": [
-      "m3-sequence-squeeze-4-v1", "m3-sequence-squeeze-8-v1",
-      "m3-sequence-squeeze-10-v1", "m3-sequence-squeeze-12-v1",
+    "上下から同じ値に近づくことを確かめて極限を求める": [
+      "m3-sequence-squeeze-4-v1", "m3-sequence-squeeze-10-v1", "m3-sequence-squeeze-12-v1",
     ],
+    "一定の範囲にあるだけでは収束しない例を挙げる": ["m3-sequence-squeeze-8-v1"],
     "上下界を自分で作る": ["m3-sequence-squeeze-6-v1"],
   },
   // 無限級数を部分和で考える / partial

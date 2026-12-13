@@ -144,7 +144,10 @@ add("definite-substitution","置換と積分範囲","変数を置き換えたら
  q("sub-value",m`$\int_0^{\frac{\pi}{2}}\sin x\cos x\,dx$ は？`,m`$\dfrac12$。`,m`$t=\sin x$ とすれば $\cos x\,dx=dt$。`,m`$t:0\to1$ なので $\int_0^1t\,dt=\dfrac12$。`),
  q("sub-bounds",m`$\int_0^1(2-x)^3\,dx$ を $t=2-x$ で置換した式は？`,m`$-\int_2^1t^3\,dt=\int_1^2t^3\,dt$。`,m`$t=2-x$ を微分すると $dt=-dx$ なので、積分全体に負号が付きます。`,m`$x=0,1$ は $t=2,1$。`)
 ],[
- q("sub-value",m`$\int_0^1 2x\sqrt{x^2+1}\,dx$ は？`,m`$\dfrac23(2\sqrt2-1)$。`,m`根号の中身 $x^2+1$ の微分が $2x$ なので、$t=x^2+1$ と置きます。`,m`$dt=2x\,dx$、$t:1\to2$。$\left[\dfrac23t^{\frac32}\right]_1^2=\dfrac23(2\sqrt2-1)$。`),
+ withResult(q("sub-value",m`$\int_0^1 6x\sqrt{3x^2+1}\,dx$ を求めなさい。`,m`$\dfrac{14}{3}$。`,
+  m`根号の中を微分すると、外のどの部分と一致しますか。`,
+  m`$\int_1^4\sqrt t\,dt=\left[\dfrac23 t^{\frac32}\right]_1^4$。$4^{\frac32}=8$ なので、$\dfrac23(8-1)=\dfrac{14}{3}$ です。`),
+  {title:"根号の中と両端を置き換える",text:m`$t=3x^2+1$ と置くと $dt=6x\,dx$。$x=0$ で $t=1$、$x=1$ で $t=4$ です。`}),
  q("sub-bounds",m`$\int_0^1(4-x)^2\,dx$ を $t=4-x$ で置換した式は？`,m`$-\int_4^3t^2\,dt=\int_3^4t^2\,dt$。`,m`元の下端から順に対応させます。`,m`$dt=-dx$、$t:4\to3$。`)
 ],"m3-substitution-integrals");
 
