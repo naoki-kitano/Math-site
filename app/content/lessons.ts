@@ -138,10 +138,10 @@ export const lessons: Lesson[] = [
 
 const r = "rational", p = "points";
 export const exercises: Exercise[] = [
-  {id:"r-ready-factor-v1",lesson:r,stage:"ready",family:"factor",kind:"choice",prompt:"$x^2+x-6$ を因数分解した式を選びなさい。",options:["$(x+3)(x-2)$","$(x-3)(x+2)$","$(x+3)(x+2)$"],correct:0,answer:"$(x+3)(x-2)$",hints:["和が $1$、積が $-6$ になる二つの数を探します。"],steps:[{title:"和と積を確かめる",text:"$3+(-2)=1$、$3\\cdot(-2)=-6$ なので、$(x+3)(x-2)$ です。"}],repair:"factorization"},
-  {id:"r-ready-structure-v1",lesson:r,stage:"ready",family:"structure",kind:"choice",prompt:"$\\dfrac{x+3}{x}$ の分子と分母の $x$ を消してよいですか。",options:["消してよい","消してはいけない"],correct:1,answer:"消してはいけません。",hints:["分子全体は、掛け算の形になっていますか。"],steps:[{title:"分子の形を見る",text:"分子は $x$ と $3$ の和です。共通の因数を割る操作ではないので、$x$ だけを消せません。"}],repair:"factors"},
+  {id:"r-ready-factor-v1",lesson:r,answerInSteps:true,stage:"ready",family:"factor",kind:"choice",prompt:"$x^2+x-6$ を因数分解した式を選びなさい。",options:["$(x+3)(x-2)$","$(x-3)(x+2)$","$(x+3)(x+2)$"],correct:0,answer:"$(x+3)(x-2)$",hints:["和が $1$、積が $-6$ になる二つの数を探します。"],steps:[{title:"和と積を確かめる",text:"$3+(-2)=1$、$3\\cdot(-2)=-6$ なので、$(x+3)(x-2)$ です。"}],repair:"factorization"},
+  {id:"r-ready-structure-v1",lesson:r,answerInSteps:true,stage:"ready",family:"structure",kind:"choice",prompt:"$\\dfrac{x+3}{x}$ の分子と分母の $x$ を消してよいですか。",options:["消してよい","消してはいけない"],correct:1,answer:"消してはいけません。",hints:["分子全体は、掛け算の形になっていますか。"],steps:[{title:"分子の形を見る",text:"分子は $x$ と $3$ の和です。共通の因数を割る操作ではないので、$x$ だけを消せません。"}],repair:"factors"},
   {id:"r-guide-factor-v1",lesson:r,stage:"guided",family:"cancel",kind:"number",prompt:"空欄に入る数を答えなさい。",tex:"x^2-3x-4=(x-4)(x+\\square)",correct:1,answer:"$1$",hints:["右辺を展開すると、定数項はどの二数の積ですか。"],steps:[{title:"定数項を比べる",text:"空欄を $a$ とすると、右辺の定数項は $-4a$。左辺に合わせると $-4a=-4$ なので $a=1$ です。",tex:"(x-4)(x+1)=x^2-3x-4"}],answerInSteps:true,repair:"factorization"},
-  {id:"r-guide-domain-v1",lesson:r,stage:"guided",family:"domain",kind:"choice",prompt:"$\\dfrac{(x-4)(x+1)}{x-4}$ を約分した答えとして正しいものを選びなさい。",options:["$x+1$（すべての実数で使える）","$x+1$（$x\\ne4$）","$x-4$（$x\\ne-1$）"],correct:1,answer:"$x+1$、ただし $x\\ne4$。",hints:["元の分母が$0$になる値を確かめます。"],steps:[{title:"約分と条件",text:"共通の因数 $x-4$ で約分します。元の式は $x=4$ で定義されないので、その条件を残します。"}],repair:"domain"},
+  {id:"r-guide-domain-v1",lesson:r,answerInSteps:true,stage:"guided",family:"domain",kind:"choice",prompt:"$\\dfrac{(x-4)(x+1)}{x-4}$ を約分した答えとして正しいものを選びなさい。",options:["$x+1$（すべての実数で使える）","$x+1$（$x\\ne4$）","$x-4$（$x\\ne-1$）"],correct:1,answer:"$x+1$、ただし $x\\ne4$。",hints:["元の分母が$0$になる値を確かめます。"],steps:[{title:"約分と条件",text:"元の分母が $0$ になる $x=4$ は除きます。$x-4$ で約分すると $x+1$、ただし $x\\ne4$ です。"}],repair:"domain"},
   {id:"r-practice-1-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{(x-3)(x+2)}{x-3}",answer:"$x+2$、ただし $x\\ne3$。",hints:["約分する前の分母が $0$ になるのはいつですか。","分子全体を積と見て、分母と共通の因数を探します。"],steps:[
     reduceFraction({shared:3,top:-2})
   ],answerInSteps:true,repair:"factors"},
@@ -158,8 +158,8 @@ export const exercises: Exercise[] = [
     {title:"分子も積に直す",text:"二乗の差を因数分解して比べます。",tex:"\\frac{(x-3)(x+3)}{(x-3)(x+2)}"},
     reduceFraction({shared:3,top:-3,bottom:-2})
   ],answerInSteps:true,repair:"domain"},
-  {id:"r-practice-5-v1",lesson:r,stage:"practice",family:"structure",kind:"choice",prompt:"$\\dfrac{x^2+3}{x}$ で、$x$ を消して $x+3$ としてよいですか。",options:["してよい","してはいけない"],correct:1,answer:"してはいけません。",hints:["分子のすべての項が $x$ を因数にもっていますか。"],steps:[{title:"分子全体を見る",text:"$3$ は $x$ を因数にもっていません。正しく分けると $x+\\dfrac3x$（$x\\ne0$）です。"}],repair:"factors"},
-  {id:"r-practice-6-v1",lesson:r,stage:"practice",family:"domain",kind:"choice",prompt:"$\\dfrac{x^2-1}{x-1}=x+1$ と約分しました。元の式に $x=1$ を代入できますか。",options:["できる。値は $2$","できない。元の分母が$0$になる"],correct:1,answer:"代入できません。",hints:["約分前の分母を見ます。"],steps:[{title:"元の式の条件",text:"元の分母は $1-1=0$ です。約分後の式で計算できても、元の式が定義されるようにはなりません。"}],repair:"domain"},
+  {id:"r-practice-5-v1",lesson:r,answerInSteps:true,stage:"practice",family:"structure",kind:"choice",prompt:"$\\dfrac{x^2+3}{x}$ で、$x$ を消して $x+3$ としてよいですか。",options:["してよい","してはいけない"],correct:1,answer:"してはいけません。",hints:["分子のすべての項が $x$ を因数にもっていますか。"],steps:[{title:"分子全体を見る",text:"定数項 $3$ に因数 $x$ がないので、約分できません。分けて書くと $x+\\dfrac3x$（$x\\ne0$）です。"}],repair:"factors"},
+  {id:"r-practice-6-v1",lesson:r,answerInSteps:true,stage:"practice",family:"domain",kind:"choice",prompt:"$\\dfrac{x^2-1}{x-1}=x+1$ と約分しました。元の式に $x=1$ を代入できますか。",options:["できる。値は $2$","できない。元の分母が$0$になる"],correct:1,answer:"代入できません。",hints:["約分前の分母を見ます。"],steps:[{title:"元の式の条件",text:"元の分母が $1-1=0$ になるので、$x=1$ は代入できません。"}],repair:"domain"},
   {id:"r-review-cancel-v1",lesson:r,stage:"review",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2+x-12}{x-3}",answer:"$x+4$、ただし $x\\ne3$。",hints:["分母の条件を残してから分子を積に直します。","積が $-12$、和が $1$ になる二数を探します。"],steps:[
     {title:"分子を積に直す",text:"$x=3$ を除きます。$(-3)\\cdot4=-12$、$-3+4=1$ です。",tex:"x^2+x-12=(x-3)(x+4)"},
     reduceFraction({shared:3,top:-4})

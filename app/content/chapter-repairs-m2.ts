@@ -96,7 +96,7 @@ attach("chapter-six-check",{
       m`$f(x)=x^2$ の $f'(-2)$ を定義から求めなさい。`,
       m`$h\ne0$ で $\dfrac{(-2+h)^2-4}{h}=-4+h$。$h\to0$ として $f'(-2)=-4$ です。`,
       m`\dfrac{(2+h)^2-4}{h}=4+h\longrightarrow4`),
-    "derivative-function":card("位置を文字で残して傾きを求める",
+    "derivative-function":card("各点の傾きを式で表す",
       m`$f(x)=x^2$ で位置 $x$ を固定すると、$h\ne0$ で $\dfrac{(x+h)^2-x^2}{h}=2x+h$。$h\to0$ として、各位置の傾きを表す導関数 $f'(x)=2x$ を得ます。`,
       m`$g(x)=2x^2+3$ の導関数を定義から求め、$g(3)$ と $g'(3)$ を区別して答えなさい。`,
       m`$h\ne0$ で差の比は $\dfrac{2(x+h)^2-2x^2}{h}=4x+2h$。$h\to0$ として $g'(x)=4x$。$x=3$ で高さは $g(3)=21$、傾きは $g'(3)=12$ です。`),
