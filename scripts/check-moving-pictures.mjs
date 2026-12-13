@@ -12,14 +12,16 @@ const dir=env.MATHCANVAS_SCREENSHOTS??"outputs/pictures-"+engine+"-"+width;
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
 const {exerciseById,questionBank}=await loadContent("lessons");
 const {slices,roundTrips}=await loadContent("../lib/integral-pictures");
+const {variation}=await loadContent("../lib/polynomial-variation");
 const group=env.MATHCANVAS_PICTURE_GROUP??"all";
 function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.drawing.task;}
-const linked=q=>q.steps.find(s=>["confidence","tangent"].includes(s.drawing?.kind))?.drawing;
+const linked=q=>q.steps.find(s=>["confidence","tangent","variation"].includes(s.drawing?.kind))?.drawing;
 const cases=[
  ...Object.keys(slices),...Object.keys(roundTrips),
  ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
 ].filter(id=>{
  const q=exerciseById[id],picture=linked(q);
+ if(group==="ordinate")return picture?.kind==="variation"&&picture.task.goal==="graph-sketch"&&picture.task.curve[2]!==0;
  return group==="all"||(group==="linked"&&picture)||(picture?.kind??(areaFor(q)?"probability":"integral"))===group;
 });
 assert.ok(cases.length>0&&new Set(cases).size===cases.length,group);
@@ -153,6 +155,7 @@ try{
     const area=areaFor(exerciseById[id]);
     const scene=linked(exerciseById[id]),timer=scene?"data-time":"data-sweep";
     const tag=scene?.kind==="tangent"?"tangent-"+(1+Math.sign(scene.task.p**2+scene.task.c-scene.task.q)):
+      scene?.kind==="variation"?"variation-"+variation(scene.task.curve).kind+"-"+scene.task.goal:
       scene?"confidence-"+scene.task.from+"-"+scene.task.to:null;
     const trip=!!roundTrips[id],key=tag??(area?area.kind+(
       area.kind==="tail"?(area.boundary<0?"-add":"-subtract"):
@@ -161,9 +164,10 @@ try{
     const action=await open(id);
     const drawing=scene?svg.evaluate(sampleLinked,scene):svg.evaluate(sample);
     const shot=!rows.some(r=>r.kind===key);
+    const intercept=scene?.kind==="variation"&&scene.task.goal==="graph-sketch"&&scene.task.curve[2]!==0;
     if(shot){
       await photo(key+"-first");
-      for(const [name,f] of trip?[["going",.21],["origin",.487],["return",.76]]:[["half",.48]]){
+      for(const [name,f] of tag?.startsWith("variation-turns")?[["left",.253],["half",.47],["right",.67]]:trip?[["going",.21],["origin",.487],["return",.76]]:[["half",.48]]){
         await see(f);
         await photo(key+"-"+name);
       }
@@ -183,6 +187,7 @@ try{
     assert.ok(peak<.001,id+" error "+peak);
     const info=await layout(action,id);
     if(shot)await photo(key+"-end");
+    if(intercept)await photo("intercept-"+id);
     const stop=figure.getByRole("checkbox",{name:"動きを減らす"});
     await stop.check();
     await see(1);

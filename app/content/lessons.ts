@@ -13,6 +13,7 @@ import mathThreeChapterOneData from "./math3-chapter1.json";
 // A drawing belongs to the mathematical step that needs it. The topic,
 // chapter check and review all carry the same parameters and timing.
 export type StepDrawing =
+  | {kind:"variation"; task: import("../lib/polynomial-variation").Variation}
   | {kind:"box"; task: import("../lib/box-geometry").BoxTask}
   | {kind:"confidence"; task: import("../lib/confidence").ConfidenceComparison}
   | {kind:"tangent"; task: import("../lib/tangent-height").TangentTarget}

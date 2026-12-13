@@ -347,3 +347,105 @@ test('two-sided confidence levels are areas. The same quantile sets the two marg
   }
   assert.deepEqual([...pairs].sort(),['90-95','95-90','95-99','99-95']);
 });
+
+const {variationPlot,variationSweep}=await loadContent('../lib/variation-motion');
+const {variation,polynomialTex}=await loadContent('../lib/polynomial-variation');
+const variationCases=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==='variation'));
+
+test('the equation, derivative, sign table and the final drawing share the same polynomial for every variation task',()=>{
+  const counts=new Map();
+  assert.equal(variationCases.length,44);
+  assert.equal(variationCases.filter(q=>q.pairedReviewOf).length,2);
+  assert.equal(variationCases.filter(q=>q.lesson==="chapter-six-check").length,6);
+  assert.throws(()=>variation([1,0,-5,2]),/integer roots/);
+  assert.throws(()=>variation([0,0,2,1]),/quadratic or cubic/);
+  for(const q of variationCases){
+    const steps=distinctSteps(q.steps);
+    const {goal,curve}=steps.at(-1).drawing.task;
+    assert.equal(goal,q.family);
+    counts.set(goal,(counts.get(goal)??0)+1);
+    const [a,b,c,d]=curve;
+    const f=x=>a*x**3+b*x**2+c*x+d,df=x=>3*a*x**2+2*b*x+c;
+    const p=variationPlot(curve);
+    assert.ok(q.prompt.startsWith("$f(x)="+polynomialTex(curve)+"$"),q.id);
+    assert.ok(steps[0].tex.startsWith("f'(x)="+polynomialTex([0,3*a,2*b,c])),q.id);
+    if(goal==="graph-sketch")assert.ok(steps.at(-1).text.includes("(0,"+d+")"),q.id);
+    assert.ok(q.answerInSteps&&steps.length===(p.roots.length?3:2),q.id);
+    assert.equal(p.roots.length,a?1+Math.sign(b*b-3*a*c):1);
+    const last=steps.at(-1).text;
+    const row=[],changes=[];
+    for(const [i,s] of p.signs.entries()){
+      const x0=p.edges[i],x1=p.edges[i+1];
+      for(const fraction of [.001,.2,.5,.9,.999]){
+        const t=x0+(x1-x0)*fraction;
+        assert.equal(s,Math.sign(df(t)),q.id);
+      }
+      if(i){
+        close(df(x0),0);
+        close(p.heights[i-1],f(x0));
+        row.push("0");
+        changes.push(String(f(x0)));
+        if(goal!=="monotonicity"){
+          const label=p.signs[i-1]===s?"極値はありません":
+            "$x="+x0+"$ で極"+(s<0?"大":"小")+"値 $"+f(x0)+"$";
+          assert.ok(last.includes(label),q.id);
+        }
+      }
+      row.push(s>0?"+":"-");
+      changes.push(s>0?"\\nearrow":"\\searrow");
+    }
+    if(p.roots.length){
+      assert.ok(steps[1].tex.includes("f'(x)&"+row.join("&")),q.id);
+      if(goal==="graph-sketch")assert.ok(steps[1].tex.includes("f(x)&"+changes.join("&")),q.id);
+    }
+    if(p.kind==="flat"||p.kind==="strict")assert.ok(last.includes(p.signs[0]===1?"増加":"減少"),q.id);
+    if(q.pairedReviewOf){
+      const original=questionBank.find(other=>other.id===q.pairedReviewOf).steps.at(-1).drawing.task;
+      assert.equal(variation(original.curve).kind,p.kind);
+      assert.notDeepEqual(original.curve,curve);
+    }
+  }
+  assert.deepEqual(Object.fromEntries(counts),{monotonicity:16,"local-extrema":14,"graph-sketch":14});
+});
+
+test('the moving tangent pauses on every zero and the exact graph does not turn at a double root',()=>{
+  const kinds=new Set();
+  for(const q of variationCases){
+    const {curve}=q.steps.at(-1).drawing.task;
+    const p=variationPlot(curve);
+    kinds.add(p.kind);
+    const [a,b,c,d]=curve;
+    const f=t=>a*t**3+b*t**2+c*t+d;
+    assert.ok(p.from<0&&0<p.to,q.id);
+    assert.ok(p.x(0)>p.left+15&&p.x(0)<p.right-15,q.id);
+    let last=p.from;
+    const paused=p.roots.map(()=>0);
+    for(let i=0;i<=200;i++){
+      const t=variationSweep(p,i/200);
+      assert.ok(t>=last&&t<p.to,q.id);
+      if(t===last&&p.roots.includes(t)){
+        close(p.slope(t),0);
+        paused[p.roots.indexOf(t)]++;
+      }
+      close(p.point(t),p.y(f(t)));
+      last=t;
+    }
+    assert.ok(paused.every(n=>n>=20));
+    for(const [i,r] of p.roots.entries()){
+      const x=p.x(r);
+      assert.ok(x>=p.left+50&&x<=p.right-50);
+      assert.equal(p.signs[i]===p.signs[i+1],p.kind==="flat");
+    }
+    const bezier=(t,a,b,c,d)=>a*(1-t)**3+3*b*t*(1-t)**2+3*c*t*t*(1-t)+d*t**3;
+    for(const [i,l] of p.edges.slice(0,-1).entries()){
+      const r=p.edges[i+1];
+      const [x0,y0,x1,y1,x2,y2,x3,y3]=p.path(l,r).replace(/[MC]/g,"").split(" ").map(Number);
+      for(const k of [0,.05,.25,.5,.85,1]){
+        const t=l+(r-l)*k;
+        close(bezier(k,x0,x1,x2,x3),p.x(t));
+        close(bezier(k,y0,y1,y2,y3),p.y(f(t)));
+      }
+    }
+  }
+  assert.deepEqual([...kinds].sort(),["flat","linear","strict","turns"]);
+});

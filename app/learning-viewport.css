@@ -456,6 +456,13 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .walkthrough-visuals>.box-picture svg{max-height:180px}
 }
 
+.variation-picture{max-width:419px}
+.variation-picture .moving-label{font-size:18px}
+@media (max-width:419px){
+ .feedback .variation-picture{margin-inline:-9px}
+ .variation-picture .moving-label{font-size:19px}
+}
+
 .tangent-picture{max-width:435px}
 .tangent-picture .moving-label{font-size:20px}
 @media (max-width:419px){

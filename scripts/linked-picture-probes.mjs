@@ -87,6 +87,82 @@ export async function sampleLinked(svg,{kind,task}){
       compare(nodes.length,roots.length);
     }
   }
+  function variation(time){
+    const [a,b,c,d]=task.curve;
+    const f=x=>a*x**3+b*x**2+c*x+d,df=x=>3*a*x**2+2*b*x+c;
+    const t=val(svg,"data-sample"),start=val(svg,"data-left"),end=val(svg,"data-right");
+    check(t>=lastT-1e-8&&start<t&&t<end,"sweep direction");
+    lastT=t;
+    const labels=node=>[...node.querySelectorAll("[data-tex]")].map(el=>el.dataset.tex);
+    const nodes=all("[data-stationary]"),roots=nodes.map(el=>val(el,"data-stationary"));
+    compare(roots.length,!a?1:1+Math.sign(b*b-3*a*c));
+    const heights=[f(start),f(end),0,...roots.map(f)],high=Math.max(...heights),low=Math.min(...heights);
+    const x=n=>56+286*(n-start)/(end-start),y=n=>32+105*(high-f(n))/(high-low);
+    for(const [i,el] of nodes.entries()){
+      const v=roots[i],dot=el.querySelector("circle"),bar=el.querySelector("line");
+      compare(df(v),0);
+      check(v>start&&v<end&&(!i||v>roots[i-1]),"order");
+      check(labels(el).join(",")===[v,0,f(v)].join(","),"stationary values");
+      check(!!dot===(v<=t),"missing or premature stationary marker");
+      if(dot){
+        compare(val(dot,"cx"),x(v));
+        compare(val(dot,"cy"),y(v));
+        compare(val(bar,"y1"),val(bar,"y2"));
+        compare(val(bar,"y1"),y(v));
+      }
+    }
+    const edges=[start,...roots,end],blocks=all("[data-interval]");
+    compare(blocks.length,edges.length-1);
+    for(const [i,el] of blocks.entries()){
+      const left=edges[i],right=edges[i+1];
+      const sign=Math.sign(df((left+right)/2));
+      compare(val(el,"data-interval"),sign);
+      const [phase,operation,change]=roots.length?labels(el):["",...labels(el)];
+      check(roots.length?phase==="\\cdots":el.textContent.includes("実数全体"),"column");
+      check(operation===(sign>0?"+":"-")&&change===(sign>0?"\\nearrow":"\\searrow"),"sign to direction");
+      const line=el.querySelector("[data-trace]");
+      check(!!line===(left<t),"curve started early or late");
+      if(line){
+        const coords=line.getAttribute("d").replace(/[MC]/g,"").split(" ").map(Number);
+        const stop=time===1?right:Math.min(t,right);
+        compare(coords[0],x(left));
+        compare(coords[1],y(left));
+        compare(coords[6],x(stop));
+        compare(coords[7],y(stop));
+      }
+      check(!!el.querySelector("rect")===(time<1&&t>left&&t<right),"active interval");
+    }
+    const intercept=svg.querySelector("[data-intercept]");
+    check(!!intercept===(time===1&&task.goal==="graph-sketch"&&!roots.includes(0)),"intercept");
+    if(intercept){
+      check(labels(required("[data-ordinate]"))[0].replace(/[{}]/g,"")==="(0,"+d+")","wrong intercept label");
+      check(intercept.getAttribute("fill")!=="white","hole at intercept");
+      compare(val(intercept,"cx"),x(0));
+      compare(val(intercept,"cy"),y(0));
+      const formula=required("[data-ordinate] [data-tex]");
+      const latex=formula.querySelector(".katex-html");
+      const ink=r(latex).width?r(latex):r(formula.querySelector(".katex-mathml semantics>:first-child"));
+      const matrix=svg.getScreenCTM();
+      const origin=new DOMPoint(x(0),y(0)).matrixTransform(matrix);
+      check(origin.x<ink.left-1||origin.x>ink.right+1,"vertical axis through intercept "+JSON.stringify([origin.x,ink.left,ink.right]));
+      for(const v of roots){
+        const p=new DOMPoint(x(v),y(v)).matrixTransform(matrix);
+        check(p.y>ink.bottom+1||p.x<ink.left-1||p.x>ink.right+1,"stationary line through intercept");
+      }
+    }
+    if(time<1){
+      const line=required("[data-slope]");
+      const dx=val(line,"x2")-val(line,"x1"),dy=val(line,"y2")-val(line,"y1");
+      compare(Math.hypot(dx,dy),76);
+      compare(-dy/dx*(high-low)/(end-start)*286/105,df(t));
+      compare(val(line,"data-slope"),Math.sign(df(t)));
+      compare((val(line,"x1")+val(line,"x2"))/2,x(t));
+      compare((val(line,"y1")+val(line,"y2"))/2,y(t));
+      compare(attr("[data-contact]","cx"),x(t));
+      compare(attr("[data-contact]","cy"),y(t));
+      compare(all("rect[rx]").length,1);
+    }else compare(all("[data-slope],rect[rx]").length,0);
+  }
   function confidence(){
     const {from,to}=task;
     const k=val(svg,"data-quantile");
@@ -130,6 +206,7 @@ export async function sampleLinked(svg,{kind,task}){
     if(t!==rows.at(-1)?.[0]){
       checkInk();
       if(kind==="tangent")tangent(t);
+      else if(kind==="variation")variation(t);
       else confidence();
       rows.push([t,peak]);
     }

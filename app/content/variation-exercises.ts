@@ -123,7 +123,7 @@ function worked(task:Variation){
   if(variation(curve).roots.length){
     steps.push(text("区間ごとの符号",signReason(curve)+(task.goal==="graph-sketch"?"高さは元の関数に代入します。":""),table(task)));
   }
-  steps.push(last);
+  steps.push({...last,drawing:{kind:"variation",task}});
   return {prompt:statement(task),answer,hints:hints(task),steps};
 }
 

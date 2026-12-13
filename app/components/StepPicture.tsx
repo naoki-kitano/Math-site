@@ -4,10 +4,12 @@ import {distinctSteps} from "../lib/step-heading";
 import {BoxAnswer} from "./BoxPicture";
 import ProbabilityPicture from "./ProbabilityPicture";
 import TangentPicture from "./TangentPicture";
+import VariationPicture from "./VariationPicture";
 import ConfidencePicture from "./ConfidencePicture";
 
 function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
+    case "variation":return <VariationPicture key={key} task={drawing.task}/>;
     case "box":return <BoxAnswer key={key} task={drawing.task}/>;
     case "tangent":return <TangentPicture key={key} target={drawing.task}/>;
     case "confidence":return <ConfidencePicture key={key} task={drawing.task}/>;
