@@ -573,10 +573,13 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 単位円と三角関数 / special
   {
-    "軸上の角で三角関数の値を読む": [
-      "trig-unit-circle-ready-top-v1", "trig-unit-circle-guided-triangle-v1",
-      "trig-unit-circle-practice-quarter-v1", "trig-unit-circle-practice-third-v1",
-      "trig-unit-circle-practice-bottom-v1", "trig-unit-circle-practice-left-v1",
+    "軸上の点の座標を読み正接が求まるか決める": [
+      "trig-unit-circle-ready-top-v1", "trig-unit-circle-practice-bottom-v1",
+      "trig-unit-circle-practice-left-v1",
+    ],
+    "直角三角形の斜辺を1にして三角関数を求める": [
+      "trig-unit-circle-guided-triangle-v1", "trig-unit-circle-practice-quarter-v1",
+      "trig-unit-circle-practice-third-v1",
     ],
     "正接が定義されない角をすべて求める": ["trig-unit-circle-review-axis-v1"],
   },

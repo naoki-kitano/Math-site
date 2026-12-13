@@ -18,6 +18,7 @@ export type StepDrawing = {
   /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
   workingTex?: string;
 } & (
+  | {kind:"unit"; task: import("../lib/trig-point").UnitTask}
   | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}
   | {kind:"locus"; task: import("../lib/locus").Locus}

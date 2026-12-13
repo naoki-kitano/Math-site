@@ -66,50 +66,33 @@
       "rule": "$P(\\cos\\theta,\\sin\\theta)$ と座標の順を保ち、$\\tan \\theta=\\frac{\\sin \\theta}{\\cos \\theta}$ は $\\cos\\theta\\ne0$ のときだけ計算します。",
       "examples": [
         {
-          "title": "座標を三つの値に直す",
-          "prompt": "角 $\\theta$ の単位円上の点が $(-\\frac{3}{5},\\frac{4}{5})$ のとき、正弦・余弦・正接を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "横が余弦、縦が正弦です。正接は縦を横で割ります。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\cos \\theta=-\\frac{3}{5}$、$\\sin \\theta=\\frac{4}{5}$、$\\tan \\theta=\\frac{\\frac{4}{5}}{-\\frac{3}{5}}=-\\frac{4}{3}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\sin \\theta=\\frac{4}{5},\\ \\cos \\theta=-\\frac{3}{5},\\ \\tan \\theta=-\\frac{4}{3}$。 横はゼロではなく、第二象限の符号にも合います。"
-            }
-          ]
+          "title": "点の座標から傾きまで",
+          "unit": {
+            "kind": "given",
+            "point": [
+              -3,
+              4,
+              5
+            ],
+            "ask": "all"
+          }
         },
         {
-          "title": "軸上の値を確かめる",
-          "prompt": "$\\theta=\\frac{\\pi}{2}$ の正弦・余弦・正接を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "反時計回りに四分の一周すると点は縦軸上です。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$P=(0,1)$。$\\sin (\\frac{\\pi}{2})=1$、$\\cos (\\frac{\\pi}{2})=0$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "正弦は $1$、余弦は $0$、正接は定義されません。 $\\frac{1}{0}$ は計算できないためです。"
-            }
-          ]
+          "title": "回転の始点",
+          "unit": {
+            "kind": "special",
+            "degrees": 0
+          }
         }
       ],
       "supplements": [
         {
           "id": "coordinate",
           "title": "横と縦を読む",
-          "text": "点 $(\\frac{3}{5},-\\frac{4}{5})$ なら横は正、縦は負なので第四象限です。余弦を先、正弦を後に書く順を守ります。",
-          "tex": "(x,y)=(\\cos\\theta,\\sin\\theta)",
-          "check": "単位円上の点 $(0,-1)$ に対応する角の正弦は？",
-          "answer": "正弦は単位円上の点の $y$ 座標なので $-1$ です。"
+          "text": "横の座標が余弦、縦の座標が正弦です。横が $0$ でないとき、原点からの傾きが正接です。",
+          "tex": "P(\\cos\\theta,\\sin\\theta),\\quad\\tan\\theta=\\frac{y}{x}\\ (x\\ne0)",
+          "check": "$P\\left(-\\frac{7}{25},-\\frac{24}{25}\\right)$ のとき、余弦と正接は？",
+          "answer": "余弦は $-\\frac{7}{25}$。縦も横も負なので、正接は $\\left(-\\frac{24}{25}\\right)\\div\\left(-\\frac{7}{25}\\right)=\\frac{24}{7}$ です。"
         },
         {
           "id": "special",
@@ -1076,320 +1059,155 @@
     },
     {
       "family": "coordinate",
-      "prompt": "単位円上の点が $(\\frac{3}{5},\\frac{4}{5})$ のとき、対応する角の余弦を求めなさい。",
-      "answer": "$\\frac{3}{5}$。",
-      "hints": [
-        "余弦は横の座標です。",
-        "$x=\\frac{3}{5}$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "余弦は横の座標なので、$\\cos\\theta=x=\\frac35$ です。"
-        }
-      ],
       "id": "trig-unit-circle-ready-horizontal-v1",
       "lesson": "trig-unit-circle",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "coordinate"
+      "repair": "coordinate",
+      "unit": {
+        "kind": "given",
+        "point": [
+          8,
+          15,
+          17
+        ],
+        "ask": "cos"
+      }
     },
     {
       "family": "special",
-      "prompt": "$\\sin (\\frac{\\pi}{2})$ を求めなさい。",
-      "answer": "$1$。",
-      "hints": [
-        "単位円の最上点を見ます。",
-        "$P=(0,1)$ なので縦は $1$。"
-      ],
-      "steps": [
-        {
-          "title": "",
-          "text": "単位円の上端は $(0,1)$。正弦は縦の座標なので、$\\sin\\frac\\pi2=1$ です。"
-        }
-      ],
       "id": "trig-unit-circle-ready-top-v1",
       "lesson": "trig-unit-circle",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "special"
+      "repair": "special",
+      "unit": {
+        "kind": "special",
+        "degrees": 90
+      }
     },
     {
       "family": "coordinate",
-      "prompt": "単位円上の点が $(\\frac{4}{5},-\\frac{3}{5})$ のとき、正接を縦と横の商で求めなさい。",
-      "answer": "$-\\frac{3}{4}$。",
-      "hints": [
-        "縦を横で割ります。横はゼロではありません。",
-        "$\\frac{-\\frac{3}{5}}{\\frac{4}{5}}=-\\frac{3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "縦を横で割ります。横はゼロではありません。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{-\\frac{3}{5}}{\\frac{4}{5}}=-\\frac{3}{4}$。"
-        }
-      ],
       "id": "trig-unit-circle-guided-ratio-v1",
       "lesson": "trig-unit-circle",
       "stage": "guided",
-      "kind": "paper",
       "repair": "coordinate",
-      "answerInSteps": true
+      "unit": {
+        "kind": "given",
+        "point": [
+          4,
+          -3,
+          5
+        ],
+        "ask": "tan"
+      }
     },
     {
       "family": "special",
-      "prompt": "$\\sin (\\frac{\\pi}{6})$ と $\\cos (\\frac{\\pi}{6})$ を求めなさい。斜辺を $1$ と考えましょう。",
-      "answer": "$\\sin (\\frac{\\pi}{6})=\\frac{1}{2},\\ \\cos (\\frac{\\pi}{6})=\\frac{\\sqrt{3}}{2}$。",
-      "hints": [
-        "辺の比 $1:\\sqrt3:2$ を半分にします。",
-        "短辺 $\\frac{1}{2}$、長辺 $\\frac{\\sqrt{3}}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "辺の比 $1:\\sqrt3:2$ を半分にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "短辺 $\\frac{1}{2}$、長辺 $\\frac{\\sqrt{3}}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin (\\frac{\\pi}{6})=\\frac{1}{2},\\ \\cos (\\frac{\\pi}{6})=\\frac{\\sqrt{3}}{2}$。"
-        }
-      ],
       "id": "trig-unit-circle-guided-triangle-v1",
       "lesson": "trig-unit-circle",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "special"
+      "repair": "special",
+      "unit": {
+        "kind": "special",
+        "degrees": 30
+      }
     },
     {
       "family": "coordinate",
-      "prompt": "角 $\\theta$ の単位円上の点が $(-\\frac{4}{5},-\\frac{3}{5})$。三つの三角関数の値を求めなさい。",
-      "answer": "$\\sin \\theta=-\\frac{3}{5},\\ \\cos \\theta=-\\frac{4}{5},\\ \\tan \\theta=\\frac{3}{4}$。",
-      "hints": [
-        "横と縦を読み、最後に商を求めます。",
-        "$\\cos \\theta=-\\frac{4}{5},\\ \\sin \\theta=-\\frac{3}{5}$、$\\frac{-\\frac{3}{5}}{-\\frac{4}{5}}=\\frac{3}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "横と縦を読み、最後に商を求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos \\theta=-\\frac{4}{5},\\ \\sin \\theta=-\\frac{3}{5}$、$\\frac{-\\frac{3}{5}}{-\\frac{4}{5}}=\\frac{3}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sin \\theta=-\\frac{3}{5},\\ \\cos \\theta=-\\frac{4}{5},\\ \\tan \\theta=\\frac{3}{4}$。"
-        }
-      ],
       "id": "trig-unit-circle-practice-coordinates-v1",
       "lesson": "trig-unit-circle",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "coordinate"
+      "repair": "coordinate",
+      "unit": {
+        "kind": "given",
+        "point": [
+          -4,
+          -3,
+          5
+        ],
+        "ask": "all"
+      }
     },
     {
       "family": "coordinate",
-      "prompt": "$\\pi<\\theta<\\frac{3\\pi}{2}$ のとき、正弦・余弦・正接の符号を答えなさい。",
-      "answer": "正弦は負、余弦は負、正接は正。",
-      "hints": [
-        "第三象限では横・縦とも負です。",
-        "$\\sin\\theta<0,\\ \\cos\\theta<0$。負を負で割ると正です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第三象限では横・縦とも負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin\\theta<0,\\ \\cos\\theta<0$。負を負で割ると正です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦は負、余弦は負、正接は正。"
-        }
-      ],
       "id": "trig-unit-circle-practice-quadrant-v1",
       "lesson": "trig-unit-circle",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "coordinate"
+      "repair": "coordinate",
+      "unit": {
+        "kind": "signs",
+        "quadrant": 3
+      }
     },
     {
       "family": "special",
-      "prompt": "$\\frac{\\pi}{4}$ の正弦・余弦・正接を求めなさい。",
-      "answer": "正弦・余弦は $\\frac{\\sqrt{2}}{2}$、正接は $1$。",
-      "hints": [
-        "直角二等辺三角形の斜辺を $1$ にします。",
-        "両脚は $\\frac{1}{\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$、その商は $1$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "直角二等辺三角形の斜辺を $1$ にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "両脚は $\\frac{1}{\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$、その商は $1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦・余弦は $\\frac{\\sqrt{2}}{2}$、正接は $1$。"
-        }
-      ],
       "id": "trig-unit-circle-practice-quarter-v1",
       "lesson": "trig-unit-circle",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "special"
+      "repair": "special",
+      "unit": {
+        "kind": "special",
+        "degrees": 45
+      }
     },
     {
       "family": "special",
-      "prompt": "$\\cos (\\frac{\\pi}{3})$ と $\\tan (\\frac{\\pi}{3})$ を求めなさい。",
-      "answer": "余弦 $\\frac{1}{2}$、正接 $\\sqrt3$。",
-      "hints": [
-        "正弦は $\\frac{\\sqrt{3}}{2}$、横は短辺です。",
-        "$\\cos (\\frac{\\pi}{3})=\\frac{1}{2}$、$\\frac{\\frac{\\sqrt{3}}{2}}{\\frac{1}{2}}=\\sqrt{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正弦は $\\frac{\\sqrt{3}}{2}$、横は短辺です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos (\\frac{\\pi}{3})=\\frac{1}{2}$、$\\frac{\\frac{\\sqrt{3}}{2}}{\\frac{1}{2}}=\\sqrt{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "余弦 $\\frac{1}{2}$、正接 $\\sqrt3$。"
-        }
-      ],
       "id": "trig-unit-circle-practice-third-v1",
       "lesson": "trig-unit-circle",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "special"
+      "repair": "special",
+      "unit": {
+        "kind": "special",
+        "degrees": 60
+      }
     },
     {
       "family": "special",
-      "prompt": "$\\frac{3\\pi}{2}$ の正弦・余弦・正接を求めなさい。",
-      "answer": "正弦 $-1$、余弦 $0$、正接は定義されません。",
-      "hints": [
-        "単位円の最下点は $(0,-1)$ です。",
-        "縦は $-1$、横は $0$。正接にはゼロによる割り算が必要になります。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "単位円の最下点は $(0,-1)$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "縦は $-1$、横は $0$。正接にはゼロによる割り算が必要になります。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $-1$、余弦 $0$、正接は定義されません。"
-        }
-      ],
       "id": "trig-unit-circle-practice-bottom-v1",
       "lesson": "trig-unit-circle",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "special"
+      "repair": "special",
+      "unit": {
+        "kind": "special",
+        "degrees": 270
+      }
     },
     {
       "family": "special",
-      "prompt": "$\\pi$ の正弦・余弦・正接を求めなさい。",
-      "answer": "正弦 $0$、余弦 $-1$、正接 $0$。",
-      "hints": [
-        "単位円の左端を見ます。",
-        "$P=(-1,0)$、$\\frac{0}{-1}=0$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "単位円の左端を見ます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$P=(-1,0)$、$\\frac{0}{-1}=0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $0$、余弦 $-1$、正接 $0$。"
-        }
-      ],
       "id": "trig-unit-circle-practice-left-v1",
       "lesson": "trig-unit-circle",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "special"
+      "repair": "special",
+      "unit": {
+        "kind": "special",
+        "degrees": 180
+      }
     },
     {
       "family": "coordinate",
-      "prompt": "単位円上の点が $(\\frac{5}{13},-\\frac{12}{13})$ のとき、対応する角の正弦・余弦・正接を求めなさい。",
-      "answer": "正弦 $-\\frac{12}{13}$、余弦 $\\frac{5}{13}$、正接 $-\\frac{12}{5}$。",
-      "hints": [
-        "縦が正弦、横が余弦、その商が正接です。",
-        "$\\tan \\theta=\\frac{-\\frac{12}{13}}{\\frac{5}{13}}=-\\frac{12}{5}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "縦が正弦、横が余弦、その商が正接です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\tan \\theta=\\frac{-\\frac{12}{13}}{\\frac{5}{13}}=-\\frac{12}{5}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $-\\frac{12}{13}$、余弦 $\\frac{5}{13}$、正接 $-\\frac{12}{5}$。"
-        }
-      ],
       "id": "trig-unit-circle-review-coordinate-v1",
       "lesson": "trig-unit-circle",
       "stage": "review",
-      "kind": "paper",
-      "repair": "coordinate"
+      "repair": "coordinate",
+      "unit": {
+        "kind": "given",
+        "point": [
+          5,
+          -12,
+          13
+        ],
+        "ask": "all"
+      }
     },
     {
       "family": "special",
-      "prompt": "$0\\le\\theta<2\\pi$ で、$\\tan\\theta$ が定義されない角をすべて求めなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{2},\\frac{3\\pi}{2}$。",
-      "hints": [
-        "単位円で横がゼロになる二点です。",
-        "$\\cos\\theta=0$ は上端と下端です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "単位円で横がゼロになる二点です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos\\theta=0$ は上端と下端です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{2},\\frac{3\\pi}{2}$。"
-        }
-      ],
       "id": "trig-unit-circle-review-axis-v1",
       "lesson": "trig-unit-circle",
       "stage": "review",
-      "kind": "paper",
-      "repair": "special"
+      "repair": "special",
+      "unit": {
+        "kind": "poles",
+        "symmetric": false
+      }
     },
     {
       "family": "reflection",
@@ -4232,59 +4050,35 @@
     },
     {
       "family": "coordinate",
-      "prompt": "角 $\\theta$ の単位円上の点は $(-\\frac{12}{13},\\frac{5}{13})$ です。正弦・余弦・正接を求めなさい。",
-      "answer": "正弦 $\\frac{5}{13}$、余弦 $-\\frac{12}{13}$、正接 $-\\frac{5}{12}$。",
-      "hints": [
-        "縦・横・縦と横の商の順に読みます。",
-        "$\\sin \\theta=\\frac{5}{13}$、$\\cos \\theta=-\\frac{12}{13}$、$\\tan \\theta=\\frac{\\frac{5}{13}}{-\\frac{12}{13}}=-\\frac{5}{12}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "縦・横・縦と横の商の順に読みます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin \\theta=\\frac{5}{13}$、$\\cos \\theta=-\\frac{12}{13}$、$\\tan \\theta=\\frac{\\frac{5}{13}}{-\\frac{12}{13}}=-\\frac{5}{12}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $\\frac{5}{13}$、余弦 $-\\frac{12}{13}$、正接 $-\\frac{5}{12}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-circle-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-coordinate"
+      "repair": "check-coordinate",
+      "unit": {
+        "kind": "given",
+        "point": [
+          -12,
+          5,
+          13
+        ],
+        "ask": "all"
+      }
     },
     {
       "family": "coordinate",
-      "prompt": "角 $\\theta$ の単位円上の点は $(\\frac{12}{13},-\\frac{5}{13})$ です。正弦・余弦・正接を求めなさい。",
-      "answer": "正弦 $-\\frac{5}{13}$、余弦 $\\frac{12}{13}$、正接 $-\\frac{5}{12}$。",
-      "hints": [
-        "横は余弦、縦は正弦です。",
-        "$\\sin \\theta=-\\frac{5}{13}$、$\\cos \\theta=\\frac{12}{13}$、$\\tan \\theta=\\frac{-\\frac{5}{13}}{\\frac{12}{13}}=-\\frac{5}{12}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "横は余弦、縦は正弦です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin \\theta=-\\frac{5}{13}$、$\\cos \\theta=\\frac{12}{13}$、$\\tan \\theta=\\frac{-\\frac{5}{13}}{\\frac{12}{13}}=-\\frac{5}{12}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦 $-\\frac{5}{13}$、余弦 $\\frac{12}{13}$、正接 $-\\frac{5}{12}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-circle-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-coordinate"
+      "repair": "check-coordinate",
+      "unit": {
+        "kind": "given",
+        "point": [
+          8,
+          -15,
+          17
+        ],
+        "ask": "all"
+      }
     },
     {
       "family": "reflection",

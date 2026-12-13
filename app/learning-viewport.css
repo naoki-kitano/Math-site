@@ -486,11 +486,11 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 }
 
 :is(.cancel-picture,.distance-picture,.section-picture,.direction-picture,.foot-picture,.circle-picture,.crossing-picture,.contact-picture,.pivot-picture,.pair-picture,.chord-picture,.locus-picture,.region-picture) .moving-label{font-size:20px}
-:is(.angle-picture,.locus-picture,.region-picture) .moving-label .formula{color:inherit}
-:is(.angle-picture,.region-picture) .moving-label{display:flex;align-items:center;justify-content:center;height:100%}
+:is(.unit-picture,.angle-picture,.locus-picture,.region-picture) .moving-label .formula{color:inherit}
+:is(.unit-picture,.angle-picture,.region-picture) .moving-label{display:flex;align-items:center;justify-content:center;height:100%}
 :is(.locus-name,.probe-letter,.tip-caption) .moving-label{text-shadow:-1px -1px 0 white,1px -1px 0 white,1px 1px 0 white,-1px 1px 0 white}
 .moving-label.slope-result{height:100%;display:grid;place-items:center}
 .moving-label.slope-result :is(.formula,.katex-display){margin:0;padding:0}
 
-.angle-picture .moving-label{font-size:20px}
-.angle-picture foreignObject{overflow:visible}
+:is(.unit-picture,.angle-picture) .moving-label{font-size:20px}
+:is(.unit-picture,.angle-picture) foreignObject{overflow:visible}

@@ -32,7 +32,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -82,6 +82,73 @@ export async function sampleLinked(svg,{kind,task}){
     }
   }
   const given=svg.querySelector("[data-given]");
+  function unit(t){
+    const mag=(line,d)=>val(line,d+2)-val(line,d+1);
+    const xy=(node,x,y)=>{
+      compare(val(node,"cx"),x);compare(val(node,"cy"),y);
+    };
+    const angle=d=>d*Math.PI/180;
+    const ratio=(u,v)=>Math.min(1,Math.max(0,(t-u)/(v-u)));
+    const ray=(node,a,d)=>{
+      compare(mag(node,"x"),d*Math.cos(a));
+      compare(mag(node,"y"),-d*Math.sin(a));
+    };
+    if(task.kind==="special"&&task.degrees%90!==0){
+      const d=task.degrees;
+      const x=required("[data-x]"),y=required("[data-y]"),hyp=required("[data-hyp]");
+      const k=ratio(.31,.89),start=d===45?Math.SQRT2:2;
+      const r=84*(start*(1-k)+k);
+      compare(mag(x,"y"),0);compare(mag(y,"x"),0);
+      compare(val(x,"x2"),val(y,"x1"));compare(val(x,"y2"),val(y,"y1"));
+      compare(mag(x,"x"),r*Math.cos(angle(d)));
+      compare(mag(y,"y"),-r*Math.sin(angle(d)));
+      ray(hyp,angle(d),r);
+      // A moving name can meet the target arc even when no two labels overlap.
+      const at=required("[data-vertex-label] foreignObject");
+      const px=val(at,"x")+val(at,"width")/2,py=val(at,"y")+val(at,"height")/2;
+      const ox=val(hyp,"x1"),oy=val(hyp,"y1");
+      check(Math.hypot(px-ox-9,oy-py-10)>84,"point name across unit arc");
+      const outline=required("[data-whole]");
+      const perimeter=84*(d===45?2+Math.SQRT2:6);
+      check(Math.abs(outline.getTotalLength()-perimeter)<.02,"triangle perimeter");
+      return;
+    }
+    const disk=required("[data-unit]"),r=val(disk,"r"),cx=val(disk,"cx"),cy=val(disk,"cy");
+    const pole=task.kind==="poles";
+    if(pole){
+      const list=all("[data-pole]");
+      compare(list.length,2);
+      const paths=task.symmetric?[-90,90]:[90,270];
+      for(const [i,d] of paths.entries()){
+        const g=list[i];
+        compare(val(g,"data-pole"),d);
+        const a=angle(d)*(d===90?ratio(0,.42):ratio(.4,.93));
+        ray(g.querySelector("line"),a,r);
+        xy(g.querySelector("circle"),cx+r*Math.cos(a),cy-r*Math.sin(a));
+      }
+      return;
+    }
+    const given=task.kind==="given",signs=task.kind==="signs";
+    const a=signs?(task.quadrant-1+.16+.55*t)*Math.PI/2:given?0:angle(task.degrees)*ratio(0,.76);
+    const x=given?task.point[0]/task.point[2]:Math.cos(a);
+    const y=given?task.point[1]/task.point[2]:Math.sin(a);
+    xy(required("[data-p]"),cx+x*r,cy-y*r);
+    compare(x*x+y*y,1);
+    if(signs){
+      check((x<0)===[2,3].includes(task.quadrant)&&(y<0)===(task.quadrant>=3),"point outside quadrant");
+      check(!all("circle[fill=white]").some(n=>Math.hypot(val(n,"cx")-cx-x*r,val(n,"cy")-cy+y*r)<10),"endpoint collision");
+    }
+    const X=required("[data-x]"),k=given?1-ratio(.1,.84):0;
+    compare(mag(X,"x"),r*x*(task.degrees===0?ratio(.1,.83):1));
+    compare(mag(X,"y"),0);
+    compare(val(X,"y1"),cy-y*r*k);
+    compare(val(X,"x1"),cx);
+    if(task.ask!=="cos"){
+      const Y=required("[data-y]");
+      compare(mag(Y,"x"),0);compare(mag(Y,"y"),-r*y);
+      compare(val(Y,"x1"),cx+x*r*k);compare(val(Y,"y1"),cy);
+    }
+  }
   function angle(t){
     const disk=required("[data-disk]"),x=val(disk,"cx"),y=val(disk,"cy"),r=val(disk,"r");
     const tau=2*Math.PI;
@@ -909,7 +976,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="angle")angle(t);
+      if(kind==="unit")unit(t);
+      else if(kind==="angle")angle(t);
       else if(kind==="region")region(t);
       else if(kind==="locus")locus(t);
       else if(kind==="chord")chord(t);

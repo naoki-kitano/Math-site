@@ -23,7 +23,7 @@ function Label({x,y,tex}:{x:number;y:number;tex:string}) {
 }
 export default function UnitCircleCoordinates({onCompletionChange,onContinue,onBack,onProgressChange}:{onCompletionChange?:(complete:boolean)=>void;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
   const [selected,setSelected]=useState(0);
-  const [basic,setBasic]=useState<number|null>(3);
+  const [basic,setBasic]=useState<number|null>(null);
   const [stage,setStage]=useState(0);
   const go=(next:number)=>{setStage(next);onCompletionChange?.(next===2);onProgressChange?.(next/2);};
   const axis=(["sin","cos","tan"] as const)[stage];
@@ -41,7 +41,9 @@ export default function UnitCircleCoordinates({onCompletionChange,onContinue,onB
   return <section ref={panel} className="unit-coordinates panel" data-stage={stage}>
     <div data-step-content="">
     <h3>{["正弦は縦の座標", "余弦は横の座標", "正接は縦座標と横座標の比"][stage]}</h3>
-    <p><MathText text={String.raw`半径 $1$。正の $x$ 軸から $OP$ まで反時計回りに角 $\theta$ を測ります。`}/></p>
+    <p><MathText text={stage===0?String.raw`原点 $O$ を中心とする半径 $1$ の円が単位円です。正の $x$ 軸から $OP$ まで反時計回りに角 $\theta$ を測ります。`:
+      stage===1?String.raw`同じ点 $P$ から $x$ 軸に垂線を下ろします。`:
+      String.raw`直線 $OP$ の傾きが正接です。`}/></p>
     <div className="unit-layout">
       <div className="unit-position">
         {basic!==null&&<span className="unit-angle"><Formula tex={String.raw`\theta=${basicAngleCases[basic].angle}`}/></span>}

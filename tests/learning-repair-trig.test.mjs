@@ -69,3 +69,57 @@ test('angle conversion, direction and arc or area use one exact fraction of a tu
     }
   }
 });
+const {pointFromParts,poleAngles,specialPoint,quadrant,triangle}=await loadContent('../lib/trig-point');
+const {sameReviewSkill}=await loadContent('foundation-links');
+test('the axes and the scaling of a reference triangle require separate independent answers',()=>{
+  const items=cases('unit');
+  assert.equal(items.length,20);
+  const q=s=>items.find(v=>v.id==='trig-unit-circle-'+s+'-v1');
+  for(const suffix of ['ready-top','practice-bottom','practice-left']){
+    assert.equal(sameReviewSkill(q(suffix),q('practice-quarter')),false);
+  }
+  assert.equal(sameReviewSkill(q('practice-quarter'),q('practice-third')),true);
+  assert.equal(sameReviewSkill(q('practice-bottom'),q('practice-left')),true);
+  assert.throws(()=>pointFromParts([4,4,6]));
+  assert.throws(()=>pointFromParts([0,0,0]));
+  for(const item of items){
+    const v=task(item,'unit');
+    if(v.kind==='signs'){
+      const {from,to,c,s,tan}=quadrant(v.quadrant);
+      for(let i=1;i<64;i++){
+        const a=from+(to-from)*i/64;
+        assert.equal(c,Math.cos(a)<0?'-':'+');
+        assert.equal(s,Math.sin(a)<0?'-':'+');
+        assert.equal(tan,Math.tan(a)<0?'-':'+');
+      }
+    }else if(v.kind==='poles'){
+      assert.deepEqual(poleAngles(v.symmetric),v.symmetric?[-90,90]:[90,270]);
+    }else{
+      const p=v.kind==='given'?pointFromParts(v.point):specialPoint(v.degrees);
+      near(p.x*p.x+p.y*p.y,1);
+      assert.equal(p.tan===null,p.x===0);
+      if(v.kind==='special'&&v.degrees%90!==0){
+        const {x,y,r}=triangle(v.degrees);
+        for(let i=0;i<=25;i++){
+          const k=1-i/25+i/(25*r);
+          near(Math.hypot(x*k,y*k),k*r);
+          near(x*k/(k*r),p.x);
+          near(y*k/(k*r),p.y);
+        }
+      }
+    }
+  }
+});
+test('the signs of the projected coordinates include the quadrant, with exact poles',()=>{
+  for(let d=-720;d<=720;d+=15){
+    if(d%30!==0&&d%45!==0){assert.throws(()=>specialPoint(d));continue}
+    const a=d*Math.PI/180,{x,y,c,s,tan}=specialPoint(d);
+    near(x,Math.cos(a));near(y,Math.sin(a));
+    assert.equal(x===0,d%180!==0&&d%90===0);
+    assert.equal(y===0,d%180===0);
+    assert.equal(c.startsWith('-'),x<0);
+    assert.equal(s.startsWith('-'),y<0);
+    if(d%90===0&&d%180!==0)assert.equal(tan,null);
+    else assert.equal(tan.startsWith('-'),x*y<0);
+  }
+});

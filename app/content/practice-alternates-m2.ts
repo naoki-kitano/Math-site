@@ -1,3 +1,4 @@
+import {unitReview} from "./unit-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -684,30 +685,10 @@ export const practiceAlternatesM2 = {
   "trig-radians-review-negative-v1": angleReview({kind:"turn", degrees:-120, ask:"degrees-range"}),
   "trig-radians-review-sector-v1": angleReview({kind:"sector", radius:4, given:"arc", ask:"inverse", arcPi:2}),
   // 単位円と三角関数
-  "trig-unit-circle-ready-horizontal-v1": {
-    kind: "paper", prompt: m`単位円で角 $\theta$ に対応する点が $\left(-\dfrac45,\dfrac35\right)$ のとき、$\cos\theta$ を求めなさい。`,
-    hint: m`単位円上の点を $(\cos\theta,\sin\theta)$ と比べます。`,
-    title: "横の座標を読む", reason: m`単位円で余弦を表すのは $x$ 座標です。点は縦軸の左にあるので符号も含めて $\cos\theta=-\dfrac45$ です。`,
-    answer: m`$-\dfrac45$`,
-  },
-  "trig-unit-circle-guided-ratio-v1": {
-    kind: "paper", prompt: m`単位円で角 $\theta$ に対応する点が $\left(-\dfrac35,\dfrac45\right)$ です。座標の商を使って $\tan\theta$ を求めなさい。`,
-    hint: m`原点と点を結ぶ直線の傾きを考えます。`,
-    title: "縦を横で割る", reason: m`$x$ 座標は $0$ ではないので、$\tan\theta$ は縦と横の商です。$\dfrac45\div\left(-\dfrac35\right)=-\dfrac43$ です。`,
-    answer: m`$-\dfrac43$`,
-  },
-  "trig-unit-circle-practice-quadrant-v1": {
-    kind: "paper", prompt: m`$\dfrac{\pi}2<\theta<\pi$ のとき、正弦・余弦・正接の符号を答えなさい。`,
-    hint: m`単位円のどこに点があるかを考えます。`,
-    title: "座標と商の符号を読む", reason: m`点は左上にあるので、縦の正弦は正、横の余弦は負です。正接は正弦を余弦で割るので負です。`,
-    answer: m`正弦は正、余弦は負、正接は負。`,
-  },
-  "trig-unit-circle-review-axis-v1": {
-    kind: "paper", prompt: m`$-\pi\le\theta<\pi$ で、$\tan\theta$ が定義されない角をすべて求めなさい。`,
-    hint: m`正接を分数で表したときの分母に注目します。`,
-    title: "横の座標が0になる角を探す", reason: m`$\tan\theta=\dfrac{\sin\theta}{\cos\theta}$ なので $\cos\theta=0$ で定義されません。指定範囲では $\theta=-\dfrac{\pi}2,\ \dfrac{\pi}2$ です。`,
-    answer: m`$\theta=-\dfrac{\pi}2,\ \dfrac{\pi}2$`,
-  },
+  "trig-unit-circle-ready-horizontal-v1": unitReview({kind:"given",point:[-4,3,5],ask:"cos"}),
+  "trig-unit-circle-guided-ratio-v1": unitReview({kind:"given",point:[-5,12,13],ask:"tan"}),
+  "trig-unit-circle-practice-quadrant-v1": unitReview({kind:"signs",quadrant:2}),
+  "trig-unit-circle-review-axis-v1": unitReview({kind:"poles",symmetric:true}),
   // 角を変えた三角関数の値
   "trig-angle-change-guided-negative-v1": {
     kind: "paper", prompt: m`単位円で $x$ 軸に関する対称移動を使い、$\sin\left(-\dfrac{\pi}3\right)$ を求めなさい。`,

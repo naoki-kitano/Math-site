@@ -7,12 +7,6 @@ const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,nu
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
 const figures:Record<string,Diagram[]>={
- "trig-unit-circle":[
-  {title:"横が余弦、縦が正弦",description:"横は負、縦は正です。正接は縦を横で割るので負になります。",...unit,
-   points:[{x:-.6,y:.8,symbol:"P",labelOffset:[-17,-17],label:"$P(-\\frac{3}{5},\\frac{4}{5})$"}],segments:[{from:[0,0],to:[-.6,.8],label:"半径 $1$"},{from:[0,0],to:[-.6,0],label:"$\\cos \\theta=-\\frac{3}{5}$"},{from:[-.6,0],to:[-.6,.8],dashed:true,label:"$\\sin \\theta=\\frac{4}{5}$"}]},
-  {title:"横がゼロのときの正接",description:"真上の点では余弦がゼロです。正接を求めようとするとゼロで割ることになるため、定義されません。",...unit,
-   segments:[{from:[0,0],to:[0,1]}],points:[{x:0,y:1,symbol:"P",labelOffset:[15,-14],label:"$P(0,1)$：$\\cos (\\frac{\\pi}{2})=0$、$\\sin (\\frac{\\pi}{2})=1$"}]}
- ],
  "trig-angle-change":[
   {title:"縦は同じ、横は反対",description:"$\\frac{\\pi}{6}$ の点を縦軸について反転すると、$\\frac{5\\pi}{6}$ の点です。",...unit,
    points:[circlePoint(pi/6,"$\\frac{\\pi}{6}$：$(\\frac{\\sqrt{3}}{2},\\frac{1}{2})$"),circlePoint(5*pi/6,"$\\frac{5\\pi}{6}$：$(-\\frac{\\sqrt{3}}{2},\\frac{1}{2})$")],
