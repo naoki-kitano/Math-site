@@ -84,7 +84,10 @@ test('math B numeric answers checked by direct enumeration, moments and recurren
    case'weighted':v=sum(a[0],j=>j*2**j);break;case'weighted-half':v=sum(a[0],j=>j/2**j);break;
    case'recurrence-values':v=a[0];for(let j=0;j<3;j++)v=a[1]*v+a[2];break;
    case'dist-point':case'dist-cumulative':{
-    const [n,boundary]=a, cards=[0,n,n,2*n];
+    const [n,boundary,...multiplicities]=a;
+    assert.equal(multiplicities.length,3);
+    assert.ok(multiplicities.every(w=>Number.isInteger(w)&&w>0));
+    const cards=multiplicities.flatMap((w,i)=>Array(w).fill(i*n));
     v=cards.filter(x=>kind==='dist-point'?x===boundary:boundary?x<=n:x<n).length/cards.length;break;
    }
    case'expectation':case'second-moment':{
@@ -210,8 +213,8 @@ test('math B practices and alternates make the tempting shortcut give a differen
   assert.doesNotMatch(help.answer,/2=2|3=3/);
  }
  for(const [id,expected] of [
-  ['random-variable-point-3',String.raw`\frac12`],
-  ['random-variable-cumulative-5',String.raw`\frac14`],
+  ['random-variable-point-3',String.raw`\frac{1}{2}`],
+  ['random-variable-cumulative-5',String.raw`\frac{1}{4}`],
   ['expectation-mean-2',String.raw`\frac{3}{2}`],
   ['continuous-distribution-interval-4',String.raw`\frac{1}{3}`],
   ['binomial-normal-boundary-5',String.raw`1+\frac1{70}`],

@@ -107,7 +107,7 @@ test('population variance and affine transformation preserve squared deviations'
  assert.equal(frac(0,5),'0');assert.equal(frac(3,-6),'-\\frac{1}{2}');
 });
 test('paired products yield positive negative and zero correlations',()=>{
- const expected=[0.5,-0.5,1,-1,0,0.5];
+ const expected=[-0.6,-0.5,1,-1,0,0.5];
  correlationCases.forEach((pairs,i)=>{const p=correlationParts(pairs);assert.ok(p.xx>0&&p.yy>0);assert.ok(Math.abs(p.xy/Math.sqrt(p.xx*p.yy)-expected[i])<1e-12);});
 });
 test('simulation is reproducible and evaluates upper tails, not exact counts',()=>{

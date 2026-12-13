@@ -1,24 +1,31 @@
 import {matrixReading,matrixAddition,matrixSales,matrixOrder} from "./mathc-matrix";
-import {C,S,m,q,nums,finish} from "./mathc-authoring";
+import {C,S,m,q,f,nums,finish,calculationSkill} from "./mathc-authoring";
 import {graphChoice,matrixDimensions} from "./mathc-representation-choices";
 const chapter="数学的な表現の工夫",sec=["データの表し方","行列と関係"];
-function pareto(n:number){
- const [seats,books,hours]=([2,4,7].includes(n)?[5,1,4]:[5,8].includes(n)?[3,4,5]:[2,5,3]).map(k=>n*k);
+const requests:[seats:number,books:number,hours:number][]=[
+ [6,15,9], [9,8,3], [10,2,8], [6,10,4],
+ [15,20,25], [14,11,25], [33,27,15], [26,10,14],
+];
+function pareto([seats,books,hours]:[number,number,number]){
  const counts=[{item:"座席",count:seats},{item:"蔵書",count:books},{item:"開室時間",count:hours}];
  const [first,second,third]=counts.sort((a,b)=>b.count-a.count);
  const sum=first.count+second.count,total=sum+third.count;
  return q(m`図書室への要望が、座席 $${seats}$ 件、蔵書 $${books}$ 件、開室時間 $${hours}$ 件でした。パレート図の棒の順序と、初めの二項目までの累積比率を求めなさい。`,
   m`${first.item}、${second.item}、${third.item}の順。初めの二項目までで $${100*sum/total}\%$。`,
   "件数の多い順に並べ、上位からの合計を全体で割ります。",
-  m`全体は $${total}$ 件。上位二項目は ${first.item}と${second.item}で $${first.count}+${second.count}=${sum}$ 件です。$\frac{${sum}}{${total}}=${sum/total}$ です。`);
+  m`件数の多い順に${first.item}、${second.item}、${third.item}。全 $${total}$ 件のうち、初めの二項目は $${first.count}+${second.count}=${sum}$ 件。累積比率は $\frac{${sum}}{${total}}=${100*sum/total}\%$ です。`);
 }
-function bubble(n:number){
- const scale=[2,4,7].includes(n)?3:[5,8].includes(n)?4:2;
- const ratio=scale**2;
- return q(m`人数を円の面積に比例させます。$${10*n}$ 人の円の半径が $2$ のとき、$${10*n*ratio}$ 人の円の半径を求め、人数と同じ倍率にしない理由を答えなさい。`,
-  m`半径は $${2*scale}$。面積は半径の二乗に比例するためです。`,
+const circles:[before:number,radius:number,after:number][]=[
+ [30,2,120], [10,2,90], [20,5,80], [40,4,10],
+ [50,2,800], [60,6,240], [70,3,630], [80,6,20],
+];
+function bubble([before,radius,after]:[number,number,number]){
+ const ratio=f(after,before),next=radius*Math.sqrt(after/before);
+ if(!Number.isInteger(next))throw Error("Expected an integer radius");
+ return q(m`人数を円の面積に比例させます。$${before}$ 人の円の半径が $${radius}$ のとき、$${after}$ 人の円の半径を求め、人数と同じ倍率にしない理由を答えなさい。`,
+  m`半径は $${next}$。面積は半径の二乗に比例するためです。`,
   "人数の比と面積の比を等しくします。",
-  m`面積は $\frac{${10*n*ratio}}{${10*n}}=${ratio}$ 倍です。半径を $${ratio}$ 倍すると面積は $${ratio**2}$ 倍になります。半径は $\sqrt{${ratio}}=${scale}$ 倍にします。`);
+  m`人数の比から面積は $\frac{${after}}{${before}}=${ratio}$ 倍。面積は半径の二乗に比例するので、半径は $\sqrt{${ratio}}=${f(next,radius)}$ 倍です。求める半径は $${radius}\times${f(next,radius)}=${next}$。`);
 }
 function graph(n:number,twoStep=false){
  if(twoStep){
@@ -40,7 +47,7 @@ function graph(n:number,twoStep=false){
   m`直接は $${direct}$ 分、$B$ 経由は $${n}+2=${via}$ 分。どの道も時間が正なので、同じ点へ戻る遠回りを加えても短くなりません。`);
 }
 export const representationBanks=[
- C(chapter,"data-representation","目的に合うグラフの表現","何を比べたいかを決めてから、図の形と目盛を選びます。",["時間変化なら折れ線、項目間の量なら棒、二つの数量の関係なら散布図が候補になります。棒の長さ・円の面積・目盛が、どの量に対応するかを明示します。","パレート図は項目を多い順に並べ、累積比率を重ねた図です。バブルチャートは二つの量を位置、三つ目の量を円の面積で表せます。"],m`項目の大小は同じ基準からの長さ、時間変化は横軸の順序、二つの量の関係は点の位置で読み取れます。`,[S("pareto","多い項目から累積する","順位と全体に対する比率を分けます。",nums.map(pareto)),S("bubble","面積を量に合わせる","半径でなく面積の比をそろえます。",nums.map(bubble)),graphChoice],sec[0]),
+ C(chapter,"data-representation","目的に合うグラフの表現","何を比べたいかを決めてから、図の形と目盛を選びます。",["時間変化なら折れ線、項目間の量なら棒、二つの数量の関係なら散布図が候補になります。棒の長さ・円の面積・目盛が、どの量に対応するかを明示します。","パレート図は項目を多い順に並べ、累積比率を重ねた図です。バブルチャートは二つの量を位置、三つ目の量を円の面積で表せます。"],m`項目の大小は同じ基準からの長さ、時間変化は横軸の順序、二つの量の関係は点の位置で読み取れます。`,[calculationSkill("pareto","多い項目から累積する","順位と全体に対する比率を分けます。",requests.map(pareto)),calculationSkill("bubble","面積を量に合わせる","半径でなく面積の比をそろえます。",circles.map(bubble)),graphChoice],sec[0]),
  C(chapter,"matrix-table","行列で数量を表す","行と列の意味を決め、同じ種類の数をそろえます。",[m`数を長方形に並べたものを行列といいます。横の並びが行、縦が列です。第 $i$ 行第 $j$ 列の数を $(i,j)$ 成分と呼びます。`,"同じ形で行と列の意味も同じ行列なら、対応する成分を足して合計を表せます。意味が異なる表を、形だけ合わせて足してはいけません。"],m`成分は「どの行の、どの列か」で決まります。表を足すときは、対応する成分の対象と単位をそろえます。`,[matrixReading,matrixAddition],sec[1]),
  C(chapter,"matrix-product","行列の積と合計","対応する量を掛けて足す計算を、まとめて表します。",[m`行列の積の $(i,j)$ 成分は、左の第 $i$ 行と右の第 $j$ 列を対応させた積の和です。左の列数と右の行数が等しいときに計算できます。`,"個数と単価、評価と重要度など、何を掛けて合計するのかを確かめます。順序を交換すると、計算できなかったり違う値になったりします。"],m`同じ商品の個数と単価を掛けると、その商品の金額です。一つの行と一つの列を対応させ、商品ごとの金額を合計します。`,[matrixSales,matrixOrder,matrixDimensions],sec[1]),
  C(chapter,"discrete-graph","離散グラフと経路","場所を点、つながりを線で表して、移動を調べます。",["離散グラフは頂点と辺でつながりを表す図です。関数のグラフとは違い、紙の上での位置や線の長さが距離を意味するとは限りません。時間などは辺に数を付けて表します。",m`隣接行列は、行を出発点、列を到着点とし、直接の辺があれば $1$、なければ $0$ とします。その二乗の成分は、中継点ごとの積を足すため、ちょうど二本の辺をたどる方法の数になります。`],m`所要時間は通る辺の時間の和です。二本の辺を通る方法は、出発点・中継点・到着点の組で数えます。`,[S("shortest","時間の短い経路","候補の合計時間を比較します。",nums.map(n=>graph(n))),S("two-step","二本の辺をたどる","中継点を一つ選んで数えます。",nums.map(n=>graph(n,true)))],sec[1])

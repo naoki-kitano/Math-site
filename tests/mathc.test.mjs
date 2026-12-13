@@ -409,9 +409,15 @@ test('Pareto and bubble answer sets depend on rank, total and area',()=>{
  for(const item of qs('data-representation','bubble')){
   const [a,b]=[...item.prompt.matchAll(/\$(\d+)\$ 人/g)].map(m=>Number(m[1]));
   const radius=Number(item.answer.match(/半径は \$(\d+)\$/)[1]);
-  near(radius**2/4,b/a);radii.add(radius);
+  const initial=Number(item.prompt.match(/半径が \$(\d+)\$/)[1]);
+  near((radius/initial)**2,b/a);radii.add(radius);
  }
- assert.equal(ranks.size,3);assert.deepEqual(percentages,new Set([75,80,90]));assert.deepEqual(radii,new Set([4,6,8]));
+ assert.equal(ranks.size,6);assert.deepEqual(percentages,new Set([75,78,80,85,90]));
+ assert.deepEqual(radii,new Set([2,3,4,6,8,9,10,12]));
+ for(const family of ['pareto','bubble']){
+  const items=qs('data-representation',family);
+  assert.equal(new Set(items.map(q=>q.answer)).size,items.length,family);
+ }
 });
 
 test('diagrams and opening examples agree on the displacement, foot and intersection',()=>{

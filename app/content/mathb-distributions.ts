@@ -8,20 +8,32 @@ export {decimal,normalArea};
 const checked = (...args: Parameters<typeof calculation>) => worked(calculation(...args));
 const chapter="確率分布",sec=["値と確率","平均と散らばり","代表的な分布"];
 const dist=(a:number)=>m`確率変数 $X$ は $0,${a},${2*a}$ の値を取り、その確率は順に $\frac14,\frac12,\frac14$ です。`;
-const rv=(n:number,cumulative=false)=>{
+// Use the same distribution for the two readings, but vary the weights as
+// well as the labels across questions. Each position is a value of X.
+type Reading=[step:number,weights:[number,number,number],target:0|1|2,inclusive:boolean];
+const readings:Reading[]=[
+ [5,[1,2,1],2,true], [2,[3,2,1],1,true], [3,[2,1,2],0,true],
+ [4,[1,3,2],1,true], [6,[2,1,5],2,true], [7,[1,1,2],2,false],
+ [8,[2,3,5],1,true], [9,[1,1,3],2,false],
+];
+function readValue([n,weights,position,inclusive]:Reading,cumulative=false){
+ const total=weights.reduce((a,b)=>a+b);
+ const ps=weights.map(w=>f(w,total));
+ const given=m`確率変数 $X$ は $0,${n},${2*n}$ の値を取り、その確率は順に $${ps.join(",")}$ です。`;
  if(cumulative){
-  const inclusive=n!==7 && n!==9;
   const event=m`P(X${inclusive?m`\le `:"<"}${n})`;
-  return checked("dist-cumulative",[n,Number(inclusive)],inclusive?3/4:1/4,
-   dist(n)+m`$${event}$ を求めなさい。`,inclusive?m`$\frac34$。`:m`$\frac14$。`,
+  const count=weights[0]+(inclusive?weights[1]:0),p=f(count,total);
+  return checked("dist-cumulative",[n,Number(inclusive),...weights],count/total,
+   given+m`$${event}$ を求めなさい。`,m`$${p}$。`,
    m`境界の $${n}$ を含むか、不等号で確かめます。`,
-   inclusive?m`条件に合うのは $0,${n}$。同時には起こらないので $\frac14+\frac12=\frac34$。`:
-    m`$${n}$ 以下なら $0$ と $${n}$ を含みます。$${n}$ 未満は $0$ だけなので、$${event}=P(X=0)=\frac14$。`);
+   inclusive?m`条件に合うのは $0,${n}$。同時には起こらないので $${ps[0]}+${ps[1]}=${p}$。`:
+    m`$${n}$ 未満は $0$ だけなので、$${event}=P(X=0)=${p}$。`);
  }
- const middle=n===4 || n===8, target=middle?n:2*n, probability=middle?m`\frac12`:m`\frac14`;
- return checked("dist-point",[n,target],middle?1/2:1/4,dist(n)+m`$P(X=${target})$ を求めなさい。`,m`$${probability}$。`,
-  "値の並びと、確率の並びの同じ位置を見ます。",m`$${target}$ は $${middle?2:3}$ 番目の値です。対応する確率は $${probability}$。`);
-};
+ const target=n*position,p=ps[position];
+ return checked("dist-point",[n,target,...weights],weights[position]/total,
+  given+m`$P(X=${target})$ を求めなさい。`,m`$${p}$。`,
+  "値の並びと、確率の並びの同じ位置を見ます。",m`$${target}$ は $${position+1}$ 番目の値です。対応する確率は $${p}$。`);
+}
 const expected=(n:number,square=false)=>{
  if(!square && (n===3 || n===8)){
   const a=n===3?2:4;
@@ -116,7 +128,7 @@ function normalBetween(n:number){
   m`${lo<0?m`$${lo}\le Z\le0$ の面積から $${hi}\le Z\le0$`:m`$0\le Z\le${far}$ の面積から $0\le Z\le${near}$`} の分を引きます。$${large}-${small}=${area}$（近似値）です。`);
 }
 export const distributionBanks=[
- B(chapter,"random-variable","確率変数と確率分布","起こる結果を数で表し、その値に確率を対応させます。",["硬貨の表の回数のように、結果によって値が変わる変数を確率変数といいます。",m`$P(X=x)$ は、変数 $X$ が値 $x$ を取る確率です。離散分布では各確率は非負、すべて足すと $1$ です。条件を満たす値が複数あれば、その確率を足します。`],"値の一覧と確率の一覧を、一対一で対応させます。",[S("point","一つの値の確率","値に対応する確率を読み取ります。",nums.map(n=>rv(n))),S("cumulative","範囲に入る確率","条件を満たす値を選んで足します。",nums.map(n=>rv(n,true)))],sec[0]),
+ B(chapter,"random-variable","確率変数と確率分布","起こる結果を数で表し、その値に確率を対応させます。",["硬貨の表の回数のように、結果によって値が変わる変数を確率変数といいます。",m`$P(X=x)$ は、変数 $X$ が値 $x$ を取る確率です。離散分布では各確率は非負、すべて足すと $1$ です。条件を満たす値が複数あれば、その確率を足します。`],"値の一覧と確率の一覧を、一対一で対応させます。",[S("point","一つの値の確率","値に対応する確率を読み取ります。",readings.map(r=>readValue(r))),S("cumulative","範囲に入る確率","条件を満たす値を選んで足します。",readings.map(r=>readValue(r,true)))],sec[0]),
  B(chapter,"expectation","確率変数の期待値","値を、起こりやすさで重み付けして平均します。",[m`$E(X)=\sum_x xP(X=x)$。値の単純平均ではなく、確率を掛けた和です。`,m`$E(X^2)=\sum_x x^2P(X=x)$。こちらは値を二乗してから平均します。$\{E(X)\}^2$ とは違う量です。期待値は一回の結果の予言ではありません。`],"何の期待値かを先に読み、値に行う操作を決めます。",[S("mean","値の期待値","それぞれの値と確率の積を足します。",nums.map(n=>expected(n))),S("square","二乗の期待値","値だけを二乗し、確率は二乗しません。",nums.map(n=>expected(n,true)))],sec[1]),
  B(chapter,"variance","確率変数の分散と標準偏差","平均からのずれを二乗して、散らばりを測ります。",[m`平均を $\mu=E(X)$ とすると $V(X)=E((X-\mu)^2)$。展開すると $E(X^2)-2\mu E(X)+\mu^2=E(X^2)-\mu^2$ です。`,m`標準偏差は $\sqrt{V(X)}$。分散が元の単位の二乗なのに対し、標準偏差は元と同じ単位です。分散は非負なので、負になれば計算を見直します。`],"二乗の平均から平均の二乗を引きます。",[S("variance","分散を求める","二つの期待値を分けて計算します。",nums.map(n=>variance(n))),S("sd","標準偏差を求める","分散の非負の平方根を取ります。",nums.map(n=>variance(n,true)))],sec[1]),
  B(chapter,"random-transform","確率変数の一次変換","値の移動と倍率が、平均と散らばりにどう働くか考えます。",[m`$E(aX+b)=aE(X)+b$。一方 $V(aX+b)=a^2V(X)$ です。`,m`平均との差が $a$ 倍になるため、二乗する分散は $a^2$ 倍、標準偏差は $|a|$ 倍です。定数を足してもずれは変わりません。`],"平均、分散、標準偏差で、倍率の掛け方を区別します。",[S("mean","変換後の平均","平均にも同じ変換をします。",nums.map(n=>transform(n))),S("spread","変換後の散らばり","倍率を二乗し、最後に平方根を考えます。",nums.map(n=>transform(n,true)))],sec[1]),
