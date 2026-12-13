@@ -49,7 +49,7 @@ for(const [slug,bank]of byLesson){
  // Bound history writes in a single document, particularly on WebKit.
  const entries=bank.filter(q=>!done.has(q.id)).map(q=>({id:q.id,hints:q.hints.length,
    steps:distinctSteps(q.steps).length,paper:q.kind==='paper',review,
-   expectedChecks:operations?.get(q.id)}));
+   statement:review?q.prompt+(q.tex?" $"+q.tex+"$":""):undefined,expectedChecks:operations?.get(q.id)}));
  for(let i=0;i<entries.length;i+=batchSize)jobs.push({slug,questions:entries.slice(i,i+batchSize)});
 }
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
@@ -63,7 +63,7 @@ async function measureBatch(questions){
  const visible=e=>!!e?.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
  const active=()=>document.querySelector('#return-question .question');
  const output=[];
- for(const [i,{id,hints,steps,paper,review,expectedChecks}] of questions.entries()){
+ for(const [i,{id,hints,steps,paper,review,statement,expectedChecks}] of questions.entries()){
   if(i){
    history.replaceState(history.state,'','?exercise='+encodeURIComponent(id)+'#return-question');
    dispatchEvent(new PopStateEvent('popstate',{state:history.state}));
@@ -172,6 +172,25 @@ async function measureBatch(questions){
    }
    if(parts.includes('check')&&!parts.includes('solution'))problem('repair','missing-answer');
    record.parts=parts;
+   // A closed disclosure is also available before retry. Reconstruct the
+   // authored math from the displayed components, including the summaries.
+   const norm=value=>value.replace(/\s/g,"").replace(/\\[dt]frac(?![a-zA-Z])/g,"\\frac").replace(/。$/,"");
+   const source=node=>{
+    const copy=node.cloneNode(true);
+    for(const formula of copy.querySelectorAll(".formula[data-tex]"))formula.replaceWith("$"+formula.dataset.tex+"$");
+    return copy.textContent;
+   };
+   const extras=[...local.querySelectorAll(".repair-additional .supplement")];
+   record.extra=extras.length;
+   if(local.querySelector(".repair-additional")&&!extras.length)problem("repair","empty-more-examples");
+   for(const extra of extras){
+    const title=source(extra.querySelector("summary"));
+    const expression=extra.querySelector(":scope > .formula.display");
+    const fields=[title,...source(extra.querySelector("p")).split("\n")];
+    if(expression)fields.push(title+" $"+expression.dataset.tex+"$");
+    if(fields.some(t=>norm(t)===norm(statement)))problem("repair","pending-answer-in-extra",title);
+    if(extra.querySelector(".math-error"))problem("repair","hidden-math-error",title);
+   }
    if(button().innerText!=='元の問いに戻る')problem('repair','missing-return');
    button().click();
    await inspect('retried');

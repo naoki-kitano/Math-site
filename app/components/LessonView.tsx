@@ -8,6 +8,9 @@ import Preparation from "./Preparation";
 import {knownExercise,knownReviewOf} from "../content/foundation-links";
 import {diagnosticTarget} from "../content/diagnostic-paths";
 import {useQuery} from "../lib/use-query";
+import {BoxAnswer} from "./BoxPicture";
+import {movesBox} from "../lib/box-geometry";
+import ProbabilityPicture from "./ProbabilityPicture";
 import {mathBExampleVisualSteps} from "./MathBDiagrams";
 import MathBSimulation from "./MathBSimulation";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
@@ -156,14 +159,15 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     </section>}
     {lesson.examples.map((e,i)=>{
       const figure={slug:lesson.slug,index:i,exampleId:e.id};
-      const paired=illustratedStep(lesson.slug,i);
+      const area=e.steps[0]?.probabilityArea,box=e.steps[0]?.box;
+      const paired=area||box?1:illustratedStep(lesson.slug,i);
       const visualAfter=paired??calculusVisualAfter(lesson.slug,i);
-      const visualSteps=visualAfter!==undefined
+      const visualSteps=box?[<BoxAnswer key={e.id??i} task={box}/>]:area?[<ProbabilityPicture key={e.id??i} area={area}/>]:visualAfter!==undefined
         ? [<ExampleDiagram key={e.id??i} {...figure}/>]
         : subject==="数学B"?mathBExampleVisualSteps(lesson.slug,i):functionVisualSteps(lesson.slug,i);
       const id=`example-${i}`,guidedId=`guided-${i}`,pair=guided(i),afterExample=tasks[tasks.findIndex(t=>t.id===id)+1];
       return <Fragment key={e.id??i}>
-        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={paired!==undefined} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
+        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={box&&!movesBox(box)?"always":paired!==undefined} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
           {!visualSteps.length&&<ExampleDiagram {...figure} step={exampleProgress[i]?.step??0}
             complete={exampleProgress[i]?.complete??(distinctSteps(e.steps).length<=1)}/>}
         </ExampleSteps></article></section>}
@@ -193,6 +197,8 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     {hasExtra&&show("practice-extra")&&<section className="block task-pane" id="practice-extra" data-task-pane="practice-extra" hidden={task!=="practice-extra"}><h2>別の問題</h2><Practice items={list("review")} label="追加練習" onBack={()=>go("practice")} onComplete={()=>go("help")}/></section>}
     {show("help")&&<div className="task-pane" data-task-pane="help" hidden={task!=="help"}><LessonHelp
       key={lesson.slug+":"+practiceGroup} lesson={lesson} items={lessonItems}
+      pending={[origin,guide,targetQuestion,originReview?exerciseById[originReview]:undefined,
+        knownExercise(targetQuestion?.pairedReviewOf??params.get("reviewOf"),questionBank)]}
       chapterPractice={defaultGroup==="core"?practice:undefined}
       onContinue={ids=>{
         // Freeze the unanswered set on entry. A preview or answer must never

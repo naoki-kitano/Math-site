@@ -1,10 +1,16 @@
 import {worked} from "./mathb-worked";
+import type {ProbabilityArea} from "./probability-area";
 import {topic,chapterCheck,type Bank,type Q,type Skill,m,q,skill,f,range,comb} from "./matha-authoring";
 export {m,q,f,range,comb};
 export type {Q,Skill,Bank};
 export const audit:{kind:string;args:number[];value:number}[]=[];
 export function checked(kind:string,args:number[],value:number,prompt:string,answer:string,hint:string,working:string):Q{
  audit.push({kind,args,value});return q(prompt,answer,hint,working,value);
+}
+export function areaQuestion(area:ProbabilityArea,calculation:Q,conclusion:string){
+ const task=worked(calculation,calculation.working,conclusion);
+ task.steps![0].probabilityArea=area;
+ return task;
 }
 export const S=(id:string,title:string,why:string,qs:Q[])=>{
  if(qs.length<8)throw Error("Need sample and practice "+id);

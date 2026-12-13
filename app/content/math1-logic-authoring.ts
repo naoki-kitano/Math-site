@@ -1,4 +1,4 @@
-import {topic,addPair,type Skill,type Worked} from "./math1-topic";
+import {topic,addPair,type Skill,type Worked,type PairCheck} from "./math1-topic";
 import type {Lesson} from './lessons';
 export const m=String.raw;
 export const math=(s:string)=>`$${s}$`;
@@ -14,8 +14,9 @@ export function logicRepair(id:string,title:string,why:string,examples:Worked[],
   ...(extra.length?{additionalExamples:extra.map((e,i)=>({title:`別の例 ${i+1}`,text:logicWorking(e[0],e[3],e[1])}))}:{}),
  };
 }
-export function addLogicPair(bank:ReturnType<typeof topic>,id:string,title:string,why:string,pair:[Worked,Worked]){
- addPair(bank,id,title,why,pair);
+export function addLogicPair(bank:ReturnType<typeof topic>,id:string,title:string,why:string,pair:[Worked,Worked],drill?:PairCheck){
+ addPair(bank,id,title,why,pair,false,drill);
+ if(drill)return;
  const index=bank.lesson.supplements.findIndex(s=>s.id===id);
  bank.lesson.supplements[index]=logicRepair(id,title,why,[pair[0]],pair[1]);
 }

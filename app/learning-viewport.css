@@ -417,3 +417,41 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .review-hub .empty h2 {font-size:1.1rem}
  .review-session {padding-top:6px}
 }
+
+/* Keep a moving slice and its subtraction readable in the same view. */
+.moving-figure{max-width:370px;margin:6px auto 0}
+.moving-figure svg{display:block;margin:auto;width:100%;max-height:min(33svh,276px)}
+.moving-figure foreignObject{overflow:visible}
+.moving-label{text-align:center;font-size:16px;line-height:28px;white-space:nowrap}
+.moving-figure figcaption{display:flex;justify-content:center;align-items:baseline;column-gap:.7rem;flex-wrap:wrap}
+.moving-figure .formula-reduced{margin:5px 0 0}
+@media (min-width:760px){
+ .example-walkthrough:has(>.walkthrough-visuals>.moving-figure){display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 22px}
+ .example-walkthrough:has(>.walkthrough-visuals>.moving-figure)>.supplement{grid-column:1/-1}
+}
+@media (max-width:759px) and (max-height:740px) {
+ .walkthrough-current .moving-figure svg{max-height:240px}
+}
+@media (max-width:359px){
+ .feedback .moving-figure{margin-inline:-9px}
+}
+
+.probability-picture .moving-label{font-size:19px}
+.probability-event{text-align:center;margin:0 0 4px}
+.walkthrough-visuals .probability-event{display:none}
+@media (min-width:760px){
+ .probability-picture{max-width:342px}
+}
+
+/* Show the given vertices before solving. Reserve the construction and
+   the front view of its true angles for the explanation. */
+.box-givens{width:min(100%,330px);margin:4px auto;line-height:0}
+.box-givens svg{display:block;width:100%;max-height:min(32svh,224px)}
+.box-givens foreignObject{overflow:visible}
+:is(.box-givens,.box-picture) .moving-label{font-size:18px}
+.record-prompt .box-givens{max-width:245px}
+@media (max-width:759px) and (max-height:740px) {
+ .question-body:has(.box-givens)>h3{line-height:1.5;margin-bottom:4px}
+ .box-givens svg{max-height:min(30svh,184px)}
+ .walkthrough-visuals>.box-picture svg{max-height:180px}
+}

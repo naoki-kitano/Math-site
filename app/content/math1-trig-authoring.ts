@@ -1,4 +1,4 @@
-import {topic,type Skill,type Worked} from "./math1-topic";
+import {topic,type Skill,type Worked,type PairCheck} from "./math1-topic";
 export const m=String.raw;
 export const w=(prompt:string,answer:string,hint:string,working:string):Worked=>[prompt,answer,hint,working];
 const gcd=(a:number,b:number):number=>b?gcd(b,a%b):a;
@@ -43,12 +43,15 @@ export function repairCases(bank:ReturnType<typeof trigTopic>,family:string,keys
 export function appendTrigQuestion(bank:ReturnType<typeof trigTopic>,family:string,key:string,q:Worked,stage:"practice"|"review"="review"){
  bank.exercises.push({id:`${bank.lesson.slug}-${family}-${key}-v1`,lesson:bank.lesson.slug,family,repair:family,stage,kind:"paper",prompt:q[0],answer:q[1],hints:[q[2]],steps:[{title:"考えて進める",text:q[3]}]});
 }
-export function regroupTrig(bank:ReturnType<typeof trigTopic>,keys:string[],family:string,title:string,why:string){
+export function regroupTrig(bank:ReturnType<typeof trigTopic>,keys:string[],family:string,title:string,why:string,drill?:PairCheck){
  const qs=keys.map(key=>{
   const q=bank.exercises.find(e=>e.id===`${bank.lesson.slug}-${key}-v1`);
   if(!q)throw new Error("Missing regroup question "+key);
   q.family=family;q.repair=family;return q;
  });
+ if(drill){
+  bank.lesson.supplements.push({id:family,title,text:why,tex:"",...drill});return;
+ }
  const first=qs[0],last=qs.at(-1)!;
  bank.lesson.supplements.push({id:family,title,text:[why,first.prompt,...first.steps.map(s=>s.text)].join("\n"),tex:"",check:last.prompt,answer:last.steps.map(s=>s.text).join("\n"),additionalExamples:qs.slice(1,-1).map(q=>({title:"別の条件で確かめる",text:[q.prompt,...q.steps.map(s=>s.text)].join("\n")}))});
 }

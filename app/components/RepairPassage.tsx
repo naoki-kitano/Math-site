@@ -1,14 +1,14 @@
 "use client";
 import {useRef,useState,type ReactNode} from "react";
-import {exerciseById} from "../content/lessons";
+import {exerciseById,type Exercise} from "../content/lessons";
 import {useStepAlignment} from "../lib/use-step-alignment";
-import {answerGraph} from "./ExerciseAnswerDiagram";
+import {answerGraph,QuestionDiagram} from "./ExerciseAnswerDiagram";
 import {DiagramLayoutContext} from "./DiagramLayout";
 import Math1LogicAnswerDiagram from "./Math1LogicAnswerDiagram";
 import {repairPages,type Repair,type RepairPage} from "../lib/repair-reading";
 import {Formula,MathText} from "./MathText";
 
-export function RepairPassage({title,page,diagram}:{title:string;page:RepairPage;diagram?:ReactNode}){
+export function RepairPassage({title,page,diagram,check}:{title:string;check?:Exercise;page:RepairPage;diagram?:ReactNode}){
  // The figure already labels its objects and their values. Reuse the
  // same focused presentation as the last step of a worked solution.
  if(page.part==="diagram")return <div className="repair-card example-walkthrough" data-visual-step="" data-step-content="" data-part="diagram" tabIndex={-1} aria-label="解答の図">
@@ -22,6 +22,7 @@ export function RepairPassage({title,page,diagram}:{title:string;page:RepairPage
      {page.tex&&<Formula tex={page.tex} display/>}
    </>:<div className="repair-exercise">
      {showPrompt&&<p><MathText text={page.prompt}/></p>}
+     {page.part==="check"&&check&&<QuestionDiagram exercise={check}/>}
      {page.part==="solution"&&<p className="math-paragraph repair-solution"><MathText text={page.text}/></p>}
    </div>}
  </div>;
@@ -52,7 +53,7 @@ export function GuidedRepair({repair,next,children,onClose}:{repair:Repair;next:
    requestAnimationFrame(()=>panel.current?.querySelector<HTMLElement>("[data-step-content]")?.focus({preventScroll:true}));
  };
  return <div ref={panel} className="repair-reading local-repair" data-stage={position} data-last={last}>
-   <RepairPassage key={position} title={repair.title} page={page} diagram={diagram}/>
+   <RepairPassage key={position} title={repair.title} check={q} page={page} diagram={diagram}/>
    {position===last&&<>
      {q&&!diagram&&<Math1LogicAnswerDiagram exercise={q}/>}
      <MoreExamples repair={repair}/>

@@ -7,7 +7,7 @@ function deviation(xs:number[]):Worked{
  return w(m`データ $${list(xs)}$ の平均と、もとの順序での偏差を求め、偏差の和を確かめなさい。`,m`平均は $${av}$、偏差は $${ds.join(",")}$、その和は $0$。`,"偏差は「値から平均を引く」です。",m`平均は $\frac{${s}}{${n}}=${av}$。各値からこの平均を引いた偏差は $${ds.join(",")}$。平均より下は負、上は正になり、和は $0$ です。`);
 }
 export const deviationData=[2,4,4,6];
-const deviations=skill("deviation","平均からのずれ",m`偏差は $x_i-\bar x$。値の合計は $n\bar x$。各値から平均を引いて全部足すと、平均も $n$ 個分引くので、$n\bar x-n\bar x=0$ です。偏差をそのまま足しても散らばりは測れません。`,deviation(deviationData),[[1,2,3],[2,2,5],[0,2,4,6],[1,2,4,5],[-3,-1,1,3],[1,2,3,4]].map(deviation));
+const deviations=skill("deviation","平均からのずれ",m`偏差は $x_i-\bar x$。値の合計は $n\bar x$。各値から平均を引いて全部足すと、平均も $n$ 個分引くので、$n\bar x-n\bar x=0$ です。偏差をそのまま足しても散らばりは測れません。`,deviation(deviationData),[[1,2,3],[2,2,5],[0,2,4,6],[1,2,4,5],[-4,-1,2,3],[1,2,3,4]].map(deviation));
 function varianceFromData(xs:number[]):Worked{
  const n=xs.length,s=sum(xs),av=frac(s,n),numer=sum(xs.map(x=>(n*x-s)**2)),v=frac(numer,n*n*n);
  const dev=xs.map(x=>frac(n*x-s,n));
@@ -19,7 +19,7 @@ function varianceFromData(xs:number[]):Worked{
  ];
  return staged(w(m`${records(xs)} の分散を、偏差の二乗の平均として求めなさい。`,m`分散は $${v}$。`,"平均との差を二乗し、記録の個数で割ります。",steps.map(s=>s.text).join('\n')),steps);
 }
-const variances=skill("deviation-variance","二乗してから平均する",m`分散 $s^2$ は偏差を一つずつ二乗して合計し、データの個数 $n$ で割った値です。負のずれも二乗で正になり、平均から離れた値ほど大きく数えられます。`,varianceFromData(deviationData),[[1,3,5],[2,2,5],[1,2,3,4],[0,2,4,6],[-2,0,2],[1,3,5,7]].map(varianceFromData));
+const variances=skill("deviation-variance","二乗してから平均する",m`分散 $s^2$ は偏差を一つずつ二乗して合計し、データの個数 $n$ で割った値です。負のずれも二乗で正になり、平均から離れた値ほど大きく数えられます。`,varianceFromData(deviationData),[[1,3,5],[2,2,5],[1,2,3,4],[0,2,4,6],[-2,0,2],[1,3,7,9]].map(varianceFromData));
 export const dataVariance=dataTopic("m1-data-variance","偏差と分散","正負のずれが打ち消し合わないように、平均からの距離をどう集めよう？",["同じ平均でも、一か所に集まるデータと広く散らばるデータがあります。平均からどれだけ離れているかを、一つずつ見ます。",m`$n$ 個の記録を $x_1,x_2,\ldots,x_n$ と書きます。$x_i$ は $i$ 番目の値、$\bar x$ は全体の平均です。添字は何番目の記録かを表します。`],m`偏差を二乗し、その平均を取って散らばりを表します。分散は必ず $0$ 以上です。`,[deviations,variances]);
 
 function radical(n:number):string{if(n===0)return "0";let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;return n===k*k?String(k):m`${k===1?"":k}\sqrt{${n/(k*k)}}`;}
@@ -53,7 +53,8 @@ function shifted(xs:number[],base:number):Worked{
  return w(m`$${list(xs)}$ の分散を求めなさい。各値から $${base}$ を引いて計算を簡単にし、分散が変わらない理由も説明しなさい。`,m`分散は $${v}$。平均も同じだけ移動するので、偏差が変わりません。`,"値から基準を引いた小さな数を作り、その平均からのずれを調べます。",m`新しい値は $${list(ys)}$、平均は $${mean(ys)}$。元の平均 $${av}$ とも $${base}$ の差です。$(x_i-${base})-(\bar x-${base})=x_i-\bar x$ なので偏差は不変。元の分散も、新しい値で計算した $${frac(sum(ys.map(x=>x*x)),ys.length)}-(${mean(ys)})^2=${v}$ です。`);
 }
 const convenient=skill("variance-shift-method","近い基準からの差で計算する","各値から、データに近い基準の数を引くと、小さな数で計算できる場合があります。偏差が変わらないので分散も変わりません。",shifted([98,100,100,102],100),[
- shifted([19,21,21,23],20),shifted([48,50,50,52],50),shifted([101,103,103,105],100),shifted([198,200,200,202],200),shifted([29,31,31,33],30),shifted([78,80,80,82],80)]);
+ shifted([20,20,22,22],20),shifted([47,49,51,53],50),shifted([101,101,105,105],100),
+ shifted([196,200,200,204],200),shifted([27,29,33,35],30),shifted([76,76,82,82],80)]);
 export const varianceMethods=dataTopic("m1-variance-calculation","分散の計算方法","一つずつ二乗した平均と、平均を二乗した値を比べよう。",["偏差の二乗を一つずつ出す方法と、二乗の平均を使う方法は、同じ量を計算しています。数値を見て計算しやすい方を選びます。"],m`$s^2=\overline{x^2}-(\bar x)^2$。$\overline{x^2}$ と $(\bar x)^2$ は別の量です。`,[moments,convenient]);
 
 export function affineTex(a:number,b:number){return a===0?String(b):(a===1?"x":a===-1?"-x":`${a}x`)+(b===0?"":b<0?String(b):"+"+b);}

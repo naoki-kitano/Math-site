@@ -1,21 +1,31 @@
-import { exerciseById, exercises, warmupReviews } from "../content/lessons";
-import { sameReviewSkill } from "../content/foundation-links";
+import { exerciseById, exercises, pairedReviews, type Exercise } from "../content/lessons";
+import { reviewDecision } from "../content/review-decisions";
+import { reviewPromptKey, sameReviewSkill } from "../content/foundation-links";
 import {legacyReviewGroups,preferredReviewIds} from "../content/review-family-refinement";
 export const STORAGE_KEY = "mathcanvas.math2.progress.v1";
 export type Outcome = "independent" | "assisted" | "seen" | "retry";
 export type Attempt = { id:string; exerciseId:string; at:number; outcome:Outcome; method:"auto"|"self"; reviewOf?:string };
+// Create an attempt only in response to a learner action. A hint and its
+// eventual answer share one ID, even when the exercise is a review variant.
+export function makeAttempt(exercise:Exercise,outcome:Outcome,options:{id?:string;reviewOf?:string}={}):Attempt{
+  const reviewOf=options.reviewOf??exercise.pairedReviewOf;
+  return {id:options.id??crypto.randomUUID(),exerciseId:exercise.id,at:Date.now(),outcome,
+    method:exercise.kind==="paper"?"self":"auto",...(reviewOf?{reviewOf}:{})};
+}
 export const DAY = 86400000;
 export const MAX_ATTEMPTS = 20000;
+// Allow the original indented v1 export at the record limit, including two long IDs per row.
+export const MAX_BACKUP_BYTES = 10_000_000;
 export function validAttempt(a: unknown): a is Attempt {
   if (!a || typeof a !== "object") return false;
   const x = a as Attempt;
   if(typeof x.exerciseId!=="string"||!Object.hasOwn(exerciseById,x.exerciseId))return false;
-  const requiredSource=exerciseById[x.exerciseId].warmupOf;
+  const requiredSource=exerciseById[x.exerciseId].pairedReviewOf;
   if(requiredSource&&x.reviewOf!==requiredSource)return false;
   if(x.reviewOf!==undefined){
     if(typeof x.reviewOf!=="string"||!Object.hasOwn(exerciseById,x.reviewOf))return false;
     const source=exerciseById[x.exerciseId],target=exerciseById[x.reviewOf];
-    if(target.warmupOf)return false;
+    if(target.pairedReviewOf)return false;
     const legacy=legacyReviewGroups.has(source.id)&&legacyReviewGroups.get(source.id)===legacyReviewGroups.get(target.id);
     if(source.lesson!==target.lesson||source.kind!==target.kind||source.family!==target.family&&!legacy)return false;
   }
@@ -67,6 +77,7 @@ export function attemptedExercises(attempts:Attempt[]) {
 // Group once for the whole record screen. Re-scanning the full history
 // inside the due-date comparator makes a long-lived device progressively slower.
 export function reviewRecords(attempts:Attempt[],filter:"all"|"due"|"missed",now=Date.now()) {
+  if(!attempts.length)return [];
   const groups=new Map<string,Attempt[]>();
   for(const attempt of attempts){
     const id=attempt.reviewOf??attempt.exerciseId;
@@ -90,24 +101,78 @@ export function dueExercises(attempts:Attempt[],now=Date.now()) {
 }
 // Authored banks also use family neighbours when checking total coverage.
 // A learner's review additionally requires the same operation and answer mode.
-function familyAlternate(id:string, attempts:Attempt[], review:boolean) {
+const sameLesson = new Map<string,typeof exercises>();
+for(const exercise of exercises){
+  const entries=sameLesson.get(exercise.lesson);
+  if(entries)entries.push(exercise);
+  else sameLesson.set(exercise.lesson,[exercise]);
+}
+function familyCandidates(id:string, last:Attempt|undefined, review:boolean):Exercise[] {
   const source=exerciseById[id];
-  const last=historyFor(id,attempts).at(-1);
-  const compatible=exercises.filter(e=>e.id!==id&&e.lesson===source.lesson&&e.family===source.family&&(e.stage==="review"||e.stage==="practice")&&(!review||sameReviewSkill(source,e)));
+  if(!source||source.pairedReviewOf)return [];
+  const paired=review&&pairedReviews.get(id);
+  if(paired)return sameReviewSkill(source,paired)?[paired]:[];
+  const family=(sameLesson.get(source.lesson)??[]).filter(e=>e.id!==id&&e.family===source.family);
+  const compatible=family.filter(e=>(e.stage==="review"||e.stage==="practice")&&(!review||sameReviewSkill(source,e)));
+  // A guided exercise can be tried without the worked example on a later
+  // day, only where both questions explicitly test the same decision.
+  if(review&&!compatible.length&&reviewDecision(id)){
+    return family.filter(e=>e.stage==="guided"&&sameReviewSkill(source,e));
+  }
   const preferred=compatible.filter(e=>preferredReviewIds.has(e.id));
   const candidates=preferred.length?preferred:compatible;
-  return candidates.find(e=>e.id!==last?.exerciseId&&e.stage==="review")
-    ?? candidates.find(e=>e.id!==last?.exerciseId)
-    ?? candidates[0];
+  const priority=(q:Exercise)=>q.id===last?.exerciseId?2:q.stage==="review"?0:1;
+  return candidates.sort((a,b)=>priority(a)-priority(b));
 }
 export function alternateFor(id:string, attempts:Attempt[] = []){
-  return familyAlternate(id,attempts,false);
+  return familyCandidates(id,historyFor(id,attempts).at(-1),false).at(0);
 }
 
+// The review list, session builder and content audit use the same pool.
+export function reviewCandidatesFor(id:string,last?:Attempt){
+  return familyCandidates(id,last,true);
+}
 export function reviewAlternateFor(id:string, attempts:Attempt[] = []){
-  const paired=warmupReviews.get(id);
-  if(paired)return sameReviewSkill(exerciseById[id],paired)?paired:undefined;
-  return familyAlternate(id,attempts,true);
+  return reviewCandidatesFor(id,historyFor(id,attempts).at(-1)).at(0);
+}
+
+// Several due records can point to the very same review question. Reserve a
+// distinct statement for each of the first five tasks. A learner who needed
+// help gets their original question back. Reassign an earlier slot only if
+// that is necessary to fit another question, never to award two credits.
+type ReviewRow = { exercise:Exercise; last:Attempt };
+export function reviewBatch(rows:readonly ReviewRow[]) {
+  const choices:Exercise[][]=[];
+  const assigned=new Map<string,number>();
+  const selected=new Map<number,Exercise>();
+  function place(index:number, visited:Set<string>):boolean {
+    const options=choices[index];
+    for(const exercise of options){
+      const key=reviewPromptKey(exercise);
+      if(visited.has(key))continue;
+      visited.add(key);
+      const other=assigned.get(key);
+      if(other!==undefined&&!place(other,visited))continue;
+      assigned.set(key,index);
+      selected.set(index,exercise);
+      return true;
+    }
+    return false;
+  }
+  for(const [i,{exercise,last}] of rows.entries()){
+    const alternates=last.outcome==="independent"&&last.exerciseId===exercise.id
+      ?reviewCandidatesFor(exercise.id,last):[];
+    const options=[...alternates,exercise];
+    // Use a free option first to keep the earliest record's preferred review.
+    const cost=(q:Exercise)=>Number(assigned.has(reviewPromptKey(q)));
+    choices.push(options.sort((a,b)=>cost(a)-cost(b)));
+    place(i,new Set());
+    if(selected.size===5)break;
+  }
+  return [...selected.entries()].map(([i,exercise])=>{
+    const id=rows[i].exercise.id;
+    return exercise.id===id?{exercise}:{exercise,reviewOf:id};
+  });
 }
 
 export function matchesNumber(input:string, expected:number) {
@@ -115,7 +180,7 @@ export function matchesNumber(input:string, expected:number) {
   return /^[+-]?\d+(?:\.\d+)?$/.test(normalized) && Number(normalized)===expected;
 }
 
-export function backupJSON(attempts:Attempt[]){return JSON.stringify({version:1,attempts},null,2);}
+export function backupJSON(attempts:Attempt[]){return JSON.stringify({version:1,attempts});}
 export function downloadBackup(attempts:Attempt[]){
   const url=URL.createObjectURL(new Blob([backupJSON(attempts)],{type:"application/json"}));
   const link=document.createElement("a");link.href=url;link.download="mathcanvas-record.json";link.click();

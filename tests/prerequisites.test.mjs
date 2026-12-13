@@ -130,7 +130,14 @@ test('already supplied forms and local applicability judgments do not force unre
   'root-relations-6-v1':['square-expand'],
   'm3-infinite-series-meaning-3-v1':['reciprocal-limit'],
   'm3-infinite-series-meaning-5-v1':[],
-  'm3-infinite-series-meaning-7-v1':['sigma'],
+  // The summands are already written out. The decision is whether the odd
+  // and even partial sums approach the same value, without decoding sigma.
+  'm3-infinite-series-meaning-7-v1':[],
+  'jr-functions-check-jr-proportion-inverse-4-v1':[],
+  'jr-circle-angles-inscribed-4-v1':[],
+  'jr-geometry-check-jr-circle-angles-central-2-v1':[],
+  'mc-vector-angle-endpoint-angle-3-v1':['vector-scale'],
+  'mc-vectors-check-mc-vector-division-internal-2-v1':['difference'],
   'm3-geometric-sequence-limit-3-v1':[],
   'm3-second-derivative-practice-1-v1':[],
   'm3-second-derivative-practice-5-v1':['chain'],

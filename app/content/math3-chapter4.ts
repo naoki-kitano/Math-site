@@ -5,10 +5,10 @@ const q = (prompt:string, answer:string, hint:string, working:string):Question =
 const ex = (title:string, prompt:string, focus:string, working:string, answer:string):Example => ({title,prompt,steps:[{title:"着目する",text:focus},{title:"途中式",text:working},{title:"答えと確認",text:answer}]});
 export const math3Chapter4Lessons:Lesson[]=[];
 export const math3Chapter4Exercises:Exercise[]=[];
-function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],ready:Question[],guided:Question[],practice:Question[],review:Question[],prerequisite:string) {
+function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],ready:Question[],guided:Question[],practice:Question[],review:Question[],prerequisite:string,methodCheck:Example=examples[0]) {
   const lesson:Lesson={slug:`m3-${slug}`,title,chapter:"微分法",subject:"数学III",description,basicsTitle:title,introduction,rule,examples,guidedAfterExamples:true,
     prerequisites:[{slug:prerequisite,label:"前提を確かめる"}],
-    supplements:[{id:"method",title:"考え方を確かめる",text:introduction.join("\n")+"\n"+rule,tex:"",check:examples[0].prompt,answer:examples[0].steps.map(s=>s.text).join("\n")}]
+    supplements:[{id:"method",title:"考え方を確かめる",text:introduction.join("\n")+"\n"+rule,tex:"",check:methodCheck.prompt,answer:methodCheck.steps.map(s=>s.text).join("\n")}]
   };
   math3Chapter4Lessons.push(lesson);
   for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const){
@@ -113,7 +113,7 @@ add("power-derivatives","累乗の微分","根号や逆数を累乗に直すと�
  q(m`$y=\frac{2}{x}-3x^2+4$ を微分しなさい。`,m`$y'=-\frac{2}{x^2}-6x$（$x\ne0$）。`,m`$\frac{2}{x}=2x^{-1}$ として項ごとに微分します。`,m`$y'=2(-1)x^{-2}-3\cdot2x+0$。`),
  q(m`$y=2\sqrt{x}-\frac{1}{\sqrt{x}}$ を微分しなさい。`,m`$y'=\frac{1}{\sqrt{x}}+\frac{1}{2x\sqrt{x}}$（$x>0$）。`,m`第二項には元の負号と指数の負号があります。`,m`$y'=2\cdot\frac{1}{2}x^{-\frac{1}{2}}-(-\frac{1}{2})x^{-\frac{3}{2}}$。`)
 ],[
- q(m`$y=x^3-2x+7$ を微分しなさい。`,m`$y'=3x^2-2$`,m`定数 $7$ は微分するとゼロです。`,m`$y'=3x^2-2\cdot1+0$。`),
+ q(m`$y=x^3-2x+7$ を微分しなさい。`,m`$y'=3x^2-2$`,m`$x$ を動かしたとき、$7$ の部分は変化しますか。`,m`$y'=3x^2-2\cdot1+0$。`),
  q(m`$y=\frac{1}{x}$ を微分しなさい。`,m`$y'=-\frac{1}{x^2}$（$x\ne0$）。`,m`指数は $-1$ から $-2$ へ変わります。`,m`$(x^{-1})'=-x^{-2}$。`),
  q(m`$y=-\frac{3}{x^2}$ を微分しなさい。`,m`$y'=\frac{6}{x^3}$（$x\ne0$）。`,m`係数 $-3$ と指数 $-2$ を掛けます。`,m`$(-3x^{-2})'=(-3)(-2)x^{-3}$。`),
  q(m`$y=\sqrt{x}$ を $x>0$ で微分しなさい。`,m`$y'=\frac{1}{2\sqrt{x}}$`,m`$x^{\frac{1}{2}}$ を微分します。`,m`$y'=\frac{1}{2}x^{-\frac{1}{2}}=\frac{1}{2\sqrt{x}}$。`),
@@ -147,7 +147,7 @@ add("trigonometric-derivatives","三角関数の微分","弧度法で余弦を�
 ],[
  q(m`$y=\sin x+x$ を微分しなさい。`,m`$y'=\cos x+1$`,m`$x$ の微分も書きます。`,m`$(\sin x)'=\cos x$、$x'=1$ を足します。`),
  q(m`$y=-\cos x$ を微分しなさい。`,m`$y'=\sin x$`,m`元の負号と公式の負号を区別します。`,m`$y'=-(-\sin x)=\sin x$。`),
- q(m`$y=4\cos x+5$ を微分しなさい。`,m`$y'=-4\sin x$`,m`定数項はゼロです。`,m`$y'=4(-\sin x)+0$。`),
+ q(m`$y=4\cos x+5$ を微分しなさい。`,m`$y'=-4\sin x$`,m`係数の $4$ と足している $5$ は微分でどう扱いますか。`,m`定数 $5$ の導関数は $0$ なので、$y'=4(-\sin x)+0$ です。`),
  q(m`$y=\sin x-\cos x+x^2$ を微分しなさい。`,m`$y'=\cos x+\sin x+2x$`,m`三つの項を独立に微分します。`,m`$y'=\cos x-(-\sin x)+2x$。`),
  q(m`$y=\tan x-x$ を微分しなさい。`,m`$y'=\frac{1}{\cos^2 x}-1$（$\cos x\ne0$）。`,m`正接と一次式を別々に微分します。`,m`$y'=(\tan x)'-x'=\frac{1}{\cos^2 x}-1$。`),
  q(m`$f(x)=\sin x$ の $f'(0)$ は？`,m`$1$`,m`微分係数を求めるので、導関数 $f'(x)=\cos x$ に $x=0$ を入れます。`,m`$f'(x)=\cos x$ より $f'(0)=1$。`),
@@ -158,7 +158,7 @@ add("trigonometric-derivatives","三角関数の微分","弧度法で余弦を�
 ],[
  q(m`$y=-2\cos x+x$ を微分しなさい。`,m`$y'=2\sin x+1$`,m`$-2$ と余弦の微分の負号を掛けます。`,m`$y'=-2(-\sin x)+1$。`),
  q(m`$f(x)=2\sin x$ の $f'(\pi)$ は？`,m`$-2$`,m`$\cos\pi=-1$ を使います。`,m`$f'(\pi)=2\cos\pi=-2$。`),
- q(m`$y=3\tan x+2$ を微分しなさい。`,m`$y'=\frac{3}{\cos^2 x}$（$\cos x\ne0$）。`,m`係数は残し、定数項はゼロです。`,m`$y'=3\cdot\dfrac1{\cos^2x}$。正接の定義域は $\cos x\ne0$ です。`),
+ q(m`$y=3\tan x+2$ を微分しなさい。`,m`$y'=\frac{3}{\cos^2 x}$（$\cos x\ne0$）。`,m`$3$ は何に掛かっていますか。$2$ は $x$ で変化しますか。`,m`$y'=3\cdot\dfrac1{\cos^2 x}+0$ です。正接が定義される条件は $\cos x\ne0$ です。`),
  q(m`$f(x)=\cos x-\sin x$ の $f'(0)$ は？`,m`$-1$`,m`二つの項に負号が付きます。`,m`$f'(0)=-\sin0-\cos0=-1$。`)
 ],"m3-trigonometric-limits");
 
@@ -213,7 +213,7 @@ add("product-derivative","積の微分","二つの因子がそれぞれ変わる
  q(m`$y=(x+1)e^x$ を微分しなさい。`,m`$y'=e^x(x+2)$`,m`$x+1$ の導関数は $1$ です。`,m`$y'=e^x+(x+1)e^x=e^x(x+2)$。`),
  q(m`$y=\sin x\cos x$ を微分しなさい。`,m`$y'=\cos^2x-\sin^2x$`,m`二つの三角関数を一方ずつ微分します。`,m`$y'=\cos x\cos x+\sin x(-\sin x)$。`),
  q(m`$y=e^x\log x$ を微分しなさい。`,m`$y'=e^x\log x+\frac{e^x}{x}$（$x>0$）。`,m`指数関数と対数関数の積です。`,m`$y'=e^x\log x+e^x(\frac{1}{x})$。`),
- q(m`$y=\sqrt{x}\log x$ を微分しなさい。`,m`$y'=\frac{\log x+2}{2\sqrt{x}}$（$x>0$）。`,m`根号の導関数は $\frac{1}{2\sqrt{x}}$ です。`,m`$y'=\frac{\log x}{2\sqrt{x}}+\frac{\sqrt{x}}{x}=\frac{\log x}{2\sqrt{x}}+\frac{1}{\sqrt{x}}$。`),
+ q(m`$y=\sqrt{x}\log x$ を微分しなさい。`,m`$y'=\frac{\log x+2}{2\sqrt{x}}$（$x>0$）。`,m`積の二つの因子をそれぞれ微分します。根号は分数の指数で表せます。`,m`$y'=\frac{\log x}{2\sqrt{x}}+\frac{\sqrt{x}}{x}=\frac{\log x}{2\sqrt{x}}+\frac{1}{\sqrt{x}}$。`),
  q(m`$y=x^2e^x$ を微分しなさい。`,m`$y'=e^x(x^2+2x)$`,m`共通因子 $e^x$ をくくれます。`,m`$y'=2xe^x+x^2e^x$。`),
  q(m`$f(x)=x\cos x$ の $f'(0)$ は？`,m`$1$`,m`代入する前に積を微分します。`,m`$f'(x)=\cos x-x\sin x$ より $f'(0)=1$。`),
  q(m`$(xe^x)'=e^x$ は正しいですか。正しく直しなさい。`,m`誤り。$(xe^x)'=e^x+xe^x$。`,m`$e^x$ の変化に対応する項があるか確かめます。`,m`$x$ を残して $e^x$ を微分する $xe^x$ も必要です。`),
@@ -223,7 +223,10 @@ add("product-derivative","積の微分","二つの因子がそれぞれ変わる
  q(m`$y=(x-1)e^x$ を微分しなさい。`,m`$y'=xe^x$`,m`二つの項を書いてから整理します。`,m`$y'=e^x+(x-1)e^x=xe^x$。`),
  q(m`$y=2x\log x$ を微分しなさい。`,m`$y'=2\log x+2$（$x>0$）。`,m`定数 $2$ を残します。`,m`$y'=2(\log x+\frac{x}{x})=2\log x+2$。`),
  q(m`$f(x)=xe^x$ の $f'(0)$ は？`,m`$1$`,m`先に積の微分で $f'$ を求めます。`,m`$f'(x)=e^x+xe^x$ より $f'(0)=1$。`)
-],"m3-exponential-log-derivatives");
+],"m3-exponential-log-derivatives",
+ ex("二つの項を足す",m`$y=(x+2)e^x$ を微分しなさい。`,
+ m`積の公式に $u=x+2,v=e^x$ と $u'=1,v'=e^x$ を当てはめます。`,
+ m`$y'=1\cdot e^x+(x+2)e^x$。`,m`$y'=(x+3)e^x$ です。`));
 
 add("quotient-derivative","商の微分","商と分母の積が分子に等しいことから、商の微分の引き算が決まります。",[
  m`微分可能な $u,v$ に対し、$v\ne0$ の範囲で $\left(\dfrac uv\right)'=\dfrac{u'v-uv'}{v^2}$。分子を微分した項から、分母を微分した項を引きます。`,
@@ -465,7 +468,7 @@ add("implicit-derivative","方程式から求める微分","関係式を $x$ で
 ],[
  q(m`$x^2+y^2=4$ で、$y\ne0$ の部分の $\frac{dy}{dx}$ を求めなさい。`,m`$y'=-\frac{x}{y}$`,m`右辺の定数の微分はゼロです。`,m`$2x+2yy'=0$ を $y'$ について解きます。`),
  q(m`$x^2+y^2=4$ の点 $(0,2)$ での傾きは？`,m`$0$`,m`$y'=-\frac{x}{y}$ を使います。`,m`$y'=-\frac{0}{2}=0$。`),
- q(m`$x^2+y^2=1$ の点 $(1,0)$ に $y'=-\frac{x}{y}$ を代入して有限な傾きを得られますか。`,m`得られません。この点の接線は鉛直です。`,m`分母の $y$ がゼロです。`,m`円の右端で接線は $x=1$。$y$ を $x$ の微分可能な関数としてこの点の両側に表すことはできません。`),
+ q(m`円 $x^2+y^2=1$ 上の点 $(1,0)$ で、$y'=-\frac{x}{y}$ から有限な傾きを求められますか。`,m`得られません。この点の接線は鉛直です。`,m`傾きの式で、割る数はこの点でいくつですか。`,m`この点では $y=0$ なので、式の分母が $0$ になります。半径は水平なので、それに垂直な接線は $x=1$ です。`),
  q(m`$xy+y=1$ の $\frac{dy}{dx}$ を求めなさい。`,m`$y'=-\frac{y}{x+1}$（$x\ne-1$）。`,m`積を微分した後で $y'$ を集めます。`,m`$y+xy'+y'=0$ より $(x+1)y'=-y$。元の関係で $x=-1$ は不可能です。`),
  q(m`$x^2+xy=2$ の点 $(1,1)$ での傾きは？`,m`$-3$`,m`$xy$ の微分は $y+xy'$ です。`,m`$2x+y+xy'=0$ に代入すると $2+1+y'=0$。`),
  q(m`$x+y^2=3$ の点 $(2,1)$ での傾きは？`,m`$-\frac{1}{2}$`,m`外側の二乗を微分した $2y$ に、内側の導関数 $y'$ を掛けます。`,m`$1+2yy'=0$ より $y'=-\frac{1}{2y}=-\frac{1}{2}$。`)
@@ -483,7 +486,7 @@ add("inverse-derivative","逆関数の微分","入力と出力を交換すると
  ex("指数と対数",m`$f(x)=e^x$ の逆関数を $g$ とする。$g'(e)$ は？`,m`逆関数の入力 $e$ は元の関数の出力です。$f(1)=e$ なので元の傾きは $x=1$ で調べます。`,m`$f'(1)=e$ より $g'(e)=\frac{1}{e}$。`,m`$\frac{1}{e}$。逆関数は自然対数です。`)
 ],[
  q(m`$f(2)=5$ で逆関数が $g$ のとき $g(5)$ は？`,m`$2$`,m`入力と出力を交換します。`,m`$2$ を $5$ に写す操作の逆なので $g(5)=2$。`),
- q(m`この点の近くで逆関数の微分公式を使えるとします。$f'(2)=3$ のとき、対応する逆関数の傾きは？`,m`$\frac{1}{3}$`,m`対応する傾きは逆数です。`,m`$\frac{1}{f'(2)}=\frac{1}{3}$。`)
+ q(m`$g$ は $f$ の逆関数で、$x=2$ に対応する点で逆関数の微分公式が使えます。$f'(2)=3$ のとき $g'(f(2))$ は？`,m`$\frac{1}{3}$`,m`逆関数では、横と縦の変化量がどう入れ替わりますか。`,m`元の関数と逆関数では傾きが逆数の関係なので、$g'(f(2))=\dfrac{1}{f'(2)}=\dfrac13$ です。`)
 ],[
  q(m`$f(x)=x^2$（$x>0$）の逆関数を $g$ とする。$g'(9)$ は？`,m`$\frac{1}{6}$`,m`元の関数で $9$ を出す入力は $3$ です。`,m`$f'(3)=6$ より $g'(9)=\frac{1}{6}$。`),
  q(m`$f(x)=e^x$ の逆関数を $g$ とする。$g'(1)$ は？`,m`$1$`,m`$e^0=1$ を使います。`,m`$f'(0)=1$ より $g'(1)=1$。`)
@@ -547,26 +550,26 @@ moreReview("m3-differentiability","endpoint","endpoint","endpoint",
  q(m`$f(x)=\sqrt{x-1}$ は端点 $1$ で有限な右側の微分係数をもちますか。`,m`もちません。`,m`$x=1+h$、$h>0$ の差商を作ります。`,m`$\frac{[f(1+h)-f(1)]}{h}=\frac{\sqrt{h}}{h}=\frac{1}{\sqrt{h}}\to+\infty$。`));
 
 supplement("m3-chain-rule","root-domain","根号の合成と定義域の端",
- m`$\sqrt{g(x)}$ は $g(x)\ge0$ で値をもちますが、通常の合成関数の公式は $g(x)>0$ の部分で使います。$g(x)=0$ の点は差商で別に確かめます。`,
- m`(\sqrt{2x+1})'=\frac{1}{2\sqrt{2x+1}}\cdot2=\frac{1}{\sqrt{2x+1}}\quad(x>-\frac{1}{2})`,
- q(m`$y=\sqrt{2x+1}$ の定義域と、微分できる範囲を答えなさい。`,m`定義域 $x\ge-\frac{1}{2}$、微分できる範囲 $x>-\frac{1}{2}$。`,"",
- m`端点 $a=-\frac{1}{2}$ の右差商は $\frac{\sqrt{2h}}{h}=\frac{\sqrt{2}}{\sqrt{h}}\to+\infty$。したがって端点に有限な右の傾きはありません。`));
+ m`$\sqrt{g(x)}$ は $g(x)\ge0$ で値をもちます。$g$ が微分可能で $g(x)>0$ なら合成関数の公式を使えます。$g(x)=0$ では差商で確かめます。`,
+ m`(\sqrt{5x+2})'=\frac{5}{2\sqrt{5x+2}}\quad(x>-\frac25)`,
+ q(m`$y=\sqrt{5x+2}$ の定義域と、微分できる範囲は？`,m`定義域は $x\ge-\frac25$、微分できる範囲は $x>-\frac25$ です。`,"",
+ m`$5x+2\ge0$ が必要です。端点 $a=-\frac25$ で $h\to+0$ とすると、右差商は $\frac{\sqrt{5h}}h=\frac{\sqrt5}{\sqrt h}\to+\infty$。有限な右の傾きはありません。`));
 for(const key of ["practice-3","practice-6","review-3"]){
  math3Chapter4Exercises.find(e=>e.id==="m3-chain-rule-"+key+"-v1")!.repair="root-domain";
 }
 supplement("m3-chain-rule-functions","log-domain","対数の内側と真数条件",
- m`$\log g(x)$ は $g(x)>0$ の範囲で微分します。内側の微分を内側の式で割ります。真数が $x^2$ なら負の入力でも真数は正になる点に注意します。`,
- m`(\log(x^2))'=\frac{2x}{x^2}=\frac2x\quad(x\ne0)`,
- q(m`$y=\log(x^2)$ の導関数とその範囲を答えなさい。`,m`$y'=\frac{2}{x}$（$x\ne0$）。`,"",
- m`$x^2>0$ より $x\ne0$。合成関数の微分で $(\frac{1}{x^2})\cdot2x$。$2\log x$ に置き換えると、負の入力の範囲が失われます。`));
+ m`$g$ が微分可能で $g(x)>0$ なら、$\log g(x)$ の導関数は内側の導関数を内側の式で割ったものです。`,
+ m`(\log g(x))'=\frac{g'(x)}{g(x)}`,
+ q(m`$y=\log((x-4)^2)$ の導関数とその範囲は？`,m`$y'=\frac{2}{x-4}$（$x\ne4$）です。`,"",
+ m`$(x-4)^2>0$ なら $x<4$ でも定義されます。合成関数の微分で $\frac{2(x-4)}{(x-4)^2}$。`));
 for(const key of ["ready-1","practice-5","practice-6","practice-9","review-3"]){
  math3Chapter4Exercises.find(e=>e.id==="m3-chain-rule-functions-"+key+"-v1")!.repair="log-domain";
 }
 supplement("m3-second-derivative","repeat-rules","二回目も積・合成の公式を使う",
  m`一回目の導関数を新しい関数として見ます。$y=xe^x$ なら $y'=e^x(1+x)$。もう一度積を微分すると $y''=e^x(1+x)+e^x=e^x(x+2)$ です。`,
- m`(\sin(2x))'=2\cos(2x),\qquad(\sin(2x))''=2[-\sin(2x)]\cdot2=-4\sin(2x)`,
- q(m`$y=e^{2x}$ の第二次導関数は？`,m`$y''=4e^{2x}$`,"",
- m`一回目 $y'=2e^{2x}$。二回目も内側 $2x$ の微分を掛けて $y''=2e^{2x}\cdot2$。`));
+ m`(\sin(5x))'=5\cos(5x),\qquad(\sin(5x))''=-25\sin(5x)`,
+ q(m`$y=e^{5x}$ の第二次導関数は？`,m`$y''=25e^{5x}$ です。`,"",
+ m`一回目は $y'=5e^{5x}$。二回目も内側 $5x$ の微分を掛けて $y''=5e^{5x}\cdot5$。`));
 for(const key of ["guided-2","practice-5","review-2"]){
  math3Chapter4Exercises.find(e=>e.id==="m3-second-derivative-"+key+"-v1")!.repair="repeat-rules";
 }

@@ -1,0 +1,114 @@
+// Run with node scripts/audit-review-matching.mjs. Audit the full set of
+// selectable variants, including those used only to avoid a duplicate in a
+// batch. This checks identity and attribution. Equivalence of the mathematical
+// decisions, and paraphrases of an answer, still require editorial review.
+import {mkdir,writeFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {loadContent} from "./content-module.mjs";
+import {calculationKeys,requestedCalculations} from "./review-overlap.mjs";
+
+const {lessons,exercises,questionBank,pairedReviews}=await loadContent("lessons");
+const {sameReviewSkill,warmupRepairFor,reviewPromptKey}=await loadContent("foundation-links");
+const {localRepairFor,focusedRepairById}=await loadContent("local-repair");
+const {reviewDecision}=await loadContent("review-decisions");
+const {repairForCheck}=await loadContent("targeted-repair");
+const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+const {prerequisiteById}=await loadContent("prerequisite-checks");
+const {reviewCandidatesFor,reviewAlternateFor,makeAttempt,validAttempt,stateFor}=await loadContent("../lib/progress");
+const {repairKey,pendingStatements,repairPages,questionStatement}=await loadContent("../lib/repair-reading");
+const out=process.env.MATHCANVAS_AUDIT_OUTPUT??"outputs/review-matching";
+const errors=[],rows=[],covered=new Set(),probeIds=new Set();
+let pairs=0,visits=0,practiceChecks=0;
+const problem=(path,issue,detail)=>errors.push({path,issue,detail});
+// Distinguish advisory mathematical matches from broken links/attribution.
+const requests=new Map(questionBank.map(q=>[q.id,requestedCalculations(questionStatement(q))]));
+const formulaCache=new Map(),matches=new Map();
+function compareCalculations(pending,lines,path,where){
+ for(const q of pending){
+   const targets=requests.get(q.id);
+   if(!targets?.size)continue;
+   for(const line of lines){
+     if(!line)continue;
+     if(!formulaCache.has(line))formulaCache.set(line,calculationKeys(line));
+     const seen=formulaCache.get(line);
+     for(const [key,formula] of targets){
+       if(!seen.has(key))continue;
+       const id=[q.id,where,key,seen.get(key)].join("|");
+       if(!matches.has(id))matches.set(id,{id:q.id,where,key,formula,seen:seen.get(key),firstPath:path});
+     }
+   }
+ }
+}
+function checkReminder(reminder,pending,path){
+ const statements=pendingStatements(pending);
+ const lines=[reminder.text,reminder.check,reminder.tex?"$"+reminder.tex+"$":"",reminder.answer];
+ for(const example of reminder.additionalExamples??[]){
+  lines.push(example.title,example.text);
+  if(example.tex)lines.push(example.title+" $"+example.tex+"$");
+ }
+ compareCalculations(pending,lines,path,"repair");
+ if(!reminder.title.trim()||!reminder.text.trim()&&!reminder.tex?.trim()||!repairPages(reminder).length)
+  problem(path,"empty-repair",reminder.title);
+ if(Boolean(reminder.check)!==Boolean(reminder.answer))problem(path,"partial-check",reminder.title);
+ if(pending.some(q=>q.id===reminder.answerExerciseId))problem(path,"pending-diagram",reminder.answerExerciseId);
+ for(const field of lines)if(field){
+   for(const literal of field.split("\n")){
+     if(statements.has(repairKey(literal)))problem(path,"pending-statement",literal);
+   }
+ }
+}
+function auditPath(question,source){
+ const path=source?[source.id,question.id]:[question.id];
+ const pending=source?[question,source]:[question];
+ if(source)compareCalculations([source],[questionStatement(question)],path,"variant");
+ const warmup=warmupRepairFor(question,source);
+ checkReminder(warmup??localRepairFor(question,[source]),pending,path);
+ if(warmup&&source)return;
+ const queue=new Set(diagnosticChecksFor(question));
+ const keys=new Set(pending.map(q=>reviewPromptKey(q)));
+ for(const check of queue){
+  visits++;
+  probeIds.add(check.id);
+  const here=[...path,check.id];
+  const {repair,practice}=repairForCheck(check,pending);
+  compareCalculations(pending,[check.prompt,check.explanation],here,"prerequisite");
+  for(const task of practice){
+   practiceChecks++;
+   compareCalculations(pending,[questionStatement(task)],here,"practice");
+   if(keys.has(reviewPromptKey(task))||task.id===repair.answerExerciseId)
+    problem(here,"practice-already-answered",task.id);
+  }
+  checkReminder(repair,[...pending,...practice],here);
+  for(const child of [...check.requires,...Object.values(check.wrong??{}).flat()])queue.add(prerequisiteById.get(child));
+ }
+}
+for(const exercise of questionBank)auditPath(exercise);
+for(const q of exercises){
+ const candidates=reviewCandidatesFor(q.id);
+ const partner=pairedReviews.get(q.id);
+ const chosen=reviewAlternateFor(q.id);
+ const decision=reviewDecision(q.id)?.label;
+ if(!chosen||chosen!==candidates[0])problem([q.id],"no-first-question");
+ if(partner&&(chosen!==partner||candidates.length!==1))problem([q.id],"wrong-partner");
+ if(new Set(candidates.map(c=>c.id)).size!==candidates.length)problem([q.id],"repeated-id");
+ rows.push({id:q.id,lesson:q.lesson,decision,focused:focusedRepairById.has(q.id),paired:partner?.id,
+   preferred:chosen?.id,candidates:candidates.map(x=>x.id)});
+ for(const alt of candidates){
+   pairs++;
+   if(alt.pairedReviewOf)covered.add(alt.id);
+   if(!sameReviewSkill(q,alt)||reviewPromptKey(q)===reviewPromptKey(alt))problem([q.id,alt.id],"invalid-pair");
+   const credited=makeAttempt(alt,"independent",{reviewOf:q.id,id:"review"});
+   if(!validAttempt(credited)||stateFor(q.id,[credited]).label==="未回答"||stateFor(alt.id,[credited]).label!=="未回答")
+    problem([q.id,alt.id],"wrong-credit");
+   auditPath(alt,q);
+ }
+}
+for(const q of pairedReviews.values())if(!covered.has(q.id))problem([q.id],"unused-pair");
+const summary={lessons:lessons.length,total:questionBank.length,originals:exercises.length,paired:covered.size,
+  focused:focusedRepairById.size,candidates:pairs,uniqueChecks:probeIds.size,checkDestinations:visits,
+  practiceSelections:practiceChecks,possibleOverlaps:matches.size,errors:errors.length};
+await mkdir(out,{recursive:true});
+await writeFile(out+"/overlap.json",JSON.stringify([...matches.values()],null,2));
+await writeFile(out+"/matching.json",JSON.stringify({summary,errors,rows}));
+console.log(summary,errors.slice(0,3));
+assert.equal(errors.length,0);

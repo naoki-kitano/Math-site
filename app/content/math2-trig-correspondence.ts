@@ -26,7 +26,7 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   steps:[
    {label:'元の入力',text:m`$y=\sin u$ の点は $(u,\sin u)$。高さを変えずに $y=\sin(x-\frac\pi2)$ の点へ対応させます。`,formulas:[],diagram:{kind:'m2-trig-shift',stage:0}},
    {label:'中の角をそろえる',text:m`同じ正弦の値を使うため、中の角を元の入力 $u$ と同じにします。`,formulas:[m`x-\frac\pi2=u`,m`x=u+\frac\pi2`]},
-   {label:'点の対応',text:m`横の座標に $\frac\pi2$ を足し、高さを保ちます。灰色の点に対応する青緑の点は、右へ $\frac\pi2$ の位置です。`,formulas:[],diagram:{kind:'m2-trig-shift',stage:1}},
+   {label:'点の対応',text:m`白抜きの点は、高さを変えずに右へ $\frac\pi2$ 移ります。`,formulas:[],diagram:{kind:'m2-trig-shift',stage:1,animated:true}},
    {label:'周期は保たれる',text:m`すべての点を同じだけ右へ動かすので、一周分の横幅 $2\pi$ は変わりません。`,formulas:[m`y=\sin\left(x-\frac\pi2\right)`]}
   ]
  },

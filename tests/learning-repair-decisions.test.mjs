@@ -1,0 +1,184 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import katex from "katex";
+import {loadContent} from "../scripts/content-module.mjs";
+
+const {exercises,questionBank,exerciseById,pairedReviews,warmupReviews}=await loadContent("lessons");
+const {reviewDecision,reviewGroupsByFamily}=await loadContent("review-decisions");
+const {focusedRepairById,localRepairFor}=await loadContent("local-repair");
+const {warmupRepairs}=await loadContent("warmup-repairs");
+const {sameReviewSkill,knownReviewOf,reviewPromptKey}=await loadContent("foundation-links");
+const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+const {reviewAlternateFor,reviewBatch,stateFor,reviewRecords,parseBackup,backupJSON,validAttempt,
+  MAX_ATTEMPTS,MAX_BACKUP_BYTES,DAY}=await loadContent("../lib/progress");
+const {repairKey,questionStatement,repairPages}=await loadContent("../lib/repair-reading");
+const {returnToQuestion}=await loadContent("../lib/return-to-question");
+const now=Date.now();
+const row=(exercise,i=0)=>({exercise,last:{id:"a"+i,exerciseId:exercise.id,at:now-DAY*3+i,
+  method:exercise.kind==="paper"?"self":"auto",outcome:"independent"}});
+const stems=exercises.map(row);
+const indexed=new Map(exercises.map(q=>[q.id,q]));
+const key=q=>[q.lesson,q.kind,q.family].join(":");
+const math=(value,id)=>{
+  assert.equal((value.match(/\$/g)??[]).length%2,0,id);
+  assert.doesNotMatch(value,/零|\\binom\b/,id);
+  for(const [,tex] of value.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true});
+};
+
+test("separate every member of a split family and reject accidental cross-credit",()=>{
+  const seen=new Set();
+  for(const family of reviewGroupsByFamily){
+    const groups=Object.entries(family),ids=Object.values(family).flat();
+    const first=exerciseById[ids[0]];
+    assert.ok(groups.length>1);
+    for(const [label,group] of groups){
+      assert.ok(group.length&&label.trim()&&!label.startsWith("DRAFT"),label);
+      for(const id of group){
+        assert.ok(indexed.has(id)&&!seen.has(id),id);
+        seen.add(id);
+        assert.equal(key(indexed.get(id)),key(first),id);
+        assert.equal(reviewDecision(id).label,label,id);
+        for(const alt of ids)if(!group.includes(alt)){
+          assert.equal(sameReviewSkill(indexed.get(id),indexed.get(alt)),false,id);
+        }
+      }
+    }
+    // Historical records remain readable, even though this combination is
+    // no longer regarded as evidence of having solved the same problem type.
+    const next=indexed.get(groups[1][1][0]);
+    const {last}=row(first);
+    const saved=parseBackup(backupJSON([last,{...last,id:"second",exerciseId:next.id,reviewOf:first.id,at:now}]));
+    assert.equal(saved.length,2);
+    assert.equal(saved[1].outcome,"independent");
+    assert.equal(stateFor(first.id,saved).retained,false,first.id);
+    assert.equal(stateFor(first.id,saved).needsHelp,true,first.id);
+  }
+  for(const q of exercises){
+    assert.equal(seen.has(q.id),!!reviewDecision(q.id),q.id);
+  }
+  const splitKeys=new Set([...seen].map(id=>key(indexed.get(id))));
+  for(const q of exercises)if(splitKeys.has(key(q))&&!warmupRepairs.has(q.id))assert.ok(seen.has(q.id),q.id);
+});
+
+test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
+  assert.equal(exercises.length,11123);
+  assert.equal(questionBank.length,exercises.length+pairedReviews.size);
+  assert.equal(pairedReviews.size-warmupReviews.size,468);
+  for(const {exercise:q,last} of stems){
+    const alt=reviewAlternateFor(q.id);
+    assert.ok(alt,q.id);
+    assert.equal(key(alt),key(q),q.id);
+    assert.notEqual(reviewPromptKey(q),reviewPromptKey(alt),q.id);
+    assert.ok(sameReviewSkill(q,alt),q.id);
+    if(alt.stage==="guided")assert.ok(reviewDecision(q.id),q.id);
+    assert.equal(knownReviewOf(q.id,alt,[q,alt]),q.id);
+    const second={...last,id:"b",exerciseId:alt.id,at:last.at+DAY,reviewOf:q.id};
+    assert.ok(validAttempt(second),q.id);
+    assert.ok(stateFor(q.id,[last,second]).retained,q.id);
+    assert.equal(stateFor(alt.id,[last,second]).label,"未回答",q.id);
+    for(const outcome of ["retry","assisted","seen"]){
+      const state=stateFor(q.id,[last,{...second,outcome}]);
+      assert.ok(state.needsHelp&&!state.retained,q.id);
+    }
+    assert.ok(!stateFor(q.id,[last,{...second,at:second.at-1}]).retained,q.id);
+    if(!pairedReviews.has(q.id))continue;
+    assert.equal(alt.pairedReviewOf,q.id);
+    assert.ok(!indexed.has(alt.id)&&!reviewAlternateFor(alt.id));
+    assert.equal(validAttempt({...second,reviewOf:undefined}),false,q.id);
+    assert.equal(validAttempt({...second,reviewOf:alt.id}),false,q.id);
+    assert.equal(validAttempt({...last,reviewOf:alt.id}),false,q.id);
+    const url=new URL(returnToQuestion(alt,q.id),"https://math.example");
+    assert.equal(url.searchParams.get("exercise"),alt.id);
+    assert.equal(url.searchParams.get("reviewOf"),q.id);
+    assert.equal(url.searchParams.get("afterHelp"),"1");
+    if(warmupReviews.has(q.id))continue;
+    const checks=e=>diagnosticChecksFor(e).map(c=>c.id);
+    assert.deepEqual(checks(alt),checks(q),q.id);
+    const repair=localRepairFor(alt,[q]);
+    assert.ok(repairPages(repair,false).length,alt.id);
+    assert.notEqual(repairKey(questionStatement(alt)),repairKey(repair.check),alt.id);
+    assert.notEqual(repairKey(questionStatement(q)),repairKey(repair.check),alt.id);
+    assert.ok(alt.answerInSteps&&alt.steps.length&&alt.hints[0]&&alt.answer,alt.id);
+    assert.ok(alt.steps.every(s=>s.title&&s.text&&!s.title.includes("$")),alt.id);
+    if(alt.kind==="number")assert.equal(alt.answer,"$"+alt.correct+"$",alt.id);
+    if(alt.kind==="choice"){
+      assert.ok(alt.options.length>=2);
+      assert.equal(new Set(alt.options).size,alt.options.length);
+      assert.equal(alt.answer,alt.options[alt.correct],alt.id);
+    }
+    for(const field of [alt.prompt,alt.answer,...alt.options??[],...alt.hints,...alt.steps.map(s=>s.text)])math(field,alt.id);
+  }
+});
+
+test("short local explanations are attached to the intended questions, without displacing warm-ups",()=>{
+  for(const [id,reminder] of focusedRepairById){
+    const q=indexed.get(id);
+    assert.ok(q&&!warmupRepairs.has(id),id);
+    assert.ok(reminder.title&&!reminder.title.includes("$")&&reminder.text,id);
+    math(reminder.text,id);
+    const direct=localRepairFor(q);
+    assert.equal(direct.text,reminder.text,id);
+    assert.equal(direct.check,"",id);
+    if(pairedReviews.has(id))assert.deepEqual(localRepairFor(pairedReviews.get(id),[q]),direct,id);
+  }
+});
+
+test("the next five reviews never reuse a stem or give credit to a second record",()=>{
+  const checkBatch=rows=>{
+    const batch=reviewBatch(rows);
+    const prompts=batch.map(item=>reviewPromptKey(item.exercise));
+    assert.equal(new Set(prompts).size,prompts.length);
+    const ids=batch.map(item=>item.reviewOf??item.exercise.id);
+    assert.equal(new Set(ids).size,ids.length);
+    assert.ok(batch.length<=5);
+    assert.deepEqual(ids,rows.map(r=>r.exercise.id).filter(id=>ids.includes(id)));
+    for(const {exercise:q,reviewOf} of batch){
+      if(reviewOf)assert.ok(sameReviewSkill(indexed.get(reviewOf),q),reviewOf);
+    }
+    return batch;
+  };
+  // These two different records previously both selected r-review-cancel-v1.
+  const collision=["r-practice-2-v1","r-practice-3-v1"].map(id=>row(indexed.get(id)));
+  assert.equal(reviewAlternateFor(collision[0].exercise.id).id,reviewAlternateFor(collision[1].exercise.id).id);
+  assert.equal(checkBatch(collision).length,2);
+  const a=collision[0],only=reviewAlternateFor(a.exercise.id),b=row(only,1);
+  b.last.outcome="retry";
+  const mixed=checkBatch([a,b]);
+  assert.equal(mixed.length,2);
+  assert.equal(mixed[1].exercise.id,b.exercise.id);
+  assert.equal(mixed[1].reviewOf,undefined);
+  const original=pairedReviews.keys().next().value;
+  const independent=row(indexed.get(original));
+  const alt=pairedReviews.get(original);
+  for(const outcome of ["seen","retry","assisted","independent"]){
+    const last={...independent.last,exerciseId:alt.id,reviewOf:original,outcome};
+    assert.equal(reviewBatch([{...independent,last}])[0].exercise.id,original);
+  }
+  for(let i=0;i<stems.length;i++){
+    const page=stems.slice(i,i+5);
+    const batch=checkBatch(page);
+    const distinct=new Set(page.map(r=>reviewPromptKey(r.exercise)));
+    assert.ok(batch.length>=distinct.size,"missing eligible item "+i);
+  }
+});
+
+test("large supported v1 exports and legacy indented backups round-trip without dropping attribution",()=>{
+  const pairs=exercises.map(q=>[q.id,reviewAlternateFor(q.id).id]);
+  const longest=pairs.reduce((p,q)=>p.join("").length>q.join("").length?p:q);
+  const companions=Array.from(pairedReviews,([id,q])=>[id,q.id]);
+  const bank=Array.from({length:MAX_ATTEMPTS},(_,i)=>{
+    const [id,next]=companions[i]??longest;
+    return {id:String(i).padStart(36,"0"),exerciseId:next,reviewOf:id,at:now-MAX_ATTEMPTS+i,
+      method:indexed.get(id).kind==="paper"?"self":"auto",outcome:"independent"};
+  });
+  const old=JSON.stringify({version:1,attempts:bank},null,2);
+  const compact=backupJSON(bank);
+  assert.ok(old.length>5_000_000&&old.length<=MAX_BACKUP_BYTES);
+  assert.ok(compact.length<old.length&&compact.length<=MAX_BACKUP_BYTES);
+  assert.equal(parseBackup(old).length,bank.length);
+  const restored=parseBackup(compact);
+  assert.deepEqual(restored,bank);
+  const records=reviewRecords(restored,"all",now);
+  assert.equal(records.length,new Set(bank.map(item=>item.reviewOf)).size);
+  assert.throws(()=>parseBackup(backupJSON([...bank,bank[0]])));
+});

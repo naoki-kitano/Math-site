@@ -4,7 +4,7 @@ import ts from 'typescript';
 import {loadContent} from './content-module.mjs';
 globalThis.__mathcanvasDiagnosticTestContent=await loadContent('lessons');
 const url=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
-const content=url('export const {lessons,exercises,exerciseById}=globalThis.__mathcanvasDiagnosticTestContent;');
+const content=url('export const {lessons,exercises,exerciseById,questionBank,warmupReviews,pairedReviews}=globalThis.__mathcanvasDiagnosticTestContent;');
 const cache=new Map();
 function compile(file){
  if(file.href===new URL('../app/content/lessons.ts',import.meta.url).href)return content;

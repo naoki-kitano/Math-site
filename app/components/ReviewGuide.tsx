@@ -13,9 +13,9 @@ import type {WarmupRepair} from "../content/warmup-repairs";
 import {useStepAlignment} from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 import WarmupDiagram from "./WarmupDiagram";
-import {repairForStudent} from "../lib/repair-reading";
+import {localRepairFor} from "../content/local-repair";
 import {GuidedRepair,MoreExamples} from "./RepairPassage";
-import ExerciseAnswerDiagram from "./ExerciseAnswerDiagram";
+import ExerciseAnswerDiagram,{QuestionDiagram} from "./ExerciseAnswerDiagram";
 
 type CheckProps={
  check:ReviewCheck;
@@ -47,17 +47,18 @@ type Repair = Omit<Lesson["supplements"][number], "id"> & Pick<WarmupRepair, "di
 export function RepairCard({repair}:{repair:Repair}){
  return <div className="repair-card">
   <h3><MathText text={repair.title}/></h3>
-  <p className="math-paragraph"><MathText text={repair.text}/></p>
+  {repair.text&&<p className="math-paragraph"><MathText text={repair.text}/></p>}
   {repair.diagram&&<WarmupDiagram kind={repair.diagram}/>}
   {repair.tex&&<Formula tex={repair.tex} display/>}
-  <div className="repair-exercise">
+  {repair.check&&<div className="repair-exercise">
    <p><MathText text={repair.check}/></p>
+   {repair.answerExerciseId&&exerciseById[repair.answerExerciseId]&&<QuestionDiagram exercise={exerciseById[repair.answerExerciseId]}/>}
    <details>
     <summary>答えと途中式を確かめる</summary>
     <p className="math-paragraph"><MathText text={repair.answer}/></p>
     {repair.answerExerciseId&&exerciseById[repair.answerExerciseId]&&<ExerciseAnswerDiagram exercise={exerciseById[repair.answerExerciseId]}/>}
    </details>
-  </div>
+  </div>}
   <MoreExamples repair={repair}/>
  </div>;
 }
@@ -134,10 +135,9 @@ export default function ReviewGuide({exercise,reviewOf,onClose,onReturn}:GuidePr
 
 function LocalRepair({exercise,reviewOf,onReturn,onClose}:GuideProps){
  const params=useQuery();
- const source=lessons.find(l=>l.slug===exercise.lesson)!.supplements.find(s=>s.id===exercise.repair)!;
- const pending=[exercise,knownExercise(reviewOf??null,questionBank),knownExercise(params.get("from"),questionBank),
+ const pending=[knownExercise(reviewOf??null,questionBank),knownExercise(params.get("from"),questionBank),
    knownExercise(params.get("fromReview"),questionBank)];
- return <GuidedRepair onClose={onClose} repair={repairForStudent(source,pending)}
+ return <GuidedRepair onClose={onClose} repair={localRepairFor(exercise,pending)}
    next={onReturn?<button className="button step-next" onClick={onReturn}>元の問いに戻る</button>:
      <RetryLink exercise={exercise} reviewOf={reviewOf} primary/>}>
    <ReviewLessonLink slug={exercise.lesson} exercise={exercise} reviewOf={reviewOf} quiet>基本の説明を読み直す</ReviewLessonLink>

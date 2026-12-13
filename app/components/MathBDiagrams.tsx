@@ -22,39 +22,23 @@ function densityCurve(lo: number, hi: number) {
   }).join(" ");
 }
 
-const normalRegions = {
-  middle: {
-    ranges: [[-1, 1]], ticks: [-1, 0, 1], title: "標準正規分布の中央の確率",
-    caption: m`中央の面積は片側の $2$ 倍。$2\times0.3413=0.6826$（近似値）。`,
-  },
-  tail: {
-    ranges: [[1, 3.7]], ticks: [0, 1], title: "標準正規分布の右側の確率",
-    caption: m`右半分から $0$ と $1$ の間の面積を引きます。$0.5-0.3413=0.1587$（近似値）。`,
-  },
-  critical: {
-    ranges: [[-3.7, -1.96], [1.96, 3.7]], ticks: [-1.96, 0, 1.96], title: "両側の棄却域と今回の検定統計量",
-    caption: m`帰無仮説の下で左右の裾は各約 $2.5\%$。今回の $z=2.4$ は右の棄却域に入ります。`,
-  },
-};
-
-function Normal({ region }: { region: keyof typeof normalRegions }) {
-  const { ranges, ticks, title, caption } = normalRegions[region];
+function CriticalRegion() {
   return <figure className="math-b-figure">
-    <svg viewBox="0 0 360 190" role="img" aria-label={title}>
-      {ranges.map(([a, b]) => <polygon key={a} points={`${xAt(a)},${axisY} ${densityCurve(a, b)} ${xAt(b)},${axisY}`} fill={selected} />)}
+    <svg viewBox="0 0 360 190" role="img" aria-label="両側の棄却域と今回の検定統計量">
+      {[[ -3.7,-1.96],[1.96,3.7]].map(([a, b]) => <polygon key={a} points={`${xAt(a)},${axisY} ${densityCurve(a, b)} ${xAt(b)},${axisY}`} fill={selected} />)}
       <polyline points={densityCurve(-3.7, 3.7)} fill="none" stroke={accent} strokeWidth="2" />
       <line x1="20" x2="340" y1={axisY} y2={axisY} stroke={ink} />
-      {ticks.map(z => <g key={z}>
+      {[-1.96,0,1.96].map(z => <g key={z}>
         <line x1={xAt(z)} x2={xAt(z)} y1={axisY} y2={axisY + 5} stroke={ink} />
         <Label x={xAt(z)} y={axisY + 8} text={`$${z}$`} />
       </g>)}
-      {region === "critical" && <g>
+      <g>
         <line x1={xAt(2.4)} x2={xAt(2.4)} y1="111" y2={axisY} stroke={ink} strokeDasharray="3 3" />
         <circle cx={xAt(2.4)} cy={axisY} r="3" fill={ink} />
         <Label x={xAt(2.4)} y={80} text="$2.4$" />
-      </g>}
+      </g>
       <Label x={340} y={axisY - 30} text="$z$" width={32} />
-    </svg><figcaption><MathText text={caption} /></figcaption>
+    </svg><figcaption><MathText text={m`帰無仮説の下で左右の裾は各約 $2.5\%$。今回の $z=2.4$ は右の棄却域に入ります。`} /></figcaption>
   </figure>;
 }
 
@@ -125,10 +109,9 @@ function DataLine() {
 }
 
 export function mathBExampleVisualSteps(slug: string, index: number): ReactNode[] {
-  if (slug === "mb-normal-distribution" && (index === 0 || index === 1)) return [<Normal key="normal" region={index === 0 ? "middle" : "tail"} />];
   if (index !== 0) return [];
   switch (slug) {
-    case "mb-two-sided-test": return [<Normal key="test" region="critical" />];
+    case "mb-two-sided-test": return [<CriticalRegion key="test" />];
     case "mb-sequence-terms": return [<SequenceTerms key="SequenceTerms" />];
     case "mb-binomial-distribution": return [<Binomial key="Binomial" />];
     case "mb-mean-interval": return [<ConfidenceInterval key="ConfidenceInterval" />];

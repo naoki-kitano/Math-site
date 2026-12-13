@@ -1,3 +1,4 @@
+import {useId, type CSSProperties} from "react";
 import {Formula} from './MathText';
 const m=String.raw;
 const teal='#176c82',ochre='#936114',ink='#172d46',muted='#9baaba';
@@ -5,22 +6,42 @@ const stable=(n:number)=>Number(n.toFixed(4));
 function Label({x,y,tex,width=74}:{x:number;y:number;tex:string;width?:number}){
  return <foreignObject x={x-width/2} y={y-15} width={width} height={38}><div style={{fontSize:19,lineHeight:1.2,textAlign:'center',color:ink}}><Formula tex={tex}/></div></foreignObject>;
 }
-export type TrigPlotProps={xMin:number;xMax:number;yMin:number;yMax:number;curves:{value:(x:number)=>number;from?:number;to?:number;color?:string;width?:number}[];ticks:{x:number;tex:string}[];points?:{x:number;y:number;open?:boolean;color?:string}[];asymptotes?:number[];level?:number;connectors?:{from:[number,number];to:[number,number]}[];yTicks?:{y:number;tex:string}[];xLabel?:string;secondAxis?:{label:string;values:string[]};description:string};
+export type TrigPlotProps={xMin:number;xMax:number;yMin:number;yMax:number;curves:{value:(x:number)=>number;from?:number;to?:number;color?:string;width?:number}[];ticks:{x:number;tex:string}[];points?:{x:number;y:number;open?:boolean;color?:string}[];asymptotes?:number[];level?:number;sineShift?:{offset:number;anchors:[number,number][];animate:boolean};yTicks?:{y:number;tex:string}[];xLabel?:string;secondAxis?:{label:string;values:string[]};description:string};
 /** Curves stop at poles; open dots denote finite values only. */
-export function TrigPlot({xMin,xMax,yMin,yMax,curves,ticks,points=[],asymptotes=[],level,connectors=[],yTicks,xLabel='x',secondAxis,description}:TrigPlotProps){
+export function TrigPlot({xMin,xMax,yMin,yMax,curves,ticks,points=[],asymptotes=[],level,sineShift,yTicks,xLabel='x',secondAxis,description}:TrigPlotProps){
  const X=(x:number)=>stable(43+286*(x-xMin)/(xMax-xMin)),Y=(y:number)=>stable(18+170*(yMax-y)/(yMax-yMin));
+ const id='shift-'+useId().replace(/:/g,'');
  const path=(f:TrigPlotProps['curves'][number])=>{
   let d='',started=false;const a=f.from??xMin,b=f.to??xMax;
   for(let i=0;i<=280;i++){const x=a+(b-a)*i/280,y=f.value(x);if(!Number.isFinite(y)||y<yMin||y>yMax){started=false;continue;}d+=`${started?'L':'M'}${X(x)} ${Y(y)} `;started=true;}
   return d;
  };
  return <svg viewBox={`0 0 360 ${secondAxis?285:240}`} role="img" aria-label={description} style={{display:'block',width:'100%',maxWidth:600,margin:'12px auto'}}>
-  <path d={`M43 ${Y(0)}H329 M${X(0)} 18V188`} fill="none" stroke={muted}/>
+  <path d={`M43 ${Y(0)}H329`+(xMin<=0&&xMax>=0?` M${X(0)} 18V188`:"")} fill="none" stroke={muted}/>
   {(yTicks??[-2,-1,1,2].filter(y=>y>=yMin&&y<=yMax).map(y=>({y,tex:String(y)}))).map(({y,tex})=><g key={y}><path d={`M39 ${Y(y)}H329`} stroke="#e2e9ed"/><Label x={24} y={Y(y)} tex={tex} width={43}/></g>)}
   {asymptotes.map(x=><path key={x} d={`M${X(x)} 18V188`} stroke={ochre} strokeDasharray="5 4"/>)}
   {level!==undefined&&<path d={`M43 ${Y(level)}H329`} stroke={ochre} strokeDasharray="4 4"/>}
-  {connectors.map((c,i)=><path key={i} d={`M${X(c.from[0])} ${Y(c.from[1])}L${X(c.to[0])} ${Y(c.to[1])}`} stroke={teal} strokeDasharray="4 3" strokeWidth="2"/>)}
+
   {curves.map((c,i)=><path key={i} d={path(c)} fill="none" stroke={c.color??teal} strokeWidth={c.width??2.5}/>)}
+  {sineShift&&<>
+   <defs><clipPath id={id}><rect x="43" y="12" width="286" height="182"/></clipPath></defs>
+   {sineShift.anchors.map(([x,y])=>{
+    const from=X(x),to=X(x+sineShift.offset),cy=Y(y),mid=(from+to)/2;
+    const tail=mid-6*Math.sign(sineShift.offset);
+    return <g key={x}>
+     <path d={`M${from} ${cy}H${to}`} stroke={teal} strokeDasharray="4 3" strokeWidth="1.6"/>
+     <path d={`M${tail} ${cy-4}L${mid} ${cy}L${tail} ${cy+4}`} stroke={teal} strokeWidth="2" fill="none"/>
+    </g>;
+   })}
+   <g clipPath={`url(#${id})`}>
+    <g className={sineShift.animate?"trig-horizontal-move":undefined}
+      style={{"--start-x":(X(0)-X(sineShift.offset))+"px"} as CSSProperties}>
+     <path d={path({value:x=>Math.sin(x-sineShift.offset),from:xMin-Math.abs(sineShift.offset),to:xMax+Math.abs(sineShift.offset)})}
+       fill="none" stroke={teal} strokeWidth="2.5"/>
+     {sineShift.anchors.map(([x,y])=><circle key={x} cx={X(x+sineShift.offset)} cy={Y(y)} r={5} fill={teal}/>)}
+    </g>
+   </g>
+  </>}
   {points.map((p,i)=><circle key={i} cx={X(p.x)} cy={Y(p.y)} r="4" fill={p.open?'white':p.color??teal} stroke={p.color??teal} strokeWidth="2"/>)}
   <path d="M43 188H329" stroke={muted}/>
   {ticks.map(t=><g key={t.x}><path d={`M${X(t.x)} 188v5`} stroke={muted}/><Label x={X(t.x)} y={213} tex={t.tex} width={57}/></g>)}
@@ -28,6 +49,21 @@ export function TrigPlot({xMin,xMax,yMin,yMax,curves,ticks,points=[],asymptotes=
   <Label x={22} y={16} tex="y" width={30}/>
   {secondAxis&&<><path d="M43 242H329" stroke={muted}/><Label x={20} y={264} tex={secondAxis.label} width={30}/>{ticks.map((t,i)=><g key={t.x}><path d={`M${X(t.x)} 238v8`} stroke={muted}/><Label x={X(t.x)} y={264} tex={secondAxis.values[i]} width={57}/></g>)}</>}
  </svg>;
+}
+// The marked points and the curve travel the same distance. Open points
+// keep the starting positions visible, including with reduced motion.
+export function SineShift({direction,shown=true,animate=false}:{direction:1|-1;shown?:boolean;animate?:boolean}){
+ const pi=Math.PI,offset=direction*pi/2;
+ const anchors:[number,number][]=[[0,0],[pi/2,1]];
+ const tex=direction===1?["0",m`\frac\pi2`,m`\pi`,m`\frac{3\pi}2`,m`2\pi`]
+   :[m`-\frac\pi2`,"0",m`\frac\pi2`,m`\pi`,m`\frac{3\pi}2`];
+ const origin=direction===1?0:-pi/2;
+ return <TrigPlot xMin={origin-pi/2} xMax={origin+5*pi/2} yMin={-1.4} yMax={1.4}
+   description={shown?`正弦曲線の白抜きの点を、高さを保って${direction===1?"右":"左"}へ π/2 移した先が青緑の点。`:"正弦曲線に原点と最初の山の頂点を示す。"}
+   ticks={tex.map((t,i)=>({x:origin+i*pi/2,tex:t}))}
+   curves={[{value:Math.sin,color:shown?"#75869a":teal}]}
+   points={anchors.map(([x,y])=>({x,y,open:shown,color:shown?"#75869a":teal}))}
+   sineShift={shown?{offset,anchors,animate}:undefined}/>;
 }
 function RangePair({top,bottom,values,topOpen=[false,true],bottomOpen=topOpen,showPoints=true}:{top:string;bottom:string;values:{top:string;bottom:string}[];topOpen?:boolean[];bottomOpen?:boolean[];showPoints?:boolean}){
  const X=(i:number)=>58+268*i/(values.length-1);
@@ -147,7 +183,7 @@ export default function Math2TrigDiagram({kind,stage,reduce}:{kind:string;stage:
  if(kind==='m2-trig-addition-factors')return <AdditionFactors stage={stage}/>;
  if(kind==='m2-trig-coefficients')return <Coefficients stage={stage}/>;
  if(kind==='m2-trig-tangent')return <TrigTangentRegion/>;
- if(kind==='m2-trig-shift')return <TrigPlot xMin={-pi/2} xMax={5*pi/2} yMin={-1.4} yMax={1.4} connectors={stage>0?[{from:[0,0],to:[pi/2,0]},{from:[pi/2,1],to:[pi,1]}]:[]} description="正弦のグラフの点を、高さを保って右へ二分のπ移した対応。" ticks={[{x:0,tex:'0'},{x:pi/2,tex:m`\frac\pi2`},{x:pi,tex:m`\pi`},{x:3*pi/2,tex:m`\frac{3\pi}2`},{x:2*pi,tex:m`2\pi`}]} curves={[{value:Math.sin,color:muted},...(stage>0?[{value:(x:number)=>Math.sin(x-pi/2),color:teal}]:[])]} points={stage===0?[{x:0,y:0},{x:pi/2,y:1}]:[{x:0,y:0,open:true,color:muted},{x:pi/2,y:1,open:true,color:muted},{x:pi/2,y:0},{x:pi,y:1}]}/>;
+ if(kind==='m2-trig-shift')return <SineShift direction={1} shown={stage>0} animate={!reduce}/>;
  if(kind==='m2-trig-synthesis-range')return <TrigPlot xMin={0} xMax={pi/2} yMin={0} yMax={1.7} yTicks={[{y:1,tex:'1'},{y:Math.SQRT2,tex:m`\sqrt2`}]} xLabel={m`\theta`} description="正弦と余弦の和の指定範囲。元の角θと合成した角uの目盛を上下に対応させる。" ticks={[{x:0,tex:'0'},{x:pi/4,tex:m`\frac\pi4`},{x:pi/2,tex:m`\frac\pi2`}]} curves={[{value:x=>Math.sin(x)+Math.cos(x)}]} points={[{x:0,y:1},{x:pi/4,y:Math.SQRT2},{x:pi/2,y:1}]} secondAxis={{label:'u',values:[m`\frac\pi4`,m`\frac\pi2`,m`\frac{3\pi}4`]}}/>;
  if(kind==='m2-trig-synthesis-equation')return <TrigPlot xMin={0} xMax={2*pi} yMin={-1.7} yMax={1.7} xLabel={m`\theta`} description="正弦と余弦の和が1になる二つの角。右端二πは含まない。下に合成した角uを対応させる。" ticks={[{x:0,tex:'0'},{x:pi/2,tex:m`\frac\pi2`},{x:pi,tex:m`\pi`},{x:3*pi/2,tex:m`\frac{3\pi}2`},{x:2*pi,tex:m`2\pi`}]} curves={[{value:x=>Math.sin(x)+Math.cos(x)}]} level={1} points={[{x:0,y:1},{x:pi/2,y:1},{x:2*pi,y:1,open:true}]} secondAxis={{label:'u',values:[m`\frac\pi4`,m`\frac{3\pi}4`,m`\frac{5\pi}4`,m`\frac{7\pi}4`,m`\frac{9\pi}4`]}}/>;
  return null;

@@ -1,0 +1,82 @@
+// Editorial audit only. These signatures cover a small, explicit grammar.
+// A match may be legitimate (e.g. assessing a *proposed* transformation).
+// Keep the two formulas for inspection. Never remove an exercise or change a
+// learner's record on the basis of these comparisons.
+function gcd(a,b){
+ while(b)[a,b]=[b,a%b];
+ return Math.abs(a);
+}
+const flip={"=":"=","<":">",">":"<","<=":">=",">=":"<="};
+
+// Bring a single-variable polynomial relation to one side, reduce integer
+// coefficients by their gcd and choose a positive leading coefficient.
+// Reject unsupported notation instead of erasing parentheses or denominators.
+export function polynomialRelation(formula){
+ const t=formula.replace(/\^\{([1-4])\}/g,"^$1")
+   .replace(/\\le(?:qq?)?(?![a-z])/g,"<=").replace(/\\ge(?:qq?)?(?![a-z])/g,">=").replace(/\s/g,"");
+ const relation=t.match(/^([+\-\dxyz^]+)(<=|>=|<|>|=)([+\-\dxyz^]+)$/);
+ if(!relation)return;
+ const [,left,operator,right]=relation;
+ const coefficients=[0,0,0,0,0];
+ let variable;
+ for(const [side,sign] of [[left,1],[right,-1]]){
+   if(/[-+]{2}|[-+]$/.test(side))return;
+   for(const term of side.match(/[+-]?[^+-]+/g)){
+     const found=term.match(/^([+-]?)(\d{0,6})(?:([xyz])(?:\^([1-4]))?)?$/);
+     if(!found)return;
+     const [,prefix,integer,letter,power]=found;
+     if(!integer&&!letter)return;
+     if(letter){
+       if(variable&&letter!==variable)return;
+       variable=letter;
+     }
+     coefficients[letter?Number(power??1):0]+=sign*(prefix==="-"?-1:1)*Number(integer||1);
+   }
+ }
+ while(coefficients.length&&!coefficients.at(-1))coefficients.pop();
+ if(coefficients.length<2)return;
+ const direction=coefficients.at(-1)>0?1:-1;
+ const factor=direction*coefficients.reduce(gcd,0);
+ return variable+(direction>0?operator:flip[operator])+":"+coefficients.map(x=>x/factor).join(",");
+}
+
+export function calculationKeys(text){
+ const keys=new Map();
+ for(const [,raw] of text.matchAll(/\$([^$]+)\$/g)){
+  const t=raw.replace(/\s/g,"");
+  if(/^-?\d+(?:\.\d+)?(?:,-?\d+(?:\.\d+)?){2,}$/.test(t)){
+   keys.set("data:"+t.split(",").sort().join(","),raw);
+  }
+  for(const span of raw.split(",")){
+   const relation=polynomialRelation(span),part=span.replace(/\s/g,"");
+   if(relation)keys.set("polynomial:"+relation,raw);
+   // A worked square can expose a solution without repeating the equation.
+   const square=part.match(/^x\^(?:2|\{2\})=(-?\d{1,6})$/);
+   if(square)keys.set("square:"+Number(square[1]),raw);
+   const radical=part.match(/^\\sqrt(?:\{(\d{1,6})\}|(\d))(?==|$)/);
+   if(radical)keys.set("square:"+Number(radical[1]??radical[2]),raw);
+   for(const match of part.matchAll(/(?:^|[=+])\((?:[-+]|\\pm)?(\d{1,3})(i?)\)\^(?:2|\{2\})(?=$|=)/g)){
+    keys.set("square:"+Number(match[1])**2*(match[2]?-1:1),raw);
+   }
+  }
+ }
+ return keys;
+}
+
+// Report only queries actually asking for that decision. A coordinate tuple
+// or a polynomial supplied in a graphing task is not a set of statistics or
+// an equation-solving exercise.
+export function requestedCalculations(prompt){
+ const out=new Map();
+ if(/この変形|誤りを|正しいですか|正しいか|理由だけ/.test(prompt))return out;
+ for(const [key,formula] of calculationKeys(prompt)){
+   if(key.startsWith("data:")){
+    // Frequency by class is an ordered vector. Sorting it changes which values are weighted.
+    if(/階級|度数が順に/.test(prompt))continue;
+    if(/平均|分散|標準偏差|中央値|四分位/.test(prompt))out.set(key,formula);
+   }else if(/解き|の解を|すべての解|の実数解を|の全実数解|の実数解は|を解け|を満たす実数/.test(prompt)){
+    out.set(key,formula);
+   }
+ }
+ return out;
+}

@@ -65,7 +65,8 @@ export function useStepAlignment(
       // line of the lesson introduction. Keep the whole title or start
       // at the task, without scrolling a student's manual reading.
       if (stepChanged || shift > 0) {
-        const intro = document.querySelector(".focused-hero,.review-session .review-leave")?.getBoundingClientRect();
+        const intro = (root.closest("#return-question")?.querySelector(":scope > h2")
+          ?? document.querySelector(".focused-hero,.review-session .review-leave"))?.getBoundingClientRect();
         const headerBottom = top - 8;
         if (intro && intro.top < headerBottom + shift - 2 && intro.bottom > headerBottom + shift) {
           shift = Math.max(shift, Math.min(spaceAbove, intro.bottom - headerBottom));

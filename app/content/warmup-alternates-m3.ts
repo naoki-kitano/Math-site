@@ -1,4 +1,4 @@
-import type { WarmupAlternate } from "./warmup-alternates";
+import type { ReviewAlternate } from "./review-alternates";
 const m = String.raw;
 
 export const warmupAlternatesM3 = {
@@ -797,4 +797,4 @@ export const warmupAlternatesM3 = {
     title: "半径の二乗を使う", reason: m`半径の二乗に $\pi$ を掛けます。半径が $4$ なので $4^2\pi=16\pi$ です。`,
     answer: m`$16\pi$`,
   },
-} satisfies Record<string, WarmupAlternate>;
+} satisfies Record<string, ReviewAlternate>;

@@ -1,0 +1,29 @@
+"use client";
+import {memo,type ReactNode} from "react";
+import {useFigureMotion} from "../lib/use-figure-motion";
+import {Formula} from "./MathText";
+
+// Mathematical labels stay in the same place as the moving layer is redrawn.
+// WebKit needs the coordinates on the foreignObject, outside any transform.
+export const FigureLabel=memo(function FigureLabel({x,y,tex,words,width=44,color}:{
+  x:number;y:number;tex?:string;words?:string;width?:number;color?:string;
+}){
+  return <foreignObject x={x-width/2} y={y-14} width={width} height={28}>
+    <div className="moving-label" style={{color}}>{tex?<Formula tex={tex}/>:words}</div>
+  </foreignObject>;
+});
+
+export function MovingFigure({children,className,...attributes}:{
+ className:string;
+ children:(reduced:boolean)=>ReactNode;
+ "data-integral"?:string;
+ "data-probability"?:string;
+ "data-box-task"?:string;
+}){
+ const {reduced,system,setManual}=useFigureMotion();
+ return <figure {...attributes} className={`moving-figure ${className}`}>
+  {children(reduced)}
+  {!system&&<label className="formula-reduced"><input type="checkbox" checked={reduced}
+    onChange={e=>setManual(e.target.checked)}/>動きを減らす</label>}
+ </figure>;
+}

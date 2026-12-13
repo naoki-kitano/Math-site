@@ -8,10 +8,20 @@ export type RepairPage=
   |{part:"solution";prompt:string;text:string;showPrompt:boolean}
   |{part:"diagram"};
 
-export const repairKey=(text:string)=>text.replace(/\s/g,"").replace(/\\[dt]frac(?![a-zA-Z])/g,"\\frac").replace(/。$/,"");
+// Single-digit TeX arguments may be written with or without braces.
+// Only normalize one token: \frac12 and \frac{12}3 must remain different.
+export const repairKey=(text:string)=>text.replace(/\s/g,"").replace(/\\[dt]frac(?![a-zA-Z])/g,"\\frac")
+ .replace(/\\(frac|sqrt)(\d)/g,"\\$1{$2}").replace(/(\\frac\{[^{}]*\})(\d)/g,"$1{$2}")
+ .replace(/([\^_])([a-zA-Z0-9])/g,"$1{$2}").replace(/。$/,"");
 export const questionStatement=(q:Exercise)=>q.prompt+(q.tex?" $"+q.tex+"$":"");
 export const pendingStatements=(questions:readonly (Exercise|undefined)[])=>new Set(
-  questions.flatMap(q=>q?[repairKey(questionStatement(q))]:[])
+  questions.flatMap(q=>{
+    if(!q)return [];
+    const cases=[repairKey(questionStatement(q))];
+    if(q.sameCalculation)cases.push(repairKey(q.sameCalculation));
+    for(const statement of q.reserveDuringRepair??[])cases.push(repairKey(statement));
+    return cases;
+  })
 );
 
 // Both the worked example and the follow-up can be exercises in the same
@@ -23,7 +33,12 @@ export function repairForStudent(source:Repair,pending:readonly (Exercise|undefi
   const lines=source.text.split("\n");
   const current=lines.findIndex(repeated);
   const omit=!!source.answerExerciseId&&pending.some(q=>q?.id===source.answerExerciseId)||repeated(source.check);
-  const additionalExamples=source.additionalExamples?.filter(e=>!e.text.split("\n").some(repeated));
+  // Some authors put the statement on the disclosure itself and only the
+  // solution in the body. Inspect both forms, including a separately set TeX line.
+  const additionalExamples=source.additionalExamples?.filter(e=>
+    ![e.title,e.text].some(value=>value?.split("\n").some(repeated))
+    &&!(e.tex&&repeated(e.title+" $"+e.tex+"$"))
+  );
   return {
     ...source,additionalExamples,
     ...(current<0?{}:{text:lines.slice(0,current).join("\n").trim(),tex:""}),

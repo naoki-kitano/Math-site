@@ -1,4 +1,4 @@
-import type { WarmupAlternate } from "./warmup-alternates";
+import type { ReviewAlternate } from "./review-alternates";
 const m = String.raw;
 
 export const warmupAlternatesM2 = {
@@ -484,4 +484,4 @@ export const warmupAlternatesM2 = {
     title: "上端の値から下端の値を引く", reason: m`原始関数の一つは $5x$ です。$x=4$ で $20$、$x=2$ で $10$ なので、$[5x]_2^4=20-10=10$ です。`,
     answer: m`$10$`,
   },
-} satisfies Record<string, WarmupAlternate>;
+} satisfies Record<string, ReviewAlternate>;

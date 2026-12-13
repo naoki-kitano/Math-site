@@ -3,7 +3,7 @@ import test from "node:test";
 import katex from "katex";
 import {loadContent} from "../scripts/content-module.mjs";
 
-const {lessons,exercises,exerciseById,questionBank,warmupReviews}=await loadContent("lessons");
+const {lessons,exercises,exerciseById,questionBank,warmupReviews,pairedReviews}=await loadContent("lessons");
 const {warmupRepairs}=await loadContent("warmup-repairs");
 const {warmupRepairFor,foundationsFor,knownReviewOf,sameReviewSkill}=await loadContent("foundation-links");
 const {diagnosticChecksFor,targetPractice}=await loadContent("diagnostic-paths");
@@ -41,8 +41,8 @@ function pagesAreReadable(repair,id){
 
 function reserved(repair,pending){
   const id=pending.map(q=>q.id).join(", ");
-  const blocked=new Set(pending.map(qkey));
-  const prose=[repair.check,repair.answer,repair.text,repair.tex,...repair.additionalExamples?.map(a=>a.text)??[]];
+  const blocked=new Set(pending.flatMap(q=>q.sameCalculation?[qkey(q),repairKey(q.sameCalculation)]:[qkey(q)]));
+  const prose=[repair.check,repair.answer,repair.text,repair.tex,...repair.additionalExamples?.flatMap(a=>[a.title,a.text])??[]];
   for(const line of prose.filter(Boolean).flatMap(t=>t.split("\n")))assert.ok(!blocked.has(repairKey(line)),id);
   assert.ok(!pending.some(q=>q.id===repair.answerExerciseId),id);
   assert.ok(repair.text||repair.tex||repair.check,id);
@@ -56,7 +56,11 @@ test("separate the review question and its answer, without splitting mathematics
     if(c.answerExerciseId)assert.ok(exerciseById[c.answerExerciseId],id);
     pagesAreReadable(c,id);count++;
   }
-  assert.equal(count,2435);
+  assert.equal(count,lessons.reduce((n,l)=>n+l.supplements.length,0),"all supplement IDs are unique per lesson");
+  assert.equal(count,2438);
+  for(const [slug,id] of [["ma-divisors-primes","multiple-factor"],["jr-order-powers","natural-power"],["jr-area-volume","disk-area"]]){
+    assert.ok(cards.get(slug).has(id),slug+"/"+id);
+  }
   const sentence="半径を確かめる。".repeat(17)+"$x=1\\text{。}$ です。";
   const example=repairPages({text:sentence,check:"次は？",answer:"同じです。"},false);
   assert.ok(example.some(p=>p.text?.includes("$x=1\\text{。}$")));
@@ -68,7 +72,11 @@ test("reserve both a pending question and its source before offering another exa
   const review={id:"variant",prompt:"符号を答えなさい。"};
   const source={text:"分母を先に見る。\n数を求めなさい。 $\\dfrac12$\n途中式を読む。",
     tex:"1+1",check:review.prompt,answer:"正",answerExerciseId:review.id,
-    additionalExamples:[{text:questionStatement(original)},{text:"別の例。"}]};
+    additionalExamples:[{text:questionStatement(original)},
+      {title:questionStatement(original),text:"同じ本問の解答。"},
+      {title:original.prompt,text:"元の式の解答。",tex:original.tex},
+      {title:review.prompt,text:"戻り先の解答。"},
+      {text:"別の例。"}]};
   const card=repairForStudent(source,[undefined,copy,review]);
   assert.equal(card.text,"分母を先に見る。");
   assert.equal(card.tex,"");
@@ -76,7 +84,7 @@ test("reserve both a pending question and its source before offering another exa
   reserved(card,[copy,review]);
   pagesAreReadable(card,"chapter copy");
   assert.equal(source.answer,"正");
-  assert.equal(source.additionalExamples.length,2);
+  assert.equal(source.additionalExamples.length,5);
   for(const q of exercises){
     if(warmupRepairFor(q))continue;
     const local=cards.get(q.lesson).get(q.repair);
@@ -101,13 +109,13 @@ test("reserve a pending question on linked review pages, including deeper checks
       for(const k of [...t.requires,...Object.values(t.wrong??{}).flat()])reachable.add(k);
       if(!active.has(id)){
         const src=cards.get(t.lesson).get(t.repair);
-        active.set(id,{src,reserve:new Set([src.check,...src.text.split("\n")].map(repairKey)),
+        active.set(id,{src,reserve:new Set([src.check,...src.text.split("\n"),...src.additionalExamples?.map(a=>a.title)??[]].map(repairKey)),
           other:new Set(targetPractice(t).map(exercisePromptKey))});
       }
       const {src,reserve,other}=active.get(id);
       if(src.answerExerciseId!==q.id&&!reserve.has(pendingKey)&&!other.has(stem))continue;
       const {repair,practice,answerQuestion}=repairForCheck(t,[q]);
-      reserved(repair,[q]);
+      reserved(repair,[q,...practice]);
       assert.ok(!practice.some(a=>exercisePromptKey(a)===stem||a.id===answerQuestion?.id),q.id);
       pagesAreReadable(repair,q.id);
       removed++;
@@ -117,7 +125,7 @@ test("reserve a pending question on linked review pages, including deeper checks
 });
 
 test("every warm-up can be checked on another day without borrowing a later application",()=>{
-  assert.equal(questionBank.length,exercises.length+205);
+  assert.equal(questionBank.length,exercises.length+pairedReviews.size);
   assert.equal(Object.keys(exerciseById).length,questionBank.length);
   assert.equal(warmupReviews.size,205);
   const time=Date.now()-DAY*2;
@@ -136,7 +144,7 @@ test("every warm-up can be checked on another day without borrowing a later appl
       assert.ok(!stateFor(id,[first,{...second,...change}]).retained,id);
     }
     if(!warmupReviews.has(id))continue;
-    assert.equal(alt.warmupOf,id);
+    assert.equal(alt.pairedReviewOf,id);
     assert.equal(warmupRepairFor(alt),card);
     assert.equal(validAttempt({...second,reviewOf:undefined}),false,id);
     assert.equal(validAttempt({...first,reviewOf:alt.id}),false,id);
@@ -189,4 +197,150 @@ test("grouping long records gives the same due dates and ordering as grading one
   assert.ok(due.length>0&&due.length<expected.length);
   assert.deepEqual(reviewRecords(records,"due",now),due);
   assert.equal(JSON.stringify(records),before);
+});
+
+test("a chapter method choice keeps its assigned calculation out of examples and follow-ups",()=>{
+  for(const id of [
+    "m1-quadratics-check-m1-quadratic-formula-choose-quadratic-formula-3-v1",
+    "m1-quadratics-check-m1-quadratic-formula-choose-formula-double-1-v1",
+    "m1-sets-logic-check-m1-proof-contrapositive-choose-compound-contra-1-v1",
+    "m1-sets-logic-check-m1-proof-contradiction-choose-integer-extreme-1-v1",
+  ]){
+    const q=exerciseById[id],source=cards.get(q.lesson).get(q.repair);
+    assert.ok(q.sameCalculation&&q.prompt!==q.sameCalculation,id);
+    assert.ok([source.text,...(source.additionalExamples??[]).map(a=>a.title+"\n"+a.text)]
+      .some(text=>text.includes(q.sameCalculation)),id);
+    const view=repairForStudent(source,[q]);
+    reserved(view,[q]);
+    assert.ok(!JSON.stringify(view).includes(JSON.stringify(q.sameCalculation).slice(1,-1)),id);
+    assert.ok(view.text&&view.check,id);
+  }
+  const newTask=exerciseById["m1-sets-logic-check-m1-proof-contrapositive-choose-parity-contra-1-v1"];
+  assert.equal(newTask.sameCalculation,undefined);
+});
+
+test("reserve the same lengths or selection in the prerequisite, including the chapter copy",()=>{
+  const cases=[
+    ["distance","m1-right-triangle-pythagoras-1-v1","$3,4$"],
+    ["distance","m1-right-triangle-pythagoras-3-v1","$6,8$"],
+    ["distance","m1-right-triangle-pythagoras-5-v1","$9,12$"],
+    ["distance","m1-trigonometry-check-m1-right-triangle-pythagoras-1-v1","$3,4$"],
+    ["combination","ma-order-or-selection-choose-method-1-v1","$5$ 冊から、持っていく $3$"],
+    ["combination","ma-order-or-selection-choose-method-2-v1","$6$ 冊から、持っていく $4$"],
+    ["combination","ma-order-or-selection-choose-method-3-v1","$4$ 冊から、持っていく $2$"]
+  ];
+  for(const [probe,id,condition] of cases){
+    const q=exerciseById[id],t=prerequisiteById.get(probe);
+    assert.ok(q.sameCalculation.includes(condition),id);
+    assert.ok(diagnosticChecksFor(q).some(p=>p.id===probe),id);
+    const {repair,practice}=repairForCheck(t,[q]);
+    reserved(repair,[q,...practice]);
+    assert.ok(practice.length>0,id);
+    assert.ok(!practice.some(a=>a.prompt.includes(condition)),id);
+    const display=JSON.stringify(repair);
+    assert.ok(!display.includes(condition),id);
+    assert.ok(repair.check||repair.text.includes("。"),id);
+  }
+  // A separate example must still teach the operation when two questions are due.
+  const pending=cases.slice(0,3).map(([,id])=>exerciseById[id]);
+  const {repair,practice}=repairForCheck(prerequisiteById.get("distance"),pending);
+  reserved(repair,[...pending,...practice]);
+  assert.ok(repair.check.includes("$12,16$"));
+  assert.ok(practice.some(q=>q.prompt.includes("$15,20$")));
+});
+
+test("repair keys respect TeX grouping and never change a denominator",()=>{
+  const tex=String.raw;
+  assert.equal(repairKey(tex`$\dfrac12-\sqrt9$。`),repairKey(tex`$\frac{1}{2} - \sqrt{9}$`));
+  assert.equal(repairKey(tex`$a_n^{2}=\tfrac{12}3$`),repairKey(tex`$a_{n}^2=\frac{12}{3}$`));
+  assert.notEqual(repairKey(tex`$\frac12$`),repairKey(tex`$\frac{12}3$`));
+  assert.notEqual(repairKey(tex`$\frac{1}{f(x)}$`),repairKey(tex`$\frac{1}{f}(x)$`));
+  assert.notEqual(repairKey(tex`$\sqrt{16}$`),repairKey(tex`$\sqrt1 6$`));
+  assert.notEqual(repairKey(tex`$a_{12}$`),repairKey(tex`$a_12$`));
+});
+
+test("review comparisons preserve signs, powers, repeated data and the decision being tested",async()=>{
+  const {polynomialRelation:poly,calculationKeys,requestedCalculations}=await import("../scripts/review-overlap.mjs");
+  assert.equal(poly("2x^2-4x+6=0"),poly("-x^{2}+2x=3"));
+  assert.equal(poly("1-2x<3"),poly("x>-1"));
+  assert.equal(poly(String.raw`2x\leqq4`),poly("x<=2"));
+  assert.equal(poly(String.raw`4 \le x`),poly("x>=4"));
+  assert.notEqual(poly("1-2x<3"),poly("x<-1"));
+  assert.notEqual(poly("x^2=4"),poly("x^2=-4"));
+  assert.notEqual(poly("x^2=4"),poly("x=2"));
+  for(const unsupported of ["x^5=1","x^12=1","xy=1","x+y=0","1/x=2","x(x+1)=2","-x+=2","x^2=2=3"])
+    assert.equal(poly(unsupported),undefined,unsupported);
+  const overlap=(prompt,help)=>[...requestedCalculations(prompt).keys()].some(k=>calculationKeys(help).has(k));
+  assert.ok(overlap("$3,2,2,5$ の平均は？","データは $5,2,3,2$ です。"));
+  assert.ok(!overlap("$3,2,2,5$ の平均は？","データは $5,2,3,3$ です。"));
+  assert.ok(!overlap("$3,2,5$ の中央値は？","データは $5,2,2,3$ です。"));
+  assert.ok(!overlap("各階級の度数が順に $3,2,5$。階級値で平均を求めなさい。","$5,2,3$"));
+  assert.ok(overlap("$x^2=4$ を解きなさい。",String.raw`$\sqrt4$ の値を求めなさい。`));
+  assert.ok(overlap("$x^2=16$ を解きなさい。",String.raw`$\sqrt{16}=4$`));
+  assert.ok(!overlap("$x^2=16$ を解きなさい。",String.raw`$\sqrt{1}6$`));
+  assert.ok(!overlap("$3,2,5$ の順に並べます。","$5,2,3$"));
+  assert.ok(!overlap("$2x+6=18$ を $2$ で割って $x+6=9$。この変形は正しいですか。","$2x=12$"));
+  assert.ok(overlap("$x^2=-4$ の解をすべて選びなさい。","$(2i)^2=4i^2=-4$"));
+  assert.ok(!overlap("$x^2=4$ の解をすべて選びなさい。","$(2i)^2=4i^2=-4$"));
+  const original=exerciseById["chapter-two-check-1-v1"],paired=reviewAlternateFor(original.id);
+  const repair=warmupRepairFor(paired,original);
+  const beforeRetry=[repair.text,repair.check,repair.answer].join("\n");
+  for(const q of [original,paired]){
+    assert.ok(requestedCalculations(questionStatement(q)).size>0);
+    assert.ok(!overlap(questionStatement(q),beforeRetry),q.id);
+  }
+});
+
+test("the first hint leaves the conclusion to the student and the working explains it independently",()=>{
+  const rules=[
+   ["chapter-one-check-0-v1",/分母をそろえ/,/分母/],
+   ["m3-composition-12-v1",/二乗し|正弦を取/,/二乗.*正弦/],
+   ["m3-e-and-natural-log-8-v1",/e\^\{?2/,/e\^\{?2/],
+   ["m3-telescoping-series-3-v1",/\\(?:d)?frac1k-/,/k\+2/],
+   ["m3-integral-function-ready-2-v1",/定積分は \$0\$/, /区間の幅が \$0\$/],
+   ["m3-definite-meaning-guided-1-v1",/3x\+C/,/3x\+C/],
+   ["m3-moving-endpoints-guided-1-v1",/e\^\{2x\}/,/連鎖律/],
+   ["m3-mean-value-theorem-practice-5-v1",/存在しない/,/微分できません.*f'\(0\)=0/],
+   ["m3-radical-functions-12-v1",/ありません|含まれません/,/平方根.*二つ/],
+  ];
+  for(const [id,leak,why]of rules){
+    const q=exerciseById[id];
+    assert.doesNotMatch(q.hints[0],leak,id);
+    assert.match(q.steps.map(s=>s.text).join(" "),why,id);
+  }
+  const inference=exercises.filter(q=>q.lesson==="mb-inference-meaning"&&q.id.includes("-new-"));
+  assert.equal(inference.length,30);
+  assert.equal(new Set(inference.map(q=>q.hints[0])).size,inference.length);
+  for(const q of inference){
+    assert.ok(q.hints[0].length>0&&!q.answer.includes(q.hints[0]),q.id);
+    assert.notEqual(cards.get(q.lesson).get(q.repair).text.split("\n")[0],q.hints[0],q.id);
+  }
+  for(const q of questionBank){
+    assert.doesNotMatch(q.prompt,/に公式を使えますか/,q.id);
+    for(const text of [q.answer,...q.hints,...q.steps.map(s=>s.text)]){
+      assert.doesNotMatch(text,/平方根は非負なので|平方根の値ではありません|定数項はゼロです/,q.id);
+    }
+  }
+});
+
+test("keep the numerical roots for the retry, including chapter copies, without merging skills",async()=>{
+  const {calculationKeys,requestedCalculations}=await import("../scripts/review-overlap.mjs");
+  const squares=exercises.filter(q=>q.id.includes("jr-quadratic-equation-")&&q.reserveDuringRepair);
+  assert.ok(squares.some(q=>q.lesson==="jr-equations-check")&&squares.some(q=>q.lesson==="jr-quadratic-equation"));
+  for(const pending of squares){
+    const targets=requestedCalculations(questionStatement(pending));
+    assert.ok(targets.size);
+    for(const checkId of ["root","power"]){
+      const check=prerequisiteById.get(checkId);
+      const {repair,practice}=repairForCheck(check,[pending]);
+      assert.ok(practice.length&&repair.check&&repair.answer,pending.id);
+      for(const q of practice){
+        assert.ok(!sameReviewSkill(q,pending),q.id);
+        assert.equal(q.lesson,check.lesson);
+      }
+      const text=[repair.text,repair.check,repair.answer,...(repair.additionalExamples??[]).map(x=>x.title+" "+x.text),
+        ...practice.map(questionStatement)].join("\n");
+      for(const key of targets.keys())assert.ok(!calculationKeys(text).has(key),pending.id+" "+checkId+" "+key);
+    }
+  }
 });

@@ -1,0 +1,157 @@
+// Measure the painted KaTeX glyphs, not just SVG text or centre coordinates.
+// Use the real return path, including the chapter copies. A projection is
+// allowed to cross an edge; a name printed on top of that edge is not.
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {mkdir,writeFile} from "node:fs/promises";
+import {loadContent} from "./content-module.mjs";
+
+const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
+const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
+const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
+const dir=env.MATHCANVAS_SCREENSHOTS??"outputs/boxes-"+engine+"-"+width;
+const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
+const {questionBank}=await loadContent("lessons");
+const {movesBox}=await loadContent("../lib/box-geometry");
+const all=questionBank.filter(q=>q.steps[0]?.box);
+const selected=all.filter(q=>!env.MATHCANVAS_BOX_FILTER||new RegExp(env.MATHCANVAS_BOX_FILTER).test(q.id));
+assert.ok(selected.length);
+const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
+const context=await browser.newContext({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
+ viewport:{width,height},deviceScaleFactor:1,reducedMotion:"no-preference",locale:"ja-JP"});
+const page=await context.newPage();
+page.setDefaultTimeout(10000);
+const failures=[],rows=[],sampled=new Set(),pictures=new Set();
+const motion=env.MATHCANVAS_BOX_MOTION!=="0";
+const log=event=>{failures.push(event);console.error(JSON.stringify(event));};
+page.on("pageerror",e=>log({error:String(e)}));
+await mkdir(dir,{recursive:true});
+
+async function sample(el,follow){
+ const rect=e=>e.getBoundingClientRect(),svg=el.querySelector("svg");
+ const matrix=svg.getScreenCTM();
+ const pt=(x,y)=>new DOMPoint(x,y).matrixTransform(matrix);
+ const visible=e=>{
+  for(let n=e;n&&n!==el;n=n.parentElement)if(+getComputedStyle(n).opacity<.18)return false;
+  return true;
+ };
+ const B=rect(svg),error=new Map();
+ const warn=(description,detail)=>{
+  if(!error.has(description))error.set(description,{description,...detail});
+ };
+ // Check the line segment against a box near the visible ink. Normal KaTeX
+ // struts include ascender/descender space above and below single capitals.
+ function crossing(a,b,r){
+  let lo=0,hi=1;
+  for(const [key,min,max] of [["x",r.left+.6,r.right-.6],["y",r.top+r.height*.2,r.bottom-r.height*.13]]){
+    if(min>max)return false;
+    const d=b[key]-a[key];
+    if(!d){if(a[key]<min||a[key]>max)return false;continue;}
+    const f=(min-a[key])/d,g=(max-a[key])/d;
+    lo=Math.max(lo,Math.min(f,g));
+    hi=Math.min(hi,Math.max(f,g));
+  }
+  return lo<=hi;
+ }
+ let frames=0,first=null,last=null,previous=-1,start=performance.now();
+ do{
+  const t=Number(svg.dataset.time);
+  first??=t;last=t;
+  if(previous!==t){
+   previous=t;frames++;
+   // MathCanvas uses the MathML output in browsers supporting math-style.
+   const labels=[...svg.querySelectorAll("foreignObject [data-tex]")].filter(visible).map(n=>{
+    const html=n.querySelector(".katex-html .base");
+    const glyph=html&&rect(html).width?html:n.querySelector(".katex-mathml semantics > :first-child");
+    return {name:n.dataset.tex,r:rect(glyph)};
+   });
+   if(!labels.length)warn("missing labels",{t});
+   const lines=[...svg.querySelectorAll("line,polyline")].filter(visible).flatMap(n=>{
+    const points=n.points?[...n.points].map(p=>pt(p.x,p.y)):
+     [pt(n.x1.baseVal.value,n.y1.baseVal.value),pt(n.x2.baseVal.value,n.y2.baseVal.value)];
+    return points.slice(1).map((b,i)=>[points[i],b,n.dataset.edge||n.tagName]);
+   });
+   for(const [i,{name,r}] of labels.entries()){
+    if(r.width<1||r.left<B.left-1||r.right>B.right+1||r.top<B.top-1||r.bottom>B.bottom+1)
+     warn(name+" outside",{t});
+    for(const other of labels.slice(0,i)){
+     const p=other.r;
+     if(Math.min(r.right,p.right)-Math.max(r.left,p.left)>1&&Math.min(r.bottom,p.bottom)-Math.max(r.top,p.top)>1)
+      warn(name+" on "+other.name,{t});
+    }
+    for(const [a,b,key] of lines){
+     if(crossing(a,b,r))warn(name+" on "+key,{t,edge:[a.x,a.y,b.x,b.y].map(Math.round)});
+    }
+   }
+  }
+  if(!follow||t===1)break;
+  if(performance.now()-start>8500){warn("incomplete",{t});break;}
+  await new Promise(requestAnimationFrame);
+ }while(true);
+ const current=document.querySelector("#return-question .step-next");
+ const c=rect(current),bottom=rect(current.parentElement).top,above=rect(document.querySelector(".topbar")).bottom;
+ const shown=current.contains(document.elementFromPoint(c.left+c.width/2,c.top+c.height/2));
+ if(!shown||c.bottom>innerHeight+1||B.top<above-1||B.bottom>bottom+1)warn("frame or control",{top:B.top-above,bottom:bottom-B.bottom,shown});
+ if(document.querySelector(".math-error,.katex-error")||document.documentElement.scrollWidth>innerWidth+1)warn("math or width",{});
+ return {frames,first,last,control:[c.left,c.top],failures:[...error.values()]};
+}
+const root=page.locator("#return-question"),next=root.locator(".step-next:visible");
+async function sync(){
+ await page.evaluate(async()=>{await document.fonts.ready;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))});
+}
+async function run(q){
+ const task=q.steps[0].box;
+ const key=task.kind==="section"?task.kind+"-"+task.parallel:JSON.stringify(task);
+ const play=motion&&movesBox(task)&&!sampled.has(key);
+ const file=q.id.replace(/^ma-space-construction-check-ma-/,"chapter-");
+ await page.emulateMedia({reducedMotion:play?"no-preference":"reduce"});
+ await page.goto(base+"/learn/"+q.lesson+(env.MATHCANVAS_STATIC==="1"?".html":"")+"?exercise="+q.id+"#return-question",{waitUntil:"domcontentloaded"});
+ await next.waitFor();
+ await page.waitForFunction(()=>{
+  const el=document.querySelector("#return-question .step-next");
+  return el&&Object.keys(el).some(k=>k.startsWith("__reactProps$"));
+ });
+ const result={id:q.id,task,play};
+ const givens=root.locator(".box-givens:visible");
+ await givens.waitFor();
+ await sync();
+ assert.equal(await givens.locator("[data-section],[data-angle],[data-edge='travelling']").count(),0,q.id);
+ result.question=await givens.evaluate(sample,false);
+ const keep=!pictures.has(task.kind)||!!env.MATHCANVAS_BOX_FILTER;
+ if(keep)await page.screenshot({path:dir+"/"+file+"-q.png"});
+ const picture=root.locator(".feedback .box-picture:visible");
+ for(let i=0;i<4&&!await picture.count();i++)await next.click();
+ await picture.waitFor();await sync();
+ result.solution=await picture.evaluate(sample,play);
+ if(result.solution.control.some((n,i)=>Math.abs(n-result.question.control[i])>1))log({id:q.id,button:"moved"});
+ if(play){
+  if(result.solution.frames<6||result.solution.first>.4||result.solution.last!==1)
+   log({id:q.id,playback:result.solution});
+  sampled.add(key);
+  await picture.locator("input").check();await sync();
+  result.reduced=await picture.evaluate(sample,false);
+  if(result.reduced.first!==.46)log({id:q.id,reduced:"no complete section or projection"});
+ }
+ if(!play&&movesBox(task)){
+  if(await picture.locator("input").count()||result.solution.first!==.46)log({id:q.id,system:"no reduced state"});
+ }
+ for(const stage of ["question","solution","reduced"]){
+  const errors=result[stage]?.failures;
+  if(errors?.length)log({id:q.id,stage,errors});
+ }
+ if(keep||result.solution.failures.length||result.question.failures.length)
+  await page.screenshot({path:dir+"/"+file+"-a.png"});
+ pictures.add(task.kind);rows.push(result);
+}
+try{
+ for(const q of selected){
+  await run(q);
+  if(rows.length%20===0)console.log("checked",rows.length,"/",selected.length);
+ }
+}finally{
+ await browser.close();
+ const totals={engine,width,height,items:rows.length,played:sampled.size,frames:rows.reduce((n,r)=>n+r.solution.frames,0),failures:failures.length};
+ await writeFile(dir+"/box-check.json",JSON.stringify({totals,rows,failures},null,1));
+ console.log(totals);
+}
+assert.equal(failures.length,0);

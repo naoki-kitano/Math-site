@@ -1,18 +1,18 @@
 "use client";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { useStepAlignment } from "../lib/use-step-alignment";
-import JuniorQuestionDiagram from "./JuniorQuestionDiagram";
+import {movesBox} from "../lib/box-geometry";
 import ReviewGuide from "./ReviewGuide";
 import Link from "./SiteLink";
 import { type Exercise } from "../content/lessons";
 import { MathText, Formula } from "./MathText";
 import ExampleSteps from "./ExampleSteps";
-import {answerGraph} from "./ExerciseAnswerDiagram";
+import {answerGraph,answerVisualAfter,QuestionDiagram} from "./ExerciseAnswerDiagram";
 import Math1LogicAnswerDiagram from "./Math1LogicAnswerDiagram";
 import LearningStepControls from "./LearningStepControls";
 export {Steps} from "./StepList";
 import { useProgress } from "./Progress";
-import { matchesNumber, historyFor, type Outcome } from "../lib/progress";
+import { matchesNumber, historyFor, makeAttempt, type Outcome } from "../lib/progress";
 
 export type QueueItem={exercise:Exercise;reviewOf?:string;afterHelp?:boolean};
 export function Practice({items,label,resume=false,active=true,onComplete,onExtra,onStop,onBack,onProgressChange}:{items:QueueItem[];label:string;resume?:boolean;active?:boolean;onComplete?:()=>void;onExtra?:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
@@ -38,6 +38,7 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
   const [revealed,setRevealed]=useState(false),[paperDone,setPaperDone]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false),[usedHelp,setUsedHelp]=useState(item.afterHelp??false);
   const [outcome,setOutcome]=useState<Outcome|null>(null),[invalid,setInvalid]=useState("");
+  const box=q.steps[0]?.box;
   const graph=revealed?answerGraph(q):null;
   const hasAnswer=q.kind==="choice"?choice!==null:q.kind==="number"?input.trim().length>0:true;
   const heading=useRef<HTMLHeadingElement>(null),recorded=useRef(false),previewed=useRef(false);
@@ -57,12 +58,12 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
     if(recorded.current)return;
     recorded.current=true;
     setOutcome(result);
-    add({id:sessionId(),exerciseId:q.id,at:Date.now(),outcome:result,method:q.kind==="paper"?"self":"auto",...(item.reviewOf?{reviewOf:item.reviewOf}:{})});
+    add(makeAttempt(q,result,{id:sessionId(),reviewOf:item.reviewOf}));
   };
   const preview=()=>{
     if(previewed.current||recorded.current)return;
     previewed.current=true;
-    add({id:sessionId(),exerciseId:q.id,at:Date.now(),outcome:"seen",method:q.kind==="paper"?"self":"auto",...(item.reviewOf?{reviewOf:item.reviewOf}:{})});
+    add(makeAttempt(q,"seen",{id:sessionId(),reviewOf:item.reviewOf}));
   };
   const revealAnswer=()=>{setInvalid("");setRevealed(true);record("seen");};
   const check=()=>{
@@ -92,7 +93,7 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
   return <article ref={panel} className="question" aria-label={label} data-question-id={q.id}>
     <div className="question-body" hidden={helpOpen} data-step-content={revealed?undefined:""}>
     <h3 tabIndex={-1} ref={heading}><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display/>}</h3>
-    <JuniorQuestionDiagram exercise={q}/>
+    <QuestionDiagram exercise={q} revealed={revealed}/>
     {q.kind==="choice"&&<div className="options" role="group" aria-label="答えを選ぶ">{q.options!.map((o,i)=><button key={i} className={"option"+(choice===i?" chosen":"")} aria-pressed={choice===i} disabled={revealed} onClick={()=>{setChoice(choice===i?null:i);setInvalid("");}}><MathText text={o}/></button>)}</div>}
     {q.kind==="number"&&<form onSubmit={e=>{e.preventDefault();if(!revealed)check();}}><label className="input-label" htmlFor={inputId}>答え</label><input autoComplete="off" className="numeric" id={inputId} value={input} disabled={revealed} onChange={e=>{setInput(e.target.value);setInvalid("");}} aria-describedby={invalid?invalidId:undefined}/></form>}
     {invalid&&<p id={invalidId} className="error-text" role="alert">{invalid}</p>}
@@ -102,12 +103,12 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
       {helpButton}
     </div></>}
     {hint>0&&<div className="hint" role="status" aria-label="ヒント">{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
-    {revealed&&<div className="feedback" aria-live="polite">
-      <h4>{outcome==="retry"?"途中式を確かめよう":outcome==="independent"?"自力でできました":outcome==="assisted"?"説明を使ってできました":"解答"}</h4>
+    {revealed&&<div className="feedback" role="region" aria-label="解説" aria-live="polite">
+      {outcome&&outcome!=="seen"&&<h4>{outcome==="retry"?"途中式を確かめよう":outcome==="independent"?"自力でできました":"説明を使ってできました"}</h4>}
       <Math1LogicAnswerDiagram exercise={q}/>
       <ExampleSteps steps={q.steps}
         conclusion={!answerInSteps&&<p className="answer-result"><MathText text={q.answer}/></p>}
-        visualSteps={graph?[graph]:[]} pairWithStep
+        visualSteps={graph?[graph]:[]} visualAfter={answerVisualAfter(q)} pairWithStep={box&&!movesBox(box)?"always":true}
         onContinue={outcome?next:undefined} onBack={onBack} onProgressChange={onProgressChange}
         completionAction={q.kind==="paper"&&paperDone&&!outcome?{label:hint||usedHelp?"説明で解けた":"自力で解けた",onClick:()=>record(hint||usedHelp?"assisted":"independent"),secondaryLabel:"もう一度解く",onSecondary:()=>record("retry")}:undefined}/>
     </div>}

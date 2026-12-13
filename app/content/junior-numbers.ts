@@ -1,3 +1,4 @@
+import {signedPowerPrompt} from "./junior-squares";
 import {J,S,m,q,f,ns,finish,explained} from "./junior-authoring";
 const chapter="数と計算の基礎",sec=["正負と計算","分数・比・整数"];
 const signed=(n:number,sub=false)=>q(m`$${n}${sub?"-":"+"}(-5)$ を計算しなさい。`,m`$${sub?n+5:n-5}$。`,sub?"負の数を引くと、その反対の数を足します。":m`数直線の $${n}$ の位置から、左へ $5$ 進みます。`,sub?m`$${n}-(-5)=${n}+5=${n+5}$。`:m`$${n}+(-5)=${n}-5=${n-5}$。`);
@@ -13,7 +14,7 @@ function signedProduct(a:number,b:number,divide=false){
 }
 const products=[[3,-2],[-1,3],[-2,3],[-4,-3],[5,-3],[6,4],[-7,-3],[8,-2]].map(([a,b])=>signedProduct(a,b));
 const quotients=[[-9,-3],[-3,-3],[-6,3],[-12,-3],[15,-3],[24,4],[21,-3],[-32,-4]].map(([a,b])=>signedProduct(a,b,true));
-const order=(n:number,square=false)=>q(square?m`$(-${n})^2$ と $-${n}^2$ をそれぞれ計算しなさい。`:m`$2+3\times${n}$ を計算しなさい。`,square?m`順に $${n*n}$、$-${n*n}$。`:m`$${2+3*n}$。`,square?"指数がどのまとまりにかかるかを読みます。":"掛け算を足し算より先に計算します。",square?m`$(-${n})^2=(-${n})(-${n})=${n*n}$。一方 $-${n}^2=-(${n}\times${n})=-${n*n}$。`:m`$3\times${n}=${3*n}$ を先に計算し、$2+${3*n}=${2+3*n}$。`);
+const order=(n:number,square=false)=>q(square?signedPowerPrompt(n):m`$2+3\times${n}$ を計算しなさい。`,square?m`順に $${n*n}$、$-${n*n}$。`:m`$${2+3*n}$。`,square?"指数がどのまとまりにかかるかを読みます。":"掛け算を足し算より先に計算します。",square?m`$(-${n})^2=(-${n})(-${n})=${n*n}$。一方 $-${n}^2=-(${n}\times${n})=-${n*n}$。`:m`$3\times${n}=${3*n}$ を先に計算し、$2+${3*n}=${2+3*n}$。`);
 const fraction=(n:number,divide=false)=>{
  const numerator=divide?5*n:2*n+3,raw=m`\frac{${numerator}}{6}`,reduced=f(numerator,6);
  const result=raw===reduced?raw:m`${raw}=${reduced}`;

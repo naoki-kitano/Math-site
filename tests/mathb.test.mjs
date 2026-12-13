@@ -90,11 +90,20 @@ test('math B numeric answers checked by direct enumeration, moments and recurren
    case'binomial':v=0;for(let mask=0;mask<2**a[0];mask++)if(mask.toString(2).replaceAll('0','').length===a[1])v+=1/2**a[0];break;
    case'binomial-tail':v=1-1/2**a[0];break;
    case'binomial-moments':{const [n,p]=a;const mean=n*p;v=sum(n,k=>(k-mean)**2*choose(n,k)*p**k*(1-p)**(n-k),0);break;}
-   case'uniform':v=(a[2]-a[1])/a[0];break;case'continuous-point':v=0;break;
+   case'uniform':case'continuous-point':
+    assert.ok(0<=a[1]&&a[1]<a[2]&&a[2]<=a[0]);
+    v=(a[2]-a[1])/a[0];break;
    case'normal-middle':case'normal-tail':{const z=a[2],h=z/10000,area=sum(10000,j=>Math.exp(-(((j-.5)*h)**2)/2)/Math.sqrt(2*Math.PI))*h;v=kind==='normal-middle'?2*area:.5-area;assert.ok(Math.abs(value-v)<.00011,kind);continue;}
    case'normal-between':{const h=(a[2]-a[1])/10000;v=sum(10000,j=>Math.exp(-((a[1]+(j-.5)*h)**2)/2)/Math.sqrt(2*Math.PI))*h;assert.ok(Math.abs(value-v)<.00011);continue;}
    case'sample-var':v=a[1]/a[0];break;case'sample-sd':v=Math.sqrt(a[1]/a[0]);break;
-   case'normal-approx':v=.1587;break;
+   case'normal-approx':{
+    const [trials,edge]=a;
+    assert.ok(Number.isInteger(edge)&&edge>0&&edge<trials);
+    // Integrate the normal upper tail from the actual (uncorrected) count.
+    const z=(edge-trials/2)/Math.sqrt(trials/4), h=(9-z)/20000;
+    v=sum(20000,j=>Math.exp(-((z+(j-.5)*h)**2)/2)/Math.sqrt(2*Math.PI))*h;
+    assert.ok(Math.abs(value-v)<.000051);continue;
+   }
    case'adjusted-boundary':{
     const [trials,bound,below]=a;
     const adjacent=bound+(below?1:-1),mid=(adjacent+bound)/2;
@@ -120,6 +129,25 @@ test('math B numeric answers checked by direct enumeration, moments and recurren
    default:assert.fail('unchecked '+kind);
   }
   assert.ok(Math.abs(v-value)<1e-8*Math.max(1,Math.abs(value)),kind+' '+a+' '+value+' != '+v);
+ }
+});
+test('statistics practice varies the decision after standardization and distinguishes an interval from a point',()=>{
+ for(const [name,family,want] of [
+  ['normal-distribution','middle',7],['normal-distribution','tail',7],
+  ['normal-distribution','between',5],['binomial-normal','probability',5],
+  ['random-transform','spread',4],['continuous-distribution','point',4],
+ ]){
+  const tasks=exercises.filter(q=>q.lesson==='mb-'+name&&q.family===family);
+  assert.ok(new Set(tasks.map(q=>q.answer)).size>=want,name);
+  if(family==='point')for(const q of tasks){
+   assert.ok(q.prompt.includes('P(X=')&&q.prompt.includes('\\le X\\le'),q.id);
+   assert.match(q.answer,/、\$0\$/);
+   assert.ok(q.steps.some(s=>s.text.includes('幅')&&s.text.includes(')=0')),q.id);
+  }
+  if(family==='probability'){
+   const work=tasks.map(q=>q.steps.map(s=>s.text).join(''));
+   assert.ok(work.some(t=>t.includes('+0.5'))&&work.some(t=>t.includes('0.5-')));
+  }
  }
 });
 test('inference conditions, two-sided and one-sided decisions and return links are retained',()=>{

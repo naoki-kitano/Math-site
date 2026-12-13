@@ -16,17 +16,20 @@ function add(b:Bank,family:string,title:string,why:string,items:Worked[]){
  repair(b,family,title,why,items.slice(0,2));
  items.forEach(([prompt,answer,hint,working],i)=>b.exercises.push({id:`${b.lesson.slug}-${family}-new-${i+1}-v1`,lesson:b.lesson.slug,family,repair:family,kind:"paper",stage:i<Math.ceil(items.length/2)?"practice":"review",prompt,answer,hints:[hint],steps:[{title:"考え方",text:working}]}));
 }
-function split(b:Bank,keys:string[],family:string,title:string,why:string){
+function split(b:Bank,keys:string[],family:string,title:string,why:string,examples?:Worked[]){
  const selected=keys.map(k=>find(b,k));selected.forEach(e=>{e.family=e.repair=family;});
- repair(b,family,title,why,selected.map(worked));
+ repair(b,family,title,why,examples??selected.map(worked));
 }
 export function applyLogicRefinements(){
 // Supplements include every operation actually assigned to the family.
 repair(truth,"true-reason","仮定から結論へ進む理由","代入・範囲の比較・整数の表現など、仮定に合う理由を使います。",[worked(find(truth,"true-reason-1")),worked(find(truth,"true-reason-2")),worked(find(truth,"true-reason-5"))]);
-repair(negation,"compound","かつ・またはを否定する","「両方が成立する」の否定は、「少なくとも一方が成立しない」です。「少なくとも一方が成立する」の否定は、「両方とも成立しない」です。",[worked(find(negation,"compound-2")),worked(find(negation,"compound-3"))]);
+repair(negation,"compound","かつ・またはを否定する","「両方が成立する」の否定は、「少なくとも一方が成立しない」です。「少なくとも一方が成立する」の否定は、「両方とも成立しない」です。",[worked(find(negation,"compound-2")),w(m`実数 $x,y$ について「$x<1$ または $y>4$」の否定は？`,m`「$x\ge1$ かつ $y\le4$」です。`,"",m`二つの不等式がどちらも成り立たない場合を考えます。`)]);
 repair(negation,"quantifier","すべて・あるを否定する","数の範囲を変えず、全体と存在の言葉、および条件の両方を否定します。",[worked(find(negation,"quantifier-1")),worked(find(negation,"quantifier-2"))]);
 repair(direct,"consecutive","連続する整数・奇数を表す","連続する整数の間隔は一、連続する奇数の間隔は二です。指定された数の種類を先に確かめます。",[worked(find(direct,"consecutive-1")),worked(find(direct,"consecutive-3")),worked(find(direct,"consecutive-5"))]);
-split(contraProof,["compound-contra-2","compound-contra-5"],"nonzero-contra","両方が0でないという結論の対偶",m`「$a\ne0$ かつ $b\ne0$」の否定は「$a=0$ または $b=0$」。いずれの場合も積がゼロになることを使います。`);
+split(contraProof,["compound-contra-2","compound-contra-5"],"nonzero-contra","「かつ」を含む結論の対偶",m`対偶では結論の否定から始めます。「両方とも成り立つ」を否定すると「少なくとも一方が成り立たない」です。`,[
+ w(m`「$x\ne1$ かつ $y\ne2$」の否定は？`,m`「$x=1$ または $y=2$」です。`,"",""),
+ w(m`実数 $x,y$ について「$x^2+y^2=0$ なら $x=0$ かつ $y=0$」の対偶は？`,m`「$x\ne0$ または $y\ne0$ なら $x^2+y^2\ne0$」です。`,"",m`結論の否定を仮定に、仮定の否定を結論にします。`),
+]);
 repair(contraProof,"compound-contra","またはの結論を否定して証明する","結論を否定すると、二つの条件が同時に成立する仮定になります。指定された和をその仮定のもとで調べます。",[worked(find(contraProof,"compound-contra-3")),worked(find(contraProof,"compound-contra-6"))]);
 
 // Distinct domains and operations must remain distinct during repair/review.

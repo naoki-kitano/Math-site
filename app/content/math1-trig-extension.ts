@@ -23,7 +23,13 @@ export const trigCoordinates=topic("m1-trig-coordinates","座標で広げる三�
  {id:"endpoint-ratios",title:"軸上の点で定義を確かめる",why:"三角形がつぶれる角でも、円の点の座標で正弦と余弦は定まります。",sample:boundaryRatio(90,0),items:[boundaryRatio(0,0),quarterTurn,boundaryRatio(180,1),boundaryRatio(90,2),boundaryRatio(90,1),boundaryRatio(180,0),boundaryRatio(0,1),boundaryRatio(180,2),boundaryRatio(0,2)]},
 ],[ratioPrep,lengthPrep]);
 repairCases(trigCoordinates,"coordinate-ratios",["1"]);
-repairCases(trigCoordinates,"endpoint-ratios",["1","2","3","5","9"]);
+// An angle and its coordinates are asked in both directions. Use a different
+// point here so the student still has to locate the point on the axes.
+Object.assign(trigCoordinates.lesson.supplements.find(s=>s.id==="endpoint-ratios")!,{
+ text:m`単位円で角 $\theta$ に対応する点を $(x,y)$ とすると、$\sin\theta=y$、$\cos\theta=x$ です。軸上の点では、どちらの座標が $0$ になるかを見ます。`,
+ check:m`単位円で角 $\alpha$ に対応する点が $\left(-\frac35,\frac45\right)$ です。$\sin\alpha$ と $\cos\alpha$ は？`,
+ answer:m`縦座標から $\sin\alpha=\frac45$、横座標から $\cos\alpha=-\frac35$ です。`,
+});
 function recoverCos(o:number,a:number,h:number,obtuse:boolean):Worked{
  const c=obtuse?-a:a;
  return w(m`$\sin\theta=${fraction(o,h)}$、$${obtuse?"90^\\circ<\\theta<180^\\circ":"0^\\circ<\\theta<90^\\circ"}$ です。$\cos\theta,\tan\theta$ を求めなさい。`,m`$\cos\theta=${fraction(c,h)},\ \tan\theta=${fraction(o,c)}$。`,"まず余弦の二乗を求め、指定された角の範囲から符号を選びます。",m`$\cos^2\theta=1-\left(${fraction(o,h)}\right)^2=${fraction(a*a,h*h)}$。${obtuse?"鈍角なので余弦は負":"鋭角なので余弦は正"}、よって $\cos\theta=${fraction(c,h)}$。$\cos\theta\ne0$ なので $\tan\theta=\frac{\sin\theta}{\cos\theta}=${fraction(o,c)}$。`);
@@ -79,8 +85,14 @@ trigRelations.lesson.warmupIds=["m1-trig-relations-reduce-ratio-1-v1"];
 equalSines.lesson.warmupIds=[];
 regroupTrig(trigCoordinates,["endpoint-ratios-4","endpoint-ratios-8","endpoint-ratios-9"],"endpoint-tangent-domain","正接の分母を確かめる",m`単位円上で $\tan\theta=\frac yx$ を使うには $x\ne0$ が必要です。軸上でも、定義される場合とされない場合を分けます。`);
 appendTrigQuestion(equalSines,"unit-sine-angle","extra-1",w(m`単位円の上半分で、縦座標が $1$ になる点はどこですか。正の横軸から測る角 $\theta$（$0^\circ\le\theta\le180^\circ$）もすべて答えなさい。`,m`点 $(0,1)$ のみで、$\theta=90^\circ$ のみです。`,"円の式に縦座標を代入し、横座標が何通りあるか確かめます。",m`$x^2+1^2=1$ より $x=0$。したがって上半円の頂点一つだけで、角も $90^\circ$ のみです。`));
-regroupTrig(equalSines,["sine-all-angles-4","unit-sine-angle-extra-1"],"unit-sine-angle","正弦が1となる点は一つ",m`半径1の単位円で高さ $1$ の点は頂点 $(0,1)$ だけです。二つの異なる候補を探す必要はありません。`);
-regroupTrig(equalSines,["sine-all-angles-5","sine-all-angles-6"],"zero-sine-endpoints","正弦が0となる端点と角の範囲",m`単位円で高さ $0$ の点は $(1,0),(-1,0)$。候補 $0^\circ,180^\circ$ を指定された範囲に含むかを調べます。内角のように両端を除く範囲では解がありません。`);
+regroupTrig(equalSines,["sine-all-angles-4","unit-sine-angle-extra-1"],"unit-sine-angle","同じ高さの点はいくつあるか",m`単位円の上半分では $y=\sin\theta$ です。高さ $y$ を決めたら、$x^2=1-y^2$ を満たす横座標が何個あるかを調べます。`,{
+ check:m`単位円で $y=\frac45$ になる点の横座標をすべて求めなさい。`,
+ answer:m`$x^2=1-\frac{16}{25}=\frac9{25}$ なので、$x=\pm\frac35$ の二つです。正負を付けた値が同じになるときは一つと数えます。`,
+});
+regroupTrig(equalSines,["sine-all-angles-5","sine-all-angles-6"],"zero-sine-endpoints","角の範囲に端点を含むか",m`単位円で $\sin\theta=0$ となる点は $x$ 軸上にあります。点に対応する角を挙げ、等号に注意して範囲内の角だけを残します。`,{
+ check:m`候補が $30^\circ,90^\circ,150^\circ$ のとき、$30^\circ<\theta\le150^\circ$ に入るのは？`,
+ answer:m`下端の $30^\circ$ は除き、上端の $150^\circ$ は含みます。残るのは $90^\circ,150^\circ$ です。`,
+});
 addPair(trigRelations,"recover-sine","余弦から正弦を求める",m`$0^\circ<\theta<180^\circ$ では正弦は正です。$\sin^2\theta=1-\cos^2\theta$ から正の平方根を選びます。余弦が負でも二乗は正です。`,[
  w(m`$0^\circ<\theta<180^\circ$、$\cos\theta=-\frac35$ のとき、$\sin\theta$ を求めなさい。`,m`$\sin\theta=\frac45$。`,"余弦の負号も含めて二乗してから、正弦の符号を決めます。",m`$\sin^2\theta=1-\left(-\frac35\right)^2=\frac{16}{25}$。$0^\circ<\theta<180^\circ$ では、上半円上の点の縦座標は正なので $\sin\theta=\frac45$。`),
  w(m`$0^\circ<\theta<180^\circ$、$\cos\theta=\frac5{13}$ のとき、$\sin\theta$ を求めなさい。`,m`$\sin\theta=\frac{12}{13}$。`,"正弦の二乗を求め、角の範囲から正の根を選びます。",m`$\sin^2\theta=1-\frac{25}{169}=\frac{144}{169}$。正弦は正なので $\sin\theta=\frac{12}{13}$。`),

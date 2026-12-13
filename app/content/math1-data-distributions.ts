@@ -38,7 +38,7 @@ function central(xs:number[],which:"mean"|"median"|"mode"):Worked{
  const work=which==="mean"?m`平均は合計を個数で割った値なので、$\frac{${sum(xs)}}{${xs.length}}=${ans}$。`:which==="median"?m`小さい順に ${records(sorted)}。${medianWorking(xs)} これが中央値です。`:m`最大の出現回数は $${max}$ 回で、その値は $${ans}$。これが最頻値です。${modes.length>1?'同じ最大回数の値を全て挙げます。':''}`;
  return w(m`データ ${records(xs)} の${title}を求めなさい。`,m`${title}は $${ans}$。`,which==="mean"?"合計を、データの個数で割ります。":which==="median"?"小さい順に並べ、個数の偶奇に応じて中央を読みます。":"出現回数が最も多い値を、すべて挙げます。",work);
 }
-const means=skill("arithmetic-mean","全部の値をならす","平均値は合計を個数で割った値です。大きく離れた値の影響も受けます。",central([2,3,4,7],"mean"),[[1,2,3,6],[0,2,2,4],[3,3,5,9],[-2,0,2,4],[1,1,2,8],[2,4,5,7]].map(a=>central(a,"mean")));
+const means=skill("arithmetic-mean","全部の値をならす","平均値は合計を個数で割った値です。大きく離れた値の影響も受けます。",central([2,3,4,7],"mean"),[[1,2,3,14],[0,2,2,4],[3,3,5,9],[-2,0,2,4],[1,1,2,8],[2,4,5,7]].map(a=>central(a,"mean")));
 const medians=skill("median","順序の中央を読む","偶数個では中央の二つの平均を取り、奇数個では中央の一つを取ります。",central([8,2,3,1,6],"median"),[[6,1,2,4],[9,1,3,3,5],[1,7,2,5,4,3],[0,0,3,6,9],[-3,2,0,7],[2,8,4,5,1]].map(a=>central(a,"median")));
 const modes=skill("mode","最も多く現れる値","最頻値は出現回数で決めます。同じ最大回数の値が複数なら、すべて挙げます。",central([1,2,2,3,4],"mode"),[[2,2,3,4,4],[1,1,1,2,3],[0,1,1,2,2,3],[5,4,5,6,5],[1,3,3,4,4,5],[0,0,2,3,3,3]].map(a=>central(a,"mode")));
 function pooled(n:number,a:number,k:number,b:number):Worked{return w(m`$${n}$ 人の平均は $${a}$ 分、別の $${k}$ 人の平均は $${b}$ 分です。全員の平均を求めなさい。`,m`$${frac(n*a+k*b,n+k)}$ 分。`,"それぞれの合計に戻してから、一緒にした人数で割ります。",m`合計は $${n}\cdot${a}+${k}\cdot${b}=${n*a+k*b}$ 分。したがって平均は $\frac{${n*a+k*b}}{${n+k}}=${frac(n*a+k*b,n+k)}$ 分です。`);}

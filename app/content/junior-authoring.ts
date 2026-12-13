@@ -13,10 +13,7 @@ export function illustrated(item:Q, juniorDiagram:JuniorDrawing):Q & JuniorIllus
  return {...item,juniorDiagram};
 }
 
-// A short explanation can include the conclusion in the same reveal.
-export function explained(prompt:string,hint:string,argument:string):Q{
- return {...q(prompt,argument,hint,argument),steps:[{title:"",text:argument}],answerInSteps:true};
-}
+export {explained} from "./matha-authoring";
 export const ns=[3,1,2,4,5,6,7,8];
 // The four independent questions and two retries have distinct roles in each set.
 export const questionSet=(sample:Q,guided:Q,practice:[Q,Q,Q,Q],review:[Q,Q])=>

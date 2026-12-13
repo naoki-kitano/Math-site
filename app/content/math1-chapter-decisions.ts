@@ -136,7 +136,7 @@ export function addMathOneCheck(
 ): Exercise {
   const transfer=question.stage==="practice"&&mathOneDecisions[question.family];
   const first=transfer&&!bank.some(q=>q.family===question.family&&q.stage==="practice");
-  const item=first?{...question,...transfer,answerInSteps:true}:question;
+  const item=first?{...question,...transfer,sameCalculation:undefined,answerInSteps:true}:question;
   bank.push(item);
   if(item.stage==="practice"){
     if(first)group.exerciseIds.unshift(item.id);

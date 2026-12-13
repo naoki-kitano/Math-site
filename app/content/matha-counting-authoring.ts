@@ -1,12 +1,24 @@
 import {workedText} from "./worked-text";
 import type {Exercise,Lesson,Step} from "./lessons";
 export const m=String.raw;
-export type Q={prompt:string;answer:string;hint:string;working:string;value?:number;model?:{kind:string;args:number[]};steps?:Step[];answerInSteps?:boolean};
+export type Q={prompt:string;answer:string;hint:string;working:string;sameCalculation?:string;reserveDuringRepair?:string[];value?:number;model?:{kind:string;args:number[]};steps?:Step[];answerInSteps?:boolean};
 export const q=(prompt:string,answer:string,hint:string,working:string,value?:number,model?:Q["model"]):Q=>({prompt,answer,hint,working,value,model});
 export const fact=(n:number):number=>n<2?1:n*fact(n-1);
 export const comb=(n:number,r:number)=>r<0||r>n?0:fact(n)/fact(r)/fact(n-r);
 export const product=(n:number,r:number)=>Array.from({length:r},(_,i)=>n-i).join("\\times");
-export type Skill={id:string;title:string;why:string;sample:Q;items:Q[]};
+export type Skill={id:string;title:string;why:string;sample:Q;items:Q[];repairExample?:Q;repairCheckNumber?:number};
+// A worked example can be the same question in another form, even with a
+// different prompt. Select a separate example or a different numbered check
+// at the source. Keep the answer and its diagram tied to that same check.
+export function skillRepair(slug:string,s:Skill):Lesson["supplements"][number]{
+ const example=s.repairExample??s.sample;
+ const number=s.repairCheckNumber??1;
+ const check=s.items[number-1];
+ if(!check)throw Error(`Missing check ${slug}/${s.id}/${number}`);
+ return {id:s.id,title:s.title,tex:"",text:workedText(s.why,example.prompt,example.working,example.answer),
+  check:check.prompt,answer:workedText(check.working,check.answer),
+  ...(/^m[ab]-/.test(slug)?{answerExerciseId:`${slug}-${s.id}-${number}-v1`}:{})};
+}
 export const skill=(id:string,title:string,why:string,sample:Q,items:Q[]):Skill=>({id,title,why,sample,items});
 export function arithmetic(a:number,b:number,add=false):Q{
  const op=add?"+":"\\times",v=add?a+b:a*b;
@@ -21,7 +33,7 @@ export function countingTopic(slug:string,title:string,description:string,introd
  const exercises:Exercise[]=[];
  const add=(s:Skill,x:Q,i:number,stage:Exercise["stage"])=>{
   const id=`${slug}-${s.id}-${i+1}-v1`,steps=x.steps??countingSteps(x);
-  exercises.push({id,lesson:slug,family:s.id,repair:s.id,stage,kind:"paper",prompt:x.prompt,answer:x.answer,hints:[x.hint],steps:steps??[{title:s.title,text:x.working},{title:"答え",text:x.answer}],answerInSteps:x.answerInSteps??!!steps});
+  exercises.push({id,lesson:slug,family:s.id,repair:s.id,stage,kind:"paper",prompt:x.prompt,...(x.sameCalculation&&{sameCalculation:x.sameCalculation}),answer:x.answer,hints:[x.hint],steps:steps??[{title:s.title,text:x.working},{title:"答え",text:x.answer}],answerInSteps:x.answerInSteps??!!steps});
   auditQuestions.push({id,q:x});return id;
  };
  for(const s of main){
@@ -31,7 +43,7 @@ export function countingTopic(slug:string,title:string,description:string,introd
  for(const s of prepSkills)s.items.forEach((x,i)=>add(s,x,i,i===0?"ready":"review"));
  const lesson:Lesson={slug,title,description,introduction,rule,basicsTitle:title,chapter:"場合の数",subject:"数学A",section,guidedAfterExamples:true,
   examples:main.map(s=>({id:s.id,title:s.title,prompt:s.sample.prompt,guidedIds:[`${slug}-${s.id}-1-v1`],steps:s.sample.steps??countingSteps(s.sample)??[{title:"",text:s.sample.hint},{title:s.title,text:s.sample.working},{title:"答え",text:s.sample.answer}]})),
-  supplements:[...main,...prepSkills].map(s=>({id:s.id,title:s.title,text:workedText(s.why,s.sample.prompt,s.sample.working,s.sample.answer),tex:"",check:s.items[0].prompt,answer:workedText(s.items[0].working,s.items[0].answer),answerExerciseId:`${slug}-${s.id}-1-v1`}))
+  supplements:[...main,...prepSkills].map(s=>skillRepair(slug,s))
  };
  return {lesson,exercises,skills:main};
 }
@@ -95,9 +107,12 @@ export function circle(n:number,labelled=false):Q{
 }
 export function choose(n:number,r:number,reason=false):Q{
  const v=comb(n,r);
- return q(m`異なる本 $${n}$ 冊から、持っていく $${r}$ 冊を選びます。順番は区別しません。何通りですか。${reason?"順番を付けて数える場合との違いも説明しなさい。":""}`,m`$${v}$ 通り。`+(reason?"同じ本の組なら、選ぶ順序を変えても同じです。":""),
+ const base=m`異なる本 $${n}$ 冊から、持っていく $${r}$ 冊を選びます。順番は区別しません。何通りですか。`;
+ const item=q(base+(reason?"順番を付けて数える場合との違いも説明しなさい。":""),m`$${v}$ 通り。`+(reason?"同じ本の組なら、選ぶ順序を変えても同じです。":""),
  r===0?"何も選ばない組が何個あるか考えます。":r===n?"すべての本を選ぶ組が何個あるか考えます。":"同じ組の中で順序を入れ替えた分を除きます。",
  r===0?"何も選ばない組は一つだけなので、$1$ 通りです。":r===n?"すべてを選ぶ組は一つだけなので、$1$ 通りです。":m`順番を付けて選ぶと $${product(n,r)}$ 通り。同じ組を $${r}!$ 回数えるので、その回数で割ります。$ {}_{${n}}C_{${r}}=\dfrac{${product(n,r)}}{${r}!}=${v}$。`+(reason?"選ぶ順序は答えの違いにはなりません。":""),v,{kind:"choose",args:[n,r]});
+ if(reason)item.sameCalculation=base;
+ return item;
 }
 export function chooseOrArrange(n:number,r:number):Q{
  const v=fact(n)/fact(n-r);

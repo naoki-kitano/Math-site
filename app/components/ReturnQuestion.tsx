@@ -13,7 +13,7 @@ export default function ReturnQuestion({slug}:{slug:string}) {
  const target=q?.lesson===slug?q:undefined;
  const afterHelp=params.get("afterHelp")==="1";
  const originReview=knownReviewOf(params.get("fromReview"),origin,questionBank);
- const reviewOf=knownReviewOf(target?.warmupOf??params.get("reviewOf"),target,questionBank);
+ const reviewOf=knownReviewOf(target?.pairedReviewOf??params.get("reviewOf"),target,questionBank);
  // LessonView aligns this pane to the header. A second smooth scroll to
  // the fragment would put the previous introduction back in the viewport.
  return <>

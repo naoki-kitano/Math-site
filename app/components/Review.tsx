@@ -5,12 +5,12 @@ import { useProgress } from "./Progress";
 import { lessons, type Exercise } from "../content/lessons";
 import { subjectForChapter } from "../content/chapters";
 import {
-  reviewRecords, reviewAlternateFor, downloadBackup,
+  reviewRecords, reviewBatch, reviewAlternateFor, makeAttempt, downloadBackup, MAX_BACKUP_BYTES,
 } from "../lib/progress";
 import { warmupRepairFor } from "../content/foundation-links";
 import { MathText, Formula } from "./MathText";
 import { Practice, type QueueItem } from "./Practice";
-import JuniorQuestionDiagram from "./JuniorQuestionDiagram";
+import {QuestionDiagram} from "./ExerciseAnswerDiagram";
 import ReviewGuide from "./ReviewGuide";
 import LearningProgress from "./LearningProgress";
 
@@ -74,15 +74,12 @@ export default function Review({record=false}:{record?:boolean}) {
   const pages=Math.max(1,Math.ceil(visible.length/pageSize)),current=Math.min(page,pages-1);
   const slice=visible.slice(current*pageSize,(current+1)*pageSize);
 
-  const start=()=>begin({items:slice.slice(0,5).map(({exercise,last})=>{
-    const alternate=reviewAlternateFor(exercise.id,attempts);
-    return last.outcome==="independent"&&last.exerciseId===exercise.id&&alternate
-      ?{exercise:alternate,reviewOf:exercise.id}:{exercise};
-  })});
-  const help=(exercise:Exercise)=>{
-    add({id:crypto.randomUUID(),exerciseId:exercise.id,at:Date.now(),outcome:"seen",method:exercise.kind==="paper"?"self":"auto"});
+  const batch=reviewBatch(slice);
+  const start=()=>begin({items:batch});
+  function handleHelp(exercise:Exercise){
+    add(makeAttempt(exercise,"seen"));
     begin({items:[{exercise,afterHelp:true}],help:exercise},exercise.id);
-  };
+  }
   const turn=(next:number)=>{
     setPage(next);
     requestAnimationFrame(()=>{
@@ -103,7 +100,7 @@ export default function Review({record=false}:{record?:boolean}) {
         </select>
       </div>}
       {!!visible.length&&<div className="review-start">
-        <button className="button" onClick={start}>{slice.length>5?"最初の5問を解く":"復習を始める"}</button>
+        <button className="button" onClick={start}>{batch.length===5&&slice.length>5?"5問を解く":"復習を始める"}</button>
         <span className="meta" role="status">{visible.length}問</span>
       </div>}
       {!visible.length&&<div className="empty">
@@ -118,7 +115,7 @@ export default function Review({record=false}:{record?:boolean}) {
           <div className="record-prompt">
             <span className="meta">{lessonsBySlug.get(e.lesson)!.title}</span>
             <p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}
-            <JuniorQuestionDiagram exercise={e}/>
+            <QuestionDiagram exercise={e}/>
             <div className="record-meta">
               <span className="pill">{state.label}</span>
               <span className="meta">{last.outcome==="seen"?"解答・ヒントを確認":last.method==="self"?"自己評価":"回答を判定"} · {date(last.at)}</span>
@@ -127,7 +124,7 @@ export default function Review({record=false}:{record?:boolean}) {
           </div>
           <div className="record-actions">
             <button className="button secondary" onClick={()=>begin({items:[{exercise:e}]},e.id)}>解き直す</button>
-            <button className="text-link" aria-label="復習するところを探す" onClick={()=>help(e)}>復習する</button>
+            <button className="text-link" aria-label="復習するところを探す" onClick={()=>handleHelp(e)}>復習する</button>
             {alternate&&<button className="text-link" aria-label="別問題で確かめる"
               onClick={()=>begin({items:[{exercise:alternate,reviewOf:e.id}]},e.id)}>別の問題</button>}
           </div>
@@ -148,7 +145,11 @@ export default function Review({record=false}:{record?:boolean}) {
         <input id="backup-file" type="file" accept=".json,application/json" onChange={async e=>{
           const input=e.currentTarget,file=input.files?.[0];if(!file)return;
           try{
-            if(file.size>5_000_000)throw Error("large");
+            if(file.size>MAX_BACKUP_BYTES){
+              setNotice("ファイルが大きすぎます。10 MB 以下の記録を選んでください。");
+              input.value="";
+              return;
+            }
             const saved=importData(await file.text());
             setNotice(saved?"記録を追加しました。今ある記録も残っています。":"記録の保存が完了していません。画面上部のお知らせを確認してください。");
           }catch{

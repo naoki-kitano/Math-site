@@ -2,27 +2,32 @@
 import {useCallback,useEffect,useId,useState,useSyncExternalStore} from "react";
 import {exerciseById,type Exercise,type Lesson} from "../content/lessons";
 import {chapterRemainder} from "../lib/lesson-layout";
-import {historyFor,stateFor} from "../lib/progress";
+import {repairForStudent} from "../lib/repair-reading";
+import {historyFor,stateFor,makeAttempt} from "../lib/progress";
 import {useProgress} from "./Progress";
 import {MathText,Formula} from "./MathText";
-import JuniorQuestionDiagram from "./JuniorQuestionDiagram";
+import {QuestionDiagram} from "./ExerciseAnswerDiagram";
 import ReviewGuide,{RepairCard} from "./ReviewGuide";
 function subscribe(onChange:()=>void){window.addEventListener("hashchange",onChange);return ()=>window.removeEventListener("hashchange",onChange);}
 function useHash(){return useSyncExternalStore(subscribe,()=>{try{return decodeURIComponent(window.location.hash.slice(1));}catch{return "";}},()=>"");}
-export default function LessonHelp({lesson,items,chapterPractice,onContinue}:{lesson:Lesson;items:Exercise[];chapterPractice?:Exercise[];onContinue:(ids:string[])=>void}){
+export default function LessonHelp({lesson,items,chapterPractice,pending=[],onContinue}:{lesson:Lesson;items:Exercise[];pending?:readonly (Exercise|undefined)[];chapterPractice?:Exercise[];onContinue:(ids:string[])=>void}){
  const {attempts,add}=useProgress(),[chosen,setChosen]=useState<string|null>(null),hash=useHash();
- const choose=useCallback((q:Exercise)=>{add({id:crypto.randomUUID(),exerciseId:q.id,at:Date.now(),outcome:"seen",method:q.kind==="paper"?"self":"auto"});setChosen(q.id);},[add]);
+ const choose=useCallback((q:Exercise)=>{add(makeAttempt(q,"seen"));setChosen(q.id);},[add]);
  const seen=new Set(attempts.map(a=>a.reviewOf??a.exerciseId));
  const remaining=chapterPractice?chapterRemainder(chapterPractice,attempts,exerciseById).map(q=>q.id):[];
  const recent=items.filter(q=>seen.has(q.id)&&stateFor(q.id,attempts).needsHelp).sort((a,b)=>historyFor(b.id,attempts).at(-1)!.at-historyFor(a.id,attempts).at(-1)!.at).slice(0,3);
  const target=chosen?exerciseById[chosen]:undefined;
- const linked=lesson.supplements.find(s=>s.id===hash);
- useEffect(()=>{if(linked)document.getElementById(linked.id)?.scrollIntoView({block:"start"});},[linked]);
+ const library=pending.some(Boolean)
+   ?lesson.supplements.map(card=>repairForStudent(card,pending))
+   :lesson.supplements;
+ const linked=library.find(s=>s.id===hash);
+ const linkedId=target?undefined:linked?.id;
+ useEffect(()=>{if(linkedId)document.getElementById(linkedId)?.scrollIntoView({block:"start"});},[linkedId]);
  return <section className="block" id="help"><h2>{recent.length?"もう一度確かめる":"復習"}</h2>
-  {target?<ReviewGuide key={target.id} exercise={target} onClose={()=>setChosen(null)}/>:recent.length?<><div className="help-problems">{recent.map(q=><div className="help-problem" key={q.id}><span><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display/>}</span><JuniorQuestionDiagram exercise={q}/><button className="text-link" onClick={()=>choose(q)}>復習するところを探す →</button></div>)}</div></>:null}
+  {target?<ReviewGuide key={target.id} exercise={target} onClose={()=>setChosen(null)}/>:recent.length?<><div className="help-problems">{recent.map(q=><div className="help-problem" key={q.id}><span><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display/>}</span><QuestionDiagram exercise={q}/><button className="text-link" onClick={()=>choose(q)}>復習するところを探す →</button></div>)}</div></>:null}
   {remaining.length>0&&!target&&<button className="text-link" onClick={()=>onContinue(remaining)}>この章の練習を続ける</button>}
-  {linked&&<div id={linked.id} className="linked-repair"><RepairCard repair={linked}/></div>}
-  <HelpLibrary key={lesson.slug} supplements={lesson.supplements} linkedId={linked?.id}/>
+  {!target&&linked&&<div id={linked.id} className="linked-repair"><RepairCard repair={linked}/></div>}
+  {!target&&<HelpLibrary key={lesson.slug} supplements={library} linkedId={linkedId}/>}
  </section>;
 }
 function HelpLibrary({supplements,linkedId}:{supplements:Lesson["supplements"];linkedId?:string}){

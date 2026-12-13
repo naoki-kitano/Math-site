@@ -89,7 +89,7 @@ export function applyLogicPresentation(banks:Bank[]){
     {title:'既知の無理数に戻す',text:m`$\sqrt2=r-1$。有理数と整数の差は有理数なので、$\sqrt2$ が無理数であることに矛盾します。よって $1+\sqrt2$ は無理数です。`},
    ]);
    const s=lesson.supplements.find(s=>s.id==='irrational-root')!;
-   s.text=m`$\sqrt2$ が有理数なら、互いに素な正の整数 $a,b$ で $\sqrt2=\frac ab$ と書けます。$a^2=2b^2$ より、下の平方の性質を使うと $a=2k$（$k$ は整数）。代入して $b^2=2k^2$ となるため $b$ も偶数です。共通因数 $2$ をもつことは互いに素という条件に矛盾するので、$\sqrt2$ は無理数です。`;
+   s.text=m`$n$ を $2$ または $3$ とします。$\sqrt n$ が有理数なら、互いに素な正の整数 $a,b$ で $\sqrt n=\frac ab$ と書けます。$a^2=nb^2$ から、まず $a$ が $n$ の倍数だと示します。$a=nk$ を代入し、$b$ にも同じ因数が現れるかを調べます。`;
    s.additionalExamples=[{title:rootLemmas[2].title,text:rootLemmas[2].text},{title:rootLemmas[3].title,text:rootLemmas[3].text}];
   }
  }

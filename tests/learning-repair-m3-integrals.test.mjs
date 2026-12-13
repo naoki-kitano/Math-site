@@ -228,3 +228,55 @@ test('chapter 8 distinguishes total path length from the length of a retraced se
   assert.equal(length(-1,0) + length(0,1), 10);
   for (const t of [-1, -0.5, 0, 0.5, 1]) assert.equal(Math.hypot(6*t,8*t),10*Math.abs(t));
 });
+
+const {slices,cut,roundTrips,trace}=await loadContent("../lib/integral-pictures");
+
+test("an area sweep keeps both endpoints on their own boundary at the same coordinate",()=>{
+  assert.equal(Object.keys(slices).length,8);
+  for(const [id,slice] of Object.entries(slices)){
+    const q=exerciseById[id], {variable,from,to,gap}=slice;
+    const vertical=variable==="x",i=vertical?0:1,j=1-i;
+    assert.ok(q.prompt.includes((vertical?"y=x+":"x=y+")+gap));
+    assert.ok(q.prompt.includes((vertical?"y=x":"x=y")+"$")||q.prompt.includes("x=y,"));
+    assert.ok(q.prompt.includes(variable+"="+from)||q.prompt.includes(from+"\\le "+variable));
+    assert.ok(q.prompt.includes(variable+"="+to)||q.prompt.includes(","+to)||q.prompt.includes("\\le"+to)||q.prompt.includes("\\le "+to));
+    const setup=q.id.includes("practice-5");
+    if(setup){
+      assert.ok(q.answer.includes("d"+variable));
+      assert.ok(q.answer.replaceAll(/[{}]/g,"").includes("int_"+from+"^"+to),id);
+    }else assert.ok(q.answer.includes("$"+(to-from)*gap+"$"));
+    for(let n=0;n<=128;n++){
+      const {low,high}=cut(slice,n/128);
+      assert.equal(low[i],high[i]);
+      assert.equal(low[i],from+(to-from)*n/128);
+      assert.equal(low[j],low[i]);
+      assert.equal(high[j],low[i]+gap);
+      assert.equal(Math.hypot(high[0]-low[0],high[1]-low[1]),gap);
+    }
+  }
+});
+
+test("the return doubles travel while leaving the length of the geometric segment unchanged",()=>{
+  assert.equal(Object.keys(roundTrips).length,2);
+  for(const [id,trip] of Object.entries(roundTrips)){
+    const q=exerciseById[id],d=Math.hypot(trip.x,trip.y);
+    assert.ok(q.prompt.includes(`(${trip.x}t^2,${trip.y}t^2)`));
+    assert.ok(q.answer.includes("$"+d+"$")&&q.answer.includes("$"+2*d+"$"));
+    let last=trace(trip,0),distance=0;
+    for(let n=0;n<=128;n++){
+      const f=n/128,current=trace(trip,f);
+      distance+=Math.hypot(current.x-last.x,current.y-last.y);
+      assert.equal(current.x,trace(trip,1-f).x);
+      assert.equal(current.y,trace(trip,1-f).y);
+      assert.equal(current.t,2*f-1);
+      assert.equal(current.x,current.t**2*trip.x);
+      assert.equal(current.y,current.t**2*trip.y);
+      assert.ok(Math.abs(current.travelled-distance)<1e-10,id);
+      assert.equal(current.covered,Math.min(d,current.travelled));
+      if(f===.5)assert.equal(current.x+current.y,0);
+      last=current;
+    }
+    assert.equal(last.covered,d);
+    assert.equal(last.travelled,2*d);
+  }
+});

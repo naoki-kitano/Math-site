@@ -47,7 +47,9 @@ export const mathASpaceTopics=[
  "見取図は立体を平面へ写した図です。図上で線が交差しても、空間で同じ点を通るとは限りません。線分が離れているというだけでも判定できません。"
  ],"平行・共有点・同じ平面という三つの観点で確かめます。",[
  S("edge-position","辺を含む直線を分類する","対応する辺、共通の端点、属する面を調べます。",[["AB","EF"],["AD","EH"],["AD","AB"],["AD","BF"],["BC","FG"],["BC","CD"],["BC","AE"],["AB","CG"],["CD","EF"]].map(([a,b])=>s.lines(a,b))),
- S("diagonal-position","対角線の位置も確かめる","上下面の線は、見取図の重なりだけで交点を決めません。",[["AC","FH"],["AC","EG"],["BD","FH"],["AC","BD"],["EG","FH"],["AF","BE"],["AH","DE"],["AC","EF"],["BD","FG"]].map(([a,b])=>s.lines(a,b)))
+ // The main AC/FH proof uses two of the pairs assessed later. Use a
+ // different face for help so neither of those conclusions is supplied.
+ {...S("diagonal-position","対角線の位置も確かめる","上下面の線は、見取図の重なりだけで交点を決めません。",[["AC","FH"],["AC","EG"],["BD","FH"],["AC","BD"],["EG","FH"],["AF","BE"],["AH","DE"],["AC","EF"],["BD","FG"]].map(([a,b])=>s.lines(a,b))),repairExample:s.lines("BG","CF")}
  ],sections[1]),
  T("space-lines-planes","直線と平面・二平面","面に対して平行・垂直といえる条件を確かめます。",[
  s.cubeIntro,
@@ -59,10 +61,10 @@ export const mathASpaceTopics=[
  s.linePlane("AE","ABCD","垂直","$AE$ は、底面内で交わる $AB,AD$ の両方に垂直です。"),
  s.linePlane("BF","ABCD","垂直","$BF$ は、底面内で交わる $BA,BC$ の両方に垂直です。"),
  s.linePlane("CG","ABCD","垂直","$CG$ は、底面内で交わる $CB,CD$ の両方に垂直です。"),
- s.linePlane("EF","ABCD","平行","$EF$ は底面と交わらず、底面内の $AB$ に平行です。"),
- s.linePlane("GH","ABCD","平行","$GH$ は底面と交わらず、底面内の $CD$ に平行です。"),
+ s.linePlane("EF","ABCD","平行","$EF$ は上面にあり、底面とは交わりません。したがって底面に平行です。"),
+ s.linePlane("GH","ABCD","平行","$GH$ は上面にあり、底面とは交わりません。したがって底面に平行です。"),
  s.linePlane("AB","ABCD","含まれる","$A,B$ が底面内にあるので、直線全体が底面に含まれます。$AD$ に垂直でも面への垂直ではありません。"),
- s.linePlane("AF","ABCD","一点で交わるが、垂直ではない","交点は $A$ です。底面内の $AB$ とは直角でないので、面への垂線ではありません。"),
+ s.linePlane("AF","ABCD","一点で交わるが、垂直ではない","$A$ は底面上、$F$ は底面の外にあるので、交点は $A$ だけです。$AF$ は底面上の $AB$ と直角に交わらないので、底面に垂直ではありません。"),
  s.linePlane("DH","ABCD","垂直","$DH$ は、底面内で交わる $DA,DC$ の両方に垂直です。"),
  s.linePlane("AD","ABCD","含まれる","$A,D$ が底面内にあるので、直線全体が底面に含まれます。")
  ]),

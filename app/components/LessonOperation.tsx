@@ -1,16 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LessonOperation } from "../lib/lesson-operation";
 import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 import { MathText } from "./MathText";
-
-const motionQuery = "(prefers-reduced-motion: reduce)";
-function subscribeToMotion(callback: () => void) {
-  const media = window.matchMedia(motionQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
+import { useFigureMotion } from "../lib/use-figure-motion";
 
 type Props = {
   slug: string;
@@ -67,13 +61,7 @@ export default function OperationPlayer({
   onProgressChange,
 }: Props) {
   const [stage, setStage] = useState(0);
-  const [manualReduce, setManualReduce] = useState(false);
-  const systemReduce = useSyncExternalStore(
-    subscribeToMotion,
-    () => window.matchMedia(motionQuery).matches,
-    () => false,
-  );
-  const reduced = systemReduce || manualReduce;
+  const {system:systemReduce, reduced, setManual:setManualReduce} = useFigureMotion();
   const panel = useRef<HTMLElement>(null);
   const last = operation.frames.length - 1;
   useStepAlignment(panel, stage, true, true);
@@ -119,7 +107,7 @@ export default function OperationPlayer({
         <label className="formula-reduced">
           <input
             type="checkbox"
-            checked={manualReduce}
+            checked={reduced}
             onChange={(event) => setManualReduce(event.target.checked)}
           />
           動きを減らす

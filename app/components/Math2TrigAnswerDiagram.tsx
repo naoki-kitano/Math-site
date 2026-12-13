@@ -1,5 +1,5 @@
 import type {Exercise} from '../content/lessons';
-import Math2TrigDiagram,{TrigPlot,TrigTangentRegion} from './Math2TrigDiagram';
+import Math2TrigDiagram,{SineShift,TrigPlot,TrigTangentRegion} from './Math2TrigDiagram';
 const m=String.raw,pi=Math.PI;
 export const trigAnswerWaves:Record<string,{kind:'negative-sine'|'double-cosine'|'double-sine';amplitude:number}>={
  'trig-graphs-practice-negative-v1':{kind:'negative-sine',amplitude:1},
@@ -14,7 +14,15 @@ const tangentAnswers:Record<string,{inclusive:boolean;negative:boolean;threshold
  'trig-synthesis-check-check-tangent-inequality-v1':{inclusive:true,negative:false,threshold:Math.sqrt(3),thresholdTex:m`\sqrt3`},
  'trig-synthesis-check-check-review-tangent-inequality-v1':{inclusive:true,negative:true,threshold:-1,thresholdTex:'-1'},
 };
-export const trigAnswerDiagramIds=[...Object.keys(trigAnswerWaves),'trig-graphs-practice-tangent-branch-v1','trig-graphs-practice-shift-v1',...Object.keys(tangentAnswers),'trig-inequalities-practice-cosine-positive-v1'];
+const tangentBranches:Record<string,number>={
+ 'trig-graphs-practice-tangent-branch-v1':0,
+ 'review-trig-graphs-practice-tangent-branch-v1':pi,
+};
+const shifts:Record<string,1|-1>={
+ 'trig-graphs-practice-shift-v1':1,
+ 'review-trig-graphs-practice-shift-v1':-1,
+};
+export const trigAnswerDiagramIds=[...Object.keys(trigAnswerWaves),...Object.keys(tangentBranches),...Object.keys(shifts),...Object.keys(tangentAnswers),'trig-inequalities-practice-cosine-positive-v1'];
 export default function Math2TrigAnswerDiagram({exercise}:{exercise:Exercise}){
  const spec=trigAnswerWaves[exercise.id];
  if(spec){
@@ -24,8 +32,18 @@ export default function Math2TrigAnswerDiagram({exercise}:{exercise:Exercise}){
   const ticks=tex.map((t,i)=>({x:end*i/4,tex:t}));
   return <TrigPlot xMin={0} xMax={end} yMin={-spec.amplitude*1.3} yMax={spec.amplitude*1.3} curves={[{value}]} ticks={ticks} points={ticks.map(t=>({x:t.x,y:value(t.x)}))} description="解答のグラフ。指定区間の五つの基準点を示し、三角関数の曲線で結んでいる。"/>;
  }
- if(exercise.id==='trig-graphs-practice-tangent-branch-v1')return <TrigPlot xMin={-pi/2} xMax={pi/2} yMin={-3} yMax={3} curves={[{value:Math.tan,from:-pi/2+.0001,to:pi/2-.0001}]} ticks={[{x:-pi/2,tex:m`-\frac\pi2`},{x:-pi/4,tex:m`-\frac\pi4`},{x:0,tex:'0'},{x:pi/4,tex:m`\frac\pi4`},{x:pi/2,tex:m`\frac\pi2`}]} points={[{x:-pi/4,y:-1},{x:0,y:0},{x:pi/4,y:1}]} asymptotes={[-pi/2,pi/2]} description="正接の中央の枝。三点を通る増加曲線が、両側の漸近線へ限りなく近づく。漸近線上には点を置かない。"/>;
- if(exercise.id==='trig-graphs-practice-shift-v1')return <Math2TrigDiagram kind="m2-trig-shift" stage={1} reduce/>;
+ const center=tangentBranches[exercise.id];
+ if(center!==undefined){
+  const left=center-pi/2,right=center+pi/2;
+  const labels=center===0?[m`-\frac\pi2`,m`-\frac\pi4`,'0',m`\frac\pi4`,m`\frac\pi2`]:
+    [m`\frac\pi2`,m`\frac{3\pi}4`,m`\pi`,m`\frac{5\pi}4`,m`\frac{3\pi}2`];
+  return <TrigPlot xMin={left} xMax={right} yMin={-3} yMax={3}
+    curves={[{value:Math.tan,from:left+.0001,to:right-.0001}]}
+    ticks={labels.map((tex,i)=>({x:left+i*pi/4,tex}))}
+    points={[-1,0,1].map(y=>({x:center+y*pi/4,y}))} asymptotes={[left,right]}
+    description={`正接のグラフ。${center===0?"原点":"点 (π, 0)"}を通る増加曲線が左右の漸近線に近づく。`}/>;
+ }
+ if(shifts[exercise.id])return <SineShift direction={shifts[exercise.id]}/>;
  if(tangentAnswers[exercise.id])return <TrigTangentRegion {...tangentAnswers[exercise.id]}/>;
  if(exercise.id==='trig-inequalities-practice-cosine-positive-v1')return <Math2TrigDiagram kind="m2-trig-wrap" stage={1} reduce/>;
  return null;

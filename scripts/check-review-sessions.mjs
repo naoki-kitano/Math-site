@@ -6,7 +6,11 @@ import assert from "node:assert/strict";
 import {loadContent} from "./content-module.mjs";
 
 const env=process.env;
-const {exerciseById,lessons}=await loadContent("lessons");
+const {exerciseById,exercises,lessons,pairedReviews}=await loadContent("lessons");
+const {localRepairFor}=await loadContent("local-repair");
+const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+const {warmupRepairFor,reviewPromptKey}=await loadContent("foundation-links");
+const {subjectForChapter}=await loadContent("chapters");
 const {warmupRepairs}=await loadContent("warmup-repairs");
 const {reviewAlternateFor,DAY,STORAGE_KEY,parseBackup,stateFor}=await loadContent("../lib/progress");
 const engine=env.MATHCANVAS_ENGINE??"webkit";
@@ -15,28 +19,56 @@ const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number)
 const dir=env.MATHCANVAS_SCREENSHOTS??"outputs/review-"+engine+"-"+width;
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
 const ids=env.MATHCANVAS_CHECKS?.split(",");
-const bank=[...warmupRepairs.keys()].filter(id=>!ids||ids.includes(id)).map(id=>{
+// Run each audited pair by default. Include every existing family with
+// MATHCANVAS_REVIEW_COVERAGE=all. Isolate a single route with MATHCANVAS_CHECKS.
+const standard=new Set([...warmupRepairs.keys(),...pairedReviews.keys()]);
+const allItems=env.MATHCANVAS_REVIEW_COVERAGE==="all";
+// Optional, disjoint shards for the larger run that retries every question.
+const [shard,parts]=(env.MATHCANVAS_REVIEW_SHARD??"1/1").split("/").map(Number);
+assert.ok(Number.isInteger(shard)&&Number.isInteger(parts)&&1<=shard&&shard<=parts&&(!ids||parts===1));
+const bank=exercises.filter(q=>ids?ids.includes(q.id):allItems||standard.has(q.id))
+.filter((_,i)=>i%parts===shard-1).map(({id})=>{
   const q=exerciseById[id],alt=reviewAlternateFor(id);
   assert.ok(alt&&alt.id!==id,id);
-  return {id:q.id,next:alt.id,kind:q.kind,correct:alt.correct,repair:warmupRepairs.get(id).title,
-    subject:lessons.find(l=>l.slug===q.lesson).subject??"数学II"};
+  const warm=warmupRepairFor(alt,q);
+  const card=warm??localRepairFor(alt,[q]);
+  return {id:q.id,next:alt.id,kind:q.kind,correct:alt.correct,warm:!!warm,repair:card.title,
+    probe:!warm&&diagnosticChecksFor(alt)[0]?.id,subject:subjectForChapter(lessons.find(l=>l.slug===q.lesson).chapter)};
 });
 assert.ok(bank.length);
 if(ids)assert.equal(bank.length,ids.length);
 const jobs=[];
-for(let i=0;i<bank.length;i+=5)jobs.push({mode:"independent",items:bank.slice(i,i+5)});
+// Exercise the first-choice alternative for every record. Session collisions
+// and later pages are separate regressions in the queue and review-hub tests.
+let batch=[],seen=new Set();
+for(const item of bank){
+  const key=reviewPromptKey(exerciseById[item.next]);
+  if(batch.length===5||seen.has(key)){
+    jobs.push({mode:"independent",items:batch});
+    batch=[];seen=new Set();
+  }
+  batch.push(item);seen.add(key);
+}
+if(batch.length)jobs.push({mode:"independent",items:batch});
 const cases=new Map();
-for(const q of bank)cases.set(q.subject+"/"+q.kind,q);
+for(const q of bank){
+  const group=[q.subject,q.kind,q.warm?"warm":q.probe?"check":"local"].join("/");
+  cases.set(env.MATHCANVAS_REVIEW_RETRIES==="all"?q.id:group,q);
+}
 for(const q of cases.values()){
   jobs.push({mode:"assisted",items:[q]});
   jobs.push({mode:"retry",items:[q]});
 }
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
-const context=await browser.newContext({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
- viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce",locale:"ja-JP"});
-const page=await context.newPage();
 const rows=[],errors=[];
-page.on("pageerror",err=>errors.push(String(err).slice(0,200)));
+let page;
+async function freshPage(){
+  if(page)await page.close();
+  page=await browser.newPage({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
+    viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce",locale:"ja-JP"});
+  page.on("pageerror",err=>errors.push(String(err).slice(0,200)));
+  await page.goto(url("/review"),{waitUntil:"domcontentloaded"});
+}
 await mkdir(dir,{recursive:true});
 const url=path=>base+path+(env.MATHCANVAS_STATIC==="1"?".html":"");
 async function exercise({items,mode,key}){
@@ -104,9 +136,20 @@ async function exercise({items,mode,key}){
     };
     const openGuide=async()=>{
       await click(first('button[aria-label="復習するところを探す"]'));
-      require(first(".warmup-repair h3")?.innerText===q.repair,"wrong repair");
+      if(q.probe){
+        require(first(".diagnostic-sequence")?.dataset.checkId===q.probe,"wrong check");
+        inspect("check");
+        await click(all(".diagnostic-sequence button").find(e=>e.innerText==="問題の考え方を見る"));
+      }
+      require(first(q.warm?".warmup-repair":".local-repair"),"wrong guide");
+      const title=first(".repair-card h3");
+      require(title&&(q.repair.includes("$")||title.innerText===q.repair),"wrong repair "+title?.innerText);
+      for(let k=0;k<24;k++){
+        inspect("help-"+k);
+        if(button().innerText==="元の問いに戻る")break;
+        await click(button());
+      }
       require(button().innerText==="元の問いに戻る","wrong return");
-      inspect("help");
       await click(button());
       require(root().dataset.questionId===q.next&&!first(".review-guide"),"lost alternate");
       inspect("returned");
@@ -121,11 +164,11 @@ async function exercise({items,mode,key}){
           const action=expected==="retry"?all(".feedback button").find(e=>e.innerText==="もう一度解く"):button();
           await click(action);
         }
-        const last=records().filter(a=>a.exerciseId===q.next).at(-1);
+        const last=records().filter(a=>a.exerciseId===q.next&&a.reviewOf===id).at(-1);
         if(last?.outcome===expected)break;
         await click(button());
       }
-      const last=records().filter(a=>a.exerciseId===q.next).at(-1);
+      const last=records().filter(a=>a.exerciseId===q.next&&a.reviewOf===id).at(-1);
       require(last?.outcome===expected&&last.reviewOf===id,"wrong saved result");
     };
     inspect("question");
@@ -144,7 +187,7 @@ async function exercise({items,mode,key}){
       await enter();
       await submit("assisted");
     }
-    const attempts=records().filter(a=>a.exerciseId===q.next);
+    const attempts=records().filter(a=>a.exerciseId===q.next&&a.reviewOf===id);
     require(attempts.length===(mode==="retry"?2:1),"wrong attempt count "+attempts.length);
     if(mode==="independent"){
       for(let k=0;k<24&&root()?.dataset.questionId===q.next;k++){
@@ -158,8 +201,9 @@ async function exercise({items,mode,key}){
   return {rows,saved:localStorage.getItem(key)};
 }
 try{
-  await page.goto(url("/review"),{waitUntil:"domcontentloaded"});
   for(const [n,job] of jobs.entries()){
+    // Every job supplies its own history. Release WebKit's navigation cache.
+    if(n%120===0)await freshPage();
     const {mode,items}=job;
     const seed=items.map((item,i)=>({id:"seed-"+i,exerciseId:item.id,at:Date.now()-DAY*2+i,
       outcome:"independent",method:item.kind==="paper"?"self":"auto"}));
@@ -169,9 +213,17 @@ try{
       await page.locator(".review-start button").waitFor({timeout:12000});
       const result=await page.evaluate(exercise,{...job,key:STORAGE_KEY});
       const attempts=parseBackup(result.saved);
+      // The variant can also have its own prior record in this batch.
+      // Check new credit against the source, never treat that prior as new.
+      assert.deepEqual(attempts.slice(0,seed.length),seed);
+      const fresh=attempts.slice(seed.length);
+      assert.equal(fresh.length,items.length*(mode==="retry"?2:1));
       for(const q of items){
         assert.equal(stateFor(q.id,attempts).retained,mode==="independent",q.id);
-        assert.equal(stateFor(q.next,attempts).label,"未回答",q.id);
+        const earned=fresh.filter(a=>a.reviewOf===q.id);
+        assert.equal(earned.length,mode==="retry"?2:1,q.id);
+        assert.ok(earned.every(a=>a.exerciseId===q.next));
+        assert.equal(stateFor(q.next,earned).label,"未回答",q.id);
       }
       rows.push(...result.rows);
     }catch(e){
@@ -184,7 +236,8 @@ try{
   }
 }finally{await browser.close()}
 const failed=rows.filter(r=>r.failures.length);
-const summary={engine,width,height,originals:bank.length,checked:rows.filter(r=>r.mode==="independent").length,
+const summary={engine,width,height,shard,parts,originals:bank.length,warmups:bank.filter(q=>q.warm).length,
+  dedicated:bank.filter(q=>pairedReviews.has(q.id)).length,checked:rows.filter(r=>r.mode==="independent").length,
   assisted:rows.filter(r=>r.mode==="assisted").length,retried:rows.filter(r=>r.mode==="retry").length,
   states:rows.reduce((sum,r)=>sum+r.states.length,0),failed:failed.length,errors:errors.length};
 await writeFile(dir+"/results.json",JSON.stringify({summary,rows,errors}));

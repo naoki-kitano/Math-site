@@ -12,7 +12,8 @@ import { contentModule } from "../scripts/content-module.mjs";
 const compile = path => ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const url = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
 const contentURL = contentModule(new URL('../app/content/lessons.ts',import.meta.url));
-const {lessons,exercises,exerciseById} = await import(contentURL);
+const catalogue = await import(contentURL);
+const {lessons,exercises,exerciseById} = catalogue;
 const progress = await import(contentModule(new URL('../app/lib/progress.ts',import.meta.url)));
 const {DAY,parseBackup,mergeAttempts,stateFor,historyFor,attemptedExercises,alternateFor,matchesNumber,dueExercises} = progress;
 const at = Date.now()-10*DAY;
@@ -63,8 +64,8 @@ test('junior prerequisite routes exist across all subjects and preserve saved pr
 // Exercise the real display consumers, not just KaTeX parsing of source strings.
 // Share the loaded catalogue instead of embedding its multi-megabyte data URL recursively
 // in every client component. This is the same object used by the assertions above.
-globalThis.__mathcanvasDisplayContent={lessons,exercises,exerciseById};
-const displayContentURL=url('export const {lessons,exercises,exerciseById}=globalThis.__mathcanvasDisplayContent;');
+globalThis.__mathcanvasDisplayContent=catalogue;
+const displayContentURL=url('export const {lessons,exercises,exerciseById,questionBank,warmupReviews,pairedReviews}=globalThis.__mathcanvasDisplayContent;');
 const displayCache=new Map();
 function displayModule(file){
  if(file.href===new URL('../app/content/lessons.ts',import.meta.url).href)return displayContentURL;
@@ -325,7 +326,9 @@ test('derivative review fixes preserve the required decision and targeted supple
   ['m3-parametric-derivative-practice-5-v1','m3-parametric-derivative-review-zero-horizontal-v1']
  ])assert.equal(alternateFor(source).id,target);
  for(const n of [4,5])assert.match(alternateFor('m3-inverse-derivative-practice-'+n+'-v1').family,/applicability$/);
- assert.match(e('m3-inverse-derivative-ready-2-v1').prompt,/公式を使える/);
+ const inverse=e('m3-inverse-derivative-ready-2-v1');
+ assert.match(inverse.prompt,/対応する点で逆関数の微分公式が使えます/);
+ assert.match(inverse.prompt,/\$f'\(2\)=3\$.*\$g'\(f\(2\)\)\$/);
  for(const [key,number] of [['derivative-meaning',4],['power-derivatives',6],['chain-rule-functions',6]]){
   assert.equal(e('m3-derivatives-check-practice-m3-'+key+'-v1').prompt,e('m3-'+key+'-practice-'+number+'-v1').prompt);
  }
@@ -871,7 +874,8 @@ test('hints, early answers, and mistakes stay due and cannot establish independe
   }
 });
 test('retention needs independent answers on different exercises and different days',()=>{
-  const id='r-practice-1-v1',other='r-review-cancel-v1';
+  const id='r-practice-1-v1',other='review-r-practice-1-v1';
+  assert.equal(progress.reviewAlternateFor(id).id,other);
   const first=attempt('a',id);
   assert.ok(!stateFor(id,[first,attempt('b',other,'independent',1,id)]).retained);
   assert.ok(!stateFor(id,[first,attempt('b',id,'independent',DAY)]).retained);
@@ -880,12 +884,21 @@ test('retention needs independent answers on different exercises and different d
   assert.equal(stateFor(id,[first],at).due,false);
   assert.equal(stateFor(id,[first],at+DAY).due,true);
 });
-test('a variant belongs only to its review target; variants rotate',()=>{
+test('a historical factorization question cannot certify the supplied-product decision',()=>{
   const id='r-practice-1-v1';
-  const first=alternateFor(id),list=[attempt('a',first.id,'independent',0,id)];
+  const old=[attempt('a',id),attempt('b','r-review-cancel-v1','independent',DAY,id)];
+  const restored=parseBackup(JSON.stringify({version:1,attempts:old}));
+  assert.deepEqual(restored,old);
+  assert.equal(stateFor(id,restored).retained,false);
+  assert.equal(stateFor(id,restored).needsHelp,true);
+  assert.equal(stateFor('r-review-cancel-v1',restored).label,'未回答');
+});
+test('a variant belongs only to its review target; variants rotate',()=>{
+  const id='r-practice-2-v1';
+  const first=progress.reviewAlternateFor(id),list=[attempt('a',first.id,'independent',0,id)];
   assert.equal(historyFor(first.id,list).length,0);
   assert.deepEqual(attemptedExercises(list).map(e=>e.id),[id]);
-  assert.notEqual(alternateFor(id,list).id,first.id);
+  assert.notEqual(progress.reviewAlternateFor(id,list).id,first.id);
 });
 test('backups reject malformed data and merge without duplicate attempts',()=>{
   const a=attempt('a','p-practice-1-v1');
@@ -919,7 +932,8 @@ test('an abandoned preview remains due; final paper self-evaluation resolves tha
   assert.equal(mergeAttempts([{...final,at:seen.at}],[seen])[0].outcome,'independent');
 });
 test('paper previews do not erase independent successes across days, but hints still do',()=>{
-  const id='r-practice-1-v1',other='r-review-cancel-v1';
+  const id='r-practice-1-v1',other='review-r-practice-1-v1';
+  assert.equal(progress.reviewAlternateFor(id).id,other);
   let record=mergeAttempts([attempt('session1',id,'seen')],[attempt('session1',id,'independent',100)]);
   record=mergeAttempts(record,[attempt('session2',other,'seen',2*DAY,id)]);
   assert.ok(stateFor(id,record).needsHelp);

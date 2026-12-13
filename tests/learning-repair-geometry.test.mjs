@@ -160,3 +160,93 @@ test('the histogram keeps one visible tile per person, with the left endpoint in
   }
   assert.deepEqual([...Map.groupBy(durationTiles(1),v=>v.bin).values()].map(a=>a.length),[1,3,3,3,2]);
 });
+
+const {boxScene,cubeVertices,movesBox}=await loadContent('../lib/box-geometry');
+const {questionBank,lessons}=await loadContent('lessons');
+const {localRepairFor}=await loadContent('local-repair');
+const boxes=questionBank.filter(q=>q.steps[0]?.box);
+const boxExamples=lessons.flatMap(l=>l.examples).filter(e=>e.steps[0]?.box);
+
+test('box statements, working, guided questions, chapter copies and diagrams share all givens',()=>{
+  const match=q=>/^(?:ma-space-lines(?:-planes)?|ma-space-angle-distance|ma-solid-sections|ma-space-construction-check)$/.test(q.lesson)
+   &&/(?:edge-position|diagonal-position|line-plane|two-planes|space-distance|space-projection|corner-section|parallel-section)$/.test(q.family);
+  assert.deepEqual(questionBank.filter(match).map(q=>q.id).sort(),boxes.map(q=>q.id).sort());
+  assert.ok(boxExamples.length>=8);
+  for(const q of [...boxes,...boxExamples]){
+    const item=q.steps[0].box,proof=q.steps.map(step=>step.text).join("");
+    const has=term=>assert.ok(q.prompt.includes(term),q.id+" "+term);
+    if(item.kind==="projection"){
+      has(item.bottom+item.top);
+      const [x,y,z]=cubeVertices[item.top];
+      assert.equal(z,1);
+      assert.deepEqual(cubeVertices[item.foot],[x,y,0]);
+      assert.notEqual(item.bottom,item.foot);
+      assert.ok(proof.includes("\\angle "+item.top+item.bottom+item.foot),q.id);
+    }else if(item.kind==="distance"){
+      has("AB="+item.base+",AE="+item.height);
+      assert.ok(proof.includes("="+Math.sqrt(item.base**2+item.height**2)+"$"),q.id);
+      assert.ok(proof.includes("EA="+item.height+"$"),q.id);
+    }else if(item.kind==="section"){
+      has("一辺 $"+item.side+"$");
+      has(item.parallel?"縦の四辺":"$P,Q,R$");
+    }else if(item.kind==="line-plane"){
+      has(item.edge);has(item.face);
+      assert.ok(proof.includes("平行")||proof.includes("含まれ")||proof.includes("垂直"));
+    }else{
+      has(" $"+item.first+"$");has(" $"+item.second+"$");
+      if(item.kind==="planes"){
+        const common=[...item.first].filter(v=>item.second.includes(v));
+        assert.ok(proof.includes(common.length?"垂直":"平行"));
+      }else{
+        const [a,b,c,d]=[...item.first,...item.second].map(k=>cubeVertices[k]);
+        const u=diff(b,a),v=diff(d,c);
+        const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+        const relation=dot(n,n)===0?/平行です/:dot(diff(c,a),n)!==0?/ねじれの位置/:/交わります/;
+        assert.match(proof,relation,q.id);
+      }
+    }
+  }
+});
+test('the rotating view preserves the solid and ends face-on with a true triangle or section',()=>{
+  const drawings=[...boxes,...boxExamples].map(q=>q.steps[0].box).filter(movesBox);
+  assert.ok(drawings.some(d=>d.kind==="section")&&drawings.some(d=>d.kind==="projection")&&drawings.some(d=>d.kind==="distance"));
+  for(const task of drawings){
+    const before=boxScene(task,0);
+    for(let i=0;i<=50;i++){
+      const stage=boxScene(task,i/50);
+      assert.deepEqual(stage.points,before.points);
+      for(const [name,[x,y]] of Object.entries(stage.screen)){
+        if(stage.context===0&&!(stage.cut.includes(name)||stage.triangle&&[stage.triangle.foot,stage.triangle.top,stage.triangle.bottom].includes(name)))continue;
+        assert.ok(x>5&&x<295&&y>5&&y<203,JSON.stringify([task,i,name,x,y]));
+      }
+    }
+    const {points:p,screen:v,triangle,cut,scale}=boxScene(task,1);
+    if(triangle){
+      const {top:a,foot:b,bottom:c}=triangle;
+      close(dot(diff(v[a],v[b]),diff(v[c],v[b])),0);
+      for(const [l,r] of [[a,b],[b,c],[a,c]])close(dist(v[l],v[r])/scale,dist(p[l],p[r]));
+      assert.ok(v[b][1]>v[a][1]);close(v[b][1],v[c][1]);
+    }else{
+      const pairs=task.parallel?["AE","BF","CG","DH"]:["AB","AD","AE"];
+      assert.equal(cut.length,pairs.length);
+      for(const [i,key] of cut.entries()){
+        const [a,b]=pairs[i],next=cut[(i+1)%cut.length];
+        closePoint(p[key],midpoint(p[a],p[b]));
+        close(dist(v[key],v[next])/scale,task.parallel?task.side:task.side/Math.SQRT2);
+      }
+      if(task.parallel)close(dot(diff(v.Q,v.P),diff(v.S,v.P)),0);
+    }
+  }
+});
+
+test('a geometry reminder does not classify the lines being retried as an intermediate fact',()=>{
+  for(const prefix of ["","ma-space-construction-check-"]){
+    for(const [family,n,hidden] of [["edge",prefix?1:7,"$AB$ と $CG$"],["diagonal",2,"$FH\\parallel BD$"],["diagonal",3,"$AC$ と $BD$"]]){
+      const q=boxes.find(q=>q.id===prefix+"ma-space-lines-"+family+"-position-"+n+"-v1");
+      const card=localRepairFor(q);
+      const beforeRetry=JSON.stringify(card).replaceAll("\\\\","\\");
+      assert.ok(!beforeRetry.includes(hidden),q.id);
+      if(family==="diagonal")assert.ok(beforeRetry.includes("$BG$ と $CF$"),q.id);
+    }
+  }
+});

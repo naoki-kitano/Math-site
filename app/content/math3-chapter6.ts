@@ -48,7 +48,7 @@ add("antiderivative-constant","原始関数と積分定数","曲線を上下に�
  iq("constant","0","0",all,m`微分してゼロになる関数を考えます。`,m`一つの区間で導関数が常に $0$ なら、その関数は定数です。`,"(C)'=0"),
  iq("constant","(2x+1)","x^2+x",all,m`和の各項を逆にたどります。`,m`$(x^2)'=2x$、$(x)'=1$。`,"(x^2+x+C)'=2x+1"),
  q("initial-value",m`$F'=1$、$F(2)=5$ を満たす $F$ は？`,m`$F=x+3$。`,m`$F=x+C$ に代入します。`,m`$5=2+C$ より $C=3$。$F'=1$ も確認できます。`),
- q("constant",m`$\int2x\,dx=x^2$ とだけ書くと、何が不足していますか。`,m`任意の積分定数 $C$。`,m`定数を足した原始関数もあります。`,m`不定積分は $x^2+C$。$x^2$ はその一つにすぎません。`),
+ q("constant",m`$\int2x\,dx=x^2$ とだけ書くと、何が不足していますか。`,m`任意の積分定数 $C$。`,m`微分して $2x$ になる関数は、$x^2$ のほかにもありますか。`,m`どんな定数 $C$ でも $(x^2+C)'=2x$。不定積分では原始関数をすべて表します。`),
  q("initial-value",m`$F'=2x+1$、$F(0)=-2$ のとき $F$ は？`,m`$F=x^2+x-2$。`,m`$F=x^2+x+C$ に、$x=0$ のとき $F=-2$ という条件を入れます。`,m`$F=x^2+x+C$、$C=-2$。微分すると $2x+1$。`)
 ],[
  iq("constant","4x^3","x^4",all,m`微分で指数が一つ下がるので、$x^4$ の導関数を調べます。`,m`$x^4$ の導関数が $4x^3$ です。`,"(x^4+C)'=4x^3"),
@@ -64,7 +64,7 @@ add("power-integrals","べきと逆数の積分","微分で元のべきに戻す
  example("逆数は対数へ戻す",iq("reciprocal",m`\dfrac1x`,m`\log|x|`,nonzero,m`指数が $-1$ なので対数の微分を使います。`,m`$x<0$ でも $\log(-x)$ の導関数は $\dfrac{-1}{-x}=\dfrac1x$。`,m`(\log|x|+C)'=\dfrac1x`))
 ],[
  s("power","増やした指数で割る",m`$r\ne-1$ のとき、指数を一つ増やし、その新しい指数で割ります。分数指数では $x>0$ で公式を使います。`,m`\int x^r\,dx=\frac{x^{r+1}}{r+1}+C`,m`$\int\sqrt{x}\,dx$ は？`,m`$x^{\frac12}$ と読み、$\dfrac23x^{\frac32}+C$。微分すると $x^{\frac12}$。`),
- s("reciprocal","対数の絶対値",m`$\dfrac1x$ はべきの積分公式の例外です。$\log|x|$ を微分すると、正負どちらの区間でも $\dfrac1x$ になります。`,m`\int\frac1x\,dx=\log|x|+C`,m`$x<0$ で $\int\dfrac2x\,dx$ は？`,m`$2\log|x|+C$。微分は $\dfrac2x$。$0$ は含めません。`)
+ s("reciprocal","対数の絶対値",m`$0$ を含まない一つの区間で考えます。$x>0$ でも $x<0$ でも、$\log|x|$ の微分は $\frac1x$ です。`,m`\int\frac1x\,dx=\log|x|+C`,m`$x<0$ で $\int\dfrac7x\,dx$ は？`,m`$7\log|x|+C$ です。$x<0$ では $\log|x|=\log(-x)$ で、微分すると $\frac{-1}{-x}=\frac1x$ です。`)
 ],[
  iq("power","x^2",m`\dfrac{x^3}3`,all,m`どのべきを微分すると $x^2$ の項になりますか。`,m`指数は $2+1=3$。`,m`(\dfrac{x^3}3+C)'=x^2`),
  iq("reciprocal",m`\dfrac2x`,m`2\log|x|`,nonzero,m`定数倍を残します。`,m`$\dfrac1x$ の原始関数を二倍します。`,m`(2\log|x|+C)'=\dfrac2x`)
@@ -91,8 +91,8 @@ add("trig-basic-integrals","三角関数の基本積分","答えを微分した�
  example("余弦の微分の負号を戻す",iq("sin-cos",m`\sin x`,m`-\cos x`,all,m`$\cos x$ を微分すると負号が付きます。`,m`$(-\cos x)'=-(-\sin x)=\sin x$。`,m`(-\cos x+C)'=\sin x`)),
  example("正接の微分に戻す",iq("tan-primitive",m`\dfrac1{\cos^2x}`,m`\tan x`,trigDomain,m`$\tan x$ の導関数と一致します。`,m`$\cos x\ne0$ の区間で正接を使います。`,m`(\tan x+C)'=\dfrac1{\cos^2x}`))
 ],[
- s("sin-cos","正弦と余弦の符号",m`$(\cos x)'=-\sin x$ なので、$\sin x$ の原始関数は $-\cos x$。$\cos x$ の原始関数は $\sin x$ です。`,m`(-\cos x)'=\sin x,\quad(\sin x)'=\cos x`,m`$\int(\sin x+\cos x)\,dx$ は？`,m`$-\cos x+\sin x+C$。微分すると $\sin x+\cos x$。`),
- s("tan-primitive","分母が余弦の二乗",m`正接の導関数を逆に使います。$\cos x=0$ では元の式も正接も定義されません。`,m`(\tan x)'=\frac1{\cos^2x}`,m`$\int\dfrac2{\cos^2x}\,dx$ は？`,m`$2\tan x+C$。$\cos x\ne0$ の各区間で成り立ちます。`)
+ s("sin-cos","正弦と余弦の符号",m`$(\cos x)'=-\sin x$ なので、$\sin x$ の原始関数は $-\cos x$。$\cos x$ の原始関数は $\sin x$ です。`,m`(-\cos x)'=\sin x,\quad(\sin x)'=\cos x`,m`$\int(3\sin x+2\cos x)\,dx$ は？`,m`$-3\cos x+2\sin x+C$ です。微分すると $3\sin x+2\cos x$ に戻ります。`),
+ s("tan-primitive","分母が余弦の二乗",m`正接の導関数を逆に使います。$\cos x=0$ では元の式も正接も定義されません。`,m`(\tan x)'=\frac1{\cos^2x}`,m`$\cos x\ne0$ の一つの区間で $\int\dfrac5{\cos^2x}\,dx$ は？`,m`$5\tan x+C$ です。微分すると $\frac5{\cos^2x}$ に戻ります。`)
 ],[
  iq("sin-cos",m`\cos x`,m`\sin x`,all,m`正弦の微分を逆に読みます。`,m`$(\sin x)'=\cos x$ で、定数を足しても導関数は変わりません。`,m`(\sin x+C)'=\cos x`),
  iq("tan-primitive",m`\dfrac2{\cos^2x}`,m`2\tan x`,trigDomain,m`定数 $2$ を残します。`,m`正接の微分の二倍です。`,m`(2\tan x+C)'=\dfrac2{\cos^2x}`)
@@ -117,7 +117,7 @@ add("exponential-integrals","指数関数の積分","指数関数を微分する
 ],m`定数 $a>0$、$a\ne1$ では、微分で掛かる $\log a$ で割ります。`,[
  example("自然対数の底",iq("exponential","e^x","e^x",all,m`微分して変わらない関数です。`,m`原始関数にも $e^x$ を使います。`,"(e^x+C)'=e^x")),
  example("一般の底",iq("exponential","2^x",m`\dfrac{2^x}{\log2}`,all,m`微分すると $\log2$ が掛かります。`,m`定数 $\log2$ で割れば係数が消えます。`,m`(\dfrac{2^x}{\log2}+C)'=\dfrac{2^x\log2}{\log2}=2^x`))
-],[s("exponential","微分で生じる係数を補う",m`$a>0$、$a\ne1$ のとき、$a^x$ の微分で $\log a$ が掛かります。原始関数ではこの定数で割ります。`,m`\int a^x\,dx=\frac{a^x}{\log a}+C`,m`$\int3^x\,dx$ は？`,m`$\dfrac{3^x}{\log3}+C$。微分すると分母の $\log3$ と微分で出る $\log3$ が消えます。`)],[
+],[s("exponential","微分で生じる係数を補う",m`$a>0$、$a\ne1$ のとき、$a^x$ の微分で $\log a$ が掛かります。原始関数ではこの定数で割ります。`,m`\int a^x\,dx=\frac{a^x}{\log a}+C`,m`$\int7^x\,dx$ は？`,m`$\dfrac{7^x}{\log7}+C$ です。微分で掛かる $\log7$ が分母と打ち消し合います。`)],[
  iq("exponential","3e^x","3e^x",all,m`定数倍をそのまま残します。`,m`$e^x$ の原始関数を三倍します。`,"(3e^x+C)'=3e^x"),
  iq("exponential","3^x",m`\dfrac{3^x}{\log3}`,all,m`微分で出る $\log3$ を割ります。`,m`$(3^x)'=3^x\log3$ なので、$\log3$ で割ると導関数が $3^x$ になります。`,m`(\dfrac{3^x}{\log3}+C)'=3^x`)
 ],[
@@ -167,8 +167,8 @@ add("reverse-chain-integrals","内側の微分を見付ける","内側の式の�
 ],m`合成関数を微分した形全体を探します。足りないのが定数倍だけなら調整できます。`,[
  example("中身と微分がそろっている",iq("reverse-chain","2xe^{x^2}","e^{x^2}",all,m`$x^2$ の微分 $2x$ が外にあります。`,m`合成関数の微分をそのまま逆にたどります。`,"(e^{x^2}+C)'=2xe^{x^2}")),
  example("係数だけを合わせる",iq("reverse-chain","xe^{x^2}",m`\dfrac12e^{x^2}`,all,m`必要な $2x$ に対して外には $x$ があります。`,m`$x=\dfrac12\cdot2x$ と見て、原始関数に $\dfrac12$ を掛けます。`,m`(\dfrac12e^{x^2}+C)'=xe^{x^2}`))
-],[s("reverse-chain","合成関数の微分を逆に読む",m`中身を微分した因子が外にあるか確かめます。$F'=f$ なら、合成関数の微分から次が成り立ちます。`,m`\int f(g(x))g'(x)\,dx=F(g(x))+C`,m`$\int x\cos(x^2)\,dx$ は？`,m`$\dfrac12\sin(x^2)+C$。微分すると $\dfrac12\cos(x^2)\cdot2x=x\cos(x^2)$。`),
- s("applicability","中身の微分で割ればよいとは限らない",m`外に内側の微分がないとき、変数で割るだけでは積分できません。提案した答案を微分して確かめます。`,m`\left(\frac{e^{x^2}}{2x}\right)'=e^{x^2}-\frac{e^{x^2}}{2x^2}\quad(x\ne0)`,m`$\dfrac{e^{x^2}}{2x}$ は、$x=0$ を含まない区間で $e^{x^2}$ の原始関数ですか。`,m`違います。導関数に $-\dfrac{e^{x^2}}{2x^2}$ が残り、$e^{x^2}$ と一致しません。`)],[
+],[s("reverse-chain","合成関数の微分を逆に読む",m`$F'=f$ で $g$ が微分可能なら、合成関数の微分を逆に使えます。外に $g'(x)$ またはその定数倍があるかを見ます。`,m`\int f(g(x))g'(x)\,dx=F(g(x))+C`,m`$\int x\cos(2x^2)\,dx$ は？`,m`内側の微分は $4x$ なので、$\dfrac14\sin(2x^2)+C$ です。微分すると $\frac14\cos(2x^2)\cdot4x=x\cos(2x^2)$ です。`),
+ s("applicability","中身の微分で割ればよいとは限らない",m`外側の原始関数を内側の導関数で割ると、割った式も微分の対象になります。$x>0$ で $u=x^2$ とし、$u$ の原始関数 $\frac{u^2}2$ を $2x$ で割ってみます。`,m`\frac{(x^2)^2}{2}\cdot\frac1{2x}=\frac{x^3}4`,m`$x>0$ で $\frac{x^3}4$ は $x^2$ の原始関数ですか。`,m`いいえ。微分すると $\frac34 x^2$ で、$x^2$ に戻りません。`)],[
  iq("reverse-chain","2x(x^2+1)^2",m`\dfrac{(x^2+1)^3}3`,all,m`中身 $x^2+1$ の微分が外にあります。`,m`$(x^2+1)'=2x$ が外の因子と一致するので、中身を保って二乗を三乗へ戻し、$3$ で割ります。`,m`(\dfrac{(x^2+1)^3}3+C)'=2x(x^2+1)^2`),
  q("applicability",m`$\dfrac{e^{x^2}}{2x}$（$x>0$）を微分し、$e^{x^2}$ の原始関数か確かめなさい。`,m`原始関数ではありません。`,m`$\dfrac1{2x}$ も微分されます。`,m`導関数は $e^{x^2}-\dfrac{e^{x^2}}{2x^2}$ で元に戻りません。`)
 ],[
@@ -192,7 +192,7 @@ add("log-derivative-integrals","分母の微分と対数","分母の微分が分
 ],m`分子が分母 $f(x)$ の微分の定数倍 $kf'(x)$ なら、原始関数は $k\log|f(x)|+C$。$f(x)=0$ は除きます。`,[
  example("常に正の分母",iq("log-form",m`\dfrac{2x}{x^2+1}`,m`\log(x^2+1)`,all,m`分母の微分が分子と一致します。`,m`$x^2+1>0$ なので絶対値は不要です。`,m`(\log(x^2+1)+C)'=\dfrac{2x}{x^2+1}`)),
  example("一次式の係数と絶対値",iq("log-form",m`\dfrac1{2x+1}`,m`\dfrac12\log|2x+1|`,m`$-\dfrac12$ を含まない区間。`,m`分母の微分は $2$ で、分子はその半分です。`,m`係数 $\dfrac12$ を付け、絶対値を残します。`,m`(\dfrac12\log|2x+1|+C)'=\dfrac1{2x+1}`))
-],[s("log-form","分母の変化率を分子と照合する",m`分母がゼロでない一つの区間で使います。分母の微分に対して分子が定数倍なら、その定数を外へ出します。`,m`\int\frac{f'(x)}{f(x)}\,dx=\log|f(x)|+C`,m`$\int\dfrac{x}{x^2+1}\,dx$ は？`,m`$\dfrac12\log(x^2+1)+C$。微分は $\dfrac12\cdot\dfrac{2x}{x^2+1}$。分母は正なので絶対値を外せます。`)],[
+],[s("log-form","分母の変化率を分子と照合する",m`$f$ が微分可能で $0$ にならない区間で使います。分子が分母の導関数の定数倍なら、その定数を外へ出します。`,m`\int\frac{f'(x)}{f(x)}\,dx=\log|f(x)|+C`,m`$\int\dfrac{x}{x^2+9}\,dx$ は？`,m`分母は常に正で、その微分は分子の $2$ 倍です。したがって、$\dfrac12\log(x^2+9)+C$ です。微分すると $\dfrac12\cdot\dfrac{2x}{x^2+9}$ です。`)],[
  iq("log-form",m`\dfrac1{x+1}`,m`\log|x+1|`,m`$-1$ を含まない区間。`,m`分母の微分は分子にどう対応しますか。`,m`対数の微分の形です。`,m`(\log|x+1|+C)'=\dfrac1{x+1}`),
  iq("log-form",m`\dfrac{2x}{x^2+4}`,m`\log(x^2+4)`,all,m`分母は正で、その微分が分子です。`,m`絶対値なしの対数へ戻します。`,m`(\log(x^2+4)+C)'=\dfrac{2x}{x^2+4}`)
 ],[
@@ -249,10 +249,10 @@ add("trig-substitution","三角置換と角の範囲","三角関数の恒等式�
  ]},
  example("根号が微分と消える",iq("trig-sub",m`\dfrac1{\sqrt{1-x^2}}`,m`\theta`,circleRange,m`同じ置換で、分母と $dx$ の余弦が約分できます。`,m`$\int\dfrac{\cos\theta}{\cos\theta}\,d\theta=\theta+C$。$\sin\theta=x$ を微分すると $\cos\theta\,\theta'=1$。`,m`(\theta+C)'=\dfrac1{\cos\theta}=\dfrac1{\sqrt{1-x^2}}`))
 ],[
- s("trig-sub","円の恒等式で置き換える",m`$-1<x<1$ で $x=\sin\theta$、$-\dfrac\pi2<\theta<\dfrac\pi2$ と選ぶと、$\sqrt{1-x^2}=\cos\theta>0$、$dx=\cos\theta\,d\theta$。`,m`\int\sqrt{1-x^2}\,dx=\int\cos^2\theta\,d\theta`,m`$x=\sin\theta$、$-\frac\pi2<\theta<\frac\pi2$ と置きました。$\int\cos^2\theta\,d\theta$ を積分し、$x$ との関係を示しなさい。`,m`$\dfrac\theta2+\dfrac14\sin2\theta+C=\dfrac12(\theta+x\sqrt{1-x^2})+C$。$\sin\theta=x$、指定範囲の角です。$\theta'=\dfrac1{\sqrt{1-x^2}}$ を使って微分すると元へ戻ります。`),
- s("angle-sign","二乗の平方根は絶対値",m`$\sqrt{u^2}=|u|$ です。余弦に置き換えても、この原則は変わりません。角の範囲から余弦の符号を確かめます。`,m`\sqrt{\cos^2\theta}=|\cos\theta|`,m`$-\frac\pi2<\theta<\frac\pi2$ で $\sqrt{\cos^2\theta}$ を簡単にしなさい。`,m`$\sqrt{\cos^2\theta}=|\cos\theta|$。この範囲では $\cos\theta>0$ なので、$\cos\theta$ です。`)
+ s("trig-sub","円の恒等式で置き換える",m`$-3<x<3$ で $x=3\sin\theta$、$-\frac\pi2<\theta<\frac\pi2$ と置きます。$\cos\theta>0$ なので $\sqrt{9-x^2}=3\cos\theta$、$dx=3\cos\theta\,d\theta$ です。`,m`\int\sqrt{9-x^2}\,dx=9\int\cos^2\theta\,d\theta`,m`$x=3\sin\theta$、$-\frac\pi2<\theta<\frac\pi2$ のとき、$9\int\cos^2\theta\,d\theta$ を計算し、$x$ との関係を示しなさい。`,m`半角公式より $\frac92\theta+\frac94\sin2\theta+C$ です。$\sin2\theta=2\sin\theta\cos\theta$ から、$\frac92\theta+\frac12 x\sqrt{9-x^2}+C$ です。`),
+ s("angle-sign","二乗を根号から出すときの符号",m`$\sqrt{u^2}=|u|$ です。余弦に置き換えても、この原則は変わりません。角の範囲から余弦の符号を確かめます。`,m`\sqrt{\cos^2\theta}=|\cos\theta|`,m`$-\frac\pi2<\theta<\frac\pi2$ で $\sqrt{\cos^2\theta}$ を簡単にしなさい。`,m`$\sqrt{\cos^2\theta}=|\cos\theta|$。この範囲では $\cos\theta>0$ なので、$\cos\theta$ です。`)
 ],[
- q("angle-sign",m`$\sqrt{\cos^2\theta}$ は、範囲の指定なしに $\cos\theta$ とできますか。`,m`できません。$|\cos\theta|$ です。`,m`負の数の二乗の平方根を考えます。`,m`例えば $\theta=\pi$ なら左辺は $1$、$\cos\theta=-1$。`),
+ q("angle-sign",m`$\sqrt{\cos^2\theta}$ は、範囲の指定なしに $\cos\theta$ とできますか。`,m`できません。$|\cos\theta|$ です。`,m`$\cos\theta$ が負になる角を試します。`,m`例えば $\theta=\pi$ なら左辺は $1$、$\cos\theta=-1$。`),
  q("angle-sign",m`$-\dfrac\pi2<\theta<\dfrac\pi2$ のとき、$\sqrt{1-\sin^2\theta}$ を簡単にしなさい。`,m`$\cos\theta$。`,m`指定された角では、単位円上の点は左右どちら側にありますか。`,m`$\sqrt{\cos^2\theta}=|\cos\theta|=\cos\theta$。`)
 ],[
  iq("trig-sub",m`2\sqrt{1-x^2}`,m`x\sqrt{1-x^2}+\theta`,circleRange,m`$x=\sin\theta$ なら、根号は $\cos\theta$、$dx=\cos\theta\,d\theta$ です。`,m`$2\cos^2\theta=1+\cos2\theta$ より、積分は $\theta+\dfrac12\sin2\theta+C$。$\sin2\theta=2x\sqrt{1-x^2}$ で戻します。`,m`(x\sqrt{1-x^2}+\theta+C)'=2\sqrt{1-x^2}`),
@@ -262,11 +262,11 @@ add("trig-substitution","三角置換と角の範囲","三角関数の恒等式�
  iq("trig-sub",m`\dfrac1{\sqrt{4-x^2}}`,m`\theta`,circleTwo,m`分母も $dx$ も $2\cos\theta$ を含みます。`,m`$\int\dfrac{2\cos\theta}{2\cos\theta}\,d\theta=\theta+C$。`,m`(\theta+C)'=\dfrac1{2\cos\theta}=\dfrac1{\sqrt{4-x^2}}`),
  iq("trig-sub",m`\dfrac{x^2}{\sqrt{1-x^2}}`,m`\dfrac12\{\theta-x\sqrt{1-x^2}\}`,circleRange,m`置換すると余弦が消え、正弦の二乗が残ります。`,m`$\int\sin^2\theta\,d\theta=\dfrac\theta2-\dfrac14\sin2\theta+C$。元へ戻します。`,m`\left(\dfrac{\theta-x\sqrt{1-x^2}}2+C\right)'=\dfrac1{2\sqrt{1-x^2}}-\dfrac12\sqrt{1-x^2}+\dfrac{x^2}{2\sqrt{1-x^2}}=\dfrac{x^2}{\sqrt{1-x^2}}`),
  iq("trig-sub",m`\dfrac{x}{\sqrt{1-x^2}}`,m`-\sqrt{1-x^2}`,circleRange,m`三角置換すると $\sin\theta$ の積分になります。`,m`$\int\sin\theta\,d\theta=-\cos\theta+C$。$\cos\theta=\sqrt{1-x^2}$ に戻します。`,m`(-\sqrt{1-x^2}+C)'=\dfrac{x}{\sqrt{1-x^2}}`),
- q("angle-sign",m`$\dfrac\pi2<\theta<\pi$ で $\sqrt{\cos^2\theta}$ は？`,m`$-\cos\theta$。`,m`第二象限の余弦は負です。`,m`平方根は非負なので、負の余弦に負号を付けます。`),
+ q("angle-sign",m`$\dfrac\pi2<\theta<\pi$ で $\sqrt{\cos^2\theta}$ は？`,m`$-\cos\theta$。`,m`第二象限で余弦の符号はどうなりますか。`,m`$\sqrt{\cos^2\theta}=|\cos\theta|$ です。第二象限では $\cos\theta<0$ なので $|\cos\theta|=-\cos\theta$ です。`),
  q("angle-sign",m`$x=2\sin\theta$、$-\dfrac\pi2<\theta<\dfrac\pi2$ のとき、$\sqrt{4-x^2}$ を表しなさい。`,m`$2\cos\theta$。`,m`根号内を $4\cos^2\theta$ とし、$\sqrt4=2$ を使って係数を外へ出します。`,m`$\sqrt{4\cos^2\theta}=2|\cos\theta|=2\cos\theta$。`)
 ],[
  iq("trig-sub",m`\dfrac{1-x^2}{\sqrt{1-x^2}}`,m`\dfrac12\{x\sqrt{1-x^2}+\theta\}`,circleRange,m`正の根号で割ると平方根に戻ります。`,m`元の式は $\sqrt{1-x^2}$。三角置換で $\int\cos^2\theta\,d\theta$ と計算します。`,m`\left(\dfrac{x\sqrt{1-x^2}+\theta}2+C\right)'=\sqrt{1-x^2}=\dfrac{1-x^2}{\sqrt{1-x^2}}`),
- q("angle-sign",m`$\pi<\theta<\dfrac{3\pi}2$ で $\sqrt{4\cos^2\theta}$ は？`,m`$-2\cos\theta$。`,m`第三象限でも余弦は負です。`,m`$2|\cos\theta|$ から、余弦の符号で絶対値を外します。`)
+ q("angle-sign",m`$\pi<\theta<\dfrac{3\pi}2$ で $\sqrt{4\cos^2\theta}$ は？`,m`$-2\cos\theta$。`,m`第三象限では余弦の符号はどうなりますか。`,m`$\sqrt{4\cos^2\theta}=2|\cos\theta|$ です。第三象限では $\cos\theta<0$ なので $-2\cos\theta$ となります。`)
 ],"m3-trig-transform-integrals");
 
 add("parts-introduction","積の微分から部分積分へ","積の微分を逆に読み、微分すると簡単になる側を選びます。",[
@@ -329,7 +329,7 @@ add("algebra-before-integrals","積分の前の式変形","分子の次数や項
  example("積を展開する",iq("expand","(x+1)(x+2)",m`\dfrac{x^3}3+\dfrac32x^2+2x`,all,m`展開すると、積がそのまま積分できるべきの和に変わります。`,m`$(x+1)(x+2)=x^2+3x+2$。項ごとに積分します。`,m`(\dfrac{x^3}3+\dfrac32x^2+2x+C)'=x^2+3x+2=(x+1)(x+2)`)),
  example("分子の各項を分母で割る",iq("divide",m`\dfrac{x^2+1}{x}`,m`\dfrac{x^2}2+\log|x|`,nonzero,m`分母の $x$ で二項をそれぞれ割ります。`,m`$x+\dfrac1x$ となり、べきと対数の基本形へ分かれます。`,m`(\dfrac{x^2}2+\log|x|+C)'=x+\dfrac1x=\dfrac{x^2+1}{x}`))
 ],[
- s("expand","先に積を展開する",m`積のままでは基本形に見えないとき、展開して各項を積分します。積分した式どうしを掛ける規則はありません。`,m`(x+1)^2=x^2+2x+1`,m`$\int(x+1)^2\,dx$ は？`,m`$\dfrac{x^3}3+x^2+x+C$。微分すると展開後の式へ戻ります。`),
+ s("expand","先に積を展開する",m`積のままでは基本形に見えないとき、展開して各項を積分します。積分した式どうしを掛ける規則はありません。`,m`(x+3)^2=x^2+6x+9`,m`$\int(x+3)^2\,dx$ は？`,m`$\dfrac{x^3}{3}+3x^2+9x+C$ です。微分すると $x^2+6x+9$ に戻ります。`),
  s("divide","分子の全項を割る",m`分子が和なら、その各項を同じ分母で割れます。変形前の分母がゼロになる値は除きます。`,m`\frac{x^2+1}{x}=x+\frac1x\quad(x\ne0)`,m`$0$ を含まない区間で $\int\frac{x^2+1}{x}\,dx$ を求めなさい。`,m`$\frac{x^2+1}x=x+\frac1x$ なので、項ごとに積分すると $\frac{x^2}2+\log|x|+C$ です。`)
 ],[
  iq("expand","(x+1)^2",m`\dfrac{x^3}3+x^2+x`,all,m`平方を展開します。`,m`$x^2+2x+1$ を項別に積分します。`,m`(\dfrac{x^3}3+x^2+x+C)'=(x+1)^2`),
@@ -380,8 +380,8 @@ add("trig-transform-integrals","三角関数を積分できる形へ","二乗や
  example("二乗の次数を下げる",iq("half-angle",m`\sin^2x`,m`\dfrac x2-\dfrac{\sin2x}4`,all,m`倍角の公式で二乗を外すと、定数と $\cos2x$ をそれぞれ積分できます。`,m`定数の半分と余弦の積分に分けます。`,m`(\dfrac x2-\dfrac{\sin2x}4+C)'=\dfrac{1-\cos2x}2=\sin^2x`)),
  example("積を一つの正弦へ",iq("product-sum",m`\sin x\cos x`,m`-\dfrac14\cos2x`,all,m`$\sin x\cos x=\dfrac12\sin2x$。`,m`正弦の積分の負号と内側の $2$ で係数を調整します。`,m`(-\dfrac14\cos2x+C)'=\dfrac12\sin2x=\sin x\cos x`))
 ],[
- s("half-angle","二乗を定数と余弦へ",m`半角公式で二乗をなくします。余弦の二乗では正弦の二乗と符号が違います。`,m`\sin^2x=\frac{1-\cos2x}2,\quad\cos^2x=\frac{1+\cos2x}2`,m`$\int\cos^2x\,dx$ は？`,m`$\dfrac x2+\dfrac14\sin2x+C$。微分すると $\dfrac{1+\cos2x}2$。`),
- s("product-sum","積を和に変える",m`積和公式を使うと、角の異なる正弦の和になります。差の角が負のときの符号を保ちます。`,m`2\sin A\cos B=\sin(A+B)+\sin(A-B)`,m`$\int\sin2x\cos x\,dx$ は？`,m`$\dfrac12(\sin3x+\sin x)$ を積分して $-\dfrac16\cos3x-\dfrac12\cos x+C$。微分して積和公式を逆に戻せます。`)
+ s("half-angle","二乗を定数と余弦へ",m`半角公式で二乗をなくします。余弦の二乗では正弦の二乗と符号が違います。`,m`\sin^2x=\frac{1-\cos2x}2,\quad\cos^2x=\frac{1+\cos2x}2`,m`$\int\cos^2(2x)\,dx$ は？`,m`$\cos^2(2x)=\frac{1+\cos4x}{2}$ なので、$\frac x2+\frac18\sin4x+C$ です。`),
+ s("product-sum","積を和に変える",m`積和公式を使うと、角の異なる正弦の和になります。差の角が負のときの符号を保ちます。`,m`2\sin A\cos B=\sin(A+B)+\sin(A-B)`,m`$\int\sin(4x)\cos x\,dx$ は？`,m`$\frac12(\sin5x+\sin3x)$ を積分して $-\frac1{10}\cos5x-\frac16\cos3x+C$ です。`)
 ],[
  iq("half-angle",m`2\sin^2x`,m`x-\dfrac12\sin2x`,all,m`倍にした半角公式を使います。`,m`$2\sin^2x=1-\cos2x$。`,m`(x-\dfrac12\sin2x+C)'=1-\cos2x=2\sin^2x`),
  iq("product-sum",m`2\sin x\cos x`,m`-\dfrac12\cos2x`,all,m`倍角公式の左辺です。`,m`$\sin2x$ の積分へ直します。`,m`(-\dfrac12\cos2x+C)'=\sin2x=2\sin x\cos x`)

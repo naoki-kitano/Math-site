@@ -19,10 +19,10 @@ export const warmupRepairsM2 = {
   "cubic-expansion-0-v1": monomialSquare,
   "cubic-expansion-1-v1": card(
     "負の数を三つ掛ける",
-    "$(-2)^3$ の最初の二つの積は正です。あと一つ、負の数が残ります。",
+    "$(-5)^3$ の最初の二つの積は正です。あと一つ、負の数が残ります。",
     "$(-3)^3$ を求めなさい。",
     m`$(-3)\times(-3)=9$、$9\times(-3)=-27$ です。`,
-    m`(-2)^3=\underbrace{(-2)(-2)}_{4}(-2)=-8`,
+    m`(-5)^3=\underbrace{(-5)(-5)}_{25}(-5)=-125`,
   ),
   "cubic-factorization-0-v1": card(
     "三乗は同じ数三つの積",
@@ -44,7 +44,7 @@ export const warmupRepairsM2 = {
   ),
   "binomial-meaning-1-v1": card(
     "数字と文字を分けて掛ける",
-    m`$x\cdot x$ は $x^2$、$2\cdot2$ は $4$。合わせると $4x^2$ で、係数は $4$ です。`,
+    m`$x\cdot2\cdot x\cdot5$ では $x\cdot x=x^2$、$2\cdot5=10$。合わせると $10x^2$ で、係数は $10$ です。`,
     m`$x\cdot3\cdot x\cdot2$ の $x^2$ の係数は？`,
     m`$3\cdot2=6$ なので $6$ です。`,
   ),
@@ -64,10 +64,10 @@ export const warmupRepairsM2 = {
   ),
   "polynomial-division-1-v1": card(
     "ない項に係数 0 を補う",
-    "$x^3+1$ と等しいまま次数を順に並べるには、値が $0$ の項を補います。",
+    "$3x^3-2$ にない次数の項は、係数を $0$ にして補います。",
     "$2x^3-4x+5$ の $x^2$ の係数は？",
     "$2x^3+0x^2-4x+5$ と書けるので $0$ です。",
-    "x^3+1=x^3+0x^2+0x+1",
+    "3x^3-2=3x^3+0x^2+0x-2",
   ),
   "r-ready-factor-v1": card(
     "積と和で二数を選ぶ",
@@ -195,7 +195,7 @@ export const warmupRepairsM2 = {
   ),
   "higher-equations-0-v1": card(
     "割る前に 0 の場合を調べる",
-    "$x(x-2)=0$ に $x=0$ を入れると成り立ちます。$x$ で割れるのは $x$ が $0$ でない場合だけです。",
+    "$x(x-7)=0$ に $x=0$ を入れると成り立ちます。$x$ で割れるのは $x$ が $0$ でない場合だけです。",
     "$x(x+3)=0$ を先に $x$ で割ると、どの解が消えますか。",
     "$x=0$ が消えます。元の式は $0(0+3)=0$ を満たしますが、割った後の $x+3=0$ は満たしません。",
   ),
@@ -208,7 +208,7 @@ export const warmupRepairsM2 = {
   "chapter-two-check-0-v1": squareOfI,
   "chapter-two-check-1-v1": card(
     "二乗して負の数になる二つの解",
-    m`$(2i)^2=4i^2=-4$。$(-2i)^2$ も $(-2)^2i^2=-4$ です。`,
+    m`$(5i)^2=25i^2=-25$。$(-5i)^2$ も $(-5)^2i^2=-25$ です。`,
     "$x^2=-9$ の解をすべて求めなさい。",
     m`$(\pm3i)^2=9i^2=-9$ なので $x=\pm3i$ です。`,
   ),
@@ -305,8 +305,8 @@ export const warmupRepairsM2 = {
   "trig-angle-change-ready-complement-v1": card(
     "余角は足して直角になる角",
     m`直角は $\frac{\pi}{2}$ ラジアン。ここから元の角を引くと余角です。`,
-    m`$\frac{\pi}{3}$ の余角は？`,
-    m`$\frac{\pi}{2}-\frac{\pi}{3}=\frac{3\pi-2\pi}{6}=\frac{\pi}{6}$ です。`,
+    m`$\frac{\pi}{10}$ の余角は？`,
+    m`$\frac{\pi}{2}-\frac{\pi}{10}=\frac{5\pi-\pi}{10}=\frac{2\pi}{5}$ です。`,
   ),
   "trig-graphs-ready-wave-v1": {
     ...card(
@@ -325,7 +325,7 @@ export const warmupRepairsM2 = {
   ),
   "trig-addition-ready-angle-split-v1": card(
     "円周率をくくって分数を足す",
-    m`$\frac{\pi}{4}+\frac{\pi}{6}$ は $\pi$ が $\frac{1}{4}+\frac{1}{6}$ 個分。分母を $12$ にすると $\frac{3}{12}+\frac{2}{12}$ です。`,
+    m`$\frac{\pi}{3}+\frac{\pi}{5}$ は $\pi$ に掛かる分数を足します。$\frac13+\frac15=\frac5{15}+\frac3{15}=\frac8{15}$ なので、和は $\frac{8\pi}{15}$ です。`,
     m`$\frac{\pi}{3}+\frac{\pi}{4}$ を計算しなさい。`,
     m`$\frac{4\pi}{12}+\frac{3\pi}{12}=\frac{7\pi}{12}$ です。`,
   ),

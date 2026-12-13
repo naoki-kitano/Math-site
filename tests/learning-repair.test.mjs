@@ -196,8 +196,15 @@ test('counterexamples and boundary conditions in the corrected math I and II pro
  assert.equal(5*(4/3)/Math.hypot(1,4/3),4);
  assert.match(exterior.answer,/\\pm\\frac\{4\}\{3\}/);
  const crossings=bySlug.get('derivative-applications').supplements.find(h=>h.id==='crossings');
- assert.match(crossings.text,/x\^3-3x\+2=0/);
- assert.match(crossings.text,/-2,1/);
+ assert.match(crossings.text,/x\^3-27x\+54/);
+ assert.match(crossings.text,/-6,3/);
+ assert.match(crossings.tex,/\(x-3\)\^2\(x\+6\)/);
+ for(const x of [-6,3])assert.equal(x**3-27*x+54,0);
+ assert.equal(3*3**2-27,0);
+ assert.match(crossings.check,/\(x\+4\)\^2\(x-5\)/);
+ assert.match(crossings.answer,/\$-4\$.*\$5\$/);
+ // Neither review polynomial nor its factored form belongs in the reminder.
+ assert.doesNotMatch(JSON.stringify(crossings),/x\^3-3x[+-]2(?!\d)|\(x[+-]1\)\^2\(x[+-]2\)/);
  for(const x of [-2,1])assert.equal(x**3-3*x+2,0);
  for(const x of [-2,4])assert.equal(x**3-12*x-16,0);
  const check=i=>exerciseById['chapter-two-check-'+i+'-v1'];

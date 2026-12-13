@@ -1,3 +1,4 @@
+import {hypotenuseQuestion,legQuestion} from "./right-triangle-questions";
 import {trigTopic as topic,m,w,fraction,anglePrep,lengthPrep,ratioPrep,proportionPrep,specialValues,repairCases,splitTrigOperation} from "./math1-trig-authoring";
 import {addPair,type Worked} from "./math1-topic";
 function sideRoles(vertices:string,right:number,focus:number):Worked{
@@ -5,7 +6,9 @@ function sideRoles(vertices:string,right:number,focus:number):Worked{
  return w(m`三角形 $${vertices}$ で $\angle ${v[right]}=90^\circ$。$\angle ${v[focus]}$ に着目して、斜辺・向かいの辺・斜辺でない隣の辺を答えなさい。`,m`斜辺は $${hyp}$、向かいの辺は $${opp}$、斜辺でない隣の辺は $${adj}$。`,"直角の向かいが斜辺です。次に、着目する角の頂点を含まない辺を探します。",m`直角の頂点 $${v[right]}$ を含まない辺 $${hyp}$ が斜辺。着目する頂点 $${v[focus]}$ を含まない辺 $${opp}$ が向かいの辺です。残る $${adj}$ が斜辺でない隣の辺です。`);
 }
 function pythagoras(a:number,b:number,c:number,missing:"hyp"|"leg"):Worked{
- return w(missing==="hyp"?m`直角三角形の斜辺でない二辺が $${a},${b}$ です。斜辺の長さ $x$ を求めなさい。`:m`直角三角形の斜辺が $${c}$、他の一辺が $${a}$ です。残る辺の長さ $x$ を求めなさい。`,m`$x=${missing==="hyp"?c:b}$。`,"斜辺の二乗だけを等式の片側に置きます。",missing==="hyp"?m`三平方の定理より $x^2=${a}^2+${b}^2=${c*c}$。長さは正なので $x=${c}$。`:m`三平方の定理より $${c}^2=${a}^2+x^2$。$x^2=${c*c}-${a*a}=${b*b}$ で、長さは正なので $x=${b}$。`);
+ const result=w(missing==="hyp"?m`直角三角形の斜辺でない二辺が $${a},${b}$ です。斜辺の長さ $x$ を求めなさい。`:m`直角三角形の斜辺が $${c}$、他の一辺が $${a}$ です。残る辺の長さ $x$ を求めなさい。`,m`$x=${missing==="hyp"?c:b}$。`,"斜辺の二乗だけを等式の片側に置きます。",missing==="hyp"?m`三平方の定理より $x^2=${a}^2+${b}^2=${c*c}$。長さは正なので $x=${c}$。`:m`三平方の定理より $${c}^2=${a}^2+x^2$。$x^2=${c*c}-${a*a}=${b*b}$ で、長さは正なので $x=${b}$。`);
+ result.sameCalculation=missing==="hyp"?hypotenuseQuestion(a,b):legQuestion(c,a);
+ return result;
 }
 export const rightTriangle=topic("m1-right-triangle","直角三角形と辺の対応","直角と着目する角を手掛かりに、辺の役割を決めよう。",[
  m`直角の向かいの辺を斜辺といいます。図を回転しても斜辺は変わりません。最も上にある辺、斜めに描かれた辺、という決め方はしません。`,

@@ -1,3 +1,4 @@
+import {reserveRoots} from "./junior-squares";
 import {J,S,m,q,ns,skill,explained} from "./junior-authoring";
 const radicands=[3,2,5,6,7,10,11,13];
 function simplify(k:number,n:number){
@@ -13,16 +14,21 @@ export const equationExtraBanks=[
  J("方程式と平方根の基礎","root-calculation","平方根の計算と有理化","根号の中を平方数と残りの積に分けると、平方数を根号の外へ出せます。",[m`$a,b\geqq0$ のとき $\sqrt{ab}=\sqrt a\sqrt b$。積全体を二乗すると $ab$ になり、非負であることから確かめられます。`,m`同じ根号の項は $2\sqrt3+\sqrt3=3\sqrt3$ とまとめられます。$\sqrt{a+b}$ を $\sqrt a+\sqrt b$ に分けることは、一般にはできません。`],"分母を有理化するときは、分子にも同じ数を掛けます。",[S("simplify","平方数を外に出す","積として分けます。",squareFactors),S("rationalize","分母の根号を外す","分母の根号と同じ数を、分子と分母に掛けます。",radicands.map(rationalize))],"平方根と二次方程式"),
  J("方程式と平方根の基礎","formula-quantities","式の変形と数量の関係","求める文字を一つ選び、その文字に掛かる数や足された量を取り除きます。",[m`「$x$ について解く」は、$x=$ の形にすることです。数値が一つに決まるとは限らず、ほかの文字を使って表すこともあります。`,"文章題では、文字が何の量かと単位を決め、同じ量を表す式同士を等号で結びます。求めた数が個数や長さとして使えるかも確認します。"],"式を作る前に、何を求めるかを言葉で確かめます。",[S("rearrange","指定された文字を残す","両辺に同じ操作をします。",ns.map(n=>formula(n))),S("word","文章を等式にする","個数と金額を区別します。",ns.map(n=>formula(n,true)))],"等式と方程式")
 ];
+const realSolutions=(equation:string,reason:string)=>explained(
+ equation+" を実数の範囲で解き、理由を答えなさい。",
+ "右辺の符号を見て、実数を二乗するとどんな値を取るか考えます。",
+ reason,
+);
 const cases=[
- [m`$x^2=0$`,"$x=0$。","$0$の二乗だけが$0$です。"],
- [m`$x^2=-1$`,"実数解はありません。","実数の二乗は非負です。"],
- [m`$x^2=4$`,m`$x=2,-2$。`,"正負どちらも二乗すると四です。"],
- [m`$x^2=-4$`,"実数解はありません。","実数の二乗を負にすることはできません。"],
- [m`$(x-1)^2=0$`,"$x=1$。","括弧の中が$0$になる場合だけです。"],
- [m`$x^2=9$`,m`$x=3,-3$。`,"正負どちらも二乗すると九です。"],
- [m`$(x+2)^2=0$`,"$x=-2$。","括弧の中が$0$になる場合だけです。"],
- [m`$x^2=-9$`,"実数解はありません。","実数の二乗は非負です。"]
-].map(([expr,answer,why])=>q(expr+" を実数の範囲で解き、理由を答えなさい。",answer+why,"右辺の符号を見て、実数の平方の性質を使います。",why+answer));
+ realSolutions(m`$x^2=0$`,m`二乗して $0$ になるのは $0$ だけなので、$x=0$。`),
+ realSolutions(m`$x^2=-1$`,m`実数の二乗は $0$ 以上なので、実数解はありません。`),
+ reserveRoots(realSolutions(m`$x^2=4$`,m`$4$ は正なので平方根は二つ。$2^2=(-2)^2=4$ より $x=\pm2$。`),2),
+ realSolutions(m`$x^2=-4$`,m`実数の二乗は負にならないので、実数解はありません。`),
+ realSolutions(m`$(x-1)^2=0$`,m`二乗して $0$ になるのは $0$ だけ。$x-1=0$ より $x=1$。`),
+ realSolutions(m`$x^2=2$`,m`$2$ は正なので平方根は二つ。根号が表す正の値と、その反対の数で $x=\pm\sqrt2$。`),
+ realSolutions(m`$(x+2)^2=0$`,m`二乗して $0$ になるのは $0$ だけ。$x+2=0$ より $x=-2$。`),
+ realSolutions(m`$x^2=-2$`,m`実数の二乗は $0$ 以上なので、実数解はありません。`),
+];
 export const squareCondition=skill("real-solutions","実数解の有無と個数","右辺が正・$0$・負のどれかを先に確かめます。",cases[0],cases.slice(1));
 export const generalQuadratic=S("formula","平方の形と解の公式","因数分解が見付からないときは、平方の形へ変えます。",ns.map(n=>{
  const rad=n+2,integerRoot=Number.isInteger(Math.sqrt(rad));

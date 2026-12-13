@@ -1,4 +1,4 @@
-import {m,q,f,gcd,skill} from "./matha-authoring";
+import {m,q,f,explained,gcd,skill} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import {root} from "./math1-trig-authoring";
 const rootCalculation=(n:number)=>{const raw=m`\sqrt{${n}}`,value=root(n);return raw===value?value:m`${raw}=${value}`;};
@@ -130,10 +130,16 @@ export function power(a:number,b:number,c:number,external=false,tangentCase=fals
 }
 export function circles(r:number,s:number,d:number):Q{
  const sum=r+s,diff=Math.abs(r-s);
- const answer=d===0&&r===s?"一致します。交点は円周上のすべての点です。":d>sum?"離れていて、交点はありません。":d===sum?"外接し、接点は一つです。":d>diff?"二点で交わります。":d===diff?"内接し、接点は一つです。":"一方が他方の内部にあり、交点はありません。";
- return q(m`二円の半径は $${r},${s}$、中心間の距離は $${d}$ です。二円の位置関係と共有点について答えなさい。`,answer,
- "まず同じ円でないかを確かめ、次に中心間距離を半径の和・差と比べます。",
- m`半径の和は $${sum}$、差の絶対値は $${diff}$。`+(d===0&&r===s?"中心も半径も同じです。":d>sum?m`$${d}>${sum}$ なので、二つの半径を合わせても中心間に届きません。`:d===sum?m`$${d}=${sum}$ で、半径の和が中心間距離に等しくなります。`:d>diff?m`$${diff}<${d}<${sum}$ で、半径差と半径和の間です。`:d===diff?m`$${d}=${diff}$ で、半径の差が中心間距離に等しくなります。`:m`$${d}<${diff}$ なので、小さい円は大きい円の内側に収まります。`)+answer);
+ const prompt=m`二円の半径は $${r},${s}$、中心間の距離は $${d}$ です。二円の位置関係と共有点を答えなさい。`;
+ const hint="中心が同じなら半径を比べます。違うなら、中心間の距離と半径の和・差を比べます。";
+ if(!d)return explained(prompt,hint,r===s?"中心も半径も同じなので、一致します。円周上のすべての点が共有点です。":"中心が同じで半径が違うので、小さい円が大きい円の内側にあり、共有点はありません。");
+ const boundaries=m`半径の和は $${r}+${s}=${sum}$、差の絶対値は $|${r}-${s}|=${diff}$。中心間の距離は、この二つの値の間にありますか。`;
+ const answer=d>sum?m`$${d}>${sum}$ なので、二円は離れ、共有点はありません。`
+  :d===sum?"中心間の距離は半径の和に等しいので、外接します。共有点は接点だけです。"
+  :d>diff?m`$${diff}<${d}<${sum}$ なので、二点で交わります。`
+  :d===diff?"中心間の距離は半径の差の絶対値に等しいので、内接します。共有点は接点だけです。"
+  :m`$${d}<${diff}$ なので、一方がもう一方の内側にあり、共有点はありません。`;
+ return {...q(prompt,answer,hint,boundaries),steps:[{title:"半径の和と差",text:boundaries},{title:"中心間の距離と比べる",text:answer}],answerInSteps:true};
 }
 export function commonTangent(r:number,s:number,d:number,inner=false):Q{
  const leg=inner?r+s:Math.abs(r-s),sq=d*d-leg*leg;

@@ -54,7 +54,7 @@ function Target({check,trail,guide,origin,attribution}:TargetProps){
   return <section ref={panel} className="block targeted-review repair-reading" id="targeted-review"
     data-probe={check.id} data-view={view} data-stage={position} data-last={last} aria-label="いま必要な復習">
     {view==="read"&&<>
-      <RepairPassage key={position} title={repair.title} page={page} diagram={diagram}/>
+      <RepairPassage key={position} title={repair.title} check={answerQuestion} page={page} diagram={diagram}/>
       {position===0&&deeper.length>0&&<button className="text-link" onClick={()=>setView("deeper")}>必要な基礎を確かめる</button>}
       {position===last&&practice.length>0&&<button className="text-link" onClick={()=>setView("practice")}>別の問題で確かめる</button>}
       {position===last&&<MoreExamples repair={repair}/>}

@@ -1,0 +1,196 @@
+// Open the actual question, step into its solution and sample the actual marks
+// during playback. Use page time (never a replacement animation timeline).
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {mkdir,writeFile} from "node:fs/promises";
+import {loadContent} from "./content-module.mjs";
+const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
+const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
+const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
+const dir=env.MATHCANVAS_SCREENSHOTS??"outputs/pictures-"+engine+"-"+width;
+const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
+const {exerciseById,questionBank}=await loadContent("lessons");
+const {slices,roundTrips}=await loadContent("../lib/integral-pictures");
+const group=env.MATHCANVAS_PICTURE_GROUP??"all";
+const cases=[
+ ...Object.keys(slices),...Object.keys(roundTrips),
+ ...questionBank.filter(q=>q.steps[0]?.probabilityArea).map(q=>q.id),
+].filter(id=>group==="all"||(exerciseById[id].steps[0]?.probabilityArea?"probability":"integral")===group);
+assert.ok(cases.length>0&&new Set(cases).size===cases.length,group);
+const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
+const context=await browser.newContext({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
+  viewport:{width,height},deviceScaleFactor:1,reducedMotion:"no-preference",locale:"ja-JP"});
+const page=await context.newPage();
+page.setDefaultTimeout(12000);
+const errors=[],rows=[];
+page.on("pageerror",e=>errors.push(String(e)));
+await mkdir(dir,{recursive:true});
+const figure=page.locator("#return-question .feedback .moving-figure:visible");
+const svg=figure.locator("svg[data-sweep]");
+const next=page.locator("#return-question .step-next:visible");
+async function open(id) {
+  const slug=exerciseById[id].lesson;
+  await page.goto(base+"/learn/"+slug+(env.MATHCANVAS_STATIC==="1"?".html":"")+"?exercise="+id+"#return-question",{waitUntil:"domcontentloaded"});
+  await next.waitFor();
+  await page.waitForFunction(()=>{
+    const t=document.querySelector("#return-question .step-next");
+    return t&&Object.keys(t).some(k=>k.startsWith("__reactProps$"));
+  });
+  await page.evaluate(()=>document.fonts.ready);
+  const action=await next.boundingBox();
+  for(let i=0;i<5&&!(await figure.count());i++)await next.click();
+  await svg.waitFor();
+  return action;
+}
+async function layout(at,description){
+  await page.evaluate(async()=>{await document.fonts.ready;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))});
+  const actual=await next.boundingBox();
+  assert.ok(Math.abs(actual.x-at.x)<2&&Math.abs(actual.y-at.y)<2,description+" control");
+  const info=await figure.evaluate(el=>{
+    const rect=e=>e.getBoundingClientRect(),b=rect(el),btn=document.querySelector("#return-question .step-next");
+    const B=rect(btn),above=rect(document.querySelector(".topbar")).bottom;
+    const painted=btn.contains(document.elementFromPoint(B.x+B.width/2,B.y+B.height/2));
+    const collisions=[];
+    // KaTeX emits two representations. Measure the one in use, including
+    // native MathML inside foreignObject in WebKit.
+    const glyphs=[...el.querySelectorAll("foreignObject [data-tex]")].map(formula=>{
+      const html=formula.querySelector(".katex-html");
+      return rect(html).width?html:formula.querySelector(".katex-mathml semantics>:first-child");
+    });
+    if(!glyphs.length||glyphs.some(t=>!t||!rect(t).width))collisions.push(["missing label"]);
+    for(const [i,a] of glyphs.entries()){
+      const p=rect(a);
+      for(const t of glyphs.slice(0,i)){
+        const r=rect(t);
+        if(Math.min(r.right,p.right)-Math.max(r.left,p.left)>1&&Math.min(r.bottom,p.bottom)-Math.max(r.top,p.top)>1)
+          collisions.push([a.textContent,t.textContent]);
+      }
+    }
+    const marks=el.querySelectorAll("[data-extent]");
+    for(const path of marks)for(const t of glyphs){
+      const p=rect(path),r=rect(t);
+      if(Math.min(r.right,p.right)>Math.max(r.left,p.left)&&Math.min(r.bottom,p.bottom)>Math.max(r.top,p.top))
+        collisions.push(["extent",t.textContent]);
+    }
+    return {wide:document.documentElement.scrollWidth-innerWidth,errors:document.querySelectorAll(".math-error,.katex-error").length,
+      top:b.top-above,bottom:rect(btn.parentElement).top-b.bottom,
+      control:painted&&B.bottom<=innerHeight+1&&B.top>=above,collisions};
+  });
+  assert.ok(info.wide<=1&&info.top>=-2&&info.bottom>=-2&&info.errors===0&&info.control,description+" "+JSON.stringify(info));
+  assert.deepEqual(info.collisions,[],description);
+  return info;
+}
+async function sample(el){
+  const attr=(item,key)=>Number(item.getAttribute(key));
+  const pts=s=>[...el.querySelectorAll(s)];
+  const trip=!!el.querySelector("[data-position]");
+  const rows=[];
+  const start=performance.now();
+  for(;;){
+    const f=attr(el,"data-sweep");
+    if(el.querySelector("[data-area]")){
+      const box=el.querySelector('rect[data-area="shrinking"]'),edge=el.querySelector("[data-edge]");
+      if(box){
+        const left=(attr(box,"x")-50)/266,width=attr(box,"width")/266;
+        rows.push([f,left,left+width,(attr(edge,"x1")-50)/266]);
+      }else{
+        const zone=el.querySelector('rect[data-area="given"]');
+        const second=el.querySelector('rect[data-area="add"],rect[data-area="remove"]');
+        const lo=(attr(zone,"x")-180)/48;
+        rows.push([f,lo,lo+attr(zone,"width")/48,attr(second,"width")/48,
+          edge?(attr(edge,"x1")-180)/48:0,edge?attr(edge,"y2"):21]);
+      }
+    }else if(trip){
+      const [[ox,oy],[x,y],[cx,cy],[cursor]]=pts("circle").map(c=>[attr(c,"cx"),attr(c,"cy")]);
+      const measures=pts("line[data-measure]").map(l=>(attr(l,"x2")-attr(l,"x1"))/180);
+      rows.push([f,(cx-ox)/(x-ox),(cy-oy)/(y-oy),(cursor-103)/180,...measures]);
+    }else{
+      const line=el.querySelector("[data-cut] line");
+      const end=pts("polygon")[0].points,shape=pts("polygon")[1].points;
+      const p=(l,i)=>l.getItem(i);
+      const low=p(end,0),high=p(end,1),dest=p(end,3),width=dest.x-low.x,height=dest.y-low.y;
+      const delta=(u,x,y)=>Math.hypot(u.x-x,u.y-y);
+      const [x,y,u,v]=["x1","y1","x2","y2"].map(key=>attr(line,key));
+      const dots=pts("[data-cut] circle");
+      const at=i=>[attr(dots[i],"cx"),attr(dots[i],"cy")];
+      rows.push([f,(x-low.x)/width,(y-low.y)/height,(u-high.x)/width,(v-high.y)/height,
+        delta(p(shape,2),u,v),delta(p(shape,3),x,y),
+        delta({x,y},...at(0)),delta({x:u,y:v},...at(1))]);
+    }
+    if(f>=1||performance.now()-start>7500)break;
+    await new Promise(ok=>requestAnimationFrame(ok));
+  }
+  return rows;
+}
+// Derive the expected positions from the interval, independently of the SVG
+// drawing code. The only truncated endpoint is the far right of a tail.
+function expectedProbability(area,f){
+  if(area.kind==="point"){
+    const left=area.left/area.end;
+    const right=left+(area.right-area.left)/area.end*Math.min(1,(1-f)*1.3);
+    return [left,right,right];
+  }
+  const [far,edge]=area.kind==="tail"?[3.4,area.boundary]:
+    area.kind==="middle"?[area.distance,-area.distance]:
+    area.lo<0?[area.lo,area.hi]:[area.hi,area.lo];
+  const at=edge*Math.max(0,Math.min(1,(f-.23)/.66));
+  return [Math.min(0,far),Math.max(0,far),Math.abs(at),at,126-105*Math.exp(-(at**2)/2)];
+}
+const photo=async tag=>page.screenshot({path:dir+"/"+tag+".png"});
+const see=async fraction=>page.waitForFunction(f=>Number(document.querySelector("#return-question [data-sweep]")?.getAttribute("data-sweep"))>=f,fraction);
+try{
+  for(const id of cases){
+    const area=exerciseById[id].steps[0]?.probabilityArea;
+    const trip=!!roundTrips[id],key=area?area.kind+(
+      area.kind==="tail"?(area.boundary<0?"-add":"-subtract"):
+      area.kind==="between"?(area.lo<0?"-left":"-right"):""
+    ):trip?"trip":slices[id].variable;
+    const action=await open(id);
+    const drawing=svg.evaluate(sample);
+    const shot=!rows.some(r=>r.kind===key);
+    if(shot){
+      await photo(key+"-first");
+      for(const [name,f] of trip?[["going",.21],["origin",.487],["return",.76]]:[["half",.48]]){
+        await see(f);
+        await photo(key+"-"+name);
+      }
+    }
+    const frames=await drawing;
+    assert.ok(frames[0][0]<.28&&frames.at(-1)[0]===1&&frames.length>=10,"short playback "+id);
+    assert.ok([.25,.5,.75].every(f=>frames.some(([at])=>Math.abs(at-f)<.125)),id);
+    let peak=0,last=0;
+    for(const [f,...values] of frames){
+      assert.ok(f>=last&&f<=1,id);
+      last=f;
+      const t=2*f-1,t2=t*t;
+      const expected=area?expectedProbability(area,f):trip?[t2,t2,f,(t<=0?1-t2:1)/2,(1+Math.sign(t)*t2)/2]:[f,f,f,f,0,0,0,0];
+      assert.equal(values.length,expected.length,id);
+      for(const [i,x] of values.entries())peak=Math.max(peak,Math.abs(x-expected[i]));
+    }
+    assert.ok(peak<.001,id+" error "+peak);
+    const info=await layout(action,id);
+    if(shot)await photo(key+"-end");
+    const stop=figure.getByRole("checkbox",{name:"動きを減らす"});
+    await stop.check();
+    await see(1);
+    await stop.uncheck();
+    await page.waitForFunction(()=>Number(document.querySelector("#return-question [data-sweep]")?.getAttribute("data-sweep"))<.9);
+    await stop.check();
+    assert.equal(await svg.getAttribute("data-sweep"),"1");
+    await layout(action,id+" manual");
+    await page.emulateMedia({reducedMotion:"reduce"});
+    const other=await open(id);
+    assert.equal(await svg.getAttribute("data-sweep"),"1");
+    assert.equal(await stop.count(),0);
+    await layout(other,id+" system");
+    if(shot)await photo(key+"-still");
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    rows.push({id,kind:key,frames:frames.length,peak,info});
+    console.log(id,frames.length,peak);
+  }
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({engine,width,height,checked:rows.length,frames:rows.reduce((n,r)=>n+r.frames,0),maxError:Math.max(...rows.map(r=>r.peak))}));
+}finally{
+  await writeFile(dir+"/playback.json",JSON.stringify({rows,errors}));
+  await browser.close();
+}

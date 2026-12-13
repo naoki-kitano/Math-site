@@ -56,7 +56,7 @@ export const warmupRepairsM3Integrals = {
     answer: m`$3\cdot2\sqrt{x}+C=6\sqrt{x}+C$。微分すると $\dfrac3{\sqrt{x}}$ です。`,
   },
   "m3-trig-substitution-ready-1-v1": {
-    title: "平方根は負にならない",
+    title: "根号が表す値は0以上",
     text: m`$a^2$ の平方根のうち、$\sqrt{a^2}$ は負でないほうです。$a$ が負なら符号が変わります。`,
     tex: m`\sqrt{a^2}=|a|`,
     check: m`$\sqrt{(-3)^2}$ は？`,
@@ -127,10 +127,10 @@ export const warmupRepairsM3Integrals = {
   },
   "m3-definite-parts-ready-1-v1": {
     title: "微分と原始関数を一つずつ",
-    text: m`$x$ の導関数は $1$。$e^x$ は微分しても変わらないので、$e^x$ 自身が原始関数の一つです。`,
-    tex: m`(x)'=1,\qquad (e^x)'=e^x`,
-    check: m`$x+2$ の導関数と、$3e^x$ の原始関数を一つずつ挙げると？`,
-    answer: m`導関数は $1$。原始関数の一つは $3e^x$ です。`,
+    text: m`導関数は微分して求めます。原始関数を一つ挙げるときは、微分すると元に戻る式を探します。`,
+    tex: m`(4x)'=4,\qquad (5e^x)'=5e^x`,
+    check: m`$6x$ の導関数と、$3e^x$ の原始関数を一つずつ挙げると？`,
+    answer: m`導関数は $6$。原始関数の一つは $3e^x$ です。`,
   },
   "m3-definite-parts-ready-2-v1": {
     title: "積を両端で計算する",
@@ -239,8 +239,8 @@ export const warmupRepairsM3Integrals = {
   "m3-disk-volume-ready-1-v1": circleArea,
   "m3-disk-volume-ready-2-v1": {
     title: "平方根を二乗する",
-    text: m`$x\ge0$ のとき、$\sqrt{x}$ は二乗すると $x$ になる負でない数です。`,
-    tex: m`(\sqrt{x})^2=x\quad(x\ge0)`,
+    text: m`根号の中は $0$ 以上です。例えば $\sqrt{7}$ は、二乗すると $7$ になる正の数です。`,
+    tex: m`(\sqrt{7})^2=7`,
     check: m`$x\ge0$ で $(\sqrt{3x})^2$ は？`,
     answer: m`$3x\ge0$ なので $3x$。`,
   },
@@ -253,8 +253,8 @@ export const warmupRepairsM3Integrals = {
   },
   "m3-rotation-direction-ready-1-v1": {
     title: "二乗を戻すときの符号",
-    text: m`$y=x^2$ なら $\sqrt y=|x|$。$x\ge0$ の条件から、負でないほうを選びます。`,
-    tex: m`x\ge0\quad\Longrightarrow\quad \sqrt{x^2}=x`,
+    text: m`二乗して同じ値になる数のうち、どちらを選ぶかは元の範囲で決めます。`,
+    tex: m`\sqrt{u^2}=|u|`,
     check: m`$y=4x^2$、$x\ge0$ のとき $x$ を $y$ で表すと？`,
     answer: m`$\sqrt y=|2x|=2x$ より $x=\dfrac{\sqrt y}{2}$。`,
   },

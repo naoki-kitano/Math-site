@@ -70,6 +70,7 @@ math1Chapter2Topics.forEach(({lesson,exercises},i)=>{
    const stage=n===1?"review":"practice",id=`${slug}-${checkFamily}-${n+1}-v1`;
    const item:Exercise={...e,id,lesson:slug,stage,family:checkFamily,repair:checkFamily};
    if(choiceReason){
+    item.sameCalculation=e.prompt;
     item.prompt=e.prompt.replace(/対偶を用いて|背理法で/g,'')+" 方法を選んだ理由も示しなさい。";
     item.answer="方法の一例："+choiceReason+"\n"+e.answer;
     item.steps=[{title:"方法を選ぶ",text:choiceReason},...e.steps];

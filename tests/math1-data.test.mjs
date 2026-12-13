@@ -81,6 +81,22 @@ test('histogram includes lower edges, excludes upper edges and conserves count',
  assert.deepEqual(edges.slice(0,-1).map((lo,i)=>values.filter(x=>lo<=x&&x<edges[i+1]).length),counts);
  assert.equal(counts.reduce((a,b)=>a+b,0),values.length);
 });
+test('a shift preserves each variance, while practice sets differ even after recentering',()=>{
+ const qs=exercises.filter(q=>q.lesson==='m1-variance-calculation'&&q.family==='variance-shift-method');
+ assert.equal(qs.length,6);
+ const answers=new Set();
+ for(const q of qs){
+  const [,series,base]=q.prompt.match(/^\$([\d,]+)\$ .*?各値から \$(\d+)\$/);
+  const xs=series.split(',').map(Number);
+  const ys=xs.map(x=>x-Number(base));
+  const avg=ys.reduce((a,b)=>a+b)/ys.length;
+  const v=ys.reduce((s,y)=>s+(y-avg)**2,0)/ys.length;
+  assert.equal(variance(xs),v);
+  assert.ok(q.answer.startsWith('分散は $'+v+'$'),q.id);
+  answers.add(v);
+ }
+ assert.equal(answers.size,qs.length);
+});
 test('population variance and affine transformation preserve squared deviations',()=>{
  assert.equal(variance([2,4,4,6]),2);assert.equal(variance([7,7,7]),0);
  const data=[[0,1,2,3],[-2,1,5],[2,2,3,7]];

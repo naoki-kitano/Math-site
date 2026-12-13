@@ -260,3 +260,12 @@
   transform:rotate(-45deg);
 }
 .task-pane details[open] > summary::before {transform:translateY(-.12em) rotate(45deg)}
+
+/* The original points stay visible while their images move at constant height. */
+@keyframes trig-horizontal-move {
+  from { transform: translateX(var(--start-x)); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trig-horizontal-move { animation: trig-horizontal-move 980ms cubic-bezier(.32,0,.24,1) both; }
+}

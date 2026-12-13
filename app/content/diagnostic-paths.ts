@@ -1,5 +1,6 @@
 import {exercisePromptKey} from '../lib/exercise-prompt';
-import {lessons,exercises,type Exercise} from "./lessons";
+import {pendingStatements,questionStatement,repairKey} from '../lib/repair-reading';
+import {lessons,exercises,exerciseById,warmupReviews,type Exercise} from "./lessons";
 import {prerequisitePlans,type PrerequisitePlan} from "./prerequisite-plans";
 import {calculusPrerequisites,exercisePrerequisites} from "./prerequisite-calculus";
 import {prerequisiteById,type PrerequisiteCheck} from "./prerequisite-checks";
@@ -35,7 +36,11 @@ function direct(q:Exercise):PlanResult|undefined{
 }
 const cache=new Map<string,PlanResult>();
 export function diagnosticPlan(q:Exercise):PlanResult{
- if(q.warmupOf)return {checks:[],scope:"local",reason:"ウォーミングアップの別問には、元の設問と同じ前提の復習を使う。"};
+ if(q.pairedReviewOf){
+  if(warmupReviews.has(q.pairedReviewOf))return {checks:[],scope:"local",reason:"ウォーミングアップの別問には、元の設問と同じ前提の復習を使う。"};
+  // Follow the audited source decision, including an exercise-specific exception.
+  return diagnosticPlan(exerciseById[q.pairedReviewOf]);
+ }
  const saved=cache.get(q.id);if(saved)return saved;
  let result=direct(q);
  if(!result&&q.stage!=="ready"&&!q.family.startsWith("prep-")){
@@ -105,5 +110,7 @@ function repairExamples(check:PrerequisiteCheck):Exercise[]{
 // An explanation is sufficient if no distinct, reviewed example remains.
 export function targetPractice(check:PrerequisiteCheck, pending:readonly (Exercise|undefined)[]=[]):Exercise[]{
  const reserved=new Set(pending.flatMap(q=>q?[exercisePromptKey(q)]:[]));
- return repairExamples(check).filter(q=>!reserved.has(exercisePromptKey(q)));
+ const held=pendingStatements(pending);
+ return repairExamples(check).filter(q=>!reserved.has(exercisePromptKey(q)) &&
+  !held.has(repairKey(questionStatement(q))) && !(q.sameCalculation && held.has(repairKey(q.sameCalculation))));
 }

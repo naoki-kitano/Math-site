@@ -1,9 +1,10 @@
 import {worked} from "./mathb-worked";
-import {B,S,m,q,f,nums,checked as calculation,finish,comb,type Q} from "./mathb-authoring";
+import {B,S,m,q,f,nums,areaQuestion,checked as calculation,finish,comb,type Q} from "./mathb-authoring";
 import {binomialConditions,normalConditions} from "./mathb-conditions";
 import {addRepairExample} from "./matha-authoring";
-export const normalArea:Record<string,number>={"0":0,"0.5":0.1915,"1":0.3413,"1.5":0.4332,"1.64":0.4495,"1.645":0.45,"1.96":0.475,"2":0.4772,"2.58":0.4951};
-export const decimal=(x:number)=>Number(x.toFixed(4)).toString();
+import {decimal,estimatedArea,normalArea} from "./probability-area";
+export {decimal,normalArea};
+
 const checked = (...args: Parameters<typeof calculation>) => worked(calculation(...args));
 const chapter="確率分布",sec=["値と確率","平均と散らばり","代表的な分布"];
 const dist=(a:number)=>m`確率変数 $X$ は $0,${a},${2*a}$ の値を取り、その確率は順に $\frac14,\frac12,\frac14$ です。`;
@@ -37,11 +38,14 @@ const variance=(n:number,sd=false)=>{
  return checked(sd?"sd":"variance",[n],v,dist(n)+(sd?"標準偏差を求めなさい。":"分散を求めなさい。"),sd?m`$\frac{${n}\sqrt2}{2}$。`:m`$${f(n*n,2)}$。`,sd?"分散の非負の平方根が、元の単位で測った散らばりです。":"二乗の期待値から、期待値の二乗を引きます。",m`$E(X)=${n},E(X^2)=${f(3*n*n,2)}$。$V(X)=E(X^2)-\{E(X)\}^2=${f(3*n*n,2)}-${n}^2=${f(n*n,2)}$。`+(sd?m`標準偏差は $\sqrt{${f(n*n,2)}}=\frac{${n}\sqrt2}{2}$。`:""));
 };
 const transform=(n:number,spread=false)=>{
- const a=n%2?-2:3,b=n,v=spread?a*a*4:a*5+b;
- return checked(spread?"transform-var":"transform-mean",[a,b,5,4],v,m`$E(X)=5,V(X)=4$。$Y=${a}X+${b}$ の${spread?"分散と標準偏差":"期待値"}を求めなさい。`,
+ // Changing the shift alone leaves both measures of spread unchanged.
+ const scale:Record<number,number>={2:3,3:-1,4:2,5:-2,6:4,7:-3,8:-4,9:5};
+ const a=spread?scale[n]:n%2?-2:3,b=n,v=spread?a*a*4:a*5+b;
+ const coefficient=a===-1?"-":String(a);
+ return checked(spread?"transform-var":"transform-mean",[a,b,5,4],v,m`$E(X)=5,V(X)=4$。$Y=${coefficient}X+${b}$ の${spread?"分散と標準偏差":"期待値"}を求めなさい。`,
  spread?m`分散 $${v}$、標準偏差 $${Math.abs(a)*2}$。`:m`$${v}$。`,
- spread?"平行移動では散らばりは変わりません。倍率を二乗して分散に掛けます。":"期待値にも同じ一次変換をします。",
- spread?m`$Y-E(Y)=${a}\{X-E(X)\}$ より、二乗して平均すると $V(Y)=(${a})^2V(X)=${v}$。標準偏差は $|${a}|\times2=${Math.abs(a)*2}$。`:m`$E(Y)=${a}E(X)+${b}=${a}\times5+${b}=${v}$。`);
+ spread?"変換した値と平均の両方から、同じ定数が消えます。残る倍率を確かめます。":"期待値にも同じ一次変換をします。",
+ spread?m`$Y-E(Y)=${coefficient}\{X-E(X)\}$ です。ずれを二乗して平均すると $V(Y)=(${a})^2\times4=${v}$。標準偏差は $\sqrt{${v}}=${Math.abs(a)*2}$ です。`:m`$E(Y)=${a}E(X)+${b}=${a}\times5+${b}=${v}$。`);
 };
 const independent=(n:number,difference=false)=>{
  const v=n+4;
@@ -63,21 +67,53 @@ const binomialMoment=(n:number)=>{
  return checked("binomial-moments",[trials,1/4],3*n/4,m`$X$ は二項分布 $B(${trials},\frac14)$ に従います。期待値と分散を求めなさい。`,m`$E(X)=${n},V(X)=${f(3*n,4)}$。`,"成功を $1$、失敗を $0$ と書くと、その和が成功回数です。",m`各試行の指標の平均は $\frac14$、分散は $\frac14(1-\frac14)$。独立な $${trials}$ 個を足すので $E(X)=${trials}\times\frac14=${n}$、$V(X)=${trials}\times\frac14\times\frac34=${f(3*n,4)}$。`);
 };
 const uniform=(n:number,point=false)=>{
- const left=(!point && (n===6 || n===8))?1:0;
+ const given=m`$X$ の確率密度は区間 $0\le x\le ${n}$ で高さ $\frac1{${n}}$、その外で $0$ です。`;
+ if(point){
+  const left=Math.max(1,Math.floor(n/3)),width=n===2?1:Math.ceil(n/3),right=left+width;
+  const event=m`P(${left}\le X\le ${right})`;
+  const area=f(width,n);
+  return areaQuestion({kind:"point",end:n,left,right},calculation("continuous-point",[n,left,right],width/n,
+   given+m`$${event}$ と $P(X=${left})$ を求めなさい。`,
+   m`順に $${area}$、$0$ です。`,"二つの条件で、それぞれ横の幅はどれだけありますか。",
+   m`区間の幅は $${right}-${left}=${width}$。高さは $\frac1{${n}}$ です。`),
+   m`$${event}=${width}\times\frac1{${n}}=${area}$。$X=${left}$ の一点は幅が $0$ なので、$P(X=${left})=0$ です。`);
+ }
+ const left=n===6||n===8?1:0;
  const right=left===0?1:n/2, width=right-left;
- const event=point?"P(X=1)":m`P(${left}\le X\le ${right})`;
- return checked(point?"continuous-point":"uniform",[n,left,right],point?0:width/n,
-  m`$X$ の確率密度は区間 $0\le x\le ${n}$ で高さ $\frac1{${n}}$、その外で $0$ です。$${event}$ を求めなさい。`,
-  m`$${point?"0":f(width,n)}$。`,"確率を表す長方形の幅と高さを読み取ります。",
-  point?m`一点の幅は $0$ なので面積も $0$ です。`:m`幅は $${right}-${left}=${width}$。確率は面積なので $${width}\times\frac1{${n}}=${f(width,n)}$。`);
+ return checked("uniform",[n,left,right],width/n,
+  given+m`$P(${left}\le X\le ${right})$ を求めなさい。`,
+  m`$${f(width,n)}$。`,"確率を表す長方形の幅と高さを読み取ります。",
+  m`幅は $${right}-${left}=${width}$。確率は面積なので $${width}\times\frac1{${n}}=${f(width,n)}$。`);
 };
 export function normalQuestion(n:number,tail=false):Q{
- const mu=50+n,sigma=4,z=[0.5,1,1.5,2][n%4],a=normalArea[String(z)],v=tail?.5-a:2*a;
- return checked(tail?"normal-tail":"normal-middle",[mu,sigma,z],v,m`$X$ は正規分布 $N(${mu},16)$ に従います。${tail?m`$P(X\ge${mu+sigma*z})$`:m`$P(${mu-sigma*z}\le X\le${mu+sigma*z})$`}を求めなさい。標準正規変数 $Z$ について $P(0\le Z\le${z})\approx${a}$ を使ってください。`,m`約 $${decimal(v)}$。`,"括弧の二番目は分散です。標準偏差で割って標準化します。",m`標準偏差は $4$。`+(tail?m`右側の区間の下端は $\frac{${mu+sigma*z}-${mu}}4=${z}$。`:m`両端は $\frac{${mu-sigma*z}-${mu}}4=-${z}$ と $\frac{${mu+sigma*z}-${mu}}4=${z}$。`)+(tail?m`$P(Z\ge${z})=\frac12-P(0\le Z\le${z})\approx${decimal(v)}$。`:m`$P(-${z}\le Z\le${z})=2P(0\le Z\le${z})\approx${decimal(v)}$。左右の面積が等しいためです。`));
+ // Keep integer endpoints but change the standardized distance even on a retry.
+ const mu=50+n,sigma=4,z=[1.5,2,.5,1,.75,1.25,1.75,2.25][n-2],a=normalArea[z];
+ const area=tail?{kind:"tail" as const,boundary:z}:{kind:"middle" as const,distance:z};
+ const v=estimatedArea(area);
+ const setup=m`標準偏差は $\sqrt{16}=4$。`+(tail?m`境界を標準化すると $\frac{${mu+sigma*z}-${mu}}4=${z}$ です。`:
+  m`両端を標準化すると $\frac{${mu-sigma*z}-${mu}}4=-${z}$ と $\frac{${mu+sigma*z}-${mu}}4=${z}$ です。`);
+ return areaQuestion(area,calculation(tail?"normal-tail":"normal-middle",[mu,sigma,z],v,
+  m`$X$ は正規分布 $N(${mu},16)$ に従います。${tail?m`$P(X\ge${mu+sigma*z})$`:m`$P(${mu-sigma*z}\le X\le${mu+sigma*z})$`} を求めなさい。標準正規変数 $Z$ について $P(0\le Z\le${z})\approx${a}$ を使います。`,
+  m`約 $${v}$。`,"括弧の二番目は分散です。平均からのずれを標準偏差で割ります。",setup),
+  tail?m`右半分から $0$ と $${z}$ の間の面積を引きます。$P(Z\ge${z})\approx0.5-${a}=${v}$ です。`:
+   m`左右の面積は等しいので、$P(-${z}\le Z\le${z})\approx2\times${a}=${v}$ です。`);
 }
+// Vary both endpoint distances. A change of mean alone disappears when
+// standardizing and would leave every problem with exactly the same answer.
+const intervals:Record<number,[number,number]>={
+ 2:[.5,1],3:[-2,-1],4:[1,1.5],5:[-1.5,-.5],
+ 6:[1.5,2],7:[-2.5,-1.5],8:[.5,2],9:[-2.5,-1],
+};
 function normalBetween(n:number){
- const mu=50+n,lo=n%2?-1.5:.5,hi=n%2?-.5:1.5;
- return checked("normal-between",[mu,lo,hi],.2417,m`$X\sim N(${mu},16)$ の $P(${mu+4*lo}\le X\le${mu+4*hi})$ を求めなさい。$P(0\le Z\le0.5)\approx0.1915$、$P(0\le Z\le1.5)\approx0.4332$ を使います。`,m`約 $0.2417$。`,"標準化した両端が同じ側なら、大きな区間の面積から小さな区間を引きます。",m`$Z=\frac{X-${mu}}4$ に直すと $${lo}\le Z\le${hi}$。`+(lo<0?m`左右対称なので $0.5\le Z\le1.5$ と同じ面積。`:"")+m`求める面積は $0.4332-0.1915=0.2417$。`);
+ const mu=50+n,[lo,hi]=intervals[n];
+ const near=lo<0?-hi:lo,far=lo<0?-lo:hi;
+ const small=normalArea[near],large=normalArea[far];
+ const region={kind:"between" as const,lo,hi},area=estimatedArea(region);
+ return areaQuestion(region,calculation("normal-between",[mu,lo,hi],area,
+  m`$X\sim N(${mu},16)$ の $P(${mu+4*lo}\le X\le${mu+4*hi})$ を求めなさい。標準正規変数 $Z$ について $P(0\le Z\le${near})\approx${small}$、$P(0\le Z\le${far})\approx${large}$ を使います。`,
+  m`約 $${area}$。`,"標準化して、二つの端が平均のどちら側にあるかを確かめます。",
+  m`$Z=\frac{X-${mu}}4$ に直すと $${lo}\le Z\le${hi}$。`+(lo<0?m`左右対称なので、負の側でも正の側の表を使えます。`:"")),
+  m`${lo<0?m`$${lo}\le Z\le0$ の面積から $${hi}\le Z\le0$`:m`$0\le Z\le${far}$ の面積から $0\le Z\le${near}$`} の分を引きます。$${large}-${small}=${area}$（近似値）です。`);
 }
 export const distributionBanks=[
  B(chapter,"random-variable","確率変数と確率分布","起こる結果を数で表し、その値に確率を対応させます。",["硬貨の表の回数のように、結果によって値が変わる変数を確率変数といいます。",m`$P(X=x)$ は、変数 $X$ が値 $x$ を取る確率です。離散分布では各確率は非負、すべて足すと $1$ です。条件を満たす値が複数あれば、その確率を足します。`],"値の一覧と確率の一覧を、一対一で対応させます。",[S("point","一つの値の確率","値に対応する確率を読み取ります。",nums.map(n=>rv(n))),S("cumulative","範囲に入る確率","条件を満たす値を選んで足します。",nums.map(n=>rv(n,true)))],sec[0]),
@@ -86,14 +122,14 @@ export const distributionBanks=[
  B(chapter,"random-transform","確率変数の一次変換","値の移動と倍率が、平均と散らばりにどう働くか考えます。",[m`$E(aX+b)=aE(X)+b$。一方 $V(aX+b)=a^2V(X)$ です。`,m`平均との差が $a$ 倍になるため、二乗する分散は $a^2$ 倍、標準偏差は $|a|$ 倍です。定数を足してもずれは変わりません。`],"平均、分散、標準偏差で、倍率の掛け方を区別します。",[S("mean","変換後の平均","平均にも同じ変換をします。",nums.map(n=>transform(n))),S("spread","変換後の散らばり","倍率を二乗し、最後に平方根を考えます。",nums.map(n=>transform(n,true)))],sec[1]),
  B(chapter,"independent-sum","確率変数の和と独立性","期待値を足せることと、分散を足せる条件を区別します。",[m`$E(X+Y)=E(X)+E(Y)$ は独立でなくても成立します。`,m`分散は $V(X+Y)=V(X)+V(Y)+2E((X-E(X))(Y-E(Y)))$。独立なら最後の期待値が$0$になり、分散を足せます。差の分散も独立なら $V(X-Y)=V(X)+V(Y)$ です。`],"別々の文字であるだけでは、独立とはいえません。",[S("sum","独立な和と差","独立性を確かめて分散を足します。",nums.map(n=>independent(n,n%2===0))),S("dependent","同じ変数を二回使う場合","元の変数の定数倍へ直します。",nums.map(dependent))],sec[1]),
  B(chapter,"binomial-distribution","二項分布","同じ条件の独立な試行で、成功の回数を数えます。",[m`各回の成功確率が一定の $p$、試行が独立、回数が $n$ のとき、成功回数は二項分布 $B(n,p)$ です。`,m`$P(X=k)={}_nC_kp^k(1-p)^{n-k}$（$0\le k\le n$）。成功の位置と、一つの並びの確率を掛けます。`,m`$E(X)=np,V(X)=np(1-p)$。非復元抽出では成功確率が変わり独立でもないため、一般には二項分布を使えません。`],"成功とは何かを決め、回数・独立性・一定確率を確かめます。",[S("exact","ちょうどの回数","成功の位置を選びます。",nums.map(n=>binomial(n))),S("tail","少なくとも一回","$0$回の余事象にします。",nums.map(n=>binomial(n,true))),S("moments","回数の平均と分散","独立な$0$・一の変数の和として考えます。",nums.map(binomialMoment))],sec[2]),
- B(chapter,"continuous-distribution","連続分布と確率密度","確率を表すのは、曲線の高さではなく面積です。",[m`連続分布では区間の確率を、その区間と密度曲線で囲まれた面積で表します。密度は非負、全体の面積は $1$ です。`,m`一点だけの確率は $0$ です。そのため端を含むかどうかで区間確率は変わりません。ここでは長方形の面積で計算できる一様分布から始めます。`],"高さと面積を混同しないよう、区間の幅を確かめます。",[S("interval","区間の確率","幅と高さを掛けます。",nums.map(n=>uniform(n))),S("point","一点の確率","一点には幅がありません。",nums.map(n=>uniform(n,true)))],sec[2]),
+ B(chapter,"continuous-distribution","連続分布と確率密度","確率を表すのは、曲線の高さではなく面積です。",[m`連続分布では区間の確率を、その区間と密度曲線で囲まれた面積で表します。密度は非負、全体の面積は $1$ です。`,m`一点だけの確率は $0$ です。そのため端を含むかどうかで区間確率は変わりません。ここでは長方形の面積で計算できる一様分布から始めます。`],"高さと面積を混同しないよう、区間の幅を確かめます。",[S("interval","区間の確率","幅と高さを掛けます。",nums.map(n=>uniform(n))),S("point","区間と一点の確率","密度を面積に直すときは、区間の幅を使います。",nums.map(n=>uniform(n,true)))],sec[2]),
  B(chapter,"normal-distribution","正規分布と標準化","平均からのずれを、標準偏差何個分かで表します。",[m`正規分布 $N(\mu,\sigma^2)$ は平均 $\mu$ を中心に左右対称です。第二の数は分散で、標準偏差は $\sigma>0$ です。`,m`$Z=\frac{X-\mu}{\sigma}$ とすると標準正規分布 $N(0,1)$ になります。確率は面積の表から読みます。左右の半分はそれぞれ $\frac12$ です。`],"境界も同じ式で標準化してから、求める面積を決めます。",[S("middle","中央の区間確率","標準化して対称な二つの面積を足します。",nums.map(n=>normalQuestion(n))),S("tail","片側の確率","半分の面積から表の値を引きます。",nums.map(n=>normalQuestion(n,true)))],sec[2])
 ];
 const normalBank=distributionBanks.find(b=>b.lesson.slug==="mb-normal-distribution")!;
 distributionBanks[distributionBanks.indexOf(normalBank)]=B(chapter,"normal-distribution",normalBank.lesson.title,normalBank.lesson.description,[...normalBank.lesson.introduction,m`両端が同じ側にある区間は、中央から測った大きな面積から小さな面積を引きます。負の側は左右対称を使って正の側へ移せます。`],normalBank.lesson.rule,[...normalBank.skills,S("between","同じ側にある区間","中央からの面積の差を取ります。",nums.map(normalBetween))],sec[2]);
 distributionBanks.push(B(chapter,"distribution-conditions","分布を選ぶ条件","計算の前に、使う分布の条件を確認します。",["二項分布には、固定した試行回数・一定の成功確率・独立性が必要です。計算式へ数を入れる前に三つを確かめます。","調べたい集団を母集団、そこから取り出した値の平均を標本平均といいます。標本平均を正規分布で扱うときは、母集団の分布、抽出方法、標本の大きさを確認します。"],"条件が足りないときは、適用できると決めつけません。",[S("binomial","二項分布を使えるか","何を数え、どんな試行をしているか確認します。",binomialConditions),S("normal","正規分布を使えるか","回数なら成功・失敗の期待回数を調べます。標本平均は、母集団から抽出した値の平均です。母集団の分布と抽出方法、個数を確かめます。",normalConditions)],sec[2]));
 addRepairExample(distributionBanks,"mb-independent-sum","sum",independent(2,true));
-addRepairExample(distributionBanks,"mb-normal-distribution","between",normalBetween(2));
+addRepairExample(distributionBanks,"mb-normal-distribution","between",normalBetween(7));
 addRepairExample(distributionBanks,"mb-distribution-conditions","binomial",binomialConditions[1]);
 addRepairExample(distributionBanks,"mb-distribution-conditions","binomial",binomialConditions[3]);
 addRepairExample(distributionBanks,"mb-distribution-conditions","binomial",binomialConditions[4]);

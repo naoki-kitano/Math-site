@@ -1,4 +1,5 @@
-import {m,q,f} from "./matha-authoring";
+import {cubeVertices,type BoxTask} from "../lib/box-geometry";
+import {m,q,f,explained} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 export type Construction="bisect-segment"|"bisect-angle"|"perpendicular"|"parallel"|"divide"|"ratio"|"tangent-point"|"tangent-outside";
 export function construct(kind:Construction,n:number,orientation:string,tail=2):Q{
@@ -58,7 +59,13 @@ export function construct(kind:Construction,n:number,orientation:string,tail=2):
  const steps=groups[kind].map(({title,parts})=>({title,text:parts.map(i=>sentences[i]).join("")}));
  return {...q(prompt+start,answer,hint,working),steps,answerInSteps:true};
 }
-export const cubeVertices:Record<string,[number,number,number]>={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],E:[0,0,1],F:[1,0,1],G:[1,1,1],H:[0,1,1]};
+// Carry the drawing with the mathematics. The same data travel with
+// chapter copies, reminders, worked examples and the independent retry.
+function pictured(box:BoxTask,item:Q):Q{
+ if(!item.steps?.length)throw Error("A box needs an explanation");
+ const [first,...rest]=item.steps;
+ return {...item,steps:[{...first,box},...rest]};
+}
 export function checkPartition(a:number,b:number,useTotal:boolean):Q {
  const steps=useTotal?a+b:b;
  return q(m`線分 $AB$ を $AP:PB=${a}:${b}$ に内分します。$A$ から直線 $AB$ と異なる向きに半直線を引き、同じ長さを $${steps}$ 回取りました。最後の点と $B$ を結び、$${a}$ 番目の点からそれに平行な直線を引けば $P$ が作れますか。理由も答えなさい。`,
@@ -66,7 +73,7 @@ export function checkPartition(a:number,b:number,useTotal:boolean):Q {
   m`平行線で移す比の後ろの数は、$PB$ と $AB$ のどちらに対応しますか。`,
   m`相似から $AP:AB=${a}:${steps}$。残りは $${steps}-${a}=${steps-a}$ 区間なので、$AP:PB=${a}:${steps-a}$ になります。`);
 }
-const boxVertices=m`下の面を $ABCD$、上の面を $EFGH$ とし、上下を結ぶ辺を $AE,BF,CG,DH$ とします。`;
+const boxVertices=m`底面は $ABCD$、上面は $EFGH$、縦の辺は $AE,BF,CG,DH$ です。`;
 const boxIntro="直方体の"+boxVertices;
 export const cubeIntro=boxIntro+"辺を含む直線は、両方向へ延長して考えます。";
 type V=[number,number,number];
@@ -87,22 +94,24 @@ const lineReasons:Record<string,string>={
  "AC/FH":m`$AC$ と $FH$ は平行な上下面にあるので交わりません。また $FH\parallel BD$ ですが、$AC$ と $BD$ は底面の対角線で交わるため、$AC$ と $FH$ は平行でもありません。よって、ねじれの位置です。`,
  "AC/EG":"上面は底面をそのまま上へ平行移動したものなので、対応する対角線 $AC$ と $EG$ は平行です。",
  "BD/FH":"上面は底面をそのまま上へ平行移動したものなので、対応する対角線 $BD$ と $FH$ は平行です。",
- "AC/BD":"長方形 $ABCD$ の二本の対角線なので、その交点で交わります。",
- "EG/FH":"長方形 $EFGH$ の二本の対角線なので、その交点で交わります。",
- "AF/BE":"長方形 $ABFE$ の二本の対角線なので、その交点で交わります。",
- "AH/DE":"長方形 $ADHE$ の二本の対角線なので、その交点で交わります。",
+ "BG/CF":"長方形 $BCGF$ の対角線どうしなので、それぞれの中点で交わります。",
+ "AC/BD":"長方形 $ABCD$ の対角線どうしなので、それぞれの中点で交わります。",
+ "EG/FH":"長方形 $EFGH$ の対角線どうしなので、それぞれの中点で交わります。",
+ "AF/BE":"長方形 $ABFE$ の対角線どうしなので、それぞれの中点で交わります。",
+ "AH/DE":"長方形 $ADHE$ の対角線どうしなので、それぞれの中点で交わります。",
  "AC/EF":m`平行な上下面にあるので交わりません。$EF\parallel AB$ で、$AC$ と $AB$ は平行でないため、この二直線も平行ではありません。よって、ねじれの位置です。`,
  "BD/FG":m`平行な上下面にあるので交わりません。$FG\parallel BC$ で、$BD$ と $BC$ は平行でないため、この二直線も平行ではありません。よって、ねじれの位置です。`,
 };
 export function lines(a:string,b:string):Q{
  const av=cubeVertices[a[0]],bv=cubeVertices[b[0]],u=sub(cubeVertices[a[1]],av),v=sub(cubeVertices[b[1]],bv),normal=cross(u,v),parallel=normal.every(x=>x===0),samePlane=dot(sub(bv,av),normal)===0;
- const result=parallel?"平行":samePlane?"交わる":"ねじれの位置";
- const reason=lineReasons[`${a}/${b}`]??(parallel?"直方体の対応する辺（または対応する面の同じ向きの対角線）で、延長しても交わりません。":samePlane?"同じ平面上にあり、平行でないため延長した直線は一点で交わります。":"平行ではなく、延長しても交わりません。同じ平面上にない二直線です。");
- return q(cubeIntro+m`直線 $${a}$ と $${b}$ の位置関係を、理由とともに答えなさい。`,result+"。"+reason,"共有点を持つかを調べ、平行でも交わる関係でもない場合にねじれと判断します。",reason);
+ const reason=lineReasons[`${a}/${b}`]??(parallel?"対応する辺や対角線の向きが同じなので平行です。":samePlane?"同じ平面上で平行でないので、延長すると一点で交わります。":"交わらず、平行でもないのでねじれの位置です。");
+ return pictured({kind:"lines",first:a,second:b},explained(boxIntro+m`直線 $${a}$ と $${b}$ の位置関係を、理由とともに答えなさい。`,
+  "向きが同じか調べます。違う向きなら、延長したときに同じ点を通るか考えます。",reason));
 }
 export function linePlane(edge:string,face:string,relation:string,reason:string):Q{
- return q(cubeIntro+m`直線 $${edge}$ と平面 $${face}$ の位置関係を答え、理由も説明しなさい。`,relation+"。"+reason,
- relation==="垂直"?"交点を通る面内の二本の辺と、直線との角を調べます。":relation==="含まれる"?"直線を決める二点が、その平面内にあるか確かめます。":relation==="平行"?"面内の平行な辺を探し、平面との交点がないことを確かめます。":"面との交点を探し、その点で面内の辺との角を調べます。",reason);
+ const proof=relation==="垂直"?reason+m`したがって、$${edge}$ は平面 $${face}$ に垂直です。`:reason;
+ return pictured({kind:"line-plane",edge,face},explained(boxIntro+m`直線 $${edge}$ と平面 $${face}$ の位置関係を答え、理由も説明しなさい。`,
+  "直線と平面の共有点はいくつありますか。一点なら、面内で交わる二直線との角を調べます。",proof));
 }
 export function planes(face:string,other:string,perp:boolean):Q{
  const shared=[...face].filter(point=>other.includes(point)),vertex=shared[0];
@@ -113,40 +122,54 @@ export function planes(face:string,other:string,perp:boolean):Q{
  const edge=shared.join(""),first=perp?side(face):"",second=perp?side(other):"";
  const reason=perp?m`交線は $${edge}$ です。点 $${vertex}$ から、平面 $${face}$ 内では $${first}$、平面 $${other}$ 内では $${second}$ を取ります。両方とも交線に垂直なので、この二辺の角が二面の角です。直方体の辺 $${first},${second}$ は垂直だから、二面も垂直です。`:
  m`$${face}$ と $${other}$ は直方体の向かい合う二面です。面を広げても交わらないので平行です。`;
- return q(boxIntro+m`平面 $${face}$ と平面 $${other}$ は平行ですか、垂直ですか。理由も答えなさい。`,
- (perp?"垂直です。":"平行です。")+reason,
- perp?m`交線 $${edge}$ の点 $${vertex}$ から、各面内で交線に垂直な辺を取ります。`:"直方体の向かい合う面かどうかを確かめます。",reason);
+ return pictured({kind:"planes",first:face,second:other},explained(boxIntro+m`平面 $${face}$ と平面 $${other}$ は平行ですか、垂直ですか。理由も答えなさい。`,
+ "二面には共通の辺がありますか。あれば、その辺に垂直な辺をそれぞれの面で探します。",reason));
 }
 export function spaceDistance(a:number,h:number):Q{
- return q(boxIntro+m`$AB=${a},AE=${h}$ です。点 $E$ から点 $B$ までの距離と、点 $E$ から底面 $ABCD$ までの距離を求めなさい。`,
- m`$EB=${Math.sqrt(a*a+h*h)}$、底面までの距離は $${h}$。`,
- "面までの距離には垂線 $EA$、点までの距離には直角三角形 $EAB$ を使います。",
- m`側面 $ABFE$ の直角三角形で $EB=\sqrt{${a}^2+${h}^2}=${Math.sqrt(a*a+h*h)}$。底面への垂線は $EA$ なので、面までの距離は $EA=${h}$ です。`);
+ const prompt=m`直方体の底面の一辺を $AB$、$A$ の真上の頂点を $E$ とします。$AB=${a},AE=${h}$。点 $E$ から点 $B$ までと、底面までの距離を求めなさい。`;
+ const hint="面までの距離は、どの向きに測ると最も短くなりますか。";
+ const height=m`底面への垂線は $EA$。斜めに結ぶと直角三角形の斜辺になるので、最短の距離は $EA=${h}$ です。`;
+ const direct=m`点 $B$ までは側面の直角三角形 $EAB$ の斜辺なので、$EB=\sqrt{${a}^2+${h}^2}=${Math.hypot(a,h)}$ です。`;
+ return pictured({kind:"distance",base:a,height:h},{...q(prompt,height+direct,hint,height+direct),answerInSteps:true,
+  steps:[{title:"底面まで",text:height},{title:"点まで",text:direct}]});
 }
 export function projection(top:string,bottom:string,foot:string):Q{
- return q(boxIntro+m`線分 $${bottom}${top}$ と底面 $ABCD$ のなす角を、三文字の角で答えなさい。`,
- m`$\angle ${top}${bottom}${foot}$（または $\angle ${foot}${bottom}${top}$）。`,
- "上の点から底面への垂線の足を取り、底面上の影を結びます。",
- m`$${top}$ から底面への垂線の足は $${foot}$ です。線分の正射影は $${bottom}${foot}$。したがって線と面の角は、元の線分とこの影との角 $\angle ${top}${bottom}${foot}$ です。`);
+ const prompt=boxIntro+m`線分 $${bottom}${top}$ と底面のなす角を、三文字で答えなさい。`;
+ const hint="端点をそれぞれ底面に垂直に写します。動かないのはどちらですか。";
+ const shadow=m`$${top}$ を底面に垂直に下ろすと $${foot}$ に移り、$${bottom}$ は動きません。正射影は $${bottom}${foot}$ です。`;
+ const read=m`元の線分と正射影のなす角なので、頂点を $${bottom}$ として $\angle ${top}${bottom}${foot}$（または $\angle ${foot}${bottom}${top}$）。`;
+ return pictured({kind:"projection",top,bottom,foot},{...q(prompt,read,hint,shadow),
+  steps:[{title:"正射影を作る",text:shadow},{title:"二つの線分のなす角",text:read}],answerInSteps:true});
 }
 export function checkParallelEdges(skew:boolean):Q{
- return q(boxIntro+m`辺 $AB$ と辺 $${skew?"CG":"CD"}$ は端点を共有しません。これらを含む直線は平行ですか。理由も答えなさい。`,
-  skew?"平行ではありません。ねじれの位置です。":"平行です。長方形 $ABCD$ の向かい合う二辺だからです。",
+ const second=skew?"CG":"CD";
+ const item=explained(boxIntro+m`辺 $AB$ と辺 $${second}$ は端点を共有しません。これらを含む直線は平行ですか。理由も答えなさい。`,
   "端点の有無だけで決めず、底面に対する二直線の向きを確かめます。",
-  skew?"直線 $CG$ は底面に垂直で、底面上の $AB$ と平行にはなりません。底面と交わる点 $C$ は $AB$ 上にないので、二直線は交わりません。":"二辺は同じ底面にあり、どちらも辺 $BC$ に垂直です。");
+  skew?"$CG$ は底面に垂直なので、底面上の $AB$ と平行ではありません。底面との交点 $C$ は $AB$ 上にないので、二直線はねじれの位置です。":"長方形 $ABCD$ の向かい合う辺なので、二直線は平行です。");
+ return pictured({kind:"lines",first:"AB",second},{...item,reserveDuringRepair:[lines("AB",second).prompt]});
 }
-export function sectionPerimeter(n:number):Q{
- return q(m`一辺 $${n}$ の立方体の${boxVertices}辺 $AB,AD,AE$ の中点をそれぞれ $P,Q,R$ とします。この三点を通る平面で切ったとき、切り口の周の長さを求めなさい。`,
-  m`$${3*n/2}\sqrt2$ です。`,
-  "同じ面にある二つの中点を結び、切り口の一辺をどの三角形で求められるか考えます。",
-  m`$AP=AQ=AR=${n/2}$。$PQ,QR,RP$ はどれも二等辺直角三角形の斜辺なので、長さは $${n/2}\sqrt2$。切り口は正三角形で、周の長さは $3\times ${n/2}\sqrt2$ です。`);
+const cornerPoints=m`辺 $AB,AD,AE$ の中点を順に $P,Q,R$ とします。`;
+const cubeDescription=(n:number)=>m`一辺 $${n}$ の立方体の${boxVertices}`;
+function cornerCut(n:number,perimeter:boolean):Q{
+ const length=m`${n===2?"":f(n,2)}\sqrt2`;
+ const prompt=cubeDescription(n)+cornerPoints+(perimeter
+  ?m`この三点を通る平面で切ったとき、切り口の周の長さを求めなさい。`
+  :m`この三点を通る切り口を描き、形と辺の長さを理由とともに答えなさい。`);
+ const hint="同じ面にある二つの中点を探します。斜めに結ぶと、どんな三角形ができますか。";
+ const trace=m`$PQ$ は底面、$QR$ は側面 $ADHE$、$RP$ は側面 $ABFE$ 上です。この三辺で切り口が閉じます。`;
+ const lengthProof=m`$AP=AQ=AR=${f(n,2)}$。三辺はそれぞれ同じ大きさの直角二等辺三角形の斜辺です。`;
+ const sum=perimeter?m`周の長さは $3\times ${length}=${f(n*3,2)}\sqrt2$。`:"";
+ const answer=m`三平方の定理より $PQ=\sqrt{AP^2+AQ^2}=${length}$。三辺が等しいので正三角形です。`+sum;
+ return pictured({kind:"section",side:n,parallel:false},{...q(prompt,answer,hint,trace+lengthProof),
+   steps:[{title:"同じ面で結ぶ",text:trace},{title:"切り口の一辺を求める",text:lengthProof+answer}],answerInSteps:true});
 }
+export const sectionPerimeter=(n:number)=>cornerCut(n,true);
 export function cut(n:number,corner=true):Q{
- return q(m`一辺 $${n}$ の立方体の${boxVertices}${corner?"辺 $AB,AD,AE$ の中点をそれぞれ $P,Q,R$ とします。この三点を通る平面":"上下を結ぶ四辺の中点を通り、底面に平行な平面"}で切ったときの切り口を、紙に描き、その形と辺の長さ、理由を答えなさい。`,
- corner?m`正三角形。各辺は $${n===2?"":f(n,2)}\sqrt2$。隣り合う面ごとの二等辺直角三角形で、三辺が同じ長さになるからです。` :m`一辺 $${n}$ の正方形。底面に平行で、側面内の各辺が底面の辺と同じ長さだからです。`,
- corner?m`$P,Q$ は同じ底面上です。残る二組はどの側面で結べますか。`:"四つの中点は同じ高さです。隣り合う中点を各側面で結びます。",
- corner?m`$P,Q$ は底面、$Q,R$ と $R,P$ はそれぞれ側面にあります。三つの線分で切り口が閉じます。各線分は直角を挟む二辺が $\frac{${n}}2$ の二等辺直角三角形の斜辺なので、すべて $${n===2?"":f(n,2)}\sqrt2$。`:
- m`同じ高さの中点どうしを側面で結ぶと、各線分は底面の辺と平行で長さも $${n}$。四辺が底面と対応するので正方形です。`);
+ if(corner)return cornerCut(n,false);
+ return pictured({kind:"section",side:n,parallel:true},explained(
+  cubeDescription(n)+"縦の四辺の中点を通る切り口を描き、形と辺の長さを理由とともに答えなさい。",
+  "縦の四辺の中点は、底面からどの高さにありますか。",
+  m`四つの中点は、底面の各頂点を真上に $${f(n,2)}$ だけ移した点です。切り口は底面を平行移動したものなので、一辺 $${n}$ の正方形です。`));
 }
 export function polyhedron(n:number,pyramid=false):Q{
  const v=pyramid?n+1:2*n,e=pyramid?2*n:3*n,faces=n+2-(+pyramid);

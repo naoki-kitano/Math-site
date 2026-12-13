@@ -53,7 +53,8 @@ test('math A chapters 2–5 preserve all planned pages and every review decision
   assert.equal(qs.filter(e=>e.stage==='ready').length,2,l.slug);
   for(const example of l.examples)assert.ok(example.guidedIds.every(id=>qs.some(e=>e.id===id&&e.stage==='guided')),l.slug);
   for(const e of qs){
-   assert.ok(e.hints[0].length>5&&e.steps.length>=2,e.id);
+   assert.ok(e.hints[0].length>5,e.id);
+   assert.ok(e.steps.length>=2||(e.answerInSteps&&e.steps.length===1&&e.steps[0].text===e.answer&&e.answer.length>12),e.id);
    assert.ok(l.supplements.some(h=>h.id===e.repair),e.id);
    assert.ok(qs.some(v=>v.id!==e.id&&v.family===e.family&&v.prompt!==e.prompt&&['practice','review'].includes(v.stage)),e.id);
   }
