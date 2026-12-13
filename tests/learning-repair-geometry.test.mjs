@@ -1360,3 +1360,20 @@ test("a new diameter determines the entire example up to both roots and the matc
     assert.deepEqual(Q,frame.project([2*x,4-2*x]));
   }
 });
+
+test("an exercise or example has one complete source and its figure cannot be silently discarded",async()=>{
+  const {readGeometryExample,readGeometryExercise}=await loadContent("chapter-three");
+  const {loadDisplay}=await import("../scripts/test-display-module.mjs");
+  const {stepPicture}=await loadDisplay("StepPicture");
+  const region={kind:'half-plane',slope:1,side:'above',closed:false,intercept:0};
+  const prompt={title:'A',prompt:'B',steps:[{title:'C',text:'D'}]};
+  assert.equal(readGeometryExample(prompt),prompt);
+  assert.throws(()=>readGeometryExample({...prompt,region}),/one model/);
+  assert.throws(()=>readGeometryExample({title:'A',region,circle:{}}),/one model/);
+  for(const row of [{regoin:region},{region:null},{steps:[]},{region,answer:'D'}]){
+    assert.throws(()=>readGeometryExercise({id:'B',...row}),/one model/);
+  }
+  const ex=readGeometryExample({title:'A',region});
+  assert.equal(stepPicture(ex.steps,'A').after,2);
+  assert.throws(()=>stepPicture([...ex.steps,...ex.steps],'A'),/Multiple diagrams/);
+});

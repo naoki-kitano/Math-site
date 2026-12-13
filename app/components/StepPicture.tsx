@@ -48,16 +48,30 @@ function picture(drawing:StepDrawing,key:string|number){
   }
 }
 
+// A diagram that contains part of the calculation or is needed to read
+// the text must stay with that step, even on a short screen.
+function pairing(drawing:StepDrawing){
+  if(drawing.workingTex!==undefined)return "always";
+  switch(drawing.kind){
+    case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
+      return "always";
+    case "box":return movesBox(drawing.task)?true:"always";
+    default:return true;
+  }
+}
+
 // Select once for examples, practice and review, using the same step order
 // as ExampleSteps. A redundant answer may have been merged into its proof.
 export function stepPicture(steps:Step[],key:string|number){
-  const drawing=steps.find(s=>s.drawing)?.drawing;
+  const illustrated=steps.filter(s=>s.drawing);
+  if(illustrated.length>1)throw Error("Multiple diagrams would hide a step in "+key);
+  const drawing=illustrated[0]?.drawing;
   if(!drawing)return null;
   const after=distinctSteps(steps).findIndex(s=>s.drawing===drawing)+1;
   if(!after)throw Error("Lost drawing in "+key);
   return {
     after,
     node:picture(drawing,key),
-    pair:drawing.workingTex!==undefined||drawing.kind==="region"||drawing.kind==="locus"||drawing.kind==="chord"||drawing.kind==="circles"||drawing.kind==="pivot"||drawing.kind==="crossing"||drawing.kind==="box"&&!movesBox(drawing.task)?"always":true,
+    pair:pairing(drawing),
   } as const;
 }
