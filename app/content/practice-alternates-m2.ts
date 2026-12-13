@@ -7,6 +7,7 @@ import {solutionsReview} from "./solutions-exercises";
 import {bandReview} from "./band-exercises";
 import {additionReview} from "./addition-exercises";
 import {scaledReview} from "./scaled-exercises";
+import {harmonicReview} from "./harmonic-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -794,13 +795,11 @@ export const practiceAlternatesM2 = {
   "trig-double-half-practice-double-undefined-v1": scaledReview({mode:"exists",angle:90}),
   "trig-double-half-practice-half-negative-v1": scaledReview({mode:"half",cos:[2,3],below:false,ask:"cos"}),
   // 三角関数の合成
-  "trig-synthesis-check-guided-maximum-v1": {
-    kind: "paper", prompt: m`すべての実数 $\theta$ について、$\sin\theta-\cos\theta$ を合成して最大値と最小値を求めなさい。`,
-    hint: m`二つの係数の二乗の和から、合成後の振幅を求めます。`,
-    first: { title: "二つの係数を合わせる", text: m`振幅は $\sqrt{1+1}=\sqrt2$。$\sqrt2\sin(\theta+\phi)$ とおくと、$\cos\phi=\dfrac1{\sqrt2},\ \sin\phi=-\dfrac1{\sqrt2}$ なので $\phi=-\dfrac\pi4$ と選べます。` },
-    title: "正弦がとる値を見る", reason: m`式は $\sqrt2\sin\left(\theta-\dfrac{\pi}4\right)$ です。角はすべての実数を動けるので正弦は $\pm1$ をとり、最大値 $\sqrt2$、最小値 $-\sqrt2$ です。`,
-    answer: m`最大値 $\sqrt2$、最小値 $-\sqrt2$。`,
-  },
+  "trig-synthesis-check-guided-synthesis-v1": harmonicReview({mode:"combine",phase:-45,guided:true}),
+  "trig-synthesis-check-guided-maximum-v1": harmonicReview({mode:"unrestricted",phase:-45}),
+  "trig-synthesis-check-practice-synthesis-extrema-v1": harmonicReview({mode:"extrema",phase:30,end:360}),
+  "trig-synthesis-check-practice-synthesis-equation-zero-v1": harmonicReview({mode:"roots",phase:-45,level:0}),
+  "trig-synthesis-check-review-synthesis-expression-v1": harmonicReview({mode:"combine",phase:-135}),
   // 第4章のまとめ
   "trig-synthesis-check-check-guided-boundary-v1": solutionsReview({fn:"sin",at:210,form:"twice"}),
   "trig-synthesis-check-check-guided-half-v1": scaledReview({mode:"half",cos:[-7,9],below:false,ask:"cos",rangeFirst:true}),

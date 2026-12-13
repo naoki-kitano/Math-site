@@ -28,6 +28,7 @@ export type StepDrawing = {
   | {kind:"band"; task: import("../lib/trig-band").Band}
   | {kind:"addition"; task: import("../lib/compound-angle").Compound}
   | {kind:"scaled"; task: import("../lib/scaled-angle").ScaledAngle}
+  | {kind:"harmonic"; task: import("../lib/harmonic-angle").Harmonic}
   | {kind:"angle"; task: import("../lib/radians").Angle}
   | {kind:"region"; task: import("../lib/regions").Region}
   | {kind:"locus"; task: import("../lib/locus").Locus}

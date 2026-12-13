@@ -318,7 +318,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,60);
+ assert.equal(attached,63);
  assert.equal(paired,221);
  assert.equal(standalone,1);
 });
@@ -345,13 +345,25 @@ test('a labelled result follows its calculation, while a construction can guide 
   'm3-displacement-distance':[null,2],
   'm3-antiderivative-constant':[2], 'm3-integral-bounds':[2,2],
   'm3-parametric-derivative':[null,3],
-  'trig-double-half':[2,3],           // choose the sign from the quadrant
   'ma-power-of-point':[1,1,2],       // leave the second length undetermined
   'point-distance':[1,1], 'm3-disk-volume':[1,1]
  };
  for(const [slug,positions] of Object.entries(cases)){
   for(const [index,n] of positions.entries()){
    assert.equal(illustratedStep(slug,index)??null,n,slug+' #'+(index+1));
+  }
+ }
+ // Per-step diagrams accompany the decision. The quadrant has to be
+ // identified before selecting a root, not after the answer is known.
+ const {distinctSteps}=await loadContent('../lib/step-heading');
+ for(const [slug,where] of Object.entries({'trig-double-half':[2,1],'trig-synthesis':[2,3,3]})){
+  const exercises=lessons.find(l=>l.slug===slug).examples;
+  assert.equal(exercises.length,where.length);
+  for(const [i,expected] of where.entries()){
+   assert.equal(illustratedStep(slug,i),undefined);
+   const steps=distinctSteps(exercises[i].steps);
+   assert.deepEqual(steps.flatMap((s,j)=>s.drawing?[j+1]:[]),[expected]);
+   assert.ok(expected<steps.length);
   }
  }
  assert.doesNotMatch(geometryFigure('ma-power-of-point',0).caption,/4/);

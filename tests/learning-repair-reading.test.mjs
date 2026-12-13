@@ -58,7 +58,7 @@ test("separate the review question and its answer, without splitting mathematics
     pagesAreReadable(c,id);count++;
   }
   assert.equal(count,lessons.reduce((n,l)=>n+l.supplements.length,0),"all supplement IDs are unique per lesson");
-  assert.equal(count,2468);
+  assert.equal(count,2469);
   for(const [slug,id] of [["ma-divisors-primes","multiple-factor"],["jr-order-powers","natural-power"],["jr-area-volume","disk-area"]]){
     assert.ok(cards.get(slug).has(id),slug+"/"+id);
   }

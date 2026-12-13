@@ -10,6 +10,7 @@ import {solutionsQuestion,solutionsSample} from "./solutions-exercises";
 import {bandQuestion,bandSample} from "./band-exercises";
 import {additionQuestion,additionSample} from "./addition-exercises";
 import {scaledQuestion,scaledSample} from "./scaled-exercises";
+import {harmonicQuestion,harmonicSample} from "./harmonic-exercises";
 import data from "./chapter4.json";
 
 const example=reader<Example>(["id","title","guidedIds"],[
@@ -22,6 +23,7 @@ const example=reader<Example>(["id","title","guidedIds"],[
   spec("band",bandSample),
   spec("addition",additionSample),
   spec("scaled",scaledSample),
+  spec("harmonic",harmonicSample),
   spec("angle",angleSample),
 ]);
 const exercise=reader<Exercise>(["id","lesson","stage","family","repair"],[
@@ -34,6 +36,7 @@ const exercise=reader<Exercise>(["id","lesson","stage","family","repair"],[
   spec("band",bandQuestion),
   spec("addition",additionQuestion),
   spec("scaled",scaledQuestion),
+  spec("harmonic",harmonicQuestion),
   spec("angle",angleQuestion),
 ]);
 export const chapterFour:{lessons:Lesson[];exercises:Exercise[]}={

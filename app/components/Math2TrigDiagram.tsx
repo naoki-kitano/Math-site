@@ -1,4 +1,5 @@
 import type {Compound} from "../lib/compound-angle";
+import {HarmonicPlot} from "./HarmonicPicture";
 import {ScaledPlot} from "./ScaledPicture";
 import type {ScaledAngle} from "../lib/scaled-angle";
 import {AdditionPlot} from "./AdditionPicture";
@@ -92,7 +93,6 @@ function Coefficients({stage}:{stage:number}){
  </div>;
 }
 export default function Math2TrigDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
- const pi=Math.PI;
  if(kind==='m2-trig-radian')return <AngleExample stage={stage} reduce={reduce}/>;
  if(kind==='m2-trig-double-range')return <RangePair top="u" bottom={m`\theta`} values={[{top:'0',bottom:'0'},{top:m`\pi`,bottom:m`\frac\pi2`},{top:m`2\pi`,bottom:m`\pi`},{top:m`3\pi`,bottom:m`\frac{3\pi}2`},{top:m`4\pi`,bottom:m`2\pi`}]} showPoints={stage>0}/>;
  if(kind==='m2-trig-wrap')return <BandPlot key={stage} task={{fn:"cos",at:60,op:"gt"}} reduced={reduce} boundaries={stage===0}/>;
@@ -112,7 +112,7 @@ export default function Math2TrigDiagram({kind,stage,reduce}:{kind:string;stage:
  if(kind==='m2-trig-coefficients')return <Coefficients stage={stage}/>;
  if(kind==='m2-trig-tangent')return <BandPlot task={{fn:"tan",at:135,op:"le",half:true}} reduced={reduce}/>;
  if(kind==='m2-trig-shift')return <SineShift direction={1} shown={stage>0} animate={!reduce}/>;
- if(kind==='m2-trig-synthesis-range')return <TrigPlot xMin={0} xMax={pi/2} yMin={0} yMax={1.7} yTicks={[{y:1,tex:'1'},{y:Math.SQRT2,tex:m`\sqrt2`}]} xLabel={m`\theta`} description="正弦と余弦の和の指定範囲。元の角θと合成した角uの目盛を上下に対応させる。" ticks={[{x:0,tex:'0'},{x:pi/4,tex:m`\frac\pi4`},{x:pi/2,tex:m`\frac\pi2`}]} curves={[{value:x=>Math.sin(x)+Math.cos(x)}]} points={[{x:0,y:1},{x:pi/4,y:Math.SQRT2},{x:pi/2,y:1}]} secondAxis={{label:'u',values:[m`\frac\pi4`,m`\frac\pi2`,m`\frac{3\pi}4`]}}/>;
- if(kind==='m2-trig-synthesis-equation')return <TrigPlot xMin={0} xMax={2*pi} yMin={-1.7} yMax={1.7} xLabel={m`\theta`} description="正弦と余弦の和が1になる二つの角。右端二πは含まない。下に合成した角uを対応させる。" ticks={[{x:0,tex:'0'},{x:pi/2,tex:m`\frac\pi2`},{x:pi,tex:m`\pi`},{x:3*pi/2,tex:m`\frac{3\pi}2`},{x:2*pi,tex:m`2\pi`}]} curves={[{value:x=>Math.sin(x)+Math.cos(x)}]} level={1} points={[{x:0,y:1},{x:pi/2,y:1},{x:2*pi,y:1,open:true}]} secondAxis={{label:'u',values:[m`\frac\pi4`,m`\frac{3\pi}4`,m`\frac{5\pi}4`,m`\frac{7\pi}4`,m`\frac{9\pi}4`]}}/>;
+ if(kind==='m2-trig-direction')return <HarmonicPlot task={{mode:"combine",phase:30}} reduced={reduce}/>;
+ if(kind==='m2-trig-height')return <HarmonicPlot task={{mode:"extrema",phase:30,end:60}} reduced={reduce}/>;
  return null;
 }

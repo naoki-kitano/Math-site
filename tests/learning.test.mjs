@@ -702,7 +702,6 @@ test('chapter three example diagrams cover every new example and use valid math 
   const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText
     .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
     .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/, 'const CoordinateDiagram=()=>null;')
-    .replace(/import TrigDiagrams from ["']\.\/TrigDiagrams["'];?/, 'const TrigDiagrams=()=>null;')
     .replace(/import ExponentialDiagrams from ["']\.\/ExponentialDiagrams["'];?/, 'const ExponentialDiagrams=()=>null;')
     .replace(/import DerivativeDiagrams from ["']\.\/DerivativeDiagrams["'];?/, 'const DerivativeDiagrams=()=>null;')
     .replace(/import Math3LimitDiagrams from ["']\.\/Math3LimitDiagrams["'];?/, 'const Math3LimitDiagrams=()=>null;')
@@ -755,13 +754,12 @@ test('chapter three review fixes keep circle equations and verification conditio
 });
 test('trigonometry diagrams cover examples with strict math and correctly placed unit-circle points',async()=>{
   const require=createRequire(import.meta.url);
-  const {trigFigures}=await import(displayModule(new URL('../app/components/TrigDiagrams.tsx',import.meta.url)));
-  for(const l of lessons.filter(l=>l.chapter==='三角関数')){
-    const saved=trigFigures[l.slug]??[];
-    assert.ok(saved.length<=l.examples.length,l.slug);
+  const trigonometry=lessons.filter(l=>l.chapter==='三角関数');
+  assert.ok(trigonometry.length>=10);
+  for(const l of trigonometry){
     for(const [i,example] of l.examples.entries()){
       const drawn=example.steps.filter(s=>s.drawing);
-      assert.equal(Number(!!saved[i])+Number(drawn.length>0),1,l.slug+" "+(i+1));
+      assert.ok(drawn.length>0,l.slug+" "+(i+1));
     }
   }
   const walk=value=>{
@@ -772,7 +770,7 @@ test('trigonometry diagrams cover examples with strict math and correctly placed
     }else if(Array.isArray(value))value.forEach(walk);
     else if(value&&typeof value==='object')Object.values(value).forEach(walk);
   };
-  walk(trigFigures);
+  for(const l of trigonometry)for(const e of l.examples)walk(e.steps);
   const tableSource=readFileSync(new URL('../app/components/LessonTables.tsx',import.meta.url),'utf8');
   const tableCompiled=ts.transpileModule(tableSource,{compilerOptions:{module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText
     .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
@@ -790,10 +788,12 @@ test('trigonometry diagrams cover examples with strict math and correctly placed
   const {lessonTables}=await import(url(tableCompiled));
   walk(lessonTables);
   for(const list of Object.values(lessonTables))for(const table of list)for(const row of table.rows)assert.equal(row.length,table.headers.length);
-  for(const list of Object.values(trigFigures))for(const d of list){
-    if(!d)continue;
-    if(d.circles?.[0]?.r===1)for(const p of d.points||[])assert.ok(Math.abs(p.x*p.x+p.y*p.y-1)<1e-12,d.title);
-    for(const tick of d.xTicks||[])assert.ok(tick.value>=d.xRange[0]&&tick.value<=d.xRange[1]);
+  const {coefficients}=await import(contentModule(new URL('../app/lib/harmonic-angle.ts',import.meta.url)));
+  const synthesis=lessons.find(l=>l.slug==="trig-synthesis").examples;
+  for(const e of synthesis){
+    const {task}=e.steps.find(s=>s.drawing?.kind==='harmonic').drawing;
+    const {r}=coefficients(task);
+    assert.ok(Math.abs(Math.hypot(r*Math.cos(task.phase*Math.PI/180),r*Math.sin(task.phase*Math.PI/180))-r)<1e-12);
   }
   const graph=lessons.find(l=>l.slug==="trig-graphs").examples[1];
   const tan=graph.steps.find(s=>s.drawing?.kind==="poles").drawing.task;

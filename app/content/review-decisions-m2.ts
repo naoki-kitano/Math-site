@@ -719,13 +719,22 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
       "trig-double-half-practice-half-both-v1", "trig-double-half-review-half-v1",
     ],
   },
-  // 三角関数の合成 / synthesis-range
+  // 三角関数の合成
+  {
+    "先に振幅を出す指示で合成する": ["trig-synthesis-check-guided-synthesis-v1"],
+    "第1・4象限の位相を求める": ["trig-synthesis-check-practice-synthesis-plus-v1","trig-synthesis-check-practice-synthesis-minus-v1"],
+    "正弦の係数が負のときに位相を決める": ["trig-synthesis-check-review-synthesis-expression-v1"],
+  },
   {
     "合成の指示で全体の値域を求める": ["trig-synthesis-check-guided-maximum-v1"],
-    "区間内で極端な値をとる角も求める": [
-      "trig-synthesis-check-practice-synthesis-extrema-v1", "trig-synthesis-check-practice-synthesis-restricted-v1",
-      "trig-synthesis-check-review-synthesis-range-v1",
+    "一周の中で最大・最小をとる角も求める": ["trig-synthesis-check-practice-synthesis-extrema-v1"],
+    "狭い範囲で両端と山・谷を調べる": [
+      "trig-synthesis-check-practice-synthesis-restricted-v1","trig-synthesis-check-review-synthesis-range-v1",
     ],
+  },
+  {
+    "正弦が0になる角を戻す": ["trig-synthesis-check-practice-synthesis-equation-zero-v1"],
+    "正の高さをとる二つの角を戻す": ["trig-synthesis-check-practice-synthesis-equation-value-v1","trig-synthesis-check-review-synthesis-equation-v1"],
   },
   // 第4章のまとめ / basic-equation
   {

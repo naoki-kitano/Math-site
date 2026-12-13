@@ -1173,6 +1173,105 @@ export async function sampleLinked(svg,{kind,task}){
       }else check(!pair,"early meeting");
     });
   }
+  function harmonicAt(t){
+    const trig=a=>a*Math.PI/180;
+    const phase=task.phase;
+    const r=phase%45===0?Math.SQRT2:2;
+    const a=r*Math.cos(trig(phase)),b=r*Math.sin(trig(phase));
+    const dec=n=>Math.abs(n)<2e-8?0:n;
+    const labels=all("[data-tex]").map(e=>e.dataset.tex);
+    if(task.mode==="combine"){
+      const triangles=all("[data-triangle]");
+      check(triangles.length===2&&labels.includes("\\varphi"),"triangles and angle");
+      const colors=new Set();
+      triangles.forEach((fig,i)=>{
+        const d=81*(i?(1-t)/r+t/(r*r):1/r);
+        const ox=i?278:90,y=94-d*b,x=ox+d*a;
+        const point=fig.querySelector("[data-point]"),ray=fig.querySelector("[data-radius]");
+        const X=fig.querySelector('[data-side="x"]'),Y=fig.querySelector('[data-side="y"]');
+        compare(val(point,"cx"),x);compare(val(point,"cy"),y);
+        compare(val(ray,"x1"),ox);compare(val(ray,"y1"),94);
+        compare(val(ray,"x2"),x);compare(val(ray,"y2"),y);
+        compare(val(X,"x1"),ox);compare(val(X,"x2"),x);
+        compare(val(X,"y1"),94);compare(val(X,"y2"),94);
+        compare(val(Y,"y1"),94);compare(val(Y,"y2"),y);
+        compare(val(Y,"x1"),x);compare(val(Y,"x2"),x);
+        colors.add(X.getAttribute("stroke"));colors.add(Y.getAttribute("stroke"));
+        check(X.getAttribute("stroke")!==Y.getAttribute("stroke"),"ambiguous coordinates");
+        const pair=fig.querySelectorAll("[data-tex]"),text=pair[pair.length-1].dataset.tex;
+        for(const k of [X,Y])check(text.includes(k.getAttribute("stroke")),"coordinate lost its color");
+        if(i){
+          const radius=val(fig.querySelector("circle[data-unit]"),"r");
+          const measure=fig.querySelector("[data-measure]");
+          compare(Math.abs(val(measure,"x1")-val(measure,"x2")),radius);
+          compare(radius,81/r);
+          if(t===1)compare(Math.hypot(x-ox,y-94),radius);
+        }
+      });
+      check(colors.size===2,"the signs change color");
+      return;
+    }
+    const hi=task.mode==="extrema"?task.end:360;
+    const included=hi<360||task.mode==="unrestricted";
+    const f=theta=>a*Math.sin(trig(theta))+b*Math.cos(trig(theta));
+    const y=theta=>86-52*f(theta)/r,x=theta=>155+198*theta/hi;
+    const cx=theta=>81+52*(a*Math.cos(trig(theta))-b*Math.sin(trig(theta)))/r;
+    const u=hi*t,join=required("[data-height-link]");
+    compare(val(join,"x1"),cx(u));compare(val(join,"x2"),x(u));
+    compare(val(join,"y1"),y(u));compare(val(join,"y2"),y(u));
+    compare(attr("[data-tip]","cx"),cx(u));compare(attr("[data-tip]","cy"),y(u));
+    compare(attr("[data-arm]","x1"),81);compare(attr("[data-arm]","y1"),86);
+    compare(attr("[data-arm]","x2"),cx(u));compare(attr("[data-arm]","y2"),y(u));
+    const path=required("[data-trace]").getAttribute("d").slice(1).split("L");
+    for(const j of [0,9,25,41,50,81,100]){
+      const [px,py]=path[j].split(" ").map(Number);
+      compare(px,x(u*j/100));compare(py,y(u*j/100));
+    }
+    const boundary=svg.querySelector("[data-end]");
+    if(t===1){
+      check(boundary&&((boundary.getAttribute("fill")==="white")===!included),"excluded end");
+      compare(val(boundary,"cx"),353);compare(val(boundary,"cy"),y(hi));
+    }else{
+      check(!boundary,"premature end");
+      compare(attr("[data-height]","cx"),x(u));compare(attr("[data-height]","cy"),y(u));
+    }
+    const level=task.level==="sqrt3"?Math.sqrt(3):task.level;
+    if(task.mode==="roots"){
+      compare(attr("[data-level]","y1"),86-52*level/r);
+      compare(attr("[data-level]","y2"),86-52*level/r);
+    }
+    const ticks=all("[data-angle]").map(g=>{
+      const angle=val(g,"data-angle");
+      check(0<=angle&&angle<=hi,"angle outside interval");
+      const labels=[...g.querySelectorAll("[data-tex]")].map(e=>e.dataset.tex);
+      const pi=n=>{
+        if(!n)return "0";
+        let i=Math.abs(n),j=180;
+        while(j)[i,j]=[j,i%j];
+        const numerator=(Math.abs(n)===i?"":Math.abs(n)/i)+"\\pi";
+        return (n<0?"-":"")+(i===180?numerator:"\\dfrac{"+numerator+"}{"+180/i+"}");
+      };
+      check(labels.join(",")===[pi(angle),pi(angle+phase)].join(","),"angles shifted inconsistently");
+      for(const k of g.querySelectorAll("foreignObject"))compare(val(k,"x")+val(k,"width")/2,x(angle));
+      return angle;
+    });
+    const data=Array.from({length:hi+1},(_,k)=>f(k));
+    const max=Math.max(...data),min=Math.min(...data);
+    const targets=data.flatMap((v,k)=>(task.mode==="roots"?dec(v-level)===0:dec(v-max)===0||dec(v-min)===0)?[k]:[]);
+    const current=all("[data-mark]").map(mark=>{
+      const a=val(mark,"data-mark");
+      compare(val(mark,"cx"),x(a));compare(val(mark,"cy"),y(a));
+      return a;
+    }).sort((i,j)=>i-j);
+    const focus=all("[data-circle-hit]").map(p=>{
+      const angle=val(p,"data-circle-hit");
+      compare(val(p,"cx"),cx(angle));compare(val(p,"cy"),y(angle));
+      return angle;
+    }).sort((i,j)=>i-j);
+    check(focus.join(",")===current.filter(k=>k!==360).join(","),"height on circle does not match");
+    check(targets.every(k=>ticks.includes(k)),"lost angle pair");
+    check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
+  }
   function missingValue(t){
     const a=task.excluded,b=task.form==="reciprocal"?-a:a;
     const holes=all("circle[data-exclusion]");
@@ -1466,6 +1565,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="band")bandAt(t);
       else if(kind==="addition")additionAt(t);
       else if(kind==="scaled")scaledAt(t);
+      else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);

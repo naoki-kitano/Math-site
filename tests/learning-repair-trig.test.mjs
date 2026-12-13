@@ -519,3 +519,58 @@ test("rotation preserves both candidates and the sign of the half angle",()=>{
   assert.equal(signedRoot(4,8),m`\frac{\sqrt{2}}{2}`);
   assert.equal(signedRoot(3,1),m`\sqrt{3}`);
 });
+
+test('synthesizing follows both signs, shifted heights and the stated interval',async()=>{
+  const {coefficients,heightValue,extrema,intersections}=await loadContent('../lib/harmonic-angle');
+  const harmonic=cases("harmonic");
+  assert.equal(harmonic.length,19);
+  const value=v=>({"1":1,"-1":-1,"2":2,"-2":-2,"\\sqrt2":Math.SQRT2,"-\\sqrt2":-Math.SQRT2,"\\sqrt3":Math.sqrt(3),"-\\sqrt3":-Math.sqrt(3)})[v];
+  const quarters=new Set();
+  const point=t=>t*Math.PI/180;
+  for(const q of harmonic){
+    const input=task(q,"harmonic"),{mode,phase}=input;
+    const {a,b,R,cos,sin,r}=coefficients(input);
+    const x=value(a),y=value(b);
+    assert.ok(q.prompt.includes(coefficients(input).value),q.prompt);
+    near(Math.hypot(x,y),value(R));near(value(R),r);
+    near(x/r,Math.cos(point(phase)));near(y/r,Math.sin(point(phase)));
+    assert.equal(x<0,cos.startsWith("-"));assert.equal(y<0,sin.startsWith("-"));
+    if(mode==='combine'){
+      quarters.add([Math.sign(x),Math.sign(y)].join(","));
+      assert.ok(q.steps.at(-1).tex.includes(coefficients(input).combined));
+      continue;
+    }
+    const end=input.end??360;
+    const original=t=>x*Math.sin(point(t))+y*Math.cos(point(t));
+    // The current examples have their critical angles and intersections at
+    // exact integer degrees. Scan the original function, not the transformed one.
+    const sampled=[];
+    for(let k=0;k<=end*4;k++){
+      const t=k/4;
+      if(t===360&&mode!=="unrestricted")continue;
+      const h=original(t);near(h,heightValue(input,t));sampled.push([t,h]);
+    }
+    const visits=level=>sampled.filter(([,h])=>Math.abs(h-level)<1e-8).map(([t])=>t);
+    if(mode==="roots"){
+      const {roots,target}=intersections(input);
+      near(target,input.level==="sqrt3"?Math.sqrt(3):input.level);
+      assert.deepEqual(roots,visits(target));
+      assert.ok(roots.every(n=>n>=0&&n<360));
+    }else{
+      const {max,min,top,bottom}=extrema(input);
+      assert.deepEqual(max,visits(value(top)));
+      assert.deepEqual(min,visits(value(bottom)));
+      assert.ok(sampled.every(([,h])=>h<value(top)+1e-8&&h>value(bottom)-1e-8));
+    }
+  }
+  assert.equal(quarters.size,4);
+  const [,,eq]=lessons.find(l=>l.slug==='trig-synthesis').examples;
+  const answers=intersections(task(eq,'harmonic'));
+  assert.deepEqual(answers.all,[0,90,360]);
+  assert.deepEqual(answers.roots,[0,90]);
+  const restricted=harmonic.find(q=>q.id==='trig-synthesis-check-review-synthesis-range-v1');
+  const {max,top}=extrema(task(restricted,'harmonic'));
+  assert.deepEqual(max,[30]);assert.equal(top,m`\sqrt3`);
+  assert.doesNotMatch(restricted.answer,/最大値\s*\$2\$/);
+  assert.throws(()=>intersections({mode:"roots",phase:45,level:"sqrt3"}));
+});

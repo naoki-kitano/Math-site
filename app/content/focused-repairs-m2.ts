@@ -670,6 +670,16 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`正接は正弦を余弦で割った値です。$\tan 2\theta$ の有無は $\cos2\theta$ で決まります。もとの $\tan\theta$ が定義されるかだけでは判定できません。`,
   },
   {
+    ids: ["trig-synthesis-check-practice-synthesis-extrema-v1"],
+    title: "一周で山と谷を一度ずつ通る",
+    text: m`$u=\theta+\varphi$ とおくと、$0\le\theta<2\pi$ は $\varphi\le u<\varphi+2\pi$ に移ります。$\sin u$ が $1$ と $-1$ になる角をこの中で一つずつ選び、$\varphi$ を引いて元の角に戻します。`,
+  },
+  {
+    ids: ["trig-synthesis-check-practice-synthesis-equation-zero-v1"],
+    title: "高さが0の点を選ぶ",
+    text: m`$R>0$ なら、$R\sin u=0$ は $\sin u=0$ と同じです。円が横軸と交わる角は $\pi$ の整数倍です。ずらした区間に入るものを選び、角を元に戻します。`,
+  },
+  {
     ids: ["trig-synthesis-check-guided-maximum-v1"],
     title: "係数の組から振幅を決める",
     text: m`$a\sin\theta+b\cos\theta$ を $R\sin(\theta+\phi)$ とします。$R=\sqrt{a^2+b^2}>0$ のとき、$\cos\phi=\dfrac aR,\ \sin\phi=\dfrac bR$ とすれば展開後の係数が一致します。角が実数全体を動くなら正弦は $\pm1$ をとり、最大値は $R$、最小値は $-R$ です。`,

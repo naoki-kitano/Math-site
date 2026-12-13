@@ -511,100 +511,63 @@
       "slug": "trig-synthesis",
       "title": "三角関数の合成",
       "chapter": "三角関数",
-      "description": "加法定理を逆に使うと、正弦と余弦の和を一つの波にできます。",
+      "description": "二つの係数から一つの正弦を作ります。角をずらしたら、動ける範囲も一緒にずらします。",
       "basicsTitle": "角・値・条件を結び付ける",
       "introduction": [
-        "$a\\sin\\theta+b\\cos\\theta$ を一つの正弦にまとめることを合成といいます。加法定理を逆向きに使い、係数を比べます。",
-        "$R\\sin(\\theta+\\varphi)=R\\cos\\varphi\\sin\\theta+R\\sin\\varphi\\cos\\theta$ なので、$R\\cos\\varphi=a$、$R\\sin\\varphi=b$ とすればよいのです。両式を平方して足すと $R^2=a^2+b^2$。ここでは $a,b$ が同時にゼロでないとし、$R>0$ を選びます。",
-        "例えば $\\sin \\theta+\\cos \\theta=\\sqrt{2}\\sin (\\theta+\\frac{\\pi}{4})$。すべての実数の角を動かせるなら最大値は $\\sqrt2$、最小値は $-\\sqrt2$。角の範囲が狭ければ、移動した角の範囲内でその値を取れるか調べます。",
-        "合成して方程式を解く場合も、$u=\\theta+\\varphi$ と置いたら範囲を移し、最後に $\\varphi$ を引いて元の角へ戻します。"
+        "$a\\sin\\theta+b\\cos\\theta$ は、点 $(a,b)$ を角 $\\theta$ だけ回したときの高さです。$(a,b)\\ne(0,0)$ とし、原点からの距離を $R$、横軸の正の向きからの角を $\\varphi$ とすると、高さは $R\\sin(\\theta+\\varphi)$ です。",
+        "加法定理で展開すると、$a=R\\cos\\varphi$、$b=R\\sin\\varphi$。$R=\\sqrt{a^2+b^2}$ で割れば、角 $\\varphi$ の余弦と正弦が分かります。",
+        "$u=\\theta+\\varphi$ とおくと、区間の両端も $\\varphi$ だけずれます。最大・最小は、端の高さと、区間内で通る山や谷の高さを比べます。方程式では、求めた $u$ から $\\varphi$ を引いて $\\theta$ に戻します。"
       ],
-      "rule": "$R=\\sqrt{a^2+b^2}$、$\\cos \\varphi=\\frac{a}{R}$、$\\sin \\varphi=\\frac{b}{R}$ として $a\\sin\\theta+b\\cos\\theta=R\\sin(\\theta+\\varphi)$。合成後に展開して元の係数と一致するか確認します。最大・最小や方程式では移した角の範囲を必ず残します。",
+      "rule": "$R=\\sqrt{a^2+b^2}>0$ のとき、$\\cos \\varphi=\\frac{a}{R}$、$\\sin \\varphi=\\frac{b}{R}$ として $a\\sin\\theta+b\\cos\\theta=R\\sin(\\theta+\\varphi)$。合成後に展開して元の係数と一致するか確認します。最大・最小や方程式では移した角の範囲を必ず残します。",
       "examples": [
         {
           "title": "係数から合成する",
-          "prompt": "$\\sqrt3\\sin\\theta+\\cos\\theta$ を $R\\sin(\\theta+\\varphi)$ の形にしなさい。ただし $R>0$、$-\\pi<\\varphi\\le\\pi$ とします。",
-          "steps": [
-            {
-              "title": "同じ関数の係数をそろえる",
-              "text": "$R\\sin(\\theta+\\varphi)$ を展開すると、$\\sin\\theta$ の係数は $R\\cos\\varphi$、$\\cos\\theta$ の係数は $R\\sin\\varphi$。",
-              "tex": "R\\cos\\varphi=\\sqrt3,\\qquad R\\sin\\varphi=1"
-            },
-            {
-              "title": "係数の平方和を使う",
-              "text": "二式を平方して足すと、$R^2(\\cos^2\\varphi+\\sin^2\\varphi)=3+1$。$R>0$ より $R=2$。"
-            },
-            {
-              "title": "位相角を求める",
-              "text": "$\\cos\\varphi=\\frac{\\sqrt3}2$、$\\sin\\varphi=\\frac12$ なので、指定範囲では $\\varphi=\\frac\\pi6$。"
-            },
-            {
-              "title": "元の式を表す",
-              "text": "$\\sqrt3\\sin\\theta+\\cos\\theta=2\\sin(\\theta+\\frac\\pi6)$。"
-            }
-          ]
+          "harmonic": {
+            "mode": "combine",
+            "phase": 30
+          }
         },
         {
-          "title": "指定範囲で最大と最小を調べる",
-          "prompt": "$0\\le\\theta\\le\\frac{\\pi}{2}$ における $\\sin\\theta+\\cos\\theta$ の最大値・最小値と、そのときの角を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "合成して角の範囲を移します。全周期の最小値をそのまま使いません。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\sin\\theta+\\cos\\theta=\\sqrt2\\sin u$、$u=\\theta+\\frac{\\pi}{4}$ より $\\frac{\\pi}{4}\\le u\\le\\frac{3\\pi}{4}$。この範囲では $\\frac{\\sqrt{2}}{2}\\le\\sin u\\le1$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "最大値 $\\sqrt2$（$\\theta=\\frac{\\pi}{4}$）、最小値 $1$（$\\theta=0,\\frac{\\pi}{2}$）。 最大は弧の上端、最小は指定範囲の両端で取ります。"
-            }
-          ]
+          "title": "山と両端の高さ",
+          "harmonic": {
+            "mode": "extrema",
+            "phase": 45,
+            "end": 90
+          }
         },
         {
-          "title": "合成した角から元の角へ戻す",
-          "prompt": "$0\\le\\theta<2\\pi$ で $\\sin\\theta+\\cos\\theta=1$ を解きなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "合成した角を新しい文字に置き換え、その範囲内の全解を拾います。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\sin u=\\frac{\\sqrt{2}}{2}$、$\\frac{\\pi}{4}\\le u<\\frac{9\\pi}{4}$。$u=\\frac{\\pi}{4},\\frac{3\\pi}{4}$ なので $\\theta=u-\\frac{\\pi}{4}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\theta=0,\\frac{\\pi}{2}$。 上端の $u=\\frac{9\\pi}{4}$ は含まず、元の式でも両角の値は $1$ です。"
-            }
-          ]
+          "title": "同じ高さになる角",
+          "harmonic": {
+            "mode": "roots",
+            "phase": 45,
+            "level": 1
+          }
         }
       ],
       "supplements": [
         {
           "id": "synthesis-expression",
-          "title": "係数を置く順を確かめる",
-          "text": "$R\\sin(\\theta+\\varphi)$ では正弦の係数が $R\\cos\\varphi$、余弦の係数が $R\\sin\\varphi$ です。例えば $\\sin\\theta-\\cos\\theta$ なら位相角の正弦が負です。",
-          "tex": "R\\sin(\\theta+\\varphi)=R\\cos\\varphi\\sin\\theta+R\\sin\\varphi\\cos\\theta",
-          "check": "$2\\sin\\theta+2\\cos\\theta$ を $R\\sin(\\theta+\\varphi)$ の形に合成しなさい。$R>0$、$0\\le\\varphi<2\\pi$ とします。",
-          "answer": "$R\\cos\\varphi=R\\sin\\varphi=2$ なので、$R=2\\sqrt2$、$\\varphi=\\frac\\pi4$。よって $2\\sqrt2\\sin(\\theta+\\frac\\pi4)$ です。"
+          "title": "係数を長さで割る",
+          "text": "$a\\sin\\theta+b\\cos\\theta$ の係数を、加法定理で展開した式と比べます。$R=\\sqrt{a^2+b^2}>0$ なら、$\\cos\\varphi=\\frac aR$、$\\sin\\varphi=\\frac bR$。片方だけでなく両方の符号に合う角を選びます。",
+          "tex": "\\begin{aligned}&R\\sin(\\theta+\\varphi)\\\\&=R\\cos\\varphi\\sin\\theta\\\\&\\quad+R\\sin\\varphi\\cos\\theta\\end{aligned}",
+          "check": "$2\\sin\\theta+2\\cos\\theta$ を $R\\sin(\\theta+\\varphi)$ の形にしなさい。ただし $R>0$、$-\\pi<\\varphi\\le\\pi$。",
+          "answer": "$R=\\sqrt{4+4}=2\\sqrt2$。長さで割った点は $(\\frac{\\sqrt2}2,\\frac{\\sqrt2}2)$ です。よって $\\varphi=\\frac\\pi4$ で、$2\\sqrt2\\sin(\\theta+\\frac\\pi4)$ です。"
         },
         {
           "id": "synthesis-range",
-          "title": "移した角の範囲を見る",
-          "text": "$u=\\theta+\\frac{\\pi}{6}$ とおくと、角の範囲も同じだけ移ります。例えば $0\\le\\theta\\le\\frac{\\pi}{2}$ なら $\\frac{\\pi}{6}\\le u\\le\\frac{2\\pi}{3}$。この範囲で値を比べ、最後に元の角へ戻します。",
-          "tex": "\\theta=u-\\frac{\\pi}{6}",
-          "check": "$0\\le\\theta\\le\\frac\\pi2$、$u=\\theta+\\frac\\pi6$ で $\\sin u$ が最大になるとき、$\\theta$ は？",
-          "answer": "$u=\\frac\\pi2$ は範囲内で、$\\sin u=1$ は最大です。したがって $\\theta=\\frac\\pi2-\\frac\\pi6=\\frac\\pi3$ です。"
+          "title": "山や谷に届くか",
+          "text": "$2\\sin u$ の最大値が $2$ になるには、$\\sin u=1$ となる角が必要です。例えば $0\\le u\\le\\frac\\pi6$ では、円の一番上まで動けません。この範囲で高さは増え続けるので、最大値は右端の $1$ です。",
+          "tex": "2\\sin\\frac\\pi6=1",
+          "check": "$0\\le\\theta\\le\\frac\\pi6$ のとき、$3\\sin(\\theta+\\frac\\pi6)$ の最大値と、そのときの $\\theta$ を求めなさい。",
+          "answer": "$\\frac\\pi6\\le\\theta+\\frac\\pi6\\le\\frac\\pi3$ では正弦は増え続けます。$\\theta=\\frac\\pi6$ のとき最大値 $3\\sin\\frac\\pi3=\\frac{3\\sqrt3}2$ です。"
         },
         {
           "id": "synthesis-equation",
-          "title": "合成した角から全解を戻す",
-          "text": "$0\\le\\theta<2\\pi$ で $\\sin\\theta+\\cos\\theta=1$ を考えます。$\\sqrt2\\sin(\\theta+\\frac\\pi4)=1$ より、$u=\\theta+\\frac\\pi4$ として $\\sin u=\\frac{\\sqrt2}2$。範囲 $\\frac\\pi4\\le u<\\frac{9\\pi}4$ にある解は $u=\\frac\\pi4,\\frac{3\\pi}4$。$\\theta=u-\\frac\\pi4$ に戻して $0,\\frac\\pi2$ を得ます。",
-          "tex": "\\theta=u-\\frac\\pi4",
-          "check": "$0\\le\\theta<2\\pi$ で $\\sin\\theta+\\cos\\theta=0$ を解きなさい。",
-          "answer": "$\\sin u=0$、$\\frac\\pi4\\le u<\\frac{9\\pi}4$ なので $u=\\pi,2\\pi$。$\\theta=u-\\frac\\pi4$ より $\\theta=\\frac{3\\pi}4,\\frac{7\\pi}4$。"
+          "title": "ずらした範囲の中で解く",
+          "text": "例えば $0\\le\\theta<2\\pi$ で $\\sin(\\theta+\\frac\\pi3)=0$ なら、$u=\\theta+\\frac\\pi3$ は $\\frac\\pi3\\le u<\\frac{7\\pi}3$。この中の $\\pi$ の整数倍は $\\pi,2\\pi$ です。",
+          "tex": "\\theta=u-\\frac\\pi3=\\frac{2\\pi}3,\\frac{5\\pi}3",
+          "check": "$0\\le\\theta<2\\pi$ で $\\sin(\\theta-\\frac\\pi6)=\\frac12$ を解きなさい。",
+          "answer": "$-\\frac\\pi6\\le u=\\theta-\\frac\\pi6<\\frac{11\\pi}6$ では、$u=\\frac\\pi6,\\frac{5\\pi}6$。$\\frac\\pi6$ を足して $\\theta=\\frac\\pi3,\\pi$ です。"
         }
       ]
     },
@@ -2365,367 +2328,177 @@
     },
     {
       "family": "synthesis-expression",
-      "prompt": "$R\\sin(\\theta+\\varphi)$ を展開し、$\\sin\\theta$ の係数と $\\cos\\theta$ の係数を答えなさい。",
-      "answer": "正弦の係数は $R\\cos\\varphi$、余弦の係数は $R\\sin\\varphi$。",
-      "hints": [
-        "正弦の加法定理を使います。",
-        "$R\\sin\\theta\\cos\\varphi+R\\cos\\theta\\sin\\varphi$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正弦の加法定理を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$R\\sin\\theta\\cos\\varphi+R\\cos\\theta\\sin\\varphi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "正弦の係数は $R\\cos\\varphi$、余弦の係数は $R\\sin\\varphi$。"
-        }
-      ],
       "id": "trig-synthesis-check-ready-coefficients-v1",
       "lesson": "trig-synthesis",
       "stage": "ready",
       "kind": "paper",
-      "repair": "synthesis-expression"
-    },
-    {
-      "family": "synthesis-range",
-      "prompt": "$0\\le\\theta\\le\\pi$、$u=\\theta+\\frac{\\pi}{6}$ のとき、$u$ の範囲を求めなさい。",
-      "answer": "$\\frac{\\pi}{6}\\le u\\le\\frac{7\\pi}{6}$。",
+      "repair": "synthesis-expression",
+      "prompt": "$R,\\varphi$ は定数です。$R\\sin(\\theta+\\varphi)$ を展開し、$\\sin\\theta$ と $\\cos\\theta$ の係数を答えなさい。",
       "hints": [
-        "両端に同じ角を足します。",
-        "$0+\\frac{\\pi}{6}\\le u\\le\\pi+\\frac{\\pi}{6}$。"
+        "正弦の加法定理で、どの項とどの項に分かれますか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "両端に同じ角を足します。"
+          "title": "加法定理で展開する",
+          "text": "括弧の外の $R$ を両方の項に掛けます。",
+          "tex": "\\begin{aligned}&R\\sin(\\theta+\\varphi)\\\\&=R\\cos\\varphi\\sin\\theta\\\\&\\quad+R\\sin\\varphi\\cos\\theta\\end{aligned}"
         },
         {
-          "title": "途中式を書く",
-          "text": "$0+\\frac{\\pi}{6}\\le u\\le\\pi+\\frac{\\pi}{6}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\pi}{6}\\le u\\le\\frac{7\\pi}{6}$。"
+          "title": "それぞれに掛かる数",
+          "text": "$\\sin\\theta$ の係数は ${\\color{#176c82}{R\\cos\\varphi}}$、$\\cos\\theta$ の係数は ${\\color{#936114}{R\\sin\\varphi}}$ です。"
         }
       ],
+      "answer": "順に $R\\cos\\varphi$、$R\\sin\\varphi$。",
+      "answerInSteps": true
+    },
+    {
+      "family": "synthesis-range",
       "id": "trig-synthesis-check-ready-range-shift-v1",
       "lesson": "trig-synthesis",
       "stage": "ready",
       "kind": "paper",
-      "repair": "synthesis-range"
-    },
-    {
-      "family": "synthesis-expression",
-      "prompt": "$\\sin\\theta-\\sqrt3\\cos\\theta$ を $R\\sin(\\theta+\\varphi)$ に合成しなさい。（$R>0,-\\pi<\\varphi\\le\\pi$）まず係数を $R$ で割りましょう。",
-      "answer": "$2\\sin (\\theta-\\frac{\\pi}{3})$。",
+      "repair": "synthesis-range",
+      "prompt": "$0\\le\\theta\\le\\pi$ で $u=\\theta+\\frac{\\pi}6$ とおきます。$u$ の範囲を求めなさい。",
       "hints": [
-        "$R=\\sqrt{1+3}=2$ です。",
-        "$\\cos \\varphi=\\frac{1}{2}$、$\\sin \\varphi=-\\frac{\\sqrt{3}}{2}$ より $\\varphi=-\\frac{\\pi}{3}$。"
+        "両端の角は、それぞれどれだけ増えますか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "$R=\\sqrt{1+3}=2$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos \\varphi=\\frac{1}{2}$、$\\sin \\varphi=-\\frac{\\sqrt{3}}{2}$ より $\\varphi=-\\frac{\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$2\\sin (\\theta-\\frac{\\pi}{3})$。"
+          "title": "両端にも同じ数を足す",
+          "text": "各辺に $\\frac\\pi6$ を足すと、右端は $\\pi+\\frac\\pi6=\\frac{7\\pi}6$ です。",
+          "tex": "\\frac\\pi6\\le u\\le\\frac{7\\pi}6"
         }
       ],
+      "answer": "$\\frac\\pi6\\le u\\le\\frac{7\\pi}6$。",
+      "answerInSteps": true
+    },
+    {
+      "family": "synthesis-expression",
       "id": "trig-synthesis-check-guided-synthesis-v1",
       "lesson": "trig-synthesis",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "synthesis-expression"
+      "repair": "synthesis-expression",
+      "harmonic": {
+        "mode": "combine",
+        "phase": -60,
+        "guided": true
+      }
     },
     {
       "family": "synthesis-range",
-      "prompt": "すべての実数 $\\theta$ における $\\sqrt3\\sin\\theta+\\cos\\theta$ の最大値と最小値を求めなさい。合成して考えましょう。",
-      "answer": "最大値 $2$、最小値 $-2$。",
-      "hints": [
-        "$2\\sin (\\theta+\\frac{\\pi}{6})$ に直せます。",
-        "$-1\\le\\sin (\\theta+\\frac{\\pi}{6})\\le1$ より $-2\\le y\\le2$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$2\\sin (\\theta+\\frac{\\pi}{6})$ に直せます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$-1\\le\\sin (\\theta+\\frac{\\pi}{6})\\le1$ より $-2\\le y\\le2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "最大値 $2$、最小値 $-2$。 中の角もすべての実数を動くので、両端の値を取れます。"
-        }
-      ],
       "id": "trig-synthesis-check-guided-maximum-v1",
       "lesson": "trig-synthesis",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "synthesis-range"
+      "repair": "synthesis-range",
+      "harmonic": {
+        "mode": "unrestricted",
+        "phase": 30
+      }
     },
     {
       "family": "synthesis-expression",
-      "prompt": "$\\sin\\theta+\\sqrt3\\cos\\theta$ を $R\\sin(\\theta+\\varphi)$ に合成しなさい。（$R>0,-\\pi<\\varphi\\le\\pi$）",
-      "answer": "$2\\sin (\\theta+\\frac{\\pi}{3})$。",
-      "hints": [
-        "$R>0$ です。二つの係数をそれぞれ二乗して足すと $R^2$ になります。",
-        "$R=2$、$\\cos \\varphi=\\frac{1}{2}$、$\\sin \\varphi=\\frac{\\sqrt{3}}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$R>0$ です。二つの係数をそれぞれ二乗して足すと $R^2$ になります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$R=2$、$\\cos \\varphi=\\frac{1}{2}$、$\\sin \\varphi=\\frac{\\sqrt{3}}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$2\\sin (\\theta+\\frac{\\pi}{3})$。 展開すると元の係数に戻ります。"
-        }
-      ],
       "id": "trig-synthesis-check-practice-synthesis-plus-v1",
       "lesson": "trig-synthesis",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "synthesis-expression"
+      "repair": "synthesis-expression",
+      "harmonic": {
+        "mode": "combine",
+        "phase": 60
+      }
     },
     {
       "family": "synthesis-expression",
-      "prompt": "$\\sqrt3\\sin\\theta-\\cos\\theta$ を $R\\sin(\\theta+\\varphi)$ に合成しなさい。（$R>0,-\\pi<\\varphi\\le\\pi$）",
-      "answer": "$2\\sin (\\theta-\\frac{\\pi}{6})$。",
-      "hints": [
-        "余弦の係数が負なので、位相角の正弦は負です。",
-        "$R=2$、$\\cos \\varphi=\\frac{\\sqrt{3}}{2}$、$\\sin \\varphi=-\\frac{1}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余弦の係数が負なので、位相角の正弦は負です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$R=2$、$\\cos \\varphi=\\frac{\\sqrt{3}}{2}$、$\\sin \\varphi=-\\frac{1}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$2\\sin (\\theta-\\frac{\\pi}{6})$。"
-        }
-      ],
       "id": "trig-synthesis-check-practice-synthesis-minus-v1",
       "lesson": "trig-synthesis",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "synthesis-expression"
+      "repair": "synthesis-expression",
+      "harmonic": {
+        "mode": "combine",
+        "phase": -30
+      }
     },
     {
       "family": "synthesis-range",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin\\theta-\\cos\\theta$ の最大値・最小値と、そのときの角を求めなさい。",
-      "answer": "最大値 $\\sqrt2$（$\\theta=\\frac{3\\pi}{4}$）、最小値 $-\\sqrt2$（$\\theta=\\frac{7\\pi}{4}$）。",
-      "hints": [
-        "$\\sqrt{2}\\sin (\\theta-\\frac{\\pi}{4})$ にして角の範囲を移します。",
-        "$-\\frac{\\pi}{4}\\le u<\\frac{7\\pi}{4}$。$\\sin u=1$ は $u=\\frac{\\pi}{2}$、$-1$ は $u=\\frac{3\\pi}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\sqrt{2}\\sin (\\theta-\\frac{\\pi}{4})$ にして角の範囲を移します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$-\\frac{\\pi}{4}\\le u<\\frac{7\\pi}{4}$。$\\sin u=1$ は $u=\\frac{\\pi}{2}$、$-1$ は $u=\\frac{3\\pi}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "最大値 $\\sqrt2$（$\\theta=\\frac{3\\pi}{4}$）、最小値 $-\\sqrt2$（$\\theta=\\frac{7\\pi}{4}$）。"
-        }
-      ],
       "id": "trig-synthesis-check-practice-synthesis-extrema-v1",
       "lesson": "trig-synthesis",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "synthesis-range"
+      "repair": "synthesis-range",
+      "harmonic": {
+        "mode": "extrema",
+        "phase": -45,
+        "end": 360
+      }
     },
     {
       "family": "synthesis-range",
-      "prompt": "$0\\le\\theta\\le\\frac{\\pi}{4}$ で $\\sin\\theta+\\cos\\theta$ の最大値・最小値と、そのときの角を求めなさい。",
-      "answer": "最大値 $\\sqrt2$（$\\theta=\\frac{\\pi}{4}$）、最小値 $1$（$\\theta=0$）。",
-      "hints": [
-        "合成後の角は第一象限の途中から上端までです。",
-        "$y=\\sqrt2\\sin u$、$\\frac{\\pi}{4}\\le u\\le\\frac{\\pi}{2}$。正弦はこの区間で増加します。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "合成後の角は第一象限の途中から上端までです。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$y=\\sqrt2\\sin u$、$\\frac{\\pi}{4}\\le u\\le\\frac{\\pi}{2}$。正弦はこの区間で増加します。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "最大値 $\\sqrt2$（$\\theta=\\frac{\\pi}{4}$）、最小値 $1$（$\\theta=0$）。"
-        }
-      ],
       "id": "trig-synthesis-check-practice-synthesis-restricted-v1",
       "lesson": "trig-synthesis",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "synthesis-range"
+      "repair": "synthesis-range",
+      "harmonic": {
+        "mode": "extrema",
+        "phase": 45,
+        "end": 45
+      }
     },
     {
       "family": "synthesis-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin\\theta+\\cos\\theta=0$ を解きなさい。",
-      "answer": "$\\theta=\\frac{3\\pi}{4},\\frac{7\\pi}{4}$。",
-      "hints": [
-        "$\\sin\\theta+\\cos\\theta$ を $\\sqrt2\\sin(\\theta+\\frac\\pi4)$ と合成し、$u=\\theta+\\frac\\pi4$ と置きます。",
-        "$\\sin u=0$、$\\frac{\\pi}{4}\\le u<\\frac{9\\pi}{4}$ より $u=\\pi,2\\pi$。$\\theta=u-\\frac{\\pi}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\sin\\theta+\\cos\\theta$ を $\\sqrt2\\sin(\\theta+\\frac\\pi4)$ と合成し、$u=\\theta+\\frac\\pi4$ と置きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin u=0$、$\\frac{\\pi}{4}\\le u<\\frac{9\\pi}{4}$ より $u=\\pi,2\\pi$。$\\theta=u-\\frac{\\pi}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{3\\pi}{4},\\frac{7\\pi}{4}$。"
-        }
-      ],
       "id": "trig-synthesis-check-practice-synthesis-equation-zero-v1",
       "lesson": "trig-synthesis",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "synthesis-equation"
+      "repair": "synthesis-equation",
+      "harmonic": {
+        "mode": "roots",
+        "phase": 45,
+        "level": 0
+      }
     },
     {
       "family": "synthesis-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sqrt3\\sin\\theta+\\cos\\theta=\\sqrt3$ を解きなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{6},\\frac{\\pi}{2}$。",
-      "hints": [
-        "$\\sqrt3\\sin\\theta+\\cos\\theta$ を $2\\sin(\\theta+\\frac\\pi6)$ と合成し、$u=\\theta+\\frac\\pi6$ と置きます。",
-        "$\\sin u=\\frac{\\sqrt{3}}{2}$、$\\frac{\\pi}{6}\\le u<\\frac{13\\pi}{6}$ より $u=\\frac{\\pi}{3},\\frac{2\\pi}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\sqrt3\\sin\\theta+\\cos\\theta$ を $2\\sin(\\theta+\\frac\\pi6)$ と合成し、$u=\\theta+\\frac\\pi6$ と置きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin u=\\frac{\\sqrt{3}}{2}$、$\\frac{\\pi}{6}\\le u<\\frac{13\\pi}{6}$ より $u=\\frac{\\pi}{3},\\frac{2\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{6},\\frac{\\pi}{2}$。"
-        }
-      ],
       "id": "trig-synthesis-check-practice-synthesis-equation-value-v1",
       "lesson": "trig-synthesis",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "synthesis-equation"
+      "repair": "synthesis-equation",
+      "harmonic": {
+        "mode": "roots",
+        "phase": 30,
+        "level": "sqrt3"
+      }
     },
     {
       "family": "synthesis-expression",
-      "prompt": "$-\\sin\\theta+\\cos\\theta$ を $R\\sin(\\theta+\\varphi)$ に合成しなさい。（$R>0,-\\pi<\\varphi\\le\\pi$）",
-      "answer": "$\\sqrt{2}\\sin (\\theta+\\frac{3\\pi}{4})$。",
-      "hints": [
-        "位相角の余弦が負、正弦が正なので第二象限です。",
-        "$R=\\sqrt2$、$\\cos \\varphi=-\\frac{\\sqrt{2}}{2}$、$\\sin \\varphi=\\frac{\\sqrt{2}}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "位相角の余弦が負、正弦が正なので第二象限です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$R=\\sqrt2$、$\\cos \\varphi=-\\frac{\\sqrt{2}}{2}$、$\\sin \\varphi=\\frac{\\sqrt{2}}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\sqrt{2}\\sin (\\theta+\\frac{3\\pi}{4})$。"
-        }
-      ],
       "id": "trig-synthesis-check-review-synthesis-expression-v1",
       "lesson": "trig-synthesis",
       "stage": "review",
-      "kind": "paper",
-      "repair": "synthesis-expression"
+      "repair": "synthesis-expression",
+      "harmonic": {
+        "mode": "combine",
+        "phase": 135
+      }
     },
     {
       "family": "synthesis-range",
-      "prompt": "$0\\le\\theta\\le\\frac{\\pi}{3}$ で $\\sqrt3\\sin\\theta+\\cos\\theta$ の最大値・最小値と、そのときの角を求めなさい。",
-      "answer": "最大値 $2$（$\\theta=\\frac{\\pi}{3}$）、最小値 $1$（$\\theta=0$）。",
-      "hints": [
-        "$2\\sin (\\theta+\\frac{\\pi}{6})$ の角の範囲を調べます。",
-        "$\\frac{\\pi}{6}\\le u\\le\\frac{\\pi}{2}$。この区間で正弦は $\\frac{1}{2}$ から $1$ まで増加します。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$2\\sin (\\theta+\\frac{\\pi}{6})$ の角の範囲を調べます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\pi}{6}\\le u\\le\\frac{\\pi}{2}$。この区間で正弦は $\\frac{1}{2}$ から $1$ まで増加します。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "最大値 $2$（$\\theta=\\frac{\\pi}{3}$）、最小値 $1$（$\\theta=0$）。"
-        }
-      ],
       "id": "trig-synthesis-check-review-synthesis-range-v1",
       "lesson": "trig-synthesis",
       "stage": "review",
-      "kind": "paper",
-      "repair": "synthesis-range"
+      "repair": "synthesis-range",
+      "harmonic": {
+        "mode": "extrema",
+        "phase": 30,
+        "end": 30
+      }
     },
     {
       "family": "synthesis-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin\\theta-\\cos\\theta=1$ を解きなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{2},\\pi$。",
-      "hints": [
-        "$\\sin\\theta-\\cos\\theta$ を $\\sqrt2\\sin(\\theta-\\frac\\pi4)$ と合成し、$u=\\theta-\\frac\\pi4$ と置きます。",
-        "$\\sin u=\\frac{\\sqrt{2}}{2}$、$-\\frac{\\pi}{4}\\le u<\\frac{7\\pi}{4}$ より $u=\\frac{\\pi}{4},\\frac{3\\pi}{4}$。$\\theta=u+\\frac{\\pi}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\sin\\theta-\\cos\\theta$ を $\\sqrt2\\sin(\\theta-\\frac\\pi4)$ と合成し、$u=\\theta-\\frac\\pi4$ と置きます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin u=\\frac{\\sqrt{2}}{2}$、$-\\frac{\\pi}{4}\\le u<\\frac{7\\pi}{4}$ より $u=\\frac{\\pi}{4},\\frac{3\\pi}{4}$。$\\theta=u+\\frac{\\pi}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{2},\\pi$。"
-        }
-      ],
       "id": "trig-synthesis-check-review-synthesis-equation-v1",
       "lesson": "trig-synthesis",
       "stage": "review",
-      "kind": "paper",
-      "repair": "synthesis-equation"
+      "repair": "synthesis-equation",
+      "harmonic": {
+        "mode": "roots",
+        "phase": -45,
+        "level": 1
+      }
     },
     {
       "family": "conversion",

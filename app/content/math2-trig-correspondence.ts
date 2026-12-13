@@ -82,13 +82,21 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   ],
  },
  'trig-synthesis':{
-  title:'同じ関数の係数をそろえる',goal:'合成する式と展開した式の、同じ役割の部分を対応させます。',
-  check:m`$R>0$、$-\pi<\varphi\le\pi$ とします。`,
+  title:'係数から、回す点を決める',goal:'二つの項を、一つの正弦にまとめます。',
+  check:'',
   steps:[
-   {label:'展開して係数を読む',text:m`$\sqrt3\sin\theta+\cos\theta$ を合成します。$R\sin(\theta+\varphi)$ の展開で、$\sin\theta$ の係数は $R\cos\varphi$、$\cos\theta$ の係数は $R\sin\varphi$ です。`,formulas:[],diagram:{kind:'m2-trig-coefficients',stage:1}},
-   {label:'係数を一致させる',text:'同じ列の係数を等しくします。二式を平方して足すと、平方和の関係を使えます。',formulas:[m`R\cos\varphi=\sqrt3`,m`R\sin\varphi=1`,m`R^2(\cos^2\varphi+\sin^2\varphi)=4`]},
-   {label:'大きさと角を求める',text:m`平方和は $1$ なので $R^2=4$。$R>0$ より $R=2$。各係数を $2$ で割ると、位相角が決まります。`,formulas:[m`\cos\varphi=\frac{\sqrt3}2`,m`\sin\varphi=\frac12`,m`\varphi=\frac\pi6`]},
-   {label:'一つの正弦で表す',text:'求めた大きさと角を、合成する式へ入れます。',formulas:[m`\sqrt3\sin\theta+\cos\theta`,m`=2\sin\left(\theta+\frac\pi6\right)`]}
+   {label:'展開して係数を読む',text:m`$\sqrt3\sin\theta+\cos\theta$ を一つの正弦にまとめます。加法定理で $R\sin(\theta+\varphi)$ を展開すると、どの係数をそろえればよいでしょうか。`,
+    formulas:[m`\begin{aligned}&R\sin(\theta+\varphi)\\&={\color{#176c82}{R\cos\varphi}}\sin\theta\\&\quad+{\color{#936114}{R\sin\varphi}}\cos\theta\end{aligned}`]},
+   {label:'係数を合わせる',text:m`同じ列の二つの係数を等しくします。二式を二乗して足すと、$\cos^2\varphi+\sin^2\varphi=1$ なので $R^2=4$ です。`,
+    formulas:[],diagram:{kind:'m2-trig-coefficients',stage:1}},
+   {label:'長さで割って単位円に移す',text:m`係数がともに $0$ なら、式はいつも $0$ です。ここでは $R>0$ を選び、$R=2$。点 $(\sqrt3,1)$ の座標を $2$ で割ると、向きを保ったまま半径 $1$ の円に移ります。`,
+    formulas:[m`\cos\varphi=\frac{\sqrt3}2,\quad\sin\varphi=\frac12`],diagram:{kind:'m2-trig-direction',stage:0,animated:true}},
+   {label:'一つの正弦で表す',text:m`この向きは $\varphi=\frac\pi6$。長さ $2$ の半径がここから角 $\theta$ だけ回ると、その先の点の高さが求める式になります。`,
+    formulas:[m`\begin{aligned}&\sqrt3\sin\theta+\cos\theta\\&=2\sin\left(\theta+\frac\pi6\right)\end{aligned}`]},
+   {label:'角の範囲もずらす',text:m`$0\le\theta\le\frac\pi3$ なら、$u=\theta+\frac\pi6$ は $\frac\pi6$ から $\frac\pi2$ まで。最後に円の一番上に届くので、最大値は $2$ です。`,
+    formulas:[],diagram:{kind:'m2-trig-height',stage:0,animated:true}},
+   {label:'元の角に戻す',text:m`範囲が短いと、山や谷まで届かないことがあります。両端の高さと、範囲内にある山や谷の高さを比べます。方程式でも、この範囲で解いてから角を戻します。`,
+    formulas:[m`u=\theta+\varphi\quad\Longrightarrow\quad\theta=u-\varphi`]},
   ]
  }
 };
