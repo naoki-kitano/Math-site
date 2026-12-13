@@ -2,6 +2,32 @@
 import {variationGroups} from "./variation-chapter";
 export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   ...variationGroups,
+  // Direct links and old records can pair two originals even when the
+  // current queue offers each one its own dedicated practice question.
+  {
+    "三乗の展開で二次の係数を数える": ["cubic-expansion-2-v1"],
+    "三次の係数を最高次の項から求める": ["cubic-expansion-3-v1"],
+  },
+  {
+    "同じ分母の分数を足す": ["rational-sum-0-v1"],
+    "分母をそろえるために分子も変える": ["rational-sum-2-v1"],
+  },
+  {
+    "恒等式の一次の係数を比べる": ["identities-2-v1"],
+    "展開して定数項を比べる": ["identities-3-v1"],
+  },
+  {
+    "共通因数を約分して積を求める": ["amgm-2-v1"],
+    "等号が成り立つ正の値を求める": ["amgm-3-v1"],
+  },
+  {
+    "虚数単位の二乗を置き換える": ["complex-arithmetic-2-v1"],
+    "共役な複素数の積を求める": ["complex-arithmetic-3-v1"],
+  },
+  {
+    "積が 0 になる場合を分ける": ["higher-equations-2-v1"],
+    "残った二次方程式の解を分類する": ["higher-equations-3-v1"],
+  },
   // 三次式を因数分解する / core
   {
     "立方の和や差を分解する": [

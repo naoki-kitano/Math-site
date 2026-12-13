@@ -60,6 +60,18 @@ test("separate every member of a split family and reject accidental cross-credit
   for(const q of exercises)if(splitKeys.has(key(q))&&!warmupRepairs.has(q.id))assert.ok(seen.has(q.id),q.id);
 });
 
+test("two originals with dedicated reviews need an explicit reason to share credit",()=>{
+  const paired=exercises.filter(q=>pairedReviews.has(q.id));
+  for(const group of Map.groupBy(paired,key).values()){
+    for(const target of group)for(const candidate of group){
+      if(target===candidate)continue;
+      const decision=reviewDecision(target.id);
+      const expected=decision&&decision===reviewDecision(candidate.id)?target.id:undefined;
+      assert.equal(knownReviewOf(target.id,candidate,group),expected,candidate.id+" → "+target.id);
+    }
+  }
+});
+
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
