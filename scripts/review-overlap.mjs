@@ -255,6 +255,10 @@ export function calculationKeys(text){
      const quotient=numericScaleQuotient(side);
      if(quotient)keys.set("quotient:"+quotient,raw);
      const p=side.replace(/\^\{([2-4])\}/g,"^$1");
+     // A repair can include the exact power in its check while the
+     // exercise supplies it separately from the instruction to expand.
+     const power=p.replace(/\\(?:left|right)(?=[()])/g,"");
+     if(/^\(-?\d*[xyz][+-]\d+\)\^[234]$/.test(power))keys.set("expand:"+power,raw);
      if(/^[\d+^xyz-]{3,50}$/.test(p)&&/[xyz]\^[2-4]/.test(p)&&polynomialRelation(p+"=0"))
        keys.set("factor:"+p,raw);
    }
@@ -317,6 +321,9 @@ export function requestedCalculations(prompt,answer=""){
      if(/簡単に|約分|式を整理|恒等式|証明し/.test(prompt))out.set(key,formula);
    }else if(key.startsWith("axis-distance:")){
     if(/距離/.test(prompt))out.set(key,formula);
+   }else if(key.startsWith("expand:")){
+    // A request for a single coefficient can use another term of the same power.
+    if(/展開し(?:なさい|てください|、)|展開せよ/.test(prompt))out.set(key,formula);
    }else if(key.startsWith("factor:")){
     if(/因数分解|因数に分け|空欄|\\square/.test(prompt))out.set(key,formula);
    }else if(key.startsWith("data:")){

@@ -533,6 +533,19 @@ test("a review after cancelling a numeric scale cannot borrow its full result fr
   assert.ok(has(pair.replace("{1}{u}","{2}{2u}")));
   assert.ok(!has(pair.replace("{1}{x}","{1}{x+2}")));
 });
+test("an expansion reserved for a retry cannot be worked out in the repair check",async()=>{
+  const {calculationKeys,requestedCalculations}=await import("../scripts/review-overlap.mjs");
+  const m=String.raw;
+  const request=requestedCalculations("展開しなさい。 $(x+5)^3$");
+  const repeated=text=>[...request.keys()].some(key=>calculationKeys(text).has(key));
+  assert.ok(repeated(m`$\left(x+5\right)^{3}$ を展開しなさい。`));
+  assert.ok(repeated("$(x+5)^3=x^3+15x^2+75x+125$"));
+  for(const other of ["$(x+h)^3$","$(x+6)^3$","$(x+5)^2$","$(x-5)^3$","$(2x+5)^3$"])
+    assert.ok(!repeated(other),other);
+  assert.equal(requestedCalculations("$(x+5)^3$ の次数は？").size,0);
+  for(const degree of ["x","x^2"])
+    assert.equal(requestedCalculations("$(x+2)^3$ を展開したときの $"+degree+"$ の係数を求めなさい。").size,0);
+});
 test("a simplified expression in a prerequisite question is also reserved for the original retry",()=>{
   const check=prerequisiteById.get("denominator");
   const q=exerciseById["m3-rational-functions-8-v1"],r=exerciseById["m3-rational-functions-16-v1"];

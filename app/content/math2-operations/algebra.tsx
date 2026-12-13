@@ -335,20 +335,25 @@ function zeros(p: Plot, t: number, mode: "solve" | "build" | "cubic") {
     </>
   );
 }
+const discriminantBounds = [-2.7, 2.7, -1.75, 2.55] as const;
 function discriminant(p: Plot, t: number) {
   const k = along([-1, 0, 1], t);
+  const end = Math.sqrt(discriminantBounds[3] - k);
   return (
     <>
       {p.axes()}
-      {p.curve((x) => x * x + k, -1.72, 1.72)}
+      {p.curve((x) => x * x + k, -end, end)}
+      {k !== 0 && p.dot([0, k], teal, 3)}
       {k <= 0 &&
         indexed(
-          (k === 0 ? [0] : [-Math.sqrt(-k), Math.sqrt(-k)]).map((x) =>
-            p.dot([x, 0], gold),
-          ),
+          (k === 0 ? [0] : [-Math.sqrt(-k), Math.sqrt(-k)]).map((x) => (
+            <>
+              {p.dot([x, 0], gold)}
+              {k === -1 && p.label([x, 0], String(x), x * 10, 15, 26)}
+            </>
+          )),
         )}
-      {p.dot([0, k], teal, 3)}
-      {Number.isInteger(t) && p.label([0,k], `(0,${k})`, 36, 13, 58)}
+      {Number.isInteger(t) && p.label([0, k], `(0,${k})`, 36, 14, 58)}
     </>
   );
 }
@@ -523,11 +528,11 @@ export const algebraOperations: OperationMap = {
   discriminant: scene(
     "二つの交点が一つになるとき",
     [
-      m`$y=x^2+k$ で $k=-1$。横軸との二つの交点が、二つの実数解です。`,
-      m`$k=0$ まで持ち上げると二点が重なります。判別式 $D=-4k$ も $0$ です。`,
-      m`$k=1$ では交点が消えます。$D<0$ で実数解がない場合です。`,
+      m`$x^2+k=0$ の判別式は $D=-4k$。$k=-1$ なら $D=4$。放物線 $y=x^2+k$ と $x$ 軸の交点の $x$ 座標 $-1,1$ が解です。`,
+      m`$k=0$ まで持ち上げると、二つの交点が原点で重なります。$D=0$ で、$x=0$ が重解です。`,
+      m`$k=1$ では頂点が $x$ 軸より上にあり、交点はありません。$D=-4<0$ で、実数解はありません。`,
     ],
-    [-2, 2, -1.4, 4.2],
+    discriminantBounds,
     discriminant,
   ),
   "root-relations": scene(
@@ -583,7 +588,7 @@ export const algebraOperations: OperationMap = {
       m`$k=0$ で頂点が横軸に重なります。交点は一つで、$x=0$ が重解です。`,
       m`$k=1$ では頂点が横軸より上です。放物線は上に開くので、$x^2+1=0$ に実数解はありません。`,
     ],
-    [-2, 2, -1.4, 4.2],
+    discriminantBounds,
     discriminant,
   ),
 };
