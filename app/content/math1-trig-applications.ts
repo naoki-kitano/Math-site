@@ -66,7 +66,7 @@ function pyramid(side:number,h:number):Worked{
  const half=side/2,slant2=half*half+h*h,edge2=side*side/2+h*h;
  return w(m`正方形 $ABCD$ を底面とする四角錐で、一辺は $${side}$。頂点 $V$ は底面の中心 $O$ の真上にあり、$VO=${h}$ です。辺 $AB$ の中点を $M$ として、側面の高さ $VM$ と側辺 $VA$ を求めなさい。`,m`$VM=${root(slant2)},\ VA=${root(edge2)}$。`,"側面の高さには辺の中点、側辺には底面の頂点を結ぶ断面を使います。",m`$OM=${half}$。$O$ は底面の対角線 $AC$ の中点なので、$OA=\frac{AC}{2}$。三平方の定理より $OA^2=\frac{${side}^2+${side}^2}{4}=${side*side/2}$。$VO$ は底面に垂直なので、三角形 $VOM,VOA$ は $O$ で直角です。$VM^2=${h}^2+${half}^2=${slant2}$、$VA^2=${h}^2+${side*side/2}=${edge2}$。長さは正なので $VM=${root(slant2)},VA=${root(edge2)}$。`);
 }
-export const spaceTriangles=topic("m1-space-triangles","空間図形の中の三角形","立体を二つの平面に分け、共通の辺を手掛かりにしよう。",[
+export const spaceTriangles=topic("m1-space-triangles","空間図形の中の三角形","どの点を結べば、求める長さを含む直角三角形ができるだろう？",[
  m`立体の図は紙の上に斜めに描くため、直角も鋭角に見えることがあります。見た目の角度ではなく、底面や高さの条件から、同じ平面上の三角形を取り出します。`,
  m`直方体の底面の対角線と、底面に垂直な辺を含む断面は長方形です。その半分の直角三角形を使えば、立体の対角線を求められます。まず底面、次に断面、と二回に分けます。`,
  m`正方形の中心の真上に頂点がある四角錐では、立体の高さ、側面の高さ、側辺は別の線分です。底面の中心・辺の中点・頂点のどこへ結ぶのかを、求めたい量に合わせて選びます。`,
@@ -80,6 +80,7 @@ addPair(spaceTriangles,"line-plane-angle","対角線と底面のなす角",m`直
  w(m`直方体 $ABCD\text{-}EFGH$ で上の頂点は下の同じ順の頂点の真上です。$AB=3,BC=4,CG=5\sqrt3$ のとき、$AG$ と底面 $ABCD$ のなす角 $\theta$ を求めなさい。`,m`$\theta=60^\circ$。`,"立体の図の見た目ではなく、底面の対角線と高さの比を使います。",m`$AC=5$、$\theta=\angle GAC$。$\tan\theta=\frac{5\sqrt3}{5}=\sqrt3$。鋭角の範囲で $\theta=60^\circ$。`),
 ],true);
 triangleArea.lesson.warmupIds=[];
+spaceTriangles.lesson.operationBeforeExample="pyramid-section";
 spaceTriangles.lesson.warmupIds=["m1-space-triangles-positive-length-1-v1"];
 export const trigApplicationTopics=[triangleArea,measurement,spaceTriangles];
 

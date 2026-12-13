@@ -93,10 +93,14 @@ export function lessonPath(lesson:Lesson,items:Exercise[],hasOperation:boolean){
   if(hasPrep)tasks.push({id:"prepare",label:"必要な基礎",hash:"ready"});
   if(hasWarmup)tasks.push({id:"warmup",label:"計算・用語のウォームアップ",hash:"warmup"});
   if(!mathBCheckpoint)tasks.push({id:"basics",label:"基本の説明",hash:"basics"});
-  if(hasOperation&&!mathBCheckpoint)tasks.push(operation);
-  lesson.examples.forEach((_,i)=>{
+  const anchor=lesson.operationBeforeExample;
+  if(anchor&&lesson.examples.filter(e=>e.id===anchor).length!==1)
+    throw Error("Operation must introduce exactly one example in "+lesson.slug);
+  if(hasOperation&&!mathBCheckpoint&&!anchor)tasks.push(operation);
+  lesson.examples.forEach((example,i)=>{
+    if(hasOperation&&anchor&&example.id===anchor)tasks.push(operation);
     tasks.push({id:`example-${i}`,label:lesson.examples.length>1?`例題 ${i+1}`:"例題",hash:i===0?"first-example":`example-${i+1}`});
-    if(i===0&&mathBCheckpoint&&hasOperation)tasks.push(operation);
+    if(i===0&&mathBCheckpoint&&hasOperation&&!anchor)tasks.push(operation);
     if(lesson.guidedAfterExamples&&pairs[i].length)tasks.push({id:`guided-${i}`,label:"一緒に解く",hash:i===0?"guided":`guided-${i+1}`});
   });
   if(!lesson.guidedAfterExamples&&guidedItems.length)tasks.push({id:"guided-all",label:"一緒に解く",hash:"guided"});

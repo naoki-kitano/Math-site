@@ -84,6 +84,8 @@ export type Lesson = {
   section?:string;
   practiceGroups?:{id:string;title:string;exerciseIds:string[]}[];
   guidedAfterExamples?: boolean;
+  // Put a drawing that introduces a later example immediately before it.
+  operationBeforeExample?: string;
   /** Existing ready-question IDs to show by default. An empty list skips warmup. */
   warmupIds?: string[];
   prerequisites?: {slug:string;label:string}[];

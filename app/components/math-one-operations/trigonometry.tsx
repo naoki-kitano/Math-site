@@ -1,3 +1,4 @@
+import {clamp,pyramidPlanes} from "../../lib/section-geometry";
 import {
   amber,
   blue,
@@ -8,7 +9,7 @@ import {
   MathLabel,
   m,
   mix,
-  phase,
+  ink,
   point,
   Polygon,
   scene,
@@ -304,56 +305,44 @@ function swing(t: number) {
     </>
   );
 }
-function space(t: number) {
-  // Three coordinates use the same scale on the face-on cross section.
-  const origin: Point = [76, 140],
-    v1: Point = [98, 0],
-    v2: Point = [50, -25],
-    vertical = 76;
-  const base: Point[] = [
-    origin,
-    [origin[0] + v1[0], origin[1]],
-    [origin[0] + v1[0] + v2[0], origin[1] + v2[1]],
-    [origin[0] + v2[0], origin[1] + v2[1]],
-  ];
-  const top = base.map(([x, y]): Point => [x, y - vertical]);
-  const a = point(base[0], [93, 140], t),
-    c = point(base[2], [143, 140], t),
-    g = point(top[2], [143, 20], t);
-  return (
-    <>
-      <g opacity={1 - t}>
-        <g opacity={1 - phase(t / 0.23)}>
-          <MathLabel p={[122, 152]} tex="3" width={20} />
-          <MathLabel p={[207, 138]} tex="4" width={20} />
-        </g>
-        {base.map((p, i) => (
-          <g key={i}>
-            <Segment a={p} b={base[(i + 1) % 4]} color={line} />
-            <Segment a={top[i]} b={top[(i + 1) % 4]} color={line} />
-            <Segment a={p} b={top[i]} color={line} />
-          </g>
-        ))}
-      </g>
-      <Polygon points={[a, c, g]} fill={lightBlue} />
-      <Segment a={a} b={c} color={amber} width={3} />
-      <MathLabel p={[a[0] - 14, a[1]]} tex="A" width={22} />
-      <MathLabel p={[c[0] + 12, c[1] + 10]} tex="C" width={22} />
-      <MathLabel p={[g[0] + 14, g[1]]} tex="G" width={22} />
-      <g opacity={1-phase((t-.04)/.16)+phase((t-.78)/.22)}>
-        <MathLabel p={[(c[0]+g[0])/2+20,(c[1]+g[1])/2]} tex="12" width={28} />
-      </g>
-      <g opacity={phase((t - 0.5) / 0.45)}>
-        <MathLabel p={[(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 14]} tex="5" width={22} />
-      </g>
-      {t === 1 && (
-        <>
-          {rightAngle(...c)}
-          <MathLabel p={[101, 75]} tex="13" width={29} />
-        </>
-      )}
-    </>
-  );
+function pyramid(t: number) {
+  const {v,o,m,a,b,c,d,p,face,travel}=pyramidPlanes(t);
+  const context=clamp(1-face/.16);
+  const offset=clamp((face-.25)/.22);
+  const tag=clamp(1-face/.12);
+  const front=clamp((face-.88)/.12);
+  const mark=clamp((t-1.95)/.05)*tag;
+  const base="#936114",height="#176c82";
+  const name=(q:Point,tex:string,dx:number,dy:number)=>
+    <MathLabel p={[q[0]+dx,q[1]+dy]} tex={tex} width={26} size={16}/>;
+  return <g data-pyramid-plane={t}>
+    {context>0&&<g opacity={context}>
+      <polyline points={[a,d,c].join(" ")} fill="none" stroke={line} strokeWidth="1.6" strokeDasharray="4 4"/>
+      <Segment a={v} b={d} color={line} dash/>
+      <polyline points={[v,a,b,c,v,b].join(" ")} fill="none" stroke={line} strokeWidth="1.8"/>
+    </g>}
+    {tag>0&&<g opacity={tag}>
+      {name(a,"A",-14,6)}{name(b,"B",12,9)}
+      {name(c,"C",15,-1)}{name(d,"D",-15,-9)}
+      {name(m,"M",-3,19)}
+      <Dot p={m} color={ink} r={2.2}/>
+    </g>}
+    <polygon points={[o,p,v].join(" ")} fill={lightBlue} fillOpacity=".72"/>
+    <Segment a={o} b={p} color={base} width={3}/>
+    <Segment a={p} b={v} color={ink} width={2.6}/>
+    <Segment a={v} b={o} color={height} width={3.2}/>
+    {mark>0&&<g opacity={mark}>
+      <Segment a={o} b={m} color={base} width={1.8} dash/>
+      <Segment a={v} b={m} color={ink} width={1.6} dash/>
+    </g>}
+    <Dot p={p} color={base} r={2.6}/>
+    <Dot p={o} color={height} r={2.6}/>
+    {name(o,"O",9+5*offset,14-11*offset)}{name(v,"V",0,-16)}
+    {front>0&&<g opacity={front}>
+      {rightAngle(...o,9)}
+      {name(p,travel===0?"M":"A",-12,8)}
+    </g>}
+  </g>;
 }
 function measure(t: number) {
   const a: Point = [35, 135],
@@ -495,14 +484,19 @@ export const trigonometryOperations = {
     ],
     measure,
   ),
-  "m1-space-triangles": scene(
-    "対角線を含む断面を正面から見る",
-    [
-      m`底面が $3\times4$、高さが $12$ の直方体です。底面の対角線 $AC=5$ と縦の辺 $CG$ を含む断面を取り出します。`,
-      m`直角三角形 $ACG$ の二辺は $5,12$。空間の対角線 $AG=\sqrt{5^2+12^2}=13$ です。`,
-    ],
-    space,
-  ),
+  "m1-space-triangles": {
+    ...scene(
+      "側面の高さと側辺",
+      [
+        m`正方形 $ABCD$ の中心 $O$ の真上に頂点 $V$ があります。$M$ は辺 $AB$ の中点です。`,
+        m`$VA=VB$ なので、中点へ引いた $VM$ が側面の高さです。断面の半分を取り出すと、$VO\perp OM$ です。`,
+        m`側辺 $VA$ には、$M$ の代わりに $A$ を通る断面を使います。$OA$ は直角三角形 $OMA$ の斜辺です。`,
+        m`どちらも高さ $VO$ は同じです。底辺は $OM<OA$ なので、三平方の定理から $VM<VA$ です。`,
+      ],
+      pyramid,
+    ),
+    duration: 1250,
+  },
   "m1-trigonometry-check": scene(
     "二辺と間の角から面積を作る",
     [

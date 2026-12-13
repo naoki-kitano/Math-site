@@ -1,4 +1,5 @@
 'use client';
+import CuboidPlanes from './CuboidPlanes';
 import {Formula,MathText} from './MathText';
 const m=String.raw;
 const teal='#176c82',ochre='#936114',ink='#526d89';
@@ -70,13 +71,13 @@ function spaceFigure(stage:number,height=12):Math1TrigPlaneProps{
  return{title:'直方体の見取図',points:[{x:0,y:0,label:'A'},{x:4,y:0,label:'B'},{x:6,y:1.5,label:'C',dx:17,dy:8},{x:2,y:1.5,label:'D',dx:-16,dy:-10},{x:0,y:5,label:'E'},{x:4,y:5,label:'F',dx:-4,dy:-17},{x:6,y:6.5,label:'G'},{x:2,y:6.5,label:'H'}],edges:[{a:0,b:1,label:'3',dy:17},{a:1,b:2,label:'4',dx:17,dy:12},{a:2,b:3,dash:true},{a:3,b:0,dash:true},{a:0,b:4},{a:1,b:5},{a:2,b:6,label:String(height)},{a:3,b:7,dash:true},{a:4,b:5},{a:5,b:6},{a:6,b:7},{a:7,b:4},{a:0,b:2,color:teal,dash:true},{a:0,b:6,dash:true}],note:'立体の見取図です。画面上の角度・縮尺は実際と異なります。'};
 }
 export function Math1TrigSpaceDiagram({stage,height=12}:{stage:number;height?:number}){return <Math1TrigPlane {...spaceFigure(stage,height)}/>}
-export default function Math1TrigDiagram({kind,stage}:{kind:string;stage:number;reduce:boolean}){
+export default function Math1TrigDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  const name=kind.replace('m1-trig-','');
  if(['roles','ratios','unknown'].includes(name))return <Math1TrigPlane {...triangle(name,stage)}/>;
  if(['coordinates','identity','equal'].includes(name))return <Math1TrigPlane {...coordinateFigure(name,stage)}/>;
  if(['sine','area','cosine'].includes(name))return <Math1TrigPlane {...heightFigure(name,stage)}/>;
  if(name==='circle')return <Math1TrigPlane {...circleFigure(stage)}/>;
- if(name==='space')return <Math1TrigSpaceDiagram stage={stage}/>;
+ if(name==='space')return <CuboidPlanes stage={stage} reduce={reduce}/>;
  if(name==='similarity')return <Math1TrigPlane title="同じ角を持つ二つの相似な三角形" points={[{x:0,y:0,label:'A'},{x:2.5,y:0,label:'B'},{x:1.6,y:1.2,label:'C'},{x:3.6,y:0,label:"A'"},{x:8.6,y:0,label:"B'"},{x:6.8,y:2.4,label:"C'"}]} edges={[{a:0,b:1,label:'5',color:ochre,dy:18},{a:1,b:2,label:'3',color:teal,dx:12,dy:-3},{a:2,b:0},{a:3,b:4,label:'10',color:ochre,dy:18},{a:4,b:5,label:'6',color:teal},{a:5,b:3}]} right={[[0,2,1],[3,5,4]]} note={m`左の三辺をすべて $2$ 倍したものが右です。`}/>;
  if(name==='special')return <Math1TrigPlane title="一辺 2 の正三角形を高さで二等分" points={[{x:0,y:Math.sqrt(3),label:'A',dx:0,dy:-22},{x:-1,y:0,label:stage===3?m`B\ (60^\circ)`:'B',dx:-4,dy:24},{x:1,y:0,label:'C',dx:17,dy:17},{x:0,y:0,label:'H',dx:0,dy:22}]} edges={[{a:0,b:1,label:'2',color:ochre},{a:0,b:2,label:stage===0?'2':undefined},{a:1,b:3,label:'1',color:stage===2?teal:ink,dy:19},{a:3,b:2,label:stage===0?'1':undefined,dy:19},{a:0,b:3,label:stage>=1?m`\sqrt3`:'h',color:stage===3?teal:ink,dx:23,dy:0}]} right={[[0,3,1]]}/>;
  if(name==='cosangle')return <Math1TrigPlane title="角 A の向かいと、角 A をはさむ二辺" points={[{x:0,y:0,label:'A'},{x:3,y:0,label:'B'},{x:1/3,y:Math.sqrt(80)/3,label:'C'}]} edges={[{a:1,b:2,label:'a=4',color:teal,dx:-24},{a:0,b:2,label:'b=3',color:ochre,dx:-34},{a:0,b:1,label:'c=3',color:ochre}]}/>;

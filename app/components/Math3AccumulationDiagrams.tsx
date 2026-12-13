@@ -1,5 +1,5 @@
 "use client";
-import {useEffect, useRef, useState} from "react";
+import {usePosition} from "../lib/use-position";
 import {Formula} from "./MathText";
 
 const teal = "#176c82", ochre = "#936114", axis = "#718499";
@@ -9,28 +9,6 @@ function Label({x, y, tex, width = 56}: {x: number; y: number; tex: string; widt
   return <foreignObject x={x - width / 2} y={y - 16} width={width} height={32} aria-hidden="true">
     <div className="geometry-math"><Formula tex={tex}/></div>
   </foreignObject>;
-}
-
-// Resume at the visible position when the pupil reverses direction mid-transition.
-function usePosition(target: number, reduce: boolean) {
-  const current = useRef(target);
-  const [value, setValue] = useState(target);
-  useEffect(() => {
-    const from = current.current;
-    if (from === target) return;
-    const duration = reduce || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 850;
-    let frame = 0, start: number | undefined;
-    const draw = (now: number) => {
-      start ??= now;
-      const t = duration ? Math.min(1, (now - start) / duration) : 1;
-      current.current = from + (target - from) * t * t * (3 - 2 * t);
-      setValue(current.current);
-      if (t < 1) frame = requestAnimationFrame(draw);
-    };
-    frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
-  }, [target, reduce]);
-  return value;
 }
 
 export function IntegralIncrement({stage, reduce}: Props) {

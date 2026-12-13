@@ -1,6 +1,6 @@
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
 const m=String.raw;
-const d=(kind:string,stage:number)=>({kind:`m1-trig-${kind}`,stage,animated:false});
+const d=(kind:string,stage:number)=>({kind:`m1-trig-${kind}`,stage,animated:kind==="space",beforeText:kind==="space"});
 const s=(label:string,text:string,formulas:string[],kind:string,stage:number):FormulaStep=>({label,text,formulas,diagram:d(kind,stage)});
 export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  'm1-right-triangle':{title:'角から辺の役割を決める',goal:'直角三角形の三つの辺を区別します。',check:m`$\angle C=90^\circ$。着目する角は鋭角です。`,steps:[
@@ -79,10 +79,10 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('高さの位置に入れる',m`底辺 $c$ はそのまま、同じ高さ $h$ を $b\sin A$ に置き換えます。`,[m`S=\frac12c(\color{#176c82}{b\sin A})`,m`S=\frac12bc\sin A`], 'area',2),
  s('鈍角では延長上の高さ',m`$A$ が鈍角なら $H$ は辺の延長上。$\sin(180^\circ-A)=\sin A$ なので、高さも面積も同じ式で表せます。`,[m`h=b\sin A`], 'area',3),
  ]},
- 'm1-space-triangles':{title:'共通の辺を別の断面で使う',goal:'直方体の対角線を二つの直角三角形から求めます。',check:'',steps:[
- s('底面から調べる',m`$AB=3$、$BC=4$、$CG=12$ の直方体で対角線 $AG$ を求めます。$G$ の真下の点 $C$ と $A$ を結びます。`,[], 'space',0),
- s('底面の対角線を求める',m`底面が長方形なので $\angle ABC=90^\circ$。この三角形の斜辺が $AC$ です。`,[m`AC^2=3^2+4^2=25`,m`\color{#176c82}{AC}=5`], 'space',1),
- s('同じ辺を断面へ持ち込む',m`$CG$ は底面に垂直なので、$AC$ とも直角です。断面で $AC=5$ を使います。`,[m`AG^2=\color{#176c82}{5}^2+12^2=169`,m`AG=13`], 'space',2),
- s('底面との角を読む',m`$G$ を底面に垂直に下ろすと $C$ に重なります。$AG$ と底面のなす角は、$AG$ と $AC$ のなす角 $\theta$ です。`,[m`\tan\theta=\frac{CG}{AC}=\frac{12}{5}`], 'space',3),
+ 'm1-space-triangles':{title:'二つの三角形をつなぐ辺',goal:'直方体の対角線を二つの直角三角形から求めます。',check:'',steps:[
+ s('真下の点を結ぶ',m`直方体の対角線 $AG$ を求めます。$G$ の真下は $C$。まず底面で $A$ と $C$ を結びます。`,[], 'space',0),
+ s('底面を上から見る',m`底面は長方形なので $\angle ABC=90^\circ$。斜辺は $AC$ です。`,[m`\textcolor{#176c82}{AC}=\sqrt{9^2+12^2}=15`], 'space',1),
+ s('断面を正面から見る',m`長方形の断面の半分が $\triangle ACG$。$CG$ は底面に垂直なので、$AC$ とも直角です。`,[m`AG=\sqrt{\textcolor{#176c82}{15}^2+\textcolor{#936114}{8}^2}=17`], 'space',2),
+ s('底面との角を読む',m`$AG$ を底面に垂直に写すと $AC$。底面との角は $AG$ と $AC$ のなす角です。`,[m`\tan\theta=\frac{\textcolor{#936114}{CG}}{\textcolor{#176c82}{AC}}=\frac{\textcolor{#936114}{8}}{\textcolor{#176c82}{15}}`], 'space',3),
  ]},
 };

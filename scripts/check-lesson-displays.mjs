@@ -589,8 +589,10 @@ async function worker() {
           row.exampleCount++;
           if (hadDiagram) row.visualExamples++;
           await inspectOperation();
-          if(fullWalk&&data.guidedAfterExamples&&pairs[i].length)
+          if(fullWalk&&data.guidedAfterExamples&&pairs[i].length){
             await inspectQuestions('guided-'+i,pairs[i]);
+            await inspectOperation();
+          }
         }
         if(fullWalk){
           if(!data.guidedAfterExamples)

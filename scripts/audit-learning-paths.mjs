@@ -114,6 +114,9 @@ for(const dir of process.argv.slice(2)){
     if(run.fullWalk){
       keys.push('guided','practice');
       assert.equal(row.finish,'help',row.slug+' did not finish');
+      const panes=[...row.states.map(s=>s.pane),row.finish];
+      const actual=panes.filter((p,i)=>p!==panes[i-1]);
+      assert.deepEqual(actual,entries.get(row.slug).tasks,row.slug+' task order '+dir);
     }
     for(const key of keys)assert.deepEqual(row[key],route[key],row.slug+' '+key+' '+dir);
   }

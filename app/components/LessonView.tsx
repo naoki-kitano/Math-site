@@ -70,7 +70,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const lessonItems=exercises.filter(e=>e.lesson===lesson.slug);
   const list=(stage:string)=>lessonItems.filter(e=>e.stage===stage).map(exercise=>({exercise}));
   const path=lessonPath(lesson,lessonItems,hasOperation);
-  const {tasks,warmup,practice,hasPrep,hasWarmup,mathBCheckpoint,basicsEntry,pairs}=path;
+  const {tasks,warmup,practice,hasPrep,hasWarmup,basicsEntry,pairs}=path;
   const guided=(i:number)=>pairs[i].map(exercise=>({exercise}));
   const hasExtra=subject!=="数学II"&&list("review").length>0;
   const groups=[{id:"core",title:"章の要点"},...lesson.practiceGroups??[],{id:"all",title:"すべて"}];
@@ -79,9 +79,10 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     : practiceForGroup(lesson,id,practice);
   const initial=tasks[0].id;
   const [task,setTask]=useState(initial),[visited,setVisited]=useState<Set<string>>(()=>new Set([initial]));
+  const operationNext=tasks[tasks.findIndex(t=>t.id===task)+1]?.id==="operation";
   useEffect(()=>{
-    if(hasOperation && (task==="basics" || (mathBCheckpoint && task==="example-0"))) preloadOperation(subject);
-  },[hasOperation,task,mathBCheckpoint,subject]);
+    if(operationNext)preloadOperation(subject);
+  },[operationNext,subject]);
   const [lastTask,setLastTask]=useState<string|null>(null);
   const chapterLessons=lessons.filter(l=>l.chapter===lesson.chapter),position=chapterLessons.findIndex(l=>l.slug===lesson.slug);
   const previous=chapterLessons[position-1],next=chapterLessons[position+1];
