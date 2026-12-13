@@ -1317,3 +1317,46 @@ test("both directions of a locus hold throughout the trace, including its exact 
   assert.deepEqual([...contrast].sort(),["left","none","right"]);
   assert.deepEqual([...ratios].sort(),[1,2,3]);
 });
+
+test("a new diameter determines the entire example up to both roots and the matching drawing",async()=>{
+  const {intersectionSample}=await loadContent("intersection-exercises");
+  const {cut}=await loadContent("../lib/intersections");
+  const {examples}=lessons.find(l=>l.slug==="chapter-three-check");
+  const sample=(a,b,axis,at)=>intersectionSample({title:examples[0].title,
+    intersection:{method:"diameter-cut",a,b,axis,at}});
+  assert.deepEqual(examples[0],sample([-1,2],[3,0],"y",3));
+  for(const [a,b,axis,at] of [
+    [[-1,2],[3,0],"y",3],[[1,-3],[3,1],"x",4],
+  ]){
+    const e=sample(a,b,axis,at);
+    const task=e.steps.find(s=>s.drawing).drawing.task;
+    const center=a.map((v,i)=>(v+b[i])/2);
+    const squared=p=>p.reduce((z,x,i)=>z+(x-center[i])**2,0);
+    assert.deepEqual(task.center,center);
+    assert.equal(task.square,squared(a));
+    assert.equal(task.square,squared(b));
+    assert.ok(e.prompt.includes('A('+a+'),B('+b+')'));
+    assert.ok(e.prompt.includes(axis+'='+at));
+    assert.ok(e.steps[0].tex.endsWith('=('+center+')'));
+    const points=cut(task).points;
+    assert.equal(points.length,2);
+    for(const [i,p] of points.entries()){
+      assert.equal(squared(p),task.square);
+      assert.equal(p[axis==='x'?0:1],at);
+      assert.ok(e.steps.at(-1).text.includes((i?'Q':'P')+'('+p+')'));
+      assert.notDeepEqual(p,a);
+      assert.notDeepEqual(p,b);
+    }
+  }
+  assert.throws(()=>sample([0,0],[2,2],"x",4));
+  const t=examples[1].steps.at(-1).drawing.task;
+  assert.equal(t.kind,"middle");
+  const {middleDrawing}=await loadContent("../lib/locus");
+  const {sample:position,frame}=middleDrawing(t);
+  for(const x of [0,.25,1,1.625,2]){
+    const {P,Q,active}=position(x/2);
+    assert.ok(active);
+    assert.deepEqual(P,frame.project([x,2-x]));
+    assert.deepEqual(Q,frame.project([2*x,4-2*x]));
+  }
+});

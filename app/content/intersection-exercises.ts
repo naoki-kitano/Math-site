@@ -1,10 +1,12 @@
+import {construction} from "../lib/circle-construction";
 import {amber,crossing,cut,teal,type LinePair,type FixedCut,type ObliqueCut,type Intersection} from "../lib/intersections";
 import type {Pair} from "../lib/point-gap";
 import type {Exercise,Example,Step} from "./lessons";
 import type {ReviewAlternate} from "./review-alternates";
 
 export type IntersectionQuestion=Pick<Exercise,"id"|"lesson"|"family"|"stage"|"repair">&{intersection:Intersection};
-export type IntersectionSample=Pick<Example,"title"|"id"|"guidedIds">&{intersection:Intersection};
+type DiameterCut={method:"diameter-cut";a:Pair;b:Pair;axis:"x"|"y";at:number};
+export type IntersectionSample=Pick<Example,"title"|"id"|"guidedIds">&{intersection:Intersection|DiameterCut};
 
 const m=String.raw;
 const add=(v:number)=>v?(v>0?"+":"")+v:"";
@@ -98,8 +100,24 @@ export function intersectionQuestion({intersection,...meta}:IntersectionQuestion
   const prompt=meta.stage==="guided"&&meta.lesson==="chapter-three-check"?body.prompt.replace("途中式も書きなさい。","直線の条件を代入し、二乗の方程式の解をすべて調べなさい。"):body.prompt;
   return {...meta,...body,prompt,hints:[hint],kind:"paper",answerInSteps:true};
 }
+// The second task uses the actual result of the first. Changing a diameter
+// changes the equation, both intersections and the sweep in the diagram.
+function throughDiameter({a,b,axis,at}:DiameterCut){
+  const {C,square}=construction({method:"diameter",a,b});
+  const steps=fixed({method:"fixed",center:C,square,axis,at},false).steps;
+  const prompt=m`直径の両端が $A${coord(a)},B${coord(b)}$ の円の方程式と、直線 $${axis}=${at}$ との交点をすべて求めなさい。`;
+  const mean=(x:number,y:number)=>m`\frac{${x}${y===0?"+0":add(y)}}{2}`;
+  const sum=sq("x",C[0])+"+"+sq("y",C[1]);
+  return {prompt,steps:[
+    {title:"直径の中点",text:"中心は直径の両端の真ん中です。二つの座標をそれぞれ平均します。",
+      tex:m`C=\left(${mean(a[0],b[0])},${mean(a[1],b[1])}\right)=${coord(C)}`},
+    {title:"円の方程式",text:"半径の二乗は、中心と一方の端との距離の二乗です。",
+      tex:m`\begin{gathered}CA^2=${sq(String(a[0]),C[0])}+${sq(String(a[1]),C[1])}=${square}\\${sum}=${square}\end{gathered}`},
+    ...steps,
+  ]};
+}
 export function intersectionSample({intersection,...meta}:IntersectionSample):Example{
-  const {prompt,steps}=work(intersection);
+  const {prompt,steps}=intersection.method==="diameter-cut"?throughDiameter(intersection):work(intersection);
   return {...meta,prompt,steps};
 }
 export function intersectionReview(task:Intersection):ReviewAlternate{

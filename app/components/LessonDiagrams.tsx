@@ -55,12 +55,6 @@ const figures:Record<string,Diagram[]>={
    circles:[{x:1,y:-1,r:1,label:"中心 $(1,-1)$、半径 $1$"}],points:[{x:1,y:-1,label:"中心 $(1,-1)$"}]},
   {title:"右辺は半径の二乗",description:"$(x+1)^2+y^2=4$ なので、半径は $2$ です。",xRange:[-4,2],yRange:[-3,3],
    circles:[{x:-1,y:0,r:2,label:"中心 $(-1,0)$、半径 $2$"}],points:[{x:-1,y:0,label:"中心 $(-1,0)$"}]}
- ],
- "chapter-three-check":[
-  {title:"直径から円、円から交点へ",description:"中心は直径の中点です。直線 $y=0$ との共有点は、直径の両端と一致します。",xRange:[-2,4],yRange:[-3,3],
-   circles:[{x:1,y:0,r:2,label:"$(x-1)^2+y^2=4$"}],curves:[{label:"$y=0$",value:()=>0,color:blue}],points:[{x:-1,y:0,label:"$A(-1,0)$"},{x:1,y:0,label:"中心 $(1,0)$"},{x:3,y:0,label:"$B(3,0)$"}]},
-  {title:"中点でも範囲を確かめる",description:"元の点の横の座標が $0$ から $2$ までなら、中点では $0$ から $1$ までです。両端も含みます。",xRange:[-1,3],yRange:[-1,3],
-   curves:[{label:"$Q$ の線分：$y=x$、$0\\le x\\le2$",value:x=>x,from:0,to:2,color:blue}],segments:[{from:[0,0],to:[1,1],width:5,label:"$P$ の軌跡：$y=x$、$0\\le x\\le1$"}],points:[{x:0,y:0,label:"$(0,0)$"},{x:1,y:1,label:"$(1,1)$"},{x:2,y:2,label:"元の線分の端 $(2,2)$"}]}
  ]
 };
 export default function LessonDiagrams({slug,index}:{slug:string;index:number}){

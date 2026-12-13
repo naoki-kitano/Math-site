@@ -119,6 +119,14 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
    {label:'二つの条件',text:m`$x^2+y^2<4$ は半径 $2$ の円の内部。$x\geqq0$ も満たすのは右半分です。`,formulas:[],diagram:diagram('region',4,true),question:m`$(0,2)$ は $x\geqq0$ でも、円周上なので含みません。`}
   ]
  },
+ 'chapter-three-check':{
+  title:'交点の個数と座標',goal:'何を求めるかで、使う条件を選びます。',check:'',
+  steps:[
+   {label:'個数から考える',text:m`中心 $C(0,0)$、半径 $r$ の円を直線 $y=d$ で切ります。$0<d<r$ なら、垂線の足 $H$ は円の内側です。左右に交点が一つずつあります。`,formulas:[],diagram:diagram('circle-line',0,true)},
+   {label:'座標まで求める',text:m`円の式に $y=d$ を代入します。$d=r$ になると、二つの解が $x=0$ に重なります。`,formulas:[m`x^2+{\color{#9a520a}{d^2}}={\color{#006c60}{r^2}}`,m`x=\pm\sqrt{{\color{#006c60}{r^2}}-{\color{#9a520a}{d^2}}}`],diagram:diagram('circle-line',1,true)},
+   {label:'式と図で確かめる',text:m`$d>r$ では直線が円に届きません。$x^2=r^2-d^2$ の右辺が負になり、実数解がなくなります。`,formulas:[m`d>r\ \Longrightarrow\ {\color{#006c60}{r^2}}-{\color{#9a520a}{d^2}}<0`],diagram:diagram('circle-line',2,true)}
+  ]
+ },
  'circle-line-position':{
   title:'中心からの距離と半径',goal:'共有点の個数を、最短距離と半径から決めます。',check:'',
   steps:[

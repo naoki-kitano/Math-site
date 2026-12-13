@@ -13,7 +13,14 @@ function labels(f:Frame,dots:Pair[],lines:Stroke[],circles:{center:Pair;radius:n
   return placeLabels({
     width:340,height:234,dots,lines:[...f.axes,...lines],circles,
     reserved:[{center:[327,f.oy],width:28,height:27},{center:[f.ox,13],width:28,height:27}]
-  },dots.map((anchor,i)=>({anchor,offset:[i?-19:18,-20],width:23,height:25})));
+  },dots.map(anchor=>{
+    // Prefer the outside of the circle, beyond each end of the chord.
+    // Otherwise the two letters can point to its midpoint instead.
+    const center=circles[0]?.center;
+    const offset:Pair=!center?[18,-20]:anchor===center?[0,22]:
+      [anchor[0]<center[0]?-21:21,anchor[1]>center[1]?21:-21];
+    return {anchor,offset,width:23,height:25};
+  }));
 }
 const intro=frameFor(around([0,0],2.7));
 function compare(task:LinePair,basic:boolean){

@@ -441,7 +441,17 @@ export async function sampleLinked(svg,{kind,task}){
         compare(a[j]+b[j],2*task.center[j]);
         compare(b[j]-a[j],2*Math.sqrt(task.square-(task.at-task.center[1-j])**2)*time);
       }
-      if(time===1)check(a[j]<b[j]&&axes.slice(2).join("")==="PQC","ordered intersections");
+      if(time===1){
+        check(a[j]<b[j]&&axes.slice(2).join("")==="PQC","ordered intersections");
+        const at=([x,y])=>[ox+s*x,oy-s*y];
+        const points=[at(a),at(b),at([x,y])];
+        all("foreignObject").slice(2).forEach((label,i)=>{
+          const cx=val(label,"x")+val(label,"width")/2;
+          const cy=val(label,"y")+val(label,"height")/2;
+          const distances=points.map(([x,y])=>Math.hypot(x-cx,y-cy));
+          check(distances.every((d,k)=>k===i||d>distances[i]+4),"ambiguous label "+axes[i+2]);
+        });
+      }
     }
   }
   function circle(time){

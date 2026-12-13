@@ -10,7 +10,7 @@ const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"")
 const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
 const dir=env.MATHCANVAS_SCREENSHOTS??"outputs/pictures-"+engine+"-"+width;
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
-const {exerciseById,questionBank}=await loadContent("lessons");
+const {exerciseById,questionBank,lessons}=await loadContent("lessons");
 const {slices,roundTrips}=await loadContent("../lib/integral-pictures");
 const {variation}=await loadContent("../lib/polynomial-variation");
 const group=env.MATHCANVAS_PICTURE_GROUP??"all";
@@ -18,11 +18,15 @@ function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.dra
 // Every step-bound animation enters this audit by default. Boxes have
 // their own camera test, probability areas use the sampler below.
 const linked=q=>q.steps.find(s=>s.drawing&&!["box","probability"].includes(s.drawing.kind))?.drawing;
-const cases=[
+const examples=env.MATHCANVAS_PICTURE_SOURCE==="examples";
+const catalogue=examples?Object.fromEntries(lessons.flatMap(l=>l.examples.map((e,i)=>[
+  l.slug+"-"+(i+1),{...e,lesson:l.slug,anchor:i?"example-"+(i+1):"examples"}
+]).filter(([,e])=>linked(e)||areaFor(e)))):exerciseById;
+const cases=(examples?Object.keys(catalogue):[
  ...Object.keys(slices),...Object.keys(roundTrips),
  ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
-].filter(id=>{
- const q=exerciseById[id],picture=linked(q);
+]).filter(id=>{
+ const q=catalogue[id],picture=linked(q);
  if(group==="lines")return picture?.kind==="slope"||picture?.kind==="fixed";
  if(group==="working")return picture?.workingTex!==undefined;
  if(group==="ordinate")return picture?.kind==="variation"&&picture.task.goal==="graph-sketch"&&picture.task.curve[2]!==0;
@@ -37,28 +41,31 @@ page.setDefaultTimeout(12000);
 const errors=[],rows=[];
 page.on("pageerror",e=>errors.push(String(e)));
 await mkdir(dir,{recursive:true});
-const figure=page.locator("#return-question .feedback .moving-figure:visible");
+const task=examples?'.task-pane:not([hidden]) .example':"#return-question .feedback";
+const figure=page.locator(task+" .moving-figure:visible");
 const svg=figure.locator("svg[data-sweep],svg[data-time]");
-const next=page.locator("#return-question .step-next:visible");
+const next=page.locator((examples?task:"#return-question")+" .step-next:visible");
 async function open(id) {
-  const slug=exerciseById[id].lesson;
-  await page.goto(base+"/learn/"+slug+(env.MATHCANVAS_STATIC==="1"?".html":"")+"?exercise="+id+"#return-question",{waitUntil:"domcontentloaded"});
+  const slug=catalogue[id].lesson;
+  const anchor=examples?catalogue[id].anchor:"return-question";
+  const target=(examples?"":"?exercise="+id)+"#"+anchor;
+  await page.goto(base+"/learn/"+slug+(env.MATHCANVAS_STATIC==="1"?".html":"")+target,{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(anchor=>{
+    const t=document.getElementById(anchor)?.querySelector(".step-next");
+    return t&&t.getClientRects().length>0&&Object.keys(t).some(k=>k.startsWith("__reactProps$"));
+  },anchor);
   await next.waitFor();
-  await page.waitForFunction(()=>{
-    const t=document.querySelector("#return-question .step-next");
-    return t&&Object.keys(t).some(k=>k.startsWith("__reactProps$"));
-  });
   await page.evaluate(()=>document.fonts.ready);
   const action=await next.boundingBox();
-  const steps=exerciseById[id].steps;
+  const steps=catalogue[id].steps;
   const drawingIndex=steps.findIndex(s=>s.drawing);
   const limit=drawingIndex<0?steps.length+1:drawingIndex+1;
   for(let i=0;i<limit&&!(await figure.count());i++)await next.click();
   assert.equal(await figure.count(),1,id+" missing diagram at step "+limit);
   await svg.waitFor();
-  const work=exerciseById[id].steps.find(s=>s.drawing?.workingTex!==undefined);
+  const work=steps.find(s=>s.drawing?.workingTex!==undefined);
   if(work){
-    const printed=await page.locator("#return-question .feedback .walkthrough-current [data-tex]").evaluateAll(els=>els.map(n=>n.dataset.tex));
+    const printed=await page.locator(task+" .walkthrough-current [data-tex]").evaluateAll(els=>els.map(n=>n.dataset.tex));
     assert.ok(!printed.includes(work.tex),id+" result printed before the motion");
     if(work.drawing.workingTex)assert.ok(printed.includes(work.drawing.workingTex),id+" missing working: "+printed.join(" / "));
   }
@@ -69,7 +76,7 @@ async function layout(at,description){
   const actual=await next.boundingBox();
   assert.ok(Math.abs(actual.x-at.x)<2&&Math.abs(actual.y-at.y)<2,description+" control");
   const info=await figure.evaluate(el=>{
-    const rect=e=>e.getBoundingClientRect(),b=rect(el),btn=document.querySelector("#return-question .step-next");
+    const rect=e=>e.getBoundingClientRect(),b=rect(el),btn=el.closest(".example,.question").querySelector(".step-next");
     const B=rect(btn),above=rect(document.querySelector(".topbar")).bottom;
     const painted=btn.contains(document.elementFromPoint(B.x+B.width/2,B.y+B.height/2));
     const collisions=[];
@@ -94,7 +101,7 @@ async function layout(at,description){
       if(Math.min(r.right,p.right)>Math.max(r.left,p.left)&&Math.min(r.bottom,p.bottom)>Math.max(r.top,p.top))
         collisions.push(["extent",t.textContent]);
     }
-    const heading=rect(el.closest(".question").querySelector(".question-body>h3"));
+    const heading=rect(el.closest(".question")?.querySelector(".question-body>h3")??el.closest(".example").querySelector("p"));
     const skipped=b.bottom-heading.top<=rect(btn.parentElement).top-above-16&&heading.top<above-1;
     return {skipped,wide:document.documentElement.scrollWidth-innerWidth,errors:document.querySelectorAll(".math-error,.katex-error").length,
       top:b.top-above,bottom:rect(btn.parentElement).top-b.bottom,
@@ -162,15 +169,15 @@ function expectedProbability(area,f){
   return [Math.min(0,far),Math.max(0,far),Math.abs(at),at,126-105*Math.exp(-(at**2)/2)];
 }
 const photo=async tag=>page.screenshot({path:dir+"/"+tag+".png"});
-const see=async (fraction,replaying=false)=>page.waitForFunction(([f,again])=>{
-  const data=document.querySelector("#return-question .feedback .moving-figure svg")?.dataset;
+const see=async (fraction,replaying=false)=>page.waitForFunction(([f,again,selector])=>{
+  const data=document.querySelector(selector+" .moving-figure svg")?.dataset;
   const t=Number(data?.sweep??data?.time);
   return again?t<f:t>=f;
-},[fraction,replaying]);
+},[fraction,replaying,task]);
 try{
   for(const id of cases){
-    const area=areaFor(exerciseById[id]);
-    const scene=linked(exerciseById[id]),timer=scene?"data-time":"data-sweep";
+    const area=areaFor(catalogue[id]);
+    const scene=linked(catalogue[id]),timer=scene?"data-time":"data-sweep";
     const tag=scene?.kind==="tangent"?"tangent-"+(1+Math.sign(scene.task.p**2+scene.task.c-scene.task.q)):
       scene&&!["variation","confidence"].includes(scene.kind)?scene.kind+"-"+id:
       scene?.kind==="variation"?"variation-"+variation(scene.task.curve).kind+"-"+scene.task.goal:

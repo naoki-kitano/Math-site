@@ -1,10 +1,8 @@
 import type { OperationMap } from "../../lib/lesson-operation";
 import {
-  along,
   between,
   gold,
   grey,
-  indexed,
   navy,
   part,
   scene,
@@ -81,24 +79,6 @@ function coordinates(
     </>
   );
 }
-function circleLine(p: Plot, t: number) {
-  const d = along([0.65, 2, 2.6], t),
-    x = Math.sqrt(Math.max(0, 4 - d * d));
-  return (
-    <>
-      {p.circle([0, 0], 2)}
-      {p.line([-3, d], [3, d], gold)}
-      {p.line([0, 0], [0, d], navy, 2.4)}
-      {p.line([0, 0], [-2, 0], teal, 1.7)}
-      {p.label([-1, 0], "r", 0, 14)}
-      {p.label([0, d/2], "d", 12, d < 1 ? 12 : 0)}
-      {p.dot([0, 0], navy, 3)}
-      {d <= 2 &&
-        indexed((d === 2 ? [0] : [-x, x]).map((x) => p.dot([x, d], gold)))}
-      {p.label([0, 0], "C", -12, 14)}
-    </>
-  );
-}
 export const geometryOperations: OperationMap = {
   points: scene(
     "式が指定する高さと照合する",
@@ -149,14 +129,5 @@ export const geometryOperations: OperationMap = {
   "circle-common-chord": "existing",
   "locus-equations": "existing",
   "inequality-regions": "existing",
-  "chapter-three-check": scene(
-    "方程式を解く前に交点の数を読む",
-    [
-      "円と直線の位置関係を、中心から下ろした垂線で調べます。",
-      "垂線が半径と同じ長さになったときの共有点は一つ。連立方程式では重解に対応します。",
-      "直線が円から離れると共有点はなくなります。",
-    ],
-    [-3.1, 3.1, -2.25, 3],
-    circleLine,
-  ),
+  "chapter-three-check": "existing",
 };
