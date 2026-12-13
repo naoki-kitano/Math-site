@@ -1,5 +1,5 @@
 import {addMathOneCheck} from "./math1-chapter-decisions";
-import {functionFoundationTopics} from "./math1-function-foundations";
+import {chapterRanges,functionFoundationTopics} from "./math1-function-foundations";
 import {completingSquareTopics} from "./math1-completing-square";
 import {quadraticGraphTopics,quadraticGraphCases} from "./math1-quadratic-graphs";
 import {quadraticEquationTopics} from "./math1-quadratic-equations";
@@ -68,7 +68,8 @@ math1Chapter3Topics.forEach(({lesson,exercises},i)=>{
   selected.forEach((e,n)=>{
    const stage=reviewOnly.has(e.id)?"review":"practice",id=`${slug}-${checkFamily}-${n+1}-v1`;
    const choice=reason?{sameCalculation:e.prompt,prompt:choosePrompt(e.prompt),answer:"方法の一例："+reason+"\n"+e.answer,steps:[{title:"方法を選ぶ",text:reason},...e.steps]}:{};
-   addMathOneCheck(math1QuadraticCheckExercises,groups[groupOf(i)],{...e,...choice,id,lesson:slug,stage,family:checkFamily,repair:checkFamily});
+   const interval=checkFamily==="m1-domain-range-open-range"?chapterRanges[n]:undefined;
+   addMathOneCheck(math1QuadraticCheckExercises,groups[groupOf(i)],{...e,...choice,...interval,id,lesson:slug,stage,family:checkFamily,repair:checkFamily});
   });
  }
 });

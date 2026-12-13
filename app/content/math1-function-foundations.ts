@@ -1,4 +1,6 @@
 import {quadraticTopic as topic,m,w,solved,num,poly,value,substituted,vertexForm,signed,squarePrep,substitutionPrep,coordinatePrep,boundaryPrep} from "./math1-quadratic-authoring";
+import {endpoints,type AffineRange} from "../lib/affine-range";
+import type {Exercise} from "./lessons";
 import {addPair,type Worked} from "./math1-topic";
 const evalAt=(a:number,b:number,c:number,x:number):Worked=>w(m`$f(x)=${poly(a,b,c)}$ のとき $f(${num(x)})$ を求めなさい。`,m`$f(${num(x)})=${num(value(a,b,c,x))}$。`,m`すべての $x$ に同じ $${num(x)}$ を入れます。`,m`$f(${num(x)})=${substituted(a,b,c,x)}=${num(value(a,b,c,x))}$。`);
 const combine=(a:number,b:number,c:number,u:number,v:number):Worked=>solved(m`$f(x)=${poly(a,b,c)}$ のとき $f(${u})+f(${v})$ を求めなさい。`,m`$${num(value(a,b,c,u)+value(a,b,c,v))}$。`,m`$f(${u})$ と $f(${v})$ を別々に計算してから足します。`,m`$f(${u})=${num(value(a,b,c,u))}$、$f(${v})=${num(value(a,b,c,v))}$。したがって和は $${num(value(a,b,c,u)+value(a,b,c,v))}$。`);
@@ -35,12 +37,39 @@ function finiteRange(inputs:number[],outputs:number[]):Worked{
  const rows=inputs.map((x,i)=>m`$x=${x}$ の出力は $${outputs[i]}$`).join("、");
  return w(`入力を ${inputs.map(x=>`$${x}$`).join("、")} だけに限り、${rows} とします。定義域と値域を、要素を書き並べて表しなさい。`,m`定義域は $\{${inputs.join(",")}\}$、値域は $\{${[...new Set(outputs)].sort((a,b)=>a-b).join(",")}\}$。`,"入力を集めた集合と、実際の出力を集めた集合を分けます。", "指定した入力だけを使います。出力の同じ値は重ねて書きません。入力の間の数を勝手に追加しません。");
 }
-function affineRange(a:number,b:number,l:number,r:number,closed=true):Worked{
- const p=a*l+b,q=a*r+b,min=Math.min(p,q),max=Math.max(p,q);
- const domain=m`${l}\le x${closed?"\\le":"<"}${r}`;
- const range=a>0?m`${min}\le y${closed?"\\le":"<"}${max}`:m`${min}${closed?"\\le":"<"} y\le${max}`;
- return solved(m`$y=${poly(0,a,b)}$ の定義域が $${domain}$ のとき、値域を求めなさい。`,m`$${range}$。`,m`$x$ が増えると $y$ は${a>0?"増え":"減り"}ます。両端の値と、端を含むかを調べます。`,[m`$x=${l}$ では $y=${p}$。${closed?m`$x=${r}$ では $y=${q}$。`:m`$x=${r}$ は含まないため、対応する境界の値 $${q}$ も含みません。`}`,m`一次関数は${a>0?"増加":"減少"}し、二つの端の間の値をすべてとります。小さい値から並べると $${range}$。`]);
+// For a decreasing graph the missing output is at the opposite end.
+function affineRange(task:AffineRange){
+ const [p,q]=endpoints(task);
+ const [low,high]=task.a>0?[p,q]:[q,p];
+ const relation=(open:boolean)=>open?"<":"\\le";
+ const domain=m`${p.x}${relation(p.open)} x${relation(q.open)}${q.x}`;
+ const range=m`${low.y}${relation(low.open)} y${relation(high.open)}${high.y}`;
+ const prompt=m`$y=${poly(0,task.a,task.b)}$ の定義域が $${domain}$ のとき、値域を求めなさい。`;
+ const answer=m`$${range}$。`;
+ const hint="両端の高さを求め、端を含むかどうかを調べます。";
+ const at=(end:typeof p)=>end.open
+   ?m`$x=${end.x}$ を除くので、$y=${end.y}$ はとりません。`
+   :m`$x=${end.x}$ で $y=${end.y}$。`;
+ const start=at(p)+at(q);
+ const finish=m`$x$ を増やすと $y$ は切れ目なく${task.a>0?"増え":"減り"}ます。値域は $${range}$。`;
+ const result:Pick<Exercise,"prompt"|"answer"|"hints"|"steps"|"answerInSteps">={
+   prompt,answer,hints:[hint],answerInSteps:true,
+   steps:[{title:"",text:start},{title:"",text:finish,drawing:{kind:"affine",task}}],
+ };
+ return {draft:solved(prompt,answer,hint,[start,finish]),result};
 }
+const closedRanges=[
+ {a:1,b:-2,left:-1,right:3},{a:-1,b:3,left:0,right:2},{a:2,b:0,left:-2,right:1},
+ {a:-2,b:1,left:-1,right:2},{a:1,b:4,left:-3,right:0},{a:-1,b:0,left:-2,right:2},
+].map(affineRange);
+const openRanges=[
+ affineRange({a:2,b:-2,left:0,right:3,open:"right"}),
+ affineRange({a:-2,b:5,left:0,right:4,open:"right"}),
+];
+export const chapterRanges=[
+ affineRange({a:3,b:-4,left:1,right:3,open:"left"}).result,
+ affineRange({a:-1,b:6,left:2,right:7,open:"left"}).result,
+];
 export const domainRange=topic("m1-domain-range","定義域と値域","使える入力から、実際に届く出力の範囲を読もう。",[
  m`入力 $x$ がとる値全体を定義域、そこから得られる出力 $y$ がとる値全体を値域といいます。式だけでなく、入力をどこまで認めるかも関数の条件です。`,
  m`入力を $-1,0,1$ だけとする $y=x^2$ では、出力は順に $1,0,1$。定義域は $\{-1,0,1\}$、値域は $\{0,1\}$ です。指定した三つの入力の間を埋めてはいけません。`,
@@ -48,9 +77,20 @@ export const domainRange=topic("m1-domain-range","定義域と値域","使える
  m`$0\le x<2$ なら右端を含まないので、$y=x+1$ の値域は $1\le y<3$。近づける値と、実際にとれる値を区別します。`,
 ],"入力の集合と、実際に得られる出力の集合を分けます。",[
  {id:"finite-range",title:"指定した入力から出力を集める",why:"離れた入力だけの指定では、その点での出力だけを集めます。",sample:finiteRange([-1,0,1],[1,0,1]),items:[finiteRange([0,1,2],[1,2,5]),finiteRange([-2,0,2],[4,0,4]),finiteRange([1,2,3],[2,4,6]),finiteRange([-1,1,3],[3,3,-5]),finiteRange([0,2,4],[1,1,1]),finiteRange([-2,-1,0],[-4,-2,0])]},
- {id:"interval-range",title:"入力の区間を出力の範囲へ",why:"増減と両端の対応を使って、出力の大小順に書きます。",sample:affineRange(2,1,0,2),items:[affineRange(1,-2,-1,3),affineRange(-1,3,0,2),affineRange(2,0,-2,1),affineRange(-2,1,-1,2),affineRange(1,4,-3,0),affineRange(-1,0,-2,2)]},
+ {id:"interval-range",title:"入力の区間を出力の範囲へ",why:"増減と両端の対応を使って、出力の大小順に書きます。",sample:affineRange({a:2,b:1,left:0,right:2}).draft,items:closedRanges.map(q=>q.draft)},
 ],[boundaryPrep,substitutionPrep]);
-addPair(domainRange,"open-range","含まない入力端と対応する出力端", "増える関数では右の入力端が出力の上端、減る関数では出力の下端に対応します。端の対応を確かめてから不等号を書きます。",[affineRange(1,1,0,2,false),affineRange(-1,2,0,3,false)]);
+const extraRange=affineRange({a:-1,b:4,left:0,right:5,open:"right"}).draft;
+addPair(domainRange,"open-range","含まない端と対応する高さ",
+ "一次関数では、入力の端を除くと、その端でしかとれない高さも除きます。右下がりの直線では、定義域の左端が値域の上端に対応します。",
+ [openRanges[0].draft,openRanges[1].draft],false,{check:extraRange[0],answer:extraRange[3]});
+for(const [family,bank] of [["interval-range",closedRanges],["open-range-extra",openRanges]] as const){
+ bank.forEach(({result},i)=>{
+  const id=`m1-domain-range-${family}-${i+1}-v1`;
+  const exercise=domainRange.exercises.find(q=>q.id===id);
+  if(!exercise||exercise.prompt!==result.prompt)throw Error("Mismatched interval "+id);
+  Object.assign(exercise,result);
+ });
+}
 
 const basicShape=(a:number):Worked=>w(m`$y=${vertexForm(a,0,0)}$ の頂点・軸・開く向きを答え、$x=1,-1$ での点も求めなさい。`,m`頂点 $(0,0)$、軸 $x=0$。${a>0?"上向きに開く（下に凸）":"下向きに開く（上に凸）"}。点は $(1,${num(a)}),(-1,${num(a)})$。`,"二乗は非負で、正負の入力を入れ替えても値が同じです。係数の符号を見ます。",m`$x=0$ で $y=0$。$x^2\ge0$ より $y${a>0?"\\ge":"\\le"}0$。また $a(-x)^2=ax^2$ なので左右対称です。$x=\pm1$ では $y=${num(a)}$。`);
 const width=(a:number,b:number):Worked=>w(m`$y=${vertexForm(a,0,0)}$ と $y=${vertexForm(b,0,0)}$ では、どちらの放物線の開き方が狭いですか。$x=1$ の値を用いて説明しなさい。`,m`$y=${vertexForm(Math.abs(a)>Math.abs(b)?a:b,0,0)}$ の方が狭いです。$x=1$ での値はそれぞれ $${num(a)},${num(b)}$。同じ横座標で $|y|$ が大きい方なので、係数の絶対値が大きい方が狭くなります。`,"係数の符号は開く向き、絶対値は同じ横座標での関数値の絶対値に関わります。",m`$x=1$ のとき $y$ はそれぞれ $${num(a)},${num(b)}$。同じ $|x|$ で $|y|$ が大きい方、すなわち係数の絶対値が大きい方が狭くなります。`);
@@ -75,12 +115,11 @@ export const translation=topic("m1-parabola-translation","平行移動と対応�
 ],[coordinatePrep,substitutionPrep]);
 for(const bank of [functionValues,graphPoints,domainRange,basicParabola,translation]){
  bank.lesson.prerequisites=[{slug:"m1-substitution",label:"代入と計算の順序"}];
- bank.exercises.forEach(e=>{e.steps=e.steps.slice(0,1);});
 }
 export const functionFoundationTopics=[functionValues,graphPoints,domainRange,basicParabola,translation];
 for(const [bank,family,key]of [[domainRange,"interval-range","interval-range-2"],[basicParabola,"basic-shape","basic-shape-2"]] as const){
  const e=bank.exercises.find(e=>e.id===`${bank.lesson.slug}-${key}-v1`)!;
- (bank.lesson.supplements.find(s=>s.id===family)!.additionalExamples??=[]).push({title:e.prompt,text:[e.steps[0].text,...(e.answerInSteps?[]:[e.answer])].join("\n")});
+ (bank.lesson.supplements.find(s=>s.id===family)!.additionalExamples??=[]).push({title:e.prompt,text:[...e.steps.map(step=>step.text),...(e.answerInSteps?[]:[e.answer])].join("\n")});
 }
 const domainChecks:Worked[]=[
  w(m`$y=x^2$（$0\le x\le2$）のグラフ上に点 $(2,4)$ はありますか。`,m`あります。$2$ は定義域内で、$4=2^2$ も成立します。`,"入力の範囲と式の一致を両方調べます。",m`$0\le2\le2$ かつ $4=2^2$ なので両条件を満たします。`),

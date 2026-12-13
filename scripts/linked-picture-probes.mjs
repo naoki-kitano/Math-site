@@ -1416,6 +1416,38 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function affineAt(t){
+    const {a,b,left,right,open}=task;
+    const p=a*left+b,q=a*right+b;
+    const x0=Math.min(0,left),x1=Math.max(0,right);
+    const y0=Math.min(0,p,q),y1=Math.max(0,p,q);
+    const readX=px=>x0+(px-52)*(x1-x0)/212;
+    const readY=py=>y1-(py-40)*(y1-y0)/134;
+    const x=left+t*(right-left),y=a*x+b;
+    const segment=(sel,u,v,m,n)=>{
+      compare(readX(attr(sel,"x1")),u);
+      compare(readY(attr(sel,"y1")),v);
+      compare(readX(attr(sel,"x2")),m);
+      compare(readY(attr(sel,"y2")),n);
+    };
+    segment("[data-input]",left,0,right,0);
+    segment("[data-output]",0,p,0,y);
+    segment("[data-lift]",x,0,x,y);
+    segment("[data-level]",x,y,0,y);
+    const labels=all("foreignObject [data-tex]").map(e=>e.dataset.tex);
+    for(const text of ["x","y",left,right,p,q])check(labels.includes(String(text)),"missing endpoint label "+text);
+    for(const [i,u,v,missing] of [[0,left,p,open==="left"],[1,right,q,open==="right"]]){
+      const at=(name,cx,cy)=>{
+        const dot=required(`[data-limit="${i}"] [data-end="${name}"]`);
+        compare(readX(val(dot,"cx")),cx);
+        compare(readY(val(dot,"cy")),cy);
+        check((dot.getAttribute("fill")==="white")===missing,"wrong "+name+" endpoint");
+      };
+      at("input",u,0);
+      at("output",0,v);
+      if(u&&v)at("graph",u,v);
+    }
+  }
   function signChoice(t){
     const [a,b]=task.legs,l=Math.hypot(a,b),x=a/l,y=b/l;
     const vertical=task.given==="cos",tilt=task.given==="tan";
@@ -1687,6 +1719,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="point-read")pointReadAt(t);
       else if(kind==="binomial")binomialAt(t);
+      else if(kind==="affine")affineAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);

@@ -48,7 +48,6 @@ addPair(squareLeading,"outer-factor-check","補正項への掛け忘れを直す
 ]);
 squareBasic.lesson.prerequisites=[{slug:"m1-parabola-translation",label:"平行移動と対応する点"},{slug:"m1-product-identities",label:"乗法公式と式の形"}];
 squareLeading.lesson.prerequisites=[{slug:"m1-completing-square",label:"平方完成の基本"}];
-for(const b of [squareBasic,squareLeading])b.exercises.forEach(e=>{e.steps=e.steps.slice(0,1);});
 export const completingSquareTopics=[squareBasic,squareLeading];
 for(const [bank,family,key]of [[squareBasic,"fraction-sum","fraction-sum-2"],[squareLeading,"factor-leading","factor-leading-2"]] as const){
  const e=bank.exercises.find(e=>e.id===`${bank.lesson.slug}-${key}-v1`)!;

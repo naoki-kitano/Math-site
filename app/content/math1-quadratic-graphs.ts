@@ -101,7 +101,6 @@ determineQuadratic.lesson.prerequisites=[{slug:"m1-graph-points",label:"座標�
 globalExtrema.lesson.prerequisites=[{slug:"m1-quadratic-graph",label:"二次関数のグラフ"}];
 intervalExtrema.lesson.prerequisites=[{slug:"m1-parabola-extrema",label:"放物線の最大値・最小値"},{slug:"m1-domain-range",label:"定義域と値域"}];
 export const quadraticGraphTopics=[quadraticGraph,determineQuadratic,globalExtrema,intervalExtrema];
-for(const b of quadraticGraphTopics)b.exercises.forEach(e=>{e.steps=e.steps.slice(0,1);});
 addRepairExamples(quadraticGraph,"graph-vertex-form",["2"]);
 addRepairExamples(quadraticGraph,"graph-expanded",["3","4"]);
 addRepairExamples(globalExtrema,"vertex-extrema",["2"]);

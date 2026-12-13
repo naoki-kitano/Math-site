@@ -8,9 +8,9 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
   {label:'出力同士',text:m`$f(1)+f(2)$ は、二つの出力の和です。今の関数では $f(1)=2$、$f(2)=3$。`,formulas:[m`\underbrace{f(1)}_{2}+\underbrace{f(2)}_{3}=5`]}
  ]},
  'm1-domain-range':{title:'入力の端と出力の端',goal:'',check:'',steps:[
-  {label:'含む端',text:m`$y=-x+2$ で、入力の範囲（定義域）は $0\le x<3$。$x=0$ を含むので $y=2$ をとります。`,formulas:[m`x=0\ \longmapsto\ y=2`],diagram:{kind:'m1-quadratic-domain',stage:0,animated:false}},
-  {label:'含まない端',text:m`$y=-1$ になるのは $x=3$ のときだけ。$x<3$ なので、この値はとりません。`,formulas:[m`x\to3\ \longmapsto\ y\to-1`],diagram:{kind:'m1-quadratic-domain',stage:1,animated:false}},
-  {label:'値域',text:m`$y$ は $2$ から $-1$ に向かって切れ目なく減ります。出力の範囲が値域です。`,formulas:[m`-1<y\le2`],diagram:{kind:'m1-quadratic-domain',stage:2,animated:false}}
+  {label:'含む端',text:m`$y=-x+2$ の定義域は $0\le x<3$ です。左端の $x=0$ を含むので、$y=2$ をとります。`,formulas:[m`x=0\ \longmapsto\ y=2`],diagram:{kind:'m1-quadratic-domain',stage:0,animated:false}},
+  {label:'含まない端',text:m`$y=-1$ になるのは $x=3$ のときだけです。右端の $3$ を含まないので、$-1$ はとりません。`,formulas:[m`x<3\quad\Longrightarrow\quad -x+2>-1`],diagram:{kind:'m1-quadratic-domain',stage:1,animated:false}},
+  {label:'値域',text:m`$x$ を増やすと、高さ $y$ は $2$ から $-1$ に向かって切れ目なく下がります。実際にとる高さの範囲が値域です。`,formulas:[m`-1<y\le2`],diagram:{kind:'m1-quadratic-domain',stage:2,animated:true}}
  ]},
  'm1-completing-square':{title:'平方の中間項と、増える数',goal:'',check:'',steps:[
   {label:'二辺に分ける',text:m`$x^2+6x+2$ のうち、$x^2+6x$ を面積で見ます（$x>0$）。$6x$ を $3x$ ずつ二辺に置くと、角に $3\times3$ の正方形が空きます。`,formulas:[],diagram:{kind:'m1-quadratic-square-area',stage:0,animated:true}},

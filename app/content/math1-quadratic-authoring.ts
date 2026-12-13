@@ -17,9 +17,8 @@ export const vertexForm=(a:number,h:number,k:number)=>`${a===1?"":a===-1?"-":num
 export const value=(a:number,b:number,c:number,x:number)=>a*x*x+b*x+c;
 export function quadraticTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep:Skill[]){
  const bank=topic(slug,title,description,intro,rule,skills,prep);bank.lesson.chapter="二次関数";
- // Practice renders the answer separately; do not repeat it as a second step.
+ // Mark only workings that already include their conclusion. Preserve all authored steps.
  bank.exercises.forEach(e=>{
-  e.steps=e.steps.slice(0,1);
   if(['signed-square','linear-substitution','evaluate','combine-values'].includes(e.family))e.answerInSteps=true;
  });
  return bank;

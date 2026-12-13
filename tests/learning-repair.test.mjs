@@ -811,3 +811,32 @@ test('every number line uses the bounds in its own question, including alternate
     }
   }
 });
+
+test('the interval, its endpoint heights and its conclusion survive chapter and supplement assembly',async()=>{
+ const {endpoints,rangeFrame,firstRange}=await loadContent('../lib/affine-range');
+ const cases=exercises.filter(q=>q.steps.some(st=>st.drawing?.kind==='affine'));
+ assert.equal(cases.length,12);
+ const given=new Set();
+ for(const q of cases){
+   const {task}=q.steps.at(-1).drawing;
+   const [p,r]=endpoints(task);
+   const format=(l,id,h,key)=>'$'+l[key]+(l.open?'<':'\\le')+' '+id+(h.open?'<':'\\le')+h[key]+'$';
+   const [lo,hi]=p.y<r.y?[p,r]:[r,p];
+   assert.ok(q.prompt.includes(format(p,'x',r,'x')),q.id);
+   assert.equal(q.answer,format(lo,'y',hi,'y')+'。',q.id);
+   assert.ok(q.answerInSteps&&q.steps.at(-1).text.includes(q.answer),q.id);
+   assert.ok(q.steps.at(-1).text.includes(task.a<0?'減り':'増え'),q.id);
+   given.add(task.open);
+   const {position,x,y}=rangeFrame(task);
+   for(const t of [0,.25,.5,.75,1]){
+     const input=task.left*(1-t)+task.right*t;
+     assert.deepEqual(position(t),{x:x(input),y:y(task.a*input+task.b)},q.id);
+   }
+ }
+ assert.deepEqual(given,new Set([undefined,'left','right']));
+ assert.deepEqual(endpoints(firstRange),[{x:0,y:2,open:false},{x:3,y:-1,open:true}]);
+ const model=exerciseById['m1-domain-range-interval-range-2-v1'];
+ const extras=lessons.flatMap(l=>l.supplements.flatMap(s=>s.additionalExamples??[])).filter(e=>e.title===model.prompt);
+ assert.ok(extras.length>=2);
+ for(const e of extras)assert.ok(e.text.includes(model.answer));
+});

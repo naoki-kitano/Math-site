@@ -49,7 +49,6 @@ export const quadraticModel=topic("m1-quadratic-model","数量を表す二次関
 sharedPoints.lesson.prerequisites=[{slug:"m1-graph-points",label:"座標とグラフ上の点"},{slug:"m1-quadratic-factor-equation",label:"二次方程式"}];
 quadraticModel.lesson.prerequisites=[{slug:"m1-interval-extrema",label:"区間内の最大値・最小値"}];
 export const quadraticApplicationTopics=[sharedPoints,quadraticModel];
-for(const b of quadraticApplicationTopics)b.exercises.forEach(e=>{e.steps=e.steps.slice(0,1);});
 addRepairExamples(sharedPoints,"parabola-line",["5"]);
 addRepairExamples(sharedPoints,"two-parabolas",["4"]);
 addRepairExamples(quadraticModel,"rectangle-maximum",["2"]);

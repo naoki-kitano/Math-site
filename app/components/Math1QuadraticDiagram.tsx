@@ -1,5 +1,7 @@
 'use client';
 import {Formula} from './MathText';
+import {RangePlot} from "./AffineRangePicture";
+import {firstRange} from "../lib/affine-range";
 import Math1SquareArea from './Math1SquareArea';
 import CoordinateDiagram from './CoordinateDiagram';
 const m=String.raw,blue='#176c82',ochre='#936114';
@@ -19,7 +21,7 @@ function Rectangle({stage}:{stage:number}){
 export default function Math1QuadraticDiagram({kind,stage,reduce}:Props){
  if(kind==='m1-quadratic-square-area')return <Math1SquareArea reduce={reduce}/>;
  if(kind==='m1-quadratic-rectangle')return <Rectangle stage={stage}/>;
- if(kind==='m1-quadratic-domain')return <CoordinateDiagram integrated responsive axisLabels title="入力の端から出力の端へ" description={stage===0?m`閉じた点 $(0,2)$ を含みます。`:m`白い点 $(3,-1)$ は境界だけを示し、グラフには含みません。`} xRange={[-1,4]} yRange={[-2,3]} curves={[{label:m`$y=-x+2$、$0\le x<3$`,value:x=>-x+2,from:0,to:3}]} points={[{x:0,y:2,label:m`含む $(0,2)$`},{x:3,y:-1,open:true,label:stage>0?m`除く $(3,-1)$`:""}]} segments={stage>0?[{from:[3,-1],to:[0,-1],dashed:true,color:ochre},{from:[0,0],to:[0,2],color:blue,width:3}]:[]}/>;
+ if(kind==='m1-quadratic-domain')return <RangePlot key={stage} task={firstRange} stage={stage} reduced={reduce}/>;
  if(kind==='m1-quadratic-conditions')return <CoordinateDiagram integrated responsive axisLabels title={stage===2?'二つの条件を満たす放物線':'頂点と通る点'} description={stage===0?m`頂点 $(1,-2)$ は位置を決めます。`:m`点 $(2,1)$ は、横座標 $2$ と高さ $1$ の対応です。`} xRange={[-1,3]} yRange={[-3,5]} points={[{x:1,y:-2,label:m`頂点 $(1,-2)$`},...(stage>0?[{x:2,y:1,label:m`通る点 $(2,1)$`}]:[])]} curves={stage===2?[{label:m`$y=3(x-1)^2-2$`,value:x=>3*(x-1)**2-2}]:[]} segments={[{from:[1,-3],to:[1,5],dashed:true,label:m`軸 $x=1$`}]}/>;
  if(kind==='m1-quadratic-vertex')return <CoordinateDiagram integrated responsive axisLabels title="頂点・軸・対称な二点" description={stage<2?m`平方の値が等しい二つの入力は、同じ高さになります。`:m`軸の両側へ対称に続く放物線です。`} xRange={[-2,4]} yRange={[-4,6]} curves={stage===2?[{label:m`$y=2(x-1)^2-3$`,value:x=>2*(x-1)**2-3}]:[]} points={[{x:1,y:-3,label:m`頂点 $(1,-3)$`},...(stage>0?[{x:0,y:-1,label:m`$(0,-1)$`},{x:2,y:-1,label:m`$(2,-1)$`}]:[])]} segments={[{from:[1,-4],to:[1,6],dashed:true,label:m`軸 $x=1$`}]}/>;
  if(kind==='m1-quadratic-intercepts')return <CoordinateDiagram integrated responsive axisLabels title="高さが0の点" description={stage<2?m`曲線と $x$ 軸が共有する点を調べます。`:m`二つの解を横座標にし、縦座標は $0$ です。`} xRange={[-3,4]} yRange={[-3,6]} curves={[{label:m`$y=x^2-x-2$`,value:x=>x*x-x-2}]} points={stage===0?[]:[{x:-1,y:0,label:stage===1?m`$x=-1$`:m`$(-1,0)$`},{x:2,y:0,label:stage===1?m`$x=2$`:m`$(2,0)$`}]}/>;

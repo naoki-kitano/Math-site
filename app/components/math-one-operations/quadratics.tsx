@@ -121,25 +121,28 @@ function trace(
   const x = mix(xs[0], xs[1], t);
   return graph(limits, [{ f }], (p) => height(p, x, f(x)), xMarks, yMarks);
 }
+// Erase the arrow from -3 back toward its source. The other preimage
+// still reaches the very same 9. The output does not disappear or move.
 function domain(t: number) {
-  const f = (x: number) => 2 - x,
-    x = 3 * t;
-  return graph(
-    [-0.7, 4, -2, 3],
-    [{ f, from: 0, to: 3 }],
-    (p) => (
-      <>
-        <Segment a={p(0, 2)} b={p(0, f(x))} color={amber} width={4} />
-        <Segment a={p(0, f(x))} b={p(x, f(x))} color={amber} dash />
-        <Dot p={p(x, f(x))} open={t === 1} />
-        <Dot p={p(3, -1)} open />
-        <Dot p={p(0, 2)} />
-        <Dot p={p(0, f(x))} color={amber} open={t === 1} />
-      </>
-    ),
-    [3],
-    [2, -1],
-  );
+  const incoming = (input: number, from: number, to: number, keep = 1) => {
+    const x=mix(85,229,keep), y=mix(from,to,keep);
+    const angle=Math.atan2(to-from,144);
+    return <g data-input-value={input} opacity={Math.min(1,keep*4)}>
+      <MathLabel p={[59,from]} tex={String(input)} size={19} color={blue}/>
+      <Segment a={[85,from]} b={[x,y]}/>
+      {[-1,1].map(sign=><Segment key={sign} a={[x,y]}
+        b={[x-8*Math.cos(angle+0.5*sign),y-8*Math.sin(angle+0.5*sign)]}/>)}
+    </g>;
+  };
+  return <>
+    <MathLabel p={[59,16]} tex="x" color={blue} size={19}/>
+    <MathLabel p={[257,16]} tex="y=x^2" color={amber} size={19} width={101}/>
+    {t<1&&incoming(-3,52,68,1-t)}
+    {incoming(3,96,80)}
+    {incoming(1,140,140)}
+    <MathLabel p={[257,74]} tex="9" size={19} color={amber}/>
+    <MathLabel p={[257,140]} tex="1" size={19} color={amber}/>
+  </>;
 }
 function symmetric(t: number, h: number, k: number) {
   const f = (x: number) => (x - h) ** 2 + k,
@@ -397,10 +400,10 @@ export const quadraticOperations = {
       ),
   ),
   "m1-domain-range": scene(
-    "入力の区間を高さの区間に写す",
+    "入力を一つ除くと？",
     [
-      m`$y=2-x$ で $0\le x<3$。入力を左から右へたどります。`,
-      m`高さは $2$ から $-1$ へ下がります。$x=3$ は除くので、値域は $-1<y\le2$ です。`,
+      m`$y=x^2$ で、入力は $-3,3,1$ だけです。$x=-3$ を除くと、$y=9$ はとれなくなりますか。`,
+      m`$x=3$ でも $y=9$ をとります。値域は $\{1,9\}$ のままです。`,
     ],
     domain,
   ),

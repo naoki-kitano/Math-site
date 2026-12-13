@@ -89,7 +89,6 @@ export const equationGraph=topic("m1-equation-graph","二次方程式とグラ�
  {id:"intercept-count",title:"解の個数を共有点の個数へ",why:"異なる実数解と共有点が一対一に対応します。",sample:interceptCount(1,-2,1),items:[interceptCount(1,0,-1),interceptCount(1,2,1),interceptCount(1,0,1),interceptCount(-1,0,2),interceptCount(-1,2,-1),interceptCount(-2,0,-1)]},
 ],[zeroPrep,substitutionPrep]);
 export const quadraticEquationTopics=[factorEquation,formulaEquation,equationGraph];
-for(const b of quadraticEquationTopics)b.exercises.forEach(e=>{e.steps=e.steps.slice(0,1);});
 addRepairExamples(factorEquation,"factor-equation",["3","5","6"]);
 addRepairExamples(factorEquation,"square-equation",["3","4"]);
 addRepairExamples(formulaEquation,"discriminant-count",["3"]);

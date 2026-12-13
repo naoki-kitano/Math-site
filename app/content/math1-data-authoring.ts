@@ -59,7 +59,6 @@ export function dataTopic(slug:string,title:string,description:string,intro:stri
  // remediation and old records without recurring in every practice set.
  const prerequisites=new Set(prep.map(s=>s.id));
  for(const e of bank.exercises){
-  e.steps=e.steps.slice(0,1);
   if(e.stage==="practice"&&prerequisites.has(e.family))e.stage="review";
  }
  const warmups:Record<string,string[]>={
