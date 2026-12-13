@@ -94,3 +94,19 @@ test('the three solids separate, turn into congruent copies, and reassemble; the
  assert.ok(labels(area(6)).includes('a^2'));
  assert.match(scenes['jr-area-volume'].frames.at(-1),/この形の角錐/);
 });
+
+test('the given angle stays visible before the unknown angle is filled in',async()=>{
+ const {StraightAngle}=await loadDisplay('CoordinateWalk');
+ const ex=lessons.find(l=>l.slug==="jr-geometry-check").examples.find(e=>e.id==="straight");
+ for(const [item,side,given,answer] of [[ex,"left",125,55],[exerciseById[ex.guidedIds[0]],"right",68,112]]){
+  const {kind,task}=item.steps.find(s=>s.drawing).drawing;
+  assert.equal(kind,'straight-angle');
+  assert.deepEqual(task,{side,angle:given});
+  const show=hideAnswer=>labels(renderToStaticMarkup(React.createElement(StraightAngle,{task,hideAnswer})));
+  const deg=v=>v+'^\\circ';
+  assert.deepEqual(show(true),['A','B','C','D',deg(given)]);
+  assert.deepEqual(show(false).slice(4),side==='left'?[deg(given),deg(answer)]:[deg(answer),deg(given)]);
+  assert.ok(item.prompt.includes((side==='left'?'ABD':'DBC')+'='+deg(given)));
+  assert.ok(item.steps.at(-1).text.includes('='+deg(answer)));
+ }
+});

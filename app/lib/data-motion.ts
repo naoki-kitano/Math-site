@@ -48,3 +48,36 @@ export function durationTiles(time:number) {
     };
   });
 }
+
+// In both moves the sum increases by five. The middle value depends on
+// whether the changing observation passes the other values.
+export function movingRecord(time:number) {
+  const high=progress(time), low=progress(time-1);
+  const values=[1+5*low, 2, 3, 4, 5+5*high];
+  const mean=values.reduce((a,b)=>a+b,0)/values.length;
+  const median=[...values].sort((a,b)=>a-b)[2];
+  const points=values.map((value,index)=>({
+    value, lift:index===0?29*Math.sin(Math.PI*low):0,
+  }));
+  return {points,mean,median};
+}
+
+// Patches have a fixed area. Separate horizontally before lowering a stack
+// to avoid occluding a smaller amount with a larger one while sharing.
+export function shareIncrease(time:number) {
+  const unit=6.5, baseline=136, width=37;
+  const x=(column:number)=>44+59*column;
+  const y=(height:number)=>baseline-unit*height;
+  const shift=progress(time/.65), lower=progress((time-.65)/.35);
+  const first=[
+    {from:5,to:3,size:2,destination:1},
+    {from:7,to:4,size:1,destination:3},
+  ].map(({from,to,size,destination})=>({
+    x:x(destination*shift), y:y(mix(from,to,lower)+size), height:size*unit,
+  }));
+  const across=progress((time-2)/.65), down=progress((time-2.65)/.35);
+  const extra=[0,1,2,3].map(i=>({
+    x:x(i*across),y:mix(y(8+3*i)-8,y(8),down),height:unit*3,
+  }));
+  return {unit,baseline,width,x,y,first,extra,reveal:progress(time-1)};
+}

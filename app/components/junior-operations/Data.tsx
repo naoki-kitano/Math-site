@@ -1,4 +1,4 @@
-import {sortingPositions} from "../../lib/data-motion";
+import {shareIncrease,sortingPositions} from "../../lib/data-motion";
 import {
   Canvas,
   Label,
@@ -139,58 +139,40 @@ export function TakeSample({ time }: { time: number }) {
 }
 
 export function LevelBars({ time }: { time: number }) {
-  const data = [8, 3, 5, 4],
-    unit = 12,
-    baseline = 132;
+  const data = [8, 3, 5, 4];
+  const {unit,baseline,width,x,y,first,extra,reveal} = shareIncrease(time);
+  const height=time===3?8:5;
+  const captions = [
+    "四本の柱は8、3、5、4。高さ5を超える部分は3。",
+    "最初の柱から二本目に2、四本目に1を移すと、全て5になる。",
+    "四本を5にそろえたまま、別に増加分の12を四つに分ける。",
+    "どの柱も3ずつ増えて、高さが8になる。",
+  ];
   return (
-    <Canvas label="高い柱の余りを低い柱へ移すと、合計を保ったまま高さがすべて5になる">
+    <Canvas label={captions[Math.round(time)]}>
       {data.map((v, i) => (
         <g key={i}>
-          <rect
-            x={57 + 55 * i}
-            y={baseline - Math.min(5, v) * unit}
-            width="36"
-            height={Math.min(5, v) * unit}
-            fill={paleTeal}
-            stroke={teal}
-            strokeWidth="1.6"
-          />
-          {Number.isInteger(time) && (
-            <Label x={75 + 55 * i} y={149} tex={String(time === 0 ? v : 5)} />
-          )}
+          <rect data-start={i} x={x(i)} y={y(Math.min(5, v))} width={width}
+            height={Math.min(5,v)*unit} fill={paleTeal} stroke={teal} strokeWidth={1.4}/>
+          {Number.isInteger(time) &&
+            <Label x={x(i)+width/2} y={151} tex={String(time===0?v:height)} w={34}/>}
         </g>
       ))}
-      <Segment
-        x1={37}
-        x2={269}
-        y1={baseline - 5 * unit}
-        y2={baseline - 5 * unit}
-        color={gold}
-        dashed
-      />
-      <Label x={281} y={baseline - 5 * unit} tex="5" />
-      {[
-        { from: 7, to: 3, col: 1 },
-        { from: 6, to: 4, col: 1 },
-        { from: 5, to: 4, col: 3 },
-      ].map(({ from, to, col }, i) => {
-        const progress = step(time);
-        const x = between(57, 57 + 55 * col, progress),
-          height =
-            between(from + 1, to + 1, progress) +
-            Math.sin(progress * Math.PI) * (i === 2 ? 1 : 1.7);
-        return (
-          <rect
-            key={i}
-            x={x}
-            y={baseline - height * unit}
-            width="36"
-            height={unit}
-            fill="#efd8ab"
-            stroke={gold}
-          />
-        );
-      })}
+      {first.map((block,i)=>
+        <rect key={i} data-surplus={i} {...block} width={width}
+          fill={time>=1?paleTeal:"#efd8ab"} stroke={time>=1?teal:gold}/>)}
+      {time>1&&<g opacity={reveal}>
+        {extra.map((block,i)=><g key={i}>
+          <rect data-increase={i} {...block} width={width} fill="#efd8ab" stroke={gold}/>
+          {(time===2||time===3)&&<Label x={block.x+width/2} y={block.y+block.height/2} w={32} tex="3"/>}
+        </g>)}
+        {time===2&&<>
+          <path d={`M86 ${extra[3].y}h5v${unit*12}h-5`} stroke={gold} strokeWidth={1.6}/>
+          <Label tex="+12" x={115} y={extra[3].y+unit*6} w={39}/>
+        </>}
+      </g>}
+      <Segment x1={33} x2={268} y1={y(height)} y2={y(height)} color={gold} dashed/>
+      <Label x={282} y={y(height)} tex={String(height)} w={22}/>
     </Canvas>
   );
 }

@@ -306,3 +306,54 @@ test('the median, quartiles and probabilities distinguish a changed condition fr
  assert.ok(probability.slice(2,6).some(q=>q.prompt.includes('二色だから')&&q.answer.includes('\\frac{3}{5}')));
  assert.ok(probability.slice(-2).some(q=>q.answer.includes('理由は不十分')));
 });
+
+test('chapter examples come with their own question and leave the same skill and retry connected',()=>{
+ const units=lessons.filter(l=>!l.slug.endsWith('-check'));
+ const samples=new Set(units.flatMap(l=>l.examples.map(e=>e.prompt)));
+ const guided=new Set(exercises.filter(q=>q.stage==='guided'&&!q.lesson.endsWith('-check')).map(q=>q.prompt));
+ const chapters=lessons.filter(l=>l.slug.endsWith('-check'));
+ assert.equal(chapters.length,6);
+ for(const c of chapters){
+  assert.equal(c.examples.length,2);
+  for(const e of c.examples){
+   assert.ok(!samples.has(e.prompt),c.slug+' '+e.id);
+   assert.equal(e.guidedIds.length,1);
+   const q=exercises.find(q=>q.id===e.guidedIds[0]);
+   assert.equal(q.lesson,c.slug);
+   assert.equal(q.stage,'guided');
+   assert.ok(q.family.endsWith('-'+e.id));
+   assert.equal(q.family,q.repair);
+   assert.ok(!guided.has(q.prompt),q.id);
+   assert.notEqual(q.prompt,e.prompt);
+   assert.ok(exercises.some(r=>r.lesson===c.slug&&r.family===q.family&&r.stage==='review'&&r.prompt!==q.prompt));
+  }
+ }
+ const guide=id=>exercises.find(e=>e.id==='jr-data-check-guided-'+id+'-v1');
+ for(const id of [1,2])assert.match(guide(id).prompt,/2\$ を \$18/);
+ assert.match(guide(1).answer,/9\$/);
+ assert.match(guide(2).answer,/4,5,9,18.+7\$/);
+});
+
+test('a moving record changes the mean even when the middle stays fixed',async()=>{
+ const {movingRecord,shareIncrease}=await get('../lib/data-motion');
+ for(let frame=0;frame<=300;frame++){
+  const t=frame/100;
+  if(t<=2){
+   const {points,mean,median}=movingRecord(t);
+   assert.ok(Math.abs(mean-3-t)<1e-8);
+   assert.ok(Math.abs(median-Math.max(3,Math.min(4,5*t-4)))<1e-8);
+   for(const [index,p] of points.entries())for(const q of points.slice(index+1))
+    assert.ok(Math.hypot((p.value-q.value)*25,p.lift-q.lift)>10);
+  }
+  const {first,extra,width,unit,x,y}=shareIncrease(t);
+  assert.equal(first.reduce((s,v)=>s+v.height/unit,0),3);
+  assert.equal(extra.reduce((s,v)=>s+v.height/unit,0),12);
+  const pieces=[...first,...(t>1?extra:[]),...[5,3,5,4].map((h,i)=>({x:x(i),y:y(h),height:h*unit}))];
+  for(const [index,a] of pieces.entries())for(const b of pieces.slice(index+1))
+   assert.ok(Math.abs(a.x-b.x)>=width-1e-7||a.y+a.height<=b.y+1e-7||b.y+b.height<=a.y+1e-7);
+  if(frame===100||frame===300)for(let i=0;i<4;i++){
+   const sum=pieces.filter(p=>p.x===x(i)&&(frame===300||!extra.includes(p))).reduce((s,p)=>s+p.height/unit,0);
+   assert.equal(sum,frame===300?8:5);
+  }
+ }
+});

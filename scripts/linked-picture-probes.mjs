@@ -32,14 +32,28 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["trig-cancel","cancel","displacement","slope","fixed","foot","coordinates"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"){
+    if(kind==="coordinates"&&(rows.length===0||val(svg,"data-time")===1)){
+      // A label and a sloping line can overlap without any other labels or
+      // bounding boxes overlapping. Test the painted stroke in SVG space.
+      const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
+      const local=svg.getScreenCTM().inverse();
+      for(const {name,box:p} of labels){
+        let hit=false;
+        for(let y=p.top+1;y<=p.bottom-1&&!hit;y+=1)for(let x=p.left+.6;x<=p.right-.6;x+=1){
+          const point=new DOMPoint(x,y).matrixTransform(local);
+          if(marks.some(n=>n.isPointInStroke(point))){hit=true;break;}
+        }
+        check(!hit,"stroke through "+name);
+      }
+    }
+    if(kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1298,6 +1312,31 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function coordinateWalk(t){
+    const {x,y,slope,tex:name}=task;
+    const ox=attr("[data-horizontal]","x1"),oy=attr("[data-horizontal]","y1");
+    const h=slope===undefined?y:slope*x;
+    const X=ox+18*x*Math.min(t*2,1),Y=oy-18*h*Math.max(0,t*2-1);
+    compare(attr("[data-horizontal]","x2"),X);
+    compare(attr("[data-horizontal]","y2"),oy);
+    compare(attr("[data-vertical]","x1"),X);
+    compare(attr("[data-vertical]","x2"),X);
+    compare(attr("[data-vertical]","y1"),oy);
+    compare(attr("[data-vertical]","y2"),Y);
+    compare(attr("[data-tip]","cx"),X);
+    compare(attr("[data-tip]","cy"),Y);
+    if(slope!==undefined||t===1){
+      const dot=required("[data-position]");
+      check(dot.dataset.position===name,"point label");
+      compare(val(dot,"cx"),ox+18*x);
+      compare(val(dot,"cy"),oy-18*y);
+    }
+    if(t===1){
+      const labels=all("[data-tex]").map(n=>n.dataset.tex);
+      for(const s of ["x","y","O",name,x,y,h])check(labels.includes(String(s)),"missing "+s);
+      if(slope!==undefined)check(labels.includes("y="+slope+"x"),"line label");
+    }
+  }
   function pointReadAt(t){
     const reverse=task.mode==="level",shift=task.mode==="intercept";
     const a=reverse?task.root:task.x;
@@ -1908,6 +1947,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="addition")additionAt(t);
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
+      else if(kind==="coordinates")coordinateWalk(t);
       else if(kind==="point-read")pointReadAt(t);
       else if(kind==="binomial")binomialAt(t);
       else if(kind==="balance")balanceAt(t);

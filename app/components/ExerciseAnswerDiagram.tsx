@@ -6,6 +6,7 @@ import Math1LogicAnswerDiagram from "./Math1LogicAnswerDiagram";
 import type {Exercise} from "../content/lessons";
 import Math2ExplogAnswerDiagram, {explogAnswerIds} from "./Math2ExplogAnswerDiagram";
 
+import {StraightAngle} from "./CoordinateWalk";
 import JuniorQuestionDiagram from "./JuniorQuestionDiagram";
 import {BoxGivens} from "./BoxPicture";
 import {comparisonPictures,stepPicture} from "./StepPicture";
@@ -32,6 +33,7 @@ for(const [ids,diagram] of [
 
 export function QuestionDiagram({exercise,revealed=false}:{exercise:Exercise;revealed?:boolean}){
  const picture=exercise.steps.find(s=>s.drawing)?.drawing;
+ if(picture?.kind==="straight-angle")return revealed?null:<StraightAngle task={picture.task} hideAnswer/>;
  if(picture?.kind==="box")return revealed?null:<BoxGivens task={picture.task}/>;
  return <JuniorQuestionDiagram exercise={exercise}/>;
 }

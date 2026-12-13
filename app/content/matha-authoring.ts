@@ -1,3 +1,4 @@
+import type {ChapterOpening,OpeningCase} from "./chapter-opening";
 import {workedText} from "./worked-text";
 import type {Exercise,Lesson} from "./lessons";
 import {skillRepair,solutionText,type Q,type Skill} from "./matha-counting-authoring";
@@ -79,7 +80,7 @@ export function orderMathAPractice(groups:NonNullable<Lesson["practiceGroups"]>,
 // Explicit family coverage: one practice and two distinct review questions per decision.
 // All supplied selections are IDs within that family, not the order of lesson cards.
 // Each transfer pair occupies the first practice slot and optionally the first review slot.
-export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q}>={}):Bank{
+export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q}>={},opening?:ChapterOpening):Bank{
  const exercises:Exercise[]=[],supplements:Lesson["supplements"]=[];
  const practiceGroups=sections.map((title,i)=>({id:`part-${i+1}`,title,exerciseIds:[] as string[]}));
  for(const b of banks)for(const s of b.skills){
@@ -101,14 +102,29 @@ export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:st
   if(!supplements.some(s=>s.id===family))throw Error("Missing chapter transfer family "+family);
  }
  if(slug.startsWith("ma-")&&Object.keys(transfer).length)orderMathAPractice(practiceGroups,exercises,transfer);
- const first=banks[0],skills=first.skills.slice(0,2);
- for(const [i,s] of skills.entries()){
-  const family=`${first.lesson.slug}-${s.id}`;
-  for(const [stage,key] of [["ready",s.items.length],["guided",1]] as const){
-   const e=first.exercises.find(e=>e.id===`${first.lesson.slug}-${s.id}-${key}-v1`)!;
-   exercises.push({...e,id:`${slug}-${stage}-${i+1}-v1`,lesson:slug,family,repair:family,stage});
-  }
- }
+ // Bind both questions by skill, never by the order of examples or lessons.
+ const selected:OpeningCase[] = opening?[...opening]:banks[0].skills.slice(0,2)
+  .map(s=>({family:`${banks[0].lesson.slug}-${s.id}`,fromChapterBank:true}));
+ if(new Set(selected.map(c=>c.family)).size!==2)throw Error("Expected two distinct chapter decisions "+slug);
+ const examples=selected.map((entry,i)=>{
+  const {family}=entry;
+  const source=banks.find(b=>b.skills.some(s=>`${b.lesson.slug}-${s.id}`===family));
+  const skill=source?.skills.find(s=>`${source.lesson.slug}-${s.id}`===family);
+  const ready=source?.exercises.find(e=>e.id===`${family}-${skill?.items.length}-v1`);
+  if(!source||!skill||!ready)throw Error("Missing chapter skill "+family);
+  const sample=source.lesson.examples.find(e=>e.id===skill.id);
+  const question=source.exercises.find(e=>e.id===sample?.guidedIds?.[0]&&e.stage==="guided"&&e.family===skill.id);
+  if(!sample||!question)throw Error("Unpaired chapter example "+family);
+  const copied="fromChapterBank" in entry;
+  const guided=copied?question:paperFields(entry.title,entry.guided);
+  const example=copied?sample:{
+   id:skill.id,title:entry.title,prompt:entry.sample.prompt,steps:explanation(entry.title,entry.sample),
+  };
+  const id=`${slug}-guided-${i+1}-v1`;
+  exercises.push({...ready,id:`${slug}-ready-${i+1}-v1`,lesson:slug,family,repair:family,stage:"ready"});
+  exercises.push({...guided,id,lesson:slug,family,repair:family,stage:"guided"});
+  return {...example,guidedIds:[id]};
+ });
  return {skills:[],exercises,lesson:{slug,chapter,subject:"数学A",title:chapter+"の章末確認",description:"条件を読み取り、使う考え方と途中式を自分で書きます。",section:"章末確認",basicsTitle:"条件と理由を確かめる",introduction:["何が分かっているか、何を求めるかを先に整理します。","答えだけでなく、使った性質とその条件も確かめましょう。"],rule:"図や式に条件を書き込み、選んだ方法の理由を説明します。",guidedAfterExamples:true,
- examples:first.lesson.examples.slice(0,2).map((e,i)=>({...e,guidedIds:[`${slug}-guided-${i+1}-v1`]})),supplements,practiceGroups}};
+ examples,supplements,practiceGroups}};
 }

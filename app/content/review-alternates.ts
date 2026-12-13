@@ -1,3 +1,4 @@
+import {chapterReview} from "./chapter-review";
 import { intermediateReview } from "./intermediate-review";
 import {algebraReview} from "./algebra-review";
 import type { Exercise, Step } from "./lessons";
@@ -52,6 +53,7 @@ export function makeReviewBanks(exercises: readonly Exercise[]) {
   }
   add(warmupAlternatesM2, true);
   add(warmupAlternatesM3, true);
+  add(chapterReview.alternates);
   add(practiceAlternates);
   add(practiceAlternatesM2);
   add(algebraReview.alternates);

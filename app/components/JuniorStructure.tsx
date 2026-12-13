@@ -1,3 +1,6 @@
+import {movingRecord} from "../lib/data-motion";
+import {usePosition} from "../lib/use-position";
+import {Label} from "./junior-operations/Drawing";
 import {Formula} from "./MathText";
 
 
@@ -25,18 +28,31 @@ function Fractions({stage,reduce}:{stage:number;reduce:boolean}){
 }
 
 function Averages({stage,reduce}:{stage:number;reduce:boolean}){
- const x=(n:number)=>16+26*(n-1);
+ const time=usePosition(stage,reduce,1250);
+ const {points,mean,median}=movingRecord(time);
+ const x=(n:number)=>74+25*(n-1);
+ const label=[
+  "五つの点は1、2、3、4、5。輪を付けた中央の点と平均値はともに3。",
+  "点は1、2、3、4、10。輪の位置は3のままで、平均値は4。",
+  "1の点が6に移り、並びは2、3、4、6、10。輪が4に移り、平均値は5。",
+ ][stage];
  return <figure className="jr-strip-figure" data-motion={!reduce}>
-  <svg viewBox="0 0 266 80" role="img" aria-label={stage===0?"五つの点が1から5に並び、中央値は3":"右端の点が10になり、五つの点の中央は3のまま"}>
-   <path className="jr-strip-rule" d="M12 38H254"/>
+  <svg viewBox="0 0 320 125" role="img" aria-label={label} data-changing-record={time}>
+   <g fill="#17334a" textAnchor="middle" dominantBaseline="central" fontSize={16}>
+    <text x={30} y={46}>中央値</text>
+    <text x={30} y={103}>平均値</text>
+   </g>
+   <path className="jr-strip-rule" d="M66 46H307M66 103H307"/>
    {Array.from({length:10},(_,i)=>i+1).map(n=><g key={n}>
-    <path className="jr-strip-rule" d={'M'+x(n)+' 38v5'}/>
-    <foreignObject x={x(n)-10} y="47" width="20" height="24"><div className="jr-strip-tick"><Formula tex={String(n)}/></div></foreignObject>
+    <path stroke="#9aaebd" d={`M${x(n)} 46v6 M${x(n)} 103v-6`}/>
+    <Label x={x(n)} y={74} tex={String(n)} w={24}/>
    </g>)}
-   {[1,2,3,4,5].map(n=><circle key={n} cx={x(n)} cy="38" r="4.5" className={n===5?"jr-strip-moving-point":"jr-strip-point"} style={n===5?{transform:stage>0?"translateX(130px)":"translateX(0)"}:undefined}/>)}
-   <circle fill="none" className="jr-strip-middle" cx={x(3)} cy="38" r="8"/>
+   {points.map(({value,lift},i)=>
+    <circle key={i} data-observation={i} cx={x(value)} cy={46-lift} r={4.8}
+      fill={i===(time>1?0:4)?"#976119":"#146a7c"}/>)}
+   <circle data-middle="" fill="none" className="jr-strip-middle" cx={x(median)} cy="46" r="9"/>
+   <path data-mean={mean} d={`M${x(mean)} 95l8 8-8 8-8-8Z`} fill="#146a7c" />
   </svg>
-  <figcaption>{stage<2?<>中央値 <Formula tex="3"/></>:<>中央値 <Formula tex="3"/>、平均値 <Formula tex="4"/></>}</figcaption>
  </figure>;
 }
 

@@ -88,7 +88,7 @@ test("a counterexample to convergence is checked with a counterexample, not a sq
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,536);
+  assert.equal(pairedReviews.size-warmupReviews.size,540);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);
@@ -231,5 +231,23 @@ test("a worked reminder and its retry use the same operation without supplying t
     const aid=localRepairFor(q);
     assert.ok(aid.check&&aid.answer,q.id);
     assert.deepEqual(localRepairFor(reviewAlternateFor(q.id)),aid);
+  }
+});
+
+test("a chapter retry retains what changed, even within one calculation skill",()=>{
+  for(const [slot,cue,why,answer] of [
+    ["algebra-check-guided-2",/\(-x\)\^2.*-x\^2/,/負号/,/36.*-36/],
+    ["functions-check-guided-1",/原点から.*向きと距離/,/左.*上/,/右.*3.*下.*5/],
+    ["data-check-guided-1",/直した後の平均値/,/合計.*減/,/5/],
+    ["data-check-guided-2",/直した後の中央値/,/中央の二つ/,/4\.5/],
+  ]){
+    const q=exerciseById["jr-"+slot+"-v1"],next=reviewAlternateFor(q.id);
+    assert.equal(next.pairedReviewOf,q.id);
+    assert.match(next.prompt,cue);
+    assert.match(next.answer,answer);
+    assert.match(localRepairFor(q).text,why);
+    for(const other of exercises.filter(e=>e.lesson===q.lesson&&e.family===q.family&&e.id!==q.id)){
+      assert.ok(!sameReviewSkill(q,other)&&!sameReviewSkill(other,q),other.id);
+    }
   }
 });

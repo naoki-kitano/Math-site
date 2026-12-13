@@ -1,3 +1,4 @@
+import {chapterReview} from "./chapter-review";
 import { reviewGroups } from "./review-decisions-other";
 import { reviewGroupsM2 } from "./review-decisions-m2";
 import { reviewGroupsM3 } from "./review-decisions-m3";
@@ -7,7 +8,7 @@ import { reviewGroupsM3 } from "./review-decisions-m3";
 // The descriptions are editorial notes. Only membership authorizes a pair.
 export type ReviewDecision = { label:string; ids:readonly string[] };
 export const reviewGroupsByFamily: readonly Record<string,string[]>[] = [
-  ...reviewGroups, ...reviewGroupsM2, ...reviewGroupsM3,
+  ...chapterReview.groups, ...reviewGroups, ...reviewGroupsM2, ...reviewGroupsM3,
 ];
 const byQuestion = new Map<string,ReviewDecision>();
 for (const family of reviewGroupsByFamily) {

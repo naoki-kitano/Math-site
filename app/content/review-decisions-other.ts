@@ -313,17 +313,6 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
     ],
     "何が同様に確からしいかを説明する": ["jr-data-check-jr-probability-count-4-v1"],
   },
-  // データと確率の基礎の章末確認 / jr-averages-median
-  {
-    "中央値を計算する": [
-      "jr-data-check-jr-averages-median-2-v1", "jr-data-check-jr-averages-median-3-v1",
-      "jr-data-check-jr-averages-median-5-v1", "jr-data-check-jr-averages-median-7-v1",
-      "jr-data-check-guided-2-v1", "jr-data-check-ready-2-v1",
-    ],
-    "一つの値の変更が平均と中央値に及ぼす影響を比べる": [
-      "jr-data-check-jr-averages-median-4-v1", "jr-data-check-jr-averages-median-6-v1",
-    ],
-  },
   // なす角と垂直 / endpoint-angle
   {
     "内積の符号だけで鋭角・鈍角といえるか判定する": [

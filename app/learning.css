@@ -256,9 +256,8 @@
 .jr-strip-second { fill:#f3d19e; stroke:#825216; }
 .jr-strip-point { fill:#176c82; }
 .jr-strip-middle { stroke:#176c82; stroke-width:1.5; }
-.jr-strip-moving-point { fill:#98631b; }
 @media (prefers-reduced-motion:no-preference) {
- .jr-strip-figure[data-motion="true"] :is(.jr-strip-piece,.jr-strip-moving-point) { transition:transform .75s ease-in-out; }
+ .jr-strip-figure[data-motion="true"] .jr-strip-piece { transition:transform .75s ease-in-out; }
  .jr-strip-figure[data-motion="true"] .jr-strip-second-track { transition:opacity .45s ease; }
 }
 

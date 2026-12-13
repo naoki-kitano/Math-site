@@ -17,7 +17,7 @@ const group=env.MATHCANVAS_PICTURE_GROUP??"all";
 function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.drawing.task;}
 // Every step-bound animation enters this audit by default. Boxes have
 // their own camera test, probability areas use the sampler below.
-const linked=q=>q.steps.find(s=>s.drawing&&!["box","probability"].includes(s.drawing.kind))?.drawing;
+const linked=q=>q.steps.find(s=>s.drawing&&!["box","probability","straight-angle"].includes(s.drawing.kind))?.drawing;
 const basics=env.MATHCANVAS_PICTURE_SOURCE==="basics";
 const examples=env.MATHCANVAS_PICTURE_SOURCE==="examples"||basics;
 const {readingPassages}=await loadContent("reading-passages");
@@ -130,6 +130,18 @@ async function layout(at,description){
         const r=rect(t);
         if(Math.min(r.right,p.right)-Math.max(r.left,p.left)>1&&Math.min(r.bottom,p.bottom)-Math.max(r.top,p.top)>1)
           collisions.push([a.textContent,t.textContent]);
+      }
+    }
+    const action=el.closest(".example-walkthrough")?.querySelector(".question-help>.text-link");
+    const reduced=el.querySelector(".formula-reduced");
+    if(action&&reduced&&rect(action).width&&rect(reduced).width){
+      const p=rect(action),q=rect(reduced);
+      if(p.height<43||q.height<43||Math.min(p.right,q.right)>Math.max(p.left,q.left)+1&&
+         Math.min(p.bottom,q.bottom)>Math.max(p.top,q.top)+1)collisions.push(["secondary controls"]);
+      for(const item of [action,reduced]){
+        const {x,y,width,height}=rect(item);
+        if(y>=above&&y+height<=B.top-2&&!item.contains(document.elementFromPoint(x+width/2,y+height/2)))
+          collisions.push(["inactive action",item.className]);
       }
     }
     const marks=el.querySelectorAll("[data-extent]");
