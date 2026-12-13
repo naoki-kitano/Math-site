@@ -42,10 +42,14 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
   onProgressChange?.(open?1:f.progress);
  };
  const go=(next:number)=>{setCount(next);report(next,!!details.current?.open);};
+ // The quotient drawing arrives at the answer. Keep the formula in the
+ // standalone solution, without pre-printing it above the moving factors.
+ const entry=steps[step];
+ const currentStep=paired&&entry?.drawing?.kind==="cancel"?{...entry,tex:undefined}:entry;
  const action=complete?completionAction:undefined;
  useStepAlignment(panel,`${current}-${together}`,!expanded);
  return <div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>
-  {!!total&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value={true}>{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[steps[step]]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
+  {!!total&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value={true}>{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[currentStep]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
   <DiagramLayoutContext.Provider value={!expanded}><div className="walkthrough-visuals">{paired&&!expanded&&visualSteps[0]}{children}</div></DiagramLayoutContext.Provider>
   <LearningStepControls className="walkthrough-actions" onPrevious={action?action.onSecondary:current>1?()=>go(back):onBack} previousLabel={action?.secondaryLabel} onNext={action?action.onClick:complete?onContinue:()=>go(forward)} nextLabel={action?.label}/>
   {canExpand&&<details ref={details} className="supplement" onToggle={e=>{setExpanded(e.currentTarget.open);report(current,e.currentTarget.open);}}><summary>解説をまとめて読む</summary>{after>0&&<Steps contextTitle={contextTitle} steps={steps.slice(0,after)} showNumbers={false}/>}{after===steps.length&&conclusion}{expanded&&visualSteps}{after<steps.length&&<Steps contextTitle={contextTitle} steps={steps.slice(after)} showNumbers={false}/>}{after<steps.length&&conclusion}</details>}

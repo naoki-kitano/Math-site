@@ -143,6 +143,14 @@ export function calculationKeys(text){
   for(const span of raw.split(",")){
    const relation=polynomialRelation(span),part=span.replace(/\s/g,"");
    if(relation)keys.set("polynomial:"+relation,raw);
+   // Compare the *given side* of an identity, including a fill-in-the-blank
+   // on its other side. Do not divide coefficients by a gcd here: 2x²−8
+   // and x²−4 may have the same zeros but are different factorizations.
+   for(const side of part.split("=")){
+     const p=side.replace(/\^\{([2-4])\}/g,"^$1");
+     if(/^[\d+^xyz-]{3,50}$/.test(p)&&/[xyz]\^[2-4]/.test(p)&&polynomialRelation(p+"=0"))
+       keys.set("factor:"+p,raw);
+   }
    // A worked square can expose a solution without repeating the equation.
    const square=part.match(/^x\^(?:2|\{2\})=(-?\d{1,6})$/);
    if(square)keys.set("square:"+Number(square[1]),raw);
@@ -178,7 +186,9 @@ export function requestedCalculations(prompt){
      continue;
    }
    if(verification)continue;
-   if(key.startsWith("data:")){
+   if(key.startsWith("factor:")){
+    if(/因数分解|因数に分け|空欄|\\square/.test(prompt))out.set(key,formula);
+   }else if(key.startsWith("data:")){
     // Frequency by class is an ordered vector. Sorting it changes which values are weighted.
     if(/階級|度数が順に/.test(prompt))continue;
     if(/平均|分散|標準偏差|中央値|四分位/.test(prompt))out.set(key,formula);

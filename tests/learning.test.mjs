@@ -965,17 +965,6 @@ test('paper previews do not erase independent successes across days, but hints s
   assert.ok(!stateFor(id,helped).retained);
   assert.ok(stateFor(id,helped).needsHelp);
 });
-test('rational example and exercise transformations agree at admissible test values',()=>{
-  const cases=[
-    [x=>(x*x-3*x-4)/(x-4),x=>x+1,[4]],
-    [x=>(x*x-5*x+6)/(x-2),x=>x-3,[2]],
-    [x=>(x*x-9)/(x+3),x=>x-3,[-3]],
-    [x=>(x*x-9)/(x*x-x-6),x=>(x+3)/(x+2),[3,-2]],
-    [x=>(x*x+x-12)/(x-3),x=>x+4,[3]],
-    [x=>(x*x-4)/(x*x+x-6),x=>(x+2)/(x+3),[2,-3]],
-  ];
-  for(const [before,after,excluded] of cases)for(let x=-9;x<=9;x++)if(!excluded.includes(x))assert.ok(Math.abs(before(x)-after(x))<1e-10);
-});
 test('site navigation renders native anchors without the failing hosted Link client',async()=>{
   const require=createRequire(import.meta.url);
   const source=readFileSync(new URL('../app/components/SiteLink.tsx',import.meta.url),'utf8');

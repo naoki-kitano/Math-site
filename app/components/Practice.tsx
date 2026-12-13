@@ -33,7 +33,7 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
   const {add}=useProgress(), q=item.exercise;
   const inputId=useId(),invalidId=useId();
   const answerInSteps=q.answerInSteps||q.steps.some(step=>step.text.trim()===q.answer.trim());
-  const hints=q.lesson==="rational"&&q.kind==="paper"&&q.stage!=="ready"?[...q.hints,"元の分母が $0$ になる値を除きます。"]:q.hints;
+  const hints=q.hints;
   const [choice,setChoice]=useState<number|null>(null),[input,setInput]=useState(""),[hint,setHint]=useState(0);
   const [revealed,setRevealed]=useState(false),[paperDone,setPaperDone]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false),[usedHelp,setUsedHelp]=useState(item.afterHelp??false);

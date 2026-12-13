@@ -14,6 +14,10 @@ export function refinePrerequisiteRepairs(lessons:Lesson[]){
  const add=(slug:string,id:string,title:string,text:string,check:string,answer:string)=>{
   lessons.find(l=>l.slug===slug)!.supplements.push({id,title,text,tex:"",check,answer});
  };
+ add("m1-product-identities","factor-difference","二乗の差は和と差の積",
+  m`$(a+b)(a-b)$ を展開すると、$-ab$ と $ab$ が消えて $a^2-b^2$ です。逆に、$x^2-36$ は $x^2-6^2$ なので $(x+6)(x-6)$ と書けます。`,
+  m`$x^2-64$ を因数分解しなさい。`,
+  m`$64=8^2$ なので $x^2-64=(x+8)(x-8)$ です。`);
  add("m1-domain-range","root-input","実数の平方根がある範囲",
   m`実数の二乗は $0$ 以上です。$\sqrt{x-11}$ なら $x-11\ge0$、つまり $x\ge11$ で定義されます。$x=11$ では $\sqrt0=0$ です。`,
   m`$\sqrt{9-x}$ が実数として定義される $x$ の範囲を求めなさい。`,

@@ -127,6 +127,12 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
   m`$x\ne0$ で $\frac{x+2}{x}$ を $1+2$ としてよいですか。`,["よい。上下に $x$ があるから","いけない。分子全体が $x$ の倍数の形ではないから"],1,m`約分は分子全体と分母全体を$0$ でない同じ因数で割ることです。$\frac{x+2}{x}=1+\frac2x$。`),
  p("fraction-expression","分数式の通分","rational-sum","common",["fraction","expand"],
   m`$x\ne0,-6$ で $\frac1x-\frac1{x+6}$ を通分した分子はどれですか。分母を $x(x+6)$ にそろえます。`,["$(x+6)-x$","$x-(x+6)$","$1-1$"],0,m`最初の分子には $x+6$ を、後の分子には $x$ を掛けます。分子は $(x+6)-x=6$ です。`),
+ p("square-difference","二乗の差を積に直す","m1-product-identities","factor-difference",["expand-product"],
+  "$x^2-25$ を因数分解した式は？",["$(x-5)^2$","$(x-25)(x+1)$","$(x+5)(x-5)$"],2,
+  "$25=5^2$ です。$(x+5)(x-5)$ を展開すると、$-5x$ と $5x$ が打ち消し合い $x^2-25$ です。"),
+ p("nonzero-divisor","割る式が0になる値","rational-product","reciprocal",["denominator","fraction-divide"],
+  m`$\frac{x-6}{x+8}$ で割ります。$x=-8$ のほかに除く値は？`,
+  ["$x=6$","$x=-6$","ほかにない"],0,m`$x=6$ では割る式が $\frac{0}{14}=0$ です。$0$ では割れないので $6$ も除きます。`),
  p("denominator","元の分母の条件","rational","domain",["zero"],
   m`$\frac{x^2-49}{x-7}$ で使えない値はどれですか。`,["使えない値はない","$x=7$","$x=-7$"],1,m`元の分母が $0$ になる $x=7$ は使えません。約分後の $x+7$ に $7$ を入れられても、元の式の条件は変わりません。`),
  p("inequality-end","不等式に境界を含むか","m1-linear-inequalities","endpoints",[],
@@ -268,7 +274,7 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
 ];
 // Where the destination has only broader exercises, use its focused worked check instead
 // of presenting a different operation as equivalent practice.
-const noBroaderPractice=["root-domain","coordinate-delta","semicircle","sine-pair","remaining-balls","inclusive-terms","average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
+const noBroaderPractice=["square-difference","nonzero-divisor","root-domain","coordinate-delta","semicircle","sine-pair","remaining-balls","inclusive-terms","average-slope","shifted-input","slope-value","primitive-power","multiple-factor","natural-power","disk-area","log-power","fractional-power","cube-factor","square-mod-three","common-denominator","common-letter","congruent-order","coordinate-change","cosine-sign","signed-product","ratio","difference","cubic-expand","trig-double","parity","root-squared","rectangle-area","distance-sign"];
 for(const id of noBroaderPractice)prerequisiteChecks.find(c=>c.id===id)!.practice=[];
 const derivative=prerequisiteChecks.find(c=>c.id==="derivative")!;
 derivative.practice=["m3-derivative-meaning-practice-3-v1","m3-derivative-meaning-practice-5-v1","m3-derivative-meaning-practice-6-v1"];

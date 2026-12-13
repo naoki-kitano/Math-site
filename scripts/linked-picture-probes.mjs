@@ -29,7 +29,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>4,"missing labels");
+    check(labels.length>=(kind==="cancel"?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -85,6 +85,37 @@ export async function sampleLinked(svg,{kind,task}){
         compare(2*p*t-t*t+c,roots.length?q:p*p+c);
       }
       compare(nodes.length,roots.length);
+    }
+  }
+  function cancel(time){
+    const factor=n=>n<0?"x+"+-n:n===0?"x":"x-"+n;
+    const texts=sel=>all(sel+" [data-tex]").map(s=>s.dataset.tex);
+    const common=texts("[data-common]"),rest=texts("[data-rest]");
+    const a=factor(task.shared),b=factor(task.top);
+    const c=task.bottom===undefined?null:factor(task.bottom);
+    check(common[0]==="("+a+")"&&common[1]===(c?"("+a+")":a),"common factor");
+    check(rest[0]==="("+b+")"&&(c?rest[1]==="("+c+")":rest.length===1),"remaining factors");
+    const domain=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
+    check(domain==="x\\ne"+[task.shared,task.bottom].filter(n=>n!==undefined).join(","),"lost restriction");
+    const top=all("[data-common] foreignObject"),cx=node=>val(node,"x")+val(node,"width")/2;
+    compare(cx(top[0])-40,attr("[data-common] line","x1"));
+    const restY=attr("[data-rest] foreignObject","y")+14;
+    if(restY>24)check(!svg.querySelector("[data-rest] line"),"factor crosses fraction bar");
+    if(time>=.56){
+      compare(cx(top[0]),cx(top[1]));
+      compare(cx(top[0])+40,attr("[data-common] line","x2"));
+      if(c){
+        const other=all("[data-rest] foreignObject");
+        compare(cx(other[0]),cx(other[1]));
+        compare(cx(other[0])-40,attr("[data-rest] line","x1"));
+        compare(cx(other[0])+40,attr("[data-rest] line","x2"));
+      }
+    }
+    const answer=texts("[data-result]");
+    if(answer.length||time===1){
+      compare(attr("[data-unit]","opacity"),1);
+      compare(restY,c?24:47);
+      check(texts("[data-unit]")[0]==="1"&&answer.join("|")===(c?"=|"+b+"|"+c:"=|"+b),"quotient");
     }
   }
   function gap(time){
@@ -265,7 +296,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="gap")gap(t);
+      if(kind==="cancel")cancel(t);
+      else if(kind==="gap")gap(t);
       else if(kind==="tangent")tangent(t);
       else if(kind==="variation")variation(t);
       else confidence();

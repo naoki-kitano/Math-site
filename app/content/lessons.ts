@@ -1,3 +1,4 @@
+import {reduceFraction} from "./rational-reduction";
 import { chapterOneLessons, chapterOneExercises, chapterOneOrder } from "./chapter1";
 import { chapterTwoLessons, chapterTwoExercises } from "./chapter2";
 import { chapters } from "./chapters";
@@ -14,6 +15,7 @@ import mathThreeChapterOneData from "./math3-chapter1.json";
 // A drawing belongs to the mathematical step that needs it. The topic,
 // chapter check and review all carry the same parameters and timing.
 export type StepDrawing =
+  | {kind:"cancel"; task: import("../lib/factor-division").Cancellation}
   | {kind:"gap"; task: import("../lib/area-gap").AreaTask}
   | {kind:"variation"; task: import("../lib/polynomial-variation").Variation}
   | {kind:"box"; task: import("../lib/box-geometry").BoxTask}
@@ -67,22 +69,20 @@ export const lessons: Lesson[] = [
     ],
     rule: "約分できるのは、分子と分母に共通する因数です。元の分母が$0$になる値は、約分後も使えません。",
     examples: [
-      {title:"掛け算の形から約分する", prompt:"次の式を簡単にしなさい。", tex:"\\frac{(x-2)(x+3)}{x-2}", steps:[
-        {title:"分母を確かめる",text:"分母を$0$にする値は使えません。",tex:"x\\ne2"},
-        {title:"共通の因数を探す",text:"分子は二つの因数の積です。分子と分母の両方に $x-2$ があります。",tex:"\\frac{(x-2)(x+3)}{x-2}=x+3"},
-        {title:"条件を添える",text:"約分しても、元の式で使えなかった値は使えません。",tex:"x+3\\quad(x\\ne2)"},
+      {title:"共通因数で割る",prompt:"分数式を簡単にし、使えない値も書きなさい。",tex:"\\frac{(x-2)(x+3)}{x-2}",steps:[
+        {title:"元の分母の条件",text:"$x=2$ では分母が $0$ です。$x\\ne2$ の範囲で考えます。"},
+        reduceFraction({shared:2,top:-3}),
       ]},
-      {title:"因数分解してから約分する",prompt:"次の式を簡単にしなさい。",tex:"\\frac{x^2-3x-4}{x-4}",steps:[
-        {title:"元の分母を見る",text:"分母が$0$にならない条件を先に残します。",tex:"x\\ne4"},
-        {title:"分子を積の形にする",text:"積が $-4$、和が $-3$ になる二つの数は $-4$ と $1$ です。",tex:"x^2-3x-4=(x-4)(x+1)"},
-        {title:"共通の因数で約分する",text:"分子と分母を $x-4$ で割ります。",tex:"\\frac{(x-4)(x+1)}{x-4}=x+1"},
-        {title:"条件と計算を確かめる",text:"答えは $x+1$、ただし $x\\ne4$。$x=2$ を入れると、元の式も答えも $3$ になります。これは計算ミスの確認で、等しさの根拠は上の式変形です。"},
+      {title:"分母も積に直す",prompt:"分数式を簡単にし、使えない値をすべて書きなさい。",tex:"\\frac{x^2-4}{x^2+3x+2}",steps:[
+        {title:"使えない値を先に探す",text:"分母は $(x+2)(x+1)$。どちらの因数も $0$ にならないよう、$-2$ と $-1$ を除きます。"},
+        {title:"分子と分母を比べる",text:"分子は二乗の差です。",tex:"\\frac{(x+2)(x-2)}{(x+2)(x+1)}"},
+        reduceFraction({shared:-2,top:2,bottom:-1}),
       ]},
     ],
     supplements:[
-      {id:"factors",title:"項と因数を確かめる",text:"$x+5$ の $x$ と $5$ は和の中の項です。分子全体に共通の因数があれば、分母と約分できます。",tex:"\\frac{x(x+5)}{x}=x+5\\quad (x\\ne0)",check:"$x\\ne0$ のとき、$\\dfrac{x-4}{x}$ から $x$ を消せますか。",answer:"消せません。分子の $x-4$ 全体が $x$ を因数にもつ形ではないからです。"},
-      {id:"factorization",title:"因数分解を確かめる",text:"$x^2+px+q$ を $(x+a)(x+b)$ にするには、和が $p$、積が $q$ になる二つの数を探します。展開して戻るか確かめましょう。",tex:"(x+2)(x+3)=x^2+5x+6",check:"$x^2+x-6$ を因数分解しなさい。",answer:"$(x+3)(x-2)$。和は $1$、積は $-6$ です。"},
-      {id:"domain",title:"分母の条件を確かめる",text:"$0$で割ることはできません。約分前の分母を見て、$0$になる値を除きます。分母が積なら、それぞれの因数を確かめます。",tex:"(x-2)(x+3)\\ne0",check:"分母が $(x-2)(x+3)$ のとき、使えない $x$ の値は？",answer:"分母が $0$ になるのは $x-2=0$ または $x+3=0$ のときです。$2$ と $-3$ を除きます。"},
+      {id:"factors",title:"項と因数を確かめる",text:"$x+6$ の $x$ は和の中の項です。$x(x+6)$ の外側の $x$ は分子全体の因数なので、分母の $x$ と約分できます。",tex:"\\frac{x(x+6)}{x}=x+6\\quad (x\\ne0)",check:"$x\\ne0$ のとき、$\\dfrac{x-4}{x}$ から $x$ を消せますか。",answer:"消せません。分子の $x-4$ 全体が $x$ を因数にもつ形ではないからです。"},
+      {id:"factorization",title:"因数分解を確かめる",text:"$x^2+px+q$ を $(x+a)(x+b)$ にするには、和が $p$、積が $q$ になる二つの数を探します。展開して戻るか確かめましょう。",tex:"(x+2)(x+3)=x^2+5x+6",check:"$x^2+4x-21$ を因数分解しなさい。",answer:"和が $4$、積が $-21$ になる二数は $7$ と $-3$ なので、$(x+7)(x-3)$ です。"},
+      {id:"domain",title:"分母の条件を確かめる",text:"$0$で割ることはできません。約分前の分母を見て、$0$になる値を除きます。分母が積なら、それぞれの因数を確かめます。",tex:"(x-6)(x+5)\\ne0",check:"分母が $(x-6)(x+5)$ のとき、使えない $x$ の値は？",answer:"$x-6=0$ または $x+5=0$ で分母が $0$ になるので、$6$ と $-5$ を除きます。"},
     ],
   },
   {
@@ -118,16 +118,35 @@ const r = "rational", p = "points";
 export const exercises: Exercise[] = [
   {id:"r-ready-factor-v1",lesson:r,stage:"ready",family:"factor",kind:"choice",prompt:"$x^2+x-6$ を因数分解した式を選びなさい。",options:["$(x+3)(x-2)$","$(x-3)(x+2)$","$(x+3)(x+2)$"],correct:0,answer:"$(x+3)(x-2)$",hints:["和が $1$、積が $-6$ になる二つの数を探します。"],steps:[{title:"和と積を確かめる",text:"$3+(-2)=1$、$3\\cdot(-2)=-6$ なので、$(x+3)(x-2)$ です。"}],repair:"factorization"},
   {id:"r-ready-structure-v1",lesson:r,stage:"ready",family:"structure",kind:"choice",prompt:"$\\dfrac{x+3}{x}$ の分子と分母の $x$ を消してよいですか。",options:["消してよい","消してはいけない"],correct:1,answer:"消してはいけません。",hints:["分子全体は、掛け算の形になっていますか。"],steps:[{title:"分子の形を見る",text:"分子は $x$ と $3$ の和です。共通の因数を割る操作ではないので、$x$ だけを消せません。"}],repair:"factors"},
-  {id:"r-guide-factor-v1",lesson:r,stage:"guided",family:"cancel",kind:"number",prompt:"空欄に入る数を答えなさい。",tex:"x^2-3x-4=(x-4)(x+\\square)",correct:1,answer:"$1$",hints:["積が $-4$、和が $-3$ になる組を考えます。","$-4$ と組み合わせる数を探します。"],steps:[{title:"展開して確認",text:"$(x-4)(x+1)=x^2-3x-4$ です。"}],repair:"factorization"},
+  {id:"r-guide-factor-v1",lesson:r,stage:"guided",family:"cancel",kind:"number",prompt:"空欄に入る数を答えなさい。",tex:"x^2-3x-4=(x-4)(x+\\square)",correct:1,answer:"$1$",hints:["右辺を展開すると、定数項はどの二数の積ですか。"],steps:[{title:"定数項を比べる",text:"空欄を $a$ とすると、右辺の定数項は $-4a$。左辺に合わせると $-4a=-4$ なので $a=1$ です。",tex:"(x-4)(x+1)=x^2-3x-4"}],answerInSteps:true,repair:"factorization"},
   {id:"r-guide-domain-v1",lesson:r,stage:"guided",family:"domain",kind:"choice",prompt:"$\\dfrac{(x-4)(x+1)}{x-4}$ を約分した答えとして正しいものを選びなさい。",options:["$x+1$（すべての実数で使える）","$x+1$（$x\\ne4$）","$x-4$（$x\\ne-1$）"],correct:1,answer:"$x+1$、ただし $x\\ne4$。",hints:["元の分母が$0$になる値を確かめます。"],steps:[{title:"約分と条件",text:"共通の因数 $x-4$ で約分します。元の式は $x=4$ で定義されないので、その条件を残します。"}],repair:"domain"},
-  {id:"r-practice-1-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{(x-3)(x+2)}{x-3}",answer:"$x+2$、ただし $x\\ne3$。",hints:["分子と分母に共通する因数を探します。","$x-3$ で約分します。"],steps:[{title:"共通の因数で割る",text:"$x\\ne3$ のもとで、分子と分母を $x-3$ で割ると $x+2$ です。"}],repair:"factors"},
-  {id:"r-practice-2-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2-5x+6}{x-2}",answer:"$x-3$、ただし $x\\ne2$。",hints:["まず分子を因数分解します。","分子は $(x-2)(x-3)$ です。"],steps:[{title:"因数分解",text:"積が $6$、和が $-5$ になる数は $-2$ と $-3$。",tex:"x^2-5x+6=(x-2)(x-3)"},{title:"約分",text:"$x-2$ で約分し、$x\\ne2$ を残します。"}],repair:"factorization"},
-  {id:"r-practice-3-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2-9}{x+3}",answer:"$x-3$、ただし $x\\ne-3$。",hints:["平方の差の因数分解を使います。","$x^2-9=(x-3)(x+3)$ です。"],steps:[{title:"因数分解して約分",text:"分子を $(x-3)(x+3)$ にして、$x+3$ で約分します。元の分母から $x\\ne-3$ です。"}],repair:"factorization"},
-  {id:"r-practice-4-v1",lesson:r,stage:"practice",family:"domain",kind:"paper",prompt:"次の式を簡単にし、使えない値もすべて書きなさい。",tex:"\\frac{x^2-9}{x^2-x-6}",answer:"$\\dfrac{x+3}{x+2}$、ただし $x\\ne3,-2$。",hints:["分子だけでなく、分母も因数分解します。","分母は $(x-3)(x+2)$ です。"],steps:[{title:"両方を因数分解",text:"分子は $(x-3)(x+3)$、分母は $(x-3)(x+2)$ です。"},{"title":"条件を残して約分",text:"$x-3$ で約分します。元の分母が$0$になる $3$ と $-2$ は、どちらも使えません。"}],repair:"domain"},
+  {id:"r-practice-1-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{(x-3)(x+2)}{x-3}",answer:"$x+2$、ただし $x\\ne3$。",hints:["約分する前の分母が $0$ になるのはいつですか。","分子全体を積と見て、分母と共通の因数を探します。"],steps:[
+    reduceFraction({shared:3,top:-2})
+  ],answerInSteps:true,repair:"factors"},
+  {id:"r-practice-2-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2-5x+6}{x-2}",answer:"$x-3$、ただし $x\\ne2$。",hints:["分母が $0$ になる値を先に記録します。","分子を積に直すため、積が $6$、和が $-5$ になる二数を探します。"],steps:[
+    {title:"分子を積に直す",text:"$x=2$ を除きます。$(-2)(-3)=6$、$-2-3=-5$ です。",tex:"x^2-5x+6=(x-2)(x-3)"},
+    reduceFraction({shared:2,top:3})
+  ],answerInSteps:true,repair:"factorization"},
+  {id:"r-practice-3-v1",lesson:r,stage:"practice",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2-9}{x+3}",answer:"$x-3$、ただし $x\\ne-3$。",hints:["分子はどんな二乗の差ですか。","$a^2-b^2=(a+b)(a-b)$ のどちらの因数が分母と共通ですか。"],steps:[
+    {title:"平方の差を使う",text:"元の分母が $0$ になる $x=-3$ を除きます。",tex:"x^2-9=(x+3)(x-3)"},
+    reduceFraction({shared:-3,top:3})
+  ],answerInSteps:true,repair:"factorization"},
+  {id:"r-practice-4-v1",lesson:r,stage:"practice",family:"domain",kind:"paper",prompt:"次の式を簡単にし、使えない値もすべて書きなさい。",tex:"\\frac{x^2-9}{x^2-x-6}",answer:"$\\dfrac{x+3}{x+2}$、ただし $x\\ne3,-2$。",hints:["分母を積に直すと、除く値はいくつありますか。","分子は二乗の差です。両方を積に直して、共通の因数を探します。"],steps:[
+    {title:"元の分母の条件",text:"分母は $(x-3)(x+2)$。どちらの因数も $0$ にできないので、$3$ と $-2$ を除きます。"},
+    {title:"分子も積に直す",text:"二乗の差を因数分解して比べます。",tex:"\\frac{(x-3)(x+3)}{(x-3)(x+2)}"},
+    reduceFraction({shared:3,top:-3,bottom:-2})
+  ],answerInSteps:true,repair:"domain"},
   {id:"r-practice-5-v1",lesson:r,stage:"practice",family:"structure",kind:"choice",prompt:"$\\dfrac{x^2+3}{x}$ で、$x$ を消して $x+3$ としてよいですか。",options:["してよい","してはいけない"],correct:1,answer:"してはいけません。",hints:["分子のすべての項が $x$ を因数にもっていますか。"],steps:[{title:"分子全体を見る",text:"$3$ は $x$ を因数にもっていません。正しく分けると $x+\\dfrac3x$（$x\\ne0$）です。"}],repair:"factors"},
   {id:"r-practice-6-v1",lesson:r,stage:"practice",family:"domain",kind:"choice",prompt:"$\\dfrac{x^2-1}{x-1}=x+1$ と約分しました。元の式に $x=1$ を代入できますか。",options:["できる。値は $2$","できない。元の分母が$0$になる"],correct:1,answer:"代入できません。",hints:["約分前の分母を見ます。"],steps:[{title:"元の式の条件",text:"元の分母は $1-1=0$ です。約分後の式で計算できても、元の式が定義されるようにはなりません。"}],repair:"domain"},
-  {id:"r-review-cancel-v1",lesson:r,stage:"review",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2+x-12}{x-3}",answer:"$x+4$、ただし $x\\ne3$。",hints:["積が $-12$、和が $1$ になる二つの数を探します。"],steps:[{title:"因数分解して約分",text:"$x^2+x-12=(x+4)(x-3)$ なので、$x-3$ で約分できます。元の分母から $x\\ne3$ です。"}],repair:"factorization"},
-  {id:"r-review-domain-v1",lesson:r,stage:"review",family:"domain",kind:"paper",prompt:"次の式を簡単にし、使えない値もすべて書きなさい。",tex:"\\frac{x^2-4}{x^2+x-6}",answer:"$\\dfrac{x+2}{x+3}$、ただし $x\\ne2,-3$。",hints:["分母を因数分解し、使えない値を先に書きます。"],steps:[{title:"因数分解",text:"分子は $(x-2)(x+2)$、分母は $(x-2)(x+3)$ です。"},{"title":"約分",text:"$x-2$ で約分します。条件は $x\\ne2,-3$ です。"}],repair:"domain"},
+  {id:"r-review-cancel-v1",lesson:r,stage:"review",family:"cancel",kind:"paper",prompt:"次の式を簡単にし、使えない値も書きなさい。",tex:"\\frac{x^2+x-12}{x-3}",answer:"$x+4$、ただし $x\\ne3$。",hints:["分母の条件を残してから分子を積に直します。","積が $-12$、和が $1$ になる二数を探します。"],steps:[
+    {title:"分子を積に直す",text:"$x=3$ を除きます。$(-3)\\cdot4=-12$、$-3+4=1$ です。",tex:"x^2+x-12=(x-3)(x+4)"},
+    reduceFraction({shared:3,top:-4})
+  ],answerInSteps:true,repair:"factorization"},
+  {id:"r-review-domain-v1",lesson:r,stage:"review",family:"domain",kind:"paper",prompt:"次の式を簡単にし、使えない値もすべて書きなさい。",tex:"\\frac{x^2-4}{x^2+x-6}",answer:"$\\dfrac{x+2}{x+3}$、ただし $x\\ne2,-3$。",hints:["分母を積に直すと、どの値が使えませんか。","分子は二乗の差です。分母と共通の因数を探します。"],steps:[
+    {title:"元の分母の条件",text:"分母は $(x-2)(x+3)$ なので、$2$ と $-3$ を除きます。"},
+    {title:"分子も積に直す",text:"分子は二乗の差です。",tex:"\\frac{(x-2)(x+2)}{(x-2)(x+3)}"},
+    reduceFraction({shared:2,top:-2,bottom:-3})
+  ],answerInSteps:true,repair:"domain"},
   {id:"p-ready-order-v1",lesson:p,stage:"ready",family:"coordinates",kind:"number",prompt:"点 $(2,-3)$ の横の座標はいくつですか。",correct:2,answer:"$2$",hints:["座標の最初が横、次が縦です。"],steps:[{title:"順序を読む",text:"横の座標が $2$、縦の座標が $-3$ です。"}],repair:"coordinates"},
   {id:"p-ready-negative-v1",lesson:p,stage:"ready",family:"substitution",kind:"number",prompt:"$f(x)=x^2+1$ のとき、$f(-2)$ を求めなさい。",correct:5,answer:"$5$",hints:["負の数を括弧で囲んで代入します。"],steps:[{title:"代入",text:"$(-2)^2+1=4+1=5$ です。"}],repair:"substitution"},
   {id:"p-guide-1-v1",lesson:p,stage:"guided",family:"membership",kind:"number",prompt:"点 $(2,5)$ が $y=x^2+1$ 上にあるか調べます。右辺に $x=2$ を入れた値はいくつですか。",correct:5,answer:"$5$",hints:["$2^2+1$ を計算します。"],steps:[{title:"縦の座標を計算",text:"$2^2+1=5$。点の縦の座標 $5$ と一致するので、グラフ上にあります。"}],repair:"substitution"},
@@ -137,7 +156,7 @@ export const exercises: Exercise[] = [
   {id:"p-practice-3-v1",lesson:p,stage:"practice",family:"coordinate",kind:"number",prompt:"点 $(2,b)$ が $y=3x-1$ 上にあるとき、$b$ を求めなさい。",correct:5,answer:"$b=5$",hints:["$x=2$、$y=b$ を代入します。"],steps:[{title:"代入して計算",text:"$b=3\\cdot2-1=5$ です。"}],repair:"substitution"},
   {id:"p-practice-4-v1",lesson:p,stage:"practice",family:"substitution",kind:"number",prompt:"点 $(-2,b)$ が $y=x^2+1$ 上にあるとき、$b$ を求めなさい。",correct:5,answer:"$b=5$",hints:["負の数は括弧で囲んで代入します。"],steps:[{title:"負数を代入",text:"$b=(-2)^2+1=5$ です。"}],repair:"substitution"},
   {id:"p-practice-5-v1",lesson:p,stage:"practice",family:"reverse",kind:"choice",prompt:"$y=x^2$ 上で、縦の座標が $4$ の点をすべて挙げたものを選びなさい。",options:["$(2,4)$ だけ","$(4,2)$ と $(4,-2)$","$(2,4)$ と $(-2,4)$"],correct:2,answer:"$(2,4)$ と $(-2,4)$",hints:["$x^2=4$ を満たす $x$ をすべて求めます。"],steps:[{title:"横の座標を求める",text:"$x^2=4$ の解は $2$ と $-2$。縦の座標はいずれも $4$ です。"}],repair:"reverse"},
-  {id:"p-practice-6-v1",lesson:p,stage:"practice",family:"coordinate",kind:"number",prompt:"直線 $y=2x+c$ が点 $(1,5)$ を通るとき、定数 $c$ を求めなさい。",correct:3,answer:"$c=3$",hints:["点の座標を直線の式に代入します。","$5=2\\cdot1+c$ です。"],steps:[{title:"条件を式にする",text:"$5=2\\cdot1+c$ なので $c=3$。直線 $y=2x+3$ に点 $(1,5)$ を代入すると成立します。"}],repair:"coordinates"},
+  {id:"p-practice-6-v1",lesson:p,stage:"practice",family:"coordinate",kind:"number",prompt:"直線 $y=2x+c$ が点 $(1,5)$ を通るとき、定数 $c$ を求めなさい。",correct:3,answer:"$c=3$",hints:["点の二つの座標を、直線の式のどこに入れますか。"],steps:[{title:"条件を式にする",text:"$5=2\\cdot1+c$ なので $c=3$。直線 $y=2x+3$ に点 $(1,5)$ を代入すると成立します。"}],repair:"coordinates"},
   {id:"p-review-membership-v1",lesson:p,stage:"review",family:"membership",kind:"choice",prompt:"点 $(-1,2)$ は $y=x^2+1$ 上にありますか。",options:["ある","ない"],correct:0,answer:"あります。",hints:["$(-1)^2+1$ を計算して、縦の座標と比べます。"],steps:[{title:"代入して比較",text:"$(-1)^2+1=2$ で、点の縦の座標と一致します。"}],repair:"substitution"},
   {id:"p-review-coordinate-v1",lesson:p,stage:"review",family:"coordinate",kind:"number",prompt:"点 $(-1,b)$ が $y=3x+2$ 上にあるとき、$b$ を求めなさい。",correct:-1,answer:"$b=-1$",hints:["$x=-1$ を代入します。"],steps:[{title:"代入して計算",text:"$b=3\\cdot(-1)+2=-1$ です。"}],repair:"substitution"},
 ];

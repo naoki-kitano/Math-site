@@ -9,11 +9,11 @@ export const visualLessons = {
   tex:[m`\dfrac23+\dfrac12`,m`\dfrac46+\dfrac36`,m`\dfrac76=1+\dfrac16`],
  },
  "rational": {
-  kind:"cancel",title:"消す前に、掛け算の形にする",
+  kind:"cancel",title:"共通因数で割る",
   goal:"同じ文字ではなく、分子と分母に共通する「掛けている式」を探します。",
   check:m`元の分母が$0$になる $x=1$ は、約分後も使えません。`,
   steps:["元の分母を確かめる","分子を因数分解","共通の因数で割る"],
-  text:[m`分母は $x-1$ なので、まず $x\ne1$ とします。分子は引き算の形のままです。`,m`分子を $(x-1)(x+1)$ と書くと、共通の因数 $x-1$ が見つかります。`,m`$0$でない $x-1$ で、分子全体と分母全体を割ります。`],
+  text:[m`分母が $0$ になる $x=1$ は、先に除きます。`,m`二乗の差を積に直すと、共通の因数が見えます。`,m`$x\ne1$ なら $\frac{x-1}{x-1}=1$ です。約分後も $x=1$ は除きます。`],
   tex:[m`\dfrac{x^2-1}{x-1}\quad(x\ne1)`,m`\dfrac{(x-1)(x+1)}{x-1}`,m`x+1\quad(x\ne1)`],
  },
  "m1-linear-inequalities": {

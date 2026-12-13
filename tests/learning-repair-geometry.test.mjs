@@ -533,3 +533,41 @@ test("the moving strip stops at the crossing or tangency and magnifies only a ve
   }
   assert.equal(enlarged,3);
 });
+
+test('the common quotient equals one on the original domain and leaves exactly the printed answer',async()=>{
+  const {divisionParts,divisionFrame}=await loadContent('../lib/factor-division');
+  const pictured=p=>p.steps.at(-1)?.drawing?.kind==='cancel';
+  const exercises=questionBank.filter(pictured),examples=lessons.flatMap(l=>l.examples).filter(pictured);
+  assert.deepEqual([exercises.length,examples.length],[7,2]);
+  const signed=n=>n<0?String(n):n>0?'+'+n:'';
+  const factor=n=>'x'+signed(-n);
+  const product=(a,b)=>'('+factor(a)+')('+factor(b)+')';
+  const expand=(a,b)=>'x^2'+(a+b===0?'':(Math.abs(a+b)===1?(a+b>0?'-':'+'):signed(-a-b))+'x')+signed(a*b);
+  for(const p of [...exercises,...examples]){
+    const step=p.steps.at(-1);
+    const task=step.drawing.task;
+    const {shared:a,top:b,bottom:c}=task;
+    const {common,upper,lower,result,domain}=divisionParts(task);
+    assert.deepEqual([common,upper,lower],[factor(a),factor(b),c===undefined?null:factor(c)]);
+    const raw=p.tex??p.prompt;
+    const pairs=[expand(a,b),product(a,b)].flatMap(num=>
+      (c===undefined?[factor(a)]:[expand(a,c),product(a,c)]).map(den=>'frac{'+num+'}{'+den+'}'));
+    assert.ok(pairs.some(tex=>raw.includes(tex)),raw);
+    assert.equal(domain,'x\\ne'+(c===undefined?[a]:[a,c]).join(','));
+    assert.equal(result,c===undefined?factor(b):'\\dfrac{'+factor(b)+'}{'+factor(c)+'}');
+    assert.equal(step.tex,result+'\\quad('+domain+')');
+    if(p.answer)assert.ok(p.answer.includes('$'+result+'$')&&p.answer.includes('$'+domain+'$'),p.id);
+    for(let x=-9;x<=9;x+=.5){
+      const q=(x-a)*(c===undefined?1:x-c),n=x*x-(a+b)*x+a*b;
+      assert.equal(q===0,x===a||x===c);
+      if(q!==0)close(n/q,(x-b)/(c===undefined?1:x-c));
+    }
+    for(let i=0;i<=240;i++){
+      const t=divisionFrame(task,i/240);
+      if(t.y>24)assert.equal(t.tail,0);
+      if(t.unit>0)assert.equal(t.common,t.denominator);
+      if(t.done>0)assert.equal(t.unit,1);
+    }
+  }
+  assert.throws(()=>divisionParts({shared:1,top:2,bottom:1}));
+});

@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
 import ComplexRotationExplorer from "./ComplexRotationExplorer";
+import CancellationPicture from "./CancellationPicture";
 import RelationExplorer from "./RelationExplorer";
 import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
@@ -38,11 +39,12 @@ function FractionBars({stage}:{stage:number}){
  </div>;
 }
 function CancelTiles({stage}:{stage:number}){
+ if(stage===2)return <CancellationPicture task={{shared:1,top:-1}}/>;
  return <div className="cancel-visual">
-  {stage===2?<Formula tex="x+1" display/>:<div className="factor-fraction">
+  <div className="factor-fraction">
    <div>{stage===0?<Formula tex="x^2-1"/>:<><span className="matching-factor"><Formula tex="(x-1)"/></span><Formula tex="\times"/><span><Formula tex="(x+1)"/></span></>}</div>
    <div><span className={stage===1?"matching-factor":""}><Formula tex="x-1"/></span></div>
-  </div>}
+  </div>
   <Formula tex="x\ne1" display/>
  </div>;
 }
@@ -128,7 +130,7 @@ function Explorer({slug,onCompletionChange,onContinue,onBack,onProgressChange}:{
   {data.kind!=="cancel"&&!pacedMathI&&<div className="unit-stages" role="group" aria-label="考える段階">{data.steps.map((label,i)=><button key={label} aria-pressed={stage===i} onClick={()=>go(i)}>{i+1} {label}</button>)}</div>}
   <div data-step-content="">
     <div className="visual-readout" aria-live="polite" aria-atomic="true">
-   <p><MathText text={data.kind==="cancel"&&stage===0?"分母が $0$ になる値を除き、分子を掛け算の形に直します。":data.kind==="extrema"&&stage===1&&intervalCases[choice].a>1?"頂点は区間外です。右ほど軸 $x=1$ から離れて高くなるので、両端を比べます。":data.text[stage]}/></p>
+   <p><MathText text={data.kind==="extrema"&&stage===1&&intervalCases[choice].a>1?"頂点は区間外です。右ほど軸 $x=1$ から離れて高くなるので、両端を比べます。":data.text[stage]}/></p>
    {data.kind==="area"&&stage===2&&<><Formula tex="\int_{-1}^0(-x)\,dx=\dfrac12" display/><Formula tex="\int_0^2x\,dx=2" display/></>}
    {data.kind!=="cancel"&&data.kind!=="extrema"&&<Formula tex={data.tex[stage]} display/>}
    {data.kind==="extrema"&&<p className="mathi-interval-domain"><MathText text={`$${data.tex[stage]}$\u3000$${intervalCases[choice].a}\\le x\\le${intervalCases[choice].b}$`}/></p>}

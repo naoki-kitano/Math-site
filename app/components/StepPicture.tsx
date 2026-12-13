@@ -1,6 +1,7 @@
 import type {Step,StepDrawing} from "../content/lessons";
 import {movesBox} from "../lib/box-geometry";
 import {distinctSteps} from "../lib/step-heading";
+import CancellationPicture from "./CancellationPicture";
 import AreaPicture from "./AreaPicture";
 import {BoxAnswer} from "./BoxPicture";
 import ProbabilityPicture from "./ProbabilityPicture";
@@ -10,6 +11,7 @@ import ConfidencePicture from "./ConfidencePicture";
 
 function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
+    case "cancel":return <CancellationPicture key={key} task={drawing.task}/>;
     case "gap":return <AreaPicture key={key} task={drawing.task}/>;
     case "variation":return <VariationPicture key={key} task={drawing.task}/>;
     case "box":return <BoxAnswer key={key} task={drawing.task}/>;
@@ -29,6 +31,6 @@ export function stepPicture(steps:Step[],key:string|number){
   return {
     after,
     node:picture(drawing,key),
-    pair:drawing.kind==="box"&&!movesBox(drawing.task)?"always":true,
+    pair:drawing.kind==="cancel"||drawing.kind==="box"&&!movesBox(drawing.task)?"always":true,
   } as const;
 }

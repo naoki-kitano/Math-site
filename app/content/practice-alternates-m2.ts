@@ -1,3 +1,4 @@
+import {reduceFraction} from "./rational-reduction";
 import type { ReviewAlternate } from "./review-alternates";
 import {monotoneReview} from "./variation-exercises";
 const m = String.raw;
@@ -120,7 +121,7 @@ export const practiceAlternatesM2 = {
   "r-practice-1-v1": {
     kind: "paper", prompt: m`$\dfrac{(x+2)(x-5)}{x+2}$ を簡単にし、使えない値も書きなさい。`,
     hint: m`元の分母が $0$ になる値を、約分の前に調べます。`,
-    title: "元の式の条件を残す", reason: m`$x=-2$ では元の分母が $0$ です。$x\ne-2$ なら $x+2$ を約分でき、$x-5$ です。`,
+    steps:[reduceFraction({shared:-2,top:5})],
     answer: m`$x-5$、ただし $x\ne-2$。`,
   },
   "r-practice-5-v1": {

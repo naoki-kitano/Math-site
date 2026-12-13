@@ -58,7 +58,7 @@ test("separate the review question and its answer, without splitting mathematics
     pagesAreReadable(c,id);count++;
   }
   assert.equal(count,lessons.reduce((n,l)=>n+l.supplements.length,0),"all supplement IDs are unique per lesson");
-  assert.equal(count,2448);
+  assert.equal(count,2449);
   for(const [slug,id] of [["ma-divisors-primes","multiple-factor"],["jr-order-powers","natural-power"],["jr-area-volume","disk-area"]]){
     assert.ok(cards.get(slug).has(id),slug+"/"+id);
   }
@@ -279,6 +279,10 @@ test("review comparisons preserve signs, powers, repeated data and the decision 
   for(const unsupported of ["x^5=1","x^12=1","xy=1","x+y=0","1/x=2","x(x+1)=2","-x+=2","x^2=2=3"])
     assert.equal(poly(unsupported),undefined,unsupported);
   const overlap=(prompt,help)=>[...requestedCalculations(prompt).keys()].some(k=>calculationKeys(help).has(k));
+  assert.ok(overlap("$x^2+3x-10=(x+5)(x+\\square)$ の空欄は？","$x^{2}+3x-10$ を因数分解。"));
+  assert.ok(overlap("$x^3+8$ を因数分解。","$(x+2)(x^2-2x+4)=x^3+8$"));
+  assert.ok(!overlap("$2x^2-8$ を因数分解。","$x^2-4$"));
+  assert.ok(!overlap("$y=x^2-4$ の頂点は？","$x^2-4$"));
   const ssa=String.raw`$A=45^\circ,a=\sqrt2,b=\sqrt3$。角 $B,C$ の組を答えなさい。`;
   assert.ok(overlap(ssa,String.raw`$A=45^\circ,a=4\sqrt{2},b=4\sqrt3$`));
   assert.ok(!overlap(ssa,String.raw`$A=60^\circ,a=4\sqrt2,b=4\sqrt3$`));
