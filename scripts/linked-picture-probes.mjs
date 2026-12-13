@@ -31,7 +31,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["circles","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -133,6 +133,49 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function chord(t){
+    const ox=val(svg,"data-ox"),oy=val(svg,"data-oy"),s=val(svg,"data-unit");
+    const read=(e,h="cx",k="cy")=>[(val(e,h)-ox)/s,(oy-val(e,k))/s];
+    const sides=[task.first,task.second];
+    function difference([x,y]){
+      const values=sides.map(({at:[u,v],square})=>(x-u)**2+(y-v)**2-square);
+      compare(values[0],values[1]);
+      return values[0];
+    }
+    sides.forEach(({at:[u,v],square},i)=>{
+      const e=required('[data-condition="'+i+'"]');
+      const [x,y]=read(e);
+      compare(u,x);compare(v,y);compare(Math.sqrt(square),val(e,"r")/s);
+    });
+    const axis=required("[data-line]");
+    difference(read(axis,"x1","y1"));difference(read(axis,"x2","y2"));
+    const candidates=all("[data-candidate]");
+    const offsets=candidates.map(e=>difference(read(e)));
+    if(offsets.length===2)compare(offsets[0],offsets[1]);
+    const names=all("[data-tex]").map(e=>e.dataset.tex);
+    const test=offsets[0];
+    if(task.intro){
+      const relation=t===1?"F=G=0":"F=G<0";
+      check(names.includes(relation)&&test<1e-8,"mistimed equality");
+    }
+    if(t===1){
+      const hit=Math.abs(test)<1e-7;
+      const both=hit&&offsets.length===2;
+      check(names.includes("T")===(hit&&!both),"wrong single contact");
+      for(const name of ["P","Q"])check(names.includes(name)===both,"wrong pair");
+      const line=svg.querySelector("[data-common-chord]");
+      check(Boolean(line)===both,"wrong chord");
+      if(both){
+        for(const k of [1,2]){
+          const p=read(line,"x"+k,"y"+k);
+          compare(difference(p),0);
+          const q=read(candidates[k-1]);compare(q[0],p[0]);compare(q[1],p[1]);
+        }
+      }
+    }else{
+      check(!svg.querySelector("[data-common-chord]"),"premature chord");
+    }
   }
   function circles(t){
     const [primary,secondary]=all("[data-round]");
@@ -661,7 +704,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="circles")circles(t);
+      if(kind==="chord")chord(t);
+      else if(kind==="circles")circles(t);
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);

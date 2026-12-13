@@ -1,3 +1,4 @@
+import {chordReview} from "./chord-exercises";
 import {pairReview} from "./two-circle-exercises";
 import {pivotReview} from "./pivot-exercises";
 import {contactReview} from "./contact-exercises";
@@ -621,6 +622,12 @@ export const practiceAlternatesM2 = {
   "two-circle-position-ready-two-circle-position-2-v1":pairReview({a:0,b:3,r:5,s:2,distancesGiven:true}),
   "two-circle-position-practice-two-circle-position-5-v1":pairReview({a:0,b:0,r:2,s:2,scale:2}),
   // 二円の共通点を通る直線
+  "circle-common-chord-practice-circle-common-chord-2-v1":chordReview({
+    first:{at:[0,0],square:5},second:{at:[3,3],square:5},verify:true,
+  }),
+  "circle-common-chord-practice-circle-common-chord-5-v1":chordReview({
+    first:{at:[0,0],square:13},second:{at:[6,0],square:13,scale:3},
+  }),
   "circle-common-chord-ready-circle-common-chord-1-v1": {
     kind: "paper", prompt: m`二円 $x^2+y^2=9$ と $(x-3)^2+y^2=9$ の二つ目の式から一つ目の式を引き、一次方程式にしなさい。`,
     hint: m`展開して両方にある $x^2,y^2$ を消します。`,

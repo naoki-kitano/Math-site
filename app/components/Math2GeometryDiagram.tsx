@@ -1,3 +1,5 @@
+import {teal as firstCircle,amber as secondCircle} from "../lib/intersections";
+import {ChordExample} from "./ChordPicture";
 import {PairExample} from "./CirclePairPicture";
 import {PivotExample} from "./PivotPicture";
 import {ContactExample} from "./ContactPicture";
@@ -10,7 +12,6 @@ import {DirectionExample} from "./DirectionPicture";
 import {DivisionExample,ProjectionExample} from './SectionPicture';
 import type {ReactNode} from 'react';
 import {Formula} from './MathText';
-import CoordinateDiagram from './CoordinateDiagram';
 const m=String.raw,teal='#176c82',ochre='#936114';
 type Props={kind:string;stage:number;reduce:boolean};
 function Label({x,y,tex,width=92,color='#263c53'}:{x:number;y:number;tex:string;width?:number;color?:string}){
@@ -75,7 +76,7 @@ function Perpendicular({stage,reduce}:Omit<Props,'kind'>){
 }
 function ChordTerms({stage,reduce}:Omit<Props,'kind'>){
  return <div className={`m2-chord-terms ${stage?'m2-cancel':''} ${reduce?'m2-reduce':''}`} role="group" aria-label="上の円の式から下の円の式を引き、xの二乗、yの二乗、定数を打ち消す">
-  {[['x^2','-2x','+y^2','-4','=0'],['x^2','+2x','+y^2','-4','=0']].map((row,i)=><div key={i} className="m2-chord-row"><span className="m2-chord-sign">{i===1&&stage?<Formula tex="-"/>:null}</span>{row.map((tex,j)=><span key={j} className={j===0||j===2||j===3?'m2-common-term':''}><Formula tex={tex}/></span>)}</div>)}
+  {[['x^2','-2x','+y^2','-4','=0'],['x^2','+2x','+y^2','-4','=0']].map((row,i)=><div key={i} className="m2-chord-row"><span className="m2-chord-sign">{i===1&&stage?<Formula tex="-"/>:null}</span>{row.map((tex,j)=><span key={j} style={{color:i?secondCircle:firstCircle}} className={j===0||j===2||j===3?'m2-common-term':''}><Formula tex={tex}/></span>)}</div>)}
   {stage>0&&<div className="m2-chord-remainder"><Formula tex="-2x-(+2x)=-4x" display/></div>}
  </div>;
 }
@@ -94,7 +95,7 @@ export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  if(short==='two-circles')return <PairExample stage={stage} reduce={reduce}/>;
  if(short==='crossing')return <IntersectionExample stage={stage} reduce={reduce}/>;
  if(short==='completed-circle')return <CircleLevel key={stage} stage={stage} reduce={reduce}/>;
- if(short==='chord')return <CoordinateDiagram directLabels compact title="差の式を満たす直線と二つの共通点" description="二円の共通点は(0,-2),(0,2)。直線全体が円上にあるのではない。" xRange={[-4,4]} yRange={[-3,3]} circles={[{x:-1,y:0,r:Math.sqrt(5),label:'$(x+1)^2+y^2=5$',labelOffset:[13,20]},{x:1,y:0,r:Math.sqrt(5),label:'$(x-1)^2+y^2=5$',color:ochre,labelOffset:[-13,20]}]} segments={[{from:[0,-3],to:[0,3],dashed:true},{from:[0,-2],to:[0,2],width:4}]} points={[{x:0,y:-2,label:'$P(0,-2)$',labelOffset:[20,30]},{x:0,y:2,label:'$Q(0,2)$',labelOffset:[17,-15]}]}/>;
+ if(short==="chord")return <ChordExample stage={stage} reduce={reduce}/>;
  if(short==="tangent")return <PivotExample stage={stage} reduce={reduce}/>;
  if(short==="circle-line")return <ContactExample stage={stage} reduce={reduce}/>;
  return null;

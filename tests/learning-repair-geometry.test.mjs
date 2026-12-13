@@ -1190,3 +1190,59 @@ test("two radii agree on their common points and only a shared center with equal
     for(const p of pts??[]){close(dist(p,[0,0]),r);close(dist(p,[d,0]),s);}
   }
 });
+
+test("the difference line is necessary, and only zero residuals on that line give common points",async()=>{
+  const {commonDrawing,commonLine,chordEquation,residual,equalCircles}=await loadContent("../lib/common-chord");
+  const {reviewCandidatesFor}=await loadContent("../lib/progress");
+  const examples=lessons.find(l=>l.slug==="circle-common-chord").examples;
+  const get=q=>q.steps.find(s=>s.drawing?.kind==="chord")?.drawing.task;
+  const items=questionBank.filter(get),counts=new Set(),coordinates=new Set();
+  assert.equal(items.length,14);
+  assert.deepEqual(examples.map(e=>e.steps.findIndex(s=>s.drawing)+1),[5,4]);
+  assert.equal(commonDrawing(equalCircles).sample(0).offset,-4);
+  assert.throws(()=>commonLine({first:equalCircles.first,second:equalCircles.first}));
+  const decision=question=>{
+    const {first:a,second:b}=get(question);
+    if(question.prompt.includes("ありますか"))return "existence";
+    if(a.scale||b.scale)return "scale";
+    if(a.square!==b.square)return "constant";
+    return chordEquation(get(question)).variable==="x+y"?"diagonal":"parallel";
+  };
+  for(const q of items){
+    if(q.pairedReviewOf)continue;
+    const peers=reviewCandidatesFor(q.id);
+    assert.ok(peers.length,q.id);
+    for(const other of peers)assert.equal(decision(other),decision(q),q.id);
+  }
+  for(const task of [equalCircles,...[...examples,...items].map(get)]){
+    const {first,second}=task;
+    const {points,dots,frame,circles,sample}=commonDrawing(task);
+    const {line:{a,b,c}}=commonLine(task);
+    const count=points.length;
+    counts.add(count);
+    const d2=dist(first.at,second.at)**2;
+    const prod=4*first.square*second.square;
+    const delta=prod-(d2-first.square-second.square)**2;
+    assert.equal(count,Math.abs(delta)<1e-8?1:1+Math.sign(delta));
+    const key=JSON.stringify(points.map(p=>p.map(Math.round)).sort());
+    assert.ok(!coordinates.has(key),key);
+    coordinates.add(key);
+    for(const dot of dots)for(const {center,radius} of circles)close(dist(dot,center),radius);
+    for(let i=0;i<=100;i++){
+      const {low,high,offset}=sample(i/100);
+      if(i<100)assert.equal(Math.sign(offset),count===2?-1:1);
+      else if(count)close(offset,0);
+      else assert.ok(offset>0);
+      for(const p of [low,high]){
+        close(a*p[0]+b*p[1]+c,0);
+        for(const condition of [first,second]){
+          close(residual(condition,p),offset);
+          const [x,y]=p,[u,v]=condition.at,k=condition.scale??1;
+          close(k*((x-u)**2+(y-v)**2)-k*condition.square,k*offset);
+        }
+        if(count&&i===100)assert.ok(dots.some(q=>dist(q,frame.project(p))<1e-9));
+      }
+    }
+  }
+  assert.deepEqual([...counts].sort(),[0,1,2]);
+});

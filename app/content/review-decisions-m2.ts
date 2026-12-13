@@ -472,13 +472,18 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   {
     "二つの式の差をとる": ["circle-common-chord-ready-circle-common-chord-1-v1"],
     "共通点で差が0になる理由を示す": ["circle-common-chord-ready-circle-common-chord-2-v1"],
-    "共通弦を自力で求める": [
+    "等しい半径から二つの共通点を求める": [
       "circle-common-chord-guided-circle-common-chord-1-v1", "circle-common-chord-guided-circle-common-chord-2-v1",
-      "circle-common-chord-practice-circle-common-chord-1-v1", "circle-common-chord-practice-circle-common-chord-2-v1",
-      "circle-common-chord-practice-circle-common-chord-3-v1", "circle-common-chord-practice-circle-common-chord-4-v1",
-      "circle-common-chord-practice-circle-common-chord-5-v1", "circle-common-chord-practice-circle-common-chord-6-v1",
-      "circle-common-chord-review-circle-common-chord-1-v1", "circle-common-chord-review-circle-common-chord-2-v1",
+      "circle-common-chord-practice-circle-common-chord-1-v1", "circle-common-chord-review-circle-common-chord-1-v1",
     ],
+    "共通弦が存在するか確かめる": ["circle-common-chord-practice-circle-common-chord-2-v1"],
+    "斜めの直線に絞って代入する": [
+      "circle-common-chord-practice-circle-common-chord-3-v1","circle-common-chord-practice-circle-common-chord-6-v1",
+    ],
+    "半径が違うときの定数項も引く": [
+      "circle-common-chord-practice-circle-common-chord-4-v1","circle-common-chord-review-circle-common-chord-2-v1",
+    ],
+    "二乗の係数をそろえて共通弦を求める": ["circle-common-chord-practice-circle-common-chord-5-v1"],
   },
   // 軌跡 / distance-ratio-locus
   {

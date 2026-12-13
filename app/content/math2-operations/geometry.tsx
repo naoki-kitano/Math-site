@@ -100,23 +100,6 @@ function circleLine(p: Plot, t: number) {
     </>
   );
 }
-function chord(p: Plot, t: number) {
-  const r=2, d=along([3,2,1.2],t);
-  const x = d/2,
-    y = Math.sqrt(Math.max(0, r * r - x * x));
-  return (
-    <>
-      {p.circle([0, 0], r)}
-      {p.circle([d, 0], r, gold)}
-      {p.line([0, 0], [d, 0], grey, 1.5, true)}
-      {p.dot([0, 0], teal, 3)}
-      {p.dot([d, 0], gold, 3)}
-      {p.line([x, -2.3], [x, 2.3], navy, 1.7)}
-      {p.dot([x, y], navy, 3)}
-      {y > 0 && p.dot([x, -y], navy, 3)}
-    </>
-  );
-}
 const halfPlaneWindow = [-2.45, 2.7, -2.45, 2.7] as const;
 function halfPlane(p: Plot, t: number) {
   const x = 1,
@@ -189,16 +172,7 @@ export const geometryOperations: OperationMap = {
   "circle-line-position": "existing",
   "circle-tangents": "existing",
   "two-circle-position": "existing",
-  "circle-common-chord": scene(
-    "共有点を結ぶ直線を追う",
-    [
-      "半径が等しい二円が二点で交わっています。どちらの共有点も、二つの中心から等距離です。",
-      "一方の中心を近づけます。共有点を結ぶ線は、中心を結ぶ線分の中点を通ります。",
-      "この例では二つの円の式を引くと、二中心の垂直二等分線の式が残ります。",
-    ],
-    [-2.45, 5.4, -2.65, 2.65],
-    chord,
-  ),
+  "circle-common-chord": "existing",
   "locus-equations": "existing",
   "inequality-regions": scene(
     "境界線を越えると不等号が変わる",

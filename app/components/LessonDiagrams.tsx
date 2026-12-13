@@ -56,14 +56,6 @@ const figures:Record<string,Diagram[]>={
   {title:"右辺は半径の二乗",description:"$(x+1)^2+y^2=4$ なので、半径は $2$ です。",xRange:[-4,2],yRange:[-3,3],
    circles:[{x:-1,y:0,r:2,label:"中心 $(-1,0)$、半径 $2$"}],points:[{x:-1,y:0,label:"中心 $(-1,0)$"}]}
  ],
- "circle-common-chord":[
-  {title:"共通点を結ぶ直線",description:"太い部分は共通弦。その延長も直線ですが、円上にはありません。",xRange:[-4,4],yRange:[-3,3],
-   circles:[{x:-1,y:0,r:Math.sqrt(5),label:"$(x+1)^2+y^2=5$",labelOffset:[13,20]},{x:1,y:0,r:Math.sqrt(5),label:"$(x-1)^2+y^2=5$",color:blue,labelOffset:[-13,20]}],
-   segments:[{from:[0,-3],to:[0,3],dashed:true,label:"直線 $x=0$"},{from:[0,-2],to:[0,2],width:4}],points:[{x:0,y:-2,label:"$(0,-2)$",labelOffset:[20,30]},{x:0,y:2,label:"$(0,2)$",labelOffset:[17,-15]}]},
-  {title:"二次の項を消して読む",description:"両方の円の式を満たす点は、差の式 $x=1$ も満たします。",xRange:[-2,4],yRange:[-1,3],
-   circles:[{x:0,y:1,r:Math.sqrt(2),label:"$x^2+(y-1)^2=2$"},{x:2,y:1,r:Math.sqrt(2),label:"$(x-2)^2+(y-1)^2=2$",color:blue}],
-   segments:[{from:[1,-1],to:[1,3],dashed:true,label:"直線 $x=1$"},{from:[1,0],to:[1,2],width:4}],points:[{x:1,y:0,label:"$(1,0)$"},{x:1,y:2,label:"$(1,2)$"}]}
- ],
  "locus-equations":[
   {title:"等距離の点はどこに並ぶ？",description:"直線上のどの高さの点でも、左右の定点までの距離が等しくなります。",xRange:[-5,1],yRange:[-3,3],
    segments:[{from:[-2,-3],to:[-2,3],width:3,label:"軌跡 $x=-2$"},{from:[-4,0],to:[-2,2],dashed:true},{from:[0,0],to:[-2,2],dashed:true}],

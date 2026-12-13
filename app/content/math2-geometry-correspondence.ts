@@ -1,3 +1,4 @@
+import {teal,amber} from "../lib/intersections";
 import type {FormulaLesson} from './formula-correspondence';
 const m=String.raw;
 const diagram=(kind:string,stage:number,animated=false)=>({kind:`m2-geometry-${kind}`,stage,animated});
@@ -69,11 +70,13 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'circle-common-chord':{
-  title:'共通の項を引き、直線を残す',goal:'二円の共通点が満たす一次の式を作ります。',check:'二円の二次の係数をそろえて引きます。差の式だけでは、円上にあるとは限りません。',
+  title:'差だけで共通点は決まるか',goal:'差の式で残る点を、円の条件で絞り込みます。',check:'',
   steps:[
-   {label:'同じ項をそろえる',text:m`二円 $(x-1)^2+y^2=5$ と $(x+1)^2+y^2=5$ を展開します。同じ点は両式を満たすので、両式の差も $0$ です。`,formulas:[],diagram:diagram('chord-terms',0)},
-   {label:'差を取る',text:m`上の式から下の式を引きます。$x^2$、$y^2$、定数が打ち消し合い、一次の項だけが残ります。`,formulas:[m`-4x=0`,m`x=0`],diagram:diagram('chord-terms',1,true)},
-   {label:'円の条件も満たす点',text:m`$x=0$ を円の式に戻すと $y=\pm2$。共通点はこの二点です。`,formulas:[m`1+y^2=5`,m`(0,-2),\quad(0,2)`],diagram:diagram('chord',0)}
+   {label:'二つの式',text:m`二円 $(x-1)^2+y^2=5$ と $(x+1)^2+y^2=5$ を展開し、右辺を $0$ にそろえます。`,formulas:[],diagram:diagram('chord-terms',0),question:m`上の左辺を $\color{${teal}}{F}$、下の左辺を $\color{${amber}}{G}$ とします。共通点では $F$ も $G$ も $0$ です。`},
+   {label:'引き算',text:m`上の式から下の式を引きます。同じ係数の $x^2$ と $y^2$、この例では定数も消えます。`,formulas:[m`-4x=0\ \Rightarrow\ x=0`],diagram:diagram('chord-terms',1,true)},
+   {label:'差は0なのに',text:m`$x=0$ は $y$ 軸です。原点 $O$ はこの直線上ですが、二つの円の内側にあります。`,formulas:[],diagram:diagram('chord',0),question:m`$F-G=0$ は、両方が $0$ という意味ではありません。`},
+   {label:'円に戻す',text:m`$x=0$ を円の式に戻すと $1+y^2=5$。$y=\pm2$ で初めて、両方の式を満たします。`,formulas:[],diagram:diagram('chord',1,true),question:m`共通点は $P(0,-2), Q(0,2)$。二点を結ぶ線分 $PQ$ が共通弦です。`},
+   {label:'ほかの円でも',text:'中心が異なる二円では、二乗の係数をそろえて引くと一次方程式が残ります。',formulas:[],question:'得られた直線と一方の円を連立し、共有点が二つあるか確かめます。'}
   ]
  },
  'circle-tangents':{

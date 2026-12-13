@@ -50,7 +50,11 @@ async function open(id) {
   });
   await page.evaluate(()=>document.fonts.ready);
   const action=await next.boundingBox();
-  for(let i=0;i<5&&!(await figure.count());i++)await next.click();
+  const steps=exerciseById[id].steps;
+  const drawingIndex=steps.findIndex(s=>s.drawing);
+  const limit=drawingIndex<0?steps.length+1:drawingIndex+1;
+  for(let i=0;i<limit&&!(await figure.count());i++)await next.click();
+  assert.equal(await figure.count(),1,id+" missing diagram at step "+limit);
   await svg.waitFor();
   const work=exerciseById[id].steps.find(s=>s.drawing?.workingTex!==undefined);
   if(work){
