@@ -529,7 +529,7 @@ export const functionLimitOperations: OperationMap = {
     frames: [
       m`直線 $y=2x-1$ は、点 $(0,-1)$ と $(1,1)$ を結びます。`,
       m`直線は $x=\frac12$ で $x$ 軸と交わります。両端を固定して曲げると、交点の数は変わるでしょうか。`,
-      m`$y=-\cos(3\pi x)$ では交点が三つ。定理が保証するのは「少なくとも一つ」です。`,
+      m`$y=-\cos(3\pi x)$ は $0<x<1$ で $x$ 軸と三回交わります。定理が保証するのは「少なくとも一つ」です。`,
     ],
     duration: 1300,
     draw(t) {

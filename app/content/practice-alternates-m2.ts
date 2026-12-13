@@ -68,10 +68,10 @@ export const practiceAlternatesM2 = {
     answer: m`$x-5$`,
   },
   "cubic-factorization-7-v1": {
-    kind: "paper", prompt: m`$2x^3-16$ を因数分解しなさい。`,
-    hint: m`共通因数をくくり、残った定数を三乗で表します。`,
-    title: "三乗の差に直す", reason: m`$2$ でくくると $2(x^3-8)$ です。$8=2^3$ なので、$2(x-2)(x^2+2x+4)$ となります。`,
-    answer: m`$2(x-2)(x^2+2x+4)$`,
+    kind: "paper", prompt: m`$16x^3-2$ を因数分解しなさい。`,
+    hint: m`共通因数をくくり、残る二つの項をそれぞれ三乗で表します。`,
+    title: "三乗の差に直す", reason: m`$2$ でくくると $2(8x^3-1)$。$8x^3=(2x)^3$、$1=1^3$ なので $2(2x-1)(4x^2+2x+1)$ です。`,
+    answer: m`$2(2x-1)(4x^2+2x+1)$`,
   },
   // 二項定理の意味
   "binomial-meaning-2-v1": {
@@ -507,10 +507,10 @@ export const practiceAlternatesM2 = {
     answer: m`もつ。`,
   },
   "chapter-two-check-14-v1": {
-    kind: "paper", prompt: m`$(1+2i)(3-i)$ を計算しなさい。`,
+    kind: "paper", prompt: m`$(2-3i)(1+i)$ を計算しなさい。`,
     hint: m`積を展開して、$i^2=-1$ に直します。`,
-    title: "二乗の項を実数に戻す", reason: m`展開すると $3-i+6i-2i^2$ です。$-2i^2=2$ を使って実部と虚部をまとめると $5+5i$ です。`,
-    answer: m`$5+5i$`,
+    title: "二乗の項を実数に戻す", reason: m`展開すると $2+2i-3i-3i^2$ です。$-3i^2=3$ を使い、実部と虚部をまとめると $5-i$ です。`,
+    answer: m`$5-i$`,
   },
   "chapter-two-check-17-v1": {
     kind: "number", prompt: m`$x^2-3x-4=0$ の二つの解の二乗の和は？`, correct: 17,
@@ -753,7 +753,7 @@ export const practiceAlternatesM2 = {
   // 三角関数の合成
   "trig-synthesis-check-guided-synthesis-v1": harmonicReview({mode:"combine",phase:-45,guided:true}),
   "trig-synthesis-check-guided-maximum-v1": harmonicReview({mode:"unrestricted",phase:-45}),
-  "trig-synthesis-check-practice-synthesis-extrema-v1": harmonicReview({mode:"extrema",phase:30,end:360}),
+  "trig-synthesis-check-practice-synthesis-extrema-v1": harmonicReview({mode:"extrema",phase:60,end:360}),
   "trig-synthesis-check-practice-synthesis-equation-zero-v1": harmonicReview({mode:"roots",phase:-45,level:0}),
   "trig-synthesis-check-review-synthesis-expression-v1": harmonicReview({mode:"combine",phase:-135}),
   // 第4章のまとめ

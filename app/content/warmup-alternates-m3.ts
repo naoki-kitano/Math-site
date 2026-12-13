@@ -310,10 +310,10 @@ export const warmupAlternatesM3 = {
     answer: m`$2h$`,
   },
   "m3-derivative-definition-ready-1-v1": {
-    kind: "paper", prompt: m`$f(x)=x^2-3x$ です。$f(x+h)$ を展開せずに書きなさい。`,
+    kind: "paper", prompt: m`$f(x)=x^2-5x$ です。$f(x+h)$ を展開せずに書きなさい。`,
     hint: m`入力が現れる位置は何か所ありますか。`,
-    title: "入力を丸ごと替える", reason: m`二乗する部分も $3$ を掛ける部分も、入力は $x+h$ です。よって $f(x+h)=(x+h)^2-3(x+h)$ です。`,
-    answer: m`$f(x+h)=(x+h)^2-3(x+h)$`,
+    title: "入力を丸ごと替える", reason: m`二乗する部分も $5$ を掛ける部分も、入力は $x+h$ です。よって $f(x+h)=(x+h)^2-5(x+h)$ です。`,
+    answer: m`$f(x+h)=(x+h)^2-5(x+h)$`,
   },
   "m3-derivative-definition-ready-2-v1": {
     kind: "paper", prompt: m`$h\ne0$ のとき、$\frac{4h-h^2}{h}$ を簡単にしなさい。`,
@@ -550,10 +550,10 @@ export const warmupAlternatesM3 = {
 
   // 定積分
   "m3-definite-meaning-ready-1-v1": {
-    kind: "paper", prompt: m`実数全体で $\int 2x\,dx=x^2+C$ と書くとき、$C$ を自由に選べる理由は何ですか。`,
+    kind: "paper", prompt: m`実数全体で $\int(2x+3)\,dx=x^2+3x+C$ と書くとき、$C$ を自由に選べる理由は何ですか。`,
     hint: m`右辺を微分したときに、$C$ がどうなるかを見ます。`,
-    title: "微分で消える量を残す", reason: m`定数の微分は $0$ です。$C$ がどの実数でも $x^2+C$ の導関数は $2x$ なので、$C$ は任意の積分定数です。`,
-    answer: m`定数の微分は $0$ なので、どの実数 $C$ でも微分すると $2x$ に戻るから。`,
+    title: "微分で消える量を残す", reason: m`定数の微分は $0$ です。$C$ がどの実数でも $x^2+3x+C$ を微分すると $2x+3$ に戻るので、$C$ は任意の積分定数です。`,
+    answer: m`定数の微分は $0$ なので、どの実数 $C$ でも微分すると $2x+3$ に戻るから。`,
   },
   "m3-definite-meaning-ready-2-v1": {
     kind: "paper", prompt: m`$F(x)=x^2$ のとき、$F(4)-F(1)$ を求めなさい。`,

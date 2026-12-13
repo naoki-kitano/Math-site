@@ -245,10 +245,10 @@ export const practiceAlternates = {
     answer: m`両方が $5$ 以下なら、和は $10$ 以下になり矛盾します。`,
   },
   "m1-proof-contradiction-root-plan-new-2-v1": {
-    kind: "paper", prompt: m`$\sqrt2=\dfrac ab$（$a,b$ は互いに素な正の整数）と仮定し、$a=2k$（$k$ は整数）と分かりました。代入して得る $b^2$ の式と、$b$ も偶数なら何と矛盾するか答えなさい。`,
+    kind: "paper", prompt: m`$\sqrt7=\dfrac ab$（$a,b$ は互いに素な正の整数）と仮定し、$a=7k$（$k$ は整数）と分かりました。代入して得る $b^2$ の式と、$b$ も $7$ の倍数なら何と矛盾するか答えなさい。`,
     hint: m`分母を払って二乗し、$a$ に代入します。`,
-    title: "共通の約数を見つける", reason: m`$2b^2=a^2=(2k)^2=4k^2$ なので $b^2=2k^2$。$b$ も偶数なら $a,b$ に共通の約数 $2$ があり、互いに素という仮定と矛盾します。`,
-    answer: m`$b^2=2k^2$。互いに素なのに $2$ が公約数になります。`,
+    title: "共通の約数を見つける", reason: m`$7b^2=a^2=(7k)^2=49k^2$ なので $b^2=7k^2$。$b$ も $7$ の倍数なら、$a,b$ に公約数 $7$ があり、互いに素という仮定と矛盾します。`,
+    answer: m`$b^2=7k^2$。公約数 $7$ があるので、互いに素という仮定に反します。`,
   },
   // 集合と命題の章末確認
   "m1-sets-logic-check-m1-condition-negation-quantifier-1-v1": {

@@ -40,7 +40,7 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
    {label:'角を置き換える',text:m`$0\le\theta<2\pi$ で $\sin(2\theta)=0$ を解きます。$u=2\theta$ とおくと、範囲の両端も $2$ 倍です。`,formulas:[m`0\le u<4\pi`],diagram:{kind:'m2-trig-double-range',stage:0}},
    {label:'二周分の全解',text:m`正弦が $0$ になるのは単位円の左右の端です。$0\le u<4\pi$ ではどちらの点も二度通ります。右端に戻る $4\pi$ は含めません。`,formulas:[m`u=0,\pi,2\pi,3\pi`]},
    {label:'元の角へ戻す',text:m`$u=2\theta$ なので、上の各角を $2$ で割ると、下の角に戻ります。`,formulas:[m`\theta=0,\dfrac\pi2,\pi,\dfrac{3\pi}2`],diagram:{kind:'m2-trig-double-range',stage:1}},
-   {label:'範囲がないとき',text:m`すべての実数で $\sin\theta=0$ を解くときは、左右の端に来る角をすべて含めます。$0$ から半回転ずつ進む角と戻る角です。`,formulas:[m`\theta=k\pi\quad(k\in\mathbb Z)`]}
+   {label:'範囲がないとき',text:m`$\tan\theta=\sqrt3$ を実数全体で解きます。原点を通る傾き $\sqrt3$ の直線は、単位円と角 $\frac\pi3$ の点とその反対側で交わります。半回転ずつ両方向にたどります。`,formulas:[m`\theta=\dfrac\pi3+k\pi\quad(k\in\mathbb Z)`]}
   ]
  },
  'trig-inequalities':{

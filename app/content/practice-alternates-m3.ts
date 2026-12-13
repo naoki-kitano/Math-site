@@ -815,16 +815,16 @@ export const practiceAlternatesM3 = {
     answer: m`$y'=\cos(3x)-3x\sin(3x)$`,
   },
   "m3-derivatives-check-guided-1-v1": {
-    kind: "paper", prompt: m`自然対数を使った関数 $f(x)=x\log x$（$x>0$）の $f'(1)$ を求めなさい。`,
-    hint: m`先に $1$ を入れると、積のどちらが変化するかを追えなくなります。`,
-    title: "積を微分してから代入する", reason: m`$f'(x)=\log x+x\cdot\dfrac1x=\log x+1$。$\log1=0$ より $f'(1)=1$ です。`,
-    answer: m`$f'(1)=1$`,
+    kind: "paper", prompt: m`$f(x)=x\log x$（$x>0$）の $f'(e^2)$ を求めなさい。$\log$ は自然対数とします。`,
+    hint: m`積を微分した後で $x=e^2$ を代入します。`,
+    title: "積を微分してから代入する", reason: m`$f'(x)=\log x+x\cdot\dfrac1x=\log x+1$。$\log(e^2)=2$ より $f'(e^2)=3$ です。`,
+    answer: m`$f'(e^2)=3$`,
   },
   "m3-derivatives-check-guided-2-v1": {
-    kind: "paper", prompt: m`$y=\cos(2x)$ の第二次導関数を求めなさい。`,
+    kind: "paper", prompt: m`$y=\cos(5x)$ の第二次導関数を求めなさい。`,
     hint: m`一度目と二度目で、内側の角の変化率がそれぞれどう掛かりますか。`,
-    title: "微分するたびに角の変化率を掛ける", reason: m`$2x$ の微分は $2$ なので $y'=-2\sin(2x)$。もう一度連鎖律を使うと $y''=-2\cdot2\cos(2x)=-4\cos(2x)$ です。`,
-    answer: m`$y''=-4\cos(2x)$`,
+    title: "微分するたびに角の変化率を掛ける", reason: m`$5x$ の微分は $5$ なので $y'=-5\sin(5x)$。もう一度連鎖律を使うと $y''=-5\cdot5\cos(5x)=-25\cos(5x)$ です。`,
+    answer: m`$y''=-25\cos(5x)$`,
   },
   // 接点と接線
   "m3-tangent-at-point-practice-6-v1": {
@@ -947,10 +947,10 @@ export const practiceAlternatesM3 = {
     answer: m`速度 $-4\,\dfrac{\mathrm{m}}{\mathrm{s}}$、加速度 $0\,\dfrac{\mathrm{m}}{\mathrm{s}^2}$。`,
   },
   "m3-velocity-acceleration-practice-6-v1": {
-    kind: "paper", prompt: m`直線上の物体の $t$ 秒後の位置は $s(t)=t^2-4t$ メートルです。$0<t<5$ で、原点を通る時刻と静止する時刻を求め、比べなさい。`,
+    kind: "paper", prompt: m`直線上の物体の $t$ 秒後の位置は $s(t)=t^2-8t$ メートルです。$0<t<9$ で、原点を通る時刻と静止する時刻を求め、比べなさい。`,
     hint: m`原点を通るときと静止するときで、$0$ になる量を区別します。`,
-    title: "位置と速度を別々に0とおく", reason: m`$s(t)=t(t-4)=0$ のうち、範囲に入るのは $t=4$ です。速度は $s'(t)=2t-4$ なので、静止は $t=2$。原点を通る時刻とは異なります。`,
-    answer: m`異なります。原点は $4$ 秒後、静止は $2$ 秒後です。`,
+    title: "原点では位置が、静止するときは速度が0", reason: m`$s(t)=t(t-8)=0$ より $t=0,8$。$0<t<9$ で原点を通るのは $8$ 秒後です。速度 $s'(t)=2t-8$ が $0$ になるのは $4$ 秒後なので、二つの時刻は異なります。`,
+    answer: m`原点は $8$ 秒後、静止は $4$ 秒後で、異なります。`,
   },
   // 条件から作る最大・最小
   "m3-optimization-model-practice-3-v1": {
@@ -1445,11 +1445,11 @@ export const practiceAlternatesM3 = {
     answer: m`$\dfrac{14}3$`,
   },
   "m3-graph-length-review-2-v1": {
-    kind: "paper", prompt: m`$y=\sqrt{1-x^2}$（$0\le x\le\dfrac12$）の曲線の長さを、弧長の公式を使って求めなさい。`,
+    kind: "paper", prompt: m`$y=\sqrt{1-x^2}$（$0\le x\le\dfrac{\sqrt2}{2}$）の曲線の長さを、弧長の公式を使って求めなさい。`,
     hint: m`$\sqrt{1+(y')^2}$ を整理し、根号を外せる三角関数の置換を考えます。`,
-    first: { title: "傾きの二乗を使って整理する", text: m`$y'=-\dfrac{x}{\sqrt{1-x^2}}$。$\sqrt{1+(y')^2}=\dfrac1{\sqrt{1-x^2}}$ なので、求める長さは $\int_0^{\frac12}\dfrac1{\sqrt{1-x^2}}\,dx$ です。` },
-    title: "円弧を角度で測る", reason: m`$x=\sin t$ と置くと $0\le t\le\dfrac\pi6$ で $\cos t>0$。$dx=\cos t\,dt$、$\sqrt{1-x^2}=\cos t$ なので、長さは $\int_0^{\frac\pi6}1\,dt=\dfrac\pi6$ です。`,
-    answer: m`$\dfrac\pi6$`,
+    first: { title: "傾きの二乗を使って整理する", text: m`$y'=-\dfrac{x}{\sqrt{1-x^2}}$。$\sqrt{1+(y')^2}=\dfrac1{\sqrt{1-x^2}}$ なので、求める長さは $\int_0^{\frac{\sqrt2}{2}}\dfrac1{\sqrt{1-x^2}}\,dx$ です。` },
+    title: "円弧を角度で測る", reason: m`$x=\sin t$ と置くと $0\le t\le\dfrac\pi4$ で $\cos t>0$。$dx=\cos t\,dt$、$\sqrt{1-x^2}=\cos t$ なので、長さは $\int_0^{\frac\pi4}1\,dt=\dfrac\pi4$ です。`,
+    answer: m`$\dfrac\pi4$`,
   },
   // 媒介変数と面積の向き
   "m3-parametric-area-practice-6-v1": {
