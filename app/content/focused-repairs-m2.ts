@@ -1,7 +1,9 @@
 import type { FocusedRepair } from "./local-repair";
+import {variationRepairs} from "./variation-chapter";
 const m = String.raw;
 
 export const focusedRepairsM2: FocusedRepair[] = [
+  ...variationRepairs,
   {
     ids: [
       "cubic-expansion-2-v1", "cubic-expansion-8-v1",

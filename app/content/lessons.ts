@@ -6,6 +6,8 @@ import chapterThreeData from "./chapter3.json";
 import chapterFourData from "./chapter4.json";
 import chapterFiveData from "./chapter5.json";
 import chapterSixData from "./chapter6.json";
+import {variationSets} from "./variation-chapter";
+import {variationExercise} from "./variation-exercises";
 import chapterSevenData from "./chapter7.json";
 import mathThreeChapterOneData from "./math3-chapter1.json";
 // A drawing belongs to the mathematical step that needs it. The topic,
@@ -151,9 +153,18 @@ exercises.push(...chapterFour.exercises);
 const chapterFive=chapterFiveData as {lessons:Lesson[];exercises:Exercise[]};
 lessons.push(...chapterFive.lessons);
 exercises.push(...chapterFive.exercises);
-const chapterSix=chapterSixData as {lessons:Lesson[];exercises:Exercise[]};
+const chapterSix=chapterSixData as {
+ lessons:Lesson[];exercises:(Exercise|{variationSet:keyof typeof variationSets})[];
+};
 lessons.push(...chapterSix.lessons);
-exercises.push(...chapterSix.exercises);
+const pendingSets=new Set(Object.keys(variationSets));
+for(const q of chapterSix.exercises){
+ if("variationSet" in q){
+  if(!pendingSets.delete(q.variationSet))throw Error("Invalid exercise set: "+q.variationSet);
+  exercises.push(...variationSets[q.variationSet].map(variationExercise));
+ }else exercises.push(q);
+}
+if(pendingSets.size)throw Error("Missing exercise sets: "+[...pendingSets].join(", "));
 const chapterSeven=chapterSevenData as {lessons:Lesson[];exercises:Exercise[]};
 lessons.push(...chapterSeven.lessons);
 exercises.push(...chapterSeven.exercises);

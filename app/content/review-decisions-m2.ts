@@ -1,5 +1,7 @@
 // Group together only questions that can check the same decision. See review-decisions.ts.
+import {variationGroups} from "./variation-chapter";
 export const reviewGroupsM2: readonly Record<string,string[]>[] = [
+  ...variationGroups,
   // 三次式を因数分解する / core
   {
     "立方の和や差を分解する": [

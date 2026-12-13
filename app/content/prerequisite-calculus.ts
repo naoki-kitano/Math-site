@@ -77,9 +77,7 @@ export const calculusPrerequisites:PrerequisitePlan[]=[
  r("derivative-function","derivative-function","input-expression square-expand","式の入力を丸ごと置き換えて差商を作る。"),
  r("polynomial-differentiation","polynomial-rules","","累乗と定数の微分をこの問題の式で確かめる。"),
  r("tangent-line","tangent-line","derivative slope","接点の座標と傾きを別々に計算する。"),
- r("derivative-sign","monotonicity","zero inequality-linear","導関数が0になる点と区間ごとの符号を調べる。"),
- r("local-extrema","local-extrema","derivative-sign","0になるだけでなく、前後で増減が変わるか調べる。"),
- r("graph-sketch","graph-sketch","derivative-sign point","増減とグラフ上の点をまとめる。"),
+ // Polynomial signs, extrema and sketches are assigned per curve below.
  r("closed-interval-extrema","closed-interval-extrema","derivative-sign substitution","停留点と定義域の端の値を比べる。"),
  r("derivative-applications","equation-root-count inequality-monotonicity inequality-proof","derivative-sign","差の増減や極値から根や符号を判断する。"),
  r("antiderivatives","recognize-antiderivative indefinite","power-derivative","微分して元に戻る関数を探す。"),
@@ -261,7 +259,9 @@ export const calculusPrerequisites:PrerequisitePlan[]=[
 
 // Per-item exceptions are necessary when a historical family combines different operations.
 // These IDs, including their chapter copies, are tested; do not replace them with prose matching.
+import {variationChecks} from "./variation-chapter";
 export const exercisePrerequisites:Record<string,string[]>={
+ ...variationChecks,
  "jr-numbers-check-jr-ratio-percent-percent-2-v1":[],
  "jr-numbers-check-jr-ratio-percent-percent-6-v1":[],
  "jr-equations-check-jr-linear-equation-linear-2-v1":[],

@@ -1,4 +1,5 @@
 import type { ReviewAlternate } from "./review-alternates";
+import {monotoneReview} from "./variation-exercises";
 const m = String.raw;
 
 export const practiceAlternatesM2 = {
@@ -1109,4 +1110,7 @@ export const practiceAlternatesM2 = {
     title: "隣り合う区間を足す", reason: m`$0$ から $4$ までの区間は $2$ で分けられます。向きが同じ二つの積分を足して $5+(-2)=3$ です。`,
     answer: m`$3$`,
   },
+  // 1点だけ傾き0と、傾きが0にならない場合を分ける。
+  "derivative-sign-practice-monotonicity-5-v1": monotoneReview([-1,-3,-3,0]),
+  "derivative-sign-practice-monotonicity-6-v1": monotoneReview([-1,0,-2,0]),
 } satisfies Record<string, ReviewAlternate>;
