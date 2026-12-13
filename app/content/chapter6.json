@@ -793,8 +793,8 @@
         {
           "id": "minimum-proof",
           "title": "最小値を全範囲の根拠にする",
-          "text": "$g(x)$ の最小値がゼロなら $g(x)\\ge0$ です。一つの点でゼロと確かめただけでは、他の点で負にならない証明にはなりません。",
-          "tex": "g(x)\\ge g(1)=0\\quad(x\\ge0)",
+          "text": "$x\\ge0$ の範囲で $g$ が $x=a$ で最小になるとします。$g(a)\\ge0$ なら範囲全体で $g(x)\\ge0$ です。等号は最小値が $0$ で、その値をとる点でだけ成り立ちます。",
+          "tex": "g(x)\\ge g(a)\\ge0\\quad(x\\ge0)",
           "check": "$g(x)$ の最小値が $1$ のとき、$g(x)\\ge0$ の等号は成り立ちますか。",
           "answer": "成立しません。常に $g(x)\\ge1>0$ だからです。"
         }
@@ -892,7 +892,7 @@
       "answer": "$1$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $2-0$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -901,19 +901,16 @@
           "tex": "f(0)=0,\\quad f(2)=2"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(2)-f(0)}{(2)-(0)}=\\frac{(2)-(0)}{2}=1"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $1$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(2)-f(0)}{2-0}=\\frac{2-0}{2}=1"
         }
       ],
       "id": "average-rate-ready-average-rate-1-v1",
       "lesson": "average-rate",
       "stage": "ready",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -922,7 +919,7 @@
       "answer": "$-1$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $1$ で割ります。"
+        "横の変化量は $1-0$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -931,19 +928,16 @@
           "tex": "f(0)=2,\\quad f(1)=1"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(1)-f(0)}{(1)-(0)}=\\frac{(1)-(2)}{1}=-1"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $-1$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(1)-f(0)}{1-0}=\\frac{1-2}{1}=-1"
         }
       ],
       "id": "average-rate-ready-average-rate-2-v1",
       "lesson": "average-rate",
       "stage": "ready",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -952,7 +946,7 @@
       "answer": "$2$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $2-0$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -961,19 +955,16 @@
           "tex": "f(0)=0,\\quad f(2)=4"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(2)-f(0)}{(2)-(0)}=\\frac{(4)-(0)}{2}=2"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $2$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(2)-f(0)}{2-0}=\\frac{4-0}{2}=2"
         }
       ],
       "id": "average-rate-guided-average-rate-1-v1",
       "lesson": "average-rate",
       "stage": "guided",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -982,7 +973,7 @@
       "answer": "$0$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $1-(-1)$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -991,19 +982,16 @@
           "tex": "f(-1)=1,\\quad f(1)=1"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(1)-f(-1)}{(1)-(-1)}=\\frac{(1)-(1)}{2}=0"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $0$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。二点の高さが同じなので、直線は水平です。",
+          "tex": "\\frac{f(1)-f(-1)}{1-(-1)}=\\frac{1-1}{2}=0"
         }
       ],
       "id": "average-rate-guided-average-rate-2-v1",
       "lesson": "average-rate",
       "stage": "guided",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -1012,7 +1000,7 @@
       "answer": "$3$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $1$ で割ります。"
+        "横の変化量は $2-1$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -1021,19 +1009,16 @@
           "tex": "f(1)=2,\\quad f(2)=5"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(2)-f(1)}{(2)-(1)}=\\frac{(5)-(2)}{1}=3"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $3$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(2)-f(1)}{2-1}=\\frac{5-2}{1}=3"
         }
       ],
       "id": "average-rate-practice-average-rate-1-v1",
       "lesson": "average-rate",
       "stage": "practice",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -1042,7 +1027,7 @@
       "answer": "$-4$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $-1-(-3)$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -1051,19 +1036,16 @@
           "tex": "f(-3)=9,\\quad f(-1)=1"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(-1)-f(-3)}{(-1)-(-3)}=\\frac{(1)-(9)}{2}=-4"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $-4$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(-1)-f(-3)}{-1-(-3)}=\\frac{1-9}{2}=-4"
         }
       ],
       "id": "average-rate-practice-average-rate-2-v1",
       "lesson": "average-rate",
       "stage": "practice",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -1072,7 +1054,7 @@
       "answer": "$-2$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $2-0$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -1081,19 +1063,16 @@
           "tex": "f(0)=0,\\quad f(2)=-4"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(2)-f(0)}{(2)-(0)}=\\frac{(-4)-(0)}{2}=-2"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $-2$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(2)-f(0)}{2-0}=\\frac{-4-0}{2}=-2"
         }
       ],
       "id": "average-rate-practice-average-rate-3-v1",
       "lesson": "average-rate",
       "stage": "practice",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -1102,7 +1081,7 @@
       "answer": "$2$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $3$ で割ります。"
+        "横の変化量は $2-(-1)$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -1111,19 +1090,16 @@
           "tex": "f(-1)=-1,\\quad f(2)=5"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(2)-f(-1)}{(2)-(-1)}=\\frac{(5)-(-1)}{3}=2"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $2$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(2)-f(-1)}{2-(-1)}=\\frac{5-(-1)}{3}=2"
         }
       ],
       "id": "average-rate-practice-average-rate-4-v1",
       "lesson": "average-rate",
       "stage": "practice",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -1132,7 +1108,7 @@
       "answer": "$0$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $2-0$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -1141,19 +1117,16 @@
           "tex": "f(0)=3,\\quad f(2)=3"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(2)-f(0)}{(2)-(0)}=\\frac{(3)-(3)}{2}=0"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $0$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。二点の高さが同じなので、直線は水平です。",
+          "tex": "\\frac{f(2)-f(0)}{2-0}=\\frac{3-3}{2}=0"
         }
       ],
       "id": "average-rate-practice-average-rate-5-v1",
       "lesson": "average-rate",
       "stage": "practice",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -1162,7 +1135,7 @@
       "answer": "$1$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $-3$ で割ります。"
+        "横の変化量は $-1-2$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -1171,19 +1144,16 @@
           "tex": "f(2)=4,\\quad f(-1)=1"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(-1)-f(2)}{(-1)-(2)}=\\frac{(1)-(4)}{-3}=1"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $1$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。左に進むので、横の変化量も負です。",
+          "tex": "\\frac{f(-1)-f(2)}{-1-2}=\\frac{1-4}{-3}=1"
         }
       ],
       "id": "average-rate-practice-average-rate-6-v1",
       "lesson": "average-rate",
       "stage": "practice",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -1192,7 +1162,7 @@
       "answer": "$-2$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $0-(-2)$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -1201,19 +1171,16 @@
           "tex": "f(-2)=6,\\quad f(0)=2"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(0)-f(-2)}{(0)-(-2)}=\\frac{(2)-(6)}{2}=-2"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $-2$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(0)-f(-2)}{0-(-2)}=\\frac{2-6}{2}=-2"
         }
       ],
       "id": "average-rate-review-average-rate-1-v1",
       "lesson": "average-rate",
       "stage": "review",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -1222,7 +1189,7 @@
       "answer": "$-4$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $3-1$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -1231,19 +1198,16 @@
           "tex": "f(1)=-1,\\quad f(3)=-9"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(3)-f(1)}{(3)-(1)}=\\frac{(-9)-(-1)}{2}=-4"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $-4$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(3)-f(1)}{3-1}=\\frac{-9-(-1)}{2}=-4"
         }
       ],
       "id": "average-rate-review-average-rate-2-v1",
       "lesson": "average-rate",
       "stage": "review",
-      "repair": "change"
+      "repair": "change",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1252,7 +1216,7 @@
       "answer": "$f'(0)=0$",
       "hints": [
         "まず $f(0+h)-f(0)$ を展開します。",
-        "差は $h^{2}$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1261,12 +1225,12 @@
           "tex": "f(0+h)-f(0)=h^{2}"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
-          "tex": "\\begin{aligned}&\\frac{f(0+h)-f(0)}{h}\\\\&=\\frac{h(h)}{h}\\\\&=h\\end{aligned}"
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
+          "tex": "\\begin{aligned}&\\frac{f(0+h)-f(0)}{h}\\\\&=\\frac{h^2}{h}\\\\&=h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(0)=\\lim_{h\\to0}(h)=0"
         }
@@ -1274,7 +1238,8 @@
       "id": "derivative-at-point-ready-derivative-at-point-1-v1",
       "lesson": "derivative-at-point",
       "stage": "ready",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1283,7 +1248,7 @@
       "answer": "$f'(1)=2$",
       "hints": [
         "まず $f(1+h)-f(1)$ を展開します。",
-        "差は $h^{2}+2h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}+2h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1292,12 +1257,12 @@
           "tex": "f(1+h)-f(1)=h^{2}+2h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(1+h)-f(1)}{h}\\\\&=\\frac{h(2+h)}{h}\\\\&=2+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(1)=\\lim_{h\\to0}(2+h)=2"
         }
@@ -1305,7 +1270,8 @@
       "id": "derivative-at-point-ready-derivative-at-point-2-v1",
       "lesson": "derivative-at-point",
       "stage": "ready",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1314,7 +1280,7 @@
       "answer": "$f'(-1)=-2$",
       "hints": [
         "まず $f(-1+h)-f(-1)$ を展開します。",
-        "差は $h^{2}-2h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}-2h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1323,12 +1289,12 @@
           "tex": "f(-1+h)-f(-1)=h^{2}-2h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(-1+h)-f(-1)}{h}\\\\&=\\frac{h(-2+h)}{h}\\\\&=-2+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(-1)=\\lim_{h\\to0}(-2+h)=-2"
         }
@@ -1336,7 +1302,8 @@
       "id": "derivative-at-point-guided-derivative-at-point-1-v1",
       "lesson": "derivative-at-point",
       "stage": "guided",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1345,7 +1312,7 @@
       "answer": "$f'(0)=1$",
       "hints": [
         "まず $f(0+h)-f(0)$ を展開します。",
-        "差は $h^{2}+h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}+h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1354,12 +1321,12 @@
           "tex": "f(0+h)-f(0)=h^{2}+h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(0+h)-f(0)}{h}\\\\&=\\frac{h(1+h)}{h}\\\\&=1+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(0)=\\lim_{h\\to0}(1+h)=1"
         }
@@ -1367,7 +1334,8 @@
       "id": "derivative-at-point-guided-derivative-at-point-2-v1",
       "lesson": "derivative-at-point",
       "stage": "guided",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1376,7 +1344,7 @@
       "answer": "$f'(3)=6$",
       "hints": [
         "まず $f(3+h)-f(3)$ を展開します。",
-        "差は $h^{2}+6h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}+6h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1385,12 +1353,12 @@
           "tex": "f(3+h)-f(3)=h^{2}+6h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(3+h)-f(3)}{h}\\\\&=\\frac{h(6+h)}{h}\\\\&=6+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(3)=\\lim_{h\\to0}(6+h)=6"
         }
@@ -1398,7 +1366,8 @@
       "id": "derivative-at-point-practice-derivative-at-point-1-v1",
       "lesson": "derivative-at-point",
       "stage": "practice",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1407,7 +1376,7 @@
       "answer": "$f'(1)=2$",
       "hints": [
         "まず $f(1+h)-f(1)$ を展開します。",
-        "差は $h^{2}+2h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}+2h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1416,12 +1385,12 @@
           "tex": "f(1+h)-f(1)=h^{2}+2h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(1+h)-f(1)}{h}\\\\&=\\frac{h(2+h)}{h}\\\\&=2+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(1)=\\lim_{h\\to0}(2+h)=2"
         }
@@ -1429,7 +1398,8 @@
       "id": "derivative-at-point-practice-derivative-at-point-2-v1",
       "lesson": "derivative-at-point",
       "stage": "practice",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1438,7 +1408,7 @@
       "answer": "$f'(1)=0$",
       "hints": [
         "まず $f(1+h)-f(1)$ を展開します。",
-        "差は $h^{2}$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1447,12 +1417,12 @@
           "tex": "f(1+h)-f(1)=h^{2}"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
-          "tex": "\\begin{aligned}&\\frac{f(1+h)-f(1)}{h}\\\\&=\\frac{h(h)}{h}\\\\&=h\\end{aligned}"
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
+          "tex": "\\begin{aligned}&\\frac{f(1+h)-f(1)}{h}\\\\&=\\frac{h^2}{h}\\\\&=h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(1)=\\lim_{h\\to0}(h)=0"
         }
@@ -1460,7 +1430,8 @@
       "id": "derivative-at-point-practice-derivative-at-point-3-v1",
       "lesson": "derivative-at-point",
       "stage": "practice",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1469,7 +1440,7 @@
       "answer": "$f'(2)=-4$",
       "hints": [
         "まず $f(2+h)-f(2)$ を展開します。",
-        "差は $-h^{2}-4h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $-h^{2}-4h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1478,12 +1449,12 @@
           "tex": "f(2+h)-f(2)=-h^{2}-4h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(2+h)-f(2)}{h}\\\\&=\\frac{h(-4-h)}{h}\\\\&=-4-h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(2)=\\lim_{h\\to0}(-4-h)=-4"
         }
@@ -1491,7 +1462,8 @@
       "id": "derivative-at-point-practice-derivative-at-point-4-v1",
       "lesson": "derivative-at-point",
       "stage": "practice",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1500,7 +1472,7 @@
       "answer": "$f'(1)=4$",
       "hints": [
         "まず $f(1+h)-f(1)$ を展開します。",
-        "差は $2h^{2}+4h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $2h^{2}+4h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1509,12 +1481,12 @@
           "tex": "f(1+h)-f(1)=2h^{2}+4h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(1+h)-f(1)}{h}\\\\&=\\frac{h(4+2h)}{h}\\\\&=4+2h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(1)=\\lim_{h\\to0}(4+2h)=4"
         }
@@ -1522,7 +1494,8 @@
       "id": "derivative-at-point-practice-derivative-at-point-5-v1",
       "lesson": "derivative-at-point",
       "stage": "practice",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1531,7 +1504,7 @@
       "answer": "$f'(-1)=-1$",
       "hints": [
         "まず $f(-1+h)-f(-1)$ を展開します。",
-        "差は $h^{2}-h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}-h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1540,12 +1513,12 @@
           "tex": "f(-1+h)-f(-1)=h^{2}-h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(-1+h)-f(-1)}{h}\\\\&=\\frac{h(-1+h)}{h}\\\\&=-1+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(-1)=\\lim_{h\\to0}(-1+h)=-1"
         }
@@ -1553,7 +1526,8 @@
       "id": "derivative-at-point-practice-derivative-at-point-6-v1",
       "lesson": "derivative-at-point",
       "stage": "practice",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1562,7 +1536,7 @@
       "answer": "$f'(-2)=-4$",
       "hints": [
         "まず $f(-2+h)-f(-2)$ を展開します。",
-        "差は $h^{2}-4h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}-4h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1571,12 +1545,12 @@
           "tex": "f(-2+h)-f(-2)=h^{2}-4h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(-2+h)-f(-2)}{h}\\\\&=\\frac{h(-4+h)}{h}\\\\&=-4+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(-2)=\\lim_{h\\to0}(-4+h)=-4"
         }
@@ -1584,7 +1558,8 @@
       "id": "derivative-at-point-review-derivative-at-point-1-v1",
       "lesson": "derivative-at-point",
       "stage": "review",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -1593,7 +1568,7 @@
       "answer": "$f'(2)=3$",
       "hints": [
         "まず $f(2+h)-f(2)$ を展開します。",
-        "差は $h^{2}+3h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}+3h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -1602,12 +1577,12 @@
           "tex": "f(2+h)-f(2)=h^{2}+3h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(2+h)-f(2)}{h}\\\\&=\\frac{h(3+h)}{h}\\\\&=3+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(2)=\\lim_{h\\to0}(3+h)=3"
         }
@@ -1615,7 +1590,8 @@
       "id": "derivative-at-point-review-derivative-at-point-2-v1",
       "lesson": "derivative-at-point",
       "stage": "review",
-      "repair": "difference"
+      "repair": "difference",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1624,7 +1600,7 @@
       "answer": "$f'(x)=2x$、$f(0)=0$、$f'(0)=0$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+h$ です。"
       ],
       "steps": [
         {
@@ -1638,7 +1614,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+h)}{h}\\\\&=2x+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+h\\right)=2x"
         },
@@ -1651,7 +1627,8 @@
       "id": "derivative-function-ready-derivative-function-1-v1",
       "lesson": "derivative-function",
       "stage": "ready",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1660,7 +1637,7 @@
       "answer": "$f'(x)=2x$、$f(1)=2$、$f'(1)=2$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+h$ です。"
       ],
       "steps": [
         {
@@ -1674,7 +1651,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+h)}{h}\\\\&=2x+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+h\\right)=2x"
         },
@@ -1687,7 +1664,8 @@
       "id": "derivative-function-ready-derivative-function-2-v1",
       "lesson": "derivative-function",
       "stage": "ready",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1696,7 +1674,7 @@
       "answer": "$f'(x)=2x+1$、$f(0)=0$、$f'(0)=1$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+1+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+1+h$ です。"
       ],
       "steps": [
         {
@@ -1710,7 +1688,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+1+h)}{h}\\\\&=2x+1+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+1+h\\right)=2x+1"
         },
@@ -1723,7 +1701,8 @@
       "id": "derivative-function-guided-derivative-function-1-v1",
       "lesson": "derivative-function",
       "stage": "guided",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1732,7 +1711,7 @@
       "answer": "$f'(x)=2x$、$f(-1)=0$、$f'(-1)=-2$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+h$ です。"
       ],
       "steps": [
         {
@@ -1746,7 +1725,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+h)}{h}\\\\&=2x+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+h\\right)=2x"
         },
@@ -1759,7 +1738,8 @@
       "id": "derivative-function-guided-derivative-function-2-v1",
       "lesson": "derivative-function",
       "stage": "guided",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1768,7 +1748,7 @@
       "answer": "$f'(x)=2x$、$f(2)=7$、$f'(2)=4$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+h$ です。"
       ],
       "steps": [
         {
@@ -1782,7 +1762,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+h)}{h}\\\\&=2x+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+h\\right)=2x"
         },
@@ -1795,7 +1775,8 @@
       "id": "derivative-function-practice-derivative-function-1-v1",
       "lesson": "derivative-function",
       "stage": "practice",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1804,7 +1785,7 @@
       "answer": "$f'(x)=4x$、$f(1)=2$、$f'(1)=4$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $4x+2h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $4x+2h$ です。"
       ],
       "steps": [
         {
@@ -1818,7 +1799,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(4x+2h)}{h}\\\\&=4x+2h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(4x+2h\\right)=4x"
         },
@@ -1831,7 +1812,8 @@
       "id": "derivative-function-practice-derivative-function-2-v1",
       "lesson": "derivative-function",
       "stage": "practice",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1840,7 +1822,7 @@
       "answer": "$f'(x)=-2x$、$f(-1)=-1$、$f'(-1)=2$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $-2x-h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $-2x-h$ です。"
       ],
       "steps": [
         {
@@ -1854,7 +1836,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(-2x-h)}{h}\\\\&=-2x-h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(-2x-h\\right)=-2x"
         },
@@ -1867,7 +1849,8 @@
       "id": "derivative-function-practice-derivative-function-3-v1",
       "lesson": "derivative-function",
       "stage": "practice",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1876,7 +1859,7 @@
       "answer": "$f'(x)=2x+2$、$f(1)=4$、$f'(1)=4$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+2+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+2+h$ です。"
       ],
       "steps": [
         {
@@ -1890,7 +1873,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+2+h)}{h}\\\\&=2x+2+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+2+h\\right)=2x+2"
         },
@@ -1903,7 +1886,8 @@
       "id": "derivative-function-practice-derivative-function-4-v1",
       "lesson": "derivative-function",
       "stage": "practice",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1912,7 +1896,7 @@
       "answer": "$f'(x)=2x-2$、$f(2)=0$、$f'(2)=2$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x-2+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x-2+h$ です。"
       ],
       "steps": [
         {
@@ -1926,7 +1910,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x-2+h)}{h}\\\\&=2x-2+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x-2+h\\right)=2x-2"
         },
@@ -1939,7 +1923,8 @@
       "id": "derivative-function-practice-derivative-function-5-v1",
       "lesson": "derivative-function",
       "stage": "practice",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1948,7 +1933,7 @@
       "answer": "$f'(x)=-2x+1$、$f(0)=1$、$f'(0)=1$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $-2x+1-h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $-2x+1-h$ です。"
       ],
       "steps": [
         {
@@ -1962,7 +1947,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(1-2x-h)}{h}\\\\&=1-2x-h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(-2x+1-h\\right)=-2x+1"
         },
@@ -1975,7 +1960,8 @@
       "id": "derivative-function-practice-derivative-function-6-v1",
       "lesson": "derivative-function",
       "stage": "practice",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -1984,7 +1970,7 @@
       "answer": "$f'(x)=2x+1$、$f(-1)=2$、$f'(-1)=-1$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+1+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+1+h$ です。"
       ],
       "steps": [
         {
@@ -1998,7 +1984,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+1+h)}{h}\\\\&=2x+1+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+1+h\\right)=2x+1"
         },
@@ -2011,7 +1997,8 @@
       "id": "derivative-function-review-derivative-function-1-v1",
       "lesson": "derivative-function",
       "stage": "review",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -2020,7 +2007,7 @@
       "answer": "$f'(x)=4x-1$、$f(2)=6$、$f'(2)=7$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $4x-1+2h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $4x-1+2h$ です。"
       ],
       "steps": [
         {
@@ -2034,7 +2021,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(4x-1+2h)}{h}\\\\&=4x-1+2h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(4x-1+2h\\right)=4x-1"
         },
@@ -2047,7 +2034,8 @@
       "id": "derivative-function-review-derivative-function-2-v1",
       "lesson": "derivative-function",
       "stage": "review",
-      "repair": "notation"
+      "repair": "notation",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2055,30 +2043,20 @@
       "prompt": "$f(x)=x^{2}$ を微分しなさい。",
       "answer": "$f'(x)=2x$。",
       "hints": [
-        "べきの微分の公式で、指数を係数へ掛けます。",
-        "符号を含む係数に指数を掛け、指数を一つ減らします。"
+        "指数の $2$ が、微分した後のどこに現れるでしょう。"
       ],
       "steps": [
         {
-          "title": "項ごとの規則を選ぶ",
-          "text": "指数を係数に掛け、指数を一つ減らします。",
-          "tex": "(cx^n)'=cnx^{n-1}\\quad(n\\ge1)"
-        },
-        {
-          "title": "各項を対応させる",
-          "text": "元の項の順に結果を並べます。",
-          "tex": "\\begin{aligned}(x^{2})'&=2x\\end{aligned}"
-        },
-        {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
-          "tex": "f'(x)=2x"
+          "title": "指数を係数にする",
+          "text": "指数を係数に掛け、指数を $1$ 減らします。",
+          "tex": "f'(x)=2x^{2-1}=2x"
         }
       ],
       "id": "polynomial-differentiation-ready-polynomial-rules-1-v1",
       "lesson": "polynomial-differentiation",
       "stage": "ready",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2086,30 +2064,19 @@
       "prompt": "$f(x)=2x+3$ を微分しなさい。",
       "answer": "$f'(x)=2$。",
       "hints": [
-        "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "直線の傾きは、どの係数から読み取れますか。"
       ],
       "steps": [
         {
-          "title": "項ごとの規則を選ぶ",
-          "text": "各項を同じ順に微分します。定数項の微分は $0$ です。",
-          "tex": "(cx^n)'=cnx^{n-1}\\quad(n\\ge1)"
-        },
-        {
-          "title": "各項を対応させる",
-          "text": "元の項の順に結果を並べます。",
-          "tex": "\\begin{aligned}(2x)'&=2\\\\(3)'&=0\\end{aligned}"
-        },
-        {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
-          "tex": "f'(x)=2"
+          "title": "傾きは一定",
+          "text": "直線 $y=2x+3$ は、$x$ が $1$ 増すと $y$ が $2$ 増します。どこでも傾きは同じなので $f'(x)=2$ です。"
         }
       ],
       "id": "polynomial-differentiation-ready-polynomial-rules-2-v1",
       "lesson": "polynomial-differentiation",
       "stage": "ready",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2132,15 +2099,16 @@
           "tex": "\\begin{aligned}(x^{3})'&=3x^{2}\\\\(1)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
+          "title": "微分した項を合わせる",
+          "text": "各項の符号を保って足し合わせます。",
           "tex": "f'(x)=3x^{2}"
         }
       ],
       "id": "polynomial-differentiation-guided-polynomial-rules-1-v1",
       "lesson": "polynomial-differentiation",
       "stage": "guided",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2149,7 +2117,7 @@
       "answer": "$f'(x)=2x-1$。",
       "hints": [
         "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "累乗の項では指数を係数に掛け、指数を $1$ 下げます。一次の項と定数項はどうなりますか。"
       ],
       "steps": [
         {
@@ -2163,15 +2131,16 @@
           "tex": "\\begin{aligned}(x^{2})'&=2x\\\\(-x)'&=-1\\\\(2)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
+          "title": "微分した項を合わせる",
+          "text": "各項の符号を保って足し合わせます。",
           "tex": "f'(x)=2x-1"
         }
       ],
       "id": "polynomial-differentiation-guided-polynomial-rules-2-v1",
       "lesson": "polynomial-differentiation",
       "stage": "guided",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2180,7 +2149,7 @@
       "answer": "$f'(x)=6x-2$。",
       "hints": [
         "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "累乗の項では指数を係数に掛け、指数を $1$ 下げます。一次の項と定数項はどうなりますか。"
       ],
       "steps": [
         {
@@ -2194,15 +2163,16 @@
           "tex": "\\begin{aligned}(3x^{2})'&=6x\\\\(-2x)'&=-2\\\\(4)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
+          "title": "微分した項を合わせる",
+          "text": "各項の符号を保って足し合わせます。",
           "tex": "f'(x)=6x-2"
         }
       ],
       "id": "polynomial-differentiation-practice-polynomial-rules-1-v1",
       "lesson": "polynomial-differentiation",
       "stage": "practice",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2211,7 +2181,7 @@
       "answer": "$f'(x)=-3x^{2}+1$。",
       "hints": [
         "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "累乗の項では指数を係数に掛け、指数を $1$ 下げます。一次の項と定数項はどうなりますか。"
       ],
       "steps": [
         {
@@ -2225,15 +2195,16 @@
           "tex": "\\begin{aligned}(-x^{3})'&=-3x^{2}\\\\(x)'&=1\\\\(1)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
+          "title": "微分した項を合わせる",
+          "text": "各項の符号を保って足し合わせます。",
           "tex": "f'(x)=-3x^{2}+1"
         }
       ],
       "id": "polynomial-differentiation-practice-polynomial-rules-2-v1",
       "lesson": "polynomial-differentiation",
       "stage": "practice",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2256,15 +2227,16 @@
           "tex": "\\begin{aligned}(x^{3})'&=3x^{2}\\\\(-2x^{2})'&=-4x\\\\(-2)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
+          "title": "微分した項を合わせる",
+          "text": "各項の符号を保って足し合わせます。",
           "tex": "f'(x)=3x^{2}-4x"
         }
       ],
       "id": "polynomial-differentiation-practice-polynomial-rules-3-v1",
       "lesson": "polynomial-differentiation",
       "stage": "practice",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2287,15 +2259,16 @@
           "tex": "\\begin{aligned}(x^{4})'&=4x^{3}\\\\(-x)'&=-1\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
+          "title": "微分した項を合わせる",
+          "text": "各項の符号を保って足し合わせます。",
           "tex": "f'(x)=4x^{3}-1"
         }
       ],
       "id": "polynomial-differentiation-practice-polynomial-rules-4-v1",
       "lesson": "polynomial-differentiation",
       "stage": "practice",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2304,7 +2277,7 @@
       "answer": "$f'(x)=2x+2$。",
       "hints": [
         "まず括弧を展開して、各項にべきの微分の公式を使います。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "累乗の項では指数を係数に掛け、指数を $1$ 下げます。一次の項と定数項はどうなりますか。"
       ],
       "steps": [
         {
@@ -2319,13 +2292,15 @@
         },
         {
           "title": "符号と項を確かめる",
-          "text": "微分した項を足し合わせます。"
+          "text": "微分した項を足し合わせます。",
+          "tex": "f'(x)=2x+2"
         }
       ],
       "id": "polynomial-differentiation-practice-polynomial-rules-5-v1",
       "lesson": "polynomial-differentiation",
       "stage": "practice",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2348,7 +2323,7 @@
           "tex": "\\begin{aligned}(x^{3})'&=3x^{2}\\\\(-x^{2})'&=-2x\\\\(2x)'&=2\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
+          "title": "導関数に代入する",
           "text": "導関数へ指定された値を代入します。",
           "tex": "\\begin{aligned}f'(x)&=3x^{2}-2x+2\\\\f'(-1)&=7\\end{aligned}"
         }
@@ -2356,7 +2331,8 @@
       "id": "polynomial-differentiation-practice-polynomial-rules-6-v1",
       "lesson": "polynomial-differentiation",
       "stage": "practice",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2365,7 +2341,7 @@
       "answer": "$f'(x)=6x^{2}-1$。",
       "hints": [
         "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "累乗の項では指数を係数に掛け、指数を $1$ 下げます。一次の項と定数項はどうなりますか。"
       ],
       "steps": [
         {
@@ -2379,15 +2355,16 @@
           "tex": "\\begin{aligned}(2x^{3})'&=6x^{2}\\\\(-x)'&=-1\\\\(3)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
+          "title": "微分した項を合わせる",
+          "text": "各項の符号を保って足し合わせます。",
           "tex": "f'(x)=6x^{2}-1"
         }
       ],
       "id": "polynomial-differentiation-review-polynomial-rules-1-v1",
       "lesson": "polynomial-differentiation",
       "stage": "review",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -2396,7 +2373,7 @@
       "answer": "$f'(x)=2x-2$、$f'(2)=2$。",
       "hints": [
         "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "累乗の項では指数を係数に掛け、指数を $1$ 下げます。一次の項と定数項はどうなりますか。"
       ],
       "steps": [
         {
@@ -2410,7 +2387,7 @@
           "tex": "\\begin{aligned}(x^{2})'&=2x\\\\(-2x)'&=-2\\\\(1)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
+          "title": "導関数に代入する",
           "text": "導関数へ指定された値を代入します。",
           "tex": "\\begin{aligned}f'(x)&=2x-2\\\\f'(2)&=2\\end{aligned}"
         }
@@ -2418,7 +2395,8 @@
       "id": "polynomial-differentiation-review-polynomial-rules-2-v1",
       "lesson": "polynomial-differentiation",
       "stage": "review",
-      "repair": "power-rule"
+      "repair": "power-rule",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2427,7 +2405,7 @@
       "answer": "$y=0$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(0,0)$ を通り、傾き $0$ の直線を作ります。"
+        "接点の横座標は $0$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2441,15 +2419,16 @@
           "tex": "f'(x)=2x,\\quad f'(0)=0"
         },
         {
-          "title": "点と傾きを結ぶ",
-          "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(0)=0(x-(0))\\quad\\Longleftrightarrow\\quad y=0"
+          "title": "水平な接線",
+          "text": "傾きが $0$ なので、横に進んでも高さは変わりません。接点の高さがそのまま直線の式になります。",
+          "tex": "y=0"
         }
       ],
       "id": "tangent-line-ready-tangent-line-1-v1",
       "lesson": "tangent-line",
       "stage": "ready",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2458,7 +2437,7 @@
       "answer": "$y=2x-1$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(1,1)$ を通り、傾き $2$ の直線を作ります。"
+        "接点の横座標は $1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2474,13 +2453,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(1)=2(x-(1))\\quad\\Longleftrightarrow\\quad y=2x-1"
+          "tex": "y-1=2(x-1)\\quad\\Longleftrightarrow\\quad y=2x-1"
         }
       ],
       "id": "tangent-line-ready-tangent-line-2-v1",
       "lesson": "tangent-line",
       "stage": "ready",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2489,7 +2469,7 @@
       "answer": "$y=-2x$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(-1,2)$ を通り、傾き $-2$ の直線を作ります。"
+        "接点の横座標は $-1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2505,13 +2485,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(2)=-2(x-(-1))\\quad\\Longleftrightarrow\\quad y=-2x"
+          "tex": "y-2=-2(x+1)\\quad\\Longleftrightarrow\\quad y=-2x"
         }
       ],
       "id": "tangent-line-guided-tangent-line-1-v1",
       "lesson": "tangent-line",
       "stage": "guided",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2520,7 +2501,7 @@
       "answer": "$y=-2x+1$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(1,-1)$ を通り、傾き $-2$ の直線を作ります。"
+        "接点の横座標は $1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2536,13 +2517,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(-1)=-2(x-(1))\\quad\\Longleftrightarrow\\quad y=-2x+1"
+          "tex": "y+1=-2(x-1)\\quad\\Longleftrightarrow\\quad y=-2x+1"
         }
       ],
       "id": "tangent-line-guided-tangent-line-2-v1",
       "lesson": "tangent-line",
       "stage": "guided",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2551,7 +2533,7 @@
       "answer": "$y=4x-4$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(2,4)$ を通り、傾き $4$ の直線を作ります。"
+        "接点の横座標は $2$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2567,13 +2549,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(4)=4(x-(2))\\quad\\Longleftrightarrow\\quad y=4x-4"
+          "tex": "y-4=4(x-2)\\quad\\Longleftrightarrow\\quad y=4x-4"
         }
       ],
       "id": "tangent-line-practice-tangent-line-1-v1",
       "lesson": "tangent-line",
       "stage": "practice",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2582,7 +2565,7 @@
       "answer": "$y=-4x-2$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(-2,6)$ を通り、傾き $-4$ の直線を作ります。"
+        "接点の横座標は $-2$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2598,13 +2581,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(6)=-4(x-(-2))\\quad\\Longleftrightarrow\\quad y=-4x-2"
+          "tex": "y-6=-4(x+2)\\quad\\Longleftrightarrow\\quad y=-4x-2"
         }
       ],
       "id": "tangent-line-practice-tangent-line-2-v1",
       "lesson": "tangent-line",
       "stage": "practice",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2613,7 +2597,7 @@
       "answer": "$y=-2x+1$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(0,1)$ を通り、傾き $-2$ の直線を作ります。"
+        "接点の横座標は $0$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2629,13 +2613,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(1)=-2(x-(0))\\quad\\Longleftrightarrow\\quad y=-2x+1"
+          "tex": "y-1=-2x\\quad\\Longleftrightarrow\\quad y=-2x+1"
         }
       ],
       "id": "tangent-line-practice-tangent-line-3-v1",
       "lesson": "tangent-line",
       "stage": "practice",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2644,7 +2629,7 @@
       "answer": "$y=3x-2$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(1,1)$ を通り、傾き $3$ の直線を作ります。"
+        "接点の横座標は $1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2660,13 +2645,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(1)=3(x-(1))\\quad\\Longleftrightarrow\\quad y=3x-2"
+          "tex": "y-1=3(x-1)\\quad\\Longleftrightarrow\\quad y=3x-2"
         }
       ],
       "id": "tangent-line-practice-tangent-line-4-v1",
       "lesson": "tangent-line",
       "stage": "practice",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2675,7 +2661,7 @@
       "answer": "$y=2$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(0,2)$ を通り、傾き $0$ の直線を作ります。"
+        "接点の横座標は $0$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2689,15 +2675,16 @@
           "tex": "f'(x)=-2x,\\quad f'(0)=0"
         },
         {
-          "title": "点と傾きを結ぶ",
-          "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(2)=0(x-(0))\\quad\\Longleftrightarrow\\quad y=2"
+          "title": "水平な接線",
+          "text": "傾きが $0$ なので、横に進んでも高さは変わりません。接点の高さがそのまま直線の式になります。",
+          "tex": "y=2"
         }
       ],
       "id": "tangent-line-practice-tangent-line-5-v1",
       "lesson": "tangent-line",
       "stage": "practice",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2706,7 +2693,7 @@
       "answer": "$y=-x-1$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(-1,0)$ を通り、傾き $-1$ の直線を作ります。"
+        "接点の横座標は $-1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2722,13 +2709,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(0)=-1(x-(-1))\\quad\\Longleftrightarrow\\quad y=-x-1"
+          "tex": "y=-(x+1)\\quad\\Longleftrightarrow\\quad y=-x-1"
         }
       ],
       "id": "tangent-line-practice-tangent-line-6-v1",
       "lesson": "tangent-line",
       "stage": "practice",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2737,7 +2725,7 @@
       "answer": "$y=-2x-2$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(-1,0)$ を通り、傾き $-2$ の直線を作ります。"
+        "接点の横座標は $-1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2753,13 +2741,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(0)=-2(x-(-1))\\quad\\Longleftrightarrow\\quad y=-2x-2"
+          "tex": "y=-2(x+1)\\quad\\Longleftrightarrow\\quad y=-2x-2"
         }
       ],
       "id": "tangent-line-review-tangent-line-1-v1",
       "lesson": "tangent-line",
       "stage": "review",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -2768,7 +2757,7 @@
       "answer": "$y=3x+3$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(-1,0)$ を通り、傾き $3$ の直線を作ります。"
+        "接点の横座標は $-1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -2784,13 +2773,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(0)=3(x-(-1))\\quad\\Longleftrightarrow\\quad y=3x+3"
+          "tex": "y=3(x+1)\\quad\\Longleftrightarrow\\quad y=3x+3"
         }
       ],
       "id": "tangent-line-review-tangent-line-2-v1",
       "lesson": "tangent-line",
       "stage": "review",
-      "repair": "point-slope"
+      "repair": "point-slope",
+      "answerInSteps": true
     },
     {
       "family": "monotonicity",
@@ -3859,8 +3849,8 @@
       "prompt": "$f(x)=x^{3}-3x$ の閉区間 $1\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $2$（$x=2$）、最小値 $-2$（$x=1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -3882,7 +3872,8 @@
       "id": "closed-interval-extrema-ready-closed-interval-extrema-1-v1",
       "lesson": "closed-interval-extrema",
       "stage": "ready",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -3890,8 +3881,8 @@
       "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-2\\le x\\le-1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $2$（$x=-1$）、最小値 $-2$（$x=-2$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -3913,7 +3904,8 @@
       "id": "closed-interval-extrema-ready-closed-interval-extrema-2-v1",
       "lesson": "closed-interval-extrema",
       "stage": "ready",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -3921,8 +3913,8 @@
       "prompt": "$f(x)=x^{3}-3x$ の閉区間 $0\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $0$（$x=0$）、最小値 $-2$（$x=1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -3944,7 +3936,8 @@
       "id": "closed-interval-extrema-guided-closed-interval-extrema-1-v1",
       "lesson": "closed-interval-extrema",
       "stage": "guided",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -3952,8 +3945,8 @@
       "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-1\\le x\\le0$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $2$（$x=-1$）、最小値 $0$（$x=0$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -3975,7 +3968,8 @@
       "id": "closed-interval-extrema-guided-closed-interval-extrema-2-v1",
       "lesson": "closed-interval-extrema",
       "stage": "guided",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -3983,8 +3977,8 @@
       "prompt": "$f(x)=x^{3}-3x+1$ の閉区間 $0\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $3$（$x=2$）、最小値 $-1$（$x=1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4006,7 +4000,8 @@
       "id": "closed-interval-extrema-practice-closed-interval-extrema-1-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -4014,8 +4009,8 @@
       "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-2\\le x\\le0$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $2$（$x=-1$）、最小値 $-2$（$x=-2$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4037,7 +4032,8 @@
       "id": "closed-interval-extrema-practice-closed-interval-extrema-2-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -4045,8 +4041,8 @@
       "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-1\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $2$（$x=-1,2$）、最小値 $-2$（$x=1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4068,7 +4064,8 @@
       "id": "closed-interval-extrema-practice-closed-interval-extrema-3-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -4076,8 +4073,8 @@
       "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-2\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $2$（$x=-1$）、最小値 $-2$（$x=-2,1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4099,7 +4096,8 @@
       "id": "closed-interval-extrema-practice-closed-interval-extrema-4-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -4107,8 +4105,8 @@
       "prompt": "$f(x)=-x^{3}+3x$ の閉区間 $-2\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $2$（$x=-2,1$）、最小値 $-2$（$x=-1,2$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4130,7 +4128,8 @@
       "id": "closed-interval-extrema-practice-closed-interval-extrema-5-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -4138,8 +4137,8 @@
       "prompt": "$f(x)=x^{3}-3x+1$ の閉区間 $-1\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $3$（$x=-1$）、最小値 $-1$（$x=1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4161,7 +4160,8 @@
       "id": "closed-interval-extrema-practice-closed-interval-extrema-6-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -4169,8 +4169,8 @@
       "prompt": "$f(x)=-x^{3}+3x+1$ の閉区間 $0\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $3$（$x=1$）、最小値 $-1$（$x=2$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4192,7 +4192,8 @@
       "id": "closed-interval-extrema-review-closed-interval-extrema-1-v1",
       "lesson": "closed-interval-extrema",
       "stage": "review",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -4200,8 +4201,8 @@
       "prompt": "$f(x)=x^{3}-3x+1$ の閉区間 $-2\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $3$（$x=-1,2$）、最小値 $-1$（$x=-2,1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4223,7 +4224,8 @@
       "id": "closed-interval-extrema-review-closed-interval-extrema-2-v1",
       "lesson": "closed-interval-extrema",
       "stage": "review",
-      "repair": "candidates"
+      "repair": "candidates",
+      "answerInSteps": true
     },
     {
       "family": "equation-root-count",
@@ -4232,7 +4234,7 @@
       "answer": "$3$ 個。",
       "hints": [
         "左辺を関数とし、横軸との交点を数えます。",
-        "極大値 $2$ と極小値 $-2$ をゼロと比較します。"
+        "極大値・極小値のそれぞれが $0$ より大きいか、小さいか、ちょうど $0$ かで、交点はどう変わりますか。"
       ],
       "steps": [
         {
@@ -4253,7 +4255,8 @@
       "id": "derivative-applications-ready-equation-root-count-1-v1",
       "lesson": "derivative-applications",
       "stage": "ready",
-      "repair": "crossings"
+      "repair": "crossings",
+      "answerInSteps": true
     },
     {
       "family": "inequality-monotonicity",
@@ -4262,7 +4265,7 @@
       "answer": "$x\\ge0$",
       "hints": [
         "左辺を関数とし、常に増加するか調べます。",
-        "$f(0)=0$ が境目になります。"
+        "左辺が右辺と同じ値になる $x$ を探します。等号を含む条件ですか。"
       ],
       "steps": [
         {
@@ -4277,14 +4280,15 @@
         },
         {
           "title": "すべての解を書く",
-          "text": "全実数で狭義に増加するので、境目の右側で、そしてその側だけで条件を満たします。等号があるので境目を含めます。",
+          "text": "左辺はすべての実数で増加するので、境目より右では右辺より大きく、左では小さくなります。等号があるので境目を含めます。",
           "tex": "x\\ge0"
         }
       ],
       "id": "derivative-applications-ready-inequality-monotonicity-1-v1",
       "lesson": "derivative-applications",
       "stage": "ready",
-      "repair": "inequality-order"
+      "repair": "inequality-order",
+      "answerInSteps": true
     },
     {
       "family": "equation-root-count",
@@ -4293,7 +4297,7 @@
       "answer": "$2$ 個。重解があっても同じ実数は一個と数えます。",
       "hints": [
         "左辺を関数とし、横軸との交点を数えます。",
-        "極大値 $4$ と極小値 $0$ をゼロと比較します。"
+        "極大値・極小値のそれぞれが $0$ より大きいか、小さいか、ちょうど $0$ かで、交点はどう変わりますか。"
       ],
       "steps": [
         {
@@ -4314,7 +4318,8 @@
       "id": "derivative-applications-guided-equation-root-count-1-v1",
       "lesson": "derivative-applications",
       "stage": "guided",
-      "repair": "crossings"
+      "repair": "crossings",
+      "answerInSteps": true
     },
     {
       "family": "inequality-proof",
@@ -4345,7 +4350,8 @@
       "id": "derivative-applications-guided-inequality-proof-1-v1",
       "lesson": "derivative-applications",
       "stage": "guided",
-      "repair": "minimum-proof"
+      "repair": "minimum-proof",
+      "answerInSteps": true
     },
     {
       "family": "equation-root-count",
@@ -4354,7 +4360,7 @@
       "answer": "$3$ 個。",
       "hints": [
         "左辺を関数とし、横軸との交点を数えます。",
-        "極大値 $1$ と極小値 $-3$ をゼロと比較します。"
+        "極大値・極小値のそれぞれが $0$ より大きいか、小さいか、ちょうど $0$ かで、交点はどう変わりますか。"
       ],
       "steps": [
         {
@@ -4375,7 +4381,8 @@
       "id": "derivative-applications-practice-equation-root-count-1-v1",
       "lesson": "derivative-applications",
       "stage": "practice",
-      "repair": "crossings"
+      "repair": "crossings",
+      "answerInSteps": true
     },
     {
       "family": "equation-root-count",
@@ -4384,7 +4391,7 @@
       "answer": "$1$ 個。",
       "hints": [
         "左辺を関数とし、横軸との交点を数えます。",
-        "極大値 $5$ と極小値 $1$ をゼロと比較します。"
+        "極大値・極小値のそれぞれが $0$ より大きいか、小さいか、ちょうど $0$ かで、交点はどう変わりますか。"
       ],
       "steps": [
         {
@@ -4405,7 +4412,8 @@
       "id": "derivative-applications-practice-equation-root-count-2-v1",
       "lesson": "derivative-applications",
       "stage": "practice",
-      "repair": "crossings"
+      "repair": "crossings",
+      "answerInSteps": true
     },
     {
       "family": "inequality-monotonicity",
@@ -4414,7 +4422,7 @@
       "answer": "$x>1$",
       "hints": [
         "左辺を関数とし、常に増加するか調べます。",
-        "$f(1)=2$ が境目になります。"
+        "左辺が右辺と同じ値になる $x$ を探します。等号を含む条件ですか。"
       ],
       "steps": [
         {
@@ -4429,14 +4437,15 @@
         },
         {
           "title": "すべての解を書く",
-          "text": "全実数で狭義に増加するので、境目の右側で、そしてその側だけで条件を満たします。等号がないので境目は除きます。",
+          "text": "左辺はすべての実数で増加するので、境目より右では右辺より大きく、左では小さくなります。等号がないので境目は除きます。",
           "tex": "x>1"
         }
       ],
       "id": "derivative-applications-practice-inequality-monotonicity-1-v1",
       "lesson": "derivative-applications",
       "stage": "practice",
-      "repair": "inequality-order"
+      "repair": "inequality-order",
+      "answerInSteps": true
     },
     {
       "family": "inequality-monotonicity",
@@ -4445,7 +4454,7 @@
       "answer": "$x\\ge-1$",
       "hints": [
         "左辺を関数とし、常に増加するか調べます。",
-        "$f(-1)=-2$ が境目になります。"
+        "左辺が右辺と同じ値になる $x$ を探します。等号を含む条件ですか。"
       ],
       "steps": [
         {
@@ -4460,14 +4469,15 @@
         },
         {
           "title": "すべての解を書く",
-          "text": "全実数で狭義に増加するので、境目の右側で、そしてその側だけで条件を満たします。等号があるので境目を含めます。",
+          "text": "左辺はすべての実数で増加するので、境目より右では右辺より大きく、左では小さくなります。等号があるので境目を含めます。",
           "tex": "x\\ge-1"
         }
       ],
       "id": "derivative-applications-practice-inequality-monotonicity-2-v1",
       "lesson": "derivative-applications",
       "stage": "practice",
-      "repair": "inequality-order"
+      "repair": "inequality-order",
+      "answerInSteps": true
     },
     {
       "family": "inequality-proof",
@@ -4498,7 +4508,8 @@
       "id": "derivative-applications-practice-inequality-proof-1-v1",
       "lesson": "derivative-applications",
       "stage": "practice",
-      "repair": "minimum-proof"
+      "repair": "minimum-proof",
+      "answerInSteps": true
     },
     {
       "family": "inequality-proof",
@@ -4529,7 +4540,8 @@
       "id": "derivative-applications-practice-inequality-proof-2-v1",
       "lesson": "derivative-applications",
       "stage": "practice",
-      "repair": "minimum-proof"
+      "repair": "minimum-proof",
+      "answerInSteps": true
     },
     {
       "family": "equation-root-count",
@@ -4538,7 +4550,7 @@
       "answer": "$2$ 個。重解があっても同じ実数は一個と数えます。",
       "hints": [
         "左辺を関数とし、横軸との交点を数えます。",
-        "極大値 $0$ と極小値 $-4$ をゼロと比較します。"
+        "極大値・極小値のそれぞれが $0$ より大きいか、小さいか、ちょうど $0$ かで、交点はどう変わりますか。"
       ],
       "steps": [
         {
@@ -4559,7 +4571,8 @@
       "id": "derivative-applications-review-equation-root-count-1-v1",
       "lesson": "derivative-applications",
       "stage": "review",
-      "repair": "crossings"
+      "repair": "crossings",
+      "answerInSteps": true
     },
     {
       "family": "inequality-proof",
@@ -4590,7 +4603,8 @@
       "id": "derivative-applications-review-inequality-proof-1-v1",
       "lesson": "derivative-applications",
       "stage": "review",
-      "repair": "minimum-proof"
+      "repair": "minimum-proof",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -4599,7 +4613,7 @@
       "answer": "$1$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $2$ で割ります。"
+        "横の変化量は $2-0$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -4608,19 +4622,16 @@
           "tex": "f(0)=0,\\quad f(2)=2"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(2)-f(0)}{(2)-(0)}=\\frac{(2)-(0)}{2}=1"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $1$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(2)-f(0)}{2-0}=\\frac{2-0}{2}=1"
         }
       ],
       "repair": "choose-quantity",
       "id": "chapter-six-check-ready-average-rate-1-v1",
       "lesson": "chapter-six-check",
-      "stage": "ready"
+      "stage": "ready",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -4629,7 +4640,7 @@
       "answer": "$f'(x)=2x$。",
       "hints": [
         "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "二乗の項では指数を係数に掛けます。定数を微分するとどうなりますか。"
       ],
       "steps": [
         {
@@ -4643,15 +4654,16 @@
           "tex": "\\begin{aligned}(x^{2})'&=2x\\\\(1)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
-          "text": "微分した項を足し合わせます。",
+          "title": "微分した項を合わせる",
+          "text": "各項の符号を保って足し合わせます。",
           "tex": "f'(x)=2x"
         }
       ],
       "repair": "choose-quantity",
       "id": "chapter-six-check-ready-polynomial-rules-1-v1",
       "lesson": "chapter-six-check",
-      "stage": "ready"
+      "stage": "ready",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -4660,7 +4672,7 @@
       "answer": "$y=2x-1$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(1,1)$ を通り、傾き $2$ の直線を作ります。"
+        "接点の横座標は $1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -4676,13 +4688,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(1)=2(x-(1))\\quad\\Longleftrightarrow\\quad y=2x-1"
+          "tex": "y-1=2(x-1)\\quad\\Longleftrightarrow\\quad y=2x-1"
         }
       ],
       "repair": "choose-quantity",
       "id": "chapter-six-check-guided-tangent-line-1-v1",
       "lesson": "chapter-six-check",
-      "stage": "guided"
+      "stage": "guided",
+      "answerInSteps": true
     },
     {
       "family": "closed-interval-extrema",
@@ -4690,8 +4703,8 @@
       "prompt": "$f(x)=x^{3}-3x$ の閉区間 $0\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $0$（$x=0$）、最小値 $-2$（$x=1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4713,7 +4726,8 @@
       "repair": "signs-and-range",
       "id": "chapter-six-check-guided-closed-interval-extrema-1-v1",
       "lesson": "chapter-six-check",
-      "stage": "guided"
+      "stage": "guided",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -4722,7 +4736,7 @@
       "answer": "$1$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $3$ で割ります。"
+        "横の変化量は $2-(-1)$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -4731,19 +4745,16 @@
           "tex": "f(-1)=2,\\quad f(2)=5"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(2)-f(-1)}{(2)-(-1)}=\\frac{(5)-(2)}{3}=1"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $1$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(2)-f(-1)}{2-(-1)}=\\frac{5-2}{3}=1"
         }
       ],
       "stage": "practice",
       "repair": "choose-quantity",
       "id": "chapter-six-check-practice-average-rate-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -4752,7 +4763,7 @@
       "answer": "$f'(1)=2$",
       "hints": [
         "まず $f(1+h)-f(1)$ を展開します。",
-        "差は $h^{2}+2h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}+2h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -4761,12 +4772,12 @@
           "tex": "f(1+h)-f(1)=h^{2}+2h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(1+h)-f(1)}{h}\\\\&=\\frac{h(2+h)}{h}\\\\&=2+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(1)=\\lim_{h\\to0}(2+h)=2"
         }
@@ -4774,7 +4785,8 @@
       "stage": "practice",
       "repair": "choose-quantity",
       "id": "chapter-six-check-practice-derivative-at-point-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -4783,7 +4795,7 @@
       "answer": "$f'(x)=2x$、$f(2)=5$、$f'(2)=4$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+h$ です。"
       ],
       "steps": [
         {
@@ -4797,7 +4809,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+h)}{h}\\\\&=2x+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+h\\right)=2x"
         },
@@ -4810,7 +4822,8 @@
       "stage": "practice",
       "repair": "choose-quantity",
       "id": "chapter-six-check-practice-derivative-function-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -4819,7 +4832,7 @@
       "answer": "$f'(x)=3x^{2}-3$、$f'(1)=0$。",
       "hints": [
         "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "累乗の項では指数を係数に掛け、指数を $1$ 下げます。一次の項と定数項はどうなりますか。"
       ],
       "steps": [
         {
@@ -4833,7 +4846,7 @@
           "tex": "\\begin{aligned}(x^{3})'&=3x^{2}\\\\(-3x)'&=-3\\\\(2)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
+          "title": "導関数に代入する",
           "text": "導関数へ指定された値を代入します。",
           "tex": "\\begin{aligned}f'(x)&=3x^{2}-3\\\\f'(1)&=0\\end{aligned}"
         }
@@ -4841,7 +4854,8 @@
       "stage": "practice",
       "repair": "choose-quantity",
       "id": "chapter-six-check-practice-polynomial-rules-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -4850,7 +4864,7 @@
       "answer": "$y=3x-1$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(1,2)$ を通り、傾き $3$ の直線を作ります。"
+        "接点の横座標は $1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -4866,13 +4880,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(2)=3(x-(1))\\quad\\Longleftrightarrow\\quad y=3x-1"
+          "tex": "y-2=3(x-1)\\quad\\Longleftrightarrow\\quad y=3x-1"
         }
       ],
       "stage": "practice",
       "repair": "choose-quantity",
       "id": "chapter-six-check-practice-tangent-line-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "monotonicity",
@@ -4970,8 +4985,8 @@
       "prompt": "$f(x)=x^{3}-3x+1$ の閉区間 $-1\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $3$（$x=-1,2$）、最小値 $-1$（$x=1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -4993,7 +5008,8 @@
       "stage": "practice",
       "repair": "signs-and-range",
       "id": "chapter-six-check-practice-closed-interval-extrema-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "equation-root-count",
@@ -5023,7 +5039,8 @@
       "stage": "practice",
       "repair": "equations-and-inequalities",
       "id": "chapter-six-check-practice-equation-root-count-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "inequality-monotonicity",
@@ -5032,7 +5049,7 @@
       "answer": "$x>-1$",
       "hints": [
         "左辺を関数とし、常に増加するか調べます。",
-        "$f(-1)=-2$ が境目になります。"
+        "左辺が右辺と同じ値になる $x$ を探します。等号を含む条件ですか。"
       ],
       "steps": [
         {
@@ -5047,14 +5064,15 @@
         },
         {
           "title": "すべての解を書く",
-          "text": "全実数で狭義に増加するので、境目の右側で、そしてその側だけで条件を満たします。等号がないので境目は除きます。",
+          "text": "左辺はすべての実数で増加するので、境目より右では右辺より大きく、左では小さくなります。等号がないので境目は除きます。",
           "tex": "x>-1"
         }
       ],
       "stage": "practice",
       "repair": "equations-and-inequalities",
       "id": "chapter-six-check-practice-inequality-monotonicity-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "inequality-proof",
@@ -5085,7 +5103,8 @@
       "stage": "practice",
       "repair": "equations-and-inequalities",
       "id": "chapter-six-check-practice-inequality-proof-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "average-rate",
@@ -5094,7 +5113,7 @@
       "answer": "$-1$",
       "hints": [
         "終わりの値から初めの値を引く順序を、分子と分母でそろえます。",
-        "関数の値の差を $3$ で割ります。"
+        "横の変化量は $1-(-2)$。分子にはどちらの関数値を先に書きますか。"
       ],
       "steps": [
         {
@@ -5103,19 +5122,16 @@
           "tex": "f(-2)=6,\\quad f(1)=3"
         },
         {
-          "title": "変化量の比を書く",
-          "text": "分母は横の変化量、分子は縦の変化量です。",
-          "tex": "\\frac{f(1)-f(-2)}{(1)-(-2)}=\\frac{(3)-(6)}{3}=-1"
-        },
-        {
-          "title": "意味を確かめる",
-          "text": "横の変化量 $1$ 当たりの縦の変化量は、平均して $-1$ です。これは二点を結ぶ直線の傾きです。"
+          "title": "二点を結ぶ直線の傾き",
+          "text": "縦の変化を横の変化で割ったものが平均変化率です。",
+          "tex": "\\frac{f(1)-f(-2)}{1-(-2)}=\\frac{3-6}{3}=-1"
         }
       ],
       "stage": "review",
       "repair": "choose-quantity",
       "id": "chapter-six-check-review-average-rate-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "derivative-at-point",
@@ -5124,7 +5140,7 @@
       "answer": "$f'(-1)=-2$",
       "hints": [
         "まず $f(-1+h)-f(-1)$ を展開します。",
-        "差は $h^{2}-2h$。$h\\ne0$ で割ってから近づけます。"
+        "差は $h^{2}-2h$。$h\\ne0$ のまま $h$ で割り、その後で $h$ を $0$ に近づけます。"
       ],
       "steps": [
         {
@@ -5133,12 +5149,12 @@
           "tex": "f(-1+h)-f(-1)=h^{2}-2h"
         },
         {
-          "title": "ゼロでない幅で割る",
-          "text": "分子全体から $h$ をくくり、$h\\ne0$ なので同じ因子で割ります。",
+          "title": "0でない幅で割る",
+          "text": "極限を取る前は $h\\ne0$。分子全体から $h$ をくくり、分母の $h$ と約分できます。",
           "tex": "\\begin{aligned}&\\frac{f(-1+h)-f(-1)}{h}\\\\&=\\frac{h(-2+h)}{h}\\\\&=-2+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "右からも左からも、同じ値に近づきます。",
           "tex": "f'(-1)=\\lim_{h\\to0}(-2+h)=-2"
         }
@@ -5146,7 +5162,8 @@
       "stage": "review",
       "repair": "choose-quantity",
       "id": "chapter-six-check-review-derivative-at-point-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "derivative-function",
@@ -5155,7 +5172,7 @@
       "answer": "$f'(x)=2x$、$f(3)=8$、$f'(3)=6$。",
       "hints": [
         "点を表す文字 $x$ を固定し、幅を $h$ とします。",
-        "差を展開し、$h\\ne0$ で割ると $2x+h$ です。"
+        "差を展開し、$h\\ne0$ のとき $h$ で割ると $2x+h$ です。"
       ],
       "steps": [
         {
@@ -5169,7 +5186,7 @@
           "tex": "\\begin{aligned}&\\frac{f(x+h)-f(x)}h\\\\&=\\frac{h(2x+h)}{h}\\\\&=2x+h\\end{aligned}"
         },
         {
-          "title": "幅をゼロに近づける",
+          "title": "幅を0に近づける",
           "text": "$x$ を固定したまま、$h\\to0$ の極限をとります。",
           "tex": "f'(x)=\\lim_{h\\to0}\\left(2x+h\\right)=2x"
         },
@@ -5182,7 +5199,8 @@
       "stage": "review",
       "repair": "choose-quantity",
       "id": "chapter-six-check-review-derivative-function-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "polynomial-rules",
@@ -5191,7 +5209,7 @@
       "answer": "$f'(x)=-3x^{2}+2$、$f'(-1)=-1$。",
       "hints": [
         "元の式の項を一つずつ微分します。",
-        "定数項は $0$、一次の項はその係数になります。"
+        "累乗の項では指数を係数に掛け、指数を $1$ 下げます。一次の項と定数項はどうなりますか。"
       ],
       "steps": [
         {
@@ -5205,7 +5223,7 @@
           "tex": "\\begin{aligned}(-x^{3})'&=-3x^{2}\\\\(2x)'&=2\\\\(1)'&=0\\end{aligned}"
         },
         {
-          "title": "問いに合わせて仕上げる",
+          "title": "導関数に代入する",
           "text": "導関数へ指定された値を代入します。",
           "tex": "\\begin{aligned}f'(x)&=2-3x^{2}\\\\f'(-1)&=-1\\end{aligned}"
         }
@@ -5213,7 +5231,8 @@
       "stage": "review",
       "repair": "choose-quantity",
       "id": "chapter-six-check-review-polynomial-rules-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "tangent-line",
@@ -5222,7 +5241,7 @@
       "answer": "$y=-3x$",
       "hints": [
         "接点の高さと、接線の傾きを別々に計算します。",
-        "点 $(-1,3)$ を通り、傾き $-3$ の直線を作ります。"
+        "接点の横座標は $-1$。横の変化に傾きを掛けると、接点からのどの変化になりますか。"
       ],
       "steps": [
         {
@@ -5238,13 +5257,14 @@
         {
           "title": "点と傾きを結ぶ",
           "text": "接点からの縦の変化は、横の変化に接線の傾きを掛けた値です。",
-          "tex": "y-(3)=-3(x-(-1))\\quad\\Longleftrightarrow\\quad y=-3x"
+          "tex": "y-3=-3(x+1)\\quad\\Longleftrightarrow\\quad y=-3x"
         }
       ],
       "stage": "review",
       "repair": "choose-quantity",
       "id": "chapter-six-check-review-tangent-line-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "monotonicity",
@@ -5342,8 +5362,8 @@
       "prompt": "$f(x)=-x^{3}+3x$ の閉区間 $-2\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
       "answer": "最大値 $2$（$x=-2,1$）、最小値 $-2$（$x=-1$）。",
       "hints": [
-        "閉区間では、両端点も必ず候補に入れます。",
-        "導関数のゼロのうち区間内部のものと、両端点の関数値を比べます。"
+        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
+        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
       ],
       "steps": [
         {
@@ -5365,7 +5385,8 @@
       "stage": "review",
       "repair": "signs-and-range",
       "id": "chapter-six-check-review-closed-interval-extrema-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "equation-root-count",
@@ -5374,7 +5395,7 @@
       "answer": "$3$ 個。",
       "hints": [
         "左辺を関数とし、横軸との交点を数えます。",
-        "極大値 $1$ と極小値 $-3$ をゼロと比較します。"
+        "極大値・極小値のそれぞれが $0$ より大きいか、小さいか、ちょうど $0$ かで、交点はどう変わりますか。"
       ],
       "steps": [
         {
@@ -5395,7 +5416,8 @@
       "stage": "review",
       "repair": "equations-and-inequalities",
       "id": "chapter-six-check-review-equation-root-count-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "inequality-monotonicity",
@@ -5404,7 +5426,7 @@
       "answer": "$x\\ge1$",
       "hints": [
         "左辺を関数とし、常に増加するか調べます。",
-        "$f(1)=2$ が境目になります。"
+        "左辺が右辺と同じ値になる $x$ を探します。等号を含む条件ですか。"
       ],
       "steps": [
         {
@@ -5419,14 +5441,15 @@
         },
         {
           "title": "すべての解を書く",
-          "text": "全実数で狭義に増加するので、境目の右側で、そしてその側だけで条件を満たします。等号があるので境目を含めます。",
+          "text": "左辺はすべての実数で増加するので、境目より右では右辺より大きく、左では小さくなります。等号があるので境目を含めます。",
           "tex": "x\\ge1"
         }
       ],
       "stage": "review",
       "repair": "equations-and-inequalities",
       "id": "chapter-six-check-review-inequality-monotonicity-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     },
     {
       "family": "inequality-proof",
@@ -5457,7 +5480,8 @@
       "stage": "review",
       "repair": "equations-and-inequalities",
       "id": "chapter-six-check-review-inequality-proof-1-v1",
-      "lesson": "chapter-six-check"
+      "lesson": "chapter-six-check",
+      "answerInSteps": true
     }
   ],
   "diagramNeeds": [
