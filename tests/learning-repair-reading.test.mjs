@@ -266,6 +266,13 @@ test("review comparisons preserve signs, powers, repeated data and the decision 
   assert.equal(poly("1-2x<3"),poly("x>-1"));
   assert.equal(poly(String.raw`2x\leqq4`),poly("x<=2"));
   assert.equal(poly(String.raw`4 \le x`),poly("x>=4"));
+  assert.equal(poly(String.raw`(x-2)^2\le0`),poly("x^2-4x+4<=0"));
+  assert.equal(poly(String.raw`(x-2)^2\le0`),poly(String.raw`-(x-2)^2\ge0`));
+  assert.equal(poly("2(x+3)^{2}-1<4"),poly("2x^2+12x+13<0"));
+  assert.equal(poly("-2(x+3)^2>4"),poly("x^2+6x+11<0"));
+  assert.notEqual(poly("-(x-4)^2>=0"),poly("(x-2)^2<=0"));
+  assert.notEqual(poly("-(x-2)^2>=0"),poly("(x-2)^2<0"));
+  assert.equal(poly("(x+2)(x-2)=0"),undefined);
   assert.notEqual(poly("1-2x<3"),poly("x<-1"));
   assert.notEqual(poly("x^2=4"),poly("x^2=-4"));
   assert.notEqual(poly("x^2=4"),poly("x=2"));
@@ -289,6 +296,16 @@ test("review comparisons preserve signs, powers, repeated data and the decision 
   assert.ok(!overlap("$2x+6=18$ を $2$ で割って $x+6=9$。この変形は正しいですか。","$2x=12$"));
   assert.ok(overlap("$x^2=-4$ の解をすべて選びなさい。","$(2i)^2=4i^2=-4$"));
   assert.ok(!overlap("$x^2=4$ の解をすべて選びなさい。","$(2i)^2=4i^2=-4$"));
+  for(const prefix of ["","m1-quadratics-check-"]){
+    const id=prefix+"m1-quadratic-inequality-boundaries-tangent-sign-";
+    const left=exerciseById[id+"1-v1"],right=exerciseById[id+"3-v1"];
+    assert.ok(!overlap(left.prompt,right.prompt),id);
+    for(const q of [left,right]){
+      const card=localRepairFor(q);
+      const pieces=[card.text,card.check,card.answer,...(card.additionalExamples??[]).flatMap(x=>[x.text,x.title])];
+      assert.ok(!overlap(q.prompt,pieces.join("\n")),q.id);
+    }
+  }
   const original=exerciseById["chapter-two-check-1-v1"],paired=reviewAlternateFor(original.id);
   const repair=warmupRepairFor(paired,original);
   const beforeRetry=[repair.text,repair.check,repair.answer].join("\n");

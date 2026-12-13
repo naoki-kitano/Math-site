@@ -1,4 +1,4 @@
-import {addRepairExamples,quadraticTopic as topic,m,w,num,poly,vertexForm,signed,squarePrep,substitutionPrep,boundaryPrep} from "./math1-quadratic-authoring";
+import {addRepairExamples,quadraticTopic as topic,m,w,solved,num,poly,vertexForm,signed,squarePrep,substitutionPrep,boundaryPrep} from "./math1-quadratic-authoring";
 import {complete} from "./math1-completing-square";
 import {addPair,type Worked,type Skill} from "./math1-topic";
 function vertexRead(a:number,h:number,k:number):Worked{return w(m`$y=${vertexForm(a,h,k)}$ の頂点と軸を答えなさい。`,m`頂点 $(${num(h)},${num(k)})$、軸 $x=${num(h)}$。`,"平方がゼロになる横座標と、そのときの縦座標を読みます。",m`$x=${num(h)}$ のとき平方項がゼロになり $y=${num(k)}$。`);}
@@ -25,7 +25,7 @@ export const quadraticGraph=topic("m1-quadratic-graph","二次関数のグラフ
 
 function determineVertex(h:number,k:number,x:number,a:number):Worked{
  const y=a*(x-h)**2+k,inner=h===0?"x":`(x${signed(-h)})`,constant=k===0?"":signed(k);
- return w(m`頂点が $(${h},${k})$ で、点 $(${x},${y})$ を通る二次関数を求めなさい。`,m`$y=${vertexForm(a,h,k)}$。`,"頂点を式の位置に入れ、残る係数を通る点から求めます。",[
+ return solved(m`頂点が $(${h},${k})$ で、点 $(${x},${y})$ を通る二次関数を求めなさい。`,m`$y=${vertexForm(a,h,k)}$。`,"頂点を式の位置に入れ、残る係数を通る点から求めます。",[
  m`頂点 $(${h},${k})$ より $y=a${inner}^2${constant}$ と置きます。`,
  m`点 $(${x},${y})$ の横座標を $x$、縦座標を $y$ に入れると、$${y}=a(${x}${h===0?"":signed(-h)})^2${constant}$。したがって $${y}=a\cdot${(x-h)**2}${constant}$。`,
  m`$a=\frac{${y-k}}{${(x-h)**2}}=${num(a)}\ne0$。$y=${vertexForm(a,h,k)}$ は頂点と通る点の条件を満たします。`

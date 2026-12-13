@@ -14,6 +14,17 @@ const flip={"=":"=","<":">",">":"<","<=":">=",">=":"<="};
 export function polynomialRelation(formula){
  const t=formula.replace(/\^\{([1-4])\}/g,"^$1")
    .replace(/\\le(?:qq?)?(?![a-z])/g,"<=").replace(/\\ge(?:qq?)?(?![a-z])/g,">=").replace(/\s/g,"");
+ // Include the unexpanded vertex form a(x-h)^2+k. Distribute the
+ // leading sign over the whole square before normalizing the relation.
+ const vertex=t.match(/^([+-]?)(\d{0,3})\(([xyz])([+-]\d{1,3})\)\^2([+-]\d{1,6})?(<=|>=|<|>|=)([+-]?\d{1,6})$/);
+ if(vertex){
+   const [,sign,number,x,translation,constant,operator,right]=vertex;
+   const a=(sign==="-"?-1:1)*Number(number||1),b=Number(translation);
+   const coefficient=n=>n<0?String(n):"+"+n;
+   const term=a*b*b+Number(constant??0)-Number(right);
+   if(!a||Math.abs(term)>999999)return;
+   return polynomialRelation(a+x+"^2"+coefficient(2*a*b)+x+coefficient(term)+operator+"0");
+ }
  const relation=t.match(/^([+\-\dxyz^]+)(<=|>=|<|>|=)([+\-\dxyz^]+)$/);
  if(!relation)return;
  const [,left,operator,right]=relation;

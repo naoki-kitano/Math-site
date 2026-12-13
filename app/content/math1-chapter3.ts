@@ -64,7 +64,7 @@ math1Chapter3Topics.forEach(({lesson,exercises},i)=>{
   math1QuadraticCoverage.push({lesson:lesson.slug,family,checkFamily,sourceIds:selected.map(e=>e.id)});
   if(seen.has(fingerprint))continue;seen.set(fingerprint,checkFamily);
   const repair=lesson.supplements.find(s=>s.id===family)!;
-  supplements.push({...repair,id:checkFamily,title:lesson.title+"："+repair.title,...(reason?{text:repair.text,additionalExamples:[{title:choosePrompt(selected[0].prompt),text:"方法の一例："+reason+"\n"+selected[0].steps.map(s=>s.text).join("\n")+"\n"+selected[0].answer},...(repair.additionalExamples??[])],check:choosePrompt(repair.check),answer:"方法の一例："+reason+"\n"+repair.answer}:{})});
+  supplements.push({...repair,id:checkFamily,title:lesson.title+"："+repair.title,...(reason?{text:repair.text,additionalExamples:[{title:choosePrompt(selected[0].prompt),text:"方法の一例："+reason+"\n"+selected[0].steps.map(s=>s.text).join("\n")+(selected[0].answerInSteps?"":"\n"+selected[0].answer)},...(repair.additionalExamples??[])],check:choosePrompt(repair.check),answer:"方法の一例："+reason+"\n"+repair.answer}:{})});
   selected.forEach((e,n)=>{
    const stage=reviewOnly.has(e.id)?"review":"practice",id=`${slug}-${checkFamily}-${n+1}-v1`;
    const choice=reason?{sameCalculation:e.prompt,prompt:choosePrompt(e.prompt),answer:"方法の一例："+reason+"\n"+e.answer,steps:[{title:"方法を選ぶ",text:reason},...e.steps]}:{};

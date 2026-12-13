@@ -1,4 +1,4 @@
-import {addRepairExamples,quadraticTopic as topic,m,w,num,poly,vertexForm,linearFactor,squarePrep,boundaryPrep} from "./math1-quadratic-authoring";
+import {addRepairExamples,quadraticTopic as topic,m,w,solved,num,poly,vertexForm,linearFactor,squarePrep,boundaryPrep} from "./math1-quadratic-authoring";
 import {type Worked} from "./math1-topic";
 type Rel=">"|"<"|"\\ge"|"\\le";
 export const inequalityCases:{a:number;p:number;q:number;rel:Rel;inside:boolean;closed:boolean}[]=[];
@@ -30,17 +30,17 @@ function special(a:number,h:number,k:number,rel:Rel):Worked{
  const positive=rel===">"||rel==="\\ge",closed=rel==="\\ge"||rel==="\\le",same=positive===(a>0);
  const answer=k===0?(same?(closed?"すべての実数。":m`$x\ne${h}$ のすべての実数。`):(closed?m`$x=${h}$。`:"解なし。")):(same?"すべての実数。":"解なし。");
  specialSignCases.push({a,h,k,rel,answer});
- const bound=m`実数の平方は非負なので、左辺は $${a>0?"\\ge":"\\le"}${k}$。`;
- const reason=k!==0?`左辺は常に${a>0?"正":"負"}なので、求める不等式は${same?"すべての実数で成り立ちます。":"成り立ちません。"}`:same?(closed?"したがって、すべての実数が解です。":m`厳密不等号なので、平方がゼロになる $x=${h}$ だけを除きます。`):(closed?m`求める向きと両立するのは左辺がゼロのときだけです。平方の中をゼロにすると $x=${h}$。`:`左辺が${a>0?"負":"正"}になることはないので、成り立ちません。`);
- return w(m`$${vertexForm(a,h,k)}${rel}0$ を解きなさい。`,answer,k===0&&closed&&!same?"平方の非負性と求める不等号を両立する値は何か考えます。":"平方の非負性から、左辺が求める符号になれるか考えます。",bound+reason);
+ const bound=m`実数の平方は非負なので、$${vertexForm(a,h,k)}${a>0?"\\ge":"\\le"}${k}$ です。`;
+ const reason=k!==0?`左辺は常に${a>0?"正":"負"}なので、求める不等式は${same?"すべての実数で成り立ちます。":"成り立たず、解はありません。"}`:same?(closed?"したがって、すべての実数が解です。":m`等号を含まないので、解は $x=${h}$ を除くすべての実数です。`):(closed?m`求める向きと両立するのは左辺が $0$ のときだけです。平方の中を $0$ にすると $x=${h}$。`:`左辺が${a>0?"負":"正"}になることはないので、解はありません。`);
+ return solved(m`$${vertexForm(a,h,k)}${rel}0$ を解きなさい。`,answer,k===0&&closed&&!same?"平方の非負性と求める不等号を両立する値は何か考えます。":"平方の非負性から、左辺が求める符号になれるか考えます。",bound+reason);
 }
 export const specialInequality=topic("m1-quadratic-inequality-boundaries","接する・交わらない場合の不等式","軸に接するとき、接点の前後で符号は変わるだろうか？",[
  m`実数解のない方程式と、解のない不等式は同じ意味ではありません。$x^2+1=0$ の実数解はありませんが、$x^2+1>0$ はすべての実数で成り立ちます。`,
  m`$(x-1)^2$ は $x=1$ でだけゼロ、それ以外で正です。したがって $(x-1)^2\ge0$ はすべての実数、$(x-1)^2>0$ は $x\ne1$、$(x-1)^2\le0$ は $x=1$、$(x-1)^2<0$ は解なしです。`,
  m`負の係数を掛ければ符号は逆になります。例えば $-(x-1)^2\ge0$ は $x=1$ のみ。$0$ になる点だけでなく、$0$ になる点以外の符号を必ず調べます。`,
 ],"ゼロになる点と、それ以外の符号を分けて判断します。",[
- {id:"tangent-sign",title:"接点で等号になるかを確かめる",why:"平方がゼロになる一点と、それ以外を分ければ四種類の不等号を判断できます。",sample:special(1,1,0,">"),items:[special(1,2,0,"\\le"),special(1,-1,0,"<"),special(-1,2,0,"\\ge"),special(2,3,0,"\\ge"),special(-2,-1,0,"<"),special(-1,1,0,">"),special(1,-2,0,">"),special(-2,0,0,"\\le")]},
- {id:"no-intersection-sign",title:"0になる点がなくても符号は判断できる",why:"平方項の係数と定数項がともに正なら全体は常に正、ともに負なら全体は常に負です。",sample:special(1,0,1,">"),items:[special(1,1,2,"<"),special(-1,2,-1,"\\le"),special(2,-1,1,"\\ge"),special(-2,0,-3,">"),special(1,-2,3,"\\le"),special(-1,1,-2,"<"),special(2,0,1,">"),special(-1,-1,-1,"\\ge")]},
+ {id:"tangent-sign",title:"接点で等号になるかを確かめる",why:"平方がゼロになる一点と、それ以外を分ければ四種類の不等号を判断できます。",sample:special(1,1,0,">"),items:[special(1,2,0,"\\le"),special(1,-1,0,"<"),special(-1,4,0,"\\ge"),special(2,3,0,"\\ge"),special(-2,-1,0,"<"),special(-1,1,0,">"),special(1,-2,0,">"),special(-2,0,0,"\\le")]},
+ {id:"no-intersection-sign",title:"0になる点がなくても符号は判断できる",why:"$a(x-h)^2+k$ の形で、$a,k$ がともに正なら全体は常に正、ともに負なら常に負です。",sample:special(1,0,1,">"),items:[special(1,1,2,"<"),special(-1,2,-1,"\\le"),special(2,-1,1,"\\ge"),special(-2,0,-3,">"),special(1,-2,3,"\\le"),special(-1,1,-2,"<"),special(2,0,1,">"),special(-1,-1,-1,"\\ge")]},
 ],[squarePrep,boundaryPrep]);
 quadraticInequality.lesson.prerequisites=[{slug:"m1-equation-graph",label:"二次方程式とグラフ"}];
 specialInequality.lesson.prerequisites=[{slug:"m1-quadratic-inequality",label:"二次不等式とグラフの符号"}];

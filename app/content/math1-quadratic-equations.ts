@@ -1,4 +1,4 @@
-import {addRepairExamples,quadraticTopic as topic,m,w,num,poly,signed,linearFactor,squarePrep,substitutionPrep} from "./math1-quadratic-authoring";
+import {addRepairExamples,quadraticTopic as topic,m,w,solved,num,poly,signed,linearFactor,squarePrep,substitutionPrep} from "./math1-quadratic-authoring";
 import {addPair,type Worked,type Skill} from "./math1-topic";
 export const rootCases:{p:number;q:number;a:number;expression:string}[]=[];
 function factorSolve(p:number,q:number,a=1):Worked{
@@ -43,7 +43,7 @@ function formula(a:number,b:number,c:number):Worked{
   simplified=den===1?numerator:m`\frac{${numerator}}{${den}}`;
  }
  const answer=D<0?"実数解はありません。":D===0?m`$x=${num(-b/(2*a))}$。`:m`$x=${simplified}$。`;
- return w(m`$${poly(a,b,c)}=0$ を解の公式で解きなさい。`,answer,"係数を符号ごと読み、判別式を計算します。",[
+ return solved(m`$${poly(a,b,c)}=0$ を解の公式で解きなさい。`,answer,"係数を符号ごと読み、判別式を計算します。",[
  m`$ax^2+bx+c=0$ と比べて $a=${a},b=${b},c=${c}$。判別式は $D=(${b})^2-4\cdot(${a})\cdot(${c})=${D}$。`,
  D<0?m`$D<0$ なので実数の平方根がなく、実数解はありません。`:D===0?m`$\sqrt D=0$ なので、$+\sqrt D$ と $-\sqrt D$ は同じ値です。$x=\frac{-(${b})}{2\cdot(${a})}=${num(-b/(2*a))}$。`:m`$x=\frac{-b\pm\sqrt D}{2a}$ に同じ係数を入れると、$x=\frac{-(${b})\pm\sqrt{${D}}}{2\cdot(${a})}$。`,
  ...(D>0?[m`${factor>1?m`$\sqrt{${D}}=${factor}\sqrt{${D/(factor*factor)}}$。`:""}${reduction>1?"分子全体と分母を共通因数で割ると":"符号と分母を整理すると"} $x=${simplified}$。${a<0?"分母の符号を直すと正負の対応は入れ替わりますが、二つの解は同じです。":""}`]:[])
@@ -65,7 +65,7 @@ addPair(formulaEquation,"formula-no-real","公式と実数の範囲","根号内�
 addPair(formulaEquation,"formula-double","重解を一つの値として書く",m`判別式がゼロなら $\sqrt D=0$ で、二つの符号から同じ値が得られます。`,[formula(1,-4,4),formula(2,4,2)]);
 function intercept(p:number,q:number):Worked{
  const expression=poly(1,-p-q,p*q),roots=[...new Set([p,q])].sort((a,b)=>a-b),answer=roots.map(x=>m`$(${x},0)$`).join("、")+"。";
- return w(m`$y=${expression}$ と $x$ 軸の共有点を求めなさい。`,answer,m`$x$ 軸上では $y=0$ です。`,[
+ return solved(m`$y=${expression}$ と $x$ 軸の共有点を求めなさい。`,answer,m`$x$ 軸上では $y=0$ です。`,[
  m`$x$ 軸上では $y=0$ なので、$${expression}=0$ を解きます。`,factorSolve(p,q)[3],m`$x=${roots.join(",")}$ と $y=0$ を組にすると、共有点は ${answer}`]);
 }
 function interceptCount(a:number,b:number,c:number):Worked{

@@ -55,12 +55,12 @@ repairCases(triangleChoice,"choose-triangle-method",["2","3","4","5","6"]);
 repairCases(triangleChoice,"ssa-candidates",["3","4","5"]);
 regroupTrig(triangleChoice,["ssa-candidates-5","ssa-candidates-6"],"ssa-right-candidate","正弦が1なら角の候補は直角一つ",m`$\sin B=1$ の場合、単位円の上端に対応する角 $B=90^\circ$ だけを候補にします。残る内角 $C$ が正であることも確認します。`);
 addPair(triangleChoice,"ssa-impossible","正弦の値から存在を判断",m`三角形の内角の正弦は $0$ より大きく $1$ 以下です。この範囲を超えたら、別の角を探す前に不成立と判断できます。`,[
- w(m`$A=30^\circ,a=1,b=3$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在しません。正弦定理では $\sin B=\frac32>1$ となるからです。`,"計算した正弦の値が取り得る範囲に入るか調べます。",m`$\sin B=\frac{3\sin30^\circ}{1}=\frac32$。正弦は $1$ を超えないため条件は両立しません。`),
- w(m`$A=30^\circ,a=2,b=5$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在しません。$\sin B=\frac54>1$ となるからです。`,"辺と対角の既知の組から、もう一つの角の正弦を調べます。",m`$\sin B=\frac{5\sin30^\circ}{2}=\frac54$。内角の正弦として不可能です。`),
+ w(m`$A=30^\circ,a=1,b=3$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在しません。正弦定理では $\sin B=\frac32>1$ となるからです。`,"計算した正弦の値が取り得る範囲に入るか調べます。",m`正弦定理より $\sin B=\dfrac{3\sin30^\circ}{1}=\dfrac32$。正弦は $1$ を超えないので、この三角形は存在しません。`),
+ w(m`$A=30^\circ,a=2,b=5$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在しません。$\sin B=\frac54>1$ となるからです。`,"辺と対角の既知の組から、もう一つの角の正弦を調べます。",m`正弦定理より $\sin B=\dfrac{5\sin30^\circ}{2}=\dfrac54$。正弦の上限 $1$ を超えるので、この三角形は存在しません。`),
 ],true);
 addPair(triangleChoice,"triangle-length-condition","三辺が三角形を作れるか","三辺が正なら、最長辺が他の二辺の和より短いかを調べます。等号では一直線になり、三角形にはなりません。",[
- w(m`長さ $2,3,5$ の三辺で三角形を作れますか。理由も答えなさい。`,m`作れません。最長辺 $5$ が他の二辺の和 $2+3$ と等しく、一直線につぶれるからです。`,"最長辺と他の二辺の和を比較します。",m`$5=2+3$ で、必要な厳密不等式 $5<2+3$ を満たしません。`),
- w(m`長さ $3,4,6$ の三辺で三角形を作れますか。理由も答えなさい。`,m`作れます。三辺は正で、最長辺について $6<3+4$ を満たすからです。`,"最も長い辺を先に決めます。",m`$6<7$ なので三角形の成立条件を満たします。`),
+ w(m`長さ $2,3,5$ の三辺で三角形を作れますか。理由も答えなさい。`,m`作れません。最長辺 $5$ が他の二辺の和 $2+3$ と等しく、一直線につぶれるからです。`,"最長辺と他の二辺の和を比較します。",m`最長辺が $5=2+3$ と残りの二辺の和に等しく、三点が一直線に並ぶので、三角形は作れません。`),
+ w(m`長さ $3,4,6$ の三辺で三角形を作れますか。理由も答えなさい。`,m`作れます。三辺は正で、最長辺について $6<3+4$ を満たすからです。`,"最も長い辺を先に決めます。",m`最長辺が $6<3+4$ と残りの二辺の和より短いので、三角形を作れます。`),
 ],true);
 appendTrigQuestion(triangleChoice,"ssa-impossible","possible-1",w(m`$A=30^\circ,a=1,b=2$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在します。$\sin B=1$ より $B=90^\circ$、$C=60^\circ>0^\circ$ となるからです。`,"正弦の範囲内であれば、角の候補と内角の和まで確かめます。",m`$\sin B=\frac{2\sin30^\circ}{1}=1$。候補 $B=90^\circ$ のとき $C=180^\circ-30^\circ-90^\circ=60^\circ$。三内角と辺の比が条件を満たすので存在します。`));
 const sineExistence=triangleChoice.lesson.supplements.find(s=>s.id==="ssa-impossible")!;
@@ -71,6 +71,6 @@ repairCases(triangleChoice,"ssa-impossible",["possible-1","possible-2"]);
 // Prefer a valid candidate as the alternate for the two out-of-range tasks.
 triangleChoice.exercises.find(e=>e.id==="m1-triangle-choice-ssa-impossible-extra-2-v1")!.stage="practice";
 addPair(triangleChoice,"ssa-angle-feasibility","角の条件で存在を確かめる",m`正弦が取り得る範囲内でも、三角形が存在するとは限りません。候補ごとに $C=180^\circ-A-B>0^\circ$ を調べます。`,[
- w(m`$A=120^\circ,a=b=1$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在しません。$B=60^\circ,120^\circ$ のどちらでも $C$ が正にならないからです。`,"正弦の値から候補を出し、残る内角が正かを一つずつ確かめます。",m`$\sin B=\frac{1\sin120^\circ}{1}=\frac{\sqrt3}{2}$。$B=60^\circ$ なら $C=0^\circ$、$B=120^\circ$ なら $C=-60^\circ$。どちらも内角として認められません。`),
+ w(m`$A=120^\circ,a=b=1$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在しません。$B=60^\circ,120^\circ$ のどちらでも $C$ が正にならないからです。`,"正弦の値から候補を出し、残る内角が正かを一つずつ確かめます。",m`$\sin B=\frac{1\sin120^\circ}{1}=\frac{\sqrt3}{2}$。$B=60^\circ$ なら $C=0^\circ$、$B=120^\circ$ なら $C=-60^\circ$。どちらも $C$ が正にならないので、この三角形は存在しません。`),
  w(m`$A=120^\circ,a=\sqrt3,b=1$ の三角形 $ABC$ は存在しますか。理由も答えなさい。`,m`存在します。候補のうち $B=30^\circ,C=30^\circ$ が内角の条件を満たすからです。`,"鈍角の候補も出したうえで、残る角を確かめます。",m`$\sin B=\frac{\sin120^\circ}{\sqrt3}=\frac12$。$B=30^\circ$ なら $C=30^\circ>0^\circ$ で採用。$B=150^\circ$ なら $C=-90^\circ$ で不採用。一つ成立する組があるので存在します。`),
 ],true);
