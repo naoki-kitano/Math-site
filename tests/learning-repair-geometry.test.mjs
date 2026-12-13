@@ -732,3 +732,45 @@ test('a line at right angles to an axis-parallel line never earns credit for mul
   }
   assert.equal(axes.size,2);
 });
+
+test('a translated arrow retains both projections and a quarter turn swaps them with the correct sign',async()=>{
+  const {directions,directionFrame}=await loadContent("../lib/line-direction");
+  const {directionQuestion}=await loadContent("direction-exercises");
+  const {fraction}=await loadContent("../lib/exact-tex");
+  const items=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==="direction"));
+  assert.equal(items.length,17);
+  for(const q of items){
+    const {task}=q.steps.find(s=>s.drawing).drawing;
+    const {run,rise,turn}=task;
+    assert.equal(q.prompt.includes("垂直"),turn);
+    const d=directions(task);
+    assert.equal(d.result,turn?fraction(-run,rise):fraction(rise,run));
+    if(turn)assert.equal(d.dx*run+d.dy*rise,0);
+    else assert.deepEqual([d.dx,d.dy],[run,rise]);
+    const original=directionFrame(task,0);
+    const vector=({start,tip})=>diff(tip,start);
+    closePoint(vector(original.source),vector(original.moving));
+    for(let i=0;i<=100;i++){
+      const {source,moving,target,scale}=directionFrame(task,i/100);
+      closePoint(vector(source),[run*scale,-rise*scale]);
+      closePoint(vector(target),[d.dx*scale,-d.dy*scale]);
+      close(dist(moving.start,moving.vertex),run*scale);
+      close(dist(moving.vertex,moving.tip),Math.abs(rise)*scale);
+      close(dot(diff(moving.vertex,moving.start),diff(moving.tip,moving.vertex)),0);
+      close(dist(moving.start,moving.tip),92);
+      if(!turn||i<45)closePoint(vector(moving),vector(source));
+      if(i>=90)closePoint(moving.tip,target.tip);
+    }
+    if(!q.prompt.includes("通り"))assert.equal(q.answer,"$"+d.result+"$。");
+    else assert.ok(q.steps.at(-1).tex.includes(q.answer.slice(1,-2)),q.id);
+    assert.ok(q.answerInSteps);
+  }
+  for(const q of questionBank.filter(q=>q.id.endsWith("chapter-three-check-guided-perpendicular-v1"))){
+    assert.equal(q.steps[0].title,"傾きの積を使う");
+    assert.equal(q.steps[0].drawing,undefined);
+    assert.equal(q.steps.length,2);
+  }
+  assert.throws(()=>directions({run:0,rise:1,turn:true}));
+  // y=2x+1 already passes through (1,3). No distinct parallel through it.
+  assert.throws(()=>directionQuestion({direction:{run:1,rise:2,turn:false,intercept:1,point:[1,3]}}),/parallel/);
+});

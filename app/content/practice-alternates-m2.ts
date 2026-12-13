@@ -1,3 +1,4 @@
+import {directionReview} from "./direction-exercises";
 import {lineReview} from "./line-exercises";
 import {sectionReview} from "./segment-exercises";
 import {reduceFraction} from "./rational-reduction";
@@ -583,18 +584,8 @@ export const practiceAlternatesM2 = {
     answer: m`$y=-\dfrac12x+3$`,
   },
   // 平行と垂直
-  "parallel-perpendicular-ready-parallel-line-1-v1": {
-    kind: "paper", prompt: m`直線 $y=\dfrac32x-4$ に平行な直線の傾きを求めなさい。`,
-    hint: m`横に同じだけ進むとき、縦の変化を比べます。`,
-    title: "平行なら傾きは等しい", reason: m`平行な二直線は横の変化に対する縦の変化の割合が等しいので、傾きは $\dfrac32$ です。`,
-    answer: m`$\dfrac32$`,
-  },
-  "parallel-perpendicular-ready-perpendicular-line-1-v1": {
-    kind: "paper", prompt: m`傾きが $4$ の直線に垂直な直線の傾きを求めなさい。`,
-    hint: m`二直線が垂直なとき、二つの傾きの積を使えます。`,
-    title: "積が負の一になる数を探す", reason: m`求める傾きを $m$ とすると、垂直なので $4m=-1$ です。したがって $m=-\dfrac14$ です。`,
-    answer: m`$-\dfrac14$`,
-  },
+  "parallel-perpendicular-ready-parallel-line-1-v1": directionReview({run:2,rise:3,turn:false,intercept:-4}),
+  "parallel-perpendicular-ready-perpendicular-line-1-v1": directionReview({run:1,rise:4,turn:true}),
   // 円の式を作る
   "circle-equation-ready-circle-center-radius-1-v1": {
     kind: "paper", prompt: m`中心 $(-2,3)$、半径 $4$ の円を $(x-a)^2+(y-b)^2=R$ と書きます。$a,b,R$ を求めなさい。`,
@@ -677,12 +668,7 @@ export const practiceAlternatesM2 = {
     answer: m`$4\le9$ ですが $-2<0$ なので、領域に入りません。`,
   },
   // 章末確認：図形と方程式
-  "chapter-three-check-guided-perpendicular-v1": {
-    kind: "paper", prompt: m`点 $(2,2)$ を通り、直線 $y=2x+5$ に垂直な直線を求めなさい。傾きの積と通る点を使いなさい。`,
-    hint: m`垂直な直線の傾きを $m$ として、$2m$ の値を決めます。`,
-    title: "傾きを決めてから点を使う", reason: m`傾きの積が $-1$ なので $2m=-1$ より $m=-\dfrac12$。点を通る条件は $y-2=-\dfrac12(x-2)$ です。よって $y=-\dfrac12x+3$ です。`,
-    answer: m`$y=-\dfrac12x+3$`,
-  },
+  "chapter-three-check-guided-perpendicular-v1": directionReview({run:1,rise:2,turn:true,point:[2,2],intercept:5,product:true}),
   "chapter-three-check-guided-intersection-v1": {
     kind: "paper", prompt: m`円 $x^2+y^2=13$ と直線 $y=2$ の交点をすべて求めなさい。円の式に代入して、二乗の方程式を解きなさい。`,
     hint: m`同じ数を二乗で作る $x$ がいくつあるか考えます。`,

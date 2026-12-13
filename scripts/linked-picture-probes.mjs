@@ -149,6 +149,41 @@ export async function sampleLinked(svg,{kind,task}){
     }
     if(time===1)check(vert<v&&across>u,"incomplete intersection");
   }
+  function direction(time){
+    const {run,rise,turn}=task;
+    const scale=92/Math.hypot(run,rise);
+    const values=all("foreignObject [data-tex]").map(n=>n.dataset.tex);
+    const [firstX,firstY,from,lastX,lastY,to]=values;
+    compare(+firstX,run);compare(+firstY,rise);
+    compare(+lastX,turn?-rise:run);compare(+lastY,turn?run:rise);
+    const withoutColor=s=>s.replace(/\\textcolor\{[^}]*\}\{([^}]+)\}/g,"$1");
+    check(withoutColor(from).startsWith("m=\\dfrac{"+rise+"}{"+run+"}"),"initial gradient");
+    check(withoutColor(to).startsWith("m'=\\dfrac{"+lastY+"}{"+lastX+"}"),"target gradient");
+    for(const group of ["[data-original] ","[data-moving] "]){
+      const coord=(id,key)=>attr(group+"[data-"+id+"]",key);
+      const vec=(name)=>[coord(name,"x2")-coord(name,"x1"),coord(name,"y1")-coord(name,"y2")];
+      const [u,v]=vec("run"),[r,s]=vec("rise"),[x,y]=vec("vector");
+      for(const key of ["x","y"]){
+        compare(coord("run",key+"1"),coord("vector",key+"1"));
+        compare(coord("run",key+"2"),coord("rise",key+"1"));
+        compare(coord("rise",key+"2"),coord("vector",key+"2"));
+      }
+      compare(u+r,x);compare(v+s,y);
+      compare(u*r+v*s,0);
+      compare(Math.hypot(u,v),scale*run);compare(Math.hypot(r,s),scale*Math.abs(rise));
+      compare(u*s-v*r,scale*scale*run*rise);
+      if(group.includes("original")||!turn||time<.45){
+        compare(x,scale*run);compare(y,scale*rise);
+      }else if(time>=.9){
+        compare(x,-scale*rise);compare(y,scale*run);
+      }
+      if(time===1){
+        const mid=(coord("vector","x1")+coord("vector","x2"))/2;
+        compare(mid,group.includes("original")?85:265);
+      }
+    }
+    if(time===1)compare(attr("[data-after]","opacity"),1);
+  }
   function displacement(time){
     const dx=task.b[0]-task.a[0],dy=task.b[1]-task.a[1];
     const [a,b]=all("circle");
@@ -398,7 +433,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="section")section(t);
+      if(kind==="direction")direction(t);
+      else if(kind==="section")section(t);
       else if(kind==="displacement"||kind==="slope")displacement(t);
       else if(kind==="fixed")fixed(t);
       else if(kind==="cancel")cancel(t);

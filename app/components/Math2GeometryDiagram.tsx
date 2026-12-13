@@ -1,3 +1,5 @@
+import {FigureLabel as Spot} from "./MovingFigure";
+import {DirectionExample} from "./DirectionPicture";
 import {DivisionExample,ProjectionExample} from './SectionPicture';
 import type {ReactNode} from 'react';
 import {Formula} from './MathText';
@@ -49,20 +51,20 @@ function PointSlope({stage,reduce}:Omit<Props,'kind'>){
  </Frame>;
 }
 function Perpendicular({stage,reduce}:Omit<Props,'kind'>){
- if(stage===2)return <CoordinateDiagram directLabels compact title="指定点を通る垂線" description="傾きは負の二分の一。点P(0,1)を通る直線。" xRange={[-3,3]} yRange={[-2,4]} curves={[{label:'$y-1=-\\dfrac12x$',value:x=>1-x/2}]} points={[{x:0,y:1,label:'$P(0,1)$'}]}/>;
- const turned=stage>0;
- return <Frame label="右1上2の矢印を直角に回すと、左2上1になる。横の変化は負で、辺の長さは正。" reduce={reduce} height={255}>
-  <path d="M28 173H294 M166 35V227" stroke="#bdc8d3" fill="none"/>
-  <path d="M166 173L215 75" stroke="#ccd8df" strokeWidth="3"/>
-  <path d={turned?'M166 173H68V124':'M166 173H215V75'} stroke="#bdc8d3" fill="none" strokeDasharray="4 4"/>
-  <g className="m2-direction-arrow" style={{transformOrigin:'166px 173px',transform:turned?'rotate(-90deg)':'rotate(0deg)',transition:reduce?'none':'transform .9s ease'}}>
-   <path d="M166 173L215 75 M204 83L215 75L215 90" fill="none" stroke={teal} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-  </g>
-  <Label x={turned?115:193} y={203} tex={turned?'-2':'1'} color={teal} width={50}/>
-  <Label x={turned?43:246} y={turned?148:125} tex={turned?'1':'2'} color={ochre} width={40}/>
-  <Label x={289} y={192} tex="x" width={24}/><Label x={188} y={34} tex="y" width={24}/>
-  <text x="160" y="246" textAnchor="middle" className="m2-geometry-text">横・縦の符号付きの変化</text>
- </Frame>;
+ // P is one unit above the origin. Both axes use 42 pixels per unit.
+ if(stage===2)return <svg className="m2-geometry-svg direction-picture" viewBox="0 0 350 232" role="img"
+  aria-label="点 P (0,1) で交わる二直線。傾き 2 と負の二分の一の二直線は直角に交わる。">
+  <path d="M10 142H336 M165 8V221" stroke="#93a6b9" strokeWidth="1.6"/>
+  <Spot x={330} y={123} tex="x"/><Spot x={145} y={15} tex="y"/>
+  <path data-given-line="" d="M110 210L205 20" fill="none" stroke={teal} strokeWidth="3"/>
+  <path data-normal-line="" d="M15 25L333 184" fill="none" stroke={ochre} strokeWidth="3"/>
+  <path d="M173 84l16 8-8 16" fill="none" stroke="#435f78" strokeWidth="2"/>
+  <circle cx={165} cy={100} r="5" fill="#153553"/>
+  <Spot x={135} y={110} tex="P"/>
+  <Spot x={274} y={35} tex="y=2x+1" color={teal} width={138}/>
+  <Spot x={236} y={192} tex={m`y=-\frac12 x+1`} color={ochre} width={180}/>
+ </svg>;
+ return <DirectionExample reduced={reduce} turn={stage===1}/>;
 }
 function LineDistance({stage,reduce}:Omit<Props,'kind'>){
  return <div className="m2-line-distance">

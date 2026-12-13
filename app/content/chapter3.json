@@ -289,26 +289,27 @@
       "description": "直線の向きが同じか、直角に交わるかを傾きで判定します。",
       "basicsTitle": "傾きを決めてから点を代入する",
       "introduction": [
-        "平行な直線は同じ方向に伸びます。傾きのある直線なら、その傾きをそのまま使います。",
-        "垂直な直線では、一方の横と縦の変化を交換し、一方の符号を逆にします。このため両方の傾きが定義されると積は $-1$ です。"
+        "平行な直線は同じ方向に伸びます。傾きが定義できるときは、切片を変えても傾きは同じです。",
+        "横に $u$、縦に $v$ 進む向きは、左に直角に回すと横に $-v$、縦に $u$ 進む向きになります。$u\\ne0$ かつ $v\\ne0$ のとき、傾きの積は $\\frac{v}{u}\\cdot\\frac{u}{-v}=-1$ です。"
       ],
-      "rule": "傾きがある二直線では、平行の方向条件は $m_1=m_2$、垂直の条件は $m_1m_2=-1$。平行線を区別するには切片も確認します。縦線と横線は互いに垂直です。",
+      "rule": "二直線に傾きがあるとき、傾きが等しく切片が異なれば平行です。傾きの積が $-1$ なら垂直です。縦と横の直線も垂直です。",
       "examples": [
         {
           "title": "平行なら傾きをそろえる",
           "prompt": "点 $(-1,0)$ を通り、直線 $y=2x+5$ に平行な直線を求めなさい。",
           "steps": [
             {
-              "title": "条件と使う方法",
-              "text": "平行な直線は方向が同じなので、傾き $2$ を使います。"
+              "title": "向きをそろえる",
+              "text": "もとの直線は、横に $1$ 進むと縦に $2$ 上がります。平行な直線の傾きも $2$ です。"
             },
             {
-              "title": "途中式を書く",
-              "text": "点を通る形に入れて $y=2(x+1)$。整理すると $y=2x+2$。"
+              "title": "指定点を通す",
+              "text": "点 $(-1,0)$ からの縦の変化は、横の変化の $2$ 倍です。",
+              "tex": "y=2(x+1)=2x+2"
             },
             {
-              "title": "答えと条件を確かめる",
-              "text": "$y=2x+2$。 切片は $2$ で $5$ と異なるため、与えられた直線とは異なる平行線です。"
+              "title": "別の直線か",
+              "text": "傾きが同じで、切片は $5$ と $2$ で異なります。よって、二直線は平行です。"
             }
           ]
         },
@@ -317,16 +318,19 @@
           "prompt": "点 $(0,1)$ を通り、直線 $y=2x+1$ に垂直な直線を求めなさい。",
           "steps": [
             {
-              "title": "条件と使う方法",
-              "text": "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。"
+              "title": "垂直な向き",
+              "text": "もとの直線の傾きは $2$。横に $1$、縦に $2$ 進む矢印を左に直角に回すと、横に $-2$、縦に $1$ 進みます。",
+              "tex": "m'=\\dfrac{1}{-2}=-\\dfrac12"
             },
             {
-              "title": "途中式を書く",
-              "text": "$2m=-1$ より $m=-\\dfrac12$。よって $y-1=-\\dfrac12x$。"
+              "title": "指定点を通す",
+              "text": "点 $(0,1)$ を通るので、切片は $1$ です。",
+              "tex": "y=-\\dfrac12x+1"
             },
             {
-              "title": "答えと条件を確かめる",
-              "text": "$y=-\\tfrac12x+1$。指定点 $(0,1)$ を代入すると両辺が $1$ です。傾きの積も $2(-\\frac{1}{2})=-1$ で条件を満たします。"
+              "title": "傾きの積",
+              "text": "どちらの直線にも傾きがあり、積は $-1$ です。",
+              "tex": "2\\left(-\\dfrac12\\right)=-1"
             }
           ]
         }
@@ -334,11 +338,11 @@
       "supplements": [
         {
           "id": "direction",
-          "title": "方向を先に決める",
-          "text": "傾き $3$ に垂直なら傾きは $-\\frac{1}{3}$。逆数にするだけでは符号が違います。",
+          "title": "直角に回してから通る点を使う",
+          "text": "傾き $3$ は横に $1$、縦に $3$ 進む向きです。左に直角に回すと横に $-3$、縦に $1$ 進むので、傾きは $-\\frac13$。点 $(2,-1)$ を通るなら $y+1=-\\frac13(x-2)$ です。",
           "tex": "3\\left(-\\frac13\\right)=-1",
-          "check": "傾き $-2$ の直線に垂直な直線の傾きは？",
-          "answer": "垂直な二直線の傾きの積は $-1$。$-2m=-1$ より $m=\\frac{1}{2}$ です。"
+          "check": "傾き $-4$ の直線に垂直で点 $(0,3)$ を通る直線は？",
+          "answer": "傾きの積が $-1$ になるので $(-4)m^\\prime=-1$。傾きは $\\frac14$ で、切片は $3$。したがって $y=\\frac14x+3$ です。"
         },
         {
           "id": "axes",
@@ -1204,7 +1208,7 @@
         {
           "id": "operation-perpendicular-line",
           "title": "垂直な方向と通る点",
-          "text": "両傾きがあるとき、垂直なら傾きの積は負の一です。先に傾きを決め、指定点を使います。",
+          "text": "二直線に傾きがあり垂直なら、傾きの積は $-1$ です。傾きを決めたら、指定点からの横と縦の変化を式で結びます。",
           "tex": "m_1m_2=-1",
           "check": "$(0,1)$ を通り $y=2x+3$ に垂直な直線は？",
           "answer": "$2m=-1$ より $m=-\\dfrac12$。$y-1=-\\dfrac12x$。"
@@ -2297,200 +2301,115 @@
       }
     },
     {
-      "prompt": "直線 $y=-2x+1$ に平行な、傾きのある直線の傾きはいくつですか。",
-      "answer": "$-2$。",
-      "hints": [
-        "平行な直線は同じ方向なので、傾きが等しくなります。",
-        "もとの直線の $x$ の係数は $-2$。求める傾きも $-2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "平行な直線は同じ方向なので、傾きが等しくなります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "もとの直線の $x$ の係数は $-2$。求める傾きも $-2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "異なる平行線を作るときは、切片をもとの $1$ と異なる値にします。"
-        }
-      ],
-      "family": "parallel-line",
       "id": "parallel-perpendicular-ready-parallel-line-1-v1",
       "lesson": "parallel-perpendicular",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "parallel-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": -2,
+        "turn": false,
+        "intercept": 1
+      }
     },
     {
-      "prompt": "傾きが $-3$ の直線に垂直な直線の傾きを求めなさい。",
-      "answer": "$\\frac{1}{3}$。",
-      "hints": [
-        "垂直な二直線の傾きの積を負の一にします。",
-        "$-3m=-1$ より $m=\\frac{1}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "垂直な二直線の傾きの積を負の一にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$-3m=-1$ より $m=\\frac{1}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$(-3)(\\frac{1}{3})=-1$ で確認できます。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "parallel-perpendicular-ready-perpendicular-line-1-v1",
       "lesson": "parallel-perpendicular",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "perpendicular-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": -3,
+        "turn": true
+      }
     },
     {
-      "prompt": "点 $(0,0)$ を通り、直線 $y=2x+5$ に平行な直線を求めなさい。 途中式も書きなさい。",
-      "answer": "$y=2x$。",
-      "hints": [
-        "平行な直線は方向が同じなので、傾き $2$ を使います。",
-        "傾き $2$ で原点を通るので $y=2x$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "平行な直線は方向が同じなので、傾き $2$ を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "傾き $2$ で原点を通るので $y=2x$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "切片は $0$ で $5$ と異なるため、与えられた直線とは異なる平行線です。"
-        }
-      ],
-      "family": "parallel-line",
       "id": "parallel-perpendicular-guided-parallel-line-1-v1",
       "lesson": "parallel-perpendicular",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "parallel-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": 2,
+        "turn": false,
+        "intercept": 5,
+        "point": [
+          0,
+          0
+        ]
+      }
     },
     {
-      "prompt": "点 $(1,1)$ を通り、直線 $y=2x+1$ に垂直な直線を求めなさい。 途中式も書きなさい。",
-      "answer": "$y-1=-\\dfrac12(x-1)$。",
-      "hints": [
-        "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。",
-        "$2m=-1$ より $m=-\\dfrac12$。よって $y-1=-\\dfrac12(x-1)$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2m=-1$ より $m=-\\dfrac12$。よって $y-1=-\\dfrac12(x-1)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "指定点を代入すると両辺がゼロです。傾きの積も $2(-\\frac{1}{2})=-1$ で条件を満たします。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "parallel-perpendicular-guided-perpendicular-line-1-v1",
       "lesson": "parallel-perpendicular",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "perpendicular-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": 2,
+        "turn": true,
+        "intercept": 1,
+        "point": [
+          1,
+          1
+        ]
+      }
     },
     {
-      "prompt": "点 $(-1,2)$ を通り、直線 $y=2x+5$ に平行な直線を求めなさい。",
-      "answer": "$y-2=2(x+1)$。",
-      "hints": [
-        "平行な直線は方向が同じなので、傾き $2$ を使います。",
-        "点を通る形に入れて $y-2=2(x+1)$。整理すると $y=2x+4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "平行な直線は方向が同じなので、傾き $2$ を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "点を通る形に入れて $y-2=2(x+1)$。整理すると $y=2x+4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "切片は $4$ で $5$ と異なるため、与えられた直線とは異なる平行線です。"
-        }
-      ],
-      "family": "parallel-line",
       "id": "parallel-perpendicular-practice-parallel-line-1-v1",
       "lesson": "parallel-perpendicular",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "parallel-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": 2,
+        "turn": false,
+        "intercept": 5,
+        "point": [
+          -1,
+          2
+        ]
+      }
     },
     {
-      "prompt": "点 $(0,3)$ を通り、直線 $y=2x+1$ に垂直な直線を求めなさい。",
-      "answer": "$y-3=-\\dfrac12x$。",
-      "hints": [
-        "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。",
-        "$2m=-1$ より $m=-\\dfrac12$。よって $y-3=-\\dfrac12x$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2m=-1$ より $m=-\\dfrac12$。よって $y-3=-\\dfrac12x$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "指定点を代入すると両辺がゼロです。傾きの積も $2(-\\frac{1}{2})=-1$ で条件を満たします。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "parallel-perpendicular-practice-perpendicular-line-1-v1",
       "lesson": "parallel-perpendicular",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "perpendicular-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": -3,
+        "turn": true,
+        "intercept": 1,
+        "point": [
+          0,
+          3
+        ]
+      }
     },
     {
-      "prompt": "点 $(0,2)$ を通り、直線 $2x+y-1=0$ に平行な直線を求めなさい。",
-      "answer": "$y=-2x+2$。",
-      "hints": [
-        "もとの直線を縦の座標について解いて傾きを読みます。",
-        "$2x+y-1=0$ は $y=-2x+1$。傾き $-2$ を使い、$y-2=-2x$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "もとの直線を縦の座標について解いて傾きを読みます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2x+y-1=0$ は $y=-2x+1$。傾き $-2$ を使い、$y-2=-2x$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "切片が $2$ なので元の直線とは異なり、傾きは同じです。"
-        }
-      ],
-      "family": "parallel-line",
       "id": "parallel-perpendicular-practice-parallel-line-2-v1",
       "lesson": "parallel-perpendicular",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "parallel-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": -2,
+        "turn": false,
+        "intercept": 1,
+        "point": [
+          0,
+          2
+        ],
+        "standard": true
+      }
     },
     {
       "id": "parallel-perpendicular-practice-perpendicular-line-2-v1",
@@ -2513,113 +2432,72 @@
       }
     },
     {
-      "prompt": "点 $(0,2)$ を通り、直線 $y=2x+5$ に平行な直線を求めなさい。",
-      "answer": "$y-2=2x$。",
-      "hints": [
-        "平行な直線は方向が同じなので、傾き $2$ を使います。",
-        "点を通る形に入れて $y-2=2x$。整理すると $y=2x+2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "平行な直線は方向が同じなので、傾き $2$ を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "点を通る形に入れて $y-2=2x$。整理すると $y=2x+2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "切片は $2$ で $5$ と異なるため、与えられた直線とは異なる平行線です。"
-        }
-      ],
-      "family": "parallel-line",
       "id": "parallel-perpendicular-practice-parallel-line-3-v1",
       "lesson": "parallel-perpendicular",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "parallel-line",
+      "repair": "direction",
+      "direction": {
+        "run": 2,
+        "rise": 1,
+        "turn": false,
+        "intercept": 5,
+        "point": [
+          0,
+          2
+        ]
+      }
     },
     {
-      "prompt": "点 $(1,3)$ を通り、直線 $y=2x+1$ に垂直な直線を求めなさい。",
-      "answer": "$y-3=-\\dfrac12(x-1)$。",
-      "hints": [
-        "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。",
-        "$2m=-1$ より $m=-\\dfrac12$。よって $y-3=-\\dfrac12(x-1)$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2m=-1$ より $m=-\\dfrac12$。よって $y-3=-\\dfrac12(x-1)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "指定点を代入すると両辺がゼロです。傾きの積も $2(-\\frac{1}{2})=-1$ で条件を満たします。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "parallel-perpendicular-practice-perpendicular-line-3-v1",
       "lesson": "parallel-perpendicular",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "perpendicular-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": 2,
+        "turn": true,
+        "intercept": 1,
+        "point": [
+          1,
+          3
+        ]
+      }
     },
     {
-      "prompt": "点 $(-1,2)$ を通り、直線 $y=-2x+5$ に平行な直線を求めなさい。",
-      "answer": "$y=-2x$。",
-      "hints": [
-        "平行な二直線では、傾きと切片のどちらが同じですか。",
-        "$y=-2x+b$ に $(-1,2)$ を代入します。"
-      ],
-      "steps": [
-        {
-          "title": "傾きをそろえる",
-          "text": "平行なので傾きは $-2$。切片を $b$ として $y=-2x+b$ と置きます。"
-        },
-        {
-          "title": "通る点から切片を決める",
-          "text": "$2=-2(-1)+b$ より $b=0$。したがって $y=-2x$ です。"
-        }
-      ],
-      "family": "parallel-line",
       "id": "parallel-perpendicular-review-parallel-line-1-v1",
       "lesson": "parallel-perpendicular",
       "stage": "review",
-      "kind": "paper",
+      "family": "parallel-line",
       "repair": "direction",
-      "answerInSteps": true
+      "direction": {
+        "run": 1,
+        "rise": -2,
+        "turn": false,
+        "intercept": 5,
+        "point": [
+          -1,
+          2
+        ]
+      }
     },
     {
-      "prompt": "点 $(1,2)$ を通り、直線 $y=-x+3$ に垂直な直線を求めなさい。",
-      "answer": "$y=x+1$。",
-      "hints": [
-        "もとの傾きが負の一なので、積が負の一となる傾きを求めます。",
-        "$(-1)m=-1$ より $m=1$。$y-2=x-1$、したがって $y=x+1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "もとの傾きが負の一なので、積が負の一となる傾きを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(-1)m=-1$ より $m=1$。$y-2=x-1$、したがって $y=x+1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "指定点を通り、傾きの積も $-1$ です。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "parallel-perpendicular-review-perpendicular-line-1-v1",
       "lesson": "parallel-perpendicular",
       "stage": "review",
-      "kind": "paper",
-      "repair": "direction"
+      "family": "perpendicular-line",
+      "repair": "direction",
+      "direction": {
+        "run": 1,
+        "rise": -1,
+        "turn": true,
+        "intercept": 3,
+        "point": [
+          1,
+          2
+        ]
+      }
     },
     {
       "prompt": "$y=2x+3$ を $ax+by+c=0$ に直し、係数の一組を書きなさい。",
@@ -6210,32 +6088,22 @@
       "repair": "operation-circle-reading"
     },
     {
-      "prompt": "点 $(0,1)$ を通り、直線 $y=-2x+3$ に垂直な直線を求めなさい。まず傾きの積を負の一にし、次に通る点を使いなさい。",
-      "answer": "$y=\\dfrac12x+1$。",
-      "hints": [
-        "傾きの条件から決めます。",
-        "$(-2)m=-1$ より $m=\\frac{1}{2}$。$y-1=(\\frac{1}{2})x$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "傾きの条件から決めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(-2)m=-1$ より $m=\\frac{1}{2}$。$y-1=(\\frac{1}{2})x$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "指定点を通り、傾きの積も $-1$ です。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "chapter-three-check-guided-perpendicular-v1",
       "lesson": "chapter-three-check",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "operation-perpendicular-line"
+      "family": "perpendicular-line",
+      "repair": "operation-perpendicular-line",
+      "direction": {
+        "run": 1,
+        "rise": -2,
+        "turn": true,
+        "intercept": 3,
+        "point": [
+          0,
+          1
+        ],
+        "product": true
+      }
     },
     {
       "prompt": "円 $x^2+y^2=5$ と直線 $y=-1$ の交点をすべて求めなさい。円に縦の座標を代入し、横の座標の正負を両方調べなさい。",
@@ -6499,116 +6367,72 @@
       }
     },
     {
-      "prompt": "点 $(1,2)$ を通り、直線 $y=2x+5$ に平行な直線を求めなさい。",
-      "answer": "$y-2=2(x-1)$。",
-      "hints": [
-        "平行な直線は方向が同じなので、傾き $2$ を使います。",
-        "点を通る形に入れて $y-2=2(x-1)$。整理すると $y=2x$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "平行な直線は方向が同じなので、傾き $2$ を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "点を通る形に入れて $y-2=2(x-1)$。整理すると $y=2x$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "切片は $0$ で $5$ と異なるため、与えられた直線とは異なる平行線です。"
-        }
-      ],
-      "family": "parallel-line",
       "id": "chapter-three-check-practice-parallel-line-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-parallel-line"
+      "family": "parallel-line",
+      "repair": "operation-parallel-line",
+      "direction": {
+        "run": 1,
+        "rise": -3,
+        "turn": false,
+        "intercept": 1,
+        "point": [
+          1,
+          2
+        ]
+      }
     },
     {
-      "prompt": "点 $(0,0)$ を通り、直線 $y=2x+5$ に平行な直線を求めなさい。",
-      "answer": "$y=2x$。",
-      "hints": [
-        "平行な直線は方向が同じなので、傾き $2$ を使います。",
-        "傾き $2$ で原点を通るので $y=2x$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "平行な直線は方向が同じなので、傾き $2$ を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "傾き $2$ で原点を通るので $y=2x$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "切片は $0$ で $5$ と異なるため、与えられた直線とは異なる平行線です。"
-        }
-      ],
-      "family": "parallel-line",
       "id": "chapter-three-check-review-parallel-line-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-parallel-line"
+      "family": "parallel-line",
+      "repair": "operation-parallel-line",
+      "direction": {
+        "run": 2,
+        "rise": 3,
+        "turn": false,
+        "intercept": 1,
+        "point": [
+          2,
+          1
+        ]
+      }
     },
     {
-      "prompt": "点 $(-1,3)$ を通り、直線 $y=2x+1$ に垂直な直線を求めなさい。",
-      "answer": "$y-3=-\\dfrac12(x+1)$。",
-      "hints": [
-        "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。",
-        "$2m=-1$ より $m=-\\dfrac12$。よって $y-3=-\\dfrac12(x+1)$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2m=-1$ より $m=-\\dfrac12$。よって $y-3=-\\dfrac12(x+1)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "指定点を代入すると両辺がゼロです。傾きの積も $2(-\\frac{1}{2})=-1$ で条件を満たします。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "chapter-three-check-practice-perpendicular-line-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-perpendicular-line"
+      "family": "perpendicular-line",
+      "repair": "operation-perpendicular-line",
+      "direction": {
+        "run": 2,
+        "rise": 1,
+        "turn": true,
+        "intercept": 1,
+        "point": [
+          -1,
+          3
+        ]
+      }
     },
     {
-      "prompt": "点 $(1,1)$ を通り、直線 $y=2x+1$ に垂直な直線を求めなさい。",
-      "answer": "$y-1=-\\dfrac12(x-1)$。",
-      "hints": [
-        "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。",
-        "$2m=-1$ より $m=-\\dfrac12$。よって $y-1=-\\dfrac12(x-1)$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "両方の傾きがある場合、垂直な二直線の傾きの積は負の一です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2m=-1$ より $m=-\\dfrac12$。よって $y-1=-\\dfrac12(x-1)$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "指定点を代入すると両辺がゼロです。傾きの積も $2(-\\frac{1}{2})=-1$ で条件を満たします。"
-        }
-      ],
-      "family": "perpendicular-line",
       "id": "chapter-three-check-review-perpendicular-line-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-perpendicular-line"
+      "family": "perpendicular-line",
+      "repair": "operation-perpendicular-line",
+      "direction": {
+        "run": 2,
+        "rise": -3,
+        "turn": true,
+        "intercept": 1,
+        "point": [
+          3,
+          -1
+        ]
+      }
     },
     {
       "prompt": "点 $P(1,1)$ と直線 $3x+4y-3=0$ の距離を求めなさい。",

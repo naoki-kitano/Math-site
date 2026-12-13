@@ -39,11 +39,11 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'parallel-perpendicular':{
-  title:'直角に回すと、横と縦が入れ替わる',goal:'垂直な方向の傾きを、横と縦の変化から読みます。',check:m`垂直な二直線の傾きの積は $-1$。縦線と横線は別に考えます。`,
+  title:'平行移動と直角の回転',goal:'横と縦の変化から直線の方向を決めます。',check:'',
   steps:[
-   {label:'元の方向',text:m`傾き $2$ の直線に垂直な方向を調べます。元の方向は、横に $1$、縦に $2$ 進む向きです。`,formulas:[m`m=\dfrac21=2`],diagram:diagram('perpendicular',0)},
-   {label:'直角に回す',text:m`同じ矢印を直角に回すと、左に $2$、上に $1$。横の変化が $-2$ になるので、傾きは負になります。`,formulas:[m`m'=\dfrac{1}{-2}=-\dfrac12`],diagram:diagram('perpendicular',1,true)},
-   {label:'指定点を通す',text:m`点 $P(0,1)$ を通るので、切片は $1$ です。`,formulas:[m`2\left(-\dfrac12\right)=-1`],diagram:diagram('perpendicular',2)}
+   {label:'平行移動',text:m`横に $1$、縦に $2$ 進む矢印です。平行移動すると、横と縦の変化がどちらも同じなので、傾きは変わりません。`,formulas:[],diagram:diagram('perpendicular',0,true)},
+   {label:'直角に回す',text:m`左に直角に回すと、右向きの $1$ は上向きに、上向きの $2$ は左向きになります。`,formulas:[m`mm^\prime=2\left(-\dfrac12\right)=-1`],diagram:diagram('perpendicular',1,true)},
+   {label:'指定点を通す',text:m`点 $P(0,1)$ で直角に交わる二直線です。どちらも切片は $1$ です。`,formulas:[],diagram:diagram('perpendicular',2),question:m`垂直な二直線に傾きがあれば、積は $-1$。縦と横の直線も垂直です。`}
   ]
  },
  'circle-completing-square':{
