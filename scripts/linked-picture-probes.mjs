@@ -32,7 +32,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -1416,6 +1416,65 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function balanceAt(t){
+    const {percent,payment}=task;
+    const rate=percent/100,factor=(100+percent)/100;
+    const clamp=x=>Math.max(0,Math.min(x,1));
+    const texAll=el=>[...el.querySelectorAll("[data-tex]")].map(el=>el.dataset.tex);
+    if(task.kind==="loan"){
+      const {initial}=task;
+      const fixed=100*payment/percent,interest=initial*percent/100;
+      const first=fixed-initial,after=first+first*rate;
+      [[fixed,initial,first],[fixed+payment,initial+interest,after],[fixed,initial+interest-payment,after]].forEach(([a,b,c],i)=>{
+        const row=required(`[data-amounts="${i}"]`);
+        compare(val(row,"opacity"),i===0?1:clamp((t-(i===1?.36:.79))/.1));
+        const amounts=texAll(row).filter(a=>/^\d+$/.test(a)).map(Number);
+        check(amounts.length===3,"number of balances");
+        [a,b,c].forEach((v,j)=>compare(v,amounts[j]));
+        compare(amounts[0]-amounts[1],amounts[2]);
+      });
+      for(let i=0;i<2;i++){
+        const line=required(`[data-transaction="${i}"]`);
+        const opacity=clamp((t-(i?.55:.1))/.26);
+        const labels=texAll(line);
+        check(labels.length===(i===1?2:3),"interest/transfer count");
+        check(labels.every(label=>label===(i?"-"+payment:"\\times"+factor)),"balance operation");
+        if(i)check(line.textContent.includes("同じ"),"gap changes with payment");
+        const shafts=line.querySelectorAll("line");
+        check(shafts.length===3,"three operations");
+        for(const [j,shaft]of shafts.entries()){
+          const x=10+122*j,start=63+76*i;
+          compare(val(shaft,"x1"),x);compare(val(shaft,"x2"),x);
+          compare(val(shaft,"y1"),start);compare(val(shaft,"y2"),start+37*opacity);
+          const head=shaft.nextElementSibling.points;
+          compare(head.getItem(1).x,x);compare(head.getItem(1).y,val(shaft,"y2"));
+          for(const k of [0,2]){
+            compare(head.getItem(k).x,x+4*(k-1));compare(head.getItem(k).y,val(shaft,"y2")-5);
+          }
+        }
+      }
+      const caption=svg.closest("figure").querySelector("figcaption");
+      compare(Number(caption.style.opacity),clamp((t-.89)/.11));
+      check(texAll(caption)[0]===`L-A_{k+1}=${factor}(L-A_k)`,"recurrence for gap");
+      return;
+    }
+    const {years}=task;
+    const elapsed=(years-1)*clamp((t-.1)/.79);
+    const active=years===2?[0,1]:[0,1,years-1];
+    check(all("[data-deposit]").length===active.length,"deposit samples");
+    for(const k of active){
+      const el=required(`[data-deposit="${k+1}"]`);
+      const marker=el.querySelector("[data-principal]");
+      check(!!marker===(elapsed>=k),"deposit not yet made");
+      compare(val(el.querySelector("circle"),"cx"),78+236*k/(years-1));
+      if(marker){
+        compare(val(marker,"cx"),78+236*elapsed/(years-1));
+        const count=Math.floor(elapsed)-k;
+        const [tex]=texAll(el);
+        check(tex===(count===0?String(payment):`${payment}\\times ${factor}^{${count}}`),"interest before year end");
+      }else check(!texAll(el).length,"future payment");
+    }
+  }
   function differenceAt(t){
     const {index,offset,first}=task;
     const steps=index-1;
@@ -1851,6 +1910,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="point-read")pointReadAt(t);
       else if(kind==="binomial")binomialAt(t);
+      else if(kind==="balance")balanceAt(t);
       else if(kind==="difference-walk")differenceAt(t);
       else if(kind==="matrix")matrixAt(t);
       else if(kind==="posterior")posteriorAt(t);

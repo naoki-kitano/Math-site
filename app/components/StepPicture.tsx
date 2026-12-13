@@ -33,6 +33,7 @@ import DisplacementPicture from "./DisplacementPicture";
 import CancellationPicture from "./CancellationPicture";
 import AreaPicture from "./AreaPicture";
 import {BoxAnswer} from "./BoxPicture";
+import BalancePicture from "./BalancePicture";
 import DifferencePicture from "./DifferencePicture";
 import MatrixPicture from "./MatrixPicture";
 import PosteriorPicture from "./PosteriorPicture";
@@ -45,6 +46,7 @@ export function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
     case "unit":return <UnitPicture key={key} task={drawing.task}/>;
     case "change":return <ChangePicture key={key} task={drawing.task}/>;
+    case "balance":return <BalancePicture key={key} task={drawing.task}/>;
     case "difference-walk":return <DifferencePicture key={key} task={drawing.task}/>;
     case "matrix":return <MatrixPicture key={key} task={drawing.task}/>;
     case "posterior":return <PosteriorPicture key={key} task={drawing.task}/>;
@@ -91,7 +93,7 @@ export function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined)return "always";
   switch(drawing.kind){
-    case "difference-walk":case "matrix":case "posterior":case "affine":case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
+    case "balance":case "difference-walk":case "matrix":case "posterior":case "affine":case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";
     default:return true;

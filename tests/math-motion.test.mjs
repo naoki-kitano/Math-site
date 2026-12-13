@@ -104,7 +104,8 @@ test('clarity revisions preserve mathematical reasons rather than generic instru
  assert.match(JSON.stringify(lesson('ma-construction-division')),/直線.*上にない半直線/);
  assert.match(lesson('m1-cosine-law-angle').rule,/対辺の二乗/);
  assert.doesNotMatch(JSON.stringify(lesson('m1-trig-sides-angles')),/整理と/);
- assert.match(JSON.stringify(lesson('mb-balance-recurrence')),/A_\{k\+1\}-50000/);
+ const loan=lesson('mb-balance-recurrence').examples.find(e=>e.id==='loan');
+ assert.match(JSON.stringify(loan),/0\.02L=1000.*L=50000.*L-A_\{k\+1\}=1\.02\(L-A_k\).*A_n=50000-40000\(1\.02\)\^n/);
  assert.match(JSON.stringify(lesson('mb-proportion-interval')),/標準誤差の推定値/);
  const checkExactNumbers=value=>{
   if(typeof value==='string')assert.doesNotMatch(value,/\d+\.\d{12,}/,'do not expose floating-point noise in student text');

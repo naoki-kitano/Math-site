@@ -1,3 +1,5 @@
+import type {Step} from "./lessons";
+import {growth,repaymentYear} from "./balance";
 import {worked} from "./mathb-worked";
 import {B,S,m,q,nums,checked,finish,type Q} from "./mathb-authoring";
 import {decimal} from "./mathb-distributions";
@@ -17,32 +19,65 @@ const compound = (years: number, simple = false) => {
  return worked(checked(simple ? 'simple-interest' : 'compound-interest', [principal, rate, years], value,
   prompt,answer,hint,answer));
 };
-const saving = (n: number, loan = false) => {
- const initial = loan ? 10000 : 0, payment = loan ? -1000 : 1000, factor = 1.02;
- let balance = initial;
- for (let year = 0; year < n; year++) balance = factor * balance + payment;
- const formula = m`$A_0=${initial}$。利息の後に${loan ? '返済' : '入金'}するので $A_{k+1}=1.02A_k${loan ? '-' : '+'}1000$。`;
- const reason = loan
-  ? m`$L=1.02L-1000$ を満たす残高は $L=50000$。この値を引くと $A_{k+1}-50000=1.02(A_k-50000)$ です。`
-  : m`初回の入金には $n-1$ 回、最後の入金には $0$ 回の利息が付きます。$A_n$ は初項 $1000$、公比 $1.02$ の等比数列の初めの $n$ 項の和です。`;
- const term = loan
-  ? m`初期値との差は $A_0-50000=-40000$。従って $A_n=50000-40000(1.02)^n$ です。`
-  : m`$A_n=1000\dfrac{(1.02)^n-1}{0.02}$。`;
- const result = Number.isInteger(Number(decimal(balance)))
-  ? m`$n=${n}$ を代入すると $${Math.round(balance)}$ 円です。`
-  : m`$n=${n}$ を代入し、円未満を四捨五入すると $${Math.round(balance)}$ 円です。`;
- const steps = [
-  {title: '一年の残高', text: formula},
-  {title: loan ? '一定の残高との差' : '入金ごとの利息', text: reason},
-  {title: '一般項', text: term},
-  {title: '年末の残高', text: result},
- ];
- const question = checked(loan ? 'loan' : 'saving', [initial, factor, payment, n], balance,
-  m`初めの${loan ? '借入残高は $10000$ 円' : '残高は $0$ 円'}。毎年末、残高に $2\%$ の利息を付けた直後に $1000$ 円を${loan ? '返済' : '入金'}します。$${n}$ 年後の残高を、最後に円未満を四捨五入して求めなさい。`,
-  m`$${Math.round(balance)}$ 円。`, loan ? '返済の直前、昨年の残高は何倍ですか。' : '最初と最後の入金、それぞれに何回利息が付きますか。',
-  steps.map(step => step.text).join('\n'));
- return {...question, steps, answerInSteps: true};
-};
+type YearEnd={years:number;percent:number;payment:number;initial:number};
+const plans:YearEnd[]=[
+ {years:5,percent:2,payment:1000,initial:10000},
+ {years:2,percent:3,payment:900,initial:10000},
+ {years:3,percent:5,payment:1500,initial:12000},
+ {years:4,percent:1,payment:800,initial:10000},
+ {years:6,percent:4,payment:1200,initial:15000},
+ {years:7,percent:3,payment:1500,initial:14000},
+ {years:8,percent:2,payment:900,initial:12000},
+ {years:9,percent:4,payment:1600,initial:16000},
+];
+function saving(plan:YearEnd,loan=false){
+ const {years:n,percent,payment:d}=plan;
+ const initial=loan?plan.initial:0;
+ const factor=growth(percent),payment=loan?-d:d,rate=percent/100;
+ const change=loan?'返済':'入金';
+ let balance=initial;
+ for(let year=0;year<n;year++){
+  balance=factor*balance+payment;
+  if(balance<=0)throw Error("Choose a time before repayment is complete");
+ }
+ const steps:Step[]=[{title:"",text:
+  m`$k$ 年目の${change}直後の残高を $A_k$ とします。初めは $A_0=${initial}$ 円。利息を付けてから${change}します。`,
+  tex:m`A_{k+1}=${factor}A_k${loan?"-":"+"}${d}`}];
+ if(loan){
+  const task={kind:"loan" as const,initial,percent,payment:d};
+  const {fixed,before}=repaymentYear(task);
+  steps.push(
+   {title:"",text:m`利息が返済額と等しければ、残高は元に戻ります。その残高を $L$ 円とします。`,
+    tex:m`${rate}L=${d},\quad L=${fixed}`},
+   {title:"",text:m`初めの一年で、基準の $L=${fixed}$ 円と借入残高を比べます。利息で差も $${factor}$ 倍。両方から同額を引いても差は変わりません。`,
+    tex:m`L-A_{k+1}=${factor}(L-A_k)`,drawing:{kind:"balance",task,workingTex:""}},
+   {title:"",text:m`初めの差は $${fixed}-${initial}=${before}$ 円。$n$ 年後の差を基準から引きます。`,
+    tex:m`A_n=${fixed}-${before}(${factor})^n`}
+  );
+ }else{
+  const task={kind:"saving" as const,years:n,percent,payment:d};
+  steps.push(
+   {title:"",text:m`利息が付くのは入金の翌年から。最初の入金は $${n-1}$ 回、最後の入金は $0$ 回です。`,
+    tex:n===2?m`${d}(${factor}),\ ${d}`:m`${d}(${factor})^{${n-1}},\ \ldots,\ ${d}`,drawing:{kind:"balance",task,workingTex:""}},
+   {title:"",text:m`最後の入金から順にさかのぼって足すと、初項 $${d}$、公比 $${factor}$ の等比数列の和です。`,
+    tex:m`A_n=${d}\dfrac{(${factor})^n-1}{${rate}}`}
+  );
+ }
+ // Display the first two decimals, without rounding them into the
+ // final answer a second time. "balance" keeps the unrounded amount.
+ const rounded=Math.round(balance);
+ const cents=Math.floor(balance*100+1e-7);
+ const exact=Math.abs(cents-100*balance)<1e-7;
+ const shown=exact?String(cents/100):m`${(cents/100).toFixed(2)}\ldots`;
+ const result=exact&&cents%100===0?m`$${rounded}$ 円です。`:
+  m`$${shown}$ 円。円未満を四捨五入して $${rounded}$ 円です。`;
+ steps.push({title:"",text:m`$n=${n}$ を代入すると、${result}`});
+ const working=steps.map(s=>s.text+(s.tex?` $${s.tex}$。`:"")).join("\n");
+ const question=checked(loan?"loan":"saving",[initial,factor,payment,n],balance,
+  m`初めの${loan?"借入残高":"残高"}は $${initial}$ 円。毎年末、残高に $${percent}\%$ の利息を付けた直後に $${d}$ 円を${change}します。$${n}$ 年目の${change}直後の残高を求めなさい。円未満は最後に四捨五入します。`,
+  m`$${rounded}$ 円。`,loan?"返済の直前、昨年の残高は何倍ですか。":"最初と最後の入金には、それぞれ何回利息が付きますか。",working);
+ return {...question,steps,answerInSteps:true};
+}
 const fitting = (intercept: number, rate = false) => {
  const water = intercept===7 || intercept===8;
  const x0 = water?2:0, x1 = water?6:4;
@@ -108,7 +143,7 @@ const surveyDesign=word([
 ]);
 export const societyBanks=[
  B(chapter,"compound-growth","増加率と複利","一定額の増加と、一定割合の増加を区別します。",[m`一定額を足す変化は等差、一定割合を掛ける変化は等比で表せます。年率 $r$ なら一年後は $1+r$ 倍です。`,"税・手数料・途中の入出金・途中の丸めを省いた架空のモデルで考えます。"],"初めの時点と、何回増加するかを対応させます。",[S("simple","一定額を加えるモデル","毎年の利息の基準が最初の元金か確かめます。",nums.map(n=>compound(n,true))),S("compound","割合を繰り返すモデル","直前の残高を基準にします。",nums.map(n=>compound(n)))],sec[0]),
- B(chapter,"balance-recurrence","積立・返済と漸化式","一年間の操作を順番に式へ表します。",[m`$0$年後の残高を $A_0$ と書きます。利息が先、年末の積立が後なら $A_{n+1}=(1+r)A_n+d$。入金が先なら式が変わります。`,m`返済なら、利息を付けた後の借入残高から返済額を引きます。完済後まで同じ式を使って負の借入残高を作らず、最後の支払いを調整します。数値例は税・手数料なし、利率一定の架空のモデルです。`],"一期間に何がどの順番で起きるかを言葉で確認します。",[S("saving","年末に積み立てる","利息を付けてから入金します。",nums.map(n=>saving(n))),S("loan","年末に返済する","利息を付けてから返済します。",nums.map(n=>saving(n,true)))],sec[0]),
+ B(chapter,"balance-recurrence","積立・返済と漸化式","一年間の操作を順番に式へ表します。",[m`$0$年後の残高を $A_0$ と書きます。利息が先、年末の積立が後なら $A_{n+1}=(1+r)A_n+d$。入金が先なら式が変わります。`,m`返済なら、利息を付けた後の借入残高から返済額を引きます。完済後まで同じ式を使って負の借入残高を作らず、最後の支払いを調整します。数値例は税・手数料なし、利率一定の架空のモデルです。`],"一期間に何がどの順番で起きるかを言葉で確認します。",[S("saving","年末に積み立てる","利息を付けてから入金します。",plans.map(plan=>saving(plan))),S("loan","年末に返済する","利息を付けてから返済します。",plans.map(plan=>saving(plan,true)))],sec[0]),
  B(chapter,"data-function","データを一次関数で近似する","散布図の傾向を式に表し、単位と意味を読みます。",["観測値が一つの直線にぴったり乗るとは限りません。ここでは代表的な二点を使い、近似直線を決めます。すべての観測点を使った最小二乗直線とは一致しないことがあります。",m`直線 $y=ax+b$ の傾きは横一単位当たりの縦の変化です。切片は $x=0$ での予測値ですが、その値が現実に意味をもつかは対象によります。`],"軸の意味と単位を決め、予測を観測事実と区別します。",[S("slope","変化率を読む","二点間の変化量の比を計算します。",nums.map(n=>fitting(n,true))),S("predict","式を作って予測する","傾きと切片を求め、範囲内の値を代入します。",nums.map(n=>fitting(n)))],sec[1]),
  B(chapter,"residuals","残差と予測の限界","予測と観測のずれを調べ、モデルを見直します。",[m`残差は「観測値−予測値」です。異なる点の正負のずれが打ち消し合うため、比較には残差の二乗和なども使います。`,m`残差の二乗和が最小になるように係数を選ぶ方法が最小二乗法です。ただし誤差が小さいだけで因果関係や遠い範囲への予測が保証されるわけではありません。`],"計算した誤差と、モデルの適用範囲を両方確認します。",[S("residual","観測と予測の差","同じ横座標で値を比べます。",nums.map(n=>residual(n))),S("squared","ずれを二乗する","符号の打消しを避けます。",nums.map(n=>residual(n,true))),S("limits","モデルを使える範囲","データの範囲、条件、他の要因を確認します。",modelLimits)],sec[1]),
  B(chapter,"survey-simulation","調査とシミュレーション","調べる目的、集め方、結果の読み方をつなぎます。",["調査は現実の対象から情報を集めます。シミュレーションは仮定したモデルの下で結果を作ります。両者を同じデータとは扱いません。","目的→対象と条件→収集・実験→表や図で分析→限界を添えて報告、の順で進めます。自分で調べる場合も個人情報は必要以上に集めません。"],"調査は対象と抽出法、計算機実験は試行の条件と回数を記録します。",[S("frequency","実験の割合を読む","観測割合と理論確率を区別します。",nums.map(simulation)),S("design","調査・実験を計画する","目的に合う条件を具体的に書きます。",surveyDesign)],sec[2])

@@ -22,6 +22,7 @@ export type StepDrawing = {
 } & (
   | {kind:"unit"; task: import("../lib/trig-point").UnitTask}
   | {kind:"change"; task: import("../lib/point-change").Change}
+  | {kind:"balance"; task: import("./balance").BalanceTask}
   | {kind:"difference-walk"; task: import("./difference-walk").DifferenceWalk}
   | {kind:"matrix"; task: import("../lib/matrix-task").MatrixTask}
   | {kind:"posterior"; task: import("../lib/posterior").BoxDraw}

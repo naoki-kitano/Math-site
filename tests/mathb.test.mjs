@@ -403,3 +403,59 @@ test('induction on a multiple may leave more than one copy of the divisor',()=>{
    assert.ok(text.includes('も整数')&&text.includes('すべての正の整数'));
  }
 });
+
+test('use the rate, payment and starting balance in the prompt and round only once',async()=>{
+ const {repaymentYear}=await get('balance');
+ const requests=exercises.filter(q=>q.steps.some(s=>s.drawing?.kind==='balance'));
+ const examples=lessons.find(l=>l.slug==='mb-balance-recurrence').examples;
+ assert.ok(requests.length>=14&&requests.some(e=>e.lesson==='mb-society-check'));
+ const sets={saving:new Set(),loan:new Set()};
+ for(const q of [...examples,...requests]){
+  const [initial,percent,amount,n]=[...q.prompt.matchAll(/\$(\d+)(?:\\%)?\$/g)].map(m=>Number(m[1]));
+  const loan=q.prompt.includes('借入'),payment=loan?-amount:amount;
+  const state=q.steps.find(s=>s.drawing);
+  const {kind,task}=state.drawing;
+  assert.equal(kind,'balance');
+  assert.deepEqual(task,loan?{kind:'loan',initial,percent,payment:amount}:
+    {kind:'saving',years:n,percent,payment:amount});
+  const f=(100+percent)/100;
+  assert.equal(q.steps[0].tex,`A_{k+1}=${f}A_k${loan?'-':'+'}${amount}`);
+  const rule=q.steps.at(-2).tex;
+  if(loan){
+    const L=100*amount/percent;
+    const year=repaymentYear(task);
+    assert.equal(year.fixed,L);
+    assert.equal(year.before,L-initial);
+    assert.equal(year.after,L-year.end);
+    assert.equal(100*year.after,(100+percent)*year.before);
+    assert.equal(year.end,initial+percent*initial/100-amount);
+    assert.equal(state.tex,`L-A_{k+1}=${f}(L-A_k)`);
+    assert.equal(rule,`A_n=${L}-${L-initial}(${f})^n`);
+  }else{
+    assert.equal(initial,0);
+    assert.equal(rule,String.raw`A_n=${amount}\dfrac{(${f})^n-1}{${percent/100}}`);
+  }
+  let numerator=BigInt(initial),denominator=1n;
+  for(let i=0;i<n;i++){
+   denominator*=100n;
+   numerator=numerator*BigInt(100+percent)+BigInt(payment)*denominator;
+   assert.ok(numerator>0n,'no payment after payoff');
+  }
+  const final=String((numerator+denominator/2n)/denominator);
+  if(q.answer)assert.equal(q.answer,'$'+final+'$ 円。');
+  const solution=q.steps.at(-1).text;
+  assert.ok(solution.endsWith('$'+final+'$ 円です。'),solution);
+  const whole=numerator/denominator;
+  const cents=(numerator*100n/denominator)%100n;
+  const exact=numerator*100n%denominator===0n;
+  const show=exact?String(Number(whole)+Number(cents)/100):
+    String(whole)+'.'+String(cents).padStart(2,'0')+'\\ldots';
+  assert.ok(solution.includes('$'+show+'$'),solution);
+  if(q.lesson==='mb-balance-recurrence'||examples.includes(q)){
+    const name=initial+','+percent+','+amount;
+    assert.ok(!sets[task.kind].has(name),'the model was already given, only the number of years changed');
+    sets[task.kind].add(name);
+  }
+ }
+ assert.equal(sets.loan.size,8);assert.equal(sets.saving.size,8);
+});
