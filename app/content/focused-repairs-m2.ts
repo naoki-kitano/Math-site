@@ -513,6 +513,26 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`正接の分母は単位円上の点の横の座標です。円の真上と真下では横が $0$、縦が $\pm1$。横の座標で割れないので、そこに対応する角で正接は定義されません。`,
   },
   {
+    ids: ["trig-angle-change-practice-tangent-v1", "trig-angle-change-review-negative-cosine-v1"],
+    title: "座標から商を作る",
+    text: m`基準角の横と縦の長さに、象限に合う符号を付けます。単位円上の点が $(x,y)$ なら余弦は $x$。$x\ne0$ のとき、正接は $\dfrac yx$ です。`,
+  },
+  {
+    ids: ["trig-angle-change-practice-turn-v1"],
+    title: "一周分を引く",
+    text: m`一周すると単位円上の点は同じ位置に戻ります。角から $2\pi$ を引いても、横の座標である余弦の値は変わりません。`,
+  },
+  {
+    ids: ["trig-angle-change-practice-complement-cosine-v1"],
+    title: "直角だけ回す",
+    text: m`反時計回りに直角だけ回すと、上向きが左向きになります。$(x,y)$ は $(-y,x)$ に移るので、新しい横の座標は元の縦の座標の符号を変えた値です。`,
+  },
+  {
+    ids: ["trig-synthesis-check-check-angle-change-v1","trig-synthesis-check-check-review-angle-change-v1"],
+    title: "一周の差と反転",
+    text: m`$2\pi-\alpha$ と $-\alpha$ は一周の差で、終辺が同じです。$\alpha$ の点 $(x,y)$ を横軸に関して反転した点 $(x,-y)$ から、縦の正弦と横の余弦を読みます。`,
+  },
+  {
     ids: ["trig-angle-change-guided-negative-v1"],
     title: "正負の角の点を見比べる",
     text: m`$\theta$ と $-\theta$ に対応する点は、単位円上で $x$ 軸について対称です。$(x,y)$ が $(x,-y)$ に移るので、余弦は同じで正弦の符号だけが反転します。`,

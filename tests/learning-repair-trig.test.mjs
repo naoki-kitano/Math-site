@@ -123,3 +123,43 @@ test('the signs of the projected coordinates include the quadrant, with exact po
     else assert.equal(tan.startsWith('-'),x*y<0);
   }
 });
+const {changeAt,numericChange}=await loadContent('../lib/point-change');
+test('reflections bisect perpendiculars and rotations preserve the unit length through the whole arc',()=>{
+  const items=cases('change');
+  const moves=items.flatMap(q=>q.steps.map(s=>s.drawing).filter(d=>d?.kind==='change'));
+  assert.equal(items.length,17);
+  assert.equal(moves.length,19);
+  const vias=new Set();
+  for(const {task} of moves){
+    const {p,q,via,angle,foot:[mx,my]}=changeAt(task,0);
+    vias.add(via);
+    near(p.x*p.x+p.y*p.y,1);
+    near(q.x*q.x+q.y*q.y,1);
+    if(via==='vertical'){near(mx,0);near(q.y,p.y)}
+    if(via==='horizontal'){near(my,0);near(q.x,p.x)}
+    if(via==='complement'){near(mx,my);near(q.x,p.y);near(q.y,p.x)}
+    if(via==='quarter'){near(q.x,-p.y);near(q.y,p.x)}
+    if(task.kind==='value'){
+      const d=numericChange(task).degrees*Math.PI/180;
+      near(q.x,Math.cos(d));near(q.y,Math.sin(d));
+      if(task.ask.includes('tan')){assert.ok(q.x);near(q.y/q.x,Math.tan(d))}
+    }
+    for(let i=0;i<=32;i++){
+      const t=i/32,[x,y]=changeAt(task,t).end;
+      if(angle){
+        near(Math.hypot(x,y),1);
+        near(p.x*x+p.y*y,Math.cos(angle*t));
+        near(p.x*y-p.y*x,Math.sin(angle*t));
+      }else{
+        near((x-p.x)*(q.y-p.y),(y-p.y)*(q.x-p.x));
+        near(Math.hypot(x-mx,y-my),Math.abs(t-.5)*Math.hypot(q.x-p.x,q.y-p.y));
+      }
+      if(i===32){near(x,q.x);near(y,q.y)}
+    }
+  }
+  assert.deepEqual([...vias].sort(),['complement','cycle','half','horizontal','quarter','vertical']);
+  assert.throws(()=>numericChange({via:'half',source:90,ask:'tan'}));
+  const turn=items.find(q=>q.id==='review-trig-angle-change-practice-turn-v1');
+  assert.match(turn.steps[0].text,/2\\pi=/);
+  assert.equal(turn.steps[1].drawing.task.via,'cycle');
+});

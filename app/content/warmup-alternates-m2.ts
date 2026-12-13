@@ -362,8 +362,8 @@ export const warmupAlternatesM2 = {
     answer: m`第 $4$ 象限、正`,
   },
   "trig-angle-change-ready-complement-v1": {
-    kind: "paper", prompt: m`$\frac{3\pi}{8}$ の余角をラジアンで求めなさい。`,
-    hint: m`二つの角の和が直角になるようにします。`,
+    kind: "paper", prompt: m`$\frac{3\pi}{8}$ と合わせて直角になる角（余角）をラジアンで求めなさい。`,
+    hint: m`半回転の半分は何ラジアンですか。`,
     title: "直角から引く", reason: m`直角は $\frac{\pi}{2}$ です。分母をそろえると $\frac{4\pi}{8}-\frac{3\pi}{8}=\frac{\pi}{8}$ です。`,
     answer: m`$\frac{\pi}{8}$`,
   },

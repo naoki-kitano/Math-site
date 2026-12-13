@@ -19,9 +19,23 @@ function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.dra
 // their own camera test, probability areas use the sampler below.
 const linked=q=>q.steps.find(s=>s.drawing&&!["box","probability"].includes(s.drawing.kind))?.drawing;
 const examples=env.MATHCANVAS_PICTURE_SOURCE==="examples";
-const catalogue=examples?Object.fromEntries(lessons.flatMap(l=>l.examples.map((e,i)=>[
-  l.slug+"-"+(i+1),{...e,lesson:l.slug,anchor:i?"example-"+(i+1):"examples"}
-]).filter(([,e])=>linked(e)||areaFor(e)))):exerciseById;
+const {distinctSteps}=await loadContent("../lib/step-heading");
+function exampleCases(lesson){
+  return lesson.examples.flatMap((e,i)=>{
+    const steps=distinctSteps(e.steps),id=lesson.slug+"-"+(i+1);
+    const count=steps.filter(s=>s.drawing).length;
+    return steps.flatMap((s,j)=>{
+      if(!s.drawing)return [];
+      // Keep the original step number. Selecting only the first drawing would
+      // silently leave the second construction of a comparison untested.
+      const item={lesson:lesson.slug,anchor:i?"example-"+(i+1):"examples",
+        steps:steps.map((v,k)=>k===j?v:{...v,drawing:undefined}),comparison:count>1};
+      if(!linked(item)&&!areaFor(item))return [];
+      return [[count>1?id+"-step-"+(j+1):id,item]];
+    });
+  });
+}
+const catalogue=examples?Object.fromEntries(lessons.flatMap(exampleCases)):exerciseById;
 const cases=(examples?Object.keys(catalogue):[
  ...Object.keys(slices),...Object.keys(roundTrips),
  ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
@@ -61,7 +75,10 @@ async function open(id) {
   const steps=catalogue[id].steps;
   const drawingIndex=steps.findIndex(s=>s.drawing);
   const limit=drawingIndex<0?steps.length+1:drawingIndex+1;
-  for(let i=0;i<limit&&!(await figure.count());i++)await next.click();
+  if(examples&&catalogue[id].comparison){
+    for(let i=0;i<drawingIndex;i++)await next.click();
+    assert.equal(await page.locator(task+" .example-walkthrough").getAttribute("data-step"),String(drawingIndex),id);
+  }else for(let i=0;i<limit&&!(await figure.count());i++)await next.click();
   assert.equal(await figure.count(),1,id+" missing diagram at step "+limit);
   await svg.waitFor();
   const work=steps.find(s=>s.drawing?.workingTex!==undefined);

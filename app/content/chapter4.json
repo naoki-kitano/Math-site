@@ -119,40 +119,22 @@
       "rule": "$\\sin(-\\theta)=-\\sin\\theta$、$\\cos(-\\theta)=\\cos\\theta$。$\\sin(\\pi-\\theta)=\\sin\\theta$、$\\cos(\\pi-\\theta)=-\\cos\\theta$。$\\sin(\\pi+\\theta)=-\\sin\\theta$、$\\cos(\\pi+\\theta)=-\\cos\\theta$。$\\sin (\\frac{\\pi}{2}-\\theta)=\\cos \\theta$、$\\cos (\\frac{\\pi}{2}-\\theta)=\\sin \\theta$。正接は余弦がゼロでないことを確かめて商を取ります。 $\\sin (\\frac{\\pi}{2}+\\theta)=\\cos \\theta$、$\\cos (\\frac{\\pi}{2}+\\theta)=-\\sin \\theta$。",
       "examples": [
         {
-          "title": "第二象限で符号を決める",
-          "prompt": "$\\sin (\\frac{5\\pi}{6})$ と $\\cos (\\frac{5\\pi}{6})$ を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "$\\frac{5\\pi}{6}=\\pi-\\frac{\\pi}{6}$ なので、第一象限の点を縦軸で反転します。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\sin (\\frac{5\\pi}{6})=\\sin (\\frac{\\pi}{6})=\\frac{1}{2}$、$\\cos (\\frac{5\\pi}{6})=-\\cos (\\frac{\\pi}{6})=-\\frac{\\sqrt{3}}{2}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "正弦 $\\frac{1}{2}$、余弦 $-\\frac{\\sqrt{3}}{2}$。 第二象限では縦は正、横は負です。"
-            }
-          ]
+          "title": "どちらの軸に映すか",
+          "change": {
+            "kind": "mirrors",
+            "reference": 30
+          }
         },
         {
-          "title": "余角で横と縦を交換する",
-          "prompt": "$0<\\theta<\\frac{\\pi}{2}$、$\\cos \\theta=\\frac{3}{5}$ のとき、$\\sin (\\frac{\\pi}{2}-\\theta)$ を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "余角の正弦は元の角の余弦です。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\sin (\\frac{\\pi}{2}-\\theta)=\\cos \\theta=\\frac{3}{5}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\frac{3}{5}$。 余角も第一象限にあり正です。"
-            }
-          ]
+          "title": "直角から引くときと足すとき",
+          "change": {
+            "kind": "swap",
+            "point": [
+              24,
+              7,
+              25
+            ]
+          }
         }
       ],
       "supplements": [
@@ -1211,327 +1193,187 @@
     },
     {
       "family": "reflection",
-      "prompt": "$\\frac{2\\pi}{3}$ はどの象限の角ですか。また余弦の符号を答えなさい。",
-      "answer": "第二象限、余弦は負。",
-      "hints": [
-        "$\\frac{\\pi}{2}$ と $\\pi$ の間にあります。",
-        "$\\frac{\\pi}{2}<\\frac{2\\pi}{3}<\\pi$。横の座標は負です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\frac{\\pi}{2}$ と $\\pi$ の間にあります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\pi}{2}<\\frac{2\\pi}{3}<\\pi$。横の座標は負です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "第二象限、余弦は負。"
-        }
-      ],
       "id": "trig-angle-change-ready-quadrant-v1",
       "lesson": "trig-angle-change",
       "stage": "ready",
       "kind": "paper",
-      "repair": "reflection"
-    },
-    {
-      "family": "complement",
-      "prompt": "$\\frac{\\pi}{6}$ の余角をラジアンで求めなさい。",
-      "answer": "$\\frac{\\pi}{3}$。",
+      "repair": "reflection",
+      "prompt": "$\\frac{2\\pi}{3}$ はどの象限の角ですか。余弦の符号も答えなさい。",
       "hints": [
-        "和が直角 $\\frac{\\pi}{2}$ になる角です。",
-        "$\\frac{\\pi}{2}-\\frac{\\pi}{6}=\\frac{\\pi}{3}$。"
+        "直角を越えていますか。単位円上の点は右と左のどちらにありますか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "和が直角 $\\frac{\\pi}{2}$ になる角です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\pi}{2}-\\frac{\\pi}{6}=\\frac{\\pi}{3}$。"
+          "title": "横の座標の符号",
+          "text": "第2象限では、点は $y$ 軸の左にあります。横の座標が負なので余弦も負です。",
+          "tex": "\\frac{\\pi}{2}<\\frac{2\\pi}{3}<\\pi,\\quad\\cos\\frac{2\\pi}{3}<0"
         }
       ],
+      "answer": "第2象限、余弦は負。",
+      "answerInSteps": true
+    },
+    {
+      "family": "complement",
       "id": "trig-angle-change-ready-complement-v1",
       "lesson": "trig-angle-change",
       "stage": "ready",
       "kind": "paper",
       "repair": "complement",
+      "prompt": "$\\frac{\\pi}{6}$ と合わせて直角になる角（余角）をラジアンで求めなさい。",
+      "hints": [
+        "直角は一周の何倍ですか。"
+      ],
+      "steps": [
+        {
+          "title": "直角の残り",
+          "text": "直角は $\\frac{\\pi}{2}$ ラジアンです。分母をそろえて引きます。",
+          "tex": "\\frac{\\pi}{2}-\\frac{\\pi}{6}=\\frac{2\\pi}{6}=\\frac{\\pi}{3}"
+        }
+      ],
+      "answer": "$\\frac{\\pi}{3}$。",
       "answerInSteps": true
     },
     {
       "family": "reflection",
-      "prompt": "$\\sin (-\\frac{\\pi}{6})$ を、横軸の反転を使って求めなさい。",
-      "answer": "$-\\frac{1}{2}$。",
-      "hints": [
-        "反転で縦の符号が変わります。",
-        "$\\sin (-\\frac{\\pi}{6})=-\\sin (\\frac{\\pi}{6})=-\\frac{1}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "反転で縦の符号が変わります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin (-\\frac{\\pi}{6})=-\\sin (\\frac{\\pi}{6})=-\\frac{1}{2}$。"
-        }
-      ],
       "id": "trig-angle-change-guided-negative-v1",
       "lesson": "trig-angle-change",
       "stage": "guided",
-      "kind": "paper",
       "repair": "reflection",
-      "answerInSteps": true
+      "change": {
+        "kind": "value",
+        "via": "horizontal",
+        "source": 30,
+        "ask": "sin"
+      }
     },
     {
       "family": "complement",
-      "prompt": "$0<\\theta<\\frac{\\pi}{2}$、$\\sin \\theta=\\frac{3}{5}$ のとき、$\\cos (\\frac{\\pi}{2}-\\theta)$ を求めなさい。",
-      "answer": "$\\frac{3}{5}$。",
-      "hints": [
-        "余角の余弦は元の正弦です。",
-        "$\\cos (\\frac{\\pi}{2}-\\theta)=\\sin \\theta$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余角の余弦は元の正弦です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos (\\frac{\\pi}{2}-\\theta)=\\sin \\theta$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{3}{5}$。"
-        }
-      ],
       "id": "trig-angle-change-guided-swap-v1",
       "lesson": "trig-angle-change",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "complement"
+      "repair": "complement",
+      "change": {
+        "kind": "complement",
+        "point": [
+          12,
+          5,
+          13
+        ],
+        "given": "sin"
+      }
     },
     {
       "family": "reflection",
-      "prompt": "$\\sin (\\frac{2\\pi}{3})$ を求めなさい。",
-      "answer": "$\\frac{\\sqrt{3}}{2}$。",
-      "hints": [
-        "$\\frac{2\\pi}{3}=\\pi-\\frac{\\pi}{3}$、縦は正です。",
-        "$\\sin (\\frac{2\\pi}{3})=\\sin (\\frac{\\pi}{3})=\\frac{\\sqrt{3}}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\frac{2\\pi}{3}=\\pi-\\frac{\\pi}{3}$、縦は正です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin (\\frac{2\\pi}{3})=\\sin (\\frac{\\pi}{3})=\\frac{\\sqrt{3}}{2}$。"
-        }
-      ],
       "id": "trig-angle-change-practice-sine-v1",
       "lesson": "trig-angle-change",
       "stage": "practice",
-      "kind": "paper",
       "repair": "reflection",
-      "answerInSteps": true
+      "change": {
+        "kind": "value",
+        "via": "vertical",
+        "source": 60,
+        "ask": "sin"
+      }
     },
     {
       "family": "reflection",
-      "prompt": "$\\cos (\\frac{7\\pi}{6})$ を求めなさい。",
-      "answer": "$-\\frac{\\sqrt{3}}{2}$。",
-      "hints": [
-        "第三象限で横は負、基準角は $\\frac{\\pi}{6}$ です。",
-        "$\\cos (\\frac{7\\pi}{6})=-\\cos (\\frac{\\pi}{6})$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第三象限で横は負、基準角は $\\frac{\\pi}{6}$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos (\\frac{7\\pi}{6})=-\\cos (\\frac{\\pi}{6})$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-\\frac{\\sqrt{3}}{2}$。"
-        }
-      ],
       "id": "trig-angle-change-practice-cosine-v1",
       "lesson": "trig-angle-change",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "reflection"
+      "repair": "reflection",
+      "change": {
+        "kind": "value",
+        "via": "half",
+        "source": 30,
+        "ask": "cos"
+      }
     },
     {
       "family": "reflection",
-      "prompt": "$\\tan (\\frac{3\\pi}{4})$ を求めなさい。",
-      "answer": "$-1$。",
-      "hints": [
-        "第二象限なので商は負です。余弦はゼロではありません。",
-        "$\\tan (\\frac{3\\pi}{4})=\\frac{\\frac{\\sqrt{2}}{2}}{-\\frac{\\sqrt{2}}{2}}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第二象限なので商は負です。余弦はゼロではありません。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\tan (\\frac{3\\pi}{4})=\\frac{\\frac{\\sqrt{2}}{2}}{-\\frac{\\sqrt{2}}{2}}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$-1$。"
-        }
-      ],
       "id": "trig-angle-change-practice-tangent-v1",
       "lesson": "trig-angle-change",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "reflection"
+      "repair": "reflection",
+      "change": {
+        "kind": "value",
+        "via": "vertical",
+        "source": 45,
+        "ask": "tan"
+      }
     },
     {
       "family": "reflection",
-      "prompt": "$\\cos (\\frac{13\\pi}{6})$ を求めなさい。",
-      "answer": "$\\frac{\\sqrt{3}}{2}$。",
-      "hints": [
-        "一周を引いても座標は同じです。",
-        "$\\frac{13\\pi}{6}-2\\pi=\\frac{\\pi}{6}$、$\\cos (\\frac{13\\pi}{6})=\\cos (\\frac{\\pi}{6})$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "一周を引いても座標は同じです。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{13\\pi}{6}-2\\pi=\\frac{\\pi}{6}$、$\\cos (\\frac{13\\pi}{6})=\\cos (\\frac{\\pi}{6})$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{\\sqrt{3}}{2}$。"
-        }
-      ],
       "id": "trig-angle-change-practice-turn-v1",
       "lesson": "trig-angle-change",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "reflection"
+      "repair": "reflection",
+      "change": {
+        "kind": "value",
+        "via": "cycle",
+        "source": 45,
+        "ask": "cos"
+      }
     },
     {
       "family": "complement",
-      "prompt": "$0<\\theta<\\frac{\\pi}{2}$、$\\cos \\theta=\\frac{4}{5}$ のとき、$\\sin (\\frac{\\pi}{2}-\\theta)$ を求めなさい。",
-      "answer": "$\\frac{4}{5}$。",
-      "hints": [
-        "余角の正弦を余弦に直します。",
-        "$\\sin (\\frac{\\pi}{2}-\\theta)=\\cos \\theta$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余角の正弦を余弦に直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin (\\frac{\\pi}{2}-\\theta)=\\cos \\theta$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{4}{5}$。"
-        }
-      ],
       "id": "trig-angle-change-practice-complement-sine-v1",
       "lesson": "trig-angle-change",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "complement"
+      "repair": "complement",
+      "change": {
+        "kind": "complement",
+        "point": [
+          15,
+          8,
+          17
+        ],
+        "given": "cos"
+      }
     },
     {
       "family": "complement",
-      "prompt": "$0<\\theta<\\frac{\\pi}{2}$、$\\sin \\theta=\\frac{5}{13}$ のとき、$\\cos (\\frac{\\pi}{2}+\\theta)$ を求めなさい。",
-      "answer": "$-\\frac{5}{13}$。",
-      "hints": [
-        "四分の一周の回転で点 $(x,y)$ は $(-y,x)$ に移ります。",
-        "$\\cos (\\frac{\\pi}{2}+\\theta)=-\\sin \\theta$ を使います。"
-      ],
-      "steps": [
-        {
-          "title": "回転後の横を見る",
-          "text": "四分の一周の回転で点 $(x,y)$ は $(-y,x)$ に移ります。"
-        },
-        {
-          "title": "対応する式に直す",
-          "text": "$\\cos (\\frac{\\pi}{2}+\\theta)=-\\sin \\theta=-\\frac{5}{13}$。"
-        },
-        {
-          "title": "符号を確認する",
-          "text": "回転後の角は第二象限なので、余弦は負の $-\\frac{5}{13}$ です。"
-        }
-      ],
       "id": "trig-angle-change-practice-complement-cosine-v1",
       "lesson": "trig-angle-change",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "complement"
+      "repair": "complement",
+      "change": {
+        "kind": "quarter",
+        "point": [
+          12,
+          5,
+          13
+        ],
+        "given": "sin"
+      }
     },
     {
       "family": "reflection",
-      "prompt": "$\\cos (-\\frac{2\\pi}{3})$ と $\\tan (-\\frac{2\\pi}{3})$ を求めなさい。",
-      "answer": "余弦 $-\\frac{1}{2}$、正接 $\\sqrt3$。",
-      "hints": [
-        "余弦は負角でも同じです。正弦は符号が反対です。",
-        "$\\cos (-\\frac{2\\pi}{3})=-\\frac{1}{2}$、$\\sin (-\\frac{2\\pi}{3})=-\\frac{\\sqrt{3}}{2}$、その商は $\\sqrt3$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余弦は負角でも同じです。正弦は符号が反対です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos (-\\frac{2\\pi}{3})=-\\frac{1}{2}$、$\\sin (-\\frac{2\\pi}{3})=-\\frac{\\sqrt{3}}{2}$、その商は $\\sqrt3$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "余弦 $-\\frac{1}{2}$、正接 $\\sqrt3$。"
-        }
-      ],
       "id": "trig-angle-change-review-negative-cosine-v1",
       "lesson": "trig-angle-change",
       "stage": "review",
-      "kind": "paper",
-      "repair": "reflection"
+      "repair": "reflection",
+      "change": {
+        "kind": "value",
+        "via": "horizontal",
+        "source": 120,
+        "ask": "cos-tan"
+      }
     },
     {
       "family": "complement",
-      "prompt": "$0<\\theta<\\frac{\\pi}{2}$、$\\cos \\theta=\\frac{5}{13}$ のとき、$\\sin (\\frac{\\pi}{2}-\\theta)$ を求めなさい。",
-      "answer": "$\\frac{5}{13}$。",
-      "hints": [
-        "正弦を余弦に交換して与えられた値を使います。",
-        "$\\sin (\\frac{\\pi}{2}-\\theta)=\\cos \\theta=\\frac{5}{13}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正弦を余弦に交換して与えられた値を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin (\\frac{\\pi}{2}-\\theta)=\\cos \\theta=\\frac{5}{13}$。"
-        }
-      ],
       "id": "trig-angle-change-review-complement-v1",
       "lesson": "trig-angle-change",
       "stage": "review",
-      "kind": "paper",
       "repair": "complement",
-      "answerInSteps": true
+      "change": {
+        "kind": "complement",
+        "point": [
+          5,
+          12,
+          13
+        ],
+        "given": "cos"
+      }
     },
     {
       "family": "recover",
@@ -4082,59 +3924,25 @@
     },
     {
       "family": "reflection",
-      "prompt": "$\\cos (\\frac{11\\pi}{6})$ と $\\sin (-\\frac{\\pi}{3})$ を求めなさい。",
-      "answer": "余弦 $\\frac{\\sqrt{3}}{2}$、正弦 $-\\frac{\\sqrt{3}}{2}$。",
-      "hints": [
-        "前者は一周から $\\frac{\\pi}{6}$ 戻った角、後者は横軸反転です。",
-        "$\\cos (\\frac{11\\pi}{6})=\\cos (\\frac{\\pi}{6})$、$\\sin (-\\frac{\\pi}{3})=-\\sin (\\frac{\\pi}{3})$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "前者は一周から $\\frac{\\pi}{6}$ 戻った角、後者は横軸反転です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos (\\frac{11\\pi}{6})=\\cos (\\frac{\\pi}{6})$、$\\sin (-\\frac{\\pi}{3})=-\\sin (\\frac{\\pi}{3})$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "余弦 $\\frac{\\sqrt{3}}{2}$、正弦 $-\\frac{\\sqrt{3}}{2}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-angle-change-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-reflection"
+      "repair": "check-reflection",
+      "change": {
+        "kind": "pair",
+        "reference": 30
+      }
     },
     {
       "family": "reflection",
-      "prompt": "$\\cos (\\frac{5\\pi}{3})$ と $\\sin (-\\frac{\\pi}{4})$ を求めなさい。",
-      "answer": "余弦 $\\frac{1}{2}$、正弦 $-\\frac{\\sqrt{2}}{2}$。",
-      "hints": [
-        "第四象限の横は正、負角の正弦は元の正弦と反対です。",
-        "$\\cos (\\frac{5\\pi}{3})=\\cos (\\frac{\\pi}{3})=\\frac{1}{2}$、$\\sin (-\\frac{\\pi}{4})=-\\sin (\\frac{\\pi}{4})$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第四象限の横は正、負角の正弦は元の正弦と反対です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos (\\frac{5\\pi}{3})=\\cos (\\frac{\\pi}{3})=\\frac{1}{2}$、$\\sin (-\\frac{\\pi}{4})=-\\sin (\\frac{\\pi}{4})$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "余弦 $\\frac{1}{2}$、正弦 $-\\frac{\\sqrt{2}}{2}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-angle-change-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-reflection"
+      "repair": "check-reflection",
+      "change": {
+        "kind": "pair",
+        "reference": 60
+      }
     },
     {
       "family": "recover",

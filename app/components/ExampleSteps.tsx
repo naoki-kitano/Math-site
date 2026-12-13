@@ -5,7 +5,7 @@ import { Steps } from "./StepList";
 import {exampleFrame} from "../lib/example-diagram-order";
 import {distinctSteps} from "../lib/step-heading";
 import LearningStepControls from "./LearningStepControls";
-import {DiagramLayoutContext} from "./DiagramLayout";
+import {DiagramLayoutContext,StillIllustrations} from "./DiagramLayout";
 import {useStepAlignment} from "../lib/use-step-alignment";
 
 const shortScreen="(max-width: 759px) and (max-height: 740px)";
@@ -18,7 +18,7 @@ function subscribeToSize(callback:()=>void) {
 
 export type CompletionAction={label:string;onClick:()=>void;secondaryLabel?:string;onSecondary?:()=>void};
 /** One control continues the explanation, then the next learning task. */
-export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,onCompletionChange,onStepChange,onProgressChange,onContinue,onBack,completionAction,children,visualSteps=[],visualAfter,pairWithStep=false}:{contextTitle?:string;conclusion?:ReactNode;steps:Step[];onCompletionChange?:(complete:boolean)=>void;onStepChange?:(step:number,complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void;completionAction?:CompletionAction;children?:ReactNode;visualSteps?:ReactNode[];visualAfter?:number;pairWithStep?:boolean|"always"}){
+export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,comparisons,onCompletionChange,onStepChange,onProgressChange,onContinue,onBack,completionAction,children,visualSteps=[],visualAfter,pairWithStep=false}:{contextTitle?:string;conclusion?:ReactNode;steps:Step[];comparisons?:ReadonlyMap<number,ReactNode>;onCompletionChange?:(complete:boolean)=>void;onStepChange?:(step:number,complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void;completionAction?:CompletionAction;children?:ReactNode;visualSteps?:ReactNode[];visualAfter?:number;pairWithStep?:boolean|"always"}){
  const steps=distinctSteps(sourceSteps),[count,setCount]=useState(1),[expanded,setExpanded]=useState(false);
  const id=useId(),details=useRef<HTMLDetailsElement>(null),panel=useRef<HTMLDivElement>(null);
  // A diagram can be the reason to choose the next calculation. Keep it
@@ -46,13 +46,28 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
  // picture can supply the result after showing how to reach it.
  const entry=steps[step];
  const working=entry?.drawing?.workingTex;
- const currentStep=paired&&!expanded&&working!==undefined?{...entry,tex:working}:entry;
+ const comparison=comparisons?.get(step);
+ const currentStep=(paired||comparison)&&!expanded&&working!==undefined?{...entry,tex:working}:entry;
  const action=complete?completionAction:undefined;
- useStepAlignment(panel,`${current}-${together}`,!expanded);
+ useStepAlignment(panel,expanded?"overview":`${current}-${together}`,!expanded||!!comparisons);
  return <div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>
-  {!!total&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value={true}>{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[currentStep]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
-  <DiagramLayoutContext.Provider value={!expanded}><div className="walkthrough-visuals">{paired&&!expanded&&visualSteps[0]}{children}</div></DiagramLayoutContext.Provider>
+  {!!total&&!expanded&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value={true}>{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[currentStep]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
+  {!expanded&&<DiagramLayoutContext.Provider value={true}>
+    <div className="walkthrough-visuals">{comparison??(paired&&visualSteps[0])}{children}</div>
+  </DiagramLayoutContext.Provider>}
   <LearningStepControls className="walkthrough-actions" onPrevious={action?action.onSecondary:current>1?()=>go(back):onBack} previousLabel={action?.secondaryLabel} onNext={action?action.onClick:complete?onContinue:()=>go(forward)} nextLabel={action?.label}/>
-  {canExpand&&<details ref={details} className="supplement" onToggle={e=>{setExpanded(e.currentTarget.open);report(current,e.currentTarget.open);}}><summary>解説をまとめて読む</summary>{after>0&&<Steps contextTitle={contextTitle} steps={steps.slice(0,after)} showNumbers={false}/>}{after===steps.length&&conclusion}{expanded&&visualSteps}{after<steps.length&&<Steps contextTitle={contextTitle} steps={steps.slice(after)} showNumbers={false}/>}{after<steps.length&&conclusion}</details>}
+  {canExpand&&<StillIllustrations.Provider value={true}><details ref={details} className="supplement" onToggle={e=>{setExpanded(e.currentTarget.open);report(current,e.currentTarget.open);}}><summary>解説をまとめて読む</summary>
+    {comparisons?<><div className="comparison-steps">{steps.map((s,i)=><div key={i} data-step-content={expanded&&i===0?"":undefined}>
+      <Steps contextTitle={contextTitle} steps={[s]} showNumbers={false}/>
+      {expanded&&comparisons.get(i)}
+    </div>)}</div>{conclusion}</>:<>
+      {after>0&&<Steps contextTitle={contextTitle} steps={steps.slice(0,after)} showNumbers={false}/>}
+      {after===steps.length&&conclusion}
+      {expanded&&visualSteps}
+      {after<steps.length&&<Steps contextTitle={contextTitle} steps={steps.slice(after)} showNumbers={false}/>}
+      {after<steps.length&&conclusion}
+    </>}
+    {expanded&&children}
+  </details></StillIllustrations.Provider>}
  </div>;
 }

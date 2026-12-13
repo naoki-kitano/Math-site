@@ -586,11 +586,20 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 角を変えた三角関数の値 / reflection
   {
     "横軸に関する反転を使う": ["trig-angle-change-guided-negative-v1"],
-    "角の位置から値を決める": [
+    "基準角と象限から符号を決める": [
       "trig-angle-change-practice-sine-v1", "trig-angle-change-practice-cosine-v1",
-      "trig-angle-change-practice-tangent-v1", "trig-angle-change-practice-turn-v1",
-      "trig-angle-change-review-negative-cosine-v1",
     ],
+    "座標を使って正接まで求める": [
+      "trig-angle-change-practice-tangent-v1", "trig-angle-change-review-negative-cosine-v1",
+    ],
+    "一周を取り除いて座標を読む": ["trig-angle-change-practice-turn-v1"],
+  },
+  {
+    "余角で座標を交換する": [
+      "trig-angle-change-guided-swap-v1", "trig-angle-change-practice-complement-sine-v1",
+      "trig-angle-change-review-complement-v1",
+    ],
+    "直角だけ回して元の縦座標の符号を反転する": ["trig-angle-change-practice-complement-cosine-v1"],
   },
   // 三角関数の相互関係 / recover
   {

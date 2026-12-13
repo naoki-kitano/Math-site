@@ -761,7 +761,7 @@ test('trigonometry diagrams cover examples with strict math and correctly placed
     assert.ok(saved.length<=l.examples.length,l.slug);
     for(const [i,example] of l.examples.entries()){
       const drawn=example.steps.filter(s=>s.drawing);
-      assert.equal(Number(!!saved[i])+drawn.length,1,l.slug+" "+(i+1));
+      assert.equal(Number(!!saved[i])+Number(drawn.length>0),1,l.slug+" "+(i+1));
     }
   }
   const walk=value=>{

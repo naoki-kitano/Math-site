@@ -9,7 +9,7 @@ import {knownExercise,knownReviewOf} from "../content/foundation-links";
 import {sitePath} from "../lib/site-path";
 import {diagnosticTarget,validDiagnosticTrail} from "../content/diagnostic-paths";
 import {useQuery} from "../lib/use-query";
-import {stepPicture} from "./StepPicture";
+import {stepPicture,comparisonPictures} from "./StepPicture";
 import {mathBExampleVisualSteps} from "./MathBDiagrams";
 import MathBSimulation from "./MathBSimulation";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
@@ -192,16 +192,17 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     </section>}
     {lesson.examples.map((e,i)=>{
       const figure={slug:lesson.slug,index:i,exampleId:e.id};
-      const picture=stepPicture(e.steps,e.id??i);
+      const comparisons=comparisonPictures(e.steps,e.id??i);
+      const picture=comparisons?null:stepPicture(e.steps,e.id??i);
       const paired=picture?.after??illustratedStep(lesson.slug,i);
       const visualAfter=paired??calculusVisualAfter(lesson.slug,i);
-      const visualSteps=picture?[picture.node]:visualAfter!==undefined
+      const visualSteps=comparisons?[]:picture?[picture.node]:visualAfter!==undefined
         ? [<ExampleDiagram key={e.id??i} {...figure}/>]
         : subject==="数学B"?mathBExampleVisualSteps(lesson.slug,i):functionVisualSteps(lesson.slug,i);
       const id=`example-${i}`,guidedId=`guided-${i}`,pair=guided(i),afterExample=tasks[tasks.findIndex(t=>t.id===id)+1];
       return <Fragment key={e.id??i}>
-        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={picture?.pair??(paired!==undefined)} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
-          {!visualSteps.length&&<ExampleDiagram {...figure} step={exampleProgress[i]?.step??0}
+        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} comparisons={comparisons} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={picture?.pair??(paired!==undefined)} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
+          {!visualSteps.length&&!comparisons&&<ExampleDiagram {...figure} step={exampleProgress[i]?.step??0}
             complete={exampleProgress[i]?.complete??(distinctSteps(e.steps).length<=1)}/>}
         </ExampleSteps></article></section>}
         {lesson.guidedAfterExamples&&pair.length>0&&show(guidedId)&&<section className="block task-pane" id={i===0?"guided":`guided-${i+1}`} data-task-pane={guidedId} hidden={task!==guidedId}><h2>一緒に解く</h2><Practice startAt={startAt(guidedId)} active={task===guidedId} items={pair} label="一緒に解く" onBack={flowFor(guidedId).onBack} onProgressChange={flowFor(guidedId).onProgressChange} onComplete={afterExample&&tasks[tasks.findIndex(t=>t.id===guidedId)+1]?()=>go(tasks[tasks.findIndex(t=>t.id===guidedId)+1].id):undefined}/></section>}

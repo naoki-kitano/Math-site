@@ -262,9 +262,28 @@ test('the diagram occupies one meaningful place and going back visits the same d
  const {default:Diagram}=await loadDisplay('ExampleDiagram');
  const {createElement}=await import('react');
  const {renderToStaticMarkup}=await import('react-dom/server');
- const {stepPicture}=await loadDisplay("StepPicture");
+ const {stepPicture,comparisonPictures}=await loadDisplay("StepPicture");
  let paired=0,standalone=0,attached=0;
  for(const {slug,examples} of lessons)for(const [index,e] of examples.entries()){
+  const comparisons=comparisonPictures(e.steps,e.id??index);
+  if(comparisons){
+   attached++;
+   paired++;
+   const read=distinctSteps(e.steps);
+   assert.equal(illustratedStep(slug,index),undefined,slug);
+   assert.equal(calculusVisualAfter(slug,index),undefined,slug);
+   assert.deepEqual([...comparisons.keys()],read.flatMap((s,i)=>s.drawing?[i]:[]),slug);
+   for(const [i,node] of comparisons){
+    const html=renderToStaticMarkup(node);
+    assert.match(html,/<svg\b/,slug);
+    assert.doesNotMatch(html,/math-error|katex-error/,slug);
+    const f=exampleFrame(read.length,0,0,false,i+1);
+    assert.equal(f.step,i);
+    assert.equal(f.last,i===read.length-1);
+    if(i)assert.equal(f.back,i);
+   }
+   continue;
+  }
   const picture=stepPicture(e.steps,e.id??index);
   if(picture){
    attached++;
@@ -299,7 +318,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,44);
+ assert.equal(attached,46);
  assert.equal(paired,221);
  assert.equal(standalone,1);
 });

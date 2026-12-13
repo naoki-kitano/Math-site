@@ -1,4 +1,5 @@
 import {unitReview} from "./unit-exercises";
+import {changeReview} from "./change-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -690,12 +691,9 @@ export const practiceAlternatesM2 = {
   "trig-unit-circle-practice-quadrant-v1": unitReview({kind:"signs",quadrant:2}),
   "trig-unit-circle-review-axis-v1": unitReview({kind:"poles",symmetric:true}),
   // 角を変えた三角関数の値
-  "trig-angle-change-guided-negative-v1": {
-    kind: "paper", prompt: m`単位円で $x$ 軸に関する対称移動を使い、$\sin\left(-\dfrac{\pi}3\right)$ を求めなさい。`,
-    hint: m`対称移動で符号が変わる座標はどちらですか。`,
-    title: "縦の座標の符号を反転する", reason: m`$\dfrac{\pi}3$ で縦の座標は $\dfrac{\sqrt3}2$。$x$ 軸に関して対称な点では縦の座標の符号が変わるので、答えは $-\dfrac{\sqrt3}2$ です。`,
-    answer: m`$-\dfrac{\sqrt3}2$`,
-  },
+  "trig-angle-change-guided-negative-v1": changeReview({kind:"value",via:"horizontal",source:60,ask:"sin"}),
+  "trig-angle-change-practice-turn-v1": changeReview({kind:"value",via:"cycle",source:150,ask:"cos"}),
+  "trig-angle-change-practice-complement-cosine-v1": changeReview({kind:"quarter",point:[5,12,13],given:"sin"}),
   // 三角関数の相互関係
   "trig-identities-ready-square-v1": {
     kind: "paper", prompt: m`$\sin\theta=-\dfrac35$ のとき $\cos^2\theta$ を求めなさい。`,

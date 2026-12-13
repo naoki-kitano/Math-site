@@ -2,14 +2,17 @@ import type {Exercise,Example,Lesson} from "./lessons";
 import {reader,spec} from "./topic-items";
 import {angleQuestion,angleSample} from "./radian-exercises";
 import {unitQuestion,unitSample} from "./unit-exercises";
+import {changeQuestion,changeSample} from "./change-exercises";
 import data from "./chapter4.json";
 
 const example=reader<Example>(["id","title","guidedIds"],[
   spec("unit",unitSample),
+  spec("change",changeSample),
   spec("angle",angleSample),
 ]);
 const exercise=reader<Exercise>(["id","lesson","stage","family","repair"],[
   spec("unit",unitQuestion),
+  spec("change",changeQuestion),
   spec("angle",angleQuestion),
 ]);
 export const chapterFour:{lessons:Lesson[];exercises:Exercise[]}={

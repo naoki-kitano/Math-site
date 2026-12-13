@@ -76,6 +76,49 @@ try{
   await go(unit,"basics");
   for(let i=0;i<3;i++)await next.click();
   await read("examples","ordinary");
+  // The same comparison is read one move at a time, or as two stills.
+  await go("trig-angle-change","examples");
+  const walkthrough=page.locator(".task-pane:visible .example-walkthrough:visible").first();
+  const back=walkthrough.locator(".step-previous");
+  const summary=walkthrough.locator("summary").first();
+  const comparison=async (label,stage,rule)=>{
+    await read("examples",label);
+    assert.equal(await walkthrough.getAttribute("data-step"),String(stage));
+    assert.equal(await walkthrough.locator(".moving-figure:visible").count(),1);
+    assert.equal(await walkthrough.locator(".formula-reduced:visible").count(),Number(motion!=="reduce"));
+    assert.equal(await walkthrough.locator(".moving-figure:visible [data-transfer='"+rule+"']").count(),1);
+  };
+  await comparison("reflect-y",0,"-x");
+  const first=rows.at(-1).primary;
+  await next.click();
+  await comparison("reflect-x",1,"-y");
+  assert.deepEqual(rows.at(-1).primary,first);
+  await back.click();
+  await comparison("reflect-y-again",0,"-x");
+  await summary.evaluate(el=>el.scrollIntoView({block:"center"}));
+  await summary.click();
+  await walkthrough.locator("details[open] .moving-figure").last().waitFor();
+  await page.waitForTimeout(220);
+  await page.screenshot({path:out+"/"+motion+"-expanded.png"});
+  assert.equal(await walkthrough.locator(".walkthrough-current:visible").count(),0);
+  assert.equal(await walkthrough.locator("input:visible").count(),0);
+  assert.deepEqual(await walkthrough.locator("details .moving-figure svg:visible").evaluateAll(els=>els.map(el=>el.dataset.time)),["1","1"]);
+  const overview=await summary.evaluate(el=>{
+    const bounds=el.getBoundingClientRect(),title=el.closest("details").querySelector(".steps");
+    const header=document.querySelector(".topbar").getBoundingClientRect().bottom;
+    const top=title.getBoundingClientRect().top;
+    const bottom=el.closest(".example-walkthrough").querySelector(".learning-step-controls").getBoundingClientRect().top;
+    const figures=[...el.closest("details").querySelectorAll(".moving-figure")].map(e=>e.getBoundingClientRect());
+    return {summary:bounds.top,first:top,header,over:figures[0].bottom-bottom,
+      both:figures[1].bottom-bottom,paired:Math.abs(figures[0].left-figures[1].left)>150,sx:document.documentElement.scrollWidth-innerWidth};
+  });
+  if(overview.summary<overview.header-1||overview.first<overview.header||overview.sx>1||overview.over>1||
+      (width>=1000&&height>=820&&(!overview.paired||overview.both>1)))errors.push({motion,overview});
+  await summary.click();
+  await comparison("collapse",0,"-x");
+  await next.click();
+  await next.click();
+  assert.notEqual(await page.locator(".task-pane:visible").first().getAttribute("id"),"examples");
   await page.close();
  }
  assert.deepEqual(errors,[]);

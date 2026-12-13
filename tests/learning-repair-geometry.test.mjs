@@ -257,7 +257,8 @@ test('a drawing follows its own explanation through the removal of redundant lin
   const tasks=[...questionBank,...lessons.flatMap(l=>l.examples)];
   for(const q of tasks){
     const drawings=q.steps.filter(s=>s.drawing).map(s=>s.drawing);
-    assert.ok(drawings.length<=1,q.id);
+    if('kind' in q)assert.ok(drawings.length<=1,q.id);
+    else assert.equal(new Set(drawings).size,drawings.length,q.title);
     assert.deepEqual(distinctSteps(q.steps).flatMap(s=>s.drawing?[s.drawing]:[]),drawings,q.id);
   }
   const drawing={kind:'tangent',task:{p:1,q:0,c:0}};

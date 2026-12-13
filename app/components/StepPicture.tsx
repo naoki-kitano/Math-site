@@ -2,6 +2,7 @@ import type {Step,StepDrawing} from "../content/lessons";
 import {movesBox} from "../lib/box-geometry";
 import {distinctSteps} from "../lib/step-heading";
 import UnitPicture from "./UnitPicture";
+import ChangePicture from "./ChangePicture";
 import AnglePicture from "./AnglePicture";
 import RegionPicture from "./RegionPicture";
 import LocusPicture from "./LocusPicture";
@@ -27,6 +28,7 @@ import ConfidencePicture from "./ConfidencePicture";
 function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
     case "unit":return <UnitPicture key={key} task={drawing.task}/>;
+    case "change":return <ChangePicture key={key} task={drawing.task}/>;
     case "angle":return <AnglePicture key={key} task={drawing.task}/>;
     case "region":return <RegionPicture key={key} task={drawing.task}/>;
     case "locus":return <LocusPicture key={key} task={drawing.task}/>;
@@ -57,7 +59,7 @@ function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined)return "always";
   switch(drawing.kind){
-    case "unit":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
+    case "unit":case "change":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";
     default:return true;
@@ -78,4 +80,19 @@ export function stepPicture(steps:Step[],key:string|number){
     node:picture(drawing,key),
     pair:pairing(drawing),
   } as const;
+}
+// A comparison may need a different construction for each decision. These
+// are always shown WITH their step, so they never add a navigation stop.
+// A single standalone drawing still follows the original responsive path.
+export function comparisonPictures(steps:Step[],key:string|number){
+  const entries=steps.filter(s=>s.drawing);
+  if(entries.length<2)return;
+  const placements=distinctSteps(steps).flatMap((s,i)=>{
+    if(!s.drawing)return [];
+    if(pairing(s.drawing)!=="always")throw Error("Unpaired comparison in "+key);
+    return [[i,picture(s.drawing,key+"-"+i)] as const];
+  });
+  if(placements.length!==entries.length||new Set(entries.map(s=>s.drawing)).size!==entries.length)
+    throw Error("Lost or repeated comparison in "+key);
+  return new Map(placements);
 }

@@ -7,13 +7,6 @@ const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,nu
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
 const figures:Record<string,Diagram[]>={
- "trig-angle-change":[
-  {title:"縦は同じ、横は反対",description:"$\\frac{\\pi}{6}$ の点を縦軸について反転すると、$\\frac{5\\pi}{6}$ の点です。",...unit,
-   points:[circlePoint(pi/6,"$\\frac{\\pi}{6}$：$(\\frac{\\sqrt{3}}{2},\\frac{1}{2})$"),circlePoint(5*pi/6,"$\\frac{5\\pi}{6}$：$(-\\frac{\\sqrt{3}}{2},\\frac{1}{2})$")],
-   segments:[{from:[-Math.sqrt(3)/2,.5],to:[Math.sqrt(3)/2,.5],dashed:true,label:"正弦はともに $\\frac{1}{2}$"}]},
-  {title:"余角では横と縦が入れ替わる",description:"直線 $y=x$ に関して対称な二点を見ます。元の横の座標が、余角の縦の座標になります。",...unit,
-   curves:[{label:"対称の軸 $y=x$",value:x=>x,dashed:true,color:blue}],points:[{x:.6,y:.8,label:"元の角：$(\\frac{3}{5},\\frac{4}{5})$"},{x:.8,y:.6,label:"余角：$(\\frac{4}{5},\\frac{3}{5})$"}]}
- ],
  "trig-identities":[
   {title:"平方根の候補から象限で選ぶ",description:"同じ縦の座標でも横には正負の二候補があります。第二象限の条件があるので左側を選びます。",...unit,
    curves:[{label:"$y=\\frac{3}{5}$",value:()=>.6,color:blue}],points:[{x:-.8,y:.6,label:"選ぶ点 $(-\\frac{4}{5},\\frac{3}{5})$"},{x:.8,y:.6,label:"第一象限の候補は条件外",open:true}]},

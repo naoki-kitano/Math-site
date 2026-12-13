@@ -82,6 +82,70 @@ export async function sampleLinked(svg,{kind,task}){
     }
   }
   const given=svg.querySelector("[data-given]");
+  function change(t){
+    const disk=required("[data-unit]"),r=val(disk,"r"),cx=val(disk,"cx"),cy=val(disk,"cy");
+    const p=required("[data-p]"),x=(val(p,"cx")-cx)/r,y=(cy-val(p,"cy"))/r;
+    const [a,b]=task.point?task.point.slice(0,2).map(v=>v/task.point[2]):
+      [Math.cos,Math.sin].map(f=>f((task.source??task.reference)*Math.PI/180));
+    compare(x,a);compare(y,b);
+    const op=task.kind==="pair"?"horizontal":task.via??task.kind;
+    const rules={
+      vertical:[-x,y,"-x","y"],horizontal:[x,-y,"x","-y"],quarter:[-y,x,"-y","x"],
+      half:[-x,-y,"-x","-y"],cycle:[x,y,"x","y"],complement:[y,x,"y","x"]
+    };
+    const [u,v,...words]=rules[op];
+    const part=Math.min(1,t/.66);
+    const turn={quarter:Math.PI/2,half:Math.PI,cycle:Math.PI*2}[op];
+    const point=(e,i,j)=>{compare(val(e,"cx"),cx+r*i);compare(val(e,"cy"),cy-r*j)};
+    if(turn){
+      const rotor=required("[data-rotor]"),A=Math.atan2(y,x)+turn*part;
+      compare(val(rotor,"x1"),cx);compare(val(rotor,"y1"),cy);
+      compare(val(rotor,"x2"),cx+r*Math.cos(A));
+      compare(val(rotor,"y2"),cy-r*Math.sin(A));
+      const track=required("[data-trace]");
+      const length=track.getTotalLength(),distance=r*(op==="cycle"?.73:1);
+      check(Math.abs(length-distance*turn*part)<.24,"wrong sweep");
+      const q=track.getPointAtLength(length).matrixTransform(track.transform.baseVal.getItem(0).matrix);
+      check(Math.hypot(q.x-cx-distance*Math.cos(A),q.y-cy+distance*Math.sin(A))<.07,"trace does not follow the rotating point");
+    }else{
+      const axis=required("[data-mirror]"),line=required("[data-normal]");
+      const dx=val(axis,"x2")-val(axis,"x1"),dy=val(axis,"y2")-val(axis,"y1");
+      compare(dx*(u-x)-dy*(v-y),0);
+      compare((cx-val(axis,"x1"))*dy-(cy-val(axis,"y1"))*dx,0);
+      compare(val(line,"x1"),cx+r*x);compare(val(line,"y1"),cy-r*y);
+      compare(val(line,"x2"),cx+r*(x+(u-x)*part));
+      compare(val(line,"y2"),cy-r*(y+(v-y)*part));
+      if(part>=.5)point(required("[data-foot]"),(x+u)/2,(y+v)/2);
+      else compare(all("[data-foot]").length,0);
+    }
+    if(part===1&&op!=="cycle")point(required("[data-q]"),u,v);
+    else compare(all("[data-q]").length,0);
+    const groups=all("[data-row]");
+    compare(groups.length,t===1?2:1);
+    const cols=group=>[...group.querySelectorAll("[data-tex]")].slice(-2);
+    const letters=group=>cols(group).map(el=>el.dataset.tex);
+    check(letters(groups[0]).join()==="x,y","source labels");
+    const X=(group,i)=>{
+      const box=cols(group)[i].closest("foreignObject");
+      return val(box,"x")+val(box,"width")/2;
+    };
+    const links=all("[data-transfer]");
+    compare(links.length,2);
+    for(const [i,link] of links.entries()){
+      const j=words[i].endsWith("x")?0:1;
+      const line=link.querySelector("[data-vector]");
+      check(link.dataset.transfer===words[i],"wrong target");
+      compare(val(line,"x1"),X(groups[0],j));
+      const f=Math.min(1,Math.max(0,(t-.43-.14*i)/.43));
+      compare(val(line,"x2"),X(groups[0],j)*(1-f)+X(groups[0],i)*f);
+      if(t===1){
+        check(letters(groups[1])[i]===words[i],"reflected coordinate");
+        compare(val(line,"x2"),X(groups[1],i));
+        const color=(group,k)=>getComputedStyle(cols(group)[k]).color;
+        check(color(groups[1],i)===color(groups[0],j)&&color(groups[0],0)!==color(groups[0],1),"changed coordinate colors");
+      }
+    }
+  }
   function unit(t){
     const mag=(line,d)=>val(line,d+2)-val(line,d+1);
     const xy=(node,x,y)=>{
@@ -976,7 +1040,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="unit")unit(t);
+      if(kind==="change")change(t);
+      else if(kind==="unit")unit(t);
       else if(kind==="angle")angle(t);
       else if(kind==="region")region(t);
       else if(kind==="locus")locus(t);

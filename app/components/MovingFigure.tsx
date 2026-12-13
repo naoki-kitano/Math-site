@@ -1,7 +1,8 @@
 "use client";
-import {memo,type ReactNode} from "react";
+import {memo,useContext,type ReactNode} from "react";
 import {useFigureMotion} from "../lib/use-figure-motion";
 import {Formula} from "./MathText";
+import {StillIllustrations} from "./DiagramLayout";
 
 // Mathematical labels stay in the same place as the moving layer is redrawn.
 // WebKit needs the coordinates on the foreignObject, outside any transform.
@@ -22,9 +23,10 @@ export function MovingFigure({children,className,...attributes}:{
  "data-passage"?:string;
 }){
  const {reduced,system,setManual}=useFigureMotion();
+ const still=useContext(StillIllustrations);
  return <figure {...attributes} className={`moving-figure ${className}`}>
-  {children(reduced)}
-  {!system&&<label className="formula-reduced"><input type="checkbox" checked={reduced}
+  {children(reduced||still)}
+  {!system&&!still&&<label className="formula-reduced"><input type="checkbox" checked={reduced}
     onChange={e=>setManual(e.target.checked)}/>動きを減らす</label>}
  </figure>;
 }
