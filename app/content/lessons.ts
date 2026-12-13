@@ -22,6 +22,7 @@ export type StepDrawing = {
 } & (
   | {kind:"unit"; task: import("../lib/trig-point").UnitTask}
   | {kind:"change"; task: import("../lib/point-change").Change}
+  | {kind:"matrix"; task: import("../lib/matrix-task").MatrixTask}
   | {kind:"posterior"; task: import("../lib/posterior").BoxDraw}
   | {kind:"affine"; task: import("../lib/affine-range").AffineRange}
   | {kind:"hole"; task: import("../lib/missing-value").MissingValue}

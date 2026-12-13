@@ -154,14 +154,56 @@ test('curve conditions, focal geometry and tangent equations checked independent
   assert.ok(intro.includes('二乗'));assert.ok(intro.includes('逆')||intro.includes('同値'));
  }
 });
-test('matrix multiplication, graph path counting and visual geometry',()=>{
- const mm=(a,b)=>a.map(row=>b[0].map((_,j)=>row.reduce((s,v,k)=>s+v*b[k][j],0)));
+const mm=(a,b)=>a.map(row=>b[0].map((_,j)=>row.reduce((s,v,k)=>s+v*b[k][j],0)));
+test('all entries, including the unhighlighted ones, use the matrices in the prompt',()=>{
+ const unpack=text=>[...text.matchAll(/\\begin\{pmatrix\}([^]*?)\\end\{pmatrix\}/g)]
+   .map(m=>m[1].split('\\\\').map(row=>row.split('&').map(Number)));
+ const families=[['matrix-table','sum'],['matrix-product','sales'],['matrix-product','order']];
+ const decisions=new Set();
+ for(const [slug,family] of families){
+   const related=exercises.filter(e=>e.family==='mc-'+slug+'-'+family);
+   const base=qs(slug,family);
+   assert.ok(related.some(e=>e.stage==='practice')&&related.some(e=>e.stage==='review'));
+   const outputs=[];
+   for(const x of [...base,...related]){
+     const [a,b]=unpack(x.prompt),matrices=unpack(x.answer);
+     const drawings=x.steps.filter(s=>s.drawing);
+     assert.equal(drawings.length,1,x.prompt);
+     const {kind,task}=drawings[0].drawing;
+     assert.equal(kind,'matrix');
+     assert.equal(task.op,family);
+     assert.deepEqual(task.a,a.flat());
+     assert.deepEqual(task.b,b.flat());
+     const result=family==='sum'?a.map((row,i)=>row.map((n,j)=>n+b[i][j])):mm(a,b);
+     outputs.push(result.flat());
+     if(family==='order'){
+       const reverse=mm(b,a);
+       assert.deepEqual(matrices,[result,reverse],x.prompt);
+       const same=JSON.stringify(result)===JSON.stringify(reverse);
+       decisions.add(same);
+       assert.ok(x.answer.includes(same?'AB=BA':'AB\\ne BA'));
+     }else assert.deepEqual(matrices,[result],x.prompt);
+   }
+   // A student must recompute more than the top left cell.
+   const original=outputs.slice(0,base.length);
+   for(let i=0;i<original[0].length;i++){
+     assert.ok(new Set(original.map(row=>row[i])).size>1,family+': invariant result cell '+i);
+   }
+ }
+ assert.deepEqual(decisions,new Set([true,false]));
+ const locations=new Set();
+ for(const x of qs('matrix-table','read')){
+   const [a]=unpack(x.prompt);
+   const [,r,c]=x.prompt.match(/第 \$(\d)\$ 行第 \$(\d)\$ 列/);
+   locations.add(r+c);
+   const count=a[r-1][c-1],otherRow=a[2-r];
+   assert.ok(x.answer.includes(`${r==='1'?'本店':'支店'}の${c==='1'?'食パン':'菓子パン'}が $${count}$ 個`));
+   assert.ok(x.answer.includes(`${r==='1'?'支店':'本店'}の合計は $${otherRow[0]+otherRow[1]}$ 個`));
+ }
+ assert.equal(locations.size,4);
+});
+test('graph path counting and visual geometry',()=>{
  for(const [i,n]of ns.entries()){
-  const ab=mm([[1,n],[0,1]],[[1,0],[1,1]]),ba=mm([[1,0],[1,1]],[[1,n],[0,1]]);
-  assert.notDeepEqual(ab,ba);
-  assert.ok(qs('matrix-product','order')[i].answer.includes(`\\begin{pmatrix}${ab[0][0]}&${ab[0][1]}\\\\${ab[1][0]}&${ab[1][1]}\\end{pmatrix}`));
-  const sales=mm([[n,2],[3,4]],[[200],[100]]);
-  assert.ok(qs('matrix-product','sales')[i].answer.includes(`\\begin{pmatrix}${sales[0][0]}\\\\${sales[1][0]}\\end{pmatrix}`));
   const path=qs('discrete-graph','shortest')[i];
   const [abTime,bcTime,acTime]=[...path.prompt.matchAll(/(?:AB|BC|AC)=(\d+)/g)].map(m=>Number(m[1]));
   const time=Math.min(abTime+bcTime,acTime);

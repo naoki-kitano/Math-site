@@ -1416,6 +1416,64 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function matrixAt(t){
+    const {op,a,b}=task;
+    const smooth=(lo,hi,x)=>{
+      const u=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));
+      return u*u*(3-2*u);
+    };
+    for(const [g,source]of [a,b].entries()){
+      for(const [i,n]of source.entries()){
+        const spot=required(`[data-source="${g}"] [data-entry="${i}"] foreignObject`);
+        check(spot.querySelector("[data-tex]").dataset.tex===String(n),"matrix entry changed");
+        const x=val(spot,"x")+val(spot,"width")/2;
+        const y=val(spot,"y")+val(spot,"height")/2;
+        if(op==="sum"){
+          const u=smooth(.16,.82,t),column=i%2;
+          const start=[52,104,216,268][g*2+column];
+          const end=[58,206,114,262][g*2+column];
+          compare(x,start*(1-u)+u*end);
+          compare(y,(i<2?62:138)+23*Math.sin(u*Math.PI)*(g-column));
+        }else{
+          compare(x,(g?237:83)+(source.length===2?0:(i%2===0?-23:23)));
+          compare(y,47+42*(source.length===2?i:Math.floor(i/2)));
+        }
+      }
+    }
+    if(op==="sum"){
+      const answer=svg.closest("figure").querySelector("figcaption");
+      const [p,q,r,s]=a.map((v,i)=>v+b[i]);
+      const expected=String.raw`\begin{pmatrix}${p}&${q}\\${r}&${s}\end{pmatrix}`;
+      check(answer.querySelector("[data-tex]").dataset.tex===expected,"wrong sales counts");
+      compare(Number(answer.style.opacity),smooth(.9,1,t));
+      return;
+    }
+    const active=t<.5?0:1;
+    compare(val(svg,"data-active"),active);
+    const sales=op==="sales";
+    const product=(l,r,k)=>l[k<2?0:2]*r[k%2]+l[k<2?1:3]*r[2+k%2];
+    const unequal=sales?-1:[0,1,2,3].findIndex(k=>product(a,b,k)!==product(b,a,k));
+    const cell=unequal<0?1:unequal;
+    const column=sales?0:cell%2,idx=sales?active:Math.floor(cell/2);
+    for(let g=0;g<2;g++){
+      const row=g===(sales?0:active);
+      const group=`[data-source="${g}"] `;
+      required(group+`[data-pick="${row?"row":"column"}"]`);
+      const step=smooth(.19,.56,t*2-active);
+      compare(attr(group+"[data-cursor]","cx"),sales&&g?237:(g?214:60)+46*(row?step:column));
+      compare(attr(group+"[data-cursor]","cy"),47+42*(row?idx:step));
+    }
+    for(let i=0;i<2;i++){
+      const el=required(`[data-dot-product="${i}"]`);
+      compare(val(el,"opacity"),smooth(.55,.72,t*2-i));
+      const l=i&&!sales?b:a,r=i&&!sales?a:b;
+      const from=sales?2*i:2*idx;
+      const u=l[from],v=l[from+1],p=r[column],q=r[sales?1:column+2];
+      const expected=(sales?"":`(${i?"BA":"AB"})_{${idx+1}${column+1}}=`)+
+        String.raw`\textcolor{#146a7c}{${u}\cdot${p}}+\textcolor{#995908}{${v}\cdot${q}}=${u*p+v*q}`;
+      check(el.querySelector("[data-tex]").dataset.tex===expected,"dot product mismatch");
+    }
+  }
   function posteriorAt(t){
     const {redA,redB,weightA,weightB}=task;
     const survivors=[],visible=[];
@@ -1759,6 +1817,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="point-read")pointReadAt(t);
       else if(kind==="binomial")binomialAt(t);
+      else if(kind==="matrix")matrixAt(t);
       else if(kind==="posterior")posteriorAt(t);
       else if(kind==="affine")affineAt(t);
       else if(kind==="hole")missingValue(t);
