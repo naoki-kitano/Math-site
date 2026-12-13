@@ -627,11 +627,22 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`正接は原点から単位円の点への傾きです。右上がりなら正、右下がりなら負、水平なら $0$。垂直なときは定義されません。半回転ごとに同じ傾きになります。`,
   },
   {
+    ids: ["trig-addition-ready-tan-denominator-v1"],
+    title: "正接の和の公式を使える条件",
+    text: m`二つの正接が定義されているか、$1-\tan\alpha\tan\beta$ が $0$ でないかを順に確かめます。分母が $0$ なら、和の角の半径は垂直です。`,
+  },
+  {
+    ids: ["trig-addition-guided-tan-sum-v1"],
+    title: "和の正接と分母の有理化",
+    text: m`$\tan(\alpha+\beta)=\frac{\tan\alpha+\tan\beta}{1-\tan\alpha\tan\beta}$ は両方の正接が定義され、分母が $0$ でないときに使えます。分母が $\sqrt{a}-1$ なら、分母と分子に $\sqrt{a}+1$ を掛けます。`,
+  },
+  {
     ids: [
       "trig-addition-practice-sine-difference-v1", "trig-addition-practice-degree-v1",
+      "trig-synthesis-check-check-review-addition-v1",
     ],
     title: "正弦と余弦を一つずつ掛ける",
-    text: m`正弦の加法定理は $\sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta$。角が和なら足し、差なら引きます。例えば $\sin(45^\circ+30^\circ)$ では $\sin45^\circ\cos30^\circ+\cos45^\circ\sin30^\circ$ です。`,
+    text: m`正弦の加法定理は $\sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta$。角が和なら足し、差なら引きます。組み合わせる角を探すときは、分母や角の単位をそろえます。`,
   },
   {
     ids: ["trig-addition-practice-given-values-v1"],

@@ -8,6 +8,7 @@ import {waveQuestion,waveSample} from "./wave-exercises";
 import {polesQuestion,polesSample} from "./poles-exercises";
 import {solutionsQuestion,solutionsSample} from "./solutions-exercises";
 import {bandQuestion,bandSample} from "./band-exercises";
+import {additionQuestion,additionSample} from "./addition-exercises";
 import data from "./chapter4.json";
 
 const example=reader<Example>(["id","title","guidedIds"],[
@@ -18,6 +19,7 @@ const example=reader<Example>(["id","title","guidedIds"],[
   spec("poles",polesSample),
   spec("solutions",solutionsSample),
   spec("band",bandSample),
+  spec("addition",additionSample),
   spec("angle",angleSample),
 ]);
 const exercise=reader<Exercise>(["id","lesson","stage","family","repair"],[
@@ -28,6 +30,7 @@ const exercise=reader<Exercise>(["id","lesson","stage","family","repair"],[
   spec("poles",polesQuestion),
   spec("solutions",solutionsQuestion),
   spec("band",bandQuestion),
+  spec("addition",additionQuestion),
   spec("angle",angleQuestion),
 ]);
 export const chapterFour:{lessons:Lesson[];exercises:Exercise[]}={

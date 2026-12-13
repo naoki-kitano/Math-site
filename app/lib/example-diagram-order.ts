@@ -99,7 +99,6 @@ const figures:Record<string,(number|null)[]>={
   "m3-parametric-area":[2],
   "m3-displacement-distance":[null,2],
   // Plots include computed endpoint angles, signed square roots or both.
-  "trig-addition":[1,1],
   "trig-double-half":[2,3],
   "trig-synthesis":[3,2,2],
   "chapter-four-check":[null,3],

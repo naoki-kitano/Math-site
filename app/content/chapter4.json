@@ -404,73 +404,47 @@
       "slug": "trig-addition",
       "title": "加法定理",
       "chapter": "三角関数",
-      "description": "角を既知の二つの角の和や差に分けると、正弦や余弦を計算できます。",
+      "description": "角を足すと、点が回ります。回した二辺の横と縦の移動から、加法定理の符号が分かります。",
       "basicsTitle": "知っている二つの角の和と差にする",
       "introduction": [
-        "$\\sin(\\alpha+\\beta)$ は $\\sin\\alpha+\\sin\\beta$ ではありません。例えば $\\alpha=\\beta=\\frac{\\pi}{6}$ なら、左辺は $\\frac{\\sqrt{3}}{2}$、その和は $1$ で異なります。",
-        "角を足すことは、点をさらに回すことです。元の横・縦の移動を同じ角だけ回すと、回転後の縦の移動は $\\cos\\alpha\\sin\\beta$ と $\\sin\\alpha\\cos\\beta$。二つを足した高さが $\\sin(\\alpha+\\beta)$ です。横の移動を足すと余弦の公式になります。",
-        "求めたい角を特別な角の和や差にします。例えば $\\frac{\\pi}{12}=\\frac{\\pi}{4}-\\frac{\\pi}{6}$。式を先に書き、値を代入してから分数を計算します。度を使う問題では最後まで度でそろえます。"
+        "単位円で角 $\\alpha$ の点まで、横に $\\cos\\alpha$、縦に $\\sin\\alpha$ だけ進みます。二つの移動を一緒に $\\beta$ だけ回すと、終点の角が $\\alpha+\\beta$ になります。",
+        "右と上を正にとると、回転後の縦の移動の和が正弦、横の移動の和が余弦です。移動の向きを符号に含めるので、鋭角以外でも成り立ちます。角の差は $-\\beta$ だけ回して考えます。"
       ],
-      "rule": "$\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$。$\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta$。$\\tan(\\alpha\\pm\\beta)=\\dfrac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}$ は両方の正接が定義され、右辺の分母がゼロでないときに使えます。",
+      "rule": "$\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$。$\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta$。$\\tan(\\alpha\\pm\\beta)=\\dfrac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}$ は両方の正接が定義され、右辺の分母が$0$でないときに使えます。",
       "examples": [
         {
-          "title": "和に分けて正弦を計算する",
-          "prompt": "$\\sin (\\frac{5\\pi}{12})$ を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "$\\frac{5\\pi}{12}=\\frac{\\pi}{4}+\\frac{\\pi}{6}$ として、正弦の加法定理を使います。"
-            },
-            {
-              "title": "二つの積を作る",
-              "text": "一つ目は最初の角の正弦と次の角の余弦、二つ目はその逆の組です。",
-              "tex": "\\sin\\frac\\pi4\\cos\\frac\\pi6+\\cos\\frac\\pi4\\sin\\frac\\pi6"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\sin (\\frac{\\pi}{4}+\\frac{\\pi}{6})=\\frac{\\sqrt{2}}{2}\\frac{\\sqrt{3}}{2}+\\frac{\\sqrt{2}}{2}\\frac{1}{2}=\\frac{\\sqrt{6}+\\sqrt{2}}{4}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\dfrac{\\sqrt6+\\sqrt2}4$。 第一象限なので正。積どうしの和で計算しています。"
-            }
-          ]
+          "title": "特別な角の和",
+          "addition": {
+            "fn": "sin",
+            "b": 30,
+            "sign": 1
+          }
         },
         {
-          "title": "正接の分母を確認する",
-          "prompt": "$\\tan (\\frac{\\pi}{12})$ を求めなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "$\\frac{\\pi}{12}=\\frac{\\pi}{4}-\\frac{\\pi}{6}$。差の公式の分母は足し算です。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\frac{1-\\frac{1}{\\sqrt{3}}}{1+\\frac{1}{\\sqrt{3}}}=\\frac{\\sqrt{3}-1}{\\sqrt{3}+1}=\\frac{(\\sqrt{3}-1)^2}{2}=2-\\sqrt{3}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$2-\\sqrt3$。 元の二つの正接は定義され、分母 $1+\\frac{1}{\\sqrt{3}}$ は正です。"
-            }
-          ]
+          "title": "正接の差の公式",
+          "addition": {
+            "fn": "tan",
+            "b": 30,
+            "sign": -1
+          }
         }
       ],
       "supplements": [
         {
           "id": "sin-cos-addition",
-          "title": "余弦の和では引き算",
-          "text": "余弦の和の公式には負号があります。差なら後ろが正になります。例えば $\\cos (\\frac{\\pi}{4}-\\frac{\\pi}{6})$ は二つの積の和です。",
-          "tex": "\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta",
-          "check": "$\\cos(\\alpha+\\beta)$ の第二項の符号は？",
-          "answer": "負号。第二項は $-\\sin\\alpha\\sin\\beta$。"
+          "title": "余弦は横の移動の和",
+          "text": "角を足すには、二辺を反時計回りに回します。上向きの辺が左に傾く分だけ横の移動が減るので、余弦の和の公式では二つ目の積を引きます。角を引くと逆になります。",
+          "tex": "\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta",
+          "check": "$\\cos(60^\\circ-30^\\circ)$ で二つの積を結ぶ符号は？",
+          "answer": "角は差なので、積は足します。"
         },
         {
           "id": "tan-addition",
-          "title": "正接は三つの定義条件を調べる",
-          "text": "元の二つの正接が定義され、公式の分母も$0$でないことを確かめます。例えば $\\tan (\\frac{\\pi}{4}+\\frac{\\pi}{4})$ は分母 $1-1=0$ なので計算できず、実際に $\\tan (\\frac{\\pi}{2})$ は未定義です。",
-          "tex": "1-\\tan\\alpha\\tan\\beta\\ne0",
-          "check": "$\\tan (\\frac{\\pi}{4}-\\frac{\\pi}{4})$ は？",
-          "answer": "分母は $2$、分子は $0$ なので $0$。"
+          "title": "正接を求められる条件",
+          "text": "二つの正接が定義されていれば、和や差の正接は下の式で求められます。ただし、分母が $0$ なら半径が垂直になり、その角の正接は定義されません。",
+          "tex": "\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}",
+          "check": "$\\tan\\alpha=3$、$\\tan\\beta=2$ のとき、差の公式の分母は？",
+          "answer": "角は差なので分母では足します。$1+3\\cdot2=7$ です。"
         }
       ]
     },
@@ -801,19 +775,19 @@
         },
         {
           "id": "check-sin-cos-addition",
-          "title": "余弦の和では引き算",
-          "text": "余弦の和の公式には負号があります。差なら後ろが正になります。例えば $\\cos (\\frac{\\pi}{4}-\\frac{\\pi}{6})$ は二つの積の和です。",
-          "tex": "\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta",
-          "check": "$\\cos(\\alpha+\\beta)$ の第二項の符号は？",
-          "answer": "負号。第二項は $-\\sin\\alpha\\sin\\beta$。"
+          "title": "余弦は横の移動の和",
+          "text": "角を足すには、二辺を反時計回りに回します。上向きの辺が左に傾く分だけ横の移動が減るので、余弦の和の公式では二つ目の積を引きます。角を引くと逆になります。",
+          "tex": "\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta",
+          "check": "$\\cos(60^\\circ-30^\\circ)$ で二つの積を結ぶ符号は？",
+          "answer": "角は差なので、積は足します。"
         },
         {
           "id": "check-tan-addition",
-          "title": "正接は三つの定義条件を調べる",
-          "text": "元の二つの正接が定義され、公式の分母も$0$でないことを確かめます。例えば $\\tan (\\frac{\\pi}{4}+\\frac{\\pi}{4})$ は分母 $1-1=0$ なので計算できず、実際に $\\tan (\\frac{\\pi}{2})$ は未定義です。",
-          "tex": "1-\\tan\\alpha\\tan\\beta\\ne0",
-          "check": "$\\tan (\\frac{\\pi}{4}-\\frac{\\pi}{4})$ は？",
-          "answer": "分母は $2$、分子は $0$ なので $0$。"
+          "title": "正接を求められる条件",
+          "text": "二つの正接が定義されていれば、和や差の正接は下の式で求められます。ただし、分母が $0$ なら半径が垂直になり、その角の正接は定義されません。",
+          "tex": "\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}",
+          "check": "$\\tan\\alpha=3$、$\\tan\\beta=2$ のとき、差の公式の分母は？",
+          "answer": "角は差なので分母では足します。$1+3\\cdot2=7$ です。"
         },
         {
           "id": "check-double-angle",
@@ -2053,348 +2027,179 @@
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$\\frac{\\pi}{4}+\\frac{\\pi}{6}$ を計算しなさい。",
-      "answer": "$\\frac{5\\pi}{12}$。",
-      "hints": [
-        "分母を十二にそろえます。",
-        "$\\frac{3\\pi}{12}+\\frac{2\\pi}{12}=\\frac{5\\pi}{12}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "分母を十二にそろえます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{3\\pi}{12}+\\frac{2\\pi}{12}=\\frac{5\\pi}{12}$。"
-        }
-      ],
       "id": "trig-addition-ready-angle-split-v1",
       "lesson": "trig-addition",
       "stage": "ready",
       "kind": "paper",
       "repair": "sin-cos-addition",
+      "prompt": "$\\frac\\pi4+\\frac\\pi6$ を計算しなさい。",
+      "hints": [
+        "分母をそろえるには、どの数を使えますか。"
+      ],
+      "steps": [
+        {
+          "title": "分母をそろえる",
+          "text": "$4$ と $6$ の最小公倍数は $12$。分母が同じなら分子を足せます。",
+          "tex": "\\frac{3\\pi}{12}+\\frac{2\\pi}{12}=\\frac{5\\pi}{12}"
+        }
+      ],
+      "answer": "$\\frac{5\\pi}{12}$。",
       "answerInSteps": true
     },
     {
       "family": "tan-addition",
-      "prompt": "$\\alpha=\\beta=\\frac{\\pi}{4}$ のとき、正接の和の公式の分母 $1-\\tan\\alpha\\tan\\beta$ を求め、公式で値が求められるか答えなさい。",
-      "answer": "分母は $0$。値は求められず、$\\tan (\\frac{\\pi}{2})$ は未定義です。",
-      "hints": [
-        "$\\tan (\\frac{\\pi}{4})=1$ を入れます。",
-        "$1-1\\cdot1=0$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\tan (\\frac{\\pi}{4})=1$ を入れます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$1-1\\cdot1=0$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "分母は $0$。値は求められず、$\\tan (\\frac{\\pi}{2})$ は未定義です。"
-        }
-      ],
       "id": "trig-addition-ready-tan-denominator-v1",
       "lesson": "trig-addition",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "tan-addition"
+      "repair": "tan-addition",
+      "addition": {
+        "fn": "tan",
+        "check": 45
+      }
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$\\cos (\\frac{\\pi}{12})$ を $\\frac{\\pi}{4}-\\frac{\\pi}{6}$ の差の公式で求めなさい。",
-      "answer": "$\\dfrac{\\sqrt6+\\sqrt2}4$。",
-      "hints": [
-        "余弦の差では二つの積を足します。",
-        "$\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$。$\\frac{\\sqrt2}2\\frac{\\sqrt3}2+\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6+\\sqrt2}4$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余弦の差では二つの積を足します。"
-        },
-        {
-          "title": "各因子の位置を確かめる",
-          "text": "加法定理の各因子に、それぞれの角の正弦・余弦を入れます。",
-          "tex": "\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\sqrt2}2\\frac{\\sqrt3}2+\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6+\\sqrt2}4$。"
-        }
-      ],
       "id": "trig-addition-guided-cosine-difference-v1",
       "lesson": "trig-addition",
       "stage": "guided",
-      "kind": "paper",
       "repair": "sin-cos-addition",
-      "answerInSteps": true
+      "addition": {
+        "fn": "cos",
+        "b": 30,
+        "sign": -1,
+        "supplied": true
+      }
     },
     {
       "family": "tan-addition",
-      "prompt": "$\\tan (\\frac{5\\pi}{12})$ を $\\frac{\\pi}{4}+\\frac{\\pi}{6}$ の公式で求めなさい。",
-      "answer": "$2+\\sqrt3$。",
-      "hints": [
-        "分母は $1-\\frac{1}{\\sqrt{3}}$ でゼロではありません。",
-        "$\\frac{1+\\frac{1}{\\sqrt{3}}}{1-\\frac{1}{\\sqrt{3}}}=\\frac{\\sqrt{3}+1}{\\sqrt{3}-1}=2+\\sqrt{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "分母は $1-\\frac{1}{\\sqrt{3}}$ でゼロではありません。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{1+\\frac{1}{\\sqrt{3}}}{1-\\frac{1}{\\sqrt{3}}}=\\frac{\\sqrt{3}+1}{\\sqrt{3}-1}=2+\\sqrt{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$2+\\sqrt3$。"
-        }
-      ],
       "id": "trig-addition-guided-tan-sum-v1",
       "lesson": "trig-addition",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "tan-addition"
+      "repair": "tan-addition",
+      "addition": {
+        "fn": "tan",
+        "b": 30,
+        "sign": 1,
+        "supplied": true
+      }
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$\\sin (\\frac{\\pi}{12})$ を求めなさい。",
-      "answer": "$\\dfrac{\\sqrt6-\\sqrt2}4$。",
-      "hints": [
-        "$\\frac{\\pi}{4}-\\frac{\\pi}{6}$ の正弦を展開します。",
-        "$\\sin(\\alpha-\\beta)=\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta$。$\\frac{\\sqrt2}2\\frac{\\sqrt3}2-\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6-\\sqrt2}4$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\frac{\\pi}{4}-\\frac{\\pi}{6}$ の正弦を展開します。"
-        },
-        {
-          "title": "各因子の位置を確かめる",
-          "text": "加法定理の各因子に、それぞれの角の正弦・余弦を入れます。",
-          "tex": "\\sin(\\alpha-\\beta)=\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\sqrt2}2\\frac{\\sqrt3}2-\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6-\\sqrt2}4$。"
-        }
-      ],
       "id": "trig-addition-practice-sine-difference-v1",
       "lesson": "trig-addition",
       "stage": "practice",
-      "kind": "paper",
       "repair": "sin-cos-addition",
-      "answerInSteps": true
+      "addition": {
+        "fn": "sin",
+        "b": 30,
+        "sign": -1
+      }
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$\\cos (\\frac{5\\pi}{12})$ を求めなさい。",
-      "answer": "$\\dfrac{\\sqrt6-\\sqrt2}4$。",
-      "hints": [
-        "$\\frac{\\pi}{4}+\\frac{\\pi}{6}$ の余弦では後ろを引きます。",
-        "$\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$。$\\frac{\\sqrt2}2\\frac{\\sqrt3}2-\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6-\\sqrt2}4$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\frac{\\pi}{4}+\\frac{\\pi}{6}$ の余弦では後ろを引きます。"
-        },
-        {
-          "title": "各因子の位置を確かめる",
-          "text": "加法定理の各因子に、それぞれの角の正弦・余弦を入れます。",
-          "tex": "\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\sqrt2}2\\frac{\\sqrt3}2-\\frac{\\sqrt2}2\\frac12=\\frac{\\sqrt6-\\sqrt2}4$。"
-        }
-      ],
       "id": "trig-addition-practice-cosine-sum-v1",
       "lesson": "trig-addition",
       "stage": "practice",
-      "kind": "paper",
       "repair": "sin-cos-addition",
-      "answerInSteps": true
+      "addition": {
+        "fn": "cos",
+        "b": 30,
+        "sign": 1
+      }
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$\\sin105^\\circ$ を求めなさい。",
-      "answer": "$\\dfrac{\\sqrt6+\\sqrt2}4$。",
-      "hints": [
-        "$105^\\circ=60^\\circ+45^\\circ$ と分け、度のまま公式を使います。",
-        "$\\sin(60^\\circ+45^\\circ)=\\sin60^\\circ\\cos45^\\circ+\\cos60^\\circ\\sin45^\\circ$。$\\sin105^\\circ=\\frac{\\sqrt3}2\\frac{\\sqrt2}2+\\frac12\\frac{\\sqrt2}2$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$105^\\circ=60^\\circ+45^\\circ$ と分け、度のまま公式を使います。"
-        },
-        {
-          "title": "各因子の位置を確かめる",
-          "text": "加法定理の各因子に、それぞれの角の正弦・余弦を入れます。",
-          "tex": "\\sin(60^\\circ+45^\\circ)=\\sin60^\\circ\\cos45^\\circ+\\cos60^\\circ\\sin45^\\circ"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin105^\\circ=\\frac{\\sqrt3}2\\frac{\\sqrt2}2+\\frac12\\frac{\\sqrt2}2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\dfrac{\\sqrt6+\\sqrt2}4$。"
-        }
-      ],
       "id": "trig-addition-practice-degree-v1",
       "lesson": "trig-addition",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "sin-cos-addition"
+      "repair": "sin-cos-addition",
+      "addition": {
+        "fn": "sin",
+        "b": 60,
+        "sign": 1,
+        "degrees": true
+      }
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$0<\\alpha,\\beta<\\frac{\\pi}{2}$、$\\sin \\alpha=\\frac{3}{5}$、$\\cos \\beta=\\frac{12}{13}$ のとき、$\\sin(\\alpha+\\beta)$ を求めなさい。",
-      "answer": "$\\frac{56}{65}$。",
-      "hints": [
-        "まず第一象限の符号で残りの値を出します。",
-        "$\\sin(\\alpha+\\beta)=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta$。$\\cos \\alpha=\\frac{4}{5}$、$\\sin \\beta=\\frac{5}{13}$。$\\sin (\\alpha+\\beta)=\\frac{3}{5}\\frac{12}{13}+\\frac{4}{5}\\frac{5}{13}=\\frac{56}{65}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "まず第一象限の符号で残りの値を出します。"
-        },
-        {
-          "title": "各因子の位置を確かめる",
-          "text": "加法定理の各因子に、それぞれの角の正弦・余弦を入れます。",
-          "tex": "\\sin(\\alpha+\\beta)=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos \\alpha=\\frac{4}{5}$、$\\sin \\beta=\\frac{5}{13}$。$\\sin (\\alpha+\\beta)=\\frac{3}{5}\\frac{12}{13}+\\frac{4}{5}\\frac{5}{13}=\\frac{56}{65}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\frac{56}{65}$。 平方和から得た値を公式に代入しました。"
-        }
-      ],
       "id": "trig-addition-practice-given-values-v1",
       "lesson": "trig-addition",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "sin-cos-addition"
+      "repair": "sin-cos-addition",
+      "addition": {
+        "fn": "sin",
+        "given": 3
+      }
     },
     {
       "family": "tan-addition",
-      "prompt": "$\\alpha,\\beta$ は鋭角、$\\tan \\alpha=\\frac{1}{2}$、$\\tan \\beta=\\frac{1}{3}$ のとき、$\\tan(\\alpha+\\beta)$ を求めなさい。",
-      "answer": "$1$。",
-      "hints": [
-        "分母を調べてから和の公式を使います。",
-        "$1-(\\frac{1}{2})(\\frac{1}{3})=\\frac{5}{6}\\ne0$、$\\frac{\\frac{1}{2}+\\frac{1}{3}}{1-\\frac{1}{6}}=1$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "分母を調べてから和の公式を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$1-(\\frac{1}{2})(\\frac{1}{3})=\\frac{5}{6}\\ne0$、$\\frac{\\frac{1}{2}+\\frac{1}{3}}{1-\\frac{1}{6}}=1$。"
-        }
-      ],
       "id": "trig-addition-practice-tan-known-v1",
       "lesson": "trig-addition",
       "stage": "practice",
-      "kind": "paper",
       "repair": "tan-addition",
-      "answerInSteps": true
+      "addition": {
+        "fn": "tan",
+        "first": [
+          1,
+          2
+        ],
+        "second": [
+          1,
+          3
+        ],
+        "sign": 1
+      }
     },
     {
       "family": "tan-addition",
-      "prompt": "$\\alpha,\\beta$ は鋭角、$\\tan\\alpha=2$、$\\tan\\beta=1$ のとき、$\\tan(\\alpha-\\beta)$ を求めなさい。",
-      "answer": "$\\frac{1}{3}$。",
-      "hints": [
-        "差の分母は積を足します。",
-        "$1+2\\cdot1=3\\ne0$、$\\frac{2-1}{3}=\\frac{1}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "差の分母は積を足します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$1+2\\cdot1=3\\ne0$、$\\frac{2-1}{3}=\\frac{1}{3}$。"
-        }
-      ],
       "id": "trig-addition-practice-tan-difference-v1",
       "lesson": "trig-addition",
       "stage": "practice",
-      "kind": "paper",
       "repair": "tan-addition",
-      "answerInSteps": true
+      "addition": {
+        "fn": "tan",
+        "first": [
+          2,
+          1
+        ],
+        "second": [
+          1,
+          1
+        ],
+        "sign": -1
+      }
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$\\cos105^\\circ$ を求めなさい。",
-      "answer": "$\\dfrac{\\sqrt2-\\sqrt6}4$。",
-      "hints": [
-        "$60^\\circ+45^\\circ$ に分けます。第二象限なので答えは負です。",
-        "$\\cos105^\\circ=\\cos60^\\circ\\cos45^\\circ-\\sin60^\\circ\\sin45^\\circ$。$\\cos105^\\circ=\\frac12\\frac{\\sqrt2}2-\\frac{\\sqrt3}2\\frac{\\sqrt2}2$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$60^\\circ+45^\\circ$ に分けます。第二象限なので答えは負です。"
-        },
-        {
-          "title": "各因子の位置を確かめる",
-          "text": "加法定理の各因子に、それぞれの角の正弦・余弦を入れます。",
-          "tex": "\\cos105^\\circ=\\cos60^\\circ\\cos45^\\circ-\\sin60^\\circ\\sin45^\\circ"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos105^\\circ=\\frac12\\frac{\\sqrt2}2-\\frac{\\sqrt3}2\\frac{\\sqrt2}2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\dfrac{\\sqrt2-\\sqrt6}4$。"
-        }
-      ],
       "id": "trig-addition-review-cosine-degree-v1",
       "lesson": "trig-addition",
       "stage": "review",
-      "kind": "paper",
-      "repair": "sin-cos-addition"
+      "repair": "sin-cos-addition",
+      "addition": {
+        "fn": "cos",
+        "b": 60,
+        "sign": 1,
+        "degrees": true
+      }
     },
     {
       "family": "tan-addition",
-      "prompt": "$\\alpha,\\beta$ は鋭角、$\\tan \\alpha=\\frac{1}{3}$、$\\tan \\beta=\\frac{1}{4}$ のとき、$\\tan(\\alpha+\\beta)$ を求めなさい。",
-      "answer": "$\\frac{7}{11}$。",
-      "hints": [
-        "分母 $1-\\frac{1}{12}$ を確認します。",
-        "$\\frac{\\frac{1}{3}+\\frac{1}{4}}{1-\\frac{1}{12}}=\\frac{\\frac{7}{12}}{\\frac{11}{12}}=\\frac{7}{11}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "分母 $1-\\frac{1}{12}$ を確認します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\frac{1}{3}+\\frac{1}{4}}{1-\\frac{1}{12}}=\\frac{\\frac{7}{12}}{\\frac{11}{12}}=\\frac{7}{11}$。"
-        }
-      ],
       "id": "trig-addition-review-tan-known-v1",
       "lesson": "trig-addition",
       "stage": "review",
-      "kind": "paper",
       "repair": "tan-addition",
-      "answerInSteps": true
+      "addition": {
+        "fn": "tan",
+        "first": [
+          1,
+          3
+        ],
+        "second": [
+          1,
+          4
+        ],
+        "sign": 1
+      }
     },
     {
       "family": "double-angle",
@@ -3536,119 +3341,67 @@
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$\\cos (\\frac{7\\pi}{12})$ を加法定理で求めなさい。",
-      "answer": "$\\dfrac{\\sqrt2-\\sqrt6}4$。",
-      "hints": [
-        "$\\frac{7\\pi}{12}=\\frac{\\pi}{3}+\\frac{\\pi}{4}$。余弦の和は二つの積の差です。",
-        "$\\cos\\frac{7\\pi}{12}=\\cos\\frac\\pi3\\cos\\frac\\pi4-\\sin\\frac\\pi3\\sin\\frac\\pi4$。$\\cos (\\frac{7\\pi}{12})=\\frac{1}{2}\\frac{\\sqrt{2}}{2}-\\frac{\\sqrt{3}}{2}\\frac{\\sqrt{2}}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\frac{7\\pi}{12}=\\frac{\\pi}{3}+\\frac{\\pi}{4}$。余弦の和は二つの積の差です。"
-        },
-        {
-          "title": "各因子の位置を確かめる",
-          "text": "加法定理の各因子に、それぞれの角の正弦・余弦を入れます。",
-          "tex": "\\cos\\frac{7\\pi}{12}=\\cos\\frac\\pi3\\cos\\frac\\pi4-\\sin\\frac\\pi3\\sin\\frac\\pi4"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos (\\frac{7\\pi}{12})=\\frac{1}{2}\\frac{\\sqrt{2}}{2}-\\frac{\\sqrt{3}}{2}\\frac{\\sqrt{2}}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\dfrac{\\sqrt2-\\sqrt6}4$。 第二象限なので負になります。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-addition-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-sin-cos-addition"
+      "repair": "check-sin-cos-addition",
+      "addition": {
+        "fn": "cos",
+        "b": 60,
+        "sign": 1,
+        "specified": true
+      }
     },
     {
       "family": "sin-cos-addition",
-      "prompt": "$\\sin (\\frac{7\\pi}{12})$ を加法定理で求めなさい。",
-      "answer": "$\\dfrac{\\sqrt6+\\sqrt2}4$。",
-      "hints": [
-        "$\\frac{\\pi}{3}+\\frac{\\pi}{4}$ の正弦を展開します。",
-        "$\\sin\\frac{7\\pi}{12}=\\sin\\frac\\pi3\\cos\\frac\\pi4+\\cos\\frac\\pi3\\sin\\frac\\pi4$。$\\sin (\\frac{7\\pi}{12})=\\frac{\\sqrt{3}}{2}\\frac{\\sqrt{2}}{2}+\\frac{1}{2}\\frac{\\sqrt{2}}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\frac{\\pi}{3}+\\frac{\\pi}{4}$ の正弦を展開します。"
-        },
-        {
-          "title": "各因子の位置を確かめる",
-          "text": "加法定理の各因子に、それぞれの角の正弦・余弦を入れます。",
-          "tex": "\\sin\\frac{7\\pi}{12}=\\sin\\frac\\pi3\\cos\\frac\\pi4+\\cos\\frac\\pi3\\sin\\frac\\pi4"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin (\\frac{7\\pi}{12})=\\frac{\\sqrt{3}}{2}\\frac{\\sqrt{2}}{2}+\\frac{1}{2}\\frac{\\sqrt{2}}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\dfrac{\\sqrt6+\\sqrt2}4$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-addition-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-sin-cos-addition"
+      "repair": "check-sin-cos-addition",
+      "addition": {
+        "fn": "sin",
+        "b": 60,
+        "sign": 1,
+        "specified": true
+      }
     },
     {
       "family": "tan-addition",
-      "prompt": "鋭角 $\\alpha,\\beta$ について $\\tan \\alpha=\\frac{1}{2},\\ \\tan \\beta=\\frac{1}{4}$ のとき、$\\tan(\\alpha+\\beta)$ を求めなさい。",
-      "answer": "$\\frac{6}{7}$。",
-      "hints": [
-        "和の公式では、分母を $1-\\tan\\alpha\\tan\\beta$ とします。$0$でないことを確かめましょう。",
-        "$1-\\frac{1}{8}=\\frac{7}{8}\\ne0$、$\\frac{\\frac{1}{2}+\\frac{1}{4}}{1-\\frac{1}{8}}=\\frac{\\frac{3}{4}}{\\frac{7}{8}}=\\frac{6}{7}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "和の公式では、分母を $1-\\tan\\alpha\\tan\\beta$ とします。$0$でないことを確かめましょう。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$1-\\frac{1}{8}=\\frac{7}{8}\\ne0$、$\\frac{\\frac{1}{2}+\\frac{1}{4}}{1-\\frac{1}{8}}=\\frac{\\frac{3}{4}}{\\frac{7}{8}}=\\frac{6}{7}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-tan-addition-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
       "repair": "check-tan-addition",
-      "answerInSteps": true
+      "addition": {
+        "fn": "tan",
+        "first": [
+          1,
+          2
+        ],
+        "second": [
+          1,
+          4
+        ],
+        "sign": 1
+      }
     },
     {
       "family": "tan-addition",
-      "prompt": "鋭角 $\\alpha,\\beta$ について $\\tan \\alpha=\\frac{1}{2},\\ \\tan \\beta=\\frac{1}{4}$ のとき、$\\tan(\\alpha-\\beta)$ を求めなさい。",
-      "answer": "$\\frac{2}{9}$。",
-      "hints": [
-        "差の分母は積を足します。",
-        "$1+\\frac{1}{8}=\\frac{9}{8}\\ne0$、$\\frac{\\frac{1}{2}-\\frac{1}{4}}{1+\\frac{1}{8}}=\\frac{\\frac{1}{4}}{\\frac{9}{8}}=\\frac{2}{9}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "差の分母は積を足します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$1+\\frac{1}{8}=\\frac{9}{8}\\ne0$、$\\frac{\\frac{1}{2}-\\frac{1}{4}}{1+\\frac{1}{8}}=\\frac{\\frac{1}{4}}{\\frac{9}{8}}=\\frac{2}{9}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-tan-addition-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
       "repair": "check-tan-addition",
-      "answerInSteps": true
+      "addition": {
+        "fn": "tan",
+        "first": [
+          1,
+          2
+        ],
+        "second": [
+          1,
+          4
+        ],
+        "sign": -1
+      }
     },
     {
       "family": "double-angle",

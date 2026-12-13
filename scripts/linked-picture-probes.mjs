@@ -32,7 +32,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -1039,6 +1039,47 @@ export async function sampleLinked(svg,{kind,task}){
     }
     compare(all("[data-span]").filter(n=>val(n,"x2")-val(n,"x1")>1e-8).length,active);
   }
+  function additionAt(t){
+    const ratio=([p,q])=>Math.atan(p/q);
+    const a="first" in task?ratio(task.first):task.given?Math.asin(task.given/5):Math.PI/4;
+    const b="second" in task?task.sign*ratio(task.second):task.given?Math.acos(12/13):
+      ("check" in task?task.check:task.sign*task.b)*Math.PI/180;
+    const tan=task.fn==="tan",cos=task.fn==="cos",u=t*b;
+    const ox=106,oy=b<0?(tan?149:114):183;
+    const X=ox+126*Math.cos(a+u),Y=oy-126*Math.sin(a+u);
+    const line=(name,x,y,X,Y)=>{
+      const el=required(name);
+      [x,y,X,Y].forEach((n,i)=>compare(val(el,["x1","y1","x2","y2"][i]),n));
+    };
+    function arrow(name,x,y,X,Y,color){
+      const key=`[data-part="${name}"] line`;
+      if(Math.hypot(X-x,Y-y)<.001){
+        check(!svg.querySelector(key),"spurious arrow "+name);
+      }else{
+        line(key,x,y,X,Y);
+        check(required(key).getAttribute("stroke")===color,"wrong color for "+name);
+      }
+    }
+    line("[data-radius]",ox,oy,X,Y);
+    compare(attr("[data-result]","cx"),X);compare(attr("[data-result]","cy"),Y);
+    const labels=all("[data-tex]").map(q=>q.dataset.tex);
+    check(["x","y","O"].every(k=>labels.includes(k)),"coordinate labels");
+    if(t===1)check(labels.includes(b<0?"-\\beta":"\\beta"),"rotation sign");
+    const teal="#176c82",ochre="#936114";
+    if(tan){
+      arrow("run",ox,oy,X,oy,teal);arrow("rise",X,oy,X,Y,ochre);
+      check((Math.abs(X-ox)<1e-8)===labels.includes("x=0"),"zero denominator");
+    }else{
+      check(labels.includes("\\alpha"),"start angle");
+      const H=ox+126*Math.cos(a)*Math.cos(u),K=oy-126*Math.cos(a)*Math.sin(u);
+      line("[data-base]",ox,oy,H,K);line("[data-side]",H,K,X,Y);
+      if(cos){
+        arrow("first",ox,212,H,212,teal);arrow("second",H,239,X,239,ochre);
+      }else{
+        arrow("first",290,oy,290,K,teal);arrow("second",323,K,323,Y,ochre);
+      }
+    }
+  }
   function missingValue(t){
     const a=task.excluded,b=task.form==="reciprocal"?-a:a;
     const holes=all("circle[data-exclusion]");
@@ -1330,6 +1371,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="poles")polesAt(t);
       else if(kind==="solutions")solutionAt(t);
       else if(kind==="band")bandAt(t);
+      else if(kind==="addition")additionAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);

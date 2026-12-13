@@ -5,6 +5,7 @@ import {waveReview} from "./wave-exercises";
 import {polesReview} from "./poles-exercises";
 import {solutionsReview} from "./solutions-exercises";
 import {bandReview} from "./band-exercises";
+import {additionReview} from "./addition-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -776,25 +777,15 @@ export const practiceAlternatesM2 = {
   "trig-inequalities-practice-value-range-v1": bandReview({fn:"sin",at:270,op:"lt"}),
   "trig-inequalities-practice-tangent-nonnegative-v1": bandReview({fn:"tan",at:0,op:"lt"}),
   // 加法定理
-  "trig-addition-ready-tan-denominator-v1": {
-    kind: "paper", prompt: m`$\alpha=\dfrac{\pi}4,\ \beta=0$ のとき、正接の和の公式の分母 $1-\tan\alpha\tan\beta$ の値と、公式を使えるかを答えなさい。`,
-    hint: m`二つの正接の値を確かめてから掛けます。`,
-    title: "分母が0かを判定する", reason: m`正接はそれぞれ $1,0$ なので分母は $1-1\cdot0=1$ です。両方の正接が定義され、分母も $0$ ではないので公式を使えます。`,
-    answer: m`分母は $1$。公式を使えます。`,
-  },
-  "trig-addition-guided-cosine-difference-v1": {
-    kind: "paper", prompt: m`$\cos\left(\dfrac{5\pi}{12}\right)$ を $\dfrac{\pi}4+\dfrac{\pi}6$ の和の公式で求めなさい。`,
-    hint: m`余弦の和の公式で、二つの積を結ぶ符号を確かめます。`,
-    title: "二つの積の差をとる", reason: m`$\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta$ です。角を入れると $\dfrac{\sqrt2}2\cdot\dfrac{\sqrt3}2-\dfrac{\sqrt2}2\cdot\dfrac12=\dfrac{\sqrt6-\sqrt2}4$ です。`,
-    answer: m`$\dfrac{\sqrt6-\sqrt2}{4}$`,
-  },
-  "trig-addition-practice-given-values-v1": {
-    kind: "paper", prompt: m`$0<\alpha,\beta<\dfrac{\pi}2$、$\sin\alpha=\dfrac45,\ \cos\beta=\dfrac{12}{13}$ のとき、$\sin(\alpha+\beta)$ を求めなさい。`,
-    hint: m`和の公式に足りない二つの値を求めます。`,
-    first: { title: "角の範囲で符号を決める", text: m`二乗の和は $1$ です。二つとも鋭角なので正の値をとり、$\cos\alpha=\dfrac35,\ \sin\beta=\dfrac5{13}$ です。` },
-    title: "和の公式に入れる", reason: m`$\sin\alpha\cos\beta+\cos\alpha\sin\beta$ に入れると、$\dfrac{4\cdot12+3\cdot5}{5\cdot13}=\dfrac{63}{65}$ です。`,
-    answer: m`$\dfrac{63}{65}$`,
-  },
+  "trig-addition-ready-tan-denominator-v1": additionReview({fn:"tan",check:0}),
+  "trig-addition-guided-cosine-difference-v1": additionReview({fn:"cos",b:30,sign:1,supplied:true}),
+  "trig-addition-guided-tan-sum-v1": additionReview({fn:"tan",b:60,sign:1,supplied:true}),
+  "trig-addition-practice-given-values-v1": additionReview({fn:"sin",given:4}),
+  "trig-addition-practice-tan-difference-v1": additionReview({fn:"tan",first:[3,1],second:[1,1],sign:-1}),
+  "trig-synthesis-check-check-addition-v1": additionReview({fn:"cos",b:60,sign:-1,specified:true}),
+  "trig-synthesis-check-check-review-addition-v1": additionReview({fn:"sin",b:60,sign:-1,specified:true}),
+  "trig-synthesis-check-check-tan-addition-v1": additionReview({fn:"tan",first:[1,2],second:[1,5],sign:1}),
+  "trig-synthesis-check-check-review-tan-addition-v1": additionReview({fn:"tan",first:[1,2],second:[1,5],sign:-1}),
   // 二倍角と半角
   "trig-double-half-guided-double-cosine-v1": {
     kind: "paper", prompt: m`$\cos\theta=-\dfrac45$ のとき、余弦だけの公式を使って $\cos2\theta$ を求めなさい。`,

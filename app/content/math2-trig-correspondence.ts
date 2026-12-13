@@ -54,15 +54,16 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'trig-addition':{
-  title:'二つの移動を、二つの積へ対応させる',goal:'加法定理の根拠と、公式の各因子への代入を追います。',
-  check:m`この図では $\alpha=\frac\pi4$、$\beta=\frac\pi6$。加法定理は実数の角で成り立ちます。`,
+  title:'角の和と二辺の回転',goal:'二辺の移動から、正弦・余弦・正接の加法定理を導きます。',check:'',
   steps:[
-   {label:'元の横と縦の移動',text:m`$\sin\frac{5\pi}{12}$ を求めます。$\alpha$ の点へ進む移動を、横の $\cos\alpha$ と縦の $\sin\alpha$ に分けます。`,formulas:[],diagram:{kind:'m2-trig-addition',stage:0,animated:true}},
-   {label:'回した二つの縦の成分',text:m`両方の移動を $\beta$ だけ回します。青緑の移動の縦成分は $\cos\alpha\sin\beta$、黄土色は $\sin\alpha\cos\beta$。二つを足した高さが答えです。`,formulas:[m`\sin(\alpha+\beta)`,m`={\color{#936114}{\sin\alpha\cos\beta}}+{\color{#176c82}{\cos\alpha\sin\beta}}`],diagram:{kind:'m2-trig-addition',stage:1,animated:true}},
-   {label:'一つ目の積',text:m`一般式の $\sin\alpha\cos\beta$ に、各角の値を入れます。同じ列が同じ因子に対応しています。`,formulas:[m`\frac{\sqrt2}2\cdot\frac{\sqrt3}2=\frac{\sqrt6}4`],diagram:{kind:'m2-trig-addition-factors',stage:0}},
-   {label:'二つ目の積',text:m`次は $\cos\alpha\sin\beta$。角の順は同じまま、使う関数が入れ替わります。`,formulas:[m`\frac{\sqrt2}2\cdot\frac12=\frac{\sqrt2}4`],diagram:{kind:'m2-trig-addition-factors',stage:1}},
-   {label:'二つの縦成分を足す',text:'加法定理の二つの積を足します。',formulas:[m`\sin\frac{5\pi}{12}=\frac{\sqrt6}4+\frac{\sqrt2}4`,m`=\frac{\sqrt6+\sqrt2}4`]}
-  ]
+   {label:'点までの二つの移動',text:m`鋭角 $\alpha,\beta$ の和を考えます。まず、角 $\alpha$ に対応する単位円の点までの移動を、横と縦に分けます。`,formulas:[],diagram:{kind:'m2-trig-addition',stage:0}},
+   {label:'正弦は縦の移動',text:m`二辺を $\beta$ だけ回します。横向きだった辺は長さの $\sin\beta$ 倍、上向きだった辺は $\cos\beta$ 倍だけ上がります。`,formulas:[m`\sin(\alpha+\beta)`,m`={\color{#936114}{\sin\alpha\cos\beta}}+{\color{#176c82}{\cos\alpha\sin\beta}}`],diagram:{kind:'m2-trig-addition',stage:1,animated:true}},
+   {label:'余弦は横の移動',text:m`横の移動は、右が正です。上向きだった辺は左に傾くので、長さの $\sin\beta$ 倍を引きます。`,formulas:[m`\cos(\alpha+\beta)`,m`={\color{#176c82}{\cos\alpha\cos\beta}}-{\color{#936114}{\sin\alpha\sin\beta}}`],diagram:{kind:'m2-trig-addition',stage:2,animated:true}},
+   {label:'角を引くとき',text:m`今度は時計回りです。上向きだった辺が右に傾くので、余弦では足し算に変わります。`,formulas:[m`\cos(\alpha-\beta)`,m`={\color{#176c82}{\cos\alpha\cos\beta}}+{\color{#936114}{\sin\alpha\sin\beta}}`],diagram:{kind:'m2-trig-addition',stage:3,animated:true}},
+   {label:'角の差と正弦',text:m`$\beta$ を $-\beta$ に替えると、$\sin\beta$ だけが符号を変えます。横向きだった辺の分だけ高さが下がります。`,formulas:[m`\sin(\alpha-\beta)`,m`={\color{#936114}{\sin\alpha\cos\beta}}-{\color{#176c82}{\cos\alpha\sin\beta}}`],diagram:{kind:'m2-trig-addition',stage:4,animated:true}},
+   {label:'正接は半径の傾き',text:m`横の移動が $0$ なら正接は定義されません。$0$ でなければ、縦の移動を横の移動で割ります。`,formulas:[m`\tan(\alpha+\beta)=\frac{\color{#936114}{\sin(\alpha+\beta)}}{\color{#176c82}{\cos(\alpha+\beta)}}`],diagram:{kind:'m2-trig-addition',stage:5,animated:true}},
+   {label:'二つの正接で表す',text:m`正弦と余弦の加法定理を使い、分母と分子を $\cos\alpha\cos\beta$ で割ります。両方の正接が定義され、式の分母が $0$ でないときに使えます。`,formulas:[m`\tan(\alpha+\beta)=\frac{\tan\alpha+\tan\beta}{1-\tan\alpha\tan\beta}`,m`\tan(\alpha-\beta)=\frac{\tan\alpha-\tan\beta}{1+\tan\alpha\tan\beta}`]},
+  ],
  },
  'trig-double-half':{
   title:'半角の平方を求め、範囲から符号を選ぶ',goal:'二倍角の公式の中身を対応させ、平方と符号を分けて考えます。',

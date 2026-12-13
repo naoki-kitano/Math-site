@@ -1,3 +1,5 @@
+import type {Compound} from "../lib/compound-angle";
+import {AdditionPlot} from "./AdditionPicture";
 import {BandPlot} from "./BandPicture";
 import {AngleExample} from "./AnglePicture";
 import {useId, type CSSProperties} from "react";
@@ -80,21 +82,6 @@ function RangePair({top,bottom,values,topOpen=[false,true],bottomOpen=topOpen,sh
   </g>;})}
  </svg>;
 }
-function Addition({stage,reduce}:{stage:number;reduce:boolean}){
- const O={x:48,y:228},r=178,a=Math.PI/4,b=Math.PI/6,c=Math.cos(a),s=Math.sin(a),H={x:O.x+r*c*Math.cos(b),y:O.y-r*c*Math.sin(b)},P={x:O.x+r*Math.cos(a+b),y:O.y-r*Math.sin(a+b)};
- return <svg viewBox="0 0 360 280" role="img" aria-label={stage===0?'元の角が四分のπの直角三角形。横の移動が青緑、縦の移動が黄土色。':'同じ三角形を六分のπだけ反時計回りに回した図。二つの移動の縦成分を足したものが、回転後の点の高さ。'} style={{display:'block',width:'100%',maxWidth:520,margin:'12px auto'}}>
-  <path d="M28 228H304 M48 242V22" stroke={muted}/><Label x={316} y={236} tex="x" width={28}/><Label x={35} y={16} tex="y" width={28}/>
-  <path d={`M48 228H${stable(48+r*c)}V${stable(228-r*s)}L48 228`} stroke="#c9d3dc" strokeDasharray="4 4" fill="none"/>
-  <g style={{transformOrigin:'48px 228px',transform:`rotate(${stage>0?-30:0}deg)`,transition:reduce?'none':'transform 700ms ease'}}>
-   <path d={`M48 228H${stable(48+r*c)}`} stroke={teal} strokeWidth="4"/><path d={`M${stable(48+r*c)} 228V${stable(228-r*s)}`} stroke={ochre} strokeWidth="4"/><path d={`M48 228L${stable(48+r*c)} ${stable(228-r*s)}`} stroke={ink} strokeWidth="2"/>
-  </g>
-  {stage===0?<><Label x={114} y={253} tex={m`\cos\alpha`} width={110}/><Label x={222} y={164} tex={m`\sin\alpha`} width={110}/><Label x={80} y={212} tex={m`\alpha`} width={35}/></>:<>
-   <path d={`M${stable(H.x)} ${stable(H.y)}H278 M${stable(P.x)} ${stable(P.y)}H278`} stroke={muted} strokeDasharray="3 4"/>
-   <path d={`M270 228V${stable(H.y)}`} stroke={teal} strokeWidth="5"/><path d={`M270 ${stable(H.y)}V${stable(P.y)}`} stroke={ochre} strokeWidth="5"/>
-   <Label x={270} y={30} tex={m`\sin(\alpha+\beta)`} width={170}/>
-  </>}
- </svg>;
-}
 function HalfCircle(){
  const X=(x:number)=>180+87*x,Y=(y:number)=>110-87*y;
  return <svg viewBox="0 0 360 245" role="img" aria-label="半角は第二象限。縦座標は正、横座標は負。元の点は灰色で第三象限に示す。" style={{display:'block',width:'100%',maxWidth:440,margin:'12px auto'}}>
@@ -113,23 +100,18 @@ function Coefficients({stage}:{stage:number}){
   <div><Formula tex={m`\cos\theta`} display/><Formula tex={m`{\color{#936114}{${b}}}`} display/><Formula tex={m`{\color{#936114}{R\sin\varphi}}`} display/></div>
  </div>;
 }
-function AdditionFactors({stage}:{stage:number}){
- const first=stage===0;
- return <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 18px minmax(0,1fr)',gap:4,textAlign:'center',padding:'14px 4px',background:'white',borderRadius:8}} aria-label="加法定理の一つの積。各列で、一般式の因子、具体的な角、その値が対応する。">
-  <div><Formula tex={first?m`\sin\alpha`:m`\cos\alpha`} display/><Formula tex={first?m`\sin\frac\pi4`:m`\cos\frac\pi4`} display/><Formula tex={m`\color{#176c82}{\frac{\sqrt2}2}`} display/></div>
-  <div style={{alignSelf:'center'}}><Formula tex={m`\cdot`}/></div>
-  <div><Formula tex={first?m`\cos\beta`:m`\sin\beta`} display/><Formula tex={first?m`\cos\frac\pi6`:m`\sin\frac\pi6`} display/><Formula tex={first?m`\color{#936114}{\frac{\sqrt3}2}`:m`\color{#936114}{\frac12}`} display/></div>
- </div>;
-}
 export default function Math2TrigDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  const pi=Math.PI;
  if(kind==='m2-trig-radian')return <AngleExample stage={stage} reduce={reduce}/>;
  if(kind==='m2-trig-double-range')return <RangePair top="u" bottom={m`\theta`} values={[{top:'0',bottom:'0'},{top:m`\pi`,bottom:m`\frac\pi2`},{top:m`2\pi`,bottom:m`\pi`},{top:m`3\pi`,bottom:m`\frac{3\pi}2`},{top:m`4\pi`,bottom:m`2\pi`}]} showPoints={stage>0}/>;
  if(kind==='m2-trig-wrap')return <BandPlot key={stage} task={{fn:"cos",at:60,op:"gt"}} reduced={reduce} boundaries={stage===0}/>;
- if(kind==='m2-trig-addition')return <Addition stage={stage} reduce={reduce}/>;
+ if(kind==='m2-trig-addition'){
+  const task:Compound=stage===5?{fn:"tan",b:30,sign:1}:
+    {fn:stage===2||stage===3?"cos":"sin",b:30,sign:stage===3||stage===4?-1:1};
+  return <AdditionPlot key={stage} task={task} start={stage===0} reduced={reduce}/>;
+ }
  if(kind==='m2-trig-half-range')return <RangePair top={m`\theta`} bottom={m`\frac\theta2`} values={[{top:m`\pi`,bottom:m`\frac\pi2`},{top:m`2\pi`,bottom:m`\pi`}]} topOpen={[true,true]}/>;
  if(kind==='m2-trig-half-sign')return <HalfCircle/>;
- if(kind==='m2-trig-addition-factors')return <AdditionFactors stage={stage}/>;
  if(kind==='m2-trig-coefficients')return <Coefficients stage={stage}/>;
  if(kind==='m2-trig-tangent')return <BandPlot task={{fn:"tan",at:135,op:"le",half:true}} reduced={reduce}/>;
  if(kind==='m2-trig-shift')return <SineShift direction={1} shown={stage>0} animate={!reduce}/>;

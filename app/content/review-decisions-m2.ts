@@ -681,20 +681,23 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 加法定理 / sin-cos-addition
   {
-    "指定された加法定理を使う": ["trig-addition-guided-cosine-difference-v1"],
-    "角の分け方を自分で選ぶ": [
-      "trig-addition-practice-sine-difference-v1", "trig-addition-practice-cosine-sum-v1",
-      "trig-addition-practice-degree-v1", "trig-addition-review-cosine-degree-v1",
+    "指定された角で余弦の加法定理を使う": ["trig-addition-guided-cosine-difference-v1"],
+    "角を分けて正弦を求める": [
+      "trig-addition-practice-sine-difference-v1", "trig-addition-practice-degree-v1",
     ],
-    "与えられた比から和の三角関数を求める": ["trig-addition-practice-given-values-v1"],
+    "角を分けて余弦を求める": [
+      "trig-addition-practice-cosine-sum-v1", "trig-addition-review-cosine-degree-v1",
+    ],
+    "与えられた比から和の正弦を求める": ["trig-addition-practice-given-values-v1"],
   },
   // 加法定理 / tan-addition
   {
     "正接の公式が使えるか調べる": ["trig-addition-ready-tan-denominator-v1"],
-    "加法定理で値を求める": [
-      "trig-addition-guided-tan-sum-v1", "trig-addition-practice-tan-known-v1",
-      "trig-addition-practice-tan-difference-v1", "trig-addition-review-tan-known-v1",
+    "二つの角の正接を読み取り有理化する": ["trig-addition-guided-tan-sum-v1"],
+    "与えられた正接から和の正接を求める": [
+      "trig-addition-practice-tan-known-v1", "trig-addition-review-tan-known-v1",
     ],
+    "与えられた正接から差の正接を求める": ["trig-addition-practice-tan-difference-v1"],
   },
   // 二倍角と半角 / double-angle
   {
@@ -731,6 +734,16 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     "自分で変形して必要な角を求める": [
       "trig-synthesis-check-check-equation-v1", "trig-synthesis-check-check-review-equation-v1",
     ],
+  },
+  // 第4章のまとめ / sin-cos-addition
+  {
+    "角を分けて余弦を求める": ["trig-synthesis-check-check-addition-v1"],
+    "角を分けて正弦を求める": ["trig-synthesis-check-check-review-addition-v1"],
+  },
+  // 第4章のまとめ / tan-addition
+  {
+    "二つの正接から和を計算する": ["trig-synthesis-check-check-tan-addition-v1"],
+    "二つの正接から差を計算する": ["trig-synthesis-check-check-review-tan-addition-v1"],
   },
   // 第4章のまとめ / half-angle
   {

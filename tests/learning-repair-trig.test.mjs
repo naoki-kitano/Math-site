@@ -431,3 +431,47 @@ test('a branch, a pole, a sign and an unattainable height are not interchangeabl
     assert.notEqual(other.prompt,q.prompt);
   }
 });
+const {partsAt,turnParts,slopes}=await loadContent("../lib/compound-angle");
+test("the signed projections of both legs reach the same unit point throughout each turn",()=>{
+  const items=cases("addition");
+  assert.equal(items.length,25);
+  const signs=new Set();
+  for(const q of items){
+    const c=task(q,"addition"),{a,b}=turnParts(c);
+    for(let i=0;i<=100;i++){
+      const t=i/100,{hx,hy,x,y}=partsAt(c,t);
+      near(x,Math.cos(a+t*b));
+      near(y,Math.sin(a+t*b));
+      near(Math.hypot(hx,hy),Math.cos(a));
+      near(Math.hypot(x-hx,y-hy),Math.sin(a));
+      near(hx*(x-hx)+hy*(y-hy),0);
+    }
+    const {hx,hy,x,y}=partsAt(c,1);
+    if(c.fn==="tan"){
+      if("check" in c)near(x,0);
+      else if("first" in c){
+        const [p,r]=c.first,[s,d]=c.second;
+        const value=(p*d+c.sign*s*r)/(d*r-c.sign*s*p);
+        near(value,y/x);
+        assert.ok(q.answer.includes(slopes(c).answer));
+      }else{
+        near(y/x,Math.tan((45+c.sign*c.b)*Math.PI/180));
+      }
+    }else{
+      signs.add(c.fn+Math.sign(b));
+      if(c.fn==="cos")assert.equal(Math.sign(x-hx),-Math.sign(b));
+      else assert.equal(Math.sign(hy),Math.sign(b));
+    }
+  }
+  assert.deepEqual(signs,new Set(["sin1","cos1","sin-1","cos-1"]));
+  assert.equal(slopes({fn:"tan",first:[1,2],second:[2,1],sign:1}).answer,null);
+});
+test("angle choice, tangent validity and known values stay distinct at review",()=>{
+  const q=name=>questionBank.find(x=>x.id==="trig-addition-"+name+"-v1");
+  const a=q("practice-sine-difference"),b=q("practice-cosine-sum");
+  assert.ok(sameReviewSkill(a,q("practice-degree")));
+  assert.ok(!sameReviewSkill(a,b));
+  assert.ok(!sameReviewSkill(b,q("guided-cosine-difference")));
+  assert.ok(!sameReviewSkill(q("ready-tan-denominator"),q("guided-tan-sum")));
+  assert.ok(!sameReviewSkill(q("practice-tan-known"),q("practice-tan-difference")));
+});

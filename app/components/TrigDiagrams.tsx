@@ -7,12 +7,6 @@ const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,nu
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
 const figures:Record<string,(Diagram|null)[]>={
- "trig-addition":[
-  {title:"知っている角を足す",description:"$\\frac{5\\pi}{12}=\\frac{\\pi}{4}+\\frac{\\pi}{6}$。四十五度の方向から、さらに三十度だけ回した点です。",...unit,
-   segments:[{from:[0,0],to:[Math.SQRT1_2,Math.SQRT1_2],dashed:true},{from:[0,0],to:[Math.cos(5*pi/12),Math.sin(5*pi/12)]}],arcs:[{x:0,y:0,r:.5,from:pi/4,to:5*pi/12,label:"追加の角 $\\frac{\\pi}{6}$"}],points:[circlePoint(5*pi/12,"求める縦の座標 $\\sin (\\frac{5\\pi}{12})$")]},
-  {title:"知っている角の差にする",description:"$\\frac{\\pi}{12}=\\frac{\\pi}{4}-\\frac{\\pi}{6}$。角を引いても、三角関数の値をそのまま引くことはできません。",...unit,
-   segments:[{from:[0,0],to:[Math.SQRT1_2,Math.SQRT1_2],dashed:true},{from:[0,0],to:[Math.cos(pi/12),Math.sin(pi/12)]}],arcs:[{x:0,y:0,r:.5,from:pi/12,to:pi/4,label:"差し引く角 $\\frac{\\pi}{6}$"}],points:[circlePoint(pi/12,"この半径の傾きが $\\tan (\\frac{\\pi}{12})$")]}
- ],
  "trig-double-half":[
   {title:"角を二倍にしても座標は二倍ではない",description:"元の点も二倍角の点も単位円上です。二倍角の公式から、新しい横と縦を求めます。",...unit,
    points:[{x:.8,y:.6,label:"元の角：$(\\frac{4}{5},\\frac{3}{5})$"},{x:.28,y:.96,label:"二倍角：$(\\frac{7}{25},\\frac{24}{25})$"}],segments:[{from:[0,0],to:[.8,.6]},{from:[0,0],to:[.28,.96],color:blue}]},
