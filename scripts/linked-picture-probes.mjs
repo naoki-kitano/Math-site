@@ -31,7 +31,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(kind==="crossing"?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(kind==="contact"?1:kind==="crossing"?2:kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -118,6 +118,40 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function contact(t){
+    const r=attr("[data-circle]","r"),x=attr("[data-circle]","cx"),y=attr("[data-circle]","cy");
+    const vec=(sel,i=2)=>[attr(sel,"x"+i)-x,attr(sel,"y"+i)-y];
+    const [h,k]=vec("[data-perpendicular]");
+    const [u,v]=task.center,{a,b,c}=task.line;
+    const residual=a*u+b*v+c;
+    const scale=a*a+b*b;
+    compare(h/r,-residual*a/(scale*task.radius));
+    compare(k/r,residual*b/(scale*task.radius));
+    for(const i of [1,2]){
+      const [X,Y]=vec("[data-line]",i);
+      compare(a*(X-h),b*(Y-k));
+    }
+    compare(Math.hypot(...vec("[data-perpendicular]",1)),0);
+    const distance=Math.hypot(h,k)/r;
+    const [A,B]=["a","b"].map(side=>{
+      const selector="[data-radius="+side+"]";
+      compare(Math.hypot(...vec(selector,1)),0);
+      const [X,Y]=vec(selector);
+      compare(Math.hypot(X,Y),r);
+      if(t===1)compare(Math.hypot((X-h)*a-(Y-k)*b)/Math.sqrt(scale),Math.max(0,distance-1)*r);
+      return [X,Y];
+    });
+    compare(a*(A[0]-B[0]),b*(A[1]-B[1]));
+    compare(b*(A[0]+B[0]),-a*(A[1]+B[1]));
+    if(t===1){
+      const names=all("foreignObject [data-tex]").map(n=>n.dataset.tex);
+      const two=distance<1-1e-6;
+      check(names.includes("C")&&names.includes("r"),"missing C or r");
+      check(names.includes("P")===two&&names.includes("Q")===two,"wrong number of intersections");
+      check(names.includes("H")===(distance>1e-6),"duplicate or missing foot");
+      compare(Math.hypot(A[0]-B[0],A[1]-B[1]),2*r*Math.sqrt(Math.max(0,1-distance*distance)));
+    }
   }
   function crossing(time){
     const ox=val(svg,"data-ox"),oy=val(svg,"data-oy"),s=val(svg,"data-unit");
@@ -537,7 +571,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="crossing")crossing(t);
+      if(kind==="contact")contact(t);
+      else if(kind==="crossing")crossing(t);
       else if(kind==="circle")circle(t);
       else if(kind==="foot")foot(t);
       else if(kind==="direction")direction(t);

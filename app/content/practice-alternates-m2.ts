@@ -1,3 +1,4 @@
+import {contactReview} from "./contact-exercises";
 import {intersectionReview} from "./intersection-exercises";
 import {circleReview} from "./circle-exercises";
 import {lineGapReview} from "./line-gap-exercises";
@@ -610,12 +611,7 @@ export const practiceAlternatesM2 = {
     answer: m`中心 $(0,0)$、半径 $5$。`,
   },
   // 円と直線の位置関係
-  "circle-line-position-ready-circle-line-position-2-v1": {
-    kind: "paper", prompt: m`半径 $5$ の円の中心から直線までの距離が $3$ です。円と直線の共有点は何個ですか。`,
-    hint: m`円の中心から直線へ下ろした垂線の足は、円の内側ですか。`,
-    title: "中心からの距離と半径を比べる", reason: m`$3<5$ なので垂線の足は円の内側です。直線はその両側で円と交わり、共有点は $2$ 個です。`,
-    answer: m`$2$ 個。`,
-  },
+  "circle-line-position-ready-circle-line-position-2-v1":contactReview(5,3),
   // 円の接線
   "circle-tangents-ready-tangents-from-point-1-v1": {
     kind: "paper", prompt: m`点 $(-5,0)$ を通る縦線以外の直線を傾き $m$ で表し、円 $x^2+y^2=16$ に接するための距離の等式を書きなさい。`,

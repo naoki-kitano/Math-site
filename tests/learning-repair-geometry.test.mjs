@@ -979,3 +979,62 @@ test("an opposite sign in the fixed coordinate can still disclose both unknown c
     }
   }
 });
+
+test("a moving radius reaches the perpendicular foot at a double root and falls short beyond it",async()=>{
+  const {comparisonExamples,contactFrame,contact}=await loadContent("../lib/circle-contact");
+  const {reviewCandidatesFor}=await loadContent("../lib/progress");
+  const select=q=>q.steps.find(s=>s.drawing?.kind==="contact")?.drawing.task;
+  const all=questionBank.filter(select);
+  assert.equal(all.length,14);
+  const cases=new Set();
+  const through=l=>l.examples.filter(select);
+  const examples=lessons.flatMap(through);
+  assert.equal(examples.length,2);
+  for(const q of [...all,...examples]){
+    const task=select(q);
+    const {radius,center,line:{a,b,c}}=task;
+    const {d,count,foot}=contact(task);
+    close(a*foot[0]+b*foot[1]+c,0);
+    close(dist(foot,center),d);
+    const determinant=radius**2*(a*a+b*b)-(a*center[0]+b*center[1]+c)**2;
+    assert.equal(count,1+Math.sign(determinant));
+    if(q.answer){
+      assert.ok(q.answerInSteps);
+      if(count)assert.ok(q.answer.includes("$"+count+"$ 個"),q.id);else assert.match(q.answer,/共有点はありません/);
+      if(!q.pairedReviewOf){
+        for(const v of reviewCandidatesFor(q.id))assert.equal(!!a,!!select(v).line.a,q.id);
+      }
+    }
+    cases.add(a?"sloped":d===0?"diameter":String(count));
+    for(let j=0;j<=100;j++){
+      const {C,H,A,B,R,line,level}=contactFrame(task,j/100);
+      close(level*radius,d);
+      close(dist(C,H),level*R);
+      close(dist(A,C),R);close(dist(B,C),R);
+      close(dot(diff(line[1],line[0]),diff(C,H)),0);
+      close(dot(diff(A,B),diff(C,H)),0);
+      if(j===100){
+        if(count){
+          closePoint(midpoint(A,B),H);
+          close(dist(A,H)**2+dist(C,H)**2,R*R);
+        }else{
+          closePoint(A,B);
+          close(dist(A,H),dist(C,H)-R);
+        }
+      }
+    }
+  }
+  assert.deepEqual([...cases].sort(),["0","1","2","diameter","sloped"]);
+  for(const [i,sample] of comparisonExamples.entries()){
+    for(let j=0;j<=100;j++){
+      const {C,A,B,H,level,R}=contactFrame(sample,j/100,true);
+      close(dist(C,H),level*R);
+      if(i<2){
+        closePoint(midpoint(A,B),H);
+        close(dist(A,H)**2,R**2-dist(C,H)**2);
+      }
+      if(i===2)close(dist(A,H),R*j/200);
+      if(i>0&&j===0)assert.deepEqual([C,A,B,H],["C","A","B","H"].map(k=>contactFrame(comparisonExamples[i-1],1,true)[k]));
+    }
+  }
+});

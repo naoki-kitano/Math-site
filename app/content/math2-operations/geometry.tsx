@@ -218,16 +218,7 @@ export const geometryOperations: OperationMap = {
   "circle-equation": "existing",
   "circle-completing-square": "existing",
   "figure-intersections": "existing",
-  "circle-line-position": scene(
-    "直線を円から遠ざける",
-    [
-      "中心から直線までの距離が半径より小さい間、直線は円を二か所で切ります。",
-      "距離が半径に等しくなると二つの交点が重なります。",
-      "さらに離すと円に届きません。中心から直線までの距離で共有点の数が決まります。",
-    ],
-    [-3.1, 3.1, -2.25, 3],
-    circleLine,
-  ),
+  "circle-line-position": "existing",
   "circle-tangents": scene(
     "接点と一緒に半径と接線を回す",
     [

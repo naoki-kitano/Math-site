@@ -1,3 +1,4 @@
+import {ContactExample} from "./ContactPicture";
 import {IntersectionExample} from "./IntersectionPicture";
 import CircleLevel from "./CircleLevel";
 import {RadiusExample} from "./CirclePicture";
@@ -104,9 +105,6 @@ export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  if(short==='completed-circle')return <CircleLevel key={stage} stage={stage} reduce={reduce}/>;
  if(short==='chord')return <CoordinateDiagram directLabels compact title="差の式を満たす直線と二つの共通点" description="二円の共通点は(0,-2),(0,2)。直線全体が円上にあるのではない。" xRange={[-4,4]} yRange={[-3,3]} circles={[{x:-1,y:0,r:Math.sqrt(5),label:'$(x+1)^2+y^2=5$',labelOffset:[13,20]},{x:1,y:0,r:Math.sqrt(5),label:'$(x-1)^2+y^2=5$',color:ochre,labelOffset:[-13,20]}]} segments={[{from:[0,-3],to:[0,3],dashed:true},{from:[0,-2],to:[0,2],width:4}]} points={[{x:0,y:-2,label:'$P(0,-2)$',labelOffset:[20,30]},{x:0,y:2,label:'$Q(0,2)$',labelOffset:[17,-15]}]}/>;
  if(short==='tangent')return <CoordinateDiagram directLabels compact hideTickLabels title="半径に垂直な接線" description="半径の横縦の変化は3,4。接線方向の変化は4,-3。" xRange={[-6,7]} yRange={[-6,7]} circles={[{x:-1,y:0,r:5,label:'$(x+1)^2+y^2=25$'}]} curves={stage?[{label:'接線 $3x+4y=22$',value:x=>(22-3*x)/4,color:ochre}]:[]} points={[{x:-1,y:0,label:'$C(-1,0)$',labelOffset:[-23,-12]},{x:2,y:4,label:'$T(2,4)$'}]} segments={stage===0?[{from:[-1,0],to:[2,4],width:3},{from:[-1,0],to:[2,0],dashed:true,label:'横 $3$',labelOffset:[0,23]},{from:[2,0],to:[2,4],dashed:true,label:'縦 $4$'}]:[{from:[-1,0],to:[2,4]},{from:[2,4],to:[6,4],dashed:true,label:'右へ $4$',color:ochre},{from:[6,4],to:[6,1],dashed:true,label:'下へ $3$',color:ochre}]}/>;
- if(short==='circle-line'){
-  const y=[2,4,5][stage],d=y-1;
-  return <CoordinateDiagram directLabels compact hideTickLabels title="中心から直線への距離" description={`半径3と垂線の長さ${d}を比べる。`} xRange={[-4,4]} yRange={[-3,6]} circles={[{x:0,y:1,r:3,label:'$x^2+(y-1)^2=9$'}]} curves={[{label:`$y=${y}$`,value:()=>y,color:ochre}]} points={[{x:0,y:1,label:'$C(0,1)$',labelOffset:[24,14]},...(stage===0?[{x:-Math.sqrt(8),y,label:'$P$'},{x:Math.sqrt(8),y,label:'$Q$'}]:stage===1?[{x:0,y:4,label:'$T(0,4)$'}]:[])]} segments={[{from:[0,1],to:[0,y],label:`$d=${d}$`,labelOffset:[45,-38],color:ochre,width:3},{from:[0,1],to:[-3,1],label:'$r=3$',color:teal,dashed:true,labelOffset:[0,23]}]}/>;
- }
+ if(short==="circle-line")return <ContactExample stage={stage} reduce={reduce}/>;
  return null;
 }

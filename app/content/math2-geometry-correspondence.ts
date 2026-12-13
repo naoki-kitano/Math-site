@@ -101,11 +101,11 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'circle-line-position':{
-  title:'同じ円で、距離を比べる',goal:'中心からの距離が変わると、交点がどう変わるかを見ます。',check:m`半径 $r>0$、垂線の長さ $d\ge0$ を比べます。`,
+  title:'中心からの距離と半径',goal:'共有点の個数を、最短距離と半径から決めます。',check:'',
   steps:[
-   {label:'半径より短い',text:m`中心 $(0,1)$、半径 $3$ の円です。直線 $y=2$ までの距離は $1$。半径より短いので、二点で交わります。`,formulas:[m`d=1<3=r`],diagram:diagram('circle-line',0)},
-   {label:'半径と等しい',text:m`直線 $y=4$ までの距離は $3$。垂足が円周上に重なり、接点一つだけになります。`,formulas:[m`d=r=3`],diagram:diagram('circle-line',1)},
-   {label:'半径より長い',text:m`直線 $y=5$ までの距離は $4$。直線が円の外側を通るので、共有点はありません。`,formulas:[m`d=4>3=r`],diagram:diagram('circle-line',2)}
+   {label:'直線上の二点',text:m`中心 $C$ から直線に垂線 $CH$ を下ろします。$CH=d$ が半径 $r$ より短いと、$H$ の両側に交点 $P,Q$ ができます。`,diagram:diagram('circle-line',0,true),formulas:[m`HP^2=CP^2-CH^2={\color{#006c60}{r^2}}-{\color{#9a520a}{d^2}}>0`]},
+   {label:'接点',text:m`直線を遠ざけると、二つの交点が $H$ に近づきます。$d=r$ で両方が $H$ に重なり、直線はそこで円に接します。`,diagram:diagram('circle-line',1,true),formulas:[m`HP^2={\color{#006c60}{r^2}}-{\color{#9a520a}{d^2}}\ \longrightarrow\ 0`]},
+   {label:'届かない',text:m`$d>r$ になると、直線上で中心に最も近い点 $H$ にも半径が届きません。共有点はありません。`,diagram:diagram('circle-line',2,true),formulas:[m`d>r\ \Longrightarrow\ {\color{#006c60}{r^2}}-{\color{#9a520a}{d^2}}<0`]}
   ]
  }
 };

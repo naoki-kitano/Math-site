@@ -1,6 +1,7 @@
 import type {Step,StepDrawing} from "../content/lessons";
 import {movesBox} from "../lib/box-geometry";
 import {distinctSteps} from "../lib/step-heading";
+import ContactPicture from "./ContactPicture";
 import IntersectionPicture from "./IntersectionPicture";
 import CirclePicture from "./CirclePicture";
 import FootPicture from "./FootPicture";
@@ -18,6 +19,7 @@ import ConfidencePicture from "./ConfidencePicture";
 
 function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
+    case "contact":return <ContactPicture key={key} task={drawing.task}/>;
     case "crossing":return <IntersectionPicture key={key} task={drawing.task}/>;
     case "circle":return <CirclePicture key={key} task={drawing.task}/>;
     case "foot":return <FootPicture key={key} task={drawing.task}/>;

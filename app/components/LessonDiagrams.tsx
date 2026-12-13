@@ -56,12 +56,6 @@ const figures:Record<string,Diagram[]>={
   {title:"右辺は半径の二乗",description:"$(x+1)^2+y^2=4$ なので、半径は $2$ です。",xRange:[-4,2],yRange:[-3,3],
    circles:[{x:-1,y:0,r:2,label:"中心 $(-1,0)$、半径 $2$"}],points:[{x:-1,y:0,label:"中心 $(-1,0)$"}]}
  ],
- "circle-line-position":[
-  {title:"距離が半径より小さい",description:"中心が直線上にあるので距離は $0$。円を横切り、交点が二つあります。",xRange:[-5,3],yRange:[-4,4],
-   circles:[{x:-1,y:0,r:3,label:"中心 $(-1,0)$、半径 $3$"}],curves:[{label:"直線 $y=0$",value:()=>0,color:blue}],points:[{x:-4,y:0,label:"交点 $(-4,0)$"},{x:2,y:0,label:"交点 $(2,0)$"}]},
-  {title:"距離と半径が等しい",description:"中心から直線までの距離 $3$ が半径と等しく、一点だけを共有します。",xRange:[-4,4],yRange:[-3,5],
-   circles:[{x:0,y:1,r:3,label:"中心 $(0,1)$、半径 $3$"}],curves:[{label:"接する直線 $y=4$",value:()=>4,color:blue}],points:[{x:0,y:4,label:"接点 $(0,4)$"},{x:0,y:1,label:"中心 $(0,1)$"}],segments:[{from:[0,1],to:[0,4],label:"距離 $3$"}]}
- ],
  "circle-tangents":[
   {title:"接線は半径に垂直",description:"接点を通るだけでなく、半径と直角をなすことが必要です。",xRange:[-7,5],yRange:[-6,6],
    circles:[{x:-1,y:0,r:5,label:"$(x+1)^2+y^2=25$"}],curves:[{label:"接線 $3x+4y=22$",value:x=>(22-3*x)/4,color:blue}],
