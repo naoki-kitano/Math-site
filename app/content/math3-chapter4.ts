@@ -1,7 +1,6 @@
+import {type Calculation as Question,calculation as q,problemContent,solutionSteps,withResult} from "./math3-worked";
 import type { Lesson, Exercise, Example } from "./lessons";
 const m = String.raw;
-type Question = [prompt:string, answer:string, hint:string, working:string];
-const q = (prompt:string, answer:string, hint:string, working:string):Question => [prompt,answer,hint,working];
 const ex = (title:string, prompt:string, focus:string, working:string, answer:string):Example => ({title,prompt,steps:[{title:"着目する",text:focus},{title:"途中式",text:working},{title:"答えと確認",text:answer}]});
 export const math3Chapter4Lessons:Lesson[]=[];
 export const math3Chapter4Exercises:Exercise[]=[];
@@ -12,7 +11,7 @@ function add(slug:string,title:string,description:string,introduction:string[],r
   };
   math3Chapter4Lessons.push(lesson);
   for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const){
-    items.forEach(([prompt,answer,hint,working],i)=>math3Chapter4Exercises.push({id:`${lesson.slug}-${stage}-${i+1}-v1`,lesson:lesson.slug,stage,family:slug,kind:"paper",answerInSteps:true,prompt,answer,hints:[hint],steps:[{title:"考えて進める",text:working},{title:"答え",text:answer}],repair:"method"}));
+    items.forEach((item,i)=>math3Chapter4Exercises.push({id:`${lesson.slug}-${stage}-${i+1}-v1`,lesson:lesson.slug,stage,family:slug,kind:"paper",answerInSteps:true,...problemContent(item),repair:"method"}));
   }
 }
 
@@ -88,11 +87,11 @@ add("differentiability","連続性と微分可能性","グラフがつながっ�
  q(m`$f(x)=x|x|+x$ の $f'(0)$ を定義から求めなさい。`,m`$f'(0)=1$`,m`差商を $|h|+1$ に直します。`,m`$\frac{[h|h|+h]}{h}=|h|+1\to1$。`)
 ],[
  q(m`$f(x)=|x-1|$ は $x=1$ で微分可能ですか。`,m`微分不可能。`,m`$f(1+h)=|h|$ です。`,m`差商 $\frac{|h|}{h}$ の左右の極限は $1$ と $-1$。`),
- q(m`$f(x)=|x|$ の $f'(2)$ を求めなさい。`,m`$1$`,m`$2$ の十分近くでは $x>0$ です。`,m`$2$ の十分近くでは $x>0$ なので $f(x)=x$。その差商は $1$ です。`),
+ withResult(q(m`$f(x)=|x|$ の $f'(2)$ を求めなさい。`,m`$1$`,m`$2$ の十分近くでは $x>0$ です。`,m`$2$ の近くでは $x>0$ なので $f(x)=x$。この直線の傾きは $1$ だから $f'(2)=1$ です。`)),
  q(m`$f(x)=|x|$ の $f'(-2)$ を求めなさい。`,m`$-1$`,m`$-2$ の十分近くでは $x<0$ です。`,m`近くでは $f(x)=-x$ なので微分係数は $-1$。`),
  q(m`$f(0)=1$、$x\ne0$ で $f(x)=0$。$0$ で微分可能ですか。`,m`微分不可能。`,m`微分可能なら連続であることを使えます。`,m`$\lim_{x\to0}f(x)=0\ne f(0)$ なので不連続。したがって微分可能ではありません。`),
  q(m`$f(x)=\sqrt{x}$ は端点 $0$ で有限な右側の微分係数をもちますか。`,m`もちません。`,m`$h>0$ で差商 $\frac{\sqrt{h}}{h}$ を調べます。`,m`$\frac{1}{\sqrt{h}}\to+\infty$。連続ですが、有限な傾きはありません。`),
- q(m`$f(x)=|x|^2$ の $f'(0)$ は？`,m`$0$`,m`$|x|^2=x^2$ と整理できます。`,m`$|x|^2=x^2$ なので、$0$ での差商は $\frac{h^2-0}{h}=h\to0$。`)
+ withResult(q(m`$f(x)=|x|^2$ の $f'(0)$ は？`,m`$0$`,m`$|x|^2=x^2$ と整理できます。`,m`$|x|^2=x^2$。$h\ne0$ なら $0$ での差商は $\dfrac{h^2-0}{h}=h$。この差商の極限は $f'(0)=\lim_{h\to0}h=0$ です。`))
 ],[
  q(m`$f(x)=|x+2|$ は $x=-2$ で微分可能ですか。`,m`微分不可能。`,m`$x=-2+h$ と置くと差商に $|h|$ が現れます。`,m`$f(-2)=0$、差商 $\frac{|h|}{h}$ の左右の極限は異なります。`),
  q(m`$f(x)=2x|x|$ の $f'(0)$ を定義で求めなさい。`,m`$0$`,m`微分係数の定義から、$\frac{f(h)-f(0)}h$ の極限を求めます。`,m`$\frac{2h|h|}{h}=2|h|\to0$。`)
@@ -380,7 +379,7 @@ add("choose-derivative","式の構造と微分法","式全体の最後の操作�
  ex("商の中に合成関数",m`$y=\frac{e^{2x}}{x}$ を微分しなさい。`,m`全体は商なので $\frac{u' v-uv'}{v^2}$ を使います。$u=e^{2x},v=x$ で、連鎖律から $u'=2e^{2x}$ です。`,m`$y'=\frac{[2e^{2x}x-e^{2x}]}{x^2}$。`,m`$y'=\frac{e^{2x}(2x-1)}{x^2}$（$x\ne0$）。`)
 ],[
  q(m`$x\log(x+1)$ の全体に最初に使う公式は？`,m`積の微分。`,m`最後に二つの値を掛けています。`,m`$x$ と $\log(x+1)$ の積であり、対数の中だけを見る前に二つの項を作ります。`),
- q(m`$(\sin x)^2$ の外側は？`,m`二乗。`,m`最後に行う計算を見ます。`,m`正弦を計算してから二乗する合成関数です。`)
+ withResult(q(m`$(\sin x)^2$ の外側は？`,m`二乗。`,m`最後に行う計算を見ます。`,m`$u=\sin x$ とおくと、式は $u^2$。最後に行う二乗が外側の操作です。`))
 ],[
  q(m`$y=x\cos(x^2)$ を微分しなさい。`,m`$y'=\cos(x^2)-2x^2\sin(x^2)$`,m`積で二つの項を作ってから余弦を微分します。`,m`$y'=\cos(x^2)+x[-\sin(x^2)\cdot2x]$。`),
  q(m`$y=\frac{e^{3x}}{x}$ を微分しなさい。`,m`$y'=\frac{e^{3x}(3x-1)}{x^2}$（$x\ne0$）。`,m`商の公式に $u=e^{3x},v=x$ を対応させます。分子 $u$ の微分には連鎖律を使います。`,m`$y'=\frac{[3e^{3x}x-e^{3x}]}{x^2}$。`)
@@ -411,7 +410,7 @@ add("simplify-before-derivative","微分前の式整理","同じ関数をより�
  ex("約分後も条件を残す",m`$y=\frac{x^2-1}{x-1}$ を微分しなさい。`,m`分子を $(x-1)(x+1)$ と因数分解します。`,m`$y=x+1$ は $x\ne1$ で成り立ちます。その範囲で微分すると $y'=1$。`,m`$y'=1$（$x\ne1$）。元の関数に $x=1$ の値はありません。`)
 ],[
  q(m`$\frac{x^3+x}{x}$ を整理し、条件も答えなさい。`,m`$x^2+1$（$x\ne0$）。`,m`分子の各項を $x$ で割ります。`,m`$\frac{x^3}{x}+\frac{x}{x}=x^2+1$。`),
- q(m`$\sin^2x+\cos^2x$ は？`,m`$1$`,m`単位円上の点 $(\cos x,\sin x)$ と原点の距離を考えます。`,m`横座標と縦座標の二乗和は、半径 $1$ の二乗に等しくなります。`)
+ withResult(q(m`$\sin^2x+\cos^2x$ は？`,m`$1$`,m`単位円上の点 $(\cos x,\sin x)$ と原点の距離を考えます。`,m`点 $(\cos x,\sin x)$ は半径 $1$ の単位円上にあります。原点からの距離の二乗は $\sin^2x+\cos^2x=1$ です。`))
 ],[
  q(m`$y=\frac{x^3+1}{x}$ を微分しなさい。`,m`$y'=2x-\frac{1}{x^2}$（$x\ne0$）。`,m`$x^2+x^{-1}$ に直します。`,m`$y'=2x-x^{-2}$。`),
  q(m`$y=\frac{x^2-4}{x-2}$ を微分しなさい。`,m`$y'=1$（$x\ne2$）。`,m`$x^2-4=(x-2)(x+2)$ です。`,m`$y=x+2$（$x\ne2$）より $y'=1$。`)
@@ -513,12 +512,11 @@ function classify(slug:string,family:string,keys:string[],repair="method"){
  }
 }
 function moreReview(slug:string,family:string,repair:string,key:string,item:Question){
- const [prompt,answer,hint,working]=item;
- math3Chapter4Exercises.push({id:slug+"-review-"+key+"-v1",lesson:slug,stage:"review",family:slug+"-"+family,repair,kind:"paper",answerInSteps:true,prompt,answer,hints:[hint],steps:[{title:"途中式",text:working},{title:"答え",text:answer}]});
+ math3Chapter4Exercises.push({id:slug+"-review-"+key+"-v1",lesson:slug,stage:"review",family:slug+"-"+family,repair,kind:"paper",answerInSteps:true,...problemContent(item,"途中式")});
 }
 function supplement(slug:string,id:string,title:string,text:string,tex:string,check:Question){
  const lesson=math3Chapter4Lessons.find(l=>l.slug===slug)!;
- lesson.supplements.push({id,title,text,tex,check:check[0],answer:check[3]+"\n"+check[1]});
+ lesson.supplements.push({id,title,text,tex,check:check.prompt,answer:solutionSteps(check).map(step=>step.text).join("\n")});
 }
 classify("m3-derivative-meaning","average",["ready-2","guided-1","practice-1","practice-2","practice-4","review-1"]);
 classify("m3-derivative-meaning","value-slope",["ready-1","guided-2","practice-3","practice-5","practice-6","review-2"]);
@@ -703,8 +701,7 @@ function checkCopy(source:Exercise,stage:Exercise["stage"],key:string){
  const variant=stage==="practice"?chapterPractice[key]:undefined;
  const item={...source,id:checkSlug+"-"+stage+"-"+key+"-v1",lesson:checkSlug,stage,repair:source.repair==="method"?source.lesson:source.lesson+"-"+source.repair};
  if(variant){
-  const [prompt,answer,hint,working]=variant;
-  math3Chapter4Exercises.push({...item,prompt,answer,hints:[hint],steps:[{title:"考えて進める",text:working},{title:"答え",text:answer}]});
+  math3Chapter4Exercises.push({...item,...problemContent(variant)});
  }else math3Chapter4Exercises.push(item);
 }
 for(const slug of math3DerivativeOrder){
@@ -722,9 +719,9 @@ const guidedCheck:Question[]=[
  q(m`$f(x)=x\log x$ の $f'(e)$ は？`,m`$2$`,m`まず積を微分し、$\log e=1$ を使います。`,m`$f'(x)=\log x+1$ より $f'(e)=2$。`),
  q(m`$y=\sin(3x)$ の第二次導関数を求めなさい。`,m`$y''=-9\sin(3x)$`,m`二回とも内側の微分 $3$ が必要です。`,m`$y'=3\cos(3x)$、$y''=3[-\sin(3x)]\cdot3$。`)
 ];
-guidedCheck.forEach(([prompt,answer,hint,working],i)=>math3Chapter4Exercises.push({
+guidedCheck.forEach((item,i)=>math3Chapter4Exercises.push({
  id:checkSlug+"-guided-"+(i+1)+"-v1",lesson:checkSlug,stage:"guided",
- family:i===0?"product-derivative":"second-derivative",kind:"paper",answerInSteps:true,prompt,answer,
- hints:[hint],steps:[{title:"途中式",text:working},{title:"答え",text:answer}],
+ family:i===0?"product-derivative":"second-derivative",kind:"paper",answerInSteps:true,
+ ...problemContent(item,"途中式"),
  repair:i===0?"m3-product-derivative":"m3-second-derivative-repeat-rules"
 }));

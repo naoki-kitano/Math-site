@@ -1,8 +1,7 @@
+import {type CalculusQuestion as Q,q,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
-type Q={family:string;prompt:string;answer:string;hint:string;working:string};
-const q=(family:string,prompt:string,answer:string,hint:string,working:string):Q=>({family,prompt,answer,hint,working});
-const ex=(title:string,a:Q):Example=>({title,prompt:a.prompt,steps:[{title:"着目する",text:a.hint},{title:"途中式",text:a.working},{title:"答え",text:a.answer}]});
+const ex=(title:string,a:Q):Example=>({title,prompt:a.prompt,steps:[{title:"着目する",text:a.hint},...solutionSteps(a,"途中式")]});
 type S=Lesson["supplements"][number];
 const s=(id:string,title:string,text:string,tex:string,check:string,answer:string):S=>({id,title,text,tex,check,answer});
 export const math3Chapter7Lessons:Lesson[]=[];
@@ -11,7 +10,7 @@ export const math3DefiniteOrder=["definite-meaning","endpoint-evaluation","integ
 function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:S[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string){
  const l:Lesson={slug:"m3-"+slug,title,description,basicsTitle:title,subject:"数学III",chapter:"定積分",introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"関連する基礎"}]};
  math3Chapter7Lessons.push(l);
- for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter7Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,prompt:a.prompt,answer:a.answer,hints:[a.hint],steps:[{title:"考えて進める",text:a.working},{title:"答え",text:a.answer}]}));
+ for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter7Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,...problemContent(a)}));
 }
 add("definite-meaning","不定積分と定積分","定積分は両端での原始関数の差なので、積分定数が消えて一つの数になります。",[
  m`$\int 2x\,dx=x^2+C$ は、微分すると $2x$ になる関数の集まりです。一方、$\int_0^1 2x\,dx=[x^2]_0^1=1$ は、区間を決めて得られる一つの数です。`,
@@ -106,7 +105,7 @@ add("dummy-variable","積分変数と定数","どの文字が積分の中で動�
  ex("外の文字を定数として扱う",q("parameter",m`$x$ を定数として $\int_0^1 xt\,dt$ を求めなさい。`,m`$\dfrac x2$。`,m`$x$ は $t$ によらない定数なので、積分の外へ出せます。`,m`$x\int_0^1t\,dt=x\left[\dfrac{t^2}{2}\right]_0^1=\dfrac x2$。`))
 ],[s("dummy","式と微小量の文字をそろえる",m`変えるのは積分に使う文字の名前です。中の式と微小量を一緒に変えます。`,m`\int_0^2 x\,dx=\int_0^2 u\,du`,m`$\int_0^1 t^3\,dt$ を $u$ で書くと？`,m`積分変数の名前を変えても区間と値は同じです。$\int_0^1u^3\,du=\frac14$。`),
  s("parameter","積分変数によらない量",m`$dt$ なら、積分中に動くのは $t$ です。他の独立した文字は定数として扱います。`,m`\int_0^2 a\,dt=2a`,m`$\int_0^1(t+2x)\,dt$ は？`,m`$t$ で積分するので $x$ は定数です。$\left[\frac{t^2}{2}+2xt\right]_0^1=\frac12+2x$。`)],[
- q("dummy",m`$\int_0^1 u^2\,du$ の積分変数は？`,m`$u$。`,m`式の最後の $d$ に続く文字は何ですか。`,m`$du$ が $u$ について積分することを示します。`),
+ withResult(q("dummy",m`$\int_0^1 u^2\,du$ の積分変数は？`,m`$u$。`,m`式の最後の $d$ に続く文字は何ですか。`,m`末尾の $du$ で、$d$ に続く $u$ が積分変数です。`)),
  q("parameter",m`$x$ は $t$ によらないとします。$xt$ を $t$ で微分すると？`,m`$x$。`,m`$x$ は定数です。`,m`$x\cdot1=x$。`)
 ],[
  q("dummy",m`$\int_1^2 x\,dx$ を $u$ で書き直し、計算しなさい。`,m`$\int_1^2u\,du=\dfrac32$。`,m`積分変数の名前だけを変えるので、$x$ と $dx$ を $u$ と $du$ に変え、区間は保ちます。`,m`$\left[\dfrac{u^2}{2}\right]_1^2=2-\dfrac12=\dfrac32$。`),
@@ -222,10 +221,10 @@ add("integral-function","積分で定義された関数","上端を少し動か�
 ],[s("ftc-compute","上端が文字でも両端の差",m`積分変数について原始関数を求め、上端での値から下端での値を引きます。`,m`F(x)=\int_2^x 4t\,dt=2x^2-8`,m`$F(x)=\int_2^x 4t\,dt$ のとき、$F'(x)$ と $F(2)$ は？`,m`$F(x)=[2t^2]_2^x=2x^2-8$ なので、$F'(x)=4x$、$F(2)=0$ です。`),
  s("ftc","増分を短い区間で表す",m`区間で連続な $f$ と区間内の固定点 $a$ に対し、$F(x)=\int_a^x f(t)\,dt$ とします。$h\ne0$ なら差商は $x$ と $x+h$ の間での平均です。$h<0$ でも積分の向きと分母の負号が打ち消し合います。`,m`\frac{F(x+h)-F(x)}h=\frac1h\int_x^{x+h} f(t)\,dt`,m`$F(x)=\int_0^x\cos(t^2)\,dt$ とします。$\lim_{h\to0}\frac{F(x+h)-F(x)}h$ は？`,m`差商は $\frac1h\int_x^{x+h}\cos(t^2)\,dt$ です。$\cos(t^2)$ は連続なので、この平均は $\cos(x^2)$ に近づきます。`)],[
  q("ftc-compute",m`$\int_0^x2t\,dt$ で積分する文字と上端の文字は？`,m`積分変数は $t$、上端は $x$。`,m`積分記号の上と、式の末尾にある文字はそれぞれ何ですか。`,m`$dt$ は $t$ について積分する意味です。`),
- q("ftc",m`連続な $f$ について $F(x)=\int_a^x f(t)\,dt$。$F(a)$ は？`,m`$0$。`,m`$x=a$ を入れると、積分する区間の幅はいくつになりますか。`,m`$F(a)=\int_a^a f(t)\,dt$ では上端と下端が同じです。区間の幅が $0$ なので積分も $0$ です。`)
+ withResult(q("ftc",m`連続な $f$ について $F(x)=\int_a^x f(t)\,dt$。$F(a)$ は？`,m`$0$。`,m`$x=a$ を入れると、積分する区間の幅はいくつになりますか。`,m`$F(a)=\int_a^a f(t)\,dt$ では上端と下端が同じです。区間の幅が $0$ なので $F(a)=0$ です。`))
 ],[
  q("ftc-compute",m`$F(x)=\int_1^x2t\,dt$ の $F$ と $F'$ は？`,m`$F=x^2-1$、$F'=2x$。`,m`$2t$ の原始関数は $t^2$ なので、上端 $x$ の値から下端 $1$ の値を引きます。`,m`$[t^2]_1^x=x^2-1$。微分すると $2x$。`),
- q("ftc",m`$F(x)=\int_0^x\sin(t^2)\,dt$ の $F'$ は？`,m`$\sin(x^2)$。`,m`連続性を確認して基本定理を使います。`,m`$\sin(t^2)$ は連続なので、上端の値 $\sin(x^2)$ が導関数です。`)
+ withResult(q("ftc",m`$F(x)=\int_0^x\sin(t^2)\,dt$ の $F'$ は？`,m`$\sin(x^2)$。`,m`連続性を確認して基本定理を使います。`,m`$\sin(t^2)$ は連続です。微積分の基本定理より、上端 $t=x$ での値が導関数なので $F'(x)=\sin(x^2)$ です。`))
 ],[
  q("ftc-compute",m`$F(x)=\int_0^x(2t+1)\,dt$ の $F$ と $F'$ は？`,m`$F=x^2+x$、$F'=2x+1$。`,m`項ごとに積分します。`,m`$[t^2+t]_0^x=x^2+x$。微分で $2x+1$ に戻ります。`),
  q("ftc",m`$F(x)=\int_1^x\dfrac1{1+t^2}\,dt$ の $F'$ は？`,m`$\dfrac1{1+x^2}$。`,m`$1+t^2>0$ なので被積分関数は連続。基本定理 $F'(x)=f(x)$ を使います。`,m`$f(t)=\dfrac1{1+t^2}$ に上端 $x$ を入れ、$F'(x)=\dfrac1{1+x^2}$。`),
@@ -276,7 +275,7 @@ add("integral-bounds","関数の大小と積分の評価","区間全体で関数
  s("compare-assumption","一点の大小では足りない",m`連続な関数の定積分を、同じ区間 $[a,b]$（$a<b$）で比べます。一点での大小だけで結論が出るか、反例を探します。`,m`f(x)=x-1,\quad g(x)=0`,m`$f(1)=g(1)$ です。$[1,3]$ で二つの関数の積分は等しいですか。`,m`$\int_1^3(x-1)\,dx=2$、$\int_1^3 0\,dx=0$ です。左端の値が同じでも積分は異なります。`),
  s("compare","差を非負と確認する",m`$a<b$ で $f,g$ が $[a,b]$ で連続とします。区間全体で $g-f\ge0$ なら、差の積分も $0$ 以上です。`,m`\int_a^b(g-f)\,dx\ge0`,m`$[0,2]$ で $x^2$ と $2x$ の定積分を比べなさい。`,m`$2x-x^2=x(2-x)\ge0$ なので $\int_0^2x^2\,dx\le\int_0^2 2x\,dx$ です。`)],[
  q("bounds",m`区間 $[1,3]$ の長さは？`,m`$2$。`,m`数直線で左端から右端までいくつ進みますか。`,m`$3-1=2$。`),
- q("compare",m`$0\le x\le1$ で $x(1-x)$ の符号は？`,m`非負。`,m`二つの因子の符号を見ます。`,m`$x\ge0$、$1-x\ge0$ なので積も非負です。`)
+ withResult(q("compare",m`$0\le x\le1$ で $x(1-x)$ の符号は？`,m`非負。`,m`二つの因子の符号を見ます。`,m`$x\ge0$、$1-x\ge0$ なので積も非負です。$x=0,1$ で $0$、その間では正です。`))
 ],[
  q("bounds",m`連続な $f$ が $[1,3]$ で $2\le f(x)\le5$ を満たします。$\int_1^3f(x)\,dx$ を評価しなさい。`,m`$4\le\int_1^3f(x)\,dx\le10$。`,m`区間長を両方の高さに掛けます。`,m`$2(3-1)=4$、$5(3-1)=10$。`),
  q("compare",m`$\int_0^1x^3\,dx\le\int_0^1x^2\,dx$ を関数の大小で説明しなさい。`,m`$x^2-x^3=x^2(1-x)\ge0$ が区間全体で成り立つため。`,m`大きい側から小さい側を引きます。`,m`両関数は連続で、差の積分は非負です。`)
@@ -371,7 +370,7 @@ function picked(slug:string,key:string,variant?:Q):Q{
  const a=math3Chapter7Exercises.find(e=>e.id==="m3-"+slug+"-"+key+"-v1");
  if(!a)throw new Error("Missing definite integral source: "+slug+" "+key);
  if(variant&&variant.family!==a.family)throw new Error("Definite integral practice family mismatch: "+slug+" "+key);
- const item=variant??{prompt:a.prompt,answer:a.answer,hint:a.hints[0],working:a.steps[0].text};
+ const item=variant??copyCalculation(a);
  return {...item,family:slug+"-"+a.family};
 }
 const checkExamples=[picked("definite-substitution","practice-3"),picked("moving-endpoints","practice-6")];

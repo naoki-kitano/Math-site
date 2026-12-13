@@ -1,9 +1,8 @@
+import {type CalculusQuestion as Q,q,problemContent,withResult,calculation} from "./math3-worked";
 import {heightTex,lineTex,type TangentTarget} from "../lib/tangent-height";
 import type {Lesson, Exercise, Example, Step} from "./lessons";
 const m=String.raw;
 export const math3ApplicationsOrder=["tangent-at-point","normal-line","unknown-contact","linear-approximation","mean-value-theorem","monotonicity-extrema","global-extrema","concavity-inflection","curve-sketch","roots-existence-count","derivative-inequalities","velocity-acceleration","optimization-model"].map(s=>"m3-"+s);
-type Q={family:string;prompt:string;answer:string;hint:string;working:string;steps?:Step[]};
-const q=(family:string,prompt:string,answer:string,hint:string,working:string):Q=>({family,prompt,answer,hint,working});
 const ex=(title:string,prompt:string,focus:string,working:string,answer:string):Example=>({title,prompt,steps:[{title:"着目する",text:focus},{title:"式をつなぐ",text:working},{title:"答えと確認",text:answer}]});
 type Support=Lesson["supplements"][number];
 const support=(id:string,title:string,text:string,tex:string,check:string,answer:string):Support=>({id,title,text,tex,check,answer});
@@ -13,7 +12,7 @@ function add(slug:string,title:string,description:string,introduction:string[],r
  const lesson:Lesson={slug:"m3-"+slug,title,basicsTitle:title,chapter:"微分の応用",subject:"数学III",description,introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"前提を確かめる"}]};
  math3Chapter5Lessons.push(lesson);
  for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)
-  items.forEach((item,i)=>math3Chapter5Exercises.push({id:lesson.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:lesson.slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:item.steps??[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]}));
+  items.forEach((item,i)=>math3Chapter5Exercises.push({id:lesson.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:lesson.slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,...problemContent(item)}));
 }
 
 add("tangent-at-point","接点と接線","接点の高さは元の関数で、そこでの傾きは導関数で求めます。",[
@@ -49,7 +48,7 @@ add("normal-line","接線に垂直な法線","接点で接線を直角に回す�
  m`接線が水平なら法線は鉛直です。このときゼロの逆数を計算せず、接点の横の座標を使って $x=a$ と書きます。`
 ],m`接線の傾きが $m\ne0$ なら法線の傾きは $-\frac1m$。接線が水平なら法線は接点を通る鉛直線です。`,[
  ex("傾きの負の逆数を使う",m`$y=e^x$ の $x=0$ における法線を求めなさい。`,m`この接線は水平ではないので、法線の傾きは接線の傾きの負の逆数です。`,m`接点 $(0,1)$、接線の傾き $1$。法線の傾きは $-1$ なので $y-1=-x$。`,m`$y=-x+1$。接線と法線の傾きの積は $-1$。`),
- ex("水平な接線に垂直な直線",m`$y=\cos x$ の $x=0$ における法線を求めなさい。`,m`接線の傾きがゼロなので、鉛直な直線を考えます。`,m`接点 $(0,1)$、接線は $y=1$。この点を通る鉛直線は $x=0$。`,m`$x=0$。`)
+ ex("水平な接線に垂直な直線",m`$y=\cos x$ の $x=0$ における法線を求めなさい。`,m`$y'=-\sin x$ なので、$x=0$ で接線の傾きは $0$ です。`,m`水平な接線 $y=1$ に垂直な法線は鉛直です。接点 $(0,1)$ の横の座標を固定します。`,m`$x=0$。`)
 ],[
  support("normal","傾きがゼロでない場合",m`接点で微分可能かつ $f'(a)\ne0$ なら、法線の傾きは接線の傾きの負の逆数です。`,m`y-f(a)=-\frac1{f'(a)}(x-a)`,m`$y=x^2$ の $x=1$ での法線は？`,m`接点 $(1,1)$、接線の傾き $2$。$y-1=-\dfrac12(x-1)$。`),
  support("vertical-normal","接線が水平な場合",m`$f'(a)=0$ で接線が水平なら、これに垂直な法線は接点を通る鉛直線です。ゼロで割る式は使いません。`,m`x=a`,m`$y=(x-2)^2+1$ の頂点での法線は？`,m`頂点 $(2,1)$ で接線は $y=1$。法線は $x=2$。`)
@@ -68,7 +67,7 @@ add("normal-line","接線に垂直な法線","接点で接線を直角に回す�
  q("normal",m`$f(2)=1$、$f'(2)=-2$ のとき法線は？`,m`$y=\dfrac{x}{2}$`,m`法線の傾き $m$ は、接線の傾き $-2$ と $(-2)m=-1$ を満たします。`,m`$y-1=\dfrac12(x-2)$。接点 $(2,1)$ も通ります。`)
 ],[
  q("normal",m`$y=e^{2x}$ の $x=0$ での法線は？`,m`$y=-\dfrac{x}{2}+1$`,m`導関数 $2e^{2x}$ から接線の傾きを求めます。`,m`接点 $(0,1)$、接線の傾き $2$。法線の傾きは $-\dfrac12$。`),
- q("vertical-normal",m`$y=(x+2)^2$ の頂点での法線は？`,m`$x=-2$`,m`頂点の横の座標を求めます。`,m`$f'(x)=2(x+2)$ がゼロになる $x=-2$ で接線は水平です。`)
+ withResult(q("vertical-normal",m`$y=(x+2)^2$ の頂点での法線は？`,m`$x=-2$`,m`頂点の横の座標を求めます。`,m`頂点 $(-2,0)$ で $y'=2(x+2)=0$。接線は水平なので、法線は頂点を通る鉛直線 $x=-2$ です。`))
 ],"m3-tangent-at-point");
 
 // The graph is attached to the decision to compare heights. The algebra
@@ -158,7 +157,8 @@ add("mean-value-theorem","平均値の定理","両端を結ぶ直線と平行な
  q("mvt-point",m`$f(x)=x^2$、$[1,3]$ で平均値の定理の $c$ を求めなさい。`,m`$c=2$`,m`平均変化率は $\dfrac{9-1}{3-1}$。`,m`多項式は連続で微分可能です。平均変化率は $4$、点 $c$ の傾きは $2c$。$2c=4$ の解は区間内の $2$ です。`),
  q("mvt-hypotheses",m`$f(x)=|x-1|$ に $[0,2]$ で平均値の定理を適用できますか。`,m`できません。`,m`内部でも微分可能であることが必要です。折れ曲がる $x=1$ で左右の傾きを比べます。`,m`連続ですが $1$ で左右の傾きが異なり微分不可能です。`)
 ],[
- q("mvt-point",m`$f(x)=\log x$、$[1,e]$ で平均値の定理の $c$ を求めなさい。`,m`$c=e-1$`,m`両端の関数値から割線の傾きを求めます。それと等しいのは、点 $c$ での何ですか。`,m`正の区間で仮定を満たします。$\dfrac1c=\dfrac{\log e-\log1}{e-1}=\dfrac1{e-1}$ より $c=e-1$。$e>2$ なので $1<c<e$ です。`),
+ withResult(q("mvt-point",m`$f(x)=\log x$、$[1,e]$ で平均値の定理の $c$ を求めなさい。`,m`$c=e-1$`,m`両端の関数値から割線の傾きを求めます。それと等しいのは、点 $c$ での何ですか。`,m`$f'(c)=\dfrac1c=\dfrac1{e-1}$ より $c=e-1$。$e>2$ なので $1<c<e$ も満たします。`),
+  {title:"平均値の定理を使えるか",text:m`$\log x$ は $[1,e]$ で連続、$(1,e)$ で微分可能です。割線の傾きは $\dfrac{\log e-\log1}{e-1}=\dfrac1{e-1}$ です。`}),
  q("mvt-point",m`$f(x)=\dfrac1x$、$[1,2]$ で平均値の定理の $c$ を求めなさい。`,m`$c=\sqrt2$`,m`平均変化率は $-\dfrac12$。区間の符号も使います。`,m`区間 $[1,2]$ では分母が $0$ にならず連続で微分可能です。割線と接線の傾きをそろえると $-\dfrac1{c^2}=-\dfrac12$。$1<c<2$ より正の解 $\sqrt2$。`),
  q("mvt-point",m`$f(x)=\sqrt{x}$、$[0,1]$ で平均値の定理の $c$ を求めなさい。`,m`$c=\dfrac14$`,m`端点で微分可能でなくても、内部で微分可能なら適用できます。`,m`閉区間で連続、内部で微分可能。$\dfrac1{2\sqrt c}=1$ より $c=\dfrac14\in(0,1)$。`),
  q("mvt-hypotheses",m`$f(x)=\sqrt{x}$ に $[0,4]$ で平均値の定理を適用できますか。`,m`できます。`,m`$x=0$ は端点です。連続性と微分可能性は、それぞれどの範囲で必要ですか。`,m`$[0,4]$ で連続、$(0,4)$ では導関数 $\dfrac1{2\sqrt{x}}$ が存在します。`),
@@ -191,7 +191,7 @@ add("monotonicity-extrema","導関数の符号と極値","導関数の符号を�
  q("sign-extrema",m`$f(x)=\dfrac{x}{1+x^2}$ の増減と極値は？`,m`$(-\infty,-1),(1,\infty)$ で減少、$(-1,1)$ で増加。$x=-1$ で極小値 $-\dfrac12$、$x=1$ で極大値 $\dfrac12$。`,m`商の微分後、分母は常に正です。`,m`$f'=\dfrac{1-x^2}{(1+x^2)^2}$。分子 $(1-x)(1+x)$ の符号は負・正・負。`),
  q("sign-extrema",m`$f(x)=e^x-x$ の増減と極値は？`,m`$x<0$ で減少、$x>0$ で増加。$x=0$ で極小値 $1$、極大値なし。`,m`$e^x$ と $1$ の大小を使います。`,m`$f'=e^x-1$ は $x<0$ で負、$x>0$ で正。$f(0)=1$。`),
  q("stationary",m`$f(x)=x^4$ の $x=0$ は極値点ですか。`,m`極小点です。極小値は $0$。`,m`$4x^3$ の左右の符号を比較します。`,m`$f'=4x^3$ は負から正へ変わります。減少から増加に変わるので極小です。`),
- q("stationary",m`$f'(x)=(x-1)^2$ である関数は $x=1$ で極値を取りますか。`,m`取りません。`,m`$x=1$ のすぐ左と右で、導関数の符号は変わりますか。`,m`$(x-1)^2$ は $x=1$ の左右でともに正です。増加から増加へ続くので、極値を取りません。`)
+ withResult(q("stationary",m`$f'(x)=(x-1)^2$ である関数は $x=1$ で極値を取りますか。`,m`取りません。`,m`$x=1$ のすぐ左と右で、導関数の符号は変わりますか。`,m`$f'(1)=0$ ですが、$x=1$ の左右で $(x-1)^2>0$。どちら側でも増加するので、極値を取りません。`))
 ],[
  q("sign-extrema",m`$f(x)=x^2e^{-x}$ の増減と極値は？`,m`$x<0$ で減少、$0<x<2$ で増加、$x>2$ で減少。$x=0$ で極小値 $0$、$x=2$ で極大値 $\dfrac4{e^2}$。`,m`$f'=e^{-x}x(2-x)$ とくくります。`,m`$e^{-x}>0$。$x(2-x)$ は負・正・負。元の関数へ $0,2$ を入れます。`),
  q("stationary",m`$f(x)=x^5$ の原点は極値点ですか。`,m`極値点ではありません。`,m`$5x^4$ の符号を見ます。`,m`原点でゼロでも、その左右で正なので増減は切り替わりません。`)
@@ -295,7 +295,8 @@ add("roots-existence-count","解の存在と個数","単調な区間ごとに横
  q("one-root",m`$f(x)=x+e^x$ は実数全体で増加しますか。$f(x)=0$ の実数解は多くても何個ですか。`,m`増加し、$0$ になる点は高々一つ。`,m`導関数の符号を調べます。同じ高さを二度とれるか考えます。`,m`$f'(x)=1+e^x>0$ なので、全実数で狭義に増加します。同じ高さ $0$ を二度は取りません。`),
  q("two-roots",m`$f(x)=x^2-1$ が $0$ になる点を、増減と符号から数えなさい。`,m`二つ。`,m`$0$ の左右に分けます。`,m`左で減少、右で増加。$f(0)=-1$、両無限遠で $+\infty$。連続なので左右一つずつです。`)
 ],[
- q("one-root",m`$e^x+2x=0$ の実数解の個数を求めなさい。`,m`一つ。`,m`$-1$ と $0$ での符号を比べます。`,m`$f(x)=e^x+2x$ は連続で、$f(-1)=\dfrac1e-2<0<f(0)=1$。$f'=e^x+2>0$ より高々一つです。`),
+ withResult(q("one-root",m`$e^x+2x=0$ の実数解の個数を求めなさい。`,m`一つ。`,m`$-1$ と $0$ での符号を比べます。`,m`$f'(x)=e^x+2>0$ なので、$f$ は実数全体で狭義単調増加です。同じ値を二度取らないので、実数解は一つです。`),
+  {title:"解があるか",text:m`$f(x)=e^x+2x$ は連続で、$f(-1)=\dfrac1e-2<0<f(0)=1$。中間値の定理より、$-1$ と $0$ の間に少なくとも一つ解があります。`}),
  q("two-roots",m`$e^x-x=3$ の実数解の個数を求めなさい。`,m`二つ。`,m`$e^x-x-3$ の導関数が $0$ になる点で区間を分けます。`,m`$g=e^x-x-3$ は左で減少、右で増加。$g(0)=-2$、両端で $+\infty$。連続性と各側の単調性で一つずつです。`)
 ],[
  q("one-root",m`$\log x+x=0$（$x>0$）の解の個数は？`,m`一つ。`,m`$x=\dfrac1e$ と $x=1$ で符号を確かめます。`,m`$f(x)=\log x+x$ は $x>0$ で連続。$f(\dfrac1e)=-1+\dfrac1e<0$、$f(1)=1>0$。$f'=\dfrac1x+1>0$ より一意です。`),
@@ -412,12 +413,12 @@ optimization.supplements.push(
 const motion=math3Chapter5Lessons.find(l=>l.slug==="m3-velocity-acceleration")!;
 motion.supplements.push(support("speed-change","速度の符号から速さの式へ",m`速度が負の区間では速さは $-v$ なので、速さの変化率は加速度 $a$ の符号を変えた $-a$ です。速度の符号が変わるときは区間を分けます。`,m`v=3t-12<0\quad(0<t<4),\qquad |v|=12-3t`,m`時刻 $t$ 秒での速度が $v=3t-12$ メートル毎秒のとき、$0<t<4$ で速さは増えますか。`,m`$v<0$ なので速さは $|v|=12-3t$ メートル毎秒です。変化率が $-3$ で負なので、速さは減ります。`));
 function extra(slug:string,stage:Exercise["stage"],id:string,item:Q){
- math3Chapter5Exercises.push({id:"m3-"+slug+"-"+stage+"-"+id+"-v1",lesson:"m3-"+slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:item.steps??[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}]});
+ math3Chapter5Exercises.push({id:"m3-"+slug+"-"+stage+"-"+id+"-v1",lesson:"m3-"+slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,...problemContent(item)});
 }
 extra("optimization-model","review","minimum",q("area-infimum",m`周 $12\,\mathrm{cm}$ の長方形で、辺は正です。面積に最小値はありますか。`,m`ありません。`,m`$0<x<6$ の端で面積がどうなるか調べます。`,m`$A=x(6-x)>0$ で、$x\to0+$ なら $A\to0$。ゼロの面積は取りません。`));
 extra("optimization-model","review","endpoint",q("constrained-area",fenceProblem(14,m`壁に垂直な辺が $x\,\mathrm m$ で、$1\le x\le2$ のとき、最大面積は？`),m`$20\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $10\,\mathrm m$。`,m`$A=x(14-2x)$ の増減を指定区間で見ます。`,m`$A'=14-4x>0$ なので右端 $x=2$ が最大。$A(2)=20$。`));
 extra("optimization-model","practice","parallel-side",q("fence",fenceProblem(12,m`壁に平行な辺を $x\,\mathrm m$ として、面積を $x$ の式で表し、最大値を求めなさい。`),m`$A=\dfrac{x(12-x)}{2}$。$x=6$ で最大面積 $18\,\mathrm{m^2}$。`,m`平行な辺に使う柵を引いた残りは、どの二辺に分けますか。`,m`垂直な辺は $\dfrac{12-x}{2}\,\mathrm m$。$A=\dfrac{x(12-x)}2$、$0<x<12$。$A'=6-x$ は $6$ で正から負に変わります。`));
-extra("velocity-acceleration","practice","speed",q("speed-change",m`時刻 $t$ 秒の位置は $s(t)=t^2-6t$ メートルです。$0<t<3$ で、速さは増えますか、減りますか。`,m`減ります。`,m`指定された区間での速度の符号を調べてから、絶対値を外します。`,m`$v=2t-6<0$ より速さは $\lvert v\rvert=6-2t$、その導関数は $-2<0$。加速度は正ですが速さは減ります。`));
+extra("velocity-acceleration","practice","speed",withResult(q("speed-change",m`時刻 $t$ 秒の位置は $s(t)=t^2-6t$ メートルです。$0<t<3$ で、速さは増えますか、減りますか。`,m`減ります。`,m`指定された区間での速度の符号を調べてから、絶対値を外します。`,m`$0<t<3$ では速度は $v=2t-6<0$。速さは $|v|=6-2t$ メートル毎秒なので、$t$ が増えると減ります。`)));
 extra("velocity-acceleration","review","speed",q("speed-change",m`時刻 $t$ 秒の位置は $s(t)=e^{-t}$ メートルです。$t>0$ で、加速度の符号と速さの増減を求めなさい。`,m`加速度は正、速さは減少。`,m`加速度は速度の変化率です。速さの増減は速度の絶対値で調べます。`,m`$v=-e^{-t}<0$、$a=e^{-t}>0$。速さは $e^{-t}$、その導関数は $-e^{-t}<0$。`));
 
 const growthSupport=support("exponential-growth","指数関数と一次式の増え方",m`$u\ge0$ で $G(u)=e^u-1-u$ と置くと、$G(0)=0$、$G'(u)=e^u-1\ge0$。したがって $e^u\ge1+u$。$u=\dfrac t2$（$t>0$）として二乗すると $e^t\ge(1+\dfrac t2)^2\ge\dfrac{t^2}4$ です。`,m`0<\frac{t}{e^t}\le\frac4t\longrightarrow0\quad(t\to\infty)`,m`$\dfrac{\log x}{x}$ と $x-\log x$ の $x\to\infty$ の極限は？`,m`$t=\log x$ と置くと $\dfrac{\log x}{x}=\dfrac t{e^t}\to0$。したがって $x-\log x=x(1-\dfrac{\log x}{x})\to+\infty$。括弧内は $1$ に近づき、例えば十分大きい $x$ で $\dfrac12$ より大きくなります。`);
@@ -460,11 +461,11 @@ const checkPractice:Record<CheckKey,ReturnType<typeof checkTask>>={
   m`$y=\dfrac{x+5}{4}$`,
   m`接点の横座標と、根号の中の値を区別します。`,
   m`接点は $(3,2)$。$y'=\frac{1}{2\sqrt{x+1}}$ より傾きは $\frac14$ なので、$y-2=\frac14(x-3)$ です。`),
- "normal-line":checkTask(
+ "normal-line":problemContent(withResult(calculation(
   m`$y=(x+3)^2-1$ の $x=-3$ での法線は？`,
   m`$x=-3$`,
   m`傾きの逆数を取る前に、接線の向きを確かめます。`,
-  m`$y'=2(x+3)$ は $x=-3$ で $0$。接線は水平なので、法線は $(-3,-1)$ を通る鉛直線です。`),
+  m`$y'=2(x+3)$ は $x=-3$ で $0$。接線は水平なので、法線は $(-3,-1)$ を通る鉛直線 $x=-3$ です。`))),
  "unknown-contact":checkTask(
   m`点 $(1,2)$ を通る $y=x^2+1$ の接線をすべて求めなさい。`,
   m`$y=2x$ の一本です。`,

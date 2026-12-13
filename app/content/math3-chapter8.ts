@@ -1,8 +1,7 @@
+import {type CalculusQuestion as Q,q,solutionSteps,problemContent,copyCalculation} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
-type Q={family:string;prompt:string;answer:string;hint:string;working:string};
-const q=(family:string,prompt:string,answer:string,hint:string,working:string):Q=>({family,prompt,answer,hint,working});
-const ex=(title:string,a:Q):Example=>({title,prompt:a.prompt,steps:[{title:"着目する",text:a.hint},{title:"式を立てて確かめる",text:a.working},{title:"答え",text:a.answer}]});
+const ex=(title:string,a:Q):Example=>({title,prompt:a.prompt,steps:[{title:"着目する",text:a.hint},...solutionSteps(a,"式を立てて確かめる")]});
 type S=Lesson["supplements"][number];
 const s=(id:string,title:string,text:string,tex:string,check:string,answer:string):S=>({id,title,text,tex,check,answer});
 export const math3Chapter8Lessons:Lesson[]=[];
@@ -11,7 +10,7 @@ export const math3IntegralApplicationOrder=["signed-area","between-curves","area
 function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:S[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string){
  const l:Lesson={slug:"m3-"+slug,title,description,basicsTitle:title,subject:"数学III",chapter:"積分の応用",introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"関連する基礎"}]};
  math3Chapter8Lessons.push(l);
- for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter8Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,prompt:a.prompt,answer:a.answer,hints:[a.hint],steps:[{title:"考えて進める",text:a.working},{title:"答え",text:a.answer}]}));
+ for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter8Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,...problemContent(a)}));
 }
 add("signed-area","定積分と面積","軸の下でも帯の長さは正です。折り返した高さを足すと面積になります。",[
  m`連続な $f$ と $a<b$ に対し、$y=f(x)$ と $x$ 軸の間の面積は $\int_a^b|f(x)|\,dx$。小さな縦の帯の高さは $|f(x)|$、幅は $dx$ です。`,
@@ -380,7 +379,7 @@ function picked(slug:string,key:string,variant?:Q):Q{
  const a=math3Chapter8Exercises.find(e=>e.id==="m3-"+slug+"-"+key+"-v1");
  if(!a)throw new Error("Missing application question: "+slug+" "+key);
  if(variant&&variant.family!==a.family)throw new Error("Application practice family mismatch: "+slug+" "+key);
- const item=variant??{prompt:a.prompt,answer:a.answer,hint:a.hints[0],working:a.steps[0].text};
+ const item=variant??copyCalculation(a);
  return {...item,family:slug+"-"+a.family};
 }
 const chapterRepairs=[

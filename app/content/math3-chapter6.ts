@@ -1,21 +1,21 @@
+import {type CalculusQuestion,q,solutionSteps,copyCalculation,withResult} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
-type Q={family:string;prompt:string;answer:string;hint:string;working:string;reason?:string};
-const q=(family:string,prompt:string,answer:string,hint:string,working:string):Q=>({family,prompt,answer,hint,working});
+type Q=CalculusQuestion & {reason?:string};
 function iq(family:string,integrand:string,result:string,domain:string,hint:string,working:string,check:string):Q {
  const primitive=result==="0"?"C":result+"+C";
  const prompt=m`$\int `+integrand+m`\,dx$ を求め、微分して確かめなさい。`+domain;
  const answer=`$${primitive}$（$C$ は積分定数）。`;
  return q(family,prompt,answer,hint,working+m` 検算：$`+check+"$。");
 }
-const example=(title:string,item:Q):Example=>({title,prompt:item.prompt,steps:[{title:"着目する",text:item.hint},{title:"途中式と検算",text:item.working},{title:"答え",text:item.answer}]});
+const example=(title:string,item:Q):Example=>({title,prompt:item.prompt,steps:[{title:"着目する",text:item.hint},...solutionSteps(item,"途中式と検算")]});
 type S=Lesson["supplements"][number];
 const s=(id:string,title:string,text:string,tex:string,check:string,answer:string):S=>({id,title,text,tex,check,answer});
 export const math3Chapter6Lessons:Lesson[]=[];
 export const math3Chapter6Exercises:Exercise[]=[];
 export const math3AntiderivativeOrder=["antiderivative-constant","power-integrals","trig-basic-integrals","exponential-integrals","linear-inner-integrals","reverse-chain-integrals","log-derivative-integrals","algebra-before-integrals","partial-fractions","trig-transform-integrals","substitution-integrals","radical-substitution","trig-substitution","parts-introduction","parts-log-trig","choose-integral"].map(x=>"m3-"+x);
 function exercise(item:Q,lesson:string,id:string,stage:Exercise["stage"],family=item.family):Exercise{
- const steps=[{title:"考えて進める",text:item.working},{title:"答え",text:item.answer}];
+ const steps=solutionSteps(item);
  if(item.reason)steps.unshift({title:"方法を選ぶ",text:item.reason});
  return {id,lesson,stage,family,repair:family,kind:"paper",answerInSteps:true,prompt:item.prompt,
   answer:item.reason?item.reason+" "+item.answer:item.answer,hints:[item.hint],steps};
@@ -266,7 +266,7 @@ add("trig-substitution","三角置換と角の範囲","三角関数の恒等式�
  q("angle-sign",m`$x=2\sin\theta$、$-\dfrac\pi2<\theta<\dfrac\pi2$ のとき、$\sqrt{4-x^2}$ を表しなさい。`,m`$2\cos\theta$。`,m`根号内を $4\cos^2\theta$ とし、$\sqrt4=2$ を使って係数を外へ出します。`,m`$\sqrt{4\cos^2\theta}=2|\cos\theta|=2\cos\theta$。`)
 ],[
  iq("trig-sub",m`\dfrac{1-x^2}{\sqrt{1-x^2}}`,m`\dfrac12\{x\sqrt{1-x^2}+\theta\}`,circleRange,m`正の根号で割ると平方根に戻ります。`,m`元の式は $\sqrt{1-x^2}$。三角置換で $\int\cos^2\theta\,d\theta$ と計算します。`,m`\left(\dfrac{x\sqrt{1-x^2}+\theta}2+C\right)'=\sqrt{1-x^2}=\dfrac{1-x^2}{\sqrt{1-x^2}}`),
- q("angle-sign",m`$\pi<\theta<\dfrac{3\pi}2$ で $\sqrt{4\cos^2\theta}$ は？`,m`$-2\cos\theta$。`,m`第三象限では余弦の符号はどうなりますか。`,m`$\sqrt{4\cos^2\theta}=2|\cos\theta|$ です。第三象限では $\cos\theta<0$ なので $-2\cos\theta$ となります。`)
+ withResult(q("angle-sign",m`$\pi<\theta<\dfrac{3\pi}2$ で $\sqrt{4\cos^2\theta}$ は？`,m`$-2\cos\theta$。`,m`第三象限では余弦の符号はどうなりますか。`,m`$\sqrt{4\cos^2\theta}=2|\cos\theta|$。第三象限では $\cos\theta<0$ なので、絶対値を外すと $-2\cos\theta$ です。`))
 ],"m3-trig-transform-integrals");
 
 add("parts-introduction","積の微分から部分積分へ","積の微分を逆に読み、微分すると簡単になる側を選びます。",[
@@ -427,7 +427,7 @@ add("substitution-integrals","置換積分と変数の統一","中身とその�
 
 function copyQuestion(id:string):Q{
  const e=math3Chapter6Exercises.find(e=>e.id===id)!;
- return q(e.family,e.prompt,e.answer,e.hints[0],e.steps[0].text);
+ return copyCalculation(e);
 }
 const selections=[
  ["m3-linear-inner-integrals",["practice-4","practice-5"],"review-2"],

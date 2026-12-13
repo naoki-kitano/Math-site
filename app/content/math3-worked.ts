@@ -1,0 +1,30 @@
+import type {Exercise,Step} from "./lessons";
+
+// Keep the independently checkable answer even when a derivation reaches it
+// in context. An occurrence of the result in the premise is not a conclusion.
+export type Calculation = {
+  prompt:string; answer:string; hint:string; working:string; steps?:Step[];
+};
+export type CalculusQuestion = Calculation & {family:string};
+export const calculation=(prompt:string,answer:string,hint:string,working:string):Calculation=>
+  ({prompt,answer,hint,working});
+export const q=(family:string,...args:Parameters<typeof calculation>):CalculusQuestion=>
+  ({family,...calculation(...args)});
+
+export function withResult<T extends Calculation>(item:T,first?:Step):T{
+  const result={title:"",text:item.working};
+  return {...item,steps:first?[first,result]:[result]};
+}
+export function solutionSteps(item:Pick<Calculation,"working"|"answer"|"steps">,title?:string):Step[]{
+  if(!item.steps)return [{title:title??"考えて進める",text:item.working},{title:"答え",text:item.answer}];
+  return item.steps.map(step=>title&&step.title==="考えて進める"?{...step,title}:{...step});
+}
+export function problemContent(item:Calculation,title?:string){
+  return {prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:solutionSteps(item,title)};
+}
+
+// Reuse the complete reasoning (including any diagram) for chapter checks.
+export function copyCalculation(source:Exercise):CalculusQuestion{
+  return {...q(source.family,source.prompt,source.answer,source.hints[0],source.steps[0].text),
+    steps:source.steps};
+}
