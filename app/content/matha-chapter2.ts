@@ -4,6 +4,9 @@ import * as p from "./matha-probability-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("確率","ma-"+slug,title,description,intro,rule,skills,p.prep,section);
 const bags=[[3,2],[4,2],[3,3],[2,3],[4,3],[2,4],[5,2],[3,4],[4,4]];
+// Vary the red counts independently of the bag problems. Swapping the
+// first example's boxes would leave the same two conditional paths.
+const boxCounts=[[3,2],[4,2],[3,3],[1,5],[4,3],[2,4],[5,2],[3,4],[4,4]];
 const sections=["全体と事象","確率の計算","条件と独立","期待値"];
 export const mathAProbabilityTopics=[
  T("events","試行と事象","起こり得る結果を書き、条件に合うものを集めます。",[
@@ -107,8 +110,8 @@ export const mathAProbabilityTopics=[
  "箱を選ぶ確率と、その箱で赤を引く確率を掛けます。箱の中の赤の割合だけを比較すると、箱の選ばれ方を見落とします。",
  m`「$A$ を選んだとき赤」と「赤だったとき $A$」は、条件が逆です。どちらを全体にするかを最初に言葉で確かめましょう。`
  ],"結果に合う経路の確率を足し、求める経路の確率を、その合計で割ります。",[
- S("equal-boxes","等確率で選ぶ箱をさかのぼる","箱を選ぶ確率も含めて二経路を求めます。",bags.map(([r,b])=>p.posterior(r,b,1,2))),
- S("weighted-boxes","箱の選ばれやすさも含める","箱の選択確率が異なるなら、その重みを先に掛けます。",bags.map(([r,b],i)=>p.posterior(r,b,i%2+1,3)))
+ S("equal-boxes","等確率で選ぶ箱をさかのぼる","箱を選ぶ確率も含めて二経路を求めます。",boxCounts.map(([r,b])=>p.posterior(r,b,1,2))),
+ S("weighted-boxes","箱の選ばれやすさも含める","箱の選択確率が異なるなら、その重みを先に掛けます。",boxCounts.map(([r,b],i)=>p.posterior(r,b,i%2+1,3)))
  ],sections[2]),
  T("expected-value","期待値","それぞれの値に起こる確率を掛けて、足し合わせます。",[
  "同じ試行を多数回繰り返したときの値の平均を考えます。各値にその起こる確率を掛けて足したものを、期待値といいます。",

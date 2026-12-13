@@ -318,8 +318,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,68);
- assert.equal(paired,226);
+ assert.equal(attached,70);
+ assert.equal(paired,228);
  assert.equal(standalone,1);
 });
 
@@ -839,4 +839,45 @@ test('the interval, its endpoint heights and its conclusion survive chapter and 
  const extras=lessons.flatMap(l=>l.supplements.flatMap(s=>s.additionalExamples??[])).filter(e=>e.title===model.prompt);
  assert.ok(extras.length>=2);
  for(const e of extras)assert.ok(e.text.includes(model.answer));
+});
+
+test('the conditional denominator is exactly the set of red outcomes, including in chapter questions',async()=>{
+ const {posteriorFrame}=await loadContent('../lib/posterior');
+ const {f}=await loadContent('matha-authoring');
+ const items=exercises.filter(e=>e.family.endsWith('-boxes'))
+   .concat(bySlug.get('ma-posterior-probability').examples.filter(e=>e.id.endsWith('-boxes')));
+ assert.equal(items.length,26);
+ for(const q of items){
+   const step=q.steps.at(-1);
+   assert.equal(step.drawing.kind,'posterior',q.id);
+   const {task}=step.drawing;
+   const {redA,redB,weightA,weightB}=task;
+   const allBalls=redA+redB,units=weightA+weightB;
+   const counts=[weightA*redA,weightB*redB],red=counts[0]+counts[1];
+   const [stepA,stepB,both]=q.steps.slice(-4);
+   const fraction=(a,b)=>String.raw`\frac{${a}}{${b}}`;
+   const part=a=>fraction(a,units*allBalls);
+   assert.ok(q.prompt.includes(`箱 $A$ には赤 $${redA}$ 個・青 $${redB}$ 個`),q.id);
+   assert.ok(q.prompt.includes(`箱 $B$ には赤 $${redB}$ 個・青 $${redA}$ 個`),q.id);
+   for(const [i,k] of [weightA,weightB].entries()){
+     const math=f(k,units)+'\\times'+fraction(i?redB:redA,allBalls)+'='+part(counts[i]);
+     assert.equal([stepA,stepB][i].tex,math,q.id);
+   }
+   assert.equal(both.tex,part(counts[0])+'+'+part(counts[1])+'='+part(red),q.id);
+   assert.ok(step.tex.endsWith(f(counts[0],red)),q.id);
+   if(q.answer)assert.equal(q.answer,'$'+f(counts[0],red)+'$。',q.id);
+   for(let i=0;i<=50;i++){
+     const {rows,first,lastA}=posteriorFrame(task,i/50);
+     const seen=rows.flatMap(row=>row.dots).filter(e=>e.opacity>0);
+     assert.equal(seen.length,i<15?units*allBalls:red,q.id);
+     for(const [j,u] of seen.entries()){
+       assert.ok(u.x>=8&&u.x<=312&&u.y>=8&&u.y<=120,q.id);
+       for(const v of seen.slice(0,j))assert.ok(Math.hypot(v.x-u.x,v.y-u.y)>=15,q.id);
+     }
+     if(i===50)rows.forEach((row,j)=>{
+       assert.equal(row.dots.filter(p=>p.opacity&&p.isRed).length,counts[j]);
+       for(const p of row.dots.filter(p=>p.isRed))assert.equal(p.x>=first-.01&&p.x<=lastA+.01,j===0,q.id);
+     });
+   }
+ }
 });

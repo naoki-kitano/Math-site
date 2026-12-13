@@ -214,7 +214,7 @@ export function binary(n:number,toBinary=false):Q{
  while(a){steps.push(m`$${a}=2\times${Math.floor(a/2)}+${a%2}$`);a=Math.floor(a/2);}
  const base=checked(q(toBinary?m`十進法の $${n}$ を二進法で表しなさい。`:m`二進法の $${bits}_{(2)}$ を十進法で表しなさい。`,
  toBinary?m`$${bits}_{(2)}$。`:m`$${n}$。`,
- toBinary?"商が$0$になるまで二で割り、余りを最後から逆順に読みます。":"右端から、一・二・四・八という桁の重みを掛けます。",
+ toBinary?"商が$0$になるまで二で割り、余りを最後から逆順に読みます。":m`右端から $1,2,4,8,\ldots$ と、位の重みは一つ左に進むたびに $2$ 倍になります。`,
  toBinary?steps.join("、")+m`。最初の余りが一の位なので、逆順に読んで $${bits}_{(2)}$。`:
  m`$${bits}_{(2)}=${terms}=${n}$。$0$の桁も位置を保って計算します。`,n),toBinary?"binary-encode":"binary-decode",[n]);
  return paced(base,toBinary?[

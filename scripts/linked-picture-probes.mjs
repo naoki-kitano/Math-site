@@ -32,7 +32,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"?3:["trig-cancel","cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -1416,6 +1416,46 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function posteriorAt(t){
+    const {redA,redB,weightA,weightB}=task;
+    const survivors=[],visible=[];
+    const boxes=all("foreignObject .katex-html").map(r);
+    const total=redA*weightA+redB*weightB;
+    const labels=all("foreignObject [data-tex]").map(el=>el.dataset.tex);
+    for(const [name,red,weight] of [["A",redA,weightA],["B",redB,weightB]]){
+      const dots=all(`[data-box="${name}"] circle`);
+      compare(dots.length,(redA+redB)*weight);
+      compare(dots.filter(dot=>dot.dataset.colour==="red").length,red*weight);
+      check(labels.includes(name),"missing "+name);
+      for(const e of dots){
+        const x=val(e,"cx"),y=val(e,"cy"),ink=e.dataset.colour==="red";
+        const alpha=val(e,"opacity");
+        check(e.getAttribute("stroke")===(ink?"#a94442":"#336da6"),"ball colour");
+        if(ink||t<=.08)compare(alpha,1);
+        if(!ink&&t>=.3)compare(alpha,0);
+        if(alpha<=.001)continue;
+        check(x>=8&&x<=312&&y>=8&&y<=120,"ball outside");
+        for(const other of visible)check(Math.hypot(x-other.x,y-other.y)>=15,"two visible outcomes overlap");
+        const D=r(e);
+        for(const L of boxes){
+          check(L.left>=D.right||L.right<=D.left||L.bottom<=D.top||L.top>=D.bottom,"ball covers a label");
+        }
+        visible.push({x,y});
+        if(ink)survivors.push({x,y,name});
+      }
+    }
+    if(t>=.82){
+      compare(visible.length,total);
+      for(const dot of survivors)compare(dot.y,60);
+      if(t>.82){
+        const x=attr("[data-chosen]","x"),to=x+attr("[data-chosen]","width");
+        for(const dot of survivors)check(dot.name==="A"?dot.x>x+7&&dot.x<to-7:dot.x>to+7,"numerator frame");
+        const bracket=required("[data-all-red]").getBBox();
+        for(const dot of survivors)check(dot.x>bracket.x&&dot.x<bracket.x+bracket.width,"outside denominator");
+        check(labels.includes(String(total)),"wrong denominator count");
+      }
+    }
+  }
   function affineAt(t){
     const {a,b,left,right,open}=task;
     const p=a*left+b,q=a*right+b;
@@ -1719,6 +1759,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="point-read")pointReadAt(t);
       else if(kind==="binomial")binomialAt(t);
+      else if(kind==="posterior")posteriorAt(t);
       else if(kind==="affine")affineAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);

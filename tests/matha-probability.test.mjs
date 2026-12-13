@@ -1,14 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import ts from 'typescript';
+import {contentModule as moduleURL} from '../scripts/content-module.mjs';
 import katex from 'katex';
-const cache=new Map();
-function moduleURL(file){
- if(cache.has(file.href))return cache.get(file.href);
- const js=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/from\s+["'](\.\/[^"']+)["']/g,(_,p)=>'from '+JSON.stringify(moduleURL(new URL(p+'.ts',file))));
- const url='data:text/javascript;base64,'+Buffer.from(js).toString('base64');cache.set(file.href,url);return url;
-}
 const {mathAProbabilityTopics:topics,mathAChapter2Lessons:lessons,mathAChapter2Exercises:exercises}=await import(moduleURL(new URL('../app/content/matha-chapter2.ts',import.meta.url)));
 const {probabilityAudit}=await import(moduleURL(new URL('../app/content/matha-probability-questions.ts',import.meta.url)));
 test('probability covers fifteen lessons and every question has a matched alternate',t=>{

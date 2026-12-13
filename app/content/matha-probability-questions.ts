@@ -1,4 +1,5 @@
 import {m,q,solved,f,gcd,comb,range,skill} from "./matha-authoring";
+import {redPaths} from "../lib/posterior";
 import type {Q} from "./matha-authoring";
 export const probabilityAudit:{q:Q;kind:string;args:number[]}[]=[];
 const checked=(x:Q,kind:string,args:number[],steps?:Q["steps"])=>{const item=steps?{...x,steps,answerInSteps:true}:x;probabilityAudit.push({q:item,kind,args});return item;};
@@ -191,15 +192,28 @@ export function independenceEvents(a:number,b:number,opposite=false):Q{
  m`$P(A)=${f(aa.length,6)},P(B)=${f(bb.length,6)}$。共通する目は $${both.length}$ 個なので $P(A\cap B)=${f(both.length,6)}$。排反は共通部分が空という条件、独立は $P(A\cap B)=P(A)P(B)$ という条件で、別々に調べます。`);
 }
 export function posterior(r:number,b:number,w:number,total:number):Q{
- const a=w*r,bb=(total-w)*b,den=a+bb;
- return checked(q(m`箱 $A$ には赤 $${r}$ 個・青 $${b}$ 個、箱 $B$ には赤 $${b}$ 個・青 $${r}$ 個があります。箱 $A$ を選ぶ確率は $${f(w,total)}$、箱 $B$ は $${f(total-w,total)}$ です。選んだ箱から各玉を等確率で一個引き、赤でした。箱 $A$ を選んだ確率を求めなさい。`,
- m`$${f(a,den)}$。`,"赤と分かったので、赤に至る二経路だけを残します。$A$ から赤になる確率を、二経路の確率の合計で割ります。",
- m`$A$ から赤は $${f(w,total)}\times${f(r,r+b)}=${f(a,total*(r+b))}$、$B$ から赤は $${f(total-w,total)}\times${f(b,r+b)}=${f(bb,total*(r+b))}$。赤全体はその和 $${f(den,total*(r+b))}$。条件後の割合は $\dfrac{${f(a,total*(r+b))}}{${f(den,total*(r+b))}}=${f(a,den)}$。`,a/den),"posterior",[r,b,w,total],[
- {title:"箱Aから赤",text:m`箱 $A$ を選ぶ確率に、その箱で赤を引く割合を掛けます。`,tex:m`${f(w,total)}\times${f(r,r+b)}=${f(a,total*(r+b))}`},
- {title:"箱Bから赤",text:m`箱 $B$ の経路も、箱を選ぶ重みを含めます。`,tex:m`${f(total-w,total)}\times${f(b,r+b)}=${f(bb,total*(r+b))}`},
- {title:"赤だった経路の全体",text:"二つの経路は重ならないので、その確率を足します。",tex:m`${f(a,total*(r+b))}+${f(bb,total*(r+b))}=${f(den,total*(r+b))}`},
- {title:"その中の箱A",text:m`赤だった経路全体の確率を分母、箱 $A$ から赤だった確率を分子にします。`,tex:m`\dfrac{${f(a,total*(r+b))}}{${f(den,total*(r+b))}}=${f(a,den)}`}
- ]);
+ const task={redA:r,redB:b,weightA:w,weightB:total-w};
+ const {fromA:a,fromB:bb,red:den,all}=redPaths(task);
+ // Count in units of 1/all until conditioning. Reducing the two
+ // fractions early hides the connection between the dots and the sum.
+ const portion=(count:number,of=all)=>m`\frac{${count}}{${of}}`;
+ const steps:NonNullable<Q["steps"]>=[
+  {title:"",text:m`箱 $A$ を選ぶ確率に、その箱で赤を引く確率を掛けます。`,
+    tex:m`${f(w,total)}\times${portion(r,r+b)}=${portion(a)}`},
+  {title:"",text:m`箱 $B$ を選び、赤を引く確率も求めます。`,
+    tex:m`${f(total-w,total)}\times${portion(b,r+b)}=${portion(bb)}`},
+  {title:"",text:"赤を引く二つの経路は重ならないので、確率を足します。",
+    tex:m`${portion(a)}+${portion(bb)}=${portion(den)}`},
+  {title:"",text:m`丸一つが確率 $${portion(1)}$ です。赤だけを残し、箱 $A$ の分を数えます。`,
+    tex:m`\dfrac{${a}}{${a}+${bb}}=${reducedFraction(a,den)}`,
+    drawing:{kind:"posterior",task}},
+ ];
+ const prompt=m`箱 $A$ には赤 $${r}$ 個・青 $${b}$ 個、箱 $B$ には赤 $${b}$ 個・青 $${r}$ 個があります。箱 $A$ を選ぶ確率は $${f(w,total)}$、箱 $B$ は $${f(total-w,total)}$ です。選んだ箱から各玉を等確率で一個引き、赤でした。箱 $A$ を選んだ確率を求めなさい。`;
+ const working=steps.map(step=>{
+   const text=step.drawing?m`確率 $${portion(1)}$ を一つ分とすると、赤の $${den}$ 個分のうち $${a}$ 個分が箱 $A$ からです。`:step.text;
+   return m`${text} $${step.tex}$。`;
+ }).join("\n");
+ return checked(q(prompt,m`$${f(a,den)}$。`,"「赤だった」と分かると、どの経路を分母に残せますか。",working,a/den),"posterior",[r,b,w,total],steps);
 }
 export function expectation(prize:number,a:number,b:number,cost=0):Q{
  const val=prize*a/b-cost;

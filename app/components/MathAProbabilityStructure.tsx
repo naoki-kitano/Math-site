@@ -1,9 +1,9 @@
 import type {CSSProperties,ReactNode} from "react";
+import {redInk as red,blueInk as ballBlue,blueFill} from "../lib/posterior";
 import {Formula,MathText} from "./MathText";
 
 const m=String.raw;
-const blue="#176c82",gold="#936114",red="#a94442",ink="#263c53";
-const ballBlue="#336da6";
+const blue="#176c82",gold="#936114",ink="#263c53";
 const grid=(columns:number):CSSProperties=>({display:"grid",gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gap:6,margin:"12px 0"});
 const cell=(active=false,color=blue):CSSProperties=>({padding:"7px 3px",textAlign:"center",border:`1.5px solid ${active?color:"#d5dfe8"}`,borderRadius:7,background:active?`${color}0c`:"transparent",minWidth:0});
 const frame:CSSProperties={margin:0};
@@ -107,7 +107,7 @@ function DiceRectangle({stage}:{stage:number}){
  </figure>;
 }
 function BallMark({isRed}:{isRed:boolean}){
- return <circle r="8" fill={isRed?red:"#dcebf9"} stroke={isRed?red:ballBlue} strokeWidth="2"/>;
+ return <circle r="8" fill={isRed?red:blueFill} stroke={isRed?red:ballBlue} strokeWidth="2"/>;
 }
 function PosteriorPaths({stage,reduce}:{stage:number;reduce:boolean}){
  const boxes=[{name:"A",redCount:3,weight:1},{name:"B",redCount:2,weight:2}];
