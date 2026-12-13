@@ -39,7 +39,7 @@ const byId=new Map(reviewChecks.map(c=>[c.id,c]));
 const byLesson=new Map(reviewChecks.map(c=>[c.lesson,c]));
 export const lessonChecks:Record<string,string[]>={
  "rational":["factor","fraction"],"rational-product":["factor","fraction"],"rational-sum":["fraction","expand"],
- "point-distance":["distance"],"section-points":["ratio","point"],"circle-equation":["distance","square"],"circle-completing-square":["square"],
+ "point-distance":["distance"],"section-points":["ratio","point"],"circle-equation":["distance","square-expand"],"circle-completing-square":["square"],
  "m1-quadratic-formula":["root","substitution"],"m1-quadratic-factor-equation":["zero","factor"],"m1-quadratic-graph":["square","point"],
  "m1-completing-square-coefficient":["expand","square"],"m1-interval-extrema":["square","point"],"m1-linear-inequalities":["sign","equation"],
  "m1-set-operations":["negation"],"m1-necessary-sufficient":["negation"],"m1-converse-contrapositive":["negation"],

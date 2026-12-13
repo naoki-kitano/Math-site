@@ -337,7 +337,7 @@ export const entryChecks: Readonly<Record<string, readonly string[]>> = {
   "rational-product": ["factor"],
   "rational-sum": ["fraction"],
   "section-points": ["divide-ratio", "coordinate-change"],
-  "circle-equation": ["distance", "square"],
+  "circle-equation": ["distance", "square-expand"],
   "trig-unit-circle": ["coordinates", "trig"],
   "trig-identities": ["trig", "root"],
   "trig-equations": ["trig"],

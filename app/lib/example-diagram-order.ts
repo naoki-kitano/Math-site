@@ -54,7 +54,7 @@ const figures:Record<string,(number|null)[]>={
   "line-equations":[2,2],
   "parallel-perpendicular":[2,2],
   "point-line-distance":[3,2],
-  "circle-equation":[2,2,3],
+  "circle-equation":[2,null,null],
   "circle-completing-square":[2,2],
   "figure-intersections":[2,2],
   "circle-line-position":[2,2],

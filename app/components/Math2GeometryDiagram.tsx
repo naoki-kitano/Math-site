@@ -1,3 +1,4 @@
+import {RadiusExample} from "./CirclePicture";
 import {FootExample} from "./FootPicture";
 import {FigureLabel as Spot} from "./MovingFigure";
 import {DirectionExample} from "./DirectionPicture";
@@ -93,6 +94,7 @@ export default function Math2GeometryDiagram({kind,stage,reduce}:Props){
  if(short==='distance')return <Distance stage={stage} reduce={reduce}/>;
  if(short==='point-slope')return <PointSlope stage={stage} reduce={reduce}/>;
  if(short==='perpendicular')return <Perpendicular stage={stage} reduce={reduce}/>;
+ if(short==='radius')return <RadiusExample reduced={reduce}/>;
  if(short==='line-distance')return <FootExample stage={stage} reduced={reduce}/>;
  if(short==='chord-terms')return <ChordTerms stage={stage} reduce={reduce}/>;
  if(short==='two-circles')return <TwoCircles stage={stage} reduce={reduce}/>;

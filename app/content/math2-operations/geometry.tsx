@@ -273,15 +273,7 @@ export const geometryOperations: OperationMap = {
   ),
   "parallel-perpendicular": "existing",
   "point-line-distance": "existing",
-  "circle-equation": scene(
-    "中心までの距離を保って動く",
-    [
-      "中心 $C(1,-1)$ から距離 $2$ にある点を回します。",
-      "横の差と縦の差は変わっても、二乗の和は半径の二乗。円周では $(x-1)^2+(y+1)^2=4$ です。",
-    ],
-    [-1.8, 3.6, -3.5, 1.6],
-    (p, t) => compass(p, t, false),
-  ),
+  "circle-equation": "existing",
   "circle-completing-square": scene(
     "平方から円の中心を読む",
     [

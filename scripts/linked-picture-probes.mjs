@@ -31,7 +31,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(kind==="circle"?3:["cancel","displacement","slope","fixed","foot"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -118,6 +118,46 @@ export async function sampleLinked(svg,{kind,task}){
     }
     const rule=all("[data-tex]").at(-1).dataset.tex.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
     check(rule==="AB="+(!external?"AP+PB":p<a?"PB-AP":"AP-PB"),"length identity");
+  }
+  function circle(time){
+    const curve=required("[data-circumference]");
+    const C=[val(curve,"cx"),val(curve,"cy")],radius=val(curve,"r");
+    const point=(line,i)=>[val(line,"x"+i),val(line,"y"+i)];
+    const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const base=required("[data-base]"),X=point(base,1),Y=point(base,2);
+    const names=all("[data-tex]").map(n=>n.dataset.tex).sort().join("");
+    compare(len(C,X),radius);compare(len(C,Y),radius);
+    if(task.method==="diameter"){
+      check(names==="ABC","diameter point names");
+      const reach=required("[data-radius]"),tip=point(reach,2);
+      compare(len(point(reach,1),C),0);compare(len(tip,C),radius);
+      const u=task.b[0]-task.a[0],v=task.b[1]-task.a[1],length=Math.hypot(u,v);
+      compare((Y[0]-X[0])/(2*radius),u/length);
+      compare((Y[1]-X[1])/(2*radius),-v/length);
+      for(const k of ["A","B"]){
+        const half=required('[data-half="'+k+'"]');
+        compare(len(point(half,1),point(half,2))/radius,Math.min(time/.26,1));
+      }
+      const arc=Math.min(1,Math.max(0,(time-.32)/.65))*2*Math.PI;
+      compare(parseFloat(curve.getAttribute("stroke-dasharray")),arc*radius);
+      const x=val(curve,"cx"),y=val(curve,"cy");
+      const end=new DOMPoint(x+radius*Math.cos(arc),y+radius*Math.sin(arc)).matrixTransform(svg.getScreenCTM().inverse().multiply(curve.getScreenCTM()));
+      compare(len([end.x,end.y],tip),0);
+    }else{
+      check(names==="ABCO","three-point names");
+      const [u,v]=task.b;
+      const scale=len(X,Y)/task.base;
+      const B=point(required('[data-radius="B"]'),2);
+      compare(B[0],X[0]+u*scale);compare(B[1],X[1]-v*scale);
+      compare(C[0],(X[0]+Y[0])/2);
+      const k=(u*u+v*v-u*task.base)/(2*v);
+      compare(C[1],X[1]-scale*k*Math.min(1,Math.max(0,(time-.055)/.775)));
+      const second=required("[data-second-bisector]");
+      for(const i of [1,2])compare(len(point(second,i),X),len(point(second,i),B));
+      if(time>=.83)compare(len(C,B),radius);
+      else check(len(C,B)>radius-1e-6,"missed the third point");
+      check((time<.83)===(val(second.parentNode,"opacity")===0)||time===.83,"second condition timing");
+    }
   }
   function foot(time){
     const {a,b,c,point:[x,y]}=task;
@@ -458,7 +498,8 @@ export async function sampleLinked(svg,{kind,task}){
     const t=val(svg,"data-time");
     if(t!==rows.at(-1)?.[0]){
       checkInk();
-      if(kind==="foot")foot(t);
+      if(kind==="circle")circle(t);
+      else if(kind==="foot")foot(t);
       else if(kind==="direction")direction(t);
       else if(kind==="section")section(t);
       else if(kind==="displacement"||kind==="slope")displacement(t);

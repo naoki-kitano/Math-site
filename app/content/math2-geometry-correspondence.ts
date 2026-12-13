@@ -48,6 +48,15 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
    {label:'指定点を通す',text:m`点 $P(0,1)$ で直角に交わる二直線です。どちらも切片は $1$ です。`,formulas:[],diagram:diagram('perpendicular',2),question:m`垂直な二直線に傾きがあれば、積は $-1$。縦と横の直線も垂直です。`}
   ]
  },
+ 'circle-equation':{
+  title:'中心からの距離',goal:'与えられた点を手がかりに、中心と半径を決めます。',check:'',
+  steps:[
+   {label:'一定の長さ',text:m`点 $P(x,y)$ が中心 $C(1,-1)$ からの距離を $2$ に保って動くと、半径 $2$ の円を描きます。`,diagram:diagram('radius',0,true),formulas:[m`{\color{#006c60}{(x-1)^2}}+{\color{#9a520a}{(y+1)^2}}=2^2`]},
+   {label:'中心からの横と縦の差',text:m`中心が $(a,b)$、半径が $r>0$ なら、横の差 $x-a$ と縦の差 $y-b$ の二乗和が $r^2$ です。`,formulas:[m`(x-a)^2+(y-b)^2=r^2`],question:m`逆に、この式を満たす点は中心からの距離が $r$ なので、円周上にあります。`},
+   {label:'中心を探す',text:m`直径の両端が分かれば、その中点が中心です。三点を通る円なら、どの二点からも等距離になる点を探します。`,formulas:[],question:'一直線上にない三点なら、二辺の垂直二等分線が一点で交わります。三点が一直線上なら、円は作れません。'},
+   {label:'点を代入できる形',text:m`三点を通る円は、式を展開して係数を決めることもできます。一次の係数を見ると中心が分かります。`,formulas:[m`x^2+y^2+Dx+Ey+F=0`,m`D=-2a,\quad E=-2b`,m`F=a^2+b^2-r^2`],question:'各点の座標を代入すると、係数についての一次方程式が一つずつできます。'}
+  ]
+ },
  'circle-completing-square':{
   title:'平方を作り、増えた数を引く',goal:'二つの平方を、一組ずつ作ります。',check:m`平方完成後の右辺が正なら円、$0$ なら一点、負なら実数の点はありません。`,
   steps:[

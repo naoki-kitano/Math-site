@@ -822,3 +822,59 @@ test("line distance is unchanged by rescaling, includes incidence, and only cred
     }
   }
 });
+
+test("the circle keeps its givens as the radius turns or the center finds the third point",async()=>{
+  const {circleFrame,construction}=await loadContent("../lib/circle-construction");
+  const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+  const {entryChecks}=await loadContent("prerequisite-checks");
+  assert.deepEqual(entryChecks["circle-equation"],["distance","square-expand"]);
+  const questions=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==="circle"));
+  const examples=lessons.find(l=>l.slug==="circle-equation").examples.filter(q=>q.steps.some(s=>s.drawing?.kind==="circle"));
+  assert.equal(questions.length,11);
+  assert.equal(examples.length,2);
+  const observations=new Set();
+  for(const q of [...questions,...examples]){
+    const step=q.steps.find(s=>s.drawing?.kind==="circle");
+    const t=step.drawing.task;
+    const {A,B,C,square,radius}=construction(t);
+    assert.deepEqual(q.prompt.match(/-?\d+/g).map(Number),[...t.method==="triple"?[0,0]:[],...A,...B]);
+    close(dist(C,A),radius);close(dist(C,B),radius);
+    if("family" in q){
+      assert.deepEqual(diagnosticChecksFor(q).map(v=>v.id),
+        t.method==="triple"?["point","square-expand"]:["coordinate-change","distance"]);
+      const shift=(x,n)=>n?"("+x+(n<0?"+":"-")+Math.abs(n)+")":x;
+      const answer=shift("x",C[0])+"^2+"+shift("y",C[1])+"^2="+square;
+      assert.equal(q.answer,"$"+answer+"$。");
+      assert.ok(q.steps.at(-1).tex.includes(answer));
+    }
+    if(t.method==="triple"){
+      close(C[0]**2+C[1]**2,square);
+      for(const [x,y] of [A,B])close(x*x+y*y-2*C[0]*x-2*C[1]*y,0);
+      observations.add(B[0]?"oblique":"vertical");
+    }else{
+      closePoint(midpoint(A,B),C);
+      observations.add("diameter-"+Math.sign((B[0]-A[0])*(B[1]-A[1])));
+    }
+    const initial=circleFrame(t,0);
+    for(let j=0;j<=100;j++){
+      const f=circleFrame(t,j/100);
+      closePoint(f.a,initial.a);closePoint(f.b,initial.b);
+      close(dist(f.c,f.a),f.r);
+      assert.ok(f.c[1]-f.r>1.5&&f.c[1]+f.r<270.5);
+      if(f.method==="diameter"){
+        close(dist(f.c,f.b),f.r);close(dist(f.c,f.tip),f.r);
+        close(dist(f.a,f.start),dist(f.b,f.end));
+        if(j===100)closePoint(f.tip,f.b);
+      }else{
+        closePoint(f.o,initial.o);close(dist(f.c,f.o),f.r);
+        closePoint(midpoint(f.o,f.b),f.n);
+        close(dot(diff(f.end,f.n),diff(f.b,f.o)),0);
+        if(j>=83)close(dist(f.c,f.b),f.r);
+        else assert.ok(dist(f.c,f.b)>f.r);
+      }
+    }
+  }
+  assert.equal(observations.size,5);
+  assert.throws(()=>construction({method:"triple",base:4,b:[-1,0]}));
+  assert.throws(()=>construction({method:"diameter",a:[2,3],b:[2,3]}));
+});

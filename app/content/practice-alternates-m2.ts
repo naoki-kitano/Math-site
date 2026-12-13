@@ -1,3 +1,4 @@
+import {circleReview} from "./circle-exercises";
 import {lineGapReview} from "./line-gap-exercises";
 import {directionReview} from "./direction-exercises";
 import {lineReview} from "./line-exercises";
@@ -596,12 +597,7 @@ export const practiceAlternatesM2 = {
     title: "右辺は半径の二乗", reason: m`$(a,b)$ は中心なので $a=-2,\ b=3$。距離の二乗が $R$ なので $R=4^2=16$ です。`,
     answer: m`$a=-2,\ b=3,\ R=16$`,
   },
-  "circle-equation-practice-circle-center-radius-2-v1": {
-    kind: "paper", prompt: m`中心が $(-2,1)$ で点 $(1,3)$ を通る円の方程式を求めなさい。`,
-    hint: m`中心から通る点までの距離の二乗が、そのまま右辺に入ります。`,
-    title: "二つの座標の差を使う", reason: m`半径の二乗は $(1+2)^2+(3-1)^2=13$ です。中心からの距離の二乗が一定なので $(x+2)^2+(y-1)^2=13$ です。`,
-    answer: m`$(x+2)^2+(y-1)^2=13$`,
-  },
+  "circle-equation-practice-circle-center-radius-2-v1":circleReview({method:"through",center:[-2,1],point:[1,3]}),
   // 円の式を読む
   "circle-completing-square-review-circle-completing-square-2-v1": {
     kind: "paper", prompt: m`円 $x^2+y^2-25=0$ の中心と半径を求めなさい。`,

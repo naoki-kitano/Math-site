@@ -1,3 +1,4 @@
+import {circleQuestion,circleExample,type CircleQuestion,type CircleExample} from "./circle-exercises";
 import {lineGapQuestion,type LineGapQuestion} from "./line-gap-exercises";
 import {directionQuestion,type DirectionQuestion} from "./direction-exercises";
 import {lineQuestion,type LineQuestion} from "./line-exercises";
@@ -23,6 +24,7 @@ export type StepDrawing = {
   /** Initial calculation shown while the figure derives the rest. The full solution retains step.tex. */
   workingTex?: string;
 } & (
+  | {kind:"circle"; task: import("../lib/circle-construction").CircleConstruction}
   | {kind:"foot"; task: import("../lib/line-gap").LineGap}
   | {kind:"direction"; task: import("../lib/line-direction").Direction}
   | {kind:"fixed"; task: import("../lib/fixed-line").FixedLine}
@@ -181,10 +183,16 @@ lessons.sort((a,b) => (chapterOneOrder.indexOf(a.slug)<0?99:chapterOneOrder.inde
 exercises.push(...chapterOneExercises);
 lessons.push(...chapterTwoLessons);
 exercises.push(...chapterTwoExercises);
-const chapterThree=chapterThreeData as {lessons:Lesson[];exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion)[]};
-lessons.push(...chapterThree.lessons);
+const chapterThree=chapterThreeData as {
+ lessons:(Omit<Lesson,"examples">&{examples:(Example|CircleExample)[]})[];
+ exercises:(Exercise|DistanceQuestion|SectionQuestion|LineQuestion|DirectionQuestion|LineGapQuestion|CircleQuestion)[];
+};
+for(const l of chapterThree.lessons){
+  lessons.push({...l,examples:l.examples.map(e=>"circle" in e?circleExample(e):e)});
+}
 for(const q of chapterThree.exercises){
-  if("gap" in q)exercises.push(lineGapQuestion(q));
+  if("circle" in q)exercises.push(circleQuestion(q));
+  else if("gap" in q)exercises.push(lineGapQuestion(q));
   else if("direction" in q)exercises.push(directionQuestion(q));
   else if("line" in q)exercises.push(lineQuestion(q));
   else if("section" in q)exercises.push(sectionQuestion(q));

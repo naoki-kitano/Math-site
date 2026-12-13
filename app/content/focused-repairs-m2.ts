@@ -413,11 +413,6 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`$x=-5$ は縦の直線です。これに垂直な直線は横向きなので、点 $(3,-1)$ を通るなら $y=-1$。逆に、横の直線に垂直でこの点を通る直線は $x=3$ です。`,
   },
   {
-    ids: ["circle-equation-practice-circle-center-radius-2-v1"],
-    title: "半径の二乗を先に求める",
-    text: m`中心が $(a,b)$ で $(p,q)$ を通る円なら、半径の二乗は $(p-a)^2+(q-b)^2$。この値を $(x-a)^2+(y-b)^2$ の右辺に使います。`,
-  },
-  {
     ids: ["circle-completing-square-ready-circle-completing-square-2-v1"],
     title: "括弧の中がともに0になる点",
     text: m`円 $(x-3)^2+(y+4)^2=25$ の中心では二つの括弧の中がともに $0$。中心は $(3,-4)$ で、半径は右辺の正の平方根 $5$ です。`,

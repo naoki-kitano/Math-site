@@ -47,12 +47,8 @@ const figures:Record<string,Diagram[]>={
    segments:[{from:[0,0],to:[6/25,8/25],width:3,label:"$PH=\\tfrac25$",labelOffset:[52,-5]}]}
  ],
  "circle-equation":[
-  {title:"中心から同じ距離にある点",description:"中心から円周までは、どの方向でも半径 $1$ です。",xRange:[-3,1],yRange:[-4,0],
-   circles:[{x:-1,y:-2,r:1,label:"$(x+1)^2+(y+2)^2=1$"}],points:[{x:-1,y:-2,label:"中心 $C(-1,-2)$"},{x:0,y:-2,label:"円周上の点 $(0,-2)$"}],segments:[{from:[-1,-2],to:[0,-2],label:"半径 $1$"}]},
-  {title:"直径の中点が中心",description:"直径全体は $4$、半径はその半分の $2$ です。",xRange:[-3,3],yRange:[-4,2],
-   circles:[{x:0,y:-1,r:2,label:"$x^2+(y+1)^2=4$"}],points:[{x:-2,y:-1,label:"$A(-2,-1)$"},{x:0,y:-1,label:"中心 $(0,-1)$"},{x:2,y:-1,label:"$B(2,-1)$"}],segments:[{from:[-2,-1],to:[2,-1],label:"直径 $AB=4$",labelOffset:[0,28]}]},
-  {title:"三点を通る円",description:"三点は同じ中心から距離 $\\sqrt2$ の位置にあります。",xRange:[-1,3],yRange:[-1,3],
-   circles:[{x:1,y:1,r:Math.sqrt(2),label:"$(x-1)^2+(y-1)^2=2$"}],points:[{x:0,y:0,label:"$O(0,0)$"},{x:2,y:0,label:"$A(2,0)$"},{x:0,y:2,label:"$B(0,2)$"},{x:1,y:1,label:"中心 $(1,1)$"}]}
+  {title:"中心からの距離が一定",description:"横の差と縦の差が変わっても、二乗和は $4$ です。",xRange:[-2,4],yRange:[-4,2],
+   circles:[{x:1,y:-1,r:2,label:"$(x-1)^2+(y+1)^2=4$"}],points:[{x:1,y:-1,label:"中心 $C(1,-1)$"},{x:3,y:-1,label:"$P(3,-1)$"}],segments:[{from:[1,-1],to:[3,-1],label:"半径 $2$"}]}
  ],
  "circle-completing-square":[
   {title:"括弧の符号から中心へ",description:"$(x-1)^2+(y+1)^2=1$ の中心は $(1,-1)$ です。",xRange:[-1,3],yRange:[-3,1],

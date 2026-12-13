@@ -445,94 +445,85 @@
       "slug": "circle-equation",
       "title": "円の式を作る",
       "chapter": "図形と方程式",
-      "description": "円周上を動くとき、中心からの距離は半径のままです。",
-      "basicsTitle": "中心と半径を先にそろえる",
+      "description": "中心と半径は、与えられた点からどう決まるでしょうか。",
+      "basicsTitle": "円周上で変わらない長さ",
       "introduction": [
-        "円は一つの中心から一定の正の距離にある点全体です。中心が $(a,b)$ なら、円周上の点 $(x,y)$ との距離の二乗を使います。",
-        "中心と円周上の一点が分かれば二点間距離で半径を求めます。直径の両端が分かれば、中点が中心です。",
-        "円周上の三点から作るときは $x^2+y^2+Dx+Ey+F=0$ に代入し、係数を決めます。異なる三点が一直線上にある場合は円を作れません。得た式は平方完成して、半径が正か確認します。"
+        "円は、中心からの距離が一定の正の値になる点全体です。点 $P(x,y)$ と中心 $C(a,b)$ の距離を $r$ とすると、$CP^2=(x-a)^2+(y-b)^2=r^2$ です。",
+        "直径の両端から円を作るなら、中点が中心です。中心と円周上の一点が分かれば、二点間の距離が半径です。",
+        "異なる三点を通る円の中心は、二辺の垂直二等分線の交点です。三点が一直線上にあると、二つの垂直二等分線は平行で、円は作れません。",
+        "中心 $(a,b)$、半径 $r$ の円の式を展開すると $x^2+y^2+Dx+Ey+F=0$。$D=-2a$、$E=-2b$、$F=a^2+b^2-r^2$ です。三点を順に代入して係数を決めます。"
       ],
-      "rule": "中心 $(a,b)$、半径 $r>0$ の円は $(x-a)^2+(y-b)^2=r^2$。例えば中心 $(1,0)$ をもち $(1,2)$ を通るなら、半径は $2$、式は $(x-1)^2+y^2=4$ です。",
+      "rule": "中心 $(a,b)$、半径 $r>0$ の円は $(x-a)^2+(y-b)^2=r^2$。逆に、この式を満たす点と中心の距離は $r$ です。",
       "examples": [
         {
           "title": "中心と半径を式にする",
-          "prompt": "中心が $C(-1,-2)$、半径が $1$ の円の方程式を求めなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "円周上の点から中心までの距離が半径に等しいことを式にします。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\sqrt{(x+1)^2+(y+2)^2}=1$。両辺が非負なので二乗して $(x+1)^2+(y+2)^2=1$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$(x+1)^2+(y+2)^2=1$。 右辺は半径そのものではなく二乗です。逆にこの式なら中心からの距離は指定の正の半径になります。"
-            }
-          ]
+          "circle": {
+            "method": "radius",
+            "center": [
+              1,
+              -1
+            ],
+            "radius": 2
+          }
         },
         {
-          "title": "直径から中心と半径を求める",
-          "prompt": "$A(-2,-1),B(2,-1)$ を直径の両端とする円の方程式を求めなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$C=\\left(\\dfrac{-2+(2)}{2},-1\\right)=(0,-1)$。$AB=4$ より $r=2$。したがって $x^2+(y+1)^2=4$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$x^2+(y+1)^2=4$。 端点は中心から左右に $2$ 離れているので、どちらも円上にあります。"
-            }
-          ]
+          "title": "直径から円を作る",
+          "circle": {
+            "method": "diameter",
+            "a": [
+              -2,
+              -1
+            ],
+            "b": [
+              2,
+              -1
+            ]
+          }
         },
         {
           "title": "三点を通る条件を使う",
-          "prompt": "異なる三点 $O(0,0),A(2,0),B(0,2)$ を通る円の方程式を求めなさい。",
-          "steps": [
-            {
-              "title": "条件と使う方法",
-              "text": "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $4+2D=0$ で $D=-2$。点 $B$ から $4+2E=0$ で $E=-2$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$(x-1)^2+(y-1)^2=2$。 平方完成すると中心 $(1,1)$、半径 $\\sqrt{2}>0$。三点は一直線上になく、求めた式へそれぞれ代入するとすべて成立します。"
-            }
-          ]
+          "circle": {
+            "method": "triple",
+            "base": 2,
+            "b": [
+              0,
+              2
+            ]
+          }
         }
       ],
       "supplements": [
         {
           "id": "radius-square",
-          "title": "右辺と半径を区別する",
-          "text": "$(x-a)^2+(y-b)^2=r^2$ の中心は $(a,b)$。半径は右辺の正の平方根です。",
-          "tex": "(x+1)^2+(y-2)^2=9",
-          "check": "円 $(x+1)^2+(y-2)^2=9$ の中心と半径は？",
-          "answer": "括弧の中をともに $0$ にすると中心 $(-1,2)$。半径は $\\sqrt9=3$ です。"
+          "title": "中心からの差を二乗する",
+          "text": "中心 $(a,b)$ から横に $x-a$、縦に $y-b$。この二つの差の二乗和が、半径 $r$ の二乗です。",
+          "tex": "(x-a)^2+(y-b)^2=r^2",
+          "check": "中心 $(2,-3)$、半径 $5$ の円の方程式は？",
+          "answer": "縦の差は $y-(-3)=y+3$、半径の二乗は $25$。よって $(x-2)^2+(y+3)^2=25$ です。"
         },
         {
           "id": "diameter-center",
-          "title": "直径を半分にする",
-          "text": "直径の両端 $(0,1),(4,1)$ の中点は $(2,1)$。半径は $\\frac{4}{2}=2$ です。",
-          "tex": "(x-2)^2+(y-1)^2=4",
-          "check": "直径の両端が $(0,0),(0,6)$ の円の中心と半径は？",
-          "answer": "中心は直径の中点 $(0,3)$。半径は直径の半分で $6\\div2=3$ です。"
+          "title": "中点から一方の端まで測る",
+          "text": "直径の端が $(1,0),(5,2)$ なら、中点 $(3,1)$ が中心です。半径の二乗は $(5-3)^2+(2-1)^2=5$。",
+          "tex": "(x-3)^2+(y-1)^2=5",
+          "check": "直径の端が $(0,0),(0,6)$ の円の方程式は？",
+          "answer": "中心は $(0,3)$、半径は $3$。よって $x^2+(y-3)^2=9$ です。"
         },
         {
           "id": "three-point-substitution",
-          "title": "三点の条件を別々に書く",
-          "text": "円の一般形に点を代入すると、座標は既知の数になり、未知の係数だけの一次方程式になります。",
-          "tex": "(0,0)\\text{ を代入すると }F=0",
-          "check": "$x^2+y^2+Dx+Ey+F=0$ が $(2,0)$ を通る条件は？",
-          "answer": "円の式に $x=2,y=0$ を入れて、$4+2D+F=0$ です。"
+          "title": "三点を一つずつ使う",
+          "text": "円の式を展開すると、中心 $(a,b)$ と一次の係数は $D=-2a,E=-2b$ で結ばれます。円が原点を通る場合は $F=0$ です。",
+          "tex": "x^2+y^2+Dx+Ey+F=0",
+          "check": "原点と点 $(8,0)$ を通るとき、$D$ と中心の横座標は？",
+          "answer": "$F=0$ なので、点 $(8,0)$ を代入すると $64+8D=0$。よって $D=-8$、中心の横座標は $4$ です。"
+        },
+        {
+          "id": "through-radius",
+          "title": "通る点から半径の二乗を求める",
+          "text": "中心 $(a,b)$ で点 $(p,q)$ を通る円なら、この二点を結ぶ線分が半径です。",
+          "tex": "r^2=(p-a)^2+(q-b)^2",
+          "check": "中心 $(1,2)$ で点 $(4,1)$ を通る円の方程式は？",
+          "answer": "$r^2=(4-1)^2+(1-2)^2=10$。よって $(x-1)^2+(y-2)^2=10$ です。"
         }
       ]
     },
@@ -1228,19 +1219,19 @@
         },
         {
           "id": "operation-circle-center-radius",
-          "title": "中心からの距離を式にする",
-          "text": "円は中心からの距離が正の半径 $r$ に等しい点の集まりです。二乗すると距離の根号が外れます。",
+          "title": "中心からの差を二乗する",
+          "text": "中心 $(a,b)$ から横に $x-a$、縦に $y-b$。この二つの差の二乗和が、半径 $r$ の二乗です。",
           "tex": "(x-a)^2+(y-b)^2=r^2",
-          "check": "中心 $(1,-2)$、半径 $3$ の円は？",
-          "answer": "中心との差は $x-1,y+2$。$(x-1)^2+(y+2)^2=9$。"
+          "check": "中心 $(2,-3)$、半径 $5$ の円の方程式は？",
+          "answer": "縦の差は $y-(-3)=y+3$、半径の二乗は $25$。よって $(x-2)^2+(y+3)^2=25$ です。"
         },
         {
           "id": "operation-circle-from-diameter",
-          "title": "直径の中点と半分",
-          "text": "直径の中点が中心、長さの半分が半径です。この二つを円の標準形へ入れます。",
-          "tex": "\\begin{gathered}x_C=\\dfrac{x_A+x_B}2\\\\y_C=\\dfrac{y_A+y_B}2\\end{gathered}",
-          "check": "$A(-1,0)$ と $B(3,0)$ を直径の両端とする円の方程式は？",
-          "answer": "中心は $(1,0)$、直径は $4$ なので半径は $2$。$(x-1)^2+y^2=4$。"
+          "title": "中点から一方の端まで測る",
+          "text": "直径の端が $(1,0),(5,2)$ なら、中点 $(3,1)$ が中心です。半径の二乗は $(5-3)^2+(2-1)^2=5$。",
+          "tex": "(x-3)^2+(y-1)^2=5",
+          "check": "直径の端が $(0,0),(0,6)$ の円の方程式は？",
+          "answer": "中心は $(0,3)$、半径は $3$。よって $x^2+(y-3)^2=9$ です。"
         },
         {
           "id": "operation-circle-completing-square",
@@ -1348,11 +1339,11 @@
         },
         {
           "id": "operation-circle-through-three-points",
-          "title": "三点から三つの係数を決める",
-          "text": "一直線上にない異なる三点を円の一般形へ代入し、係数を求めます。最後に半径の二乗が正であることを確かめます。",
+          "title": "三点を一つずつ使う",
+          "text": "円の式を展開すると、中心 $(a,b)$ と一次の係数は $D=-2a,E=-2b$ で結ばれます。円が原点を通る場合は $F=0$ です。",
           "tex": "x^2+y^2+Dx+Ey+F=0",
-          "check": " $(0,0),(2,0),(0,2)$ を通る円は？",
-          "answer": "原点より $F=0$。他の二点から $D=E=-2$。$(x-1)^2+(y-1)^2=2$ で、半径は $\\sqrt2$ です。"
+          "check": "原点と点 $(8,0)$ を通るとき、$D$ と中心の横座標は？",
+          "answer": "$F=0$ なので、点 $(8,0)$ を代入すると $64+8D=0$。よって $D=-8$、中心の横座標は $4$ です。"
         },
         {
           "id": "operation-circle-reading",
@@ -2708,24 +2699,16 @@
       }
     },
     {
-      "prompt": "中心 $(1,-2)$、半径 $3$ の円を $(x-a)^2+(y-b)^2=R$ と書くとき、$a,b,R$ を求めなさい。",
+      "prompt": "中心 $(1,-2)$、半径 $3$ の円を $(x-a)^2+(y-b)^2=R$ と表します。$a,b,R$ は？",
       "answer": "$a=1,b=-2,R=9$。",
       "hints": [
-        "右辺に入るのは半径の二乗です。",
-        "中心から $a=1,b=-2$、半径から $R=3^2=9$。"
+        "右辺が表すのは、長さと長さの二乗のどちらですか。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "右辺に入るのは半径の二乗です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "中心から $a=1,b=-2$、半径から $R=3^2=9$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "円の式は $(x-1)^2+(y+2)^2=9$。"
+          "title": "中心の座標と半径の二乗",
+          "text": "横と縦の差がともに $0$ になる点が中心です。円周上では差の二乗の和が半径の二乗になります。",
+          "tex": "a=1,\\quad b=-2,\\quad R=3^2=9"
         }
       ],
       "family": "circle-center-radius",
@@ -2733,27 +2716,23 @@
       "lesson": "circle-equation",
       "stage": "ready",
       "kind": "paper",
-      "repair": "radius-square"
+      "repair": "radius-square",
+      "answerInSteps": true
     },
     {
       "prompt": "直径の両端が $(0,0),(4,0)$ の円の中心と半径を求めなさい。",
       "answer": "中心 $(2,0)$、半径 $2$。",
       "hints": [
-        "中心は直径の中点、半径は直径の半分です。",
-        "中点は $(\\frac{0+4}{2},0)=(2,0)$。直径が $4$ なので半径は $2$。"
+        "両端から同じ距離にある、直径上の点を探します。"
       ],
       "steps": [
         {
-          "title": "条件と使う方法",
-          "text": "中心は直径の中点、半径は直径の半分です。"
+          "title": "両端から同じ距離",
+          "text": "直径の中点が中心なので、横座標は $(0+4)\\div2=2$。中心は $(2,0)$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "中点は $(\\frac{0+4}{2},0)=(2,0)$。直径が $4$ なので半径は $2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "中心から両端までの距離がともに $2$ です。"
+          "title": "半径",
+          "text": "中心から一方の端までの長さは $|0-2|=2$。よって半径は $2$ です。"
         }
       ],
       "family": "circle-from-diameter",
@@ -2761,284 +2740,176 @@
       "lesson": "circle-equation",
       "stage": "ready",
       "kind": "paper",
-      "repair": "diameter-center"
+      "repair": "diameter-center",
+      "answerInSteps": true
     },
     {
-      "prompt": "中心が $C(0,-2)$、半径が $2$ の円の方程式を求めなさい。 途中式も書きなさい。",
-      "answer": "$x^2+(y+2)^2=4$。",
-      "hints": [
-        "円周上の点から中心までの距離が半径に等しいことを式にします。",
-        "$\\sqrt{x^2+(y+2)^2}=2$。両辺が非負なので二乗して $x^2+(y+2)^2=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "円周上の点から中心までの距離が半径に等しいことを式にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sqrt{x^2+(y+2)^2}=2$。両辺が非負なので二乗して $x^2+(y+2)^2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "右辺は半径そのものではなく二乗です。逆にこの式なら中心からの距離は指定の正の半径になります。"
-        }
-      ],
-      "family": "circle-center-radius",
       "id": "circle-equation-guided-circle-center-radius-1-v1",
       "lesson": "circle-equation",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "radius-square"
+      "family": "circle-center-radius",
+      "repair": "radius-square",
+      "circle": {
+        "method": "radius",
+        "center": [
+          0,
+          -2
+        ],
+        "radius": 2
+      }
     },
     {
-      "prompt": "$A(-1,-1),B(3,-1)$ を直径の両端とする円の方程式を求めなさい。 途中式も書きなさい。",
-      "answer": "$(x-1)^2+(y+1)^2=4$。",
-      "hints": [
-        "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。",
-        "$C=\\left(\\dfrac{-1+(3)}{2},-1\\right)=(1,-1)$。$AB=4$ より $r=2$。したがって $(x-1)^2+(y+1)^2=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$C=\\left(\\dfrac{-1+(3)}{2},-1\\right)=(1,-1)$。$AB=4$ より $r=2$。したがって $(x-1)^2+(y+1)^2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "端点は中心から左右に $2$ 離れているので、どちらも円上にあります。"
-        }
-      ],
-      "family": "circle-from-diameter",
       "id": "circle-equation-guided-circle-from-diameter-1-v1",
       "lesson": "circle-equation",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "diameter-center"
+      "family": "circle-from-diameter",
+      "repair": "diameter-center",
+      "circle": {
+        "method": "diameter",
+        "a": [
+          -1,
+          -1
+        ],
+        "b": [
+          3,
+          -1
+        ]
+      }
     },
     {
-      "prompt": "中心が $C(-1,0)$、半径が $1$ の円の方程式を求めなさい。",
-      "answer": "$(x+1)^2+y^2=1$。",
-      "hints": [
-        "円周上の点から中心までの距離が半径に等しいことを式にします。",
-        "$\\sqrt{(x+1)^2+y^2}=1$。両辺が非負なので二乗して $(x+1)^2+y^2=1$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "円周上の点から中心までの距離が半径に等しいことを式にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sqrt{(x+1)^2+y^2}=1$。両辺が非負なので二乗して $(x+1)^2+y^2=1$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "右辺は半径そのものではなく二乗です。逆にこの式なら中心からの距離は指定の正の半径になります。"
-        }
-      ],
-      "family": "circle-center-radius",
       "id": "circle-equation-practice-circle-center-radius-1-v1",
       "lesson": "circle-equation",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "radius-square"
+      "family": "circle-center-radius",
+      "repair": "radius-square",
+      "circle": {
+        "method": "radius",
+        "center": [
+          -1,
+          0
+        ],
+        "radius": 1
+      }
     },
     {
-      "prompt": "$A(-2,1),B(2,1)$ を直径の両端とする円の方程式を求めなさい。",
-      "answer": "$x^2+(y-1)^2=4$。",
-      "hints": [
-        "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。",
-        "$C=\\left(\\dfrac{-2+(2)}{2},1\\right)=(0,1)$。$AB=4$ より $r=2$。したがって $x^2+(y-1)^2=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$C=\\left(\\dfrac{-2+(2)}{2},1\\right)=(0,1)$。$AB=4$ より $r=2$。したがって $x^2+(y-1)^2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "端点は中心から左右に $2$ 離れているので、どちらも円上にあります。"
-        }
-      ],
-      "family": "circle-from-diameter",
       "id": "circle-equation-practice-circle-from-diameter-1-v1",
       "lesson": "circle-equation",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "diameter-center"
+      "family": "circle-from-diameter",
+      "repair": "diameter-center",
+      "circle": {
+        "method": "diameter",
+        "a": [
+          -2,
+          1
+        ],
+        "b": [
+          2,
+          1
+        ]
+      }
     },
     {
-      "prompt": "中心が $(1,-1)$ で点 $(3,0)$ を通る円の方程式を求めなさい。",
-      "answer": "$(x-1)^2+(y+1)^2=5$。",
-      "hints": [
-        "半径が直接ないので、中心と円周上の点との距離の二乗を求めます。",
-        "$r^2=(3-1)^2+(0+1)^2=4+1=5$。よって $(x-1)^2+(y+1)^2=5$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "半径が直接ないので、中心と円周上の点との距離の二乗を求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$r^2=(3-1)^2+(0+1)^2=4+1=5$。よって $(x-1)^2+(y+1)^2=5$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "指定点で左辺は $5$。半径は $\\sqrt5>0$ です。"
-        }
-      ],
-      "family": "circle-center-radius",
       "id": "circle-equation-practice-circle-center-radius-2-v1",
       "lesson": "circle-equation",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "radius-square"
+      "family": "circle-center-radius",
+      "repair": "through-radius",
+      "circle": {
+        "method": "through",
+        "center": [
+          1,
+          -1
+        ],
+        "point": [
+          3,
+          0
+        ]
+      }
     },
     {
-      "prompt": "$A(0,0),B(2,2)$ を直径の両端とする円の方程式を求めなさい。",
-      "answer": "$(x-1)^2+(y-1)^2=2$。",
-      "hints": [
-        "斜めの直径でも、中点を中心にして一方の端までの距離を使います。",
-        "中心は $(1,1)$。$r^2=(0-1)^2+(0-1)^2=2$。よって $(x-1)^2+(y-1)^2=2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "斜めの直径でも、中点を中心にして一方の端までの距離を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "中心は $(1,1)$。$r^2=(0-1)^2+(0-1)^2=2$。よって $(x-1)^2+(y-1)^2=2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "両端の座標を代入すると、どちらも左辺が $2$ になります。"
-        }
-      ],
-      "family": "circle-from-diameter",
       "id": "circle-equation-practice-circle-from-diameter-2-v1",
       "lesson": "circle-equation",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "diameter-center"
+      "family": "circle-from-diameter",
+      "repair": "diameter-center",
+      "circle": {
+        "method": "diameter",
+        "a": [
+          0,
+          0
+        ],
+        "b": [
+          2,
+          2
+        ]
+      }
     },
     {
-      "prompt": "中心が $C(0,0)$、半径が $2$ の円の方程式を求めなさい。",
-      "answer": "$x^2+y^2=4$。",
-      "hints": [
-        "円周上の点から中心までの距離が半径に等しいことを式にします。",
-        "$\\sqrt{x^2+y^2}=2$。両辺が非負なので二乗して $x^2+y^2=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "円周上の点から中心までの距離が半径に等しいことを式にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sqrt{x^2+y^2}=2$。両辺が非負なので二乗して $x^2+y^2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "右辺は半径そのものではなく二乗です。逆にこの式なら中心からの距離は指定の正の半径になります。"
-        }
-      ],
-      "family": "circle-center-radius",
       "id": "circle-equation-practice-circle-center-radius-3-v1",
       "lesson": "circle-equation",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "radius-square"
+      "family": "circle-center-radius",
+      "repair": "radius-square",
+      "circle": {
+        "method": "radius",
+        "center": [
+          0,
+          0
+        ],
+        "radius": 2
+      }
     },
     {
-      "prompt": "$A(-1,1),B(3,1)$ を直径の両端とする円の方程式を求めなさい。",
-      "answer": "$(x-1)^2+(y-1)^2=4$。",
-      "hints": [
-        "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。",
-        "$C=\\left(\\dfrac{-1+(3)}{2},1\\right)=(1,1)$。$AB=4$ より $r=2$。したがって $(x-1)^2+(y-1)^2=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$C=\\left(\\dfrac{-1+(3)}{2},1\\right)=(1,1)$。$AB=4$ より $r=2$。したがって $(x-1)^2+(y-1)^2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "端点は中心から左右に $2$ 離れているので、どちらも円上にあります。"
-        }
-      ],
-      "family": "circle-from-diameter",
       "id": "circle-equation-practice-circle-from-diameter-3-v1",
       "lesson": "circle-equation",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "diameter-center"
+      "family": "circle-from-diameter",
+      "repair": "diameter-center",
+      "circle": {
+        "method": "diameter",
+        "a": [
+          -1,
+          3
+        ],
+        "b": [
+          3,
+          -1
+        ]
+      }
     },
     {
-      "prompt": "中心が $C(-2,1)$、半径が $3$ の円の方程式を求めなさい。",
-      "answer": "$(x+2)^2+(y-1)^2=9$。",
-      "hints": [
-        "円周上のどの点でも、中心までの距離は同じです。",
-        "$x$ 座標の差は $x-(-2)$、$y$ 座標の差は $y-1$ です。"
-      ],
-      "steps": [
-        {
-          "title": "中心からの距離を使う",
-          "text": "点 $(x,y)$ から中心までの距離の二乗は、半径の二乗に等しくなります。",
-          "tex": "\\{x-(-2)\\}^2+(y-1)^2=3^2"
-        },
-        {
-          "title": "符号を整える",
-          "text": "",
-          "tex": "(x+2)^2+(y-1)^2=9"
-        }
-      ],
-      "family": "circle-center-radius",
       "id": "circle-equation-review-circle-center-radius-1-v1",
       "lesson": "circle-equation",
       "stage": "review",
-      "kind": "paper",
+      "family": "circle-center-radius",
       "repair": "radius-square",
-      "answerInSteps": true
+      "circle": {
+        "method": "radius",
+        "center": [
+          -2,
+          1
+        ],
+        "radius": 3
+      }
     },
     {
-      "prompt": "$A(1,-2),B(1,4)$ を直径の両端とする円の方程式を求めなさい。",
-      "answer": "$(x-1)^2+(y-1)^2=9$。",
-      "hints": [
-        "直径の中点が中心です。",
-        "二点の $x$ 座標が同じなので、直径の長さは $y$ 座標の差の絶対値です。"
-      ],
-      "steps": [
-        {
-          "title": "中心を求める",
-          "text": "$AB$ の中点は $\\left(1,\\frac{-2+4}{2}\\right)=(1,1)$ です。"
-        },
-        {
-          "title": "直径を半分にする",
-          "text": "$AB=4-(-2)=6$ より、半径は $3$ です。",
-          "tex": "(x-1)^2+(y-1)^2=9"
-        }
-      ],
-      "family": "circle-from-diameter",
       "id": "circle-equation-review-circle-from-diameter-1-v1",
       "lesson": "circle-equation",
       "stage": "review",
-      "kind": "paper",
+      "family": "circle-from-diameter",
       "repair": "diameter-center",
-      "answerInSteps": true
+      "circle": {
+        "method": "diameter",
+        "a": [
+          1,
+          -2
+        ],
+        "b": [
+          1,
+          4
+        ]
+      }
     },
     {
       "prompt": "$y^2-6y$ を平方完成しなさい。",
@@ -5829,60 +5700,34 @@
       }
     },
     {
-      "prompt": "異なる三点 $O(0,0),A(2,0),B(0,4)$ を通る円の方程式を求めなさい。",
-      "answer": "$x^2+y^2-2x-4y=0$、すなわち $(x-1)^2+(y-2)^2=5$。",
-      "hints": [
-        "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。",
-        "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $4+2D=0$ で $D=-2$。点 $B$ から $16+4E=0$ で $E=-4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $4+2D=0$ で $D=-2$。点 $B$ から $16+4E=0$ で $E=-4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "平方完成すると中心 $(1,2)$、半径 $\\sqrt{5}>0$。三点は一直線上になく、求めた式へそれぞれ代入するとすべて成立します。"
-        }
-      ],
-      "family": "circle-through-three-points",
       "id": "circle-equation-practice-circle-through-three-points-1-v1",
       "lesson": "circle-equation",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "three-point-substitution"
+      "family": "circle-through-three-points",
+      "repair": "three-point-substitution",
+      "circle": {
+        "method": "triple",
+        "base": 2,
+        "b": [
+          0,
+          4
+        ]
+      }
     },
     {
-      "prompt": "異なる三点 $O(0,0),A(4,0),B(0,2)$ を通る円の方程式を求めなさい。",
-      "answer": "$x^2+y^2-4x-2y=0$、すなわち $(x-2)^2+(y-1)^2=5$。",
-      "hints": [
-        "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。",
-        "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $16+4D=0$ で $D=-4$。点 $B$ から $4+2E=0$ で $E=-2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $16+4D=0$ で $D=-4$。点 $B$ から $4+2E=0$ で $E=-2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "平方完成すると中心 $(2,1)$、半径 $\\sqrt{5}>0$。三点は一直線上になく、求めた式へそれぞれ代入するとすべて成立します。"
-        }
-      ],
-      "family": "circle-through-three-points",
       "id": "circle-equation-review-circle-through-three-points-1-v1",
       "lesson": "circle-equation",
       "stage": "review",
-      "kind": "paper",
-      "repair": "three-point-substitution"
+      "family": "circle-through-three-points",
+      "repair": "three-point-substitution",
+      "circle": {
+        "method": "triple",
+        "base": 4,
+        "b": [
+          3,
+          3
+        ]
+      }
     },
     {
       "prompt": "点 $P$ が直線 $y=3x-1$ 上にあるとき、横の座標を $t$ として $P$ の座標を表しなさい。",
@@ -6312,116 +6157,70 @@
       }
     },
     {
-      "prompt": "中心が $C(1,0)$、半径が $3$ の円の方程式を求めなさい。",
-      "answer": "$(x-1)^2+y^2=9$。",
-      "hints": [
-        "円周上の点から中心までの距離が半径に等しいことを式にします。",
-        "$\\sqrt{(x-1)^2+y^2}=3$。両辺が非負なので二乗して $(x-1)^2+y^2=9$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "円周上の点から中心までの距離が半径に等しいことを式にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sqrt{(x-1)^2+y^2}=3$。両辺が非負なので二乗して $(x-1)^2+y^2=9$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "右辺は半径そのものではなく二乗です。逆にこの式なら中心からの距離は指定の正の半径になります。"
-        }
-      ],
-      "family": "circle-center-radius",
       "id": "chapter-three-check-practice-circle-center-radius-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-circle-center-radius"
+      "family": "circle-center-radius",
+      "repair": "operation-circle-center-radius",
+      "circle": {
+        "method": "radius",
+        "center": [
+          1,
+          0
+        ],
+        "radius": 3
+      }
     },
     {
-      "prompt": "中心が $C(0,-2)$、半径が $2$ の円の方程式を求めなさい。",
-      "answer": "$x^2+(y+2)^2=4$。",
-      "hints": [
-        "円周上の点から中心までの距離が半径に等しいことを式にします。",
-        "$\\sqrt{x^2+(y+2)^2}=2$。両辺が非負なので二乗して $x^2+(y+2)^2=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "円周上の点から中心までの距離が半径に等しいことを式にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sqrt{x^2+(y+2)^2}=2$。両辺が非負なので二乗して $x^2+(y+2)^2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "右辺は半径そのものではなく二乗です。逆にこの式なら中心からの距離は指定の正の半径になります。"
-        }
-      ],
-      "family": "circle-center-radius",
       "id": "chapter-three-check-review-circle-center-radius-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-circle-center-radius"
+      "family": "circle-center-radius",
+      "repair": "operation-circle-center-radius",
+      "circle": {
+        "method": "radius",
+        "center": [
+          0,
+          3
+        ],
+        "radius": 4
+      }
     },
     {
-      "prompt": "$A(-3,1),B(1,1)$ を直径の両端とする円の方程式を求めなさい。",
-      "answer": "$(x+1)^2+(y-1)^2=4$。",
-      "hints": [
-        "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。",
-        "$C=\\left(\\dfrac{-3+(1)}{2},1\\right)=(-1,1)$。$AB=4$ より $r=2$。したがって $(x+1)^2+(y-1)^2=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$C=\\left(\\dfrac{-3+(1)}{2},1\\right)=(-1,1)$。$AB=4$ より $r=2$。したがって $(x+1)^2+(y-1)^2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "端点は中心から左右に $2$ 離れているので、どちらも円上にあります。"
-        }
-      ],
-      "family": "circle-from-diameter",
       "id": "chapter-three-check-practice-circle-from-diameter-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-circle-from-diameter"
+      "family": "circle-from-diameter",
+      "repair": "operation-circle-from-diameter",
+      "circle": {
+        "method": "diameter",
+        "a": [
+          -3,
+          1
+        ],
+        "b": [
+          1,
+          1
+        ]
+      }
     },
     {
-      "prompt": "$A(-1,-1),B(3,-1)$ を直径の両端とする円の方程式を求めなさい。",
-      "answer": "$(x-1)^2+(y+1)^2=4$。",
-      "hints": [
-        "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。",
-        "$C=\\left(\\dfrac{-1+(3)}{2},-1\\right)=(1,-1)$。$AB=4$ より $r=2$。したがって $(x-1)^2+(y+1)^2=4$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "直径の中点が中心、直径の半分が半径なので、まず二つを求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$C=\\left(\\dfrac{-1+(3)}{2},-1\\right)=(1,-1)$。$AB=4$ より $r=2$。したがって $(x-1)^2+(y+1)^2=4$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "端点は中心から左右に $2$ 離れているので、どちらも円上にあります。"
-        }
-      ],
-      "family": "circle-from-diameter",
       "id": "chapter-three-check-review-circle-from-diameter-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-circle-from-diameter"
+      "family": "circle-from-diameter",
+      "repair": "operation-circle-from-diameter",
+      "circle": {
+        "method": "diameter",
+        "a": [
+          -2,
+          -1
+        ],
+        "b": [
+          2,
+          3
+        ]
+      }
     },
     {
       "prompt": "円 $x^2+y^2+2x-2y-7=0$ の中心と半径を求めなさい。",
@@ -7202,60 +7001,34 @@
       }
     },
     {
-      "prompt": "異なる三点 $O(0,0),A(2,0),B(0,6)$ を通る円の方程式を求めなさい。",
-      "answer": "$x^2+y^2-2x-6y=0$、すなわち $(x-1)^2+(y-3)^2=10$。",
-      "hints": [
-        "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。",
-        "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $4+2D=0$ で $D=-2$。点 $B$ から $36+6E=0$ で $E=-6$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $4+2D=0$ で $D=-2$。点 $B$ から $36+6E=0$ で $E=-6$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "平方完成すると中心 $(1,3)$、半径 $\\sqrt{10}>0$。三点は一直線上になく、求めた式へそれぞれ代入するとすべて成立します。"
-        }
-      ],
-      "family": "circle-through-three-points",
       "id": "chapter-three-check-practice-circle-through-three-points-v1",
       "lesson": "chapter-three-check",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "operation-circle-through-three-points"
+      "family": "circle-through-three-points",
+      "repair": "operation-circle-through-three-points",
+      "circle": {
+        "method": "triple",
+        "base": 6,
+        "b": [
+          2,
+          4
+        ]
+      }
     },
     {
-      "prompt": "異なる三点 $O(0,0),A(6,0),B(0,2)$ を通る円の方程式を求めなさい。",
-      "answer": "$x^2+y^2-6x-2y=0$、すなわち $(x-3)^2+(y-1)^2=10$。",
-      "hints": [
-        "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。",
-        "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $36+6D=0$ で $D=-6$。点 $B$ から $4+2E=0$ で $E=-2$。"
-      ],
-      "steps": [
-        {
-          "title": "条件と使う方法",
-          "text": "三点を円の一般形へ代入すると、三つの係数について一次方程式ができます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$x^2+y^2+Dx+Ey+F=0$ と置きます。原点から $F=0$。点 $A$ から $36+6D=0$ で $D=-6$。点 $B$ から $4+2E=0$ で $E=-2$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "平方完成すると中心 $(3,1)$、半径 $\\sqrt{10}>0$。三点は一直線上になく、求めた式へそれぞれ代入するとすべて成立します。"
-        }
-      ],
-      "family": "circle-through-three-points",
       "id": "chapter-three-check-review-circle-through-three-points-v1",
       "lesson": "chapter-three-check",
       "stage": "review",
-      "kind": "paper",
-      "repair": "operation-circle-through-three-points"
+      "family": "circle-through-three-points",
+      "repair": "operation-circle-through-three-points",
+      "circle": {
+        "method": "triple",
+        "base": 4,
+        "b": [
+          0,
+          6
+        ]
+      }
     }
   ],
   "diagramNeeds": [
