@@ -38,7 +38,9 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
   const [revealed,setRevealed]=useState(false),[paperDone,setPaperDone]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false),[usedHelp,setUsedHelp]=useState(item.afterHelp??false);
   const [outcome,setOutcome]=useState<Outcome|null>(null),[invalid,setInvalid]=useState("");
-  const graph=revealed?answerPicture(q):null;
+  const illustration=revealed?answerPicture(q):null;
+  const comparisons=illustration&&"comparisons" in illustration?illustration.comparisons:undefined;
+  const graph=comparisons?null:illustration;
   const hasAnswer=q.kind==="choice"?choice!==null:q.kind==="number"?input.trim().length>0:true;
   const heading=useRef<HTMLHeadingElement>(null),recorded=useRef(false),previewed=useRef(false);
   const panel=useRef<HTMLElement>(null);
@@ -105,7 +107,7 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
     {revealed&&<div className="feedback" role="region" aria-label="解説" aria-live="polite">
       {outcome&&outcome!=="seen"&&<h4>{outcome==="retry"?"途中式を確かめよう":outcome==="independent"?"自力でできました":"説明を使ってできました"}</h4>}
       <Math1LogicAnswerDiagram exercise={q}/>
-      <ExampleSteps steps={q.steps}
+      <ExampleSteps steps={q.steps} comparisons={comparisons}
         conclusion={!answerInSteps&&<p className="answer-result"><MathText text={q.answer}/></p>}
         visualSteps={graph?[graph.node]:[]} visualAfter={graph?.after} pairWithStep={graph?.pair}
         onContinue={outcome?next:undefined} onBack={onBack} onProgressChange={onProgressChange}

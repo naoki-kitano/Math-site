@@ -9,7 +9,8 @@ import Math2ExplogAnswerDiagram, {explogAnswerIds} from "./Math2ExplogAnswerDiag
 
 import JuniorQuestionDiagram from "./JuniorQuestionDiagram";
 import {BoxGivens} from "./BoxPicture";
-import {stepPicture} from "./StepPicture";
+import {comparisonPictures,stepPicture} from "./StepPicture";
+import {StillIllustrations} from "./DiagramLayout";
 import IntegralAnswerPicture, {integralAnswerIds} from "./IntegralAnswerPicture";
 import Math3AnswerDiagram, {limitAndRangeFigures} from "./Math3AnswerDiagram";
 
@@ -38,6 +39,15 @@ export function QuestionDiagram({exercise,revealed=false}:{exercise:Exercise;rev
 }
 
 export function answerPicture(exercise:Exercise){
+ const comparisons=comparisonPictures(exercise.steps,exercise.id);
+ if(comparisons){
+   // Guided practice uses one drawing at a time. A reference to the full
+   // answer outside the walkthrough must retain both complete constructions.
+   const node=<StillIllustrations.Provider value={true}>
+     <div className="comparison-steps">{[...comparisons.values()]}</div>
+   </StillIllustrations.Provider>;
+   return {node,comparisons,after:undefined,pair:false} as const;
+ }
  const picture=stepPicture(exercise.steps,exercise.id);
  if(picture)return picture;
  const Graph=diagrams.get(exercise.id);

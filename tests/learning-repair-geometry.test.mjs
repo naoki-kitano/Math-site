@@ -257,8 +257,10 @@ test('a drawing follows its own explanation through the removal of redundant lin
   const tasks=[...questionBank,...lessons.flatMap(l=>l.examples)];
   for(const q of tasks){
     const drawings=q.steps.filter(s=>s.drawing).map(s=>s.drawing);
-    if('kind' in q)assert.ok(drawings.length<=1,q.id);
-    else assert.equal(new Set(drawings).size,drawings.length,q.title);
+    // Each construction stays with its own decision in examples AND answers.
+    // Multiple stages are allowed, but copying the same diagram is not.
+    assert.equal(new Set(drawings).size,drawings.length,q.id??q.title);
+    assert.equal(new Set(drawings.map(d=>JSON.stringify(d))).size,drawings.length,q.id??q.title);
     assert.deepEqual(distinctSteps(q.steps).flatMap(s=>s.drawing?[s.drawing]:[]),drawings,q.id);
   }
   const drawing={kind:'tangent',task:{p:1,q:0,c:0}};

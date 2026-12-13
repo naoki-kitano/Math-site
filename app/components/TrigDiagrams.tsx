@@ -7,12 +7,6 @@ const unit={xRange:[-1.4,1.4] as [number,number],yRange:[-1.4,1.4] as [number,nu
 const circlePoint=(a:number,label:string)=>({x:Math.cos(a),y:Math.sin(a),label});
 const quarterTicks=[{value:0,label:"$0$"},{value:pi/2,label:"$\\frac{\\pi}{2}$"},{value:pi,label:"$\\pi$"},{value:3*pi/2,label:"$\\frac{3\\pi}{2}$"},{value:2*pi,label:"$2\\pi$"}];
 const figures:Record<string,Diagram[]>={
- "trig-equations":[
-  {title:"同じ高さに二つの点",description:"上半円で縦の座標が $\\frac{\\sqrt{3}}{2}$ になる点を二つ探します。",...unit,
-   curves:[{label:"$y=\\frac{\\sqrt{3}}{2}$",value:()=>Math.sqrt(3)/2,color:blue}],points:[circlePoint(pi/3,"$\\theta=\\frac{\\pi}{3}$"),circlePoint(2*pi/3,"$\\theta=\\frac{2\\pi}{3}$")]},
-  {title:"二周分の角を調べる",description:"$u=2\\theta$ は $0\\le u<4\\pi$。横軸上の点に来る角を、二周分数えます。$4\\pi$ は含みません。",...unit,
-   points:[{x:1,y:0,label:"右端：$u=0,2\\pi$"},{x:-1,y:0,label:"左端：$u=\\pi,3\\pi$"}],arcs:[{x:0,y:0,r:1,from:0,to:2*pi,label:"最後に二で割る：$\\theta=0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2}$"}]}
- ],
  "trig-inequalities":[
   {title:"二点ではなく、その間の弧",description:"縦の座標が $\\frac{1}{2}$ 以上になる上側の弧を選びます。等号があるので両端も含みます。",...unit,
    curves:[{label:"境界の高さ $y=\\frac{1}{2}$",value:()=>.5,dashed:true,color:blue}],arcs:[{x:0,y:0,r:1,from:pi/6,to:5*pi/6,label:"$\\frac{\\pi}{6}\\le\\theta\\le\\frac{5\\pi}{6}$",width:6}],points:[circlePoint(pi/6,"角の範囲の下端 $\\frac{\\pi}{6}$"),circlePoint(5*pi/6,"角の範囲の上端 $\\frac{5\\pi}{6}$")]},

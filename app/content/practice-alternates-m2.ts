@@ -3,6 +3,7 @@ import {changeReview} from "./change-exercises";
 import {signReview} from "./sign-exercises";
 import {waveReview} from "./wave-exercises";
 import {polesReview} from "./poles-exercises";
+import {solutionsReview} from "./solutions-exercises";
 import {angleReview} from "./radian-exercises";
 import {regionReview} from "./region-exercises";
 import {locusReview} from "./locus-exercises";
@@ -763,18 +764,10 @@ export const practiceAlternatesM2 = {
   },
   "trig-graphs-practice-tangent-branch-v1": polesReview({b:1,lo:1,hi:3,open:true,ask:"branch"}),
   // 三角方程式
-  "trig-equations-guided-double-v1": {
-    kind: "paper", prompt: m`$0\le\theta<\dfrac{2\pi}3$ で $\cos(3\theta)=0$ を解きなさい。$u=3\theta$ とおきます。`,
-    hint: m`角と一緒に、範囲も三倍にします。`,
-    title: "元の角に戻す", reason: m`$0\le u<2\pi$ で $\cos u=0$ となるのは $u=\dfrac{\pi}2,\dfrac{3\pi}2$。$u=3\theta$ なので $3$ で割り、$\theta=\dfrac{\pi}6,\dfrac{\pi}2$ です。`,
-    answer: m`$\theta=\dfrac{\pi}6,\dfrac{\pi}2$`,
-  },
-  "trig-equations-practice-general-v1": {
-    kind: "paper", prompt: m`すべての実数 $\theta$ について $\sin\theta=0$ を解きなさい。`,
-    hint: m`単位円上で縦の座標が $0$ になる点の間隔を考えます。`,
-    title: "半回転ごとに同じ高さに戻る", reason: m`縦の座標が $0$ になるのは左右の端です。角 $0$ から $\pi$ ごとに現れるので、$\theta=k\pi$（$k$ は整数）です。`,
-    answer: m`$\theta=k\pi$（$k$ は整数）。`,
-  },
+  "trig-equations-ready-sine-zero-v1": solutionsReview({fn:"cos",at:90,form:"direct"}),
+  "trig-equations-guided-cosine-v1": solutionsReview({fn:"cos",at:150,form:"twice"}),
+  "trig-equations-guided-double-v1": solutionsReview({fn:"cos",at:90,form:"scaled",scale:3,turns:1}),
+  "trig-equations-practice-general-v1": solutionsReview({fn:"sin",at:0,form:"general"}),
   // 加法定理
   "trig-addition-ready-tan-denominator-v1": {
     kind: "paper", prompt: m`$\alpha=\dfrac{\pi}4,\ \beta=0$ のとき、正接の和の公式の分母 $1-\tan\alpha\tan\beta$ の値と、公式を使えるかを答えなさい。`,
@@ -823,12 +816,7 @@ export const practiceAlternatesM2 = {
     answer: m`最大値 $\sqrt2$、最小値 $-\sqrt2$。`,
   },
   // 第4章のまとめ
-  "trig-synthesis-check-check-guided-boundary-v1": {
-    kind: "paper", prompt: m`$0\le\theta<2\pi$ で $2\sin\theta=-1$ を解きなさい。正弦だけを残し、単位円上の点を探しなさい。`,
-    hint: m`単位円で縦の座標が負になる側に注目します。`,
-    title: "同じ高さの二点を探す", reason: m`$\sin\theta=-\dfrac12$ です。下半円で高さ $-\dfrac12$ の点は、左右の端からそれぞれ角 $\dfrac{\pi}6$ だけ下にあるので、$\theta=\dfrac{7\pi}6,\dfrac{11\pi}6$ です。`,
-    answer: m`$\theta=\dfrac{7\pi}6,\dfrac{11\pi}6$`,
-  },
+  "trig-synthesis-check-check-guided-boundary-v1": solutionsReview({fn:"sin",at:210,form:"twice"}),
   "trig-synthesis-check-check-guided-half-v1": {
     kind: "paper", prompt: m`$0<\theta<\pi$ で $\cos\theta=-\dfrac79$ です。先に半角の範囲を書き、$\cos\dfrac{\theta}2$ を求めなさい。`,
     hint: m`符号を先に決めてから、半角の公式で二乗を求めます。`,

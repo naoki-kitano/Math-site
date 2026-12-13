@@ -641,9 +641,12 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 三角方程式 / basic-equation
   {
-    "指定区間の解を挙げる": [
-      "trig-equations-ready-sine-zero-v1", "trig-equations-guided-cosine-v1",
+    "座標が 0 の端を探す": ["trig-equations-ready-sine-zero-v1"],
+    "係数で割ってから二点を探す": ["trig-equations-guided-cosine-v1"],
+    "指定された座標をもつ二点を探す": [
       "trig-equations-practice-sine-negative-v1", "trig-equations-practice-cosine-negative-v1",
+    ],
+    "同じ傾きの二点を探す": [
       "trig-equations-practice-tangent-v1", "trig-equations-review-basic-v1",
     ],
     "周期を使って実数解をすべて表す": ["trig-equations-practice-general-v1"],

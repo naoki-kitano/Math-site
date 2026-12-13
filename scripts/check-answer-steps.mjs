@@ -11,8 +11,8 @@ import {loadDisplay} from './test-display-module.mjs';
 import {loadContent} from './content-module.mjs';
 
 const {distinctSteps}=await loadContent('../lib/step-heading');
-const {default:Answer,answerGraph}=await loadDisplay('ExerciseAnswerDiagram');
-const {exercises}=globalThis.__mathcanvasDiagnosticTestContent;
+const {default:Answer,answerPicture}=await loadDisplay('ExerciseAnswerDiagram');
+const {questionBank:exercises}=globalThis.__mathcanvasDiagnosticTestContent;
 const engine=process.env.MATHCANVAS_ENGINE??'chromium';
 const {devices,[engine]:driver}=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)('playwright');
 const base=(process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000').replace(/\/$/,'');
@@ -27,6 +27,7 @@ const shots=new Set([
  'inequality-regions-practice-half-plane-region-3-v1','inequality-regions-review-half-plane-region-1-v1',
  'inequality-regions-practice-intersection-region-2-v1','inequality-regions-practice-intersection-region-3-v1',
  'inequality-regions-review-intersection-region-1-v1','chapter-three-check-practice-intersection-region-v1',
+ 'trig-equations-practice-double-v1','trig-equations-practice-product-v1',
  'trig-inequalities-review-tangent-v1','exponential-graph-practice-graph-read-v1',
 ]);
 
@@ -78,7 +79,13 @@ export async function checkAnswers(subject){
     viewport:{width,height},deviceScaleFactor:1,locale:'ja-JP',reducedMotion:'reduce'});
    page.on('pageerror',e=>failures.push({width,error:e.message}));
    for(const q of cases){
-    const graph=!!answerGraph(q),steps=distinctSteps(q.steps).length;
+    const picture=answerPicture(q),graph=!!picture,steps=distinctSteps(q.steps).length;
+    // Walk through the entire solution. A construction can belong in the
+    // middle of the proof. A narrow screen splits only optional pairings.
+    const split=graph&&!picture.comparisons&&picture.pair!=="always"&&width<760&&height<=740;
+    const count=graph?steps+Number(split):1;
+    const expected=picture?.comparisons?[...picture.comparisons.keys()].map(i=>i+1):
+      picture?[(picture.after??steps)+Number(split)]:[];
     const frames=[],id=q.id;
     try{
      await page.goto(base+'/learn/'+q.lesson+ext+'?exercise='+id+'#return-question',{waitUntil:'domcontentloaded'});
@@ -104,25 +111,52 @@ export async function checkAnswers(subject){
      if(self)await button.click();
      else await question.getByRole('button',{name:/^(解答を見る|解説を見る)$/}).click();
      await question.locator('.feedback').waitFor();
-     for(let i=1;i<=steps+1;i++){
+     for(let i=1;i<=count;i++){
       const state=await inspect(i);
-      assert.ok(!state.drawn||i>=steps,'Premature answer figure '+id);
-      if(!graph||state.drawn){
-       if(!graph){
-        const lemma=question.locator('.m1-logic-lemma');
-        await lemma.locator('summary').click();
-        await lemma.locator('p').waitFor();
-        await page.evaluate(()=>document.fonts.ready);
-        const open=await question.evaluate(measure);
-        if(open.bars.length||open.clipped.length||open.mathErrors||open.pageOverflow||!open.fontReady)failures.push({id,width,lemma:open});
-       }else if(self)assert.equal(state.action,'自力で解けた');
-       if(output&&shots.has(id))await page.screenshot({path:output+'/'+id+'-'+width+'.png'});
-       break;
+      assert.equal(state.drawn,expected.includes(i),id+" figure at frame "+i);
+      if(!graph){
+       const lemma=question.locator('.m1-logic-lemma');
+       await lemma.locator('summary').click();
+       await lemma.locator('p').waitFor();
+       await page.evaluate(()=>document.fonts.ready);
+       const open=await question.evaluate(measure);
+       if(open.bars.length||open.clipped.length||open.mathErrors||open.pageOverflow||!open.fontReady)failures.push({id,width,lemma:open});
+      }else if(self){
+       assert.equal(state.action==="自力で解けた",i===count,id+" assessment at "+i);
       }
-      if(i<=steps)await button.click();
+      if(output&&shots.has(id)&&(state.drawn||!graph))
+        await page.screenshot({path:output+'/'+id+'-'+width+(expected.length>1?'-'+i:'')+'.png'});
+      if(picture?.comparisons&&i===expected[0]){
+       const walkthrough=question.locator(".example-walkthrough");
+       const summary=walkthrough.locator("summary").first();
+       await summary.evaluate(el=>el.scrollIntoView({block:"center"}));
+       await summary.click();
+       const both=walkthrough.locator("details[open] .moving-figure svg:visible");
+       await both.last().waitFor();
+       const overview=await both.evaluateAll(nodes=>nodes.map(n=>[
+        1+[...n.closest(".comparison-steps").children].indexOf(n.closest(".comparison-steps > div")),
+        n.dataset.time,
+       ]));
+       assert.deepEqual(overview,expected.map(n=>[n,"1"]),id+" overview");
+       assert.equal(await walkthrough.locator(".formula-reduced:visible").count(),0,id);
+       if(output&&shots.has(id))await page.screenshot({path:output+'/'+id+'-'+width+'-overview.png'});
+       await summary.click();
+       await walkthrough.locator(".walkthrough-current").waitFor();
+       assert.equal(await walkthrough.getAttribute("data-step"),String(i-1),id);
+       assert.equal((await question.evaluate(measure)).drawn,true,id);
+       if(i>1){
+        await walkthrough.locator(".step-previous").click();
+        assert.equal(await walkthrough.getAttribute("data-step"),String(i-2),id);
+        assert.equal((await question.evaluate(measure)).drawn,expected.includes(i-1),id);
+        await button.click();
+        await walkthrough.locator(".moving-figure").waitFor();
+        assert.equal(await walkthrough.getAttribute("data-step"),String(i-1),id);
+       }
+      }
+      if(i<count)await button.click();
      }
-     assert.equal(frames.filter(f=>f.drawn).length,Number(graph),id);
-     if(graph)assert.equal(frames.length,steps+1+Number(width<760&&height<=740),id);
+     assert.equal(frames.filter(f=>f.drawn).length,expected.length,id);
+     assert.equal(frames.length,count+1,id);
      results.push({id,width,height,graph,frames});
     }catch(error){failures.push({id,width,error:String(error).slice(0,400)});}
    }

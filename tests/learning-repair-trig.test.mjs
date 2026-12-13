@@ -249,6 +249,7 @@ test('each quarter turn moves first to its new input, then through the vertical 
         if(!i)near(y,p.start);
         if(i===120){
           near(x*b,j*Math.PI/2);
+          near(y,a*v+d);
           assert.equal(p.x,piRatio(j*90/b));
           near(y,p.end);
         }
@@ -294,4 +295,75 @@ test('a zero of cosine in the specified interval cuts the tangent into separate 
   }
   const clipped=all.find(q=>q.id==="trig-synthesis-check-check-review-tangent-graph-v1");
   assert.deepEqual(poleData(task(clipped,"poles")).poles,[-1,1]);
+});
+test('a circle sweep visits exactly the permitted level or slope, never the right endpoint',async()=>{
+  const {circleSolutions,repeatedSolutions,sweepAngle,solutionProgress}=await loadContent('../lib/trig-equation');
+  const all=cases("solutions");
+  assert.equal(all.length,24);
+  let cutCount=0,returns=0;
+  assert.throws(()=>circleSolutions({fn:"tan",at:90}));
+  for(const item of all){
+    const stages=item.steps.filter(s=>s.drawing).map(s=>s.drawing.task);
+    for(const {show,cut} of stages){
+      const {fn,at}=cut;
+      const f=a=>Math[fn](a*Math.PI/180);
+      const hits=[];
+      for(let i=0;i<360;i++)if(Math.abs(f(i)-f(at))<1e-9)hits.push(i);
+      const {angles,coordinate}=circleSolutions(cut);
+      assert.deepEqual(angles,hits);
+      near(coordinate,f(at));
+      if(show==="circle"){
+        cutCount++;
+        const visits=new Map(hits.map(a=>[a,0]));
+        let previous=-1;
+        for(let i=0;i<=200;i++){
+          const angle=sweepAngle(angles,i/200);
+          assert.ok(angle>=previous&&angle<=360);
+          if(visits.has(angle))visits.set(angle,visits.get(angle)+1);
+          previous=angle;
+        }
+        near(previous,360);
+        assert.ok([...visits.values()].every(k=>k>=25));
+      }else{
+        returns++;
+        const {points,second}=repeatedSolutions(cut);
+        assert.deepEqual(second,cut.turns===2?hits.map(a=>a+360):[]);
+        assert.deepEqual(points.map(p=>p.a),hits.concat(second));
+        for(const {a,u,theta} of points){
+          near(f(a),f(at));
+          assert.equal(u,piRatio(a));
+          assert.equal(theta,piRatio(a,cut.scale*180));
+          assert.ok(item.steps.at(-1).tex.includes(theta));
+        }
+        for(let i=0;i<=100;i++){
+          for(const [j,{position,drop}] of solutionProgress(cut,i/100).entries()){
+            assert.ok(position<cut.turns*360);
+            if(drop>0)near(position,points[j].a);
+            if(i===100)near(drop,1);
+          }
+        }
+      }
+    }
+  }
+  assert.equal(cutCount,26);
+  assert.equal(returns,7);
+});
+test('solution diagrams stay with their own decision in both practice and the full answer',async()=>{
+  const {loadDisplay}=await import('../scripts/test-display-module.mjs');
+  const {answerPicture,answerGraph}=await loadDisplay("ExerciseAnswerDiagram");
+  const {renderToStaticMarkup}=await import("react-dom/server");
+  const {distinctSteps}=await loadContent('../lib/step-heading');
+  const items=questionBank.filter(q=>task(q,'solutions'));
+  const both=items.filter(q=>q.steps.filter(s=>s.drawing).length===2);
+  assert.equal(both.length,8);
+  for(const q of both){
+    const steps=distinctSteps(q.steps);
+    const seen=answerPicture(q).comparisons;
+    assert.deepEqual([...seen.keys()],steps.flatMap((s,i)=>s.drawing?[i]:[]));
+    for(const node of seen.values())assert.equal(renderToStaticMarkup(node).match(/<svg\b/g)?.length,1,q.id);
+    const full=renderToStaticMarkup(answerGraph(q));
+    assert.equal(full.match(/<svg\b/g)?.length,2,q.id);
+    assert.doesNotMatch(full,/math-error|katex-error/);
+    assert.equal(full.match(/data-time="1"/g)?.length,2,q.id);
+  }
 });

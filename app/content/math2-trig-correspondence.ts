@@ -34,13 +34,13 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'trig-equations':{
-  title:'中の角の全解を、元の角へ戻す',goal:'角の範囲と各解を、一対一に対応させます。',
-  check:m`$0\le\theta<2\pi$。上端 $2\pi$ は含みません。`,
+  title:'条件に合う角をすべて拾う',goal:'値を単位円の点に読み替え、中の角の範囲を調べます。',check:'',
   steps:[
-   {label:'角を置き換える',text:m`$\sin2\theta=0$ を解きます。$u=2\theta$ とすると、範囲の両端も $2$ 倍です。`,formulas:[m`0\le u<4\pi`],diagram:{kind:'m2-trig-double-range',stage:0}},
-   {label:'二周分の全解',text:m`正弦は単位円の縦座標。縦が $0$ になる角を、二周分すべて取ります。`,formulas:[m`u=0,\pi,2\pi,3\pi`]},
-   {label:'同じ列の角へ戻す',text:m`$\theta=\frac u2$ なので、上の各解を $2$ で割った角が下に対応します。右端の白丸は範囲外です。`,formulas:[],diagram:{kind:'m2-trig-double-range',stage:1}},
-   {label:'元の角で答える',text:'四つの角が、指定範囲のすべての解です。',formulas:[m`\theta=0,\frac\pi2,\pi,\frac{3\pi}2`]}
+   {label:'単位円との交点',text:m`単位円の点を $(x,y)$ とします。正弦が同じ点は同じ高さに、余弦が同じ点は同じ縦線上にあります。正接が同じ点は原点を通る同じ直線上にあります。`,formulas:[m`\sin\theta=y,\quad\cos\theta=x`,m`\tan\theta=\dfrac{y}{x}\quad(x\ne0)`]},
+   {label:'角を置き換える',text:m`$0\le\theta<2\pi$ で $\sin(2\theta)=0$ を解きます。$u=2\theta$ とおくと、範囲の両端も $2$ 倍です。`,formulas:[m`0\le u<4\pi`],diagram:{kind:'m2-trig-double-range',stage:0}},
+   {label:'二周分の全解',text:m`正弦が $0$ になるのは単位円の左右の端です。$0\le u<4\pi$ ではどちらの点も二度通ります。右端に戻る $4\pi$ は含めません。`,formulas:[m`u=0,\pi,2\pi,3\pi`]},
+   {label:'元の角へ戻す',text:m`$u=2\theta$ なので、上の各角を $2$ で割ると、下の角に戻ります。`,formulas:[m`\theta=0,\dfrac\pi2,\pi,\dfrac{3\pi}2`],diagram:{kind:'m2-trig-double-range',stage:1}},
+   {label:'範囲がないとき',text:m`すべての実数で $\sin\theta=0$ を解くときは、左右の端に来る角をすべて含めます。$0$ から半回転ずつ進む角と戻る角です。`,formulas:[m`\theta=k\pi\quad(k\in\mathbb Z)`]}
   ]
  },
  'trig-inequalities':{

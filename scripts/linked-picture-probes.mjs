@@ -899,6 +899,67 @@ export async function sampleLinked(svg,{kind,task}){
       compare(val(el,"cx"),x(k));
     }
   }
+  function solutionAt(t){
+    const {cut,show}=task,angle=d=>Math.PI*d/180;
+    const a=cut.at,other=cut.fn==="sin"?180-a:cut.fn==="cos"?-a:a+180;
+    const angles=[a,(other+360)%360].sort((u,v)=>u-v);
+    if(show==="circle"){
+      const x=d=>180+76*Math.cos(angle(d)),y=d=>102-76*Math.sin(angle(d)),rail=d=>33+284*d/360;
+      const points=all('[data-hit]');
+      compare(points.length,angles.length);
+      const dots=all('[data-current]');
+      if(t<1){
+        compare(dots.length,1);
+        const target=(attr('[data-reading]',"cx")-33)*360/284;
+        compare(val(dots[0],"cx"),x(target));
+        compare(val(dots[0],"cy"),y(target));
+      }else compare(dots.length,0);
+      for(const [i,p] of points.entries()){
+        const [circle,mark]=p.querySelectorAll("circle");
+        const d=angles[i];
+        compare(val(circle,"cx"),x(d));
+        compare(val(circle,"cy"),y(d));
+        compare(val(mark,"cx"),rail(d));
+        compare(val(mark,"cy"),211);
+        check(mark.getAttribute("fill")===circle.getAttribute("fill"),"lost angle correspondence");
+        if(t===1)compare(val(p,"opacity"),1);
+        else{
+          const pos=attr('[data-reading]',"cx");
+          if(Math.abs(pos-rail(d))>1e-5)compare(val(p,"opacity"),Number(pos>rail(d)));
+        }
+      }
+      // Each chord or diameter must actually pass through both chosen points.
+      const condition=required('[data-condition]');
+      const v=condition.getPointAtLength(0),w=condition.getPointAtLength(condition.getTotalLength());
+      for(const p of angles){
+        const err=(x(p)-v.x)*(w.y-v.y)-(y(p)-v.y)*(w.x-v.x);
+        compare(err/Math.hypot(w.y-v.y,w.x-v.x),0);
+      }
+      return;
+    }
+    const past=all("[data-solution]"),end=360*cut.turns;
+    const smooth=p=>p*p*(3-2*p),two=cut.turns===2;
+    const drop=smooth(two?Math.max(0,(t-.55)/.45):t);
+    const move=smooth(two?Math.min(1,t/.45):1);
+    compare(past.length,angles.length*cut.turns);
+    for(const [i,p] of past.entries()){
+      const a=angles[i%2]+(i>=2?360:0);
+      compare(val(p,"data-solution"),a);
+      const u=p.querySelector("[data-from]"),v=p.querySelector("[data-to]");
+      const position=i<2?a:a-360*(1-move);
+      const dx=40+282*position/end;
+      const drift=i<2?0:24*Math.sin(Math.PI*move);
+      compare(val(u,"cx"),dx);
+      compare(val(u,"cy"),62+drift);
+      compare(val(v,"cx"),dx);
+      compare(val(v,"cy"),62+drift+114*drop);
+      if(t===1){
+        const angle=(val(v,"cx")-40)/282*(end/cut.scale);
+        compare(angle*cut.scale,a);
+        for(const label of p.querySelectorAll("g[opacity]"))compare(val(label,"opacity"),1);
+      }
+    }
+  }
   function missingValue(t){
     const a=task.excluded,b=task.form==="reciprocal"?-a:a;
     const holes=all("circle[data-exclusion]");
@@ -1188,6 +1249,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="fixed")fixed(t);
       else if(kind==="wave")waveAt(t);
       else if(kind==="poles")polesAt(t);
+      else if(kind==="solutions")solutionAt(t);
       else if(kind==="hole")missingValue(t);
       else if(kind==="sign")signChoice(t);
       else if(kind==="trig-cancel"||kind==="cancel")cancel(t);

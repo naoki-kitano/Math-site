@@ -295,69 +295,51 @@
         "角が $2\\theta$ のときは $u=2\\theta$ と置き、範囲も二倍にします。$0\\le\\theta<2\\pi$ なら $0\\le u<4\\pi$ なので二周分を調べます。",
         "範囲指定がなくすべての実数の解を求めるときは周期を使います。例えば $\\sin\\theta=0$ は $\\theta=k\\pi$（$k$ は整数）です。"
       ],
-      "rule": "三角関数だけの形にする → 単位円またはグラフで範囲内の全交点を読む → 元の角へ戻し端点と定義域を確認する。因数で割ると解が消えるので、積がゼロなら各因数をゼロとします。",
+      "rule": "まず単位円で条件に合う点を選びます。中の角が元の角の何倍かを確かめ、指定範囲の解をすべて拾います。積が $0$ なら各因数が $0$ になる場合に分けます。",
       "examples": [
         {
-          "title": "同じ高さの二点を探す",
-          "prompt": "$0\\le\\theta<2\\pi$ で $2\\sin\\theta=\\sqrt3$ を解きなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "まず正弦だけを残し、縦が正の二つの象限を見ます。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$\\sin \\theta=\\frac{\\sqrt{3}}{2}$。基準角は $\\frac{\\pi}{3}$、第二象限は $\\pi-\\frac{\\pi}{3}=\\frac{2\\pi}{3}$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\theta=\\frac{\\pi}{3},\\frac{2\\pi}{3}$。 どちらも範囲内で、横線と円の交点はこの二つです。"
-            }
-          ]
+          "title": "同じ高さの二点",
+          "solutions": {
+            "fn": "sin",
+            "at": 60,
+            "form": "twice"
+          }
         },
         {
-          "title": "中の角の範囲も変える",
-          "prompt": "$0\\le\\theta<2\\pi$ で $\\sin(2\\theta)=0$ を解きなさい。",
-          "steps": [
-            {
-              "title": "注目するものを決める",
-              "text": "$u=2\\theta$ と置くと二周分になります。"
-            },
-            {
-              "title": "途中式を書く",
-              "text": "$0\\le u<4\\pi$、$\\sin u=0$ より $u=0,\\pi,2\\pi,3\\pi$。各値を二で割ります。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$\\theta=0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2}$。 $u=4\\pi$ と $\\theta=2\\pi$ は含みません。"
-            }
-          ]
+          "title": "二周分の解",
+          "solutions": {
+            "fn": "sin",
+            "at": 45,
+            "form": "scaled",
+            "scale": 2,
+            "turns": 2
+          }
         }
       ],
       "supplements": [
         {
           "id": "basic-equation",
-          "title": "値から象限を絞る",
-          "text": "$0\\le\\theta<2\\pi$ で $\\cos\\theta=-\\cos\\alpha$、$0<\\alpha<\\frac\\pi2$ とします。単位円の横の座標は負なので、基準角 $\\alpha$ だけ $\\pi$ から戻る角と進む角を選びます。",
-          "tex": "\\theta=\\pi-\\alpha,\\quad\\pi+\\alpha",
-          "check": "$0\\le\\theta<2\\pi$ で $\\sin\\theta=-1$ の解は？",
-          "answer": "単位円の一番下の点 $(0,-1)$ に対応する角は $\\theta=\\frac{3\\pi}{2}$ です。"
+          "title": "値を直線に読み替える",
+          "text": "単位円上の点を $(x,y)$ とすると、正弦は縦、余弦は横、正接は原点からの傾きです。指定された直線との交点をすべて拾います。",
+          "tex": "\\sin u=y,\\quad\\cos u=x,\\quad\\tan u=\\dfrac{y}{x}\\quad(x\\ne0)",
+          "check": "$0\\le u<2\\pi$ で $\\sin u=-1$ の解は？",
+          "answer": "単位円と直線 $y=-1$ は真下の一点で接するので、$u=\\dfrac{3\\pi}2$ です。"
         },
         {
           "id": "transformed-equation",
-          "title": "中の角の範囲と全解",
-          "text": "$0\\le\\theta<2\\pi$ で $\\cos2\\theta=-1$ を考えます。$u=2\\theta$ とおくと $0\\le u<4\\pi$。一周目は $u=\\pi$、二周目は $u=3\\pi$ です。$2$ で割って元の角に戻します。",
-          "tex": "\\theta=\\frac u2=\\frac{\\pi}{2},\\frac{3\\pi}{2}",
-          "check": "$0\\le\\theta<\\pi$ で $\\sin2\\theta=1$ を解きなさい。",
-          "answer": "$u=2\\theta$ とおくと $0\\le u<2\\pi$。$\\sin u=1$ より $u=\\frac\\pi2$ だけなので、$\\theta=\\frac\\pi4$ です。"
+          "title": "一周ごとに同じ点に戻る",
+          "text": "$u=2\\theta$ とおくときは、範囲の両端も $2$ 倍します。二周分なら、一周目で見つけた角に $2\\pi$ を足した角も調べます。",
+          "tex": "0\\le\\theta<2\\pi\\quad\\Rightarrow\\quad 0\\le u<4\\pi",
+          "check": "$0\\le\\theta<2\\pi$ で $\\sin(2\\theta)=1$ の解は？",
+          "answer": "$u=2\\theta$ は単位円の真上に来るので $u=\\dfrac{\\pi}2,\\dfrac{5\\pi}2$。各角を $2$ で割ると $\\theta=\\dfrac{\\pi}4,\\dfrac{5\\pi}4$ です。"
         },
         {
           "id": "angle-range",
-          "title": "中の角と範囲を一緒に変える",
-          "text": "$u=2\\theta$ なら、範囲の各辺に正の数 $2$ を掛けます。$0\\le\\theta<\\pi$ は $0\\le2\\theta<2\\pi$ なので、$0\\le u<2\\pi$ です。",
-          "tex": "\\theta=\\frac u2",
-          "check": "$0\\le\\theta<2\\pi$、$u=2\\theta$ のとき $u$ の範囲は？",
-          "answer": "$0\\le u<4\\pi$。両端も同じ正の数 $2$ 倍にします。"
+          "title": "範囲の端を変換する",
+          "text": "角を正の数倍すると、範囲の両端も同じ倍率で変わります。もとの端を含むかどうかは変わりません。",
+          "tex": "u=2\\theta\\quad\\Rightarrow\\quad\\theta=\\dfrac{u}{2}",
+          "check": "$0<\\theta\\le\\pi$、$u=3\\theta$ のとき、$u$ の範囲は？",
+          "answer": "両端を $3$ 倍して $0<u\\le 3\\pi$ です。"
         },
         {
           "id": "zero-product",
@@ -760,11 +742,11 @@
         },
         {
           "id": "check-basic-equation",
-          "title": "値から象限を絞る",
-          "text": "$0\\le\\theta<2\\pi$ で $\\cos\\theta=-\\cos\\alpha$、$0<\\alpha<\\frac\\pi2$ とします。単位円の横の座標は負なので、基準角 $\\alpha$ だけ $\\pi$ から戻る角と進む角を選びます。",
-          "tex": "\\theta=\\pi-\\alpha,\\quad\\pi+\\alpha",
-          "check": "$0\\le\\theta<2\\pi$ で $\\sin\\theta=-1$ の解は？",
-          "answer": "単位円の一番下の点 $(0,-1)$ に対応する角は $\\theta=\\frac{3\\pi}{2}$ です。"
+          "title": "値を直線に読み替える",
+          "text": "単位円上の点を $(x,y)$ とすると、正弦は縦、余弦は横、正接は原点からの傾きです。指定された直線との交点をすべて拾います。",
+          "tex": "\\sin u=y,\\quad\\cos u=x,\\quad\\tan u=\\dfrac{y}{x}\\quad(x\\ne0)",
+          "check": "$0\\le u<2\\pi$ で $\\sin u=-1$ の解は？",
+          "answer": "単位円と直線 $y=-1$ は真下の一点で接するので、$u=\\dfrac{3\\pi}2$ です。"
         },
         {
           "id": "check-half-angle",
@@ -824,11 +806,11 @@
         },
         {
           "id": "check-transformed-equation",
-          "title": "中の角の範囲と全解",
-          "text": "$0\\le\\theta<2\\pi$ で $\\cos2\\theta=-1$ を考えます。$u=2\\theta$ とおくと $0\\le u<4\\pi$。一周目は $u=\\pi$、二周目は $u=3\\pi$ です。$2$ で割って元の角に戻します。",
-          "tex": "\\theta=\\frac u2=\\frac{\\pi}{2},\\frac{3\\pi}{2}",
-          "check": "$0\\le\\theta<\\pi$ で $\\sin2\\theta=1$ を解きなさい。",
-          "answer": "$u=2\\theta$ とおくと $0\\le u<2\\pi$。$\\sin u=1$ より $u=\\frac\\pi2$ だけなので、$\\theta=\\frac\\pi4$ です。"
+          "title": "一周ごとに同じ点に戻る",
+          "text": "$u=2\\theta$ とおくときは、範囲の両端も $2$ 倍します。二周分なら、一周目で見つけた角に $2\\pi$ を足した角も調べます。",
+          "tex": "0\\le\\theta<2\\pi\\quad\\Rightarrow\\quad 0\\le u<4\\pi",
+          "check": "$0\\le\\theta<2\\pi$ で $\\sin(2\\theta)=1$ の解は？",
+          "answer": "$u=2\\theta$ は単位円の真上に来るので $u=\\dfrac{\\pi}2,\\dfrac{5\\pi}2$。各角を $2$ で割ると $\\theta=\\dfrac{\\pi}4,\\dfrac{5\\pi}4$ です。"
         },
         {
           "id": "check-sine-cosine-region",
@@ -1797,339 +1779,160 @@
     },
     {
       "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin\\theta=0$ を解きなさい。",
-      "answer": "$\\theta=0,\\pi$。",
-      "hints": [
-        "縦座標がゼロの点を探します。",
-        "右端と左端に対応する角は $0,\\pi$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "縦座標がゼロの点を探します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "右端と左端に対応する角は $0,\\pi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=0,\\pi$。 $2\\pi$ は範囲外です。"
-        }
-      ],
       "id": "trig-equations-ready-sine-zero-v1",
       "lesson": "trig-equations",
       "stage": "ready",
-      "kind": "paper",
-      "repair": "basic-equation"
+      "repair": "basic-equation",
+      "solutions": {
+        "fn": "sin",
+        "at": 0,
+        "form": "direct"
+      }
     },
     {
       "family": "angle-range",
-      "prompt": "$0\\le\\theta<\\pi$、$u=2\\theta$ のとき、$u$ の範囲を求めなさい。",
-      "answer": "$0\\le u<2\\pi$。",
-      "hints": [
-        "正の数二をすべての辺に掛けます。",
-        "$0\\le2\\theta<2\\pi$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正の数二をすべての辺に掛けます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$0\\le2\\theta<2\\pi$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$0\\le u<2\\pi$。"
-        }
-      ],
       "id": "trig-equations-ready-double-range-v1",
       "lesson": "trig-equations",
       "stage": "ready",
       "kind": "paper",
-      "repair": "angle-range"
-    },
-    {
-      "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $2\\cos\\theta=1$ を解きなさい。横が正の二点を探しましょう。",
-      "answer": "$\\theta=\\frac{\\pi}{3},\\frac{5\\pi}{3}$。",
+      "repair": "angle-range",
+      "prompt": "$0\\le\\theta<\\pi$、$u=2\\theta$ のとき、$u$ の範囲を求めなさい。",
       "hints": [
-        "$\\cos \\theta=\\frac{1}{2}$、基準角は $\\frac{\\pi}{3}$。",
-        "第一象限は $\\frac{\\pi}{3}$、第四象限は $2\\pi-\\frac{\\pi}{3}=\\frac{5\\pi}{3}$。"
+        "角が $2$ 倍になると、範囲の両端はどうなりますか。"
       ],
       "steps": [
         {
-          "title": "注目するものを決める",
-          "text": "$\\cos \\theta=\\frac{1}{2}$、基準角は $\\frac{\\pi}{3}$。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "第一象限は $\\frac{\\pi}{3}$、第四象限は $2\\pi-\\frac{\\pi}{3}=\\frac{5\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{3},\\frac{5\\pi}{3}$。"
+          "title": "両端を同じ倍率で変える",
+          "text": "正の数 $2$ を各辺に掛けても不等号の向きは変わりません。左端は含み、右端は含みません。",
+          "tex": "0\\le u<2\\pi"
         }
       ],
+      "answer": "$0\\le u<2\\pi$。",
+      "answerInSteps": true
+    },
+    {
+      "family": "basic-equation",
       "id": "trig-equations-guided-cosine-v1",
       "lesson": "trig-equations",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "basic-equation"
+      "repair": "basic-equation",
+      "solutions": {
+        "fn": "cos",
+        "at": 60,
+        "form": "twice"
+      }
     },
     {
       "family": "transformed-equation",
-      "prompt": "$0\\le\\theta<\\pi$ で $\\cos(2\\theta)=0$ を解きなさい。$u=2\\theta$ と置きましょう。",
-      "answer": "$\\theta=\\frac{\\pi}{4},\\frac{3\\pi}{4}$。",
-      "hints": [
-        "$0\\le u<2\\pi$ で余弦がゼロになる角を求めます。",
-        "$u=\\frac{\\pi}{2},\\frac{3\\pi}{2}$、二で割ります。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$0\\le u<2\\pi$ で余弦がゼロになる角を求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$u=\\frac{\\pi}{2},\\frac{3\\pi}{2}$、二で割ります。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{4},\\frac{3\\pi}{4}$。"
-        }
-      ],
       "id": "trig-equations-guided-double-v1",
       "lesson": "trig-equations",
       "stage": "guided",
-      "kind": "paper",
-      "repair": "transformed-equation"
+      "repair": "transformed-equation",
+      "solutions": {
+        "fn": "cos",
+        "at": 90,
+        "form": "scaled",
+        "scale": 2,
+        "turns": 1
+      }
     },
     {
       "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin \\theta=-\\frac{1}{2}$ を解きなさい。",
-      "answer": "$\\theta=\\frac{7\\pi}{6},\\frac{11\\pi}{6}$。",
-      "hints": [
-        "第三・第四象限、基準角は $\\frac{\\pi}{6}$。",
-        "$\\pi+\\frac{\\pi}{6}=\\frac{7\\pi}{6}$、$2\\pi-\\frac{\\pi}{6}=\\frac{11\\pi}{6}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第三・第四象限、基準角は $\\frac{\\pi}{6}$。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\pi+\\frac{\\pi}{6}=\\frac{7\\pi}{6}$、$2\\pi-\\frac{\\pi}{6}=\\frac{11\\pi}{6}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{7\\pi}{6},\\frac{11\\pi}{6}$。"
-        }
-      ],
       "id": "trig-equations-practice-sine-negative-v1",
       "lesson": "trig-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "basic-equation"
+      "repair": "basic-equation",
+      "solutions": {
+        "fn": "sin",
+        "at": 210,
+        "form": "direct"
+      }
     },
     {
       "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\cos \\theta=-\\frac{\\sqrt{2}}{2}$ を解きなさい。",
-      "answer": "$\\theta=\\frac{3\\pi}{4},\\frac{5\\pi}{4}$。",
-      "hints": [
-        "横が負で、基準角は $\\frac{\\pi}{4}$ です。",
-        "$\\pi-\\frac{\\pi}{4}=\\frac{3\\pi}{4}$、$\\pi+\\frac{\\pi}{4}=\\frac{5\\pi}{4}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "横が負で、基準角は $\\frac{\\pi}{4}$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\pi-\\frac{\\pi}{4}=\\frac{3\\pi}{4}$、$\\pi+\\frac{\\pi}{4}=\\frac{5\\pi}{4}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{3\\pi}{4},\\frac{5\\pi}{4}$。"
-        }
-      ],
       "id": "trig-equations-practice-cosine-negative-v1",
       "lesson": "trig-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "basic-equation"
+      "repair": "basic-equation",
+      "solutions": {
+        "fn": "cos",
+        "at": 135,
+        "form": "direct"
+      }
     },
     {
       "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\tan\\theta=1$ を解きなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{4},\\frac{5\\pi}{4}$。",
-      "hints": [
-        "第一・第三象限で縦と横が等しくなります。",
-        "基準角 $\\frac{\\pi}{4}$ に周期 $\\pi$ を加えます。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第一・第三象限で縦と横が等しくなります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "基準角 $\\frac{\\pi}{4}$ に周期 $\\pi$ を加えます。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{4},\\frac{5\\pi}{4}$。 いずれも余弦はゼロではありません。"
-        }
-      ],
       "id": "trig-equations-practice-tangent-v1",
       "lesson": "trig-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "basic-equation"
+      "repair": "basic-equation",
+      "solutions": {
+        "fn": "tan",
+        "at": 45,
+        "form": "direct"
+      }
     },
     {
       "family": "basic-equation",
-      "prompt": "すべての実数 $\\theta$ について $\\cos\\theta=0$ を解きなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{2}+k\\pi$（$k\\in\\mathbb Z$）。",
-      "hints": [
-        "縦軸の向きは半周ごとに現れます。",
-        "$\\frac{\\pi}{2}$ に $\\pi$ の整数倍を足します。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "縦軸の向きは半周ごとに現れます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\frac{\\pi}{2}$ に $\\pi$ の整数倍を足します。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{2}+k\\pi$（$k\\in\\mathbb Z$）。"
-        }
-      ],
       "id": "trig-equations-practice-general-v1",
       "lesson": "trig-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "basic-equation"
+      "repair": "basic-equation",
+      "solutions": {
+        "fn": "cos",
+        "at": 90,
+        "form": "general"
+      }
     },
     {
       "family": "transformed-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\cos (2\\theta)=\\frac{1}{2}$ を解きなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{6},\\frac{5\\pi}{6},\\frac{7\\pi}{6},\\frac{11\\pi}{6}$。",
-      "hints": [
-        "$u=2\\theta$ の範囲は $0\\le u<4\\pi$ です。",
-        "$u=\\frac{\\pi}{3},\\frac{5\\pi}{3},\\frac{7\\pi}{3},\\frac{11\\pi}{3}$。二で割ります。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$u=2\\theta$ の範囲は $0\\le u<4\\pi$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$u=\\frac{\\pi}{3},\\frac{5\\pi}{3},\\frac{7\\pi}{3},\\frac{11\\pi}{3}$。二で割ります。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{6},\\frac{5\\pi}{6},\\frac{7\\pi}{6},\\frac{11\\pi}{6}$。"
-        }
-      ],
       "id": "trig-equations-practice-double-v1",
       "lesson": "trig-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "transformed-equation"
+      "repair": "transformed-equation",
+      "solutions": {
+        "fn": "cos",
+        "at": 60,
+        "form": "scaled",
+        "scale": 2,
+        "turns": 2
+      }
     },
     {
       "family": "zero-product",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin\\theta(2\\cos\\theta-1)=0$ を解きなさい。",
-      "answer": "$\\theta=0,\\frac{\\pi}{3},\\pi,\\frac{5\\pi}{3}$。",
-      "hints": [
-        "正弦で割らず、二つの因数をそれぞれゼロにします。",
-        "$\\sin\\theta=0$ から $0,\\pi$。$\\cos \\theta=\\frac{1}{2}$ から $\\frac{\\pi}{3},\\frac{5\\pi}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正弦で割らず、二つの因数をそれぞれゼロにします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin\\theta=0$ から $0,\\pi$。$\\cos \\theta=\\frac{1}{2}$ から $\\frac{\\pi}{3},\\frac{5\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=0,\\frac{\\pi}{3},\\pi,\\frac{5\\pi}{3}$。"
-        }
-      ],
       "id": "trig-equations-practice-product-v1",
       "lesson": "trig-equations",
       "stage": "practice",
-      "kind": "paper",
-      "repair": "zero-product"
+      "repair": "zero-product",
+      "solutions": {
+        "fn": "cos",
+        "at": 60,
+        "form": "product"
+      }
     },
     {
       "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\tan\\theta=-\\sqrt3$ を解きなさい。",
-      "answer": "$\\theta=\\frac{2\\pi}{3},\\frac{5\\pi}{3}$。",
-      "hints": [
-        "第二・第四象限で基準角は $\\frac{\\pi}{3}$ です。",
-        "$\\pi-\\frac{\\pi}{3}=\\frac{2\\pi}{3}$、$2\\pi-\\frac{\\pi}{3}=\\frac{5\\pi}{3}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "第二・第四象限で基準角は $\\frac{\\pi}{3}$ です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\pi-\\frac{\\pi}{3}=\\frac{2\\pi}{3}$、$2\\pi-\\frac{\\pi}{3}=\\frac{5\\pi}{3}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{2\\pi}{3},\\frac{5\\pi}{3}$。 余弦がゼロになる角は解ではありません。"
-        }
-      ],
       "id": "trig-equations-review-basic-v1",
       "lesson": "trig-equations",
       "stage": "review",
-      "kind": "paper",
-      "repair": "basic-equation"
+      "repair": "basic-equation",
+      "solutions": {
+        "fn": "tan",
+        "at": 120,
+        "form": "direct"
+      }
     },
     {
       "family": "zero-product",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\cos\\theta(2\\sin\\theta+1)=0$ を解きなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{2},\\frac{7\\pi}{6},\\frac{3\\pi}{2},\\frac{11\\pi}{6}$。",
-      "hints": [
-        "各因数をゼロにして解を合わせます。",
-        "$\\cos\\theta=0$ から $\\frac{\\pi}{2},\\frac{3\\pi}{2}$、$\\sin \\theta=-\\frac{1}{2}$ から $\\frac{7\\pi}{6},\\frac{11\\pi}{6}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "各因数をゼロにして解を合わせます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos\\theta=0$ から $\\frac{\\pi}{2},\\frac{3\\pi}{2}$、$\\sin \\theta=-\\frac{1}{2}$ から $\\frac{7\\pi}{6},\\frac{11\\pi}{6}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{2},\\frac{7\\pi}{6},\\frac{3\\pi}{2},\\frac{11\\pi}{6}$。"
-        }
-      ],
       "id": "trig-equations-review-product-v1",
       "lesson": "trig-equations",
       "stage": "review",
-      "kind": "paper",
-      "repair": "zero-product"
+      "repair": "zero-product",
+      "solutions": {
+        "fn": "sin",
+        "at": 210,
+        "form": "product"
+      }
     },
     {
       "family": "sine-cosine-region",
@@ -3544,31 +3347,15 @@
     },
     {
       "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $2\\sin\\theta=1$ を解きなさい。まず正弦だけを残し、上半円の二点を探しましょう。",
-      "answer": "$\\theta=\\frac{\\pi}{6},\\frac{5\\pi}{6}$。",
-      "hints": [
-        "$\\sin \\theta=\\frac{1}{2}$ に直します。",
-        "基準角は $\\frac{\\pi}{6}$、第二象限は $\\pi-\\frac{\\pi}{6}=\\frac{5\\pi}{6}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$\\sin \\theta=\\frac{1}{2}$ に直します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "基準角は $\\frac{\\pi}{6}$、第二象限は $\\pi-\\frac{\\pi}{6}=\\frac{5\\pi}{6}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{6},\\frac{5\\pi}{6}$。"
-        }
-      ],
       "stage": "guided",
       "id": "trig-synthesis-check-check-guided-boundary-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-basic-equation"
+      "repair": "check-basic-equation",
+      "solutions": {
+        "fn": "sin",
+        "at": 30,
+        "form": "twice"
+      }
     },
     {
       "family": "half-angle",
@@ -3866,115 +3653,55 @@
     },
     {
       "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $2\\cos\\theta+1=0$ を解きなさい。",
-      "answer": "$\\theta=\\frac{2\\pi}{3},\\frac{4\\pi}{3}$。",
-      "hints": [
-        "余弦だけの形にして横が負の二点を探します。",
-        "$\\cos \\theta=-\\frac{1}{2}$。基準角は $\\frac{\\pi}{3}$ です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "余弦だけの形にして横が負の二点を探します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\cos \\theta=-\\frac{1}{2}$。基準角は $\\frac{\\pi}{3}$ です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{2\\pi}{3},\\frac{4\\pi}{3}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-equation-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-basic-equation"
+      "repair": "check-basic-equation",
+      "solutions": {
+        "fn": "cos",
+        "at": 120,
+        "form": "rearrange"
+      }
     },
     {
       "family": "basic-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $2\\sin\\theta+\\sqrt3=0$ を解きなさい。",
-      "answer": "$\\theta=\\frac{4\\pi}{3},\\frac{5\\pi}{3}$。",
-      "hints": [
-        "正弦だけを残し、下半円の二点を探します。",
-        "$\\sin \\theta=-\\frac{\\sqrt{3}}{2}$。基準角は $\\frac{\\pi}{3}$ です。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "正弦だけを残し、下半円の二点を探します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\sin \\theta=-\\frac{\\sqrt{3}}{2}$。基準角は $\\frac{\\pi}{3}$ です。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{4\\pi}{3},\\frac{5\\pi}{3}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-equation-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-basic-equation"
+      "repair": "check-basic-equation",
+      "solutions": {
+        "fn": "sin",
+        "at": 240,
+        "form": "rearrange"
+      }
     },
     {
       "family": "transformed-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin (2\\theta)=\\frac{1}{2}$ を解きなさい。",
-      "answer": "$\\theta=\\frac{\\pi}{12},\\frac{5\\pi}{12},\\frac{13\\pi}{12},\\frac{17\\pi}{12}$。",
-      "hints": [
-        "中の角 $u=2\\theta$ は二周分です。",
-        "$0\\le u<4\\pi$、$u=\\frac{\\pi}{6},\\frac{5\\pi}{6},\\frac{13\\pi}{6},\\frac{17\\pi}{6}$。二で割ります。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "中の角 $u=2\\theta$ は二周分です。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$0\\le u<4\\pi$、$u=\\frac{\\pi}{6},\\frac{5\\pi}{6},\\frac{13\\pi}{6},\\frac{17\\pi}{6}$。二で割ります。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{\\pi}{12},\\frac{5\\pi}{12},\\frac{13\\pi}{12},\\frac{17\\pi}{12}$。"
-        }
-      ],
       "stage": "practice",
       "id": "trig-synthesis-check-check-double-equation-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-transformed-equation"
+      "repair": "check-transformed-equation",
+      "solutions": {
+        "fn": "sin",
+        "at": 30,
+        "form": "scaled",
+        "scale": 2,
+        "turns": 2
+      }
     },
     {
       "family": "transformed-equation",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\sin (2\\theta)=-\\frac{1}{2}$ を解きなさい。",
-      "answer": "$\\theta=\\frac{7\\pi}{12},\\frac{11\\pi}{12},\\frac{19\\pi}{12},\\frac{23\\pi}{12}$。",
-      "hints": [
-        "$u=2\\theta$ と置くと、範囲は $0\\le u<4\\pi$。この二周分で $\\sin u=-\\frac12$ になる角を探します。",
-        "$0\\le u<4\\pi$、$u=\\frac{7\\pi}{6},\\frac{11\\pi}{6},\\frac{19\\pi}{6},\\frac{23\\pi}{6}$。$\\theta=\\frac{u}{2}$。"
-      ],
-      "steps": [
-        {
-          "title": "注目するものを決める",
-          "text": "$u=2\\theta$ と置くと、範囲は $0\\le u<4\\pi$。この二周分で $\\sin u=-\\frac12$ になる角を探します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$0\\le u<4\\pi$、$u=\\frac{7\\pi}{6},\\frac{11\\pi}{6},\\frac{19\\pi}{6},\\frac{23\\pi}{6}$。$\\theta=\\frac{u}{2}$。"
-        },
-        {
-          "title": "答えと条件を確かめる",
-          "text": "$\\theta=\\frac{7\\pi}{12},\\frac{11\\pi}{12},\\frac{19\\pi}{12},\\frac{23\\pi}{12}$。"
-        }
-      ],
       "stage": "review",
       "id": "trig-synthesis-check-check-review-double-equation-v1",
       "lesson": "chapter-four-check",
-      "kind": "paper",
-      "repair": "check-transformed-equation"
+      "repair": "check-transformed-equation",
+      "solutions": {
+        "fn": "sin",
+        "at": 210,
+        "form": "scaled",
+        "scale": 2,
+        "turns": 2
+      }
     },
     {
       "family": "sine-cosine-region",
@@ -4322,23 +4049,13 @@
       "stage": "review",
       "family": "transformed-equation",
       "repair": "transformed-equation",
-      "kind": "paper",
-      "prompt": "$0\\le\\theta<2\\pi$ で $\\cos2\\theta=-\\frac12$ を解きなさい。",
-      "answer": "$\\theta=\\frac\\pi3,\\frac{2\\pi}3,\\frac{4\\pi}3,\\frac{5\\pi}3$。",
-      "hints": [
-        "$u=2\\theta$ の範囲は $0\\le u<4\\pi$ です。",
-        "$u=\\frac{2\\pi}3,\\frac{4\\pi}3,\\frac{8\\pi}3,\\frac{10\\pi}3$ を、それぞれ $2$ で割ります。"
-      ],
-      "steps": [
-        {
-          "title": "二周分の全解",
-          "text": "$u=2\\theta$ と置くと、範囲は $0\\le u<4\\pi$。この範囲で $\\cos u=-\\frac12$ の解は $u=\\frac{2\\pi}3,\\frac{4\\pi}3,\\frac{8\\pi}3,\\frac{10\\pi}3$ です。"
-        },
-        {
-          "title": "元の角へ戻す",
-          "text": "$\\theta=\\frac u2$ より $\\theta=\\frac\\pi3,\\frac{2\\pi}3,\\frac{4\\pi}3,\\frac{5\\pi}3$。どれも元の指定範囲内です。"
-        }
-      ]
+      "solutions": {
+        "fn": "cos",
+        "at": 120,
+        "form": "scaled",
+        "scale": 2,
+        "turns": 2
+      }
     },
     {
       "id": "trig-equations-practice-angle-range-v2",
@@ -4348,17 +4065,18 @@
       "repair": "angle-range",
       "kind": "paper",
       "prompt": "$0\\le\\theta<\\frac\\pi2$、$u=2\\theta$ のとき、$u$ の範囲を求めなさい。",
-      "answer": "$0\\le u<\\pi$。",
       "hints": [
-        "$u=2\\theta$ に合わせ、不等式の各辺に同じ正の数 $2$ を掛けます。",
-        "各辺に正の数 $2$ を掛けると $0\\le2\\theta<\\pi$。$u=2\\theta$ なので $0\\le u<\\pi$ です。"
+        "角が $2$ 倍になると、範囲の両端はどうなりますか。"
       ],
       "steps": [
         {
-          "title": "範囲の各辺に同じ操作をする",
-          "text": "各辺に正の数 $2$ を掛けると $0\\le2\\theta<\\pi$。$u=2\\theta$ なので $0\\le u<\\pi$ です。"
+          "title": "両端を同じ倍率で変える",
+          "text": "正の数 $2$ を各辺に掛けても不等号の向きは変わりません。左端は含み、右端は含みません。",
+          "tex": "0\\le u<\\pi"
         }
-      ]
+      ],
+      "answer": "$0\\le u<\\pi$。",
+      "answerInSteps": true
     },
     {
       "id": "trig-equations-review-angle-range-v2",
@@ -4368,17 +4086,18 @@
       "repair": "angle-range",
       "kind": "paper",
       "prompt": "$-\\frac\\pi2\\le\\theta<\\frac\\pi2$、$u=2\\theta$ のとき、$u$ の範囲を求めなさい。",
-      "answer": "$-\\pi\\le u<\\pi$。",
       "hints": [
-        "$u=2\\theta$ に合わせ、不等式の各辺に同じ正の数 $2$ を掛けます。",
-        "各辺に正の数 $2$ を掛けると $-\\pi\\le2\\theta<\\pi$。$u=2\\theta$ なので $-\\pi\\le u<\\pi$ です。"
+        "角が $2$ 倍になると、範囲の両端はどうなりますか。"
       ],
       "steps": [
         {
-          "title": "範囲の各辺に同じ操作をする",
-          "text": "各辺に正の数 $2$ を掛けると $-\\pi\\le2\\theta<\\pi$。$u=2\\theta$ なので $-\\pi\\le u<\\pi$ です。"
+          "title": "両端を同じ倍率で変える",
+          "text": "正の数 $2$ を各辺に掛けても不等号の向きは変わりません。左端は含み、右端は含みません。",
+          "tex": "-\\pi\\le u<\\pi"
         }
-      ]
+      ],
+      "answer": "$-\\pi\\le u<\\pi$。",
+      "answerInSteps": true
     }
   ],
   "diagramNeeds": [

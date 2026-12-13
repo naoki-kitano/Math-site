@@ -20,26 +20,25 @@ function areaFor(q){return q.steps.find(s=>s.drawing?.kind==="probability")?.dra
 const linked=q=>q.steps.find(s=>s.drawing&&!["box","probability"].includes(s.drawing.kind))?.drawing;
 const examples=env.MATHCANVAS_PICTURE_SOURCE==="examples";
 const {distinctSteps}=await loadContent("../lib/step-heading");
-function exampleCases(lesson){
-  return lesson.examples.flatMap((e,i)=>{
-    const steps=distinctSteps(e.steps),id=lesson.slug+"-"+(i+1);
-    const count=steps.filter(s=>s.drawing).length;
-    return steps.flatMap((s,j)=>{
-      if(!s.drawing)return [];
-      // Keep the original step number. Selecting only the first drawing would
-      // silently leave the second construction of a comparison untested.
-      const item={lesson:lesson.slug,anchor:i?"example-"+(i+1):"examples",
-        steps:steps.map((v,k)=>k===j?v:{...v,drawing:undefined}),comparison:count>1};
-      if(!linked(item)&&!areaFor(item))return [];
-      return [[count>1?id+"-step-"+(j+1):id,item]];
-    });
+function eachDrawing(id,{steps:source,...meta}){
+  const steps=distinctSteps(source);
+  const count=steps.filter(s=>s.drawing).length;
+  return steps.flatMap((s,j)=>{
+    if(!s.drawing)return [];
+    // Keep the original index even if the same exercise has two animations.
+    const item={...meta,steps:steps.map((v,k)=>k===j?v:{...v,drawing:undefined}),comparison:count>1};
+    if(!linked(item)&&!areaFor(item))return [];
+    return [[count>1?id+"-step-"+(j+1):id,item]];
   });
 }
-const catalogue=examples?Object.fromEntries(lessons.flatMap(exampleCases)):exerciseById;
-const cases=(examples?Object.keys(catalogue):[
- ...Object.keys(slices),...Object.keys(roundTrips),
- ...questionBank.filter(q=>areaFor(q)||linked(q)).map(q=>q.id),
-]).filter(id=>{
+const selected=examples?
+  lessons.flatMap(l=>l.examples.flatMap((e,i)=>eachDrawing(l.slug+"-"+(i+1),
+    {lesson:l.slug,steps:e.steps,anchor:i?"example-"+(i+1):"examples"}))):
+  [...Object.keys(slices),...Object.keys(roundTrips)].map(id=>[id,exerciseById[id]])
+    .concat(questionBank.filter(q=>areaFor(q)||linked(q)).flatMap(q=>eachDrawing(q.id,q)));
+const catalogue=Object.fromEntries(selected);
+assert.equal(Object.keys(catalogue).length,selected.length);
+const cases=Object.keys(catalogue).filter(id=>{
  const q=catalogue[id],picture=linked(q);
  if(group==="waves")return picture?.kind==="wave"||picture?.kind==="poles";
  if(group==="identities")return picture?.kind==="sign"||picture?.kind==="trig-cancel";
@@ -65,7 +64,7 @@ const next=page.locator((examples?task:"#return-question")+" .step-next:visible"
 async function open(id) {
   const slug=catalogue[id].lesson;
   const anchor=examples?catalogue[id].anchor:"return-question";
-  const target=(examples?"":"?exercise="+id)+"#"+anchor;
+  const target=(examples?"":"?exercise="+catalogue[id].id)+"#"+anchor;
   await page.goto(base+"/learn/"+slug+(env.MATHCANVAS_STATIC==="1"?".html":"")+target,{waitUntil:"domcontentloaded"});
   await page.waitForFunction(anchor=>{
     const t=document.getElementById(anchor)?.querySelector(".step-next");
@@ -77,7 +76,8 @@ async function open(id) {
   const steps=catalogue[id].steps;
   const drawingIndex=steps.findIndex(s=>s.drawing);
   const limit=drawingIndex<0?steps.length+1:drawingIndex+1;
-  if(examples&&catalogue[id].comparison){
+  if(catalogue[id].comparison){
+    if(!examples)await next.click();
     for(let i=0;i<drawingIndex;i++)await next.click();
     assert.equal(await page.locator(task+" .example-walkthrough").getAttribute("data-step"),String(drawingIndex),id);
   }else for(let i=0;i<limit&&!(await figure.count());i++)await next.click();
