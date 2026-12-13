@@ -1,3 +1,4 @@
+import {mathCOpening} from "./mathc-opening";
 import {workedText} from "./worked-text";
 import {varyPractice} from "./review-family-refinement";
 import {topic,chapterCheck,skill,type Bank,type Q,type Skill,m,q,f,range} from "./matha-authoring";
@@ -106,8 +107,9 @@ export function finish(chapter:string,slug:string,banks:Bank[],sections:string[]
  const sources=[chapterSource(banks[0],checkSlug,task),...banks.slice(1)];
  const transfer:Record<string,Q & {review:Q}>={[banks[0].lesson.slug+"-"+task.family]:{...task.practice,review:task.review}};
  for(const [family,[practice,review]] of Object.entries(task.otherSections))transfer[family]={...practice,review};
- const check=chapterCheck(chapter,checkSlug,sources,sections,selection,transfer);
+ const check=chapterCheck(chapter,checkSlug,sources,sections,selection,transfer,mathCOpening[slug]);
  check.lesson.subject="数学C";
+ if(slug==="conics")check.lesson.operationAt={example:"horizontal",position:"after"};
  if(task.varied){
   const {lesson,family,items}=task.varied;
   const bank=banks.find(b=>b.lesson.slug===lesson);

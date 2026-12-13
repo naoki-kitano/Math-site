@@ -84,14 +84,14 @@ export const vectorChapter=finish(chapter,"vectors",vectorBanks,sec,{
  example:{
   title:"始点をそろえて向きを比べる",
   why:m`始点 $B$ から終点 $A$ への移動を求め、平行なら実数倍、垂直なら内積で確かめます。`,
-  sample:q(m`$A(3,-1),B(2,3)$ とします。$\overrightarrow{BA}$ を求め、$\vec u=(-2,8),\vec v=(4,1)$ のどちらが $\overrightarrow{BA}$ と平行で、どちらが垂直か示しなさい。`,
+  sample:q(m`$A(2,-2),B(1,2)$ とします。$\overrightarrow{BA}$ を求め、$\vec u=(-2,8),\vec v=(4,1)$ のどちらが $\overrightarrow{BA}$ と平行で、どちらが垂直か示しなさい。`,
    m`$\overrightarrow{BA}=(1,-4)$。$\vec u$ は反対向きに平行、$\vec v$ は垂直です。`,
    m`始点は $B$ です。平行なら両成分に同じ倍率が使え、垂直なら内積が $0$ になります。`,
-   m`$\overrightarrow{BA}=(3-2,-1-3)=(1,-4)$。$\vec u=-2\overrightarrow{BA}$、$\overrightarrow{BA}\cdot\vec v=4-4=0$ です。`),
-  guided:q(m`$A(1,-1),B(2,1)$ とします。$\overrightarrow{BA}$ を求め、$\vec u=(2,-1),\vec v=(2,4)$ のどちらが $\overrightarrow{BA}$ と平行で、どちらが垂直か示しなさい。`,
-   m`$\overrightarrow{BA}=(-1,-2)$。$\vec u$ は垂直、$\vec v$ は反対向きに平行です。`,
+   m`$\overrightarrow{BA}=(2-1,-2-2)=(1,-4)$。$\vec u=-2\overrightarrow{BA}$、$\overrightarrow{BA}\cdot\vec v=4-4=0$ です。`),
+  guided:q(m`$A(-1,2),B(2,4)$ とします。$\overrightarrow{BA}$ を求め、$\vec u=(2,-3),\vec v=(6,4)$ のどちらが $\overrightarrow{BA}$ と平行で、どちらが垂直か示しなさい。`,
+   m`$\overrightarrow{BA}=(-3,-2)$。$\vec u$ は垂直、$\vec v$ は反対向きに平行です。`,
    m`$A$ の座標から $B$ の座標を引きます。両成分に同じ倍率が使えるのはどちらでしょう。`,
-   m`$\overrightarrow{BA}=(1-2,-1-1)=(-1,-2)$。$\vec v=-2\overrightarrow{BA}$、$\overrightarrow{BA}\cdot\vec u=-2+2=0$ です。`)
+   m`$\overrightarrow{BA}=(-1-2,2-4)=(-3,-2)$。$\vec v=-2\overrightarrow{BA}$、$\overrightarrow{BA}\cdot\vec u=-6+6=0$ です。`)
  },
  otherSections:{
   "mc-vector-dot-components":[

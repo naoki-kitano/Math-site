@@ -128,6 +128,47 @@ function countKeys(text,keys){
 // A perpendicular to x=k or y=k can reduce a two-dimensional question
 // to exactly the calculation shown by a number-line reminder. Match the
 // two coordinates in either order. Equal lengths on their own do not count.
+// Vector components retain signs and order. Lengths do not, and a 3-D
+// distance may also be found in two steps via a plane projection. Match
+// only the actual legs of a right triangle, never the bare final number.
+function coordinateKeys(text,keys){
+ if(!/距離|斜辺|\\overrightarrow|\|z\||絶対値/.test(text))return;
+ function legs(values,formula){
+   const lengths=values.map(Math.abs).filter(Boolean).sort((a,b)=>a-b);
+   if(lengths.length<2)return;
+   keys.set("legs:"+lengths.join(","),formula);
+   if(lengths.length===3){
+     const [x,y,z]=values;
+     // The three-dimensional chapters project onto the xy plane.
+     const base=Math.sqrt(x*x+y*y);
+     if(Number.isSafeInteger(base))legs([base,z],formula);
+   }
+ }
+ const coord=String.raw`(-?\d{1,3},-?\d{1,3}(?:,-?\d{1,3})?)`;
+ const pair=new RegExp(String.raw`([A-Z])\(${coord}\)\$?[,、と]\$?([A-Z])\(${coord}\)`);
+ for(const row of text.split("\n")){
+   const t=row.replace(/\s|\\[,;]|\\quad/g,"");
+   const match=t.match(pair);
+   if(match){
+     const [formula,a,one,b,two]=match;
+     const u=one.split(",").map(Number),v=two.split(",").map(Number);
+     if(a===b||u.length!==v.length)continue;
+     const d=v.map((value,i)=>value-u[i]);
+     if(t.includes("距離")&&!/直線|平面|平行移動|軸まで/.test(t))legs(d,formula);
+     for(const [,name] of t.matchAll(/\\overrightarrow\{([A-Z]{2})\}/g)){
+       if(name===a+b||name===b+a){
+         const diff=name===a+b?d:d.map(v=>-v);
+         keys.set("arrow:"+diff.join(","),formula+" "+name);
+       }
+     }
+   }
+   const tri=t.match(/直角を[挟は]さ?む二辺が\$([1-9]\d{0,2}),([1-9]\d{0,2})\$/);
+   if(tri&&t.includes("斜辺"))legs(tri.slice(1).map(Number),tri[0]);
+   const z=t.match(/\$z=(-?\d{1,3})([+-]\d{1,3})i\$/);
+   if(z&&/\|z\||絶対値/.test(t))legs(z.slice(1).map(Number),z[0]);
+ }
+}
+
 function axisDistanceKeys(text,keys){
  const t=text.replace(/\s/g,"");
  function pair(x,y,formula){
@@ -246,6 +287,7 @@ export function calculationKeys(text){
  logKeys(text,keys,false);
  countKeys(text,keys);
  axisDistanceKeys(text,keys);
+ coordinateKeys(text,keys);
  circleCutKeys(text,keys);
  tangentKeys(text,keys);
  // Keep the color/count pairs together. A question about the two colors
@@ -311,6 +353,10 @@ export function requestedCalculations(prompt,answer=""){
  for(const [key,formula] of question){
    if(key.startsWith("values:"))continue;
    if(key.startsWith("log:"))continue;
+   if(key.startsWith("arrow:")||key.startsWith("legs:")){
+     if(!verification)out.set(key,formula);
+     continue;
+   }
    if(key.startsWith("integer-line:")){
      if(!verification&&/整数解を(?:すべて|全て)/.test(prompt))out.set(key,formula);
      continue;

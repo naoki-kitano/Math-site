@@ -451,3 +451,41 @@ test('diagrams and opening examples agree on the displacement, foot and intersec
   assert.ok(units.every(e=>practice[practice.indexOf(e)-1]?.family!==e.family));
  }
 });
+
+test("a quarter turn preserves focal distance, the directrix and its perpendicular",async()=>{
+ const {rotatedParabola}=await get("../lib/focus-frame");
+ const chapter=lessons.find(l=>l.slug==="mc-conics-check");
+ assert.deepEqual(chapter.operationAt,{example:"horizontal",position:"after"});
+ for(const [i,tex] of ["y^2=8x","x^2=8y"].entries())assert.ok(chapter.examples[i].prompt.includes(tex));
+ const length=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+ const equal=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+" vs "+b);
+ for(let i=0;i<=180;i++){
+  const {focus,foot,point,start,end,onCurve}=rotatedParabola(i/180);
+  const dx=end[0]-start[0],dy=end[1]-start[1];
+  const distance=([x,y])=>Math.abs(dy*(x-start[0])-dx*(y-start[1]))/length(start,end);
+  equal(distance(foot),0);
+  equal(distance(focus),4);
+  equal(distance(point),4);
+  equal(length(point,foot),4);
+  for(let j=-8;j<=8;j++){
+   const p=onCurve(j/2);
+   equal(distance(p),length(p,focus));
+   if(i===0)equal(p[1]**2,8*p[0]);
+   if(i===180)equal(p[0]**2,8*p[1]);
+  }
+ }
+});
+
+test("chapter vectors carry the signed change to the parallel and perpendicular examples",()=>{
+ const chapter=lessons.find(l=>l.slug==="mc-vectors-check");
+ const pair=e=>[e,exercises.find(q=>q.id===e.guidedIds[0])];
+ const [forward,reverse]=chapter.examples.map(pair);
+ for(let i=0;i<2;i++){
+  const {a,b}=forward[i].steps.at(-1).drawing.task;
+  const delta=b.map((n,j)=>n-a[j]);
+  for(const [name,coords] of [["A",a],["B",b]])assert.ok(forward[i].prompt.includes(name+"("+coords+")"));
+  const result=e=>e.steps.map(s=>s.text).join(" ");
+  assert.ok(result(forward[i]).includes("("+delta+")"));
+  assert.ok(result(reverse[i]).includes("("+delta.map(n=>-n)+")"));
+ }
+});

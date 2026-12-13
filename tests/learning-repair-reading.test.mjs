@@ -632,3 +632,18 @@ test("chapter practice returns to the operation being learned and leaves an inde
     }
   }
 });
+
+test("identify translated arrows, reordered squares and two stages of a distance",async()=>{
+ const {requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
+ const has=(a,b)=>Array.from(requestedCalculations(a).keys()).some(k=>calculationKeys(b).has(k));
+ const arrow=String.raw`$A(-1,2),B(0,4)$ のとき、$\overrightarrow{AB}$ を成分で表しなさい。`;
+ assert.ok(has(arrow,String.raw`$A(1,-1),B(2,1)$ のとき、$\overrightarrow{AB}$ を成分で表しなさい。`));
+ assert.ok(!has(arrow,arrow.replace("{AB}","{BA}")));
+ const first="$P(3,-1,-2)$ と $Q(1,0,0)$ の距離を求めなさい。";
+ assert.ok(has(first,"$A(1,2,3),B(2,4,5)$ の距離を求めなさい。"));
+ const triangle="直角を挟む二辺が $2,5$ の三角形で、斜辺を求めます。";
+ assert.ok(has("$P(3,-1,-2)$ と $Q(-1,2,0)$ の距離を求めなさい。",triangle));
+ assert.ok(!has("$P(3,-1,-6)$ と $Q(-1,2,0)$ の距離を求めなさい。",triangle));
+ assert.ok(has("$z=2-3i$ を表す点の座標と $|z|$ は？","$z=-3+2i$ の絶対値を求めます。"));
+ assert.ok(!has("$z=2-3i$ の共役複素数は？","$z=-3+2i$ の絶対値を求めます。"));
+});

@@ -1,3 +1,4 @@
+import {hypotenuseQuestion} from "./right-triangle-questions";
 import type {Exercise,Step} from "./lessons";
 import {displacement,type Endpoints} from "../lib/point-gap";
 import {root} from "../lib/exact-tex";
@@ -31,5 +32,9 @@ export function distanceQuestion({distance:task,...entry}:DistanceQuestion):Exer
   ];
   const hints=axis?["横と縦のうち、どちらが変わっていますか。"]:
     ["横も縦も、終点の座標から始点の座標を引きます。","横、縦の長さと求める距離のうち、直角三角形の斜辺はどれですか。"];
-  return {...entry,kind:"paper",prompt,hints,steps,answer:"$"+length+"$。",answerInSteps:true};
+  // Do not pre-solve the same right triangle while the learner is deciding
+  // how to convert the signed coordinate changes to lengths.
+  const x=Math.abs(dx),y=Math.abs(dy);
+  const reserveDuringRepair=axis?undefined:[...new Set([hypotenuseQuestion(x,y),hypotenuseQuestion(y,x)])];
+  return {...entry,kind:"paper",prompt,hints,steps,...(reserveDuringRepair&&{reserveDuringRepair}),answer:"$"+length+"$。",answerInSteps:true};
 }

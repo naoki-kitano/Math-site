@@ -140,7 +140,7 @@ export function TakeSample({ time }: { time: number }) {
 
 export function LevelBars({ time }: { time: number }) {
   const data = [8, 3, 5, 4];
-  const {unit,baseline,width,x,y,first,extra,reveal} = shareIncrease(time);
+  const {unit,width,x,y,first,extra,reveal} = shareIncrease(time);
   const height=time===3?8:5;
   const captions = [
     "四本の柱は8、3、5、4。高さ5を超える部分は3。",

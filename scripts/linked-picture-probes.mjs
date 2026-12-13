@@ -32,14 +32,14 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["trig-cancel","cancel","displacement","slope","fixed","foot","coordinates"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior","plane-distance"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(kind==="coordinates"&&(rows.length===0||val(svg,"data-time")===1)){
+    if((kind==="plane-distance"||kind==="coordinates")&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
@@ -53,7 +53,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -833,6 +833,17 @@ export async function sampleLinked(svg,{kind,task}){
       compare(attr("[data-rule]","opacity"),1);
       const term=n=>(n<0?"("+n+")":String(n))+"^2";
       const display=labels[4].replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g,"$1");
+      if(kind==="components"){
+        check(display==="\\overrightarrow{AB}=("+dx+","+dy+")","vector components "+display);
+        const heads=all("[data-head]");
+        check(heads.length===2,"missing arrowhead");
+        for(const line of heads){
+          compare(val(line,"x1"),end);
+          compare(val(line,"y1"),top);
+          check((end-x)*(end-val(line,"x2"))+(top-y)*(top-val(line,"y2"))>0,"backwards arrow");
+        }
+        return;
+      }
       if(kind==="slope"){
         const gcd=(a,b)=>b?gcd(b,a%b):a;
         const g=gcd(Math.abs(dx),Math.abs(dy)),n=dy/g*Math.sign(dx),d=Math.abs(dx)/g;
@@ -1311,6 +1322,43 @@ export async function sampleLinked(svg,{kind,task}){
     check(focus.join(",")===current.filter(k=>k!==360).join(","),"height on circle does not match");
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
+  }
+  function planeDistanceAt(t){
+    const {p:[x,y,z],q}=task;
+    const [px,py]=[attr("[data-p]","cx"),attr("[data-p]","cy")];
+    const bottom=attr("[data-normal]","y1"),top=attr("[data-normal]","y2");
+    compare(attr("[data-normal]","x1"),px);
+    compare(attr("[data-normal]","x2"),px);
+    compare(bottom,py);
+    check(top<=bottom,"the plane is above this point");
+    const labels=all("foreignObject [data-tex]").map(node=>node.dataset.tex);
+    check(labels.includes("z=0"),"plane equation");
+    const [a,b]=[...required("[data-plane]").points];
+    if(!q&&t!==1){
+      compare(attr("[data-climbing]","cy"),top);
+      check(!labels.some(v=>v.startsWith("H")),"premature foot");
+      return;
+    }
+    const hx=attr("[data-h]","cx"),hy=attr("[data-h]","cy");
+    compare(px,hx);compare(top,hy);
+    compare(((b.x-a.x)*(hy-a.y)-(b.y-a.y)*(hx-a.x))/Math.hypot(b.x-a.x,b.y-a.y),0);
+    check(labels.includes(String(Math.abs(z))),"length PH");
+    if(!q){
+      check(labels.includes("H("+x+","+y+",0)")&&labels.includes("P("+task.p+")"),"order of coordinates");
+      compare(py-hy,100*Math.cos(.51));
+      return;
+    }
+    const qx=attr("[data-q]","cx"),qy=attr("[data-q]","cy");
+    for(const s of ["P","H","Q"])check(labels.includes(s),"point "+s);
+    const base=Math.hypot(q[0]-x,q[1]-y),sq=(q[0]-x)**2+(q[1]-y)**2+z**2;
+    check(labels.includes(String(base)),"length HQ");
+    if(t===1){
+      const unit=(py-hy)/Math.abs(z),answer=Math.sqrt(sq);
+      compare(qy,hy);
+      compare(qx-hx,unit*base);
+      compare(Math.hypot(px-qx,py-qy),unit*answer);
+      check(labels.includes(Number.isInteger(answer)?String(answer):"\\sqrt{"+sq+"}"),"length PQ");
+    }
   }
   function coordinateWalk(t){
     const {x,y,slope,tex:name}=task;
@@ -1937,7 +1985,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="foot")foot(t);
       else if(kind==="direction")direction(t);
       else if(kind==="section")section(t);
-      else if(kind==="displacement"||kind==="slope")displacement(t);
+      else if(kind==="components"||kind==="displacement"||kind==="slope")displacement(t);
       else if(kind==="fixed")fixed(t);
       else if(kind==="shift")shiftAt(t);
       else if(kind==="wave")waveAt(t);
@@ -1947,6 +1995,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="addition")additionAt(t);
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
+      else if(kind==="plane-distance")planeDistanceAt(t);
       else if(kind==="coordinates")coordinateWalk(t);
       else if(kind==="point-read")pointReadAt(t);
       else if(kind==="binomial")binomialAt(t);

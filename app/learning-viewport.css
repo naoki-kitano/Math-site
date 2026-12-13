@@ -455,8 +455,8 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .moving-figure svg{display:block;margin:auto;width:100%;max-height:min(33svh,276px)}
 .moving-figure foreignObject{overflow:visible}
 .moving-label{text-align:center;font-size:16px;line-height:28px;white-space:nowrap}
-:is(.coordinate-walk,.straight-angle) .moving-label{height:100%;display:grid;place-items:center;font-size:17px}
-:is(.coordinate-walk,.straight-angle) .moving-label .formula{color:inherit}
+:is(.coordinate-walk,.straight-angle,.plane-distance) .moving-label{height:100%;display:grid;place-items:center;font-size:17px}
+:is(.coordinate-walk,.straight-angle,.plane-distance) .moving-label .formula{color:inherit}
 .moving-figure figcaption{display:flex;justify-content:center;align-items:baseline;column-gap:.7rem;flex-wrap:wrap}
 .moving-figure .formula-reduced{margin:5px 0 0}
 /* A single illustrated answer can fit both secondary actions beside each

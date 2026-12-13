@@ -1524,3 +1524,51 @@ test("the two cubic identities rearrange solids rigidly, without overlap or hidd
     }
   }
 });
+
+test("a distance review solves a different triangle before returning to the two points",async()=>{
+ const {exerciseById}=await loadContent("lessons");
+ const {repairForCheck}=await loadContent("targeted-repair");
+ const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
+ const {requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
+ for(const [id,key] of [
+  ["point-distance-guided-point-distance-2-v1","legs:6,8"],
+  ["point-distance-practice-point-distance-1-v1","legs:3,4"],
+  ["mc-space-check-guided-2-v1","legs:5,6"],
+ ]){
+  const q=exerciseById[id],check=diagnosticChecksFor(q).find(c=>c.id==="distance");
+  assert.ok(check&&requestedCalculations(q.prompt).has(key),id);
+  const {repair,practice}=repairForCheck(check,[q]);
+  assert.ok(repair.text.trim()&&practice.length,id);
+  for(const line of [check.prompt,repair.text,repair.check,repair.answer,...practice.map(e=>e.prompt)]){
+   assert.ok(!calculationKeys(line).has(key),id+" "+line);
+  }
+ }
+});
+
+test("turn the plane edge on to read the true lengths of PH, HQ and PQ",async()=>{
+ const {planeDistanceFrame}=await loadContent("../lib/plane-distance");
+ const {lessons,exerciseById}=await loadContent("lessons");
+ const chapter=lessons.find(l=>l.slug==="mc-space-check");
+ const [projections,triangles]=chapter.examples.map(e=>[e,exerciseById[e.guidedIds[0]]]);
+ for(const [i,case_] of triangles.entries()){
+  const task=case_.steps[0].drawing.task,source=projections[i].steps[0].drawing.task;
+  assert.deepEqual(source.p,task.p);
+  const {p:[x,y,z],q:[u,v]}=task;
+  assert.ok(case_.prompt.includes("P("+task.p+")")&&case_.prompt.includes("Q("+task.q+",0)"));
+  closePoint(planeDistanceFrame(source,0).tip,planeDistanceFrame(source,0).point);
+  closePoint(planeDistanceFrame(source,1).tip,planeDistanceFrame(source,1).foot);
+  for(let j=0;j<=100;j++){
+   const {point:p,foot:h,target:q,scale,base,total,floor}=planeDistanceFrame(task,j/100);
+   close(p[0],h[0]);
+   close(base,Math.hypot(u-x,v-y));
+   close(total,(u-x)**2+(v-y)**2+z*z);
+   assert.ok(p[1]>h[1]&&q[0]>h[0]);
+   if(j===100){
+    for(const [,height] of [...floor,q])close(height,h[1]);
+    close(dist(q,p)/scale,Math.sqrt(total));
+    close(dist(q,h)/scale,base);
+    close(dist(h,p)/scale,-z);
+   }
+  }
+ }
+});

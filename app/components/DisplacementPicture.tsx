@@ -9,16 +9,21 @@ const m=String.raw;
 const tint=(color:string,t:string)=>"\\textcolor{"+color+"}{"+t+"}";
 const square=(n:number,color:string)=>tint(color,n<0?"("+n+")":String(n))+"^2";
 
-function Trace({task,reduced,slope}:{task:Endpoints;reduced:boolean;slope:boolean}){
+type Mode="distance"|"slope"|"components";
+function Trace({task,reduced,mode}:{task:Endpoints;reduced:boolean;mode:Mode}){
+  const slope=mode==="slope",vector=mode==="components";
   const t=useSweep(reduced,4100);
   const {ax,ay,bx,by,cx,dx,dy,sx,sy,axis,x,y,startOffset,endOffset,xLabel,yLabel,progress,show}=gapFrame(task,t);
-  const abstract=slope
+  const direction=Math.atan2(by-ay,bx-ax);
+  const abstract=vector
+    ?m`\overrightarrow{AB}=(${tint(teal,String(dx))},${tint(amber,String(dy))})`
+    :slope
     ?dx===0?"x="+task.a[0]:slopeRule(dx,dy,tint(teal,String(dx)),tint(amber,String(dy)))
     :axis
     ?m`AB=\left|${tint(dx?teal:amber,String(dx||dy))}\right|=${Math.abs(dx||dy)}`
     :"AB^2="+square(dx,teal)+"+"+square(dy,amber);
   const description=`A (${task.a}) から B (${task.b}) への変化は横が ${dx}、縦が ${dy}。`+
-    (slope?dx?"傾きは縦の変化を横の変化で割った値。":"横の変化が 0 なので x が一定。":axis?"二点間の距離は、変化した方の絶対値。":"この二つの変化が直角をはさむので、距離の二乗は変化の二乗の和。");
+    (vector?"横と縦の変化を順に並べるとベクトルの成分になる。":slope?dx?"傾きは縦の変化を横の変化で割った値。":"横の変化が 0 なので x が一定。":axis?"二点間の距離は、変化した方の絶対値。":"この二つの変化が直角をはさむので、距離の二乗は変化の二乗の和。");
   const horizontal=dy===0;
   return <svg viewBox={slope?"0 0 350 258":"0 0 350 212"} role="img" aria-label={description} data-time={t}>
     <path d={`M${ax} ${ay}L${bx} ${by}`} stroke="#8497a7" strokeWidth="2" strokeDasharray="4 4"/>
@@ -31,7 +36,13 @@ function Trace({task,reduced,slope}:{task:Endpoints;reduced:boolean;slope:boolea
         <line visibility={y===ay?"hidden":"visible"} data-vertical="" x1={bx} x2={bx} y1={ay} y2={y}/>
         {Math.abs(y-ay)>12&&<path opacity={axis?1:1-progress} d={`M${bx-5} ${y+8*sy}l5 ${-8*sy}l5 ${8*sy}`}/>}
       </g>}
-      {!axis&&<g opacity={progress}>
+      {vector&&<g opacity={progress}>
+        <line data-direct="" x1={ax} x2={bx} y1={ay} y2={by} stroke={ink} strokeWidth="2.5"/>
+        {[-.45,.45].map(angle=><line data-head="" key={angle} x1={bx} y1={by}
+          x2={bx-13*Math.cos(direction+angle)} y2={by-13*Math.sin(direction+angle)}
+          stroke={ink} strokeWidth="2.5"/>)}
+      </g>}
+      {!vector&&!axis&&<g opacity={progress}>
         <path d={`M${bx-12*sx} ${ay}v${-12*sy}h${12*sx}`} stroke={ink} strokeWidth="1.6"/>
         <line data-direct="" x1={ax} x2={bx} y1={ay} y2={by} stroke={ink} strokeWidth="2.5"/>
       </g>}
@@ -46,8 +57,8 @@ function Trace({task,reduced,slope}:{task:Endpoints;reduced:boolean;slope:boolea
   </svg>;
 }
 
-export default function DisplacementPicture({task,slope=false}:{task:Endpoints;slope?:boolean}){
-  return <MovingFigure className="distance-picture" data-passage={slope?"slope":"displacement"}>
-    {reduced=><Trace task={task} reduced={reduced} slope={slope}/>}
+export default function DisplacementPicture({task,mode="distance"}:{task:Endpoints;mode?:Mode}){
+  return <MovingFigure className="distance-picture" data-passage={mode==="distance"?"displacement":mode}>
+    {reduced=><Trace task={task} reduced={reduced} mode={mode}/>}
   </MovingFigure>;
 }

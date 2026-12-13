@@ -1,3 +1,4 @@
+import {rotatedParabola} from "../lib/focus-frame";
 import type { ReactNode } from "react";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
@@ -98,7 +99,7 @@ function vectorFrame(t: number, kind: "components" | "distance" | "point") {
 function vectorComparison(t: number) {
   const p = plane(147, 106, 10);
   const direction: Point = [1, -4];
-  const start = mult([2, 3], 1 - clamp(t));
+  const start = mult([1, 2], 1 - clamp(t));
   const tip = add(start, direction);
   const opposite = mult(direction, -2 * clamp(t - 1));
   const initial = Math.atan2(direction[1], direction[0]);
@@ -113,8 +114,8 @@ function vectorComparison(t: number) {
       <Dot at={p(start)} color={ink} />
       {t === 0 && (
         <>
-          <Label at={add(p(start), [34, -5])} text="$B(2,3)$" width={70} />
-          <Label at={add(p(tip), [43, 7])} text="$A(3,-1)$" width={85} />
+          <Label at={add(p(start), [34, -5])} text="$B(1,2)$" width={70} />
+          <Label at={add(p(tip), [43, 7])} text="$A(2,-2)$" width={85} />
         </>
       )}
       {t >= 1 && (
@@ -630,6 +631,35 @@ function complexTurn(
     </>
   );
 }
+function turnParabola(t:number){
+  const p=plane(160,86,13);
+  const {rotate,onCurve,focus,point,foot,start,end}=rotatedParabola(t);
+  const labelAt=(a:Point)=>p(rotate(a));
+  return (
+    <g data-parabola-turn={t}>
+      <Axes plot={p}/>
+      <g data-focus-line=""><Line a={p(start)} b={p(end)} color={ink} weight={2}/></g>
+      <g data-trajectory=""><Trace points={sample(-4.25,4.25,u=>p(onCurve(u)),101)} color={ink}/></g>
+      <g data-equal-lengths="">
+        <Line a={p(focus)} b={p(point)} color={teal} weight={3}/>
+        <Line a={p(foot)} b={p(point)} color={gold} weight={3}/>
+        <Trace points={[labelAt([-2,3.5]),labelAt([-1.5,3.5]),labelAt([-1.5,4])]} color={gold}/>
+      </g>
+      <Dot at={p(focus)} color={teal}/>
+      <Dot at={p(foot)} color={gold}/>
+      <Dot at={p(point)} color={ink}/>
+      <Label at={p([-.85,-.85])} text="$O$" width={20}/>
+      <Label at={labelAt([3.25,2.98])} text="$P$" width={22} clearLine/>
+      <Label at={labelAt([-3.08,4.37])} text="$H$" width={22} color={gold} clearLine/>
+      {t===0||t===1?<Label at={t===0?[229,103]:[207,43]}
+        text={t===0?"$F(2,0)$":"$F(0,2)$"} color={teal} width={66}/>:
+        <Label at={labelAt([3.25,-1.15])} text="$F$" width={24} color={teal} clearLine/>}
+      {t===0&&<Label at={[99,134]} text="$x=-2$" width={62}/>}
+      {t===1&&<Label at={[207,130]} text="$y=-2$" width={62}/>}
+    </g>
+  );
+}
+
 function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
   const p = plane(152, 95, 21);
   if (kind === "circle") {
@@ -1032,7 +1062,7 @@ export const operationsC: OperationMap = {
   "mc-vectors-check": scene(
     "平行と垂直を見分ける",
     [
-      m`始点は $B(2,3)$、終点は $A(3,-1)$ です。`,
+      m`始点は $B(1,2)$、終点は $A(2,-2)$ です。`,
       m`始点を原点に移しても、移動は $\overrightarrow{BA}=(1,-4)$ のままです。`,
       m`反対向きに長さを $2$ 倍すると $\vec u=(-2,8)$。負の実数倍でも同じ直線上にあります。`,
       m`元の矢印を直角だけ回すと $\vec v=(4,1)$。垂直な二本の内積は $1\cdot4+(-4)\cdot1=0$ です。`,
@@ -1198,14 +1228,13 @@ export const operationsC: OperationMap = {
     ],
     (t) => intersections(t, true),
   ),
-  "mc-conics-check": scene(
-    "二種類の距離が等しい点をたどる",
-    [
-      "点 $F(0,1)$ までの距離と、直線 $y=-1$ までの距離を測ります。",
-      "二つの長さを等しく保って動いた点は放物線を描きます。直線への距離は垂線の長さです。",
-    ],
-    (t) => locus(t, "parabola"),
-  ),
+  "mc-conics-check": {
+    ...scene("焦点と準線も一緒に回す",[
+      m`$y^2=8x$ 上の点 $P(2,4)$ から準線に下ろした垂線の足を $H$ とすると、$PF=PH=4$ です。`,
+      m`原点のまわりに反時計回りに $90^\circ$ 回すと、焦点は $y$ 軸上に移ります。$PF=PH$ は変わらず、今度は $x^2=8y$ です。`,
+    ],turnParabola),
+    duration:1600,
+  },
   "mc-parametric-elimination": scene(
     "変数の範囲で通れる部分をたどる",
     [
