@@ -833,6 +833,11 @@ export const focusedRepairsM3: FocusedRepair[] = [
     text: m`$x>0$ で $\log x$ を微分し、$1$ を積分します。例えば $\int_1^2\log x\,dx=[x\log x]_1^2-\int_1^2 1\,dx=2\log2-1$ です。`,
   },
   {
+    ids: ["m3-integral-symmetry-ready-2-v1"],
+    title: "反対の入力で符号が変わるか",
+    text: m`$g(x)=\sin x$ なら $g(-x)=-g(x)$ なので奇関数です。$[-\pi,\pi]$ で連続で、原点から等距離の二点での値が打ち消し合うため、積分は $0$ です。`,
+  },
+  {
     ids: ["m3-integral-symmetry-practice-1-v1"],
     title: "原点から等距離の二つの値を比べる",
     text: m`$f(x)=\cos 3x$ なら $f(-x)=f(x)$。左右の積分が等しいので、$a>0$ で $\int_{-a}^{a}f(x)\,dx=2\int_0^a\cos 3x\,dx=\dfrac23\sin 3a$ です。`,

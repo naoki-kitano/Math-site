@@ -1,7 +1,9 @@
+import {algebraReview} from "./algebra-review";
 // Group together only questions that can check the same decision. See review-decisions.ts.
 import {variationGroups} from "./variation-chapter";
 export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   ...variationGroups,
+  ...algebraReview.groups,
   // Direct links and old records can pair two originals even when the
   // current queue offers each one its own dedicated practice question.
   {
@@ -159,14 +161,6 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 複素数とは何か / core
   {
-    "実部・虚部を読む": [
-      "complex-numbers-2-v1", "complex-numbers-4-v1",
-      "complex-numbers-5-v1", "complex-numbers-10-v1",
-    ],
-    "複素数の相等から実数を求める": ["complex-numbers-3-v1"],
-  },
-  // 複素数とは何か / core
-  {
     "純虚数を見分ける": ["complex-numbers-6-v1"],
     "実数と複素数の関係を使う": ["complex-numbers-7-v1"],
   },
@@ -175,20 +169,6 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     "実部と虚部を読み取る": ["complex-numbers-8-v1"],
     "実部と虚部の方程式を解く": [
       "complex-numbers-9-v1", "complex-numbers-11-v1",
-    ],
-  },
-  // 複素数の四則 / core
-  {
-    "同類項をまとめる": [
-      "complex-arithmetic-4-v1", "complex-arithmetic-5-v1",
-    ],
-    "積を展開する": [
-      "complex-arithmetic-6-v1", "complex-arithmetic-7-v1",
-      "complex-arithmetic-10-v1",
-    ],
-    "共役を使って割る": [
-      "complex-arithmetic-8-v1", "complex-arithmetic-9-v1",
-      "complex-arithmetic-11-v1",
     ],
   },
   // 判別式で解を分類する / core
@@ -205,10 +185,8 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 解と係数の関係 / core
   {
-    "係数から解の和や積を求める": [
-      "root-relations-2-v1", "root-relations-3-v1",
-      "root-relations-4-v1", "root-relations-5-v1",
-    ],
+    "一次の係数から解の和を求める": ["root-relations-2-v1", "root-relations-4-v1"],
+    "定数項から解の積を求める": ["root-relations-3-v1", "root-relations-5-v1"],
     "二乗の和を解の和と積で表す": [
       "root-relations-6-v1", "root-relations-7-v1",
       "root-relations-10-v1",
@@ -239,27 +217,6 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     "因数になるか調べる": [
       "factor-theorem-4-v1", "factor-theorem-5-v1",
     ],
-  },
-  // 因数定理 / core
-  {
-    "先に共通因数をくくる": ["factor-theorem-6-v1"],
-    "一次因数を探して分解する": [
-      "factor-theorem-7-v1", "factor-theorem-9-v1",
-      "factor-theorem-10-v1",
-    ],
-  },
-  // 高次方程式を解く / core
-  {
-    "共通因数をくくって解く": [
-      "higher-equations-4-v1", "higher-equations-5-v1",
-      "higher-equations-10-v1",
-    ],
-    "項を組にして分解する": ["higher-equations-6-v1"],
-    "二乗を一文字とみて解く": [
-      "higher-equations-7-v1", "higher-equations-11-v1",
-    ],
-    "平方の差を繰り返し使う": ["higher-equations-8-v1"],
-    "立方の和を使って解く": ["higher-equations-9-v1"],
   },
   // 第2章のまとめ / factor-theorem
   {
@@ -399,9 +356,8 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 円の式を読む / circle-completing-square
   {
-    "標準形から中心と半径を読む": [
-      "circle-completing-square-ready-circle-completing-square-2-v1", "circle-completing-square-review-circle-completing-square-2-v1",
-    ],
+    "括弧内の符号から中心を読み、半径を求める": ["circle-completing-square-ready-circle-completing-square-2-v1"],
+    "原点が中心の円の半径を求める": ["circle-completing-square-review-circle-completing-square-2-v1"],
     "途中式を示して平方完成する": [
       "circle-completing-square-guided-circle-completing-square-1-v1",
       "circle-completing-square-guided-circle-completing-square-2-v1",
@@ -580,9 +536,8 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 一般角と弧度法 / sector
   {
-    "弧の長さを求める": [
-      "trig-radians-ready-arc-v1", "trig-radians-practice-arc-v1",
-    ],
+    "中心角が 1 ラジアンの弧の長さを求める": ["trig-radians-ready-arc-v1"],
+    "円周率を含む角から弧の長さを求める": ["trig-radians-practice-arc-v1"],
     "扇形の面積を求める": [
       "trig-radians-guided-area-v1", "trig-radians-practice-area-v1",
     ],
@@ -852,9 +807,8 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 対数の性質 / log-power-expand
   {
-    "対数をまとめて値を求める": [
-      "logarithm-laws-ready-log-power-expand-1-v1", "logarithm-laws-practice-log-power-expand-3-v1",
-    ],
+    "係数を指数に移して対数の値を求める": ["logarithm-laws-ready-log-power-expand-1-v1"],
+    "係数を指数に、差を商に変えて値を求める": ["logarithm-laws-practice-log-power-expand-3-v1"],
     "文字の対数を展開する": [
       "logarithm-laws-guided-log-power-expand-2-v1", "logarithm-laws-practice-log-power-expand-4-v1",
       "logarithm-laws-review-log-power-expand-6-v1",

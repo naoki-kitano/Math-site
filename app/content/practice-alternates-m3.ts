@@ -1231,6 +1231,12 @@ export const practiceAlternatesM3 = {
     answer: m`$e^2+1$`,
   },
   // 偶奇性と対称区間
+  "m3-integral-symmetry-ready-2-v1": {
+    kind: "paper", prompt: m`$f(x)=x^3-x$ は偶関数と奇関数のどちらですか。$\int_{-2}^2 f(x)\,dx$ も求めなさい。`,
+    hint: m`$x$ と $-x$ での値を比べ、積分区間の左右の対応を考えます。`,
+    title: "反対の符号の値を組にする", reason: m`$f(-x)=-x^3+x=-f(x)$ なので奇関数です。左右の積分が打ち消し合い、$\int_{-2}^2 f(x)\,dx=0$ です。`,
+    answer: m`奇関数で、定積分は $0$。`,
+  },
   "m3-integral-symmetry-practice-1-v1": {
     kind: "paper", prompt: m`$f(x)=\cos(2x)$ は偶関数と奇関数のどちらですか。$\int_{-\frac{\pi}4}^{\frac{\pi}4} f(x)\,dx$ も求めなさい。`,
     hint: m`$x$ を $-x$ に替えて、左右の積分がどう対応するか考えます。`,

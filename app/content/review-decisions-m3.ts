@@ -1231,9 +1231,8 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 偶奇性と対称区間 / sym-value
   {
-    "偶奇を判定して積分する": [
-      "m3-integral-symmetry-ready-2-v1", "m3-integral-symmetry-practice-1-v1",
-    ],
+    "奇関数と判定し積分が 0 になる理由を示す": ["m3-integral-symmetry-ready-2-v1"],
+    "偶関数と判定し片側の積分を二倍する": ["m3-integral-symmetry-practice-1-v1"],
     "奇関数の部分を取り除いて積分する": [
       "m3-integral-symmetry-guided-1-v1", "m3-integral-symmetry-practice-3-v1",
       "m3-integral-symmetry-practice-5-v1", "m3-integral-symmetry-review-1-v1",

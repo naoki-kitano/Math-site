@@ -333,12 +333,6 @@ export const practiceAlternatesM2 = {
     answer: m`分母を $(x+2)(x-1)$ にそろえる。`,
   },
   // 複素数とは何か
-  "complex-numbers-3-v1": {
-    kind: "number", prompt: m`実数 $a$ が $a-3i=-5-3i$ を満たすとき、$a$ は？`, correct: -5,
-    hint: m`複素数の等式で、$i$ を含まない部分どうしを比べます。`,
-    title: "実部をそろえる", reason: m`等しい複素数は実部も等しいので、$a=-5$ です。`,
-    answer: m`$-5$`,
-  },
   "complex-numbers-6-v1": {
     kind: "choice", prompt: m`純虚数を一つ選びなさい。`,
     correct: 2, options: [m`$0$`, m`$4+i$`, m`$4i$`],
@@ -402,11 +396,11 @@ export const practiceAlternatesM2 = {
   },
   // 解と係数の関係
   "root-relations-9-v1": {
-    kind: "choice", prompt: m`$(x+3)^2=0$ で、解と係数の関係を使って二つの解の和を考えます。重解 $-3$ の数え方とその理由を選びなさい。`,
-    correct: 1, options: [m`一つだけ数える。値が一つだから。`, m`二つ分数える。同じ一次因数が二つあるから。`, m`数えない。重解だから。`],
-    hint: m`同じ括弧を二つ並べて、二次式の二つの因数を見ます。`,
-    title: "重解を二つ分数える", reason: m`$(x+3)(x+3)=0$ では二つの因数から出る解が同じ $-3$ です。二つ分数えるので、和は $(-3)+(-3)=-6$ です。`,
-    answer: m`二つ分数える。同じ一次因数が二つあるから。`,
+    kind: "choice", prompt: m`$(x+3)^2=0$ の解の和を求めるとき、重解 $-3$ をどう数えますか。理由も選びなさい。`,
+    correct: 1, options: [m`1回（値が一つ）`, m`2回（同じ因数が二つ）`, m`0回（重解）`],
+    hint: m`平方を積の形に戻します。`,
+    title: "重解を2回数える", reason: m`$(x+3)(x+3)=0$。どちらの因数からも $-3$ が出るので、和は $(-3)+(-3)=-6$ です。`,
+    answer: m`2回（同じ因数が二つ）`,
   },
   // 解から方程式を作る
   "equation-from-roots-2-v1": {
@@ -463,12 +457,6 @@ export const practiceAlternatesM2 = {
     title: "代入して定数を決める", reason: m`$P(2)=8+2k-2=0$ から $2k=-6$ です。よって $k=-3$ です。`,
     answer: m`$-3$`,
   },
-  "factor-theorem-6-v1": {
-    kind: "paper", prompt: m`$x^3+7x^2+10x$ を因数分解しなさい。`,
-    hint: m`すべての項に共通する因数を先に取り出します。`,
-    title: "残る二次式の積と和を見る", reason: m`$x$ でくくると $x(x^2+7x+10)$。積が $10$、和が $7$ の二数は $2,5$ なので $x(x+2)(x+5)$ です。`,
-    answer: m`$x(x+2)(x+5)$`,
-  },
   // 高次方程式を解く
   "higher-equations-2-v1": {
     kind: "choice", prompt: m`$x(x^2-4)=0$ の解を漏らさず求める次の一手は？`,
@@ -483,25 +471,6 @@ export const practiceAlternatesM2 = {
     hint: m`判別式の符号を調べます。`,
     title: "判別式と解の種類を結ぶ", reason: m`判別式は $(-2)^2-4\cdot2\cdot3=-20<0$ なので、異なる二つの虚数解があります。`,
     answer: m`異なる二つの虚数解`,
-  },
-  "higher-equations-6-v1": {
-    kind: "paper", prompt: m`$x^3-3x^2-4x+12=0$ を複素数の範囲で解きなさい。`,
-    hint: m`前の二項と後ろの二項を、それぞれくくります。`,
-    title: "二次式も分解する", reason: m`$x^2(x-3)-4(x-3)=(x-3)(x^2-4)$。さらに $x^2-4=(x-2)(x+2)$ なので、各因数を $0$ にして $x=3,2,-2$ です。`,
-    answer: m`$x=3,2,-2$`,
-  },
-  "higher-equations-8-v1": {
-    kind: "paper", prompt: m`$x^4-16=0$ を複素数の範囲で解きなさい。`,
-    hint: m`$x^4$ を $x^2$ の二乗、$16$ を $4$ の二乗と見ます。`,
-    title: "二つの二次方程式を解く", reason: m`$(x^2-4)(x^2+4)=0$ より、$x^2=4$ または $x^2=-4$。したがって $x=2,-2,2i,-2i$ です。`,
-    answer: m`$x=2,-2,2i,-2i$`,
-  },
-  "higher-equations-9-v1": {
-    kind: "paper", prompt: m`$x^3+8=0$ を複素数の範囲で解きなさい。`,
-    hint: m`$8=2^3$ と見て、三乗の和を因数分解します。`,
-    first: { title: "三乗の和を分ける", text: m`$(x+2)(x^2-2x+4)=0$ です。$x=-2$ と、残りの二次方程式の解を求めます。` },
-    title: "虚数解も取り出す", reason: m`$x^2-2x+4=0$ は $(x-1)^2=-3$ なので $x=1\pm\sqrt3i$。一次式からの解も合わせて $x=-2,1+\sqrt3i,1-\sqrt3i$ です。`,
-    answer: m`$x=-2,1+\sqrt3i,1-\sqrt3i$`,
   },
   // 第2章のまとめ
   "chapter-two-check-2-v1": {
@@ -600,6 +569,12 @@ export const practiceAlternatesM2 = {
   },
   "circle-equation-practice-circle-center-radius-2-v1":circleReview({method:"through",center:[-2,1],point:[1,3]}),
   // 円の式を読む
+  "circle-completing-square-ready-circle-completing-square-2-v1": {
+    kind: "paper", prompt: m`円 $(x-4)^2+(y+2)^2=36$ の中心と半径を求めなさい。`,
+    hint: m`二つの括弧の中がともに $0$ になる点を探します。右辺は何の二乗ですか。`,
+    title: "中心からの距離の二乗", reason: m`中心の座標は二つの括弧の中を $0$ にする値です。$x-4=0$、$y+2=0$ より中心は $(4,-2)$。半径は右辺の正の平方根 $\sqrt{36}=6$ です。`,
+    answer: m`中心 $(4,-2)$、半径 $6$。`,
+  },
   "circle-completing-square-review-circle-completing-square-2-v1": {
     kind: "paper", prompt: m`円 $x^2+y^2-25=0$ の中心と半径を求めなさい。`,
     hint: m`定数を右辺に移し、中心からの距離の二乗と見ます。`,
@@ -670,6 +645,7 @@ export const practiceAlternatesM2 = {
   },
   // 一般角と弧度法
   "trig-radians-practice-to-degree-v1": angleReview({kind:"turn", degrees:135, ask:"degrees"}),
+  "trig-radians-ready-arc-v1": angleReview({kind:"sector", radius:5, given:"unit", ask:"arc"}),
   "trig-radians-practice-arc-v1": angleReview({kind:"sector", radius:7, given:"radians", ask:"arc", degrees:72}),
   "trig-radians-review-negative-v1": angleReview({kind:"turn", degrees:-120, ask:"degrees-range"}),
   "trig-radians-review-sector-v1": angleReview({kind:"sector", radius:4, given:"arc", ask:"inverse", arcPi:2}),
@@ -854,6 +830,12 @@ export const practiceAlternatesM2 = {
     answer: m`両方とも定義されません。`,
   },
   // 対数の性質
+  "logarithm-laws-ready-log-power-expand-1-v1": {
+    kind: "paper", prompt: m`$2\log_4 2$ を一つの対数にして値を求めなさい。`,
+    hint: m`前の $2$ を真数の指数に移します。`,
+    title: "係数を真数の指数にする", reason: m`$2\log_4 2=\log_4(2^2)=\log_4 4$。$4^1=4$ なので、値は $1$ です。`,
+    answer: m`$\log_4 4=1$`,
+  },
   "logarithm-laws-practice-log-power-expand-3-v1": {
     kind: "paper", prompt: m`$2\log_3 9-\log_3 3$ を、差を一つの対数にまとめて求めなさい。`,
     hint: m`前の係数を指数に移し、差を一つの対数にします。`,

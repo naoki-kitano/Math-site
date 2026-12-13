@@ -1,9 +1,11 @@
+import {algebraReview} from "./algebra-review";
 import type { FocusedRepair } from "./local-repair";
 import {variationRepairs} from "./variation-chapter";
 const m = String.raw;
 
 export const focusedRepairsM2: FocusedRepair[] = [
   ...variationRepairs,
+  ...algebraReview.reminders,
   {
     ids: [
       "cubic-expansion-2-v1", "cubic-expansion-8-v1",
@@ -172,15 +174,7 @@ export const focusedRepairsM2: FocusedRepair[] = [
   },
   {
     ids: [
-      "complex-numbers-2-v1", "complex-numbers-4-v1",
-      "complex-numbers-5-v1", "complex-numbers-10-v1",
-    ],
-    title: "実数の部分と虚数単位の係数",
-    text: m`実数 $a,b$ に対し、$a+bi$ の実部は $a$、虚部は $b$ です。たとえば $3i=0+3i$ の実部は $0$、虚部は $3$ です。`,
-  },
-  {
-    ids: [
-      "complex-numbers-3-v1", "complex-numbers-8-v1",
+      "complex-numbers-8-v1",
     ],
     title: "実部どうし、虚部どうしで比べる",
     text: m`$a,b,c,d$ が実数のとき、$a+bi=c+di$ は $a=c$ かつ $b=d$ ということです。例えば $-2i$ の虚部は $-2$ で、負号も含めます。`,
@@ -208,19 +202,9 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`和と差の積を使えば、$(a+bi)(a-bi)=a^2-(bi)^2$ です。$i^2=-1$ なので、最後は $a^2+b^2$ になります。`,
   },
   {
-    ids: [
-      "complex-arithmetic-4-v1", "complex-arithmetic-5-v1",
-    ],
-    title: "実部と虚部を別々に計算する",
-    text: m`$(4+2i)-(1+5i)$ では、実部は $4-1$、虚部は $2-5$ です。引く符号を両方に付けるので、答えは $3-3i$ です。`,
-  },
-  {
-    ids: [
-      "complex-arithmetic-8-v1", "complex-arithmetic-9-v1",
-      "complex-arithmetic-11-v1",
-    ],
-    title: "共役を掛けて分母を実数にする",
-    text: m`$a,b$ が同時に $0$ でない実数なら、$(a+bi)(a-bi)=a^2+b^2>0$。$\dfrac{1}{3+i}$ の分子と分母に $3-i$ を掛けると、$\dfrac{3-i}{3^2+1^2}=\dfrac{3-i}{10}$ です。`,
+    ids: ["factor-theorem-8-v1", "factor-theorem-11-v1"],
+    title: "因数を 0 にする値を代入する",
+    text: m`多項式 $P(x)$ が $x+2$ で割り切れるなら $P(-2)=0$。例えば $P(x)=x^3+kx+2$ では $-8-2k+2=0$ なので $k=-3$ です。`,
   },
   {
     ids: ["quadratic-equations-2-v1"],
@@ -247,6 +231,7 @@ export const focusedRepairsM2: FocusedRepair[] = [
     ids: [
       "root-relations-2-v1", "root-relations-3-v1",
       "root-relations-4-v1", "root-relations-5-v1",
+      "root-relations-8-v1", "root-relations-11-v1",
     ],
     title: "二つの解と係数を結ぶ",
     text: m`$ax^2+bx+c=0$（$a\ne0$）の二解を $\alpha,\beta$ とします。$a(x-\alpha)(x-\beta)$ を展開すると、一次の係数は $-a(\alpha+\beta)$、定数項は $a\alpha\beta$。したがって和は $-\dfrac ba$、積は $\dfrac ca$ です。`,
@@ -284,11 +269,6 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`$P(t)=0$ なら $P(x)$ のすべての $x$ に $t$ を入れます。例えば $P(x)=x^2+kx+3$、$P(1)=0$ なら $1+k+3=0$。残る文字は $k$ だけです。`,
   },
   {
-    ids: ["factor-theorem-6-v1"],
-    title: "共通因数の次に和と積を見る",
-    text: m`まず全項に共通する因数をくくります。残った式が $x^2+px+q$ なら、和が $p$、積が $q$ となる二数を探して、さらに二つの一次式に分けます。`,
-  },
-  {
     ids: ["higher-equations-2-v1"],
     title: "積が0になる場合を残す",
     text: m`$AB=0$ なら $A=0$ または $B=0$ です。$A$ が $0$ かもしれないのに両辺を $A$ で割ると、$A=0$ のときの解を落とします。`,
@@ -297,36 +277,6 @@ export const focusedRepairsM2: FocusedRepair[] = [
     ids: ["higher-equations-3-v1"],
     title: "判別式の符号を見る",
     text: m`実数係数の二次方程式では、解の公式の根号の中が $D=b^2-4ac$ です。正なら異なる二つの実数解、$0$ なら重解、負なら異なる二つの虚数解です。`,
-  },
-  {
-    ids: [
-      "higher-equations-4-v1", "higher-equations-5-v1",
-      "higher-equations-10-v1",
-    ],
-    title: "先に共通の文字でくくる",
-    text: m`$x^3-16x=0$ を $x$ で割ると、$x=0$ が抜けます。$x(x-4)(x+4)=0$ とくくれば、どれかの因数が $0$ なので、解は $0,4,-4$ です。`,
-  },
-  {
-    ids: ["higher-equations-6-v1"],
-    title: "同じ括弧ができるようにくくる",
-    text: m`例えば $x^3+x^2-9x-9$ は $x^2(x+1)-9(x+1)$ です。$(x+1)(x^2-9)$ と書けるので、値が $0$ になるのはどちらかの因数が $0$ のときです。`,
-  },
-  {
-    ids: [
-      "higher-equations-7-v1", "higher-equations-11-v1",
-    ],
-    title: "二次方程式にしてから戻す",
-    text: m`$x^4-34x^2+225=0$ は、$t=x^2$ とおくと $(t-9)(t-25)=0$。$x^2=9$ または $x^2=25$ に戻すと、解は $x=\pm3,\pm5$ です。`,
-  },
-  {
-    ids: ["higher-equations-8-v1"],
-    title: "四乗を二乗の二乗と見る",
-    text: m`$x^4-a^2=(x^2-a)(x^2+a)$ です。$a>0$ なら $x^2=a$ から実数解が二つ、$x^2=-a$ から $i^2=-1$ を使って虚数解が二つ出ます。`,
-  },
-  {
-    ids: ["higher-equations-9-v1"],
-    title: "三乗の和を二つの因数に分ける",
-    text: m`$x^3+a^3=(x+a)(x^2-ax+a^2)$ です。積が $0$ なら、一次式も二次式もそれぞれ $0$ とおいて調べます。二次式では平方完成や解の公式を使えます。`,
   },
   {
     ids: ["chapter-two-check-2-v1"],

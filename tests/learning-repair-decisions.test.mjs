@@ -75,7 +75,7 @@ test("two originals with dedicated reviews need an explicit reason to share cred
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,509);
+  assert.equal(pairedReviews.size-warmupReviews.size,528);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);
@@ -193,4 +193,30 @@ test("large supported v1 exports and legacy indented backups round-trip without 
   const records=reviewRecords(restored,"all",now);
   assert.equal(records.length,new Set(bank.map(item=>item.reviewOf)).size);
   assert.throws(()=>parseBackup(backupJSON([...bank,bank[0]])));
+});
+test("a worked reminder and its retry use the same operation without supplying the original result",()=>{
+  const cases=[
+    ["quadratic-equations-4-v1","quadratic-equations-5-v1",/和.*積.*因数/,/虚数|\\pm5i/],
+    ["quadratic-equations-8-v1","quadratic-equations-4-v1",/重解/,/x=2\$/],
+    ["root-relations-8-v1","root-relations-4-v1",/和.*積/,/二乗の和/],
+    ["equation-from-roots-7-v1","equation-from-roots-4-v1",/重解/,/\(x-3\)/],
+    ["higher-equations-11-v1","higher-equations-7-v1",/複素数/,/x\^2=-4/],
+    ["m3-integral-symmetry-ready-2-v1","m3-integral-symmetry-practice-1-v1",/奇関数/,/\$x\$ は奇関数|int_\{-1\}\^1/],
+  ];
+  for(const [id,different,must,avoid] of cases){
+    const q=indexed.get(id);
+    const alt=reviewAlternateFor(id);
+    assert.ok(alt&&sameReviewSkill(q,alt),id);
+    assert.equal(sameReviewSkill(q,indexed.get(different)),false,id);
+    const aid=localRepairFor(q);
+    assert.match(aid.text,must,id);
+    assert.doesNotMatch(JSON.stringify(aid),avoid,id);
+    assert.deepEqual(localRepairFor(alt),aid,id);
+  }
+  for(const n of [12,21]){
+    const q=indexed.get(`chapter-two-check-${n}-v1`);
+    const aid=localRepairFor(q);
+    assert.ok(aid.check&&aid.answer,q.id);
+    assert.deepEqual(localRepairFor(reviewAlternateFor(q.id)),aid);
+  }
 });

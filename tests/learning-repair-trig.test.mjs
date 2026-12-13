@@ -34,7 +34,9 @@ test('angle conversion, direction and arc or area use one exact fraction of a tu
   assert.throws(()=>turn({kind:'turn',degrees:750,ask:'wrap'}));
   assert.throws(()=>sector({kind:'sector',radius:0,given:'arc',arcPi:2,ask:'inverse'}));
   const items=cases('angle');
-  assert.equal(items.length,24);
+  assert.equal(items.length,25);
+  const unitArcs=items.map(q=>task(q,'angle')).filter(input=>input.given==='unit');
+  assert.ok(unitArcs.some(u=>u.radius===2)&&unitArcs.some(u=>u.radius===5));
   const arcs=new Set();
   for(const q of items){
     const input=task(q,'angle');
