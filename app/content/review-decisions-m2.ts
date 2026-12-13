@@ -376,14 +376,20 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     "標準形から中心と半径を読む": [
       "circle-completing-square-ready-circle-completing-square-2-v1", "circle-completing-square-review-circle-completing-square-2-v1",
     ],
-    "指定された方針で平方完成する": [
-      "circle-completing-square-guided-circle-completing-square-1-v1", "circle-completing-square-guided-circle-completing-square-2-v1",
+    "途中式を示して平方完成する": [
+      "circle-completing-square-guided-circle-completing-square-1-v1",
+      "circle-completing-square-guided-circle-completing-square-2-v1",
     ],
-    "自分で標準形に直して中心と半径を読む": [
-      "circle-completing-square-practice-circle-completing-square-1-v1", "circle-completing-square-practice-circle-completing-square-2-v1",
-      "circle-completing-square-practice-circle-completing-square-3-v1", "circle-completing-square-practice-circle-completing-square-4-v1",
-      "circle-completing-square-practice-circle-completing-square-5-v1", "circle-completing-square-practice-circle-completing-square-6-v1",
+    "標準形に直して中心と半径を読む": [
+      "circle-completing-square-practice-circle-completing-square-1-v1",
+      "circle-completing-square-practice-circle-completing-square-2-v1",
+      "circle-completing-square-practice-circle-completing-square-3-v1",
       "circle-completing-square-review-circle-completing-square-1-v1",
+    ],
+    "平方完成して右辺の符号から図形を判定する": [
+      "circle-completing-square-practice-circle-completing-square-4-v1",
+      "circle-completing-square-practice-circle-completing-square-5-v1",
+      "circle-completing-square-practice-circle-completing-square-6-v1",
     ],
   },
   // 円と直線の位置関係 / circle-line-position

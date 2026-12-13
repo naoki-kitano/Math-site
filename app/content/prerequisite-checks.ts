@@ -22,6 +22,7 @@ const legacy:Record<string,[string,string[]]>={
  chain:["method",["power-derivative"]],integral:["constant",["power-derivative"]],density:["interval",["rectangle-area"]],
  vector:["forward",["difference","coordinates"]],negation:["boundary",["inequality-end"]],
  trig:["trig-ratios",["triangle-sides"]],log:["positive",["inequality-end"]],
+ "square-expand":["square",["expand-product"]],
  exponent:["reciprocal",["natural-power"]],square:["integer-completion",["square-expand"]]
 };
 export const prerequisiteChecks:PrerequisiteCheck[]=[
@@ -113,8 +114,6 @@ export const prerequisiteChecks:PrerequisiteCheck[]=[
   "$3x-2x+4$ を簡単にするとどれですか。",["$5x$","$x+4$","$5x+4$"],1,"$x$ の項どうしの係数を計算します。$(3-2)x+4=x+4$。定数の $4$ は $x$ の項とはまとめません。"),
  p("expand-product","括弧どうしの積","jr-expansion","product",["expand","collect"],
   "$(x+2)(x+3)$ の展開はどれですか。",["$x^2+6$","$x^2+5x+6$","$2x+5$"],1,"各項を掛けて $x^2+3x+2x+6=x^2+5x+6$。"),
- p("square-expand","二乗の展開","jr-expansion","square",["expand-product"],
-  "$(x+2)^2$ の展開はどれですか。",["$x^2+4$","$x^2+2x+4$","$x^2+4x+4$"],2,"$(x+2)(x+2)$ を展開します。二つの $2x$ を足すので、中間の項は $4x$ です。"),
  p("conjugate-product","和と差の積","m1-product-identities","conjugates",["expand-product"],
   m`$(\sqrt5+2)(\sqrt5-2)$ はどれですか。`,["$1$","$9$",m`$\sqrt5-4$`],0,m`$(a+b)(a-b)=a^2-b^2$ です。$(\sqrt5)^2-2^2=5-4=1$。`,{2:["root-squared"],1:["expand-product"]}),
  p("rationalize-single","一つの根号を含む分母","jr-root-calculation","rationalize",["root","common-denominator"],

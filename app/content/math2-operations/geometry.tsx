@@ -82,36 +82,6 @@ function coordinates(
     </>
   );
 }
-function compass(p: Plot, t: number, shift: boolean) {
-  const cx = shift ? 2 * part(t) : 1,
-    cy = shift ? -part(t) : -1,
-    r = 2;
-  const theta = 2 * Math.PI * (shift ? part(t, 1) : part(t));
-  const pt: Point = [cx + r * Math.cos(theta), cy + r * Math.sin(theta)];
-  return (
-    <>
-      {p.axes()}
-      {shift && p.circle([0, 0], 2, "#d2dce3")}
-      {p.circle([cx, cy], r, "#c1d6d9")}
-      {p.arc([cx, cy], r, 0, theta, teal)}
-      {p.line([cx, cy], pt, gold)}
-      {p.dot([cx, cy], gold, 3)}
-      {p.dot(pt, teal)}
-      {cy!==0 && <>
-        {p.line([cx, 0], [cx, cy], grey, 1, true)}
-        {p.line([0, cy], [cx, cy], grey, 1, true)}
-      </>}
-      {Number.isInteger(t) && <>
-        {p.label([cx,cy],"C", 14,14)}
-        {cy!==0 && <>
-          {p.label([cx,0],String(cx),0,-13)}
-          {p.label([0,cy],String(cy),-13,0)}
-        </>}
-        {p.label([cx+1,cy],"2",0,-11)}
-      </>}
-    </>
-  );
-}
 function intersections(p: Plot, t: number) {
   const x = between(-1, 2, part(t)),
     y = x * x;
@@ -274,16 +244,7 @@ export const geometryOperations: OperationMap = {
   "parallel-perpendicular": "existing",
   "point-line-distance": "existing",
   "circle-equation": "existing",
-  "circle-completing-square": scene(
-    "平方から円の中心を読む",
-    [
-      "$x^2+y^2-4x+2y+1=0$ を平方完成すると $(x-2)^2+(y+1)^2=4$ です。",
-      "原点を中心とする半径 $2$ の円を右へ $2$、下へ $1$ 移すと、中心は $(2,-1)$ です。",
-      "移した中心から点までの距離は、円周のどこでも $2$ です。",
-    ],
-    [-2.6, 4.7, -3.6, 2.6],
-    (p, t) => compass(p, t, true),
-  ),
+  "circle-completing-square": "existing",
   "figure-intersections": scene(
     "同じ入力で二つの高さを比べる",
     [

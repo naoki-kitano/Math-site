@@ -58,12 +58,14 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'circle-completing-square':{
-  title:'平方を作り、増えた数を引く',goal:'二つの平方を、一組ずつ作ります。',check:m`平方完成後の右辺が正なら円、$0$ なら一点、負なら実数の点はありません。`,
+  title:'平方を作り、増えた数を引く',goal:'中心と半径を読み、右辺の符号で図形を判断します。',check:'',
   steps:[
    {label:'括弧に入る数',text:m`$x^2+y^2-2x+2y+1=0$ を整理します。まず $x$ の係数 $-2$ を半分にします。`,formulas:[],motion:{source:m`\dfrac{-2}{2}={\color{#176c82}{-1}}`,target:m`(x{\color{#176c82}{-1}})^2=x^2-2x+1`,parts:[{tex:m`\color{#176c82}{-1}`,color:'#176c82'}]}},
-   {label:'増えた一を補う',text:m`平方の中では $1$ が増えています。その $1$ を引けば、元の $x^2-2x$ と等しくなります。`,formulas:[],motion:{source:m`(x-1)^2=x^2-2x+{\color{#936114}{1}}`,target:m`x^2-2x=(x-1)^2-{\color{#936114}{1}}`,parts:[{tex:m`\color{#936114}{1}`,color:'#936114'}]}},
-   {label:'縦の項も同じように',text:m`$y$ の係数 $2$ の半分は $1$。こちらも平方で増える $1$ を引きます。`,formulas:[m`y^2+2y=(y+1)^2-{\color{#936114}{1}}`]},
-   {label:'中心と半径を読む',text:m`補った定数を合わせると右辺は $1$。中心は $(1,-1)$、半径は $1$ です。`,formulas:[m`(x-1)^2+(y+1)^2=1`],diagram:diagram('completed-circle',0)}
+   {label:'増えた分を引く',text:m`平方を作ると $1$ 増えます。その $1$ を引けば、元の $x^2-2x$ と等しくなります。`,formulas:[],motion:{source:m`(x-1)^2=x^2-2x+{\color{#936114}{1}}`,target:m`x^2-2x=(x-1)^2-{\color{#936114}{1}}`,parts:[{tex:m`\color{#936114}{1}`,color:'#936114'}]}},
+   {label:'縦の項も同じように',text:m`$y$ の係数 $2$ の半分は $1$。こちらも平方で増える $1$ を引きます。定数は合わせて $-1-1+1=-1$ です。`,formulas:[m`y^2+2y=(y+1)^2-{\color{#936114}{1}}`,m`(x-1)^2+(y+1)^2-1=0`]},
+   {label:'中心と半径を読む',text:m`二つの括弧を $0$ にする点が中心 $C(1,-1)$。半径 $1$ の円を原点から右へ $1$、下へ $1$ 移します。`,formulas:[m`(x-1)^2+(y+1)^2=1`],diagram:diagram('completed-circle',0,true)},
+   {label:'右辺を0へ',text:m`右辺 $k$ だけを $1$ から $0$ へ近づけます。半径 $\sqrt{k}$ が縮み、$k=0$ では点 $C(1,-1)$ だけが残ります。`,formulas:[m`(x-1)^2+(y+1)^2=k`],diagram:diagram('completed-circle',1,true)},
+   {label:'右辺が負なら',text:m`右辺 $k$ を $0$ より小さくします。二乗の和は $0$ 以上なので、式を満たす実数の点はありません。`,formulas:[m`(x-1)^2+(y+1)^2=k`],diagram:diagram('completed-circle',2,true)}
   ]
  },
  'circle-common-chord':{

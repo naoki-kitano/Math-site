@@ -715,7 +715,12 @@ test('chapter three example diagrams cover every new example and use valid math 
     .replace(/import IntegralDiagrams from ["']\.\/IntegralDiagrams["'];?/, 'const IntegralDiagrams=()=>null;');
   const {figures}=await import(url(compiled));
   for(const lesson of lessons.filter(l=>l.chapter==='図形と方程式'&&l.slug!=='points')){
-    assert.equal(figures[lesson.slug]?.length,lesson.examples.length,lesson.slug);
+    const fixed=figures[lesson.slug]??[];
+    for(const [i,e] of lesson.examples.entries()){
+      const attached=e.steps.filter(step=>step.drawing);
+      assert.equal(attached.length+Number(!!fixed[i]),1,lesson.slug+" #"+(i+1));
+    }
+    assert.ok(fixed.length<=lesson.examples.length,lesson.slug);
   }
   const walk=value=>{
     if(typeof value==='string')for(const [,tex] of value.matchAll(/\$([^$]+)\$/g))assert.doesNotThrow(()=>katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false}),tex);

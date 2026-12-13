@@ -878,3 +878,17 @@ test("the circle keeps its givens as the radius turns or the center finds the th
   assert.throws(()=>construction({method:"triple",base:4,b:[-1,0]}));
   assert.throws(()=>construction({method:"diameter",a:[2,3],b:[2,3]}));
 });
+
+test("a circle, a single point and an empty set require the same decision before naming the figure",async()=>{
+  const {reviewCandidatesFor}=await loadContent("../lib/progress");
+  const {sameReviewSkill}=await loadContent("foundation-links");
+  const all=questionBank.filter(q=>q.lesson==="circle-completing-square"&&!q.pairedReviewOf);
+  const classify=all.filter(q=>q.prompt.includes("表す図形"));
+  assert.equal(classify.length,3);
+  for(const q of classify){
+    const choices=classify.filter(c=>c!==q).map(c=>c.id).sort();
+    assert.deepEqual(all.filter(c=>sameReviewSkill(q,c)).map(c=>c.id).sort(),choices);
+    assert.deepEqual(reviewCandidatesFor(q.id).map(c=>c.id).sort(),choices);
+    assert.ok(q.answerInSteps);
+  }
+});
