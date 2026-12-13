@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from 'react';
+import {useSweep} from "../lib/use-figure-motion";
 import {Formula} from './MathText';
 const m=String.raw,teal='#176c82',ochre='#936114',navy='#0b1f3a',faint='#c9d5de';
 type Props={kind:string;stage:number;reduce:boolean};
@@ -32,32 +32,39 @@ function Average(){
   <Label x={p.x(2)} y={p.y(1)-18} tex={m`\color{#936114}{2}`} width={40}/>
   <Label x={p.x(3)+23} y={p.y(5)} tex={m`\color{#176c82}{8}`} width={40}/>
   {[1,3].map(x=><circle key={x} cx={p.x(x)} cy={p.y(x*x)} r="4" fill={navy}/>)}
- </Svg><Formula tex={m`\dfrac{\color{#176c82}{\text{縦の変化 }8}}{\color{#936114}{\text{横の変化 }2}}=4`} display/></>;
+ </Svg></>;
 }
 function Secant({stage,reduce}:Omit<Props,'kind'>){
- const [h,setH]=useState(stage===2?-1:1);
- useEffect(()=>{
-  const start=stage===2?-1:1,end=stage===2?-.25:stage===1?.25:1;
-  if(reduce||window.matchMedia('(prefers-reduced-motion: reduce)').matches){const f=requestAnimationFrame(()=>setH(end));return()=>cancelAnimationFrame(f);}
-  let frame=0,begin:number|undefined;
-  const tick=(time:number)=>{begin??=time;const progress=Math.min(1,(time-begin)/1400);setH(start+(end-start)*progress);if(progress<1)frame=requestAnimationFrame(tick);};
-  frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
- },[stage,reduce]);
+ const moving=stage===1||stage===2;
+ const time=useSweep(reduce||!moving,1700);
+ const h=(stage===2?-1:1)*(1-(moving ? .75*time : 0));
  const p=plot(0,3.2,-.5,10),tangent=stage===3,slope=tangent?4:4+h;
  const a=Math.max(.6,(0-4)/slope+2),b=Math.min(3.2,(10-4)/slope+2);
- return <><Svg label={tangent?'極限の接線。点(2,4)での傾き4。':'固定点(2,4)と、幅hだけ離れた放物線上の点を結ぶ割線。幅hと傾き4+hが連動する。'}>
+ return <><Svg label={tangent?'極限の接線。点(2,4)での傾き4。':'固定点(2,4)と、横にhだけ離れた放物線上の点を結ぶ割線。黄土色は横の変化。'}>
   <Axes p={p} xTicks={[1,2,3]} yTicks={[4,9]}/>
   <path d={p.path(x=>x*x,.6,Math.sqrt(10))} stroke={faint} strokeWidth="2" fill="none"/>
-  <path d={p.path(x=>4*x-4,1,3.2)} stroke={navy} strokeDasharray={tangent?undefined:'4 4'} strokeWidth={tangent?3:1.5} fill="none"/>
-  {!tangent&&<><path d={p.path(x=>4+slope*(x-2),a,b)} stroke={teal} strokeWidth="2.5" fill="none"/><circle cx={p.x(2+h)} cy={p.y((2+h)**2)} r="4" fill={teal}/><path d={`M${p.x(2)} ${p.y(4)}H${p.x(2+h)}`} stroke={ochre} strokeWidth="3"/></>}
+  {stage>0&&<path d={p.path(x=>4*x-4,1,3.2)} stroke={navy} strokeDasharray={tangent?undefined:'4 4'} strokeWidth={tangent?3:1.5} fill="none"/>}
+  {!tangent&&<><path d={p.path(x=>4+slope*(x-2),a,b)} stroke={teal} strokeWidth="2.5" fill="none"/><circle data-secant-width={h} cx={p.x(2+h)} cy={p.y((2+h)**2)} r="4" fill={teal}/><path d={`M${p.x(2)} ${p.y(4)}H${p.x(2+h)}`} stroke={ochre} strokeWidth="3"/></>}
   <circle cx={p.x(2)} cy={p.y(4)} r="4" fill={navy}/><Label x={p.x(2)-23} y={p.y(4)-18} tex="(2,4)" width={76}/>
- </Svg><Formula tex={tangent?m`f'(2)=4`:m`h\simeq${h.toFixed(2)},\quad 4+h\simeq${slope.toFixed(2)}`} display/></>;
+  {!stage&&<Label x={p.x(2.5)} y={p.y(4)+19} tex={m`\color{#936114}{h}`} width={32}/>}
+ </Svg>{moving&&<Formula tex={m`h\simeq${h.toFixed(2)},\quad 4+h\simeq${slope.toFixed(2)}`} display/>}</>;
+}
+function Stationary(){
+ const p=plot(-1.4,1.4,-2,2);
+ return <Svg label="原点で水平な接線をもつ三次関数。左右とも増加し、原点では折り返さない。">
+  <Axes p={p} xTicks={[-1,1]} yTicks={[-1,1]} above={[-1]}/>
+  <path d={p.path(x=>x**3,-1.23,1.23)} stroke={teal} strokeWidth="3" fill="none"/>
+  <path d={`M${p.x(-.58)} ${p.y(0)}H${p.x(.58)}`} stroke={ochre} strokeWidth="2.4"/>
+  <circle cx={p.x(0)} cy={p.y(0)} r="4" fill={navy}/>
+  <Label x={p.x(.26)} y={p.y(0)+22} tex="O" width={30}/>
+  <Label x={p.x(-.75)} y={p.y(1.25)} tex={m`\color{#176c82}{y=x^3}`} width={88}/>
+ </Svg>;
 }
 function Signs({stage}:{stage:number}){
  const p=plot(-2,2,-2,4),intervals=[[-2,-1],[-1,1],[1,2]],active=intervals[stage]??intervals[0],signs=stage===0?['-','-']:stage===1?['+','-']:['+','+'];
  const increase=stage===1;
  return <><Formula tex={m`\begin{array}{c|c}x&${stage===0?'x<-1':stage===1?'-1<x<1':'x>1'}\\\hline -3&-\\ x+1&${signs[0]}\\ x-1&${signs[1]}\\\hline f'(x)&${increase?'+':'-'}\\ f(x)&${increase?m`\nearrow`:m`\searrow`}\end{array}`} display/>
-  <Svg label={increase?'中央の区間で導関数は正、曲線は増加。':'選んだ外側の区間で導関数は負、曲線は減少。'}><Axes p={p} xTicks={[-1,1]} yTicks={[-1,3]}/>
+  <Svg label={increase?'中央の区間で導関数は正、曲線は増加。':'選んだ外側の区間で導関数は負、曲線は減少。'}><Axes p={p} xTicks={[-1,1]} yTicks={[-1,3]} above={[-1]}/>
    <path d={p.path(x=>-x*x*x+3*x+1,-2,2)} stroke={faint} fill="none" strokeWidth="2"/>
    <path d={p.path(x=>-x*x*x+3*x+1,active[0],active[1])} stroke={teal} fill="none" strokeWidth="3"/>
    {[-1,1].map(x=><circle key={x} cx={p.x(x)} cy={p.y(-x*x*x+3*x+1)} r="3" fill={navy}/>)}
@@ -102,6 +109,16 @@ function Between({stage}:{stage:number}){
  const p=plot(-.2,2.2,-.3,4.3),q=stage===0?.55:1.55,upper=stage===0?q:q*q,lower=stage===0?q*q:q;
  const from=stage===0?0:1,to=stage===0?1:2;
  const upperPath=p.path(x=>stage===0?x:x*x,from,to),lowerPath=p.path(x=>stage===0?x*x:x,to,from).replace(/^M/,'L');
+ if(stage===2)return <Svg label="直線と放物線は原点と点(1,1)で交わり、点(1,1)の前後で上下が入れ替わる。">
+  <Axes p={p} xTicks={[1,2]} yTicks={[1,4]}/>
+  <path d={p.path(x=>x,0,2)} stroke={teal} fill="none" strokeWidth="2.5"/>
+  <path d={p.path(x=>x*x,0,2)} stroke={ochre} fill="none" strokeWidth="2.5"/>
+  <path d={`M${p.x(1)} ${p.y(0)}V${p.y(1)}H${p.x(0)}`} stroke={navy} fill="none" strokeDasharray="3 3"/>
+  {[0,1].map(x=><circle key={x} cx={p.x(x)} cy={p.y(x)} r="4" fill={navy}/>)}
+  <Label x={p.x(0)-14} y={p.y(0)+19} tex="0" width={26}/>
+  <Label x={p.x(1.07)} y={p.y(3.5)} tex={m`\color{#936114}{y=x^2}`} width={98}/>
+  <Label x={p.x(1.77)} y={p.y(.86)} tex={m`\color{#176c82}{y=x}`} width={73}/>
+ </Svg>;
  return <><Svg label={stage===0?'0から1の区間。上が直線x、下が放物線xの二乗。縦の長さはx引くxの二乗。':'1から2の区間。上が放物線xの二乗、下が直線x。縦の長さはxの二乗引くx。'}>
   <path d={upperPath+' '+lowerPath+' Z'} fill={teal} opacity=".12"/><Axes p={p} xTicks={[1,2]} yTicks={[1,4]}/>
   <path d={p.path(x=>x,0,2)} fill="none" stroke={teal} strokeWidth="2.5"/>
@@ -113,6 +130,6 @@ function Between({stage}:{stage:number}){
 }
 export default function Math2CalculusDiagram({kind,stage,reduce}:Props){
  return <div className="math2-calculus-diagram" data-calculus-diagram={kind} data-stage={stage}>
-  {kind==='m2-calculus-average'?<Average/>:kind==='m2-calculus-secant'?<Secant stage={stage} reduce={reduce}/>:kind==='m2-calculus-signs'?<Signs stage={stage}/>:kind==='m2-calculus-extrema'?<Extrema stage={stage}/>:kind==='m2-calculus-interval'?<Interval stage={stage}/>:kind==='m2-calculus-additivity'?<Additivity stage={stage}/>:kind==='m2-calculus-signed-area'?<Area stage={stage}/>:kind==='m2-calculus-height-axis'?<Area stage={stage} height/>:kind==='m2-calculus-height-between'?<Between stage={stage}/>:null}
+  {kind==='m2-calculus-average'?<Average/>:kind==='m2-calculus-secant'?<Secant key={stage} stage={stage} reduce={reduce}/>:kind==='m2-calculus-stationary'?<Stationary/>:kind==='m2-calculus-signs'?<Signs stage={stage}/>:kind==='m2-calculus-extrema'?<Extrema stage={stage}/>:kind==='m2-calculus-interval'?<Interval stage={stage}/>:kind==='m2-calculus-additivity'?<Additivity stage={stage}/>:kind==='m2-calculus-signed-area'?<Area stage={stage}/>:kind==='m2-calculus-height-axis'?<Area stage={stage} height/>:kind==='m2-calculus-height-between'?<Between stage={stage}/>:null}
  </div>;
 }

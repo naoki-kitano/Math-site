@@ -11,10 +11,10 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'同じ色を集める',text:m`赤の玉は $3$ 個、青は $2$ 個。等確率なのは玉一つずつです。`,formulas:[],diagram:picture('equal',1)},
   {label:'個数を割合へ',text:'分母も分子も、等確率で選ばれる玉の個数です。',formulas:[m`P(\text{赤})=\frac35`,m`P(\text{青})=\frac25`]}
  ]},
- 'ma-probability-count':{title:'分母と分子を、同じ組で数える',goal:'場合の数を確率に対応させます。',check:'どの二個の組も等確率で選びます。',steps:[
-  {label:'全体の単位',text:m`赤玉 $R_1,R_2,R_3$、青玉 $B_1,B_2$ から同時に二個引きます。$R_1R_2$ と $R_2R_1$ は同じ結果です。`,formulas:[],diagram:picture('pairs',0)},
-  {label:'条件に合う組',text:'同じ一覧から、二個とも赤の三組を選びます。分子だけ順序を付け直す必要はありません。',formulas:[],diagram:picture('pairs',1)},
-  {label:'同じ単位の比',text:'赤二個の組数を、全体の組数で割ります。',formulas:[m`P(\text{赤二個})=\frac{{}_3C_2}{{}_5C_2}=\frac3{10}`]}
+ 'ma-probability-count':{title:'二個の組で数える',goal:'場合の数を確率に対応させます。',check:'',steps:[
+  {label:'全体の単位',text:m`赤玉 $3$ 個と青玉 $2$ 個から二個を同時に引きます。どの組も等確率です。両方とも赤の確率を求めます。`,formulas:[],diagram:picture('pairs',0)},
+  {label:'条件に合う組',text:m`赤二個の組は三つ。$R_1$ と $R_2$ は、順序を変えても同じ組です。`,formulas:[],diagram:picture('pairs',1)},
+  {label:'同じ単位の比',text:'分母は全体から二個を選ぶ組数、分子は赤玉だけから二個を選ぶ組数です。',formulas:[m`P(\text{赤二個})=\frac{{}_3C_2}{{}_5C_2}=\frac3{10}`]}
  ]},
  'ma-probability-complement':{title:'「少なくとも一回」の反対を除く',goal:'余事象を全体と対応させます。',check:'',steps:[
   {label:'確率の範囲',text:'必ず起こる事象の確率は1、起こり得ない事象の確率は0です。',formulas:[m`0\leqq P(A)\leqq1`]},
@@ -22,16 +22,16 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'起こらない場合を除く',text:m`「少なくとも一回表」から外れるのは、裏裏の一列だけです。`,formulas:[],diagram:picture('complement',1)},
   {label:'残る確率',text:'求める事象とその余事象は重ならず、合わせると全体になります。',formulas:[m`P(\text{少なくとも一回表})`,m`=1-P(\text{全部裏})=1-\frac14=\frac34`]}
  ]},
- 'ma-probability-union':{title:'二度数えた共通部分を、一度戻す',goal:'和事象の式と重複を対応させます。',check:m`$1$～$12$ のカードを等確率で一枚選びます。`,steps:[
-  {label:'一方を数える',text:m`事象 $A$ は $2$ の倍数。該当するカードは六枚です。`,formulas:[],diagram:picture('union',0)},
-  {label:'もう一方も数える',text:m`事象 $B$ の四枚を足すと、$6,12$ を二度ずつ数えます。`,formulas:[],diagram:picture('union',1)},
-  {label:'共通部分を一度引く',text:m`「または」には両方当てはまるカードも含みます。二度足した二枚を一度ずつ引きます。`,formulas:[m`P(A\cup B)=\frac{6+4-2}{12}=\frac23`],diagram:picture('union',2)},
+ 'ma-probability-union':{title:'重なりは一度だけ数える',goal:'和事象の式と重複を対応させます。',check:'',steps:[
+  {label:'一方を数える',text:m`$1$～$12$ のカードを等確率で一枚引きます。$2$ または $3$ の倍数になる確率は？　まず $2$ の倍数は六枚です。`,formulas:[],diagram:picture('union',0)},
+  {label:'もう一方も数える',text:m`$3$ の倍数は四枚。六枚に足すと、$6,12$ を二度ずつ数えます。`,formulas:[],diagram:picture('union',1)},
+  {label:'共通部分を一度引く',text:m`両方に含まれる $6,12$ を一度ずつ引けば、条件に合う各カードを一度だけ数えられます。`,formulas:[m`P(A\cup B)=\frac{6+4-2}{12}=\frac23`],diagram:picture('union',2)},
   {label:'公式の各項',text:'共通部分の確率を引けば、和事象の確率になります。排反なら引く項は0です。',formulas:[m`P(A\cup B)+P(A\cap B)`,m`=P(A)+P(B)`]}
  ]},
- 'ma-probability-tree':{title:'経路の中では掛け、経路どうしは足す',goal:'枝と終点を確率の式に対応させます。',check:'各回、各玉を等確率で選び、戻してよく混ぜます。',steps:[
-  {label:'一つの経路',text:m`赤を引いて戻すと、次も赤の割合は $\frac35$。一本の経路では、この割合を掛けます。`,formulas:[],diagram:picture('tree',0)},
-  {label:'終点の確率',text:'二つの枝をたどった「赤・赤」の確率は、枝の確率の積です。',formulas:[],diagram:picture('tree',1)},
-  {label:'必要な経路を合わせる',text:'異色になるのは、赤・青と青・赤。二つの経路の確率を足します。',formulas:[m`\frac6{25}+\frac6{25}=\frac{12}{25}`],diagram:picture('tree',2)}
+ 'ma-probability-tree':{title:'掛ける枝と足す経路',goal:'枝と終点を確率の式に対応させます。',check:'',steps:[
+  {label:'一つの経路',text:'袋から一個引き、戻してよく混ぜ、もう一個引きます。各玉は等確率です。違う色が出る確率を求めます。',formulas:[],diagram:picture('tree',0)},
+  {label:'終点の確率',text:m`最初に赤を引く確率は $\frac14$。戻して混ぜるので、そのうち $\frac34$ が次に青を引く経路です。`,formulas:[],diagram:picture('tree',1)},
+  {label:'必要な経路を合わせる',text:'違う色になるのは赤・青と青・赤。二つは同時には起きないので、確率を足します。',formulas:[m`\frac3{16}+\frac3{16}=\frac38`],diagram:picture('tree',2)}
  ]},
  'ma-replacement':{title:'次の袋の中身を、分子と分母へ',goal:'戻す操作の有無を確率に対応させます。',check:'',steps:[
   {label:'引く前',text:'最初が赤である確率は、赤の個数を全体の個数で割って求めます。',formulas:[m`P(\text{最初が赤})=\frac35`],diagram:picture('replacement',0)},
@@ -49,11 +49,11 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'同じ確率を集める',text:'どの並びも表二回、裏一回で、確率は同じです。一つの並びの確率を三倍します。',formulas:[m`{}_3C_2\left(\frac12\right)^2\frac12=\frac38`],diagram:picture('repeated',2)},
   {label:'公式の役割',condition:m`$0<p<1$、$n$ は正の整数、$k$ は $0\leqq k\leqq n$ を満たす整数です。`,text:m`$n$ 回の独立な試行で、毎回の成功確率を $p$ とします。成功 $k$ 回、失敗 $n-k$ 回の確率を並び順に掛け、並びの数を掛けます。`,formulas:[m`\underbrace{\vphantom{(}{}_nC_k}_{\text{並びの数}}\times\underbrace{p^k(1-p)^{n-k}}_{\text{一通りの確率}}`]}
  ]},
- 'ma-conditional-probability':{title:'条件に合う結果を、新しい全体にする',goal:'条件付き確率の分母を見える形にします。',check:'各カードを等確率で選びます。条件に合うカードが0枚なら、この割合は定義できません。',steps:[
-  {label:'元の全体',text:m`$1$～$6$ のカードを一枚引くと、番号は $3$ 以上でした。この中で偶数はどれでしょう。`,formulas:[],diagram:picture('conditional',0)},
-  {label:'条件に合う全体',text:m`$1,2$ は条件に合いません。残った四枚を分母にします。`,formulas:[],diagram:picture('conditional',1)},
-  {label:'その中の事象',text:'残った四枚のうち、偶数は二枚。その割合が条件付き確率です。',formulas:[m`P_{\text{3以上}}(\text{偶数})=\frac24=\frac12`],diagram:picture('conditional',2)},
-  {label:'公式と対応させる',text:m`条件を $A$、調べる事象を $B$ とすると、分子は両方に合う部分、分母は条件の全体です。`,formulas:[m`P_A(B)=\frac{P(A\cap B)}{P(A)}`,m`P(A)>0`]}
+ 'ma-conditional-probability':{title:'条件で分母が変わる',goal:'条件付き確率の分母を見える形にします。',check:'',steps:[
+  {label:'元の全体',text:m`$1$～$6$ のカードから一枚を等確率で引きます。番号が $3$ 以上と分かったとき、偶数である確率は？`,formulas:[],diagram:picture('conditional',0)},
+  {label:'条件に合う全体',text:m`$3$ 以上なので $1,2$ は除きます。残る四枚を新しい全体とします。`,formulas:[],diagram:picture('conditional',1)},
+  {label:'その中の事象',text:m`残った四枚のうち、偶数は $4,6$ の二枚。条件に合うものに絞って求めた確率を、条件付き確率といいます。`,formulas:[m`P_{\text{3以上}}(\text{偶数})=\frac24=\frac12`],diagram:picture('conditional',2)},
+  {label:'公式と対応させる',text:m`条件を $A$、調べる事象を $B$ とします。$P(A)$ で割るので、条件が起こる確率は $0$ より大きい必要があります。`,formulas:[m`P_A(B)=\frac{P(A\cap B)}{P(A)}`,m`P(A)>0`]}
  ]},
  'ma-probability-multiplication':{title:'事象の確率と、その条件での確率',goal:'与えられた二つの確率を、乗法定理へ対応させます。',check:m`$P(A)>0$。独立である必要はありません。`,steps:[
   {label:'条件付き確率から',text:'条件付き確率の式で、分母の確率を両辺に掛けます。',formulas:[m`P_A(B)=\frac{P(A\cap B)}{P(A)}`,m`P(A\cap B)=P(A)P_A(B)`]},

@@ -6,21 +6,21 @@ const o=(s:string)=>m`{\color{#936114}{${s}}}`;
 
 export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
  'average-rate':{
-  title:'縦の変化を、横の変化で割る',goal:'図の二つの変化量を分数へ対応させます。',check:m`$f(x)=x^2$、始めは $a=1$、終わりは $b=3$。分子と分母を同じ順に引きます。`,
+  title:'縦の変化を、横の変化で割る',goal:'図の二つの変化量を分数へ対応させます。',check:'',
   steps:[
-   {label:'横と縦の変化',text:m`$f(x)=x^2$ の $x=1$ から $3$ までを見ます。横は $3-1=2$、縦は $9-1=8$ 変わります。`,formulas:[],diagram:{kind:'m2-calculus-average',stage:0}},
-   {label:'分子と分母へ',text:'縦の変化を分子、横の変化を分母へ入れます。',formulas:[],motion:{source:m`\mathord{3-1=${o('2')}}\qquad\mathord{f(3)-f(1)=${t('8')}}`,template:m`\dfrac{${t('f(3)-f(1)')}}{${o('3-1')}}`,target:m`\dfrac{${t('8')}}{${o('2')}}=4`,parts:[{tex:m`\color{#176c82}{8}`,color:teal},{tex:m`\color{#936114}{2}`,color:ochre,targetEdge:'left'}]}},
-   {label:'二点を結ぶ傾き',text:m`横の変化 $1$ あたり、縦は平均して $4$ 変わります。二点を結ぶ直線の傾きです。`,formulas:[m`\dfrac{f(b)-f(a)}{b-a}=4`],diagram:{kind:'m2-calculus-average',stage:1}},
+   {label:'横と縦の変化',text:m`$f(x)=x^2$ で、$x$ が $1$ から $3$ まで増えるときの平均変化率を求めます。横の変化は $3-1$、縦の変化は $9-1$ です。`,formulas:[],diagram:{kind:'m2-calculus-average',stage:0}},
+   {label:'分子と分母へ',text:'縦の変化を横の変化で割ります。どちらも終わりの値から始めの値を引きます。',formulas:[],motion:{source:m`\mathord{3-1=${o('2')}}\qquad\mathord{f(3)-f(1)=${t('8')}}`,template:m`\dfrac{${t('f(3)-f(1)')}}{${o('3-1')}}`,target:m`\dfrac{${t('8')}}{${o('2')}}=4`,parts:[{tex:m`\color{#176c82}{8}`,color:teal},{tex:m`\color{#936114}{2}`,color:ochre,targetEdge:'left'}]}},
+   {label:'二点を結ぶ傾き',text:m`$a=1$ から $b=3$ まで、横に $1$ 進むと縦に平均 $4$ 上がります。これが二点を結ぶ直線の傾きです。`,formulas:[m`\dfrac{f(b)-f(a)}{b-a}=4`],diagram:{kind:'m2-calculus-average',stage:1}},
   ],
  },
  'derivative-at-point':{
-  title:'幅を小さくして、接線の傾きへ',goal:'割線の幅と差商を一緒に追います。',check:m`$f(x)=x^2$、固定する点は $(2,4)$。割線では $h\ne0$ です。`,
+  title:'割線から接線へ',goal:'割線の幅と差商を一緒に追います。',check:'',
   steps:[
-   {label:'二点の傾き',text:m`もう一つの点を $x=2+h$ に置きます。差商は、二点を結ぶ直線の傾きです。`,formulas:[m`\dfrac{f(2+h)-f(2)}h`],diagram:{kind:'m2-calculus-secant',stage:0}},
-   {label:'同じ幅で割る',text:m`分子から幅 $h$ をくくります。$h\ne0$ なので約分できます。`,formulas:[m`\dfrac{${t('h')}(4+h)}{${t('h')}}=4+h`]},
-   {label:'右から近づける',text:m`正の幅 $h$ を小さくすると、傾き $4+h$ は $4$ へ近づきます。図の数値は近似値です。`,formulas:[],diagram:{kind:'m2-calculus-secant',stage:1,animated:true}},
-   {label:'左からも近づける',text:m`負の $h$ もゼロへ近づけます。割線の傾き $4+h$ は、左からも $4$ へ近づきます。`,formulas:[],diagram:{kind:'m2-calculus-secant',stage:2,animated:true}},
-   {label:'極限が接線の傾き',text:'左右からの行き先が同じなので、その値が微分係数です。',formulas:[m`f'(2)=\lim_{h\to0}(4+h)=4`],diagram:{kind:'m2-calculus-secant',stage:3}},
+   {label:'二点の傾き',text:m`$f(x)=x^2$ 上の点 $(2,4)$ と、$x=2+h$ の点を結びます。$h\ne0$ のとき、二点を結ぶ割線の傾きは次の比です。`,formulas:[m`\dfrac{f(2+h)-f(2)}h`],diagram:{kind:'m2-calculus-secant',stage:0}},
+   {label:'同じ幅で割る',text:m`分子を展開して $h$ をくくります。$h\ne0$ なので約分できます。`,formulas:[m`(2+h)^2-2^2=4h+h^2`,m`\dfrac{${t('h')}(4+h)}{${t('h')}}=4+h`]},
+   {label:'右から近づける',text:m`$h>0$ のとき、動く点は右側にあります。$h$ が $0$ に近づくと、傾き $4+h$ は $4$ に近づきます。`,formulas:[],diagram:{kind:'m2-calculus-secant',stage:1,animated:true}},
+   {label:'左からも近づける',text:m`$h<0$ なら、点は左側にあります。こちらからも傾き $4+h$ は $4$ に近づきます。`,formulas:[],diagram:{kind:'m2-calculus-secant',stage:2,animated:true}},
+   {label:'極限が接線の傾き',text:m`左右からの極限が一致します。この値が接線の傾きで、$x=2$ での微分係数です。`,formulas:[m`f'(2)=\lim_{h\to0}(4+h)=4`],diagram:{kind:'m2-calculus-secant',stage:3}},
   ],
  },
  'derivative-function':{
@@ -51,20 +51,20 @@ export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
   ],
  },
  'derivative-sign':{
-  title:'因子の符号から、曲線の向きへ',goal:'一つの区間で、因子・導関数・増減を対応させます。',check:m`$f(x)=-x^3+3x+1$、$f'(x)=-3(x+1)(x-1)$ です。`,
+  title:'因子の符号から増減を読む',goal:'一つの区間で、因子・導関数・増減を対応させます。',check:'',
   steps:[
-   {label:'区切りを求める',text:m`導関数が $0$ になる $x=-1,1$ で、符号が変わる可能性があります。`,formulas:[m`f'(x)=-3(x+1)(x-1)`]},
-   {label:'左の区間',text:m`$x<-1$ では二因子が負。係数 $-3$ も掛けるので、導関数は負です。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:0}},
-   {label:'中央の区間',text:m`$-1<x<1$ では二因子の積が負。$-3$ 倍すると正です。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:1}},
-   {label:'右の区間',text:m`$x>1$ では二因子が正。係数 $-3$ を掛けるので、導関数は負です。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:2}},
+   {label:'区切りを求める',text:m`$f(x)=-x^3+3x+1$ の増減を調べます。導関数を因数分解し、符号が変わりうる $x=-1,1$ で区間を分けます。`,formulas:[m`f'(x)=-3x^2+3`,m`\phantom{f'(x)}=-3(x+1)(x-1)`]},
+   {label:'左の区間',text:m`$x<-1$ では二因子が負。積に $-3$ を掛けると $f'(x)<0$ なので減少します。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:0}},
+   {label:'中央の区間',text:m`$-1<x<1$ では二因子の積が負。$-3$ 倍すると $f'(x)>0$ なので増加します。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:1}},
+   {label:'右の区間',text:m`$x>1$ では二因子が正。積に $-3$ を掛けると $f'(x)<0$ なので減少します。`,formulas:[],diagram:{kind:'m2-calculus-signs',stage:2}},
   ],
  },
  'local-extrema':{
-  title:'向きが変わる点の高さ',goal:'符号の変化を極値の位置へ結びます。',check:m`$f(x)=x^3-3x$、$f'(x)=3(x+1)(x-1)$。極値の高さは元の関数で求めます。`,
+  title:'向きが変わる点の高さ',goal:'符号の変化を極値の位置へ結びます。',check:'',
   steps:[
-   {label:'増加から減少へ',text:m`$x=-1$ で導関数の符号が正から負へ変わります。高さ $f(-1)=2$ が極大値です。`,formulas:[],diagram:{kind:'m2-calculus-extrema',stage:0}},
-   {label:'減少から増加へ',text:m`$x=1$ では負から正へ変わります。高さ $f(1)=-2$ が極小値です。`,formulas:[],diagram:{kind:'m2-calculus-extrema',stage:1}},
-   {label:'符号が変わらない場合',text:m`$y=x^3$ は $x=0$ で微分係数が $0$ でも、両側で増加します。極値ではありません。`,formulas:[m`(x^3)'=3x^2`]},
+   {label:'増加から減少へ',condition:m`$f(x)=x^3-3x$、$f'(x)=3(x+1)(x-1)$。`,text:m`$x=-1$ で導関数の符号が正から負に変わります。極大値は元の関数に戻して $f(-1)=2$ です。`,formulas:[],diagram:{kind:'m2-calculus-extrema',stage:0}},
+   {label:'減少から増加へ',condition:m`$f(x)=x^3-3x$、$f'(x)=3(x+1)(x-1)$。`,text:m`$x=1$ では導関数の符号が負から正へ。極小値は $f(1)=-2$ です。`,formulas:[],diagram:{kind:'m2-calculus-extrema',stage:1}},
+   {label:'符号が変わらない場合',text:m`一方、$y=x^3$ の傾きは $x=0$ で $0$ でも、両側で正です。増加を続けるので極値はありません。`,formulas:[m`(x^3)'=3x^2`],diagram:{kind:'m2-calculus-stationary',stage:0}},
   ],
  },
  'graph-sketch':{
@@ -126,11 +126,12 @@ export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
   ],
  },
  'area-between-curves':{
-  title:'縦の長さを、積分する式へ',goal:'上の曲線と下の曲線を、差の二つの項へ対応させます。',check:m`$y=x$ と $y=x^2$ の間を、$0\le x\le2$ で考えます。交点は $(0,0),(1,1)$ です。`,
+  title:'縦の長さを、積分する式へ',goal:'上の曲線と下の曲線を、差の二つの項へ対応させます。',check:'',
   steps:[
+   {label:'交点で分ける',text:m`$0\le x\le2$ で $y=x$ と $y=x^2$ の間の面積を求めます。上下が入れ替わる位置を調べるため、交点で区間を分けます。`,formulas:[m`x=x^2\iff x(1-x)=0`,m`x=0,1`],diagram:{kind:'m2-calculus-height-between',stage:2}},
    {label:'左の区間の高さ',text:m`$0\le x\le1$ では $x-x^2=x(1-x)\ge0$。上が $x$、下が $x^2$ です。`,formulas:[m`S_{\text{左}}=\int_0^1\{${t('x')}-${o('x^2')}\}\,dx`],diagram:{kind:'m2-calculus-height-between',stage:0}},
-   {label:'右の区間の高さ',text:m`$1\le x\le2$ では上下が入れ替わります。上が $x^2$、下が $x$ です。`,formulas:[m`S_{\text{右}}=\int_1^2\{${o('x^2')}-${t('x')}\}\,dx`],diagram:{kind:'m2-calculus-height-between',stage:1}},
-   {label:'二つの面積を足す',text:'どちらも上から下を引いた非負の高さで計算します。',formulas:[m`S=\dfrac16+\dfrac56=1`]},
+   {label:'右の区間の高さ',text:m`$1\le x\le2$ では $x(1-x)\le0$。上が $x^2$、下が $x$ に入れ替わります。`,formulas:[m`S_{\text{右}}=\int_1^2\{${o('x^2')}-${t('x')}\}\,dx`],diagram:{kind:'m2-calculus-height-between',stage:1}},
+   {label:'二つの面積を足す',text:'左右で上下を確かめたので、どちらも面積は正です。二つを足します。',formulas:[m`S_{\text{左}}=\left[\dfrac{x^2}{2}-\dfrac{x^3}{3}\right]_0^1=\dfrac16`,m`S_{\text{右}}=\left[\dfrac{x^3}{3}-\dfrac{x^2}{2}\right]_1^2=\dfrac56`,m`S=\dfrac16+\dfrac56=1`]},
   ],
  },
 };

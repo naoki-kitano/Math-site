@@ -69,7 +69,7 @@ function Tiling({stage}:{stage:number}){return <>
  </svg>
  {stage>0&&<Formula tex={m`\underbrace{\frac{18}{6}}_{\text{縦の枚数}}\times\underbrace{\frac{24}{6}}_{\text{横の枚数}}=12`} display/>}
  </>;}
-function Stones({stage}:{stage:number}){return <><Table headers={['相手が取る','自分が取る','二人の合計']} rows={[[<F key="cell-45" tex="1"/>,<F key="cell-46" tex="2"/>,<F key="cell-47" tex="3"/>],[<F key="cell-48" tex="2"/>,<F key="cell-49" tex="1"/>,<F key="cell-50" tex="3"/>]]}/>{stage>0&&<><P text="二人が取り終えた後の残り"/><Formula tex={m`6\longrightarrow3\longrightarrow0`} display/><P text="最後の $0$ は、自分が最後の石を取った後です。"/></>}</>;}
+function Stones({stage}:{stage:number}){return <><Table headers={['相手が取る','自分が取る','二人の合計']} rows={[[<F key="cell-45" tex="1"/>,<F key="cell-46" tex="2"/>,<F key="cell-47" tex="3"/>],[<F key="cell-48" tex="2"/>,<F key="cell-49" tex="1"/>,<F key="cell-50" tex="3"/>]]}/>{stage>0&&<><P text="二人が取り終えた後の残り"/><Formula tex={m`6\longrightarrow3\longrightarrow0`} display/></>}</>;}
 export default function MathAIntegerStructure({kind,stage}:{kind:string;stage:number;reduce:boolean}){
  switch(kind){
   case 'ma-integer-factor-pairs':return <FactorPairs stage={stage}/>;

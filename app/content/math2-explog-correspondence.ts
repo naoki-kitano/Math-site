@@ -38,11 +38,11 @@ export const math2ExplogCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'logarithmic-equations':{
-  title:'真数条件と不等式を重ねる',goal:m`$\log_2(x-1)\le\log_2(5-x)$ を解きます。`,check:m`底は $2>1$。二つの真数はともに正です。`,
+  title:'真数条件と不等式を重ねる',goal:m`$\log_2(x-1)\le\log_2(5-x)$ を解きます。`,check:'',
   steps:[
-   {label:'二つの真数条件',text:m`この不等式では、まず $x-1>0$ と $5-x>0$ を同時に満たす範囲を求めます。`,formulas:[m`\log_2(x-1)\le\log_2(5-x)`],diagram:{kind:'m2-explog-interval',stage:0}},
+   {label:'二つの真数条件',text:m`真数はどちらも正なので、$x-1>0$ と $5-x>0$ を同時に満たす範囲に限ります。`,formulas:[m`\log_2(x-1)\le\log_2(5-x)`],diagram:{kind:'m2-explog-interval',stage:0}},
    {label:'増加性で比較する',text:m`底が $2>1$ なので、対数の大小は真数の大小と一致します。`,formulas:[m`x-1\le5-x\iff x\le3`],diagram:{kind:'m2-explog-interval',stage:1}},
-   {label:'重なる部分を残す',text:m`$x=1$ は左の真数が $0$ なので除きます。$x=3$ は両方が $2$ で等しいので含めます。`,formulas:[],diagram:{kind:'m2-explog-interval',stage:2}}
+   {label:'重なる部分を残す',text:m`$x=1$ では左の真数が $0$ なので除きます。$x=3$ ではどちらの真数も $2$ なので含めます。`,formulas:[],diagram:{kind:'m2-explog-interval',stage:2}}
   ]
  },
  'common-logarithm':{

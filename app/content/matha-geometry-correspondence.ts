@@ -53,9 +53,9 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('外心から頂点へ',m`外心 $O$ から三頂点へ引いた線分は、同じ外接円の半径です。`,[m`OA=OB=OC`], 'centers',1),
   s('直角三角形では',m`直角の頂点は斜辺を直径とする円周上にあります。外心は斜辺の中点、半径は斜辺の半分です。`,[], 'centers',2)
  ]},
- 'ma-ceva':{title:'三辺を同じ向きに巡る',goal:'辺の各部分を三つの比に対応させます。',check:m`$D,E,F$ は三辺の内部、$AD,BE,CF$ は一点で交わります。`,steps:[
-  s('一辺目の比',m`$B$ から $C$ へたどり、$D$ の手前を分子 $BD$、先を分母 $DC$ にします。`,[m`\frac{BD}{DC}=\frac23`], 'ceva',0),
-  s('次も同じ向きに',m`続けて $C\to A$、$A\to B$ と巡ります。前半を分子、後半を分母にそろえます。`,[m`\frac{BD}{DC}\cdot\frac{CE}{EA}\cdot\frac{AF}{FB}=1`], 'ceva',1),
+ 'ma-ceva':{title:'三辺を同じ向きに巡る',goal:'辺の各部分を三つの比に対応させます。',check:'',steps:[
+  s('一辺目の比',m`辺 $BC,CA,AB$ の内点を順に $D,E,F$ とし、$AD,BE,CF$ は一点で交わります。$BD:DC=2:3$ とします。`,[m`\frac{BD}{DC}=\frac23`], 'ceva',0),
+  s('次も同じ向きに',m`$B\to C\to A\to B$ と巡り、各辺で先に通る部分を分子にします。三本が一点で交わるので、チェバの定理で積は $1$ です。`,[m`\frac{BD}{DC}\cdot\frac{CE}{EA}\cdot\frac{AF}{FB}=1`], 'ceva',1),
   s('求める比を一つ残す',m`$CE:EA=3:4$ と分かれば、残る一つの比を求められます。`,[m`\frac23\cdot\frac34\cdot\frac{AF}{FB}=1`,m`\frac{AF}{FB}=2\quad\Rightarrow\quad AF:FB=2:1`])
  ]},
  'ma-menelaus':{title:'外点でも辺を巡る',goal:'外点を含む三つの比をそろえます。',check:m`$D,E$ は辺 $BC,CA$ の内部、$F$ は $AB$ の $B$ 側延長上。$D,E,F$ は一直線です。`,steps:[
@@ -92,13 +92,13 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('接線の半直線を選ぶ',m`接線のうち、直線 $AB$ を挟んで $C$ と反対側にある半直線を $AT$ とすると、$\angle TAB=\angle ACB$ です。`,[], 'tangent-chord',1),
   s('反対向きの半直線',m`$AT$ と反対向きを $AS$ とすると、二つの接弦角の和は $180^\circ$ です。`,[m`\angle TAB=50^\circ\quad\Rightarrow\quad\angle SAB=130^\circ`], 'tangent-chord',2)
  ]},
- 'ma-power-of-point':{title:'同じ起点から測る積',goal:'割線の全長を作ってから方べきに対応させます。',check:'円内では交点、円外では外点を起点にして測ります。',steps:[
+ 'ma-power-of-point':{title:'同じ起点から測る積',goal:'割線の全長を作ってから方べきに対応させます。',check:'',steps:[
   s('円内の交点から両端へ',m`二つの弦 $AB,CD$ が円内の点 $P$ で交わります。各弦の両端までを、どちらも $P$ から測ります。`,[], 'power',3),
-  s('相似の比を積に直す',m`対頂角と同じ弧の円周角から $\triangle APC\sim\triangle DPB$。辺の対応から、二つの積が等しいと分かります。`,[m`\frac{PA}{PD}=\frac{PC}{PB}`,m`PA\cdot PB=PC\cdot PD`]),
-  s('二つの部分から全長へ',m`円の外では $P,A,B$ の順。遠い交点までを測るので、$PB=PA+AB=3+5$ です。`,[m`PB=PA+AB=3+5=8`], 'power',0),
-  s('同じ起点の二組を対応',m`別の割線も同じ起点 $P$ から測ります。近い交点までと遠い交点までの積を比べます。`,[m`${blue('PA')}\cdot${gold('PB')}=${blue('PC')}\cdot${gold('PD')}`], 'power',1),
+  s('相似の比を積に直す',m`$P$ の対頂角と、弧 $BC$ に対する円周角が等しいので $\triangle APC\sim\triangle DPB$。相似比を積に直します。`,[m`\frac{PA}{PD}=\frac{PC}{PB}`,m`PA\cdot PB=PC\cdot PD`], 'power',3),
+  s('二つの部分から全長へ',m`円外の $P$ から順に $A,B$ と交わる割線で、$PA=3$、$AB=5$。遠い交点までの長さを求めます。`,[m`PB=PA+AB=3+5=8`], 'power',0),
+  s('同じ起点の二組を対応',m`もう一本の割線が円と順に $C,D$ で交わります。$P$ の角は共通で、弧 $AC$ に対する円周角も等しいので $\triangle PBC\sim\triangle PDA$。`,[m`\frac{PB}{PD}=\frac{PC}{PA}`,m`${blue('PA')}\cdot${gold('PB')}=${blue('PC')}\cdot${gold('PD')}`], 'power',1),
   s('残る長さを求める',m`$PC=2$ なら、$PA\cdot PB=3\times8$ をもう一方の積へ入れます。`,[m`3\times8=2\times PD\quad\Rightarrow\quad PD=12`]),
-  s('接線の場合',m`一方が接線 $PT$ なら、その長さを二回掛けた $PT^2$ が対応します。接弦定理を使う相似が根拠です。`,[m`PT^2=3\times8=24`,m`PT=2\sqrt6`], 'power',2)
+  s('接線の場合',m`接線 $PT$ を引くと、接弦定理より $\angle PTA=\angle PBT$。$P$ の角も共通なので $\triangle PTA\sim\triangle PBT$。`,[m`PT:PB=PA:PT`,m`PT^2=3\times8=24\ \Rightarrow\ PT=2\sqrt6`], 'power',2)
  ]},
  'ma-two-circles':{title:'半径の和と差',goal:'中心間距離を二つの境界と比べます。',check:'半径は正です。中心と半径がともに同じ場合は、同じ円です。',steps:[
   s('外側で触れるとき',m`半径 $5,2$ の円が外接すると、接点を挟んだ二つの半径で中心間をつなぎます。`,[m`d=5+2=7`], 'circles',0),
@@ -106,11 +106,11 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('二つの境界の間',m`中心間距離が差より大きく、和より小さいと二点で交わります。境界より外なら交わりません。`,[m`3<d<7`], 'circles',2),
   s('一致は別に確かめる',m`$r=s=3,d=0$ では中心も半径も同じです。二つの円は重なり、全ての点を共有します。`,[], 'circles',3)
  ]},
- 'ma-common-tangents':{title:'半径から直角三角形へ',goal:'共通接線で現れる半径の差・和を対応させます。',check:'中心間距離は、外共通接線では半径差より、内共通接線では半径和より大きいものとします。',steps:[
-  s('二本とも接線に垂直',m`外共通接線の接点を $T,U$ とします。$OT=3,PU=1,OP=5$。二本の半径は平行で、中心は接線の同じ側です。`,[], 'common',0),
+ 'ma-common-tangents':{title:'半径から直角三角形へ',goal:'共通接線で現れる半径の差・和を対応させます。',check:'',steps:[
+  s('二本とも接線に垂直',m`外共通接線と二円の接点を $T,U$ とします。$OT=3,PU=1,OP=5$。二本の半径は接線に垂直なので平行です。`,[], 'common',0),
   s('同じ長さを差し引く',m`$OT$ 上に $TH=PU=1$ となる $H$ を取ると、$HTUP$ は長方形です。$OH=3-1=2$、$HP=TU$ になります。`,[], 'common',1),
   s('斜辺と一辺に対応させる',m`直角三角形 $OHP$ の斜辺は $OP=5$。接点間の長さ $TU$ は $HP$ に対応します。`,[m`TU=HP=\sqrt{5^2-2^2}=\sqrt{21}`], 'common',2),
   s('中心が反対側なら和',m`同じ二円の内共通接線を引きます。$OT=3$ を $TH=PU=1$ だけ延ばすと、$OH=4$ です。`,[m`TU=HP=\sqrt{5^2-4^2}=3`], 'common',3),
-  s('一般の長さ',m`半径を $r,s$、中心間距離を $d$ とすると、同じ三平方の定理に対応させられます。`,[m`\text{外：}\sqrt{d^2-(r-s)^2}`,m`\text{内：}\sqrt{d^2-(r+s)^2}`])
+  s('一般の長さ',m`二円の半径を $r,s$、中心間距離を $d$ とします。外側は $d>|r-s|$、内側は $d>r+s$ なら、次の長さの線分ができます。`,[m`\text{外：}\sqrt{d^2-(r-s)^2}`,m`\text{内：}\sqrt{d^2-(r+s)^2}`])
  ]}
 };

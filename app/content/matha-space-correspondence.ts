@@ -3,13 +3,13 @@ const m=String.raw;
 const d=(kind:string,stage:number)=>({kind:"ma-space-"+kind,stage,animated:kind==="projection"||kind==="section"&&stage<3});
 export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
  "ma-construction-bisectors":{
-  title:"等距離から二等分線へ",goal:"作図で作った等しさを、線や角に対応させます。",check:"目盛りのない定規とコンパスを使います。",
+  title:"等距離から二等分線へ",goal:"作図で作った等しさを、線や角に対応させます。",check:'',
   steps:[
-   {label:"同じ半径の二円",text:m`線分 $AB$ の両端を中心に、同じ半径の円弧を描きます。二交点を作るため、半径は $AB$ の半分より大きく取ります。`,formulas:[],diagram:d("bisectors",0)},
+   {label:"同じ半径の二円",text:m`目盛りのない定規とコンパスを使います。$A,B$ を中心に同じ半径の円弧を描きます。二点で交わるよう、半径は $AB$ の半分より大きくします。`,formulas:[],diagram:d("bisectors",0)},
    {label:"二つの等距離",text:m`交点 $P,Q$ は、それぞれ $A,B$ から等距離です。この二点を通る直線が、等距離の点の集まりになります。`,formulas:[m`{\color{#176c82}{PA=PB}},\qquad {\color{#936114}{QA=QB}}`],diagram:d("bisectors",1)},
    {label:"線分の中点と直角",text:m`$PA=PB$、$QA=QB$、$PQ$ は共通なので $\triangle APQ\equiv\triangle BPQ$。$PQ$ は二等辺三角形 $APB$ の頂角を二等分し、底辺の中点 $M$ で直交します。`,formulas:[m`AM=BM,\qquad PQ\perp AB`],diagram:d("bisectors",2)},
    {label:"角でも等しい辺を作る",text:m`同じ円の半径で $OP=OQ$ を作ります。次に同じ半径の円弧で $PR=QR$ を作ります。$R$ は角の内部で、$O$ と異なる点です。`,formulas:[],diagram:d("angle-bisector",0)},
-   {label:"対応する角が等しい",text:m`$OR$ は共通。三辺がそれぞれ等しいので二つの三角形は合同です。対応する角を読むと、半直線 $OR$ が角を二等分しています。`,formulas:[m`\triangle OPR\equiv\triangle OQR`,m`\angle POR=\angle ROQ`],diagram:d("angle-bisector",1)}
+   {label:"対応する角が等しい",text:m`$OR$ は共通です。三辺がそれぞれ等しいので二つの三角形は合同となり、対応する角が等しくなります。`,formulas:[m`\triangle OPR\equiv\triangle OQR`,m`\angle POR=\angle ROQ`],diagram:d("angle-bisector",1)}
   ]
  },
  "ma-construction-perpendicular":{
@@ -21,9 +21,9 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  "ma-construction-division":{
-  title:"補助線の比を移す",goal:"線分を2対3に内分する点を作ります。",check:"補助半直線は直線 $AB$ とは異なる向きに取ります。",
+  title:"補助線の比を移す",goal:"線分を2対3に内分する点を作ります。",check:'',
   steps:[
-   {label:"比の和を全体にする",text:m`$2:3$ に分けるには、補助半直線に同じ長さを $5$ 回取ります。二つ目の点を $D$、五つ目を $C$ とします。`,formulas:[m`{\color{#176c82}{AD}}:{\color{#936114}{DC}}=2:3`],diagram:d("division",0)},
+   {label:"比の和を全体にする",text:m`$AB$ を $2:3$ に内分します。$A$ から直線 $AB$ 上にない半直線を引き、同じ長さを五回取ります。二つ目の点を $D$、五つ目を $C$ とします。`,formulas:[m`{\color{#176c82}{AD}}:{\color{#936114}{DC}}=2:3`],diagram:d("division",0)},
    {label:"平行線で位置を移す",text:m`$CB$ を結び、$D$ からこれに平行な直線を作ります。元の線分との交点を $P$ とします。`,formulas:[m`DP\parallel CB`],diagram:d("division",1)},
    {label:"対応する部分と全体",text:m`平行線から二つの三角形は相似です。部分の辺 $AD,AP$ と、全体の辺 $AC,AB$ を対応させます。`,formulas:[m`\triangle ADP\sim\triangle ACB`,m`\frac{\color{#176c82}{AP}}{AB}=\frac{\color{#176c82}{AD}}{AC}=\frac25`],diagram:d("division",2)},
    {label:"残りの部分を対応させる",text:m`全体が $5$、$AP$ が $2$ に対応するので、残りの $PB$ は $3$ に対応します。`,formulas:[m`{\color{#176c82}{AP}}:{\color{#936114}{PB}}=2:3`],diagram:d("division",3)}
@@ -48,11 +48,11 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  "ma-space-lines-planes":{
-  title:"面内の二本との関係",goal:"直線や二平面が垂直になる条件を調べます。",check:"直方体の下の面は $ABCD$、上の面は $EFGH$ です。",
+  title:"面内の二本との関係",goal:"直線や二平面が垂直になる条件を調べます。",check:'',
   steps:[
-   {label:"一本との直角だけでは足りない",text:m`$AB\perp AD$ ですが、$AB$ は底面 $ABCD$ の中にあります。面内の一本との直角だけで、面への垂直とはいえません。`,formulas:[],diagram:d("planes",0)},
+   {label:"一本との直角だけでは足りない",text:m`直方体で $AB\perp AD$ ですが、$AB$ は底面 $ABCD$ 上にあります。面内の一本と直角でも、その面に垂直とは限りません。`,formulas:[],diagram:d("planes",0)},
    {label:"交わる二本との直角",text:m`$AE$ は、底面内で点 $A$ で交わる $AB,AD$ の両方に垂直です。この二本との関係から、底面への垂直が分かります。`,formulas:[m`AE\perp AB,\quad AE\perp AD`,m`AE\perp\text{平面 }ABCD`],diagram:d("planes",1)},
-   {label:"二面の角を取り出す",text:m`二面の交線は $AB$。$A$ で交線に垂直な線を各面に一本ずつ取ると、二面の角は $\angle DAE$ です。`,formulas:[m`\angle DAE=90^\circ`],diagram:d("planes",2)},
+   {label:"二面の角を取り出す",text:m`底面 $ABCD$ と側面 $ABFE$ の交線は $AB$。$A$ で交線に垂直な線を各面に取ると、二面の角は $\angle DAE$ です。`,formulas:[m`\angle DAE=90^\circ`],diagram:d("planes",2)},
    {label:"面を広げても交わらない",text:m`底面 $ABCD$ と上面 $EFGH$ は向かい合う面です。面を広げても交わらないので平行です。`,formulas:[],diagram:d("planes",3)}
   ]
  },
@@ -66,13 +66,13 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  "ma-solid-sections":{
-  title:"切り口を面ごとにつなぐ",goal:"三つの中点を通る切り口を作ります。",check:"一辺 $2$ の立方体です。図は位置関係を表す見取図です。",
+  title:"切り口を面ごとにつなぐ",goal:"三つの中点を通る切り口を作ります。",check:'',
   steps:[
-   {label:"同じ面の二点を探す",text:m`$A$ 側から見た立方体です。$AB,AD,AE$ の中点を $P,Q,R$ とし、底面上の $P,Q$ を結びます。`,formulas:[],diagram:d("section",0)},
+   {label:"同じ面の二点を探す",text:m`一辺 $2$ の立方体で、$AB,AD,AE$ の中点を $P,Q,R$ とします。まず同じ底面にある $P,Q$ を結びます。`,formulas:[],diagram:d("section",0)},
    {label:"隣の面へ進む",text:m`$Q,R$ は側面 $ADHE$ にあります。切断面とこの側面の交わりが、次の辺 $QR$ です。`,formulas:[],diagram:d("section",1)},
    {label:"最初の点へ戻る",text:m`$R,P$ は側面 $ABFE$ にあります。$RP$ を結ぶと三辺が閉じ、切り口は三角形 $PQR$ になります。`,formulas:[],diagram:d("section",2)},
-   {label:"三辺の長さを対応させる",text:m`$AP=AQ=AR=1$。切り口の三辺は、どれも直角を挟む二辺が $1$ の三角形の斜辺です。長さが等しいので正三角形です。`,formulas:[m`PQ=QR=RP=\sqrt{1^2+1^2}=\sqrt2`],diagram:d("section",3)},
-   {label:"底面に平行な切り口",text:m`$AE,BF,CG,DH$ の中点は同じ高さにあります。結ぶと底面に平行な切り口になり、一辺 $2$ の正方形です。`,formulas:[],diagram:d("parallel-section",0)}
+   {label:"三辺の長さを対応させる",text:m`$AP=AQ=AR=1$。切り口の三辺はどれも、長さ $1$ の二辺が直角をなす三角形の斜辺です。よって切り口は正三角形です。`,formulas:[m`PQ=QR=RP=\sqrt{1^2+1^2}=\sqrt2`],diagram:d("section",3)},
+   {label:"底面に平行な切り口",text:m`今度は一辺 $2$ の立方体で、$AE,BF,CG,DH$ の中点を結びます。どれも同じ高さなので、切り口は底面に平行な一辺 $2$ の正方形です。`,formulas:[],diagram:d("parallel-section",0)}
   ]
  },
  "ma-polyhedron-counts":{

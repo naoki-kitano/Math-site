@@ -1,5 +1,5 @@
 import type {CSSProperties,ReactNode} from "react";
-import {MathText} from "./MathText";
+import {Formula,MathText} from "./MathText";
 
 const m=String.raw;
 const blue="#176c82",gold="#936114",red="#a94442",ink="#263c53";
@@ -15,17 +15,16 @@ function DieCards({kind,stage}:{kind:string;stage:number}){
  const inA=(v:number)=>union?v%2===0:independent?v%2===0:v>=3;
  const inB=(v:number)=>union?v%3===0:independent?(second?v%3===0:v%2===1):v%2===0;
  return <figure style={frame}>
-  <Caption><Math text={union?m`$A$：$2$ の倍数、$B$：$3$ の倍数`:independent?(second?m`$A$：偶数、$B$：$3$ の倍数`:m`$A$：偶数、$B$：奇数`):m`$1$～$6$ のカードで、$3$ 以上と分かったとき`}/></Caption>
+  {(union||independent)&&<Caption><Math text={union?m`$A$：$2$ の倍数、$B$：$3$ の倍数`:second?m`$A$：偶数、$B$：$3$ の倍数`:m`$A$：偶数、$B$：奇数`}/></Caption>}
   <div style={grid(union?6:3)}>{Array.from({length:n},(_,i)=>i+1).map(v=>{
-   const a=inA(v),b=inB(v),selected=union?(stage===0?a:stage===1?b:a||b):independent?a||b:(stage===0||a);
-   const color=a&&b?ink:a?blue:gold;
+   const a=inA(v),b=inB(v),selected=union?(stage===0?a:stage===1?b:a||b):independent?a||b:stage>0&&a;
+   const color=kind==='conditional'?(stage>=2&&b?blue:ink):a&&b?ink:a?blue:gold;
    return <div key={v} style={{...cell(selected,color),opacity:!union&&!independent&&stage>0&&!a ? .3 : 1}}>
     <Math text={`$${v}$`}/>
     {(union||independent)&&<div style={{fontSize:14,minHeight:23}}><Math text={a&&b?"$A,B$":a?"$A$":b?"$B$":""}/></div>}
     {!union&&!independent&&stage>=2&&a&&b&&<div style={{fontSize:14,color:blue}}>偶数</div>}
    </div>;
   })}</div>
-  {!union&&!independent&&stage>=1&&<Caption><Math text={stage===1?m`条件に合う全体：$3,4,5,6$ の $4$ 枚`:m`その中の偶数：$4,6$ の $2$ 枚`}/></Caption>}
   {union&&stage===1&&<Caption><Math text={m`$6,12$ は $A$ と $B$ の両方に含まれます。`}/></Caption>}
  </figure>;
 }
@@ -59,27 +58,35 @@ function Balls({stage,replace=false}:{stage:number;replace?:boolean}){
 }
 function PairCards({stage}:{stage:number}){
  const names=["R_1","R_2","R_3","B_1","B_2"],pairs=names.flatMap((a,i)=>names.slice(i+1).map(b=>[a,b]));
- return <figure style={frame}><Caption><Math text={m`全体：二個の組 $10$ 通り`}/></Caption><div style={grid(2)}>
-  {pairs.map(([a,b])=><div key={a+b} style={{...cell(stage>0&&a.startsWith("R")&&b.startsWith("R"),red),fontSize:16}}><Math text={m`$\{${a},${b}\}$`}/></div>)}
+ return <figure style={frame}><Caption><Math text={m`$R$ は赤玉、$B$ は青玉（全 $10$ 組）`}/></Caption><div style={grid(2)}>
+  {pairs.map(([a,b])=><div key={a+b} style={{...cell(stage>0&&a.startsWith("R")&&b.startsWith("R"),red),padding:"3px 1px",fontSize:16}}><Formula tex={m`\{{\color{${a.startsWith("R")?red:ballBlue}}{${a}}},{\color{${b.startsWith("R")?red:ballBlue}}{${b}}}\}`}/></div>)}
  </div></figure>;
 }
-export function ProbabilityPaths({stage=2}:{stage?:number}){
- const active=(index:number)=>stage>=2?index===1||index===2:index===0;
- const leaves=[{name:"赤・赤",color:"赤",prob:m`\frac35`,result:m`\frac9{25}`},{name:"赤・青",color:"青",prob:m`\frac25`,result:m`\frac6{25}`},{name:"青・赤",color:"赤",prob:m`\frac35`,result:m`\frac6{25}`},{name:"青・青",color:"青",prob:m`\frac25`,result:m`\frac4{25}`}];
+// The first pass and the worked example have different bags. The second
+// draw uses the same probabilities because the first ball is returned.
+export function ProbabilityPaths({stage=2,example=false}:{stage?:number;example?:boolean}){
+ const active=(index:number)=>index===1||stage>=2&&index===2;
+ const [reds,blues]=example?[3,2]:[1,3];
+ const total=reds+blues;
+ const options=[{color:"赤",value:reds,tint:red},{color:"青",value:blues,tint:ballBlue}]
+  .map(row=>({...row,prob:m`\frac${row.value}${total}`}));
+ const leaves=options.flatMap(first=>options.map(second=>({
+   ...second,name:first.color+"・"+second.color,result:m`\frac${first.value*second.value}{${total*total}}`,
+ })));
  return <figure style={frame}>
-  <Caption><Math text={m`赤 $3$ 個・青 $2$ 個`}/></Caption>
-  <div style={{position:"relative",height:stage===0?176:218,fontSize:16}} role="group" aria-label="上から一回目、二回目へ進む樹形図。枠の経路をたどる。">
+  <Caption><Math text={m`赤玉 $${reds}$ 個・青玉 $${blues}$ 個`}/></Caption>
+  <div style={{position:"relative",height:stage===0?176:226,fontSize:16}} role="group" aria-label="上から一回目、二回目へ進む樹形図。枠の経路をたどる。">
    <svg viewBox={`0 0 100 ${stage===0?176:218}`} preserveAspectRatio="none" style={{position:"absolute",inset:0,width:"100%",height:"100%"}} aria-hidden="true">
     {[25,75].map((x,i)=><path key={x} d={`M50 8 L${x} 57`} stroke={stage>=2||i===0?blue:"#bdcbd6"} fill="none" strokeWidth="2" vectorEffect="non-scaling-stroke"/>)}
     {[12.5,37.5,62.5,87.5].map((x,i)=><path key={x} d={`M${i<2?25:75} 85 L${x} 138`} stroke={active(i)?blue:"#bdcbd6"} fill="none" strokeWidth={active(i)?2.5:1.5} vectorEffect="non-scaling-stroke"/>)}
    </svg>
-   {[{x:25,color:"赤",prob:m`\frac35`},{x:75,color:"青",prob:m`\frac25`}].map((r,i)=><div key={r.color} style={{position:"absolute",left:`${r.x}%`,top:43,transform:"translateX(-50%)",background:"var(--panel,#fff)",padding:"4px 6px",border:`1.5px solid ${stage>=2||i===0?blue:"#d5dfe8"}`,borderRadius:7,display:"flex",alignItems:"center",gap:5}}><span>{r.color}</span><Math text={`$${r.prob}$`}/></div>)}
+   {options.map((r,i)=><div key={r.color} style={{position:"absolute",left:`${25+50*i}%`,top:43,transform:"translateX(-50%)",background:"var(--panel,#fff)",padding:"4px 6px",border:`1.5px solid ${stage>=2||i===0?blue:"#d5dfe8"}`,borderRadius:7,display:"flex",alignItems:"center",gap:5}}><span style={{color:r.tint}}>{r.color}</span><Math text={`$${r.prob}$`}/></div>)}
    {leaves.map((leaf,i)=><div key={leaf.name} style={{position:"absolute",left:`${i*25}%`,top:132,width:"25%",textAlign:"center"}}>
-    <div style={{display:"inline-flex",alignItems:"center",gap:3,background:"var(--panel,#fff)",padding:"4px 1px",border:`1.5px solid ${active(i)?blue:"#d5dfe8"}`,borderRadius:7}}><span>{leaf.color}</span><Math text={`$${leaf.prob}$`}/></div>
+    <div style={{display:"inline-flex",alignItems:"center",gap:3,background:"var(--panel,#fff)",padding:"4px 1px",border:`1.5px solid ${active(i)?blue:"#d5dfe8"}`,borderRadius:7}}><span style={{color:leaf.tint}}>{leaf.color}</span><Math text={`$${leaf.prob}$`}/></div>
     {stage>=1&&active(i)&&<div style={{fontSize:14,marginTop:5}}>{leaf.name}<div><Math text={`$${leaf.result}$`}/></div></div>}
    </div>)}
   </div>
-  {stage===1&&<Caption><Math text={m`赤・赤：$\frac35\times\frac35=\frac9{25}$`}/></Caption>}
+  {stage===1&&<Caption><Math text={m`赤・青：$${options[0].prob}\times${options[1].prob}=${leaves[1].result}$`}/></Caption>}
  </figure>;
 }
 function DiceRectangle({stage}:{stage:number}){

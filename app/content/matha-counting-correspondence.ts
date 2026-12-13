@@ -19,11 +19,11 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-changing-options':{
-  title:'一の位で場合分け',goal:'二桁の偶数を、重ならない場合に分けます。',check:m`カード $0,1,2,3$ は各一枚。同じカードを二度使わず、十の位は $0$ にしません。`,
+  title:'一の位で場合分け',goal:'二桁の偶数を、重ならない場合に分けます。',check:'',
   steps:[
-   {label:'一の位が0',text:m`一の位は $0$ か $2$。$0$ を使うと、十の位には $1,2,3$ が残ります。`,formulas:[],diagram:view('changing',0)},
-   {label:'一の位が2',text:m`一の位を $2$ にすると、十の位は $1,3$。$0$ は先頭にできず、$2$ は使用済みです。`,formulas:[],diagram:view('changing',1)},
-   {label:'場合ごとの個数を足す',text:'一の位が違うので、二つの場合は重なりません。候補数は同じではないため、それぞれ数えて足します。',formulas:[],diagram:view('changing',2)}
+   {label:'一の位が0',text:m`$0,1,2,3$ のカードから異なる二枚で二桁の偶数を作ります。一の位が $0$ なら、十の位は $1,2,3$ です。`,formulas:[],diagram:view('changing',0)},
+   {label:'一の位が2',text:m`一の位が $2$ なら、十の位は $1,3$。$0$ は先頭に置けず、$2$ はもう使っています。`,formulas:[],diagram:view('changing',1)},
+   {label:'場合ごとの個数を足す',text:m`偶数の一の位は $0$ か $2$。この二通りは重ならないので、個数を足します。`,formulas:[],diagram:view('changing',2)}
   ]
  },
  'ma-set-count':{

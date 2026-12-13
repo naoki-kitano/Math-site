@@ -1,0 +1,107 @@
+// Follow an explanation through changes in height. A short passage can
+// inherit the scroll position of a taller one even with no overflow.
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {mkdir,writeFile} from "node:fs/promises";
+import {loadContent} from "./content-module.mjs";
+
+const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
+const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
+const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
+const out=env.MATHCANVAS_SCREENSHOTS??`outputs/formulas-${engine}-${width}`;
+const selected=env.MATHCANVAS_SLUGS?.split(",");
+const {formulaCorrespondence:lessons}=await loadContent("formula-correspondence");
+const targets=Object.entries(lessons).filter(([slug])=>!selected||selected.includes(slug));
+assert.ok(targets.length);
+if(selected)assert.equal(targets.length,selected.length);
+const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
+await mkdir(out,{recursive:true});
+const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
+const page=await browser.newPage({
+  ...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
+  viewport:{width,height},deviceScaleFactor:1,locale:"ja-JP",reducedMotion:"reduce",
+});
+page.setDefaultTimeout(12000);
+
+async function read(panel) {
+  await document.fonts.ready;
+  const frame=()=>new Promise(requestAnimationFrame);
+  await frame();
+  await frame();
+  const box=node=>node.getBoundingClientRect();
+  const title=box(panel.querySelector(":scope > h3"));
+  const body=box(panel.querySelector("[data-step-content]"));
+  const nav=box(panel.querySelector(".learning-step-controls"));
+  const button=box(panel.querySelector(".step-next"));
+  const top=box(document.querySelector(".topbar")).bottom;
+  // A short right side can be left on its own line without overflow.
+  // KaTeX breaks at .base boundaries. Read the real line transitions
+  // for editorial review, including the few intentionally long displays.
+  const wraps=[];
+  for(const el of panel.querySelectorAll("[data-tex]")){
+    const parts=[...el.querySelectorAll(".katex-html > .base")].filter(node=>node.getClientRects().length);
+    const breaks=[];
+    for(let i=1;i<parts.length;i++){
+      const a=box(parts[i-1]),b=box(parts[i]);
+      if(b.left<a.right-2&&b.bottom>a.bottom+2)breaks.push(i);
+    }
+    if(breaks.length)wraps.push({
+      display:el.classList.contains("display"),tex:el.dataset.tex,
+      parts:parts.map(n=>n.textContent),breaks,
+    });
+  }
+  const issues=[];
+  const fits=body.bottom-title.top<=nav.top-top-16;
+  if(title.top<top-1&&(title.bottom>top+1||fits))issues.push("heading");
+  if(body.top<top-1)issues.push("start");
+  if(body.bottom>nav.top+1)issues.push("end");
+  if(button.bottom>innerHeight+1||button.top<0)issues.push("button");
+  if(document.documentElement.scrollWidth>innerWidth+1)issues.push("page-width");
+  if(panel.querySelector(".katex-error,.math-error"))issues.push("math");
+  return {
+    slug:panel.dataset.formulaLesson,index:Number(panel.dataset.stage),
+    y:title.top,body:[body.top,body.bottom],viewport:[top,nav.top],fits,
+    button:[button.left,button.top],issues,wraps,
+  };
+}
+
+const states=[],failures=[];
+page.on("pageerror",e=>failures.push(String(e)));
+try{
+  for(const [slug,{steps}] of targets){
+    try{
+      await page.goto(base+"/learn/"+slug+(env.MATHCANVAS_STATIC==="1"?".html":"")+"#basics",{waitUntil:"domcontentloaded"});
+      const root=page.locator(`[data-formula-lesson="${slug}"]:visible`);
+      await root.waitFor();
+      // Static HTML precedes the effect that aligns #basics. The panel
+      // must first be ready for the same click as the subsequent stages.
+      await page.waitForFunction(()=> {
+        const el=document.querySelector(".task-pane:not([hidden]) [data-formula-lesson]");
+        return el&&Object.keys(el).some(k=>k.startsWith("__reactProps$"));
+      });
+      await root.evaluate(el=>document.fonts.ready.then(()=>el.dataset.stage));
+      let slot;
+      for(let i=0;i<steps.length;i++){
+        if(i)await root.locator(".step-next").click();
+        await page.waitForFunction(i=>document.querySelector(".task-pane:not([hidden]) [data-formula-lesson]")?.dataset.stage===String(i),i);
+        const state=await root.evaluate(read);
+        slot??=state.button;
+        if(slot.some((v,j)=>Math.abs(v-state.button[j])>2))state.issues.push("slot");
+        if(state.issues.length){
+          failures.push([slug,i,...state.issues]);
+          if(failures.length<=10)await page.screenshot({path:`${out}/${slug}-${i}.png`});
+        }
+        states.push(state);
+      }
+      console.log(slug,states.length,failures.length);
+    }catch(e){failures.push([slug,e.message]);console.error(slug,e.message.slice(0,220));}
+    if(failures.length>=5&&!states.length)break;
+  }
+}finally{
+  await writeFile(out+"/formulas.json",JSON.stringify({states,failures}));
+  await browser.close();
+}
+const expected=targets.reduce((n,[,lesson])=>n+lesson.steps.length,0);
+console.log({engine,width,height,lessons:targets.length,states:states.length,expected,failures:failures.length});
+assert.equal(states.length,expected);
+assert.equal(failures.length,0);

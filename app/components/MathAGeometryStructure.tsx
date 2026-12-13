@@ -72,8 +72,20 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
  if(k==='tangent-chord')return {points:{A:[4,0],B:pt(100),C:pt(230),...(stage?{T:[4,3] as P}:{}),...(stage===2?{S:[4,-3] as P}:{})},edges:[...edges(['AB'],blue),...edges(['CA','CB']),...(stage?edges(['AT'],blue):[]),...(stage===2?edges(['AS'],gold):[])],circles:[{center:[0,0],r:4}],offsets:{A:[22,0],B:[0,-23],C:[-15,16],T:[13,-20],S:[13,20]},caption:'弦ABを一辺とする接弦角TABと円周角ACB。反対向きのASでは補角になる。'};
  if(k==='power'){
   if(stage===3)return {points:{P:[0,0],A:[-2,0],B:[6,0],C:[0,-3],D:[0,4]},edges:[...edges(['AP','PB'],blue),...edges(['CP','PD'],gold),...edges(['AC','DB'],undefined,true)],circles:[{center:[2,.5],r:Math.sqrt(16.25)}],offsets:{P:[-20,-16],A:[-20,0],B:[20,0],C:[0,24],D:[0,-24]},caption:'円内の交点Pから両端まで測る。三角形APCとDPBの相似からPAとPBの積はPCとPDの積に等しい。'};
-  if(stage===2){const tx=24/5.5,ty=Math.sqrt(24-tx*tx);return {points:{P:[0,0],A:[3,0],B:[8,0],O:[5.5,0],T:[tx,ty]},edges:[...edges(['PB'],gold),...edges(['PA'],blue),...edges(['PT'],blue),...edges(['OT'],undefined,true)],circles:[{center:[5.5,0],r:2.5}],right:[['T','O','P']],offsets:{P:[-12,18],A:[-16,20],B:[10,18],O:[0,18],T:[0,-23]},caption:'同じ起点Pから接点Tまでの長さの二乗が、PAとPBの積に等しい。'};}
-  return {points:{P:[0,0],A:[3,0],B:[8,0],C:[0,2],D:[0,12]},edges:[...edges(['PB'],gold),...edges(['PA'],blue),...(stage? [...edges(['PD'],gold),...edges(['PC'],blue)]:[])],circles:[{center:[5.5,7],r:Math.sqrt(55.25)}],labels:{C:stage?'C':'',D:stage?'D':''},offsets:{P:[-20,16],A:[0,20],B:[8,20],C:[-20,-3],D:[-20,0]},caption:'割線の二つの長さは、どちらもPから測る。PBはPAとABの和。'};
+  // Keep the circle and the first secant fixed. The second one makes a
+  // 60° angle with PB, with PC=2 and PD=12. Both products are 24.
+  const center:P=[5.5,8.5/Math.sqrt(3)],d2=center[0]**2+center[1]**2,r=Math.sqrt(d2-24);
+  const circles=[{center,r}],points:Record<string,P>={P:[0,0],A:[3,0],B:[8,0]};
+  const base=[...edges(['PB'],gold),...edges(['PA'],blue)];
+  const offsets:Record<string,P>={P:[-16,16],A:[1,21],B:[15,16]};
+  if(stage===2){
+   // The tangent point satisfies T·T = T·center = PA·PB.
+   const u=24/d2,v=Math.sqrt(24)*r/d2;
+   const T:P=[center[0]*u-center[1]*v,center[1]*u+center[0]*v];
+   return {points:{...points,T},edges:[...base,...edges(['PT'],blue),...edges(['AT','BT'],undefined,true)],circles,offsets:{...offsets,T:[-20,-8]},caption:'接線PTと割線PAB。補助線AT、BTでできる三角形PTAとPBTが相似。'};
+  }
+  if(stage===0)return {points,edges:base,circles,offsets,caption:'割線上にP、A、Bの順に並ぶ。PBはPAとABの和。'};
+  return {points:{...points,C:[1,Math.sqrt(3)],D:[6,6*Math.sqrt(3)]},edges:[...base,...edges(['PD'],gold),...edges(['PC'],blue),...edges(['BC','AD'],undefined,true)],circles,offsets:{...offsets,C:[-21,-4],D:[10,-21]},caption:'二本の割線PABとPCD。補助線BC、ADでできる三角形PBCとPDAが相似。'};
  }
  if(k==='circles'){
   const d=stage===0?7:stage===1?3:stage===2?5:0,r=stage===3?3:5,s=stage===3?3:2;

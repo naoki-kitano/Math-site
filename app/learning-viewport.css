@@ -536,3 +536,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .wave-picture figcaption > span:first-child::before{border-bottom-style:dashed}
 
 .structure-diagram>svg:is(.binomial-picture,.ordinate-picture,.harmonic-picture,.scaled-picture,.band-picture,.addition-picture){display:block;width:100%;max-height:min(33svh,286px);margin:6px auto}
+
+/* Leave space between an upper and a lower evaluation limit on
+   consecutive lines. The short-screen margins alone can collapse. */
+.formula-correspondence-lines > .formula.display:has(.delimsizing,.delimcenter) + .formula.display:has(.delimsizing,.delimcenter) {
+  padding-top: .4rem;
+}

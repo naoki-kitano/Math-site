@@ -34,11 +34,11 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'line-equations':{
-  title:'直線上の横と縦の変化',goal:'点を通る式を、横と縦の変化から作ります。',check:m`傾きは横の差が $0$ でないときに使えます。縦の直線は $x=a$ です。`,
+  title:'直線上の横と縦の変化',goal:'点を通る式を、横と縦の変化から作ります。',check:'',
   steps:[
-   {label:'点からの変化',text:m`点 $A(-1,-2)$ を通り、傾きが $2$ の直線を考えます。$A$ から右上の点 $P(x,y)$ までの変化を見ます。`,formulas:[],diagram:diagram('point-slope',0)},
-   {label:'縦は横の二倍',text:m`傾きが $2$ なので、縦の変化は横の変化の二倍です。`,formulas:[m`y-(-2)=2\{x-(-1)\}`,m`y+2=2(x+1)`],diagram:diagram('point-slope',1)},
-   {label:'一般の点へ',text:m`左下へ進むと横も縦も負になります。傾きは同じです。一般に、点 $(a,b)$ を通り傾きが $m$ なら $y-b=m(x-a)$ です。`,formulas:[m`y+2=2(x+1)`,m`y=2x`],diagram:diagram('point-slope',2)}
+   {label:'点からの変化',condition:m`横の変化が $0$ のときは傾きを求められません。縦の直線は $x=a$ と表します。`,text:m`点 $A(-1,-2)$ を通り、傾きが $2$ の直線です。$A$ から右上の点 $P(x,y)$ までの変化を見ます。`,formulas:[],diagram:diagram('point-slope',0)},
+   {label:'縦は横の二倍',text:m`傾きが $2$ なら、縦の変化は横の変化の二倍です。一般に点 $(a,b)$ を通り傾きが $m$ なら $y-b=m(x-a)$ です。`,formulas:[m`y-(-2)=2\{x-(-1)\}`,m`y+2=2(x+1)`],diagram:diagram('point-slope',1)},
+   {label:'一般の点へ',text:m`左下へ進むと縦も横も負です。比はやはり $2$。括弧を外し、両辺から $2$ を引きます。`,formulas:[m`y+2=2(x+1)`,m`y=2x`],diagram:diagram('point-slope',2)}
   ]
  },
  'parallel-perpendicular':{

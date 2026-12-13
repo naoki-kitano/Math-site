@@ -56,7 +56,7 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
  ]},
  'm1-graph-intersections':{title:'高さをそろえて交点を探す',goal:'',check:'',steps:[
   {label:'高さを等しくする',text:m`$y=2x^2-2$ と $y=x^2+x$ の共有点を求めます。同じ横座標で高さも等しくなる条件を書きます。`,formulas:[m`{\color{#176c82}{2x^2-2}}={\color{#936114}{x^2+x}}`],diagram:{kind:'m1-quadratic-intersections',stage:0,animated:false}},
-  {label:'横座標を解く',text:m`両辺から $x^2+x$ を引き、左辺を因数分解します。積が $0$ ならどちらかの因数が $0$ です。`,formulas:[m`x^2-x-2=0`,m`(x+1)(x-2)=0\quad\Longrightarrow\quad x=-1,2`],diagram:{kind:'m1-quadratic-intersections',stage:1,animated:false}},
+  {label:'横座標を解く',text:m`両辺から $x^2+x$ を引き、左辺を因数分解します。積が $0$ ならどちらかの因数が $0$ です。`,formulas:[m`x^2-x-2=0`,m`(x+1)(x-2)=0\Rightarrow{x=-1,2}`],diagram:{kind:'m1-quadratic-intersections',stage:1,animated:false}},
   {label:'高さへ戻す',text:m`$x=-1,2$ を $y=x^2+x$ に戻して、各交点の高さを求めます。`,formulas:[m`(-1,0),\quad(2,6)`],diagram:{kind:'m1-quadratic-intersections',stage:2,animated:false}}
  ]},
  'm1-quadratic-model':{title:'辺の長さを面積の式へ',goal:'',check:m`長方形の二辺は正。長さは $\mathrm{cm}$、面積は $\mathrm{cm}^2$ です。`,steps:[
