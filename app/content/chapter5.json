@@ -799,8 +799,8 @@
         {
           "id": "approximation",
           "title": "近似には近似記号を付ける",
-          "text": "十の累乗を取り出す部分は正確な等式で、与えられた対数の小数を使った後は近似です。",
-          "tex": "\\log20=1+\\log2\\approx1.3010",
+          "text": "ここでは対数の底は $10$ です。$2000=2\\cdot10^3$ のように $10$ の累乗を取り出します。$\\log 2\\approx0.3010$ を使うところから近似になります。",
+          "tex": "\\log2000=\\log2+3\\approx3.3010",
           "check": "$\\log2\\approx0.3010$ として $\\log200$ を小数第四位まで求めなさい。底は $10$ です。",
           "answer": "$200=2\\cdot10^2$ なので、$\\log200=\\log2+2\\approx2.3010$ です。"
         },
@@ -815,10 +815,10 @@
         {
           "id": "integer-count",
           "title": "回数は整数に戻す",
-          "text": "非負の整数 $n$ について $2^n\\ge100$ は $n\\ge\\frac2{\\log2}$。境目より大きい最初の整数を選び、直前では不足することも確かめます。ここで対数の底は $10$ です。",
-          "tex": "2^6=64<100<128=2^7",
-          "check": "初め $1$ で毎回 $2$ 倍になる量が、初めて $100$ 以上になるのは何回後ですか。",
-          "answer": "七回後。$2^6=64<100$、$2^7=128\\ge100$ で、量は毎回増えるからです。"
+          "text": "$n$ 回後の量と目標を初めの量で割り、必要な倍率を求めます。例えば $40$ 倍以上なら $2^n\\ge40$。常用対数を取ると $n\\log2\\ge\\log40$ です。毎回増えるので、境目の前後を比べます。",
+          "tex": "2^5=32<40<64=2^6",
+          "check": "初め $3$ の量が毎回 $2$ 倍になります。初めて $96$ 以上になるのは何回後ですか。",
+          "answer": "必要な倍率は $96\\div3=32$。$2^4=16<32$、$2^5=32$ なので、ちょうど届く $5$ 回後です。"
         }
       ]
     },
@@ -1083,8 +1083,8 @@
         {
           "id": "common-logarithm-approximation",
           "title": "近似には近似記号を付ける",
-          "text": "十の累乗を取り出す部分は正確な等式で、与えられた対数の小数を使った後は近似です。",
-          "tex": "\\log20=1+\\log2\\approx1.3010",
+          "text": "ここでは対数の底は $10$ です。$2000=2\\cdot10^3$ のように $10$ の累乗を取り出します。$\\log 2\\approx0.3010$ を使うところから近似になります。",
+          "tex": "\\log2000=\\log2+3\\approx3.3010",
           "check": "$\\log2\\approx0.3010$ として $\\log200$ を小数第四位まで求めなさい。底は $10$ です。",
           "answer": "$200=2\\cdot10^2$ なので、$\\log200=\\log2+2\\approx2.3010$ です。"
         },
@@ -1099,10 +1099,10 @@
         {
           "id": "common-logarithm-integer-count",
           "title": "回数は整数に戻す",
-          "text": "非負の整数 $n$ について $2^n\\ge100$ は $n\\ge\\frac2{\\log2}$。境目より大きい最初の整数を選び、直前では不足することも確かめます。ここで対数の底は $10$ です。",
-          "tex": "2^6=64<100<128=2^7",
-          "check": "初め $1$ で毎回 $2$ 倍になる量が、初めて $100$ 以上になるのは何回後ですか。",
-          "answer": "七回後。$2^6=64<100$、$2^7=128\\ge100$ で、量は毎回増えるからです。"
+          "text": "$n$ 回後の量と目標を初めの量で割り、必要な倍率を求めます。例えば $40$ 倍以上なら $2^n\\ge40$。常用対数を取ると $n\\log2\\ge\\log40$ です。毎回増えるので、境目の前後を比べます。",
+          "tex": "2^5=32<40<64=2^6",
+          "check": "初め $3$ の量が毎回 $2$ 倍になります。初めて $96$ 以上になるのは何回後ですか。",
+          "answer": "必要な倍率は $96\\div3=32$。$2^4=16<32$、$2^5=32$ なので、ちょうど届く $5$ 回後です。"
         },
         {
           "id": "exponential-graph-graph",
@@ -1141,20 +1141,17 @@
       "prompt": "$5^0$ を求めなさい。",
       "answer": "$1$。",
       "hints": [
-        "正の底のゼロ乗を使います。",
-        "$5^0=\\frac{5^1}{5^1}=1$。"
+        "$5^1$ を $5^1$ で割ると、指数の差はいくつですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "正の底のゼロ乗を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$5^0=\\frac{5^1}{5^1}=1$。"
+          "title": "指数の差を0にする",
+          "text": "$5^1$ を同じ数で割ると、指数は $1-1=0$ になります。",
+          "tex": "5^0=\\frac{5^1}{5^1}=1"
         }
       ],
-      "repair": "reciprocal"
+      "repair": "reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-ready-root-rational-power-1-v1",
@@ -1165,24 +1162,16 @@
       "prompt": "$\\sqrt{36}$ を求めなさい。",
       "answer": "$6$。",
       "hints": [
-        "二乗して $36$ になる非負の数を探します。",
-        "$6^2=36$。"
+        "二乗して $36$ になる非負の数を探します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "二乗して $36$ になる非負の数を探します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$6^2=36$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "根号の値は $6$ で、$\\pm6$ ではありません。"
+          "title": "二乗して36になる数",
+          "text": "$6^2=(-6)^2=36$。$\\sqrt{36}$ は負でない方を表すので、答えは $6$ です。"
         }
       ],
-      "repair": "root"
+      "repair": "root",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-guided-zero-negative-power-2-v1",
@@ -1194,23 +1183,17 @@
       "answer": "$\\frac{1}{16}$。",
       "hints": [
         "指数の負号を逆数で表します。",
-        "$4^{-2}=\\frac{1}{4^2}$。"
+        "負号を外して二乗した数を、分母に置きます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "指数の負号を逆数で表します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$4^{-2}=\\frac{1}{4^2}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$4^2=16$ より $\\frac{1}{16}$。"
+          "title": "負の指数を逆数で表す",
+          "text": "$4^{-2}$ は $4^2$ の逆数です。",
+          "tex": "4^{-2}=\\frac{1}{4^2}=\\frac{1}{16}"
         }
       ],
-      "repair": "reciprocal"
+      "repair": "reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-guided-root-rational-power-2-v1",
@@ -1222,7 +1205,7 @@
       "answer": "$4$。",
       "hints": [
         "三乗根を先に取ります。",
-        "$8^{\\frac{2}{3}}=(\\sqrt[3]{8})^2=2^2$。"
+        "$8=2^3$ です。三乗根を取った後、指数の分子は何を表しますか。"
       ],
       "steps": [
         {
@@ -1234,7 +1217,8 @@
           "text": "$8^{\\frac{2}{3}}=(\\sqrt[3]{8})^2=2^2=4$。"
         }
       ],
-      "repair": "rational-power"
+      "repair": "rational-power",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-practice-zero-negative-power-3-v1",
@@ -1246,7 +1230,7 @@
       "answer": "$\\frac{1}{9}$。",
       "hints": [
         "負の指数は逆数です。",
-        "$3^{-2}=\\frac{1}{3^2}$。"
+        "負号を外して二乗した数を、分母に置きます。"
       ],
       "steps": [
         {
@@ -1258,7 +1242,8 @@
           "text": "$3^{-2}=\\frac{1}{3^2}=\\frac19$。"
         }
       ],
-      "repair": "reciprocal"
+      "repair": "reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-practice-root-rational-power-3-v1",
@@ -1270,7 +1255,7 @@
       "answer": "$8$。",
       "hints": [
         "四乗して $16$ になる正の数を探します。",
-        "$16^{\\frac{3}{4}}=(\\sqrt[4]{16})^3=2^3$。"
+        "$\\dfrac34$ の分母が根の次数、分子がその後の累乗の指数です。"
       ],
       "steps": [
         {
@@ -1294,8 +1279,8 @@
       "prompt": "$(\\frac{1}{2})^{-2}$ を求めなさい。",
       "answer": "$4$。",
       "hints": [
-        "分数全体の二乗の逆数を取ります。",
-        "$(\\frac{1}{2})^{-2}=\\frac{1}{(\\frac{1}{2})^2}=\\frac{1}{\\frac{1}{4}}$。"
+        "分数のどこまでが底か確認します。",
+        "底全体の逆数を取ってから二乗しても同じです。"
       ],
       "steps": [
         {
@@ -1319,24 +1304,16 @@
       "prompt": "$\\sqrt[3]{-27}$ を求めなさい。",
       "answer": "$-3$。",
       "hints": [
-        "奇数乗根は負の数でも定まります。",
-        "$(-3)^3=-27$。"
+        "三乗して負になる数は、どちらの符号ですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "奇数乗根は負の数でも定まります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$(-3)^3=-27$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "三乗して $-27$ になる実数は $-3$ だけです。"
+          "title": "三乗したときの符号を見る",
+          "text": "正の数を三乗しても負にはなりません。$(-3)^3=-27$ なので、$\\sqrt[3]{-27}=-3$ です。"
         }
       ],
-      "repair": "root"
+      "repair": "root",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-practice-zero-negative-power-5-v1",
@@ -1347,8 +1324,7 @@
       "prompt": "$7^0+2^{-1}$ を求めなさい。",
       "answer": "$\\frac{3}{2}$。",
       "hints": [
-        "各累乗を先に計算します。",
-        "$7^0+2^{-1}=1+\\frac{1}{2}$。"
+        "各累乗を先に計算します。"
       ],
       "steps": [
         {
@@ -1373,23 +1349,20 @@
       "answer": "根号は $7$、方程式は $x=\\pm7$。",
       "hints": [
         "根号の値と方程式の解を区別します。",
-        "$7^2=(-7)^2=49$。"
+        "$\\sqrt{a}$ は $a\\ge0$ のとき負でない方の平方根です。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "根号の値と方程式の解を区別します。"
+          "title": "根号が表す数",
+          "text": "$7^2=(-7)^2=49$。$\\sqrt{49}$ は負でない方の $7$ を表します。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$7^2=(-7)^2=49$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "根号は非負の $7$、方程式には負の解も含めます。"
+          "title": "方程式の解",
+          "text": "二乗して $49$ になる数はどちらも解なので、$x^2=49$ の解は $x=\\pm7$ です。"
         }
       ],
-      "repair": "root"
+      "repair": "root",
+      "answerInSteps": true
     },
     {
       "id": "exponent-extension-review-zero-negative-power-6-v1",
@@ -1401,7 +1374,7 @@
       "answer": "$9$。",
       "hints": [
         "分数の累乗の逆数にします。",
-        "$(\\frac{1}{3})^{-2}=\\frac{1}{\\frac{1}{9}}$。"
+        "分数の逆数を先に取ると、整数の二乗になります。"
       ],
       "steps": [
         {
@@ -1426,7 +1399,7 @@
       "answer": "$4$。",
       "hints": [
         "五乗根を先に取ります。",
-        "$32^{\\frac{2}{5}}=(\\sqrt[5]{32})^2=2^2$。"
+        "$32$ を同じ数の五つの積で表します。"
       ],
       "steps": [
         {
@@ -1450,8 +1423,7 @@
       "prompt": "$a>0$ のとき $a^2a^3$ を簡単にしなさい。",
       "answer": "$a^5$。",
       "hints": [
-        "同じ底の積なので指数を足します。",
-        "$a^{2+3}=a^5$。"
+        "$a$ を全部で何回掛けていますか。"
       ],
       "steps": [
         {
@@ -1463,7 +1435,8 @@
           "text": "$a^{2+3}=a^5$。"
         }
       ],
-      "repair": "operation"
+      "repair": "operation",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-ready-base-rewrite-1-v1",
@@ -1474,8 +1447,7 @@
       "prompt": "$4$ と $8$ を底が $2$ の累乗に直しなさい。",
       "answer": "$4=2^2,8=2^3$。",
       "hints": [
-        "小さい底の掛け算を数えます。",
-        "$2\\cdot2=4$、$2\\cdot2\\cdot2=8$。"
+        "$2$ を続けて掛け、$4$ と $8$ になるまでの個数を数えます。"
       ],
       "steps": [
         {
@@ -1503,7 +1475,7 @@
       "answer": "$a^2$。",
       "hints": [
         "先に累乗の累乗を計算します。",
-        "$\\frac{a^{2\\cdot3}}{a^4}=a^{6-4}$。"
+        "分子と分母が同じ底になったら、分子の指数から分母の指数を引きます。"
       ],
       "steps": [
         {
@@ -1517,7 +1489,8 @@
           "tex": "\\frac{a^6}{a^4}=a^{6-4}=a^2"
         }
       ],
-      "repair": "operation"
+      "repair": "operation",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-guided-base-rewrite-2-v1",
@@ -1529,7 +1502,7 @@
       "answer": "$8$。",
       "hints": [
         "$4=2^2$ を使います。",
-        "$(2^2)^{\\frac{1}{2}}\\cdot2^2=2^{1+2}$。"
+        "累乗の累乗では指数を掛け、同じ底の積では指数を足します。"
       ],
       "steps": [
         {
@@ -1545,7 +1518,8 @@
           "text": "$2^3=8$。"
         }
       ],
-      "repair": "same-base"
+      "repair": "same-base",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-practice-power-operations-3-v1",
@@ -1556,8 +1530,7 @@
       "prompt": "$a>0$ のとき $a^{\\frac{1}{2}}a^{\\frac{3}{2}}$ を簡単にしなさい。",
       "answer": "$a^2$。",
       "hints": [
-        "同じ底の積なので、指数 $\\frac12$ と $\\frac32$ を足します。",
-        "$a^{\\frac{1}{2}+\\frac{3}{2}}=a^{\\frac{4}{2}}$。"
+        "同じ底の積なので、指数 $\\frac12$ と $\\frac32$ を足します。"
       ],
       "steps": [
         {
@@ -1581,8 +1554,7 @@
       "prompt": "$9^{\\frac{1}{2}}\\cdot3^{-2}$ を求めなさい。",
       "answer": "$\\frac{1}{3}$。",
       "hints": [
-        "$9=3^2$ とします。",
-        "$3^1\\cdot3^{-2}=3^{-1}$。"
+        "$9=3^2$ とします。"
       ],
       "steps": [
         {
@@ -1598,7 +1570,8 @@
           "text": "$3^{-1}=\\frac{1}{3}$。"
         }
       ],
-      "repair": "same-base"
+      "repair": "same-base",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-practice-power-operations-4-v1",
@@ -1610,7 +1583,7 @@
       "answer": "$a$。",
       "hints": [
         "同じ底の商なので指数を引きます。",
-        "$a^{\\frac{5}{3}-\\frac{2}{3}}=a^1$。"
+        "二つの指数は分母が同じです。"
       ],
       "steps": [
         {
@@ -1635,7 +1608,7 @@
       "answer": "$2$。",
       "hints": [
         "両方の底を $2$ の累乗にします。",
-        "$\\frac{(2^3)^{\\frac{2}{3}}}{(2^2)^{\\frac{1}{2}}}=2^{2-1}$。"
+        "分子の三乗根と分母の平方根をそれぞれ先に計算します。"
       ],
       "steps": [
         {
@@ -1660,7 +1633,7 @@
       "answer": "$ab$。",
       "hints": [
         "積の累乗を各因数に分けます。",
-        "$(a^{\\frac{1}{2}})^2(b^{\\frac{1}{2}})^2=a^1b^1$。"
+        "$a,b$ は正です。分数の指数をそれぞれ $2$ 倍します。"
       ],
       "steps": [
         {
@@ -1672,7 +1645,8 @@
           "text": "$(a^{\\frac{1}{2}})^2(b^{\\frac{1}{2}})^2=a^1b^1=ab$。"
         }
       ],
-      "repair": "operation"
+      "repair": "operation",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-practice-base-rewrite-5-v1",
@@ -1683,8 +1657,8 @@
       "prompt": "$2^2+2^3$ を計算し、$2^5$ と等しいか答えなさい。",
       "answer": "$12$。$2^5$ とは等しくありません。",
       "hints": [
-        "足し算には積の法則は使えません。",
-        "$4+8=12$、$2^5=32$。"
+        "二つの累乗の間は、掛け算と足し算のどちらですか。",
+        "左辺の二つの累乗を別々に計算してから足します。"
       ],
       "steps": [
         {
@@ -1700,7 +1674,8 @@
           "text": "$12\\ne32$。指数を足すには積である必要があります。"
         }
       ],
-      "repair": "operation"
+      "repair": "operation",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-review-power-operations-6-v1",
@@ -1712,7 +1687,7 @@
       "answer": "$a^2$。",
       "hints": [
         "累乗の累乗の後に商を計算します。",
-        "$a^{(\\frac{3}{2})\\cdot2-1}=a^{3-1}$。"
+        "分母の $a$ は $a^1$ です。"
       ],
       "steps": [
         {
@@ -1726,7 +1701,8 @@
           "tex": "\\frac{a^3}{a}=a^{3-1}=a^2"
         }
       ],
-      "repair": "operation"
+      "repair": "operation",
+      "answerInSteps": true
     },
     {
       "id": "exponent-laws-review-base-rewrite-6-v1",
@@ -1737,8 +1713,7 @@
       "prompt": "$\\frac{27^{\\frac{2}{3}}}{3}$ を求めなさい。",
       "answer": "$3$。",
       "hints": [
-        "$27=3^3$ に直します。",
-        "$\\frac{(3^3)^{\\frac{2}{3}}}{3}=3^{2-1}$。"
+        "$27=3^3$ に直します。"
       ],
       "steps": [
         {
@@ -1762,24 +1737,16 @@
       "prompt": "$y=2^x$ の $x=0,1$ に対応する点を書きなさい。",
       "answer": "$(0,1),(1,2)$。",
       "hints": [
-        "横座標を指数に代入します。",
-        "$2^0=1,2^1=2$。"
+        "横座標を指数に代入します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "横座標を指数に代入します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2^0=1,2^1=2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "座標は横、縦の順です。"
+          "title": "指数に代入する",
+          "text": "$x=0,1$ のとき、$2^0=1$、$2^1=2$。対応する点は $(0,1),(1,2)$ です。"
         }
       ],
-      "repair": "points"
+      "repair": "points",
+      "answerInSteps": true
     },
     {
       "id": "exponential-graph-ready-exp-range-shift-1-v1",
@@ -1790,24 +1757,21 @@
       "prompt": "$y=2^x$ の定義域と値域を書きなさい。",
       "answer": "定義域は実数全体、値域は $y>0$。",
       "hints": [
-        "指数はどんな実数でもよく、累乗の値は正です。",
-        "$2^x>0$。"
+        "$2^x$ では、指数と計算結果のどちらに範囲の制限がありますか。",
+        "$x$ を負の数にすると、$2^x$ の符号は変わりますか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "指数はどんな実数でもよく、累乗の値は正です。"
+          "title": "入力と出力を分ける",
+          "text": "$2^x$ はどの実数 $x$ に対しても定まり、常に正です。定義域は実数全体です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$2^x>0$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$y=0$ は値域に含みません。"
+          "title": "0を境に考える",
+          "text": "$2^x$ は途切れずに増加し、左では $0$ に近づき、右ではいくらでも大きくなります。$0$ にはならないので、値域は $y>0$ です。"
         }
       ],
-      "repair": "range"
+      "repair": "range",
+      "answerInSteps": true
     },
     {
       "id": "exponential-graph-guided-exp-points-monotonicity-2-v1",
@@ -1818,8 +1782,8 @@
       "prompt": "$y=(\\frac{1}{2})^x$ の $x=-1,0,1$ の点を書き、増減を答えなさい。",
       "answer": "$(-1,2),(0,1),(1,\\frac{1}{2})$、減少。",
       "hints": [
-        "底は $0$ と $1$ の間です。",
-        "$(\\frac{1}{2})^{-1}=2,(\\frac{1}{2})^0=1,(\\frac{1}{2})^1=\\frac{1}{2}$。"
+        "$x=0$ の点から、左右で値がどう変わるかを調べます。",
+        "指数が負なら、底の逆数を使います。"
       ],
       "steps": [
         {
@@ -1846,8 +1810,7 @@
       "prompt": "$y=2^x+2$ の値域と漸近線を書きなさい。",
       "answer": "値域 $y>2$、漸近線 $y=2$。",
       "hints": [
-        "基本曲線を上へ二つ移します。",
-        "$2^x>0$ より $2^x+2>2$。"
+        "$2^x$ の値に $2$ を足すと、近づく水平線も同じだけ動きます。"
       ],
       "steps": [
         {
@@ -1874,8 +1837,8 @@
       "prompt": "$y=4^x$ の概形を、三点と増減を示して描きなさい。",
       "answer": "$(-1,\\frac{1}{4}),(0,1),(1,4)$ を通る増加曲線。",
       "hints": [
-        "底が $1$ より大きいので増加します。",
-        "$4^{-1}=\\frac{1}{4},4^0=1,4^1=4$。"
+        "$x=-1,0,1$ を代入し、点を左から順に見ます。",
+        "指数を $1$ 増やすと、値は底の数倍になります。底は $1$ より大きいですか。"
       ],
       "steps": [
         {
@@ -1903,7 +1866,7 @@
       "answer": "定義域は実数全体、値域 $y>-1$、漸近線 $y=-1$。",
       "hints": [
         "下へ一つ平行移動します。",
-        "$3^x>0$ より $3^x-1>-1$。"
+        "移動前に近づいていた水平線はどこですか。"
       ],
       "steps": [
         {
@@ -1930,8 +1893,8 @@
       "prompt": "$y=(\\frac{1}{3})^x$ の概形を、三点と増減を示して描きなさい。",
       "answer": "$(-1,3),(0,1),(1,\\frac{1}{3})$ を通る減少曲線。",
       "hints": [
-        "底が $0$ と $1$ の間なので減少です。",
-        "$(\\frac{1}{3})^{-1}=3,(\\frac{1}{3})^0=1,(\\frac{1}{3})^1=\\frac{1}{3}$。"
+        "$x=-1,0,1$ を代入し、点を左から順に見ます。",
+        "指数を $1$ 増やすと、値は底の数倍になります。底は $1$ より大きいですか。"
       ],
       "steps": [
         {
@@ -1958,8 +1921,7 @@
       "prompt": "$y=(\\frac{1}{2})^x-2$ の概形・値域・漸近線を書きなさい。",
       "answer": "$(0,-1)$ を通る減少曲線、値域 $y>-2$、漸近線 $y=-2$。",
       "hints": [
-        "基本曲線を下へ二つ移します。",
-        "$x=-1,0,1$ で $y=0,-1,-\\frac{3}{2}$。"
+        "基本曲線を下へ二つ移します。"
       ],
       "steps": [
         {
@@ -1986,8 +1948,7 @@
       "prompt": "$2^{\\frac{1}{2}}$ と $2^{\\frac{3}{2}}$ の大小をグラフの増減で説明しなさい。",
       "answer": "$2^{\\frac{1}{2}}<2^{\\frac{3}{2}}$。",
       "hints": [
-        "底が $1$ より大きいので指数が大きいほど値も大きくなります。",
-        "$\\frac{1}{2}<\\frac{3}{2}$。"
+        "二つの指数の大小と、底が $1$ より大きいかを調べます。"
       ],
       "steps": [
         {
@@ -2014,8 +1975,7 @@
       "prompt": "$y=2^{x-1}$ の概形と漸近線を書きなさい。",
       "answer": "$(0,\\frac{1}{2}),(1,1),(2,2)$ を通る増加曲線、漸近線 $y=0$。",
       "hints": [
-        "$y=2^x$ を右へ一つ移した曲線です。",
-        "$x=0,1,2$ で指数は $-1,0,1$。"
+        "指数が $0$ になる $x$ を中心に、その前後の点を取ります。"
       ],
       "steps": [
         {
@@ -2042,8 +2002,7 @@
       "prompt": "$(\\frac{1}{2})^{-1}$ と $(\\frac{1}{2})^2$ の大小を増減で説明しなさい。",
       "answer": "$(\\frac{1}{2})^{-1}>(\\frac{1}{2})^2$。",
       "hints": [
-        "底が $1$ 未満なので指数が大きいほど値は小さくなります。",
-        "$-1<2$ ですが関数は減少します。"
+        "底は $0$ と $1$ の間です。指数が増えると、累乗の値はどうなりますか。"
       ],
       "steps": [
         {
@@ -2070,8 +2029,7 @@
       "prompt": "$y=3^x+4$ の概形・値域・漸近線を書きなさい。",
       "answer": "$(0,5)$ を通る増加曲線、値域 $y>4$、漸近線 $y=4$。",
       "hints": [
-        "基本曲線を上へ四つ動かします。",
-        "$x=-1,0,1$ で $y=\\frac{13}{3},5,7$。"
+        "基本曲線を上へ四つ動かします。"
       ],
       "steps": [
         {
@@ -2098,8 +2056,7 @@
       "prompt": "$2^x=4$ を解きなさい。",
       "answer": "$x=2$。",
       "hints": [
-        "右辺を同じ底にします。",
-        "$4=2^2$ なので $x=2$。"
+        "右辺を同じ底にします。"
       ],
       "steps": [
         {
@@ -2115,7 +2072,8 @@
           "text": "指数関数は同じ値を二度取らず、解はこれだけです。"
         }
       ],
-      "repair": "one-to-one"
+      "repair": "one-to-one",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-ready-exp-inequality-1-v1",
@@ -2126,8 +2084,7 @@
       "prompt": "$2^x>1$ を解きなさい。",
       "answer": "$x>0$。",
       "hints": [
-        "$1=2^0$ と書きます。",
-        "底が $1$ より大きいので $2^x>2^0\\iff x>0$。"
+        "$1=2^0$ と書きます。"
       ],
       "steps": [
         {
@@ -2143,7 +2100,8 @@
           "text": "等号は含みません。"
         }
       ],
-      "repair": "increasing"
+      "repair": "increasing",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-guided-exp-equation-2-v1",
@@ -2155,23 +2113,20 @@
       "answer": "$x=3$。",
       "hints": [
         "$9=3^2$ に直します。",
-        "$x-1=2$。"
+        "指数全体が $x-1$ です。どの指数と等しくなりますか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$9=3^2$ に直します。"
+          "title": "底をそろえる",
+          "text": "$9=3^2$。底が $3$ の指数関数は増加するので、同じ値なら指数も等しくなります。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x-1=2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$x=3$ を入れると $3^2=9$。"
+          "title": "指数の方程式を解く",
+          "text": "$x-1=2$ の両辺に $1$ を足して $x=3$ です。"
         }
       ],
-      "repair": "one-to-one"
+      "repair": "one-to-one",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-guided-exp-inequality-2-v1",
@@ -2182,8 +2137,8 @@
       "prompt": "$(\\frac{1}{2})^x\\le\\frac{1}{8}$ を、指数の不等式に直して解きなさい。",
       "answer": "$x\\ge3$。",
       "hints": [
-        "$\\frac{1}{8}=(\\frac{1}{2})^3$、底は $1$ 未満です。",
-        "減少性から $x\\ge3$。"
+        "右辺を底が $\\frac12$ の累乗で表します。",
+        "底が $0$ と $1$ の間なら、指数が大きいほど累乗の値はどうなりますか。"
       ],
       "steps": [
         {
@@ -2199,7 +2154,8 @@
           "text": "等号のある境界を含みます。"
         }
       ],
-      "repair": "reverse"
+      "repair": "reverse",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-practice-exp-equation-3-v1",
@@ -2210,8 +2166,7 @@
       "prompt": "$2^{2x}=8$ を解きなさい。",
       "answer": "$x=\\frac{3}{2}$。",
       "hints": [
-        "右辺を底が $2$ の累乗にします。",
-        "$2x=3$。"
+        "右辺を底が $2$ の累乗にします。"
       ],
       "steps": [
         {
@@ -2227,7 +2182,8 @@
           "text": "全解は $x=\\frac{3}{2}$。"
         }
       ],
-      "repair": "one-to-one"
+      "repair": "one-to-one",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-practice-exp-inequality-3-v1",
@@ -2238,8 +2194,8 @@
       "prompt": "$3^{x+1}>9$ を解きなさい。",
       "answer": "$x>1$。",
       "hints": [
-        "底は $1$ より大きいので向きを保ちます。",
-        "$x+1>2$。"
+        "右辺を底が $3$ の累乗に直します。",
+        "底が $1$ より大きいとき、指数の大小と値の大小を比べます。"
       ],
       "steps": [
         {
@@ -2255,7 +2211,8 @@
           "text": "解は $x>1$、境界は含みません。"
         }
       ],
-      "repair": "increasing"
+      "repair": "increasing",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-practice-exp-equation-4-v1",
@@ -2267,7 +2224,7 @@
       "answer": "$x=0,2$。",
       "hints": [
         "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。",
-        "$t^2-5t+4=(t-1)(t-4)=0$。"
+        "和が $5$、積が $4$ の二数を探し、$t$ の二次式を因数分解します。"
       ],
       "steps": [
         {
@@ -2283,7 +2240,8 @@
           "text": "$t=1,4$ は正。$2^x=1,4$ より全解は $x=0,2$。"
         }
       ],
-      "repair": "substitution"
+      "repair": "substitution",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-practice-exp-inequality-4-v1",
@@ -2294,8 +2252,8 @@
       "prompt": "$(\\frac{1}{3})^{x-1}>\\frac{1}{9}$ を解きなさい。",
       "answer": "$x<3$。",
       "hints": [
-        "右辺は $(\\frac{1}{3})^2$、底は $1$ 未満です。",
-        "$x-1<2$。"
+        "右辺を底が $\\frac13$ の累乗で表します。",
+        "指数と累乗の値の大小が逆になる底です。左の指数全体を比べます。"
       ],
       "steps": [
         {
@@ -2311,7 +2269,8 @@
           "text": "減少性で向きを逆にしたので $x<3$。"
         }
       ],
-      "repair": "reverse"
+      "repair": "reverse",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-practice-exp-equation-5-v1",
@@ -2323,7 +2282,7 @@
       "answer": "$x=0$。",
       "hints": [
         "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。",
-        "$t^2+t-2=(t+2)(t-1)=0$ より $t=-2,1$。"
+        "因数分解で得た候補は、どちらも $2^x$ の値になれますか。"
       ],
       "steps": [
         {
@@ -2339,7 +2298,8 @@
           "text": "$t=-2$ は除外し、$2^x=1$ から $x=0$。"
         }
       ],
-      "repair": "substitution"
+      "repair": "substitution",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-practice-exp-inequality-5-v1",
@@ -2350,8 +2310,7 @@
       "prompt": "$2^{-x}\\le4$ を解きなさい。",
       "answer": "$x\\ge-2$。",
       "hints": [
-        "底は $2>1$、指数を比べた後の負号にも注意します。",
-        "$-x\\le2$。"
+        "底は $2>1$、指数を比べた後の負号にも注意します。"
       ],
       "steps": [
         {
@@ -2367,7 +2326,8 @@
           "text": "両辺を負の数で割るので $x\\ge-2$。"
         }
       ],
-      "repair": "increasing"
+      "repair": "increasing",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-review-exp-equation-6-v1",
@@ -2379,7 +2339,7 @@
       "answer": "$x=0,1$。",
       "hints": [
         "$9^x=(3^x)^2$ なので $t=3^x>0$ と置きます。",
-        "$t^2-4t+3=(t-1)(t-3)=0$。"
+        "和が $4$、積が $3$ の二数を探し、$t$ の二次式を因数分解します。"
       ],
       "steps": [
         {
@@ -2395,7 +2355,8 @@
           "text": "両候補は正。$3^x=1,3$ より全解は $x=0,1$。"
         }
       ],
-      "repair": "substitution"
+      "repair": "substitution",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-review-exp-inequality-6-v1",
@@ -2407,7 +2368,7 @@
       "answer": "$x\\le1$。",
       "hints": [
         "右辺を $(\\frac{1}{2})^2$ にします。",
-        "底が $1$ 未満なので $2x\\le2$。"
+        "指数だけを比べるとき、底は $1$ のどちら側ですか。"
       ],
       "steps": [
         {
@@ -2423,7 +2384,8 @@
           "text": "正の数で割り $x\\le1$。"
         }
       ],
-      "repair": "reverse"
+      "repair": "reverse",
+      "answerInSteps": true
     },
     {
       "id": "exponential-equations-review-same-base-linear-v1",
@@ -2434,8 +2396,7 @@
       "prompt": "$3^{2x}=27$ を解きなさい。",
       "answer": "$x=\\frac{3}{2}$。",
       "hints": [
-        "右辺を底が $3$ の累乗にします。",
-        "$27=3^3$ なので $2x=3$。"
+        "右辺を底が $3$ の累乗にします。"
       ],
       "steps": [
         {
@@ -2451,7 +2412,8 @@
           "text": "$x=\\frac{3}{2}$。代入すると両辺は $27$ で、これが唯一の解です。"
         }
       ],
-      "repair": "one-to-one"
+      "repair": "one-to-one",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-ready-log-value-1-v1",
@@ -2462,24 +2424,16 @@
       "prompt": "$\\log_2 4$ を求めなさい。",
       "answer": "$2$。",
       "hints": [
-        "底を何乗すると真数になるか考えます。",
-        "$2^2=4$。"
+        "底を何乗すると真数になるか考えます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "底を何乗すると真数になるか考えます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2^2=4$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "したがって対数の値は $2$。"
+          "title": "指数に戻す",
+          "text": "$2^2=4$ なので $\\log_2 4=2$ です。"
         }
       ],
-      "repair": "translate"
+      "repair": "translate",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-ready-log-domain-1-v1",
@@ -2490,24 +2444,16 @@
       "prompt": "$\\log_2 0$ は実数として定義されますか。理由も答えなさい。",
       "answer": "定義されません。",
       "hints": [
-        "真数は正である必要があります。",
-        "$0>0$ は成り立たず、$2^p$ は常に正です。"
+        "$2^p$ の値に $0$ が含まれるかを考えます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "真数は正である必要があります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$0>0$ は成り立たず、$2^p$ は常に正です。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "ゼロを真数にはできません。"
+          "title": "真数が0になるか",
+          "text": "どの実数 $p$ でも $2^p>0$。$2^p=0$ となる指数はないので、$\\log_2 0$ は定義されません。"
         }
       ],
-      "repair": "positive"
+      "repair": "positive",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-guided-log-value-2-v1",
@@ -2519,7 +2465,7 @@
       "answer": "$p=\\frac{1}{2}$。",
       "hints": [
         "$4$ を何乗するかに直します。",
-        "$4^p=2$、$4^{\\frac{1}{2}}=2$。"
+        "$4=2^2$ と書き直し、両辺の指数を比べます。"
       ],
       "steps": [
         {
@@ -2531,7 +2477,8 @@
           "text": "$4^{\\frac12}=2$ なので、$4^p=2$ を満たすのは $p=\\frac12$。"
         }
       ],
-      "repair": "translate"
+      "repair": "translate",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-guided-log-domain-2-v1",
@@ -2542,8 +2489,7 @@
       "prompt": "$\\log_3(x-2)$ が定義される範囲を真数条件から求めなさい。",
       "answer": "$x>2$。",
       "hints": [
-        "真数全体を正にします。",
-        "$x-2>0$。"
+        "真数全体を正にします。"
       ],
       "steps": [
         {
@@ -2552,7 +2498,8 @@
           "tex": "x-2>0\\iff x>2"
         }
       ],
-      "repair": "positive"
+      "repair": "positive",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-practice-log-value-3-v1",
@@ -2564,23 +2511,16 @@
       "answer": "$-3$。",
       "hints": [
         "逆数は負の指数に対応します。",
-        "$2^{-3}=\\frac{1}{8}$。"
+        "分母の $8$ を $2$ の累乗に直します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "逆数は負の指数に対応します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2^{-3}=\\frac{1}{8}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "真数は正なので負の対数値でもかまいません。"
+          "title": "逆数の指数を求める",
+          "text": "$\\dfrac18=2^{-3}$ なので $\\log_2\\dfrac18=-3$ です。真数は正でも、対数の値は負になります。"
         }
       ],
-      "repair": "translate"
+      "repair": "translate",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-practice-log-domain-3-v1",
@@ -2591,8 +2531,7 @@
       "prompt": "$\\log_5(x+2)$ が定義される範囲を求めなさい。",
       "answer": "$x>-2$。",
       "hints": [
-        "真数の符号を調べます。",
-        "$x+2>0$。"
+        "真数の符号を調べます。"
       ],
       "steps": [
         {
@@ -2601,7 +2540,8 @@
           "tex": "x+2>0\\iff x>-2"
         }
       ],
-      "repair": "positive"
+      "repair": "positive",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-practice-log-value-4-v1",
@@ -2613,7 +2553,7 @@
       "answer": "$-2$。",
       "hints": [
         "底の逆数に着目します。",
-        "$(\\frac{1}{2})^{-2}=4$。"
+        "$\\frac12$ を何乗すると、逆数の $2$ になりますか。"
       ],
       "steps": [
         {
@@ -2625,7 +2565,8 @@
           "text": "$(\\frac12)^{-2}=4$ なので、対数の値は $-2$。"
         }
       ],
-      "repair": "translate"
+      "repair": "translate",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-practice-log-domain-4-v1",
@@ -2637,7 +2578,7 @@
       "answer": "$x<3$。",
       "hints": [
         "真数全体が正である条件です。",
-        "$3-x>0\\iff -x>-3$。"
+        "$3-x$ の $x$ の係数は負です。"
       ],
       "steps": [
         {
@@ -2653,7 +2594,8 @@
           "text": "負の数で割るので $x<3$。"
         }
       ],
-      "repair": "positive"
+      "repair": "positive",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-practice-log-value-5-v1",
@@ -2664,24 +2606,16 @@
       "prompt": "$\\log_7 1$ と $\\log_7 7$ を求めなさい。",
       "answer": "順に $0,1$。",
       "hints": [
-        "ゼロ乗と一乗に戻します。",
-        "$7^0=1,7^1=7$。"
+        "$7$ を何乗すると、順に $1$ と $7$ になりますか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "ゼロ乗と一乗に戻します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$7^0=1,7^1=7$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "対数の値は順に対応する指数です。"
+          "title": "1と底自身を累乗で表す",
+          "text": "$7^0=1$、$7^1=7$。それぞれの指数を読むと $\\log_7 1=0$、$\\log_7 7=1$ です。"
         }
       ],
-      "repair": "translate"
+      "repair": "translate",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-practice-log-domain-5-v1",
@@ -2692,8 +2626,7 @@
       "prompt": "$\\log_1 4$ と $\\log_{-2}4$ は、この章の実数の対数として定義されますか。",
       "answer": "どちらも定義されません。",
       "hints": [
-        "底は正で、$1$ とは異なる必要があります。",
-        "前者は底が $1$、後者は底が負です。"
+        "底は正で、$1$ とは異なる必要があります。"
       ],
       "steps": [
         {
@@ -2705,7 +2638,8 @@
           "text": "負の底では、例えば $(-2)^{\\frac12}$ が実数になりません。この章では全実数を指数に取れる正の底を使うため、$\\log_{-2}4$ も定義しません。"
         }
       ],
-      "repair": "base"
+      "repair": "base",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-review-log-value-6-v1",
@@ -2716,8 +2650,7 @@
       "prompt": "$\\log_9 3$ を求めなさい。",
       "answer": "$\\frac{1}{2}$。",
       "hints": [
-        "平方根を指数で表します。",
-        "$9^{\\frac{1}{2}}=3$。"
+        "平方根を指数で表します。"
       ],
       "steps": [
         {
@@ -2733,7 +2666,8 @@
           "text": "したがって対数の値は $\\frac{1}{2}$。"
         }
       ],
-      "repair": "translate"
+      "repair": "translate",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-meaning-review-log-domain-6-v1",
@@ -2744,8 +2678,7 @@
       "prompt": "$\\log_4(2x-1)$ が定義される範囲を求めなさい。",
       "answer": "$x>\\frac{1}{2}$。",
       "hints": [
-        "真数を正にします。",
-        "$2x-1>0\\iff2x>1$。"
+        "真数を正にします。"
       ],
       "steps": [
         {
@@ -2754,7 +2687,8 @@
           "tex": "2x-1>0\\iff x>\\frac12"
         }
       ],
-      "repair": "positive"
+      "repair": "positive",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-ready-log-product-quotient-1-v1",
@@ -2765,8 +2699,7 @@
       "prompt": "$\\log_2 2+\\log_2 4$ を一つの対数にして求めなさい。",
       "answer": "$\\log_2 8=3$。",
       "hints": [
-        "底が同じ対数の和は、真数の積の対数にまとめます。",
-        "$\\log_2(2\\cdot4)=\\log_2 8$。"
+        "底が同じ対数の和は、真数の積の対数にまとめます。"
       ],
       "steps": [
         {
@@ -2778,7 +2711,8 @@
           "text": "$\\log_2(2\\cdot4)=\\log_2 8=3$。"
         }
       ],
-      "repair": "combine"
+      "repair": "combine",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-ready-log-power-expand-1-v1",
@@ -2789,20 +2723,17 @@
       "prompt": "$2\\log_3 3$ を一つの対数にして求めなさい。",
       "answer": "$\\log_3 9=2$。",
       "hints": [
-        "係数を真数の指数にします。",
-        "$2\\log_3 3=\\log_3(3^2)$。"
+        "係数を真数の指数にします。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "係数を真数の指数にします。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2\\log_3 3=\\log_3(3^2)=2$。"
+          "title": "係数を指数に移す",
+          "text": "同じ対数を二つ足すと、真数は二乗になります。",
+          "tex": "2\\log_3 3=\\log_3(3^2)=\\log_3 9=2"
         }
       ],
-      "repair": "power"
+      "repair": "power",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-guided-log-product-quotient-2-v1",
@@ -2813,8 +2744,7 @@
       "prompt": "$\\log_2 12-\\log_2 3$ を一つにまとめて求めなさい。",
       "answer": "$2$。",
       "hints": [
-        "底が同じ対数の差は、真数の商の対数にまとめます。",
-        "$\\log_2 (\\frac{12}{3})=\\log_2 4$。"
+        "底が同じ対数の差は、真数の商の対数にまとめます。"
       ],
       "steps": [
         {
@@ -2830,7 +2760,8 @@
           "text": "$2^2=4$ より $2$。"
         }
       ],
-      "repair": "combine"
+      "repair": "combine",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-guided-log-power-expand-2-v1",
@@ -2841,24 +2772,17 @@
       "prompt": "$x>0$ のとき $\\log_2(x^3)$ を $\\log_2 x$ で表しなさい。",
       "answer": "$3\\log_2 x$。",
       "hints": [
-        "累乗の指数を前に出します。",
-        "$\\log_2(x^3)=3\\log_2 x$。"
+        "指数の位置にある $3$ を、対数のどこへ移せますか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "累乗の指数を前に出します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$\\log_2(x^3)=3\\log_2 x$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$x>0$ なので両辺が定義されます。"
+          "title": "真数を積で見る",
+          "text": "$x>0$ なので、$x^3=x\\cdot x\\cdot x$ の対数は同じ対数三つの和です。",
+          "tex": "\\log_2(x^3)=3\\log_2 x"
         }
       ],
-      "repair": "power"
+      "repair": "power",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-practice-log-product-quotient-3-v1",
@@ -2870,7 +2794,7 @@
       "answer": "$3$。",
       "hints": [
         "底が同じで両真数が正です。",
-        "$\\log_3 (\\frac{2\\cdot27}{2})=\\log_3 27$。"
+        "真数どうしを掛けてから、底の何乗か考えます。"
       ],
       "steps": [
         {
@@ -2886,7 +2810,8 @@
           "text": "$3^3=27$ より $3$。"
         }
       ],
-      "repair": "combine"
+      "repair": "combine",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-practice-log-power-expand-3-v1",
@@ -2898,7 +2823,7 @@
       "answer": "$2$。",
       "hints": [
         "係数を指数にし、差を商にします。",
-        "$\\log_2 (\\frac{6^2}{9})=\\log_2 4$。"
+        "先に $6$ を二乗してから、$9$ で割ります。"
       ],
       "steps": [
         {
@@ -2912,7 +2837,8 @@
           "tex": "\\log_2(6^2)-\\log_2 9=\\log_2 4=2"
         }
       ],
-      "repair": "power"
+      "repair": "power",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-practice-log-product-quotient-4-v1",
@@ -2923,8 +2849,7 @@
       "prompt": "$\\log_5 30-\\log_5 6$ を求めなさい。",
       "answer": "$1$。",
       "hints": [
-        "真数を割ります。",
-        "$\\log_5 (\\frac{30}{6})=\\log_5 5$。"
+        "真数を割ります。"
       ],
       "steps": [
         {
@@ -2948,8 +2873,7 @@
       "prompt": "$x>0$ のとき $\\log_2(4x^2)$ を $\\log_2 x$ で表しなさい。",
       "answer": "$2+2\\log_2 x$。",
       "hints": [
-        "積を和に分け、累乗の指数を前へ出します。",
-        "$\\log_2 4+\\log_2(x^2)=2+2\\log_2 x$。"
+        "積を和に分け、累乗の指数を前へ出します。"
       ],
       "steps": [
         {
@@ -2965,7 +2889,8 @@
           "text": "指定された $x>0$ のもとで有効です。"
         }
       ],
-      "repair": "power"
+      "repair": "power",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-practice-log-product-quotient-5-v1",
@@ -2976,8 +2901,7 @@
       "prompt": "$x,y>0$ のとき $\\log_3 x-\\log_3 y$ を一つの対数で表しなさい。",
       "answer": "$\\log_3 (\\frac{x}{y})$。",
       "hints": [
-        "同じ底の差は商の対数です。",
-        "$\\frac{x}{y}>0$ なので $\\log_3 x-\\log_3 y=\\log_3 (\\frac{x}{y})$。"
+        "同じ底の差は商の対数です。"
       ],
       "steps": [
         {
@@ -2993,7 +2917,8 @@
           "text": "元の二つの真数が正という条件を保ちます。"
         }
       ],
-      "repair": "combine"
+      "repair": "combine",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-practice-log-power-expand-5-v1",
@@ -3004,8 +2929,8 @@
       "prompt": "$\\log_2(1+3)$ と $\\log_2 1+\\log_2 3$ は等しいか、理由とともに答えなさい。",
       "answer": "等しくありません。前者は $2$、後者は $\\log_2 3<2$。",
       "hints": [
-        "和の対数を分配する公式はありません。",
-        "$\\log_2(1+3)=\\log_2 4=2$、$\\log_2 1+\\log_2 3=\\log_2 3$。"
+        "左の式の括弧の中を計算します。右の式は対数の和です。",
+        "右の式をまとめたときの真数と、左の式の真数を比べます。"
       ],
       "steps": [
         {
@@ -3021,7 +2946,8 @@
           "text": "底が $2>1$ で $3<4$ なので値は異なります。"
         }
       ],
-      "repair": "combine"
+      "repair": "combine",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-review-log-product-quotient-6-v1",
@@ -3033,7 +2959,7 @@
       "answer": "$3$。",
       "hints": [
         "差を商の対数にします。",
-        "$\\log_2 (\\frac{15}{\\frac{15}{8}})=\\log_2 8$。"
+        "分数で割る代わりに、その逆数を掛けます。"
       ],
       "steps": [
         {
@@ -3057,8 +2983,7 @@
       "prompt": "$x>0$ のとき $\\log_3 (\\frac{9}{x^2})$ を $\\log_3 x$ で表しなさい。",
       "answer": "$2-2\\log_3 x$。",
       "hints": [
-        "商を差にして累乗の指数を前に出します。",
-        "$\\log_3 9-\\log_3(x^2)=2-2\\log_3 x$。"
+        "商を差にして累乗の指数を前に出します。"
       ],
       "steps": [
         {
@@ -3074,7 +2999,8 @@
           "text": "$x>0$ の条件で両辺が定義されます。"
         }
       ],
-      "repair": "power"
+      "repair": "power",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-laws-review-sum-is-not-product-v1",
@@ -3085,8 +3011,8 @@
       "prompt": "$\\log_3(1+2)$ と $\\log_3 1+\\log_3 2$ は等しいか、理由とともに答えなさい。",
       "answer": "等しくありません。前者は $1$、後者は $\\log_3 2<1$。",
       "hints": [
-        "真数の和を対数の和には分けられません。",
-        "$\\log_3(1+2)=\\log_3 3=1$、$\\log_3 1+\\log_3 2=\\log_3 2$。"
+        "左の式の括弧の中を計算します。右の式は対数の和です。",
+        "右の式をまとめたときの真数と、左の式の真数を比べます。"
       ],
       "steps": [
         {
@@ -3102,7 +3028,8 @@
           "text": "$2<3$ と増加性から、後者は $1$ より小さくなります。"
         }
       ],
-      "repair": "combine"
+      "repair": "combine",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-ready-base-change-value-1-v1",
@@ -3114,7 +3041,7 @@
       "answer": "$2$。",
       "hints": [
         "元の真数 $16$ と元の底 $4$ を、どちらも $2$ の累乗で表します。",
-        "$\\log_4 16=\\dfrac{\\log_2 16}{\\log_2 4}=\\dfrac42$。"
+        "変換後、元の底 $4$ は分子と分母のどちらに入りますか。"
       ],
       "steps": [
         {
@@ -3139,7 +3066,7 @@
       "answer": "$1$。",
       "hints": [
         "後ろの対数の底を $2$ にします。",
-        "$\\log_2 3\\cdot\\dfrac{\\log_2 2}{\\log_2 3}=1$。"
+        "後ろの対数を書き換えると、前の対数と同じ因子がどこに現れますか。"
       ],
       "steps": [
         {
@@ -3155,7 +3082,8 @@
           "text": "$\\log_2 3\\ne0$ なので約分できます。"
         }
       ],
-      "repair": "cancel"
+      "repair": "cancel",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-guided-base-change-value-2-v1",
@@ -3163,23 +3091,25 @@
       "stage": "guided",
       "family": "base-change-value",
       "kind": "paper",
-      "prompt": "$\\log_9 27$ を底が $3$ の対数で表して求めなさい。",
-      "answer": "$\\frac{3}{2}$。",
+      "prompt": "$\\log_{27}81$ を底が $3$ の対数で表して求めなさい。",
+      "answer": "$\\dfrac{\\log_3 81}{\\log_3 27}=\\dfrac43$。",
       "hints": [
-        "底と真数をともに $3$ の累乗で見ます。",
-        "$\\log_9 27=\\dfrac{\\log_3 27}{\\log_3 9}=\\dfrac32$。"
+        "底と真数を、それぞれ $3$ の累乗で表します。",
+        "元の底を $3$ の何乗で表せるかが、変換後の分母を決めます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "底と真数をともに $3$ の累乗で見ます。"
+          "title": "底と真数を同じ底の累乗で表す",
+          "text": "$27=3^3$、$81=3^4$。真数 $81$ の指数が分子、元の底 $27$ の指数が分母です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$\\log_9 27=\\dfrac{\\log_3 27}{\\log_3 9}=\\dfrac32$。"
+          "title": "二つの指数の比を取る",
+          "text": "$27$ を $p$ 乗すると $(3^3)^p=3^{3p}$。$3p=4$ を満たす $p$ を求めます。",
+          "tex": "\\log_{27}81=\\frac{\\log_3 81}{\\log_3 27}=\\frac43"
         }
       ],
-      "repair": "fraction"
+      "repair": "fraction",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-guided-base-change-product-2-v1",
@@ -3191,7 +3121,7 @@
       "answer": "$3$。",
       "hints": [
         "後ろを底が $2$ の対数にします。",
-        "$\\log_2 5\\cdot\\dfrac{\\log_2 8}{\\log_2 5}=\\log_2 8$。"
+        "元の底 $5$ の対数が分母に来ます。前の因子と見比べます。"
       ],
       "steps": [
         {
@@ -3207,7 +3137,8 @@
           "text": "$\\log_2 5\\ne0$ で、答えは $3$。"
         }
       ],
-      "repair": "cancel"
+      "repair": "cancel",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-practice-base-change-value-3-v1",
@@ -3218,8 +3149,7 @@
       "prompt": "$\\log_8 4$ を求めなさい。",
       "answer": "$\\frac{2}{3}$。",
       "hints": [
-        "底を $2$ にそろえます。",
-        "$\\dfrac{\\log_2 4}{\\log_2 8}=\\dfrac23$。"
+        "底を $2$ にそろえます。"
       ],
       "steps": [
         {
@@ -3235,7 +3165,8 @@
           "text": "$8^{\\frac{2}{3}}=4$ とも確認できます。"
         }
       ],
-      "repair": "fraction"
+      "repair": "fraction",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-practice-base-change-product-3-v1",
@@ -3247,7 +3178,7 @@
       "answer": "$2$。",
       "hints": [
         "底を $3$ にそろえます。",
-        "$\\log_3 5\\cdot\\dfrac{\\log_3 9}{\\log_3 5}=\\log_3 9$。"
+        "後ろの対数の底 $5$ と、前の対数の真数が同じです。"
       ],
       "steps": [
         {
@@ -3263,7 +3194,8 @@
           "text": "約分する因子はゼロではなく、値は $2$。"
         }
       ],
-      "repair": "cancel"
+      "repair": "cancel",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-practice-base-change-value-4-v1",
@@ -3274,8 +3206,8 @@
       "prompt": "$\\log_{\\frac{1}{4}} 2$ を求めなさい。",
       "answer": "$-\\frac{1}{2}$。",
       "hints": [
-        "底を $2$ にすると、元の底の対数が負になります。",
-        "$\\dfrac{\\log_2 2}{\\log_2 (\\frac{1}{4})}=\\dfrac{1}{-2}$。"
+        "底を $2$ にそろえます。",
+        "元の底 $\\frac14$ は $2$ の何乗ですか。指数の符号に注意します。"
       ],
       "steps": [
         {
@@ -3291,7 +3223,8 @@
           "text": "底は正で $1$ ではなく、答えは $-\\frac{1}{2}$。"
         }
       ],
-      "repair": "fraction"
+      "repair": "fraction",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-practice-base-change-product-4-v1",
@@ -3303,7 +3236,7 @@
       "answer": "$1$。",
       "hints": [
         "底と真数を交換した対数の積です。",
-        "$\\log_4 7\\cdot\\dfrac{\\log_4 4}{\\log_4 7}=1$。"
+        "後ろの対数だけを、前と同じ底の対数に直します。"
       ],
       "steps": [
         {
@@ -3319,7 +3252,8 @@
           "text": "$\\log_4 7\\ne0$ なので計算できます。"
         }
       ],
-      "repair": "cancel"
+      "repair": "cancel",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-practice-base-change-value-5-v1",
@@ -3330,8 +3264,7 @@
       "prompt": "$\\log_{25}5$ を求めなさい。",
       "answer": "$\\frac{1}{2}$。",
       "hints": [
-        "底を $5$ にそろえます。",
-        "$\\dfrac{\\log_5 5}{\\log_5 25}=\\dfrac12$。"
+        "底を $5$ にそろえます。"
       ],
       "steps": [
         {
@@ -3347,7 +3280,8 @@
           "text": "$25^{\\frac{1}{2}}=5$ です。"
         }
       ],
-      "repair": "fraction"
+      "repair": "fraction",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-practice-base-change-product-5-v1",
@@ -3358,24 +3292,22 @@
       "prompt": "$\\dfrac{\\log_2 9}{\\log_2 3}$ を一つの対数で表して求めなさい。",
       "answer": "$\\log_3 9=2$。",
       "hints": [
-        "分母の真数が新しい底になります。",
-        "$\\dfrac{\\log_2 9}{\\log_2 3}=\\log_3 9$。"
+        "底の変換公式を逆向きに使います。",
+        "分母にある $\\log_2 3$ の真数に注目します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "分母の真数が新しい底になります。"
+          "title": "底の変換を逆向きに使う",
+          "text": "分母は $\\log_2 3$。真数 $3$ を底にした対数に戻せます。$3\\ne1$ なので、分母は $0$ になりません。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$\\dfrac{\\log_2 9}{\\log_2 3}=\\log_3 9$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "分母はゼロではありません。"
+          "title": "指数に戻す",
+          "text": "$3^2=9$ です。",
+          "tex": "\\frac{\\log_2 9}{\\log_2 3}=\\log_3 9=2"
         }
       ],
-      "repair": "cancel"
+      "repair": "cancel",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-review-base-change-value-6-v1",
@@ -3386,8 +3318,7 @@
       "prompt": "$\\log_{27}9$ を求めなさい。",
       "answer": "$\\frac{2}{3}$。",
       "hints": [
-        "底を $3$ にします。",
-        "$\\dfrac{\\log_3 9}{\\log_3 27}=\\dfrac23$。"
+        "底を $3$ にします。"
       ],
       "steps": [
         {
@@ -3399,7 +3330,8 @@
           "text": "$\\dfrac{\\log_3 9}{\\log_3 27}=\\dfrac23$。"
         }
       ],
-      "repair": "fraction"
+      "repair": "fraction",
+      "answerInSteps": true
     },
     {
       "id": "logarithm-base-change-review-base-change-product-6-v1",
@@ -3411,7 +3343,7 @@
       "answer": "$4$。",
       "hints": [
         "共通の底 $2$ で書き直します。",
-        "$\\log_2 7\\cdot\\dfrac{\\log_2 16}{\\log_2 7}=\\log_2 16$。"
+        "後ろの対数を変換すると、分母にどんな因子が現れますか。"
       ],
       "steps": [
         {
@@ -3427,7 +3359,8 @@
           "text": "$\\log_2 7\\ne0$、答えは $4$。"
         }
       ],
-      "repair": "cancel"
+      "repair": "cancel",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-graph-ready-log-points-monotonicity-1-v1",
@@ -3438,24 +3371,16 @@
       "prompt": "$y=\\log_2 x$ の $x=1,2$ の点を書きなさい。",
       "answer": "$(1,0),(2,1)$。",
       "hints": [
-        "何乗かを考えて縦座標を求めます。",
-        "$2^0=1,2^1=2$。"
+        "何乗かを考えて縦座標を求めます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "何乗かを考えて縦座標を求めます。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2^0=1,2^1=2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "横座標と縦座標の順を保ちます。"
+          "title": "指数を縦座標にする",
+          "text": "$2^0=1$、$2^1=2$ なので、$\\log_2 1=0$、$\\log_2 2=1$。対応する点は $(1,0),(2,1)$ です。"
         }
       ],
-      "repair": "inverse"
+      "repair": "inverse",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-graph-ready-log-range-shift-1-v1",
@@ -3466,24 +3391,21 @@
       "prompt": "$y=\\log_3 x$ の定義域と値域を書きなさい。",
       "answer": "定義域 $x>0$、値域は実数全体。",
       "hints": [
-        "真数は正ですが、対数値はどんな実数にもなります。",
-        "任意の実数 $y$ に対して $x=3^y>0$ と置けます。"
+        "$y=\\log_3 x$ を指数の式に直します。",
+        "$y$ を好きな実数に決めたとき、$x$ はどんな値になりますか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "真数は正ですが、対数値はどんな実数にもなります。"
+          "title": "真数の条件を調べる",
+          "text": "真数の $x$ は正なので、定義域は $x>0$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "任意の実数 $y$ に対して $x=3^y>0$ と置けます。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "値域を $y>0$ としないようにします。"
+          "title": "出力から入力を作る",
+          "text": "$y=\\log_3 x$ を指数の式に戻すと $x=3^y$。どの実数 $y$ を選んでも $x>0$ になるので、値域は実数全体です。"
         }
       ],
-      "repair": "shift"
+      "repair": "shift",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-graph-guided-log-points-monotonicity-2-v1",
@@ -3494,8 +3416,7 @@
       "prompt": "$y=\\log_{\\frac{1}{2}} x$ の $x=\\frac{1}{2},1,2$ の点を書き、増減を答えなさい。",
       "answer": "$(\\frac{1}{2},1),(1,0),(2,-1)$、減少。",
       "hints": [
-        "底が $1$ 未満であることに注目します。",
-        "$(\\frac{1}{2})^1=\\frac{1}{2},(\\frac{1}{2})^0=1,(\\frac{1}{2})^{-1}=2$。"
+        "$y$ を指数にした式に直し、どの指数で各 $x$ が得られるか考えます。"
       ],
       "steps": [
         {
@@ -3523,7 +3444,7 @@
       "answer": "定義域 $x>3$、漸近線 $x=3$。",
       "hints": [
         "真数が正という条件を先に書きます。",
-        "$x-3>0\\iff x>3$。"
+        "真数が $0$ に近づくと、$x$ はどこに近づきますか。"
       ],
       "steps": [
         {
@@ -3550,8 +3471,8 @@
       "prompt": "$y=\\log_3 x$ の概形を三点と増減を示して描きなさい。",
       "answer": "$(\\frac{1}{3},-1),(1,0),(3,1)$ を通る増加曲線。",
       "hints": [
-        "底が $1$ より大きいので増加します。",
-        "$3^{-1}=\\frac{1}{3},3^0=1,3^1=3$。"
+        "$y=-1,0,1$ のときの $x$ を求め、三点を左から見ます。",
+        "対数を指数の式に直し、底が $1$ より大きいか小さいか調べます。"
       ],
       "steps": [
         {
@@ -3579,7 +3500,7 @@
       "answer": "$(-\\frac{1}{2},-1),(0,0),(1,1)$ を通る増加曲線、定義域 $x>-1$、漸近線 $x=-1$。",
       "hints": [
         "左へ一つ動かします。",
-        "$x+1>0$、真数が $\\frac{1}{2},1,2$ になる点を選びます。"
+        "真数が $\\frac12,1,2$ になる $x$ を選びます。"
       ],
       "steps": [
         {
@@ -3606,8 +3527,8 @@
       "prompt": "$y=\\log_{\\frac{1}{3}} x$ の概形を三点と増減を示して描きなさい。",
       "answer": "$(\\frac{1}{3},1),(1,0),(3,-1)$ を通る減少曲線。",
       "hints": [
-        "底が $0$ と $1$ の間です。",
-        "$(\\frac{1}{3})^1=\\frac{1}{3},(\\frac{1}{3})^0=1,(\\frac{1}{3})^{-1}=3$。"
+        "$y=-1,0,1$ のときの $x$ を求め、三点を左から見ます。",
+        "対数を指数の式に直し、底が $1$ より大きいか小さいか調べます。"
       ],
       "steps": [
         {
@@ -3634,8 +3555,7 @@
       "prompt": "$y=\\log_3 x+2$ の概形・定義域・値域・漸近線を書きなさい。",
       "answer": "$(\\frac{1}{3},1),(1,2),(3,3)$ を通る増加曲線、定義域 $x>0$、値域は実数全体、漸近線 $x=0$。",
       "hints": [
-        "外側の加算なので上へ二つ動かします。",
-        "元の縦座標 $-1,0,1$ に $2$ を足します。"
+        "外側の加算なので上へ二つ動かします。"
       ],
       "steps": [
         {
@@ -3662,8 +3582,7 @@
       "prompt": "$\\log_2 3$ と $\\log_2 5$ の大小を増減から説明しなさい。",
       "answer": "$\\log_2 3<\\log_2 5$。",
       "hints": [
-        "底が $1$ より大きい対数関数は増加します。",
-        "$3<5$。"
+        "二つの真数を比べたら、底が $1$ のどちら側かを調べます。"
       ],
       "steps": [
         {
@@ -3691,7 +3610,7 @@
       "answer": "定義域 $x>-2$、値域は実数全体、漸近線 $x=-2$。",
       "hints": [
         "真数条件と横の移動を調べます。",
-        "$x+2>0\\iff x>-2$。"
+        "真数全体が $0$ に近づくと、$x$ はどこに近づきますか。"
       ],
       "steps": [
         {
@@ -3718,8 +3637,7 @@
       "prompt": "$\\log_{\\frac{1}{2}} 3$ と $\\log_{\\frac{1}{2}} 5$ の大小を増減から説明しなさい。",
       "answer": "$\\log_{\\frac{1}{2}} 3>\\log_{\\frac{1}{2}} 5$。",
       "hints": [
-        "底が $1$ 未満なので減少します。",
-        "$3<5$ に対し関数値の向きは逆です。"
+        "真数の大小を比べます。底が $0$ と $1$ の間では、対数は増加しますか。"
       ],
       "steps": [
         {
@@ -3731,7 +3649,8 @@
           "text": "$3<5$ に対し関数値の向きは逆です。 $\\log_{\\frac{1}{2}} 3>\\log_{\\frac{1}{2}} 5$。"
         }
       ],
-      "repair": "inverse"
+      "repair": "inverse",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-graph-review-log-range-shift-6-v1",
@@ -3743,7 +3662,7 @@
       "answer": "$(\\frac{4}{3},-1),(2,0),(4,1)$ を通る増加曲線、定義域 $x>1$、値域は実数全体、漸近線 $x=1$。",
       "hints": [
         "基本曲線を右へ一つ動かします。",
-        "$x-1=\\frac{1}{3},1,3$ となる点を取ります。"
+        "真数が $\\frac13,1,3$ になる $x$ を求めます。"
       ],
       "steps": [
         {
@@ -3770,8 +3689,7 @@
       "prompt": "$\\log_2 x=3$ を解きなさい。",
       "answer": "$x=8$。",
       "hints": [
-        "真数条件を書き、指数の式に戻します。",
-        "$x>0$、$x=2^3$。"
+        "真数条件を書き、指数の式に戻します。"
       ],
       "steps": [
         {
@@ -3787,7 +3705,8 @@
           "text": "$8>0$ なので全解は $x=8$。"
         }
       ],
-      "repair": "simple-equation"
+      "repair": "simple-equation",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-ready-log-inequality-1-v1",
@@ -3798,8 +3717,8 @@
       "prompt": "$\\log_2 x>0$ を解きなさい。",
       "answer": "$x>1$。",
       "hints": [
-        "真数条件は $x>0$、$0=\\log_2 1$ です。",
-        "底が $1$ より大きいので $x>1$。"
+        "$x$ の条件を書いて、$0$ も底が $2$ の対数で表します。",
+        "$2^0$ の値と $x$ を比べます。底が $1$ より大きいとき、向きはどうなりますか。"
       ],
       "steps": [
         {
@@ -3815,7 +3734,8 @@
           "text": "真数条件との共通範囲も $x>1$。"
         }
       ],
-      "repair": "intersection"
+      "repair": "intersection",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-guided-log-equation-2-v1",
@@ -3827,7 +3747,7 @@
       "answer": "$x=8$。",
       "hints": [
         "$x+1>0$ を先に書きます。",
-        "$x>-1$、$x+1=3^2=9$。"
+        "真数の $x+1$ 全体が $3^2$ に等しくなります。"
       ],
       "steps": [
         {
@@ -3843,7 +3763,8 @@
           "text": "$x=8$ は条件を満たします。"
         }
       ],
-      "repair": "simple-equation"
+      "repair": "simple-equation",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-guided-log-inequality-2-v1",
@@ -3854,24 +3775,22 @@
       "prompt": "$\\log_{\\frac{1}{2}} x\\le2$ を、真数の不等式に直して解きなさい。",
       "answer": "$x\\ge\\frac{1}{4}$。",
       "hints": [
-        "真数条件は $x>0$、$2=\\log_{\\frac{1}{2}} (\\frac{1}{4})$。",
-        "底が $1$ 未満なので $x\\ge\\frac{1}{4}$。"
+        "真数の条件を書いて、右辺を同じ底の対数に直します。",
+        "底が $0$ と $1$ の間のとき、対数の値と真数の大小は同じ向きですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "真数条件は $x>0$、$2=\\log_{\\frac{1}{2}} (\\frac{1}{4})$。"
+          "title": "同じ底の対数を並べる",
+          "text": "真数の条件は $x>0$。$\\left(\\frac12\\right)^2=\\frac14$ なので、右辺も底が $\\frac12$ の対数に直せます。",
+          "tex": "\\log_{\\frac12}x\\le\\log_{\\frac12}\\frac14"
         },
         {
-          "title": "途中式を書く",
-          "text": "底が $1$ 未満なので $x\\ge\\frac{1}{4}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "この範囲はすべて正で、等号も含みます。"
+          "title": "真数の大小に直す",
+          "text": "底は $0$ と $1$ の間です。真数が大きいほど対数の値は小さいので、向きが逆になり $x\\ge\\frac14$。この範囲なら $x>0$ も満たします。"
         }
       ],
-      "repair": "decreasing"
+      "repair": "decreasing",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-practice-log-equation-3-v1",
@@ -3882,8 +3801,7 @@
       "prompt": "$\\log_2(x-2)=1$ を解きなさい。",
       "answer": "$x=4$。",
       "hints": [
-        "真数条件は $x>2$。",
-        "$x-2=2^1=2$。"
+        "括弧の中全体が正になる条件を書き、指数の式に直します。"
       ],
       "steps": [
         {
@@ -3899,7 +3817,8 @@
           "text": "$x=4>2$ なので全解です。"
         }
       ],
-      "repair": "simple-equation"
+      "repair": "simple-equation",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-practice-log-inequality-3-v1",
@@ -3910,8 +3829,8 @@
       "prompt": "$\\log_3(x+1)<1$ を解きなさい。",
       "answer": "$-1<x<2$。",
       "hints": [
-        "真数条件は $x>-1$。底が $3>1$ なので、対数関数は増加します。",
-        "$x+1<3$ より $x<2$。"
+        "真数の条件を書き、右辺も底が $3$ の対数に直します。",
+        "$x+1$ と $3$ を比べて得た範囲を、最初の条件と重ねます。"
       ],
       "steps": [
         {
@@ -3927,7 +3846,8 @@
           "text": "共通範囲は $-1<x<2$。"
         }
       ],
-      "repair": "intersection"
+      "repair": "intersection",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-practice-log-equation-4-v1",
@@ -3938,8 +3858,8 @@
       "prompt": "$\\log_2(x-1)+\\log_2(x+1)=3$ を解きなさい。",
       "answer": "$x=3$。",
       "hints": [
-        "元の条件は $x>1$。和を積へまとめます。",
-        "$(x-1)(x+1)=8$ より $x^2=9$、候補は $x=\\pm3$。"
+        "二つの真数がともに正になる範囲を先に求めます。",
+        "和をまとめると、真数は $(x-1)(x+1)$。得た解が元の条件を満たすかも確かめます。"
       ],
       "steps": [
         {
@@ -3955,7 +3875,8 @@
           "text": "$x=-3$ では元の真数 $x-1=-4$ が負になるため除きます。$x=3$ では $\\log_2 2+\\log_2 4=3$ なので、解は $x=3$。"
         }
       ],
-      "repair": "original-domain"
+      "repair": "original-domain",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-practice-log-inequality-4-v1",
@@ -3966,8 +3887,8 @@
       "prompt": "$\\log_{\\frac{1}{2}} (x+1)>-2$ を解きなさい。",
       "answer": "$-1<x<3$。",
       "hints": [
-        "真数条件は $x>-1$。右辺は $\\log_{\\frac{1}{2}} 4$。",
-        "減少性より $x+1<4$、$x<3$。"
+        "真数の条件を書いて、右辺を底が $\\frac12$ の対数に直します。",
+        "$\\left(\\frac12\\right)^{-2}$ と $x+1$ を比べるときの不等号の向きに注意します。"
       ],
       "steps": [
         {
@@ -3983,7 +3904,8 @@
           "text": "共通範囲は $-1<x<3$。"
         }
       ],
-      "repair": "decreasing"
+      "repair": "decreasing",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-practice-log-equation-5-v1",
@@ -3995,7 +3917,7 @@
       "answer": "$x=3,\\frac{1}{3}$。",
       "hints": [
         "$x>0$、$t=\\log_3 x$ は実数全体を取れます。",
-        "$t^2-1=0$ より $t=1,-1$。"
+        "$t$ の二次方程式を解いたら、両方の候補を指数の式に戻します。"
       ],
       "steps": [
         {
@@ -4022,8 +3944,8 @@
       "prompt": "$\\log_2(x-1)\\le\\log_2(5-x)$ を解きなさい。",
       "answer": "$1<x\\le3$。",
       "hints": [
-        "元の両真数から $1<x<5$ です。",
-        "増加性より $x-1\\le5-x$、$x\\le3$。"
+        "$x-1$ と $5-x$ がともに正になる範囲を求めます。",
+        "底が $1$ より大きいので、両辺の真数を同じ向きで比べます。"
       ],
       "steps": [
         {
@@ -4039,7 +3961,8 @@
           "text": "二つを同時に満たす範囲は $1<x\\le3$。$x=1$ では真数 $x-1=0$ なので除き、$x=3$ では両真数が $2$ で等号が成り立つので含みます。"
         }
       ],
-      "repair": "intersection"
+      "repair": "intersection",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-review-log-equation-6-v1",
@@ -4050,8 +3973,8 @@
       "prompt": "$\\log_3(x-1)+\\log_3(x+1)=1$ を解きなさい。",
       "answer": "$x=2$。",
       "hints": [
-        "元の真数条件は $x>1$ です。",
-        "$(x-1)(x+1)=3$ より $x^2=4$、候補 $x=\\pm2$。"
+        "二つの真数がともに正になる範囲を先に求めます。",
+        "和をまとめると、真数は $(x-1)(x+1)$。得た解が元の条件を満たすかも確かめます。"
       ],
       "steps": [
         {
@@ -4067,7 +3990,8 @@
           "text": "$x=-2$ では元の真数 $x-1=-3$ が負になるため除きます。$x=2$ は両真数が正なので、全解は $x=2$。"
         }
       ],
-      "repair": "original-domain"
+      "repair": "original-domain",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-review-log-inequality-6-v1",
@@ -4078,8 +4002,8 @@
       "prompt": "$\\log_{\\frac{1}{3}} (x-2)\\ge-1$ を解きなさい。",
       "answer": "$2<x\\le5$。",
       "hints": [
-        "真数条件は $x>2$、右辺は $\\log_{\\frac{1}{3}} 3$。",
-        "減少性より $x-2\\le3$。"
+        "$x-2$ の条件を書き、右辺も底が $\\frac13$ の対数に直します。",
+        "真数を比べるときの不等号の向きと、等号を含むかに注意します。"
       ],
       "steps": [
         {
@@ -4095,7 +4019,8 @@
           "text": "共通範囲は $2<x\\le5$。"
         }
       ],
-      "repair": "decreasing"
+      "repair": "decreasing",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-review-simple-equation-v1",
@@ -4106,8 +4031,7 @@
       "prompt": "$\\log_3(x-2)=1$ を解きなさい。",
       "answer": "$x=5$。",
       "hints": [
-        "真数条件は $x>2$ です。",
-        "$x-2=3^1=3$。"
+        "括弧の中全体が正になる条件を書き、指数の式に直します。"
       ],
       "steps": [
         {
@@ -4123,7 +4047,8 @@
           "text": "$x=5>2$ なので全解です。"
         }
       ],
-      "repair": "simple-equation"
+      "repair": "simple-equation",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-review-log-substitution-v1",
@@ -4135,7 +4060,7 @@
       "answer": "$x=4,\\frac{1}{4}$。",
       "hints": [
         "$x>0$、$t=\\log_2 x$ は負にもなります。",
-        "$t^2-4=0$ より $t=\\pm2$。"
+        "$t$ を二乗して $4$ になる候補をすべて調べます。"
       ],
       "steps": [
         {
@@ -4162,8 +4087,7 @@
       "prompt": "$\\log1000$ を求めなさい。対数の底は $10$ です。",
       "answer": "$3$。",
       "hints": [
-        "十を何乗すると真数になるか考えます。",
-        "$1000=10^3$。"
+        "十を何乗すると真数になるか考えます。"
       ],
       "steps": [
         {
@@ -4179,7 +4103,8 @@
           "text": "これは近似ではなく正確に $3$ です。"
         }
       ],
-      "repair": "approximation"
+      "repair": "approximation",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-ready-decimal-boundary-1-v1",
@@ -4190,8 +4115,7 @@
       "prompt": "$100$ は何桁ですか。十の累乗で範囲を書いて答えなさい。",
       "answer": "三桁。",
       "hints": [
-        "十の累乗ちょうどは次の桁の始まりです。",
-        "$10^2\\le100<10^3$。"
+        "$100$ が $10$ の何乗かを調べ、ちょうどの値を含む側を考えます。"
       ],
       "steps": [
         {
@@ -4207,7 +4131,8 @@
           "text": "$100=10^2$ は百・十・一の三つの位を持つ最小の整数なので、三桁です。"
         }
       ],
-      "repair": "boundaries"
+      "repair": "boundaries",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-guided-common-log-evaluation-2-v1",
@@ -4218,8 +4143,7 @@
       "prompt": "$\\log2\\approx0.3010$ を使い、$\\log20$ を小数第四位まで求めなさい。対数の底は $10$ です。",
       "answer": "約 $1.3010$。",
       "hints": [
-        "$20=2\\cdot10$ に分けます。",
-        "$\\log20=\\log2+1\\approx0.3010+1$。"
+        "$20=2\\cdot10$ に分けます。"
       ],
       "steps": [
         {
@@ -4235,7 +4159,8 @@
           "text": "答えは約 $1.3010$。近似に等号は付けません。"
         }
       ],
-      "repair": "approximation"
+      "repair": "approximation",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-guided-decimal-boundary-2-v1",
@@ -4243,27 +4168,26 @@
       "stage": "guided",
       "family": "integer-digits",
       "kind": "paper",
-      "prompt": "$0.30102<\\log2<0.30104$ を使い、$2^{10}$ の桁数を求めなさい。対数の底は $10$ です。",
-      "answer": "四桁。",
+      "prompt": "$2^{15}$ の桁数を求めなさい。$0.30102<\\log 2<0.30104$ を使い、底は $10$ とします。",
+      "answer": "$5$ 桁。",
       "hints": [
-        "対数がどの整数の間にあるか調べます。",
-        "$3.0102<\\log(2^{10})<3.0104$。"
+        "$\\log(2^{15})$ は $\\log 2$ の何倍ですか。",
+        "対数の値を隣り合う二つの整数で挟みます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "対数がどの整数の間にあるか調べます。"
+          "title": "対数を上下から挟む",
+          "text": "$\\log(2^{15})=15\\log 2$ です。与えられた不等式の各辺を $15$ 倍します。",
+          "tex": "4.5153<\\log(2^{15})<4.5156"
         },
         {
-          "title": "途中式を書く",
-          "text": "$3.0102<\\log(2^{10})<3.0104$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$10^3<2^{10}<10^4$。千の位を持ち、一万には届かないので四桁です。"
+          "title": "10の累乗に戻す",
+          "text": "$10^{4}$ は $1$ に $0$ が $4$ 個続く数です。次の位には届かないので、$5$ 桁です。",
+          "tex": "10^{4}<2^{15}<10^{5}"
         }
       ],
-      "repair": "boundaries"
+      "repair": "boundaries",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-practice-common-log-evaluation-3-v1",
@@ -4274,8 +4198,7 @@
       "prompt": "$\\log2\\approx0.3010$ を使い、$\\log0.2$ を小数第四位まで求めなさい。対数の底は $10$ です。",
       "answer": "約 $-0.6990$。",
       "hints": [
-        "$0.2=\\frac{2}{10}$ とします。",
-        "$\\log0.2=\\log2-1\\approx0.3010-1$。"
+        "$0.2=\\frac{2}{10}$ とします。"
       ],
       "steps": [
         {
@@ -4287,7 +4210,8 @@
           "text": "$\\log0.2=\\log2-1\\approx0.3010-1$。 約 $-0.6990$。"
         }
       ],
-      "repair": "approximation"
+      "repair": "approximation",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-practice-decimal-boundary-3-v1",
@@ -4295,27 +4219,26 @@
       "stage": "practice",
       "family": "integer-digits",
       "kind": "paper",
-      "prompt": "$0.30102<\\log2<0.30104$ を使い、$2^{20}$ の桁数を求めなさい。対数の底は $10$ です。",
-      "answer": "七桁。",
+      "prompt": "$2^{18}$ の桁数を求めなさい。$0.30102<\\log 2<0.30104$ を使い、底は $10$ とします。",
+      "answer": "$6$ 桁。",
       "hints": [
-        "累乗の対数を指数との積にします。",
-        "$6.0204<20\\log2<6.0208$。"
+        "$\\log(2^{18})$ は $\\log 2$ の何倍ですか。",
+        "対数の値を隣り合う二つの整数で挟みます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "累乗の対数を指数との積にします。"
+          "title": "対数を上下から挟む",
+          "text": "$\\log(2^{18})=18\\log 2$ です。与えられた不等式の各辺を $18$ 倍します。",
+          "tex": "5.41836<\\log(2^{18})<5.41872"
         },
         {
-          "title": "途中式を書く",
-          "text": "$6.0204<20\\log2<6.0208$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$10^6<2^{20}<10^7$。百万の位を持ち、一千万には届かないので七桁です。"
+          "title": "10の累乗に戻す",
+          "text": "$10^{5}$ は $1$ に $0$ が $5$ 個続く数です。次の位には届かないので、$6$ 桁です。",
+          "tex": "10^{5}<2^{18}<10^{6}"
         }
       ],
-      "repair": "boundaries"
+      "repair": "boundaries",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-practice-common-log-evaluation-4-v1",
@@ -4327,7 +4250,7 @@
       "answer": "約 $1.6532$。",
       "hints": [
         "$45=3^2\\cdot5$ に分けます。",
-        "$\\log45=2\\log3+\\log5\\approx2\\cdot0.4771+0.6990$。"
+        "対数に直すと、指数の $2$ は $\\log 3$ の係数になります。"
       ],
       "steps": [
         {
@@ -4339,7 +4262,8 @@
           "text": "$\\log45=2\\log3+\\log5\\approx2\\cdot0.4771+0.6990$。 約 $1.6532$。"
         }
       ],
-      "repair": "approximation"
+      "repair": "approximation",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-practice-decimal-boundary-4-v1",
@@ -4369,7 +4293,8 @@
           "text": "$0.001$ より大きく $0.01$ より小さいので、初めて $0$ 以外の数字が現れるのは小数第 $3$ 位です。"
         }
       ],
-      "repair": "boundaries"
+      "repair": "boundaries",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-practice-common-log-evaluation-5-v1",
@@ -4380,8 +4305,7 @@
       "prompt": "$\\log2\\approx0.3010$ を使い、$\\log\\sqrt2$ を小数第四位まで求めなさい。対数の底は $10$ です。",
       "answer": "約 $0.1505$。",
       "hints": [
-        "平方根を指数 $\\frac{1}{2}$ で表します。",
-        "$\\log \\sqrt{2}=\\frac{1}{2}\\log 2\\approx\\frac{0.3010}{2}$。"
+        "平方根を指数 $\\frac{1}{2}$ で表します。"
       ],
       "steps": [
         {
@@ -4397,7 +4321,8 @@
           "text": "与えられた近似値を使うと約 $0.1505$ です。"
         }
       ],
-      "repair": "approximation"
+      "repair": "approximation",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-practice-decimal-boundary-5-v1",
@@ -4409,7 +4334,7 @@
       "answer": "$10$ 回目。",
       "hints": [
         "$n$ 回後の量を表し、初めて目標に達する回の前後を比べます。",
-        "目標の対数は $3$ です。$n\\log 2$ がそれ以上になる最小の整数を探します。"
+        "目標との比較を、$n\\log 2$ と $3$ の比較に直します。"
       ],
       "steps": [
         {
@@ -4422,7 +4347,8 @@
           "text": "$9$ 回後は $9\\log 2<2.70936<3$ で不足し、$10$ 回後は $10\\log 2>3.0102>3$。毎回増えるので、初めて届くのは $10$ 回目です。"
         }
       ],
-      "repair": "integer-count"
+      "repair": "integer-count",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-review-common-log-evaluation-6-v1",
@@ -4433,8 +4359,7 @@
       "prompt": "$\\log2\\approx0.3010$ を使い、$\\log0.02$ を小数第四位まで求めなさい。対数の底は $10$ です。",
       "answer": "約 $-1.6990$。",
       "hints": [
-        "$0.02=\\frac{2}{10^2}$ に分けます。",
-        "$\\log0.02=\\log2-2\\approx0.3010-2$。"
+        "$0.02=\\frac{2}{10^2}$ に分けます。"
       ],
       "steps": [
         {
@@ -4446,7 +4371,8 @@
           "text": "$\\log0.02=\\log2-2\\approx0.3010-2$。 約 $-1.6990$。"
         }
       ],
-      "repair": "approximation"
+      "repair": "approximation",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-review-decimal-boundary-6-v1",
@@ -4458,7 +4384,7 @@
       "answer": "七桁。",
       "hints": [
         "対数を整数の間に挟みます。",
-        "$6.9896<10\\log5<6.9898$。"
+        "$10\\log 5$ は $7$ を超えますか。近似値を丸めずに上限と比べます。"
       ],
       "steps": [
         {
@@ -4474,7 +4400,8 @@
           "text": "$10^6<5^{10}<10^7$。百万の位を持ち、一千万には届かないので七桁です。"
         }
       ],
-      "repair": "boundaries"
+      "repair": "boundaries",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-review-fractional-digits-v1",
@@ -4486,7 +4413,7 @@
       "answer": "小数第七位。",
       "hints": [
         "負の対数を整数の間に挟みます。",
-        "$-6.0208<\\log(2^{-20})<-6.0204$ より $-7<\\log(2^{-20})<-6$。"
+        "与えられた不等式に $-20$ を掛けると、上下が入れ替わります。"
       ],
       "steps": [
         {
@@ -4502,7 +4429,8 @@
           "text": "$0.0000001<2^{-20}<0.000001$。小数第6位までは $0$ で、第7位が最初のゼロでない数字です。"
         }
       ],
-      "repair": "boundaries"
+      "repair": "boundaries",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-review-growth-count-v1",
@@ -4510,27 +4438,25 @@
       "stage": "review",
       "family": "growth-count",
       "kind": "paper",
-      "prompt": "初め $1$ の量が一回ごとに $2$ 倍になります。初めて $1000$ 以上になる回数を求めなさい。$0.30102<\\log2<0.30104$、対数の底は $10$ とします。",
-      "answer": "十回。",
+      "prompt": "初め $1$ の量が毎回 $2$ 倍になります。初めて $10000$ 以上になるのは何回目ですか。$0.30102<\\log 2<0.30104$ を使い、底は $10$ とします。",
+      "answer": "$14$ 回目。",
       "hints": [
-        "到達条件を $n\\ge\\frac{3}{\\log2}$ と書き、境目の前後の整数を比べます。",
-        "$9\\log2<2.70936<3$、$10\\log2>3.0102>3$。"
+        "目標は、初めの量の何倍ですか。",
+        "必要な倍率の常用対数と $n\\log 2$ を比べます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "回数 $n$ は非負の整数です。$n\\log2\\ge3$ を $\\log2>0$ で割ると $n\\ge\\frac{3}{\\log2}$。境目を挟む $9$ と $10$ を、与えられた上下限で確かめます。"
+          "title": "倍率で比べる",
+          "text": "$n$ 回後の量は $2^n$。常用対数は増加するので、大小を保ったまま比べられます。",
+          "tex": "2^n\\ge10^4\\ \\Longleftrightarrow\\ n\\log 2\\ge4"
         },
         {
-          "title": "途中式を書く",
-          "text": "$9\\log2<2.70936<3$、$10\\log2>3.0102>3$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "量は毎回増えるので、九回では不足し十回が最初です。"
+          "title": "境目の両側を確かめる",
+          "text": "$13\\log 2<3.91352<4$ なので $13$ 回では不足します。$14\\log 2>4.21428>4$。毎回増えるので、初めて届くのは $14$ 回目です。"
         }
       ],
-      "repair": "integer-count"
+      "repair": "integer-count",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-ready-zero-power-v1",
@@ -4541,20 +4467,17 @@
       "prompt": "$5^0$ を求めなさい。",
       "answer": "$1$。",
       "hints": [
-        "正の底のゼロ乗を使います。",
-        "$5^0=\\frac{5^1}{5^1}=1$。"
+        "$5^1$ を $5^1$ で割ると、指数の差はいくつですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "正の底のゼロ乗を使います。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$5^0=\\frac{5^1}{5^1}=1$。"
+          "title": "指数の差を0にする",
+          "text": "$5^1$ を同じ数で割ると、指数は $1-1=0$ になります。",
+          "tex": "5^0=\\frac{5^1}{5^1}=1"
         }
       ],
-      "repair": "exponent-extension-reciprocal"
+      "repair": "exponent-extension-reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-ready-log-domain-v1",
@@ -4565,32 +4488,23 @@
       "prompt": "$\\log_2 0$ は実数として定義されますか。理由も答えなさい。",
       "answer": "定義されません。",
       "hints": [
-        "真数は正である必要があります。",
-        "$0>0$ は成り立たず、$2^p$ は常に正です。"
+        "$2^p$ の値に $0$ が含まれるかを考えます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "真数は正である必要があります。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$0>0$ は成り立たず、$2^p$ は常に正です。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "ゼロを真数にはできません。"
+          "title": "真数が0になるか",
+          "text": "どの実数 $p$ でも $2^p>0$。$2^p=0$ となる指数はないので、$\\log_2 0$ は定義されません。"
         }
       ],
-      "repair": "logarithm-meaning-positive"
+      "repair": "logarithm-meaning-positive",
+      "answerInSteps": true
     },
     {
       "kind": "paper",
       "prompt": "$8^{\\frac{1}{3}}$ を、$8=2^3$ を使って求めなさい。",
       "answer": "$2$。",
       "hints": [
-        "底を小さい数の累乗にします。",
-        "$(2^3)^{\\frac{1}{3}}=2^{\\frac{3\\cdot1}{3}}$。"
+        "累乗をさらに累乗するとき、指数どうしをどうしますか。"
       ],
       "steps": [
         {
@@ -4610,15 +4524,16 @@
       "lesson": "chapter-five-check",
       "family": "rational-power",
       "stage": "guided",
-      "repair": "exponent-extension-rational-power"
+      "repair": "exponent-extension-rational-power",
+      "answerInSteps": true
     },
     {
       "kind": "paper",
       "prompt": "$\\log_{\\frac{1}{2}} (x+2)\\ge0$ を、真数条件と真数の不等式を書いて解きなさい。",
       "answer": "$-2<x\\le-1$。",
       "hints": [
-        "$x+2>0$、$0=\\log_{\\frac{1}{2}} 1$ とします。",
-        "底が $1$ 未満なので $x+2\\le1$、すなわち $x\\le-1$。"
+        "$x+2$ が正の範囲を書き、右辺を同じ底の対数に直します。",
+        "底が $0$ と $1$ の間です。真数で比べるときの向きを考えます。"
       ],
       "steps": [
         {
@@ -4638,7 +4553,8 @@
       "lesson": "chapter-five-check",
       "family": "log-decreasing-inequality",
       "stage": "guided",
-      "repair": "logarithmic-equations-decreasing"
+      "repair": "logarithmic-equations-decreasing",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-zero-negative-power-basic-v1",
@@ -4650,7 +4566,7 @@
       "answer": "$\\frac{1}{9}$。",
       "hints": [
         "負の指数は逆数です。",
-        "$3^{-2}=\\frac{1}{3^2}$。"
+        "負号を外して二乗した数を、分母に置きます。"
       ],
       "steps": [
         {
@@ -4662,7 +4578,8 @@
           "text": "$3^{-2}=\\frac{1}{3^2}=\\frac19$。"
         }
       ],
-      "repair": "exponent-extension-reciprocal"
+      "repair": "exponent-extension-reciprocal",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-rational-power-basic-v1",
@@ -4691,27 +4608,28 @@
       "answer": "順に $5$、$x=\\pm5$、$-2$。",
       "hints": [
         "根号一つの値と方程式の全解を区別します。",
-        "$5^2=(-5)^2=25$、$(-2)^3=-8$。"
+        "偶数乗と奇数乗で、負の数を累乗した結果の符号はどう違いますか。"
       ],
       "steps": [
         {
-          "title": "注目する",
-          "text": "根号一つの値と方程式の全解を区別します。"
+          "title": "根号が表す数",
+          "text": "$5^2=(-5)^2=25$。$\\sqrt{25}$ は負でない方の $5$ を表します。"
         },
         {
-          "title": "式を書く",
-          "text": "$5^2=(-5)^2=25$、$(-2)^3=-8$。"
+          "title": "方程式の解",
+          "text": "二乗して $25$ になる数はどちらも解なので、$x^2=25$ の解は $x=\\pm5$ です。"
         },
         {
-          "title": "条件と答え",
-          "text": "$\\sqrt{25}$ は正の方の $5$ を表します。負の数にも実数の奇数乗根があります。"
+          "title": "負の数の三乗根",
+          "text": "$(-2)^3=-8$。三乗してこの値になる実数は一つだけなので、$\\sqrt[3]{-8}=-2$ です。"
         }
       ],
       "id": "chapter-five-check-root-meaning-basic-v1",
       "lesson": "chapter-five-check",
       "family": "root-meaning",
       "stage": "practice",
-      "repair": "exponent-extension-root"
+      "repair": "exponent-extension-root",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-power-operations-basic-v1",
@@ -4722,8 +4640,7 @@
       "prompt": "$a>0$ のとき $a^{\\frac{1}{2}}a^{\\frac{3}{2}}$ を簡単にしなさい。",
       "answer": "$a^2$。",
       "hints": [
-        "同じ底の積なので、指数 $\\frac12$ と $\\frac32$ を足します。",
-        "$a^{\\frac{1}{2}+\\frac{3}{2}}=a^{\\frac{4}{2}}$。"
+        "同じ底の積なので、指数 $\\frac12$ と $\\frac32$ を足します。"
       ],
       "steps": [
         {
@@ -4747,8 +4664,7 @@
       "prompt": "$9^{\\frac{1}{2}}\\cdot3^{-2}$ を求めなさい。",
       "answer": "$\\frac{1}{3}$。",
       "hints": [
-        "$9=3^2$ とします。",
-        "$3^1\\cdot3^{-2}=3^{-1}$。"
+        "$9=3^2$ とします。"
       ],
       "steps": [
         {
@@ -4764,7 +4680,8 @@
           "text": "$3^{-1}=\\frac{1}{3}$。"
         }
       ],
-      "repair": "exponent-laws-same-base"
+      "repair": "exponent-laws-same-base",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-exp-graph-basic-v1",
@@ -4775,8 +4692,8 @@
       "prompt": "$y=4^x$ の概形を、三点と増減を示して描きなさい。",
       "answer": "$(-1,\\frac{1}{4}),(0,1),(1,4)$ を通る増加曲線。",
       "hints": [
-        "底が $1$ より大きいので増加します。",
-        "$4^{-1}=\\frac{1}{4},4^0=1,4^1=4$。"
+        "$x=-1,0,1$ を代入し、点を左から順に見ます。",
+        "指数を $1$ 増やすと、値は底の数倍になります。底は $1$ より大きいですか。"
       ],
       "steps": [
         {
@@ -4804,7 +4721,7 @@
       "answer": "定義域は実数全体、値域 $y>-1$、漸近線 $y=-1$。",
       "hints": [
         "下へ一つ平行移動します。",
-        "$3^x>0$ より $3^x-1>-1$。"
+        "移動前に近づいていた水平線はどこですか。"
       ],
       "steps": [
         {
@@ -4831,8 +4748,7 @@
       "prompt": "$2^{2x}=8$ を解きなさい。",
       "answer": "$x=\\frac{3}{2}$。",
       "hints": [
-        "右辺を底が $2$ の累乗にします。",
-        "$2x=3$。"
+        "右辺を底が $2$ の累乗にします。"
       ],
       "steps": [
         {
@@ -4848,7 +4764,8 @@
           "text": "全解は $x=\\frac{3}{2}$。"
         }
       ],
-      "repair": "exponential-equations-one-to-one"
+      "repair": "exponential-equations-one-to-one",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-exp-substitution-basic-v1",
@@ -4860,7 +4777,7 @@
       "answer": "$x=0,2$。",
       "hints": [
         "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。",
-        "$t^2-5t+4=(t-1)(t-4)=0$。"
+        "和が $5$、積が $4$ の二数を探し、$t$ の二次式を因数分解します。"
       ],
       "steps": [
         {
@@ -4876,7 +4793,8 @@
           "text": "$t=1,4$ は正。$2^x=1,4$ より全解は $x=0,2$。"
         }
       ],
-      "repair": "exponential-equations-substitution"
+      "repair": "exponential-equations-substitution",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-exp-increasing-inequality-basic-v1",
@@ -4887,8 +4805,8 @@
       "prompt": "$3^{x+1}>9$ を解きなさい。",
       "answer": "$x>1$。",
       "hints": [
-        "底は $1$ より大きいので向きを保ちます。",
-        "$x+1>2$。"
+        "右辺を底が $3$ の累乗に直します。",
+        "底が $1$ より大きいとき、指数の大小と値の大小を比べます。"
       ],
       "steps": [
         {
@@ -4904,7 +4822,8 @@
           "text": "解は $x>1$、境界は含みません。"
         }
       ],
-      "repair": "exponential-equations-increasing"
+      "repair": "exponential-equations-increasing",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-exp-decreasing-inequality-basic-v1",
@@ -4940,23 +4859,16 @@
       "answer": "$-3$。",
       "hints": [
         "逆数は負の指数に対応します。",
-        "$2^{-3}=\\frac{1}{8}$。"
+        "分母の $8$ を $2$ の累乗に直します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "逆数は負の指数に対応します。"
-        },
-        {
-          "title": "途中式を書く",
-          "text": "$2^{-3}=\\frac{1}{8}$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "真数は正なので負の対数値でもかまいません。"
+          "title": "逆数の指数を求める",
+          "text": "$\\dfrac18=2^{-3}$ なので $\\log_2\\dfrac18=-3$ です。真数は正でも、対数の値は負になります。"
         }
       ],
-      "repair": "logarithm-meaning-translate"
+      "repair": "logarithm-meaning-translate",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-domain-basic-v1",
@@ -4967,8 +4879,7 @@
       "prompt": "$\\log_5(x+2)$ が定義される範囲を求めなさい。",
       "answer": "$x>-2$。",
       "hints": [
-        "真数の符号を調べます。",
-        "$x+2>0$。"
+        "真数の符号を調べます。"
       ],
       "steps": [
         {
@@ -4977,7 +4888,8 @@
           "tex": "x+2>0\\iff x>-2"
         }
       ],
-      "repair": "logarithm-meaning-positive"
+      "repair": "logarithm-meaning-positive",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-product-quotient-basic-v1",
@@ -4989,7 +4901,7 @@
       "answer": "$3$。",
       "hints": [
         "底が同じで両真数が正です。",
-        "$\\log_3 (\\frac{2\\cdot27}{2})=\\log_3 27$。"
+        "真数どうしを掛けてから、底の何乗か考えます。"
       ],
       "steps": [
         {
@@ -5005,7 +4917,8 @@
           "text": "$3^3=27$ より $3$。"
         }
       ],
-      "repair": "logarithm-laws-combine"
+      "repair": "logarithm-laws-combine",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-power-expand-basic-v1",
@@ -5017,7 +4930,7 @@
       "answer": "$2$。",
       "hints": [
         "係数を指数にし、差を商にします。",
-        "$\\log_2 (\\frac{6^2}{9})=\\log_2 4$。"
+        "先に $6$ を二乗してから、$9$ で割ります。"
       ],
       "steps": [
         {
@@ -5031,7 +4944,8 @@
           "tex": "\\log_2(6^2)-\\log_2 9=\\log_2 4=2"
         }
       ],
-      "repair": "logarithm-laws-power"
+      "repair": "logarithm-laws-power",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-base-change-value-basic-v1",
@@ -5063,7 +4977,7 @@
       "answer": "$2$。",
       "hints": [
         "底を $3$ にそろえます。",
-        "$\\log_3 5\\cdot\\dfrac{\\log_3 9}{\\log_3 5}=\\log_3 9$。"
+        "後ろの対数の底 $5$ と、前の対数の真数が同じです。"
       ],
       "steps": [
         {
@@ -5079,7 +4993,8 @@
           "text": "約分する因子はゼロではなく、値は $2$。"
         }
       ],
-      "repair": "logarithm-base-change-cancel"
+      "repair": "logarithm-base-change-cancel",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-graph-basic-v1",
@@ -5090,8 +5005,8 @@
       "prompt": "$y=\\log_3 x$ の概形を三点と増減を示して描きなさい。",
       "answer": "$(\\frac{1}{3},-1),(1,0),(3,1)$ を通る増加曲線。",
       "hints": [
-        "底が $1$ より大きいので増加します。",
-        "$3^{-1}=\\frac{1}{3},3^0=1,3^1=3$。"
+        "$y=-1,0,1$ のときの $x$ を求め、三点を左から見ます。",
+        "対数を指数の式に直し、底が $1$ より大きいか小さいか調べます。"
       ],
       "steps": [
         {
@@ -5119,7 +5034,7 @@
       "answer": "$(-\\frac{1}{2},-1),(0,0),(1,1)$ を通る増加曲線、定義域 $x>-1$、漸近線 $x=-1$。",
       "hints": [
         "左へ一つ動かします。",
-        "$x+1>0$、真数が $\\frac{1}{2},1,2$ になる点を選びます。"
+        "真数が $\\frac12,1,2$ になる $x$ を選びます。"
       ],
       "steps": [
         {
@@ -5146,8 +5061,7 @@
       "prompt": "$\\log_2(x-2)=1$ を解きなさい。",
       "answer": "$x=4$。",
       "hints": [
-        "真数条件は $x>2$。",
-        "$x-2=2^1=2$。"
+        "括弧の中全体が正になる条件を書き、指数の式に直します。"
       ],
       "steps": [
         {
@@ -5163,7 +5077,8 @@
           "text": "$x=4>2$ なので全解です。"
         }
       ],
-      "repair": "logarithmic-equations-simple-equation"
+      "repair": "logarithmic-equations-simple-equation",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-sum-equation-basic-v1",
@@ -5203,7 +5118,7 @@
       "answer": "$x=3,\\frac{1}{3}$。",
       "hints": [
         "$x>0$、$t=\\log_3 x$ は実数全体を取れます。",
-        "$t^2-1=0$ より $t=1,-1$。"
+        "$t$ の二次方程式を解いたら、両方の候補を指数の式に戻します。"
       ],
       "steps": [
         {
@@ -5230,8 +5145,8 @@
       "prompt": "$\\log_3(x+1)<1$ を解きなさい。",
       "answer": "$-1<x<2$。",
       "hints": [
-        "真数条件は $x>-1$。底が $3>1$ なので、対数関数は増加します。",
-        "$x+1<3$ より $x<2$。"
+        "真数の条件を書き、右辺も底が $3$ の対数に直します。",
+        "$x+1$ と $3$ を比べて得た範囲を、最初の条件と重ねます。"
       ],
       "steps": [
         {
@@ -5247,7 +5162,8 @@
           "text": "共通範囲は $-1<x<2$。"
         }
       ],
-      "repair": "logarithmic-equations-intersection"
+      "repair": "logarithmic-equations-intersection",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-decreasing-inequality-basic-v1",
@@ -5258,8 +5174,8 @@
       "prompt": "$\\log_{\\frac{1}{2}} (x+1)>-2$ を解きなさい。",
       "answer": "$-1<x<3$。",
       "hints": [
-        "真数条件は $x>-1$。右辺は $\\log_{\\frac{1}{2}} 4$。",
-        "減少性より $x+1<4$、$x<3$。"
+        "真数の条件を書いて、右辺を底が $\\frac12$ の対数に直します。",
+        "$\\left(\\frac12\\right)^{-2}$ と $x+1$ を比べるときの不等号の向きに注意します。"
       ],
       "steps": [
         {
@@ -5275,7 +5191,8 @@
           "text": "共通範囲は $-1<x<3$。"
         }
       ],
-      "repair": "logarithmic-equations-decreasing"
+      "repair": "logarithmic-equations-decreasing",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-common-log-evaluation-basic-v1",
@@ -5286,8 +5203,7 @@
       "prompt": "$\\log2\\approx0.3010$ を使い、$\\log0.2$ を小数第四位まで求めなさい。対数の底は $10$ です。",
       "answer": "約 $-0.6990$。",
       "hints": [
-        "$0.2=\\frac{2}{10}$ とします。",
-        "$\\log0.2=\\log2-1\\approx0.3010-1$。"
+        "$0.2=\\frac{2}{10}$ とします。"
       ],
       "steps": [
         {
@@ -5299,7 +5215,8 @@
           "text": "$\\log0.2=\\log2-1\\approx0.3010-1$。 約 $-0.6990$。"
         }
       ],
-      "repair": "common-logarithm-approximation"
+      "repair": "common-logarithm-approximation",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-integer-digits-basic-v1",
@@ -5307,27 +5224,26 @@
       "stage": "practice",
       "family": "integer-digits",
       "kind": "paper",
-      "prompt": "$0.30102<\\log2<0.30104$ を使い、$2^{20}$ の桁数を求めなさい。対数の底は $10$ です。",
-      "answer": "七桁。",
+      "prompt": "$2^{30}$ の桁数を求めなさい。$0.30102<\\log 2<0.30104$ を使い、底は $10$ とします。",
+      "answer": "$10$ 桁。",
       "hints": [
-        "累乗の対数を指数との積にします。",
-        "$6.0204<20\\log2<6.0208$。"
+        "$\\log(2^{30})$ は $\\log 2$ の何倍ですか。",
+        "対数の値を隣り合う二つの整数で挟みます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "累乗の対数を指数との積にします。"
+          "title": "対数を上下から挟む",
+          "text": "$\\log(2^{30})=30\\log 2$ です。与えられた不等式の各辺を $30$ 倍します。",
+          "tex": "9.0306<\\log(2^{30})<9.0312"
         },
         {
-          "title": "途中式を書く",
-          "text": "$6.0204<20\\log2<6.0208$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$10^6<2^{20}<10^7$。百万の位を持ち、一千万には届かないので七桁です。"
+          "title": "10の累乗に戻す",
+          "text": "$10^{9}$ は $1$ に $0$ が $9$ 個続く数です。次の位には届かないので、$10$ 桁です。",
+          "tex": "10^{9}<2^{30}<10^{10}"
         }
       ],
-      "repair": "common-logarithm-boundaries"
+      "repair": "common-logarithm-boundaries",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-fractional-digits-basic-v1",
@@ -5335,27 +5251,26 @@
       "stage": "practice",
       "family": "fractional-digits",
       "kind": "paper",
-      "prompt": "$0.30102<\\log2<0.30104$ を使い、$2^{-10}$ の最初のゼロでない数字が小数第何位か求めなさい。対数の底は $10$ です。",
-      "answer": "小数第四位。",
+      "prompt": "$2^{-14}$ で初めて $0$ 以外の数字が現れるのは小数第何位ですか。$0.30102<\\log 2<0.30104$ を使い、底は $10$ とします。",
+      "answer": "小数第 $5$ 位。",
       "hints": [
-        "負の数を掛けると上下限が入れ替わります。",
-        "$-3.0104<\\log(2^{-10})<-3.0102$ より $-4<\\log(2^{-10})<-3$。"
+        "$\\log(2^{-14})$ は $\\log 2$ の何倍ですか。",
+        "不等式に $-14$ を掛けるとき、上下が入れ替わります。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "負の数を掛けると上下限が入れ替わります。"
+          "title": "対数を上下から挟む",
+          "text": "$\\log(2^{-14})=-14\\log 2$ です。両側の不等式に $-14$ を掛けると向きが逆になります。",
+          "tex": "-4.21456<\\log(2^{-14})<-4.21428"
         },
         {
-          "title": "途中式を書く",
-          "text": "$-3.0104<\\log(2^{-10})<-3.0102$ より $-4<\\log(2^{-10})<-3$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$0.0001<2^{-10}<0.001$。小数第3位までは $0$ で、第4位が最初のゼロでない数字です。"
+          "title": "10の累乗に戻す",
+          "text": "$10^{-5}$ は、小数第 $5$ 位に初めて $1$ が現れる数です。次の位には届かないので、最初に $0$ 以外が現れるのは小数第 $5$ 位です。",
+          "tex": "10^{-5}<2^{-14}<10^{-4}"
         }
       ],
-      "repair": "common-logarithm-boundaries"
+      "repair": "common-logarithm-boundaries",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-growth-count-basic-v1",
@@ -5363,22 +5278,25 @@
       "stage": "practice",
       "family": "growth-count",
       "kind": "paper",
-      "prompt": "初め $10$ の量が毎回 $2$ 倍になります。初めて $1000$ 以上になるのは何回目ですか。底を $10$ とし、$0.30102<\\log 2<0.30104$ を使いなさい。",
-      "answer": "$7$ 回目。",
+      "prompt": "初め $5$ の量が毎回 $2$ 倍になります。初めて $500000$ 以上になるのは何回目ですか。$0.30102<\\log 2<0.30104$ を使い、底は $10$ とします。",
+      "answer": "$17$ 回目。",
       "hints": [
-        "目標に届くには、初めの量の何倍が必要ですか。"
+        "目標は、初めの量の何倍ですか。",
+        "必要な倍率の常用対数と $n\\log 2$ を比べます。"
       ],
       "steps": [
         {
-          "title": "必要な倍率を見る",
-          "text": "$n$ 回後の量は $10\\cdot2^n$。$1000$ 以上になる条件は $2^n\\ge100$、つまり $n\\log2\\ge2$ です。"
+          "title": "倍率で比べる",
+          "text": "目標は初めの量の $10^5$ 倍。常用対数は増加するので、大小を保ったまま比べられます。",
+          "tex": "2^n\\ge10^5\\ \\Longleftrightarrow\\ n\\log 2\\ge5"
         },
         {
-          "title": "境目の両側を比べる",
-          "text": "$6\\log2<1.80624<2$、$7\\log2>2.10714>2$。毎回増えるので初めて達するのは $7$ 回目です。"
+          "title": "境目の両側を確かめる",
+          "text": "$16\\log 2<4.81664<5$ なので $16$ 回では不足します。$17\\log 2>5.11734>5$。毎回増えるので、初めて届くのは $17$ 回目です。"
         }
       ],
-      "repair": "common-logarithm-integer-count"
+      "repair": "common-logarithm-integer-count",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-zero-negative-power-retry-v1",
@@ -5390,7 +5308,7 @@
       "answer": "$9$。",
       "hints": [
         "分数の累乗の逆数にします。",
-        "$(\\frac{1}{3})^{-2}=\\frac{1}{\\frac{1}{9}}$。"
+        "分数の逆数を先に取ると、整数の二乗になります。"
       ],
       "steps": [
         {
@@ -5415,7 +5333,7 @@
       "answer": "$4$。",
       "hints": [
         "五乗根を先に取ります。",
-        "$32^{\\frac{2}{5}}=(\\sqrt[5]{32})^2=2^2$。"
+        "$32$ を同じ数の五つの積で表します。"
       ],
       "steps": [
         {
@@ -5436,27 +5354,28 @@
       "answer": "順に $8$、$x=\\pm8$、$-4$。",
       "hints": [
         "根号の種類と方程式かどうかを読み取ります。",
-        "$8^2=(-8)^2=64$、$(-4)^3=-64$。"
+        "偶数乗と奇数乗で、負の数を累乗した結果の符号はどう違いますか。"
       ],
       "steps": [
         {
-          "title": "注目する",
-          "text": "根号の種類と方程式かどうかを読み取ります。"
+          "title": "根号が表す数",
+          "text": "$8^2=(-8)^2=64$。$\\sqrt{64}$ は負でない方の $8$ を表します。"
         },
         {
-          "title": "式を書く",
-          "text": "$8^2=(-8)^2=64$、$(-4)^3=-64$。"
+          "title": "方程式の解",
+          "text": "二乗して $64$ になる数はどちらも解なので、$x^2=64$ の解は $x=\\pm8$ です。"
         },
         {
-          "title": "条件と答え",
-          "text": "根号の値を二つにはしません。平方の方程式では両符号を含めます。"
+          "title": "負の数の三乗根",
+          "text": "$(-4)^3=-64$。三乗してこの値になる実数は一つだけなので、$\\sqrt[3]{-64}=-4$ です。"
         }
       ],
       "id": "chapter-five-check-root-meaning-retry-v1",
       "lesson": "chapter-five-check",
       "family": "root-meaning",
       "stage": "review",
-      "repair": "exponent-extension-root"
+      "repair": "exponent-extension-root",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-power-operations-retry-v1",
@@ -5468,7 +5387,7 @@
       "answer": "$a^2$。",
       "hints": [
         "累乗の累乗の後に商を計算します。",
-        "$a^{(\\frac{3}{2})\\cdot2-1}=a^{3-1}$。"
+        "分母の $a$ は $a^1$ です。"
       ],
       "steps": [
         {
@@ -5482,7 +5401,8 @@
           "tex": "\\frac{a^3}{a}=a^{3-1}=a^2"
         }
       ],
-      "repair": "exponent-laws-operation"
+      "repair": "exponent-laws-operation",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-base-rewrite-retry-v1",
@@ -5494,7 +5414,7 @@
       "answer": "$2$。",
       "hints": [
         "両方の底を $2$ の累乗にします。",
-        "$\\frac{(2^3)^{\\frac{2}{3}}}{(2^2)^{\\frac{1}{2}}}=2^{2-1}$。"
+        "分子の三乗根と分母の平方根をそれぞれ先に計算します。"
       ],
       "steps": [
         {
@@ -5518,8 +5438,8 @@
       "prompt": "$y=(\\frac{1}{3})^x$ の概形を、三点と増減を示して描きなさい。",
       "answer": "$(-1,3),(0,1),(1,\\frac{1}{3})$ を通る減少曲線。",
       "hints": [
-        "底が $0$ と $1$ の間なので減少です。",
-        "$(\\frac{1}{3})^{-1}=3,(\\frac{1}{3})^0=1,(\\frac{1}{3})^1=\\frac{1}{3}$。"
+        "$x=-1,0,1$ を代入し、点を左から順に見ます。",
+        "指数を $1$ 増やすと、値は底の数倍になります。底は $1$ より大きいですか。"
       ],
       "steps": [
         {
@@ -5546,8 +5466,7 @@
       "prompt": "$y=3^x+4$ の概形・値域・漸近線を書きなさい。",
       "answer": "$(0,5)$ を通る増加曲線、値域 $y>4$、漸近線 $y=4$。",
       "hints": [
-        "基本曲線を上へ四つ動かします。",
-        "$x=-1,0,1$ で $y=\\frac{13}{3},5,7$。"
+        "基本曲線を上へ四つ動かします。"
       ],
       "steps": [
         {
@@ -5575,23 +5494,20 @@
       "answer": "$x=3$。",
       "hints": [
         "$9=3^2$ に直します。",
-        "$x-1=2$。"
+        "指数全体が $x-1$ です。どの指数と等しくなりますか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$9=3^2$ に直します。"
+          "title": "底をそろえる",
+          "text": "$9=3^2$。底が $3$ の指数関数は増加するので、同じ値なら指数も等しくなります。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x-1=2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "$x=3$ を入れると $3^2=9$。"
+          "title": "指数の方程式を解く",
+          "text": "$x-1=2$ の両辺に $1$ を足して $x=3$ です。"
         }
       ],
-      "repair": "exponential-equations-one-to-one"
+      "repair": "exponential-equations-one-to-one",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-exp-substitution-retry-v1",
@@ -5603,7 +5519,7 @@
       "answer": "$x=0$。",
       "hints": [
         "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。",
-        "$t^2+t-2=(t+2)(t-1)=0$ より $t=-2,1$。"
+        "因数分解で得た候補は、どちらも $2^x$ の値になれますか。"
       ],
       "steps": [
         {
@@ -5619,7 +5535,8 @@
           "text": "$t=-2$ は除外し、$2^x=1$ から $x=0$。"
         }
       ],
-      "repair": "exponential-equations-substitution"
+      "repair": "exponential-equations-substitution",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-exp-increasing-inequality-retry-v1",
@@ -5630,8 +5547,7 @@
       "prompt": "$2^{-x}\\le4$ を解きなさい。",
       "answer": "$x\\ge-2$。",
       "hints": [
-        "底は $2>1$、指数を比べた後の負号にも注意します。",
-        "$-x\\le2$。"
+        "底は $2>1$、指数を比べた後の負号にも注意します。"
       ],
       "steps": [
         {
@@ -5647,7 +5563,8 @@
           "text": "両辺を負の数で割るので $x\\ge-2$。"
         }
       ],
-      "repair": "exponential-equations-increasing"
+      "repair": "exponential-equations-increasing",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-exp-decreasing-inequality-retry-v1",
@@ -5659,7 +5576,7 @@
       "answer": "$x\\le1$。",
       "hints": [
         "右辺を $(\\frac{1}{2})^2$ にします。",
-        "底が $1$ 未満なので $2x\\le2$。"
+        "指数だけを比べるとき、底は $1$ のどちら側ですか。"
       ],
       "steps": [
         {
@@ -5675,7 +5592,8 @@
           "text": "正の数で割り $x\\le1$。"
         }
       ],
-      "repair": "exponential-equations-reverse"
+      "repair": "exponential-equations-reverse",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-value-retry-v1",
@@ -5687,7 +5605,7 @@
       "answer": "$-2$。",
       "hints": [
         "底の逆数に着目します。",
-        "$(\\frac{1}{2})^{-2}=4$。"
+        "$\\frac12$ を何乗すると、逆数の $2$ になりますか。"
       ],
       "steps": [
         {
@@ -5699,7 +5617,8 @@
           "text": "$(\\frac12)^{-2}=4$ なので、対数の値は $-2$。"
         }
       ],
-      "repair": "logarithm-meaning-translate"
+      "repair": "logarithm-meaning-translate",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-domain-retry-v1",
@@ -5711,7 +5630,7 @@
       "answer": "$x<3$。",
       "hints": [
         "真数全体が正である条件です。",
-        "$3-x>0\\iff -x>-3$。"
+        "$3-x$ の $x$ の係数は負です。"
       ],
       "steps": [
         {
@@ -5727,7 +5646,8 @@
           "text": "負の数で割るので $x<3$。"
         }
       ],
-      "repair": "logarithm-meaning-positive"
+      "repair": "logarithm-meaning-positive",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-product-quotient-retry-v1",
@@ -5738,8 +5658,7 @@
       "prompt": "$\\log_5 30-\\log_5 6$ を求めなさい。",
       "answer": "$1$。",
       "hints": [
-        "真数を割ります。",
-        "$\\log_5 (\\frac{30}{6})=\\log_5 5$。"
+        "真数を割ります。"
       ],
       "steps": [
         {
@@ -5763,8 +5682,7 @@
       "prompt": "$x>0$ のとき $\\log_2(4x^2)$ を $\\log_2 x$ で表しなさい。",
       "answer": "$2+2\\log_2 x$。",
       "hints": [
-        "積を和に分け、累乗の指数を前へ出します。",
-        "$\\log_2 4+\\log_2(x^2)=2+2\\log_2 x$。"
+        "積を和に分け、累乗の指数を前へ出します。"
       ],
       "steps": [
         {
@@ -5780,7 +5698,8 @@
           "text": "指定された $x>0$ のもとで有効です。"
         }
       ],
-      "repair": "logarithm-laws-power"
+      "repair": "logarithm-laws-power",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-base-change-value-retry-v1",
@@ -5791,8 +5710,8 @@
       "prompt": "$\\log_{\\frac{1}{4}} 2$ を求めなさい。",
       "answer": "$-\\frac{1}{2}$。",
       "hints": [
-        "底を $2$ にすると、元の底の対数が負になります。",
-        "$\\dfrac{\\log_2 2}{\\log_2 (\\frac{1}{4})}=\\dfrac{1}{-2}$。"
+        "底を $2$ にそろえます。",
+        "元の底 $\\frac14$ は $2$ の何乗ですか。指数の符号に注意します。"
       ],
       "steps": [
         {
@@ -5808,7 +5727,8 @@
           "text": "底は正で $1$ ではなく、答えは $-\\frac{1}{2}$。"
         }
       ],
-      "repair": "logarithm-base-change-fraction"
+      "repair": "logarithm-base-change-fraction",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-base-change-product-retry-v1",
@@ -5820,7 +5740,7 @@
       "answer": "$4$。",
       "hints": [
         "共通の底 $2$ で書き直します。",
-        "$\\log_2 7\\cdot\\dfrac{\\log_2 16}{\\log_2 7}=\\log_2 16$。"
+        "後ろの対数を変換すると、分母にどんな因子が現れますか。"
       ],
       "steps": [
         {
@@ -5836,7 +5756,8 @@
           "text": "$\\log_2 7\\ne0$、答えは $4$。"
         }
       ],
-      "repair": "logarithm-base-change-cancel"
+      "repair": "logarithm-base-change-cancel",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-graph-retry-v1",
@@ -5847,8 +5768,8 @@
       "prompt": "$y=\\log_{\\frac{1}{3}} x$ の概形を三点と増減を示して描きなさい。",
       "answer": "$(\\frac{1}{3},1),(1,0),(3,-1)$ を通る減少曲線。",
       "hints": [
-        "底が $0$ と $1$ の間です。",
-        "$(\\frac{1}{3})^1=\\frac{1}{3},(\\frac{1}{3})^0=1,(\\frac{1}{3})^{-1}=3$。"
+        "$y=-1,0,1$ のときの $x$ を求め、三点を左から見ます。",
+        "対数を指数の式に直し、底が $1$ より大きいか小さいか調べます。"
       ],
       "steps": [
         {
@@ -5876,7 +5797,7 @@
       "answer": "$(\\frac{4}{3},-1),(2,0),(4,1)$ を通る増加曲線、定義域 $x>1$、値域は実数全体、漸近線 $x=1$。",
       "hints": [
         "基本曲線を右へ一つ動かします。",
-        "$x-1=\\frac{1}{3},1,3$ となる点を取ります。"
+        "真数が $\\frac13,1,3$ になる $x$ を求めます。"
       ],
       "steps": [
         {
@@ -5904,7 +5825,7 @@
       "answer": "$x=8$。",
       "hints": [
         "$x+1>0$ を先に書きます。",
-        "$x>-1$、$x+1=3^2=9$。"
+        "真数の $x+1$ 全体が $3^2$ に等しくなります。"
       ],
       "steps": [
         {
@@ -5920,7 +5841,8 @@
           "text": "$x=8$ は条件を満たします。"
         }
       ],
-      "repair": "logarithmic-equations-simple-equation"
+      "repair": "logarithmic-equations-simple-equation",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-sum-equation-retry-v1",
@@ -5931,8 +5853,8 @@
       "prompt": "$\\log_3(x-1)+\\log_3(x+1)=1$ を解きなさい。",
       "answer": "$x=2$。",
       "hints": [
-        "元の真数条件は $x>1$ です。",
-        "$(x-1)(x+1)=3$ より $x^2=4$、候補 $x=\\pm2$。"
+        "二つの真数がともに正になる範囲を先に求めます。",
+        "和をまとめると、真数は $(x-1)(x+1)$。得た解が元の条件を満たすかも確かめます。"
       ],
       "steps": [
         {
@@ -5948,7 +5870,8 @@
           "text": "$x=-2$ では元の真数 $x-1=-3$ が負になるため除きます。$x=2$ は両真数が正なので、全解は $x=2$。"
         }
       ],
-      "repair": "logarithmic-equations-original-domain"
+      "repair": "logarithmic-equations-original-domain",
+      "answerInSteps": true
     },
     {
       "kind": "paper",
@@ -5956,7 +5879,7 @@
       "answer": "$x=4,\\frac{1}{4}$。",
       "hints": [
         "$x>0$、$t=\\log_2 x$ は負にもなります。",
-        "$t^2-4=0$ より $t=\\pm2$。"
+        "$t$ を二乗して $4$ になる候補をすべて調べます。"
       ],
       "steps": [
         {
@@ -5987,8 +5910,8 @@
       "prompt": "$\\log_2(x-1)\\le\\log_2(5-x)$ を解きなさい。",
       "answer": "$1<x\\le3$。",
       "hints": [
-        "元の両真数から $1<x<5$ です。",
-        "増加性より $x-1\\le5-x$、$x\\le3$。"
+        "$x-1$ と $5-x$ がともに正になる範囲を求めます。",
+        "底が $1$ より大きいので、両辺の真数を同じ向きで比べます。"
       ],
       "steps": [
         {
@@ -6004,7 +5927,8 @@
           "text": "二つを同時に満たす範囲は $1<x\\le3$。$x=1$ では真数 $x-1=0$ なので除き、$x=3$ では両真数が $2$ で等号が成り立つので含みます。"
         }
       ],
-      "repair": "logarithmic-equations-intersection"
+      "repair": "logarithmic-equations-intersection",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-decreasing-inequality-retry-v1",
@@ -6015,8 +5939,8 @@
       "prompt": "$\\log_{\\frac{1}{3}} (x-2)\\ge-1$ を解きなさい。",
       "answer": "$2<x\\le5$。",
       "hints": [
-        "真数条件は $x>2$、右辺は $\\log_{\\frac{1}{3}} 3$。",
-        "減少性より $x-2\\le3$。"
+        "$x-2$ の条件を書き、右辺も底が $\\frac13$ の対数に直します。",
+        "真数を比べるときの不等号の向きと、等号を含むかに注意します。"
       ],
       "steps": [
         {
@@ -6032,7 +5956,8 @@
           "text": "共通範囲は $2<x\\le5$。"
         }
       ],
-      "repair": "logarithmic-equations-decreasing"
+      "repair": "logarithmic-equations-decreasing",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-common-log-evaluation-retry-v1",
@@ -6044,7 +5969,7 @@
       "answer": "約 $1.6532$。",
       "hints": [
         "$45=3^2\\cdot5$ に分けます。",
-        "$\\log45=2\\log3+\\log5\\approx2\\cdot0.4771+0.6990$。"
+        "対数に直すと、指数の $2$ は $\\log 3$ の係数になります。"
       ],
       "steps": [
         {
@@ -6056,7 +5981,8 @@
           "text": "$\\log45=2\\log3+\\log5\\approx2\\cdot0.4771+0.6990$。 約 $1.6532$。"
         }
       ],
-      "repair": "common-logarithm-approximation"
+      "repair": "common-logarithm-approximation",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-integer-digits-retry-v1",
@@ -6068,7 +5994,7 @@
       "answer": "七桁。",
       "hints": [
         "対数を整数の間に挟みます。",
-        "$6.9896<10\\log5<6.9898$。"
+        "$10\\log 5$ は $7$ を超えますか。近似値を丸めずに上限と比べます。"
       ],
       "steps": [
         {
@@ -6084,7 +6010,8 @@
           "text": "$10^6<5^{10}<10^7$。百万の位を持ち、一千万には届かないので七桁です。"
         }
       ],
-      "repair": "common-logarithm-boundaries"
+      "repair": "common-logarithm-boundaries",
+      "answerInSteps": true
     },
     {
       "kind": "paper",
@@ -6092,7 +6019,7 @@
       "answer": "小数第七位。",
       "hints": [
         "負の対数を整数の間に挟みます。",
-        "$-6.0208<\\log(2^{-20})<-6.0204$ より $-7<\\log(2^{-20})<-6$。"
+        "与えられた不等式に $-20$ を掛けると、上下が入れ替わります。"
       ],
       "steps": [
         {
@@ -6112,35 +6039,34 @@
       "lesson": "chapter-five-check",
       "family": "fractional-digits",
       "stage": "review",
-      "repair": "common-logarithm-boundaries"
+      "repair": "common-logarithm-boundaries",
+      "answerInSteps": true
     },
     {
       "kind": "paper",
-      "prompt": "初め $1$ の量が一回ごとに $2$ 倍になります。初めて $1000$ 以上になる回数を求めなさい。$0.30102<\\log2<0.30104$、対数の底は $10$ とします。",
-      "answer": "十回。",
+      "prompt": "初め $2$ の量が毎回 $2$ 倍になります。初めて $2000$ 以上になるのは何回目ですか。$0.30102<\\log 2<0.30104$ を使い、底は $10$ とします。",
+      "answer": "$10$ 回目。",
       "hints": [
-        "到達条件を $n\\ge\\frac{3}{\\log2}$ と書き、境目の前後の整数を比べます。",
-        "$9\\log2<2.70936<3$、$10\\log2>3.0102>3$。"
+        "目標は、初めの量の何倍ですか。",
+        "必要な倍率の常用対数と $n\\log 2$ を比べます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "回数 $n$ は非負の整数です。$n\\log2\\ge3$ を $\\log2>0$ で割ると $n\\ge\\frac{3}{\\log2}$。境目を挟む $9$ と $10$ を、与えられた上下限で確かめます。"
+          "title": "倍率で比べる",
+          "text": "目標は初めの量の $10^3$ 倍。常用対数は増加するので、大小を保ったまま比べられます。",
+          "tex": "2^n\\ge10^3\\ \\Longleftrightarrow\\ n\\log 2\\ge3"
         },
         {
-          "title": "途中式を書く",
-          "text": "$9\\log2<2.70936<3$、$10\\log2>3.0102>3$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "量は毎回増えるので、九回では不足し十回が最初です。"
+          "title": "境目の両側を確かめる",
+          "text": "$9\\log 2<2.70936<3$ なので $9$ 回では不足します。$10\\log 2>3.0102>3$。毎回増えるので、初めて届くのは $10$ 回目です。"
         }
       ],
       "id": "chapter-five-check-growth-count-retry-v1",
       "lesson": "chapter-five-check",
       "family": "growth-count",
       "stage": "review",
-      "repair": "common-logarithm-integer-count"
+      "repair": "common-logarithm-integer-count",
+      "answerInSteps": true
     }
   ],
   "diagramNeeds": [

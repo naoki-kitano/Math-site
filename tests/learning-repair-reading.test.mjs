@@ -290,6 +290,18 @@ test("review comparisons preserve signs, powers, repeated data and the decision 
   const triple=String.raw`$AC=3,BC=4,AB=5$。$\sin A,\cos A,\tan A$ を求めなさい。`;
   assert.ok(overlap(triple,String.raw`$BC=8,AC=6,AB=10$。$\sin A,\cos A,\tan A$`));
   assert.ok(!overlap(triple,String.raw`$BC=8,AC=6,AB=10$。$\sin B,\cos B,\tan B$`));
+  const common=String.raw`$\log 2\approx0.3010$ を使い、$\log20$ を小数第四位まで求めなさい。対数の底は $10$ です。`;
+  assert.ok(overlap(common,String.raw`$\log_{10}20=1+\log2$`));
+  assert.ok(!overlap(common,String.raw`$\log_{10}200=2+\log2$`));
+  assert.ok(!overlap(common,String.raw`$\log_2 20$`));
+  assert.ok(!overlap(String.raw`$\log 20$ を求めなさい。`,String.raw`$\log_{10}20$`));
+  const times="初め $10$ の量が毎回 $2$ 倍になります。初めて $1000$ 以上になるのは何回目ですか。";
+  assert.ok(overlap(times,"初め $1$ で毎回 $2$ 倍になる量が、初めて $100$ 以上になるのは何回後ですか。"));
+  assert.ok(overlap(times,String.raw`$2^n\ge100$`));
+  assert.ok(!overlap(times,String.raw`$2^n\ge1000$`));
+  assert.ok(!overlap(times,times.replace("以上","を超える")));
+  assert.ok(overlap("$2^{10}$ は何桁ですか。","$2^{10}$ の桁数を求めなさい。"));
+  assert.ok(!overlap("$2^{10}$ は何桁ですか。","$2^{-10}$ の最初の数字は小数第何位ですか。"));
   const bag=exerciseById["jr-data-check-jr-probability-count-4-v1"];
   const statement=questionStatement(bag);
   assert.ok(overlap(statement,"赤玉 $3$ 個、白玉 $2$ 個から一つ引きます。"));
@@ -424,4 +436,35 @@ test("give a reason for the whole range and justify the quotient before revealin
     assert.deepEqual(diagnosticChecksFor(q).map(p=>p.id),local?[]:["log"],q.id);
     if(local)assert.match(localRepairFor(q).answer,/底が.*不等号/);
   }
+});
+
+test("return to a new common-log computation, with verified integer bounds",()=>{
+  const targets=new Set();
+  const questions=exercises.filter(q=>["common-logarithm","chapter-five-check"].includes(q.lesson));
+  for(const q of questions.filter(q=>q.family==="growth-count")){
+    const values=[...q.prompt.matchAll(/\$(\d+)\$/g)].map(m=>Number(m[1]));
+    const [initial,factor,minimum]=values;
+    const n=Number(q.answer.match(/\$(\d+)\$/)[1]);
+    assert.ok(initial*factor**(n-1)<minimum&&minimum<=initial*factor**n,q.id);
+    const decision=q.lesson+" "+minimum/initial;
+    assert.ok(!targets.has(decision),q.id);
+    targets.add(decision);
+  }
+  assert.equal(targets.size,4);
+  for(const [id,n] of [["common-logarithm-guided-decimal-boundary-2-v1",15],
+    ["common-logarithm-practice-decimal-boundary-3-v1",18],
+    ["chapter-five-check-integer-digits-basic-v1",30],["chapter-five-check-fractional-digits-basic-v1",-14]]){
+    const q=exerciseById[id],k=Math.floor(Math.log10(2**n));
+    assert.ok(q.prompt.includes(`2^{${n}}`));
+    assert.ok(q.steps.at(-1).tex.includes(`10^{${k}}<2^{${n}}<10^{${k+1}}`));
+    assert.ok(q.answer.includes("$"+(k<0?-k:k+1)+"$"));
+  }
+  const guided=exerciseById["logarithm-base-change-guided-base-change-value-2-v1"];
+  assert.ok(guided.prompt.includes("\\log_{27}81"));
+  assert.ok(27**4===81**3);
+  assert.ok(guided.steps.at(-1).tex.endsWith("\\frac43"));
+  assert.doesNotMatch(guided.hints.join(""),/\\d?frac/);
+  const decreased=exerciseById["logarithmic-equations-guided-log-inequality-2-v1"];
+  assert.doesNotMatch(decreased.hints.join(""),/x\\ge/);
+  assert.ok(decreased.steps.at(-1).text.includes("x\\ge\\frac14"));
 });

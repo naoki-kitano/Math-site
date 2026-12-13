@@ -439,10 +439,10 @@ export const warmupAlternatesM2 = {
     answer: m`$5$`,
   },
   "common-logarithm-ready-decimal-boundary-1-v1": {
-    kind: "paper", prompt: m`$999$ は何桁ですか。$10$ の累乗で範囲を書いて答えなさい。`,
+    kind: "paper", prompt: m`$9999$ は何桁ですか。$10$ の累乗で範囲を書いて答えなさい。`,
     hint: m`桁数が増える直前と直後の数を比べます。`,
-    title: "次の桁になる境目を見る", reason: m`$100$ から $999$ までは $3$ 桁で、$1000$ から $4$ 桁です。$10^2\le999<10^3$ なので $3$ 桁です。`,
-    answer: m`$10^2\le 999<10^3$ より $3$ 桁。`,
+    title: "次の桁になる境目を見る", reason: m`$10^3\le9999<10^4$。千の位があって一万には届かないので $4$ 桁です。`,
+    answer: m`$10^3\le 9999<10^4$ より $4$ 桁。`,
   },
   "chapter-five-check-ready-zero-power-v1": {
     kind: "paper", prompt: m`$12^0$ の値を求めなさい。`,

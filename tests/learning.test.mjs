@@ -665,7 +665,7 @@ test('all inline and display formulas render strictly with KaTeX',()=>{
     }else if(Array.isArray(value))value.forEach(v=>walk(v,key));
     else if(value&&typeof value==='object')Object.entries(value).forEach(([k,v])=>walk(v,k));
   };
-  walk([lessons,exercises]);assert.ok(count>150);
+  walk([lessons,catalogue.questionBank]);assert.ok(count>150);
 });
 test('published mathematics uses stacked fractions and Japanese combination notation',()=>{
   const walk=(value,key)=>{
@@ -679,7 +679,7 @@ test('published mathematics uses stacked fractions and Japanese combination nota
     }else if(Array.isArray(value))value.forEach(v=>walk(v,key));
     else if(value&&typeof value==='object')Object.entries(value).forEach(([k,v])=>walk(v,k));
   };
-  walk([lessons,exercises]);
+  walk([lessons,catalogue.questionBank]);
 });
 test('chapter one is ordered and mixed reviews retain the requested skill',()=>{
   assert.deepEqual(lessons.filter(l=>l.chapter==='式と証明').map(l=>l.slug),[

@@ -90,9 +90,46 @@ function angleKeys(text,keys){
   }
  }
 }
+// For a single numerical logarithm, keep the base and the entire
+// argument. A decimal table value supplied in the prompt is not the task.
+function logKeys(text,keys,requested){
+ for(const m of text.matchAll(/\$([^$]+)\$/g)){
+   if(requested&&!/^\s*(?:を|は)(?:[^$。]{0,24}(?:求め|計算|いくつ)|[？?])/.test(text.slice(m.index+m[0].length)))continue;
+   const t=m[1].replace(/\s/g,"").replace(/\\dfrac/g,"\\frac");
+   for(const term of t.matchAll(/\\log(?:_(?:\{(\d{1,6})\}|(\d)))?(\d{1,8}(?:\.\d{1,6})?)(?=$|[=+\-},]|\\(?:approx|cdot|times|quad|,|;|Longleftrightarrow))/g)){
+     if(requested&&term[0]!==t)continue;
+     const common=/底(?:が|は|を)\s*\$10\$/.test(text);
+     // Bare log may also denote a natural logarithm. Require an explicit
+     // base or a common-log context in the question before comparing.
+     if(requested&&!common&&!term[1]&&!term[2])continue;
+     const base=term[1]??term[2]??"10";
+     if(Number(base)>0&&Number(base)!==1&&Number(term[3])>0)
+       keys.set("log:"+base+":"+term[3],term[0]);
+   }
+ }
+}
+function countKeys(text,keys){
+ const t=text.replace(/\s/g,"");
+ // Compare the growth factor with the required ratio, not raw amounts.
+ // Only parse an explicitly stated multiplier and an inclusive minimum.
+ for(const m of t.matchAll(/初め\$([1-9]\d{0,6})\$(?:の量が|で[、,]?)(?:毎回|一回ごとに)\$([2-9])\$倍にな(?:ります。|る量が、?)初めて\$([1-9]\d{0,6})\$以上/g)){
+   const start=Number(m[1]),target=Number(m[3]),d=gcd(start,target);
+   keys.set(`growth:${m[2]}:${target/d}/${start/d}`,m[0]);
+ }
+ for(const m of t.matchAll(/\$([2-9])\^n\\ge(?:qq?)?([1-9]\d{0,6})(?=\$|\\|,)/g)){
+   keys.set(`growth:${m[1]}:${m[2]}/1`,m[0]);
+ }
+ if(/何桁|桁数|小数第/.test(text)){
+   for(const m of t.matchAll(/\$([2-9])\^(?:\{(-?\d{1,3})\}|(\d))\$/g)){
+     keys.set(`digits:${m[1]}:${m[2]??m[3]}`,m[0]);
+   }
+ }
+}
 export function calculationKeys(text){
  const keys=new Map();
  angleKeys(text,keys);
+ logKeys(text,keys,false);
+ countKeys(text,keys);
  // Keep the color/count pairs together. A question about the two colors
  // being equally likely can disclose the same calculation as a direct draw.
  for(const m of text.matchAll(/([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個[、と]\s*([赤白青黄緑黒])玉\s*\$(\d+)\$\s*個/g)){
@@ -125,7 +162,13 @@ export function calculationKeys(text){
 export function requestedCalculations(prompt){
  const out=new Map();
  const verification=/この変形|誤りを|正しいですか|正しいか|理由だけ/.test(prompt);
+ if(!verification)logKeys(prompt,out,true);
  for(const [key,formula] of calculationKeys(prompt)){
+   if(key.startsWith("log:"))continue;
+   if(key.startsWith("growth:")||key.startsWith("digits:")){
+     if(!verification)out.set(key,formula);
+     continue;
+   }
    if(key.startsWith("angle:")){
      if(/角 \$B,C\$ の組|角 \$A\$ を求め|\\cos A\$ を求め|\\tan [AB]\$ を求め|拡大後の/.test(prompt))out.set(key,formula);
      continue;
