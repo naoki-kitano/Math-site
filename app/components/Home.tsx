@@ -1,26 +1,45 @@
 "use client";
-import { useEffect } from "react";
-import Link from "./SiteLink";
-import { lessons, exerciseById } from "../content/lessons";
-import { chapters,subjectPath,subjectOrder,type Subject } from "../content/chapters";
-import { useProgress } from "./Progress";
-import { dueExercises } from "../lib/progress";
+import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
+import { chapters, subjectPath, subjectOrder, type Subject } from "../content/chapters";
+import { STORAGE_KEY } from "../lib/progress-key";
 import { sitePath } from "../lib/site-path";
+import Link from "./SiteLink";
+
 const subjectDescriptions:Record<Subject,string>={
- "中学数学":"数と式、方程式、関数、図形、データと確率。必要な基礎から学び直せます。",
+ "中学数学":"数と式、方程式、関数、図形、データと確率。",
  "数学I":"数と式、集合と命題、二次関数、図形と計量、データの分析。",
  "数学A":"場合の数と確率、図形の性質と作図、整数と数学の活用。",
- "数学II":"式と証明、複素数と方程式、図形と方程式、三角・指数・対数関数、微分・積分。",
- "数学B":"数列と和、漸化式と数学的帰納法、確率分布と統計的な推測、数学と社会生活。",
- "数学III":"関数の基礎と極限から、微分・積分へ。",
- "数学C":"平面・空間のベクトル、複素数平面、二次曲線、媒介変数と極座標、数学的な表現の工夫。",
+ "数学II":"式と証明、複素数と方程式、図形と方程式、三角・指数・対数関数、微積分。",
+ "数学B":"数列、漸化式と数学的帰納法、確率分布と統計、数学と社会生活。",
+ "数学III":"数列と関数の極限、無限級数、微分・積分。",
+ "数学C":"ベクトル、複素数平面、二次曲線、媒介変数と極座標、数学的な表現。",
 };
+
+// Loading the seven subject links must not evaluate the complete exercise
+// bank. Keep old chapter links working even when browser storage is blocked.
+function hasRecord(){
+ try{return window.localStorage.getItem(STORAGE_KEY)!==null;}
+ catch{return true;} // Let the regular storage warning explain the issue.
+}
+const server=()=>false;
+function subscribe(onChange:()=>void){
+ const changed=(event:StorageEvent)=>{
+  if(event.key===null||event.key===STORAGE_KEY)onChange();
+ };
+ window.addEventListener("storage",changed);
+ window.addEventListener("pageshow",onChange);
+ return ()=>{
+  window.removeEventListener("storage",changed);
+  window.removeEventListener("pageshow",onChange);
+ };
+}
+function ActivityUnavailable(){
+ return <p className="warning" role="status">前回の教材を読み込めませんでした。<Link className="text-link" href="/record">学習記録を開く</Link></p>;
+}
+const Activity=lazy(()=>import("./HomeActivity").catch(()=>({default:ActivityUnavailable})));
+
 export default function Home() {
- const {attempts,ready}=useProgress();
- const due=dueExercises(attempts);
- const last=attempts.reduce<typeof attempts[number]|undefined>((recent,a)=>!recent||a.at>=recent.at?a:recent,undefined);
- const lastQuestion=last&&exerciseById[last.reviewOf??last.exerciseId];
- const lesson=lastQuestion&&lessons.find(l=>l.slug===lastQuestion.lesson);
+ const stored=useSyncExternalStore(subscribe,hasRecord,server);
  useEffect(()=>{
   const openOldLink=()=>{
    const hash=window.location.hash.slice(1),chapter=chapters.find(c=>c.id===hash);
@@ -30,15 +49,17 @@ export default function Home() {
   openOldLink();window.addEventListener("hashchange",openOldLink);
   return ()=>window.removeEventListener("hashchange",openOldLink);
  },[]);
- return <main id="main"><section className="hero"><p className="eyebrow">MathCanvas</p><h1>科目を選ぶ</h1></section><div className="wrap">
-  <div className="home-grid">
-   {subjectOrder.map(subject=><article key={subject} className="lesson-tile">
-    <h2>{subject}</h2><p>{subjectDescriptions[subject]}</p>
-    <Link className="button" href={subjectPath(subject)}>{subject}の教材を見る →</Link>
-   </article>)}
+ return <main id="main" className="catalog subjects">
+  <section className="hero"><h1>科目を選ぶ</h1></section>
+  <div className="wrap">
+   <div className="home-grid">
+    {subjectOrder.map(subject=><article key={subject} className="lesson-tile">
+     <Link href={subjectPath(subject)} aria-label={subject+"の教材を見る"}>
+       <div><h2>{subject}</h2><p>{subjectDescriptions[subject].match(/[^、]+、?/g)?.map(topic=><span key={topic}>{topic}</span>)}</p></div>
+     </Link>
+    </article>)}
+   </div>
+   {stored&&<Suspense fallback={null}><Activity/></Suspense>}
   </div>
-  {ready&&lesson&&<section className="home-review"><div><h2>前回の教材</h2><p>{lesson.title}</p></div><Link className="button secondary" href={"/learn/"+lesson.slug}>教材を開く</Link></section>}
-  <section className="home-review"><div><h2>今日の復習</h2><p>{!ready?"記録を読み込んでいます。":due.length?due.length+"問をもう一度確かめられます。":"今日の復習はありません。"}</p></div><Link href="/review" className="button secondary">復習を開く</Link></section>
-  <p style={{marginTop:24}}><Link className="text-link" href="/record">学習記録を見る</Link></p>
- </div></main>;
+ </main>;
 }

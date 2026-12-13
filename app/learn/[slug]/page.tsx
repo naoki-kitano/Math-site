@@ -1,3 +1,4 @@
+import { ProgressProvider } from "../../components/Progress";
 import { notFound } from "next/navigation";
 import LessonView from "../../components/LessonView";
 import { lessonOperations } from "../../content/lesson-operations";
@@ -16,5 +17,5 @@ export default async function Page({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;const lesson=lessons.find(l=>l.slug===slug);
   if(!lesson)notFound();
   const operation = lessonOperations[slug];
-  return <LessonView lesson={lesson} hasOperation={!!operation && operation !== "existing"}/>;
+  return <ProgressProvider><LessonView lesson={lesson} hasOperation={!!operation && operation !== "existing"}/></ProgressProvider>;
 }

@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import "katex/dist/katex.min.css";
 import "./learning.css";
 import "./appearance.css";
+import "./catalog.css";
 import "./matha-learning.css";
 import "./mathb-sequence.css";
 import "./mathb-society.css";
 import "./mathb-statistics.css";
 import { Header, Footer } from "./components/Shell";
-import { ProgressProvider } from "./components/Progress";
 import { sitePath } from "./lib/site-path";
 
 
@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body>
-        <ProgressProvider><Header />{children}<Footer /></ProgressProvider>
+        <Header />{children}<Footer />
       </body>
     </html>
   );

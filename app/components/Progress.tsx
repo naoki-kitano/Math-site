@@ -1,21 +1,37 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { STORAGE_KEY, parseBackup, mergeAttempts, persistAttempts, downloadBackup, type Attempt } from "../lib/progress";
+const readFailure="記録を読み込めませんでした。保存データは変更していません。";
 type Progress = {attempts:Attempt[];ready:boolean;add:(a:Attempt)=>void;importData:(s:string)=>boolean;error:string};
 const Context=createContext<Progress|null>(null);
 export function ProgressProvider({children}:{children:React.ReactNode}) {
   const [attempts,setAttempts]=useState<Attempt[]>([]),[ready,setReady]=useState(false),[error,setError]=useState("");
   const current=useRef<Attempt[]>([]);
   useEffect(()=>{
-    // Hydrate the browser-owned record only after SSR; never overwrite unreadable data.
-    const hydrate=()=>{
-      try { const raw=localStorage.getItem(STORAGE_KEY); if(raw){current.current=parseBackup(raw);setAttempts(current.current);} }
-      catch { setError("保存した記録を読み込めませんでした。元の保存データは変更していません。新しく解いた記録は、この画面を離れる前に下のボタンから書き出してください。"); }
+    // A history restore can miss storage events while this document is frozen.
+    // Merge instead of replacing locally answered questions that failed to save.
+    const read=()=>{
+      try {
+        const raw=localStorage.getItem(STORAGE_KEY);
+        if(raw!==null){
+          current.current=mergeAttempts(current.current,parseBackup(raw));
+          setAttempts(current.current);
+        }
+        setError(previous=>previous===readFailure?"":previous);
+      }catch {
+        setError(previous=>previous||readFailure);
+      }
       setReady(true);
     };
-    hydrate();
-    const listener=(e:StorageEvent)=>{if(e.key===STORAGE_KEY&&e.newValue){try {current.current=mergeAttempts(current.current,parseBackup(e.newValue));setAttempts(current.current);}catch {setError("別の画面の記録を読み込めませんでした。");}}};
-    window.addEventListener("storage",listener);return()=>window.removeEventListener("storage",listener);
+    const listener=(e:StorageEvent)=>{if(e.key===STORAGE_KEY||e.key===null)read();};
+    const restore=(e:PageTransitionEvent)=>{if(e.persisted)read();};
+    read();
+    window.addEventListener("storage",listener);
+    window.addEventListener("pageshow",restore);
+    return ()=>{
+      window.removeEventListener("storage",listener);
+      window.removeEventListener("pageshow",restore);
+    };
   },[]);
   const save=useCallback((incoming:Attempt[])=>{
       const result=persistAttempts(current.current,incoming,()=>localStorage);
@@ -25,6 +41,11 @@ export function ProgressProvider({children}:{children:React.ReactNode}) {
   },[]);
   const add=useCallback((a:Attempt)=>save([a]),[save]);
   const importData=useCallback((s:string)=>save(parseBackup(s)),[save]);
-  return <Context.Provider value={{attempts,ready,add,importData,error}}>{error&&<div className="warning" role="alert"><p>{error}</p><button className="button secondary" onClick={()=>downloadBackup(attempts)}>この画面の記録を書き出す</button></div>}{children}</Context.Provider>;
+  return <Context.Provider value={{attempts,ready,add,importData,error}}>
+    {error&&<div className="warning" role="alert"><p>{error}</p>
+      {attempts.length>0&&<button className="button secondary" onClick={()=>downloadBackup(attempts)}>この画面の記録を書き出す</button>}
+    </div>}
+    {children}
+  </Context.Provider>;
 }
 export function useProgress(){const ctx=useContext(Context);if(!ctx)throw new Error("Missing progress provider");return ctx;}

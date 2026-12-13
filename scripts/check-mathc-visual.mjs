@@ -46,7 +46,11 @@ try{
     for(let i=0;i<await figures.count();i++)await figures.nth(i).screenshot({path:`outputs/mathc/figure-${name}-${i}-${width}.png`,style:'.topbar{visibility:hidden!important}'});
    }else{
     if(path==='/math-c')assert.equal(await page.locator('.lesson-tile').count(),46);
-    if(path==='/')assert.ok((await page.locator('.lesson-tile').first().innerText()).includes('二次関数'));
+    if(path==='/'){
+      const tiles=page.locator('.lesson-tile');
+      assert.equal(await tiles.first().locator('h2').innerText(),'中学数学');
+      assert.ok((await tiles.filter({has:page.getByRole('heading',{name:'数学I',exact:true})}).innerText()).includes('二次関数'));
+    }
     await page.screenshot({path:`outputs/mathc/${name}-${width}.png`});
    }
    console.log(JSON.stringify({path,width,...state}));

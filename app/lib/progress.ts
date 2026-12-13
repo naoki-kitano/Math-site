@@ -2,7 +2,8 @@ import { exerciseById, exercises, pairedReviews, type Exercise } from "../conten
 import { reviewDecision } from "../content/review-decisions";
 import { reviewPromptKey, sameReviewSkill } from "../content/foundation-links";
 import {legacyReviewGroups,preferredReviewIds} from "../content/review-family-refinement";
-export const STORAGE_KEY = "mathcanvas.math2.progress.v1";
+import { STORAGE_KEY } from "./progress-key";
+export { STORAGE_KEY };
 export type Outcome = "independent" | "assisted" | "seen" | "retry";
 export type Attempt = { id:string; exerciseId:string; at:number; outcome:Outcome; method:"auto"|"self"; reviewOf?:string };
 // Create an attempt only in response to a learner action. A hint and its
@@ -192,7 +193,7 @@ export function persistAttempts(current:Attempt[],incoming:Attempt[],storage:()=
   try{merged=mergeAttempts(current,incoming);}catch(e){return {attempts:current,saved:false,error:e instanceof Error?e.message:"記録を追加できませんでした。"};}
   try{
     const raw=storage().getItem(STORAGE_KEY);
-    if(raw)merged=mergeAttempts(merged,parseBackup(raw));
+    if(raw!==null)merged=mergeAttempts(merged,parseBackup(raw));
   }catch(e){
     return e instanceof RangeError?{attempts:current,saved:false,error:e.message}:{attempts:merged,saved:false,error:failure};
   }

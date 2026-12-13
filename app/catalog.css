@@ -1,0 +1,67 @@
+/* One focus target per destination. Keep these rules separate from the lesson viewport. */
+.catalog .hero{padding-block:24px 28px}
+.catalog .hero h1{margin:0;font-size:clamp(1.625rem,3vw,2.25rem)}
+.catalog .breadcrumb{margin-bottom:8px}
+.catalog .wrap{padding-top:26px}
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.lesson-tile{min-width:0}
+.lesson-tile>a{
+ display:flex;align-items:center;justify-content:space-between;gap:18px;
+ height:100%;padding:19px 22px;border:1px solid var(--line);border-radius:14px;
+ background:white;scroll-margin-block:16px;
+}
+.lesson-tile>a>div{min-width:0}
+.lesson-tile>a::after{
+ content:"";display:block;flex:none;inline-size:9px;block-size:9px;
+ border-top:2px solid #097862;border-right:2px solid #097862;transform:rotate(45deg);
+}
+.lesson-tile>a:is(:focus-visible,:hover){border-color:#70b5a9;background:#f4fcfb}
+.lesson-tile h2,.lesson-tile h3{
+ font:600 1.18rem/1.5 var(--sans);color:var(--navy);margin:0;
+}
+.lesson-tile p{margin:4px 0 0;text-wrap:pretty;font-size:1rem;line-height:1.65;color:#42556b;overflow-wrap:anywhere}
+.subjects .lesson-tile p>span{display:inline-block;max-width:100%}
+.subjects .lesson-tile:first-child{grid-column:1/-1}
+.subjects .lesson-tile h2{font-size:1.32rem}
+.chapter-jump{display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:30px}
+.chapter-jump a{
+ display:flex;align-items:center;min-height:44px;padding:5px 13px;
+ background:#e9eff5;line-height:1.5;color:#203c5c;border-radius:10px;
+}
+.chapter-jump a:is(:focus-visible,:hover){color:#02594c;background:#d9efea}
+.catalog .block{scroll-margin-top:0}
+.catalog .block>h2{margin:0 0 14px;font-size:1.55rem}
+.catalog .section-title{
+ grid-column:1/-1;margin:12px 0 0;font-size:1rem;font-weight:600;color:#10695e;
+}
+.catalog .section-title:first-child{margin-top:0}
+.catalog .chapter-summary{grid-column:1/-1;margin-top:10px}
+.catalog .chapter-summary>a{background:#eff9f7;border-color:#c6dfdc}
+.catalog .chapter-summary>a:is(:hover,:focus-visible){background:#e4f6f2;border-color:#70b5a9}
+.home-activity{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:24px}
+.home-review{
+ background:var(--soft);padding:18px;border-radius:12px;
+ display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.home-review h2{font-size:1rem;color:var(--muted);margin:0}
+.home-review p{margin:0}
+@media(max-width:800px){
+ .catalog .hero{padding-block:14px 19px}
+ .catalog .wrap{padding-top:18px}
+ .home-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .lesson-tile{background:white;border-inline:1px solid var(--line)}
+ .lesson-tile:first-child,.section-title+.lesson-tile{border-top-left-radius:13px;border-top-right-radius:13px;border-top:1px solid var(--line)}
+ .lesson-tile:is(:last-child,:has(+.section-title),:has(+.chapter-summary)){border-bottom-left-radius:13px;border-bottom-right-radius:13px;border-bottom:1px solid var(--line)}
+ .lesson-tile+.lesson-tile{border-top:1px solid var(--line)}
+ .lesson-tile>a{gap:13px;padding:13px 17px 13px 14px;background:transparent;border:0;border-radius:inherit}
+ .catalog .chapter-summary{margin-top:14px;border-radius:13px;border:1px solid #c6dfdc}
+ .subjects .lesson-tile>a{padding-block:8px}
+ .subjects .lesson-tile p{line-height:1.48;text-wrap:balance}
+ .lesson-tile>a:focus-visible{outline-offset:-3px}
+ .lesson-tile h2,.lesson-tile h3,.subjects .lesson-tile h2{font-size:1.125rem}
+ .lesson-tile p{margin-top:2px;line-height:1.6}
+ .chapter-jump{gap:5px;margin-bottom:24px}
+ .chapter-jump a{font-size:.94rem;padding-inline:10px}
+ .catalog .block>h2{font-size:1.4rem}
+ .catalog .section-title{margin:22px 0 8px}
+}

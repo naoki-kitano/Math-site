@@ -57,7 +57,7 @@ export default function Review({record=false}:{record?:boolean}) {
 }
 
 function ReviewList({record}:{record:boolean}){
-  const {attempts,importData,add}=useProgress();
+  const {attempts,importData,add,error}=useProgress();
   const [returning]=useState(()=>readReviewQueue(record,new URLSearchParams(window.location.search),subjects));
   const view=returning?.view;
   const [page,setPage]=useState(view?.page??0);
@@ -121,7 +121,7 @@ function ReviewList({record}:{record:boolean}){
         <span className="meta" role="status">{visible.length}問</span>
       </div>}
       {!visible.length&&<div className="empty">
-        <h2>{attempts.length?"該当する問題はありません":"まだ学習記録がありません"}</h2>
+        {(!error||attempts.length>0)&&<h2>{attempts.length?"該当する問題はありません":"まだ学習記録がありません"}</h2>}
         {attempts.length>0&&filter!=="all"?
           <button className="text-link" onClick={()=>{setFilter("all");setPage(0);}}>すべての記録を見る</button>:
           <Link href="/" className="button">学習へ</Link>}
@@ -155,7 +155,7 @@ function ReviewList({record}:{record:boolean}){
     {record&&<section className="backups">
       <h2>記録を持ち運ぶ</h2>
       <p>記録はこのブラウザに保存されます。端末を替えるときやデータを消す前に書き出してください。</p>
-      <button className="button secondary" onClick={()=>{downloadBackup(attempts);setNotice("学習記録を書き出しました。")}}>記録を書き出す</button>
+      {!error&&<button className="button secondary" onClick={()=>{downloadBackup(attempts);setNotice("学習記録を書き出しました。")}}>記録を書き出す</button>}
       <div style={{marginTop:20}}>
         <label htmlFor="backup-file">書き出した記録を読み込む</label><br/>
         <input id="backup-file" type="file" accept=".json,application/json" onChange={async e=>{

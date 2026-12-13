@@ -996,7 +996,7 @@ test('site navigation renders native anchors without the failing hosted Link cli
 });
 test('storage failure keeps the latest answer exportable without page navigation',()=>{
   const previous=attempt('old','p-practice-1-v1'),latest=attempt('new','p-practice-3-v1');
-  for(const storage of [()=>({getItem:()=>null,setItem:()=>{throw new Error('quota');}}),()=>{throw new Error('storage denied');},()=>({getItem:()=>'{bad',setItem:()=>{throw new Error('must not overwrite');}})]){
+  for(const storage of [()=>({getItem:()=>null,setItem:()=>{throw new Error('quota');}}),()=>{throw new Error('storage denied');},()=>({getItem:()=>'',setItem:()=>assert.fail('empty stored value must not be overwritten')}),()=>({getItem:()=>'{bad',setItem:()=>{throw new Error('must not overwrite');}})]){
     const result=progress.persistAttempts([previous],[latest],storage);
     assert.ok(!result.saved);assert.ok(result.error.includes('下のボタン'));
     assert.deepEqual(parseBackup(progress.backupJSON(result.attempts)),mergeAttempts([previous],[latest]));
