@@ -251,3 +251,18 @@ test("a chapter retry retains what changed, even within one calculation skill",(
     }
   }
 });
+
+test("a change of index and a change of value remain distinct in every chapter retry",()=>{
+  const ids=exercises.filter(q=>q.lesson==="mb-sequences-check"&&q.family==="mb-sequence-terms-next");
+  assert.equal(ids.length,6);
+  for(const q of ids){
+    const retry=reviewAlternateFor(q.id),aid=localRepairFor(q);
+    assert.ok(retry&&sameReviewSkill(q,retry),q.id);
+    assert.notEqual(retry.prompt,q.prompt);
+    for(const item of [q,retry]){
+      assert.match(item.prompt,/a_\{\d+\+1\}/,item.id);
+      assert.match(item.prompt,/a_(?:\d+|\{\d+\})\+1/,item.id);
+    }
+    assert.ok(aid.text.includes("a_{n+1}")&&aid.text.includes("a_n+1"),q.id);
+  }
+});

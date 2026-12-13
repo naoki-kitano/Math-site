@@ -131,6 +131,15 @@ export function recordDiagram(el,end){
     const problems=[];
     const wires=[...svg.querySelectorAll("line,polyline,path,polygon")].filter(visible)
       .filter(line=>line.getAttribute("stroke")&&line.getAttribute("stroke")!=="none");
+    // A screen pixel cannot touch a distant stroke. Use a conservative
+    // transformed bound before asking the browser for exact ink coverage.
+    // This keeps the probe itself from stalling a frame with many ticks.
+    const strokes=wires.map(line=>{
+      const bounds=rect(line),style=getComputedStyle(line),matrix=line.getScreenCTM();
+      const scale=Math.max(1,Math.hypot(matrix.a,matrix.b,matrix.c,matrix.d));
+      const pad=scale*parseFloat(style.strokeWidth)*Math.max(1,Number(style.strokeMiterlimit)||4);
+      return {line,bounds,pad};
+    });
     const inverse=svg.getScreenCTM().inverse();
     for(const {box:b,tex} of probes){
       if(!b.width||b.left<bounds.left||b.right>bounds.right||b.top<bounds.top||b.bottom>bounds.bottom)
@@ -140,10 +149,13 @@ export function recordDiagram(el,end){
           problems.push(tex+" touches "+other);
       // Only count strokes that actually enter a glyph box. Avoid using the
       // whitespace above the ascenders and below the baseline as ink.
+      const nearby=strokes.filter(({bounds:a,pad})=>!Number.isFinite(pad)||
+        (b.right+pad>=a.left&&a.right+pad>=b.left&&b.bottom+pad>=a.top&&a.bottom+pad>=b.top));
+      if(!nearby.length)continue;
       let hit=false;
       for(let y=b.top+1;y<=b.bottom-1&&!hit;y+=1)for(let x=b.left+1;x<=b.right-1;x+=1){
         const p=new DOMPoint(x,y).matrixTransform(inverse);
-        if(wires.some(line=>line.isPointInStroke(p))){hit=true;break;}
+        if(nearby.some(({line})=>line.isPointInStroke(p))){hit=true;break;}
       }
       if(hit)problems.push("line through "+tex);
     }

@@ -288,7 +288,7 @@ test('each of the 15 math B group starters transfers a decision and has its own 
  }
  const first=lessons.find(l=>l.slug==='mb-society-check').examples[0];
  assert.equal(first.steps.length,1);
- assert.match(first.steps[0].text,/10000.*0\.02=200.*10000\+200.*5=11000/);
+ assert.match(first.steps[0].text,/20000.*0\.05=1000.*20000\+1000.*2=22000/);
 });
 
 test('math B chapter pictures keep the first example throughout the operation',async()=>{
@@ -297,13 +297,20 @@ test('math B chapter pictures keep the first example throughout the operation',a
  const {lessonOperations}=await loadOperations();
  const frame=(chapter,t)=>renderToStaticMarkup(lessonOperations['mb-'+chapter+'-check'].draw(t));
  const tex=html=>Array.from(html.matchAll(/data-tex="([^"]+)"/g),m=>m[1]);
- for(const [chapter,terms,jump] of [['sequences',[1,3,5,7,9],'+2'],['recurrence',[5,8,11,14],'+3']]){
+ {
+  const chapter='sequences',terms=[1,4,7,10,13],jump='+3';
   const start=tex(frame(chapter,0)),end=tex(frame(chapter,1));
   assert.ok(start.includes(String(terms[0]))&&!start.includes(String(terms.at(-1))));
   assert.deepEqual(end.filter(t=>/^\d+$/.test(t)).map(Number),terms);
   assert.equal(end.filter(t=>t===jump).length,terms.length-1);
   assert.ok(end.includes('a_{'+terms.length+'}'));
  }
+ const values=t=>tex(frame('recurrence',t)).filter(x=>/^\d+$/.test(x)).map(Number);
+ assert.deepEqual(values(0),[3,8]);
+ assert.deepEqual(values(.5),[3,8]);
+ assert.deepEqual(values(1),[3,8,8+5,2*8+2]);
+ const rules=tex(frame('recurrence',0));
+ assert.ok(rules.includes('a_n+5')&&rules.includes('2a_n+2'));
  const cards=tex(frame('distributions',1));
  assert.deepEqual(cards.slice(0,4),['0','5','5','10']);
  assert.deepEqual(cards.slice(4).map(t=>t.match(/frac\{(\d+)\}4/)[1]),['1','2','1']);
@@ -314,10 +321,15 @@ test('math B chapter pictures keep the first example throughout the operation',a
  assert.equal(new Set(marks.filter(p=>roster.includes(p))).size,50);
  assert.equal(new Set(marks.filter(p=>!roster.includes(p))).size,50);
  const firstYear=tex(frame('society',0)),lastYear=tex(frame('society',1));
- assert.equal(firstYear.filter(t=>t==='+200').length,1);
- assert.ok(!firstYear.some(t=>t.includes('11000')));
- assert.equal(lastYear.filter(t=>t==='+200').length,5);
- assert.ok(lastYear.includes('10000+1000=11000'));
+ assert.deepEqual(firstYear.filter(t=>/^\d{4,}$/.test(t)),['20000','1000','1000','20000','1000']);
+ assert.deepEqual(lastYear.filter(t=>/^\d{4,}$/.test(t)),['20000','1000','1000','20000','1000','1050']);
+ for(const t of [0,.1,.5,.9,1]){
+  // Only the compound bracket expands to include interest on the first year's interest.
+  const ends=Array.from(frame('society',t).matchAll(/v5H([\d.]+)v-5/g),m=>Number(m[1]));
+  assert.deepEqual(ends,t?[120,120+68*t]:[120]);
+  assert.equal(tex(frame('society',t)).filter(x=>x==='\\times5\\%').length,t===1?2:1);
+  assert.equal(tex(frame('society',t)).includes('1050'),t===1);
+ }
 });
 
 test('math B moving SVG labels have explicit coordinates and no hidden or transformed group in WebKit',async()=>{

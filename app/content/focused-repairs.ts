@@ -242,7 +242,8 @@ export const focusedRepairs: FocusedRepair[] = [
     ids: [
       "mb-sequence-terms-next-3-v1", "mb-sequence-terms-next-6-v1",
       "mb-sequences-check-mb-sequence-terms-next-2-v1", "mb-sequences-check-mb-sequence-terms-next-3-v1",
-      "mb-sequences-check-mb-sequence-terms-next-6-v1",
+      "mb-sequences-check-mb-sequence-terms-next-6-v1", "mb-sequences-check-mb-sequence-terms-next-7-v1",
+      "mb-sequences-check-guided-2-v1", "mb-sequences-check-ready-2-v1",
     ],
     title: "番号に足すか、値に足すか",
     text: m`$a_{n+1}$ は次の番号の項、$a_n+1$ は今の値に $1$ を足した数です。$a_n=3n$ なら $a_{2+1}=9$ ですが、$a_2+1=7$ です。隣の項との差が $1$ なら二つは一致します。`,

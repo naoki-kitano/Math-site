@@ -500,17 +500,6 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
       "mb-sequences-check-guided-1-v1", "mb-sequences-check-ready-1-v1",
     ],
   },
-  // 数列と和の章末確認 / mb-sequence-terms-next
-  {
-    "番号を増やすことと値に足すことを区別する": [
-      "mb-sequences-check-mb-sequence-terms-next-2-v1", "mb-sequences-check-mb-sequence-terms-next-3-v1",
-      "mb-sequences-check-mb-sequence-terms-next-6-v1",
-    ],
-    "添字に従って項を求める": [
-      "mb-sequences-check-mb-sequence-terms-next-7-v1", "mb-sequences-check-guided-2-v1",
-      "mb-sequences-check-ready-2-v1",
-    ],
-  },
   // 漸化式と数学的帰納法の章末確認 / mb-recurrence-add
   {
     "途中の項から初項に戻る": [

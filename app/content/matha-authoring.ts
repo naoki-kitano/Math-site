@@ -80,7 +80,7 @@ export function orderMathAPractice(groups:NonNullable<Lesson["practiceGroups"]>,
 // Explicit family coverage: one practice and two distinct review questions per decision.
 // All supplied selections are IDs within that family, not the order of lesson cards.
 // Each transfer pair occupies the first practice slot and optionally the first review slot.
-export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q}>={},opening?:ChapterOpening):Bank{
+export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q;checks?:[Q,Q]}>={},opening?:ChapterOpening):Bank{
  const exercises:Exercise[]=[],supplements:Lesson["supplements"]=[];
  const practiceGroups=sections.map((title,i)=>({id:`part-${i+1}`,title,exerciseIds:[] as string[]}));
  for(const b of banks)for(const s of b.skills){
@@ -93,7 +93,9 @@ export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:st
    const e=b.exercises.find(e=>e.id===`${b.lesson.slug}-${s.id}-${key}-v1`)!;
    if(!e)throw Error("Missing selected item "+family+key);
    const id=`${slug}-${family}-${key}-v1`,stage=i<unique.length-2?"practice":"review";
-   const variant=i===0?transfer[family]:i===unique.length-2?transfer[family]?.review:undefined;
+   const chosen=transfer[family];
+   const variant=i===0?chosen:i===unique.length-2?chosen?.review:
+     i===unique.length-1?chosen?.checks?.[0]:undefined;
    exercises.push({...(variant?paperFields(s.title,variant):e),id,lesson:slug,family,repair:family,stage});
    if(stage==="practice")practiceGroups[sections.indexOf(b.lesson.section!)].exerciseIds.push(id);
   });
@@ -121,7 +123,10 @@ export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:st
    id:skill.id,title:entry.title,prompt:entry.sample.prompt,steps:explanation(entry.title,entry.sample),
   };
   const id=`${slug}-guided-${i+1}-v1`;
-  exercises.push({...ready,id:`${slug}-ready-${i+1}-v1`,lesson:slug,family,repair:family,stage:"ready"});
+  // A chapter can ask for a comparison where its source skill asked for
+  // one value. Keep the reserved check and the final review on that decision.
+  const reserve=transfer[family]?.checks?.[1];
+  exercises.push({...(reserve?paperFields(skill.title,reserve):ready),id:`${slug}-ready-${i+1}-v1`,lesson:slug,family,repair:family,stage:"ready"});
   exercises.push({...guided,id,lesson:slug,family,repair:family,stage:"guided"});
   return {...example,guidedIds:[id]};
  });

@@ -446,13 +446,13 @@ function pointMass(t: number) {
         return (
           <g key={i}>
             <rect x={x - 23} y={y - 18} width={46} height={36} rx={6}
-              stroke={v === 10 ? teal : grid} fill={v === 10 ? pale : "white"} />
-            <Label at={[x, y]} text={m`$${v}$`} color={v === 10 ? teal : ink} />
+              stroke={v === 5 ? teal : grid} fill={v === 5 ? pale : "white"} />
+            <Label at={[x, y]} text={m`$${v}$`} color={v === 5 ? teal : ink} />
           </g>
         );
       })}
       {t === 1 && [1, 2, 1].map((count, i) =>
-        <Label key={i} at={[65 + 95*i, 132]} text={m`$\dfrac{${count}}4$`} color={i === 2 ? teal : ink} />
+        <Label key={i} at={[65 + 95*i, 132]} text={m`$\dfrac{${count}}4$`} color={i === 1 ? teal : ink} />
       )}
     </>
   );
@@ -490,24 +490,56 @@ function schoolSample(t: number) {
   );
 }
 
-function simpleInterest(t: number) {
-  const earned = 1 + 4*t, completed = Math.floor(earned);
+function compareRecurrences(t: number) {
+  // Both rules send 3 to 8. Apply them to the same 8 before separating the paths.
   return (
     <>
-      <Label at={[160, 22]} text={m`毎年の利息は元金 $10000$ 円の $2\%$`} width={260} />
-      {[1,2,3,4,5].map(year => {
-        const u = clamp(earned - year + 1), x = 44 + 58*(year-1);
+      <Label at={[30, 20]} text="$a_1$" />
+      <Label at={[112, 20]} text="$a_2$" />
+      <Label at={[288, 20]} text="$a_3$" />
+      <Label at={[30, 86]} text="$3$" />
+      <Arrow a={[47,86]} b={[94,86]} color={ink} />
+      <Label at={[112, 86]} text="$8$" />
+      {([true,false] as const).map(add => {
+        const color=add?teal:gold, y=add?54:126;
+        const from:Point=[130,add?80:92], to:Point=[266,y];
         return (
-          <g key={year}>
-            <Label at={[x, 55]} text={m`$${year}$ 年目`} width={56} />
-            <rect x={x-25} y={71} width={50} height={37} rx={4} fill="white" stroke={grid} />
-            <rect x={x-25} y={108-u*37} width={50} height={37*u} rx={4} fill={pale} />
-            {u === 1 && <Label at={[x, 89]} text="$+200$" color={teal} />}
+          <g key={y}>
+            <Label at={[201,add?39:139]} width={114} color={color}
+              text={add?"$a_n+5$":"$2a_n+2$"} />
+            <Line a={from} b={to} dashed />
+            <Arrow a={from} b={between(from,to,t)} color={color} />
+            {t===1 && <Label at={[288,y]} color={color} text={add?"$13$":"$18$"} />}
           </g>
         );
       })}
-      <Label at={[160, 139]} width={295}
-        text={m`$${completed}$ 年後 $10000+${200*completed}=${10000+200*completed}$ 円`} />
+    </>
+  );
+}
+
+function interestBase(t: number) {
+  return (
+    <>
+      <Label at={[123, 17]} width={144} text="$1$ 年後の残高" />
+      <Label at={[263, 17]} width={108} text="$2$ 年目の利息" />
+      {[false,true].map(compound => {
+        const y=compound?121:55;
+        const right=compound?mix(120,188,t):120;
+        return (
+          <g key={y}>
+            <Label at={[29,y]} text={compound?"複利":"単利"} />
+            <Label at={[90,y]} width={56} text="$20000$" color={teal} />
+            <Label at={[130,y]} width={24} text="$+$" />
+            <Label at={[163,y]} width={48} text="$1000$" color={gold} />
+            {(!compound||t>0) && <path d={`M60 ${y+13}v5H${right}v-5`} fill="none" stroke={teal} strokeWidth={2} />}
+            {(!compound||t===1) && <>
+              <Label at={[(60+right)/2,y+32]} width={60} text={m`$\times5\%$`} color={teal} />
+              <Arrow a={[197,y]} b={[222,y]} />
+              <Label at={[263,y]} width={82} text={compound?"$1050$ 円":"$1000$ 円"} />
+            </>}
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -561,12 +593,12 @@ export const operationsB: OperationMap = {
   "mb-telescoping": "existing",
   "mb-weighted-geometric": "existing",
   "mb-sequences-check": scene(
-    "番号が一つ進むと、値はどう変わるか",
+    "番号が一つ進むと、値はどう変わる？",
     [
-      m`$a_n=2n-1$ では、番号 $n$ が $1$ 増えると値は $2$ 増えます。初項は $1$ です。`,
-      m`第 $5$ 項までは $4$ 回進むので、$a_5=1+2\times4=9$ です。`,
+      m`$a_n=3n-2$ では、番号 $n$ が $1$ 増えると値は $3$ 増えます。初項は $1$ です。`,
+      m`第 $5$ 項までは $4$ 回進むので、$a_5=1+3\times4=13$ です。`,
     ],
-    (t) => jumps([1, 3, 5, 7, 9], t, { showDifference: true, showIndices: true }),
+    (t) => jumps([1, 4, 7, 10, 13], t, { showDifference: true, showIndices: true }),
   ),
   "mb-recurrence": scene(
     "出力を次の出発点にする",
@@ -603,12 +635,12 @@ export const operationsB: OperationMap = {
     groupsOfThree,
   ),
   "mb-recurrence-check": scene(
-    "求めた項からもう一度進む",
+    "二つの規則の違いが出るのは？",
     [
-      m`$a_1=5$、$a_{n+1}=a_n+3$。直前の値に $3$ を足して進みます。`,
-      m`$5$ から $8$ へ、次は $8$ から $11$ へ。第 $4$ 項は $11+3=14$ です。`,
+      m`初項 $3$ に $5$ を足しても、$2$ 倍して $2$ を足しても、次の項は $8$ です。`,
+      m`第 $3$ 項では、$8+5=13$ と $2\times8+2=18$ に分かれます。`,
     ],
-    (t) => jumps([5, 8, 11, 14], t, { showDifference: true, showIndices: true }),
+    compareRecurrences,
   ),
   "mb-random-variable": "existing",
   "mb-expectation": scene(
@@ -651,8 +683,8 @@ export const operationsB: OperationMap = {
   "mb-distributions-check": scene(
     "同じ値のカードを集める",
     [
-      m`$X$ の分布を、等確率で引く $4$ 枚のカードで表しました。$10$ のカードは何枚ですか。`,
-      m`$10$ は $1$ 枚なので $P(X=10)=\frac14$。$5$ は $2$ 枚なので $P(X=5)=\frac12$ です。`,
+      m`$4$ 枚のカードを同じ確率で引きます。数の種類とカードの枚数は同じですか。`,
+      m`数は $3$ 種類でも、カードは $4$ 枚です。$5$ に集まる確率は $\frac14+\frac14=\frac12$ です。`,
     ],
     pointMass,
   ),
@@ -695,7 +727,7 @@ export const operationsB: OperationMap = {
   "mb-inference-check": scene(
     "標本は母集団の一部",
     [
-      m`睡眠時間を知りたいのは全校の $500$ 人です。名簿の一点が一人を表します。`,
+      m`図書室の利用頻度を知りたいのは全校の $500$ 人です。名簿の一点が一人を表します。`,
       m`無作為に選んだ $50$ 人が標本です。右の人は全員、左の名簿にも載っています。`,
     ],
     schoolSample,
@@ -706,11 +738,11 @@ export const operationsB: OperationMap = {
   "mb-residuals": "existing",
   "mb-survey-simulation": "existing",
   "mb-society-check": scene(
-    "毎年、同じ元金に利率を掛ける",
+    "翌年、どこに利率を掛ける？",
     [
-      m`元金 $10000$ 円、年率 $2\%$ の単利です。最初の一年の利息は $200$ 円です。`,
-      m`二年目からも元金は同じです。$5$ 年間の利息は $200\times5=1000$ 円です。`,
+      m`元金 $20000$ 円、年率 $5\%$ です。単利では翌年も、元金だけに利息が付きます。`,
+      m`複利では、前年の利息 $1000$ 円にも $5\%$ が付きます。この分だけ利息が $50$ 円増えます。`,
     ],
-    simpleInterest,
+    interestBase,
   ),
 };
