@@ -809,6 +809,10 @@ test("compare the work the pupil must do, not only the displayed answer",async()
   assert.notDeepEqual(medians("$AD=9$"),medians("$GD=9$"));
   const inputs=text=>givenExpressions(text,repairKey);
   const overlaps=(a,b)=>sharedGivens(inputs(a),inputs(b));
+  const endpoint=String.raw`$f(x)=\sqrt{x}$ は $x\ge0$ の端 $x=0$ で連続ですか。`;
+  const switchAtZero=String.raw`$f(x)=x+1$（$x<0$）、$f(x)=2x+1$（$x\ge0$）は $x=0$ で連続ですか。`;
+  assert.ok(!overlaps(switchAtZero,endpoint));
+  assert.ok(overlaps(endpoint,endpoint));
   assert.ok(overlaps("$5$ 人から $3$ 人","$5$ 人中 $3$ 人"));
   assert.ok(!overlaps("$5$ 人から $3$ 人","$3$ 人から $5$ 人"));
   assert.ok(!overlaps("$5$ 人から $3$ 人","$5$ 個から $3$ 個、$3$ 個"));

@@ -27,7 +27,10 @@ export function givenExpressions(text,normalize){
   for(const [,formula] of text.matchAll(/\$([^$]+)\$/g)){
     const key=normalize(formula.replace(/\\(?:text)?color\{[^}]+\}/g,"")
       .replace(/\\(?:left|right)(?![a-zA-Z])/g,"").replace(/\\[,;!]/g,""));
-    if(/\d/.test(key))out.push([key,formula]);
+    // A function definition can be the main given even when it contains
+    // no number. Otherwise sqrt(x) at the endpoint x=0 can match the
+    // right branch condition and evaluation point of a different function.
+    if(/\d/.test(key)||/^[a-zA-Z]\([a-zA-Z]\)=/.test(key))out.push([key,formula]);
   }
   return out;
 }
