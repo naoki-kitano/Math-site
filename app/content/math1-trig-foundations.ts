@@ -27,12 +27,10 @@ function trigRatios(o:number,a:number,h:number,focus:"A"|"B"="A"):Worked{
  const opposite=focus==="A"?"BC":"AC",adjacent=focus==="A"?"AC":"BC";
  const ratio=(n:number,d:number)=>m`\frac{${n}}{${d}}`===fraction(n,d)?fraction(n,d):m`\frac{${n}}{${d}}=${fraction(n,d)}`;
  const opp=m`\textcolor{#176c82}{${opposite}}`,hyp=m`\textcolor{#936114}{AB}`;
- const item=w(m`$\angle C=90^\circ$ の三角形 $ABC$ で、$${opposite}=${o},${adjacent}=${a},AB=${h}$。$\sin ${focus},\cos ${focus},\tan ${focus}$ を求めなさい。`,
+ const item=w(m`$\angle C=90^\circ$ の三角形 $ABC$ で、$${opposite}=${o}$、$${adjacent}=${a}$、$AB=${h}$。$\sin ${focus},\cos ${focus},\tan ${focus}$ を求めなさい。`,
   m`$\sin ${focus}=${fraction(o,h)},\ \cos ${focus}=${fraction(a,h)},\ \tan ${focus}=${fraction(o,a)}$。`,
   m`直角の向かいが斜辺です。角 $${focus}$ に接していない辺はどれですか。`,
-  m`$\sin ${focus}=\frac{${opp}}{${hyp}}=${ratio(o,h)}$。
-$\cos ${focus}=\frac{${adjacent}}{${hyp}}=${ratio(a,h)}$。
-$\tan ${focus}=\frac{${opp}}{${adjacent}}=${ratio(o,a)}$。`);
+  m`$\begin{aligned}\sin ${focus}&=\frac{${opp}}{${hyp}}=${ratio(o,h)}\\[.55em]\cos ${focus}&=\frac{${adjacent}}{${hyp}}=${ratio(a,h)}\\[.55em]\tan ${focus}&=\frac{${opp}}{${adjacent}}=${ratio(o,a)}\end{aligned}$`);
  item.first={title:"",text:m`直角の向かいが斜辺 $${hyp}$。角 $${focus}$ から見ると、向かいは $${opp}$、斜辺でない隣は $${adjacent}$ です。`,
    drawing:{kind:"right-triangle",task:{opposite:o,adjacent:a,hypotenuse:h,focus,scale:1}}};
  return item;
@@ -41,7 +39,7 @@ function scaledRatio(o:number,a:number,h:number,k:2|3):Worked{
  const item=w(m`鋭角 $\theta$ から見た向かい・隣・斜辺の長さが順に $${o},${a},${h}$ の直角三角形を $${k}$ 倍に拡大します。拡大後の $\sin\theta$ と、値が変わらない理由を答えなさい。`,
   m`$\sin\theta=${fraction(o,h)}$。向かいと斜辺をともに $${k}$ 倍するので、比は変わりません。`,
   m`$\sin\theta$ に使う二辺は、それぞれ何倍になりますか。`,
-  m`$\sin\theta=\frac{${o*k}}{${h*k}}=\frac{${k}\cdot${o}}{${k}\cdot${h}}=${fraction(o,h)}$。分子と分母の $${k}$ が約分できるので、値は変わりません。`);
+  m`$\displaystyle\sin\theta=\frac{${o*k}}{${h*k}}=\frac{${k}\cdot${o}}{${k}\cdot${h}}=${fraction(o,h)}$。分子と分母の $${k}$ が約分できるので、値は変わりません。`);
  item.first={title:"",text:m`角 $\theta$ を保ち、向かいの辺と斜辺をともに $${k}$ 倍します。`,
    drawing:{kind:"right-triangle",task:{opposite:o,adjacent:a,hypotenuse:h,focus:"theta",scale:k}}};
  return item;

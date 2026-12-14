@@ -11,7 +11,7 @@ const {diagnosticChecksFor,targetPractice}=await loadContent("diagnostic-paths")
 const {lessonQuestionOrder}=await loadContent("lesson-question-order");
 const {prerequisiteById}=await loadContent("prerequisite-checks");
 const {repairForCheck}=await loadContent("targeted-repair");
-const {repairPages,repairForStudent,repairKey,questionStatement}=await loadContent("../lib/repair-reading");
+const {repairPages,repairForStudent,repairKey,proseLines,questionStatement}=await loadContent("../lib/repair-reading");
 const {exercisePromptKey}=await loadContent("../lib/exercise-prompt");
 const {returnToQuestion}=await loadContent("../lib/return-to-question");
 const {DAY,stateFor,reviewAlternateFor,parseBackup,backupJSON,attemptedExercises,validAttempt}=await loadContent("../lib/progress");
@@ -44,7 +44,7 @@ function reserved(repair,pending){
   const id=pending.map(q=>q.id).join(", ");
   const blocked=new Set(pending.flatMap(q=>[qkey(q),...(q.sameCalculation?[repairKey(q.sameCalculation)]:[]),...(q.reserveDuringRepair??[]).map(repairKey)]));
   const prose=[repair.check,repair.answer,repair.text,repair.tex,...repair.additionalExamples?.flatMap(a=>[a.title,a.text])??[]];
-  for(const line of prose.filter(Boolean).flatMap(t=>t.split("\n")))assert.ok(!blocked.has(repairKey(line)),id);
+  for(const line of prose.filter(Boolean).flatMap(t=>proseLines(t)))assert.ok(!blocked.has(repairKey(line)),id);
   assert.ok(!pending.some(q=>q.id===repair.answerExerciseId),id);
   assert.ok(repair.text||repair.tex||repair.check,id);
 }
@@ -829,4 +829,46 @@ test("a partial sum marked ready in the source is independent practice after the
   assert.notEqual(first+second,third);
   assert.equal(q.answer,"$"+(first+second)+"$");
   assert.ok(q.steps[0].text.includes("初項から第 $2$ 項までの和"));
+});
+test("wrap the prose around a multi-line equation, never within it",()=>{
+  const formula=String.raw`$\begin{aligned}x&=2+4\\
+&=6\end{aligned}$`;
+  const prefix="両辺に同じ数を足します。".repeat(12);
+  const text=[prefix,formula,"この式を使います。"].join("\n");
+  assert.deepEqual(proseLines(text),[prefix,formula,"この式を使います。"]);
+  const pages=repairPages({text,tex:"",check:"値は？",answer:text},false);
+  assert.equal(pages.filter(p=>p.text?.includes(formula)).length,2);
+  for(const page of pages)if(page.text?.includes("$"))assert.ok(page.text.includes(formula));
+  const pending={id:"check",prompt:formula};
+  const view=repairForStudent({text,tex:"",check:"別の問い",answer:"確認"},[pending]);
+  assert.equal(view.text,prefix);
+});
+test("compare the actual radicand and the step of a proof before returning to a question",async()=>{
+ const {requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
+ const question=exerciseById["m1-proof-contradiction-root-plan-new-1-v1"];
+ const repeat=exerciseById["review-m1-sets-logic-check-m1-proof-contradiction-root-plan-1-v1"];
+ const keys=q=>requestedCalculations(q.prompt,q.answer);
+ assert.ok(keys(question).has("root-plan:11"));
+ assert.ok(keys(repeat).has("root-plan:5"));
+ const example=String.raw`$\sqrt{5}=\frac{a}{b}$ と置くと $a^2=5b^2$。`;
+ assert.ok(calculationKeys(example).has("root-plan:5"));
+ assert.ok(!calculationKeys(String.raw`$\sqrt{5}$ は無理数。`).has("root-plan:5"));
+ for(const q of [question,repeat]){
+   const reminder=localRepairFor(q,[q]);
+   const words=[reminder.text,reminder.answer,reminder.check,...(reminder.additionalExamples??[]).map(e=>e.text)];
+   for(const text of words.filter(Boolean)){
+     const calculated=calculationKeys(text);
+     for(const key of keys(q).keys())assert.ok(!calculated.has(key),q.id+" "+key);
+   }
+ }
+});
+
+test("the same ratio is recognizable when breaks between side lengths use Japanese commas",async()=>{
+ const {requestedCalculations}=await import("../scripts/review-overlap.mjs");
+ const regular=String.raw`$BC=3,AC=4,AB=5$。$\sin A,\cos A,\tan A$ を求めなさい。`;
+ const split=String.raw`$BC=6$、$AC=8$、$AB=10$。$\sin A,\cos A,\tan A$ を求めなさい。`;
+ const keys=text=>Array.from(requestedCalculations(text).keys()).filter(k=>k.startsWith("angle:"));
+ assert.equal(keys(regular).length,1);
+ assert.deepEqual(keys(regular),keys(split));
+ assert.equal(keys(exerciseById["m1-trig-meaning-similarity-ratio-1-v1"].prompt).length,1);
 });

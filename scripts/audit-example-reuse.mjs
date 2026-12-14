@@ -11,7 +11,7 @@ const out=process.env.MATHCANVAS_AUDIT_OUTPUT??"outputs/example-reuse";
 const {lessons,questionBank,exercises}=catalogue;
 const {lessonOperations}=await loadOperations();
 const {lessonPath,practiceForGroup,firstPracticeGroup,exercisePromptKey}=await loadContent("../lib/lesson-layout");
-const {questionStatement,repairKey}=await loadContent("../lib/repair-reading");
+const {questionStatement,repairKey,proseLines}=await loadContent("../lib/repair-reading");
 const {distinctSteps}=await loadContent("../lib/step-heading");
 const {subjectForChapter}=await loadContent("chapters");
 const {lessonStarts}=await loadContent("lesson-starts");
@@ -34,7 +34,7 @@ for(const l of lessons){
     const keys=calculationKeys(cleaned);
     if(slug==="ma-centroid")medianLengths(keys,text);
     if(exercise)relativeCuts(keys,exercise.steps);
-    const inputs=exercise?[questionStatement(exercise)]:cleaned.split("\n");
+    const inputs=exercise?[questionStatement(exercise)]:proseLines(cleaned);
     list.push({slug,stage,id,keys,text,givens:inputs.map(line=>givenExpressions(line,repairKey)),
       prompt:exercise&&repairKey(questionStatement(exercise)),
       complete:exercise?.kind&&exercisePromptKey(exercise)});

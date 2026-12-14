@@ -26,7 +26,10 @@ export const emptyInputs = [[2,1],[1,1],[0,-2],[-1,-1],[4,2]] as const;
 export const systemInputs = [[0,3],[-1,2],[2,5],[-3,0],[1,3],[-2,4],[0,2]] as const;
 export type Condition = readonly [sign:">"|"<"|"\\ge"|"\\le",value:number];
 export type TwoConditions = readonly [Condition,Condition];
-export const singletonInputs = [[["\\ge",2],["\\le",2]],[["\\le",-1],["\\ge",-1]]] as const;
+// A chapter task first requires solving 2x >= 4 and x + 1 <= 3.
+// Its simplified conditions are independent of the practice pair.
+export const chapterSingleton = [["\\ge",2],["\\le",2]] as const satisfies TwoConditions;
+export const singletonInputs = [[["\\ge",4],["\\le",4]],[["\\le",-1],["\\ge",-1]]] as const;
 export const sameDirectionInputs = [[[">",1],["\\ge",3]],[["\\le",2],["<",2]]] as const;
 export function conditionText([sign,n]:Condition){return m`$x${sign}${n}$`;}
 export function askBoth(pair:TwoConditions){

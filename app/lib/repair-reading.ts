@@ -33,6 +33,21 @@ export function holdsCheck(source:Repair,work:readonly ReservedWork[]){
   return work.some(w=>(source.answerExerciseId&&w.ids.has(source.answerExerciseId))||w.statements.has(check));
 }
 
+// Use the same inline math boundaries as MathText. A TeX line break in
+// an aligned system is not a new explanation or a new question.
+export function proseLines(text:string):string[]{
+  if(!text.includes("\n"))return [text];
+  const lines:string[]=[];
+  let start=0;
+  for(const token of text.matchAll(/\$[^$]+\$|\n/g)){
+    if(token[0]!=="\n")continue;
+    lines.push(text.slice(start,token.index));
+    start=token.index+1;
+  }
+  lines.push(text.slice(start));
+  return lines;
+}
+
 // Search the exact retry, the questions due in this detour, and the lesson's
 // own practice and review sets. Never split an explanation inside a formula.
 export function repairForStudent(source:Repair,pending:readonly (Exercise|undefined)[],later:readonly ReservedWork[]=[]){
@@ -41,13 +56,13 @@ export function repairForStudent(source:Repair,pending:readonly (Exercise|undefi
     const key=repairKey(row);
     return work.some(w=>w.statements.has(key));
   };
-  const lines=source.text.split("\n");
+  const lines=proseLines(source.text);
   const current=lines.findIndex(repeated);
   const omit=holdsCheck(source,work);
   // Some authors put the statement on the disclosure itself and only the
   // solution in the body. Inspect both forms, including a separately set TeX line.
   const additionalExamples=source.additionalExamples?.filter(e=>
-    ![e.title,e.text].some(value=>value?.split("\n").some(repeated))
+    ![e.title,e.text].some(value=>value&&proseLines(value).some(repeated))
     &&!(e.tex&&repeated(e.title+" $"+e.tex+"$"))
   );
   return {
@@ -78,7 +93,7 @@ function readingUnits(text:string){
   return noCommands.replace(/[ -~]/g,"").length+noCommands.replace(/[^ -~]/g,"").length*.56;
 }
 function passages(text:string){
-  const lines=text.trim().split("\n").filter(line=>line.trim());
+  const lines=proseLines(text.trim()).filter(line=>line.trim());
   const steps=distinctSteps(lines.map((line,i)=>({text:line,title:i===lines.length-1?"答え":""})));
   // Group short connected sentences, with a separate screen for long
   // reasoning. These are reading breaks, never a height or a clipping limit.

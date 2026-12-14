@@ -1,7 +1,7 @@
 import type {AlgebraLineRow} from "../components/Math1AlgebraNumberLine";
 import {math1CheckSelection} from "./math1-check-selection";
 import {
-  chapterInterval,conditionText,distanceInputs,emptyInputs,intervalInputs,overlapInputs,
+  chapterInterval,chapterSingleton,conditionText,distanceInputs,emptyInputs,intervalInputs,overlapInputs,
   sameDirectionInputs,singletonInputs,systemInputs,zeroDistanceInputs,
   type Condition,type TwoConditions,
 } from "./math1-number-lines";
@@ -79,7 +79,7 @@ register(systems,"singleton-extra",singletonInputs.map(intersection));
 register(systems,"same-direction-extra",sameDirectionInputs.map(intersection));
 
 // Follow the same selected source and variant as math1-chapter-check.
-// The first chapter interval is an independent exercise with its own center.
+// Two chapter decisions have their own conditions, including after simplification.
 for(const lesson of [absolute,systems]){
   for(const [family,sources] of Object.entries(math1CheckSelection[lesson])){
     sources.forEach((key,i)=>{
@@ -87,8 +87,10 @@ for(const lesson of [absolute,systems]){
       if(!original)return;
       const stage=i===1?"review":"practice",form=i>1?`-form-${i}`:"";
       const id=`m1-number-expression-check-${stage}-${lesson}-${family}${form}-v1`;
-      math1AlgebraAnswerCases[id]=lesson===absolute&&family==="interval"&&i===0
-        ?distance(...chapterInterval):original;
+      let diagram=original;
+      if(i===0&&lesson===absolute&&family==="interval")diagram=distance(...chapterInterval);
+      if(i===0&&lesson===systems&&family==="singleton")diagram=intersection(chapterSingleton);
+      math1AlgebraAnswerCases[id]=diagram;
     });
   }
 }

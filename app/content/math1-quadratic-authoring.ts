@@ -38,8 +38,14 @@ export const squarePrep:Skill={id:"signed-square",title:"負の数を二乗す�
 export const substitutionPrep:Skill={id:"linear-substitution",title:"文字へ数を代入する",why:"代入は文字を数に置き換えることです。",sample:linear(2),items:[linear(-2),linear(0),linear(3)]};
 function readPoint(x:number,y:number):Worked{return w(m`点 $(${x},${y})$ の横座標と縦座標を答えなさい。`,m`横座標は $${x}$、縦座標は $${y}$。`,"座標は横、縦の順です。",m`$(x,y)$ の一番目を横、二番目を縦として読みます。`);}
 export const coordinatePrep:Skill={id:"coordinate-order",title:"横座標と縦座標",why:"座標の組は順序をもちます。",sample:readPoint(2,-1),items:[readPoint(-1,3),readPoint(0,-2),readPoint(4,0)]};
-function boundary(x:number,lo:number,hi:number):Worked{return w(m`$${lo}\le x<${hi}$ に $x=${x}$ は含まれますか。`,x>=lo&&x<hi?"含まれます。":"含まれません。", "左の境界は等号を含み、右の境界は含みません。",m`$${lo}\le${x}$ と $${x}<${hi}$ の両方を調べます。`);}
-export const boundaryPrep:Skill={id:"interval-membership",title:"区間の端を確かめる",why:"不等式を両方満たすかを調べ、等号の有無を保ちます。",sample:boundary(2,0,2),items:[boundary(0,0,3),boundary(3,0,3),boundary(1,-1,2)]};
+function boundary(x:number,lo:number,hi:number):Worked{
+ const inside=lo<=x&&x<hi;
+ return w(m`$${lo}\le x<${hi}$ に $x=${x}$ は含まれますか。`,inside?"含まれます。":"含まれません。",
+  "二つの不等号を分けて、等号が付く側を確かめましょう。",
+  inside?m`$${lo}\le${x}$ と $${x}<${hi}$ はどちらも成り立ちます。`:
+   x>=hi?m`右の条件 $${x}<${hi}$ が成り立ちません。`:m`左の条件 $${lo}\le${x}$ が成り立ちません。`);
+}
+export const boundaryPrep:Skill={id:"interval-membership",title:"区間の端を確かめる",why:"不等式を両方満たすかを調べ、等号の有無を保ちます。",sample:boundary(2,0,2),items:[boundary(0,0,4),boundary(4,0,4),boundary(1,-1,2)]};
 
 /** Keep the original terms when substituting: absent terms stay absent. */
 export function substituted(a:number,b:number,c:number,x:number):string{

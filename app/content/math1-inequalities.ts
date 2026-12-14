@@ -79,7 +79,7 @@ for(const e of simultaneous.exercises.filter(e=>e.family==="empty")) {
  e.steps[e.steps.length-1].text=e.answer;
 }
 addPair(simultaneous,"singleton","共通部分が一点になるとき","上下の境界が一致し、どちらもその境界を含むときは、その一点だけが解です。",[
- [askBoth(singletonInputs[0]),m`$x=2$。`,"両方の等号が許す値を確かめます。",m`$2$ より小さい値は前者を、大きい値は後者を満たしません。$x=2$ は両方を満たします。`],
+ [askBoth(singletonInputs[0]),m`$x=4$。`,"境界の値を両方の不等式に入れてみましょう。",m`$4$ より小さい値は前者を、大きい値は後者を満たしません。両方を満たすのは $x=4$ だけです。`],
  [askBoth(singletonInputs[1]),m`$x=-1$。`,"境界を両方の条件に代入します。",m`両方とも等号を含むので、境界の $x=-1$ だけが二つの条件を満たします。`],
 ],true);
 addPair(simultaneous,"same-direction","同じ向きの条件を重ねる","両方を満たすには、より狭い範囲を選びます。同じ境界では、等号を含まない条件にも従います。",[

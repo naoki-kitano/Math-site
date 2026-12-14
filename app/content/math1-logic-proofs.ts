@@ -108,7 +108,7 @@ export const contradiction=logicTopic("m1-proof-contradiction","背理法によ�
 // The student must now justify why the fraction has to be in lowest terms.
 const lowestTerms=m`例えば $\frac24$ の分子と分母はともに偶数です。どちらも偶数であることが矛盾になるのは、既約分数としたからです。`;
 const justifyRoot=w(
- m`$\sqrt{2}$ が無理数であることを背理法で証明しなさい。既約分数で表す理由も書きなさい。`,
+ m`$\sqrt{2}$ が無理数であることを背理法で証明しなさい。既約分数で表す理由も、約分できる分数の例を挙げて説明しなさい。`,
  root2[1]+lowestTerms,
  m`分子も分母も偶数だと、どの仮定に矛盾しますか。`,
  root2[3]+lowestTerms,

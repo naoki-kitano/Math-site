@@ -115,13 +115,13 @@ function angleKeys(text,keys){
    const ratio=sideRatio(match.slice(1),true);
    if(ratio)keys.set("angle:sss:"+ratio,match[0]);
   }
-  for(const match of t.matchAll(/\$([AB])C=(\d+),([AB])C=(\d+),AB=(\d+)\$。?\$\\sin([AB]),\\cos\6,\\tan\6\$/g)){
+  for(const match of t.replaceAll("$、$",",").matchAll(/\$([AB])C=(\d+),([AB])C=(\d+),AB=(\d+)\$。?\$\\sin([AB]),\\cos\6,\\tan\6\$/g)){
    const [,first,x,second,y,h,focus]=match;
    if(first===second)continue;
    const ratio=sideRatio(focus===first?[y,x,h]:[x,y,h]);
    if(ratio)keys.set("angle:trig:"+ratio,match[0]);
   }
-  for(const match of t.matchAll(/向かい・隣・斜辺が\$(\d+),(\d+),(\d+)\$/g)){
+  for(const match of t.matchAll(/向かい・隣・斜辺(?:の長さ)?が(?:順に)?\$(\d+),(\d+),(\d+)\$/g)){
    const ratio=sideRatio(match.slice(1));
    if(ratio)keys.set("angle:scale:"+ratio,match[0]);
   }
@@ -308,8 +308,25 @@ function integerLines(tex,keys){
    keys.set("integer-line:"+values.map(n=>n/scale).join(","),line);
  }
 }
+// In a proof by contradiction, showing the reduced fraction and the
+// squared relation can solve the next prompt without quoting its words.
+// A bare radical or an unrelated use of irrationality is not this task.
+function rootAssumptions(text,keys){
+ if(!text.includes("\\sqrt"))return;
+ const t=text.replace(/\s/g,"");
+ for(const m of t.matchAll(/\\sqrt(?:\{([1-9]\d{0,2})\}|([1-9]))(?=[=$（])/g)){
+   const n=m[1]??m[2];
+   const end=m.index+m[0].length;
+   const assigned=/^=\\(?:d|t)?frac(?:a|\{a\})(?:b|\{b\})/.test(t.slice(end));
+   const asks=/(二乗後の式|二乗した式)/.test(t)&&/互いに素|既約分数|\$a,b\$/.test(t);
+   const squared=t.includes(`a^2=${n}b^2`)||t.includes(`${n}b^2=a^2`);
+   if(assigned&&(asks||squared)||asks&&t.includes("既約分数")&&t.includes("有理数"))
+     keys.set("root-plan:"+n,m[0]);
+ }
+}
 export function calculationKeys(text){
  const keys=new Map();
+ rootAssumptions(text,keys);
  valueLists(text,keys);
  // When simplifying f(g(x)), repeating the outer formula is expected.
  // Compare both supplied functions in their actual roles.
@@ -392,6 +409,10 @@ export function requestedCalculations(prompt,answer=""){
    if(key.startsWith("log:"))continue;
    if(key.startsWith("arrow:")||key.startsWith("legs:")){
      if(!verification)out.set(key,formula);
+     continue;
+   }
+   if(key.startsWith("root-plan:")){
+     if(!verification&&/二乗後の式|二乗した式/.test(prompt))out.set(key,formula);
      continue;
    }
    if(key.startsWith("integer-line:")){

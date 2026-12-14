@@ -7,14 +7,14 @@ const teal='#176c82',ochre='#936114',ink='#526d89';
 type P={x:number;y:number;mark?:boolean;label?:string;dx?:number;dy?:number;color?:string};
 type E={a:number;b:number;label?:string;color?:string;dash?:boolean;dx?:number;dy?:number};
 type Angle={a:number;vertex:number;b:number;tex?:string;radius?:number;distance?:number;labelAt?:number;color?:string};
-export type Math1TrigPlaneProps={title:string;points:P[];edges:E[];angle?:Angle;angles?:Angle[];shade?:[number,number,number];right?:[number,number,number][];circle?:{x:number;y:number;r:number;half?:boolean};note?:string;noteForReader?:boolean};
+export type Math1TrigPlaneProps={title:string;points:P[];edges:E[];angle?:Angle;angles?:Angle[];shade?:[number,number,number];right?:[number,number,number][];circle?:{x:number;y:number;r:number;half?:boolean};note?:string;noteForReader?:boolean;largeLabels?:boolean};
 const round=(v:number)=>Number(v.toFixed(4));
-export function Math1TrigPlane({title,points,edges,angle,angles=[],shade,right=[],circle,note,noteForReader}:Math1TrigPlaneProps){
+export function Math1TrigPlane({title,points,edges,angle,angles=[],shade,right=[],circle,note,noteForReader,largeLabels}:Math1TrigPlaneProps){
  const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
  if(circle){xs.push(circle.x-circle.r,circle.x+circle.r);ys.push(circle.y+(circle.half?0:-circle.r),circle.y+circle.r)}
  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),scale=Math.min(222/(xmax-xmin||1),154/(ymax-ymin||1)),cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;
  const xy=(p:{x:number;y:number})=>({x:round(160+(p.x-cx)*scale),y:round(118-(p.y-cy)*scale)}),ps=points.map(xy);
- const label=(x:number,y:number,tex:string,color=ink)=> <foreignObject x={round(x-45)} y={round(y-18)} width="90" height="36"><div className="math1-trig-label" style={{color}}><Formula tex={tex}/></div></foreignObject>;
+ const label=(x:number,y:number,tex:string,color=ink)=> <foreignObject x={round(x-45)} y={round(y-18)} width="90" height="36"><div className="math1-trig-label" style={{color,fontSize:largeLabels?19:undefined}}><Formula tex={tex}/></div></foreignObject>;
  // Leave room for labels on both sides of the figure. Shallow triangles
  // can use their natural height without shrinking the text.
  const halfHeight=circle?120:Math.min(120,Math.ceil((ymax-ymin)*scale/2)+46);
@@ -46,7 +46,7 @@ function triangle(mode:string,stage:number):Math1TrigPlaneProps{
  const labels=mode==='unknown'?['7','',stage>=2?'14':'x']:numerical?['3',mode==='roles'?'AC':'4','5']:['BC','AC','AB'];
  return {title:mode==='roles'?`角 ${focus} と三辺の対応`:'直角三角形の辺と比',points,edges:[{a:1,b:2,label:labels[0],color:colors[0],dx:22,dy:-10},{a:2,b:0,label:labels[1],color:colors[1],dx:-17,dy:-14},{a:0,b:1,label:labels[2],color:colors[2],dy:19}],
   angle:mode==='roles'&&(stage===0||stage===3)?undefined:focus==='A'?{a:1,vertex:0,b:2,radius:25,color:teal}:{a:0,vertex:1,b:2,radius:25,color:teal},
-  right:[[0,2,1]],note:mode==='roles'&&(stage===1||stage===2)?(focus==='A'?m`$A$ の向かい：$BC$、隣：$AC$、斜辺：$AB$`:m`$B$ の向かい：$AC$、隣：$BC$、斜辺：$AB$`):undefined};
+  right:[[0,2,1]],largeLabels:mode!=='unknown',noteForReader:true,note:mode==='roles'&&(stage===1||stage===2)?(focus==='A'?m`$A$ の向かい：$BC$、隣：$AC$、斜辺：$AB$`:m`$B$ の向かい：$AC$、隣：$BC$、斜辺：$AB$`):undefined};
 }
 export function circleFigure(stage:number):Math1TrigPlaneProps{
  // B, C and the antipode D remain fixed. Moving A to the other arc

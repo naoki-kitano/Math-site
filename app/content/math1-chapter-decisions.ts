@@ -1,10 +1,10 @@
-import {chapterInterval,interval} from "./math1-number-lines";
+import {askBoth,chapterInterval,chapterSingleton,interval} from "./math1-number-lines";
 import type { Exercise } from "./lessons";
 
-type Decision = Pick<Exercise,"prompt"|"hints"|"steps"|"answer"> & {reserveSource?:true};
+type Decision = Pick<Exercise,"prompt"|"hints"|"steps"|"answer"|"reserveDuringRepair">;
 const m = String.raw;
-function ask(prompt:string, hint:string, reasoning:string, answer:string, reserveSource?:true):Decision {
-  return { prompt, reserveSource, hints:[hint], steps:[{title:"",text:reasoning},{title:"",text:answer}], answer:reasoning+"\n"+answer };
+function ask(prompt:string, hint:string, reasoning:string, answer:string, reserveDuringRepair?:string[]):Decision {
+  return { prompt, ...(reserveDuringRepair&&{reserveDuringRepair}), hints:[hint], steps:[{title:"",text:reasoning},{title:"",text:answer}], answer:reasoning+"\n"+answer };
 }
 
 // One transfer question per section. Keep the original skill, correction
@@ -33,7 +33,7 @@ export const mathOneDecisions: Readonly<Record<string,Decision>> = {
     "二つの範囲を数直線に置き、端の値も確かめます。",
     m`一つ目は $x\ge2$、二つ目は $x\le2$。$2$ より大きくても小さくても、一方を満たしません。`,
     "両方で等号が成り立つ $x=2$ だけです。",
-    true, // Solving the two inequalities recovers the original question.
+    [askBoth(chapterSingleton)],
   ),
   "m1-set-operations-intersection":ask(
     m`$A=\{0,2,4\},B=\{-1,0,1\}$ とします。$A\cap B$ は空集合ですか。共通部分を求めなさい。`,
@@ -234,9 +234,7 @@ export function addMathOneCheck(
   const first=variant&&!bank.some(q=>q.family===question.family&&q.stage==="practice");
   let item=question;
   if(first&&variant){
-    const {reserveSource,...work}=variant;
-    item={...question,...work,sameCalculation:undefined,answerInSteps:true,
-      ...(reserveSource&&{reserveDuringRepair:[question.prompt]})};
+    item={...question,...variant,sameCalculation:undefined,answerInSteps:true};
   }
   bank.push(item);
   if(item.stage==="practice"){

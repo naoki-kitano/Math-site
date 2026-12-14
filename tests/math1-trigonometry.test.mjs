@@ -265,7 +265,7 @@ test('the same acute angle survives dilation and switching to B exchanges the si
   const {focus,opposite:o,adjacent:a,hypotenuse:h,scale}=task;
   modes.add([focus,scale].join(':'));
   if(scale===1){
-   assert.ok(item.prompt.includes(focus==='B'?`AC=${o},BC=${a},AB=${h}`:`BC=${o},AC=${a},AB=${h}`));
+   assert.ok(item.prompt.replaceAll("$、$",",").includes(focus==='B'?`AC=${o},BC=${a},AB=${h}`:`BC=${o},AC=${a},AB=${h}`));
    assert.ok(item.prompt.includes(`\\sin ${focus}`));
   }else{
    assert.ok(item.prompt.includes(`$${o},${a},${h}$`));

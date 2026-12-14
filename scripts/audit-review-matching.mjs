@@ -16,7 +16,7 @@ const {repairForCheck}=await loadContent("targeted-repair");
 const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
 const {prerequisiteById}=await loadContent("prerequisite-checks");
 const {reviewCandidatesFor,reviewAlternateFor,makeAttempt,validAttempt,stateFor}=await loadContent("../lib/progress");
-const {repairKey,pendingStatements,repairPages,questionStatement}=await loadContent("../lib/repair-reading");
+const {repairKey,proseLines,pendingStatements,repairPages,questionStatement}=await loadContent("../lib/repair-reading");
 const out=process.env.MATHCANVAS_AUDIT_OUTPUT??"outputs/review-matching";
 const errors=[],rows=[],covered=new Set(),probeIds=new Set();
 let pairs=0,visits=0,practiceChecks=0;
@@ -42,7 +42,7 @@ function checkFuture(lines,slug,path,where,diagram){
  if(!work)return;
  if(diagram&&work.ids.has(diagram))problem(path,"future-diagram",diagram);
  for(const line of lines)if(line){
-   for(const literal of line.split("\n")){
+   for(const literal of proseLines(line)){
      if(work.statements.has(repairKey(literal)))problem(path,"future-statement",literal);
    }
    if(!work.calculations.size)continue;
@@ -85,7 +85,7 @@ function checkReminder(reminder,pending,path,slug){
  if(Boolean(reminder.check)!==Boolean(reminder.answer))problem(path,"partial-check",reminder.title);
  if(pending.some(q=>q.id===reminder.answerExerciseId))problem(path,"pending-diagram",reminder.answerExerciseId);
  for(const field of lines)if(field){
-   for(const literal of field.split("\n")){
+   for(const literal of proseLines(field)){
      if(statements.has(repairKey(literal)))problem(path,"pending-statement",literal);
    }
  }

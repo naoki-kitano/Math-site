@@ -18,14 +18,14 @@ export const compoundNegations=[
  {p:"x>0",q:"y>0",np:m`x\le0`,nq:m`y\le0`,and:true},
  {p:"x=0",q:"y=0",np:m`x\ne0`,nq:m`y\ne0`,and:true},
  {p:"x>2",q:"x<5",np:m`x\le2`,nq:m`x\ge5`,and:true},
- {p:"x<0",q:"y<0",np:m`x\ge0`,nq:m`y\ge0`,and:false},
+ {p:m`x\le-1`,q:"y>2",np:"x>-1",nq:m`y\le2`,and:false},
  {p:"x=1",q:"x=2",np:m`x\ne1`,nq:m`x\ne2`,and:false},
  {p:m`x\ge0`,q:m`y\ge0`,np:"x<0",nq:"y<0",and:true},
  {p:"x>3",q:"x<-3",np:m`x\le3`,nq:m`x\ge-3`,and:false},
 ];
 const negateCompound=(c:typeof compoundNegations[number]):Worked=>{
- const why=c.and?"両方が成立することの否定は、少なくとも一方が成立しないことです。":"少なくとも一方が成立することの否定は、両方とも成立しないことです。";
- return w(m`文字は実数とする。「${math(c.p)} ${c.and?"かつ":"または"} ${math(c.q)}」の否定を書きなさい。`,`${math(c.np)} ${c.and?"または":"かつ"} ${math(c.nq)}。`,why,`${why} 各条件も否定して ${math(c.np)}、${math(c.nq)} とし、${c.and?"または":"かつ"}で結びます。`);
+ const why=c.and?"「かつ」が成り立たないのは、少なくとも一方が成り立たないときです。":"「または」が成り立たないのは、両方とも成り立たないときです。";
+ return w(m`文字は実数とする。「${math(c.p)} ${c.and?"かつ":"または"} ${math(c.q)}」の否定を書きなさい。`,`${math(c.np)} ${c.and?"または":"かつ"} ${math(c.nq)}。`,"元の条件が成り立たないのは、どんなときですか。",why);
 };
 export const quantifiedNegations=[
  {domain:"実数",v:"x",predicate:m`x^2\ge0`,negative:"x^2<0",all:true},

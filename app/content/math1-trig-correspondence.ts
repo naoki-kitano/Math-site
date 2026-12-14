@@ -6,7 +6,7 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  'm1-right-triangle':{title:'角から辺の役割を決める',goal:'直角三角形の三つの辺を区別します。',check:m`$\angle C=90^\circ$。着目する角は鋭角です。`,steps:[
  s('斜辺を決める',m`三角形 $ABC$ の直角は $C$。直角の向かいの $AB$ が斜辺です。`,[], 'roles',0),
  s('角 A に着目する',m`$A$ を端に持たない $BC$ が向かい。$A$ に接する二辺のうち、斜辺でない $AC$ が隣です。`,[], 'roles',1),
- s('角 B に着目する',m`今度は $B$ を基準にします。向かいと隣が入れ替わっても、直角の向かいの斜辺は同じです。`,[], 'roles',2),
+ s('角 B に着目する',m`角 $B$ から見ると、向かいは $AC$、隣は $BC$ に入れ替わります。斜辺は $AB$ のままです。`,[], 'roles',2),
  s('斜辺の二乗を置く',m`$AB=5,BC=3$ のとき、残る辺 $AC$ を求めます。斜辺の二乗から、分かる辺の二乗を引きます。`,[m`AC^2=5^2-3^2=16`,m`AC=4`], 'roles',3),
  ]},
  'm1-trig-meaning':{title:'辺の役割を比にする',goal:'三角比を辺の比として読みます。',check:m`$\angle C=90^\circ$、$A$ は鋭角です。三角比は長さの比なので単位は付きません。`,steps:[
