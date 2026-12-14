@@ -1,6 +1,7 @@
 import type {Step,StepDrawing} from "../content/lessons";
 import {movesBox} from "../lib/box-geometry";
 import {distinctSteps} from "../lib/step-heading";
+import ComplexPoint from "./ComplexPoint";
 import WasherSlice from "./WasherSlice";
 import PrimitiveChoice from "./PrimitiveChoice";
 import SquareCompletion from "./SquareCompletion";
@@ -53,6 +54,7 @@ import ConfidencePicture from "./ConfidencePicture";
 
 export function picture(drawing:StepDrawing,key:string|number){
   switch(drawing.kind){
+    case "complex-point":return <ComplexPoint key={key} task={drawing.task}/>;
     case "washer":return <WasherSlice key={key} task={drawing.task}/>;
     case "primitive":return <PrimitiveChoice key={key} offset={drawing.task}/>;
     case "complete":return <SquareCompletion key={key} task={drawing.task}/>;
@@ -113,7 +115,7 @@ export function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined)return "always";
   switch(drawing.kind){
-    case "washer":case "primitive":case "complete":case "triangle-choice":case "box-section":
+    case "complex-point":case "washer":case "primitive":case "complete":case "triangle-choice":case "box-section":
     case "balance":case "difference-walk":case "matrix":case "posterior":case "affine":case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "straight-angle":case "coordinates":case "plane-distance":case "bisector":case "corner":case "products":case "components":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";

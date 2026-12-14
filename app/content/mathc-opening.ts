@@ -40,13 +40,19 @@ export const mathCOpening:Record<string,ChapterOpening>={
      m`実部と虚部を順に読むと $(-3,-4)$。絶対値は原点からの距離なので、$|z|=\sqrt{(-3)^2+(-4)^2}=5$ です。`],
     [m`$z=3-5i$ を表す点の座標と $|z|$ を求めなさい。`,
      "実軸と虚軸に沿って進む量を読みます。絶対値はどこからの距離ですか。",
-     m`点は $(3,-5)$ です。原点からの距離は $|z|=\sqrt{3^2+(-5)^2}=\sqrt{34}$ です。`]),
+     m`点は $(3,-5)$ です。原点からの距離は $|z|=\sqrt{3^2+(-5)^2}=\sqrt{34}$ です。`],{
+      sample:{kind:"complex-point",task:{a:-3,b:-4,conjugate:false}},
+      guided:{kind:"complex-point",task:{a:3,b:-5,conjugate:false}},
+    }),
   openingCase("mc-complex-point-conjugate","実軸に関して折り返す",
     [m`$z=-3-4i$ の共役複素数と、その点の位置を求めなさい。`,
      m`虚部の符号だけを変えると $\overline z=-3+4i$。点は $(-3,4)$ に移り、実軸に関して対称です。原点からの距離は $5$ のままです。`],
     [m`$z=3-5i$ の共役複素数を求め、点の位置がどう変わるか答えなさい。`,
      "実部と虚部のどちらが変わりますか。",
-     m`虚部の符号を変えて $\overline z=3+5i$。点は $(3,-5)$ から $(3,5)$ に移り、実軸に関して対称です。`]),
+     m`虚部の符号を変えて $\overline z=3+5i$。点は $(3,-5)$ から $(3,5)$ に移り、実軸に関して対称です。`],{
+      sample:{kind:"complex-point",task:{a:-3,b:-4,conjugate:true}},
+      guided:{kind:"complex-point",task:{a:3,b:-5,conjugate:true}},
+    }),
  ],
  conics:[
   openingCase("mc-parabola-horizontal","横に開く放物線",

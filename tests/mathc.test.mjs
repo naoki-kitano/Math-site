@@ -489,3 +489,33 @@ test("chapter vectors carry the signed change to the parallel and perpendicular 
   assert.ok(result(reverse[i]).includes("("+delta.map(n=>-n)+")"));
  }
 });
+test("each complex number sets both signed coordinates and the direction of its reflection",()=>{
+ const sources=[...lessons.flatMap(l=>l.examples),...exercises];
+ const shown=sources.filter(q=>q.steps.some(s=>s.drawing?.kind==="complex-point"));
+ const axis=(a,b)=>String(a)+(b<0?"-":"+")+(Math.abs(b)===1?"":Math.abs(b))+"i";
+ const key=(a,b)=>"("+a+","+b+")";
+ for(const family of ["point","conjugate"]){
+   const set=qs("complex-point",family);
+   assert.equal(set.length,8);
+   const pairs=set.map(item=>item.steps[0].drawing.task);
+   assert.equal(new Set(pairs.map(p=>Math.sign(p.a)+","+Math.sign(p.b))).size,4);
+   assert.ok(pairs.some(({b})=>Math.abs(b)===1));
+   assert.ok(pairs.every(t=>t.conjugate===(family==="conjugate")));
+ }
+ for(const q of shown){
+   const step=q.steps.find(s=>s.drawing?.kind==="complex-point");
+   const {a,b,conjugate}=step.drawing.task;
+   assert.ok(q.prompt.includes("z="+axis(a,b)),q.prompt);
+   assert.ok(step.text.includes(key(a,b))||
+     (conjugate&&q.prompt.includes(axis(a,b))&&step.text.includes(key(a,-b))),q.prompt);
+   if(conjugate){
+     assert.ok(step.text.includes(key(a,-b))&&step.text.includes("="+axis(a,-b)),step.text);
+     assert.ok(step.text.includes("実軸")&&step.text.includes("対称"),step.text);
+   }else{
+     const d=a*a+b*b,r=Math.sqrt(d),result=Number.isInteger(r)?String(r):"\\sqrt{"+d+"}";
+     assert.ok(step.text.includes("="+result+"$"),step.text);
+     for(const v of [a,b])if(v<0)assert.ok(step.text.includes("("+v+")^2"),step.text);
+   }
+ }
+ assert.ok(shown.length>=30);
+});

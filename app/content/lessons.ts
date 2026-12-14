@@ -57,6 +57,7 @@ export type StepDrawing = {
   | {kind:"slope"; task: import("../lib/point-gap").Endpoints}
   | {kind:"section"; task: import("../lib/segment-division").Section}
   | {kind:"primitive";task:1|-1}
+  | {kind:"complex-point";task:{a:number;b:number;conjugate:boolean}}
   | {kind:"washer";task:"diagonal"|"level"}
   | {kind:"complete";task:{half:number;constant:number}}
   | {kind:"triangle-choice";task:"opposite"|"included"}

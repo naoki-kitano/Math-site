@@ -1,14 +1,26 @@
-import {C,S,calculationSkill,m,q,nums,complex,f,pi,root,finish} from "./mathc-authoring";
+import {C,S,type Q,calculationSkill,m,q,nums,complex,f,pi,root,finish} from "./mathc-authoring";
 import {complexAngleBanks} from "./mathc-complex-angles";
 import {polarCondition} from "./mathc-conditions";
 import {zeroArgument} from "./content-audit-additions";
 import {polarProduct,polarQuotient} from "./mathc-extra-skills";
 const chapter="複素数平面",sec=["複素数と点","極形式と演算","回転と図形"];
-function point(n:number,conjugate=false){
- const a=n%2?-n:n,b=2;
- return conjugate?q(m`$z=${complex(a,b)}$ の共役複素数を求め、点の位置がどう変わるか答えなさい。`,m`$\overline z=${complex(a,-b)}$。実軸に関して対称です。`,"実部はそのまま、虚部の符号だけを変えます。",m`点 $(${a},${b})$ が $(${a},${-b})$ へ移ります。`):
- q(m`複素数 $z=${complex(a,b)}$ を表す点の座標と、$|z|$ を求めなさい。`,m`$(${a},${b})$、$|z|=${root(a*a+b*b)}$。`,"実部を横、虚部を縦に置きます。絶対値は原点からの距離なので、三平方の定理で求めます。",m`$|z|=\sqrt{(${a})^2+${b}^2}=${root(a*a+b*b)}$。`);
+function point(a:number,b:number,conjugate:boolean):Q{
+ const at=m`$(${a},${b})$`;
+ const length=root(a*a+b*b);
+ const square=(v:number)=>v<0?`(${v})^2`:`${v}^2`;
+ const answer=conjugate?m`$\overline z=${complex(a,-b)}$。実軸に関して対称です。`:m`${at}、$|z|=${length}$。`;
+ const prompt=conjugate?m`$z=${complex(a,b)}$ の共役複素数を求め、点の位置がどう変わるか答えなさい。`:
+   m`複素数 $z=${complex(a,b)}$ を表す点の座標と、$|z|$ を求めなさい。`;
+ const hint=conjugate?"実軸に関して折り返すと、どちらの座標が変わりますか。":"実部と虚部を符号ごと読みます。絶対値はどこからの距離ですか。";
+ const working=conjugate?m`虚部の符号だけを変えると $\overline z=${complex(a,-b)}$。点は ${at} から $(${a},${-b})$ に移り、実軸に関して対称です。`:
+   m`実部と虚部を順に読むと ${at}。原点からの距離は $|z|=\sqrt{${square(a)}+${square(b)}}=${length}$ です。`;
+ return {prompt,answer,hint,working,answerInSteps:true,answerInWorking:true,
+   steps:[{title:"",text:working,drawing:{kind:"complex-point",task:{a,b,conjugate}}}]};
 }
+// Include both signs on each axis. Keep the introductory example in sync
+// with the opening construction. No fixed vertical step works throughout.
+const points=[[-3,2],[2,-1],[-3,1],[4,-1],[-5,-4],[5,6],[-4,7],[7,-5]].map(([a,b])=>point(a,b,false));
+const mirrors=[[-3,2],[1,-2],[-2,-1],[3,2],[-5,3],[6,-4],[-7,-3],[8,4]].map(([a,b])=>point(a,b,true));
 function difference(n:number,distance=false){
  const a=n,b=2,c=1,d=-1;
  return distance?q(m`複素数 $\alpha=${complex(a,b)},\beta=${complex(c,d)}$ を表す二点の距離を求めなさい。`,m`$|\beta-\alpha|=${root((c-a)**2+9)}$。`,"差を移動とみなし、その絶対値を取ります。",m`$\beta-\alpha=${complex(c-a,d-b)}$ なので、距離は $\sqrt{(${c-a})^2+(-3)^2}=${root((c-a)**2+9)}$。`):
@@ -49,7 +61,7 @@ function locus(n:number,bisector=false){
  q(m`$|z-(1+2i)|=${n}$ を満たす点 $z$ の軌跡を求めなさい。`,m`中心 $(1,2)$、半径 $${n}$ の円。`,"差の絶対値を二点間の距離として読みます。",m`$z=x+iy$ とすると $(x-1)^2+(y-2)^2=${n*n}$。円上の点では距離が $${n}$ であり、逆も成り立ちます。`);
 }
 export const complexBanks=[
- C(chapter,"complex-point","複素数を点で表す","実部を横軸、虚部を縦軸に対応させます。",[m`実数 $a,b$ を使い、複素数 $a+bi$ を点 $(a,b)$ で表した平面を複素数平面といいます。横が実軸、縦が虚軸です。`,m`原点から点までの距離は、横と縦の成分に三平方の定理を使うと $|a+bi|=\sqrt{a^2+b^2}$ です。共役複素数 $\overline z=a-bi$ は実軸について対称な点です。`],m`複素数 $a+bi$ は点 $(a,b)$ で表します。絶対値は原点からその点までの距離です。`,[S("point","座標と絶対値","二成分から距離を求めます。",nums.map(n=>point(n))),S("conjugate","共役と対称移動","虚部の符号を変えます。",nums.map(n=>point(n,true)))],sec[0]),
+ C(chapter,"complex-point","複素数を点で表す","実部を横軸、虚部を縦軸に対応させます。",[m`実数 $a,b$ を使い、複素数 $a+bi$ を点 $(a,b)$ で表した平面を複素数平面といいます。横が実軸、縦が虚軸です。`,m`原点から点までの距離は、横と縦の成分に三平方の定理を使うと $|a+bi|=\sqrt{a^2+b^2}$ です。共役複素数 $\overline z=a-bi$ は実軸について対称な点です。`],m`複素数 $a+bi$ は点 $(a,b)$ で表します。絶対値は原点からその点までの距離です。`,[S("point","座標と絶対値","実部と虚部から点を置き、原点からの距離を求めます。",points),S("conjugate","共役と対称移動","実軸に関して対称な点では、横の座標は同じで縦の座標だけ符号が変わります。",mirrors)],sec[0]),
  C(chapter,"complex-distance","複素数の和・差と距離","足し算を移動、差の絶対値を距離として読みます。",[m`$z+w$ は点 $z$ を、$w$ が表す移動量だけ動かした点です。`,m`$\beta-\alpha$ は点 $\alpha$ から点 $\beta$ への移動。$|\beta-\alpha|$ はその長さで、順序を逆にしても距離は同じです。`],m`$\beta-\alpha$ は $\alpha$ から $\beta$ への移動です。絶対値 $|\beta-\alpha|$ を取ると二点間の距離になります。`,[calculationSkill("translate","平行移動","横と縦の移動を足します。",nums.map(n=>difference(n))),calculationSkill("distance","二点間の距離","差を取ってから絶対値を求めます。",nums.map(n=>difference(n,true)))],sec[0]),
  C(chapter,"complex-polar","複素数の極形式","原点からの距離と角度で、同じ点を表し直します。",[m`$z\ne0$ のとき $z=r(\cos\theta+i\sin\theta)$、$r=|z|>0$ と表せます。偏角 $\theta$ は、正の実軸から点 $z$ への半直線まで測る角で、反時計回りを正とします。$2\pi$ の整数倍を加えても同じ点です。`,m`角度は余弦だけでなく正弦も合わせて選びます。$z=0$ には向きがないため、偏角を定めません。`],m`原点以外では、偏角の余弦と正弦の符号が実部と虚部の符号に一致します。軸上では一方が $0$ です。`,[S("quadrant","象限から偏角を選ぶ","余弦と正弦の両方に合わせます。",nums.map(n=>polar(n))),S("axis","軸上の偏角",m`実部が $0$ なら虚軸上です。`,nums.map(n=>polar(n,true))),polarCondition,zeroArgument],sec[1]),
  C(chapter,"complex-product","積・商と回転","掛け算は角度を足し、割り算は角度を引きます。",[m`以下では $z,w\ne0$、$r=|z|>0,s=|w|>0$ とします。$z=r(\cos\alpha+i\sin\alpha),w=s(\cos\beta+i\sin\beta)$ の積は、加法定理により $zw=rs\{\cos(\alpha+\beta)+i\sin(\alpha+\beta)\}$。`,m`商は $\frac zw=\frac rs\{\cos(\alpha-\beta)+i\sin(\alpha-\beta)\}$。絶対値は掛け算・割り算、偏角は足し算・引き算です。商自体は $w\ne0$ なら定義されます。$z=0$ なら商は $0$ で、偏角を定めません。`],m`積では絶対値を掛け、偏角を足します。$i$ の絶対値は $1$、偏角は $\frac\pi2$ なので、長さを保って直角だけ回ります。`,[S("multiply","虚数単位を掛ける","実部と虚部の入れ替わりを確かめます。",nums.map(n=>multiply(n))),S("divide","虚数単位で割る","逆向きの回転です。",nums.map(n=>multiply(n,true))),polarProduct,polarQuotient],sec[1]),

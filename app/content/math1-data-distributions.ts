@@ -1,5 +1,5 @@
 import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,medianWorking,frac,list,records,staged,sum,median,quartiles,quartileRule} from "./math1-data-authoring";
-import type {Worked} from "./math1-topic";
+import {answered,type Worked} from "./math1-topic";
 
 function unitRecord(place:string,people:number,measure:string,unit:string):Worked{return w(m`${place}の $${people}$ 人について、一人ずつ${measure}を${unit}単位で記録しました。一つのデータが表す対象・量・単位を答えなさい。`,m`対象は一人、量は${measure}、単位は${unit}。`,"一行を誰の、何の記録として読むかを確かめます。",m`人数 $${people}$ はデータの個数です。一つの値は一人の${measure}を${unit}で表し、人数そのものではありません。`);}
 const objects=skill("record-unit","一つの記録を読む","まず「誰の・何を・どの単位で測ったか」を確かめます。",unitRecord("ある読書会",8,"読書時間","分"),[
@@ -104,7 +104,7 @@ appendData(distributions,"box-width-not-count","extra",w("箱ひげ図の箱が�
 appendData(distributions,"outlier-treatment","extra",w("一つだけ非常に小さい記録がありました。小さすぎるから誤記だと断定してよいですか。","断定できません。元記録や測定条件を確認します。","実際に小さい値が生じた可能性を残して考えます。","他から離れていても実測値かもしれません。見かけだけで削除せず、根拠を確かめます。"),"practice");
 function histogramDrawing(counts:number[]):Worked{
  const steps=[{title:'横の幅は階級',text:m`横軸を所要時間（分）として、階級の端 $0,5,10,15$ を置きます。三つの階級は幅 $5$ で隣り合うので、柱も接して描きます。`},{title:'高さは度数',text:m`縦軸は度数（人）。各階級の人数を高さにするので、左から $${list(counts)}$ の三本の柱になります。`}];
- return staged(w(m`所要時間（分）を $0$ 以上 $5$ 未満、$5$ 以上 $10$ 未満、$10$ 以上 $15$ 未満に分けた度数が順に $${list(counts)}$ 人です。軸と単位を記し、ヒストグラムを描きなさい。`,m`横軸は所要時間（分）、縦軸は度数（人）。幅 $5$ の柱を接して描き、高さを順に $${list(counts)}$ にします。`,"横の幅が階級、柱の高さが度数です。",steps.map(s=>s.text).join('\n')),steps);
+ return staged(answered(w(m`所要時間（分）を $0$ 以上 $5$ 未満、$5$ 以上 $10$ 未満、$10$ 以上 $15$ 未満に分けた度数が順に $${list(counts)}$ 人です。軸と単位を記し、ヒストグラムを描きなさい。`,m`横軸は所要時間（分）、縦軸は度数（人）。幅 $5$ の柱を接して描き、高さを順に $${list(counts)}$ にします。`,"横の幅が階級、柱の高さが度数です。",steps.map(s=>s.text).join('\n'))),steps);
 }
 appendData(histograms,"draw-histogram","one",histogramDrawing([2,5,3]),"practice");
 appendData(histograms,"draw-histogram","two",histogramDrawing([4,3,1]));
@@ -116,7 +116,7 @@ function boxDrawing(xs:number[]):Worked{
   {title:'上下の組の中央',text:m`${a.length%2?'全体の中央値を除くと':'上下に分けると'}、下半分は ${records(a.slice(0,k))}、その中央値が $Q_1=${q[1]}$。上半分は ${records(a.slice(a.length%2?k+1:k))}、その中央値が $Q_3=${q[3]}$ です。`},
   {title:'五つの位置にする',text:m`$${q[1]}$ から $${q[3]}$ に箱を描き、$${q[2]}$ に中央値の線を入れます。ひげは最小値 $${q[0]}$、最大値 $${q[4]}$ までです。`}
  ];
- return staged(w(m`${records(xs)} の箱ひげ図を描きなさい。奇数個では全体の中央値を除いて上下に分け、ひげは最小値・最大値までとします。`,m`最小値 $${q[0]}$、$Q_1=${q[1]}$、中央値 $${q[2]}$、$Q_3=${q[3]}$、最大値 $${q[4]}$。`,"先に五つの数値を求め、数直線上の位置を決めます。",steps.map(s=>s.text).join('\n')),steps);
+ return staged(answered(w(m`${records(xs)} の箱ひげ図を描きなさい。奇数個では全体の中央値を除いて上下に分け、ひげは最小値・最大値までとします。`,m`最小値 $${q[0]}$、$Q_1=${q[1]}$、中央値 $${q[2]}$、$Q_3=${q[3]}$、最大値 $${q[4]}$。`,"先に五つの数値を求め、数直線上の位置を決めます。",steps.map(s=>s.text).join('\n'))),steps);
 }
 appendData(boxplots,"draw-boxplot","one",boxDrawing([1,2,3,4,6,8,9]),"practice");
 appendData(boxplots,"draw-boxplot","two",boxDrawing([2,3,5,6,7,9,10]));

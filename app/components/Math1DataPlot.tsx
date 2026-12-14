@@ -7,7 +7,7 @@ export type DataFigure={
  xTicks:number[];yTicks:number[];points?:[number,number][];
  bars?:{lo:number;hi:number;value:number;highlight?:boolean;callout?:[number,number]}[];five?:number[];
  pointGroups?:{label:string;x:[number,number];y:[number,number]}[];
- mean?:[number,number];projectFirst?:boolean;shadeFirstProduct?:boolean;selectedPoint?:number;showFiveLabels?:boolean;
+ mean?:[number,number];projectFirst?:boolean;shadeFirstProduct?:boolean;selectedPoint?:number;showFiveLabels?:boolean;showCounts?:boolean;
 };
 
 /** A compact coordinate drawing; text remains HTML/KaTeX at the surrounding size. */
@@ -36,6 +36,9 @@ export default function Math1DataPlot({figure:f}:{figure:DataFigure}){
    {f.kind!=='box'&&<line x1={left} x2={left} y1="26" y2="194" stroke="#284353" strokeWidth="1.5"/>}
    {ticks.map(v=><g key={v}><line x1={X(v)} x2={X(v)} y1="194" y2="199" stroke="#284353"/>{label(X(v),216,String(v))}</g>)}
    {f.bars?.map((b,i)=><rect key={i} x={X(b.lo)} y={Y(b.value)} width={X(b.hi)-X(b.lo)} height={194-Y(b.value)} fill={b.highlight?'#176c82':'#bed6d1'} stroke="#fff" strokeWidth={Math.min(.8,(194-Y(b.value))/3)}/>)}
+   {f.showCounts&&f.bars?.map((bar,i)=><g key={i}>
+     {label(X((bar.lo+bar.hi)/2),(194+Y(bar.value))/2,String(bar.value))}
+   </g>)}
    {f.bars?.map((bar,i)=>{
     if(!bar.callout)return null;
     const [tx,ty]=bar.callout;

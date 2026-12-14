@@ -1323,6 +1323,44 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function complexPointAt(t){
+    const {a,b,conjugate}=task;
+    const labels=all("[data-tex]").map(n=>n.dataset.tex);
+    const names=["\\mathrm{Re}","\\mathrm{Im}","O","z",String(a),String(b),
+      ...(conjugate?["\\overline{z}",String(-b)]:["|z|"])];
+    check(names.every(s=>labels.includes(s)),"missing component or endpoint");
+    const origin=required("[data-origin]"),target=required("[data-z]"),line=required("[data-radius]");
+    const ox=val(origin,"cx"),oy=val(origin,"cy"),x=val(target,"cx"),y=val(target,"cy");
+    const unit=(x-ox)/a;
+    check(unit>0,"real axis is reversed");
+    compare((oy-y)/unit,b);
+    compare(Math.hypot(x-ox,y-oy)/unit,Math.sqrt(a*a+b*b));
+    const tick=(sel,key)=>attr(sel,key);
+    const clamp=n=>Math.max(0,Math.min(1,n));
+    compare(tick("[data-real]","x2"),ox+(x-ox)*(conjugate?1:clamp(t/.25)));
+    compare(tick("[data-imaginary]","y2"),oy+(y-oy)*(conjugate?1:clamp((t-.25)/.35)));
+    const fraction=conjugate?1:clamp((t-.6)/.4);
+    compare(val(line,"x1"),ox);
+    compare(val(line,"y1"),oy);
+    compare(val(line,"x2"),ox+fraction*(x-ox));
+    compare(val(line,"y2"),oy+fraction*(y-oy));
+    const px=tick("[data-trace]","cx"),py=tick("[data-trace]","cy");
+    if(conjugate){
+      const fold=clamp((t-.08)/.82);
+      compare(px,x);
+      compare((oy-py)/unit,b*Math.cos(Math.PI*fold));
+      compare(tick("[data-second-radius]","x2"),x);
+      compare(tick("[data-second-radius]","y2"),2*oy-y);
+      if(t===1){
+        compare(py+y,2*oy);
+        compare(tick("[data-reflection]","y2"),py);
+        compare(Math.hypot(px-ox,py-oy),Math.hypot(x-ox,y-oy));
+      }
+    }else{
+      compare(px,tick("[data-real]","x2"));
+      compare(py,tick("[data-imaginary]","y2"));
+    }
+  }
   function washerAt(t){
     const R=task==="level"?4:2,r=1,scale=64/R;
     const labels=all("[data-tex]").map(n=>n.dataset.tex);
@@ -2218,6 +2256,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="corner"||kind==="bisector"||kind==="triangle-choice")schoolGeometry(t);
+      else if(kind==="complex-point")complexPointAt(t);
       else if(kind==="washer")washerAt(t);
       else if(kind==="primitive")primitiveAt(t);
       else if(kind==="complete")completionAt(t);

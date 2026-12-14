@@ -33,8 +33,8 @@ export const independentChecks:Readonly<Partial<Record<string,ReturnType<typeof 
     m`$28=4\cdot7$、$63=9\cdot7$ より、$2\sqrt7-3\sqrt7=-\sqrt7$ です。`),
   "m1-radical-calculation-quotient":ask(
     m`分母が正か確かめます。$a\ge0$、$b>0$ なら $\dfrac{\sqrt a}{\sqrt b}=\sqrt{\dfrac ab}$ です。`,
-    m`$\dfrac{\sqrt{63}}{\sqrt7}$ を計算しなさい。`,
-    m`$\sqrt7>0$ なので、根号の中で割れます。$\sqrt{\dfrac{63}7}=\sqrt9=3$ です。`),
+    m`$\dfrac{\sqrt{80}}{\sqrt5}$ を計算しなさい。`,
+    m`$\sqrt5>0$ なので、根号の中で割れます。$\sqrt{\dfrac{80}5}=\sqrt{16}=4$ です。`),
   "m1-radical-calculation-unlike-roots":ask(
     m`根号の中に平方数が隠れていないか調べます。整理した後で、同じ根号の項だけをまとめます。`,
     m`$\sqrt{45}+\sqrt7$ は、さらにまとめられますか。`,

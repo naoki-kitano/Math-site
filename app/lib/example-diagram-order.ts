@@ -35,7 +35,6 @@ const figures:Record<string,(number|null)[]>={
   "mc-vector-scalar":[2],
   "mc-vector-intersection":[2],
   "mc-space-coordinates":[2],
-  "mc-complex-point":[2],
   "mc-complex-roots":[2],
   "mc-complex-rotation":[3],
   "mc-parabola":[2],
