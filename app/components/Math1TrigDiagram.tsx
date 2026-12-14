@@ -1,4 +1,5 @@
 'use client';
+import {DoubleTriangle} from './RightTrianglePicture';
 import CuboidPlanes from './CuboidPlanes';
 import {Formula,MathText} from './MathText';
 const m=String.raw;
@@ -165,7 +166,7 @@ export default function Math1TrigDiagram({kind,stage,reduce}:{kind:string;stage:
  if(['sine','area','cosine'].includes(name))return <Math1TrigPlane {...heightFigure(name,stage)}/>;
  if(name==='circle')return <Math1TrigPlane {...circleFigure(stage)}/>;
  if(name==='space')return <CuboidPlanes stage={stage} reduce={reduce}/>;
- if(name==='similarity')return <Math1TrigPlane title="同じ角を持つ二つの相似な三角形" points={[{x:0,y:0,label:'A'},{x:2.5,y:0,label:'B',dx:3,dy:21},{x:1.6,y:1.2,label:'C'},{x:3.6,y:0,label:"A'",dx:-1,dy:21},{x:8.6,y:0,label:"B'"},{x:6.8,y:2.4,label:"C'"}]} edges={[{a:0,b:1,label:'5',color:ochre,dy:18},{a:1,b:2,label:'3',color:teal,dx:12,dy:-3},{a:2,b:0},{a:3,b:4,label:'10',color:ochre,dy:18},{a:4,b:5,label:'6',color:teal},{a:5,b:3}]} right={[[0,2,1],[3,5,4]]} note={m`左の三辺をすべて $2$ 倍したものが右です。`}/>;
+ if(name==='similarity')return <DoubleTriangle reduce={reduce}/>;
  if(name==='special')return <Math1TrigPlane title="一辺 2 の正三角形を高さで二等分" points={[{x:0,y:Math.sqrt(3),label:'A',dx:0,dy:-22},{x:-1,y:0,label:'B',dx:-4,dy:24},{x:1,y:0,label:'C',dx:17,dy:17},{x:0,y:0,label:'H',dx:0,dy:22}]} edges={[{a:0,b:1,label:'2',color:ochre,dx:-16,dy:-10},{a:0,b:2,label:stage===0?'2':undefined},{a:1,b:3,label:'1',color:stage===2?teal:ink,dy:19},{a:3,b:2,label:stage===0?'1':undefined,dy:19},{a:0,b:3,label:stage>=1?m`\sqrt3`:'h',color:stage===3?teal:ink,dx:23,dy:0}]} right={[[0,3,1]]}
   angle={stage===3?{a:0,vertex:1,b:3,tex:m`60^\circ`,radius:18,distance:48,color:teal}:
    {a:1,vertex:0,b:3,tex:m`30^\circ`,radius:29,distance:73}}/>;

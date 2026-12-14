@@ -23,21 +23,36 @@ splitTrigOperation(rightTriangle,"pythagoras",[
  {id:"pythagoras-hypotenuse",title:"斜辺の二乗を求める",why:m`斜辺の二乗は、他の二辺の二乗の和です。長さは正の平方根を選びます。`,keys:[1,3,5]},
  {id:"pythagoras-leg",title:"斜辺以外の二乗を求める",why:m`斜辺の二乗から、分かっている他の一辺の二乗を引きます。長さは正の平方根を選びます。`,keys:[2,4,6]},
 ]);
-function trigRatios(o:number,a:number,h:number,focus="A"):Worked{
+function trigRatios(o:number,a:number,h:number,focus:"A"|"B"="A"):Worked{
  const opposite=focus==="A"?"BC":"AC",adjacent=focus==="A"?"AC":"BC";
  const ratio=(n:number,d:number)=>m`\frac{${n}}{${d}}`===fraction(n,d)?fraction(n,d):m`\frac{${n}}{${d}}=${fraction(n,d)}`;
- return w(m`$\angle C=90^\circ$ の三角形 $ABC$ で、$${opposite}=${o},${adjacent}=${a},AB=${h}$。$\sin ${focus},\cos ${focus},\tan ${focus}$ を求めなさい。`,m`$\sin ${focus}=${fraction(o,h)},\ \cos ${focus}=${fraction(a,h)},\ \tan ${focus}=${fraction(o,a)}$。`,m`$${focus}$ の向かいは $${opposite}$、斜辺でない隣は $${adjacent}$ です。`,m`$\sin ${focus}=\frac{${opposite}}{AB}=${ratio(o,h)}$。
-$\cos ${focus}=\frac{${adjacent}}{AB}=${ratio(a,h)}$。
-$\tan ${focus}=\frac{${opposite}}{${adjacent}}=${ratio(o,a)}$。`);
+ const opp=m`\textcolor{#176c82}{${opposite}}`,hyp=m`\textcolor{#936114}{AB}`;
+ const item=w(m`$\angle C=90^\circ$ の三角形 $ABC$ で、$${opposite}=${o},${adjacent}=${a},AB=${h}$。$\sin ${focus},\cos ${focus},\tan ${focus}$ を求めなさい。`,
+  m`$\sin ${focus}=${fraction(o,h)},\ \cos ${focus}=${fraction(a,h)},\ \tan ${focus}=${fraction(o,a)}$。`,
+  m`直角の向かいが斜辺です。角 $${focus}$ に接していない辺はどれですか。`,
+  m`$\sin ${focus}=\frac{${opp}}{${hyp}}=${ratio(o,h)}$。
+$\cos ${focus}=\frac{${adjacent}}{${hyp}}=${ratio(a,h)}$。
+$\tan ${focus}=\frac{${opp}}{${adjacent}}=${ratio(o,a)}$。`);
+ item.first={title:"",text:m`直角の向かいが斜辺 $${hyp}$。角 $${focus}$ から見ると、向かいは $${opp}$、斜辺でない隣は $${adjacent}$ です。`,
+   drawing:{kind:"right-triangle",task:{opposite:o,adjacent:a,hypotenuse:h,focus,scale:1}}};
+ return item;
 }
-function scaledRatio(o:number,a:number,h:number,k:number):Worked{return w(m`ある鋭角 $\theta$ の向かい・隣・斜辺が $${o},${a},${h}$ の直角三角形を、辺の長さがすべて $${k}$ 倍になるよう拡大します。拡大後の $\sin\theta$ と、それが変わらない理由を答えなさい。`,m`$\sin\theta=${fraction(o,h)}$。向かいと斜辺をともに $${k}$ 倍するので、比は変わりません。`,"長さ自体と長さの比を区別します。",m`拡大後は $\sin\theta=\frac{${o*k}}{${h*k}}=\frac{${k}\cdot${o}}{${k}\cdot${h}}=${fraction(o,h)}$。相似な三角形では同じ角の三角比は等しくなります。`);}
-export const trigMeaning=topic("m1-trig-meaning","三角比の意味","三角形の大きさを変えても、同じ角ならどの比が保たれるだろう？",[
+function scaledRatio(o:number,a:number,h:number,k:2|3):Worked{
+ const item=w(m`鋭角 $\theta$ から見た向かい・隣・斜辺の長さが順に $${o},${a},${h}$ の直角三角形を $${k}$ 倍に拡大します。拡大後の $\sin\theta$ と、値が変わらない理由を答えなさい。`,
+  m`$\sin\theta=${fraction(o,h)}$。向かいと斜辺をともに $${k}$ 倍するので、比は変わりません。`,
+  m`$\sin\theta$ に使う二辺は、それぞれ何倍になりますか。`,
+  m`$\sin\theta=\frac{${o*k}}{${h*k}}=\frac{${k}\cdot${o}}{${k}\cdot${h}}=${fraction(o,h)}$。分子と分母の $${k}$ が約分できるので、値は変わりません。`);
+ item.first={title:"",text:m`角 $\theta$ を保ち、向かいの辺と斜辺をともに $${k}$ 倍します。`,
+   drawing:{kind:"right-triangle",task:{opposite:o,adjacent:a,hypotenuse:h,focus:"theta",scale:k}}};
+ return item;
+}
+export const trigMeaning=topic("m1-trig-meaning","三角比の意味","同じ角なら、三角形を拡大しても辺の比は変わりません。",[
  m`ここでは $0^\circ<\theta<90^\circ$。直角三角形で $\sin\theta$（サイン）は「向かいの辺÷斜辺」、$\cos\theta$（コサイン）は「斜辺でない隣の辺÷斜辺」、$\tan\theta$（タンジェント）は「向かいの辺÷斜辺でない隣の辺」です。`,
  m`式では $\sin\theta=\frac{\text{向かい}}{\text{斜辺}}$、$\cos\theta=\frac{\text{隣}}{\text{斜辺}}$、$\tan\theta=\frac{\text{向かい}}{\text{隣}}$。三つとも長さではなく比なので、長さの単位は付きません。`,
  m`同じ鋭角を含む直角三角形は相似です。辺が同じ倍率で伸びるため、対応する辺の比は変わりません。三角比は三角形の大きさではなく角で決まります。`,
  m`着目する角をもう一つの鋭角に変えると、向かいと隣が入れ替わります。辺に固定された「サインの辺」があるわけではありません。`,
 ],"角を一つ決め、必要な二辺の比を書きます。",[
- {id:"trig-ratios",title:"辺の対応を三つの比へ",why:"斜辺を固定し、着目する角を基準に分子と分母を決めます。",sample:trigRatios(3,4,5),items:[trigRatios(4,3,5),trigRatios(5,12,13),trigRatios(12,5,13,"B"),trigRatios(8,15,17,"B"),trigRatios(15,8,17),trigRatios(14,48,50,"B"),trigRatios(48,14,50),trigRatios(40,42,58,"B")]},
+ {id:"trig-ratios",title:"辺の対応を三つの比へ",why:"斜辺を固定し、着目する角を基準に分子と分母を決めます。",sample:trigRatios(3,4,5),items:[trigRatios(21,20,29),trigRatios(5,12,13),trigRatios(12,5,13,"B"),trigRatios(8,15,17,"B"),trigRatios(15,8,17),trigRatios(14,48,50,"B"),trigRatios(48,14,50),trigRatios(40,42,58,"B")]},
  {id:"similarity-ratio",title:"大きさを変えても比は同じ",why:"長さに掛かった倍率は分子と分母で約分されます。",sample:scaledRatio(3,4,5,2),items:[scaledRatio(4,3,5,3),scaledRatio(5,12,13,2),scaledRatio(12,5,13,3),scaledRatio(8,15,17,2),scaledRatio(15,8,17,3),scaledRatio(21,20,29,2)]},
 ],[ratioPrep,anglePrep]);
 function special(a:30|45|60,k:0|1|2):Worked{

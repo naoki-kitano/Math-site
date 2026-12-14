@@ -32,7 +32,6 @@ const ratioTriangle=tri("着目する角から辺を読む",m`$\angle C=90^\circ
 // All lengths are Euclidean in the plane. Perspective drawings are explicitly identified.
 export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
  "m1-right-triangle":[ratioTriangle,{...ratioTriangle,title:"斜辺と残る辺",description:m`$AB=5,BC=3$。$AC^2=AB^2-BC^2$ と、斜辺の二乗から引きます。`}],
- "m1-trig-meaning":[ratioTriangle,{...ratioTriangle,title:"相似で長さが変わっても比は同じ",description:m`この三角形を全体に $2$ 倍しても、$\sin A=\frac{BC}{AB}=\frac35$。向かいと斜辺の両方が同じ倍率で伸びます。`}],
  "m1-special-angles":[
   tri("正三角形の半分",m`$\angle A=30^\circ$。$\tan A=\frac1{\sqrt3}$。斜辺の長さ $2$ は正接には使いません。`,Math.sqrt(3),2,30,[m`A\ (30^\circ)`,"B","C"],["1",m`\sqrt3`,"2"],[[0,2,1]]),
   tri("直角二等辺三角形",m`$\angle A=45^\circ$。$\sin A=\frac2{2\sqrt2}=\frac{\sqrt2}{2}$。`,2,2*Math.sqrt(2),45,[m`A\ (45^\circ)`,"B","C"],["2","2",m`2\sqrt2`],[[0,2,1]]),
@@ -85,7 +84,6 @@ export const mathOneTrigCoordinateFigures:Record<string,(CoordinateView|undefine
 };
 const startingNotes:Record<string,string[]>={
  "m1-right-triangle":[m`直角は $C$。まずその向かいの辺を探します。`,m`$AB=5,BC=3$。求める長さは $AC=x$ です。`],
- "m1-trig-meaning":[m`$A$ を基準に、向かい・隣・斜辺を読みます。`,m`左の三辺をすべて $2$ 倍したものが右です。`],
  "m1-special-angles":[m`$30^\circ$ の向かいと、斜辺でない隣の辺を使います。`,m`$45^\circ$ の向かいと斜辺を使います。`],
  "m1-trig-sides-angles":[m`$\theta=\angle A$。向かいは $BC=4$、斜辺は $AB=x$ です。`,m`$\theta=\angle A$。余弦が $\frac12$ なので、$AC:AB=1:2$ とします。`],
  "m1-sine-law":[m`$a$ と $A$、$b$ と $B$ が向かい合う組です。`,m`$a=2,A=30^\circ,B=90^\circ$。求める辺は $b$ です。`],
@@ -116,7 +114,6 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
   emphasize(f,index===0?"BC":"AC","AB");
   if(index===0)f.angle={vertex:0,a:1,b:2,radius:22,color:teal};
  }
- if(slug==='m1-trig-meaning')f.angle={vertex:0,a:1,b:2,radius:22,color:teal};
  if(slug==='m1-special-angles'){
   emphasize(f,"BC",index===0?"AC":"AB");
   f.angle={vertex:0,a:1,b:2,radius:22,color:teal};
@@ -149,7 +146,6 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
 export default function MathOneTrigDiagrams({slug,index,step,complete}:{slug:string;index:number;step?:number;complete?:boolean}){
  const full=complete??step===undefined;
  if(slug==='m1-space-triangles')return index===0?<Math1TrigSpaceDiagram stage={full?2:(step??0)} height={12}/>:<Math1TrigDiagram kind="m1-trig-pyramid" stage={full?2:(step??0)} reduce/>;
- if(slug==='m1-trig-meaning'&&index===1)return <Math1TrigDiagram kind="m1-trig-similarity" stage={0} reduce/>;
  if(slug==='m1-trig-relations'&&index===1)return <Math1TrigDiagram kind="m1-trig-complement" stage={full?1:0} reduce/>;
  const view=mathOneTrigCoordinateFigures[slug]?.[index];
  if(view)return <Math1TrigPlane {...coordinateFigure(view[0],view[full?2:1])}/>;

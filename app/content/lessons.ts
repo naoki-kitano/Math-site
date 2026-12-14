@@ -56,6 +56,7 @@ export type StepDrawing = {
   | {kind:"fixed"; task: import("../lib/fixed-line").FixedLine}
   | {kind:"slope"; task: import("../lib/point-gap").Endpoints}
   | {kind:"section"; task: import("../lib/segment-division").Section}
+  | {kind:"right-triangle";task:import("../lib/trig-sides").TrigSides}
   | {kind:"parametric-strip";task:import("../lib/parametric-strip").StripPath}
   | {kind:"primitive";task:1|-1}
   | {kind:"substitution";task:import("../lib/substitution-roots").SubstitutionRoots}

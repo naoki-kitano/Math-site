@@ -1,5 +1,6 @@
+import type {Step} from "./lessons";
 import {defineMathOneLesson,question} from "./math1-authoring";
-export type Worked = [prompt:string,answer:string,hint:string,working:string] & {sameCalculation?:string;answerInWorking?:true};
+export type Worked = [prompt:string,answer:string,hint:string,working:string] & {first?:Step;sameCalculation?:string;answerInWorking?:true};
 // A full formula in the working can already be the conclusion. Never infer
 // this from a shorter string also occurring in the input, e.g. an exponent.
 export function answered(item:Worked):Worked{
@@ -20,13 +21,14 @@ export function addPair(bank:ReturnType<typeof topic>,id:string,title:string,why
 // Each bank is authored for one mathematical decision. No hints are inherited.
 export function topic(slug:string,title:string,description:string,introduction:string[],rule:string,main:Skill[],preparation:Skill[]) {
   const stages={ready:[],guided:[],practice:[],review:[]} as Parameters<typeof defineMathOneLesson>[1];
-  const examples=main.map(s=>({id:s.id,title:s.title,prompt:s.sample[0],guidedIds:[`${slug}-${s.id}-1-v1`],steps:[{title:"着目する",text:s.why},{title:"途中式",text:s.sample[3]},...(s.sample.answerInWorking?[]:[{title:"答えと確認",text:s.sample[1]}])]}));
+  const examples=main.map(s=>({id:s.id,title:s.title,prompt:s.sample[0],guidedIds:[`${slug}-${s.id}-1-v1`],steps:[s.sample.first??{title:"着目する",text:s.why},{title:"途中式",text:s.sample[3]},...(s.sample.answerInWorking?[]:[{title:"答えと確認",text:s.sample[1]}])]}));
   for(const s of [...main,...preparation]) {
     const isPreparation=preparation.includes(s);
     s.items.forEach((item,i)=>{
       const [prompt,answer,hint,working]=item;
       const stage=i===0?(isPreparation?"ready":"guided"):i>=s.items.length-(isPreparation?1:2)?"review":"practice";
       const draft=question(`${s.id}-${i+1}`,s.id,prompt,answer,hint,working);
+      if(item.first)draft.first=item.first;
       if(item.sameCalculation)draft.sameCalculation=item.sameCalculation;
       if(item.answerInWorking)draft.answerInWorking=true;
       stages[stage].push(draft);

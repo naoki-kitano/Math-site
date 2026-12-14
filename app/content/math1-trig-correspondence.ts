@@ -13,7 +13,7 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('向かいと斜辺',m`$BC=3,AC=4,AB=5$ の三角形で $A$ に着目します。正弦は向かいを斜辺で割った比です。`,[m`\sin A=\frac{\color{#176c82}{BC}}{\color{#936114}{AB}}=\frac35`], 'ratios',0),
  s('隣と斜辺',m`余弦は、斜辺でない隣の辺を斜辺で割った比です。`,[m`\cos A=\frac{\color{#176c82}{AC}}{\color{#936114}{AB}}=\frac45`], 'ratios',1),
  s('向かいと隣',m`正接は、向かいの辺を斜辺でない隣の辺で割った比です。`,[m`\tan A=\frac{\color{#176c82}{BC}}{\color{#936114}{AC}}=\frac34`], 'ratios',2),
- s('同じ倍率なら同じ比',m`三辺をすべて $2$ 倍すると角は同じ。分子と分母の倍率が約分されます。`,[m`\frac{2\cdot3}{2\cdot5}=\frac35`], 'similarity',0),
+ s('同じ倍率なら同じ比',m`角 $A$ を保って三辺を $2$ 倍します。正弦の分子と分母で $2$ が約分できます。`,[m`\sin A=\frac{\color{#176c82}{2\cdot3}}{\color{#936114}{2\cdot5}}=\frac35`], 'similarity',0),
  ]},
  'm1-special-angles':{title:'正三角形から比を作る',goal:'30度と60度の三角比を作ります。',check:'',steps:[
  s('正三角形を半分にする',m`一辺 $2$ の正三角形 $ABC$ で、$A$ から $BC$ の中点 $H$ に線を引きます。二つの三角形は合同なので、$AH\perp BC$、$\angle BAH=30^\circ$ です。`,[m`BH=1`], 'special',0),

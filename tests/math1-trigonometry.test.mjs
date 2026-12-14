@@ -99,7 +99,7 @@ const {coordinateFigure,circleFigure}=await import(moduleURL(new URL('../app/com
 const {mathOneTrigFigures:figures,mathOneTrigCoordinateFigures:coordinates,mathOneTrigFigureAt:figureAt}=await import(moduleURL(new URL('../app/components/MathOneTrigDiagrams.tsx',import.meta.url)));
 const {math1TrigTables:tables}=await import(moduleURL(new URL('../app/content/math1-trig-tables.ts',import.meta.url)));
 test('all ordinary examples have diagrams, real right angles and circle coordinates',()=>{
- for(const {lesson}of topics)lesson.examples.forEach((_,i)=>assert.ok(figures[lesson.slug]?.[i]||coordinates[lesson.slug]?.[i]||(lesson.slug==='m1-trig-relations'&&i===1),lesson.slug+'/'+i));
+ for(const {lesson}of topics)lesson.examples.forEach((e,i)=>assert.ok(e.steps.some(s=>s.drawing)||figures[lesson.slug]?.[i]||coordinates[lesson.slug]?.[i]||(lesson.slug==='m1-trig-relations'&&i===1),lesson.slug+'/'+i));
  for(const fs of Object.values(figures))for(const f of fs){
   assert.ok(f.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
   for(const [i,j,k]of f.right??[]){
@@ -251,4 +251,41 @@ test('sine-law and SSA numerical cases independently satisfy the given ratios an
   assert.equal(expected.length,t.candidates.length);
   expected.forEach((A,i)=>assert.ok(Math.abs(A-t.candidates[i])<1e-5));
  }
+});
+test('the same acute angle survives dilation and switching to B exchanges the side names',async()=>{
+ const {triangleAt}=await import(moduleURL(new URL('../app/lib/trig-sides.ts',import.meta.url)));
+ const {lesson,exercises:bank}=topics.find(t=>t.lesson.slug==='m1-trig-meaning');
+ const cases=bank.filter(e=>e.family==='similarity-ratio'||e.family==='trig-ratios');
+ assert.equal(cases.length,14);
+ const modes=new Set();
+ for(const item of [...lesson.examples,...cases]){
+  const drawing=item.steps[0].drawing;
+  assert.equal(drawing.kind,'right-triangle');
+  const task=drawing.task;
+  const {focus,opposite:o,adjacent:a,hypotenuse:h,scale}=task;
+  modes.add([focus,scale].join(':'));
+  if(scale===1){
+   assert.ok(item.prompt.includes(focus==='B'?`AC=${o},BC=${a},AB=${h}`:`BC=${o},AC=${a},AB=${h}`));
+   assert.ok(item.prompt.includes(`\\sin ${focus}`));
+  }else{
+   assert.ok(item.prompt.includes(`$${o},${a},${h}$`));
+   assert.ok(item.prompt.includes(`$${scale}$ 倍`));
+   assert.ok(item.steps[1].text.includes(String(scale*h)));
+  }
+  const first=triangleAt(task,0);
+  for(const t of [0,.19,.33,.5,.73,.8,1]){
+   const {x,y,topX:u,topY:v,other:z,k}=triangleAt(task,t);
+   assert.equal(x,first.x);
+   assert.equal(y,first.y);
+   assert.equal(Math.sign(z-x),focus==='B'?-1:1);
+   assert.ok(v<y);
+   assert.ok(Math.abs((x-u)*(z-u)+(y-v)**2)<1e-8);
+   const check=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-10);
+   check(Math.hypot(u-x,v-y)/Math.abs(z-x),a/h);
+   check(Math.hypot(u-z,v-y)/Math.abs(z-x),o/h);
+   check((z-x)/(first.other-first.x),k);
+   if(t===0||t===1)check(k,t===0?1:scale);
+  }
+ }
+ assert.deepEqual(modes,new Set(['A:1','B:1','theta:2','theta:3']));
 });

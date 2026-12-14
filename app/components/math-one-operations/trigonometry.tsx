@@ -43,53 +43,44 @@ function rightAngle(x: number, y: number, size = 7) {
     <path d={`M${x - size} ${y}v${-size}h${size}`} fill="none" stroke={line} />
   );
 }
-function rightTriangle(t: number, mode: "role" | "similar") {
-  const factor = mode === "role" ? 1 : mix(0.58, 1, t),
-    x = 65,
-    y = 138,
-    u = 29 * factor;
-  const a: Point = [x, y],
-    b: Point = [x + 4 * u, y],
-    c: Point = [b[0], y - 3 * u];
-  const marker = point(a, c, t);
-  return (
-    <>
-      <Polygon points={[a, b, c]} />
-      {rightAngle(...b)}
-      <MathLabel
-        p={[x + 2 * u, y + 15]}
-        tex={mode === "role" || t === 1 ? "4" : "4k"}
-      />
-      <MathLabel
-        p={[b[0] + 19, y - 1.5 * u]}
-        tex={mode === "role" || t === 1 ? "3" : "3k"}
-      />
-      <MathLabel
-        p={[x + 2 * u - 8, y - 1.5 * u - 13]}
-        tex={mode === "role" || t === 1 ? "5" : "5k"}
-      />
-      {mode === "role" ? (
-        <>
-          <Dot p={marker} color={amber} />
-          <Segment
-            a={t < 0.5 ? b : a}
-            b={t < 0.5 ? c : b}
-            color={amber}
-            width={4}
-          />
-        </>
-      ) : (
-        <>
-          {arc(a, 17, 0, (Math.atan(0.75) * 180) / Math.PI)}
-          <Dot p={c} color={amber} />
-        </>
-      )}
-    </>
-  );
+function rightTriangle(t:number,mode:"role"|"angle"){
+  const a:Point=[62,129],b:Point=[258,129];
+  const moving=mode==="angle",second=!moving&&t>=.5;
+  // A and B stay fixed. C moves on the circle with diameter AB, so
+  // the student can change the angle without changing the hypotenuse.
+  const u=moving?clamp((t-.14)/.72):0;
+  const theta=mix(Math.atan2(3,4),Math.atan2(4,3),u);
+  const co=Math.cos(theta),si=Math.sin(theta),degrees=theta*180/Math.PI;
+  const c:Point=[a[0]+196*co*co,a[1]-196*si*co];
+  const base:Point=[a[0]+196*.64,a[1]-196*.48];
+  const right:Point=[c[0]-9*co,c[1]+9*si];
+  const leg=second?accent:ink,opp=second?ink:accent;
+  const length=u===0||u===1;
+  const radius=moving?25:23*Math.abs(2*t-1);
+  return <g data-triangle={mode}>
+    <Polygon points={[a,b,c]} color={line}/>
+    {u>0&&u<1&&<polyline points={[a,base,b].join(" ")} stroke={line} strokeDasharray="4 4"
+      opacity={clamp(6*(1-u))} fill="none" strokeWidth="1.6"/>}
+    <Segment a={a} b={b} width={3} color={opposite}/>
+    <Segment a={c} b={b} width={second?2:3.5} color={opp}/>
+    <Segment a={a} b={c} width={second?3.5:2} color={leg}/>
+    <path d={`M${right}l${9*si} ${9*co}l${9*co} ${-9*si}`} fill="none" stroke={ink} strokeWidth={1.5}/>
+    {radius>1&&(second?arc(b,radius,90+degrees,180,accent):arc(a,radius,0,degrees,accent))}
+    {triangleLabel([45,129],"A",opp)}
+    {triangleLabel([275,129],"B",leg)}
+    {triangleLabel([c[0],c[1]-16],"C")}
+    {triangleLabel([160,146],"5",opposite)}
+    {length&&<>
+      {triangleLabel([(c[0]+a[0])/2-14,(a[1]+c[1])/2-12],u===1?"3":"4",leg)}
+      {triangleLabel([(c[0]+b[0])/2+14,(b[1]+c[1])/2-12],u===1?"4":"3",opp)}
+    </>}
+  </g>;
 }
 const accent="#176c82",opposite="#936114";
 const naming=(p:Point,tex:string,color=ink)=>
   <MathLabel p={p} tex={tex} color={color} width={42} size={15}/>;
+const triangleLabel=(p:Point,tex:string,color=ink)=>
+  <MathLabel p={p} tex={tex} color={color} width={42} size={17}/>;
 
 function squareDiagonal(t:number){
   const a:Point=[102,136],b:Point=[218,136],c:Point=[218,20],d:Point=[102,20];
@@ -397,18 +388,18 @@ export const trigonometryOperations = {
   "m1-right-triangle": scene(
     "見る角をもう一方に移す",
     [
-      m`直角三角形の辺の長さは $3,4,5$。左の鋭角から見ると、長さ $3$ の辺が向かいです。`,
-      m`もう一方の鋭角から見ると、向かいは長さ $4$ の辺に替わります。斜辺はいつも直角の向かいです。`,
+      m`直角は $C$。角 $A$ から見ると、向かいの辺は $BC$ です。`,
+      m`角 $B$ から見ると、向かいの辺は $AC$ に替わります。斜辺は同じ $AB$ です。`,
     ],
     (t) => rightTriangle(t, "role"),
   ),
   "m1-trig-meaning": scene(
-    "角を保ったまま三辺を伸ばす",
+    "斜辺を固定して角を変える",
     [
-      m`三辺が $3k,4k,5k$ の相似な直角三角形を拡大します。$k>0$ です。`,
-      m`三辺が同じ倍率で伸びるので、左下の角の正弦 $\dfrac{3k}{5k}=\dfrac35$ は一定です。`,
+      m`直角は $C$、斜辺は $AB=5$。向かいの辺は $BC=3$ なので、$\sin A=\dfrac35$ です。`,
+      m`直角を保って角 $A$ を開くと、$BC$ が $4$ に伸びます。$AB=5$ のままなので、$\sin A=\dfrac45$ に変わります。`,
     ],
-    (t) => rightTriangle(t, "similar"),
+    (t) => rightTriangle(t, "angle"),
   ),
   "m1-special-angles": scene(
     "正方形から作る 45 度",

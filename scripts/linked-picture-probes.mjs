@@ -62,6 +62,8 @@ export async function sampleLinked(svg,{kind,task}){
           pos=end+dashes[j+1];
         }
       }
+    }else if(kind==="right-triangle"){
+      check(labels.length===(task.scale===1?6:4),"incomplete triangle");
     }else if(kind==="triangle-measure"||kind==="triangle-center"){
       const expected={height:7,similar:4,extension:5,median:7,in:2,out:5,right:6};
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
@@ -72,7 +74,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke")&&!n.hasAttribute("data-rotating"));
@@ -1842,6 +1844,43 @@ export async function sampleLinked(svg,{kind,task}){
     }
     if(t===1){compare(view,Math.PI/2);compare(turn,Math.PI*2);}
   }
+  function rightRatio(t){
+    const {focus,opposite,adjacent,hypotenuse,scale}=task;
+    const dir=focus==="B"?-1:1;
+    const factor=1+(scale-1)*Math.min(1,Math.max(0,(t-.19)/.61));
+    const side=name=>required(`[data-side="${name}"]`);
+    const start=n=>[val(n,"x1"),val(n,"y1")],end=n=>[val(n,"x2"),val(n,"y2")];
+    const length=n=>Math.hypot(end(n)[0]-start(n)[0],end(n)[1]-start(n)[1]);
+    const a=side("adjacent"),b=side("opposite"),c=side("hypotenuse");
+    compare(length(a)/length(c),adjacent/hypotenuse);
+    compare(length(b)/length(c),opposite/hypotenuse);
+    compare(length(c),240*factor/scale);
+    compare(start(c)[0],dir===1?44:284);
+    compare(end(c)[0],start(c)[0]+dir*length(c));
+    check(start(b)[1]<start(c)[1],"C is on the wrong side");
+    for(const j of [0,1]){
+      compare(start(c)[j],start(a)[j]);
+      compare(end(c)[j],end(b)[j]);
+      compare(end(a)[j],start(b)[j]);
+    }
+    const fromC=n=>n.map((v,i)=>v-end(a)[i]);
+    const u=fromC(start(c)),v=fromC(end(c));
+    compare((u[0]*v[0]+u[1]*v[1])/length(c)**2,0);
+    required("[data-right]");
+    required("[data-angle]");
+    const labels=all("foreignObject [data-tex]").map(n=>n.dataset.tex);
+    check(labels.includes(focus==="theta"?"\\theta":focus),"missing chosen angle");
+    if(factor===1||factor===scale){
+      for(const n of [opposite,adjacent,hypotenuse]){
+        const label=factor===1?String(n):`${n}\\to ${n*scale}`;
+        check(labels.includes(label),"missing length "+label);
+      }
+    }else check(labels.filter(tex=>tex===`\\times ${scale}`).length===3,"missing common scale");
+    if(scale===1){
+      for(const k of ["A","B","C"])check(labels.includes(k),"missing vertex "+k);
+      compare(length(required("[data-traced]")),length(b)*Math.max(0,Math.min(1,(t-.18)/.53)));
+    }else if(factor>1)compare(length(required("[data-original]")),length(b)/factor);
+  }
   function stripAt(f){
     const {width,height,left}=task;
     const arc=task.kind==="ellipse";
@@ -2758,6 +2797,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="compass")compassAt(t);
       else if(kind==="complex-point")complexPointAt(t);
       else if(kind==="washer")washerAt(t);
+      else if(kind==="right-triangle")rightRatio(t);
       else if(kind==="parametric-strip")stripAt(t);
       else if(kind==="primitive")primitiveAt(t);
       else if(kind==="complete")completionAt(t);
