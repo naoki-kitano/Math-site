@@ -219,6 +219,7 @@
 /* Keep Japanese punctuation with the formula. Reserve its full width even
    when a long expression wraps at its own mathematical break points. */
 .formula-phrase {white-space: nowrap}
+.coin-outcome {display: inline-block; white-space: nowrap}
 .formula-phrase.two-marks > .formula {max-width: calc(100% - 2em)}
 .formula-phrase.three-marks > .formula {max-width: calc(100% - 3em)}
 .formula-phrase > .formula {display: inline-block; max-width: calc(100% - 1em); white-space: normal}

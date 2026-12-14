@@ -7,6 +7,15 @@ import {loadDisplay} from '../scripts/test-display-module.mjs';
 const {originalTriangle,rotateClockwise}=await import(contentModule(new URL('../app/lib/unit-circle-motion.ts',import.meta.url)));
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
+test('a sequence of tosses stays together, with breaks allowed between outcomes',async()=>{
+ const {MathText}=await loadDisplay('MathText');
+ const text='裏裏裏表、裏裏表裏、裏表裏裏、表裏裏裏。';
+ const html=renderToStaticMarkup(React.createElement(MathText,{text}));
+ assert.deepEqual([...html.matchAll(/class="coin-outcome">([^<]+)/g)].map(m=>m[1]),
+   ['裏裏裏表、','裏裏表裏、','裏表裏裏、','表裏裏裏。']);
+ assert.equal(html.replace(/<[^>]+>/g,''),text);
+ assert.ok(!renderToStaticMarkup(React.createElement(MathText,{text:'表の回数を数える。'})).includes('coin-outcome'));
+});
 test('inline math gets a breakable space after a Japanese sentence ending',async()=>{
  const {MathText,Formula}=await loadDisplay('MathText');
  const render=text=>renderToStaticMarkup(React.createElement(MathText,{text}));

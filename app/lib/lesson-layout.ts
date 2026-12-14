@@ -91,7 +91,7 @@ export function lessonPath(lesson:Lesson,items:Exercise[],hasOperation:boolean){
   const pairs=lesson.examples.map((example,i)=>guidedForExample(example,i,guidedItems));
   const tasks:LessonTask[]=[];
   if(hasPrep)tasks.push({id:"prepare",label:"必要な基礎",hash:"ready"});
-  if(hasWarmup)tasks.push({id:"warmup",label:"計算・用語のウォームアップ",hash:"warmup"});
+  if(hasWarmup)tasks.push({id:"warmup",label:"ウォームアップ",hash:"warmup"});
   if(!mathBCheckpoint)tasks.push({id:"basics",label:"基本の説明",hash:"basics"});
   const anchor=lesson.operationAt;
   if(anchor&&lesson.examples.filter(e=>e.id===anchor.example).length!==1)

@@ -24,6 +24,15 @@ export function Formula({ tex, display = false, prose = false }: { tex: string; 
     : <span className={(display ? "formula display" : "formula")+(signTable?" compact-sign-table":"")} data-tex={tex} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+// A line break inside 表裏裏表 makes one outcome look like two.
+// Leave an ordinary break opportunity between consecutive outcomes.
+function groupOutcomes(text: string) {
+  if (text.length <= 2 || !/[表裏]{2}/.test(text)) return text;
+  return text.split(/([表裏]{2,6}[、。]?)/).map((part, i) =>
+    i % 2 === 1 ? <span key={i} className="coin-outcome">{part}</span> : part
+  );
+}
+
 export function MathText({ text }: { text: string }) {
   const parts = text.split(/(\$[^$]+\$)/g);
   // Keep punctuation with its formula. Treat short names like x 軸 and
@@ -52,6 +61,6 @@ export function MathText({ text }: { text: string }) {
     const suffix = i+1 < parts.length ? opening(i) : "";
     const body = part.slice(prefix.length, part.length - suffix.length);
     const gap = i+1 < parts.length && part.endsWith("。");
-    return <span key={i}>{gap ? body + " " : body}</span>;
+    return <span key={i}>{groupOutcomes(gap ? body + " " : body)}</span>;
   })}</>;
 }

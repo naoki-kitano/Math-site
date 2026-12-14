@@ -15,7 +15,9 @@ import { matchesNumber, historyFor, makeAttempt, type Outcome } from "../lib/pro
 export type QueueItem={exercise:Exercise;reviewOf?:string;afterHelp?:boolean};
 export function Practice({items,label,resume=false,startAt,active=true,onComplete,onExtra,onStop,onBack,onProgressChange}:{items:QueueItem[];label:string;resume?:boolean;startAt?:string;active?:boolean;onComplete?:()=>void;onExtra?:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
   const {attempts,ready}=useProgress();
-  if(!ready)return <p role="status">練習を読み込んでいます。</p>;
+  // Only a resumed queue needs local history to choose its first question.
+  // The initial warm-up and its controls can render with the lesson itself.
+  if(resume&&!ready)return <p role="status">練習を読み込んでいます。</p>;
   const requested=startAt?items.findIndex(item=>item.exercise.id===startAt):-1;
   const next=requested>=0?requested:resume?items.findIndex(item=>!historyFor(item.reviewOf??item.exercise.id,attempts).length):0;
   return <Session key={startAt} items={items} label={label} start={next<0?0:next} active={active} onComplete={onComplete} onExtra={onExtra} onStop={onStop} onBack={onBack} onProgressChange={onProgressChange}/>;
