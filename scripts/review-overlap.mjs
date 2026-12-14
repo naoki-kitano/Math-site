@@ -58,7 +58,7 @@ export function polynomialRelation(formula){
 export function exponentialRelation(tex){
  if(!tex.includes("^"))return;
  const t=tex.replace(/\s/g,"").replace(/\\(?:left|right)(?=[()])/g,"")
-  .replace(/\\dfrac/g,"\\frac").replace(/\\le(?:qq?)?(?![a-z])/g,"<=").replace(/\\ge(?:qq?)?(?![a-z])/g,">=");
+  .replace(/\\[dt]frac/g,"\\frac").replace(/\\le(?:qq?)?(?![a-z])/g,"<=").replace(/\\ge(?:qq?)?(?![a-z])/g,">=");
  const relation=t.match(/^(.{1,24}?)\^(?:\{([+-]?(?:[1-9]\d{0,3})?x(?:[+-]\d{1,4})?)\}|(x))(<=|>=|<|>|=)(.{1,44})$/);
  if(!relation)return;
  const [,base,expression,variable,op,right]=relation;

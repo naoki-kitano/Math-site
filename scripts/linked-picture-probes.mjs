@@ -69,7 +69,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
@@ -1353,6 +1353,35 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function substitutionAt(t){
+    const {values,base,expression}=task, min=Math.min(0,...values),max=Math.max(0,...values);
+    const position=x=>40+244*(x-min)/(max-min),positive=expression==="power",zero=position(0);
+    const axis=required("[data-allowed]"),s=Math.min(1,t/.3);
+    compare(val(axis,"x1"),positive?zero:zero+s*(15-zero));
+    compare(val(axis,"x2"),zero+s*(310-zero));
+    check(!!all("[data-open]").length===positive,"0 belongs to the range of the log only");
+    if(positive)compare(attr("[data-open]","cx"),zero);
+    for(const [i,x] of values.entries()){
+      const marker=required('[data-value="'+x+'"]'),line=required('[data-link="'+x+'"]');
+      compare(val(marker,"cx"),position(x));
+      compare(val(marker,"cy"),76);
+      compare(val(line,"x1"),position(x));
+      const entry=all("[data-choice]")[i];
+      const valid=!positive||x>0;
+      check(entry.dataset.choice===(valid?"keep":"exclude"),"admissible candidate");
+      if(t<1)continue;
+      compare(val(line,"x2"),81+i*179);
+      compare(val(entry,"opacity"),1);
+      const result=entry.querySelector("[data-tex]")?.dataset.tex;
+      if(!valid){
+        check(!result&&entry.textContent.includes("除く"),"negative exponential candidate returned to x");
+        continue;
+      }
+      const value=positive?String(Math.round(Math.log(x)/Math.log(base))):
+        x<0?"\\frac{1}{"+base**(-x)+"}":String(base**x);
+      check(result==="x="+value,"candidate returned to wrong value");
+    }
+  }
   function powerAt(t){
     const {base,coefficient:m,offset:k,power:n,relation:op}=task;
     const a=base==="1/2" ? .5:base==="1/3"?1/3:base;
@@ -2523,6 +2552,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="corner"||kind==="bisector"||kind==="triangle-choice")schoolGeometry(t);
+      else if(kind==="substitution")substitutionAt(t);
       else if(kind==="power-order")powerAt(t);
       else if(kind==="compass")compassAt(t);
       else if(kind==="complex-point")complexPointAt(t);

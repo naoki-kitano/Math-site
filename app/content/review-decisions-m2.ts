@@ -1,8 +1,10 @@
+import {powerGroups} from "./power-review";
 import {algebraReview} from "./algebra-review";
 // Group together only questions that can check the same decision. See review-decisions.ts.
 import {variationGroups} from "./variation-chapter";
 export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   ...variationGroups,
+  ...powerGroups,
   ...algebraReview.groups,
   // Direct links and old records can pair two originals even when the
   // current queue offers each one its own dedicated practice question.

@@ -774,7 +774,7 @@ test("compare equations after writing the right side as a power, including two k
     [m`\left(\frac12\right)^{2x+1}\ge8`,"x<=-2"],
     [m`2^{-x}\le4`,"x>=-2"],[m`2^{-x}<2^2`,"x>-2"],
     [m`(\frac13)^{-2x-1}>(\frac13)^{-5}`,"x>2"],
-    [m`3^x=\frac{1}{27}`,"x=-3"],["5^x=1","x=0"],
+    [m`3^x=\frac{1}{27}`,"x=-3"],[m`3^{x}=\tfrac{1}{27}`,"x=-3"],["5^x=1","x=0"],
   ]){
     assert.ok(exponentialRelation(question),question);
     assert.equal(exponentialRelation(question),polynomialRelation(reduced),question);

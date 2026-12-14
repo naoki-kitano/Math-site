@@ -1972,7 +1972,7 @@ test("the exponential curve, threshold and projected interval solve the displaye
  const {lessons,questionBank}=await loadContent("lessons");
  const {exponentialRelation,polynomialRelation}=await import("../scripts/review-overlap.mjs");
  const selected=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>q.steps.some(s=>s.drawing?.kind==="power-order"));
- assert.equal(selected.length,19);
+ assert.equal(selected.length,27);
  for(const q of selected){
    const task=q.steps.at(-1).drawing.task;
    const {point,cut,lhs,rhs,label,height,span,side,closed}=powerGraph(task);
@@ -2004,4 +2004,46 @@ test("the exponential curve, threshold and projected interval solve the displaye
      assert.equal(Math.sign(u)===side,holds,q.prompt);
    }
  }
+});
+
+test("substitution candidates sit at the correct scale and only admissible values return to x",async()=>{
+  const {substitutionPlan}=await loadContent("../lib/substitution-roots");
+  const {lessons,questionBank}=await loadContent("lessons");
+  const selected=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>q.steps.some(s=>s.drawing?.kind==="substitution"));
+  assert.equal(selected.length,14);
+  for(const q of selected){
+    const step=q.steps.at(-1),task=step.drawing.task;
+    const {base,values:[a,b],expression}=task;
+    const {zero,entries}=substitutionPlan(task);
+    assert.equal(step.drawing.workingTex,"");
+    const qa=q.prompt.split("$")[1];
+    const linear=expression==="power"?base+"^x":"\\log_"+base+" x";
+    const quadratic=expression==="power"?base*base+"^x":"("+linear+")^2";
+    const k=-a-b, c=a*b;
+    const term=k===0?"":(k>0?"+":"-")+(Math.abs(k)===1?"":Math.abs(k)+(expression==="power"?"\\cdot":""))+linear;
+    assert.equal(qa,quadratic+term+(c>0?"+":"")+(c?String(c):"")+"=0",q.prompt);
+    const unit=(entries[1].pos-entries[0].pos)/(b-a);
+    assert.ok(unit>0);
+    for(const {v,result,pos} of entries){
+      close(v*unit,pos-zero);
+      assert.equal(result===null,expression==="power"&&v<=0);
+      if(result===null)continue;
+      const normalized=s=>s.replaceAll("\\tfrac","\\frac").replace(/\\frac\{1\}\{(\d)\}/g,"\\frac1$1");
+      assert.ok(normalized(step.tex).includes(normalized(result)),q.prompt+" solution "+result);
+      if(q.answer)assert.ok(normalized(q.answer).includes(normalized(result)));
+      const x=result.startsWith("\\frac")?1/Number(result.match(/\{(\d+)\}$/)[1]):Number(result);
+      if(expression==="log")assert.ok(x>0);
+      close(expression==="log"?Math.log(x)/Math.log(base):base**x,v);
+    }
+  }
+  assert.throws(()=>substitutionPlan({base:3,expression:"power",values:[1,8]}));
+});
+
+test("a final drawing carries the full answer without printing it ahead of the animation",async()=>{
+  const {questionBank}=await loadContent("lessons");
+  for(const q of questionBank){
+    const last=q.steps.at(-1);
+    if(!last?.drawing||last.drawing.workingTex!==""||!last.tex)continue;
+    assert.ok(q.answerInSteps||q.steps.some(s=>s.text.trim()===q.answer.trim()),q.id);
+  }
 });

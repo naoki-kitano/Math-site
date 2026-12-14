@@ -9,7 +9,7 @@ const {focusedRepairById,localRepairFor}=await loadContent("local-repair");
 const {warmupRepairs}=await loadContent("warmup-repairs");
 const {sameReviewSkill,knownReviewOf,reviewPromptKey}=await loadContent("foundation-links");
 const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
-const {reviewAlternateFor,reviewBatch,stateFor,reviewRecords,parseBackup,backupJSON,validAttempt,
+const {reviewAlternateFor,reviewCandidatesFor,reviewBatch,stateFor,reviewRecords,parseBackup,backupJSON,validAttempt,
   MAX_ATTEMPTS,MAX_BACKUP_BYTES,DAY}=await loadContent("../lib/progress");
 const {repairKey,questionStatement,repairPages}=await loadContent("../lib/repair-reading");
 const {returnToQuestion}=await loadContent("../lib/return-to-question");
@@ -88,7 +88,7 @@ test("a counterexample to convergence is checked with a counterexample, not a sq
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,542);
+  assert.equal(pairedReviews.size-warmupReviews.size,553);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);
@@ -281,4 +281,29 @@ test("a fixed position and a count are both needed on the second coin exercise",
  const critique=exerciseById["ma-probability-check-ma-events-coin-event-7-v1"];
  assert.equal(sameReviewSkill(warm,critique),false);
  assert.equal(reviewAlternateFor(warm.id).pairedReviewOf,warm.id);
+});
+
+test("an exponential retry keeps the point of reversal and the sign restriction on the candidates",()=>{
+ const groups=new Map();
+ for(const q of exercises){
+   const step=q.steps.find(s=>s.drawing?.kind==="power-order"||s.drawing?.kind==="substitution");
+   if(!step)continue;
+   const classify=({kind,task:t})=>{
+     if(kind==="power-order")return [kind,t.relation==="=",typeof t.base==="string",t.coefficient<0];
+     return [kind,t.expression,t.values.some(v=>v<0)];
+   };
+   const expected=classify(step.drawing);
+   const candidates=reviewCandidatesFor(q.id);
+   assert.ok(candidates.length,q.id);
+   for(const next of candidates){
+     const picture=next.steps.find(s=>s.drawing)?.drawing;
+     assert.ok(picture,next.id);
+     assert.deepEqual(classify(picture),expected,q.id+" → "+next.id);
+     groups.set(q.id,next.id);
+   }
+ }
+ for(const slug of ["exponential-equations-practice-exp-inequality-5-v1","chapter-five-check-exp-increasing-inequality-retry-v1",
+   "exponential-equations-practice-exp-equation-5-v1","chapter-five-check-exp-substitution-basic-v1"]){
+   assert.equal(groups.get(slug),"review-"+slug,slug);
+ }
 });

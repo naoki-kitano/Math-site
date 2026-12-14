@@ -290,7 +290,20 @@
             },
             {
               "title": "正の候補から元に戻す",
-              "text": "$3^x$ は負にならないので $-1$ は除きます。$3^x=3$ より $x=1$ です。"
+              "text": "$3^x$ は必ず正です。$-1$ を除き、$3^x=3$ を解きます。",
+              "tex": "x=1",
+              "drawing": {
+                "kind": "substitution",
+                "task": {
+                  "base": 3,
+                  "expression": "power",
+                  "values": [
+                    -1,
+                    3
+                  ]
+                },
+                "workingTex": ""
+              }
             }
           ]
         }
@@ -307,7 +320,7 @@
         {
           "id": "reverse",
           "title": "底で向きを決める",
-          "text": "底が $1$ 未満なら指数を大きくするほど値が小さくなります。",
+          "text": "底が $0$ と $1$ の間なら、指数が大きいほど値は小さくなります。",
           "tex": "(\\frac{1}{2})^u<(\\frac{1}{2})^v\\iff u>v",
           "check": "$(\\frac{1}{2})^x>1$ を解きなさい。",
           "answer": "$(\\frac12)^0=1$。底が $0$ と $1$ の間なので、値が $1$ より大きいのは $x<0$ のときです。"
@@ -676,21 +689,33 @@
           ]
         },
         {
-          "title": "対数の値を置き換える",
+          "title": "負の候補も使えるか",
           "prompt": "$(\\log_2 x)^2-\\log_2 x-2=0$ を解きなさい。",
           "steps": [
             {
-              "title": "注目する",
-              "text": "真数条件は $x>0$。$t=\\log_2 x$ は負の値も取れます。"
+              "title": "対数の値を置き換える",
+              "text": "真数の条件は $x>0$。$t=\\log_2 x$ と置きます。"
             },
             {
-              "title": "式を書いて進める",
+              "title": "二次方程式を解く",
               "text": "$t^2-t-2=(t-2)(t+1)=0$ より $t=2,-1$。"
             },
             {
-              "title": "",
-              "text": "負なのは対数の値です。元の真数 $x$ は、どちらも正になります。",
-              "tex": "\\begin{aligned}t=2&\\Rightarrow x=2^2=4\\\\t=-1&\\Rightarrow x=2^{-1}=\\tfrac12\\end{aligned}"
+              "title": "負の候補も元に戻す",
+              "text": "正でなければならないのは真数です。$t=-1$ でも $x=2^t$ は正です。",
+              "tex": "\\begin{aligned}t=2&\\Rightarrow x=2^2=4\\\\t=-1&\\Rightarrow x=2^{-1}=\\tfrac12\\end{aligned}",
+              "drawing": {
+                "kind": "substitution",
+                "task": {
+                  "base": 2,
+                  "expression": "log",
+                  "values": [
+                    -1,
+                    2
+                  ]
+                },
+                "workingTex": ""
+              }
             }
           ]
         }
@@ -1013,7 +1038,7 @@
         {
           "id": "exponential-equations-reverse",
           "title": "底で向きを決める",
-          "text": "底が $1$ 未満なら指数を大きくするほど値が小さくなります。",
+          "text": "底が $0$ と $1$ の間なら、指数が大きいほど値は小さくなります。",
           "tex": "(\\frac{1}{2})^u<(\\frac{1}{2})^v\\iff u>v",
           "check": "$(\\frac{1}{2})^x>1$ を解きなさい。",
           "answer": "$(\\frac12)^0=1$。底が $0$ と $1$ の間なので、値が $1$ より大きいのは $x<0$ のときです。"
@@ -2282,16 +2307,29 @@
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
+          "title": "同じ累乗にそろえる",
           "text": "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。"
         },
         {
-          "title": "途中式を書く",
+          "title": "二次方程式を解く",
           "text": "$t^2-5t+4=(t-1)(t-4)=0$。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "$t=1,4$ は正。$2^x=1,4$ より全解は $x=0,2$。"
+          "title": "正の候補から元に戻す",
+          "text": "どちらも正です。$1=2^0$ と $4=2^2$ から指数を読みます。",
+          "tex": "x=0,2",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 2,
+              "expression": "power",
+              "values": [
+                1,
+                4
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
       "repair": "substitution",
@@ -2345,16 +2383,29 @@
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
+          "title": "同じ累乗にそろえる",
           "text": "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。"
         },
         {
-          "title": "途中式を書く",
+          "title": "二次方程式を解く",
           "text": "$t^2+t-2=(t+2)(t-1)=0$ より $t=-2,1$。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "$t=-2$ は除外し、$2^x=1$ から $x=0$。"
+          "title": "正の候補から元に戻す",
+          "text": "$2^x>0$ なので $-2$ を除き、$2^x=1=2^0$ を解きます。",
+          "tex": "x=0",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 2,
+              "expression": "power",
+              "values": [
+                -2,
+                1
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
       "repair": "substitution",
@@ -2417,7 +2468,20 @@
         },
         {
           "title": "正の候補から元に戻す",
-          "text": "どちらも正です。$3^x=3$ または $3^x=9=3^2$ より $x=1,2$ です。"
+          "text": "どちらも正です。$3=3^1$ と $9=3^2$ から指数を読みます。",
+          "tex": "x=1,2",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 3,
+              "expression": "power",
+              "values": [
+                3,
+                9
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
       "repair": "substitution",
@@ -3993,24 +4057,38 @@
       "prompt": "$(\\log_3 x)^2-1=0$ を解きなさい。",
       "answer": "$x=3,\\frac{1}{3}$。",
       "hints": [
-        "$x>0$、$t=\\log_3 x$ は実数全体を取れます。",
-        "$t$ の二次方程式を解いたら、両方の候補を指数の式に戻します。"
+        "$t=\\log_3 x$ と置き、二次方程式を解きます。",
+        "正でなければならないのは $x$ と $t$ のどちらですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$x>0$、$t=\\log_3 x$ は実数全体を取れます。"
+          "title": "対数の値を置き換える",
+          "text": "真数の条件は $x>0$。$t=\\log_3 x$ と置きます。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$t^2-1=0$ より $t=1,-1$。"
+          "title": "二次方程式を解く",
+          "text": "$t^2=1$ より $t=1,-1$ です。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "$x=3^1,3^{-1}$ はともに正で、全解です。"
+          "title": "負の候補も元に戻す",
+          "text": "$t$ は負でも、$x=3^t$ は正です。両方を使えます。",
+          "tex": "\\begin{aligned}t=-1&\\Rightarrow x=3^{-1}=\\tfrac{1}{3}\\\\t=1&\\Rightarrow x=3^1=3\\end{aligned}",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 3,
+              "expression": "log",
+              "values": [
+                -1,
+                1
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
-      "repair": "log-substitution"
+      "repair": "log-substitution",
+      "answerInSteps": true
     },
     {
       "id": "logarithmic-equations-practice-log-inequality-5-v1",
@@ -4139,24 +4217,38 @@
       "prompt": "$(\\log_2 x)^2-4=0$ を解きなさい。",
       "answer": "$x=4,\\frac{1}{4}$。",
       "hints": [
-        "$x>0$、$t=\\log_2 x$ は負にもなります。",
-        "$t$ を二乗して $4$ になる候補をすべて調べます。"
+        "$t=\\log_2 x$ と置き、二次方程式を解きます。",
+        "正でなければならないのは $x$ と $t$ のどちらですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$x>0$、$t=\\log_2 x$ は負にもなります。"
+          "title": "対数の値を置き換える",
+          "text": "真数の条件は $x>0$。$t=\\log_2 x$ と置きます。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$t^2-4=0$ より $t=\\pm2$。"
+          "title": "二次方程式を解く",
+          "text": "$t^2=4$ より $t=2,-2$ です。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "$x=2^2,2^{-2}$ はともに正なので両方が解です。"
+          "title": "負の候補も元に戻す",
+          "text": "$t$ は負でも、$x=2^t$ は正です。両方を使えます。",
+          "tex": "\\begin{aligned}t=-2&\\Rightarrow x=2^{-2}=\\tfrac{1}{4}\\\\t=2&\\Rightarrow x=2^2=4\\end{aligned}",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 2,
+              "expression": "log",
+              "values": [
+                -2,
+                2
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
-      "repair": "log-substitution"
+      "repair": "log-substitution",
+      "answerInSteps": true
     },
     {
       "id": "common-logarithm-ready-common-log-evaluation-1-v1",
@@ -4876,7 +4968,20 @@
         },
         {
           "title": "正の候補から元に戻す",
-          "text": "どちらも正です。$2^x=2$ または $2^x=8=2^3$ より $x=1,3$ です。"
+          "text": "どちらも正です。$2=2^1$ と $8=2^3$ から指数を読みます。",
+          "tex": "x=1,3",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 2,
+              "expression": "power",
+              "values": [
+                2,
+                8
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
       "repair": "exponential-equations-substitution",
@@ -4934,7 +5039,7 @@
         },
         {
           "title": "指数の不等式を解く",
-          "text": "両辺から $1$ を引いて $2x\\le-4$。正の数 $2$ で割って $x\\le-2$ です。",
+          "text": "両辺から $1$ を引いて $2x\\le-4$。正の数 $2$ で割ると $x\\le-2$。",
           "drawing": {
             "kind": "power-order",
             "task": {
@@ -5215,27 +5320,41 @@
       "stage": "practice",
       "family": "log-substitution",
       "kind": "paper",
-      "prompt": "$(\\log_3 x)^2-1=0$ を解きなさい。",
-      "answer": "$x=3,\\frac{1}{3}$。",
+      "prompt": "$(\\log_3 x)^2-4=0$ を解きなさい。",
+      "answer": "$x=9,\\frac{1}{9}$。",
       "hints": [
-        "$x>0$、$t=\\log_3 x$ は実数全体を取れます。",
-        "$t$ の二次方程式を解いたら、両方の候補を指数の式に戻します。"
+        "$t=\\log_3 x$ と置き、二次方程式を解きます。",
+        "正でなければならないのは $x$ と $t$ のどちらですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$x>0$、$t=\\log_3 x$ は実数全体を取れます。"
+          "title": "対数の値を置き換える",
+          "text": "真数の条件は $x>0$。$t=\\log_3 x$ と置きます。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$t^2-1=0$ より $t=1,-1$。"
+          "title": "二次方程式を解く",
+          "text": "$t^2=4$ より $t=2,-2$ です。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "$x=3^1,3^{-1}$ はともに正で、全解です。"
+          "title": "負の候補も元に戻す",
+          "text": "$t$ は負でも、$x=3^t$ は正です。両方を使えます。",
+          "tex": "\\begin{aligned}t=-2&\\Rightarrow x=3^{-2}=\\tfrac{1}{9}\\\\t=2&\\Rightarrow x=3^2=9\\end{aligned}",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 3,
+              "expression": "log",
+              "values": [
+                -2,
+                2
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
-      "repair": "logarithmic-equations-log-substitution"
+      "repair": "logarithmic-equations-log-substitution",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-increasing-inequality-basic-v1",
@@ -5643,7 +5762,20 @@
         },
         {
           "title": "正の候補から元に戻す",
-          "text": "$3^x>0$ なので $-2$ は除きます。$3^x=3$ より $x=1$ です。"
+          "text": "$3^x>0$ なので $-2$ を除き、$3^x=3$ を解きます。",
+          "tex": "x=1",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 3,
+              "expression": "power",
+              "values": [
+                -2,
+                3
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
       "repair": "exponential-equations-substitution",
@@ -5997,31 +6129,45 @@
     },
     {
       "kind": "paper",
-      "prompt": "$(\\log_2 x)^2-4=0$ を解きなさい。",
-      "answer": "$x=4,\\frac{1}{4}$。",
+      "prompt": "$(\\log_2 x)^2+\\log_2 x-2=0$ を解きなさい。",
+      "answer": "$x=2,\\frac{1}{4}$。",
       "hints": [
-        "$x>0$、$t=\\log_2 x$ は負にもなります。",
-        "$t$ を二乗して $4$ になる候補をすべて調べます。"
+        "$t=\\log_2 x$ と置き、二次方程式を解きます。",
+        "正でなければならないのは $x$ と $t$ のどちらですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$x>0$、$t=\\log_2 x$ は負にもなります。"
+          "title": "対数の値を置き換える",
+          "text": "真数の条件は $x>0$。$t=\\log_2 x$ と置きます。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$t^2-4=0$ より $t=\\pm2$。"
+          "title": "二次方程式を解く",
+          "text": "$t^2+t-2=(t+2)(t-1)=0$ より $t=1,-2$ です。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "$x=2^2,2^{-2}$ はともに正なので両方が解です。"
+          "title": "負の候補も元に戻す",
+          "text": "$t$ は負でも、$x=2^t$ は正です。両方を使えます。",
+          "tex": "\\begin{aligned}t=-2&\\Rightarrow x=2^{-2}=\\tfrac{1}{4}\\\\t=1&\\Rightarrow x=2^1=2\\end{aligned}",
+          "drawing": {
+            "kind": "substitution",
+            "task": {
+              "base": 2,
+              "expression": "log",
+              "values": [
+                -2,
+                1
+              ]
+            },
+            "workingTex": ""
+          }
         }
       ],
       "id": "chapter-five-check-log-substitution-retry-v1",
       "lesson": "chapter-five-check",
       "family": "log-substitution",
       "stage": "review",
-      "repair": "logarithmic-equations-log-substitution"
+      "repair": "logarithmic-equations-log-substitution",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-increasing-inequality-retry-v1",
