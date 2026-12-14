@@ -111,3 +111,29 @@ test('continuity separates a cancelled factor, a missing value and the one-sided
   assert.ok(byId.get(slug+'-7-v1').prompt.includes("弧度法"));
   assert.ok(byId.get(slug+'-10-v1').steps[0].text.includes("右から"));
 });
+test('the approach direction, cancelled factors and value at the point survive the last reveal',()=>{
+  const visible=(slug,n)=>{
+    const item=byId.get('m3-'+slug+'-'+n+'-v1');
+    assert.ok(item.answerInSteps);
+    const last=item.steps.at(-1);
+    assert.notEqual(last.text,item.answer,item.id);
+    return item.steps.map(s=>s.text).join(' ');
+  };
+  const side=n=>visible('one-sided-limits',n);
+  assert.match(side(3),/x-1<0.*-\(x-1\).*=-1/);
+  assert.match(side(7),/x\+2>0.*\\frac\{x\+2\}\{x\+2\}=1/);
+  for(const n of [9,11]){
+    assert.match(side(n),/左[^。]*-1/);
+    assert.match(side(n),/右[^。]*1/);
+    assert.match(side(n),/両側の極限はありません/);
+  }
+  assert.match(visible('factorization-limits',4),/x\\ne2.*左.*-\\infty.*右.*\+\\infty.*極限はありません/);
+  assert.match(visible('factorization-limits',12),/3-x=-\(x-3\).*x\\ne3.*-\(x-3\)\\to0/);
+  assert.match(visible('limit-and-value',4),/f\(2\)=0.*x\\ne2.*f\(x\)=4/);
+  assert.match(visible('function-limits-check',5),/f\(4\).*未定義.*x\\ne4.*f\(x\)=8/);
+  assert.match(visible('function-limits-check',16),/f\(2\)=0.*x\\ne2.*=5/);
+  for(const n of [3,4,7,9,11,12]){
+    const q=byId.get('m3-exponential-log-limits-'+n+'-v1');
+    for(const s of q.steps)for(const [,tex] of s.text.matchAll(/\$([^$]+)\$/g))strict(tex);
+  }
+});
