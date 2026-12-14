@@ -69,7 +69,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
@@ -1353,6 +1353,41 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function intervalAt(t){
+    const third="end" in task.right,positive=typeof task.base==="number";
+    const left=151,right=300,smaller=task.relation.startsWith("<")===positive;
+    const mark=third?225.5:smaller?300:239;
+    const lo=smaller?left:mark,hi=smaller?mark:third?right:333;
+    const expected={domain:[left,third?right:333],comparison:[mark,smaller?119:333],solution:[lo,hi]};
+    for(const [id,[a,b]] of Object.entries(expected)){
+      const row=required('[data-row="'+id+'"]'),line=row.querySelector("line");
+      const draw=id==="solution"?Math.min(1,Math.max(0,(t-.56)/.38)):1;
+      compare(val(line,"x1"),a);
+      compare(val(line,"x2"),a+(b-a)*draw);
+      if(t<1)continue;
+      for(const x of [a,b]){
+        if(x===119||x===333){
+          check(row.querySelector('[data-arrow="'+(x===119?-1:1)+'"]'),"missing arrow "+id);
+        }else{
+          const dot=[...row.querySelectorAll("circle")].find(e=>val(e,"cx")===x);
+          check(dot&&((dot.getAttribute("fill")!=="white")===(x===mark&&task.relation.endsWith("="))),"endpoint of "+id);
+        }
+      }
+    }
+    const fall=Math.min(1,Math.max(0,(t-.06)/.60));
+    const guides=all("[data-descend]");
+    check(guides.length===(smaller||third?2:1),"irrelevant domain constraint transferred");
+    for(const line of guides){
+      const x=val(line,"x1"),y=x===mark?94:32;
+      check(x===lo||x===hi,"wrong boundary selected");
+      compare(val(line,"x2"),x);
+      compare(val(line,"y1"),y);
+      compare(val(line,"y2"),y+(156-y)*fall);
+    }
+    compare(attr("[data-overlap]","x"),lo);
+    compare(attr("[data-overlap]","width"),hi-lo);
+    compare(attr("[data-overlap]","height"),124*fall);
+  }
   function substitutionAt(t){
     const {values,base,expression}=task, min=Math.min(0,...values),max=Math.max(0,...values);
     const position=x=>40+244*(x-min)/(max-min),positive=expression==="power",zero=position(0);
@@ -2552,6 +2587,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="corner"||kind==="bisector"||kind==="triangle-choice")schoolGeometry(t);
+      else if(kind==="log-interval")intervalAt(t);
       else if(kind==="substitution")substitutionAt(t);
       else if(kind==="power-order")powerAt(t);
       else if(kind==="compass")compassAt(t);

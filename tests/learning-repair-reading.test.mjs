@@ -58,7 +58,7 @@ test("separate the review question and its answer, without splitting mathematics
     pagesAreReadable(c,id);count++;
   }
   assert.equal(count,lessons.reduce((n,l)=>n+l.supplements.length,0),"all supplement IDs are unique per lesson");
-  assert.equal(count,2498);
+  assert.equal(count,2500);
   for(const [slug,id] of [["ma-divisors-primes","multiple-factor"],["jr-order-powers","natural-power"],["jr-area-volume","disk-area"]]){
     assert.ok(cards.get(slug).has(id),slug+"/"+id);
   }
@@ -477,7 +477,9 @@ test("return to a new common-log computation, with verified integer bounds",()=>
   assert.doesNotMatch(guided.hints.join(""),/\\d?frac/);
   const decreased=exerciseById["logarithmic-equations-guided-log-inequality-2-v1"];
   assert.doesNotMatch(decreased.hints.join(""),/x\\ge/);
-  assert.ok(decreased.steps.at(-1).text.includes("x\\ge\\frac14"));
+  assert.equal(decreased.steps.at(-1).tex,"x\\ge\\frac14");
+  assert.ok(decreased.steps.at(-1).text.includes("等号"));
+  assert.ok(decreased.steps.at(-2).text.includes("x\\ge\\frac14"));
 });
 
 test("reserve equivalent inequalities and color-swapped paths, not every equal numerical answer",()=>{

@@ -14,11 +14,6 @@ export const exponentialFigures:Record<string,Record<number,Diagram>>={
    curves:[{label:"$y=\\log_2 x$、$x>0$",value:x=>Math.log2(x),from:.02}],segments:[{from:[0,-3],to:[0,3],dashed:true,label:"漸近線 $x=0$"}],points:[{x:.5,y:-1,label:"$(\\frac{1}{2},-1)$"},{x:1,y:0,label:"$(1,0)$"},{x:2,y:1,label:"$(2,1)$"}]},
   1:{title:"真数がゼロになる境界も移る",description:"底が $1$ 未満なので右下がりです。定義域は $x>2$ で、左側にはグラフがありません。",xRange:[0,6],yRange:[-3,3],
    curves:[{label:"$y=\\log_{\\frac{1}{2}} (x-2)$",value:x=>-Math.log2(x-2),from:2.02}],segments:[{from:[2,-3],to:[2,3],dashed:true,label:"漸近線 $x=2$"}],points:[{x:2.5,y:1,label:"$(\\frac{5}{2},1)$"},{x:3,y:0,label:"$(3,0)$"},{x:4,y:-1,label:"$(4,-1)$"}]}
- },
- "logarithmic-equations":{
-  1:{title:"真数条件の内側で高さを比べる",description:"$x>1$ の範囲だけを調べます。曲線が高さ $-1$ 以上になるのは、交点までの左側です。",xRange:[0,5],yRange:[-3,3],
-   curves:[{label:"$y=\\log_{\\frac{1}{2}} (x-1)$",value:x=>-Math.log2(x-1),from:1.02,color:blue},{label:"解に対応する部分：$1<x\\le3$",value:x=>-Math.log2(x-1),from:1.02,to:3},{label:"$y=-1$",value:()=>-1,dashed:true,color:blue}],
-   segments:[{from:[1,-3],to:[1,3],dashed:true,label:"$x=1$ は定義されない"}],points:[{x:3,y:-1,label:"$x=3$ は等号が成り立つので含む"}]}
  }
 };
 export default function ExponentialDiagrams({slug,index}:{slug:string;index:number}){

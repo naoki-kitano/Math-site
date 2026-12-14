@@ -1,22 +1,11 @@
 "use client";
 import {useId} from 'react';
 import {Formula,MathText} from './MathText';
+import {LogIntervals} from "./LogIntervalPicture";
 import FormulaTransfer from './FormulaTransfer';
 const m=String.raw;
 const teal='#176c82',ochre='#936114';
 
-export function LogInterval({stage=2}:{stage?:number}){
- const rows=[{label:m`1<x<5`,left:1,right:5,lo:false,ro:false,color:teal},...(stage>=1?[{label:m`x\le3`,left:0,right:3,lo:true,ro:true,color:ochre}]:[]),...(stage>=2?[{label:m`1<x\le3`,left:1,right:3,lo:false,ro:true,color:teal}]:[])];
- return <div className="m2-explog-interval" role="group" aria-label="真数条件と不等式を同じ目盛で重ねた数直線">
-  {rows.map((row,i)=><div className="m2-explog-interval-row" key={row.label}><Formula tex={row.label}/><svg viewBox="0 0 280 70" role="img" aria-label={`${row.label}${i===2?' は二つの範囲の共通部分':''}`}>
-   <line x1="12" y1="25" x2="268" y2="25" stroke="#a7b5bf" strokeWidth="1.5"/>
-   {[1,3,5].map(n=><g key={n}><line x1={20+n*40} y1="20" x2={20+n*40} y2="30" stroke="#607382"/><foreignObject x={6+n*40} y="39" width="28" height="28"><div className="m2-explog-tick"><Formula tex={String(n)}/></div></foreignObject></g>)}
-   <line x1={row.left===0?12:20+row.left*40} y1="25" x2={20+row.right*40} y2="25" stroke={row.color} strokeWidth="5"/>
-   {row.left===0?<path d="M21 18 L12 25 L21 32" fill="none" stroke={row.color} strokeWidth="2"/>:<circle cx={20+row.left*40} cy="25" r="5" fill={row.lo?row.color:'#fff'} stroke={row.color} strokeWidth="2"/>}
-   <circle cx={20+row.right*40} cy="25" r="5" fill={row.ro?row.color:'#fff'} stroke={row.color} strokeWidth="2"/>
-  </svg></div>)}
- </div>;
-}
 const plotX=(value:number)=>42+42*value;
 const plotY=(value:number)=>90-36*value;
 const logCurve=Array.from({length:151},(_,i)=>{
@@ -77,7 +66,7 @@ export default function Math2ExplogDiagram({kind,stage,reduce}:{kind:string;stag
   case 'm2-explog-product':content=<><Formula tex={m`\underbrace{a\cdot a}_{a^2}\;\underbrace{a\cdot a\cdot a}_{a^3}`} display/><Formula tex={m`a^2a^3=a^{2+3}=a^5`} display/></>;break;
   case 'm2-explog-power':content=<><Formula tex={m`\underbrace{(a\cdot a)(a\cdot a)(a\cdot a)}_{a^2\text{ を三つ}}`} display/><Formula tex={m`(a^2)^3=a^{2+2+2}=a^6`} display/></>;break;
   case 'm2-explog-substitution':content=<><Formula tex={m`\begin{aligned}(\underbrace{2^x}_{t})^2-3(\underbrace{2^x}_{t})+2&=0\\t^2-3t+2&=0\end{aligned}`} display/><Formula tex="t>0"/></>;break;
-  case 'm2-explog-interval':content=<LogInterval stage={stage}/>;break;
+  case 'm2-explog-interval':content=<LogIntervals key={stage} stage={stage} reduced={reduce} task={{base:2,left:1,relation:"<=",right:{end:5}}}/>;break;
   case 'm2-explog-shift':content=<Shift stage={stage} reduce={reduce}/>;break;
   case 'm2-explog-digits':content=<Digits decimal={stage===1}/>;break;
   default:return null;

@@ -21,6 +21,7 @@ import {circleReview} from "./circle-exercises";
 import {lineGapReview} from "./line-gap-exercises";
 import {directionReview} from "./direction-exercises";
 import {lineReview} from "./line-exercises";
+import {logIntervalAlternates} from "./log-interval-review";
 import {powerAlternates} from "./power-review";
 import {sectionReview} from "./segment-exercises";
 import {reduceFraction} from "./rational-reduction";
@@ -30,6 +31,7 @@ const m = String.raw;
 
 export const practiceAlternatesM2 = {
   ...powerAlternates,
+  ...logIntervalAlternates,
   "figure-intersections-practice-line-intersection-2-v1":intersectionReview({method:"add",first:[-3,6],second:[2,1]}),
   "figure-intersections-practice-line-intersection-3-v1":intersectionReview({method:"height",first:[-1,2],second:[-1,-2]}),
   "figure-intersections-practice-circle-line-intersection-3-v1":intersectionReview({method:"oblique",line:[-1,2],square:10}),

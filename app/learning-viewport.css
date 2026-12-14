@@ -230,7 +230,7 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .task-pane .formula-correspondence .m2-coordinate-figure figcaption p{margin:0;line-height:1.5}
  .task-pane .formula-correspondence .m2-coordinate-figure figcaption .figure-key{width:16px;margin-right:5px}
  .task-pane .formula-correspondence .m2-explog-structure{margin-block:4px;padding-block:2px}
- .task-pane .formula-correspondence .m2-explog-interval-row{margin-block:3px}
+ .task-pane .formula-correspondence .m2-explog-structure:has(.log-intervals){padding-inline:0}
  .task-pane .formula-correspondence .math2-calculus-diagram>svg.geometry-structure{max-height:182px;margin:2px auto}
  .task-pane .formula-correspondence .structure-diagram :is(.formula.display,.katex-display){margin-block:3px;padding-block:0}
  .task-pane .formula-correspondence .structure-diagram :is(td,th){padding-block:4px}
@@ -457,8 +457,10 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .moving-label{text-align:center;font-size:16px;line-height:28px;white-space:nowrap}
 :is(.coordinate-walk,.straight-angle,.plane-distance,.chapter-geometry,.deviation-products) .moving-label{height:100%;display:grid;place-items:center;font-size:17px}
 :is(.coordinate-walk,.straight-angle,.plane-distance,.chapter-geometry,.deviation-products) .moving-label .formula{color:inherit}
-:is(.root-choice,.power-order,.compass-figure,.complex-point,.washer-slice,.primitive-choice,.complete-square,.triangle-choice) .moving-label{height:100%;display:grid;place-items:center;font-size:18px}
-:is(.root-choice,.power-order,.compass-figure,.complex-point,.washer-slice,.primitive-choice,.complete-square,.triangle-choice,.box-section) .formula{color:inherit}
+:is(.log-intervals,.root-choice,.power-order,.compass-figure,.complex-point,.washer-slice,.primitive-choice,.complete-square,.triangle-choice) .moving-label{height:100%;display:grid;place-items:center;font-size:18px}
+:is(.log-intervals,.root-choice,.power-order,.compass-figure,.complex-point,.washer-slice,.primitive-choice,.complete-square,.triangle-choice,.box-section) .formula{color:inherit}
+.log-intervals foreignObject{overflow:visible}
+.log-intervals .moving-label{font-size:17px}
 :is(.root-choice,.power-order) .moving-label{font-size:20px}
 .moving-figure figcaption{display:flex;justify-content:center;align-items:baseline;column-gap:.7rem;flex-wrap:wrap}
 .moving-figure .formula-reduced{margin:5px 0 0}

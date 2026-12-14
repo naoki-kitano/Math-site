@@ -2047,3 +2047,47 @@ test("a final drawing carries the full answer without printing it ahead of the a
     assert.ok(q.answerInSteps||q.steps.some(s=>s.text.trim()===q.answer.trim()),q.id);
   }
 });
+
+test("logarithmic intervals keep all original arguments positive and project the correct endpoint",async()=>{
+ const {logIntervals}=await loadContent("../lib/log-interval");
+ const {questionBank,lessons}=await loadContent("lessons");
+ const {reviewCandidatesFor}=await loadContent("../lib/progress");
+ const compare=(a,b,op)=>{
+   if(Math.abs(a-b)<1e-9)return op.endsWith("=");
+   return op.startsWith("<")?a<b:a>b;
+ };
+ const canonical=s=>s.replace(/\s/g,"").replace(/\\[dt]frac/g,"\\frac")
+    .replace(/\\frac\{1\}\{(\d)\}/g,"\\frac1$1").replace(/\\le/g,"<=").replace(/\\ge/g,">=");
+ const selected=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>q.steps.some(s=>s.drawing?.kind==="log-interval"));
+ assert.equal(selected.length,18);
+ for(const q of selected){
+   const step=q.steps.at(-1),task=step.drawing.task;
+   const {left,base,relation,right}=task;
+   const b=base==="1/2"?1/2:base==="1/3"?1/3:base;
+   const log=typeof base==="string"?"\\log_{\\frac1"+base.at(-1)+"}":"\\log_"+base;
+   const lhs=left===0?"x":"(x"+(left<0?"+":"")+(-left)+")";
+   const rhs="end" in right?log+"("+right.end+"-x)":String(right.power);
+   assert.equal(canonical(q.prompt.split("$")[1]),log+lhs+relation+rhs,q.prompt);
+   const g=logIntervals(task);
+   assert.equal(canonical(step.tex),canonical(g.solution),q.prompt);
+   assert.equal(step.drawing.workingTex,"");
+   if(q.answer)assert.ok(canonical(q.answer).includes(canonical(g.solution)),q.id);
+   for(const i of [-.5,0,.5,1,1.5,2,2.5]){
+     const x=left+i*(g.cut-left),inDomain=x>left&&(g.end===null||x<g.end);
+     const a=Math.log(x-left)/Math.log(b);
+     const v="power" in right?right.power:Math.log(right.end-x)/Math.log(b);
+     const actual=inDomain&&compare(a,v,relation);
+     const projected=g.below?x>left&&(g.closed?x<=g.cut:x<g.cut):
+       (g.closed?x>=g.cut:x>g.cut)&&(g.end===null||x<g.end);
+     assert.equal(projected,actual,q.prompt+" at "+x);
+   }
+   if(g.end!==null)close(g.mark,(g.lower+g.upper)/2);
+   assert.ok(g.mark>g.lower);
+   if(!q.id||q.pairedReviewOf||!q.family)continue;
+   for(const next of reviewCandidatesFor(q.id)){
+     const alt=next.steps.at(-1).drawing.task;
+     assert.equal("end" in alt.right,"end" in right,q.id);
+     assert.equal(logIntervals(alt).below,g.below,q.id);
+   }
+ }
+});

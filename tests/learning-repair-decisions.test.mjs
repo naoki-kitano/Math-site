@@ -88,7 +88,7 @@ test("a counterexample to convergence is checked with a counterexample, not a sq
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,553);
+  assert.equal(pairedReviews.size-warmupReviews.size,559);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);

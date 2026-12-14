@@ -114,7 +114,6 @@ const figures:Record<string,(number|null)[]>={
   "chapter-seven-check":[2],
   "exponential-graph":[2,2],
   "logarithmic-graph":[2,3],
-  "logarithmic-equations":[null,3],
 };
 
 export function illustratedStep(slug:string,index:number) {
