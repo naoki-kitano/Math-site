@@ -411,3 +411,104 @@ test('the missing factor and the derivative of the angle are explicit even witho
   assert.match(unit('trig-substitution').examples[1].steps.at(-1).text,/\\cos\\theta\\frac\{d\\theta\}\{dx\}=1/);
   assert.match(question('trig-substitution-practice-2').steps.at(-1).text,/2\\cos\\theta\\frac\{d\\theta\}\{dx\}=1/);
 });
+test('a substitution defines its variable and both endpoints before integration',()=>{
+  for(const [key,definition,ends] of [
+    ['guided-1',/t=x\^2\+1.*dt=2x/,/x=0.*t=1.*x=1.*t=2/],
+    ['practice-3',/t=2x.*dt=2/,/x=0.*t=0.*x=1.*t=2/],
+    ['practice-5',/t=\\sin x.*dt=\\cos x/,/x=0.*t=0.*x=\\frac\\pi2.*t=1/],
+  ]){
+    const item=question('definite-substitution-'+key);
+    const work=item.steps.map(s=>s.text).join(' ');
+    assert.match(work,definition);
+    assert.match(work,ends);
+    assert.ok(work.indexOf('\\int')>work.search(ends));
+    for(const [,tex]of work.matchAll(/\$([^$]+)\$/g)) checkTex(tex);
+  }
+  for(const key of ['guided-2','practice-6','review-2']){
+    const item=question('definite-substitution-'+key);
+    assert.match(item.steps[0].text,/dt=-dx.*x=0.*t=\d.*-[\\]int.*=\\int/);
+  }
+});
+
+test('counterexamples define the functions before evaluating their integrals',()=>{
+  const practice=question('integral-bounds-practice-4');
+  const retry=question('integral-bounds-review-4');
+  for(const q of [practice,retry]){
+    assert.match(q.steps[0].text,/f\(x\)=.*g\(x\)=.*f\(0\)=/);
+    assert.match(q.steps[1].text,/\\int.*f\(x\).*\\int.*g\(x\).*いえません/);
+  }
+  assert.match(retry.steps[0].text,/=-1<0=g\(0\)/);
+  assert.match(retry.steps[1].text,/-2>-4/);
+  assert.match(question('integral-bounds-practice-6').prompt,/両辺を \$0\$ から \$1\$ まで積分/);
+});
+
+test('a moving lower bound removes an area while both limits increase',()=>{
+  const lesson=unit('moving-endpoints');
+  const draw=operations[lesson.slug];
+  assert.ok(lesson.introduction.some(t=>t.includes(String.raw`\int_{h(x)}^{g(x)}f(t)\,dt`)));
+  assert.match(draw.frames[0],/\\int_x\^\{x\^2\}t\\,dt/);
+  assert.match(draw.frames[1],/両端とも右へ/);
+  assert.match(draw.frames[2],/変化を .*\\Delta x.*で割り.*\\Delta x.*に近づける.*2x\^3-x/);
+  for(const t of [0,.25,.5,1,1.25,1.5,1.75,2]){
+    const html=renderToStaticMarkup(draw.draw(t));
+    const sides=[...html.matchAll(/<line data-band="[^"]+" x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)]
+      .map(m=>m.slice(1).map(Number));
+    assert.equal(sides.length,2);
+    const [lower,upper]=sides.map(([x,y,X,Y])=>{
+      assert.equal(x,X);
+      assert.ok(Math.abs((x-31)/68-(y-Y)/30)<1e-9);
+      return (x-31)/68;
+    });
+    assert.ok(Math.abs(lower**2-upper)<1e-9);
+    if(t>0) {
+      assert.ok(lower>1.5 && upper>2.25);
+      assert.ok(html.includes('data-tex="\\Delta x"')&&html.includes('data-tex="\\Delta(x^2)"'));
+    }
+  }
+});
+test('reconstruct the integration intervals before summing pieces, even in a standalone retry',()=>{
+  const {steps}=question('area-splitting-review-2');
+  assert.equal(steps.length,2);
+  assert.match(steps[0].text,/x\(1-x\).*x=0,1.*直線が上.*放物線が上/);
+  assert.match(steps[1].text,/\\int_0\^1\(x-x\^2\).*\\int_\{-1\}\^0\(x\^2-x\).*\\int_1\^2\(x\^2-x\).*\\dfrac\{11\}\{6\}/);
+  const from=slug=>question(slug).steps.map(s=>s.text).join(" ");
+  assert.match(from("signed-area-practice-4"),/\\pi.*-\\cos x.*定積分.*=0.*面積.*=4/);
+  assert.match(from("horizontal-area-review-2"),/pm2.*横幅.*4-y\^2.*\\,dy.*\{32\}3/);
+  assert.match(from("between-curves-practice-4"),/x=0,1.*高さ.*\\sqrt.*\\int_0\^1.*=\\dfrac16/);
+});
+
+test('measure both radii from the specified axis before integrating a washer',()=>{
+  for(const [key,axis,volume] of [
+    ['washer-volume-practice-6',2,5],['washer-volume-review-4',3,8],
+  ]){
+    const {steps}=question(key);
+    const first=steps[0].text;
+    assert.ok(first.includes('y='+axis)&&first.includes(axis+'-0='+axis)&&first.includes(axis+'-x'));
+    assert.match(first,/下端.*外半径.*上端.*内半径.*断面積/);
+    assert.ok(steps.at(-1).text.includes('\\dfrac{'+volume+'\\pi}3'));
+  }
+  const vertical=question('rotation-direction-practice-4').steps[0].text;
+  assert.match(vertical,/x=0.*右端.*外半径.*左端.*内半径.*1-y\^2.*\\,dy/);
+  const area=question('cross-section-volume-practice-5');
+  assert.ok(area.prompt.includes('\\int_a^b'));
+  assert.match(area.steps[0].text,/\\mathrm\{cm\}\^2.*\\mathrm\{cm\}\^3.*立方センチメートル/);
+});
+
+test('distinguish the speed of a given parametrization from the shape of its path',()=>{
+  const half=question('parametric-length-guided-2');
+  assert.doesNotMatch(half.hints[0],/半円の速さは一定/);
+  assert.match(half.steps[0].text,/x'=-2\\sin t.*y'=2\\cos t.*\\sqrt.*=2.*\\int.*=2\\pi/);
+  const arc=question('graph-length-review-2');
+  assert.match(arc.steps[0].text,/y'=.*1-x\^2.*\\int/);
+  assert.match(arc.steps[1].text,/x=\\sin t.*dx=\\cos t.*\\cos t>0.*\\int.*=\\dfrac\\pi3/);
+});
+
+test('a distance or displacement calculation closes with a unit and preserves its sign convention',()=>{
+  const motion=unit("displacement-distance");
+  const examples=motion.examples;
+  for(const it of [...examples,...exercises.filter(q=>q.lesson===motion.slug&&/^m3-displacement-distance-/.test(q.id))]){
+    assert.ok(it.steps.at(-1).text.includes('メートル'),it.id??it.title);
+  }
+  assert.match(question("displacement-distance-practice-5").steps[0].text,/\\int_0\^4\(2-t\).*0\$ メートル/);
+  assert.match(question("displacement-distance-practice-6").steps[0].text,/t=2.*速さ.*\\int_0\^2\(2-t\).*\\int_2\^4\(t-2\).*4\$ メートル/);
+});

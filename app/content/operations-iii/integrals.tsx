@@ -447,6 +447,59 @@ function variableCircle(): Scene {
     },
   };
 }
+function movingEnds(): Scene {
+  const title = "右で加わる面積、左で失う面積";
+  const x=1.5, lower=x, upper=x*x;
+  const X=(t:number)=>31+68*t, Y=(value:number)=>130-30*value;
+  return {
+    title,
+    frames: [
+      m`$H(x)=\int_x^{x^2}t\,dt$（$x>1$）。直線 $y=t$ の下で、$t=x$ から $t=x^2$ までの面積です。`,
+      m`$x$ を $\Delta x$ だけ増やすと、両端とも右へ動きます。$H$ の変化は、右で加わる面積から左で失う面積を引いた分です。`,
+      m`$H$ の変化を $\Delta x$ で割り、$\Delta x$ を $0$ に近づけると、「高さ $\times$ 端の変化率」の差が残ります。$\begin{aligned}H'(x)&={\color{${ink}}x^2\cdot2x}-{\color{${gold}}x\cdot1}\\&=2x^3-x\end{aligned}$`,
+    ],
+    draw: (t) => {
+      // Two different abscissas move together. For a finite increment,
+      // the upper edge moves by 2xh+h², not just by its linear part.
+      const h=t<1?.4*t:mix(.4,.08,t-1);
+      const nextLower=x+h, nextUpper=(x+h)**2;
+      const region=(a:number,b:number,color:string,opacity:number)=>(
+        <polygon points={`${X(a)},130 ${X(a)},${Y(a)} ${X(b)},${Y(b)} ${X(b)},130`}
+          fill={color} fillOpacity={opacity} />
+      );
+      const strip=(a:number,b:number,color:string,width:string,sign:string)=>(
+        <g key={width} style={{color}}>
+          {region(a,b,color,.25)}
+          <path d={`M${X(a)} 130V${Y(a)}`} fill="none" stroke={color} strokeDasharray="3 3" />
+          <line data-band={width} x1={X(b)} y1={130} x2={X(b)} y2={Y(b)} stroke={color} strokeWidth="2"/>
+          {t>0 && <>
+            <path d={`M${X(a)} 135v5H${X(b)}v-5`} fill="none" stroke={color} strokeWidth="1.6"/>
+            <MathLabel x={(X(a)+X(b))/2} y={155} tex={width} width={60} size={15}/>
+            {X(b)-X(a)>21 && <MathLabel x={(X(a)+X(b))/2} y={Y(a/2)} tex={sign} width={24} size={17}/>}
+          </>}
+        </g>
+      );
+      return (
+        <Picture label={title}>
+          <path d="M17 130H298 M31 136V8" fill="none" stroke="#9bafbe" />
+          <MathLabel x={308} y={130} tex="t" width={22} />
+          <MathLabel x={44} y={11} tex="y" width={22} />
+          <MathLabel x={20} y={139} tex="0" width={22} />
+          {region(nextLower,upper,slate,.12)}
+          {[lower,upper].map((u,i)=><g key={u}>
+            <path d={`M31 ${Y(u)}H${X(u)}`} stroke="#9bafbe" strokeDasharray="3 3" />
+            <MathLabel x={15} y={Y(u)} tex={i?"x^2":"x"} width={30} />
+            {t===0 && <MathLabel x={X(u)} y={146} tex={i?"x^2":"x"} width={36} />}
+          </g>)}
+          {strip(lower,nextLower,gold,m`\Delta x`,"-")}
+          {strip(upper,nextUpper,ink,m`\Delta(x^2)`,"+")}
+          <path d={`M31 130L${X(3.8)} ${Y(3.8)}`} fill="none" stroke={slate} strokeWidth="2"/>
+        </Picture>
+      );
+    },
+  };
+}
+
 function endpointDifference(): Scene {
   return graph(
     "原始関数をずらしても、両端の差は同じ",
@@ -720,32 +773,7 @@ export const integralOperations: OperationMap = {
     { xs: [-1, 0, 1], ys: [-1, 1] },
   ),
   "m3-integral-function": "existing",
-  "m3-moving-endpoints": graph(
-    "上端の増加と下端の減少を別々に測る",
-    [
-      m`$F(x)=\int_x^{2x}t\,dt$。$x=1$ のとき $t$ の区間は $[1,2]$ です。`,
-      m`$x$ を右へ動かすと、上端には下端の2倍の幅が加わり、下端では帯が失われます。$F'(x)=2(2x)-x=3x$ です。`,
-    ],
-    [-0.2, 3.3, -0.3, 3.75],
-    (d, t) => {
-      const x = 1 + 0.45 * t,
-        f = (s: number) => s;
-      return (
-        <>
-          {d.area(f, zero, x, 2, slate)}
-          {d.area(f, zero, 1, x, gold)}
-          {d.area(f, zero, 2, 2 * x, ink)}
-          {d.line(2, 0, 2, 2, slate, true)}
-          {d.curve(f, [0, 3.2])}
-          {d.line(x, 0, x, x, gold)}
-          {d.line(2 * x, 0, 2 * x, 2 * x, ink)}
-          <MathLabel x={d.X(x) - 14} y={d.Y(0) - 18} tex="x" width={24} />
-          <MathLabel x={d.X(2 * x) + 16} y={d.Y(0) - 18} tex="2x" width={34} />
-        </>
-      );
-    },
-    { xs: [0, 1, 2, 3], ys: [1, 3], xLabel: "t" },
-  ),
+  "m3-moving-endpoints": movingEnds(),
   "m3-riemann-sums": "existing",
   "m3-integral-bounds": graph(
     "各帯の高さを上下からはさむ",

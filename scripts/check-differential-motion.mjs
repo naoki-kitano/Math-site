@@ -26,7 +26,7 @@ function record(el,end){
     });
     const labels=[...svg.querySelectorAll("[data-tex]")].map(n=>n.dataset.tex);
     const widths=[...svg.querySelectorAll("path[stroke-width='5']")].map(p=>p.getTotalLength());
-    frames.push({t,labels,hiddenArea,lines:copy(svg.querySelector("[data-tangent-length]")?"line[data-tangent-length]":"line"),widths,point:[point.cx.baseVal.value,point.cy.baseVal.value]});
+    frames.push({t,labels,hiddenArea,lines:copy(svg.querySelector("[data-tangent-length]")?"line[data-tangent-length]":"line"),widths,point:point?[point.cx.baseVal.value,point.cy.baseVal.value]:null});
     if(t!==end)requestAnimationFrame(sample);
   }
   sample();
@@ -35,7 +35,7 @@ function record(el,end){
 function checkFrames(frames,kind,from,to){
   assert.equal(frames[0].t,from);
   assert.equal(frames.at(-1).t,to);
-  assert.ok(frames.some(f=>f.t>0 && f.t<1),"no intermediate frame recorded");
+  assert.ok(frames.some(f=>f.t>Math.min(from,to) && f.t<Math.max(from,to)),"no intermediate frame recorded");
   const close=(a,b)=>assert.ok(Math.abs(a-b)<.015,`${kind}: ${a} != ${b}`);
   for(const {t,labels,hiddenArea,lines,widths,point} of frames){
     assert.ok(!hiddenArea,"an unfilled guide must not cover the graph");
@@ -53,6 +53,18 @@ function checkFrames(frames,kind,from,to){
         close(a[1]-b[3],27*(t?1:4));
         assert.ok(labels.includes(t?"g(4)=2":"f(2)=4"));
         assert.ok(labels.some(tex=>tex.includes(t?"g'(4)":"f'(2)")));
+      }
+    }else if(kind==="bands"){
+      const [a,b]=lines.map(([x,y,X,Y])=>{
+        close(x,X);
+        close((x-31)/68,(y-Y)/30);
+        return (x-31)/68;
+      });
+      close(b,a*a);
+      close(a,t<1?1.5+.4*t:1.9-.32*(t-1));
+      if(t>0) {
+        assert.ok(labels.includes("\\Delta x"));
+        assert.ok(labels.includes("\\Delta(x^2)"));
       }
     }else if(kind==="endpoints"){
       if(t===0)continue;
@@ -82,6 +94,7 @@ await checkOperations({
     ["m3-substitution-integrals","xt",1],
     ["m3-radical-substitution","tx",1],
     ["m3-definite-substitution","endpoints",1],
+    ["m3-moving-endpoints","bands",2,{labelsOutside:false}],
   ],
   record,checkFrames,
 });

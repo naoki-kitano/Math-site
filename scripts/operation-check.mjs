@@ -12,6 +12,14 @@ function surfaceCheck(el,{topSelector,panelSelector,labelsOutside}){
     return {bounds:b(text),tex:node.dataset.tex};
   });
   const problems=[];
+  // An aligned derivation must start below its introduction at every width.
+  const caption=el.querySelector(".operation-captions p[aria-hidden='false']");
+  for(const formula of caption?.querySelectorAll(":scope > .formula")??[]){
+    if(!formula.dataset.tex?.startsWith("\\begin{aligned}"))continue;
+    const intro=formula.previousElementSibling;
+    if(intro?.textContent.trim()&&b(formula).top<b(intro).bottom-1)
+      problems.push("calculation beside the end of the sentence");
+  }
   for(const {bounds:r,tex} of boxes){
     const frame=b(svg);
     if(r.width<=0||r.x<frame.x||r.right>frame.right||r.y<frame.y||r.bottom>frame.bottom)problems.push("clipped "+tex);

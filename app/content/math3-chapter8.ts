@@ -13,28 +13,35 @@ function add(slug:string,title:string,description:string,introduction:string[],r
  math3Chapter8Lessons.push(l);
  for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter8Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,...problemContent(a)}));
 }
-add("signed-area","定積分と面積","軸の下でも帯の長さは正です。折り返した高さを足すと面積になります。",[
+add("signed-area","定積分と面積","軸の下では、軸から曲線までの距離を帯の高さにします。",[
  m`連続な $f$ と $a<b$ に対し、$y=f(x)$ と $x$ 軸の間の面積は $\int_a^b|f(x)|\,dx$。小さな縦の帯の高さは $|f(x)|$、幅は $dx$ です。`,
  m`軸の下では、帯の上端は $0$、下端は $f(x)$。高さは $0-f(x)$ なので、負の区間の面積は $-f(x)$ を積分します。`
 ],m`先に区間と符号を確認し、面積の各部分を正の量として足します。`,[
- ex("軸をまたぐ直線",q("area-setup",m`$y=x$ と $x$ 軸の間の $-1\le x\le2$ の面積を表す積分を立てなさい。`,m`$S=-\int_{-1}^0x\,dx+\int_0^2x\,dx$。`,m`ゼロは $x=0$。左右で符号が変わります。`,m`左の高さは $-x$、右は $x$。各高さに幅 $dx$ を掛けて足します。`)),
+ ex("軸をまたぐ直線",q("area-setup",m`$y=x$ と $x$ 軸の間の $-1\le x\le2$ の面積を表す積分を立てなさい。`,m`$S=-\int_{-1}^0x\,dx+\int_0^2x\,dx$。`,
+  m`$x$ 軸と交わる $x=0$ で、直線の上下が入れ替わります。`,m`左の高さは $-x$、右は $x$。各高さに幅 $dx$ を掛けて足します。`)),
  ex("負の寄与と面積を区別",withResult(q("area-value",m`$y=x$ について $[-1,2]$ の定積分と $x$ 軸との面積を求めなさい。`,m`定積分は $\dfrac32$、面積は $\dfrac52$。`,m`$x=0$ で分けます。$x$ 軸より下の三角形だけ、定積分では負、面積では正に数えます。`,m`$[-1,0]$ と $[0,2]$ の三角形の面積は $\frac12$ と $2$。定積分は $-\frac12+2=\frac32$、面積は $\frac12+2=\frac52$ です。`)))
 ],[s("area-setup","高さは絶対値",m`指定区間で連続な $f$ の符号を調べ、$x$ 軸の下では $-f(x)$ を帯の高さにします。`,m`S=\int_a^b|f(x)|\,dx`,m`$0\le x\le4$ で $y=x-3$ と $x$ 軸の間の面積を積分の式で表しなさい。`,m`$x=3$ で上下が変わるので、$\int_0^3(3-x)\,dx+\int_3^4(x-3)\,dx$ です。`),
  s("area-value","正の面積を足す",m`帯の高さは軸と曲線の距離なので非負です。軸の下では $-f(x)$ を高さとして積分します。`,m`-\int_{-1}^0x\,dx+\int_0^1x\,dx=1`,m`$\int_{-1}^1x\,dx$ と、$-1\le x\le1$ で $y=x$ と $x$ 軸の間の面積は？`,m`定積分は負の部分と正の部分が打ち消し合い $0$。面積は両方を正に数え、$\frac12+\frac12=1$ です。`)],[
- q("area-setup",m`$x-1$ が $[0,2]$ でゼロになる点は？`,m`$x=1$。`,m`$x$ から $1$ を引いて $0$ になるのはどこですか。`,m`$x-1=0$ を解くと $x=1$。`),
+ withResult(q("area-setup",m`$[0,2]$ で $x-1=0$ となる $x$ は？`,m`$x=1$。`,m`$x$ から $1$ を引いて $0$ になるのはどこですか。`,m`$x-1=0$ を解くと $x=1$。`)),
  q("area-value",m`底辺 $1$、高さ $2$ の三角形の面積は？`,m`$1$。`,m`同じ底辺と高さの長方形と比べると？`,m`$\dfrac12\cdot1\cdot2=1$。`)
 ],[
- q("area-setup",m`$y=x-1$、$0\le x\le2$ と $x$ 軸の間の面積の積分を立てなさい。`,m`$-\int_0^1(x-1)\,dx+\int_1^2(x-1)\,dx$。`,m`符号の変わる $1$ で分割します。`,m`左の高さは $1-x$、右は $x-1$。`),
+ q("area-setup",m`$y=x-1$、$0\le x\le2$ と $x$ 軸の間の面積の積分を立てなさい。`,m`$-\int_0^1(x-1)\,dx+\int_1^2(x-1)\,dx$。`,
+  m`直線が $x$ 軸を横切るのはどこですか。`,m`$x-1=0$ となる $x=1$ で分けます。軸の下では高さが $1-x$、上では $x-1$ です。`),
  withResult(q("area-value",m`$y=x-1$ の $[0,2]$ の定積分と $x$ 軸との面積は？`,m`定積分 $0$、面積 $1$。`,m`$x$ 軸との交点で分けると、左右の三角形の底辺と高さはそれぞれいくつですか。`,m`$x=1$ で分けると、底辺も高さも $1$ の三角形が二つできます。左は $x$ 軸の下なので、定積分は $-\frac12+\frac12=0$、面積は $\frac12+\frac12=1$ です。`))
 ],[
  q("area-setup",m`$y=x$、$-2\le x\le1$ と $x$ 軸の間の面積の式は？`,m`$-\int_{-2}^0x\,dx+\int_0^1x\,dx$。`,m`帯の高さは軸と直線の距離 $|x|$ です。`,m`$[-2,0]$ では高さ $-x$、$[0,1]$ では高さ $x$ を積分します。`),
- q("area-value",m`$y=-x$、$0\le x\le2$ と $x$ 軸の間の面積は？`,m`$2$。`,m`曲線が $x$ 軸の下にあるので、帯の高さは $0-(-x)=x$ です。`,m`$S=\int_0^2x\,dx=\left[\dfrac{x^2}{2}\right]_0^2=2$。`),
+ withResult(q("area-value",m`$y=-x$、$0\le x\le2$ と $x$ 軸の間の面積は？`,m`$2$。`,
+  m`帯の上端と下端のどちらが $x$ 軸ですか。`,m`直線は軸の下なので、高さは $0-(-x)=x$。$S=\int_0^2x\,dx=\left[\dfrac{x^2}{2}\right]_0^2=2$。`)),
  q("area-setup",m`$y=\sin x$、$0\le x\le2\pi$ と $x$ 軸の間の面積の式は？`,m`$\int_0^\pi\sin x\,dx-\int_\pi^{2\pi}\sin x\,dx$。`,m`区間の後半では正弦が負です。`,m`$[0,\pi]$ の高さは $\sin x$、$[\pi,2\pi]$ の高さは $-\sin x$。それぞれを積分します。`),
- q("area-value",m`$y=\sin x$ の $[0,2\pi]$ の定積分と $x$ 軸との面積は？`,m`定積分 $0$、面積 $4$。`,m`$\sin x$ は $[0,\pi]$ で非負、$[\pi,2\pi]$ で非正なので、面積では後半の符号を反転します。`,m`前半の積分は $2$、後半は $-2$。面積は $2+2=4$。`),
+ withResult(q("area-value",m`$y=\sin x$ の $[0,2\pi]$ の定積分と $x$ 軸との面積は？`,m`定積分 $0$、面積 $4$。`,
+  m`軸より下の部分は、定積分と面積で符号をどう扱いますか。`,m`定積分は $2+(-2)=0$。面積は軸より下でも正に数えるので、$2+2=4$ です。`),
+  {title:"",text:m`$x=\pi$ で符号が変わります。前半の積分は $[-\cos x]_0^\pi=2$、後半は $[-\cos x]_\pi^{2\pi}=-2$ です。`}),
  q("area-setup",m`$y=x^2-1$、$-1\le x\le1$ と $x$ 軸の間の面積の式は？`,m`$\int_{-1}^1(1-x^2)\,dx$。`,m`区間全体で曲線は $x$ 軸以下です。`,m`$x^2\le1$ より高さは $1-x^2$。`),
- q("area-value",m`$-1\le x\le1$ で、曲線 $y=x^2-1$ と $x$ 軸に囲まれる部分の面積を求めなさい。`,m`$\dfrac43$。`,m`区間の内側で、曲線と $x$ 軸のどちらが上ですか。帯の高さを考えます。`,m`$x^2-1\le0$ なので高さは $1-x^2$。左右対称なので $2\int_0^1(1-x^2)\,dx=2\left(1-\dfrac13\right)$ です。`)
+ withResult(q("area-value",m`$-1\le x\le1$ で、曲線 $y=x^2-1$ と $x$ 軸に囲まれる部分の面積を求めなさい。`,m`$\dfrac43$。`,
+  m`区間の内側で、曲線と $x$ 軸のどちらが上ですか。帯の高さを考えます。`,m`$x^2-1\le0$ なので高さは $1-x^2$。左右対称なので、面積は $2\int_0^1(1-x^2)\,dx=2\left(1-\dfrac13\right)=\dfrac43$ です。`))
 ],[
- q("area-setup",m`$y=2x-2$、$0\le x\le2$ と $x$ 軸の間の面積の式は？`,m`$-\int_0^1(2x-2)\,dx+\int_1^2(2x-2)\,dx$。`,m`ゼロの $1$ で分けます。`,m`左の高さは $2-2x$、右は $2x-2$。`),
+ q("area-setup",m`$y=2x-2$、$0\le x\le2$ と $x$ 軸の間の面積の式は？`,m`$-\int_0^1(2x-2)\,dx+\int_1^2(2x-2)\,dx$。`,
+  m`直線が軸を横切る点と、その左右での符号を調べます。`,m`$2x-2=0$ より $x=1$ で分けます。左の高さは $2-2x$、右は $2x-2$ です。`),
  withResult(q("area-value",m`$y=x$、$[-2,1]$ の定積分と $x$ 軸との面積は？`,m`定積分 $-\dfrac32$、面積 $\dfrac52$。`,m`$x=0$ で分け、$x$ 軸より下の部分をどう数えるか比べます。`,m`二つの三角形の面積は左が $\frac{2\cdot2}2=2$、右が $\frac{1\cdot1}2=\frac12$。左は軸の下なので、定積分は $-2+\frac12=-\frac32$、面積は $2+\frac12=\frac52$ です。`))
 ],"m3-definite-meaning");
 
@@ -43,24 +50,30 @@ add("between-curves","二曲線の間の面積","同じ横座標で上の曲線�
  m`二曲線だけで囲まれた部分では、まず交点を求めて区間を決めます。$y=x$ と $y=x^2$ なら $x=x^2$ より $x=0,1$。$[0,1]$ では $x-x^2=x(1-x)\ge0$ です。`
 ],m`交点・区間・上下関係を確認してから、帯の高さを積分します。`,[
  ex("交点が区間の両端になる",q("between-setup",m`$y=x$ と $y=x^2$ で囲まれた面積の積分を立てなさい。`,m`$S=\int_0^1(x-x^2)\,dx$。`,m`交点と区間内の上下を調べます。`,m`$x(x-1)=0$ より両端は $0,1$。$x(1-x)\ge0$ なので直線が上です。`)),
- ex("高さを項別に積分",q("between-value",m`$y=x$ と $y=x^2$ で囲まれた面積を求めなさい。`,m`$\dfrac16$。`,m`$[0,1]$ の高さは $x-x^2$。`,m`$S=\left[\dfrac{x^2}{2}-\dfrac{x^3}{3}\right]_0^1=\dfrac12-\dfrac13=\dfrac16$。`))
+ ex("高さを項別に積分",withResult(q("between-value",m`$y=x$ と $y=x^2$ で囲まれた面積を求めなさい。`,m`$\dfrac16$。`,
+  m`$x=0,1$ で交わります。間では $x\ge x^2$ なので、帯の高さは $x-x^2$ です。`,m`$S=\int_0^1(x-x^2)\,dx=\left[\dfrac{x^2}{2}-\dfrac{x^3}{3}\right]_0^1=\dfrac12-\dfrac13=\dfrac16$。`)))
 ],[s("between-setup","交点と上下関係",m`交点を求め、間の区間で差の符号を調べます。連続な二関数の上側から下側を引きます。`,m`S=\int_a^b(f-g)\,dx\quad(f\ge g)`,m`$y=3x$ と $y=x^2$ で囲まれる面積を積分の式で表しなさい。`,m`$3x=x^2$ より交点の $x$ 座標は $0,3$。間では $3x-x^2=x(3-x)>0$ なので $\int_0^3(3x-x^2)\,dx$ です。`),
  s("between-value","差を一つの積分にする",m`上下を確認した後、差を項ごとに積分し、両端の値を引きます。`,m`S=\int_0^3(3x-x^2)\,dx`,m`$y=3x$ と $y=x^2$ で囲まれる面積は？`,m`交点の間 $0<x<3$ で $3x>x^2$。面積は $\left[\frac{3x^2}{2}-\frac{x^3}{3}\right]_0^3=\frac92$ です。`)],[
  q("between-setup",m`$x=x^2$ の解をすべて求めなさい。`,m`$x=0,1$。`,m`積が $0$ なら、少なくとも一方の因数が $0$ です。`,m`$x(x-1)=0$ より $x=0$ または $x-1=0$。`),
  q("between-value",m`$\dfrac12-\dfrac13$ は？`,m`$\dfrac16$。`,m`分母をそろえます。`,m`$\dfrac36-\dfrac26=\dfrac16$。`)
 ],[
  q("between-setup",m`$y=2x$ と $y=x^2$ で囲まれた面積の式は？`,m`$\int_0^2(2x-x^2)\,dx$。`,m`交点は $x^2=2x$ から求めます。`,m`$x=0,2$、その間で $x(2-x)\ge0$。`),
- q("between-value",m`$y=2x$ と $y=x^2$ で囲まれた面積は？`,m`$\dfrac43$。`,m`区間内では直線が上です。`,m`$\int_0^2(2x-x^2)\,dx=\left[x^2-\dfrac{x^3}{3}\right]_0^2=\dfrac43$。`)
+ withResult(q("between-value",m`$y=2x$ と $y=x^2$ で囲まれた面積は？`,m`$\dfrac43$。`,
+  m`直線と放物線の差を因数分解すると、交点と上下が分かります。`,m`$2x=x^2$ より $x=0,2$ で交わります。間の高さは $2x-x^2=x(2-x)$ です。$\int_0^2(2x-x^2)\,dx=\left[x^2-\dfrac{x^3}{3}\right]_0^2=\dfrac43$。`))
 ],[
  q("between-setup",m`$y=1$ と $y=x^2$ で囲まれた面積の式は？`,m`$\int_{-1}^1(1-x^2)\,dx$。`,m`囲まれる区間の両端は、二曲線が交わる $x^2=1$ の解です。`,m`$x^2=1$ より $x=\pm1$。間では $1\ge x^2$。`),
- q("between-value",m`$y=1$ と $y=x^2$ で囲まれた面積は？`,m`$\dfrac43$。`,m`偶関数の高さを片側で計算できます。`,m`$2\int_0^1(1-x^2)\,dx=\dfrac43$。`),
+ withResult(q("between-value",m`$y=1$ と $y=x^2$ で囲まれた面積は？`,m`$\dfrac43$。`,
+  m`左右が対称なら、片側だけ積分して面積を $2$ 倍できます。`,m`$x=\pm1$ で交わります。間の高さ $1-x^2$ は偶関数なので、面積は $2\int_0^1(1-x^2)\,dx=2\left(1-\dfrac13\right)=\dfrac43$ です。`)),
  q("between-setup",m`$y=\sqrt x$ と $y=x$ で囲まれた面積の式は？`,m`$\int_0^1(\sqrt x-x)\,dx$。`,m`$x\ge0$ で交点と大小を調べます。`,m`$\sqrt x=x$ は $x=0,1$。$0\le x\le1$ では $\sqrt x\ge x$。`),
- q("between-value",m`$y=\sqrt x$ と $y=x$ で囲まれた面積は？`,m`$\dfrac16$。`,m`根号をべきで積分します。`,m`$\left[\dfrac23x^{\frac32}-\dfrac{x^2}{2}\right]_0^1=\dfrac23-\dfrac12=\dfrac16$。`),
+ withResult(q("between-value",m`$y=\sqrt x$ と $y=x$ で囲まれた面積は？`,m`$\dfrac16$。`,
+  m`交点の間でどちらが上ですか。根号はべきに直せます。`,m`$\sqrt{x}=x^{\frac12}$ なので、面積は $\int_0^1(\sqrt{x}-x)\,dx=\left[\dfrac23x^{\frac32}-\dfrac{x^2}2\right]_0^1=\dfrac16$ です。`),
+  {title:"",text:m`$x\ge0$ で $\sqrt x=x$ を解くと $x=0,1$。間では $\sqrt x\ge x$ なので、高さは $\sqrt x-x$ です。`}),
  q("between-setup",m`$y=x+1$、$y=x$ と $x=0,2$ に囲まれた面積の式は？`,m`$\int_0^2((x+1)-x)\,dx$。`,m`同じ $x$ で、上と下の高さはそれぞれいくつですか。`,m`縦の長さは上から下を引いて $(x+1)-x$。これを $x=0$ から $2$ まで積分します。`),
  q("between-value",m`$y=x+1$、$y=x$、$x=0,2$ に囲まれた面積は？`,m`$2$。`,m`同じ $x$ で上端から下端を引きます。`,m`縦の長さは $(x+1)-x=1$ なので、面積は $\int_0^2 1\,dx=2$。`)
 ],[
  q("between-setup",m`$y=4$ と $y=x^2$ で囲まれた面積の式は？`,m`$\int_{-2}^2(4-x^2)\,dx$。`,m`囲まれる区間の両端を求めるため、$x^2=4$ を解きます。`,m`$x=\pm2$、間では $4-x^2\ge0$。`),
- q("between-value",m`$y=4$ と $y=x^2$ で囲まれた面積は？`,m`$\dfrac{32}{3}$。`,m`対称性で半分を二倍します。`,m`$2\int_0^2(4-x^2)\,dx=2\left(8-\dfrac83\right)=\dfrac{32}{3}$。`)
+ withResult(q("between-value",m`$y=4$ と $y=x^2$ で囲まれた面積は？`,m`$\dfrac{32}{3}$。`,
+  m`対称性で半分を二倍します。`,m`$x=\pm2$ で交わります。間の高さ $4-x^2$ は偶関数です。右半分の面積を $2$ 倍すると、$2\int_0^2(4-x^2)\,dx=2\left(8-\dfrac83\right)=\dfrac{32}{3}$。`))
 ],"m3-signed-area");
 
 add("area-splitting","上下が変わる面積","上下が入れ替わる交点で、帯の高さを表す引き算の順が変わります。",[
@@ -68,24 +81,33 @@ add("area-splitting","上下が変わる面積","上下が入れ替わる交点�
  m`$y=x$ と $y=x^2$ を $[0,2]$ で考えると、$[0,1]$ では直線が上、$[1,2]$ では放物線が上です。帯の高さが $x-x^2$ から $x^2-x$ に変わるため、二つの積分の和で求めます。`
 ],m`指定端点と区間内の交点を順に並べ、区間ごとに「上−下」を書き直します。`,[
  ex("交点の先も含める",q("split-setup",m`$y=x$ と $y=x^2$ の間の $0\le x\le2$ の面積の式は？`,m`$\int_0^1(x-x^2)\,dx+\int_1^2(x^2-x)\,dx$。`,m`差 $x-x^2=x(1-x)$ の符号を調べます。`,m`$[0,1]$ の高さは $x-x^2$、$[1,2]$ の高さは $x^2-x$。それぞれの高さを積分して足します。`)),
- ex("二つの正の量を足す",q("split-value",m`$y=x$ と $y=x^2$ の間の $[0,2]$ の面積は？`,m`$1$。`,m`上下が変わる $1$ で分けます。`,m`前半は $\dfrac16$。後半は $\left[\dfrac{x^3}{3}-\dfrac{x^2}{2}\right]_1^2=\dfrac56$。合計 $1$。`))
+ ex("二つの正の量を足す",withResult(q("split-value",m`$y=x$ と $y=x^2$ の間の $[0,2]$ の面積は？`,m`$1$。`,
+  m`$x-x^2=x(1-x)$ の符号で、どちらが上かを調べます。`,m`$[1,2]$ では放物線が上です。$\int_1^2(x^2-x)\,dx=\dfrac56$ なので、面積は $\dfrac16+\dfrac56=1$ です。`),
+  {title:"",text:m`$x=1$ で上下が入れ替わります。$[0,1]$ では直線が上なので、面積は $\int_0^1(x-x^2)\,dx=\dfrac12-\dfrac13=\dfrac16$ です。`}))
 ],[s("split-setup","指定区間内の符号",m`帯の高さは $|f-g|$ です。差の符号が変わる点で指定区間を分け、それぞれ「上−下」を積分します。`,m`S=\int_a^b|f-g|\,dx`,m`$0\le x\le3$ で $y=2x$ と $y=x^2$ の間の面積を積分の式で表しなさい。`,m`$2x-x^2=x(2-x)$ は $x=2$ で符号が変わります。$\int_0^2(2x-x^2)\,dx+\int_2^3(x^2-2x)\,dx$ です。`),
  s("split-value","部分ごとの面積を合計",m`差が $0$ になる点で上下が入れ替わるか調べます。それぞれの区間で上から下を引いて積分し、面積を足します。`,m`2x-x^2=x(2-x)`,m`$0\le x\le3$ で $y=2x$ と $y=x^2$ の間の面積は？`,m`$x=2$ で上下が入れ替わります。$[0,2]$ では $\left[x^2-\frac{x^3}3\right]_0^2=\frac43$、$[2,3]$ では $\left[\frac{x^3}3-x^2\right]_2^3=\frac43$。合計は $\frac83$ です。`)],[
  q("split-setup",m`$x-x^2$ は $1<x\le2$ で正ですか、負ですか。`,m`負。`,m`$x(1-x)$ と見ます。`,m`$x>0$、$1-x<0$ です。`),
  q("split-value",m`$\dfrac16+\dfrac56$ は？`,m`$1$。`,m`分母が同じとき、足すのはどの部分ですか。`,m`$\dfrac66=1$。`)
 ],[
  q("split-setup",m`$y=x$、$y=x^2$ の間の $[-1,1]$ の面積の式は？`,m`$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx$。`,m`左側では $x<0$ でも $x^2>0$ なので、放物線が上です。`,m`差 $x-x^2$ は $[-1,0]$ で非正、$[0,1]$ で非負。`),
- q("split-value",m`$y=x$、$y=x^2$ の間の $[-1,1]$ の面積は？`,m`$1$。`,m`ゼロで区間を分けます。`,m`$\int_{-1}^0(x^2-x)\,dx=\dfrac56$、$\int_0^1(x-x^2)\,dx=\dfrac16$。`)
+ withResult(q("split-value",m`$y=x$、$y=x^2$ の間の $[-1,1]$ の面積は？`,m`$1$。`,
+  m`差 $x-x^2$ の符号が変わるのは、区間のどこですか。`,m`$x-x^2=x(1-x)$ の符号が変わる $x=0$ で上下が入れ替わります。$\int_{-1}^0(x^2-x)\,dx=\dfrac56$、$\int_0^1(x-x^2)\,dx=\dfrac16$。 合計は $\dfrac56+\dfrac16=1$ です。`))
 ],[
  q("split-setup",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積の式は？`,m`$\int_0^1(1-x^2)\,dx+\int_1^2(x^2-1)\,dx$。`,m`区間内の交点は $1$ です。`,m`$[0,1]$ は直線が上、$[1,2]$ は放物線が上。`),
- q("split-value",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積は？`,m`$2$。`,m`$x=1$ で上下が入れ替わり、帯の高さは $1-x^2$ から $x^2-1$ に変わります。`,m`前半 $\dfrac23$、後半 $\left[\dfrac{x^3}{3}-x\right]_1^2=\dfrac43$。合計 $2$。`),
+ withResult(q("split-value",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積は？`,m`$2$。`,
+  m`$x^2=1$ の解のうち、指定区間にあるのはどちらですか。`,m`後半は放物線が上なので、$\int_1^2(x^2-1)\,dx=\left[\dfrac{x^3}{3}-x\right]_1^2=\dfrac43$。合計は $\dfrac23+\dfrac43=2$ です。`),
+  {title:"",text:m`$x=1$ で上下が入れ替わります。前半は直線が上なので、面積は $\int_0^1(1-x^2)\,dx=1-\dfrac13=\dfrac23$ です。`}),
  q("split-setup",m`$3\le x\le4$ で、$y=3x$ と $y=x^2$ の間の面積を積分で表しなさい。`,m`$\int_3^4(x^2-3x)\,dx$。`,m`指定された区間の途中で上下が入れ替わるか、差の符号を調べます。`,m`$3\le x\le4$ では $x^2-3x=x(x-3)\ge0$。放物線が上で、帯の高さは $x^2-3x$ です。`),
  q("split-value",m`$3\le x\le4$ で、$y=3x$ と $y=x^2$ の間の面積を求めなさい。`,m`$\dfrac{11}{6}$。`,m`区間内で上のグラフから下のグラフを引きます。`,m`$x(x-3)\ge0$ なので、高さは $x^2-3x$ です。$\left[\dfrac{x^3}{3}-\dfrac{3x^2}{2}\right]_3^4=-\dfrac83-\left(-\dfrac92\right)=\dfrac{11}{6}$。`),
  q("split-setup",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積の式は？`,m`$\int_{-1}^0(-2x)\,dx+\int_0^2 2x\,dx$。`,m`原点で上下が逆転します。`,m`左の高さは $-x-x=-2x$、右は $x-(-x)=2x$。`),
- q("split-value",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積は？`,m`$5$。`,m`左右で正の高さを作ります。`,m`$\int_{-1}^0(-2x)\,dx=1$、$\int_0^2 2x\,dx=4$。合計 $5$。`)
+ withResult(q("split-value",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積は？`,m`$5$。`,
+  m`左右で正の高さを作ります。`,m`$x=0$ の左は $y=-x$、右は $y=x$ が上です。$\int_{-1}^0(-2x)\,dx=1$、$\int_0^2 2x\,dx=4$。合計 $5$。`))
 ],[
- q("split-setup",m`$y=x$、$y=x^2$ の間の $[-1,2]$ の面積の式は？`,m`$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx+\int_1^2(x^2-x)\,dx$。`,m`区間内の二交点を順に並べます。`,m`$0,1$ で高さが変わり、指定両端は $-1,2$ です。`),
- q("split-value",m`$y=x$、$y=x^2$ の間の $[-1,2]$ の面積は？`,m`$\dfrac{11}{6}$。`,m`差 $x-x^2$ が $0,1$ で符号を変えるので、指定区間をそこで分けます。`,m`$\dfrac56+\dfrac16+\dfrac56=\dfrac{11}{6}$。`)
+ q("split-setup",m`$y=x$、$y=x^2$ の間の $[-1,2]$ の面積の式は？`,m`$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx+\int_1^2(x^2-x)\,dx$。`,
+  m`区間内の二交点を順に並べます。`,m`$x-x^2=x(1-x)$ なので、$[0,1]$ では直線が上です。残りの $[-1,0]$ と $[1,2]$ では放物線が上です。`),
+ withResult(q("split-value",m`$y=x$、$y=x^2$ の間の $[-1,2]$ の面積は？`,m`$\dfrac{11}{6}$。`,
+  m`差 $x-x^2$ を因数分解し、区間の中で符号が変わる点を探します。`,m`中央は $\int_0^1(x-x^2)\,dx=\dfrac16$。左右はそれぞれ $\int_{-1}^0(x^2-x)\,dx=\dfrac56$、$\int_1^2(x^2-x)\,dx=\dfrac56$。合計は $\dfrac56+\dfrac16+\dfrac56=\dfrac{11}{6}$。`),
+  {title:"",text:m`差 $x-x^2=x(1-x)$ は $x=0,1$ で符号が変わります。中央の $[0,1]$ は直線が上、両側の $[-1,0]$ と $[1,2]$ は放物線が上です。`})
 ],"m3-between-curves");
 
 add("horizontal-area","横に切る面積","横の帯の長さは、同じ高さでの右端と左端の座標の差です。",[
@@ -93,24 +115,29 @@ add("horizontal-area","横に切る面積","横の帯の長さは、同じ高さ
  m`$c\le y\le d$ で連続な $p,q$ が $p\ge q$ なら、面積は $\int_c^d(p(y)-q(y))\,dy$。両端も $y$ の値にそろえます。`
 ],m`積分方向を決めたら、帯の長さ・微小量・上下端を同じ変数で表します。`,[
  ex("交点の縦の座標を使う",q("horizontal-setup",m`$x=y^2$ と $x=2-y$ で囲まれた面積の式は？`,m`$\int_{-2}^1(2-y-y^2)\,dy$。`,m`横に切るので、二つの曲線が交わる高さが積分の両端になります。`,m`$y^2=2-y$ より $(y+2)(y-1)=0$。間では $2-y-y^2=(1-y)(y+2)\ge0$ なので直線が右です。`)),
- ex("横の長さを積分する",q("horizontal-value",m`$x=y^2$ と $x=2-y$ で囲まれた面積は？`,m`$\dfrac92$。`,m`右−左を $y=-2$ から $1$ へ積分します。`,m`$\left[2y-\dfrac{y^2}{2}-\dfrac{y^3}{3}\right]_{-2}^1=\dfrac76-(-\dfrac{10}{3})=\dfrac92$。`))
-],[s("horizontal-setup","右−左と縦の範囲",m`横の帯を使うなら、連続な曲線の左右関係を縦の区間全体で調べます。`,m`S=\int_c^d(x_{\mathrm{right}}-x_{\mathrm{left}})\,dy`,m`$x=3y$ と $x=y^2$ で囲まれる面積を $y$ で積分する式で表しなさい。`,m`交点は $y=0,3$。間では $3y>y^2$ なので、右から左を引いて $\int_0^3(3y-y^2)\,dy$ です。`),
+ ex("横の長さを積分する",withResult(q("horizontal-value",m`$x=y^2$ と $x=2-y$ で囲まれた面積は？`,m`$\dfrac92$。`,
+  m`$y=-2,1$ で交わります。間の横幅は、右の $2-y$ から左の $y^2$ を引いた長さです。`,m`$\int_{-2}^1(2-y-y^2)\,dy$ を計算すると、$\left[2y-\dfrac{y^2}{2}-\dfrac{y^3}{3}\right]_{-2}^1=\dfrac76-(-\dfrac{10}{3})=\dfrac92$。`)))
+],[s("horizontal-setup","右−左と縦の範囲",m`横の帯を使うなら、連続な曲線の左右関係を縦の区間全体で調べます。`,m`S=\int_c^d(x_{\mathrm{right}}-x_{\mathrm{left}})\,dy`,m`$x=3y$ と $x=y^2$ で囲まれる面積を $y$ で積分する式で表しなさい。`,m`$y=0,3$ で交わります。間では $3y>y^2$ なので、右から左を引いて $\int_0^3(3y-y^2)\,dy$ です。`),
  s("horizontal-value","変数をそろえて計算",m`原始関数も代入する端も、すべて縦の変数でそろえます。`,m`S=\int_0^3(3y-y^2)\,dy`,m`$x=3y$ と $x=y^2$ で囲まれる面積は？`,m`交点の間 $0<y<3$ では右が $3y$、左が $y^2$ です。面積は $\left[\frac{3y^2}{2}-\frac{y^3}3\right]_0^3=\frac92$ です。`)],[
  q("horizontal-setup",m`横の帯の右端が $x=3$、左端が $x=1$。長さは？`,m`$2$。`,m`数直線で左端から右端まで何目盛り進みますか。`,m`$3-1=2$。`),
  q("horizontal-value",m`$\int_0^1y\,dy$ は？`,m`$\dfrac12$。`,m`$y$ の原始関数は $\dfrac{y^2}{2}$ です。`,m`$\left[\dfrac{y^2}{2}\right]_0^1=\dfrac12$。`)
 ],[
  q("horizontal-setup",m`$x=y$ と $x=y^2$ で囲まれた面積の式は？`,m`$\int_0^1(y-y^2)\,dy$。`,m`交点と左右を $y$ で調べます。`,m`$y=0,1$、間では $y\ge y^2$。`),
- q("horizontal-value",m`$x=y$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac16$。`,m`横の長さ $y-y^2$ を積分します。`,m`$\left[\dfrac{y^2}{2}-\dfrac{y^3}{3}\right]_0^1=\dfrac16$。`)
+ withResult(q("horizontal-value",m`$x=y$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac16$。`,
+  m`$y=y^2$ を解き、交点の間で右にあるのはどちらかを調べます。`,m`$0\le y\le1$ では $y\ge y^2$。横幅を積分すると $\int_0^1(y-y^2)\,dy=\left[\dfrac{y^2}{2}-\dfrac{y^3}{3}\right]_0^1=\dfrac16$ です。`))
 ],[
  q("horizontal-setup",m`$x=2y$ と $x=y^2$ で囲まれた面積の式は？`,m`$\int_0^2(2y-y^2)\,dy$。`,m`交点の縦座標が積分の端です。`,m`$y(y-2)=0$、間では $2y-y^2\ge0$。`),
- q("horizontal-value",m`$x=2y$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac43$。`,m`右の直線から左の放物線を引きます。`,m`$\left[y^2-\dfrac{y^3}{3}\right]_0^2=\dfrac43$。`),
+ withResult(q("horizontal-value",m`$x=2y$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac43$。`,
+  m`$2y-y^2$ を因数分解すると、交点と左右が分かります。`,m`$y=0,2$ で交わります。間は直線が右なので、面積は $\int_0^2(2y-y^2)\,dy=\left[y^2-\dfrac{y^3}3\right]_0^2=\dfrac43$ です。`)),
  q("horizontal-setup",m`$x=1$、$x=y^2$ で囲まれた面積の式は？`,m`$\int_{-1}^1(1-y^2)\,dy$。`,m`囲まれる縦の範囲は、交点の条件 $y^2=1$ で決まります。`,m`$y=\pm1$。間では直線が右です。`),
- q("horizontal-value",m`$x=1$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac43$。`,m`$1-y^2$ は偶関数なので、上下で同じ面積になります。`,m`$2\int_0^1(1-y^2)\,dy=\dfrac43$。`),
+ withResult(q("horizontal-value",m`$x=1$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac43$。`,
+  m`$1-y^2$ は偶関数なので、上下で同じ面積になります。`,m`$y=\pm1$ で交わります。間の横幅 $1-y^2$ は偶関数なので、面積は $2\int_0^1(1-y^2)\,dy=2\left(1-\dfrac13\right)=\dfrac43$ です。`)),
  q("horizontal-setup",m`$x=y+2$ と $x=y$ の間の $0\le y\le1$ の面積の式は？`,m`$\int_0^1((y+2)-y)\,dy$。`,m`同じ高さ $y$ で、右と左の端はどこですか。`,m`横の長さは右から左を引いて $(y+2)-y$。これを $y=0$ から $1$ まで積分します。`),
  q("horizontal-value",m`$x=y+2$ と $x=y$ の間の $0\le y\le1$ の面積は？`,m`$2$。`,m`同じ高さで、右端から左端を引きます。`,m`横の長さは $(y+2)-y=2$ なので、面積は $\int_0^1 2\,dy=2$。`)
 ],[
  q("horizontal-setup",m`$x=4$ と $x=y^2$ で囲まれた面積の式は？`,m`$\int_{-2}^2(4-y^2)\,dy$。`,m`交点の縦座標を求めます。`,m`$y=\pm2$、右の座標は $4$。`),
- q("horizontal-value",m`$x=4$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac{32}{3}$。`,m`対称な縦の区間で積分します。`,m`$2\int_0^2(4-y^2)\,dy=\dfrac{32}{3}$。`)
+ withResult(q("horizontal-value",m`$x=4$ と $x=y^2$ で囲まれた面積は？`,m`$\dfrac{32}{3}$。`,
+  m`交点の間で横幅を求めます。上下は対称ですか。`,m`$y=\pm2$ で交わります。間の横幅は $4-y^2$ で、上下対称です。面積は $2\int_0^2(4-y^2)\,dy=2\left(8-\dfrac83\right)=\dfrac{32}3$ です。`))
 ],"m3-area-splitting");
 
 add("cross-section-volume","断面積から体積へ","薄い一片の体積は、断面積と厚さの積で近似できます。",[
@@ -118,24 +145,30 @@ add("cross-section-volume","断面積から体積へ","薄い一片の体積は�
  m`断面が一辺 $x$ の正方形なら $A(x)=x^2$。体積の式の $A(x)$ に、この正方形の面積を入れます。断面積に厚みを掛けるので、面積の単位と長さの単位の積が体積の単位になります。`
 ],m`位置・断面の形・断面積・厚みを順に確認します。`,[
  ex("一辺から面積へ",q("section-setup",m`$0\le x\le1$ の立体で、$x$ 軸に垂直な断面が一辺 $x$ の正方形です。体積の積分を立てなさい。`,m`$A(x)=x^2$、$V=\int_0^1x^2\,dx$。`,m`薄片の体積は「正方形の断面積×厚み」です。`,m`一片の体積はおよそ $x^2\Delta x$。全区間で積み重ねます。`)),
- ex("断面積を積分する",q("section-value",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が一辺 $x$ の正方形となる立体の体積は？`,m`$\dfrac13$。`,m`断面積は $x^2$、厚みは $dx$。`,m`$V=\int_0^1x^2\,dx=\left[\dfrac{x^3}{3}\right]_0^1=\dfrac13$。`))
+ ex("断面積を積分する",withResult(q("section-value",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が一辺 $x$ の正方形となる立体の体積は？`,m`$\dfrac13$。`,
+  m`各位置で断面積を求め、厚みを掛けて足します。`,m`一辺 $x$ の正方形の面積は $x^2$。厚みを $dx$ として足すと、$V=\int_0^1x^2\,dx=\left[\dfrac{x^3}{3}\right]_0^1=\dfrac13$。`)))
 ],[s("section-setup","断面積を先に求める",m`連続に変わる断面積を、切る方向の位置で表します。薄片は断面積×厚みです。`,m`V=\int_a^bA(x)\,dx`,m`位置 $x>0$ で $x$ 軸に垂直な断面が一辺 $3x$ の正方形なら、断面積 $A(x)$ は？`,m`一辺を二乗して $A(x)=(3x)^2=9x^2$ です。`),
  s("section-value","面積を長さ方向に積分",m`断面積を求めた後、立体が存在する区間全体で積分します。`,m`V=\int_a^b A(x)\,dx`,m`$0\le x\le2$ で $x$ 軸に垂直な断面の面積が $A(x)=3x$ です。体積は？`,m`断面積をそのまま積分し、$\int_0^2 3x\,dx=\left[\frac32 x^2\right]_0^2=6$ です。`)],[
  q("section-setup",m`一辺が $2$ の正方形の面積は？`,m`$4$。`,m`縦と横の長さはそれぞれいくつですか。`,m`$2^2=4$。`),
  q("section-value",m`断面積が一定 $3$、厚さが $2$ の柱体の体積は？`,m`$6$。`,m`厚さ $1$ の部分を何枚重ねますか。`,m`$3\cdot2=6$。`)
 ],[
  q("section-setup",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が一辺 $2x$ の正方形。体積の式は？`,m`$\int_0^1 4x^2\,dx$。`,m`一辺全体を二乗します。`,m`$A(x)=(2x)^2=4x^2$。`),
- q("section-value",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が一辺 $2x$ の正方形。体積は？`,m`$\dfrac43$。`,m`断面積 $4x^2$ を積分します。`,m`$4\left[\dfrac{x^3}{3}\right]_0^1=\dfrac43$。`)
+ withResult(q("section-value",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が一辺 $2x$ の正方形。体積は？`,m`$\dfrac43$。`,
+  m`断面の一辺を二乗してから積分します。`,m`正方形の面積は $(2x)^2=4x^2$。体積は $\int_0^1 4x^2\,dx=4\left[\dfrac{x^3}3\right]_0^1=\dfrac43$ です。`))
 ],[
  q("section-setup",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が底辺 $x$、高さ $2x$ の三角形。体積の式は？`,m`$\int_0^1x^2\,dx$。`,m`三角形の面積を使います。`,m`$A=\dfrac12x\cdot2x=x^2$。`),
  q("section-value",m`$0\le x\le2$ で、$x$ 軸に垂直な断面の面積が $A(x)=2x$。体積は？`,m`$4$。`,m`薄片の体積は $A(x)\,dx$。ここでは $A(x)=2x$ です。`,m`$V=\int_0^2 2x\,dx=[x^2]_0^2=4$。`),
  q("section-setup",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が縦 $1$、横 $x+1$ の長方形。体積の式は？`,m`$\int_0^1(x+1)\,dx$。`,m`縦と横を掛けて断面積を作ります。`,m`$A=1(x+1)=x+1$。`),
- q("section-value",m`$0\le x\le1$ で、$x$ 軸に垂直な断面の面積が $x+1$。体積は？`,m`$\dfrac32$。`,m`各項を積分します。`,m`$\left[\dfrac{x^2}{2}+x\right]_0^1=\dfrac32$。`),
- q("section-setup",m`断面積 $A(x)$ の単位が平方センチメートル、$x$ の単位がセンチメートル。$\int A(x)\,dx$ の単位と理由は？`,m`立方センチメートル。面積に厚みの長さを掛けて足すから。`,m`薄片の体積の単位を考えます。`,m`平方センチメートル×センチメートルが立方センチメートルです。`),
- q("section-value",m`$0\le x\le2$ で、$x$ 軸に垂直な断面が一辺 $x$ の正方形。体積は？`,m`$\dfrac83$。`,m`断面積は $x^2$。`,m`$\int_0^2x^2\,dx=\left[\dfrac{x^3}{3}\right]_0^2=\dfrac83$。`)
+ withResult(q("section-value",m`$0\le x\le1$ で、$x$ 軸に垂直な断面の面積が $x+1$。体積は？`,m`$\dfrac32$。`,
+  m`各項を積分します。`,m`断面積 $x+1$ に厚み $dx$ を掛けて足します。$\int_0^1(x+1)\,dx=\left[\dfrac{x^2}2+x\right]_0^1=\dfrac32$ です。`)),
+ withResult(q("section-setup",m`断面積 $A(x)$ の単位は平方センチメートル、$x$ の単位はセンチメートルです。$a<b$ のとき、$\int_a^b A(x)\,dx$ の単位とその理由は？`,m`立方センチメートル。面積に厚みの長さを掛けて足すから。`,
+  m`薄片の体積の単位を考えます。`,m`断面積に厚さを掛けた $A(x)\,dx$ の単位は $\mathrm{cm}^2\cdot\mathrm{cm}=\mathrm{cm}^3$。足しても単位は立方センチメートルです。`)),
+ withResult(q("section-value",m`$0\le x\le2$ で、$x$ 軸に垂直な断面が一辺 $x$ の正方形。体積は？`,m`$\dfrac83$。`,
+  m`正方形の面積を、どの範囲で積分しますか。`,m`断面積は一辺 $x$ の二乗です。体積は $\int_0^2x^2\,dx=\left[\dfrac{x^3}{3}\right]_0^2=\dfrac83$。`))
 ],[
  q("section-setup",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が一辺 $1+x$ の正方形。体積の式は？`,m`$\int_0^1(1+x)^2\,dx$。`,m`和全体が一辺です。`,m`$A=(1+x)^2$。その面積に厚み $dx$ を掛けます。`),
- q("section-value",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が一辺 $1+x$ の正方形。体積は？`,m`$\dfrac73$。`,m`一辺全体を二乗した式を積分します。`,m`$\int_0^1(1+2x+x^2)\,dx=1+1+\dfrac13=\dfrac73$。`)
+ withResult(q("section-value",m`$0\le x\le1$ で、$x$ 軸に垂直な断面が一辺 $1+x$ の正方形。体積は？`,m`$\dfrac73$。`,
+  m`一辺全体を二乗した式を積分します。`,m`断面積は $(1+x)^2=1+2x+x^2$。体積は $\int_0^1(1+2x+x^2)\,dx=1+1+\dfrac13=\dfrac73$。`))
 ],"m3-riemann-sums");
 
 add("disk-volume","回転体と円板の断面","軸から曲線までの線分を一周させると、断面の円板ができます。",[
@@ -143,24 +176,30 @@ add("disk-volume","回転体と円板の断面","軸から曲線までの線分�
  m`$f(x)=\sqrt x$ なら、円の面積 $A=\pi r^2$ の半径 $r$ に $\sqrt x$ を入れ、$A(x)=\pi(\sqrt x)^2=\pi x$。この断面積に厚み $dx$ を掛けて積み重ねます。`
 ],m`回転軸から境界までの距離が半径です。その半径で円の面積を求めます。`,[
  ex("根号は半径",q("disk-setup",m`$0\le x\le1$、$0\le y\le\sqrt x$ を $x$ 軸のまわりに回した体積の式は？`,m`$V=\pi\int_0^1x\,dx$。`,m`半径は軸からの距離 $\sqrt x$。`,m`断面積は $\pi(\sqrt x)^2=\pi x$。厚みは $dx$。`)),
- ex("円の面積を積み重ねる",q("disk-value",m`$0\le x\le1$、$0\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$\dfrac{\pi}{2}$。`,m`円板の断面積を積分します。`,m`$\pi\int_0^1x\,dx=\pi\left[\dfrac{x^2}{2}\right]_0^1=\dfrac{\pi}{2}$。`))
+ ex("円の面積を積み重ねる",withResult(q("disk-value",m`$0\le x\le1$、$0\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$\dfrac{\pi}{2}$。`,
+  m`円板の断面積を積分します。`,m`半径 $\sqrt x$ の円の面積は $\pi(\sqrt x)^2=\pi x$。体積は $\pi\int_0^1x\,dx=\pi\left[\dfrac{x^2}{2}\right]_0^1=\dfrac{\pi}{2}$。`)))
 ],[s("disk-setup","半径を二乗する",m`軸から非負の高さまでを回す円板では、半径の二乗に円周率を掛けたものが断面積です。`,m`A=\pi r^2`,m`$0\le x\le1$、$0\le y\le3x$ の領域を $x$ 軸のまわりに回した立体の体積を積分で表しなさい。`,m`半径は $x$ 軸からの距離 $3x$、厚みは $dx$ なので、$V=\pi\int_0^1(3x)^2\,dx$ です。`),
  s("disk-value","円の面積を積分する",m`半径 $r(x)$ が連続で非負なら、円板の面積を厚みの方向に積分します。`,m`V=\pi\int_a^b r(x)^2\,dx`,m`$0\le x\le1$、$0\le y\le3x$ の領域を $x$ 軸のまわりに回した立体の体積は？`,m`半径は $3x$。$V=\pi\int_0^1(3x)^2\,dx=\pi[3x^3]_0^1=3\pi$ です。`)],[
  q("disk-setup",m`半径 $r$ の円の面積は？`,m`$\pi r^2$。`,m`半径を $2$ 倍にすると、面積は何倍になりますか。`,m`$A=\pi\cdot r\cdot r=\pi r^2$。`),
  q("disk-value",m`$(\sqrt x)^2$ は $x\ge0$ で何になりますか。`,m`$x$。`,m`$\sqrt x$ は、二乗すると何になる数ですか。`,m`非負の平方根を二乗すると元に戻ります。`)
 ],[
  q("disk-setup",m`$0\le x\le1$、$0\le y\le x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1x^2\,dx$。`,m`縦の線分を $x$ 軸のまわりに回すと、円の半径になるのはどの長さですか。`,m`縦の線分の長さは $x-0=x$ です。断面は半径 $x$ の円なので、断面積 $\pi x^2$ を $x$ で積分します。`),
- q("disk-value",m`$0\le x\le1$、$0\le y\le x$ の $x$ 軸回転の体積は？`,m`$\dfrac\pi3$。`,m`半径を二乗して積分します。`,m`$\pi\left[\dfrac{x^3}{3}\right]_0^1=\dfrac\pi3$。`)
+ withResult(q("disk-value",m`$0\le x\le1$、$0\le y\le x$ の $x$ 軸回転の体積は？`,m`$\dfrac\pi3$。`,
+  m`$x$ 軸に垂直な断面は、半径がいくつの円ですか。`,m`半径は軸から上端までの距離 $x$。体積は $\pi\int_0^1x^2\,dx=\pi\left[\dfrac{x^3}3\right]_0^1=\dfrac\pi3$ です。`))
 ],[
  q("disk-setup",m`$0\le x\le1$、$0\le y\le2x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1 4x^2\,dx$。`,m`円の面積 $A=\pi r^2$ に、軸からの距離 $r=2x$ を入れます。`,m`$r=2x$、$A=\pi(2x)^2=4\pi x^2$。`),
- q("disk-value",m`$0\le x\le1$、$0\le y\le2x$ の $x$ 軸回転の体積は？`,m`$\dfrac{4\pi}{3}$。`,m`断面積は $4\pi x^2$。`,m`$4\pi\int_0^1x^2\,dx=\dfrac{4\pi}{3}$。`),
+ withResult(q("disk-value",m`$0\le x\le1$、$0\le y\le2x$ の $x$ 軸回転の体積は？`,m`$\dfrac{4\pi}{3}$。`,
+  m`半径が $2$ 倍になると、円の面積は何倍になりますか。`,m`半径 $2x$ の円の面積は $\pi(2x)^2=4\pi x^2$。体積は $4\pi\int_0^1x^2\,dx=\dfrac{4\pi}{3}$。`)),
  q("disk-setup",m`$0\le x\le1$、$0\le y\le e^x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1e^{2x}\,dx$。`,m`断面は半径 $e^x$ の円なので、$A=\pi r^2$ を使います。`,m`$r=e^x>0$ より $A=\pi(e^x)^2=\pi e^{2x}$。`),
- q("disk-value",m`$0\le x\le1$、$0\le y\le e^x$ の $x$ 軸回転の体積は？`,m`$\dfrac\pi2(e^2-1)$。`,m`$\left(\dfrac12e^{2x}\right)'=e^{2x}$ なので、原始関数は $\dfrac12e^{2x}$ です。`,m`$\pi\left[\dfrac12e^{2x}\right]_0^1=\dfrac\pi2(e^2-1)$。`),
- q("disk-setup",m`$0\le x\le2$、$0\le y\le1$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^2 1\,dx$。`,m`断面は半径一定の円です。`,m`$A=\pi$、長さ方向は $[0,2]$。`),
+ withResult(q("disk-value",m`$0\le x\le1$、$0\le y\le e^x$ の $x$ 軸回転の体積は？`,m`$\dfrac\pi2(e^2-1)$。`,
+  m`半径を二乗すると指数はどう変わりますか。積分では指数の係数にも注意します。`,m`半径は $e^x$、断面積は $\pi(e^x)^2=\pi e^{2x}$ です。体積は $\pi\int_0^1e^{2x}\,dx=\dfrac\pi2[e^{2x}]_0^1=\dfrac\pi2(e^2-1)$ です。`)),
+ q("disk-setup",m`$0\le x\le2$、$0\le y\le1$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^2 1\,dx$。`,
+  m`断面は半径一定の円です。`,m`半径が常に $1$ なので断面積は $\pi$。これを $x=0$ から $2$ まで積分します。`),
  withResult(q("disk-value",m`$0\le x\le2$、$0\le y\le1$ の $x$ 軸回転の体積は？`,m`$2\pi$。`,m`$x$ 軸に垂直に切った円の半径を読み取ります。`,m`$x$ 軸から上端までの距離は常に $1$。断面積は $\pi\cdot1^2=\pi$ なので、体積は $\int_0^2\pi\,dx=2\pi$ です。`))
 ],[
  q("disk-setup",m`$0\le x\le2$、$0\le y\le\sqrt x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^2x\,dx$。`,m`半径の二乗は $x$。`,m`$A=\pi(\sqrt x)^2=\pi x$ を、体積の式 $V=\int_0^2 A(x)\,dx$ に入れます。`),
- q("disk-value",m`$0\le x\le2$、$0\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$2\pi$。`,m`円板の断面積を積分します。`,m`$\pi\left[\dfrac{x^2}{2}\right]_0^2=2\pi$。`)
+ withResult(q("disk-value",m`$0\le x\le2$、$0\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$2\pi$。`,
+  m`円板の断面積を積分します。`,m`半径は $\sqrt x$ なので断面積は $\pi x$。体積は $\pi\int_0^2x\,dx=\pi\left[\dfrac{x^2}2\right]_0^2=2\pi$ です。`))
 ],"m3-cross-section-volume");
 
 add("washer-volume","円環の断面と回転体","回転しても埋まらない穴は、外の円板から内の円板を引いて除きます。",[
@@ -168,28 +207,43 @@ add("washer-volume","円環の断面と回転体","回転しても埋まらな�
  m`外側の円の面積 $\pi f^2$ から、穴の円の面積 $\pi g^2$ を引くので、断面積は $\pi(f^2-g^2)$ です。ここでは回転軸をまたがず、外・内が明確な領域を扱います。`
 ],m`回転軸から測った外半径と内半径を別々に二乗します。`,[
  ex("外側と内側を別々に測る",q("washer-setup",m`$0\le x\le1$、$x\le y\le1$ を $x$ 軸回転した体積の式は？`,m`$\pi\int_0^1(1-x^2)\,dx$。`,m`外半径 $1$、内半径 $x$。`,m`$A=\pi(R^2-r^2)$ に外半径 $R=1$、内半径 $r=x$ を入れると、$A=\pi(1-x^2)$。`)),
- ex("二つの円の面積の差を積分",q("washer-value",m`$0\le x\le1$、$x\le y\le1$ の $x$ 軸回転の体積は？`,m`$\dfrac{2\pi}{3}$。`,m`円環の断面積は $\pi(1-x^2)$。`,m`$\pi\int_0^1(1-x^2)\,dx=\pi\left(1-\dfrac13\right)=\dfrac{2\pi}{3}$。`))
+ ex("二つの円の面積の差を積分",withResult(q("washer-value",m`$0\le x\le1$、$x\le y\le1$ の $x$ 軸回転の体積は？`,m`$\dfrac{2\pi}{3}$。`,
+  m`軸から遠い端と近い端までの距離をそれぞれ求めます。`,m`外半径は $1$、内半径は $x$。断面積は $\pi\cdot1^2-\pi x^2$ なので、体積は $\pi\int_0^1(1-x^2)\,dx=\pi\left(1-\dfrac13\right)=\dfrac{2\pi}{3}$。`)))
 ],[s("washer-setup","二乗の差",m`外半径 $R$、内半径 $r$、$R\ge r\ge0$ の円環は、外円から内円を除いたものです。`,m`A=\pi(R^2-r^2)`,m`外半径 $R=2$、内半径 $r=1$ の円環の面積は？`,m`$A=\pi\cdot2^2-\pi\cdot1^2=3\pi$。外円から内円の面積を引きます。`),
  s("shifted-setup","軸からの距離を作り直す",m`軸に垂直な線分を見ます。領域が軸の片側にあるとき、遠い端までの距離が外半径 $R$、近い端までが内半径 $r$ です。`,m`A=\pi(R^2-r^2)`,m`$0\le x\le1$、$0\le y\le x$ の領域を $y=4$ のまわりに回した立体の体積を積分で表しなさい。`,m`軸は上にあるので、外半径は $4-0=4$、内半径は $4-x$ です。$V=\pi\int_0^1\bigl(16-(4-x)^2\bigr)\,dx$ です。`),
  s("shifted-value","軸の位置から二つの半径を測る",m`$0\le x\le1$、$0\le y\le x$ の領域を $y=4$ のまわりに回します。外半径は $4$、内半径は $4-x$ です。`,m`V=\pi\int_0^1\bigl(16-(4-x)^2\bigr)\,dx=\frac{11\pi}3`,m`同じ領域 $0\le x\le1$、$0\le y\le x$ を $y=-4$ のまわりに回すと、体積は？`,m`軸は下にあるので、外半径は $x+4$、内半径は $4$ です。$V=\pi\int_0^1\bigl((x+4)^2-16\bigr)\,dx=\frac{13\pi}3$ です。`),
  s("washer-value","外内を確認して積分",m`区間で外内が入れ替わらず、半径が連続で非負なら、円環の面積を積分できます。`,m`V=\pi\int_a^b(R^2-r^2)\,dx`,m`$0\le x\le1$、$x\le y\le3x$ の領域を $x$ 軸のまわりに回した立体の体積は？`,m`外半径は $3x$、内半径は $x$。$V=\pi\int_0^1\bigl((3x)^2-x^2\bigr)\,dx=\frac{8\pi}3$ です。`)],[
- q("washer-setup",m`外半径 $3$、内半径 $1$ の円環の断面積を式で表しなさい。`,m`$\pi(3^2-1^2)=8\pi$。`,m`外側の円の面積から、穴の円の面積を引きます。`,m`$9\pi-\pi=8\pi$。`),
+ withResult(q("washer-setup",m`外半径 $3$、内半径 $1$ の円環の断面積を式で表しなさい。`,m`$\pi(3^2-1^2)=8\pi$。`,
+  m`外側の円の面積から、穴の円の面積を引きます。`,m`外側の円から穴の面積を引くと、$\pi\cdot3^2-\pi\cdot1^2=8\pi$ です。`)),
  q("washer-value",m`$\int_0^1(1-x^2)\,dx$ は？`,m`$\dfrac23$。`,m`各項を積分します。`,m`$1-\dfrac13=\dfrac23$。`)
 ],[
- q("washer-setup",m`$0\le x\le1$、$x\le y\le2x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1((2x)^2-x^2)\,dx$。`,m`外半径は $2x$、内半径は $x$。`,m`断面積は $3\pi x^2$。`),
- q("washer-value",m`$0\le x\le1$、$x\le y\le2x$ の $x$ 軸回転の体積は？`,m`$\pi$。`,m`二乗の差は $3x^2$。`,m`$3\pi\int_0^1x^2\,dx=\pi$。`)
+ q("washer-setup",m`$0\le x\le1$、$x\le y\le2x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1((2x)^2-x^2)\,dx$。`,
+  m`穴の半径も、回転軸からの距離で測ります。`,m`軸から遠い端は $y=2x$、近い端は $y=x$ です。円の面積を引くと、断面積は $\pi(2x)^2-\pi x^2=3\pi x^2$ です。`),
+ withResult(q("washer-value",m`$0\le x\le1$、$x\le y\le2x$ の $x$ 軸回転の体積は？`,m`$\pi$。`,
+  m`同じ位置で、外側の円から穴の面積を引きます。`,m`外半径は $2x$、内半径は $x$ です。断面積は $\pi\{(2x)^2-x^2\}=3\pi x^2$ なので、体積は $3\pi\int_0^1x^2\,dx=\pi$。`))
 ],[
- q("washer-setup",m`$0\le x\le1$、$x^2\le y\le x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1(x^2-x^4)\,dx$。`,m`$[0,1]$ では $x\ge x^2\ge0$。`,m`外半径 $x$、内半径 $x^2$ を二乗します。`),
- q("washer-value",m`$0\le x\le1$、$x^2\le y\le x$ の $x$ 軸回転の体積は？`,m`$\dfrac{2\pi}{15}$。`,m`回転軸から外縁までは $x$、穴の縁までは $x^2$。同じ位置の二つの円板の面積を引きます。`,m`$\pi\left[\dfrac{x^3}{3}-\dfrac{x^5}{5}\right]_0^1=\pi\left(\dfrac13-\dfrac15\right)=\dfrac{2\pi}{15}$。`),
- q("washer-setup",m`$0\le x\le2$、$1\le y\le2$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^2(4-1)\,dx$。`,m`両半径は一定です。`,m`外半径 $2$、内半径 $1$。`),
- q("washer-value",m`$0\le x\le2$、$1\le y\le2$ の $x$ 軸回転の体積は？`,m`$6\pi$。`,m`断面積一定の筒です。`,m`$3\pi\cdot2=6\pi$。`),
+ q("washer-setup",m`$0\le x\le1$、$x^2\le y\le x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1(x^2-x^4)\,dx$。`,
+  m`$[0,1]$ では $x\ge x^2\ge0$。`,m`外半径は $x$、内半径は $x^2$ です。断面積は $\pi x^2-\pi(x^2)^2=\pi(x^2-x^4)$ です。`),
+ withResult(q("washer-value",m`$0\le x\le1$、$x^2\le y\le x$ の $x$ 軸回転の体積は？`,m`$\dfrac{2\pi}{15}$。`,
+  m`軸から外縁と穴の縁までの距離を求め、二つの円の面積を引きます。`,m`$\pi\left[\dfrac{x^3}{3}-\dfrac{x^5}{5}\right]_0^1=\pi\left(\dfrac13-\dfrac15\right)=\dfrac{2\pi}{15}$。`),
+  {title:"",text:m`外半径は $x$、内半径は $x^2$。断面積は $\pi\{x^2-(x^2)^2\}$ なので、体積は $\pi\int_0^1(x^2-x^4)\,dx$ です。`}),
+ q("washer-setup",m`$0\le x\le2$、$1\le y\le2$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^2(4-1)\,dx$。`,
+  m`両半径は一定です。`,m`外半径は $2$、内半径は $1$ なので、断面積は $\pi(2^2-1^2)=3\pi$ で一定です。`),
+ withResult(q("washer-value",m`$0\le x\le2$、$1\le y\le2$ の $x$ 軸回転の体積は？`,m`$6\pi$。`,
+  m`断面積一定の筒です。`,m`外半径 $2$、内半径 $1$ なので、断面積は $\pi(2^2-1^2)=3\pi$。長さが $2$ なので、体積は $\int_0^2 3\pi\,dx=6\pi$ です。`)),
  q("shifted-setup",m`$0\le x\le1$、$0\le y\le x$ を $y=2$ のまわりに回す体積の式は？`,m`$\pi\int_0^1(4-(2-x)^2)\,dx$。`,m`縦の線分の両端から軸 $y=2$ までの距離を比べます。遠いのはどちらですか。`,m`外半径は $2-0=2$、内半径は $2-x$。外側の円から穴の面積を引くと、断面積は $\pi\{4-(2-x)^2\}$ です。`),
- q("shifted-value",m`$0\le x\le1$、$0\le y\le x$ を $y=2$ のまわりに回す体積は？`,m`$\dfrac{5\pi}{3}$。`,m`外半径 $2$、内半径 $2-x$。`,m`$\pi\int_0^1(4-(2-x)^2)\,dx=\pi\int_0^1(4x-x^2)\,dx=\dfrac{5\pi}{3}$。`)
+ withResult(q("shifted-value",m`$0\le x\le1$、$0\le y\le x$ を $y=2$ のまわりに回す体積は？`,m`$\dfrac{5\pi}{3}$。`,
+  m`回転軸は領域の上です。軸から遠いのは $y=0$ と $y=x$ のどちらですか。`,m`体積は $\pi\int_0^1(4x-x^2)\,dx=\pi\left(2-\dfrac13\right)=\dfrac{5\pi}3$ です。`),
+  {title:"",text:m`軸 $y=2$ から下端までの距離 $2-0=2$ が外半径、上端までの $2-x$ が内半径です。断面積は $\pi\{4-(2-x)^2\}=\pi(4x-x^2)$ です。`})
 ],[
- q("washer-setup",m`$0\le x\le1$、$x\le y\le\sqrt x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1(x-x^2)\,dx$。`,m`外半径 $\sqrt x$、内半径 $x$。`,m`$[0,1]$ で $\sqrt x\ge x$。二乗の差を使います。`),
- q("washer-value",m`$0\le x\le1$、$x\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$\dfrac\pi6$。`,m`断面積は $\pi(x-x^2)$。`,m`$\pi\left(\dfrac12-\dfrac13\right)=\dfrac\pi6$。`),
+ q("washer-setup",m`$0\le x\le1$、$x\le y\le\sqrt x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1(x-x^2)\,dx$。`,
+  m`外半径 $\sqrt x$、内半径 $x$。`,m`$[0,1]$ では $\sqrt x\ge x$。外半径 $\sqrt x$、内半径 $x$ なので、断面積は $\pi\{(\sqrt x)^2-x^2\}$ です。`),
+ withResult(q("washer-value",m`$0\le x\le1$、$x\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$\dfrac\pi6$。`,
+  m`軸からの二つの距離を別々に二乗します。`,m`外半径は $\sqrt x$、内半径は $x$。断面積は $\pi\{(\sqrt x)^2-x^2\}$ なので、体積は $\pi\int_0^1(x-x^2)\,dx=\pi\left(\dfrac12-\dfrac13\right)=\dfrac\pi6$ です。`)),
  q("shifted-setup",m`$0\le x\le1$、$0\le y\le x$ を $y=3$ のまわりに回す体積の式は？`,m`$\pi\int_0^1(9-(3-x)^2)\,dx$。`,m`軸は領域の上にあります。各境界までの距離を測ります。`,m`外半径は $3-0=3$、内半径は $3-x$。二乗差に円周率と厚みを掛けます。`),
- q("shifted-value",m`$0\le x\le1$、$0\le y\le x$ を $y=3$ のまわりに回す体積は？`,m`$\dfrac{8\pi}{3}$。`,m`外半径 $3$、内半径 $3-x$ を別々に二乗します。`,m`$\pi\int_0^1(9-(3-x)^2)\,dx=\pi\int_0^1(6x-x^2)\,dx=\pi\left(3-\dfrac13\right)=\dfrac{8\pi}{3}$。`)
+ withResult(q("shifted-value",m`$0\le x\le1$、$0\le y\le x$ を $y=3$ のまわりに回す体積は？`,m`$\dfrac{8\pi}{3}$。`,
+  m`軸が領域より上にあると、どちらの端が遠くなりますか。`,m`体積は $\pi\int_0^1(6x-x^2)\,dx=\pi\left(3-\dfrac13\right)=\dfrac{8\pi}3$ です。`),
+  {title:"",text:m`軸 $y=3$ から下端までの距離 $3-0=3$ が外半径、上端までの $3-x$ が内半径です。断面積は $\pi\{9-(3-x)^2\}=\pi(6x-x^2)$ です。`})
 ],"m3-disk-volume");
 
 add("rotation-direction","回転軸と積分方向","軸に垂直な断面を取ると、厚さの向きと半径を表す変数が決まります。",[
@@ -197,7 +251,8 @@ add("rotation-direction","回転軸と積分方向","軸に垂直な断面を取
  m`$x\ge0$ の領域で $y=x^2$ から半径を求めるときは $x=\sqrt y$ と読み直します。積分区間も $y$ の値で表します。回転軸を変えると、同じ平面図形でも断面の形が変わります。`
 ],m`円板・円環は回転軸に垂直な断面です。軸に合わせて切る方向を決めます。`,[
  ex("縦軸からの距離を半径にする",q("rotation-setup",m`$0\le y\le1$、$0\le x\le\sqrt y$ を $y$ 軸回転した体積の式は？`,m`$\pi\int_0^1y\,dy$。`,m`横に切り、半径を $y$ で表します。`,m`$r=\sqrt y$、$A=\pi y$、厚みは $dy$。`)),
- ex("縦の範囲を積分する",q("rotation-value",m`$0\le y\le1$、$0\le x\le\sqrt y$ の $y$ 軸回転の体積は？`,m`$\dfrac\pi2$。`,m`断面積 $\pi y$ を積分します。`,m`$\pi\left[\dfrac{y^2}{2}\right]_0^1=\dfrac\pi2$。`))
+ ex("縦の範囲を積分する",withResult(q("rotation-value",m`$0\le y\le1$、$0\le x\le\sqrt y$ の $y$ 軸回転の体積は？`,m`$\dfrac\pi2$。`,
+  m`回転軸に垂直に切り、横の長さを半径とします。`,m`横に切ると半径 $\sqrt y$ の円です。断面積 $\pi y$ を高さ方向に足すと、体積は $\pi\int_0^1y\,dy=\pi\left[\dfrac{y^2}2\right]_0^1=\dfrac\pi2$ です。`)))
 ],[s("rotation-setup","横に切る円板",m`$p$ は $[c,d]$ で連続で $p\ge0$ とします。$c\le y\le d,\ 0\le x\le p(y)$ の領域を $y$ 軸の周りに回すと、横の断面は半径 $p(y)$ の円板です。`,m`V=\pi\int_c^d p(y)^2\,dy`,m`$0\le y\le1$、$0\le x\le3y$ の領域を $y$ 軸のまわりに回した立体の体積を積分で表しなさい。`,m`横に切ると、半径は $y$ 軸から右端までの距離 $3y$。厚みは $dy$ なので $V=\pi\int_0^1(3y)^2\,dy$ です。`),
  s("vertical-washer-setup","横断面にある穴を引く",m`$y$ 軸のまわりに回すときは、横に切って二つの半径を測ります。断面積は外側の円から内側の穴を引いた面積で、厚みは $dy$ です。`,m`A(y)=\pi\bigl(R(y)^2-r(y)^2\bigr)`,m`$0\le y\le1$、$y\le x\le3$ の領域を $y$ 軸のまわりに回した立体の体積を積分で表しなさい。`,m`外半径は $3$、内半径は $y$。$V=\pi\int_0^1(9-y^2)\,dy$ です。`),
  s("vertical-washer-value","円環を縦に積み重ねる",m`連続で非負の外半径 $R(y)$、内半径 $r(y)$ が $R\ge r$ を満たす区間で、二乗差に円周率と厚みを掛けます。`,m`V=\pi\int_c^d(R(y)^2-r(y)^2)\,dy`,m`$0\le y\le1$、$y\le x\le3$ の領域を $y$ 軸のまわりに回した立体の体積は？`,m`外半径は $3$、内半径は $y$。$V=\pi\int_0^1(9-y^2)\,dy=\pi\left[9y-\frac{y^3}3\right]_0^1=\frac{26\pi}3$ です。`),
@@ -206,46 +261,67 @@ add("rotation-direction","回転軸と積分方向","軸に垂直な断面を取
  q("rotation-value",m`$\int_0^1y\,dy$ は？`,m`$\dfrac12$。`,m`$\dfrac{y^2}{2}$ を微分すると $y$ になるので、この原始関数を使います。`,m`$\left[\dfrac{y^2}{2}\right]_0^1=\dfrac12$。`)
 ],[
  q("rotation-setup",m`$0\le y\le2$、$0\le x\le y$ の $y$ 軸回転の体積の式は？`,m`$\pi\int_0^2y^2\,dy$。`,m`横の距離 $y$ が半径です。`,m`断面積は $\pi y^2$、縦の範囲は $[0,2]$。`),
- q("rotation-value",m`$0\le y\le2$、$0\le x\le y$ の $y$ 軸回転の体積は？`,m`$\dfrac{8\pi}{3}$。`,m`円板を縦に積み重ねます。`,m`$\pi\int_0^2y^2\,dy=\dfrac{8\pi}{3}$。`)
+ withResult(q("rotation-value",m`$0\le y\le2$、$0\le x\le y$ の $y$ 軸回転の体積は？`,m`$\dfrac{8\pi}{3}$。`,
+  m`円板を縦に積み重ねます。`,m`横に切ると半径 $y$ の円です。体積は $\pi\int_0^2y^2\,dy=\pi\left[\dfrac{y^3}3\right]_0^2=\dfrac{8\pi}3$ です。`))
 ],[
- q("rotation-setup",m`$0\le y\le1$、$0\le x\le2y$ の $y$ 軸回転の体積の式は？`,m`$\pi\int_0^1 4y^2\,dy$。`,m`断面は半径 $2y$ の円なので、$A=\pi r^2$ に $r=2y$ を入れます。`,m`$r=2y$、$A=4\pi y^2$。`),
- q("rotation-value",m`$0\le y\le1$、$0\le x\le2y$ の $y$ 軸回転の体積は？`,m`$\dfrac{4\pi}{3}$。`,m`縦の区間で断面積を積分します。`,m`$4\pi\int_0^1y^2\,dy=\dfrac{4\pi}{3}$。`),
+ q("rotation-setup",m`$0\le y\le1$、$0\le x\le2y$ の $y$ 軸回転の体積の式は？`,m`$\pi\int_0^1 4y^2\,dy$。`,
+  m`断面は半径 $2y$ の円なので、$A=\pi r^2$ に $r=2y$ を入れます。`,m`横に切った円の半径は $2y$ なので、断面積は $\pi(2y)^2=4\pi y^2$ です。`),
+ withResult(q("rotation-value",m`$0\le y\le1$、$0\le x\le2y$ の $y$ 軸回転の体積は？`,m`$\dfrac{4\pi}{3}$。`,
+  m`縦の区間で断面積を積分します。`,m`半径は $y$ 軸から右端までの距離 $2y$。円の面積は $\pi(2y)^2$ なので、体積は $4\pi\int_0^1y^2\,dy=\dfrac{4\pi}{3}$。`)),
  q("vertical-washer-setup",m`$0\le y\le1$、$y\le x\le1$ の $y$ 軸回転の体積の式は？`,m`$\pi\int_0^1(1-y^2)\,dy$。`,m`高さ $y$ で水平に切ります。回転軸から線分の両端まで、それぞれどれだけ離れていますか。`,m`回転軸は $x=0$。外半径は $1$、内半径は $y$ なので、断面積 $\pi(1-y^2)$ を $y$ で積分します。`),
- q("vertical-washer-value",m`$0\le y\le1$、$y\le x\le1$ の $y$ 軸回転の体積は？`,m`$\dfrac{2\pi}{3}$。`,m`円環の断面積を使います。`,m`$\pi\int_0^1(1-y^2)\,dy=\dfrac{2\pi}{3}$。`),
- q("rotation-setup",m`$0\le x\le1$、$x^2\le y\le1$ を $y$ 軸回転します。横に切った体積の式は？`,m`$\pi\int_0^1 y\,dy$。`,m`固定した $y$ での $x$ の範囲を解きます。`,m`$0\le y\le1$ で $0\le x\le\sqrt y$。半径の二乗は $y$。`),
- q("rotation-value",m`$0\le y\le2$、$0\le x\le1$ の $y$ 軸回転の体積は？`,m`$2\pi$。`,m`円柱としても確かめられます。`,m`$\pi\int_0^2 1\,dy=2\pi$。`)
+ withResult(q("vertical-washer-value",m`$0\le y\le1$、$y\le x\le1$ の $y$ 軸回転の体積は？`,m`$\dfrac{2\pi}{3}$。`,
+  m`横に切り、外側の円から穴の面積を引きます。`,m`軸 $x=0$ から右端までの距離 $1$ が外半径、左端までの $y$ が内半径です。体積は $\pi\int_0^1(1-y^2)\,dy=\pi\left(1-\dfrac13\right)=\dfrac{2\pi}3$ です。`)),
+ q("rotation-setup",m`$0\le x\le1$、$x^2\le y\le1$ の領域を $y$ 軸のまわりに回します。横に切り、体積を積分で表しなさい。`,m`$\pi\int_0^1 y\,dy$。`,
+  m`固定した $y$ での $x$ の範囲を解きます。`,m`$0\le y\le1$ で、$x^2\le y$ と $x\ge0$ から $0\le x\le\sqrt y$。円の半径は $\sqrt y$、断面積は $\pi y$ です。`),
+ withResult(q("rotation-value",m`$0\le y\le2$、$0\le x\le1$ の $y$ 軸回転の体積は？`,m`$2\pi$。`,
+  m`円柱としても確かめられます。`,m`高さによらず半径が $1$ なので、断面積は $\pi$。体積は $\pi\int_0^2 1\,dy=2\pi$。`))
 ],[
  q("rotation-setup",m`$0\le y\le2$、$0\le x\le\sqrt y$ の $y$ 軸回転の体積の式は？`,m`$\pi\int_0^2 y\,dy$。`,m`半径を二乗し、縦の端を使います。`,m`$A=\pi(\sqrt y)^2=\pi y$。`),
- q("rotation-value",m`$0\le y\le2$、$0\le x\le\sqrt y$ の $y$ 軸回転の体積は？`,m`$2\pi$。`,m`断面積は $\pi y$。`,m`$\pi\left[\dfrac{y^2}{2}\right]_0^2=2\pi$。`),
+ withResult(q("rotation-value",m`$0\le y\le2$、$0\le x\le\sqrt y$ の $y$ 軸回転の体積は？`,m`$2\pi$。`,
+  m`軸から右端までの距離を二乗して断面積を求めます。`,m`横に切ると半径 $\sqrt y$ の円です。体積は $\pi\int_0^2 y\,dy=\pi\left[\dfrac{y^2}2\right]_0^2=2\pi$ です。`)),
  q("vertical-washer-setup",m`$0\le y\le1$、$y\le x\le2$ の $y$ 軸回転の体積の式は？`,m`$\pi\int_0^1(4-y^2)\,dy$。`,m`横断面の外半径と内半径を分けます。`,m`外半径 $2$、内半径 $y$ より断面積は $\pi(4-y^2)$。これに厚み $dy$ を掛けて積分します。`),
- q("vertical-washer-value",m`$0\le y\le1$、$y\le x\le2$ の $y$ 軸回転の体積は？`,m`$\dfrac{11\pi}{3}$。`,m`円環の断面積 $\pi(4-y^2)$ を積分します。`,m`$\pi\left[4y-\dfrac{y^3}{3}\right]_0^1=\pi\left(4-\dfrac13\right)=\dfrac{11\pi}{3}$。`)
+ withResult(q("vertical-washer-value",m`$0\le y\le1$、$y\le x\le2$ の $y$ 軸回転の体積は？`,m`$\dfrac{11\pi}{3}$。`,
+  m`$y$ 軸は $x=0$ です。右端と左端のどちらが外側を描きますか。`,m`$\pi\left[4y-\dfrac{y^3}{3}\right]_0^1=\pi\left(4-\dfrac13\right)=\dfrac{11\pi}{3}$。`),
+  {title:"",text:m`外半径は $2$、内半径は $y$。横に切った断面積は $\pi(2^2-y^2)$ なので、体積は $\pi\int_0^1(4-y^2)\,dy$ です。`})
 ],"m3-washer-volume");
 
 add("graph-length","曲線の長さと小線分","曲線の短い区間を線分と見て、縦横の変化から長さを求めます。",[
  m`曲線を短い線分で近似すると、一片の長さは $\sqrt{(\Delta x)^2+(\Delta y)^2}$。$\Delta y$ はおよそ $f'(x)\Delta x$ なので、一片はおよそ $\sqrt{1+f'(x)^2}\Delta x$ です。`,
  m`$f$ が $[a,b]$ で連続微分可能なら、グラフの長さは $L=\int_a^b\sqrt{1+f'(x)^2}\,dx$。`
 ],m`導関数が区間全体で連続であることを確かめ、三平方で表した一片の長さを積分します。`,[
- ex("直線で公式を確かめる",q("length-setup",m`$y=\dfrac34x$、$0\le x\le4$ の長さの積分を立てなさい。`,m`$\int_0^4\sqrt{1+\left(\dfrac34\right)^2}\,dx$。`,m`傾きが縦の変化の割合です。`,m`$f'=\dfrac34$。一片の長さは $\dfrac54dx$、区間の幅は $4$。`)),
- ex("円弧の長さを積分する",q("length-value",m`$y=\sqrt{1-x^2}$、$0\le x\le\dfrac12$ の長さは？`,m`$\dfrac\pi6$。`,m`この区間では導関数が連続です。根号を整理してから置換します。`,m`$f'=-\dfrac{x}{\sqrt{1-x^2}}$ より長さは $\int_0^{\frac12}\dfrac1{\sqrt{1-x^2}}\,dx$。$x=\sin t$、$t:0\to\dfrac\pi6$、$\cos t>0$ なので積分は $\int_0^{\frac\pi6}1\,dt=\dfrac\pi6$。`))
+ ex("直線で公式を確かめる",q("length-setup",m`$y=\dfrac34x$、$0\le x\le4$ の長さの積分を立てなさい。`,m`$\int_0^4\sqrt{1+\left(\dfrac34\right)^2}\,dx$。`,
+  m`傾きが縦の変化の割合です。`,m`横に $dx$、縦に $\dfrac34\,dx$ 進みます。傾きが一定なので、小さな線分の長さは $\sqrt{1+\left(\dfrac34\right)^2}\,dx$ です。`)),
+ ex("円弧の長さを積分する",withResult(q("length-value",m`$y=\sqrt{1-x^2}$、$0\le x\le\dfrac12$ の長さは？`,m`$\dfrac\pi6$。`,
+  m`$y$ を微分し、$\sqrt{1+(y')^2}$ の根号の中を通分します。`,m`$x=\sin t$ と置くと、$x=0,\dfrac12$ に $t=0,\dfrac\pi6$ が対応します。$dx=\cos t\,dt$、$\sqrt{1-x^2}=\cos t>0$ なので、長さは $\int_0^{\frac\pi6}1\,dt=\dfrac\pi6$ です。`),
+  {title:"",text:m`$y'=-\dfrac{x}{\sqrt{1-x^2}}$ より $1+(y')^2=\dfrac1{1-x^2}$。長さは $\int_0^{\frac12}\dfrac1{\sqrt{1-x^2}}\,dx$ です。`}))
 ],[s("length-setup","縦の変化率を使う",m`連続微分可能なグラフで、横の変化と縦の変化を三平方で合成します。`,m`L=\int_a^b\sqrt{1+f'(x)^2}\,dx`,m`$0\le x\le2$ で $y=3x$ のグラフの長さを積分の式で表しなさい。`,m`$y'=3$ なので、$L=\int_0^2\sqrt{1+3^2}\,dx$ です。`),
  s("length-value","根号を整理して計算",m`導関数から長さの積分を作り、正の平方根として整理します。`,m`\int_0^2\sqrt{1+3^2}\,dx=2\sqrt{10}`,m`$y=\sqrt{1-x^2}$ の $0\le x\le\frac12$ の部分の長さを求めなさい。`,m`$\int_0^{\frac12}\dfrac1{\sqrt{1-x^2}}\,dx$。$x=\sin t$、$0\le t\le\dfrac\pi6$ では $\sqrt{1-\sin^2t}=\cos t>0$、$dx=\cos t\,dt$。答えは $\dfrac\pi6$。`)],[
  q("length-setup",m`横に $4$、縦に $3$ 動く線分の長さを表す式は？`,m`$\sqrt{4^2+3^2}$。`,m`横と縦の移動を二辺とすると、求める長さはどの辺ですか。`,m`長さを $\ell>0$ とすると $\ell^2=4^2+3^2$ より $\ell=\sqrt{4^2+3^2}$。`),
  q("length-value",m`$\sqrt{1+\left(\dfrac34\right)^2}$ は？`,m`$\dfrac54$。`,m`根号の中を通分します。`,m`$\sqrt{\dfrac{25}{16}}=\dfrac54$。`)
 ],[
- q("length-setup",m`$y=2x$、$0\le x\le1$ の長さの積分は？`,m`$\int_0^1\sqrt{1+2^2}\,dx$。`,m`縦の変化率は $f'(x)=2$。弧長の式 $\sqrt{1+f'(x)^2}$ にこの $2$ を入れます。`,m`$f'=2$、微小長さは $\sqrt5\,dx$。`),
+ q("length-setup",m`$y=2x$、$0\le x\le1$ の長さの積分は？`,m`$\int_0^1\sqrt{1+2^2}\,dx$。`,
+  m`傾きから、横の変化に対する縦の変化を考えます。`,m`傾きが $y'=2$ なので、横に $dx$ 進む間の長さは $\sqrt{1+2^2}\,dx$ です。`),
  withResult(q("length-value",m`$y=\dfrac34x$、$0\le x\le4$ の長さは？`,m`$5$。`,m`傾きが一定のとき、$\sqrt{1+(y')^2}$ はどうなりますか。`,m`$y'=\frac34$ なので $\sqrt{1+(\frac34)^2}=\frac54$。長さは $\int_0^4\frac54\,dx=5$。両端の距離 $\sqrt{4^2+3^2}=5$ と一致します。`))
 ],[
  q("length-setup",m`曲線 $y=2x^2+1$ のうち、$0\le x\le2$ の部分の長さを積分で表しなさい。`,m`$\displaystyle\int_0^2\sqrt{1+16x^2}\,dx$。`,
   m`短い区間の傾きから長さを作ります。根号の中で二乗するのは、曲線の高さですか、傾きですか。`,
   m`$y'=4x$。弧長の式の $\sqrt{1+(y')^2}$ は $\sqrt{1+16x^2}$ です。これを $x=0$ から $2$ まで積分します。`),
  q("length-value",m`直線 $y=4x+1$ のうち、$1\le x\le3$ の部分の長さは？`,m`$2\sqrt{17}$。`,m`直線の傾きと区間の幅に注目します。`,m`$y'=4$ で一定です。区間の幅は $3-1=2$ なので、長さは $\int_1^3\sqrt{1+4^2}\,dx=2\sqrt{17}$ です。`),
- q("length-setup",m`$y=\dfrac23x^{\frac32}$、$0\le x\le1$ の長さの積分は？`,m`$\int_0^1\sqrt{1+x}\,dx$。`,m`弧長の式 $\sqrt{1+f'(x)^2}$ に入る導関数を求めます。`,m`$f'=\sqrt x$ はこの区間で連続。$1+f'^2=1+x$。`),
- q("length-value",m`$y=\dfrac23x^{\frac32}$、$0\le x\le1$ の長さは？`,m`$\dfrac23(2\sqrt2-1)$。`,m`導関数の二乗を使って根号を簡単にします。`,m`$f'=\sqrt x$、$L=\int_0^1\sqrt{1+x}\,dx=\left[\dfrac23(1+x)^{\frac32}\right]_0^1$。`),
- q("length-setup",m`$y=-x$、$0\le x\le2$ の長さの積分は？`,m`$\int_0^2\sqrt{1+(-1)^2}\,dx$。`,m`横と縦の変化を三平方で合わせるので、縦の変化率 $-1$ は二乗して使います。`,m`$f'=-1$ を二乗するため負号は消えます。`),
- q("length-value",m`$y=-x$、$0\le x\le2$ の長さは？`,m`$2\sqrt2$。`,m`負の傾きでも微小長さは正です。`,m`$\int_0^2\sqrt2\,dx=2\sqrt2$。`)
+ q("length-setup",m`$y=\dfrac23x^{\frac32}$、$0\le x\le1$ の長さの積分は？`,m`$\int_0^1\sqrt{1+x}\,dx$。`,
+  m`弧長の式 $\sqrt{1+f'(x)^2}$ に入る導関数を求めます。`,m`$y'=\dfrac23\cdot\dfrac32\sqrt x=\sqrt x$ なので、$\sqrt{1+(y')^2}=\sqrt{1+x}$ です。`),
+ withResult(q("length-value",m`$y=\dfrac23x^{\frac32}$、$0\le x\le1$ の長さは？`,m`$\dfrac23(2\sqrt2-1)$。`,
+  m`導関数の二乗を使って根号を簡単にします。`,m`$\int_0^1\sqrt{1+x}\,dx=\left[\dfrac23(1+x)^{\frac32}\right]_0^1=\dfrac23(2\sqrt2-1)$ です。`),
+  {title:"",text:m`$y'=\sqrt x$ なので、$\sqrt{1+(y')^2}=\sqrt{1+x}$。これを $x=0$ から $1$ まで積分します。`}),
+ q("length-setup",m`$y=-x$、$0\le x\le2$ の長さの積分は？`,m`$\int_0^2\sqrt{1+(-1)^2}\,dx$。`,
+  m`横と縦の変化を三平方で合わせるので、縦の変化率 $-1$ は二乗して使います。`,m`$y'=-1$ なので、$\sqrt{1+(y')^2}=\sqrt{1+(-1)^2}$。下りでも長さは正です。`),
+ withResult(q("length-value",m`$y=-x$、$0\le x\le2$ の長さは？`,m`$2\sqrt2$。`,
+  m`負の傾きでも微小長さは正です。`,m`傾き $y'=-1$ は二乗するので、$\sqrt{1+(-1)^2}=\sqrt2$。長さは $\int_0^2\sqrt2\,dx=2\sqrt2$。`))
 ],[
- q("length-setup",m`$y=x^3$、$0\le x\le1$ の長さの積分は？計算は不要です。`,m`$\int_0^1\sqrt{1+9x^4}\,dx$。`,m`弧長の式 $\sqrt{1+f'(x)^2}$ の $f'(x)$ に、$3x^2$ を入れます。`,m`$f'=3x^2$ より $f'^2=9x^4$。`),
- q("length-value",m`$y=\sqrt{1-x^2}$、$0\le x\le\dfrac{\sqrt3}{2}$ の長さは？`,m`$\dfrac\pi3$。`,m`区間は $x=1$ に達せず、導関数は連続です。`,m`$L=\int_0^{\frac{\sqrt3}{2}}\dfrac1{\sqrt{1-x^2}}\,dx$。$x=\sin t$、$t:0\to\dfrac\pi3$、$\cos t>0$ なので $\int_0^{\frac\pi3}1\,dt=\dfrac\pi3$。`)
+ q("length-setup",m`$y=x^3$、$0\le x\le1$ の長さの積分は？計算は不要です。`,m`$\int_0^1\sqrt{1+9x^4}\,dx$。`,
+  m`長さの式では、傾き $y'$ 全体を二乗します。`,m`$y'=3x^2$ なので、$\sqrt{1+(y')^2}=\sqrt{1+9x^4}$ です。`),
+ withResult(q("length-value",m`$y=\sqrt{1-x^2}$、$0\le x\le\dfrac{\sqrt3}{2}$ の長さは？`,m`$\dfrac\pi3$。`,
+  m`区間は $x=1$ に達しないので、導関数は連続です。$1+(y')^2$ を通分します。`,m`$x=\sin t$ と置くと、$x=0,\dfrac{\sqrt3}2$ に $t=0,\dfrac\pi3$ が対応します。$dx=\cos t\,dt$、$\sqrt{1-x^2}=\cos t>0$ なので、長さは $\int_0^{\frac\pi3}1\,dt=\dfrac\pi3$ です。`),
+  {title:"",text:m`$y'=-\dfrac{x}{\sqrt{1-x^2}}$ より $1+(y')^2=\dfrac1{1-x^2}$。長さは $\int_0^{\frac{\sqrt3}2}\dfrac1{\sqrt{1-x^2}}\,dx$ です。`})
 ],"m3-definite-substitution");
 
 add("parametric-length","媒介変数と曲線の長さ","同じ時刻での横と縦の変化率から速さを作り、時間について積分します。",[
@@ -259,18 +335,24 @@ add("parametric-length","媒介変数と曲線の長さ","同じ時刻での横�
  q("param-speed",m`$x=\cos t$、$y=\sin t$ をそれぞれ微分すると？`,m`$x'=-\sin t$、$y'=\cos t$。`,m`微分したとき、どちらに負号が付きますか。`,m`$(\cos t)'=-\sin t$、$(\sin t)'=\cos t$ を、それぞれの座標に使います。`),
  q("param-length",m`$\int_0^{\frac\pi2}1\,dt$ は？`,m`$\dfrac\pi2$。`,m`一定の値に、媒介変数の区間の幅を掛けます。`,m`$[t]_0^{\frac\pi2}=\dfrac\pi2$。`)
 ],[
- q("param-speed",m`$x=2\cos t$、$y=2\sin t$、$0\le t\le\pi$ の速さと長さの積分は？`,m`速さ $2$、$\int_0^\pi2\,dt$。`,m`速さの式 $\sqrt{x'(t)^2+y'(t)^2}$ に、$x'=-2\sin t$、$y'=2\cos t$ を入れます。`,m`$\sqrt{4\sin^2t+4\cos^2t}=2$。半円を一度たどります。`),
- q("param-length",m`$x=2\cos t$、$y=2\sin t$、$0\le t\le\pi$ の長さは？`,m`$2\pi$。`,m`半円の速さは一定です。`,m`$L=\int_0^\pi2\,dt=2\pi$。`)
+ q("param-speed",m`$x=2\cos t$、$y=2\sin t$、$0\le t\le\pi$ の速さと長さの積分は？`,m`速さ $2$、$\int_0^\pi2\,dt$。`,
+  m`横と縦の変化率の二乗和を使います。`,m`$x'=-2\sin t$、$y'=2\cos t$ なので速さは $\sqrt{4\sin^2t+4\cos^2t}=2$。半円を一度たどります。`),
+ withResult(q("param-length",m`$x=2\cos t$、$y=2\sin t$、$0\le t\le\pi$ の長さは？`,m`$2\pi$。`,
+  m`二つの座標を微分し、速さが $t$ によって変わるかを確かめます。`,m`$x'=-2\sin t$、$y'=2\cos t$。速さは $\sqrt{4\sin^2t+4\cos^2t}=2$ で一定です。半円を一度たどるので、長さは $L=\int_0^\pi2\,dt=2\pi$。`))
 ],[
  q("param-speed",m`$x=3t$、$y=4t$、$0\le t\le1$ の速さと長さの積分は？`,m`速さ $5$、$\int_0^1 5\,dt$。`,m`一定の二つの変化率を合わせます。`,m`$x'=3$、$y'=4$、速さ $\sqrt{9+16}=5$。`),
  withResult(q("param-length",m`$x=3t$、$y=4t$、$0\le t\le1$ の長さは？`,m`$5$。`,m`横と縦の速度から、三平方の定理で速さを求めます。`,m`横と縦の速度は $3$ と $4$ なので、速さは $\sqrt{3^2+4^2}=5$。長さは $\int_0^1 5\,dt=5$ です。一直線に進むので両端の距離と一致します。`)),
  q("param-speed",m`$x=t$、$y=t^2$、$0\le t\le1$ の速さと長さの積分は？計算は不要です。`,m`速さ $\sqrt{1+4t^2}$、$\int_0^1\sqrt{1+4t^2}\,dt$。`,m`速さは横・縦の変化率の二乗和の平方根なので、$x'(t)$ と $y'(t)$ を求めます。`,m`$x'=1$、$y'=2t$ より速さは $\sqrt{1+(2t)^2}$。$x$ が増加し一度だけたどります。`),
- q("param-length",m`$x=3\cos t$、$y=3\sin t$、$0\le t\le\dfrac\pi2$ の長さは？`,m`$\dfrac{3\pi}{2}$。`,m`半径 $3$ の四分円です。`,m`速さ $\sqrt{9\sin^2t+9\cos^2t}=3$。$\int_0^{\frac\pi2}3\,dt=\dfrac{3\pi}{2}$。`),
+ withResult(q("param-length",m`$x=3\cos t$、$y=3\sin t$、$0\le t\le\dfrac\pi2$ の長さは？`,m`$\dfrac{3\pi}{2}$。`,
+  m`速さを積分し、半径 $3$ の四分円の長さと比べます。`,m`$x'=-3\sin t$、$y'=3\cos t$ なので、速さ $\sqrt{9\sin^2t+9\cos^2t}=3$。$\int_0^{\frac\pi2}3\,dt=\dfrac{3\pi}{2}$。`)),
  q("param-speed",m`$x=1-t$、$y=2t$、$0\le t\le1$ の速さと長さの積分は？`,m`速さ $\sqrt5$、$\int_0^1\sqrt5\,dt$。`,m`横の変化率が負でも二乗します。`,m`$x'=-1$、$y'=2$ より $\sqrt{1+4}=\sqrt5$。`),
- q("param-length",m`$x=1-t$、$y=2t$、$0\le t\le1$ の長さは？`,m`$\sqrt5$。`,m`一定の速さを積分します。`,m`$\int_0^1\sqrt5\,dt=\sqrt5$。`)
+ withResult(q("param-length",m`$x=1-t$、$y=2t$、$0\le t\le1$ の長さは？`,m`$\sqrt5$。`,
+  m`一定の速さを積分します。`,m`$x'=-1$、$y'=2$ なので、速さは $\sqrt{(-1)^2+2^2}=\sqrt5$。長さは $\int_0^1\sqrt5\,dt=\sqrt5$。`))
 ],[
- q("param-speed",m`$x=3\cos t$、$y=3\sin t$、$0\le t\le\pi$ の速さと長さの積分は？`,m`速さ $3$、$\int_0^\pi3\,dt$。`,m`三角関数の二乗和を使います。`,m`$\sqrt{9\sin^2t+9\cos^2t}=3$。半円を一度たどります。`),
- q("param-length",m`$x=\cos t$、$y=\sin t$、$0\le t\le\pi$ の長さは？`,m`$\pi$。`,m`単位半円を一度たどります。`,m`速さ $1$ より $\int_0^\pi1\,dt=\pi$。`)
+ q("param-speed",m`$x=3\cos t$、$y=3\sin t$、$0\le t\le\pi$ の速さと長さの積分は？`,m`速さ $3$、$\int_0^\pi3\,dt$。`,
+  m`三角関数の二乗和を使います。`,m`$x'=-3\sin t$、$y'=3\cos t$。速さは $\sqrt{9\sin^2t+9\cos^2t}=3$。半円を一度たどります。`),
+ withResult(q("param-length",m`$x=\cos t$、$y=\sin t$、$0\le t\le\pi$ の長さは？`,m`$\pi$。`,
+  m`単位半円を一度たどります。`,m`$x'=-\sin t$、$y'=\cos t$ なので、速さは $\sqrt{\sin^2t+\cos^2t}=1$。半円を一度たどるので、長さは $\int_0^\pi1\,dt=\pi$ です。`))
 ],"m3-graph-length");
 
 // Draw the strip when its sign is decided. The same data travel with the
@@ -358,28 +440,40 @@ add("parametric-area","媒介変数と面積の向き","横の幅を媒介変数
 const motion=(prompt:string)=>m`時刻 $t$ は秒、速度 $v$ はメートル毎秒。`+prompt;
 add("displacement-distance","変位と道のり","折り返すと変位では行きと帰りが打ち消し合い、道のりでは両方を足します。",[
  m`直線上の位置を $s(t)$、連続な速度を $v(t)=s'(t)$ とすると、時刻 $a$ から $b$ の変位は $s(b)-s(a)=\int_a^bv(t)\,dt$。位置の増減なので負にもなります。`,
- m`道のりは進む向きによらず長さを足すので、速さ $|v(t)|$ を積分した $\int_a^b|v(t)|\,dt$ です。速度がゼロになる時刻と前後の符号を調べ、折り返すところで分割します。`,
+ m`道のりは進む向きによらず長さを足すので、速さ $|v(t)|$ を積分した $\int_a^b|v(t)|\,dt$ です。速度が $0$ になる時刻と前後の符号を調べ、折り返すところで分割します。`,
  m`この教材では時刻の単位を秒、速度をメートル毎秒、位置・変位・道のりをメートルとします。初めの位置が必要なのは最終位置を求めるときです。`
 ],m`変位には符号付きの速度、道のりには非負の速さを使います。`,[
- ex("折り返す運動の変位",q("displacement",motion(m`$v(t)=t-1$、$0\le t\le2$ の変位は？`),m`$0$ メートル。`,m`位置の差なので符号付きで積分します。`,m`$\int_0^2(t-1)\,dt=\left[\dfrac{t^2}{2}-t\right]_0^2=0$。初めの位置に戻ります。`)),
- ex("戻っても道のりは消えない",q("distance",motion(m`$v(t)=t-1$、$0\le t\le2$ の道のりは？`),m`$1$ メートル。`,m`$t=1$ で負から正へ変わります。`,m`$-\int_0^1(t-1)\,dt+\int_1^2(t-1)\,dt=\dfrac12+\dfrac12=1$。`))
+ ex("折り返す運動の変位",withResult(q("displacement",motion(m`$v(t)=t-1$、$0\le t\le2$ の変位は？`),m`$0$ メートル。`,
+  m`変位は、終わりの位置と初めの位置の差です。`,m`変位は速度の符号を保って積分します。$\int_0^2(t-1)\,dt=\left[\dfrac{t^2}{2}-t\right]_0^2=0$ メートル。初めの位置に戻ります。`))),
+ ex("戻っても道のりは消えない",withResult(q("distance",motion(m`$v(t)=t-1$、$0\le t\le2$ の道のりは？`),m`$1$ メートル。`,
+  m`向きが変わる時刻の前後で速さを求めます。`,m`$t=1$ までの速度は非正なので、速さは $1-t$。その後は $t-1$ です。道のりは $\int_0^1(1-t)\,dt+\int_1^2(t-1)\,dt=\dfrac12+\dfrac12=1$ メートルです。`)))
 ],[s("displacement","位置の変化を積分する",m`連続な速度は位置の導関数です。変位は速度の符号を保って積分します。`,m`s(b)-s(a)=\int_a^bv(t)\,dt`,motion(m`$v(t)=t-3$、$0\le t\le5$ の変位は？`),m`負の速度も符号を保って足します。$\int_0^5(t-3)\,dt=\left[\frac{t^2}2-3t\right]_0^5=-\frac52$ メートルです。`),
  s("distance","折り返しで分けて足す",m`道のりは連続な速度の絶対値を積分します。指定時間全体の符号を調べ、負の区間では速度を反転します。`,m`D=\int_a^b|v(t)|\,dt`,motion(m`$v(t)=t-3$、$0\le t\le5$ の道のりは？`),m`$t=3$ で速度の符号が変わるので、$-\int_0^3(t-3)\,dt+\int_3^5(t-3)\,dt=\frac92+2=\frac{13}2$ メートルです。`)],[
- q("displacement",m`初めの位置が $3$ メートル、終わりの位置が $1$ メートルなら変位は？`,m`$-2$ メートル。`,m`終わりの位置から初めの位置を引きます。`,m`$1-3=-2$。`),
- q("distance",m`速度が $-2$ メートル毎秒のとき速さは？`,m`$2$ メートル毎秒。`,m`速度の負号が表すのは、向きですか、大きさですか。`,m`$|-2|=2$。`)
+ withResult(q("displacement",m`初めの位置が $3$ メートル、終わりの位置が $1$ メートルなら変位は？`,m`$-2$ メートル。`,
+  m`位置が小さくなったとき、変位の符号はどうなりますか。`,m`終わりの位置から初めの位置を引くので、変位は $1-3=-2$ メートルです。`)),
+ withResult(q("distance",m`速度が $-2$ メートル毎秒のとき速さは？`,m`$2$ メートル毎秒。`,m`速度の負号が表すのは、向きですか、大きさですか。`,m`速さは速度の絶対値なので、$|-2|=2$ メートル毎秒です。`))
 ],[
- q("displacement",motion(m`$v(t)=t-1$、$0\le t\le3$ の変位は？`),m`$\dfrac32$ メートル。`,m`速度は位置の導関数なので、その積分が位置の差である変位になります。`,m`$\left[\dfrac{t^2}{2}-t\right]_0^3=\dfrac92-3=\dfrac32$。`),
- q("distance",motion(m`$v(t)=t-1$、$0\le t\le3$ の道のりは？`),m`$\dfrac52$ メートル。`,m`道のりでは速さ $|t-1|$ を使います。$t=1$ で速度の符号が変わるので、そこで分けます。`,m`$-\int_0^1(t-1)\,dt+\int_1^3(t-1)\,dt=\dfrac12+2=\dfrac52$。`)
+ withResult(q("displacement",motion(m`$v(t)=t-1$、$0\le t\le3$ の変位は？`),m`$\dfrac32$ メートル。`,
+  m`速度は位置の導関数なので、その積分が位置の差である変位になります。`,m`変位は速度の符号を保って積分します。$\int_0^3(t-1)\,dt=\left[\dfrac{t^2}{2}-t\right]_0^3=\dfrac92-3=\dfrac32$ メートルです。`)),
+ withResult(q("distance",motion(m`$v(t)=t-1$、$0\le t\le3$ の道のりは？`),m`$\dfrac52$ メートル。`,
+  m`向きが変わる時刻を境に、速さ $|t-1|$ を書き分けます。`,m`$t=1$ で負から正に変わるので、速さは折り返すまでが $1-t$、その後が $t-1$。道のりは $\int_0^1(1-t)\,dt+\int_1^3(t-1)\,dt=\dfrac12+2=\dfrac52$ メートルです。`))
 ],[
- q("displacement",motion(m`$v(t)=-2$、$0\le t\le3$ の変位は？`),m`$-6$ メートル。`,m`負の向きに進み続けます。`,m`$\int_0^3(-2)\,dt=-6$。`),
- q("distance",motion(m`$v(t)=-2$、$0\le t\le3$ の道のりは？`),m`$6$ メートル。`,m`速度の負号は何を表しますか。道のりで使う量と区別します。`,m`道のりでは速さ $|-2|=2$ を使います。$\int_0^3 2\,dt=6$ です。`),
- q("displacement",motion(m`$v(t)=2t$、$0\le t\le2$ の変位は？`),m`$4$ メートル。`,m`速度の原始関数を使います。`,m`$\int_0^2 2t\,dt=[t^2]_0^2=4$。`),
- q("distance",motion(m`$v(t)=2t$、$0\le t\le2$ の道のりは？`),m`$4$ メートル。`,m`速度が負になる時間帯があるかを確かめ、速さを積分します。`,m`$|v|=2t$ なので $\int_0^2 2t\,dt=4$。`),
- q("displacement",motion(m`$v(t)=2-t$、$0\le t\le4$ の変位は？`),m`$0$ メートル。`,m`速度の符号を保ちます。`,m`$\left[2t-\dfrac{t^2}{2}\right]_0^4=8-8=0$。`),
- q("distance",motion(m`$v(t)=2-t$、$0\le t\le4$ の道のりは？`),m`$4$ メートル。`,m`速度が $0$ になるのはいつですか。その前後で速さをどう表しますか。`,m`$t=2$ で速度が正から負に変わります。前後で絶対値を外すと $\int_0^2(2-t)\,dt-\int_2^4(2-t)\,dt=2+2=4$ です。`)
+ withResult(q("displacement",motion(m`$v(t)=-2$、$0\le t\le3$ の変位は？`),m`$-6$ メートル。`,m`負の向きに進み続けます。`,m`負の向きに毎秒 $2$ メートル進むので、変位は $\int_0^3(-2)\,dt=-6$ メートルです。`)),
+ withResult(q("distance",motion(m`$v(t)=-2$、$0\le t\le3$ の道のりは？`),m`$6$ メートル。`,
+  m`速度の負号は何を表しますか。道のりで使う量と区別します。`,m`速さは $|-2|=2$ メートル毎秒。道のりは $\int_0^3 2\,dt=6$ メートルです。`)),
+ withResult(q("displacement",motion(m`$v(t)=2t$、$0\le t\le2$ の変位は？`),m`$4$ メートル。`,
+  m`速度の原始関数を使います。`,m`速度を符号付きで積分すると、変位は $\int_0^2 2t\,dt=[t^2]_0^2=4$ メートルです。`)),
+ withResult(q("distance",motion(m`$v(t)=2t$、$0\le t\le2$ の道のりは？`),m`$4$ メートル。`,
+  m`速度が負になる時間帯があるかを確かめ、速さを積分します。`,m`$0\le t\le2$ で $2t\ge0$ なので、速さも $2t$。道のりは $\int_0^2 2t\,dt=4$ メートルです。`)),
+ withResult(q("displacement",motion(m`$v(t)=2-t$、$0\le t\le4$ の変位は？`),m`$0$ メートル。`,
+  m`速度の符号を保ちます。`,m`行きと帰りの向きを区別するので、変位は $\int_0^4(2-t)\,dt=\left[2t-\dfrac{t^2}2\right]_0^4=0$ メートルです。`)),
+ withResult(q("distance",motion(m`$v(t)=2-t$、$0\le t\le4$ の道のりは？`),m`$4$ メートル。`,
+  m`速度が $0$ になるのはいつですか。その前後で速さをどう表しますか。`,m`$t=2$ で速度が正から負に変わり、その後の速さは $t-2$ です。道のりは $\int_0^2(2-t)\,dt+\int_2^4(t-2)\,dt=2+2=4$ メートルです。`))
 ],[
- q("displacement",motion(m`$v(t)=1-t$、$0\le t\le3$ の変位は？`),m`$-\dfrac32$ メートル。`,m`変位は $s(3)-s(0)=\int_0^3 v(t)\,dt$。ここに速度 $v(t)=1-t$ を入れます。`,m`$\left[t-\dfrac{t^2}{2}\right]_0^3=3-\dfrac92=-\dfrac32$。`),
- q("distance",motion(m`$v(t)=1-t$、$0\le t\le3$ の道のりは？`),m`$\dfrac52$ メートル。`,m`速度が $0$ になるのは何秒後ですか。`,m`$\int_0^1(1-t)\,dt-\int_1^3(1-t)\,dt=\dfrac12+2=\dfrac52$。`)
+ withResult(q("displacement",motion(m`$v(t)=1-t$、$0\le t\le3$ の変位は？`),m`$-\dfrac32$ メートル。`,
+  m`終わりと初めの位置の差には、速度の向きも反映させます。`,m`速度の符号を保つので、変位は $\int_0^3(1-t)\,dt=\left[t-\dfrac{t^2}{2}\right]_0^3=3-\dfrac92=-\dfrac32$ メートルです。`)),
+ withResult(q("distance",motion(m`$v(t)=1-t$、$0\le t\le3$ の道のりは？`),m`$\dfrac52$ メートル。`,
+  m`速度が $0$ になるのは何秒後ですか。`,m`$t=1$ で折り返すので、その後の速さは $t-1$。道のりは $\int_0^1(1-t)\,dt+\int_1^3(t-1)\,dt=\dfrac12+2=\dfrac52$ メートルです。`))
 ],"m3-signed-area");
 
 // The examples retain their original diagrams. These problems change one
@@ -407,12 +501,10 @@ const leftwardCurve=strip(powerPath(1,1,true,3),m`$x$ は $1$ から $0$ に減�
  m`$-\int_0^1t(-3t^2)\,dt$。`,m`$t$ が $0$ から $1$ に増えるとき、点は左右どちらへ動きますか。`,
  m`$dx=-3t^2\,dt$。高さ $t$ に $-dx$ を掛けて足します。`));
 const stopEarly=motion(m`$v(t)=2-t$、$0\le t\le3$ の`);
-const netMotion=q("displacement",stopEarly+"変位は？",m`$\dfrac32$ メートル。`,
- m`折り返した後の移動は、位置の変化にどう影響しますか。`,
- m`$t=2$ からは負の向きです。速度の符号を保ち、$\int_0^3(2-t)\,dt=\left[2t-\dfrac{t^2}2\right]_0^3=6-\dfrac92$。`);
-const totalMotion=q("distance",stopEarly+"道のりは？",m`$\dfrac52$ メートル。`,
- m`向きが変わるのは何秒後ですか。`,
- m`$t=2$ で折り返します。速さを足すので、$\int_0^2(2-t)\,dt+\int_2^3(t-2)\,dt=2+\dfrac12$。`);
+const netMotion=withResult(q("displacement",stopEarly+"変位は？",m`$\dfrac32$ メートル。`,
+  m`折り返した後の移動は、位置の変化にどう影響しますか。`,m`$t=2$ を過ぎると負の向きです。速度の符号を保つと、変位は $\int_0^3(2-t)\,dt=\left[2t-\dfrac{t^2}2\right]_0^3=6-\dfrac92=\dfrac32$ メートルです。`));
+const totalMotion=withResult(q("distance",stopEarly+"道のりは？",m`$\dfrac52$ メートル。`,
+  m`向きが変わるのは何秒後ですか。`,m`$t=2$ で折り返し、その後の速さは $t-2$。道のりは $\int_0^2(2-t)\,dt+\int_2^3(t-2)\,dt=2+\dfrac12=\dfrac52$ メートルです。`));
 const newOuterRadius=q("washer-setup",m`$0\le x\le1$、$x^2\le y\le\sqrt x$ の領域を $x$ 軸のまわりに回した体積を積分で表しなさい。`,
  m`$\pi\int_0^1(x-x^4)\,dx$。`,m`二つの半径をそれぞれ二乗すると？`,
  m`$[0,1]$ では $\sqrt x\ge x^2\ge0$。外半径 $\sqrt x$ の二乗は $x$、内半径 $x^2$ の二乗は $x^4$ です。`);
