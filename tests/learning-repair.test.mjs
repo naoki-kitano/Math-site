@@ -20,6 +20,30 @@ const signature=q=>[q.prompt,q.tex??'',...(q.options??[])].join('|').replace(/\\
 const at=Date.now()-2*DAY;
 const attempt=(exerciseId,reviewOf)=>({id:'trial',exerciseId,reviewOf,at,method:exerciseById[exerciseId].kind==='paper'?'self':'auto',outcome:'independent'});
 
+test('the visible step, without its authoring label, states when the geometric sum shortcut fails',async()=>{
+ const {formulaCorrespondence}=await loadContent('formula-correspondence');
+ const steps=slug=>formulaCorrespondence[slug].steps;
+ const [start,product,division,constant]=steps('mb-geometric-sum');
+ assert.match(start.text,/初項 \$1\$.*公比 \$2\$/);
+ assert.match(product.text,/次の項.*\$S\$ から \$2S\$ を引く/);
+ assert.match(division.text,/初項 \$a\$.*公比 \$r\$.*\$r\\ne1\$/);
+ assert.deepEqual(division.formulas,['S_n-rS_n=a-ar^n','S_n=\\frac{a(1-r^n)}{1-r}']);
+ assert.match(constant.text,/\$r=1\$.*\$1-r=0\$.*割れ.*\$a\$.*\$n\$/);
+ assert.deepEqual(constant.formulas,['S_n=na']);
+ assert.match(steps('mb-geometric').at(-1).text,/公比が \$0\$.*第 \$2\$ 項/);
+ assert.match(steps('mb-weighted-geometric')[1].text,/\$0-3=-3\$/);
+ // Check the text students read. The title and the notes below a step
+ // are also MathText. Internal labels and editor goals do not render.
+ for(const [slug,lesson] of Object.entries(formulaCorrespondence)){
+  for(const item of lesson.steps){
+   for(const value of [lesson.title,item.text,item.question,item.condition??lesson.check]){
+    if(!value)continue;
+    assert.doesNotMatch(value.replace(/\$[^$]*\$/g,''),/[0-9]/,slug+' '+value);
+   }
+  }
+ }
+});
+
 test('one curriculum route chooses the exact preparation, application, example and practice order',()=>{
  const checks=[],warm=[];
  for(const l of lessons){

@@ -4,7 +4,7 @@ const picture=(kind:string,stage:number)=>({kind:'ma-integer-'+kind,stage,animat
 const step=(label:string,text:string,formulas:string[]=[],kind?:string,stage=0):FormulaStep=>({label,text,formulas,...(kind?{diagram:picture(kind,stage)}:{})});
 export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
  'ma-divisors-primes':{
-  title:'積の組から、約数を拾う',goal:'正の約数を抜けなく見つけます。',check:'正の約数を扱います。1は素数ではありません。',
+  title:'積の組から、約数を拾う',goal:'正の約数を抜けなく見つけます。',check:m`正の約数を扱います。 $1$ は素数ではありません。`,
   steps:[
    step('相手を一緒に探す',m`$12$ を二つの正の整数の積にします。一方を見つけると、割り算で相手も決まります。`,[],'factor-pairs',0),
    step('逆の組は重ねない',m`調べる因数が $\sqrt{12}$ を超えると、前の組を逆にしたものになります。表の各組から約数を拾えば十分です。`,[],'factor-pairs',1),
@@ -38,7 +38,7 @@ export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-parity-proofs':{
-  title:'二倍の整数と、残る1を分ける',goal:'偶奇の定義に合う形を作ります。',check:m`$m,n$ は整数です。`,
+  title:m`二倍の整数と、残る $1$ を分ける`,goal:'偶奇の定義に合う形を作ります。',check:m`$m,n$ は整数です。`,
   steps:[
    step('別々の整数を表す',m`偶数を $2m$、奇数を $2n+1$ とします。二つの数を別々に選べるように、$m,n$ を使います。`,[m`2m+(2n+1)`]),
    step('偶数部分を一つにまとめる',m`二倍の部分はまとめられます。$m+n$ が整数なので、その二倍は偶数です。`,[m`2m+(2n+1)=\underbrace{2(m+n)}_{\text{偶数}}+1`]),
@@ -63,7 +63,7 @@ export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-euclidean-algorithm':{
-  title:'割る数と余りを、次の二数へ',goal:'公約数を変えずに小さい組へ移します。',check:'余りが0になったときの割る数が最大公約数です。',
+  title:'割る数と余りを、次の二数へ',goal:'公約数を変えずに小さい組へ移します。',check:m`余りが $0$ になったときの割る数が最大公約数です。`,
   steps:[
    step('最初の割り算',m`$84$ を $30$ で割ります。最大公約数を求める組を、割る数 $30$ と余り $24$ に置き換えます。`,[m`84=30\times2+24`]),
    {label:'次の役割へ移す',text:m`前の割る数が次に割られる数へ、余りが次の割る数へ移ります。`,formulas:[],motion:{source:m`84={\color{#176c82}{30}}\times2+{\color{#936114}{24}}`,target:m`{\color{#176c82}{30}}={\color{#936114}{24}}\times1+6`,parts:[{tex:m`\color{#176c82}{30}`,color:'#176c82'},{tex:m`\color{#936114}{24}`,color:'#936114'}]}},
@@ -100,7 +100,7 @@ export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-binary-notation':{
-  title:'桁・重み・余りを対応させる',goal:'位取りを使って表し方を変えます。',check:'二進法で使う数字は0と1です。',
+  title:'桁・重み・余りを対応させる',goal:'位取りを使って表し方を変えます。',check:m`二進法で使う数字は $0$ と $1$ です。`,
   steps:[
    step('各桁の重みをそろえる',m`$1101_{(2)}$ の各桁を、その位置が表す量に対応させます。$0$ の列も詰めません。`,[],'binary',0),
    step('桁の値を足す',m`各桁の数字と重みを掛け、その値を足すと十進法の数になります。`,[],'binary',1),
@@ -110,7 +110,7 @@ export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-coordinates-space':{
-  title:'0の成分から、平面と軸を読む',goal:'各座標の役割を見分けます。',check:'空間の直交座標を使います。',
+  title:m`$0$ の成分から、平面と軸を読む`,goal:'各座標の役割を見分けます。',check:'空間の直交座標を使います。',
   steps:[
    step('動かない方向を見つける',m`$(3,0,-2)$ は $y$ 方向に動かないので、$x,z$ の二方向が作る平面上です。`,[],'coordinates',0),
    step('二方向が0なら軸',m`$(2,0,0)$ は原点から $x$ 方向へ $2$ だけ進んだ点なので、$x$ 軸上です。`,[],'coordinates',1),

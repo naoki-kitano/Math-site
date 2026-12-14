@@ -46,7 +46,7 @@ export const mathBSocietyCorrespondence: Record<string, FormulaLesson> = {
     steps: [
       {label: '一回の実験', text: m`公平な硬貨を独立に $4$ 回投げるのが一回の実験です。表の回数を一つ記録します。`, formulas: [], diagram: scene('trials', 0)},
       {label: '同じ条件で繰り返す', text: m`同じ実験をあと $3$ 回行ったとします。各行の表を数えると、それぞれ一つの結果になります。`, formulas: [], diagram: scene('trials', 1)},
-      {label: '実験ごとに一点', text: '表が二回の行は二つあるので、「2」の位置に二点が積み上がります。', formulas: [], diagram: scene('trials', 2)},
+      {label: '実験ごとに一点', text: m`表が二回の行は二つあるので、「$2$」の位置に二点が積み上がります。`, formulas: [], diagram: scene('trials', 2)},
       {label: '結果の出どころ', text: 'シミュレーションが示すのは、仮定の下で起きる結果です。全校生徒の実態は、学校から偏りなく標本を選んで調べます。', formulas: []},
     ],
   },

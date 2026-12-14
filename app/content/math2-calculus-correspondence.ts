@@ -28,7 +28,7 @@ export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
   steps:[
    {label:'差を作る',text:'幅に対応する因子を取り出します。',formulas:[m`f(x+h)-f(x)=2xh+h^2`,m`=${t('h')}(2x+h)`]},
    {label:'幅を約分する',text:m`分子全体と分母を、同じ $h$ で割ります。`,formulas:[m`\dfrac{f(x+h)-f(x)}h`,m`=\dfrac{${t('h')}(2x+h)}{${t('h')}}=2x+h`]},
-   {label:'傾きの関数',text:m`どの $x$ でも、幅をゼロへ近づけると傾きは $2x$ です。`,formulas:[m`f'(x)=\lim_{h\to0}(2x+h)=2x`]},
+   {label:'傾きの関数',text:m`どの $x$ でも、幅を $0$ に近づけると傾きは $2x$ に近づきます。`,formulas:[m`f'(x)=\lim_{h\to0}(2x+h)=2x`]},
    {label:'点を決めた傾き',text:m`$x=3$ での傾きは、導関数に $3$ を入れた $6$。点の高さは元の関数に入れた $9$ です。`,formulas:[m`f'(3)=2\cdot3=6`,m`f(3)=3^2=9`]},
   ],
  },

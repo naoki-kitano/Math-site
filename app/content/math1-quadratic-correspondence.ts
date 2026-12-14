@@ -34,7 +34,7 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
   {label:'軸だけ分かる場合',text:m`軸が $x=1$、点 $(2,1),(3,7)$ を通る場合は、$a$ と高さ $k$ が未知数です。二点の条件を別々の行にします。`,formulas:[m`y=a(x-1)^2+k`,m`\begin{aligned}(2,1)&:\ a+k=1\\(3,7)&:\ 4a+k=7\end{aligned}`,m`3a=6\quad\Longrightarrow\quad a=2,\ k=-1`]}
  ]},
  'm1-quadratic-graph':{title:'平方の形とグラフの位置',goal:'',check:'',steps:[
-  {label:'頂点',text:m`$y=2(x-1)^2-3$ のグラフを考えます。平方がゼロになる $x=1$ で $y=-3$。ここが頂点です。`,formulas:[m`x-1=0\quad\Longrightarrow\quad(1,-3)`],diagram:{kind:'m1-quadratic-vertex',stage:0,animated:false}},
+  {label:'頂点',text:m`$y=2(x-1)^2-3$ では、平方が $0$ になる $x=1$ で $y$ が最小です。頂点は $(1,-3)$ です。`,formulas:[m`x-1=0\quad\Longrightarrow\quad(1,-3)`],diagram:{kind:'m1-quadratic-vertex',stage:0,animated:false}},
   {label:'対称な点',text:m`軸 $x=1$ から左右に $1$ 離れると、平方の中は $-1,1$。どちらも二乗が $1$ なので高さは同じです。`,formulas:[m`x=0,2\ \Rightarrow\  y=2\cdot1-3=-1`],diagram:{kind:'m1-quadratic-vertex',stage:1,animated:false}},
   {label:'曲線',text:m`平方の係数が正なので上向きに開きます。頂点と対称な二点を通る滑らかな放物線です。`,formulas:[],diagram:{kind:'m1-quadratic-vertex',stage:2,animated:false}}
  ]},
@@ -42,15 +42,15 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
   {label:'係数を読む',text:m`$x^2-2x-1=0$ を解きます。各項を一般形に合わせ、係数の符号も含めます。`,formulas:[m`{\color{#176c82}{a}}x^2+{\color{#936114}{b}}x+c=0`,m`a=1,\quad b=-2,\quad c=-1`]},
   {label:'判別式',text:m`同じ $b=-2$ を二乗し、$a,c$ の積を使います。`,formulas:[m`D=b^2-4ac`,m`D=(-2)^2-4(1)(-1)=8`]},
   {label:'公式の位置へ',text:m`分子は $-b$ と $\pm\sqrt D$、分母は $2a$ です。`,formulas:[m`x=\dfrac{\overbrace{-b}^{2}\pm\overbrace{\sqrt D}^{\sqrt8}}{\underbrace{2a}_{2}}`,m`x=\dfrac{2\pm2\sqrt2}{2}=1\pm\sqrt2`]},
-  {label:'根号が決める個数',text:m`平方根の中の $D$ が正なら二つ、ゼロなら同じ一つの値になります。負なら実数の平方根がありません。`,formulas:[m`D>0:\ -b+\sqrt D\ne-b-\sqrt D`,m`D=0:\ -b\pm0=-b`,m`D<0:\ \text{実数解なし}`]}
+  {label:'根号が決める個数',text:m`平方根の中の $D$ が正なら実数解は二つ。$D=0$ なら二つが重なり、$D<0$ なら実数解はありません。`,formulas:[m`D>0:\ -b+\sqrt D\ne-b-\sqrt D`,m`D=0:\ -b\pm0=-b`,m`D<0:\ \text{実数解なし}`]}
  ]},
  'm1-equation-graph':{title:'解の横座標を点へ戻す',goal:'',check:'',steps:[
   {label:'軸の条件',text:m`$y=x^2-x-2$ と $x$ 軸の共有点を求めます。$x$ 軸上では高さが $0$ です。`,formulas:[m`y=0\quad\Longrightarrow\quad x^2-x-2=0`],diagram:{kind:'m1-quadratic-intercepts',stage:0,animated:false}},
-  {label:'横座標',text:m`積がゼロなので、どちらかの因子がゼロです。`,formulas:[m`(x+1)(x-2)=0`,m`x=-1\ \text{または}\ x=2`],diagram:{kind:'m1-quadratic-intercepts',stage:1,animated:false}},
+  {label:'横座標',text:m`積が $0$ なので、少なくとも一方の因数が $0$ です。`,formulas:[m`(x+1)(x-2)=0`,m`x=-1\ \text{または}\ x=2`],diagram:{kind:'m1-quadratic-intercepts',stage:1,animated:false}},
   {label:'共有点',text:m`それぞれの横座標と、軸上の縦座標 $0$ を組にします。`,formulas:[m`x=-1\ \longmapsto\ (-1,0)`,m`x=2\ \longmapsto\ (2,0)`],diagram:{kind:'m1-quadratic-intercepts',stage:2,animated:false}}
  ]},
  'm1-quadratic-inequality-boundaries':{title:'今の不等号を満たす入力',goal:'',check:m`$x$ は実数です。`,steps:[
-  {label:'正になる入力',text:m`$(x-1)^2>0$ を解きます。平方は非負で、ゼロになるのは $x=1$ だけ。正にするにはその一点を除きます。`,formulas:[m`x\ne1`],diagram:{kind:'m1-quadratic-boundaries',stage:0,animated:false}},
+  {label:'正になる入力',text:m`$(x-1)^2>0$ を解きます。平方は負にならず、$0$ になるのは $x=1$ のときだけです。この一点を除きます。`,formulas:[m`x\ne1`],diagram:{kind:'m1-quadratic-boundaries',stage:0,animated:false}},
   {label:'ゼロ以下の入力',text:m`次に $(x-1)^2\le0$。平方は $0$ 以上なので、両立するのは $0$ のときだけです。`,formulas:[m`(x-1)^2=0\quad\Longrightarrow\quad x=1`],diagram:{kind:'m1-quadratic-boundaries',stage:1,animated:false}},
   {label:'負にならない式',text:m`$(x-1)^2+2<0$ なら、左辺は常に $2$ 以上。負にはならず、解はありません。`,formulas:[m`(x-1)^2+2\ge2>0`],diagram:{kind:'m1-quadratic-boundaries',stage:2,animated:false}}
  ]},

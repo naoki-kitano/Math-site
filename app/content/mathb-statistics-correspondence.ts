@@ -40,7 +40,7 @@ export const mathBStatisticsCorrespondence: Record<string, FormulaLesson> = {
   ]),
   'mb-continuous-distribution': lesson('区間を縮めると何が減るか', '確率密度の高さと区間の確率を区別します。', [
     {...step('区間の面積', m`$0$ から $4$ の一様分布。高さは $\frac14$ で、$1$ から $2$ の面積は $1\times\frac14=\frac14$ です。`), diagram: diagram('density', 0)},
-    {...step('一点に縮める', m`右端を左端の $1$ まで戻します。高さが同じでも幅が0になるので、$P(X=1)=0$ です。`), diagram: diagram('density', 1)},
+    {...step('一点に縮める', m`右端を左端の $1$ まで戻します。高さが同じでも幅が $0$ なら面積は $0$。したがって $P(X=1)=0$ です。`), diagram: diagram('density', 1)},
   ]),
   'mb-normal-distribution': lesson('同じ範囲を別の目盛りで読む', '境界までのずれを標準偏差で測ります。', [
     {...step('平均からの距離', m`$X\sim N(50,16)$。平均 $50$ から $54$ までの幅は、標準偏差 $4$ のちょうど一個分です。`), diagram: diagram('standard', 0)},

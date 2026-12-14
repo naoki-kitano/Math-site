@@ -106,7 +106,7 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-count-complement':{
-  title:'女子が0人の組を除く',goal:'求める条件とその反対で、全体を分けます。',check:m`女子 $3$ 人・男子 $4$ 人から $3$ 人を選びます。`,
+  title:m`女子が少なくとも一人いる組を数える`,goal:'求める条件とその反対で、全体を分けます。',check:m`女子 $3$ 人・男子 $4$ 人から $3$ 人を選びます。`,
   steps:[
    {label:'全体を分ける',text:m`各組を女子の人数別に分けると、$0,1,2,3$ 人のどれか一つにだけ入ります。`,formulas:[],diagram:view('complement',0)},
    {label:'少なくとも一人',text:m`求めるのは女子が $1,2,3$ 人の組。除くのは女子が $0$ 人、つまり全員男子の組だけです。`,formulas:[],diagram:view('complement',1)},

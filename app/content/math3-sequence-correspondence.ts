@@ -8,7 +8,7 @@ export const math3SequenceCorrespondence:Record<string,FormulaLesson>={
   check:m`$n$ は正の整数。$a_n$ は第 $n$ 項、$S_n$ は初項から第 $n$ 項までの和です。`,
   steps:[
    {label:'初項から二項分',text:m`項が $2,4,6$ と続く数列です。$S_2$ の添字 $2$ は、初項から二項分を足すことを表します。`,formulas:[],diagram:{kind:'sequence-range',stage:0}},
-   {label:'共通の項を引く',text:m`$S_3$ から $S_2$ を引くと、共通の初項と第2項が消え、第3項だけが残ります。`,formulas:[],diagram:{kind:'sequence-cancellation',stage:0}},
+   {label:'共通の項を引く',text:m`$S_3$ から $S_2$ を引くと、共通の初項と第 $2$ 項が消え、第 $3$ 項だけが残ります。`,formulas:[],diagram:{kind:'sequence-cancellation',stage:0}},
    {label:'第n項を取り出す',text:m`一般の部分和でも、初項から第 $n-1$ 項までが共通です。差を取ると第 $n$ 項になります。`,formulas:[m`a_n=S_n-S_{n-1}\quad(n\ge2)`,m`a_1=S_1`]}
   ]
  },
@@ -17,7 +17,7 @@ export const math3SequenceCorrespondence:Record<string,FormulaLesson>={
   goal:'等比数列の有限和を導いてから、その極限を考えます。',
   check:m`$N$ は正の整数。$r=1$ なら $S_N=Na$。$a=0$ なら全項が $0$ で、級数の和も $0$ です。`,
   steps:[
-   {label:'各項に公比を掛ける',text:m`初項 $a$、公比 $r$ の最初の3項を考えます。和全体に $r$ を掛けると、各項が一つ先の項になります。`,formulas:[],diagram:{kind:'sequence-geometric',stage:0}},
+   {label:'各項に公比を掛ける',text:m`初項 $a$、公比 $r$ の最初の $3$ 項を考えます。和全体に $r$ を掛けると、各項が一つ先の項になります。`,formulas:[],diagram:{kind:'sequence-geometric',stage:0}},
    {label:'同じ項をそろえる',text:m`$rS_3$ を一項分右へずらすと、同じ項が縦にそろいます。二つの式を引くと、中間の項が消えます。`,formulas:[],diagram:{kind:'sequence-geometric',stage:1}},
    {label:'有限和を求める',text:m`$N$ 項でも同じように中間の項が消えます。$r\ne1$ なら、残った式の両辺を $1-r$ で割れます。`,formulas:[m`(1-r)S_N=a-ar^N`,m`S_N=\dfrac{a(1-r^N)}{1-r}`]},
    {label:'有限和の極限を取る',text:m`$a\ne0$ の場合、級数が収束する条件は $|r|<1$。このとき $r^N\to0$ なので、部分和の極限が求まります。`,formulas:[m`\lim_{N\to\infty}S_N=\dfrac{a}{1-r}\quad(|r|<1)`]}

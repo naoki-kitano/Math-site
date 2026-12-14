@@ -18,7 +18,25 @@
 .mb-seq-tile.lower {color:#835119; border-color:#bb996c}
 .mb-seq-tile,.mb-seq-block {transition: transform .82s ease-in-out, opacity .46s ease, color .65s}
 .mb-seq-tile.paired {color:#617078; border-color:#a8b8bf}
-.mb-seq-header {margin-bottom:.15rem}
+/* One column is one power. Subtract only after the lower row has arrived. */
+.mb-shifted-sum {--powers:5;max-width:23rem;margin:auto}
+.mb-shifted-sum[data-weighted=true] {--powers:4}
+.mb-sum-row {display:grid;grid-template-columns:3.35rem repeat(var(--powers),minmax(0,1fr));align-items:center;line-height:1.6;text-align:center;padding-block:4px;color:#176c82}
+.mb-sum-row .formula {color:inherit}
+.mb-sum-label {text-align:right}
+.mb-coefficient {position:relative}
+.mb-plus {position:absolute;left:0;transform:translateX(-50%);color:var(--ink)}
+.mb-powers,.mb-differences {color:var(--ink)}
+.mb-shifted-sum[data-weighted=true] .mb-sum-label {text-align:center}
+.mb-product {color:#925516}
+.mb-sum-outcome {border-top:1px solid #b9cad3;margin-top:4px}
+.mb-shifted-sum[data-shifted=false] :is(.mb-product,.mb-sum-outcome) {visibility:hidden;opacity:0}
+.mb-shifted-sum[data-shifted=true] {
+ & .mb-product {transition:opacity .2s ease}
+ & .mb-product .mb-coefficient {transform:translateX(100%);transition:transform .7s ease-in-out .14s}
+ & .mb-coefficient[data-cancels]>.formula {color:#617078;transition:color .2s ease .84s}
+ & .mb-sum-outcome {transition:opacity .24s ease .84s}
+}
 .mb-seq-legend {display:flex; justify-content:center; flex-wrap:wrap; column-gap:.9rem; row-gap:.3rem}
 .mb-seq-legend span {white-space:nowrap}
 .mb-seq-legend i {display:inline-block;width:.65em;height:.65em;border:1px solid #546876;margin-right:.25em}

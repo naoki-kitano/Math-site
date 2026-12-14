@@ -49,7 +49,7 @@ export const math2ExplogCorrespondence:Record<string,FormulaLesson>={
   title:'十の指数と、数字の位置',goal:'対数から求めた範囲を、実際の位取りに対応させます。',check:m`この教材の $\log$ の底は $10$ です。`,
   steps:[
    {label:'整数の桁数',text:m`正の整数 $N$ で $2\le\log N<3$ なら、$100\le N<1000$。百・十・一の三つの位を持ちます。`,formulas:[],diagram:{kind:'m2-explog-digits',stage:0}},
-   {label:'小数の最初の数字',text:m`$-4\le\log q<-3$ なら、$0.0001\le q<0.001$。小数第三位までは $0$ で、第四位が最初のゼロでない数字です。`,formulas:[],diagram:{kind:'m2-explog-digits',stage:1}},
+   {label:'小数の最初の数字',text:m`$-4\le\log q<-3$ なら、$0.0001\le q<0.001$。小数第 $3$ 位までが $0$ で、第 $4$ 位に初めて $0$ 以外の数字が現れます。`,formulas:[],diagram:{kind:'m2-explog-digits',stage:1}},
    {label:'与えられた上下限で判断する',text:m`$0.30102<\log2<0.30104$ なら、下の範囲は整数の境界をまたぎません。$2^{10}$ は四桁と確定できます。`,formulas:[m`3.0102<\log(2^{10})<3.0104`,m`10^3<2^{10}<10^4`]}
   ]
  }

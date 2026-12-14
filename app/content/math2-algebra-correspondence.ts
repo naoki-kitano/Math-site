@@ -52,7 +52,7 @@ export const math2AlgebraCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'rational-product':{
-  title:'掛けて1になる式を使う',goal:'逆数の定義から、割り算の書き換えを確かめます。',check:'',
+  title:m`掛けて $1$ になる式を使う`,goal:'逆数の定義から、割り算の書き換えを確かめます。',check:'',
   steps:[
    line('逆数を確かめる',m`$\frac45$ に掛けて $1$ になる数は $\frac54$。これが逆数です。`,m`\dfrac45\cdot\dfrac54=1`,m`\dfrac23\div\dfrac45=\dfrac23\cdot\dfrac54`),
    line('元の条件を残す',m`分母と割る式は $0$ にできません。元の分母から $x\ne2,-2$。割る式が $0$ になる $x=-1$ も除きます。`,m`\dfrac{x+1}{x-2}\div\dfrac{x+1}{x+2}`,m`x\ne2,-2,-1`),
@@ -150,7 +150,7 @@ export const math2AlgebraCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'equation-from-roots':{
-  title:'ゼロになる因数を作る',goal:'解から因数、因数から係数へ対応をたどります。',check:'ここでは二次の係数が1の方程式を作ります。',
+  title:m`解を入れると $0$ になる因数を作る`,goal:'解から因数、因数から係数へ対応をたどります。',check:m`ここでは二次の係数が $1$ の方程式を作ります。`,
   steps:[
    line('負の解も括弧で引く',m`解 $2,-3$ に対し、それぞれの値で $0$ になる因数を作ります。`,m`x=2:\quad x-2=0`,m`x=-3:\quad x-(-3)=x+3=0`),
    line('積をゼロにする',m`どちらかの因数が $0$ になればよいので、積を $0$ とおきます。`,m`(x-2)(x+3)=0`,m`x^2+x-6=0`),
@@ -159,16 +159,16 @@ export const math2AlgebraCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'remainder-theorem':{
-  title:'商の項をゼロにする',goal:'商を計算せずに余りを取り出せる理由を確かめます。',check:m`多項式の恒等式に代入しています。ゼロで割っているのではありません。一次式で割った余り $r$ は定数です。`,
+  title:m`商を含む積を $0$ にする`,goal:'商を計算せずに余りを取り出せる理由を確かめます。',check:m`一次式で割った余り $r$ は定数です。`,
   steps:[
    figure('割り算の関係を書く',m`$P(x)$ を $x-2$ で割ります。商を $Q(x)$、余りを $r$ とすると、この関係が成り立ちます。`,'remainder',0),
-   figure('因数をゼロにする値',m`$x=2$ を代入すると、$(2-2)Q(2)$ 全体が $0$ になります。`,'remainder',1,true),
+   figure('因数をゼロにする値',m`積と和で表した恒等式に $x=2$ を入れます。$(2-2)Q(2)=0$ となり、$0$ で割らずに余りを求められます。`,'remainder',1,true),
    line('余りだけを計算する',m`$P(2)=r$ が残ります。$P(x)=x^3+2x+1$ なら、余りは次の値です。`,m`r=P(2)=2^3+2\cdot2+1=13`),
-   line('一般の一次式でも同じ',m`$x-a$ をゼロにする $x=a$ を入れると、商を含む積が消えます。`,m`P(x)=(x-a)Q(x)+r`,m`P(a)=0\cdot Q(a)+r=r`)
+   line('一般の一次式でも同じ',m`$x=a$ を入れると $x-a=0$。商を含む積が消えて、余りだけが残ります。`,m`P(x)=(x-a)Q(x)+r`,m`P(a)=0\cdot Q(a)+r=r`)
   ]
  },
  'factor-theorem':{
-  title:'余りゼロを因数へ結ぶ',goal:'因数をもつ条件と、代入してゼロになる条件を結び付けます。',check:m`$P(x),Q(x)$ は多項式です。`,
+  title:m`余りが $0$ なら割り切れる`,goal:'因数をもつ条件と、代入してゼロになる条件を結び付けます。',check:m`$P(x),Q(x)$ は多項式です。`,
   steps:[
    line('余りがゼロなら積になる',m`$x-a$ で割った余りは $P(a)$。$P(a)=0$ なら、余りのない積の形です。`,m`P(x)=(x-a)Q(x)+P(a)`,m`P(a)=0\Rightarrow P(x)={(x-a)Q(x)}`),
    line('逆向きも確かめる',m`$P(x)=(x-a)Q(x)$ に $x=a$ を入れると、積が $0$。二つの条件は同値です。`,m`P(a)=(a-a)Q(a)=0`),
@@ -177,7 +177,7 @@ export const math2AlgebraCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'higher-equations':{
-  title:'因数ごとに解を残す',goal:'各因数から得られる解を見失わずにまとめます。',check:'複素数の範囲で解きます。積がゼロなら、少なくとも一つの因数がゼロです。',
+  title:'因数ごとに解を残す',goal:'各因数から得られる解を見失わずにまとめます。',check:m`複素数の範囲で解きます。積が $0$ なら、少なくとも一つの因数が $0$ です。`,
   steps:[
    figure('因数と解を対応させる',m`$x^3-4x=0$ は $x(x-2)(x+2)=0$。各因数が $0$ になる場合を並べます。`,'factor-tree',0),
    line('ゼロの解も残る理由',m`元の式で $x=0$ も積を $0$ にします。$x$ で割らず、因数として残せばこの解も得られます。`,m`x=0,\ 2,\ -2`),

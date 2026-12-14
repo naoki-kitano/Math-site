@@ -17,7 +17,7 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'同じ単位の比',text:'分母は全体から二個を選ぶ組数、分子は赤玉だけから二個を選ぶ組数です。',formulas:[m`P(\text{赤二個})=\frac{{}_3C_2}{{}_5C_2}=\frac3{10}`]}
  ]},
  'ma-probability-complement':{title:'「少なくとも一回」の反対を除く',goal:'余事象を全体と対応させます。',check:'',steps:[
-  {label:'確率の範囲',text:'必ず起こる事象の確率は1、起こり得ない事象の確率は0です。',formulas:[m`0\leqq P(A)\leqq1`]},
+  {label:'確率の範囲',text:m`必ず起こる事象の確率は $1$、起こり得ない事象の確率は $0$ です。`,formulas:[m`0\leqq P(A)\leqq1`]},
   {label:'全体を決める',text:'公平な硬貨を $2$ 回投げます。初めにどちらが出ても次は表と裏が等確率なので、$4$ 列は等確率です。',formulas:[],diagram:picture('complement',0)},
   {label:'起こらない場合を除く',text:m`「少なくとも一回表」から外れるのは、裏裏の一列だけです。`,formulas:[],diagram:picture('complement',1)},
   {label:'残る確率',text:'求める事象とその余事象は重ならず、合わせると全体になります。',formulas:[m`P(\text{少なくとも一回表})`,m`=1-P(\text{全部裏})=1-\frac14=\frac34`]}
@@ -26,7 +26,7 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'一方を数える',text:m`$1$～$12$ のカードを等確率で一枚引きます。$2$ または $3$ の倍数になる確率は？ まず $2$ の倍数は六枚です。`,formulas:[],diagram:picture('union',0)},
   {label:'もう一方も数える',text:m`$3$ の倍数は四枚。六枚に足すと、$6,12$ を二度ずつ数えます。`,formulas:[],diagram:picture('union',1)},
   {label:'共通部分を一度引く',text:m`両方に含まれる $6,12$ を一度ずつ引けば、条件に合う各カードを一度だけ数えられます。`,formulas:[m`P(A\cup B)=\frac{6+4-2}{12}=\frac23`],diagram:picture('union',2)},
-  {label:'公式の各項',text:'共通部分の確率を引けば、和事象の確率になります。排反なら引く項は0です。',formulas:[m`P(A\cup B)+P(A\cap B)`,m`=P(A)+P(B)`]}
+  {label:'公式の各項',text:m`共通部分の確率を引けば、和事象の確率になります。排反なら引く項は $0$ です。`,formulas:[m`P(A\cup B)+P(A\cap B)`,m`=P(A)+P(B)`]}
  ]},
  'ma-probability-tree':{title:'掛ける枝と足す経路',goal:'枝と終点を確率の式に対応させます。',check:'',steps:[
   {label:'一つの経路',text:'袋から一個引き、戻してよく混ぜ、もう一個引きます。各玉は等確率です。違う色が出る確率を求めます。',formulas:[],diagram:picture('tree',0)},
@@ -62,8 +62,8 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
  ]},
  'ma-independent-exclusive':{title:'排反と独立の違い',goal:'排反と独立を別々に判断します。',check:'',steps:[
   {label:'共通部分を見る',text:'公平なさいころを一回投げます。偶数と奇数に共通する目はないので、二つの事象は排反です。',formulas:[m`P(A\cap B)=0`],diagram:picture('exclusive',0)},
-  {label:'確率の積と比べる',text:'偶数と分かれば奇数の確率は0になります。もとの確率と異なるので独立ではありません。',formulas:[m`P(A)P(B)=\frac12\times\frac12=\frac14`,m`P(A\cap B)\ne P(A)P(B)`]},
-  {label:'共通部分があっても独立',text:'今度は偶数と3の倍数。共通する6の確率と、二つの確率の積が一致します。',formulas:[m`P(A\cap B)=\frac16=\frac12\times\frac13`],diagram:picture('exclusive',2)},
+  {label:'確率の積と比べる',text:m`偶数と分かれば奇数の確率は $0$ になります。もとの確率と異なるので独立ではありません。`,formulas:[m`P(A)P(B)=\frac12\times\frac12=\frac14`,m`P(A\cap B)\ne P(A)P(B)`]},
+  {label:'共通部分があっても独立',text:m`今度は $B$ を「$3$ の倍数」に替えます。共通する $6$ が出る確率は二つの確率の積と一致するので、$A$ と $B$ は独立です。`,formulas:[m`P(A\cap B)=\frac16=\frac12\times\frac13`],diagram:picture('exclusive',2)},
   {label:'条件を区別する',text:m`排反なら共通部分の確率は $0$。両方の確率が正なら、積と一致せず独立ではありません。一方の確率が $0$ なら積も $0$ で、独立です。`,formulas:[m`P(A),P(B)>0\Rightarrow{P(A)P(B)>0}`]}
  ]},
  'ma-posterior-probability':{title:'二つの箱に入った玉',goal:'引いた玉の色から、どちらの箱を選んだかを考えます。',check:'',steps:[
@@ -79,8 +79,8 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'重み付きの平均',text:'各得点にその確率を掛けて足すと、もとの六つの結果の平均と同じ量になります。',formulas:[m`0\times\frac12+2\times\frac13+5\times\frac16`,m`=\frac32`]},
   {label:'一回の値とは違う',text:m`期待値は $\frac32$ 点ですが、一回に出る得点は $0,2,5$ のいずれかです。`,formulas:[]}
  ]},
- 'ma-expected-profit':{title:'費用は、当たりにも外れにも掛かる',goal:'受取額と利益を対応させます。',check:'仮想のくじで、参加費は毎回100円です。',steps:[
-  {label:'受取額',text:'四つの結果は等確率です。当たりは600円、三つの外れは0円を受け取ります。',formulas:[],diagram:picture('profit',0)},
+ 'ma-expected-profit':{title:'費用は、当たりにも外れにも掛かる',goal:'受取額と利益を対応させます。',check:m`くじを一回引くたびに $100$ 円を払います。`,steps:[
+  {label:'受取額',text:m`四本のくじはどれも同じ確率で引きます。一本は当たりで $600$ 円、残る三本は外れで $0$ 円です。`,formulas:[],diagram:picture('profit',0)},
   {label:'各結果から費用を引く',text:'利益は受取額から費用を引いた額です。外れたときにも参加費を引きます。',formulas:[],diagram:picture('profit',1)},
   {label:'利益の期待値',text:'各利益にその確率を掛けます。受取額の期待値から費用を引いても同じです。',formulas:[m`500\times\frac14+(-100)\times\frac34=50`,m`600\times\frac14-100=50`]},
   {label:'平均と損の確率',text:m`期待利益 $50$ 円は平均です。一回では $500$ 円か $-100$ 円になり、$\frac34$ の確率で損をします。`,formulas:[]}

@@ -77,7 +77,7 @@ export const math2TrigCorrespondence:Record<string,FormulaLesson>={
     formulas:[m`\tan 2\theta=\dfrac{2\tan\theta}{1-\tan^2\theta}`]},
    {label:'角を半分にする',text:m`$2u=\theta$ とすれば $u=\frac\theta2$。二倍角の式で、分かっている角を左に、求めたい角を右に置きます。`,formulas:[m`\cos{\color{#176c82}{2u}}=1-2\sin^2{\color{#936114}{u}}`,m`\cos{\color{#176c82}{\theta}}=1-2\sin^2{\color{#936114}{\frac\theta2}}`]},
    {label:'二乗の値を取り出す',text:m`移項して $2$ で割ります。余弦だけの式でも同じようにすると、半角の余弦の二乗が分かります。`,formulas:[m`\sin^2\frac\theta2=\frac{1-\cos\theta}2`,m`\cos^2\frac\theta2=\frac{1+\cos\theta}2`]},
-   {label:'半角の符号',text:m`$\pi<\theta<2\pi$ なら、半角は第2象限です。平方根のうち、正弦には正、余弦には負の値を選びます。`,formulas:[m`\frac\pi2<\frac\theta2<\pi`],diagram:{kind:'m2-trig-scale',stage:2,animated:true}},
+   {label:'半角の符号',text:m`$\pi<\theta<2\pi$ なら、半角は第 $2$ 象限です。平方根のうち、正弦には正、余弦には負の値を選びます。`,formulas:[m`\frac\pi2<\frac\theta2<\pi`],diagram:{kind:'m2-trig-scale',stage:2,animated:true}},
    {label:'半角の正接',text:m`余弦が $0$ でなければ、符号を決めた正弦を余弦で割れます。`,formulas:[m`\tan\frac\theta2=\frac{\sin\frac\theta2}{\cos\frac\theta2}`]},
   ],
  },
