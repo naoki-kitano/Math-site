@@ -124,7 +124,10 @@ test("all originals, including reviews, have a distinct compatible next-day prob
     assert.notEqual(repairKey(questionStatement(alt)),repairKey(repair.check),alt.id);
     assert.notEqual(repairKey(questionStatement(q)),repairKey(repair.check),alt.id);
     assert.ok(alt.answerInSteps&&alt.steps.length&&alt.hints[0]&&alt.answer,alt.id);
-    assert.ok(alt.steps.every(s=>s.title&&s.text&&!s.title.includes("$")),alt.id);
+    // A drawing with its own explanation can be the first step. Do not
+    // require an extra line of generic guidance above that explanation.
+    assert.ok(alt.steps.every((s,i)=>typeof s.title==="string"&&!s.title.includes("$")&&
+      (s.title.trim()||(i===0&&s.drawing?.kind))&&s.text?.trim()),alt.id);
     if(alt.kind==="number")assert.equal(alt.answer,"$"+alt.correct+"$",alt.id);
     if(alt.kind==="choice"){
       assert.ok(alt.options.length>=2);
