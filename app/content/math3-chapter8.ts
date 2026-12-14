@@ -78,8 +78,8 @@ add("area-splitting","上下が変わる面積","上下が入れ替わる交点�
 ],[
  q("split-setup",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積の式は？`,m`$\int_0^1(1-x^2)\,dx+\int_1^2(x^2-1)\,dx$。`,m`区間内の交点は $1$ です。`,m`$[0,1]$ は直線が上、$[1,2]$ は放物線が上。`),
  q("split-value",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積は？`,m`$2$。`,m`$x=1$ で上下が入れ替わり、帯の高さは $1-x^2$ から $x^2-1$ に変わります。`,m`前半 $\dfrac23$、後半 $\left[\dfrac{x^3}{3}-x\right]_1^2=\dfrac43$。合計 $2$。`),
- q("split-setup",m`$y=x$、$y=x^2$ の間の $[1,2]$ の面積の式は？`,m`$\int_1^2(x^2-x)\,dx$。`,m`この指定区間では上下が途中で変わりません。`,m`$[1,2]$ では $x^2-x=x(x-1)\ge0$。放物線が上なので、帯の高さは $x^2-x$ です。`),
- q("split-value",m`$y=x$、$y=x^2$ の間の $[1,2]$ の面積は？`,m`$\dfrac56$。`,m`指定区間だけで上から下を引きます。`,m`$\left[\dfrac{x^3}{3}-\dfrac{x^2}{2}\right]_1^2=\dfrac23-(-\dfrac16)=\dfrac56$。`),
+ q("split-setup",m`$3\le x\le4$ で、$y=3x$ と $y=x^2$ の間の面積を積分で表しなさい。`,m`$\int_3^4(x^2-3x)\,dx$。`,m`指定された区間の途中で上下が入れ替わるか、差の符号を調べます。`,m`$3\le x\le4$ では $x^2-3x=x(x-3)\ge0$。放物線が上で、帯の高さは $x^2-3x$ です。`),
+ q("split-value",m`$3\le x\le4$ で、$y=3x$ と $y=x^2$ の間の面積を求めなさい。`,m`$\dfrac{11}{6}$。`,m`区間内で上のグラフから下のグラフを引きます。`,m`$x(x-3)\ge0$ なので、高さは $x^2-3x$ です。$\left[\dfrac{x^3}{3}-\dfrac{3x^2}{2}\right]_3^4=-\dfrac83-\left(-\dfrac92\right)=\dfrac{11}{6}$。`),
  q("split-setup",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積の式は？`,m`$\int_{-1}^0(-2x)\,dx+\int_0^2 2x\,dx$。`,m`原点で上下が逆転します。`,m`左の高さは $-x-x=-2x$、右は $x-(-x)=2x$。`),
  q("split-value",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積は？`,m`$5$。`,m`左右で正の高さを作ります。`,m`$\int_{-1}^0(-2x)\,dx=1$、$\int_0^2 2x\,dx=4$。合計 $5$。`)
 ],[
@@ -237,7 +237,7 @@ add("graph-length","曲線の長さと小線分","曲線の短い区間を線分
  q("length-setup",m`曲線 $y=2x^2+1$ のうち、$0\le x\le2$ の部分の長さを積分で表しなさい。`,m`$\displaystyle\int_0^2\sqrt{1+16x^2}\,dx$。`,
   m`短い区間の傾きから長さを作ります。根号の中で二乗するのは、曲線の高さですか、傾きですか。`,
   m`$y'=4x$。弧長の式の $\sqrt{1+(y')^2}$ は $\sqrt{1+16x^2}$ です。これを $x=0$ から $2$ まで積分します。`),
- q("length-value",m`$y=2x$、$0\le x\le1$ の長さは？`,m`$\sqrt5$。`,m`導関数は一定です。`,m`$\int_0^1\sqrt{1+4}\,dx=\sqrt5$。`),
+ q("length-value",m`直線 $y=4x+1$ のうち、$1\le x\le3$ の部分の長さは？`,m`$2\sqrt{17}$。`,m`直線の傾きと区間の幅に注目します。`,m`$y'=4$ で一定です。区間の幅は $3-1=2$ なので、長さは $\int_1^3\sqrt{1+4^2}\,dx=2\sqrt{17}$ です。`),
  q("length-setup",m`$y=\dfrac23x^{\frac32}$、$0\le x\le1$ の長さの積分は？`,m`$\int_0^1\sqrt{1+x}\,dx$。`,m`弧長の式 $\sqrt{1+f'(x)^2}$ に入る導関数を求めます。`,m`$f'=\sqrt x$ はこの区間で連続。$1+f'^2=1+x$。`),
  q("length-value",m`$y=\dfrac23x^{\frac32}$、$0\le x\le1$ の長さは？`,m`$\dfrac23(2\sqrt2-1)$。`,m`導関数の二乗を使って根号を簡単にします。`,m`$f'=\sqrt x$、$L=\int_0^1\sqrt{1+x}\,dx=\left[\dfrac23(1+x)^{\frac32}\right]_0^1$。`),
  q("length-setup",m`$y=-x$、$0\le x\le2$ の長さの積分は？`,m`$\int_0^2\sqrt{1+(-1)^2}\,dx$。`,m`横と縦の変化を三平方で合わせるので、縦の変化率 $-1$ は二乗して使います。`,m`$f'=-1$ を二乗するため負号は消えます。`),
@@ -276,27 +276,27 @@ add("parametric-area","媒介変数と面積の向き","横の幅を媒介変数
  m`$\alpha<\beta$ とし、$x=x(t)$、$y=y(t)\ge0$ が $[\alpha,\beta]$ で連続微分可能で、曲線を一度だけ右向きにたどるとします。両端の $x$ 座標を区間とする、曲線と $x$ 軸の間の面積は $S=\int_{x(\alpha)}^{x(\beta)}y\,dx=\int_\alpha^\beta y(t)x'(t)\,dt$。横の幅を $dx=x'(t)\,dt$ に直しています。`,
  m`左向きにたどり、曲線が $x$ 軸以上にある場合、この積分は $0$ 以下になります。面積は、その積分に $-1$ を掛けて求めます。ここでは横の座標が単調で、同じ領域を重複しない場合を扱います。`
 ],m`横の座標がどちらへ動くか、軸との位置関係、媒介変数の両端を先に確認します。`,[
- ex("横の幅を置き換える",q("param-area-direction",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積を表す積分を立てなさい。`,m`$\int_0^1 2t^2\,dt$。`,m`帯の面積は「高さ $y(t)$ ×横幅 $dx$」。ここでは $y=t$、$dx=2t\,dt$ です。`,m`$t:0\to1$ で $x:0\to1$ と右へ進み、$y=t\ge0$。$S=\int_0^1 y\,dx=\int_0^1 t\cdot2t\,dt$。`)),
+ ex("横の幅を置き換える",q("param-area-direction",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積を表す積分を立てなさい。`,m`$\int_0^1 2t^2\,dt$。`,m`帯の面積は「高さ $y(t)$ ×横幅 $dx$」。ここでは $y=t$、$dx=2t\,dt$ です。`,m`$t:0\to1$ で $x:0\to1$ と右へ進み、$y=t\ge0$。$S=\int_0^1 y\,dx=\int_0^1 t\cdot2t\,dt$。`)),
  ex("左へ進む円弧",q("param-area-value",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲む面積は？`,m`$\dfrac\pi4$。`,m`単位円の第一象限の円弧を、$(1,0)$ から $(0,1)$ へたどります。`,m`$dx=-\sin t\,dt$。面積は $-\int_0^{\frac\pi2}\sin t(-\sin t)\,dt=\int_0^{\frac\pi2}\sin^2t\,dt=\left[\dfrac t2-\dfrac{\sin2t}{4}\right]_0^{\frac\pi2}=\dfrac\pi4$。`))
 ],[s("param-area-direction","進む向きと横の幅",m`$x$ 軸以上の単純な曲線で横座標が単調に動くとき、右向きなら $y x'$ を、左向きなら $-y x'$ を積分して非負の面積を作ります。`,m`dx=x'(t)\,dt`,m`$x=2-2t$、$y=3t$（$0\le t\le1$）の線分と両座標軸で囲まれる面積を $t$ の積分で表しなさい。`,m`$x'(t)=-2$ なので左へ進みます。正の幅は $-dx=2\,dt$、高さは $3t$ なので、$S=\int_0^1 3t\cdot2\,dt$ です。`),
  s("param-area-value","向きを確認した積分を計算",m`区間 $[a,b]$ で $x,y$ が連続微分可能、$x$ は単調、$y$ は非負とします。横の幅を正の向きに取り、曲線と $x$ 軸の間の面積を求めます。`,m`S=\int_a^b y(t)|x'(t)|\,dt`,m`$x=2-2t$、$y=3t$（$0\le t\le1$）の線分と両座標軸で囲まれる面積は？`,m`左に進むので幅は $-dx=2\,dt$。$S=\int_0^1 6t\,dt=[3t^2]_0^1=3$ です。`)],[
  q("param-area-direction",m`$x=t^2$、$0\le t\le1$ で $dx$ を $dt$ で表しなさい。`,m`$dx=2t\,dt$。`,m`横の座標を微分します。`,m`$\dfrac{dx}{dt}=2t$。`),
- q("param-area-value",m`$\int_0^1 2t^2\,dt$ は？`,m`$\dfrac23$。`,m`べきの公式で積分します。`,m`$\left[\dfrac23t^3\right]_0^1=\dfrac23$。`)
+ q("param-area-value",m`$\int_0^1 5t^2\,dt$ は？`,m`$\dfrac53$。`,m`定数倍を保ち、べきの公式で積分します。`,m`$5\left[\dfrac{t^3}{3}\right]_0^1=\dfrac53$。`)
 ],[
- q("param-area-direction",m`$x=1-t$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積の積分は？`,m`$-\int_0^1t(-1)\,dt$。`,m`横は減少、縦は非負です。`,m`$dx=-dt$。左向きの積分を反転して面積にします。`),
- q("param-area-value",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積は？`,m`$\dfrac23$。`,m`右向きなので $y\,dx$ をそのまま積分します。`,m`$dx=2t\,dt$ より $\int_0^1 2t^2\,dt=\dfrac23$。`)
+ q("param-area-direction",m`$x=1-t$、$y=t$、$0\le t\le1$ の線分と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,m`$-\int_0^1t(-1)\,dt$。`,m`$t$ が増えると $x$ はどちらへ進みますか。`,m`$x$ は $1$ から $0$ に減るので、帯の幅は $-dx$。$dx=-dt$、高さは $t$ です。`),
+ q("param-area-value",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積は？`,m`$\dfrac23$。`,m`右向きなので $y\,dx$ をそのまま積分します。`,m`$dx=2t\,dt$ より $\int_0^1 2t^2\,dt=\dfrac23$。`)
 ],[
  q("param-area-direction",m`$x=2\cos t$、$y=3\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,
   m`$-\displaystyle\int_0^{\frac\pi2}3\sin t\,(-2\sin t)\,dt$。`,
   m`$t$ が増えると $x$ はどちらへ進みますか。縦の帯の幅を正にします。`,
   m`$dx=-2\sin t\,dt$。$x$ は $2$ から $0$ へ減るので、帯の幅は $-dx$。高さ $3\sin t$ に掛けて足します。`),
- q("param-area-value",m`$x=1-t$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積は？`,m`$\dfrac12$。`,m`左向きの積分を面積に直します。`,m`$-\int_0^1t(-1)\,dt=\int_0^1t\,dt=\dfrac12$。`),
- q("param-area-direction",m`$x=2t$、$y=t^2$、$0\le t\le1$ の曲線と $x$ 軸の間の面積の式は？`,m`$\int_0^1 2t^2\,dt$。`,m`帯の横幅は $dx=x'(t)\,dt$。ここでは $x=2t$ なので $dx=2\,dt$ です。`,m`$dx=2dt$、右へ一度進み、$y\ge0$ です。`),
- q("param-area-value",m`$x=2t$、$y=t^2$、$0\le t\le1$ の曲線と $x$ 軸の間の面積は？`,m`$\dfrac23$。`,m`帯の面積は高さ $t^2$ と横幅 $2\,dt$ の積です。`,m`$\int_0^1 t^2\cdot2\,dt=\dfrac23$。`),
+ q("param-area-value",m`$x=4-4t$、$y=2t$、$0\le t\le1$ の線分と両座標軸で囲まれる面積を、積分で求めなさい。`,m`$4$。`,m`左へ進むとき、帯の幅を正にするには $dx$ をどう使いますか。`,m`$x$ は $4$ から $0$ に減るので幅は $-dx=4\,dt$。高さは $2t$ だから $\int_0^1 2t\cdot4\,dt=[4t^2]_0^1=4$ です。`),
+ q("param-area-direction",m`$x=2t$、$y=4t^2$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=2$ で囲まれる面積を、$t$ の積分で表しなさい。`,m`$\int_0^1 8t^2\,dt$。`,m`高さと横幅を、どちらも $t$ で表します。`,m`右へ進むので幅は $dx=2\,dt$。高さ $4t^2$ を掛けると、帯の面積は $8t^2\,dt$ です。`),
+ q("param-area-value",m`$x=2t$、$y=4t^2$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=2$ で囲まれる面積を、積分で求めなさい。`,m`$\dfrac83$。`,m`右へ進むので、横幅 $dx=2\,dt$ に高さ $4t^2$ を掛けます。`,m`帯の面積は $4t^2\cdot2\,dt$ です。$\int_0^1 8t^2\,dt=8\left[\dfrac{t^3}{3}\right]_0^1=\dfrac83$。`),
  q("param-area-direction",m`$x=1-t^2$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる部分の面積の式は？`,m`$-\int_0^1t(-2t)\,dt$。`,m`横は単調減少します。`,m`$dx=-2t\,dt$、$y=t\ge0$。左向きの符号を反転します。`),
  q("param-area-value",m`$x=2\cos t$、$y=2\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両軸で囲む面積は？`,m`$\pi$。`,m`半径 $2$ の四分円を左へたどります。`,m`$-\int_0^{\frac\pi2}(2\sin t)(-2\sin t)\,dt=4\cdot\dfrac\pi4=\pi$。`)
 ],[
- q("param-area-direction",m`$x=t^3$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積の式は？`,m`$\int_0^1 3t^3\,dt$。`,m`右向きの横の幅を微分で表します。`,m`$dx=3t^2\,dt$、高さ $t$。`),
+ q("param-area-direction",m`$x=t^3$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積の式は？`,m`$\int_0^1 3t^3\,dt$。`,m`右向きの横の幅を微分で表します。`,m`$dx=3t^2\,dt$、高さ $t$。`),
  q("param-area-value",m`$x=1-t^2$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる部分の面積は？`,m`$\dfrac23$。`,m`$t$ の増える向きで端の座標を比べ、横の移動量を正の幅に直します。`,m`$(1,0)$ から $(0,1)$ へ左に進むので、幅は $-dx=2t\,dt$、高さは $t$ です。$\int_0^12t^2\,dt=\dfrac23$。`)
 ],"m3-parametric-length");
 
@@ -348,7 +348,7 @@ const retracedSegment=q("param-length",m`$t$ が $-1$ から $1$ まで増える
  m`進んだ長さは $10$、図形の長さは $5$。`,
  m`$t=-1,0,1$ の順に、点はどこを通りますか。`,
  m`$t^2$ が $1$ から $0$ に減り、再び $1$ に戻るので、点は $(3,4)$ と原点の間を往復します。速さは $\sqrt{(6t)^2+(8t)^2}=10|t|$。片道は $\int_0^1 10t\,dt=5$ なので、往復はその $2$ 倍です。`);
-const leftwardCurve=q("param-area-direction",m`$x=1-t^3$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積を積分で表しなさい。`,
+const leftwardCurve=q("param-area-direction",m`$x=1-t^3$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる面積を $t$ の積分で表しなさい。`,
  m`$-\int_0^1t(-3t^2)\,dt$。`,m`$t$ が $0$ から $1$ に増えるとき、点は左右どちらへ動きますか。`,
  m`$x$ は $1$ から $0$ へ減り、$dx=-3t^2\,dt$。高さ $t$ に掛ける横幅を正にするため、$-dx$ を使います。`);
 const stopEarly=motion(m`$v(t)=2-t$、$0\le t\le3$ の`);

@@ -76,7 +76,7 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
   goal:'帯の高さと横幅を、同じ媒介変数で表します。',
   check:m`$0\le t\le1$ では $x=t^2$ は単調増加し、$y=t\ge0$。曲線を重複せず右向きにたどります。`,
   steps:[
-   {label:'高さと横幅',text:m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積を考えます。高さ $y(t)$ に横方向の微小な変化 $dx=x'(t)dt$ を掛けて積分します。`,formulas:[m`S=\int_0^1y(t)x'(t)\,dt`]},
+   {label:'高さと横幅',text:m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積を考えます。高さ $y(t)$ に横方向の微小な変化 $dx=x'(t)dt$ を掛けて積分します。`,formulas:[m`S=\int_0^1y(t)x'(t)\,dt`]},
    {label:'高さを入れる',text:m`高さ $y(t)=t$ を、一つ目の因子に入れます。`,formulas:[],motion:{
     source:m`y(t)={\color{#176c82}{t}}`,
     template:m`S=\int_0^1{\color{#176c82}{y(t)}}x'(t)\,dt`,
