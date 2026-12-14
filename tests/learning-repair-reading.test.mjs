@@ -315,9 +315,9 @@ test("review comparisons preserve signs, powers, repeated data and the decision 
   assert.ok(!overlap("$2^{10}$ は何桁ですか。","$2^{-10}$ の最初の数字は小数第何位ですか。"));
   const bag=exerciseById["jr-data-check-jr-probability-count-4-v1"];
   const statement=questionStatement(bag);
-  assert.ok(overlap(statement,"赤玉 $3$ 個、白玉 $2$ 個から一つ引きます。"));
-  assert.ok(overlap(statement,"白玉 $2$ 個と赤玉 $3$ 個から一つ引きます。"));
-  assert.ok(!overlap(statement,"白玉 $3$ 個と赤玉 $2$ 個から一つ引きます。"));
+  assert.ok(overlap(statement,"赤玉 $2$ 個、白玉 $5$ 個から一つ引きます。"));
+  assert.ok(overlap(statement,"白玉 $5$ 個と赤玉 $2$ 個から一つ引きます。"));
+  assert.ok(!overlap(statement,"白玉 $2$ 個と赤玉 $5$ 個から一つ引きます。"));
   assert.ok(!overlap(statement,localRepairFor(bag).text));
   assert.ok(overlap("$3,2,2,5$ の平均は？","データは $5,2,3,2$ です。"));
   assert.ok(!overlap("$3,2,2,5$ の平均は？","データは $5,2,3,3$ です。"));
@@ -791,4 +791,42 @@ test("compare equations after writing the right side as a power, including two k
   }
   assert.notEqual(exponentialRelation("3^{3x}=81"),exponentialRelation("2^{2x}=8"));
   assert.notEqual(exponentialRelation("2^{-x}<=4"),exponentialRelation("2^{-x}<4"));
+});
+test("compare the work the pupil must do, not only the displayed answer",async()=>{
+  const {relativeCuts,medianLengths,givenExpressions,sharedGivens}=await import("../scripts/example-keys.mjs");
+  const cuts=(center,at,square=13)=>{
+    const keys=new Map();
+    relativeCuts(keys,[{drawing:{kind:"crossing",task:{method:"fixed",axis:"y",center,at,square}}}]);
+    return [...keys.keys()];
+  };
+  assert.deepEqual(cuts([1,1],3),["fixed-cut:13:4"]);
+  assert.deepEqual(cuts([1,1],3),cuts([-3,2],0));
+  assert.notDeepEqual(cuts([1,1],3),cuts([1,1],4));
+  const medians=text=>{const keys=new Map();medianLengths(keys,text);return [...keys.keys()]};
+  assert.deepEqual(medians("$AD=9$"),["median:18"]);
+  assert.deepEqual(medians("$AD=9$"),medians("$AG=6$"));
+  assert.deepEqual(medians("$AD=9$"),medians("$GD=9-6=3$"));
+  assert.notDeepEqual(medians("$AD=9$"),medians("$GD=9$"));
+  const inputs=text=>givenExpressions(text,repairKey);
+  const overlaps=(a,b)=>sharedGivens(inputs(a),inputs(b));
+  assert.ok(overlaps("$5$ 人から $3$ 人","$5$ 人中 $3$ 人"));
+  assert.ok(!overlaps("$5$ 人から $3$ 人","$3$ 人から $5$ 人"));
+  assert.ok(!overlaps("$5$ 人から $3$ 人","$5$ 個から $3$ 個、$3$ 個"));
+  assert.ok(!overlaps("$2$、$3$、$4$","$3$、$4$"));
+  assert.ok(overlaps("初項から $2,4,6$ の $S_2$","項が $2,4,6$ と続く数列の $S_2$"));
+});
+
+test("a partial sum marked ready in the source is independent practice after the definition",async()=>{
+  const {lessonPath,firstPracticeGroup,practiceForGroup}=await loadContent("../lib/lesson-layout");
+  const q=exerciseById["m3-sequence-basics-2-v1"],l=lessons.find(l=>l.slug===q.lesson);
+  const path=lessonPath(l,exercises.filter(e=>e.lesson===l.slug),true);
+  assert.ok(!path.warmup.includes(q));
+  assert.ok(practiceForGroup(l,firstPracticeGroup(l),path.practice).includes(q));
+  const order=path.tasks.map(t=>t.id);
+  assert.ok(order.includes("basics")&&order.indexOf("basics")<order.indexOf("practice"));
+  const [first,second,third]=q.prompt.match(/\d+,\d+,\d+/)[0].split(",").map(Number);
+  assert.notDeepEqual([first,second,third],[2,4,6]);
+  assert.notEqual(first+second,third);
+  assert.equal(q.answer,"$"+(first+second)+"$");
+  assert.ok(q.steps[0].text.includes("初項から第 $2$ 項までの和"));
 });
