@@ -62,8 +62,16 @@ test('Pythagorean proof and congruence labels stay in the outer coordinate syste
  const matches=Array.from(squares.matchAll(/<foreignObject x="([^"]+)" y="([^"]+)" width="([^"]+)"[^>]*>.*?data-tex="([^"]+)"/g));
  const x=Object.fromEntries(matches.map(([,left,,w,tex])=>[tex,Number(left)+Number(w)/2]));
  assert.ok(x['c^2']>14&&x['c^2']<140);
- assert.ok(x['a^2']>180&&x['a^2']<234);
- assert.ok(x['b^2']>234&&x['b^2']<306);
+ assert.equal(x['a^2'],166+54/2);
+ assert.equal(x['b^2'],166+54+72/2);
+ // Length b labels the right edge. The area sits inside the square.
+ for(const t of [2,2.5,3]){
+  const right=97+(166-97)*(t-2)+126;
+  const board=draw('pythagoras',t);
+  const tag=Array.from(board.matchAll(/<foreignObject x="([^"]+)" y="([^"]+)" width="([^"]+)"[^>]*>.*?data-tex="([^"]+)"/g)).find(m=>m[4]==='b');
+  assert.ok(Number(tag[1])>right&&Number(tag[1])+Number(tag[3])<320);
+  assert.ok(board.includes(`M${right} 76v72`));
+ }
  assert.deepEqual(labels(draw('geometry-check',2)),['A,D','B,E','C,F']);
  const lead=lessons.find(l=>l.slug==='jr-geometry-check').examples[0];
  assert.match(lead.prompt,/ABC\\equiv\\triangle DEF/);

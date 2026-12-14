@@ -96,12 +96,13 @@ function AcuteAngles({ progress }: { progress: number }) {
 
 // Position math labels in the outer viewBox. In WebKit a transformed SVG
 // group does not move the HTML inside foreignObject consistently.
+// Keep lengths outside the frame and areas inside the two squares.
 function SquareAreas({x,y}:{x:number;y:number}) {
   return (
     <>
-      <path d={`M${x} ${y}h${a}M${x+a} ${y+a}h${b}`} stroke={gold} strokeWidth="2" />
+      <path d={`M${x} ${y}h${a}M${x+side} ${y+a}v${b}`} stroke={gold} strokeWidth="2" />
       <Label x={x+a/2} y={y-10} tex="a" w={22} />
-      <Label x={x+a+b/2} y={y+a-10} tex="b" w={22} />
+      <Label x={x+side+13} y={y+a+b/2} tex="b" w={22} />
       <Label x={x+a/2} y={y+a/2} tex="a^2" />
       <Label x={x+a+b/2} y={y+a+b/2} tex="b^2" />
     </>
@@ -112,7 +113,7 @@ export function FourTriangles({ time }: { time: number }) {
   const angles = time <= 1 ? step(time) : 0;
   const move = step(time, 1);
   const compare = step(time, 2);
-  const x = between(97, 180, compare), y = 22;
+  const x = between(97, 166, compare), y = 22;
   return (
     <Canvas label="一辺がa+bの正方形から同じ直角三角形4枚を除き、残りの面積を二通りに表す">
       {compare > 0 && (
