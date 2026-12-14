@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import katex from 'katex';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {loadDisplay} from '../scripts/test-display-module.mjs';
 import {loadContent} from '../scripts/content-module.mjs';
 
 const {lessonQuestionOrder}=await loadContent('lesson-question-order');
@@ -174,4 +176,52 @@ test('a derivative at zero uses nearby nonzero increments and a parametric quoti
   assert.match(final('differentiability-review-2'),/h\\ne0.*f\(h\)-f\(0\).*h\\to0.*f'\(0\)=0/);
   assert.match(final('parametric-derivative-practice-2'),/dx.*dt.*=2t.*t>0.*\\frac\{dy\}\{dt\}\\div\\frac\{dx\}\{dt\}.*\\frac1\{2t\}/);
   assert.match(byId.get('m3-sequence-convergence-9-v1').steps[0].text,/ある項から先はすべて/);
+});
+test('inverse derivatives locate the input before taking a reciprocal, even when the hint is closed',()=>{
+  const task=s=>byId.get('m3-inverse-derivative-'+s+'-v1');
+  for(const [kind,input,output] of [
+    ['guided-1',3,9],['guided-2',0,1],['practice-1',2,7],
+    ['practice-2',2,8],['practice-3',1,0],['review-1',4,16],
+  ]){
+    const q=task(kind), work=q.steps[0].text;
+    const from=work.indexOf("f'("+input+")");
+    assert.ok(from>0 && work.slice(0,from).includes(String(output)),q.id);
+    assert.ok(work.includes("g'("+output+")=\\frac1{f'("+input+")}"),q.id);
+    assert.equal(q.steps.length,1);
+  }
+  const missing=task('practice-4');
+  assert.match(missing.steps[0].text,/f\(1\)=f\(-1\)=1.*入力.*逆関数は作れません/);
+  const flat=task('practice-5');
+  assert.match(flat.steps[0].text,/f'\(0\)=0.*逆数が取れません/);
+  assert.match(flat.steps[1].text,/差商.*発散/);
+  for(const code of ['minimum','endpoint']) {
+    const q=byId.get('m3-optimization-model-review-'+code+'-v1');
+    assert.equal(q.steps.length,1);
+    if(code==='endpoint')assert.match(q.steps[0].text,/14-2x.*A=x\(14-2x\).*14-4x>0.*右端.*=20/);
+    else assert.match(q.steps[0].text,/6-x.*0<x<6.*0.*最小値はありません/);
+  }
+});
+
+test('the inverse graph reflects a tangent triangle with exchanged legs on the same scale',async()=>{
+  const {derivativeOperations}=await loadDisplay('../content/operations-iii/derivatives');
+  const panel=derivativeOperations['m3-inverse-derivative'];
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b);
+  for(const t of [0,.125,.25,.5,.75,.875,1]){
+    const html=renderToStaticMarkup(panel.draw(t));
+    assert.doesNotMatch(html,/math-error|NaN|Infinity/);
+    const [a,b]=[...html.matchAll(/data-tangent-length="(1|4)" x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)]
+      .map(m=>m.slice(2).map(Number));
+    close(a[2],b[0]);
+    close(a[3],b[1]);
+    const [,cx,cy]=html.match(/<circle cx="([^"]+)" cy="([^"]+)"/);
+    close((cx-a[0])*(b[3]-a[1]),(cy-a[1])*(b[2]-a[0]));
+    if(t===0||t===1){
+      const x=+cx, y=+cy;
+      close(x,26+27*(t?4:2)); close(y,155-27*(t?2:4));
+      close(b[2]-a[0],27*(t?4:1)); close(a[1]-b[3],27*(t?1:4));
+      const colors=[...html.matchAll(/\\color\{(#[a-f\d]{6})\}([14])/g)];
+      assert.ok(colors.some(m=>m[1]==='#176c82'&&m[2]==='1'));
+      assert.ok(colors.some(m=>m[1]==='#925d16'&&m[2]==='4'));
+    }
+  }
 });

@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadContent } from './content-module.mjs';
+import { installFillCheck } from './implicit-svg-fill.mjs';
 import { expectedIntroduction, observedIntroduction } from './lesson-introduction.mjs';
 
 const runnerPackage =
@@ -99,6 +100,7 @@ function inspectDisplay({ kind, diagram }) {
     add = (type, detail) => {
       if (failures.length < 14) failures.push({ type, detail });
     };
+  for(const path of window.implicitDiagramFills(pane)) add('implicit-svg-fill',path);
   const width = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > width + 2 || innerWidth > width + 2)
     add('viewport', { viewport: width, document: document.documentElement.scrollWidth, innerWidth });
@@ -361,6 +363,7 @@ async function worker() {
   async function newPage() {
     if (page) await page.close().catch(() => {});
     page = await context.newPage();
+    await page.addInitScript(installFillCheck);
     if(fullWalk)await page.addInitScript(()=>localStorage.removeItem('mathcanvas.math2.progress.v1'));
     page.setDefaultTimeout(8500);
     page.on('pageerror', (err) => errors.push({ slug: active, type: 'browser', message: err.message }));

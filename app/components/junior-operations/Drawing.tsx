@@ -179,7 +179,7 @@ export function Arrow({
   const width = Math.min(7, Math.abs(x2 - x1));
   const tail = x2 - Math.sign(x2 - x1) * width;
   return (
-    <g stroke={color} strokeWidth="2.4" strokeLinecap="round">
+    <g fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round">
       <path d={`M${x1} ${y}H${x2}`} />
       <path
         d={`M${tail} ${y - width * 0.6}L${x2} ${y}L${tail} ${y + width * 0.6}`}

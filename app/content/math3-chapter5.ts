@@ -423,8 +423,12 @@ motion.supplements.push(support("speed-change","速度の符号から速さの�
 function extra(slug:string,stage:Exercise["stage"],id:string,item:Q){
  math3Chapter5Exercises.push({id:"m3-"+slug+"-"+stage+"-"+id+"-v1",lesson:"m3-"+slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,...problemContent(item)});
 }
-extra("optimization-model","review","minimum",q("area-infimum",m`周 $12\,\mathrm{cm}$ の長方形で、辺は正です。面積に最小値はありますか。`,m`ありません。`,m`$0<x<6$ の端で面積がどうなるか調べます。`,m`$A=x(6-x)>0$ で、$x\to0+$ なら $A\to0$。ゼロの面積は取りません。`));
-extra("optimization-model","review","endpoint",q("constrained-area",fenceProblem(14,m`壁に垂直な辺が $x\,\mathrm m$ で、$1\le x\le2$ のとき、最大面積は？`),m`$20\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $10\,\mathrm m$。`,m`$A=x(14-2x)$ の増減を指定区間で見ます。`,m`$A'=14-4x>0$ なので右端 $x=2$ が最大。$A(2)=20$。`));
+extra("optimization-model","review","minimum",withResult(q("area-infimum",m`周 $12\,\mathrm{cm}$ の長方形で、辺は正です。面積に最小値はありますか。`,m`ありません。`,
+ m`面積は $0$ に近づけますか。実際に $0$ にできますか。`,
+ m`一辺が $x\,\mathrm{cm}$ なら、もう一辺は $(6-x)\,\mathrm{cm}$。$0<x<6$ で面積 $x(6-x)$ は正です。$x\to0+$ で $0$ に近づきますが、$0$ にはならないので最小値はありません。`)));
+extra("optimization-model","review","endpoint",withResult(q("constrained-area",fenceProblem(14,m`壁に垂直な辺が $x\,\mathrm m$ で、$1\le x\le2$ のとき、最大面積は？`),m`$20\,\mathrm{m^2}$。垂直 $2\,\mathrm m$、平行 $10\,\mathrm m$。`,
+ m`壁に垂直な二辺に柵を使うと、残りは何メートルですか。`,
+ m`平行な辺は $(14-2x)\,\mathrm m$ なので、面積は $A=x(14-2x)$。$1\le x\le2$ で $A'=14-4x>0$ なので、右端 $x=2$ で最大です。平行な辺は $10\,\mathrm m$、最大面積は $2\cdot10=20\,\mathrm{m^2}$ です。`)));
 extra("optimization-model","practice","parallel-side",q("fence",fenceProblem(12,m`壁に平行な辺を $x\,\mathrm m$ として、面積を $x$ の式で表し、最大値を求めなさい。`),m`$A=\dfrac{x(12-x)}{2}$。$x=6$ で最大面積 $18\,\mathrm{m^2}$。`,m`平行な辺に使う柵を引いた残りは、どの二辺に分けますか。`,m`垂直な辺は $\dfrac{12-x}{2}\,\mathrm m$。$A=\dfrac{x(12-x)}2$、$0<x<12$。$A'=6-x$ は $6$ で正から負に変わります。`));
 extra("velocity-acceleration","practice","speed",withResult(q("speed-change",m`時刻 $t$ 秒の位置は $s(t)=t^2-6t$ メートルです。$0<t<3$ で、速さは増えますか、減りますか。`,m`減ります。`,m`指定された区間での速度の符号を調べてから、絶対値を外します。`,m`$0<t<3$ では速度は $v=2t-6<0$。速さは $|v|=6-2t$ メートル毎秒なので、$t$ が増えると減ります。`)));
 extra("velocity-acceleration","review","speed",q("speed-change",m`時刻 $t$ 秒の位置は $s(t)=e^{-t}$ メートルです。$t>0$ で、加速度の符号と速さの増減を求めなさい。`,m`加速度は正、速さは減少。`,m`加速度は速度の変化率です。速さの増減は速度の絶対値で調べます。`,m`$v=-e^{-t}<0$、$a=e^{-t}>0$。速さは $e^{-t}$、その導関数は $-e^{-t}<0$。`));

@@ -24,6 +24,72 @@ const hill = (x: number) => x * exp(-x),
   hillSlope = (x: number) => (1 - x) * exp(-x);
 const hillWindow: Window = [-0.22, 3.65, -0.15, 0.6];
 
+function inverseTangent(): Scene & {duration: number} {
+  const title = "接線の横と縦を入れ替える";
+  // The triangle is on the tangent y=4x-4, not a secant of the parabola.
+  // A fold on y=x fixes the midpoint of (x,y) and its reflection. Both
+  // axes must have the same scale for the exchanged lengths to be legible.
+  const scale = 27, X = (x: number) => 26 + scale * x, Y = (y: number) => 155 - scale * y;
+  const curve = (inverse: boolean) => Array.from({length:81},(_,i) => {
+    const x = 0.02 + (Math.sqrt(5) - 0.02) * i / 80;
+    return inverse ? `${X(x*x)},${Y(x)}` : `${X(x)},${Y(x*x)}`;
+  }).join(" ");
+  const square = curve(false), inverse = curve(true);
+  return {
+    title,
+    frames: [
+      m`$f(x)=x^2$（$x>0$）の点 $(2,4)$ で接線を引きます。接線上で右に $1$ 進むと、上に $4$ 進みます。`,
+      m`直線 $y=x$ で折り返すと、逆関数 $g$ の点 $(4,2)$ に移ります。横と縦が入れ替わり、傾きは $\frac14$ です。`,
+    ],
+    duration: 1300,
+    draw: (t) => {
+      const phase = (1-Math.cos(Math.PI*t))/2;
+      const fold = (x:number,y:number) => ({
+        x: X(mix(x,y,phase)), y: Y(mix(y,x,phase)),
+      });
+      const p=fold(2,4), a=fold(1.125,.5), b=fold(2.125,.5), c=fold(2.125,4.5);
+      const labels=clamp(1-6*Math.min(t,1-t));
+      const dx=251+17*Math.sin(Math.PI*t), dy=251-17*Math.sin(Math.PI*t);
+      const xLabel=202;
+      return (
+        <Picture label={title}>
+          <path d="M10 155H173 M26 165V8" fill="none" stroke="#9bafbe" />
+          <path d="M26 155L161 20" fill="none" stroke={slate} strokeDasharray="4 4"/>
+          <MathLabel tex="x" x={174} y={164} width={24} />
+          <MathLabel tex="y" x={36} y={12} width={24} />
+          {[2,4].map(k=><g key={k}>
+            <MathLabel tex={String(k)} x={X(k)} y={167} width={22} />
+            <MathLabel tex={String(k)} x={12} y={Y(k)} width={22} />
+          </g>)}
+          <polyline points={square} stroke={slate} opacity={1-.72*phase} fill="none" strokeWidth="2"/>
+          <polyline points={inverse} stroke={slate} opacity={.28+.72*phase} fill="none" strokeWidth="2"/>
+          <path d={`M${p.x} 155V${p.y}H26`} fill="none" stroke="#9bafbe" strokeDasharray="2 3" opacity={labels}/>
+          <polygon points={`${a.x},${a.y} ${b.x},${b.y} ${c.x},${c.y}`} fill={ink} opacity=".09"/>
+          <line x1={a.x} y1={a.y} x2={c.x} y2={c.y} stroke="#102948" strokeWidth="2"/>
+          <line data-tangent-length="1" x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={ink} strokeWidth="4"/>
+          <line data-tangent-length="4" x1={b.x} y1={b.y} x2={c.x} y2={c.y} stroke={gold} strokeWidth="4"/>
+          <circle cx={p.x} cy={p.y} r="4.2" fill="#102948" stroke="white" strokeWidth="1.3"/>
+          <g opacity={labels}>
+            <MathLabel x={236} y={21} tex={t<.5?"f(2)=4":"g(4)=2"} width={136} size={17}/>
+            <MathLabel x={xLabel} y={59} tex={m`\Delta x=`} width={68} size={17} />
+            <MathLabel x={xLabel} y={94} tex={m`\Delta y=`} width={68} size={17} />
+            <MathLabel x={242} y={140} width={148} size={19}
+              tex={t<.5
+                ? m`f'(2)=\frac{\color{${gold}}4}{\color{${ink}}1}`
+                : m`g'(4)=\frac{\color{${ink}}1}{\color{${gold}}4}`} />
+          </g>
+          <g style={{color:ink}}>
+            <MathLabel x={dx} y={mix(59,94,phase)} tex="1" size={17} width={28}/>
+          </g>
+          <g style={{color:gold}}>
+            <MathLabel x={dy} y={mix(94,59,phase)} tex="4" size={17} width={28}/>
+          </g>
+        </Picture>
+      );
+    },
+  };
+}
+
 function strips(power: boolean): Scene {
   const title = power ? "正方形が広がるときの面積" : "積が増える二つの方向";
   const frames = power
@@ -442,31 +508,7 @@ export const derivativeOperations: OperationMap = {
     { xs: [0, 1], ys: [1], equal: true },
     (d, x) => d.line(0, 0, x, root(1 - x * x), slate, true),
   ),
-  "m3-inverse-derivative": graph(
-    "横の変化と縦の変化を交換する",
-    [
-      m`$y=x^2$（$x>0$）の $(2,4)$ で接線の傾きは $4$ です。接線上の横幅と高さを見ます。`,
-      m`逆関数では座標が入れ替わるので、$(4,2)$ では横と縦の変化も交換されます。傾きは $\frac14$ です。`,
-    ],
-    [-0.45, 5.15, -0.45, 5.15],
-    (d, t) => {
-      const p = (x: number, y: number): [number, number] => [
-        mix(x, y, t),
-        mix(y, x, t),
-      ];
-      return (
-        <>
-          {d.line(0, 0, 5, 5, slate, true)}
-          {d.curve(parabola, [0.03, 2.27], slate)}
-          {d.curve(root, [0.03, 5.15], ink)}
-          {d.path([p(1.7, 2.8), p(2.3, 5.2)], gold)}
-          {d.path([p(2, 4), p(2.2, 4), p(2.2, 4.8)], slate, true)}
-          {d.dot(...p(2, 4))}
-        </>
-      );
-    },
-    { xs: [2, 4], ys: [2, 4], equal: true },
-  ),
+  "m3-inverse-derivative": inverseTangent(),
   "m3-parametric-derivative": graph(
     "一つの時刻から横と縦の変化を測る",
     [

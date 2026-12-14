@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import {appendFile,mkdir,readFile,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {loadContent} from './content-module.mjs';
+import {installFillCheck} from './implicit-svg-fill.mjs';
 
 const env=process.env,engine=env.MATHCANVAS_ENGINE??'webkit';
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)('playwright');
@@ -81,6 +82,7 @@ async function measureBatch(questions){
   let center;
   async function inspect(phase){
    await settle();
+   for(const path of window.implicitDiagramFills(root))problem(phase,'implicit-svg-fill',path);
    const next=button();
    if(!next||all('.step-next').length!==1){
     const controls=[...root.querySelectorAll('.step-next')].map(el=>({text:el.innerText,visible:visible(el)}));
@@ -272,6 +274,7 @@ let index=0;
 async function worker(){
  const context=await browser.newContext({...(engine==='webkit'&&width<=430?devices['iPhone 13']:{}),
   viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',locale:'ja-JP'});
+ await context.addInitScript(installFillCheck);
  // Never use or modify a student's storage.
  await context.addInitScript(()=>localStorage.removeItem("mathcanvas.math2.progress.v1"));
  let page,count=0,current;
