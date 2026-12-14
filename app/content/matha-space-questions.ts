@@ -1,34 +1,6 @@
 import {cubeVertices,type BoxTask} from "../lib/box-geometry";
 import {m,q,f,explained} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
-export type Construction="perpendicular"|"parallel";
-export function construct(kind:Construction,orientation:string):Q{
- const start="目盛りのない定規とコンパスを使い、円弧と補助線、根拠を残しなさい。";
- const prompt={
-  "perpendicular":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ から直線への垂線を作図しなさい。`,
-  "parallel":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ を通る平行線を作図しなさい。`,
- }[kind];
- const working={
-  "perpendicular":m`$P$ を中心とし、直線と二点 $A,B$ で交わる円を描きます。$PA=PB$ なので、$AB$ の垂直二等分線は $P$ を通ります。$A,B$ を中心に、$AB$ の半分より大きい同じ半径で円弧を描き、二交点を結んで垂直二等分線を作ります。`,
-  "parallel":m`まず $P$ から元の直線への垂線を作ります。その垂線上で $P$ から等距離の二点 $A,B$ を円で取り、$AB$ の垂直二等分線を作ります。これは $P$ を通り、最初の垂線に垂直です。同じ平面で同じ直線に垂直な二直線なので、元の直線に平行です。`,
- }[kind];
- const hint={
-  "perpendicular":"外の点から等距離にある二点を、元の直線上に作ります。",
-  "parallel":"垂直な線を二回作ることを考えます。",
- }[kind];
- const answer={
-  "perpendicular":m`円で取った二交点 $A,B$ の垂直二等分線。$PA=PB$ なので $P$ を通ります。`,
-  "parallel":m`$P$ で最初の垂線に立てた垂線。同じ平面で同じ直線に垂直なので、元の直線に平行です。`,
- }[kind];
- const sentences=working.split("。").filter(Boolean).map(text=>text+"。");
- // Each grouping is authored for this construction; all proof sentences are retained.
- const groups:Record<Construction,{title:string;parts:number[]}[]>={
-  "perpendicular":[{title:"直線上に等距離の二点を取る",parts:[0]},{title:"垂直二等分線を作る",parts:[2]},{title:"指定の点を通る理由",parts:[1]}],
-  "parallel":[{title:"元の直線への垂線",parts:[0]},{title:"同じ点でもう一度垂線",parts:[1,2]},{title:"平行になる理由",parts:[3]}],
- };
- const steps=groups[kind].map(({title,parts})=>({title,text:parts.map(i=>sentences[i]).join("")}));
- return {...q(prompt+start,answer,hint,working),steps,answerInSteps:true};
-}
 // Carry the drawing with the mathematics. The same data travel with
 // chapter copies, reminders, worked examples and the independent retry.
 function pictured(box:BoxTask,item:Q):Q{

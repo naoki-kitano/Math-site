@@ -32,7 +32,15 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector","compass"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
+    if(kind==="compass"){
+      // Only the exterior point is given in the first frame of these two
+      // tasks. The intersections must acquire names when they are made.
+      const initial=(task.kind==="perpendicular"||task.kind==="parallel")&&
+        task.step===0&&val(svg,"data-time")<.32;
+      const named=all("[data-point]").map(m=>m.dataset.point).filter(id=>!/^((tick|part)-\d+)$/.test(id));
+      check(initial?named.length===1&&named[0]==="P":named.length>=2,"missing constructed points");
+      check(labels.length===named.length&&labels.every(({name},i)=>name===named[i]),"point name disagrees with drawing");
+    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -1362,6 +1370,52 @@ export async function sampleLinked(svg,{kind,task}){
       const last=p.getPointAtLength(p.getTotalLength());
       check(length([last.x,last.y],end)<.25,"compass arm left its arc");
     }
+    function checkFold(p,q,start,end){
+      const f=(now-start)/(end-start);
+      const tip=svg.querySelector("[data-fold]");
+      if(f>1e-8&&f<1-1e-8)check(tip,"missing fold");
+      if(tip){
+        const k=(1-Math.cos(f*Math.PI))/2;
+        compare(length(pt(tip),p.map((x,i)=>x+k*(q[i]-x))),0);
+      }
+    }
+    if(task.kind==="perpendicular"||task.kind==="parallel"){
+      const P=mark("P"),base=required('[data-line="base"]');
+      const X=[val(base,"x1"),val(base,"y1")],Y=[val(base,"x2"),val(base,"y2")];
+      const angle=task.angle*Math.PI/180;
+      compare((Y[0]-X[0])/length(X,Y),Math.cos(angle));
+      compare((X[1]-Y[1])/length(X,Y),Math.sin(angle));
+      check(((Y[1]-X[1])*(P[0]-X[0])-(Y[0]-X[0])*(P[1]-X[1]))*task.side>0,"wrong side of given line");
+      if(now<.64)return;
+      const A=mark("A"),B=mark("B");
+      compare(length(A,B)+length(X,A)+length(B,Y),length(X,Y));
+      compare(length(P,A),length(P,B));
+      for(const name of ["A","B"])compare(radial("base-"+name),length(P,A));
+      if(now<1.64)return;
+      const Q=mark("Q");
+      compare(length(A,Q),length(B,Q));
+      for(const name of ["A","B"])compare(radial("other-"+name),length(Q,A));
+      compare(dot(sub(P,Q),sub(A,B)),0);
+      if(now>1.64)sides("axis",P,Q);
+      if(task.kind==="perpendicular"){
+        checkFold(A,B,2.3,2.76);
+      }else if(now>=2.45){
+        const T=mark("T"),U=mark("U");
+        compare(length(P,T),length(P,U));
+        compare(length(T,U),2*length(P,T));
+        compare(length(T,U),radial("top")+radial("bottom"));
+        compare(dot(sub(T,U),sub(A,B)),0);
+        if(now>=2.97){
+          const C=mark("C"),D=mark("D");
+          check(length(C,D)>0,"second pair of arcs did not cross");
+          for(const center of [T,U])for(const hit of [C,D])compare(length(center,hit),radial("cross-0"));
+          compare(length(C,P)+length(P,D),length(C,D));
+          compare(dot(sub(C,D),sub(T,U)),0);
+          if(now>3)sides("parallel",A,B);
+        }
+      }
+      return;
+    }
     if(task.kind==="bisect-angle"||task.kind==="bisect-segment"){
       const A=mark("A"),B=mark("B");
       const angle=task.kind==="bisect-angle";
@@ -1389,13 +1443,8 @@ export async function sampleLinked(svg,{kind,task}){
           compare(radial("given"),radial("q"));
         }else for(let i=0;i<4;i++)compare(radial("cross-"+i),length(P,A));
         if(now>(angle?1.68:.7))sides("axis",u,v);
-        const f=angle?(now-2.25)/.63:(now-1.4)/.55;
-        const tip=svg.querySelector("[data-fold]");
-        if(f>1e-8&&f<1-1e-8)check(tip,"missing fold");
-        if(tip){
-          const k=(1-Math.cos(f*Math.PI))/2;
-          compare(length(pt(tip),p.map((x,i)=>x+k*(q[i]-x))),0);
-        }
+        if(angle)checkFold(p,q,2.25,2.88);
+        else checkFold(p,q,1.4,1.95);
         if(!angle&&now>=2.01){
           const M=mark("M");
           compare(length(M,A)*2,length(A,B));compare(length(M,B),length(M,A));

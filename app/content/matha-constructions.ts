@@ -1,5 +1,5 @@
 import {m,gcd,type Q} from "./matha-authoring";
-import type {ConstructionSpec,BisectTask,DivisionTask,TangentTask} from "../lib/construction";
+import type {ConstructionSpec,BisectTask,DivisionTask,StraightTask,TangentTask} from "../lib/construction";
 import type {Step} from "./lessons";
 
 const tools="目盛りのない定規とコンパスを使い、円弧と補助線、根拠を残しなさい。";
@@ -117,4 +117,36 @@ export function bisectors(kind:BisectTask["kind"]){
       {title:"折ると両端が重なる理由",text:m`$PA=PB$、$QA=QB$、$PQ$ は共通です。三辺が等しく $\triangle APQ\equiv\triangle BPQ$ なので、$\angle APQ=\angle BPQ$ です。`},
       {title:"中点と直角",text:m`$PQ$ と $AB$ の交点を $M$ とします。$PA=PB$、$PM$ は共通、挟む角も等しく $\triangle APM\equiv\triangle BPM$。$AM=BM$ で、$M$ の等しい二角は和が $180^\circ$ なので各 $90^\circ$ です。`},
     ]));
+}
+
+const sides=[
+  ["水平な",0,"上",1],["右上がりの",28,"上",1],["右下がりの",-28,"上",1],
+  ["鉛直な",90,"右",-1],["水平な",0,"下",-1],["鉛直な",90,"左",1],
+  ["急な右上がりの",60,"下",-1],["緩やかな右上がりの",14,"上",1],["緩やかな右下がりの",-14,"下",-1],
+] as const;
+
+export function straightLines(kind:StraightTask["kind"]){
+  return sides.map(([slope,angle,region,side])=>{
+    const spec={kind,angle,side};
+    const setup=m`${slope}直線を引き、その${region}側に点 $P$ を取ります。`;
+    const first={title:"外点から等距離の二点",text:m`$P$ を中心に、直線と二点 $A,B$ で交わる円を描きます。半径なので $PA=PB$ です。`};
+    const cross=m`$A,B$ を中心に半径 $PA$ の円弧を描き、$P$ と反対側の交点を $Q$ とします。`;
+    if(kind==="perpendicular")return construction(spec,
+      setup+m`$P$ から直線への垂線を作図しなさい。`,
+      m`$P$ を通る垂直二等分線を作るには、直線上にどんな二点が必要ですか。`,
+      m`直線 $PQ$。$P,Q$ はともに $A,B$ から等距離なので、$PQ$ は $AB$ の垂直二等分線です。`,[
+        first,
+        {title:"同じ開きでもう一つの交点",text:cross+m`$P$ と $Q$ を結びます。`},
+        {title:"垂直になる理由",text:m`$PA=PB$、$QA=QB$ なので、$P,Q$ はともに $AB$ の垂直二等分線上にあります。よって $PQ$ は $P$ を通る垂線です。`},
+      ]);
+    return construction(spec,
+      setup+m`$P$ を通り、元の直線に平行な直線を作図しなさい。`,
+      m`一度垂線を引いたあと、どこでもう一度直角を作ればよいですか。`,
+      m`直線 $CD$。$P$ を通り、同じ平面で $AB$ とともに $PQ$ に垂直なので、$AB$ と平行です。`,[
+        first,
+        {title:"まず垂線を作る",text:cross+m`$P,Q$ はともに $A,B$ から等距離なので、$PQ\perp AB$ です。`},
+        {title:"外点を中点にする",text:m`$P$ を中心に円を描き、直線 $PQ$ との交点を $T,U$ とします。$T,U$ を中心に、$PT$ より大きい同じ半径で円弧を描きます。`},
+        {title:"もう一度、直角を作る",text:m`円弧の交点 $C,D$ を結ぶと、$TU$ の垂直二等分線が中点 $P$ を通ります。同じ平面で $CD$ と $AB$ はどちらも $PQ$ に垂直なので、$CD\parallel AB$ です。`},
+      ]);
+  });
 }

@@ -1850,3 +1850,66 @@ test("bisectors fold about the common side, with each compass arc passing throug
   ]);
   assert.equal(entries.length,28);
 });
+
+test("two successive perpendiculars produce a parallel through the indicated exterior point",async()=>{
+  const {lessons,questionBank}=await loadContent("lessons");
+  const {constructionPlan,onCircle}=await loadContent("../lib/construction");
+  const entries=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>
+    q.steps.some(s=>s.drawing?.kind==="compass"&&"side" in s.drawing.task));
+  const orientations=new Set();
+  for(const q of entries){
+    const [task]=q.steps.map(s=>s.drawing.task);
+    const parallel=task.kind==="parallel",s=task.side;
+    const plan=constructionPlan(task);
+    assert.deepEqual(q.steps.map(s=>s.drawing.task),(parallel?[0,1,2,3]:[0,1,2]).map(step=>({...task,step})));
+    orientations.add(JSON.stringify(task));
+    const path=id=>plan.paths.find(p=>p.id===id);
+    const pt=id=>plan.labels.find(p=>p.id===id).at;
+    for(const {id,at,position} of plan.labels){
+      for(const l of plan.labels)if(l.id!==id)assert.ok(dist(position,l.at)>dist(position,at)+3,q.id);
+      assert.ok(dist(position,at)<32,q.id);
+    }
+    const A=pt("A"),B=pt("B"),P=pt("P"),Q=pt("Q"),M=midpoint(A,B);
+    const where=task.angle===90?(s===1?"左":"右"):(s===1?"上":"下");
+    assert.ok(q.prompt.includes("その"+where+"側に点 $P$"),q.id);
+    closePoint(B,onCircle(A,dist(A,B),task.angle));
+    closePoint(P,onCircle(M,dist(M,P),task.angle+90*s));
+    const base=path("base");
+    close(dist(base.a,A)+dist(A,B)+dist(B,base.b),dist(base.a,base.b));
+    closePoint(midpoint(P,Q),M);
+    const checkArc=(id,from,to,r)=>{
+      const arc=path(id);
+      closePoint(arc.center,from);close(arc.radius,r);
+      closePoint(onCircle(from,r,(arc.from+arc.to)/2),to);
+    };
+    const r=dist(P,A);
+    for(const id of ["A","B"]){
+      checkArc("base-"+id,P,pt(id),r);
+      checkArc("other-"+id,pt(id),Q,r);
+    }
+    close(dot(diff(A,B),diff(P,Q)),0,1e-7);
+    closePoint(path("axis").a,P);closePoint(path("axis").b,Q);
+    assert.ok(path("right-1"));
+    if(!parallel){
+      assert.ok(!path("parallel"));
+      assert.match(q.prompt,/垂線/);
+      const {a,b,p,q:end}=path("fold");
+      closePoint(a,P);closePoint(b,Q);closePoint(p,A);closePoint(end,B);
+      continue;
+    }
+    const T=pt("T"),U=pt("U"),C=pt("C"),D=pt("D");
+    closePoint(midpoint(T,U),P);
+    close(dist(Q,U)+dist(U,P)+dist(P,T),dist(Q,T));
+    checkArc("top",P,T,dist(P,T));checkArc("bottom",P,U,dist(P,T));
+    for(let i=0;i<4;i++)checkArc("cross-"+i,i<2?T:U,i%2?D:C,dist(T,C));
+    assert.ok(dist(T,C)>dist(T,P));
+    closePoint(path("parallel").a,C);closePoint(path("parallel").b,D);
+    close(dist(C,P)+dist(P,D),dist(C,D));
+    close(dot(diff(C,D),diff(P,Q)),0,1e-7);
+    assert.ok(path("parallel-right-2"));
+    assert.match(q.prompt,/平行な直線/);
+    assert.match(q.steps.at(-1).text,/同じ平面/);
+  }
+  assert.equal(entries.length,26);
+  assert.equal(orientations.size,18);
+});

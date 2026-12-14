@@ -3,7 +3,8 @@ import {arcStrokes,placeLabels,type XY,type Stroke} from "./diagram-labels";
 export type TangentTask={kind:"tangent-point"|"tangent-outside";angle:number;far:boolean};
 export type DivisionTask={kind:"divide"|"ratio";angle:number;count:number;part:number};
 export type BisectTask={kind:"bisect-segment";angle:number}|{kind:"bisect-angle";angle:number;opening:number};
-export type ConstructionSpec=TangentTask|DivisionTask|BisectTask;
+export type StraightTask={kind:"perpendicular"|"parallel";angle:number;side:1|-1};
+export type ConstructionSpec=TangentTask|DivisionTask|BisectTask|StraightTask;
 export type ConstructionTask=ConstructionSpec&{step:number};
 
 type Tone="ink"|"guide"|"teal"|"gold"|"blue";
@@ -193,6 +194,48 @@ function bisect(task:BisectTask){
   return paper;
 }
 
+function perpendicular({angle:theta,kind,side}:StraightTask){
+  const paper=new Drawing(),at=direction(theta),parallel=kind==="parallel";
+  const above=theta+90*side,h=parallel?100:68;
+  const M=at(0),A=at(-74),B=at(74),P=at(0,side*h),Q=at(0,-side*h);
+  paper.line("base",at(-128),at(128));
+  paper.point("P",P,parallel?theta+43*side:above,-1,"teal");
+  const r=distance(P,A);
+  // The first radius cuts AB twice. The same opening, now used at A
+  // and B, passes through P and the opposite intersection Q.
+  for(const [i,point] of [A,B].entries()){
+    const id=i?"B":"A";
+    const first=angle(P,point),second=angle(point,Q);
+    const start=.32*i;
+    paper.arc("base-"+id,P,r,first-11,first+11,"teal",[start,start+.32],1.87);
+    paper.point(id,point,above+180,start+.32);
+    paper.line("p"+id,P,point,"teal",[.64,.96],parallel?2:undefined);
+    paper.arc("other-"+id,point,r,second-12,second+12,"gold",[1+start,1.32+start],parallel?2:undefined);
+    if(!parallel)paper.line("q"+id,Q,point,"gold",[2,2.3]);
+  }
+  paper.point("Q",Q,above+180,1.64,"gold");
+  paper.line("axis",P,Q,"blue",[1.64,1.97]);
+  if(!parallel){
+    paper.traces.push({kind:"fold",id:"fold",a:P,b:Q,p:A,q:B,tone:"blue",time:[2.3,2.76]});
+    paper.square("right",M,P,B,2.78);
+    return paper;
+  }
+  paper.square("right",M,P,B,1.8);
+  const radius=46,T=at(0,(h+radius)*side),U=at(0,(h-radius)*side);
+  const C=at(-86,h*side),D=at(86,h*side);
+  paper.line("extend",P,at(0,(h+radius+12)*side),"blue",[2,2.15]);
+  paper.arc("top",P,radius,above-15,above+15,"teal",[2.15,2.3]);
+  paper.arc("bottom",P,radius,above+165,above+195,"teal",[2.3,2.45]);
+  paper.point("T",T,theta+180,2.3,"teal");
+  paper.point("U",U,theta+180,2.45,"teal");
+  paper.cross(T,U,C,D,[2.45,2.97]);
+  paper.point("C",C,theta+180,2.84,"blue");
+  paper.point("D",D,theta,2.97,"blue");
+  paper.line("parallel",C,D,"blue",[3,3.75]);
+  paper.square("parallel-right",P,U,D,3.77);
+  return paper;
+}
+
 function strokes(trace:Trace):Stroke[]{
   return trace.kind!=="arc"?[[trace.a,trace.b]]:
     arcStrokes(trace.center,trace.radius,trace.from*radians,trace.to*radians);
@@ -200,7 +243,7 @@ function strokes(trace:Trace):Stroke[]{
 
 function project({traces,marks}:Drawing,kind:ConstructionSpec["kind"]){
   const outside=kind==="tangent-outside";
-  const width=board.width,height=outside?276:board.height;
+  const width=board.width,height=outside||kind==="parallel"?276:board.height;
   // Extra space below a divided segment keeps P directly under its own tick.
   const verticalMargin=outside?56:kind==="divide"||kind==="ratio"?66:49;
   const points=traces.flatMap(strokes).flat();
@@ -227,6 +270,7 @@ function project({traces,marks}:Drawing,kind:ConstructionSpec["kind"]){
 
 export function constructionPlan(task:ConstructionTask){
   if(task.kind==="bisect-segment"||task.kind==="bisect-angle")return project(bisect(task),task.kind);
+  if("side" in task)return project(perpendicular(task),task.kind);
   if("count" in task)return project(division(task),task.kind);
   return project(tangents(task),task.kind);
 }

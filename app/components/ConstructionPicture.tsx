@@ -58,6 +58,8 @@ function description(task:ConstructionTask){
   if(task.kind==="ratio")return `A から ${task.count} 区間のうち ${task.part} 区間を取った点 D と、平行線で AB 上に移した点 P。`;
   if(task.kind==="bisect-segment")return "交点 P、Q を通る直線で折ると A と B が重なる。交点 M が AB の中点。";
   if(task.kind==="bisect-angle")return "OP と OQ、PR と QR がそれぞれ等しく、OR で折ると二つの角が重なる。";
+  if(task.kind==="perpendicular")return "P、Q は A、B から等距離。直線 PQ が AB の垂直二等分線になる。";
+  if(task.kind==="parallel")return "直線 PQ は AB に垂直。点 P で PQ に立てた垂線 CD は AB と平行になる。";
   return tangentDescription[task.kind];
 }
 

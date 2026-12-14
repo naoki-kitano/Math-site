@@ -1,4 +1,4 @@
-import {tangents,divisions,checkPartition,bisectors} from "./matha-constructions";
+import {tangents,divisions,checkPartition,bisectors,straightLines} from "./matha-constructions";
 import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
@@ -7,8 +7,6 @@ import * as s from "./matha-space-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const sections=["基本の作図","空間の位置関係","空間の角・距離・切り口"];
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("作図と空間図形","ma-"+slug,title,description,intro,rule,skills,geoPrep,section);
-const direction=["水平","右上がり","右下がり","鉛直","短く水平","長く水平","急な右上がり","緩やかな右上がり","緩やかな右下がり"];
-const cons=(kind:s.Construction)=>direction.map(d=>s.construct(kind,d));
 export const mathASpaceTopics=[
  T("construction-bisectors","垂直二等分線と角の二等分線","等しい半径の円弧を使って、線分や角を二等分します。",[
  "目盛りを使わない定規は二点を結ぶ直線を引くため、コンパスは中心から同じ距離の点を取るために使います。測って半分の印を付ける操作とは区別します。",
@@ -23,8 +21,8 @@ export const mathASpaceTopics=[
  "直線上の点で垂線を作るには、その点を中心とする円で直線上に等距離の二点を取り、二点の垂直二等分線を作ります。",
  "同じ平面で同じ直線に垂直な二直線は平行です。外点から垂線を作り、その点でもう一度垂線を作ると平行線になります。"
  ],"同じ距離を円で取り、垂直を二回使えば平行線になります。",[
- S("construct-perpendicular","外点を通る垂線を作る","元の直線上に、外点から等距離の二点を作ります。",cons("perpendicular")),
- S("construct-parallel","垂直を二回使う","二回目の垂線も、指定された点を通るように作ります。",cons("parallel"))
+ S("construct-perpendicular","外点を通る垂線を作る","元の直線上に、外点から等距離の二点を作ります。",straightLines("perpendicular")),
+ S("construct-parallel","垂直を二回使う","二回目の垂線も、指定された点を通るように作ります。",straightLines("parallel"))
  ],sections[0]),
  T("construction-division","線分の等分と内分の作図","等しい間隔と平行線を使って、線分を分けます。",[
  "元の線分をいきなり等分する代わりに、別の半直線上に等しい区間を並べます。コンパスの幅を変えなければ、等しい長さを繰り返し取れます。",
