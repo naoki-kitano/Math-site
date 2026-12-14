@@ -20,8 +20,13 @@ export function useStepAlignment(
     const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
       ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
     const secondary = root.querySelectorAll(
-      ":scope > .supplement:not([open]) > summary, :scope > .formula-reduced, :scope.repair-reading > .text-link, :scope > .question-help > .text-link",
+      ":scope > .supplement:not([open]) > summary, :scope > .formula-reduced, :scope > .unit-reduced, :scope.repair-reading > .text-link, :scope > .question-help > .text-link",
     );
+    // A visual lesson keeps its reference outside the panel so opening it
+    // never changes the space for the drawing. Include its closed label
+    // only when doing so keeps the entire current step in view.
+    const reference = () => root.nextElementSibling?.matches("details.original-explanation:not([open])")
+      ? root.nextElementSibling.querySelector(":scope > summary") : null;
     const controls = root.querySelector(".learning-step-controls");
     if (!content || !controls || getComputedStyle(controls).position !== "fixed") return;
 
@@ -67,7 +72,8 @@ export function useStepAlignment(
       // Never sacrifice the prompt or move a page the learner is reading.
       if (stepChanged || shift > 0) {
         const limit = fitsPrompt ? Math.min(spaceAbove, promptTop - top) : spaceAbove;
-        for (const action of secondary) {
+        const notes = reference();
+        for (const action of notes ? [...secondary, notes] : secondary) {
           const rect = action.getBoundingClientRect();
           if (rect.height && rect.top < bottom + 8 + shift && rect.bottom - bottom <= limit) {
             shift = Math.max(shift, rect.bottom - bottom);

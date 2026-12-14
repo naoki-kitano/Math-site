@@ -15,8 +15,8 @@ const output=process.env.MATHCANVAS_OUTPUT??'outputs/clarity-overhaul/rotation-'
 await mkdir(output,{recursive:true});
 const results=[];
 try{
- for(const [width,height] of [[320,568],[390,844],[1100,850]]){
-  const page=await browser.newPage({viewport:{width,height},reducedMotion:width===390?'reduce':'no-preference'});
+ for(const [width,height] of [[320,568],[360,640],[390,664],[390,844],[414,736],[1100,850]]){
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:height===844?'reduce':'no-preference'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/learn/mc-complex-rotation'+(staticMode?'.html':'')+'#basics',{waitUntil:'domcontentloaded'});
@@ -53,7 +53,20 @@ try{
    const dock=await panel.locator('.learning-step-controls').boundingBox(),graph=await panel.locator('svg.rotation-board').boundingBox();
    assert(graph&&dock&&graph.y>=0&&graph.y+graph.height<=dock.y+2,'graph and current action fit the viewport');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   await page.screenshot({path:output+'/'+width+'-stage-'+stage+'.png'});
+   // A complete graph alone is insufficient. Detect labels half-hidden
+   // behind the fixed buttons, also on the first animated transition.
+   const obscured=await panel.evaluate(async el=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const edge=el.querySelector('.learning-step-controls').getBoundingClientRect().top;
+    const labels=[el.querySelector('.unit-reduced'),el.parentElement.querySelector('.original-explanation>summary')];
+    return labels.filter(label=>{
+     const range=document.createRange();range.selectNodeContents(label);
+     const r=range.getBoundingClientRect();
+     return r.top<edge-1&&r.bottom>edge+1;
+    }).map(label=>label.textContent);
+   });
+   assert.deepEqual(obscured,[],`${width}×${height}, stage ${stage}: label under the controls`);
+   await page.screenshot({path:output+'/'+width+'x'+height+'-stage-'+stage+'.png'});
   }
   await back.click();await expectStage(2);await back.click();await expectStage(1);
   if(width===320){
@@ -63,7 +76,7 @@ try{
   await next.click();await expectStage(3);await next.click();
   await page.locator('[data-task-pane="example-0"]:visible').waitFor();
   assert.deepEqual(errors,[]);
-  results.push({width,states:4,back:true,continuesToExample:true});
+  results.push({width,height,states:4,back:true,continuesToExample:true});
   await page.close();
  }
  await writeFile(output+'/results.json',JSON.stringify(results,null,2));

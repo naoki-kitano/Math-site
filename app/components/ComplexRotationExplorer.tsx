@@ -35,8 +35,10 @@ export default function ComplexRotationExplorer({onContinue,onBack,onProgressCha
  const {system:systemReduced,reduced,setManual}=useFigureMotion();
  const progress=useMathCStage(selected,reduced||!animate);
  const panel=useRef<HTMLElement>(null),id=useId().replace(/:/g,"");
- useStepAlignment(panel,selected,true,true);
  const finished=Number.isInteger(progress),stage=Math.floor(progress),operation=finished?stage:Math.ceil(progress);
+ // The explanatory line enters with the first moving frame, after the tap.
+ // Measure that line and its result, never each intermediate point.
+ useStepAlignment(panel,`${operation}-${finished}`,true,true);
  const {center,point}=centeredRotation(progress);
  const go=(n:number,withMotion:boolean)=>{setAnimate(withMotion);setSelected(n);onProgressChange?.(n/3);};
  const next=()=>{

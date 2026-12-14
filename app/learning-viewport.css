@@ -322,6 +322,13 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 
 /* Include the reading and its drawing in the same measured step on
    interactive lessons too. The optional variations stay below it. */
+@media screen and (max-width:759px) {
+ .task-pane > .complex-rotation.panel {padding-block:10px;margin-bottom:0}
+ .task-pane > .complex-rotation>.unit-reduced {margin:4px 0 0}
+ .complex-rotation .rotation-board {margin:4px auto}
+ .complex-rotation .rotation-instruction {margin-bottom:8px;line-height:1.65}
+ .complex-rotation .rotation-operation {padding-block:5px}
+}
 .unit-position{position:relative}
 .unit-position>.unit-angle{position:absolute;top:0;left:0}
 .unit-position>.unit-diagram{margin-inline:auto}
