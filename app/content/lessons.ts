@@ -80,7 +80,7 @@ export type StepDrawing = {
   | {kind:"displacement"; task: import("../lib/point-gap").Endpoints}
   | {kind:"trig-cancel"; task: import("../lib/factor-division").TrigFactor}
   | {kind:"cancel"; task: import("../lib/factor-division").Cancellation}
-  | {kind:"gap"; task: import("../lib/area-gap").AreaTask}
+  | {kind:"gap"; task: import("../lib/area-gap").AreaTask; keepWithText?:true}
   | {kind:"variation"; task: import("../lib/polynomial-variation").Variation}
   | {kind:"box"; task: import("../lib/box-geometry").BoxTask}
   | {kind:"confidence"; task: import("../lib/confidence").ConfidenceComparison}

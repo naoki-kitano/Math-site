@@ -460,7 +460,9 @@ const areaQuestions=questionBank.filter(areaDrawing);
 const areaExamples=lessons.flatMap(l=>l.examples).filter(areaDrawing);
 
 test("the same curves give the question, its height on each interval, and its exact area",()=>{
-  assert.equal(areaQuestions.length,40);
+  const split=q=>q.lesson==="m3-area-splitting"||q.lesson==="m3-integral-applications-check";
+  assert.equal(areaQuestions.filter(q=>!split(q)).length,40);
+  assert.equal(areaQuestions.filter(split).length,13);
   assert.equal(areaExamples.length,6);
   const value=([a,b,c],x)=>a*x*x+b*x+c;
   const signed=[];
@@ -475,9 +477,30 @@ test("the same curves give the question, its height on each interval, and its ex
       assert.ok(q.prompt.includes("$y="+curveFormula(first)+"$"));
       if(task.second)assert.ok(q.prompt.includes("$y="+curveFormula(second)+"$"));
       else assert.match(q.prompt,/\$x\$ 軸/);
-      if(q.answer)assert.equal(q.answer,"$S="+fractionText(area)+"$。");
-      if(task.interval)assert.ok(q.prompt.startsWith("$"+left+"\\le x\\le "+right+"$"),q.prompt);
-      else {close(f(left),g(left));close(f(right),g(right));}
+      if(split(q)){
+        assert.ok(q.prompt.includes("$["+left+","+right+"]$")||
+          q.prompt.replaceAll(" ","").startsWith("$"+left+"\\lex\\le"+right+"$"),q.id);
+        if(q.family.endsWith("split-setup")){
+          const integrals=[...q.answer.matchAll(/\\int_(?:\{(-?\d+)\}|(\d))\^(\d)(.*?)\\,dx/g)];
+          assert.equal(integrals.length,pieces.length,q.id);
+          for(const [i,p] of pieces.entries()){
+            // A computed root of 0 can have either IEEE sign.
+            const [,braced,plain,end]=integrals[i];
+            assert.ok(Number(braced??plain)===p.from&&Number(end)===p.to,q.id);
+            // The two terms may be written in endpoint order, e.g. x−x².
+            const height=integrals[i][4].replace(/[()]/g,"").trim();
+            assert.ok([curveFormula(p.height),curveFormula(p.upper)+"-"+curveFormula(p.lower)].includes(height),q.id+" "+height);
+          }
+        }else{
+          assert.ok(q.family.endsWith("split-value"));
+          const normalized=tex=>tex.replaceAll("\\dfrac","\\frac").replace(/[{}]/g,"");
+          assert.equal(normalized(q.answer),normalized("$"+fractionText(area)+"$。"),q.id);
+        }
+      }else{
+        if(q.answer)assert.equal(q.answer,"$S="+fractionText(area)+"$。");
+        if(task.interval)assert.ok(q.prompt.startsWith("$"+left+"\\le x\\le "+right+"$"),q.prompt);
+        else {close(f(left),g(left));close(f(right),g(right));}
+      }
     }
     for(const u of contacts)close(f(u),g(u));
     let net=0,total=0;
@@ -511,7 +534,7 @@ test("the same curves give the question, its height on each interval, and its ex
 });
 
 test("the moving strip stops at the crossing or tangency and magnifies only a very thin first interval",()=>{
-  let enlarged=0;
+  let enlarged=0,middle=0;
   for(const q of [...areaQuestions,...areaExamples]){
     const task=areaDrawing(q).task;
     const {left,right,contacts}=areaBands(task);
@@ -524,17 +547,25 @@ test("the moving strip stops at the crossing or tangency and magnifies only a ve
       stops.add(t);
       for(const path of [curve(first),curve(second),patch(left,t)])assert.doesNotMatch(path,/NaN|Infinity/);
       if(detail){
-        assert.equal(left,0);
+        if(detail.middle){
+          assert.ok(left<0);
+          assert.equal(detail.scaleX,1);
+          assert.ok(detail.scaleY>1);
+          close(detail.left,x(0));close(detail.right,x(detail.to));
+          if(k===100)middle++;
+        }else assert.equal(left,0);
         close(detail.scaleX*(x(detail.to)-x(0)),detail.right-detail.left);
         close(detail.scaleY*(y(0)-y(detail.height)),detail.bottom-detail.top);
-        close(detail.at,t<=detail.to?t:detail.to/2);
-        assert.ok(detail.at>=left&&detail.at<=detail.to);
-        if(k===100)enlarged++;
+        close(detail.at,t<=detail.to?Math.max(t,0):detail.to/2);
+        close(detail.end,Math.min(detail.to,Math.max(0,t)));
+        assert.ok(detail.at>=0&&detail.at<=detail.to);
+        if(k===100&&!detail.middle)enlarged++;
       }
     }
     for(const point of [left,...contacts,right])assert.ok(stops.has(point),q.prompt);
   }
   assert.equal(enlarged,3);
+  assert.equal(middle,4);
 });
 
 test('the common quotient equals one on the original domain and leaves exactly the printed answer',async()=>{

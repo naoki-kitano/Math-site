@@ -43,7 +43,7 @@ function Trace({task,reduced}:{task:AreaTask;reduced:boolean}){
     <path d={`M36 ${y(0)} H329`} stroke={grid} strokeWidth={1.4}/>
     {onAxis&&<>
       <path d={`M${x(0)} 32 V166`} stroke={grid} strokeWidth={1.4}/>
-      <Label x={x(0)+13} y={36} tex="y" color={ink} width={22}/>
+      <Label x={x(0)+(detail?.middle ? -17 : 13)} y={36} tex="y" color={ink} width={22}/>
     </>}
     <Label x={339} y={y(0)} tex="x" color={ink} width={20}/>
     {[low,high].filter(v=>v!==0&&Number.isInteger(v)).map(v=><g key={v}>
@@ -82,13 +82,15 @@ function Trace({task,reduced}:{task:AreaTask;reduced:boolean}){
       <path d={`M${x(0)} ${y(detail.height)} L${detail.left} ${detail.bottom} M${x(detail.to)} ${y(detail.height)} L${detail.right} ${detail.bottom}`} stroke={grid} strokeWidth={1}/>
       <rect x={detail.left-3} y={detail.top-3} width={detail.right-detail.left+6}
         height={detail.bottom-detail.top+6} rx={3} fill="white" stroke={grid}/>
-      <Label x={219} y={58} words="拡大" width={59} color={ink}/>
+      {detail.middle?
+        <Label x={78} y={72} words="縦に拡大" width={98} color={ink}/>:
+        <Label x={219} y={58} words="拡大" width={59} color={ink}/>}
       <g transform={`translate(${detail.left} ${detail.bottom}) scale(${detail.scaleX} ${detail.scaleY}) translate(${-x(0)} ${-y(0)})`}>
-        <path d={patch(0,Math.min(t,detail.to))} fill={teal} opacity={.2}/>
+        <path d={patch(0,detail.end)} fill={teal} opacity={.2}/>
         {[first,second].map((p,i)=><path key={i} d={"M"+point(p,0)+arc(p,0,detail.to)} stroke={color(p)}
           strokeWidth={2} vectorEffect="non-scaling-stroke" strokeDasharray={i?"5 2":undefined}/>)}
         <line data-detail={detail.at} x1={x(detail.at)} x2={x(detail.at)}
-          y1={y(evaluate(pieces[0].upper,detail.at))} y2={y(evaluate(pieces[0].lower,detail.at))}
+          y1={y(evaluate(detail.upper,detail.at))} y2={y(evaluate(detail.lower,detail.at))}
           stroke={ink} strokeWidth={3} vectorEffect="non-scaling-stroke"/>
       </g>
     </g>}

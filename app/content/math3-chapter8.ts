@@ -1,3 +1,4 @@
+import type {AreaTask} from "../lib/area-gap";
 import {shiftedLabels,type ShiftedWasher} from "../lib/washer";
 import type {StripPath} from "../lib/parametric-strip";
 import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
@@ -77,6 +78,16 @@ add("between-curves","二曲線の間の面積","同じ横座標で上の曲線�
   m`対称性で半分を二倍します。`,m`$x=\pm2$ で交わります。間の高さ $4-x^2$ は偶関数です。右半分の面積を $2$ 倍すると、$2\int_0^2(4-x^2)\,dx=2\left(8-\dfrac83\right)=\dfrac{32}{3}$。`))
 ],"m3-signed-area");
 
+// A single interval and pair of curves serve both the setup and value
+// questions. The upper curve changes only at a crossing inside the interval.
+function showHeights(task:AreaTask,reason:string,item:Q):Q{
+ return withResult(item,{title:"",text:reason,drawing:{kind:"gap",task,keepWithText:true}});
+}
+const leftAndRight:AreaTask={first:[0,1,0],second:[1,0,0],interval:[-1,1]};
+const oneCrossing:AreaTask={first:[1,0,0],second:[0,0,1],interval:[0,2]};
+const endpointOnly:AreaTask={first:[0,3,0],second:[1,0,0],interval:[3,4]};
+const oppositeLines:AreaTask={first:[0,1,0],second:[0,-1,0],interval:[-1,2]};
+const twoCrossings:AreaTask={first:[0,1,0],second:[1,0,0],interval:[-1,2]};
 add("area-splitting","上下が変わる面積","上下が入れ替わる交点で、帯の高さを表す引き算の順が変わります。",[
  m`$a<b$ とし、連続な二曲線 $y=f(x),\ y=g(x)$ を考えます。$[a,b]$ での面積は $\int_a^b|f-g|\,dx$。交点を見つけたら、その前後で上下が変わるか調べます。`,
  m`$y=x$ と $y=x^2$ を $[0,2]$ で考えると、$[0,1]$ では直線が上、$[1,2]$ では放物線が上です。帯の高さが $x-x^2$ から $x^2-x$ に変わるため、二つの積分の和で求めます。`
@@ -90,25 +101,38 @@ add("area-splitting","上下が変わる面積","上下が入れ替わる交点�
  q("split-setup",m`$x-x^2$ は $1<x\le2$ で正ですか、負ですか。`,m`負。`,m`$x(1-x)$ と見ます。`,m`$x>0$、$1-x<0$ です。`),
  q("split-value",m`$\dfrac16+\dfrac56$ は？`,m`$1$。`,m`分母が同じとき、足すのはどの部分ですか。`,m`$\dfrac66=1$。`)
 ],[
- q("split-setup",m`$y=x$、$y=x^2$ の間の $[-1,1]$ の面積の式は？`,m`$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx$。`,m`左側では $x<0$ でも $x^2>0$ なので、放物線が上です。`,m`差 $x-x^2$ は $[-1,0]$ で非正、$[0,1]$ で非負。`),
- withResult(q("split-value",m`$y=x$、$y=x^2$ の間の $[-1,1]$ の面積は？`,m`$1$。`,
-  m`差 $x-x^2$ の符号が変わるのは、区間のどこですか。`,m`$x-x^2=x(1-x)$ の符号が変わる $x=0$ で上下が入れ替わります。$\int_{-1}^0(x^2-x)\,dx=\dfrac56$、$\int_0^1(x-x^2)\,dx=\dfrac16$。 合計は $\dfrac56+\dfrac16=1$ です。`))
+ showHeights(leftAndRight,m`$x-x^2=x(1-x)$ は $x=0$ で符号が変わります。`,
+  q("split-setup",m`$y=x$、$y=x^2$ の間の $[-1,1]$ の面積の式は？`,m`$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx$。`,
+   m`負の $x$ を一つ選び、$x$ と $x^2$ を比べます。`,m`上から下を引き、区間ごとに積分します。$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx$。`)),
+ showHeights(leftAndRight,m`$x=0$ の左は放物線、右は直線が上です。`,
+  q("split-value",m`$y=x$、$y=x^2$ の間の $[-1,1]$ の面積は？`,m`$1$。`,
+   m`差 $x-x^2$ の符号が変わるのは、区間のどこですか。`,m`$\int_{-1}^0(x^2-x)\,dx=\dfrac56$、$\int_0^1(x-x^2)\,dx=\dfrac16$。合計は $\dfrac56+\dfrac16=1$ です。`))
 ],[
- q("split-setup",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積の式は？`,m`$\int_0^1(1-x^2)\,dx+\int_1^2(x^2-1)\,dx$。`,m`区間内の交点は $1$ です。`,m`$[0,1]$ は直線が上、$[1,2]$ は放物線が上。`),
- withResult(q("split-value",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積は？`,m`$2$。`,
-  m`$x^2=1$ の解のうち、指定区間にあるのはどちらですか。`,m`後半は放物線が上なので、$\int_1^2(x^2-1)\,dx=\left[\dfrac{x^3}{3}-x\right]_1^2=\dfrac43$。合計は $\dfrac23+\dfrac43=2$ です。`),
-  {title:"",text:m`$x=1$ で上下が入れ替わります。前半は直線が上なので、面積は $\int_0^1(1-x^2)\,dx=1-\dfrac13=\dfrac23$ です。`}),
- q("split-setup",m`$3\le x\le4$ で、$y=3x$ と $y=x^2$ の間の面積を積分で表しなさい。`,m`$\int_3^4(x^2-3x)\,dx$。`,m`指定された区間の途中で上下が入れ替わるか、差の符号を調べます。`,m`$3\le x\le4$ では $x^2-3x=x(x-3)\ge0$。放物線が上で、帯の高さは $x^2-3x$ です。`),
- q("split-value",m`$3\le x\le4$ で、$y=3x$ と $y=x^2$ の間の面積を求めなさい。`,m`$\dfrac{11}{6}$。`,m`区間内で上のグラフから下のグラフを引きます。`,m`$x(x-3)\ge0$ なので、高さは $x^2-3x$ です。$\left[\dfrac{x^3}{3}-\dfrac{3x^2}{2}\right]_3^4=-\dfrac83-\left(-\dfrac92\right)=\dfrac{11}{6}$。`),
- q("split-setup",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積の式は？`,m`$\int_{-1}^0(-2x)\,dx+\int_0^2 2x\,dx$。`,m`原点で上下が逆転します。`,m`左の高さは $-x-x=-2x$、右は $x-(-x)=2x$。`),
- withResult(q("split-value",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積は？`,m`$5$。`,
-  m`左右で正の高さを作ります。`,m`$x=0$ の左は $y=-x$、右は $y=x$ が上です。$\int_{-1}^0(-2x)\,dx=1$、$\int_0^2 2x\,dx=4$。合計 $5$。`))
+ showHeights(oneCrossing,m`$x^2=1$ の解で区間内にあるのは $x=1$ です。`,
+  q("split-setup",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積の式は？`,m`$\int_0^1(1-x^2)\,dx+\int_1^2(x^2-1)\,dx$。`,
+   m`交点のうち、区間の内側にあるのはどちらですか。`,m`上から下を引き、区間ごとに積分します。$\int_0^1(1-x^2)\,dx+\int_1^2(x^2-1)\,dx$。`)),
+ showHeights(oneCrossing,m`$x=1$ で直線と放物線の上下が入れ替わります。`,
+  q("split-value",m`$y=x^2$、$y=1$ の間の $[0,2]$ の面積は？`,m`$2$。`,
+   m`$x^2=1$ の解のうち、指定区間にあるのはどちらですか。`,m`$\int_0^1(1-x^2)\,dx=\dfrac23$、$\int_1^2(x^2-1)\,dx=\dfrac43$。合計は $\dfrac23+\dfrac43=2$ です。`)),
+ showHeights(endpointOnly,m`$x(x-3)\ge0$。途中で上下は変わりません。`,
+  q("split-setup",m`$3\le x\le4$ で、$y=3x$ と $y=x^2$ の間の面積を積分で表しなさい。`,m`$\int_3^4(x^2-3x)\,dx$。`,
+   m`指定された区間の途中で上下が入れ替わるか、差の符号を調べます。`,m`区間を分けずに高さを積分します。$\int_3^4(x^2-3x)\,dx$。`)),
+ showHeights(endpointOnly,m`$x(x-3)\ge0$ なので、放物線が上です。`,
+  q("split-value",m`$3\le x\le4$ で、$y=3x$ と $y=x^2$ の間の面積を求めなさい。`,m`$\dfrac{11}{6}$。`,
+   m`区間内で上のグラフから下のグラフを引きます。`,m`高さ $x^2-3x$ を積分して、$\left[\dfrac{x^3}3-\dfrac{3x^2}2\right]_3^4=-\dfrac83-\left(-\dfrac92\right)=\dfrac{11}6$ です。`)),
+ showHeights(oppositeLines,m`$x=0$ の左で $-x\ge x$、右で $x\ge -x$ です。`,
+  q("split-setup",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積の式は？`,m`$\int_{-1}^0(-2x)\,dx+\int_0^2 2x\,dx$。`,
+   m`左右で $x$ と $-x$ の大小を比べます。`,m`上から下を引き、区間ごとに積分します。$\int_{-1}^0(-2x)\,dx+\int_0^2 2x\,dx$。`)),
+ showHeights(oppositeLines,m`$x=0$ で高さが $-2x$ から $2x$ に変わります。`,
+  q("split-value",m`$y=x$、$y=-x$ の間の $[-1,2]$ の面積は？`,m`$5$。`,
+   m`直線が交わる前後で、上にあるのはどちらですか。`,m`$\int_{-1}^0(-2x)\,dx=1$、$\int_0^2 2x\,dx=4$。合計は $1+4=5$ です。`))
 ],[
- q("split-setup",m`$y=x$、$y=x^2$ の間の $[-1,2]$ の面積の式は？`,m`$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx+\int_1^2(x^2-x)\,dx$。`,
-  m`区間内の二交点を順に並べます。`,m`$x-x^2=x(1-x)$ なので、$[0,1]$ では直線が上です。残りの $[-1,0]$ と $[1,2]$ では放物線が上です。`),
- withResult(q("split-value",m`$y=x$、$y=x^2$ の間の $[-1,2]$ の面積は？`,m`$\dfrac{11}{6}$。`,
-  m`差 $x-x^2$ を因数分解し、区間の中で符号が変わる点を探します。`,m`中央は $\int_0^1(x-x^2)\,dx=\dfrac16$。左右はそれぞれ $\int_{-1}^0(x^2-x)\,dx=\dfrac56$、$\int_1^2(x^2-x)\,dx=\dfrac56$。合計は $\dfrac56+\dfrac16+\dfrac56=\dfrac{11}{6}$。`),
-  {title:"",text:m`差 $x-x^2=x(1-x)$ は $x=0,1$ で符号が変わります。中央の $[0,1]$ は直線が上、両側の $[-1,0]$ と $[1,2]$ は放物線が上です。`})
+ showHeights(twoCrossings,m`$x-x^2=x(1-x)$ なので、中央だけ直線が上です。`,
+  q("split-setup",m`$y=x$、$y=x^2$ の間の $[-1,2]$ の面積の式は？`,m`$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx+\int_1^2(x^2-x)\,dx$。`,
+   m`区間内の二交点を順に並べます。`,m`上から下を引き、区間ごとに積分します。$\int_{-1}^0(x^2-x)\,dx+\int_0^1(x-x^2)\,dx+\int_1^2(x^2-x)\,dx$。`)),
+ showHeights(twoCrossings,m`差 $x(1-x)$ は $x=0,1$ で符号が変わります。`,
+  q("split-value",m`$y=x$、$y=x^2$ の間の $[-1,2]$ の面積は？`,m`$\dfrac{11}{6}$。`,
+   m`差 $x-x^2$ を因数分解し、区間の中で符号が変わる点を探します。`,m`左から $\int_{-1}^0(x^2-x)\,dx=\dfrac56$、$\int_0^1(x-x^2)\,dx=\dfrac16$、$\int_1^2(x^2-x)\,dx=\dfrac56$。合計は $\dfrac56+\dfrac16+\dfrac56=\dfrac{11}6$ です。`))
 ],"m3-between-curves");
 
 add("horizontal-area","横に切る面積","横の帯の長さは、同じ高さでの右端と左端の座標の差です。",[

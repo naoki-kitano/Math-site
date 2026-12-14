@@ -471,8 +471,11 @@ test('a moving lower bound removes an area while both limits increase',()=>{
 test('reconstruct the integration intervals before summing pieces, even in a standalone retry',()=>{
   const {steps}=question('area-splitting-review-2');
   assert.equal(steps.length,2);
-  assert.match(steps[0].text,/x\(1-x\).*x=0,1.*直線が上.*放物線が上/);
-  assert.match(steps[1].text,/\\int_0\^1\(x-x\^2\).*\\int_\{-1\}\^0\(x\^2-x\).*\\int_1\^2\(x\^2-x\).*\\dfrac\{11\}\{6\}/);
+  assert.match(steps[0].text,/x\(1-x\).*x=0,1.*符号が変わ/);
+  assert.equal(steps[0].drawing.keepWithText,true);
+  const {task}=steps[0].drawing;
+  assert.deepEqual(task,{first:[0,1,0],second:[1,0,0],interval:[-1,2]});
+  assert.match(steps[1].text,/\\int_\{-1\}\^0\(x\^2-x\).*\\int_0\^1\(x-x\^2\).*\\int_1\^2\(x\^2-x\).*\\dfrac\{11\}6/);
   const from=slug=>question(slug).steps.map(s=>s.text).join(" ");
   assert.match(from("signed-area-practice-4"),/\\pi.*-\\cos x.*定積分.*=0.*面積.*=4/);
   assert.match(from("horizontal-area-review-2"),/pm2.*横幅.*4-y\^2.*\\,dy.*\{32\}3/);

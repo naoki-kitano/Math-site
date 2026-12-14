@@ -2662,14 +2662,19 @@ export async function sampleLinked(svg,{kind,task}){
     const detail=svg.querySelector("[data-detail]");
     if(detail){
       const u=val(detail,"data-detail"),cut=attr("[data-enlarged]","data-enlarged");
-      compare(cut,bounds[1]);
-      compare(u,position<=cut?position:cut/2);
+      const middle=l<0;
+      compare(cut,bounds[bounds.indexOf(0)+1]);
+      compare(u,position<=cut?Math.max(position,0):cut/2);
+      const fill=required("[data-enlarged] g path[fill]");
+      const patch=fill.getBBox();
+      compare(patch.x,x(0));
+      compare(patch.width,x(Math.min(cut,Math.max(position,0)))-x(0));
       // Measure after the enlargement transform in the shared SVG space.
       const m=svg.getScreenCTM().inverse().multiply(detail.getScreenCTM());
       const top=new DOMPoint(val(detail,"x1"),val(detail,"y1")).matrixTransform(m);
       const bottom=new DOMPoint(val(detail,"x2"),val(detail,"y2")).matrixTransform(m);
-      const ordinate=h=>105-61*h/at(f,cut);
-      compare(top.x,75+111*u/cut);compare(bottom.x,top.x);
+      const ordinate=h=>(middle?98:105)-61*h/at(f,cut);
+      compare(top.x,middle?x(u):75+111*u/cut);compare(bottom.x,top.x);
       compare(top.y,ordinate(Math.max(at(f,u),at(g,u))));
       compare(bottom.y,ordinate(Math.min(at(f,u),at(g,u))));
     }

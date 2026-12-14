@@ -41,20 +41,22 @@ export function areaPlot(task:AreaTask,time:number){
     return "M"+point(first,a)+arc(first,a,b)+" L"+point(second,b)+arc(second,b,a)+" Z";
   }
   const samples=stops.slice(1).map((b,i)=>(stops[i]+b)/2);
-  // An overview can make the first lobe of y=mx versus y=kx²
-  // narrower than the strokes. Use the same arcs and sweep in a separate
-  // frame with its own scale. The original axes and bounds do not move.
-  const firstPiece=data.pieces[0];
-  const b=firstPiece.to,h=evaluate(first,b);
+  // Between 0 and the other crossing, the maximum gap between
+  // y = mx and y = kx² is a quarter of the crossing height.
+  const lobe=data.pieces.find(p=>p.from===0);
+  const b=lobe?.to??0,h=evaluate(first,b);
   const lineAndParabola=[first,second].every(([a,b,c])=>!c&&((!a&&b>0)||(!b&&a>0)));
-  const magnify=data.pieces.length===2&&left===0&&lineAndParabola&&h>0&&
-    (y(0)-y(h))/4<10;
+  const magnify=!!lobe&&b<right&&lineAndParabola&&h>0&&(y(0)-y(h))/4<10;
+  // When this is the middle interval, keep both abscissas vertically
+  // aligned with the original. Only the vertical scale changes.
+  const middle=data.pieces.length===3;
+  const frame=middle?{left:x(0),right:x(b),top:37,bottom:98}:
+    {left:75,right:186,top:44,bottom:105};
   const detail=magnify?{
-    left:75,right:186,top:44,bottom:105,to:b,height:h,
-    scaleX:111/(x(b)-x(0)),scaleY:61/(y(0)-y(h)),
-    // Trace the first interval in the small frame and retain a sample
-    // strip while the main sweep continues in the second interval.
-    at:t<=b?t:b/2
+    ...frame,middle,to:b,height:h,upper:lobe.upper,lower:lobe.lower,
+    scaleX:(frame.right-frame.left)/(x(b)-x(0)),scaleY:61/(y(0)-y(h)),
+    // Before reaching 0 the inset stays empty. Past b retain one strip.
+    end:Math.min(b,Math.max(0,t)),at:t<=b?Math.max(0,t):b/2
   }:undefined;
   return {...data,stops,t,x,y,high,low,curve,patch,samples,arc,point,detail};
 }

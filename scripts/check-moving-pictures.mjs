@@ -109,6 +109,10 @@ async function open(id) {
       const panel=page.locator(task+" .example-walkthrough:visible");
       const standalone=await panel.getAttribute("data-visual-step")==="true";
       assert.ok(!standalone||separate,id+" unexpected standalone drawing");
+      if(steps[drawingIndex].drawing.keepWithText){
+        assert.ok(!standalone,id+" missing the explanation of the interval");
+        assert.ok(await panel.locator(".walkthrough-current").isVisible(),id+" hidden explanation");
+      }
       assert.equal(await panel.getAttribute("data-step"),String(drawingIndex+Number(standalone)),id+" visual step");
     }
   }
