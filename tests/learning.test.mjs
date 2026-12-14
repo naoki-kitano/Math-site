@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import katex from 'katex';
 import {createRequire} from 'node:module';
@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 
+import {displayCompiler} from "../scripts/test-display-module.mjs";
 import { contentModule } from "../scripts/content-module.mjs";
 const compile = path => ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const url = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
@@ -63,23 +64,12 @@ test('junior prerequisite routes exist across all subjects and preserve saved pr
 });
 
 // Exercise the real display consumers, not just KaTeX parsing of source strings.
-// Share the loaded catalogue instead of embedding its multi-megabyte data URL recursively
-// in every client component. This is the same object used by the assertions above.
-globalThis.__mathcanvasDisplayContent=catalogue;
-const displayContentURL=url('export const {lessons,exercises,exerciseById,questionBank,warmupReviews,pairedReviews}=globalThis.__mathcanvasDisplayContent;');
-const displayCache=new Map();
-function displayModule(file){
- if(file.href===new URL('../app/content/lessons.ts',import.meta.url).href)return displayContentURL;
- if(displayCache.has(file.href))return displayCache.get(file.href);
- const compiled=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- const result=url(compiled.replace(/from\s+["']([^"']+)["']/g,(_,p)=>{
-  if(p==='../content/lessons')return 'from '+JSON.stringify(displayContentURL);
-  if(p==='./Practice')return 'from '+JSON.stringify(url('export const Practice=()=>null;export const Steps=()=>null;'));
-  if(['./LessonDiagrams','./LessonTables','./MathOneDiagrams'].includes(p))return 'from '+JSON.stringify(url('export default ()=>null;'));
-  return 'from '+JSON.stringify(p.startsWith('.')?displayModule(new URL(p+(existsSync(new URL(p+'.tsx',file))?'.tsx':'.ts'),file)):import.meta.resolve(p));
- }));
- displayCache.set(file.href,result);return result;
-}
+const displayModule=displayCompiler({
+ './Practice':'export const Practice=()=>null;export const Steps=()=>null;',
+ './LessonDiagrams':'export default ()=>null;',
+ './LessonTables':'export default ()=>null;',
+ './MathOneDiagrams':'export default ()=>null;',
+});
 test('every subject card and lesson hero actually typesets its math description',async()=>{
  const {default:SubjectIndex}=await import(displayModule(new URL('../app/components/SubjectIndex.tsx',import.meta.url)));
  const {default:LessonView}=await import(displayModule(new URL('../app/components/LessonView.tsx',import.meta.url)));
@@ -214,13 +204,21 @@ test('math C integrates with existing progress and renders every new diagram',as
  const a=alternateFor(e.id),entry=attempt('c-review',a.id,'independent',DAY,e.id);
  assert.equal(historyFor(e.id,[entry]).length,1);assert.equal(historyFor(a.id,[entry]).length,0);
  const {default:Diagrams}=await import(displayModule(new URL('../app/components/MathCDiagrams.tsx',import.meta.url)));
- let count=0;
- for(const l of lessons.filter(l=>l.subject==='数学C'))for(let index=0;index<l.examples.length;index++){
-  const html=renderToStaticMarkup(React.createElement(Diagrams,{slug:l.slug,index}));
-  assert.ok(!html.includes('math-error'),l.slug+' '+index);
-  if(html){assert.ok(html.includes('katex'),l.slug);count++;}
+ const {stepPicture}=await import(displayModule(new URL('../app/components/StepPicture.tsx',import.meta.url)));
+ let fixed=0,paired=0;
+ for(const l of lessons.filter(l=>l.subject==='数学C'))for(const [index,e] of l.examples.entries()){
+   const key=l.slug+' '+index;
+   const html=renderToStaticMarkup(React.createElement(Diagrams,{slug:l.slug,index}));
+   const picture=stepPicture(e.steps,key);
+   assert.ok(!(picture&&html),'conflicting example diagrams '+key);
+   if(l.slug==='mc-complex-point')assert.ok(picture,key);
+   const rendered=picture?renderToStaticMarkup(picture.node):html;
+   if(picture)paired++;
+   if(html)fixed++;
+   assert.ok(!rendered.includes('math-error'),key);
+   if(picture||html)assert.ok(rendered.includes('katex'),key);
  }
- assert.equal(count,16);
+ assert.deepEqual({fixed,paired},{fixed:15,paired:10});
 });
 
 test('math III chapter preserves exercise volume, prerequisites and same-skill review',()=>{

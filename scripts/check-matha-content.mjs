@@ -12,9 +12,9 @@ fs.mkdirSync(out+'/html',{recursive:true});fs.mkdirSync(out+'/screenshots',{recu
 const req=createRequire(root+'/package.json');
 const React=req('react');
 const {renderToStaticMarkup}=req('react-dom/server');
-const {loadDisplay}=await import(root+'/scripts/test-display-module.mjs');
+const {loadDisplay,catalogue:displayCatalogue}=await import(root+'/scripts/test-display-module.mjs');
 const {MathText,Formula}=await loadDisplay('MathText');
-const {lessons:allLessons,exercises:allExercises}=process.env.MATHCANVAS_CONTENT_SNAPSHOT?JSON.parse(fs.readFileSync(process.env.MATHCANVAS_CONTENT_SNAPSHOT,'utf8')):globalThis.__mathcanvasDiagnosticTestContent;
+const {lessons:allLessons,exercises:allExercises}=process.env.MATHCANVAS_CONTENT_SNAPSHOT?JSON.parse(fs.readFileSync(process.env.MATHCANVAS_CONTENT_SNAPSHOT,'utf8')):displayCatalogue;
 const selectedSlugs=process.env.MATHCANVAS_SLUGS?.split(',');
 const lessons=allLessons.filter(l=>l.subject===subject&&(!selectedSlugs||selectedSlugs.includes(l.slug)));
 assert.ok(lessons.length,'No lessons match the requested content audit');

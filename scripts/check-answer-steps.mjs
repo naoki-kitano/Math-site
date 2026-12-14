@@ -7,12 +7,12 @@ import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {loadDisplay} from './test-display-module.mjs';
+import {loadDisplay,catalogue as displayCatalogue} from './test-display-module.mjs';
 import {loadContent} from './content-module.mjs';
 
 const {distinctSteps}=await loadContent('../lib/step-heading');
 const {default:Answer,answerPicture}=await loadDisplay('ExerciseAnswerDiagram');
-const {questionBank:exercises}=globalThis.__mathcanvasDiagnosticTestContent;
+const {questionBank:exercises}=displayCatalogue;
 const engine=process.env.MATHCANVAS_ENGINE??'chromium';
 const {devices,[engine]:driver}=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)('playwright');
 const base=(process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000').replace(/\/$/,'');

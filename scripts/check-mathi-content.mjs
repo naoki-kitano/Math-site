@@ -9,9 +9,9 @@ fs.mkdirSync(out+'/html',{recursive:true});fs.mkdirSync(out+'/screenshots',{recu
 const req=createRequire(root+'/package.json');
 const React=req('react');
 const {renderToStaticMarkup}=req('react-dom/server');
-const {loadDisplay}=await import(root+'/scripts/test-display-module.mjs');
+const {loadDisplay,catalogue:displayCatalogue}=await import(root+'/scripts/test-display-module.mjs');
 const {MathText,Formula}=await loadDisplay('MathText');
-const {lessons:allLessons,exercises:allExercises}=globalThis.__mathcanvasDiagnosticTestContent;
+const {lessons:allLessons,exercises:allExercises}=displayCatalogue;
 const lessons=allLessons.filter(l=>l.subject==='数学I');
 const slugs=new Set(lessons.map(l=>l.slug));
 const exercises=allExercises.filter(e=>slugs.has(e.lesson));

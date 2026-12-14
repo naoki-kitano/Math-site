@@ -9,7 +9,7 @@ import ts from "typescript";
 
 const cache=new Map();
 let scratch,counter=0;
-function nextModule(){
+export function nextModule(){
   if(!scratch){
     scratch=mkdtempSync(join(tmpdir(),"mathcanvas-check-"));
     process.once("exit",()=>rmSync(scratch,{recursive:true,force:true}));

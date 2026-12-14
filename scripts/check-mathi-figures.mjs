@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {loadDisplay} from './test-display-module.mjs';
+import {loadDisplay,catalogue as displayCatalogue} from './test-display-module.mjs';
 
 const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url);
 const {chromium}=require('playwright');
@@ -12,7 +12,7 @@ const output=process.env.MATHCANVAS_SCREENSHOTS;
 const {default:Answer}=await loadDisplay('ExerciseAnswerDiagram');
 const {default:Example}=await loadDisplay('MathOneDiagrams');
 const {MathText}=await loadDisplay('MathText');
-const {exercises,lessons}=globalThis.__mathcanvasDiagnosticTestContent;
+const {exercises,lessons}=displayCatalogue;
 const cases=exercises.filter(e=>e.lesson.startsWith('m1-')).flatMap(exercise=>{
  const html=renderToStaticMarkup(React.createElement(Answer,{exercise}));
  return html?[{id:exercise.id,prompt:exercise.prompt,html}]:[];

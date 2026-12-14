@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {loadDisplay} from '../scripts/test-display-module.mjs';
+import {loadDisplay,catalogue as displayCatalogue} from '../scripts/test-display-module.mjs';
 import {loadContent} from '../scripts/content-module.mjs';
 
-const {lessons,exercises,exerciseById}=globalThis.__mathcanvasDiagnosticTestContent;
+const {lessons,exercises,exerciseById}=displayCatalogue;
 const mathI=lessons.filter(l=>l.subject==='数学I');
 
 test('selected warmups and supplemental figures retain the actual question',()=>{
