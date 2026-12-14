@@ -113,10 +113,8 @@ const figures:Record<string,(number|null)[]>={
   "definite-integrals":[3],
   "chapter-seven-check":[2],
   "exponential-graph":[2,2],
-  "exponential-equations":[3,2],
   "logarithmic-graph":[2,3],
   "logarithmic-equations":[null,3],
-  "chapter-five-check":[2],
 };
 
 export function illustratedStep(slug:string,index:number) {

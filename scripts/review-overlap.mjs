@@ -51,6 +51,43 @@ export function polynomialRelation(formula){
  return variable+(direction>0?operator:flip[operator])+":"+coefficients.map(x=>x/factor).join(",");
 }
 
+// Different bases can conceal the very same calculation. Compare the
+// linear relation left after taking the indicated base on both sides.
+// Accept only exact integer powers, including reciprocals. No logs or
+// floating-point tolerance are needed.
+export function exponentialRelation(tex){
+ if(!tex.includes("^"))return;
+ const t=tex.replace(/\s/g,"").replace(/\\(?:left|right)(?=[()])/g,"")
+  .replace(/\\dfrac/g,"\\frac").replace(/\\le(?:qq?)?(?![a-z])/g,"<=").replace(/\\ge(?:qq?)?(?![a-z])/g,">=");
+ const relation=t.match(/^(.{1,24}?)\^(?:\{([+-]?(?:[1-9]\d{0,3})?x(?:[+-]\d{1,4})?)\}|(x))(<=|>=|<|>|=)(.{1,44})$/);
+ if(!relation)return;
+ const [,base,expression,variable,op,right]=relation;
+ function factor(raw){
+   if(/^[1-9]\d{0,7}$/.test(raw))return Number(raw);
+   const reciprocal=raw.match(/^\\frac(?:1|\{1\})(?:\{([1-9]\d{0,7})\}|([1-9]))$/);
+   if(reciprocal)return -Number(reciprocal[1]??reciprocal[2]);
+ }
+ const b=factor(base.replace(/^\((.+)\)$/,"$1"));
+ if(!b||Math.abs(b)===1||b<0&&!base.startsWith("("))return;
+ let power=0;
+ const rhs=factor(right);
+ if(rhs){
+   let n=Math.abs(rhs);
+   while(n>1){
+     if(n%Math.abs(b)!==0)return;
+     n/=Math.abs(b);
+     power++;
+   }
+   power*=Math.sign(rhs*b);
+ }else{
+   if(!right.startsWith(base))return;
+   const p=right.slice(base.length).match(/^\^(?:\{(-?\d{1,4})\}|(\d))$/);
+   if(!p)return;
+   power=Number(p[1]??p[2]);
+ }
+ return polynomialRelation((expression??variable)+(b<0?flip[op]:op)+power);
+}
+
 // When the requested quantities are angles or trigonometric ratios,
 // uniformly scaling the sides preserves the answer. Compare squared sides
 // so integer multiples of simple radicals stay exact. Do not apply this
@@ -302,7 +339,7 @@ export function calculationKeys(text){
    keys.set("data:"+t.split(",").sort().join(","),raw);
   }
   for(const span of raw.split(",")){
-   const relation=polynomialRelation(span),part=span.replace(/\s/g,"");
+   const relation=polynomialRelation(span)??exponentialRelation(span),part=span.replace(/\s/g,"");
    if(relation)keys.set("polynomial:"+relation,raw);
    // Compare the *given side* of an identity, including a fill-in-the-blank
    // on its other side. Do not divide coefficients by a gcd here: 2x²−8

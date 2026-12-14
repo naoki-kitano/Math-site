@@ -1966,3 +1966,42 @@ test("the moving compass arm leaves the visible point names clear without shorte
   assert.equal(seen.size,73);
   assert.ok(middle>0&&sweeps>250&&readings>5000);
 });
+
+test("the exponential curve, threshold and projected interval solve the displayed question",async()=>{
+ const {powerGraph}=await loadContent("../lib/power-order");
+ const {lessons,questionBank}=await loadContent("lessons");
+ const {exponentialRelation,polynomialRelation}=await import("../scripts/review-overlap.mjs");
+ const selected=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>q.steps.some(s=>s.drawing?.kind==="power-order"));
+ assert.equal(selected.length,19);
+ for(const q of selected){
+   const task=q.steps.at(-1).drawing.task;
+   const {point,cut,lhs,rhs,label,height,span,side,closed}=powerGraph(task);
+   const {base,coefficient:m,offset:k,relation:op}=task;
+   const b=base==="1/2"?1/2:base==="1/3"?1/3:base;
+   const tex=expression=>expression.replaceAll("\\tfrac","\\frac").replace(/\^\{x\}/g,"^x")
+     .replace(/\\ge/g,">=").replace(/\\le/g,"<=");
+   assert.equal(tex(lhs+op+rhs),tex(q.prompt.split("$")[1]),q.prompt);
+   const polynomial=exponentialRelation(q.prompt.split("$")[1]);
+   assert.ok(polynomial,q.prompt);
+   close(b**(m*cut+k),height);
+   const normalize=s=>s.replace(/\\frac\{(\d)\}\{(\d)\}/g,"\\frac$1$2");
+   const operator=side===0?"=":(side>0?"\\ge":"\\le");
+   const result="x"+(closed?operator:side===1?">":"<")+normalize(label);
+   assert.ok(normalize(q.steps.at(-1).text).includes("$"+result+"$"),q.prompt+" "+result);
+   if(q.answer)assert.equal(normalize(q.answer),"$"+result+"$。",q.id);
+   const ratio=label.match(/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/);
+   const [p,d]=ratio?[Number(ratio[1]+ratio[2]),Number(ratio[3])]:[Number(label),1];
+   const opX=side===0?"=":(side>0?">":"<")+(closed?"=":"");
+   assert.equal(polynomial,polynomialRelation(d+"x"+opX+p),q.prompt);
+   assert.ok(cut===0||Math.abs(cut)>span);
+   for(let i=-80;i<=80;i++){
+     const u=i/80,{x,y}=point(u);
+     const v=b**(m*(cut+span*u)+k);
+     close(166+135*u,x);close((167-y)*height/53,v);
+     assert.ok(x>0&&x<345&&y>0&&y<167);
+     if(i===0)continue;
+     const holds={">":v>height,">=":v>=height,"<":v<height,"<=":v<=height,"=":v===height}[op];
+     assert.equal(Math.sign(u)===side,holds,q.prompt);
+   }
+ }
+});

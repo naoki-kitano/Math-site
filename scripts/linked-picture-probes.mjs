@@ -62,14 +62,14 @@ export async function sampleLinked(svg,{kind,task}){
           pos=end+dashes[j+1];
         }
       }
-    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
+    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components","power-order"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
@@ -1353,6 +1353,44 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function powerAt(t){
+    const {base,coefficient:m,offset:k,power:n,relation:op}=task;
+    const a=base==="1/2" ? .5:base==="1/3"?1/3:base;
+    const root=(n-k)/m,target=a**n;
+    const marks=all("[data-boundary]"),drawing=all("[data-interval]")[0];
+    const isSolution=x=>{
+      const y=a**(m*x+k);
+      return op==="="?Math.abs(y-target)<1e-9:op.startsWith(">")?y>target:y<target;
+    };
+    compare(a**(m*root+k),target);
+    compare(attr("[data-threshold]","y1"),114);
+    compare(attr("[data-threshold]","y2"),114);
+    for(const mark of marks){
+      compare(val(mark,"cx"),166);
+      check((mark.getAttribute("fill")!=="white")===op.endsWith("="),"open or closed boundary");
+    }
+    if(t===1){
+      check(marks.length===2,"intersection and x tick");
+      check(Math.abs(attr("[data-threshold]","x1")-attr("[data-threshold]","x2"))===270,"incomplete reference line");
+      compare(attr("[data-project]","y2"),167);
+      check(!!drawing===(op!=="=")&&!!all("[data-ray]").length===!!drawing,"missing or extraneous solution ray");
+    }
+    if(!drawing)return;
+    const u=(val(drawing,"x2")-166)/135;
+    const span=Math.min(1/Math.abs(m*Math.log(a)),root===0?Infinity:.88*Math.abs(root));
+    if(Math.abs(u)<1e-7)return;
+    const x=root+u*span,y=a**(m*x+k);
+    check(isSolution(x)&&!isSolution(2*root-x),"wrong side selected");
+    compare(val(drawing,"y2"),167);
+    const portion=required("[data-selected]"),p=portion.getPointAtLength(portion.getTotalLength());
+    check(Math.abs(p.x-val(drawing,"x2"))<.01&&Math.abs(p.y-(167-53*y/target))<.01,"curve separated from solution");
+    if(t<.95){
+      compare(attr("[data-match]","cx"),val(drawing,"x2"));
+      compare(attr("[data-match]","cy"),167-53*y/target);
+      compare(attr("[data-cursor]","y1"),167-53*y/target);
+      compare(attr("[data-cursor]","y2"),167);
+    }
+  }
   function compassAt(t){
     const step=task.step,now=step+t;
     compare(val(svg,"data-step-number"),step);
@@ -2485,6 +2523,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="corner"||kind==="bisector"||kind==="triangle-choice")schoolGeometry(t);
+      else if(kind==="power-order")powerAt(t);
       else if(kind==="compass")compassAt(t);
       else if(kind==="complex-point")complexPointAt(t);
       else if(kind==="washer")washerAt(t);

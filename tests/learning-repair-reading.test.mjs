@@ -764,3 +764,29 @@ test("a worked construction keeps each compass stroke alongside its explanation 
   }
   assert.ok(paths>=22);
 });
+
+test("compare equations after writing the right side as a power, including two kinds of reversal",async()=>{
+  const {exponentialRelation,polynomialRelation,requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
+  const m=String.raw;
+  for(const [question,reduced] of [
+    ["2^{2x}=8","2x=3"],["3^{2x}=27","2x=3"],["3^{3x}=3^4","3x=4"],
+    [m`(\frac{1}{2})^{2x}\ge\frac{1}{4}`,"x<=1"],
+    [m`\left(\frac12\right)^{2x+1}\ge8`,"x<=-2"],
+    [m`2^{-x}\le4`,"x>=-2"],[m`2^{-x}<2^2`,"x>-2"],
+    [m`(\frac13)^{-2x-1}>(\frac13)^{-5}`,"x>2"],
+    [m`3^x=\frac{1}{27}`,"x=-3"],["5^x=1","x=0"],
+  ]){
+    assert.ok(exponentialRelation(question),question);
+    assert.equal(exponentialRelation(question),polynomialRelation(reduced),question);
+    const input="$"+question+"$";
+    const key="polynomial:"+polynomialRelation(reduced);
+    assert.ok(requestedCalculations(input+" を解きなさい。").has(key),question);
+    assert.ok(calculationKeys(input).has(key));
+    assert.ok(!requestedCalculations(input+" を使えるか判断しなさい。").has(key));
+  }
+  for(const formula of ["2^x=12","2^x=0","2^x=-2","1^x=1","-2^x=4","2^{x^2}=4","2^x=3^2","y=2^x",m`\frac12^x<1`]){
+    assert.equal(exponentialRelation(formula),undefined,formula);
+  }
+  assert.notEqual(exponentialRelation("3^{3x}=81"),exponentialRelation("2^{2x}=8"));
+  assert.notEqual(exponentialRelation("2^{-x}<=4"),exponentialRelation("2^{-x}<4"));
+});

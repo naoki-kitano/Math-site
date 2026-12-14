@@ -229,56 +229,68 @@
       "rule": "底は $a>0,a\\ne1$。$a^u=a^v\\iff u=v$。$a>1$ なら不等号を保ち、$0<a<1$ なら逆にします。置換したら正の条件を調べ、最後に元の未知数へ戻します。",
       "examples": [
         {
-          "title": "同じ底の方程式",
+          "title": "指数に未知数がある方程式",
           "prompt": "$2^{x+1}=8$ を解きなさい。",
           "steps": [
             {
-              "title": "注目する",
-              "text": "右辺を $2$ の累乗にすると指数を比べられます。"
+              "title": "底をそろえる",
+              "text": "$8=2^3$。$2$ の累乗は指数が増えるほど大きくなるので、同じ値なら指数も同じです。"
             },
             {
-              "title": "式を書いて進める",
-              "text": "$2^{x+1}=2^3\\iff x+1=3$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "$x=2$。代入すると両辺は $8$、増加性からこれが唯一の解です。"
+              "title": "同じ高さになる点",
+              "text": "$x+1=3$ より $x=2$。曲線が高さ $8$ を通るのはこの一か所です。",
+              "drawing": {
+                "kind": "power-order",
+                "task": {
+                  "base": 2,
+                  "coefficient": 1,
+                  "offset": 1,
+                  "power": 3,
+                  "relation": "="
+                }
+              }
             }
           ]
         },
         {
-          "title": "減少する底の不等式",
+          "title": "小さい値になるのはどちら側か",
           "prompt": "$(\\frac{1}{2})^{x-1}\\le\\frac{1}{4}$ を解きなさい。",
           "steps": [
             {
-              "title": "注目する",
-              "text": "$\\frac{1}{4}=(\\frac{1}{2})^2$。底が $1$ 未満なので向きを逆にします。"
+              "title": "底をそろえる",
+              "text": "$\\frac14=(\\frac12)^2$。底が $\\frac12$ なので、指数が増えるほど値は小さくなります。"
             },
             {
-              "title": "式を書いて進める",
-              "text": "$x-1\\ge2\\iff x\\ge3$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "解は $x\\ge3$。等号があるので境界も含みます。"
+              "title": "高さと指数の大小が逆になる",
+              "text": "$x-1\\ge2$ より $x\\ge3$。交点から右では高さが $\\frac14$ 以下です。",
+              "drawing": {
+                "kind": "power-order",
+                "task": {
+                  "base": "1/2",
+                  "coefficient": 1,
+                  "offset": -1,
+                  "power": 2,
+                  "relation": "<="
+                }
+              }
             }
           ]
         },
         {
-          "title": "累乗を置き換える",
-          "prompt": "$4^x-3\\cdot2^x+2=0$ を解きなさい。",
+          "title": "候補を正の値に絞る",
+          "prompt": "$9^x-2\\cdot3^x-3=0$ を解きなさい。",
           "steps": [
             {
-              "title": "注目する",
-              "text": "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。"
+              "title": "同じ累乗にそろえる",
+              "text": "$9^x=(3^x)^2$ なので $t=3^x>0$ と置きます。"
             },
             {
-              "title": "式を書いて進める",
-              "text": "$t^2-3t+2=(t-1)(t-2)=0$ より $t=1,2$。"
+              "title": "二次方程式を解く",
+              "text": "$t^2-2t-3=(t-3)(t+1)=0$ より $t=3,-1$ です。"
             },
             {
-              "title": "答えと条件を確かめる",
-              "text": "両候補は正です。$2^x=1,2$ から全解は $x=0,1$。"
+              "title": "正の候補から元に戻す",
+              "text": "$3^x$ は負にならないので $-1$ は除きます。$3^x=3$ より $x=1$ です。"
             }
           ]
         }
@@ -839,16 +851,22 @@
           "prompt": "$(\\frac{1}{3})^{x+1}\\le\\frac{1}{9}$ を解きなさい。",
           "steps": [
             {
-              "title": "注目する",
-              "text": "右辺は $(\\frac{1}{3})^2$。底が $1$ 未満なので減少性を使います。"
+              "title": "底をそろえる",
+              "text": "$\\frac19=(\\frac13)^2$。底が $\\frac13$ なので、指数が増えると高さは下がります。"
             },
             {
-              "title": "式を書いて進める",
-              "text": "$x+1\\ge2\\iff x\\ge1$。"
-            },
-            {
-              "title": "答えと条件を確かめる",
-              "text": "解は $x\\ge1$。指数の定義域は実数全体で、境界では等号が成り立ちます。"
+              "title": "境界を含むか",
+              "text": "$x+1\\ge2$ より $x\\ge1$。高さが $\\frac19$ と等しい点も含みます。",
+              "drawing": {
+                "kind": "power-order",
+                "task": {
+                  "base": "1/3",
+                  "coefficient": 1,
+                  "offset": 1,
+                  "power": 2,
+                  "relation": "<="
+                }
+              }
             }
           ]
         },
@@ -2050,23 +2068,29 @@
       "stage": "ready",
       "family": "exp-equation",
       "kind": "paper",
-      "prompt": "$2^x=4$ を解きなさい。",
-      "answer": "$x=2$。",
+      "prompt": "$2^x=\\frac{1}{4}$ を解きなさい。",
+      "answer": "$x=-2$。",
       "hints": [
-        "右辺を同じ底にします。"
+        "$4=2^2$ です。逆数にすると指数はどうなりますか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "右辺を同じ底にします。"
+          "title": "底をそろえる",
+          "text": "$\\frac14=\\frac1{2^2}=2^{-2}$ なので、$2^x=2^{-2}$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$4=2^2$ なので $x=2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "指数関数は同じ値を二度取らず、解はこれだけです。"
+          "title": "同じ高さになる点",
+          "text": "$2^x$ は増加するので、高さが $\\frac14$ になるのは $x=-2$ だけです。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 2,
+              "coefficient": 1,
+              "offset": 0,
+              "power": -2,
+              "relation": "="
+            }
+          }
         }
       ],
       "repair": "one-to-one",
@@ -2081,20 +2105,26 @@
       "prompt": "$2^x>1$ を解きなさい。",
       "answer": "$x>0$。",
       "hints": [
-        "$1=2^0$ と書きます。"
+        "$1$ は $2$ の何乗ですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$1=2^0$ と書きます。"
+          "title": "底をそろえる",
+          "text": "$1=2^0$。底が $2>1$ なので、指数が増えると値も大きくなります。"
         },
         {
-          "title": "途中式を書く",
-          "text": "底が $1$ より大きいので $2^x>2^0\\iff x>0$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "等号は含みません。"
+          "title": "高さが大きくなる側",
+          "text": "高さが $1$ を超えるのは $x>0$ の範囲です。$x=0$ では等しくなります。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 2,
+              "coefficient": 1,
+              "offset": 0,
+              "power": 0,
+              "relation": ">"
+            }
+          }
         }
       ],
       "repair": "increasing",
@@ -2106,20 +2136,30 @@
       "stage": "guided",
       "family": "exp-equation",
       "kind": "paper",
-      "prompt": "$3^{x-1}=9$ を、指数の方程式に直して解きなさい。",
-      "answer": "$x=3$。",
+      "prompt": "$3^{x+3}=9$ を、指数の方程式に直して解きなさい。",
+      "answer": "$x=-1$。",
       "hints": [
-        "$9=3^2$ に直します。",
-        "指数全体が $x-1$ です。どの指数と等しくなりますか。"
+        "$9$ を $3$ の累乗で表します。",
+        "指数は $x+3$ 全体です。何と等しくなりますか。"
       ],
       "steps": [
         {
           "title": "底をそろえる",
-          "text": "$9=3^2$。底が $3$ の指数関数は増加するので、同じ値なら指数も等しくなります。"
+          "text": "$9=3^2$。底は $3>1$ なので、同じ値なら指数も等しくなります。"
         },
         {
           "title": "指数の方程式を解く",
-          "text": "$x-1=2$ の両辺に $1$ を足して $x=3$ です。"
+          "text": "$x+3=2$ の両辺から $3$ を引くと $x=-1$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 3,
+              "coefficient": 1,
+              "offset": 3,
+              "power": 2,
+              "relation": "="
+            }
+          }
         }
       ],
       "repair": "one-to-one",
@@ -2131,24 +2171,30 @@
       "stage": "guided",
       "family": "exp-decreasing-inequality",
       "kind": "paper",
-      "prompt": "$(\\frac{1}{2})^x\\le\\frac{1}{8}$ を、指数の不等式に直して解きなさい。",
-      "answer": "$x\\ge3$。",
+      "prompt": "$(\\frac{1}{2})^x\\le\\frac{1}{16}$ を、指数の不等式に直して解きなさい。",
+      "answer": "$x\\ge4$。",
       "hints": [
-        "右辺を底が $\\frac12$ の累乗で表します。",
-        "底が $0$ と $1$ の間なら、指数が大きいほど累乗の値はどうなりますか。"
+        "$\\frac1{16}$ は $\\frac12$ の何乗ですか。",
+        "指数を $1$ 増やすと、値は半分になります。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$\\frac{1}{8}=(\\frac{1}{2})^3$、底は $1$ 未満です。"
+          "title": "底をそろえる",
+          "text": "$\\frac1{16}=(\\frac12)^4$。底が $\\frac12$ なので、指数が増えるほど高さは下がります。"
         },
         {
-          "title": "途中式を書く",
-          "text": "減少性から $x\\ge3$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "等号のある境界を含みます。"
+          "title": "高さが下がる側",
+          "text": "高さが $\\frac1{16}$ 以下なのは、交点から右の $x\\ge4$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": "1/2",
+              "coefficient": 1,
+              "offset": 0,
+              "power": 4,
+              "relation": "<="
+            }
+          }
         }
       ],
       "repair": "reverse",
@@ -2163,20 +2209,26 @@
       "prompt": "$2^{2x}=8$ を解きなさい。",
       "answer": "$x=\\frac{3}{2}$。",
       "hints": [
-        "右辺を底が $2$ の累乗にします。"
+        "$8$ を $2$ の累乗に直します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "右辺を底が $2$ の累乗にします。"
+          "title": "底をそろえる",
+          "text": "$8=2^3$。$2$ の累乗は指数が大きいほど大きくなるので、$2x=3$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$2x=3$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "全解は $x=\\frac{3}{2}$。"
+          "title": "指数の方程式を解く",
+          "text": "$2x=3$ の両辺を $2$ で割ると $x=\\frac32$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 2,
+              "coefficient": 2,
+              "offset": 0,
+              "power": 3,
+              "relation": "="
+            }
+          }
         }
       ],
       "repair": "one-to-one",
@@ -2191,21 +2243,26 @@
       "prompt": "$3^{x+1}>9$ を解きなさい。",
       "answer": "$x>1$。",
       "hints": [
-        "右辺を底が $3$ の累乗に直します。",
-        "底が $1$ より大きいとき、指数の大小と値の大小を比べます。"
+        "$9$ は $3$ の何乗ですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "底は $1$ より大きいので向きを保ちます。"
+          "title": "底をそろえる",
+          "text": "$9=3^2$。底は $3>1$ なので、値が大きい方の指数が大きく、$x+1>2$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x+1>2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "解は $x>1$、境界は含みません。"
+          "title": "交点より高い部分",
+          "text": "両辺から $1$ を引いて $x>1$。$x=1$ では高さが $9$ と等しくなります。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 3,
+              "coefficient": 1,
+              "offset": 1,
+              "power": 2,
+              "relation": ">"
+            }
+          }
         }
       ],
       "repair": "increasing",
@@ -2246,24 +2303,29 @@
       "stage": "practice",
       "family": "exp-decreasing-inequality",
       "kind": "paper",
-      "prompt": "$(\\frac{1}{3})^{x-1}>\\frac{1}{9}$ を解きなさい。",
-      "answer": "$x<3$。",
+      "prompt": "$(\\frac{1}{3})^{x+2}>\\frac{1}{27}$ を解きなさい。",
+      "answer": "$x<1$。",
       "hints": [
-        "右辺を底が $\\frac13$ の累乗で表します。",
-        "指数と累乗の値の大小が逆になる底です。左の指数全体を比べます。"
+        "$\\frac1{27}$ は $\\frac13$ の何乗ですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "右辺は $(\\frac{1}{3})^2$、底は $1$ 未満です。"
+          "title": "底をそろえる",
+          "text": "$\\frac1{27}=(\\frac13)^3$。底が $\\frac13$ なので、値が大きい方の指数は小さく、$x+2<3$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x-1<2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "減少性で向きを逆にしたので $x<3$。"
+          "title": "交点より高い部分",
+          "text": "両辺から $2$ を引いて $x<1$。高さが $\\frac1{27}$ を超えるのは交点の左側です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": "1/3",
+              "coefficient": 1,
+              "offset": 2,
+              "power": 3,
+              "relation": ">"
+            }
+          }
         }
       ],
       "repair": "reverse",
@@ -2307,20 +2369,26 @@
       "prompt": "$2^{-x}\\le4$ を解きなさい。",
       "answer": "$x\\ge-2$。",
       "hints": [
-        "底は $2>1$、指数を比べた後の負号にも注意します。"
+        "$2$ の累乗で比べるとき、左辺の指数は $-x$ です。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "底は $2>1$、指数を比べた後の負号にも注意します。"
+          "title": "底をそろえる",
+          "text": "$4=2^2$。底は $2>1$ なので、指数を比べるときは向きを保ち、$-x\\le2$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$-x\\le2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "両辺を負の数で割るので $x\\ge-2$。"
+          "title": "負の数で割る",
+          "text": "両辺を $-1$ で割ると向きが逆になり、$x\\ge-2$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 2,
+              "coefficient": -1,
+              "offset": 0,
+              "power": 2,
+              "relation": "<="
+            }
+          }
         }
       ],
       "repair": "increasing",
@@ -2332,24 +2400,24 @@
       "stage": "review",
       "family": "exp-substitution",
       "kind": "paper",
-      "prompt": "$9^x-4\\cdot3^x+3=0$ を解きなさい。",
-      "answer": "$x=0,1$。",
+      "prompt": "$9^x-12\\cdot3^x+27=0$ を解きなさい。",
+      "answer": "$x=1,2$。",
       "hints": [
         "$9^x=(3^x)^2$ なので $t=3^x>0$ と置きます。",
-        "和が $4$、積が $3$ の二数を探し、$t$ の二次式を因数分解します。"
+        "和が $12$、積が $27$ になる二数を探します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
+          "title": "同じ累乗にそろえる",
           "text": "$9^x=(3^x)^2$ なので $t=3^x>0$ と置きます。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$t^2-4t+3=(t-1)(t-3)=0$。"
+          "title": "二次方程式を解く",
+          "text": "$t^2-12t+27=(t-3)(t-9)=0$ より $t=3,9$ です。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "両候補は正。$3^x=1,3$ より全解は $x=0,1$。"
+          "title": "正の候補から元に戻す",
+          "text": "どちらも正です。$3^x=3$ または $3^x=9=3^2$ より $x=1,2$ です。"
         }
       ],
       "repair": "substitution",
@@ -2364,21 +2432,26 @@
       "prompt": "$(\\frac{1}{2})^{2x}\\ge\\frac{1}{4}$ を解きなさい。",
       "answer": "$x\\le1$。",
       "hints": [
-        "右辺を $(\\frac{1}{2})^2$ にします。",
-        "指数だけを比べるとき、底は $1$ のどちら側ですか。"
+        "$\\frac14$ は $\\frac12$ の何乗ですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "右辺を $(\\frac{1}{2})^2$ にします。"
+          "title": "底をそろえる",
+          "text": "$\\frac14=(\\frac12)^2$。指数が小さいほど値は大きいので、$2x\\le2$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "底が $1$ 未満なので $2x\\le2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "正の数で割り $x\\le1$。"
+          "title": "正の数で割る",
+          "text": "両辺を正の数 $2$ で割ると向きは変わらず、$x\\le1$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": "1/2",
+              "coefficient": 2,
+              "offset": 0,
+              "power": 2,
+              "relation": ">="
+            }
+          }
         }
       ],
       "repair": "reverse",
@@ -2390,23 +2463,29 @@
       "stage": "review",
       "family": "exp-equation",
       "kind": "paper",
-      "prompt": "$3^{2x}=27$ を解きなさい。",
-      "answer": "$x=\\frac{3}{2}$。",
+      "prompt": "$3^{3x}=81$ を解きなさい。",
+      "answer": "$x=\\frac{4}{3}$。",
       "hints": [
-        "右辺を底が $3$ の累乗にします。"
+        "$81$ は $3$ の何乗ですか。"
       ],
       "steps": [
         {
           "title": "底をそろえる",
-          "text": "$3^{2x}=3^3$ と書きます。底は $3>1$ です。"
+          "text": "$81=3^4$。$3$ の累乗は指数が増えると大きくなるので、$3x=4$ です。"
         },
         {
-          "title": "指数を比較する",
-          "text": "指数関数が同じ値を二度取らないことから $2x=3$。"
-        },
-        {
-          "title": "全解を確かめる",
-          "text": "$x=\\frac{3}{2}$。代入すると両辺は $27$ で、これが唯一の解です。"
+          "title": "指数の方程式を解く",
+          "text": "$3x=4$ の両辺を $3$ で割ると $x=\\frac43$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 3,
+              "coefficient": 3,
+              "offset": 0,
+              "power": 4,
+              "relation": "="
+            }
+          }
         }
       ],
       "repair": "one-to-one",
@@ -4746,23 +4825,29 @@
       "stage": "practice",
       "family": "exp-equation",
       "kind": "paper",
-      "prompt": "$2^{2x}=8$ を解きなさい。",
-      "answer": "$x=\\frac{3}{2}$。",
+      "prompt": "$5^{3x}=25$ を解きなさい。",
+      "answer": "$x=\\frac{2}{3}$。",
       "hints": [
-        "右辺を底が $2$ の累乗にします。"
+        "$25$ を $5$ の累乗に直します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "右辺を底が $2$ の累乗にします。"
+          "title": "底をそろえる",
+          "text": "$25=5^2$。$5$ の累乗が同じ値になるのは指数が等しいときだけなので、$3x=2$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$2x=3$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "全解は $x=\\frac{3}{2}$。"
+          "title": "指数の方程式を解く",
+          "text": "$3x=2$ の両辺を $3$ で割ると $x=\\frac23$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 5,
+              "coefficient": 3,
+              "offset": 0,
+              "power": 2,
+              "relation": "="
+            }
+          }
         }
       ],
       "repair": "exponential-equations-one-to-one",
@@ -4774,24 +4859,24 @@
       "stage": "practice",
       "family": "exp-substitution",
       "kind": "paper",
-      "prompt": "$4^x-5\\cdot2^x+4=0$ を解きなさい。",
-      "answer": "$x=0,2$。",
+      "prompt": "$4^x-10\\cdot2^x+16=0$ を解きなさい。",
+      "answer": "$x=1,3$。",
       "hints": [
         "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。",
-        "和が $5$、積が $4$ の二数を探し、$t$ の二次式を因数分解します。"
+        "和が $10$、積が $16$ になる二数を探します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
+          "title": "同じ累乗にそろえる",
           "text": "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$t^2-5t+4=(t-1)(t-4)=0$。"
+          "title": "二次方程式を解く",
+          "text": "$t^2-10t+16=(t-2)(t-8)=0$ より $t=2,8$ です。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "$t=1,4$ は正。$2^x=1,4$ より全解は $x=0,2$。"
+          "title": "正の候補から元に戻す",
+          "text": "どちらも正です。$2^x=2$ または $2^x=8=2^3$ より $x=1,3$ です。"
         }
       ],
       "repair": "exponential-equations-substitution",
@@ -4803,24 +4888,29 @@
       "stage": "practice",
       "family": "exp-increasing-inequality",
       "kind": "paper",
-      "prompt": "$3^{x+1}>9$ を解きなさい。",
-      "answer": "$x>1$。",
+      "prompt": "$2^{x+4}>8$ を解きなさい。",
+      "answer": "$x>-1$。",
       "hints": [
-        "右辺を底が $3$ の累乗に直します。",
-        "底が $1$ より大きいとき、指数の大小と値の大小を比べます。"
+        "$8$ を $2$ の累乗に直します。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "底は $1$ より大きいので向きを保ちます。"
+          "title": "底をそろえる",
+          "text": "$8=2^3$。底が $2>1$ なので、指数の大小も同じ向きで $x+4>3$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$x+1>2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "解は $x>1$、境界は含みません。"
+          "title": "交点より高い部分",
+          "text": "両辺から $4$ を引いて $x>-1$。高さが $8$ を超えるのは交点の右側です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 2,
+              "coefficient": 1,
+              "offset": 4,
+              "power": 3,
+              "relation": ">"
+            }
+          }
         }
       ],
       "repair": "exponential-equations-increasing",
@@ -4832,23 +4922,33 @@
       "stage": "practice",
       "family": "exp-decreasing-inequality",
       "kind": "paper",
-      "prompt": "$\\left(\\frac12\\right)^{2x+1}\\ge8$ を解きなさい。",
+      "prompt": "$(\\frac{1}{2})^{2x+1}\\ge8$ を解きなさい。",
       "answer": "$x\\le-2$。",
       "hints": [
-        "右辺を左辺と同じ底の累乗で表します。"
+        "$8$ は $\\frac12$ の何乗ですか。"
       ],
       "steps": [
         {
           "title": "底をそろえる",
-          "text": "$8=2^3=(\\frac12)^{-3}$ と書けます。"
+          "text": "$8=2^3=(\\frac12)^{-3}$。指数が小さいほど値が大きいので、$2x+1\\le-3$ です。"
         },
         {
-          "title": "指数を比べる",
-          "text": "底 $\\frac12$ は $0$ と $1$ の間です。指数が大きいほど値は小さいので、不等号の向きを逆にします。",
-          "tex": "2x+1\\le-3\\ \\Longleftrightarrow\\ x\\le-2"
+          "title": "指数の不等式を解く",
+          "text": "両辺から $1$ を引いて $2x\\le-4$。正の数 $2$ で割って $x\\le-2$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": "1/2",
+              "coefficient": 2,
+              "offset": 1,
+              "power": -3,
+              "relation": ">="
+            }
+          }
         }
       ],
-      "repair": "exponential-equations-reverse"
+      "repair": "exponential-equations-reverse",
+      "answerInSteps": true
     },
     {
       "id": "chapter-five-check-log-value-basic-v1",
@@ -5491,20 +5591,30 @@
       "stage": "review",
       "family": "exp-equation",
       "kind": "paper",
-      "prompt": "$3^{x-1}=9$ を、指数の方程式に直して解きなさい。",
-      "answer": "$x=3$。",
+      "prompt": "$5^{x-3}=125$ を、指数の方程式に直して解きなさい。",
+      "answer": "$x=6$。",
       "hints": [
-        "$9=3^2$ に直します。",
-        "指数全体が $x-1$ です。どの指数と等しくなりますか。"
+        "$125$ を $5$ の累乗に直します。",
+        "指数は $x-3$ 全体です。何と等しくなりますか。"
       ],
       "steps": [
         {
           "title": "底をそろえる",
-          "text": "$9=3^2$。底が $3$ の指数関数は増加するので、同じ値なら指数も等しくなります。"
+          "text": "$125=5^3$。$5$ の累乗は指数が増えると大きくなるので、$x-3=3$ です。"
         },
         {
           "title": "指数の方程式を解く",
-          "text": "$x-1=2$ の両辺に $1$ を足して $x=3$ です。"
+          "text": "両辺に $3$ を足すと $x=6$ です。ここで曲線の高さが $125$ になります。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 5,
+              "coefficient": 1,
+              "offset": -3,
+              "power": 3,
+              "relation": "="
+            }
+          }
         }
       ],
       "repair": "exponential-equations-one-to-one",
@@ -5516,24 +5626,24 @@
       "stage": "review",
       "family": "exp-substitution",
       "kind": "paper",
-      "prompt": "$4^x+2^x-2=0$ を解きなさい。",
-      "answer": "$x=0$。",
+      "prompt": "$9^x-3^x-6=0$ を解きなさい。",
+      "answer": "$x=1$。",
       "hints": [
-        "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。",
-        "因数分解で得た候補は、どちらも $2^x$ の値になれますか。"
+        "$9^x=(3^x)^2$ なので $t=3^x>0$ と置きます。",
+        "因数分解で得た候補は、どちらも $3^x$ の値になれますか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "$4^x=(2^x)^2$ なので $t=2^x>0$ と置きます。"
+          "title": "同じ累乗にそろえる",
+          "text": "$9^x=(3^x)^2$ なので $t=3^x>0$ と置きます。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$t^2+t-2=(t+2)(t-1)=0$ より $t=-2,1$。"
+          "title": "二次方程式を解く",
+          "text": "$t^2-t-6=(t-3)(t+2)=0$ より $t=3,-2$ です。"
         },
         {
-          "title": "結論を確かめる",
-          "text": "$t=-2$ は除外し、$2^x=1$ から $x=0$。"
+          "title": "正の候補から元に戻す",
+          "text": "$3^x>0$ なので $-2$ は除きます。$3^x=3$ より $x=1$ です。"
         }
       ],
       "repair": "exponential-equations-substitution",
@@ -5545,23 +5655,29 @@
       "stage": "review",
       "family": "exp-increasing-inequality",
       "kind": "paper",
-      "prompt": "$2^{-x}\\le4$ を解きなさい。",
-      "answer": "$x\\ge-2$。",
+      "prompt": "$3^{-x}\\le81$ を解きなさい。",
+      "answer": "$x\\ge-4$。",
       "hints": [
-        "底は $2>1$、指数を比べた後の負号にも注意します。"
+        "まず指数 $-x$ の範囲を求めます。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "底は $2>1$、指数を比べた後の負号にも注意します。"
+          "title": "底をそろえる",
+          "text": "$81=3^4$。底が $3>1$ なので、指数を比べるときは向きを保ち、$-x\\le4$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "$-x\\le2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "両辺を負の数で割るので $x\\ge-2$。"
+          "title": "どこで向きが変わるか",
+          "text": "両辺を $-1$ で割ると向きが逆になり、$x\\ge-4$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": 3,
+              "coefficient": -1,
+              "offset": 0,
+              "power": 4,
+              "relation": "<="
+            }
+          }
         }
       ],
       "repair": "exponential-equations-increasing",
@@ -5573,24 +5689,29 @@
       "stage": "review",
       "family": "exp-decreasing-inequality",
       "kind": "paper",
-      "prompt": "$(\\frac{1}{2})^{2x}\\ge\\frac{1}{4}$ を解きなさい。",
-      "answer": "$x\\le1$。",
+      "prompt": "$(\\frac{1}{3})^{2x}\\ge\\frac{1}{27}$ を解きなさい。",
+      "answer": "$x\\le\\frac{3}{2}$。",
       "hints": [
-        "右辺を $(\\frac{1}{2})^2$ にします。",
-        "指数だけを比べるとき、底は $1$ のどちら側ですか。"
+        "$\\frac1{27}$ は $\\frac13$ の何乗ですか。"
       ],
       "steps": [
         {
-          "title": "使う考えを選ぶ",
-          "text": "右辺を $(\\frac{1}{2})^2$ にします。"
+          "title": "底をそろえる",
+          "text": "$\\frac1{27}=(\\frac13)^3$。指数が小さいほど値が大きいので、$2x\\le3$ です。"
         },
         {
-          "title": "途中式を書く",
-          "text": "底が $1$ 未満なので $2x\\le2$。"
-        },
-        {
-          "title": "結論を確かめる",
-          "text": "正の数で割り $x\\le1$。"
+          "title": "正の数で割る",
+          "text": "正の数 $2$ で割ると向きは変わらず、$x\\le\\frac32$ です。",
+          "drawing": {
+            "kind": "power-order",
+            "task": {
+              "base": "1/3",
+              "coefficient": 2,
+              "offset": 0,
+              "power": 3,
+              "relation": ">="
+            }
+          }
         }
       ],
       "repair": "exponential-equations-reverse",
@@ -6087,7 +6208,7 @@
     {
       "slug": "exponential-equations",
       "purpose": "底が小さいと不等号が逆になる理由を高さから読む",
-      "description": "$y=(\\frac{1}{2})^x$ と水平線 $y=\\frac{1}{4}$ を描く。交点 $(2,\\frac{1}{4})$ を示し、曲線が水平線以下になるのは右側の $x\\ge2$ であることを、横軸の範囲と対応させる。"
+      "description": "$y=(\\frac12)^{x-1}$ と $y=\\frac14$ の交点から $x=3$ を読み取る。曲線が水平線以下になる部分と、横軸上の $x\\ge3$ の範囲を結ぶ。"
     },
     {
       "slug": "logarithm-meaning",
