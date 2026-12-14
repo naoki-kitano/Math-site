@@ -1,7 +1,7 @@
-import {J,S,m,q,ns,finish,explained} from "./junior-authoring";
+import {J,S,m,q,solved,ns,finish,explained} from "./junior-authoring";
 const chapter="文字と式の基礎",sec=["文字の読み方と計算","展開と因数分解"];
 const substitute=(n:number,square=false)=>q(m`$x=-${n}$ のとき、$${square?"x^2":"2x+3"}$ の値を求めなさい。`,m`$${square?n*n:3-2*n}$。`,"負の数を代入するときは括弧で囲みます。",square?m`$x^2$ は $x$ 二つの積なので、$(-${n})^2=(-${n})\times(-${n})=${n*n}$。`:m`$x$ を $-${n}$ に置き換え、掛け算を先に計算します。$2\times(-${n})+3=-${2*n}+3=${3-2*n}$。`);
-const collect=(n:number)=>q(m`$${n}x+2x-3$ を簡単にしなさい。`,m`$${n+2}x-3$。`,"文字の部分が同じ項だけをまとめます。",m`$(${n}+2)x-3=${n+2}x-3$。定数の項は別に残します。`);
+const collect=(n:number)=>solved(m`$${n}x+2x-3$ を簡単にしなさい。`,m`$${n+2}x-3$。`,"文字の部分が同じ項だけをまとめます。",m`$x$ の個数だけを足します。$-3$ には $x$ がないので、$(${n}+2)x-3=${n+2}x-3$。`);
 const distribute=(a:number,b:number)=>{
  const sign=b>0?"+":"";
  const value=a*b;
@@ -12,9 +12,9 @@ const distribute=(a:number,b:number)=>{
  );
 };
 const distributions=[[3,-3],[3,-1],[3,-2],[-2,-3],[-3,5],[2,-6],[-4,-2],[-2,8]].map(([a,b])=>distribute(a,b));
-const monomial=(n:number,divide=false)=>q(divide?m`$${6*n}x^2y\div(3xy)$ を簡単にし、元の割り算の条件も答えなさい。`:m`$(${n}x)(-2x)$ を計算しなさい。`,divide?m`$${2*n}x$。ただし $x\ne0,y\ne0$。`:m`$-${2*n}x^2$。`,divide?"割る式が$0$でないことを確認して共通因数を約分します。":"数の部分と文字の部分をそれぞれ掛けます。",divide?m`$\frac{${6*n}xxy}{3xy}=${2*n}x$。約分しても元の $3xy\ne0$ という条件は残ります。`:m`$${n}\cdot(-2)\cdot x\cdot x=-${2*n}x^2$。`);
+const monomial=(n:number,divide=false)=>solved(divide?m`$${6*n}x^2y\div(3xy)$ を簡単にし、元の割り算の条件も答えなさい。`:m`$(${n}x)(-2x)$ を計算しなさい。`,divide?m`$${2*n}x$。ただし $x\ne0,y\ne0$。`:m`$-${2*n}x^2$。`,divide?"割る式が $0$ になるのは、どんなときですか。":"数の部分と文字の部分をそれぞれ掛けます。",divide?m`割る式が $0$ にならない条件は $3xy\ne0$、つまり $x\ne0,y\ne0$ です。約分すると $\frac{${6*n}xxy}{3xy}=${2*n}x$。`:m`$${n}\cdot(-2)\cdot x\cdot x=-${2*n}x^2$。`);
 const expand=(n:number,square=false)=>q(square?m`$(x+${n})^2$ を展開しなさい。`:m`$(x+${n})(x-1)$ を展開しなさい。`,square?m`$x^2+${2*n}x+${n*n}$。`:m`$x^2${n===1?"":n===2?"+x":`+${n-1}x`}-${n}$。`,square?m`平方は同じ式二つの積なので、まず $(x+${n})^2=(x+${n})(x+${n})$ と書き、分配法則を使います。`:"一つ目の括弧の各項を、二つ目の各項に掛けます。",square?m`$(x+${n})(x+${n})=x^2+${n}x+${n}x+${n*n}$。二つの中間の項を忘れません。`:m`$x^2-x+${n}x-${n}$ の同類項をまとめます。`);
-const common=(n:number)=>q(m`$${n}x+${3*n}$ を因数分解しなさい。`,m`$${n}(x+3)$。`,"各項に共通して掛かっている因数を取り出します。",m`$${n}x+${n}\cdot3=${n}(x+3)$。展開はこの逆の操作です。`);
+const common=(n:number)=>solved(m`$${n}x+${3*n}$ を因数分解しなさい。`,m`$${n}(x+3)$。`,"各項に共通して掛かっている因数を取り出します。",m`$${3*n}=${n}\cdot3$ と見ると、両方に $${n}$ が掛かっています。分配法則を逆に使い、$${n}x+${n}\cdot3=${n}(x+3)$。`);
 function product(a:number,b:number){
  const plus=(k:number)=>k>0?"+"+k:String(k);
  const sum=a+b;

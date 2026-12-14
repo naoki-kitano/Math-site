@@ -1,5 +1,5 @@
 import {signedPowerPrompt} from "./junior-squares";
-import {J,S,m,q,f,ns,finish,explained} from "./junior-authoring";
+import {J,S,m,q,solved,f,ns,finish,explained} from "./junior-authoring";
 const chapter="数と計算の基礎",sec=["正負と計算","分数・比・整数"];
 const signed=(n:number,sub=false)=>q(m`$${n}${sub?"-":"+"}(-5)$ を計算しなさい。`,m`$${sub?n+5:n-5}$。`,sub?"負の数を引くと、その反対の数を足します。":m`数直線の $${n}$ の位置から、左へ $5$ 進みます。`,sub?m`$${n}-(-5)=${n}+5=${n+5}$。`:m`$${n}+(-5)=${n}-5=${n-5}$。`);
 function signedProduct(a:number,b:number,divide=false){
@@ -14,13 +14,20 @@ function signedProduct(a:number,b:number,divide=false){
 }
 const products=[[3,-2],[-1,3],[-2,3],[-4,-3],[5,-3],[6,4],[-7,-3],[8,-2]].map(([a,b])=>signedProduct(a,b));
 const quotients=[[-9,-3],[-3,-3],[-6,3],[-12,-3],[15,-3],[24,4],[21,-3],[-32,-4]].map(([a,b])=>signedProduct(a,b,true));
-const order=(n:number,square=false)=>q(square?signedPowerPrompt(n):m`$2+3\times${n}$ を計算しなさい。`,square?m`順に $${n*n}$、$-${n*n}$。`:m`$${2+3*n}$。`,square?"指数がどのまとまりにかかるかを読みます。":"掛け算を足し算より先に計算します。",square?m`$(-${n})^2=(-${n})(-${n})=${n*n}$。一方 $-${n}^2=-(${n}\times${n})=-${n*n}$。`:m`$3\times${n}=${3*n}$ を先に計算し、$2+${3*n}=${2+3*n}$。`);
+const order=(n:number,square=false)=>solved(square?signedPowerPrompt(n):m`$2+3\times${n}$ を計算しなさい。`,square?m`順に $${n*n}$、$-${n*n}$。`:m`$${2+3*n}$。`,square?"指数がどのまとまりにかかるかを読みます。":"掛け算を足し算より先に計算します。",square?m`$(-${n})^2=(-${n})(-${n})=${n*n}$。一方 $-${n}^2=-(${n}\times${n})=-${n*n}$。`:m`$3\times${n}=${3*n}$ を先に計算し、$2+${3*n}=${2+3*n}$。`);
 const fraction=(n:number,divide=false)=>{
  const numerator=divide?5*n:2*n+3,raw=m`\frac{${numerator}}{6}`,reduced=f(numerator,6);
  const result=raw===reduced?raw:m`${raw}=${reduced}`;
- return q(divide?m`$\frac{${n}}3\div\frac25$ を計算しなさい。`:m`$\frac{${n}}3+\frac12$ を計算しなさい。`,m`$${reduced}$。`,divide?"割る数を1にするため、その逆数を掛けます。":"同じ大きさの部分にそろえてから分子を足します。",divide?m`割る数 $\frac25$ は$0$ではなく、$\frac25\times\frac52=1$。割られる数と割る数に同じ $\frac52$ を掛けても商は変わらないので、$\frac{${n}}3\div\frac25=\left(\frac{${n}}3\times\frac52\right)\div1=\frac{${n}}3\times\frac52=${result}$。`:m`$\frac{${2*n}}6+\frac36=${result}$。分母同士を足すのではありません。`);
+ if(divide)return solved(
+  m`$\frac{${n}}3\div\frac25$ を計算しなさい。`,m`$${reduced}$。`,
+  "割る数を $1$ にするには、何を掛けますか。",
+  m`両方に同じ $\frac52$ を掛けても商は変わりません。割る数は $\frac25\times\frac52=1$ になるので、$\left(\frac{${n}}3\times\frac52\right)\div1=${result}$。`);
+ return solved(
+  m`$\frac{${n}}3+\frac12$ を計算しなさい。`,m`$${reduced}$。`,
+  "同じ大きさの部分にそろえてから分子を足します。",
+  m`$\frac16$ を単位にすると、$\frac{${n}}3$ は $${2*n}$ 個分、$\frac12$ は $3$ 個分です。$\frac{${2*n}}6+\frac36=${result}$。`);
 };
-const ratio=(n:number,percent=false)=>q(percent?m`$${100*n}$ 円の品物を $20\%$ 引きで買います。支払う金額を求めなさい。`:m`$${5*n}$ 個を $2:3$ に分けます。二つの個数を求めなさい。`,percent?m`$${80*n}$ 円。`:m`$${2*n}$ 個と $${3*n}$ 個。`,percent?"残る割合は全体から値引きの割合を引いたものです。":"全体は同じ大きさの2つ分と3つ分なので、まず全体を5で割ります。",percent?m`残る割合は $1-\frac{20}{100}=\frac45$。$${100*n}\times\frac45=${80*n}$。`:m`比の合計は $2+3=5$。一つ分は $${5*n}\div5=${n}$ 個。したがって $${n}\times2=${2*n}$ 個と $${n}\times3=${3*n}$ 個です。`);
+const ratio=(n:number,percent=false)=>solved(percent?m`$${100*n}$ 円の品物を $20\%$ 引きで買います。支払う金額を求めなさい。`:m`$${5*n}$ 個を $2:3$ に分けます。二つの個数を求めなさい。`,percent?m`$${80*n}$ 円。`:m`$${2*n}$ 個と $${3*n}$ 個。`,percent?"残る割合は全体から値引きの割合を引いたものです。":"比の一つ分を求めるには、全体をいくつに等分しますか。",percent?m`残る割合は $1-\frac{20}{100}=\frac45$。$${100*n}\times\frac45=${80*n}$ 円です。`:m`比の合計は $2+3=5$。一つ分は $${5*n}\div5=${n}$ 個。したがって $${n}\times2=${2*n}$ 個と $${n}\times3=${3*n}$ 個です。`);
 function primeFactors(value:number){
  const result:number[]=[];
  for(let divisor=2;divisor<=value;divisor++)while(value%divisor===0){result.push(divisor);value/=divisor;}
@@ -44,7 +51,15 @@ const factors=(n:number,gcd=false)=>{
 // Eight distinct integers, including different prime factors.
 const primeCases=[12,18,20,28,30,44,45,63].map(v=>{
  const ps=primeFactors(v);
- return q(m`$${v}$ を素因数分解しなさい。`,m`$${ps.join(m`\times`)}$。`,"小さい素数から割ります。最後は素数だけの積にします。",m`$${v}=${ps.join(m`\times`)}$。右辺を掛けると元の数に戻り、各因数は素数です。`);
+ const product=ps.join(m`\times`);
+ const parts=ps.slice(0,-1).map((_,i)=>{
+  const factors=ps.slice(0,i+1);
+  const rest=ps.slice(i+1).reduce((a,b)=>a*b);
+  return [...factors,rest].join(m`\times`);
+ });
+ return solved(m`$${v}$ を素因数分解しなさい。`,m`$${product}$。`,
+  "割り切れるいちばん小さい素数を探します。",
+  m`$${[v,...parts].join("=")}$。すべての因数が素数になったので、ここで分解は終わりです。`);
 });
 export const numberBanks=[
  J(chapter,"signed-add","正負の数の足し算と引き算","引く数を反対の数に直すと、数直線を進む向きが決まります。",[m`正の数は$0$より右、負の数は$0$より左にあります。絶対値は$0$からの距離なので非負です。`,m`$a+(-b)=a-b$、$a-(-b)=a+b$。引き算は反対の数を足すことです。`],"負号が数の符号なのか、引き算なのかを分けて読みます。",[S("add","負の数を足す","数直線で左へ進みます。",ns.map(n=>signed(n))),S("subtract","負の数を引く","反対の数を足します。",ns.map(n=>signed(n,true)))],sec[0]),

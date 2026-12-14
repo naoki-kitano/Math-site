@@ -303,7 +303,12 @@ test('the median, quartiles and probabilities distinguish a changed condition fr
  assert.equal(new Set(relative.slice(2,6).map(q=>q.answer)).size,4);
  assert.ok(relative.some(q=>q.answer.includes('\\frac{7}{20}')&&q.answer.includes('\\frac{7}{40}')));
  const probability=qs('probability','count');
- assert.ok(probability.slice(2,6).some(q=>q.prompt.includes('二色だから')&&q.answer.includes('\\frac{3}{5}')));
+ const twoColors=probability.slice(2,6).find(q=>q.prompt.includes('二色だから'));
+ assert.ok(twoColors);
+ const [red,white]=twoColors.prompt.match(/\d+/g).map(Number);
+ assert.notEqual(red,white);
+ assert.ok(twoColors.answer.includes('\\frac{'+red+'}{'+(red+white)+'}'));
+ assert.ok(twoColors.answer.includes('同じ確率で選ばれるのは玉一つずつ'));
  assert.ok(probability.slice(-2).some(q=>q.answer.includes('理由は不十分')));
 });
 
@@ -354,6 +359,51 @@ test('a moving record changes the mean even when the middle stays fixed',async()
   if(frame===100||frame===300)for(let i=0;i<4;i++){
    const sum=pieces.filter(p=>p.x===x(i)&&(frame===300||!extra.includes(p))).reduce((s,p)=>s+p.height/unit,0);
    assert.equal(sum,frame===300?8:5);
+  }
+ }
+});
+test('fractions, prime products and monomial quotients include the full result in the reasoning',()=>{
+ for(const skill of ['add','divide']){
+  for(const {prompt,answer,working,answerInSteps} of qs('fractions',skill)){
+   assert.equal(answerInSteps,true,prompt);
+   const n=Number(prompt.match(/\\frac\{(\d+)\}3/)[1]);
+   const expected=skill==='add'?2*n+3:5*n;
+   const [,a,b]=answer.match(/\\frac\{(\d+)\}\{(\d+)\}/);
+   assert.equal(Number(a)*6,Number(b)*expected,prompt);
+   assert.ok(working.includes(answer.slice(1)),prompt);
+   if(skill==='add'){
+    assert.ok(working.includes('\\frac16'));
+    assert.ok(working.includes('$\\frac{'+n+'}3$ は $'+2*n+'$ 個分'));
+    assert.ok(working.includes('\\frac{'+2*n+'}6+\\frac36='));
+   }else{
+    assert.ok(working.includes('\\frac25\\times\\frac52=1'));
+    assert.ok(working.includes('\\frac{'+n+'}3\\times\\frac52'));
+   }
+  }
+ }
+ for(const {prompt,answer,working,answerInSteps} of qs('prime-factors','prime')){
+  const n=Number(prompt.match(/\d+/)[0]),lines=working.split('$')[1].split('=');
+  assert.equal(answerInSteps,true);
+  assert.equal(lines[0],String(n));
+  assert.equal(lines.at(-1),answer.split('$')[1]);
+  assert.ok(lines.length>=3);
+  for(const [j,line] of lines.entries()){
+   const parts=line.split('\\times').map(Number);
+   assert.equal(parts.length,j+1);
+   assert.equal(parts.reduce((a,b)=>a*b),n);
+   for(const p of j===lines.length-1?parts:parts.slice(0,-1)){
+    assert.ok(p>1);
+    for(let i=2;i*i<=p;i++)assert.notEqual(p%i,0);
+   }
+  }
+ }
+ for(const {prompt,answer,working,answerInSteps} of qs('monomials','divide')){
+  const coeff=Number(prompt.match(/\d+/)[0])/3;
+  assert.equal(answerInSteps,true);
+  assert.ok(working.includes('3xy\\ne0'));
+  for(const t of [answer,working]){
+   assert.ok(t.includes('x\\ne0,y\\ne0'));
+   assert.ok(t.includes(coeff+'x$'));
   }
  }
 });
