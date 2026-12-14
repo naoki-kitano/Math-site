@@ -888,6 +888,11 @@ test("the circle keeps its givens as the radius turns or the center finds the th
       observations.add(B[0]?"oblique":"vertical");
     }else{
       closePoint(midpoint(A,B),C);
+      const last=q.steps.at(-1);
+      const dx=A[0]-C[0],dy=A[1]-C[1];
+      const withSign=n=>n<0?"("+n+")":String(n);
+      assert.match(last.text,/横の変化.*縦の変化.*半径 \$CA\$/);
+      assert.ok(last.tex.includes(`r^2=${withSign(dx)}^2+${withSign(dy)}^2=${dx*dx+dy*dy}`),last.tex);
       observations.add("diameter-"+Math.sign((B[0]-A[0])*(B[1]-A[1])));
     }
     const initial=circleFrame(t,0);

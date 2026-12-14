@@ -12,7 +12,16 @@ const add=(n:number)=>n?(n>0?"+":"")+n:"";
 const point=([x,y]:Pair)=>"("+x+","+y+")";
 const signed=(n:number)=>n<0?"("+n+")":String(n);
 const shift=(variable:string,c:number)=>c?"("+variable+add(-c)+")":variable;
-const distance=(p:Pair,c:Pair)=>p.map((u,i)=>(c[i]?shift(String(u),c[i]):signed(u))+"^2").join("+");
+// Keep the two signed changes visible before squaring. The full
+// substitution on one line can run past the edge of a narrow answer card.
+function radiusWork(end:"A"|"P",p:Pair,c:Pair){
+  const differences=p.map((value,i)=>value-c[i]);
+  const change=(i:0|1)=>c[i] ? `${p[i]}${add(-c[i])}=${differences[i]}` : String(differences[i]);
+  return {
+    text:m`$C$ から $${end}$ への横の変化は $${change(0)}$、縦の変化は $${change(1)}$ です。`,
+    sum:differences.map(value=>signed(value)+"^2").join("+"),
+  };
+}
 function equation([a,b]:Pair,square:number){
   if(!(square>0))throw Error("Expected a positive radius");
   return shift("x",a)+"^2+"+shift("y",b)+"^2="+square;
@@ -29,10 +38,11 @@ function centerWork(task:Center,guided:boolean){
     const [x,y]=task.point;
     const square=(C[0]-x)**2+(C[1]-y)**2;
     const tex=equation(C,square);
+    const radius=radiusWork("P",task.point,C);
     return {prompt:m`中心 $C${point(C)}$ で点 $P${point(task.point)}$ を通る`+question(guided),
       hint,answer:result(tex),steps:[
-        {title:"半径の二乗",text:"円周上の点と中心を結ぶ $CP$ が半径です。",
-          tex:m`r^2=${distance(task.point,C)}=${square}`},
+        {title:"半径の二乗",text:"中心と円周上の点を結ぶ $CP$ が半径です。"+radius.text,
+          tex:m`r^2=${radius.sum}=${square}`},
         final(tex)
       ]};
   }
@@ -51,14 +61,15 @@ function average(x:number,y:number){
 function diameterWork(task:Diameter,guided:boolean){
   const {A,B,C,square}=construction(task);
   const tex=equation(C,square);
+  const radius=radiusWork("A",A,C);
   const prompt=m`$A${point(A)},B${point(B)}$ が直径の両端となる`+question(guided);
   const steps:Step[]=[
     {title:"",text:"直径を二等分すると、中心 $C$ から両端までが半径です。",tex:"CA=CB",
       drawing:{kind:"circle",task,workingTex:""}},
     {title:"中心の座標",text:"直径の両端の座標をそれぞれ平均します。",
       tex:m`C=\left(${average(A[0],B[0])},${average(A[1],B[1])}\right)=${point(C)}`},
-    {title:"半径の二乗",text:"中心から一方の端までの距離の二乗を右辺にします。",
-      tex:m`\begin{gathered}r^2=${distance(A,C)}=${square}\\${tex}\end{gathered}`}
+    {title:"半径の二乗",text:radius.text+"半径 $CA$ の二乗を右辺にします。",
+      tex:m`\begin{gathered}r^2=${radius.sum}=${square}\\${tex}\end{gathered}`}
   ];
   return {prompt,hint:"両端から同じ距離にある直径上の点を探します。",steps,answer:result(tex)};
 }
