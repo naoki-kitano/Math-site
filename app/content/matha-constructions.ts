@@ -96,27 +96,33 @@ const angles=[
   ["直角に近い鋭角",41,82],["開きの小さい鋭角",18,36],
 ] as const;
 
-export function bisectors(kind:BisectTask["kind"]){
-  if(kind==="bisect-angle")return angles.map(([shape,angle,opening])=>construction({kind,angle,opening},
+export function angleBisector(shape:string,angle:number,opening:number):Q{
+  return construction({kind:"bisect-angle",angle,opening},
     m`$\angle AOB$ を${shape}に描き、内角の二等分線を作図しなさい。`,
     m`頂点 $O$ から等距離の点を両辺に取ります。その二点から等距離の点を、$O$ のほかにもう一つ作れますか。`,
     m`半直線 $OR$。三辺がそれぞれ等しく $\triangle OPR\equiv\triangle OQR$ なので、$\angle POR=\angle ROQ$ です。`,[
       {title:"頂点から等距離の二点",text:m`$O$ を中心に円弧を描き、両辺との交点を $P,Q$ とします。同じ円の半径なので $OP=OQ$ です。`},
       {title:"もう一つの交点",text:m`$P,Q$ を中心に、半径 $OP$ の円弧を角の内側に描きます。$O$ 以外の交点を $R$ とし、半直線 $OR$ を引きます。`},
       {title:"二つの角が重なる理由",text:m`$OP=OQ$、$PR=QR$、$OR$ は共通です。三辺が等しく $\triangle OPR\equiv\triangle OQR$。対応する角は $\angle POR=\angle ROQ$ です。`},
-    ]));
-  const segments=[
-    ["水平な",0],["右上がりの",27],["右下がりの",-27],["鉛直な",90],["急な右下がりの",-62],
-    ["斜めの",45],["急な右上がりの",62],["緩やかな右上がりの",14],["緩やかな右下がりの",-14],
-  ] as const;
-  return segments.map(([side,angle])=>construction({kind,angle},
+    ]);
+}
+export function segmentBisector(side:string,angle:number):Q{
+  return construction({kind:"bisect-segment",angle},
     m`${side}線分 $AB$ を描き、垂直二等分線を作図しなさい。`,
     m`$A,B$ から等距離の点が二つ必要です。同じ半径の二円が二点で交わるには、どのくらい開きますか。`,
     m`円弧の交点を結ぶ直線 $PQ$。両端から等距離の二点を通り、合同から $AB$ を垂直に二等分します。`,[
       {title:"二つの交点を作る",text:m`$A,B$ を中心に、$AB$ の半分より大きい同じ半径の円弧を描きます。二つの交点 $P,Q$ を結びます。`},
       {title:"折ると両端が重なる理由",text:m`$PA=PB$、$QA=QB$、$PQ$ は共通です。三辺が等しく $\triangle APQ\equiv\triangle BPQ$ なので、$\angle APQ=\angle BPQ$ です。`},
       {title:"中点と直角",text:m`$PQ$ と $AB$ の交点を $M$ とします。$PA=PB$、$PM$ は共通、挟む角も等しく $\triangle APM\equiv\triangle BPM$。$AM=BM$ で、$M$ の等しい二角は和が $180^\circ$ なので各 $90^\circ$ です。`},
-    ]));
+    ]);
+}
+export function bisectors(kind:BisectTask["kind"]){
+  if(kind==="bisect-angle")return angles.map(([shape,angle,opening])=>angleBisector(shape,angle,opening));
+  const segments=[
+    ["水平な",0],["右上がりの",27],["右下がりの",-27],["鉛直な",90],["急な右下がりの",-62],
+    ["斜めの",45],["急な右上がりの",62],["緩やかな右上がりの",14],["緩やかな右下がりの",-14],
+  ] as const;
+  return segments.map(([side,angle])=>segmentBisector(side,angle));
 }
 
 const sides=[

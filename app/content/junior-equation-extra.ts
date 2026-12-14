@@ -1,5 +1,5 @@
 import {reserveRoots} from "./junior-squares";
-import {J,S,m,q,solved,ns,skill,explained} from "./junior-authoring";
+import {J,S,m,solved,ns,skill,explained} from "./junior-authoring";
 const radicands=[3,2,5,6,7,10,11,13];
 function simplify(k:number,n:number){
  const a=k*k;

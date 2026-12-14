@@ -220,6 +220,9 @@ const check=chapterCheck("平面図形の性質","ma-plane-geometry-check",mathA
  "ma-area-ratios-squared-ratio":{...combinedArea(3),review:combinedArea(5)},
  "ma-common-tangents-external-common":{...compareTangents(6,1,13),review:compareTangents(7,1,10)},
  "ma-geometry-converses-converse-ceva":{...chooseConverse(false),review:chooseConverse(true)}
+},{
+ "ma-figure-angles-triangle-angle":g.angle(48,73),
+ "ma-figure-angles-crossing-angles":g.crossing(124)
 });
 export const mathAChapter3Lessons=[...mathAGeometryTopics.map(b=>b.lesson),{
  ...check.lesson,

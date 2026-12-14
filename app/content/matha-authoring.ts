@@ -80,7 +80,9 @@ export function orderMathAPractice(groups:NonNullable<Lesson["practiceGroups"]>,
 // Explicit family coverage: one practice and two distinct review questions per decision.
 // All supplied selections are IDs within that family, not the order of lesson cards.
 // Each transfer pair occupies the first practice slot and optionally the first review slot.
-export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],opening:ChapterOpening,selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q;checks?:[Q,Q]}>={}):Bank{
+export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],opening:ChapterOpening,selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q;checks?:[Q,Q]}>={},
+ finalReviews:Readonly<Record<string,Q>>={},
+):Bank{
  const exercises:Exercise[]=[],supplements:Lesson["supplements"]=[];
  const practiceGroups=sections.map((title,i)=>({id:`part-${i+1}`,title,exerciseIds:[] as string[]}));
  for(const b of banks)for(const s of b.skills){
@@ -124,7 +126,19 @@ export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:st
   // A chapter can ask for a comparison where its source skill asked for
   // one value. Keep the reserved check and the final review on that decision.
   const reserve=transfer[family]?.checks?.[1];
-  exercises.push({...(reserve?paperFields(skill.title,reserve):ready),id:`${slug}-ready-${i+1}-v1`,lesson:slug,family,repair:family,stage:"ready"});
+  const warmupId=`${slug}-ready-${i+1}-v1`;
+  const replacement=finalReviews[family];
+  if(replacement){
+   // Retain the IDs and group membership. Replace the prompt together
+   // with its solution and drawing, so none belong to the old problem.
+   const last=exercises.findLastIndex(q=>q.family===family&&q.stage==="review");
+   const old=exercises[last];
+   if(reserve||!old||old.prompt!==ready.prompt||replacement.prompt===ready.prompt)
+    throw Error("Unexpected warm-up and review pair "+family);
+   exercises[last]={...paperFields(skill.title,replacement),id:old.id,lesson:slug,
+     family,repair:family,stage:"review",formerWarmupCopyOf:warmupId};
+  }
+  exercises.push({...(reserve?paperFields(skill.title,reserve):ready),id:warmupId,lesson:slug,family,repair:family,stage:"ready"});
   exercises.push({...guided,id,lesson:slug,family,repair:family,stage:"guided"});
   return {...example,guidedIds:[id]};
  });

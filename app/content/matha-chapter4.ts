@@ -1,4 +1,4 @@
-import {tangents,divisions,checkPartition,bisectors,straightLines} from "./matha-constructions";
+import {tangents,divisions,checkPartition,bisectors,straightLines,angleBisector,segmentBisector} from "./matha-constructions";
 import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
@@ -121,6 +121,9 @@ const check=chapterCheck("作図と空間図形","ma-space-construction-check",m
  "ma-construction-division-construct-ratio":{...checkPartition(2,5,false),review:checkPartition(3,4,true)},
  "ma-space-lines-edge-position":{...s.checkParallelEdges(true),review:s.checkParallelEdges(false)},
  "ma-solid-sections-corner-section":{...s.sectionPerimeter(6),review:s.sectionPerimeter(4)}
+},{
+ "ma-construction-bisectors-construct-segment":segmentBisector("ほぼ縦で右上がりの",75),
+ "ma-construction-bisectors-construct-angle":angleBisector("左に開く鈍角",180,104)
 });
 export const mathAChapter4Lessons=[...mathASpaceTopics.map(b=>b.lesson),{
  ...check.lesson,

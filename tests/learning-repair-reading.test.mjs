@@ -876,3 +876,123 @@ test("the same ratio is recognizable when breaks between side lengths use Japane
  assert.deepEqual(keys(regular),keys(split));
  assert.equal(keys(exerciseById["m1-trig-meaning-similarity-ratio-1-v1"].prompt).length,1);
 });
+test("turn facts already visible in the explanation into a judgment or counterexample",()=>{
+  const steps=q=>q.steps.map(s=>s.text).join("");
+  const challenge=exerciseById["m1-proof-contrapositive-parity-contra-6-v1"];
+  assert.match(challenge.prompt,/n\(n\+2\).*ことを、対偶で証明/);
+  assert.match(challenge.answer,/奇数なら.*n\+2.*奇数.*奇数(?:どうし|同士)の積/);
+  for(const id of ["m1-trig-coordinates-endpoint-ratios-4-v1","m1-trigonometry-check-m1-trig-coordinates-endpoint-tangent-domain-1-v1"]){
+    const q=exerciseById[id];
+    assert.match(q.prompt,/\(0,1\).*\\frac01=0.*誤り/);
+    assert.match(steps(q),/横座標.*逆.*分母.*定義されません/);
+  }
+  const limit=exerciseById["m3-factorization-limits-10-v1"];
+  assert.match(limit.prompt,/反例を作り.*極限が \$7\$/);
+  assert.match(steps(limit),/\\frac\{7x\}\{x\}.*x\\to0.*x\\ne0.*極限は \$7\$/);
+  for(const q of [limit,exerciseById["review-"+limit.id]]){
+    const aid=localRepairFor(q,[q]);
+    assert.ok(aid);
+    assert.doesNotMatch(aid.text,/7/);
+  }
+  for(const id of ["mb-survey-simulation-design-7-v1","mb-society-check-mb-survey-simulation-design-7-v1"]){
+    const q=exerciseById[id];
+    assert.match(q.prompt,/学習時間と得点.*発表します.*誰に.*条件を二つ.*理由/);
+    assert.match(q.answer,/対象学年.*選び方.*希望者.*全校/);
+  }
+});
+test("chapter proof advice names the useful implication and leaves the proof for the pupil",async()=>{
+  const {requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
+  const chapter="m1-sets-logic-check-m1-proof-contradiction-choose-";
+  const main=exerciseById[chapter+"irrational-reciprocal-1-v1"];
+  const retry=exerciseById[chapter+"irrational-reciprocal-2-v1"];
+  const key="irrational-fraction:1:2";
+  assert.ok(requestedCalculations(main.prompt).has(key));
+  assert.ok(calculationKeys(String.raw`$\dfrac{1}{\sqrt{2}}$ が無理数であることを証明しなさい。`).has(key));
+  assert.ok(!calculationKeys(String.raw`$\dfrac{2}{\sqrt{2}}$ が無理数であることを証明しなさい。`).has(key));
+  for(const q of [main,retry]){
+    const repair=localRepairFor(q,[q]);
+    assert.ok(calculationKeys(repair.check).has("irrational-fraction:1:7"));
+    for(const t of [repair.text,repair.check,repair.answer]){
+      const given=calculationKeys(t);
+      for(const question of [main,retry]){
+        for(const proof of requestedCalculations(question.prompt).keys())
+          assert.ok(!given.has(proof),proof);
+      }
+    }
+  }
+  const product=exerciseById[chapter+"contradiction-1-v1"];
+  assert.match(product.prompt,/a\(b-c\)\\ne0.*b\\ne c/);
+  assert.match(product.answer,/b=c.*a\(b-c\)=0.*矛盾/);
+  const extremum=i=>exerciseById[chapter+"open-domain-extreme-"+i+"-v1"].steps[0].text;
+  assert.match(extremum(1),/正のまま.*小さく/);
+  assert.match(extremum(2),/負のまま.*大きく/);
+});
+test("a retry must require the same construction or demonstration under different conditions",()=>{
+  const ex=id=>exerciseById[id];
+  const pair=id=>[ex(id),ex("review-"+id)];
+  const [a,b]=pair("m3-factorization-limits-10-v1");
+  assert.match(a.prompt,/反例を作り.*x\\to0.*\$7\$/);
+  assert.match(b.prompt,/x\\to1.*\$-3\$.*作り.*理由/);
+  assert.match(b.answer,/-3\(x-1\).*x\\ne1/);
+  const [observed,other]=pair("m3-e-and-natural-log-9-v1");
+  assert.match(observed.prompt,/100.*b_n=n-100.*値だけ/);
+  assert.match(observed.answer,/無限大.*同じ.*証明できません/);
+  assert.match(other.prompt,/50.*b_n=2\+\(-1\)\^n.*値だけ/);
+  assert.match(other.answer,/1.*3.*交互.*証明できません/);
+  const prefix="m3-inverse-derivative-";
+  for(const [id,n,y] of [["practice-4",4,16],["review-one-to-one",3,10]]){
+    const q=ex(prefix+id+"-v1");
+    assert.ok(q.prompt.includes("f(x)="+y));
+    assert.ok(q.answer.includes("\\pm "+n));
+    assert.match(q.steps[0].text,/入力を一つに決められない/);
+  }
+});
+
+test("a reuse review expires if the target, source or reference list changes",async()=>{
+  const {checkExampleDecisions}=await import("../scripts/example-decisions.mjs");
+  const row={question:"q",lesson:"test",subject:"数学",from:"test",source:"eg",stage:"example",earlier:"$x=3$",prompt:"$x$ は？",answer:"$3$",group:"practice",common:[]};
+  const bank=new Map([["q",{hints:["h"],steps:[{text:"s"}]}]]);
+  const run=(refs,records,auto=[])=>checkExampleDecisions(auto,refs,records,bank);
+  const result=run([row],{});
+  assert.deepEqual(result.pending,["q"]);
+  const records={q:{watch:["test/example/eg"],digest:result.rows[0].digest,decision:"再演習",reason:"同じ結果をもう一度説明する。"}};
+  assert.deepEqual(run([row],records).pending,[]);
+  for(const change of [{earlier:"$x=2$"},{answer:"$2$"},{source:"other"},{group:"optional"}]){
+    const updated=run([{...row,...change}],records);
+    assert.deepEqual(updated.pending,["q"]);
+    assert.equal(updated.rows[0].reason,null);
+  }
+  assert.deepEqual(run([row],records,[{...row,source:"extra",common:[{key:"same-task"}]}]).pending,["q"]);
+  assert.deepEqual(run([],records).removed,["q"]);
+  bank.get("q").hints=["other"];
+  assert.deepEqual(run([row],records).pending,["q"]);
+});
+test("chapter reviews differ from their warm-ups even when old IDs had identical prompts",()=>{
+ const copies=exercises.filter(q=>q.formerWarmupCopyOf);
+ assert.equal(copies.length,8);
+ for(const q of copies){
+   const original=exerciseById[q.formerWarmupCopyOf];
+   assert.equal(original.lesson,q.lesson);
+   assert.equal(q.stage,"review");
+   assert.equal(original.stage,"ready");
+   assert.equal(q.family,original.family);
+   assert.notEqual(exercisePromptKey(original),exercisePromptKey(q),q.id);
+   assert.equal(sameReviewSkill(original,q),false,q.id);
+   assert.equal(warmupRepairFor(q,original),undefined,q.id);
+   assert.ok(sameReviewSkill(q,reviewAlternateFor(q.id)),q.id);
+ }
+ const integral=exerciseById["review-m3-definite-integrals-check-practice-4-v1"];
+ assert.match(integral.prompt,/\\int_\{-3\}\^0.*x\+2/);
+ assert.match(integral.answer,/x=-2.*0/);
+ const roots=exerciseById["review-m3-between-curves-ready-1-v1"];
+ assert.match(roots.prompt,/x\^2=5x/);
+ assert.match(roots.answer,/x=0,5/);
+});
+
+test("one inverse may not exist, another may have no finite reciprocal slope",()=>{
+ for(const [end,re] of [["practice-4",/実数全体で.*入力を一つ/],["review-one-to-one",/実数全体で.*入力を一つ/],
+      ["practice-5",/逆関数があります.*f'\(1\)=0/],["review-zero-slope",/逆関数があります.*f'\(1\)=0/]]){
+   const q=exerciseById["m3-inverse-derivative-"+end+"-v1"];
+   assert.match(localRepairFor(q,[q]).text,re,q.id);
+ }
+});

@@ -156,6 +156,12 @@ function irrationalRoot():Decision {
 }
 
 export const chapterVariants:Readonly<Record<string,Decision>>={
+  "m1-proof-contradiction-choose-contradiction":ask(
+    m`実数 $a,b,c$ について、$a(b-c)\ne0$ なら $a\ne0$ かつ $b\ne c$ であることを証明しなさい。方法を選んだ理由も示しなさい。`,
+    m`二つの因数がそれぞれ $0$ になるのはどんなときですか。`,
+    m`背理法を使います。結論を否定すると、どちらかの因数が $0$ になるからです。`,
+    m`$a=0$ または $b=c$ と仮定すると、どちらの場合も $a(b-c)=0$ となり、仮定に矛盾します。よって $a\ne0$ かつ $b\ne c$ です。`,
+  ),
   "m1-quadratic-inequality-graph-sign":ask(
     m`$y=x^2+2x-8$ で、$x=2$ の点は $x$ 軸より上・下・軸上のどれですか。`,
     m`$x=2$ を代入して、高さの符号を調べます。`,

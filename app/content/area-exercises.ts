@@ -44,7 +44,7 @@ function solution({area,why}:Input){
     ?m`$${bound(left)}\le x\le ${bound(right)}$ で、${boundaries}の間の面積を求めなさい。`
     :boundaries+"で囲まれる部分の面積を求めなさい。";
   const steps:Step[]=[{title:area.interval?"縦の長さを考える":"囲まれる範囲を決める",
-    text:why,drawing:{kind:"gap",task:area}}];
+    text:why,drawing:{kind:"gap",task:area,keepWithText:true}}];
   const split=pieces.length>1;
   if(!split){
     const p=pieces[0];

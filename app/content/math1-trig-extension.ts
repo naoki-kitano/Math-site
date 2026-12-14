@@ -3,9 +3,15 @@ import {addPair,type Worked} from "./math1-topic";
 function coordinateRatio(x:number,y:number,r:number):Worked{return w(m`原点 $O$ を中心とする半径 $${r}$ の上半円上に点 $P(${x},${y})$ があります。正の横軸から反時計回りに $OP$ まで測った角を $\theta$ として、三つの三角比を求めなさい。`,m`$\sin\theta=${fraction(y,r)},\ \cos\theta=${fraction(x,r)},\ \tan\theta=${fraction(y,x)}$。`,m`$x=${x},y=${y},r=${r}$ を、三角比の定義に対応させます。`,[m`$\sin\theta=\frac yr=${fraction(y,r)}$。`,m`$\cos\theta=\frac xr=${fraction(x,r)}$。`,m`$x=${x}\ne0$ なので $\tan\theta=\frac yx=${fraction(y,x)}$。`,...(x<0?[m`横座標 $x$ は負なので、余弦と正接も負です。`]:[])].join("\n"));}
 function boundaryRatio(a:0|90|180,kind:0|1|2):Worked{
  const cmd=["\\sin","\\cos","\\tan"][kind],value=specialValues[a][kind],point={0:"(1,0)",90:"(0,1)",180:"(-1,0)"}[a];
+ if(value===null)return w(
+  m`単位円で $90^\circ$ に対応する点は $(0,1)$ です。「$\tan90^\circ=\frac01=0$」の誤りを、正接の定義を使って説明しなさい。`,
+  m`分子と分母が逆です。正接の分母は横座標なので、$\tan90^\circ$ は定義されません。`,
+  m`点 $(x,y)$ の横座標を使うのは、分子と分母のどちらですか。`,
+  m`正接は $x\ne0$ のとき、縦座標を横座標で割った $\frac yx$ です。$\frac01$ は順序が逆です。$(0,1)$ では分母が $0$ なので、$\tan90^\circ$ は定義されません。`,
+ );
  const prompt=kind===2?m`$${cmd}${a}^\circ$ は定義されますか。理由を答え、定義される場合は値も求めなさい。`:m`$${cmd}${a}^\circ$ の値を求めなさい。`;
- const answer=value===null?m`$\tan90^\circ$ は定義されません。横座標が $0$ で、$0$ で割れないためです。`:kind===2?m`定義されます。単位円上の横座標は $${a===0?1:-1}\ne0$ なので、$${cmd}${a}^\circ=${value}$。`:m`$${cmd}${a}^\circ=${value}$。`;
- return w(prompt,answer,kind===0?"単位円の点の縦座標を読みます。":kind===1?"単位円の点の横座標を読みます。":m`$\tan\theta=\frac yx$ の分母が $0$ でないか確かめます。`,m`角 $${a}^\circ$ に対応する点は $${point}$。`+(value===null?m`$\tan\theta=\frac yx$ の分母が $0$ なので、$\tan90^\circ$ は定義されません。`:kind===2?m`横座標は $0$ でないので $\tan\theta=\frac yx$ を使えて、$${cmd}${a}^\circ=${value}$。`:m`$${kind===0?"\\sin\\theta=y":"\\cos\\theta=x"}$ の定義から $${cmd}${a}^\circ=${value}$。`));
+ const answer=kind===2?m`定義されます。単位円上の横座標は $${a===0?1:-1}\ne0$ なので、$${cmd}${a}^\circ=${value}$。`:m`$${cmd}${a}^\circ=${value}$。`;
+ return w(prompt,answer,kind===0?"単位円の点の縦座標を読みます。":kind===1?"単位円の点の横座標を読みます。":m`$\tan\theta=\frac yx$ の分母が $0$ でないか確かめます。`,m`角 $${a}^\circ$ に対応する点は $${point}$。`+(kind===2?m`横座標は $0$ でないので $\tan\theta=\frac yx$ を使えて、$${cmd}${a}^\circ=${value}$。`:m`$${kind===0?"\\sin\\theta=y":"\\cos\\theta=x"}$ の定義から $${cmd}${a}^\circ=${value}$。`));
 }
 const quarterTurn=w(
  m`単位円で $90^\circ$ に対応する点の座標を答え、そこから $\sin90^\circ$ を求めなさい。`,

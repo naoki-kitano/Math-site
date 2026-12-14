@@ -189,6 +189,9 @@ const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAInt
  "ma-prime-factorization-divisor-count":{...divisorParity(true),review:divisorParity(false)},
  "ma-terminating-recurring-finite-criterion":{...decimalPair(false),review:decimalPair(true)},
  "ma-mathematics-activities-stone-strategy":{...firstStone(17),review:firstStone(16)}
+},{
+ "ma-divisors-primes-positive-divisors":i.divisors(50),
+ "ma-divisors-primes-prime-judgment":i.prime(37)
 });
 // The original supplement solves 17 and 21. Both now belong to the
 // independent chapter work. Keep the definition and use a fresh pair.

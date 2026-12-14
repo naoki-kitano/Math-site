@@ -314,6 +314,10 @@ function integerLines(tex,keys){
 function rootAssumptions(text,keys){
  if(!text.includes("\\sqrt"))return;
  const t=text.replace(/\s/g,"");
+ // Rewriting \frac as \dfrac or asking for a reason does not change
+ // the proof of irrationality. Keep both numerator and radicand.
+ if(/無理数|有理数/.test(t))for(const m of t.matchAll(/\\[dt]?frac(?:\{(\d+)\}|(\d))\{\\sqrt(?:\{(\d+)\}|(\d))\}/g))
+   keys.set("irrational-fraction:"+(m[1]??m[2])+":"+(m[3]??m[4]),m[0]);
  for(const m of t.matchAll(/\\sqrt(?:\{([1-9]\d{0,2})\}|([1-9]))(?=[=$（])/g)){
    const n=m[1]??m[2];
    const end=m.index+m[0].length;
@@ -409,6 +413,10 @@ export function requestedCalculations(prompt,answer=""){
    if(key.startsWith("log:"))continue;
    if(key.startsWith("arrow:")||key.startsWith("legs:")){
      if(!verification)out.set(key,formula);
+     continue;
+   }
+   if(key.startsWith("irrational-fraction:")){
+     if(!verification&&/証明|示しなさい/.test(prompt))out.set(key,formula);
      continue;
    }
    if(key.startsWith("root-plan:")){

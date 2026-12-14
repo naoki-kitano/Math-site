@@ -190,7 +190,8 @@ test('inverse derivatives locate the input before taking a reciprocal, even when
     assert.equal(q.steps.length,1);
   }
   const missing=task('practice-4');
-  assert.match(missing.steps[0].text,/f\(1\)=f\(-1\)=1.*入力.*逆関数は作れません/);
+  assert.match(missing.prompt,/f\(x\)=16.*すべて/);
+  assert.match(missing.steps[0].text,/x\^2=16.*x=\\pm 4.*入力.*逆関数は存在しません/);
   const flat=task('practice-5');
   assert.match(flat.steps[0].text,/f'\(0\)=0.*逆数が取れません/);
   assert.match(flat.steps[1].text,/差商.*発散/);

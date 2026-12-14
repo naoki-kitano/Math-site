@@ -2,7 +2,7 @@ import type {AreaTask} from "../lib/area-gap";
 import {shiftedLabels,type ShiftedWasher} from "../lib/washer";
 import type {StripPath} from "../lib/parametric-strip";
 import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
-import type {Lesson,Exercise,Example} from "./lessons";
+import type {Lesson,Exercise,Example,Step} from "./lessons";
 const m=String.raw;
 const ex=(title:string,a:Q):Example=>({title,prompt:a.prompt,steps:[{title:"着目する",text:a.hint},...solutionSteps(a,"式を立てて確かめる")]});
 type S=Lesson["supplements"][number];

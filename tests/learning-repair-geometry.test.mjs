@@ -468,6 +468,7 @@ test("the same curves give the question, its height on each interval, and its ex
   const signed=[];
   for(const q of [...areaQuestions,...areaExamples]){
     const task=areaDrawing(q).task;
+    if(!task.signed)assert.equal(areaDrawing(q).keepWithText,true,q.id);
     const {left,right,first,second,pieces,contacts,integral,area}=areaBands(task);
     const f=x=>value(first,x),g=x=>value(second,x);
     if(task.signed){
@@ -1994,7 +1995,7 @@ test("the moving compass arm leaves the visible point names clear without shorte
       }
     }
   }
-  assert.equal(seen.size,73);
+  assert.equal(seen.size,75);
   assert.ok(middle>0&&sweeps>250&&readings>5000);
 });
 

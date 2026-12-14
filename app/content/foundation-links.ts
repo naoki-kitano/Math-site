@@ -82,7 +82,7 @@ export function reviewPromptKey(q:Exercise){
 // credit an application as an independent attempt on its prerequisite.
 export function sameReviewSkill(target:Exercise, candidate:Exercise):boolean {
  if(target.id===candidate.id||target.lesson!==candidate.lesson||target.family!==candidate.family||target.kind!==candidate.kind)return false;
- if(reviewPromptKey(target)===reviewPromptKey(candidate))return false;
+ if(candidate.formerWarmupCopyOf===target.id||reviewPromptKey(target)===reviewPromptKey(candidate))return false;
  if(target.pairedReviewOf)return false;
  if(candidate.pairedReviewOf)return candidate.stage==="review"&&candidate.pairedReviewOf===target.id;
  if(warmupRepairs.has(target.id)){

@@ -109,7 +109,7 @@ test('proof questions contain full reasons, integer domains and explicit contrad
  const proofs=topics.filter(d=>['m1-direct-proof','m1-proof-contrapositive','m1-proof-contradiction'].includes(d.lesson.slug));
  for(const d of proofs)for(const e of d.exercises.filter(e=>!['integer-form','consecutive-form','expand-square'].includes(e.family)&&!e.family.endsWith('-plan'))){
   assert.ok(e.answer.length>45,e.id);
-  if(e.family==='parity-algebra'||e.family==='consecutive'||e.family==='parity-contra')assert.ok(e.answer.includes('整数')||e.answer.includes('奇数同士の積'),e.id);
+  if(e.family==='parity-algebra'||e.family==='consecutive'||e.family==='parity-contra')assert.ok(e.answer.includes('整数')||/奇数(?:同士|どうし)の積/.test(e.answer),e.id);
   if(e.family.includes('contra')&&e.lesson==='m1-proof-contrapositive')assert.ok(e.answer.includes('対偶')&&e.answer.includes('元の命題'),e.id);
   if(e.family==='irrational-root')assert.ok(e.answer.includes('互いに素')&&e.answer.includes('矛盾')&&e.answer.includes('正の整数'),e.id);
  }
@@ -129,7 +129,7 @@ test('scaffolds, full proofs, method choices and review variants remain separate
  const choices=exercises.filter(e=>e.lesson===check.slug&&e.family.includes('-choose-'));
  assert.ok(choices.length>=12);
  for(const e of choices){
-  assert.ok(!/対偶を用いて|背理法で/.test(e.prompt),e.id);
+  assert.doesNotMatch(e.prompt,/対偶を用いて|対偶で|背理法で|、証明しなさい|。 証明しなさい/,e.id);
   assert.ok(e.prompt.includes('理由')&&/から(?:です)?。/.test(e.answer),e.id);
   const repair=check.supplements.find(s=>s.id===e.repair);
   assert.ok(repair.text.includes('方法の一例')&&repair.text.includes('別解'),e.id);

@@ -77,8 +77,8 @@ export const independentChecks:Readonly<Partial<Record<string,ReturnType<typeof 
     m`仮定した最大値からより大きい偶数を作れるので、背理法を使います。最大の偶数を $N$ とすると、$N+2$ も偶数で $N$ より大きく、矛盾します。よって最大の偶数は存在しません。`),
   "m1-proof-contradiction-choose-irrational-reciprocal":ask(
     m`有理数で $0$ でない数の逆数は有理数です。`,
-    m`$\sqrt2$ が無理数であることを使い、$\dfrac1{\sqrt2}$ が無理数であることを証明しなさい。方法を選んだ理由も述べなさい。`,
-    m`逆数をとると既知の無理数に戻るので、背理法を使います。$\dfrac1{\sqrt2}$ が有理数なら、$0$ ではないので逆数の $\sqrt2$ も有理数になり、矛盾します。よって無理数です。`),
+    m`$\sqrt7$ が無理数であることを使い、$\dfrac1{\sqrt7}$ が無理数であることを証明しなさい。方法を選んだ理由も述べなさい。`,
+    m`逆数をとると既知の無理数に戻るので、背理法を使います。$\dfrac1{\sqrt7}$ が有理数なら、$0$ ではないので逆数の $\sqrt7$ も有理数になり、矛盾します。よって無理数です。`),
   "m1-proof-contradiction-choose-open-domain-extreme":ask(
     m`端を含まない区間では、仮定した最小値と端の間に、まだ数を取れるか考えます。`,
     m`$1<x<2$ を満たす実数に最小値がないことを証明し、方法を選んだ理由も述べなさい。`,

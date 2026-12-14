@@ -1,6 +1,7 @@
 // Rehearsal can be intentional. Flag candidates for editorial review, never
 // reject a question, alter its order or award a learner credit from a match.
-import {mkdir,writeFile} from "node:fs/promises";
+import {mkdir,readFile,writeFile} from "node:fs/promises";
+import {checkExampleDecisions,exampleReference} from "./example-decisions.mjs";
 import {loadContent} from "./content-module.mjs";
 import {catalogue,loadOperations} from "./test-display-module.mjs";
 import {calculationKeys,requestedCalculations} from "./review-overlap.mjs";
@@ -21,7 +22,8 @@ const words=xs=>xs.filter(Boolean).join("\n");
 const math=tex=>tex?"$"+tex+"$":"";
 const lines=steps=>words(distinctSteps(steps).map(s=>words([s.text,math(s.tex)])));
 const chapter=l=>firstPracticeGroup(l)==="core";
-const sources=new Map(),all=[],route=new Map();
+const records=JSON.parse(await readFile(new URL("./reviewed-example-reuse.json",import.meta.url),"utf8"));
+const sources=new Map(),all=[],retained=[],route=new Map();
 for(const l of lessons){
   const {slug}=l,operation=lessonOperations[slug];
   const path=lessonPath(l,originals.get(slug),!!operation&&operation!=="existing");
@@ -79,6 +81,9 @@ for(const l of lessons){
     const givens=givenExpressions(prompt,repairKey);
     if(request.size)stats.recognizedCalculations++;
     if(sharedGivens(givens,givens))stats.withExpressions++;
+    // Keep editorially important comparisons even after a rewrite changes
+    // the shared numbers. They do not count as automatic matches.
+    const watch=records[q.id]?.watch;
     const start=all.length;
     for(const row of compare){
       const common=[];
@@ -89,14 +94,26 @@ for(const l of lessons){
         const inputs=row.givens.find(line=>sharedGivens(line,givens));
         if(inputs)common.push({key:"same-inputs",shown:inputs.map(v=>v[1]),asked:givens.map(v=>v[1])});
       }
-      if(common.length)all.push({subject:subjectForChapter(l.chapter),lesson:l.slug,question:q.id,group,
-        from:row.slug,stage:row.stage,source:row.id,common,prompt,answer:q.answer,earlier:row.text});
+      if(!common.length&&!watch)continue;
+      const entry={subject:subjectForChapter(l.chapter),lesson:l.slug,question:q.id,group,
+        from:row.slug,stage:row.stage,source:row.id,common,prompt,answer:q.answer,earlier:row.text};
+      if(common.length)all.push(entry);
+      else if(watch.includes(exampleReference(entry)))retained.push(entry);
     }
     stats.flags+=all.length-start;
     if(all.length>start)stats.questions++;
   }
 }
+const review=checkExampleDecisions(all,retained,records,new Map(questionBank.map(q=>[q.id,q])));
+summary.decisions={total:review.rows.length,retained:review.rows.filter(r=>!r.detected).length,
+  pending:review.pending.length,removed:review.removed.length};
 await mkdir(out,{recursive:true});
+await writeFile(out+"/retained.json",JSON.stringify(retained,null,2));
+await writeFile(out+"/decisions.json",JSON.stringify(review,null,2));
 await writeFile(out+"/candidates.json",JSON.stringify(all,null,2));
 await writeFile(out+"/summary.json",JSON.stringify(summary,null,2));
 console.log(summary);
+if(process.argv.includes("--check")&&(review.pending.length||review.removed.length)){
+  console.error("Review these comparisons in decisions.json",review.pending,review.removed);
+  process.exitCode=1;
+}

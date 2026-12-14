@@ -337,7 +337,7 @@ export const focusedRepairsM3: FocusedRepair[] = [
   {
     ids: ["m3-e-and-natural-log-9-v1"],
     title: "見ていない項も含めて考える",
-    text: m`第 $1000$ 項まで同じ値でも、その後 $0$ と $1$ を交互にとる数列を作れます。収束の証明には、それ以降の項も抑える根拠が必要です。`,
+    text: m`第 $10$ 項まで同じでも、その後ずっと $0$ の数列と、ずっと $1$ の数列では極限が異なります。収束を調べるときは、その先の項がどう変わるかを見ます。`,
   },
   {
     ids: ["m3-exponential-log-limits-2-v1"],
@@ -529,6 +529,16 @@ export const focusedRepairsM3: FocusedRepair[] = [
     ids: ["m3-implicit-derivative-practice-4-v1"],
     title: "積を微分し、導関数の項を集める",
     text: m`$xy+x=2$ で $y$ も $x$ によって変わるので $y+xy'+1=0$。元の式から $x\ne0$。よって $y'=-\dfrac{y+1}x$ です。`,
+  },
+  {
+    ids: ["m3-inverse-derivative-practice-4-v1", "m3-inverse-derivative-review-one-to-one-v1"],
+    title: "出力から入力を一つに決められるか",
+    text: m`例えば $y=|x-1|$ では、$x=-1$ と $x=3$ のどちらでも $y=2$ です。実数全体では元の入力を一つに決められません。$x\ge1$ に限れば、$x=y+1$ と一つに決まります。`,
+  },
+  {
+    ids: ["m3-inverse-derivative-practice-5-v1", "m3-inverse-derivative-review-zero-slope-v1"],
+    title: "元の傾きの逆数を取れるか",
+    text: m`$f(x)=(x-1)^3$ は単調に増加し、逆関数があります。ただし $f'(x)=3(x-1)^2$ なので $f'(1)=0$。対応する点では、傾きの逆数を使えません。`,
   },
   {
     ids: ["m3-parametric-derivative-ready-2-v1"],

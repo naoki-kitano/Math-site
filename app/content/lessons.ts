@@ -92,6 +92,9 @@ export type Example = { id?:string; guidedIds?:string[]; title: string; prompt: 
 export type Exercise = {
   /** A review-only question can only count towards its original question. */
   pairedReviewOf?: string;
+  // A past version of this review repeated the warm-up verbatim.
+  // Keep its old attempts ineligible for independent warm-up credit.
+  formerWarmupCopyOf?: string;
   /** Reserve this equivalent prerequisite too, without equating the skills or their records. */
   sameCalculation?: string;
   /** Prerequisite prompts giving away this result even though the skills differ. */

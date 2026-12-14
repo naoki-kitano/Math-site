@@ -672,10 +672,10 @@ export const warmupAlternatesM3 = {
     answer: m`$10$`,
   },
   "m3-between-curves-ready-1-v1": {
-    kind: "paper", prompt: m`$x^2=2x$ の解をすべて求めなさい。`,
+    kind: "paper", prompt: m`$x^2=5x$ の解をすべて求めなさい。`,
     hint: m`両辺を $x$ で割っても、解はすべて残りますか。`,
-    title: "共通の因数を残す", reason: m`移項してくくると $x(x-2)=0$ です。どちらかの因数が $0$ なので、解は $x=0,2$ です。`,
-    answer: m`$x=0,2$`,
+    title: "共通の因数を残す", reason: m`移項してくくると $x(x-5)=0$ です。どちらかの因数が $0$ なので、解は $x=0,5$ です。`,
+    answer: m`$x=0,5$`,
   },
   "m3-between-curves-ready-2-v1": {
     kind: "paper", prompt: m`$\frac34-\frac13$ を計算しなさい。`,

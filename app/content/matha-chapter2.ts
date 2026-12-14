@@ -171,6 +171,9 @@ const check=chapterCheck("確率","ma-probability-check",mathAProbabilityTopics,
  "ma-probability-union-union":{...countOverlap(12),review:countOverlap(10)},
  "ma-independent-trials-dependence":{...secondEven(false),review:secondEven(true)},
  "ma-expected-profit-net-profit":{...netTicket(50),review:netTicket(30)}
+},{
+ "ma-events-die-event":p.event(2,true),
+ "ma-events-coin-event":p.coinEvent(4,1)
 });
 export const mathAChapter2Lessons=[...mathAProbabilityTopics.map(b=>b.lesson),{
  ...check.lesson,
