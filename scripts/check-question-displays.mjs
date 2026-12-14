@@ -72,6 +72,7 @@ async function measureBatch(questions){
   if(i)await frame();
   const root=active();
   if(root?.dataset.questionId!==id||!visible(root))throw Error(id+' not opened');
+  if(root.querySelector('.feedback,.review-guide'))throw Error(id+' already answered when opened');
   const all=sel=>[...root.querySelectorAll(sel)].filter(visible);
   const button=()=>all('.step-next')[0];
   const record={id,phases:[],problems:[]};
@@ -81,7 +82,13 @@ async function measureBatch(questions){
   async function inspect(phase){
    await settle();
    const next=button();
-   if(!next||all('.step-next').length!==1)throw Error(id+' '+phase+' missing or repeated control');
+   if(!next||all('.step-next').length!==1){
+    const controls=[...root.querySelectorAll('.step-next')].map(el=>({text:el.innerText,visible:visible(el)}));
+    throw Error(id+' '+phase+' missing or repeated control '+JSON.stringify({
+     controls,connected:root.isConnected,current:active()?.dataset.questionId,visible:visible(root),
+     state:root.querySelector('.example-walkthrough')?.dataset.step,hash:location.hash,
+    }));
+   }
    const nav=rect(next.parentElement),top=rect(document.querySelector('.topbar')).bottom;
    const b=rect(next),pos=[b.x+b.width/2,b.y+b.height/2];
    if(!next.contains(document.elementFromPoint(...pos))||b.bottom>innerHeight+1||b.top<top-1)
@@ -278,7 +285,11 @@ async function worker(){
    }
    try{
     const measure=async questions=>{
-     await page.goto(base+'/learn/'+current+ext+'?exercise='+questions[0].id+'#return-question',{waitUntil:'domcontentloaded'});
+     const url=base+'/learn/'+current+ext+'?exercise='+questions[0].id+'#return-question';
+     // An immediate recheck of the final batch item can have the same
+     // fragment URL. Chromium can then keep the already solved question.
+     if(page.url()===url)await page.reload({waitUntil:'domcontentloaded'});
+     else await page.goto(url,{waitUntil:'domcontentloaded'});
      await page.locator('#return-question .question:visible').waitFor({timeout:15000});
      const readings=await page.evaluate(measureBatch,questions);
      assert.deepEqual(readings.map(r=>r.id),questions.map(q=>q.id));

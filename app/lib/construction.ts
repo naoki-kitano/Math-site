@@ -275,3 +275,50 @@ export function constructionPlan(task:ConstructionTask){
   return project(tangents(task),task.kind);
 }
 export type ConstructionPlan=ReturnType<typeof constructionPlan>;
+
+// A compass arm can pass over an existing point name even if the arc
+// never does. Keep the radius and dash phase fixed, cutting only the
+// part directly under each visible label. Distances are in SVG units.
+export function armDashes(a:XY,b:XY,labels:ConstructionPlan["labels"],now:number){
+  const r=distance(a,b);
+  const hidden:[number,number][]=[];
+  for(const {text,position,start} of labels){
+    if(!text||start>now)continue;
+    let lo=0,hi=r;
+    for(const axis of [0,1]){
+      const offset=position[axis]-a[axis],half=axis===0&&text==="M"?15:12;
+      const v=(b[axis]-a[axis])/r;
+      if(Math.abs(v)<1e-10){
+        if(Math.abs(offset)>half)hi=0;
+        continue;
+      }
+      const t=(offset-half)/v,u=(offset+half)/v;
+      lo=Math.max(lo,Math.min(t,u));
+      hi=Math.min(hi,Math.max(t,u));
+    }
+    if(lo<hi)hidden.push([lo,hi]);
+  }
+  if(!hidden.length)return "5 3";
+  hidden.sort((x,y)=>x[0]-y[0]);
+  const pattern:number[]=[];
+  let last=0;
+  function show(start:number,end:number){
+    if(end<=start)return;
+    if(!pattern.length&&start>0)pattern.push(0);
+    if(pattern.length)pattern.push(start-last);
+    pattern.push(end-start);
+    last=end;
+  }
+  for(let i=0;i<r;i+=8){
+    const end=Math.min(i+5,r);
+    let from=i;
+    for(const [lo,hi] of hidden){
+      if(hi<=from)continue;
+      if(lo>=end)break;
+      show(from,lo);
+      from=hi;
+    }
+    show(from,end);
+  }
+  return pattern.length?[...pattern,r+1-last].join(" "):"0 "+(r+1);
+}

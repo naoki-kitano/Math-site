@@ -40,6 +40,28 @@ export async function sampleLinked(svg,{kind,task}){
       const named=all("[data-point]").map(m=>m.dataset.point).filter(id=>!/^((tick|part)-\d+)$/.test(id));
       check(initial?named.length===1&&named[0]==="P":named.length>=2,"missing constructed points");
       check(labels.length===named.length&&labels.every(({name},i)=>name===named[i]),"point name disagrees with drawing");
+      // Check the moving, dashed radius too. At the start and end of
+      // the animation there is no compass arm to measure.
+      for(const arm of all("[data-arm]")){
+        const x=val(arm,"x1"),y=val(arm,"y1"),r=val(arm.parentElement,"data-radius");
+        const dx=(val(arm,"x2")-x)/r,dy=(val(arm,"y2")-y)/r;
+        const local=svg.getScreenCTM().inverse();
+        const dashes=arm.getAttribute("stroke-dasharray").split(" ").map(Number);
+        check(dashes.length%2===0&&dashes.every(n=>Number.isFinite(n)&&n>=0)&&dashes.some(Boolean),"invalid dash pattern");
+        const boxes=labels.map(({box:b,name})=>{
+          const a=new DOMPoint(b.left+.5,b.top+1).matrixTransform(local);
+          const z=new DOMPoint(b.right-.5,b.bottom-1).matrixTransform(local);
+          return {a,z,name};
+        });
+        for(let pos=0,j=0;pos<r;j=(j+2)%dashes.length){
+          const end=Math.min(r,pos+dashes[j]);
+          for(let s=pos;s<end;s+=.7)for(const {a,z,name} of boxes){
+            const u=x+s*dx,v=y+s*dy;
+            check(u<a.x||u>z.x||v<a.y||v>z.y,"moving radius through "+name);
+          }
+          pos=end+dashes[j+1];
+        }
+      }
     }else check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){

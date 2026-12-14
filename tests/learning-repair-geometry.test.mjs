@@ -1913,3 +1913,56 @@ test("two successive perpendiculars produce a parallel through the indicated ext
   assert.equal(entries.length,26);
   assert.equal(orientations.size,18);
 });
+
+test("the moving compass arm leaves the visible point names clear without shortening its radius",async()=>{
+  const {lessons,questionBank}=await loadContent("lessons");
+  const {constructionPlan,onCircle,towards,armDashes}=await loadContent("../lib/construction");
+  const seen=new Set();
+  let sweeps=0,readings=0,middle=0;
+  for(const q of [...lessons.flatMap(l=>l.examples),...questionBank]){
+    const drawing=q.steps[0]?.drawing;
+    if(drawing?.kind!=="compass")continue;
+    const key=JSON.stringify(drawing.task);
+    if(seen.has(key))continue;
+    seen.add(key);
+    const {paths,labels}=constructionPlan(drawing.task);
+    for(const {kind,compass,time:[lo,hi],center,radius,from,to,id} of paths){
+      if(kind!=="arc"||!compass||hi<=lo)continue;
+      sweeps++;
+      const frames=Math.ceil(to-from);
+      for(let i=0;i<=frames;i++){
+        readings++;
+        const f=i/frames,now=lo+(hi-lo)*f;
+        const b=onCircle(center,radius,from+(to-from)*f);
+        const strokes=armDashes(center,b,labels,now);
+        if(id==="aux"&&strokes!=="5 3")middle++;
+        const dash=strokes.split(" ").map(Number);
+        assert.ok(dash.length%2===0&&dash.every(n=>n>=0&&Number.isFinite(n)));
+        let drawn=0;
+        for(let t=0,j=0;t<radius;j=(j+2)%dash.length){
+          const end=Math.min(radius,t+dash[j]);
+          if(end>t){
+            // Gaps must not restart the pattern or move later dashes.
+            const origin=8*Math.floor((t+1e-8)/8);
+            assert.ok(t>=origin-1e-8&&end<=origin+5.00001,q.id+" "+id+" "+t+" to "+end);
+            drawn+=end-t;
+            const p=towards(center,b,t/radius),v=towards(center,b,end/radius);
+            const dx=v[0]-p[0],dy=v[1]-p[1];
+            for(const {text,start,position:[x,y]} of labels){
+              if(!text||start>now)continue;
+              const w=text==="M"?14:11,h=11;
+              const clear=Math.abs(p[0]+v[0]-2*x)>2*w+Math.abs(dx)||
+                Math.abs(p[1]+v[1]-2*y)>2*h+Math.abs(dy)||
+                Math.abs((x-p[0])*dy-(y-p[1])*dx)>w*Math.abs(dy)+h*Math.abs(dx);
+              assert.ok(clear,q.id+" "+id+" crossed "+text);
+            }
+          }
+          t=end+dash[j+1];
+        }
+        assert.ok(drawn>0,q.id+" empty compass arm");
+      }
+    }
+  }
+  assert.equal(seen.size,73);
+  assert.ok(middle>0&&sweeps>250&&readings>5000);
+});

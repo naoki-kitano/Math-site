@@ -1,6 +1,6 @@
 "use client";
 import {Fragment,useMemo} from "react";
-import {constructionPlan,onCircle,towards,type ConstructionTask,type ConstructionPlan} from "../lib/construction";
+import {armDashes,constructionPlan,onCircle,towards,type ConstructionTask,type ConstructionPlan} from "../lib/construction";
 import {foldPoint} from "../lib/chapter-geometry";
 import {compassPath} from "../lib/compass";
 import {useSweep} from "../lib/use-figure-motion";
@@ -10,7 +10,7 @@ const colors={ink:"#15314f",guide:"#678598",blue:"#285c9a",teal:"#006e71",gold:"
 const clamp=(t:number)=>Math.min(1,Math.max(0,t));
 type Route=ConstructionPlan["paths"][number];
 
-function Draw({path,now}:{path:Route;now:number}){
+function Draw({path,now,labels}:{path:Route;now:number;labels:ConstructionPlan["labels"]}){
   const {id,tone,time:[start,end],fade}=path;
   const f=end===start?Number(now>=end):clamp((now-start)/(end-start));
   if(!f)return null;
@@ -47,7 +47,7 @@ function Draw({path,now}:{path:Route;now:number}){
   return <g opacity={opacity} data-arc={id} data-radius={radius} data-cx={x} data-cy={y}>
     <path d={arcs} stroke={stroke} fill="none" strokeWidth={strokeWidth}/>
     {path.compass&&f<1&&<>
-      <line data-arm="" x1={x} y1={y} x2={tip[0]} y2={tip[1]} stroke={stroke} strokeWidth={1.5} strokeDasharray="5 3"/>
+      <line data-arm="" x1={x} y1={y} x2={tip[0]} y2={tip[1]} stroke={stroke} strokeWidth={1.5} strokeDasharray={armDashes(path.center,tip,labels,now)}/>
       <circle cx={tip[0]} cy={tip[1]} r="3" fill={stroke}/>
     </>}
   </g>;
@@ -73,7 +73,7 @@ function Construction({task,reduced}:{task:ConstructionTask;reduced:boolean}){
   const {width,height,paths,labels}=useMemo(()=>constructionPlan(task),[task]);
   return <svg role="img" aria-label={description(task)} viewBox={`0 0 ${width} ${height}`}
     data-time={t} data-step-number={task.step} data-construction={task.kind}>
-    {paths.map(path=><Draw key={path.id} path={path} now={now}/>)}
+    {paths.map(path=><Draw key={path.id} path={path} now={now} labels={labels}/>)}
     {labels.map(({id,at,tone,text,start,position:[x,y]})=>now>=start&&<Fragment key={id}>
       <circle data-point={id} cx={at[0]} cy={at[1]} fill={colors[tone]} stroke="white" strokeWidth={1} r={text?4:2.8}/>
       {text&&<Label x={x} y={y} tex={text} color={colors[tone]}/>}
