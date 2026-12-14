@@ -851,8 +851,8 @@ export const focusedRepairsM3: FocusedRepair[] = [
   },
   {
     ids: ["m3-integral-function-ready-2-v1"],
-    title: "上端に入力した値を入れる",
-    text: m`連続な $f$ で $H(x)=\int_1^x f(t)\,dt$ なら、$H(1)=\int_1^1 f(t)\,dt=0$。両端が同じなので、足す範囲の幅がありません。`,
+    title: "高さと区間の幅",
+    text: m`$H(x)=\int_1^x 4\,dt$ では、$H(2)=4\times1=4$。上端を $1$ に戻すと、高さは $4$ のままでも幅は $0$ になり、$H(1)=0$ です。`,
   },
   {
     ids: [

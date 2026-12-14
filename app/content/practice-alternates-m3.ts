@@ -1251,10 +1251,10 @@ export const practiceAlternatesM3 = {
   },
   // 積分で定義された関数
   "m3-integral-function-ready-2-v1": {
-    kind: "paper", prompt: m`連続な $g$ に対し $G(x)=\int_{-2}^x g(t)\,dt$ とします。$G(-2)$ を求めなさい。`,
-    hint: m`指定された入力を、定積分のどこに入れますか。`,
-    title: "上端を代入する", reason: m`$G(-2)=\int_{-2}^{-2}g(t)\,dt$。積分区間の幅が $0$ なので、関数の形によらず $0$ です。`,
-    answer: m`$0$`,
+    kind: "paper", prompt: m`連続な $g$ は $g(-2)<0$ を満たします。$G(x)=\int_{-2}^x g(t)\,dt$ のとき、$G(-2)$ は負ですか。値と理由を答えなさい。`,
+    hint: m`積分する区間はどこからどこまでですか。`,
+    title: "積分区間を確かめる", reason: m`$G(-2)=\int_{-2}^{-2}g(t)\,dt$。高さは負でも、区間の幅が $0$ なので $G(-2)=0$ です。`,
+    answer: m`いいえ。区間の幅が $0$ なので $G(-2)=0$ です。`,
   },
   // 小長方形の和と定積分
   "m3-riemann-sums-practice-5-v1": {

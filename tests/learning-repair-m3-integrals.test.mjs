@@ -280,3 +280,20 @@ test("the return doubles travel while leaving the length of the geometric segmen
     assert.equal(last.travelled,2*d);
   }
 });
+test('after the definition, distinguish the value of the integrand from the integral over a point',async()=>{
+  const q=question('integral-function-ready-2');
+  const other=exerciseById['review-'+q.id];
+  const {lessonPath}=await loadContent('../lib/lesson-layout');
+  const path=lessonPath(unit('integral-function'),exercises.filter(e=>e.lesson===q.lesson));
+  assert.ok(path.practice.some(item=>item.id===q.id));
+  assert.ok(!path.warmup.some(item=>item.id===q.id));
+  assert.equal(other.pairedReviewOf,q.id);
+  assert.ok(q.prompt.includes('f(3)=7')&&q.prompt.includes('F(3)'));
+  assert.ok(other.prompt.includes('g(-2)<0')&&other.prompt.includes('G(-2)'));
+  for(const [item,formula] of [[q,'F(3)=0'],[other,'G(-2)=0']]){
+    assert.match(item.prompt,/理由/);
+    const working=item.steps.map(s=>s.text).join(' ');
+    assert.ok(working.includes(formula)&&working.includes('幅が $0$'),item.id);
+    assert.ok(!item.hints.join('').includes(formula));
+  }
+});
