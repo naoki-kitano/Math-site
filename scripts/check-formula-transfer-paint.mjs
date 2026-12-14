@@ -26,10 +26,13 @@ async function inspect(scene,colors,fraction,integralReference) {
   },fraction);
   const shot=await scene.screenshot({scale:'css'});
   const isolate=fraction===(colors.length>1 ? .5 : .26);
-  const stationary=isolate?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}'}):null;
+  // Check the uninterrupted path independently. In the composed frame the
+  // moving glyphs should mask the part of the line passing underneath.
+  const stationary=fraction<1?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}'}):null;
+  const noArrows=fraction===.5?await scene.screenshot({scale:'css',style:'.transfer-arrows{visibility:hidden!important}'}):null;
   const checkLimits=integralReference&&fraction===1;
   const bareResult=(checkLimits||isolate&&!await scene.locator('.transfer-template').count())?await scene.screenshot({scale:'css',style:'.formula-flight,.transfer-arrows{visibility:hidden!important}'}):null;
-  const result=await scene.evaluate(async(root,{colors,png,background,onlyText,fraction,integralReference})=>{
+  const result=await scene.evaluate(async(root,{colors,png,background,noArrows,onlyText,fraction,integralReference,isolate})=>{
     const canvas=document.createElement('canvas');
     async function decode(base64){
       const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();
@@ -38,8 +41,32 @@ async function inspect(scene,colors,fraction,integralReference) {
       return context.getImageData(0,0,canvas.width,canvas.height).data;
     }
     const pixels=await decode(png),stationary=background?await decode(background):null,textPixels=onlyText?await decode(onlyText):null;
-    const origin=root.getBoundingClientRect();
     const errors=[],limitGaps={};
+    const noLines=noArrows?await decode(noArrows):null;
+    const origin=root.getBoundingClientRect();
+    function changedPixels(b,comparison){
+      let changed=0;
+      for(let y=Math.max(0,Math.ceil(b.top-origin.top));y<Math.min(canvas.height,Math.floor(b.bottom-origin.top));y++){
+        for(let x=Math.max(0,Math.ceil(b.left-origin.left));x<Math.min(canvas.width,Math.floor(b.right-origin.left));x++){
+          const index=(y*canvas.width+x)*4;
+          if([0,1,2].some(i=>Math.abs(pixels[index+i]-comparison[index+i])>12))changed++;
+        }
+      }
+      return changed;
+    }
+    if(noLines){
+      for(const base of root.querySelectorAll('.formula-flight .katex-html>.base')){
+        if(Number(getComputedStyle(base.closest('.formula-flight')).opacity)<.99)continue;
+        const changed=changedPixels(base.getBoundingClientRect(),noLines);
+        if(changed)errors.push('connector visible through a moving term ('+changed+' px)');
+      }
+    }
+    if(stationary){
+      for(const base of root.querySelectorAll('.transfer-source .katex-html>.base')){
+        const changed=changedPixels(base.getBoundingClientRect(),stationary);
+        if(changed)errors.push('source obscured during transfer ('+changed+' px)');
+      }
+    }
     const colored=(where,rgb)=>{
       const nodes=[...where.querySelectorAll('.katex-html [style]')].filter(n=>n.style.color===rgb);
       if(!nodes.length)return null;
@@ -102,7 +129,7 @@ async function inspect(scene,colors,fraction,integralReference) {
         if(!ink){errors.push(color+' missing matching color on moving symbol');continue;}
         flightBoxes.push(ink);
         if(!hasInk(ink,rgb))errors.push(color+' missing paint at moving glyph');
-        if(stationary&&!close(ink,s)&&!close(ink,t)&&!hasInk(ink,rgb,60,true))errors.push(color+' missing moving ink against stationary comparison');
+        if(isolate&&stationary&&!close(ink,s)&&!close(ink,t)&&!hasInk(ink,rgb,60,true))errors.push(color+' missing moving ink against stationary comparison');
         if(fraction>.98&&!hasInk(t,rgb))errors.push(color+' moving term not painted in receiving slot');
         const destination=[...target.querySelectorAll('.katex-html [style]')].find(node=>node.style.color===css);
         if(destination.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' duplicate destination during transfer');
@@ -148,7 +175,7 @@ async function inspect(scene,colors,fraction,integralReference) {
       }
       for(const f of [.12,.4,.75,.98]){
         const p=arrow.getPointAtLength(arrow.getTotalLength()*f).matrixTransform(transform);
-        if(!hasInk({left:p.x-1,right:p.x+1,top:p.y-1,bottom:p.y+1},rgb,75)){
+        if(!hasInk({left:p.x-1,right:p.x+1,top:p.y-1,bottom:p.y+1},rgb,75,false,stationary??pixels)){
           errors.push(color+' unpainted connector at '+f);break;
         }
       }
@@ -158,7 +185,7 @@ async function inspect(scene,colors,fraction,integralReference) {
       if(dx>2&&dy>2)errors.push('moving terms overlap');
     }
     return {errors,limitGaps};
-  },{colors,png:shot.toString('base64'),background:stationary?.toString('base64'),onlyText:bareResult?.toString('base64'),fraction,integralReference});
+  },{colors,png:shot.toString('base64'),isolate,noArrows:noArrows?.toString('base64'),background:stationary?.toString('base64'),onlyText:bareResult?.toString('base64'),fraction,integralReference});
   return {...result,shot};
 }
 
@@ -196,7 +223,7 @@ try{
         });
         assert.ok(continued.remeasured&&Math.abs(continued.time-330)<2,'remeasuring the lower limit must preserve the moving term and its progress '+JSON.stringify(continued));
       }
-      const frames=colors.length>1&&await scene.locator('.transfer-template').count()?[.24,.5,.999,1]:[colors.length>1 ? .5 : .26,.999,1];
+      const frames=colors.length>1&&await scene.locator('.transfer-template').count()?[.24,.5,.999,1]:colors.length>1?[.5,.999,1]:[.26,.5,.999,1];
       for(const t of frames){
         if(t===1)await scene.evaluate(async root=>{
           root.getAnimations({subtree:true}).forEach(animation=>animation.finish());

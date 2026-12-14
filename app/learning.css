@@ -103,6 +103,11 @@
 @keyframes cancel-factors{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes show-quotient{from{opacity:0}to{opacity:1}}
 .formula-transfer{position:relative;background:#fff;border-radius:8px;padding:14px 10px;font-size:1.15rem}.transfer-source,.transfer-target{position:relative}.transfer-target{margin-top:72px}.formula-transfer .katex-display{margin:0}.transfer-arrows{position:absolute;inset:0;pointer-events:none;overflow:visible}.formula-flight{position:absolute;top:0;left:0;pointer-events:none;opacity:0}.formula-flight>div{transform:translate(-50%,-50%)}.basics-reader>.basic-passage{padding:1.2rem;border:1px solid #c6dcd7;border-radius:10px;background:#f9fcfb;line-height:1.9}.basics-reader .basic-passage>p{margin:0}.basics-reader .actions{margin-top:16px}.basics-reader .supplement{margin-top:18px}@media(max-width:600px){.formula-transfer{font-size:1rem;padding:14px 4px}}
+/* The connector stays visible on each side of the moving digits, bar or exponent. */
+.formula-flight .katex-html>.base{position:relative;isolation:isolate}
+.formula-flight .katex-html>.base::before{content:"";position:absolute;inset:-2px;z-index:-1;background:#fff}
+.formula-transfer .transfer-source,.with-lower-source .transfer-source>.formula,.with-lower-source .transfer-source-below{z-index:1}
+.formula-transfer .transfer-source .katex-html>.base{background:#fff}
 .formula-transfer{max-width:600px;margin:0 auto;font-size:1.3rem}.transfer-source,.transfer-target{display:flex;justify-content:center}.formula-transfer .formula.display{width:max-content}@media(max-width:600px){.formula-transfer{font-size:1.05rem}}
 
 .basics-reader:has(>.supplement[open])>.basic-passage{display:none}

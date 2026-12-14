@@ -122,9 +122,14 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
       for(const [i,flight] of flights.entries()){
         const delay=crossing ? .4*i/(flights.length-1) : 0;
         const arrival=crossing?delay+.6:1;
+        // Let the copy separate from its source before it becomes opaque.
+        // Keep transform interpolation independent of the two opacity stops.
+        const travel=arrival-delay;
         animations.push(flight.copy.animate([
-          {transform:flight.from,opacity:delay?0:1,offset:0},
-          {transform:flight.from,opacity:1,offset:delay,easing:"ease-in-out"},
+          {transform:flight.from,opacity:0,offset:0},
+          {transform:flight.from,opacity:0,offset:delay,easing:"cubic-bezier(.3,.36,.64,.8)"},
+          {opacity:0,offset:delay+.08*travel},
+          {opacity:1,offset:delay+.16*travel},
           {transform:flight.to,opacity:1,offset:arrival},
           {transform:flight.to,opacity:1,offset:1},
         ],{duration:900}));
