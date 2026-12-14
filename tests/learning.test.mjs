@@ -478,7 +478,8 @@ test('indefinite integrals preserve the approved scope, working and review decis
   assert.ok(!e.answer.includes(e.hints[0]),e.id+': the hint should not give away the choice');
   assert.ok(e.answer.startsWith(reason),e.id+': the revealed answer includes the reason without opening a hint');
   assert.match(reason,/微分|展開/,e.id+': explain the operation that makes this integrand simpler');
-  assert.ok(e.steps.some(s=>s.text.includes('検算')),e.id+': retain the derivative check');
+  assert.equal(e.steps.at(-1).title,'微分して検算',e.id+': finish by checking the derivative');
+  assert.match(e.steps.at(-1).text,/'.*=/,e.id);
  }
  for(const l of chapter){
   assert.ok(!l.description.includes('$'));

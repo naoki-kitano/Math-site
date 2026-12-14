@@ -140,7 +140,9 @@ add("definite-substitution","置換と積分範囲","変数を置き換えたら
  withResult(q("sub-value",m`$\int_0^1\dfrac{2x}{x^2+1}\,dx$ は？`,m`$\log2$。`,m`分母 $x^2+1$ を微分すると分子の $2x$ になります。`,m`$1\le t\le2$ なので、$\int_1^2\frac1t\,dt=[\log t]_1^2=\log2$。`),{title:"",text:m`$t=x^2+1$ と置くと $dt=2x\,dx$。下端は $x=0$ で $t=1$、上端は $x=1$ で $t=2$ です。`}),
  q("sub-bounds",m`$\int_1^2 2x e^{x^2}\,dx$ を $t=x^2$ で置換した式は？`,m`$\int_1^4e^t\,dt$。`,m`$t=x^2$ に両端 $x=1,2$ を代入して、新しい下端と上端を求めます。`,m`$dt=2x\,dx$、$x=1,2$ は $t=1,4$。`),
  q("sub-value",m`$\int_0^1 e^{2x}\,dx$ を置換して求めなさい。`,m`$\dfrac{e^2-1}{2}$。`,m`$t=2x$ なら $dx=\dfrac12dt$。`,m`$t:0\to2$ なので $\dfrac12[e^t]_0^2=\dfrac{e^2-1}{2}$。`),
- q("sub-bounds",m`$\int_0^1\sqrt{x+1}\,dx$ を $t=x+1$ で置換した式は？`,m`$\int_1^2\sqrt t\,dt$。`,m`$dx=dt$、端には $1$ を加えます。`,m`$x:0\to1$ に対し $t:1\to2$。`),
+ withResult(q("sub-bounds",m`$\int_2^3\sqrt{x+1}\,dx$ を $t=x+1$ で置換した式は？`,m`$\int_3^4\sqrt t\,dt$。`,
+  m`両端の $x$ をそれぞれ $t=x+1$ に代入します。`,
+  m`$x=2$ で $t=3$、$x=3$ で $t=4$。$dt=dx$ なので $\int_3^4\sqrt t\,dt$ です。`)),
  q("sub-value",m`$\int_0^{\frac{\pi}{2}}\sin x\cos x\,dx$ は？`,m`$\dfrac12$。`,m`$t=\sin x$ とすれば $\cos x\,dx=dt$。`,m`$t:0\to1$ なので $\int_0^1t\,dt=\dfrac12$。`),
  q("sub-bounds",m`$\int_0^1(2-x)^3\,dx$ を $t=2-x$ で置換した式は？`,m`$-\int_2^1t^3\,dt=\int_1^2t^3\,dt$。`,m`$t=2-x$ を微分すると $dt=-dx$ なので、積分全体に負号が付きます。`,m`$x=0,1$ は $t=2,1$。`)
 ],[

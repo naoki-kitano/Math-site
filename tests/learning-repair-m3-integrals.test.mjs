@@ -74,7 +74,8 @@ test('students choose a method before they see the reasoning', () => {
     assert.ok(!e.answer.includes(e.hints[0]));
     assert.equal(e.steps[0].title, '方法を選ぶ');
     assert.ok(e.answer.startsWith(e.steps[0].text));
-    assert.ok(e.steps.some(s => s.text.includes('検算')));
+    assert.equal(e.steps.at(-1).title, '微分して検算');
+    assert.match(e.steps.at(-1).text, /'.*=/);
   }
   assert.match(summary('indefinite-integrals', 24).answer, /部分積分/);
 });
@@ -185,7 +186,8 @@ test('chapter 6 checks the derivative of a squared log argument on both sides of
   assert.ok(item.steps[0].text.includes(String.raw`\dfrac{2x}{x^2}=\dfrac2x`));
   assert.equal(item.steps[0].title, '方法を選ぶ');
   assert.ok(item.steps[1].text.includes(String.raw`\dfrac23\int x^2\,dx`));
-  assert.match(item.steps[1].text, /検算/);
+  assert.equal(item.steps[2].title, '微分して検算');
+  assert.match(item.steps[2].text, /'.*x\^2.*\\log\(x\^2\)/);
   assert.ok(item.answer.includes(String.raw`\dfrac{x^3}3\log(x^2)-\dfrac{2x^3}9+C`));
   assert.match(repair.check, /x>0.*\\log\(x\^3\)/);
   assert.ok(repair.answer.includes(String.raw`\dfrac{3x^2}4+C`));
@@ -316,4 +318,96 @@ test('the last line connects the calculation to the limits, sign or geometric le
     assert.equal(steps.length, 2);
     assert.match(steps[1].text, slug === 'parametric-length' ? /速さ.*\\sqrt.*=1.*\\int_0.*\\frac\\pi2/ : /定積分.*-\\frac12.*\\frac32.*面積.*\\frac52/);
   }
+});
+test('the primitive precedes its derivative, even when the hint is never opened', () => {
+  let printed=0;
+  for (const l of units.filter(l => l.chapter === '不定積分')) {
+    const rows = [...l.examples, ...exercises.filter(e=>e.lesson===l.slug)];
+    for (const item of rows) {
+      const {steps} = item;
+      if (!item.prompt.includes('を求め、微分して確かめなさい。')) continue;
+      if (l.slug==='m3-trig-substitution' && item === l.examples[0]) {
+        // It is simpler to check F while it is still written in the angle.
+        assert.match(steps[1].text,/F=.*\+C/);
+        assert.match(steps[2].text,/dF.*dx/);
+        continue;
+      }
+      if (l.slug==='m3-indefinite-integrals-check' && (item === l.examples[0] || item.id==='m3-indefinite-integrals-check-guided-1-v1')) {
+        // Independently authored chapter questions integrate and differentiate in one proof.
+        assert.ok(steps.some(s=>/微分|導関数/.test(s.text)),item.prompt);
+        continue;
+      }
+      printed++;
+      const why=steps.slice(0,-1).map(s=>s.text).join(' ');
+      const verify=steps.at(-1);
+      assert.equal(verify.title,'微分して検算',item.id??item.prompt);
+      assert.match(verify.text,/'.*=/,item.id??item.prompt);
+      assert.match(why,/原始関数は .*積分定数/);
+      assert.doesNotMatch(why,/検算/);
+      if ('answer' in item) {
+        const result=steps[0].title==='方法を選ぶ'?item.answer.slice(steps[0].text.length+1):item.answer;
+        assert.ok(why.includes(result),item.id);
+      }
+      for (const step of steps) for(const [,tex] of step.text.matchAll(/\$([^$]+)\$/g)) checkTex(tex);
+      if (why.includes('dt')) {
+        assert.ok(why.indexOf('t=')>=0 && why.indexOf('t=')<why.indexOf('dt'),item.id??item.prompt);
+      }
+    }
+  }
+  assert.equal(printed,256);
+  const radical=question('radical-substitution-practice-2');
+  assert.match(radical.steps[0].text,/t=\\sqrt\{x\}.*x=t\^2.*dx=2t.*2t\^2.*2t-2/);
+  assert.match(radical.steps[1].text,/t\^2-2t.*log.*戻し.*原始関数/);
+  assert.match(question('power-integrals-review-2').steps[0].text,/\\log\|x\|.*4/);
+});
+test('the measured change of width uses the same variables and the actual finite ratio', () => {
+  for (const [lesson,input,output,start] of [
+    ['reverse-chain-integrals','x','u',1],
+    ['substitution-integrals','x','t',2],
+    ['radical-substitution','t','x',1],
+  ]) {
+    const scene=operations['m3-'+lesson];
+    const show = t => renderToStaticMarkup(scene.draw(t));
+    const label = (html,tex) => assert.ok(html.includes('data-tex="'+tex+'"'), lesson+' '+tex);
+    assert.equal(scene.frames.length,2);
+    for (const t of [0,.1,.25,.5,.75,.9,1]) {
+      const html=show(t);
+      assert.doesNotMatch(html,/math-error|NaN|Infinity/);
+      const lines=[...html.matchAll(/<line x1="([^"]+)" x2="([^"]+)"/g)];
+      assert.equal(lines.length,2);
+      const [h,delta]=lines.map(([,a,b])=>(Number(b)-Number(a))/49);
+      assert.ok(Math.abs(h-(1-.8*t))<1e-10);
+      assert.ok(Math.abs(delta-((1+h)**2-1))<1e-10);
+      label(html,String.raw`\Delta ${output}=${Number((delta/h).toFixed(2))}\,\Delta ${input}`);
+      for (const [,tex] of html.matchAll(/data-tex="([^"]+)"/g)) checkTex(tex);
+    }
+    const first=show(0), last=show(1);
+    label(first,String(start+3));
+    label(first,String.raw`\Delta ${input}=1`);
+    label(first,String.raw`\Delta ${output}=3`);
+    label(last,String.raw`\Delta ${input}=0.2`);
+    label(last,String.raw`\Delta ${output}=0.44`);
+    assert.match(scene.frames[1],/比は \$2\$ に近づきます/);
+  }
+  const definite=operations['m3-definite-substitution'];
+  assert.ok(definite.frames[0].includes('t=x^2+1'));
+  assert.ok(definite.frames[1].includes(String.raw`\int_1^2\sqrt t\,dt`));
+  // The drawing illustrates the introduction. The independent exercise
+  // requires transforming a different pair of endpoints.
+  const transfer=question('definite-substitution-practice-4');
+  assert.ok(transfer.prompt.includes(String.raw`\int_2^3\sqrt{x+1}`));
+  assert.ok(transfer.answer.includes(String.raw`\int_3^4\sqrt t\,dt`));
+  assert.ok(!definite.frames.join('').includes(transfer.answer.split('$')[1]));
+  assert.match(transfer.steps[0].text,/x=2.*t=3.*x=3.*t=4.*dt=dx.*\\int_3\^4/);
+  const html=renderToStaticMarkup(definite.draw(1));
+  for(const endpoint of ['x','t','0','1','2']) assert.ok(html.includes('data-tex="'+endpoint+'"'));
+  assert.equal((html.match(/data-tex="1"/g)??[]).length,2);
+});
+
+test('the missing factor and the derivative of the angle are explicit even without hints',()=>{
+  const steps=unit('substitution-integrals').examples[0].steps;
+  assert.match(steps[1].text,/dt=2x.*x\\,dx=\\frac12\\,dt.*\\frac12\\int/);
+  assert.match(question('substitution-integrals-practice-2').steps[0].text,/dt=3x\^2.*x\^2\\,dx=\\frac13\\,dt/);
+  assert.match(unit('trig-substitution').examples[1].steps.at(-1).text,/\\cos\\theta\\frac\{d\\theta\}\{dx\}=1/);
+  assert.match(question('trig-substitution-practice-2').steps.at(-1).text,/2\\cos\\theta\\frac\{d\\theta\}\{dx\}=1/);
 });

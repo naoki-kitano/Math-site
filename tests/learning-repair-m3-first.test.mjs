@@ -172,6 +172,6 @@ test('a term is distinct from a partial sum, and a convergent sequence need not 
 test('a derivative at zero uses nearby nonzero increments and a parametric quotient checks its denominator',()=>{
   const final=id=>byId.get('m3-'+id+'-v1').steps.at(-1).text;
   assert.match(final('differentiability-review-2'),/h\\ne0.*f\(h\)-f\(0\).*h\\to0.*f'\(0\)=0/);
-  assert.match(final('parametric-derivative-practice-2'),/dx.*dt.*=2t.*t>0.*dy\/dt.*dx\/dt.*\\frac1\{2t\}/);
+  assert.match(final('parametric-derivative-practice-2'),/dx.*dt.*=2t.*t>0.*\\frac\{dy\}\{dt\}\\div\\frac\{dx\}\{dt\}.*\\frac1\{2t\}/);
   assert.match(byId.get('m3-sequence-convergence-9-v1').steps[0].text,/ある項から先はすべて/);
 });

@@ -16,8 +16,7 @@ import {
 const zero = () => 0,
   square = (x: number) => x * x,
   exp = Math.exp,
-  log = Math.log,
-  root = Math.sqrt;
+  log = Math.log;
 type Interval = readonly [number, number];
 
 // Align the abscissas in two plots so that a slope and its value are compared at the same input.
@@ -113,6 +112,55 @@ function primitive(
   };
 }
 
+// A finite width h gives an exact ratio 2+h at 1 for both s² and s²+1.
+// Keep the two rulers at the same scale. The ratio shown in the picture
+// is never the derivative at a finite h, even in reduced motion.
+function squareWidths(
+  title: string,
+  frames: [string,string],
+  input: "x" | "t",
+  output: "x" | "t" | "u",
+  offset: 0 | 1,
+): Scene {
+  return {
+    title,
+    frames,
+    draw: (t) => {
+      const h = mix(1, 0.2, t);
+      const widths = [h, h * (2 + h)];
+      const left = 33, end = widths.map(w => left + w * 49);
+      const start = [1, 1 + offset], name = [input, output];
+      return (
+        <Picture label={title}>
+          <path d={`M${left} 55V121M${end[0]} 55L${end[1]} 121`}
+            stroke={slate} strokeDasharray="3 4" />
+          {[49,127].map((y,i) => {
+            const color=i ? gold : ink, labelY=i ? 152 : 24;
+            return (
+              <g key={y}>
+                <path d={`M13 ${y}H284`} stroke="#b1bfca" />
+                <line x1={left} x2={end[i]} y1={y} y2={y} stroke={color} strokeWidth="5" />
+                <circle cx={left} cy={y} r="3.6" fill="white" stroke={color} strokeWidth="1.6" />
+                <circle cx={end[i]} cy={y} r="4" fill={color} />
+                <MathLabel x={left} y={labelY} tex={String(start[i])} />
+                {end[i]-left>40 &&
+                  <MathLabel x={end[i]} y={labelY} tex={number(start[i]+widths[i])} />}
+                <g style={{color}}>
+                  <MathLabel x={301} y={y} tex={name[i]} width={30} size={16} />
+                  <MathLabel x={253} y={labelY} tex={m`\Delta ${name[i]}${readout(widths[i])}`}
+                    width={124} size={16} />
+                </g>
+              </g>
+            );
+          })}
+          <MathLabel x={222} y={88} width={178} size={16}
+            tex={m`\Delta ${output}${readout(2+h)}\,\Delta ${input}`} />
+        </Picture>
+      );
+    },
+  };
+}
+
 function changeVariable(
   title: string,
   frames: string[],
@@ -121,7 +169,6 @@ function changeVariable(
   xScale: Interval,
   uScale: Interval,
   into: string,
-  shrink = false,
 ): Scene {
   // Each position represents the same two endpoints in the old and new variables.
   const span = Math.max(xScale[1] - xScale[0], uScale[1] - uScale[0]);
@@ -133,9 +180,7 @@ function changeVariable(
     frames,
     draw: (t) => {
       const a = from[0],
-        b = shrink
-          ? mix(from[1], a + (from[1] - a) * 0.16, t)
-          : mix(a, from[1], t);
+        b = mix(a, from[1], t);
       const coord = [
         [project(a, xScale), project(b, xScale)],
         [project(map(a), uScale), project(map(b), uScale)],
@@ -161,7 +206,6 @@ function changeVariable(
                 return <circle key={j} cx={value} cy={y} r="4.2"
                   fill={j ? color : "white"} stroke={color} strokeWidth="1.6"/>;
               })}
-              {shrink && <MathLabel x={i ? (coord[1][0]+coord[1][1])/2 : mix(coord[0][1],coord[1][1],.38)+25} y={i ? 164 : 77} tex={i ? m`\Delta u` : m`\Delta x`} width={54} />}
               <MathLabel
                 x={coord[i][0]}
                 y={i ? 143 : 26}
@@ -481,18 +525,13 @@ export const integralOperations: OperationMap = {
     [-0.2, 3.4],
     "u",
   ),
-  "m3-reverse-chain-integrals": changeVariable(
-    "中身の変化と、その微分をそろえる",
+  "m3-reverse-chain-integrals": squareWidths(
+    "指数の変化率を探す",
     [
-      m`$u=x^2$ と置き、$x=1$ から右の短い区間を $u$ の目盛りに写します。`,
-      m`横幅を $0$ に近づけると、二つの増分の比 $\dfrac{\Delta u}{\Delta x}$ は $2x$ に近づきます。$2xe^{x^2}\,dx$ にある $2x\,dx$ が、そのまま $du$ になります。`,
+      m`$2xe^{x^2}$ の指数を $u=x^2$ と置きます。$x$ が $1$ から $2$ まで動くと、$u$ は $1$ から $4$ まで動きます。`,
+      m`左端 $x=1$ を固定して幅を縮めると、幅の比は $2$ に近づきます。一般に $u'=2x$ で、指数の微分が外の因子に一致します。`,
     ],
-    [1, 2],
-    square,
-    [0, 3],
-    [0, 4.8],
-    "u",
-    true,
+    "x", "u", 0,
   ),
   "m3-log-derivative-integrals": primitive(
     "分母の対数を取り、傾きを確かめる",
@@ -544,30 +583,21 @@ export const integralOperations: OperationMap = {
     ),
     { xs: [0], ys: [1] },
   ),
-  "m3-substitution-integrals": changeVariable(
-    "入力を置き換えると幅も変わる",
+  "m3-substitution-integrals": squareWidths(
+    "置換で幅は何倍になるか",
     [
-      m`$u=x^2+1$ のもとで、$x$ の区間と、その両端に対応する $u$ の区間を見ます。`,
-      m`幅を縮めると $\frac{\Delta u}{\Delta x}$ は $2x$ に近づきます。$x\sqrt{x^2+1}\,dx$ の $x\,dx$ が $\frac12du$ になります。`,
+      m`$t=x^2+1$ と置きます。$x$ が $1$ から $2$ まで動くと、$t$ は $2$ から $5$ まで動きます。`,
+      m`左端 $x=1$ を固定して幅を縮めると、幅の比は $2$ に近づきます。$t=x^2+1$ なら $dt=2x\,dx$ なので、$x\,dx=\frac12\,dt$ です。`,
     ],
-    [1, 2],
-    (x) => x * x + 1,
-    [0, 3],
-    [0, 5.7],
-    "u",
-    true,
+    "x", "t", 1,
   ),
-  "m3-radical-substitution": changeVariable(
-    "平方根の目盛りに幅を写す",
+  "m3-radical-substitution": squareWidths(
+    "根号を外すと幅はどう変わるか",
     [
-      m`$t=\sqrt{x}$（$x>0$）。$x=1$ から $4$ までの区間を、$t$ の目盛りへ写します。`,
-      m`$x=4$ は $t=2$。逆に $x=t^2$ なので、$dx=2t\,dt$ です。根号と微小量を同じ変数で扱えます。`,
+      m`$t=\sqrt{x}$ なら $x=t^2$。$t$ が $1$ から $2$ まで動くと、$x$ は $1$ から $4$ まで動きます。`,
+      m`左端 $t=1$ を固定して幅を縮めると、幅の比は $2$ に近づきます。$x=t^2$ なら $dx=2t\,dt$ なので、$\frac{dx}{\sqrt{x}+1}=\frac{2t}{t+1}\,dt$ です。`,
     ],
-    [1, 4],
-    root,
-    [0, 4.6],
-    [0, 4.6],
-    "t",
+    "t", "x", 0,
   ),
   "m3-trig-substitution": variableCircle(),
   "m3-parts-introduction": exponentialParts(),
@@ -655,16 +685,16 @@ export const integralOperations: OperationMap = {
     { xs: [0, 1], ys: [1], xLabel: "t" },
   ),
   "m3-definite-substitution": changeVariable(
-    "新しい目盛りに両端を移す",
+    "両端も新しい変数で表す",
     [
-      m`$u=x^2$。上の $x$ の区間を $0$ から $2$ まで伸ばします。`,
-      m`$x=0,2$ に対応する下の端は $u=0,4$。積分を $du$ で書いたら、この新しい区間を使います。`,
+      m`$t=x^2+1$ と置くと、左端 $x=0$ は $t=1$ に移ります。`,
+      m`右端 $x=1$ は $t=2$ に移ります。$2x\,dx=dt$ と合わせると、$\int_0^1 2x\sqrt{x^2+1}\,dx=\int_1^2\sqrt t\,dt$ です。`,
     ],
-    [0, 2],
-    square,
-    [-0.5, 4.6],
-    [-0.5, 4.6],
-    "u",
+    [0, 1],
+    (x) => x*x + 1,
+    [-0.1, 2.5],
+    [-0.1, 2.5],
+    "t",
   ),
   "m3-definite-parts": exponentialParts(true),
   "m3-integral-symmetry": graph(

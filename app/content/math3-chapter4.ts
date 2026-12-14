@@ -335,7 +335,7 @@ add("parametric-derivative","媒介変数と傾き","横方向の変化率が $0
  q(m`$x=\cos t,\ y=\sin t$ の $t=\frac{\pi}{2}$ での傾きは？`,m`$0$`,m`横の変化率は $-1$ であり割れます。`,m`$\frac{dy}{dx}=\frac{\cos t}{-\sin t}$ に代入すると $\frac{0}{-1}=0$。`)
 ],[
  q(m`$x=2t+1,\ y=t^2$ の $\frac{dy}{dx}$ は？`,m`$t$`,m`接線の傾きは $\frac{dy}{dt}\div\frac{dx}{dt}$ なので、二つの導関数を求めて比を取ります。`,m`$\frac{dy}{dx}=\frac{2t}{2}=t$。`),
- withResult(q(m`$x=t^2,\ y=t$（$t>0$）の $\frac{dy}{dx}$ は？`,m`$\frac{1}{2t}$`,m`$t$ に対する $y$ の変化率を、$x$ の変化率で割ります。`,m`$\frac{dy}{dt}=1$、$\frac{dx}{dt}=2t$。$t>0$ なので $2t$ で割ることができ、$\frac{dy}{dx}=\frac{dy/dt}{dx/dt}=\frac1{2t}$ です。`)),
+ withResult(q(m`$x=t^2,\ y=t$（$t>0$）の $\frac{dy}{dx}$ は？`,m`$\frac{1}{2t}$`,m`$t$ に対する $y$ の変化率を、$x$ の変化率で割ります。`,m`$\frac{dy}{dt}=1$、$\frac{dx}{dt}=2t$。$t>0$ なので $2t$ で割ることができ、$\frac{dy}{dx}=\frac{dy}{dt}\div\frac{dx}{dt}=\frac1{2t}$ です。`)),
  q(m`$x=e^t,\ y=t$ の $\frac{dy}{dx}$ は？`,m`$e^{-t}$`,m`横の変化率は $e^t>0$ です。`,m`$\frac{dy}{dx}=\frac{1}{e^t}=e^{-t}$。`),
  q(m`$x=t,\ y=\sin t$ の $t=0$ での傾きは？`,m`$1$`,m`横の変化率は $1$ です。`,m`$\frac{dy}{dx}=\frac{\cos t}{1}$ より $t=0$ で $1$。`),
  q(m`$x=\cos t,\ y=\sin t$ の $t=0$ で、比の公式から有限な傾きを求められますか。`,m`求められません。この点の接線は鉛直です。`,m`$\frac{dx}{dt}=-\sin 0$ を確認します。`,m`横の変化率は $0$、縦は $1$。点 $(1,0)$ の接線は $x=1$ です。`),
