@@ -21,7 +21,11 @@ const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE?
 const ids=env.MATHCANVAS_CHECKS?.split(",");
 // Run each audited pair by default. Include every existing family with
 // MATHCANVAS_REVIEW_COVERAGE=all. Isolate a single route with MATHCANVAS_CHECKS.
-const standard=new Set([...warmupRepairs.keys(),...pairedReviews.keys()]);
+// A tall sequence diagram sits just above the navigation until a paper
+// assessment inserts its result heading. Include that transition by default.
+const tallAnswer="mb-differences-odd-2-v1";
+assert.ok(exerciseById[tallAnswer]);
+const standard=new Set([...warmupRepairs.keys(),...pairedReviews.keys(),tallAnswer]);
 const allItems=env.MATHCANVAS_REVIEW_COVERAGE==="all";
 // Optional, disjoint shards for the larger run that retries every question.
 const [shard,parts]=(env.MATHCANVAS_REVIEW_SHARD??"1/1").split("/").map(Number);
@@ -38,27 +42,35 @@ const bank=exercises.filter(q=>ids?ids.includes(q.id):allItems||standard.has(q.i
 assert.ok(bank.length);
 if(ids)assert.equal(bank.length,ids.length);
 const jobs=[];
-// Exercise the first-choice alternative for every record. Session collisions
-// and later pages are separate regressions in the queue and review-hub tests.
-let batch=[],seen=new Set();
-for(const item of bank){
-  const key=reviewPromptKey(exerciseById[item.next]);
-  if(batch.length===5||seen.has(key)){
-    jobs.push({mode:"independent",items:batch});
+// A fresh history can contain several complete rounds. The older, untouched
+// records come first. Keep a short round on its own so a new assisted record
+// cannot fill the last slot. Never combine two identical next prompts.
+const rounds=Number(env.MATHCANVAS_REVIEW_ROUNDS??1);
+assert.ok(Number.isInteger(rounds)&&rounds>0&&rounds<=20);
+function plan(mode,items){
+  let batch=[],seen=new Set();
+  function flush(){
+    if(!batch.length)return;
+    const last=jobs.at(-1);
+    if(batch.length===5&&last?.mode===mode&&last.items.length%5===0&&last.items.length<rounds*5){
+      last.items.push(...batch);
+    }else jobs.push({mode,items:batch});
     batch=[];seen=new Set();
   }
-  batch.push(item);seen.add(key);
+  for(const item of items){
+    const key=reviewPromptKey(exerciseById[item.next]);
+    if(batch.length===5||seen.has(key))flush();
+    batch.push(item);seen.add(key);
+  }
+  flush();
 }
-if(batch.length)jobs.push({mode:"independent",items:batch});
+plan("independent",bank);
 const cases=new Map();
 for(const q of bank){
   const group=[q.subject,q.kind,q.warm?"warm":q.probe?"check":"local"].join("/");
-  cases.set(env.MATHCANVAS_REVIEW_RETRIES==="all"?q.id:group,q);
+  cases.set(env.MATHCANVAS_REVIEW_RETRIES==="all"||q.id===tallAnswer?q.id:group,q);
 }
-for(const q of cases.values()){
-  jobs.push({mode:"assisted",items:[q]});
-  jobs.push({mode:"retry",items:[q]});
-}
+for(const mode of ["assisted","retry"])plan(mode,cases.values());
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 const rows=[],errors=[];
 let page;
@@ -189,13 +201,11 @@ async function exercise({items,mode,key}){
     }
     const attempts=records().filter(a=>a.exerciseId===q.next&&a.reviewOf===id);
     require(attempts.length===(mode==="retry"?2:1),"wrong attempt count "+attempts.length);
-    if(mode==="independent"){
-      for(let k=0;k<24&&root()?.dataset.questionId===q.next;k++){
-        inspect("answer-next-"+k);
-        await click(button());
-      }
-      if(i===items.length-1)require(!root()&&first(".review-hub"),"completion did not return to list");
+    for(let k=0;k<24&&root()?.dataset.questionId===q.next;k++){
+      inspect("answer-next-"+k);
+      await click(button());
     }
+    if(i===items.length-1)require(!root()&&first(".review-hub"),"completion did not return to list");
     rows.push(row);
   }
   return {rows,saved:localStorage.getItem(key)};
@@ -211,8 +221,16 @@ try{
       await page.evaluate(({key,seed})=>localStorage.setItem(key,JSON.stringify({version:1,attempts:seed})),{key:STORAGE_KEY,seed});
       await page.goto(url("/review")+"?sample="+n,{waitUntil:"domcontentloaded"});
       await page.locator(".review-start button").waitFor({timeout:12000});
-      const result=await page.evaluate(exercise,{...job,key:STORAGE_KEY});
-      const attempts=parseBackup(result.saved);
+      const completed=[];
+      let saved;
+      for(let offset=0;offset<items.length;offset+=5){
+        const batch=items.slice(offset,offset+5);
+        const result=await page.evaluate(exercise,{mode,items:batch,key:STORAGE_KEY});
+        assert.deepEqual(result.rows.map(r=>r.id),batch.map(q=>q.id));
+        completed.push(...result.rows);
+        saved=result.saved;
+      }
+      const attempts=parseBackup(saved);
       // The variant can also have its own prior record in this batch.
       // Check new credit against the source, never treat that prior as new.
       assert.deepEqual(attempts.slice(0,seed.length),seed);
@@ -225,18 +243,18 @@ try{
         assert.ok(earned.every(a=>a.exerciseId===q.next));
         assert.equal(stateFor(q.next,earned).label,"未回答",q.id);
       }
-      rows.push(...result.rows);
+      rows.push(...completed);
     }catch(e){
       errors.push({id:items[0].id,mode,message:String(e).slice(0,400)});
       console.log(errors.at(-1));
       if(errors.length<=4)await page.screenshot({path:dir+"/failed-"+n+".png"});
       if(errors.length>=5)break;
     }
-    if((n+1)%10===0)console.log(n+1,"of",jobs.length,"groups",rows.length,"trials");
+    if(rounds>1||(n+1)%10===0)console.log(n+1,"of",jobs.length,"groups",rows.length,"trials");
   }
 }finally{await browser.close()}
 const failed=rows.filter(r=>r.failures.length);
-const summary={engine,width,height,shard,parts,originals:bank.length,warmups:bank.filter(q=>q.warm).length,
+const summary={engine,width,height,shard,parts,rounds,originals:bank.length,warmups:bank.filter(q=>q.warm).length,
   dedicated:bank.filter(q=>pairedReviews.has(q.id)).length,checked:rows.filter(r=>r.mode==="independent").length,
   assisted:rows.filter(r=>r.mode==="assisted").length,retried:rows.filter(r=>r.mode==="retry").length,
   states:rows.reduce((sum,r)=>sum+r.states.length,0),failed:failed.length,errors:errors.length};
@@ -244,4 +262,6 @@ await writeFile(dir+"/results.json",JSON.stringify({summary,rows,errors}));
 console.log(summary,failed.slice(0,3));
 assert.equal(errors.length,0);
 assert.equal(summary.checked,bank.length);
+assert.equal(summary.assisted,cases.size);
+assert.equal(summary.retried,cases.size);
 assert.equal(failed.length,0);

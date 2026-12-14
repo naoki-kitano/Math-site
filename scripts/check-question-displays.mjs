@@ -259,6 +259,12 @@ async function measureBatch(questions){
    if(!root.querySelector('.feedback'))throw Error(id+' no feedback');
    if(paper&&/解けた$/.test(button().textContent)){
     if(iHint&&button().textContent==='自力で解けた')problem('answer','unassisted-after-hint');
+    // The result heading changes the position of the last line and any
+    // diagram even though neither changed size. Keep checking through it.
+    button().click();
+    await inspect('answer-confirmed');
+    if(!all('.feedback h4').length||/解けた$/.test(button().textContent))
+     problem('answer-confirmed','missing-self-assessment');
     break;
    }
    if(!paper&&s+1>=steps)break;

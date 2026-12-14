@@ -47,7 +47,9 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
  const comparison=comparisons?.get(step);
  const currentStep=(paired||comparison)&&!expanded&&working!==undefined?{...entry,tex:working}:entry;
  const action=complete?completionAction:undefined;
- useStepAlignment(panel,expanded?"overview":`${current}-${together}`,!expanded||!!comparisons);
+ // Paper self-assessment inserts a result heading above the same step.
+ // Its contents keep their size, so ResizeObserver alone cannot detect the move.
+ useStepAlignment(panel,expanded?"overview":`${current}-${together}-${!!action}`,!expanded||!!comparisons);
  return <div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>
   {!!total&&!expanded&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value={true}>{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[currentStep]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
   {!expanded&&<DiagramLayoutContext.Provider value={true}>
