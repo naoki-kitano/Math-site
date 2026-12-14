@@ -1462,6 +1462,7 @@ export const practiceAlternatesM3 = {
   "m3-parametric-area-practice-6-v1": {
     kind: "paper", prompt: m`$x=3\cos t,\ y=3\sin t$（$0\le t\le\dfrac\pi2$）の曲線と両座標軸で囲まれた面積を、$t$ で積分して求めなさい。`,
     hint: m`$t$ が増えるときに $x$ が増えるか減るかで、帯の幅の符号を決めます。`,
+    first: {title:"",text:m`$(3,0)$ から $(0,3)$ へ左に進みます。帯の幅は $-\Delta x$ です。`,drawing:{kind:"parametric-strip",task:{kind:"ellipse",width:3,height:3,left:true}}},
     title: "左へ進むときの帯の幅", reason: m`$x'=-3\sin t$ なので、面積は $-\int_0^{\frac\pi2}y\,x'\,dt=9\int_0^{\frac\pi2}\sin^2t\,dt$。$\sin^2t=\dfrac{1-\cos2t}2$ より $\dfrac{9\pi}4$ です。`,
     answer: m`$\dfrac{9\pi}4$`,
   },
@@ -1507,6 +1508,7 @@ export const practiceAlternatesM3 = {
   "m3-integral-applications-check-practice-22-v1": {
     kind: "paper", prompt: m`$x=4\sin t,\ y=4\cos t$（$0\le t\le\dfrac\pi2$）の曲線と両座標軸で囲まれた面積を、$t$ で積分して求めなさい。`,
     hint: m`$t$ が増える向きと、面積を左から右へ足す向きが一致するか確認します。`,
+    first: {title:"",text:m`$(0,4)$ から $(4,0)$ へ右に進みます。帯の幅は $\Delta x$ です。`,drawing:{kind:"parametric-strip",task:{kind:"ellipse",width:4,height:4,left:false}}},
     title: "右へ進むときはそのまま足す", reason: m`$x'=4\cos t\ge0$ より右へ進みます。面積は $\int_0^{\frac\pi2}y\,x'\,dt=16\int_0^{\frac\pi2}\cos^2t\,dt$。$\cos^2t=\dfrac{1+\cos2t}2$ なので $4\pi$ です。`,
     answer: m`$4\pi$`,
   },
@@ -1544,7 +1546,8 @@ export const practiceAlternatesM3 = {
   "m3-integral-applications-check-review-22-v1": {
     kind: "paper", prompt: m`$x=2-2t^2,\ y=t$（$0\le t\le1$）の曲線と両座標軸で囲まれた面積を、$t$ で積分して求めなさい。`,
     hint: m`両端の座標を求め、$t$ が増えるときの進む向きを確かめます。`,
-    title: "横の移動量を正の幅にする", reason: m`$(2,0)$ から $(0,1)$ へ左向きに進み、$x'=-4t$ です。高さは $t$、帯の幅は $4t\,dt$ なので、面積は $\int_0^14t^2\,dt=\dfrac43$ です。`,
+    first: {title:"",text:m`$(2,0)$ から $(0,1)$ へ進むと $\Delta x<0$。帯の幅は $-\Delta x$ です。`,drawing:{kind:"parametric-strip",task:{kind:"power",width:2,height:1,left:true,xPower:2,yPower:1}}},
+    title: "横の移動量を正の幅にする", reason: m`微小な幅は $-dx=4t\,dt$ です。高さは $t$ なので、面積は $\int_0^14t^2\,dt=\dfrac43$ です。`,
     answer: m`$\dfrac43$`,
   },
 } satisfies Record<string, ReviewAlternate>;

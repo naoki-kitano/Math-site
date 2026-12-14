@@ -72,7 +72,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke")&&!n.hasAttribute("data-rotating"));
@@ -86,7 +86,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="parametric-strip"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1842,6 +1842,57 @@ export async function sampleLinked(svg,{kind,task}){
     }
     if(t===1){compare(view,Math.PI/2);compare(turn,Math.PI*2);}
   }
+  function stripAt(f){
+    const {width,height,left}=task;
+    const arc=task.kind==="ellipse";
+    const w=108*width/height;
+    const x0=144-w/2,base=142,dir=left?-1:1;
+    const labels=all("foreignObject [data-tex]").map(el=>el.dataset.tex);
+    for(const label of ["0","x","y",String(width),String(height)])check(labels.includes(label),"missing "+label);
+    const u=arc?(left?Math.cos(f*Math.PI/2):Math.sin(f*Math.PI/2)):
+      (left?1-f**task.xPower:f**task.xPower);
+    const v=arc?(left?Math.sin(f*Math.PI/2):Math.cos(f*Math.PI/2)):f**task.yPower;
+    const x=x0+w*u,y=base-108*v;
+    compare(attr("[data-point]","cx"),x);
+    compare(attr("[data-point]","cy"),y);
+    compare(attr("[data-height]","x1"),x);
+    compare(attr("[data-height]","x2"),x);
+    compare(attr("[data-height]","y1"),base);
+    compare(attr("[data-height]","y2"),y);
+    const covered=required("[data-covered]").points;
+    compare(covered.getItem(0).x,x0+(left?w:0));
+    compare(covered.getItem(covered.numberOfItems-1).x,x);
+    compare(covered.getItem(covered.numberOfItems-1).y,base);
+    if(f===1)required("[data-heading]");
+    if(svg.querySelector("[data-heading]")){
+      const transform=required("[data-heading]").transform.baseVal;
+      const tip=transform.getItem(0).matrix;
+      check(Math.hypot(x-tip.e,y-tip.f)>15,"moving point covers arrow");
+      const axis=transform.getItem(1).matrix;
+      check(axis.a*dir>0,"arrow points against increasing t");
+    }
+    const along=left?1-u:u;
+    const sides=all("[data-side]");
+    check(sides.length===(along>=.39-1e-10?2:0),"strip entered at wrong x");
+    if(sides.length){
+      const seen=Math.min(Math.max(0,along-.39),.22);
+      const a=val(sides[0],"x1"),b=val(sides[1],"x1");
+      compare((b-a)*dir,w*seen);
+      compare(a,144-dir*.11*w);
+      const mark=required("[data-projection]");
+      compare(mark.getPointAtLength(0).x,a);
+      compare(mark.getPointAtLength(mark.getTotalLength()).x,b);
+      for(const side of sides){
+        const x=(val(side,"x1")-x0)/w,h=(base-val(side,"y1"))/108;
+        compare(val(side,"x1"),val(side,"x2"));
+        compare(val(side,"y2"),base);
+        if(arc)compare(x*x+h*h,1);
+        else compare(h**task.xPower,(left?1-x:x)**task.yPower);
+      }
+    }
+    const dx=labels.filter(s=>s.includes("Delta"));
+    check(along<.61-1e-10?!dx.length:dx.length===1&&dx[0]===(left?"-":"")+"\\Delta x","signed width");
+  }
   function primitiveAt(t){
     const c=task*Math.max(0,Math.min(1,(t-.09)/.65));
     compare(attr("[data-shift]","data-shift"),c);
@@ -2707,6 +2758,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="compass")compassAt(t);
       else if(kind==="complex-point")complexPointAt(t);
       else if(kind==="washer")washerAt(t);
+      else if(kind==="parametric-strip")stripAt(t);
       else if(kind==="primitive")primitiveAt(t);
       else if(kind==="complete")completionAt(t);
       else if(kind==="box-section")boxSection(t);

@@ -623,7 +623,11 @@ test('integral application figures retain nonnegative slices, axes and radii',as
  .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
  .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {math3IntegralApplicationFigures:f}=await import(url(js));
- assert.equal(Object.values(f).flatMap(Object.values).length,15);
+ const strips=lessons.find(l=>l.slug==="m3-parametric-area").examples;
+ assert.equal(strips.length,2);
+ for(const example of strips)assert.equal(example.steps[0].drawing?.kind,"parametric-strip");
+ assert.ok(!f["m3-parametric-area"]);
+ assert.equal(Object.values(f).flatMap(Object.values).length+strips.length,16);
  for(const [slug,figs] of Object.entries(f))for(const key of Object.keys(figs)){
   assert.ok(lessons.find(l=>l.slug===slug).examples[Number(key)]);
   const g=figs[key];

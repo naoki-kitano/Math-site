@@ -294,3 +294,44 @@ test('the highlighted whole, part, perpendicular or radius is the one in this pr
   }
   assert.deepEqual(counts,{height:13,similar:13,median:26,extension:13,in:13,out:13,right:13});
 });
+test("an area strip follows the stated parameter and always has positive physical width",async()=>{
+ const {pointAlong,stripInterval}=await loadContent("../lib/parametric-strip");
+ const {lessons,questionBank}=await loadContent("lessons");
+ const examples=lessons.find(l=>l.slug==="m3-parametric-area").examples;
+ const items=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==="parametric-strip"));
+ assert.equal(items.length,17);
+ for(const q of [...examples,...items]){
+  const {kind,task}=q.steps[0].drawing;
+  assert.equal(kind,"parametric-strip");
+  const {width:w,height:h,left}=task,isArc=task.kind==="ellipse";
+  const power=(v,n)=>(v===1?"":v)+"t"+(n===1?"":"^"+n);
+  const x=isArc?(w===1?"":w)+(left?"\\cos":"\\sin")+"t":(left?w+"-":"")+power(w,task.xPower);
+  const y=isArc?(h===1?"":h)+(left?"\\sin":"\\cos")+"t":power(h,task.yPower);
+  const prompt=q.prompt.replace(/[\\]\s|\s/g,"");
+  assert.ok(prompt.includes("x="+x)&&prompt.includes("y="+y),q.prompt+" vs "+x+","+y);
+  assert.ok(prompt.includes(isArc?"0\\let\\le\\dfrac\\pi2":"0\\let\\le1"),q.id);
+  if(!isArc&&!left)assert.ok(prompt.includes("直線$x="+w+"$"),q.id);
+  else assert.ok(prompt.includes("両座標軸"),q.id);
+  const start=pointAlong(task,0),end=pointAlong(task,1);
+  assert.ok(Math.abs(start.x-(left?w:0))<1e-9&&Math.abs(end.x-(left?0:w))<1e-9);
+  const {enter,exit}=stripInterval(task);
+  assert.ok(0<enter&&enter<exit&&exit<1);
+  const dx=pointAlong(task,exit).x-pointAlong(task,enter).x;
+  assert.ok(Math.abs((left?-dx:dx)-.22*w)<1e-9);
+  let prev=start,signed=0;
+  for(let i=1;i<=1024;i++){
+   const p=pointAlong(task,i/1024),delta=p.x-prev.x;
+   assert.ok((left?delta<0:delta>0)&&p.y>=0);
+   signed+=delta*(prev.y+p.y)/2;
+   prev=p;
+  }
+  const measured=left?-signed:signed;
+  const expected=isArc?w*h*Math.PI/4:w*h*task.xPower/(task.xPower+task.yPower);
+  assert.ok(Math.abs(measured-expected)<1e-5,q.id);
+  if(q.family?.endsWith("param-area-direction")){
+   const integral=q.steps[1].tex;
+   assert.ok(integral.startsWith(left?"S=-":"S=\\int"));
+   assert.equal("$"+integral.slice(2)+"$。",q.answer);
+  }
+ }
+});

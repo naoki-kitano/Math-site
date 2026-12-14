@@ -1,3 +1,4 @@
+import type {StripPath} from "../lib/parametric-strip";
 import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
@@ -272,32 +273,85 @@ add("parametric-length","媒介変数と曲線の長さ","同じ時刻での横�
  q("param-length",m`$x=\cos t$、$y=\sin t$、$0\le t\le\pi$ の長さは？`,m`$\pi$。`,m`単位半円を一度たどります。`,m`速さ $1$ より $\int_0^\pi1\,dt=\pi$。`)
 ],"m3-graph-length");
 
+// Draw the strip when its sign is decided. The same data travel with the
+// calculation to a chapter exercise or an independent return attempt.
+const powerPath=(width:number,height:number,left:boolean,xPower:1|2|3,yPower:1|2=1):StripPath=>
+ ({kind:"power",width,height,left,xPower,yPower});
+const arcPath=(width:number,height:number):StripPath=>({kind:"ellipse",width,height,left:true});
+function strip(path:StripPath,choice:string,input:Q):Q{
+ const first:Step={title:"",text:choice,drawing:{kind:"parametric-strip",task:path}};
+ // The setup and the resulting integral belong together.
+ if(input.family==="param-area-direction"){
+  const formula=/^\$([^$]+)\$。?$/.exec(input.answer)?.[1];
+  if(!formula)throw new Error("Missing area integral for "+input.prompt);
+  return {...input,steps:[first,{title:"",text:input.working,tex:"S="+formula}]};
+ }
+ return {...input,steps:[first,...solutionSteps(input)]};
+}
+const stripExample=(title:string,input:Q):Example=>({title,prompt:input.prompt,steps:solutionSteps(input)});
+
 add("parametric-area","媒介変数と面積の向き","横の幅を媒介変数で表し、進む向きに合わせて積分の符号を決めます。",[
  m`$\alpha<\beta$ とし、$x=x(t)$、$y=y(t)\ge0$ が $[\alpha,\beta]$ で連続微分可能で、曲線を一度だけ右向きにたどるとします。両端の $x$ 座標を区間とする、曲線と $x$ 軸の間の面積は $S=\int_{x(\alpha)}^{x(\beta)}y\,dx=\int_\alpha^\beta y(t)x'(t)\,dt$。横の幅を $dx=x'(t)\,dt$ に直しています。`,
- m`左向きにたどり、曲線が $x$ 軸以上にある場合、この積分は $0$ 以下になります。面積は、その積分に $-1$ を掛けて求めます。ここでは横の座標が単調で、同じ領域を重複しない場合を扱います。`
+ m`左向きでは横の変化 $\Delta x$ が負なので、帯の幅は $-\Delta x$。曲線が $x$ 軸以上にあり、$x$ が単調に減少するなら、面積は $-\int_\alpha^\beta y(t)x'(t)\,dt$ です。`
 ],m`横の座標がどちらへ動くか、軸との位置関係、媒介変数の両端を先に確認します。`,[
- ex("横の幅を置き換える",q("param-area-direction",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積を表す積分を立てなさい。`,m`$\int_0^1 2t^2\,dt$。`,m`帯の面積は「高さ $y(t)$ ×横幅 $dx$」。ここでは $y=t$、$dx=2t\,dt$ です。`,m`$t:0\to1$ で $x:0\to1$ と右へ進み、$y=t\ge0$。$S=\int_0^1 y\,dx=\int_0^1 t\cdot2t\,dt$。`)),
- ex("左へ進む円弧",q("param-area-value",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲む面積は？`,m`$\dfrac\pi4$。`,m`単位円の第一象限の円弧を、$(1,0)$ から $(0,1)$ へたどります。`,m`$dx=-\sin t\,dt$。面積は $-\int_0^{\frac\pi2}\sin t(-\sin t)\,dt=\int_0^{\frac\pi2}\sin^2t\,dt=\left[\dfrac t2-\dfrac{\sin2t}{4}\right]_0^{\frac\pi2}=\dfrac\pi4$。`))
+ stripExample("横の幅を置き換える",strip(powerPath(1,1,false,2),
+  m`$\Delta x$ は後の $x$ 座標から前の値を引いた差です。$x=t^2$ が増えるので、そのまま帯の幅です。`,
+  q("param-area-direction",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積を、$t$ の積分で表しなさい。`,
+   m`$\int_0^1 2t^2\,dt$。`,m`高さと横幅をともに $t$ で表します。`,
+   m`高さは $t$、微小な幅は $dx=2t\,dt$。積は $2t^2\,dt$ です。`))),
+ stripExample("左へ進む円弧",strip(arcPath(1,1),
+  m`$(1,0)$ から $(0,1)$ へ進むと $\Delta x<0$ です。帯の幅は正なので、$-\Delta x$ を使います。`,
+  q("param-area-value",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、積分で求めなさい。`,
+   m`$\dfrac\pi4$。`,m`円弧をどちらへたどりますか。`,
+   m`微小な幅は $-dx=\sin t\,dt$、高さは $\sin t$。$\int_0^{\frac\pi2}\sin^2t\,dt=\left[\dfrac t2-\dfrac{\sin2t}{4}\right]_0^{\frac\pi2}=\dfrac\pi4$。`)))
 ],[s("param-area-direction","進む向きと横の幅",m`$x$ 軸以上の単純な曲線で横座標が単調に動くとき、右向きなら $y x'$ を、左向きなら $-y x'$ を積分して非負の面積を作ります。`,m`dx=x'(t)\,dt`,m`$x=2-2t$、$y=3t$（$0\le t\le1$）の線分と両座標軸で囲まれる面積を $t$ の積分で表しなさい。`,m`$x'(t)=-2$ なので左へ進みます。正の幅は $-dx=2\,dt$、高さは $3t$ なので、$S=\int_0^1 3t\cdot2\,dt$ です。`),
  s("param-area-value","向きを確認した積分を計算",m`区間 $[a,b]$ で $x,y$ が連続微分可能、$x$ は単調、$y$ は非負とします。横の幅を正の向きに取り、曲線と $x$ 軸の間の面積を求めます。`,m`S=\int_a^b y(t)|x'(t)|\,dt`,m`$x=2-2t$、$y=3t$（$0\le t\le1$）の線分と両座標軸で囲まれる面積は？`,m`左に進むので幅は $-dx=2\,dt$。$S=\int_0^1 6t\,dt=[3t^2]_0^1=3$ です。`)],[
  q("param-area-direction",m`$x=t^2$、$0\le t\le1$ で $dx$ を $dt$ で表しなさい。`,m`$dx=2t\,dt$。`,m`横の座標を微分します。`,m`$\dfrac{dx}{dt}=2t$。`),
  q("param-area-value",m`$\int_0^1 5t^2\,dt$ は？`,m`$\dfrac53$。`,m`定数倍を保ち、べきの公式で積分します。`,m`$5\left[\dfrac{t^3}{3}\right]_0^1=\dfrac53$。`)
 ],[
- q("param-area-direction",m`$x=1-t$、$y=t$、$0\le t\le1$ の線分と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,m`$-\int_0^1t(-1)\,dt$。`,m`$t$ が増えると $x$ はどちらへ進みますか。`,m`$x$ は $1$ から $0$ に減るので、帯の幅は $-dx$。$dx=-dt$、高さは $t$ です。`),
- q("param-area-value",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積は？`,m`$\dfrac23$。`,m`右向きなので $y\,dx$ をそのまま積分します。`,m`$dx=2t\,dt$ より $\int_0^1 2t^2\,dt=\dfrac23$。`)
+ strip(powerPath(1,1,true,1),m`$x$ は $1$ から $0$ に減るので、帯の幅は $-\Delta x$ です。`,
+  q("param-area-direction",m`$x=1-t$、$y=t$、$0\le t\le1$ の線分と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,
+   m`$-\int_0^1t(-1)\,dt$。`,m`$t$ が増えると $x$ はどちらへ進みますか。`,
+   m`$dx=-dt$。高さ $t$ に $-dx$ を掛けて足します。`)),
+ strip(powerPath(1,1,false,2),m`右向きなので微小な幅は $dx=2t\,dt$。高さは $t$ です。`,
+  q("param-area-value",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積は？`,
+   m`$\dfrac23$。`,m`横の変化 $dx$ を $dt$ で表します。`,
+   m`$\int_0^1 t\cdot2t\,dt=\left[\dfrac23t^3\right]_0^1=\dfrac23$。`))
 ],[
- q("param-area-direction",m`$x=2\cos t$、$y=3\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,
-  m`$-\displaystyle\int_0^{\frac\pi2}3\sin t\,(-2\sin t)\,dt$。`,
-  m`$t$ が増えると $x$ はどちらへ進みますか。縦の帯の幅を正にします。`,
-  m`$dx=-2\sin t\,dt$。$x$ は $2$ から $0$ へ減るので、帯の幅は $-dx$。高さ $3\sin t$ に掛けて足します。`),
- q("param-area-value",m`$x=4-4t$、$y=2t$、$0\le t\le1$ の線分と両座標軸で囲まれる面積を、積分で求めなさい。`,m`$4$。`,m`左へ進むとき、帯の幅を正にするには $dx$ をどう使いますか。`,m`$x$ は $4$ から $0$ に減るので幅は $-dx=4\,dt$。高さは $2t$ だから $\int_0^1 2t\cdot4\,dt=[4t^2]_0^1=4$ です。`),
- q("param-area-direction",m`$x=2t$、$y=4t^2$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=2$ で囲まれる面積を、$t$ の積分で表しなさい。`,m`$\int_0^1 8t^2\,dt$。`,m`高さと横幅を、どちらも $t$ で表します。`,m`右へ進むので幅は $dx=2\,dt$。高さ $4t^2$ を掛けると、帯の面積は $8t^2\,dt$ です。`),
- q("param-area-value",m`$x=2t$、$y=4t^2$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=2$ で囲まれる面積を、積分で求めなさい。`,m`$\dfrac83$。`,m`右へ進むので、横幅 $dx=2\,dt$ に高さ $4t^2$ を掛けます。`,m`帯の面積は $4t^2\cdot2\,dt$ です。$\int_0^1 8t^2\,dt=8\left[\dfrac{t^3}{3}\right]_0^1=\dfrac83$。`),
- q("param-area-direction",m`$x=1-t^2$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる部分の面積の式は？`,m`$-\int_0^1t(-2t)\,dt$。`,m`横は単調減少します。`,m`$dx=-2t\,dt$、$y=t\ge0$。左向きの符号を反転します。`),
- q("param-area-value",m`$x=2\cos t$、$y=2\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両軸で囲む面積は？`,m`$\pi$。`,m`半径 $2$ の四分円を左へたどります。`,m`$-\int_0^{\frac\pi2}(2\sin t)(-2\sin t)\,dt=4\cdot\dfrac\pi4=\pi$。`)
+ strip(arcPath(2,3),m`$x$ は $2$ から $0$ に減ります。帯の幅は $-\Delta x$ です。`,
+  q("param-area-direction",m`$x=2\cos t$、$y=3\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,
+   m`$-\displaystyle\int_0^{\frac\pi2}3\sin t\,(-2\sin t)\,dt$。`,
+   m`$t$ が増えると $x$ はどちらへ進みますか。縦の帯の幅を正にします。`,
+   m`$dx=-2\sin t\,dt$。高さ $3\sin t$ に $-dx$ を掛けて足します。`)),
+ strip(powerPath(4,2,true,1),m`$x$ は $4$ から $0$ に減るので、幅は $-\Delta x$ です。`,
+  q("param-area-value",m`$x=4-4t$、$y=2t$、$0\le t\le1$ の線分と両座標軸で囲まれる面積を、積分で求めなさい。`,
+   m`$4$。`,m`帯の幅を正にするには $dx$ をどう使いますか。`,
+   m`微小な幅は $-dx=4\,dt$。高さは $2t$ だから $\int_0^1 2t\cdot4\,dt=[4t^2]_0^1=4$ です。`)),
+ strip(powerPath(4,2,false,1,2),m`$x$ は $0$ から $4$ に増えます。帯の幅は $\Delta x$ です。`,
+  q("param-area-direction",m`$x=4t$、$y=2t^2$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=4$ で囲まれる面積を、$t$ の積分で表しなさい。`,
+   m`$\int_0^1 8t^2\,dt$。`,m`高さと横幅を、どちらも $t$ で表します。`,
+   m`微小な幅 $dx=4\,dt$ に高さ $2t^2$ を掛けると $8t^2\,dt$ です。`)),
+ strip(powerPath(4,2,false,1,2),m`右へ進むので、微小な幅 $dx=4\,dt$ に高さ $2t^2$ を掛けます。`,
+  q("param-area-value",m`$x=4t$、$y=2t^2$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=4$ で囲まれる面積を、積分で求めなさい。`,
+   m`$\dfrac83$。`,m`横幅を $dt$ で表します。`,
+   m`$\int_0^1 8t^2\,dt=8\left[\dfrac{t^3}{3}\right]_0^1=\dfrac83$。`)),
+ strip(powerPath(1,1,true,2),m`$(1,0)$ から $(0,1)$ へ進むので、帯の幅は $-\Delta x$ です。`,
+  q("param-area-direction",m`$x=1-t^2$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,
+   m`$-\int_0^1t(-2t)\,dt$。`,m`$x$ が増えるか減るかに注目します。`,
+   m`$dx=-2t\,dt$。高さ $t$ に $-dx$ を掛けて足します。`)),
+ strip(arcPath(2,2),m`半径 $2$ の四分円を左へたどるので、帯の幅は $-\Delta x$ です。`,
+  q("param-area-value",m`$x=2\cos t$、$y=2\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、積分で求めなさい。`,
+   m`$\pi$。`,m`円弧をたどる向きに注目します。`,
+   m`$-dx=2\sin t\,dt$ より $\int_0^{\frac\pi2}4\sin^2t\,dt=4\cdot\dfrac\pi4=\pi$。`))
 ],[
- q("param-area-direction",m`$x=t^3$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積の式は？`,m`$\int_0^1 3t^3\,dt$。`,m`右向きの横の幅を微分で表します。`,m`$dx=3t^2\,dt$、高さ $t$。`),
- q("param-area-value",m`$x=1-t^2$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる部分の面積は？`,m`$\dfrac23$。`,m`$t$ の増える向きで端の座標を比べ、横の移動量を正の幅に直します。`,m`$(1,0)$ から $(0,1)$ へ左に進むので、幅は $-dx=2t\,dt$、高さは $t$ です。$\int_0^12t^2\,dt=\dfrac23$。`)
+ strip(powerPath(1,1,false,3),m`$x=t^3$ は $0$ から $1$ に増えます。帯の幅は $\Delta x$ です。`,
+  q("param-area-direction",m`$x=t^3$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積を、$t$ の積分で表しなさい。`,
+   m`$\int_0^1 3t^3\,dt$。`,m`横の幅を微分で表します。`,
+   m`微小な幅 $dx=3t^2\,dt$ に高さ $t$ を掛けて足します。`)),
+ strip(powerPath(1,1,true,2),m`$(1,0)$ から $(0,1)$ へ左に進むので、幅は $-\Delta x$ です。`,
+  q("param-area-value",m`$x=1-t^2$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる面積を、積分で求めなさい。`,
+   m`$\dfrac23$。`,m`両端の座標を比べ、横の移動量を正の幅に直します。`,
+   m`微小な幅は $-dx=2t\,dt$、高さは $t$。$\int_0^1 2t^2\,dt=\dfrac23$。`))
 ],"m3-parametric-length");
 
 // These prompts can be opened without the lesson's introduction.
@@ -348,9 +402,10 @@ const retracedSegment=q("param-length",m`$t$ が $-1$ から $1$ まで増える
  m`進んだ長さは $10$、図形の長さは $5$。`,
  m`$t=-1,0,1$ の順に、点はどこを通りますか。`,
  m`$t^2$ が $1$ から $0$ に減り、再び $1$ に戻るので、点は $(3,4)$ と原点の間を往復します。速さは $\sqrt{(6t)^2+(8t)^2}=10|t|$。片道は $\int_0^1 10t\,dt=5$ なので、往復はその $2$ 倍です。`);
-const leftwardCurve=q("param-area-direction",m`$x=1-t^3$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる面積を $t$ の積分で表しなさい。`,
+const leftwardCurve=strip(powerPath(1,1,true,3),m`$x$ は $1$ から $0$ に減るので、帯の幅は $-\Delta x$ です。`,
+ q("param-area-direction",m`$x=1-t^3$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる面積を $t$ の積分で表しなさい。`,
  m`$-\int_0^1t(-3t^2)\,dt$。`,m`$t$ が $0$ から $1$ に増えるとき、点は左右どちらへ動きますか。`,
- m`$x$ は $1$ から $0$ へ減り、$dx=-3t^2\,dt$。高さ $t$ に掛ける横幅を正にするため、$-dx$ を使います。`);
+ m`$dx=-3t^2\,dt$。高さ $t$ に $-dx$ を掛けて足します。`));
 const stopEarly=motion(m`$v(t)=2-t$、$0\le t\le3$ の`);
 const netMotion=q("displacement",stopEarly+"変位は？",m`$\dfrac32$ メートル。`,
  m`折り返した後の移動は、位置の変化にどう影響しますか。`,

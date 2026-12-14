@@ -454,7 +454,7 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .moving-figure{max-width:370px;margin:6px auto 0}
 .moving-figure svg{display:block;margin:auto;width:100%;max-height:min(33svh,276px)}
 .moving-figure foreignObject{overflow:visible}
-.triangle-ratios .moving-label{font-size:20px}
+.parametric-strip .moving-label,.triangle-ratios .moving-label{font-size:20px}
 :is(.triangle-centers,.triangle-measures) .moving-label{height:100%;display:grid;place-items:center;font-size:19px}
 :is(.triangle-centers,.triangle-measures) .formula{color:inherit}
 .triangle-centers .katex-html{text-shadow:0 0 2px white,0 0 4px white}
