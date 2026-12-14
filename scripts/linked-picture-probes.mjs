@@ -69,7 +69,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
@@ -1353,6 +1353,37 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function cevianAt(t){
+    const {bd,dc,ce,ea,external,given}=task;
+    const {af,fb}=given??{af:dc*ea,fb:bd*ce};
+    const P=Object.fromEntries(all('[data-corner]').map(c=>[c.dataset.corner,[val(c,'cx'),val(c,'cy')]]));
+    const {A,B,C,D,E,F}=P;
+    const dist=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+    compare(dist(B,D)/dist(D,C),bd/dc);
+    compare(dist(C,E)/dist(E,A),ce/ea);
+    compare(dist(A,F)/dist(F,B),af/fb);
+    compare(dist(A,B),dist(A,F)+(external?-1:1)*dist(F,B));
+    check(all('[data-hypothesis] line').length===(given?0:external?1:3),"conclusion or hypothesis");
+    const frac=(x,y)=>`\\dfrac{${x}}{${y}}`;
+    const readings=[frac("BD","DC")+"="+frac(bd,dc),frac("CE","EA")+"="+frac(ce,ea),
+      frac("AF","FB")+(given?"="+frac(af,fb):"")];
+    const paths=[[B,D,C],[C,E,A],[A,F,B]];
+    check(all('[data-route]').length===3,"three ratios");
+    for(const [i,[p,q,r]] of paths.entries()){
+      const prefix='[data-route="'+i+'"]',ink=prefix+' [data-ratio]';
+      const lines=all(prefix+' line');
+      const progress=(t-.16)*3/.84-i;
+      const clamp=u=>Math.min(1,Math.max(0,u));
+      compare(attr(ink,"opacity"),clamp(progress*3));
+      check(required(ink+" [data-tex]").dataset.tex===readings[i],"wrong ratio");
+      for(const [j,from,to,done] of [[0,p,q,clamp(progress*2.4)],[1,q,r,clamp((progress-.48)*2.4)]]){
+        for(const [k,a] of ["x","y"].entries()){
+          compare(val(lines[j],a+"1"),from[k]);
+          compare(val(lines[j],a+"2"),from[k]+(to[k]-from[k])*done);
+        }
+      }
+    }
+  }
   function intervalAt(t){
     const third="end" in task.right,positive=typeof task.base==="number";
     const left=151,right=300,smaller=task.relation.startsWith("<")===positive;
@@ -2587,6 +2618,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="corner"||kind==="bisector"||kind==="triangle-choice")schoolGeometry(t);
+      else if(kind==="cevian")cevianAt(t);
       else if(kind==="log-interval")intervalAt(t);
       else if(kind==="substitution")substitutionAt(t);
       else if(kind==="power-order")powerAt(t);

@@ -39,19 +39,8 @@ export function geometryFigure(slug:string,index:number):GeoFigure|null{
   const A:Point=[0,3],B:Point=[-2,0],C:Point=[2,0],D:Point=[0,0],E=mix(A,C,.5),G:Point=[0,1];
   return {caption:"$D,E$ は中点。頂点側の部分が長く、$AG:GD=2:1$ です。",points:{A,B,C,D,E,G},edges:[...edges,["A","D"],["B","E"]],dashed:[["D","E"]]};
  }
- if(slug==="ma-ceva"||slug==="ma-geometry-converses"){
-  if(index>0)return null;
-  const A:Point=[2,6],B:Point=[0,0],C:Point=[10,0];
-  const converse=slug==="ma-geometry-converses";
-  const D=mix(B,C,converse?1/3:2/5),E=mix(C,A,converse?1/4:3/7),F=mix(A,B,converse?6/7:2/3);
-  return {caption:"$D,E,F$ は三辺の内部。比を $BD:DC,CE:EA,AF:FB$ の順に読みます。",points:{A,B,C,D,E,F},labelOffsets:converse?{B:[-20,16],F:[-20,-15]}:undefined,edges:[...edges,["A","D"],["B","E"],["C","F"]]};
- }
  if(slug==="ma-menelaus"&&index===1){
   return {caption:"$A,B,F$ の順に並ぶので、$AF$ は $BF$ を含みます。",points:{A:[0,0],B:[6,0],F:[8,0],C:[2,4]},labelOffsets:{A:[-8,20],B:[-2,20],F:[4,20]},edges,dashed:[["B","F"]]};
- }
- if(slug==="ma-menelaus"&&index===0){
-  const A:Point=[0,6],B:Point=[0,0],C:Point=[9,0],D=mix(B,C,1/3),E=mix(C,A,1/4),F:Point=[0,-1.2],G:Point=[9,2.4];
-  return {caption:"$D,E,F$ は一直線。$CG\\parallel AB$ を引くと、二組の相似が見つかります。",points:{A,B,C,D,E,F,G},labelOffsets:{B:[-22,-10],F:[-22,18],E:[-2,-24],G:[18,-4],D:[8,23]},edges:[...edges,["B","F"],["F","G"]],dashed:[["C","G"]]};
  }
  if(slug==="ma-inscribed-angle"&&index===0){
   const A=circlePoint(20),B=circlePoint(70),C=circlePoint(220),O:Point=[0,0];

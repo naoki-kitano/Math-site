@@ -9,6 +9,7 @@ import ComplexPoint from "./ComplexPoint";
 import WasherSlice from "./WasherSlice";
 import PrimitiveChoice from "./PrimitiveChoice";
 import SquareCompletion from "./SquareCompletion";
+import TriangleRatios from "./TriangleRatios";
 import TriangleChoice from "./TriangleChoice";
 import {BoxSection} from "./CuboidPlanes";
 import UnitPicture from "./UnitPicture";
@@ -62,6 +63,7 @@ export function picture(drawing:StepDrawing,key:string|number){
     case "log-interval":return <LogIntervalPicture key={key} task={drawing.task}/>;
     case "power-order":return <PowerOrderPicture key={key} task={drawing.task}/>;
     case "compass":return <ConstructionPicture key={key} task={drawing.task}/>;
+    case "cevian":return <TriangleRatios key={key} task={drawing.task}/>;
     case "complex-point":return <ComplexPoint key={key} task={drawing.task}/>;
     case "washer":return <WasherSlice key={key} task={drawing.task}/>;
     case "primitive":return <PrimitiveChoice key={key} offset={drawing.task}/>;
@@ -123,7 +125,7 @@ export function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined)return "always";
   switch(drawing.kind){
-    case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "washer":case "primitive":case "complete":case "triangle-choice":case "box-section":
+    case "cevian":case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "washer":case "primitive":case "complete":case "triangle-choice":case "box-section":
     case "balance":case "difference-walk":case "matrix":case "posterior":case "affine":case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "straight-angle":case "coordinates":case "plane-distance":case "bisector":case "corner":case "products":case "components":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";

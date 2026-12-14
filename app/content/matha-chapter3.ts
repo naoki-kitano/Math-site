@@ -189,10 +189,19 @@ function compareTangents(r:number,s:number,d:number):Q{
   m`斜辺はどちらも $${d}$。半径の差 $${diff}$ は和 $${r+s}$ より小さいので、もう一辺は差を使う外共通接線の方が長くなります。$\sqrt{${d}^2-${diff}^2}=${Math.sqrt(d*d-diff*diff)}$ です。`);
 }
 function chooseConverse(outer:boolean):Q{
- return q(m`三角形 $ABC$ で $D,E$ はそれぞれ辺 $BC,CA$ の内部、$F$ は${outer?"辺 $AB$ の $B$ 側の延長上":"辺 $AB$ の内部"}です。$BD:DC=1:2$、$CE:EA=2:5$、$AF:FB=5:1$ です。チェバの定理の逆から $AD,BE,CF$ が一点で交わるといえますか。理由も答えなさい。`,
+ const item=q(m`三角形 $ABC$ で $D,E$ はそれぞれ辺 $BC,CA$ の内部、$F$ は${outer?"辺 $AB$ の $B$ 側の延長上":"辺 $AB$ の内部"}です。$BD:DC=1:2$、$CE:EA=2:5$、$AF:FB=5:1$ です。チェバの定理の逆から $AD,BE,CF$ が一点で交わるといえますか。理由も答えなさい。`,
   outer?"いえません。$F$ が辺の外側なので、ここで使えるのはメネラウスの定理の逆です。":"いえます。三点とも辺の内部にあり、比の積が $1$ なので、$AD,BE,CF$ は一点で交わります。",
   "比の積のほかに、三つの分点が辺の内側にあるか確かめます。",
   m`$\frac12\cdot\frac25\cdot5=1$。`+(outer?"二点は辺の内部で、$F$ だけが延長上です。":"三点とも辺の内部です。"));
+ item.steps=[
+  {title:"分点の位置を確かめる",text:outer?"$D,E$ は辺の内点ですが、$F$ は $B$ 側の延長上です。":"三点とも辺の内部にあります。",
+   drawing:{kind:"cevian",task:{bd:1,dc:2,ce:2,ea:5,external:outer,given:{af:5,fb:1}}}},
+  {title:"比の積と配置を合わせて判断する",text:m`$\frac12\cdot\frac25\cdot5=1$。`+(outer?
+    "いえません。$F$ だけが外点なので、メネラウスの定理の逆から分かるのは $D,E,F$ が一直線上にあることです。":
+    "いえます。三点が内点なので、チェバの定理の逆より $AD,BE,CF$ は一点で交わります。")},
+ ];
+ item.answerInSteps=true;
+ return item;
 }
 const check=chapterCheck("平面図形の性質","ma-plane-geometry-check",mathAGeometryTopics,sections,mathAOpening.plane,{
  "ma-two-circles-circle-position":[1,2,3,4,5,6,7,8],

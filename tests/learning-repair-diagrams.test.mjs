@@ -204,3 +204,45 @@ test('log laws and change of base do not mount a second, persistent solution',as
     }
   }
 });
+test('Ceva and Menelaus diagrams follow the actual edge ratios, including the false converses',async()=>{
+  const {lessons,questionBank}=await loadContent('lessons');
+  const {ratioTriangle}=await loadContent('../lib/triangle-ratios');
+  const sub=([x,y],[a,b])=>[x-a,y-b],dist=(a,b)=>Math.hypot(...sub(a,b));
+  const det=([x,y],[a,b])=>x*b-y*a;
+  const total={given:0,unknown:0};
+  for(const e of [...lessons.flatMap(l=>l.examples),...questionBank]){
+    const drawing=e.steps.find(s=>s.drawing?.kind==='cevian')?.drawing;
+    if(!drawing)continue;
+    const {id,prompt}=e;
+    const {bd,dc,ce,ea,external,given}=drawing.task;
+    const {A,B,C,D,E,F}=ratioTriangle(drawing.task);
+    for(const part of [`BD:DC=${bd}:${dc}`,`CE:EA=${ce}:${ea}`])assert.ok(prompt.includes(part),id);
+    assert.equal(prompt.includes('延長上'),external,id);
+    near(dist(B,D)/dist(D,C),bd/dc,id);
+    near(dist(C,E)/dist(E,A),ce/ea,id);
+    const r=dist(A,F)/dist(F,B);
+    near(dist(A,B),dist(A,F)+(external?-1:1)*dist(F,B),id);
+    const u=sub(D,A),v=sub(E,B),t=det(sub(B,A),v)/det(u,v);
+    const P=A.map((x,k)=>x+t*u[k]);
+    const concurrent=Math.abs(det(sub(P,C),sub(F,C)))<1e-8;
+    const collinear=Math.abs(det(sub(E,D),sub(F,D)))<1e-8;
+    const productOne=Math.abs(bd/dc*ce/ea*r-1)<1e-9;
+    assert.equal(concurrent,!external&&productOne,id);
+    assert.equal(collinear,external&&productOne,id);
+    const conclusion=e.steps.at(-1).text;
+    if(given){
+      total.given++;
+      const {af,fb}=given;
+      assert.ok(prompt.includes(`AF:FB=${af}:${fb}`),id);
+      near(r,af/fb,id);
+      const yes=prompt.includes("一直線上")?collinear:concurrent;
+      assert.ok(conclusion.includes(yes?'いえます。':'いえません。'),id);
+    }else{
+      total.unknown++;
+      const [a,b]=conclusion.match(/AF:FB=(\d+):(\d+)/).slice(1).map(Number);
+      near(a/b,r,id);
+      assert.equal(productOne,true,id);
+    }
+  }
+  assert.deepEqual(total,{given:30,unknown:39});
+});

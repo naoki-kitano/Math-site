@@ -1,5 +1,6 @@
 import {m,q,f,explained,gcd,skill} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
+import type {Step} from "./lessons";
 import {root} from "./math1-trig-authoring";
 const rootCalculation=(n:number)=>{const raw=m`\sqrt{${n}}`,value=root(n);return raw===value?value:m`${raw}=${value}`;};
 export const geoAudit:{q:Q;kind:string;args:number[]}[]=[];
@@ -7,14 +8,23 @@ export const geoAudit:{q:Q;kind:string;args:number[]}[]=[];
 const checked=(x:Q,kind:string,args:number[])=>{
  const [a,b,c,d,e]=args;
  const step=(title:string,text:string)=>({title,text});
- const steps:Record<string,()=>ReturnType<typeof step>[]>={
+ const steps:Record<string,()=>Step[]>={
   angle:()=>[step("三つの内角をそろえる",m`三角形の内角の和は $180^\circ$。$\angle C$ は、分かっている二つの角を除いた残りです。`),step("残る角を求める",x.working)],
   similar:()=>[step("頂点から辺へ",m`$A\leftrightarrow D$、$B\leftrightarrow E$、$C\leftrightarrow F$。二つの頂点をそろえると、$AB\leftrightarrow DE$、$BC\leftrightarrow EF$ です。`),step("対応する比をそろえる",m`同じ向きに測った倍率をそろえて、$\frac{DE}{AB}=\frac{EF}{BC}$。したがって $\frac{${c}}{${a}}=\frac{EF}{${b}}$。`),step("長さを求める",m`$EF=${b}\times\frac{${c}}{${a}}=${f(b*c,a)}$。`)],
   parallel:()=>[step("部分から全体を作る",m`$AD=${a}$ と $DB=${b}$ をつなぐと、$AB=${a+b}$ です。`),step("相似の対応をそろえる",m`$DE\parallel BC$ による同位角と共通角から $\triangle ADE\sim\triangle ABC$。$AD\leftrightarrow AB$、$AE\leftrightarrow AC$ です。`),step("部分と全体の比を使う",m`$\frac{AE}{${c}}=\frac{${a}}{${a+b}}$ より、$AE=${f(a*c,a+b)}$。`)],
   area:()=>[step(c?"底辺と高さを対応させる":"共通の高さを見つける",c?m`相似な三角形では、対応する底辺も高さも $${a}:${b}$ です。`:m`$BD,DC$ は同じ直線上。頂点 $A$ からの高さ $h$ を共通に使えます。`),step("面積の式で比べる",x.working)],
   exists:()=>[step("最長辺に届くか","短い二辺の和が最長辺を超えるときだけ、三角形ができます。"),step("二辺の和と比べる",m`$${a}+${b}${a+b===c?"=":a+b>c?">":"<"}${c}$。`+(a+b===c?"等しいと一直線になるので、作れません。":a+b>c?"最長辺より大きいので、作れます。":"二辺をつないでも最長辺の両端に届かず、作れません。"))],
   bisector:()=>[step("二等分線の比",d?m`外角の二等分線より $BE:CE=AB:AC=${a}:${b}$。`:m`内角の二等分線より $BD:DC=AB:AC=${a}:${b}$。`),step(d?"差を元の辺に合わせる":"和を元の辺に合わせる",d?m`$E,B,C$ の順なので $CE=BE+BC$。比の差 $${b}-${a}=${b-a}$ が $BC=${c}$ に対応します。`:m`$B,D,C$ の順なので $BD+DC=BC$。比の和 $${a}+${b}=${a+b}$ が $BC=${c}$ に対応します。`),step("二つの長さ",x.answer)],
-  cevian:()=>[step("点の配置から定理を選ぶ",e?m`$D,E$ は辺の内部、$F$ は $B$ 側の外点で、三点は一直線です。メネラウスの定理を使えます。`:m`$D,E,F$ は各辺の内部で、$AD,BE,CF$ は一点で交わります。チェバの定理を使えます。`),step("三辺を同じ向きに巡る",m`$B\to C$、$C\to A$、$A\to B$ の順に、$\frac{BD}{DC}\cdot\frac{CE}{EA}\cdot\frac{AF}{FB}=1$。`),step("残る比を求める",m`$\frac{${a}}{${b}}\cdot\frac{${c}}{${d}}\cdot\frac{AF}{FB}=1$ から、$\frac{AF}{FB}=\frac{${b}\times${d}}{${a}\times${c}}=${f(b*d,a*c)}$。`),step("比で答える",x.answer+(e?m`$AF=AB+BF>BF$ とも一致します。`:""))],
+  cevian:()=>[
+    {title:"点の配置から定理を選ぶ",
+     text:e?m`$F$ は $B$ 側の外点で、$D,E,F$ は一直線上です。メネラウスの定理を使います。`:
+       m`三辺の内点へ引いた $AD,BE,CF$ が一点で交わるので、チェバの定理を使います。`,
+     drawing:{kind:"cevian",task:{bd:a,dc:b,ce:c,ea:d,external:!!e}}},
+    {title:"三辺を同じ向きに巡る",
+     text:m`$B\to C\to A\to B$ の順に比を書くと、積は $1$ です。`,
+     tex:m`\begin{aligned}\textcolor{#006c74}{\frac{BD}{DC}}\cdot\textcolor{#94500a}{\frac{CE}{EA}}\cdot\textcolor{#68468e}{\frac{AF}{FB}}&=1\\[4pt]\textcolor{#006c74}{\frac{${a}}{${b}}}\cdot\textcolor{#94500a}{\frac{${c}}{${d}}}\cdot\textcolor{#68468e}{\frac{AF}{FB}}&=1\end{aligned}`},
+    step("求める比を残す",m`両辺を初めの二つの比の積で割ると、$\frac{AF}{FB}=\frac{${b}\times${d}}{${a}\times${c}}=${f(b*d,a*c)}$。よって `+x.answer+(e?m`$AF=AB+BF>BF$ とも一致します。`:"")),
+  ],
   tangent:()=>[step("半径で直角を作る",m`接点 $T$ と中心 $O$ を結ぶと $OT\perp PT$。直角三角形 $OTP$ の斜辺は $OP=${a}$ です。`),step("三平方の定理に対応させる",m`$PT^2+OT^2=OP^2$ なので、$PT^2=${a}^2-${b}^2=${a*a-b*b}$。`),step("正の長さを取る",x.answer)],
   power:()=>[step(d?"起点からの全長を作る":"交点から測る",d?m`起点 $P$ から遠い交点 $B$ までは、$PB=PA+AB=${a}+${b}=${a+b}$。`:m`二つの弦の交点 $P$ から、それぞれ両端までの長さを測ります。`),step("二つの積を対応させる",e?m`接線の長さの二乗は、割線の二つの長さの積に等しく、$PT^2=PA\cdot PB=${a}\times${a+b}$。`:m`方べきの定理より $PA\cdot PB=PC\cdot PD$。与えられた長さを入れると、$${a}\times${d?a+b:b}=${c}\times PD$。`),step("残る長さ",e?m`$PT=${rootCalculation(a*(a+b))}$。長さなので正の平方根を取ります。`:m`$PD=\frac{${a*(d?a+b:b)}}{${c}}=${f(a*(d?a+b:b),c)}$。`)],
   common:()=>[step("接点へ半径を引く","二本の半径はともに接線に垂直です。中心間の線分を斜辺とする直角三角形を作ります。"),step(d?"半径の和を対応させる":"半径の差を対応させる",d?m`中心が接線の反対側にあるので、一辺は半径の和 $${a}+${b}=${a+b}$。もう一辺は接点間の長さです。`:m`中心が接線の同じ側にあるので、一辺は半径の差 $|${a}-${b}|=${Math.abs(a-b)}$。もう一辺は接点間の長さです。`),step("三平方の定理で求める",m`斜辺は中心間距離 $${c}$ です。接点間の長さは $\sqrt{${c}^2-${d?a+b:Math.abs(a-b)}^2}=${root(c*c-(d?a+b:Math.abs(a-b))**2)}$。`)]
@@ -75,7 +85,7 @@ export function center(n:number,kind:"in"|"out"|"right"):Q{
 export function cevian(a:number,b:number,c:number,d:number,menelaus=false):Q{
  const num=b*d,den=a*c,g=gcd(num,den);
  if(menelaus&&num<=den)throw Error("Impossible outer point");
- return checked(q(m`三角形 $ABC$ で、$D$ は辺 $BC$ の内部、$E$ は辺 $CA$ の内部です。${menelaus?"$F$ は辺 $AB$ の $B$ 側の延長上で、$D,E,F$ は一直線上にあります。":"$F$ は辺 $AB$ の内部で、$AD,BE,CF$ が一点で交わります。"}$BD:DC=${a}:${b},CE:EA=${c}:${d}$ のとき $AF:FB$ を求めなさい。`,
+ return checked(q(m`三角形 $ABC$ で、$D,E$ はそれぞれ辺 $BC,CA$ の内点です。${menelaus?"$F$ は辺 $AB$ の $B$ 側の延長上で、$D,E,F$ は一直線上にあります。":"$F$ は辺 $AB$ の内部で、$AD,BE,CF$ が一点で交わります。"}$BD:DC=${a}:${b}$、$CE:EA=${c}:${d}$ のとき $AF:FB$ を求めなさい。`,
  m`$AF:FB=${num/g}:${den/g}$。`,m`$B\to C\to A\to B$ と一周し、それぞれの辺で手前と先の長さを比にします。`,
  m`${menelaus?"メネラウス":"チェバ"}の定理より $\frac{BD}{DC}\frac{CE}{EA}\frac{AF}{FB}=1$。したがって $\frac{AF}{FB}=\frac{${b}\times${d}}{${a}\times${c}}=${f(num,den)}$。`+(menelaus?"外点なので、全体の線分が部分の線分より長いこととも一致します。":""),num/den),"cevian",[a,b,c,d,+menelaus]);
 }
@@ -91,10 +101,18 @@ export function outerRatio(a:number,b:number,beyondB:boolean):Q {
 }
 export function converse(a:number,b:number,menelaus=false,valid=true):Q{
  const r=valid?a*b:a*b+1;
- return q(m`三角形 $ABC$ で $D,E$ は辺 $BC,CA$ の内部、$F$ は${menelaus?"$AB$ の $B$ 側の延長上":"辺 $AB$ の内部"}にあります。$BD:DC=1:${a},CE:EA=1:${b},AF:FB=${r}:1$ です。${menelaus?"三点 $D,E,F$ が一直線上にある":"三線 $AD,BE,CF$ が一点で交わる"}といえますか。理由を答えなさい。`,
- valid?`いえます。比の積が一で、配置の条件も満たすため、${menelaus?"メネラウス":"チェバ"}の定理の逆を使えます。`:`いえません。もし${menelaus?"一直線上にある":"一点で交わる"}なら比の積は一になりますが、この比では一ではありません。`,
+ const item=q(m`三角形 $ABC$ で $D,E$ は辺 $BC,CA$ の内部、$F$ は${menelaus?"$AB$ の $B$ 側の延長上":"辺 $AB$ の内部"}にあります。$BD:DC=1:${a}$、$CE:EA=1:${b}$、$AF:FB=${r}:1$ です。${menelaus?"三点 $D,E,F$ が一直線上にある":"三直線 $AD,BE,CF$ が一点で交わる"}といえますか。理由を答えなさい。`,
+ valid?`いえます。比の積が $1$ で、点の配置も条件を満たすので、${menelaus?"メネラウス":"チェバ"}の定理の逆を使えます。`:`いえません。もし${menelaus?"一直線上にある":"一点で交わる"}なら、比の積は $1$ になるはずです。`,
  menelaus?"比の積を求め、三点が一直線になる条件と比べます。":"比の積を求め、三本が一点で交わる条件と比べます。",
- m`比の積は $\frac1{${a}}\times\frac1{${b}}\times${r}=${f(r,a*b)}$。`+(valid?`${menelaus?"メネラウス":"チェバ"}の逆の条件がそろうので結論できます。`:"一ではないので、定理の必要条件に反します。"));
+ m`比の積は $\frac1{${a}}\times\frac1{${b}}\times${r}=${f(r,a*b)}$。`+(valid?`${menelaus?"メネラウス":"チェバ"}の逆の条件がそろうので結論できます。`:"積が $1$ でないので、定理の必要条件を満たしません。"));
+ item.steps=[
+   {title:"比の向きをそろえる",text:m`$B\to C\to A\to B$ と巡ります。`+
+       (menelaus?m`$F$ は $B$ 側の外点です。`:m`$D,E,F$ は三辺の内点です。`),
+    drawing:{kind:"cevian",task:{bd:1,dc:a,ce:1,ea:b,external:menelaus,given:{af:r,fb:1}}}},
+   {title:"比の積で判断する",text:m`$\frac{1}{${a}}\times\frac{1}{${b}}\times${r}=${f(r,a*b)}$。`+item.answer},
+ ];
+ item.answerInSteps=true;
+ return item;
 }
 export function circleAngle(a:number,opposite=false):Q{return q(opposite?m`同じ円周上の点 $C,D$ が、弦 $AB$ を含む直線の反対側にあります。四点は異なります。$\angle ACB=${a}^\circ$ のとき $\angle ADB$ を求めなさい。`:m`円で、頂点 $C$ を含まない弧 $AB$ に対する中心角は $${a}^\circ$ です。円周角 $\angle ACB$ を求めなさい。`,
  m`$${opposite?180-a:a/2}^\circ$。`,opposite?"反対側の頂点は、互いに違う弧を見込んでいます。":"同じ弧に対する中心角と円周角を対応させます。",

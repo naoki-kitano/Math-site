@@ -106,7 +106,7 @@ test('geometry answers retain feasible triangles, inner/outer ratios and positiv
 });
 test('figures have valid points, the marked circles and tangencies agree with coordinates',async()=>{
  const {geometryFigure}=await get('matha-geometry-figures');
- const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
  for(const b of g.mathAGeometryTopics)for(let j=0;j<b.lesson.examples.length;j++){
   const fig=geometryFigure(b.lesson.slug,j);if(!fig)continue;
   for(const point of Object.values(fig.points))assert.ok(point.every(Number.isFinite));
@@ -121,12 +121,6 @@ test('figures have valid points, the marked circles and tangencies agree with co
   assert.ok(Math.abs(dot(sub(T,O),sub(U,T)))<1e-8);
   assert.ok(Math.abs(dot(sub(U,P),sub(U,T)))<1e-8);
  }
- for(const slug of ['ma-ceva','ma-geometry-converses']){
-  const {A,B,C,D,E,F}=geometryFigure(slug,0).points,u=sub(D,A),v=sub(E,B),ba=sub(B,A),t=cross(ba,v)/cross(u,v),P=[A[0]+t*u[0],A[1]+t*u[1]];
-  assert.ok(Math.abs(cross(sub(P,C),sub(F,C)))<1e-8);
- }
- const {D,E,F}=geometryFigure('ma-menelaus',0).points;
- assert.ok(Math.abs(cross(sub(E,D),sub(F,D)))<1e-8);
 });
 test('integer arithmetic agrees with independent enumeration and modular checks',async()=>{
  const {integerAudit}=await get('matha-integer-questions');
