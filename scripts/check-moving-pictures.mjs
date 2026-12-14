@@ -22,6 +22,7 @@ const basics=env.MATHCANVAS_PICTURE_SOURCE==="basics";
 const examples=env.MATHCANVAS_PICTURE_SOURCE==="examples"||basics;
 const {readingPassages}=await loadContent("reading-passages");
 const {distinctSteps}=await loadContent("../lib/step-heading");
+const {shortScreen}=await loadContent("../lib/example-diagram-order");
 function eachDrawing(id,{steps:source,...meta}){
   const steps=distinctSteps(source);
   const count=steps.filter(s=>s.drawing).length;
@@ -97,7 +98,20 @@ async function open(id) {
     if(!examples)await next.click();
     for(let i=0;i<drawingIndex;i++)await next.click();
     assert.equal(await page.locator(task+" .example-walkthrough").getAttribute("data-step"),String(drawingIndex),id);
-  }else for(let i=0;i<limit&&!(await figure.count());i++)await next.click();
+  }else{
+    // On a short screen a drawing may be a separate page immediately
+    // after its calculation. Never scan ahead for a different drawing.
+    const short=await page.evaluate(query=>matchMedia(query).matches,shortScreen);
+    const separate=short&&drawingIndex>=0;
+    const presses=limit+(separate?1:0)-(examples&&drawingIndex>=0?1:0);
+    for(let i=0;i<presses&&!(await figure.count());i++)await next.click();
+    if(drawingIndex>=0){
+      const panel=page.locator(task+" .example-walkthrough:visible");
+      const standalone=await panel.getAttribute("data-visual-step")==="true";
+      assert.ok(!standalone||separate,id+" unexpected standalone drawing");
+      assert.equal(await panel.getAttribute("data-step"),String(drawingIndex+Number(standalone)),id+" visual step");
+    }
+  }
   assert.equal(await figure.count(),1,id+" missing diagram at step "+limit);
   await svg.waitFor();
   const work=steps.find(s=>s.drawing?.workingTex!==undefined);

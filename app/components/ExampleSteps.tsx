@@ -2,13 +2,11 @@
 import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Step } from "../content/lessons";
 import { Steps } from "./StepList";
-import {exampleFrame} from "../lib/example-diagram-order";
+import {exampleFrame,shortScreen} from "../lib/example-diagram-order";
 import {distinctSteps} from "../lib/step-heading";
 import LearningStepControls from "./LearningStepControls";
 import {DiagramLayoutContext,StillIllustrations} from "./DiagramLayout";
 import {useStepAlignment} from "../lib/use-step-alignment";
-
-const shortScreen="(max-width: 759px) and (max-height: 740px)";
 
 function subscribeToSize(callback:()=>void) {
  const query=window.matchMedia(shortScreen);

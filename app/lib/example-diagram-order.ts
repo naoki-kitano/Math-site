@@ -124,6 +124,8 @@ export function calculusVisualAfter(slug:string,index:number) {
  if(slug==="derivative-at-point"&&index===0)return 2;
 }
 
+export const shortScreen="(max-width: 759px) and (max-height: 740px)";
+
 /** Store a one-based position in the complete sequence, including figures.
  * Two adjacent positions can be displayed together. Rotating the screen
  * must not change which step the student is reading. */
