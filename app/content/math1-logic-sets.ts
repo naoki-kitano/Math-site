@@ -35,7 +35,7 @@ addPair(sets,"empty-zero","空集合と 0 を含む集合",m`空集合 $\varnoth
  check:m`$\varnothing$ と $\{7,7\}$ の要素はそれぞれ何個ですか。`,
  answer:m`順に $0$ 個、$1$ 個です。$7$ を重ねて書いても、$\{7,7\}=\{7\}$ です。`,
 });
-const prepMembership:Skill={id:"member-ready",title:"要素を照合する",why:"波括弧の中に並べた数が、その集合の要素です。",sample:member([1,2,3],2),items:[member([0,2,4],2),member([-1,0,1],2),member([1,3,5],3)]};
+const prepMembership:Skill={id:"member-ready",title:"要素を照合する",why:"波括弧の中に並べた数が、その集合の要素です。",sample:member([1,2,3],2),items:[member([0,2,4],2),member([-1,0,1],2),member([2,5,8],5)]};
 
 type Op="intersection"|"union"|"complement";
 export const setCases=[

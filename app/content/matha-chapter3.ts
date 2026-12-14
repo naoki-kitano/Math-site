@@ -65,7 +65,7 @@ export const mathAGeometryTopics=[
  m`二本の中線 $AD,BE$ の交点を $G$ とします。$D,E$ は中点なので $DE\parallel AB$、$DE=\frac12 AB$。よって $\triangle GDE\sim\triangle GAB$ から $AG:GD=BG:GE=2:1$。`,
  m`三本目と $AD$ の交点についても同じく $2:1$ と分かります。一本の線分を同じ比に内分する点は一つなので、その点も $G$ です。単に内側にある点を重心としてはいけません。`
  ],"頂点側が二、中点側が一です。全体は三に対応します。",[
- S("whole-median","中線全体を三つに分ける","頂点と中点のどちらから測った長さかを確かめます。",range(9,3).map(n=>g.centroid(n))),
+ S("whole-median","中線全体を三つに分ける","頂点と中点のどちらから測った長さかを確かめます。",[3,4,5,33,7,8,36,10,11].map(n=>g.centroid(n))),
  S("part-median","中点側から全体を求める","中点側が一に対応することを使います。",range(9,1).map(n=>g.centroid(n,true)))
  ],sections[1]),
  T("incenter-circumcenter","三角形の内心と外心","辺までの距離と、頂点までの距離を区別します。",[

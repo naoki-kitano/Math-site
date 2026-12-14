@@ -78,7 +78,7 @@ const medians=questionSet(
  [replaceMaximum(4,10),center(8,true)],
 );
 const colorQuestions=questionSet(
- chance(5),chance(1),[chance(2),chance(4),colorProbability(3,2),chance(6)],
+ chance(5),chance(1),[chance(2),chance(4),colorProbability(2,5),chance(6)],
  [colorProbability(4,4),chance(8)],
 );
 export const dataBanks=[

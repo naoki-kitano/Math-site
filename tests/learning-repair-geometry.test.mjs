@@ -1532,7 +1532,7 @@ test("a distance review solves a different triangle before returning to the two 
  const {requestedCalculations,calculationKeys}=await import("../scripts/review-overlap.mjs");
  for(const [id,key] of [
   ["point-distance-guided-point-distance-2-v1","legs:6,8"],
-  ["point-distance-practice-point-distance-1-v1","legs:3,4"],
+  ["point-distance-practice-point-distance-1-v1","legs:5,12"],
   ["mc-space-check-guided-2-v1","legs:5,6"],
  ]){
   const q=exerciseById[id],check=diagnosticChecksFor(q).find(c=>c.id==="distance");
