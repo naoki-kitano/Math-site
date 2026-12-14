@@ -12,7 +12,12 @@ const checked=(x:Q,kind:string,args:number[])=>{
   angle:()=>[step("三つの内角をそろえる",m`三角形の内角の和は $180^\circ$。$\angle C$ は、分かっている二つの角を除いた残りです。`),step("残る角を求める",x.working)],
   similar:()=>[step("頂点から辺へ",m`$A\leftrightarrow D$、$B\leftrightarrow E$、$C\leftrightarrow F$。二つの頂点をそろえると、$AB\leftrightarrow DE$、$BC\leftrightarrow EF$ です。`),step("対応する比をそろえる",m`同じ向きに測った倍率をそろえて、$\frac{DE}{AB}=\frac{EF}{BC}$。したがって $\frac{${c}}{${a}}=\frac{EF}{${b}}$。`),step("長さを求める",m`$EF=${b}\times\frac{${c}}{${a}}=${f(b*c,a)}$。`)],
   parallel:()=>[step("部分から全体を作る",m`$AD=${a}$ と $DB=${b}$ をつなぐと、$AB=${a+b}$ です。`),step("相似の対応をそろえる",m`$DE\parallel BC$ による同位角と共通角から $\triangle ADE\sim\triangle ABC$。$AD\leftrightarrow AB$、$AE\leftrightarrow AC$ です。`),step("部分と全体の比を使う",m`$\frac{AE}{${c}}=\frac{${a}}{${a+b}}$ より、$AE=${f(a*c,a+b)}$。`)],
-  area:()=>[step(c?"底辺と高さを対応させる":"共通の高さを見つける",c?m`相似な三角形では、対応する底辺も高さも $${a}:${b}$ です。`:m`$BD,DC$ は同じ直線上。頂点 $A$ からの高さ $h$ を共通に使えます。`),step("面積の式で比べる",x.working)],
+  area:()=>[
+   {title:c?"底辺と高さを対応させる":"共通の高さを見つける",
+    text:c?similarHeight(a,b):m`$A$ から直線 $BC$ に垂線 $AH$ を下ろします。足 $H$ が $BD$ の延長上でも、高さ $h$ は共通です。`,
+    drawing:{kind:"triangle-measure",task:{mode:c?"similar":"height",a,b}}},
+   step(c?"二つの比を掛ける":"同じ高さを消す",x.working)
+  ],
   exists:()=>[step("最長辺に届くか","短い二辺の和が最長辺を超えるときだけ、三角形ができます。"),step("二辺の和と比べる",m`$${a}+${b}${a+b===c?"=":a+b>c?">":"<"}${c}$。`+(a+b===c?"等しいと一直線になるので、作れません。":a+b>c?"最長辺より大きいので、作れます。":"二辺をつないでも最長辺の両端に届かず、作れません。"))],
   bisector:()=>[step("二等分線の比",d?m`外角の二等分線より $BE:CE=AB:AC=${a}:${b}$。`:m`内角の二等分線より $BD:DC=AB:AC=${a}:${b}$。`),step(d?"差を元の辺に合わせる":"和を元の辺に合わせる",d?m`$E,B,C$ の順なので $CE=BE+BC$。比の差 $${b}-${a}=${b-a}$ が $BC=${c}$ に対応します。`:m`$B,D,C$ の順なので $BD+DC=BC$。比の和 $${a}+${b}=${a+b}$ が $BC=${c}$ に対応します。`),step("二つの長さ",x.answer)],
   cevian:()=>[
@@ -45,10 +50,14 @@ export function partRatio(a:number,b:number,parallelGiven=true):Q{return q(m`三
  parallelGiven?m`$AE:EC=${a}:${b}$、$AE:AC=${a}:${a+b}$。平行線から相似が成り立つからです。`:"決められません。平行など、二つの三角形を相似とする条件が不足しています。",
  "部分どうしの比か、部分と全体の比かを区別します。平行条件も確認します。",
  parallelGiven?m`相似から $\frac{AE}{AC}=\frac{AD}{AB}=\frac{${a}}{${a+b}}$。残り $EC$ の比は $${b}$ なので、部分どうしは $${a}:${b}$。`:"$AD:DB$ で点 $D$ が決まっても、点 $E$ は辺 $AC$ 上で動かせます。したがって $AE:EC$ と $AE:AC$ は一つに決まりません。");}
+export function similarHeight(a:number,b:number){
+ const scale=(n:number)=>n===1?"":String(n);
+ return m`底辺を $${scale(a)}x,${scale(b)}x$ とおきます。相似なので、高さも同じ比で $${scale(a)}h,${scale(b)}h$ と書けます。`;
+}
 export function areaRatio(a:number,b:number,similarity=false):Q{return checked(q(similarity?m`二つの相似な三角形の対応する辺の比は $${a}:${b}$ です。面積比と理由を答えなさい。`:m`三角形 $ABC$ の辺 $BC$ 上に $D$ を取り、$BD:DC=${a}:${b}$ とします。$\triangle ABD$ と $\triangle ADC$ の面積比と理由を答えなさい。`,
  similarity?m`$${a*a}:${b*b}$。底辺も高さも同じ相似比で変わるからです。`:m`$${a}:${b}$。同じ直線 $BC$ への高さが共通だからです。`,
  similarity?"面積では、底辺と高さの両方が何倍になるか考えます。":"二つの三角形の高さを、同じ頂点から同じ直線へ下ろします。",
- similarity?m`底辺比も高さ比も $${a}:${b}$。面積の $\frac12$ は共通なので、比は $${a}\times${a}:${b}\times${b}=${a*a}:${b*b}$。`:m`共通の高さを $h$ とすると面積比は $\frac12 BDh:\frac12 DCh=BD:DC=${a}:${b}$。高さの足が辺の延長上でも同じです。`,similarity?a*a/(b*b):a/b),"area",[a,b,+similarity]);}
+ similarity?m`底辺も高さも $${a}:${b}$。面積比は $(${a}\times${a}):(${b}\times${b})=${a*a}:${b*b}$。`:m`面積の比で共通の $\frac{h}{2}$ を消すと、$\frac{h}{2}BD:\frac{h}{2}DC=BD:DC=${a}:${b}$ です。`,similarity?a*a/(b*b):a/b),"area",[a,b,+similarity]);}
 export function triangleExists(a:number,b:number,c:number):Q{
  const exists=a+b>c;
  return checked(q(m`長さ $${a},${b},${c}$ の三辺で三角形を作れますか。理由も答えなさい。`,exists?m`作れます。短い二辺の和 $${a+b}$ が最長辺 $${c}$ より大きいからです。`:m`作れません。短い二辺の和 $${a+b}$ が最長辺 $${c}$ 以下だからです。`,
@@ -70,17 +79,42 @@ export function bisector(a:number,b:number,c:number,external=false):Q{
  external?m`外角の二等分線より $BE:CE=${a}:${b}$。$CE-BE=${c}$ なので、比の差 $${b-a}$ が $${c}$ に対応します。よって $BE=${f(a*c,d)},CE=${f(b*c,d)}$。`:
  m`内角の二等分線より $BD:DC=AB:AC=${a}:${b}$。和 $BC=${c}$ を比の和 $${a+b}$ で分けて、$BD=${f(a*c,d)},DC=${f(b*c,d)}$。`,x/y),"bisector",[a,b,c,+external]);
 }
-export function centroid(n:number,part=false):Q{return q(m`三角形 $ABC$ の重心を $G$、辺 $BC$ の中点を $D$ とします。$${part?"GD":"AD"}=${n}$ のとき、$AG$ と $${part?"AD":"GD"}$ を求めなさい。`,
- part?m`$AG=${2*n},AD=${3*n}$。`:m`$AG=${f(2*n,3)},GD=${f(n,3)}$。`,
- "中線を頂点側から二対一に分けます。",
- part?m`$AG:GD=2:1$ なので $AG=2\times${n}=${2*n}$。全体は $AD=${2*n}+${n}=${3*n}$。`:m`$AG:GD=2:1$ なので $AG=\frac23\times${n}=${f(2*n,3)},GD=\frac13\times${n}=${f(n,3)}$。`);}
+export function centroid(n:number,part=false):Q{
+ const given=part?"GD":"AD";
+ const first=part?m`重心 $G$ は中線を $AG:GD=2:1$ に分けます。$GD=${n}$ が一つ分です。`:
+  m`$AG:GD=2:1$ なので、$AD=${n}$ は三つ分。中点側の $GD$ はその $\frac13$ です。`;
+ const second=part?m`頂点側は $AG=2\times${n}=${2*n}$、全体は $AD=3\times${n}=${3*n}$ です。`:
+  m`$GD=${n}\div 3=${f(n,3)}$。頂点側はその $2$ 倍で、$AG=${f(2*n,3)}$ です。`;
+ return {
+  ...q(m`三角形 $ABC$ の重心を $G$、辺 $BC$ の中点を $D$ とします。$${given}=${n}$ のとき、$AG$ と $${part?"AD":"GD"}$ を求めなさい。`,
+   part?m`$AG=${2*n},AD=${3*n}$。`:m`$AG=${f(2*n,3)},GD=${f(n,3)}$。`,
+   m`$AG:GD=2:1$。分かっているのは中線全体ですか、中点側ですか。`,first+second),
+  steps:[
+   {title:part?"中点側の長さを繰り返す":"中線全体を三等分する",text:first,drawing:{kind:"triangle-measure",task:{mode:"median",n,part}}},
+   {title:part?"二つ分と三つ分":"一つ分と二つ分",text:second}
+  ],answerInSteps:true,answerInWorking:true,
+ };
+}
 export function center(n:number,kind:"in"|"out"|"right"):Q{
- return q(kind==="in"?m`三角形の内心 $I$ から一辺に下ろした垂線の長さが $${n}$ です。他の二辺までの距離を求め、距離を測る方向も答えなさい。`:kind==="out"?m`三角形 $ABC$ の外心 $O$ について $OA=${n}$ です。$OB,OC$ と理由を答えなさい。`:m`直角三角形の斜辺の長さは $${n}$ です。外接円の中心の位置と半径を答えなさい。`,
- kind==="in"?m`どちらも $${n}$。辺に垂直に測ります。`:kind==="out"?m`$OB=OC=${n}$。外心は三頂点から等距離だからです。`:m`斜辺の中点が中心で、半径は $${f(n,2)}$。`,
- kind==="in"?"辺への距離は、点からその直線に下ろす垂線の長さです。":kind==="out"?"外接円の半径を三頂点へ引きます。":"円周角の定理の逆を使い、斜辺を直径とする円を考えます。",
- kind==="in"?"角の二等分線上の点から二辺に下ろす垂線では、斜辺が共通で一つの鋭角が等しい直角三角形が合同になります。よって二辺への垂線の長さは等しい。内心は二つの二等分線の交点なので、三辺への距離が等しくなります。":
- kind==="out"?m`外心は各辺の垂直二等分線上にあり、両端から等距離です。したがって $OA=OB=OC=${n}$。`:
- m`円周角の定理の逆より、直角の頂点は斜辺を直径とする円上にあります。したがって中心は斜辺の中点で、半径は $\frac{${n}}2=${f(n,2)}$。`);
+ const inner=kind==="in",outer=kind==="out";
+ const radius=n%2?f(n,2):m`\frac{${n}}{2}=${n/2}`;
+ const first=inner?m`内心 $I$ から辺に下ろした垂線は、内接円の半径です。長さ $${n}$ の半径を回します。`:
+  outer?m`外心 $O$ を中心に、半径 $OA=${n}$ の円を描くと、$B,C$ もその円周上にあります。`:
+  m`三角形 $ABC$ を長方形 $ABCD$ にします。等しい対角線 $AC,BD$ は互いの中点 $O$ で交わります。`;
+ const second=inner?m`接点への半径は辺に垂直です。他の二辺までも、垂直に測った距離はどちらも $${n}$ です。`:
+  outer?m`三本とも同じ円の半径なので、$OB=OC=OA=${n}$ です。`:
+  m`$OA,OB,OC$ はどれも対角線の半分です。外心は斜辺 $AC$ の中点 $O$、半径は $${radius}$ です。`;
+ return {
+  ...q(inner?m`三角形の内心 $I$ から一辺に下ろした垂線の長さが $${n}$ です。他の二辺までの距離を求め、距離を測る方向も答えなさい。`:
+    outer?m`三角形 $ABC$ の外心 $O$ について $OA=${n}$ です。$OB,OC$ と理由を答えなさい。`:
+    m`直角三角形 $ABC$ の斜辺 $AC$ の長さは $${n}$ です。外接円の中心の位置と半径を答えなさい。`,
+   inner?m`どちらも $${n}$。辺に垂直に測ります。`:outer?m`$OB=OC=${n}$。外心は三頂点から等距離だからです。`:m`斜辺の中点が中心で、半径は $${f(n,2)}$。`,
+   inner?"内心から辺に下ろした垂線は、内接円のどの長さですか。":outer?"外心から三頂点へ線分を引きます。":"斜辺が対角線になるように長方形を補います。",first+second),
+  steps:[
+   {title:inner?"内心から辺へ":outer?"外心から頂点へ":"長方形を補う",text:first,drawing:{kind:"triangle-center",task:{n,mode:kind}}},
+   {title:inner?"接点での向き":outer?"三本の半径":"三頂点までの距離を比べる",text:second},
+  ],answerInSteps:true,answerInWorking:true,
+ };
 }
 export function cevian(a:number,b:number,c:number,d:number,menelaus=false):Q{
  const num=b*d,den=a*c,g=gcd(num,den);
@@ -92,12 +126,21 @@ export function cevian(a:number,b:number,c:number,d:number,menelaus=false):Q{
 export function outerRatio(a:number,b:number,beyondB:boolean):Q {
  const correct=beyondB?a>b:b>a;
  const order=beyondB?"A,B,F":"F,A,B";
- const longer=beyondB?"AF=AB+BF>BF":"BF=AB+AF>AF";
- return q(m`三角形 $ABC$ で、$F$ は辺 $AB$ の $${beyondB?"B":"A"}$ 側の延長上です。$AF:FB=${a}:${b}$ という答えは、この配置であり得ますか。理由も答えなさい。`,
+ const longer=beyondB?"AF=AB+FB>FB":"FB=AB+AF>AF";
+ const item=q(m`三角形 $ABC$ で、$F$ は辺 $AB$ の $${beyondB?"B":"A"}$ 側の延長上です。$AF:FB=${a}:${b}$ という答えは、この配置であり得ますか。理由も答えなさい。`,
   (correct?"あり得ます。":"あり得ません。")+m`$${beyondB?"AF>FB":"AF<FB"}$ なので、比の前の数は後ろの数より${beyondB?"大きく":"小さく"}なります。`,
   "三点を一直線上に描き、どちらがもう一方を含むか確かめます。",
-  m`$${order}$ の順に並ぶので $${longer}$ です。`+
-   (correct?m`$AB$ を $${Math.abs(a-b)}$、短い方の線分を $${Math.min(a,b)}$ にすれば、この比になります。`:m`ところが、与えられた比では $${a}${a>b?">":"<"}${b}$ と長短が逆です。`));
+  "");
+ item.steps=[
+   {title:"三点を順に並べる",text:m`$${order}$ の順なので、$${longer}$ です。`,drawing:{kind:"triangle-measure",task:{mode:"extension",beyondB,...(correct?{part:Math.min(a,b)/Math.max(a,b)}:{})}}},
+   {title:"比の大小と照らす",text:correct?
+     m`あり得ます。$AB$ を $${Math.abs(a-b)}$、短い方を $${Math.min(a,b)}$ とすれば、$AF:FB=${a}:${b}$ です。`:
+     m`あり得ません。$${a}${a>b?">":"<"}${b}$ では $AF$ と $FB$ の長短が逆になります。`},
+ ];
+ item.answerInSteps=true;
+ item.answerInWorking=true;
+ item.working=item.steps.map(s=>s.text).join("");
+ return item;
 }
 export function converse(a:number,b:number,menelaus=false,valid=true):Q{
  const r=valid?a*b:a*b+1;

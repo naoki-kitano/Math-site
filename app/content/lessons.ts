@@ -58,6 +58,8 @@ export type StepDrawing = {
   | {kind:"section"; task: import("../lib/segment-division").Section}
   | {kind:"primitive";task:1|-1}
   | {kind:"substitution";task:import("../lib/substitution-roots").SubstitutionRoots}
+  | {kind:"triangle-measure";task:import("../components/TriangleMeasures").Measures}
+  | {kind:"triangle-center";task:import("../components/TriangleCenters").CenterTask}
   | {kind:"cevian";task:import("../lib/triangle-ratios").CevianTask}
   | {kind:"log-interval";task:import("../lib/log-interval").LogInterval}
   | {kind:"power-order";task:import("../lib/power-order").PowerOrder}

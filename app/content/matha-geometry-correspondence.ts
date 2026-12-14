@@ -45,13 +45,13 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
  'ma-centroid':{title:'中線全体は比の三つ分',goal:'重心の比と測る線分を対応させます。',check:m`$G$ は重心、$D$ は辺 $BC$ の中点です。`,steps:[
   s('頂点から中点へ',m`頂点 $A$ から中点 $D$ へたどると、重心 $G$ で $AG:GD=2:1$ に分かれます。`,[], 'centroid',0),
   s('部分から全体へ',m`$AG$ は二つ分、$GD$ は一つ分。中線全体 $AD$ は三つ分です。`,[], 'centroid',1),
-  s('与えられた長さを置く',m`例えば $AD=9$ なら、三つ分が $9$。一つ分は $3$ です。`,[m`AG=\frac23\times9=6`,m`GD=\frac13\times9=3`]),
+  s('与えられた長さを置く',m`例えば $AD=30$ なら、三つ分が $30$。一つ分は $10$ です。`,[m`AG=\frac23\times30=20`,m`GD=\frac13\times30=10`]),
   s('中点側が分かる場合',m`$GD=t$ と分かっていれば、それが一つ分です。頂点側と全体を組み立てます。`,[m`AG=2t,\qquad AD=3t`])
  ]},
  'ma-incenter-circumcenter':{title:'何までの距離か',goal:'内心と外心の距離を見分けます。',check:'',steps:[
   s('内心から辺へ',m`内心 $I$ から三辺に垂線を下ろすと、三本とも内接円の半径になります。`,[], 'centers',0),
   s('外心から頂点へ',m`外心 $O$ から三頂点へ引いた線分は、同じ外接円の半径です。`,[m`OA=OB=OC`], 'centers',1),
-  s('直角三角形では',m`直角の頂点は斜辺を直径とする円周上にあります。外心は斜辺の中点、半径は斜辺の半分です。`,[], 'centers',2)
+  s('直角三角形では',m`斜辺 $AC$ を直径とする円は、直角の頂点 $B$ を通ります。外心 $O$ は $AC$ の中点、半径は $AC$ の半分です。`,[], 'centers',2)
  ]},
  'ma-ceva':{title:'三辺を同じ向きに巡る',goal:'辺の各部分を三つの比に対応させます。',check:'',steps:[
   s('一辺目の比',m`辺 $BC,CA,AB$ の内点を順に $D,E,F$ とし、$AD,BE,CF$ は一点で交わります。$BD:DC=2:3$ とします。`,[m`\frac{BD}{DC}=\frac23`], 'ceva',0),

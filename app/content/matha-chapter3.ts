@@ -71,11 +71,11 @@ export const mathAGeometryTopics=[
  T("incenter-circumcenter","三角形の内心と外心","辺までの距離と、頂点までの距離を区別します。",[
  "角の二等分線上の点は、その角の二辺から等距離です。直角三角形の合同で分かります。二本の内角二等分線の交点は三辺から等距離になり、三本目にも属します。これが内心で、内接円の中心です。",
  "辺の垂直二等分線上の点は、両端から等距離です。二辺の垂直二等分線の交点は三頂点から等距離なので、第三の垂直二等分線にも属します。これが外心で、外接円の中心です。",
- "内心は必ず三角形の内部です。外心は鋭角三角形では内部、直角では斜辺の中点、鈍角では外部にあります。見た目の中心という意味ではありません。"
+ "内心は常に三角形の内部です。外心は鋭角三角形では内部、鈍角三角形では外部にあります。直角三角形では、長方形を補うと、斜辺の中点が三頂点から等距離だと分かります。"
  ],"辺への垂直距離なのか、頂点への距離なのかを先に確かめます。",[
  S("incenter-distance","辺まで垂直に測る","内心から三辺に下ろす垂線の長さは等しいです。",range(9,1).map(n=>g.center(n,"in"))),
  S("circumcenter-distance","三頂点まで測る","外心と三頂点を結ぶ線分は同じ円の半径です。",range(9,2).map(n=>g.center(n,"out"))),
- S("right-circumcenter","直角三角形の斜辺を見る","円周角の定理の逆を使い、斜辺を直径とする円を考えます。",range(9,3).map(n=>g.center(n,"right")))
+ S("right-circumcenter","直角三角形の斜辺を見る","長方形の等しい対角線は、互いの中点で交わります。",range(9,3).map(n=>g.center(n,"right")))
  ],sections[1]),
  T("ceva","チェバの定理","三本の線が一点で交わるときの、辺の比を調べます。",[
  m`$D,E,F$ を辺 $BC,CA,AB$ の内部に取ります。$AD,BE,CF$ が一点で交わるなら、$\frac{BD}{DC}\frac{CE}{EA}\frac{AF}{FB}=1$ です。比は三辺を同じ向きに巡る順序で書きます。`,
@@ -176,10 +176,17 @@ addRepairExample(mathAGeometryTopics,"ma-two-circles","circle-position",g.circle
 const positionHelp=mathAGeometryTopics.find(b=>b.lesson.slug==="ma-two-circles")!.lesson.supplements.find(h=>h.id==="circle-position")!;
 positionHelp.text+="\n"+m`半径を $r,s$、中心間距離を $d$ とすると、$d>r+s$ で外側に離れ、$|r-s|<d<r+s$ で二交点、$d<|r-s|$ で一方が内部にあり交点なしです。同心でも半径が違えば交わりません。`;
 function combinedArea(scale:number):Q{
- return q(m`相似な二つの三角形の相似比は $2:3$、面積の和は $${13*scale}\,\mathrm{cm}^2$ です。小さい方の面積は何 $\mathrm{cm}^2$ ですか。`,
-  m`$${4*scale}\,\mathrm{cm}^2$ です。`,
-  "相似な三角形では、底辺の比と高さの比はどうなりますか。",
-  m`底辺も高さも $2:3$ なので、面積比は $2^2:3^2=4:9$。小さい方は全体の $\frac{4}{4+9}$ です。$${13*scale}\times\frac{4}{13}=${4*scale}$。`);
+ const first=g.similarHeight(2,3);
+ const area=m`底辺も高さも $2:3$ なので、面積比は $2^2:3^2=4:9$。`;
+ const smaller=m`小さい方は全体の $\frac{4}{4+9}$ です。$${13*scale}\times\frac{4}{13}=${4*scale}$ より、$${4*scale}\,\mathrm{cm}^2$ です。`;
+ return {
+  ...q(m`相似な二つの三角形の相似比は $2:3$、面積の和は $${13*scale}\,\mathrm{cm}^2$ です。小さい方の面積は何 $\mathrm{cm}^2$ ですか。`,
+   m`$${4*scale}\,\mathrm{cm}^2$ です。`,"相似な三角形では、底辺の比と高さの比はどうなりますか。",area+smaller),
+  steps:[
+   {title:"底辺と高さの比をそろえる",text:first,drawing:{kind:"triangle-measure",task:{mode:"similar",a:2,b:3}}},
+   {title:"面積の和を分ける",text:area+smaller},
+  ],answerInSteps:true,answerInWorking:true,
+ };
 }
 function compareTangents(r:number,s:number,d:number):Q{
  const diff=r-s;

@@ -25,7 +25,6 @@ const figures:Record<string,(number|null)[]>={
   "ma-listing":[null,2],
   "ma-probability-tree":[null,3],
   "ma-triangle-sides-angles":[null,2],
-  "ma-incenter-circumcenter":[null,null,2],
   "ma-power-of-point":[1,1,2],
   "ma-two-circles":[2],
   "ma-coordinates-space":[2,2],

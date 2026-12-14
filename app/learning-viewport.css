@@ -455,6 +455,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .moving-figure svg{display:block;margin:auto;width:100%;max-height:min(33svh,276px)}
 .moving-figure foreignObject{overflow:visible}
 .triangle-ratios .moving-label{font-size:20px}
+:is(.triangle-centers,.triangle-measures) .moving-label{height:100%;display:grid;place-items:center;font-size:19px}
+:is(.triangle-centers,.triangle-measures) .formula{color:inherit}
+.triangle-centers .katex-html{text-shadow:0 0 2px white,0 0 4px white}
 .triangle-ratios .side-ratio{display:grid;place-items:center;height:100%;font-size:18px;line-height:1.15}
 .triangle-ratios .side-ratio .formula{color:inherit}
 .moving-label{text-align:center;font-size:16px;line-height:28px;white-space:nowrap}

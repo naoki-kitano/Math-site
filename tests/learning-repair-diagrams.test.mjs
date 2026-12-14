@@ -246,3 +246,51 @@ test('Ceva and Menelaus diagrams follow the actual edge ratios, including the fa
   }
   assert.deepEqual(total,{given:30,unknown:39});
 });
+test('the highlighted whole, part, perpendicular or radius is the one in this prompt',async()=>{
+  const {lessons,questionBank}=await loadContent('lessons');
+  const counts={};
+  for(const e of [...lessons.flatMap(l=>l.examples),...questionBank]){
+    const task=e.steps.find(s=>['triangle-center','triangle-measure'].includes(s.drawing?.kind))?.drawing.task;
+    if(!task)continue;
+    const {id,prompt}=e;
+    const {n,a,b,mode}=task;
+    const result=e.steps.at(-1).text;
+    counts[mode]=(counts[mode]??0)+1;
+    if(mode==='median'){
+      assert.ok(prompt.includes(`${task.part?'GD':'AD'}=${n}`),id);
+      const fields=[...result.matchAll(/\$(AG|GD|AD)=([^$]+)\$/g)];
+      assert.equal(fields.length,2,id);
+      const answers=Object.fromEntries(fields.map(([,key,tex])=>[key,Number(clean(tex).split('=').at(-1))]));
+      near(answers.AG,task.part?2*n:2*n/3,id);
+      if(task.part)near(answers.AD,3*n,id);else near(answers.GD,n/3,id);
+    }else if(mode==='extension'){
+      const [,first,last]=prompt.match(/AF:FB=(\d+):(\d+)/).map(Number);
+      assert.equal(task.beyondB,prompt.includes('$B$ 側'),id);
+      const possible=task.beyondB?first>last:first<last;
+      assert.equal(result.startsWith("あり得ます。"),possible,id);
+      if(possible)near(task.part,Math.min(first,last)/Math.max(first,last),id);
+      else assert.equal(task.part,undefined,id);
+    }else if(mode==='height'||mode==='similar'){
+      const common=mode==='height';
+      assert.ok(prompt.includes(`${common?"BD:DC=":""}${a}:${b}`),id);
+      assert.ok(result.includes(common?`BD:DC=${a}:${b}`:`=${a*a}:${b*b}`),id);
+      if(common){
+        // H must be on DC, beyond D as seen from B.
+        assert.ok(a/(a+b)<190/298,id);
+        assert.ok(e.steps[0].text.includes("延長上"),id);
+      }else assert.ok(prompt.includes("相似"),id);
+    }else if(mode==='right'){
+      assert.ok(prompt.includes(`斜辺 $AC$ の長さは $${n}$`),id);
+      assert.match(e.steps[0].text,/長方形/);
+      const eq=clean(result.split('$').at(-2)).split('=');
+      near(Number(eq.at(-1)),n/2,id);
+      assert.equal(eq.length,n%2?1:2,id);
+    }else if(mode==='out'){
+      assert.ok(prompt.includes(`OA=${n}`)&&result.includes(`OB=OC=OA=${n}`),id);
+    }else{
+      assert.ok(prompt.includes(`垂線の長さが $${n}$`),id);
+      assert.ok(result.includes('垂直')&&result.includes(`どちらも $${n}$`),id);
+    }
+  }
+  assert.deepEqual(counts,{height:13,similar:13,median:26,extension:13,in:13,out:13,right:13});
+});

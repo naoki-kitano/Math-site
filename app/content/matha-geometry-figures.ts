@@ -16,15 +16,8 @@ export function commonTangentPair(inner:boolean) {
  return {O,P,T,U,H,r,s,d};
 }
 export function geometryFigure(slug:string,index:number):GeoFigure|null{
- if(slug==="ma-incenter-circumcenter"){
-  if(index===0)return {caption:"内心 $I$ から各辺への距離は、垂線の長さで測ります。",points:{A:[0,3],B:[0,0],C:[4,0],I:[1,1],J:[1,0],K:[0,1],L:[1.6,1.8]},labelOffsets:{I:[20,0],J:[0,22],K:[-22,0],L:[20,-10],B:[-12,16],C:[12,16]},edges,dashed:[["I","J"],["I","K"],["I","L"]],circles:[{center:[1,1],radius:1}]};
-  if(index===1){const pt=(a:number)=>circlePoint(a).map(v=>v/2) as Point;return {caption:"外心 $O$ から三つの頂点へ線分を引きます。$OA=2$ です。",points:{A:pt(80),B:pt(200),C:pt(330),O:[0,0]},edges,dashed:[["O","A"],["O","B"],["O","C"]],circles:[{center:[0,0],radius:2}]};}
-  return {caption:"斜辺が $3$ の直角三角形。外心は斜辺の中点で、半径は $\\frac32$ です。",points:{A:[0,1.8],B:[0,0],C:[2.4,0],O:[1.2,.9]},edges,circles:[{center:[1.2,.9],radius:1.5}],rightAngles:[["B","A","C"]]};
- }
- if(slug==="ma-parallel-ratios"||slug==="ma-area-ratios"){
+ if(slug==="ma-parallel-ratios"){
   if(index>0)return null;
-  const pts={A:[2,6] as Point,B:[0,0] as Point,C:[10,0] as Point};
-  if(slug==="ma-area-ratios")return {caption:"二つの三角形は、同じ頂点から同じ直線への高さを使います。",points:{...pts,D:[4,0],H:[2,0]},edges:[...edges,["A","D"]],dashed:[["A","H"]]};
   // AB is five units, AC ten units, as in the first example.
   const base=tri(5,10,8),D=mix(base.A,base.B,0.4),E=mix(base.A,base.C,0.4);
   return {caption:"$AD:DB=2:3$。平行な $DE$ と $BC$ から、二つの三角形を対応させます。",points:{...base,D,E},labelOffsets:{D:[-18,-9],E:[17,-13]},measures:[["A","D","2",-15,2],["D","B","3",-15,0],["A","C","AC=10",44,-5]],edges:[...edges,["D","E"]]};
@@ -34,13 +27,6 @@ export function geometryFigure(slug:string,index:number):GeoFigure|null{
   const pts=tri(6,9,10);
   if(index===0)return {caption:"内側は $BD+DC=BC$。二つの三角形の面積比を比べます。",points:{...pts,D:[4,0]},measures:[["A","B","6",-15,-2],["A","C","9",14,-9],["B","C","BC=10",32,32]],edges:[...edges,["A","D"]]};
   if(index===1)return {caption:"外側は $CE-BE=BC$。$E$ は $B$ 側の延長上にあります。",points:{...pts,E:[-20,0]},measures:[["A","B","6",-12,0],["A","C","9",13,-9],["B","C","10",0,16]],labelOffsets:{A:[0,-22],B:[0,22],C:[12,18],E:[-12,18]},edges:[...edges,["A","E"],["E","B"]]};
- }
- if(slug==="ma-centroid"&&index===0){
-  const A:Point=[0,3],B:Point=[-2,0],C:Point=[2,0],D:Point=[0,0],E=mix(A,C,.5),G:Point=[0,1];
-  return {caption:"$D,E$ は中点。頂点側の部分が長く、$AG:GD=2:1$ です。",points:{A,B,C,D,E,G},edges:[...edges,["A","D"],["B","E"]],dashed:[["D","E"]]};
- }
- if(slug==="ma-menelaus"&&index===1){
-  return {caption:"$A,B,F$ の順に並ぶので、$AF$ は $BF$ を含みます。",points:{A:[0,0],B:[6,0],F:[8,0],C:[2,4]},labelOffsets:{A:[-8,20],B:[-2,20],F:[4,20]},edges,dashed:[["B","F"]]};
  }
  if(slug==="ma-inscribed-angle"&&index===0){
   const A=circlePoint(20),B=circlePoint(70),C=circlePoint(220),O:Point=[0,0];
