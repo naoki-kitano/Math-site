@@ -137,3 +137,29 @@ test('the approach direction, cancelled factors and value at the point survive t
     for(const s of q.steps)for(const [,tex] of s.text.matchAll(/\$([^$]+)\$/g))strict(tex);
   }
 });
+test('a term is distinct from a partial sum, and a convergent sequence need not give a convergent series',()=>{
+  const q=(slug,n)=>byId.get('m3-'+slug+'-'+n+'-v1');
+  const work=(slug,n)=>q(slug,n).steps.map(s=>s.text).join(' ');
+  for(const n of [4,8,12]){
+    const text=work('sequence-basics',n);
+    assert.match(text,/(?:a_1=|初項は \$)S_1.*n\\ge2.*a_n=.*n=1.*=S_1/);
+  }
+  const doubling=q('geometric-sequence-limit',10);
+  assert.match(doubling.prompt,/初項.*0.*直前の項.*2.*倍/);
+  assert.doesNotMatch(doubling.prompt,/公比/);
+  assert.match(work('geometric-sequence-limit',12),/-1<r\\le1/);
+  assert.match(work('geometric-series',10),/r=1.*部分和.*-1<r<1/);
+  assert.match(work('infinite-series-meaning',6),/S_N=.*\\to2/);
+  assert.match(work('infinite-series-meaning',8),/a_N=S_N-S_\{N-1\}\\to S-S=0/);
+  const harmonic=lessons.find(l=>l.slug==='m3-infinite-series-meaning').examples[1];
+  assert.match(harmonic.steps.at(-1).text,/2\^\{j-1\}.*2\^j.*S_\{2\^m\}.*発散/);
+  const split=q('telescoping-series',3);
+  assert.match(split.steps[0].text,/2=\(k\+2\)-k/);
+  assert.doesNotMatch(split.steps[0].text,/frac/);
+  assert.match(split.steps.at(-1).text,/\\dfrac1k-\\dfrac1\{k\+2\}/);
+  assert.match(work('telescoping-series',10),/N\+1\$ 項.*残ります/);
+  assert.match(work('sequences-check',20),/両端.*近づく.*a_n\\to6/);
+  for(const item of [...banks[1].exercises,...banks[1].lessons.flatMap(l=>l.examples)]){
+    for(const s of item.steps)for(const [,tex] of s.text.matchAll(/\$([^$]+)\$/g))strict(tex);
+  }
+});
