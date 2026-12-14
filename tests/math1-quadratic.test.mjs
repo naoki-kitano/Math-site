@@ -161,3 +161,34 @@ test('domain, input uniqueness and repair operations are kept separate',()=>{
  const b=bySlug['m1-completing-square'];
  for(const family of ['integer-completion','fraction-completion','vertex-reading','completion-check','expand-square','fraction-sum'])assert.ok(b.exercises.filter(e=>e.family===family).length>=2,family);
 });
+test('completing the square keeps the reason but shows the resulting expression only once',()=>{
+ const families=new Set(['integer-completion','fraction-completion','positive-leading','negative-leading','factor-leading','expand-square','fraction-sum']);
+ for(const {lesson,exercises} of completingSquareTopics){
+  for(const example of lesson.examples){
+   assert.ok(example.steps.every(s=>s.title!=='答えと確認'));
+   const text=example.steps.map(s=>s.text).join('\n');
+   assert.ok(text.includes('2p='));
+   assert.ok(text.includes('増えた'));
+   assert.ok(text.includes(example.prompt.split('$')[1]+'='));
+  }
+  for(const q of exercises){
+   if(!families.has(q.family))continue;
+   assert.equal(q.answerInSteps,true,q.id);
+   const result=q.answer.split('$')[1];
+   const w=q.steps.map(s=>s.text).join('\n');
+   assert.ok(w.includes('='+result+'$'),q.id);
+   if(q.family==='fraction-sum'){
+    const [a,b]=q.prompt.match(/\$([^$]+)\$/)[1].split('+').map(s=>s.replace(/[()]/g,''));
+    const value=s=>Number(s.replace(/\\frac\{(\d+)\}\{(\d+)\}/,(_,n,d)=>String(Number(n)/Number(d))));
+    assert.equal(value(result),value(a)+value(b));
+    assert.ok(!w.includes(result+'='+result)&&!w.includes(b+'='+b));
+    assert.ok(w.includes('\\frac{'+(4*value(a))+(value(b)>0?'+':'')+(4*value(b))+'}{4}'));
+   }
+   if(!/completion|positive-leading|negative-leading/.test(q.family))continue;
+   const prompt=q.prompt.split('$')[1];
+   assert.ok(w.includes('2p=')&&w.includes('増えた'),q.id);
+   assert.equal(w.split(prompt+'='+result+'$').length,2,q.id);
+   if(prompt.endsWith('x'))assert.ok(!w.includes('定数をまとめると'),q.id);
+  }
+ }
+});
