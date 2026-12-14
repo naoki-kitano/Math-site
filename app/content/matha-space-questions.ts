@@ -1,7 +1,7 @@
 import {cubeVertices,type BoxTask} from "../lib/box-geometry";
 import {m,q,f,explained} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
-export type Construction="bisect-segment"|"bisect-angle"|"perpendicular"|"parallel"|"divide"|"ratio"|"tangent-point"|"tangent-outside";
+export type Construction="bisect-segment"|"bisect-angle"|"perpendicular"|"parallel"|"divide"|"ratio";
 export function construct(kind:Construction,n:number,orientation:string,tail=2):Q{
  const start="目盛りのない定規とコンパスを使い、円弧と補助線、根拠を残しなさい。";
  const prompt={
@@ -11,8 +11,6 @@ export function construct(kind:Construction,n:number,orientation:string,tail=2):
   "parallel":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ を通る平行線を作図しなさい。`,
   "divide":m`${orientation}の線分 $AB$ を $${n}$ 等分しなさい。`,
   "ratio":m`${orientation}の線分 $AB$ に $AP:PB=${n}:${tail}$ となる点 $P$ を作図しなさい。`,
-  "tangent-point":m`円上で${orientation}にある点 $T$ を一つ取り、その点での接線を作図しなさい。`,
-  "tangent-outside":m`円の外で${orientation}にある点 $P$ を一つ取り、$P$ からの二本の接線を作図しなさい。`
  }[kind];
  const working={
   "bisect-segment":m`$A,B$ を中心に、$AB$ の半分より大きい同じ半径の二円を描きます。二交点を $P,Q$ として結び、$AB$ との交点を $M$ とします。$PA=PB$、$QA=QB$、$PQ$ 共通より $\triangle APQ\equiv\triangle BPQ$。対応する角 $\angle APM=\angle BPM$ と $AP=BP$、$PM$ 共通から、$\triangle APM\equiv\triangle BPM$。よって $AM=BM$、$\angle AMP=\angle BMP$ です。二つの角の和は $180^\circ$ なので、それぞれ $90^\circ$。直線 $PQ$ が垂直二等分線です。`,
@@ -21,8 +19,6 @@ export function construct(kind:Construction,n:number,orientation:string,tail=2):
   "parallel":m`まず $P$ から元の直線への垂線を作ります。その垂線上で $P$ から等距離の二点 $A,B$ を円で取り、$AB$ の垂直二等分線を作ります。これは $P$ を通り、最初の垂線に垂直です。同じ平面で同じ直線に垂直な二直線なので、元の直線に平行です。`,
   "divide":m`$A$ から、直線 $AB$ 上にない半直線を引き、コンパスの幅を変えずに同じ長さずつ $P_1,\ldots,P_{${n}}$ を順に取ります。$P_{${n}}B$ を結び、途中の各点からこの線に平行な線を作図します。途中の点 $P_j$（$${n===2?"j=1":`j=1,\\ldots,${n-1}`}$）から引いた平行線と $AB$ の交点を $Q_j$ とします。$\triangle AP_jQ_j\sim\triangle AP_{${n}}B$ より $AQ_j:AB=AP_j:AP_{${n}}=j:${n}$。したがって交点は $AB$ の等分点です。平行線は垂線を二回作って引きます。`,
   "ratio":m`$A$ から、直線 $AB$ 上にない半直線を引き、コンパスで同じ長さを $${n}+${tail}=${n+tail}$ 回取ります。最後の点を $C$、$${n}$ 番目の点を $D$ とします。$CB$ を結び、$D$ からそれに平行な線を作図し、$AB$ との交点を $P$ とします。$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AP:AB=AD:AC=${n}:${n+tail}$ なので、残りの $PB$ は比で $${tail}$、$AP:PB=${n}:${tail}$ です。平行線は垂線を二回作って引きます。`,
-  "tangent-point":m`中心 $O$ と $T$ を結びます。$T$ を中心とする円で直線 $OT$ 上に等距離の二点を取り、その二点の垂直二等分線を作図します。これは $T$ を通り $OT$ に垂直なので、元の円の接線です。`,
-  "tangent-outside":m`中心 $O$ と $P$ を結び、$OP$ の垂直二等分線で中点 $M$ を作ります。中心 $M$、半径 $MO$ の円を描き、元の円との二交点を $T,U$ とします。$PT,PU$ を引きます。直径 $OP$ に対する円周角は直角なので $OT\perp PT,OU\perp PU$。よって二本とも接線です。`
  }[kind];
  const hint={
   "bisect-segment":"両端から同じ距離にある点を、二つ作ります。",
@@ -31,8 +27,6 @@ export function construct(kind:Construction,n:number,orientation:string,tail=2):
   "parallel":"垂直な線を二回作ることを考えます。",
   "divide":"別の半直線上なら、同じコンパス幅で等しい区間を並べられます。",
   "ratio":"比の和だけ等しい区間を取り、指定の位置から平行線を作ります。",
-  "tangent-point":"接点で半径と直角になる線を作ります。",
-  "tangent-outside":"接点で直角を作るには、中心と外点を直径の両端にします。"
  }[kind];
  const answer={
   "bisect-segment":m`二円の交点を結ぶ $PQ$。両端から等距離の二点を通り、合同から $AB$ を垂直に二等分します。`,
@@ -41,8 +35,6 @@ export function construct(kind:Construction,n:number,orientation:string,tail=2):
   "parallel":m`$P$ で最初の垂線に立てた垂線。同じ平面で同じ直線に垂直なので、元の直線に平行です。`,
   "divide":m`補助半直線上の $${n}$ 等分を平行線で移した図。相似により $AB$ も $${n}$ 等分されます。`,
   "ratio":m`補助半直線上の $${n+tail}$ 区間のうち、$${n}$ 番目を対応させた点 $P$。相似より $AP:PB=${n}:${tail}$ です。`,
-  "tangent-point":m`$T$ を通り半径 $OT$ に垂直な直線。円への接線の条件を満たします。`,
-  "tangent-outside":m`直径 $OP$ の円と元の円との交点 $T,U$ を使った $PT,PU$。直径に対する円周角が直角なので、どちらも半径に垂直な接線です。`
  }[kind];
  const sentences=working.split("。").filter(Boolean).map(text=>text+"。");
  // Each grouping is authored for this construction; all proof sentences are retained.
@@ -53,8 +45,6 @@ export function construct(kind:Construction,n:number,orientation:string,tail=2):
   "parallel":[{title:"元の直線への垂線",parts:[0]},{title:"同じ点でもう一度垂線",parts:[1,2]},{title:"平行になる理由",parts:[3]}],
   "divide":[{title:"等しい区間を並べる",parts:[0]},{title:"平行線で位置を移す",parts:[1,2,5]},{title:"部分と全体を対応させる",parts:[3,4]}],
   "ratio":[{title:"比の和を全体にする",parts:[0,1]},{title:"平行線で位置を移す",parts:[2,5]},{title:"相似な三角形を対応させる",parts:[3]},{title:"残りの部分の比",parts:[4]}],
-  "tangent-point":[{title:"接点で半径を引く",parts:[0]},{title:"接点を通る垂線",parts:[1]},{title:"接線の条件",parts:[2]}],
-  "tangent-outside":[{title:"補助円の直径を決める",parts:[0]},{title:"二つの接点を取る",parts:[1,2]},{title:"直角を接線の条件へ",parts:[3,4]}]
  };
  const steps=groups[kind].map(({title,parts})=>({title,text:parts.map(i=>sentences[i]).join("")}));
  return {...q(prompt+start,answer,hint,working),steps,answerInSteps:true};

@@ -742,3 +742,25 @@ test("choosing a variance method requires a fresh calculation and a reason",asyn
   assert.equal(calculations.size,4);
   assert.ok(supplement.answer.includes("\\dfrac{14}3"));
 });
+test("a worked construction keeps each compass stroke alongside its explanation on the return route",()=>{
+  let paths=0;
+  for(const q of questionBank){
+    if(q.steps[0].drawing?.kind!=="compass")continue;
+    const repair=localRepairFor(q);
+    const guide=exerciseById[repair.answerExerciseId];
+    if(guide?.steps[0].drawing?.kind!=="compass")continue;
+    const plan=repairPages(repair,true,guide);
+    assert.ok(!plan.some(p=>p.part==="diagram"),q.id);
+    const solution=plan.filter(p=>p.part==="solution");
+    assert.equal(solution.length,guide.steps.length,q.id);
+    assert.deepEqual(solution.map(p=>p.drawing),guide.steps.map(s=>s.drawing),q.id);
+    assert.deepEqual(solution.map(p=>p.text),guide.steps.map(s=>s.text),q.id);
+    const check=plan.findIndex(p=>p.part==="check");
+    assert.ok(check>=0&&plan.slice(0,check+1).every(p=>p.drawing===undefined),q.id);
+    assert.notEqual(q.id,guide.id);
+    const other=repairPages(repair,true,q);
+    assert.ok(!other.some(p=>p.drawing),q.id);
+    paths++;
+  }
+  assert.ok(paths>=22);
+});

@@ -2,6 +2,7 @@
 import {useRef,useState,type ReactNode} from "react";
 import {exerciseById,type Exercise} from "../content/lessons";
 import {useStepAlignment} from "../lib/use-step-alignment";
+import {picture} from "./StepPicture";
 import {answerGraph,QuestionDiagram} from "./ExerciseAnswerDiagram";
 import {DiagramLayoutContext} from "./DiagramLayout";
 import Math1DataPlot from "./Math1DataPlot";
@@ -14,6 +15,11 @@ export function RepairPassage({title,page,diagram,check}:{title:string;check?:Ex
  // same focused presentation as the last step of a worked solution.
  if(page.part==="diagram")return <div className="repair-card example-walkthrough" data-visual-step="" data-step-content="" data-part="diagram" tabIndex={-1} aria-label="解答の図">
    <div className="walkthrough-current"><DiagramLayoutContext.Provider value={true}>{diagram}</DiagramLayoutContext.Provider></div>
+ </div>;
+ if(page.part==="solution"&&page.drawing)return <div className="repair-card" data-step-content="" data-part="solution" tabIndex={-1}>
+   {page.heading&&<h3><MathText text={page.heading}/></h3>}
+   <p className="math-paragraph repair-solution"><MathText text={page.text}/></p>
+   {picture(page.drawing,page.text)}
  </div>;
  const showPrompt=page.part==="check"||page.part==="solution"&&page.showPrompt;
  return <div className="repair-card" data-step-content="" data-part={page.part} tabIndex={-1}>
@@ -52,7 +58,7 @@ export function GuidedRepair({repair,next,children,onClose}:{repair:Repair;next:
  const panel=useRef<HTMLDivElement>(null);
  const q=repair.answerExerciseId?exerciseById[repair.answerExerciseId]:undefined;
  const diagram=repairDiagram(repair,q);
- const pages=repairPages(repair,!!diagram),page=pages[position],last=pages.length-1;
+ const pages=repairPages(repair,!!diagram,q),page=pages[position],last=pages.length-1;
  useStepAlignment(panel,position,true,true);
  const go=(step:number)=>{
    setPosition(step);

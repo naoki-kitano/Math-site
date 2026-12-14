@@ -1,11 +1,11 @@
-import type {Exercise,Lesson} from "../content/lessons";
+import type {Exercise,Lesson,StepDrawing} from "../content/lessons";
 import {distinctSteps} from "./step-heading";
 
 export type Repair=Lesson["supplements"][number];
 export type RepairPage=
   |{part:"idea";text:string;tex?:string}
   |{part:"check";prompt:string}
-  |{part:"solution";prompt:string;text:string;showPrompt:boolean}
+  |{part:"solution";prompt:string;text:string;showPrompt:boolean;heading?:string;drawing?:StepDrawing}
   |{part:"diagram"};
 
 // Single-digit TeX arguments may be written with or without braces.
@@ -95,7 +95,7 @@ function passages(text:string){
   }
   return groups;
 }
-export function repairPages(repair:Repair,diagram:boolean):RepairPage[]{
+export function repairPages(repair:Repair,diagram:boolean,question?:Exercise):RepairPage[]{
   const intro=passages(repair.text);
   const pages:RepairPage[]=intro.map(text=>({part:"idea",text}));
   if(repair.tex){
@@ -106,6 +106,17 @@ export function repairPages(repair:Repair,diagram:boolean):RepairPage[]{
   if(repair.check){
     const prompt=repair.check;
     pages.push({part:"check",prompt});
+    // One construction accumulates over several steps. Keep its drawing
+    // beside each explanation, only for the exact authored answer.
+    if(diagram&&question?.id===repair.answerExerciseId&&question?.steps.length&&
+        question.steps.every(s=>s.drawing?.kind==="compass"&&!s.tex)&&
+        repairKey(questionStatement(question))===repairKey(prompt)&&
+        repairKey(question.steps.map(s=>s.text).join("\n"))===repairKey(repair.answer)){
+      for(const step of question.steps)pages.push({
+        part:"solution",prompt,text:step.text,heading:step.title,drawing:step.drawing,showPrompt:false,
+      });
+      return pages;
+    }
     for(const text of passages(repair.answer)){
       pages.push({part:"solution",prompt,text,showPrompt:readingUnits(prompt+text)<=106});
     }

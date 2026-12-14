@@ -41,10 +41,12 @@ export function QuestionDiagram({exercise,revealed=false}:{exercise:Exercise;rev
 export function answerPicture(exercise:Exercise){
  const comparisons=comparisonPictures(exercise.steps,exercise.id);
  if(comparisons){
-   // Guided practice uses one drawing at a time. A reference to the full
-   // answer outside the walkthrough must retain both complete constructions.
+   // A single cumulative construction retains the compass traces in its
+   // last frame. Distinct examples still need both sides of the comparison.
+   const drawings=[...comparisons.values()];
    const node=<StillIllustrations.Provider value={true}>
-     <div className="comparison-steps">{[...comparisons.values()]}</div>
+     {exercise.steps.every(s=>s.drawing?.kind==="compass")?drawings.at(-1):
+       <div className="comparison-steps">{drawings}</div>}
    </StillIllustrations.Provider>;
    return {node,comparisons,after:undefined,pair:false} as const;
  }

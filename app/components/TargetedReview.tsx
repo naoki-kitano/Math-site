@@ -32,7 +32,7 @@ function Target({check,trail,guide,origin,attribution}:TargetProps){
   const pending=[guide,origin,knownExercise(attribution??null,questionBank)];
   const {repair,practice,answerQuestion}=repairForCheck(check,pending);
   const diagram=repairDiagram(repair,answerQuestion);
-  const pages=repairPages(repair,!!diagram);
+  const pages=repairPages(repair,!!diagram,answerQuestion);
   const last=pages.length-1,page=pages[position];
   const prior=trail.at(-2);
   const deeper=prerequisitesOf(check,null);

@@ -1,3 +1,4 @@
+import {tangents} from "./matha-constructions";
 import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
@@ -7,8 +8,7 @@ const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.
 const sections=["基本の作図","空間の位置関係","空間の角・距離・切り口"];
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("作図と空間図形","ma-"+slug,title,description,intro,rule,skills,geoPrep,section);
 const direction=["水平","右上がり","右下がり","鉛直","短く水平","長く水平","急な右上がり","緩やかな右上がり","緩やかな右下がり"];
-const positions=["右","左","上","下","右上","左上","右下","左下","右の離れた位置"];
-const cons=(kind:s.Construction)=>direction.map((d,i)=>s.construct(kind,i+2,kind==="bisect-angle"?["鋭角","直角","鈍角","右に開く鋭角","左に開く鋭角","上に開く鈍角","下に開く鈍角","大きく開いた鋭角","小さく開いた鋭角"][i]:kind.startsWith("tangent")?(kind==="tangent-point"&&i===8?"右上寄り":positions[i]):d,kind==="ratio"&&i===0?3:2));
+const cons=(kind:s.Construction)=>direction.map((d,i)=>s.construct(kind,i+2,kind==="bisect-angle"?["鋭角","直角","鈍角","右に開く鋭角","左に開く鋭角","上に開く鈍角","下に開く鈍角","大きく開いた鋭角","小さく開いた鋭角"][i]:d,kind==="ratio"&&i===0?3:2));
 export const mathASpaceTopics=[
  T("construction-bisectors","垂直二等分線と角の二等分線","等しい半径の円弧を使って、線分や角を二等分します。",[
  "目盛りを使わない定規は二点を結ぶ直線を引くため、コンパスは中心から同じ距離の点を取るために使います。測って半分の印を付ける操作とは区別します。",
@@ -39,8 +39,8 @@ export const mathASpaceTopics=[
  "円外の点から引く場合は、接点そのものを見つける必要があります。中心と外点を直径の両端とする円を描くと、元の円との交点で直角ができます。",
  "外点からは二本の接線が引けます。円上なら一本、円内からは引けません。点の位置の条件を確認してから作図します。"
  ],"求める接点で、半径と接線の直角を作ります。",[
- S("construct-tangent-at","円上の点で垂線を作る","接点が分かっているときは半径から始めます。",cons("tangent-point")),
- S("construct-tangent-from","直径に対する直角を使う","中心と外点を結ぶ線分の中点が、補助円の中心です。",cons("tangent-outside"))
+ S("construct-tangent-at","円上の点で垂線を作る","接点が分かっているときは半径から始めます。",tangents("tangent-point")),
+ S("construct-tangent-from","直径に対する直角を使う","中心と外点を結ぶ線分の中点が、補助円の中心です。",tangents("tangent-outside"))
  ],sections[0]),
  T("space-lines","空間の二直線","同じ平面にあるかどうかも確かめ、二直線の位置を調べます。",[
  s.cubeIntro,

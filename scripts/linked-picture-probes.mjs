@@ -32,14 +32,14 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector","compass"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
@@ -1323,6 +1323,84 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function compassAt(t){
+    const step=task.step,now=step+t;
+    compare(val(svg,"data-step-number"),step);
+    check(svg.dataset.construction===task.kind,"wrong construction");
+    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+    const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+    const length=(a,b)=>Math.hypot(...sub(a,b));
+    const pt=m=>[val(m,"cx"),val(m,"cy")];
+    const mark=id=>pt(required('[data-point="'+id+'"]'));
+    if(t===1){
+      const dots=all("[data-point]");
+      for(const m of dots){
+        const node=m.nextElementSibling;
+        if(!node?.matches("foreignObject"))continue;
+        const pos=[val(node,"x")+val(node,"width")/2,val(node,"y")+val(node,"height")/2];
+        const own=length(pos,pt(m));
+        check(own<32,m.dataset.point+" label too far away");
+        for(const other of dots)if(m!==other)check(length(pos,pt(other))>own+3,
+          m.dataset.point+" ambiguous with "+other.dataset.point);
+      }
+    }
+    const arc=id=>required('[data-arc="'+id+'"]');
+    const radial=id=>val(arc(id),"data-radius");
+    const sides=(id,a,b)=>{
+      const line=required('[data-line="'+id+'"]');
+      const v=[val(line,"x2")-val(line,"x1"),val(line,"y2")-val(line,"y1")];
+      check(length(v,[0,0])>0,"missing line "+id);
+      compare(dot(v,[a[1]-b[1],b[0]-a[0]]),0);
+    };
+    for(const arm of all("[data-arm]")){
+      const x=val(arm,"x1"),y=val(arm,"y1");
+      const end=[val(arm,"x2"),val(arm,"y2")],parent=arm.parentElement;
+      compare(x,val(parent,"data-cx"));
+      compare(y,val(parent,"data-cy"));
+      compare(length([x,y],end),val(parent,"data-radius"));
+      const p=parent.querySelector("path");
+      const last=p.getPointAtLength(p.getTotalLength());
+      check(length([last.x,last.y],end)<.25,"compass arm left its arc");
+    }
+    const O=mark("O"),R=radial("given");
+    const ray=mark(task.kind==="tangent-point"?"T":"P");
+    const bearing=task.angle*Math.PI/180,d=length(ray,O);
+    compare((ray[0]-O[0])/d,Math.cos(bearing));
+    compare((O[1]-ray[1])/d,Math.sin(bearing));
+    if(task.kind==="tangent-point"){
+      compare(d,R);
+      if(now>=1.42){
+        const A=mark("A"),B=mark("B");
+        compare(length(ray,A),radial("equal"));
+        compare(length(ray,B),length(ray,A));
+        compare(radial("equal"),radial("same-opening"));
+        compare(length(A,B),2*length(ray,B));
+      }
+      if(now>=1.95)for(let i=0;i<4;i++)check(radial("cross-"+i)>radial("equal"),"arcs cannot cross");
+      if(now>2){
+        const line=required('[data-line="tangent"]');
+        const a=[val(line,"x1"),val(line,"y1")];
+        compare(dot(sub(a,ray),sub(ray,O)),0);
+        sides("tangent",a,ray);
+      }
+      return;
+    }
+    check(d>R,"exterior point must be outside");
+    if(now>=.94){
+      const M=mark("M");
+      compare(length(O,M),d/2);
+      compare(length(ray,M),d/2);
+      if(now>1)compare(radial("aux"),d/2);
+      if(now>=1.55)for(const name of ["T","U"]){
+        const X=mark(name);
+        compare(length(X,O),R);
+        compare(length(X,M),d/2);
+        compare(dot(sub(X,ray),sub(X,O)),0);
+        if(now>1.59)sides("tangent-"+name,ray,X);
+        if(now>2)sides("radius-"+name,O,X);
+      }
+    }
+  }
   function complexPointAt(t){
     const {a,b,conjugate}=task;
     const labels=all("[data-tex]").map(n=>n.dataset.tex);
@@ -2256,6 +2334,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="corner"||kind==="bisector"||kind==="triangle-choice")schoolGeometry(t);
+      else if(kind==="compass")compassAt(t);
       else if(kind==="complex-point")complexPointAt(t);
       else if(kind==="washer")washerAt(t);
       else if(kind==="primitive")primitiveAt(t);

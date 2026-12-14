@@ -1,0 +1,56 @@
+"use client";
+import {Fragment,useMemo} from "react";
+import {constructionPlan,onCircle,towards,type ConstructionTask,type ConstructionPlan} from "../lib/construction";
+import {compassPath} from "../lib/compass";
+import {useSweep} from "../lib/use-figure-motion";
+import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
+
+const colors={ink:"#15314f",guide:"#678598",blue:"#285c9a",teal:"#006e71",gold:"#9a5209"};
+const clamp=(t:number)=>Math.min(1,Math.max(0,t));
+type Route=ConstructionPlan["paths"][number];
+
+function Draw({path,now}:{path:Route;now:number}){
+  const {id,tone,time:[start,end],fade}=path;
+  const f=end===start?Number(now>=end):clamp((now-start)/(end-start));
+  if(!f)return null;
+  const stroke=colors[tone],strokeWidth=tone==="guide"?1.65:2.4;
+  const opacity=fade===undefined?1:1-.74*clamp((now-fade)*4);
+  if(path.kind==="segment"){
+    const {a,b}=path,to=towards(a,b,f);
+    return <line data-line={id} x1={a[0]} y1={a[1]} x2={to[0]} y2={to[1]}
+      stroke={stroke} strokeWidth={strokeWidth} opacity={opacity}/>;
+  }
+  const {center:[x,y],radius,from,to}=path;
+  const angle=from+(to-from)*f,tip=onCircle(path.center,radius,angle);
+  const arcs=angle-from>180?compassPath(x,y,radius,[[from,from+180],[from+180,angle]]):
+    compassPath(x,y,radius,[[from,angle]]);
+  return <g opacity={opacity} data-arc={id} data-radius={radius} data-cx={x} data-cy={y}>
+    <path d={arcs} stroke={stroke} fill="none" strokeWidth={strokeWidth}/>
+    {f<1&&<>
+      <line data-arm="" x1={x} y1={y} x2={tip[0]} y2={tip[1]} stroke={stroke} strokeWidth={1.5} strokeDasharray="5 3"/>
+      <circle cx={tip[0]} cy={tip[1]} r="3" fill={stroke}/>
+    </>}
+  </g>;
+}
+
+const description={
+  "tangent-outside":"円の中心 O と外点 P を直径の両端とする補助円。交点 T、U で元の円の半径と接線が直交する。",
+  "tangent-point":"接点 T の両側に同じ距離の点 A、B を取り、垂直二等分線で半径に垂直な接線を作る。",
+};
+
+function Construction({task,reduced}:{task:ConstructionTask;reduced:boolean}){
+  const t=useSweep(reduced,3550),now=task.step+t;
+  const {width,height,paths,labels}=useMemo(()=>constructionPlan(task),[task]);
+  return <svg role="img" aria-label={description[task.kind]} viewBox={`0 0 ${width} ${height}`}
+    data-time={t} data-step-number={task.step} data-construction={task.kind}>
+    {paths.map(path=><Draw key={path.id} path={path} now={now}/>)}
+    {labels.map(({id,at,tone,text,start,position:[x,y]})=>now>=start&&<Fragment key={id}>
+      <circle data-point={id} cx={at[0]} cy={at[1]} fill={colors[tone]} stroke="white" strokeWidth={1} r="4"/>
+      {text&&<Label x={x} y={y} tex={text} color={colors[tone]}/>}
+    </Fragment>)}
+  </svg>;
+}
+
+export default function ConstructionPicture({task}:{task:ConstructionTask}){
+  return <MovingFigure className="compass-figure">{reduced=><Construction task={task} reduced={reduced}/>}</MovingFigure>;
+}

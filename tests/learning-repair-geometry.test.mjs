@@ -1646,3 +1646,73 @@ test('a vertical interval sweeps the two circular boundaries, not a disk of radi
   close(outer**2-inner**2,profile==="level"?15:3);
  }
 });
+test("a prescribed contact and a pair of unknown contacts use distinct compass constructions",async()=>{
+ const {lessons,questionBank}=await loadContent("lessons");
+ const {constructionPlan,onCircle}=await loadContent("../lib/construction");
+ const entries=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>
+    q.steps.some(s=>s.drawing?.kind==="compass"&&s.drawing.task.kind.startsWith("tangent-")));
+ const seen=new Set();
+ for(const q of entries){
+   const steps=q.steps.map(s=>s.drawing.task);
+   assert.deepEqual(steps.map(s=>s.step),[0,1,2],q.id);
+   const [task]=steps;
+   const plan=constructionPlan(task);
+   for(const item of steps.slice(1)){
+     assert.deepEqual(item,{...task,step:item.step});
+     assert.deepEqual(constructionPlan(item),plan);
+   }
+   const path=id=>plan.paths.find(p=>p.id===id);
+   const pt=id=>plan.labels.find(p=>p.id===id).at;
+   const O=pt("O"),r=path("given").radius;
+   const supplied=task.kind==="tangent-point";
+   const goal=pt(supplied?"T":"P");
+   closePoint(goal,onCircle(O,dist(goal,O),task.angle));
+   seen.add(JSON.stringify(task));
+   for(const {at,position:[x,y]} of plan.labels){
+     assert.ok(0<=at[0]&&at[0]<=plan.width&&0<=at[1]&&at[1]<=plan.height);
+     assert.ok(x>=10&&x<=plan.width-10&&y>=10&&y<=plan.height-10,q.id);
+     for(const p of plan.labels)if(p.at!==at)assert.ok(dist([x,y],p.at)>dist([x,y],at)+3,q.id);
+     assert.ok(dist([x,y],at)<32,q.id);
+   }
+   const center=supplied?pt("T"):pt("M");
+   const [a,b]=supplied?[pt("A"),pt("B")]:[O,pt("P")];
+   closePoint(midpoint(a,b),center);
+   const radius=path("cross-0").radius;
+   assert.ok(radius>dist(a,b)/2);
+   const hits=Array.from({length:4},(_,i)=>{
+     const arc=path("cross-"+i);
+     closePoint(arc.center,i<2?a:b);
+     close(arc.radius,radius);
+     return onCircle(arc.center,radius,(arc.from+arc.to)/2);
+   });
+   closePoint(hits[0],hits[2]);closePoint(hits[1],hits[3]);
+   assert.ok(dist(hits[0],hits[1])>0);
+   closePoint(midpoint(hits[0],hits[1]),center);
+   const right=(a,b,c)=>close(dot(diff(a,b),diff(c,b)),0,1e-7);
+   if(supplied){
+     assert.match(q.prompt,/円周上/);
+     close(dist(O,pt("T")),r);
+     close(dist(a,center),path("equal").radius);
+     close(path("equal").radius,path("same-opening").radius);
+     const {a:start,b:end}=path("tangent");
+     closePoint(midpoint(start,end),center);
+     right(O,center,end);
+     assert.match(q.steps[1].text,/より大きい同じ半径/);
+   }else{
+     assert.match(q.prompt,/外点/);
+     assert.ok(dist(O,pt("P"))>r);
+     close(dist(a,center),path("aux").radius);
+     closePoint(path("aux").center,center);
+     for(const name of ["T","U"]){
+       const X=pt(name);
+       close(dist(O,X),r);
+       close(dist(center,X),path("aux").radius);
+       right(O,X,pt("P"));
+       closePoint(path("tangent-"+name).a,pt("P"));
+     }
+     assert.ok(dist(pt("T"),pt("U"))>0);
+   }
+ }
+ assert.equal(seen.size,18);
+ assert.equal(entries.length,26);
+});
