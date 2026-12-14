@@ -3,11 +3,11 @@ const m=String.raw;
 const d=(kind:string,stage:number)=>({kind:`m1-trig-${kind}`,stage,animated:kind==="space",beforeText:kind==="space"});
 const s=(label:string,text:string,formulas:string[],kind:string,stage:number):FormulaStep=>({label,text,formulas,diagram:d(kind,stage)});
 export const math1TrigCorrespondence:Record<string,FormulaLesson>={
- 'm1-right-triangle':{title:'角から辺の役割を決める',goal:'直角三角形の三つの辺を区別します。',check:m`$\angle C=90^\circ$。着目する角は鋭角です。`,steps:[
- s('斜辺を決める',m`三角形 $ABC$ の直角は $C$。直角の向かいの $AB$ が斜辺です。`,[], 'roles',0),
+ 'm1-right-triangle':{title:'角から辺の役割を決める',goal:'直角三角形の三つの辺を区別します。',check:'',steps:[
+ s('斜辺を決める',m`$\angle C=90^\circ$ の直角三角形 $ABC$ で、直角の向かいの $AB$ が斜辺です。`,[], 'roles',0),
  s('角 A に着目する',m`$A$ を端に持たない $BC$ が向かい。$A$ に接する二辺のうち、斜辺でない $AC$ が隣です。`,[], 'roles',1),
  s('角 B に着目する',m`角 $B$ から見ると、向かいは $AC$、隣は $BC$ に入れ替わります。斜辺は $AB$ のままです。`,[], 'roles',2),
- s('斜辺の二乗を置く',m`$AB=5,BC=3$ のとき、残る辺 $AC$ を求めます。斜辺の二乗から、分かる辺の二乗を引きます。`,[m`AC^2=5^2-3^2=16`,m`AC=4`], 'roles',3),
+ s('斜辺の二乗を置く',m`$AB=5,BC=3$ のとき、$AC$ を求めます。三平方の定理で、斜辺の二乗から $BC$ の二乗を引きます。`,[m`AC^2=5^2-3^2=16`,m`AC=4`], 'roles',3),
  ]},
  'm1-trig-meaning':{title:'辺の役割を比にする',goal:'三角比を辺の比として読みます。',check:m`$\angle C=90^\circ$、$A$ は鋭角です。三角比は長さの比なので単位は付きません。`,steps:[
  s('向かいと斜辺',m`$BC=3,AC=4,AB=5$ の三角形で $A$ に着目します。正弦は向かいを斜辺で割った比です。`,[m`\sin A=\frac{\color{#176c82}{BC}}{\color{#936114}{AB}}=\frac35`], 'ratios',0),
@@ -33,8 +33,8 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('縦と横を比べる',m`正接では横座標で割ります。$x=-4\ne0$ なので、この値を使えます。`,[m`\tan\theta=\frac{\color{#176c82}{y}}{\color{#936114}{x}}=-\frac34`], 'coordinates',3),
  ]},
  'm1-trig-relations':{title:'円の関係から二つの比へ',goal:'相互関係の根拠と符号を確かめます。',check:m`$0^\circ\le\theta\le180^\circ$、$r>0$。`,steps:[
- s('座標の二乗を結ぶ',m`半径 $r$ の上半円上に $P(x,y)$ を取ります。正の横軸から反時計回りに $OP$ まで測った角を $\theta$ とすると、三平方の定理で座標と半径が結ばれます。`,[m`x^2+y^2=r^2`], 'identity',0),
- s('同じ半径で割る',m`両辺を $r^2$ で割ります。$x/r$ が余弦、$y/r$ が正弦です。`,[m`\left(\frac{\color{#176c82}{x}}r\right)^2+\left(\frac{\color{#936114}{y}}r\right)^2=1`,m`\cos^2\theta+\sin^2\theta=1`], 'identity',1),
+ s('座標の二乗を結ぶ',m`原点 $O$ が中心の上半円に点 $P(x,y)$ を取ります。正の横軸から反時計回りに $OP$ まで測る角を $\theta$ とします。三平方の定理で、半径 $OP=r$ と座標を結びます。`,[m`x^2+y^2=r^2`], 'identity',0),
+ s('同じ半径で割る',m`両辺を $r^2$ で割ると、余弦 $\frac{x}{r}$ と正弦 $\frac{y}{r}$ の二乗が現れます。`,[m`\left(\frac{\color{#176c82}{x}}r\right)^2+\left(\frac{\color{#936114}{y}}r\right)^2=1`,m`\cos^2\theta+\sin^2\theta=1`], 'identity',1),
  s('二乗から大きさを求める',m`ここからは $\sin\theta=\frac45$、$90^\circ<\theta<180^\circ$ とします。二乗の式では、余弦の符号はまだ決まりません。`,[m`\cos^2\theta=1-\frac{16}{25}=\frac9{25}`,m`\cos\theta=\pm\frac35`], 'identity',2),
  s('角の範囲で符号を決める',m`鈍角の点は縦軸の左側なので $x<0$。余弦も負です。`,[m`\cos\theta=-\frac35`], 'identity',3),
  ]},
@@ -45,7 +45,7 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('端の高さも確かめる',m`$y=1$ では上端の一点。$y=0$ では左右の端点が対応します。`,[m`\sin\theta=1\ \Rightarrow\ \theta=90^\circ`,m`\sin\theta=0\ \Rightarrow\ \theta=0^\circ,180^\circ`], 'equal',3),
  ]},
  'm1-sine-law':{title:'同じ高さを二つの角で表す',goal:'正弦定理を高さから導きます。',check:'',steps:[
- s('高さを共通にする',m`鋭角三角形 $ABC$ で $a=BC$、$b=CA$、$c=AB$ とします。垂線 $CH$ の長さ $h$ を二通りに表します。`,[], 'sine',0),
+ s('高さを共通にする',m`鋭角三角形 $ABC$ で $a=BC$、$b=CA$、$c=AB$ とします。$C$ から $AB$ に垂線 $CH$ を下ろし、高さ $h$ を二通りに表します。`,[], 'sine',0),
  s('左の三角形から',m`$\triangle ACH$ の斜辺は $b$、$A$ の向かいは $h$ です。`,[m`\sin A=\frac{\color{#176c82}{h}}{\color{#936114}{b}}`,m`\textcolor{#176c82}{h}=\textcolor{#936114}{b}\sin A`], 'sine',1),
  s('右の三角形から',m`$\triangle BCH$ でも高さは同じ $h$。斜辺は $a$ です。`,[m`\sin B=\frac{\color{#176c82}{h}}{\color{#936114}{a}}`,m`\textcolor{#176c82}{h}=\textcolor{#936114}{a}\sin B`], 'sine',2),
  s('共通の高さを結ぶ',m`高さが同じなので二式を結べます。内角の正弦は正なので $\sin A\sin B$ で割れます。`,[m`b\sin A=a\sin B`,m`\frac a{\sin A}=\frac b{\sin B}`], 'sine',3),

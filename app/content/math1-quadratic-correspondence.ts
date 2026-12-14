@@ -28,13 +28,13 @@ export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
   {label:'負の係数の結果',text:m`$(-1)(-4)=4$ なので、定数は $4+3=7$ です。`,formulas:[m`-x^2+4x+3=-(x-2)^2+7`]}
  ]},
  'm1-determine-quadratic':{title:'頂点と通る点の役割',goal:'',check:m`二次関数なので $a\ne0$ です。`,steps:[
-  {label:'頂点で位置を決める',text:m`頂点が $(1,-2)$、点 $(2,1)$ を通る二次関数を求めます。頂点は平方の形の位置を決めます。`,formulas:[m`y=a(x-{\color{#176c82}{1}})^2{\color{#936114}{-2}}`],diagram:{kind:'m1-quadratic-conditions',stage:0,animated:false}},
+  {label:'頂点で位置を決める',text:m`頂点が $(1,-2)$ で、点 $(2,1)$ を通る二次関数を求めます。$x=1$ で平方の部分が $0$ になり、頂点の高さ $-2$ が残る形にします。`,formulas:[m`y=a(x-{\color{#176c82}{1}})^2{\color{#936114}{-2}}`],diagram:{kind:'m1-quadratic-conditions',stage:0,animated:false}},
   {label:'通る点を式へ',text:m`通る点 $(2,1)$ は、$x=2$ のとき $y=1$ という条件です。`,formulas:[m`{\color{#936114}{1}}=a({\color{#176c82}{2}}-1)^2-2`],diagram:{kind:'m1-quadratic-conditions',stage:1,animated:false}},
   {label:'残る係数',text:m`$1=a-2$ から $a=3$。位置と開き方が決まります。`,formulas:[m`y=3(x-1)^2-2`],diagram:{kind:'m1-quadratic-conditions',stage:2,animated:false}},
   {label:'軸だけ分かる場合',text:m`軸が $x=1$、点 $(2,1),(3,7)$ を通る場合は、$a$ と高さ $k$ が未知数です。二点の条件を別々の行にします。`,formulas:[m`y=a(x-1)^2+k`,m`\begin{aligned}(2,1)&:\ a+k=1\\(3,7)&:\ 4a+k=7\end{aligned}`,m`3a=6\quad\Longrightarrow\quad a=2,\ k=-1`]}
  ]},
  'm1-quadratic-graph':{title:'平方の形とグラフの位置',goal:'',check:'',steps:[
-  {label:'頂点',text:m`$y=2(x-1)^2-3$ では、平方が $0$ になる $x=1$ で $y$ が最小です。頂点は $(1,-3)$ です。`,formulas:[m`x-1=0\quad\Longrightarrow\quad(1,-3)`],diagram:{kind:'m1-quadratic-vertex',stage:0,animated:false}},
+  {label:'頂点',text:m`$y=2(x-1)^2-3$ では、$2(x-1)^2$ は必ず $0$ 以上です。$x=1$ のときだけ $0$ になるので、頂点は $(1,-3)$ で、最小値は $-3$ です。`,formulas:[m`x-1=0\quad\Longrightarrow\quad(1,-3)`],diagram:{kind:'m1-quadratic-vertex',stage:0,animated:false}},
   {label:'対称な点',text:m`軸 $x=1$ から左右に $1$ 離れると、平方の中は $-1,1$。どちらも二乗が $1$ なので高さは同じです。`,formulas:[m`x=0,2\ \Rightarrow\  y=2\cdot1-3=-1`],diagram:{kind:'m1-quadratic-vertex',stage:1,animated:false}},
   {label:'曲線',text:m`平方の係数が正なので上向きに開きます。頂点と対称な二点を通る滑らかな放物線です。`,formulas:[],diagram:{kind:'m1-quadratic-vertex',stage:2,animated:false}}
  ]},

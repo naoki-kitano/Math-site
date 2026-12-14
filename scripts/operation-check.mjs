@@ -49,7 +49,7 @@ function surfaceCheck(el,{topSelector,panelSelector,labelsOutside}){
   return {problems,labels:boxes.map(b=>b.tex),x:control.x,y:control.y};
 }
 
-export async function checkOperations({prefix,cases,record,checkFrames,checkState}){
+export async function checkOperations({prefix,cases,record,checkFrames,checkState,stepped=false}){
   const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
   const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
   const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
@@ -63,6 +63,7 @@ export async function checkOperations({prefix,cases,record,checkFrames,checkStat
   });
   const failures=[],results=[];
   page.setDefaultTimeout(12000);
+  if(stepped)await page.clock.install();
   page.on("pageerror",e=>failures.push(String(e)));
   try{
     for(const [slug,kind,last,options={}] of cases){
@@ -85,9 +86,23 @@ export async function checkOperations({prefix,cases,record,checkFrames,checkStat
         for(const stage of Array.from({length:2*last+1},(_,i)=>last-Math.abs(last-i))){
           const tag=`${slug}${suffix}-${stage}-${reducedMotion}`;
           const play=stage!==prevStage&&reducedMotion==="no-preference";
+          // Step only the moving interval. Busy CI workers can otherwise miss
+          // the whole middle of an operation between two animation frames.
+          if(play&&stepped)await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+5000)));
           if(play)await root.evaluate(record,stage);
           if(stage!==prevStage)await (stage>prevStage?next:prev).click();
-          if(play&&stage>prevStage){
+          if(play&&stepped){
+            let middle=false,position=prevStage;
+            for(let i=0;i<100&&position!==stage;i++){
+              await page.clock.runFor(32);
+              position=Number(await root.locator(panelSelector).getAttribute(attr));
+              if(!middle&&stage>prevStage&&position>=stage-.52){
+                middle=true;
+                await page.screenshot({path:output+"/"+tag+"-mid.png"});
+              }
+            }
+            await page.clock.resume();
+          }else if(play&&stage>prevStage){
             await page.waitForFunction(({panel,attr,stage})=>
               Number(document.querySelector(panel)?.getAttribute(attr))>=stage-.52,
               {panel:"#"+hash+" "+selector+" "+panelSelector,attr,stage});

@@ -5,9 +5,9 @@ export const juniorCorrespondence:Record<string,FormulaLesson>={
  "jr-fractions":{
   title:"一切れの大きさをそろえる",goal:"同じ長さの帯で二つの分数を表します。",check:"",
   steps:[
-   {label:"同じ全体",text:m`同じ長さの帯の $\frac12$ と $\frac13$ です。一切れの大きさが違います。`,formulas:[],diagram:{kind:"jr-fractions",stage:0}},
-   {label:"六等分",text:m`どちらも $6$ 等分すると、長さはそのままで、色の部分は $3$ 切れと $2$ 切れです。`,formulas:[],diagram:{kind:"jr-fractions",stage:1}},
-   {label:"合わせる",text:m`同じ大きさの切れを合わせると、全部で $5$ 切れです。`,formulas:[],diagram:{kind:"jr-fractions",stage:2}},
+   {label:"同じ全体",text:m`同じ長さの帯の $\frac12$ と $\frac13$ を足します。一切れの大きさが違います。`,formulas:[],diagram:{kind:"jr-fractions",stage:0}},
+   {label:"六等分",text:m`$2$ と $3$ の最小公倍数は $6$。どちらの帯も $6$ 等分すると、一切れの大きさがそろいます。`,formulas:[],diagram:{kind:"jr-fractions",stage:1}},
+   {label:"合わせる",text:m`同じ大きさになったので、上の $3$ 切れに下の $2$ 切れをつなげます。`,formulas:[],diagram:{kind:"jr-fractions",stage:2}},
   ],
  },
  "jr-averages":{

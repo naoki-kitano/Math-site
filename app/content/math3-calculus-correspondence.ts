@@ -7,7 +7,7 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
   goal:'基本形と、その外に残る倍率を分けます。',
   check:'',
   steps:[
-   {label:'基本極限が1になる理由',text:m`$\frac{\sin u}{u}$ の極限を、面積を比べて求めます。半径 $1$、$0<u<\frac\pi2$（弧度法）。$C$ は $A$ での接線と半直線 $OB$ の交点です。$\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に面積が大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
+   {label:'基本極限が1になる理由',text:m`$u\to0$ での $\frac{\sin u}{u}$ の極限を調べます。半径 $1$、$0<u<\frac\pi2$（弧度法）。$C$ は $A$ での接線と半直線 $OB$ の交点です。$\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に面積が大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
    {label:'両側からはさむ',text:m`面積の不等式を $2$ 倍します。$\sin u<u$ は $u$ で割り、$u<\tan u$ の両辺には正の $\frac{\cos u}{u}$ を掛けます。`,formulas:[m`u<\tan u=\frac{\sin u}{\cos u}`,m`u\cdot{\color{#176c82}{\frac{\cos u}{u}}}<\frac{\sin u}{\cos u}\cdot{\color{#176c82}{\frac{\cos u}{u}}}`,m`\cos u<\dfrac{\sin u}{u}<1\quad\left(0<u<\dfrac\pi2\right)`]},
    {label:'左右からの極限',text:m`$u\to0+0$ で $0<\sin u<u$ より $\sin u\to0$。下から押さえる $\cos u=\sqrt{1-\sin^2u}$ が $1$ に近づくので、比も $1$ に近づきます。$u$ の符号を変えても比は同じです。`,formulas:[m`\dfrac{\sin(-u)}{-u}=\dfrac{\sin u}{u}`,m`\lim_{u\to0}\dfrac{\sin u}{u}=1`]},
    {label:'使う基本形',text:m`$\displaystyle\lim_{x\to0}\dfrac{\sin3x}{x}$ を求めます。$x\ne0$ のまま、正弦の角と分母を同じ式にそろえます。`,formulas:[m`\lim_{u\to0}\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}=1`]},

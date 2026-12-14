@@ -261,6 +261,7 @@
 .jr-strip-figure { width:min(100%,21rem); margin:.25rem auto; text-align:center; }
 .jr-strip-figure svg:not(:where(.katex *)) { display:block; width:100%; height:auto; }
 .jr-strip-figure figcaption { margin:.3rem 0; }
+.jr-strip-amount { height:100%; display:grid; place-items:center; font-size:18px; }
 .jr-strip-tick { text-align:center; font-size:12px; }
 .jr-strip-track { fill:#f8fafb; stroke:#627685; }
 .jr-strip-rule { fill:none; stroke:#566978; }
@@ -268,10 +269,6 @@
 .jr-strip-second { fill:#f3d19e; stroke:#825216; }
 .jr-strip-point { fill:#176c82; }
 .jr-strip-middle { stroke:#176c82; stroke-width:1.5; }
-@media (prefers-reduced-motion:no-preference) {
- .jr-strip-figure[data-motion="true"] .jr-strip-piece { transition:transform .75s ease-in-out; }
- .jr-strip-figure[data-motion="true"] .jr-strip-second-track { transition:opacity .45s ease; }
-}
 
 /* Keep a disclosure in the text colour, including on WebKit installations
    that use a coloured "play" emoji for the default marker. */
