@@ -313,3 +313,17 @@ test('the new chapter decisions have distinct practice and review wording while 
   }
  }
 });
+test('two breads and two drinks make four single choices and four distinct sets',async()=>{
+ const {countingOperations}=await loadDisplay('../content/operations-a-counting');
+ const operation=countingOperations["ma-sum-product"];
+ const frames=operation.frames.map((_,i)=>renderToStaticMarkup(operation.draw(i)));
+ const labels=svg=>Array.from(svg.matchAll(/data-item="([^"]+)" data-number="(\d+)"/g),m=>m[1]+m[2]).sort();
+ const sets=svg=>[...svg.matchAll(/<rect data-set="([^"]+)"[^>]+opacity="([^"]+)"/g)]
+  .filter(m=>Number(m[2])>.99).map(m=>m[1]);
+ const singles=["パン1","パン2","飲み物1","飲み物2"];
+ assert.deepEqual(labels(frames[0]),singles);
+ assert.deepEqual(labels(frames.at(-1)),singles.flatMap(name=>[name,name]));
+ assert.deepEqual(frames.map(sets),[[],["1,1","1,2"],["1,1","1,2","2,1","2,2"]]);
+ assert.ok(operation.frames[0].includes("2+2=4"));
+ assert.ok(operation.frames.at(-1).includes("2\\times2=4"));
+});

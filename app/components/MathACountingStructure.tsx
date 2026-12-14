@@ -15,13 +15,13 @@ function Result({tex}:{tex:string}){return <div style={{textAlign:'center',margi
 function Grid({children,columns=2}:{children:ReactNode;columns?:number}){return <div style={{display:'grid',gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gap:8,margin:'4px 0'}}>{children}</div>;}
 function PairGrid({stage,prefix=false}:{stage:number;prefix?:boolean}){
  return <><div aria-label="一つ目と二つ目の選択の組" style={{display:'grid',gridTemplateColumns:'3rem repeat(2,minmax(0,1fr))',gap:5,margin:'12px 0',textAlign:'center',alignItems:'center'}}>
-  <span style={{fontSize:14}}>{prefix?'パン':'シャツ'}</span>{[1,2].map(j=><span style={{fontSize:14}} key={'h'+j}><MathText text={`${prefix?'飲み物':'帽子'} $${j}$`}/></span>)}
-  {[1,2,3].map(i=><div key={i} style={{display:'contents'}}><F tex={String(i)}/>{[1,2].map(j=><Box key={j} tone={i===1?teal:ink} muted={stage===0&&i>1}><span style={{visibility:stage===0&&i>1?'hidden':'visible'}}><F tex={`(${i},${j})`}/></span></Box>)}</div>)}
+  <span style={{fontSize:14,color:prefix?teal:ink}}>{prefix?'パン':'シャツ'}</span>{[1,2].map(j=><span style={{fontSize:14,color:prefix?ochre:ink}} key={'h'+j}><MathText text={`${prefix?'飲み物':'帽子'} $${j}$`}/></span>)}
+  {[1,2,3].map(i=><div key={i} style={{display:'contents'}}><F tex={prefix?m`\textcolor{${teal}}{${i}}`:String(i)}/>{[1,2].map(j=><Box key={j} tone={i===1?teal:ink} muted={stage===0&&i>1}><span style={{visibility:stage===0&&i>1?'hidden':'visible'}}><F tex={prefix?m`(\textcolor{${teal}}{${i}},\textcolor{${ochre}}{${j}})`:`(${i},${j})`}/></span></Box>)}</div>)}
  </div>{stage===2&&<Result tex={m`3\times2=6`}/>}</>;
 }
 function SumProduct({stage}:{stage:number}){
- if(stage>0)return <PairGrid stage={stage} prefix/>;
- return <><Grid><Box label="ケーキ" tone={teal}><Row>{['C_1','C_2','C_3'].map(t=><F tex={t} key={t}/>)}</Row></Box><Box label="アイス" tone={ochre}><Row>{['I_1','I_2'].map(t=><F tex={t} key={t}/>)}</Row></Box></Grid><Result tex="3+2=5"/></>;
+ if(stage>0)return <PairGrid stage={stage===1?0:2} prefix/>;
+ return <><Grid><Box label="パン" tone={teal}><Row>{['1','2','3'].map(t=><F tex={t} key={t}/>)}</Row></Box><Box label="飲み物" tone={ochre}><Row>{['1','2'].map(t=><F tex={t} key={t}/>)}</Row></Box></Grid><Result tex="3+2=5"/></>;
 }
 function Changing({stage}:{stage:number}){
  const zero=<Box label="一の位が $0$" tone={teal}><Row><F tex="10"/><F tex="20"/><F tex="30"/></Row></Box>;

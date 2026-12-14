@@ -71,10 +71,19 @@ export function digits(ds:number[],even=false):Q{
  rows.map(r=>m`十の位が $${Math.floor(r[0]/10)}$ のとき $${r.join(",")}$。`).join(" ")+m`合計 $${v}$ 個です。`,v,{kind:even?"even-digits":"digits",args:ds});
 }
 export function menu(a:number,b:number,mode:"sum"|"product"|"unequal"):Q{
- const v=mode==="product"?a*b:a+b;
- const prompt=mode==="sum"?m`ケーキ $${a}$ 種類とアイス $${b}$ 種類から、一つだけ選びます。選び方は何通りですか。その数え方にした理由も答えなさい。`:mode==="product"?m`パン $${a}$ 種類、飲み物 $${b}$ 種類から一つずつ選びます。どのパンにも、どの飲み物でも付けられます。選び方は何通りですか。その理由も答えなさい。`:m`パンは白パンと黒パンです。白パンに付けられる飲み物は $${a}$ 種類、黒パンには $${b}$ 種類あります。パン一つと飲み物一つのセットは何通りですか。理由も答えなさい。`;
- const reason=mode==="product"?m`どのパンにも飲み物が $${b}$ 通りずつあるので掛けます。`:mode==="sum"?"ケーキを選ぶ場合とアイスを選ぶ場合は重ならないので足します。":"パンごとに飲み物を数えて足します。白パンと黒パンでは候補数が違うので、それぞれを数えます。";
- return q(prompt,m`$${v}$ 通り。`+reason,mode==="product"?"一つのパンに何通りの飲み物が付くか確かめます。":"最初の選択ごとに分けて、それぞれを数えます。",reason+m`$${a}${mode==="product"?"\\times":"+"}${b}=${v}$。`,v,{kind:mode==="product"?"multiply":"add",args:[a,b]});
+ const product=mode==="product",v=product?a*b:a+b;
+ const choices=m`パン $${a}$ 種類と飲み物 $${b}$ 種類から、`;
+ const prompt=mode==="unequal"?
+   m`パンは白パンと黒パン。飲み物は白パンなら $${a}$ 種類、黒パンなら $${b}$ 種類から選べます。パンと飲み物を一つずつ選ぶと何通りですか。理由も答えなさい。`:
+   choices+(product?"一つずつ選びます。どのパンにも、どの飲み物でも付けられます。":"一品だけ選びます。")+"何通りですか。理由も答えなさい。";
+ const hint=mode==="unequal"?"白パンと黒パンで、飲み物の候補は同じ数ですか。":"一通りの選び方で、何を買いますか。";
+ const reason=mode==="unequal"?"同じ飲み物でも、パンが違えば別のセットです。パンごとに数えて足します。":
+  product?m`パンの選び方は $${a}$ 通り。どのパンにも飲み物が $${b}$ 通りずつあるので、掛けます。`:
+  "パンを選ぶ場合と飲み物を選ぶ場合は重ならないので、足します。";
+ const result=m`$${a}${product?"\\times":"+"}${b}=${v}$ 通りです。`;
+ const task=solved(prompt,reason+result,hint,reason+result,v,{kind:product?"multiply":"add",args:[a,b]});
+ task.steps=[{title:"",text:task.working}];
+ return task;
 }
 export function sets(total:number,a:number,b:number,both:number,out=false):Q{
  const u=a+b-both,v=out?total-u:u;

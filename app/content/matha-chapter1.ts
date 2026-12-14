@@ -5,6 +5,9 @@ import {m,skill,countingTopic,pairs,digits,menu,sets,perm,repeat,adjacent,ends,c
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const nums=[4,3,5,6,7,8,9,10,11];
 const twos:[[number,number],...[number,number][]]=[[3,2],[2,2],[2,3],[3,3],[4,2],[2,4],[3,4],[4,3],[4,4]];
+// Keep these choices distinct from the 3 + 2 / 3 × 2 introduction,
+// the equal-count 2 + 2 / 2 × 2 operation and the 5,4 reminder.
+const menus=[[4,3],[4,2],[2,6],[3,3],[5,2],[5,3],[4,4],[3,6],[6,4]];
 const digitSets=[[1,2,3],[1,2,4],[2,3,5],[0,1,2],[0,2,3],[0,2,4],[1,3,4],[0,3,5],[0,4,6]];
 const topic=(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],section:string)=>countingTopic("ma-"+slug,title,description,intro,rule,skills,section);
 export const mathACountingTopics=[
@@ -18,19 +21,19 @@ export const mathACountingTopics=[
  S("list-digits","十の位を固定する","十の位のカードを決めたら、残りのカードから一の位を選びます。",digitSets.map(ds=>digits(ds)))
  ],"書き出して数える"),
  topic("sum-product","和の法則・積の法則","場合を分けて足すのか、選択を続けて掛けるのかを考えます。",[
- "ケーキかアイスを一つだけ選ぶなら、ケーキを選ぶ場合とアイスを選ぶ場合に分けられます。この二つは重ならないので、それぞれの個数を足します。これが和の法則です。",
+ "パンか飲み物を一品だけ選びます。パンを選ぶ場合と飲み物を選ぶ場合は重ならないので、個数を足します。これが和の法則です。",
  "パンと飲み物を一つずつ選ぶなら、パンを選んだ後に飲み物を選びます。どのパンにも同じ数の飲み物を付けられるとき、パンの種類数と飲み物の種類数を掛けます。これが積の法則です。",
  "重ならない場合を合わせるなら足します。選択を続けるとき、どの選択にも同じ数の候補が続くなら、その個数を掛けます。"
  ],"足す前には場合の重なり、掛ける前には各選択の先にある個数を確かめます。",[
- {...S("sum","重ならない場合に分ける","どれか一つだけを選ぶので、場合ごとの個数を足します。",twos.map(([a,b])=>menu(a,b,"sum"))),repairExample:menu(5,4,"sum")},
- {...S("product","一つ決めてから次を選ぶ","どの最初の選択にも、同じ数の次の選択が続きます。",twos.map(([a,b])=>menu(a,b,"product"))),repairExample:menu(5,4,"product")}
+ {...S("sum","重ならない場合に分ける","どれか一つだけを選ぶので、場合ごとの個数を足します。",menus.map(([a,b])=>menu(a,b,"sum"))),repairExample:menu(5,4,"sum")},
+ {...S("product","一つ決めてから次を選ぶ","最初に何を選んでも、次の候補の数は同じです。",menus.map(([a,b])=>menu(a,b,"product"))),repairExample:menu(5,4,"product")}
  ],"書き出して数える"),
  topic("changing-options","条件で変わる選び方","最初に選んだものによって、次に選べるものが変わる場合を数えます。",[
  "白パンには三種類、黒パンには二種類の飲み物を付けられるなら、どちらにも三種類付けられるわけではありません。パンごとに数え、その結果を足します。",
  "数字の条件がある問題では、条件を決める位から考えると整理しやすくなります。偶数なら一の位を先に決める方法が使えます。",
  "一の位を決めても、十の位の$0$や、使ったカードの再使用を除く必要があります。"
  ],"場合ごとに、実際に残る選択肢を確かめます。",[
- {...S("unequal-options","場合ごとの個数を足す","どの枝でも同じ数を選べるとは限りません。",[[3,2],[2,1],[2,3],[3,1],[4,2],[2,4],[4,3],[3,5],[5,2]].map(([a,b])=>menu(a,b,"unequal"))),repairExample:menu(6,4,"unequal")},
+ {...S("unequal-options","場合ごとの個数を足す","どの枝でも同じ数を選べるとは限りません。",[[3,2],[2,1],[2,7],[3,1],[4,2],[1,5],[4,3],[3,5],[5,2]].map(([a,b])=>menu(a,b,"unequal"))),repairExample:menu(6,4,"unequal")},
  S("even-digits","偶数と先頭の条件を両方見る","一の位が偶数という条件に加えて、先頭の$0$と同じカードの再使用を除きます。",[[0,1,2,3],[0,1,2],[0,2,3],[0,2,4],[1,2,4],[0,4,5],[2,3,6],[0,2,6],[0,6,8]].map(ds=>digits(ds,true)))
  ],"書き出して数える"),
  topic("set-count","集合の要素の個数","両方に含まれるものを確かめて、二度数えないようにします。",[

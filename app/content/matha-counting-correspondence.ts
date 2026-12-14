@@ -13,9 +13,9 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
  'ma-sum-product':{
   title:'単品とセット',goal:'足す場合と掛ける場合の違いを見ます。',check:'',
   steps:[
-   {label:'別々の場合を合わせる',text:m`ケーキ $3$ 種類とアイス $2$ 種類。どちらか一つなら、重なる選び方がないので足せます。`,formulas:[],diagram:view('sum-product',0)},
-   {label:'一つずつ組にする',text:m`パン $3$ 種類と飲み物 $2$ 種類から、一つずつ選びます。一つの枠が一つのセットです。`,formulas:[],diagram:view('sum-product',1)},
-   {label:'同じ個数ずつある',text:m`どのパンにも飲み物が $2$ 通りずつ付くので、同じ個数の $3$ 行を掛け算で数えられます。`,formulas:[],diagram:view('sum-product',2)}
+   {label:'別々の場合を合わせる',text:m`パン $3$ 種類と飲み物 $2$ 種類。一品だけなら、選び方が重ならないので足します。`,formulas:[],diagram:view('sum-product',0)},
+   {label:'一つずつ組にする',text:m`同じ品物から、一つずつ選びます。パン $1$ と組み合わせられる飲み物は $2$ 種類です。`,formulas:[],diagram:view('sum-product',1)},
+   {label:'同じ個数ずつある',text:m`どのパンにも飲み物が $2$ 通りずつ。各行の組の数が同じなので、掛け算で数えられます。`,formulas:[],diagram:view('sum-product',2)}
   ]
  },
  'ma-changing-options':{

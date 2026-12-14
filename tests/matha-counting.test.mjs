@@ -101,3 +101,31 @@ test('method questions answer the reason, not only the numerical count',()=>{
   if(/理由|説明/.test(e.prompt))assert.ok(/ので|から|ため|なら|区別|同じ|全体/.test(e.answer),e.id);
  }
 });
+test('keep the same menu for the two decisions and a different calculation for every retry',()=>{
+ const skills=slug=>topics.find(t=>t.lesson.slug===slug).skills;
+ const [sum,product]=skills("ma-sum-product");
+ const unequal=skills("ma-changing-options").find(s=>s.id==="unequal-options");
+ const tasks=s=>[s.sample,...s.items,s.repairExample];
+ for(const s of [sum,product,unequal]){
+  // Swapping the two counts changes neither the work nor the reason.
+  // The same counts across *different* decisions are deliberate.
+  const seen=new Set(s===unequal?[]:["2,2","2,3"]);
+  for(const q of tasks(s)){
+   const [a,b]=q.model.args,key=[Math.min(a,b),Math.max(a,b)].join(",");
+   assert.ok(!seen.has(key),s.id+" repeats "+key);
+   seen.add(key);
+   assert.match(q.prompt,/理由も/);
+   assert.match(q.answer,s===unequal?/違えば別/:s===sum?/重ならない/:/ずつ/);
+   assert.ok(q.answer.includes(a+(s===product?"\\times":"+")+b+"="+(s===product?a*b:a+b)));
+   assert.deepEqual(q.steps.map(step=>step.text),[q.answer]);
+   if(s===unequal)assert.notEqual(a,b);
+  }
+ }
+ assert.deepEqual(tasks(sum).map(q=>q.model.args),tasks(product).map(q=>q.model.args));
+ for(const [i,q] of tasks(sum).entries()){
+  const other=tasks(product)[i];
+  assert.match(q.prompt,/パン.*飲み物.*一品だけ/);
+  assert.match(other.prompt,/パン.*飲み物.*一つずつ/);
+  assert.equal(q.prompt.split("から")[0],other.prompt.split("から")[0]);
+ }
+});

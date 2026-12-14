@@ -1,3 +1,4 @@
+import { MathText } from "../components/MathText";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
   between,
@@ -365,6 +366,53 @@ function coins(t: number, onlyOne: boolean) {
   );
 }
 
+// Four single items and four pairs happen to have the same count.
+// Each frame groups exactly what constitutes ONE outcome in this model.
+function menuChoices(t: number) {
+  const settle = clamp(t / .42);
+  const pair = clamp((t - .4) / .6);
+  const row2 = clamp(t - 1);
+  const x = (i: number) => 38 + 160 * i;
+  const y = (i: number) => 46 + 82 * i;
+  const entry = (name:"パン"|"飲み物", index:number, cx:number, cy:number, opacity=1) => {
+    const bread = name === "パン";
+    const width = bread ? 56 : 76;
+    const color = bread ? "#176c82" : "#936114";
+    return <g opacity={opacity} data-item={name} data-number={index}>
+      <rect x={cx-width/2} y={cy-16} width={width} height={32} rx={6}
+        fill={bread?"#e4f5f6":"#fff3db"} stroke={color} strokeOpacity={1-settle}/>
+      <foreignObject x={cx-width/2} y={cy-16} width={width} height={32}>
+        <div style={{textAlign:"center",lineHeight:"32px",fontSize:16,color}}>
+          <MathText text={`${name} $${index}$`}/>
+        </div>
+      </foreignObject>
+    </g>;
+  };
+  const box = (i:number,j:number,opacity:number) =>
+    <rect data-set={`${i+1},${j+1}`} x={5+160*j} y={y(i)-24} width={150} height={48}
+      rx={10} fill="#fff" stroke={ink} strokeWidth={1.6} opacity={opacity}/>;
+  return (
+    <g data-counting="menu">
+      {box(0,0,clamp((t-.36)/.24))}
+      {box(0,1,clamp((pair-.8)*5))}
+      {box(1,0,clamp((row2-.68)*5))}
+      {box(1,1,clamp((row2-.8)*5))}
+      {entry("パン",1,mix(76,x(0),settle),y(0))}
+      {entry("パン",2,mix(76,x(0),settle),y(1),1-.68*(settle-row2))}
+      {entry("飲み物",1,mix(244,111,settle),y(0))}
+      {entry("飲み物",2,mix(244,271,settle),mix(y(1),y(0),pair))}
+      {pair>0&&entry("パン",1,x(1),mix(19,y(0),pair),pair)}
+      {row2>0&&<>
+        {entry("パン",2,x(1),mix(155,y(1),row2),row2)}
+        {[0,1].map(j=>{
+          const slide=clamp((row2-j*.18)/.82);
+          return <g key={j}>{entry("飲み物",j+1,111+160*j,mix(y(0),y(1),slide),clamp((slide-.45)/.3))}</g>;
+        })}
+      </>}
+    </g>
+  );
+}
+
 export const countingOperations: OperationMap = {
   "ma-listing": view(
     "行を一つずつ埋める",
@@ -408,19 +456,14 @@ export const countingOperations: OperationMap = {
       </>
     ),
   ),
-  "ma-sum-product": tree(
-    "一つ選ぶたびに枝を分ける",
+  "ma-sum-product": view(
+    "何を一通りと数えるか",
     [
-      "パン2種類と飲み物3種類から一つずつ選びます。",
-      "まずパンの種類で二つの枝に分けます。",
-      "どのパンにも飲み物が3種類続きます。枝の先は $2\\times3=6$ 個です。",
+      "パンも飲み物も $2$ 種類。一品だけなら、パンか飲み物のどちらかなので $2+2=4$ 通りです。",
+      "今度は一つずつ選びます。パン $1$ に合わせる飲み物は $2$ 通りです。",
+      "パン $2$ にも同じ $2$ 通り。セットは $2\\times2=4$ 通りです。",
     ],
-    ["P_1", "P_2"],
-    [
-      ["D_1", "D_2", "D_3"],
-      ["D_1", "D_2", "D_3"],
-    ],
-    ["パン", "飲み物"],
+    menuChoices,
   ),
   "ma-changing-options": tree(
     "一の位から候補を分ける",
