@@ -88,7 +88,7 @@ export const math2AlgebraCorrespondence:Record<string,FormulaLesson>={
  'inequalities':{
   title:'差の符号から大小へ',goal:'差が非負であることと、元の不等式を結び付けます。',check:'',
   steps:[
-   line('差を調べる理由',m`$A-B\ge0$ の両辺に $B$ を足すと $A\ge B$。大きいと示したい側から引きます。`,m`A-B\ge0\quad\Longleftrightarrow\quad A\ge B`),
+   line('差を調べる理由',m`実数 $A,B$ で $A\ge B$ を示すには、差 $A-B$ が $0$ 以上だと示せば十分です。両辺に $B$ を足すと元の不等式に戻ります。`,m`A-B\ge0\quad\Longleftrightarrow\quad A\ge B`),
    line('平方で表す',m`実数 $x$ で $x^2+4\ge4x$ を示します。左辺から右辺を引くと、実数の平方になるので非負です。`,m`x^2+4-4x=(x-2)^2\ge0`),
    line('等号になる値',m`等号が成り立つのは、差が $0$、つまり平方の中身が $0$ になるときです。`,m`(x-2)^2=0\quad\Longleftrightarrow\quad x=2`)
   ]

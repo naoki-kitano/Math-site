@@ -8,8 +8,8 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'事象に含まれる結果',text:'「表がちょうど一回」という条件に合う二列を集めます。この結果の集まりが事象です。',formulas:[],diagram:picture('events',1)}
  ]},
  'ma-equally-likely':{title:'玉の色も同じ確率？',goal:'数える対象を確かめます。',check:'',steps:[
-  {label:'等確率な結果',text:m`袋の中の赤玉 $3$ 個と青玉 $2$ 個から、一個を等確率で引きます。どの玉も、選ばれる確率は $\frac15$ です。`,formulas:[],diagram:picture('equal',0)},
-  {label:'同じ色を集める',text:'赤が出るのは、三つの赤玉のどれかを引いたときです。青が出るのは二通りなので、赤の方が出やすくなります。',formulas:[],diagram:picture('equal',1)},
+  {label:'等確率な結果',text:m`赤玉 $3$ 個と青玉 $2$ 個から一個を引きます。どの玉も、選ばれる確率は $\frac15$ です。`,formulas:[],diagram:picture('equal',0)},
+  {label:'同じ色を集める',text:'赤を引く結果は三通り、青を引く結果は二通りです。赤の方が出やすくなります。',formulas:[],diagram:picture('equal',1)},
   {label:'個数を割合へ',text:'分母も分子も、等確率で選ばれる玉の個数です。',formulas:[m`P(\text{赤})=\frac35`,m`P(\text{青})=\frac25`]}
  ]},
  'ma-probability-count':{title:'二個の組で数える',goal:'場合の数を確率に対応させます。',check:'',steps:[
@@ -34,15 +34,15 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'終点の確率',text:m`最初に赤を引く確率は $\frac14$。戻して混ぜるので、そのうち $\frac34$ が次に青を引く経路です。`,formulas:[],diagram:picture('tree',1)},
   {label:'必要な経路を合わせる',text:'違う色になるのは赤・青と青・赤。二つは同時には起きないので、確率を足します。',formulas:[m`\frac3{16}+\frac3{16}=\frac38`],diagram:picture('tree',2)}
  ]},
- 'ma-replacement':{title:'玉を戻すと確率はどう変わる？',goal:'戻す操作の有無を確率に対応させます。',check:'',steps:[
-  {label:'引く前',text:m`赤玉 $3$ 個と青玉 $2$ 個の袋から、一個ずつ二回引きます。毎回、袋の中のどの玉も同じ確率で引きます。`,formulas:[redDrawProbability(0)],diagram:picture('replacement',0)},
-  {label:'戻さない',text:'最初に引いた赤玉を戻さないと、袋の中の赤玉も、玉の総数も一個ずつ減ります。',formulas:[redDrawProbability(1)],diagram:picture('replacement',1)},
-  {label:'戻す',text:'最初の赤玉を戻してよく混ぜると、袋の中身は元通りです。次に赤を引く確率も最初と同じです。',formulas:[redDrawProbability(2)],diagram:picture('replacement',2)}
+ 'ma-replacement':{title:'玉を戻すと、確率は？',goal:'戻す操作の有無を確率に対応させます。',check:'',steps:[
+  {label:'引く前',text:m`赤玉 $3$ 個と青玉 $2$ 個から、一個ずつ二回引きます。毎回、袋の中のどの玉も等確率です。`,formulas:[redDrawProbability(0)],diagram:picture('replacement',0)},
+  {label:'戻さない',text:'引いた赤玉を戻さないと、袋の中の赤玉と玉の総数が一個ずつ減ります。',formulas:[redDrawProbability(1)],diagram:picture('replacement',1)},
+  {label:'戻す',text:'赤玉を戻してよく混ぜると、赤玉と玉の総数が元に戻ります。',formulas:[redDrawProbability(2)],diagram:picture('replacement',2)}
  ]},
  'ma-independent-trials':{title:'二つの条件が重なるマス',goal:'独立な試行の積を組の数で確かめます。',check:'',steps:[
   {label:'第一の条件',text:m`公平なさいころを独立に二回投げます。一回目が $4$ 以上で、二回目が $3$ の倍数になる確率は？ まず一回目の条件に合う三行を選びます。`,formulas:[],diagram:picture('independent',0)},
-  {label:'第二の条件',text:m`二回目が $3$ の倍数になる二列を選びます。三行と二列が重なるのは $3\times2=6$ マスです。`,formulas:[],diagram:picture('independent',1)},
-  {label:'個数の積と確率の積',text:m`独立なので、一回目の目にかかわらず、二回目の各面は等確率です。全 $36$ マスが等確率なので、行と列の割合を掛けます。`,formulas:[m`\frac{3\times2}{6\times6}=\frac36\times\frac26=\frac16`]}
+  {label:'第二の条件',text:m`二回目が $3$ の倍数になる二列を選びます。三行と二列が重なるのは $6$ マスです。`,formulas:[],diagram:picture('independent',1)},
+  {label:'個数の積と確率の積',text:m`一回目に何が出ても、二回目のどの目も等確率です。全 $36$ マスが等確率なので、行と列の割合を掛けます。`,formulas:[m`\frac{3\times2}{6\times6}=\frac36\times\frac26=\frac16`]}
  ]},
  'ma-repeated-trials':{title:'並びの数と確率',goal:'反復試行の公式の二つの役割を分けます。',check:'',steps:[
   {label:'一つの並び',text:'公平な硬貨を独立に三回投げます。表が二回出る並びの一つは「表・表・裏」です。',formulas:[],diagram:picture('repeated',0)},

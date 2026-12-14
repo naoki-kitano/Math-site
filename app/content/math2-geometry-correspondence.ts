@@ -25,7 +25,7 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
  'point-line-distance':{
   title:'垂線の長さを測る',goal:'なぜ直線の係数で割るのかを考えます。',check:'',
   steps:[
-   {label:'最短の線分',text:m`点 $P(-1,-1)$ から直線 $3x+4y+1=0$ へ。垂線 $PH$ は、ほかの点 $Q$ へ結ぶ斜辺より短くなります。`,formulas:[m`PQ^2=PH^2+HQ^2`],diagram:diagram('line-distance',0,true)},
+   {label:'最短の線分',text:m`点 $P(-1,-1)$ から直線 $3x+4y+1=0$ に下ろした垂線の足を $H$ とします。直線上の別の点 $Q$ と結ぶと $PQ$ は斜辺なので、$PH$ より長くなります。`,formulas:[m`PQ^2=PH^2+HQ^2`],diagram:diagram('line-distance',0,true)},
    {label:'直線の左辺を見る',text:m`点 $P$ から垂直にどれだけ進むと、左辺 $3x+4y+1$ は $0$ になるでしょうか。`,formulas:[m`3(-1)+4(-1)+1=-6`],diagram:diagram('line-distance',1,true)},
    {label:'垂直に進む',text:m`直線に沿う向き $(4,-3)$ を左に直角に回すと $(3,4)$。この向きに $5$ 進むと、$3x+4y+1$ は $25$ 増えます。`,formulas:[m`3\cdot 3+4\cdot 4=25`],diagram:diagram('line-distance',2,true)},
    {label:'長さに直す',text:m`垂直に $1$ 進むと、左辺は $25\div5=5$ 増えます。$-6$ から $0$ までの差を $5$ で割ります。`,formulas:[m`PH=\dfrac65`],diagram:diagram('line-distance',3,true)},
@@ -61,7 +61,7 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
  'circle-completing-square':{
   title:'平方を作り、増えた数を引く',goal:'中心と半径を読み、右辺の符号で図形を判断します。',check:'',
   steps:[
-   {label:'括弧に入る数',text:m`$x^2+y^2-2x+2y+1=0$ を整理します。まず $x$ の係数 $-2$ を半分にします。`,formulas:[],motion:{source:m`\dfrac{-2}{2}={\color{#176c82}{-1}}`,target:m`(x{\color{#176c82}{-1}})^2=x^2-2x+1`,parts:[{tex:m`\color{#176c82}{-1}`,color:'#176c82'}]}},
+   {label:'括弧に入る数',text:m`$x^2+y^2-2x+2y+1=0$ の中心と半径を求めます。平方を作るため、まず $x$ の係数 $-2$ を半分にします。`,formulas:[],motion:{source:m`\dfrac{-2}{2}={\color{#176c82}{-1}}`,target:m`(x{\color{#176c82}{-1}})^2=x^2-2x+1`,parts:[{tex:m`\color{#176c82}{-1}`,color:'#176c82'}]}},
    {label:'増えた分を引く',text:m`平方を作ると $1$ 増えます。その $1$ を引けば、元の $x^2-2x$ と等しくなります。`,formulas:[],motion:{source:m`(x-1)^2=x^2-2x+{\color{#936114}{1}}`,target:m`x^2-2x=(x-1)^2-{\color{#936114}{1}}`,parts:[{tex:m`\color{#936114}{1}`,color:'#936114'}]}},
    {label:'縦の項も同じように',text:m`$y$ の係数 $2$ の半分は $1$。こちらも平方で増える $1$ を引きます。定数は合わせて $-1-1+1=-1$ です。`,formulas:[m`y^2+2y=(y+1)^2-{\color{#936114}{1}}`,m`(x-1)^2+(y+1)^2-1=0`]},
    {label:'中心と半径を読む',text:m`二つの括弧を $0$ にする点が中心 $C(1,-1)$。半径 $1$ の円を原点から右へ $1$、下へ $1$ 移します。`,formulas:[m`(x-1)^2+(y+1)^2=1`],diagram:diagram('completed-circle',0,true)},

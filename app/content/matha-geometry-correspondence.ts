@@ -37,9 +37,9 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('大小を対応させる',m`長い辺の向かいの角ほど大きいので、最大の角は $\angle B$ です。`,[m`AB<BC<CA`,m`\angle C<\angle A<\angle B`],'triangle',2)
  ]},
  'ma-angle-bisector':{title:'内側は和、外側は差',goal:'二等分線の比を元の辺の長さに結び付けます。',check:'',steps:[
-  s('内側の二つの部分',m`三角形 $ABC$ で $AB=6,AC=9,BC=10$。$\angle A$ の二等分線と辺 $BC$ の交点を $D$ とすると、$BD:DC=AB:AC=2:3$ です。`,[], 'bisector',0),
+  s('内側の二つの部分',m`$\angle A$ の二等分線と辺 $BC$ の交点を $D$ とします。$BC$ は、$A$ から出る二辺と同じ比に分かれます。`,[m`BD:DC=AB:AC=2:3`], 'bisector',0),
   s('比の和に全体を当てる',m`$BD$ と $DC$ をつなぐと $BC$ です。長さ $10$ が比の和 $2+3=5$ に当たるので、一目盛りは $2$ です。`,[m`BD=2\times2=4`,m`DC=3\times2=6`], 'bisector-units',0),
-  s('外点から同じ方向に測る',m`同じ三角形で、$A$ の外角の二等分線と直線 $BC$ の交点を $E$ とします。$BE:CE=AB:AC=2:3$。$BE<CE$ なので $E$ は $B$ 側の延長上です。`,[], 'bisector',1),
+  s('外点から同じ方向に測る',m`今度は $A$ の外角の二等分線と直線 $BC$ の交点を $E$ とします。$BE<CE$ なので、$E$ は $B$ 側の延長上です。`,[m`BE:CE=AB:AC=2:3`], 'bisector',1),
   s('比の差に元の辺を当てる',m`$E$ から測ると、$CE$ と $BE$ の差が $BC$ です。比の差 $3-2=1$ に長さ $10$ が当たります。`,[m`CE-BE=10`,m`BE=20,\qquad CE=30`], 'bisector-units',1)
  ]},
  'ma-centroid':{title:'中線全体は比の三つ分',goal:'重心の比と測る線分を対応させます。',check:m`$G$ は重心、$D$ は辺 $BC$ の中点です。`,steps:[

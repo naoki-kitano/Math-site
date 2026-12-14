@@ -118,8 +118,8 @@ function DiceRectangle({stage}:{stage:number}){
  const faces=[1,2,3,4,5,6];
  return <figure style={frame}>
   <div style={{display:"grid",gridTemplateColumns:"auto 1.5rem repeat(6,minmax(0,1fr))",gap:3,alignItems:"center",fontSize:14,textAlign:"center"}}>
-   <span style={{gridColumn:"3 / span 6"}}><Math text="$2$ 回目"/></span>
-   <span style={{gridColumn:1,gridRow:"3 / span 6",writingMode:"vertical-rl",textOrientation:"upright"}}><Math text="$1$ 回目"/></span>
+   <span style={{gridColumn:"3 / span 6"}}>二回目</span>
+   <span style={{gridColumn:1,gridRow:"3 / span 6",writingMode:"vertical-rl",textOrientation:"upright"}}>一回目</span>
    <span style={{gridColumn:"1 / span 2",gridRow:2}}/>{faces.map(n=><Math key={"h"+n} text={`$${n}$`}/>)}
    {faces.map(a=><div key={a} style={{display:"contents"}}>
     <Math text={`$${a}$`}/>

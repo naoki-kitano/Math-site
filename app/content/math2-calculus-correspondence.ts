@@ -24,19 +24,19 @@ export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
   ],
  },
  'derivative-function':{
-  title:'点の文字を残して傾きを求める',goal:'差商の因子と、導関数の役割を対応させます。',check:m`$f(x)=x^2$。$x$ を固定し、$h\ne0$ で整理してから $h\to0$ とします。`,
+  title:'点の文字を残して傾きを求める',goal:'差商の因子と、導関数の役割を対応させます。',check:'',
   steps:[
-   {label:'差を作る',text:'幅に対応する因子を取り出します。',formulas:[m`f(x+h)-f(x)=2xh+h^2`,m`=${t('h')}(2x+h)`]},
-   {label:'幅を約分する',text:m`分子全体と分母を、同じ $h$ で割ります。`,formulas:[m`\dfrac{f(x+h)-f(x)}h`,m`=\dfrac{${t('h')}(2x+h)}{${t('h')}}=2x+h`]},
-   {label:'傾きの関数',text:m`どの $x$ でも、幅を $0$ に近づけると傾きは $2x$ に近づきます。`,formulas:[m`f'(x)=\lim_{h\to0}(2x+h)=2x`]},
+   {label:'差を作る',text:m`$f(x)=x^2$ の導関数を求めます。平均変化率の分母は横の変化 $h$ です。分子からも $h$ をくくり出します。`,formulas:[m`f(x+h)-f(x)=2xh+h^2`,m`=${t('h')}(2x+h)`]},
+   {label:'幅を約分する',text:m`平均変化率を求めるときは $h\ne0$ なので、分子と分母を同じ $h$ で割れます。`,formulas:[m`\dfrac{f(x+h)-f(x)}h`,m`=\dfrac{${t('h')}(2x+h)}{${t('h')}}=2x+h`]},
+   {label:'傾きの関数',text:m`$x$ を固定して $h$ を $0$ に近づけると、平均変化率は $2x$ に近づきます。`,formulas:[m`f'(x)=\lim_{h\to0}(2x+h)=2x`]},
    {label:'点を決めた傾き',text:m`$x=3$ での傾きは、導関数に $3$ を入れた $6$。点の高さは元の関数に入れた $9$ です。`,formulas:[m`f'(3)=2\cdot3=6`,m`f(3)=3^2=9`]},
   ],
  },
  'polynomial-differentiation':{
-  title:'元の項と、微分した項',goal:'項の位置を変えずに微分の対応を見ます。',check:m`$f(x)=3x^2-2x+4$ を微分します。定数項の微分は $0$ です。`,
+  title:'元の項と、微分した項',goal:'項の位置を変えずに微分の対応を見ます。',check:'',
   steps:[
-   {label:'元の三つの項',text:m`$3x^2-2x+4$ を、符号を含む三つの項として見ます。`,formulas:[m`f(x)=${t('3x^2')}${o('-2x')}+4`]},
-   {label:'同じ順に微分する',text:'各項の下に、微分した結果を並べます。',formulas:[m`\begin{array}{c|ccc}&${t('3x^2')}&${o('-2x')}&4\\\hline \text{微分}&${t('6x')}&${o('-2')}&0\end{array}`]},
+   {label:'元の三つの項',text:m`$f(x)=3x^2-2x+4$ を微分します。符号を含めて三つの項に分けます。`,formulas:[m`f(x)=${t('3x^2')}${o('-2x')}+4`]},
+   {label:'同じ順に微分する',text:m`項ごとに微分して足します。定数 $4$ は $x$ が変わっても変化しないので、微分すると $0$ です。`,formulas:[m`\begin{array}{c|ccc}&${t('3x^2')}&${o('-2x')}&4\\\hline \text{微分}&${t('6x')}&${o('-2')}&0\end{array}`]},
    {label:'次数を係数へ掛ける',text:m`$x^2$ の指数 $2$ が係数へ掛かり、指数は $1$ になります。`,formulas:[m`(3x^{${t('2')}})'=3\cdot${t('2')}x^{2-1}=6x`,m`f'(x)=6x-2`]},
   ],
  },
@@ -104,7 +104,7 @@ export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
  'definite-integrals':{
   title:'上端の値から、下端の値全体を引く',goal:'端点と原始関数の値を分けて対応させます。',check:m`$\displaystyle\int_{-1}^{1}(2x-1)\,dx$ を求めます。原始関数は $F(x)=x^2-x$ です。`,
   steps:[
-   {label:'二つの端の役割',text:m`上端 $b$ を先、下端 $a$ を後に置きます。`,formulas:[m`\int_a^b f(x)\,dx=F(${t('b')})-F(${o('a')})`]},
+   {label:'二つの端の役割',text:m`連続な関数 $f$ の原始関数を $F$ とします。$F$ に上端 $b$ を入れた値から、下端 $a$ を入れた値を引きます。`,formulas:[m`\int_a^b f(x)\,dx=F(${t('b')})-F(${o('a')})`]},
    {label:'上端の値',text:m`上端は $1$。原始関数に入れると $F(1)=0$ です。`,formulas:[],motion:{source:m`F(1)=${t('0')}`,template:m`${t('F(1)')}-F(-1)`,target:m`${t('0')}-F(-1)`,parts:[{tex:m`\color{#176c82}{0}`,color:teal}]}},
    {label:'下端の値全体',text:m`下端は $-1$ ですが、原始関数の値は $F(-1)=2$。この $2$ 全体を引きます。`,formulas:[],motion:{source:m`F(-1)=(-1)^2-(-1)=${o('2')}`,template:m`0-\bigl(${o('F(-1)')}\bigr)`,target:m`0-\bigl(${o('2')}\bigr)=-2`,parts:[{tex:m`\color{#936114}{2}`,color:ochre}]}},
   ],
@@ -118,9 +118,9 @@ export const math2CalculusCorrespondence:Record<string,FormulaLesson>={
   ],
  },
  'area-with-axis':{
-  title:'同じ二部分を、どう足すか',goal:'符号付きの定積分と面積を対応させます。',check:m`$y=x$ と軸の間を、$-1\le x\le1$ で考えます。`,
+  title:'同じ二部分を、どう足すか',goal:'符号付きの定積分と面積を対応させます。',check:m`$-1\le x\le1$ で $y=x$ と $x$ 軸の間を考えます。`,
   steps:[
-   {label:'符号付きの和',text:m`定積分では、軸の下を負として数えます。左と右が打ち消し合います。`,formulas:[m`\int_{-1}^1x\,dx=-\dfrac12+\dfrac12=0`],diagram:{kind:'m2-calculus-signed-area',stage:0}},
+   {label:'符号付きの和',text:m`定積分では、$x$ 軸の下の面積を負に数えます。左右の三角形の面積が等しいので、打ち消し合います。`,formulas:[m`\int_{-1}^1x\,dx=-\dfrac12+\dfrac12=0`],diagram:{kind:'m2-calculus-signed-area',stage:0}},
    {label:'面積の和',text:m`面積では、同じ二部分をどちらも正に数えます。`,formulas:[m`S=\dfrac12+\dfrac12=1`],diagram:{kind:'m2-calculus-signed-area',stage:1}},
    {label:'軸より下の高さ',text:m`左側では上が $0$、下が $x$。高さは $0-x=-x$ です。`,formulas:[m`S=\int_{-1}^0(-x)\,dx+\int_0^1x\,dx`],diagram:{kind:'m2-calculus-height-axis',stage:0}},
   ],

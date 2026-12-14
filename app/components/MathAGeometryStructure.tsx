@@ -3,7 +3,7 @@ import {Formula} from './MathText';
 type P=[number,number];
 type Edge={a:string;b:string;color?:string;dash?:boolean};
 type Arc={center:P;r:number;start:number;end:number;color:string};
-type SketchData={points:Record<string,P>;edges:Edge[];extent?:P[];highlight?:string;circles?:{center:P;r:number}[];arcs?:Arc[];labels?:Record<string,string>;offsets?:Record<string,P>;fills?:{names:string[];color:string}[];right?:[string,string,string][];edgeLabels?:{a:string;b:string;tex:string;offset?:P}[];ticks?:string[];caption:string};
+type SketchData={points:Record<string,P>;edges:Edge[];extent?:P[];highlight?:string;circles?:{center:P;r:number}[];arcs?:Arc[];labels?:Record<string,string>;offsets?:Record<string,P>;fills?:{names:string[];color:string}[];right?:[string,string,string][];edgeLabels?:{a:string;b:string;tex:string;offset?:P;spanBelow?:boolean}[];ticks?:string[];caption:string};
 const blue='#176c82',gold='#936114',ink='#30485e';
 const rd=(n:number)=>Number(n.toFixed(4));
 const lerp=(a:P,b:P,t:number):P=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -23,7 +23,18 @@ export function GeometrySketch({data}:{data:SketchData}){
  {data.edges.map((e,i)=><line key={'e'+i} x1={x(data.points[e.a][0])} y1={y(data.points[e.a][1])} x2={x(data.points[e.b][0])} y2={y(data.points[e.b][1])} stroke={e.color??ink} strokeWidth={e.color?3:1.8} strokeDasharray={e.dash?'5 4':undefined}/>)}
  {data.right?.map(([c,a,b],i)=>{const p=data.points[c],pa=data.points[a],pb=data.points[b],da=Math.hypot(pa[0]-p[0],pa[1]-p[1]),db=Math.hypot(pb[0]-p[0],pb[1]-p[1]),px=x(p[0]),py=y(p[1]),u=[(pa[0]-p[0])/da*9,-(pa[1]-p[1])/da*9],v=[(pb[0]-p[0])/db*9,-(pb[1]-p[1])/db*9];return <path key={'r'+i} d={`M${rd(px+u[0])} ${rd(py+u[1])} l${rd(v[0])} ${rd(v[1])} l${rd(-u[0])} ${rd(-u[1])}`} fill="none" stroke={blue} strokeWidth="1.5"/>;})}
  {data.ticks?.map((n,i)=>{const p=data.points[n];return <line key={'tick'+i} x1={x(p[0])-5} y1={y(p[1])} x2={x(p[0])+5} y2={y(p[1])} stroke={ink} strokeWidth="2"/>;})}
- {data.edgeLabels?.map((label,i)=>{const p=lerp(data.points[label.a],data.points[label.b],.5),offset=label.offset??[0,0];return <foreignObject key={'label'+i} x={x(p[0])+offset[0]-31} y={y(p[1])+offset[1]-17} width="62" height="40"><div style={{fontSize:20,textAlign:'center',lineHeight:1.4}}><Formula tex={label.tex}/></div></foreignObject>;})}
+ {data.edgeLabels?.map(({a,b,tex,offset=[0,0],spanBelow},i)=>{
+   const p=lerp(data.points[a],data.points[b],.5);
+   // A point inside a side can make a bare number look like a part length.
+   // Carry a horizontal measure across both parts before placing the label.
+   const below=spanBelow?y(p[1])+36:0;
+   return <g key={'label'+i}>
+    {spanBelow&&<path d={`M${x(data.points[a][0])} ${below}v6H${x(data.points[b][0])}v-6`} stroke={ink} strokeWidth="1.6" fill="none"/>}
+    <foreignObject x={x(p[0])+offset[0]-31} y={(spanBelow?below+26:y(p[1])+offset[1])-17} width="62" height="40">
+     <div style={{fontSize:20,textAlign:'center',lineHeight:1.4}}><Formula tex={tex}/></div>
+    </foreignObject>
+   </g>;
+ })}
  {Object.entries(data.points).map(([name,p])=>{const offset=data.offsets?.[name]??[0,-23],label=data.labels?.[name]??name,boxWidth=label.length>1?100:56;return <g key={name} data-point={name}>{label&&<circle cx={x(p[0])} cy={y(p[1])} r={data.highlight===name?5:2.5} fill={data.highlight===name?gold:ink}/>} {label&&<foreignObject x={x(p[0])+offset[0]-boxWidth/2} y={y(p[1])+offset[1]-16} width={boxWidth} height="40"><div style={{fontSize:20,textAlign:'center',lineHeight:1.4,color:ink,whiteSpace:'nowrap'}}><Formula tex={label}/></div></foreignObject>}</g>;})}
  </svg></figure>;
 }
@@ -38,7 +49,7 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
  if(k==='parallel'){const p=tri(5,10,8);p.D=lerp(p.A,p.B,.4);p.E=lerp(p.A,p.C,.4);return {points:p,edges:[...triangleEdges(),...edges(['DE'],blue),...(stage?edges(['AD','AE'],blue):edges(['AD'],blue)),...(!stage?edges(['DB'],gold):[])],fills:stage?[{names:['A','D','E'],color:blue}]:[],offsets:{D:[-18,0],E:[18,0],B:[-8,18],C:[8,18]},edgeLabels:stage?[]:[{a:'A',b:'D',tex:'2',offset:[-21,0]},{a:'D',b:'B',tex:'3',offset:[-21,0]},{a:'A',b:'C',tex:'10',offset:[22,0]}],caption:'平行線DEから三角形ADEとABCが相似。ADとAEは頂点Aから測る部分。'};}
  if(k==='area'){
   if(stage===2)return {points:{A:[0,2],B:[0,0],C:[2,0],D:[4,3],E:[4,0],F:[7,0]},edges:[...edges(['AB','DE'],blue),...edges(['BC','EF'],gold),...edges(['CA','FD'])],right:[['B','A','C'],['E','D','F']],offsets:{B:[-8,17],C:[0,19],E:[0,19],F:[8,17]},caption:'相似な三角形では高さも底辺も同じ倍率で変わる。'};
-  return {points:{A:[1,3],B:[0,0],C:[5,0],D:[2,0],H:[1,0]},edges:[...triangleEdges(),...edges(['AD']),...edges(['AH'],blue,true),...edges(['BD'],blue),...edges(['DC'],gold)],right:[['H','A','C']],labels:{H:''},offsets:{B:[-12,18],D:[0,18],C:[10,18]},fills:stage?[{names:['A','B','D'],color:blue},{names:['A','D','C'],color:gold}]:[],caption:'三角形ABDとADCは頂点Aから直線BCまでの高さが共通。'};
+  return {points:{A:[1,3],B:[0,0],C:[5,0],D:[2,0],H:[1,0]},edges:[...triangleEdges(),...edges(['AD']),...edges(['AH'],blue,true),...edges(['BD'],blue),...edges(['DC'],gold)],right:[['H','A','C']],labels:{H:''},edgeLabels:stage?[{a:'A',b:'H',tex:'h',offset:[-13,23]}]:[],offsets:{B:[-12,18],D:[0,18],C:[10,18]},fills:stage?[{names:['A','B','D'],color:blue},{names:['A','D','C'],color:gold}]:[],caption:'三角形ABDとADCは頂点Aから直線BCまでの高さが共通。'};
  }
  if(k==='triangle'){
   if(stage===0)return {points:{A:[2,0],B:[0,0],C:[5,0]},edges:[...edges(['AB'],blue),...edges(['AC'],gold)],offsets:{A:[0,-23],B:[0,-23],C:[0,-23]},edgeLabels:[{a:'A',b:'B',tex:'2',offset:[0,22]},{a:'A',b:'C',tex:'3',offset:[0,22]}],caption:'長さ2と3をつないで長さ5にすると一直線になり、三角形にならない。'};
@@ -65,9 +76,9 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
     caption:'外角を二等分する直線は辺BCをB側へ延長した先のEを通り、E、B、Cの順に並ぶ。'};
   }
   const D:P=[4,0];
-  return {points:{...p,D},edges:[...triangleEdges(),...edges(['AD'],blue)],arcs:[arc(B,D,1.1),arc(D,C,1.1)],
+  return {points:{...p,D},extent:[[5,-2.6]],edges:[...triangleEdges(),...edges(['AD'],blue)],arcs:[arc(B,D,1.1),arc(D,C,1.1)],
    offsets:{B:[-10,18],D:[0,18],C:[10,18]},
-   edgeLabels:[{a:'A',b:'B',tex:'6',offset:[-21,-2]},{a:'A',b:'C',tex:'9',offset:[13,-17]}],
+   edgeLabels:[{a:'A',b:'B',tex:'6',offset:[-21,-2]},{a:'A',b:'C',tex:'9',offset:[13,-17]},{a:'B',b:'C',tex:'10',spanBelow:true}],
    caption:'角Aの二等分線と辺BCの交点Dは、BとCの間にある。'};
  }
  if(k==='centroid')return {points:{A:[0,3],B:[-2,0],C:[2,0],D:[0,0],G:[0,1],...(stage?{E:[0,2] as P}:{})},edges:[...triangleEdges(),...edges(['AG'],blue),...edges(['GD'],gold)],labels:{E:''},ticks:stage?['E','G']:[],edgeLabels:[{a:'A',b:'G',tex:'2',offset:[-23,0]},{a:'G',b:'D',tex:'1',offset:[-23,0]}],offsets:{B:[-12,18],C:[12,18],D:[0,18],G:[22,0]},caption:'中線AD上でAGは2、GDは1の割合。全体ADは3の割合。'};
