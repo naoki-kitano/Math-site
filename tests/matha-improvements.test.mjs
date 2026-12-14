@@ -213,9 +213,13 @@ test('the triangle condition and the order of exterior points agree with all con
   const [,side,a,b]=q.prompt.match(/\$([AB])\$ 側.*AF:FB=(\d+):(\d+)/);
   assert.equal(q.answer.startsWith('あり得ます'),side==='B'?+a>+b:+a<+b,q.id);
  }
- for(const q of [...related('corner-section'),...related('parallel-section')]){
+ for(const q of related('corner-section')){
   assert.doesNotMatch(q.prompt,/延長/,q.id);
-  assert.match(q.prompt,/ABCD.*EFGH.*AE,BF,CG,DH/,q.id);
+  assert.match(q.prompt,/一辺.*立方体.*頂点 \$A\$ から出る三辺.*AB,AD,AE.*中点を順に.*P,Q,R.*三点/,q.id);
+ }
+ for(const q of related('parallel-section')){
+  assert.doesNotMatch(q.prompt,/延長/,q.id);
+  assert.match(q.prompt,/ABCD.*EFGH.*AE,BF,CG,DH.*縦の四辺の中点/,q.id);
  }
 });
 
