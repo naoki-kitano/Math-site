@@ -137,7 +137,7 @@ add("definite-substitution","置換と積分範囲","変数を置き換えたら
  q("sub-value",m`$\int_0^1 2x(x^2+1)^2\,dx$ を求めなさい。`,m`$\dfrac73$。`,m`二乗の中身 $x^2+1$ の微分が外の $2x$ なので、$t=x^2+1$ と置きます。`,m`$dt=2x\,dx$、$t:1\to2$。$\int_1^2t^2\,dt=\left[\dfrac{t^3}{3}\right]_1^2=\dfrac73$。`),
  q("sub-bounds",m`$\int_0^2(3-x)^2\,dx$ を $t=3-x$ で置換した積分を書きなさい。`,m`$-\int_3^1t^2\,dt=\int_1^3t^2\,dt$。`,m`端の順序と微分の負号を残します。`,m`$dt=-dx$、$x:0\to2$ で $t:3\to1$。`)
 ],[
- q("sub-value",m`$\int_0^1\dfrac{2x}{x^2+1}\,dx$ は？`,m`$\log2$。`,m`分母 $x^2+1$ の微分が分子の $2x$ なので、$t=x^2+1$ と置きます。`,m`$t=x^2+1$、$dt=2x\,dx$、$t:1\to2$。$\int_1^2\dfrac1t\,dt=\log2$。真数は正です。`),
+ withResult(q("sub-value",m`$\int_0^1\dfrac{2x}{x^2+1}\,dx$ は？`,m`$\log2$。`,m`分母 $x^2+1$ を微分すると分子の $2x$ になります。`,m`$1\le t\le2$ なので、$\int_1^2\frac1t\,dt=[\log t]_1^2=\log2$。`),{title:"",text:m`$t=x^2+1$ と置くと $dt=2x\,dx$。下端は $x=0$ で $t=1$、上端は $x=1$ で $t=2$ です。`}),
  q("sub-bounds",m`$\int_1^2 2x e^{x^2}\,dx$ を $t=x^2$ で置換した式は？`,m`$\int_1^4e^t\,dt$。`,m`$t=x^2$ に両端 $x=1,2$ を代入して、新しい下端と上端を求めます。`,m`$dt=2x\,dx$、$x=1,2$ は $t=1,4$。`),
  q("sub-value",m`$\int_0^1 e^{2x}\,dx$ を置換して求めなさい。`,m`$\dfrac{e^2-1}{2}$。`,m`$t=2x$ なら $dx=\dfrac12dt$。`,m`$t:0\to2$ なので $\dfrac12[e^t]_0^2=\dfrac{e^2-1}{2}$。`),
  q("sub-bounds",m`$\int_0^1\sqrt{x+1}\,dx$ を $t=x+1$ で置換した式は？`,m`$\int_1^2\sqrt t\,dt$。`,m`$dx=dt$、端には $1$ を加えます。`,m`$x:0\to1$ に対し $t:1\to2$。`),
@@ -159,14 +159,14 @@ add("definite-parts","部分積分と境界の項","積の項は両端の差を�
  ex("一次式を微分する",q("parts",m`$\int_0^1 xe^x\,dx$ を求めなさい。`,m`$1$。`,m`$x$ を微分すると $1$ になるので、$u=x$、$v'=e^x$ と選びます。`,m`$[xe^x]_0^1-\int_0^1e^x\,dx=e-(e-1)=1$。`)),
  ex("下端の積も引く",q("boundary",m`部分積分に現れた $[xe^x]_1^2$ を計算しなさい。`,m`$2e^2-e$。`,m`積全体へ両端を入れます。`,m`$2e^2-1\cdot e=2e^2-e$。`))
 ],[s("parts","残りが簡単になる選択",m`区間で微分可能で、その導関数も連続な二関数に部分積分を使います。一次式を微分すれば定数となります。`,m`\int_a^b xe^x\,dx=[xe^x]_a^b-[e^x]_a^b`,m`$\int_0^1x\cos x\,dx$ は？`,m`$x$ を微分し、$\cos x$ を積分します。$[x\sin x]_0^1-\int_0^1\sin x\,dx=\sin1+\cos1-1$。`),
- s("boundary","積全体の両端",m`境界の項では、両方の因子を同じ端で評価してから差を取ります。`,m`[u(x)v(x)]_a^b=u(b)v(b)-u(a)v(a)`,m`$[x\log x]_1^e$ は？`,m`$e\log e-1\log1=e$。区間は正なので対数も定義されます。`)],[
+ s("boundary","積全体の両端",m`境界の項では、両方の因子を同じ端で評価してから差を取ります。`,m`[u(x)v(x)]_a^b=u(b)v(b)-u(a)v(a)`,m`$[x\log x]_1^e$ は？`,m`$e\log e-1\log1=e$。区間 $[1,e]$ では常に $x>0$ なので $\log x$ を使えます。`)],[
  q("parts",m`$x$ を微分し、$e^x$ を積分するとそれぞれ？（原始関数は一つでよい。）`,m`$1$、$e^x$。`,m`原始関数は、微分すると元の関数になる関数です。`,m`$x'=1$、$(e^x)'=e^x$。`),
  q("boundary",m`$[x\sin x]_0^{\frac{\pi}{2}}$ は？`,m`$\dfrac{\pi}{2}$。`,m`両因子へ同じ端を入れます。`,m`$\dfrac{\pi}{2}\cdot1-0\cdot0=\dfrac{\pi}{2}$。`)
 ],[
  q("parts",m`$\int_0^{\frac{\pi}{2}}x\cos x\,dx$ は？`,m`$\dfrac{\pi}{2}-1$。`,m`$x$ を微分すると $1$ になるので、$u=x$、$v=\sin x$ として部分積分します。`,m`$[x\sin x]_0^{\frac{\pi}{2}}-\int_0^{\frac{\pi}{2}}\sin x\,dx=\dfrac{\pi}{2}-1$。`),
  q("boundary",m`$[x\log x]_1^2$ は？`,m`$2\log2$。`,m`括弧は上端での値と下端での値の差です。どちらからどちらを引きますか。`,m`$2\log2-1\log1=2\log2$。`)
 ],[
- q("parts",m`$\int_1^e\log x\,dx$ は？`,m`$1$。`,m`$u=\log x$、$v=x$ とすれば、残る積 $u' v=\dfrac1x\cdot x=1$ が簡単です。`,m`$[x\log x]_1^e-\int_1^e1\,dx=e-(e-1)=1$。区間は正です。`),
+ withResult(q("parts",m`$\int_1^e\log x\,dx$ は？`,m`$1$。`,m`$\log x$ を微分し、$1$ を積分すると、残る積はどうなりますか。`,m`$[x\log x]_1^e-\int_1^e1\,dx=e-(e-1)=1$。`),{title:"",text:m`$1\le x\le e$ では $x>0$ です。$\log x$ を微分し、$1$ を積分すると、残る積は $\frac1x\cdot x=1$ です。`}),
  q("boundary",m`$[-x\cos x]_0^\pi$ は？`,m`$\pi$。`,m`$[-x\cos x]_0^\pi$ は、$-x\cos x$ の $x=\pi$ での値から $x=0$ での値を引く意味です。`,m`$-\pi(-1)-0=\pi$。`),
  q("parts",m`$\int_0^\pi x\sin x\,dx$ は？`,m`$\pi$。`,m`$x$ を微分して $1$ にし、$\sin x$ の原始関数 $-\cos x$ と組み合わせます。`,m`$[-x\cos x]_0^\pi+\int_0^\pi\cos x\,dx=\pi+[\sin x]_0^\pi=\pi$。`),
  q("boundary",m`$[xe^x]_0^2$ は？`,m`$2e^2$。`,m`$[F]_0^2=F(2)-F(0)$ として、積 $xe^x$ の両方の因子に同じ端を代入します。`,m`$2e^2-0e^0=2e^2$。`),

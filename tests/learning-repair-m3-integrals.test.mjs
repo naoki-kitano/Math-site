@@ -297,3 +297,23 @@ test('after the definition, distinguish the value of the integrand from the inte
     assert.ok(!item.hints.join('').includes(formula));
   }
 });
+test('the last line connects the calculation to the limits, sign or geometric length', () => {
+  const solution = key => {
+    const q = question(key);
+    assert.ok(q.answerInSteps);
+    assert.notEqual(q.steps.at(-1).text, q.answer, key);
+    return q.steps.map(s => s.text).join(' ');
+  };
+  assert.match(solution('definite-substitution-practice-1'), /dt=2x.*x=0.*t=1.*x=1.*t=2.*\\int_1\^2.*\\log2/);
+  assert.match(solution('definite-parts-practice-1'), /x>0.*\\frac1x.*x=1.*=e-\(e-1\)=1/);
+  assert.match(solution('signed-area-guided-2'), /x=1.*左.*下.*定積分.*=0.*面積.*=1/);
+  assert.match(solution('signed-area-review-2'), /-2\+\\frac12=-\\frac32.*2\+\\frac12=\\frac52/);
+  assert.match(solution('disk-volume-practice-6'), /上端.*1.*断面積.*\\pi.*=2\\pi/);
+  assert.match(solution('graph-length-guided-2'), /y'.*\\sqrt.*\\frac54.*=5/);
+  assert.match(solution('parametric-length-practice-2'), /\\sqrt\{3\^2\+4\^2\}=5.*\\int_0\^1.*=5/);
+  for (const slug of ['parametric-length', 'signed-area']) {
+    const {steps} = unit(slug).examples[1];
+    assert.equal(steps.length, 2);
+    assert.match(steps[1].text, slug === 'parametric-length' ? /速さ.*\\sqrt.*=1.*\\int_0.*\\frac\\pi2/ : /定積分.*-\\frac12.*\\frac32.*面積.*\\frac52/);
+  }
+});

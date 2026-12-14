@@ -1,5 +1,5 @@
 import type {StripPath} from "../lib/parametric-strip";
-import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation} from "./math3-worked";
+import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
 const ex=(title:string,a:Q):Example=>({title,prompt:a.prompt,steps:[{title:"着目する",text:a.hint},...solutionSteps(a,"式を立てて確かめる")]});
@@ -18,14 +18,14 @@ add("signed-area","定積分と面積","軸の下でも帯の長さは正です�
  m`軸の下では、帯の上端は $0$、下端は $f(x)$。高さは $0-f(x)$ なので、負の区間の面積は $-f(x)$ を積分します。`
 ],m`先に区間と符号を確認し、面積の各部分を正の量として足します。`,[
  ex("軸をまたぐ直線",q("area-setup",m`$y=x$ と $x$ 軸の間の $-1\le x\le2$ の面積を表す積分を立てなさい。`,m`$S=-\int_{-1}^0x\,dx+\int_0^2x\,dx$。`,m`ゼロは $x=0$。左右で符号が変わります。`,m`左の高さは $-x$、右は $x$。各高さに幅 $dx$ を掛けて足します。`)),
- ex("負の寄与と面積を区別",q("area-value",m`$y=x$ について $[-1,2]$ の定積分と $x$ 軸との面積を求めなさい。`,m`定積分は $\dfrac32$、面積は $\dfrac52$。`,m`面積では左側の負の値を正に直します。`,m`$\int_{-1}^2x\,dx=2-\dfrac12=\dfrac32$。面積は $\dfrac12+2=\dfrac52$。`))
+ ex("負の寄与と面積を区別",withResult(q("area-value",m`$y=x$ について $[-1,2]$ の定積分と $x$ 軸との面積を求めなさい。`,m`定積分は $\dfrac32$、面積は $\dfrac52$。`,m`$x=0$ で分けます。$x$ 軸より下の三角形だけ、定積分では負、面積では正に数えます。`,m`$[-1,0]$ と $[0,2]$ の三角形の面積は $\frac12$ と $2$。定積分は $-\frac12+2=\frac32$、面積は $\frac12+2=\frac52$ です。`)))
 ],[s("area-setup","高さは絶対値",m`指定区間で連続な $f$ の符号を調べ、$x$ 軸の下では $-f(x)$ を帯の高さにします。`,m`S=\int_a^b|f(x)|\,dx`,m`$0\le x\le4$ で $y=x-3$ と $x$ 軸の間の面積を積分の式で表しなさい。`,m`$x=3$ で上下が変わるので、$\int_0^3(3-x)\,dx+\int_3^4(x-3)\,dx$ です。`),
  s("area-value","正の面積を足す",m`帯の高さは軸と曲線の距離なので非負です。軸の下では $-f(x)$ を高さとして積分します。`,m`-\int_{-1}^0x\,dx+\int_0^1x\,dx=1`,m`$\int_{-1}^1x\,dx$ と、$-1\le x\le1$ で $y=x$ と $x$ 軸の間の面積は？`,m`定積分は負の部分と正の部分が打ち消し合い $0$。面積は両方を正に数え、$\frac12+\frac12=1$ です。`)],[
  q("area-setup",m`$x-1$ が $[0,2]$ でゼロになる点は？`,m`$x=1$。`,m`$x$ から $1$ を引いて $0$ になるのはどこですか。`,m`$x-1=0$ を解くと $x=1$。`),
  q("area-value",m`底辺 $1$、高さ $2$ の三角形の面積は？`,m`$1$。`,m`同じ底辺と高さの長方形と比べると？`,m`$\dfrac12\cdot1\cdot2=1$。`)
 ],[
  q("area-setup",m`$y=x-1$、$0\le x\le2$ と $x$ 軸の間の面積の積分を立てなさい。`,m`$-\int_0^1(x-1)\,dx+\int_1^2(x-1)\,dx$。`,m`符号の変わる $1$ で分割します。`,m`左の高さは $1-x$、右は $x-1$。`),
- q("area-value",m`$y=x-1$ の $[0,2]$ の定積分と $x$ 軸との面積は？`,m`定積分 $0$、面積 $1$。`,m`左右の三角形は同じ大きさです。`,m`各面積は $\dfrac12$。定積分は $-\dfrac12+\dfrac12=0$、面積は和 $1$。`)
+ withResult(q("area-value",m`$y=x-1$ の $[0,2]$ の定積分と $x$ 軸との面積は？`,m`定積分 $0$、面積 $1$。`,m`$x$ 軸との交点で分けると、左右の三角形の底辺と高さはそれぞれいくつですか。`,m`$x=1$ で分けると、底辺も高さも $1$ の三角形が二つできます。左は $x$ 軸の下なので、定積分は $-\frac12+\frac12=0$、面積は $\frac12+\frac12=1$ です。`))
 ],[
  q("area-setup",m`$y=x$、$-2\le x\le1$ と $x$ 軸の間の面積の式は？`,m`$-\int_{-2}^0x\,dx+\int_0^1x\,dx$。`,m`帯の高さは軸と直線の距離 $|x|$ です。`,m`$[-2,0]$ では高さ $-x$、$[0,1]$ では高さ $x$ を積分します。`),
  q("area-value",m`$y=-x$、$0\le x\le2$ と $x$ 軸の間の面積は？`,m`$2$。`,m`曲線が $x$ 軸の下にあるので、帯の高さは $0-(-x)=x$ です。`,m`$S=\int_0^2x\,dx=\left[\dfrac{x^2}{2}\right]_0^2=2$。`),
@@ -35,7 +35,7 @@ add("signed-area","定積分と面積","軸の下でも帯の長さは正です�
  q("area-value",m`$-1\le x\le1$ で、曲線 $y=x^2-1$ と $x$ 軸に囲まれる部分の面積を求めなさい。`,m`$\dfrac43$。`,m`区間の内側で、曲線と $x$ 軸のどちらが上ですか。帯の高さを考えます。`,m`$x^2-1\le0$ なので高さは $1-x^2$。左右対称なので $2\int_0^1(1-x^2)\,dx=2\left(1-\dfrac13\right)$ です。`)
 ],[
  q("area-setup",m`$y=2x-2$、$0\le x\le2$ と $x$ 軸の間の面積の式は？`,m`$-\int_0^1(2x-2)\,dx+\int_1^2(2x-2)\,dx$。`,m`ゼロの $1$ で分けます。`,m`左の高さは $2-2x$、右は $2x-2$。`),
- q("area-value",m`$y=x$、$[-2,1]$ の定積分と $x$ 軸との面積は？`,m`定積分 $-\dfrac32$、面積 $\dfrac52$。`,m`面積は負の寄与を反転します。`,m`積分は $\dfrac12-2=-\dfrac32$、面積は $2+\dfrac12=\dfrac52$。`)
+ withResult(q("area-value",m`$y=x$、$[-2,1]$ の定積分と $x$ 軸との面積は？`,m`定積分 $-\dfrac32$、面積 $\dfrac52$。`,m`$x=0$ で分け、$x$ 軸より下の部分をどう数えるか比べます。`,m`二つの三角形の面積は左が $\frac{2\cdot2}2=2$、右が $\frac{1\cdot1}2=\frac12$。左は軸の下なので、定積分は $-2+\frac12=-\frac32$、面積は $2+\frac12=\frac52$ です。`))
 ],"m3-definite-meaning");
 
 add("between-curves","二曲線の間の面積","同じ横座標で上の曲線から下の曲線を引くと、縦の帯の高さが出ます。",[
@@ -157,7 +157,7 @@ add("disk-volume","回転体と円板の断面","軸から曲線までの線分�
  q("disk-setup",m`$0\le x\le1$、$0\le y\le e^x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1e^{2x}\,dx$。`,m`断面は半径 $e^x$ の円なので、$A=\pi r^2$ を使います。`,m`$r=e^x>0$ より $A=\pi(e^x)^2=\pi e^{2x}$。`),
  q("disk-value",m`$0\le x\le1$、$0\le y\le e^x$ の $x$ 軸回転の体積は？`,m`$\dfrac\pi2(e^2-1)$。`,m`$\left(\dfrac12e^{2x}\right)'=e^{2x}$ なので、原始関数は $\dfrac12e^{2x}$ です。`,m`$\pi\left[\dfrac12e^{2x}\right]_0^1=\dfrac\pi2(e^2-1)$。`),
  q("disk-setup",m`$0\le x\le2$、$0\le y\le1$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^2 1\,dx$。`,m`断面は半径一定の円です。`,m`$A=\pi$、長さ方向は $[0,2]$。`),
- q("disk-value",m`$0\le x\le2$、$0\le y\le1$ の $x$ 軸回転の体積は？`,m`$2\pi$。`,m`円柱の体積としても確認できます。`,m`$\pi\int_0^2 1\,dx=2\pi$。底面積 $\pi$、高さ $2$。`)
+ withResult(q("disk-value",m`$0\le x\le2$、$0\le y\le1$ の $x$ 軸回転の体積は？`,m`$2\pi$。`,m`$x$ 軸に垂直に切った円の半径を読み取ります。`,m`$x$ 軸から上端までの距離は常に $1$。断面積は $\pi\cdot1^2=\pi$ なので、体積は $\int_0^2\pi\,dx=2\pi$ です。`))
 ],[
  q("disk-setup",m`$0\le x\le2$、$0\le y\le\sqrt x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^2x\,dx$。`,m`半径の二乗は $x$。`,m`$A=\pi(\sqrt x)^2=\pi x$ を、体積の式 $V=\int_0^2 A(x)\,dx$ に入れます。`),
  q("disk-value",m`$0\le x\le2$、$0\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$2\pi$。`,m`円板の断面積を積分します。`,m`$\pi\left[\dfrac{x^2}{2}\right]_0^2=2\pi$。`)
@@ -233,7 +233,7 @@ add("graph-length","曲線の長さと小線分","曲線の短い区間を線分
  q("length-value",m`$\sqrt{1+\left(\dfrac34\right)^2}$ は？`,m`$\dfrac54$。`,m`根号の中を通分します。`,m`$\sqrt{\dfrac{25}{16}}=\dfrac54$。`)
 ],[
  q("length-setup",m`$y=2x$、$0\le x\le1$ の長さの積分は？`,m`$\int_0^1\sqrt{1+2^2}\,dx$。`,m`縦の変化率は $f'(x)=2$。弧長の式 $\sqrt{1+f'(x)^2}$ にこの $2$ を入れます。`,m`$f'=2$、微小長さは $\sqrt5\,dx$。`),
- q("length-value",m`$y=\dfrac34x$、$0\le x\le4$ の長さは？`,m`$5$。`,m`根号は一定です。`,m`$\int_0^4\dfrac54\,dx=5$。両端の距離 $\sqrt{4^2+3^2}=5$ と一致します。`)
+ withResult(q("length-value",m`$y=\dfrac34x$、$0\le x\le4$ の長さは？`,m`$5$。`,m`傾きが一定のとき、$\sqrt{1+(y')^2}$ はどうなりますか。`,m`$y'=\frac34$ なので $\sqrt{1+(\frac34)^2}=\frac54$。長さは $\int_0^4\frac54\,dx=5$。両端の距離 $\sqrt{4^2+3^2}=5$ と一致します。`))
 ],[
  q("length-setup",m`曲線 $y=2x^2+1$ のうち、$0\le x\le2$ の部分の長さを積分で表しなさい。`,m`$\displaystyle\int_0^2\sqrt{1+16x^2}\,dx$。`,
   m`短い区間の傾きから長さを作ります。根号の中で二乗するのは、曲線の高さですか、傾きですか。`,
@@ -253,7 +253,7 @@ add("parametric-length","媒介変数と曲線の長さ","同じ時刻での横�
  m`速さを時間で積分すると、同じ部分を往復したときにその長さを二度数えます。図形そのものの長さには、一度だけたどる範囲を使います。`
 ],m`両方の座標を微分し、二乗和の平方根と媒介変数の範囲をそろえます。`,[
  ex("円の速さは一定",q("param-speed",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の速さを求め、長さの積分を立てなさい。`,m`速さは $1$、$L=\int_0^{\frac\pi2}1\,dt$。`,m`横と縦の速度を直角二辺と見ると、斜辺の長さが速さです。`,m`$x'=-\sin t$、$y'=\cos t$。$\sqrt{\sin^2t+\cos^2t}=1$。四分円を一度たどります。`)),
- ex("速さを範囲全体で積分",q("param-length",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線の長さは？`,m`$\dfrac\pi2$。`,m`速さと範囲を確認します。`,m`速さは $1$。$L=\int_0^{\frac\pi2}1\,dt=\dfrac\pi2$。単位円周の四分の一です。`))
+ ex("速さを範囲全体で積分",withResult(q("param-length",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線の長さは？`,m`$\dfrac\pi2$。`,m`$x$ と $y$ の変化率は $-\sin t$ と $\cos t$。それぞれを二乗して足すと $1$ です。`,m`速さは $\sqrt{\sin^2 t+\cos^2 t}=1$。長さは $L=\int_0^{\frac\pi2}1\,dt=\frac\pi2$ で、単位円の円周の $4$ 分の $1$ です。`)))
 ],[s("param-speed","座標の微分の二乗和",m`座標が連続微分可能な曲線で、微小な横・縦の変化を三平方で合成します。`,m`v=\sqrt{x'(t)^2+y'(t)^2}`,m`$x=5t$、$y=12t$ の速さは？`,m`$x'=5$、$y'=12$ なので、$\sqrt{5^2+12^2}=13$ です。`),
  s("param-length","一度たどる範囲を確認",m`連続微分可能な表示で、速さを媒介変数の区間全体で積分します。重複してたどった部分は重複して数えるので、図形の長さでは一度だけたどる範囲を使います。`,m`L=\int_\alpha^\beta v(t)\,dt`,m`$x=4\cos t$、$y=4\sin t$、$0\le t\le\pi$ でたどる曲線の長さは？`,m`半径 $4$ の上半円を一度たどります。速さは $\sqrt{16\sin^2 t+16\cos^2 t}=4$ なので、長さは $\int_0^\pi4\,dt=4\pi$ です。`)],[
  q("param-speed",m`$x=\cos t$、$y=\sin t$ をそれぞれ微分すると？`,m`$x'=-\sin t$、$y'=\cos t$。`,m`微分したとき、どちらに負号が付きますか。`,m`$(\cos t)'=-\sin t$、$(\sin t)'=\cos t$ を、それぞれの座標に使います。`),
@@ -263,7 +263,7 @@ add("parametric-length","媒介変数と曲線の長さ","同じ時刻での横�
  q("param-length",m`$x=2\cos t$、$y=2\sin t$、$0\le t\le\pi$ の長さは？`,m`$2\pi$。`,m`半円の速さは一定です。`,m`$L=\int_0^\pi2\,dt=2\pi$。`)
 ],[
  q("param-speed",m`$x=3t$、$y=4t$、$0\le t\le1$ の速さと長さの積分は？`,m`速さ $5$、$\int_0^1 5\,dt$。`,m`一定の二つの変化率を合わせます。`,m`$x'=3$、$y'=4$、速さ $\sqrt{9+16}=5$。`),
- q("param-length",m`$x=3t$、$y=4t$、$0\le t\le1$ の長さは？`,m`$5$。`,m`線分を一方向にたどります。`,m`$\int_0^1 5\,dt=5$。両端の距離とも一致します。`),
+ withResult(q("param-length",m`$x=3t$、$y=4t$、$0\le t\le1$ の長さは？`,m`$5$。`,m`横と縦の速度から、三平方の定理で速さを求めます。`,m`横と縦の速度は $3$ と $4$ なので、速さは $\sqrt{3^2+4^2}=5$。長さは $\int_0^1 5\,dt=5$ です。一直線に進むので両端の距離と一致します。`)),
  q("param-speed",m`$x=t$、$y=t^2$、$0\le t\le1$ の速さと長さの積分は？計算は不要です。`,m`速さ $\sqrt{1+4t^2}$、$\int_0^1\sqrt{1+4t^2}\,dt$。`,m`速さは横・縦の変化率の二乗和の平方根なので、$x'(t)$ と $y'(t)$ を求めます。`,m`$x'=1$、$y'=2t$ より速さは $\sqrt{1+(2t)^2}$。$x$ が増加し一度だけたどります。`),
  q("param-length",m`$x=3\cos t$、$y=3\sin t$、$0\le t\le\dfrac\pi2$ の長さは？`,m`$\dfrac{3\pi}{2}$。`,m`半径 $3$ の四分円です。`,m`速さ $\sqrt{9\sin^2t+9\cos^2t}=3$。$\int_0^{\frac\pi2}3\,dt=\dfrac{3\pi}{2}$。`),
  q("param-speed",m`$x=1-t$、$y=2t$、$0\le t\le1$ の速さと長さの積分は？`,m`速さ $\sqrt5$、$\int_0^1\sqrt5\,dt$。`,m`横の変化率が負でも二乗します。`,m`$x'=-1$、$y'=2$ より $\sqrt{1+4}=\sqrt5$。`),
