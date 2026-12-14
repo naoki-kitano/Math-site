@@ -242,3 +242,43 @@ test('formula choices include both outcomes, three-term distribution and common-
     }
   }
 });
+test('repeating decimals define the variable and align the repeating block before subtraction',()=>{
+  const data=drafts.find(t=>t.lesson.slug==='m1-real-numbers').exercises.filter(q=>q.family==='repeating-decimal');
+  assert.equal(data.length,4);
+  for(const q of data){
+    const block=q.prompt.match(/（\$(\d+)\$/)[1];
+    const digits=q.prompt.split('$')[1],factor=10**block.length;
+    const text=q.steps.map(s=>s.text).join('\n');
+    const fraction=q.answer.match(/\\dfrac\{?(\d)\}?\{?(\d+)\}?/);
+    assert.ok(fraction,q.id);
+    assert.equal(Number(fraction[1])*(factor-1),Number(fraction[2])*Number(block));
+    assert.ok(text.includes('a='+digits),q.id);
+    assert.ok(text.includes(factor+'a-a='+block+'$'),q.id);
+    assert.ok(text.endsWith('='+q.answer.slice(1)),q.id);
+    assert.equal(q.answerInSteps,true);
+  }
+});
+test('a finished expansion and its reasoning are visible together without suppressing different judgments',()=>{
+  for(const {lesson,exercises} of drafts){
+    if(!['m1-real-numbers','m1-substitution','m1-like-terms','m1-distributive-expansion','m1-product-identities'].includes(lesson.slug))continue;
+    for(const q of exercises){
+      const w=q.steps.map(s=>s.text).join('\n');
+      if(q.family==='choice'){
+        assert.match(q.answer,/使え/);
+        assert.ok(!q.answerInSteps);
+        continue;
+      }
+      if(!q.answerInSteps)continue;
+      if(q.family==='common'){
+        assert.match(w,/和 .*一次の係数、積 .*定数項/);
+        assert.ok(w.includes('='+q.answer.split('$')[1]+'$'),q.id);
+      }else if(q.family==='power-scope'){
+        for(const result of q.answer.split('。')[0].matchAll(/\$([^$]+)\$/g))assert.ok(w.includes('='+result[1]+'$'),q.id);
+        if(q.prompt.includes('違い'))assert.ok(w.includes('係数 $2$ も二乗'));
+      }else{
+        const answer=q.answer.match(/^\$([^$]+)\$。$/);
+        if(answer)assert.ok(w.includes(answer[1]+'$'),q.id);
+      }
+    }
+  }
+});
