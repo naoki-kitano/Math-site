@@ -8,7 +8,7 @@ const {originalTriangle,rotateClockwise}=await import(contentModule(new URL('../
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
 test('inline math gets a breakable space after a Japanese sentence ending',async()=>{
- const {MathText}=await loadDisplay('MathText');
+ const {MathText,Formula}=await loadDisplay('MathText');
  const render=text=>renderToStaticMarkup(React.createElement(MathText,{text}));
  const afterPeriod=render('$y=u^3$。$x$');
  assert.match(afterPeriod,/class="formula-phrase">.*。<\/span><span> <\/span><span class="formula" data-tex="x">/);
@@ -20,10 +20,18 @@ test('inline math gets a breakable space after a Japanese sentence ending',async
  }
  assert.ok(!render('$x$ から').includes('formula-phrase'));
  const grouped=render('傾き（$x\\ne0$）。$y$');
- assert.match(grouped,/傾き<\/span><span class="formula-phrase parenthesized with-stop">（<span class="formula"/);
+ assert.match(grouped,/傾き<\/span><span class="formula-phrase three-marks">（<span class="formula"/);
  assert.match(grouped,/）。<\/span><span> <\/span><span class="formula" data-tex="y"/);
  assert.equal(grouped,render('傾き（$x\\ne0$）。 $y$'));
- assert.ok(!render('（$x$ は整数）').includes('parenthesized'));
+ assert.match(render('（$x$ は整数）'),/class="formula-phrase">（<span class="formula"[^]*<\/span><span> は整数）/);
+ assert.match(render('「$x$ の値は $1$」。$y$'),/class="formula-phrase">「<span class="formula"[^]*の値は <\/span><span class="formula-phrase two-marks">[^]*」。<\/span><span> <\/span>/);
+ for(const source of ['「$x$、$y$」','（点 $A$）（点 $B$）','「$p$ ならば $q$」の対偶','（$k$ は整数）','「$P$」と「$Q$」。']){
+  let html=render(source);
+  for(const [math,tex] of source.matchAll(/\$([^$]+)\$/g)){
+   html=html.replace(renderToStaticMarkup(React.createElement(Formula,{tex})),()=>math);
+  }
+  assert.equal(html.replace(/<[^>]*>/g,''),source);
+ }
  const repeated=render('（$a$）（$b$）。');
  assert.equal(repeated.split("（").length,3);
  assert.equal(repeated.split("）").length,3);

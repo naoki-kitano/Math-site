@@ -216,11 +216,11 @@
   white-space: normal;
 }
 
-/* Keep the stop with the formula. Reserve a full Japanese character even
+/* Keep Japanese punctuation with the formula. Reserve its full width even
    when a long expression wraps at its own mathematical break points. */
 .formula-phrase {white-space: nowrap}
-.formula-phrase.parenthesized > .formula {max-width: calc(100% - 2em)}
-.formula-phrase.parenthesized.with-stop > .formula {max-width: calc(100% - 3em)}
+.formula-phrase.two-marks > .formula {max-width: calc(100% - 2em)}
+.formula-phrase.three-marks > .formula {max-width: calc(100% - 3em)}
 .formula-phrase > .formula {display: inline-block; max-width: calc(100% - 1em); white-space: normal}
 
 /* Let the last KaTeX segment and the Japanese stop share a line.

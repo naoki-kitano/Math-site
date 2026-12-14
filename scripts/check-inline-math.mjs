@@ -22,7 +22,8 @@ function collect(value,source){
   if(value&&typeof value==="object"){
     for(const v of Object.values(value))collect(v,source);
   }else if(typeof value==="string"&&value.includes("$")){
-    for(const [phrase] of value.matchAll(/（\$[^$\n]+\$）[。、]?|\$[^$\n]+\$[。、]/g)){
+    for(const [phrase] of value.matchAll(/[（「]?\$[^$\n]+\$(?:[）」][。、]?|[。、])?/g)){
+      if(phrase.startsWith("$")&&phrase.endsWith("$"))continue;
       if(!phrases.has(phrase))phrases.set(phrase,source);
     }
   }
@@ -54,7 +55,7 @@ try{
     const batch=samples.slice(i,i+100);
     const html=batch.map(({phrase},j)=>'<p class="math-paragraph">'+(j%2?"例えば":"値を求めると、")+
       renderToStaticMarkup(React.createElement(MathText,{text:phrase}))+"次に進みます。</p>").join("");
-    const report=await page.evaluate(async({html,widths})=>{
+    const report=await page.evaluate(async({html,widths,phrases})=>{
       const card=document.querySelector(".repair-card");
       card.innerHTML=html;
       if(card.querySelector(".math-error,.katex-error"))throw Error("undeclared or invalid expression");
@@ -62,7 +63,7 @@ try{
       const markRect=node=>{
         const r=document.createRange();
         r.setStart(node,0);
-        r.setEnd(node,1);
+        r.setEnd(node,node.length);
         return r.getBoundingClientRect();
       };
       const rows=Array.from(card.children);
@@ -75,18 +76,25 @@ try{
           const boxes=[...p.querySelectorAll(".formula-phrase .katex > .katex-html > .base")]
             .map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);
           if(!group||!boxes.length){failures.push({index,reason:"missing"});continue;}
-          const first=boxes[0],last=boxes.at(-1),mark=markRect(group.lastChild);
+          const first=boxes[0],last=boxes.at(-1);
+          const open=group.firstChild.nodeType===Node.TEXT_NODE?group.firstChild:null;
+          const close=group.lastChild.nodeType===Node.TEXT_NODE?group.lastChild:null;
+          const [before,,after]=phrases[index].split("$");
+          if((open?.data??"")!==before||(close?.data??"")!==after){
+            failures.push({index,reason:"detached punctuation"});continue;
+          }
           if(first.bottom<last.top)wrapped++;
-          const gap=Math.round(mark.left-last.right);
-          const over=Math.round(Math.max(mark.right,...boxes.map(r=>r.right))-p.getBoundingClientRect().right);
-          const open=group.classList.contains("parenthesized")?markRect(group.firstChild):null;
-          if(Math.abs(gap)>3||mark.top>=last.bottom||over>2||open&&open.bottom<=first.top){
-            failures.push({index,gap,over,misplacedOpen:!!open&&open.bottom<=first.top});
+          const prefix=open&&markRect(open),suffix=close&&markRect(close);
+          const gap=suffix?Math.round(suffix.left-last.right):0;
+          const over=Math.round(Math.max(suffix?.right??0,...boxes.map(r=>r.right))-p.getBoundingClientRect().right);
+          const misplacedOpen=!!prefix&&(prefix.bottom<=first.top||Math.abs(prefix.right-first.left)>3);
+          if(Math.abs(gap)>3||suffix&&suffix.top>=last.bottom||over>2||misplacedOpen){
+            failures.push({index,gap,over,misplacedOpen});
           }
         }
         return {wrapped,failures};
       });
-    },{html,widths});
+    },{html,widths,phrases:batch.map(b=>b.phrase)});
     for(const [j,{wrapped,failures}] of report.entries()){
       stats[j].checked+=batch.length;
       stats[j].wrapped+=wrapped;
