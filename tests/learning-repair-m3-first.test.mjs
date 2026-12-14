@@ -140,9 +140,15 @@ test('the approach direction, cancelled factors and value at the point survive t
 test('a term is distinct from a partial sum, and a convergent sequence need not give a convergent series',()=>{
   const q=(slug,n)=>byId.get('m3-'+slug+'-'+n+'-v1');
   const work=(slug,n)=>q(slug,n).steps.map(s=>s.text).join(' ');
-  for(const n of [4,8,12]){
-    const text=work('sequence-basics',n);
-    assert.match(text,/(?:a_1=|初項は \$)S_1.*n\\ge2.*a_n=.*n=1.*=S_1/);
+  for(const item of [4,8,12].map(n=>q('sequence-basics',n)).concat(q('sequences-check',15))){
+    const [derive,check]=item.steps;
+    assert.match(derive.text,/n\\ge2.*S_\{n-1\}.*一項/);
+    assert.match(derive.tex,/a_n&=S_n-S_\{n-1\}/);
+    assert.ok(derive.tex.includes('&='+item.answer.slice(5,-1)),item.id);
+    assert.match(check.text,/a_1=S_1=.*n=1.*初項/);
+    assert.ok(check.tex.startsWith(item.answer.slice(1,-1)),item.id);
+    assert.match(check.tex,/n\\ge1/);
+    strict(derive.tex);strict(check.tex);
   }
   const doubling=q('geometric-sequence-limit',10);
   assert.match(doubling.prompt,/初項.*0.*直前の項.*2.*倍/);
