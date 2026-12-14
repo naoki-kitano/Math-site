@@ -13,7 +13,7 @@ export function usePosition(target: number, reduce: boolean, pace = 850) {
     const draw = (now: number) => {
       start ??= now;
       const t = duration ? Math.min(1, (now - start) / duration) : 1;
-      current.current = from + (target - from) * t * t * (3 - 2 * t);
+      current.current = t === 1 ? target : from + (target - from) * t * t * (3 - 2 * t);
       setValue(current.current);
       if (t < 1) frame = requestAnimationFrame(draw);
     };

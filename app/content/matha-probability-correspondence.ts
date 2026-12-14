@@ -1,14 +1,15 @@
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
+import {redDrawProbability} from "../lib/draw-bag";
 const m=String.raw;
-const picture=(kind:string,stage:number):FormulaStep['diagram']=>({kind:'ma-probability-'+kind,stage,animated:kind==='posterior'});
+const picture=(kind:string,stage:number):FormulaStep['diagram']=>({kind:'ma-probability-'+kind,stage,animated:kind==='posterior'||kind==='replacement'});
 export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
  'ma-events':{title:'全結果から、条件に合う結果を残す',goal:'試行と事象を対応させます。',check:'',steps:[
   {label:'一つの結果',text:m`結果が偶然に決まり、同じ条件で繰り返せる操作が試行です。硬貨を二回投げると、表裏と裏表は別の結果です。`,formulas:[],diagram:picture('events',0)},
   {label:'事象に含まれる結果',text:'「表がちょうど一回」という条件に合う二列を集めます。この結果の集まりが事象です。',formulas:[],diagram:picture('events',1)}
  ]},
- 'ma-equally-likely':{title:'等確率なのは、色ではなく一個ずつの玉',goal:'数える対象を確かめます。',check:'',steps:[
-  {label:'等確率な結果',text:'同じ色の玉も番号で区別します。五個の玉から一個を等確率で選びます。',formulas:[],diagram:picture('equal',0)},
-  {label:'同じ色を集める',text:m`赤の玉は $3$ 個、青は $2$ 個。等確率なのは玉一つずつです。`,formulas:[],diagram:picture('equal',1)},
+ 'ma-equally-likely':{title:'玉の色も同じ確率？',goal:'数える対象を確かめます。',check:'',steps:[
+  {label:'等確率な結果',text:m`袋の中の赤玉 $3$ 個と青玉 $2$ 個から、一個を等確率で引きます。どの玉も、選ばれる確率は $\frac15$ です。`,formulas:[],diagram:picture('equal',0)},
+  {label:'同じ色を集める',text:'赤が出るのは、三つの赤玉のどれかを引いたときです。青が出るのは二通りなので、赤の方が出やすくなります。',formulas:[],diagram:picture('equal',1)},
   {label:'個数を割合へ',text:'分母も分子も、等確率で選ばれる玉の個数です。',formulas:[m`P(\text{赤})=\frac35`,m`P(\text{青})=\frac25`]}
  ]},
  'ma-probability-count':{title:'二個の組で数える',goal:'場合の数を確率に対応させます。',check:'',steps:[
@@ -33,15 +34,15 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'終点の確率',text:m`最初に赤を引く確率は $\frac14$。戻して混ぜるので、そのうち $\frac34$ が次に青を引く経路です。`,formulas:[],diagram:picture('tree',1)},
   {label:'必要な経路を合わせる',text:'違う色になるのは赤・青と青・赤。二つは同時には起きないので、確率を足します。',formulas:[m`\frac3{16}+\frac3{16}=\frac38`],diagram:picture('tree',2)}
  ]},
- 'ma-replacement':{title:'次の袋の中身を、分子と分母へ',goal:'戻す操作の有無を確率に対応させます。',check:'',steps:[
-  {label:'引く前',text:'最初が赤である確率は、赤の個数を全体の個数で割って求めます。',formulas:[m`P(\text{最初が赤})=\frac35`],diagram:picture('replacement',0)},
-  {label:'戻さない',text:'赤を一個引いて戻さないと、赤も全体も一個ずつ減ります。',formulas:[m`P_{\text{最初が赤}}(\text{次が赤})=\frac24`],diagram:picture('replacement',1)},
-  {label:'戻す',text:m`戻した袋は赤 $3$ 個、全体 $5$ 個。二回目も赤の確率は $\frac35$ です。`,formulas:[m`\text{戻す場合：}\frac35`],diagram:picture('replacement',2)}
+ 'ma-replacement':{title:'玉を戻すと確率はどう変わる？',goal:'戻す操作の有無を確率に対応させます。',check:'',steps:[
+  {label:'引く前',text:m`赤玉 $3$ 個と青玉 $2$ 個の袋から、一個ずつ二回引きます。毎回、袋の中のどの玉も同じ確率で引きます。`,formulas:[redDrawProbability(0)],diagram:picture('replacement',0)},
+  {label:'戻さない',text:'最初に引いた赤玉を戻さないと、袋の中の赤玉も、玉の総数も一個ずつ減ります。',formulas:[redDrawProbability(1)],diagram:picture('replacement',1)},
+  {label:'戻す',text:'最初の赤玉を戻してよく混ぜると、袋の中身は元通りです。次に赤を引く確率も最初と同じです。',formulas:[redDrawProbability(2)],diagram:picture('replacement',2)}
  ]},
- 'ma-independent-trials':{title:'二つの条件を、別々の軸で絞る',goal:'独立な試行の積を組の数で確かめます。',check:'公平なさいころを独立に $2$ 回投げます。',steps:[
-  {label:'第一の条件',text:m`各マスの確率は $\frac1{36}$。$1$ 回目の目が $4$ 以上の $3$ 行を選びます。`,formulas:[],diagram:picture('independent',0)},
-  {label:'第二の条件',text:m`$2$ 回目の目が $3$ の倍数の $2$ 列と重なるのは、$3\times2=6$ マスです。`,formulas:[],diagram:picture('independent',1)},
-  {label:'個数の積と確率の積',text:'第一の結果で第二の確率が変わらないため、二つの割合を掛けられます。',formulas:[m`\frac{3\times2}{6\times6}=\frac36\times\frac26=\frac16`]}
+ 'ma-independent-trials':{title:'二つの条件が重なるマス',goal:'独立な試行の積を組の数で確かめます。',check:'',steps:[
+  {label:'第一の条件',text:m`公平なさいころを独立に二回投げます。一回目が $4$ 以上で、二回目が $3$ の倍数になる確率は？ まず一回目の条件に合う三行を選びます。`,formulas:[],diagram:picture('independent',0)},
+  {label:'第二の条件',text:m`二回目が $3$ の倍数になる二列を選びます。三行と二列が重なるのは $3\times2=6$ マスです。`,formulas:[],diagram:picture('independent',1)},
+  {label:'個数の積と確率の積',text:m`独立なので、一回目の目にかかわらず、二回目の各面は等確率です。全 $36$ マスが等確率なので、行と列の割合を掛けます。`,formulas:[m`\frac{3\times2}{6\times6}=\frac36\times\frac26=\frac16`]}
  ]},
  'ma-repeated-trials':{title:'並びの数と確率',goal:'反復試行の公式の二つの役割を分けます。',check:'',steps:[
   {label:'一つの並び',text:'公平な硬貨を独立に三回投げます。表が二回出る並びの一つは「表・表・裏」です。',formulas:[],diagram:picture('repeated',0)},

@@ -42,3 +42,35 @@ test("both moving and still views preserve the unit and delay the conclusion",()
     }
   }
 });
+test("subtract the first ball from the sample space and from its own colour",async()=>{
+  const {contentsAfterRed}=await loadContent("../lib/draw-bag");
+  const bag=lessons["ma-replacement"];
+  const html=frames("ma-replacement");
+  for(const [stage,red,total] of [[0,3,5],[1,2,4],[2,3,5]]){
+    assert.deepEqual(contentsAfterRed(stage),{red,blue:2,total});
+    assert.equal(html[stage].match(/<circle /g)?.length,5);
+    assert.ok(html[stage].includes("赤玉"+red+"個、青玉2個、全部で"+total+"個"));
+    assert.equal(html[stage].includes("袋の外"),stage===1);
+    assert.ok(bag.steps[stage].formulas[0].endsWith("\\frac"+red+total));
+    assert.ok(!bag.steps[stage].formulas[0].includes("P_"),"the subscript convention comes later");
+  }
+});
+
+test("compare the same side lengths in both angle bisectors before disclosing the answers",async()=>{
+  const {geometryStructureData}=await loadDisplay("MathAGeometryStructure");
+  const length=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+  for(const stage of [0,1]){
+    const {points:{A,B,C,D,E},arcs,edgeLabels}=geometryStructureData("ma-geometry-bisector",stage);
+    assert.deepEqual([length(A,B),length(A,C),length(B,C)],[6,9,10]);
+    const division=stage?E:D;
+    assert.deepEqual([length(B,division),length(C,division)],stage?[20,30]:[4,6]);
+    const [a,b]=arcs.map(arc=>arc.end-arc.start);
+    assert.ok(Math.abs(a-b)<1e-7);
+    assert.ok(edgeLabels.every(({tex})=>["6","9","10"].includes(tex)));
+  }
+  const html=frames("ma-angle-bisector");
+  for(const i of [1,3]){
+    assert.equal(html[i].match(/<rect /g)?.length,5);
+    assert.ok(html[i].includes("BC=10"));
+  }
+});

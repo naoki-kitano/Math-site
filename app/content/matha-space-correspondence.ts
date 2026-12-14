@@ -41,7 +41,7 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
  "ma-space-lines":{
   title:"二直線の位置関係",goal:"直方体の二直線を分類します。",check:"辺を含む直線は、両方向へ延長して考えます。",
   steps:[
-   {label:"平行な二直線",text:m`下の面を $ABCD$、上の面を $EFGH$ とします。$AB$ と $EF$ は長方形 $ABFE$ の向かい合う辺なので、平行です。`,formulas:[m`{\color{#176c82}{AB}}\parallel{\color{#936114}{EF}}`],diagram:d("lines",0)},
+   {label:"平行な二直線",text:m`直方体の下面を $ABCD$、上面を $EFGH$ とします。$AB$ と $EF$ は長方形 $ABFE$ の向かい合う辺なので、平行です。`,formulas:[m`{\color{#176c82}{AB}}\parallel{\color{#936114}{EF}}`],diagram:d("lines",0)},
    {label:"共有点がある二直線",text:m`$AB$ と $BC$ は、どちらも点 $B$ を通ります。この共有点で交わります。`,formulas:[],diagram:d("lines",1)},
    {label:"ねじれの位置",text:m`$CG$ が底面と交わる点は $C$ だけで、$C$ は $AB$ 上にありません。さらに $CG$ は底面に垂直なので、$AB$ と平行でもありません。`,formulas:[m`AB\text{ と }CG\text{ はねじれの位置}`],diagram:d("lines",2)},
    {label:"見取図の交差と区別する",text:m`$AC$ と $FH$ は異なる平行な面にあり、交わりません。$FH$ は $BD$ と平行で $AC$ とは平行でないので、ねじれの位置です。`,formulas:[],diagram:d("lines",3)}

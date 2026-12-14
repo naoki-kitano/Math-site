@@ -753,11 +753,11 @@ export const countingOperations: OperationMap = {
     true,
   ),
   "ma-replacement": view(
-    "引いた玉を袋へ戻す",
+    "青玉を引いたら、次の赤玉の確率は？",
     [
-      "赤玉2個と青玉1個から1個を等確率で引きます。赤玉が出たとします。",
-      "引いた玉を外に置くと、袋に残る2個のうち赤玉は1個です。",
-      "玉を戻して混ぜれば、次に赤を引く確率は元の $\\frac23$ です。",
+      "赤玉 $2$ 個と青玉 $2$ 個の袋から、毎回どの玉も等確率で引きます。最初に青玉を引きます。",
+      "青玉を戻さないと、赤玉は $2$ 個のまま、全体だけ $3$ 個に減ります。次に赤を引く確率は $\\frac23$ です。",
+      "青玉を戻してよく混ぜると、全体は $4$ 個に戻ります。次に赤を引く確率は $\\frac24=\\frac12$ です。",
     ],
     (t) => {
       const p = t <= 1 ? t : 2 - t;
@@ -777,11 +777,12 @@ export const countingOperations: OperationMap = {
           {(
             [
               [79, 70],
-              [153, 76],
-              [100, 107],
+              [79, 107],
+              [153, 70],
+              [153, 107],
             ] as Point[]
           ).map((start, i) => {
-            const at = i === 1 ? between(start, [252, 77], p) : start;
+            const at = i === 2 ? between(start, [252, 77], p) : start;
             return (
               <circle
                 key={i}

@@ -3,10 +3,10 @@ const m=String.raw;
 const view=(kind:string,stage:number):FormulaStep['diagram']=>({kind:'ma-counting-'+kind,stage,animated:kind==='circle'||kind==='combination'});
 export const mathACountingCorrespondence:Record<string,FormulaLesson>={
  'ma-listing':{
-  title:'一つの枠が、一つの組',goal:'行と列に沿って、すべての組を調べます。',check:'左はシャツ、右は帽子の番号。',
+  title:'一つの枠が、一つの組',goal:'行と列に沿って、すべての組を調べます。',check:'',
   steps:[
-   {label:'行を一つ固定',text:m`シャツ $1$ に、すべての帽子を合わせます。表の一枠が一組です。`,formulas:[],diagram:view('listing',0)},
-   {label:'残りの行を埋める',text:m`同じ行ではシャツが同じです。帽子を一つずつ変えると、各組が一枠ずつ埋まります。`,formulas:[],diagram:view('listing',1)},
+   {label:'行を一つ固定',text:m`シャツ $3$ 枚と帽子 $2$ 個から一つずつ選びます。まずシャツ $1$ に帽子を一つずつ組み合わせます。`,formulas:[],diagram:view('listing',0)},
+   {label:'残りの行を埋める',text:'一つの行ではシャツの番号を固定し、帽子の番号だけを変えます。表の一枠が一組です。',formulas:[],diagram:view('listing',1)},
    {label:'一組ずつ数えた全体',text:m`各行に $2$ 組ずつ、全部で $3$ 行あります。すべての枠を一度ずつ数えます。`,formulas:[],diagram:view('listing',2)}
   ]
  },
@@ -36,20 +36,20 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-permutation':{
-  title:'場所ごとの候補数',goal:'積の各因子が何を数えているか見ます。',check:m`異なる $5$ 人から $3$ 人。発表は一人一度です。`,
+  title:'場所ごとの候補数',goal:'積の各因子が何を数えているか見ます。',check:'',
   steps:[
-   {label:'一番目の人',text:m`一番目には、まだ誰も使っていないので $5$ 人から選べます。`,formulas:[],diagram:view('permutation',0)},
+   {label:'一番目の人',text:m`$5$ 人から $3$ 人を選び、発表順を決めます。一人一度だけ発表します。最初は $5$ 人の誰でも選べます。`,formulas:[],diagram:view('permutation',0)},
    {label:'使った人を除く',text:m`一番目が誰でも、二番目の候補は残る $4$ 人。その二人を除くと三番目は $3$ 人です。`,formulas:[],diagram:view('permutation',1)},
-   {label:'三つの場所を決める',text:m`一つの発表順に、三つの選択が対応します。選ばれなかった $2$ 人の順序は決めません。`,formulas:[],diagram:view('permutation',2)},
+   {label:'三つの場所を決める',text:m`一番目から順に候補の数を掛けます。選ばれなかった $2$ 人の順序は決めません。`,formulas:[],diagram:view('permutation',2)},
    {label:'階乗の式とつなぐ',text:m`最初の $3$ 人が同じでも、残り $2$ 人を入れ替えると $5!$ では別に数えます。この $2!$ で割ります。`,formulas:[m`{}_5P_3=5\times4\times3`,m`=\frac{5!}{2!}=60`]}
   ]
  },
  'ma-repeated-choice':{
-  title:'先頭と再使用の条件',goal:'各桁の候補を別々に確かめます。',check:m`数字 $0,1,2,3$ を、繰り返し使えます。`,
+  title:'先頭と再使用の条件',goal:'各桁の候補を別々に確かめます。',check:'',
   steps:[
-   {label:'先頭も0にできる',text:m`暗証番号なら、どの桁でも同じ $4$ 種類を選べます。`,formulas:[],diagram:view('repeated',0)},
-   {label:'候補は減らない',text:m`一度選んだ数字も使えるので、後の桁も $4$ 通りずつです。`,formulas:[],diagram:view('repeated',1)},
-   {label:'三桁の整数に変える',text:m`繰り返し使える数字でも、三桁の整数の先頭には $0$ を置けません。先頭だけ候補が一つ減ります。`,formulas:[],diagram:view('repeated',2)}
+   {label:'先頭も0にできる',text:m`数字 $0,1,2,3$ を繰り返し使って、三桁の暗証番号を作ります。先頭も $0$ でよいので、各桁の候補は四つです。`,formulas:[],diagram:view('repeated',0)},
+   {label:'候補は減らない',text:m`先頭がどの数字でも、残りの二桁はそれぞれ $4$ 通り。三つの桁の候補数を掛けます。`,formulas:[],diagram:view('repeated',1)},
+   {label:'三桁の整数に変える',text:m`同じ数字で三桁の正の整数を作るときも、繰り返し使えます。ただし先頭に $0$ は置けないので、先頭だけ $3$ 通りです。`,formulas:[],diagram:view('repeated',2)}
   ]
  },
  'ma-restricted-permutation':{
@@ -61,10 +61,10 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-circular-permutation':{
-  title:'回転の重複を除く',goal:'一人を基準にして、回転による重複を除きます。',check:'番号のない円卓では回転は同じ、裏返しは別です。',
+  title:'回転の重複を除く',goal:'一人を基準にして、回転による重複を除きます。',check:'',
   steps:[
-   {label:'一人から順に読む',text:m`$A$ から時計回りに読むと、$B,C,D$ の順です。`,formulas:[],diagram:view('circle',0)},
-   {label:'全員を同じだけ回す',text:m`全員を回しても、$A$ から時計回りの順は $B,C,D$ のままです。`,formulas:[],diagram:view('circle',1)},
+   {label:'一人から順に読む',text:m`$A,B,C,D$ の四人が、席に番号のない円卓に座ります。回転で重なる並びは同じとし、裏返しは区別します。`,formulas:[],diagram:view('circle',0)},
+   {label:'全員を同じだけ回す',text:m`全員を回しても、$A$ から時計回りに読めば、$B,C,D$ の順は変わりません。`,formulas:[],diagram:view('circle',1)},
    {label:'基準の人を固定',text:m`$A$ を基準に固定し、残る $3$ 人の時計回りの順序だけを決めます。`,formulas:[],diagram:view('circle',2)},
    {label:'席に番号がある場合',text:m`番号付きの席では、回すと座る席が変わります。$A$ の席も選ぶ必要があります。`,formulas:[],diagram:view('circle',3)}
   ]
@@ -79,10 +79,10 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-order-or-selection':{
-  title:'入れ替えると別か',goal:'順序を区別するか、実際の二つを比べます。',check:'本はそれぞれ異なるものです。',
+  title:'入れ替えると別か',goal:'順序を区別するか、実際の二つを比べます。',check:'',
   steps:[
-   {label:'持っていく本の組',text:m`$A,B$ を持っていくことと、$B,A$ を持っていくことは同じです。選んだ順序は答えに含まれません。`,formulas:[],diagram:view('order',0)},
-   {label:'棚に置いた並び',text:m`左に $A$・右に $B$ と、左に $B$・右に $A$ は違う並びです。場所の担当も答えに含まれます。`,formulas:[],diagram:view('order',1)},
+   {label:'持っていく本の組',text:m`異なる四冊 $A,B,C,D$ から二冊を持っていきます。$A,B$ の順に選んでも、$B,A$ の順に選んでも、持っていく本は同じです。`,formulas:[],diagram:view('order',0)},
+   {label:'棚に置いた並び',text:m`今度は二冊を本棚に並べます。左に $A$、右に $B$ と、左に $B$、右に $A$ は別の並びです。`,formulas:[],diagram:view('order',1)},
    {label:'一組の内部を数えるか',text:m`$4$ 冊から選ぶ二冊組は $6$ 通り。どの組にも左右を入れ替えた二つの並びがあります。`,formulas:[m`{}_4C_2=6`,m`{}_4P_2={}_4C_2\times2!=12`]}
   ]
  },

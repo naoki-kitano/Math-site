@@ -34,6 +34,15 @@ function record(el,end){
     caption:caption.querySelector("[data-tex]").dataset.tex,
     cuts:[...svg.querySelectorAll(":scope > .jr-strip-rule")].map(line=>line.getTotalLength()),
    };
+  }else if(fig.matches(".ma-bag")){
+   const [red,all]=svg.querySelectorAll(":scope > path");
+   const span=path=>[path.getPointAtLength(0).x,path.getPointAtLength(path.getTotalLength()).x];
+   const formula=el.querySelector(".formula-correspondence-lines");
+   info.bag={
+    centers:[...svg.querySelectorAll("circle")].map(c=>c.cx.baseVal.value),
+    red:span(red),all:span(all),
+    fraction:getComputedStyle(formula).visibility==="visible"?formula.querySelector("[data-tex]").dataset.tex:null,
+   };
   }else{
    const [left,right]=svg.querySelectorAll("path[stroke-width='3'],path[stroke-width='3.2']");
    const [a,b]=svg.querySelectorAll("path[stroke-width='8']");
@@ -74,6 +83,20 @@ function checkFrames(frames,kind,from,to){
    near(cuts[0],26);
    assert.equal(cuts.length,5);
    for(const extra of cuts.slice(1))near(extra,26*Math.min(t,1));
+  }else if(kind==="bag"){
+   const {centers,red,all,fraction}=f.bag;
+   assert.equal(centers.length,5);
+   assert.ok(centers.every((x,i)=>i===0||x-centers[i-1]>43));
+   assert.deepEqual(centers.slice(1),[120,176,232,288]);
+   near(centers[0],64-38*(1-Math.abs(t-1)));
+   near(red[0],all[0]);
+   near(red[1],202);near(all[1],314);
+   if(t===f.stage){
+    const count=([a,b])=>centers.filter(x=>x>a&&x<b).length;
+    const r=count(red),n=count(all);
+    assert.equal(r,t===1?2:3);assert.equal(n,r+2);
+    assert.ok(fraction.endsWith("\\frac"+r+n),"the formula and the two ranges disagree");
+   }else assert.equal(fraction,null,"destination fraction shown while drawing");
   }else{
    const [left,right,a,b]=f.radii;
    near(left,a);near(right,b);near(left+right,186);
@@ -88,5 +111,6 @@ await checkOperations({
   ["jr-fractions","fractions",2,panel],
   ["mc-complex-roots","roots",2,panel],
   ["mc-ellipse","ellipse",2,panel],
+  ["ma-replacement","bag",2,panel],
  ],
 });

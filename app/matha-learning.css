@@ -95,3 +95,8 @@
   }
 }
 @keyframes ma-draw-edge { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+
+.ma-bag { width:min(100%,21rem); margin:.3rem auto; }
+.ma-bag > svg { display:block; width:100%; height:auto; }
+.ma-bag-label { display:flex; gap:.15em; justify-content:center; align-items:center; height:100%; font-size:18px; white-space:nowrap; }
+.formula-correspondence-readout:has(.ma-bag[data-changing]) > .formula-correspondence-lines { visibility:hidden; }

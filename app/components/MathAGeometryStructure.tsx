@@ -51,8 +51,24 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
   };
  }
  if(k==='bisector'){
-  if(stage===1)return {points:{E:[0,0],B:[2,0],C:[3,0]},edges:[...edges(['EB'],blue),...edges(['BC'],gold)],offsets:{E:[0,-23],B:[0,-23],C:[0,-23]},edgeLabels:[{a:'E',b:'B',tex:'20',offset:[0,22]},{a:'B',b:'C',tex:'10',offset:[0,22]}],caption:'外点EからB、Cの順。CEはBEとBCの和で、CEからBEを引くとBCになる。'};
-  const p=tri(6,9,10);p.D=[4,0];return {points:p,edges:[...triangleEdges(),...edges(['AD'],undefined,true),...edges(['BD'],blue),...edges(['DC'],gold)],offsets:{B:[-10,18],D:[0,18],C:[10,18]},edgeLabels:[{a:'B',b:'D',tex:'4',offset:[0,19]},{a:'D',b:'C',tex:'6',offset:[0,19]}],caption:'角Aの二等分線で分かれるBDとDCの和はBC'};
+  const p=tri(6,9,10),outside=stage===1;
+  const {A,B,C}=p;
+  // At A the exterior angle runs from the extension of CA to AB.
+  // Measure the radii in the same coordinates as the triangle.
+  const angle=([x,y]:P)=>(Math.atan2(y-A[1],x-A[0])*180/Math.PI+360)%360;
+  const arc=(a:P,b:P,r:number):Arc=>({center:A,r,start:angle(a)+4,end:angle(b)-4,color:blue});
+  if(outside){
+   const E:P=[-20,0],X=lerp(C,A,1.76);
+   return {points:{...p,E,X},labels:{X:''},edges:[...triangleEdges(),...edges(['EB','AX'],undefined,true),...edges(['AE'],blue)],
+    arcs:[arc(X,E,1.9),arc(E,B,1.9)],offsets:{A:[21,-18],E:[-7,20],B:[0,20],C:[12,20]},
+    edgeLabels:[{a:'B',b:'C',tex:'10',offset:[0,21]}],
+    caption:'外角を二等分する直線は辺BCをB側へ延長した先のEを通り、E、B、Cの順に並ぶ。'};
+  }
+  const D:P=[4,0];
+  return {points:{...p,D},edges:[...triangleEdges(),...edges(['AD'],blue)],arcs:[arc(B,D,1.1),arc(D,C,1.1)],
+   offsets:{B:[-10,18],D:[0,18],C:[10,18]},
+   edgeLabels:[{a:'A',b:'B',tex:'6',offset:[-21,-2]},{a:'A',b:'C',tex:'9',offset:[13,-17]}],
+   caption:'角Aの二等分線と辺BCの交点Dは、BとCの間にある。'};
  }
  if(k==='centroid')return {points:{A:[0,3],B:[-2,0],C:[2,0],D:[0,0],G:[0,1],...(stage?{E:[0,2] as P}:{})},edges:[...triangleEdges(),...edges(['AG'],blue),...edges(['GD'],gold)],labels:{E:''},ticks:stage?['E','G']:[],edgeLabels:[{a:'A',b:'G',tex:'2',offset:[-23,0]},{a:'G',b:'D',tex:'1',offset:[-23,0]}],offsets:{B:[-12,18],C:[12,18],D:[0,18],G:[22,0]},caption:'中線AD上でAGは2、GDは1の割合。全体ADは3の割合。'};
  if(k==='centers'){
@@ -121,4 +137,28 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
  }
  return null;
 }
-export default function MathAGeometryStructure({kind,stage}:{kind:string;stage:number;reduce?:boolean}){const data=geometryStructureData(kind,stage);return data?<><GeometrySketch data={data}/>{kind==='ma-geometry-correspondence'&&<div style={{display:'flex',justifyContent:'center',gap:16,flexWrap:'wrap'}}>{['A\\leftrightarrow D','B\\leftrightarrow E','C\\leftrightarrow F'].map(tex=><Formula key={tex} tex={tex}/>)}</div>}</>:null;}
+// The same ratio 2:3 gives five equal parts when placed end to end,
+// but just one extra part when both lengths start at the exterior point.
+function BisectorUnits({outside}:{outside:boolean}){
+ const left=31,right=289,unit=(right-left)/(outside?3:5),middle=left+2*unit;
+ const label=(x:number,y:number,tex:string)=>
+  <foreignObject x={x-50} y={y-17} width={100} height={34}>
+   <div style={{textAlign:"center",lineHeight:"32px",fontSize:19}}><Formula tex={tex}/></div>
+  </foreignObject>;
+ const bar=(x:number,y:number,size:number,color:string)=>
+  Array.from({length:size},(_,i)=><rect key={i} x={x+unit*i} y={y} width={unit} height="19" stroke={color} fill={color} fillOpacity=".16" strokeWidth="2"/>);
+ const start=outside?middle:left;
+ return <figure style={{maxWidth:346,margin:"6px auto"}}>
+  <svg role="img" aria-label={outside?"EからBは二目盛り、EからCは三目盛り。差の一目盛りがBC。":"BからDは二目盛り、DからCは三目盛り。合わせて五目盛りがBC。"} viewBox={outside?"0 0 320 142":"0 0 320 112"} style={{display:"block",width:"100%"}}>
+   {label(left,19,outside?"E":"B")}{label(middle,19,outside?"B":"D")}{label(right,19,"C")}
+   {outside&&<path d={`M${middle} 60V96 M${right} 35V78`} fill="none" stroke={ink} strokeWidth="1.5" strokeDasharray="4 3"/>}
+   {bar(left,39,2,blue)}
+   {bar(outside?left:middle,outside?72:39,3,gold)}
+   <path d={`M${start} ${outside?98:66}v9H${right}v-9`} fill="none" stroke={ink} strokeWidth="2"/>
+   {label((start+right)/2,outside?123:91,"BC=10")}
+  </svg>
+ </figure>;
+}
+export default function MathAGeometryStructure({kind,stage}:{kind:string;stage:number;reduce?:boolean}){
+ if(kind==='ma-geometry-bisector-units')return <BisectorUnits outside={stage===1}/>;
+ const data=geometryStructureData(kind,stage);return data?<><GeometrySketch data={data}/>{kind==='ma-geometry-correspondence'&&<div style={{display:'flex',justifyContent:'center',gap:16,flexWrap:'wrap'}}>{['A\\leftrightarrow D','B\\leftrightarrow E','C\\leftrightarrow F'].map(tex=><Formula key={tex} tex={tex}/>)}</div>}</>:null;}
