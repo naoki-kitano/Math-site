@@ -1,3 +1,4 @@
+import {mathOneOpening} from "./math1-opening";
 import {addMathOneCheck} from "./math1-chapter-decisions";
 import {dataDistributionTopics} from "./math1-data-distributions";
 import {dataSpreadTopics} from "./math1-data-spread";
@@ -66,7 +67,7 @@ math1Chapter5Topics.forEach(({lesson,exercises},i)=>{
   });
  }
 });
-function copy(e:Exercise,stage:"ready"|"guided",key:string){
+function copy(e:Exercise,stage:"ready",key:string){
  const c=math1DataCoverage.find(c=>c.lesson===e.lesson&&c.family===e.family)!;
  const id=`${slug}-${stage}-${key}-v1`;
  math1DataCheckExercises.push({...e,id,lesson:slug,stage,family:c.checkFamily,repair:c.checkFamily});return id;
@@ -79,10 +80,7 @@ for(const [family,key,prompt,answer,hint,working] of [
  const repair=math1DataCoverage.find(c=>c.family===family)!.checkFamily;
  math1DataCheckExercises.push({id:`${slug}-review-${key}-v1`,lesson:slug,stage:"review",family:repair,repair,kind:"paper",prompt,answer,answerInSteps:true,hints:[hint],steps:[{title:"考えて進める",text:working}]});
 }
-const examples=[dataSpreadTopics[0],dataRelationshipTopics[1]].map((bank,n)=>{
- const e=bank.lesson.examples[0],q=bank.exercises.find(q=>q.id===e.guidedIds[0])!;
- return {...e,id:`example-${n+1}`,guidedIds:[copy(q,"guided",String(n+1))]};
-});
+const examples=mathOneOpening(slug,math1DataCheckExercises);
 export const math1DataCheckLesson:Lesson={slug,title:"データの分析の章末確認",chapter:"データの分析",subject:"数学I",section:"章末確認",basicsTitle:"数値を結論につなげる",description:"知りたいことに合う指標を選び、データから言える範囲を考えよう。",introduction:["何のデータかを確かめ、知りたいことに合う図や指標を選びます。中心と散らばり、関連と原因は別のものです。","仮定の下での珍しさを調べても、仮定が真である確率や、その正しさの証明にはなりません。このページの調査・数値は教材用の仮想データです。"],rule:"計算だけで終わらず、その結果が何を表すか、どこまで言えるかを確かめます。",examples,guidedAfterExamples:true,supplements,practiceGroups:groups,warmupIds:[]};
 export const math1Chapter5Lessons=[...math1Chapter5Topics.map(t=>t.lesson),math1DataCheckLesson];
 export const math1Chapter5Exercises=[...math1Chapter5Topics.flatMap(t=>t.exercises),...math1DataCheckExercises];

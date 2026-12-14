@@ -50,13 +50,14 @@ function movingSlope(
   t: number,
   kind: "derivative" | "sign" | "extremum" | "sketch" | "tangent" | "height",
 ) {
-  const isParabola = ["derivative", "tangent", "height"].includes(kind);
-  const f = isParabola ? parabola : cubic;
+  const chapter = kind === "height";
+  const isParabola = kind === "derivative" || kind === "tangent";
+  const f = chapter ? (x:number)=>x**3+3*x**2-1 : isParabola ? parabola : cubic;
   const stops =
     kind === "tangent"
       ? [0, 1]
-      : kind === "height"
-        ? [-1, 0, 1]
+      : chapter
+        ? [-2, -1, 0]
         : kind === "derivative"
           ? [-1, 0, 1.5]
           : kind === "extremum"
@@ -64,19 +65,20 @@ function movingSlope(
             : [-1.9, -1, 1, 1.9];
   const x = along(stops, t),
     y = f(x),
-    slope = isParabola ? 2 * x : 3 * x * x - 3;
+    slope = chapter ? 3*x*(x+2) : isParabola ? 2 * x : 3 * x * x - 3;
   // The segment stays at the same visible length as its direction changes.
   const dx = 0.72 / Math.hypot(1, slope),
     dy = slope * dx;
   return (
     <>
       {p.axes()}
-      {p.curve(f, -1.9, 1.9, kind === "sketch" ? "#d2dbe0" : teal)}
+      {p.curve(f, chapter?-3.08:-1.9, chapter?1.08:1.9, kind === "sketch" ? "#d2dbe0" : teal)}
       {kind === "sketch" && p.curve(f, -1.9, x, teal, 3)}
       {p.line([x, 0], [x, y], grey, 1.2, true)}
       {p.line([x - dx, y - dy], [x + dx, y + dy], gold, 3)}
       {p.dot([x, y], navy, 3)}
-      {(kind === "tangent" || kind === "height") && Number.isInteger(t)
+      {chapter ? Number.isInteger(t)&&p.label([x,y],`(${x},${y})`, x===0?48:x===-1?-83:-54, x===0?14:x===-2?-3:0,72)
+        : kind === "tangent" && Number.isInteger(t)
         ? p.label([x,y], `(${x},${y})`, x < 0 ? -35 : 35, x===0?15:5, 62)
         : (Math.abs(x) < 0.001 || x === -1 || x === 1) && p.label([x, 0], String(x), x === 0 ? -10 : 0, y<0?-14:14)}
     </>
@@ -384,13 +386,13 @@ export const calculusOperations: OperationMap = {
     level,
   ),
   "chapter-six-check": scene(
-    "点の高さと接線の傾きを区別する",
+    "点の高さと接線の傾き",
     [
-      "$y=x^2$ で $x=-1$。点の高さは $1$、接線の傾きは $-2$ です。",
-      "$x=0$ では高さと傾きがともに $0$ になります。",
-      "$x=1$ では左の点と高さが同じでも、傾きは $2$ です。傾きには導関数の値を使います。",
+      "$f(x)=x^3+3x^2-1$ のグラフで接点を動かします。$x=-2$ では高さが $3$、接線の傾きは $0$ です。",
+      "$x=-1$ では高さは $1$。接線は右下がりで傾きは $-3$ です。",
+      "$x=0$ では高さは $-1$。$x=-2$ のときと高さは違っても、接線は同じく水平です。",
     ],
-    [-2.35, 2.35, -0.8, 4.15],
+    [-5.2, 3.2, -2.2, 4.2],
     (p, t) => movingSlope(p, t, "height"),
   ),
   antiderivatives: scene(

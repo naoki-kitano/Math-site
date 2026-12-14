@@ -32,14 +32,14 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
@@ -1323,6 +1323,72 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function completionAt(t){
+    const labels=all("[data-tex]").map(n=>n.dataset.tex);
+    const {half,constant}=task;
+    check(labels[0]===`${2*half}\\div2=${half}`,"halved coefficient");
+    const placed=t>=.87;
+    compare(labels.filter(x=>x.includes("=")).length,1+Number(t>=.43)+Number(placed));
+    if(t>=.43){
+      check(labels[1].includes("{+"+half**2+"}"),"square before correction");
+      check(labels[1].endsWith("{"+(half>0?"+":"")+half+"})^2"),"binomial");
+    }
+    if(placed){
+      check(labels.at(-1).includes("{-"+half**2+"}+"+constant),"subtraction");
+    }
+  }
+  function boxSection(t){
+    const [w,d,h]=task.sides;
+    const [ac]=all('line[stroke-width="3.5"]');
+    const x=val(ac,"x1"),y=val(ac,"y1"),z=val(ac,"x2");
+    compare(val(ac,"y2"),y);
+    compare(z-x,162);
+    const pos=val(svg,"data-cuboid-plane");
+    const names=all("[data-tex]").map(a=>a.dataset.tex);
+    check(names.includes("A")&&names.includes("C"),"diagonal endpoints");
+    if(pos===1||pos===2){
+      check(names.includes("AC="+(d===7?"\\sqrt{65}":"2\\sqrt{13}")),"base length");
+      const scale=(z-x)/Math.hypot(w,d);
+      if(pos===1){
+        const [,B]=required("polygon").points;
+        compare(Math.hypot(x-B.x,y-B.y),w*scale);
+        compare(Math.hypot(z-B.x,y-B.y),d*scale);
+      }else{
+        const [,,G]=required("polygon").points;
+        compare(G.x,z);
+        compare(y-G.y,h*scale);
+        check(names.includes("AG="+(d===7?"9":"\\sqrt{61}")),"space length");
+      }
+    }
+    if(t===1)compare(pos,task.plane+1);
+  }
+  function productsAt(t){
+    const mean=j=>task.reduce((v,p)=>v+p[j],0)/task.length;
+    const xs=mean(0),ys=mean(1);
+    let scale;
+    const rows=all("[data-deviation]");
+    compare(rows.length,task.length);
+    for(const [i,node] of rows.entries()){
+      const dx=task[i][0]-xs,dy=task[i][1]-ys;
+      const u=val(node,"data-u"),v=val(node,"data-v");
+      const values=[...node.querySelectorAll("[data-tex]")].map(n=>Number(n.dataset.tex));
+      compare(values[0],dx);compare(values[1],dy);
+      if(t*4>=i+.66){
+        compare(values.length,3);compare(values[2],dx*dy);
+      }else compare(values.length,2);
+      scale??=(u-72)/dx;
+      check(scale>0,"positive plotting scale");
+      compare(72+scale*dx,u);
+      compare(103-scale*dy,v);
+      const marks=[...node.children].filter(n=>n.tagName!=="foreignObject").slice(-2);
+      check(marks[0].tagName===marks[1].tagName,"marker differs in plot and table");
+      check(marks[0].getAttribute("fill")===marks[1].getAttribute("fill"),"marker color");
+      if(t===1){
+        const ink=getComputedStyle(node.querySelectorAll(".moving-label")[2]).color;
+        check(ink===getComputedStyle(marks[0]).fill,"signed product color");
+      }
+    }
+  }
   function schoolGeometry(t){
     const pos=name=>{
       const selector='[data-vertex="'+name+'"] circle';
@@ -1335,6 +1401,19 @@ export async function sampleLinked(svg,{kind,task}){
     const angle=(a,o,b)=>Math.acos(Math.max(-1,Math.min(1,dot(a,o,b)/(length(a,o)*length(b,o)))))*180/Math.PI;
     const A=pos("A"),B=pos("B");
     const labels=all("foreignObject [data-tex]").map(e=>e.dataset.tex);
+    if(kind==="triangle-choice"){
+      if(task==="opposite"){
+        const C=pos("C");
+        compare(angle(B,A,C),45);compare(angle(A,B,C),60);
+        compare(length(B,C)/length(A,C),Math.sqrt(2/3));
+        if(t===1)compare(all("[data-trace]").filter(el=>val(el,"data-trace")===1).length,2);
+      }else if(t>=.6){
+        const C=pos("C");
+        compare(angle(B,A,C),60);compare(length(A,C)/length(A,B),3/7);
+        if(t===1)compare(attr("[data-close]","data-close"),1);
+      }
+      return;
+    }
     if(kind==="corner"){
       const C=pos("C"),{a,b,cross}=task,c=180-a-b;
       compare(angle(C,A,B),a);
@@ -2072,7 +2151,10 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="addition")additionAt(t);
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
-      else if(kind==="corner"||kind==="bisector")schoolGeometry(t);
+      else if(kind==="corner"||kind==="bisector"||kind==="triangle-choice")schoolGeometry(t);
+      else if(kind==="complete")completionAt(t);
+      else if(kind==="box-section")boxSection(t);
+      else if(kind==="products")productsAt(t);
       else if(kind==="plane-distance")planeDistanceAt(t);
       else if(kind==="coordinates")coordinateWalk(t);
       else if(kind==="point-read")pointReadAt(t);

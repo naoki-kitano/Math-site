@@ -1,3 +1,4 @@
+import {mathOneOpening} from "./math1-opening";
 import {addMathOneCheck} from "./math1-chapter-decisions";
 import {logicWorking} from './math1-logic-authoring';
 import {applyLogicPresentation} from './math1-logic-presentation';
@@ -83,17 +84,14 @@ math1Chapter2Topics.forEach(({lesson,exercises},i)=>{
   supplements.push(choiceReason?{...repair,id:checkFamily,title:"方法を選ぶ："+repair.title,text:logicWorking('方法の一例：'+choiceReason+' 正しい別解でも構いません。',repair.text),check:copied[1].prompt,answer:copied[1].answer}:{...repair,id:checkFamily,title:lesson.title+"："+repair.title});
  }
 });
-const copy=(e:Exercise,stage:"ready"|"guided",key:string)=>{
+const copy=(e:Exercise,stage:"ready",key:string)=>{
  const coverage=math1LogicCoverage.find(c=>c.lesson===e.lesson&&c.family===e.family)!;
  const id=`${slug}-${stage}-${key}-v1`;
  math1LogicCheckExercises.push({...e,id,lesson:slug,stage,family:coverage.checkFamily,repair:coverage.checkFamily});
  return id;
 };
 sets.exercises.filter(e=>e.stage==="ready").forEach((e,i)=>copy(e,"ready",String(i+1)));
-const examples=[truth,direct].map((d,i)=>{
- const e=d.lesson.examples[0],q=d.exercises.find(q=>q.id===e.guidedIds[0])!;
- return {...e,id:`example-${i+1}`,guidedIds:[copy(q,"guided",String(i+1))]};
-});
+const examples=mathOneOpening(slug,math1LogicCheckExercises);
 export const math1LogicCheckLesson:Lesson={
  slug,title:"集合と命題の章末確認",subject:"数学I",chapter:"集合と命題",section:"章末確認",description:"条件の向きから、証明に使える仮定を読み取ろう。",basicsTitle:"仮定と結論を読み分ける",
  introduction:["集合では全体集合と要素を確かめます。条件の関係は、出発する条件を満たすすべての場合を考えます。反例は仮定を満たし、結論を満たさないことを両方示します。","必要・十分は二つの向き、否定は境界とかつ・または、すべて・あるを確認します。証明では文字の範囲と使った理由を残し、最後に何がいえたかを書きます。"],

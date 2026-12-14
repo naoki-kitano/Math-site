@@ -282,25 +282,26 @@ function intersections(t: number) {
     </>
   );
 }
-function interval(t: number) {
-  const f = (x: number) => (x - 1) ** 2 + 1,
-    x = 3 * t;
+function interval(t: number, chapter = false) {
+  const [from, axis, to] = chapter ? [1, 3, 4] : [0, 1, 3];
+  const f = (x: number) => (x - axis) ** 2 + 1,
+    x = mix(from, to, t);
   return graph(
-    [-1, 3.6, -1, 6],
+    [-1, to + .6, -1, 6],
     [
       { f, color: line },
-      { f, from: 0, to: 3 },
+      { f, from, to },
     ],
     (p) => (
       <>
-        <Segment a={p(0, 0)} b={p(3, 0)} width={4} color={amber} />
-        {[0, 1, 3].map((n) => (
+        <Segment a={p(from, 0)} b={p(to, 0)} width={4} color={amber} />
+        {[from, axis, to].map((n) => (
           <Dot key={n} p={p(n, f(n))} color={amber} r={3} />
         ))}
         {height(p, x, f(x))}
       </>
     ),
-    [0, 1, 3],
+    [from, axis, to],
     [1, 2, 5],
   );
 }
@@ -539,11 +540,11 @@ export const quadraticOperations = {
     rectangle,
   ),
   "m1-quadratics-check": scene(
-    "動く高さから区間の極値を選ぶ",
+    "頂点から遠いのはどちらの端？",
     [
-      m`$0\le x\le3$ の範囲で $y=(x-1)^2+1$ を調べます。まず両端と頂点を印します。`,
-      m`端の高さは $2,5$、頂点の高さは $1$。この三点を比べると最大値・最小値が決まります。`,
+      m`$y=(x-3)^2+1$ の $1\le x\le4$ の部分をたどります。左端から軸までの距離は $2$ です。`,
+      m`軸まで近づくと高さは下がり、過ぎると上がります。右端から軸までの距離は $1$。左端の高さまでは戻りません。`,
     ],
-    interval,
+    t=>interval(t,true),
   ),
 };

@@ -11,6 +11,7 @@ const interval=(from:number):Diagram=>({
  xRange:[from-.5,2.5],yRange:[-3,3],curves:[{label:"$y=x^3-3x$、$"+from+"\\le x\\le2$",value:x=>x*x*x-3*x,from,to:2}],
  points:(from===0?[0,1,2]:[-2,-1,1,2]).map(x=>({x,y:x*x*x-3*x,label:"$("+x+","+(x*x*x-3*x)+")$"}))
 });
+const checkCubic=(x:number)=>x**3+3*x**2-1;
 const flat:Diagram={title:"水平でも、増加から減少には変わらない",description:"原点を通過するときに接線は水平になりますが、その前後とも右上がりです。",
  xRange:[-2,2],yRange:[-3,3],curves:[{label:"$y=x^3$",value:x=>x*x*x},{label:"原点での接線 $y=0$",value:()=>0,dashed:true,color:blue}],points:[{x:0,y:0,label:"$(0,0)$ は極値をとる点ではない"}]};
 export const derivativeFigures:Record<string,Record<number,Diagram>>={
@@ -62,8 +63,13 @@ export const derivativeFigures:Record<string,Record<number,Diagram>>={
    curves:[{label:"$y=x^3-3x+2$、$x\\ge0$",value:x=>x*x*x-3*x+2,from:0}],points:[{x:0,y:2,label:"端点 $(0,2)$"},{x:1,y:0,label:"最小の点 $(1,0)$、等号は $x=1$ のみ"}]}
  },
  "chapter-six-check":{
-  0:{title:"接点で高さと向きが一致する",description:"接点は元の関数から、傾きは導関数から求めます。",xRange:[-3,2],yRange:[-1,6],curves:[{label:"$y=x^2+1$",value:x=>x*x+1},{label:"接線 $y=-2x$",value:x=>-2*x,color:blue}],points:[{x:-1,y:2,label:"接点 $(-1,2)$、傾き $-2$"}]},
-  1:interval(-2)
+  0:{title:"接点で高さと傾きが一致する",description:"接線が曲線を横切る場合も、接点での傾きは同じです。",xRange:[-3.4,1.4],yRange:[-2,4],
+   curves:[{label:"$y=x^3+3x^2-1$",value:checkCubic},{label:"接線 $y=-3x-2$",value:x=>-3*x-2,color:blue}],
+   points:[{x:-1,y:1,label:"接点 $(-1,1)$"}]},
+  1:{title:"両端と内部の高さを比べる",description:"同じ高さの点を破線で結びます。",xRange:[-3.5,1.5],yRange:[-2,4],
+   curves:[{label:"$y=x^3+3x^2-1$、$-3\\le x\\le1$",value:checkCubic,from:-3,to:1}],
+   segments:[{from:[-3,-1],to:[0,-1],dashed:true,color:blue},{from:[-2,3],to:[1,3],dashed:true,color:blue}],
+   points:[-3,-2,0,1].map(x=>({x,y:checkCubic(x),label:`$(${x},${checkCubic(x)})$`}))}
  }
 };
 export default function DerivativeDiagrams({slug,index}:{slug:string;index:number}){

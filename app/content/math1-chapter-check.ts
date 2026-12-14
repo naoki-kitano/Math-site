@@ -1,3 +1,4 @@
+import {mathOneOpening} from "./math1-opening";
 import {addMathOneCheck} from "./math1-chapter-decisions";
 import {math1Chapter1Drafts as drafts} from "./math1-chapter1";
 import type {Exercise,Lesson} from "./lessons";
@@ -39,7 +40,7 @@ drafts.forEach(({lesson,exercises},i)=>{
     supplements.push({...original,id:key,title:lesson.title+"："+original.title});
   }
 });
-const copy=(e:Exercise,stage:"ready"|"guided",key:string)=>{
+const copy=(e:Exercise,stage:"ready",key:string)=>{
   const family=aliases.get(`${e.lesson}|${e.family}`);
   if(!family)throw new Error(`Missing coverage: ${e.id}`);
   const id=`${slug}-${stage}-${key}-v1`;
@@ -47,12 +48,7 @@ const copy=(e:Exercise,stage:"ready"|"guided",key:string)=>{
   return id;
 };
 drafts[0].exercises.filter(e=>e.stage==="ready").forEach((e,i)=>copy(e,"ready",String(i+1)));
-const examples=[drafts[1],drafts[6]].map((d,i)=>{
-  const original=d.lesson.examples[0];
-  const guided=d.exercises.find(e=>e.id===original.guidedIds[0]);
-  if(!guided)throw new Error("Missing guided example");
-  return {...original,id:`example-${i+1}`,guidedIds:[copy(guided,"guided",String(i+1))]};
-});
+const examples=mathOneOpening(slug,math1CheckExercises);
 export const math1CheckLesson:Lesson={slug,title:"数と式の章末確認",subject:"数学I",chapter:"数と式",section:"章末確認",
   description:"式のどこに着目すれば、計算しやすいだろう？",basicsTitle:"式の形と条件を確かめる",
   introduction:["式の値を求めるときは代入、積を和へ直すときは展開、和を積へ直すときは因数分解です。何を求める問いかを最初に確かめます。","$9$ の平方根は $3$ と $-3$ ですが、$\\sqrt9$ は $3$ だけです。不等式では負の数で割るときの向きと、端の値を含むかを確かめます。"],

@@ -14,11 +14,12 @@ export const clamp=(value:number)=>Math.max(0,Math.min(1,value));
 
 // Look along a direction normal to AC. Rotating about AC changes only the
 // vertical projection. The pixel length of the shared edge is invariant.
-export function cuboidPlanes(t:number){
+export type CuboidSides=[width:number,depth:number,height:number];
+export function cuboidPlanes(t:number,sides:CuboidSides=[9,12,8]){
   const base=clamp(t),section=clamp(t-1),shadow=clamp(t-2);
-  const w=9,d=12,h=8,r=Math.hypot(w,d),altitude=w*d/r;
+  const [w,d,h]=sides,r=Math.hypot(w,d),altitude=w*d/r;
   const pitch=blend(24,90,base)*(1-section)*deg;
-  const scale=10.8;
+  const scale=Math.min(162/r,102/h,88/altitude);
   // Centre all eight vertices at first, then frame the two chosen triangles.
   const upper=h*Math.cos(pitch)+(1-base)*altitude*Math.sin(pitch);
   const lower=altitude*Math.sin(pitch);

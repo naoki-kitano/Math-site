@@ -9,7 +9,7 @@ export type OpeningCase = { family:string } & (
 );
 export type ChapterOpening = readonly [OpeningCase, OpeningCase];
 
-type Figures=StepDrawing|readonly StepDrawing[];
+type Figures=StepDrawing|readonly (StepDrawing|undefined)[];
 function complete(prompt:string,hint:string,steps:string[],figures?:Figures):Q {
   if(figures&&!("kind" in figures)&&figures.length!==steps.length)throw Error("Missing explanation drawing "+prompt);
   const solution=steps.join(" ");

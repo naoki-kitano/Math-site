@@ -147,7 +147,6 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
  return f;
 }
 export default function MathOneTrigDiagrams({slug,index,step,complete}:{slug:string;index:number;step?:number;complete?:boolean}){
- if(slug==='m1-trigonometry-check'){slug=index===0?'m1-triangle-choice':'m1-space-triangles';index=0;}
  const full=complete??step===undefined;
  if(slug==='m1-space-triangles')return index===0?<Math1TrigSpaceDiagram stage={full?2:(step??0)} height={12}/>:<Math1TrigDiagram kind="m1-trig-pyramid" stage={full?2:(step??0)} reduce/>;
  if(slug==='m1-trig-meaning'&&index===1)return <Math1TrigDiagram kind="m1-trig-similarity" stage={0} reduce/>;
