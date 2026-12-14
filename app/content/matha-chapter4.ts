@@ -1,4 +1,4 @@
-import {tangents} from "./matha-constructions";
+import {tangents,divisions,checkPartition} from "./matha-constructions";
 import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
@@ -8,7 +8,7 @@ const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.
 const sections=["基本の作図","空間の位置関係","空間の角・距離・切り口"];
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("作図と空間図形","ma-"+slug,title,description,intro,rule,skills,geoPrep,section);
 const direction=["水平","右上がり","右下がり","鉛直","短く水平","長く水平","急な右上がり","緩やかな右上がり","緩やかな右下がり"];
-const cons=(kind:s.Construction)=>direction.map((d,i)=>s.construct(kind,i+2,kind==="bisect-angle"?["鋭角","直角","鈍角","右に開く鋭角","左に開く鋭角","上に開く鈍角","下に開く鈍角","大きく開いた鋭角","小さく開いた鋭角"][i]:d,kind==="ratio"&&i===0?3:2));
+const cons=(kind:s.Construction)=>direction.map((d,i)=>s.construct(kind,kind==="bisect-angle"?["鋭角","直角","鈍角","右に開く鋭角","左に開く鋭角","上に開く鈍角","下に開く鈍角","大きく開いた鋭角","小さく開いた鋭角"][i]:d));
 export const mathASpaceTopics=[
  T("construction-bisectors","垂直二等分線と角の二等分線","等しい半径の円弧を使って、線分や角を二等分します。",[
  "目盛りを使わない定規は二点を結ぶ直線を引くため、コンパスは中心から同じ距離の点を取るために使います。測って半分の印を付ける操作とは区別します。",
@@ -29,10 +29,10 @@ export const mathASpaceTopics=[
  T("construction-division","線分の等分と内分の作図","等しい間隔と平行線を使って、線分を分けます。",[
  "元の線分をいきなり等分する代わりに、別の半直線上に等しい区間を並べます。コンパスの幅を変えなければ、等しい長さを繰り返し取れます。",
  "最後の点と元の線分の端を結び、それに平行な線を途中の点から作ります。相似により、等しい区間が元の線分上でも等しい区間に対応します。",
- m`$2:3$ に分けるなら、全体に対応する区間数は $2+3=5$。その二番目を選びます。二等分と三等分を別々に作るのではありません。`
+ m`$2:3$ に分けるなら、全体に対応する区間数は $2+3=5$。始点から二つ分の位置を移します。`
  ],"比の和を全体に対応させ、平行線で位置を移します。",[
- S("construct-equal-parts","等間隔を平行線で移す",m`点 $A$ から、直線 $AB$ 上にない半直線を引きます。`,cons("divide")),
- S("construct-ratio","比の和で全体を分ける","指定の比に対応する位置から平行線を作ります。",cons("ratio"))
+ S("construct-equal-parts","等間隔を平行線で移す",m`点 $A$ から、直線 $AB$ 上にない半直線を引きます。`,divisions("divide")),
+ S("construct-ratio","比の和で全体を分ける","指定の比に対応する位置から平行線を作ります。",divisions("ratio"))
  ],sections[0]),
  T("construction-tangents","円の接線の作図","接点で半径に垂直になることを使って、接線を引きます。",[
  "円上の点が接点として分かっているなら、その点で半径に垂線を作れば接線です。",
@@ -120,7 +120,7 @@ const check=chapterCheck("作図と空間図形","ma-space-construction-check",m
  "ma-space-lines-edge-position":[1,2,3,4,7,8],
  "ma-space-lines-diagonal-position":[1,2,3,4,7,8]
 },{
- "ma-construction-division-construct-ratio":{...s.checkPartition(2,5,false),review:s.checkPartition(3,4,true)},
+ "ma-construction-division-construct-ratio":{...checkPartition(2,5,false),review:checkPartition(3,4,true)},
  "ma-space-lines-edge-position":{...s.checkParallelEdges(true),review:s.checkParallelEdges(false)},
  "ma-solid-sections-corner-section":{...s.sectionPerimeter(6),review:s.sectionPerimeter(4)}
 });

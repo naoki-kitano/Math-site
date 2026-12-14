@@ -1,12 +1,15 @@
 import {arcStrokes,placeLabels,type XY,type Stroke} from "./diagram-labels";
 
 export type TangentTask={kind:"tangent-point"|"tangent-outside";angle:number;far:boolean};
-export type ConstructionTask=TangentTask&{step:number};
+export type DivisionTask={kind:"divide"|"ratio";angle:number;count:number;part:number};
+export type ConstructionSpec=TangentTask|DivisionTask;
+export type ConstructionTask=ConstructionSpec&{step:number};
 
 type Tone="ink"|"guide"|"teal"|"gold"|"blue";
 type Time=[start:number,end:number];
 type Trace={id:string;tone:Tone;time:Time;fade?:number} & (
   |{kind:"segment";a:XY;b:XY}
+  |{kind:"parallel";origin:XY;a:XY;b:XY;scale:number}
   |{kind:"arc";center:XY;radius:number;from:number;to:number}
 );
 type Mark={id:string;at:XY;text:string;tone:Tone;start:number;side:number};
@@ -97,30 +100,79 @@ function tangents({angle:theta,kind,far}:TangentTask){
   return paper;
 }
 
+function division({angle:theta,kind,count,part}:DivisionTask){
+  const paper=new Drawing();
+  const alpha=theta>0?theta-47:theta+47;
+  const A:XY=[0,0],B=direction(theta)(224),C=direction(alpha)(197);
+  const from=theta>0?-1:1;
+  const D=towards(A,C,part/count),P=towards(A,B,part/count);
+  const r=distance(A,C)/count;
+  paper.line("base",A,B);
+  paper.point("A",A,theta+180);
+  paper.point("B",B,theta);
+  paper.line("ray",A,towards(A,C,1.08),"guide",[0,.15]);
+  const angleWidth=Math.atan(6/r)/radians;
+  for(let i=1;i<=count;i++){
+    const center=towards(A,C,(i-1)/count),point=towards(A,C,i/count);
+    const end=.15+.8*i/count;
+    paper.arc("tick-"+i,center,r,alpha-angleWidth,alpha+angleWidth,"teal",[end-.8/count,end]);
+    if(i===count||i===part){
+      paper.point(i===count?"C":"D",point,alpha+from*90,end,"teal");
+    }else paper.point("tick-"+i,point,0,end,"teal","");
+  }
+  paper.line("join",C,B,"ink",[1,1.22]);
+  const stop=kind==="divide"?1:part;
+  // A parallel cross-section is the image of CB under a dilation with
+  // center A. Both ends have exactly the same scale at every instant.
+  paper.traces.push({kind:"parallel",id:"slide",origin:A,a:C,b:B,scale:stop/count,tone:"blue",time:[1.22,1.96]});
+  for(let i=count-1;i>=stop;i--){
+    if(kind==="ratio"&&i!==part)continue;
+    const end=1.22+.74*(count-i)/(count-stop);
+    const at=towards(A,B,i/count);
+    paper.line("parallel-"+i,towards(A,C,i/count),at,i===part?"blue":"guide",[end,end]);
+    if(i===part)paper.point("P",P,theta-from*90,end,"blue");
+    else paper.point("part-"+i,at,0,end,"ink","");
+  }
+  paper.line("first-ray",A,D,"teal",[2,2.46]);
+  paper.line("first-base",A,P,"teal",[2,2.46]);
+  paper.line("last-ray",D,C,"gold",[2.46,2.95]);
+  paper.line("last-base",P,B,"gold",[2.46,2.95]);
+  return paper;
+}
+
 function strokes(trace:Trace):Stroke[]{
-  return trace.kind==="segment"?[[trace.a,trace.b]]:
+  return trace.kind!=="arc"?[[trace.a,trace.b]]:
     arcStrokes(trace.center,trace.radius,trace.from*radians,trace.to*radians);
 }
 
-function project({traces,marks}:Drawing,tall:boolean){
-  const width=board.width,height=tall?276:board.height;
+function project({traces,marks}:Drawing,kind:ConstructionSpec["kind"]){
+  const outside=kind==="tangent-outside";
+  const width=board.width,height=outside?276:board.height;
+  // Extra space below a divided segment keeps P directly under its own tick.
+  const verticalMargin=outside?56:kind==="divide"||kind==="ratio"?66:49;
   const points=traces.flatMap(strokes).flat();
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   const x=Math.min(...xs),y=Math.min(...ys);
   const w=Math.max(...xs)-x,h=Math.max(...ys)-y;
-  const scale=Math.min((width-66)/w,(height-(tall?56:49))/h);
+  const scale=Math.min((width-66)/w,(height-verticalMargin)/h);
   const at=([u,v]:XY):XY=>[width/2+(u-x-w/2)*scale,height/2+(v-y-h/2)*scale];
-  const paths:Trace[]=traces.map(line=>line.kind==="segment"?
-    {...line,a:at(line.a),b:at(line.b)}:{...line,center:at(line.center),radius:line.radius*scale});
+  const paths:Trace[]=traces.map(line=>{
+    if(line.kind==="arc")return {...line,center:at(line.center),radius:line.radius*scale};
+    if(line.kind==="parallel")return {...line,origin:at(line.origin),a:at(line.a),b:at(line.b)};
+    return {...line,a:at(line.a),b:at(line.b)};
+  });
   const dots=marks.map(p=>at(p.at));
-  const positions=placeLabels({width,height,dots,lines:paths.flatMap(strokes)},marks.map(({side,text},i)=>({
-    anchor:dots[i],offset:onCircle([0,0],22,side),
+  const named=marks.map((p,i)=>({...p,anchor:dots[i]})).filter(p=>p.text);
+  const positions=placeLabels({width,height,dots,lines:paths.flatMap(strokes)},named.map(({side,text,anchor})=>({
+    anchor,offset:onCircle([0,0],22,side),
     width:text.length>1?33:text==="M"?25:19,height:19,searchRadius:33,
   })));
-  return {width,height,paths,labels:marks.map((p,i)=>({...p,at:dots[i],position:positions[i]}))};
+  let index=0;
+  return {width,height,paths,labels:marks.map((p,i)=>({...p,at:dots[i],position:p.text?positions[index++]:dots[i]}))};
 }
 
 export function constructionPlan(task:ConstructionTask){
-  return project(tangents(task),task.kind==="tangent-outside");
+  if("count" in task)return project(division(task),task.kind);
+  return project(tangents(task),task.kind);
 }
 export type ConstructionPlan=ReturnType<typeof constructionPlan>;

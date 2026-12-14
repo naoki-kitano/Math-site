@@ -1362,6 +1362,44 @@ export async function sampleLinked(svg,{kind,task}){
       const last=p.getPointAtLength(p.getTotalLength());
       check(length([last.x,last.y],end)<.25,"compass arm left its arc");
     }
+    if(task.kind==="divide"||task.kind==="ratio"){
+      const A=mark("A"),B=mark("B"),n=task.count,k=task.part;
+      const bearing=task.angle*Math.PI/180,d=length(A,B);
+      compare((B[0]-A[0])/d,Math.cos(bearing));
+      compare((A[1]-B[1])/d,Math.sin(bearing));
+      const at=(end,f)=>A.map((v,j)=>v+f*(end[j]-v));
+      if(now>=.95){
+        const C=mark("C");
+        const end=i=>mark(i===k?"D":i===n?"C":"tick-"+i);
+        for(let i=1;i<=n;i++){
+          compare(length(end(i),at(C,i/n)),0);
+          const tick=arc("tick-"+i);
+          const center=[val(tick,"data-cx"),val(tick,"data-cy")];
+          compare(length(center,at(C,(i-1)/n)),0);
+          compare(radial("tick-"+i),length(A,C)/n);
+        }
+        const stop=task.kind==="divide"?1:k;
+        const slide=svg.querySelector("[data-slide]");
+        const u=(now-1.22)/.74;
+        if(u>1e-8&&u<1-1e-8)check(slide,"missing moving parallel");
+        if(slide){
+          const f=1+u*(stop/n-1);
+          compare(length([val(slide,"x1"),val(slide,"y1")],at(C,f)),0);
+          compare(length([val(slide,"x2"),val(slide,"y2")],at(B,f)),0);
+        }
+        if(now>=1.96)for(let i=stop;i<n;i++){
+          if(task.kind==="ratio"&&i!==k)continue;
+          const p=mark(i===k?"P":"part-"+i);
+          const line=required('[data-line="parallel-'+i+'"]');
+          compare(length([val(line,"x1"),val(line,"y1")],end(i)),0);
+          compare(length([val(line,"x2"),val(line,"y2")],p),0);
+          sides("parallel-"+i,C,B);
+          compare(length(p,at(B,i/n)),0);
+          compare(length(A,p)/length(p,B),i/(n-i));
+        }
+      }
+      return;
+    }
     const O=mark("O"),R=radial("given");
     const ray=mark(task.kind==="tangent-point"?"T":"P");
     const bearing=task.angle*Math.PI/180,d=length(ray,O);

@@ -1,40 +1,32 @@
 import {cubeVertices,type BoxTask} from "../lib/box-geometry";
 import {m,q,f,explained} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
-export type Construction="bisect-segment"|"bisect-angle"|"perpendicular"|"parallel"|"divide"|"ratio";
-export function construct(kind:Construction,n:number,orientation:string,tail=2):Q{
+export type Construction="bisect-segment"|"bisect-angle"|"perpendicular"|"parallel";
+export function construct(kind:Construction,orientation:string):Q{
  const start="目盛りのない定規とコンパスを使い、円弧と補助線、根拠を残しなさい。";
  const prompt={
   "bisect-segment":m`${orientation}に線分 $AB$ を描きます。垂直二等分線を作図しなさい。`,
   "bisect-angle":m`${orientation}の角 $AOB$ を描きます。内角の二等分線を作図しなさい。`,
   "perpendicular":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ から直線への垂線を作図しなさい。`,
   "parallel":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ を通る平行線を作図しなさい。`,
-  "divide":m`${orientation}の線分 $AB$ を $${n}$ 等分しなさい。`,
-  "ratio":m`${orientation}の線分 $AB$ に $AP:PB=${n}:${tail}$ となる点 $P$ を作図しなさい。`,
  }[kind];
  const working={
   "bisect-segment":m`$A,B$ を中心に、$AB$ の半分より大きい同じ半径の二円を描きます。二交点を $P,Q$ として結び、$AB$ との交点を $M$ とします。$PA=PB$、$QA=QB$、$PQ$ 共通より $\triangle APQ\equiv\triangle BPQ$。対応する角 $\angle APM=\angle BPM$ と $AP=BP$、$PM$ 共通から、$\triangle APM\equiv\triangle BPM$。よって $AM=BM$、$\angle AMP=\angle BMP$ です。二つの角の和は $180^\circ$ なので、それぞれ $90^\circ$。直線 $PQ$ が垂直二等分線です。`,
   "bisect-angle":m`頂点 $O$ を中心とする円弧で二辺上に $P,Q$ を取ります。$P,Q$ を中心とする同じ半径の円弧を角内部で交わらせます。$O$ と異なる交点を $R$ とし、半直線 $OR$ を引きます。$OP=OQ,PR=QR,OR$ 共通より $\triangle OPR\equiv\triangle OQR$。よって $\angle POR=\angle ROQ$ です。`,
   "perpendicular":m`$P$ を中心とし、直線と二点 $A,B$ で交わる円を描きます。$PA=PB$ なので、$AB$ の垂直二等分線は $P$ を通ります。$A,B$ を中心に、$AB$ の半分より大きい同じ半径で円弧を描き、二交点を結んで垂直二等分線を作ります。`,
   "parallel":m`まず $P$ から元の直線への垂線を作ります。その垂線上で $P$ から等距離の二点 $A,B$ を円で取り、$AB$ の垂直二等分線を作ります。これは $P$ を通り、最初の垂線に垂直です。同じ平面で同じ直線に垂直な二直線なので、元の直線に平行です。`,
-  "divide":m`$A$ から、直線 $AB$ 上にない半直線を引き、コンパスの幅を変えずに同じ長さずつ $P_1,\ldots,P_{${n}}$ を順に取ります。$P_{${n}}B$ を結び、途中の各点からこの線に平行な線を作図します。途中の点 $P_j$（$${n===2?"j=1":`j=1,\\ldots,${n-1}`}$）から引いた平行線と $AB$ の交点を $Q_j$ とします。$\triangle AP_jQ_j\sim\triangle AP_{${n}}B$ より $AQ_j:AB=AP_j:AP_{${n}}=j:${n}$。したがって交点は $AB$ の等分点です。平行線は垂線を二回作って引きます。`,
-  "ratio":m`$A$ から、直線 $AB$ 上にない半直線を引き、コンパスで同じ長さを $${n}+${tail}=${n+tail}$ 回取ります。最後の点を $C$、$${n}$ 番目の点を $D$ とします。$CB$ を結び、$D$ からそれに平行な線を作図し、$AB$ との交点を $P$ とします。$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AP:AB=AD:AC=${n}:${n+tail}$ なので、残りの $PB$ は比で $${tail}$、$AP:PB=${n}:${tail}$ です。平行線は垂線を二回作って引きます。`,
  }[kind];
  const hint={
   "bisect-segment":"両端から同じ距離にある点を、二つ作ります。",
   "bisect-angle":"二つの三角形の三辺が等しくなるように円弧を描きます。",
   "perpendicular":"外の点から等距離にある二点を、元の直線上に作ります。",
   "parallel":"垂直な線を二回作ることを考えます。",
-  "divide":"別の半直線上なら、同じコンパス幅で等しい区間を並べられます。",
-  "ratio":"比の和だけ等しい区間を取り、指定の位置から平行線を作ります。",
  }[kind];
  const answer={
   "bisect-segment":m`二円の交点を結ぶ $PQ$。両端から等距離の二点を通り、合同から $AB$ を垂直に二等分します。`,
   "bisect-angle":m`半直線 $OR$。三辺相等の合同から $\angle POR=\angle ROQ$ です。`,
   "perpendicular":m`円で取った二交点 $A,B$ の垂直二等分線。$PA=PB$ なので $P$ を通ります。`,
   "parallel":m`$P$ で最初の垂線に立てた垂線。同じ平面で同じ直線に垂直なので、元の直線に平行です。`,
-  "divide":m`補助半直線上の $${n}$ 等分を平行線で移した図。相似により $AB$ も $${n}$ 等分されます。`,
-  "ratio":m`補助半直線上の $${n+tail}$ 区間のうち、$${n}$ 番目を対応させた点 $P$。相似より $AP:PB=${n}:${tail}$ です。`,
  }[kind];
  const sentences=working.split("。").filter(Boolean).map(text=>text+"。");
  // Each grouping is authored for this construction; all proof sentences are retained.
@@ -43,8 +35,6 @@ export function construct(kind:Construction,n:number,orientation:string,tail=2):
   "bisect-angle":[{title:"二辺に等距離の点を取る",parts:[0]},{title:"円弧の交点を取る",parts:[1,2]},{title:"合同から角を対応させる",parts:[3,4]}],
   "perpendicular":[{title:"直線上に等距離の二点を取る",parts:[0]},{title:"垂直二等分線を作る",parts:[2]},{title:"指定の点を通る理由",parts:[1]}],
   "parallel":[{title:"元の直線への垂線",parts:[0]},{title:"同じ点でもう一度垂線",parts:[1,2]},{title:"平行になる理由",parts:[3]}],
-  "divide":[{title:"等しい区間を並べる",parts:[0]},{title:"平行線で位置を移す",parts:[1,2,5]},{title:"部分と全体を対応させる",parts:[3,4]}],
-  "ratio":[{title:"比の和を全体にする",parts:[0,1]},{title:"平行線で位置を移す",parts:[2,5]},{title:"相似な三角形を対応させる",parts:[3]},{title:"残りの部分の比",parts:[4]}],
  };
  const steps=groups[kind].map(({title,parts})=>({title,text:parts.map(i=>sentences[i]).join("")}));
  return {...q(prompt+start,answer,hint,working),steps,answerInSteps:true};
@@ -55,13 +45,6 @@ function pictured(box:BoxTask,item:Q):Q{
  if(!item.steps?.length)throw Error("A box needs an explanation");
  const [first,...rest]=item.steps;
  return {...item,steps:[{...first,drawing:{kind:"box",task:box}},...rest]};
-}
-export function checkPartition(a:number,b:number,useTotal:boolean):Q {
- const steps=useTotal?a+b:b;
- return q(m`線分 $AB$ を $AP:PB=${a}:${b}$ に内分します。$A$ から直線 $AB$ と異なる向きに半直線を引き、同じ長さを $${steps}$ 回取りました。最後の点と $B$ を結び、$${a}$ 番目の点からそれに平行な直線を引けば $P$ が作れますか。理由も答えなさい。`,
-  (useTotal?"作れます。":"作れません。")+m`全体は $${a}+${b}=${a+b}$ 区間に対応するからです。`,
-  m`平行線で移す比の後ろの数は、$PB$ と $AB$ のどちらに対応しますか。`,
-  m`相似から $AP:AB=${a}:${steps}$。残りは $${steps}-${a}=${steps-a}$ 区間なので、$AP:PB=${a}:${steps-a}$ になります。`);
 }
 const boxVertices=m`底面は $ABCD$、上面は $EFGH$、縦の辺は $AE,BF,CG,DH$ です。`;
 const boxIntro="直方体の"+boxVertices;

@@ -1716,3 +1716,66 @@ test("a prescribed contact and a pair of unknown contacts use distinct compass c
  assert.equal(seen.size,18);
  assert.equal(entries.length,26);
 });
+
+test("a moving parallel keeps the same fraction on both rays, even in an incorrect proposal",async()=>{
+  const {lessons,questionBank}=await loadContent("lessons");
+  const {constructionPlan,onCircle,towards}=await loadContent("../lib/construction");
+  const entries=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>
+    q.steps.some(s=>s.drawing?.kind==="compass"&&"count" in s.drawing.task));
+  const counts=new Set(),proposals=[];
+  for(const q of entries){
+    const [task]=q.steps.map(s=>s.drawing.task);
+    const {count:n,part:k,kind}=task;
+    const plan=constructionPlan(task);
+    assert.deepEqual(q.steps.map(s=>s.drawing.task),[0,1,2].map(step=>({...task,step})));
+    const path=id=>plan.paths.find(p=>p.id===id);
+    const pt=id=>plan.labels.find(p=>p.id===id).at;
+    const A=pt("A"),B=pt("B"),C=pt("C");
+    closePoint(B,onCircle(A,dist(A,B),task.angle));
+    assert.ok(k>0&&k<n);
+    for(const {text,at,position} of plan.labels){
+      if(!text)continue;
+      for(const p of plan.labels)if(p.at!==at)assert.ok(dist(position,p.at)>dist(position,at)+3,q.id);
+      assert.ok(dist(position,at)<32,q.id);
+    }
+    for(let i=1;i<=n;i++){
+      const arc=path("tick-"+i);
+      const point=pt(i===k?"D":i===n?"C":"tick-"+i);
+      closePoint(arc.center,towards(A,C,(i-1)/n));
+      close(arc.radius,dist(A,C)/n);
+      closePoint(point,towards(A,C,i/n));
+      closePoint(point,onCircle(arc.center,arc.radius,(arc.from+arc.to)/2));
+    }
+    closePoint(path("join").a,C);
+    closePoint(path("join").b,B);
+    const slide=path("slide"),stop=kind==="divide"?1:k;
+    closePoint(slide.origin,A);closePoint(slide.a,C);closePoint(slide.b,B);
+    close(slide.scale,stop/n);
+    for(let i=stop;i<n;i++){
+      const line=path("parallel-"+i);
+      if(kind==="ratio"&&i!==k){assert.equal(line,undefined);continue;}
+      const t=(line.time[0]-slide.time[0])/(slide.time[1]-slide.time[0]);
+      close(1+(slide.scale-1)*t,i/n);
+      closePoint(line.a,towards(A,C,i/n));
+      closePoint(line.b,towards(A,B,i/n));
+      closePoint(line.b,pt(i===k?"P":"part-"+i));
+    }
+    close(dist(A,pt("P"))/dist(pt("P"),B),k/(n-k));
+    if(kind==="divide"){
+      counts.add(n);
+      assert.ok(q.prompt.includes("$"+n+"$ 等分"),q.id);
+      assert.ok(q.steps[2].text.includes("\\frac{1}{"+n+"}"),q.id);
+    }else{
+      const [,a,b]=q.prompt.match(/AP:PB=(\d+):(\d+)/);
+      const ok=a*(n-k)===b*k;
+      if(q.prompt.includes("作れますか")){
+        proposals.push(ok);
+        assert.ok(q.answer.startsWith(ok?"作れます":"作れません"));
+      }else assert.ok(ok,q.id);
+      assert.ok(q.steps.at(-1).text.includes("AP:PB="+k+":"+(n-k)),q.id);
+    }
+  }
+  assert.deepEqual([...counts].sort((a,b)=>a-b),[2,3,4,5,6,7,8,9,10]);
+  assert.deepEqual(proposals.sort(),[false,true]);
+  assert.equal(entries.length,26);
+});

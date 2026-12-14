@@ -15,6 +15,12 @@ function Draw({path,now}:{path:Route;now:number}){
   if(!f)return null;
   const stroke=colors[tone],strokeWidth=tone==="guide"?1.65:2.4;
   const opacity=fade===undefined?1:1-.74*clamp((now-fade)*4);
+  if(path.kind==="parallel"){
+    if(f>=1)return null;
+    const k=1+f*(path.scale-1);
+    const a=towards(path.origin,path.a,k),b=towards(path.origin,path.b,k);
+    return <line data-slide="" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={stroke} strokeWidth={strokeWidth}/>;
+  }
   if(path.kind==="segment"){
     const {a,b}=path,to=towards(a,b,f);
     return <line data-line={id} x1={a[0]} y1={a[1]} x2={to[0]} y2={to[1]}
@@ -33,7 +39,13 @@ function Draw({path,now}:{path:Route;now:number}){
   </g>;
 }
 
-const description={
+function description(task:ConstructionTask){
+  if(task.kind==="divide")return `補助半直線の等間隔の印を平行線で移し、線分 AB を ${task.count} 等分する。`;
+  if(task.kind==="ratio")return `A から ${task.count} 区間のうち ${task.part} 区間を取った点 D と、平行線で AB 上に移した点 P。`;
+  return tangentDescription[task.kind];
+}
+
+const tangentDescription={
   "tangent-outside":"円の中心 O と外点 P を直径の両端とする補助円。交点 T、U で元の円の半径と接線が直交する。",
   "tangent-point":"接点 T の両側に同じ距離の点 A、B を取り、垂直二等分線で半径に垂直な接線を作る。",
 };
@@ -41,11 +53,11 @@ const description={
 function Construction({task,reduced}:{task:ConstructionTask;reduced:boolean}){
   const t=useSweep(reduced,3550),now=task.step+t;
   const {width,height,paths,labels}=useMemo(()=>constructionPlan(task),[task]);
-  return <svg role="img" aria-label={description[task.kind]} viewBox={`0 0 ${width} ${height}`}
+  return <svg role="img" aria-label={description(task)} viewBox={`0 0 ${width} ${height}`}
     data-time={t} data-step-number={task.step} data-construction={task.kind}>
     {paths.map(path=><Draw key={path.id} path={path} now={now}/>)}
     {labels.map(({id,at,tone,text,start,position:[x,y]})=>now>=start&&<Fragment key={id}>
-      <circle data-point={id} cx={at[0]} cy={at[1]} fill={colors[tone]} stroke="white" strokeWidth={1} r="4"/>
+      <circle data-point={id} cx={at[0]} cy={at[1]} fill={colors[tone]} stroke="white" strokeWidth={1} r={text?4:2.8}/>
       {text&&<Label x={x} y={y} tex={text} color={colors[tone]}/>}
     </Fragment>)}
   </svg>;
