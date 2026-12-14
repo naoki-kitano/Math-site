@@ -1,0 +1,206 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadContent} from '../scripts/content-module.mjs';
+import {loadDisplay} from '../scripts/test-display-module.mjs';
+
+const {exerciseById}=await loadContent('lessons');
+const {math1AlgebraAnswerCases}=await loadContent('math1-algebra-answer-cases');
+const {math1DataAnswerFigures}=await loadContent('math1-data-answer-figures');
+const {math1QuadraticAnswerCases}=await loadContent('math1-chapter3');
+const {math1LogicRootAnswerIds}=await loadDisplay('Math1LogicAnswerDiagram');
+const {math2ExplogAnswerFigures}=await loadDisplay('Math2ExplogAnswerDiagram');
+const {limitAndRangeFigures}=await loadDisplay('Math3AnswerDiagram');
+const {slices,roundTrips}=await loadContent('../lib/integral-pictures');
+const near=(a,b,id)=>assert.ok(Math.abs(a-b)<1e-9,`${id}: ${a} vs ${b}`);
+const signed=x=>x>0?'+'+x:x<0?String(x):'';
+const clean=text=>text.replace(/\s/g,'').replace(/\\[dt]frac/g,'\\frac')
+  .replace(/\\frac\{(\d+)\}(?:\{(\d+)\}|(\d))|\\frac(\d)(\d)/g,
+    (_,a,b,c,d,e)=>String(Number(a??d)/Number(b??c??e))).replace(/[{}]/g,'');
+const formula=id=>clean(exerciseById[id].prompt.split('$')[1]);
+
+test('one source for each answer figure, even when a chapter question is replaced',()=>{
+  // Number lines, slices and retraced paths have additional semantic tests in
+  // learning-repair and learning-repair-m3-integrals.
+  const ids=new Set();
+  for(const list of [math1AlgebraAnswerCases,math1DataAnswerFigures,math1QuadraticAnswerCases,
+    math2ExplogAnswerFigures,limitAndRangeFigures,slices,roundTrips,math1LogicRootAnswerIds]){
+    for(const id of Object.keys(list)){
+      assert.ok(!ids.has(id),id);
+      ids.add(id);
+      const q=exerciseById[id];
+      assert.ok(q,id);
+      assert.ok(!q.steps.some(s=>s.drawing),id+' also has its own moving picture');
+    }
+  }
+  assert.equal(ids.size,135);
+});
+
+test('each histogram, box plot or scatter plot preserves the given data and pairings',()=>{
+  for(const [id,fig] of Object.entries(math1DataAnswerFigures)){
+    const text=exerciseById[id].prompt;
+    const data=text.split('$').filter((_,i)=>i%2).join(' ').match(/\d+/g).map(Number);
+    switch(fig.kind){
+      case 'bars':
+        assert.deepEqual(data,[...fig.bars.flatMap(b=>[b.lo,b.hi]),...fig.bars.map(b=>b.value)],id);
+        assert.match(fig.xLabel,/分/,id);
+        assert.match(fig.yLabel,/人/,id);
+        break;
+      case 'box': {
+        data.sort((a,b)=>a-b);
+        assert.equal(data.length,7,id);
+        assert.deepEqual(fig.five,[data[0],data[1],data[3],data[5],data[6]],id);
+        break;
+      }
+      case 'points':
+        // A counterexample also gives a second list of *broken* pairs.
+        assert.deepEqual(fig.points.flat(),data.slice(0,6),id);
+        break;
+      default:assert.fail(id);
+    }
+  }
+});
+
+test('a root proof uses the divisibility lemma actually invoked in its solution',()=>{
+  for(const [id,p] of Object.entries(math1LogicRootAnswerIds)){
+    const n=Number(formula(id).replace('\\sqrt',''));
+    assert.equal(n%p,0,id);
+    assert.notEqual(n%(p*p),0,id);
+    assert.match(exerciseById[id].answer,p===2?/偶数/:/三の倍数/,id);
+  }
+});
+
+test('both expanded and vertex forms describe the actual parabola',()=>{
+  for(const [id,{a,h,k}] of Object.entries(math1QuadraticAnswerCases)){
+    const factor=x=>x===1?'':x===-1?'-':String(x);
+    const vertex=`y=${factor(a)}${h?'(x'+signed(-h)+')':'x'}^2${signed(k)}`;
+    const b=-2*a*h;
+    const linear=b?(b>0?'+':'')+factor(b)+'x':'';
+    const expanded=`y=${factor(a)}x^2${linear}${signed(k+a*h*h)}`;
+    assert.ok([expanded,vertex].includes(formula(id)),id);
+  }
+});
+test('the prompt, graph, asymptote and every labelled point describe the same function',()=>{
+  for(const [id,{kind,base,dx,dy,tex,points,xRange,yRange}] of Object.entries(math2ExplogAnswerFigures)){
+    const argument='x'+signed(-dx);
+    const factor=base>1?base:'('+base+')';
+    const expected=kind==='exp'?factor+'^'+argument:'\\log_'+base+(dx?'('+argument+')':argument);
+    assert.equal(clean(tex),'y='+expected+signed(dy),id);
+    assert.equal(formula(id),clean(tex),id);
+    assert.equal(new Set(points.map(([x])=>x)).size,3,id);
+    for(const [x,y,name] of points){
+      near(kind==='exp'?base**(x-dx)+dy:Math.log(x-dx)/Math.log(base)+dy,y,id);
+      assert.ok(xRange[0]<=x&&x<=xRange[1]&&yRange[0]<=y&&y<=yRange[1],id);
+      const [u,v]=clean(name).slice(1,-1).split(',').map(Number);
+      near(u,x,id);
+      near(v,y,id);
+    }
+    const [at,range]=kind==='exp'?[dy,yRange]:[dx,xRange];
+    assert.ok(range[0]<=at&&at<=range[1],id);
+  }
+});
+
+test('the graph uses the actual endpoints, open circles and defined values of the exercise',()=>{
+  for(const [id,{curves,points}] of Object.entries(limitAndRangeFigures)){
+    const prompt=clean(exerciseById[id].prompt);
+    const [[x,y,open],other]=points.map(p=>[p.x,p.y,!!p.open]);
+    const [a,b]=curves;
+    const at=value=>assert.ok(prompt.includes(value),id+' needs '+value);
+    const interval=()=>at(`$${a.from}${open?'<':'\\le'}x${points.at(-1).open?'<':'\\le'}${a.to}$`);
+    if(id.includes('domain-range')){
+      interval();
+      assert.equal(formula(id),'y=x^2',id);
+      assert.deepEqual(points.map(p=>p.x),[a.from,0,a.to],id);
+      for(const p of points)near(p.y,p.x**2,id);
+    }else if(id.includes('radical-functions')){
+      if(!b){
+        interval();
+        assert.equal(formula(id),'y=\\sqrtx'+signed(-a.from),id);
+        for(const p of points)near(p.y,Math.sqrt(p.x-a.from),id);
+      }else{
+        for(const curve of curves)at(clean(curve.label));
+        if(x===0){
+          near(a.value(4),2,id);
+          near(b.value(4),2+other[1],id);
+        }else{
+          assert.deepEqual(other,[-x,y,false],id);
+          near(a.value(-x),y,id);
+          near(b.value(x),y,id);
+        }
+      }
+    }else{
+      at('x\\to'+x);
+      assert.ok(open,id);
+      if(b){
+        at('x'+signed(-x));
+        assert.deepEqual([y,other,a.to,b.from],[-1,[x,1,true],x,x],id);
+        near(a.value(x-1),-1,id);
+        near(b.value(x+1),1,id);
+      }else if(other){
+        const slope=a.value(1)-a.value(0);
+        at(`$f(x)=${slope}x${signed(a.value(0))}$`);
+        at(`$f(${x})=${other[1]}$`);
+        near(y,a.value(x),id);
+        assert.deepEqual(other,[x,other[1],false],id);
+      }else{
+        at(`$f(x)=\\fracx^2-${x*x}x${signed(-x)}$`);
+        near(y,2*x,id);
+        for(const u of [x-1,x+1])near(a.value(u),(u*u-x*x)/(u-x),id);
+      }
+    }
+  }
+});
+test('the original and inverse keep their roles, coordinate scales and reflected points',async()=>{
+  const {math3Figures}=await loadDisplay('Math3FunctionDiagrams');
+  const [first,second]=Object.values(math3Figures['m3-inverse-functions']);
+  for(const [figure,xy] of [[first,[3,7]],[second,[2,4]]]){
+    const [original,inverse,mirror]=figure.curves;
+    const [x,y]=xy;
+    assert.deepEqual(figure.keyTicks,{x:xy,y:xy});
+    assert.deepEqual(figure.points.map(p=>[p.x,p.y]),[xy,[y,x]]);
+    near(original.value(x),y,original.label);
+    near(inverse.value(y),x,inverse.label);
+    assert.equal(original.color,first.curves[0].color);
+    assert.equal(inverse.color,first.curves[1].color);
+    assert.equal(mirror.value(y),y);
+    assert.equal(mirror.dashed,true);
+    assert.deepEqual(figure.xRange,figure.yRange);
+  }
+  const {math3IntegralFigures}=await loadDisplay('Math3IntegralDiagrams');
+  const unit=math3IntegralFigures['m3-trig-substitution'][0];
+  assert.equal(unit.axisLabels.x,'$\\cos\\theta$');
+  assert.equal(unit.axisLabels.y,'$\\sin\\theta$');
+  const theta=unit.arcs[1].to;
+  near(unit.points[0].x,Math.cos(theta),unit.title);
+  near(unit.points[0].y,Math.sin(theta),unit.title);
+});
+
+test('log laws and change of base do not mount a second, persistent solution',async()=>{
+  const {lessons}=await loadContent('lessons');
+  const {default:Diagram}=await loadDisplay('ExampleDiagram');
+  const {createElement:h}=await import('react');
+  const {renderToStaticMarkup:render}=await import('react-dom/server');
+  const bySlug=slug=>lessons.find(l=>l.slug===slug).examples[1].steps;
+  for(const slug of ['logarithm-base-change','logarithm-laws']){
+    const steps=bySlug(slug);
+    for(let step=0;step<steps.length;step++){
+      assert.equal(render(h(Diagram,{slug,index:1,step,complete:step===steps.length-1})),'',slug);
+    }
+  }
+  const [power,quotient,result]=bySlug('logarithm-laws');
+  assert.ok(power.transfer);
+  assert.equal(quotient.transfer,undefined);
+  assert.equal(result.transfer,undefined);
+  const [base,cancel]=bySlug('logarithm-base-change');
+  assert.doesNotMatch(base.tex,/\\cancel|=2$/);
+  assert.equal(cancel.tex.match(/\\cancel/g).length,2);
+  assert.ok(cancel.tex.endsWith('=\\log_2 4=2'));
+  const {exponentialFigures}=await loadDisplay('ExponentialDiagrams');
+  for(const [slug,figures] of Object.entries(exponentialFigures)){
+    const examples=lessons.find(l=>l.slug===slug).examples;
+    for(const [index,figure] of Object.entries(figures)){
+      const {value,label}=figure.curves[0];
+      assert.equal(clean(label.split('$')[1]),clean(examples[index].prompt.split('$')[1]),slug);
+      for(const {x,y} of figure.points)near(value(x),y,slug);
+    }
+  }
+});

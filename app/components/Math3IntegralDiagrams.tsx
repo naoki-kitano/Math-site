@@ -4,7 +4,8 @@ export const math3IntegralFigures:Record<string,Record<number,Diagram>>={
  "m3-antiderivative-constant":{0:{title:"高さが違っても傾きは同じ",description:m`$x^2+C$ は上下に平行移動した曲線です。同じ横の座標での傾きは、どれも $2x$ です。`,xRange:[-2,2],yRange:[-3,6],curves:[
  {label:m`$y=x^2$`,value:x=>x*x},{label:m`$y=x^2+2$`,value:x=>x*x+2,color:"#42648b"},{label:m`$y=x^2-2$`,value:x=>x*x-2,color:"#a4513a"}]}},
  "m3-trig-substitution":{
- 0:{title:"余弦が正になる範囲",description:m`白丸の両端では横座標が $0$ になるため除きます。`,xRange:[-1.35,1.35],yRange:[-1.35,1.35],tick:2,
+ 0:{title:"余弦が正になる範囲",description:m`右半円では $\cos\theta>0$。白丸の両端では $\cos\theta=0$ です。`,xRange:[-1.35,1.35],yRange:[-1.35,1.35],tick:2,
+ axisLabels:{x:m`$\cos\theta$`,y:m`$\sin\theta$`,widthEm:2.65},
  axisDescription:m`図は $\sin\theta=x=\frac12$、$\theta=\frac\pi6$ の例です。`,
  circles:[{x:0,y:0,r:1,label:"半径 $1$",color:"#64748b"}],
  arcs:[{x:0,y:0,r:1,from:-Math.PI/2,to:Math.PI/2,label:m`$-\dfrac\pi2<\theta<\dfrac\pi2$`,color:"#087c70"},

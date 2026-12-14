@@ -3,7 +3,7 @@
  * displayed curve, threshold, boundary and which way to read the x-axis.
  */
 export type PowerOrder={
-  base:2|3|5|"1/2"|"1/3";
+  base:2|3|5|{reciprocalOf:2|3};
   coefficient:-1|1|2|3;
   offset:number;
   power:number;
@@ -19,7 +19,7 @@ function fraction(n:number,d:number){
 }
 
 export function powerGraph({base,coefficient:m,offset:k,power:n,relation}:PowerOrder){
-  const reciprocal=typeof base==="string",den=reciprocal?Number(base.slice(2)):base;
+  const reciprocal=typeof base==="object",den=reciprocal?base.reciprocalOf:base;
   const b=reciprocal?1/den:den;
   const exponent=(m===1?"":m===-1?"-":m)+"x"+(k===0?"":k>0?"+"+k:String(k));
   const lhs=(reciprocal?`(\\tfrac{1}{${den}})`:String(base))+"^{"+exponent+"}";

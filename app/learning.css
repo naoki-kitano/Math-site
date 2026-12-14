@@ -93,6 +93,15 @@
 @media(max-width:600px){.formula-correspondence.panel{padding:16px}.formula-correspondence-controls .button{flex:1 1 7em}.formula-correspondence-lines{padding:.4rem .55rem}.formula-correspondence-lines .formula.display{font-size:.93rem}}
 .task-pane[hidden]{display:none!important}.focused-layout{max-width:900px;min-height:calc(100vh - 320px)}.focused-hero{padding-top:22px;padding-bottom:22px}.focused-hero h1{margin-bottom:.25rem}.focused-hero .breadcrumb{margin-bottom:8px}.focused-navigation{margin-top:12px}.steps-unnumbered .step{display:block}.focused-layout .example{margin-top:0}.focused-layout .block{margin-bottom:20px}@media(max-width:600px){.focused-hero{padding-top:16px;padding-bottom:16px}.focused-layout{padding-top:24px}.focused-navigation .button{flex:1 1 9em}}
 
+/* Keep the equation on a single baseline. Trace the matching factors,
+   then reveal the simplified expression without reflowing the fraction. */
+@media (prefers-reduced-motion:no-preference){
+ .step-cancellation .katex-html svg:has(line){animation:cancel-factors .55s .3s ease-in-out both}
+ .step-cancellation .katex-html>.base:first-child>.mrel,
+ .step-cancellation .katex-html>.base~.base{animation:show-quotient .32s .9s ease-out both}
+}
+@keyframes cancel-factors{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes show-quotient{from{opacity:0}to{opacity:1}}
 .formula-transfer{position:relative;background:#fff;border-radius:8px;padding:14px 10px;font-size:1.15rem}.transfer-source,.transfer-target{position:relative}.transfer-target{margin-top:72px}.formula-transfer .katex-display{margin:0}.transfer-arrows{position:absolute;inset:0;pointer-events:none;overflow:visible}.formula-flight{position:absolute;top:0;left:0;pointer-events:none;opacity:0}.formula-flight>div{transform:translate(-50%,-50%)}.basics-reader>.basic-passage{padding:1.2rem;border:1px solid #c6dcd7;border-radius:10px;background:#f9fcfb;line-height:1.9}.basics-reader .basic-passage>p{margin:0}.basics-reader .actions{margin-top:16px}.basics-reader .supplement{margin-top:18px}@media(max-width:600px){.formula-transfer{font-size:1rem;padding:14px 4px}}
 .formula-transfer{max-width:600px;margin:0 auto;font-size:1.3rem}.transfer-source,.transfer-target{display:flex;justify-content:center}.formula-transfer .formula.display{width:max-content}@media(max-width:600px){.formula-transfer{font-size:1.05rem}}
 

@@ -18,6 +18,8 @@ export type CoordinateDiagramProps = {
  title:string;description:string;xRange:[number,number];yRange:[number,number];
  curves?:Curve[];points?:Dot[];segments?:Segment[];circles?:Circle[];areas?:Area[];arcs?:Arc[];tick?:number;
  xTicks?:{value:number;label:string}[];
+ // Use the coordinates being compared even when the regular scale skips them.
+ keyTicks?:{x:number[];y:number[]};
  axisDescription?:string;
  measurements?:Measurements;
  directLabels?:boolean;
@@ -28,14 +30,14 @@ export type CoordinateDiagramProps = {
  integrated?:boolean;
  compact?:boolean;
  hideTickLabels?:boolean;
- axisLabels?:boolean|{x:string;y:string};
+ axisLabels?:boolean|{x:string;y:string;widthEm?:number};
 };
 // Equal scale on both axes preserves distances, angles, and circles.
 export default function CoordinateDiagram(props:CoordinateDiagramProps){
  if(props.measurements)return <SectionDiagram figure={props} measurements={props.measurements}/>;
  return props.directLabels?<Math2CoordinateDiagram {...props}/>:<LegacyCoordinateDiagram {...props}/>;
 }
-function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,responsive=false,integrated=false,independentAxes=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
+function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,keyTicks,responsive=false,integrated=false,independentAxes=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
  const markers=pointMarkers(points);
  const clip=useId().replace(/:/g,"");
  const focused=useContext(DiagramLayoutContext)||integrated,svgRef=useRef<SVGSVGElement>(null);
@@ -52,7 +54,7 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
  const height=focused?280:small?Math.max(260,Math.min(480,Math.round((width-2*padding)*(yRange[1]-yRange[0])/(xRange[1]-xRange[0])+2*padding))):440;
  const ticks=(range:[number,number])=>Array.from({length:Math.max(0,Math.min(60,Math.floor(range[1]/tick)-Math.ceil(range[0]/tick)+1))},(_,i)=>(Math.ceil(range[0]/tick)+i)*tick);
  const labeledTicks=(range:[number,number])=>{const values=ticks(range),stride=small||focused?Math.max(1,Math.ceil(values.length/(focused&&renderedWidth>0&&renderedWidth<260?5:7))):1;return values.filter((_,i)=>i%stride===0);};
- const yNumbers=labeledTicks(yRange).filter(y=>y!==0);
+ const yNumbers=(keyTicks?.y??labeledTicks(yRange)).filter(y=>y!==0);
  // Leave room for signed / decimal tick labels outside the plotted lines.
  const gutter=Math.max(padding,Math.ceil(Math.max(...yNumbers.map(v=>tickLabelWidth(v,labelSize)))+9));
  const fitX=(width-2*gutter)/(xRange[1]-xRange[0]);
@@ -66,9 +68,11 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
  const px=(x:number)=>Number((left+(x-xRange[0])*scaleX).toFixed(4)),py=(y:number)=>Number((top+(yRange[1]-y)*scaleY).toFixed(4));
  const plotX=Math.min(left+plotWidth,Math.max(left,px(0)));
  const plotY=Math.min(top+plotHeight,Math.max(top,py(0)));
+ const axisWidth=typeof axisLabels==="object"&&axisLabels.widthEm?Math.ceil(labelSize*axisLabels.widthEm):24;
+ const axisLeft=Math.min(width-axisWidth,left+plotWidth+6);
  const labels=coordinateTicks({
   width,height,size:labelSize,grid:{left,top,right:left+plotWidth,bottom:top+plotHeight},
-  horizontal:xTicks?[]:labeledTicks(xRange).filter(x=>x!==0).map(value=>({value,at:px(value)})),
+  horizontal:xTicks?[]:(keyTicks?.x??labeledTicks(xRange)).filter(x=>x!==0).map(value=>({value,at:px(value)})),
   vertical:yNumbers.map(value=>({value,at:py(value)})),
   occupied:[
    ...points.flatMap(p=>{
@@ -78,7 +82,7 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
     return boxes;
    }),
    ...(xTicks??[]).map(t=>({left:px(t.value)-28,right:px(t.value)+28,top:top+plotHeight+2,bottom:top+plotHeight+37})),
-   ...(axisLabels?[{left:plotX+10,right:plotX+36,top:2,bottom:30},{left:left+plotWidth+4,right:width,top:plotY-28,bottom:plotY+1}]:[]),
+   ...(axisLabels?[{left:plotX+10,right:plotX+12+axisWidth,top:2,bottom:30},{left:axisLeft-2,right:width,top:plotY-28,bottom:plotY+1}]:[]),
   ],
  });
  const path=(curve:Curve)=>{
@@ -112,8 +116,8 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
    <title>{title}</title>
    <defs><clipPath id={clip}><rect x={left} y={top} width={plotWidth} height={plotHeight}/></clipPath></defs>
    <g clipPath={"url(#"+clip+")"}>
-    {(xTicks?.map(t=>t.value)??ticks(xRange)).map(x=><line key={"x"+x} x1={px(x)} y1={top} x2={px(x)} y2={top+plotHeight} stroke="#d7e3ed"/>)}
-    {ticks(yRange).map(y=><line key={"y"+y} x1={left} y1={py(y)} x2={left+plotWidth} y2={py(y)} stroke="#d7e3ed"/>)}
+    {(xTicks?.map(t=>t.value)??keyTicks?.x??ticks(xRange)).map(x=><line key={"x"+x} x1={px(x)} y1={top} x2={px(x)} y2={top+plotHeight} stroke="#d7e3ed"/>)}
+    {(keyTicks?.y??ticks(yRange)).map(y=><line key={"y"+y} x1={left} y1={py(y)} x2={left+plotWidth} y2={py(y)} stroke="#d7e3ed"/>)}
     {areas.map((a,i)=><polygon key={i} points={areaPath(a)} fill="#00a88b" fillOpacity=".16"/>)}
     <line x1={left} x2={left+plotWidth} y1={py(0)} y2={py(0)} stroke="#526176"/>
     <line x1={px(0)} x2={px(0)} y1={top} y2={top+plotHeight} stroke="#526176"/>
@@ -136,7 +140,7 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
     const mid=(arc.from+arc.to)/2,[dx,dy]=arc.labelOffset??[0,0];
     return symbolAt(arc.symbol,px(arc.x+arc.r*Math.cos(mid))+dx,py(arc.y+arc.r*Math.sin(mid))+dy,"arc-symbol"+i);
    })}
-   {axisLabels&&<><foreignObject x={Math.min(width-24,left+plotWidth+6)} y={plotY-27} width="24" height="28"><div style={{fontSize:labelSize,lineHeight:1.1}}><MathText text={typeof axisLabels==="object"?axisLabels.x:"$x$"}/></div></foreignObject><foreignObject x={plotX+12} y="2" width="24" height="28"><div style={{fontSize:labelSize,lineHeight:1.1}}><MathText text={typeof axisLabels==="object"?axisLabels.y:"$y$"}/></div></foreignObject></>}
+   {axisLabels&&<><foreignObject x={axisLeft} y={plotY-27} width={axisWidth} height="28"><div style={{fontSize:labelSize,lineHeight:1.1}}><MathText text={typeof axisLabels==="object"?axisLabels.x:"$x$"}/></div></foreignObject><foreignObject x={plotX+12} y="2" width={axisWidth} height="28"><div style={{fontSize:labelSize,lineHeight:1.1}}><MathText text={typeof axisLabels==="object"?axisLabels.y:"$y$"}/></div></foreignObject></>}
   </svg>
   <figcaption>{axisDescription&&<p className="meta"><MathText text={axisDescription}/></p>}
    {curves.filter(c=>c.label).map((c,i)=><p key={"curve"+i}><span className="figure-key" data-dashed={c.dashed} style={{color:c.color??"#087c70"}} aria-hidden="true"/><MathText text={c.label}/></p>)}

@@ -18,8 +18,8 @@ export const math3Figures:Record<string,Record<number,Diagram>>={
   1:{title:"式が簡単になっても範囲は残る",description:"$(\\sqrt{x})^2=x$ ですが、元の $\\sqrt{x}$ が定義される $x\\ge0$ の部分だけです。",xRange:[-2,4],yRange:[-2,4],curves:[{label:"$y=(\\sqrt{x})^2=x$、$x\\ge0$",value:x=>x,from:0}],points:[{x:0,y:0,label:"原点 $(0,0)$ を含む"}]}
  },
  "m3-inverse-functions":{
-  0:{title:"入力と出力を交換した点",description:"$(3,7)$ を交換すると $(7,3)$。二つのグラフは破線 $y=x$ に関して対称です。",xRange:[-1,9],yRange:[-1,9],curves:[{label:"$y=2x+1$",value:x=>2*x+1},{label:"逆関数 $y=\\dfrac{x-1}2$",value:x=>(x-1)/2,color:blue},{label:"対称の軸 $y=x$",value:x=>x,dashed:true,color:"#7b8794"}],points:[{x:3,y:7,label:"$(3,7)$"},{x:7,y:3,label:"$(7,3)$"}]},
-  1:{title:"元の定義域から平方根の符号を選ぶ",description:"元の入力は非負です。入れ替えた後の出力も非負なので、逆関数は $y=\\sqrt{x}$ です。",xRange:[-1,5],yRange:[-1,5],curves:[{label:"$y=x^2$、$x\\ge0$",value:x=>x*x,from:0},{label:"$y=\\sqrt{x}$、$x\\ge0$",value:x=>Math.sqrt(x),from:0,color:blue},{label:"$y=x$",value:x=>x,dashed:true,color:"#7b8794"}],points:[{x:2,y:4,label:"$(2,4)$"},{x:4,y:2,label:"$(4,2)$"}]}
+  0:{title:"入力と出力を交換した点",description:"点 $(3,7)$ と $(7,3)$ は破線 $y=x$ について対称です。",xRange:[-1,9],yRange:[-1,9],keyTicks:{x:[3,7],y:[3,7]},curves:[{label:"$y=2x+1$",value:x=>2*x+1,color:"#465a72"},{label:"逆関数 $y=\\dfrac{x-1}2$",value:x=>(x-1)/2,color:"#176c82"},{label:"対称の軸 $y=x$",value:x=>x,dashed:true,color:"#7b8794"}],points:[{x:3,y:7,label:"$(3,7)$"},{x:7,y:3,label:"$(7,3)$"}]},
+  1:{title:"元の定義域から平方根の符号を選ぶ",description:"元の入力は非負です。入れ替えた後の出力も非負なので、逆関数は $y=\\sqrt{x}$ です。",xRange:[-1,5],yRange:[-1,5],keyTicks:{x:[2,4],y:[2,4]},curves:[{label:"$y=x^2$、$x\\ge0$",value:x=>x*x,from:0,color:"#465a72"},{label:"$y=\\sqrt{x}$、$x\\ge0$",value:x=>Math.sqrt(x),from:0,color:"#176c82"},{label:"$y=x$",value:x=>x,dashed:true,color:"#7b8794"}],points:[{x:2,y:4,label:"$(2,4)$"},{x:4,y:2,label:"$(4,2)$"}]}
  },
  "m3-graph-equations":{
   0:{title:"等しい高さになる横の座標",description:"$\\sqrt{x}=x$ の解は、二つのグラフの交点の横の座標 $0,1$ です。",xRange:[-1,4],yRange:[-1,4],curves:[{label:"$y=\\sqrt{x}$",value:x=>Math.sqrt(x),from:0},{label:"$y=x$",value:x=>x,color:blue}],points:[{x:0,y:0,label:"交点 $(0,0)$"},{x:1,y:1,label:"交点 $(1,1)$"}]},

@@ -1419,7 +1419,7 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function powerAt(t){
     const {base,coefficient:m,offset:k,power:n,relation:op}=task;
-    const a=base==="1/2" ? .5:base==="1/3"?1/3:base;
+    const a=typeof base==="number"?base:1/base.reciprocalOf;
     const root=(n-k)/m,target=a**n;
     const marks=all("[data-boundary]"),drawing=all("[data-interval]")[0];
     const isSolution=x=>{

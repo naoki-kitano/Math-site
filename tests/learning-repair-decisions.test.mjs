@@ -289,7 +289,7 @@ test("an exponential retry keeps the point of reversal and the sign restriction 
    const step=q.steps.find(s=>s.drawing?.kind==="power-order"||s.drawing?.kind==="substitution");
    if(!step)continue;
    const classify=({kind,task:t})=>{
-     if(kind==="power-order")return [kind,t.relation==="=",typeof t.base==="string",t.coefficient<0];
+     if(kind==="power-order")return [kind,t.relation==="=",typeof t.base==="object",t.coefficient<0];
      return [kind,t.expression,t.values.some(v=>v<0)];
    };
    const expected=classify(step.drawing);

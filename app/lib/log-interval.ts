@@ -3,14 +3,14 @@
  * Keep the original domain separate from the comparison of arguments.
  */
 export type LogInterval={
-  base:2|3|"1/2"|"1/3";
+  base:2|3|{reciprocalOf:2|3};
   left:number;
   relation:"<"|"<="|">"|">=";
   right:{power:number}|{end:number};
 };
 
 export function logIntervals({left,relation,right,base}:LogInterval){
-  const increasing=typeof base==="number",magnitude=increasing?base:Number(base.slice(2));
+  const increasing=typeof base==="number",magnitude=increasing?base:base.reciprocalOf;
   const end="end" in right?right.end:null;
   const exponent="power" in right?right.power*(increasing?1:-1):0;
   const denominator=end!==null?2:exponent<0?magnitude**-exponent:1;

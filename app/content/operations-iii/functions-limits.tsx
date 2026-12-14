@@ -309,25 +309,29 @@ export const functionLimitOperations: OperationMap = {
   "m3-inverse-functions": graph(
     "点の入力と出力を入れ替える",
     [
-      m`$y=2x+1$ では $(1,3)$ が対応します。破線は $y=x$ です。`,
-      m`各点を破線に対して折り返すと $(1,3)$ は $(3,1)$ に移ります。これが逆関数の点です。`,
+      m`$y=2x+1$ に $3$ を入れると $7$。グラフの点は $(3,7)$ です。`,
+      m`破線 $y=x$ で折り返すと $(7,3)$。逆関数に $7$ を入れると $3$ に戻ります。`,
     ],
-    [-1, 4, -1, 4],
+    [-1.5, 8.5, -1.5, 8.5],
     (d, t) => {
       const reflect = (x: number): [number, number] => [
         mix(x, 2 * x + 1, t),
         mix(2 * x + 1, x, t),
       ];
+      const [x, y] = reflect(3);
       return (
         <>
-          {d.line(-1, -1, 4, 4, slate, true)}
-          {d.curve((x) => 2 * x + 1, [-1, 1.5], slate)}
-          {d.path([reflect(-1), reflect(1.5)])}
-          {d.dot(...reflect(1))}
+          {d.line(-1.5, -1.5, 8.5, 8.5, slate, true)}
+          {d.curve((x) => 2 * x + 1, [-1.25, 3.75], slate)}
+          {d.path([reflect(-1.25), reflect(3.75)])}
+          {d.line(x, 0, x, y, gold, true)}
+          {d.line(0, y, x, y, gold, true)}
+          {t > 0 && d.dot(3, 7, slate)}
+          {d.dot(x, y, gold)}
         </>
       );
     },
-    { xs: [1, 3], ys: [1, 3], equal: true },
+    { xs: [3, 7], ys: [3, 7], equal: true },
   ),
   "m3-graph-equations": graph(
     "二つの高さがそろうところを探す",

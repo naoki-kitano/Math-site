@@ -1977,7 +1977,7 @@ test("the exponential curve, threshold and projected interval solve the displaye
    const task=q.steps.at(-1).drawing.task;
    const {point,cut,lhs,rhs,label,height,span,side,closed}=powerGraph(task);
    const {base,coefficient:m,offset:k,relation:op}=task;
-   const b=base==="1/2"?1/2:base==="1/3"?1/3:base;
+   const b=typeof base==="number"?base:1/base.reciprocalOf;
    const tex=expression=>expression.replaceAll("\\tfrac","\\frac").replace(/\^\{x\}/g,"^x")
      .replace(/\\ge/g,">=").replace(/\\le/g,"<=");
    assert.equal(tex(lhs+op+rhs),tex(q.prompt.split("$")[1]),q.prompt);
@@ -2063,8 +2063,8 @@ test("logarithmic intervals keep all original arguments positive and project the
  for(const q of selected){
    const step=q.steps.at(-1),task=step.drawing.task;
    const {left,base,relation,right}=task;
-   const b=base==="1/2"?1/2:base==="1/3"?1/3:base;
-   const log=typeof base==="string"?"\\log_{\\frac1"+base.at(-1)+"}":"\\log_"+base;
+   const b=typeof base==="number"?base:1/base.reciprocalOf;
+   const log=typeof base==="object"?"\\log_{\\frac1"+base.reciprocalOf+"}":"\\log_"+base;
    const lhs=left===0?"x":"(x"+(left<0?"+":"")+(-left)+")";
    const rhs="end" in right?log+"("+right.end+"-x)":String(right.power);
    assert.equal(canonical(q.prompt.split("$")[1]),log+lhs+relation+rhs,q.prompt);

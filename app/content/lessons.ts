@@ -81,7 +81,7 @@ export type StepDrawing = {
   | {kind:"tangent"; task: import("../lib/tangent-height").TangentTarget}
   | {kind:"probability"; task: import("./probability-area").ProbabilityArea}
 );
-export type Step = {title:string; text:string; tex?:string; drawing?:StepDrawing};
+export type Step = {title:string; text:string; tex?:string; drawing?:StepDrawing; transfer?:import("../components/FormulaTransfer").Transfer};
 export type Example = { id?:string; guidedIds?:string[]; title: string; prompt: string; tex?: string; steps: Step[] };
 export type Exercise = {
   /** A review-only question can only count towards its original question. */

@@ -235,16 +235,65 @@ try{
       await page.goto(url('logarithm-laws','example-2'),{waitUntil:'networkidle'});
       const example=page.locator('[data-task-pane="example-1"]:visible');
       const scene=example.locator('.formula-transfer');
-      const openExample=async()=>{
-        for(let i=0;i<4&&!await scene.isVisible();i++)await example.getByRole('button',{name:'次へ',exact:true}).click();
-        await scene.waitFor();
-      };
-      await openExample();
+      await scene.waitFor();
+      assert.equal(await example.locator('.walkthrough-current .steps .formula.display:not(.formula-transfer *)').count(),0,'avoid repeating the equation above the transfer');
       await inspectScene(scene,['#936114'],'logarithm-laws-example-2');
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.reload({waitUntil:'networkidle'});
-      await openExample();
+      await scene.waitFor();
       assert.ok(await scene.evaluate(el=>!el.getAnimations({subtree:true}).length&&el.querySelector('.transfer-result').checkVisibility({checkOpacity:true})),'example with system reduced motion');
+      await example.locator('.step-next').click();
+      await page.waitForFunction(()=>document.querySelector('.task-pane:not([hidden]) .example-walkthrough')?.dataset.step==='1');
+      assert.equal(await scene.count(),0,'finish the coefficient transfer before dividing the arguments');
+    }
+    if(!filter||filter.includes('logarithm-base-change')){
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.goto(url('logarithm-base-change','example-2'),{waitUntil:'networkidle'});
+      const panel=page.locator('[data-task-pane="example-1"]:visible');
+      const current=panel.locator('.walkthrough-current');
+      const lines=panel.locator('.step-cancellation svg line');
+      await current.waitFor();
+      const first=async()=>{
+        assert.equal(await panel.locator('svg:visible line').count(),0,'no cancellation before the conversion');
+        assert.equal(await current.locator('.formula.display').count(),1);
+        assert.ok((await current.locator('.formula.display').getAttribute('data-tex')).includes('\\frac'));
+        assert.equal(await panel.locator('.walkthrough-visuals .formula').count(),0);
+      };
+      await first();
+      await panel.locator('.step-next').click();
+      await lines.first().waitFor({state:'attached'});
+      assert.equal(await lines.count(),2);
+      const block=panel.locator('.step-cancellation');
+      const at=async time=>block.evaluate(async (node,time)=>{
+        const animations=node.getAnimations({subtree:true});
+        for(const a of animations){a.pause();a.currentTime=time;}
+        await new Promise(requestAnimationFrame);
+        const terms=node.querySelectorAll('.katex-html > .base');
+        return {
+          marks:animations.filter(a=>a.animationName==='cancel-factors').length,
+          visible:[...terms].map(n=>Number(getComputedStyle(n).opacity)),
+          clip:getComputedStyle(node.querySelector("svg")).clipPath,
+        };
+      },time);
+      const before=await at(0);
+      assert.equal(before.marks,2,'both factors receive a stroke');
+      assert.ok(before.visible.length>1 && before.visible[0]===1 && before.visible.slice(1).every(v=>v===0));
+      for(const [label,time] of [['before',0],['half',565],['end',1300]]){
+        const frame=await at(time);
+        if(label==='half')assert.notEqual(frame.clip,before.clip,'stroke advances');
+        if(label==='end')assert.ok(frame.visible.every(v=>v===1));
+        if(output)await page.screenshot({path:`${output}/cancel-${width}-${label}.png`});
+      }
+      await panel.getByRole('button',{name:'前へ',exact:true}).click();
+      await block.waitFor({state:'detached'});
+      await first();
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await panel.locator('.step-next').click();
+      const still=current.locator('.formula.display');
+      await still.locator('svg line').first().waitFor({state:'attached'});
+      assert.equal(await still.locator('svg line').count(),2);
+      assert.ok(await still.evaluate(el=>!el.getAnimations({subtree:true}).length&&
+        [...el.querySelectorAll('.katex-html>.base')].every(t=>getComputedStyle(t).opacity==='1')));
     }
     await page.close();
   }

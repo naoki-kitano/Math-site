@@ -1,8 +1,7 @@
 "use client";
 import {useId} from 'react';
-import {Formula,MathText} from './MathText';
+import {Formula} from './MathText';
 import {LogIntervals} from "./LogIntervalPicture";
-import FormulaTransfer from './FormulaTransfer';
 const m=String.raw;
 const teal='#176c82',ochre='#936114';
 
@@ -44,20 +43,6 @@ function Digits({decimal}:{decimal:boolean}){
   <Formula tex={decimal?m`10^{-4}=0.0001`:m`10^2=100`} display/>
   <div className="m2-explog-places" style={{gridTemplateColumns:`repeat(${labels.length},minmax(0,1fr))`}}>{labels.map((label,i)=><div key={label} className={i===(decimal?4:0)?'m2-explog-active':''}><span>{label}</span><Formula tex={values[i]}/></div>)}</div>
   <Formula tex={decimal?m`0.0001\le q<0.001`:m`100\le N<1000`} display/>
- </div>;
-}
-const logPowerTransfer={source:m`{\color{#936114}{2}}\log_3 6`,target:m`=\log_3(6^{\color{#936114}{2}})`,parts:[{tex:"2",color:ochre}]};
-export function LogPowerMatch(){
- return <div className="m2-explog-structure" role="group" aria-label="係数2が真数6全体の指数2に対応する">
-  <FormulaTransfer motion={logPowerTransfer} reduce={false}/>
-  <p><MathText text={m`係数 $2$ は、真数 $6$ 全体を二乗する指数になります。`}/></p>
- </div>;
-}
-export function LogFactorCancellation(){
- return <div className="m2-explog-structure" role="group" aria-label="分子と分母のlog2の3全体を共通因子として約分する">
-  <Formula tex={m`\frac{\cancel{\color{#176c82}{\log_2 3}}\,\log_2 4}{\cancel{\color{#176c82}{\log_2 3}}}`} display/>
-  <Formula tex={m`=\log_2 4=2`} display/>
-  <p><MathText text={m`$\log_2 3\ne0$ なので、同じ因子で分子と分母を割れます。`}/></p>
  </div>;
 }
 export default function Math2ExplogDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
