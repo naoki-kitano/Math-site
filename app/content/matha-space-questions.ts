@@ -57,8 +57,8 @@ export function planes(face:string,other:string,perp:boolean):Q{
  const edge=shared.join(""),first=perp?side(face):"",second=perp?side(other):"";
  const reason=perp?m`交線は $${edge}$ です。点 $${vertex}$ から、平面 $${face}$ 内では $${first}$、平面 $${other}$ 内では $${second}$ を取ります。両方とも交線に垂直なので、この二辺の角が二面の角です。直方体の辺 $${first},${second}$ は垂直だから、二面も垂直です。`:
  m`$${face}$ と $${other}$ は直方体の向かい合う二面です。面を広げても交わらないので平行です。`;
- return pictured({kind:"planes",first:face,second:other},explained(boxIntro+m`平面 $${face}$ と平面 $${other}$ は平行ですか、垂直ですか。理由も答えなさい。`,
- "二面には共通の辺がありますか。あれば、その辺に垂直な辺をそれぞれの面で探します。",reason));
+ return pictured({kind:"planes",first:face,second:other},explained(m`直方体の面 $${face}$ と面 $${other}$ を含む二平面は平行ですか、垂直ですか。理由も答えなさい。`,
+ "共通の辺があれば、各面でそれに垂直な辺を探します。",reason));
 }
 export function spaceDistance(a:number,h:number):Q{
  const prompt=m`直方体の底面の一辺を $AB$、$A$ の真上の頂点を $E$ とします。$AB=${a},AE=${h}$。点 $E$ から点 $B$ までと、底面までの距離を求めなさい。`;
@@ -78,20 +78,20 @@ export function projection(top:string,bottom:string,foot:string):Q{
 }
 export function checkParallelEdges(skew:boolean):Q{
  const second=skew?"CG":"CD";
- const item=explained(boxIntro+m`辺 $AB$ と辺 $${second}$ は端点を共有しません。これらを含む直線は平行ですか。理由も答えなさい。`,
-  "端点の有無だけで決めず、底面に対する二直線の向きを確かめます。",
+ const given=skew?m`直方体の底面は $ABCD$ で、$C$ の真上が $G$ です。`:m`直方体の底面は $ABCD$ です。`;
+ const item=explained(given+m`端点を共有しない辺 $AB$ と $${second}$ を含む二直線は平行ですか。理由も答えなさい。`,
+  "端点の有無だけでなく、二直線の向きも比べます。",
   skew?"$CG$ は底面に垂直なので、底面上の $AB$ と平行ではありません。底面との交点 $C$ は $AB$ 上にないので、二直線はねじれの位置です。":"長方形 $ABCD$ の向かい合う辺なので、二直線は平行です。");
  return pictured({kind:"lines",first:"AB",second},{...item,reserveDuringRepair:[lines("AB",second).prompt]});
 }
-const cornerPoints=m`辺 $AB,AD,AE$ の中点を順に $P,Q,R$ とします。`;
 const cubeDescription=(n:number)=>m`一辺 $${n}$ の立方体の${boxVertices}`;
 function cornerCut(n:number,perimeter:boolean):Q{
  const length=m`${n===2?"":f(n,2)}\sqrt2`;
- const prompt=cubeDescription(n)+cornerPoints+(perimeter
+ const prompt=m`一辺 $${n}$ の立方体で、頂点 $A$ から出る三辺 $AB,AD,AE$ の中点を順に $P,Q,R$ とします。`+(perimeter
   ?m`この三点を通る平面で切ったとき、切り口の周の長さを求めなさい。`
   :m`この三点を通る切り口を描き、形と辺の長さを理由とともに答えなさい。`);
- const hint="同じ面にある二つの中点を探します。斜めに結ぶと、どんな三角形ができますか。";
- const trace=m`$PQ$ は底面、$QR$ は側面 $ADHE$、$RP$ は側面 $ABFE$ 上です。この三辺で切り口が閉じます。`;
+ const hint="同じ面にある二つの中点を結ぶと、どんな三角形ができますか。";
+ const trace=m`$PQ$ は平面 $ABD$、$QR$ は平面 $ADE$、$RP$ は平面 $AEB$ 上です。この三辺で切り口が閉じます。`;
  const lengthProof=m`$AP=AQ=AR=${f(n,2)}$。三辺はそれぞれ同じ大きさの直角二等辺三角形の斜辺です。`;
  const sum=perimeter?m`周の長さは $3\times ${length}=${f(n*3,2)}\sqrt2$。`:"";
  const answer=m`三平方の定理より $PQ=\sqrt{AP^2+AQ^2}=${length}$。三辺が等しいので正三角形です。`+sum;

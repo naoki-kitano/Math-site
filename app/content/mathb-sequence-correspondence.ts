@@ -28,7 +28,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     step("倍率を掛けた回数", m`初項から第 $n$ 項までに公比を $n-1$ 回掛けます。$r\ne0$ なら、その回数を指数にできます。`, m`a_n=a_1r^{n-1}`),
     step("公比が0のとき", m`公比が $0$ なら、$a_{n+1}=0\cdot a_n$ なので第 $2$ 項からすべて $0$ です。前の項が $0$ のとき、割り算で公比は求められません。`),
   ]),
-  "mb-geometric-sum": lesson('公比を掛けて同じ項をそろえる', [
+  "mb-geometric-sum": lesson('公比を掛けて項をそろえる', [
     frame("元の和", m`初項 $1$、公比 $2$ の等比数列で、初めの四項の和を $S$ とします。`, "geosum", 0),
     frame("公比倍した和", m`各項を $2$ 倍すると次の項と同じ値になります。$S$ から $2S$ を引くと、両端だけが残ります。`, "geosum", 1, true),
     step("残った二項", m`初項 $a$、公比 $r$ の等比数列で、第 $n$ 項までの和を $S_n$ とします。$r\ne1$ なら $1-r$ で割れます。`, m`S_n-rS_n=a-ar^n`, m`S_n=\frac{a(1-r^n)}{1-r}`),
@@ -51,7 +51,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     step("初項から戻す", m`$n\ge2$ のとき、第 $n$ 項へ進む最後の一歩は $a_{n-1}$ から $a_n$。初項に $n-1$ 個の差を足します。`, m`a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)`),
   ]),
   "mb-partial-fractions": lesson("通分後の分子から係数を決める", [
-    step("因数の間隔", m`正の整数 $k$ について、$\frac1k$ と $\frac1{k+2}$ の差を通分します。分母の差 $2$ が分子に現れます。`, m`\frac1k-\frac1{k+2}=\frac{(k+2)-k}{k(k+2)}`),
+    step("因数の間隔", m`正の整数 $k$ で $\frac1{k(k+2)}$ を分数の差に分けます。まず、通分すると同じ分母になる $\frac1k-\frac1{k+2}$ の分子を調べます。`, m`\frac1k-\frac1{k+2}=\frac{(k+2)-k}{k(k+2)}`),
     step("元の分子に合わせる", m`分子を $1$ にするため、差全体を半分にします。`, m`\frac1{k(k+2)}=\frac12\left(\frac1k-\frac1{k+2}\right)`),
   ]),
   "mb-telescoping": lesson("相手のある項と、端に残る項", [
@@ -98,6 +98,6 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     step("最初の倍数", m`$4^n-1$ が $3$ の倍数であることを示します。$n=1$ では $4-1=3$ です。`),
     step("仮定の形を残す", m`任意の正の整数 $k$ で $4^k-1=3t$（$t$ は整数）と仮定します。次の式にも $4^k-1$ を作ります。`, m`4^{k+1}-1=4(4^k-1)+3`),
     step("同じ性質へ", m`代入すると $3(4t+1)$。括弧の中が整数なので、次も $3$ の倍数です。初めの成立と合わせ、すべての正の整数で成立します。`),
-    step("不等式を引き継ぐとき", m`$k\ge1$ で $2^k\ge k+1$ を仮定します。正の $2$ を掛けても向きは変わらず、$2^{k+1}\ge2(k+1)\ge k+2$ です。`),
+    step("不等式を引き継ぐとき", m`不等式でも、次の式に仮定を使います。$k\ge1$ で $2^k\ge k+1$ とすると、正の $2$ を掛けても向きは変わらず、$2^{k+1}\ge2(k+1)\ge k+2$ です。`),
   ]),
 };

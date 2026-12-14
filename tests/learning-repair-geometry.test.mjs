@@ -189,12 +189,21 @@ test('box statements, working, guided questions, chapter copies and diagrams sha
     }else if(item.kind==="section"){
       has("一辺 $"+item.side+"$");
       has(item.parallel?"縦の四辺":"$P,Q,R$");
+      if(!item.parallel){
+        has("立方体");has("$AB,AD,AE$");has("中点を順に $P,Q,R$");
+        for(const plane of ["ABD","ADE","AEB"])assert.ok(proof.includes(plane),q.id);
+      }
     }else if(item.kind==="line-plane"){
       has(item.edge);has(item.face);
       assert.ok(proof.includes("平行")||proof.includes("含まれ")||proof.includes("垂直"));
     }else{
       has(" $"+item.first+"$");has(" $"+item.second+"$");
+      if(q.prompt.includes("端点を共有しない")){
+        has("底面は $ABCD$");
+        if(item.second==="CG")has("$C$ の真上が $G$");
+      }
       if(item.kind==="planes"){
+        has("直方体");
         const common=[...item.first].filter(v=>item.second.includes(v));
         assert.ok(proof.includes(common.length?"垂直":"平行"));
       }else{

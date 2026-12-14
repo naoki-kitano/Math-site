@@ -7,7 +7,7 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
   goal:'基本形と、その外に残る倍率を分けます。',
   check:'',
   steps:[
-   {label:'基本極限が1になる理由',text:m`半径 $1$、$0<u<\frac\pi2$（弧度法）。$C$ は $A$ での接線と半直線 $OB$ の交点。面積は $\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
+   {label:'基本極限が1になる理由',text:m`$\frac{\sin u}{u}$ の極限を、面積を比べて求めます。半径 $1$、$0<u<\frac\pi2$（弧度法）。$C$ は $A$ での接線と半直線 $OB$ の交点です。$\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に面積が大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
    {label:'両側からはさむ',text:m`面積の不等式を $2$ 倍します。$\sin u<u$ は $u$ で割り、$u<\tan u$ の両辺には正の $\frac{\cos u}{u}$ を掛けます。`,formulas:[m`u<\tan u=\frac{\sin u}{\cos u}`,m`u\cdot{\color{#176c82}{\frac{\cos u}{u}}}<\frac{\sin u}{\cos u}\cdot{\color{#176c82}{\frac{\cos u}{u}}}`,m`\cos u<\dfrac{\sin u}{u}<1\quad\left(0<u<\dfrac\pi2\right)`]},
    {label:'左右からの極限',text:m`$u\to0+0$ で $0<\sin u<u$ より $\sin u\to0$。下から押さえる $\cos u=\sqrt{1-\sin^2u}$ が $1$ に近づくので、比も $1$ に近づきます。$u$ の符号を変えても比は同じです。`,formulas:[m`\dfrac{\sin(-u)}{-u}=\dfrac{\sin u}{u}`,m`\lim_{u\to0}\dfrac{\sin u}{u}=1`]},
    {label:'使う基本形',text:m`$\displaystyle\lim_{x\to0}\dfrac{\sin3x}{x}$ を求めます。$x\ne0$ のまま、正弦の角と分母を同じ式にそろえます。`,formulas:[m`\lim_{u\to0}\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}=1`]},
@@ -54,7 +54,7 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
   title:'円の式から傾きへ',goal:'円の式を保ったまま、その点での傾きを求めます。',
   check:m`$y\ne0$ の円弧では、$y$ を $x$ の微分可能な関数とみなせます。`,
   steps:[
-   {label:'ともに変わる座標',text:m`単位円の上では、$x$ が変わると $y$ も変わります。円の式を $x$ で微分します。`,formulas:[m`x^2+y^2=1`]},
+   {label:'ともに変わる座標',text:m`単位円の接線の傾きを求めます。$y$ を $x$ の関数と見て、円の式をそのまま $x$ で微分します。`,formulas:[m`x^2+y^2=1`]},
    {label:'縦座標の変化率',text:m`$y^2$ は $y(x)$ の二乗です。連鎖律で、外側の $2y$ に内側の変化率を掛けます。`,formulas:[],motion:{source:m`\dfrac{d}{dx}(y^2)={\color{#176c82}{2y\,\dfrac{dy}{dx}}}`,template:m`2x+{\color{#176c82}{\dfrac{d}{dx}(y^2)}}=0`,target:m`2x+{\color{#176c82}{2y\,\dfrac{dy}{dx}}}=0`,parts:[{tex:m`\color{#176c82}{2y\,\dfrac{dy}{dx}}`,color:'#176c82'}]}},
    {label:'その点の傾き',text:m`$2y$ で割ると、円上の座標から接線の傾きが求まります。`,formulas:[m`\dfrac{dy}{dx}=-\dfrac{x}{y}\quad(y\ne0)`]},
   ]

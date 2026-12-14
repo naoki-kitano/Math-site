@@ -20,6 +20,18 @@ const signature=q=>[q.prompt,q.tex??'',...(q.options??[])].join('|').replace(/\\
 const at=Date.now()-2*DAY;
 const attempt=(exerciseId,reviewOf)=>({id:'trial',exerciseId,reviewOf,at,method:exerciseById[exerciseId].kind==='paper'?'self':'auto',outcome:'independent'});
 
+test('the target probability, tail and axis are visible before the numerical shortcut',async()=>{
+ const {formulaCorrespondence:f}=await loadContent('formula-correspondence');
+ const text=(slug,n=0)=>f[slug].steps[n].text;
+ assert.match(text('mb-mean-interval'),/95\\%.*信頼区間/);
+ assert.match(text('mb-mean-interval',1),/標準正規分布.*95\\%.*-1\.96.*1\.96/);
+ assert.match(text('mb-two-sided-test'),/異なる.*有意水準.*5\\%.*左右.*2\.5\\%/);
+ assert.match(text('mb-one-sided-test'),/超える.*有意水準.*5\\%.*上側/);
+ assert.match(text('mb-binomial-normal',2),/0\.9.*右側.*0\.1841/);
+ assert.match(text('mb-proportion-interval'),/合計.*賛成者の人数.*平均.*割合/);
+ assert.match(text('m3-disk-volume'),/\$x\$ 軸のまわり/);
+});
+
 test('the visible step, without its authoring label, states when the geometric sum shortcut fails',async()=>{
  const {formulaCorrespondence}=await loadContent('formula-correspondence');
  const steps=slug=>formulaCorrespondence[slug].steps;

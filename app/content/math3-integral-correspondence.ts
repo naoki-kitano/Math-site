@@ -13,7 +13,7 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
  'm3-signed-area':{
   title:'軸の下の帯の高さ',goal:'グラフの高さから、面積に使う長さを読みます。',check:'',
   steps:[
-   {label:'符号の違う二つの部分',text:m`$y=x$ の定積分では、軸より下の三角形は負、上の三角形は正に数えます。`,diagram:{kind:'signed-triangles',stage:0,animated:false},formulas:[m`\int_{-1}^{2} x\,dx=-\tfrac12+2`]},
+   {label:'符号の違う二つの部分',text:m`$y=x$ の定積分では、$x$ 軸より下の三角形の面積を負、上の三角形の面積を正に数えます。`,diagram:{kind:'signed-triangles',stage:0,animated:false},formulas:[m`\int_{-1}^{2} x\,dx=-\tfrac12+2`]},
    {label:'下側の帯を折り返す',text:m`左の帯の長さは上端から下端を引いた $0-x$。軸で折り返すと、その長さが正の高さとして見えます。`,diagram:{kind:'signed-triangles',stage:1},formulas:[m`S=\int_{-1}^0(-x)\,dx+\int_0^2 x\,dx=\tfrac52`]}
   ]
  },
@@ -37,7 +37,7 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
  'm3-disk-volume':{
   title:'線分を回して円板を作る',goal:'回した線分の長さが、断面の半径になります。',check:'',
   steps:[
-   {label:'軸から曲線まで',text:m`$0\le x\le1$ で、$x$ 軸と $y=\sqrt x$ の間を回します。縦の線分の長さは $\sqrt x$ です。`,diagram:{kind:'rotating-disk',stage:0},formulas:[]},
+   {label:'軸から曲線まで',text:m`$0\le x\le1$ で、$y=\sqrt x$ と $x$ 軸の間の部分を $x$ 軸のまわりに回します。回す前の縦の線分の長さは $\sqrt x$ です。`,diagram:{kind:'rotating-disk',stage:0},formulas:[]},
    {label:'半径から断面積へ',text:m`この線分が $x$ 軸のまわりを一周すると、半径 $\sqrt x$ の円板ができます。`,diagram:{kind:'rotating-disk',stage:1},formulas:[m`A(x)=\pi({\color{#176c82}{\sqrt x}})^2=\pi x`]},
    {label:'円板を積み重ねる',text:m`右へ行くほど円板は大きくなります。位置ごとの断面積を $x$ について積分します。`,diagram:{kind:'rotating-disk',stage:2},formulas:[m`V=\int_0^1\pi x\,dx=\frac{\pi}{2}`]}
   ]
