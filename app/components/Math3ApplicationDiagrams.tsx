@@ -3,14 +3,20 @@ const m=String.raw;
 const blue="#42648b";
 const orange="#a4513a";
 export const math3ApplicationFigures:Record<string,Record<number,Diagram>>={
- "m3-tangent-at-point":{0:{title:"対数曲線と接線",description:m`$(1,0)$ で高さと傾きが一致します。接線は $y=x-1$ です。`,xRange:[-0.2,3],yRange:[-2,2],curves:[{label:m`$y=\log x$`,value:Math.log,from:0.08},{label:m`$y=x-1$`,value:x=>x-1,color:blue}],points:[{x:1,y:0,label:m`$(1,0)$`}]}},
+ "m3-tangent-at-point":{0:{title:"対数曲線と接線",description:m`$(1,0)$ で高さと傾きが一致します。傾きは $1$、切片は $-1$ です。`,xRange:[-0.2,3],yRange:[-2,2],curves:[{label:m`$y=\log x$`,value:Math.log,from:0.08},{label:m`$y=x-1$`,value:x=>x-1,color:blue}],points:[{x:1,y:0,label:m`$(1,0)$`}]}},
  "m3-normal-line":{
- 0:{title:"同じ点を通る接線と法線",description:m`接線の傾きは $1$、法線の傾きは $-1$。二つの直線は直交します。`,xRange:[-1.5,1.5],yRange:[-0.5,3],curves:[{label:m`$y=e^x$`,value:Math.exp},{label:m`接線 $y=x+1$`,value:x=>x+1,color:blue},{label:m`法線 $y=-x+1$`,value:x=>1-x,color:orange}],points:[{x:0,y:1,label:m`$(0,1)$`}]},
+ 0:{title:"同じ点を通る接線と法線",description:m`傾きの積は $(-2)\cdot\frac12=-1$。接点 $(0,1)$ で二直線が直交します。`,
+  xRange:[-1.5,1.5],yRange:[-0.5,3],keyTicks:{x:[-1,1],y:[1,2,3]},
+  curves:[{label:m`$y=e^{-2x}$`,value:x=>Math.exp(-2*x)},{label:m`接線 $y=-2x+1$`,value:x=>1-2*x,color:blue},{label:m`法線 $y=\frac12x+1$`,value:x=>1+x/2,color:orange}],
+  points:[{x:0,y:1,label:m`$(0,1)$`}]},
  1:{title:"水平な接線と鉛直な法線",description:m`$(0,1)$ で接線は $y=1$、法線は $x=0$ です。`,xRange:[-2,2],yRange:[-1,2],curves:[{label:m`$y=\cos x$`,value:Math.cos},{label:m`接線 $y=1$`,value:()=>1,color:blue}],segments:[{from:[0,-1],to:[0,2],label:m`法線 $x=0$`,color:orange}],points:[{x:0,y:1,label:m`$(0,1)$`}]}
  },
- "m3-unknown-contact":{0:{title:"指定点を通る二つの接線",description:m`二つの直線が交わる $(0,-1)$ が指定点です。それぞれの接点では、直線と放物線の傾きが一致します。`,xRange:[-2,2],yRange:[-2,4],curves:[{label:m`$y=x^2$`,value:x=>x*x},{label:m`$y=2x-1$`,value:x=>2*x-1,color:blue},{label:m`$y=-2x-1$`,value:x=>-2*x-1,color:orange}],points:[{x:0,y:-1,label:m`指定点 $(0,-1)$`},{x:1,y:1,label:m`右の接点 $(1,1)$`},{x:-1,y:1,label:m`左の接点 $(-1,1)$`}]}},
- "m3-linear-approximation":{0:{title:"近くの曲線を接線で近似",description:m`$x=4.1$ で接線の高さは $2.025$。曲線の高さに近い値ですが、同じ値ではありません。`,xRange:[2,6],yRange:[1,3],curves:[{label:m`$y=\sqrt{x}$`,value:Math.sqrt},{label:m`接線 $y=\dfrac{x}{4}+1$`,value:x=>x/4+1,color:blue,dashed:true}],points:[{x:4,y:2,label:m`基準点 $(4,2)$`}]}},
- "m3-mean-value-theorem":{0:{title:"平均変化率と同じ傾き",description:m`両端を結ぶ割線の傾きは $2$。$c=1$ での接線も同じ傾きです。`,xRange:[-0.5,2.5],yRange:[-1.5,5],curves:[{label:m`$y=x^2$`,value:x=>x*x},{label:m`割線 $y=2x$`,value:x=>2*x,color:blue},{label:m`接線 $y=2x-1$`,value:x=>2*x-1,color:orange}],points:[{x:0,y:0,label:m`$(0,0)$`},{x:2,y:4,label:m`$(2,4)$`},{x:1,y:1,label:m`$c=1$`}]}},
+ "m3-unknown-contact":{0:{title:"同じ点を通る二つの接線",description:m`$y=mx-1$ はどれも $(0,-1)$ を通ります。この点と、放物線上の二つの接点を区別します。`,xRange:[-2,2],yRange:[-2,4],curves:[{label:m`$y=x^2$`,value:x=>x*x},{label:m`$y=2x-1$`,value:x=>2*x-1,color:blue},{label:m`$y=-2x-1$`,value:x=>-2*x-1,color:orange}],points:[{x:0,y:-1,label:m`共通の通過点 $(0,-1)$`},{x:1,y:1,label:m`右の接点 $(1,1)$`},{x:-1,y:1,label:m`左の接点 $(-1,1)$`}]}},
+ "m3-linear-approximation":{0:{title:"近くの曲線を接線で近似",description:m`$x=4.1$ で接線の高さは $2.025$。曲線とはほとんど重なって見えます。`,xRange:[2,6],yRange:[1,3],curves:[{label:m`$y=\sqrt{x}$`,value:Math.sqrt},{label:m`接線 $y=\dfrac{x}{4}+1$`,value:x=>x/4+1,color:blue,dashed:true}],points:[{x:4,y:2,label:m`基準点 $(4,2)$`}]}},
+ "m3-mean-value-theorem":{0:{title:"割線と接線が平行になる位置",description:m`両端を結ぶ割線と、$(2,2)$ での接線は、どちらも傾きが $-1$ です。`,
+  xRange:[-.5,5.5],yRange:[-.5,5.5],keyTicks:{x:[1,2,4],y:[1,2,4]},
+  curves:[{label:m`$y=\frac4x$`,value:x=>4/x,from:.7},{label:m`割線 $y=-x+5$`,value:x=>5-x,color:blue,from:1,to:4},{label:m`接線 $y=-x+4$`,value:x=>4-x,color:orange}],
+  points:[{x:1,y:4,label:""},{x:4,y:1,label:""},{x:2,y:2,label:m`$c=2$`}]}},
  "m3-concavity-inflection":{
  0:{title:"傾きが減る側・増える側",description:m`$y=x^3$ は原点の前で上に凸、後で下に凸。増加し続けながら凹凸が変わります。`,xRange:[-1.5,1.5],yRange:[-3,3],curves:[{label:m`$y=x^3$`,value:x=>x*x*x}],points:[{x:0,y:0,label:m`変曲点 $(0,0)$`}]},
  1:{title:"極小点でも変曲点とは限らない",description:m`$y=x^4$ は原点の左右とも下に凸です。原点は極小点ですが、変曲点ではありません。`,xRange:[-1.5,1.5],yRange:[-0.5,3],curves:[{label:m`$y=x^4$`,value:x=>x**4}],points:[{x:0,y:0,label:m`極小点 $(0,0)$`}]}

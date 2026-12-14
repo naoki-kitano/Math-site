@@ -6,6 +6,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {loadContent} from './content-module.mjs';
 import {loadOperations} from './test-display-module.mjs';
+import {checkExampleReading} from './example-reading.mjs';
 import {expectedIntroduction,observedIntroduction} from './lesson-introduction.mjs';
 
 const {lessons,exercises}=await loadContent('lessons');
@@ -69,7 +70,7 @@ for(const lesson of lessons){
     slug,subject:subjectForChapter(lesson.chapter),chapter:lesson.chapter,...goal,route,
     tasks:tasks.map(t=>t.id),prepare,warm,intro:expectedIntroduction(lesson,basicsEntry),
     captions:tasks.some(t=>t.id==='operation')?op.frames:[],
-    examples:lesson.examples.map((e,i)=>({title:e.title,prompt:e.prompt,steps:distinctSteps(e.steps),
+    examples:lesson.examples.map((e,i)=>({id:e.id,title:e.title,prompt:e.prompt,tex:e.tex,steps:distinctSteps(e.steps),
       ...(lesson.guidedAfterExamples?{guided:ids(pairs[i])}:{})})),
     practice:practice.map(q=>({id:q.id,prompt:q.prompt,tex:q.tex,options:q.options,
       diagram:q.juniorDiagram,family:q.family,first:selected.includes(q)})),
@@ -110,6 +111,12 @@ for(const dir of process.argv.slice(2)){
     const frames=row.states.filter(s=>/^operation-\d+$/.test(s.kind));
     assert.deepEqual(frames.map(s=>s.caption),captions.map(t=>t.replace(/\s/g,'')),row.slug+' captions '+dir);
     assert.equal(observedIntroduction(row),intro.mode,row.slug+' introduction '+dir);
+    if(run.workedSteps!==undefined){
+      for(const [index,example]of entries.get(row.slug).examples.entries()){
+        const read=row.states.filter(s=>s.kind.startsWith('example-'+index+'-')&&s.worked);
+        assert.deepEqual(checkExampleReading(example,read.map(s=>s.worked)),[],row.slug+' example '+(index+1)+' '+dir);
+      }
+    }
     const keys=['entry','prepare','warmup','afterEntry','exampleCount'];
     if(run.fullWalk){
       keys.push('guided','practice');
@@ -124,7 +131,7 @@ for(const dir of process.argv.slice(2)){
   assert.equal(run.errorCount,0,dir);
   assert.equal(run.problemStates,0,dir);
   observations.push({engine:run.engine,version:run.version,viewport:run.viewport,lessons:seen.size,states:run.states,
-    fullWalk:!!run.fullWalk,wholeSite:seen.size===entries.size});
+    workedSteps:run.workedSteps,fullWalk:!!run.fullWalk,wholeSite:seen.size===entries.size});
 }
 const items=[...entries.values()];
 const chapters=items.filter(e=>e.group==='core');

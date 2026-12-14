@@ -226,3 +226,54 @@ test('the inverse graph reflects a tangent triangle with exchanged legs on the s
     }
   }
 });
+
+test('opening the domain drops a right endpoint but keeps a height attained elsewhere',async()=>{
+  const {math3Figures}=await loadDisplay('Math3FunctionDiagrams');
+  const e=lessons.find(l=>l.slug==='m3-domain-range').examples[1];
+  const f=math3Figures['m3-domain-range'][1];
+  assert.match(e.prompt,/-1<x<2/);
+  assert.match(e.steps.at(-1).text,/0\\le y<4/);
+  for(const p of f.points){
+    assert.equal(f.curves[0].value(p.x),p.y);
+    assert.equal(!!p.open,p.x===-1||p.x===2);
+  }
+  assert.deepEqual(f.points.filter(p=>p.y===1).map(p=>[p.x,!!p.open]),[[-1,true],[1,false]]);
+  assert.deepEqual(f.segments[0].from,[-1,1]);
+  assert.deepEqual(f.segments[0].to,[1,1]);
+  assert.ok(f.points.some(p=>p.x===2&&p.y===4&&p.open));
+  assert.ok(f.points.some(p=>p.x===0&&p.y===0&&!p.open));
+});
+
+test('a harder follow-up does not replace the first recovery question',()=>{
+  const cases=[
+    ['chain-rule','1-2x','2x+1'],
+    ['parametric-derivative','1-t^2','x=t^2'],
+    ['quotient-derivative',String.raw`\frac{x+1}{x}`,String.raw`\frac{x}{x+1}`],
+    ['choose-derivative',String.raw`x^2\sin(3x)`,String.raw`x\sin(x^2)`],
+  ];
+  for(const [slug,extension,recovery] of cases){
+    const l=lessons.find(l=>l.slug==='m3-'+slug);
+    const card=l.supplements.find(s=>s.id==='method');
+    assert.ok(l.examples[0].prompt.includes(extension),slug);
+    assert.ok(card.check.includes(recovery),slug);
+    assert.notEqual(card.check,l.examples[0].prompt);
+  }
+});
+
+test('a slope with magnitude other than one and a non-midpoint tangent distinguish the rules',async()=>{
+  const {math3ApplicationFigures:figures}=await loadDisplay('Math3ApplicationDiagrams');
+  const [graph,tangent,normal]=figures['m3-normal-line'][0].curves;
+  assert.equal(graph.value(0),tangent.value(0));
+  assert.equal(normal.value(0),tangent.value(0));
+  const slope=line=>line.value(2)-line.value(1);
+  assert.equal(slope(tangent),-2);
+  assert.equal(slope(tangent)*slope(normal),-1);
+  const {curves:[f,chord,line],points:[a,b,c]}=figures['m3-mean-value-theorem'][0];
+  for(const p of [a,b,c])assert.equal(f.value(p.x),p.y);
+  for(const p of [a,b])assert.equal(chord.value(p.x),p.y);
+  assert.equal(line.value(c.x),c.y);
+  assert.equal(slope(line),-4/(c.x*c.x));
+  assert.equal(slope(chord),slope(line));
+  assert.notEqual(c.x,(a.x+b.x)/2);
+  assert.ok(a.x<c.x&&c.x<b.x);
+});

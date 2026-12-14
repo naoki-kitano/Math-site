@@ -14,7 +14,7 @@ const blue="#42648b";
 export const limitFigures:Record<string,Record<number,Diagram>>={
  "m3-limit-and-value":{
   0:{title:"点が欠けていても、近づく高さは読める",description:"$x\\ne1$ では $y=x+1$。白い点 $(1,2)$ は含まれませんが、左右からの高さは $2$ に近づきます。",xRange:[-1,3],yRange:[-1,5],curves:[{label:"$y=\\frac{x^2-1}{x-1}$（$x\\ne1$）",value:x=>x+1}],points:[{x:1,y:2,open:true,label:"含まれない点 $(1,2)$"}]},
-  1:{title:"点の値と、近づく高さ",description:"近くのグラフは前の例と同じですが、$g(1)=5$ と定めています。極限値 $2$ と関数値 $5$ は異なります。",xRange:[-1,3],yRange:[-1,6],curves:[{label:"$g(x)=x+1$（$x\\ne1$）",value:x=>x+1}],points:[{x:1,y:2,open:true,label:"近づく高さは $2$"},{x:1,y:5,label:"実際の点 $(1,5)$"}]}
+  1:{title:"関数値を変える前",description:"破線の上端が今の点 $(1,5)$、下端の白丸が左右から近づく先です。",xRange:[-1,3],yRange:[-1,6],segments:[{from:[1,5],to:[1,2],dashed:true}],curves:[{label:"$g(x)=x+1$（$x\\ne1$）",value:x=>x+1}],points:[{x:1,y:2,open:true,label:"近づく高さは $2$"},{x:1,y:5,label:"変更前の点 $(1,5)$"}]}
  },
  "m3-one-sided-limits":{
   0:{title:"左と右で異なる高さ",description:"$x<0$ では $-1$、$x>0$ では $1$。$x=0$ の左右がつながりません。",xRange:[-3,3],yRange:[-2,2],curves:[{label:"$y=\\frac{|x|}{x}$：$x<0$",value:()=>-1,to:0},{label:"$x>0$ の部分",value:()=>1,from:0}],points:[{x:0,y:-1,open:true,label:"左極限 $-1$"},{x:0,y:1,open:true,label:"右極限 $1$"}]},

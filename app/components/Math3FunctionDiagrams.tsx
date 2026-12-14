@@ -3,7 +3,10 @@ const blue="#42648b";
 export const math3Figures:Record<string,Record<number,Diagram>>={
  "m3-domain-range":{
   0:{title:"横と縦、それぞれの範囲",description:"始点 $(1,0)$ を含み、右上へ続きます。横の範囲は $x\\ge1$、縦の範囲は $y\\ge0$ です。",xRange:[-1,6],yRange:[-1,4],curves:[{label:"$y=\\sqrt{x-1}$",value:x=>Math.sqrt(x-1),from:1}],points:[{x:1,y:0,label:"始点 $(1,0)$"}]},
-  1:{title:"端だけでなく、途中の高さも見る",description:"$-1\\le x\\le2$ の部分だけを描いています。最も低い点は途中の $(0,0)$、最も高い点は端の $(2,4)$ です。",xRange:[-2,3],yRange:[-1,5],curves:[{label:"$y=x^2$、$-1\\le x\\le2$",value:x=>x*x,from:-1,to:2}],points:[{x:-1,y:1,label:"左端 $(-1,1)$"},{x:0,y:0,label:"最小値 $0$"},{x:2,y:4,label:"最大値 $4$"}]}
+  1:{title:"同じ高さの二点",description:"白丸は含みません。破線の右端 $(1,1)$ はグラフ上にあるので、高さ $1$ は残ります。",xRange:[-2,3],yRange:[-1,5],
+   keyTicks:{x:[-1,1,2],y:[1,4]},curves:[{label:"$y=x^2$（$-1<x<2$）",value:x=>x*x,from:-1,to:2}],
+   segments:[{from:[-1,1],to:[1,1],dashed:true}],
+   points:[{x:-1,y:1,open:true,label:""},{x:0,y:0,label:""},{x:1,y:1,label:""},{x:2,y:4,open:true,label:""}]}
  },
  "m3-rational-functions":{
   0:{title:"移動した双曲線",description:"破線は漸近線です。グラフは $x=2$ の左右に分かれ、この直線上には点をもちません。",xRange:[-2,6],yRange:[-3,5],curves:[{label:"$y=\\dfrac1{x-2}+1$：$x<2$",value:x=>1/(x-2)+1,to:1.98},{label:"$x>2$ の部分",value:x=>1/(x-2)+1,from:2.02}],segments:[{from:[2,-3],to:[2,5],dashed:true,label:"$x=2$"},{from:[-2,1],to:[6,1],dashed:true,label:"$y=1$"}],points:[{x:1,y:0,label:"$(1,0)$"},{x:3,y:2,label:"$(3,2)$"}]},

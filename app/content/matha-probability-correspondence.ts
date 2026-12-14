@@ -70,7 +70,7 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
  'ma-posterior-probability':{title:'二つの箱に入った玉',goal:'引いた玉の色から、どちらの箱を選んだかを考えます。',check:'',steps:[
   {label:'箱と玉',text:m`友だちが箱 $A$ を $\frac13$、箱 $B$ を $\frac23$ の確率で選びます。その箱から、どの玉も同じ確率で一つ引きます。`,formulas:[],diagram:picture('posterior',0),
    question:m`選んだ箱は見えず、赤玉だけが見えました。この玉が箱 $A$ から出た確率は？`},
-  {label:'選ばれやすさを丸の数で表す',text:m`箱 $B$ は $A$ の $2$ 倍選ばれやすいので、$B$ の玉一つを丸二つで表します。`,formulas:[],diagram:picture('posterior',1)},
+  {label:'選ばれやすさを丸の数で表す',text:m`どちらの箱も玉は $5$ 個。箱 $B$ は $A$ の $2$ 倍選ばれやすいので、$B$ の玉一つを丸二つで表します。`,formulas:[],diagram:picture('posterior',1)},
   {label:'赤だけを集める',text:m`見えたのは赤玉なので、青玉を除きます。残る赤は箱 $A$ から $3$ 個分、箱 $B$ から $4$ 個分です。`,formulas:[],diagram:picture('posterior',2)},
   {label:'赤の中で比べる',text:m`赤の $7$ 個分を全体とすると、そのうち箱 $A$ からは $3$ 個分です。`,formulas:[m`P_{\text{赤}}(A)=\frac{3}{3+4}=\frac37`],diagram:picture('posterior',3)}
  ]},

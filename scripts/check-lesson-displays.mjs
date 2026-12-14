@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadContent } from './content-module.mjs';
+import { checkExampleReading } from './example-reading.mjs';
 import { installFillCheck } from './implicit-svg-fill.mjs';
 import { expectedIntroduction, observedIntroduction } from './lesson-introduction.mjs';
 
@@ -309,9 +310,29 @@ function inspectDisplay({ kind, diagram }) {
   if(/^operation-\d+$/.test(kind) && (captionNodes.length!==1||!asText(captionNodes[0])))
     add('operation-caption-count',captionNodes.length);
   const walk = pane.querySelector('.example-walkthrough');
+  const example=/^example-\d+-\d+$/.test(kind)?pane.querySelector('article.example'):null;
+  const working=walk?.querySelector('.walkthrough-current .step>div');
+  const worked=example?{
+    title:asText(example.querySelector(':scope > h2')),
+    prompt:asText(example.querySelector(':scope > p')),
+    tex:example.querySelector(':scope > .formula.display')?.dataset.tex??'',
+    ...(walk?.hasAttribute('data-visual-step')?{diagram:true}:{
+      paired:!!walk?.querySelector('.walkthrough-visuals>*'),
+      heading:asText(working?.querySelector(':scope > strong')),
+      text:asText(working?.querySelector(':scope > p')),
+      formulas:[...(working?.querySelectorAll('.formula.display[data-tex]')??[])]
+        .filter(el=>visible(el)&&!el.closest('.transfer-template,.transfer-overlay')).map(el=>el.dataset.tex),
+    }),
+  }:null;
+  // Custom visual introductions change the prompt alongside the drawing.
+  const visualCopy=/^basics-\d+$/.test(kind)&&!reading&&!formulaStep
+    ?[...pane.querySelectorAll('h2,h3,p')].filter(el=>visible(el)&&!el.closest('details,svg')).map(asText).filter(Boolean)
+    :null;
   return {
     kind,
     ...(reading?{reading}:{}),
+    ...(worked?{worked}:{}),
+    ...(visualCopy?{visualCopy}:{}),
     ...(formulaStep?{formulaStep}:{}),
     ...(captionNodes.length?{caption:asText(captionNodes[0])}:{}),
     pane: pane.dataset.taskPane,
@@ -345,6 +366,7 @@ function summary() {
     entries: results.filter((r) => r.entry).length,
     examples: results.reduce((a, r) => a + r.exampleCount, 0),
     states: results.reduce((a, r) => a + r.states.length, 0),
+    workedSteps: results.reduce((total,r)=>total+r.states.filter(s=>s.worked&&!s.worked.diagram).length,0),
     examplesWithDiagrams: results.reduce((a, r) => a + r.visualExamples, 0),
     problemStates: results.reduce((a, r) => a + r.states.filter((s) => s.failures.length).length, 0),
     capturedTypes: captures.size,
@@ -582,13 +604,17 @@ async function worker() {
           if (fullWalk&&(await readPane())!==id)throw Error('Expected '+id+', got '+await readPane());
           if ((await readPane()) !== id) await jump(i === 0 ? 'first-example' : 'example-' + (i + 1), id);
           let hadDiagram = false;
+          const frames=[];
           for (let n = 0; (await readPane()) === id; n++) {
             if (n >= 30) throw Error('Example action did not advance');
             const s = await inspect('example-' + i + '-' + n);
+            frames.push(s.worked);
             hadDiagram ||= s.shapes.length > 0;
             if (n === 0) await disclosedVisuals('example-' + i);
             await step();
           }
+          const mismatches=checkExampleReading(data.examples[i],frames);
+          if(mismatches.length)row.states.at(-1).failures.push(...mismatches);
           row.exampleCount++;
           if (hadDiagram) row.visualExamples++;
           await inspectOperation();

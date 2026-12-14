@@ -391,7 +391,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
   }
  }
  assert.equal(attached,128);
- assert.equal(paired,279);
+ assert.equal(paired,291);
  assert.equal(standalone,1);
 });
 
@@ -410,9 +410,15 @@ test('a labelled result follows its calculation, while a construction can guide 
   'ma-probability-tree':[null,3],     // sum the two paths
   'mc-ellipse':[3], 'mc-hyperbola':[3], // take the square root for the foci
   'mc-polar-equation':[null,3],       // read the center after completing the square
+  'm3-domain-range':[2,1],           // attain height one even with one endpoint excluded
+  'm3-composition-domain':[2,2],     // keep the domain when simplifying the formula
+  'm3-inverse-functions':[3,3],       // points after reversing the two coordinates
+  'm3-graph-equations':[3,null],      // the inequality has two successive views
+  'm3-limit-and-value':[2,1],         // the plotted value five is the original one
   'm3-implicit-derivative':[3],        // evaluate −x/y at the point
   'm3-unknown-contact':[3],           // two tangent lines after finding t
-  'm3-linear-approximation':[3],       // 2.025
+  'm3-tangent-at-point':[3], 'm3-normal-line':[3,2],
+  'm3-linear-approximation':[2],       // compare the tangent before squaring to check the error
   'm3-curve-sketch':[3,2],
   'm3-displacement-distance':[null,2],
   'm3-antiderivative-constant':[2], 'm3-integral-bounds':[2,2],
@@ -966,4 +972,24 @@ test('the conditional denominator is exactly the set of red outcomes, including 
      });
    }
  }
+});
+
+test('rendered walkthrough checking separates an extra illustration from a missing written step',async()=>{
+ const {checkExampleReading}=await import('../scripts/example-reading.mjs');
+ const question={title:'高さを比べる',prompt:'$f(1)$ の値は？',tex:'f(x)=2x'};
+ const example={...question,steps:[
+   {title:'着目する',text:'$x=1$ を代入します。'},
+   {title:'計算',text:'2 倍します。',tex:'f(1)=2'},
+ ]};
+ const prompt={...question,prompt:'$f(1)$の値は？'};
+ const first={...prompt,heading:'',text:'$x=1$を代入します。',formulas:[]};
+ const last={...prompt,heading:'計算',text:'2倍します。',formulas:['f(1)=2']};
+ assert.deepEqual(checkExampleReading(example,[first,last]),[]);
+ assert.deepEqual(checkExampleReading(example,[first,{...prompt,title:'',diagram:true},last]),[]);
+ const changes=(...frames)=>checkExampleReading(example,frames).map(f=>f.type);
+ assert.deepEqual(changes(first,{...last,tex:'f(x)=3x'}),['example-tex']);
+ assert.deepEqual(changes(first,{...last,formulas:['f(1)=3']}),['example-formulas']);
+ assert.ok(changes(first).includes('example-step-count'));
+ assert.ok(changes(first,first).includes('example-text'));
+ assert.ok(changes(last,first).includes('example-heading'));
 });

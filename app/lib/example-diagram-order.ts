@@ -54,8 +54,17 @@ const figures:Record<string,(number|null)[]>={
   "point-line-distance":[3,2],
   "circle-equation":[2,null,null],
   "circle-completing-square":[2,2],
-  // Identify the operation, then compare the calculated limits with the graph.
-  "m3-limit-and-value":[2,2],
+  // Pair each height or endpoint with the step that has established it.
+  // The inequality 1/x > 1 keeps its two successive views.
+  "m3-domain-range":[2,1],
+  "m3-rational-functions":[3,3],
+  "m3-radical-functions":[2,3],
+  "m3-composition-domain":[2,2],
+  "m3-inverse-functions":[3,3],
+  "m3-graph-equations":[3],
+  "m3-functions-check":[null,3],
+  // Show the original point before the change to its height.
+  "m3-limit-and-value":[2,1],
   "m3-one-sided-limits":[2,2],
   "m3-limits-at-infinity":[null,2],
   // After cancellation the original graph still has a hole. Fill it next.
@@ -66,10 +75,10 @@ const figures:Record<string,(number|null)[]>={
   "m3-implicit-derivative":[3],
   "m3-inverse-derivative":[2],
   "m3-parametric-derivative":[null,3],
-  "m3-tangent-at-point":[2],
-  "m3-normal-line":[2,2],
+  "m3-tangent-at-point":[3],
+  "m3-normal-line":[3,2],
   "m3-unknown-contact":[3],
-  "m3-linear-approximation":[3],
+  "m3-linear-approximation":[2],
   "m3-mean-value-theorem":[2],
   "m3-concavity-inflection":[2,2],
   "m3-curve-sketch":[3,2],
