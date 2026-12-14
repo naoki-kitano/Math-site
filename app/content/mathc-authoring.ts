@@ -107,7 +107,7 @@ export function finish(chapter:string,slug:string,banks:Bank[],sections:string[]
  const sources=[chapterSource(banks[0],checkSlug,task),...banks.slice(1)];
  const transfer:Record<string,Q & {review:Q}>={[banks[0].lesson.slug+"-"+task.family]:{...task.practice,review:task.review}};
  for(const [family,[practice,review]] of Object.entries(task.otherSections))transfer[family]={...practice,review};
- const check=chapterCheck(chapter,checkSlug,sources,sections,selection,transfer,mathCOpening[slug]);
+ const check=chapterCheck(chapter,checkSlug,sources,sections,mathCOpening[slug],selection,transfer);
  check.lesson.subject="数学C";
  if(slug==="conics")check.lesson.operationAt={example:"horizontal",position:"after"};
  if(task.varied){

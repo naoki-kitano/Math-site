@@ -128,7 +128,7 @@ test("reserve a pending question on linked review pages, including deeper checks
 test("every warm-up can be checked on another day without borrowing a later application",()=>{
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
   assert.equal(Object.keys(exerciseById).length,questionBank.length);
-  assert.equal(warmupReviews.size,205);
+  assert.equal(warmupReviews.size,206);
   const time=Date.now()-DAY*2;
   for(const [id,card] of warmupRepairs){
     const original=exerciseById[id],alt=reviewAlternateFor(id);
@@ -646,4 +646,16 @@ test("identify translated arrows, reordered squares and two stages of a distance
  assert.ok(!has("$P(3,-1,-6)$ と $Q(-1,2,0)$ の距離を求めなさい。",triangle));
  assert.ok(has("$z=2-3i$ を表す点の座標と $|z|$ は？","$z=-3+2i$ の絶対値を求めます。"));
  assert.ok(!has("$z=2-3i$ の共役複素数は？","$z=-3+2i$ の絶対値を求めます。"));
+});
+
+test("a supplement can only borrow a diagram from the question it actually poses",()=>{
+  let linked=0;
+  for(const lesson of lessons)for(const card of lesson.supplements){
+    if(!card.answerExerciseId)continue;
+    const source=exerciseById[card.answerExerciseId];
+    assert.ok(source,card.answerExerciseId);
+    assert.equal(qkey(source),repairKey(card.check),lesson.slug+"/"+card.id);
+    linked++;
+  }
+  assert.ok(linked>1000);
 });

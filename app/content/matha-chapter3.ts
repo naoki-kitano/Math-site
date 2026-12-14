@@ -1,3 +1,4 @@
+import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,q,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import * as g from "./matha-geometry-questions";
@@ -193,7 +194,7 @@ function chooseConverse(outer:boolean):Q{
   "比の積のほかに、三つの分点が辺の内側にあるか確かめます。",
   m`$\frac12\cdot\frac25\cdot5=1$。`+(outer?"二点は辺の内部で、$F$ だけが延長上です。":"三点とも辺の内部です。"));
 }
-const check=chapterCheck("平面図形の性質","ma-plane-geometry-check",mathAGeometryTopics,sections,{
+const check=chapterCheck("平面図形の性質","ma-plane-geometry-check",mathAGeometryTopics,sections,mathAOpening.plane,{
  "ma-two-circles-circle-position":[1,2,3,4,5,6,7,8],
  "ma-triangle-sides-angles-triangle-existence":[1,2,3,4,7,8],
  "ma-geometry-converses-converse-ceva":[1,2,3,4,7,8],

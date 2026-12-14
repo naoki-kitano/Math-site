@@ -78,7 +78,7 @@ export function finish(chapter:string,slug:string,banks:Bank[],sections:string[]
  const chapterBanks=banks.map(bank=>chapterVersion(bank,changes));
  const selection=Object.fromEntries(chapterBanks.flatMap(b=>b.skills.map(s=>[b.lesson.slug+"-"+s.id,s.items.map((_,i)=>i+1).filter(i=>i>=2)])));
  const transfer=Object.fromEntries(changes.map(v=>["jr-"+v.lesson+"-"+v.skill,{...v.practice,review:v.review}]));
- const c=chapterCheck(chapter,"jr-"+slug+"-check",chapterBanks,sections,selection,transfer,juniorOpening[slug]);c.lesson.subject="中学数学";
+ const c=chapterCheck(chapter,"jr-"+slug+"-check",chapterBanks,sections,juniorOpening[slug],selection,transfer);c.lesson.subject="中学数学";
  if(slug==="data")c.lesson.operationAt={example:"mean",position:"after"};
  const lead=changes.find(v=>v.example)?.skill;
  if(lead)c.lesson.examples.sort((a,b)=>Number(b.id===lead)-Number(a.id===lead));

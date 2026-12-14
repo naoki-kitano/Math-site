@@ -1572,3 +1572,47 @@ test("turn the plane edge on to read the true lengths of PH, HQ and PQ",async()=
   }
  }
 });
+
+test("the angles turn rigidly about their side midpoints and line up on the parallel",async()=>{
+ const {cornerFrame,offset}=await loadContent("../lib/chapter-geometry");
+ for(const [a,b] of [[46,59],[52,63]])for(let k=0;k<=100;k++){
+  const {A,B,C,left,right,c,translatedA:U,translatedB:V}=cornerFrame({a,b,cross:false},k/100);
+  close(c+a+b,180);
+  for(const [p,q,turn,base] of [[A,U,left,0],[B,V,right,180]]){
+   const center=midpoint(p,C);
+   close(dist(center,p),dist(center,q));
+   close(dist(center,offset(p,23,base)),dist(center,offset(q,23,turn+base)));
+   if(k===100){closePoint(q,C);close(offset(q,23,turn+base)[1],C[1]);}
+  }
+  const cross=cornerFrame({a,b,cross:true},k/100);
+  if(k>=35){
+   closePoint(midpoint(cross.A,cross.D),cross.C);
+   closePoint(midpoint(cross.B,cross.E),cross.C);
+  }
+ }
+});
+
+test("equal openings give the perpendicular bisector and a fold along OR exchanges P and Q",async()=>{
+ const {bisectorFrame,foldPoint}=await loadContent("../lib/chapter-geometry");
+ for(let k=0;k<=100;k++){
+  const t=k/100;
+  for(const mode of ["expand","segment"]){
+   const {A,B,P,Q,r}=bisectorFrame({mode},t);
+   closePoint(midpoint(P,Q),midpoint(A,B));
+   for(const x of [A,B])for(const y of [P,Q])close(dist(x,y),r);
+   close(dot(diff(P,Q),diff(A,B)),0);
+   if(k===0&&mode==="expand")closePoint(P,Q);
+   if(k===100)assert.ok(dist(P,Q)>0);
+  }
+  for(const angle of [70,110]){
+   const {O,P,Q,R}=bisectorFrame({mode:"angle",angle,proof:true},t);
+   close(dist(O,P),dist(O,Q));close(dist(P,R),dist(Q,R));
+   const H=midpoint(P,Q),F=foldPoint(P,Q,t);
+   close(dot(diff(P,Q),diff(R,O)),0);
+   const z=Math.sin(t*Math.PI)*dist(P,H);
+   for(const v of [O,R])close(Math.hypot(dist(v,F),z),dist(v,P));
+   if(k===0)closePoint(P,F);
+   if(k===100)closePoint(Q,F);
+  }
+ }
+});

@@ -1,3 +1,4 @@
+import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import {geoPrep} from "./matha-geometry-questions";
@@ -114,7 +115,7 @@ addRepairExample(mathASpaceTopics,"ma-space-lines","edge-position",s.lines("AB",
 addRepairExample(mathASpaceTopics,"ma-space-lines","edge-position",s.lines("AB","CG"));
 addRepairExample(mathASpaceTopics,"ma-space-lines","diagonal-position",s.lines("AC","EG"));
 addRepairExample(mathASpaceTopics,"ma-space-lines","diagonal-position",s.lines("AC","BD"));
-const check=chapterCheck("作図と空間図形","ma-space-construction-check",mathASpaceTopics,sections,{
+const check=chapterCheck("作図と空間図形","ma-space-construction-check",mathASpaceTopics,sections,mathAOpening.construction,{
  "ma-space-lines-planes-line-plane":[1,3,5,6,7,8],
  "ma-space-lines-edge-position":[1,2,3,4,7,8],
  "ma-space-lines-diagonal-position":[1,2,3,4,7,8]

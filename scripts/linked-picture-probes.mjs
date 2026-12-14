@@ -32,14 +32,14 @@ export async function sampleLinked(svg,{kind,task}){
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
       return {name,box};
     });
-    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior","plane-distance"].includes(kind)?2:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
+    check(labels.length>=(["sign","unit","angle","circles","chord","contact"].includes(kind)?1:["crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if((kind==="plane-distance"||kind==="coordinates")&&(rows.length===0||val(svg,"data-time")===1)){
+    if(["plane-distance","coordinates","bisector","corner"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1)){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all("line,path").filter(n=>n.hasAttribute("stroke"));
@@ -53,7 +53,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1323,6 +1323,83 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function schoolGeometry(t){
+    const pos=name=>{
+      const selector='[data-vertex="'+name+'"] circle';
+      const p=[attr(selector,"cx"),attr(selector,"cy")];
+      check(all("foreignObject [data-tex]").some(e=>e.dataset.tex===name),"unlabelled "+name);
+      return p;
+    };
+    const length=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+    const dot=([x,y],[u,v],[a,b])=>(x-u)*(a-u)+(y-v)*(b-v);
+    const angle=(a,o,b)=>Math.acos(Math.max(-1,Math.min(1,dot(a,o,b)/(length(a,o)*length(b,o)))))*180/Math.PI;
+    const A=pos("A"),B=pos("B");
+    const labels=all("foreignObject [data-tex]").map(e=>e.dataset.tex);
+    if(kind==="corner"){
+      const C=pos("C"),{a,b,cross}=task,c=180-a-b;
+      compare(angle(C,A,B),a);
+      compare(angle(A,B,C),b);
+      compare(angle(A,C,B),c);
+      for(const cap of all("[data-cap]")){
+        const size=val(cap,"data-cap");
+        check([c,a,b,a+b].some(k=>Math.abs(k-size)<1e-5),"sector size changed");
+        if(t===1&&!cross&&val(cap,"data-x")===C[0])compare(val(cap,"data-y"),C[1]);
+      }
+      if(cross&&t>=.35){
+        const D=pos("D"),E=pos("E");
+        compare(angle(A,C,D),180);compare(angle(B,C,E),180);
+        compare(angle(D,C,E),c);compare(angle(B,C,D),a+b);
+      }
+      if(t===1){
+        for(const d of cross?[c,a+b]:[a,b,c])check(labels.includes(d+"^\\circ"),"angle "+d);
+        if(cross)compare(labels.filter(k=>k===c+"^\\circ").length,2);
+        else{
+          const onTop=all("[data-cap]").filter(cap=>length(C,[val(cap,"data-x"),val(cap,"data-y")])<.001);
+          compare(onTop.length,3);
+          compare(onTop.reduce((sum,k)=>sum+val(k,"data-cap"),0),180);
+        }
+      }
+      return;
+    }
+    if(task.mode==="angle"){
+      const O=pos("O");
+      compare(angle(A,O,B),task.angle);
+      if(task.proof||t>=.28){
+        const P=pos("P"),Q=pos("Q");
+        compare(length(O,P),length(O,Q));
+        compare(angle(P,O,Q),task.angle);
+        if(task.proof||t>=.68){
+          const R=pos("R");
+          compare(length(P,R),length(Q,R));compare(length(P,R),length(O,P));
+          compare(angle(P,O,R),task.angle/2);compare(angle(R,O,Q),task.angle/2);
+          if(task.proof){
+            const F=[attr("[data-paper]","cx"),attr("[data-paper]","cy")];
+            const axis=length(O,R),w=Math.min(1,Math.max(0,(t-.06)/.84));
+            compare(dot(F,O,R)/axis,dot(P,O,R)/axis);
+            compare(length(P,F),length(P,Q)*.5*(1-Math.cos(w*Math.PI)));
+            if(t===1)compare(length(Q,F),0);
+          }
+        }
+      }
+    }else{
+      const arcs=all("[data-arc]");
+      if(arcs.length){
+        const radius=val(arcs[0],"data-radius");
+        if(task.mode==="expand"&&t<=.16)compare(2*radius,length(A,B));
+        if(task.mode==="segment")compare(radius,length(A,B));
+        for(const arc of arcs)compare(val(arc,"data-radius"),radius);
+        if(svg.querySelector('[data-vertex="P"]')){
+          const P=pos("P"),Q=pos("Q");
+          for(const v of [P,Q]){
+            compare(length(A,v),radius);compare(length(B,v),radius);
+          }
+          check(length(P,Q)>0,"distinct intersections");
+          compare(0,(A[0]-B[0])*(P[0]-Q[0])+(A[1]-B[1])*(P[1]-Q[1]));
+        }
+      }
+      if(t===1)check(pos("P")[1]<pos("Q")[1],"two intersections");
+    }
+  }
   function planeDistanceAt(t){
     const {p:[x,y,z],q}=task;
     const [px,py]=[attr("[data-p]","cx"),attr("[data-p]","cy")];
@@ -1995,6 +2072,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="addition")additionAt(t);
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
+      else if(kind==="corner"||kind==="bisector")schoolGeometry(t);
       else if(kind==="plane-distance")planeDistanceAt(t);
       else if(kind==="coordinates")coordinateWalk(t);
       else if(kind==="point-read")pointReadAt(t);

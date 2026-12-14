@@ -86,7 +86,8 @@ export function sameReviewSkill(target:Exercise, candidate:Exercise):boolean {
  if(target.pairedReviewOf)return false;
  if(candidate.pairedReviewOf)return candidate.stage==="review"&&candidate.pairedReviewOf===target.id;
  if(warmupRepairs.has(target.id)){
-  return (target.lesson.startsWith("m1-")||target.lesson.startsWith("ma-"))&&candidate.stage==="review";
+  return (target.lesson.startsWith("m1-")||target.lesson.startsWith("ma-"))&&candidate.stage==="review"&&
+    reviewDecision(target.id)===reviewDecision(candidate.id);
  }
  if(warmupRepairs.has(candidate.id))return false;
  // Match the actual decision even in older families that mix direct and

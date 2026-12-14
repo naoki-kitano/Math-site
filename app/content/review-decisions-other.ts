@@ -712,16 +712,6 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
       "ma-repeated-trials-binomial-probability-7-v1", "ma-repeated-trials-binomial-probability-8-v1",
     ],
   },
-  // 確率の章末確認 / ma-events-coin-event
-  {
-    "列挙した結果の過不足を確認する": [
-      "ma-probability-check-ma-events-coin-event-2-v1", "ma-probability-check-ma-events-coin-event-7-v1",
-    ],
-    "条件に合う結果を列挙する": [
-      "ma-probability-check-ma-events-coin-event-3-v1", "ma-probability-check-ma-events-coin-event-8-v1",
-      "ma-probability-check-guided-2-v1",
-    ],
-  },
   // 確率の章末確認 / ma-repeated-trials-binomial-probability
   {
     "成功する位置を選んで確率を求める": [

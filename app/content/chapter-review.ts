@@ -79,4 +79,44 @@ export const chapterReview=reviewFamilies(
       },
     },
   },
+{
+    "目が境界のどちら側か判定する":{
+      ids:["ma-probability-check-ready-1-v1",
+        "ma-probability-check-ma-events-die-event-2-v1","ma-probability-check-ma-events-die-event-3-v1",
+        "ma-probability-check-ma-events-die-event-7-v1","ma-probability-check-ma-events-die-event-8-v1"],
+      useLessonRepair:true,
+    },
+    "二つの条件をともに満たす目を残す":{
+      id:"ma-probability-check-guided-1-v1",
+      text:m`さいころの目が $4$ 以下で奇数なら、$1,2,3,4$ を残してから、奇数の $1,3$ に絞ります。`,
+      alternate:{
+        kind:"paper",prompt:m`さいころを $1$ 回投げます。$3$ より大きく、偶数でもある目をすべて書きなさい。`,
+        hint:m`$3$ より大きい目の中に、偶数はいくつありますか。`,
+        title:"二つの条件を順に使う",
+        reason:m`$3$ より大きい目は $4,5,6$。このうち偶数は $4,6$ です。`,
+        answer:m`$4,6$。`,
+      },
+    },
+  },
+  {
+    "列挙した結果の過不足を確認する":{
+      ids:["ma-probability-check-ma-events-coin-event-2-v1","ma-probability-check-ma-events-coin-event-7-v1"],
+      useLessonRepair:true,
+    },
+    "表の回数をもとに結果を列挙する":{
+      ids:["ma-probability-check-ma-events-coin-event-3-v1","ma-probability-check-ma-events-coin-event-8-v1"],
+      useLessonRepair:true,
+    },
+    "決まった位置を固定して残りの表を数える":{
+      id:"ma-probability-check-guided-2-v1",
+      text:m`硬貨を $3$ 回投げ、最後が裏で表がちょうど $2$ 回なら、初めの $2$ 回を両方表にします。結果は表表裏だけです。`,
+      alternate:{
+        kind:"paper",prompt:m`硬貨を $3$ 回投げます。$2$ 回目が裏で、表がちょうど $1$ 回出る結果をすべて書きなさい。`,
+        hint:m`真ん中に裏を置き、表を置ける位置を探します。`,
+        title:"表を置けるのはどこ？",
+        reason:m`真ん中は裏なので、表を $1$ 回だけ置く場所は最初か最後です。結果は表裏裏、裏裏表です。`,
+        answer:"表裏裏、裏裏表。",
+      },
+    },
+  },
 );

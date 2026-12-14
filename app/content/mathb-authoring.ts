@@ -70,7 +70,7 @@ export function finish(chapter:string,slug:keyof typeof reviewDecisions,banks:Ba
   family,{...decision(challenge),review:decision(challenge.review),
    checks:challenge.checks&&[decision(challenge.checks[0]),decision(challenge.checks[1])] satisfies [Q,Q]},
  ]));
- const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,selection,transfer,mathBOpening[slug]);
+ const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,mathBOpening[slug],selection,transfer);
  const focus=reviewDecisions[slug];
  Object.assign(check.lesson,{subject:"数学B",description:focus.description,basicsTitle:focus.title,introduction:[focus.text],rule:focus.rule});
  return {lessons:[...banks.map(b=>b.lesson),check.lesson],exercises:[...banks.flatMap(b=>b.exercises),...check.exercises]};

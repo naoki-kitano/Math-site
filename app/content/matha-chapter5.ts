@@ -1,3 +1,4 @@
+import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,q,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import * as i from "./matha-integer-questions";
@@ -175,7 +176,7 @@ function firstStone(n:16|17):Q{
   "最初の一手の後、残りを $3$ の倍数にして相手に渡せるのはどちらですか。",
   (n===16?"残りは $15$ 個です。先手は":"残りは $16$ 個です。後手は $1$ 個取って $15$ 個を渡し、")+ "相手が $1$ 個なら $2$ 個、$2$ 個なら $1$ 個と返せば、二人で毎回 $3$ 個ずつ減らし、最後の石を取れます。");
 }
-const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAIntegerTopics,sections,{
+const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAIntegerTopics,sections,mathAOpening.integers,{
  "ma-divisors-primes-prime-judgment":[1,2,3,4,7,8],
  "ma-remainder-classification-consecutive-product":[1,2,3,4],
  "ma-remainder-classification-all-square-remainders":[1,2,3,4,5],
@@ -188,6 +189,16 @@ const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAInt
  "ma-prime-factorization-divisor-count":{...divisorParity(true),review:divisorParity(false)},
  "ma-terminating-recurring-finite-criterion":{...decimalPair(false),review:decimalPair(true)},
  "ma-mathematics-activities-stone-strategy":{...firstStone(17),review:firstStone(16)}
+});
+// The original supplement solves 17 and 21. Both now belong to the
+// independent chapter work. Keep the definition and use a fresh pair.
+const primeCard=check.lesson.supplements.find(s=>s.id==="ma-divisors-primes-prime-judgment")!;
+delete primeCard.answerExerciseId;
+Object.assign(primeCard,{
+ text:m`素数は、正の約数がちょうど二つある正の整数です。$1$ は正の約数が一つです。合成数なら平方根以下の素因数があるので、そこまでの素数を試します。`,
+ check:m`$31$ は素数ですか。理由も答えなさい。`,
+ answer:m`$\sqrt{31}<6$ です。$2,3,5$ のどれでも割り切れないので、$31$ は素数です。`,
+ additionalExamples:[{title:m`$35$ は素数ですか。`,text:m`$35=5\times7$ と分けられるので、素数ではありません。`}],
 });
 export const mathAChapter5Lessons=[...mathAIntegerTopics.map(b=>b.lesson),{
  ...check.lesson,

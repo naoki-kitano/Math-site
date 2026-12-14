@@ -9,7 +9,7 @@ const {lessons,exercises,exerciseById}=globalThis.__mathcanvasDiagnosticTestCont
 const mathA=lessons.filter(lesson=>lesson.subject==='数学A');
 
 test('math A supplementary answers refer to the exact displayed problem and retain guided practice',()=>{
- let links=0,alternates=0;
+ let links=0,alternates=0,independent=0;
  for(const lesson of mathA){
   for(const example of lesson.examples)for(const id of example.guidedIds){
    const question=exerciseById[id];
@@ -20,6 +20,13 @@ test('math A supplementary answers refer to the exact displayed problem and reta
   }
   for(const supplement of lesson.supplements){
    const name=lesson.slug+'/'+supplement.id;
+   if(name==='ma-integers-check/ma-divisors-primes-prime-judgment'){
+    assert.equal(supplement.answerExerciseId,undefined,"31 has no borrowed drawing");
+    assert.match(supplement.check,/^\$31\$/);
+    assert.match(supplement.answer,/31.*素数です/);
+    assert.ok(!lesson.practiceGroups.flatMap(g=>g.exerciseIds).some(id=>exerciseById[id].prompt===supplement.check));
+    independent++;
+   }
    if(supplement.answerExerciseId){
     const question=exerciseById[supplement.answerExerciseId];
     assert.ok(question,name);assert.equal(supplement.check,question.prompt,name+' must not borrow a different problem figure');links++;
@@ -29,7 +36,8 @@ test('math A supplementary answers refer to the exact displayed problem and reta
    }
   }
  }
- assert.ok(links>=432,'existing mathematics A supplements retain exact exercise links');
+ assert.equal(independent,1);
+ assert.ok(links+independent>=432,'each linked check needs its own question, or the independent prime check');
  assert.ok(alternates>0,'optional changed-condition examples remain available');
 });
 

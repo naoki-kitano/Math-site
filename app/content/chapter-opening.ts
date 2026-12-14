@@ -9,11 +9,16 @@ export type OpeningCase = { family:string } & (
 );
 export type ChapterOpening = readonly [OpeningCase, OpeningCase];
 
-function complete(prompt:string,hint:string,steps:string[],drawing?:StepDrawing):Q {
+type Figures=StepDrawing|readonly StepDrawing[];
+function complete(prompt:string,hint:string,steps:string[],figures?:Figures):Q {
+  if(figures&&!("kind" in figures)&&figures.length!==steps.length)throw Error("Missing explanation drawing "+prompt);
   const solution=steps.join(" ");
   return {
     prompt, hint, working:solution, answer:solution, answerInSteps:true,
-    steps:steps.map((text,i)=>({title:"",text,...(drawing&&i===steps.length-1?{drawing}:{})})),
+    steps:steps.map((text,i)=>{
+      const drawing=!figures?undefined:"kind" in figures?(i===steps.length-1?figures:undefined):figures[i];
+      return {title:"",text,...(drawing?{drawing}:{})};
+    }),
   };
 }
 
@@ -23,7 +28,7 @@ export function openingCase(
   title:string,
   [example,...reason]:[prompt:string,first:string,...rest:string[]],
   [prompt,hint,...solution]:[prompt:string,hint:string,first:string,...rest:string[]],
-  figures?:{sample?:StepDrawing;guided?:StepDrawing},
+  figures?:{sample?:Figures;guided?:Figures},
 ): OpeningCase {
   return {family, title, sample:complete(example,"",reason,figures?.sample), guided:complete(prompt,hint,solution,figures?.guided)};
 }

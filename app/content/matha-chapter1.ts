@@ -1,3 +1,4 @@
+import {countingOpening} from "./matha-opening";
 import type {Exercise,Lesson} from "./lessons";
 import {orderMathAPractice,paperFields,q} from "./matha-authoring";
 import {m,skill,countingTopic,pairs,digits,menu,sets,perm,repeat,adjacent,ends,circle,choose,chooseOrArrange,identical,groups,complement,type Q,type Skill} from "./matha-counting-authoring";
@@ -190,17 +191,21 @@ mathACountingTopics.forEach((bank,i)=>{
 });
 orderMathAPractice(practiceGroups,mathACheckExercises,transfer);
 // Readiness and guided checks use existing, matched families; no new scoring scheme.
-const source=mathACountingTopics[1];
-for(const s of source.skills){
- const family=`${source.lesson.slug}-${s.id}`;
- for(const [index,stage] of [[0,"ready"],[2,"guided"]] as const){
-  const e=source.exercises.find(e=>e.id===`${source.lesson.slug}-${s.id}-${index+1}-v1`)!;
-  mathACheckExercises.push({...e,id:`${slug}-${s.id}-${stage}-v1`,lesson:slug,family,repair:family,stage});
- }
-}
+const source=mathACountingTopics.find(b=>b.lesson.slug==="ma-sum-product")!;
+const examples=countingOpening.map((entry,i)=>{
+ const {family}=entry;
+ const skill=source.skills.find(s=>`${source.lesson.slug}-${s.id}`===family);
+ if(!skill||"fromChapterBank" in entry)throw Error("Missing counting decision "+family);
+ const ready=source.exercises.find(e=>e.id===`${family}-1-v1`);
+ if(!ready)throw Error("Missing preparation "+family);
+ const id=`${slug}-${skill.id}-guided-v1`;
+ mathACheckExercises.push({...ready,id:`${slug}-${skill.id}-ready-v1`,lesson:slug,family,repair:family,stage:"ready"});
+ mathACheckExercises.push({...paperFields(entry.title,entry.guided),id,lesson:slug,family,repair:family,stage:"guided"});
+ return {id:`example-${i+1}`,title:entry.title,prompt:entry.sample.prompt,steps:entry.sample.steps!,guidedIds:[id]};
+});
 export const mathACheckLesson:Lesson={slug,title:"場合の数の章末確認",subject:"数学A",chapter:"場合の数",section:"章末確認",description:"何を一通りと数えるかを決め、条件に合う方法で数えます。",basicsTitle:"数える対象と条件を確かめる",
  introduction:["同じ人や物でも、順番・役割・席番号が変われば別に数える場合があります。何を一通りとするかを決めます。","重ならない場合に分けた個数は足します。選択を続けるときは、どの選択にも同じ数の候補が続くことを確かめて掛けます。同じ結果を何度も数えたときは、その重複を除きます。"],
  rule:"入れ替えても同じ結果なら、一つの結果を何回ずつ数えたかで割ります。",guidedAfterExamples:true,
- examples:source.lesson.examples.map((e,i)=>({...e,id:`example-${i+1}`,guidedIds:[`${slug}-${source.skills[i].id}-guided-v1`]})),practiceGroups,supplements};
+ examples,practiceGroups,supplements};
 export const mathAChapter1Lessons=[...mathACountingTopics.map(t=>t.lesson),mathACheckLesson];
 export const mathAChapter1Exercises=[...mathACountingTopics.flatMap(t=>t.exercises),...mathACheckExercises];

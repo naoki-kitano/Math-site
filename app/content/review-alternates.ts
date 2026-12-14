@@ -51,6 +51,17 @@ export function makeReviewBanks(exercises: readonly Exercise[]) {
       if (warmup) warmups.set(pairedReviewOf, review);
     }
   }
+  // The two earlier coin reviews ask for a critique or repeat the warm-up
+  // verbatim. Keep a distinct enumeration for this record.
+  add({
+    "ma-probability-check-ready-2-v1":{
+      kind:"paper",prompt:"硬貨を $2$ 回投げます。裏が少なくとも $1$ 回出る結果を、順にすべて書きなさい。",
+      hint:"裏が $2$ 回でも、少なくとも $1$ 回という条件に合いますか。",
+      title:"ちょうどと少なくとも",
+      reason:"裏が $1$ 回の裏表、表裏に、裏が $2$ 回の裏裏も加えます。裏表、表裏、裏裏の $3$ 通りです。",
+      answer:"裏表、表裏、裏裏。",
+    },
+  },true);
   add(warmupAlternatesM2, true);
   add(warmupAlternatesM3, true);
   add(chapterReview.alternates);

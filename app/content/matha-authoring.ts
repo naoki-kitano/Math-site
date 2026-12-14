@@ -1,4 +1,4 @@
-import type {ChapterOpening,OpeningCase} from "./chapter-opening";
+import type {ChapterOpening} from "./chapter-opening";
 import {workedText} from "./worked-text";
 import type {Exercise,Lesson} from "./lessons";
 import {skillRepair,solutionText,type Q,type Skill} from "./matha-counting-authoring";
@@ -80,7 +80,7 @@ export function orderMathAPractice(groups:NonNullable<Lesson["practiceGroups"]>,
 // Explicit family coverage: one practice and two distinct review questions per decision.
 // All supplied selections are IDs within that family, not the order of lesson cards.
 // Each transfer pair occupies the first practice slot and optionally the first review slot.
-export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q;checks?:[Q,Q]}>={},opening?:ChapterOpening):Bank{
+export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:string[],opening:ChapterOpening,selection:Record<string,number[]>={},transfer:Record<string,Q & {review?:Q;checks?:[Q,Q]}>={}):Bank{
  const exercises:Exercise[]=[],supplements:Lesson["supplements"]=[];
  const practiceGroups=sections.map((title,i)=>({id:`part-${i+1}`,title,exerciseIds:[] as string[]}));
  for(const b of banks)for(const s of b.skills){
@@ -105,10 +105,8 @@ export function chapterCheck(chapter:string,slug:string,banks:Bank[],sections:st
  }
  if(slug.startsWith("ma-")&&Object.keys(transfer).length)orderMathAPractice(practiceGroups,exercises,transfer);
  // Bind both questions by skill, never by the order of examples or lessons.
- const selected:OpeningCase[] = opening?[...opening]:banks[0].skills.slice(0,2)
-  .map(s=>({family:`${banks[0].lesson.slug}-${s.id}`,fromChapterBank:true}));
- if(new Set(selected.map(c=>c.family)).size!==2)throw Error("Expected two distinct chapter decisions "+slug);
- const examples=selected.map((entry,i)=>{
+ if(new Set(opening.map(c=>c.family)).size!==2)throw Error("Expected two distinct chapter decisions "+slug);
+ const examples=opening.map((entry,i)=>{
   const {family}=entry;
   const source=banks.find(b=>b.skills.some(s=>`${b.lesson.slug}-${s.id}`===family));
   const skill=source?.skills.find(s=>`${source.lesson.slug}-${s.id}`===family);

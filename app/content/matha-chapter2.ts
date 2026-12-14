@@ -1,3 +1,4 @@
+import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,q,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import * as p from "./matha-probability-questions";
@@ -160,7 +161,7 @@ function netTicket(fee:number):Q{
   "参加費は当たりと外れのどちらで支払いますか。",
   m`受け取る額の期待値は $200\times\frac14=50$ 円です。毎回支払う参加費を引くと $50-${fee}=${50-fee}$ 円です。`);
 }
-const check=chapterCheck("確率","ma-probability-check",mathAProbabilityTopics,sections,{
+const check=chapterCheck("確率","ma-probability-check",mathAProbabilityTopics,sections,mathAOpening.probability,{
  "ma-repeated-trials-binomial-probability":[2,4,5,6,7,8],
  "ma-independent-exclusive-exclusive-dependent":[1,2,5,3,4],
  "ma-probability-complement-zero-one":[2,5,7,8],

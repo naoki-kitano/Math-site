@@ -88,7 +88,7 @@ test("a counterexample to convergence is checked with a counterexample, not a sq
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,540);
+  assert.equal(pairedReviews.size-warmupReviews.size,542);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);
@@ -265,4 +265,20 @@ test("a change of index and a change of value remain distinct in every chapter r
     }
     assert.ok(aid.text.includes("a_{n+1}")&&aid.text.includes("a_n+1"),q.id);
   }
+});
+
+test("a fixed position and a count are both needed on the second coin exercise",()=>{
+ for(const [slot,features]of [[1,["偶数"]],[2,["裏","回目"]]]){
+  const id=`ma-probability-check-guided-${slot}-v1`;
+  const review=reviewAlternateFor(id);
+  assert.equal(review.pairedReviewOf,id);
+  for(const feature of features)assert.ok(review.prompt.includes(feature),id);
+  const basic=exerciseById[`ma-probability-check-ready-${slot}-v1`];
+  assert.equal(sameReviewSkill(basic,review),false);
+  assert.ok(!sameReviewSkill(exerciseById[id],reviewAlternateFor(basic.id)));
+ }
+ const warm=exerciseById["ma-probability-check-ready-2-v1"];
+ const critique=exerciseById["ma-probability-check-ma-events-coin-event-7-v1"];
+ assert.equal(sameReviewSkill(warm,critique),false);
+ assert.equal(reviewAlternateFor(warm.id).pairedReviewOf,warm.id);
 });
