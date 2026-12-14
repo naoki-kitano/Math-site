@@ -25,6 +25,10 @@ const summary={order:order.summary,lessons:lessons.length,questions:rows.length,
 await mkdir('outputs/prerequisites',{recursive:true});
 await writeFile('outputs/prerequisites/order.json',JSON.stringify(order,null,2));
 await writeFile('outputs/prerequisites/coverage.json',JSON.stringify({summary,rows},null,2));
+// Keep the curriculum totals above comparable with earlier audits. The
+// rendered repair check also needs routes for the dedicated review prompts.
+const routes=questionBank.map(q=>({id:q.id,checks:diagnosticChecksFor(q).map(check=>check.id)}));
+await writeFile('outputs/prerequisites/routes.json',JSON.stringify({rows:routes}));
 await writeFile('outputs/prerequisites/targets.json',JSON.stringify(prerequisiteChecks.map(c=>({...c,practice:targetPractice(c).map(q=>q.id)})),null,2));
 console.log(JSON.stringify(summary,null,2));
 if(errors.length)process.exitCode=1;

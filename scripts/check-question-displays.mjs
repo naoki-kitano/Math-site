@@ -42,9 +42,18 @@ assert.equal(done.size,rows.length,'Repeated ID in the existing results');
 const expected=new Set(selected.map(q=>q.id));
 assert.ok(rows.every(r=>expected.has(r.id)),'The existing results belong to another group');
 const jobs=[];
-const operations=review&&env.MATHCANVAS_DIAGNOSTIC_ROUTES
- ?new Map(JSON.parse(await readFile(env.MATHCANVAS_DIAGNOSTIC_ROUTES,"utf8")).rows.map(r=>[r.id,r.checks])):null;
-if(operations)assert.ok(selected.every(q=>operations.has(q.id)),'Missing expected diagnostic route');
+async function expectedRoutes(){
+ if(env.MATHCANVAS_DIAGNOSTIC_ROUTES){
+  const {rows}=JSON.parse(await readFile(env.MATHCANVAS_DIAGNOSTIC_ROUTES,'utf8'));
+  const map=new Map(rows.map(r=>[r.id,r.checks]));
+  assert.equal(map.size,rows.length,'Repeated ID in diagnostic routes');
+  assert.ok(selected.every(q=>Array.isArray(map.get(q.id))),'Missing expected diagnostic route');
+  return map;
+ }
+ const {diagnosticChecksFor}=await loadContent('diagnostic-paths');
+ return new Map(selected.map(q=>[q.id,diagnosticChecksFor(q).map(c=>c.id)]));
+}
+const operations=review?await expectedRoutes():null;
 const batchSize=env.MATHCANVAS_DIRECT==='1'?1:40;
 for(const [slug,bank]of byLesson){
  // Bound history writes in a single document, particularly on WebKit.
