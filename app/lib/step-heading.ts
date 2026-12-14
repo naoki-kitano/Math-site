@@ -11,7 +11,11 @@ function workingWithResult(working:Step,answer:Step):Step|undefined {
  const parts=/^\$([^$]+)\$(?:\s*(人|通り|円|メートル))?。?$/.exec(answer.text.trim());
  if(!parts)return;
  const [,result,unit]=parts;
- const expression=working.tex??/\$([^$]+)\$。?$/.exec(working.text.trimEnd())?.[1];
+ // A final 「です」 is part of the sentence, not a new mathematical
+ // conclusion. If a unit still needs adding, keep its own sentence intact.
+ const spoken=/\$([^$]+)\$\s*(です|となります)?。?$/.exec(working.text.trimEnd());
+ if(!working.tex&&spoken?.[2]&&unit)return;
+ const expression=working.tex??spoken?.[1];
  if(!expression)return;
  if(expression!==result){
   const prefix=expression.slice(0,-result.length);

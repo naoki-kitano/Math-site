@@ -452,6 +452,14 @@ test('a repeated calculation result costs no extra press and never swallows a un
  const add={title:'足す',text:'$2+4=6$。'};
  const pure=answer('$6$。');
  assert.deepEqual(distinctSteps([add,pure]),[add]);
+ for(const ending of ['です。',' です。',' となります。']){
+  const spoken={...add,text:'和は $2+4=6$'+ending};
+  assert.deepEqual(distinctSteps([spoken,pure]),[spoken]);
+  const more=answer('$6$ 人。');
+  assert.deepEqual(distinctSteps([spoken,more]),[spoken,more]);
+  const different={...spoken,text:'$2+4=6$ ではありません。'};
+  assert.deepEqual(distinctSteps([different,pure]),[different,pure]);
+ }
  assert.deepEqual(distinctSteps([add,answer('$6$ 人。')]),[{...add,text:'$2+4=6$ 人。'}]);
  const count={title:'並べる',text:'異なる本です。',tex:'3!=6'};
  assert.deepEqual(distinctSteps([count,answer('$6$ 通り。')]),[{...count,tex:'3!=6\\;(\\text{通り})'}]);
