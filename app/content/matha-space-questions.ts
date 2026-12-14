@@ -1,38 +1,28 @@
 import {cubeVertices,type BoxTask} from "../lib/box-geometry";
 import {m,q,f,explained} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
-export type Construction="bisect-segment"|"bisect-angle"|"perpendicular"|"parallel";
+export type Construction="perpendicular"|"parallel";
 export function construct(kind:Construction,orientation:string):Q{
  const start="目盛りのない定規とコンパスを使い、円弧と補助線、根拠を残しなさい。";
  const prompt={
-  "bisect-segment":m`${orientation}に線分 $AB$ を描きます。垂直二等分線を作図しなさい。`,
-  "bisect-angle":m`${orientation}の角 $AOB$ を描きます。内角の二等分線を作図しなさい。`,
   "perpendicular":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ から直線への垂線を作図しなさい。`,
   "parallel":m`${orientation}の直線と、その外の点 $P$ を描きます。$P$ を通る平行線を作図しなさい。`,
  }[kind];
  const working={
-  "bisect-segment":m`$A,B$ を中心に、$AB$ の半分より大きい同じ半径の二円を描きます。二交点を $P,Q$ として結び、$AB$ との交点を $M$ とします。$PA=PB$、$QA=QB$、$PQ$ 共通より $\triangle APQ\equiv\triangle BPQ$。対応する角 $\angle APM=\angle BPM$ と $AP=BP$、$PM$ 共通から、$\triangle APM\equiv\triangle BPM$。よって $AM=BM$、$\angle AMP=\angle BMP$ です。二つの角の和は $180^\circ$ なので、それぞれ $90^\circ$。直線 $PQ$ が垂直二等分線です。`,
-  "bisect-angle":m`頂点 $O$ を中心とする円弧で二辺上に $P,Q$ を取ります。$P,Q$ を中心とする同じ半径の円弧を角内部で交わらせます。$O$ と異なる交点を $R$ とし、半直線 $OR$ を引きます。$OP=OQ,PR=QR,OR$ 共通より $\triangle OPR\equiv\triangle OQR$。よって $\angle POR=\angle ROQ$ です。`,
   "perpendicular":m`$P$ を中心とし、直線と二点 $A,B$ で交わる円を描きます。$PA=PB$ なので、$AB$ の垂直二等分線は $P$ を通ります。$A,B$ を中心に、$AB$ の半分より大きい同じ半径で円弧を描き、二交点を結んで垂直二等分線を作ります。`,
   "parallel":m`まず $P$ から元の直線への垂線を作ります。その垂線上で $P$ から等距離の二点 $A,B$ を円で取り、$AB$ の垂直二等分線を作ります。これは $P$ を通り、最初の垂線に垂直です。同じ平面で同じ直線に垂直な二直線なので、元の直線に平行です。`,
  }[kind];
  const hint={
-  "bisect-segment":"両端から同じ距離にある点を、二つ作ります。",
-  "bisect-angle":"二つの三角形の三辺が等しくなるように円弧を描きます。",
   "perpendicular":"外の点から等距離にある二点を、元の直線上に作ります。",
   "parallel":"垂直な線を二回作ることを考えます。",
  }[kind];
  const answer={
-  "bisect-segment":m`二円の交点を結ぶ $PQ$。両端から等距離の二点を通り、合同から $AB$ を垂直に二等分します。`,
-  "bisect-angle":m`半直線 $OR$。三辺相等の合同から $\angle POR=\angle ROQ$ です。`,
   "perpendicular":m`円で取った二交点 $A,B$ の垂直二等分線。$PA=PB$ なので $P$ を通ります。`,
   "parallel":m`$P$ で最初の垂線に立てた垂線。同じ平面で同じ直線に垂直なので、元の直線に平行です。`,
  }[kind];
  const sentences=working.split("。").filter(Boolean).map(text=>text+"。");
  // Each grouping is authored for this construction; all proof sentences are retained.
  const groups:Record<Construction,{title:string;parts:number[]}[]>={
-  "bisect-segment":[{title:"等距離の二点を作る",parts:[0,1]},{title:"合同な三角形を対応させる",parts:[2,3]},{title:"中点と直角を確かめる",parts:[4,5,6]}],
-  "bisect-angle":[{title:"二辺に等距離の点を取る",parts:[0]},{title:"円弧の交点を取る",parts:[1,2]},{title:"合同から角を対応させる",parts:[3,4]}],
   "perpendicular":[{title:"直線上に等距離の二点を取る",parts:[0]},{title:"垂直二等分線を作る",parts:[2]},{title:"指定の点を通る理由",parts:[1]}],
   "parallel":[{title:"元の直線への垂線",parts:[0]},{title:"同じ点でもう一度垂線",parts:[1,2]},{title:"平行になる理由",parts:[3]}],
  };

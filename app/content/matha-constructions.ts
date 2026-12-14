@@ -1,5 +1,5 @@
 import {m,gcd,type Q} from "./matha-authoring";
-import type {ConstructionSpec,DivisionTask,TangentTask} from "../lib/construction";
+import type {ConstructionSpec,BisectTask,DivisionTask,TangentTask} from "../lib/construction";
 import type {Step} from "./lessons";
 
 const tools="目盛りのない定規とコンパスを使い、円弧と補助線、根拠を残しなさい。";
@@ -58,7 +58,7 @@ export function divisions(kind:DivisionTask["kind"]){
       m`補助半直線の等間隔の印を平行線で移します。相似により $AB$ も $${a}$ 等分されます。`,[
         {title:"同じ幅で印を付ける",text:ray+m`コンパスの開きを変えずに同じ長さを $${a}$ 回取ります。最後の点を $C$ とします。`},
         {title:"平行線で位置を移す",text:m`$C$ と $B$ を結び、途中の各印を通る $CB$ の平行線を引きます。`+parallels},
-        {title:"間隔がそろう理由",text:m`途中の印 $D$ と、そこから移した点 $P$ では、`+similar+m`$AP:AB=AD:AC$ だから、どの一区間も $AB$ の $\frac{1}{${a}}$ に移ります。`},
+        {title:"間隔がそろう理由",text:m`印 $D$ を $P$ に移すと、`+similar+m`$AP:AB=AD:AC$ なので、印が一つ進むと $AP$ は $AB$ の $\frac{1}{${a}}$ ずつ増えます。`},
       ]);
     const b=i===0?3:2,d=gcd(a,b),part=a/d,tail=b/d,count=part+tail;
     const reduced=d===1?"":m`$${a}:${b}=${part}:${tail}$。`;
@@ -88,4 +88,33 @@ export function checkPartition(a:number,b:number,useTotal:boolean):Q {
       {title:"残りと比べる",text:m`$PB$ は $${count}-${a}=${tail}$ 区間分。$AP:PB=${a}:${tail}$ なので、`+
         (useTotal?"目標どおりです。":m`目標と異なります。$${a}:${b}$ にするには $${a}+${b}=${a+b}$ 区間取ります。`)},
     ],false);
+}
+
+const angles=[
+  ["鋭角",32,64],["直角",45,90],["鈍角",57,114],["右に開く鋭角",0,66],
+  ["左に開く鋭角",180,74],["上に開く鈍角",90,112],["下に開く鈍角",-90,128],
+  ["直角に近い鋭角",41,82],["開きの小さい鋭角",18,36],
+] as const;
+
+export function bisectors(kind:BisectTask["kind"]){
+  if(kind==="bisect-angle")return angles.map(([shape,angle,opening])=>construction({kind,angle,opening},
+    m`$\angle AOB$ を${shape}に描き、内角の二等分線を作図しなさい。`,
+    m`頂点 $O$ から等距離の点を両辺に取ります。その二点から等距離の点を、$O$ のほかにもう一つ作れますか。`,
+    m`半直線 $OR$。三辺がそれぞれ等しく $\triangle OPR\equiv\triangle OQR$ なので、$\angle POR=\angle ROQ$ です。`,[
+      {title:"頂点から等距離の二点",text:m`$O$ を中心に円弧を描き、両辺との交点を $P,Q$ とします。同じ円の半径なので $OP=OQ$ です。`},
+      {title:"もう一つの交点",text:m`$P,Q$ を中心に、半径 $OP$ の円弧を角の内側に描きます。$O$ 以外の交点を $R$ とし、半直線 $OR$ を引きます。`},
+      {title:"二つの角が重なる理由",text:m`$OP=OQ$、$PR=QR$、$OR$ は共通です。三辺が等しく $\triangle OPR\equiv\triangle OQR$。対応する角は $\angle POR=\angle ROQ$ です。`},
+    ]));
+  const segments=[
+    ["水平な",0],["右上がりの",27],["右下がりの",-27],["鉛直な",90],["急な右下がりの",-62],
+    ["斜めの",45],["急な右上がりの",62],["緩やかな右上がりの",14],["緩やかな右下がりの",-14],
+  ] as const;
+  return segments.map(([side,angle])=>construction({kind,angle},
+    m`${side}線分 $AB$ を描き、垂直二等分線を作図しなさい。`,
+    m`$A,B$ から等距離の点が二つ必要です。同じ半径の二円が二点で交わるには、どのくらい開きますか。`,
+    m`円弧の交点を結ぶ直線 $PQ$。両端から等距離の二点を通り、合同から $AB$ を垂直に二等分します。`,[
+      {title:"二つの交点を作る",text:m`$A,B$ を中心に、$AB$ の半分より大きい同じ半径の円弧を描きます。二つの交点 $P,Q$ を結びます。`},
+      {title:"折ると両端が重なる理由",text:m`$PA=PB$、$QA=QB$、$PQ$ は共通です。三辺が等しく $\triangle APQ\equiv\triangle BPQ$ なので、$\angle APQ=\angle BPQ$ です。`},
+      {title:"中点と直角",text:m`$PQ$ と $AB$ の交点を $M$ とします。$PA=PB$、$PM$ は共通、挟む角も等しく $\triangle APM\equiv\triangle BPM$。$AM=BM$ で、$M$ の等しい二角は和が $180^\circ$ なので各 $90^\circ$ です。`},
+    ]));
 }

@@ -1,6 +1,7 @@
 "use client";
 import {Fragment,useMemo} from "react";
 import {constructionPlan,onCircle,towards,type ConstructionTask,type ConstructionPlan} from "../lib/construction";
+import {foldPoint} from "../lib/chapter-geometry";
 import {compassPath} from "../lib/compass";
 import {useSweep} from "../lib/use-figure-motion";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
@@ -15,6 +16,19 @@ function Draw({path,now}:{path:Route;now:number}){
   if(!f)return null;
   const stroke=colors[tone],strokeWidth=tone==="guide"?1.65:2.4;
   const opacity=fade===undefined?1:1-.74*clamp((now-fade)*4);
+  if(path.kind==="fold"){
+    const {a,b,p,q}=path;
+    const tip=foldPoint(p,q,f);
+    const triangle=(v:typeof p)=>[a,v,b].map(point=>point.join(",")).join(" ");
+    return <g opacity={opacity}>
+      <polygon points={triangle(p)} fill={colors.teal} fillOpacity=".12"/>
+      <polygon points={triangle(tip)} fill={stroke} fillOpacity=".18"/>
+      {f<1&&<>
+        <polyline points={triangle(tip)} fill="none" stroke={stroke} strokeWidth="2"/>
+        <circle data-fold="" cx={tip[0]} cy={tip[1]} r="4" fill={stroke}/>
+      </>}
+    </g>;
+  }
   if(path.kind==="parallel"){
     if(f>=1)return null;
     const k=1+f*(path.scale-1);
@@ -32,7 +46,7 @@ function Draw({path,now}:{path:Route;now:number}){
     compassPath(x,y,radius,[[from,angle]]);
   return <g opacity={opacity} data-arc={id} data-radius={radius} data-cx={x} data-cy={y}>
     <path d={arcs} stroke={stroke} fill="none" strokeWidth={strokeWidth}/>
-    {f<1&&<>
+    {path.compass&&f<1&&<>
       <line data-arm="" x1={x} y1={y} x2={tip[0]} y2={tip[1]} stroke={stroke} strokeWidth={1.5} strokeDasharray="5 3"/>
       <circle cx={tip[0]} cy={tip[1]} r="3" fill={stroke}/>
     </>}
@@ -42,6 +56,8 @@ function Draw({path,now}:{path:Route;now:number}){
 function description(task:ConstructionTask){
   if(task.kind==="divide")return `補助半直線の等間隔の印を平行線で移し、線分 AB を ${task.count} 等分する。`;
   if(task.kind==="ratio")return `A から ${task.count} 区間のうち ${task.part} 区間を取った点 D と、平行線で AB 上に移した点 P。`;
+  if(task.kind==="bisect-segment")return "交点 P、Q を通る直線で折ると A と B が重なる。交点 M が AB の中点。";
+  if(task.kind==="bisect-angle")return "OP と OQ、PR と QR がそれぞれ等しく、OR で折ると二つの角が重なる。";
   return tangentDescription[task.kind];
 }
 

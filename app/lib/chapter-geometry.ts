@@ -31,7 +31,7 @@ export function cornerFrame({a,b,cross}:Corner,t:number){
 // Orthogonal view of the point P folding around the common edge OR.
 // The component along OR stays fixed. Only the perpendicular component
 // turns out of the plane. Its projection changes by the cosine of the fold.
-export function foldPoint(P:Point,Q:Point,fraction:number):Point {
+export function foldPoint(P:Readonly<Point>,Q:Readonly<Point>,fraction:number):Point {
   const w=(1-Math.cos(Math.PI*fraction))/2;
   return [P[0]+w*(Q[0]-P[0]),P[1]+w*(Q[1]-P[1])];
 }

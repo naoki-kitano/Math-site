@@ -2,7 +2,8 @@ import {arcStrokes,placeLabels,type XY,type Stroke} from "./diagram-labels";
 
 export type TangentTask={kind:"tangent-point"|"tangent-outside";angle:number;far:boolean};
 export type DivisionTask={kind:"divide"|"ratio";angle:number;count:number;part:number};
-export type ConstructionSpec=TangentTask|DivisionTask;
+export type BisectTask={kind:"bisect-segment";angle:number}|{kind:"bisect-angle";angle:number;opening:number};
+export type ConstructionSpec=TangentTask|DivisionTask|BisectTask;
 export type ConstructionTask=ConstructionSpec&{step:number};
 
 type Tone="ink"|"guide"|"teal"|"gold"|"blue";
@@ -10,7 +11,8 @@ type Time=[start:number,end:number];
 type Trace={id:string;tone:Tone;time:Time;fade?:number} & (
   |{kind:"segment";a:XY;b:XY}
   |{kind:"parallel";origin:XY;a:XY;b:XY;scale:number}
-  |{kind:"arc";center:XY;radius:number;from:number;to:number}
+  |{kind:"fold";a:XY;b:XY;p:XY;q:XY}
+  |{kind:"arc";center:XY;radius:number;from:number;to:number;compass:boolean}
 );
 type Mark={id:string;at:XY;text:string;tone:Tone;start:number;side:number};
 const given:Time=[-1,-1];
@@ -38,8 +40,8 @@ class Drawing {
   line(id:string,a:XY,b:XY,tone:Tone="ink",time:Time=given,fade?:number){
     this.traces.push({kind:"segment",id,a,b,tone,time,fade});
   }
-  arc(id:string,center:XY,radius:number,from:number,to:number,tone:Tone="guide",time:Time=given,fade?:number){
-    this.traces.push({kind:"arc",id,center,radius,from,to,tone,time,fade});
+  arc(id:string,center:XY,radius:number,from:number,to:number,tone:Tone="guide",time:Time=given,fade?:number,compass=true){
+    this.traces.push({kind:"arc",id,center,radius,from,to,tone,time,fade,compass});
   }
   circle(id:string,center:XY,radius:number,tone:Tone="ink",time:Time=given,fade?:number){
     this.arc(id,center,radius,0,360,tone,time,fade);
@@ -140,6 +142,57 @@ function division({angle:theta,kind,count,part}:DivisionTask){
   return paper;
 }
 
+function bisect(task:BisectTask){
+  const paper=new Drawing(),theta=task.angle,at=direction(theta);
+  if(task.kind==="bisect-segment"){
+    const A=at(-94),B=at(94),P=at(0,68),Q=at(0,-68),M=at(0);
+    paper.line("base",A,B);
+    paper.point("A",A,theta+180);
+    paper.point("B",B,theta);
+    paper.cross(A,B,P,Q,[0,.7],1);
+    paper.point("P",P,theta+90,.525,"teal");
+    paper.point("Q",Q,theta-90,.7,"gold");
+    paper.line("axis",P,Q,"blue",[.7,.97]);
+    paper.line("pa",P,A,"teal",[1,1.2]);
+    paper.line("pb",P,B,"teal",[1,1.2]);
+    paper.line("qa",Q,A,"gold",[1.2,1.4]);
+    paper.line("qb",Q,B,"gold",[1.2,1.4]);
+    paper.traces.push({kind:"fold",id:"fold",a:P,b:Q,p:A,q:B,tone:"blue",time:[1.4,1.95],fade:2});
+    paper.point("M",M,theta-49,2.01);
+    paper.line("ma",M,A,"blue",[2.05,2.46]);
+    paper.line("mb",M,B,"blue",[2.05,2.46]);
+    paper.square("right",M,P,B,2.62);
+  }else{
+    const half=task.opening/2,lo=theta-half,hi=theta+half;
+    const O=at(0),r=94;
+    const A=onCircle(O,158,lo),B=onCircle(O,158,hi);
+    const P=onCircle(O,r,lo),Q=onCircle(O,r,hi);
+    // Both circles already pass through O. The other intersection
+    // completes the rhombus OPRQ, with vector OR = OP + OQ.
+    const R=onCircle(P,r,hi);
+    paper.line("first",O,A);
+    paper.line("second",O,B);
+    paper.point("O",O,theta+180);
+    paper.point("A",A,lo);
+    paper.point("B",B,hi);
+    paper.arc("given",O,r,lo-5,hi+5,"teal",[0,.88],1);
+    paper.point("P",P,lo-90,.88*5/(task.opening+10),"teal");
+    paper.point("Q",Q,hi+90,.88*(task.opening+5)/(task.opening+10),"teal");
+    paper.line("op",O,P,"teal",[.88,.98]);
+    paper.line("oq",O,Q,"teal",[.88,.98]);
+    paper.arc("p",P,r,hi-8,hi+8,"gold",[1,1.34],2);
+    paper.arc("q",Q,r,lo-8,lo+8,"gold",[1.34,1.68],2);
+    paper.point("R",R,theta+45,1.68,"gold");
+    paper.line("axis",O,at(distance(O,R)+22),"blue",[1.68,1.98]);
+    paper.line("pr",R,P,"gold",[2,2.21]);
+    paper.line("qr",R,Q,"gold",[2,2.21]);
+    paper.traces.push({kind:"fold",id:"fold",a:O,b:R,p:P,q:Q,tone:"blue",time:[2.25,2.88]});
+    paper.arc("lower",O,27,lo,theta,"blue",[2.89,2.99],undefined,false);
+    paper.arc("upper",O,32,theta,hi,"blue",[2.89,2.99],undefined,false);
+  }
+  return paper;
+}
+
 function strokes(trace:Trace):Stroke[]{
   return trace.kind!=="arc"?[[trace.a,trace.b]]:
     arcStrokes(trace.center,trace.radius,trace.from*radians,trace.to*radians);
@@ -158,6 +211,7 @@ function project({traces,marks}:Drawing,kind:ConstructionSpec["kind"]){
   const at=([u,v]:XY):XY=>[width/2+(u-x-w/2)*scale,height/2+(v-y-h/2)*scale];
   const paths:Trace[]=traces.map(line=>{
     if(line.kind==="arc")return {...line,center:at(line.center),radius:line.radius*scale};
+    if(line.kind==="fold")return {...line,a:at(line.a),b:at(line.b),p:at(line.p),q:at(line.q)};
     if(line.kind==="parallel")return {...line,origin:at(line.origin),a:at(line.a),b:at(line.b)};
     return {...line,a:at(line.a),b:at(line.b)};
   });
@@ -172,6 +226,7 @@ function project({traces,marks}:Drawing,kind:ConstructionSpec["kind"]){
 }
 
 export function constructionPlan(task:ConstructionTask){
+  if(task.kind==="bisect-segment"||task.kind==="bisect-angle")return project(bisect(task),task.kind);
   if("count" in task)return project(division(task),task.kind);
   return project(tangents(task),task.kind);
 }

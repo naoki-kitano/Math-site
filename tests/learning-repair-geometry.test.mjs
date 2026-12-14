@@ -1779,3 +1779,74 @@ test("a moving parallel keeps the same fraction on both rays, even in an incorre
   assert.deepEqual(proposals.sort(),[false,true]);
   assert.equal(entries.length,26);
 });
+
+test("bisectors fold about the common side, with each compass arc passing through its named point",async()=>{
+  const {lessons,questionBank}=await loadContent("lessons");
+  const {constructionPlan,onCircle}=await loadContent("../lib/construction");
+  const {foldPoint}=await loadContent("../lib/chapter-geometry");
+  const entries=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>
+    q.steps.some(s=>s.drawing?.kind==="compass"&&s.drawing.task.kind.startsWith("bisect-")));
+  const angleKinds=new Set();
+  for(const q of entries){
+    const [task]=q.steps.map(s=>s.drawing.task);
+    assert.deepEqual(q.steps.map(s=>s.drawing.task),[0,1,2].map(step=>({...task,step})));
+    const plan=constructionPlan(task);
+    const path=id=>plan.paths.find(p=>p.id===id);
+    const pt=id=>plan.labels.find(p=>p.id===id).at;
+    const A=pt("A"),B=pt("B"),P=pt("P"),Q=pt("Q");
+    const {a,b,p,q:end}=path("fold");
+    const axis=path("axis");
+    closePoint(axis.a,a);
+    close(dot(diff(a,b),diff(p,end)),0,1e-7);
+    close(dist(a,p),dist(a,end));close(dist(b,p),dist(b,end));
+    closePoint(foldPoint(p,end,0),p);
+    closePoint(foldPoint(p,end,.5),midpoint(p,end));
+    closePoint(foldPoint(p,end,1),end);
+    assert.ok(dist(p,end)>0&&dist(a,b)>0);
+    for(const {id,at,position} of plan.labels){
+      for(const l of plan.labels)if(l.id!==id)assert.ok(dist(position,l.at)>dist(position,at)+3,q.id);
+      assert.ok(dist(position,at)<32,q.id);
+    }
+    const cross=(id,from,reach)=>{
+      const arc=path(id);
+      closePoint(arc.center,from);
+      closePoint(onCircle(from,arc.radius,(arc.from+arc.to)/2),reach);
+    };
+    if(task.kind==="bisect-segment"){
+      const M=pt("M");
+      closePoint(midpoint(A,B),M);closePoint(midpoint(P,Q),M);
+      closePoint(a,P);closePoint(b,Q);closePoint(p,A);closePoint(end,B);
+      closePoint(axis.b,Q);
+      for(let i=0;i<4;i++){
+        cross("cross-"+i,i<2?A:B,i%2?Q:P);
+        assert.ok(path("cross-"+i).radius>dist(A,B)/2);
+      }
+      assert.match(q.steps[0].text,/半分より大きい/);
+    }else{
+      const O=pt("O"),R=pt("R");
+      closePoint(a,O);closePoint(b,R);closePoint(p,P);closePoint(end,Q);
+      const k=Math.sign(task.opening-90);
+      angleKinds.add(k);
+      assert.ok(q.prompt.includes(k>0?"鈍角":k<0?"鋭角":"直角"));
+      const r=path("given").radius;
+      for(const [point,tip,sign] of [[P,A,-1],[Q,B,1]]){
+        const theta=task.angle+sign*task.opening/2;
+        closePoint(point,onCircle(O,r,theta));
+        closePoint(tip,onCircle(O,dist(O,tip),theta));
+        assert.ok(dist(O,tip)>r);
+      }
+      cross("p",P,R);cross("q",Q,R);
+      close(dist(P,R),r);close(dist(Q,R),r);
+      closePoint(R,onCircle(O,dist(O,R),task.angle));
+      assert.ok(dist(axis.b,O)>dist(R,O));
+      closePoint(axis.b,onCircle(O,dist(axis.b,O),task.angle));
+      close(path("upper").to-path("upper").from,task.opening/2);
+      close(path("lower").to-path("lower").from,task.opening/2);
+    }
+  }
+  assert.equal(angleKinds.size,3);
+  assert.deepEqual(entries.filter(q=>q.stage==="ready").map(q=>q.id),[
+    "ma-space-construction-check-ready-1-v1","ma-space-construction-check-ready-2-v1",
+  ]);
+  assert.equal(entries.length,28);
+});

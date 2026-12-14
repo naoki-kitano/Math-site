@@ -1,4 +1,4 @@
-import {tangents,divisions,checkPartition} from "./matha-constructions";
+import {tangents,divisions,checkPartition,bisectors} from "./matha-constructions";
 import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
@@ -8,15 +8,15 @@ const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.
 const sections=["基本の作図","空間の位置関係","空間の角・距離・切り口"];
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("作図と空間図形","ma-"+slug,title,description,intro,rule,skills,geoPrep,section);
 const direction=["水平","右上がり","右下がり","鉛直","短く水平","長く水平","急な右上がり","緩やかな右上がり","緩やかな右下がり"];
-const cons=(kind:s.Construction)=>direction.map((d,i)=>s.construct(kind,kind==="bisect-angle"?["鋭角","直角","鈍角","右に開く鋭角","左に開く鋭角","上に開く鈍角","下に開く鈍角","大きく開いた鋭角","小さく開いた鋭角"][i]:d));
+const cons=(kind:s.Construction)=>direction.map(d=>s.construct(kind,d));
 export const mathASpaceTopics=[
  T("construction-bisectors","垂直二等分線と角の二等分線","等しい半径の円弧を使って、線分や角を二等分します。",[
  "目盛りを使わない定規は二点を結ぶ直線を引くため、コンパスは中心から同じ距離の点を取るために使います。測って半分の印を付ける操作とは区別します。",
  "二点から等距離の点を二つ作ると、垂直二等分線が引けます。角では、三辺がそれぞれ等しい二つの三角形を作り、合同から二等分を説明します。",
  "円弧は等しい距離を表すため、根拠とともに図に残します。"
  ],"等距離の条件を円弧で作り、合同を使って理由を説明します。",[
- S("construct-segment","両端から等距離の二点を作る","二つの交点を作るため、円の半径は元の線分の半分より大きくします。",cons("bisect-segment")),
- S("construct-angle","合同な三角形を作る","頂点から等距離の二点と、そこから等距離の交点を使います。",cons("bisect-angle"))
+ S("construct-segment","両端から等距離の二点を作る","二つの交点を作るため、円の半径は元の線分の半分より大きくします。",bisectors("bisect-segment")),
+ S("construct-angle","合同な三角形を作る","頂点から等距離の二点と、そこから等距離の交点を使います。",bisectors("bisect-angle"))
  ],sections[0]),
  T("construction-perpendicular","垂線と平行線の作図","直角を作り、必要な点を通る直線を引きます。",[
  "直線外の点から円を描き、直線上に等距離の二点を取ります。その二点の垂直二等分線が、元の点を通る垂線になります。接するだけでなく二交点を取れる半径を選びます。",

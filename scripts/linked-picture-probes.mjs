@@ -1362,6 +1362,48 @@ export async function sampleLinked(svg,{kind,task}){
       const last=p.getPointAtLength(p.getTotalLength());
       check(length([last.x,last.y],end)<.25,"compass arm left its arc");
     }
+    if(task.kind==="bisect-angle"||task.kind==="bisect-segment"){
+      const A=mark("A"),B=mark("B");
+      const angle=task.kind==="bisect-angle";
+      const O=angle?mark("O"):null;
+      const unit=(a,b)=>sub(b,a).map(x=>x/length(a,b));
+      if(angle){
+        compare(dot(unit(O,A),unit(O,B)),Math.cos(task.opening*Math.PI/180));
+        if(now>=.88){
+          const P=mark("P"),Q=mark("Q");
+          compare(length(O,P),radial("given"));
+          compare(length(O,Q),radial("given"));
+          compare(dot(unit(O,A),unit(O,P)),1);
+          compare(dot(unit(O,B),unit(O,Q)),1);
+        }
+      }
+      if(now>=(angle?1.68:.7)){
+        const P=mark("P"),Q=mark("Q");
+        const u=angle?O:P,v=angle?mark("R"):Q,p=angle?P:A,q=angle?Q:B;
+        check(length(u,v)>0&&length(p,q)>0,"two different intersections are needed");
+        compare(length(u,p),length(u,q));compare(length(v,p),length(v,q));
+        compare(dot(sub(u,v),sub(p,q)),0);
+        if(angle){
+          compare(radial("p"),length(v,P));
+          compare(radial("q"),length(v,Q));
+          compare(radial("given"),radial("q"));
+        }else for(let i=0;i<4;i++)compare(radial("cross-"+i),length(P,A));
+        if(now>(angle?1.68:.7))sides("axis",u,v);
+        const f=angle?(now-2.25)/.63:(now-1.4)/.55;
+        const tip=svg.querySelector("[data-fold]");
+        if(f>1e-8&&f<1-1e-8)check(tip,"missing fold");
+        if(tip){
+          const k=(1-Math.cos(f*Math.PI))/2;
+          compare(length(pt(tip),p.map((x,i)=>x+k*(q[i]-x))),0);
+        }
+        if(!angle&&now>=2.01){
+          const M=mark("M");
+          compare(length(M,A)*2,length(A,B));compare(length(M,B),length(M,A));
+          compare(dot(sub(A,M),sub(P,M)),0);
+        }
+      }
+      return;
+    }
     if(task.kind==="divide"||task.kind==="ratio"){
       const A=mark("A"),B=mark("B"),n=task.count,k=task.part;
       const bearing=task.angle*Math.PI/180,d=length(A,B);
