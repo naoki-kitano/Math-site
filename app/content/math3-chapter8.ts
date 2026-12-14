@@ -1,3 +1,4 @@
+import {shiftedLabels,type ShiftedWasher} from "../lib/washer";
 import type {StripPath} from "../lib/parametric-strip";
 import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
@@ -202,6 +203,18 @@ add("disk-volume","回転体と円板の断面","軸から曲線までの線分�
   m`円板の断面積を積分します。`,m`半径は $\sqrt x$ なので断面積は $\pi x$。体積は $\pi\int_0^2x\,dx=\pi\left[\dfrac{x^2}2\right]_0^2=2\pi$ です。`))
 ],"m3-cross-section-volume");
 
+// The same two distances are visible in a moving cross-section and in
+// the complete written solution, including questions entered via review.
+function shiftedVolume(task:ShiftedWasher,item:Q,area?:string):Q{
+ const labels=shiftedLabels(task);
+ const text=task.axis>0?"軸から遠い下端が外側を、近い上端が穴の縁を描きます。":
+  "軸から遠い上端が外側を、近い下端が穴の縁を描きます。";
+ return {...item,steps:[
+  {title:"",text,tex:labels.outer+m`,\quad `+labels.inner,drawing:{kind:"shifted-washer",task,workingTex:""}},
+  ...(area?[{title:"",text:area}]:[]),
+  {title:"",text:item.working},
+ ]};
+}
 add("washer-volume","円環の断面と回転体","回転しても埋まらない穴は、外の円板から内の円板を引いて除きます。",[
  m`$0\le g(x)\le f(x)$ の二曲線の間を $x$ 軸回転すると、断面は外半径 $f(x)$、内半径 $g(x)$ の円環です。連続な両関数に対し $V=\pi\int_a^b(f(x)^2-g(x)^2)\,dx$。`,
  m`外側の円の面積 $\pi f^2$ から、穴の円の面積 $\pi g^2$ を引くので、断面積は $\pi(f^2-g^2)$ です。ここでは回転軸をまたがず、外・内が明確な領域を扱います。`
@@ -231,19 +244,25 @@ add("washer-volume","円環の断面と回転体","回転しても埋まらな�
   m`両半径は一定です。`,m`外半径は $2$、内半径は $1$ なので、断面積は $\pi(2^2-1^2)=3\pi$ で一定です。`),
  withResult(q("washer-value",m`$0\le x\le2$、$1\le y\le2$ の $x$ 軸回転の体積は？`,m`$6\pi$。`,
   m`断面積一定の筒です。`,m`外半径 $2$、内半径 $1$ なので、断面積は $\pi(2^2-1^2)=3\pi$。長さが $2$ なので、体積は $\int_0^2 3\pi\,dx=6\pi$ です。`)),
- q("shifted-setup",m`$0\le x\le1$、$0\le y\le x$ を $y=2$ のまわりに回す体積の式は？`,m`$\pi\int_0^1(4-(2-x)^2)\,dx$。`,m`縦の線分の両端から軸 $y=2$ までの距離を比べます。遠いのはどちらですか。`,m`外半径は $2-0=2$、内半径は $2-x$。外側の円から穴の面積を引くと、断面積は $\pi\{4-(2-x)^2\}$ です。`),
- withResult(q("shifted-value",m`$0\le x\le1$、$0\le y\le x$ を $y=2$ のまわりに回す体積は？`,m`$\dfrac{5\pi}{3}$。`,
+ shiftedVolume({axis:2,lower:"zero"},
+  q("shifted-setup",m`$0\le x\le1$、$0\le y\le x$ を $y=2$ のまわりに回す体積の式は？`,m`$\pi\int_0^1(4-(2-x)^2)\,dx$。`,m`縦の線分の両端から軸 $y=2$ までの距離を比べます。遠いのはどちらですか。`,
+   m`外側の円から穴の面積を引くと、断面積は $\pi\{2^2-(2-x)^2\}$。体積は $\pi\int_0^1(4-(2-x)^2)\,dx$ です。`)),
+ shiftedVolume({axis:2,lower:"zero"},
+  q("shifted-value",m`$0\le x\le1$、$0\le y\le x$ を $y=2$ のまわりに回す体積は？`,m`$\dfrac{5\pi}{3}$。`,
   m`回転軸は領域の上です。軸から遠いのは $y=0$ と $y=x$ のどちらですか。`,m`体積は $\pi\int_0^1(4x-x^2)\,dx=\pi\left(2-\dfrac13\right)=\dfrac{5\pi}3$ です。`),
-  {title:"",text:m`軸 $y=2$ から下端までの距離 $2-0=2$ が外半径、上端までの $2-x$ が内半径です。断面積は $\pi\{4-(2-x)^2\}=\pi(4x-x^2)$ です。`})
+  m`外側の円から穴の面積を引くと、断面積は $\pi\{4-(2-x)^2\}=\pi(4x-x^2)$ です。`)
 ],[
  q("washer-setup",m`$0\le x\le1$、$x\le y\le\sqrt x$ の $x$ 軸回転の体積の式は？`,m`$\pi\int_0^1(x-x^2)\,dx$。`,
   m`外半径 $\sqrt x$、内半径 $x$。`,m`$[0,1]$ では $\sqrt x\ge x$。外半径 $\sqrt x$、内半径 $x$ なので、断面積は $\pi\{(\sqrt x)^2-x^2\}$ です。`),
  withResult(q("washer-value",m`$0\le x\le1$、$x\le y\le\sqrt x$ の $x$ 軸回転の体積は？`,m`$\dfrac\pi6$。`,
   m`軸からの二つの距離を別々に二乗します。`,m`外半径は $\sqrt x$、内半径は $x$。断面積は $\pi\{(\sqrt x)^2-x^2\}$ なので、体積は $\pi\int_0^1(x-x^2)\,dx=\pi\left(\dfrac12-\dfrac13\right)=\dfrac\pi6$ です。`)),
- q("shifted-setup",m`$0\le x\le1$、$0\le y\le x$ を $y=3$ のまわりに回す体積の式は？`,m`$\pi\int_0^1(9-(3-x)^2)\,dx$。`,m`軸は領域の上にあります。各境界までの距離を測ります。`,m`外半径は $3-0=3$、内半径は $3-x$。二乗差に円周率と厚みを掛けます。`),
- withResult(q("shifted-value",m`$0\le x\le1$、$0\le y\le x$ を $y=3$ のまわりに回す体積は？`,m`$\dfrac{8\pi}{3}$。`,
+ shiftedVolume({axis:3,lower:"zero"},
+  q("shifted-setup",m`$0\le x\le1$、$0\le y\le x$ を $y=3$ のまわりに回す体積の式は？`,m`$\pi\int_0^1(9-(3-x)^2)\,dx$。`,m`軸は領域の上にあります。各境界までの距離を測ります。`,
+   m`外側の円から穴の面積を引くと、断面積は $\pi\{3^2-(3-x)^2\}$。体積は $\pi\int_0^1(9-(3-x)^2)\,dx$ です。`)),
+ shiftedVolume({axis:3,lower:"zero"},
+  q("shifted-value",m`$0\le x\le1$、$0\le y\le x$ を $y=3$ のまわりに回す体積は？`,m`$\dfrac{8\pi}{3}$。`,
   m`軸が領域より上にあると、どちらの端が遠くなりますか。`,m`体積は $\pi\int_0^1(6x-x^2)\,dx=\pi\left(3-\dfrac13\right)=\dfrac{8\pi}3$ です。`),
-  {title:"",text:m`軸 $y=3$ から下端までの距離 $3-0=3$ が外半径、上端までの $3-x$ が内半径です。断面積は $\pi\{9-(3-x)^2\}=\pi(6x-x^2)$ です。`})
+  m`外側の円から穴の面積を引くと、断面積は $\pi\{9-(3-x)^2\}=\pi(6x-x^2)$ です。`)
 ],"m3-disk-volume");
 
 add("rotation-direction","回転軸と積分方向","軸に垂直な断面を取ると、厚さの向きと半径を表す変数が決まります。",[
@@ -482,10 +501,11 @@ const noCrossing=q("split-setup",m`$y=x^2$ と $y=1$ の間の $0\le x\le\dfrac1
  m`分ける必要はなく、$\displaystyle\int_0^{\frac12}(1-x^2)\,dx$。`,
  m`二つのグラフの交点は、指定された区間内にありますか。`,
  m`$x^2=1$ の解 $x=\pm1$ はどちらも区間外。$0\le x^2\le\dfrac14$ なので、直線が上です。`);
-const lowerAxisSetup=q("shifted-setup",m`$0\le x\le1$、$0\le y\le x$ の領域を $y=-2$ のまわりに回した体積を積分で表しなさい。`,
- m`$\pi\int_0^1\bigl((x+2)^2-4\bigr)\,dx$。`,
- m`回転軸から遠いのは、上の境界と下の境界のどちらですか。`,
- m`軸が領域の下にあるので、外半径は $x-(-2)=x+2$、内半径は $0-(-2)=2$。外側の円から穴の面積を引きます。`);
+const lowerAxisSetup=shiftedVolume({axis:-2,lower:"zero"},
+ q("shifted-setup",m`$0\le x\le1$、$0\le y\le x$ の領域を $y=-2$ のまわりに回した体積を積分で表しなさい。`,
+  m`$\pi\int_0^1\bigl((x+2)^2-4\bigr)\,dx$。`,
+  m`回転軸から遠いのは、上の境界と下の境界のどちらですか。`,
+  m`外側の円から穴の面積を引くと、断面積は $\pi\{(x+2)^2-2^2\}$。体積は $\pi\int_0^1\bigl((x+2)^2-4\bigr)\,dx$ です。`));
 const cubicInnerRadius=q("washer-value",m`$0\le x\le1$、$x^3\le y\le x$ の領域を $x$ 軸のまわりに回した体積は？`,
  m`$\dfrac{4\pi}{21}$。`,m`$x$ 軸から遠い境界と近い境界はどちらですか。`,
  m`$[0,1]$ では $x\ge x^3\ge0$。外半径 $x$、内半径 $x^3$ より、$\pi\int_0^1(x^2-x^6)\,dx=\pi\left(\dfrac13-\dfrac17\right)$。`);
@@ -508,9 +528,11 @@ const totalMotion=withResult(q("distance",stopEarly+"道のりは？",m`$\dfrac5
 const newOuterRadius=q("washer-setup",m`$0\le x\le1$、$x^2\le y\le\sqrt x$ の領域を $x$ 軸のまわりに回した体積を積分で表しなさい。`,
  m`$\pi\int_0^1(x-x^4)\,dx$。`,m`二つの半径をそれぞれ二乗すると？`,
  m`$[0,1]$ では $\sqrt x\ge x^2\ge0$。外半径 $\sqrt x$ の二乗は $x$、内半径 $x^2$ の二乗は $x^4$ です。`);
-const axisBelow=q("shifted-value",m`$0\le x\le1$、$x^2\le y\le x$ の領域を $y=-1$ のまわりに回した体積は？`,
- m`$\dfrac{7\pi}{15}$。`,m`回転軸から二つの境界までの距離を測ると？`,
- m`軸が領域の下にあるので、外半径は $x+1$、内半径は $x^2+1$。二乗の差は $(x+1)^2-(x^2+1)^2=2x-x^2-x^4$。$\pi\int_0^1(2x-x^2-x^4)\,dx=\pi\left(1-\dfrac13-\dfrac15\right)$。`);
+const axisBelow=shiftedVolume({axis:-1,lower:"square"},
+ q("shifted-value",m`$0\le x\le1$、$x^2\le y\le x$ の領域を $y=-1$ のまわりに回した体積は？`,
+  m`$\dfrac{7\pi}{15}$。`,m`回転軸から二つの境界までの距離を測ると？`,
+  m`体積は $\pi\int_0^1(2x-x^2-x^4)\,dx=\pi\left(1-\dfrac13-\dfrac15\right)=\dfrac{7\pi}{15}$ です。`),
+ m`二乗の差は $(x+1)^2-(x^2+1)^2=2x-x^2-x^4$。これに $\pi$ を掛けると断面積です。`);
 const concaveParabola=q("length-setup",m`曲線 $y=3-x^2$ のうち、$-1\le x\le1$ の部分の長さを積分で表しなさい。`,
  m`$\displaystyle\int_{-1}^1\sqrt{1+4x^2}\,dx$。`,
  m`傾きの符号が変わるとき、弧長の式の根号の中はどうなりますか。`,

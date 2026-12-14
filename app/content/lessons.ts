@@ -68,6 +68,7 @@ export type StepDrawing = {
   | {kind:"compass";task:import("../lib/construction").ConstructionTask}
   | {kind:"complex-point";task:{a:number;b:number;conjugate:boolean}}
   | {kind:"washer";task:"diagonal"|"level"}
+  | {kind:"shifted-washer";task:import("../lib/washer").ShiftedWasher}
   | {kind:"complete";task:{half:number;constant:number}}
   | {kind:"triangle-choice";task:"opposite"|"included"}
   | {kind:"box-section";task:{sides:import("../lib/section-geometry").CuboidSides;plane:number}}

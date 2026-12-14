@@ -204,7 +204,9 @@ test('chapter 8 changes the side of the axis but keeps the washer setup family',
   assert.equal(item.family, 'washer-volume-shifted-setup');
   assert.match(item.prompt, /y=-2.*積分で表し/);
   assert.doesNotMatch(item.hints[0], /x\+2|外半径は|内半径は/);
-  assert.match(item.steps[0].text, /外半径.*x-\(-2\)=x\+2.*内半径.*0-\(-2\)=2/);
+  assert.match(item.steps[0].text, /上端.*外.*下端.*穴/);
+  assert.match(item.steps[0].tex, /R=x-\(-2\)=x\+2.*r=0-\(-2\)=2/);
+  assert.deepEqual(item.steps[0].drawing.task,{axis:-2,lower:"zero"});
   assert.ok(item.answer.includes(String.raw`\pi\int_0^1\bigl((x+2)^2-4\bigr)\,dx`));
   assert.match(repair.check, /y=-3/);
   assert.match(repair.answer, /\(x\+3\)\^2-9/);
@@ -482,9 +484,11 @@ test('measure both radii from the specified axis before integrating a washer',()
     ['washer-volume-practice-6',2,5],['washer-volume-review-4',3,8],
   ]){
     const {steps}=question(key);
-    const first=steps[0].text;
-    assert.ok(first.includes('y='+axis)&&first.includes(axis+'-0='+axis)&&first.includes(axis+'-x'));
-    assert.match(first,/下端.*外半径.*上端.*内半径.*断面積/);
+    const first=steps[0];
+    assert.equal(first.drawing.task.axis,axis);
+    assert.ok(first.tex.includes('R='+axis+'-0='+axis)&&first.tex.includes('r='+axis+'-x'));
+    assert.match(first.text,/下端.*外.*上端.*穴/);
+    assert.match(steps[1].text,/断面積/);
     assert.ok(steps.at(-1).text.includes('\\dfrac{'+volume+'\\pi}3'));
   }
   const vertical=question('rotation-direction-practice-4').steps[0].text;
@@ -511,4 +515,36 @@ test('a distance or displacement calculation closes with a unit and preserves it
   }
   assert.match(question("displacement-distance-practice-5").steps[0].text,/\\int_0\^4\(2-t\).*0\$ メートル/);
   assert.match(question("displacement-distance-practice-6").steps[0].text,/t=2.*速さ.*\\int_0\^2\(2-t\).*\\int_2\^4\(t-2\).*4\$ メートル/);
+});
+test('a shifted axis exchanges the near and far ends and preserves the two radii on rotation',async()=>{
+  const {shiftedLabels,shiftedSection,sweepRing}=await loadContent("../lib/washer");
+  const tasks=exercises.filter(q=>q.steps[0]?.drawing?.kind==="shifted-washer");
+  const axes=new Set();
+  for(const {prompt,steps} of tasks){
+    const {task}=steps[0].drawing;
+    const {axis,lower}=task;
+    axes.add(axis);
+    assert.ok(prompt.includes("y="+axis+"$"),prompt);
+    assert.ok(prompt.includes(lower==="zero"?"0\\le y\\le x":"x^2\\le y\\le x"),prompt);
+    const labels=shiftedLabels(task);
+    assert.equal(labels.R,axis>0?""+axis:"x+"+(-axis));
+    assert.equal(labels.r,axis>0?axis+"-x":axis===-1?"x^2+1":"2");
+    for(let i=0;i<=50;i++){
+      const x=i/50;
+      const a=lower==="square"?x*x:0,b=x;
+      const fromLower=Math.abs(a-axis),fromUpper=Math.abs(b-axis);
+      const {outer,inner,far,near}=shiftedSection(task,x);
+      assert.equal(outer,Math.max(fromLower,fromUpper));
+      assert.equal(inner,Math.min(fromLower,fromUpper));
+      assert.equal(far,axis>0?a:b);
+      assert.equal(near,axis>0?b:a);
+      const squared=axis>0?2*axis*x-x*x:axis===-2?x**2+4*x:2*x-x**2-x**4;
+      assert.ok(Math.abs(outer**2-inner**2-squared)<1e-12);
+      const {outerArc,innerArc}=sweepRing(outer,inner,1);
+      for(const [path,r] of [[outerArc,outer],[innerArc,inner]]){
+        for(const [u,v] of path)assert.ok(Math.abs(Math.hypot(u,v)-r)<1e-12);
+      }
+    }
+  }
+  assert.deepEqual([...axes].sort((a,b)=>a-b),[-2,-1,2,3]);
 });

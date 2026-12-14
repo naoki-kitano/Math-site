@@ -74,10 +74,10 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all("line,path").filter(n=>n.hasAttribute("stroke")&&!n.hasAttribute("data-rotating"));
+      const marks=all(kind==="shifted-washer"?"line,path,polyline":"line,path").filter(n=>n.hasAttribute("stroke")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       for(const {name,box:p} of labels){
         let hit=false;
@@ -1805,6 +1805,54 @@ export async function sampleLinked(svg,{kind,task}){
       compare(py,tick("[data-imaginary]","y2"));
     }
   }
+  function shiftedWasherAt(t){
+    const x=val(svg,"data-cut"),y=task.axis;
+    check(x>0&&x<1,"expected an interior cut");
+    const ends=[x,task.lower==="square"?x*x:0];
+    const sizes=ends.map(v=>Math.abs(y-v)).sort((a,b)=>b-a);
+    const [R,r]=sizes,sign=y>0?1:-1;
+    const middle=val(required('[data-measure="R"]'),"y1");
+    const cut=required("[data-section]");
+    const names=all("[data-tex]").map(n=>n.dataset.tex);
+    const outer=y>0?String(y):"x+"+(-y);
+    const inner=y>0?y+"-x":task.lower==="square"?"x^2+1":String(-y);
+    for(const tex of ["y="+y,"y=x",task.lower==="square"?"y=x^2":"y=0","R="+outer,"r="+inner])
+      check(names.includes(tex),"missing "+tex);
+    // Compute the two radii independently from the distances to the axis.
+    const slide=Math.min(1,t/.22),m=slide*slide*(3-2*slide);
+    const cx=94+m*(269-94),cy=middle+m*(72-middle);
+    const unit=(104-m*45)/R;
+    const angle=val(svg,"data-angle"),view=val(svg,"data-view");
+    check(angle>=0&&angle<=2*Math.PI&&view>=0&&view<=Math.PI/2,"view or angle");
+    for(const [i,label,key] of [[0,"R","outer"],[1,"r","inner"]]){
+      const measure=required('[data-measure="'+label+'"]');
+      compare(val(measure,"y1"),middle);
+      compare(val(measure,"y2"),middle+sign*sizes[i]*104/R);
+      compare(val(cut,"y"+(i+1)),val(measure,"y2"));
+      const arc=required("[data-"+key+"]").points;
+      compare(arc.length,113);
+      for(const j of [0,12,28,56,84,112]){
+        const theta=angle*j/112;
+        compare(arc[j].x,cx+unit*sizes[i]*Math.sin(theta)*Math.sin(view));
+        compare(arc[j].y,cy+sign*unit*sizes[i]*Math.cos(theta));
+      }
+      if(t<.82){
+        const ray=required("[data-ray]");
+        compare(val(ray,"x"+(2-i)),arc[112].x);
+        compare(val(ray,"y"+(2-i)),arc[112].y);
+      }else{
+        const radius=required('[data-radius="'+key+'"]');
+        compare(val(radius,"x1"),cx);
+        compare(val(radius,"y1"),cy);
+        compare(val(radius,"x2"),arc[i===0?0:28].x);
+        compare(val(radius,"y2"),arc[i===0?0:28].y);
+      }
+    }
+    if(t===1){
+      compare(angle,Math.PI*2);compare(view,Math.PI/2);
+      compare((R**2-r**2),y>0?2*x*y-x*x:y===-2?x*x+4*x:2*x-x**2-x**4);
+    }
+  }
   function washerAt(t){
     const R=task==="level"?4:2,r=1,scale=64/R;
     const labels=all("[data-tex]").map(n=>n.dataset.tex);
@@ -2797,6 +2845,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="compass")compassAt(t);
       else if(kind==="complex-point")complexPointAt(t);
       else if(kind==="washer")washerAt(t);
+      else if(kind==="shifted-washer")shiftedWasherAt(t);
       else if(kind==="right-triangle")rightRatio(t);
       else if(kind==="parametric-strip")stripAt(t);
       else if(kind==="primitive")primitiveAt(t);
