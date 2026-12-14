@@ -14,7 +14,7 @@ const signed=(n:number)=>n<0?"("+n+")":String(n);
 const shift=(variable:string,c:number)=>c?"("+variable+add(-c)+")":variable;
 // Keep the two signed changes visible before squaring. The full
 // substitution on one line can run past the edge of a narrow answer card.
-function radiusWork(end:"A"|"P",p:Pair,c:Pair){
+export function radiusWork(end:"A"|"P",p:Pair,c:Pair){
   const differences=p.map((value,i)=>value-c[i]);
   const change=(i:0|1)=>c[i] ? `${p[i]}${add(-c[i])}=${differences[i]}` : String(differences[i]);
   return {

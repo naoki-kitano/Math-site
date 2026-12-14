@@ -1,4 +1,5 @@
 import {construction} from "../lib/circle-construction";
+import {radiusWork} from "./circle-exercises";
 import {amber,crossing,cut,teal,type LinePair,type FixedCut,type ObliqueCut,type Intersection} from "../lib/intersections";
 import type {Pair} from "../lib/point-gap";
 import type {Exercise,Example,Step} from "./lessons";
@@ -104,6 +105,7 @@ export function intersectionQuestion({intersection,...meta}:IntersectionQuestion
 // changes the equation, both intersections and the sweep in the diagram.
 function throughDiameter({a,b,axis,at}:DiameterCut){
   const {C,square}=construction({method:"diameter",a,b});
+  const radius=radiusWork("A",a,C);
   const steps=fixed({method:"fixed",center:C,square,axis,at},false).steps;
   const prompt=m`直径の両端が $A${coord(a)},B${coord(b)}$ の円の方程式と、直線 $${axis}=${at}$ との交点をすべて求めなさい。`;
   const mean=(x:number,y:number)=>m`\frac{${x}${y===0?"+0":add(y)}}{2}`;
@@ -111,8 +113,8 @@ function throughDiameter({a,b,axis,at}:DiameterCut){
   return {prompt,steps:[
     {title:"直径の中点",text:"中心は直径の両端の真ん中です。二つの座標をそれぞれ平均します。",
       tex:m`C=\left(${mean(a[0],b[0])},${mean(a[1],b[1])}\right)=${coord(C)}`},
-    {title:"円の方程式",text:"半径の二乗は、中心と一方の端との距離の二乗です。",
-      tex:m`\begin{gathered}CA^2=${sq(String(a[0]),C[0])}+${sq(String(a[1]),C[1])}=${square}\\${sum}=${square}\end{gathered}`},
+    {title:"円の方程式",text:radius.text+"半径は $CA$ です。",
+      tex:m`\begin{gathered}CA^2=${radius.sum}=${square}\\${sum}=${square}\end{gathered}`},
     ...steps,
   ]};
 }

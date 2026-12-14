@@ -61,7 +61,7 @@ function solve(given:Given,guided=false){
     const condition="2"+(q?factor(p[0])+factor(q[0]):factor(p[0])+"^2")+"=0";
     const result="x="+(q?p[0]+","+q[0]:String(p[0]));
     steps.push({title:"円に戻す",text:m`$y=${y}$ を一つ目の円に代入し、左辺にまとめて因数分解します。`,
-      tex:m`\begin{gathered}x^2+(${y})^2=${first.square}\\${condition}\ \Rightarrow\ ${result}\end{gathered}`});
+      tex:m`\begin{gathered}x^2+(${y})^2=${first.square}\\${condition}\\${result}\end{gathered}`});
     reserveDuringRepair.push(m`$${condition}$ を解きなさい。`);
   }else{
     const vertical=variable==="x";
