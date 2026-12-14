@@ -23,6 +23,15 @@ export function problemContent(item:Calculation,title?:string){
   return {prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:solutionSteps(item,title)};
 }
 
+// Keep the reasoning in the order in which it is read. A diagram belongs to
+// its particular step, and the final line includes the independent answer.
+export function chapterTask(family:string,prompt:string,hint:string,...lines:[string|Step,...(string|Step)[]]):CalculusQuestion{
+  const steps=lines.map((line):Step=>typeof line==="string"?{title:"",text:line}:line);
+  const last=steps[steps.length-1];
+  return {family,prompt,hint,working:steps.map(s=>s.text).join(" "),steps,
+    answer:last.text+(last.tex?" $"+last.tex+"$":"")};
+}
+
 // Reuse the complete reasoning (including any diagram) for chapter checks.
 export function copyCalculation(source:Exercise):CalculusQuestion{
   return {...q(source.family,source.prompt,source.answer,source.hints[0],source.steps[0].text),

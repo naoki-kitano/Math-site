@@ -689,25 +689,24 @@ export const derivativeOperations: OperationMap = {
   ),
   "m3-velocity-acceleration": "existing",
   "m3-optimization-model": "existing",
-  "m3-applications-check": tangent(
-    "区間の内側と両端を同じグラフで比べる",
+  "m3-applications-check": graph(
+    "接線の向きと両端の高さ",
     [
-      m`$f(x)=xe^{-x}$ を $0\le x\le2$ に限ります。両端と内部の $f'(x)=0$ の点が候補です。`,
-      m`$x=0,1,2$ の高さを比べると、最大は $x=1$、最小は左端 $x=0$ です。`,
+      m`$f(x)=(x+1)e^{-x}$ の $-1\le x\le1$ の部分です。左端では高さは $0$ で、接線は右上がりです。`,
+      m`$x=0$ で接線が水平になります。高さは $1$ です。`,
+      m`接線が右下がりになり、右端でも高さは正です。内部の候補と両端の高さを比べます。`,
     ],
-    [-0.24, 2.3, -0.12, 0.55],
-    hill,
-    hillSlope,
-    [0, 2],
-    0,
-    2,
-    { xs: [0, 1, 2] },
-    (d) => (
-      <>
-        {d.dot(0, 0, slate)}
-        {d.dot(1, hill(1), slate)}
-        {d.dot(2, hill(2), slate)}
-      </>
-    ),
+    [-1.32, 1.32, -.33, 1.36],
+    (d,t)=>{
+      const f=(x:number)=>(x+1)*exp(-x);
+      const x=t-1,y=f(x),slope=-x*exp(-x);
+      return <>
+        {d.curve(f,[-1,1])}
+        {[-1,0,1].map(a=><g key={a}>{d.dot(a,f(a),slate)}</g>)}
+        {d.line(-1.25,y+slope*(-1.25-x),1.25,y+slope*(1.25-x),gold)}
+        {d.dot(x,y)}
+      </>;
+    },
+    {xs:[-1,0,1],ys:[1]},
   ),
 };

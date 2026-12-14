@@ -1,4 +1,4 @@
-import {type CalculusQuestion,q,solutionSteps,copyCalculation,withResult} from "./math3-worked";
+import {chapterTask,type CalculusQuestion,q,solutionSteps,copyCalculation,withResult} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
 type Q=CalculusQuestion & {reason?:string};
@@ -537,23 +537,51 @@ const logPartsRepair=s("m3-parts-log-trig-parts-log","真数の微分を忘れ�
  m`\{\log g(x)\}'=\frac{g'(x)}{g(x)}`,
  m`$x>0$ で $\int x\log(x^3)\,dx$ は？`,
  m`$(\log(x^3))'=\dfrac3x$ なので、部分積分で $\dfrac{x^2}2\log(x^3)-\dfrac32\int x\,dx$。答えは $\dfrac{x^2}2\log(x^3)-\dfrac{3x^2}4+C$。`);
+const logPrompt=m`$\int \frac{x}{x^2+2}\,dx$ を求め、微分して確かめなさい。実数全体で考えます。`;
+const onInterval=m`$-\sqrt2<x<\sqrt2$ で考えます。`;
+const logarithmSample=chapterTask("log-form",logPrompt,
+ m`分母 $x^2+2$ の微分と分子の $x$ を比べます。`,
+ m`分母の微分は $2x$ です。分子はその半分なので、対数の前に $\frac12$ が必要です。分母は常に正です。`,
+ m`答えは $\frac12\log(x^2+2)+C$。微分すると $\frac12\cdot\frac{2x}{x^2+2}=\frac{x}{x^2+2}$ です。`);
+const partsSample=chapterTask("parts-log",
+ m`$\int x\log(x^2+2)\,dx$ を部分積分で求め、微分して確かめなさい。実数全体で考えます。`,
+ m`$u=\log(x^2+2)$ を微分すると $u'=\frac{2x}{x^2+2}$。$v'=x$ とし、$u'v$ で分母が消えるように $v$ を選びます。`,
+ {title:"",drawing:{kind:"primitive",task:1},
+  text:m`$x$ の原始関数に $1$ を足して $v=\frac{x^2+2}{2}$ とします。上下にずらしても傾きは同じで、$v'=x$ です。`},
+ m`$(uv)'=u'v+uv'$ です。$u'v=x$ なので、求める $uv'$ の積分は $uv-\int x\,dx$ です。`,
+ m`答えは $\frac{x^2+2}{2}\log(x^2+2)-\frac{x^2}2+C$。微分すると $x\log(x^2+2)+x-x$ で元に戻ります。`);
+const chapterGuides=[
+ chapterTask("m3-log-derivative-integrals-log-form",
+  m`$\int \frac{x}{x^2-2}\,dx$ を求め、微分して確かめなさい。`+onInterval,
+  m`分母の微分は分子の何倍ですか。対数の中は正になっていますか。`,
+  m`分母の微分は $2x$ です。この区間では $x^2-2<0$ なので、$\log|x^2-2|=\log(2-x^2)$ を使います。`,
+  m`答えは $\frac12\log(2-x^2)+C$。微分すると $\frac{-x}{2-x^2}=\frac{x}{x^2-2}$ です。`),
+ chapterTask("m3-parts-log-trig-parts-log",
+  m`$x<1$ で $\int\log(1-x)\,dx$ を部分積分で求め、微分して確かめなさい。`,
+  m`対数と $1$ の積と見ます。対数を微分したときの分母を見て、$1$ の原始関数を選びます。`,
+  m`$1-x>0$ です。$u=\log(1-x)$ とすると $u'=\frac{-1}{1-x}$。`,
+  {title:"",drawing:{kind:"primitive",task:-1},
+   text:m`$v=x-1$ と選ぶと $v'=1$ のまま、$u'v=1$ になります。求める積分は $uv-\int 1\,dx$ です。`},
+  m`答えは $(x-1)\log(1-x)-x+C$。微分すると $\log(1-x)+1-1$ です。`),
+];
 math3Chapter6Lessons.push({
  slug:checkSlug,title:"不定積分を確かめる",basicsTitle:"微分の形へ戻す",subject:"数学III",chapter:"不定積分",
  description:"求めた原始関数を微分すると、係数と符号を元の式に照らせます。",
  introduction:[m`式の形から最初の操作を選びます。積分定数と式が成り立つ区間を確認し、答案を微分して元へ戻るか確かめましょう。`],
  rule:m`係数・符号・絶対値・積分定数を確認します。別の形の答えでも、差が定数なら同じ区間の原始関数として認められます。`,
- examples:[example("分母の微分を読む",picked("m3-log-derivative-integrals","guided-1")),example("部分積分の引き算",picked("m3-parts-log-trig","guided-2"))],
+ examples:[example("分母の微分を読む",logarithmSample),example("積分定数を利用する",partsSample)],
  guidedAfterExamples:true,supplements:checkLessons.flatMap(l=>l.supplements.map(item=>{
   const id=l.slug+"-"+item.id;
   return id===logPartsRepair.id?logPartsRepair:{...item,id};
  }))
 });
-for(const [stage,ids] of [
- ["ready",["m3-power-integrals-ready-1-v1","m3-log-derivative-integrals-ready-1-v1"]],
- ["guided",["m3-log-derivative-integrals-guided-2-v1","m3-parts-log-trig-ready-2-v1"]]
-] as const)ids.forEach((id,i)=>{
+["m3-power-integrals-ready-1-v1","m3-log-derivative-integrals-ready-1-v1"].forEach((id,i)=>{
  const source=math3Chapter6Exercises.find(e=>e.id===id)!;
- math3Chapter6Exercises.push({...source,id:checkSlug+"-"+stage+"-"+(i+1)+"-v1",lesson:checkSlug,stage,family:source.lesson+"-"+source.family,repair:source.lesson+"-"+source.repair});
+ math3Chapter6Exercises.push({...source,id:checkSlug+"-ready-"+(i+1)+"-v1",lesson:checkSlug,
+  family:source.lesson+"-"+source.family,repair:source.lesson+"-"+source.repair});
+});
+chapterGuides.forEach((item,i)=>{
+ math3Chapter6Exercises.push(exercise(item,checkSlug,checkSlug+"-guided-"+(i+1)+"-v1","guided"));
 });
 math3IntegralCheckSelection.forEach(([slug,p,r,variant],i)=>{
  for(const [stage,key] of [["practice",p],["review",r]] as const){

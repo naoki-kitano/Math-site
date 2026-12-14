@@ -1,4 +1,4 @@
-import {type CalculusQuestion as Q,q,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
+import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
 const ex=(title:string,a:Q):Example=>({title,prompt:a.prompt,steps:[{title:"着目する",text:a.hint},...solutionSteps(a,"途中式")]});
@@ -376,7 +376,33 @@ function picked(slug:string,key:string,variant?:Q):Q{
  const item=variant??copyCalculation(a);
  return {...item,family:slug+"-"+a.family};
 }
-const checkExamples=[picked("definite-substitution","practice-3"),picked("moving-endpoints","practice-6")];
+const checkExamples=[
+ chapterTask("definite-substitution-sub-value",
+  m`$\int_0^1 e^{3-2x}\,dx$ を置換して求めなさい。`,
+  m`指数を $u=3-2x$ と置きます。$x$ が増えると $u$ はどちらに動きますか。`,
+  m`$dx=-\frac12\,du$ です。$x$ が $0$ から $1$ に増えると、$u$ は $3$ から $1$ に減ります。`,
+  m`積分の両端を入れ替えると符号が変わります。$-\frac12\int_3^1 e^u\,du=\frac12\int_1^3 e^u\,du$。`,
+  m`$\frac12[e^u]_1^3=\frac{e^3-e}{2}$。正の関数を左から右へ積分したので、答えも正です。`),
+ chapterTask("moving-endpoints-two-ends",
+  m`$\dfrac{d}{dx}\int_{1-x}^{2x+1}e^t\,dt$ を求めなさい。`,
+  m`積分を上端と下端での原始関数の差に直すと、それぞれの動きを追えます。`,
+  m`$e^t$ の原始関数に $e^t$ を選ぶと、積分は $e^{2x+1}-e^{1-x}$ です。`,
+  m`上端の微分は $2$、下端の微分は $-1$。下端では負の変化を引くので、結果は和になります。`,
+  m`$2e^{2x+1}-(-e^{1-x})=2e^{2x+1}+e^{1-x}$ です。`),
+];
+const checkGuides=[
+ chapterTask("definite-substitution-sub-value",
+  m`$\int_0^1 2x(3-x^2)^2\,dx$ を求めなさい。`,
+  m`かっこの中を微分して、外の $2x$ と符号を比べます。`,
+  m`$u=3-x^2$ と置くと $2x\,dx=-du$。両端の $x=0,1$ は順に $u=3,2$ に移ります。`,
+  m`両端を入れ替え、$-\int_3^2 u^2\,du=\int_2^3 u^2\,du$ とします。`,
+  m`$\left[\frac{u^3}{3}\right]_2^3=\frac{27-8}{3}=\frac{19}{3}$ です。`),
+ chapterTask("moving-endpoints-two-ends",
+  m`$\dfrac{d}{dx}\int_x^3 e^{-t}\,dt$ を求めなさい。`,
+  m`動くのは下端です。上端に移すと、積分の符号はどう変わりますか。`,
+  m`両端を入れ替えると $-\int_3^x e^{-t}\,dt$ です。`,
+  m`$e^{-t}$ は連続なので、上端で微分するときはその端での値を使います。積分の前の負号が残り、答えは $-e^{-x}$ です。`),
+];
 const checkSupplements=math3Chapter7Lessons.flatMap(l=>l.supplements.map(a=>({...a,id:l.slug.slice(3)+"-"+a.id})));
 add("definite-integrals-check","定積分の総確認","動く変数、両端、グラフの対称性から、積分の計算方法を選びます。",[
  m`積分変数、両端、区間内での連続性を確かめてから計算します。置換するなら微小量と範囲をそろえ、部分積分するなら境界の項を残します。`,
@@ -385,6 +411,4 @@ add("definite-integrals-check","定積分の総確認","動く変数、両端、
  ex("置換して両端をそろえる",checkExamples[0]),ex("両端の動きを微分する",checkExamples[1])
 ],checkSupplements,[
  picked("dummy-variable","ready-1"),picked("integral-bounds","ready-1")
-],[
- picked("definite-substitution","guided-1"),picked("moving-endpoints","guided-2")
-],math3DefiniteCheckSelection.map(([slug,p,,variant])=>picked(slug,p,variant)),math3DefiniteCheckSelection.map(([slug,,r])=>picked(slug,r)),"m3-integral-bounds");
+],checkGuides,math3DefiniteCheckSelection.map(([slug,p,,variant])=>picked(slug,p,variant)),math3DefiniteCheckSelection.map(([slug,,r])=>picked(slug,r)),"m3-integral-bounds");

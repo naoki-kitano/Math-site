@@ -1,4 +1,4 @@
-import {type CalculusQuestion as Q,q,problemContent,withResult,calculation} from "./math3-worked";
+import {chapterTask,type CalculusQuestion as Q,q,problemContent,withResult,calculation} from "./math3-worked";
 import {heightTex,lineTex,type TangentTarget} from "../lib/tangent-height";
 import type {Lesson, Exercise, Example, Step} from "./lessons";
 const m=String.raw;
@@ -289,7 +289,7 @@ add("roots-existence-count","解の存在と個数","単調な区間ごとに横
  ex("存在と一意性を分ける",m`$e^x+x=0$ の実数解の個数を求めなさい。`,m`$f(x)=e^x+x$ の符号が変わる区間で解の存在を、増減で個数を調べます。`,m`$f(-1)=\dfrac1e-1<0$、$f(0)=1>0$。連続なので $(-1,0)$ に解があります。さらに $f'=e^x+1>0$ が全実数で成り立ちます。`,m`解はちょうど一つ。全体で増加するため、別の$0$ になる点はありません。`),
  ex("極小値から二つの交点を読む",m`$e^x-x=2$ の実数解の個数を求めなさい。`,m`$g(x)=e^x-x-2$ の極小値が $0$ より低いかを調べ、左右で解を数えます。`,m`$g'=e^x-1$ は $0$ の左で負、右で正。$g(0)=-1$、両無限遠で $g\to+\infty$。各側で連続かつ単調なので一つずつ$0$ になる点があります。`,m`実数解は二つ。負の解と正の解が一つずつです。`)
 ],[
- support("one-root","存在と高々一つを組み合わせる",m`関数が区間で連続で、二点で符号が反対なら、その間に$0$ になる点が存在します。さらに定義域全体で狭義単調なら、$0$ になる点は高々一つです。`,m`f(x)=e^x+x`,m`方程式 $e^x+x=0$ の実数解がちょうど一つである理由は？`,m`$f(x)=e^x+x$ は連続で $f(-1)<0<f(0)$ なので解があります。$f'(x)=e^x+1>0$ で単調に増加するので、解は一つです。`),
+ support("one-root","存在と高々一つを組み合わせる",m`関数が区間で連続で、二点で符号が反対なら、その間に $0$ になる点があります。解の候補をすべて含む区間で狭義単調なら、解は高々一つです。`,m`f(x)=e^x+x`,m`方程式 $e^x+x=0$ の実数解がちょうど一つである理由は？`,m`$f(x)=e^x+x$ は連続で $f(-1)<0<f(0)$ なので解があります。$f'(x)=e^x+1>0$ で単調に増加するので、解は一つです。`),
  support("two-roots","単調な区間ごとに数える",m`極小点の左右で単調性が違う場合は、各区間で存在と一意性を確かめ、最後に合わせます。極小点自身が解かも確認します。`,m`g(x)=e^x-x-2,\quad g(0)=-1`,m`方程式 $e^x-x-2=0$ の実数解は何個ですか。`,m`$g(x)=e^x-x-2$ は連続で、$g'(x)=e^x-1$。左では $+\infty$ から $g(0)=-1$ まで減少し、右では $+\infty$ まで増加します。左右に一つずつ、計二つです。`)
 ],[
  q("one-root",m`$f(x)=x+e^x$ は実数全体で増加しますか。$f(x)=0$ の実数解は多くても何個ですか。`,m`増加し、$0$ になる点は高々一つ。`,m`導関数の符号を調べます。同じ高さを二度とれるか考えます。`,m`$f'(x)=1+e^x>0$ なので、全実数で狭義に増加します。同じ高さ $0$ を二度は取りません。`),
@@ -545,24 +545,47 @@ const checkSources=math3ApplicationsCheckSelection.map(([slug,p,r])=>{
  const base=math3Chapter5Exercises.find(e=>e.id===lesson.slug+"-practice-"+p+"-v1")!;
  return {lesson,practice:{...base,...checkPractice[slug]},review:math3Chapter5Exercises.find(e=>e.id===lesson.slug+"-review-"+r+"-v1")!};
 });
+const sampleExtrema=ex("接線と両端の高さ",
+ m`$f(x)=(x+1)e^{-x}$ の $-1\le x\le1$ での最大値・最小値を求めなさい。`,
+ m`閉区間で連続なので最大・最小があります。両端のほかに、内部で接線が水平になる点を探します。`,
+ m`$f'(x)=-xe^{-x}$。$e^{-x}>0$ なので $x=0$ の前後で増加から減少に変わります。`,
+ m`最大値は $f(0)=1$。両端は $f(-1)=0$、$f(1)=\frac2e>0$ なので、最小値は $0$（$x=-1$）です。`);
+const sampleRoots=ex("解がある範囲を絞る",
+ m`方程式 $(x+1)e^{-x}=-1$ の実数解の個数を求めなさい。`,
+ m`$f(x)=(x+1)e^{-x}$ とおきます。$e^{-x}$ は正なので、負の値をとるのは $x<-1$ に限ります。`,
+ m`$f$ は連続で $f(-2)=-e^2<-1<f(-1)=0$。中間値の定理より $-2<x<-1$ に解があります。`,
+ m`$x<-1$ では $f'(x)=-xe^{-x}>0$ です。狭義単調増加なので、実数解はこの $1$ 個だけです。`);
+const chapterGuides=[
+ chapterTask("m3-global-extrema-closed-max",
+  m`$g(x)=(1-x)e^x$ の $0\le x\le2$ での最大値・最小値を求めなさい。`,
+  m`接線が水平になる点は区間の内部ですか。両端と分けて考えます。`,
+  m`$g'(x)=-xe^x$。傾きが $0$ になるのは左端だけです。$0<x<2$ では $g'(x)<0$ なので減少します。`,
+  m`両端を含むので、最大値は $g(0)=1$、最小値は $g(2)=-e^2$ です。`),
+ chapterTask("m3-roots-existence-count-one-root",
+  m`方程式 $(1-x)e^x=-\frac12$ の実数解の個数を求めなさい。`,
+  m`左辺が負になる範囲を絞り、そこでの増減を調べます。`,
+  m`$g(x)=(1-x)e^x$ とおきます。$e^x>0$ なので $g(x)<0$ となるのは $x>1$ です。`,
+  m`$g$ は連続で $g(2)=-e^2<-\frac12<g(1)=0$ です。中間値の定理より $1<x<2$ に解があります。`,
+  m`$x>1$ では $g'(x)=-xe^x<0$。狭義単調減少なので実数解は $1$ 個です。`),
+];
 math3Chapter5Lessons.push({
  slug:chapterCheckSlug,title:"微分の応用を確かめる",basicsTitle:"微分で調べる量",subject:"数学III",chapter:"微分の応用",
  description:"傾き、関数値、解の個数のどれを知りたいかで、使う情報が決まります。",
  introduction:[m`微分して得た式から、傾き・増減・凹凸のどれを調べるかを選びます。`,m`答えの値だけでなく、定義域や等号が成り立つ条件も確かめましょう。`],
  rule:m`求められている量を確認し、途中式と判断の理由を書きます。`,
  guidedAfterExamples:true,
- examples:[math3Chapter5Lessons.find(l=>l.slug==="m3-global-extrema")!.examples[1],math3Chapter5Lessons.find(l=>l.slug==="m3-roots-existence-count")!.examples[0]],
+ examples:[sampleExtrema,sampleRoots],
  supplements:math3Chapter5Lessons.flatMap(l=>l.supplements.map(s=>({...s,id:l.slug+"-"+s.id})))
 });
-for(const [stage,sourceIds] of [
- ["ready",["m3-tangent-at-point-ready-2-v1","m3-monotonicity-extrema-ready-1-v1"]],
- ["guided",["m3-global-extrema-guided-2-v1","m3-roots-existence-count-guided-1-v1"]]
-] as const){
- sourceIds.forEach((id,i)=>{
-  const source=math3Chapter5Exercises.find(e=>e.id===id)!;
-  math3Chapter5Exercises.push({...source,id:chapterCheckSlug+"-"+stage+"-"+(i+1)+"-v1",lesson:chapterCheckSlug,stage,family:source.lesson+"-"+source.family,repair:source.lesson+"-"+source.repair});
- });
-}
+["m3-tangent-at-point-ready-2-v1","m3-monotonicity-extrema-ready-1-v1"].forEach((id,i)=>{
+ const source=math3Chapter5Exercises.find(e=>e.id===id)!;
+ math3Chapter5Exercises.push({...source,id:chapterCheckSlug+"-ready-"+(i+1)+"-v1",lesson:chapterCheckSlug,
+  family:source.lesson+"-"+source.family,repair:source.lesson+"-"+source.repair});
+});
+chapterGuides.forEach((item,i)=>{
+ math3Chapter5Exercises.push({id:chapterCheckSlug+"-guided-"+(i+1)+"-v1",lesson:chapterCheckSlug,
+  stage:"guided",family:item.family,repair:item.family,kind:"paper",answerInSteps:true,...problemContent(item)});
+});
 for(const [i,{lesson,practice,review}] of checkSources.entries()){
  for(const [stage,source] of [["practice",practice],["review",review]] as const){
   math3Chapter5Exercises.push({...source,id:chapterCheckSlug+"-"+stage+"-"+(i+1)+"-v1",lesson:chapterCheckSlug,stage,family:lesson.slug+"-"+source.family,repair:lesson.slug+"-"+source.repair});

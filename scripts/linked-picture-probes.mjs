@@ -1323,6 +1323,72 @@ export async function sampleLinked(svg,{kind,task}){
     check(targets.every(k=>ticks.includes(k)),"lost angle pair");
     check(current.join(",")===targets.filter(a=>a<=u).join(","),"marked the wrong height");
   }
+  function washerAt(t){
+    const R=task==="level"?4:2,r=1,scale=64/R;
+    const labels=all("[data-tex]").map(n=>n.dataset.tex);
+    check(["x","y","0","1","2","x=1","R="+R,"r=1"].every(s=>labels.includes(s)),"missing section or radii");
+    const cut=required("[data-section]");
+    for(const k of ["x1","x2"])compare(val(cut,k),86);
+    compare(val(cut,"y1"),126);
+    compare(val(cut,"y2"),156-30*R);
+    const [upper,lower]=all("polyline");
+    for(const j of [0,16,32,48,64]){
+      const x=j/32;
+      compare(lower.points[j].x,32+54*x);
+      compare(upper.points[j].x,32+54*x);
+      compare(lower.points[j].y,156-30*x*x);
+      compare(upper.points[j].y,156-30*(R===4?4:2*x));
+    }
+    const view=val(svg,"data-view"),turn=val(svg,"data-angle");
+    check(view>=0&&view<=Math.PI/2&&turn>=0&&turn<=Math.PI*2,"angle outside sweep");
+    for(const [key,h,a] of [["outer",R,"2"],["inner",r,"1"]]){
+      const arc=required("[data-"+key+"]").points;
+      compare(arc.length,113);
+      for(const j of [0,14,28,56,84,112]){
+        const angle=turn*j/112;
+        compare(arc[j].x,255+scale*h*Math.sin(angle)*Math.sin(view));
+        compare(arc[j].y,99-scale*h*Math.cos(angle));
+      }
+      if(t<.82){
+        const line=required("[data-ray]");
+        compare(val(line,"x"+a),arc[112].x);
+        compare(val(line,"y"+a),arc[112].y);
+      }else{
+        const line=required('[data-radius="'+key+'"]');
+        compare(val(line,"x1"),255);compare(val(line,"y1"),99);
+        const endpoint=arc[key==="outer"?0:28];
+        compare(val(line,"x2"),endpoint.x);compare(val(line,"y2"),endpoint.y);
+      }
+    }
+    if(t===1){compare(view,Math.PI/2);compare(turn,Math.PI*2);}
+  }
+  function primitiveAt(t){
+    const c=task*Math.max(0,Math.min(1,(t-.09)/.65));
+    compare(attr("[data-shift]","data-shift"),c);
+    const [before,after]=all("polyline"),[tangent,intercept]=all("circle");
+    const square=task===1,scale=square?45:32;
+    const zero=square?32:35,focus=square?57:45;
+    for(const i of [0,16,zero,focus,square?64:58]){
+      const a=before.points[i],b=after.points[i];
+      const x=(a.x-82)/scale;
+      compare(a.x,b.x);
+      compare(a.y-b.y,c*scale);
+      compare((square?111:51)-b.y,scale*((square?x*x/2:x)+c));
+      if(i===focus||i===zero){
+        const node=i===focus?tangent:intercept;
+        compare(val(node,"cx"),b.x);compare(val(node,"cy"),b.y);
+      }
+    }
+    if(!square)check([...after.points].every(p=>p.x<82+scale),"non-positive argument");
+    compare(attr("line","x2")-attr("line","x1"),attr("line","y1")-attr("line","y2"));
+    const labels=all("[data-tex]").map(n=>n.dataset.tex);
+    check(labels.includes(square?"v'=x":"v'=1"),"unchanged derivative");
+    check(labels.some(n=>n.startsWith("u'v="))===(t>=.74),"timing of cancellation");
+    if(t===1){
+      check(labels[3].endsWith(task===1?"+1":"-1"),"chosen constant");
+      check(labels.at(-1).endsWith(square?"=x":"=1"),"remaining product");
+    }
+  }
   function completionAt(t){
     const labels=all("[data-tex]").map(n=>n.dataset.tex);
     const {half,constant}=task;
@@ -2152,6 +2218,8 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="scaled")scaledAt(t);
       else if(kind==="harmonic")harmonicAt(t);
       else if(kind==="corner"||kind==="bisector"||kind==="triangle-choice")schoolGeometry(t);
+      else if(kind==="washer")washerAt(t);
+      else if(kind==="primitive")primitiveAt(t);
       else if(kind==="complete")completionAt(t);
       else if(kind==="box-section")boxSection(t);
       else if(kind==="products")productsAt(t);

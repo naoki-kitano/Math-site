@@ -127,6 +127,7 @@ function changeVariable(
   const span = Math.max(xScale[1] - xScale[0], uScale[1] - uScale[0]);
   const project = (v: number, domain: Interval) =>
     47 + (229 * (v - domain[0])) / span;
+  const reversed = map(from[1]) < map(from[0]);
   return {
     title,
     frames,
@@ -147,21 +148,19 @@ function changeVariable(
               <MathLabel x={305} y={y} tex={i ? into : "x"} width={32} />
               <path
                 d={`M${coord[i][0]} ${y}H${coord[i][1]}`}
-                stroke={i ? gold : ink}
-                strokeWidth="5"
+                stroke={reversed ? slate : i ? gold : ink}
+                strokeWidth={reversed ? 3 : 5}
               />
-              {coord[i].map((value, j) => (
-                <g key={j}>
-                  <circle
-                    cx={value}
-                    cy={y}
-                    r="4.2"
-                    fill={j ? (i ? gold : ink) : "white"}
-                    stroke={i ? gold : ink}
-                    strokeWidth="1.6"
-                  />
-                </g>
-              ))}
+              {reversed && Math.abs(coord[i][1]-coord[i][0])>28 && (
+                <path d={`M${(coord[i][0]+coord[i][1])/2+(i?3:-3)} ${y-5}l${i?-7:7} 5 ${i?7:-7} 5`}
+                  stroke={slate} strokeWidth="3" strokeLinejoin="round" fill="none"/>
+              )}
+              {coord[i].map((value, j) => {
+                if (j && value===coord[i][0])return null;
+                const color = (reversed ? j : i) ? gold : ink;
+                return <circle key={j} cx={value} cy={y} r="4.2"
+                  fill={j ? color : "white"} stroke={color} strokeWidth="1.6"/>;
+              })}
               {shrink && <MathLabel x={i ? (coord[1][0]+coord[1][1])/2 : mix(coord[0][1],coord[1][1],.38)+25} y={i ? 164 : 77} tex={i ? m`\Delta u` : m`\Delta x`} width={54} />}
               <MathLabel
                 x={coord[i][0]}
@@ -171,11 +170,11 @@ function changeVariable(
               />
             </g>
           ))}
-          <path
-            d={`M${coord[0][0]} 54L${coord[1][0]} 114 M${coord[0][1]} 54L${coord[1][1]} 114`}
-            stroke={slate}
-            strokeDasharray="3 4"
-          />
+          {coord[0].map((start,j)=>j && start===coord[0][0]?null:
+            <path key={j} d={`M${start} 54L${coord[1][j]} 114`}
+              stroke={reversed ? (j ? gold : ink) : slate}
+              strokeDasharray="3 4" />
+          )}
           {Math.abs(coord[0][1] - coord[0][0]) > 42 && (
             <MathLabel x={coord[0][1]} y={26} tex={number(b)} width={52} />
           )}
@@ -588,14 +587,14 @@ export const integralOperations: OperationMap = {
   "m3-indefinite-integrals-check": primitive(
     "求めた原始関数の傾きで係数を確かめる",
     [
-      m`上は $F(x)=\frac12\log(1+x^2)$、下は $f(x)=\frac{x}{1+x^2}$。上の傾きを下の高さと比べます。`,
-      m`$x=1$ ではどちらも $\frac12$。すべての $x$ で $F'=f$ となることは、合成関数の微分で確かめられます。`,
+      m`上は $F(x)=\frac12\log(2+x^2)$、下は $f(x)=\frac{x}{2+x^2}$。上の傾きを下の高さと比べます。`,
+      m`$x=1$ ではどちらも $\frac13$。すべての $x$ で $F'=f$ となることは、合成関数の微分で確かめられます。`,
     ],
-    (x) => Math.log1p(x * x) / 2,
-    (x) => x / (1 + x * x),
+    (x) => Math.log(2 + x * x) / 2,
+    (x) => x / (2 + x * x),
     [-1.6, 1.6],
-    [-0.1, 0.8],
-    [-0.7, 0.7],
+    [-0.1, 0.86],
+    [-0.48, 0.48],
     [-1, 1],
   ),
   "m3-definite-meaning": endpointDifference(),
@@ -741,15 +740,15 @@ export const integralOperations: OperationMap = {
     { xs: [0, 1], ys: [0.5, 1] },
   ),
   "m3-definite-integrals-check": changeVariable(
-    "置換した幅と端点を一緒に確かめる",
+    "置換で積分の向きが変わる",
     [
-      m`$\int_0^1 e^{2x}\,dx$ で $u=2x$ と置き、対応する区間を伸ばします。`,
-      m`$x$ の幅 $1$ は $u$ の幅 $2$ に移ります。端は $0,2$、$dx=\frac12du$。この両方を積分に反映します。`,
+      m`$u=3-2x$ と置きます。$x=0$ に対応するのは $u=3$ です。`,
+      m`$x$ が右へ $1$ 動く間に、$u$ は左へ $2$ 動きます。$u$ の積分は $3$ から $1$ へ向かい、$du=-2\,dx$ です。`,
     ],
     [0, 1],
-    (x) => 2 * x,
-    [-0.25, 2.5],
-    [-0.25, 2.5],
+    (x) => 3 - 2 * x,
+    [-0.3, 3.3],
+    [-0.3, 3.3],
     "u",
   ),
 };

@@ -121,6 +121,32 @@ test('the first chapter route checks each selected decision and has compatible a
  assert.deepEqual([chapters,starters],[42,147]);
 });
 
+test('chapter examples and guided tasks give a fresh situation across lesson stages, including retries',()=>{
+ // Ignore changes of TeX style, white space and options around the same prompt.
+ const key=({prompt,tex=''})=>(prompt+tex).replace(/\\(?:d|t)?frac/g,'frac').replace(/[\s$]/g,'');
+ const chapters=new Set(lessons.filter(l=>firstPracticeGroup(l)!=='all').map(l=>l.slug));
+ const other=new Set(lessons.filter(l=>!chapters.has(l.slug)).flatMap(l=>l.examples.map(key)));
+ const own=Map.groupBy(Object.values(exerciseById),e=>e.lesson);
+ for(const [slug,qs] of own)if(!chapters.has(slug))for(const q of qs)other.add(key(q));
+ let examples=0,guides=0;
+ for(const slug of chapters){
+   const sample=bySlug.get(slug).examples,qs=own.get(slug);
+   const guided=qs.filter(q=>q.stage==='guided');
+   const pending=new Set(qs.filter(q=>['practice','review'].includes(q.stage)).map(key));
+   const seen=new Set();
+   for(const q of [...sample,...guided]){
+     const id=slug+' '+(q.id??q.prompt);
+     assert.ok(!other.has(key(q)),id+' repeats a regular lesson');
+     assert.ok(!pending.has(key(q)),id+' gives away a chapter question');
+     assert.ok(!seen.has(key(q)),id+' repeats a chapter example');
+     seen.add(key(q));
+   }
+   examples+=sample.length;
+   guides+=guided.length;
+ }
+ assert.deepEqual([chapters.size,examples,guides],[42,84,84]);
+});
+
 test('past backup records survive, but a later application cannot prove a warm-up skill',()=>{
  const warm=[...warmupRepairs.keys()];
  const legacy=warm.find(id=>{
@@ -318,8 +344,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,91);
- assert.equal(paired,249);
+ assert.equal(attached,93);
+ assert.equal(paired,251);
  assert.equal(standalone,1);
 });
 

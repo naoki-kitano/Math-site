@@ -1,4 +1,4 @@
-import {type CalculusQuestion as Q,q,solutionSteps,problemContent,copyCalculation} from "./math3-worked";
+import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation} from "./math3-worked";
 import type {Lesson,Exercise,Example} from "./lessons";
 const m=String.raw;
 const ex=(title:string,a:Q):Example=>({title,prompt:a.prompt,steps:[{title:"着目する",text:a.hint},...solutionSteps(a,"式を立てて確かめる")]});
@@ -407,11 +407,42 @@ const supplements=math3Chapter8Lessons.flatMap(l=>l.supplements.map(item=>{
  const id=l.slug.slice(3)+"-"+item.id;
  return chapterRepairs.find(s=>s.id===id)??{...item,id};
 }));
+// Compare the same two graphs. A height is a difference, a washer is
+// a difference of two areas. Keep the setup separate from evaluating it.
+const splitSetup="area-splitting-split-setup",washerValue="washer-volume-washer-value";
+const splitExample=chapterTask(splitSetup,
+ m`$-1\le x\le3$ で、$y=x^2$ と $y=2x$ の間の面積を積分で表しなさい。`,
+ m`縦の線分の長さは、上の値から下の値を引いた差です。どこで上下が替わりますか。`,
+ m`差を因数分解すると $x^2-2x=x(x-2)$。$0<x<2$ で負なので、ここだけ直線が上です。`,
+ {title:"",text:m`$0,2$ で分け、どの区間でも高さが負にならない順に引きます。`,
+  tex:m`\begin{aligned}S={}&\int_{-1}^0(x^2-2x)\,dx\\&+\int_0^2(2x-x^2)\,dx\\&+\int_2^3(x^2-2x)\,dx\end{aligned}`});
+const washerExample=chapterTask(washerValue,
+ m`$0\le x\le2$ で $x^2\le y\le2x$ の領域を $x$ 軸のまわりに回します。体積を求めなさい。`,
+ m`今度は直線が上の部分だけを回します。縦の線分の両端はどんな円を描きますか。`,
+ {title:"",drawing:{kind:"washer",task:"diagonal"},
+  text:m`外半径 $R=2x$、内半径 $r=x^2$ はどちらも $x$ 軸から測ります。`},
+ m`$x=1$ では穴が残り、断面積は $4\pi-\pi=3\pi$。一般には $\pi(R^2-r^2)=\pi(4x^2-x^4)$ です。`,
+ m`体積は $\pi\int_0^2(4x^2-x^4)\,dx$。計算すると $\pi\left(\frac{32}{3}-\frac{32}{5}\right)=\frac{64\pi}{15}$ です。`);
+const chapterGuides=[
+ chapterTask(splitSetup,
+  m`$-1\le x\le3$ で、$y=x^2$ と $y=4$ の間の面積を積分で表しなさい。`,
+  m`交点のうち、指定区間に入るのはどれですか。`,
+  m`$x^2=4$ の解は $\pm2$。区間内は $2$ だけです。その左では直線が上、右では放物線が上です。`,
+  {title:"",text:m`$x=2$ で引く順を替えます。`,
+   tex:m`\begin{aligned}S={}&\int_{-1}^2(4-x^2)\,dx\\&+\int_2^3(x^2-4)\,dx\end{aligned}`}),
+ chapterTask(washerValue,
+  m`$0\le x\le2$ で $x^2\le y\le4$ の領域を $x$ 軸のまわりに回します。体積を求めなさい。`,
+  m`回転軸からの距離が変わらないのは、どちらの端ですか。`,
+  {title:"",drawing:{kind:"washer",task:"level"},
+   text:m`$0\le x^2\le4$ なので、外半径は $R=4$、内半径は $r=x^2$。図は $x=1$ の断面です。`},
+  m`外の円の面積から穴の面積を引きます。断面積は $\pi(4^2-(x^2)^2)=\pi(16-x^4)$ です。`,
+  m`体積は $\pi\int_0^2(16-x^4)\,dx=\pi\left(32-\frac{32}{5}\right)=\frac{128\pi}{5}$ です。`),
+];
 add("integral-applications-check","積分の応用の総確認","何を足すかを先に決めると、帯の高さ・断面積・速さを選べます。",[
  m`面積なら帯の長さ、体積なら断面積、曲線の長さなら小線分、道のりなら速さを考えます。図形や運動の範囲を決め、一片の量を積分します。`,
  m`上下・左右・回転軸・進む向きを確かめます。求めた量が面積・体積・長さなら非負か、変位なら向きと合う符号かを確認します。`
 ],m`式を立てる問題では、式とその根拠を示します。計算する問題では、区間と条件を保って最後まで求めます。`,[
- ex("指定区間の面積を組み立てる",picked("area-splitting","practice-1")),
- ex("円環の体積を求める",picked("washer-volume","practice-2"))
-],supplements,[picked("horizontal-area","ready-1"),picked("disk-volume","ready-1")],[picked("area-splitting","guided-1"),picked("washer-volume","guided-2")],
+ ex("上下の入れ替わりで区切る",splitExample),
+ ex("縦の線分を回して断面を作る",washerExample)
+],supplements,[picked("horizontal-area","ready-1"),picked("disk-volume","ready-1")],chapterGuides,
  math3ApplicationCheckSelection.map(([slug,p,,variant])=>picked(slug,p,variant)),math3ApplicationCheckSelection.map(([slug,,r])=>picked(slug,r)),"m3-displacement-distance");

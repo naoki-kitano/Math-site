@@ -269,28 +269,31 @@ export const applicationOperations: OperationMap = {
     },
   },
   "m3-integral-applications-check": graph(
-    "帯の上下が入れ替わる点を見つける",
+    "上のグラフを追って高さを測る",
     [
-      m`$0\le x\le2$ で青緑の $y=x^2$ と灰色の $y=1$ の間を縦の帯で測ります。`,
-      m`$x=1$ を越えると上と下が入れ替わります。面積は $\int_0^1(1-x^2)\,dx+\int_1^2(x^2-1)\,dx$ です。`,
+      m`$x=-1$ から縦の線分を右に動かします。最初は放物線 $y=x^2$ が直線 $y=2x$ より上です。`,
+      m`$x=0$ で線分が消えます。ここまでは放物線から直線を引き、高さは $x^2-2x$ です。`,
+      m`$0<x<2$ では直線が上です。高さは $2x-x^2$ に替わり、$x=2$ でまた $0$ になります。`,
+      m`$x=2$ を過ぎると再び放物線が上です。上から下を引いた三つの面積を足します。`,
     ],
-    [-0.23, 2.35, -0.35, 4.75],
+    [-1.42, 3.42, -2.6, 9.65],
     (d, t) => {
-      const x = 2 * t,
-        parabola = (v: number) => v * v,
-        one = () => 1;
+      const x=t<=1 ? t-1 : t<=2 ? 2*(t-1) : t;
+      const parabola=(v:number)=>v*v, line=(v:number)=>2*v;
       return (
         <>
-          {d.area(one, parabola, 0, Math.min(1, x))}
-          {x > 1 && d.area(parabola, one, 1, x, gold)}
-          {d.curve(parabola, [0, 2.12])}
-          {d.line(0, 1, 2.2, 1, slate)}
-          {d.line(x, 1, x, x * x, gold)}
-          {d.dot(x, 1, slate)}
-          {d.dot(x, x * x)}
+          {d.area(parabola, line, -1, Math.min(x,0), gold)}
+          {x>0 && d.area(line, parabola, 0, Math.min(2,x), ink)}
+          {x>2 && d.area(parabola, line, 2, x, gold)}
+          {d.curve(parabola, [-1, 3], gold)}
+          {d.curve(line, [-1, 3], ink)}
+          <line x1={d.X(x)} y1={d.Y(line(x))} x2={d.X(x)} y2={d.Y(parabola(x))}
+            stroke="#142942" strokeWidth={3.4}/>
+          {d.dot(x,parabola(x), x===0||x===2 ? "#142942":gold)}
+          {x!==0&&x!==2&&d.dot(x,line(x),ink)}
         </>
       );
     },
-    { xs: [0, 1, 2], ys: [1, 4] },
+    { xs: [-1,0,2,3], ys: [4,6,9] },
   ),
 };

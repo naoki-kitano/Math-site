@@ -1616,3 +1616,33 @@ test("equal openings give the perpendicular bisector and a fold along OR exchang
   }
  }
 });
+
+test('a vertical interval sweeps the two circular boundaries, not a disk of radius R-r',async()=>{
+ const {washerFrame,radii}=await loadContent('../lib/washer');
+ for(const profile of ["level","diagonal"]){
+  for(let k=0;k<=100;k++){
+   const x=k/50,{outer,inner}=radii(profile,x);
+   close(inner,x*x);
+   close(outer,profile==="level"?4:2*x);
+   assert.ok(outer>=inner&&inner>=0);
+  }
+  const {outer,inner}=radii(profile,1);
+  let angle=0,view=0;
+  for(let j=0;j<=128;j++){
+   const f=washerFrame(profile,j/128);
+   assert.ok(f.turn>=angle&&f.view>=view);
+   angle=f.turn;view=f.view;
+   for(const [arc,radius] of [[f.outerArc,outer],[f.innerArc,inner]]){
+    closePoint(arc[0],[0,radius]);
+    for(const [k,[u,v]] of arc.entries()){
+     const a=angle*k/(arc.length-1);
+     close(u,radius*Math.sin(a)*Math.sin(view));
+     close(v,radius*Math.cos(a));
+     if(j===128)close(Math.hypot(u,v),radius);
+    }
+   }
+  }
+  close(angle,2*Math.PI);close(view,Math.PI/2);
+  close(outer**2-inner**2,profile==="level"?15:3);
+ }
+});
