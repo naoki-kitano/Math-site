@@ -1,10 +1,23 @@
 import katex from "katex";
 
-export function Formula({ tex, display = false }: { tex: string; display?: boolean }) {
+// A TeX group keeps short factors like (n-1) intact without preventing a
+// break at the next operator. Only apply it in prose. data-tex stays verbatim.
+function inProse(tex: string) {
+  if (!tex.includes("(") || /\\(?:text|verb|begin)/.test(tex)) return tex;
+  return tex.replace(/\(([^()]+)\)/g, (factor, inside: string) => {
+    // Estimate only short names and operands: e.g. a_n, x^2, \vec a, \frac12.
+    // Leave nested and longer expressions free to use KaTeX's own breaks.
+    const symbols = inside.replace(/\\(?:d?frac|sqrt|vec|overrightarrow)(?![A-Za-z])/g, "")
+      .replace(/\{([a-zA-Z0-9]{1,2})\}/g, "$1").replace(/[ _^]/g, "");
+    return /^[a-zA-Z0-9]{1,2}[+-][a-zA-Z0-9]{1,2}$/.test(symbols) ? "({"+inside+"})" : factor;
+  });
+}
+
+export function Formula({ tex, display = false, prose = false }: { tex: string; display?: boolean; prose?: boolean }) {
   const signTable=tex.includes("\\begin{array}")&&tex.includes("f'(x)");
   let html: string | undefined;
   try {
-    html = katex.renderToString(tex, { displayMode: display, throwOnError: true, strict: "error", trust: false, output: "htmlAndMathml" });
+    html = katex.renderToString(prose ? inProse(tex) : tex, { displayMode: display, throwOnError: true, strict: "error", trust: false, output: "htmlAndMathml" });
   } catch { /* Keep an explicit, accessible fallback for invalid content. */ }
   return html === undefined
     ? <span role="alert" className="math-error">数式を表示できませんでした。再読み込みしてください。</span>
@@ -13,20 +26,31 @@ export function Formula({ tex, display = false }: { tex: string; display?: boole
 
 export function MathText({ text }: { text: string }) {
   const parts = text.split(/(\$[^$]+\$)/g);
-  // KaTeX may start or end with an atomic box. Keep adjacent punctuation
-  // with the formula, even when a parenthesis or quote also contains prose.
-  const opening = (i: number) => parts[i]?.match(/[（「]$/)?.[0] ?? "";
-  const closing = (i: number) => parts[i]?.match(/^(?:[）」][。、]?|[。、])/)?.[0] ?? "";
+  // Keep punctuation with its formula. Treat short names like x 軸 and
+  // 第 n 項 as units too, including any punctuation outside the name.
+  const term = (i: number) => /第 ?$/.test(parts[i-1]) &&
+    /^\$(?:\d{1,3}|[nNkKij](?:[+-]\d)?)\$$/.test(parts[i]) && /^ ?項/.test(parts[i+1]);
+  const opening = (i: number) => parts[i]?.match(term(i+1) ? /[（「]?第 ?$/ : /[（「]$/)?.[0] ?? "";
+  const closing = (i: number) => {
+    const text = parts[i] ?? "";
+    const word = term(i-1) ? text.match(/^ ?項/)
+      : /^\$[A-Za-z]\$$/.test(parts[i-1]) && text.match(/^ ?(?:軸|座標)/);
+    const end = word ? word[0] : "";
+    const after = text.slice(end.length).match(/^(?:[）」][。、]?|[。、])/)?.[0] ?? "";
+    return end + after;
+  };
   return <>{parts.map((part, i) => {
     if (i % 2 === 1) {
       const tex = part.slice(1, -1);
       const before = opening(i-1), after = closing(i+1);
       const count = before.length + after.length;
-      if (!count) return <Formula key={i} tex={tex} />;
+      if (!count) return <Formula key={i} tex={tex} prose />;
       const extra = count === 3 ? " three-marks" : count === 2 ? " two-marks" : "";
-      return <span className={"formula-phrase"+extra} key={i}>{before}<Formula tex={tex}/>{after}</span>;
+      return <span className={"formula-phrase"+extra} key={i}>{before}<Formula tex={tex} prose/>{after}</span>;
     }
-    const body = part.slice(i > 0 ? closing(i).length : 0, i+1 < parts.length && opening(i) ? -1 : undefined);
+    const prefix = i > 0 ? closing(i) : "";
+    const suffix = i+1 < parts.length ? opening(i) : "";
+    const body = part.slice(prefix.length, part.length - suffix.length);
     const gap = i+1 < parts.length && part.endsWith("。");
     return <span key={i}>{gap ? body + " " : body}</span>;
   })}</>;

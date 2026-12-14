@@ -491,3 +491,30 @@ test('one region gives the statement, boundary, side, moving test and endpoint d
  assert.equal(angles.size,4);
  assert.equal(tips.size,3);
 });
+test('short factors, term numbers and axes stay together in prose, with operators available for long expressions',async()=>{
+ const {MathText,Formula}=await loadDisplay('MathText');
+ const render=text=>renderToStaticMarkup(React.createElement(MathText,{text}));
+ const source='a_n=n^2-(n-1)^2=2n-1';
+ const html=render('$'+source+'$。');
+ assert.ok(html.includes('data-tex="'+source+'"'));
+ const chunks=html.split('<span class="base">').slice(1).map(t=>t.split('</span></span></span>。')[0].replace(/<[^>]*>|\u200b/g,''));
+ assert.ok(chunks.length>2);
+ assert.ok(chunks.some(c=>c.includes('(n−1)2=')),chunks.join('|'));
+ for(const name of ['(a_n-1)','(x+\\frac12)','(e^x+2)','(\\sqrt{x}+3)','(\\vec b-\\vec a)']){
+  const grouped=render('$'+name+'$');
+  assert.equal(grouped.split('<span class="base">').length-1,1,name);
+  assert.ok(grouped.includes('data-tex="'+name+'"'));
+ }
+ assert.match(render('（第 $n$ 項）。'),/class="formula-phrase[^"]*">（第 <span class="formula".* 項）。<\/span>/);
+ assert.match(render('$x$ 軸を'),/class="formula-phrase[^"]*"><span class="formula".* 軸<\/span><span>を/);
+ for(const source of ['（第 $n$ 項）と第 $n+1$ 項','第$2$項が$x$座標です。','「$x$ 軸、$y$ 軸」。','第 $n$ 項から第 $2^n$ 項まで','）で囲む「']){
+  let html=render(source);
+  for(const [math,tex] of source.matchAll(/\$([^$]+)\$/g)){
+   html=html.replace(renderToStaticMarkup(React.createElement(Formula,{tex})),()=>math);
+  }
+  assert.equal(html.replace(/<[^>]*>/g,''),source);
+ }
+ const {stepHeading}=await import(contentModule(new URL('../app/lib/step-heading.ts',import.meta.url)));
+ for(const heading of ['計算して確かめる','確かめる','結論を確かめる','使う考えを選ぶ','式と条件を確かめる'])assert.equal(stepHeading(heading),'');
+ for(const heading of ['分母の符号を確かめる','初項を確かめる','代入を確かめる'])assert.equal(stepHeading(heading),heading);
+});

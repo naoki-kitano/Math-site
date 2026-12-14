@@ -22,8 +22,10 @@ function collect(value,source){
   if(value&&typeof value==="object"){
     for(const v of Object.values(value))collect(v,source);
   }else if(typeof value==="string"&&value.includes("$")){
-    for(const [phrase] of value.matchAll(/[（「]?\$[^$\n]+\$(?:[）」][。、]?|[。、])?/g)){
-      if(phrase.startsWith("$")&&phrase.endsWith("$"))continue;
+    // Include names as read, and short factors even without punctuation.
+    // Test common binomials in sums that may exceed the line width.
+    for(const [phrase] of value.matchAll(/[（「]?(?:第 ?\$(?:\d{1,3}|[nNkKij](?:[+-]\d)?)\$ ?項|\$[a-zA-Z]\$ ?(?:軸|座標)|\$[^$\n]+\$)(?:[）」][。、]?|[。、])?/g)){
+      if(phrase.startsWith("$")&&phrase.endsWith("$")&&!/\([^()]*[+-][^()]*\)/.test(phrase))continue;
       if(!phrases.has(phrase))phrases.set(phrase,source);
     }
   }
@@ -40,7 +42,7 @@ const {devices,...playwright}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??i
 const browser=await playwright[engine].launch(env.MATHCANVAS_BROWSER?{executablePath:env.MATHCANVAS_BROWSER}:{});
 const output=env.MATHCANVAS_AUDIT_OUTPUT??"outputs/inline-math";
 const url=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000")+"/learn/binomial-meaning"+(env.MATHCANVAS_STATIC?".html":"")+"#basics";
-const issues=[],stats=widths.map(width=>({width,checked:0,wrapped:0}));
+const issues=[],stats=widths.map(width=>({width,checked:0,wrapped:0,breakable:0}));
 try{
   const page=await browser.newPage({...devices["iPhone 13"],viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:"reduce"});
   await page.goto(url);
@@ -69,12 +71,22 @@ try{
       const rows=Array.from(card.children);
       return widths.map(width=>{
         for(const p of rows)p.style.width=width+"px";
-        let wrapped=0;
+        let wrapped=0,breakable=0;
         const failures=[];
         for(const [index,p] of rows.entries()){
-          const group=p.querySelector(".formula-phrase");
-          const boxes=[...p.querySelectorAll(".formula-phrase .katex > .katex-html > .base")]
-            .map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);
+          const group=p.querySelector(".formula-phrase")??p.querySelector(".formula");
+          const pieces=[...p.querySelectorAll(".formula .katex > .katex-html > .base")];
+          const boxes=pieces.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);
+          const fragments=pieces.map(e=>e.textContent.replace(/[\s\u200b]/g,""));
+          // An available break is distinct from a line actually ending inside
+          // a short factor. Check the neighboring operator boxes as painted.
+          for(let j=1;j<fragments.length;j++){
+            if(!/\([a-zA-Z0-9]{1,2}[+−]$/.test(fragments[j-1])||!/^[a-zA-Z0-9]{1,2}\)/.test(fragments[j]))continue;
+            breakable++;
+            const before=pieces[j-1].getBoundingClientRect(),after=pieces[j].getBoundingClientRect();
+            if(before.right>after.left+1&&after.bottom>before.bottom+2)
+              failures.push({index,reason:"split factor",fragments});
+          }
           if(!group||!boxes.length){failures.push({index,reason:"missing"});continue;}
           const first=boxes[0],last=boxes.at(-1);
           const open=group.firstChild.nodeType===Node.TEXT_NODE?group.firstChild:null;
@@ -92,12 +104,13 @@ try{
             failures.push({index,gap,over,misplacedOpen});
           }
         }
-        return {wrapped,failures};
+        return {wrapped,breakable,failures};
       });
     },{html,widths,phrases:batch.map(b=>b.phrase)});
-    for(const [j,{wrapped,failures}] of report.entries()){
+    for(const [j,{wrapped,breakable,failures}] of report.entries()){
       stats[j].checked+=batch.length;
       stats[j].wrapped+=wrapped;
+      stats[j].breakable+=breakable;
       for(const {index,...detail} of failures)issues.push({...batch[index],width:widths[j],...detail});
     }
   }
