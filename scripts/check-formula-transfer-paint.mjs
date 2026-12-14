@@ -30,8 +30,7 @@ async function inspect(scene,colors,fraction,integralReference) {
   // moving glyphs should mask the part of the line passing underneath.
   const stationary=fraction<1?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}'}):null;
   const noArrows=fraction===.5?await scene.screenshot({scale:'css',style:'.transfer-arrows{visibility:hidden!important}'}):null;
-  const checkLimits=integralReference&&fraction===1;
-  const bareResult=(checkLimits||isolate&&!await scene.locator('.transfer-template').count())?await scene.screenshot({scale:'css',style:'.formula-flight,.transfer-arrows{visibility:hidden!important}'}):null;
+  const bareResult=await scene.screenshot({scale:'css',style:'.formula-flight,.transfer-arrows{visibility:hidden!important}'});
   const result=await scene.evaluate(async(root,{colors,png,background,noArrows,onlyText,fraction,integralReference,isolate})=>{
     const canvas=document.createElement('canvas');
     async function decode(base64){
@@ -89,6 +88,20 @@ async function inspect(scene,colors,fraction,integralReference) {
       }
       return false;
     }
+    // Inspect stationary ink too. An opaque moving digit may otherwise
+    // cover a stroke of the fraction bar or a raised power on the way in.
+    if(textPixels){
+      const b=root.querySelector(".transfer-target").getBoundingClientRect();
+      let overwritten=0;
+      for(let y=Math.max(0,Math.floor(b.top-origin.top));y<Math.min(canvas.height,Math.ceil(b.bottom-origin.top));y++){
+        for(let x=0;x<canvas.width;x++){
+          const offset=(y*canvas.width+x)*4;
+          if(Math.min(textPixels[offset],textPixels[offset+1],textPixels[offset+2])<180&&
+             [0,1,2].some(i=>Math.abs(textPixels[offset+i]-pixels[offset+i])>28))overwritten++;
+        }
+      }
+      if(overwritten)errors.push("receiving expression obscured ("+overwritten+" px)");
+    }
     const source=root.querySelector('.transfer-source'),target=root.querySelector('.transfer-result');
     if(integralReference&&fraction===1){
       const reference=target.cloneNode(true);
@@ -123,17 +136,31 @@ async function inspect(scene,colors,fraction,integralReference) {
       const s=colored(source,css),t=colored(target,css),flight=flights[i],arrow=arrows[i];
       if(!s||!t){errors.push(color+' missing colored source/destination');continue;}
       const close=(a,b)=>Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)<2.5;
+      const transform=arrow.getScreenCTM();
       if(!hasInk(s,rgb))errors.push(color+' missing painted source');
       if(fraction<1){
         const ink=colored(flight,css);
         if(!ink){errors.push(color+' missing matching color on moving symbol');continue;}
         flightBoxes.push(ink);
+        // Follow the displayed curve even when its receiving slot is a
+        // longer expression before substitution. Correct endpoints alone
+        // would allow a denominator to fly through the numerator.
+        if(arrow.getAttribute("d").includes("C")&&fraction===.5){
+          const center={x:(ink.left+ink.right)/2,y:(ink.top+ink.bottom)/2};
+          const length=arrow.getTotalLength();
+          let distance=Infinity;
+          for(let j=0;j<=120;j++){
+            const p=arrow.getPointAtLength(length*j/120).matrixTransform(transform);
+            distance=Math.min(distance,Math.hypot(p.x-center.x,p.y-center.y));
+          }
+          if(distance>2.5)errors.push(color+" moving label "+distance.toFixed(1)+" px from its curve");
+        }
         if(!hasInk(ink,rgb))errors.push(color+' missing paint at moving glyph');
         if(isolate&&stationary&&!close(ink,s)&&!close(ink,t)&&!hasInk(ink,rgb,60,true))errors.push(color+' missing moving ink against stationary comparison');
         if(fraction>.98&&!hasInk(t,rgb))errors.push(color+' moving term not painted in receiving slot');
         const destination=[...target.querySelectorAll('.katex-html [style]')].find(node=>node.style.color===css);
         if(destination.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' duplicate destination during transfer');
-        if(textPixels&&hasInk(t,rgb,10,false,textPixels))errors.push(color+' extra painted copy at the destination');
+        if(textPixels&&(!template||!showingTemplate)&&hasInk(t,rgb,10,false,textPixels))errors.push(color+' extra painted copy at the destination');
         if(template&&fraction>.75&&template.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' placeholder still visible on arrival');
         if(template&&fraction>.75&&!target.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))errors.push(color+' surrounding equation disappeared on arrival');
         const animation=flight.getAnimations()[0];const duration=Number(animation.effect.getTiming().duration);
@@ -141,7 +168,6 @@ async function inspect(scene,colors,fraction,integralReference) {
         const from=centerAt(0),to=centerAt(.9999);animation.currentTime=duration*fraction;
         if(!close(from,s)||!close(to,t))errors.push(color+' displaced flight endpoint');
       }else if(!hasInk(t,rgb))errors.push(color+' missing painted destination');
-      const transform=arrow.getScreenCTM();
       const edgeDistance=(point,box)=>Math.hypot(Math.max(box.left-point.x,0,point.x-box.right),Math.max(box.top-point.y,0,point.y-box.bottom));
       const displayedTerm=(showingTemplate&&colored(template,css))||t;
       if(showingTemplate&&!hasInk(displayedTerm,rgb))errors.push(color+' unpainted placeholder');
@@ -223,7 +249,9 @@ try{
         });
         assert.ok(continued.remeasured&&Math.abs(continued.time-330)<2,'remeasuring the lower limit must preserve the moving term and its progress '+JSON.stringify(continued));
       }
+      const curved=await scene.locator('.transfer-final-arrows path[d*="C"]').count()>0;
       const frames=colors.length>1&&await scene.locator('.transfer-template').count()?[.24,.5,.999,1]:colors.length>1?[.5,.999,1]:[.26,.5,.999,1];
+      if(curved)frames.splice(frames.indexOf(.5)+1,0,.55,.71,.8,.9);
       for(const t of frames){
         if(t===1)await scene.evaluate(async root=>{
           root.getAnimations({subtree:true}).forEach(animation=>animation.finish());

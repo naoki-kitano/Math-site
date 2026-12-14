@@ -106,7 +106,8 @@
 /* The connector stays visible on each side of the moving digits, bar or exponent. */
 .formula-flight .katex-html>.base{position:relative;isolation:isolate}
 .formula-flight .katex-html>.base::before{content:"";position:absolute;inset:-2px;z-index:-1;background:#fff}
-.formula-transfer .transfer-source,.with-lower-source .transfer-source>.formula,.with-lower-source .transfer-source-below{z-index:1}
+/* Keep a receiving fraction bar or exponent above the backing of the travelling copy. */
+.formula-transfer .transfer-target,.formula-transfer .transfer-source,.with-lower-source .transfer-source>.formula,.with-lower-source .transfer-source-below{z-index:1}
 .formula-transfer .transfer-source .katex-html>.base{background:#fff}
 .formula-transfer{max-width:600px;margin:0 auto;font-size:1.3rem}.transfer-source,.transfer-target{display:flex;justify-content:center}.formula-transfer .formula.display{width:max-content}@media(max-width:600px){.formula-transfer{font-size:1.05rem}}
 

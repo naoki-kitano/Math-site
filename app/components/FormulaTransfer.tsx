@@ -36,7 +36,7 @@ function arrowPath(source:Box,target:Box,origin:Box,part:Part,fromBelow?:boolean
   const by=(part.targetEdge?(target.top+target.bottom)/2:target.top-10)-origin.top;
   if(!part.sourceEdge&&!part.targetEdge)return `M${ax} ${ay} L${bx} ${by}`;
   const cx=part.sourceEdge?ax+(part.sourceEdge==="left"?-28:28):ax;
-  const dx=part.targetEdge?bx+(part.targetEdge==="left"?-28:28):bx;
+  const dx=part.targetEdge?bx+(part.targetEdge==="left"?-64:64):bx;
   return `M${ax} ${ay} C${cx} ${part.sourceEdge?ay:(ay+by)/2},${dx} ${part.targetEdge?by:(ay+by)/2},${bx} ${by}`;
 }
 
@@ -47,6 +47,33 @@ function align(copy:Box,origin:Box,slot:Box) {
   const x=slot.left-origin.left-(copy.left-origin.left)*scaleX;
   const y=slot.top-origin.top-(copy.top-origin.top)*scaleY;
   return `translate(${x}px,${y}px) scale(${scaleX},${scaleY})`;
+}
+
+// Include the clear space at the two arrow tips in the flight. A straight
+// interpolation to a denominator would carry the number over the numerator.
+function curvePoint(path:string,origin:Box,start:Box,end:Box){
+  const center=(r:Box)=>`${(r.left+r.right)/2-origin.left} ${(r.top+r.bottom)/2-origin.top}`;
+  const route=document.createElementNS("http://www.w3.org/2000/svg","path");
+  route.setAttribute("d",`M${center(start)} L${path.slice(1)} L${center(end)}`);
+  const length=route.getTotalLength();
+  return (t:number)=>route.getPointAtLength(t*length);
+}
+
+type Curve={path:string;templatePath:string;origin:Box;start:Box;end:Box;before:Box|null;home:Box;ink:Box};
+function curveFrames(curve:Curve,delay:number,travel:number,fadeStart:number,fadeEnd:number){
+  const {path,templatePath,origin,start,end,before,home,ink}=curve;
+  const final=curvePoint(path,origin,start,end);
+  const initial=before?curvePoint(templatePath,origin,start,before):final;
+  return Array.from({length:24},(_,index)=>{
+    const t=(index+1)/25,offset=delay+t*travel;
+    const a=initial(t),b=final(t);
+    const blend=Math.min(1,Math.max(0,(offset-fadeStart)/(fadeEnd-fadeStart)));
+    const x=origin.left+a.x+(b.x-a.x)*blend,y=origin.top+a.y+(b.y-a.y)*blend;
+    const w=((start.right-start.left)*(1-t)+(end.right-end.left)*t)/2;
+    const h=((start.bottom-start.top)*(1-t)+(end.bottom-end.top)*t)/2;
+    const transform=align(ink,home,{left:x-w,top:y-h,right:x+w,bottom:y+h});
+    return {offset,transform,opacity:Math.min(1,Math.max(0,(t-.08)/.08))};
+  });
 }
 
 export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;reduce:boolean}){
@@ -98,17 +125,20 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
       clear();
       const animate=!played.current&&!reduce&&!preference.matches;
       const arrows:Layout["arrows"]=[];
-      const flights:{copy:HTMLElement;from:string;to:string;sx:number;tx:number}[]=[];
+      const flights:{copy:HTMLElement;from:string;to:string;sx:number;tx:number;curve:Curve|null}[]=[];
       for(const {part,i,copy,dst,start,end,before,fromBelow} of slots){
         const path=arrowPath(start,end,origin,part,fromBelow);
-        arrows.push({path,templatePath:before?arrowPath(start,before,origin,part,fromBelow):path,part:i});
+        const templatePath=before?arrowPath(start,before,origin,part,fromBelow):path;
+        arrows.push({path,templatePath,part:i});
         if(!animate)continue;
         const terms=coloredTerms(copy,part.color);
         if(!terms.length)continue;
         const home=copy.getBoundingClientRect(),ink=bounds(terms);
         if(ink.bottom<=ink.top||ink.right<=ink.left)continue;
         for(const node of dst){node.style.visibility="hidden";hidden.add(node);}
-        flights.push({copy,from:align(ink,home,start),to:align(ink,home,end),sx:start.left+start.right,tx:end.left+end.right});
+        const curve=part.sourceEdge||part.targetEdge||fromBelow!==undefined
+          ?{path,templatePath,origin,start,end,before,home,ink}:null;
+        flights.push({copy,curve,from:align(ink,home,start),to:align(ink,home,end),sx:start.left+start.right,tx:end.left+end.right});
       }
       setLayout({width,height,arrows});
       if(!flights.length){
@@ -119,23 +149,26 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
       setSettled(false);
       // When two terms exchange places, let them cross the center at different times.
       const crossing=flights.some((a,i)=>flights.slice(i+1).some(b=>(a.sx-b.sx)*(a.tx-b.tx)<0));
+      const fadeStart=crossing ? .34 : .55,fadeEnd=crossing ? .48 : .7;
       for(const [i,flight] of flights.entries()){
         const delay=crossing ? .4*i/(flights.length-1) : 0;
         const arrival=crossing?delay+.6:1;
         // Let the copy separate from its source before it becomes opaque.
         // Keep transform interpolation independent of the two opacity stops.
         const travel=arrival-delay;
-        animations.push(flight.copy.animate([
-          {transform:flight.from,opacity:0,offset:0},
-          {transform:flight.from,opacity:0,offset:delay,easing:"cubic-bezier(.3,.36,.64,.8)"},
+        const middle=flight.curve?curveFrames(flight.curve,delay,travel,fadeStart,fadeEnd):[
           {opacity:0,offset:delay+.08*travel},
           {opacity:1,offset:delay+.16*travel},
+        ];
+        animations.push(flight.copy.animate([
+          {transform:flight.from,opacity:0,offset:0},
+          {transform:flight.from,opacity:0,offset:delay,easing:flight.curve?"linear":"cubic-bezier(.3,.36,.64,.8)"},
+          ...middle,
           {transform:flight.to,opacity:1,offset:arrival},
           {transform:flight.to,opacity:1,offset:1},
         ],{duration:900}));
       }
       if(template&&templateArrows){
-        const fadeStart=crossing ? .34 : .55,fadeEnd=crossing ? .48 : .7;
         // Keep the surrounding equation visible; only the receiving terms are empty.
         for(const [node,from,to] of [[template,1,0],[target,0,1],[templateArrows,1,0],[finalArrows,0,1]] as const){
           animations.push(node.animate([
