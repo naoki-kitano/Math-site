@@ -12,8 +12,9 @@ export function expectedIntroduction(lesson,basicsEntry){
   const visual=formulaCorrespondence[slug];
   if(visual)return {
     mode:'formula',
-    steps:visual.steps.map(({text,question,formulas,diagram,motion})=>({
-      text,context:visual.check||'',...(question?{question}:{}),
+    steps:visual.steps.map(({text,question,formulas,diagram,motion,condition})=>({
+      // A step may have a narrower condition than the whole lesson.
+      text,context:condition??visual.check??'',...(question?{question}:{}),
       // A transfer shows its two sides in place of the plain formula list.
       formulas:motion?[motion.source,motion.sourceBelow,motion.target].filter(Boolean):formulas,
       ...(diagram?{diagram:diagram.kind}:{}),

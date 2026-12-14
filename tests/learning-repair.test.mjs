@@ -224,7 +224,17 @@ test('counterexamples and boundary conditions in the corrected math I and II pro
  const crossings=bySlug.get('derivative-applications').supplements.find(h=>h.id==='crossings');
  assert.match(crossings.text,/x\^3-27x\+54/);
  assert.match(crossings.text,/-6,3/);
- assert.match(crossings.tex,/\(x-3\)\^2\(x\+6\)/);
+ // Factoring is an identity. The equation must be visible before counting roots.
+ assert.match(crossings.text,/\$f\(x\)=0\$[^。]*解/);
+ assert.match(crossings.tex,/^f\(x\)=0\\iff\s*\(x-3\)\^2\(x\+6\)=0$/);
+ const chapter=bySlug.get('chapter-six-check').supplements;
+ for(const id of ['equations-and-inequalities','recall-equation-root-count']){
+  const note=chapter.find(h=>h.id===id);
+  assert.match(note.text,/\$f\(x\)=0\$.*\$y=f\(x\)\$.*共有点/,id);
+ }
+ const shared=bySlug.get('circle-common-chord').supplements.find(h=>h.id==='check-shared');
+ assert.match(shared.text,/左辺が等しい.*一方.*両方/);
+ assert.match(shared.text,/代入.*異なる実数解/);
  for(const x of [-6,3])assert.equal(x**3-27*x+54,0);
  assert.equal(3*3**2-27,0);
  assert.match(crossings.check,/\(x\+4\)\^2\(x-5\)/);
@@ -598,6 +608,12 @@ test('the active explanation has its own preconditions, separate from folded not
  const trig=intro('m3-trigonometric-limits');
  assert.equal(trig.mode,'formula');
  assert.ok(trig.steps[1].formulas.some(tex=>tex.includes('0<u<\\dfrac\\pi2')));
+ const trials=intro('ma-repeated-trials').steps;
+ assert.ok(trials.slice(0,-1).every(s=>!s.context));
+ assert.match(trials.at(-1).context,/0<p<1.*正の整数.*k.*整数/);
+ assert.match(intro('m3-parametric-derivative').steps[0].context,/注目点.*連続/);
+ assert.match(intro('line-equations').steps[0].context,/横の変化.*傾き/);
+ assert.ok(intro('local-extrema').steps.slice(0,2).every(s=>s.context.includes("f'(x)")));
  const inverse=intro('m3-inverse-derivative');
  assert.ok(inverse.steps.every(s=>s.context.includes("f'(a)\\ne0")));
  const ftc=intro('m3-integral-function');
