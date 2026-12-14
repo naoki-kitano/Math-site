@@ -36,14 +36,16 @@ function groupOutcomes(text: string) {
 export function MathText({ text }: { text: string }) {
   const parts = text.split(/(\$[^$]+\$)/g);
   // Keep punctuation with its formula. Treat short names like x 軸 and
-  // 第 n 項 as units too, including any punctuation outside the name.
+  // 第 n 項 and short counts like 100 個 as units, including punctuation.
   const term = (i: number) => /第 ?$/.test(parts[i-1]) &&
     /^\$(?:\d{1,3}|[nNkKij](?:[+-]\d)?)\$$/.test(parts[i]) && /^ ?項/.test(parts[i+1]);
   const opening = (i: number) => parts[i]?.match(term(i+1) ? /[（「]?第 ?$/ : /[（「]$/)?.[0] ?? "";
   const closing = (i: number) => {
     const text = parts[i] ?? "";
     const word = term(i-1) ? text.match(/^ ?項/)
-      : /^\$[A-Za-z]\$$/.test(parts[i-1]) && text.match(/^ ?(?:軸|座標)/);
+      : /^\$[A-Za-z]\$$/.test(parts[i-1]) ? text.match(/^ ?(?:軸|座標)/)
+      : /^\$\d{1,4}(?:\.\d{1,3})?\$$/.test(parts[i-1]) &&
+        text.match(/^ ?(?:通り|種類|[個人回円枚冊倍台件本点組日年秒])目?(?=$|[ぁ-ゖ。、？」）・\s])/);
     const end = word ? word[0] : "";
     const after = text.slice(end.length).match(/^(?:[）」][。、]?|[。、])/)?.[0] ?? "";
     return end + after;

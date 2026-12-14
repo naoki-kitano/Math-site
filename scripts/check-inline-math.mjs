@@ -24,7 +24,7 @@ function collect(value,source){
   }else if(typeof value==="string"&&value.includes("$")){
     // Include names as read, and short factors even without punctuation.
     // Test common binomials in sums that may exceed the line width.
-    for(const [phrase] of value.matchAll(/[（「]?(?:第 ?\$(?:\d{1,3}|[nNkKij](?:[+-]\d)?)\$ ?項|\$[a-zA-Z]\$ ?(?:軸|座標)|\$[^$\n]+\$)(?:[）」][。、]?|[。、])?/g)){
+    for(const [phrase] of value.matchAll(/[（「]?(?:第 ?\$(?:\d{1,3}|[nNkKij](?:[+-]\d)?)\$ ?項|\$[a-zA-Z]\$ ?(?:軸|座標)|\$\d{1,4}(?:\.\d{1,3})?\$ ?(?:通り|種類|[個人回円枚冊倍台件本点組日年秒])目?(?=$|[ぁ-ゖ。、？」）・\s])|\$[^$\n]+\$)(?:[）」][。、]?|[。、])?/g)){
       if(phrase.startsWith("$")&&phrase.endsWith("$")&&!/\([^()]*[+-][^()]*\)/.test(phrase))continue;
       if(!phrases.has(phrase))phrases.set(phrase,source);
     }

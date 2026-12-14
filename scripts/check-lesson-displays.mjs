@@ -146,7 +146,7 @@ function inspectDisplay({ kind, diagram }) {
     // KaTeX can split even a short a+b at the right edge of a line.
     // Keep it intact if it would fit on a fresh line. A genuinely long
     // expression may still wrap at legitimate operator boundaries.
-    const inline=el.closest(':is(p,h2,h3,h4,li,td,th,.option) > .formula:not(.display)');
+    const inline=el.closest(':is(p,h2,h3,h4,li,td,th,.option,.option > span) > .formula:not(.display)');
     if(inline&&candidates.length>1&&inline.getClientRects().length>1){
       const pieces=candidates.map(c=>c.getBoundingClientRect());
       const span=pieces.reduce((sum,r)=>sum+r.width,0);

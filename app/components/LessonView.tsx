@@ -163,7 +163,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     setRejoined(continuation);
     go(continuation.task,true);
   }:undefined;
-  return <LessonQueue value={queue}><main id="main"><section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1>{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
+  return <LessonQueue value={queue}><main id="main" data-preparing={task==="warmup"||task==="prepare"||undefined}><section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1>{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
   <div className="wrap focused-layout"><div className="lesson-body">
     {index>=0&&<LearningProgress percent={progress} label="この教材の進み具合" description={tasks[index].label}/>}
     {originHref&&task!=="return"&&task!=="target"&&<div className="actions"><Link className="button secondary" href={originHref}>元の問題に戻る</Link></div>}

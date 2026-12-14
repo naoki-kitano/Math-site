@@ -27,6 +27,12 @@ test('inline math gets a breakable space after a Japanese sentence ending',async
   assert.equal(withStop.split(mark).length,2);
   assert.ok(withStop.includes(mark+'</span><span>次の式</span>'));
  }
+ for(const unit of [' 個','人',' 通り',' 種類','回目',' 件']){
+  const line=render('$100$'+unit+'の');
+  assert.ok(line.includes('class="formula-phrase'));
+  assert.ok(line.endsWith(unit+'</span><span>の</span>'),unit);
+ }
+ assert.ok(!render('$5$ 個人の記録').includes('formula-phrase'));
  assert.ok(!render('$x$ から').includes('formula-phrase'));
  const grouped=render('傾き（$x\\ne0$）。$y$');
  assert.match(grouped,/傾き<\/span><span class="formula-phrase three-marks">（<span class="formula"/);

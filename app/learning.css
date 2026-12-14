@@ -210,7 +210,7 @@
 
 /* Keep a short inline expression together, even at a line boundary.
    A longer expression can still wrap at KaTeX's mathematical break points. */
-:where(.task-pane,.question) :where(p,h2,h3,h4,li,td,th,.option) > .formula:not(.display) {
+:where(.task-pane,.question) :where(p,h2,h3,h4,li,td,th,.option,.option > span) > .formula:not(.display) {
   display: inline-block;
   max-width: 100%;
   white-space: normal;

@@ -49,6 +49,23 @@ async function walk({checks,warmup}) {
   };
   const result = [];
   await settle();
+  health();
+  // Check the fresh view before anything in the page has been clicked.
+  // A later click can scroll a hidden choice back into view.
+  const current = active();
+  const firstCard = current.querySelector(':scope > .panel, :scope > .question');
+  if (!visible(firstCard)||!visible(next())) throw Error('Missing opening question or action');
+  const opening = {
+    top: Math.round(current.querySelector('h2').getBoundingClientRect().top),
+    edge: edge(firstCard),
+    scroll: Math.round(scrollY),
+    choices: firstCard.querySelectorAll('.option').length
+  };
+  if (innerWidth>=320 && innerWidth<760 && innerHeight>=568 && innerHeight<=740) {
+    const bar=document.querySelector('.topbar').getBoundingClientRect();
+    if (opening.edge>2 || opening.top<bar.bottom-2 || opening.scroll>2)
+      throw Error('Opening question does not fit: '+JSON.stringify(opening));
+  }
   for (const check of checks) {
     for (const branch of ['skip','wrong']) {
       const el = active().querySelector('[data-check-id]');
@@ -131,7 +148,7 @@ async function walk({checks,warmup}) {
     result.push(row);
   }
   if (!['basics','example-0'].includes(active().dataset.taskPane)) throw Error('Missing introduction');
-  return result;
+  return {rows:result,opening};
 }
 try {
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,locale:'ja-JP',
@@ -157,9 +174,9 @@ try {
         const e=document.querySelector('.task-pane:not([hidden]) :is(.review-check,.question)');
         return e && Object.keys(e).some(k=>k.startsWith('__reactProps$'));
       });
-      const rows=await page.evaluate(walk, task);
+      const {rows,opening}=await page.evaluate(walk, task);
       assert.equal(rows.length,task.checks.length*2+task.warmup.length);
-      records.push({slug,rows});
+      records.push({slug,opening,rows});
       for(const row of rows)if(row.edge>2 || row.checkEdge>2 || row.answerEdge>2)errors.push({slug,...row});
     }catch(error){
       await page.screenshot({path:out+'/'+slug+'.png'}).catch(()=>{});
