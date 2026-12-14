@@ -12,9 +12,8 @@ import {useStepAlignment} from "../lib/use-step-alignment";
 import {returnToQuestion,reviewLesson} from "../lib/return-to-question";
 import {sitePath} from "../lib/site-path";
 import {DiagnosticSequence} from "./ReviewGuide";
-import {answerGraph} from "./ExerciseAnswerDiagram";
 import {repairPages} from "../lib/repair-reading";
-import {RepairPassage,MoreExamples} from "./RepairPassage";
+import {RepairPassage,MoreExamples,repairDiagram} from "./RepairPassage";
 import {Practice} from "./Practice";
 import Link from "./SiteLink";
 
@@ -32,7 +31,7 @@ function Target({check,trail,guide,origin,attribution}:TargetProps){
   const panel=useRef<HTMLElement>(null);
   const pending=[guide,origin,knownExercise(attribution??null,questionBank)];
   const {repair,practice,answerQuestion}=repairForCheck(check,pending);
-  const diagram=answerQuestion?answerGraph(answerQuestion):null;
+  const diagram=repairDiagram(repair,answerQuestion);
   const pages=repairPages(repair,!!diagram);
   const last=pages.length-1,page=pages[position];
   const prior=trail.at(-2);

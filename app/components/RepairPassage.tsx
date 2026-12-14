@@ -4,6 +4,7 @@ import {exerciseById,type Exercise} from "../content/lessons";
 import {useStepAlignment} from "../lib/use-step-alignment";
 import {answerGraph,QuestionDiagram} from "./ExerciseAnswerDiagram";
 import {DiagramLayoutContext} from "./DiagramLayout";
+import Math1DataPlot from "./Math1DataPlot";
 import Math1LogicAnswerDiagram from "./Math1LogicAnswerDiagram";
 import {repairPages,type Repair,type RepairPage} from "../lib/repair-reading";
 import {Formula,MathText} from "./MathText";
@@ -41,11 +42,16 @@ export function MoreExamples({repair}:{repair:Pick<Repair,"additionalExamples">}
  </details>;
 }
 
+export function repairDiagram(repair:Repair,q?:Exercise){
+  if(repair.answerPlot)return <Math1DataPlot figure={repair.answerPlot}/>;
+  return q?answerGraph(q):null;
+}
+
 export function GuidedRepair({repair,next,children,onClose}:{repair:Repair;next:ReactNode;children?:ReactNode;onClose?:()=>void}){
  const [position,setPosition]=useState(0);
  const panel=useRef<HTMLDivElement>(null);
  const q=repair.answerExerciseId?exerciseById[repair.answerExerciseId]:undefined;
- const diagram=q?answerGraph(q):null;
+ const diagram=repairDiagram(repair,q);
  const pages=repairPages(repair,!!diagram),page=pages[position],last=pages.length-1;
  useStepAlignment(panel,position,true,true);
  const go=(step:number)=>{

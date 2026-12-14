@@ -165,7 +165,7 @@ export const focusedRepairsM2: FocusedRepair[] = [
   {
     ids: ["chapter-one-check-2-v1"],
     title: "二つの項の指数をそろえる",
-    text: m`例えば $x^3-27$ は $x^3-3^3$ です。三乗の差 $a^3-b^3$ と見れば、$a-b$ を因数として取り出せます。`,
+    text: m`例えば $x^3-125$ は $x^3-5^3$ です。三乗の差 $a^3-b^3$ と見れば、$a-b$ を因数として取り出せます。`,
   },
   {
     ids: ["chapter-one-check-3-v1"],

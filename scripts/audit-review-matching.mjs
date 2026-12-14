@@ -10,6 +10,7 @@ import {calculationKeys,requestedCalculations} from "./review-overlap.mjs";
 const {lessons,exercises,questionBank,pairedReviews}=await loadContent("lessons");
 const {sameReviewSkill,warmupRepairFor,reviewPromptKey}=await loadContent("foundation-links");
 const {localRepairFor,focusedRepairById}=await loadContent("local-repair");
+const {studyLibrary}=await loadContent("study-repair");
 const {reviewDecision}=await loadContent("review-decisions");
 const {repairForCheck}=await loadContent("targeted-repair");
 const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
@@ -22,7 +23,38 @@ let pairs=0,visits=0,practiceChecks=0;
 const problem=(path,issue,detail)=>errors.push({path,issue,detail});
 // Distinguish advisory mathematical matches from broken links/attribution.
 const requests=new Map(questionBank.map(q=>[q.id,requestedCalculations(questionStatement(q),q.answer)]));
+// Protect the whole return lesson, including chapter copies and variants.
+// Compute the inventory independently of the UI's study-repair filter.
+const inventory=Map.groupBy(questionBank.filter(q=>q.stage==="practice"||q.stage==="review"),q=>q.lesson);
+const protectedWork=new Map(),futureMatches=new Map();
+for(const [slug,questions] of inventory){
+ const calculations=new Map();
+ for(const q of questions)for(const [key,formula] of requests.get(q.id)){
+   if(!calculations.has(key))calculations.set(key,[]);
+   calculations.get(key).push({id:q.id,formula});
+ }
+ protectedWork.set(slug,{statements:pendingStatements(questions),ids:new Set(questions.map(q=>q.id)),calculations});
+}
 const formulaCache=new Map(),matches=new Map();
+let libraryCards=0;
+function checkFuture(lines,slug,path,where,diagram){
+ const work=protectedWork.get(slug);
+ if(!work)return;
+ if(diagram&&work.ids.has(diagram))problem(path,"future-diagram",diagram);
+ for(const line of lines)if(line){
+   for(const literal of line.split("\n")){
+     if(work.statements.has(repairKey(literal)))problem(path,"future-statement",literal);
+   }
+   if(!work.calculations.size)continue;
+   if(!formulaCache.has(line))formulaCache.set(line,calculationKeys(line));
+   for(const [key,seen] of formulaCache.get(line)){
+     const targets=work.calculations.get(key);
+     if(!targets)continue;
+     const id=JSON.stringify([slug,key,seen]);
+     if(!futureMatches.has(id))futureMatches.set(id,{slug,key,seen,line,targets,firstPath:path,where});
+   }
+ }
+}
 function compareCalculations(pending,lines,path,where){
  for(const q of pending){
    const targets=requests.get(q.id);
@@ -39,13 +71,14 @@ function compareCalculations(pending,lines,path,where){
    }
  }
 }
-function checkReminder(reminder,pending,path){
+function checkReminder(reminder,pending,path,slug){
  const statements=pendingStatements(pending);
  const lines=[reminder.text,reminder.check,reminder.tex?"$"+reminder.tex+"$":"",reminder.answer];
  for(const example of reminder.additionalExamples??[]){
   lines.push(example.title,example.text);
   if(example.tex)lines.push(example.title+" $"+example.tex+"$");
  }
+ checkFuture(lines,slug,path,"repair",reminder.answerExerciseId);
  compareCalculations(pending,lines,path,"repair");
  if(!reminder.title.trim()||!reminder.text.trim()&&!reminder.tex?.trim()||!repairPages(reminder).length)
   problem(path,"empty-repair",reminder.title);
@@ -62,7 +95,7 @@ function auditPath(question,source){
  const pending=source?[question,source]:[question];
  if(source)compareCalculations([source],[questionStatement(question)],path,"variant");
  const warmup=warmupRepairFor(question,source);
- checkReminder(warmup??localRepairFor(question,[source]),pending,path);
+ checkReminder(warmup??localRepairFor(question,[source]),pending,path,question.lesson);
  if(warmup&&source)return;
  const queue=new Set(diagnosticChecksFor(question));
  const keys=new Set(pending.map(q=>reviewPromptKey(q)));
@@ -71,6 +104,7 @@ function auditPath(question,source){
   probeIds.add(check.id);
   const here=[...path,check.id];
   const {repair,practice}=repairForCheck(check,pending);
+  checkFuture([check.prompt,check.explanation],question.lesson,here,"prerequisite");
   compareCalculations(pending,[check.prompt,check.explanation],here,"prerequisite");
   for(const task of practice){
    practiceChecks++;
@@ -78,8 +112,16 @@ function auditPath(question,source){
    if(keys.has(reviewPromptKey(task))||task.id===repair.answerExerciseId)
     problem(here,"practice-already-answered",task.id);
   }
-  checkReminder(repair,[...pending,...practice],here);
+  checkReminder(repair,[...pending,...practice],here,question.lesson);
   for(const child of [...check.requires,...Object.values(check.wrong??{}).flat()])queue.add(prerequisiteById.get(child));
+ }
+}
+for(const {slug,supplements} of lessons){
+ const library=studyLibrary(slug,supplements,[],new Set());
+ if(library.length!==supplements.length)problem([slug],"incomplete-library",library.length);
+ for(const card of library){
+   libraryCards++;
+   checkReminder(card,[],[slug,"library",card.id],slug);
  }
 }
 for(const exercise of questionBank)auditPath(exercise);
@@ -106,8 +148,9 @@ for(const q of exercises){
 for(const q of pairedReviews.values())if(!covered.has(q.id))problem([q.id],"unused-pair");
 const summary={lessons:lessons.length,total:questionBank.length,originals:exercises.length,paired:covered.size,
   focused:focusedRepairById.size,candidates:pairs,uniqueChecks:probeIds.size,checkDestinations:visits,
-  practiceSelections:practiceChecks,possibleOverlaps:matches.size,errors:errors.length};
+  practiceSelections:practiceChecks,libraryCards,possibleFutureOverlaps:futureMatches.size,possibleOverlaps:matches.size,errors:errors.length};
 await mkdir(out,{recursive:true});
+await writeFile(out+"/future-overlap.json",JSON.stringify([...futureMatches.values()],null,2));
 await writeFile(out+"/overlap.json",JSON.stringify([...matches.values()],null,2));
 await writeFile(out+"/matching.json",JSON.stringify({summary,errors,rows}));
 console.log(summary,errors.slice(0,3));

@@ -1,6 +1,7 @@
 import {chapterReview} from "./chapter-review";
 import { lessons, type Exercise } from "./lessons";
-import { repairForStudent, type Repair } from "../lib/repair-reading";
+import type { Repair } from "../lib/repair-reading";
+import { studyRepair } from "./study-repair";
 import { focusedRepairs } from "./focused-repairs";
 import { focusedRepairsM2 } from "./focused-repairs-m2";
 import { focusedRepairsM3 } from "./focused-repairs-m3";
@@ -26,5 +27,5 @@ export function localRepairFor(exercise: Exercise, pending: readonly (Exercise|u
   }
   const source = lessonById.get(exercise.lesson)?.supplements.find(s => s.id === exercise.repair);
   if (!source) throw Error("Missing supplement for " + exercise.id);
-  return repairForStudent(source, [exercise, ...pending]);
+  return studyRepair(exercise.lesson, source, [exercise, ...pending]);
 }

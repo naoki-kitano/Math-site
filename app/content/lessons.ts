@@ -1,3 +1,4 @@
+import type {DataFigure} from "../components/Math1DataPlot";
 import {ordinateExample,ordinateQuestion,coordinateReading} from "./ordinate-exercises";
 import {addChapterRepairs} from "./chapter-repairs-m2";
 import {chapterThree} from "./chapter-three";
@@ -106,7 +107,7 @@ export type Lesson = {
   // Bind each figure to the passage it illustrates, even if the order changes.
   readingFigures?: {text:string;drawing:StepDrawing}[];
   introduction: string[]; rule: string; ruleTex?: string; examples: Example[];
-  supplements: { id: string; title: string; text: string; tex: string; check: string; answer: string; answerExerciseId?:string; additionalExamples?: {title:string;text:string;tex?:string}[] }[];
+  supplements: { id: string; title: string; text: string; tex: string; check: string; answer: string; answerExerciseId?:string; answerPlot?:DataFigure; additionalExamples?: {title:string;text:string;tex?:string}[] }[];
 };
 
 export const lessons: Lesson[] = [

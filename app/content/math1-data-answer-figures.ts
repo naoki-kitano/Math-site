@@ -1,6 +1,6 @@
 import type {DataFigure} from '../components/Math1DataPlot';
-const bars=(counts:number[]):DataFigure=>({title:'解答のヒストグラム',description:'',kind:'bars',xLabel:'所要時間（分）',yLabel:'度数（人）',xRange:[0,15],yMax:6,xTicks:[0,5,10,15],yTicks:[0,2,4,6],bars:counts.map((value,i)=>({lo:5*i,hi:5*(i+1),value}))});
-const box=(five:number[]):DataFigure=>({title:'解答の箱ひげ図',description:'ひげは最小値・最大値まで引いています。',kind:'box',xLabel:'データの値',yLabel:'',xRange:[0,12],yMax:1,xTicks:[0,2,4,6,8,10,12],yTicks:[],five});
+export const bars=(counts:number[]):DataFigure=>({title:'解答のヒストグラム',description:'',kind:'bars',xLabel:'所要時間（分）',yLabel:'度数（人）',xRange:[0,15],yMax:6,xTicks:[0,5,10,15],yTicks:[0,2,4,6],bars:counts.map((value,i)=>({lo:5*i,hi:5*(i+1),value}))});
+export const box=(five:number[]):DataFigure=>({title:'解答の箱ひげ図',description:'ひげは最小値・最大値まで引いています。',kind:'box',xLabel:'データの値',yLabel:'',xRange:[0,12],yMax:1,xTicks:[0,2,4,6,8,10,12],yTicks:[],five});
 const points=(pairs:[number,number][]):DataFigure=>({title:'解答の散布図',description:'',kind:'points',xLabel:'変量 $x$',yLabel:'変量 $y$',xRange:[0,5],yMax:5,xTicks:[0,1,2,3,4,5],yTicks:[0,1,2,3,4,5],points:pairs});
 
 export const math1DataAnswerFigures:Record<string,DataFigure>={

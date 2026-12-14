@@ -68,7 +68,7 @@ export const formulaEquation=topic("m1-quadratic-formula","解の公式と実数
  m`$D>0$ なら異なる実数解が二つ、$D=0$ なら一つ（重解）、$D<0$ なら実数解はありません。`,
 ],"係数を符号ごと代入し、根号の中の値から実数解の個数を調べます。",[
  {id:"quadratic-formula",title:"符号を保って公式へ代入する",why:m`公式の分子にある $-b$ は、一次の係数 $b$ の符号を反転したものです。根号の項と分けて計算します。`,sample:formula(1,-2,-1),repairExample:formula(1,-6,2),items:[formula(1,2,-1),formula(2,-2,-5),formula(1,-1,-1),formula(3,2,-2),formula(2,1,-2),formula(1,4,1),formula(-1,4,3),formula(-2,2,1)]},
- {id:"discriminant-count",title:"判別式の符号で個数を決める",why:"平方に等しい数が正・ゼロ・負のどれかを調べます。",sample:countRoots(1,-4,4),items:[countRoots(1,2,-1),countRoots(1,2,1),countRoots(1,0,2),countRoots(-1,2,-1),countRoots(2,1,-1),countRoots(2,0,3)]},
+ {id:"discriminant-count",title:"判別式の符号で個数を決める",why:"平方に等しい数が正・ゼロ・負のどれかを調べます。",sample:countRoots(1,-10,25),items:[countRoots(1,2,-1),countRoots(1,2,1),countRoots(1,0,2),countRoots(-1,2,-1),countRoots(2,1,-1),countRoots(2,0,3)]},
 ],[squarePrep,substitutionPrep]);
 addPair(formulaEquation,"formula-no-real","公式と実数の範囲","根号内が負なら実数の平方根がなく、実数解はありません。",[formula(1,2,3),formula(2,2,2)]);
 addPair(formulaEquation,"formula-double","重解を一つの値として書く",m`判別式がゼロなら $\sqrt D=0$ で、二つの符号から同じ値が得られます。`,[formula(1,-4,4),formula(2,4,2)]);
@@ -85,7 +85,7 @@ export const equationGraph=topic("m1-equation-graph","二次方程式とグラ�
  m`$y=f(x)$ と $x$ 軸の共有点では $y=0$。したがって $f(x)=0$ の実数解は、共有点の横座標を表します。方程式の解と点の座標は答えの種類が違います。`,
  m`$y=x^2-x-2$ なら $(x-2)(x+1)=0$ より $x=-1,2$。共有点は $(-1,0),(2,0)$。実数解が二つなら二点で交わり、重解なら一点で接します。実数解がなければ共有点がありません。`,
 ],"方程式の解を横座標として読み、グラフとの対応を確かめます。",[
- {id:"x-intercepts",title:"横座標に縦座標ゼロを添える",why:"共有点は、横と縦の座標の組です。",sample:intercept(-1,2),items:[intercept(1,3),intercept(-2,1),intercept(0,4),intercept(-1,-3),intercept(2,2),intercept(-2,4)]},
+ {id:"x-intercepts",title:"横座標に縦座標ゼロを添える",why:"共有点は、横と縦の座標の組です。",sample:intercept(-1,2),items:[intercept(1,6),intercept(-2,1),intercept(0,4),intercept(-1,-3),intercept(2,2),intercept(-2,4)]},
  {id:"intercept-count",title:"解の個数を共有点の個数へ",why:"異なる実数解と共有点が一対一に対応します。",sample:interceptCount(1,-2,1),items:[interceptCount(1,0,-1),interceptCount(1,2,1),interceptCount(1,0,1),interceptCount(-1,0,2),interceptCount(-1,2,-1),interceptCount(-2,0,-1)]},
 ],[zeroPrep,substitutionPrep]);
 export const quadraticEquationTopics=[factorEquation,formulaEquation,equationGraph];

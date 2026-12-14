@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useId,useState,useSyncExternalStore} from "react";
 import {exerciseById,type Exercise,type Lesson} from "../content/lessons";
 import {chapterRemainder} from "../lib/lesson-layout";
-import {repairForStudent} from "../lib/repair-reading";
+import {studyLibrary} from "../content/study-repair";
 import {historyFor,stateFor,makeAttempt} from "../lib/progress";
 import {useProgress} from "./Progress";
 import {MathText,Formula} from "./MathText";
@@ -17,9 +17,8 @@ export default function LessonHelp({lesson,items,chapterPractice,pending=[],onCo
  const remaining=chapterPractice?chapterRemainder(chapterPractice,attempts,exerciseById).map(q=>q.id):[];
  const recent=items.filter(q=>seen.has(q.id)&&stateFor(q.id,attempts).needsHelp).sort((a,b)=>historyFor(b.id,attempts).at(-1)!.at-historyFor(a.id,attempts).at(-1)!.at).slice(0,3);
  const target=chosen?exerciseById[chosen]:undefined;
- const library=pending.some(Boolean)
-   ?lesson.supplements.map(card=>repairForStudent(card,pending))
-   :lesson.supplements;
+ const answered=new Set(attempts.filter(a=>a.outcome!=="seen").map(a=>a.exerciseId));
+ const library=studyLibrary(lesson.slug,lesson.supplements,pending,answered);
  const linked=library.find(s=>s.id===hash);
  const linkedId=target?undefined:linked?.id;
  useEffect(()=>{if(linkedId)document.getElementById(linkedId)?.scrollIntoView({block:"start"});},[linkedId]);

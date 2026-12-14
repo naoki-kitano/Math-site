@@ -90,7 +90,7 @@ export function addDataCases(bank:ReturnType<typeof dataTopic>,family:string,key
  }
 }
 export function appendData(bank:ReturnType<typeof dataTopic>,family:string,key:string,q:Worked,stage:"practice"|"review"="review"){
- bank.exercises.push({id:`${bank.lesson.slug}-${family}-${key}-v1`,lesson:bank.lesson.slug,family,repair:family,stage,kind:"paper",prompt:q[0],answer:q[1],hints:[q[2]],steps:workedStages.get(q)??[{title:"考えて進める",text:q[3]}]});
+ bank.exercises.push({id:`${bank.lesson.slug}-${family}-${key}-v1`,lesson:bank.lesson.slug,family,repair:family,stage,kind:"paper",prompt:q[0],answer:q[1],hints:[q[2]],...(q.answerInWorking&&{answerInSteps:true}),steps:workedStages.get(q)??[{title:"考えて進める",text:q[3]}]});
 }
 export function regroupData(bank:ReturnType<typeof dataTopic>,keys:string[],family:string,title:string,why:string){
  const qs=keys.map(key=>{
@@ -98,7 +98,7 @@ export function regroupData(bank:ReturnType<typeof dataTopic>,keys:string[],fami
   if(!e)throw new Error("Missing data grouping "+key);
   e.family=family;e.repair=family;return e;
  });
- const explain=(q:typeof qs[number])=>[...q.steps.map(s=>s.text),q.answer].join("\n");
+ const explain=(q:typeof qs[number])=>[...q.steps.map(s=>s.text),...(q.answerInSteps?[]:[q.answer])].join("\n");
  const repair={id:family,title,text:why+"\n"+qs[0].prompt+"\n"+explain(qs[0]),tex:"",check:qs.at(-1)!.prompt,answer:explain(qs.at(-1)!),answerExerciseId:qs.at(-1)!.id,additionalExamples:qs.slice(1,-1).map(q=>({title:q.prompt,text:explain(q)}))};
  const i=bank.lesson.supplements.findIndex(s=>s.id===family);
  if(i>=0)bank.lesson.supplements[i]=repair;else bank.lesson.supplements.push(repair);

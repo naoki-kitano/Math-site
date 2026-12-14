@@ -14,7 +14,7 @@ export function complete(a:number,b:number,c:number):Worked{
 }
 const expand=(t:number):Worked=>w(m`$(x${signed(t)})^2$ を展開しなさい。`,m`$${poly(1,2*t,t*t)}$。`,"同じ括弧を二つ掛け、中間項も計算します。",m`$(x${signed(t)})(x${signed(t)})=x^2${signed(t)}x${signed(t)}x+${num(t*t)}=${poly(1,2*t,t*t)}$。`);
 const fraction=(a:number,b:number):Worked=>w(m`$${num(a)}+(${num(b)})$ を計算しなさい。`,m`$${num(a+b)}$。`,"分母をそろえてから、分子を足します。",m`$${num(a)}=\frac{${a*4}}4$、$${num(b)}=\frac{${b*4}}4$。和は $\frac{${a*4+b*4}}4=${num(a+b)}$。`);
-const expandPrep:Skill={id:"expand-square",title:"平方の中間項を確認",why:"平方の公式には、二つの積を合わせた中間項があります。",sample:expand(2),items:[expand(3),expand(-5),expand(-1)]};
+const expandPrep:Skill={id:"expand-square",title:"平方の中間項を確認",why:"平方の公式には、二つの積を合わせた中間項があります。",sample:expand(2),items:[expand(3),expand(-5),expand(-7)]};
 const fractionPrep:Skill={id:"fraction-sum",title:"分数の補正を計算",why:"平方完成で生じた分数も、分母をそろえて計算します。",sample:fraction(0.25,0.5),items:[fraction(0.5,0.25),fraction(1,-2.25),fraction(2,-0.25)]};
 const readVertex=(a:number,h:number,k:number):Worked=>w(m`$y=${vertexForm(a,h,k)}$ の頂点と軸を答えなさい。`,m`頂点は $(${num(h)},${num(k)})$、軸は $x=${num(h)}$。`,"平方の括弧がゼロになる入力を求め、そのとき残る高さを読みます。",m`$x=${num(h)}$ のとき平方の部分はゼロで $y=${num(k)}$。$a\ne0$ のとき $y=a(x-h)^2+k$ の頂点は $(h,k)$ です。`);
 export const squareBasic=topic("m1-completing-square","平方完成の基本","一次の係数を半分にすると、なぜ平方が作れるのだろう？",[

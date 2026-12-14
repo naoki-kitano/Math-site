@@ -659,3 +659,86 @@ test("a supplement can only borrow a diagram from the question it actually poses
   }
   assert.ok(linked>1000);
 });
+test("reserve later exercises in the lesson library, including an unanswered alternate",async()=>{
+  const {studyLibrary}=await loadContent("study-repair");
+  const {independentChecks}=await loadContent("independent-checks");
+  const used=new Set(),seen=new Map();
+  const inspect=(repair,key)=>{
+    if(repair.check!==independentChecks[key]?.check)return;
+    assert.ok(repair.check&&repair.answer,key);
+    assert.equal(repair.answerExerciseId,undefined,key);
+    assert.deepEqual(repair.answerPlot,independentChecks[key].answerPlot,key);
+    pagesAreReadable(repair,key);
+    used.add(key);
+  };
+  for(const [slug,group] of cards){
+    const library=studyLibrary(slug,[...group.values()],[],new Set());
+    assert.equal(library.length,group.size,slug);
+    const pending=questionBank.filter(q=>q.lesson===slug&&["practice","review"].includes(q.stage));
+    for(const repair of library){
+      const key=slug.endsWith("-check")?repair.id:slug+"-"+repair.id;
+      assert.ok(repair.text.trim()||repair.tex?.trim(),key);
+      reserved(repair,pending);
+      inspect(repair,key);
+      if(repair.answerExerciseId)assert.ok(!pending.some(q=>q.id===repair.answerExerciseId),key);
+    }
+  }
+  for(const q of questionBank){
+    const key=q.lesson.endsWith("-check")?q.repair:q.lesson+"-"+q.repair;
+    const r=warmupRepairFor(q)??localRepairFor(q);
+    if(independentChecks[key])inspect(r,key);
+  }
+  assert.deepEqual([...used].sort(),Object.keys(independentChecks).sort(),"orphaned or incorrectly shared checks");
+  for(const [key,c] of Object.entries(independentChecks)){
+    for(const text of [c.text,c.check,c.answer])if(text){
+      assert.equal(text.split("$").length%2,1,key);
+      for(const m of text.matchAll(/\$([^$]*)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:"error"});
+    }
+    // One short check may be inherited by a chapter, never two unrelated tasks.
+    assert.ok(!seen.has(c.check),key+" copies "+seen.get(c.check));
+    seen.set(c.check,key);
+  }
+  const slug="m1-boxplot",key="draw-boxplot";
+  const card=cards.get(slug).get(key);
+  const first=exerciseById["m1-boxplot-draw-boxplot-one-v1"],second=exerciseById[card.answerExerciseId];
+  const get=(answered,pending=[])=>studyLibrary(slug,[card],pending,new Set(answered))[0];
+  const alt=independentChecks[slug+"-"+key];
+  assert.equal(get([]).check,alt.check);
+  assert.equal(get([first.id]).check,alt.check);
+  assert.equal(get([second.id]).check,card.check);
+  assert.ok(!get([second.id]).text.includes(first.prompt));
+  assert.equal(get([second.id]).answerPlot,undefined);
+  assert.equal(get([first.id,second.id]).text,card.text);
+  assert.equal(get([first.id,second.id],[second]).check,alt.check,"active retry still protected");
+  assert.deepEqual(alt.answerPlot.five,[1,3,6,8,11]);
+  const histogram=independentChecks["m1-histogram-draw-histogram"].answerPlot;
+  assert.deepEqual(histogram.bars.map(b=>[b.lo,b.hi,b.value]),[[0,5,3],[5,10,6],[10,15,2]]);
+  assert.equal(histogram.yMax,6);
+});
+
+test("choosing a variance method requires a fresh calculation and a reason",async()=>{
+  const {independentChecks}=await loadContent("independent-checks");
+  const subject="m1-variance-calculation",family="variance-method-choice";
+  const questions=exercises.filter(q=>q.lesson===subject&&q.family===family);
+  const supplement=independentChecks[subject+"-"+family];
+  const calculations=new Set();
+  for(const [i,q] of questions.entries()){
+    const xs=q.prompt.match(/\$([^$]+)\$/)[1].split(",").map(Number);
+    const average=xs.reduce((t,n)=>t+n,0)/xs.length;
+    const squares=xs.map(n=>(n-average)**2);
+    const variance=squares.reduce((t,n)=>t+n,0)/xs.length;
+    const answer=["\\dfrac{11}2","\\dfrac94","\\dfrac{13}2","\\dfrac32"][i];
+    assert.equal(variance,[5.5,2.25,6.5,1.5][i],q.id);
+    const working=q.steps.map(s=>s.text).join("\n");
+    assert.ok(q.answerInSteps&&working.includes(answer)&&q.answer.includes(answer),q.id);
+    assert.ok(working.includes("ので"),q.id);
+    assert.ok(!calculations.has(squares.join()),q.id);
+    calculations.add(squares.join());
+    const chapter=exerciseById["m1-data-analysis-check-"+subject+"-"+family+"-"+(i+1)+"-v1"];
+    assert.equal(q.prompt,chapter.prompt);
+    assert.deepEqual(chapter.steps,q.steps);
+    assert.equal(localRepairFor(chapter).check,supplement.check);
+  }
+  assert.equal(calculations.size,4);
+  assert.ok(supplement.answer.includes("\\dfrac{14}3"));
+});

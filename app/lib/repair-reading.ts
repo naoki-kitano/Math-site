@@ -24,15 +24,26 @@ export const pendingStatements=(questions:readonly (Exercise|undefined)[])=>new 
   })
 );
 
-// Both the worked example and the follow-up can be exercises in the same
-// lesson. Keep the concise explanation before the example. Reserve a pending
-// statement for its retry, including an identical chapter copy.
-export function repairForStudent(source:Repair,pending:readonly (Exercise|undefined)[]){
-  const reserved=pendingStatements(pending);
-  const repeated=(row:string)=>reserved.has(repairKey(row));
+export type ReservedWork={statements:ReadonlySet<string>;ids:ReadonlySet<string>};
+export function reserveWork(questions:readonly (Exercise|undefined)[]):ReservedWork{
+  return {statements:pendingStatements(questions),ids:new Set(questions.flatMap(q=>q?[q.id]:[]))};
+}
+export function holdsCheck(source:Repair,work:readonly ReservedWork[]){
+  const check=repairKey(source.check);
+  return work.some(w=>(source.answerExerciseId&&w.ids.has(source.answerExerciseId))||w.statements.has(check));
+}
+
+// Search the exact retry, the questions due in this detour, and the lesson's
+// own practice and review sets. Never split an explanation inside a formula.
+export function repairForStudent(source:Repair,pending:readonly (Exercise|undefined)[],later:readonly ReservedWork[]=[]){
+  const work=[reserveWork(pending),...later];
+  const repeated=(row:string)=>{
+    const key=repairKey(row);
+    return work.some(w=>w.statements.has(key));
+  };
   const lines=source.text.split("\n");
   const current=lines.findIndex(repeated);
-  const omit=!!source.answerExerciseId&&pending.some(q=>q?.id===source.answerExerciseId)||repeated(source.check);
+  const omit=holdsCheck(source,work);
   // Some authors put the statement on the disclosure itself and only the
   // solution in the body. Inspect both forms, including a separately set TeX line.
   const additionalExamples=source.additionalExamples?.filter(e=>
@@ -42,7 +53,7 @@ export function repairForStudent(source:Repair,pending:readonly (Exercise|undefi
   return {
     ...source,additionalExamples,
     ...(current<0?{}:{text:lines.slice(0,current).join("\n").trim(),tex:""}),
-    ...(omit?{check:"",answer:"",answerExerciseId:undefined}:{}),
+    ...(omit?{check:"",answer:"",answerExerciseId:undefined,answerPlot:undefined}:{}),
   };
 }
 

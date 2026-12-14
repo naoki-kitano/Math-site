@@ -16,6 +16,7 @@ import LearningStepControls from "./LearningStepControls";
 import WarmupDiagram from "./WarmupDiagram";
 import {localRepairFor} from "../content/local-repair";
 import {GuidedRepair,MoreExamples} from "./RepairPassage";
+import Math1DataPlot from "./Math1DataPlot";
 import ExerciseAnswerDiagram,{QuestionDiagram} from "./ExerciseAnswerDiagram";
 
 type CheckProps={
@@ -57,6 +58,7 @@ export function RepairCard({repair}:{repair:Repair}){
    <details>
     <summary>答えと途中式を確かめる</summary>
     <p className="math-paragraph"><MathText text={repair.answer}/></p>
+    {repair.answerPlot&&<Math1DataPlot figure={repair.answerPlot}/>}
     {repair.answerExerciseId&&exerciseById[repair.answerExerciseId]&&<ExerciseAnswerDiagram exercise={exerciseById[repair.answerExerciseId]}/>}
    </details>
   </div>}
