@@ -513,19 +513,33 @@ export const functionLimitOperations: OperationMap = {
     { xs: [0, 1], ys: [1, 3] },
   ),
   "m3-continuity": graph(
-    "一点の値を、周りが近づく高さに合わせる",
+    "一点の値だけでつながるか",
     [
-      m`$x\ne1$ では $f(x)=x+1$。$f(1)=4$ とすると、塗った点だけが白丸から離れます。`,
-      m`$f(1)=2$ に決め直すと、周りが近づく高さと点の値が一致し、$x=1$ で連続になります。`,
+      m`$x\ne1$ で $f(x)=x+1$。左右から $2$ に近づきますが、$f(1)=4$ だと点が離れます。`,
+      m`$f(1)$ を $2$ に変えます。点と左右の極限がそろい、$x=1$ で連続になります。`,
+      m`今度は $x>1$ の部分だけを $2$ 上げます。$f(1)=2$ は左の極限に合いますが、右の極限は $4$ です。`,
+      m`$f(1)=4$ にすると、今度は左と離れます。左右の極限が違うので、一点の値だけではつながりません。`,
     ],
-    [-0.45, 2.75, -0.25, 4.8],
-    (d, t) => (
-      <>
-        {d.curve((x) => x + 1)}
-        {d.dot(1, 2, ink, true)}
-        {d.mark(1, mix(4, 2, t))}
-      </>
-    ),
+    [-0.4, 2.4, -0.45, 5.85],
+    (d, t) => {
+      // Change only the assigned value, then only the right-hand branch,
+      // then try the other value. Never join two distinct limits by a line.
+      const shift = 2 * clamp(t - 1);
+      const value = 4 - 2 * clamp(t) + 2 * clamp(t - 2);
+      return (
+        <g data-curve="continuity">
+          <g data-side="left">{d.line(-0.4, 0.6, 1, 2, ink)}</g>
+          <g data-side="right">{d.line(1, 2 + shift, 2.4, 3.4 + shift, ink)}</g>
+          <g data-assigned="">
+            {d.line(1, 0, 1, value, gold, true)}
+            {d.line(0, value, 1, value, gold, true)}
+            {value !== 2 && d.dot(1, 2, ink, true)}
+            {shift > 0 && value !== 2 + shift && d.dot(1, 2 + shift, ink, true)}
+            {d.dot(1, value)}
+          </g>
+        </g>
+      );
+    },
     { xs: [0, 1, 2], ys: [2, 4] },
   ),
   "m3-intermediate-value": {

@@ -58,7 +58,8 @@ const figures:Record<string,(number|null)[]>={
   "m3-limit-and-value":[2,2],
   "m3-one-sided-limits":[2,2],
   "m3-limits-at-infinity":[null,2],
-  "m3-continuity":[2,2],
+  // After cancellation the original graph still has a hole. Fill it next.
+  "m3-continuity":[1,2],
   "m3-intermediate-value":[1,1],
   "m3-derivative-meaning":[2,2],
   "m3-differentiability":[2,2],

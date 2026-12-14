@@ -81,3 +81,33 @@ test('inverse derivatives and fence questions name the objects even when opened 
   prompts.push(lesson.examples[1].prompt,math3GeometryCorrespondence[lesson.slug].steps[0].text);
   for(const prompt of prompts)assert.match(prompt,/壁を一辺とする長方形.*三辺.*\\mathrm m.*柵/);
 });
+test('continuity separates a cancelled factor, a missing value and the one-sided limits',async()=>{
+  const {loadDisplay}=await import('../scripts/test-display-module.mjs');
+  const {limitFigures}=await loadDisplay('Math3LimitDiagrams');
+  const {illustratedStep}=await loadContent('../lib/example-diagram-order');
+  const slug='m3-continuity';
+  const example=lessons.find(l=>l.slug===slug).examples[0];
+  assert.equal(illustratedStep(slug,0),1);
+  assert.ok(example.steps[0].text.includes("x\\ne1"));
+  assert.ok(example.steps.at(-1).text.includes("f(1)=2"));
+  const graph=limitFigures[slug][0];
+  const [hole]=graph.points;
+  assert.deepEqual([hole.x,hole.y,hole.open],[1,2,true]);
+  for(const x of [-.5,0,.75,1.25,2.5])assert.equal(graph.curves[0].value(x),(x*x-1)/(x-1));
+  const join=limitFigures[slug][1];
+  assert.equal(join.curves[0].to,0);
+  assert.equal(join.curves[1].from,0);
+  assert.ok(join.curves.every(c=>c.value(0)===1));
+  assert.equal(join.curves[0].value(-1),0);
+  assert.equal(join.curves[1].value(1),3);
+  assert.equal(join.points[0].y,1);
+  for(const [id,x,result] of [[3,2,"4"],[5,0,"\\frac{1}{2}"],[7,0,"1"],[11,3,"6"],[14,4,"8"]]){
+    const q=byId.get((id===14?'m3-function-limits-check':slug)+'-'+id+'-v1');
+    assert.ok(q.prompt.includes('$x='+x+'$')&&q.prompt.includes('$f('+x+')$'),q.id);
+    assert.equal(q.answer,'$f('+x+')='+result+'$');
+    assert.ok(q.steps.at(-1).text.includes(q.answer),q.id);
+    assert.notEqual(q.steps.at(-1).text,q.answer,q.id);
+  }
+  assert.ok(byId.get(slug+'-7-v1').prompt.includes("弧度法"));
+  assert.ok(byId.get(slug+'-10-v1').steps[0].text.includes("右から"));
+});
