@@ -104,7 +104,6 @@ const figures:Record<string,(number|null)[]>={
   "tangent-line":[3,3],
   "chapter-six-check":[3],
   "antiderivatives":[2,1],
-  "definite-integrals":[3],
   "exponential-graph":[2,2],
   "logarithmic-graph":[2,3],
 };

@@ -472,7 +472,7 @@ test("the same curves give the question, its height on each interval, and its ex
   const split=q=>q.lesson==="m3-area-splitting"||q.lesson==="m3-integral-applications-check";
   assert.equal(areaQuestions.filter(q=>!split(q)).length,40);
   assert.equal(areaQuestions.filter(split).length,13);
-  assert.equal(areaExamples.length,6);
+  assert.equal(areaExamples.length,7);
   const value=([a,b,c],x)=>a*x*x+b*x+c;
   const signed=[];
   for(const q of [...areaQuestions,...areaExamples]){
@@ -480,7 +480,14 @@ test("the same curves give the question, its height on each interval, and its ex
     if(!task.signed)assert.equal(areaDrawing(q).keepWithText,true,q.id);
     const {left,right,first,second,pieces,contacts,integral,area}=areaBands(task);
     const f=x=>value(first,x),g=x=>value(second,x);
-    if(task.signed){
+    if(q.tex&&!task.signed){
+      // Here the integral is the question and the triangle checks its value.
+      assert.ok(q.tex.includes(curveFormula(first)));
+      assert.ok(q.tex.startsWith("\\int_"+left+"^"+right));
+      assert.equal(area/24,4);
+      assert.equal(integral,area);
+      assert.equal(q.steps[1].transfer.target.slice(-2),"=4");
+    }else if(task.signed){
       signed.push([integral/24,area/24]);
       assert.ok(q.tex.includes(curveFormula(first)));
     }else{
@@ -533,7 +540,7 @@ test("the same curves give the question, its height on each interval, and its ex
     close(pieces.at(-1).to,right);
     close(integral/24,net);close(area/24,total);
   }
-  assert.deepEqual(signed,[[-6,6],[-3,3],[0,1],[5/2,5/2],[0,4],[-2,5/2]]);
+  assert.deepEqual(signed,[[-6,6],[-3,3],[0,1],[5/2,5/2],[0,4],[-3,5]]);
   const contact=areaBands({first:[-1,0,0],interval:[-1,1]});
   assert.equal(contact.pieces.length,1);
   assert.ok(!contact.pieces[0].above);
@@ -574,8 +581,8 @@ test("the moving strip stops at the crossing or tangency and magnifies only a ve
     }
     for(const point of [left,...contacts,right])assert.ok(stops.has(point),q.prompt);
   }
-  assert.equal(enlarged,3);
-  assert.equal(middle,4);
+  assert.equal(enlarged,2);
+  assert.equal(middle,5);
 });
 
 test('the common quotient equals one on the original domain and leaves exactly the printed answer',async()=>{

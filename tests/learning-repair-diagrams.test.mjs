@@ -385,10 +385,12 @@ test('compact paired captions leave the full reading available in a separate dra
   const {DiagramLayoutContext:Layout}=await loadDisplay('DiagramLayout');
   const {default:Graph}=await loadDisplay('CoordinateDiagram');
   const {math3IntegralApplicationFigures:figures}=await loadDisplay('Math3IntegralApplicationDiagrams');
-  for(const figure of [figures['m3-signed-area'][0],figures['m3-disk-volume'][1]]){
+  const {integralFigures}=await loadDisplay('IntegralDiagrams');
+  for(const figure of [figures['m3-signed-area'][0],figures['m3-disk-volume'][1],...Object.values(integralFigures.antiderivatives)]){
     const draw=value=>render(h(Layout.Provider,{value},h(Graph,figure)));
     const pair=draw('paired'),separate=draw('separate');
     assert.match(separate,/<h3>/);
+    assert.doesNotMatch(figure.title,/\$/,"plain SVG titles must not contain TeX delimiters");
     assert.doesNotMatch(pair,/<h3>/);
     assert.match(pair,/aria-describedby=/);
     assert.equal(pair.includes('class="sr-only"'),!figure.pairedDescription);

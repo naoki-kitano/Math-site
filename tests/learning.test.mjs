@@ -960,11 +960,11 @@ test('integral diagrams preserve positive heights, intersections, and area value
   }
   // Simpson's rule is a numerical regression, not a proof of the area formula.
   const area=a=>{const h=(a.to-a.from)/100;let sum=0;for(let i=0;i<=100;i++){const x=a.from+h*i;sum+=(i===0||i===100?1:i%2?4:2)*(a.upper(x)-a.lower(x));}return sum*h/3;};
-  for(const [slug,index,expected] of [['area-with-axis',0,2],['area-with-axis',1,1],['area-between-curves',0,1/6],['area-between-curves',1,1],['chapter-seven-check',1,8/3]]){
+  for(const [slug,index,expected] of [['definite-integrals',0,4],['definite-integrals',1,5],['area-with-axis',0,2],['area-with-axis',1,13/2],['area-between-curves',0,9/2],['area-between-curves',1,11/6],['chapter-seven-check',1,8/3]]){
     assert.ok(Math.abs(integralFigures[slug][index].areas.reduce((sum,a)=>sum+area(a),0)-expected)<1e-10,slug);
   }
   const signed=integralFigures['definite-integrals'][1].areas;
-  assert.ok(Math.abs(-area(signed[0])+area(signed[1])+2)<1e-10);
+  assert.ok(Math.abs(-area(signed[0])+area(signed[1])+3)<1e-10);
 });
 
 test('number input accepts fullwidth/minus but not expressions, blanks, or trailing garbage',()=>{

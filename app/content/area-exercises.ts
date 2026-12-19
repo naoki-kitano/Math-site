@@ -74,5 +74,8 @@ export function areaQuestion({area,why,...fields}:AreaQuestion):Exercise{
 }
 export function areaExample({area:{why,...area},...fields}:AreaExample):Example{
   const {prompt,steps}=solution({area,why});
+  // The worked example already names the decision. Keep the interval
+  // headings for subsequent calculations without repeating the opening.
+  steps[0].title="";
   return {...fields,prompt,steps};
 }

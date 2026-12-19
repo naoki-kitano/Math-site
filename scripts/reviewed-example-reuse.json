@@ -1,5 +1,5 @@
 {
-  "area-with-axis-practice-axis-one-sign-2-v1": {"decision": "問いを改めた", "reason": "軸の上の例と同じ面積になっていた。軸の下で高さを 0−(−x) と取り、区間も [0,3] に変えて面積を計算する。", "watch": ["area-with-axis/example/1"], "digest": "6b3fdd1a9c731207eae418fa"},
+  "area-with-axis-practice-axis-one-sign-2-v1": {"decision": "問いを改めた", "reason": "軸の上の例と同じ面積になっていた。軸の下で高さを 0−(−x) と取り、区間も [0,3] に変えて面積を計算する。", "watch": ["area-with-axis/example/1"], "digest": "ee362feef8de43b244857191"},
   "binomial-meaning-4-v1": {"decision": "同じ題材で別の判断", "reason": "1をいくつ選ぶかを確認した後、その位置を何通り選べるかから係数を出す。", "digest": "08eb8dabd1dcb9f022e878b4"},
   "chapter-five-check-exp-increasing-inequality-basic-v1": {"decision": "同じ題材で別の判断", "reason": "先の対数方程式と数値が重なる。ここで必要なのは底をそろえて指数を比べ、不等号の向きを保つ判断。", "digest": "5047c6fb21f974e5cf6cc10a"},
   "chapter-one-check-4-v1": {"decision": "同じ題材で別の判断", "reason": "同じ三次式でも、二次の係数の読み取りから立方の和の因数分解へ。", "digest": "c797c4f3f7480a61825bf11a"},
