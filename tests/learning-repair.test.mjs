@@ -57,7 +57,7 @@ test('the visible step, without its authoring label, states when the geometric s
 });
 
 test('a comparison using the second example follows its solution, before the new problem',()=>{
- for(const slug of ['m1-quadratics-check','mb-recurrence-check','mb-society-check']){
+ for(const slug of ['m1-quadratics-check','mb-recurrence-check','mb-society-check','mc-vectors-check','mc-conics-check']){
    const order=ids(path(slug).tasks);
    const start=order.indexOf('example-0');
    assert.deepEqual(order.slice(start,start+5),
@@ -80,6 +80,12 @@ test('one curriculum route chooses the exact preparation, application, example a
    checks.push(...prep);warm.push(...warmup);
    assert.deepEqual(order.slice(0,order.indexOf(basicsEntry)),[...(hasPrep?['prepare']:[]),...(hasWarmup?['warmup']:[])],l.slug);
    assert.ok(order.indexOf('operation')>order.indexOf(basicsEntry));
+   if(l.operationAt){
+      const {example,position}=l.operationAt;
+      const ref=l.examples.findIndex(e=>e.id===example);
+      assert.ok(ref>=0,l.slug);
+      assert.equal(order.indexOf('operation'),order.indexOf('example-'+ref)+(position==='after'?1:-1),l.slug+' '+example);
+   }
    assert.deepEqual(ids(path(l.slug,false).tasks),order.filter(id=>id!=='operation'));
    assert.ok(order.indexOf('practice')>order.lastIndexOf('operation'),l.slug);
    assert.ok(!practice.some(q=>warmup.includes(q)),l.slug);

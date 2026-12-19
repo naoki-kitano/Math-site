@@ -109,7 +109,9 @@ export function finish(chapter:string,slug:string,banks:Bank[],sections:string[]
  for(const [family,[practice,review]] of Object.entries(task.otherSections))transfer[family]={...practice,review};
  const check=chapterCheck(chapter,checkSlug,sources,sections,mathCOpening[slug],selection,transfer);
  check.lesson.subject="数学C";
- if(slug==="conics")check.lesson.operationAt={example:"horizontal",position:"after"};
+ // Both comparisons reveal the result of the second worked example.
+ if(slug==="vectors")check.lesson.operationAt={example:"reverse",position:"after"};
+ if(slug==="conics")check.lesson.operationAt={example:"vertical",position:"after"};
  if(task.varied){
   const {lesson,family,items}=task.varied;
   const bank=banks.find(b=>b.lesson.slug===lesson);

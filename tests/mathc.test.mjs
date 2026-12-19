@@ -455,7 +455,7 @@ test('diagrams and opening examples agree on the displacement, foot and intersec
 test("a quarter turn preserves focal distance, the directrix and its perpendicular",async()=>{
  const {rotatedParabola}=await get("../lib/focus-frame");
  const chapter=lessons.find(l=>l.slug==="mc-conics-check");
- assert.deepEqual(chapter.operationAt,{example:"horizontal",position:"after"});
+ assert.deepEqual(chapter.operationAt,{example:"vertical",position:"after"});
  for(const [i,tex] of ["y^2=8x","x^2=8y"].entries())assert.ok(chapter.examples[i].prompt.includes(tex));
  const length=([x,y],[u,v])=>Math.hypot(x-u,y-v);
  const equal=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+" vs "+b);
