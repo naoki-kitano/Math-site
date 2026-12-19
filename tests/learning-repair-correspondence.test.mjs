@@ -16,6 +16,9 @@ test("goals and conditions appear where students actually need them",()=>{
   assert.match(roots.title+roots.steps[0].text,/z\^3=1/);
   assert.match(roots.steps[0].text,/\|z\|=1/);
   assert.match(roots.steps.at(-1).text,/R>0/);
+  const recurring=lessons["ma-terminating-recurring"];
+  assert.match(recurring.steps[0].condition,/約分後の分母/);
+  for(const s of recurring.steps.slice(2))assert.doesNotMatch(s.condition??recurring.check,/有限小数/);
   const decimals=lessons["m1-real-numbers"];
   const visible=i=>decimals.steps[i].text+(decimals.steps[i].condition??decimals.check);
   assert.doesNotMatch(visible(0),/繰り返/);

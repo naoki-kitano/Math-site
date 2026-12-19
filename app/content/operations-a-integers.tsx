@@ -1,3 +1,4 @@
+import { twentieths, hundredths } from "./matha-decimal-values";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
   between,
@@ -431,8 +432,8 @@ export const integerOperations: OperationMap = {
   "ma-terminating-recurring": view(
     "一つの区画をさらに五等分する",
     [
-      "帯の20等分のうち7区画を塗ります。",
-      "各区画をさらに5等分すると、塗った部分は100等分のうち35区画。大きさは同じなので $\\frac7{20}=0.35$ です。",
+      `帯を20等分し、${twentieths}区画を塗ります。`,
+      `各区画をさらに5等分すると、塗った部分は100等分のうち${hundredths}区画です。$\\frac{${twentieths}}{20}=\\frac{${hundredths}}{100}=${hundredths/100}$`,
     ],
     (t) => {
       const x = 40,
@@ -445,7 +446,8 @@ export const integerOperations: OperationMap = {
           <rect
             x={x}
             y={y}
-            width={(7 * w) / 10}
+            data-twentieths={twentieths}
+            width={(twentieths * w) / 10}
             height={h / 2}
             fill="#b6e0d8"
           />

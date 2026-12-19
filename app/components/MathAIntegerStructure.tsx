@@ -1,5 +1,6 @@
 import type {CSSProperties,ReactNode} from 'react';
 import {Formula,MathText} from './MathText';
+import {pair,repeat} from '../content/matha-decimal-values';
 const m=String.raw;
 const blue='#176c82',gold='#936114';
 const cell:CSSProperties={padding:'7px 4px',textAlign:'center',borderBottom:'1px solid var(--line)',verticalAlign:'middle'};
@@ -49,8 +50,8 @@ function IntegerSolutions({stage}:{stage:number}){
 }
 function Nonnegative({stage}:{stage:number}){return <><Table auto headers={['$t$','$x=6-3t$','$y=2t$']} rows={[0,1,2].map(t=>[<F key="t" tex={String(t)}/>,<span key="x" style={{color:stage&&t!==1?'var(--muted)':'var(--ink)'}}><F key="cell-39" tex={String(6-3*t)}/></span>,<span key="y" style={{color:stage&&t!==1?'var(--muted)':'var(--ink)'}}><F key="cell-40" tex={String(2*t)}/></span>])}/><P text={stage?m`両方正：$t=1$ の行だけ → $(3,2)$`:m`非負：三つの行 → $(6,0),(3,2),(0,4)$`}/></>;}
 function Recurring({stage}:{stage:number}){return <>
- <Formula tex={m`\begin{array}{rcl}100x&=&27.{\color{#176c82}{272727\ldots}}\\x&=&0.{\color{#176c82}{272727\ldots}}\end{array}`} display/>
- {stage>0&&<><P text="上下を引くと、同じ小数部分が消える"/><Formula tex="100x-x=27" display/><Formula tex="99x=27" display/></>}
+ <Formula tex={m`\begin{array}{rcr}100x&=&${pair}.{\color{#176c82}{${repeat}\ldots}}\\x&=&0.{\color{#176c82}{${repeat}\ldots}}\end{array}`} display/>
+ {stage>0&&<Formula tex={"100x-x=99x="+pair} display/>}
  </>;}
 function Binary({stage}:{stage:number}){
  if(stage<2)return <><Table headers={['桁','$1$','$1$','$0$','$1$']} rows={[

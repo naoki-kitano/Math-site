@@ -1,4 +1,5 @@
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
+import {twentieths,hundredths,pair,repeat} from './matha-decimal-values';
 const m=String.raw;
 const picture=(kind:string,stage:number)=>({kind:'ma-integer-'+kind,stage,animated:false});
 const step=(label:string,text:string,formulas:string[]=[],kind?:string,stage=0):FormulaStep=>({label,text,formulas,...(kind?{diagram:picture(kind,stage)}:{})});
@@ -90,13 +91,14 @@ export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-terminating-recurring':{
-  title:'分母をそろえる・同じ循環部を消す',goal:'有限小数と循環小数を式で確かめます。',check:'有限小数の判定には、約分した正の分母を使います。',
+  title:'小数と分数を結び付ける',goal:'有限小数と循環小数を式で確かめます。',check:'',
   steps:[
-   step('まず約分する',m`$\frac{21}{60}=\frac7{20}$。約分で $3$ が消えるので、分母 $20$ の素因数を調べます。`,[m`\frac{21}{60}=\frac7{20}`,m`20=2^2\times5`]),
-   step('10の累乗へ補う',m`分母に $5$ を一つ補えば、$2$ と $5$ の指数がそろいます。分子にも同じ $5$ を掛けます。`,[m`20\times5=2^2\times5^2=100`,m`\frac7{20}=\frac{35}{100}=0.35`]),
-   step('同じ循環部分をそろえる',m`$x=0.272727\ldots$ とします。繰り返す二桁分だけ動かすと、小数部分が同じ列にそろいます。`,[],'recurring',0),
-   step('同じ部分を引いて消す',m`上下の小数部分が同じなので、引くと整数部分だけが残ります。`,[],'recurring',1),
-   step('分数で表す',m`$99x=27$ を解き、分子と分母を $9$ で約分します。`,[m`x=\frac{27}{99}=\frac3{11}`])
+   {...step('まず約分する',m`分母の $60$ には素因数 $3$ があります。分子も $3$ で割れるので、約分後の分母を調べます。`,[m`\frac{${3*twentieths}}{60}=\frac{${twentieths}}{20}`,m`20=2^2\times5`]),
+    condition:m`約分後の分母が $10$ の累乗を割り切れば、有限小数にできます。`},
+   step('10の累乗へ補う',m`分母に $5$ を一つ補えば、$2$ と $5$ の指数がそろいます。分子にも同じ $5$ を掛けます。`,[m`20\times5=2^2\times5^2=100`,m`\frac{${twentieths}}{20}=\frac{${hundredths}}{100}=${hundredths/100}`]),
+   step('同じ循環部分をそろえる',m`$x=0.${repeat}\ldots$ とします。繰り返す二桁分だけ動かすと、小数部分が同じ列にそろいます。`,[],'recurring',0),
+   step('同じ部分を引いて消す',m`上下の小数部分が同じなので、引くと整数部分の差だけが残ります。`,[],'recurring',1),
+   step('分数で表す',m`$99x=${pair}$ を解き、分子と分母を $9$ で約分します。`,[m`x=\frac{${pair}}{99}=\frac{${pair/9}}{11}`])
   ]
  },
  'ma-binary-notation':{
