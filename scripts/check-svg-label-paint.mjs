@@ -121,7 +121,10 @@ try {
     for(const [slug,hash,exercise] of routes){
       const url=base+"/learn/"+slug+suffix+(exercise?"?exercise="+exercise:"")+"#"+hash;
       await page.goto(url,{waitUntil:"networkidle"});
-      const active=page.locator(".task-pane:not([hidden])");
+      // A static page can briefly show its first preparation question before
+      // processing a deep link. Only operate the intended task's controls.
+      const active=page.locator(".task-pane:not([hidden])"+(exercise?'[data-task-pane="return"]':"#"+hash));
+      await active.waitFor({state:"visible"});
       if(exercise){
         await active.locator(".step-next:visible").first().click();
         const printed=active.locator("[data-rule] [data-tex]:visible").first();
