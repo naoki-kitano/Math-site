@@ -9,6 +9,14 @@ const engine=process.env.MATHCANVAS_ENGINE??'chromium';
 const executablePath=process.env.MATHCANVAS_BROWSER??(engine==='chromium'?'/usr/bin/chromium':undefined);
 const browser=await require('playwright')[engine].launch({executablePath});
 const {formulaCorrespondence}=await loadContent('formula-correspondence');
+const {lessons}=await loadContent('lessons');
+// Exercise the transfers from the same worked steps that students see.
+// The logarithm law has an additional assertion about the following step.
+const exampleScenes=lessons.flatMap(l=>l.examples.flatMap((example,i)=>example.steps.flatMap((step,j)=>
+  step.transfer&&!(l.slug==="logarithm-laws"&&i===1&&j===0)?[{
+    slug:l.slug,hash:i===0?"first-example":"example-"+(i+1),step:j,
+    colors:step.transfer.parts.map(p=>p.color)
+  }]:[])));
 const filter=process.env.MATHCANVAS_SLUGS?.split(',');
 const base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000';
 const url=(slug,hash)=>base+'/learn/'+slug+(process.env.MATHCANVAS_STATIC==='1'?'.html':'')+'#'+hash;
@@ -286,13 +294,16 @@ try{
         }
       }
     }
-    for(const [slug,hash] of [["exponent-extension","example-2"],["logarithm-base-change","first-example"],["logarithm-base-change","example-2"],["tangent-line","first-example"],["tangent-line","example-2"],["definite-integrals","first-example"],["definite-integrals","example-2"],["definite-properties","example-2"]]){
+    for(const {slug,hash,step,colors} of exampleScenes){
       if(filter&&!filter.includes(slug))continue;
       await page.emulateMedia({reducedMotion:"no-preference"});
       await page.goto(url(slug,hash),{waitUntil:"networkidle"});
-      if(["tangent-line","definite-integrals","definite-properties"].includes(slug))await page.locator(".task-pane:visible .example .step-next:visible").click();
+      async function toStep(){
+        for(let i=0;i<step;i++)await page.locator(".task-pane:visible .example .step-next:visible").click();
+      }
+      await toStep();
       const motion=page.locator('.task-pane:visible .walkthrough-current .formula-transfer');
-      await inspectScene(motion,["#176c82","#936114"],slug+"-"+hash);
+      await inspectScene(motion,colors,slug+"-"+hash+(step?"-step-"+(step+1):""));
       if(slug==="logarithm-base-change"){
         const at=await motion.evaluate(root=>{
           const box=cls=>root.querySelector(cls).getBoundingClientRect();
@@ -308,7 +319,7 @@ try{
       }
       await page.emulateMedia({reducedMotion:"reduce"});
       await page.reload({waitUntil:"networkidle"});
-      if(["tangent-line","definite-integrals","definite-properties"].includes(slug))await page.locator(".task-pane:visible .example .step-next:visible").click();
+      await toStep();
       await motion.waitFor();
       assert.equal(await motion.evaluate(el=>el.getAnimations({subtree:true}).length),0);
       assert.equal(await motion.locator(".transfer-result .formula").count(),1);

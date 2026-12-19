@@ -20,10 +20,6 @@ export function refineMath1Algebra(drafts:ReturnType<typeof defineMathOneLesson>
    if(exact)supplement.answerExerciseId=exact.id;
   }
  }
- const substitution=drafts.find(d=>d.lesson.slug==='m1-substitution')!;
- substitution.lesson.examples[0].steps[0].text=m`二乗するのは $x$ だけで、係数 $2$ は外側です。二か所の $x$ に $(-3)$ を入れます。`;
- substitution.lesson.examples[0].steps=substitution.lesson.examples[0].steps.slice(0,2);
- substitution.lesson.examples[1].steps=substitution.lesson.examples[1].steps.slice(0,2);
  const roots=drafts.find(d=>d.lesson.slug==='m1-square-roots')!;
  roots.lesson.examples[1].steps=[{title:'二乗して確かめる',text:m`$3^2=(-3)^2=9$ なので、$9$ の平方根は $3,-3$ です。`}];
  const rootSupplement=roots.lesson.supplements.find(s=>s.id==='all-roots')!;

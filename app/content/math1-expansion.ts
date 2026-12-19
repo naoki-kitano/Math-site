@@ -13,9 +13,8 @@ export const expansion=defineMathOneLesson({
   ],
   rule:m`一つの項を、相手の括弧のすべての項に掛けます。すべての積を書いてから、同類項をまとめます。`,
   examples:[
-    {id:"one",guidedIds:["m1-distributive-expansion-g-one-v1"],title:"負の係数も各項に掛ける",prompt:m`$-3x(2x-5)$ を展開しなさい。`,steps:[
-      {title:"掛ける相手を二つ書く",text:m`$-3x$ を $2x$ と $-5$ の両方に掛けます。`,tex:m`(-3x)(2x)+(-3x)(-5)`},
-      {title:"符号と文字を計算する",text:m`最初の積は、係数が $(-3)\cdot2=-6$、文字の部分が $x\cdot x=x^2$ なので $-6x^2$。次の積は $(-3)\cdot(-5)\cdot x=15x$。答えは $-6x^2+15x$ です。`},
+    {id:"one",guidedIds:["m1-distributive-expansion-g-one-v1"],title:"負の係数を各項に掛ける",prompt:m`$-3x(2x-5)$ を展開しなさい。`,steps:[
+      {title:"",text:m`$-3x$ を両方の項に掛けます。後ろの積は、負の係数どうしを掛けるので係数が正になります。`,tex:m`\begin{aligned}&\textcolor{#176c82}{(-3x)}\cdot2x+\textcolor{#176c82}{(-3x)}\cdot(-5)\\&=-6x^2+15x\end{aligned}`},
     ]},
     {id:"two",guidedIds:["m1-distributive-expansion-g-two-v1"],title:"二つの括弧を展開する",prompt:m`$(2x-1)(x+3)$ を展開しなさい。`,steps:[
       {title:"前の括弧を二項に分ける",text:m`後ろの括弧全体に、まず $2x$、次に $-1$ を掛けます。`,tex:m`2x(x+3)-(x+3)`},

@@ -12,13 +12,13 @@ export const collecting=defineMathOneLesson({
   ],
   rule:m`足し算では同じ文字の部分の係数をまとめます。括弧の前の負号は、中のすべての項に作用します。`,
   examples:[
-    {id:"collect",guidedIds:["m1-like-terms-g-collect-v1"],title:"同じ次数の項をそろえる",prompt:m`$3x^2-2x+5x-x^2$ を簡単にしなさい。`,steps:[
-      {title:"文字の部分で組にする",text:m`二次の項は $3x^2,-x^2$、一次の項は $-2x,5x$ です。`},
-      {title:"係数を計算する",text:m`$(3-1)x^2+(-2+5)x=2x^2+3x$。$x^2$ と $x$ は一つにまとめません。`},
+    {id:"collect",guidedIds:["m1-like-terms-g-collect-v1"],title:"同類項が打ち消し合うとき",prompt:m`$3x^2-4x-3x^2+6x$ を簡単にしなさい。`,steps:[
+      {title:"",text:m`$x^2$ の項を隣に並べます。移すのは符号を含めた $-3x^2$ です。`,tex:m`3x^2-3x^2-4x+6x`,transfer:{"source":"3x^2-4x\\textcolor{#176c82}{-3x^2}+6x","target":"3x^2\\textcolor{#176c82}{-3x^2}-4x+6x","parts":[{"tex":"-3x^2","color":"#176c82"}]}},
+      {title:"",text:m`二次の項の係数は $3-3=0$。一次の項だけが残ります。`,tex:m`\cancel{3x^2}-\cancel{3x^2}-4x+6x=2x`},
     ]},
-    {id:"brackets",guidedIds:["m1-like-terms-g-brackets-v1"],title:"式全体を引く",prompt:m`$(4x+1)-(x-3)$ を簡単にしなさい。`,steps:[
-      {title:"引く括弧の各項を見る",text:m`$x-3$ 全体を引くので $-x+3$ になります。式は $4x+1-x+3$ です。`},
-      {title:"同類項をまとめる",text:m`$(4-1)x+(1+3)=3x+4$。定数も $1-3$ ではなく $1+3$ です。`},
+    {id:"brackets",guidedIds:["m1-like-terms-g-brackets-v1"],title:"括弧の中の順が違うとき",prompt:m`$(2x-5)-(3-4x)$ を簡単にしなさい。`,steps:[
+      {title:"",text:m`後ろの括弧全体に $-1$ を掛けます。$-4x$ を引くと $+4x$ です。`,tex:m`\begin{aligned}&2x-5-(3-4x)\\&=2x-5\textcolor{#176c82}{-3}\textcolor{#936114}{+4x}\end{aligned}`},
+      {title:"",text:m`$x$ の項どうし、定数どうしをまとめます。`,tex:m`(2+4)x-5-3=6x-8`},
     ]},
   ],
   supplements:[
@@ -73,13 +73,13 @@ export const terms=defineMathOneLesson({
   ],
   rule:m`項は符号を含めて読みます。次数を答える前に、すべての文字を見るのか、指定された文字だけを見るのかを確かめます。`,
   examples:[
-    {id:"terms",guidedIds:["m1-terms-degree-g-terms-v1"],title:"省かれた係数を補う",prompt:m`$4x^2-x-7$ の項、$x$ の係数、定数項、次数を答えなさい。`,steps:[
-      {title:"和として読む",text:m`$4x^2+(-x)+(-7)$ とすると、項は $4x^2,-x,-7$。`},
-      {title:"符号と次数を確かめる",text:m`$-x=(-1)x$ なので係数は $-1$、定数項は $-7$。各項の次数は $2,1,0$ なので、式の次数は $2$ です。`},
+    {id:"terms",guidedIds:["m1-terms-degree-g-terms-v1"],title:"符号を含めて項を読む",prompt:m`$4x^2-x-7$ の項、$x$ の係数、定数項、次数を答えなさい。`,steps:[
+      {title:"",text:m`和の形にすると、項は $4x^2,\,-x,\,-7$ です。`,tex:m`4x^2+(-x)+(-7)`},
+      {title:"",text:m`$-x=(-1)x$ なので、$x$ の係数は $-1$。定数項は $-7$、最高の次数は $2$ です。`},
     ]},
-    {id:"variable",guidedIds:["m1-terms-degree-g-variable-v1"],title:"見る文字によって読み分ける",prompt:m`$-2x^3y^2$ の係数と次数を、すべての文字に着目した場合と $x$ だけに着目した場合について答えなさい。`,steps:[
-      {title:"文字全体を見る",text:m`数の部分は $-2$、文字の指数の和は $3+2=5$。係数 $-2$、次数 $5$ です。`},
-      {title:"指定以外を係数に含める",text:m`$(-2y^2)x^3$ と読むと、$x$ については係数 $-2y^2$、次数 $3$ です。`},
+    {id:"variable",guidedIds:["m1-terms-degree-g-variable-v1"],title:"どの文字に着目するか",prompt:m`$-3x^2y^4$ の係数と次数を、すべての文字に着目した場合と $y$ だけに着目した場合について答えなさい。`,steps:[
+      {title:"",text:m`両方の文字を数えると、係数は $-3$、次数は $2+4=6$ です。`,tex:m`-3\cdot\textcolor{#176c82}{x^2}\cdot\textcolor{#176c82}{y^4}`},
+      {title:"",text:m`$y$ だけに着目すると、$x$ も係数の一部です。係数は $-3x^2$、次数は $4$ です。`,tex:m`\textcolor{#936114}{(-3x^2)}\textcolor{#176c82}{y^4}`},
     ]},
   ],
   supplements:[

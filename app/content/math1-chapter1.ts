@@ -22,10 +22,9 @@ const numbers = defineMathOneLesson({
       {title:"表している値を見る",text:m`$-4=\dfrac{-4}{1}$、$0.6=\dfrac35$、$\sqrt{16}=4$。整数も分数で表せます。`},
       {title:"重なりを残して答える",text:m`$-4$ と $\sqrt{16}$ は整数・有理数。$0.6$ は有理数。$\sqrt2$ は無理数です。いずれも実数です。`},
     ]},
-    {id:"repeat",guidedIds:["m1-real-numbers-g-repeat-v1"],title:"繰り返す部分を引き算で消す",prompt:m`$0.272727\ldots$（$27$ がずっと繰り返す）を分数で表しなさい。`,steps:[
-      {title:"同じ並びになるようにずらす",text:m`この数を $a$ とおきます。繰り返しは二桁なので $100$ 倍すると、小数部分が元と同じになります。`,tex:m`a=0.272727\ldots,\qquad100a=27.272727\ldots`},
-      {title:"差を取る",text:m`$100a-a=27$ より $99a=27$。小数を途中で切らず、繰り返し全体をそろえています。`},
-      {title:"約分する",text:m`$a=\dfrac{27}{99}=\dfrac3{11}$。分数で表せるので有理数です。`},
+    {id:"repeat",guidedIds:["m1-real-numbers-g-repeat-v1"],title:"何倍すると小数部分がそろうか",prompt:m`$0.135135\ldots$（$135$ の繰り返し）を分数で表しなさい。`,steps:[
+      {title:"",text:m`この数を $a$ とします。繰り返しは $3$ 桁なので、$1000$ 倍すると小数部分がそろいます。`,tex:m`\begin{aligned}1000a&=135.\textcolor{#176c82}{135135\ldots}\\ a&=\phantom{13}0.\textcolor{#176c82}{135135\ldots}\end{aligned}`},
+      {title:"",text:m`$1000a$ から $a$ を引くと、同じ小数部分がすべて消えます。`,tex:m`\begin{aligned}1000a-a&=135\\999a&=135\\a&=\frac{135}{999}=\frac5{37}\end{aligned}`},
     ]},
   ],
   supplements:[
@@ -73,15 +72,11 @@ const substitution = defineMathOneLesson({
   ],
   rule:m`まずすべての文字を括弧付きの数に置き換えます。累乗の範囲を確かめてから計算し、分数の足し算では分母をそろえます。`,
   examples:[
-    {id:"negative",guidedIds:["m1-substitution-g-negative-v1"],title:"負の数を代入する",prompt:m`$x=-3$ のとき、$2x^2-x$ の値を求めなさい。`,steps:[
-      {title:"二か所の文字を置き換える",text:m`二乗される数は $x$ です。後ろの $-x$ は、負の数をさらに引く形になります。`,tex:m`2(-3)^2-(-3)`},
-      {title:"累乗を先に計算する",text:m`$(-3)^2=9$ なので、$2\cdot9-(-3)=18+3=21$。`},
-      {title:"二乗の範囲を確かめる",text:m`答えは $21$。係数 $2$ は二乗の外にあり、二乗するのは $-3$ だけです。`},
+    {id:"negative",guidedIds:["m1-substitution-g-negative-v1"],title:"負の数を二か所に入れる",prompt:m`$x=-2$ のとき、$3x^2+2x$ の値を求めなさい。`,steps:[
+      {title:"",text:m`二乗するのは $x$ だけです。後ろの $2x$ では、負の数をそのまま $2$ 倍します。`,tex:m`\begin{aligned}&3\cdot\textcolor{#176c82}{(-2)}^2+2\cdot\textcolor{#176c82}{(-2)}\\&=3\cdot4-4=8\end{aligned}`},
     ]},
-    {id:"fraction",guidedIds:["m1-substitution-g-fraction-v1"],title:"分数を代入する",prompt:m`$x=-\dfrac12$ のとき、$x^2+x$ の値を求めなさい。`,steps:[
-      {title:"分数全体を置き換える",text:m`$x^2$ では分子と分母の両方を二乗します。`,tex:m`\left(-\frac12\right)^2+\left(-\frac12\right)`},
-      {title:"同じ分母で足す",text:m`$\dfrac14-\dfrac12=\dfrac14-\dfrac24=-\dfrac14$。分母同士を足すのではなく、同じ大きさに分けた個数を足し引きします。`},
-      {title:"答え",text:m`$-\dfrac14$。二乗の部分は正ですが、足す数は負です。`},
+    {id:"fraction",guidedIds:["m1-substitution-g-fraction-v1"],title:"負の分数を入れる",prompt:m`$x=-\dfrac12$ のとき、$x^2+x$ の値を求めなさい。`,steps:[
+      {title:"",text:m`負の分数を二乗すると正になります。後ろの項は負のままなので、分母を $4$ にそろえて引きます。`,tex:m`\begin{aligned}&\left(-\frac12\right)^2+\left(-\frac12\right)\\&=\frac14-\frac24=-\frac14\end{aligned}`},
     ]},
   ],
   supplements:[
