@@ -49,11 +49,18 @@ test('every new correspondence diagram is registered and typesets its mathematic
  assert.ok(count>=100);
 });
 
-test('a cosine example starts with the cosine condition and preserves its single upper intersection',async()=>{
- const {default:Diagrams}=await loadDisplay('MathOneTrigDiagrams');
- const initial=renderToStaticMarkup(React.createElement(Diagrams,{slug:'m1-equal-sines',index:1,step:0,complete:false}));
- assert.ok(initial);assert.doesNotMatch(initial,/30\^|150\^/);
- assert.ok(initial.includes(String.raw`data-tex="-\tfrac12"`),'negative horizontal coordinate');
+test('the negative cosine has a single upper intersection, excluded at the open endpoint',async()=>{
+ const {default:Circle}=await loadDisplay('UpperCircle');
+ const ex=lessons.find(l=>l.slug==='m1-equal-sines').examples[1];
+ assert.match(ex.prompt,/\\cos\\theta=-\\cos40/);
+ assert.match(ex.prompt,/\\theta<140/);
+ assert.ok(!ex.steps[0].drawing);
+ const {drawing,text}=ex.steps[1];
+ assert.equal(drawing.task.mode,'abscissa');
+ assert.match(text,/条件を満たす角はありません/);
+ const html=renderToStaticMarkup(React.createElement(Circle,{task:drawing.task}));
+ assert.ok(html.includes(String.raw`data-tex="-\cos40^\circ"`),'negative horizontal coordinate');
+ assert.ok(html.includes(String.raw`data-tex="140^\circ"`),'candidate at excluded endpoint');
 });
 
 test('completing square keeps the compensating number and the outer coefficient',async()=>{

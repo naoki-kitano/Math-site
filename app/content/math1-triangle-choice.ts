@@ -48,8 +48,17 @@ export const triangleChoice=topic("m1-triangle-choice","定理の選択と三角
  m`例えば $A=30^\circ,a=1,b=\sqrt2$ なら $\sin B=\frac{\sqrt2}{2}$。$B=45^\circ,135^\circ$ のどちらも角の和が $180^\circ$ 未満なので、二つの三角形ができます。見た目で鋭角だけを選んではいけません。`,
  m`辺の長さは正で、最長辺は他の二辺の和より短い必要があります。また正弦の値は $-1$ 以上 $1$ 以下です。計算で $\sin B>1$ が出たら、その条件の三角形は存在しません。`,
 ],"既知の情報に合う方法を選び、できる三角形が一つとは限らないことも確かめます。",[
- {id:"choose-triangle-method",title:"条件から方法を選ぶ",why:"使える式と、なぜ使えるのかを条件に結び付けます。",sample:methodTasks[0],items:[chooseSines,...methodTasks.slice(1)]},
- {id:"ssa-candidates",title:"二つの角の候補を検討",why:"正弦からの候補を列挙し、残る内角が正になるものを採用します。",sample:ssa(twoTriangles),items:ssaCases.map(ssa)},
+ {id:"choose-triangle-method",title:"条件から方法を選ぶ",why:"使える式と、なぜ使えるのかを条件に結び付けます。",sample:methodTasks[0],
+  example:{title:"辺と向かいの角が分かるとき",prompt:m`三角形 $ABC$ で $A=30^\circ,B=60^\circ,BC=2$ です。$CA=b$ の求め方を理由とともに示し、長さを求めなさい。`,steps:[
+    {title:"",text:m`$BC$ と向かいの角 $A$ が分かるので、正弦定理を使えます。求める $b$ には角 $B$ を組み合わせます。`,tex:m`\frac{\textcolor{#176c82}{2}}{\textcolor{#176c82}{\sin30^\circ}}=\frac{\textcolor{#936114}{b}}{\textcolor{#936114}{\sin60^\circ}}`,drawing:{kind:"sine-model",task:{mode:"choose"}}},
+    {title:"",text:m`両辺に $\sin60^\circ$ を掛けます。`,tex:m`b=\frac{2}{\frac12}\cdot\frac{\sqrt3}{2}=2\sqrt3`},
+  ]},items:[chooseSines,...methodTasks.slice(1)]},
+ {id:"ssa-candidates",title:"二つの角の候補を検討",why:"正弦からの候補を列挙し、残る内角が正になるものを採用します。",sample:ssa(twoTriangles),
+  example:{title:"角の候補を絞る",prompt:m`三角形 $ABC$ で $A=120^\circ,BC=\sqrt6,CA=2$ です。可能な角 $B,C$ の組をすべて求めなさい。`,steps:[
+    {title:"",text:m`$BC$ と角 $A$ の組から、正弦定理で $\sin B$ を求めます。`,tex:m`\sin B=\frac{2\sin120^\circ}{\sqrt6}=\frac{\sqrt2}{2}`},
+    {title:"",text:m`$B$ の候補は $45^\circ$ と $135^\circ$。$A=120^\circ$ なので、残る二角の和は $60^\circ$。$135^\circ$ は入りません。`,tex:m`B=45^\circ,\quad C=60^\circ-45^\circ=15^\circ`},
+    {title:"",text:m`図でも、$C$ から距離 $\sqrt6$ の点のうち、$X$ では $\angle CAX=60^\circ$。$A$ の右側の点だけが条件を満たします。`,drawing:{kind:"sine-model",task:{mode:"ray"}}},
+  ]},items:ssaCases.map(ssa)},
 ],[anglePrep,proportionPrep]);
 repairCases(triangleChoice,"choose-triangle-method",["2","3","4","5","6"]);
 repairCases(triangleChoice,"ssa-candidates",["3","4","5"]);

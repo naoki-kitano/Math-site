@@ -163,17 +163,10 @@ test('trig diagrams select the sides used, including inverse and complementary r
  assert.deepEqual(diagrams("special-angles"),[["sixty","thirty"],["diagonal"]]);
  assert.deepEqual(diagrams("trig-sides-angles"),[["cosine"],["reverse"]]);
  assert.deepEqual(colors('measurement',1),[undefined,teal,ochre]);
- for(const full of [false,true]){
-  const f=figureAt('m1-triangle-choice',1,full?1:0,full);
-  const [a,c,far,near]=f.points;
-  assert.ok(far.x>near.x&&near.x>a.x);
-  for(const [i,p] of [far,near].entries()){
-   assert.ok(Math.abs(Math.hypot(c.x-p.x,c.y-p.y)-1)<1e-10);
-   assert.equal(p.color,i?ochre:teal);
-   assert.equal(p.color,f.angles[i].color);
-   assert.equal(p.color,f.edges[i+2].color);
-  }
- }
+ assert.deepEqual(diagrams("triangle-choice"),[["choose"],["ray"]]);
+ const sinB=2*Math.sin(120*Math.PI/180)/Math.sqrt(6);
+ const acute=Math.asin(sinB)*180/Math.PI;
+ assert.ok(Math.abs(acute-45)<1e-10&&acute+120<180&&180-acute+120>180);
 });
 
 test('a common chord gives equal or supplementary angles according to the side of the chord',()=>{

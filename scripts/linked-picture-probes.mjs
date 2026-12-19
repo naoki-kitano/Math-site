@@ -30,7 +30,7 @@ export async function sampleLinked(svg,{kind,task}){
       const el=r(html).width?html:mathml;
       const box=r(el);
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
-      return {name,box};
+      return {name,box,hidden:Boolean(n.closest('[opacity="0"]'))};
     });
     if(kind==="compass"){
       // Only the exterior point is given in the first frame of these two
@@ -79,7 +79,7 @@ export async function sampleLinked(svg,{kind,task}){
       const n={point:8,peak:6,sign:6,reflection:7,height:6,abscissa:6}[task.mode];
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
-      check(labels.length===({letters:5,length:6,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+      check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
     }else if(kind==="cosine-hinge"){
       check(labels.length===(val(svg,"data-time")>.62?7:6),"missing vertex or side");
     }else if(kind==="quadratic-region"){
@@ -101,13 +101,14 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle")){
+    if(["cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
-      for(const {name,box:p} of labels){
+      for(const {name,box:p,hidden} of labels){
+        if(hidden)continue;
         let hit=false;
         for(let y=p.top+1;y<=p.bottom-1&&!hit;y+=1)for(let x=p.left+.6;x<=p.right-.6;x+=1){
           const point=new DOMPoint(x,y).matrixTransform(local);
@@ -965,16 +966,32 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function sineModel(t){
     const k=x=>Math.min(1,Math.max(0,x));
-    if(task.mode==="letters"||task.mode==="length"){
-      const exact=task.mode==="length",A=exact?56:45,B=exact?56+126*Math.sqrt(3):314,C=exact?B:197;
+    if(task.mode==="ray"){
+      const arm=required("[data-reach]"),past=required("[data-rejected]");
+      const dx=val(arm,"x2")-val(arm,"x1"),dy=val(arm,"y2")-val(arm,"y1");
+      compare(Math.hypot(dx,dy)/70,Math.sqrt(6));
+      compare(Math.atan2(dy,dx),Math.PI*(.75-.5*k((t-.08)/.78)));
+      const ax=val(arm,"x1")+70;
+      compare(Math.hypot(ax-val(arm,"x1"),152-val(arm,"y1"))/70,2);
+      check(val(past,"x2")<ax,"second solution on wrong side");
+      if(t===1){
+        compare(val(arm,"y2"),152);
+        check(val(arm,"x2")>ax,"lost valid ray");
+      }
+      return;
+    }
+    if(["letters","length","choose"].includes(task.mode)){
+      const exact=task.mode!=="letters",both=task.mode==="choose",h=both?118:126;
+      const A=both?39:exact?56:45,C=exact?A+h*Math.sqrt(3):197,B=both?C+h/Math.sqrt(3):exact?C:314;
       check(all("[data-tex]").map(el=>el.dataset.tex).slice(3,5).join()===(exact?"2,b":"y,x"),"wrong side names");
       for(const [name,u,x] of [["a",k((t-.05)/.38),B],["b",k((t-.52)/.38),A]]){
         const e=required('[data-edge="'+name+'"]');
         compare(val(e,"x1"),x);compare(val(e,"x2"),x+(C-x)*u);
-        compare(val(e,"y2"),171-126*u);
+        compare(val(e,"y2"),171-h*u);
         check(e.getAttribute("stroke")===required('[data-corner="'+name.toUpperCase()+'"]').getAttribute("stroke"),"wrong angle paired");
       }
-      if(exact)compare(Math.hypot(B-A,126)/126,2);
+      if(both)compare(Math.hypot(C-A,h)/Math.hypot(B-C,h),Math.sqrt(3));
+      else if(exact)compare(Math.hypot(B-A,h)/h,2);
       return;
     }
     const a=task.mode==="radius"?45:60;
