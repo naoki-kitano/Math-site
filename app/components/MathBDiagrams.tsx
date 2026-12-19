@@ -42,24 +42,6 @@ function CriticalRegion() {
   </figure>;
 }
 
-function Binomial() {
-  const weights = [1, 5, 10, 10, 5, 1];
-  return <figure className="math-b-figure">
-    <svg viewBox="0 0 360 205" role="img" aria-label="表の回数別の並びの数。表が2回の棒は10通り">
-      <path d="M25 10 V158 H337" fill="none" stroke={ink} />
-      {weights.map((weight, k) => {
-        const x = 50 + k * 49;
-        const y = 158 - weight * 9.5;
-        return <g key={k}>
-          <rect x={x - 13} y={y} width="26" height={158 - y} fill={k === 2 ? accent : selected} stroke={k === 2 ? ink : "none"} />
-          <Label x={x} y={165} text={`$${k}$`} width={40} />
-          <Label x={x} y={y - 31} text={`$${weight}$`} width={46} />
-        </g>;
-      })}
-    </svg><figcaption><MathText text={m`横軸は表の回数、棒の高さは並びの数。表が $2$ 回の確率は $\frac{10}{32}=\frac5{16}$ です。`} /></figcaption>
-  </figure>;
-}
-
 function ConfidenceInterval() {
   return <figure className="math-b-figure">
     <svg viewBox="0 0 360 114" role="img" aria-label="標本平均45を中心とした区間、43.04から46.96まで">
@@ -92,7 +74,6 @@ export function mathBExampleVisualSteps(slug: string, index: number): ReactNode[
   if (index !== 0) return [];
   switch (slug) {
     case "mb-two-sided-test": return [<CriticalRegion key="test" />];
-    case "mb-binomial-distribution": return [<Binomial key="Binomial" />];
     case "mb-mean-interval": return [<ConfidenceInterval key="ConfidenceInterval" />];
     case "mb-data-function": return [<DataLine key="DataLine" />];
     default: return [];

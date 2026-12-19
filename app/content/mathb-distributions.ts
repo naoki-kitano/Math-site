@@ -190,8 +190,36 @@ export const distributionBanks=[
      {title:"",text:m`各回の分散はどちらも $9$ ですが、二つのずれが打ち消し合うので、足した $18$ は和の分散になりません。`,tex:m`(X-5)+(Y-5)=0`},
    ]}}
  ],sec[1]),
- B(chapter,"binomial-distribution","二項分布","同じ条件の独立な試行で、成功の回数を数えます。",[m`各回の成功確率が一定の $p$、試行が独立、回数が $n$ のとき、成功回数は二項分布 $B(n,p)$ です。`,m`$P(X=k)={}_nC_kp^k(1-p)^{n-k}$（$0\le k\le n$）。成功の位置と、一つの並びの確率を掛けます。`,m`$E(X)=np,V(X)=np(1-p)$。非復元抽出では成功確率が変わり独立でもないため、一般には二項分布を使えません。`],"成功とは何かを決め、回数・独立性・一定確率を確かめます。",[S("exact","ちょうどの回数","成功の位置を選びます。",nums.map(n=>binomial(n))),S("tail","少なくとも一回","$0$回の余事象にします。",nums.map(n=>binomial(n,true))),S("moments","回数の平均と分散","独立な$0$・一の変数の和として考えます。",nums.map(binomialMoment))],sec[2]),
- B(chapter,"continuous-distribution","連続分布と確率密度","確率を表すのは、曲線の高さではなく面積です。",[m`連続分布では区間の確率を、その区間と密度曲線で囲まれた面積で表します。密度は非負、全体の面積は $1$ です。`,m`一点だけの確率は $0$ です。そのため端を含むかどうかで区間確率は変わりません。ここでは長方形の面積で計算できる一様分布から始めます。`],"高さと面積を混同しないよう、区間の幅を確かめます。",[S("interval","区間の確率","幅と高さを掛けます。",nums.map(n=>uniform(n))),S("point","区間と一点の確率","密度を面積に直すときは、区間の幅を使います。",nums.map(n=>uniform(n,true)))],sec[2]),
+ B(chapter,"binomial-distribution","二項分布","同じ条件の独立な試行で、成功の回数を数えます。",[m`各回の成功確率が一定の $p$、試行が独立、回数が $n$ のとき、成功回数は二項分布 $B(n,p)$ です。`,m`$P(X=k)={}_nC_kp^k(1-p)^{n-k}$（$0\le k\le n$）。成功の位置と、一つの並びの確率を掛けます。`,m`$E(X)=np,V(X)=np(1-p)$。非復元抽出では成功確率が変わり独立でもないため、一般には二項分布を使えません。`],"成功とは何かを決め、回数・独立性・一定確率を確かめます。",[
+  {...S("exact","ちょうどの回数","成功の位置を選びます。",nums.map(n=>binomial(n))),
+   example:{title:"赤が出る位置を選ぶ",prompt:m`赤玉 $2$ 個、白玉 $1$ 個から毎回戻して等確率で独立に $4$ 回引きます。赤が $2$ 回出る確率を求めなさい。`,steps:[
+     {title:"",text:"赤が出る $2$ か所を選べば、残りは白です。並びは ${}_4 C_2=6$ 通りあります。",drawing:{kind:"distribution-cases",task:{mode:"positions"}}},
+     {title:"",text:m`どの並びも赤が $2$ 回、白が $2$ 回。各並びの確率は同じです。`,tex:m`\left(\frac23\right)^2\left(\frac13\right)^2=\frac4{81}`},
+     {title:"",text:m`異なる並びが同時に出ることはないので、六つの確率を足します。`,tex:m`6\times\frac4{81}=\frac8{27}`},
+   ]}},
+  {...S("tail","少なくとも一回","$0$回の余事象にします。",nums.map(n=>binomial(n,true))),
+   example:{title:"一通りの余事象を使う",prompt:m`赤玉 $2$ 個、白玉 $1$ 個から毎回戻して等確率で独立に $4$ 回引きます。赤の回数 $X$ が $1$ 以上になる確率を求めなさい。`,steps:[
+     {title:"",text:m`赤が $1$ 回以上出る場合をすべて数えるより、赤が $0$ 回の方が簡単です。白だけを $4$ 回引く一通りです。`,tex:m`P(X=0)=\left(\frac13\right)^4=\frac1{81}`},
+     {title:"",text:m`赤の回数は $0$ 回か $1$ 回以上なので、求める確率は残りの分です。`,tex:m`P(X\ge1)=1-\frac1{81}=\frac{80}{81}`},
+   ]}},
+  {...S("moments","回数の平均と分散","独立な$0$・一の変数の和として考えます。",nums.map(binomialMoment)),
+   example:{title:"一回分から回数の分散へ",prompt:m`公平なさいころを独立に $12$ 回投げます。$6$ が出る回数 $X$ の期待値と分散を求めなさい。`,steps:[
+     {title:"",text:m`一回の試行で $6$ が出る確率は $\frac16$。出れば $1$、出なければ $0$ として、その和 $X$ は二項分布 $B(12,\frac16)$ に従います。`},
+     {title:"",text:m`一回分の平均は $\frac16$、分散は $\frac16\cdot\frac56$。独立なので、どちらも $12$ 回分を足します。`,tex:m`E(X)=12\cdot\frac16=2,\quad V(X)=12\cdot\frac16\cdot\frac56=\frac53`},
+   ]}}
+ ],sec[2]),
+ B(chapter,"continuous-distribution","連続分布と確率密度","確率を表すのは、曲線の高さではなく面積です。",[m`連続分布では区間の確率を、その区間と密度曲線で囲まれた面積で表します。密度は非負、全体の面積は $1$ です。`,m`一点だけの確率は $0$ です。そのため端を含むかどうかで区間確率は変わりません。ここでは長方形の面積で計算できる一様分布から始めます。`],"高さと面積を混同しないよう、区間の幅を確かめます。",[
+  {...S("interval","区間の確率","幅と高さを掛けます。",nums.map(n=>uniform(n))),
+   example:{title:"面積のある区間を選ぶ",prompt:m`$X$ の確率密度は $0\le x\le6$ で $\frac16$、その外で $0$ です。$P(4\le X\le9)$ を求めなさい。`,steps:[
+     {title:"",text:m`$4$ から $9$ のうち、$6$ を超える部分は高さが $0$。面積があるのは $4$ から $6$ です。`,drawing:{kind:"distribution-cases",task:{mode:"support"}}},
+     {title:"",text:m`幅 $6-4=2$ に、密度 $\frac16$ を掛けます。`,tex:m`P(4\le X\le9)=2\times\frac16=\frac13`},
+   ]}},
+  {...S("point","区間と一点の確率","密度を面積に直すときは、区間の幅を使います。",nums.map(n=>uniform(n,true))),
+   example:{title:"端の一点を含めると",prompt:m`$X$ の確率密度は $0\le x\le10$ で $\frac1{10}$、その外で $0$ です。$P(3\le X\le7)$ と $P(3<X\le7)$ を求めなさい。`,steps:[
+     {title:"",text:m`区間全体の幅は $4$。右端を $3$ まで戻すと幅は $0$ なので $P(X=3)=0$ です。`,drawing:{kind:"probability",task:{kind:"point",end:10,left:3,right:7}}},
+     {title:"",text:m`二つの範囲の違いは $3$ の一点だけです。どちらも幅 $4$、高さ $\frac1{10}$ の面積です。`,tex:m`P(3\le X\le7)=P(3<X\le7)=\frac25`},
+   ]}}
+ ],sec[2]),
  B(chapter,"normal-distribution","正規分布と標準化","平均からのずれを、標準偏差何個分かで表します。",[m`正規分布 $N(\mu,\sigma^2)$ は平均 $\mu$ を中心に左右対称です。第二の数は分散で、標準偏差は $\sigma>0$ です。`,m`$Z=\frac{X-\mu}{\sigma}$ とすると標準正規分布 $N(0,1)$ になります。確率は面積の表から読みます。左右の半分はそれぞれ $\frac12$ です。`],"境界も同じ式で標準化してから、求める面積を決めます。",[S("middle","中央の区間確率","標準化して対称な二つの面積を足します。",nums.map(n=>normalQuestion(n))),S("tail","片側の確率","半分の面積から表の値を引きます。",nums.map(n=>normalQuestion(n,true)))],sec[2])
 ];
 const normalBank=distributionBanks.find(b=>b.lesson.slug==="mb-normal-distribution")!;

@@ -22,6 +22,27 @@ function Plot({height, description, children}: {height:number; description:strin
 
 // Set foreignObject coordinates directly. Moving a parent group can leave
 // HTML labels behind their SVG marks in WebKit.
+function RedOnce({stage,reduce}: Props){
+  const t=useAnimatedStage(stage,reduce);
+  return <Plot height={150} description={stage?"赤を1回引く並びは赤白白、白赤白、白白赤。どの並びも確率は27分の4。":"3回のうち最初だけ赤。赤白白の確率は27分の4。"}>
+    {["1","2","3"].map((v,i)=><Label key={v} x={47+i*52} y={0} width={52}>{m`$${v}$回目`}</Label>)}
+    <Label x={256} y={0} width={91}>確率</Label>
+    {[0,1,2].map(i=>{
+      const y=51+38*i;
+      const appear=i===0?1:Math.min(1,Math.max(0,(t-.35*(i-1))/.48));
+      return <g key={i} data-one-red={i} opacity={appear}>
+        {[0,1,2].map(j=><g key={j}>
+          <circle cx={47+j*52} cy={y} r={15} fill={j===i?"#fce2de":"white"}
+            stroke={j===i?"#ad3838":axis} strokeWidth={2}/>
+          <Label x={47+j*52} y={y-15} width={26}>{j===i?"赤":"白"}</Label>
+        </g>)}
+        <path d={`M178 ${y}h32m-7 -5 7 5 -7 5`} fill="none" stroke={axis} strokeWidth={2}/>
+        <Label x={256} y={y-16} width={76}>{m`$\frac4{27}$`}</Label>
+      </g>;
+    })}
+  </Plot>;
+}
+
 function CoinCounts({stage, reduce}: Props) {
   const t = useAnimatedStage(stage, reduce);
   const orders = ['裏裏', '表裏', '裏表', '表表'];
@@ -175,6 +196,7 @@ export default function MathBStatisticsStructure({kind,stage,reduce}:Props) {
   const props = {kind: scene, stage, reduce};
   let plot:ReactNode;
   switch(scene){
+    case 'red-once': plot=<RedOnce {...props}/>; break;
     case 'coins': plot=<CoinCounts {...props}/>; break;
     case 'averages': plot=<PairMeans averaged={stage>0}/>; break;
     case 'affine-distances': plot=<AffineDistances {...props}/>; break;
