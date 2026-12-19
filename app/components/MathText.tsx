@@ -18,6 +18,10 @@ export function Formula({ tex, display = false, prose = false }: { tex: string; 
   let html: string | undefined;
   try {
     html = katex.renderToString(prose ? inProse(tex) : tex, { displayMode: display, throwOnError: true, strict: "error", trust: false, output: "htmlAndMathml" });
+    // Inside a scaled SVG WebKit can round the native MathML fraction rule
+    // to zero pixels. Preserve explicit rules (including barless binomials).
+    // Prose uses KaTeX's HTML layer and retains its normal stroke width.
+    html = html.replaceAll("<mfrac>", '<mfrac linethickness="2px">');
   } catch { /* Keep an explicit, accessible fallback for invalid content. */ }
   return html === undefined
     ? <span role="alert" className="math-error">数式を表示できませんでした。再読み込みしてください。</span>

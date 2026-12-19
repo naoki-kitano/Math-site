@@ -3,10 +3,57 @@ import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type SumColumnsTask={mode:"reverse"|"ratio"};
+export type SumColumnsTask={mode:"reverse"|"ratio"|"adjacent"|"wide"|"twice"|"half"};
 const ink="#14304c",teal="#006c74",gold="#915100";
+function Reciprocals({wide,t}:{wide:boolean;t:number}){
+ const gap=wide?2:1,count=5+gap;
+ const x=(i:number)=>(i+.5)*336/count;
+ const slide=phase(t,.12,.54)*gap,group=phase(t,.56,.78);
+ const description=wide?"下段を二列右へずらす。3分の1から5分の1が消え、1、2分の1、マイナス6分の1、マイナス7分の1が残る。":
+   "下段を一列右へずらす。2分の1から5分の1が消え、1とマイナス6分の1が残る。";
+ return <svg viewBox="0 0 336 132" data-time={t} fill="none" role="img" aria-label={description}>
+   {Array.from({length:count},(_,i)=>{
+     const match=i>=gap&&i<5;
+     return <rect key={i} data-cancel={match} x={x(i)-22} y={4} width={44} height={123} rx={8} opacity={group}
+       fill={match?"#dfe7ee":i<gap?"#cceae8":"#f6e7cd"} fillOpacity={match ? .48 : .82}/>;
+   })}
+   {[0,1,2,3,4].map(i=><g key={i}>
+     <Label x={x(i)} y={33} height={60} color={i<gap?teal:ink} tex={i===0?"1":`\\dfrac1{${i+1}}`}/>
+     <g data-fraction={i+gap+1}>
+       <Label x={x(i+slide)} y={98} height={60} color={i+gap>=5?gold:ink} tex={`\\dfrac{-1}{${i+gap+1}}`}/>
+     </g>
+   </g>)}
+ </svg>;
+}
+
+function Weights({half,t}:{half:boolean;t:number}){
+ const x=(i:number)=>84+47*i;
+ const slide=phase(t,.12,.5);
+ const label=half?"\\tfrac12 S":"2S";
+ const description=`${half?"2分の1":"2"}のk乗の係数。下段を一列右へ送ると、上から下を引いた係数は1が五つとマイナス5。`;
+ return <svg viewBox="0 0 350 188" data-time={t} fill="none" role="img" aria-label={description}>
+   <path d="M56 6V182M7 40H341M7 133H341" stroke="#b2c4d4" strokeWidth={1.6}/>
+   <Label x={28} y={19} tex="k" color={ink}/>
+   <Label x={28} y={64} tex="S" color={ink}/>
+   <g data-factor="" opacity={phase(t,.5,.53)}><Label x={28} y={109} width={54} height={44} tex={label} color={teal}/></g>
+   <Label x={28} y={159} words="差" color={ink}/>
+   {[0,1,2,3,4,5].map(i=><g key={i}>
+     <Label x={x(i)} y={19} tex={String(i+1)} color={ink}/>
+     {i<5&&<>
+       <Label x={x(i)} y={64} tex={String(i+1)} color={ink}/>
+       <g data-weight={i+1}><Label x={x(i+slide)} y={109} tex={String(i+1)} color={teal}/></g>
+     </>}
+     <g data-difference={i<5?1:-5} opacity={phase(t,.53+i*.068,.64+i*.068)}>
+       <Label x={x(i)} y={159} tex={i<5?"1":"-5"} color={i<5?ink:gold}/>
+     </g>
+   </g>)}
+ </svg>;
+}
+
 function Columns({task,reduced}:{task:SumColumnsTask;reduced:boolean}){
  const t=useSweep(reduced,4350);
+ if(task.mode==="adjacent"||task.mode==="wide")return <Reciprocals wide={task.mode==="wide"} t={t}/>;
+ if(task.mode==="twice"||task.mode==="half")return <Weights half={task.mode==="half"} t={t}/>;
  const reverse=task.mode==="reverse";
  const terms=Array.from({length:5},(_,i)=>reverse?3+2*i:2*(-2)**i);
  const lower=reverse?[...terms].reverse():terms.map(v=>-2*v);

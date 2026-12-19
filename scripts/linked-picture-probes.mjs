@@ -2141,6 +2141,38 @@ export async function sampleLinked(svg,{kind,task}){
   }
 
   function sumColumns(t){
+    if(task.mode==="adjacent"||task.mode==="wide"){
+      const gap=task.mode==="wide"?2:1,lower=all("[data-fraction]"),columns=all("[data-cancel]");
+      check(lower.length===5&&columns.length===5+gap,"fraction count");
+      const slide=gap*Math.min(1,Math.max(0,(t-.12)/.42));
+      for(const [i,n] of lower.entries()){
+        compare(val(n,"data-fraction"),i+1+gap);
+        compare(val(n.querySelector("foreignObject"),"x")+22,(i+slide+.5)*336/columns.length);
+      }
+      for(const [i,n] of columns.entries()){
+        check(n.dataset.cancel===String(i>=gap&&i<5),"unmatched sign");
+        if(val(n,"opacity")>0)compare(slide,gap);
+        if(t===1)compare(val(n,"opacity"),1);
+      }
+      return;
+    }
+    if(task.mode==="twice"||task.mode==="half"){
+      const lower=all("[data-weight]"),result=all("[data-difference]");
+      check(lower.length===5&&result.length===6,"missing coefficient");
+      const slide=Math.min(1,Math.max(0,(t-.12)/.38));
+      if(attr("[data-factor]","opacity")>0)compare(slide,1);
+      if(t===1)compare(attr("[data-factor]","opacity"),1);
+      for(const [i,n] of lower.entries()){
+        compare(val(n,"data-weight"),i+1);
+        compare(val(n.querySelector("foreignObject"),"x")+22,84+(i+slide)*47);
+      }
+      for(const [i,n] of result.entries()){
+        compare(val(n,"data-difference"),i<5?1:-5);
+        if(val(n,"opacity")>0)compare(slide,1);
+        if(t===1)compare(val(n,"opacity"),1);
+      }
+      return;
+    }
     const reverse=task.mode==="reverse",lower=all("[data-lower]"),result=all("[data-result]");
     const shift=reverse?0:Math.min(1,Math.max(0,(t-.21)/.33));
     const expected=reverse?[11,9,7,5,3]:[-4,8,-16,32,-64];

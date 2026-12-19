@@ -114,6 +114,50 @@ async function checkOverbar(page,slug,hash) {
   assert.ok(bounds.width>0 && longest>=.75*bounds.width,slug+" needs a visible bar across the letter ("+longest+"/"+bounds.width+" px)");
 }
 
+// A fraction can have two complete digits and still be missing its rule.
+// Measure the longest continuous stroke strictly between the two operands.
+async function checkFractions(page,hash) {
+  await page.goto(base+"/learn/mb-telescoping"+suffix+"#"+hash,{waitUntil:"networkidle"});
+  const pane=page.locator(".task-pane:not([hidden])#"+(hash==="first-example"?"examples":hash));
+  await pane.waitFor({state:"visible",timeout:6000});
+  await pane.locator(".step-next:visible").first().click();
+  const svg=pane.locator(".sum-columns svg:visible").first();
+  await svg.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  await svg.scrollIntoViewIfNeeded();
+  const gaps=await svg.evaluate(root=>{
+    const rect=root.getBoundingClientRect();
+    return [...root.querySelectorAll("mfrac")].map(node=>{
+      const box=node.getBoundingClientRect();
+      const [above,below]=[...node.children].map(c=>c.getBoundingClientRect());
+      return [box.left-rect.left,box.width,above.bottom-rect.top,below.top-rect.top];
+    });
+  });
+  assert.equal(gaps.length,9,hash+" has four positive and five negative fractions");
+  const image=(await svg.screenshot({scale:"css"})).toString("base64");
+  const bars=await page.evaluate(async({image,gaps})=>{
+    const img=new Image();img.src="data:image/png;base64,"+image;await img.decode();
+    const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;
+    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);
+    const {data}=ctx.getImageData(0,0,img.width,img.height);
+    return gaps.map(([l,w,t,b])=>{
+      let longest=0;
+      for(let y=Math.ceil(t);y<=Math.floor(b);y++){
+        let run=0;
+        for(let x=Math.floor(l);x<=Math.ceil(l+w);x++){
+          const p=(y*img.width+x)*4;
+          run=Math.min(data[p],data[p+1],data[p+2])<187&&data[p+3]>0?run+1:0;
+          longest=Math.max(run,longest);
+        }
+      }
+      return longest;
+    });
+  },{image,gaps});
+  for(const [i,[,w]] of gaps.entries()){
+    assert.ok(w>0&&bars[i]>=w*.75,hash+" fraction "+i+" needs a visible rule ("+bars[i]+"/"+w+" px)");
+  }
+}
+
 try {
   let checked=0;
   for(const width of [320,1100]){
@@ -156,7 +200,9 @@ try {
     await checkOverbar(page,"m1-set-operations","example-3");
     await checkOverbar(page,"mc-complex-point","example-2");
     await checkOverbar(page,"mb-mean-interval","first-example");
+    await checkFractions(page,"first-example");
+    await checkFractions(page,"example-2");
     await page.close();
   }
-  console.log("Verified SVG label paint ("+checked+" labels and 3 overbars at each of 2 widths).");
+  console.log("Verified SVG label paint ("+checked+" labels, 3 overbars and 18 fraction rules at each of 2 widths).");
 }finally{await browser.close();}

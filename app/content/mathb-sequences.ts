@@ -163,6 +163,8 @@ function weighted(n:number,half=false){
  const question = calculation(half?"weighted-half":"weighted",[n],v,m`$S=\sum_{k=1}^{${n}}k${half?m`\left(\frac12\right)^k`:"2^k"}$ を求めなさい。`,m`$${half?f(2**(n+1)-n-2,2**n):v}$。`,m`$S$ と公比倍した $S$ の二つの式を書き、同じべきの項どうしを引きます。`,"");
  return worked(question, alignment, m`同じべきの係数を引くと、$2\le k\le ${n}$ で $k-(k-1)=1$。右端は引く側だけなので負です。$S-${f(r*2,2)}S=\sum_{k=1}^{${n}}${half?m`\left(\frac12\right)^k`:"2^k"}-${n}${half?m`\left(\frac12\right)^{${n+1}}`:m`\cdot2^{${n+1}}`}$。`, (half?m`$\frac12 S=1-\frac1{2^{${n}}}-\frac{${n}}{2^{${n+1}}}$。両辺を $2$ 倍し $S=2-\frac{${n+2}}{2^{${n}}}=${f(2**(n+1)-n-2,2**n)}$。`:m`$-S=(2^{${n+1}}-2)-${n}\cdot2^{${n+1}}$ より $S=(${n}-1)2^{${n+1}}+2=${v}$。`));
 }
+// The first walk must not extend the square numbers visible in the lesson.
+const oddWalk=difference({index:5,first:10,offset:-1});
 export const sequenceBanks=[
  B(chapter,"sequence-terms","項と添字","何番目かと、その場所にある数を区別します。",[m`順に並べた数を数列といいます。$n$ は正の整数で、$a_1$ を初項といいます。$a_n$ は第 $n$ 項で、$a$ と $n$ の積ではありません。`,m`$a_n=2n-1$ なら $a_1=1,a_2=3,a_3=5$。$a_{n+1}$ は一つ後の項、$a_n+1$ は今の項に $1$ を足した数です。`],"添字を先に読み、一般項の文字へ代入します。",[
   {...S("term","指定された項","添字が表す場所を決めます。",terms.map(item=>term(item))),
@@ -232,10 +234,48 @@ export const sequenceBanks=[
      {title:"",text:m`一辺 $0$ から順に増えた分を足すと、一辺 $T_5$ の正方形になります。`,tex:m`(1+2+3+4+5)^2=225`},
    ]}}
  ],sec[1]),
- B(chapter,"differences","階差数列","隣り合う項の差を足して、元の項へ戻します。",[m`$a_{k+1}-a_k$ を並べたものが階差数列です。差を足すと途中の項が消えます。`,m`$a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)$ は $n\ge2$ で使い、初項は別に確かめます。`,m`数個の項から規則を予想することはできますが、その先が一意に決まるとは限りません。問題に与えられた規則を使います。`],"差を足す範囲は、求める項の一つ手前までです。",[S("odd","奇数の階差","初項に、必要な個数の差を加えます。",oddDifferences.map(difference)),S("even","偶数の階差","階差の最終番号を確かめます。",evenDifferences.map(difference))],sec[2]),
- B(chapter,"partial-fractions","部分分数分解","分数を差に直し、通分して元へ戻るか確かめます。",[m`ここでは $k$ を正の整数とし、分母は$0$になりません。$\frac1{k(k+1)}=\frac1k-\frac1{k+1}$。右辺を通分すると分子が $(k+1)-k=1$ になります。`,m`$\frac1{k(k+2)}=\frac12(\frac1k-\frac1{k+2})$。間隔が二なら分子も二になるため、係数が必要です。`],"分母だけを見て分けず、分子が一致することまで確認します。",[S("adjacent","隣り合う因数","分母をそろえて分子の差を見ます。",nums.map(n=>split(n))),{...S("gap","二つ離れた因数","通分後の係数を調整します。",nums.map((n,i)=>split(n,true,[0,1,2,1,2,3,0,4][i]))),repairExample:split(11,true,3)}],sec[2]),
- B(chapter,"telescoping","差に直して求める和","途中で消える項と、端に残る項を見分けます。",[m`$\sum_{k=1}^n(b_k-b_{k+1})=b_1-b_{n+1}$。先頭・末尾を実際に書くと消える理由が分かります。`,m`二つ先との差を二項以上足すと、端に二項ずつ残ります。ここで $n$ は正の整数です。分数を扱うときは、添字の範囲内で分母が$0$にならないことも確かめます。`],"差の添字がいくつずれるかで、端に残る項数が決まります。",[S("one","一つ先との差","部分分数へ直し、端を残します。",nums.map(n=>telescope(n))),S("two","二つ先との差","二項ずつ残る境界を確かめます。",nums.map(n=>telescope(n,true)))],sec[2]),
- B(chapter,"weighted-geometric","等差数列と等比数列の積の和","公比倍して引くと、係数の差が一定になります。",[m`$S=\sum_{k=1}^n kr^k$ では、$rS$ の指数を一つずらすと、同じ指数の係数の差が一になります。`,m`$(1-r)S=\sum_{k=1}^n r^k-nr^{n+1}$。末尾の項を忘れず、残りの等比和を計算します。ここでは $r\ne1$ を扱います。`],"同じ指数の項をそろえてから引き算します。",[S("grow","公比が二の和","元の和と二倍した和を比べます。",nums.map(n=>weighted(n))),S("decay","公比が分数の和","分数の公比でも同じ指数をそろえます。",nums.map(n=>weighted(n,true)))],sec[2])
+ B(chapter,"differences","階差数列","隣り合う項の差を足して、元の項へ戻します。",[m`$a_{k+1}-a_k$ を並べたものが階差数列です。差を足すと途中の項が消えます。`,m`$a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)$ は $n\ge2$ で使い、初項は別に確かめます。`,m`数個の項から規則を予想することはできますが、その先が一意に決まるとは限りません。問題に与えられた規則を使います。`],"差を足す範囲は、求める項の一つ手前までです。",[
+  {...S("odd","奇数の階差","初項に、必要な個数の差を加えます。",oddDifferences.map(difference)),
+   example:{prompt:oddWalk.prompt,steps:oddWalk.steps!}},S("even","偶数の階差","階差の最終番号を確かめます。",evenDifferences.map(difference))],sec[2]),
+ B(chapter,"partial-fractions","部分分数分解","分数を差に直し、通分して元へ戻るか確かめます。",[m`ここでは $k$ を正の整数とし、分母は$0$になりません。$\frac1{k(k+1)}=\frac1k-\frac1{k+1}$。右辺を通分すると分子が $(k+1)-k=1$ になります。`,m`$\frac1{k(k+2)}=\frac12(\frac1k-\frac1{k+2})$。間隔が二なら分子も二になるため、係数が必要です。`],"分母だけを見て分けず、分子が一致することまで確認します。",[
+  {...S("adjacent","隣り合う因数","分母をそろえて分子の差を見ます。",nums.map(n=>split(n))),
+   example:{title:"通分後の分子を見る",prompt:m`$k$ は正の整数です。$\frac{5}{k(k+1)}$ を二つの分数の差に直し、通分して確かめなさい。`,steps:[
+     {title:"",text:m`分母の二つの因数を使います。通分すると、分子は $(k+1)-k=1$ です。`,tex:m`\frac1k-\frac1{k+1}=\frac1{k(k+1)}`},
+     {title:"",text:m`分子を $5$ にするには、両方の分数を $5$ 倍します。`,tex:m`\frac5k-\frac5{k+1}=\frac5{k(k+1)}`},
+   ]}},
+  {...S("gap","二つ離れた因数","通分後の係数を調整します。",nums.map((n,i)=>split(n,true,[0,1,2,1,2,3,0,4][i]))),repairExample:split(11,true,3),
+   example:{title:"二つ離れた因数なら",prompt:m`$k$ は正の整数です。$\frac{5}{k(k+2)}$ を二つの分数の差に直し、通分して確かめなさい。`,steps:[
+     {title:"",text:m`今度は因数の差が $2$。通分すると、分子が $(k+2)-k=2$ になります。`,tex:m`\frac1k-\frac1{k+2}=\frac{2}{k(k+2)}`},
+     {title:"",text:m`分子を $2$ から $5$ にする倍率は $5\div2=\frac52$ です。`,tex:m`\frac52\left(\frac1k-\frac1{k+2}\right)=\frac5{k(k+2)}`},
+   ]}}
+ ],sec[2]),
+ B(chapter,"telescoping","差に直して求める和","途中で消える項と、端に残る項を見分けます。",[m`$\sum_{k=1}^n(b_k-b_{k+1})=b_1-b_{n+1}$。先頭・末尾を実際に書くと消える理由が分かります。`,m`二つ先との差を二項以上足すと、端に二項ずつ残ります。ここで $n$ は正の整数です。分数を扱うときは、添字の範囲内で分母が$0$にならないことも確かめます。`],"差の添字がいくつずれるかで、端に残る項数が決まります。",[
+  {...S("one","一つ先との差","部分分数へ直し、端を残します。",nums.map(n=>telescope(n))),
+   example:{title:"一つずらすと何が残るか",prompt:m`$\sum_{k=1}^5\frac1{k(k+1)}$ を求めなさい。`,steps:[
+     {title:"",text:m`因数の差が $1$ なので、通分すると分子が $1$ になる差を作ります。`,tex:m`\frac1{k(k+1)}=\frac1k-\frac1{k+1}`},
+     {title:"",text:m`下段を一つ右へずらすと、$\frac12$ から $\frac15$ までは逆符号の項と消し合います。`,tex:m`1-\frac16=\frac56`,drawing:{kind:"sum-columns",task:{mode:"adjacent"}}},
+   ]}},
+  {...S("two","二つ先との差","二項ずつ残る境界を確かめます。",nums.map(n=>telescope(n,true))),
+   example:{title:"二つずらすと何が残るか",prompt:m`$\sum_{k=1}^5\frac1{k(k+2)}$ を求めなさい。`,steps:[
+     {title:"",text:m`因数の差が $2$ なので、差を半分にすると分子が $1$ になります。`,tex:m`\frac1{k(k+2)}=\frac12\left(\frac1k-\frac1{k+2}\right)`},
+     {title:"",text:m`括弧の中で、引く側は分母が $2$ 大きいので下段を二つ右へずらします。両端に二項ずつ残ります。`,drawing:{kind:"sum-columns",task:{mode:"wide"}}},
+     {title:"",text:m`残った四項の和に、外に出した $\frac12$ を掛けます。`,tex:m`\frac12\left(1+\frac12-\frac16-\frac17\right)=\frac{25}{42}`},
+   ]}}
+ ],sec[2]),
+ B(chapter,"weighted-geometric","等差数列と等比数列の積の和","公比倍して引くと、係数の差が一定になります。",[m`$S=\sum_{k=1}^n kr^k$ では、$rS$ の指数を一つずらすと、同じ指数の係数の差が一になります。`,m`$(1-r)S=\sum_{k=1}^n r^k-nr^{n+1}$。末尾の項を忘れず、残りの等比和を計算します。ここでは $r\ne1$ を扱います。`],"同じ指数の項をそろえてから引き算します。",[
+  {...S("grow","公比が二の和","元の和と二倍した和を比べます。",nums.map(n=>weighted(n))),
+   example:{title:"同じ指数の係数を比べる",prompt:m`$S=\sum_{k=1}^5 k2^k$ を求めなさい。`,steps:[
+     {title:"",text:m`$2^k$ の係数を並べます。$2$ 倍すると指数が一つ増えるので、下段を一つ右へずらします。`,drawing:{kind:"sum-columns",task:{mode:"twice"}}},
+     {title:"",text:m`$S$ から $2S$ を引くと、係数は $1$ が五つ。$2^6$ は引く側だけにあるので $-5$ です。`,tex:m`-S=\sum_{k=1}^52^k-5\cdot2^6`},
+     {title:"",text:m`初めの五項は等比数列の和で、$2^6-2=62$。$-S=62-320$ です。`,tex:m`S=258`},
+   ]}},
+  {...S("decay","公比が分数の和","分数の公比でも同じ指数をそろえます。",nums.map(n=>weighted(n,true))),
+   example:{title:"分数でも指数をそろえる",prompt:m`$S=\sum_{k=1}^5 k\left(\frac12\right)^k$ を求めなさい。`,steps:[
+     {title:"",text:m`$\left(\frac12\right)^k$ の係数を並べます。半分にすると指数が一つ増えます。`,drawing:{kind:"sum-columns",task:{mode:"half"}}},
+     {title:"",text:m`$S$ から $\frac12 S$ を引くと、最初の五列は係数が $1$。最後の列は $0-5=-5$ です。`,tex:m`\frac12 S=\sum_{k=1}^5\left(\frac12\right)^k-\frac{5}{64}`},
+     {title:"",text:m`等比数列の和は $1-\frac1{32}$。よって $\frac12 S=\frac{62-5}{64}$ です。`,tex:m`S=2\times\frac{57}{64}=\frac{57}{32}`},
+   ]}}
+ ],sec[2])
 ];
 for(const b of sequenceBanks)if(["mb-arithmetic-sum","mb-geometric-sum"].includes(b.lesson.slug))b.lesson.section=sec[0];
 const powersBank=sequenceBanks.find(b=>b.lesson.slug==="mb-power-sums")!;
