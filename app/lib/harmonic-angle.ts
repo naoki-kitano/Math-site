@@ -5,7 +5,7 @@ import {piRatio} from "./radians";
 export type Phase=30|-30|45|-45|60|-60|135|-135;
 type Pair={phase:Phase};
 export type Harmonic=
-  | Pair&{mode:"combine";guided?:boolean}
+  | {mode:"combine";phase:Phase|150;guided?:boolean}
   | Pair&{mode:"unrestricted"}
   | Pair&{mode:"extrema";end:30|45|60|90|360}
   | Pair&{mode:"roots";level:0|1|"sqrt3"};
@@ -13,12 +13,13 @@ export type Harmonic=
 const m=String.raw;
 export const radians=(a:number)=>a*Math.PI/180;
 export const signedPi=(a:number)=>(a>0?"+":"")+piRatio(a);
-export function coefficients({phase}:Pair){
+export function coefficients({phase}:Pick<Harmonic,"phase">){
   const u=Math.abs(phase);
-  const equal=u===45||u===135;
+  const reference=u>90?180-u:u;
+  const equal=reference===45;
   const r=equal?Math.SQRT2:2, R=equal?m`\sqrt2`:"2";
-  const a=(u>90?"-":"")+(u===30?m`\sqrt3`:"1");
-  const b=(phase<0?"-":"")+(u===60?m`\sqrt3`:"1");
+  const a=(u>90?"-":"")+(reference===30?m`\sqrt3`:"1");
+  const b=(phase<0?"-":"")+(reference===60?m`\sqrt3`:"1");
   const unit=(v:string)=>(v.startsWith("-")?"-":"")+m`\frac{${equal?R:v.replace("-","")}}2`;
   const factor=(v:string)=>v.replace("1","");
   const value=m`${factor(a)}\sin\theta${phase<0?"":"+"}${factor(b)}\cos\theta`;

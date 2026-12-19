@@ -151,5 +151,5 @@
   "review-trig-graphs-practice-negative-v1": {"decision": "条件を変えて適用", "reason": "同じ区間で、正弦の拡大と移動から余弦の上下反転へ。符号の変化を基準点で確かめる。", "digest": "1e5178bef3bd396714712ece"},
   "trig-graphs-practice-negative-v1": {"decision": "条件を変えて適用", "reason": "区間は同じ。高さの移動と拡大を扱う例から、縦座標の符号が逆になる場合の基準点へ。", "digest": "e471bade1b63a3cb198e7369"},
   "trig-graphs-practice-tangent-branch-v1": {"decision": "条件を変えて適用", "reason": "角の係数が変わると漸近線の位置と周期が変わる。指定区間での三点と両端を取り直す。", "digest": "be8a5c779294d67d7153174b"},
-  "trig-synthesis-check-practice-synthesis-extrema-v1": {"decision": "同じ題材で別の判断", "reason": "和を合成して方程式を解く例から、差を合成して最大・最小の角を探す問いへ。位相の符号も変わる。", "digest": "4d0ada367381ec0a2b996580"}
+  "trig-synthesis-check-practice-synthesis-extrema-v1": {"decision": "同じ題材で別の判断", "reason": "和を合成して方程式を解く例から、差を合成して最大・最小の角を探す問いへ。位相の符号も変わる。", "digest": "6e32e89ccfb47afcc1d29c2a"}
 }

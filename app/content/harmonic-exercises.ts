@@ -110,6 +110,16 @@ export function harmonicQuestion({harmonic,...meta}:Question):Exercise{
 }
 export function harmonicSample({harmonic,...meta}:Sample):Example{
   const {prompt,steps}=solve(harmonic);
+  if(harmonic.mode==="combine"&&harmonic.phase===150){
+    steps[1].text=m`二式を二乗して足すと、$\cos^2\varphi+\sin^2\varphi=1$ より $R^2=3+1$。正の長さ $R=2$ で両方の係数を割ります。`;
+    steps[2].text=m`横は負、縦は正なので第2象限です。角 $\frac\pi6$ の点を $y$ 軸に映した位置です。`;
+    steps[3].text=m`$\varphi=\pi-\frac\pi6=\frac{5\pi}6$ と $R=2$ を使います。`;
+  }else if(harmonic.phase===45&&(harmonic.mode==="extrema"||harmonic.mode==="roots")){
+    steps[0].title=harmonic.mode==="extrema"?"高さを比べる準備":"高さが決まる方程式";
+    steps[0].text=harmonic.mode==="extrema"?
+      m`係数の点 $(1,1)$ は原点からの距離が $\sqrt2$、角が $\frac\pi4$。一つの正弦にすると、高さを比べられます。`:
+      m`係数がどちらも $1$ なので、長さ $\sqrt2$、角 $\frac\pi4$ を使います。高さが $1$ になる角を探します。`;
+  }
   return {...meta,prompt,steps};
 }
 export function harmonicReview(task:Harmonic):ReviewAlternate{

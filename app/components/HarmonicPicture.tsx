@@ -16,7 +16,7 @@ function Direction({task,t}:{task:Extract<Harmonic,{mode:"combine"}>;t:number}){
     {[90,278].map((ox,i)=>{
       const radius=i?d*(1-t+t/r):d;
       const x=ox+radius*c,y=cy-radius*s;
-      const arcLabel=Math.abs(task.phase)===30?52:Math.abs(task.phase)===60?32:43;
+      const arcLabel=Math.abs(task.phase)===30||task.phase===150?52:Math.abs(task.phase)===60?32:43;
       const labelX=ox+c*radius*.57-Math.sign(c)*Math.abs(s)*16;
       const labelY=cy-s*radius*.57-Math.sign(s)*Math.abs(c)*16;
       return <g key={i} data-triangle={i}>
@@ -33,7 +33,7 @@ function Direction({task,t}:{task:Extract<Harmonic,{mode:"combine"}>;t:number}){
         <circle data-point="" cx={x} cy={y} r="5.6" stroke="white" strokeWidth="1.5" fill={teal}/>
         {i?<>
           <line data-measure="" x1={ox} y1={cy} x2={ox-Math.sign(c)*d/r} y2={cy} stroke={teal} strokeWidth="2.5"/>
-          <Label x={ox-Math.sign(c)*d/r*.55} y={cy-15} tex="1" color={teal} width={30}/>
+          <Label x={ox-Math.sign(c)*d/r*.55} y={cy+Math.sign(s)*17} tex="1" color={teal} width={30}/>
         </>
           :<Label x={labelX} y={labelY} tex={R} color={teal} width={60}/>}
         <Label x={ox} y={190} tex={i?position(cos,sin):position(a,b)} width={165}/>

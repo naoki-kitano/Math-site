@@ -595,7 +595,14 @@ test('synthesizing follows both signs, shifted heights and the stated interval',
     }
   }
   assert.equal(quarters.size,4);
-  const [,,eq]=lessons.find(l=>l.slug==='trig-synthesis').examples;
+  const [reflected,,eq]=lessons.find(l=>l.slug==='trig-synthesis').examples;
+  const intro=coefficients({phase:30});
+  const example=coefficients(task(reflected,"harmonic"));
+  assert.equal(example.a,"-"+intro.a);
+  assert.equal(example.b,intro.b);
+  assert.equal(example.R,intro.R);
+  assert.match(reflected.steps[2].text,/第2象限/);
+  assert.ok(reflected.steps[3].text.includes(m`\pi-\frac\pi6=\frac{5\pi}6`));
   const answers=intersections(task(eq,'harmonic'));
   assert.deepEqual(answers.all,[0,90,360]);
   assert.deepEqual(answers.roots,[0,90]);

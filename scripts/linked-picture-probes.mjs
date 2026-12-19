@@ -1317,6 +1317,8 @@ export async function sampleLinked(svg,{kind,task}){
         if(i){
           const radius=val(fig.querySelector("circle[data-unit]"),"r");
           const measure=fig.querySelector("[data-measure]");
+          const unit=fig.querySelector('[data-tex="1"]')?.closest("foreignObject");
+          check(unit&&Math.sign(val(unit,"y")+val(unit,"height")/2-94)===Math.sign(b),"unit marker on the arc side");
           compare(Math.abs(val(measure,"x1")-val(measure,"x2")),radius);
           compare(radius,81/r);
           if(t===1)compare(Math.hypot(x-ox,y-94),radius);

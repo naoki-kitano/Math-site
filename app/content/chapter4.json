@@ -521,10 +521,10 @@
       "rule": "$R=\\sqrt{a^2+b^2}>0$ のとき、$\\cos \\varphi=\\frac{a}{R}$、$\\sin \\varphi=\\frac{b}{R}$ として $a\\sin\\theta+b\\cos\\theta=R\\sin(\\theta+\\varphi)$。合成後に展開して元の係数と一致するか確認します。最大・最小や方程式では移した角の範囲を必ず残します。",
       "examples": [
         {
-          "title": "係数から合成する",
+          "title": "係数の符号から角を決める",
           "harmonic": {
             "mode": "combine",
-            "phase": 30
+            "phase": 150
           }
         },
         {
