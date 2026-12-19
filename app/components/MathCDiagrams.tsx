@@ -35,7 +35,7 @@ export default function MathCDiagrams({slug,index}:{slug:string;index:number}){
    <defs><marker id={id} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#328e7e"/></marker></defs>
    <path d="M25 180 H335 M180 335 V25" stroke="#8293a5" fill="none"/>
    <Label x={330} y={187} width={54} text={plot.axis?.[0]??"$x$"}/><Label x={180} y={3} text={plot.axis?.[1]??"$y$"}/>
-   <Label x={originX} y={originY} text={slug==="mc-vector-sum"?"$O$":"$0$"}/>
+   <Label x={originX} y={originY} text="$0$"/>
    {(plot.xTicks??[1]).map(x=><g key={x}><line x1={X(x)} x2={X(x)} y1="176" y2="184" stroke="#8293a5"/><Label x={tickX(x)} y={xRow} text={`$${x}$`}/></g>)}
    {(plot.yTicks??[1]).map(y=><g key={y}><line x1="176" x2="184" y1={Y(y)} y2={Y(y)} stroke="#8293a5"/>{plot.yTicks&&<Label x={yColumn} y={Y(y)-14} text={`$${y}$`}/>}</g>)}
    {plot.paths.map((p,i)=><polyline key={i} points={paths[i].map(([x,y])=>`${x.toFixed(2)},${y.toFixed(2)}`).join(" ")} fill="none" stroke={p.color??(p.dashed?"#8293a5":"#328e7e")} strokeWidth={p.dashed?1.4:2.4} strokeDasharray={p.dashed?"5 4":undefined} markerEnd={p.arrow?`url(#${id})`:undefined}/>)}

@@ -66,8 +66,26 @@ function proof(n:number,diagonal=false){
  q(m`三角形 $ABC$ で $M,N$ はそれぞれ $AB,AC$ の中点です。$BC=${2*n}$ のとき、$MN$ の長さと $BC$ との位置関係をベクトルで示しなさい。`,m`$MN=${n}$、$MN\parallel BC$。`,"点 $A$を基準にし、二つの中点への移動の差を取ります。",m`$\overrightarrow{MN}=\overrightarrow{AN}-\overrightarrow{AM}=\frac12(\overrightarrow{AC}-\overrightarrow{AB})=\frac12\overrightarrow{BC}$。正の実数倍なので平行で、長さは半分です。`);
 }
 export const vectorBanks=[
- C(chapter,"vector-components","ベクトルの向きと成分","出発点から、横と縦にどれだけ動くかを表します。",[m`ベクトルは向きと大きさをもつ量です。$\overrightarrow{AB}$ は点 $A$ から点 $B$ への移動を表します。同じ向き・同じ大きさなら、置く場所が違っても同じベクトルです。`,m`成分 $(u,v)$ は横に $u$、縦に $v$ 動くという意味です。点の座標と、点から点への移動は区別します。`],m`始点に移動量を足すと終点になります。したがって移動量は「終点の座標−始点の座標」です。`,[calculationSkill("forward","始点から終点へ","終点から始点を引きます。",nums.map(n=>displacement(n))),calculationSkill("reverse","矢印を逆にする","矢印の先を確かめます。",nums.map(n=>displacement(n,true)))],sec[0]),
- C(chapter,"vector-sum","ベクトルの和と差","二つの移動をつなぐことと、逆向きに進むことを考えます。",[m`$\overrightarrow{AB}+\overrightarrow{BC}=\overrightarrow{AC}$。一つ目の終点から二つ目を始めると、全体の移動になります。`,m`$\vec a-\vec b=\vec a+(-\vec b)$。同じ始点で描いた二本なら、差は $\vec b$ の終点から $\vec a$ の終点へ向かいます。`],m`和は二つの移動をつないだ矢印です。差では、引く矢印の向きを反転してからつなぎます。`,[calculationSkill("add","移動を足す","横と縦を分けます。",nums.map(n=>operations(n))),calculationSkill("subtract","二つの終点を結ぶ",m`$\vec b$ の終点から始点に戻り、$\vec a$ の終点へ進みます。戻る移動は $-\vec b$ です。`,nums.map(n=>operations(n,true)))],sec[0]),
+ C(chapter,"vector-components","ベクトルの向きと成分","出発点から、横と縦にどれだけ動くかを表します。",[m`ベクトルは向きと大きさをもつ量です。$\overrightarrow{AB}$ は点 $A$ から点 $B$ への移動を表します。同じ向き・同じ大きさなら、置く場所が違っても同じベクトルです。`,m`成分 $(u,v)$ は横に $u$、縦に $v$ 動くという意味です。点の座標と、点から点への移動は区別します。`],m`始点に移動量を足すと終点になります。したがって移動量は「終点の座標−始点の座標」です。`,[
+  {...calculationSkill("forward","始点から終点へ","終点から始点を引きます。",nums.map(n=>displacement(n))),
+   example:{title:"始点からの移動を読む",steps:[
+     {title:"",text:m`$A$ から左に $1$、上に $4$。始点に足す量が成分なので、終点から始点を引きます。`,tex:m`(2-3,3-(-1))=(-1,4)`,drawing:{kind:"vector-steps",task:{mode:"outbound"}}},
+   ]}},
+  {...calculationSkill("reverse","矢印を逆にする","矢印の先を確かめます。",nums.map(n=>displacement(n,true))),
+   example:{title:"逆向きに進む",steps:[
+     {title:"",text:m`今度は $B$ から右に $1$、下に $4$。横も縦も、行きと符号が逆になります。`,tex:m`(3-2,-1-3)=(1,-4)`,drawing:{kind:"vector-steps",task:{mode:"inbound"}}},
+   ]}}
+ ],sec[0]),
+ C(chapter,"vector-sum","ベクトルの和と差","二つの移動をつなぐことと、逆向きに進むことを考えます。",[m`$\overrightarrow{AB}+\overrightarrow{BC}=\overrightarrow{AC}$。一つ目の終点から二つ目を始めると、全体の移動になります。`,m`$\vec a-\vec b=\vec a+(-\vec b)$。同じ始点で描いた二本なら、差は $\vec b$ の終点から $\vec a$ の終点へ向かいます。`],m`和は二つの移動をつないだ矢印です。差では、引く矢印の向きを反転してからつなぎます。`,[
+  {...calculationSkill("add","移動を足す","横と縦を分けます。",nums.map(n=>operations(n))),
+   example:{title:"二つの移動をつなぐ",prompt:m`$\vec a=(3,1),\ \vec b=(-2,2)$ のとき、$\vec a+\vec b$ を求めなさい。`,steps:[
+     {title:"",text:m`$\vec a$ の先に $\vec b$ をつなぐと、右に $3$ 進んで左に $2$。上には合わせて $3$ 進みます。`,tex:m`(3+(-2),1+2)=(1,3)`,drawing:{kind:"vector-steps",task:{mode:"sum"}}},
+   ]}},
+  {...calculationSkill("subtract","二つの終点を結ぶ",m`$\vec b$ の終点から始点に戻り、$\vec a$ の終点へ進みます。戻る移動は $-\vec b$ です。`,nums.map(n=>operations(n,true))),
+   example:{title:"差の矢印はどちら向き？",prompt:m`$\vec a=(3,1),\ \vec b=(-2,2)$ のとき、$\vec a-\vec b$ を求めなさい。`,steps:[
+     {title:"",text:m`$\vec b$ に差を足すと $\vec a$ です。始点をそろえ、$\vec b$ の先から $\vec a$ の先へ進みます。`,tex:m`(3-(-2),1-2)=(5,-1)`,drawing:{kind:"vector-steps",task:{mode:"difference"}}},
+   ]}}
+ ],sec[0]),
  C(chapter,"vector-scalar","実数倍と平行","同じ倍率で伸ばしたベクトルかどうかを調べます。",[m`$\vec0$ でないベクトル $\vec a$ について、$k\vec a$ の大きさは $|k||\vec a|$。$k>0$ なら同じ向き、$k<0$ なら反対向きです。$k=0$ では $\vec0$ になります。`,m`$\vec0$ でないベクトル $\vec a,\vec b$ が平行であることは、ある実数 $k$ で $\vec b=k\vec a$ と表せることと同じです。`],m`倍率はすべての成分で共通です。一つの成分から求めた倍率を、残りの成分にも掛けます。`,[S("scale","大きさと向き","符号と絶対値を分けます。",nums.map(scale)),S("parallel","平行かを判定する","同じ倍率が両成分に使えるか調べます。",nums.map(parallel))],sec[0]),
  C(chapter,"vector-length","大きさと単位ベクトル","方向を保ったまま、長さを一にそろえます。",[m`$\vec a=(x,y)$ の大きさは $|\vec a|=\sqrt{x^2+y^2}$。三平方の定理から求まります。`,m`$\vec a\ne\vec0$ のとき、同じ向きの単位ベクトルは $\frac{\vec a}{|\vec a|}$。$\vec0$ には向きがなく、この割り算もできません。`],m`長さを $1$ にするには、各成分を元の長さで割ります。$\vec0$ は長さが $0$ なので割れません。`,[calculationSkill("length","長さを求める","二乗の和の非負の平方根です。",nums.map(n=>magnitude(n))),calculationSkill("unit","長さを一にする",m`長さが $0$ でないことを確かめて割ります。`,nums.map(n=>magnitude(n,true))),unitCondition],sec[0]),
  C(chapter,"vector-dot","内積の意味と計算","二つの向きの関係を、一つの数で表します。",[m`$\vec0$ でない二つのベクトルを同じ始点で描き、そのなす角を $\theta$ とすると $\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta$。一方が $\vec0$ なら内積は $0$ と定めます。`,m`余弦定理の $|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a||\vec b|\cos\theta$ と成分での展開を比べると、$(a_1,a_2)\cdot(b_1,b_2)=a_1b_1+a_2b_2$ が得られます。`],m`成分が分かれば同じ方向の成分どうしを掛けて足します。長さとなす角が分かれば $|\vec a||\vec b|\cos\theta$ を使います。`,[calculationSkill("components","成分から内積へ","同じ位置同士を掛けて足します。",nums.map(n=>dot(n))),calculationSkill("cosine","長さと角度から内積へ","余弦の符号も確認します。",nums.map(n=>dot(n,true)))],sec[1]),
