@@ -43,15 +43,6 @@ export default function MathCDiagrams({slug,index}:{slug:string;index:number}){
    {plot.points.map((p,i)=><g key={i}><circle cx={X(p.at[0])} cy={Y(p.at[1])} r="4" fill="#14243f"/><Label x={centers[i][0]} y={centers[i][1]-14} text={p.label}/></g>)}
   </svg><figcaption><MathText text={plot.caption}/></figcaption></figure>;
  }
- if(slug==="mc-space-coordinates")return <figure className="math-b-figure math-c-figure"><svg viewBox="0 0 360 310" role="img" aria-label="空間の点から座標平面へ下ろした垂線の見取り図">
- <path d="M118 240L268 252 212 172 62 160Z" fill="#e8f1f2" stroke="#8293a5"/>
- <path d="M268 252L315 256 M62 160L46 137 M118 240V32" fill="none" stroke="#8293a5"/>
- <path d="M118 240L212 172" fill="none" stroke="#176c82" strokeWidth="3"/>
- <path d="M212 172V52" stroke="#936114" strokeWidth="3"/>
- <circle cx="212" cy="52" r="4" fill="#936114"/><circle cx="212" cy="172" r="4" fill="#176c82"/>
- <Label x={320} y={258} text="$x$"/><Label x={39} y={109} text="$y$"/><Label x={118} y={1} text="$z$"/><Label x={99} y={242} text="$O$"/>
- <Label x={278} y={35} text="$P(3,4,3)$" width={144}/><Label x={282} y={155} text="$H(3,4,0)$" width={144}/><Label x={235} y={96} text="$3$"/>
- </svg><figcaption><MathText text={m`$P$ から $xy$ 平面に垂線を下ろすと、$x,y$ はそのままで $z$ だけが $0$ になります。`}/></figcaption></figure>;
  if(slug==="mc-data-representation")return <figure className="math-b-figure math-c-figure"><svg viewBox="0 0 360 260" role="img" aria-label="例題の要望件数を降順に並べた棒と累積比率">
  <path d="M40 20 V200 H305 V20" fill="none" stroke="#8293a5"/>
  {[15,9,6].map((n,i)=><g key={i}><rect x={65+i*80} y={200-n*10} width="38" height={n*10} fill="#80c5b5"/><Label x={84+i*80} y={170-n*10} text={`$${n}$`}/></g>)}

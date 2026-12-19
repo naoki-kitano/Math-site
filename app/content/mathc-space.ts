@@ -32,7 +32,17 @@ function normal(n:number,sphere=false){
  q(m`点 $A(1,0,${n})$ を通り、$\vec n=(1,2,1)$ に垂直な平面の方程式を求めなさい。`,m`$x+2y+z=${n+1}$。`,m`平面上の点への移動と、法線の内積を $0$ にします。`,m`$P(x,y,z)$ とすると $(1,2,1)\cdot(x-1,y,z-${n})=0$。したがって $x-1+2y+z-${n}=0$。点 $A$ もこの式を満たします。$P\ne A$ なら $\overrightarrow{AP}$ は法線に垂直です。`);
 }
 export const spaceBanks=[
- C(chapter,"space-coordinates","空間座標と距離","横・奥行き・高さの三つの数で位置を表します。",[m`互いに垂直な三本の軸を $x,y,z$ 軸とし、点の位置を $(x,y,z)$ と表します。$xy$ 平面では $z=0$ です。`,m`三方向の座標差の二乗和を $S={(x_2-x_1)^2}+{(y_2-y_1)^2}+{(z_2-z_1)^2}$ とすると、二点間の距離は $\sqrt S$ です。平面内の距離と高さの差に三平方の定理を使います。`],m`空間の対角線は、床面内の移動と高さを二辺とする直角三角形の斜辺です。`,[calculationSkill("projection","平面への垂線",m`残す二成分と $0$ にする成分を分けます。`,nums.map(n=>coordinate(n))),calculationSkill("distance","二点の距離","三方向の差を二乗します。",nums.map(n=>coordinate(n,true)))],sec[0]),
+ C(chapter,"space-coordinates","空間座標と距離","横・奥行き・高さの三つの数で位置を表します。",[m`互いに垂直な三本の軸を $x,y,z$ 軸とし、点の位置を $(x,y,z)$ と表します。$xy$ 平面では $z=0$ です。`,m`三方向の座標差の二乗和を $S={(x_2-x_1)^2}+{(y_2-y_1)^2}+{(z_2-z_1)^2}$ とすると、二点間の距離は $\sqrt S$ です。平面内の距離と高さの差に三平方の定理を使います。`],m`空間の対角線は、床面内の移動と高さを二辺とする直角三角形の斜辺です。`,[
+  {...calculationSkill("projection","平面への垂線",m`残す二成分と $0$ にする成分を分けます。`,nums.map(n=>coordinate(n))),
+   example:{title:"どの座標を 0 にする？",prompt:m`$P(2,-4,3)$ から $xz$ 平面に下ろした垂線の足 $H$ と、距離 $PH$ を求めなさい。`,steps:[
+     {title:"",text:m`$xz$ 平面は $y=0$。垂線は $y$ 軸に平行なので、$x,z$ は変わりません。$H(2,0,3)$ までの距離は $y$ の差の絶対値です。`,tex:m`PH=|0-(-4)|=4`,drawing:{kind:"space-steps",task:{mode:"project"}}},
+   ]}},
+  {...calculationSkill("distance","二点の距離","三方向の差を二乗します。",nums.map(n=>coordinate(n,true))),
+   example:{title:"二つの直角三角形",prompt:m`$A(-1,2,-4),B(2,6,3)$ の距離を求めなさい。`,steps:[
+     {title:"",text:m`$B$ の真下で $A$ と同じ高さの点を $H(2,6,-4)$ とします。$x,y$ の差 $3,4$ から、水平な距離が分かります。`,tex:m`AH=\sqrt{3^2+4^2}=5`},
+     {title:"",text:m`高さの差は $HB=3-(-4)=7$。$AH$ は水平で $HB$ は鉛直なので、もう一度三平方の定理を使えます。`,tex:m`AB=\sqrt{5^2+7^2}=\sqrt{74}`,drawing:{kind:"space-steps",task:{mode:"distance"}}},
+   ]}}
+ ],sec[0]),
  C(chapter,"space-dot","空間ベクトルの演算と内積","平面の計算を、三つ目の成分まで広げます。",[m`空間でも成分ごとに加減・実数倍を行います。$(a_1,a_2,a_3)\cdot(b_1,b_2,b_3)=a_1b_1+a_2b_2+a_3b_3$。`,m`なす角も、$\vec0$ でないベクトルについて $\cos\theta=\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}$。見取り図で直角に見えても、内積で確かめます。`],m`空間の内積でも、同じ軸の成分どうしを掛けます。三方向の積を足すと一つの数になります。`,[calculationSkill("operation","三成分の加減","同じ位置の成分を対応させます。",nums.map(n=>operation(n))),calculationSkill("dot","三成分の内積","三つの積の和を計算します。",nums.map(n=>operation(n,true))),spaceAngle],sec[0]),
  C(chapter,"space-division","空間の分点と重心","位置ベクトルの式を、三つの座標に適用します。",[m`$AP:PB=m:n$、$m,n>0$ とすると、内分点 $\vec p=\frac{n\vec a+m\vec b}{m+n}$、三角形の重心 $\vec g=\frac{\vec a+\vec b+\vec c}3$ は空間でも成り立ちます。`,m`三次元でも三角形の頂点は三つです。座標の個数と、平均する点の個数を混同しません。`],m`内分点まで進む割合は三方向とも同じです。例えば中点なら、各座標で差の半分だけ進みます。`,[calculationSkill("division","内分点を求める","比と係数の対応を確かめます。",nums.map(n=>point(n))),calculationSkill("centroid","三角形の重心","三つの頂点の平均です。",nums.map(n=>point(n,true)))],sec[1]),
  C(chapter,"space-line-plane","空間の直線と平面","直線は一方向、平面は平行でない二方向で表します。",[m`直線は $\vec p=\vec a+t\vec u$、$\vec u\ne\vec0$。平面は $\vec p=\vec a+s\vec u+t\vec v$ で、$\vec u,\vec v$ がともに $\vec0$ でなく、平行でないことが必要です。`,m`平行な二方向では、動ける場所が一本の直線にとどまります。点が図形上にあるかは、同じ実数の値で全成分の式が成り立つか調べます。`],m`一点から一方向へ動くと直線、平行でない二方向へ独立に動くと平面を表せます。`,[S("line","直線を表す","二点の差を方向に使います。",nums.map(n=>represent(n))),S("plane","平面を表す","平行でない二つの移動を使います。",nums.map(n=>represent(n,true))),planeMembership],sec[1]),

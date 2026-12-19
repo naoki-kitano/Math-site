@@ -42,14 +42,14 @@ function Division({s,stage}:{s:number;stage:number}){
  </Scene>;
 }
 function Distance({s,stage}:{s:number;stage:number}){
- // Project (x,y,z) onto (117+38x-6y, 144+3x-12y-20z).
- const down=clamp(s-2),height=clamp(s)-2*down,pointY=105-60*height,diagonal=clamp(s-1);
+ // Project (x,y,z) onto (117+38x-6y, 144+3x-12y-30z).
+ const down=clamp(s-2),height=2*clamp(s)-4*down,pointY=105-30*height,diagonal=clamp(s-1);
  return <Scene position={s} stage={stage} height={180} label="床の直角三角形の斜辺を空間の直角三角形の底辺にする見取り図" caption={[
-  "$OH=\\sqrt{3^2+4^2}=5$","$HP=3,\\quad OH\\perp HP$","$OP=\\sqrt{5^2+3^2}=\\sqrt{34}$","$HP=|-3|=3$"
+  "$OH=\\sqrt{3^2+4^2}=5$","$HP=2,\\quad OH\\perp HP$","$OP=\\sqrt{5^2+2^2}=\\sqrt{29}$","$HP=|-2|=2$"
  ][stage]}>
   <path d="M117 144l114 9 -24 -48 -114 -9z" fill="#e8f1f2" stroke={guide}/>
-  <path d="M93 96l-10 -20 M231 153l32 3 M117 144V23" fill="none" stroke={guide}/>
-  <Label x={267} y={151} text="$x$"/><Label x={82} y={68} text="$y$"/><Label x={116} y={14} text="$z$"/>
+  <path d="M93 96l-10 -20 M231 153l32 3 M117 144V28" fill="none" stroke={guide}/>
+  <Label x={277} y={155} text="$x$"/><Label x={77} y={62} text="$y$"/><Label x={116} y={14} text="$z$"/>
   <path d="M117 144L231 153 207 105" fill="none" stroke={ink} strokeWidth="1.7"/>
   <path d="M117 144L207 105" stroke={teal} strokeWidth="3.6"/>
   <Label x={115} y={162} text="$O$"/><Label x={174} y={163} text="$3$"/><Label x={234} y={129} text="$4$"/>
@@ -57,8 +57,8 @@ function Distance({s,stage}:{s:number;stage:number}){
   {height!==0&&<g>
    <path d={`M207 105V${pointY}`} stroke={gold} strokeWidth="3.6" strokeDasharray={height<0?"5 3":undefined}/>
    <Dot x={207} y={pointY} color={gold}/>
-   {s>=1&&s<=2&&<><Label x={218} y={36} text="$P$" color={gold}/><Label x={219} y={75} text="$3$" color={gold}/></>}
-   {s===3&&<><Label x={221} y={165} text="$P$" color={gold}/><Label x={194} y={134} text="$3$" color={gold}/></>}
+   {s>=1&&s<=2&&<><Label x={218} y={36} text="$P$" color={gold}/><Label x={219} y={75} text="$2$" color={gold}/></>}
+   {s===3&&<><Label x={226} y={166} text="$P$" color={gold}/><Label x={194} y={134} text="$2$" color={gold}/></>}
   </g>}
   {diagonal>0&&down<0.5&&<path d={`M117 144L${mix(117,207,diagonal)} ${mix(144,pointY,diagonal)}`} opacity={1-2*down} stroke={ink} strokeWidth="3.4"/>}
  </Scene>;

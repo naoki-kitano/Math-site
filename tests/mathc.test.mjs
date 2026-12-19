@@ -425,8 +425,12 @@ test('Pareto and bubble answer sets depend on rank, total and area',()=>{
 test('diagrams and opening examples agree on the displacement, foot and intersection',()=>{
  const projection=qs('space-coordinates','projection');
  const distance=scenes['mc-space-coordinates'].steps;
- assert.ok(distance[1].text.includes('P(3,4,3)'));
- assert.ok(distance[3].text.includes('(3,4,-3)'));
+ assert.ok(distance[1].text.includes('P(3,4,2)'));
+ assert.ok(distance[3].text.includes('(3,4,-2)'));
+ const foot=lessons.find(l=>l.slug==='mc-space-coordinates').examples[0];
+ assert.match(foot.prompt,/xz/);
+ assert.deepEqual(coordinates(foot.prompt),[[2,-4,3]]);
+ assert.match(foot.steps.map(s=>s.text).join(''),/H\(2,0,3\)/);
  assert.ok(projection[0].prompt.includes('P(3,4,3)'));
  assert.ok(projection[2].prompt.includes('P(3,4,-3)'));
  assert.equal(projection[0].answer,projection[2].answer);
