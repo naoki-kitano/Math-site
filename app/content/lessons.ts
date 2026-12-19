@@ -50,6 +50,7 @@ export type StepDrawing = {
   | {kind:"pivot"; task: import("../lib/circle-tangents").CircleTangent}
   | {kind:"contact"; task: import("../lib/circle-contact").Contact}
   | {kind:"crossing"; task: import("../lib/intersections").Intersection}
+  | {kind:"radius"; task:import("../lib/circle-construction").ThroughPoint}
   | {kind:"circle"; task: import("../lib/circle-construction").CircleConstruction}
   | {kind:"foot"; task: import("../lib/line-gap").LineGap}
   | {kind:"direction"; task: import("../lib/line-direction").Direction}

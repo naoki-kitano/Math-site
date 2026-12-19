@@ -1,5 +1,5 @@
 "use client";
-import {circleFrame,type CircleConstruction} from "../lib/circle-construction";
+import {circleFrame,throughFrame,type CircleConstruction,type ThroughPoint} from "../lib/circle-construction";
 import type {Pair} from "../lib/point-gap";
 import {useFigureMotion,useSweep} from "../lib/use-figure-motion";
 import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
@@ -100,4 +100,41 @@ export function RadiusExample({reduced}:{reduced:boolean}){
       <Label x={184} y={80} tex="2"/>
     </>}
   </svg>;
+}
+
+function RadiusTrace({task,reduced}:{task:ThroughPoint;reduced:boolean}){
+  const time=useSweep(reduced,4800);
+  const {dx,dy,c,p,turn,tip,start,label,along,rise}=throughFrame(task,time);
+  const corner:Pair=[p[0],c[1]];
+  const rotating=turn>0&&turn<2*Math.PI;
+  const detail=`中心Cから点Pまでの横と縦の長さは${Math.abs(dx)}と${Math.abs(dy)}。半径CPの長さを保って一周すると、点Pを通る円になります。`;
+  return <svg viewBox="0 0 340 236" role="img" data-time={time} aria-label={detail}>
+    <line {...edge(c,[c[0]+(p[0]-c[0])*along,c[1]])} data-side="x" strokeDasharray="5 3" stroke={teal} strokeWidth="2.5"/>
+    <line {...edge(corner,[p[0],c[1]+(p[1]-c[1])*rise])} data-side="y" strokeDasharray="5 3" stroke={amber} strokeWidth="2.5"/>
+    {rise===1&&<>
+      <path d={`M${p[0]-Math.sign(dx)*9} ${c[1]}v${-Math.sign(dy)*9}h${Math.sign(dx)*9}`} fill="none" stroke={grey} strokeWidth="1.5"/>
+      <line {...edge(c,p)} stroke={ink} strokeWidth="2"/>
+    </>}
+    <circle {...here(c)} data-circumference="" r="81" fill="none" stroke={teal} strokeWidth="3"
+      strokeDasharray={`${turn*81} ${2*Math.PI*81+1}`}
+      transform={`rotate(${-start*180/Math.PI} ${c[0]} ${c[1]}) translate(0 ${2*c[1]}) scale(1 -1)`}/>
+    <g opacity={rise===1?1:0}>
+      <line {...edge(c,tip)} data-radius="" stroke={ink} strokeWidth="3"/>
+      <circle {...here(tip)} r="4" fill={teal}/>
+    </g>
+    <circle {...here(c)} r="4.5" fill={ink} data-given="C"/>
+    <circle {...here(p)} r="4.5" fill={ink} data-given="P"/>
+    <Label x={label[0]} y={label[1]} tex="P"/>
+    {!rotating&&<>
+      <Label x={c[0]-19*Math.sign(dx)} y={c[1]+17*Math.sign(dy)} tex="C"/>
+      {along===1&&<Label x={(p[0]+c[0])/2} y={c[1]+18*Math.sign(dy)} color={teal} tex={String(Math.abs(dx))}/>}
+      {rise===1&&<Label x={c[0]+105*Math.sign(dx)} y={(p[1]+c[1])/2} color={amber} tex={String(Math.abs(dy))}/>}
+    </>}
+  </svg>;
+}
+
+export function RadiusPicture({task}:{task:ThroughPoint}){
+  return <MovingFigure className="circle-picture" data-passage="radius">
+    {reduced=><RadiusTrace task={task} reduced={reduced}/>}
+  </MovingFigure>;
 }

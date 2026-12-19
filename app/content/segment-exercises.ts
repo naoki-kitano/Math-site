@@ -1,4 +1,4 @@
-import type {Exercise,Step} from "./lessons";
+import type {Example,Exercise,Step} from "./lessons";
 import type {ReviewAlternate} from "./review-alternates";
 import {fraction} from "../lib/exact-tex";
 import {sectionPlan,type Division,type Section} from "../lib/segment-division";
@@ -77,6 +77,11 @@ function work(task:Section,guided:boolean){
   }
   return {prompt,hint,steps,answer:"$"+result+"$。"};
 }
+export function sectionExample({section,...entry}:Pick<Example,"title"|"id"|"guidedIds">&{section:Section}):Example{
+  const {prompt,steps}=work(section,false);
+  return {...entry,prompt,steps};
+}
+
 export function sectionQuestion({section,...entry}:SectionQuestion):Exercise{
   const {hint,...body}=work(section,entry.stage==="guided");
   return {...entry,...body,hints:[hint],answerInSteps:true,kind:"paper"};

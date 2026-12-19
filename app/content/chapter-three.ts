@@ -9,13 +9,17 @@ import {contactQuestion,contactSample} from "./contact-exercises";
 import {intersectionQuestion,intersectionSample} from "./intersection-exercises";
 import {circleQuestion,circleExample} from "./circle-exercises";
 import {lineGapQuestion} from "./line-gap-exercises";
-import {directionQuestion} from "./direction-exercises";
-import {lineQuestion} from "./line-exercises";
-import {sectionQuestion} from "./segment-exercises";
-import {distanceQuestion} from "./point-distance";
+import {directionExample,directionQuestion} from "./direction-exercises";
+import {lineExample,lineQuestion} from "./line-exercises";
+import {sectionExample,sectionQuestion} from "./segment-exercises";
+import {distanceExample,distanceQuestion} from "./point-distance";
 import data from "./chapter3.json";
 
 export const readGeometryExample=reader<Example>(["id","title","guidedIds"],[
+  spec("distance",distanceExample),
+  spec("section",sectionExample),
+  spec("line",lineExample),
+  spec("direction",directionExample),
   spec("circle",circleExample),
   spec("intersection",intersectionSample),
   spec("contact",contactSample),

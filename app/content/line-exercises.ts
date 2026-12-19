@@ -1,4 +1,4 @@
-import type {Exercise,Step} from "./lessons";
+import type {Example,Exercise,Step} from "./lessons";
 import type {ReviewAlternate} from "./review-alternates";
 import {displacement,slopeRule,type Endpoints} from "../lib/point-gap";
 import {fraction} from "../lib/exact-tex";
@@ -68,6 +68,22 @@ function fixedLine(task:FixedLine,guided:boolean){
 function work(line:LineData,guided:boolean){
   return line.mode==="fixed"?fixedLine(line.fixed,guided):twoPoints(line,guided);
 }
+export function lineExample({line,...entry}:Pick<Example,"title"|"id"|"guidedIds">&{line:LineData}):Example{
+  const {prompt,steps}=work(line,false);
+  if(line.mode==="equation"){
+    const {a,b}=line.points,{dx,dy}=displacement(line.points);
+    if(dx&&dy&&a[0]){
+      const slope=fraction(dy,dx),intercept=fraction(a[1]*dx-a[0]*dy,dx);
+      const coefficient=slope==="1"?"":slope==="-1"?"-":slope;
+      const tail=intercept==="0"?"":intercept.startsWith("-")?intercept:"+"+intercept;
+      steps.push({title:"もう一方の点で確かめる",
+        text:m`括弧を外して切片を求めます。$x=${b[0]}$ を入れると $y$ は $${b[1]}$ で、点 $B$ も通ります。`,
+        tex:`y=${coefficient}x${tail}`});
+    }
+  }
+  return {...entry,prompt,steps};
+}
+
 export function lineQuestion({line,...data}:LineQuestion):Exercise{
   const {hint,...question}=work(line,data.stage==="guided");
   return {...data,...question,kind:"paper",hints:[hint],answerInSteps:true};

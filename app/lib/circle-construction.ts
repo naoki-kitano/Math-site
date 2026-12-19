@@ -1,11 +1,25 @@
 import type {Pair} from "./point-gap";
 
+export type ThroughPoint={method:"through";center:Pair;point:Pair};
 export type Diameter={method:"diameter";a:Pair;b:Pair};
 export type Triple={method:"triple";base:number;b:Pair};
 export type CircleConstruction=Diameter|Triple;
 export const middle=([x,y]:Pair,[u,v]:Pair):Pair=>[(x+u)/2,(y+v)/2];
 const length2=([x,y]:Pair,[u,v]:Pair)=>(x-u)**2+(y-v)**2;
 const part=(t:number,u:number,v:number)=>Math.min(1,Math.max(0,(t-u)/(v-u)));
+
+// The given point stays fixed. A second ray of the same length traces
+// every other point that is exactly this distance from the centre.
+export function throughFrame({center:[a,b],point:[x,y]}:ThroughPoint,t:number){
+  const dx=x-a,dy=y-b;
+  const length=Math.hypot(dx,dy);
+  if(!length)throw Error("The point and centre must be distinct");
+  const start=Math.atan2(dy,dx);
+  const at=(angle:number,r=81):Pair=>[170+r*Math.cos(angle),118-r*Math.sin(angle)];
+  const sweep=part(t,.33,.93),turn=2*Math.PI*sweep;
+  const p=at(start),c:Pair=[170,118];
+  return {dx,dy,c,p,turn,tip:at(start+turn),start,label:at(start,105),along:part(t,0,.16),rise:part(t,.16,.32)};
+}
 
 // The chapter uses a chord OA on the x-axis. Solve OC²=AC² and OC²=BC²
 // independently of the general-form coefficients used in the worked solution.

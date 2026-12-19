@@ -4,56 +4,55 @@ import ExponentialDiagrams from "./ExponentialDiagrams";
 import DerivativeDiagrams from "./DerivativeDiagrams";
 import IntegralDiagrams from "./IntegralDiagrams";
 const blue="#42648b";
-const figures:Record<string,Diagram[]>={
+type Pair=[number,number];
+// At H draw the short sides of the right angle in the directions HP and
+// along the given line. Both axes in these diagrams use the same scale.
+function distanceMark(from:Pair,to:Pair,label:string,labelOffset:Pair){
+ const [x,y]=to;
+ const u=(from[0]-x)*.19,v=(from[1]-y)*.19;
+ const a:Pair=[x+u,y+v],b:Pair=[x-v,y+u],joint:Pair=[x+u-v,y+u+v];
+ return [
+  {from,to,width:3,label,labelOffset},
+  {from:a,to:joint,width:1.5},
+  {from:joint,to:b,width:1.5}
+ ];
+}
+const figures:Record<string,(Diagram|null)[]>={
  "coordinate-conditions":[
-  {title:"直線上の点と横の範囲",description:"$x$ を $-1$ から $2$ まで動かすと、点は太い線分上を動きます。両端も含みます。",xRange:[-2,3],yRange:[-1,7],
+  {title:"直線上の点と横の範囲",pairedDescription:"",description:"$x$ を $-1$ から $2$ まで動かすと、点は太い線分上を動きます。両端も含みます。",xRange:[-2,3],yRange:[-1,7],
    curves:[{label:"$y=2x+2$、$-1\\le x\\le2$",value:x=>2*x+2,from:-1,to:2}],points:[{x:-1,y:0,label:"左端 $(-1,0)$"},{x:2,y:6,label:"右端 $(2,6)$"}]},
-  {title:"固定される縦の座標",description:"$y=1$ のまま、$x>0$ の側へ進みます。白丸の $(0,1)$ は含みません。",xRange:[-1,5],yRange:[-1,3],
+  {title:"固定される縦の座標",pairedDescription:"",description:"$y=1$ のまま、$x>0$ の側へ進みます。白丸の $(0,1)$ は含みません。",xRange:[-1,5],yRange:[-1,3],
    curves:[{label:"$y=1$、$x>0$（右へ続きます）",value:()=>1,from:0}],points:[{x:0,y:1,label:"$(0,1)$ は除きます。",open:true}]}
  ],
  "point-distance":[
-  {title:"横・縦・斜辺を見分ける",description:"横に $3$、縦に $4$。求めたいのは点を直接結ぶ斜辺です。",xRange:[-1,5],yRange:[-1,5],
+  {title:"横・縦・斜辺を見分ける",description:"破線をたどる道のりと、実線の長さを比べます。",pairedDescription:"",xRange:[-1,5],yRange:[-1,5],
    segments:[{from:[0,0],to:[3,0],label:"横の長さ $3$",dashed:true},{from:[3,0],to:[3,4],label:"縦の長さ $4$",dashed:true},{from:[0,0],to:[3,4],label:"$AB$",width:3}],
-   points:[{x:0,y:0,label:"$A(0,0)$"},{x:3,y:4,label:"$B(3,4)$"}]},
-  {title:"下向きの変化でも長さは正",description:"縦の差は $-4$、縦の辺の長さは $4$ です。",xRange:[-2,4],yRange:[-3,3],
-   segments:[{from:[-1,2],to:[2,2],dashed:true,label:"横の差 $3$"},{from:[2,2],to:[2,-2],dashed:true,label:"縦の差 $-4$"},{from:[-1,2],to:[2,-2],label:"$AB$",width:3}],
-   points:[{x:-1,y:2,label:"$A(-1,2)$"},{x:2,y:-2,label:"$B(2,-2)$"}]}
- ],
- "section-points":[
-  {title:"内分点と中点の位置",description:"$P$ は $A$ から全体の三分の一、$M$ は半分の位置です。",xRange:[-1,7],yRange:[-2,3],
-   segments:[{from:[0,-1],to:[6,2],label:"$AP:PB=1:2$",labelOffset:[0,35]}],points:[{x:0,y:-1,label:"$A(0,-1)$"},{x:2,y:0,label:"$P(2,0)$"},{x:3,y:.5,label:"$M(3,\\tfrac12)$"},{x:6,y:2,label:"$B(6,2)$"}]},
-  {title:"外分点は端点の外",description:"$A$ から $B$ へ進み、同じだけ延長すると $P$ です。$AP$ は $BP$ の二倍です。",xRange:[-2,6],yRange:[-1,7],
-   segments:[{from:[-1,0],to:[2,3],label:"$AB=BP$"},{from:[2,3],to:[5,6],dashed:true}],points:[{x:-1,y:0,label:"$A(-1,0)$"},{x:2,y:3,label:"$B(2,3)$"},{x:5,y:6,label:"$P(5,6)$"}]}
+   points:[{x:0,y:0,label:"$A(0,0)$"},{x:3,y:4,label:"$B(3,4)$"}]}
  ],
  "line-equations":[
-  {title:"横の差に対する縦の差",description:"横に $2$ 進む間に縦へ $4$ 進むので、傾きは $2$ です。",xRange:[-3,3],yRange:[-4,4],
-   curves:[{label:"$y=2x$",value:x=>2*x}],segments:[{from:[-1,-2],to:[1,-2],dashed:true},{from:[1,-2],to:[1,2],dashed:true}],points:[{x:-1,y:-2,label:"$A(-1,-2)$"},{x:1,y:2,label:"$B(1,2)$"}]},
-  {title:"縦線と横線",description:"縦線は横の座標が一定、横線は縦の座標が一定です。",xRange:[-3,3],yRange:[-3,3],
-   segments:[{from:[0,-3],to:[0,3],label:"縦線 $x=0$"}],curves:[{label:"横線 $y=-1$",value:()=>-1}],points:[{x:0,y:-1,label:"両方が通る点 $(0,-1)$"}]}
+  null,
+  {title:"縦線と横線",pairedDescription:"",description:"縦線は横の座標が一定、横線は縦の座標が一定です。",xRange:[-3,3],yRange:[-3,3],
+   segments:[{from:[0,-3],to:[0,3],label:"縦線 $x=0$"}],curves:[{label:"横線 $y=-1$",value:()=>-1}],points:[{x:0,y:-1,label:"両方が通る点 $P(0,-1)$"}]}
  ],
  "parallel-perpendicular":[
-  {title:"傾きを保って平行にする",description:"二つの直線は同じ方向に伸び、切片が異なります。",xRange:[-4,3],yRange:[-3,7],
-   curves:[{label:"元の直線 $y=2x+5$",value:x=>2*x+5,color:blue},{label:"求めた直線 $y=2x+2$",value:x=>2*x+2}],points:[{x:-1,y:0,label:"指定点 $(-1,0)$"}]},
-  {title:"傾きの積と直角",description:"横・縦の縮尺をそろえると、二直線が直角に交わることが分かります。",xRange:[-4,4],yRange:[-3,5],
-   curves:[{label:"$y=2x+1$",value:x=>2*x+1,color:blue},{label:"$y=-\\tfrac12x+1$",value:x=>-.5*x+1}],points:[{x:0,y:1,label:"交点 $(0,1)$"}]}
+  {title:"傾きを保って平行にする",pairedDescription:"",description:"二つの直線は同じ方向に伸び、切片が異なります。",xRange:[-4,3],yRange:[-3,7],
+   curves:[{label:"元の直線 $y=2x+5$",value:x=>2*x+5,color:blue},{label:"求めた直線 $y=2x+2$",value:x=>2*x+2}],points:[{x:-1,y:0,label:"指定点 $P(-1,0)$"}]}
  ],
  "point-line-distance":[
-  {title:"距離は垂線の長さ",description:"青い線分が、点から直線までの最短の線分です。",xRange:[-2,2],yRange:[-2,2],
+  {title:"距離は垂線の長さ",description:"点 $P$ から直線に下ろした垂線 $PH$ が最も短くなります。",pairedDescription:"",xRange:[-2,2],yRange:[-2,2],
    curves:[{label:"$3x+4y+1=0$",value:x=>(-3*x-1)/4}],points:[{x:-1,y:-1,label:"$P(-1,-1)$"},{x:-7/25,y:-1/25,label:"垂足 $H(-\\tfrac7{25},-\\tfrac1{25})$"}],
-   segments:[{from:[-1,-1],to:[-7/25,-1/25],width:3,label:"$PH=\\tfrac65$",labelOffset:[48,5]}]},
-  {title:"原点からの距離",description:"直線上のどの点へ向かうかによって長さは変わります。ここでは垂線を使います。",xRange:[-1,2],yRange:[-1,2],tick:.5,
+   segments:distanceMark([-1,-1],[-7/25,-1/25],"$PH=\\tfrac65$",[-4,53])},
+  {title:"原点からの距離",description:"原点 $P$ から直線までの最短の線分が、垂線 $PH$ です。",pairedDescription:"",xRange:[-.5,1],yRange:[-.5,1],tick:.25,
    curves:[{label:"$3x+4y-2=0$",value:x=>(2-3*x)/4}],points:[{x:0,y:0,label:"$P(0,0)$"},{x:6/25,y:8/25,label:"垂足 $H(\\tfrac6{25},\\tfrac8{25})$"}],
-   segments:[{from:[0,0],to:[6/25,8/25],width:3,label:"$PH=\\tfrac25$",labelOffset:[52,-5]}]}
- ],
- "circle-equation":[
-  {title:"中心からの距離が一定",description:"横の差と縦の差が変わっても、二乗和は $4$ です。",xRange:[-2,4],yRange:[-4,2],
-   circles:[{x:1,y:-1,r:2,label:"$(x-1)^2+(y+1)^2=4$"}],points:[{x:1,y:-1,label:"中心 $C(1,-1)$"},{x:3,y:-1,label:"$P(3,-1)$"}],segments:[{from:[1,-1],to:[3,-1],label:"半径 $2$"}]}
+   segments:distanceMark([0,0],[6/25,8/25],"$PH=\\tfrac25$",[70,-16])}
  ],
  "circle-completing-square":[
-  {title:"括弧の符号から中心へ",description:"$(x-1)^2+(y+1)^2=1$ の中心は $(1,-1)$ です。",xRange:[-1,3],yRange:[-3,1],
-   circles:[{x:1,y:-1,r:1,label:"中心 $(1,-1)$、半径 $1$"}],points:[{x:1,y:-1,label:"中心 $(1,-1)$"}]},
-  {title:"右辺は半径の二乗",description:"$(x+1)^2+y^2=4$ なので、半径は $2$ です。",xRange:[-4,2],yRange:[-3,3],
-   circles:[{x:-1,y:0,r:2,label:"中心 $(-1,0)$、半径 $2$"}],points:[{x:-1,y:0,label:"中心 $(-1,0)$"}]}
+  {title:"括弧の符号から中心へ",description:"$(x+2)^2+(y-1)^2=2$。中心から右に $1$、上に $1$ 進むと、半径 $\\sqrt2$ の円周に届きます。",pairedDescription:"右に $1$、上に $1$。$CP^2=1^2+1^2=2$。",xRange:[-4,1],yRange:[-1,3],
+   circles:[{x:-2,y:1,r:Math.SQRT2,label:""}],points:[{x:-2,y:1,label:"中心 $C(-2,1)$",labelOffset:[-18,19]},{x:-1,y:2,label:"$P(-1,2)$"}],
+   segments:[{from:[-2,1],to:[-1,1],dashed:true},{from:[-1,1],to:[-1,2],dashed:true},{from:[-2,1],to:[-1,2],label:"$\\sqrt2$",labelOffset:[-16,-15]}]},
+  {title:"右辺は半径の二乗",pairedDescription:"",description:"$(x+1)^2+y^2=4$ なので、半径は $2$ です。",xRange:[-4,2],yRange:[-3,3],
+   circles:[{x:-1,y:0,r:2,label:""}],points:[{x:-1,y:0,label:"中心 $C(-1,0)$",labelOffset:[-18,17]}],
+   segments:[{from:[-1,0],to:[-1,2],label:"$2$"}]}
  ]
 };
 export default function LessonDiagrams({slug,index}:{slug:string;index:number}){

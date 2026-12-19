@@ -1,5 +1,6 @@
 "use client";
 import {arcStrokes,placeLabels,type DrawingLabel,type LabelBox,type Stroke,type XY} from '../lib/diagram-labels';
+import CoordinateCaption from './CoordinateCaption';
 import {DiagramLayoutContext} from './DiagramLayout';
 import {useContext,useId,useSyncExternalStore} from 'react';
 import {Formula,MathText} from './MathText';
@@ -8,7 +9,7 @@ const query='(max-width: 600px)';
 const subscribe=(onChange:()=>void)=>{const media=window.matchMedia(query);media.addEventListener('change',onChange);return()=>media.removeEventListener('change',onChange);};
 const teal='#176c82',ochre='#936114';
 /** Geometry-only opt-in: labels stay readable without changing other subjects. */
-export default function Math2CoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,axisDescription,compact=false,hideTickLabels=false}:CoordinateDiagramProps){
+export default function Math2CoordinateDiagram({title,description,pairedDescription,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,axisDescription,compact=false,hideTickLabels=false}:CoordinateDiagramProps){
  const focused=useContext(DiagramLayoutContext)&&!compact;
  const narrow=useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches,()=>false);
  const small=narrow||focused||compact;
@@ -65,21 +66,21 @@ export default function Math2CoordinateDiagram({title,description,xRange,yRange,
   const parts=full.split('='),tex=parts.length>2?`${parts[0]}=${parts.at(-1)}`:full;
   const a=position(s.from), b=position(s.to), vertical=Math.abs(a[0]-b[0])<1e-8;
   const fraction=/\\[td]?frac/.test(tex);
-  const chars=tex.replace(/\\[td]?frac/g,'').replace(/[{}]/g,'').length-(fraction?1:0);
+  const chars=tex.replace(/\\sqrt/g,'√').replace(/\\[td]?frac/g,'').replace(/[{}]/g,'').length-(fraction?1:0);
   const relations=tex.match(/[=<>:-]/g)?.length??0;
   const w=Math.min(150,Math.ceil((chars*.68+relations*.60+.1)*fontSize));
   const offset:XY=vertical&&/^x=/.test(tex)?[0,-Math.abs(a[1]-b[1])/2-53]:vertical?[w/2+12,0]:[0,-23];
   names.push({anchor:[(a[0]+b[0])/2,(a[1]+b[1])/2],offset:s.labelOffset??offset,
-   tex,along:[a,b],width:w,height:fraction?31:20,color:s.color??'#42648b'});
+   tex,along:[a,b],width:w,height:fraction?36:22,color:s.color??'#42648b'});
  }
  const centers=placeLabels({
   width,height,dots:[...points,...circles].map(xy),lines:strokes,reserved,
   circles:circles.map(c=>({center:xy(c),radius:c.r*scale})),
  },names);
  return <figure className={`math-figure m2-coordinate-figure ${compact?'m2-compact':focused?'panel focused-coordinate':'panel'}`}>
-  {!compact&&<><h3>{title}</h3><p><MathText text={description}/></p></>}
-  <svg className="coordinate-diagram" style={{maxWidth:focused?undefined:640,margin:'0 auto'}} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
-   <title>{title}</title><desc>{description.replaceAll('$','')}</desc>
+  {!compact&&<CoordinateCaption id={id+'-description'} title={title} description={description} pairedDescription={pairedDescription}/>}
+  <svg className="coordinate-diagram" style={{maxWidth:focused?undefined:640,margin:'0 auto'}} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title} aria-describedby={compact?undefined:id+'-description'}>
+   <title>{title}</title>{compact&&<desc>{description.replaceAll('$','')}</desc>}
    <defs><clipPath id={id}><rect x={left} y={top} width={pw} height={ph}/></clipPath></defs>
    <g clipPath={`url(#${id})`}>
     {ticks(xRange).map(x=><line key={'gx'+x} x1={X(x)} x2={X(x)} y1={top} y2={top+ph} stroke="#edf1f4"/>)}
@@ -103,7 +104,7 @@ export default function Math2CoordinateDiagram({title,description,xRange,yRange,
   <figcaption>
    {axisDescription&&<p className="meta"><MathText text={axisDescription}/></p>}
    {curves.map((c,i)=><p key={'l'+i}><span className="figure-key" data-dashed={c.dashed} style={{color:c.color??teal}} aria-hidden="true"/><MathText text={c.label}/></p>)}
-   {circles.map((c,i)=><p key={'c'+i} ><span className="figure-key" data-dashed={c.dashed} style={{color:cColor(i)}} aria-hidden="true"/><MathText text={c.label}/></p>)}
+   {circles.map((c,i)=>c.label&&<p key={'c'+i} ><span className="figure-key" data-dashed={c.dashed} style={{color:cColor(i)}} aria-hidden="true"/><MathText text={c.label}/></p>)}
    {!compact&&(points.length>0||segments.some(s=>s.label))&&<details className="m2-figure-details"><summary>座標と長さを確かめる</summary>{points.map((p,i)=>{
     const name=pName(i);
     const namedInLabel=p.label.includes(`$${name}(`)||p.label.includes(`$${name}$`);

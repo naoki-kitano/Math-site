@@ -390,7 +390,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,132);
+ assert.equal(attached,138);
  assert.equal(paired,292);
  assert.equal(standalone,1);
 });
@@ -424,7 +424,7 @@ test('a labelled result follows its calculation, while a construction can guide 
   'm3-antiderivative-constant':[2], 'm3-integral-bounds':[2,2],
   'm3-parametric-derivative':[null,3],
   'ma-power-of-point':[1,1,2],       // leave the second length undetermined
-  'point-distance':[1,1], 'm3-disk-volume':[null,1], 'm3-washer-volume':[null,1]
+  'circle-completing-square':[3,2], 'point-distance':[1,null], 'line-equations':[null,2], 'parallel-perpendicular':[2,null], 'm3-disk-volume':[null,1], 'm3-washer-volume':[null,1]
  };
  for(const [slug,positions] of Object.entries(cases)){
   for(const [index,n] of positions.entries()){

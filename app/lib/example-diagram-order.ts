@@ -46,14 +46,11 @@ const figures:Record<string,(number|null)[]>={
   "jr-linear-function":[2],
   "jr-quadratic-function":[2],
   "coordinate-conditions":[2,2],
-  // The legs are known here. AB remains an unknown on both plots.
-  "point-distance":[1,1],
-  "section-points":[5,3],
-  "line-equations":[2,2],
-  "parallel-perpendicular":[2,2],
+  "point-distance":[1],
+  "line-equations":[null,2],
+  "parallel-perpendicular":[2],
   "point-line-distance":[3,2],
-  "circle-equation":[2,null,null],
-  "circle-completing-square":[2,2],
+  "circle-completing-square":[3,2],
   // Pair each height or endpoint with the step that has established it.
   // The inequality 1/x > 1 keeps its two successive views.
   "m3-domain-range":[2,1],

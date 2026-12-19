@@ -42,7 +42,7 @@ import CirclePairPicture from "./CirclePairPicture";
 import PivotPicture from "./PivotPicture";
 import ContactPicture from "./ContactPicture";
 import IntersectionPicture from "./IntersectionPicture";
-import CirclePicture from "./CirclePicture";
+import CirclePicture,{RadiusPicture} from "./CirclePicture";
 import FootPicture from "./FootPicture";
 import DirectionPicture from "./DirectionPicture";
 import FixedLinePicture from "./FixedLinePicture";
@@ -114,6 +114,7 @@ export function picture(drawing:StepDrawing,key:string|number){
     case "pivot":return <PivotPicture key={key} task={drawing.task}/>;
     case "contact":return <ContactPicture key={key} task={drawing.task}/>;
     case "crossing":return <IntersectionPicture key={key} task={drawing.task}/>;
+    case "radius":return <RadiusPicture key={key} task={drawing.task}/>;
     case "circle":return <CirclePicture key={key} task={drawing.task}/>;
     case "foot":return <FootPicture key={key} task={drawing.task}/>;
     case "direction":return <DirectionPicture key={key} task={drawing.task}/>;
@@ -137,7 +138,7 @@ export function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined||drawing.kind==="gap"&&drawing.keepWithText)return "always";
   switch(drawing.kind){
-    case "right-triangle":case "parametric-strip":case "triangle-center":case "triangle-measure":case "cevian":case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "rotation-slice":case "washer":case "shifted-washer":case "primitive":case "complete":case "triangle-choice":case "box-section":
+    case "right-triangle":case "parametric-strip":case "triangle-center":case "triangle-measure":case "cevian":case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "rotation-slice":case "radius":case "washer":case "shifted-washer":case "primitive":case "complete":case "triangle-choice":case "box-section":
     case "balance":case "difference-walk":case "matrix":case "posterior":case "affine":case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "straight-angle":case "coordinates":case "plane-distance":case "bisector":case "corner":case "products":case "components":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";

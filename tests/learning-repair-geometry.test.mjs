@@ -2137,3 +2137,57 @@ test("logarithmic intervals keep all original arguments positive and project the
    }
  }
 });
+
+test("the radius through the given point is the hypotenuse of the two coordinate changes",async()=>{
+  const {throughFrame}=await loadContent("../lib/circle-construction");
+  const {steps,prompt}=lessons.find(l=>l.slug==="circle-equation").examples[0];
+  const {kind,task}=steps[0].drawing;
+  assert.equal(kind,"radius");
+  assert.deepEqual(prompt.match(/-?\d+/g).map(Number),[...task.center,...task.point]);
+  const [dx,dy]=diff(task.point,task.center);
+  close(dx*dx+dy*dy,34);
+  assert.equal(steps[0].tex,"r^2=5^2+3^2=34");
+  assert.equal(steps[1].tex,"(x+1)^2+(y+2)^2=34");
+  const start=throughFrame(task,0);
+  closePoint(diff(start.p,start.c),[dx,-dy].map(k=>81*k/Math.sqrt(34)));
+  let last=0;
+  for(let i=0;i<=200;i++){
+    const {c,p,tip,turn,along,rise}=throughFrame(task,i/200);
+    closePoint(c,start.c);closePoint(p,start.p);
+    close(dist(c,p),dist(c,tip));
+    assert.ok(turn>=last);
+    if(rise>0)close(along,1);
+    if(turn>0)close(rise,1);
+    if(turn===0||i===200)closePoint(tip,p);
+    last=turn;
+  }
+  close(last,2*Math.PI);
+  assert.throws(()=>throughFrame({...task,point:task.center},0));
+});
+
+test("coordinate examples draw the signed changes and the two distinct section rules they use",async()=>{
+  const {sectionFrame}=await loadContent("../lib/segment-division");
+  const {directions}=await loadContent("../lib/line-direction");
+  const drawing=(slug,i,kind)=>{
+    const {prompt,steps}=lessons.find(l=>l.slug===slug).examples[i];
+    assert.equal(steps[0].drawing.kind,kind);
+    const {task}=steps[0].drawing;
+    if(task.a)assert.deepEqual(prompt.match(/-?\d+/g).map(Number).slice(0,4),[...task.a,...task.b]);
+    return {task,steps};
+  };
+  const gap=drawing("point-distance",1,"displacement");
+  assert.deepEqual(diff(gap.task.b,gap.task.a),[-4,5]);
+  assert.equal(gap.steps.at(-1).tex,"AB=\\sqrt{41}");
+  const slope=drawing("line-equations",0,"slope");
+  for(const [x,y] of [slope.task.a,slope.task.b])close(y,-2*x-2);
+  const {task}=drawing("parallel-perpendicular",1,"direction");
+  const {dx,dy}=directions(task);
+  close(dot([dx,dy],[task.run,task.rise]),0);
+  for(const [i,q] of [[0,[0,1]],[1,[-2,3]]]){
+    const {task}=drawing("section-points",i,"section");
+    const {points:{A,B,P}}=sectionFrame(task,1);
+    close(Math.abs((P-A)/(B-P)),task.m/task.n);
+    assert.equal(i===1,(P-A)*(P-B)>0);
+    closePoint(task.a.map((v,j)=>v+(task.b[j]-v)*(P-A)/(B-A)),q);
+  }
+});

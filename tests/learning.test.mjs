@@ -721,11 +721,31 @@ test('chapter three example diagrams cover every new example and use valid math 
     .replace(/import Math3FunctionDiagrams from ["']\.\/Math3FunctionDiagrams["'];?/, 'const Math3FunctionDiagrams=()=>null;')
     .replace(/import IntegralDiagrams from ["']\.\/IntegralDiagrams["'];?/, 'const IntegralDiagrams=()=>null;');
   const {figures}=await import(url(compiled));
+  for(const figure of figures["point-line-distance"]){
+    const [radius,arm,other]=figure.segments;
+    const [p,h]=figure.points;
+    assert.deepEqual(radius.from,[p.x,p.y]);
+    assert.deepEqual(radius.to,[h.x,h.y]);
+    for(const [x,y] of [radius.to,other.to]){
+      assert.ok(Math.abs(y-figure.curves[0].value(x))<1e-10);
+    }
+    assert.deepEqual(arm.to,other.from);
+    const dot=(p.x-h.x)*(other.to[0]-h.x)+(p.y-h.y)*(other.to[1]-h.y);
+    assert.ok(Math.abs(dot)<1e-10);
+    assert.ok(Math.hypot(other.to[0]-h.x,other.to[1]-h.y)>0);
+  }
+  for(const {circles:[circle],segments,points} of figures["circle-completing-square"]){
+    const radius=segments.at(-1);
+    assert.deepEqual(radius.from,[circle.x,circle.y]);
+    assert.ok(Math.abs(Math.hypot(radius.to[0]-circle.x,radius.to[1]-circle.y)-circle.r)<1e-10);
+    if(points[1])assert.deepEqual(radius.to,[points[1].x,points[1].y]);
+  }
   for(const lesson of lessons.filter(l=>l.chapter==='図形と方程式'&&l.slug!=='points')){
     const fixed=figures[lesson.slug]??[];
     for(const [i,e] of lesson.examples.entries()){
       const attached=e.steps.filter(step=>step.drawing);
       assert.equal(attached.length+Number(!!fixed[i]),1,lesson.slug+" #"+(i+1));
+      if(fixed[i]===null)assert.ok(attached[0]?.drawing?.task,lesson.slug);
     }
     assert.ok(fixed.length<=lesson.examples.length,lesson.slug);
   }
@@ -736,6 +756,7 @@ test('chapter three example diagrams cover every new example and use valid math 
   };
   walk(figures);
   for(const list of Object.values(figures))for(const diagram of list){
+    if(diagram===null)continue; // The worked step supplies its own drawing, checked above.
     assert.ok(diagram.xRange[0]<diagram.xRange[1]);assert.ok(diagram.yRange[0]<diagram.yRange[1]);
     for(const circle of diagram.circles||[])assert.ok(Number.isFinite(circle.r)&&circle.r>0);
     for(const point of diagram.points||[])assert.ok(Number.isFinite(point.x)&&Number.isFinite(point.y));

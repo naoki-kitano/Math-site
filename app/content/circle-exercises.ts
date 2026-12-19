@@ -1,9 +1,9 @@
-import {construction,type CircleConstruction,type Diameter,type Triple} from "../lib/circle-construction";
+import {construction,type CircleConstruction,type Diameter,type ThroughPoint,type Triple} from "../lib/circle-construction";
 import type {Pair} from "../lib/point-gap";
 import type {Example,Exercise,Step} from "./lessons";
 import type {ReviewAlternate} from "./review-alternates";
 
-type Center={method:"radius";center:Pair;radius:number}|{method:"through";center:Pair;point:Pair};
+type Center={method:"radius";center:Pair;radius:number}|ThroughPoint;
 type Given=Center|CircleConstruction;
 export type CircleQuestion=Pick<Exercise,"id"|"lesson"|"family"|"stage"|"repair">&{circle:Given};
 export type CircleExample=Pick<Example,"title"|"id"|"guidedIds">&{circle:Given};
@@ -103,6 +103,11 @@ export function circleQuestion({circle,...entry}:CircleQuestion):Exercise{
 }
 export function circleExample({circle,...entry}:CircleExample):Example{
   const {prompt,steps}=work(circle,false);
+  if(circle.method==="through"){
+    const [first,...rest]=steps;
+    const drawing={kind:"radius" as const,task:circle};
+    return {...entry,prompt,steps:[{...first,drawing},...rest]};
+  }
   return {...entry,prompt,steps};
 }
 export function circleReview(task:Center):ReviewAlternate{

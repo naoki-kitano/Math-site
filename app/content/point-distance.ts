@@ -1,5 +1,5 @@
 import {hypotenuseQuestion} from "./right-triangle-questions";
-import type {Exercise,Step} from "./lessons";
+import type {Example,Exercise,Step} from "./lessons";
 import {displacement,type Endpoints} from "../lib/point-gap";
 import {root} from "../lib/exact-tex";
 
@@ -8,12 +8,12 @@ const signed=(n:number)=>n<0?"("+n+")":String(n);
 const subtract=(from:number,to:number)=>to+"-"+signed(from);
 const m=String.raw;
 
-export function distanceQuestion({distance:task,...entry}:DistanceQuestion):Exercise{
+function work(task:Endpoints,guided:boolean){
   const {a,b}=task;
   const {dx,dy,squared,axis}=displacement(task);
   const length=root(squared),radical=m`\sqrt{${squared}}`;
   const prompt=`二点 $A(${a}),B(${b})$ の距離を求めなさい。`+
-    (entry.stage==="guided"?"横と縦の変化を二乗して足す方針で、途中式も書きなさい。":"");
+    (guided?"横と縦の変化を二乗して足す方針で、途中式も書きなさい。":"");
   const drawing={kind:"displacement",task} as const;
   const steps:Step[]=axis?[
     {title:dx===0?"縦だけを見る":"横だけを見る",
@@ -30,6 +30,16 @@ export function distanceQuestion({distance:task,...entry}:DistanceQuestion):Exer
     {title:"距離に戻す",text:"二点が異なるので、正の平方根を取ります。",
      tex:"AB="+radical+(length===radical?"":"="+length)}
   ];
+  return {prompt,steps,length,axis,dx,dy};
+}
+
+export function distanceExample({distance,...entry}:Pick<Example,"title"|"id"|"guidedIds">&{distance:Endpoints}):Example{
+  const {prompt,steps}=work(distance,false);
+  return {...entry,prompt,steps};
+}
+
+export function distanceQuestion({distance,...entry}:DistanceQuestion):Exercise{
+  const {prompt,steps,length,axis,dx,dy}=work(distance,entry.stage==="guided");
   const hints=axis?["横と縦のうち、どちらが変わっていますか。"]:
     ["横も縦も、終点の座標から始点の座標を引きます。","横、縦の長さと求める距離のうち、直角三角形の斜辺はどれですか。"];
   // Do not pre-solve the same right triangle while the learner is deciding

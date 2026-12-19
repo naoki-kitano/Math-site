@@ -1,7 +1,7 @@
 import {directions,type Direction} from "../lib/line-direction";
 import {fraction} from "../lib/exact-tex";
 import type {Pair} from "../lib/point-gap";
-import type {Exercise,Step} from "./lessons";
+import type {Example,Exercise,Step} from "./lessons";
 import type {ReviewAlternate} from "./review-alternates";
 
 type Given=Direction & {point?:Pair;intercept?:number;standard?:boolean;product?:boolean};
@@ -57,6 +57,17 @@ function work(task:Given,guided:boolean){
   });
   return {prompt,hint,steps,answer:"$"+final+"$。"};
 }
+export function directionExample({direction,...entry}:Pick<Example,"title"|"id"|"guidedIds">&{direction:Given}):Example{
+  const {prompt,steps}=work(direction,false);
+  const step=steps.find(s=>s.drawing?.kind==="direction");
+  if(step&&direction.turn){
+    const {run,rise}=direction;
+    const {slope}=directions(direction);
+    step.text=m`傾きは $${slope}$ なので、横に $${run}$、縦に $${rise}$ 進む向きを取ります。`+step.text;
+  }
+  return {...entry,prompt,steps};
+}
+
 export function directionQuestion({direction,...entry}:DirectionQuestion):Exercise{
   const {hint,...body}=work(direction,entry.stage==="guided");
   return {...entry,...body,hints:[hint],kind:"paper",answerInSteps:true};
