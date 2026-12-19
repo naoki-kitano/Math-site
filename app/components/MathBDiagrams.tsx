@@ -42,18 +42,6 @@ function CriticalRegion() {
   </figure>;
 }
 
-function ConfidenceInterval() {
-  return <figure className="math-b-figure">
-    <svg viewBox="0 0 360 114" role="img" aria-label="標本平均45を中心とした区間、43.04から46.96まで">
-      <line x1="25" x2="335" y1="55" y2="55" stroke={ink} />
-      <line x1="65" x2="295" y1="55" y2="55" stroke={accent} strokeWidth="6" />
-      {[65, 180, 295].map(x => <line key={x} x1={x} x2={x} y1="47" y2="63" stroke={ink} />)}
-      <Label x={65} y={70} text="$43.04$" width={86} /><Label x={180} y={70} text="$45$" />
-      <Label x={295} y={70} text="$46.96$" width={86} /><Label x={180} y={8} text={m`$\overline x$`} />
-    </svg><figcaption><MathText text={m`今回の標本平均 $45$ から左右に $1.96$ ずつ取ります。`} /></figcaption>
-  </figure>;
-}
-
 function DataLine() {
   return <figure className="math-b-figure">
     <svg viewBox="0 0 360 218" role="img" aria-label="代表点を結ぶと、横に4進んで縦に8上がる">
@@ -74,7 +62,6 @@ export function mathBExampleVisualSteps(slug: string, index: number): ReactNode[
   if (index !== 0) return [];
   switch (slug) {
     case "mb-two-sided-test": return [<CriticalRegion key="test" />];
-    case "mb-mean-interval": return [<ConfidenceInterval key="ConfidenceInterval" />];
     case "mb-data-function": return [<DataLine key="DataLine" />];
     default: return [];
   }
