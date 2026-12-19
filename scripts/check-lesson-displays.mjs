@@ -5,7 +5,7 @@ import path from 'node:path';
 import { loadContent } from './content-module.mjs';
 import { checkExampleReading } from './example-reading.mjs';
 import { installFillCheck } from './implicit-svg-fill.mjs';
-import { expectedIntroduction, observedIntroduction } from './lesson-introduction.mjs';
+import { expectedIntroduction, observedIntroduction, checkIntroductionStep } from './lesson-introduction.mjs';
 
 const runnerPackage =
   process.env.RUNNER_TEMP &&
@@ -456,14 +456,7 @@ async function worker() {
         if(fullWalk&&s.slot&&row.states[0]?.slot&&s.slot.some((v,i)=>Math.abs(v-row.states[0].slot[i])>2))
           state.failures.push({type:'primary-moved',detail:[row.states[0].slot,s.slot]});
         const current=s.reading??s.formulaStep;
-        if(current){
-          const expected=intro.steps[Number(kind.slice('basics-'.length))];
-          for(const key of Object.keys(current)){
-            const want=key==='formulas'?(expected?.formulas??[]):(expected?.[key]??'').replace(/\s/g,'');
-            if(!expected||JSON.stringify(want)!==JSON.stringify(current[key]))
-              state.failures.push({type:'wrong-'+intro.mode+'-'+key,detail:[want,current[key]]});
-          }
-        }
+        if(current)state.failures.push(...checkIntroductionStep(intro,Number(kind.slice('basics-'.length)),current));
         row.states.push(state);
         const keys = s.shapes.map((v) => kind.split('-')[0] + '-' + v);
         if (s.labels?.length) keys.push('labels-' + lesson.slug + '-' + s.labels[0].type);

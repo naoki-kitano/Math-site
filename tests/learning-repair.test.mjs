@@ -655,8 +655,21 @@ test('an introductory note belongs to one passage and always travels with that p
 });
 
 test('the active explanation has its own preconditions, separate from folded notes',async()=>{
- const {expectedIntroduction,observedIntroduction}=await import('../scripts/lesson-introduction.mjs');
+ const {expectedIntroduction,observedIntroduction,checkIntroductionStep}=await import('../scripts/lesson-introduction.mjs');
  const intro=slug=>expectedIntroduction(bySlug.get(slug),path(slug).basicsEntry);
+ const digits=intro('ma-divisibility-digits');
+ const last=digits.steps.at(-1);
+ assert.match(last.context,/三桁/);
+ const [number,divisor,hundreds,tail]=last.formulas[0].match(/\d+/g).map(Number);
+ assert.equal(divisor,4);
+ assert.ok(number>=100&&number<1000&&number===4*hundreds+tail&&number%100===tail);
+ assert.equal(tail%4,0);
+ const current={formulas:last.formulas,text:last.text.replace(/\s/g,''),question:'',context:last.context.replace(/\s/g,'')};
+ assert.deepEqual(checkIntroductionStep(digits,digits.steps.length-1,current),[]);
+ for(const [key,value]of [['context',''],['formulas',['1316=4\\times325+16']]]){
+   const changed=checkIntroductionStep(digits,digits.steps.length-1,{...current,[key]:value});
+   assert.deepEqual(changed.map(d=>d.type),['wrong-formula-'+key]);
+ }
  const trig=intro('m3-trigonometric-limits');
  assert.equal(trig.mode,'formula');
  assert.ok(trig.steps[1].formulas.some(tex=>tex.includes('0<u<\\dfrac\\pi2')));

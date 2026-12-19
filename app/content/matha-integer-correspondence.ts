@@ -55,11 +55,11 @@ export const mathAIntegerCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-divisibility-digits':{
-  title:'位の重みから、各桁の和へ',goal:'桁の和で判定できる理由を確かめます。',check:m`三桁の数 $100a+10b+c$ で、$a=1,\ldots,9$、$b,c=0,\ldots,9$ とします。`,
+  title:'どの位を調べればよいか',goal:'桁の和で判定できる理由を確かめます。',check:m`三桁の数 $100a+10b+c$ で、$a=1,\ldots,9$、$b,c=0,\ldots,9$ とします。`,
   steps:[
    step('重みを倍数と残りに分ける',m`$100$ と $10$ は、$3$ の倍数よりそれぞれ $1$ 大きい数です。`,[],'digit-weights',0),
    step('各桁から同じ残りを集める',m`百の位から $99a$、十の位から $9b$ を除くと桁の和 $a+b+c$。取り除いたのは $3$ の倍数なので余りは同じです。`,[],'digit-weights',1),
-   step('割る数によって残り方が違う',m`$4$ では $100$ が割り切れるので、下二桁だけが残ります。各桁の和で判定する方法とは分けます。`,[m`1316=4\times325+16`,m`16=4\times4`])
+   step('割る数によって残り方が違う',m`$4$ の倍数か調べるときは、$100$ が $4$ で割り切れるので、下二桁だけを見ます。$328$ なら $28$ が $4$ の倍数です。`,[m`328=4\times75+28`,m`28=4\times7`])
   ]
  },
  'ma-euclidean-algorithm':{

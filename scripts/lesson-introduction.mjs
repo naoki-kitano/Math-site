@@ -24,6 +24,18 @@ export function expectedIntroduction(lesson,basicsEntry){
   return {mode:'passage',steps:readingPassages(slug,introduction,rule)};
 }
 
+// Compare the same fields on a live walkthrough and when reusing a saved
+// browser report. A route can be unchanged while a premise has changed.
+export function checkIntroductionStep(intro,index,screen){
+  const expected=intro.steps[index];
+  const keys=intro.mode==='formula'?['text','context','question','formulas']:['text','context'];
+  return keys.flatMap(key=>{
+    const want=key==='formulas'?(expected?.formulas??[]):(expected?.[key]??'').replace(/\s/g,'');
+    return expected&&JSON.stringify(want)===JSON.stringify(screen?.[key])?[]:
+      [{type:'wrong-'+intro.mode+'-'+key,detail:[want,screen?.[key]]}];
+  });
+}
+
 export function observedIntroduction(row){
   if(row.afterEntry?.startsWith('example-'))return 'example';
   const steps=row.states.filter(s=>/^basics-\d+$/.test(s.kind));

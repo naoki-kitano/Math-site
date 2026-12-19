@@ -124,7 +124,22 @@ function Grouping({stage}:{stage:number}){
  </>;
 }
 function Complement({stage}:{stage:number}){
- return <><Grid columns={2}>{[4,18,12,1].map((count,girls)=><Box key={girls} label={`女子 $${girls}$ 人`} tex={String(count)} tone={girls===0?ochre:teal} muted={stage>0&&girls===0}/>)}</Grid>{stage===0?<Result tex="4+18+12+1=35"/>:stage===1?<Result tex="18+12+1"/>:stage===2?<Result tex="35-4=31"/>:<><Result tex={m`{}_3C_1{}_4C_2=18`}/><Result tex={m`{}_3C_2{}_4C_1=12`}/><Result tex="18+12+1=31"/></>}</>;
+ if(stage===2)return <><Grid>
+   <Box label="全体" tone={teal} tex={m`{}_7C_3=35`}/>
+   <Box label="全員男子" tone={ochre} tex={m`{}_4C_3=4`}/>
+  </Grid><Result tex="35-4=31"/></>;
+ if(stage===3)return <>
+   <div style={{display:'grid',gap:5}}>
+    {["{}_3C_1\\times{}_4C_2=18","{}_3C_2\\times{}_4C_1=12","{}_3C_3=1"].map((tex,i)=>
+      <Row key={i}><MathText text={`女子 $${i+1}$ 人`}/><F tex={tex}/></Row>
+    )}
+   </div>
+   <Result tex="18+12+1=31"/>
+ </>;
+ return <Grid columns={2}>{[0,1,2,3].map(girls=><Box key={girls}
+   label={`女子 $${girls}$ 人`} tone={girls===0?ochre:teal} muted={stage>0&&girls===0}>
+   <MathText text={`男子 $${3-girls}$ 人`}/>
+ </Box>)}</Grid>;
 }
 export default function MathACountingStructure({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  const name=kind.replace('ma-counting-','');

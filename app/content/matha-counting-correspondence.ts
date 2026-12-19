@@ -27,12 +27,12 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-set-count':{
-  title:'両方の人を一回にする',goal:'共通部分を一度だけ数えます。',check:m`全体 $20$ 人。犬好き $12$ 人、猫好き $9$ 人、両方好き $5$ 人です。`,
+  title:'重なりを一度だけ数える',goal:'共通部分を一度だけ数えます。',check:m`全体 $20$ 人。犬好き $12$ 人、猫好き $9$ 人、両方好き $5$ 人です。`,
   steps:[
    {label:'重ならない部分に分ける',text:m`両方が好きな $5$ 人を除くと、犬だけは $12-5=7$ 人、猫だけは $9-5=4$ 人です。`,formulas:[],diagram:view('sets',0)},
    {label:'二つの人数を足す',text:m`$12+9$ には、共通する $5$ 人が二回含まれます。`,formulas:[],diagram:view('sets',1)},
    {label:'一回分を引く',text:'共通部分の一回分を引くと、少なくとも一方が好きな人を一人ずつ数えたことになります。',formulas:[],diagram:view('sets',2)},
-   {label:'どちらも好きでない人',text:'求める人は、今数えた人以外です。全体から引きます。',formulas:[],diagram:view('sets',3)}
+   {label:'どちらも好きでない人',text:m`どちらも好きでない人は、全体から犬か猫の少なくとも一方が好きな $16$ 人を除いた残りです。`,formulas:[],diagram:view('sets',3)}
   ]
  },
  'ma-permutation':{
@@ -108,10 +108,10 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
  'ma-count-complement':{
   title:m`女子が少なくとも一人いる組を数える`,goal:'求める条件とその反対で、全体を分けます。',check:m`女子 $3$ 人・男子 $4$ 人から $3$ 人を選びます。`,
   steps:[
-   {label:'全体を分ける',text:m`各組を女子の人数別に分けると、$0,1,2,3$ 人のどれか一つにだけ入ります。`,formulas:[],diagram:view('complement',0)},
+   {label:'全体を分ける',text:m`三人を選ぶと、女子の人数は $0,1,2,3$ のいずれかです。`,formulas:[],diagram:view('complement',0)},
    {label:'少なくとも一人',text:m`求めるのは女子が $1,2,3$ 人の組。除くのは女子が $0$ 人、つまり全員男子の組だけです。`,formulas:[],diagram:view('complement',1)},
-   {label:'全体から反対を引く',text:m`全体は $ {}_7C_3=35$ 通り、女子が $0$ 人の組は $ {}_4C_3=4$ 通りです。`,formulas:[],diagram:view('complement',2)},
-   {label:'分けて足す方法と比べる',text:'残る三つの場合を直接足しても、同じ組を数えています。',formulas:[],diagram:view('complement',3)}
+   {label:'全体から反対を引く',text:m`七人から三人を選ぶ全ての組から、男子四人だけで作れる組を引きます。`,formulas:[],diagram:view('complement',2)},
+   {label:'分けて足す方法と比べる',text:m`直接数えるなら、女子と男子の選び方を掛け、女子の人数ごとに足します。`,formulas:[],diagram:view('complement',3)}
   ]
  }
 };

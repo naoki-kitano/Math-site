@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {loadContent} from './content-module.mjs';
 import {loadOperations} from './test-display-module.mjs';
 import {checkExampleReading} from './example-reading.mjs';
-import {expectedIntroduction,observedIntroduction} from './lesson-introduction.mjs';
+import {expectedIntroduction,observedIntroduction,checkIntroductionStep} from './lesson-introduction.mjs';
 
 const {lessons,exercises}=await loadContent('lessons');
 const {subjectForChapter}=await loadContent('chapters');
@@ -111,6 +111,12 @@ for(const dir of process.argv.slice(2)){
     const frames=row.states.filter(s=>/^operation-\d+$/.test(s.kind));
     assert.deepEqual(frames.map(s=>s.caption),captions.map(t=>t.replace(/\s/g,'')),row.slug+' captions '+dir);
     assert.equal(observedIntroduction(row),intro.mode,row.slug+' introduction '+dir);
+    const taught=row.states.filter(s=>s.reading||s.formulaStep);
+    assert.equal(taught.length,intro.steps.length,row.slug+' explanation length '+dir);
+    taught.forEach((s,i)=>{
+      assert.equal(s.kind,'basics-'+i,row.slug+' explanation step '+dir);
+      assert.deepEqual(checkIntroductionStep(intro,i,s.reading??s.formulaStep),[],row.slug+' '+s.kind+' '+dir);
+    });
     if(run.workedSteps!==undefined){
       for(const [index,example]of entries.get(row.slug).examples.entries()){
         const read=row.states.filter(s=>s.kind.startsWith('example-'+index+'-')&&s.worked);
