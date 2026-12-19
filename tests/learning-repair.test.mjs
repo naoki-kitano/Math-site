@@ -56,6 +56,17 @@ test('the visible step, without its authoring label, states when the geometric s
  }
 });
 
+test('a comparison using the second example follows its solution, before the new problem',()=>{
+ for(const slug of ['m1-quadratics-check','mb-recurrence-check','mb-society-check']){
+   const order=ids(path(slug).tasks);
+   const start=order.indexOf('example-0');
+   assert.deepEqual(order.slice(start,start+5),
+     ['example-0','guided-0','example-1','operation','guided-1'],slug);
+ }
+ const order=ids(path('mb-sequences-check').tasks);
+ assert.deepEqual(order.slice(0,3),['example-0','operation','guided-0']);
+});
+
 test('one curriculum route chooses the exact preparation, application, example and practice order',()=>{
  const checks=[],warm=[];
  for(const l of lessons){

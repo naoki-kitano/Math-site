@@ -71,6 +71,10 @@ export function finish(chapter:string,slug:keyof typeof reviewDecisions,banks:Ba
    checks:challenge.checks&&[decision(challenge.checks[0]),decision(challenge.checks[1])] satisfies [Q,Q]},
  ]));
  const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,mathBOpening[slug],selection,transfer);
+ // The two-rule and two-interest comparisons use the result of the
+ // second example. Keep them with that example, before its new problem.
+ if(slug==="recurrence")check.lesson.operationAt={example:"multiply-add",position:"after"};
+ if(slug==="society")check.lesson.operationAt={example:"compound",position:"after"};
  const focus=reviewDecisions[slug];
  Object.assign(check.lesson,{subject:"数学B",description:focus.description,basicsTitle:focus.title,introduction:[focus.text],rule:focus.rule});
  return {lessons:[...banks.map(b=>b.lesson),check.lesson],exercises:[...banks.flatMap(b=>b.exercises),...check.exercises]};

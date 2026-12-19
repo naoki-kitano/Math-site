@@ -81,7 +81,7 @@ function copy(e:Exercise,stage:"ready",key:string){
 }
 math1Chapter3Topics[0].exercises.filter(e=>e.stage==="ready").forEach((e,i)=>copy(e,"ready",String(i+1)));
 const examples=mathOneOpening(slug,math1QuadraticCheckExercises);
-export const math1QuadraticCheckLesson:Lesson={slug,title:"二次関数の章末確認",chapter:"二次関数",subject:"数学I",section:"章末確認",basicsTitle:"式・点・範囲をつなぐ",description:"放物線のどの点や範囲が、問いの答えになるだろう？",introduction:["点の座標、関数値、方程式の解、不等式の範囲はそれぞれ違う対象です。何を答える問題かを最初に確かめます。","平方完成で頂点を読み、定義域に含まれるかを確認します。方程式ではすべての解、不等式では境界の等号を残します。数量の問題は単位と入力の条件まで戻って答えます。"],rule:"求める対象と、使える入力の範囲を確認します。",examples,operationAt:{example:"example-2",position:"before"},guidedAfterExamples:true,supplements,practiceGroups:groups};
+export const math1QuadraticCheckLesson:Lesson={slug,title:"二次関数の章末確認",chapter:"二次関数",subject:"数学I",section:"章末確認",basicsTitle:"式・点・範囲をつなぐ",description:"放物線のどの点や範囲が、問いの答えになるだろう？",introduction:["点の座標、関数値、方程式の解、不等式の範囲はそれぞれ違う対象です。何を答える問題かを最初に確かめます。","平方完成で頂点を読み、定義域に含まれるかを確認します。方程式ではすべての解、不等式では境界の等号を残します。数量の問題は単位と入力の条件まで戻って答えます。"],rule:"求める対象と、使える入力の範囲を確認します。",examples,operationAt:{example:"example-2",position:"after"},guidedAfterExamples:true,supplements,practiceGroups:groups};
 export const math1Chapter3Lessons=[...math1Chapter3Topics.map(t=>t.lesson),math1QuadraticCheckLesson];
 export const math1Chapter3Exercises=[...math1Chapter3Topics.flatMap(t=>t.exercises),...math1QuadraticCheckExercises];
 

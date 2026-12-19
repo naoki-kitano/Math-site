@@ -128,8 +128,35 @@ export const recurrenceBanks=[
      {title:"",text:m`$2n+1$ に $n=1$ を入れた値は $3$。$S_1=7$ と違うので初項を分けます。`,tex:m`a_1=7,\quad a_n=2n+1\quad(n\ge2)`},
    ]}}
  ],sec[1]),
- B(chapter,"induction-identities","数学的帰納法による等式の証明","初めの場合と、次へ進む仕組みを示します。",[m`数学的帰納法は、初めの成立と「$n=k$ の成立から $n=k+1$ の成立」を組み合わせた証明です。`,m`数例だけの確認ではすべての自然数の証明になりません。次の式を最初から正しいと置くのではなく、仮定した式を使って導きます。`],"次へ加わる一項を書き、目標の右辺へ変形します。",[S("sum","和の等式を証明する","仮定した和に次の一項を加えます。",nums.map(n=>inductionSum(n))),S("geometric","等比和を証明する","指数が増えた最後の項を加えます。",nums.map(n=>inductionSum(n,true)))],sec[2]),
- B(chapter,"induction-properties","整数・不等式の帰納法","仮定を使える形を作り、条件を確かめて進めます。",[m`倍数の証明では「ある整数の倍数」という形を保ちます。不等式では掛ける数の符号が必要です。`,m`仮定から結論へのつながりだけでなく、最初の成立も必要です。例えば $a_{n+1}=2a_n$ でも、初項を指定しないと $a_n=2^{n-1}$ とは決まりません。`],"何を仮定し、どの条件で次へ進むかを言葉と式で書きます。",[S("divisibility","倍数であることを示す","仮定した式の定数倍を見つけます。",[divisibility(5),divisibility(10),divisibility(3),divisibility(11,5),divisibility(6),divisibility(7),divisibility(8),divisibility(9,4)]),S("inequality","不等式を示す","正の数を掛け、非負の余分な項を除きます。",nums.map(bernoulli))],sec[2])
+ B(chapter,"induction-identities","数学的帰納法による等式の証明","初めの場合と、次へ進む仕組みを示します。",[m`数学的帰納法は、初めの成立と「$n=k$ の成立から $n=k+1$ の成立」を組み合わせた証明です。`,m`数例だけの確認ではすべての自然数の証明になりません。次の式を最初から正しいと置くのではなく、仮定した式を使って導きます。`],"次へ加わる一項を書き、目標の右辺へ変形します。",[
+  {...S("sum","和の等式を証明する","仮定した和に次の一項を加えます。",nums.map(n=>inductionSum(n))),
+   example:{title:"次の和の中に仮定を探す",prompt:m`正の整数 $n$ について $\sum_{j=1}^n(2j+2)=n(n+3)$ を数学的帰納法で証明しなさい。`,steps:[
+     {title:"",text:m`$n=1$ では両辺とも $4$ です。左辺を $S_n$ とし、任意の正の整数 $k$ で $S_k=k(k+3)$ と仮定します。`},
+     {title:"",text:m`次に足す項は $2(k+1)+2=2k+4$。最初の $k$ 項の和に仮定を使います。`,transfer:{"source":"S_k=\\textcolor{#176c82}{k(k+3)}","target":"S_{k+1}=\\textcolor{#176c82}{k(k+3)}+2k+4","parts":[{"tex":"k(k+3)","color":"#176c82"}],"template":"S_{k+1}=\\textcolor{#176c82}{S_k}+2k+4"}},
+     {title:"",text:m`$n=k+1$ の右辺は $(k+1)(k+4)$。整理するとこの形になるので、帰納法ですべての正の整数で成り立ちます。`,tex:m`S_{k+1}=k^2+5k+4=(k+1)(k+4)`},
+   ]}},
+  {...S("geometric","等比和を証明する","指数が増えた最後の項を加えます。",nums.map(n=>inductionSum(n,true))),
+   example:{title:"次の項の指数は何か",prompt:m`正の整数 $n$ について $\sum_{j=1}^n(-2)^{j-1}=\dfrac{1-(-2)^n}{3}$ を数学的帰納法で証明しなさい。`,steps:[
+     {title:"",text:m`$n=1$ では両辺とも $1$ です。左辺を $S_n$ とし、任意の正の整数 $k$ で等式を仮定します。`,tex:m`S_k=\frac{1-(-2)^k}{3}`},
+     {title:"",text:m`第 $k+1$ 項の指数は $(k+1)-1=k$。この項を足し、分母を $3$ にそろえます。`,tex:m`S_{k+1}=S_k+(-2)^k=\frac{1+2(-2)^k}{3}`},
+     {title:"",text:m`$2(-2)^k=-(-2)^{k+1}$ より $n=k+1$ の式も成り立ちます。帰納法で、すべての正の整数で成り立ちます。`,tex:m`S_{k+1}=\frac{1-(-2)^{k+1}}3`},
+   ]}}
+ ],sec[2]),
+ B(chapter,"induction-properties","整数・不等式の帰納法","仮定を使える形を作り、条件を確かめて進めます。",[m`倍数の証明では「ある整数の倍数」という形を保ちます。不等式では掛ける数の符号が必要です。`,m`仮定から結論へのつながりだけでなく、最初の成立も必要です。例えば $a_{n+1}=2a_n$ でも、初項を指定しないと $a_n=2^{n-1}$ とは決まりません。`],"何を仮定し、どの条件で次へ進むかを言葉と式で書きます。",[
+  {...S("divisibility","倍数であることを示す","仮定した式の定数倍を見つけます。",[divisibility(5),divisibility(10),divisibility(3),divisibility(11,5),divisibility(6),divisibility(7),divisibility(8),divisibility(9,4)]),
+   example:{title:"仮定を使える差を作る",prompt:m`正の整数 $n$ について $5^n-2^n$ が $3$ の倍数であることを数学的帰納法で示しなさい。`,steps:[
+     {title:"",text:m`$n=1$ では $5-2=3$。任意の正の整数 $k$ で $5^k-2^k=3t$（$t$ は整数）と仮定します。`},
+     {title:"",text:m`$5^{k+1}$ に合わせて、仮定の左辺を $5$ 倍します。$2^k$ を $3$ 個引きすぎるので、その分を戻します。`,tex:m`5^{k+1}-2^{k+1}=5(5^k-2^k)+3\cdot2^k`},
+     {title:"",text:m`$5t+2^k$ は整数なので、次も $3$ の倍数です。よって帰納法ですべての正の整数で成り立ちます。`,tex:m`5\cdot3t+3\cdot2^k=3(5t+2^k)`},
+   ]}},
+  {...S("inequality","不等式を示す","正の数を掛け、非負の余分な項を除きます。",nums.map(bernoulli)),
+   example:{title:"目標との差を確かめる",prompt:m`正の整数 $n$ について $2^n\ge 2n$ を数学的帰納法で証明しなさい。`,steps:[
+     {title:"",text:m`$n=1$ では両辺とも $2$。任意の正の整数 $k$ で $2^k\ge 2k$ と仮定します。`},
+     {title:"",text:m`左辺を $2^{k+1}$ にするため、両辺に正の数 $2$ を掛けます。不等号の向きは変わりません。`,tex:m`2^{k+1}\ge4k`},
+     {title:"",text:m`目標は $2(k+1)$ 以上です。$k\ge1$ なので $4k$ は目標を下回りません。`,tex:m`4k-2(k+1)=2(k-1)\ge0`},
+     {title:"",text:m`これで $n=k+1$ の場合も示せたので、帰納法ですべての正の整数で成り立ちます。`,tex:m`2^{k+1}\ge 4k\ge 2(k+1)`},
+   ]}}
+ ],sec[2])
 ];
 export const recurrenceChapter=finish(chapter,"recurrence",recurrenceBanks,sec,{
  "mb-recurrence-add":{
