@@ -47,6 +47,17 @@ export function levelSquares(values:number[],t:number) {
   return {meanArea,sides:values.map(n=>Math.sqrt(mix(n*n,meanArea,t)))};
 }
 
+// The three experiments are alternatives. Starting at the previous result
+// would make a reflection look like a reflection of the translated sample.
+export const affineRecords=[0,3,4,5];
+const frameRules=[[1,0],[1,4],[-2,0],[0,6]] as const;
+export function transformRecord(stage:number,t:number) {
+  const [a,b]=frameRules[stage];
+  const values=affineRecords.map(x=>mix(x,a*x+b,t));
+  const mean=values.reduce((sum,x)=>sum+x,0)/values.length;
+  return {values,mean};
+}
+
 // Start with observations sorted by duration. First assign a separate
 // level to each observation in its class. Only widen the bars once
 // the observations are aligned. Each person adds one equal-height tile.

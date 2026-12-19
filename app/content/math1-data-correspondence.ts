@@ -1,4 +1,5 @@
 import type {FormulaLesson} from './formula-correspondence';
+import {affineRecords} from "../lib/data-motion";
 const m=String.raw;
 export const math1DataCorrespondence:Record<string,FormulaLesson>={
  'm1-correlation-causality':{title:'気温ごとに同じ点を見る',goal:'',check:'',steps:[
@@ -45,12 +46,12 @@ export const math1DataCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'm1-data-transformation':{
-  title:'データと平均を、同じ変換で動かす',goal:'平均と散らばりの変化を比べます。',check:m`元の四つの記録は $2,4,4,6$。破線はその時点の平均です。`,
+  title:'平均との差はどう変わる？',goal:'平均と散らばりの変化を比べます。',check:'',
   steps:[
-   {label:'元の位置',text:m`元の平均は $4$。各点と平均の差が偏差です。`,formulas:[],diagram:{kind:'m1-data-affine',stage:0,animated:true}},
-   {label:'同じだけ足す',text:m`全ての値に $5$ を足すと、平均も $5$ 増えます。各点と平均が同じだけ動くので、偏差は変わりません。`,formulas:[],diagram:{kind:'m1-data-affine',stage:1,animated:true}},
-   {label:'倍率を変える',text:m`元の値を $-2$ 倍すると、平均も $-2$ 倍。偏差の向きは反転し、平均からの距離は $2$ 倍になります。`,formulas:[],diagram:{kind:'m1-data-affine',stage:2,animated:true}},
-   {label:'同じ値にする',text:m`$y=0x+7$ なら、どの記録も平均も $7$。偏差が全て $0$ になるので、分散・標準偏差も $0$ です。`,formulas:[],diagram:{kind:'m1-data-affine',stage:3,animated:true}},
+   {label:'元の位置',text:m`記録 $${affineRecords.join(",")}$ の平均は $3$。各点から平均までの線が長いほど、偏差の絶対値は大きくなります。`,formulas:[],diagram:{kind:'m1-data-affine',stage:0}},
+   {label:'同じだけ足す',text:m`元の記録 $${affineRecords.join(",")}$ にそれぞれ $4$ を足します。各点も平均も右へ $4$ 動くので、偏差は変わりません。`,formulas:[],diagram:{kind:'m1-data-affine',stage:1,animated:true}},
+   {label:'倍率を変える',text:m`元の記録 $${affineRecords.join(",")}$ を $-2$ 倍します。平均も $-2$ 倍。偏差の向きが反転し、平均からの距離は $2$ 倍です。`,formulas:[],diagram:{kind:'m1-data-affine',stage:2,animated:true}},
+   {label:'同じ値にする',text:m`$y=0x+6$ なら、元の値によらず記録も平均も $6$。偏差が全て $0$ なので、分散も標準偏差も $0$ です。`,formulas:[],diagram:{kind:'m1-data-affine',stage:3,animated:true}},
    {label:'変換の項を対応させる',text:m`元の各値を $x_i$、変換後を $y_i=ax_i+b$ とすると、平均は $\bar y=a\bar x+b$。各値と平均から同じ $b$ が消えます。`,formulas:[m`y_i-\bar y`,m`=(ax_i+b)-(a\bar x+b)`,m`=a(x_i-\bar x)`]},
    {label:'二乗と距離の倍率',text:m`元と変換後の標準偏差を $s_x,s_y$ とします。偏差を二乗して平均すれば分散、さらに非負の平方根を取れば標準偏差です。`,formulas:[m`s_y^2=a^2s_x^2`,m`s_y=|a|s_x`]}
   ]

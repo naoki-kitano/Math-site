@@ -1,5 +1,5 @@
 import {loadContent as loadDecisions} from "../scripts/content-module.mjs";
-const {standardSample,levelSquares}=await loadDecisions("../lib/data-motion");
+const {standardSample,levelSquares,affineRecords,transformRecord}=await loadDecisions("../lib/data-motion");
 const {mathOneDecisions: decisions}=await loadDecisions("math1-chapter-decisions");
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -105,6 +105,25 @@ test('the standard deviation scene preserves area and uses its own records',()=>
    assert.ok(Math.abs(sides.reduce((a,b)=>a+b*b,0)-total)<1e-8);
    if(i===0) assert.deepEqual(sides,lengths);
    if(i===100) assert.ok(sides.every(s=>s===Math.sqrt(total/lengths.length)));
+  }
+ }
+});
+test('second moment, translation and scaling use the displayed samples',()=>{
+ const get=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.map(ex=>ex.steps.find(s=>s.drawing).drawing.task.values);
+ const [xs,large]=get("m1-variance-calculation"),[small]=get("m1-data-transformation");
+ assert.deepEqual(xs,get("m1-data-variance")[0]);
+ assert.equal(variance(xs),3.5);
+ assert.equal(variance(large),13);
+ assert.equal(variance(large.map(n=>n-100)),13);
+ assert.equal(small.reduce((a,x)=>a+2*x+3,0)/small.length,13);
+ for(const [stage,[a,b]] of [[1,0],[1,4],[-2,0],[0,6]].entries()){
+  assert.deepEqual(transformRecord(stage,0).values,affineRecords);
+  assert.deepEqual(transformRecord(stage,1).values,affineRecords.map(x=>a*x+b));
+  for(let i=0;i<=100;i++){
+   const {values,mean}=transformRecord(stage,i/100);
+   const k=1+(a-1)*i/100;
+   assert.ok(Math.abs(mean-(3*k+b*i/100))<1e-8);
+   assert.ok(Math.abs(variance(values)-k*k*variance(affineRecords))<1e-8);
   }
  }
 });

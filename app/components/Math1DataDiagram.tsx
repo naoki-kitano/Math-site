@@ -1,6 +1,8 @@
 import {Formula,MathText} from './MathText';
 import Math1DataPlot from './Math1DataPlot';
 import {MathLabel} from "./math-one-operations/drawing";
+import {useSweep} from "../lib/use-figure-motion";
+import {affineRecords,transformRecord} from "../lib/data-motion";
 import {coinSimulation} from '../content/coin-simulation';
 
 const m=String.raw;
@@ -42,22 +44,29 @@ function Moments({stage}:{stage:number}){
  </div>;
 }
 function Affine({stage,reduce}:{stage:number;reduce:boolean}){
- const original=[2,4,4,6];
- const a=stage===2?-2:stage===3?0:1,b=stage===1?5:stage===3?7:0;
- const values=original.map(x=>a*x+b),av=4*a+b;
- const X=(x:number)=>22+(x+14)*276/28;
- return <div className={`m1-data-affine ${reduce?'m1-data-reduce':''}`}>
-  <p><MathText text={stage===0?'元のデータ':stage===1?m`全ての値に $5$ を足す`:stage===2?m`全ての値を $-2$ 倍する`:m`全ての値を $y=7$ にする`}/></p>
-  <svg viewBox="0 0 320 150" role="img" aria-label="数直線上の各データと平均に同じ変換をする">
-   <line x1="22" x2="298" y1="104" y2="104" stroke="#284353"/>
-   {[-14,-7,0,7,14].map(v=><g key={v}><line x1={X(v)} x2={X(v)} y1="104" y2="109" stroke="#284353"/><foreignObject x={X(v)-20} y="116" width="40" height="30"><div className="m1-data-plot-label"><Formula tex={String(v)}/></div></foreignObject></g>)}
-   {values.map((v,i)=><circle key={i} cx="0" cy="0" r="5" style={{transform:`translate(${X(v)}px, ${58+i*10}px)`}} fill="#176c82" stroke="#fff" strokeWidth="1"/>)}
-   <g className="m1-data-average" style={{transform:`translate(${X(av)}px, 0)`}}><text x="0" y="30" fontSize="15" fill="#775019" textAnchor="middle">{`平均 ${av}`}</text><line x1="0" x2="0" y1="40" y2="104" stroke="#936114" strokeWidth="2" strokeDasharray="4 3"/></g>
+ const t=useSweep(reduce||stage===0,2100);
+ const {values,mean}=transformRecord(stage,t);
+ const X=(x:number)=>44+(x+10)*11.6;
+ const final=transformRecord(stage,1);
+ return <div className="m1-data-affine">
+  <svg viewBox="0 0 320 167" role="img" data-time={t}
+   aria-label={`記録 ${affineRecords.join("、")} に対して、${["元のまま","各値に 4 を足す","各値を負の 2 倍にする","各値を 6 にそろえる"][stage]}。平均は ${final.mean}。`}>
+   <line x1="44" x2="276" y1="129" y2="129" stroke="#284353"/>
+   {[-10,-5,0,5,10].map(v=><g key={v}>
+    <line x1={X(v)} x2={X(v)} y1="129" y2="134" stroke="#284353"/>
+    <MathLabel p={[X(v),150]} tex={String(v)} size={17} width={44}/>
+   </g>)}
+   <line data-mean="" x1={X(mean)} x2={X(mean)} y1="37" y2="129" stroke="#936114" strokeDasharray="4 3" strokeWidth={2}/>
+   <MathLabel p={[X(mean),19]} width={110} size={16} color="#936114" tex={t===1?m`\text{平均 }${mean}`:m`\text{平均}`}/>
+   {values.map((value,i)=>{
+    const y=48+21*i;
+    return <g key={i}>
+      <line y1={y} y2={y} x1={X(mean)} x2={X(value)} stroke="#176c82" strokeWidth="2"/>
+      <circle cx={X(value)} cy={y} r="5" fill="#176c82" />
+      {(t===1||t===0)&&<MathLabel p={[X(value)+(value<mean?(value<=-10?-23:-21):21),y]} tex={String(value)} width={40} color="#176c82" size={16}/>}
+    </g>;
+   })}
   </svg>
-  <Values values={values}/>
-  {stage===1&&<Formula tex="(x_i+5)-(4+5)=x_i-4" display/>}
-  {stage===2&&<Formula tex="(-2x_i)-(-8)=-2(x_i-4)" display/>}
-  {stage===3&&<Formula tex={m`s_y^2=0,\quad s_y=0`} display/>}
  </div>;
 }
 function ProductSigns(){
@@ -114,7 +123,7 @@ export default function Math1DataDiagram({kind,stage,reduce}:{kind:string;stage:
   kind==='m1-data-frequency'?<Frequency stage={stage}/>:
   kind==='m1-data-variance'?<Variance stage={stage}/>:
   kind==='m1-data-moments'?<Moments stage={stage}/>:
-  kind==='m1-data-affine'?<Affine stage={stage} reduce={reduce}/>:
+  kind==='m1-data-affine'?<Affine key={stage} stage={stage} reduce={reduce}/>:
   kind==='m1-data-correlation'?<ProductSigns/>:
   kind==='m1-data-box-limits'?<BoxLimits stage={stage}/>:
   kind==='m1-data-tail'?<Tail stage={stage}/>:null

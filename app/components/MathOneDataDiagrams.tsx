@@ -1,6 +1,5 @@
 import {Formula} from "./MathText";
 import Math1DataPlot,{type DataFigure} from "./Math1DataPlot";
-import Math1DataDiagram from "./Math1DataDiagram";
 import {m} from "../content/math1-data-authoring";
 import {pairedRecords} from "../lib/paired-records";
 import {scatterData} from "../content/math1-data-relationships";
@@ -12,7 +11,6 @@ export const mathOneDataFigures:Record<string,(DataFigure|undefined)[]>={
 };
 export default function MathOneDataDiagrams({slug,index,step,complete}:{slug:string;index:number;step?:number;complete?:boolean}){
  const full=complete??step===undefined;
- if(slug==='m1-variance-calculation'&&index===0)return <Math1DataDiagram kind="m1-data-moments" stage={full?2:Math.min(step??0,2)} reduce/>;
  const f=mathOneDataFigures[slug]?.[index];if(!f)return null;
  if(slug==='m1-scatterplot'&&!full){
   if(!step)return <table className="m1-data-pairs"><caption>同じ列が一組</caption>

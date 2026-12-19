@@ -74,14 +74,33 @@ function shifted(xs:number[],base:number):Worked{
 const convenient=skill("variance-shift-method","近い基準からの差で計算する","各値から、データに近い基準の数を引くと、小さな数で計算できる場合があります。偏差が変わらないので分散も変わりません。",shifted([98,100,100,102],100),[
  shifted([20,20,22,22],20),shifted([47,49,51,53],50),shifted([101,101,105,105],100),
  shifted([196,200,200,204],200),shifted([27,29,33,35],30),shifted([76,76,82,82],80)]);
+const centeredReadings=[97,101,103,107];
+moments.example={title:"二乗と平均の順序を比べる",prompt:m`記録 ${records(exampleReadings)} の分散を、二乗の平均を使って求めなさい。`,steps:[
+  {title:"",text:m`各値を二乗してから平均するので、足すのは $5^2,3^2,8^2,4^2$ です。`,tex:m`\textcolor{#176c82}{\overline{x^2}}=\frac{25+9+64+16}{4}=\textcolor{#176c82}{28.5}`},
+  {title:"",text:m`平均の二乗は、先に四つの記録を平均してから二乗します。`,tex:m`\textcolor{#936114}{(\bar x)^2}=\left(\frac{20}{4}\right)^2=\textcolor{#936114}{25}`},
+  {title:"",text:m`二乗の平均から平均の二乗を引くと、偏差から求めた分散と一致します。`,tex:m`s^2=\textcolor{#176c82}{28.5}-\textcolor{#936114}{25}=3.5=\frac72`,drawing:{kind:"data-changes",task:{mode:"order",values:exampleReadings}}},
+]};
+convenient.example={title:"大きな値から同じ数を引く",prompt:m`記録 ${records(centeredReadings)} の分散を、各値から $100$ を引いて求めなさい。分散が変わらない理由も答えなさい。`,steps:[
+  {title:"",text:m`各値から $100$ を引くと $-3,1,3,7$。平均も $102$ から $2$ に移るので、平均との差は同じです。`,drawing:{kind:"data-changes",task:{mode:"translate",values:centeredReadings}}},
+  {title:"",text:m`偏差が変わらないので分散も同じです。小さな値の二乗の平均は $17$。移した後の平均 $2$ の二乗を引きます。`,tex:m`s^2=\frac{9+1+9+49}{4}-2^2=13`},
+]};
 export const varianceMethods=dataTopic("m1-variance-calculation","分散の計算方法","一つずつ二乗した平均と、平均を二乗した値を比べよう。",["偏差の二乗を一つずつ出す方法と、二乗の平均を使う方法は、同じ量を計算しています。数値を見て計算しやすい方を選びます。"],m`$s^2=\overline{x^2}-(\bar x)^2$。$\overline{x^2}$ と $(\bar x)^2$ は別の量です。`,[moments,convenient]);
 
 export function affineTex(a:number,b:number){return a===0?String(b):(a===1?"x":a===-1?"-x":`${a}x`)+(b===0?"":b<0?String(b):"+"+b);}
 function transformedMean(av:number,a:number,b:number):Worked{return w(m`元のデータの平均は $${av}$。全ての値を $y=${affineTex(a,b)}$ に変えます。新しい平均を求めなさい。`,m`$${a*av+b}$。`,"各値を足すとき、倍率と加えた定数がどうまとまるかを考えます。",m`新しい平均は $\bar y=${a}\bar x${b<0?b:"+"+b}=${a}\cdot${av}${b<0?b:"+"+b}=${a*av+b}$。同じ変換を全ての値に行っているので、平均にも同じ変換を適用できます。`);}
 const transformedCenters=skill("transformed-mean","平均にも同じ変換を行う",m`$y_i=ax_i+b$ を全て足すと、元の合計の $a$ 倍に $nb$ を足した値になります。これを $n$ で割ると $\bar y=a\bar x+b$。足す定数も平均に残ります。`,transformedMean(5,2,3),[transformedMean(4,1,5),transformedMean(3,2,0),transformedMean(6,-1,10),transformedMean(5,0,7),transformedMean(8,-2,20),transformedMean(7,3,-2)]);
+const scaledReadings=[2,4,6,8];
+transformedCenters.example={title:"平均も同じように動く",prompt:m`記録 ${records(scaledReadings)} の平均は $5$ です。各値を $y=2x+3$ に変えると、平均はいくつですか。`,steps:[
+  {title:"",text:m`全ての記録を $2$ 倍すると、合計も $2$ 倍。個数は同じなので、平均も $5$ から $10$ になります。`},
+  {title:"",text:m`一つずつ $3$ を足すと、合計は $3$ の四つ分増えます。四つで割ると平均の増加は $3$ です。`,tex:m`\bar y=2\bar x+3=2\cdot5+3=13`,drawing:{kind:"data-changes",task:{mode:"mean",values:scaledReadings}}},
+]};
 export const transformCases=[{sd:2,a:1,b:5},{sd:3,a:2,b:0},{sd:2,a:-1,b:10},{sd:4,a:0,b:7},{sd:3,a:-2,b:20},{sd:2,a:3,b:-2}];
 function transformedSpread(s:number,a:number,b:number):Worked{return w(m`元の標準偏差は $${s}$。全ての値を $y=${affineTex(a,b)}$ に変えます。新しい分散と標準偏差を求めなさい。`,m`分散は $${a*a*s*s}$、標準偏差は $${Math.abs(a)*s}$。`,"加える定数は偏差から消えます。倍率は二乗と絶対値で使い分けます。",m`$y_i-\bar y=${a}(x_i-\bar x)$。変換後の分散は $(${a})^2\cdot${s*s}=${a*a*s*s}$、その非負の平方根である標準偏差は $|${a}|\cdot${s}=${Math.abs(a)*s}$。${a===0?"全ての値が同じ定数になるので、散らばりは$0$です。":a<0?m`向きは反転しても、平均からの距離は $${Math.abs(a)}$ 倍です。`:"定数を加えても平均からの距離は変わりません。"}`);}
 const transformedSpreads=skill("transformed-spread","偏差の変化から散らばりへ",m`$y_i-\bar y=a(x_i-\bar x)$ だから分散は $a^2$ 倍、標準偏差は $|a|$ 倍。加えた定数 $b$ は偏差から消えます。`,transformedSpread(2,-3,8),transformCases.map(c=>transformedSpread(c.sd,c.a,c.b)));
+transformedSpreads.example={title:"偏差の向きと長さを分ける",prompt:m`標準偏差が $2$ の記録を全て $y=-3x+8$ に変えます。新しい分散と標準偏差を求めなさい。`,steps:[
+  {title:"",text:m`各値と平均に同じ $8$ を足すので、差には残りません。例えば偏差が $+1$ なら $-3$ になり、向きが反転します。`,tex:m`y_i-\bar y=-3(x_i-\bar x)`,drawing:{kind:"data-changes",task:{mode:"reverse"}}},
+  {title:"",text:m`偏差を二乗すると倍率は $(-3)^2=9$。分散は $9$ 倍、標準偏差はその平方根の $3$ 倍です。`,tex:m`s_y^2=9\cdot2^2=36,\qquad s_y=6`},
+]};
 export const dataTransform=dataTopic("m1-data-transformation","データの変換","すべての値を同じだけずらすと、平均との差はどうなるだろう？",["値の目盛りや基準を変えたとき、平均と散らばりは違う変化をします。変換後の値を一つずつ計算し直す代わりに、偏差がどう変わるかに着目します。"],m`$y=ax+b$ では、平均は $a\bar x+b$、分散は $a^2s_x^2$、標準偏差は $|a|s_x$。`,[transformedCenters,transformedSpreads]);
 export const dataSpreadTopics=[dataVariance,dataSD,varianceMethods,dataTransform];
 for(const bank of dataSpreadTopics)for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);

@@ -32,10 +32,7 @@
 .m1-data-table .math-inline{max-width:100%}
 .deviation-signs{display:block;margin:auto;width:100%;max-width:360px;max-height:185px}
 .m1-data-affine>svg{display:block;width:100%;max-width:440px;height:auto;margin:.6rem auto}
-.m1-data-affine circle,.m1-data-average{transition:transform 700ms ease-in-out}
-.m1-data-reduce circle,.m1-data-reduce .m1-data-average{transition:none}
 .m1-data-mean{border-left:2px solid #936114;padding-left:.6rem}
 @media(max-width:540px){.m1-data-halves,.m1-data-paths{grid-template-columns:1fr;gap:.65rem}.m1-data-diagram .math-display{font-size:1rem}.m1-data-table{font-size:.88rem}}
-@media(prefers-reduced-motion:reduce){.m1-data-affine circle,.m1-data-average{transition:none}}
 
 .m1-data-weather-model { display: block; width: min(100%, 22rem); margin-inline: auto; }
