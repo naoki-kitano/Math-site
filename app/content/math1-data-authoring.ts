@@ -75,6 +75,9 @@ export function dataTopic(slug:string,title:string,description:string,intro:stri
    supplement.answer=workedText(s.id,s.items[0][3],s.items[0][1]);
   }
   s.items.forEach((item,i)=>{const q=bank.exercises.find(e=>e.id===`${slug}-${s.id}-${i+1}-v1`);if(q){const steps=workedStages.get(item);if(steps)q.steps=steps;if(answerInWorking.has(s.id))q.answerInSteps=true;}});
+  // An authored example has its own prompt, working and pictures.
+  // The skill sample still belongs to the supplement.
+  if(s.example)continue;
   const steps=workedStages.get(s.sample),example=bank.lesson.examples.find(e=>e.id===s.id);
   if(example&&answerInWorking.has(s.id))example.steps=example.steps.slice(0,-1);
   if(steps&&example)example.steps=steps;

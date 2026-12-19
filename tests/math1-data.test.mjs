@@ -76,6 +76,16 @@ test('quartiles use sorted halves excluding an odd overall median',()=>{
  assert.deepEqual(quartiles([1,2,4,6,8,9]),[1,2,5,8,9]);
  assert.deepEqual(quartiles([0,1,2,3,4,5,6]),quartiles([0,1,1,3,4,5,6]));
 });
+test('the worked class intervals count both lower endpoints and repeat a midpoint per person',()=>{
+ const [raw,estimate]=topics.find(t=>t.lesson.slug==="m1-histogram").lesson.examples;
+ const xs=raw.steps[0].drawing.task.times;
+ assert.deepEqual(xs.filter(x=>10<=x&&x<15),[10,10,11,14]);
+ assert.equal(xs.length,10);
+ assert.ok(xs.includes(15));
+ const ns=estimate.steps[0].drawing.task.counts;
+ assert.equal(ns.reduce((sum,n,i)=>sum+n*(10*i+5),0)/ns.reduce((a,b)=>a+b),20);
+ assert.match(estimate.steps[1].text,/正確な平均とは限りません/);
+});
 test('histogram includes lower edges, excludes upper edges and conserves count',()=>{
  const {values,edges,counts}=histogramData;
  assert.deepEqual(edges.slice(0,-1).map((lo,i)=>values.filter(x=>lo<=x&&x<edges[i+1]).length),counts);
@@ -146,7 +156,10 @@ test('hypothesis questions and decision supplements are self-contained',()=>{
  for(const s of bank.lesson.supplements.filter(s=>s.id.startsWith('simulation-'))){assert.match(s.text,/互いに独立/);assert.match(s.text,/\\frac12/);}
 });
 test('figures and tables match the exact data, axes and example positions',()=>{
- assert.equal(Object.values(figures).flat().filter(Boolean).length,6);
+ const anchors=Object.entries(figures).flatMap(([slug,list])=>list.flatMap((f,i)=>f?[slug+"/"+i]:[]));
+ assert.deepEqual(anchors.sort(),[
+   "m1-boxplot/0","m1-scatterplot/0","m1-correlation-coefficient/0","m1-correlation-coefficient/3","m1-hypothesis-thinking/0"
+ ].sort());
  for(const [slug,list]of Object.entries(figures))list.forEach((f,i)=>{
   if(!f)return;assert.ok(lessons.find(l=>l.slug===slug)?.examples[i]);
   assert.ok(f.xRange[0]<f.xRange[1]&&f.yMax>0);
