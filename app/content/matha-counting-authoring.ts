@@ -1,5 +1,5 @@
 import {workedText} from "./worked-text";
-import type {Exercise,Lesson,Step} from "./lessons";
+import type {Example,Exercise,Lesson,Step} from "./lessons";
 export const m=String.raw;
 export type Q={prompt:string;answer:string;hint:string;working:string;sameCalculation?:string;reserveDuringRepair?:string[];value?:number;model?:{kind:string;args:number[]};steps?:Step[];answerInSteps?:boolean;answerInWorking?:true};
 export const q=(prompt:string,answer:string,hint:string,working:string,value?:number,model?:Q["model"]):Q=>({prompt,answer,hint,working,value,model});
@@ -14,7 +14,19 @@ export function solutionText(item:Q){
 export const fact=(n:number):number=>n<2?1:n*fact(n-1);
 export const comb=(n:number,r:number)=>r<0||r>n?0:fact(n)/fact(r)/fact(n-r);
 export const product=(n:number,r:number)=>Array.from({length:r},(_,i)=>n-i).join("\\times");
-export type Skill={id:string;title:string;why:string;sample:Q;items:Q[];repairExample?:Q;repairCheckNumber?:number};
+export type Skill={id:string;title:string;why:string;sample:Q;items:Q[];repairExample?:Q;repairCheckNumber?:number;
+  example?:{title?:string;prompt?:string;steps:Step[]};
+};
+
+// An explanation can use its own observations or drawings. The exercise ID
+// and the example used by the prerequisite reminder stay with the skill.
+export function skillExample(slug:string,s:Skill,fallback:()=>Step[]):Example{
+ const view=s.example;
+ return {
+  id:s.id,title:view?.title??s.title,prompt:view?.prompt??s.sample.prompt,
+  guidedIds:[`${slug}-${s.id}-1-v1`],steps:view?.steps??s.sample.steps??fallback(),
+ };
+}
 // A worked example can be the same question in another form, even with a
 // different prompt. Select a separate example or a different numbered check
 // at the source. Keep the answer and its diagram tied to that same check.
@@ -50,7 +62,7 @@ export function countingTopic(slug:string,title:string,description:string,introd
  }
  for(const s of prepSkills)s.items.forEach((x,i)=>add(s,x,i,i===0?"ready":"review"));
  const lesson:Lesson={slug,title,description,introduction,rule,basicsTitle:title,chapter:"場合の数",subject:"数学A",section,guidedAfterExamples:true,
-  examples:main.map(s=>({id:s.id,title:s.title,prompt:s.sample.prompt,guidedIds:[`${slug}-${s.id}-1-v1`],steps:s.sample.steps??countingSteps(s.sample)??[{title:"",text:s.sample.hint},{title:s.title,text:s.sample.working},{title:"答え",text:s.sample.answer}]})),
+  examples:main.map(s=>skillExample(slug,s,()=>countingSteps(s.sample)??[{title:"",text:s.sample.hint},{title:s.title,text:s.sample.working},{title:"答え",text:s.sample.answer}])),
   supplements:[...main,...prepSkills].map(s=>skillRepair(slug,s))
  };
  return {lesson,exercises,skills:main};

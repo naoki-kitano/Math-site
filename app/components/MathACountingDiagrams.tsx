@@ -1,4 +1,3 @@
-import MathTable from "./MathTable";
 import {MathText} from "./MathText";
 function Person({x,y,name}:{x:number;y:number;name:string}){
  return <foreignObject x={x-18} y={y-18} width={36} height={36}><div style={{textAlign:"center",fontSize:18}}><MathText text={"$"+name+"$"}/></div></foreignObject>;
@@ -9,13 +8,6 @@ export default function MathACountingDiagrams({slug,index}:{slug:string;index:nu
    <circle cx="80" cy="74" r="27" fill="#eef5f3" stroke="#4a9285" strokeWidth="1.5"/>
    {[[80,18],[135,74],[80,130],[25,74]].map(([x,y],j)=><foreignObject key={j} x={x-18} y={y-16} width={36} height={34}><div style={{textAlign:"center",fontSize:22,lineHeight:1.2}}><MathText text={"$"+people[j]+"$"}/></div></foreignObject>)}
   </svg>)}</div><figcaption><MathText text="どちらも $A$ から時計回りに $B,C,D$。回転は同じ、裏返しは別です。"/></figcaption>
- </figure>;
- if(slug==="ma-listing"&&index===1)return <figure className="math-a-figure">
-  <MathTable caption="十の位に使ったカードを除く" headers={["十の位","一の位","整数"]}
-   rows={[1,2,3].map(a=>{
-    const remaining=[1,2,3].filter(b=>b!==a);
-    return ["$"+a+"$","$"+remaining.join(",")+"$","$"+remaining.map(b=>10*a+b).join(",")+"$"];
-   })}/>
  </figure>;
  if(slug==="ma-identical-permutation"&&index===1)return <figure className="math-a-figure">
   <svg viewBox="0 0 260 190" role="img" aria-label="右三回、上二回の格子と一つの最短経路">

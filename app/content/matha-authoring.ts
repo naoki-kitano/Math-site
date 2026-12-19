@@ -1,7 +1,7 @@
 import type {ChapterOpening} from "./chapter-opening";
 import {workedText} from "./worked-text";
 import type {Exercise,Lesson} from "./lessons";
-import {skillRepair,solutionText,type Q,type Skill} from "./matha-counting-authoring";
+import {skillExample,skillRepair,solutionText,type Q,type Skill} from "./matha-counting-authoring";
 export {m,q,solved,solutionText,skill,comb} from "./matha-counting-authoring";
 export type {Q,Skill};
 // A short explanation can include the conclusion in the same reveal.
@@ -45,7 +45,7 @@ export function topic(chapter:string,slug:string,title:string,description:string
  const other=exercises.filter(e=>e.stage!=="practice");
  if(firstPractice>=0){other.splice(Math.min(firstPractice,other.length),0,...mixed);exercises.splice(0,exercises.length,...other);}
  return {skills,exercises,lesson:{slug,title,subject:"数学A",chapter,section,description,introduction,rule,basicsTitle:title,guidedAfterExamples:true,
-  examples:skills.map(s=>({id:s.id,title:s.title,prompt:s.sample.prompt,guidedIds:[`${slug}-${s.id}-1-v1`],steps:s.sample.steps??[{title:"",text:s.sample.hint},...explanation(s.title,s.sample)]})),
+  examples:skills.map(s=>skillExample(slug,s,()=>[{title:"",text:s.sample.hint},...explanation(s.title,s.sample)])),
   supplements:[...skills,...prep].map(s=>skillRepair(slug,s))}};
 }
 // Keep the item order and the group IDs in sync: group selection filters the

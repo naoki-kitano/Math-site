@@ -148,7 +148,13 @@ test('counting hints name the objects and constraints in the actual problem, inc
   assert.equal(q.hints[0].includes('$0$'),cards.includes(0),q.id);
   assert.ok(q.steps[0].text.includes(`残りは $${cards.length-1}$ 枚`),q.id);
  }
+ const even=example("ma-changing-options","even-digits");
+ const evenCards=even.steps[0].drawing.task.cards;
+ const formed=evenCards.filter(a=>a!==0).flatMap(a=>evenCards.filter(b=>a!==b&&b%2===0).map(b=>10*a+b));
+ assert.deepEqual(formed,[20,24,40,42,50,52,54]);
+ assert.ok(even.prompt.includes(evenCards.join(",")));
  const listing=example('ma-listing','list-digits');
+ assert.deepEqual(listing.steps[0].drawing.task.cards,[1,2,3]);
  assert.doesNotMatch(listing.steps[0].text,/0/);
  const books=related('arrange-method');
  assert.equal(books.length,12);

@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="choice-table"){
+      const n={digits:15,even:15,drinks:9,passage:11};
+      check(labels.length===n[task.mode],"missing entry or heading");
     }else if(kind==="inference-cases"){
       const pos=val(svg,"data-time"),n={lower:13+[0,1,2].filter(i=>pos>=.31+.28*i).length,groups:5+2*(pos>=.79),replace:pos>=.94?2:0};
       check(labels.length===n[task.mode],"missing frequency, mean or probability");
@@ -152,7 +155,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1347,6 +1350,21 @@ export async function sampleLinked(svg,{kind,task}){
         check(inside.length===num+2&&inside.filter(e=>e.getAttribute("fill")!=="white").length===num,"wrong probability");
       }
     }
+  }
+  function choiceTable(t){
+    const cases={passage:"(A,1) (A,2) (B,1) (B,2) (C,1) (C,2)",drinks:"A B C A B skip",
+      digits:"skip 12 13 21 skip 23 31 32 skip",even:"20 skip 24 40 42 skip 50 52 54"};
+    const entries=all("[data-cell]");
+    check(entries.map(e=>e.dataset.cell).join(" ")===cases[task.mode],"missing or duplicate case");
+    const even=task.mode==="even",rows=task.mode==="drinks"?2:3,cols=task.mode==="passage"?2:3;
+    entries.forEach((e,i)=>{
+      const first=even?i%cols:Math.floor(i/cols),second=even?Math.floor(i/cols):i%cols;
+      const progress=Math.min(1,Math.max(0,(t*(even?cols:rows)-first-.06-.21*second)/.33));
+      const shown=e.querySelector("[data-piece]");
+      compare(val(shown,"width"),(258/cols-4)*(even?1:progress));
+      compare(val(shown,"height"),42*(even?progress:1));
+      compare(val(e.querySelector("g"),"opacity"),progress);
+    });
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -4067,6 +4085,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="data-changes")dataChanges(t);
       else if(kind==="paired-values")pairedValues(t);
       else if(kind==="inference-cases")inferenceCases(t);
+      else if(kind==="choice-table")choiceTable(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
