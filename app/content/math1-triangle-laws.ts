@@ -52,7 +52,7 @@ export const circumcircle=topic("m1-sine-circumcircle","正弦定理と外接円
 ],"向かいの辺と角を使い、半径と直径を区別します。",[
  {id:"circumradius",title:"共通の比は直径",why:m`まず $2R$ を求めてから半分にします。`,sample:radiusFromSide(6,30),
   example:{title:"比から分かるのは直径",prompt:m`三角形 $ABC$ で $BC=6\sqrt2,A=45^\circ$ です。外接円の半径 $R$ を求めなさい。`,steps:[
-    {title:"",text:m`直径 $BD$ を引くと $\angle BCD=90^\circ$。角 $A$ と $\angle BDC$ は同じ弦 $BC$ を見込むので、ともに $45^\circ$ です。`,tex:m`\textcolor{#936114}{2R}=\frac{\textcolor{#176c82}{6\sqrt2}}{\sin45^\circ}`,drawing:{kind:"sine-model",task:{mode:"radius"}}},
+    {title:"",text:m`直径 $BD$ を引くと $\angle BCD=90^\circ$。角 $A$ と $\angle BDC$ は弦 $BC$ を同じ側から見込むので、ともに $45^\circ$ です。`,tex:m`\textcolor{#936114}{2R}=\frac{\textcolor{#176c82}{6\sqrt2}}{\sin45^\circ}`,drawing:{kind:"sine-model",task:{mode:"radius"}}},
     {title:"",text:m`$\sin45^\circ=\frac{\sqrt2}{2}$ なので、直径は $6\sqrt2\div\frac{\sqrt2}{2}=12$。求める半径はその半分です。`,tex:m`R=6`},
   ]},items:[radiusFromSide(4,90),radiusFromSide(5,30),radiusFromSide(3,150),radiusFromSide(7,90),radiusFromSide(8,150),radiusFromSide(2,30)]},
  {id:"radius-to-chord",title:"円の大きさから弦へ",why:m`直径に対角の正弦を掛けると弦の長さになります。`,sample:sideFromRadius(3,60),
@@ -79,8 +79,16 @@ export const cosineLawSide=topic("m1-cosine-law-side","余弦定理で辺を求�
  m`理由を座標で確かめます。$A$ を原点、$AB$ を正の横軸に置くと $B(c,0),C(b\cos A,b\sin A)$。三平方の定理による二点間の距離から $a^2=(b\cos A-c)^2+(b\sin A)^2=b^2(\cos^2 A+\sin^2 A)-2bc\cos A+c^2=b^2+c^2-2bc\cos A$。鈍角で横座標が負でも同じ式です。`,
  m`$A=90^\circ$ なら $\cos A=0$ なので三平方の定理になります。鈍角なら $\cos A<0$ で、最後の項は正になります。長さを答えるときは、二乗のままで止めず正の平方根をとります。`,
 ],"二辺とはさむ角を対応させ、最後に二乗から長さへ戻します。",[
- {id:"cosine-setup",title:"はさむ角を式へ入れる",why:"求める辺の向かいの角を余弦に入れます。",sample:cosineSetup("a",3,4,60),items:[cosineSetup("b",4,5,120),cosineSetup("c",2,3,60),cosineSetup("a",6,7,40),cosineSetup("b",3,8,90),cosineSetup("c",5,6,110),cosineSetup("a",2,4,135)]},
- {id:"cosine-side",title:"余弦の符号を含めて計算",why:"鈍角の余弦は負なので、引く項全体の符号に注意します。",sample:cosineSide({b:2,c:2,A:120}),items:cosineSideCases.map(cosineSide)},
+ {id:"cosine-setup",title:"はさむ角を式へ入れる",why:"求める辺の向かいの角を余弦に入れます。",sample:cosineSetup("a",3,4,60),
+  example:{title:"角をはさむ二辺を選ぶ",prompt:m`三角形 $ABC$ で $CA=2,AB=4,A=60^\circ$ です。余弦定理で $BC=a$ を求める式を書きなさい。計算は不要です。`,steps:[
+    {title:"",text:m`$b=CA$ と $c=AB$ がはさむ角は $A$ です。向かいの辺 $BC$ の二乗を左辺に置きます。`,tex:m`\textcolor{#176c82}{a}^2=b^2+c^2-2bc\cos \textcolor{#936114}{A}`},
+    {title:"",text:m`直角のときの点を $C_0$ とすると、$60^\circ$ に狭めたときの $BC$ は $BC_0$ より短くなります。`,tex:m`\textcolor{#176c82}{a}^2=2^2+4^2-2\cdot2\cdot4\cos \textcolor{#936114}{60^\circ}`,drawing:{kind:"cosine-hinge",task:{mode:"acute"}}},
+  ]},items:[cosineSetup("b",4,5,120),cosineSetup("c",2,3,60),cosineSetup("a",6,7,40),cosineSetup("b",3,8,90),cosineSetup("c",5,6,110),cosineSetup("a",2,4,135)]},
+ {id:"cosine-side",title:"余弦の符号を含めて計算",why:"鈍角の余弦は負なので、引く項全体の符号に注意します。",sample:cosineSide({b:2,c:2,A:120}),
+  example:{title:"鈍角では引く数が負になる",prompt:m`三角形 $ABC$ で $CA=2,AB=4,A=120^\circ$ です。余弦定理で $BC=a$ を求めなさい。`,steps:[
+    {title:"",text:m`角 $A$ を直角から広げると、$BC$ は直角のときの $BC_0$ より長くなります。`,tex:m`\textcolor{#176c82}{a}^2=2^2+4^2-2\cdot2\cdot4\cos \textcolor{#936114}{120^\circ}`,drawing:{kind:"cosine-hinge",task:{mode:"obtuse"}}},
+    {title:"",text:m`$\cos120^\circ=-\frac12$ なので、負の数を引くと $8$ 増えます。長さは正です。`,tex:m`a^2=20+8=28\;\Rightarrow\;a=2\sqrt7`},
+  ]},items:cosineSideCases.map(cosineSide)},
 ],[lengthPrep,proportionPrep]);
 repairCases(cosineLawSide,"cosine-side",["1","3","4"]);
 export const cosineAngleCases:[number,number,number][]=[[6,5,5],[17,8,15],[7,5,3],[3,4,5],[4,3,5],[5,5,6],[2,2,3],[8,5,5]];
@@ -95,8 +103,16 @@ export const cosineLawAngle=topic("m1-cosine-law-angle","三辺から角を調�
  m`内角は $0^\circ<A<180^\circ$。$\cos A>0$ なら鋭角、$=0$ なら直角、$<0$ なら鈍角です。角度の数値まで求められなくても、符号だけで種類を判定できます。`,
  m`三つの正の数が三角形の辺になるには、最長辺が他の二辺の和より短いことが必要十分です。等しければ一直線につぶれてしまいます。この条件を満たさない数から、三角形の角を計算することはできません。`,
 ],"他の二辺の二乗和から、求める角の対辺の二乗を引きます。",[
- {id:"cosine-angle-type",title:"余弦の符号から角を判定",why:"分母は正なので、引き算の符号がそのまま角の種類を決めます。",sample:angleCos(4,3,3),items:cosineAngleCases.map(t=>angleCos(...t))},
- {id:"cosine-exact-angle",title:"余弦の値から内角へ",why:"三辺から計算した比を、特別な角の表と照らし合わせます。",sample:exactAngle(m`\sqrt3`,"1","1",m`-\frac12`,120),items:[exactAngle("2","2","2",m`\frac12`,60),exactAngle("13","5","12","0",90),exactAngle(m`\sqrt7`,"1","2",m`-\frac12`,120),exactAngle(m`\sqrt2`,"1","1","0",90),exactAngle("7","5","8",m`\frac12`,60),exactAngle(m`\sqrt{13}`,"1","3",m`-\frac12`,120)]},
+ {id:"cosine-angle-type",title:"余弦の符号から角を判定",why:"分母は正なので、引き算の符号がそのまま角の種類を決めます。",sample:angleCos(4,3,3),
+  example:{title:"直角を基準に角を判定する",prompt:m`三角形 $ABC$ で $BC=4,CA=4,AB=5$ です。$\cos A$ を求め、$A$ が鋭角・直角・鈍角のどれか答えなさい。`,steps:[
+    {title:"",text:m`直角のときは $BC_0^2=4^2+5^2$。実際の $BC^2$ はこれより小さいので、余弦の分子が正です。`,tex:m`4^2+5^2-\textcolor{#176c82}{4}^2=25`,drawing:{kind:"cosine-hinge",task:{mode:"sign"}}},
+    {title:"",text:m`分母は角 $A$ をはさむ二辺の積の $2$ 倍です。余弦が正なので、内角 $A$ は鋭角です。`,tex:m`\cos A=\frac{4^2+5^2-4^2}{2\cdot4\cdot5}=\frac58`},
+  ]},items:cosineAngleCases.map(t=>angleCos(...t))},
+ {id:"cosine-exact-angle",title:"余弦の値から内角へ",why:"三辺から計算した比を、特別な角の表と照らし合わせます。",sample:exactAngle(m`\sqrt3`,"1","1",m`-\frac12`,120),
+  example:{title:"負の余弦から内角へ",prompt:m`三角形 $ABC$ で $BC=\sqrt3,CA=AB=1$ です。角 $A$ を求めなさい。`,steps:[
+    {title:"",text:m`直角なら $BC_0^2=2$。実際の $BC^2$ は $3$ なので、余弦は負です。`,tex:m`\cos A=\frac{1^2+1^2-(\textcolor{#176c82}{\sqrt3})^2}{2\cdot1\cdot1}=-\frac12`,drawing:{kind:"cosine-hinge",task:{mode:"angle"}}},
+    {title:"",text:m`$\cos60^\circ=\frac12$ です。内角の範囲で余弦が $-\frac12$ になるのは、その補角です。`,tex:m`A=180^\circ-60^\circ=120^\circ`},
+  ]},items:[exactAngle("2","2","2",m`\frac12`,60),exactAngle("13","5","12","0",90),exactAngle(m`\sqrt7`,"1","2",m`-\frac12`,120),exactAngle(m`\sqrt2`,"1","1","0",90),exactAngle("7","5","8",m`\frac12`,60),exactAngle(m`\sqrt{13}`,"1","3",m`-\frac12`,120)]},
 ],[lengthPrep,anglePrep]);
 repairCases(cosineLawAngle,"cosine-angle-type",["2","3"]);
 repairCases(cosineLawAngle,"cosine-exact-angle",["1","2"]);

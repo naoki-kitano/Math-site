@@ -30,14 +30,6 @@ function emphasize(f:TrigFigure,first:TriangleSide,second?:TriangleSide){
 }
 // All lengths are Euclidean in the plane. Perspective drawings are explicitly identified.
 export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
- "m1-cosine-law-side":[
-  tri("二辺にはさまれる角",m`$b=3,c=4$ の間の角は $A=60^\circ$。求める辺 $a$ はその向かいです。`,3,4,60,[m`A\ (60^\circ)`,"B","C"],["a","3","4"]),
-  tri("鈍角でも同じ対応",m`$b=c=2,\ A=120^\circ$。$\cos120^\circ<0$ なので $a^2=4+4-8\left(-\frac12\right)=12$。`,2,2,120,[m`A\ (120^\circ)`,"B","C"],["a","2","2"]),
- ],
- "m1-cosine-law-angle":[
-  tri("三辺から向かいの角へ",m`$a=4,b=c=3$。$A$ の余弦は $\frac{9+9-16}{18}=\frac19>0$ です。`,3,3,Math.acos(1/9)*180/Math.PI,["A","B","C"],["4","3","3"]),
-  tri("負の余弦が表す鈍角",m`$a=\sqrt3,b=c=1$。$\cos A=-\frac12$ なので $A=120^\circ$。`,1,1,120,["A","B","C"],[m`\sqrt3`,"1","1"]),
- ],
  "m1-triangle-choice":[
   tri("既知の辺と対角を見つける",m`$A=30^\circ,B=60^\circ,a=2$。$a,A$ の組があるので正弦定理を使えます。`,2*Math.sqrt(3),4,30,[m`A\ (30^\circ)`,m`B\ (60^\circ)`,"C"],["2","b","4"]),
   {title:"同じ条件から二つの三角形",description:m`遠い $B_1$ では $45^\circ$、近い $B_2$ では $135^\circ$。どちらも $BC=1$ です。`,points:[{x:0,y:0,label:m`A\ (30^\circ)`,labelOffset:[-8,44]},{x:Math.sqrt(1.5),y:Math.sqrt(.5),label:"C"},{x:Math.sqrt(1.5)+Math.sqrt(.5),y:0,label:"B_1",labelOffset:[8,44]},{x:Math.sqrt(1.5)-Math.sqrt(.5),y:0,label:"B_2",labelOffset:[0,44]}],edges:[{from:0,to:1,label:m`\sqrt2`},{from:0,to:2},{from:1,to:2,label:"1",color:teal},{from:1,to:3,label:"1",dashed:true,color:teal}]},
@@ -59,8 +51,6 @@ export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
 // Both the explanation and the worked example use the same actual axes,
 // coordinates, angle markers and projections. Only the reveal stage changes.
 const startingNotes:Record<string,string[]>={
- "m1-cosine-law-side":[m`$3,4$ の二辺にはさまれる角が $60^\circ$ です。`,m`$2,2$ の二辺にはさまれる角が $120^\circ$ です。`],
- "m1-cosine-law-angle":[m`$A$ の向かいが $4$、$A$ をはさむ二辺が $3,3$ です。`,m`$A$ の向かいが $\sqrt3$、$A$ をはさむ二辺が $1,1$ です。`],
  "m1-triangle-choice":[m`$a=2$ と対角 $A=30^\circ$ の組を、$b$ と $B=60^\circ$ へ結びます。`,m`$CB_1=CB_2=1$。どちらも辺の条件を満たします。`],
  "m1-triangle-area":[m`底辺 $AB$ に垂直な $CH$ が高さ $h$ です。`,m`$AB=6,AC=4,A=150^\circ$。高さは辺の延長上へ下ろした $CH=h$ です。`],
  "m1-measurement":[m`目の水平線より上が $QT=h$、下が $FQ=1.5$ です（単位は $\mathrm{m}$）。`,m`$AB=8\,\mathrm{m},A=B=45^\circ$。求める長さは $AC$ です。`,m`対角線 $AC=8$ に対する二つの高さは $3,4$ です。`],
@@ -71,10 +61,6 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
  const f:TrigFigure={...source,points:source.points.map(p=>({...p})),edges:source.edges.map(e=>({...e}))};
  const full=complete??step===undefined;
  if(!full)f.description=startingNotes[slug]?.[index]??f.description;
- if(slug==='m1-cosine-law-angle'||slug==='m1-cosine-law-side'){
-  emphasize(f,"BC");
-  f.angle={vertex:0,a:1,b:2,radius:22,color:teal};
- }
  if(slug==='m1-triangle-choice'&&index===0){
   emphasize(f,"BC","AC");
   f.angles=[{vertex:0,a:1,b:2,radius:23,color:teal}];
