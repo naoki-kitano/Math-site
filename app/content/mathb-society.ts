@@ -1,3 +1,4 @@
+import {tank} from "./water-model";
 import type {Step} from "./lessons";
 import {growth,repaymentYear} from "./balance";
 import {worked} from "./mathb-worked";
@@ -158,6 +159,10 @@ const surveyDesign=word([
  ["シミュレーションでは行列が短かったので、実際の店でも必ず短いといえますか。","来客間隔や接客時間の仮定で列の長さは変わる。実際の混雑時の記録と比べる必要がある。","モデルと現実の対応を点検します。"],
  ["学習時間と得点の関係を散布図で発表します。誰に当てはまる結果かを判断できるように、調査条件を二つ挙げ、理由を説明しなさい。","例えば対象学年と生徒の選び方です。一つの学年の希望者しか調べていないなら、結果を全校生徒に当てはめる根拠はありません。","同じ人数でも、全校から無作為に選んだ場合と、一つの部活だけで調べた場合を比べます。"]
 ]);
+// These four examples share the readings and the prediction used by the picture.
+const {start,end,first,second,slope,intercept}=tank;
+const readings=m`排水開始から $x$ 分後の水量を $y$ L とします。$${start.minutes}$ 分後に $${start.litres}$ L、$${end.minutes}$ 分後に $${end.litres}$ L でした。`;
+const model=m`y=${intercept}${slope}x`;
 export const societyBanks=[
  B(chapter,"compound-growth","増加率と複利","一定額の増加と、一定割合の増加を区別します。",[m`一定額を足す変化は等差、一定割合を掛ける変化は等比で表せます。年率 $r$ なら一年後は $1+r$ 倍です。`,"税・手数料・途中の入出金・途中の丸めを省いた架空のモデルで考えます。"],"初めの時点と、何回増加するかを対応させます。",[
   {...S("simple","一定額を加えるモデル","毎年の利息の基準が最初の元金か確かめます。",nums.map(n=>compound(n,true))),
@@ -170,8 +175,26 @@ export const societyBanks=[
    ]}}
  ],sec[0]),
  B(chapter,"balance-recurrence","積立・返済と漸化式","一年間の操作を順番に式へ表します。",[m`$0$年後の残高を $A_0$ と書きます。利息が先、年末の積立が後なら $A_{n+1}=(1+r)A_n+d$。入金が先なら式が変わります。`,m`返済なら、利息を付けた後の借入残高から返済額を引きます。完済後まで同じ式を使って負の借入残高を作らず、最後の支払いを調整します。数値例は税・手数料なし、利率一定の架空のモデルです。`],"一期間に何がどの順番で起きるかを言葉で確認します。",[balanceSkill(false),balanceSkill(true)],sec[0]),
- B(chapter,"data-function","データを一次関数で近似する","散布図の傾向を式に表し、単位と意味を読みます。",["観測値が一つの直線にぴったり乗るとは限りません。ここでは代表的な二点を使い、近似直線を決めます。すべての観測点を使った最小二乗直線とは一致しないことがあります。",m`直線 $y=ax+b$ の傾きは横一単位当たりの縦の変化です。切片は $x=0$ での予測値ですが、その値が現実に意味をもつかは対象によります。`],"軸の意味と単位を決め、予測を観測事実と区別します。",[S("slope","変化率を読む","二点間の変化量の比を計算します。",nums.map(n=>fitting(n,true))),S("predict","式を作って予測する","傾きと切片を求め、範囲内の値を代入します。",nums.map(n=>fitting(n)))],sec[1]),
- B(chapter,"residuals","残差と予測の限界","予測と観測のずれを調べ、モデルを見直します。",[m`残差は「観測値−予測値」です。異なる点の正負のずれが打ち消し合うため、比較には残差の二乗和なども使います。`,m`残差の二乗和が最小になるように係数を選ぶ方法が最小二乗法です。ただし誤差が小さいだけで因果関係や遠い範囲への予測が保証されるわけではありません。`],"計算した誤差と、モデルの適用範囲を両方確認します。",[S("residual","観測と予測の差","同じ横座標で値を比べます。",nums.map(n=>residual(n))),S("squared","ずれを二乗する","符号の打消しを避けます。",nums.map(n=>residual(n,true))),S("limits","モデルを使える範囲","データの範囲、条件、他の要因を確認します。",modelLimits)],sec[1]),
+ B(chapter,"data-function","データを一次関数で近似する","散布図の傾向を式に表し、単位と意味を読みます。",["観測値が一つの直線にぴったり乗るとは限りません。ここでは代表的な二点を使い、近似直線を決めます。すべての観測点を使った最小二乗直線とは一致しないことがあります。",m`直線 $y=ax+b$ の傾きは横一単位当たりの縦の変化です。切片は $x=0$ での予測値ですが、その値が現実に意味をもつかは対象によります。`],"軸の意味と単位を決め、予測を観測事実と区別します。",[
+  {...S("slope","変化率を読む","二点間の変化量の比を計算します。",nums.map(n=>fitting(n,true))),
+   example:{title:"毎分何Lずつ減る？",prompt:m`${readings}この二点を結ぶ直線の傾きと意味を答えなさい。`,steps:[
+     {title:"",text:m`$${tank.duration}$ 分間の変化は $${tank.change}$ L。$1$ 分あたり $${-slope}$ L 減るので、傾きは負です。`,tex:m`\frac{${end.litres}-${start.litres}}{${end.minutes}-${start.minutes}}=${slope}`,drawing:{kind:"water-readings",task:{mode:"slope"}}},
+   ]}},
+  {...S("predict","式を作って予測する","傾きと切片を求め、範囲内の値を代入します。",nums.map(n=>fitting(n))),
+   example:{title:"途中の水量を予測する",prompt:m`${readings}この二点を通る直線の式と $${first.minutes}$ 分後の予測値を求めなさい。`,steps:[
+     {title:"",text:m`傾きは $${slope}$。点 $(${start.minutes},${start.litres})$ を通るので $y-${start.litres}=${slope}(x-${start.minutes})$。$x=${first.minutes}$ のとき $${first.estimate}$ L と予測できます。`,tex:m`${model}`,drawing:{kind:"water-readings",task:{mode:"estimate"}}},
+   ]}}
+ ],sec[1]),
+ B(chapter,"residuals","残差と予測の限界","予測と観測のずれを調べ、モデルを見直します。",[m`残差は「観測値−予測値」です。異なる点の正負のずれが打ち消し合うため、比較には残差の二乗和なども使います。`,m`残差の二乗和が最小になるように係数を選ぶ方法が最小二乗法です。ただし誤差が小さいだけで因果関係や遠い範囲への予測が保証されるわけではありません。`],"計算した誤差と、モデルの適用範囲を両方確認します。",[
+  {...S("residual","観測と予測の差","同じ横座標で値を比べます。",nums.map(n=>residual(n))),
+   example:{title:"予測より多い？",prompt:m`$x$ 分後の水量 $y$ L を $${model}$ で予測します。$${first.minutes}$ 分後の実測は $${first.litres}$ L。残差と符号の意味を答えなさい。`,steps:[
+     {title:"",text:m`$x=${first.minutes}$ での予測は $${intercept}${slope}\times${first.minutes}=${first.estimate}$ L。同じ時刻の実測値から引きます。`,drawing:{kind:"water-readings",task:{mode:"residual"}}},
+     {title:"",text:m`残差は正です。実際には予測より $${first.residual}$ L 多く残っています。`,tex:m`${first.litres}-${first.estimate}=+${first.residual}`},
+   ]}},
+  {...S("squared","ずれを二乗する","符号の打消しを避けます。",nums.map(n=>residual(n,true))),
+   example:{title:"ずれを足す前に二乗する",prompt:m`予測式は $${model}$、観測点は $(${first.minutes},${first.litres})$ と $(${second.minutes},${second.litres})$ です。残差の二乗和を求めなさい。`,steps:[
+     {title:"",text:m`残差は $${first.litres}-${first.estimate}=+${first.residual}$ と $${second.litres}-${second.estimate}=${second.residual}$。足すと $0$ ですが、二乗すれば両方のずれが残ります。`,tex:m`${first.residual}^2+(${second.residual})^2=${first.residual**2+second.residual**2}`,drawing:{kind:"water-readings",task:{mode:"squares"}}},
+   ]}},S("limits","モデルを使える範囲","データの範囲、条件、他の要因を確認します。",modelLimits)],sec[1]),
  B(chapter,"survey-simulation","調査とシミュレーション","調べる目的、集め方、結果の読み方をつなぎます。",["調査は現実の対象から情報を集めます。シミュレーションは仮定したモデルの下で結果を作ります。両者を同じデータとは扱いません。","目的→対象と条件→収集・実験→表や図で分析→限界を添えて報告、の順で進めます。自分で調べる場合も個人情報は必要以上に集めません。"],"調査は対象と抽出法、計算機実験は試行の条件と回数を記録します。",[S("frequency","実験の割合を読む","観測割合と理論確率を区別します。",nums.map(simulation)),S("design","調査・実験を計画する","目的に合う条件を具体的に書きます。",surveyDesign)],sec[2])
 ];
 addRepairExample(societyBanks,"mb-residuals","residual",residual(3));

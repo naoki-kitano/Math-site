@@ -10,7 +10,6 @@ import {sitePath} from "../lib/site-path";
 import {diagnosticTarget,validDiagnosticTrail} from "../content/diagnostic-paths";
 import {useQuery} from "../lib/use-query";
 import {stepPicture,comparisonPictures} from "./StepPicture";
-import {mathBExampleVisualSteps} from "./MathBDiagrams";
 import MathBSimulation from "./MathBSimulation";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import Link from "./SiteLink";
@@ -197,7 +196,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
       const visualAfter=picture?.after??illustratedStep(lesson.slug,i);
       const visualSteps=comparisons?[]:picture?[picture.node]:visualAfter!==undefined
         ? [<ExampleDiagram key={e.id??i} {...figure}/>]
-        : subject==="数学B"?mathBExampleVisualSteps(lesson.slug,i):functionVisualSteps(lesson.slug,i);
+        : functionVisualSteps(lesson.slug,i);
       const id=`example-${i}`,guidedId=`guided-${i}`,pair=guided(i),afterExample=tasks[tasks.findIndex(t=>t.id===id)+1];
       return <Fragment key={e.id??i}>
         {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} comparisons={comparisons} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={picture?.pair??(visualAfter!==undefined)} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
