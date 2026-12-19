@@ -76,12 +76,15 @@ function Deposits({task,reduced}:{task:Deposit;reduced:boolean}){
  const active=years===2?[0,1]:[0,1,years-1];
  const ticks=Array.from({length:years},(_,i)=>i);
  return <svg viewBox={`0 0 340 ${31+active.length*61}`} data-time={t} role="img"
-   aria-label={`毎年末に${payment}円を入金。初回の入金に利息が付くのは${years-1}回、最後の入金には0回です。`}>
+   aria-label={`毎年末に${payment}円を入金。${years>3?"初回、二回目、最終回を抜粋。":""}初回の入金に利息が付くのは${years-1}回、最後の入金には0回です。`}>
    <Label x={28} y={15} words="年末" width={54}/>
    {ticks.map(i=><g key={i}>
      <Label x={x(i)} y={15} tex={String(i+1)} width={30}/>
      <path d={`M${x(i)} 32 v${61*active.length-40}`} stroke="#c3d1da" strokeDasharray="3 5"/>
    </g>)}
+   {years>3&&<g fill={ink} aria-hidden="true" data-omitted={years-3}>
+     {[134,141,148].map(y=><circle key={y} cx={28} cy={y} r={1.9}/>)}
+   </g>}
    {active.map((k,i)=>{
      const y=49+61*i;
      const color=k===years-1?amber:teal;

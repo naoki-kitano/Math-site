@@ -78,6 +78,23 @@ function saving(plan:YearEnd,loan=false){
   m`$${rounded}$ 円。`,loan?"返済の直前、昨年の残高は何倍ですか。":"最初と最後の入金には、それぞれ何回利息が付きますか。",working);
  return {...question,steps,answerInSteps:true};
 }
+// Keep the calculation, timeline and rounding from the problem generator.
+// Leave room for the diagram alongside the question on narrow screens.
+function balanceSkill(loan:boolean){
+ const questions=plans.map(plan=>saving(plan,loan));
+ const skill=loan?S("loan","年末に返済する","利息を付けてから返済します。",questions):
+   S("saving","年末に積み立てる","利息を付けてから入金します。",questions);
+ const {initial,percent,payment,years}=plans[0];
+ const action=loan?"返済":"入金";
+ const prompt=m`${loan?"借入":"残高"} $${loan?initial:0}$ 円。毎年末に $${percent}\%$ の利息を付けて $${payment}$ 円${action}します。$${years}$ 年後の${action}直後の残高は何円ですか。最後に四捨五入します。`;
+ const steps=questions[0].steps!.map(step=>{
+   if(step.drawing?.kind!=="balance")return step;
+   return {...step,text:loan
+     ?m`差も $${growth(percent)}$ 倍。同額を引いても差は変わりません。`
+     :m`翌年から利息が付くので、初回は $${years-1}$ 回、最後は $0$ 回です。`};
+ });
+ return {...skill,example:{prompt,steps}};
+}
 const fitting = (intercept: number, rate = false) => {
  const water = intercept===7 || intercept===8;
  const x0 = water?2:0, x1 = water?6:4;
@@ -142,8 +159,17 @@ const surveyDesign=word([
  ["学習時間と得点の関係を散布図で発表します。誰に当てはまる結果かを判断できるように、調査条件を二つ挙げ、理由を説明しなさい。","例えば対象学年と生徒の選び方です。一つの学年の希望者しか調べていないなら、結果を全校生徒に当てはめる根拠はありません。","同じ人数でも、全校から無作為に選んだ場合と、一つの部活だけで調べた場合を比べます。"]
 ]);
 export const societyBanks=[
- B(chapter,"compound-growth","増加率と複利","一定額の増加と、一定割合の増加を区別します。",[m`一定額を足す変化は等差、一定割合を掛ける変化は等比で表せます。年率 $r$ なら一年後は $1+r$ 倍です。`,"税・手数料・途中の入出金・途中の丸めを省いた架空のモデルで考えます。"],"初めの時点と、何回増加するかを対応させます。",[S("simple","一定額を加えるモデル","毎年の利息の基準が最初の元金か確かめます。",nums.map(n=>compound(n,true))),S("compound","割合を繰り返すモデル","直前の残高を基準にします。",nums.map(n=>compound(n)))],sec[0]),
- B(chapter,"balance-recurrence","積立・返済と漸化式","一年間の操作を順番に式へ表します。",[m`$0$年後の残高を $A_0$ と書きます。利息が先、年末の積立が後なら $A_{n+1}=(1+r)A_n+d$。入金が先なら式が変わります。`,m`返済なら、利息を付けた後の借入残高から返済額を引きます。完済後まで同じ式を使って負の借入残高を作らず、最後の支払いを調整します。数値例は税・手数料なし、利率一定の架空のモデルです。`],"一期間に何がどの順番で起きるかを言葉で確認します。",[S("saving","年末に積み立てる","利息を付けてから入金します。",plans.map(plan=>saving(plan))),S("loan","年末に返済する","利息を付けてから返済します。",plans.map(plan=>saving(plan,true)))],sec[0]),
+ B(chapter,"compound-growth","増加率と複利","一定額の増加と、一定割合の増加を区別します。",[m`一定額を足す変化は等差、一定割合を掛ける変化は等比で表せます。年率 $r$ なら一年後は $1+r$ 倍です。`,"税・手数料・途中の入出金・途中の丸めを省いた架空のモデルで考えます。"],"初めの時点と、何回増加するかを対応させます。",[
+  {...S("simple","一定額を加えるモデル","毎年の利息の基準が最初の元金か確かめます。",nums.map(n=>compound(n,true))),
+   example:{title:"単利の基準は元金",prompt:m`元金 $5000$ 円、年率 $10\%$ の単利で毎年末に利息が付きます。入出金・税・手数料なしで、$3$ 年後の残高は何円ですか。`,steps:[
+     {title:"",text:m`元金 $5000$ 円の $10\%$ を足すので、利息は毎年 $500$ 円です。`,tex:m`5000+3\times500=6500`,drawing:{kind:"interest-basis",task:{mode:"simple"}}},
+   ]}},
+  {...S("compound","割合を繰り返すモデル","直前の残高を基準にします。",nums.map(n=>compound(n))),
+   example:{title:"複利の基準は直前の残高",prompt:m`元金 $5000$ 円、年率 $10\%$ の複利で毎年末に利息が付きます。入出金・税・手数料なしで、$3$ 年後の残高は何円ですか。`,steps:[
+     {title:"",text:m`利息も翌年の計算に含むので、毎年直前の残高を $1.1$ 倍します。`,tex:m`5000\times1.1^3=6655`,drawing:{kind:"interest-basis",task:{mode:"compound"}}},
+   ]}}
+ ],sec[0]),
+ B(chapter,"balance-recurrence","積立・返済と漸化式","一年間の操作を順番に式へ表します。",[m`$0$年後の残高を $A_0$ と書きます。利息が先、年末の積立が後なら $A_{n+1}=(1+r)A_n+d$。入金が先なら式が変わります。`,m`返済なら、利息を付けた後の借入残高から返済額を引きます。完済後まで同じ式を使って負の借入残高を作らず、最後の支払いを調整します。数値例は税・手数料なし、利率一定の架空のモデルです。`],"一期間に何がどの順番で起きるかを言葉で確認します。",[balanceSkill(false),balanceSkill(true)],sec[0]),
  B(chapter,"data-function","データを一次関数で近似する","散布図の傾向を式に表し、単位と意味を読みます。",["観測値が一つの直線にぴったり乗るとは限りません。ここでは代表的な二点を使い、近似直線を決めます。すべての観測点を使った最小二乗直線とは一致しないことがあります。",m`直線 $y=ax+b$ の傾きは横一単位当たりの縦の変化です。切片は $x=0$ での予測値ですが、その値が現実に意味をもつかは対象によります。`],"軸の意味と単位を決め、予測を観測事実と区別します。",[S("slope","変化率を読む","二点間の変化量の比を計算します。",nums.map(n=>fitting(n,true))),S("predict","式を作って予測する","傾きと切片を求め、範囲内の値を代入します。",nums.map(n=>fitting(n)))],sec[1]),
  B(chapter,"residuals","残差と予測の限界","予測と観測のずれを調べ、モデルを見直します。",[m`残差は「観測値−予測値」です。異なる点の正負のずれが打ち消し合うため、比較には残差の二乗和なども使います。`,m`残差の二乗和が最小になるように係数を選ぶ方法が最小二乗法です。ただし誤差が小さいだけで因果関係や遠い範囲への予測が保証されるわけではありません。`],"計算した誤差と、モデルの適用範囲を両方確認します。",[S("residual","観測と予測の差","同じ横座標で値を比べます。",nums.map(n=>residual(n))),S("squared","ずれを二乗する","符号の打消しを避けます。",nums.map(n=>residual(n,true))),S("limits","モデルを使える範囲","データの範囲、条件、他の要因を確認します。",modelLimits)],sec[1]),
  B(chapter,"survey-simulation","調査とシミュレーション","調べる目的、集め方、結果の読み方をつなぎます。",["調査は現実の対象から情報を集めます。シミュレーションは仮定したモデルの下で結果を作ります。両者を同じデータとは扱いません。","目的→対象と条件→収集・実験→表や図で分析→限界を添えて報告、の順で進めます。自分で調べる場合も個人情報は必要以上に集めません。"],"調査は対象と抽出法、計算機実験は試行の条件と回数を記録します。",[S("frequency","実験の割合を読む","観測割合と理論確率を区別します。",nums.map(simulation)),S("design","調査・実験を計画する","目的に合う条件を具体的に書きます。",surveyDesign)],sec[2])
