@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="counting-models"){
+      const n={union:2,outside:3,books:24,roles:14,code:24,number:24};
+      check(labels.length===n[task.mode],"missing position or candidate");
     }else if(kind==="choice-table"){
       const n={digits:15,even:15,drinks:9,passage:11};
       check(labels.length===n[task.mode],"missing entry or heading");
@@ -155,7 +158,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1364,6 +1367,43 @@ export async function sampleLinked(svg,{kind,task}){
       compare(val(shown,"width"),(258/cols-4)*(even?1:progress));
       compare(val(shown,"height"),42*(even?progress:1));
       compare(val(e.querySelector("g"),"opacity"),progress);
+    });
+  }
+  function countingModels(t){
+    const p=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
+    const a=p(t,.14,.78),mode=task.mode;
+    if(mode==="union"||mode==="outside"){
+      const outside=mode==="outside",points=all("[data-entry]");
+      const expected=outside?[...Array(12).keys()]:[0,1,2,3,4,5,6,7,8,5,6,7,8,9,10,11];
+      check(points.length===expected.length,"incorrect attendance");
+      points.forEach((point,i)=>{
+        const j=expected[i];
+        compare(val(point,"cx"),(outside?26:59)+22*j);
+        compare(val(point,"cy"),outside?66:89+(i<9?-1:1)*27*(1-a));
+        check(point.getAttribute("fill")===(!outside&&j>4&&j<=8?"#936114":"#176c82"),"changed a common member");
+      });
+      if(outside){
+        const rest=all("[data-rest]");
+        check(rest.length===3,"incorrect remainder");
+        rest.forEach((e,i)=>{compare(val(e,"cx"),290+i*22);compare(val(e,"opacity"),.16+.84*a)});
+      }
+      return;
+    }
+    const options={books:["ABCD","-BCD","--CD","---D"],roles:["ABCDE","-BCDE"],
+      code:["012345","012345","012345"],number:["-12345","012345","012345"]}[mode];
+    const rows=all("[data-place]");
+    check(rows.length===options.length,"wrong number of positions");
+    rows.forEach((row,i)=>{
+      const k=t*rows.length-i,values=[...row.querySelectorAll("[data-option]")];
+      compare(val(row,"opacity"),i?p(k,-.12,.29):1);
+      check(values.map(v=>v.dataset.option).join("")===options[i],"wrong candidate set");
+      const labels=row.querySelectorAll("[data-tex]");
+      check(Number(labels[labels.length-1].dataset.tex)===options[i].replaceAll("-","").length,"incorrect factor");
+      const selected=row.querySelector("[data-chosen]");
+      if(mode==="books"||mode==="roles"){
+        check(values[i].contains(selected),"wrong choice");
+        compare(val(selected,"opacity"),p(k,.43,.76));
+      }else check(!selected,"unnecessary restriction");
     });
   }
   function finiteOutputs(t){
@@ -4086,6 +4126,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="paired-values")pairedValues(t);
       else if(kind==="inference-cases")inferenceCases(t);
       else if(kind==="choice-table")choiceTable(t);
+      else if(kind==="counting-models")countingModels(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
