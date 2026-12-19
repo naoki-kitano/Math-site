@@ -2280,6 +2280,42 @@ export async function sampleLinked(svg,{kind,task}){
     }
   }
   function scoreCards(t){
+    if(task.mode==="shift"){
+      const rows=all("[data-row]");
+      check(rows.length===2,"two transformations");
+      for(const [i,row] of rows.entries()){
+        const c=156+i*63*Math.min(1,Math.max(0,(t-.13)/.66));
+        const lines=row.querySelectorAll("[data-half]");
+        compare(lines.length,2);
+        for(const h of lines){
+          compare(val(h,"x1"),c);
+          compare(val(h,"x2")-c,81*val(h,"data-half"));
+          compare(val(h,"y1"),val(h,"y2"));
+        }
+        compare(val(row.querySelector("circle"),"cx"),c+81);
+        compare(val(row.querySelector("rect"),"x")+5,c-81);
+      }
+      return;
+    }
+    if(task.mode==="draw"||task.mode==="replace"){
+      const items=all("[data-total]");
+      compare(items.length,4);
+      const visible=[];
+      for(const [i,item] of items.entries()){
+        const x=i<2?2:8,y=i%2?8:2;
+        compare(val(item,"data-total"),x+y);
+        const opacity=val(item.querySelector("foreignObject").parentElement,"opacity");
+        if(t===1){
+          compare(opacity,task.mode==="draw"&&x===y?0:1);
+          if(opacity>0)visible.push(x+y);
+        }
+      }
+      if(t===1){
+        compare(visible.reduce((a,b)=>a+b,0)/visible.length,10);
+        compare(visible.reduce((sum,v)=>sum+(v-10)**2,0)/visible.length,task.mode==="draw"?0:18);
+      }
+      return;
+    }
     if(task.mode==="boundary"){
       const cards=all("[data-card]").map(n=>val(n,"data-card"));
       check(cards.join(",")==="1,2,2,3,4,4","draw and compare the same six cards");
