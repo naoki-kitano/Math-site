@@ -396,3 +396,27 @@ test('compact paired captions leave the full reading available in a separate dra
     assert.equal(pair.split('<svg')[1],separate.split('<svg')[1]);
   }
 });
+
+test("negative powers exchange the common-log bounds and change which place is read",async()=>{
+  const {lessons}=await loadContent("lessons");
+  const {logBounds,hundredths}=await loadContent("decade");
+  const [whole,decimal]=lessons.find(l=>l.slug==="common-logarithm").examples;
+  for(const [q,n,span,k] of [[whole,21,[630,651],6],[decimal,-21,[-630,-651],-7]]){
+    const {kind,task}=q.steps[1].drawing;
+    assert.equal(kind,"decade");
+    assert.equal(task.power,n);
+    const {endpoints,low,high,floor,places}=logBounds(task);
+    assert.deepEqual(endpoints,span);
+    const v=n*Math.log10(2);
+    assert.ok(low/100<v&&v<high/100);
+    assert.equal(floor,k);
+    assert.ok(10**k<2**n&&2**n<10**(k+1));
+    assert.equal(places,7);
+    const power=`2^{${n}}`;
+    assert.ok(q.prompt.includes(power));
+    assert.equal(q.steps[1].tex,`${hundredths(low)}<\\log(${power})<${hundredths(high)}`);
+    assert.equal(q.steps[2].tex,`10^{${k}}<${power}<10^{${k+1}}`);
+  }
+  assert.ok(decimal.steps.at(-1).text.includes("0.0000001"));
+  assert.throws(()=>logBounds({power:0}));
+});

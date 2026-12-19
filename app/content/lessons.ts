@@ -9,6 +9,8 @@ import { chapters } from "./chapters";
 import { makeReviewBanks } from "./review-alternates";
 import {chapterFour} from "./chapter-four";
 import chapterFiveData from "./chapter5.json";
+import {reader,spec} from "./topic-items";
+import {decadeExample} from "./decade";
 import chapterSixData from "./chapter6.json";
 import {variationSets} from "./variation-chapter";
 import {variationExercise} from "./variation-exercises";
@@ -50,6 +52,7 @@ export type StepDrawing = {
   | {kind:"pivot"; task: import("../lib/circle-tangents").CircleTangent}
   | {kind:"contact"; task: import("../lib/circle-contact").Contact}
   | {kind:"crossing"; task: import("../lib/intersections").Intersection}
+  | {kind:"decade"; task:import("./decade").DecadeTask}
   | {kind:"radius"; task:import("../lib/circle-construction").ThroughPoint}
   | {kind:"circle"; task: import("../lib/circle-construction").CircleConstruction}
   | {kind:"foot"; task: import("../lib/line-gap").LineGap}
@@ -236,9 +239,9 @@ lessons.push(...chapterThree.lessons);
 exercises.push(...chapterThree.exercises);
 lessons.push(...chapterFour.lessons);
 exercises.push(...chapterFour.exercises);
-const chapterFive=chapterFiveData as {lessons:Lesson[];exercises:Exercise[]};
-lessons.push(...chapterFive.lessons);
-exercises.push(...chapterFive.exercises);
+const chapterFiveExample=reader<Example>(["id","title","guidedIds"],[spec("decade",decadeExample)]);
+lessons.push(...chapterFiveData.lessons.map(l=>({...l,examples:l.examples.map(chapterFiveExample)})) as Lesson[]);
+exercises.push(...chapterFiveData.exercises as Exercise[]);
 const chapterSix=chapterSixData as {
  lessons:Lesson[];exercises:(Exercise|{variationSet:keyof typeof variationSets})[];
 };

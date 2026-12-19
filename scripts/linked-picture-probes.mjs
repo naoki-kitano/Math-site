@@ -710,6 +710,41 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function decadeAt(t){
+    const n=task.power;
+    const pairs=all("[data-endpoint]");
+    check(pairs.length===2,"endpoints");
+    const low=Math.min(.3*n,.31*n),high=Math.max(.3*n,.31*n);
+    const left=Math.floor(n*Math.log10(2));
+    check(left<low&&high<left+1,"not a single decade");
+    const x=v=>26+288*(v-left);
+    const interval=required("[data-bound-range]");
+    compare(val(interval,"x1"),x(low));compare(val(interval,"x2"),x(high));
+    compare(val(interval,"opacity"),Math.min(1,Math.max(0,(t-.83)/.09)));
+    const numbers=all("[data-tex]").map(n=>n.dataset.tex);
+    check([left,left+1].every(k=>numbers.includes(String(k))),"integer bounds");
+    const colors=new Set();
+    for(const [i,group] of pairs.entries()){
+      const v=i ? .31 : .30;
+      const labels=[...group.querySelectorAll("[data-tex]")];
+      const values=labels.map(node=>node.dataset.tex);
+      const dot=group.querySelector("circle"),path=group.querySelector("line");
+      const progress=Math.min(1,Math.max(0,(t-(i ? .49 : .05))/.34));
+      const start=i?252:88;
+      const xx=start+(x(v*n)-start)*progress,yy=38+95*progress;
+      compare(val(dot,"cx"),xx);compare(val(dot,"cy"),yy);
+      compare(val(path,"x1"),start);compare(val(path,"y1"),38);
+      compare(val(path,"x2"),xx);compare(val(path,"y2"),yy);
+      const color=dot.getAttribute("stroke");
+      colors.add(color);
+      check(labels.every(node=>node.closest(".moving-label").style.color===getComputedStyle(dot).stroke),"endpoint color");
+      check(dot.getAttribute("fill")==="white"&&color===path.getAttribute("stroke"),"strict endpoints");
+      check(values[0]===v.toFixed(2),"unscaled bound");
+      if(progress===1)check(values[1]===(v*n).toFixed(2),"scaled bound");
+      else check(values.length===1,"bound printed too early");
+    }
+    check(colors.size===2,"ambiguous mapping");
+  }
   function radiusAt(t){
     const [dx,dy]=task.point.map((v,i)=>v-task.center[i]);
     const C=required('[data-given="C"]'),P=required('[data-given="P"]');
@@ -2914,6 +2949,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="decade")decadeAt(t);
       else if(kind==="radius")radiusAt(t);
       else if(kind==="circle")circle(t);
       else if(kind==="foot")foot(t);
