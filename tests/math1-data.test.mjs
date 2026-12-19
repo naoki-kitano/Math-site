@@ -216,7 +216,7 @@ test('hypothesis questions and decision supplements are self-contained',()=>{
 test('figures and tables match the exact data, axes and example positions',()=>{
  const anchors=Object.entries(figures).flatMap(([slug,list])=>list.flatMap((f,i)=>f?[slug+"/"+i]:[]));
  assert.deepEqual(anchors.sort(),[
-   "m1-scatterplot/0","m1-correlation-coefficient/0","m1-correlation-coefficient/3","m1-hypothesis-thinking/0"
+   "m1-hypothesis-thinking/0"
  ].sort());
  for(const [slug,list]of Object.entries(figures))list.forEach((f,i)=>{
   if(!f)return;assert.ok(lessons.find(l=>l.slug===slug)?.examples[i]);
@@ -248,10 +248,24 @@ test('example guidance, repair checks and variance method choice preserve their 
  assert.equal(c.sourceIds.length,4);
 });
 
+test('the paired observations determine the trend, the nonzero product and the counterexample',()=>{
+ const shown=slug=>lessons.find(l=>l.slug===slug).examples.flatMap(e=>e.steps.flatMap(s=>s.drawing?[s.drawing.task]:[]));
+ const [plot,trend]=shown("m1-scatterplot");
+ assert.deepEqual(plot.pairs,trend.pairs);
+ assert.ok(trend.pairs[0][1]>trend.pairs[1][1]);
+ assert.ok(correlationParts(trend.pairs).xy>0);
+ const [product,magnitude,curve]=shown("m1-correlation-coefficient");
+ assert.deepEqual(product.pairs.map(([x,y])=>(x-2)*(y-2)),[1,0,0]);
+ assert.deepEqual(magnitude.coefficients,[-.9,.4]);
+ assert.ok(Math.abs(magnitude.coefficients[0])>Math.abs(magnitude.coefficients[1]));
+ const {xx,yy,xy}=correlationParts(curve.pairs);
+ assert.ok(xx>0&&yy>0&&xy===0);
+ assert.ok(curve.pairs.every(([x,y])=>x*x===y));
+});
 test('sorting just one column preserves both marginal distributions, but changes r',async()=>{
  const {exchangeRows,pairedRecords}=await loadDecisions('../lib/paired-records');
  const lesson=lessons.find(l=>l.slug==='m1-correlation-coefficient');
- assert.deepEqual(figures[lesson.slug][0].points,pairedRecords);
+ assert.deepEqual(lesson.examples[0].steps[0].drawing.task.pairs,pairedRecords);
  const example=lesson.examples[0];
  for(const [x,y] of pairedRecords)assert.ok(example.prompt.includes(`(${x},${y})`));
  const {lessonPath}=await loadDecisions('../lib/lesson-layout');

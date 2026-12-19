@@ -3,7 +3,9 @@ import {pairedRecords} from "../lib/paired-records";
 import type {Worked} from "./math1-topic";
 export type Pair=[number,number];
 export const scatterData:Pair[]=[[1,2],[2,1],[3,3],[4,3],[5,5]];
-function points(pairs:Pair[]):Worked{return w(m`各対象の測定値の組 $(x,y)$ は $${pairs.map(p=>`(${p[0]},${p[1]})`).join(",")}$ です。散布図に表しなさい。`,m`$${pairs.map(p=>`(${p[0]},${p[1]})`).join(",")}$ に一つずつ点を打ちます。`,"一つの対象の二つの値を、一つの点に対応させます。",m`最初の点は横 $${pairs[0][0]}$、縦 $${pairs[0][1]}$。$x$ と $y$ を別々に並べ替えると、元の対応が崩れます。`);}
+const pointList=(pairs:Pair[])=>pairs.map(([x,y])=>`(${x},${y})`).join(",");
+const curvePairs:Pair[]=[[-1,1],[0,0],[1,1]];
+function points(pairs:Pair[]):Worked{return w(m`各対象の測定値の組 $(x,y)$ は $${pointList(pairs)}$ です。散布図に表しなさい。`,m`$${pointList(pairs)}$ に一つずつ点を打ちます。`,"一つの対象の二つの値を、一つの点に対応させます。",m`最初の点は横 $${pairs[0][0]}$、縦 $${pairs[0][1]}$。$x$ と $y$ を別々に並べ替えると、元の対応が崩れます。`);}
 const pairing=skill("paired-points","一組を一つの点にする","散布図は一つの対象から得た二つの値の対応を保って描きます。",points(scatterData),[
  points([[1,3],[2,1],[3,2]]),
  w("三人の記録は $(0,1),(1,3),(2,2)$ です。二列を別々に小さい順にして、$(0,1),(1,2),(2,3)$ としました。このまま散布図にできますか。元の三点を打ちなさい。",
@@ -22,6 +24,12 @@ const directions=skill("scatter-direction","点の集まりの向きを読む","
  trend("左下と右上に多くの点があり、全体が右上がりです","正の相関が見られます。","横の値と縦の値が同じ方向に大きくなる傾向です。"),
  trend("左上と右下に多くの点があり、全体が右下がりです","負の相関が見られます。","横の値と縦の値が反対方向に変わる傾向です。")
 ]);
+pairing.example={title:"一人分を一点にする",prompt:m`五人の記録 $(x,y)$ は $${pointList(scatterData)}$ です。散布図に表しなさい。`,steps:[
+  {title:"",text:m`一人目は $x=1$ と $y=2$ の交点です。次も同じ人の二つの値で一点を決めます。`,drawing:{kind:"paired-values",task:{mode:"plot",pairs:scatterData}}},
+]};
+directions.example={title:"全体の傾向を読む",prompt:m`記録 $${pointList(scatterData)}$ のうち、初めの二点は右下がりです。全体ではどのような相関が見られますか。`,steps:[
+  {title:"",text:m`左の二点の $y$ は順に $2,1$、右は $3,5$。一部で下がっても、全体は右上がりなので正の相関です。`,drawing:{kind:"paired-values",task:{mode:"trend",pairs:scatterData}}},
+]};
 export const scatterplots=dataTopic("m1-scatterplot","散布図と相関","一人分の二つの記録を一点にして、点の並びを読もう。",["学習時間と得点の関係を見るなら、一人の時間を横、同じ人の得点を縦にとります。人が違うと、その点は誰の記録も表しません。","散布図で右上がりに点が集まれば、一方が大きいほど他方も大きい傾向があります。その傾向から離れた点も探します。"],"横と縦の組を保ち、点の集まりとして関係を読みます。",[pairing,directions]);
 
 export const correlationCases:Pair[][]=[
@@ -84,6 +92,20 @@ const nonlinear=skill("zero-correlation-limits","相関係数が0のとき","相
  w(m`組 $(-3,9),(0,0),(3,9)$ の相関係数は$0$です。曲線的な関係はありますか。`,m`あります。三点は $y=x^2$ 上にあります。`,"各横の値を二乗してみます。",m`$(-3)^2=9,0^2=0,3^2=9$。$0$の相関係数と曲線的な関係は両立します。`),
  w("谷形に並ぶ点の相関係数が$0$でした。相関係数だけで分布を説明するのは十分ですか。","十分ではありません。谷形という曲線的な関係も示す必要があります。","一つの直線の傾きで谷形を表せるか考えます。","相関係数は曲線の形を伝えません。散布図と併せて説明します。")
 ]);
+coefficients.example={title:"偏差の積が残る点を探す",prompt:m`記録 $(x,y)$ が $${pointList(pairedRecords)}$ のとき、相関係数 $r$ を求めなさい。`,steps:[
+  {title:"",text:m`平均は $\bar x=\bar y=2$。破線上の二点は片方の偏差が $0$ です。積が残るのは左下の $(1,1)$ だけです。`,tex:m`(-1)\cdot(-1)+0+0=\textcolor{#176c82}{1}`,drawing:{kind:"paired-values",task:{mode:"product",pairs:pairedRecords}}},
+  {title:"",text:m`三人の偏差は $x$ で $-1,0,1$、$y$ で $-1,1,0$。それぞれの二乗和は $2$ で、どちらも正です。`,tex:m`(-1)^2+0^2+1^2=2`},
+  {title:"",text:m`偏差の積の和 $1$ を、二つの二乗和の積の平方根で割ります。`,tex:m`r=\frac{\textcolor{#176c82}{1}}{\sqrt{2\cdot2}}=\frac12`},
+]};
+defined.example={title:"分母を確かめる",prompt:m`二つの変量の標準偏差は $s_x=0,s_y=2$ です。相関係数は定義できますか。理由も述べなさい。`,steps:[
+  {title:"",text:m`分母 $s_xs_y=0\cdot2=0$ で割れないので、相関係数は定義できません。$r=0$ とは区別します。`},
+]};
+interpretation.example={title:"強さは0からの距離",prompt:m`$A$ の相関係数は $-0.9$、$B$ は $0.4$。直線的な関係が強いのはどちらですか。`,steps:[
+  {title:"",text:m`符号は傾きの向き、絶対値は直線的な関係の強さを表します。$0$ から遠い $A$ の方が強く、右下がりです。`,tex:m`\textcolor{#176c82}{|-0.9|}=0.9>\textcolor{#936114}{|0.4|}`,drawing:{kind:"paired-values",task:{mode:"magnitude",coefficients:[-0.9,0.4]}}},
+]};
+nonlinear.example={title:"相関係数が0でも",prompt:m`三点 $${pointList(curvePairs)}$ の相関係数は $0$ です。二つの変量に何の関係もないと言えますか。`,steps:[
+  {title:"",text:m`平均は $\bar x=0,\ \bar y=\frac23$。偏差の積は左右で打ち消し合います。それでも三点は全て $y=x^2$ 上にあり、無関係とは言えません。`,tex:m`\textcolor{#936114}{-\frac13}+0+\textcolor{#176c82}{\frac13}=0`,drawing:{kind:"paired-values",task:{mode:"curve",pairs:curvePairs}}},
+]};
 export const correlationCoefficient=dataTopic("m1-correlation-coefficient","相関係数","平均からの二つのずれは、同じ向きに出やすいだろうか？",["同じ対象の偏差同士を掛けると、同じ方向にずれる組は正、反対方向にずれる組は負になります。","同じ組の偏差の積を全組について平均し、それを二つの標準偏差の積で割ったものが相関係数です。両方の標準偏差が正であることを確かめます。"],"組を崩さず計算し、定義の条件・向き・直線的な強さを区別します。",[coefficients,defined,interpretation,nonlinear]);
 correlationCoefficient.lesson.operationAt={example:"correlation-calculation",position:"after"};
 
