@@ -4,7 +4,7 @@ import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 import {NumberedBall} from "./OutcomeSpace";
 
-type Tree={mode:"red"|"mixed";red:3;blue:2};
+type Tree={mode:"red"|"mixed"|"mixed-out";red:3;blue:2};
 type Bag={mode:"return"|"keep-out";red:4;blue:1};
 export type DrawTask=Tree|Bag;
 const ink="#183452",teal="#176c82";
@@ -19,15 +19,16 @@ function Branch({a,b,active,p}:{a:[number,number];b:[number,number];active:boole
 }
 
 function Paths({task,t}:{task:Tree;t:number}){
-  const mixed=task.mode==="mixed",counts=[task.red,task.blue],total=task.red+task.blue;
-  function node(i:number,x:number,y:number){
-    return <>
+  const mixed=task.mode!=="red",out=Number(task.mode==="mixed-out"),counts=[task.red,task.blue],total=task.red+task.blue;
+  function node(i:number,x:number,y:number,first?:number){
+    const removed=first===undefined?0:out;
+    return <g data-choice={i}>
       <Label x={x} y={y} width={28} words={names[i]} color={colors[i]}/>
-      <Label x={x+29} y={y} width={26} height={54} tex={`\\dfrac${counts[i]}${total}`} color={ink}/>
-    </>;
+      <Label x={x+29} y={y} width={26} height={54} tex={`\\dfrac${counts[i]-(i===first?removed:0)}${total-removed}`} color={ink}/>
+    </g>;
   }
   const selected=(i:number,j:number)=>mixed?i!==j:i===0&&j===0;
-  return <svg role="img" aria-label={mixed?"色が違う経路は赤から青と青から赤。どちらも確率は25分の6。":"二つの赤の枝を順にたどる。確率は25分の9。"}
+  return <svg role="img" aria-label={out?"赤から青も青から赤も、二回目の分母は4。各経路の確率は20分の6。":mixed?"色が違う経路は赤から青と青から赤。どちらも確率は25分の6。":"二つの赤の枝を順にたどる。確率は25分の9。"}
     viewBox="0 0 360 268" data-time={t}>
     <Label x={72} y={16} words="一回目" width={80}/>
     <Label x={181} y={16} words="二回目" width={80}/>
@@ -39,11 +40,11 @@ function Paths({task,t}:{task:Tree;t:number}){
       const y=60.5+59*(2*i+j),shown=selected(i,j),p=phase(t,.36,.7);
       return <g key={2*i+j}>
         <Branch a={[104,90+i*118]} b={[151,y]} active={shown} p={p}/>
-        {node(j,168,y)}
+        {node(j,168,y,i)}
         {shown&&<g data-leaf={2*i+j} opacity={phase(t,.7,.88)}>
           <line x1="216" x2="236" y1={y} y2={y} stroke={teal} strokeWidth="3"/>
           <Label x={273} y={y} width={72} words={names[i]+"・"+names[j]} color={ink}/>
-          <Label x={330} y={y} height={54} tex={`\\dfrac${a*b}{${total*total}}`} color={teal}/>
+          <Label x={330} y={y} height={54} tex={`\\dfrac${a*b}{${total*(total-out)}}`} color={teal}/>
         </g>}
       </g>;
     }))}

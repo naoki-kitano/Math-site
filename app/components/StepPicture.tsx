@@ -14,6 +14,7 @@ import ComplexPoint from "./ComplexPoint";
 import WasherSlice from "./WasherSlice";
 import RotationSlice from "./RotationSlice";
 import ShiftedWasherSlice from "./ShiftedWasherSlice";
+import Intersection from "./Intersection";
 import TrialCases from "./TrialCases";
 import DrawTree from "./DrawTree";
 import EventComparison from "./EventComparison";
@@ -121,6 +122,7 @@ export function picture(drawing:StepDrawing,key:string|number){
     case "shifted-washer":return <ShiftedWasherSlice key={key} task={drawing.task}/>;
     case "right-triangle":return <RightTrianglePicture key={key} task={drawing.task}/>;
     case "parametric-strip":return <ParametricStrip key={key} task={drawing.task}/>;
+    case "intersection-figure":return <Intersection key={key} task={drawing.task}/>;
     case "trial-cases":return <TrialCases key={key} task={drawing.task}/>;
     case "draw-tree":return <DrawTree key={key} task={drawing.task}/>;
     case "event-comparison":return <EventComparison key={key} task={drawing.task}/>;
@@ -218,7 +220,7 @@ export function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined||drawing.kind==="gap"&&drawing.keepWithText)return "always";
   switch(drawing.kind){
-    case "right-triangle":case "parametric-strip":case "triangle-center":case "triangle-measure":case "cevian":case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "rotation-slice":case "cubic-level":case "interval-values":case "slope-graph":case "rate":case "decade":case "radius":case "washer":case "shifted-washer":case "trial-cases":case "draw-tree":case "event-comparison":case "outcome-space":case "grouping-cases":case "counting-results":case "order-patterns":case "counting-models":case "choice-table":case "inference-cases":case "paired-values":case "data-changes":case "deviation-shapes":case "box-measures":case "center-values":case "class-groups":case "pyramid-section":case "heights":case "cosine-hinge":case "sine-model":case "upper-circle":case "special-ratio":case "triangle-focus":case "quadratic-model":case "quadratic-region":case "quadratic-trace":case "parabola-motion":case "finite-outputs":case "logic-picture":case "set-columns":case "measure-distance":case "range-comparison":case "root-lengths":case "binomial-product":case "fit-constant":case "primitive":case "complete":case "triangle-choice":case "box-section":
+    case "right-triangle":case "parametric-strip":case "triangle-center":case "triangle-measure":case "cevian":case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "rotation-slice":case "cubic-level":case "interval-values":case "slope-graph":case "rate":case "decade":case "radius":case "washer":case "shifted-washer":case "intersection-figure":case "trial-cases":case "draw-tree":case "event-comparison":case "outcome-space":case "grouping-cases":case "counting-results":case "order-patterns":case "counting-models":case "choice-table":case "inference-cases":case "paired-values":case "data-changes":case "deviation-shapes":case "box-measures":case "center-values":case "class-groups":case "pyramid-section":case "heights":case "cosine-hinge":case "sine-model":case "upper-circle":case "special-ratio":case "triangle-focus":case "quadratic-model":case "quadratic-region":case "quadratic-trace":case "parabola-motion":case "finite-outputs":case "logic-picture":case "set-columns":case "measure-distance":case "range-comparison":case "root-lengths":case "binomial-product":case "fit-constant":case "primitive":case "complete":case "triangle-choice":case "box-section":
     case "balance":case "difference-walk":case "matrix":case "posterior":case "affine":case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "straight-angle":case "coordinates":case "plane-distance":case "bisector":case "corner":case "products":case "components":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";

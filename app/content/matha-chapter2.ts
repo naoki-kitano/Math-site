@@ -156,24 +156,43 @@ export const mathAProbabilityTopics=[
  "最初が赤、次が青という経路では、二つ目に使うのは「最初が赤だった後での青の割合」です。初めの袋での青の割合ではありません。",
  m`独立なら $P_A(B)=P(B)$ なので、乗法定理が $P(A\cap B)=P(A)P(B)$ に簡単になります。独立でなくても、条件付き確率なら掛けられます。`
  ],"二つ目の確率が、何を条件とした値かを確かめます。",[
- S("conditional-product","条件付き確率から積を作る","条件付き確率の定義式を変形して用います。",[[3,5,1,2],[2,5,3,4],[1,2,2,5],[2,3,1,4],[3,4,2,3],[1,3,3,5],[4,5,1,2],[2,7,3,4],[3,7,2,5]].map(([a,b,c,d])=>p.multiplication(a,b,c,d))),
- S("conditional-path","袋の変化から経路を計算する","最初の色が決まった後の袋で、二つ目の確率を求めます。",bags.map(([r,b])=>p.successive(r,b,false,true)))
+ {...S("conditional-product","条件付き確率から積を作る","条件付き確率の定義式を変形して用います。",[[3,5,1,2],[2,5,3,4],[1,2,2,5],[2,3,1,4],[3,4,2,3],[1,3,3,5],[4,5,1,2],[2,7,3,4],[3,7,2,5]].map(([a,b,c,d])=>p.multiplication(a,b,c,d))),
+  example:{title:"全体のうちの割合に戻す",prompt:m`$P(A)=\frac23$、$P_A(B)=\frac35$ です。$A$ と $B$ がともに起こる確率は？`,steps:[
+    {title:"",text:m`全体のうち $A$ は左の二列。そのうち上の三行が $B$ にも入ります。`,tex:m`P(A\cap B)=\textcolor{#176c82}{\dfrac23}\times\textcolor{#936114}{\dfrac35}=\dfrac25`,drawing:{kind:"intersection-figure",task:{mode:"part"}}},
+  ]}},
+ {...S("conditional-path","袋の変化から経路を計算する","最初の色が決まった後の袋で、二つ目の確率を求めます。",bags.map(([r,b])=>p.successive(r,b,false,true))),
+  example:{title:"最初の玉を戻さないとき",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から戻さずに二回引きます。毎回どの玉も等確率です。色が異なる確率は？`,steps:[
+    {title:"",text:m`赤・青は $\frac35\times\frac24$、青・赤は $\frac25\times\frac34$。排反なので足します。`,tex:m`\dfrac6{20}+\dfrac6{20}=\dfrac35`,drawing:{kind:"draw-tree",task:{mode:"mixed-out",red:3,blue:2}}},
+  ]}}
  ],sections[2]),
  T("independent-exclusive","独立と排反","「同時には起こらない」と「確率が変わらない」を区別します。",[
  m`排反なら共通部分がなく $P(A\cap B)=0$。独立なら $P(A\cap B)=P(A)P(B)$。調べている条件が違います。`,
  m`両事象の確率が正なら、その積も正なので、排反と独立は同時には成り立ちません。一方、確率$0$の事象ではこの言い方はできないので、条件を残します。`,
  "公平なさいころの偶数と奇数は排反ですが、偶数だと分かれば奇数の確率は$0$になるため独立ではありません。偶数と三の倍数では、両方になる目もあり、独立かどうかは確率で調べます。"
  ],"共通部分が空かと、確率の積が一致するかを別々に確かめます。",[
- S("exclusive-dependent","排反と確率の積を調べる","両事象の確率が正なら排反と独立は両立しません。片方が確率$0$のときは、積も$0$になる例外を確かめます。",[2,3,4,5,6,7].map(a=>p.independenceEvents(a,1,true))),
- S("independence-identity","共通部分と積を比べる","共通部分があっても、独立な場合と独立でない場合があります。",[[2,3],[2,4],[3,4],[2,5],[3,5],[2,6],[3,6],[4,6],[5,6]].map(([a,b])=>p.independenceEvents(a,b)))
+ {...S("exclusive-dependent","排反と確率の積を調べる","両事象の確率が正なら排反と独立は両立しません。片方が確率$0$のときは、積も$0$になる例外を確かめます。",[2,3,4,5,6,7].map(a=>p.independenceEvents(a,1,true))),
+  example:{title:"共通する目がないとき",prompt:m`公平なさいころで $A=\{1,2,3\}$、$B=\{4,6\}$ とします。排反ですか。独立ですか。`,steps:[
+    {title:"",text:m`共通の目がないので排反です。共通部分の確率は積と異なるため、独立ではありません。`,tex:m`P(A\cap B)=0\ne\dfrac36\times\dfrac26`,drawing:{kind:"intersection-figure",task:{mode:"disjoint"}}},
+  ]}},
+ {...S("independence-identity","共通部分と積を比べる","共通部分があっても、独立な場合と独立でない場合があります。",[[2,3],[2,4],[3,4],[2,5],[3,5],[2,6],[3,6],[4,6],[5,6]].map(([a,b])=>p.independenceEvents(a,b))),
+  example:{title:"共通する目が一つのとき",prompt:m`公平なさいころで $A=\{1,2,3\}$、$B=\{3,6\}$ とします。排反ですか。独立ですか。`,steps:[
+    {title:"",text:m`$3$ が共通するので排反ではありません。共通部分の確率は積と等しいので独立です。`,tex:m`P(A\cap B)=\dfrac16=\dfrac36\times\dfrac26`,drawing:{kind:"intersection-figure",task:{mode:"independent"}}},
+  ]}}
  ],sections[2]),
  T("posterior-probability","結果からさかのぼる確率","結果に合う経路を集め、その中で求める経路の割合を考えます。",[
  "赤が出たと分かってから箱を考えるとき、残すのは「箱から赤」へ至る経路だけです。その全体の中で、求める箱の経路が占める割合を求めます。",
  "箱を選ぶ確率と、その箱で赤を引く確率を掛けます。箱の中の赤の割合だけを比較すると、箱の選ばれ方を見落とします。",
  m`「$A$ を選んだとき赤」と「赤だったとき $A$」は、条件が逆です。どちらを全体にするかを最初に言葉で確かめましょう。`
  ],"結果に合う経路の確率を足し、求める経路の確率を、その合計で割ります。",[
- S("equal-boxes","等確率で選ぶ箱をさかのぼる","箱を選ぶ確率も含めて二経路を求めます。",boxCounts.map(([r,b])=>p.posterior(r,b,1,2))),
- S("weighted-boxes","箱の選ばれやすさも含める","箱の選択確率が異なるなら、その重みを先に掛けます。",boxCounts.map(([r,b],i)=>p.posterior(r,b,i%2+1,3)))
+ {...S("equal-boxes","等確率で選ぶ箱をさかのぼる","箱を選ぶ確率も含めて二経路を求めます。",boxCounts.map(([r,b])=>p.posterior(r,b,1,2))),
+  example:{title:"箱を等確率で選ぶ",prompt:m`箱 $A$ には赤 $2$ 個・青 $1$ 個、箱 $B$ には赤 $1$ 個・青 $2$ 個があります。箱を等確率で選び、その箱から等確率で一個引くと赤でした。箱 $A$ から出た確率は？`,steps:[
+    {title:"",text:m`箱は等確率で、どちらも三個入りなので、どの玉も確率は $\frac16$。赤三個のうち二個が箱 $A$ の玉です。`,tex:m`\dfrac{2}{2+1}=\frac{2}{3}`,drawing:{kind:"posterior",task:{redA:2,redB:1,weightA:1,weightB:1}}},
+  ]}},
+ {...S("weighted-boxes","箱の選ばれやすさも含める","箱の選択確率が異なるなら、その重みを先に掛けます。",boxCounts.map(([r,b],i)=>p.posterior(r,b,i%2+1,3))),
+  example:{title:"箱を選ぶ確率が違うとき",prompt:m`箱 $A$ には赤 $2$ 個・青 $1$ 個、箱 $B$ には赤 $1$ 個・青 $2$ 個があります。箱 $A$ を $\frac13$、箱 $B$ を $\frac23$ の確率で選びます。その箱から等確率で一個引くと赤でした。箱 $A$ から出た確率は？`,steps:[
+    {title:"",text:m`箱を選ぶ確率に、その箱で赤を引く確率を掛けます。`,tex:m`\begin{aligned}A\text{ から赤}\quad &\frac13\times\frac23=\frac29\\B\text{ から赤}\quad &\frac23\times\frac13=\frac29\end{aligned}`},
+    {title:"",text:m`箱 $B$ は二倍選ばれやすいので、玉一個を丸二つで表します。丸一つが確率 $\frac19$ です。`,tex:m`\dfrac{2}{2+2}=\frac{1}{2}`,drawing:{kind:"posterior",task:{redA:2,redB:1,weightA:1,weightB:2}}},
+  ]}}
  ],sections[2]),
  T("expected-value","期待値","それぞれの値に起こる確率を掛けて、足し合わせます。",[
  "同じ試行を多数回繰り返したときの値の平均を考えます。各値にその起こる確率を掛けて足したものを、期待値といいます。",

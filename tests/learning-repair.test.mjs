@@ -399,8 +399,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,308);
- assert.equal(paired,411);
+ assert.equal(attached,312);
+ assert.equal(paired,415);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
@@ -973,11 +973,27 @@ test('the conditional denominator is exactly the set of red outcomes, including 
    const part=a=>fraction(a,units*allBalls);
    assert.ok(q.prompt.includes(`箱 $A$ には赤 $${redA}$ 個・青 $${redB}$ 個`),q.id);
    assert.ok(q.prompt.includes(`箱 $B$ には赤 $${redB}$ 個・青 $${redA}$ 個`),q.id);
-   for(const [i,k] of [weightA,weightB].entries()){
-     const math=f(k,units)+'\\times'+fraction(i?redB:redA,allBalls)+'='+part(counts[i]);
-     assert.equal([stepA,stepB][i].tex,math,q.id);
+   if(q.answer){
+     for(const [i,k] of [weightA,weightB].entries()){
+       const math=f(k,units)+'\\times'+fraction(i?redB:redA,allBalls)+'='+part(counts[i]);
+       assert.equal([stepA,stepB][i].tex,math,q.id);
+     }
+     assert.equal(both.tex,part(counts[0])+'+'+part(counts[1])+'='+part(red),q.id);
+   }else{
+     assert.deepEqual([redA,redB,weightA,weightB],[2,1,1,q.id==="equal-boxes"?1:2]);
+     assert.ok(step.tex.startsWith(String.raw`\dfrac{${counts[0]}}{${counts[0]}+${counts[1]}}`));
+     if(q.id==="equal-boxes"){
+       assert.equal(q.steps.length,1);
+       assert.ok(q.prompt.includes("箱を等確率で選び"));
+       assert.ok(step.text.includes(String.raw`\frac16`));
+     }else{
+       assert.equal(q.steps.length,2);
+       assert.ok(q.prompt.includes(String.raw`箱 $A$ を $\frac13$、箱 $B$ を $\frac23$`));
+       assert.ok(stepA.tex.includes(String.raw`\frac13\times\frac23=\frac29`));
+       assert.ok(stepA.tex.includes(String.raw`\frac23\times\frac13=\frac29`));
+       assert.ok(step.text.includes(String.raw`\frac19`));
+     }
    }
-   assert.equal(both.tex,part(counts[0])+'+'+part(counts[1])+'='+part(red),q.id);
    assert.ok(step.tex.endsWith(f(counts[0],red)),q.id);
    if(q.answer)assert.equal(q.answer,'$'+f(counts[0],red)+'$。',q.id);
    for(let i=0;i<=50;i++){

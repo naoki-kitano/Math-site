@@ -80,6 +80,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="intersection-figure"){
+      check(labels.length===(task.mode==="part"?2:8),"missing probabilities or faces");
     }else if(kind==="trial-cases"){
       check(labels.length===({dice:12,return:2,"keep-out":2,order:12,six:6,empty:6})[task.mode],"missing trial labels");
     }else if(kind==="draw-tree"){
@@ -1613,9 +1615,11 @@ export async function sampleLinked(svg,{kind,task}){
         compare(val(el,"data-part"),i<2?phase(.04,.35):phase(.36,.7));
         check((el.getAttribute("stroke")!=="none")===expected.includes(i),"wrong path");
       });
-      check(math.filter(f=>f==="\\dfrac35").length===3&&math.filter(f=>f==="\\dfrac25").length===3,"wrong branch probability");
+      const out=task.mode==="mixed-out";
+      const nodes=all("[data-choice] [data-tex]").map(n=>n.dataset.tex.replace("\\dfrac","")).join();
+      check(nodes===(out?"35,25,24,24,34,14":"35,25,35,25,35,25"),"wrong branch probability");
       const outcomes=all("[data-leaf]").map(el=>el.dataset.leaf+":"+el.querySelector("[data-tex]").dataset.tex);
-      check(outcomes.join()===(task.mode==="red"?"0:\\dfrac9{25}":"1:\\dfrac6{25},2:\\dfrac6{25}"),"wrong outcome probability");
+      check(outcomes.join()===(task.mode==="red"?"0:\\dfrac9{25}":out?"1:\\dfrac6{20},2:\\dfrac6{20}":"1:\\dfrac6{25},2:\\dfrac6{25}"),"wrong outcome probability");
     }else{
       const balls=all("[data-id] circle"),h=phase(.09,.42)-(task.mode==="return"?phase(.59,.91):0);
       check(balls.length===5&&math.length===6,"missing number or ratio");
@@ -1663,6 +1667,26 @@ export async function sampleLinked(svg,{kind,task}){
         compare(val(r,"y"),36+(off?-30:17)*phase(.05,.51));
         check((r.getAttribute("stroke")!=="none")===(!off&&i%2===1),"wrong parity");
       });
+    }
+  }
+  function intersection(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="part"){
+      const cols=all('[data-in="a"]'),both=all('[data-in="both"]');
+      check(cols.length===10&&both.length===6,"wrong area model");
+      cols.forEach((el,i)=>{
+        compare(val(el,"x"),164+61*(i%2));compare(val(el,"y"),64+30*Math.floor(i/2));
+        compare(val(el,"opacity"),phase(.02,.4));
+        if(i<6){
+          for(const k of ["x","y"])compare(val(el,k),val(both[i],k));
+          compare(val(both[i],"opacity"),phase(.47,.87));
+        }
+      });
+    }else{
+      const files=s=>all(s).map(n=>n.closest("[data-face]").dataset.face).join();
+      check(files('[data-set="A"]')==="1,2,3"&&files('[data-set="B"]')===(task.mode==="disjoint"?"4,6":"3,6"),"incorrect membership");
+      check(files("[data-both]")===(task.mode==="disjoint"?"":"3"),"incorrect intersection");
+      all("[data-set]").forEach(e=>compare(val(e,"opacity"),e.dataset.set==="A"?phase(0,.33):phase(.35,.69)));
     }
   }
   function finiteOutputs(t){
@@ -4393,6 +4417,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="event-comparison")events(t);
       else if(kind==="draw-tree")drawTree(t);
       else if(kind==="trial-cases")trialCases(t);
+      else if(kind==="intersection-figure")intersection(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
