@@ -35,7 +35,7 @@ test('the longest-side example places the three given lengths on the correspondi
 });
 
 test('internal division diagram uses the proof points and preserves the required ratios',async()=>{
- const {spaceFigure}=await get('matha-space-figures');
+ const {spaceFigure}=await get('../../tests/fixtures/space-figures');
  const figure=spaceFigure('ma-construction-division',1),{A,B,C,D,P}=figure.points;
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  assert.equal(distance(A,D)/distance(A,C),2/5);
@@ -82,7 +82,7 @@ test('math A chapters 2–5 preserve all planned pages and every review decision
  }
 });
 test('all new formulas and captions are strict and preserve literal TeX commands',async()=>{
- const space=await get('matha-space-figures'),int=await get('matha-integer-figures');
+ const space=await get('../../tests/fixtures/space-figures'),int=await get('matha-integer-figures');
  const diagrams=banks.flatMap(b=>b.lesson.examples.flatMap((_,j)=>[space.spaceFigure(b.lesson.slug,j),int.integerFigure(b.lesson.slug,j)]).filter(Boolean));
  for(const text of strings({lessons,exercises,diagrams})){
   assert.ok([...text].every(c=>c.charCodeAt(0)>=32||c==='\n'||c==='\r'),'lost command '+text);
@@ -280,8 +280,8 @@ test('subject descriptions and browser metadata describe the completed subjects'
  }
 });
 
-test('the Euler example illustration satisfies its stated vertex and face counts',async()=>{
- const {spaceFigure}=await get('matha-space-figures');
+test('the triangular prism reference has the correct vertices, edges and faces',async()=>{
+ const {spaceFigure}=await get('../../tests/fixtures/space-figures');
  const fig=spaceFigure('ma-polyhedron-counts',2);
  const vertices=Object.keys(fig.points),edges=[...fig.edges,...fig.dashed??[]];
  const uniqueEdges=new Set(edges.map(e=>[...e].sort().join('/')));

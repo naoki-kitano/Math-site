@@ -70,6 +70,9 @@ async function sample(el,follow){
     return {name:n.dataset.tex,r:rect(glyph)};
    });
    if(!labels.length)warn("missing labels",{t});
+   if(svg.querySelector('[data-section="PQR"]')&&t<=.46){
+     for(const k of "APQR")if(!labels.some(l=>l.name===k))warn("missing cut vertex "+k,{t});
+   }
    const lines=[...svg.querySelectorAll("line,polyline")].filter(visible).flatMap(n=>{
     const points=n.points?[...n.points].map(p=>pt(p.x,p.y)):
      [pt(n.x1.baseVal.value,n.y1.baseVal.value),pt(n.x2.baseVal.value,n.y2.baseVal.value)];

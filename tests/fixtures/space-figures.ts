@@ -1,6 +1,8 @@
-import {angleBisectorTraces,verticalBisectorTraces} from "../lib/compass";
-import {cubeSection} from "../lib/cube-section";
-import type {GeoFigure,Point} from "./matha-geometry-figures";
+// Preserve the earlier static constructions as independent geometry fixtures.
+// Live examples now carry their own construction, box or polyhedron data.
+import {angleBisectorTraces,verticalBisectorTraces} from "../../app/lib/compass";
+import {cubeSection} from "../../app/lib/cube-section";
+import type {GeoFigure,Point} from "../../app/content/matha-geometry-figures";
 const cube={A:[0,0],B:[5,0],C:[7,2],D:[2,2],E:[0,5],F:[5,5],G:[7,7],H:[2,7]} as Record<string,Point>;
 const boxEdges=[["A","B"],["B","C"],["C","G"],["G","H"],["H","E"],["E","A"],["E","F"],["F","G"],["B","F"]];
 const hidden=[["A","D"],["D","C"],["D","H"]];

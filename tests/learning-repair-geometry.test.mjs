@@ -6,7 +6,7 @@ const {placeLabels,arcStrokes}=await loadContent('../lib/diagram-labels');
 const {cubeSection}=await loadContent('../lib/cube-section');
 const {cube,project,hiddenCorner,edges}=await loadContent('../lib/cube-view');
 const {sortingPositions,durationTiles}=await loadContent('../lib/data-motion');
-const {spaceFigure}=await loadContent('matha-space-figures');
+const {spaceFigure}=await loadContent('../../tests/fixtures/space-figures');
 const {compassPath}=await loadContent('../lib/compass');
 const close=(a,b,tol=1e-9)=>assert.ok(Math.abs(a-b)<tol,`${a} differs from ${b}`);
 const dist=(p,q)=>Math.hypot(...p.map((x,i)=>x-q[i]));

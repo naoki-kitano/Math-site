@@ -144,8 +144,15 @@ export const mathASpaceTopics=[
  "隣の面へ移り、最初の点まで閉じた図形になったか確かめます。異なる面にある点を、理由なく斜めに結んではいけません。",
  "底面に平行な平面で切る場合は、各側面で同じ高さの点を結びます。四点が同じ平面にある理由も、底面との平行から説明します。"
  ],"各線分がどの面にあるかを確認しながら、閉じた切り口を描きます。",[
- S("corner-section","一つの頂点に近い三点を結ぶ","三つの隣り合う面で、それぞれ二点ずつ結びます。",range(9,2).map(n=>s.cut(n))),
- S("parallel-section","同じ高さの四点を結ぶ","底面に平行な切り口は、側面内でも底辺に平行です。",range(9,2).map(n=>s.cut(n,false)))
+ {...S("corner-section","一つの頂点に近い三点を結ぶ","三つの隣り合う面で、それぞれ二点ずつ結びます。",range(9,2).map(n=>s.cut(n))),
+  example:{title:"中点を結ぶと一辺は半分か",prompt:m`一辺 $12$ の立方体で、三辺 $AB,AD,AE$ の中点を順に $P,Q,R$ とします。切り口 $PQR$ の一辺は $6$ ですか。`,steps:[
+    {title:"",text:m`平面 $ABD$ で $PQ$、平面 $ADE$ で $QR$、平面 $AEB$ で $RP$ を結びます。`,drawing:{kind:"box",task:{kind:"section",side:12,parallel:false}}},
+    {title:"",text:m`長さ $6$ なのは $AP,AQ,AR$ です。切り口の三辺はどれも直角二等辺三角形の斜辺。切り口は一辺 $6\sqrt2$ の正三角形です。`,tex:m`PQ=\sqrt{6^2+6^2}=6\sqrt2`},
+  ]}},
+ {...S("parallel-section","同じ高さの四点を結ぶ","底面に平行な切り口は、側面内でも底辺に平行です。",range(9,2).map(n=>s.cut(n,false))),
+  example:{title:"変わるのは高さか一辺か",prompt:m`一辺 $12$ の立方体で、縦の四辺の中点を通る切り口の一辺は $6$ ですか。`,steps:[
+    {title:"",text:m`$6$ は底面からの高さ。切り口は底面を真上に $6$ だけ平行移動した正方形なので、一辺は $12$ のままです。`,drawing:{kind:"box",task:{kind:"section",side:12,parallel:true}}},
+  ]}}
  ],sections[2]),
  T("polyhedron-counts","多面体の頂点・辺・面","見えない部分も含め、重複しないように数えます。",[
  "角柱は二つの底面とそれらをつなぐ辺、角錐は底面と一つの頂点へつなぐ辺に分けて数えます。見取図の線の本数だけを数えてはいけません。",
@@ -154,9 +161,19 @@ export const mathASpaceTopics=[
  m`二領域を隔てる辺を除くと、辺と領域が一つずつ減り、$V-E+F$ は変わりません。内側の領域がなくなるまで続けます。`,
  m`残る枝状の図では、端の頂点と辺を一組ずつ除きます。このときも $V-E+F$ は不変。最後は頂点一つと外側の領域一つなので、値は $2$ です。凸という条件を外し、穴のある立体にそのまま使うことはできません。`
  ],"底面と側面に分けて数え、凸多面体では関係式でも確かめます。",[
- S("prism-count","二つの底面と側面に分ける","上下で対応する頂点と辺を整理します。",range(9,3).map(n=>s.polyhedron(n))),
- S("pyramid-count","底面と一つの頂点に分ける","底面の各頂点から、上の頂点へ一本ずつ辺が伸びます。",range(9,3).map(n=>s.polyhedron(n,true))),
- S("euler-count","不足する個数を関係式で求める","使う式は凸多面体の頂点・辺・面の関係です。",[[6,5],[8,6],[5,5],[4,4],[10,7],[12,8],[7,7],[8,8],[14,9]].map(([v,f])=>s.euler(v,f)))
+ {...S("prism-count","二つの底面と側面に分ける","上下で対応する頂点と辺を整理します。",range(9,3).map(n=>s.polyhedron(n))),
+  example:{title:"五角柱を作って数える",prompt:m`五角柱の辺は上下の五角形の $10$ 本だけですか。頂点と面も数えましょう。`,steps:[
+    {title:"",text:m`上下の頂点を結ぶ辺があと $5$ 本あります。頂点は上下に $5$ 個ずつ。底面の各辺に側面が一枚ずつ付きます。`,drawing:{kind:"solid-counts",task:{mode:"prism"}}},
+  ]}},
+ {...S("pyramid-count","底面と一つの頂点に分ける","底面の各頂点から、上の頂点へ一本ずつ辺が伸びます。",range(9,3).map(n=>s.polyhedron(n,true))),
+  example:{title:"上面を一点に縮める",prompt:m`五角柱の上面を一点に縮めて五角錐にします。頂点・辺・面はそれぞれいくつ残りますか。`,steps:[
+    {title:"",text:m`上の $5$ 頂点は一つにまとまり、上面とその $5$ 辺は消えます。側面は三角形に変わり、枚数は $5$ 枚のままです。`,drawing:{kind:"solid-counts",task:{mode:"pyramid"}}},
+  ]}},
+ {...S("euler-count","不足する個数を関係式で求める","使う式は凸多面体の頂点・辺・面の関係です。",[[6,5],[8,6],[5,5],[4,4],[10,7],[12,8],[7,7],[8,8],[14,9]].map(([v,f])=>s.euler(v,f))),
+  example:{title:"頂点が同じ数なら辺も同じか",prompt:m`頂点が $6$ 個、面が $8$ 枚の凸多面体です。五角錐と頂点の数が同じなら、辺も $10$ 本ですか。`,steps:[
+    {title:"",text:m`オイラーの関係式 $V-E+F=2$ に、頂点 $6$ 個と面 $8$ 枚を入れます。`,tex:m`6-E+8=2\quad\Rightarrow\quad E=12`},
+    {title:"",text:m`例えば、正方形の上下に頂点がある八面体です。正方形の $4$ 辺と、上下の頂点へ伸びる辺が $4$ 本ずつあります。`,drawing:{kind:"solid-counts",task:{mode:"octahedron"}}},
+  ]}}
  ],sections[2])
 ];
 // Keep every ready/review question, while showing only preparation used by this lesson.

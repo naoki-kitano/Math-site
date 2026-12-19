@@ -10,7 +10,7 @@ const normal:Record<string,Point2>={
  P:[-15,0],Q:[-15,0],R:[15,0],S:[-15,0],
 };
 const below:Record<string,Point2>={
- A:[-14,-9],B:[14,5],C:[0,15],D:[-14,4],E:[-3,-15],F:[15,0],G:[14,7],H:[-15,0],
+ A:[9.5,-8.6],B:[14,5],C:[0,15],D:[-14,4],E:[-3,-15],F:[15,0],G:[14,7],H:[-15,0],
  P:[2,16],Q:[-15,-8],R:[-15,-7],
 };
 
@@ -170,7 +170,7 @@ function Labels({task,scene}:{task:BoxTask;scene:BoxScene}){
  return <>
   {visible.map(k=>{
     const finish=end[k];
-    const nearCut=corner&&k==="A"||parallel&&"DF".includes(k);
+    const nearCut=parallel&&"DF".includes(k);
     // D and F are inside the projection. Give a travelling copy clear
     // passage, then restore the names before comparing the lines.
     const crossing=scene.guide?.mode==="drop"&&"DF".includes(k);
