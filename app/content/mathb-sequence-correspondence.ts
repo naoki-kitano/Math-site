@@ -19,7 +19,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     step("離れた二項", m`$i<j$ のとき、第 $i$ 項から第 $j$ 項までに公差を $j-i$ 回足します。公差が負でも同じ式です。`, m`a_j-a_i=(j-i)d`, m`a_n=a_1+(n-1)d`),
   ]),
   "mb-arithmetic-sum": lesson("逆順の和を重ねる", [
-    frame("項を列にする", m`点の列の高さは $1,2,3,4$。全部の点が、求めたい和です。`, "pairs", 0),
+    frame("項を列にする", m`初項から第 $n$ 項までの和を $S_n$ と書きます。点が $1,2,3,4$ 個と並ぶ図では、全部の点の数が $S_4$ です。`, "pairs", 0),
     frame("同じ和を逆順にする", "もう一枚を半回転すると、どの列も両端の和と同じ高さになります。", "pairs", 1, true),
     step("二枚分から一枚分へ", m`一般の等差数列でも、片方が公差だけ増えると相手は同じだけ減ります。各組の和は一定です。`, m`2S_n=n(a_1+a_n)`, m`S_n=\frac{n(a_1+a_n)}{2}`),
   ]),
