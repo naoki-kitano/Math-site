@@ -50,7 +50,7 @@ export const quadratics=topic("m1-quadratic-factorization","二次式の因数�
  m`ここでは整数係数で因数分解できる基本的な式を扱います。候補を決めたら展開し、二次・一次・定数のすべてを元の式と照合します。`,
 ],"定数項の積だけでなく、一次の係数も一致させます。",[
  {id:"monic",title:"和と積を満たす二数",why:"共通項のある積の公式を逆向きに読みます。",sample:monic(2,3),
-  example:{title:"積で候補を絞り、和で決める",prompt:m`$x^2+5x+6$ を因数分解しなさい。`,steps:[
+  example:{title:"積で絞り、和で決める",prompt:m`$x^2+5x+6$ を因数分解しなさい。`,steps:[
     {title:"",text:m`$(x+a)(x+b)$ とおくと、$ab=6$、$a+b=5$。積も和も正なので、正の整数の組を探します。`,tex:m`\begin{aligned}1\times6=6 &\quad 1+6=7\\2\times3=6 &\quad 2+3=5\end{aligned}`},
     {title:"",text:m`$2$ と $3$ なら、積も和も合います。`,tex:m`x^2+5x+6=(x+2)(x+3)`},
   ]},items:[[1,4],[2,2],[-2,7],[-3,-1],[4,-1],[5,-2],[-4,-2]].map(v=>monic(v[0],v[1]))},

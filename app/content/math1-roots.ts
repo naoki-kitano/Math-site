@@ -20,9 +20,18 @@ export const rootMeaning=topic("m1-square-roots","平方根と根号の意味","
  m`$a\ge0$ のとき、非負の平方根だけを $\sqrt a$ と書きます。$9$ の平方根は $3,-3$ ですが、$\sqrt9$ は $3$ です。根号そのものに正負両方の意味はありません。`,
  m`$\sqrt{(-3)^2}=\sqrt9=3$。二乗と根号を外して単に $-3$ としてはいけません。根号の値は非負だからです。一般に $\sqrt{x^2}$ は $x$ の符号を除いた大きさで、後の絶対値のページで $|x|$ と表します。`,
 ],"平方根をすべて求める問いと、根号の値を求める問いを区別します。",[
- {id:"principal",title:"根号は非負の値",why:"根号の中を計算した後、非負の平方根を選びます。",sample:principal(-3),items:[-2,4,-5,0,-1,6,-4].map(principal)},
- {id:"all-roots",title:"平方根をすべて挙げる",why:"二乗して元の数になる値を、正負とも確かめます。",sample:allRoots(3),items:[2,5,0,4,1,6,7].map(allRoots)},
- {id:"real-domain",title:"実数として定義されるか",why:"実数の二乗は非負なので、実数の平方根を考えるには根号の中が非負であることが必要です。",sample:domains[0],items:[domains[1],domains[2],domains[3]]},
+ {id:"principal",title:"根号は非負の値",why:"根号の中を計算した後、非負の平方根を選びます。",sample:principal(-3),
+  example:{title:"根号が表す一つの値",prompt:m`$\sqrt{(-8)^2}$ を計算しなさい。`,steps:[
+    {title:"",text:m`二乗すると、もとの負号は消えます。根号は非負の方を表します。`,tex:m`\sqrt{(-8)^2}=\sqrt{64}=8`},
+  ]},items:[-2,4,-5,0,-1,6,-4].map(principal)},
+ {id:"all-roots",title:"平方根をすべて挙げる",why:"二乗して元の数になる値を、正負とも確かめます。",sample:allRoots(3),
+  example:{title:"平方根をすべて求めるとき",prompt:m`$64$ の平方根をすべて求めなさい。`,steps:[
+    {title:"",text:m`二乗して $64$ になる数をすべて探します。正負の二つがあるので、平方根は $8$ と $-8$ です。`,tex:m`8^2=(-8)^2=64`},
+  ]},items:[2,5,0,4,1,6,7].map(allRoots)},
+ {id:"real-domain",title:"実数として定義されるか",why:"実数の二乗は非負なので、実数の平方根を考えるには根号の中が非負であることが必要です。",sample:domains[0],
+  example:{title:"実数の範囲で考える",prompt:m`$\sqrt{-4}$ は実数として定義されますか。理由も述べなさい。`,steps:[
+    {title:"",text:m`実数としては定義されません。どの実数を二乗しても $0$ 以上なので、二乗して $-4$ になる実数はありません。`},
+  ]},items:[domains[1],domains[2],domains[3]]},
 ],P);
 
 function simplify(k:number,d:number):Worked{return w(m`\sqrt{${k*k*d}}`,m`${k}\sqrt${d}`,m`根号の中を平方数 ${t(String(k*k))} と ${t(String(d))} の積にします。`,m`\sqrt{${k*k*d}}=\sqrt{${k*k}\cdot${d}}=${k}\sqrt${d}`)}
@@ -42,9 +51,20 @@ export const radicals=topic("m1-radical-calculation","根号の整理と四則�
  m`$\sqrt{12}=\sqrt{4\cdot3}=2\sqrt3$ のように、根号の中の平方数を外へ出します。$\sqrt{12}+\sqrt{27}=2\sqrt3+3\sqrt3=5\sqrt3$。同じ根号になったら係数を足せます。`,
  m`$\sqrt2+\sqrt3$ は同じ根号でないので、そのままです。$\sqrt{a+b}=\sqrt a+\sqrt b$ という規則はありません。例えば $\sqrt{9+16}=5$ と $3+4=7$ は異なります。`,
 ],"平方因子を取り出してから、同じ根号の項をまとめます。",[
- {id:"simplify",title:"平方因子を根号の外へ",why:"根号の中を平方数と残りの数の積に分けます。",sample:simplify(2,3),items:[[3,2],[2,5],[4,3],[3,5],[5,2],[2,7],[4,2]].map(v=>simplify(v[0],v[1]))},
- {id:"sum",title:"同じ根号をまとめる",why:"各根号を整理すると、同じ根号を含む項の係数を足せます。",sample:sumRoots(2,3,3),items:[[2,3,2],[2,4,3],[3,4,2],[2,3,5],[3,5,3],[2,5,2],[4,5,2]].map(v=>sumRoots(v[0],v[1],v[2]))},
- {id:"product",title:"根号の積",why:"被開平数がともに非負なので、根号の中を掛けます。",sample:products[0],items:products.slice(1)},
+ {id:"simplify",title:"平方因子を根号の外へ",why:"根号の中を平方数と残りの数の積に分けます。",sample:simplify(2,3),
+  example:{title:"どの平方数を取り出すか",prompt:m`$\sqrt{72}$ を簡単にしなさい。`,steps:[
+    {title:"",text:m`$72=4\cdot18$ と分けても、$18$ にまだ平方数 $9$ が隠れています。`,tex:m`4\cdot18=4\cdot9\cdot2=36\cdot2`},
+    {title:"",text:m`$36=6^2$ を使えば、根号の中に $2$ だけが残ります。`,tex:m`\sqrt{72}=\sqrt{36}\sqrt2=6\sqrt2`},
+  ]},items:[[3,2],[2,5],[4,3],[3,5],[5,2],[2,7],[4,2]].map(v=>simplify(v[0],v[1]))},
+ {id:"sum",title:"同じ根号をまとめる",why:"各根号を整理すると、同じ根号を含む項の係数を足せます。",sample:sumRoots(2,3,3),
+  example:{title:"同じ長さを何本分足すか",prompt:m`$\sqrt{24}+\sqrt{54}$ を簡単にしなさい。`,steps:[
+    {title:"",text:m`$24=2^2\cdot6$、$54=3^2\cdot6$。面積 $6$ の正方形で区切ると、一辺にそれぞれ $2$ 個、$3$ 個並びます。`,drawing:{kind:"root-lengths",task:{unit:6,left:2,right:3}}},
+    {title:"",text:m`どちらも $\sqrt6$ を単位にした長さなので、本数を足せます。`,tex:m`\begin{aligned}\sqrt{24}+\sqrt{54}&=2\sqrt6+3\sqrt6\\ &=(2+3)\sqrt6=5\sqrt6\end{aligned}`},
+  ]},items:[[2,3,2],[2,4,3],[3,4,2],[2,3,5],[3,5,3],[2,5,2],[4,5,2]].map(v=>sumRoots(v[0],v[1],v[2]))},
+ {id:"product",title:"根号の積",why:"被開平数がともに非負なので、根号の中を掛けます。",sample:products[0],
+  example:{title:"根号を掛けるとき",prompt:m`$\sqrt2\cdot\sqrt3$ を計算しなさい。`,steps:[
+    {title:"",text:m`$2$ も $3$ も非負です。積なら、根号の中の数を掛けて一つの根号にまとめられます。`,tex:m`\sqrt2\cdot\sqrt3=\sqrt{2\cdot3}=\sqrt6`},
+  ]},items:products.slice(1)},
 ],[prepMultiply,{id:"sum-invalid",title:"和に積の規則は使えない",why:"和の根号は、中の和を先に計算します。",sample:sumInvalid,items:[sumInvalid,[m`$\sqrt{4+5}=\sqrt4+\sqrt5$ は正しいですか。`,m`正しくありません。左辺は $3$、右辺は $2+\sqrt5>4$。`,"両辺を別々に計算します。",m`$\sqrt9=3$、$\sqrt5>2$ より右辺は $4$ より大きくなります。`],[m`$\sqrt{1+3}=\sqrt1+\sqrt3$ は正しいですか。`,m`正しくありません。左辺は $2$、右辺は $1+\sqrt3>2$。`,"根号の中をまず足します。",m`$\sqrt4=2$、$\sqrt3>1$ なので右辺は $2$ より大きくなります。`]]}]);
 
 function rational(d:number,n=1,k=1):Worked{
@@ -67,8 +87,15 @@ export const rationalizing=topic("m1-rationalizing","分母の有理化","分母
  m`二項の分母では和と差の積を使います。$(a+b)(a-b)=a^2-b^2$ なので、$2+\sqrt3$ には $2-\sqrt3$ を掛けます。積は $4-3=1$ です。`,
  m`元の分母も、掛ける式もゼロでないことが必要です。ここで使う $a\pm\sqrt d$ は、$a^2-d\ne0$ なのでどちらもゼロではありません。有理化後は係数の約分も確かめます。`,
 ],"分子と分母に$0$ でない同じ数を掛け、値を保ちます。",[
- {id:"single",title:"一項の分母を有理化",why:"分子・分母に$0$ でない同じ根号を掛けます。係数を約分できる場合は最後に簡単にします。",sample:rational(2),items:[rational(3),rational(5,2),rational(2,2),rational(3,3,2),rational(7,2),rational(5,5,2),rational(2,3,2)]},
- {id:"conjugate",title:"二項の分母は和と差の積",why:"根号の項の符号を反対にした式を、分子と分母の両方に掛けます。新しい分母が $0$ でないことも確かめます。",sample:conjugate(2,3,1),items:[[3,5,1],[3,7,-1],[2,2,1],[4,7,-1],[3,2,1],[4,5,1],[2,3,-1]].map(v=>conjugate(v[0],v[1],v[2]))},
+ {id:"single",title:"一項の分母を有理化",why:"分子・分母に$0$ でない同じ根号を掛けます。係数を約分できる場合は最後に簡単にします。",sample:rational(2),
+  example:{title:"分母が根号一つのとき",prompt:m`$\frac{1}{\sqrt{2}}$ の分母を有理化しなさい。`,steps:[
+    {title:"",text:m`$\sqrt2$ をもう一つ掛けると分母が $2$ になります。$\sqrt2\ne0$ なので、分子にも同じ数を掛ければ値は変わりません。`,tex:m`\frac1{\sqrt2}=\frac{1\cdot\textcolor{#176c82}{\sqrt2}}{\sqrt2\cdot\textcolor{#176c82}{\sqrt2}}=\frac{\sqrt2}2`},
+  ]},items:[rational(3),rational(5,2),rational(2,2),rational(3,3,2),rational(7,2),rational(5,5,2),rational(2,3,2)]},
+ {id:"conjugate",title:"二項の分母は和と差の積",why:"根号の項の符号を反対にした式を、分子と分母の両方に掛けます。新しい分母が $0$ でないことも確かめます。",sample:conjugate(2,3,1),
+  example:{title:"分母が差のとき",prompt:m`$\dfrac1{4-\sqrt6}$ の分母を有理化しなさい。`,steps:[
+    {title:"",text:m`和と差の積にすると、根号を含む項が消えます。$4>\sqrt6$ なので、どちらの因数も $0$ ではありません。`,tex:m`\begin{aligned}&(4-\sqrt6)(4+\sqrt6)\\&=4^2-(\sqrt6)^2=10\end{aligned}`},
+    {title:"",text:m`分母にも分子にも $4+\sqrt6$ を掛けます。`,tex:m`\begin{aligned}\frac1{4-\sqrt6}&=\frac1{4-\sqrt6}\cdot\frac{\textcolor{#176c82}{4+\sqrt6}}{\textcolor{#176c82}{4+\sqrt6}}\\&=\frac{4+\sqrt6}{10}\end{aligned}`},
+  ]},items:[[3,5,1],[3,7,-1],[2,2,1],[4,7,-1],[3,2,1],[4,5,1],[2,3,-1]].map(v=>conjugate(v[0],v[1],v[2]))},
 ],P);
 
 // Preserve question IDs while giving distinct decisions their own repairs.

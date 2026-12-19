@@ -714,6 +714,42 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function rootLengths(t){
+    const {unit,left,right}=task;
+    const squares=all("[data-units]");
+    const x=s=>val(s.querySelector("rect"),"x");
+    const root=v=>"\\sqrt{"+v+"}";
+    check(squares.length===2,"a pair of squares");
+    let width=0;
+    for(const [i,item] of squares.entries()){
+      const n=[left,right][i],box=item.querySelector("rect");
+      compare(val(box,"width"),n*46);compare(val(box,"height"),n*46);
+      compare(val(box,"y")+n*46,174);
+      const [side,...labels]=[...item.querySelectorAll("[data-tex]")];
+      check(labels.length===n,"number of equal lengths");
+      for(const [j,node] of labels.entries()){
+        const tag=node.closest("foreignObject");
+        check(node.dataset.tex===root(unit),"wrong length unit");
+        compare(val(tag,"x")+val(tag,"width")/2,x(item)+(j+.5)*46);
+      }
+      const area=root(unit*n*n);
+      check(side.dataset.tex===area+(t>=.28?"="+n+root(unit):""),"square area and side");
+      width+=val(box,"width");
+    }
+    const firstLabel=squares[0].querySelector("foreignObject");
+    check(val(firstLabel,"x")+val(firstLabel,"width")<x(squares[1]),"short side label crosses the taller square");
+    const gap=x(squares[1])-x(squares[0])-left*46;
+    check(gap>=-1e-6&&gap<=48.00001,"overlapping squares");
+    if(t>.75)compare(gap,0);
+    if(t<.41)compare(gap,48);
+    const total=required("[data-length]");
+    if(val(total,"opacity")>0){
+      compare(gap,0);
+      compare(x(squares[0]),55);compare(x(squares[1])+46*right,55+width);
+      check(total.querySelector("[data-tex]").dataset.tex===(left+right)+root(unit),"sum of lengths");
+    }
+    if(t===1)compare(val(total,"opacity"),1);
+  }
   function productTable(t){
     const [a,b,c,d]=task.factors;
     const early=task.exchange&&t<.24;
@@ -3204,6 +3240,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="root-lengths")rootLengths(t);
       else if(kind==="binomial-product")productTable(t);
       else if(kind==="fit-constant")fitConstant(t);
       else if(kind==="cubic-level")checkCubicLevel(t);

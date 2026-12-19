@@ -14,6 +14,7 @@ import ComplexPoint from "./ComplexPoint";
 import WasherSlice from "./WasherSlice";
 import RotationSlice from "./RotationSlice";
 import ShiftedWasherSlice from "./ShiftedWasherSlice";
+import RootLengths from "./RootLengths";
 import BinomialProduct from "./BinomialProduct";
 import FitConstant from "./FitConstant";
 import PrimitiveChoice from "./PrimitiveChoice";
@@ -88,6 +89,7 @@ export function picture(drawing:StepDrawing,key:string|number){
     case "shifted-washer":return <ShiftedWasherSlice key={key} task={drawing.task}/>;
     case "right-triangle":return <RightTrianglePicture key={key} task={drawing.task}/>;
     case "parametric-strip":return <ParametricStrip key={key} task={drawing.task}/>;
+    case "root-lengths":return <RootLengths key={key} task={drawing.task}/>;
     case "binomial-product":return <BinomialProduct key={key} task={drawing.task}/>;
     case "fit-constant":return <FitConstant key={key} task={drawing.task}/>;
     case "primitive":return <PrimitiveChoice key={key} offset={drawing.task}/>;
@@ -152,7 +154,7 @@ export function picture(drawing:StepDrawing,key:string|number){
 function pairing(drawing:StepDrawing){
   if(drawing.workingTex!==undefined||drawing.kind==="gap"&&drawing.keepWithText)return "always";
   switch(drawing.kind){
-    case "right-triangle":case "parametric-strip":case "triangle-center":case "triangle-measure":case "cevian":case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "rotation-slice":case "cubic-level":case "interval-values":case "slope-graph":case "rate":case "decade":case "radius":case "washer":case "shifted-washer":case "binomial-product":case "fit-constant":case "primitive":case "complete":case "triangle-choice":case "box-section":
+    case "right-triangle":case "parametric-strip":case "triangle-center":case "triangle-measure":case "cevian":case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "rotation-slice":case "cubic-level":case "interval-values":case "slope-graph":case "rate":case "decade":case "radius":case "washer":case "shifted-washer":case "root-lengths":case "binomial-product":case "fit-constant":case "primitive":case "complete":case "triangle-choice":case "box-section":
     case "balance":case "difference-walk":case "matrix":case "posterior":case "affine":case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "straight-angle":case "coordinates":case "plane-distance":case "bisector":case "corner":case "products":case "components":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
     case "box":return movesBox(drawing.task)?true:"always";

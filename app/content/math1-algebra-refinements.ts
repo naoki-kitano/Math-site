@@ -21,7 +21,6 @@ export function refineMath1Algebra(drafts:ReturnType<typeof defineMathOneLesson>
   }
  }
  const roots=drafts.find(d=>d.lesson.slug==='m1-square-roots')!;
- roots.lesson.examples[1].steps=[{title:'二乗して確かめる',text:m`$3^2=(-3)^2=9$ なので、$9$ の平方根は $3,-3$ です。`}];
  const rootSupplement=roots.lesson.supplements.find(s=>s.id==='all-roots')!;
  rootSupplement.text=m`二乗して元の数になる値を探します。$3^2=(-3)^2=9$ なので、$9$ の平方根は $3,-3$ です。`;
 }
