@@ -18,6 +18,9 @@ export function Formula({ tex, display = false, prose = false }: { tex: string; 
   let html: string | undefined;
   try {
     html = katex.renderToString(prose ? inProse(tex) : tex, { displayMode: display, throwOnError: true, strict: "error", trust: false, output: "htmlAndMathml" });
+    // A combining arrow has zero advance. Native MathML in scaled diagrams
+    // may paint it to the left of the base. Give the accent its own width.
+    html = html.replaceAll("<mo>\u20d7</mo>", '<mo stretchy="true" mathsize="75%">→</mo>');
     // Inside a scaled SVG WebKit can round the native MathML fraction rule
     // to zero pixels. Preserve explicit rules (including barless binomials).
     // Prose uses KaTeX's HTML layer and retains its normal stroke width.

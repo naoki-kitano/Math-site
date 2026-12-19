@@ -76,13 +76,47 @@ async function checkFigure(figure,context) {
 
 // A complete glyph can include a separate mathematical mark. WebKit has
 // painted a perfectly positioned A for the complement of A, losing the bar.
+// Compare the painted centres. The layout box of a combining mark can be
+// centred while its ink is displaced left or detached from the letter.
+async function checkVectorAccents(page){
+  await page.goto(base+"/learn/mc-vector-sum"+suffix+"#first-example",{waitUntil:"networkidle"});
+  const labels=page.locator('.task-pane:not([hidden]) .vector-steps foreignObject:visible');
+  await labels.first().waitFor();
+  await page.addStyleTag({content:".vector-steps :is(line,polygon) {visibility:hidden} .vector-steps mover>mo {color:red!important} .vector-steps mover>mi {color:blue!important}"});
+  await page.evaluate(()=>document.fonts.ready);
+  for(const i of [1,2]){
+    const png=(await labels.nth(i).screenshot({scale:"css"})).toString("base64");
+    const rects=await page.evaluate(async data=>{
+      const img=new Image();img.src="data:image/png;base64,"+data;await img.decode();
+      const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;
+      const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);
+      const rgba=ctx.getImageData(0,0,img.width,img.height).data;
+      const boxes=[[img.width,img.height,-1,-1],[img.width,img.height,-1,-1]];
+      for(let y=0;y<img.height;y++)for(let x=0;x<img.width;x++){
+        const k=4*(img.width*y+x),d=rgba[k]-rgba[k+2];
+        if(Math.abs(d)<48)continue;
+        const b=boxes[d>0?0:1];
+        b[0]=Math.min(x,b[0]);b[1]=Math.min(y,b[1]);
+        b[2]=Math.max(x,b[2]);b[3]=Math.max(y,b[3]);
+      }
+      return boxes;
+    },png);
+    const [mark,letter]=rects;
+    const context="Vector accent "+engine+" "+page.viewportSize().width+" "+JSON.stringify(rects);
+    assert.ok(mark[2]>mark[0]&&letter[2]>letter[0],context+" missing ink");
+    const height=letter[3]-letter[1]+1,offset=Math.abs(mark[0]+mark[2]-letter[0]-letter[2])/2;
+    assert.ok(offset<=Math.max(1.5,.21*height),context+" off centre");
+    assert.ok(mark[3]<=letter[1]+1&&letter[1]-mark[3]<=.55*height+1,context+" vertically displaced");
+  }
+}
+
 async function checkOverbar(page,slug,hash) {
   await page.goto(base+"/learn/"+slug+suffix+"#"+hash,{waitUntil:"networkidle"});
   const pane=page.locator(".task-pane:not([hidden])#"+(hash==="first-example"?"examples":hash));
   await pane.waitFor({state:"visible",timeout:6000});
-  const label=pane.locator('foreignObject [data-tex*="overline"]').first();
+  const label=pane.locator('foreignObject [data-tex*="overline"],foreignObject [data-tex^="\\\\bar "]').first();
   const labelVisible=()=>label.waitFor({state:"visible",timeout:1000}).then(()=>true,()=>false);
-  for(let n=0;n<2 && hash==="first-example" && !await labelVisible();n++) {
+  for(let n=0;n<2 && !await labelVisible();n++) {
     await pane.locator(".step-next:visible").first().click();
   }
   await label.waitFor({state:"visible",timeout:2500});
@@ -197,12 +231,13 @@ try {
         checked+=await checkFigure(figure,slug+" after rotation "+width+"px");
       }
     }
+    await checkVectorAccents(page);
     await checkOverbar(page,"m1-set-operations","example-3");
     await checkOverbar(page,"mc-complex-point","example-2");
-    await checkOverbar(page,"mb-mean-interval","first-example");
+    await checkOverbar(page,"mb-sample-mean","example-2");
     await checkFractions(page,"first-example");
     await checkFractions(page,"example-2");
     await page.close();
   }
-  console.log("Verified SVG label paint ("+checked+" labels, 3 overbars and 18 fraction rules at each of 2 widths).");
+  console.log("Verified SVG label paint ("+checked+" labels, 2 vector accents, 3 overbars and 18 fraction rules at each of 2 widths).");
 }finally{await browser.close();}
