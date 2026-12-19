@@ -1,5 +1,6 @@
 import {compassPath,angleBisectorTraces,verticalBisectorTraces,type CompassCircle} from "../lib/compass";
 import {cubeSection} from "../lib/cube-section";
+import {useSweep} from "../lib/use-figure-motion";
 import {MathText} from "./MathText";
 
 type Point=[number,number];
@@ -9,7 +10,7 @@ type Face={names:string[];color:string};
 type Scene={
  points:Record<string,Point>;edges:Edge[];rings?:Ring[];faces?:Face[];
  visible?:string[];labels?:Record<string,string>;offsets?:Record<string,Point>;
- rights?:[string,string,string][];caption:string;
+ rights?:[string,string,string][];caption:string;copyDiagonal?:boolean;
 };
 const blue="#176c82",amber="#936114",gray="#9aaab3";
 const edge=(a:string,b:string,color=gray,dashed=false):Edge=>({a,b,color,dashed});
@@ -73,7 +74,12 @@ function makeScene(kind:string,stage:number):Scene|null{
  if(kind==="lines"){
   const pairs=[["A","B","E","F"],["A","B","B","C"],["A","B","C","G"],["A","C","F","H"]],pair=pairs[Math.min(s,3)];
   const scene=box(["同じ側面の向かい合う辺","共有点で交わる二直線","平行でも交わる関係でもない二直線","別の平行な面にある、平行でない対角線"][Math.min(s,3)]);
-  highlight(scene,pair[0],pair[1]);highlight(scene,pair[2],pair[3],amber);return scene;
+  highlight(scene,pair[0],pair[1]);highlight(scene,pair[2],pair[3],amber);
+  if(s===3){
+   scene.copyDiagonal=true;
+   scene.caption="上面のFHの写しを下面のBDに重ねる。BDはACと交わるので、FHとACは平行ではない。";
+  }
+  return scene;
  }
  if(kind==="planes"){
   const scene=box(["底面内で垂直な二本の辺","面内で交わる二本と、それらに垂直な辺","交線に垂直な各面の辺が二面の角を表す","向かい合う二面は平行"][Math.min(s,3)]);
@@ -150,6 +156,11 @@ function ProjectedDiagonal({fixed,tip,foot,projected}:{fixed:Point;tip:Point;foo
    style={{opacity:projected?1:0,transform:`translateY(${drop}px)`}}/>
  </g>;
 }
+function ParallelCopy({f,h,distance,reduce}:{f:Point;h:Point;distance:number;reduce:boolean}){
+ const t=useSweep(reduce,2600),shift=distance*t;
+ return <line data-diagonal-copy={t} x1={f[0]} y1={f[1]+shift} x2={h[0]} y2={h[1]+shift}
+   stroke={amber} strokeDasharray="6 3" strokeWidth="2.4" opacity={Math.min(1,t*8)}/>;
+}
 function Drawing({scene,projectionStage,reduce}:{scene:Scene;projectionStage?:number;reduce:boolean}){
  // All future points and rings remain in the bounds: a new construction line never shifts the diagram.
  const bounds=[...Object.values(scene.points),...(scene.rings??[]).filter(c=>!c.arcs).flatMap(c=>[[c.center[0]-c.radius,c.center[1]-c.radius],[c.center[0]+c.radius,c.center[1]+c.radius]])];
@@ -160,6 +171,8 @@ function Drawing({scene,projectionStage,reduce}:{scene:Scene;projectionStage?:nu
    {scene.faces?.map((face,i)=><polygon key={"f"+i} points={face.names.map(n=>x(scene.points[n][0])+","+y(scene.points[n][1])).join(" ")} fill={face.color} fillOpacity=".09"/>)}
    {scene.rings?.filter(r=>r.visible!==false).map((ring,i)=>ring.arcs?<path key={"c"+i} d={compassPath(x(ring.center[0]),y(ring.center[1]),round(ring.radius*scale),ring.arcs)} fill="none" stroke="#68818e" strokeWidth="1.6"/>:<circle key={"c"+i} cx={x(ring.center[0])} cy={y(ring.center[1])} r={round(ring.radius*scale)} fill="none" stroke={ring.color??gray} strokeWidth="1.4"/>)}
    {scene.edges.map((e,i)=><line key={"e"+i} className={e.trace?"ma-trace-edge":undefined} pathLength={e.trace?1:undefined} x1={x(scene.points[e.a][0])} y1={y(scene.points[e.a][1])} x2={x(scene.points[e.b][0])} y2={y(scene.points[e.b][1])} stroke={e.color} strokeWidth={e.color===gray?"1.4":"2.8"} strokeDasharray={e.dashed?"5 4":undefined}/>)}
+   {scene.copyDiagonal&&<ParallelCopy reduce={reduce} f={[x(scene.points.F[0]),y(scene.points.F[1])]}
+    h={[x(scene.points.H[0]),y(scene.points.H[1])]} distance={y(scene.points.B[1])-y(scene.points.F[1])}/>}
    {projectionStage!==undefined&&<ProjectedDiagonal fixed={[x(scene.points.A[0]),y(scene.points.A[1])]}
     tip={[x(scene.points.G[0]),y(scene.points.G[1])]} foot={[x(scene.points.C[0]),y(scene.points.C[1])]} projected={projectionStage>0}/>}
    {scene.rights?.map(([o,a,b],i)=>{

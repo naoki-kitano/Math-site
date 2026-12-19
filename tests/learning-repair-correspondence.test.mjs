@@ -11,6 +11,21 @@ const frames=(slug,reduced=true)=>lessons[slug].steps
   .filter(step=>step.diagram)
   .map(({diagram})=>renderToStaticMarkup(React.createElement(Diagram,{...diagram,reduce:reduced})));
 
+test("the parallel copy of FH ends at BD and only appears in the diagonal comparison",()=>{
+  const id="ma-space-lines";
+  const [first,second,third,final]=frames(id);
+  for(const html of [first,second,third])assert.doesNotMatch(html,/data-diagonal-copy/);
+  const coords=html=>Array.from(html.matchAll(/<line data-diagonal-copy="(\d)" x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/g),m=>m.slice(1).map(Number));
+  const [[t,fx,fy,hx,hy]]=coords(frames(id,false).at(-1));
+  const [[end,bx,by,dx,dy]]=coords(final);
+  assert.equal(t,0);
+  assert.equal(end,1);
+  assert.deepEqual([fx,hx,by-fy],[bx,dx,dy-hy]);
+  assert.ok(by>fy);
+  for(const [x,y] of [[fx,fy],[hx,hy],[bx,by],[dx,dy]])assert.ok(final.includes(`cx="${x}" cy="${y}"`));
+  assert.ok(lessons[id].steps.at(-1).diagram.animated);
+});
+
 test("goals and conditions appear where students actually need them",()=>{
   const roots=lessons["mc-complex-roots"];
   assert.match(roots.title+roots.steps[0].text,/z\^3=1/);

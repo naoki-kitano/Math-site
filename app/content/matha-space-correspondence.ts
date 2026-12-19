@@ -1,6 +1,6 @@
 import type {FormulaLesson} from "./formula-correspondence";
 const m=String.raw;
-const d=(kind:string,stage:number)=>({kind:"ma-space-"+kind,stage,animated:kind==="projection"||kind==="section"&&stage<3});
+const d=(kind:string,stage:number)=>({kind:"ma-space-"+kind,stage,animated:kind==="projection"||kind==="section"&&stage<3||kind==="lines"&&stage===3});
 export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
  "ma-construction-bisectors":{
   title:"等距離から二等分線へ",goal:"作図で作った等しさを、線や角に対応させます。",check:'',
@@ -39,12 +39,12 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  "ma-space-lines":{
-  title:"二直線の位置関係",goal:"直方体の二直線を分類します。",check:"辺を含む直線は、両方向へ延長して考えます。",
+  title:"二直線の位置関係",goal:"直方体の二直線を分類します。",check:"辺や対角線を両側に延ばして直線として考えます。",
   steps:[
    {label:"平行な二直線",text:m`直方体の下面を $ABCD$、上面を $EFGH$ とします。$AB$ と $EF$ は長方形 $ABFE$ の向かい合う辺なので、平行です。`,formulas:[m`{\color{#176c82}{AB}}\parallel{\color{#936114}{EF}}`],diagram:d("lines",0)},
    {label:"共有点がある二直線",text:m`$AB$ と $BC$ は、どちらも点 $B$ を通ります。この共有点で交わります。`,formulas:[],diagram:d("lines",1)},
    {label:"ねじれの位置",text:m`$CG$ が底面と交わる点は $C$ だけで、$C$ は $AB$ 上にありません。さらに $CG$ は底面に垂直なので、$AB$ と平行でもありません。`,formulas:[m`AB\text{ と }CG\text{ はねじれの位置}`],diagram:d("lines",2)},
-   {label:"見取図の交差と区別する",text:m`$AC$ と $FH$ は異なる平行な面にあり、交わりません。$FH$ は $BD$ と平行で $AC$ とは平行でないので、ねじれの位置です。`,formulas:[],diagram:d("lines",3)}
+   {label:"見取図の交差と区別する",text:m`上面の $FH$ と下面の $AC$ は交わりません。$FH$ を真下に移した $BD$ は $AC$ と交わります。元の二直線は平行でもないので、ねじれの位置です。`,formulas:[],diagram:d("lines",3)}
   ]
  },
  "ma-space-lines-planes":{
