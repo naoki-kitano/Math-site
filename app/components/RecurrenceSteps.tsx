@@ -3,7 +3,7 @@ import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type RecurrenceStepsTask={mode:"rules"|"layers"};
+export type RecurrenceStepsTask={mode:"rules"|"layers"|"positive"|"negative"|"constant"};
 const ink="#14304c",teal="#006c74",gold="#915100";
 
 function Branch({t}:{t:number}){
@@ -20,7 +20,7 @@ function Branch({t}:{t:number}){
          const f=phase(t,.015+j*.43,.28+j*.43);
          const x=102+106*j,u=x+55*f;
          return <g key={j} data-operation={i?"multiply-add":"add"} opacity={Math.min(1,5*f)}>
-           <Label x={x+28} y={y-27} width={99} color={color} tex={i?"\\times 2+1":"+6"}/>
+           <Label x={x+27} y={y-32} width={99} color={color} tex={i?"\\times 2+1":"+6"}/>
            <path d={`M${x} ${y}H${u}m-7 -5 7 5 -7 5`} stroke={color} strokeWidth={2.2} strokeLinejoin="round"/>
          </g>;
        })}
@@ -53,8 +53,65 @@ function Layers({t}:{t:number}){
    </g>
  </svg>;
 }
+function Differences({negative,t}:{negative:boolean;t:number}){
+ const a=negative?1:3,p=negative?-2:2,scale=negative?9.5:27;
+ const origin=negative?144:78,end=(v:number)=>origin+v*scale;
+ const deltas=[5-a,p*(5-a),p*p*(5-a)];
+ const words=negative?"1からの差は4、マイナス8、16。左右に反転しながら長さが2倍になる。":"3からの差は2、4、8。右に向いたまま長さが2倍になる。";
+ return <svg role="img" aria-label={words} viewBox="0 0 330 223" data-time={t} fill="none">
+   <path d={`M${origin} 8V187`} stroke="#62778b" strokeWidth={1.8} strokeDasharray="4 3"/>
+   <path d="M46 188H318" stroke={ink} strokeWidth={1.4}/>
+   <Label x={origin} y={205} tex={String(a)} color={ink}/>
+   {deltas.map((d,i)=>{
+     const color=d<0?gold:teal,y=41+i*57,start=.06+.443*(i-1);
+     const u=i?phase(t,start,start+.13):1,v=i?phase(t,start+.13,start+.36):1;
+     const prior=i?deltas[i-1]:d,moving=prior+v*(d-prior),x=end(moving),h=y-(1-u)*57;
+     const head=Math.sign(moving)*Math.min(7,Math.abs(x-origin)*.4);
+     const appear=i?phase(t,start+.36,start+.435):1;
+     return <g key={i} data-delta={d}>
+       <path data-change="" d={`M${origin} ${h}H${x}m${-head} ${-Math.abs(head)*.7} L${x} ${h}l${-head} ${Math.abs(head)*.7}`}
+         stroke={moving<0?gold:teal} opacity={u} strokeWidth={3} strokeLinejoin="round"/>
+       <g data-final="" opacity={appear}>
+         <path d={`M${end(d)} ${y+5}`+(!negative&&i<2?`V${y+20}M${end(d)} ${y+51}`:"")+"V192"} stroke="#869fb0" strokeWidth={1.25} strokeDasharray="3 4"/>
+         <Label x={22} y={y} tex={`a_${i+1}`} color={ink}/>
+         <Label x={end(d/2)} y={y-21} width={54} tex={d>0?`+${d}`:String(d)} color={color}/>
+         <Label x={end(d)} y={205} tex={String(a+d)} color={ink}/>
+       </g>
+     </g>;
+   })}
+ </svg>;
+}
+function FirstTerm({t}:{t:number}){
+ const shift=phase(t,.12,.7),delta=4*shift,x=(s:number)=>48+13*s;
+ return <svg role="img" aria-label="上段の和は3、8、15。各点を右に4ずらすと下段は7、12、19。0からの長さだけ4増え、二つ目と三つ目の区間の長さは5と7のまま。" viewBox="0 0 328 174" data-time={t} fill="none">
+   {[3,8,15].map(v=><path key={v} d={`M${x(v)} 76L${x(v+delta)} 101`} stroke="#8ba6b9" strokeDasharray="4 3" strokeWidth={1.5}/>)}
+   {[0,1].map(i=>{
+     const y=31+93*i,offset=i?delta:0,ends=[0,3+offset,8+offset,15+offset];
+     const appear=i?phase(t,.7,.85):1;
+     return <g key={i} data-sums={i}>
+       <Label x={19} y={y+29} width={36} tex={i?"S_n":"T_n"} color={ink}/>
+       <Label x={x(0)} y={y+30} width={32} tex="0" color={ink}/>
+       {ends.slice(1).map((value,j)=>{
+         const a=x(ends[j]),b=x(value),color=j===0?gold:teal;
+         return <g key={j}>
+           <rect data-interval="" x={a} y={y-15} width={b-a} height={30} rx={4} fill={color} fillOpacity={.1} stroke={color} strokeWidth={1.7}/>
+           <g opacity={j?1:appear}>
+             <Label x={(a+b)/2} y={y} width={36} color={color} tex={String([3+4*i,5,7][j])}/>
+           </g>
+           <g opacity={appear}>
+             <Label x={b} y={y+30} width={38} color={ink} tex={String([3,8,15][j]+4*i)}/>
+           </g>
+         </g>;
+       })}
+     </g>;
+   })}
+ </svg>;
+}
+
 function Model({task,reduced}:{task:RecurrenceStepsTask;reduced:boolean}){
- const t=useSweep(reduced,3600);
+ const t=useSweep(reduced,4100);
+ if(task.mode==="positive"||task.mode==="negative")return <Differences negative={task.mode==="negative"} t={t}/>;
+ if(task.mode==="constant")return <FirstTerm t={t}/>;
  return task.mode==="rules"?<Branch t={t}/>:<Layers t={t}/>;
 }
 export default function RecurrenceSteps({task}:{task:RecurrenceStepsTask}){

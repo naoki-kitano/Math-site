@@ -73,9 +73,9 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     step("最初と最後を残す", m`$n\ge2$ では第 $n$ 項までの差は $n-1$ 個。足すと、途中の項は逆符号で打ち消し合います。`, m`a_n-a_1=1+\cdots+(n-1)`),
     step("初項を戻す", m`両辺に初項 $a_1$ を足します。$n=1$ を入れると増えた分が $0$ になり、初項とも一致します。`, m`a_n=a_1+\frac{n(n-1)}2\quad(n\ge1)`),
   ]),
-  "mb-affine-recurrence": lesson("動かない点から距離を測る", [
+  "mb-affine-recurrence": lesson("固定点からの差を見る", [
     frame("動かない値", m`$a_{n+1}=2a_n+1$ で、$-1$ は更新後も $-1$。初項を $0$ とし、この固定点から各項までを測ります。`, "fixed", 0),
-    frame("距離の倍率", m`項 $0,1,3$ を固定点 $-1$ から測ると、距離は $1,2,4$ と倍になります。`, "fixed", 1, true),
+    frame("差の倍率", m`各項 $0,1,3$ から $-1$ を引くと、差は $1,2,4$ と倍になります。`, "fixed", 1, true),
     step("定数項が消える理由", m`一般に $a_{n+1}=pa_n+q$、$p\ne1$ なら、$L=pL+q$ を引くと、固定点からの符号付きの差が毎回 $p$ 倍になります。`, m`a_{n+1}-L=p(a_n-L)`),
     step("元の項に戻す", m`$p\ne0,1$ なら $a_n-L=(a_1-L)p^{n-1}$。$p=0$ なら第 $2$ 項以降は $q$、$p=1$ なら公差 $q$ の等差数列です。`, m`a_n=L+(a_1-L)p^{n-1}\quad(p\ne0,1)`),
   ]),

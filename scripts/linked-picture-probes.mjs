@@ -2211,6 +2211,41 @@ export async function sampleLinked(svg,{kind,task}){
     }
   }
   function recurrenceSteps(t){
+    if(task.mode==="positive"||task.mode==="negative"){
+      const neg=task.mode==="negative",origin=neg?144:78,unit=neg?9.5:27;
+      const rows=all("[data-delta]"),delta=neg?[4,-8,16]:[2,4,8];
+      check(rows.length===3,"three directed changes");
+      const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+      for(const [i,row] of rows.entries()){
+        const d=delta[i],a=.06+.443*(i-1),u=i?phase(a,a+.13):1,v=i?phase(a+.13,a+.36):1;
+        compare(val(row,"data-delta"),d);
+        const line=row.querySelector("[data-change]");
+        const [x0,y0,x1]=line.getAttribute("d").match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number);
+        compare(x0,origin);compare(y0,41+57*i-(1-u)*57);
+        compare(x1,origin+unit*(i?(1-v)*delta[i-1]+v*d:d));
+        compare(val(line,"opacity"),u);
+        const group=row.querySelector("[data-final]");
+        if(val(group,"opacity")>0)compare(v,1);
+        if(t===1)compare(val(group,"opacity"),1);
+      }
+      return;
+    }
+    if(task.mode==="constant"){
+      const groups=all("[data-sums]"),shift=4*Math.min(1,Math.max(0,(t-.12)/.58));
+      check(groups.length===2,"paired partial sums");
+      for(const [i,g] of groups.entries()){
+        const terms=g.querySelectorAll("[data-interval]");
+        compare(terms.length,3);
+        let cursor=48;
+        for(const [j,n] of terms.entries()){
+          compare(val(n,"x"),cursor);
+          compare(val(n,"width"),13*(2*j+3+(!j?i*shift:0)));
+          cursor+=val(n,"width");
+          compare((cursor-48)/13,(j+1)**2+2*(j+1)+i*shift);
+        }
+      }
+      return;
+    }
     if(task.mode==="rules"){
       const a=all("[data-value]"),ops=all("[data-operation]");
       check(a.length===6&&ops.length===4,"recurrence inputs");

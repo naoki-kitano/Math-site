@@ -100,8 +100,34 @@ export const recurrenceBanks=[
      {title:"",text:m`一辺 $1$ から一辺 $n$ までに増えたのは $n^2-1$ 個。初項 $5$ を足します。$n=1$ でも $5$ です。`,tex:m`a_n=5+(n^2-1)=n^2+4`},
    ]}}
  ],sec[0]),
- B(chapter,"affine-recurrence","定数を引いて解く漸化式","変わらない値との差を取ると、等比数列になります。",[m`$a_{n+1}=pa_n+q$（$p\ne1$）では、$L=pL+q$ を満たす定数を探します。`,m`引き算すると $a_{n+1}-L=p(a_n-L)$。そこで $b_n=a_n-L$ と置くと等比数列です。$p=1$ は差が一定なので等差数列として解きます。`],"置き換えた数列の初項も求め、最後に元へ戻します。",[S("positive","正の公比への置き換え","定数項を消す差を作ります。",nums.map(n=>affine(n))),S("negative","負の公比への置き換え","符号を含めて等比数列の式を使います。",nums.map(n=>affine(n,true)))],sec[0]),
- B(chapter,"sum-to-term","和から一般項へ","一つ前までの和を引くと、最後の一項が残ります。",[m`$S_n=a_1+\cdots+a_n$ なら $a_1=S_1$、$n\ge2$ では $a_n=S_n-S_{n-1}$。`,m`$S_n$ の公式が正の整数にしか与えられていないなら、勝手にその式を $S_0$ に使ってはいけません。初項を別に調べます。`],"二項目以降の式が初項にも合うか確認してからまとめます。",[S("joins","初項にも合う式","隣の和の差を取り、初項と照合します。",nums.map(n=>fromSum(n))),S("separate","初項を分ける式","式を使える範囲を守ります。",nums.map(n=>fromSum(n,true)))],sec[1]),
+ B(chapter,"affine-recurrence","定数を引いて解く漸化式","変わらない値との差を取ると、等比数列になります。",[m`$a_{n+1}=pa_n+q$（$p\ne1$）では、$L=pL+q$ を満たす定数を探します。`,m`引き算すると $a_{n+1}-L=p(a_n-L)$。そこで $b_n=a_n-L$ と置くと等比数列です。$p=1$ は差が一定なので等差数列として解きます。`],"置き換えた数列の初項も求め、最後に元へ戻します。",[
+  {...S("positive","正の公比への置き換え","定数項を消す差を作ります。",nums.map(n=>affine(n))),
+   example:{title:"定数項を消すには",prompt:m`$a_1=5$、$a_{n+1}=2a_n-3$（$n\ge1$）の一般項を求めなさい。`,steps:[
+     {title:"",text:m`同じ規則で動かない値は $L=2L-3$ を満たす $3$ です。$3=2\cdot3-3$ を漸化式から引くと、定数項が消えます。`,tex:m`a_{n+1}-3=2(a_n-3)`},
+     {title:"",text:m`$5$ から $3$ を引いた差は $2$。この差が毎回 $2$ 倍になります。`,tex:m`a_n-3=2\cdot2^{n-1}`,drawing:{kind:"recurrence-steps",task:{mode:"positive"}}},
+     {title:"",text:m`固定点の $3$ を足して、元の項に戻します。`,tex:m`a_n=3+2^n\quad(n\ge1)`},
+   ]}},
+  {...S("negative","負の公比への置き換え","符号を含めて等比数列の式を使います。",nums.map(n=>affine(n,true))),
+   example:{title:"左右が入れ替わるとき",prompt:m`$a_1=5$、$a_{n+1}=-2a_n+3$（$n\ge1$）の一般項を求めなさい。`,steps:[
+     {title:"",text:m`$L=-2L+3$ の解は $1$。$1=-2\cdot1+3$ を漸化式から引きます。`,tex:m`a_{n+1}-1=-2(a_n-1)`},
+     {title:"",text:m`$1$ からの差は $4,-8,16$。長さが $2$ 倍でも、左右が入れ替わるので公比は $-2$ です。`,drawing:{kind:"recurrence-steps",task:{mode:"negative"}}},
+     {title:"",text:m`差の初項は $5-1=4$。$-2$ を $n-1$ 回掛け、固定点の $1$ を足します。`,tex:m`a_n=1+4(-2)^{n-1}\quad(n\ge1)`},
+   ]}}
+ ],sec[0]),
+ B(chapter,"sum-to-term","和から一般項へ","一つ前までの和を引くと、最後の一項が残ります。",[m`$S_n=a_1+\cdots+a_n$ なら $a_1=S_1$、$n\ge2$ では $a_n=S_n-S_{n-1}$。`,m`$S_n$ の公式が正の整数にしか与えられていないなら、勝手にその式を $S_0$ に使ってはいけません。初項を別に調べます。`],"二項目以降の式が初項にも合うか確認してからまとめます。",[
+  {...S("joins","初項にも合う式","隣の和の差を取り、初項と照合します。",nums.map(n=>fromSum(n))),
+   example:{title:"初項も同じ式になるか",prompt:m`初項から第 $n$ 項までの和が $S_n=n^2+2n$（$n\ge1$）のとき、一般項を求めなさい。`,steps:[
+     {title:"",text:m`和の式は $n=0$ には使えません。初項は $a_1=S_1=3$ です。`},
+     {title:"",text:m`$n\ge2$ なら、二つの和を引いて第 $n$ 項だけを残せます。`,tex:m`a_n=S_n-S_{n-1}=n^2-(n-1)^2+2=2n+1`},
+     {title:"",text:m`$n=1$ を代入しても $3$ なので、一つの式にまとめられます。`,tex:m`a_n=2n+1\quad(n\ge1)`},
+   ]}},
+  {...S("separate","初項を分ける式","式を使える範囲を守ります。",nums.map(n=>fromSum(n,true))),
+   example:{title:"和に定数を足すと",prompt:m`初項から第 $n$ 項までの和が $S_n=n^2+2n+4$（$n\ge1$）のとき、一般項を求めなさい。`,steps:[
+     {title:"",text:m`$T_n=n^2+2n$ と比べると、和はどれも $4$ ずつ増えます。初項は $0$ から測るので $3$ から $7$ に変わります。`,drawing:{kind:"recurrence-steps",task:{mode:"constant"}}},
+     {title:"",text:m`$n\ge2$ では隣り合う和を引くと $4$ が消えます。`,tex:m`S_n-S_{n-1}=T_n-T_{n-1}=2n+1`},
+     {title:"",text:m`$2n+1$ に $n=1$ を入れた値は $3$。$S_1=7$ と違うので初項を分けます。`,tex:m`a_1=7,\quad a_n=2n+1\quad(n\ge2)`},
+   ]}}
+ ],sec[1]),
  B(chapter,"induction-identities","数学的帰納法による等式の証明","初めの場合と、次へ進む仕組みを示します。",[m`数学的帰納法は、初めの成立と「$n=k$ の成立から $n=k+1$ の成立」を組み合わせた証明です。`,m`数例だけの確認ではすべての自然数の証明になりません。次の式を最初から正しいと置くのではなく、仮定した式を使って導きます。`],"次へ加わる一項を書き、目標の右辺へ変形します。",[S("sum","和の等式を証明する","仮定した和に次の一項を加えます。",nums.map(n=>inductionSum(n))),S("geometric","等比和を証明する","指数が増えた最後の項を加えます。",nums.map(n=>inductionSum(n,true)))],sec[2]),
  B(chapter,"induction-properties","整数・不等式の帰納法","仮定を使える形を作り、条件を確かめて進めます。",[m`倍数の証明では「ある整数の倍数」という形を保ちます。不等式では掛ける数の符号が必要です。`,m`仮定から結論へのつながりだけでなく、最初の成立も必要です。例えば $a_{n+1}=2a_n$ でも、初項を指定しないと $a_n=2^{n-1}$ とは決まりません。`],"何を仮定し、どの条件で次へ進むかを言葉と式で書きます。",[S("divisibility","倍数であることを示す","仮定した式の定数倍を見つけます。",[divisibility(5),divisibility(10),divisibility(3),divisibility(11,5),divisibility(6),divisibility(7),divisibility(8),divisibility(9,4)]),S("inequality","不等式を示す","正の数を掛け、非負の余分な項を除きます。",nums.map(bernoulli))],sec[2])
 ];
