@@ -142,9 +142,9 @@ function vectorComparison(t: number) {
   );
 }
 function scaleVector(t: number, normalize: boolean) {
-  const p = plane(132, 122, 24),
-    v: Point = normalize ? [4, 3] : [2, 1];
-  const k = normalize ? mix(1, 0.2, t) : mix(1, -1.5, t);
+  const p = normalize ? plane(96, 108, 42) : plane(132, 122, 24),
+    v: Point = [2, 1];
+  const k = normalize ? mix(1, 1 / Math.hypot(...v), t) : mix(1, -1.5, t);
   return (
     <>
       <Axes plot={p} />
@@ -154,7 +154,7 @@ function scaleVector(t: number, normalize: boolean) {
         <circle
           cx={p(origin)[0]}
           cy={p(origin)[1]}
-          r={24}
+          r={42}
           stroke={gold}
           fill="none"
           strokeDasharray="3 4"
@@ -163,14 +163,14 @@ function scaleVector(t: number, normalize: boolean) {
       <Dot at={p(mult(v, k))} />
       <Label
         at={add(p(v), [22, -12])}
-        text={normalize ? "$(4,3)$" : "$(2,1)$"}
+        text="$(2,1)$"
         width={62}
       />
       {t > 0.85 && (
         <Label
-          at={add(p(mult(v, k)), [normalize ? 43 : -13, normalize ? 32 : -25])}
+          at={normalize ? [194,92] : add(p(mult(v, k)), [-13,-25])}
           width={83}
-          text={normalize ? m`$(\frac45,\frac35)$` : m`$(-3,-\frac32)$`}
+          text={normalize ? m`$|\vec u|=1$` : m`$(-3,-\frac32)$`}
         />
       )}
       {normalize && <Label at={add(p([-1, 0]), [-9, 15])} text="$-1$" />}
@@ -993,8 +993,8 @@ export const operationsC: OperationMap = {
   "mc-vector-length": scene(
     "向きを保って単位円まで縮める",
     [
-      "原点から $(4,3)$ までの矢印の長さは $5$。円の半径は $1$ です。",
-      m`同じ向きに $\frac15$ 倍すると、先端が円に届きます。単位ベクトルは $(\frac45,\frac35)$ です。`,
+      m`原点から $(2,1)$ までの長さは $\sqrt{2^2+1^2}=\sqrt5$。円の半径は $1$ です。`,
+      m`長さを $\sqrt5$ で割ると、先端が円に届きます。単位ベクトルは $\vec u=(\frac2{\sqrt5},\frac1{\sqrt5})$ です。`,
     ],
     (t) => scaleVector(t, true),
   ),

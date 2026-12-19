@@ -14,7 +14,7 @@ export default function MathCDiagrams({slug,index}:{slug:string;index:number}){
   const paths=plot.paths.map(p=>p.points.map(project));
   const lines:Stroke[]=[[[25,180],[335,180]],[[180,25],[180,335]]];
   for(const path of paths)for(let i=1;i<path.length;i++)lines.push([path[i-1],path[i]]);
-  const originX=slug==="mc-hyperbola"?155:slug==="mc-vector-scalar"?196:165;
+  const originX=slug==="mc-hyperbola"?155:165;
   const originY=plot.xTicksAbove||plot.originAbove||slug==="mc-hyperbola"?151:184;
   const tickX=(x:number)=>X(x)+(plot.xTickShifts?.[x]??0),xRow=plot.xTicksAbove?148:190;
   const yColumn=plot.yTicksRight?200:159;

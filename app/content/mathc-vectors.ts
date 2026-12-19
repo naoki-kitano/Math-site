@@ -86,8 +86,30 @@ export const vectorBanks=[
      {title:"",text:m`$\vec b$ に差を足すと $\vec a$ です。始点をそろえ、$\vec b$ の先から $\vec a$ の先へ進みます。`,tex:m`(3-(-2),1-2)=(5,-1)`,drawing:{kind:"vector-steps",task:{mode:"difference"}}},
    ]}}
  ],sec[0]),
- C(chapter,"vector-scalar","実数倍と平行","同じ倍率で伸ばしたベクトルかどうかを調べます。",[m`$\vec0$ でないベクトル $\vec a$ について、$k\vec a$ の大きさは $|k||\vec a|$。$k>0$ なら同じ向き、$k<0$ なら反対向きです。$k=0$ では $\vec0$ になります。`,m`$\vec0$ でないベクトル $\vec a,\vec b$ が平行であることは、ある実数 $k$ で $\vec b=k\vec a$ と表せることと同じです。`],m`倍率はすべての成分で共通です。一つの成分から求めた倍率を、残りの成分にも掛けます。`,[S("scale","大きさと向き","符号と絶対値を分けます。",nums.map(scale)),S("parallel","平行かを判定する","同じ倍率が両成分に使えるか調べます。",nums.map(parallel))],sec[0]),
- C(chapter,"vector-length","大きさと単位ベクトル","方向を保ったまま、長さを一にそろえます。",[m`$\vec a=(x,y)$ の大きさは $|\vec a|=\sqrt{x^2+y^2}$。三平方の定理から求まります。`,m`$\vec a\ne\vec0$ のとき、同じ向きの単位ベクトルは $\frac{\vec a}{|\vec a|}$。$\vec0$ には向きがなく、この割り算もできません。`],m`長さを $1$ にするには、各成分を元の長さで割ります。$\vec0$ は長さが $0$ なので割れません。`,[calculationSkill("length","長さを求める","二乗の和の非負の平方根です。",nums.map(n=>magnitude(n))),calculationSkill("unit","長さを一にする",m`長さが $0$ でないことを確かめて割ります。`,nums.map(n=>magnitude(n,true))),unitCondition],sec[0]),
+ C(chapter,"vector-scalar","実数倍と平行","同じ倍率で伸ばしたベクトルかどうかを調べます。",[m`$\vec0$ でないベクトル $\vec a$ について、$k\vec a$ の大きさは $|k||\vec a|$。$k>0$ なら同じ向き、$k<0$ なら反対向きです。$k=0$ では $\vec0$ になります。`,m`$\vec0$ でないベクトル $\vec a,\vec b$ が平行であることは、ある実数 $k$ で $\vec b=k\vec a$ と表せることと同じです。`],m`倍率はすべての成分で共通です。一つの成分から求めた倍率を、残りの成分にも掛けます。`,[
+  {...S("scale","大きさと向き","符号と絶対値を分けます。",nums.map(scale)),
+   example:{title:"符号と長さを分ける",steps:[
+     {title:"",text:m`負の倍率なので反対向きです。長さは倍率の絶対値で決まり、$2$ 倍になります。`,tex:m`(-2)(3,-1)=(-6,2)`,drawing:{kind:"vector-steps",task:{mode:"scale"}}},
+   ]}},
+  {...S("parallel","平行かを判定する","同じ倍率が両成分に使えるか調べます。",nums.map(parallel)),
+   example:{title:"同じ倍率で重なる？",prompt:m`$\vec a=(3,1),\ \vec b=(6,3)$ は平行ですか。理由も答えなさい。`,steps:[
+     {title:"",text:m`横を $6$ にそろえるには $2$ 倍。縦は $2$ にしかならず、同じ倍率で重ならないので平行ではありません。`,tex:m`2\vec a=(6,2)\ne\vec b`,drawing:{kind:"vector-steps",task:{mode:"parallel"}}},
+   ]}}
+ ],sec[0]),
+ C(chapter,"vector-length","大きさと単位ベクトル","方向を保ったまま、長さを一にそろえます。",[m`$\vec a=(x,y)$ の大きさは $|\vec a|=\sqrt{x^2+y^2}$。三平方の定理から求まります。`,m`$\vec a\ne\vec0$ のとき、同じ向きの単位ベクトルは $\frac{\vec a}{|\vec a|}$。$\vec0$ には向きがなく、この割り算もできません。`],m`長さを $1$ にするには、各成分を元の長さで割ります。$\vec0$ は長さが $0$ なので割れません。`,[
+  {...calculationSkill("length","長さを求める","二乗の和の非負の平方根です。",nums.map(n=>magnitude(n))),
+   example:{title:"成分から長さを読む",prompt:m`$\vec a=(5,-12)$ の大きさを求めなさい。`,steps:[
+     {title:"",text:m`下へ $12$ 進むので、縦の辺の長さは $12$。斜辺の長さを三平方の定理で求めます。`,tex:m`|\vec a|=\sqrt{5^2+(-12)^2}=13`,drawing:{kind:"vector-steps",task:{mode:"length"}}},
+   ]}},
+  {...calculationSkill("unit","長さを一にする",m`長さが $0$ でないことを確かめて割ります。`,nums.map(n=>magnitude(n,true))),
+   example:{title:"同じ向きで長さを 1 にする",prompt:m`$\vec a=(5,-12)$ と同じ向きの単位ベクトルを求めなさい。`,steps:[
+     {title:"",text:m`長さは $13$。両成分を $13$ で割ると、向きを保って長さだけを $1$ にできます。`,tex:m`\frac{\vec a}{13}=\left(\frac5{13},-\frac{12}{13}\right)`,drawing:{kind:"vector-steps",task:{mode:"unit"}}},
+   ]}},
+  {...unitCondition,
+   example:{title:"長さが 0 なら？",steps:[
+     {title:"",text:m`求められません。$\vec 0$ は向きが定まらず、長さも $0$ なので、成分をその長さで割れません。`},
+   ]}}
+ ],sec[0]),
  C(chapter,"vector-dot","内積の意味と計算","二つの向きの関係を、一つの数で表します。",[m`$\vec0$ でない二つのベクトルを同じ始点で描き、そのなす角を $\theta$ とすると $\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta$。一方が $\vec0$ なら内積は $0$ と定めます。`,m`余弦定理の $|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a||\vec b|\cos\theta$ と成分での展開を比べると、$(a_1,a_2)\cdot(b_1,b_2)=a_1b_1+a_2b_2$ が得られます。`],m`成分が分かれば同じ方向の成分どうしを掛けて足します。長さとなす角が分かれば $|\vec a||\vec b|\cos\theta$ を使います。`,[calculationSkill("components","成分から内積へ","同じ位置同士を掛けて足します。",nums.map(n=>dot(n))),calculationSkill("cosine","長さと角度から内積へ","余弦の符号も確認します。",nums.map(n=>dot(n,true)))],sec[1]),
  C(chapter,"vector-angle","なす角と垂直","内積から、二つのベクトルの角度を読み取ります。",[m`二つのベクトルがともに $\vec0$ でなければ $\cos\theta=\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}$、$0\leqq\theta\leqq\pi$。内積が正なら $0\leqq\theta<\frac\pi2$、$0$ なら $\theta=\frac\pi2$、負なら $\frac\pi2<\theta\leqq\pi$ です。同じ向きの $0^\circ$ と反対向きの $180^\circ$ も含みます。`,m`$\vec0$ との内積は $0$ ですが、なす角は定めません。「内積が $0$ だから直角」とする前に、両方が $\vec0$ でないか確かめます。`],m`長さは正なので、二本とも $\vec0$ でなければ内積の符号は $\cos\theta$ の符号です。垂直の判定には内積が $0$ かを調べます。`,[S("angle","角度を求める","内積を長さの積で割ります。",nums.map(angle)),S("perpendicular","垂直かを調べる",m`両方が $\vec0$ でないことと、内積が $0$ であることを確かめます。`,nums.map(perpendicular)),angleCondition,endpointAngle],sec[1]),
  C(chapter,"vector-division","内分点と外分点","比がどの二つの長さを表すかを確かめます。",[m`$AP:PB=m:n$、$m,n>0$ の内分点は $\vec p=\frac{n\vec a+m\vec b}{m+n}$。$\overrightarrow{AP}=\frac{m}{m+n}\overrightarrow{AB}$ を位置ベクトルへ直した式です。`,m`外分では $PA:PB=m:n$、$m,n>0,m\ne n$ として $\vec p=\frac{m\vec b-n\vec a}{m-n}$。$m=n$ では異なる二点を外分する点はありません。`],m`内分では $A$ から $\overrightarrow{AB}$ の $\frac{m}{m+n}$ だけ進みます。外分点は線分の延長上にあります。`,[calculationSkill("internal","内分する点","点 $A$から進む割合を考えます。",nums.map(n=>section(n))),calculationSkill("external","外分する点","線分の外側にあるか確かめます。",nums.map(n=>section(n,true)))],sec[2]),

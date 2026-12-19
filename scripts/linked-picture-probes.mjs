@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="vector-steps"){
-      check(labels.length===4,"vector labels");
+      check(labels.length===({scale:3,parallel:5,length:5,unit:5}[task.mode]??4),"vector labels");
     }else if(kind==="water-readings"){
       check(labels.length===({slope:9,estimate:9,residual:7,squares:7})[task.mode],"water model axes");
     }else if(kind==="interest-basis"){
@@ -2573,7 +2573,28 @@ export async function sampleLinked(svg,{kind,task}){
       const base=head.getAttribute("points").split(" ").map(z=>z.split(",").map(Number));
       check(u*(x-(base[0][0]+base[2][0])/2)+v*(y-(base[0][1]+base[2][1])/2)>0,"reversed head");
     }
-    if(["inbound","outbound"].includes(task.mode)){
+    if(task.mode==="scale"){
+      const p=phase(.08,.76),k=1-3*p;
+      arrow("a",[214,91],[295,118],1);
+      arrow("result",[214,91],[214+81*k,91+27*k],1);
+    }else if(task.mode==="parallel"){
+      const k=1+phase(.08,.76);
+      arrow("b",[60,145],[252,49],1);
+      arrow("result",[60,145],[60+96*k,145-32*k],1);
+    }else if(task.mode==="length"||task.mode==="unit"){
+      const unit=task.mode==="unit";
+      if(unit)arrow("result",[48,28],[108,172],(13-12*phase(.28,.75))/13);
+      else arrow("result",[148,34],[208,178],phase(.55,.96));
+      if(unit){
+        arrow("zoom",[208,52],[258,172],1);
+        const ticks=all("[data-unit]");
+        check(ticks.length===12,"thirteen equal lengths");
+        ticks.forEach((e,i)=>{
+          const p=e.getPointAtLength(e.getTotalLength()/2);
+          compare(Math.hypot(p.x-48,p.y-28),12*(i+1));
+        });
+      }
+    }else if(["inbound","outbound"].includes(task.mode)){
       const a=[197,168],b=[163,32],reverse=task.mode==="inbound",f=reverse?b:a,h=reverse?a:b,k=[h[0],f[1]];
       arrow("x",f,k,phase(.04,.28));arrow("y",k,h,phase(.28,.63));arrow("result",f,h,phase(.63,.96));
     }else{

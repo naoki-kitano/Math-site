@@ -3,7 +3,6 @@ export type Plot={caption:string;axis?:[string,string];xTicksAbove?:boolean;xTic
 const m=String.raw;
 const sample=(f:(t:number)=>Point,a:number,b:number,n=100)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));
 export const mathCPlots:Record<string,Plot>={
- "mc-vector-scalar":{xTicksAbove:true,xTicks:[3],limit:7,caption:m`$-2$ 倍すると、向きは逆、長さは $2$ 倍です。`,points:[{at:[3,-1],label:m`$\overrightarrow{a}$`},{at:[-6,2],label:m`$-2\overrightarrow{a}$`}],paths:[{points:[[0,0],[3,-1]],arrow:true},{points:[[0,0],[-6,2]],arrow:true}]},
  "mc-vector-intersection":{
   limit:7,xTicks:[3,6],yTicks:[3,6],originAbove:true,
   caption:m`交点 $P$ から両軸へたどると、どちらも $3$ です。`,
