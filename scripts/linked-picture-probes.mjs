@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="heights"){
+      const x=val(svg,"data-time"),n={inside:x>=.87?8:6,outside:x>=.87?8:6,survey:7,tower:9,diagonal:4+(x>=.28)+(x>=.56)+(x>=.9)};
+      check(labels.length===n[task.mode],"missing dimensions");
     }else if(kind==="cosine-hinge"){
       check(labels.length===(val(svg,"data-time")>.62?7:6),"missing vertex or side");
     }else if(kind==="quadratic-region"){
@@ -101,7 +104,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -125,7 +128,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1022,6 +1025,39 @@ export async function sampleLinked(svg,{kind,task}){
       compare(val(line("a"),k+"1"),val(line("c"),k+"2"));
       compare(val(line("a"),k+"2"),val(line("b"),k+"2"));
       compare(val(line("c"),k+"1"),val(line("b"),k+"1"));
+    }
+  }
+  function heights(t){
+    const progress=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+    const length=(name,x,y)=>{
+      const line=required("[data-"+name+"]");
+      compare(val(line,"x2")-val(line,"x1"),x);
+      compare(val(line,"y2")-val(line,"y1"),y);
+    };
+    switch(task.mode){
+      case "diagonal":
+        length("split",192*progress(.04,.28),0);
+        length("upper",0,72*progress(.32,.56));
+        length("lower",0,-96*progress(.61,.9));
+        break;
+      case "tower":
+        length("sight",0,-160*progress(.04,.53));
+        length("eye",0,24*progress(.61,.96));
+        break;
+      case "survey":
+        length("ground",272*progress(.08,.45),0);
+        length("bank",136*progress(.51,.92),-136*progress(.51,.92));
+        break;
+      default:{
+        const outside=task.mode==="outside",scale=outside?32:44;
+        const x=attr("[data-drop]","x1")-attr("[data-base]","x1");
+        const y=attr("[data-drop]","y1")-attr("[data-base]","y1");
+        compare(Math.hypot(x,y)/scale,4);
+        compare(Math.atan2(-y,x),Math.PI*(outside?5:1)/6);
+        length("base",6*scale,0);
+        length("drop",0,2*scale*progress(outside?.35:.08,.87));
+        if(outside)length("extension",x*progress(.03,.33),0);
+      }
     }
   }
   function finiteOutputs(t){
@@ -3729,6 +3765,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="upper-circle")upperCircle(t);
       else if(kind==="sine-model")sineModel(t);
       else if(kind==="cosine-hinge")cosineHinge(t);
+      else if(kind==="heights")heights(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

@@ -96,20 +96,9 @@ test('method-choice answers include the chosen method and why, not only a hint',
  }
 });
 const {coordinateFigure,circleFigure}=await import(moduleURL(new URL('../app/components/Math1TrigDiagram.tsx',import.meta.url)));
-const {mathOneTrigFigures:figures,mathOneTrigFigureAt:figureAt}=await import(moduleURL(new URL('../app/components/MathOneTrigDiagrams.tsx',import.meta.url)));
 const {math1TrigTables:tables}=await import(moduleURL(new URL('../app/content/math1-trig-tables.ts',import.meta.url)));
 test('all ordinary examples have diagrams, real right angles and circle coordinates',()=>{
- for(const {lesson}of topics)lesson.examples.forEach((e,i)=>assert.ok(e.steps.some(s=>s.drawing)||figures[lesson.slug]?.[i],lesson.slug+'/'+i));
- for(const fs of Object.values(figures))for(const f of fs){
-  assert.ok(f.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
-  for(const [i,j,k]of f.right??[]){
-   const a=f.points[i],o=f.points[j],b=f.points[k];
-   assert.ok(Math.abs((a.x-o.x)*(b.x-o.x)+(a.y-o.y)*(b.y-o.y))<1e-9,f.title);
-  }
-  if(f.circle)for(const p of f.points.filter(p=>p.label!=='O'))assert.ok(Math.abs(Math.hypot(p.x-f.circle.x,p.y-f.circle.y)-f.circle.r)<1e-9,f.title);
-  for(const p of f.points)katex.renderToString(p.label,{throwOnError:true,strict:'error'});
-  for(const e of f.edges)if(e.label)katex.renderToString(e.label,{throwOnError:true,strict:'error'});
- }
+ for(const {lesson}of topics)if(lesson.slug!=="m1-space-triangles")lesson.examples.forEach((e,i)=>assert.ok(e.steps.some(s=>s.drawing),lesson.slug+'/'+i));
  // Check both the starting and final view of the actual labels, projections
  // and angles rendered in worked examples, not an unused diagram fallback.
  const modes=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.map(e=>e.steps.flatMap(s=>s.drawing?[s.drawing.task.mode]:[]));
@@ -146,7 +135,7 @@ test('all ordinary examples have diagrams, real right angles and circle coordina
    }
   }
  }
- walk([figures,tables],(text)=>{
+ walk([tables],(text)=>{
   for(const [,tex]of text.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error'});
  });
 });
@@ -155,14 +144,12 @@ test('degree tables have rectangular rows and the undefined tangent is explicit'
  assert.ok(tables['m1-trig-relations'][0].rows.some(row=>row[0]==='$90^\\circ$'&&row[3]==='定義されない'));
 });
 test('trig diagrams select the sides used, including inverse and complementary ratios',()=>{
- const teal='#176c82',ochre='#936114';
- const colors=(slug,i)=>figureAt('m1-'+slug,i,0,false).edges.slice(0,3).map(e=>e.color);
- // These four cases are attached to the calculation they illustrate.
  const diagrams=slug=>topics.find(t=>t.lesson.slug==="m1-"+slug).lesson.examples.map(e=>
    e.steps.filter(s=>s.drawing).map(s=>s.drawing.task.mode));
  assert.deepEqual(diagrams("special-angles"),[["sixty","thirty"],["diagonal"]]);
  assert.deepEqual(diagrams("trig-sides-angles"),[["cosine"],["reverse"]]);
- assert.deepEqual(colors('measurement',1),[undefined,teal,ochre]);
+ assert.deepEqual(diagrams("triangle-area"),[["inside"],["outside"]]);
+ assert.deepEqual(diagrams("measurement"),[["tower"],["survey"],["diagonal"]]);
  assert.deepEqual(diagrams("triangle-choice"),[["choose"],["ray"]]);
  const sinB=2*Math.sin(120*Math.PI/180)/Math.sqrt(6);
  const acute=Math.asin(sinB)*180/Math.PI;

@@ -14,8 +14,16 @@ export const triangleArea=topic("m1-triangle-area","三角形の面積","底辺�
  m`高さは底辺そのものではなく、底辺を含む直線への垂直距離です。$A$ が鈍角なら垂線の足が延長上に出ますが、$\sin(180^\circ-A)=\sin A$ より高さは同じく $b\sin A$。`,
  m`例えば辺の長さがセンチメートルなら面積の単位は平方センチメートルです。正弦を余弦に置き換えたり、二辺にはさまれていない角を入れたりしないよう、図で対応を確かめます。`,
 ],"底辺と垂直な高さを結び付け、二辺とはさむ角から面積を求めます。",[
- {id:"triangle-area",title:"二辺とはさむ角で面積へ",why:"一辺を底辺にすると、もう一辺と正弦の積が高さになります。",sample:area(4,3,60),items:areaCases.map(t=>area(...t))},
- {id:"height-and-area",title:"高さを取り出す",why:"底辺の延長上まで含め、垂直な距離を求めます。",sample:areaHeight(6,4,150),items:[areaHeight(8,6,30),areaHeight(5,8,90),areaHeight(7,4,150),areaHeight(4,5,30),areaHeight(10,3,150),areaHeight(3,6,90)]},
+ {id:"triangle-area",title:"二辺とはさむ角で面積へ",why:"一辺を底辺にすると、もう一辺と正弦の積が高さになります。",sample:area(4,3,60),
+  example:{title:"斜めの辺から高さを出す",prompt:m`三角形 $ABC$ で $AB=6, AC=4,A=30^\circ$ です。面積 $S$ を求めなさい。`,steps:[
+    {title:"",text:m`底辺を $AB$ とし、$C$ から垂線 $CH$ を下ろします。高さ $h$ は直角三角形 $ACH$ で $30^\circ$ の向かいです。`,tex:m`\textcolor{#176c82}{h}=4\sin30^\circ=\textcolor{#176c82}{2}`,drawing:{kind:"heights",task:{mode:"inside"}}},
+    {title:"",text:m`底辺と、それに垂直な高さを使います。`,tex:m`S=\frac12\cdot \textcolor{#936114}{6}\cdot \textcolor{#176c82}{2}=6`},
+  ]},items:areaCases.map(t=>area(...t))},
+ {id:"height-and-area",title:"高さを取り出す",why:"底辺の延長上まで含め、垂直な距離を求めます。",sample:areaHeight(6,4,150),
+  example:{title:"垂線の足が辺の外にあるとき",prompt:m`三角形 $ABC$ で $AB=6, AC=4,A=150^\circ$ です。$AB$ を底辺とした高さ $h$ と面積 $S$ を求めなさい。`,steps:[
+    {title:"",text:m`$AB$ を $A$ の先まで延ばすと、$C$ から垂線 $CH$ を下ろせます。$\angle CAH=180^\circ-150^\circ=30^\circ$ です。`,tex:m`\textcolor{#176c82}{h}=4\sin30^\circ=\textcolor{#176c82}{2}`,drawing:{kind:"heights",task:{mode:"outside"}}},
+    {title:"",text:m`延ばしたのは高さを測るためです。面積の計算に使う底辺は $AB$ のままです。`,tex:m`S=\frac12\cdot \textcolor{#936114}{6}\cdot \textcolor{#176c82}{2}=6`},
+  ]},items:[areaHeight(8,6,30),areaHeight(5,8,90),areaHeight(7,4,150),areaHeight(4,5,30),areaHeight(10,3,150),areaHeight(3,6,90)]},
 ],[proportionPrep,anglePrep]);
 repairCases(triangleArea,"triangle-area",["1","3","4"]);
 repairCases(triangleArea,"height-and-area",["1","2"]);
@@ -52,9 +60,20 @@ export const measurement=topic("m1-measurement","測量と図形の分割","必�
  m`直接測れない距離でも、測れる一辺と二角から三角形を決められることがあります。既知の辺の対角がまだ分からなければ、内角の和で補います。`,
  m`四角形の面積は、重ならない三角形に分けて足せます。底辺に選んだ線に対する高さを使い、斜めの辺の長さと取り違えないようにします。`,
 ],"図に条件を写し、求めた長さや面積を元の数量へ戻します。",[
- {id:"survey-height",title:"目の高さと塔の高さ",why:"三角比で求める高さの始点を、地面と混同しないようにします。",sample:survey(10,45,1.5),items:[survey(12,45,1.5),survey(6,60,1),survey(9,30,1.5),survey(8,45,1),survey(4,60,1.5),survey(12,30,1)]},
- {id:"survey-triangle",title:"測れる一辺から離れた地点へ",why:"三角形の内角をそろえてから、既知の辺と対角の比を使います。",sample:surveyTriangle({L:8,A:45,B:45,C:90,answer:m`4\sqrt2`}),items:triangulations.map(surveyTriangle)},
- {id:"split-plane-area",title:"対角線で二つの三角形に分ける",why:"同じ底辺に対する二つの高さを使い、重なりなく面積を足します。",sample:splitArea(8,3,4),items:[splitArea(6,2,5),splitArea(10,3,4),splitArea(5,4,6),splitArea(9,2,4),splitArea(7,3,5),splitArea(12,5,4)]},
+ {id:"survey-height",title:"目の高さと塔の高さ",why:"三角比で求める高さの始点を、地面と混同しないようにします。",sample:survey(10,45,1.5),
+  example:{title:"仰角で分かる高さ",prompt:m`水平な地面に垂直な塔があります。根元から $10\,\mathrm{m}$ 離れ、目の高さは $1.5\,\mathrm{m}$、頂上への仰角は $45^\circ$ です。塔の高さ $H$ を求めなさい。`,steps:[
+    {title:"",text:m`目 $E$ の水平線と塔の交点を $Q$ とします。$45^\circ$ の向かいは $QT=h$ です（単位は $\mathrm{m}$）。`,tex:m`\textcolor{#176c82}{h}=10\tan45^\circ=\textcolor{#176c82}{10}`,drawing:{kind:"heights",task:{mode:"tower"}}},
+    {title:"",text:m`地面からの高さには、水平線より下の $FQ$ も含めます。`,tex:m`H=(\textcolor{#176c82}{10}+\textcolor{#936114}{1.5})\,\mathrm{m}=11.5\,\mathrm{m}`},
+  ]},items:[survey(12,45,1.5),survey(6,60,1),survey(9,30,1.5),survey(8,45,1),survey(4,60,1.5),survey(12,30,1)]},
+ {id:"survey-triangle",title:"測れる一辺から離れた地点へ",why:"三角形の内角をそろえてから、既知の辺と対角の比を使います。",sample:surveyTriangle({L:8,A:45,B:45,C:90,answer:m`4\sqrt2`}),
+  example:{title:"測った辺の向かいの角",prompt:m`三地点 $A,B,C$ で $AB=8\,\mathrm{m}$、$\angle A=\angle B=45^\circ$ です。距離 $AC$ を求めなさい。`,steps:[
+    {title:"",text:m`$AB$ の向かいは $\angle C=90^\circ$。$AC=x$ の向かいは角 $B$ です。正弦定理を使います（単位は $\mathrm{m}$）。`,tex:m`\frac{\textcolor{#176c82}{8}}{\textcolor{#176c82}{\sin90^\circ}}=\frac{\textcolor{#936114}{x}}{\textcolor{#936114}{\sin45^\circ}}`,drawing:{kind:"heights",task:{mode:"survey"}}},
+    {title:"",text:m`直角の正弦は $1$ です。`,tex:m`AC=8\sin45^\circ\,\mathrm{m}=4\sqrt2\,\mathrm{m}`},
+  ]},items:triangulations.map(surveyTriangle)},
+ {id:"split-plane-area",title:"対角線で二つの三角形に分ける",why:"同じ底辺に対する二つの高さを使い、重なりなく面積を足します。",sample:splitArea(8,3,4),
+  example:{title:"同じ底辺を二度使う",prompt:m`凸四角形 $ABCD$ で $AC=8\,\mathrm{cm}$。$B,D$ から直線 $AC$ までの距離は順に $3\,\mathrm{cm},4\,\mathrm{cm}$ です。面積を求めなさい。`,steps:[
+    {title:"",text:m`対角線 $AC$ を共通の底辺とする二つの三角形に分けます。`,tex:m`S=\frac12\cdot8\cdot \textcolor{#176c82}{3}+\frac12\cdot8\cdot \textcolor{#936114}{4}=28\,\mathrm{cm}^2`,drawing:{kind:"heights",task:{mode:"diagonal"}}},
+  ]},items:[splitArea(6,2,5),splitArea(10,3,4),splitArea(5,4,6),splitArea(9,2,4),splitArea(7,3,5),splitArea(12,5,4)]},
 ],[proportionPrep,anglePrep]);
 repairCases(measurement,"survey-height",["2","3"]);
 repairCases(measurement,"survey-triangle",["2","4"]);
