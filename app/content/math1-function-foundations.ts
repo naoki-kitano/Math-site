@@ -118,8 +118,16 @@ export const basicParabola=topic("m1-basic-parabola","放物線の基本形","�
  m`$a>0$ なら $ax^2\ge0$ なので上向きに開き、これを「下に凸」といいます。$a<0$ なら $ax^2\le0$ なので下向きに開き、「上に凸」といいます。頂点は点、軸は直線です。`,
  m`$|a|$ が大きいと、ゼロでない同じ横座標での $|y|$ が大きく、開き方は狭くなります。$a=0$ では $y=0$ という直線になり、二次関数ではありません。`,
 ],"頂点・軸・開く向きを区別し、対称な点をとります。",[
- {id:"basic-shape",title:"係数の符号と左右対称",why:"平方の非負性から開く向きを決め、対称な二点を確かめます。",sample:basicShape(1),items:[basicShape(2),basicShape(-1),basicShape(0.5),basicShape(-2),basicShape(3),basicShape(-0.5)]},
- {id:"opening-width",title:"係数の絶対値と開き方",why:"符号の大小ではなく、同じ入力での値の絶対値を比べます。",sample:width(1,2),items:[width(1,3),width(-1,-2),width(0.5,1),width(-0.5,-1),width(2,4),width(-3,-1)]},
+ {id:"basic-shape",title:"係数の符号と左右対称",why:"平方の非負性から開く向きを決め、対称な二点を確かめます。",sample:basicShape(1),
+  example:{title:"頂点から左右に同じだけ進む",prompt:m`$y=-4x^2$ の頂点、軸、開く向きと、$x=\pm1$ のときの点を求めなさい。`,steps:[
+    {title:"",text:m`$-4x^2\le0$ で、$x=0$ のときだけ $y=0$。頂点は $(0,0)$ で、下向きに開きます。`},
+    {title:"",text:m`$x$ の符号を変えても二乗は同じなので、軸は $x=0$。$x=\pm1$ の二点は同じ高さです。`,tex:m`(-1,-4),\quad(1,-4)`,drawing:{kind:"parabola-motion",task:{mode:"symmetric",a:-4}}},
+  ]},items:[basicShape(2),basicShape(-1),basicShape(0.5),basicShape(-2),basicShape(3),basicShape(-0.5)]},
+ {id:"opening-width",title:"係数の絶対値と開き方",why:"符号の大小ではなく、同じ入力での値の絶対値を比べます。",sample:width(1,2),
+  example:{title:"同じ高さで幅を比べる",prompt:m`$y=-x^2$ と $y=-4x^2$ では、どちらの開き方が狭いですか。理由も述べなさい。`,steps:[
+    {title:"",text:m`$x=1$ のとき、高さは順に $-1$ と $-4$。同じだけ右に進むと、後者は $4$ 倍下がります。`},
+    {title:"",text:m`高さ $-4$ で軸からの距離は順に $2$ と $1$。$-4x^2=-(2x)^2$ なので、同じ高さに半分の距離で届く $y=-4x^2$ の方が狭いです。`,drawing:{kind:"parabola-motion",task:{mode:"width",a:-4}}},
+  ]},items:[width(1,3),width(-1,-2),width(0.5,1),width(-0.5,-1),width(2,4),width(-3,-1)]},
 ],[squarePrep,coordinatePrep]);
 
 function shiftRule(a:number,h:number,k:number):Worked{return w(m`$y=${vertexForm(a,0,0)}$ を、$x$ 軸方向へ $${h}$、$y$ 軸方向へ $${k}$ 平行移動したグラフの式と頂点を求めなさい。`,m`$y=${vertexForm(a,h,k)}$、頂点 $(${h},${k})$。`,"移動後の横座標から移動量を引くと、移動前の横座標に戻ります。",m`移動前の点を $(u,v)$、移動後を $(x,y)$ とすると $u=x${signed(-h)},v=y${signed(-k)}$。$v=${a===1?"":a===-1?"-":num(a)}u^2$ に代入すると $y=${vertexForm(a,h,k)}$。頂点 $(0,0)$ も $(${h},${k})$ へ移ります。`);}
@@ -129,8 +137,15 @@ export const translation=topic("m1-parabola-translation","平行移動と対応�
  m`$y=x^2$ を右に $2$、上に $1$ 移すと、頂点は $(2,1)$ です。新しい点の横座標を $x$ とすると、元の横座標は $x-2$。元の高さ $(x-2)^2$ に $1$ を足すので、式は $y=(x-2)^2+1$ です。`,
  m`一般に $y=ax^2$（$a\ne0$）を横に $h$、縦に $k$ 移すと $y=a(x-h)^2+k$。頂点は $(h,k)$、軸は $x=h$ です。点の移動では足し、式では元の入力に戻すために引きます。`,
 ],"点の移動と、移動後の式に現れる符号を結び付けます。",[
- {id:"shift-point",title:"対応する点を移す",why:"横と縦の座標に、それぞれの移動量を足します。",sample:shiftPoint(1,1,2,1),items:[shiftPoint(-1,1,2,1),shiftPoint(0,0,-2,3),shiftPoint(2,4,1,-2),shiftPoint(-2,4,-1,-3),shiftPoint(1,2,0,-2),shiftPoint(0,1,-3,0)]},
- {id:"shift-equation",title:"元の入力へ戻して式を作る",why:"新しい横座標から横移動量を引き、最後に高さを加えます。",sample:shiftRule(1,2,1),items:[shiftRule(1,3,-2),shiftRule(1,-2,1),shiftRule(-1,1,2),shiftRule(2,-1,-3),shiftRule(1,0,3),shiftRule(-2,2,0),shiftRule(0.5,1,-1),shiftRule(-1,-3,2)]},
+ {id:"shift-point",title:"対応する点を移す",why:"横と縦の座標に、それぞれの移動量を足します。",sample:shiftPoint(1,1,2,1),
+  example:{title:"点の移動は座標に足す",prompt:m`点 $(-1,1)$ を左に $2$、下に $2$ 平行移動します。移動後の座標を求めなさい。`,steps:[
+    {title:"",text:m`左に進むと横座標が $2$ 減り、下に進むと縦座標が $2$ 減ります。`,tex:m`(-1-2,1-2)=(-3,-1)`,drawing:{kind:"parabola-motion",task:{mode:"point",h:-2,k:-2,x:-1}}},
+  ]},items:[shiftPoint(-1,1,2,1),shiftPoint(0,0,-2,3),shiftPoint(2,4,1,-2),shiftPoint(-2,4,-1,-3),shiftPoint(1,2,0,-2),shiftPoint(0,1,-3,0)]},
+ {id:"shift-equation",title:"元の入力へ戻して式を作る",why:"新しい横座標から横移動量を引き、最後に高さを加えます。",sample:shiftRule(1,2,1),
+  example:{title:"式では元の入力を探す",prompt:m`$y=x^2$ を左に $2$、下に $2$ 平行移動します。移動後の式と頂点を求めなさい。`,steps:[
+    {title:"",text:m`左へ $2$ 移ったので、元の入力は右へ $2$ 戻した $x+2$ です。例えば、移動後の $-3$ は元の $-3+2=-1$ に対応します。`},
+    {title:"",text:m`元の高さ $(x+2)^2$ から $2$ 引きます。頂点も $(0,0)$ から $(-2,-2)$ へ移ります。`,tex:m`y=(x+2)^2-2`,drawing:{kind:"parabola-motion",task:{mode:"shift",h:-2,k:-2,x:-1}}},
+  ]},items:[shiftRule(1,3,-2),shiftRule(1,-2,1),shiftRule(-1,1,2),shiftRule(2,-1,-3),shiftRule(1,0,3),shiftRule(-2,2,0),shiftRule(0.5,1,-1),shiftRule(-1,-3,2)]},
 ],[coordinatePrep,substitutionPrep]);
 for(const bank of [functionValues,graphPoints,domainRange,basicParabola,translation]){
  bank.lesson.prerequisites=[{slug:"m1-substitution",label:"代入と計算の順序"}];

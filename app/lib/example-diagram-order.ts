@@ -4,7 +4,6 @@
  * or figures with their own multi-step sequence. */
 const figures:Record<string,(number|null)[]>={
   // Compare the number line or graph with the conclusion just obtained.
-  "m1-basic-parabola":[2,2],
   // Calculate the vertex before plotting it. Derive the two symmetric
   // points first when the exercise explicitly asks for them.
   "m1-quadratic-graph":[3,6],

@@ -566,8 +566,8 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .confidence-picture .moving-label{font-size:20px}
 }
 
-:is(.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label{height:100%;display:grid;place-items:center;font-size:21px}
-:is(.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label .formula{color:inherit}
+:is(.parabola-motion,.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label{height:100%;display:grid;place-items:center;font-size:21px}
+:is(.parabola-motion,.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label .formula{color:inherit}
 .rate-picture .moving-label{height:100%;display:grid;place-items:center;font-size:18px}
 .rate-picture .moving-label .formula{color:inherit}
 .area-picture{max-width:415px}

@@ -67,6 +67,9 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="triangle-measure"||kind==="triangle-center"){
       const expected={height:7,similar:4,extension:5,median:7,in:2,out:5,right:6};
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
+    }else if(kind==="parabola-motion"){
+      const later=val(svg,"data-time")===1;
+      check(labels.length>=(task.mode==="shift"?(later?5:3):task.mode==="point"?(later?5:4):6),"missing axis, point or curve name");
     }else if(kind==="logic-picture"){
       const n=task.mode==="implication"?3:task.mode==="inclusion"?4:task.upper===undefined?1:2;
       check(labels.length===n,"wrong number of formula labels");
@@ -99,7 +102,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -718,6 +721,38 @@ export async function sampleLinked(svg,{kind,task}){
           const distances=points.map(([x,y])=>Math.hypot(x-cx,y-cy));
           check(distances.every((d,k)=>k===i||d>distances[i]+4),"ambiguous label "+axes[i+2]);
         });
+      }
+    }
+  }
+  function parabolaMotion(t){
+    const point=(selector,x,y)=>{
+      compare(attr(selector,"cx"),x);compare(attr(selector,"cy"),y);
+    };
+    function graph(selector,h,k,a,X,Y){
+      const p=required(selector),len=p.getTotalLength();
+      for(const i of [0,.21,.5,.74,1]){
+        const q=p.getPointAtLength(i*len),x=X(q.x),y=Y(q.y);
+        check(Math.abs(y-(a*(x-h)**2+k))<.003,"drawn curve and equation disagree");
+      }
+    }
+    if("a" in task){
+      const wide=task.mode==="width";
+      const u=wide?Math.min(2*t,1):t;
+      graph("[data-tight]",0,0,task.a,x=>(x-180)/60,y=>(40-y)/30);
+      for(const q of wide?[1]:[-1,1])point('[data-tight-dot="'+q+'"]',180+60*q*u,40-30*task.a*u*u);
+      if(wide){
+        const v=u+Math.max(0,t-.59)/.41;
+        point("[data-wide-dot]",180+60*v,40+30*v*v);
+        graph("[data-wide]",0,0,-1,x=>(x-180)/60,y=>(40-y)/30);
+        if(t===1)compare(attr("[data-wide-dot]","cy"),attr("[data-tight-dot]","cy"));
+      }
+    }else{
+      const curve=task.mode==="shift";
+      const h=task.h*(curve?t:Math.min(1,2*t)),k=task.k*(curve?t:Math.max(0,2*t-1));
+      point("[data-sample]",(curve?263:222)+43*(task.x+h),111-37*(task.x**2+k));
+      if(curve){
+        point("[data-vertex]",263+43*h,111-37*k);
+        graph("[data-curve]",h,k,1,x=>(x-263)/43,y=>(111-y)/37);
       }
     }
   }
@@ -3417,6 +3452,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="parabola-motion")parabolaMotion(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
