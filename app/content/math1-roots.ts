@@ -139,9 +139,18 @@ export const absoluteValues=topic("m1-absolute-distance","絶対値と数直線�
  m`$a\ge0$ なら $|a|=a$、$a<0$ なら $|a|=-a$。負の数の符号を反対にすると非負になるからです。$\sqrt{x^2}=|x|$ も、二乗が $x^2$ になる非負の値を選んでいると分かります。`,
  m`二点 $a,b$ の距離は $|a-b|$。$|x-2|=3$ は $2$ から距離 $3$ の点を探すので、$x=-1,5$。$|x-2|<3$ はその両端より内側、$-1<x<5$ です。ここでは距離から直接読み、不等式の式変形は後で学びます。`,
 ],"絶対値は距離。中心と距離を数直線で確かめます。",[
- {id:"value",title:"絶対値の中を先に計算",why:"中の計算結果が負なら符号を反対にし、非負ならそのままにします。",sample:absolute(2,5),items:[[1,4],[5,2],[-2,3],[-3,-1],[2,2],[-4,-2],[1,-3]].map(v=>absolute(v[0],v[1]))},
- {id:"distance",title:"中心から左右の点を探す",why:"正の距離なら中心の左右に一つずつ、距離ゼロなら中心だけです。",sample:distance(2,3),items:distanceInputs.map(([a,r])=>distance(a,r))},
- {id:"interval",title:"距離から範囲を読む",why:"中心の左右の境界を求め、等号があるかで端点を含むか決めます。",sample:interval(2,3,false),items:intervalInputs.map(([a,r,closed])=>interval(a,r,closed))},
+ {id:"value",title:"絶対値の中を先に計算",why:"中の計算結果が負なら符号を反対にし、非負ならそのままにします。",sample:absolute(2,5),
+  example:{title:"差と距離",prompt:m`$|2-5|$ を計算しなさい。`,steps:[
+    {title:"",text:m`$5$ から $2$ へは左に $3$。差は $-3$ でも、絶対値は向きを除いた距離です。`,tex:m`|2-5|=|-3|=3`,drawing:{kind:"measure-distance",task:{mode:"gap",center:2,distance:3}}},
+  ]},items:[[1,4],[5,2],[-2,3],[-3,-1],[2,2],[-4,-2],[1,-3]].map(v=>absolute(v[0],v[1]))},
+ {id:"distance",title:"中心から左右の点を探す",why:"正の距離なら中心の左右に一つずつ、距離ゼロなら中心だけです。",sample:distance(2,3),
+  example:{title:"中心からの距離が等しい点",prompt:m`$|x-2|=3$ を満たす実数をすべて求めなさい。`,steps:[
+    {title:"",text:m`$|x-2|$ は $2$ と $x$ の距離です。$2$ から左へ $3$ でも、右へ $3$ でも条件に合います。`,tex:m`x=2-3=-1,\quad x=2+3=5`,drawing:{kind:"measure-distance",task:{mode:"points",center:2,distance:3}}},
+  ]},items:distanceInputs.map(([a,r])=>distance(a,r))},
+ {id:"interval",title:"距離から範囲を読む",why:"中心の左右の境界を求め、等号があるかで端点を含むか決めます。",sample:interval(2,3,false),
+  example:{title:"距離がもっと短い点",prompt:m`$|x-2|<3$ を満たす範囲を求めなさい。`,steps:[
+    {title:"",text:m`$2$ からの距離が $3$ より短いのは、$-1$ と $5$ の間です。両端はちょうど $3$ なので含みません。`,tex:m`-1<x<5`,drawing:{kind:"measure-distance",task:{mode:"inside",center:2,distance:3}}},
+  ]},items:intervalInputs.map(([a,r,closed])=>interval(a,r,closed))},
 ],P);
 addPair(absoluteValues,"zero-distance","距離ゼロは中心だけ","距離がゼロの点は中心そのものです。左右に異なる二点はありません。",[
  distance(...zeroDistanceInputs[0]),distance(...zeroDistanceInputs[1]),

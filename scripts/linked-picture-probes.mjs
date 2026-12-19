@@ -67,7 +67,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="triangle-measure"||kind==="triangle-center"){
       const expected={height:7,similar:4,extension:5,median:7,in:2,out:5,right:6};
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
-    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact","radius"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="fit-constant"||kind==="cubic-level"||kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components","power-order","rate","slope-graph"].includes(kind)?4:5),"missing labels");
+    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact","radius"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="range-comparison"||kind==="fit-constant"||kind==="cubic-level"||kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["measure-distance","box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components","power-order","rate","slope-graph"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
@@ -714,6 +714,78 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+function measureDistance(t){
+    const {mode,center,distance}=task;
+    const gap=mode==="gap",length=gap?228:120;
+    const marks=all("[data-measure]");
+    check(marks.length===(gap?1:2),"number of distances");
+    const reach=Math.max(0,Math.min(1,(t-.06)/.47));
+    const a=gap?284:170;
+    marks.forEach((m,i)=>{
+      compare(val(m,"x1"),a);
+      compare(val(m,"x2"),a+(i?1:-1)*length*reach);
+    });
+    const points=all("[data-answer] circle");
+    const values=gap?[center,center+distance,-distance,distance]
+      :[center-distance,center,center+distance,distance,distance];
+    check(all("[data-tex]").map(x=>x.dataset.tex).join(",")===values.join(","),"distance labels or signed move");
+    compare(attr("[data-answer]","opacity"),Math.min(1,Math.max(0,(t-.58)/.22)));
+    check(points.length===(gap?0:2),"answer must isolate the boundary");
+    for(const [i,p] of points.entries()){
+      compare(val(p,"cx"),a+(i?length:-length));compare(val(p,"cy"),70);
+      check((val(p,"r")>0)&&(p.getAttribute("fill")==="#fff")===(mode==="inside"),"included endpoint");
+    }
+    check(!!svg.querySelector("[data-inside]")===(mode==="inside"),"only strict inequality gets an interval");
+    if(mode==="inside"){compare(attr("[data-inside]","x1"),50);compare(attr("[data-inside]","x2"),290);}
+  }
+  function rangeComparison(t){
+    const rays=all("[data-ray]");
+    const tex=all("[data-tex]").map(n=>n.dataset.tex);
+    function ray(i,at,toRight,closed,extent=1){
+      const line=rays[i].querySelector("line"),dot=rays[i].querySelector("circle");
+      compare(val(line,"x1"),at);compare(val(dot,"cx"),at);
+      compare(val(line,"x2"),at+extent*((toRight?331:130)-at));
+      check((dot.getAttribute("fill")==="#fff")!==closed,"open endpoint of ray "+i);
+    }
+    if(task.mode==="divide"){
+      const {coefficient:c,cut}=task;
+      const travel=Math.min(1,Math.max(0,(t-.1)/.48)),end=213+cut/c*14;
+      ray(0,213+cut*14,false,false);
+      check(tex[0]===c+"x<"+cut&&tex[1]==="0"&&tex[2]===String(cut),"original inequality");
+      if(travel<1){
+        compare(attr("[data-division] circle","cx"),297+(end-297)*travel);
+        compare(attr("[data-division] circle","cy"),42+92*travel);
+        check(rays.length===1,"second range before dividing");
+      }else{
+        ray(1,end,c<0,false,Math.min(1,Math.max(0,(t-.61)/.27)));
+        check(tex[4]==="x"+(c<0?">":"<")+(cut/c)&&tex[5]==="0"&&tex[6]===String(cut/c),"wrong order after division");
+        check(tex[3]===c+"x\\text{ の値}"&&tex[7]==="x\\text{ の値}","values plotted on each of the two axes");
+        check((end<213)===(c<0),"position relative to zero");
+      }
+    }else{
+      const {lower:l,upper:h,closedLower:lc,closedUpper:hc}=task;
+      const a=val(rays[0].querySelector("circle"),"cx"),b=val(rays[1].querySelector("circle"),"cx");
+      check(Math.sign(a-b)===Math.sign(l-h),"order of endpoints");
+      ray(0,a,true,lc);ray(1,b,false,hc);
+      const empty=l>h||(l===h&&!(lc&&hc));
+      const dots=all("[data-common] circle");
+      compare(attr("[data-common]","opacity"),Math.min(1,Math.max(0,(t-.66)/.18)));
+      const lt=hc?"\\le ":"<";
+      check(tex[0]==="x"+(lc?"\\ge ":">")+l&&tex[1]==="x"+lt+h,"inequalities of each range");
+      if(empty)check(!dots.length&&!svg.querySelector("[data-band]")&&required("[data-common]").textContent.includes("解なし"),"spurious overlap");
+      else{
+        compare(attr("[data-band]","x"),a);compare(attr("[data-band]","width"),b-a);
+        compare(attr("[data-common] line","x1"),a);compare(attr("[data-common] line","x2"),b);
+        check(tex[2]===(l===h?"x="+l:l+(lc?"\\le ":"<")+"x"+lt+h),"intersection label");
+        check(dots.length===(a===b?1:2),"number of intersection endpoints");
+        for(const [i,p] of dots.entries()){
+          compare(val(p,"cx"),i?b:a);
+          check((p.getAttribute("fill")==="#fff")!==(i?hc:lc),"intersection open end "+i);
+        }
+      }
+    }
+  }
+
   function rootLengths(t){
     const {unit,left,right}=task;
     const squares=all("[data-units]");
@@ -3240,6 +3312,8 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="measure-distance")measureDistance(t);
+      else if(kind==="range-comparison")rangeComparison(t);
       else if(kind==="root-lengths")rootLengths(t);
       else if(kind==="binomial-product")productTable(t);
       else if(kind==="fit-constant")fitConstant(t);

@@ -23,8 +23,16 @@ export const inequalities=topic("m1-linear-inequalities","一次不等式と不�
  m`両辺に同じ数を足したり引いたりしても大小は変わりません。正の数で両辺を掛けたり割ったりしても同じです。負の数の場合は不等号の向きが逆になります。例えば $2<5$ でも $-2>-5$ です。`,
  m`数直線で負の数を掛けると原点の反対側へ移り、左右の順序が反転します。だから $-2x<6$ の両辺を $-2$ で割ると $x>-3$ です。単に項を移すことと、負の数で割ることを区別します。`,
 ],"負の数で掛ける・割るときだけ、不等号の向きを反対にします。",[
- {id:"positive",title:"正の数で割る",why:"同じ数を引き、正の係数で割ると大小の向きは変わりません。",sample:solve(2,1,7,false),items:[[3,2,11],[2,-1,7],[4,3,13],[2,5,2],[3,-2,4],[5,1,12],[2,-3,0]].map((v,i)=>solve(v[0],v[1],v[2],i%2===0))},
- {id:"negative",title:"負の数で割る",why:"負の係数で割ると大小の向きが反転します。端を含むかは等号の有無で決まります。",sample:solve(-2,1,7,false),items:[[-3,2,11],[-2,-1,7],[-4,3,13],[-2,5,2],[-3,-2,4],[-5,1,12],[-2,-3,0]].map((v,i)=>solve(v[0],v[1],v[2],i%2===0))},
+ {id:"positive",title:"正の数で割る",why:"同じ数を引き、正の係数で割ると大小の向きは変わりません。",sample:solve(2,1,7,false),
+  example:{title:"正の数で割る",prompt:m`$2x+1<7$ を解きなさい。`,steps:[
+    {title:"",text:m`$2x$ だけを残すため、両辺から $1$ を引きます。`,tex:m`2x<6`},
+    {title:"",text:m`正の数で割っても左右の順序は変わりません。$0$ と $6$ を $2$ で割ると、$0<3$ です。`,drawing:{kind:"range-comparison",task:{mode:"divide",coefficient:2,cut:6}}},
+  ]},items:[[3,2,11],[2,-1,7],[4,3,13],[2,5,2],[3,-2,4],[5,1,12],[2,-3,0]].map((v,i)=>solve(v[0],v[1],v[2],i%2===0))},
+ {id:"negative",title:"負の数で割る",why:"負の係数で割ると大小の向きが反転します。端を含むかは等号の有無で決まります。",sample:solve(-2,1,7,false),
+  example:{title:"負の数で割る",prompt:m`$-2x+1<7$ を解きなさい。`,steps:[
+    {title:"",text:m`両辺から $1$ を引きます。$x$ の係数は $-2$ です。`,tex:m`-2x<6`},
+    {title:"",text:m`負の数で割ると左右が入れ替わります。$0$ と $6$ を $-2$ で割ると、$0>-3$ です。`,drawing:{kind:"range-comparison",task:{mode:"divide",coefficient:-2,cut:6}}},
+  ]},items:[[-3,2,11],[-2,-1,7],[-4,3,13],[-2,5,2],[-3,-2,4],[-5,1,12],[-2,-3,0]].map((v,i)=>solve(v[0],v[1],v[2],i%2===0))},
 ],[prepMultiply,prepEndpoint]);
 
 function overlap(a:number,b:number,closed:boolean):Worked {
@@ -45,9 +53,19 @@ export const simultaneous=topic("m1-simultaneous-inequalities","連立不等式�
  m`$x>1$ と $x\le4$ の共通部分は $1<x\le4$。$1$ は含まず、$4$ は含みます。数直線の二つの範囲を重ねて確かめられます。`,
  m`$x>3$ と $x\le2$ は重ならないので解なしです。境界が同じでも、$x>2$ と $x\le2$ は両立しません。一方 $x\ge2$ と $x\le2$ なら共通部分は $x=2$ だけです。`,
 ],"各不等式を解いてから、両方を満たす共通範囲を取ります。",[
- {id:"overlap",title:"二つの範囲を重ねる",why:"下限と上限を両方守る範囲だけを選びます。",sample:overlap(1,4,false),items:overlapInputs.map(([a,b,closed])=>overlap(a,b,closed))},
- {id:"empty",title:"重ならなければ解なし",why:"範囲が離れている場合や、唯一の境界が含まれない場合は共通部分がありません。",sample:empty(3,2),items:emptyInputs.map(([a,b])=>empty(a,b))},
- {id:"solve-system",title:"解いてから共通範囲へ",why:"式を解く計算と、二つの範囲の共通部分を選ぶ判断を分けます。",sample:system(1,4),items:systemInputs.map(([a,b])=>system(a,b))},
+ {id:"overlap",title:"二つの範囲を重ねる",why:"下限と上限を両方守る範囲だけを選びます。",sample:overlap(1,4,false),
+  example:{title:"両端はどちらを含むか",prompt:m`$x\ge -2$ と $x<3$ を同時に満たす範囲を求めなさい。`,steps:[
+    {title:"",text:m`二つの範囲が重なる部分を取ります。$-2$ は両方を満たしますが、$3$ は $x<3$ を満たしません。`,drawing:{kind:"range-comparison",task:{mode:"meet",lower:-2,upper:3,closedLower:true,closedUpper:false}}},
+  ]},items:overlapInputs.map(([a,b,closed])=>overlap(a,b,closed))},
+ {id:"empty",title:"重ならなければ解なし",why:"範囲が離れている場合や、唯一の境界が含まれない場合は共通部分がありません。",sample:empty(3,2),
+  example:{title:"二つの範囲が離れるとき",prompt:m`$x>3$ と $x\le2$ を同時に満たす実数はありますか。理由も述べなさい。`,steps:[
+    {title:"",text:m`$3$ より大きければ、必ず $2$ よりも大きくなります。二つの条件を同時に満たす実数はありません。`,drawing:{kind:"range-comparison",task:{mode:"meet",lower:3,upper:2,closedLower:false,closedUpper:true}}},
+  ]},items:emptyInputs.map(([a,b])=>empty(a,b))},
+ {id:"solve-system",title:"解いてから共通範囲へ",why:"式を解く計算と、二つの範囲の共通部分を選ぶ判断を分けます。",sample:system(1,4),
+  example:{title:"解いてから重ねる",prompt:m`$\begin{cases}2x+1>-3\\-x+4\ge 1\end{cases}$ を解きなさい。`,steps:[
+    {title:"",text:m`それぞれ $x$ の範囲を求めます。下の式は $-1$ で割るので、不等号の向きが変わります。`,tex:m`\begin{aligned}2x&>-4 &&\Rightarrow x>-2\\-x&\ge -3 &&\Rightarrow x\le 3\end{aligned}`},
+    {title:"",text:m`重なりの両端を調べます。$-2$ は最初の条件で外れ、$3$ はどちらの条件にも合います。`,drawing:{kind:"range-comparison",task:{mode:"meet",lower:-2,upper:3,closedLower:false,closedUpper:true}}},
+  ]},items:systemInputs.map(([a,b])=>system(a,b))},
 ],[prepMultiply,prepEndpoint]);
 
 function budget(price:number,fixed:number,limit:number):Worked {
@@ -70,8 +88,16 @@ export const modeling=topic("m1-inequality-modeling","数量の条件と不等�
  m`一個 $120$ 円の商品を $x$ 個、送料 $200$ 円で買います。合計が $1000$ 円以下なら $120x+200\le1000$。一個以上買うので $x$ は $1$ 以上の整数です。`,
  m`予算の「以下」はちょうどの金額を含みます。得点が目標を「超える」なら、ちょうどの点数は含みません。境目の前後を元の条件で確かめます。`,
 ],"数量と単位を決め、整数条件を保ち、元の場面で答えを確かめます。",[
- {id:"budget",title:"予算以内で買える最大個数",why:"品物代と固定費の合計を式にし、不等式の解から許される整数を選びます。",sample:budget(120,200,1000),items:[[80,200,840],[150,100,850],[80,150,700],[200,300,1800],[90,100,1000],[130,200,1200],[70,250,900]].map(v=>budget(v[0],v[1],v[2]))},
- {id:"threshold",title:"目標を超える最小回数",why:"「超える」は等号を含みません。境界が整数でも、その次の整数が必要です。",sample:threshold(5,40),items:[[3,12],[4,10],[6,42],[7,42],[5,17],[8,40],[9,50]].map(v=>threshold(v[0],v[1]))},
+ {id:"budget",title:"予算以内で買える最大個数",why:"品物代と固定費の合計を式にし、不等式の解から許される整数を選びます。",sample:budget(120,200,1000),
+  example:{title:"予算に収まる最大個数",prompt:m`一個 $160$ 円の商品を買うと、送料が一律 $120$ 円かかります。合計 $1000$ 円以内で最大何個買えますか。`,steps:[
+    {title:"",text:m`買う個数を正の整数 $x$ とします。送料を除くと、商品に使えるのは $880$ 円までです。`,tex:m`\begin{aligned}160x+120&\le 1000\\160x&\le880\\x&\le 5.5\end{aligned}`},
+    {title:"",text:m`$5.5$ 以下で最大の整数は $5$。$5$ 個なら $920$ 円ですが、$6$ 個では $1080$ 円で予算を超えます。`},
+  ]},items:[[80,200,840],[150,100,850],[80,150,700],[200,300,1800],[90,100,1000],[130,200,1200],[70,250,900]].map(v=>budget(v[0],v[1],v[2]))},
+ {id:"threshold",title:"目標を超える最小回数",why:"「超える」は等号を含みません。境界が整数でも、その次の整数が必要です。",sample:threshold(5,40),
+  example:{title:"目標を超える最小回数",prompt:m`一回ごとに $5$ 点を得ます。合計が $40$ 点を超えるには、最低何回必要ですか。最初は $0$ 点です。`,steps:[
+    {title:"",text:m`回数を $0$ 以上の整数 $x$ とします。「超える」ので、ちょうど $40$ 点は含みません。`,tex:m`5x>40\ \Rightarrow\ x>8`},
+    {title:"",text:m`$8$ 回ではちょうど $40$ 点。次の $9$ 回で $45$ 点になるので、最低 $9$ 回必要です。`},
+  ]},items:[[3,12],[4,10],[6,42],[7,42],[5,17],[8,40],[9,50]].map(v=>threshold(v[0],v[1]))},
 ],[prepWords,prepMultiply]);
 
 for(const e of simultaneous.exercises.filter(e=>e.family==="empty")) {

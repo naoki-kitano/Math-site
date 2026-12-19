@@ -271,10 +271,6 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 
 /* A graph that checks a result shares space with the calculation on a
    tall screen. On a short screen it occupies its own step. */
-.example-walkthrough .worked-number-line{padding:0;margin:6px 0;border:0}
-.example-walkthrough .worked-number-line h3{font-size:1rem;line-height:1.5;margin-block:4px}
-.worked-number-line .m1alg-line-row{margin-block:4px}
-.worked-number-line .m1alg-axis{height:54px;margin-top:0}
 .example-walkthrough .math-a-figure .math-table-scroll{margin-block:4px}
 .example-walkthrough .math-a-figure .math-table{min-width:0;width:100%;table-layout:fixed}
 .example-walkthrough .math-a-figure .math-table :is(th,td){text-align:center;padding:5px 2px}
@@ -287,7 +283,6 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 @media(max-height:740px){
  .example-walkthrough[data-visual-step] .math-a-figure>svg{max-height:220px;margin:0 auto}
  .example-walkthrough[data-visual-step] .math-a-figure figcaption{margin-top:4px;line-height:1.5}
- .example-walkthrough[data-visual-step] .worked-number-line h3{margin-block:0}
  .example-walkthrough[data-visual-step] .junior-figure{margin:0;padding:0;border:0}
 }
 
@@ -571,8 +566,8 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .confidence-picture .moving-label{font-size:20px}
 }
 
-:is(.root-lengths,.binomial-product) .moving-label{height:100%;display:grid;place-items:center;font-size:21px}
-:is(.root-lengths,.binomial-product) .moving-label .formula{color:inherit}
+:is(.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label{height:100%;display:grid;place-items:center;font-size:21px}
+:is(.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label .formula{color:inherit}
 .rate-picture .moving-label{height:100%;display:grid;place-items:center;font-size:18px}
 .rate-picture .moving-label .formula{color:inherit}
 .area-picture{max-width:415px}
