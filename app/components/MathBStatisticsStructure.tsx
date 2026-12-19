@@ -128,7 +128,7 @@ function normalPath(a:number,b:number,filled=false) {
 function NormalPlot({kind, stage, reduce}: Props) {
   const standard=kind==='standard', two=kind==='two-tails';
   const ruler = useAnimatedStage(standard?stage:0, reduce);
-  const threshold=two?1.96:1.645, observed=two?2.4:-2.4;
+  const threshold=two?1.96:1.645, observed=two?2.6:-2.6;
   const areas=standard?[[0,1]]:two?[[-3.6,-threshold],[threshold,3.6]]:[[threshold,3.6]];
   const direction=two?'左右の棄却域':'上側の棄却域';
   const description=standard?'平均から標準偏差一個上までの領域が、元の目盛りの50から54と、標準化した目盛りの0から1に対応する。':`${direction}を網掛け。${stage?`観測値 ${observed} を丸で示す。`:''}`;

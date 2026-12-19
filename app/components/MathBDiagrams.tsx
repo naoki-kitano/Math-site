@@ -4,42 +4,11 @@ import { MathText } from "./MathText";
 const m = String.raw;
 const ink = "#14243f";
 const accent = "#247669";
-const selected = "#bbdfd7";
 
 function Label({ x, y, text, width = 60 }: { x: number; y: number; text: string; width?: number }) {
   return <foreignObject x={x - width / 2} y={y} width={width} height="38">
     <div style={{ textAlign: "center", fontSize: 20, lineHeight: 1.25 }}><MathText text={text} /></div>
   </foreignObject>;
-}
-
-const axisY = 145;
-const xAt = (z: number) => 180 + 42 * z;
-const densityY = (z: number) => axisY - 270 * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
-function densityCurve(lo: number, hi: number) {
-  return Array.from({ length: 121 }, (_, i) => {
-    const z = lo + (hi - lo) * i / 120;
-    return `${xAt(z).toFixed(2)},${densityY(z).toFixed(2)}`;
-  }).join(" ");
-}
-
-function CriticalRegion() {
-  return <figure className="math-b-figure">
-    <svg viewBox="0 0 360 190" role="img" aria-label="両側の棄却域と今回の検定統計量">
-      {[[ -3.7,-1.96],[1.96,3.7]].map(([a, b]) => <polygon key={a} points={`${xAt(a)},${axisY} ${densityCurve(a, b)} ${xAt(b)},${axisY}`} fill={selected} />)}
-      <polyline points={densityCurve(-3.7, 3.7)} fill="none" stroke={accent} strokeWidth="2" />
-      <line x1="20" x2="340" y1={axisY} y2={axisY} stroke={ink} />
-      {[-1.96,0,1.96].map(z => <g key={z}>
-        <line x1={xAt(z)} x2={xAt(z)} y1={axisY} y2={axisY + 5} stroke={ink} />
-        <Label x={xAt(z)} y={axisY + 8} text={`$${z}$`} />
-      </g>)}
-      <g>
-        <line x1={xAt(2.4)} x2={xAt(2.4)} y1="111" y2={axisY} stroke={ink} strokeDasharray="3 3" />
-        <circle cx={xAt(2.4)} cy={axisY} r="3" fill={ink} />
-        <Label x={xAt(2.4)} y={80} text="$2.4$" />
-      </g>
-      <Label x={340} y={axisY - 30} text="$z$" width={32} />
-    </svg><figcaption><MathText text={m`帰無仮説の下で左右の裾は各約 $2.5\%$。今回の $z=2.4$ は右の棄却域に入ります。`} /></figcaption>
-  </figure>;
 }
 
 function DataLine() {
@@ -61,7 +30,6 @@ function DataLine() {
 export function mathBExampleVisualSteps(slug: string, index: number): ReactNode[] {
   if (index !== 0) return [];
   switch (slug) {
-    case "mb-two-sided-test": return [<CriticalRegion key="test" />];
     case "mb-data-function": return [<DataLine key="DataLine" />];
     default: return [];
   }
