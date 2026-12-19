@@ -96,7 +96,7 @@
   "ma-integers-check-ma-prime-factorization-divisor-count-7-v1": {"decision": "条件を変えて適用", "reason": "72の正の約数のうち奇数だけを数える。素因数2の指数は0に固定する。", "digest": "958faaa0989c0620c20245c5"},
   "ma-integers-check-ma-remainder-classification-all-square-remainders-1-v1": {"decision": "任意の反復", "reason": "整数を4で割った余りが0、1、2、3の四つの場合に分け、平方を4で割った余りを確認し直す。", "digest": "22363541df289d90661b0556"},
   "ma-integers-check-ma-remainder-classification-consecutive-product-1-v1": {"decision": "任意の反復", "reason": "奇数の平方と1の差が8の倍数になる証明を再現する。", "digest": "93e6e3af7b62a899e9d8dd24"},
-  "ma-plane-geometry-check-ma-area-ratios-common-height-7-v1": {"decision": "同じ題材で別の判断", "reason": "辺の比から面積比を求める。比の積で三線の交点を調べる例と異なり、高さの共通性を使う。", "digest": "9f257f92d990d626a6b58634"},
+  "ma-plane-geometry-check-ma-area-ratios-common-height-7-v1": {"decision": "同じ題材で別の判断", "reason": "三線の共点や三点の共線を比の積で判定する例に対し、この問は高さが共通なので底辺比を面積比に使える。", "digest": "ea6d499ec19eea9e42ce9625"},
   "ma-plane-geometry-check-ma-figure-angles-crossing-angles-8-v1": {"decision": "問いを改めた", "reason": "冒頭の137度を124度に変更。対頂角と隣り合う角の関係を新しい値で使い分ける。", "watch": ["ma-plane-geometry-check/warmup/ma-plane-geometry-check-ready-2-v1"], "digest": "0fd47f8c44e8c7d9261805ac"},
   "ma-plane-geometry-check-ma-figure-angles-triangle-angle-8-v1": {"decision": "問いを改めた", "reason": "章末の冒頭と同じ55度と85度を48度と73度に変更。内角の和から残りの角を求め直す。", "watch": ["ma-plane-geometry-check/warmup/ma-plane-geometry-check-ready-1-v1"], "digest": "4060a00e5aa222e5c773f4a5"},
   "ma-plane-geometry-check-ma-geometry-converses-converse-menelaus-1-v1": {"decision": "任意の反復", "reason": "三点の位置と比の積を調べ、メネラウスの定理の逆を使えるかを同じ配置で確かめる。", "digest": "427d2968a7c52b72a40cabdf"},

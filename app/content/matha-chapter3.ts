@@ -105,16 +105,28 @@ export const mathAGeometryTopics=[
  m`二本の中線 $AD,BE$ の交点を $G$ とします。$D,E$ は中点なので $DE\parallel AB$、$DE=\frac12 AB$。よって $\triangle GDE\sim\triangle GAB$ から $AG:GD=BG:GE=2:1$。`,
  m`三本目と $AD$ の交点についても同じく $2:1$ と分かります。一本の線分を同じ比に内分する点は一つなので、その点も $G$ です。単に内側にある点を重心としてはいけません。`
  ],"頂点側が二、中点側が一です。全体は三に対応します。",[
- S("whole-median","中線全体を三つに分ける","頂点と中点のどちらから測った長さかを確かめます。",[3,4,5,33,7,8,36,10,11].map(n=>g.centroid(n))),
- S("part-median","中点側から全体を求める","中点側が一に対応することを使います。",range(9,1).map(n=>g.centroid(n,true)))
+ {...S("whole-median","中線全体を三つに分ける","頂点と中点のどちらから測った長さかを確かめます。",[3,4,5,33,7,8,36,10,11].map(n=>g.centroid(n))),
+  example:{title:"中線全体が分かるとき",prompt:m`$\triangle ABC$ の重心を $G$、辺 $BC$ の中点を $D$ とします。$AD=42$ のとき $AG,GD$ は？`,steps:[
+    {title:"",text:m`$AG:GD=2:1$ なので、全体の $42$ が三つ分です。中点側は $GD=42\div3=14$、頂点側は $AG=2\times14=28$ です。`,drawing:{kind:"triangle-measure",task:{mode:"median",n:42,part:false}}},
+  ]}},
+ {...S("part-median","中点側から全体を求める","中点側が一に対応することを使います。",range(9,1).map(n=>g.centroid(n,true))),
+  example:{title:"中点側が分かるとき",prompt:m`$\triangle ABC$ の重心を $G$、辺 $BC$ の中点を $D$ とします。$GD=13$ のとき $AG,AD$ は？`,steps:[
+    {title:"",text:m`$AG:GD=2:1$ なので、今度は $13$ が一つ分。頂点側は $AG=2\times13=26$、全体は $AD=3\times13=39$ です。`,drawing:{kind:"triangle-measure",task:{mode:"median",n:13,part:true}}},
+  ]}}
  ],sections[1]),
  T("incenter-circumcenter","三角形の内心と外心","辺までの距離と、頂点までの距離を区別します。",[
  "角の二等分線上の点は、その角の二辺から等距離です。直角三角形の合同で分かります。二本の内角二等分線の交点は三辺から等距離になり、三本目にも属します。これが内心で、内接円の中心です。",
  "辺の垂直二等分線上の点は、両端から等距離です。二辺の垂直二等分線の交点は三頂点から等距離なので、第三の垂直二等分線にも属します。これが外心で、外接円の中心です。",
  "内心は常に三角形の内部です。外心は鋭角三角形では内部、鈍角三角形では外部にあります。直角三角形では、長方形を補うと、斜辺の中点が三頂点から等距離だと分かります。"
  ],"辺への垂直距離なのか、頂点への距離なのかを先に確かめます。",[
- S("incenter-distance","辺まで垂直に測る","内心から三辺に下ろす垂線の長さは等しいです。",range(9,1).map(n=>g.center(n,"in"))),
- S("circumcenter-distance","三頂点まで測る","外心と三頂点を結ぶ線分は同じ円の半径です。",range(9,2).map(n=>g.center(n,"out"))),
+ {...S("incenter-distance","辺まで垂直に測る","内心から三辺に下ろす垂線の長さは等しいです。",range(9,1).map(n=>g.center(n,"in"))),
+  example:{title:"内心から辺へ",steps:[
+    {title:"",text:m`内接円の半径は接点で辺に垂直です。どの辺にも半径が届くので、他の二辺への距離もどちらも $1$ です。`,drawing:{kind:"triangle-center",task:{mode:"in",n:1}}},
+  ]}},
+ {...S("circumcenter-distance","三頂点まで測る","外心と三頂点を結ぶ線分は同じ円の半径です。",range(9,2).map(n=>g.center(n,"out"))),
+  example:{title:"外心から頂点へ",steps:[
+    {title:"",text:m`$A,B,C$ は同じ外接円の上にあります。三本とも半径なので、$OB=OC=OA=2$ です。`,drawing:{kind:"triangle-center",task:{mode:"out",n:2}}},
+  ]}},
  S("right-circumcenter","直角三角形の斜辺を見る","長方形の等しい対角線は、互いの中点で交わります。",range(9,3).map(n=>g.center(n,"right")))
  ],sections[1]),
  T("ceva","チェバの定理","三本の線が一点で交わるときの、辺の比を調べます。",[
@@ -122,15 +134,29 @@ export const mathAGeometryTopics=[
  m`交点を $P$、三角形の面積を角括弧で表します。共通の高さから $[ABD]:[ACD]=[PBD]:[PCD]=BD:DC$。同じ比の面積を引くと $[PAB]:[PCA]=BD:DC$ です。`,
  m`同様に $CE:EA=[PBC]:[PAB]$、$AF:FB=[PCA]:[PBC]$。三つの面積比を掛けるとすべて約分されて一になります。ここでは辺内部の配置を扱います。`
  ],"三辺を巡る比の順序をそろえ、積が一になることを使います。",[
- S("ceva-ratio","残る一つの比を求める","どの線がどの頂点から出るかを図と対応させます。",ratios4.map(([a,b,c,d])=>g.cevian(a,b,c,d))),
- S("ceva-middle","中点の比を使う","中点なら、その辺の二つの部分は等しくなります。",ratios.map(([a,b])=>g.cevian(a,b,1,1)))
+ {...S("ceva-ratio","残る一つの比を求める","どの線がどの頂点から出るかを図と対応させます。",ratios4.map(([a,b,c,d])=>g.cevian(a,b,c,d))),
+  example:{title:"三辺を同じ向きにたどる",prompt:m`$\triangle ABC$  で $D,E,F$ は辺 $BC,CA,AB$ の内点。$AD,BE,CF$ は一点で交わります。$BD:DC=4:7$、$CE:EA=7:9$ のとき $AF:FB$ は？`,steps:[
+    {title:"",text:m`$B\to C\to A\to B$  と巡り、先の部分を分子にします。`,drawing:{kind:"cevian",task:{bd:4,dc:7,ce:7,ea:9,external:false}}},
+    {title:"",text:m`三本が一点で交わるので、チェバの定理より比の積は $1$ です。`,tex:m`\textcolor{#006c74}{\dfrac47}\cdot \textcolor{#94500a}{\dfrac79}\cdot \textcolor{#68468e}{\dfrac{AF}{FB}}=1`},
+    {title:"",text:m`初めの二つの積は $\frac49$ です。逆数を掛けると $1$ なので、$AF:FB=9:4$ です。`},
+  ]}},
+ {...S("ceva-middle","中点の比を使う","中点なら、その辺の二つの部分は等しくなります。",ratios.map(([a,b])=>g.cevian(a,b,1,1))),
+  example:{title:"中点はどんな比になるか",prompt:m`$\triangle ABC$  で $D,E,F$ は辺 $BC,CA,AB$ の内点。$AD,BE,CF$ は一点で交わります。$BD:DC=4:7$、$E$ は辺 $CA$ の中点です。$AF:FB$ は？`,steps:[
+    {title:"",text:m`$E$ は中点なので、$CE:EA=1:1$ です。`,drawing:{kind:"cevian",task:{bd:4,dc:7,ce:1,ea:1,external:false}}},
+    {title:"",text:m`チェバの定理で、$\frac47$ と $1$ に掛けて積が $1$ になるのは $\frac74$。よって $AF:FB=7:4$ です。`,tex:m`\textcolor{#006c74}{\dfrac47}\cdot \textcolor{#94500a}{1}\cdot \textcolor{#68468e}{\dfrac{AF}{FB}}=1`},
+  ]}}
  ],sections[1]),
  T("menelaus","メネラウスの定理","一直線上の三点が、辺とその延長をどう分けるか調べます。",[
  m`$D$ は辺 $BC$ の内部、$E$ は辺 $CA$ の内部、$F$ は $AB$ の $B$ 側延長上とします。三点が一直線なら、長さの比について $\frac{BD}{DC}\frac{CE}{EA}\frac{AF}{FB}=1$。`,
  m`理由を見るため、$C$ を通り $AB$ に平行な線を引き、直線 $DEF$ との交点を $G$ とします。$\triangle BDF\sim\triangle CDG$ から $\frac{BD}{DC}=\frac{BF}{CG}$、$\triangle ECG\sim\triangle EAF$ から $\frac{CE}{EA}=\frac{CG}{AF}$。この二式と $\frac{AF}{FB}$ を掛けると一です。`,
  m`外点では $AF=AB+BF$ なので $AF>BF$ です。比の計算だけが合っていても、この配置と矛盾する値は使えません。`
  ],"外点では全体の線分と部分の線分を区別します。",[
- S("menelaus-ratio","一直線の三点から比を求める","相似をつくる平行な補助線が、比の積の根拠です。",ratios.map(([a,b])=>g.cevian(1,a,1,b,true))),
+ {...S("menelaus-ratio","一直線の三点から比を求める","相似をつくる平行な補助線が、比の積の根拠です。",ratios.map(([a,b])=>g.cevian(1,a,1,b,true))),
+  example:{title:"延長上の点までたどる",prompt:m`$\triangle ABC$  で $D,E$ は辺 $BC,CA$ の内点、$F$ は $AB$ の $B$ 側の延長上です。$D,E,F$ が一直線上にあり、 $BD:DC=3:5$、$CE:EA=2:3$ なら $AF:FB$ は？`,steps:[
+    {title:"",text:m`$A$ から $F$ へ進み、$B$ に戻るので $\frac{AF}{FB}$ です。`,drawing:{kind:"cevian",task:{bd:3,dc:5,ce:2,ea:3,external:true}}},
+    {title:"",text:m`三点が一直線上なので、メネラウスの定理を使います。`,tex:m`\textcolor{#006c74}{\dfrac35}\cdot \textcolor{#94500a}{\dfrac23}\cdot \textcolor{#68468e}{\dfrac{AF}{FB}}=1`},
+    {title:"",text:m`初めの二つの積は $\frac25$。逆数を取って $AF:FB=5:2$ です。$F$ は $B$ の先なので $AF>FB$ とも一致します。`},
+  ]}},
  S("outer-ratio","外点側の長短を確かめる","外点がどちら側にあるかを見て、二つの線分の長短を比べます。",[[1,4,1],[3,1,1],[1,5,0],[2,3,1],[4,3,0],[5,2,1],[3,4,0],[2,7,1],[5,3,0]].map(([a,b,side])=>g.outerRatio(a,b,!!side)))
  ],sections[1]),
  T("geometry-converses","辺の比による図形の証明","辺の比を使って、三本の線が一点で交わることや三点が一直線上にあることを示します。",[
@@ -138,8 +164,16 @@ export const mathAGeometryTopics=[
  m`チェバの逆では、$AD,BE$ の交点を $P$ とし、$CP$ と辺 $AB$ の交点を $F'$ とします。順方向の定理より $AF':F'B$ は与えられた $AF:FB$ と同じ。同じ辺を同じ比に内分する点は一つなので $F'=F$ です。`,
  m`メネラウスの逆も、直線 $DE$ と直線 $AB$ の交点を $F'$ とし、順方向の定理で比を比べます。指定された外側で同じ比をつくる点は一つなので $F'=F$。比の積が一でなければ、順方向の必要条件に反して結論は成り立ちません。`
  ],"結論に合う逆を選び、配置・比の積・点の一意性を確かめます。",[
- S("converse-ceva","一点で交わることを示す","三辺内部という条件と比の積を合わせて確認します。",ratios.map(([a,b],i)=>g.converse(a,b,false,i%3!==2))),
- S("converse-menelaus","一直線上にあることを示す","内点二つと外点一つという配置で比を調べます。",ratios.map(([a,b],i)=>g.converse(a,b,true,i%3!==2)))
+ {...S("converse-ceva","一点で交わることを示す","三辺内部という条件と比の積を合わせて確認します。",ratios.map(([a,b],i)=>g.converse(a,b,false,i%3!==2))),
+  example:{title:"三点が辺の内側のとき",prompt:m`$\triangle ABC$  で $D,E,F$ は辺 $BC,CA,AB$ の内点です。$BD:DC=2:3$、$CE:EA=1:2$、$AF:FB=3:1$ なら、$AD,BE,CF$ は一点で交わりますか。`,steps:[
+    {title:"",text:m`$B\to C\to A\to B$ と巡り、順に比を掛けます。`,tex:m`\textcolor{#006c74}{\dfrac23}\cdot \textcolor{#94500a}{\dfrac12}\cdot \textcolor{#68468e}{3}=1`},
+    {title:"",text:m`三点とも内点で積は $1$。チェバの定理の逆より、三本が一点で交わるといえます。`,drawing:{kind:"cevian",task:{bd:2,dc:3,ce:1,ea:2,external:false,given:{af:3,fb:1},conclusion:true}}},
+  ]}},
+ {...S("converse-menelaus","一直線上にあることを示す","内点二つと外点一つという配置で比を調べます。",ratios.map(([a,b],i)=>g.converse(a,b,true,i%3!==2))),
+  example:{title:"一点だけが外側のとき",prompt:m`$\triangle ABC$  で $D,E$ は辺 $BC,CA$ の内点、$F$ は $AB$ の $B$ 側の延長上です。$BD:DC=2:3$、$CE:EA=1:2$、$AF:FB=3:1$ なら、$D,E,F$ は一直線上に並びますか。`,steps:[
+    {title:"",text:m`$B\to C\to A\to B$ と巡り、順に比を掛けます。`,tex:m`\textcolor{#006c74}{\dfrac23}\cdot \textcolor{#94500a}{\dfrac12}\cdot \textcolor{#68468e}{3}=1`},
+    {title:"",text:m`外点は $F$ だけで積は $1$。メネラウスの定理の逆より、三点が一直線上に並ぶといえます。`,drawing:{kind:"cevian",task:{bd:2,dc:3,ce:1,ea:2,external:true,given:{af:3,fb:1},conclusion:true}}},
+  ]}}
  ],sections[3]),
  T("inscribed-angle","円周角と弧","角の両端と、頂点を含まない弧を確かめます。",[
  "同じ弧に対する円周角は中心角の半分です。角の両端だけでなく、どちらの弧を見込んでいるかを確認します。",

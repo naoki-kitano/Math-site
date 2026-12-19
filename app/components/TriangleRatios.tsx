@@ -23,7 +23,8 @@ function Segment({from,to,color,progress=1,weight=2}:{
 }
 
 function Trace({task,reduced}:{task:CevianTask;reduced:boolean}){
-  const t=useSweep(reduced,3300);
+  const t=useSweep(reduced,task.conclusion?4650:3300);
+  const trace=task.conclusion?clamp(t/.7):t;
   const points=ratioTriangle(task);
   const {A,B,C,D,E,F}=points;
   const {bd,dc,ce,ea,external,given}=task;
@@ -38,7 +39,7 @@ function Trace({task,reduced}:{task:CevianTask;reduced:boolean}){
     D:[0,19],E:[22,-9],F:external?[0,19]:[-20,-7],
   };
   const condition=external?"FはB側の延長上":"Fは辺ABの内部";
-  const lines=given?"":external?"。D、E、Fが一直線上":"。AD、BE、CFが一点で交わる";
+  const lines=given&&!task.conclusion?"":external?"。D、E、Fが一直線上":"。AD、BE、CFが一点で交わる";
   const last=given?`、AF対FBは${given.af}対${given.fb}`:"。求める比はAF対FB";
   const aria=`${condition}${lines}。BD対DCは${bd}対${dc}、CE対EAは${ce}対${ea}${last}`;
   return <svg viewBox="0 0 360 254" role="img" aria-label={aria} data-time={t}>
@@ -47,10 +48,14 @@ function Trace({task,reduced}:{task:CevianTask;reduced:boolean}){
       {(external?[[F,E]]:[[A,D],[B,E],[C,F]]).map(([from,to],i)=>
         <Segment key={i} from={from} to={to} color="#415673" progress={clamp(t*6)}/>)}
     </g>}
+    {task.conclusion&&<g data-conclusion="">
+      {(external?[[F,E]]:[[A,D],[B,E],[C,F]]).map(([from,to],i)=>
+        <Segment key={i} from={from} to={to} color="#415673" progress={clamp((t-.72)/.26)}/>)}
+    </g>}
     {paths.map(([from,via,end],i)=>{
       // D, E, F split the trace in two. On an extension the last
       // segment really retraces FB, so retain the outline of AF.
-      const phase=clamp((t-.16)*3/.84-i);
+      const phase=clamp((trace-.16)*3/.84-i);
       const first=clamp(phase*2.4),second=clamp((phase-.48)*2.4);
       const here=second?toward(via,end,second):toward(from,via,first);
       const color=tones[i],backtrack=i===2&&external;

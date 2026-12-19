@@ -3041,6 +3041,16 @@ export async function sampleLinked(svg,{kind,task}){
     compare(dist(A,F)/dist(F,B),af/fb);
     compare(dist(A,B),dist(A,F)+(external?-1:1)*dist(F,B));
     check(all('[data-hypothesis] line').length===(given?0:external?1:3),"conclusion or hypothesis");
+    const result=all("[data-conclusion] line");
+    check(result.length===(task.conclusion?(external?1:3):0),"unexpected result lines");
+    const progress=Math.max(0,Math.min(1,(t-.72)/.26));
+    for(const [i,line] of result.entries()){
+      check(given&&bd*ce*given.af===dc*ea*given.fb,"inapplicable converse");
+      const [from,to]=external?[F,E]:[[A,D],[B,E],[C,F]][i];
+      for(const [j,k] of ["x","y"].entries()){
+        compare(val(line,k+"1"),from[j]);compare(val(line,k+"2"),from[j]+progress*(to[j]-from[j]));
+      }
+    }
     const frac=(x,y)=>`\\dfrac{${x}}{${y}}`;
     const readings=[frac("BD","DC")+"="+frac(bd,dc),frac("CE","EA")+"="+frac(ce,ea),
       frac("AF","FB")+(given?"="+frac(af,fb):"")];
@@ -3049,7 +3059,7 @@ export async function sampleLinked(svg,{kind,task}){
     for(const [i,[p,q,r]] of paths.entries()){
       const prefix='[data-route="'+i+'"]',ink=prefix+' [data-ratio]';
       const lines=all(prefix+' line');
-      const progress=(t-.16)*3/.84-i;
+      const progress=((task.conclusion?Math.min(1,t/.7):t)-.16)*3/.84-i;
       const clamp=u=>Math.min(1,Math.max(0,u));
       compare(attr(ink,"opacity"),clamp(progress*3));
       check(required(ink+" [data-tex]").dataset.tex===readings[i],"wrong ratio");

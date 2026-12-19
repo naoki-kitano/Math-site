@@ -4,6 +4,7 @@ export type CevianTask={
   bd:number; dc:number; ce:number; ea:number;
   external:boolean;
   given?:{af:number;fb:number};
+  conclusion?:boolean;
 };
 export type RatioPoint=readonly [number,number];
 export function toward([x,y]:RatioPoint,[u,v]:RatioPoint,t:number):RatioPoint{
@@ -15,6 +16,8 @@ export function ratioTriangle(task:CevianTask){
   const {af,fb}=given??{af:dc*ea,fb:bd*ce};
   if(![bd,dc,ce,ea,af,fb].every(x=>Number.isSafeInteger(x)&&x>0)||external&&af<=fb)
     throw Error("Inconsistent division of the sides");
+  if(task.conclusion&&(!given||bd*ce*af!==dc*ea*fb))
+    throw Error("A converse needs three specified ratios with product one");
   // Keep the full AF in view for an external F. When AF:FB is 2:1,
   // B is halfway along AF.
   const A:RatioPoint=[188,28],end:RatioPoint=[48,157];

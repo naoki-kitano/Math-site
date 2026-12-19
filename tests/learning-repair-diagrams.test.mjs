@@ -231,7 +231,12 @@ test('Ceva and Menelaus diagrams follow the actual edge ratios, including the fa
     const {id,prompt}=e;
     const {bd,dc,ce,ea,external,given}=drawing.task;
     const {A,B,C,D,E,F}=ratioTriangle(drawing.task);
-    for(const part of [`BD:DC=${bd}:${dc}`,`CE:EA=${ce}:${ea}`])assert.ok(prompt.includes(part),id);
+    assert.ok(prompt.includes(`BD:DC=${bd}:${dc}`),id);
+    if(prompt.includes("中点")){
+      assert.ok(prompt.includes("$E$ は辺 $CA$ の中点"),id);
+      assert.deepEqual([ce,ea],[1,1]);
+    }else assert.ok(prompt.includes(`CE:EA=${ce}:${ea}`),id);
+    assert.equal(!!drawing.task.conclusion,id==="converse-ceva"||id==="converse-menelaus",id);
     assert.equal(prompt.includes('延長上'),external,id);
     near(dist(B,D)/dist(D,C),bd/dc,id);
     near(dist(C,E)/dist(E,A),ce/ea,id);
@@ -250,6 +255,10 @@ test('Ceva and Menelaus diagrams follow the actual edge ratios, including the fa
       const {af,fb}=given;
       assert.ok(prompt.includes(`AF:FB=${af}:${fb}`),id);
       near(r,af/fb,id);
+      if(drawing.task.conclusion){
+        assert.equal(productOne,true);
+        assert.throws(()=>ratioTriangle({...drawing.task,given:{af:af+1,fb}}),/product one/);
+      }
       const yes=prompt.includes("一直線上")?collinear:concurrent;
       assert.ok(conclusion.includes(yes?'いえます。':'いえません。'),id);
     }else{
