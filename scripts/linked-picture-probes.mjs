@@ -78,6 +78,8 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="upper-circle"){
       const n={point:8,peak:6,sign:6,reflection:7,height:6,abscissa:6}[task.mode];
       check(labels.length===n,"missing coordinates or angles");
+    }else if(kind==="sine-model"){
+      check(labels.length===({letters:5,length:6,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
     }else if(kind==="quadratic-region"){
       check(labels.length===(task.k===0?4:5),"missing crossing or minimum label");
     }else if(kind==="parabola-motion"){
@@ -97,10 +99,10 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle")){
+    if(["sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle")){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
+      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
       for(const {name,box:p} of labels){
@@ -958,6 +960,35 @@ export async function sampleLinked(svg,{kind,task}){
       const k=Math.min(1,Math.max(0,(t-.65)/.31));
       compare(val(p,"x2"),ox+(xs[i]-ox)*k);
     });
+  }
+  function sineModel(t){
+    const k=x=>Math.min(1,Math.max(0,x));
+    if(task.mode==="letters"||task.mode==="length"){
+      const exact=task.mode==="length",A=exact?56:45,B=exact?56+126*Math.sqrt(3):314,C=exact?B:197;
+      check(all("[data-tex]").map(el=>el.dataset.tex).slice(3,5).join()===(exact?"2,b":"y,x"),"wrong side names");
+      for(const [name,u,x] of [["a",k((t-.05)/.38),B],["b",k((t-.52)/.38),A]]){
+        const e=required('[data-edge="'+name+'"]');
+        compare(val(e,"x1"),x);compare(val(e,"x2"),x+(C-x)*u);
+        compare(val(e,"y2"),171-126*u);
+        check(e.getAttribute("stroke")===required('[data-corner="'+name.toUpperCase()+'"]').getAttribute("stroke"),"wrong angle paired");
+      }
+      if(exact)compare(Math.hypot(B-A,126)/126,2);
+      return;
+    }
+    const a=task.mode==="radius"?45:60;
+    const s=Math.sin(a*Math.PI/180),r=attr("[data-outer]","r");
+    const line=required("[data-diameter]"),chord=required("[data-chord]");
+    const length=e=>Math.hypot(val(e,"x1")-val(e,"x2"),val(e,"y1")-val(e,"y2"));
+    compare(length(chord),2*r*s);
+    const corner=required("[data-inscribed]").getBBox();
+    check(corner.x>val(chord,"x2")+2,"inscribed angle crosses diameter construction");
+    compare(length(line),2*r*k((t-.12)/.43));
+    if(t===1){
+      for(const p of ["x","y"])compare((val(line,p+"1")+val(line,p+"2"))/2,attr("[data-outer]","c"+p));
+      compare(val(chord,"x2"),val(line,"x2"));
+      compare(val(chord,"y2"),attr("[data-upright]","y2"));
+      compare(val(line,"y2"),attr("[data-upright]","y1"));
+    }
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -3662,6 +3693,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="triangle-focus")triangleFocus(t);
       else if(kind==="special-ratio")specialRatio(t);
       else if(kind==="upper-circle")upperCircle(t);
+      else if(kind==="sine-model")sineModel(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

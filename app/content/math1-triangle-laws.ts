@@ -25,8 +25,15 @@ export const sineLaw=topic("m1-sine-law","正弦定理と辺・角の対応","�
  m`理由を高さで確かめます。$C$ から直線 $AB$ に下ろした高さを $h$ とすると、$h=b\sin A=a\sin B$。鈍角で垂線の足が辺の延長上に出ても、補角の正弦が同じなのでこの式が成り立ちます。正の $\sin A\sin B$ で割ると $\frac a{\sin A}=\frac b{\sin B}$。別の辺を底辺にしても同様です。`,
  m`既知の辺と対角の一組があり、別の角が分かれば、別の辺を求められます。使わない三つ目の比まで書き続ける必要はありません。`,
 ],"既知の一組と、求めたい辺の一組だけを取り出します。",[
- {id:"sine-pairing",title:"向かい合う辺と角を組にする",why:"図の左右や並んだ順序ではなく、対角かどうかで対応を決めます。",sample:pairing("a","b"),items:[pairing("b","c"),pairing("c","a"),pairing("b","a"),pairing("a","c"),pairing("c","b"),namedEdges]},
- {id:"sine-side",title:"必要な二つの比から長さを求める",why:"求める辺の分母にある正弦を、両辺に掛けます。",sample:sineSide({A:30,B:90,a:"2",b:"4"}),items:sineSideCases.map(sineSide)},
+ {id:"sine-pairing",title:"向かい合う辺と角を組にする",why:"図の左右や並んだ順序ではなく、対角かどうかで対応を決めます。",sample:pairing("a","b"),
+  example:{title:"一組ずつ分数にする",prompt:m`三角形 $ABC$ で $CA=x,BC=y$ です。正弦定理で $x,y$ と角 $A,B$ を結ぶ式を書きなさい。`,steps:[
+    {title:"",text:m`辺 $BC=y$ の向かいは角 $A$、辺 $CA=x$ の向かいは角 $B$ です。向かいの角の正弦を分母に置きます。`,tex:m`\frac{\textcolor{#176c82}{y}}{\textcolor{#176c82}{\sin A}}=\frac{\textcolor{#936114}{x}}{\textcolor{#936114}{\sin B}}`,drawing:{kind:"sine-model",task:{mode:"letters"}}},
+  ]},items:[pairing("b","c"),pairing("c","a"),pairing("b","a"),pairing("a","c"),pairing("c","b"),namedEdges]},
+ {id:"sine-side",title:"必要な二つの比から長さを求める",why:"求める辺の分母にある正弦を、両辺に掛けます。",sample:sineSide({A:30,B:90,a:"2",b:"4"}),
+  example:{title:"辺の名前から対角を探す",prompt:m`三角形 $ABC$ で $A=30^\circ,B=90^\circ,BC=2$ です。正弦定理で $CA=b$ を求めなさい。`,steps:[
+    {title:"",text:m`長さ $2$ の辺は $30^\circ$ の向かい、求める辺 $b$ は直角の向かいです。`,tex:m`\frac{\textcolor{#176c82}{2}}{\textcolor{#176c82}{\sin30^\circ}}=\frac{\textcolor{#936114}{b}}{\textcolor{#936114}{\sin90^\circ}}`,drawing:{kind:"sine-model",task:{mode:"length"}}},
+    {title:"",text:m`$\sin90^\circ=1$ なので、右辺は $b$ そのものです。`,tex:m`b=\frac{2}{\sin30^\circ}=2\div\frac12=4`},
+  ]},items:sineSideCases.map(sineSide)},
 ],[anglePrep,proportionPrep]);
 repairCases(sineLaw,"sine-side",["4","5","7"]);
 function radiusFromSide(a:number,A:30|90|150):Worked{
@@ -43,8 +50,16 @@ export const circumcircle=topic("m1-sine-circumcircle","正弦定理と外接円
  m`なぜ直径が現れるかを確かめます。円の同じ弦 $BC$ を、同じ側の円周上から見る角は等しく、反対側から見る角は和が $180^\circ$ です（円周角の定理）。どちらでも正弦は同じです。$B$ の反対側の直径端を $D$ とすると、$BD=2R$、$\angle BCD=90^\circ$。したがって $\sin\angle BDC=\frac{BC}{BD}=\frac a{2R}$。よって $a=2R\sin A$。$BC$ 自身が直径なら $A=90^\circ$ で、同じ式が成り立ちます。`,
  m`直角三角形では斜辺が外接円の直径です。共通の比で直径 $2R$ を求め、半分にすると半径 $R$ になります。`,
 ],"向かいの辺と角を使い、半径と直径を区別します。",[
- {id:"circumradius",title:"共通の比は直径",why:m`まず $2R$ を求めてから半分にします。`,sample:radiusFromSide(6,30),items:[radiusFromSide(4,90),radiusFromSide(5,30),radiusFromSide(3,150),radiusFromSide(7,90),radiusFromSide(8,150),radiusFromSide(2,30)]},
- {id:"radius-to-chord",title:"円の大きさから弦へ",why:m`直径に対角の正弦を掛けると弦の長さになります。`,sample:sideFromRadius(3,60),items:[sideFromRadius(4,30),sideFromRadius(2,90),sideFromRadius(3,120),sideFromRadius(5,150),sideFromRadius(2,60),sideFromRadius(6,30)]},
+ {id:"circumradius",title:"共通の比は直径",why:m`まず $2R$ を求めてから半分にします。`,sample:radiusFromSide(6,30),
+  example:{title:"比から分かるのは直径",prompt:m`三角形 $ABC$ で $BC=6\sqrt2,A=45^\circ$ です。外接円の半径 $R$ を求めなさい。`,steps:[
+    {title:"",text:m`直径 $BD$ を引くと $\angle BCD=90^\circ$。角 $A$ と $\angle BDC$ は同じ弦 $BC$ を見込むので、ともに $45^\circ$ です。`,tex:m`\textcolor{#936114}{2R}=\frac{\textcolor{#176c82}{6\sqrt2}}{\sin45^\circ}`,drawing:{kind:"sine-model",task:{mode:"radius"}}},
+    {title:"",text:m`$\sin45^\circ=\frac{\sqrt2}{2}$ なので、直径は $6\sqrt2\div\frac{\sqrt2}{2}=12$。求める半径はその半分です。`,tex:m`R=6`},
+  ]},items:[radiusFromSide(4,90),radiusFromSide(5,30),radiusFromSide(3,150),radiusFromSide(7,90),radiusFromSide(8,150),radiusFromSide(2,30)]},
+ {id:"radius-to-chord",title:"円の大きさから弦へ",why:m`直径に対角の正弦を掛けると弦の長さになります。`,sample:sideFromRadius(3,60),
+  example:{title:"直径から弦へ",prompt:m`半径 $3$ の円に内接する三角形 $ABC$ で $A=60^\circ$ です。$BC=a$ を求めなさい。`,steps:[
+    {title:"",text:m`中心 $O$ を通る直径 $BD$ は $6$。直角三角形 $BCD$ で、弦 $BC$ は $\angle BDC=60^\circ$ の向かいです。`,tex:m`\sin60^\circ=\frac{\textcolor{#176c82}{a}}{\textcolor{#936114}{6}}`,drawing:{kind:"sine-model",task:{mode:"chord"}}},
+    {title:"",text:m`直径 $6$ に、求める弦の対角の正弦を掛けます。`,tex:m`a=6\sin60^\circ=6\cdot\frac{\sqrt3}{2}=3\sqrt3`},
+  ]},items:[sideFromRadius(4,30),sideFromRadius(2,90),sideFromRadius(3,120),sideFromRadius(5,150),sideFromRadius(2,60),sideFromRadius(6,30)]},
 ],[proportionPrep,anglePrep]);
 repairCases(circumcircle,"circumradius",["1","3","4"]);
 repairCases(circumcircle,"radius-to-chord",["1","2","3"]);

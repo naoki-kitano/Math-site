@@ -30,14 +30,6 @@ function emphasize(f:TrigFigure,first:TriangleSide,second?:TriangleSide){
 }
 // All lengths are Euclidean in the plane. Perspective drawings are explicitly identified.
 export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
- "m1-sine-law":[
-  tri("辺は向かいの角と組にする",m`$a=BC$ は $A$ の向かい、$b=CA$ は $B$ の向かい、$c=AB$ は $C$ の向かいです。`,4,5,60,["A","B","C"],["a","b","c"]),
-  tri("既知の組から別の辺へ",m`$a=2,A=30^\circ$ と $B=90^\circ$。$\frac b{\sin90^\circ}=\frac2{\sin30^\circ}$。`,4,2*Math.sqrt(3),30,[m`A\ (30^\circ)`,"B","C"],["2","b",m`2\sqrt3`],[[0,1,2]]),
- ],
- "m1-sine-circumcircle":[
-  {title:"弦とその対角、外接円の半径",description:m`$BC=6$、$\angle BAC=30^\circ$。$\frac6{\sin30^\circ}=12=2R$ なので半径は $6$ です。`,points:[{x:0,y:6,label:m`A\ (30^\circ)`},{x:-3,y:-3*Math.sqrt(3),label:"B"},{x:3,y:-3*Math.sqrt(3),label:"C"},{x:0,y:0,label:"O",labelOffset:[0,33]}],edges:[{from:0,to:1},{from:0,to:2},{from:1,to:2,label:"6",color:teal},{from:3,to:0,label:"R",dashed:true,labelOffset:[-21,78]}],circle:{x:0,y:0,r:6}},
-  {title:"半径から弦の長さへ",description:m`$R=3,\ A=60^\circ$ なら $BC=2\cdot3\sin60^\circ=3\sqrt3$。`,points:[{x:0,y:3,label:m`A\ (60^\circ)`},{x:-1.5*Math.sqrt(3),y:-1.5,label:"B"},{x:1.5*Math.sqrt(3),y:-1.5,label:"C"},{x:0,y:0,label:"O",labelOffset:[-42,0]}],edges:[{from:0,to:1},{from:0,to:2},{from:1,to:2,label:"a",color:teal},{from:3,to:0,label:"3",dashed:true,labelOffset:[26,20]}],circle:{x:0,y:0,r:3}},
- ],
  "m1-cosine-law-side":[
   tri("二辺にはさまれる角",m`$b=3,c=4$ の間の角は $A=60^\circ$。求める辺 $a$ はその向かいです。`,3,4,60,[m`A\ (60^\circ)`,"B","C"],["a","3","4"]),
   tri("鈍角でも同じ対応",m`$b=c=2,\ A=120^\circ$。$\cos120^\circ<0$ なので $a^2=4+4-8\left(-\frac12\right)=12$。`,2,2,120,[m`A\ (120^\circ)`,"B","C"],["a","2","2"]),
@@ -67,8 +59,6 @@ export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
 // Both the explanation and the worked example use the same actual axes,
 // coordinates, angle markers and projections. Only the reveal stage changes.
 const startingNotes:Record<string,string[]>={
- "m1-sine-law":[m`$a$ と $A$、$b$ と $B$ が向かい合う組です。`,m`$a=2,A=30^\circ,B=90^\circ$。求める辺は $b$ です。`],
- "m1-sine-circumcircle":[m`$BC=6$、$\angle BAC=30^\circ$。求めるのは半径 $R$ です。`,m`半径は $3$、$\angle BAC=60^\circ$。求めるのは弦 $BC=a$ です。`],
  "m1-cosine-law-side":[m`$3,4$ の二辺にはさまれる角が $60^\circ$ です。`,m`$2,2$ の二辺にはさまれる角が $120^\circ$ です。`],
  "m1-cosine-law-angle":[m`$A$ の向かいが $4$、$A$ をはさむ二辺が $3,3$ です。`,m`$A$ の向かいが $\sqrt3$、$A$ をはさむ二辺が $1,1$ です。`],
  "m1-triangle-choice":[m`$a=2$ と対角 $A=30^\circ$ の組を、$b$ と $B=60^\circ$ へ結びます。`,m`$CB_1=CB_2=1$。どちらも辺の条件を満たします。`],
@@ -85,7 +75,7 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
   emphasize(f,"BC");
   f.angle={vertex:0,a:1,b:2,radius:22,color:teal};
  }
- if(slug==='m1-sine-law'||(slug==='m1-triangle-choice'&&index===0)){
+ if(slug==='m1-triangle-choice'&&index===0){
   emphasize(f,"BC","AC");
   f.angles=[{vertex:0,a:1,b:2,radius:23,color:teal}];
   if(!f.right?.some(([,j])=>j===1))f.angles.push({vertex:1,a:0,b:2,radius:19,color:ochre});
@@ -97,7 +87,6 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
  }
  if(slug==='m1-triangle-area')f.angle={vertex:0,a:1,b:2,radius:21,color:ochre};
  if(slug==='m1-measurement'&&index===1)emphasize(f,"AC","AB");
- if(slug==='m1-sine-law'&&index===1)f.edges[2].label=undefined;
  if(slug==='m1-triangle-choice'&&index===0)f.edges[2].label=undefined;
  if(slug==='m1-triangle-area'&&index===0){
   const C=f.points[2];f.points.push({x:C.x,y:0,label:'H',labelOffset:[0,22]});f.edges.push({from:3,to:2,label:'h',color:teal,labelOffset:[25,0]});f.right=[[1,3,2]];
@@ -113,7 +102,6 @@ export default function MathOneTrigDiagrams({slug,index,step,complete}:{slug:str
  // The prompt and worked steps are already on screen. Keep a caption
  // when it names a new construction or connects the problem's notation.
  const bridge=!full&&(
-  (slug==="m1-sine-law"&&index===0)||
   slug==="m1-triangle-area"||(slug==="m1-measurement"&&index===0)||
   (slug==="m1-triangle-choice"&&index===1));
  return <Math1TrigPlane {...props} note={f.description} noteForReader={!bridge}/>;
