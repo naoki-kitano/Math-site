@@ -82,8 +82,8 @@ test('math A chapters 2–5 preserve all planned pages and every review decision
  }
 });
 test('all new formulas and captions are strict and preserve literal TeX commands',async()=>{
- const space=await get('../../tests/fixtures/space-figures'),int=await get('matha-integer-figures');
- const diagrams=banks.flatMap(b=>b.lesson.examples.flatMap((_,j)=>[space.spaceFigure(b.lesson.slug,j),int.integerFigure(b.lesson.slug,j)]).filter(Boolean));
+ const space=await get('../../tests/fixtures/space-figures');
+ const diagrams=banks.flatMap(b=>b.lesson.examples.flatMap((_,j)=>[space.spaceFigure(b.lesson.slug,j)]).filter(Boolean));
  for(const text of strings({lessons,exercises,diagrams})){
   assert.ok([...text].every(c=>c.charCodeAt(0)>=32||c==='\n'||c==='\r'),'lost command '+text);
   assert.equal((text.match(/\$/g)||[]).length%2,0,text);
@@ -92,6 +92,27 @@ test('all new formulas and captions are strict and preserve literal TeX commands
    katex.renderToString(tex,{throwOnError:true,strict:'error'});
   }
  }
+});
+test('integer diagrams come from the actual worked step, with typeset quantities and a reading alternative',async()=>{
+ const {loadDisplay}=await import('../scripts/test-display-module.mjs');
+ const {createElement}=await import('react');
+ const {renderToStaticMarkup}=await import('react-dom/server');
+ const {picture}=await loadDisplay('StepPicture');
+ const {StillIllustrations}=await loadDisplay('DiagramLayout');
+ const {illustratedStep}=await get('../lib/example-diagram-order');
+ const diagrams=new Set();
+ for(const lesson of i.mathAChapter5Lessons)for(const [index,example] of lesson.examples.entries()){
+  assert.equal(illustratedStep(lesson.slug,index),undefined);
+  for(const {drawing} of example.steps){
+   if(!drawing)continue;
+   const svg=renderToStaticMarkup(createElement(StillIllustrations.Provider,{value:true},picture(drawing,'integer')));
+   assert.match(svg,/<svg [^>]*aria-label="[^"]+"/,lesson.slug);
+   assert.match(svg,/<math /,lesson.slug);
+   assert.doesNotMatch(svg,/math-error|katex-error/);
+   diagrams.add(drawing.kind);
+  }
+ }
+ for(const kind of ['euclidean-cut','coordinate-planes','integer-activity'])assert.ok(diagrams.has(kind),kind);
 });
 test('geometry answers retain feasible triangles, inner/outer ratios and positive lengths',async()=>{
  const {geoAudit}=await get('matha-geometry-questions');

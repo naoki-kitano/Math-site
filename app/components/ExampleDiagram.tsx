@@ -1,5 +1,4 @@
 import LessonDiagrams from "./LessonDiagrams";
-import MathAIntegerDiagrams from "./MathAIntegerDiagrams";
 import MathCDiagrams from "./MathCDiagrams";
 import JuniorDiagrams from "./JuniorDiagrams";
 
@@ -10,8 +9,7 @@ export default function ExampleDiagram({slug,index,exampleId}:Props) {
  const props={slug,index};
  if(slug.startsWith("jr-"))return <JuniorDiagrams {...props} exampleId={exampleId}/>;
  if(slug.startsWith("mc-"))return <MathCDiagrams {...props}/>;
- if(slug.startsWith("ma-"))return <MathAIntegerDiagrams {...props}/>;
- // The math I drawings belong to individual steps, including chapter reviews.
- if(slug.startsWith("m1-"))return null;
+ // Math I and A attach each diagram to the step that uses it.
+ if(slug.startsWith("m1-")||slug.startsWith("ma-"))return null;
  return <LessonDiagrams {...props}/>;
 }

@@ -227,8 +227,15 @@ export const mathAIntegerTopics=[
  "一回に一個か二個取り、最後を取った人が勝つ石取りでは、小さい個数から双方の手を調べます。一個・二個なら今取って勝ち、三個ならどちらを取っても相手が残りを取ります。",
  "三の倍数個を相手へ渡し、相手が一個なら二個、二個なら一個と返せば、再び三の倍数個を渡せます。偶然勝った実験ではなく、相手のどちらの手にも対応できる理由で説明します。"
  ],"数を調べて見つけた規則が、次の一手でも保たれるか確かめます。",[
- S("square-tiling","同じ正方形で敷き詰める","一辺の最大値を求めてから、縦横の枚数を掛けます。",pairs.map(([a,b])=>i.tiling(a,b))),
- S("stone-strategy","相手の二通りの手に備える","手番を渡すときの残りを三の倍数にそろえます。",[7,8,6,10,11,9,13,14,12].map(i.stones))
+ {...S("square-tiling","同じ正方形で敷き詰める","一辺の最大値を求めてから、縦横の枚数を掛けます。",pairs.map(([a,b])=>i.tiling(a,b))),
+  example:{title:"最も大きな正方形で敷く",prompt:m`縦 $30$、横 $42$ の長方形を、辺に沿って同じ正方形で敷き詰めます。一辺を最大の整数にすると何枚必要ですか。`,steps:[
+    {title:"",text:m`一辺は縦も横も割り切るので、最大で $6$。縦 $5$ 枚、横 $7$ 枚で $5\times7=35$ 枚です。`,drawing:{kind:"integer-activity",task:{mode:"tiles"}}},
+  ]}},
+ {...S("stone-strategy","相手の二通りの手に備える","手番を渡すときの残りを三の倍数にそろえます。",[7,8,6,10,11,9,13,14,12].map(i.stones)),
+  example:{title:"後手が合わせる数",prompt:m`石が $15$ 個あります。二人で交互に $1$ 個か $2$ 個ずつ取り、最後を取った人が勝ちます。後手は必ず勝てますか。`,steps:[
+    {title:"",text:m`先手の取り方は二通りです。どちらでも後手が合わせて $3$ 個にできます。`,drawing:{kind:"integer-activity",task:{mode:"stones"}}},
+    {title:"",text:m`毎回、二人の合計を $3$ 個にすれば、後手は自分の $5$ 回目に最後の石を取れます。`,tex:m`15\to12\to9\to6\to3\to0`},
+  ]}}
  ],sections[3])
 ];
 // Preparation stays available in records; only the operation used next is shown.
