@@ -9,7 +9,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 
 import {displayCompiler} from "../scripts/test-display-module.mjs";
-import { contentModule } from "../scripts/content-module.mjs";
+import { contentModule,loadContent } from "../scripts/content-module.mjs";
 const compile = path => ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const url = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
 const contentURL = contentModule(new URL('../app/content/lessons.ts',import.meta.url));
@@ -875,11 +875,26 @@ test('derivative figures match example points and preserve interval endpoints',a
   for(const list of Object.values(derivativeFigures))for(const d of Object.values(list)){
     for(const p of d.points||[])assert.ok(d.curves.some(c=>Math.abs(c.value(p.x)-p.y)<1e-12),d.title);
   }
-  for(const d of Object.values(derivativeFigures['closed-interval-extrema'])){
-    assert.equal(d.curves[0].to,2);
-    assert.ok(d.points.every(p=>!p.open));
-    assert.ok(d.points.some(p=>p.x===d.curves[0].from));
-    assert.ok(d.points.some(p=>p.x===d.curves[0].to));
+  const {intervalValues}=await loadContent("interval-values");
+  const tasks=lessons.flatMap(l=>l.examples.flatMap(e=>e.steps.filter(s=>s.drawing?.kind==="interval-values")));
+  assert.equal(tasks.length,3);
+  for(const {drawing} of tasks){
+    const [left,right]=drawing.task.bounds;
+    const {xs,heights,lowAt,highAt}=intervalValues(drawing.task);
+    assert.equal(xs.at(0),left);
+    assert.equal(xs.at(-1),right);
+    assert.equal(new Set(xs).size,xs.length);
+    const [a,b,c,d]=drawing.task.curve;
+    const f=x=>a*x**3+b*x*x+c*x+d;
+    assert.deepEqual(xs.map(f),heights);
+    for(const x of xs.slice(1,-1))assert.equal(3*a*x*x+2*b*x+c,0);
+    const low=Math.min(...heights),high=Math.max(...heights);
+    assert.deepEqual(highAt,xs.filter(x=>f(x)===high));
+    assert.deepEqual(lowAt,xs.filter(x=>f(x)===low));
+    for(let j=0;j<=120;j++){
+      const height=f(left+(right-left)*j/120);
+      assert.ok(low<=height&&height<=high);
+    }
   }
 });
 test('integral diagrams preserve positive heights, intersections, and area values',async()=>{

@@ -15,7 +15,9 @@ import chapterSixData from "./chapter6.json";
 import {derivativeExample} from "./derivative-read";
 import {rateExample} from "./rate";
 import {variationSets} from "./variation-chapter";
-import {variationExercise} from "./variation-exercises";
+import {levelExample} from "./cubic-level";
+import {closedExample} from "./interval-values";
+import {variationExample,variationExercise} from "./variation-exercises";
 import {areaQuestion,areaExample,type AreaQuestion,type AreaExample} from "./area-exercises";
 import chapterSevenData from "./chapter7.json";
 import mathThreeChapterOneData from "./math3-chapter1.json";
@@ -90,6 +92,8 @@ export type StepDrawing = {
   | {kind:"trig-cancel"; task: import("../lib/factor-division").TrigFactor}
   | {kind:"cancel"; task: import("../lib/factor-division").Cancellation}
   | {kind:"gap"; task: import("../lib/area-gap").AreaTask; keepWithText?:true}
+  | {kind:"cubic-level"; task: import("./cubic-level").LevelTask}
+  | {kind:"interval-values"; task: import("./interval-values").ClosedInterval}
   | {kind:"variation"; task: import("../lib/polynomial-variation").Variation}
   | {kind:"box"; task: import("../lib/box-geometry").BoxTask}
   | {kind:"confidence"; task: import("../lib/confidence").ConfidenceComparison}
@@ -247,7 +251,8 @@ const chapterFiveExample=reader<Example>(["id","title","guidedIds"],[spec("decad
 lessons.push(...chapterFiveData.lessons.map(l=>({...l,examples:l.examples.map(chapterFiveExample)})) as Lesson[]);
 exercises.push(...chapterFiveData.exercises as Exercise[]);
 const chapterSixExample=reader<Example>(["id","title","guidedIds"],[
- spec("rate",rateExample),spec("derivative",derivativeExample)
+ spec("rate",rateExample),spec("derivative",derivativeExample),
+ spec("variation",variationExample),spec("interval",closedExample),spec("comparison",levelExample)
 ]);
 lessons.push(...chapterSixData.lessons.map(l=>({...l,examples:l.examples.map(chapterSixExample)})) as Lesson[]);
 const chapterSixExercises=chapterSixData.exercises as (Exercise|{variationSet:keyof typeof variationSets})[];

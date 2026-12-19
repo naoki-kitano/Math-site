@@ -1,55 +1,18 @@
 "use client";
 import CoordinateDiagram, {type CoordinateDiagramProps as Diagram} from "./CoordinateDiagram";
 const blue="#42648b";
-const cubic=(sign:number,shift:number,title:string,description:string):Diagram=>({
- title,description,xRange:[-2.5,2.5],yRange:[-4+shift,4+shift],
- curves:[{label:sign===1?(shift===0?"$y=x^3-3x$":"$y=x^3-3x+"+shift+"$"):"$y=-x^3+3x+"+shift+"$",value:x=>sign*(x*x*x-3*x)+shift}],
- points:[{x:-1,y:2*sign+shift,label:"$(-1,"+(2*sign+shift)+")$"},{x:0,y:shift,label:"縦軸との交点 $(0,"+shift+")$"},{x:1,y:-2*sign+shift,label:"$(1,"+(-2*sign+shift)+")$"}]
-});
-const interval=(from:number):Diagram=>({
- title:"端点と内部の候補を同じ図で比べる",description:"指定区間の曲線だけをかいています。同じ最大値・最小値をとる点があれば、すべて残します。",
- xRange:[from-.5,2.5],yRange:[-3,3],curves:[{label:"$y=x^3-3x$、$"+from+"\\le x\\le2$",value:x=>x*x*x-3*x,from,to:2}],
- points:(from===0?[0,1,2]:[-2,-1,1,2]).map(x=>({x,y:x*x*x-3*x,label:"$("+x+","+(x*x*x-3*x)+")$"}))
-});
 const checkCubic=(x:number)=>x**3+3*x**2-1;
-const flat:Diagram={title:"水平でも、増加から減少には変わらない",description:"原点を通過するときに接線は水平になりますが、その前後とも右上がりです。",
- xRange:[-2,2],yRange:[-3,3],curves:[{label:"$y=x^3$",value:x=>x*x*x},{label:"原点での接線 $y=0$",value:()=>0,dashed:true,color:blue}],points:[{x:0,y:0,label:"$(0,0)$ は極値をとる点ではない"}]};
 export const derivativeFigures:Record<string,Record<number,Diagram>>={
  "tangent-line":{
-  0:{title:"高さは正で、傾きは負",description:"横の位置が $-2$ なら、横の変化は $x+2$ です。点 $(-2,5)$ を通り、傾きは $-4$ です。",xRange:[-4,1],yRange:[-4,10],
+  0:{title:"高さは正で、傾きは負",pairedDescription:"",description:"横の位置が $-2$ なら、横の変化は $x+2$ です。点 $(-2,5)$ を通り、傾きは $-4$ です。",xRange:[-4,3],yRange:[-2,7],
    curves:[{label:"$y=x^2+1$",value:x=>x*x+1,color:"#176c82"},{label:"接線 $y=-4x-3$",value:x=>-4*x-3,color:"#936114"}],points:[{x:-2,y:5,label:"接点 $(-2,5)$"}]},
-  1:{title:"水平な接線",description:"傾きが $0$ なので、接点の高さ $2$ がそのまま直線の高さになります。",xRange:[-2,4],yRange:[-1,7],
+  1:{title:"水平な接線",pairedDescription:"",description:"傾きが $0$ なので、接点の高さ $2$ がそのまま直線の高さになります。",xRange:[-2,4],yRange:[-1,7],
    curves:[{label:"$y=x^2-2x+3$",value:x=>(x-1)**2+2,color:"#176c82"},{label:"接線 $y=2$",value:()=>2,color:"#936114"}],points:[{x:1,y:2,label:"接点 $(1,2)$"}]}
  },
- "derivative-sign":{
-  0:cubic(1,0,"正・負・正を、上がる・下がる・上がるへ","横軸より上か下かではなく、右へ進むときの向きを見ます。"),
-  1:cubic(-1,1,"係数の負号で増減が逆になる","左では減少、中央では増加、右では減少です。")
- },
- "local-extrema":{
-  0:cubic(1,0,"山と谷の高さを元の式で読む","山の横の値は $-1$、高さは $2$。谷の横の値は $1$、高さは $-2$ です。"),
-  1:{...flat,title:"水平でも極値とは限らない",description:"$(0,1)$ で接線が水平ですが、両側とも増加しているため極値ではありません。",curves:[{label:"$y=x^3+1$",value:x=>x*x*x+1},{label:"接線 $y=1$",value:()=>1,dashed:true,color:blue}],points:[{x:0,y:1,label:"$(0,1)$"}]}
- },
- "graph-sketch":{
-  0:cubic(1,0,"増減表と曲線を照合する","表の上がり下がりと曲線の向きをそろえ、山と谷を正しい高さに置きます。"),
-  1:cubic(-1,1,"左上から右下へ伸びる曲線","山と谷を逆にしないよう、導関数の符号と高さを別々に確認します。"),
-  2:flat
- },
- "closed-interval-extrema":{0:interval(0),1:interval(-2)},
- "derivative-applications":{
-  0:cubic(1,1,"単調な区間ごとに交点を数える","山は横軸より上、谷は横軸より下です。三つの単調な区間で、一度ずつ横軸を横切ります。"),
-  1:{title:"増加する関数で高さを比べる",description:"グラフは全体で右上がりです。高さ $2$ 以上になるのは、$x=1$ とその右側です。",xRange:[-2,2],yRange:[-4,5],
-   curves:[{label:"$y=x^3+x$",value:x=>x*x*x+x},{label:"$y=2$",value:()=>2,color:blue}],points:[{x:1,y:2,label:"境界 $(1,2)$、解は $x\\ge1$"}]},
-  2:{title:"指定された範囲で最も低い点を見る",description:"$x\\ge0$ の曲線は、いったん下がり、$x=1$ から上がります。最小値がゼロなので、全範囲で負にはなりません。",xRange:[-.5,3],yRange:[-1,5],
-   curves:[{label:"$y=x^3-3x+2$、$x\\ge0$",value:x=>x*x*x-3*x+2,from:0}],points:[{x:0,y:2,label:"端点 $(0,2)$"},{x:1,y:0,label:"最小の点 $(1,0)$、等号は $x=1$ のみ"}]}
- },
  "chapter-six-check":{
-  0:{title:"接点で高さと傾きが一致する",description:"接線が曲線を横切る場合も、接点での傾きは同じです。",xRange:[-3.4,1.4],yRange:[-2,4],
+  0:{title:"接点で高さと傾きが一致する",pairedDescription:"接線が曲線を横切る場合も、接点での傾きは同じです。",description:"接線が曲線を横切る場合も、接点での傾きは同じです。",xRange:[-3.4,1.4],yRange:[-2,4],
    curves:[{label:"$y=x^3+3x^2-1$",value:checkCubic},{label:"接線 $y=-3x-2$",value:x=>-3*x-2,color:blue}],
-   points:[{x:-1,y:1,label:"接点 $(-1,1)$"}]},
-  1:{title:"両端と内部の高さを比べる",description:"同じ高さの点を破線で結びます。",xRange:[-3.5,1.5],yRange:[-2,4],
-   curves:[{label:"$y=x^3+3x^2-1$、$-3\\le x\\le1$",value:checkCubic,from:-3,to:1}],
-   segments:[{from:[-3,-1],to:[0,-1],dashed:true,color:blue},{from:[-2,3],to:[1,3],dashed:true,color:blue}],
-   points:[-3,-2,0,1].map(x=>({x,y:checkCubic(x),label:`$(${x},${checkCubic(x)})$`}))}
+   points:[{x:-1,y:1,label:"接点 $(-1,1)$"}]}
  }
 };
 export default function DerivativeDiagrams({slug,index}:{slug:string;index:number}){

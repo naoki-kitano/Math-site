@@ -486,3 +486,81 @@ test("the derivative graph and the two slots of a tangent agree with point and s
     assert.equal(q.steps[2].tex,i?"y=2":"y=-4x-3");
   }
 });
+
+test("variation and closed-interval examples use the roots of the actual polynomial",async()=>{
+  const {lessons}=await loadContent("lessons");
+  const {variation,polynomialTex}=await loadContent("../lib/polynomial-variation");
+  const {intervalValues}=await loadContent("interval-values");
+  const find=slug=>lessons.find(l=>l.slug===slug).examples;
+  const graphs=["derivative-sign","local-extrema","graph-sketch"].flatMap(find);
+  assert.equal(graphs.length,7);
+  for(const q of graphs){
+    const {kind,task:{curve,goal}}=q.steps.at(-1).drawing;
+    assert.equal(kind,"variation");
+    assert.ok(q.prompt.includes("f(x)="+polynomialTex(curve)));
+    const {roots,heights,signs}=variation(curve);
+    const [a,b,c,d]=curve;
+    const f=x=>a*x**3+b*x*x+c*x+d;
+    assert.deepEqual(roots.map(f),heights);
+    for(const [i,x] of roots.entries()){
+      assert.equal(3*a*x*x+2*b*x+c,0);
+      assert.equal(Math.sign(f(x)-f(x-.05)),signs[i]);
+      assert.equal(Math.sign(f(x+.05)-f(x)),signs[i+1]);
+    }
+    if(goal==="graph-sketch")assert.ok(q.steps.at(-1).text.includes(`(0,${d})`));
+    if(roots.length===1)assert.ok(q.steps.at(-1).text.includes("極値はありません"));
+  }
+  const closed=[...find("closed-interval-extrema"),find("chapter-six-check")[1]];
+  for(const [i,q] of closed.entries()){
+    const end=q.steps.at(-1),task=end.drawing.task;
+    const {xs,lowAt,highAt,heights}=intervalValues(task);
+    assert.deepEqual(xs,[[-1,0,1],[-2,-1,1,2],[-3,-2,0,1]][i]);
+    assert.deepEqual(highAt,[[0],[-1,2],[-2,1]][i]);
+    assert.deepEqual(lowAt,[[-1],[-2,1],[-3,0]][i]);
+    assert.ok(q.steps[1].tex.includes(xs.join("&"))&&q.steps[1].tex.includes(heights.join("&")));
+    assert.ok([lowAt,highAt].every(set=>end.tex.includes(`(x=${set.join(",")})`)));
+  }
+  // A stationary endpoint must not appear a second time among interior points.
+  const curve=[1,0,-3,0];
+  assert.deepEqual(intervalValues({curve,bounds:[-1,1]}).xs,[-1,1]);
+  assert.throws(()=>intervalValues({curve,bounds:[1,-1]}));
+});
+
+test("the crossings, answer ray and equality case agree with the cubic in each prompt",async()=>{
+  const {lessons}=await loadContent("lessons");
+  const {polynomialTex,valueAt,slopeAt}=await loadContent("../lib/polynomial-variation");
+  const {levelProblems,crossing}=await loadContent("cubic-level");
+  const examples=lessons.find(l=>l.slug==="derivative-applications").examples;
+  for(const [i,q] of examples.entries()){
+    const step=q.steps.at(-1),{goal}=step.drawing.task;
+    assert.equal(step.drawing.kind,"cubic-level");
+    assert.equal(goal,["count","decreasing","minimum"][i]);
+    const {curve,left,right}=levelProblems[goal];
+    const f=x=>valueAt(curve,x),df=x=>slopeAt(curve,x);
+    assert.ok(q.prompt.includes(polynomialTex(curve)));
+    if(goal==="count"){
+      const cuts=[left,-1,1,right];
+      assert.deepEqual(cuts.map(f).map(Math.sign),[-1,1,-1,1]);
+      for(const [j,b] of cuts.slice(1).entries()){
+        const root=crossing(curve,cuts[j],b);
+        assert.ok(root>cuts[j]&&root<b&&Math.abs(f(root))<1e-12);
+      }
+      assert.throws(()=>crossing(curve,0,.1));
+      assert.ok(step.text.includes("$3$ 個"));
+    }else if(goal==="decreasing"){
+      assert.equal(f(-1),3);
+      for(let i=-16;i<=16;i++){
+        assert.ok(df(i/10)<0);
+        assert.equal(f(i/10)>=3,i<=-10);
+      }
+      assert.equal(step.tex,String.raw`x\le -1`);
+    }else{
+      assert.equal(left,0);assert.equal(f(0),2);assert.equal(f(1),0);
+      for(let i=0;i<=20;i++){
+        assert.equal(Math.sign(df(i/10)),Math.sign(i-10));
+        assert.equal(f(i/10)>0,i!==10);
+      }
+      assert.ok(step.text.includes("$x=1$"));
+    }
+  }
+});

@@ -67,14 +67,14 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="triangle-measure"||kind==="triangle-center"){
       const expected={height:7,similar:4,extension:5,median:7,in:2,out:5,right:6};
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
-    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact","radius"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components","power-order","rate","slope-graph"].includes(kind)?4:5),"missing labels");
+    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact","radius"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="cubic-level"||kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components","power-order","rate","slope-graph"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -92,7 +92,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -711,6 +711,112 @@ export async function sampleLinked(svg,{kind,task}){
           const distances=points.map(([x,y])=>Math.hypot(x-cx,y-cy));
           check(distances.every((d,k)=>k===i||d>distances[i]+4),"ambiguous label "+axes[i+2]);
         });
+      }
+    }
+  }
+  function checkCubicLevel(t){
+    const count=task.goal==="count",decreasing=task.goal==="decreasing";
+    const [ox,oy,sx,sy]=count?[165,150,67,28]:decreasing?[168,119,77,13.5]:[42,169,118,29];
+    const f=u=>decreasing?-(u**3)-2*u:u**3-3*u+(count?1:2);
+    const right=decreasing?1.6:2.1;
+    const left=count?-2.1:decreasing?-1.6:0;
+    const unit=x=>Math.min(1,Math.max(0,x));
+    const validate=(curve,start,end)=>{
+      const xy=curve.getAttribute("d").replace(/[MC]/g,"").trim().split(/\s+/).map(Number);
+      const blend=(k,p)=>xy[k]*(1-p)**3+3*xy[2+k]*p*(1-p)**2+3*xy[4+k]*p*p*(1-p)+xy[6+k]*p**3;
+      for(const p of [0,.17,.5,.76,1]){
+        const u=start+(end-start)*p;
+        compare(blend(0,p),ox+sx*u);
+        compare(blend(1,p),oy-sy*f(u));
+      }
+    };
+    validate(required("[data-underlay]"),left,right);
+    if(decreasing){
+      const x=ox-sx,h=oy-sy*3;
+      compare(attr("[data-bound]","y1"),h);
+      const active=svg.querySelector("[data-selected]");
+      const projection=unit((t-.7)/.21);
+      if(active){
+        validate(active,-1,-1+(left+1)*unit((t-.38)/.3));
+        compare(attr("[data-projection]","x1"),x);
+        compare(attr("[data-projection]","y2"),h+(oy-h)*projection);
+      }
+      check(!!svg.querySelector("[data-answer-ray]")===(projection===1),"early answer");
+      if(projection===1){
+        compare(attr("[data-answer-ray]","x1"),x);
+        compare(attr("[data-answer-ray]","y1"),oy);
+        check(attr("[data-answer-ray]","x2")<x,"wrong side of boundary");
+      }
+    }else{
+      if(count)for(const v of [-1,1]){
+        const mark=required('rect[data-turn="'+v+'"]');
+        compare(val(mark,"x")+4,ox+sx*v);
+        compare(val(mark,"y")+4,oy-sy*f(v));
+      }
+      const ends=count?[left,-1,1,right]:[left,1,right];
+      for(const [i,b] of ends.slice(1).entries()){
+        const a=ends[i],u=unit((t-.32*i)/.28);
+        const path=svg.querySelector('[data-section="'+i+'"]');
+        check(!!path===(u>0),"segment timing");
+        if(!path)continue;
+        const q=a+u*(b-a);
+        validate(path,a,q);
+        if(count){
+          const dot=svg.querySelector('[data-zero="'+i+'"]');
+          check(!!dot===(f(a)*f(q)<=0),"missing or premature crossing");
+          if(dot){
+            const valX=(val(dot,"cx")-ox)/sx;
+            check(valX>a&&valX<b,"crossing outside monotone piece");
+            compare(f(valX),0);compare(val(dot,"cy"),oy);
+          }
+        }
+      }
+      if(!count){
+        const p=unit((t-.63)/.28);
+        compare(attr("[data-contact-level]","y2"),oy+37*(1-p));
+        check(!!svg.querySelector("[data-min]")===(p===1),"wrong equality case");
+        if(p===1)compare(attr("[data-min]","cx"),ox+sx);
+      }
+    }
+  }
+  function intervalValuesAt(t){
+    const {curve:[a,b,c,d],bounds:[lo,hi]}=task;
+    const f=u=>a*u**3+b*u*u+c*u+d;
+    const det=b*b-3*a*c;
+    const roots=[-1,1].map(sign=>(-b+sign*Math.sqrt(det))/(3*a)).sort((x,y)=>x-y);
+    const xs=[lo,...roots.filter(v=>v>lo&&v<hi),hi];
+    const high=Math.max(...xs.map(f)),low=Math.min(...xs.map(f));
+    const x=u=>68+224*(u-lo)/(hi-lo),y=v=>55+92*(high-v)/(high-low);
+    check(low<0&&high>0,"check level scale");
+    const path=required("[data-curve]").getAttribute("d").replace(/[MC]/g,"").trim().split(/\s+/).map(Number);
+    const blend=(k,p)=>path[k]*(1-p)**3+3*path[2+k]*p*(1-p)**2+3*path[4+k]*p*p*(1-p)+path[6+k]*p**3;
+    for(const p of [0,.1,.35,.5,.89,1]){
+      const u=lo+(hi-lo)*p;
+      compare(blend(0,p),x(u));compare(blend(1,p),y(f(u)));
+    }
+    const levels=all("[data-level]"),points=all("[data-candidate]");
+    check(levels.length===2&&points.length===xs.length,"lost candidate");
+    for(const [i,group] of levels.entries()){
+      const line=group.querySelector("line");
+      const p=Math.min(1,Math.max(0,(t-(i ? .5 : .025))/.38));
+      const value=i?low:high;
+      compare(val(line,"y1"),val(line,"y2"));
+      compare(val(line,"y1"),(i?172:29)*(1-p)+y(value)*p);
+      check(!!group.querySelector("[data-tex]")===(p===1),"level shown too early");
+      if(p===1){
+        check(group.querySelector("[data-tex]").dataset.tex===String(value),"level height");
+        const color=line.getAttribute("stroke");
+        check(points.every((g,j)=>(g.querySelector("circle").getAttribute("fill")===color)===(f(xs[j])===value)),"wrong tied value");
+      }
+    }
+    for(const [i,g] of points.entries()){
+      const u=xs[i],dot=g.querySelector("circle");
+      compare(val(dot,"cx"),x(u));compare(val(dot,"cy"),y(f(u)));
+      const labels=[...g.querySelectorAll("[data-tex]")];
+      check(labels.map(n=>n.dataset.tex).join(",")===[u,f(u)].join(","),"wrong column");
+      for(const node of labels){
+        const box=node.closest("foreignObject");
+        compare(val(box,"x")+val(box,"width")/2,x(u));
       }
     }
   }
@@ -3039,6 +3145,8 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="cubic-level")checkCubicLevel(t);
+      else if(kind==="interval-values")intervalValuesAt(t);
       else if(kind==="slope-graph")checkSlopeGraph(t);
       else if(kind==="rate")checkRate(t);
       else if(kind==="decade")decadeAt(t);

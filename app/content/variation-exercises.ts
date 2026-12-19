@@ -1,4 +1,4 @@
-import type {Exercise,Step} from "./lessons";
+import type {Example,Exercise,Step} from "./lessons";
 import type {ReviewAlternate} from "./review-alternates";
 import {polynomialTex,variation,type Cubic,type Variation,type VariationGoal} from "../lib/polynomial-variation";
 
@@ -125,6 +125,11 @@ function worked(task:Variation){
   }
   steps.push({...last,drawing:{kind:"variation",task}});
   return {prompt:statement(task),answer,hints:hints(task),steps};
+}
+
+export function variationExample({variation:task,...meta}:Pick<Example,"title"|"id"|"guidedIds">&{variation:Variation}):Example{
+  const {prompt,steps}=worked(task);
+  return {...meta,prompt,steps};
 }
 
 export function variationExercise(source:VariationQuestion):Exercise{
