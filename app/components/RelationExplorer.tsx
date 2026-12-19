@@ -137,13 +137,13 @@ function DotProjection({onCompletionChange,onContinue,onBack,onProgressChange}:F
   <h3>{["内積とベクトルの向き","垂線の足と内積の符号","成分どうしを掛けて足す理由"][stage]}</h3>
   <div data-step-content="">
   {stage===2?<div className="component-proof">
-    <p><MathText text={m`$\vec a=(a_1,a_2)$、$\vec b=(b_1,b_2)$ とします。同じ始点から描いた二本の終点間の距離の二乗を、余弦定理と座標で表します。`}/></p>
+    <p><MathText text={m`$\vec a=(a_1,a_2)$、$\vec b=(b_1,b_2)$ とします。始点をそろえ、終点間の距離の二乗を余弦定理と座標で表します。`}/></p>
     <Formula tex={m`|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2\vec a\cdot\vec b`} display/>
     <Formula tex={m`=(a_1-b_1)^2+(a_2-b_2)^2`} display/>
-    <p><MathText text={m`下の式を展開し、両方にある $|\vec a|^2+|\vec b|^2$ を引くと、残るのは積の項です。`}/></p>
+    <p><MathText text={m`差の平方を展開し、共通の $|\vec a|^2+|\vec b|^2$ を引くと、積の項が残ります。`}/></p>
     <Formula tex={m`-2\vec a\cdot\vec b=-2a_1b_1-2a_2b_2`} display/>
     <Formula tex={m`\vec a\cdot\vec b=a_1b_1+a_2b_2`} display/>
-    <p><MathText text={m`一方が $\vec0$ なら角度は定めず、内積を $0$ とします。成分の式も $0$ です。`}/></p>
+    <p><MathText text={m`$\vec0$ との内積は $0$ と定めます。角度は定まりません。`}/></p>
    </div>:<>
   {stage===0?<><p><MathText text={m`$\vec0$ でない $\vec a,\vec b$ のなす角を $\theta$ とします。$\vec b$ の先から $\vec a$ に沿う直線へ垂線を下ろします。`}/></p>
     <Formula tex={m`\vec a\cdot\vec b=|\vec a|\textcolor{#936114}{(|\vec b|\cos\theta)}`} display/>

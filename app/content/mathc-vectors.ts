@@ -110,8 +110,33 @@ export const vectorBanks=[
      {title:"",text:m`求められません。$\vec 0$ は向きが定まらず、長さも $0$ なので、成分をその長さで割れません。`},
    ]}}
  ],sec[0]),
- C(chapter,"vector-dot","内積の意味と計算","二つの向きの関係を、一つの数で表します。",[m`$\vec0$ でない二つのベクトルを同じ始点で描き、そのなす角を $\theta$ とすると $\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta$。一方が $\vec0$ なら内積は $0$ と定めます。`,m`余弦定理の $|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a||\vec b|\cos\theta$ と成分での展開を比べると、$(a_1,a_2)\cdot(b_1,b_2)=a_1b_1+a_2b_2$ が得られます。`],m`成分が分かれば同じ方向の成分どうしを掛けて足します。長さとなす角が分かれば $|\vec a||\vec b|\cos\theta$ を使います。`,[calculationSkill("components","成分から内積へ","同じ位置同士を掛けて足します。",nums.map(n=>dot(n))),calculationSkill("cosine","長さと角度から内積へ","余弦の符号も確認します。",nums.map(n=>dot(n,true)))],sec[1]),
- C(chapter,"vector-angle","なす角と垂直","内積から、二つのベクトルの角度を読み取ります。",[m`二つのベクトルがともに $\vec0$ でなければ $\cos\theta=\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}$、$0\leqq\theta\leqq\pi$。内積が正なら $0\leqq\theta<\frac\pi2$、$0$ なら $\theta=\frac\pi2$、負なら $\frac\pi2<\theta\leqq\pi$ です。同じ向きの $0^\circ$ と反対向きの $180^\circ$ も含みます。`,m`$\vec0$ との内積は $0$ ですが、なす角は定めません。「内積が $0$ だから直角」とする前に、両方が $\vec0$ でないか確かめます。`],m`長さは正なので、二本とも $\vec0$ でなければ内積の符号は $\cos\theta$ の符号です。垂直の判定には内積が $0$ かを調べます。`,[S("angle","角度を求める","内積を長さの積で割ります。",nums.map(angle)),S("perpendicular","垂直かを調べる",m`両方が $\vec0$ でないことと、内積が $0$ であることを確かめます。`,nums.map(perpendicular)),angleCondition,endpointAngle],sec[1]),
+ C(chapter,"vector-dot","内積の意味と計算","二つの向きの関係を、一つの数で表します。",[m`$\vec0$ でない二つのベクトルを同じ始点で描き、そのなす角を $\theta$ とすると $\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta$。一方が $\vec0$ なら内積は $0$ と定めます。`,m`余弦定理の $|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a||\vec b|\cos\theta$ と成分での展開を比べると、$(a_1,a_2)\cdot(b_1,b_2)=a_1b_1+a_2b_2$ が得られます。`],m`成分が分かれば同じ方向の成分どうしを掛けて足します。長さとなす角が分かれば $|\vec a||\vec b|\cos\theta$ を使います。`,[
+  {...calculationSkill("components","成分から内積へ","同じ位置同士を掛けて足します。",nums.map(n=>dot(n))),
+   example:{title:"同じ位置の成分を掛ける",prompt:m`$\vec a=(2,-3),\ \vec b=(5,4)$ の内積を求めなさい。`,steps:[
+     {title:"",text:m`横の積は $10$、縦の積は $-12$。足すと負なので、なす角は $90^\circ$ より大きくなります。`,tex:m`\vec a\cdot\vec b=10-12=-2`,drawing:{kind:"vector-steps",task:{mode:"products"}}},
+   ]}},
+  {...calculationSkill("cosine","長さと角度から内積へ","余弦の符号も確認します。",nums.map(n=>dot(n,true))),
+   example:{title:"どちら側に足が来る？",prompt:m`$|\vec a|=5,\ |\vec b|=6$、なす角が $120^\circ$ のとき、$\vec a\cdot\vec b$ を求めなさい。`,steps:[
+     {title:"",text:m`垂線の足は始点の左側。$\vec a$ の向きに測った成分は $6\cos120^\circ=-3$ です。`,tex:m`\vec a\cdot\vec b=5\cdot(-3)=-15`,drawing:{kind:"vector-steps",task:{mode:"project"}}},
+   ]}}
+ ],sec[1]),
+ C(chapter,"vector-angle","なす角と垂直","内積から、二つのベクトルの角度を読み取ります。",[m`二つのベクトルがともに $\vec0$ でなければ $\cos\theta=\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}$、$0\leqq\theta\leqq\pi$。内積が正なら $0\leqq\theta<\frac\pi2$、$0$ なら $\theta=\frac\pi2$、負なら $\frac\pi2<\theta\leqq\pi$ です。同じ向きの $0^\circ$ と反対向きの $180^\circ$ も含みます。`,m`$\vec0$ との内積は $0$ ですが、なす角は定めません。「内積が $0$ だから直角」とする前に、両方が $\vec0$ でないか確かめます。`],m`長さは正なので、二本とも $\vec0$ でなければ内積の符号は $\cos\theta$ の符号です。垂直の判定には内積が $0$ かを調べます。`,[
+  {...S("angle","角度を求める","内積を長さの積で割ります。",nums.map(angle)),
+   example:{title:"内積の符号から角度を絞る",prompt:m`$\vec a=(1,1),\ \vec b=(-3,0)$ のなす角を求めなさい。`,steps:[
+     {title:"",text:m`長さは $\sqrt2$ と $3$。内積は $-3$ なので角度は $90^\circ$ より大きくなります。`,tex:m`\cos\theta=\frac{-3}{3\sqrt2}=-\frac1{\sqrt2}`},
+     {title:"",text:m`なす角は $0^\circ$ から $180^\circ$ の範囲です。余弦が $-\frac1{\sqrt2}$ になるのは $135^\circ$ です。`},
+   ]}},
+  {...S("perpendicular","垂直かを調べる",m`両方が $\vec0$ でないことと、内積が $0$ であることを確かめます。`,nums.map(perpendicular)),
+   example:{title:"垂直かを判定する",prompt:m`$\vec a=(2,-3),\ \vec b=(6,4)$ は垂直ですか。理由も答えなさい。`,steps:[
+     {title:"",text:m`横の積は $12$、縦の積は $-12$。二本とも $\vec0$ でなく、内積が $0$ なので垂直です。`,tex:m`\vec a\cdot\vec b=12-12=0`,drawing:{kind:"vector-steps",task:{mode:"orthogonal"}}},
+   ]}},
+  {...angleCondition,example:{title:"向きが定まる？",steps:[
+    {title:"",text:m`いえません。$\vec b=\vec0$ には向きがありません。内積が $0$ でも、なす角は定まりません。`},
+  ]}},
+  {...endpointAngle,example:{title:"内積が正なら鋭角？",steps:[
+    {title:"",text:m`いいえ。$\vec b=2\vec a$ なので同じ向きです。なす角は $0^\circ$ で、鋭角に含まれません。`},
+  ]}}
+ ],sec[1]),
  C(chapter,"vector-division","内分点と外分点","比がどの二つの長さを表すかを確かめます。",[m`$AP:PB=m:n$、$m,n>0$ の内分点は $\vec p=\frac{n\vec a+m\vec b}{m+n}$。$\overrightarrow{AP}=\frac{m}{m+n}\overrightarrow{AB}$ を位置ベクトルへ直した式です。`,m`外分では $PA:PB=m:n$、$m,n>0,m\ne n$ として $\vec p=\frac{m\vec b-n\vec a}{m-n}$。$m=n$ では異なる二点を外分する点はありません。`],m`内分では $A$ から $\overrightarrow{AB}$ の $\frac{m}{m+n}$ だけ進みます。外分点は線分の延長上にあります。`,[calculationSkill("internal","内分する点","点 $A$から進む割合を考えます。",nums.map(n=>section(n))),calculationSkill("external","外分する点","線分の外側にあるか確かめます。",nums.map(n=>section(n,true)))],sec[2]),
  C(chapter,"vector-centroid","位置ベクトルと重心","一つの原点から測った位置で、点同士の関係を表します。",[m`原点 $O$ を決め、$\overrightarrow{OA}=\vec a$ を点 $A$ の位置ベクトルといいます。$\overrightarrow{AB}=\vec b-\vec a$ です。`,m`中点は $\frac{\vec b+\vec c}{2}$。重心は中線を頂点から $2:1$ に内分するので $\vec g=\frac{\vec a+2\cdot\frac{\vec b+\vec c}{2}}3=\frac{\vec a+\vec b+\vec c}3$。`],m`三頂点の重みは同じです。重心から各頂点への三本のベクトルを足すと $\vec0$ になります。`,[S("midpoint","中点の位置","二点の位置を平均します。",nums.map(n=>centroid(n,true))),S("centroid","重心の位置","三頂点の位置を平均します。",nums.map(n=>centroid(n)))],sec[2]),
  C(chapter,"vector-line","直線と線分のベクトル表示","出発点と移動方向で、点の動く範囲を表します。",[m`異なる二点 $A,B$ を通る直線は $\vec p=\vec a+t(\vec b-\vec a)$、$t\in\mathbb R$。`,m`$0\leqq t\leqq1$ に制限すると線分 $AB$ です。$t<0$ は点 $A$ より後ろ、$t>1$ は点 $B$ より先になります。`],m`$\vec a+t(\vec b-\vec a)$ は $t=0$ で $A$、$t=1$ で $B$。その間に限ると線分になり、実数全体を使うと直線になります。`,[S("line","直線全体","前後に制限なく進みます。",nums.map(n=>line(n))),S("segment","線分だけ","端点の間に制限します。",nums.map(n=>line(n,true)))],sec[2]),

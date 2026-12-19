@@ -90,7 +90,8 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="vector-steps"){
-      check(labels.length===({scale:3,parallel:5,length:5,unit:5}[task.mode]??4),"vector labels");
+      const paired=val(svg,"data-time")>=.78?13:6;
+      check(labels.length===({products:paired,orthogonal:paired,project:5,scale:3,parallel:5,length:5,unit:5}[task.mode]??4),"vector labels");
     }else if(kind==="water-readings"){
       check(labels.length===({slope:9,estimate:9,residual:7,squares:7})[task.mode],"water model axes");
     }else if(kind==="interest-basis"){
@@ -2573,7 +2574,24 @@ export async function sampleLinked(svg,{kind,task}){
       const base=head.getAttribute("points").split(" ").map(z=>z.split(",").map(Number));
       check(u*(x-(base[0][0]+base[2][0])/2)+v*(y-(base[0][1]+base[2][1])/2)>0,"reversed head");
     }
-    if(task.mode==="scale"){
+    if(task.mode==="products"||task.mode==="orthogonal"){
+      const p=phase(.12,.78);
+      const values=[[2,task.mode==="products"?5:6],[-3,4]];
+      values.forEach((pair,i)=>pair.forEach((n,j)=>{
+        const group=required(`[data-component="${i}"] [data-factor="${j}"]`);
+        const value=group.querySelector("[data-tex]").dataset.tex;
+        check(value===String(n)||n===-3&&value==="(-3)","wrong component pair");
+        const fo=group.querySelector("foreignObject");
+        const cx=val(fo,"x")+val(fo,"width")/2,cy=val(fo,"y")+val(fo,"height")/2;
+        compare(cx,(i?264:111)+(j?30:i?-43:-30)*p+(j?1:-1)*19*Math.sin(Math.PI*p));
+        compare(cy,(j?89:34)*(1-p)+159*p);
+      }));
+    }else if(task.mode==="project"){
+      const y=158-6*29*Math.sin(2*Math.PI/3);
+      arrow("a",[171,158],[316,158],1);arrow("b",[171,158],[84,y],1);
+      compare(attr("[data-plumb]","y2"),y+(158-y)*phase(.08,.5));
+      arrow("result",[171,158],[171+6*29*Math.cos(2*Math.PI/3),158],phase(.49,.93));
+    }else if(task.mode==="scale"){
       const p=phase(.08,.76),k=1-3*p;
       arrow("a",[214,91],[295,118],1);
       arrow("result",[214,91],[214+81*k,91+27*k],1);

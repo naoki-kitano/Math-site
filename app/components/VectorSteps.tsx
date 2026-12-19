@@ -4,7 +4,7 @@ import {Arrow,ink,gold,teal,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type VectorTask={mode:"outbound"|"inbound"|"sum"|"difference"|"scale"|"parallel"|"length"|"unit"};
+export type VectorTask={mode:"outbound"|"inbound"|"sum"|"difference"|"scale"|"parallel"|"length"|"unit"|"products"|"orthogonal"|"project"};
 const m=String.raw;
 function along(a:Point,b:Point,t:number):Point{
   return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];
@@ -117,11 +117,63 @@ function Length({t,unit}:{t:number;unit:boolean}){
   </svg>;
 }
 
+// Keep columns aligned until the corresponding components meet in a product.
+function Products({t,perpendicular}:{t:number;perpendicular:boolean}){
+  const p=phase(t,.12,.78),q=phase(t,.8,.97);
+  const first=perpendicular?"6":"5";
+  return <svg role="img" aria-label={perpendicular?"横の積 12 と縦の積 マイナス 12 が打ち消し合う。":"横の積 10 と縦の積 マイナス 12 を足す。"} viewBox="0 0 360 185" data-time={t}>
+    <Label tex={m`\vec a`} x={32} y={34} color={ink}/>
+    <Label tex={m`\vec b`} x={32} y={89} color={ink}/>
+    {[["2",first],["-3","4"]].map((pair,i)=>{
+      const x=i?264:111,color=i?gold:teal;
+      return <g key={i} data-component={i}>
+        <rect x={x-58} y={10} width="116" height={103} rx="13" fill={i?"#fbf1de":"#e4f4f2"}/>
+        {pair.map((tex,k)=>{
+          const y=k?89:34;
+          const end=x+(k?30:i?-43:-30);
+          const cx=x+(end-x)*p+(k?1:-1)*19*Math.sin(Math.PI*p);
+          return <g key={k}>
+            {p===1&&<g opacity={q}><Label tex={tex} x={x} y={y} width={55} color={color}/></g>}
+            <g data-factor={k}>
+              <Label tex={i&&!k&&p>.6?"(-3)":tex} x={cx} y={y+(159-y)*p} width={i&&!k?72:42} color={color}/>
+            </g>
+          </g>;
+        })}
+        {p===1&&<g opacity={q}><Label tex={m`\times`} x={x} y={159} width={22} color={color}/></g>}
+      </g>;
+    })}
+    {p===1&&<g opacity={q}><Label tex="+" x={174} y={159} width={30} color={ink}/></g>}
+  </svg>;
+}
+
+// Project the second arrow onto the oriented line through the first one.
+function SignedComponent({t}:{t:number}){
+  const foot:Point=[84,158],o:Point=[171,158],a:Point=[316,158];
+  const b:Point=[84,158-87*Math.sqrt(3)];
+  const p=phase(t,.08,.5),q=phase(t,.49,.93);
+  return <svg role="img" aria-label="二本のなす角は 120 度。長さ 6 の矢印の先から垂線を下ろすと、足は始点から左へ 3 の位置に来る。" viewBox="0 0 360 198" data-time={t}>
+    <path d="M26 158H171" stroke="#8796a5" strokeWidth="1.6"/>
+    <path d="M198 158A27 27 0 0 0 157.5 134.617" fill="none" stroke={ink} strokeWidth="1.6"/>
+    <g data-vector="a"><Arrow a={o} b={a} color={ink}/></g>
+    <g data-vector="b"><Arrow a={o} b={b} color={teal}/></g>
+    <line data-plumb="" x1={b[0]} y1={b[1]} x2={foot[0]} y2={along(b,foot,p)[1]} stroke={gold} strokeWidth="2" strokeDasharray="5 4"/>
+    <path d="M84 146H96V158" fill="none" stroke={gold} strokeWidth="1.8" opacity={q}/>
+    <g data-vector="result"><Arrow a={o} b={along(o,foot,q)} color={gold}/></g>
+    <Label tex="O" x={171} y={180} color={ink}/>
+    <Label tex={m`|\vec a|=5`} x={270} y={134} color={ink} width={112}/>
+    <Label tex={m`|\vec b|=6`} x={196} y={37} color={teal} width={112}/>
+    <Label tex={m`120^\circ`} x={211} y={99} width={84} color={ink}/>
+    <g opacity={q}><Label tex="-3" x={109} y={180} color={gold}/></g>
+  </svg>;
+}
+
 function Scene({mode,reduced}:{mode:VectorTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,3000);
   if(mode==="outbound"||mode==="inbound")return <Components t={t} reverse={mode==="inbound"}/>;
   if(mode==="scale"||mode==="parallel")return <Scale t={t} parallel={mode==="parallel"}/>;
   if(mode==="length"||mode==="unit")return <Length t={t} unit={mode==="unit"}/>;
+  if(mode==="products"||mode==="orthogonal")return <Products t={t} perpendicular={mode==="orthogonal"}/>;
+  if(mode==="project")return <SignedComponent t={t}/>;
   return <Combine t={t} difference={mode==="difference"}/>;
 }
 export default function VectorSteps({task}:{task:VectorTask}){
