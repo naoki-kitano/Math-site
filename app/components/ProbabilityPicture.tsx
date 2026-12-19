@@ -25,10 +25,10 @@ const Axis=memo(function Axis({area}:{area:CurveArea}){
   <polyline points={curve} fill="none" stroke={ink} strokeWidth={1.8}/>
   {values.map(z=>{
     const stagger=z!==0&&(
-      Math.abs(z)<=.5||area.kind==="between"&&z===edge&&Math.abs(to-edge)<=(edge<0?1:.55)
+      Math.abs(z)<=.8||area.kind==="between"&&z===edge&&Math.abs(to-edge)<=(edge<0?1:.55)
     );
     const shift=stagger?23:0;
-    return <g key={z}>
+    return <g key={z} data-normal-tick={z}>
      <line x1={X(z)} x2={X(z)} y1={Y(z)} y2={baseline} stroke={ink} strokeWidth={1} strokeDasharray="3 3" opacity=".7"/>
      <line x1={X(z)} x2={X(z)} y1={baseline} y2={baseline+4} stroke={ink}/>
      <Label x={X(z)} y={baseline+18+shift} tex={String(z)} width={52}/>

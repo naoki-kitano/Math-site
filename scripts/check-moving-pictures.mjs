@@ -158,7 +158,9 @@ async function layout(at,description){
       const p=rect(a);
       for(const t of glyphs.slice(0,i)){
         const r=rect(t);
-        if(Math.min(r.right,p.right)-Math.max(r.left,p.left)>1&&Math.min(r.bottom,p.bottom)-Math.max(r.top,p.top)>1)
+        // Adjacent decimal ticks must not read as one longer number.
+        const gap=a.closest?.("[data-normal-tick]")&&t.closest?.("[data-normal-tick]")?3:-1;
+        if(Math.min(r.right,p.right)-Math.max(r.left,p.left)>-gap&&Math.min(r.bottom,p.bottom)-Math.max(r.top,p.top)>1)
           collisions.push([a.textContent,t.textContent]);
       }
     }

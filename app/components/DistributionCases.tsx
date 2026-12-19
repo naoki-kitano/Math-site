@@ -3,7 +3,7 @@ import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type DistributionCasesTask={mode:"positions"|"support"|"shape"|"means"};
+export type DistributionCasesTask={mode:"positions"|"support"|"shape"|"means"|"boundary"};
 const ink="#14304c",teal="#006c74",gold="#915100";
 
 function Positions({t}:{t:number}){
@@ -103,9 +103,37 @@ function Means({t}:{t:number}){
  </svg>;
 }
 
+function Boundary({t}:{t:number}){
+ const x=(k:number)=>45+44*(k-71);
+ const slide=phase(t,.18,.8);
+ const boundary=x(74+.5*slide);
+ // The right endpoint of the selected bars is half a unit beyond 74.
+ let probability=.8**400;
+ for(let k=0;k<71;k++)probability*=.25*(400-k)/(k+1);
+ const bars=Array.from({length:7},(_,i)=>{
+   const q=probability,k=71+i;
+   probability*=.25*(400-k)/(k+1);
+   return {k,q};
+ });
+ return <svg role="img" data-time={t} viewBox="0 0 358 195" fill="none"
+   aria-label="71回から77回を拡大。74回以下には74の棒も含むので、境界を74の中心から右端の74.5まで動かす。">
+   {bars.map(({k,q})=><g key={k}>
+     <rect data-count={k} x={x(k)-22} width={44} height={2300*q} y={157-2300*q} fill={k>74?"#eff4fa":k===74?"#76cbc5":"#bce5e2"} stroke={k>74?"#8098a9":teal} strokeWidth={1.5}/>
+     <Label x={x(k)} y={177} tex={String(k)} width={36} color={ink}/>
+   </g>)}
+   <path d="M12 157H347" stroke={ink} strokeWidth={1.7}/>
+   <Label x={343} y={129} tex="k" width={20} color={ink}/>
+   <Label x={75} y={44} tex="P(X=k)" width={120} color={ink}/>
+   <line x1={x(74)} x2={x(74)} y1={54} y2={157} stroke={ink} strokeDasharray="4 3" strokeWidth={1.6}/>
+   <line data-edge-at="" x1={boundary} x2={boundary} y1={37} y2={157} stroke={gold} strokeWidth={3.5}/>
+   <Label x={187} y={18} tex={"74\\to74.5"} width={131} color={gold}/>
+ </svg>;
+}
+
 function Sample({task,reduced}:{task:DistributionCasesTask;reduced:boolean}){
  const t=useSweep(reduced,3400);
  if(task.mode==="means")return <Means t={t}/>;
+ if(task.mode==="boundary")return <Boundary t={t}/>;
  if(task.mode==="shape")return <Shape t={t}/>;
  return task.mode==="positions"?<Positions t={t}/>:<Support t={t}/>;
 }

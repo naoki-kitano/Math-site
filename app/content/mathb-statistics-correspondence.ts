@@ -69,8 +69,8 @@ export const mathBStatisticsCorrespondence: Record<string, FormulaLesson> = {
     step('平均のばらつき', m`母平均 $\mu$、母分散 $\sigma^2$ の集団から独立に $n$ 個取ります。和を $n$ で割ると、分散は $n^2$ で割ります。標本平均の標準偏差を標準誤差といいます。`, [m`E(\overline X)=\frac{n\mu}n=\mu`,m`V(\overline X)=\frac{n\sigma^2}{n^2}=\frac{\sigma^2}{n}`,m`\mathrm{SE}(\overline X)=\frac{\sigma}{\sqrt n}`]),
   ]),
   'mb-binomial-normal': lesson('整数一個が受け持つ幅', '整数の目盛りと連続補正の端を対応させます。', [
-    {...step('整数を選ぶ', m`$X\sim B(100,\frac12)$。成功・失敗はともに平均 $50$ 回です。$55$ 回以上の確率を正規分布で近似します。図は境界付近の棒です。`), diagram: diagram('correction', 0)},
-    {...step('棒の左端を使う', m`整数 $55$ の棒は $54.5$ から $55.5$。$55$ 以上なら左端の $54.5$、$55$ 以下なら右端の $55.5$ が境界です。`), diagram: diagram('correction', 1)},
+    {...step('整数を選ぶ', m`成功・失敗の期待回数がともに大きいとき、二項分布 $B(n,p)$ を、平均と分散の等しい正規分布で近似します。$X\sim B(100,\frac12)$ なら平均 $50$、分散 $25$。図は $55$ 回付近です。`), diagram: diagram('correction', 0)},
+    {...step('棒の左端を使う', m`$55$ 以上をそのまま $55$ で区切ると、$55$ の棒が半分欠けます。棒を丸ごと含めるため左端の $54.5$ にずらすのが連続補正です。$55$ 以下なら右端の $55.5$ です。`), diagram: diagram('correction', 1)},
     step('標準化', m`近似に使う $Y\sim N(50,25)$ の標準偏差は $5$。補正後の境界を標準化すると $0.9$ です。標準正規分布の表から、その右側の確率は約 $0.1841$ です。`, [m`P(X\ge55)\approx P(Y\ge54.5)`,m`\frac{54.5-50}{5}=0.9`]),
   ]),
   'mb-mean-interval': lesson('母平均の信頼区間の幅を決める', '平均の標準誤差を使って区間を作ります。', [

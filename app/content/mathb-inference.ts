@@ -139,7 +139,7 @@ export const inferenceBanks=[
   {...S("variance","平均の分散",m`独立な和を $n$ で割った分散を計算します。`,nums.map(n=>meanDist(n,true))),
    example:{title:"和から平均に直す",prompt:m`正規分布 $N(40,16)$ から独立に $4$ 個取ります。標本平均 $\overline X$ の期待値と分散を求めなさい。`,steps:[
      {title:"",text:m`まず和を $S$ とします。独立なので分散も足せます。`,tex:m`E(S)=4\times40,\quad V(S)=4\times16`},
-     {title:"",text:m`$\overline X=\frac S4$ です。期待値は $4$ で割り、分散は $4^2$ で割ります。`,tex:m`E(\overline X)=40,\quad V(\overline X)=\frac{4\times16}{4^2}=4`},
+     {title:"",text:m`$\overline X=\frac S4$ なので、期待値は $\frac{4\times40}4=40$。分散は $4^2$ で割ります。`,tex:m`V(\overline X)=\frac{4\times16}{4^2}=4`},
    ]}},
   {...S("error","平均の標準誤差","分散の平方根を取ります。",nums.map(n=>meanDist(n))),
    example:{title:"個数を4倍にすると",prompt:m`正規分布 $N(40,16)$ から独立に取る個数 $n$ を $4$ から $16$ に増やすと、標本平均の標準誤差は何倍ですか。`,steps:[
@@ -147,7 +147,18 @@ export const inferenceBanks=[
      {title:"",text:m`標準誤差は $\frac4{\sqrt4}=2$ から $\frac4{\sqrt{16}}=1$ になり、$\frac12$ 倍です。分布は $40$ を中心に狭くなります。`,drawing:{kind:"distribution-cases",task:{mode:"means"}}},
    ]}}
  ],sec[0]),
- B(chapter,"binomial-normal","二項分布の正規近似","回数の分布を連続的な曲線で近似します。",[m`二項分布 $B(n,p)$ は $np,n(1-p)$ がともに十分大きいとき $N(np,np(1-p))$ で近似できます。端に極端に偏る場合は注意が必要です。`,m`整数の値 $k$ は幅一の区間に対応させられます。連続補正では、$X\ge k$ なら $Y\ge k-\frac12$、$X\le k$ なら $Y\le k+\frac12$ とします。近似値と厳密な二項確率は同一ではありません。`],"近似を使える状況と、補正の有無を明記します。",[S("probability","補正しない近似","平均と標準偏差を計算します。",nums.map(n=>normalApprox(n))),S("boundary","連続補正の境界","整数の境界を半分だけ外へ動かします。",nums.map(n=>normalApprox(n,true)))],sec[0]),
+ B(chapter,"binomial-normal","二項分布の正規近似","回数の分布を連続的な曲線で近似します。",[m`二項分布 $B(n,p)$ は $np,n(1-p)$ がともに十分大きいとき $N(np,np(1-p))$ で近似できます。端に極端に偏る場合は注意が必要です。`,m`整数の値 $k$ は幅一の区間に対応させられます。連続補正では、$X\ge k$ なら $Y\ge k-\frac12$、$X\le k$ なら $Y\le k+\frac12$ とします。近似値と厳密な二項確率は同一ではありません。`],"近似を使える状況と、補正の有無を明記します。",[
+  {...S("probability","補正しない近似","平均と標準偏差を計算します。",nums.map(n=>normalApprox(n))),
+   example:{title:"補正なしで近似する",prompt:m`$X\sim B(400,0.2)$。連続補正なしで $P(X\ge74)$ を正規近似しなさい。標準正規分布の表より $P(0\le Z\le0.75)\approx0.2734$。`,steps:[
+     {title:"",text:m`成功は平均 $80$ 回、失敗は平均 $320$ 回。ともに十分多く、標準偏差は $\sqrt{80\times0.8}=8$。$74$ をそのまま標準化します。`,tex:m`\frac{74-80}{8}=-0.75`,drawing:{kind:"probability",task:{kind:"tail",boundary:-.75}}},
+     {title:"",text:m`境目が平均の左なので、右半分に $-0.75$ から $0$ までの面積を足します。`,tex:m`P(X\ge74)\approx0.5+0.2734=0.7734`},
+   ]}},
+  {...S("boundary","連続補正の境界","整数の境界を半分だけ外へ動かします。",nums.map(n=>normalApprox(n,true))),
+   example:{title:"境界は棒のどちらの端？",prompt:m`$X\sim B(400,0.2)$。$P(X\le74)$ を正規近似するとき、連続補正後の境界を求め、標準化しなさい。`,steps:[
+     {title:"",text:m`$74$ 以下なので、$74$ の棒全体が残るよう、中心から右端の $74.5$ に境界を移します。`,drawing:{kind:"distribution-cases",task:{mode:"boundary"}}},
+     {title:"",text:m`平均は $400\times0.2=80$、標準偏差は $\sqrt{80\times0.8}=8$。境目は平均の左です。`,tex:m`\frac{74.5-80}{8}=-\frac{11}{16}`},
+   ]}}
+ ],sec[0]),
  B(chapter,"mean-interval","母平均の区間推定","標本平均の周りに、誤差を見込んだ区間を作ります。",[m`正規母集団、母標準偏差 $\sigma$ が既知、独立な無作為標本なら、$95\%$ 信頼区間は $\overline x\pm1.96\frac{\sigma}{\sqrt n}$ です。`,m`標準化した標本平均が $-1.96$ から $1.96$ に入る確率は約 $0.95$。この不等式を母平均について解くと、標本平均の前後に $1.96\frac{\sigma}{\sqrt n}$ ずつ取る区間になります。`,m`母標準偏差が未知の場合、十分な大標本で近似が妥当なら標本からの推定値で置き換えます。ここで標本の標準偏差は、平均との差の二乗の平均の平方根です。小標本に同じ方法を無条件では使えません。`],"平均の区間には、平均の標準誤差を使います。",[S("known","母標準偏差が既知","既知の標準偏差と標本数を使います。",nums.map(n=>meanCI(n))),S("estimated","大標本で標準偏差を推定","母標準偏差の代用であることを明記します。",nums.map(n=>meanCI(n,true)))],sec[1]),
  B(chapter,"proportion-interval","母比率の区間推定","人数を割合に直し、標本による変動を考えます。",[m`標本比率 $\widehat p$ と標本数 $n$ から、近似的な $95\%$ 信頼区間は $\widehat p\pm1.96\sqrt{\frac{\widehat p(1-\widehat p)}n}$。独立な無作為標本で、成功と失敗がともに十分多い場合に用います。`,m`賛成なら一、そうでなければ$0$という変数の平均が標本比率です。一人分の分散 $p(1-p)$ を $n$ で割ると平均の分散になり、未知の $p$ を $\widehat p$ で置き換えて標準誤差を推定します。`,m`比率が$0$や一に近い小標本では、この近似は不適切になり得ます。区間が確率の範囲を外れたとき、単に切り詰めて正確な区間と称してはいけません。`],"標本の人数と比率を混同せず、近似条件を確かめます。",[S("interval","比率の区間を計算する","割合の標準誤差を使います。",nums.map(n=>propCI(n))),S("size","標本数と区間の幅","平方根に反比例する関係を使います。",nums.map(n=>propCI(n,true)))],sec[1]),
  B(chapter,"two-sided-test","両側検定","仮説を仮定したとき、両方向の大きなずれを調べます。",[m`帰無仮説 $H_0$ を仮定し、観測結果がその下でどれほど珍しいか調べます。$H_1:\mu\ne\mu_0$ は両方向を見る対立仮説です。`,m`母標準偏差既知の正規母集団では $z=\frac{\overline x-\mu_0}{\frac{\sigma}{\sqrt n}}$。有意水準 $5\%$ の両側検定は $|z|>1.96$ を棄却域とします。比率の検定の標準誤差は、標本比率でなく帰無仮説の比率を使います。`],"仮説・条件・統計量・棄却域・言葉による結論の順に書きます。",[S("mean","母平均の両側検定","標準誤差何個分のずれかを計算します。",nums.map((_,i)=>testMean(i))),S("proportion","母比率の両側検定","帰無仮説の比率で標準化します。",nums.map(propTest))],sec[2]),
