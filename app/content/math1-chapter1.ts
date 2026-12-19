@@ -22,7 +22,7 @@ const numbers = defineMathOneLesson({
       {title:"表している値を見る",text:m`$-4=\dfrac{-4}{1}$、$0.6=\dfrac35$、$\sqrt{16}=4$。整数も分数で表せます。`},
       {title:"重なりを残して答える",text:m`$-4$ と $\sqrt{16}$ は整数・有理数。$0.6$ は有理数。$\sqrt2$ は無理数です。いずれも実数です。`},
     ]},
-    {id:"repeat",guidedIds:["m1-real-numbers-g-repeat-v1"],title:"何倍すると小数部分がそろうか",prompt:m`$0.135135\ldots$（$135$ の繰り返し）を分数で表しなさい。`,steps:[
+    {id:"repeat",guidedIds:["m1-real-numbers-g-repeat-v1"],title:"何倍で小数部分がそろうか",prompt:m`$0.135135\ldots$（$135$ の繰り返し）を分数で表しなさい。`,steps:[
       {title:"",text:m`この数を $a$ とします。繰り返しは $3$ 桁なので、$1000$ 倍すると小数部分がそろいます。`,tex:m`\begin{aligned}1000a&=135.\textcolor{#176c82}{135135\ldots}\\ a&=\phantom{13}0.\textcolor{#176c82}{135135\ldots}\end{aligned}`},
       {title:"",text:m`$1000a$ から $a$ を引くと、同じ小数部分がすべて消えます。`,tex:m`\begin{aligned}1000a-a&=135\\999a&=135\\a&=\frac{135}{999}=\frac5{37}\end{aligned}`},
     ]},

@@ -43,7 +43,12 @@ export const quadratics=topic("m1-quadratic-factorization","二次式の因数�
  m`ここでは整数係数で因数分解できる基本的な式を扱います。候補を決めたら展開し、二次・一次・定数のすべてを元の式と照合します。`,
 ],"定数項の積だけでなく、一次の係数も一致させます。",[
  {id:"monic",title:"和と積を満たす二数",why:"共通項のある積の公式を逆向きに読みます。",sample:monic(2,3),items:[[1,4],[2,2],[-2,7],[-3,-1],[4,-1],[5,-2],[-4,-2]].map(v=>monic(v[0],v[1]))},
- {id:"nonmonic",title:"交差する積で一次の項を確認",why:"$2x$ と $x$、$1$ と $3$ を使います。$(2x+3)(x+1)$ では一次の項が $2x+3x=5x$ なので、$1$ と $3$ を入れ替えます。",sample:nonmonic(1,3),items:[[3,1,2],[1,2,3],[-1,3,2],[3,-2,2],[-3,-1,2],[5,1,4],[-1,-2,3]].map(v=>nonmonic(v[0],v[1],v[2]))},
+ {id:"nonmonic",title:"交差する積で一次の項を確認",why:"$2x$ と $x$、$1$ と $3$ を使います。$(2x+3)(x+1)$ では一次の項が $2x+3x=5x$ なので、$1$ と $3$ を入れ替えます。",sample:nonmonic(1,3),
+  example:{title:"どちらに定数を入れるか",prompt:m`$3x^2+8x+5$ を因数分解しなさい。`,steps:[
+    {title:"",text:m`二次の項は $3x\cdot x$、定数項は $1\cdot5$ です。$(3x+1)(x+5)$ を試すと、一次の係数が大きすぎます。`,tex:m`15x+x=16x`},
+    {title:"",text:m`$1$ と $5$ を入れ替えます。二次の項と定数項は同じまま、一次の係数が $8$ になります。`,drawing:{kind:"binomial-product",task:{factors:[3,5,1,1],exchange:true}}},
+    {title:"",text:m`$3x+5x=8x$ なので、三つの項がすべて一致します。`,tex:m`3x^2+8x+5=(3x+5)(x+1)`},
+  ]},items:[[3,1,2],[1,2,3],[-1,3,2],[3,-2,2],[-3,-1,2],[5,1,4],[-1,-2,3]].map(v=>nonmonic(v[0],v[1],v[2]))},
 ],[prepMultiply,prepExpand]);
 
 function grouped(a:number,b:number):Worked {

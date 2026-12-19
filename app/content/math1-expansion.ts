@@ -16,10 +16,9 @@ export const expansion=defineMathOneLesson({
     {id:"one",guidedIds:["m1-distributive-expansion-g-one-v1"],title:"負の係数を各項に掛ける",prompt:m`$-3x(2x-5)$ を展開しなさい。`,steps:[
       {title:"",text:m`$-3x$ を両方の項に掛けます。後ろの積は、負の係数どうしを掛けるので係数が正になります。`,tex:m`\begin{aligned}&\textcolor{#176c82}{(-3x)}\cdot2x+\textcolor{#176c82}{(-3x)}\cdot(-5)\\&=-6x^2+15x\end{aligned}`},
     ]},
-    {id:"two",guidedIds:["m1-distributive-expansion-g-two-v1"],title:"二つの括弧を展開する",prompt:m`$(2x-1)(x+3)$ を展開しなさい。`,steps:[
-      {title:"前の括弧を二項に分ける",text:m`後ろの括弧全体に、まず $2x$、次に $-1$ を掛けます。`,tex:m`2x(x+3)-(x+3)`},
-      {title:"四つの積を書く",text:m`$2x^2+6x-x-3$。$-1$ は後ろの定数 $3$ にも掛かります。`},
-      {title:"同類項をまとめる",text:m`$6x-x=5x$ なので、答えは $2x^2+5x-3$。`},
+    {id:"two",guidedIds:["m1-distributive-expansion-g-two-v1"],title:"一次の項を作る二つの積",prompt:m`$(2x+1)(x-3)$ を展開しなさい。`,steps:[
+      {title:"",text:m`行と列の項を一つずつ掛けます。一次の項になるのは、$x$ を含む項と定数の積です。`,drawing:{kind:"binomial-product",task:{factors:[2,1,1,-3]}}},
+      {title:"",text:m`$-6x$ と $x$ をまとめます。`,tex:m`\begin{aligned}&2x^2-6x+x-3\\&=2x^2-5x-3\end{aligned}`},
     ]},
   ],
   supplements:[
@@ -73,18 +72,18 @@ export const identities=defineMathOneLesson({
   ],
   rule:m`平方なら交差する積を二つ、和と差の積なら同じ二つのまとまりを確認します。公式の形に合わなければ、分配法則で展開できます。`,
   examples:[
-    {id:"square",guidedIds:["m1-product-identities-g-square-v1"],title:"まとまり全体を二乗する",prompt:m`$(2x-3)^2$ を展開しなさい。`,steps:[
-      {title:"二つのまとまりを読む",text:m`$a=2x,b=3$ の差の平方なので $a^2-2ab+b^2$ を使います。`},
-      {title:"三つの項を書く",text:m`$(2x)^2-2\cdot2x\cdot3+3^2=4x^2-12x+9$。係数 $2$ も二乗します。`},
+    {id:"square",guidedIds:["m1-product-identities-g-square-v1"],title:"同じ積が二つある理由",prompt:m`$(3x-4)^2$ を展開しなさい。`,steps:[
+      {title:"",text:m`$(3x-4)(3x-4)$ と考えます。どちらの括弧から $3x$ を選んでも、もう一方の $-4$ との積は同じです。`,drawing:{kind:"binomial-product",task:{factors:[3,-4,3,-4]}}},
+      {title:"",text:m`$3x$ と $-4$ の積を $2$ 回足すので、一次の項は $-24x$ です。`,tex:m`\begin{aligned}&(3x)^2-2\cdot3x\cdot4+4^2\\&=9x^2-24x+16\end{aligned}`},
     ]},
-    {id:"conjugates",guidedIds:["m1-product-identities-g-conjugates-v1","m1-product-identities-g-choice-v1"],title:"同じまとまりの和と差",prompt:m`$(3x+2)(3x-2)$ と $(2x+1)(3x-1)$ に和と差の積の公式を直接使えるか、理由を述べてそれぞれ展開しなさい。`,steps:[
-      {title:"対応を確かめる",text:m`両方の括弧に共通するまとまりは $3x$、符号が反対のまとまりは $2$ です。`},
-      {title:"二乗の差にする",text:m`$(3x)^2-2^2=9x^2-4$。交差する項 $-6x$ と $6x$ は打ち消し合います。`},
-      {title:"一致しない場合も比べる",text:m`$(2x+1)(3x-1)$ は $2x$ と $3x$ が一致しないので公式を直接使えません。分配すると $6x^2-2x+3x-1=6x^2+x-1$。符号だけでなく二つのまとまりを確かめます。`},
+    {id:"conjugates",guidedIds:["m1-product-identities-g-conjugates-v1","m1-product-identities-g-choice-v1"],title:"和と差の積の公式を使えるか",prompt:m`$(2x+5)(2x-5)$ と $(2x+5)(x-5)$ に和と差の積の公式を直接使えますか。理由を述べ、それぞれ展開しなさい。`,steps:[
+      {title:"",text:m`一つ目は $2x$ と $5$ の和と差なので、公式を使えます。一次の項は打ち消し合います。`,tex:m`\begin{aligned}&4x^2-\cancel{10x}+\cancel{10x}-25\\&=4x^2-25\end{aligned}`},
+      {title:"",text:m`二つ目は $2x$ と $x$ が違うので、公式を直接使えません。一次の項も残ります。`,drawing:{kind:"binomial-product",task:{factors:[2,5,1,-5]}}},
+      {title:"",text:m`二つ目では $-10x+5x=-5x$ です。`,tex:m`(2x+5)(x-5)=2x^2-5x-25`},
     ]},
-    {id:"common",guidedIds:["m1-product-identities-g-common-v1"],title:"共通項のある積は和と積を見る",prompt:m`$(x+2)(x+5)$ を、定数部分の和と積に注目して展開しなさい。`,steps:[
-      {title:"共通する部分を見つける",text:m`両方の括弧に $x$ があり、残りは $2$ と $5$ です。展開すると $x^2+5x+2x+10$。一次の係数は二数の和、定数項は積になります。`},
-      {title:"和と積を計算する",text:m`$2+5=7$、$2\cdot5=10$ なので $x^2+7x+10$。$(x+a)(x+b)$ の $a=2,b=5$ に対応します。`},
+    {id:"common",guidedIds:["m1-product-identities-g-common-v1"],title:"定数の和と積の行き先",prompt:m`$(x+2)(x+5)$ を、定数部分の和と積に注目して展開しなさい。`,steps:[
+      {title:"",text:m`$5x$ と $2x$ をまとめると、$x$ の係数は $5$ と $2$ の和になります。定数項は二つの定数の積です。`,tex:m`\begin{aligned}&x^2+5x+2x+2\cdot5\\&=x^2+(2+5)x+2\cdot5\end{aligned}`},
+      {title:"",text:m`和は一次の係数、積は定数項です。`,tex:m`x^2+7x+10`,transfer:{"source":"2+5=\\textcolor{#176c82}{7},\\quad 2\\cdot5=\\textcolor{#936114}{10}","target":"x^2+\\textcolor{#176c82}{7}x+\\textcolor{#936114}{10}","parts":[{"tex":"7","color":"#176c82"},{"tex":"10","color":"#936114"}],"template":"x^2+\\textcolor{#176c82}{(2+5)}x+\\textcolor{#936114}{2\\cdot5}"}},
     ]},
   ],
   supplements:[

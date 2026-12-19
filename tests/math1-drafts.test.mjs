@@ -105,7 +105,7 @@ function polynomial(source){
  const a=sum();assert.equal(i,tokens.length);return [...a].filter(([,v])=>v!==0).sort(([a],[b])=>a.localeCompare(b));
 }
 test('every factoring answer expands to the full original polynomial',()=>{
- const exampleFactors={'m1-common-factors':['3x(2x+3)','2x(x-2)(x+2)'],'m1-quadratic-factorization':['(x+2)(x+3)','(2x+1)(x+3)'],'m1-grouping':['(x+1)(2x+1)','(x+3)(y+2)']};
+ const exampleFactors={'m1-common-factors':['3x(2x+3)','2x(x-2)(x+2)'],'m1-quadratic-factorization':['(x+2)(x+3)','(3x+5)(x+1)'],'m1-grouping':['(x+1)(2x+1)','(x+3)(y+2)']};
  let count=0;
  for(const d of drafts.filter(d=>['m1-common-factors','m1-quadratic-factorization','m1-grouping'].includes(d.lesson.slug))){
   for(const e of d.exercises.filter(e=>!['number-product'].includes(e.family))){
@@ -281,4 +281,49 @@ test('a finished expansion and its reasoning are visible together without suppre
       }
     }
   }
+});
+
+test("the four products match the example before and after exchanging the constants",async()=>{
+ const {binomialProduct,productFrame}=await import(moduleURL(new URL("../app/lib/binomial-product.ts",import.meta.url)));
+ let count=0;
+ for(const {lesson} of drafts)for(const example of lesson.examples){
+  const drawing=example.steps.find(s=>s.drawing?.kind==="binomial-product")?.drawing;
+  if(!drawing)continue;
+  const {task}=drawing,current=binomialProduct(task);
+  const product=current.left===current.right?current.left+"^2":current.left+current.right;
+  const given=task.exchange?current.product:product;
+  assert.ok(example.prompt.includes("$"+given+"$"),example.title);
+  assert.ok(example.steps.some(s=>s.tex?.includes(current.product)),example.title);
+  for(const old of task.exchange?[true,false]:[false]){
+   const {left,right,product,cells,rows,columns,sum}=binomialProduct(task,old);
+   assert.deepEqual(polynomial(left+right),polynomial(product));
+   const [cross,combined]=sum.split("=");
+   assert.deepEqual(polynomial(cross),polynomial(combined));
+   for(const [i,term] of cells.entries()){
+    const expected="("+rows[Math.floor(i/2)]+")("+columns[i%2]+")";
+    assert.deepEqual(polynomial(expected),polynomial(term));
+   }
+   if(old){
+    assert.equal(cells[0],current.cells[0]);
+    assert.equal(cells[3],current.cells[3]);
+    assert.notDeepEqual(polynomial(product),polynomial(current.product));
+    assert.ok(example.steps[0].text.includes(left+right));
+    assert.equal(example.steps[0].tex,sum);
+   }
+  }
+  for(let k=0;k<=200;k++){
+   const frame=productFrame(task,k/200);
+   if(frame.move>0&&frame.move<1){
+    assert.equal(frame.sumStrength,0);
+    for(const i of [0,1,2,3])assert.equal(frame.strength(i),0);
+   }
+   if(k===200){
+    assert.equal(frame.sum,current.sum);
+    assert.equal(frame.sumStrength,1);
+    for(const i of [0,1,2,3])assert.equal(frame.strength(i),1);
+   }
+  }
+  count++;
+ }
+ assert.equal(count,4);
 });

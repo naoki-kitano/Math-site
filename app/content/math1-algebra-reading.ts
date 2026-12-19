@@ -17,7 +17,7 @@ export const collecting=defineMathOneLesson({
       {title:"",text:m`二次の項の係数は $3-3=0$。一次の項だけが残ります。`,tex:m`\cancel{3x^2}-\cancel{3x^2}-4x+6x=2x`},
     ]},
     {id:"brackets",guidedIds:["m1-like-terms-g-brackets-v1"],title:"括弧の中の順が違うとき",prompt:m`$(2x-5)-(3-4x)$ を簡単にしなさい。`,steps:[
-      {title:"",text:m`後ろの括弧全体に $-1$ を掛けます。$-4x$ を引くと $+4x$ です。`,tex:m`\begin{aligned}&2x-5-(3-4x)\\&=2x-5\textcolor{#176c82}{-3}\textcolor{#936114}{+4x}\end{aligned}`},
+      {title:"",text:m`後ろの括弧全体に $-1$ を掛けます。$-4x$ を引くと $+4x$ です。`,tex:m`\begin{aligned}&2x-5-(\textcolor{#176c82}{3}\textcolor{#936114}{-4x})\\&=2x-5\textcolor{#176c82}{-3}\textcolor{#936114}{+4x}\end{aligned}`},
       {title:"",text:m`$x$ の項どうし、定数どうしをまとめます。`,tex:m`(2+4)x-5-3=6x-8`},
     ]},
   ],

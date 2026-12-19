@@ -23,7 +23,7 @@ export async function sampleLinked(svg,{kind,task}){
   function checkInk(){
     const region=r(svg);
     check(!svg.querySelector(".math-error,.katex-error"),"formula rendering");
-    const labels=all("foreignObject [data-tex]").map(n=>{
+    const labels=all("foreignObject [data-tex]").filter(n=>kind!=="binomial-product"||!n.closest('[opacity="0"]')).map(n=>{
       const html=n.querySelector(".katex-html"),name=n.dataset.tex;
       const mathml=n.querySelector(".katex-mathml semantics>:first-child");
       check(!(r(html).width&&getComputedStyle(n.querySelector(".katex-mathml")).position==="static"&&r(mathml).width),"two painted copies of "+name);
@@ -713,6 +713,42 @@ export async function sampleLinked(svg,{kind,task}){
         });
       }
     }
+  }
+  function productTable(t){
+    const [a,b,c,d]=task.factors;
+    const early=task.exchange&&t<.24;
+    const [p,q]=early?[d,b]:[b,d];
+    const tex=node=>node.querySelector("[data-tex]").dataset.tex;
+    const x=(n,s="x")=>(n===0?"0":(n===1?"":n===-1?"-":n)+s);
+    const expected=[x(a*c,"x^2"),x(a*q),x(p*c),String(p*q)];
+    const headings=all("[data-constant]");
+    const centers=headings.map(el=>{
+      const label=el.querySelector("foreignObject");
+      return [val(label,"x")+val(label,"width")/2,val(label,"y")+val(label,"height")/2];
+    });
+    for(const [i,[u,v]] of centers.entries()){
+      if(!task.exchange||t<=.24||t>=.54){
+        const inRow=t>=.54&&task.exchange?i===1:i===0;
+        compare(u,inRow?45:257);compare(v,inRow?127:25);
+        check(tex(headings[i])===String(inRow?p:q),"constant in wrong factor");
+      }
+    }
+    compare(centers[0][0]+centers[1][0],302);
+    compare(centers[0][1]+centers[1][1],152);
+    const cells=all("[data-entry]");
+    check(cells.length===4,"four pairwise products");
+    for(const [i,g] of cells.entries()){
+      const cell=g.querySelector("[data-product]"),alpha=val(cell,"opacity");
+      if(task.exchange&&t>=.24&&t<=.54)compare(alpha,0);
+      if(t===1||early&&t<=.19)compare(alpha,1);
+      if(alpha>0)check(tex(cell)===expected[i],"row times column at "+i);
+    }
+    const sum=required("[data-linear-sum]");
+    if(val(sum,"opacity")>0){
+      for(const cell of cells)check(val(cell.querySelector("[data-product]"),"opacity")>0,"sum before products");
+      check(tex(sum)===expected[1]+(p*c>0?"+":"")+expected[2]+"="+x(a*q+p*c),"sum of cross products");
+    }
+    if(t===1)compare(val(sum,"opacity"),1);
   }
   function fitConstant(t){
     const {linear,at,target}=task;
@@ -3168,6 +3204,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="binomial-product")productTable(t);
       else if(kind==="fit-constant")fitConstant(t);
       else if(kind==="cubic-level")checkCubicLevel(t);
       else if(kind==="interval-values")intervalValuesAt(t);

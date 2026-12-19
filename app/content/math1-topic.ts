@@ -1,4 +1,4 @@
-import type {Step} from "./lessons";
+import type {Example,Step} from "./lessons";
 import {defineMathOneLesson,question} from "./math1-authoring";
 export type Worked = [prompt:string,answer:string,hint:string,working:string] & {first?:Step;sameCalculation?:string;answerInWorking?:true};
 // A full formula in the working can already be the conclusion. Never infer
@@ -6,7 +6,10 @@ export type Worked = [prompt:string,answer:string,hint:string,working:string] & 
 export function answered(item:Worked):Worked{
  return Object.assign(item,{answerInWorking:true as const});
 }
-export type Skill = {id:string;title:string;why:string;sample:Worked;repairExample?:Worked;items:Worked[]};
+export type Skill = {
+  id:string;title:string;why:string;sample:Worked;repairExample?:Worked;items:Worked[];
+  example?:Pick<Example,"title"|"prompt"|"steps">;
+};
 // Use a separate check when even the other member of the pair gives away the same result.
 export type PairCheck={check:string;answer:string};
 export function addPair(bank:ReturnType<typeof topic>,id:string,title:string,why:string,pair:[Worked,Worked],answerInWorking=false,drill?:PairCheck) {
@@ -21,7 +24,16 @@ export function addPair(bank:ReturnType<typeof topic>,id:string,title:string,why
 // Each bank is authored for one mathematical decision. No hints are inherited.
 export function topic(slug:string,title:string,description:string,introduction:string[],rule:string,main:Skill[],preparation:Skill[]) {
   const stages={ready:[],guided:[],practice:[],review:[]} as Parameters<typeof defineMathOneLesson>[1];
-  const examples=main.map(s=>({id:s.id,title:s.title,prompt:s.sample[0],guidedIds:[`${slug}-${s.id}-1-v1`],steps:[s.sample.first??{title:"着目する",text:s.why},{title:"途中式",text:s.sample[3]},...(s.sample.answerInWorking?[]:[{title:"答えと確認",text:s.sample[1]}])]}));
+  // A worked example can use a new case or a diagram. Its practice link
+  // and the separate help for a missed prerequisite stay with the skill.
+  const examples=main.map(s=>({
+    id:s.id,title:s.example?.title??s.title,prompt:s.example?.prompt??s.sample[0],
+    guidedIds:[`${slug}-${s.id}-1-v1`],steps:s.example?.steps??[
+      s.sample.first??{title:"着目する",text:s.why},
+      {title:"途中式",text:s.sample[3]},
+      ...(s.sample.answerInWorking?[]:[{title:"答えと確認",text:s.sample[1]}])
+    ]
+  }));
   for(const s of [...main,...preparation]) {
     const isPreparation=preparation.includes(s);
     s.items.forEach((item,i)=>{
