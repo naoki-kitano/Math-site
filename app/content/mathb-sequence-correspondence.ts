@@ -11,7 +11,7 @@ function lesson(title: string, steps: FormulaStep[]): FormulaLesson {
 
 export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
   "mb-sequence-terms": lesson("番号を決めて、項を読む", [
-    frame("番号と値", m`$a_n=2n-1$ の第 $3$ 項は、$n$ に $3$ を入れた値です。`, "indices", 0),
+    frame("番号と値", m`数を順に並べたものが数列です。$a_n$ は第 $n$ 項、$a_1$ は初項です。$a_n=2n-1$ なら、第 $3$ 項は $n=3$ を入れて求めます。`, "indices", 0),
     frame("一つ後の番号", m`$a_{3+1}$ は番号を一つ進めた第 $4$ 項。$a_3+1$ は第 $3$ 項の値に $1$ を足した数です。`, "indices", 1, true),
   ]),
   "mb-arithmetic": lesson("項の間にある区間を数える", [

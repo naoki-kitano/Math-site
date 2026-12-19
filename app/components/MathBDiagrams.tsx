@@ -42,26 +42,6 @@ function CriticalRegion() {
   </figure>;
 }
 
-function SequenceTerms() {
-  return <figure className="math-b-figure">
-    <svg viewBox="0 0 360 225" role="img" aria-label="項番号に対する項の値。第5項の点は高さ9">
-      <path d="M45 23 V182 H340" fill="none" stroke={ink} />
-      {[1, 2, 3, 4, 5].map(n => {
-        const value = 2 * n - 1;
-        const x = 45 + 49 * n;
-        const y = 182 - 15 * value;
-        return <g key={n}>
-          {n === 5 && <line x1={x} x2={x} y1={y} y2="182" stroke={accent} strokeDasharray="4 4" />}
-          <circle cx={x} cy={y} r={n === 5 ? 5 : 3.5} fill={n === 5 ? accent : ink} />
-          <Label x={x} y={188} text={`$${n}$`} width={35} />
-          <Label x={x} y={y - 32} text={`$${value}$`} width={38} />
-        </g>;
-      })}
-      <Label x={335} y={150} text="$n$" width={35} /><Label x={24} y={0} text="$a_n$" width={45} />
-    </svg><figcaption><MathText text={m`横軸で項番号 $5$ を選ぶと、点の高さから $a_5=9$ と読めます。`} /></figcaption>
-  </figure>;
-}
-
 function Binomial() {
   const weights = [1, 5, 10, 10, 5, 1];
   return <figure className="math-b-figure">
@@ -112,7 +92,6 @@ export function mathBExampleVisualSteps(slug: string, index: number): ReactNode[
   if (index !== 0) return [];
   switch (slug) {
     case "mb-two-sided-test": return [<CriticalRegion key="test" />];
-    case "mb-sequence-terms": return [<SequenceTerms key="SequenceTerms" />];
     case "mb-binomial-distribution": return [<Binomial key="Binomial" />];
     case "mb-mean-interval": return [<ConfidenceInterval key="ConfidenceInterval" />];
     case "mb-data-function": return [<DataLine key="DataLine" />];
