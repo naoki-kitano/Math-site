@@ -6,11 +6,12 @@ import {useSweep} from "../lib/use-figure-motion";
 export type IntervalEstimateTask=
  | {mode:"mean";mean:number;deviation:number;count:number}
  | {mode:"proportion";success:number;count:number}
- | {mode:"size";from:number;to:number};
+ | {mode:"size";from:number;to:number}
+ | {mode:"observations"} | {mode:"hypotheses"};
 
 const ink="#14304c",teal="#006c74",gold="#915100",grey="#718799";
 
-function Bounds({task,t}:{task:Exclude<IntervalEstimateTask,{mode:"size"}>;t:number}){
+function Bounds({task,t}:{task:Extract<IntervalEstimateTask,{mode:"mean"|"proportion"}>;t:number}){
  const mean=task.mode==="mean";
  const center=mean?task.mean:task.success/task.count;
  const sd=mean?task.deviation:Math.sqrt(center*(1-center));
@@ -60,8 +61,35 @@ function Widths({task,t}:{task:Extract<IntervalEstimateTask,{mode:"size"}>;t:num
  </svg>;
 }
 
+// The same scale shows what the interval estimates. Individual measurements
+// and hypothesised population means have different roles.
+function Targets({task,t}:{task:{mode:"observations"|"hypotheses"};t:number}){
+ const observed=task.mode==="observations";
+ const values=observed?[36,39,51,54]:[41,49];
+ const mean=45,m=1.96*5/Math.sqrt(4),scale=16;
+ const x=(v:number)=>180+scale*(v-mean);
+ const spread=m*scale*phase(t,.12,.78);
+ return <svg data-time={t} role="img" viewBox="0 0 360 142" fill="none"
+   aria-label={observed?"4個の測定値はすべて40.1から49.9の区間の外にあり、平均45は中央。":"棄却されない母平均の範囲は40.1から49.9。41と49はどちらも内側。"}>
+   <line x1={12} x2={348} y1={85} y2={85} stroke={grey} strokeWidth={1.4}/>
+   {values.map(v=><g key={v}>
+     <Label x={x(v)} y={20} tex={observed?String(v):`\\mu_0=${v}`} width={observed?44:104} color={ink}/>
+     <line x1={x(v)} x2={x(v)} y1={58} y2={85} stroke={grey} strokeDasharray="3 3"/>
+     <circle data-value={v} cx={x(v)} cy={54} r={5.5} fill={ink}/>
+   </g>)}
+   <line data-interval="" x1={180-spread} x2={180+spread} y1={85} y2={85} stroke={teal} strokeWidth={6}/>
+   <path d={`M${180-spread} 75v20M${180+spread} 75v20`} stroke={teal} strokeWidth={2.6}/>
+   <circle cx={180} cy={85} r={5} fill={ink}/>
+   <Label x={180} y={118} tex="45" width={44} color={ink}/>
+   <g opacity={phase(t,.78,.93)}>
+     {[-1,1].map(d=><Label key={d} x={x(mean+d*m)} y={118} tex={(mean+d*m).toFixed(1)} width={76} color={teal}/>)}
+   </g>
+ </svg>;
+}
+
 function Sample({task,reduced}:{task:IntervalEstimateTask;reduced:boolean}){
  const t=useSweep(reduced,2850);
+ if(task.mode==="observations"||task.mode==="hypotheses")return <Targets task={task} t={t}/>;
  return task.mode==="size"?<Widths task={task} t={t}/>:<Bounds task={task} t={t}/>;
 }
 

@@ -92,7 +92,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="test-region"){
       check(labels.length===(task.mode==="two"?5:4),"critical values");
     }else if(kind==="interval-estimate"){
-      check(labels.length===(task.mode==="size"?2:5),"confidence interval labels");
+      check(labels.length===(task.mode==="size"?2:task.mode==="observations"?7:5),"confidence interval labels");
     }else if(kind==="distribution-cases"){
       check(labels.length===(task.mode==="support"?8:task.mode==="shape"?11:task.mode==="means"||task.mode==="boundary"?10:0),"distribution labels");
     }else if(kind==="triangle-sides"){
@@ -2429,6 +2429,21 @@ export async function sampleLinked(svg,{kind,task}){
     compare(seen.size,6);
   }
   function intervalEstimate(t){
+    if(task.mode==="observations"||task.mode==="hypotheses"){
+      const values=all("[data-value]");
+      const observations=task.mode==="observations";
+      const target=observations?[36,39,51,54]:[41,49];
+      compare(values.length,target.length);
+      for(const [i,node] of values.entries()){
+        const v=target[i];
+        compare(val(node,"data-value"),v);compare(val(node,"cx"),180+16*(v-45));
+        check((Math.abs(v-45)/2.5>1.96)===observations,"interval target");
+      }
+      const spread=4.9*16*Math.min(1,Math.max(0,(t-.12)/.66));
+      compare(attr("[data-interval]","x1"),180-spread);
+      compare(attr("[data-interval]","x2"),180+spread);
+      return;
+    }
     if(task.mode==="size"){
       const bars=all("[data-band]");
       compare(bars.length,2);

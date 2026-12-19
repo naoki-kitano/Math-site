@@ -81,4 +81,18 @@ export function refineInference(bank:Bank,chapter:{lessons:Lesson[];exercises:Ex
    ["得られた区間が未知の母平均を含むか、信頼係数だけで確実に判定できますか。","できません。信頼係数は繰り返し区間を作る手順の性質です。今回の区間が含むかどうかは判定できません。","今回の区間の両端と比べたい値は分かっていますか。"]
   ])
  ]);
+ const interval=bank.lesson.examples.find(e=>e.id==="interval")!;
+ interval.title="測定値も区間に入る？";
+ interval.prompt=m`母標準偏差 $5$ の正規母集団から独立に取った値は $36,39,51,54$ です。母平均の $95\%$ 信頼区間に入る測定値はありますか。係数は $1.96$ です。`;
+ interval.steps=[
+   {title:"",text:m`標本平均は $45$。標準誤差は $\frac5{\sqrt4}=2.5$ なので、左右に $1.96\times2.5=4.9$ ずつ取ります。`,tex:m`[40.1,\ 49.9]`},
+   {title:"",text:m`この区間で推定するのは母平均です。測定値が $4$ 個とも外にあっても矛盾しません。`,drawing:{kind:"interval-estimate",task:{mode:"observations"}}},
+ ];
+ const testing=bank.lesson.examples.find(e=>e.id==="testing")!;
+ testing.title="母平均は一つに決まる？";
+ testing.prompt=m`母標準偏差 $5$ の正規母集団から独立に $4$ 個取り、平均は $45$ でした。$\mu=41$ と $\mu=49$ を別々に両側検定すると、棄却できる仮説はありますか。有意水準は $5\%$、境界は $\pm1.96$ です。`;
+ testing.steps=[
+   {title:"",text:m`標準誤差は $2.5$。$|z|\le1.96$ となるのは、仮説の平均 $\mu_0$ が $45$ から $1.96\times2.5=4.9$ 以内のときです。`,tex:m`z=\frac{45-\mu_0}{2.5}`},
+   {title:"",text:m`$41$ も $49$ も範囲に入り、どちらも棄却できません。棄却できないだけでは、母平均は一つに決まりません。`,drawing:{kind:"interval-estimate",task:{mode:"hypotheses"}}},
+ ];
 }
