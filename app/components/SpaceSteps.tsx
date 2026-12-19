@@ -1,10 +1,10 @@
 "use client";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
-import {ink,gold,teal,between,type Point} from "./BCOperationDrawing";
+import {Arrow,ink,gold,teal,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type SpaceTask={mode:"project"|"distance"};
+export type SpaceTask={mode:"project"|"distance"|"difference"|"dot"|"angle"};
 
 function Projection({t}:{t:number}){
   // Parallel projection. Vary y alone so that the foot lies in the xz plane.
@@ -55,8 +55,60 @@ function Distance({t}:{t:number}){
   </svg>;
 }
 
+function Pairs({t,dot}:{t:number;dot:boolean}){
+  const pairs=dot?[[3,2],[1,-3],[-2,3]]:[[6,1],[2,-1],[-4,3]];
+  const k=phase(t,.1,.74),show=phase(t,.74,.92);
+  return <svg viewBox="0 0 414 177" data-time={t} role="img"
+    aria-label={dot?"同じ列で積を作る。三つの積は順に 6、負の 3、負の 6 で、一つの数に足し合わせる。":"同じ列で 2a の成分から b の成分を引く。差は順に 5、3、負の 7。"}>
+    <Label tex={dot?"\\vec a":"2\\vec a"} x={24} y={31} width={52} color={ink}/>
+    <Label tex={"\\vec b"} x={24} y={79} color={ink}/>
+    {pairs.map((pair,i)=>{
+      const x=[106,226,358][i],color=[teal,gold,ink][i];
+      return <g key={i} data-column={i}>
+        <rect x={[54,164,304][i]} y={7} width={[102,132,108][i]} height={96+65*k} rx="12" fill={["#e4f4f2","#fbf1de","#e8eff6"][i]}/>
+        {pair.map((number,j)=>{
+          const y=j?79:31,side=j?1:-1;
+          const end=(i===1?(j?38:45):i===2&&!j?37:29)*side;
+          const negative=j>0&&number<0&&k>.62;
+          return <g key={j}>
+            {k===1&&<g opacity={show}><Label tex={String(number)} x={x} y={y} color={color}/></g>}
+            <g data-entry={j}>
+              <Label tex={negative?`(${number})`:String(number)} color={color} width={negative?64:51}
+                x={x+end*k+side*13*Math.sin(Math.PI*k)} y={y+(146-y)*k}/>
+            </g>
+          </g>;
+        })}
+        {k===1&&<g opacity={show}>
+          <Label tex={dot?"\\times":"-"} x={i===1?x-15:x} y={146} width={23} color={color}/>
+        </g>}
+      </g>;
+    })}
+  </svg>;
+}
+
+function Angle({t}:{t:number}){
+  // Look straight at the plane spanned by the two vectors. A unit is 60 px.
+  const theta=3*Math.PI/4*phase(t,.13,.83),o:Point=[135,138];
+  const x=135+41*Math.cos(theta),y=138-41*Math.sin(theta);
+  return <svg viewBox="0 0 360 180" data-time={t} role="img" aria-label="二本を含む平面を正面から見ると、a と b のなす角は直角より大きい 135 度。">
+    <path d="M38 138H135V20" fill="none" stroke="#8b9cac" strokeWidth="1.8" strokeDasharray="5 4"/>
+    <g data-side="a"><Arrow a={o} b={[315,138]} color={teal}/></g>
+    <g data-side="b"><Arrow a={o} b={[75,78]} color={gold}/></g>
+    <path d={`M135 138H176A41 41 0 0 0 ${x} ${y}Z`} fill="#176c8211"/>
+    <path data-angle="" d={`M176 138A41 41 0 0 0 ${x} ${y}`} fill="none" stroke={ink} strokeWidth="2.8"/>
+    <Label x={315} y={109} tex={"\\vec a"} color={teal}/>
+    <Label x={58} y={56} tex={"\\vec b"} color={gold}/>
+    <Label x={116} y={156} tex="O" color={ink}/>
+    <Label x={206} y={157} tex="3" color={teal}/>
+    <Label x={55} y={105} tex={"\\sqrt2"} color={gold} width={56}/>
+    <g opacity={phase(t,.83,.98)}><Label x={188} y={72} tex={"135^\\circ"} width={80} color={ink}/></g>
+  </svg>;
+}
+
 function Scene({mode,reduced}:{mode:SpaceTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,3100);
+  if(mode==="difference"||mode==="dot")return <Pairs t={t} dot={mode==="dot"}/>;
+  if(mode==="angle")return <Angle t={t}/>;
   return mode==="project"?<Projection t={t}/>:<Distance t={t}/>;
 }
 export default function SpaceSteps({task}:{task:SpaceTask}){

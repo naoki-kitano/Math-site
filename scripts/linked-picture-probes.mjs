@@ -90,7 +90,9 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="space-steps"){
-      check(labels.length===(task.mode==="project"?9:7),"space labels");
+      if(task.mode==="difference"||task.mode==="dot"){
+        check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
+      }else check(labels.length===({project:9,distance:7,angle:6}[task.mode]),"space labels");
     }else if(kind==="vector-routes"){
       check(labels.length===({independent:9,dependent:6,segment:6,meet:8,whole:7,between:5}[task.mode]),"route labels");
     }else if(kind==="vector-section"){
@@ -187,7 +189,7 @@ export async function sampleLinked(svg,{kind,task}){
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
-        check(!hit,name+" collides with "+n);
+        check(!hit,name+" collides with "+n+` (${a.left},${a.right}) vs (${b.left},${b.right})`);
       }
     }
     if(["space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
@@ -2703,7 +2705,26 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function spaceSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
-    if(task.mode==="project"){
+    if(task.mode==="difference"||task.mode==="dot"){
+      const dot=task.mode==="dot",k=phase(.1,.74);
+      const pairs=dot?[[3,2],[1,-3],[-2,3]]:[[6,1],[2,-1],[-4,3]];
+      pairs.forEach((pair,i)=>pair.forEach((n,j)=>{
+        const g=required(`[data-column="${i}"] [data-entry="${j}"]`),label=g.querySelector("foreignObject");
+        const name=g.querySelector("[data-tex]").dataset.tex;
+        check(name===(j&&n<0&&k>.62?"("+n+")":String(n)),"sign or entry lost");
+        compare(val(label,"x")+val(label,"width")/2,[106,226,358][i]+(j?1:-1)*((i===1?(j?38:45):i===2&&!j?37:29)*k+13*Math.sin(Math.PI*k)));
+        compare(val(label,"y")+val(label,"height")/2,(j?79:31)*(1-k)+146*k);
+      }));
+    }else if(task.mode==="angle"){
+      for(const [side,u,v] of [["a",180,0],["b",-60,-60]]){
+        const g=required('[data-side="'+side+'"]');
+        const [x,y]=g.querySelector("polygon").getAttribute("points").split(" ")[1].split(",").map(Number);
+        compare(x,135+u);compare(y,138+v);
+      }
+      const arc=required("[data-angle]"),theta=3*Math.PI*phase(.13,.83)/4;
+      const end=arc.getPointAtLength(arc.getTotalLength());
+      compare(end.x,135+41*Math.cos(theta));compare(end.y,138-41*Math.sin(theta));
+    }else if(task.mode==="project"){
       const x=attr("[data-foot]","cx"),y=attr("[data-foot]","cy");
       compare(attr("[data-normal]","x1"),277);compare(attr("[data-normal]","y1"),136);
       compare(attr("[data-normal]","x2"),x);compare(attr("[data-normal]","y2"),y);

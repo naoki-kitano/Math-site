@@ -43,7 +43,21 @@ export const spaceBanks=[
      {title:"",text:m`高さの差は $HB=3-(-4)=7$。$AH$ は水平で $HB$ は鉛直なので、もう一度三平方の定理を使えます。`,tex:m`AB=\sqrt{5^2+7^2}=\sqrt{74}`,drawing:{kind:"space-steps",task:{mode:"distance"}}},
    ]}}
  ],sec[0]),
- C(chapter,"space-dot","空間ベクトルの演算と内積","平面の計算を、三つ目の成分まで広げます。",[m`空間でも成分ごとに加減・実数倍を行います。$(a_1,a_2,a_3)\cdot(b_1,b_2,b_3)=a_1b_1+a_2b_2+a_3b_3$。`,m`なす角も、$\vec0$ でないベクトルについて $\cos\theta=\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}$。見取り図で直角に見えても、内積で確かめます。`],m`空間の内積でも、同じ軸の成分どうしを掛けます。三方向の積を足すと一つの数になります。`,[calculationSkill("operation","三成分の加減","同じ位置の成分を対応させます。",nums.map(n=>operation(n))),calculationSkill("dot","三成分の内積","三つの積の和を計算します。",nums.map(n=>operation(n,true))),spaceAngle],sec[0]),
+ C(chapter,"space-dot","空間ベクトルの演算と内積","平面の計算を、三つ目の成分まで広げます。",[m`空間でも成分ごとに加減・実数倍を行います。$(a_1,a_2,a_3)\cdot(b_1,b_2,b_3)=a_1b_1+a_2b_2+a_3b_3$。`,m`なす角も、$\vec0$ でないベクトルについて $\cos\theta=\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}$。見取り図で直角に見えても、内積で確かめます。`],m`空間の内積でも、同じ軸の成分どうしを掛けます。三方向の積を足すと一つの数になります。`,[
+  {...calculationSkill("operation","三成分の加減","同じ位置の成分を対応させます。",nums.map(n=>operation(n))),
+   example:{title:"同じ列で引く",steps:[
+     {title:"",text:m`$2\vec a=(6,2,-4)$ の各成分から、同じ位置の $\vec b$ の成分を引きます。真ん中は $2-(-1)=3$ です。`,tex:m`2\vec a-\vec b=(5,3,-7)`,drawing:{kind:"space-steps",task:{mode:"difference"}}},
+   ]}},
+  {...calculationSkill("dot","三成分の内積","三つの積の和を計算します。",nums.map(n=>operation(n,true))),
+   example:{title:"三つの積を足す",steps:[
+     {title:"",text:m`同じ列の成分を掛け、三つの積を足します。最初の $6$ と最後の $-6$ が打ち消し合います。`,tex:m`\vec a\cdot\vec b=6+(-3)+(-6)=-3`,drawing:{kind:"space-steps",task:{mode:"dot"}}},
+   ]}},
+  {...spaceAngle,
+   example:{title:"内積の符号と角度",prompt:m`$\vec a=(1,2,2),\vec b=(-1,0,-1)$ のなす角 $\theta$ を求めなさい。`,steps:[
+     {title:"",text:m`内積は $1\cdot(-1)+2\cdot0+2\cdot(-1)=-3$。負なので、なす角は $90^\circ$ より大きいと分かります。`,tex:m`|\vec a|=3,\quad |\vec b|=\sqrt2`},
+     {title:"",text:m`内積を長さの積で割ると、$0^\circ\leqq\theta\leqq180^\circ$ より $\theta=135^\circ$。図は二本を含む平面を正面から見ています。`,tex:m`\cos\theta=\frac{-3}{3\sqrt2}=-\frac{1}{\sqrt2}`,drawing:{kind:"space-steps",task:{mode:"angle"}}},
+   ]}}
+ ],sec[0]),
  C(chapter,"space-division","空間の分点と重心","位置ベクトルの式を、三つの座標に適用します。",[m`$AP:PB=m:n$、$m,n>0$ とすると、内分点 $\vec p=\frac{n\vec a+m\vec b}{m+n}$、三角形の重心 $\vec g=\frac{\vec a+\vec b+\vec c}3$ は空間でも成り立ちます。`,m`三次元でも三角形の頂点は三つです。座標の個数と、平均する点の個数を混同しません。`],m`内分点まで進む割合は三方向とも同じです。例えば中点なら、各座標で差の半分だけ進みます。`,[calculationSkill("division","内分点を求める","比と係数の対応を確かめます。",nums.map(n=>point(n))),calculationSkill("centroid","三角形の重心","三つの頂点の平均です。",nums.map(n=>point(n,true)))],sec[1]),
  C(chapter,"space-line-plane","空間の直線と平面","直線は一方向、平面は平行でない二方向で表します。",[m`直線は $\vec p=\vec a+t\vec u$、$\vec u\ne\vec0$。平面は $\vec p=\vec a+s\vec u+t\vec v$ で、$\vec u,\vec v$ がともに $\vec0$ でなく、平行でないことが必要です。`,m`平行な二方向では、動ける場所が一本の直線にとどまります。点が図形上にあるかは、同じ実数の値で全成分の式が成り立つか調べます。`],m`一点から一方向へ動くと直線、平行でない二方向へ独立に動くと平面を表せます。`,[S("line","直線を表す","二点の差を方向に使います。",nums.map(n=>represent(n))),S("plane","平面を表す","平行でない二つの移動を使います。",nums.map(n=>represent(n,true))),planeMembership],sec[1]),
  C(chapter,"space-normal-sphere","平面の法線と球面","垂直という条件と、距離が一定という条件を式にします。",[m`平面に垂直な $\vec0$ でないベクトルを法線ベクトルといいます。$\vec n\cdot(\vec p-\vec a)=0$ は、点 $A$ を通り $\vec n$ に垂直な平面です。`,m`球面は中心から一定の距離にある点の集まりです。距離を二乗した式は、平面の一次式とは異なる形になります。`],m`法線に垂直な移動を集めると平面、中心から一定の距離にある点を集めると球面になります。`,[S("normal","法線から平面へ",m`法線と移動の内積を $0$ にします。`,nums.map(n=>normal(n))),S("sphere","中心と半径から球面へ","距離を式にして二乗します。",nums.map(n=>normal(n,true)))],sec[1])
