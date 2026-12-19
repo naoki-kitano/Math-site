@@ -88,7 +88,7 @@ export const mathAProbabilityTopics=[
  ],"一つの経路では掛け、重ならない経路を合わせるときは足します。",[
  {...S("tree-path","一つの経路の確率を求める","戻して引く一つの経路では、最初と次の枝を掛けます。",bags.map(([r,b])=>p.successive(r,b,true))),
   example:{title:"赤から赤へ",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から等確率で二回引きます。一個目を戻して混ぜるとき、二個とも赤の確率は？`,steps:[
-    {title:"",text:m`最初に赤が出るのは全体の $\frac35$。戻すので、そのうち $\frac35$ でまた赤が出ます。`,tex:m`\dfrac35\times\dfrac35=\dfrac9{25}`,drawing:{kind:"draw-tree",task:{mode:"red",red:3,blue:2}}},
+    {title:"",text:m`最初の赤は全体の $\frac35$。戻すと、そのうち $\frac35$ がまた赤です。`,tex:m`\dfrac35\times\dfrac35=\dfrac9{25}`,drawing:{kind:"draw-tree",task:{mode:"red",red:3,blue:2}}},
   ]}},
  {...S("tree-union","必要な二経路を合わせる","赤青と青赤は別々の結果で、同時には起こりません。",bags.map(([r,b])=>p.successive(r,b,true,true))),
   example:{title:"色が異なる二つの経路",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から等確率で二回引きます。一個目を戻して混ぜるとき、色が異なる確率は？`,steps:[

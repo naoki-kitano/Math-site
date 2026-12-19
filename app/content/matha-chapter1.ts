@@ -177,7 +177,7 @@ export const mathACountingTopics=[
   ]}},
  {...S("unnamed-equal","同人数の二組を区別しない","先に選ぶ組を交換しても同じ分割です。", [2,3,4,5,6,7,8,9,10].map(n=>groups(n,n))),
   example:{title:"対戦相手だけで数える",prompt:m`$A,B,C,D$ が一対一で、一人一回ずつ試合をします。試合の順を区別しないとき、対戦は何通りですか。`,steps:[
-    {title:"",text:m`$AB$ と $CD$ のどちらを先に選んでも、対戦は同じです。最初の二人を選ぶと各対戦を二度ずつ数えます。`,tex:m`\dfrac{{}_4C_2}{2}=3\ \text{通り}`,drawing:{kind:"grouping-cases",task:{mode:"opponents"}}},
+    {title:"",text:m`先が $AB$ でも $CD$ でも同じ対戦。二度ずつ数えます。`,tex:m`\dfrac{{}_4C_2}{2}=3\ \text{通り}`,drawing:{kind:"grouping-cases",task:{mode:"opponents"}}},
   ]}},
  {...S("unnamed-unequal","人数の違う組を区別する","組の人数が違うので、先に選んだ組は一意に決まります。",[[2,3],[2,4],[2,5],[3,4],[3,5],[2,6],[4,5],[3,6],[4,6]].map(([a,b])=>groups(a,b))),
   example:{title:"人数で組を見分ける",prompt:m`四人を一人組と三人組に分けます。組に名前を付けないとき、分け方は何通りですか。`,steps:[

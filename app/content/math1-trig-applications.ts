@@ -72,7 +72,7 @@ export const measurement=topic("m1-measurement","測量と図形の分割","必�
   ]},items:triangulations.map(surveyTriangle)},
  {id:"split-plane-area",title:"対角線で二つの三角形に分ける",why:"同じ底辺に対する二つの高さを使い、重なりなく面積を足します。",sample:splitArea(8,3,4),
   example:{title:"同じ底辺を二度使う",prompt:m`凸四角形 $ABCD$ で $AC=8\,\mathrm{cm}$。$B,D$ から直線 $AC$ までの距離は順に $3\,\mathrm{cm},4\,\mathrm{cm}$ です。面積を求めなさい。`,steps:[
-    {title:"",text:m`対角線 $AC$ を共通の底辺とする二つの三角形に分けます。`,tex:m`S=\frac12\cdot8\cdot \textcolor{#176c82}{3}+\frac12\cdot8\cdot \textcolor{#936114}{4}=28\,\mathrm{cm}^2`,drawing:{kind:"heights",task:{mode:"diagonal"}}},
+    {title:"",text:m`対角線 $AC$ が共通の底辺です。`,tex:m`S=\frac12\cdot8\cdot \textcolor{#176c82}{3}+\frac12\cdot8\cdot \textcolor{#936114}{4}=28\,\mathrm{cm}^2`,drawing:{kind:"heights",task:{mode:"diagonal"}}},
   ]},items:[splitArea(6,2,5),splitArea(10,3,4),splitArea(5,4,6),splitArea(9,2,4),splitArea(7,3,5),splitArea(12,5,4)]},
 ],[proportionPrep,anglePrep]);
 repairCases(measurement,"survey-height",["2","3"]);

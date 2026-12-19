@@ -76,8 +76,8 @@ const inferenceLimits=skill("inference-design","判断の前提と限界","仮�
 summary.example={title:"平均と一人ずつの点数",prompt:m`$A$ 組の平均点は $B$ 組より高いそうです。$A$ 組の全員が $B$ 組の誰よりも高得点と言えますか。`,steps:[
   {title:"",text:m`例えば $A$ 組が $2,10$ 点、$B$ 組が $5,5$ 点なら、平均は $6$ 点と $5$ 点。それでも $A$ 組の $2$ 点は $B$ 組の二人より低いので、そうは言えません。`,drawing:{kind:"inference-cases",task:{mode:"groups"}}},
 ]};
-inferenceLimits.example={title:"一回目の結果で確率は変わる？",prompt:m`赤玉と白玉が二個ずつある袋から、どの玉も同じ確率で一個ずつ引きます。戻さず二回引く実験を、毎回戻して混ぜる場合と同じと考えてよいですか。`,steps:[
-  {title:"",text:m`一回目が赤なら、戻すと二回目の赤は $\frac24$、戻さないと $\frac13$。戻さないと最初の色が次の確率に影響するので、同じとは言えません。`,drawing:{kind:"inference-cases",task:{mode:"replace"}}},
+inferenceLimits.example={title:"一回目の結果で確率は変わる？",prompt:m`赤玉と白玉が二個ずつ。等確率で一個ずつ二回引きます。一個目を戻すかどうかで、二回とも赤の確率は変わりますか。`,steps:[
+  {title:"",text:m`一回目の赤はともに $\frac12$。次に残る赤が違い、戻すと $\frac12\times\frac24=\frac14$、戻さないと $\frac12\times\frac13=\frac16$ です。`,drawing:{kind:"inference-cases",task:{mode:"replace"}}},
 ]};
 export const dataJudgment=dataTopic("m1-data-judgment","データに基づく判断","誰について、どこまで言えるかをデータから判断しよう。",["図書室で読書時間を尋ねると、よく本を読む人が多く含まれるかもしれません。人数が多くても、その平均を全校の平均とは言い切れません。"],"データ・指標・仮定が支える範囲で結論を述べます。",[summary,inferenceLimits]);
 export const dataInferenceTopics=[hypothesisThinking,dataJudgment];

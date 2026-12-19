@@ -27,7 +27,7 @@ const directions=skill("scatter-direction","点の集まりの向きを読む","
 pairing.example={title:"一人分を一点にする",prompt:m`五人の記録 $(x,y)$ は $${pointList(scatterData)}$ です。散布図に表しなさい。`,steps:[
   {title:"",text:m`一人目は $x=1$ と $y=2$ の交点です。次も同じ人の二つの値で一点を決めます。`,drawing:{kind:"paired-values",task:{mode:"plot",pairs:scatterData}}},
 ]};
-directions.example={title:"全体の傾向を読む",prompt:m`記録 $${pointList(scatterData)}$ のうち、初めの二点は右下がりです。全体ではどのような相関が見られますか。`,steps:[
+directions.example={title:"全体の傾向を読む",prompt:m`五点 $${pointList(scatterData)}$ は、全体でどんな相関を示しますか。`,steps:[
   {title:"",text:m`左の二点の $y$ は順に $2,1$、右は $3,5$。一部で下がっても、全体は右上がりなので正の相関です。`,drawing:{kind:"paired-values",task:{mode:"trend",pairs:scatterData}}},
 ]};
 export const scatterplots=dataTopic("m1-scatterplot","散布図と相関","一人分の二つの記録を一点にして、点の並びを読もう。",["学習時間と得点の関係を見るなら、一人の時間を横、同じ人の得点を縦にとります。人が違うと、その点は誰の記録も表しません。","散布図で右上がりに点が集まれば、一方が大きいほど他方も大きい傾向があります。その傾向から離れた点も探します。"],"横と縦の組を保ち、点の集まりとして関係を読みます。",[pairing,directions]);
@@ -104,7 +104,7 @@ interpretation.example={title:"強さは0からの距離",prompt:m`$A$ の相関
   {title:"",text:m`符号は傾きの向き、絶対値は直線的な関係の強さを表します。$0$ から遠い $A$ の方が強く、右下がりです。`,tex:m`\textcolor{#176c82}{|-0.9|}=0.9>\textcolor{#936114}{|0.4|}`,drawing:{kind:"paired-values",task:{mode:"magnitude",coefficients:[-0.9,0.4]}}},
 ]};
 nonlinear.example={title:"相関係数が0でも",prompt:m`三点 $${pointList(curvePairs)}$ の相関係数は $0$ です。二つの変量に何の関係もないと言えますか。`,steps:[
-  {title:"",text:m`平均は $\bar x=0,\ \bar y=\frac23$。偏差の積は左右で打ち消し合います。それでも三点は全て $y=x^2$ 上にあり、無関係とは言えません。`,tex:m`\textcolor{#936114}{-\frac13}+0+\textcolor{#176c82}{\frac13}=0`,drawing:{kind:"paired-values",task:{mode:"curve",pairs:curvePairs}}},
+  {title:"",text:m`いいえ。平均は $\bar x=0,\ \bar y=\frac23$。偏差の積が打ち消し合っても、三点は $y=x^2$ 上です。`,tex:m`\textcolor{#936114}{-\frac13}+0+\textcolor{#176c82}{\frac13}=0`,drawing:{kind:"paired-values",task:{mode:"curve",pairs:curvePairs}}},
 ]};
 export const correlationCoefficient=dataTopic("m1-correlation-coefficient","相関係数","平均からの二つのずれは、同じ向きに出やすいだろうか？",["同じ対象の偏差同士を掛けると、同じ方向にずれる組は正、反対方向にずれる組は負になります。","同じ組の偏差の積を全組について平均し、それを二つの標準偏差の積で割ったものが相関係数です。両方の標準偏差が正であることを確かめます。"],"組を崩さず計算し、定義の条件・向き・直線的な強さを区別します。",[coefficients,defined,interpretation,nonlinear]);
 correlationCoefficient.lesson.operationAt={example:"correlation-calculation",position:"after"};

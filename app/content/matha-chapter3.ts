@@ -49,7 +49,7 @@ export const mathAGeometryTopics=[
  "$AD:DB$ と $AE:AC$ のように、部分どうしの比と部分・全体の比を等しいとしてはいけません。対応する量をそろえます。"
  ],"相似な三角形を選び、部分と全体の対応をそろえます。",[
  {...S("parallel-length","相似比から長さを求める","頂点から測る二辺を対応させます。",[[2,3,10],[3,2,15],[1,3,12],[2,5,14],[3,4,14],[1,4,15],[4,3,21],[2,1,12],[3,5,16]].map(([a,b,c])=>g.parallel(a,b,c))),
-  example:{title:"小さい三角形から全体へ",prompt:m`$\triangle ABC$ の辺 $AB,AC$ の内部にそれぞれ $D,E$ を取り、$AD=3,DB=2$ とします。$DE\parallel BC$、$AE=6$ のとき $AC$ は？`,steps:[
+  example:{title:"小さい三角形から全体へ",prompt:m`$\triangle ABC$ で $D,E$ は辺 $AB,AC$ の内点。$DE\parallel BC$ で $AD=3,DB=2,AE=6$ なら $AC$ は？`,steps:[
     {title:"",text:m`平行線の同位角から $\triangle ADE\sim\triangle ABC$。$AD$ が $3$、$AB$ が $5$ なので、倍率は $\frac53$ です。`,tex:m`AC=6\times\dfrac53=10`,drawing:{kind:"parallel-cut",task:{mode:"length"}}},
   ]}},
  {...S("part-whole","部分の比と全体の比を区別する","平行があるときだけ、相似比をこの形で使います。",ratios.map(([a,b],i)=>g.partRatio(a,b,i%3!==2))),
@@ -93,7 +93,7 @@ export const mathAGeometryTopics=[
  ],"内分では和、外分では差が元の辺に等しくなります。",[
  {...S("internal-bisector","二つの部分の和を使う","内角の二等分線による比に、辺全体を対応させます。",bisectors.map(([a,b,c])=>g.bisector(a,b,c))),
   example:{title:"二つの部分の和",prompt:m`$\triangle ABC$ で $AB=9,AC=15,BC=16$。$\angle A$ の二等分線 $AD$ が辺 $BC$ を分けるとき、$BD,DC$ は？`,steps:[
-    {title:"",text:m`二等分線より $BD:DC=3:5$。和の八つ分が $16$ なので一つ分は $2$ です。`,tex:m`\textcolor{#176c82}{BD=6},\quad \textcolor{#936114}{DC=10}`,drawing:{kind:"triangle-sides",task:{mode:"inside"}}},
+    {title:"",text:m`二等分線より $BD:DC=3:5$。一つ分は $16\div(3+5)=2$ です。`,tex:m`\textcolor{#176c82}{BD=6},\quad \textcolor{#936114}{DC=10}`,drawing:{kind:"triangle-sides",task:{mode:"inside"}}},
   ]}},
  {...S("external-bisector","二つの長さの差を使う","外点から測る長短二線分の差が、元の辺になります。",bisectors.map(([a,b,c])=>g.bisector(a,b,c,true))),
   example:{title:"二つの長さの差",prompt:m`$AB=9,AC=15,BC=16$。$A$ の外角の二等分線と $BC$ の $B$ 側の延長の交点を $E$ とします。$BE,CE$ は？`,steps:[
@@ -186,7 +186,7 @@ export const mathAGeometryTopics=[
   ]}},
  {...S("opposite-arc","反対側の円周角を求める","二つの弧で一周になることを使います。",angles.map(a=>g.circleAngle(a,true))),
   example:{title:"反対側から見ると",prompt:m`円周上の四点 $A,B,C,D$ のうち、$C,D$ は直線 $AB$ を挟んで反対側にあります。$\angle ACB=62^\circ$ のとき、$\angle ADB$ は？`,steps:[
-    {title:"",text:m`$C,D$ から見る二つの弧で一周。円周角の和はその半分の $180^\circ$ なので、$\angle ADB=180^\circ-62^\circ=118^\circ$ です。`,drawing:{kind:"angle-arcs",task:{mode:"opposite"}}},
+    {title:"",text:m`二つの弧で一周、円周角の和はその半分です。$\angle ADB=180^\circ-62^\circ=118^\circ$。`,drawing:{kind:"angle-arcs",task:{mode:"opposite"}}},
   ]}}
  ],sections[2]),
  T("cyclic-quadrilateral","円に内接する四角形","向かい合う角から、四点が同じ円周上にあるか調べます。",[
