@@ -241,21 +241,27 @@ try{
         await page.waitForFunction(node=>node.querySelector('.formula-flight')?.getAnimations().length,await scene.elementHandle(),{timeout:10000});
       }catch{issues.push({width,label,errors:['expected active transfer']});return;}
       // Exercise the same late remeasurement as font loading on a narrow screen.
-      if(label==='definite-integrals-2'){
-        const continued=await scene.evaluate(async root=>{
+      if(label==='definite-integrals-2'||label==='m1-function-values-example-2'){
+        const continued=await scene.evaluate(async(root,formulaOnly)=>{
           const copy=root.querySelector('.formula-flight');
           const first=copy.getAnimations()[0];
           for(const animation of root.getAnimations({subtree:true}))animation.currentTime=330;
-          const width=root.style.width;
-          root.style.width=(root.getBoundingClientRect().width-12)+'px';
+          const formula=root.querySelector('.transfer-source .katex-html>.base');
+          const panel=root.getBoundingClientRect();
+          const width=root.style.width,padding=formula.style.paddingLeft;
+          // Change the width of the typeset line while the panel stays put.
+          if(formulaOnly)formula.style.paddingLeft='12px';
+          else root.style.width=(panel.width-12)+'px';
           for(let i=0;i<8&&copy.getAnimations()[0]===first;i++)await new Promise(requestAnimationFrame);
           const current=copy.getAnimations()[0];
           const result={remeasured:!!current&&current!==first,time:current?.currentTime};
+          if(formulaOnly&&panel.width!==root.getBoundingClientRect().width)throw Error("panel width must be unchanged");
+          formula.style.paddingLeft=padding;
           root.style.width=width;
-          await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+          for(let i=0;i<8&&copy.getAnimations()[0]===current;i++)await new Promise(requestAnimationFrame);
           return result;
-        });
-        assert.ok(continued.remeasured&&Math.abs(continued.time-330)<2,'remeasuring the lower limit must preserve the moving term and its progress '+JSON.stringify(continued));
+        },label==='m1-function-values-example-2');
+        assert.ok(continued.remeasured&&Math.abs(continued.time-330)<2,'remeasuring a formula must preserve the moving term and its progress '+JSON.stringify(continued));
       }
       const curved=await scene.locator('.transfer-final-arrows path[d*="C"]').count()>0;
       const frames=colors.length>1&&await scene.locator('.transfer-template').count()?[.24,.5,.999,1]:colors.length>1?[.5,.999,1]:[.26,.5,.999,1];

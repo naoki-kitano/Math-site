@@ -131,10 +131,18 @@ test('chapter sections retain critical variants and choices do not name the meth
  assert.equal(formulas.find(e=>e.id.endsWith('quadratic-formula-8-v1')).answer,'$x=\\frac{1\\pm\\sqrt{3}}{2}$。');
 });
 test('new figures keep finite geometry and explicitly distinguish discrete and interval inputs',()=>{
- assert.equal(figures['m1-domain-range'][0].curves,undefined);
- assert.equal(figures['m1-domain-range'][0].points.length,3);
- assert.equal(figures['m1-domain-range'][1].curves[0].from,0);
- assert.equal(figures['m1-domain-range'][1].curves[0].to,2);
+ const drawings=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.map(e=>e.steps.at(-1).drawing);
+ const [finite,continuous]=drawings('m1-domain-range');
+ assert.equal(finite.kind,'finite-outputs');
+ const pairs=finite.task.pairs;
+ assert.equal(pairs.length,3);
+ assert.equal(new Set(pairs.map(([x])=>x)).size,3);
+ assert.equal(new Set(pairs.map(([,y])=>y)).size,2);
+ assert.deepEqual(continuous,{kind:'affine',task:{a:2,b:1,left:0,right:2}});
+ const [compare,read]=drawings('m1-graph-points').map(d=>d.task);
+ assert.equal(compare.x,read.x);
+ assert.notEqual(compare.x**2+compare.intercept,compare.y);
+ assert.equal(read.x**2+read.intercept,compare.y);
  for(const group of Object.values(figures))for(const f of group.filter(Boolean)){
   assert.ok(f.xRange[0]<f.xRange[1]&&f.yRange[0]<f.yRange[1]);
   for(const p of f.points??[])assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));

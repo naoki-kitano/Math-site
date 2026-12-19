@@ -10,8 +10,15 @@ export const functionValues=topic("m1-function-values","関数値と代入","一
  m`同じ入力には一つの出力が必要ですが、違う入力の出力が同じでも構いません。$y=x^2$ では $x=2$ と $x=-2$ のどちらにも $y=4$ が対応します。`,
  m`$f(1)+f(2)$ は二つの出力を足した数です。一般に $f(1+2)$ とは違います。例えば $f(x)=x^2$ なら前者は $5$、後者は $9$ です。`,
 ],"入力する数と、計算して得られる関数値を区別します。",[
- {id:"evaluate",title:"同じ変数には同じ数を代入する",why:"負数は括弧に入れ、二乗と一次の項を別々に計算します。",sample:evalAt(1,-2,3,-1),items:[evalAt(1,2,-1,-2),evalAt(1,-3,2,2),evalAt(-1,2,3,-1),evalAt(2,-1,0,0),evalAt(1,0,-2,-3),evalAt(2,0,1,0.5),evalAt(-2,1,4,1),evalAt(1,-1,0,-2)]},
- {id:"combine-values",title:"二つの関数値を計算してから足す",why:"括弧の数はそれぞれの入力です。出力同士の計算を後にします。",sample:combine(1,0,0,1,2),items:[combine(1,1,0,-1,2),combine(1,0,1,0,2),combine(-1,0,2,-1,1),combine(2,0,-1,1,2),combine(1,-1,0,0,3),combine(1,2,1,-2,0)]},
+ {id:"evaluate",title:"同じ変数には同じ数を代入する",why:"負数は括弧に入れ、二乗と一次の項を別々に計算します。",sample:evalAt(1,-2,3,-1),
+  example:{title:"同じ数を二か所に入れる",prompt:m`$f(x)=x^2-3x-1$ のとき、$f(-2)$ を求めなさい。`,steps:[
+    {title:"",text:m`どちらの $x$ にも、負号ごと $-2$ を入れます。`,tex:m`f(\textcolor{#176c82}{-2})=(\textcolor{#176c82}{-2})^2-3(\textcolor{#176c82}{-2})-1`},
+    {title:"",text:m`二乗も、負の数どうしの積も正です。`,tex:m`f(-2)=4+6-1=9`},
+  ]},items:[evalAt(1,2,-1,-2),evalAt(1,-3,2,2),evalAt(-1,2,3,-1),evalAt(2,-1,0,0),evalAt(1,0,-2,-3),evalAt(2,0,1,0.5),evalAt(-2,1,4,1),evalAt(1,-1,0,-2)]},
+ {id:"combine-values",title:"二つの関数値を計算してから足す",why:"括弧の数はそれぞれの入力です。出力同士の計算を後にします。",sample:combine(1,0,0,1,2),
+  example:{title:"二つの出力を足す",prompt:m`$f(x)=x^2$ のとき、$f(-1)+f(3)$ を求めなさい。`,steps:[
+    {title:"",text:m`二乗してから足します。先に入力を足すと $f(2)=4$ になり、別の計算です。`,tex:m`f(-1)+f(3)=1+9=10`,transfer:{"source":"f(-1)=\\textcolor{#176c82}{1},\\quad f(3)=\\textcolor{#936114}{9}","target":"f(-1)+f(3)=\\textcolor{#176c82}{1}+\\textcolor{#936114}{9}=10","parts":[{"tex":"1","color":"#176c82"},{"tex":"9","color":"#936114"}]}},
+  ]},items:[combine(1,1,0,-1,2),combine(1,0,1,0,2),combine(-1,0,2,-1,1),combine(2,0,-1,1,2),combine(1,-1,0,0,3),combine(1,2,1,-2,0)]},
 ],[squarePrep,substitutionPrep]);
 addPair(functionValues,"function-uniqueness","同じ入力の出力が一つか", "違う入力が同じ出力になることは認められます。同じ入力の出力が複数あることとは区別します。",[
  w(m`入力が $1,2,3$ の三つで、出力がそれぞれ $4,4,9$ の対応は関数ですか。`,"関数です。それぞれの入力の出力は一つに決まっています。","同じ出力が重なっていることではなく、入力ごとの出力の個数を見ます。",m`入力 $1$ と $2$ の出力が同じでも、どちらの入力にも出力は一つだけです。`),
@@ -23,10 +30,16 @@ const ordinate=(a:number,b:number,c:number,x:number):Worked=>solved(m`$y=${poly(
 export const graphPoints=topic("m1-graph-points","座標とグラフ上の点","点の横座標を式に入れると、その点の高さになるだろうか？",[
  m`点 $(a,b)$ は、横座標が $a$、縦座標が $b$ の点です。横に $a$、縦に $b$ の位置をとります。`,
  m`関数 $y=f(x)$ のグラフは、対応する入力と出力を組にした点 $(x,f(x))$ の集まりです。入力に許される範囲を定義域といいます。点 $(a,b)$ がグラフ上にあるかは、$a$ が定義域に入り、$b=f(a)$ かを確かめます。`,
- m`例えば $y=x^2+1$ では $x=2$ のとき $y=5$。点 $(2,5)$ はグラフ上ですが、$(2,4)$ はグラフ上ではありません。見た目ではなく代入で判断できます。`,
+ m`例えば $y=x^2+1$ では $x=2$ のとき $y=5$。点 $(2,5)$ はグラフ上にあり、$(2,6)$ はグラフから $1$ だけ上にあります。`,
 ],"横座標を代入し、グラフが決める縦座標と比べます。",[
- {id:"point-membership",title:"点の二つの座標を式へ戻す",why:"横だけでなく、対応する縦の値まで一致することが必要です。",sample:membership(1,0,1,2,5),items:[membership(1,0,1,2,4),membership(1,-1,0,-1,2),membership(-1,0,3,1,2),membership(2,0,-1,0,1),membership(1,1,1,-2,3),membership(1,0,0,3,-3),membership(1,-2,0,2,0),membership(-1,0,1,-2,3)]},
- {id:"find-ordinate",title:"関数値から点を決める",why:"計算した値を縦座標にし、横、縦の順に答えます。",sample:ordinate(1,0,-1,-2),items:[ordinate(1,1,0,2),ordinate(-1,0,3,-1),ordinate(2,-1,1,0),ordinate(1,0,0,-3),ordinate(1,-2,1,3),ordinate(-2,0,1,2)]},
+ {id:"point-membership",title:"点の二つの座標を式へ戻す",why:"横だけでなく、対応する縦の値まで一致することが必要です。",sample:membership(1,0,1,2,5),
+  example:{title:"同じ位置で高さを比べる",prompt:m`点 $(-2,3)$ は $y=x^2+1$ のグラフ上にありますか。式で確かめなさい。`,steps:[
+    {title:"",text:m`$x=-2$ での高さは $(-2)^2+1=5$。点の高さ $3$ と違うので、グラフ上にはありません。`,drawing:{kind:"point-read",task:{mode:"compare",x:-2,intercept:1,y:3}}},
+  ]},items:[membership(1,0,1,2,4),membership(1,-1,0,-1,2),membership(-1,0,3,1,2),membership(2,0,-1,0,1),membership(1,1,1,-2,3),membership(1,0,0,3,-3),membership(1,-2,0,2,0),membership(-1,0,1,-2,3)]},
+ {id:"find-ordinate",title:"関数値から点を決める",why:"計算した値を縦座標にし、横、縦の順に答えます。",sample:ordinate(1,0,-1,-2),
+  example:{title:"式から点を決める",prompt:m`$y=x^2-1$ のグラフ上で、横座標が $-2$ の点の座標を求めなさい。`,steps:[
+    {title:"",text:m`$x=-2$ を入れると $y=(-2)^2-1=3$。横、縦の順に書くと $(-2,3)$ です。`,drawing:{kind:"point-read",task:{mode:"read",x:-2,intercept:-1}}},
+  ]},items:[ordinate(1,1,0,2),ordinate(-1,0,3,-1),ordinate(2,-1,1,0),ordinate(1,0,0,-3),ordinate(1,-2,1,3),ordinate(-2,0,1,2)]},
 ],[coordinatePrep,substitutionPrep]);
 addPair(graphPoints,"point-domain","式の一致と定義域を両方確認", "式が一致しても、横座標が指定された定義域に入っていなければ、そのグラフ上の点ではありません。",[
  w(m`$y=x^2$（$0\le x\le2$）のグラフ上に点 $(-1,1)$ はありますか。`,m`ありません。$1=(-1)^2$ ですが、横座標 $-1$ が定義域に入りません。`,"まず横座標が指定範囲に入るかを調べます。",m`グラフは $0\le x\le2$ の点だけを集めています。式の一致だけでは不十分です。`),
@@ -76,8 +89,14 @@ export const domainRange=topic("m1-domain-range","定義域と値域","使える
  m`実数の範囲 $0\le x\le2$ で $y=x+1$ を考えるなら、入力は区間のすべての実数です。出力も $1\le y\le3$ のすべての実数をとります。点を数個計算しただけで値域が決まるとは限りません。ここでは一次関数が一方向に増えることを使っています。`,
  m`$0\le x<2$ なら右端を含まないので、$y=x+1$ の値域は $1\le y<3$。近づける値と、実際にとれる値を区別します。`,
 ],"入力の集合と、実際に得られる出力の集合を分けます。",[
- {id:"finite-range",title:"指定した入力から出力を集める",why:"離れた入力だけの指定では、その点での出力だけを集めます。",sample:finiteRange([-1,0,1],[1,0,1]),items:[finiteRange([0,1,2],[1,2,5]),finiteRange([-2,0,2],[4,0,4]),finiteRange([1,2,3],[2,4,6]),finiteRange([-1,1,3],[3,3,-5]),finiteRange([0,2,4],[1,1,1]),finiteRange([-2,-1,0],[-4,-2,0])]},
- {id:"interval-range",title:"入力の区間を出力の範囲へ",why:"増減と両端の対応を使って、出力の大小順に書きます。",sample:affineRange({a:2,b:1,left:0,right:2}).draft,items:closedRanges.map(q=>q.draft)},
+ {id:"finite-range",title:"指定した入力から出力を集める",why:"離れた入力だけの指定では、その点での出力だけを集めます。",sample:finiteRange([-1,0,1],[1,0,1]),
+  example:{title:"違う入力で同じ高さになるとき",prompt:m`ある関数のグラフは $(-2,2)$、$(1,-1)$、$(3,2)$ の三点だけです。定義域と値域を求めなさい。`,steps:[
+    {title:"",text:m`横座標は三つですが、$-2$ と $3$ で高さが同じです。$2$ は値域に一度だけ書きます。`,tex:m`\text{定義域 }\{-2,1,3\},\quad\text{値域 }\{-1,2\}`,drawing:{kind:"finite-outputs",task:{pairs:[[-2,2],[1,-1],[3,2]]}}},
+  ]},items:[finiteRange([0,1,2],[1,2,5]),finiteRange([-2,0,2],[4,0,4]),finiteRange([1,2,3],[2,4,6]),finiteRange([-1,1,3],[3,3,-5]),finiteRange([0,2,4],[1,1,1]),finiteRange([-2,-1,0],[-4,-2,0])]},
+ {id:"interval-range",title:"入力の区間を出力の範囲へ",why:"増減と両端の対応を使って、出力の大小順に書きます。",sample:affineRange({a:2,b:1,left:0,right:2}).draft,
+  example:{title:"区間のすべての入力を使う",prompt:m`$y=2x+1$ の定義域が $0\le x\le2$ のとき、値域を求めなさい。`,steps:[
+    {title:"",text:m`$x=0$ で $y=1$、$x=2$ で $y=5$。直線は右上がりで、間の高さをすべて通ります。`,tex:m`1\le y\le5`,drawing:{kind:"affine",task:{a:2,b:1,left:0,right:2}}},
+  ]},items:closedRanges.map(q=>q.draft)},
 ],[boundaryPrep,substitutionPrep]);
 const extraRange=affineRange({a:-1,b:4,left:0,right:5,open:"right"}).draft;
 addPair(domainRange,"open-range","含まない端と対応する高さ",

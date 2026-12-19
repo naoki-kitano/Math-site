@@ -106,7 +106,7 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
     const copies=scene.querySelectorAll<HTMLElement>(".formula-flight");
     const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
     const hidden=new Set<HTMLElement>();
-    let animations:Animation[]=[],active=true,width=0,height=0,lastGeometry="";
+    let animations:Animation[]=[],active=true,lastGeometry="";
     function clear(){
       animations.forEach(animation=>animation.cancel());animations=[];
       hidden.forEach(node=>node.style.removeProperty("visibility"));hidden.clear();
@@ -118,7 +118,7 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
       if(!active||!scene)return;
       const origin=scene.getBoundingClientRect();
       if(!origin.width||!origin.height)return;
-      width=origin.width;height=origin.height;
+      const {width,height}=origin;
       const slots=motion.parts.flatMap((part,i)=>{
         const src=coloredTerms(source,part.color),dst=coloredTerms(target,part.color);
         const placeholder=template?coloredTerms(template,part.color):[];
@@ -199,13 +199,15 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
         if(active&&animations[0]===flight)finish();
       }).catch(()=>{});
     }
-    const observer=new ResizeObserver(()=>{
-      const box=scene.getBoundingClientRect();
-      if(box.width!==width||box.height!==height)measure();
-    });
+    // Typesetting can start a font request after an earlier fonts.ready.
+    // A wider formula may recenter inside a panel of unchanged width.
+    const observer=new ResizeObserver(measure);
+    scene.getBoundingClientRect();
     void document.fonts.ready.then(()=>{
       if(!active)return;
-      measure();observer.observe(scene);
+      measure();
+      observer.observe(scene);
+      for(const formula of scene.querySelectorAll(".formula.display"))observer.observe(formula);
       document.fonts.addEventListener("loadingdone",measure);
     });
     if(preference.addEventListener)preference.addEventListener("change",finish);

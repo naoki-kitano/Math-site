@@ -3,12 +3,12 @@ const m=String.raw;
 const blue='#176c82',ochre='#936114';
 export const math1QuadraticCorrespondence:Record<string,FormulaLesson>={
  'm1-function-values':{title:'入力と出力を式につなぐ',goal:'',check:'',steps:[
-  {label:'同じ入力',text:m`$f(x)=x^2-2x+3$ の $f(-1)$ を求めます。式のすべての $x$ に、同じ $-1$ を入れます。`,formulas:[m`f({\color{#176c82}{x}})={\color{#176c82}{x}}^2-2{\color{#176c82}{x}}+3`,m`f({\color{#176c82}{-1}})=({\color{#176c82}{-1}})^2-2({\color{#176c82}{-1}})+3`]},
+  {label:'同じ入力',text:m`入力 $x$ に出力が一つずつ決まるのが関数です。$f(x)=x^2-2x+3$ の $f(-1)$ は、すべての $x$ に $-1$ を入れた値です。`,formulas:[m`f({\color{#176c82}{x}})={\color{#176c82}{x}}^2-2{\color{#176c82}{x}}+3`,m`f({\color{#176c82}{-1}})=({\color{#176c82}{-1}})^2-2({\color{#176c82}{-1}})+3`]},
   {label:'出力',text:m`負号も含めて二乗し、掛け算から計算します。`,formulas:[m`f(-1)=1+2+3=6`]},
   {label:'出力同士',text:m`$f(1)+f(2)$ は、二つの出力の和です。今の関数では $f(1)=2$、$f(2)=3$。`,formulas:[m`\underbrace{f(1)}_{2}+\underbrace{f(2)}_{3}=5`]}
  ]},
  'm1-domain-range':{title:'入力の端と出力の端',goal:'',check:'',steps:[
-  {label:'含む端',text:m`$y=-x+2$ の定義域は $0\le x<3$ です。左端の $x=0$ を含むので、$y=2$ をとります。`,formulas:[m`x=0\ \longmapsto\ y=2`],diagram:{kind:'m1-quadratic-domain',stage:0,animated:false}},
+  {label:'含む端',text:m`入力 $x$ の範囲が定義域です。$y=-x+2$ で $0\le x<3$ なら、左端 $x=0$ を含むので $y=2$ をとります。`,formulas:[m`x=0\ \longmapsto\ y=2`],diagram:{kind:'m1-quadratic-domain',stage:0,animated:false}},
   {label:'含まない端',text:m`$y=-1$ になるのは $x=3$ のときだけです。右端の $3$ を含まないので、$-1$ はとりません。`,formulas:[m`x<3\quad\Longrightarrow\quad -x+2>-1`],diagram:{kind:'m1-quadratic-domain',stage:1,animated:false}},
   {label:'値域',text:m`$x$ を増やすと、高さ $y$ は $2$ から $-1$ に向かって切れ目なく下がります。実際にとる高さの範囲が値域です。`,formulas:[m`-1<y\le2`],diagram:{kind:'m1-quadratic-domain',stage:2,animated:true}}
  ]},

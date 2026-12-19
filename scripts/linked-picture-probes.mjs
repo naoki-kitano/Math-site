@@ -99,7 +99,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -720,6 +720,21 @@ export async function sampleLinked(svg,{kind,task}){
         });
       }
     }
+  }
+  function finiteOutputs(t){
+    const X=x=>129+46*x,Y=y=>133-48*y;
+    const toX=all("[data-to-x]"),toY=all("[data-to-y]");
+    check(toX.length===task.pairs.length,"missing projection to x");
+    check(toY.length===(t<.5?0:task.pairs.length),"projection to y out of order");
+    task.pairs.forEach(([x,y],i)=>{
+      const fixed=required('[data-pair="'+x+'"] [data-fixed]');
+      compare(val(fixed,"cx"),X(x));compare(val(fixed,"cy"),Y(y));
+      compare(val(toX[i],"cx"),X(x));compare(val(toX[i],"cy"),Y(y*Math.max(1-2*t,0)));
+      if(t>=.5){
+        compare(val(toY[i],"cy"),Y(y));compare(val(toY[i],"cx"),X(x*(2-2*t)));
+      }
+    });
+    if(t===1)check(new Set(toY.map(dot=>val(dot,"cy"))).size===2,"equal outputs must coincide");
   }
   function logicPicture(t){
     const slide=(lo,hi)=>{
@@ -3402,6 +3417,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
       else if(kind==="measure-distance")measureDistance(t);
