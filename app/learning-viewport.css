@@ -36,6 +36,10 @@ html:has(.focused-layout){scroll-padding-top:var(--lesson-header,67px);scroll-be
  .formula-correspondence[data-formula-lesson^="m3-"] :is(.math3-structure-diagram,.length-structure,.geometry-structure){margin-block:4px}
  .formula-correspondence[data-formula-lesson^="m3-"] :is(.structure-riemann>svg,.length-structure>svg,.geometry-structure){width:auto;max-width:100%;max-height:190px;margin-inline:auto}
 }
+@media(max-width:420px) and (max-height:650px){
+ .focused-layout .example:has(.walkthrough-visuals>.moving-figure:only-child)>p{line-height:1.65;margin-bottom:6px}
+ .focused-layout .example .example-walkthrough:has(.walkthrough-visuals>.moving-figure:only-child) .step{padding-block:4px 0}
+}
 .walkthrough-visuals:empty{display:none}
 .example .focused-coordinate.panel{border:0;border-radius:0;padding:0;margin:8px 0;background:transparent}
 .focused-coordinate>h3{font-size:1rem;margin:0 0 5px}
@@ -566,8 +570,8 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .confidence-picture .moving-label{font-size:20px}
 }
 
-:is(.tangent-contact,.angle-arcs,.triangle-sides,.parallel-cut,.figure-match,.expected-share,.intersection-figure,.trial-cases,.draw-tree,.event-comparison,.outcome-space,.grouping-cases,.counting-results,.order-patterns,.counting-models,.choice-table,.inference-cases,.paired-values,.data-changes,.deviation-shapes,.box-measures,.center-values,.class-groups,.pyramid-section,.heights,.cosine-hinge,.sine-model,.upper-circle,.special-ratio,.triangle-focus,.quadratic-model,.quadratic-region,.quadratic-trace,.parabola-motion,.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label{height:100%;display:grid;place-items:center;font-size:21px}
-:is(.tangent-contact,.angle-arcs,.triangle-sides,.parallel-cut,.figure-match,.expected-share,.intersection-figure,.trial-cases,.draw-tree,.event-comparison,.outcome-space,.grouping-cases,.counting-results,.order-patterns,.counting-models,.choice-table,.inference-cases,.paired-values,.data-changes,.deviation-shapes,.box-measures,.center-values,.class-groups,.pyramid-section,.heights,.cosine-hinge,.sine-model,.upper-circle,.special-ratio,.triangle-focus,.quadratic-model,.quadratic-region,.quadratic-trace,.parabola-motion,.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label .formula{color:inherit}
+:is(.power-of-point,.tangent-contact,.angle-arcs,.triangle-sides,.parallel-cut,.figure-match,.expected-share,.intersection-figure,.trial-cases,.draw-tree,.event-comparison,.outcome-space,.grouping-cases,.counting-results,.order-patterns,.counting-models,.choice-table,.inference-cases,.paired-values,.data-changes,.deviation-shapes,.box-measures,.center-values,.class-groups,.pyramid-section,.heights,.cosine-hinge,.sine-model,.upper-circle,.special-ratio,.triangle-focus,.quadratic-model,.quadratic-region,.quadratic-trace,.parabola-motion,.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label{height:100%;display:grid;place-items:center;font-size:21px}
+:is(.power-of-point,.tangent-contact,.angle-arcs,.triangle-sides,.parallel-cut,.figure-match,.expected-share,.intersection-figure,.trial-cases,.draw-tree,.event-comparison,.outcome-space,.grouping-cases,.counting-results,.order-patterns,.counting-models,.choice-table,.inference-cases,.paired-values,.data-changes,.deviation-shapes,.box-measures,.center-values,.class-groups,.pyramid-section,.heights,.cosine-hinge,.sine-model,.upper-circle,.special-ratio,.triangle-focus,.quadratic-model,.quadratic-region,.quadratic-trace,.parabola-motion,.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label .formula{color:inherit}
 .rate-picture .moving-label{height:100%;display:grid;place-items:center;font-size:18px}
 .rate-picture .moving-label .formula{color:inherit}
 .area-picture{max-width:415px}

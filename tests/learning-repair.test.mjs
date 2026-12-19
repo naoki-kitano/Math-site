@@ -399,7 +399,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,336);
+ assert.equal(attached,339);
  assert.equal(paired,438);
 });
 
@@ -430,7 +430,6 @@ test('a labelled result follows its calculation, while a construction can guide 
   'm3-displacement-distance':[null,2],
   'm3-antiderivative-constant':[2], 'm3-integral-bounds':[2,2],
   'm3-parametric-derivative':[null,3],
-  'ma-power-of-point':[1,1,2],       // leave the second length undetermined
   'circle-completing-square':[3,2], 'point-distance':[1,null], 'line-equations':[null,2], 'parallel-perpendicular':[2,null], 'm3-disk-volume':[null,1], 'm3-washer-volume':[null,1]
  };
  for(const [slug,positions] of Object.entries(cases)){
@@ -451,8 +450,12 @@ test('a labelled result follows its calculation, while a construction can guide 
    assert.ok(expected<steps.length);
   }
  }
- assert.doesNotMatch(geometryFigure('ma-power-of-point',0).caption,/4/);
- assert.doesNotMatch(geometryFigure('ma-power-of-point',1).caption,/12/);
+ for(const [i,e] of lessons.find(l=>l.slug==='ma-power-of-point').examples.entries()){
+  assert.equal(geometryFigure('ma-power-of-point',i),null);
+  assert.equal(illustratedStep('ma-power-of-point',i),undefined);
+  assert.equal(e.steps[0].drawing.kind,'power-of-point');
+  assert.doesNotMatch(e.prompt,/PD=|PT=/);
+ }
  assert.equal(geometryFigure('ma-inscribed-angle',0),null);
  const inscribed=lessons.find(l=>l.slug==='ma-inscribed-angle').examples[0];
  assert.doesNotMatch(inscribed.prompt,/62/);

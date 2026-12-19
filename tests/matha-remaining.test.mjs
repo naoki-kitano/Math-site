@@ -166,6 +166,37 @@ test('the two tangents, both angles on the chord and their supplement match thei
  assert.ok(ex[2].prompt.includes("反対側")&&ex[3].prompt.includes("この順"));
  assert.ok(ex[2].steps[0].text.includes("64^")&&ex[3].steps[0].text.includes("116^"));
 });
+test('a secant sweeps into the tangent without changing the product of the two distances',async()=>{
+ const {loadDisplay}=await import('../scripts/test-display-module.mjs');
+ const {crossingChords,outsideSecant}=await loadDisplay('PowerOfPoint');
+ const len=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+ const close=(v,n)=>assert.ok(Math.abs(v-n)<1e-8);
+ const ex=lessons.find(l=>l.slug==='ma-power-of-point').examples;
+ assert.deepEqual(ex.map(e=>e.steps[0].drawing.task.mode),['inside','outside','tangent']);
+ assert.match(ex[0].prompt,/PA=6,PB=10,PC=5/);
+ assert.match(ex[0].steps[0].text,/PD=12/);
+ assert.match(ex[1].prompt,/PA=4,AB=6,PC=5/);
+ assert.match(ex[1].steps[0].text,/PD=8/);
+ assert.match(ex[2].prompt,/PA=4,AB=6/);
+ assert.match(ex[2].steps[0].text,/2\\sqrt\{10\}/);
+ for(let i=-2;i<=100;i++){
+  const {O,r,P,A,B,C,D,s}=i===-2?crossingChords():outsideSecant(i>=0,i/100);
+  for(const M of [A,B,C,D])close(len(M,O),r);
+  const d=[A,B,C,D].map(M=>len(P,M)/s);
+  const [a,b,c,k]=d;
+  close(a*b,c*k);
+  if(i<0){
+   const basis=i===-2?[6,10,5,12]:[4,10,5,8];
+   d.forEach((v,j)=>close(v,basis[j]));
+   close(len(A,B)/s,i===-2?a+b:b-a);
+   close(len(C,D)/s,i===-2?c+k:k-c);
+  }else if(i<100)assert.ok(c<k);
+  else{
+   close(c,k);close(c,2*Math.sqrt(10));
+   close(len(P,O)**2,len(P,C)**2+r**2);
+  }
+ }
+});
 test('figures have valid points, the marked circles and tangencies agree with coordinates',async()=>{
  const {geometryFigure}=await get('matha-geometry-figures');
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
@@ -173,10 +204,6 @@ test('figures have valid points, the marked circles and tangencies agree with co
   const fig=geometryFigure(b.lesson.slug,j);if(!fig)continue;
   for(const point of Object.values(fig.points))assert.ok(point.every(Number.isFinite));
   for(const edge of [...fig.edges,...fig.dashed??[]])assert.ok(edge.every(n=>fig.points[n]));
- }
- for(const [slug,index] of [['ma-power-of-point',0],['ma-power-of-point',1]]){
-  const fig=geometryFigure(slug,index),circle=fig.circles[0];
-  for(const name of ['A','B','C','D'].filter(n=>fig.points[n]))assert.ok(Math.abs(distance(fig.points[name],circle.center)-circle.radius)<1e-8,slug+name);
  }
  for(const index of [0,1]){
   const fig=geometryFigure('ma-common-tangents',index),{O,P,T,U}=fig.points;

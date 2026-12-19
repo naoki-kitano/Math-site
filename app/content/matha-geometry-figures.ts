@@ -12,16 +12,6 @@ export function commonTangentPair(inner:boolean) {
  return {O,P,T,U,H,r,s,d};
 }
 export function geometryFigure(slug:string,index:number):GeoFigure|null{
- if(slug==="ma-power-of-point"){
-  if(index===0){
-   // Circle x²+y²-4x-y-12=0: intersections on axes (-2,0),(6,0),(0,-3),(0,4).
-   return {caption:"交点 $P$ から、横の弦と縦の弦の両端までを測ります。",points:{P:[0,0],A:[-2,0],B:[6,0],C:[0,-3],D:[0,4]},labelOffsets:{P:[-13,-14]},measures:[["P","A","2",0,15],["P","B","6",0,15],["P","C","3",14,0]],edges:[["A","B"],["C","D"]],circles:[{center:[2,.5],radius:Math.sqrt(16.25)}]};
-  }
-  if(index===1)return {caption:"遠い交点 $B$ までの長さ $PB$ には、円の外側の $PA$ も含みます。",points:{P:[0,0],A:[3,0],B:[8,0],C:[0,2],D:[0,12]},labelOffsets:{P:[-19,13],C:[-18,1],A:[0,22],B:[13,17],D:[-15,-24]},measures:[["P","A","3",-3,17],["A","B","5",0,-14],["P","C","2",-38,0]],edges:[["P","B"],["P","D"]],circles:[{center:[5.5,7],radius:Math.sqrt(55.25)}]};
-  // Circle through x=3,8; tangent from origin has length sqrt24.
-  const O:Point=[5.5,0],P:Point=[0,0],A:Point=[3,0],B:Point=[8,0],tx=24/5.5,T:Point=[tx,Math.sqrt(24-tx*tx)];
-  return {caption:"$PA=3,AB=5$ から $PB=8$ を作ります。接線なら $PT^2=3\\times8$ です。",points:{O,P,A,B,T},labelOffsets:{O:[0,18],P:[-14,17],A:[0,19],B:[14,17],T:[0,-21]},measures:[["P","A","3",1,15],["A","B","5",15,-15]],edges:[["P","B"],["P","T"]],dashed:[["O","T"]],circles:[{center:O,radius:2.5}]};
- }
  if(slug==="ma-two-circles"&&index===0)return {caption:"半径 $5,2$、中心間距離 $7$。二円は外側で一つの接点を共有します。",points:{O:[0,0],P:[7,0],T:[5,0]},labelOffsets:{O:[0,17],P:[0,17],T:[0,-18]},measures:[["O","T","5",0,-12],["T","P","2",0,-12]],edges:[["O","P"]],circles:[{center:[0,0],radius:5},{center:[7,0],radius:2}]};
  if(slug==="ma-common-tangents"){
   const inner=index===1,{O,P,T,U,r,s,d}=commonTangentPair(inner);

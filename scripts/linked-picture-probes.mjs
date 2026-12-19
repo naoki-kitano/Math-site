@@ -164,7 +164,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -1846,6 +1846,31 @@ export async function sampleLinked(svg,{kind,task}){
         compare(angle(xy(from,1),M)-angle(xy(from,1),[180,194]),64*p);
       }
     }
+  }
+  function powerOfPoint(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const end=line=>[val(line,"x2"),val(line,"y2")];
+    const len=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+    if(task.mode==="inside"){
+      const arms=all("[data-from-p] line");
+      check(arms.length===4,"two pairs on the intersecting chords");
+      arms.forEach((arm,i)=>{
+        compare(val(arm,"x1"),156);compare(val(arm,"y1"),90);
+        compare(len([156,90],end(arm)),[6,10,5,12][i]*12*(i<2?phase(.04,.4):phase(.51,.89)));
+      });
+      return;
+    }
+    const P=[52,87],p=phase(.06,.34),q=phase(.38,.92);
+    compare(len(P,end(required("[data-whole] line"))),p*240);
+    const far=end(required("[data-secant] line"));
+    if(task.mode==="tangent"){
+      const [front,back]=all("[data-secant] ~ circle").map(n=>[val(n,"cx"),val(n,"cy")]);
+      const O=[attr("[data-outer]","cx"),attr("[data-outer]","cy")];
+      compare(len(far,back),0);
+      compare(len(P,front)*len(P,back)/24**2,40);
+      for(const k of [front,back])compare(len(k,O),attr("[data-outer]","r"));
+      if(q===1)compare(len(front,back),0);
+    }else compare(len(P,far),q*192);
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -4592,6 +4617,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="triangle-sides")triangleSides(t);
       else if(kind==="angle-arcs")angleArcs(t);
       else if(kind==="tangent-contact")tangentContact(t);
+      else if(kind==="power-of-point")powerOfPoint(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
