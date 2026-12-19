@@ -6,7 +6,6 @@ const figures:Record<string,(number|null)[]>={
   // Compare the number line or graph with the conclusion just obtained.
   // A diagram that already contains the count or the requested length
   // belongs after the decision. Keep the givens for constructions in view.
-  "mc-vector-intersection":[2],
   "mc-space-coordinates":[2],
   "mc-complex-roots":[2],
   "mc-complex-rotation":[3],

@@ -131,7 +131,7 @@
   "mb-society-check-mb-residuals-residual-1-v1": {"decision": "任意の反復", "reason": "観測点が直線上のとき、観測値から予測値を引くと0になる。同じ計算をやり直す。", "digest": "55e32b593cbc23bfe5824415"},
   "mb-society-check-mb-residuals-squared-1-v1": {"decision": "任意の反復", "reason": "観測点が直線上の場合に残差の二乗も0になる。同じ点での反復で、符号の扱いを別には測れない。", "digest": "f59db8ec661f4e9e9fcf7d2e"},
   "mc-complex-check-mc-complex-point-conjugate-3-v1": {"decision": "同じ題材で別の判断", "reason": "同じ点の平行移動と実軸に関する対称移動。どの座標が変わるかが異なる。", "digest": "e176b53678005d51057b44c4"},
-  "mc-vectors-check-mc-vector-angle-angle-condition-3-v1": {"decision": "同じ題材で別の判断", "reason": "同じ二つのベクトルを使う。線形結合の係数を求める計算から、内積で直交を判断する問いへ。", "digest": "397c112c37245d5cd71a33c3"},
+  "mc-vectors-check-mc-vector-angle-angle-condition-3-v1": {"decision": "同じ題材で別の判断", "reason": "同じ二つのベクトルを使う。線形結合の係数を求める計算から、内積で直交を判断する問いへ。", "digest": "94aa128ba74b42a168550e89"},
   "mc-vectors-check-mc-vector-length-unit-varied-6-v1": {"decision": "境界を確認", "reason": "長さがすでに1なら、単位化しても元のベクトルと変わらない。向きの条件を含めて確認する。", "digest": "651c635e5f4574353961e2de"},
   "review-binomial-meaning-9-v1": {"decision": "条件を変えて適用", "reason": "定数項を得るにはどの因子からもxを選ばない。二次の項を作る場合と選び方が変わる。", "digest": "e239dbaccfcb4d83e47c240f"},
   "review-logarithmic-graph-ready-log-range-shift-1-v1": {"decision": "同じ題材で別の判断", "reason": "同じ底のグラフを扱い、個々の点を読むことから、取り得る入力と出力の範囲を区別する問いへ進む。", "digest": "d1228e6a0eec025a9bcd7ae7"},

@@ -1,15 +1,8 @@
 export type Point=[number,number];
-export type Plot={caption:string;axis?:[string,string];xTicksAbove?:boolean;xTickShifts?:Record<number,number>;originAbove?:boolean;xTicks?:number[];yTicks?:number[];yTicksRight?:boolean;limit:number;points:{at:Point;label:string;offset?:Point}[];labels?:{at:Point;text:string}[];paths:{points:Point[];arrow?:boolean;dashed?:boolean;color?:string}[]};
+export type Plot={caption:string;axis?:[string,string];xTicksAbove?:boolean;xTickShifts?:Record<number,number>;xTicks?:number[];yTicks?:number[];yTicksRight?:boolean;limit:number;points:{at:Point;label:string;offset?:Point}[];labels?:{at:Point;text:string}[];paths:{points:Point[];arrow?:boolean;dashed?:boolean;color?:string}[]};
 const m=String.raw;
 const sample=(f:(t:number)=>Point,a:number,b:number,n=100)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));
 export const mathCPlots:Record<string,Plot>={
- "mc-vector-intersection":{
-  limit:7,xTicks:[3,6],yTicks:[3,6],originAbove:true,
-  caption:m`交点 $P$ から両軸へたどると、どちらも $3$ です。`,
-  points:[{at:[3,3],label:"$P$",offset:[22,-15]}],
-  labels:[{at:[6.8,6],text:"$l$"},{at:[6.7,1],text:"$m$"}],
-  paths:[{points:[[3,0],[3,3],[0,3]],dashed:true},{points:[[-1,-1],[6,6]],color:"#08776f"},{points:[[-1,7],[7,-1]],color:"#946018"}]
- },
  "mc-complex-rotation":{axis:[m`$\mathrm{Re}$`,m`$\mathrm{Im}$`],limit:6,caption:m`中心 $\alpha=1+2i$ から見て、$z=4+3i$ を反時計回りに直角だけ回すと $w=5i$。中心からの距離は同じです。`,points:[{at:[1,2],label:m`$\alpha$`,offset:[8,4]},{at:[4,3],label:"$z$"},{at:[0,5],label:"$w$"}],paths:[{points:[[1,2],[4,3]],arrow:true},{points:[[1,2],[0,5]],arrow:true},{points:sample(t=>[1+Math.sqrt(10)*Math.cos(t),2+Math.sqrt(10)*Math.sin(t)],Math.atan2(1,3),Math.atan2(1,3)+Math.PI/2),dashed:true}]},
  "mc-complex-roots":{axis:[m`$\mathrm{Re}$`,m`$\mathrm{Im}$`],limit:4,caption:m`$z^3=27$ の三つの解。半径 $3$ の円を三等分し、どの解も三乗すると正の実軸上へ戻ります。`,points:[0,1,2].map(k=>({at:[3*Math.cos(k*2*Math.PI/3),3*Math.sin(k*2*Math.PI/3)] as Point,label:`$z_${k+1}$`})),paths:[{points:sample(t=>[3*Math.cos(t),3*Math.sin(t)],0,2*Math.PI),dashed:true}]},
  "mc-parabola":{xTickShifts:{"-3":-20},xTicks:[-3,3],limit:6,caption:m`$y^2=12x$。焦点は $(3,0)$、準線は $x=-3$。曲線上の $P(3,6)$ は、どちらからも距離 $6$ です。`,points:[{at:[3,0],label:"$F$"},{at:[3,6],label:"$P$",offset:[18,0]}],paths:[{points:sample(y=>[y*y/12,y],-6,6)},{points:[[-3,-6],[-3,6]],dashed:true},{points:[[3,0],[3,6],[-3,6]],dashed:true}]},

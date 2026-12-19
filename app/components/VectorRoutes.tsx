@@ -1,0 +1,95 @@
+"use client";
+import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
+import {Arrow,ink,gold,teal,type Point} from "./BCOperationDrawing";
+import {phase} from "../lib/chapter-geometry";
+import {useSweep} from "../lib/use-figure-motion";
+
+export type RouteTask={mode:"independent"|"dependent"|"meet"|"segment"};
+const m=String.raw;
+function towards([x,y]:Point,[a,b]:Point,t:number):Point{return [x+t*(a-x),y+t*(b-y)];}
+
+function Basis({t,dependent}:{t:number;dependent:boolean}){
+  const point=(i:number):Point=>dependent?[140+24*i,179-48*i]:[43+31*(i<3?i:2*i-3),164-31*(i<3?i:6-i)];
+  const q=phase(t,.63,.94);
+  return <svg role="img" aria-label={dependent?"a を三本つなぐ。後ろの二本を b 一本で置き換えても、終点は変わらない。":"a を三本、b を二本つなぐと、横に 7、縦に 1 進む。"} viewBox="0 0 360 210" data-time={t}>
+    <Label x={dependent?123:32} y={dependent?191:185} tex="O" color={ink}/>
+    {Array.from({length:dependent?3:5},(_,i)=>{
+      const a=point(i),b=point(i+1),p=phase(t,.03+.18*i,.23+.18*i);
+      const c=dependent||i<3?teal:gold;
+      return <g key={i} data-step={i}>
+        <g opacity={i&&dependent?1-.78*q:1}><Arrow a={a} b={towards(a,b,p)} color={c}/></g>
+        <g opacity={p}>
+          <Label x={(a[0]+b[0])/2+(dependent?-27:i<3?-18:7)}
+            y={(a[1]+b[1])/2+(dependent?-6:i<3?-16:-25)} tex={i<3?m`\vec a`:m`\vec b`} color={c}/>
+        </g>
+      </g>;
+    })}
+    {dependent?<g>
+      <g data-replacement=""><Arrow a={point(1)} b={towards(point(1),point(3),q)} color={gold}/></g>
+      <path d="M180 79l16 8" stroke={teal} strokeWidth="2.6" opacity={q}/>
+      <g opacity={q}><Label tex={m`\vec b`} x={221} y={96} color={gold}/></g>
+      <Label tex="(3,6)" x={269} y={32} width={96} color={ink}/>
+    </g>:<>
+      <path d="M43 164H260V133" stroke="#8796a5" strokeWidth="1.6" fill="none" strokeDasharray="5 4" opacity={q}/>
+      <g opacity={q}>
+        <Label tex="7" x={151} y={187} color={ink}/>
+        <Label tex="1" x={282} y={157} color={ink}/>
+      </g>
+      <Label tex="(7,1)" x={310} y={120} width={93} color={ink}/>
+    </>}
+  </svg>;
+}
+
+function Crossing({t}:{t:number}){
+  const k=phase(t,.08,.81),q=phase(t,.84,.98);
+  const onL:Point=[97+104*k,183-52*k],onM:Point=[253-52*k,183-52*k];
+  return <svg role="img" aria-label="直線 l 上を t が 0 から三分の二まで、直線 m 上を s が 0 から三分の一まで動く。二点が重なる位置は P(4,2)。" viewBox="0 0 360 219" data-time={t}>
+    <path d="M32 183H341 M97 210V10" stroke="#a4b2bc" strokeWidth="1.5"/>
+    <Label x={334} y={200} tex="x" color={ink}/>
+    <Label x={120} y={16} tex="y" color={ink}/>
+    <Label x={72} y={157} tex="O" color={ink}/>
+    <path d="M45 209L305 79" fill="none" stroke={teal} strokeWidth="2" opacity=".6"/>
+    <path d="M78 8L279 209" fill="none" stroke={gold} strokeWidth="2" opacity=".6"/>
+    <Label x={323} y={71} tex={m`\ell`} color={teal}/>
+    <Label x={55} y={20} tex="m" color={gold}/>
+    <line x1="97" y1="183" x2={onL[0]} y2={onL[1]} stroke={teal} strokeWidth="4"/>
+    <line x1="253" y1="183" x2={onM[0]} y2={onM[1]} stroke={gold} strokeWidth="4"/>
+    <circle cx={onL[0]} cy={onL[1]} r="5" fill={teal} data-on="l"/>
+    <circle cx={onM[0]} cy={onM[1]} r="5" fill={gold} data-on="m"/>
+    <g opacity={q}>
+      <circle cx="201" cy="131" r="5" fill={ink}/>
+      <Label tex="P(4,2)" x={238} y={72} width={114} color={ink}/>
+      <Label tex={m`t=\frac23`} x={135} y={120} height={48} width={88} color={teal}/>
+      <Label tex={m`s=\frac13`} x={284} y={150} height={48} width={88} color={gold}/>
+    </g>
+  </svg>;
+}
+
+function Segment({t}:{t:number}){
+  const k=phase(t,.02,.5)+phase(t,.66,.94)/3;
+  return <svg role="img" aria-label="A を出発し、t が 1 になると線分の端 B に着く。P に着くときの t は三分の四で、線分から先へ出ている。" viewBox="0 0 360 204" data-time={t}>
+    <path d="M14 173L340 10" stroke="#8796a5" strokeWidth="2.2"/>
+    <path d="M52 154L238 61" stroke={teal} strokeWidth="6"/>
+    <path data-extra="" d={`M238 61l${186*Math.max(0,k-1)} ${-93*Math.max(0,k-1)}`} stroke={gold} strokeWidth="4" strokeDasharray="7 3"/>
+    <Label x={36} y={131} tex="A" color={ink}/>
+    <Label x={65} y={182} tex="t=0" width={83} color={teal}/>
+    <Label x={220} y={40} tex="B" color={ink}/>
+    <Label x={242} y={95} tex="t=1" width={71} color={teal}/>
+    <Label x={280} y={15} tex="P" color={gold}/>
+    <g opacity={phase(t,.86,.98)}>
+      <Label x={317} y={64} tex={m`t=\frac43`} width={84} height={51} color={gold}/>
+    </g>
+    {[[52,154],[238,61],[300,30]].map(([x,y])=><circle key={x} cx={x} cy={y} r="4" fill={ink}/>)}
+    <circle data-current="" cx={52+186*k} cy={154-93*k} r="7" fill={k>1?gold:teal} stroke="#fff" strokeWidth="1.5"/>
+  </svg>;
+}
+
+function Scene({mode,reduced}:{mode:RouteTask["mode"];reduced:boolean}){
+  const t=useSweep(reduced,3100);
+  if(mode==="segment")return <Segment t={t}/>;
+  if(mode==="meet")return <Crossing t={t}/>;
+  return <Basis dependent={mode==="dependent"} t={t}/>;
+}
+export default function VectorRoutes({task}:{task:RouteTask}){
+  return <MovingFigure className="vector-routes">{reduced=><Scene mode={task.mode} reduced={reduced}/>}</MovingFigure>;
+}

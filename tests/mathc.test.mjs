@@ -5,7 +5,9 @@ import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
-const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?Object.values(x).flatMap(strings):[];
+// Inline math in prose is delimited. A step's display equation is already TeX.
+const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?
+ Object.entries(x).flatMap(([k,v])=>k==='tex'&&typeof v==='string'?['$'+v+'$']:strings(v)):[];
 const qs=(slug,family)=>{const s=banks.find(b=>b.lesson.slug==='mc-'+slug).skills.find(s=>s.id===family);return [s.sample,...s.items];};
 const ns=[3,1,2,4,5,6,7,8];
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
@@ -432,13 +434,18 @@ test('diagrams and opening examples agree on the displacement, foot and intersec
  const division=scenes['mc-vector-division'].steps;
  assert.match(division[3].text,/2:1/);
  assert.match(division[4].text,/1:2/);
- const plot=plots['mc-vector-intersection'];
- const [p]=plot.points;
- assert.deepEqual(p.at,[3,3]);
- for(const {points} of plot.paths.filter(path=>!path.dashed)){
-  const [[x1,y1],[x2,y2]]=points,[x,y]=p.at;
-  near((x-x1)*(y2-y1),(y-y1)*(x2-x1));
- }
+ const [crossing,beyond]=lessons.find(l=>l.slug==="mc-vector-intersection").examples;
+ const [u,base,v]=coordinates(crossing.prompt);
+ assert.deepEqual([u,base,v],[[6,3],[6,0],[-6,6]]);
+ const t=2/3,s=1/3;
+ assert.notEqual(t,s);
+ assert.deepEqual(u.map(x=>t*x),[4,2]);
+ assert.deepEqual(base.map((x,i)=>x+s*v[i]),[4,2]);
+ assert.equal(crossing.steps.at(-1).drawing.task.mode,"meet");
+ assert.ok(crossing.steps.at(-1).tex.includes("(4,2)"));
+ assert.deepEqual(coordinates(beyond.prompt),[[0,0],u,u.map(x=>x*4/3)]);
+ assert.equal(beyond.steps.at(-1).drawing.task.mode,"segment");
+ // Preserve the midpoint problem in the independent support material.
  const sample=qs('vector-intersection','intersection')[0];
  assert.ok(sample.prompt.includes('t(6,6)'));
  assert.ok(sample.prompt.includes('(6,0)+s(-6,6)'));
