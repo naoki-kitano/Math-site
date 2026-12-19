@@ -208,16 +208,28 @@ export const mathAGeometryTopics=[
  "外点・中心・接点を結ぶと直角三角形ができ、三平方の定理で接線の長さを求められます。",
  "同じ外点からの二本の接線は等しい長さです。中心と外点を結ぶ共通の斜辺、等しい半径から直角三角形の合同を示せます。"
  ],"半径を引いて直角三角形をつくり、長さを比べます。",[
- S("tangent-length","半径に垂直な接線を使う","中心と外点を結ぶ辺が斜辺です。",[[5,3],[13,5],[10,6],[17,8],[25,7],[15,9],[20,12],[26,10],[29,20]].map(([h,r])=>g.tangent(h,r))),
- S("equal-tangents","二本の接線を合同で比べる","同じ円・同じ外点という条件が必要です。",range(9,3).map(g.equalTangents))
+ {...S("tangent-length","半径に垂直な接線を使う","中心と外点を結ぶ辺が斜辺です。",[[5,3],[13,5],[10,6],[17,8],[25,7],[15,9],[20,12],[26,10],[29,20]].map(([h,r])=>g.tangent(h,r))),
+  example:{title:"接点に半径を引く",prompt:m`円 $O$ の外の点 $P$ から接線 $PT$ を引きます。$T$ が接点で $OP=15$、$OT=12$ のとき、$PT$ は？`,steps:[
+    {title:"",text:m`接点で $OT\perp PT$。斜辺は $OP$ なので、三平方の定理より $PT=\sqrt{15^2-12^2}=9$ です。`,drawing:{kind:"tangent-contact",task:{mode:"leg"}}},
+  ]}},
+ {...S("equal-tangents","二本の接線を合同で比べる","同じ円・同じ外点という条件が必要です。",range(9,3).map(g.equalTangents)),
+  example:{title:"二つの接点を重ねる",prompt:m`円 $O$ の外の点 $P$ から引いた二本の接線の接点を $T,U$ とします。$PT=12$ のとき、$PU$ と理由は？`,steps:[
+    {title:"",text:m`接点に半径を引くと、斜辺 $OP$ を共有する二つの直角三角形ができます。$OT=OU$ で合同なので、$PU=PT=12$ です。`,drawing:{kind:"tangent-contact",task:{mode:"reflect"}}},
+  ]}}
  ],sections[2]),
  T("tangent-chord","接弦定理","接線と弦のつくる角を、対応する円周角に結び付けます。",[
  "接線は両方向へ伸びています。どちらの半直線との角かを指定しないと、求める角が決まりません。",
  m`円上の $A,B,C$ について、直線 $AB$ に対して $C$ と反対側にある接線の半直線を $AT$ とすると、$\angle TAB=\angle ACB$。これが接弦定理です。`,
  m`中心を $O$ とします。$AB$ が直径でないとき、小さい接弦角は $90^\circ$ から二等辺三角形 $OAB$ の底角を引いた角で、小さい中心角の半分です。反対向きの接弦角はその補角で、大きい弧に対する円周角に等しくなります。$AB$ が直径なら、接弦角も円周角も $90^\circ$ です。`
  ],"接線の向きと円周角の頂点の側を確認します。",[
- S("tangent-chord-angle","対応する円周角を求める","接線の半直線と円周上の頂点は、弦を含む直線の反対側です。",angles.map(a=>g.tangentChord(a))),
- S("tangent-opposite-ray","反対向きの接線との角を求める","一直線の二つの半直線がつくる補角を考えます。",angles.map(a=>g.tangentChord(a,true)))
+ {...S("tangent-chord-angle","対応する円周角を求める","接線の半直線と円周上の頂点は、弦を含む直線の反対側です。",angles.map(a=>g.tangentChord(a))),
+  example:{title:"弦を動かして角を比べる",prompt:m`円周上に三点 $A,B,C$ があり、$A$ での接線上の点 $T$ は直線 $AB$ を挟んで $C$ の反対側です。$\angle TAB=64^\circ$ のとき、$\angle ACB$ は？`,steps:[
+    {title:"",text:m`弦 $AB$ の両側に $T,C$ があります。接弦定理より $\angle ACB=\angle TAB=64^\circ$ です。`,drawing:{kind:"tangent-contact",task:{mode:"chord"}}},
+  ]}},
+ {...S("tangent-opposite-ray","反対向きの接線との角を求める","一直線の二つの半直線がつくる補角を考えます。",angles.map(a=>g.tangentChord(a,true))),
+  example:{title:"接線の反対側の角",prompt:m`弦 $AB$ の端 $A$ での接線上に $S,A,T$ がこの順に並びます。$\angle TAB=64^\circ$ のとき、$\angle SAB$ は？`,steps:[
+    {title:"",text:m`$AT$ と $AS$ は反対向きです。二つの角を合わせると平角なので、$\angle SAB=180^\circ-64^\circ=116^\circ$ です。`,drawing:{kind:"tangent-contact",task:{mode:"straight"}}},
+  ]}}
  ],sections[2]),
  T("power-of-point","方べきの定理","同じ点から測った線分の長さの積を使います。",[
  m`円内で弦 $AB,CD$ が点 $P$ で交わるとき、$PA\cdot PB=PC\cdot PD$。$\triangle APC$ と $\triangle DPB$ は対頂角と同じ弧の円周角により相似なので、$\frac{PA}{PD}=\frac{PC}{PB}$ が成り立ちます。`,

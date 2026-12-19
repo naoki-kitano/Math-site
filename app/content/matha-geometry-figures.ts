@@ -2,7 +2,6 @@ import type {CompassCircle} from "../lib/compass";
 export type Point=[number,number];
 type Measure = [from: string, to: string, tex: string, offsetX: number, offsetY: number];
 export type GeoFigure={caption:string;points:Record<string,Point>;edges:string[][];dashed?:string[][];circles?:CompassCircle[];labels?:Record<string,string>;labelOffsets?:Record<string,Point>;rightAngles?:string[][];angleMarks?:[a:string,vertex:string,b:string,radius:number][];arrows?:string[][];measures?:Measure[]};
-const circlePoint=(deg:number):Point=>[4*Math.cos(deg*Math.PI/180),4*Math.sin(deg*Math.PI/180)];
 // Keep the circles fixed. Only the side of the common tangent changes.
 export function commonTangentPair(inner:boolean) {
  const r=3,s=1,d=5,leg=inner?r+s:r-s;
@@ -13,16 +12,6 @@ export function commonTangentPair(inner:boolean) {
  return {O,P,T,U,H,r,s,d};
 }
 export function geometryFigure(slug:string,index:number):GeoFigure|null{
- if(slug==="ma-circle-tangent"){
-  const O:Point=[0,0],P:Point=[5,0],T:Point=[1.8,2.4],U:Point=[1.8,-2.4];
-  if(index===0)return {caption:"$OT=3,OP=5$。接点 $T$ で半径と接線が直角になります。",points:{O,P,T},measures:[["O","T","3",-12,-2],["O","P","5",0,15]],edges:[["O","P"],["O","T"],["P","T"]],circles:[{center:O,radius:3}],rightAngles:[["T","O","P"]]};
-  const shrink=(a:Point)=>a.map(v=>v*.75) as Point;
-  return {caption:"$OP$ を共通の斜辺とする二つの直角三角形を比べます。",points:{O,P:shrink(P),T:shrink(T),U:shrink(U)},measures:[["P","T","3",12,-10]],edges:[["O","P"],["O","T"],["P","T"],["O","U"],["P","U"]],circles:[{center:O,radius:2.25}],rightAngles:[["T","O","P"],["U","O","P"]]};
- }
- if(slug==="ma-tangent-chord"){
-  const A:Point=[4,0],B=circlePoint(100),C=circlePoint(230),T:Point=[4,5],S:Point=[4,-5];
-  return {caption:index===0?"直線 $AB$ を境に、$T$ と $C$ は反対側にあります。":"$\\angle TAB$ と $\\angle SAB$ の和は $180^\\circ$ です。",points:index===0?{A,B,C,T}:{A,B,C,T,S},angleMarks:[["T","A","B",18]],measures:[["A","A","50^\\circ",-18,-66]],edges:[["T",index===0?"A":"S"],["A","B"],["A","C"],["B","C"]],circles:[{center:[0,0],radius:4}]};
- }
  if(slug==="ma-power-of-point"){
   if(index===0){
    // Circle x²+y²-4x-y-12=0: intersections on axes (-2,0),(6,0),(0,-3),(0,4).

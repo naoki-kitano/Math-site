@@ -134,6 +134,38 @@ test('the intercepted arcs, opposite vertices and the failed cyclicity test have
   assert.ok(ex[i].steps.at(-1).text.includes((i?i===3?upper+lower:lower:upper)+'^\\circ'));
  }
 });
+test('the two tangents, both angles on the chord and their supplement match their given sides',async()=>{
+ const {loadDisplay}=await import('../scripts/test-display-module.mjs');
+ const {tangentShape,chordShape}=await loadDisplay('TangentContact');
+ const len=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+ const deg=(P,Q,R)=>Math.acos((len(P,Q)**2+len(Q,R)**2-len(P,R)**2)/(2*len(P,Q)*len(Q,R)))*180/Math.PI;
+ const ex=lessons.filter(l=>['ma-circle-tangent','ma-tangent-chord'].includes(l.slug)).flatMap(l=>l.examples);
+ assert.deepEqual(ex.map(e=>e.steps[0].drawing.task.mode),['leg','reflect','chord','straight']);
+ assert.match(ex[0].prompt,/OP=15.*OT=12/);
+ assert.match(ex[0].steps[0].text,/15\^2-12\^2\}=9/);
+ assert.match(ex[1].prompt,/PT=12/);
+ assert.match(ex[1].steps[0].text,/PU=PT=12/);
+ const check=(v,n)=>assert.ok(Math.abs(v-n)<1e-9);
+ for(const fold of [false,true]){
+  const {O,P,T,U,r}=tangentShape(fold);
+  for(const H of [T,U]){
+   check(len(O,H),r);
+   check(deg(O,H,P),90);
+   check(15*len(P,H)/len(O,P),fold?12:9);
+  }
+  check(T[1]+U[1],2*O[1]);
+ }
+ const {O,r,A,B,C,S,T}=chordShape();
+ for(const p of [A,B,C])check(len(p,O),r);
+ check(deg(O,A,T),90);
+ check(deg(T,A,B),64);
+ check(deg(A,C,B),64);
+ check(deg(S,A,B),116);
+ const side=P=>(B[0]-A[0])*(P[1]-A[1])-(B[1]-A[1])*(P[0]-A[0]);
+ assert.ok(side(T)*side(C)<0&&side(S)*side(C)>0);
+ assert.ok(ex[2].prompt.includes("反対側")&&ex[3].prompt.includes("この順"));
+ assert.ok(ex[2].steps[0].text.includes("64^")&&ex[3].steps[0].text.includes("116^"));
+});
 test('figures have valid points, the marked circles and tangencies agree with coordinates',async()=>{
  const {geometryFigure}=await get('matha-geometry-figures');
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
@@ -142,7 +174,7 @@ test('figures have valid points, the marked circles and tangencies agree with co
   for(const point of Object.values(fig.points))assert.ok(point.every(Number.isFinite));
   for(const edge of [...fig.edges,...fig.dashed??[]])assert.ok(edge.every(n=>fig.points[n]));
  }
- for(const [slug,index] of [['ma-power-of-point',0],['ma-power-of-point',1],['ma-tangent-chord',0]]){
+ for(const [slug,index] of [['ma-power-of-point',0],['ma-power-of-point',1]]){
   const fig=geometryFigure(slug,index),circle=fig.circles[0];
   for(const name of ['A','B','C','D'].filter(n=>fig.points[n]))assert.ok(Math.abs(distance(fig.points[name],circle.center)-circle.radius)<1e-8,slug+name);
  }

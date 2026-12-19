@@ -399,8 +399,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,332);
- assert.equal(paired,434);
+ assert.equal(attached,336);
+ assert.equal(paired,438);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
@@ -457,16 +457,12 @@ test('a labelled result follows its calculation, while a construction can guide 
  const inscribed=lessons.find(l=>l.slug==='ma-inscribed-angle').examples[0];
  assert.doesNotMatch(inscribed.prompt,/62/);
  assert.equal(inscribed.steps[0].drawing.kind,'angle-arcs');
- assert.doesNotMatch(geometryFigure('ma-circle-tangent',1).caption,/ともに三|PU=3/);
- for(const index of [0,1]){
-  const fig=geometryFigure('ma-tangent-chord',index);
-  assert.equal('S' in fig.points,index===1);
-  assert.doesNotMatch(fig.caption,/130/);
-  const {A,B,T}=fig.points;
-  const angle=(P,Q)=>Math.atan2(Q[1]-P[1],Q[0]-P[0]);
-  const degrees=Math.abs(angle(A,B)-angle(A,T))*180/Math.PI;
-  assert.ok(Math.abs(degrees-50)<1e-9);
-  assert.ok(fig.measures.some(m=>m[2]==='50^\\circ'));
+ for(const slug of ['ma-circle-tangent','ma-tangent-chord']){
+  for(const [i,e] of lessons.find(l=>l.slug===slug).examples.entries()){
+   assert.equal(geometryFigure(slug,i),null);
+   assert.equal(e.steps[0].drawing.kind,'tangent-contact');
+   assert.doesNotMatch(e.prompt,/PU=|116/);
+  }
  }
 });
 

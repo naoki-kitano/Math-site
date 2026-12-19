@@ -164,7 +164,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -1811,6 +1811,40 @@ export async function sampleLinked(svg,{kind,task}){
       compare(Math.hypot(x-180,y-121),91);
       compare(Math.atan2(x-180,Math.abs(y-val(line,"y1")))/rad,
         p<1?(p-.5)*a*(val(line,"y1")===121?2:1):(.5-q)*(180-a));
+    }
+  }
+  function tangentContact(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const xy=(line,n)=>[val(line,"x"+n),val(line,"y"+n)];
+    const distance=([x,y],[a,b])=>Math.hypot(a-x,b-y);
+    const fold=task.mode==="reflect",straight=task.mode==="straight";
+    if(fold||task.mode==="leg"){
+      const arms=all("[data-radius] line"),r=fold?88:96;
+      check(arms.length===(fold?2:1)&&all("[data-right]").length===arms.length,"radius at each contact");
+      for(const arm of arms)compare(distance(xy(arm,1),xy(arm,2)),r*phase(.04,fold ? .25 : .52));
+      if(fold){
+        const line=required("[data-fold] line");
+        compare(val(line,"x2"),123+r*.6);
+        compare(val(line,"y2"),118-r*.8*Math.cos(phase(.36,.91)*Math.PI));
+      }
+      return;
+    }
+    const deg=Math.PI/180,p=phase(.04,straight ? .42 : .86),q=phase(.52,.92);
+    if(straight){
+      const ray=all("[data-start] line, [data-rotate] line");
+      check(ray.length===(p<1||q>0&&q<1?1:0),"missing tangent ray");
+      if(ray.length)compare(Math.atan2(194-val(ray[0],"y2"),val(ray[0],"x2")-180)/deg,64*p+116*q);
+    }else{
+      const lines=all("[data-rotate] line");
+      check(lines.length===(p>0&&p<1?2:0),"missing chord");
+      if(lines.length){
+        const [from,along]=lines,M=xy(along,2);
+        compare(distance(M,[180,107]),87);
+        compare(distance(M,xy(from,2)),0);
+        const angle=([x,y],[a,b])=>Math.atan2(y-b,a-x)/deg;
+        compare(angle(xy(along,1),M),64*p);
+        compare(angle(xy(from,1),M)-angle(xy(from,1),[180,194]),64*p);
+      }
     }
   }
   function finiteOutputs(t){
@@ -4557,6 +4591,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="parallel-cut")parallelCut(t);
       else if(kind==="triangle-sides")triangleSides(t);
       else if(kind==="angle-arcs")angleArcs(t);
+      else if(kind==="tangent-contact")tangentContact(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
