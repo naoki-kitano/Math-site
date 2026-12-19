@@ -3,7 +3,7 @@ import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type DistributionCasesTask={mode:"positions"|"support"|"shape"};
+export type DistributionCasesTask={mode:"positions"|"support"|"shape"|"means"};
 const ink="#14304c",teal="#006c74",gold="#915100";
 
 function Positions({t}:{t:number}){
@@ -76,8 +76,36 @@ function Shape({t}:{t:number}){
  </svg>;
 }
 
+function Means({t}:{t:number}){
+ const n=4+Math.round(12*phase(t,.13,.81));
+ const x=(v:number)=>180+20*(v-40);
+ return <svg role="img" data-time={t} viewBox="0 0 360 198" fill="none"
+   aria-label="標本平均の分布。4個なら標準誤差は2、16個なら1。同じ平均40を中心に、個数を4倍にすると横の広がりは半分になる。">
+   <path d="M16 150H344M180 22V150" stroke="#9bb0bf" strokeDasharray="4 3"/>
+   {([[4,teal],[n,gold]] as const).map(([count,color],i)=>{
+     const se=4/Math.sqrt(count);
+     const points=Array.from({length:161},(_,j)=>{
+       const m=32+j/10;
+       return `${x(m)},${150-(120/se)*Math.exp(-.5*((m-40)/se)**2)}`;
+     });
+     return <g key={i} data-sample-size={count} opacity={i?phase(t,.10,.29):1}>
+       <polyline points={points.join(" ")} stroke={color} strokeWidth={2.5}/>
+       <line data-spread="" x1={x(40-se)} x2={x(40+se)} y1={i?161:151} y2={i?161:151} strokeWidth={5} stroke={color} strokeLinecap="butt"/>
+       <Label x={i?281:79} y={48} color={color} width={108} tex={`n=${count}`}/>
+       <g opacity={i?phase(t,.8,.92):1}><Label x={i?281:79} y={75} color={color} width={102} tex={i?"\\mathrm{SE}=1":"\\mathrm{SE}=2"}/></g>
+     </g>;
+   })}
+   {[36,38,40,42,44].map(v=><g key={v}>
+     <path d={`M${x(v)} 148v6`} stroke={ink}/>
+     <Label x={x(v)} y={180} width={40} tex={String(v)} color={ink}/>
+   </g>)}
+   <Label x={343} y={127} width={31} tex={"\\bar x"} color={ink}/>
+ </svg>;
+}
+
 function Sample({task,reduced}:{task:DistributionCasesTask;reduced:boolean}){
  const t=useSweep(reduced,3400);
+ if(task.mode==="means")return <Means t={t}/>;
  if(task.mode==="shape")return <Shape t={t}/>;
  return task.mode==="positions"?<Positions t={t}/>:<Support t={t}/>;
 }

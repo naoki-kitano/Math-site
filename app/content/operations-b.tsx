@@ -325,8 +325,10 @@ function population(t: number, bag: boolean) {
             n < 0 ? a : [220 + (n % 2) * 36, 53 + 37 * Math.floor(n / 2)];
         return (
           <g key={i}>
-            <Dot at={a} color={ink} r={5.5} />
-            {n >= 0 && <Dot at={between(a, dest, t)} color={teal} r={6} />}
+            {n < 0 ? <Dot at={a} color={ink} r={5.5} /> : <>
+              <circle cx={a[0]} cy={a[1]} r={6} fill="white" stroke={teal} strokeWidth={2.4}/>
+              <Dot at={between(a, dest, t)} color={teal} r={6} />
+            </>}
           </g>
         );
       })}
@@ -660,10 +662,10 @@ export const operationsB: OperationMap = {
     pointMass,
   ),
   "mb-sampling": scene(
-    "母集団の名簿から標本を取り出す",
+    "名簿から標本を選ぶ",
     [
       "全校生徒を十二個の点で表します。全員が載った名簿から、四人ずつのどの組も等確率になるように選びます。",
-      "右は抽出された四人の一例です。図書室にいる人だけから選ぶと、そこに来ない人が初めから対象外になります。",
+      "左の丸で囲んだ四人が、右の標本です。図書室にいる人だけから選ぶと、来ない人が漏れます。",
     ],
     (t) => population(t, false),
   ),
