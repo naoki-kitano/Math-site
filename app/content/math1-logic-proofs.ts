@@ -47,8 +47,16 @@ export const direct=logicTopic("m1-direct-proof","文字による説明と証明
  m`例えば偶数と奇数の和は $2r+(2s+1)=2(r+s)+1$。$r+s$ が整数なので奇数です。「括弧の中が整数だから」という一言で、計算結果と奇数の定義がつながります。`,
  "証明では、何を文字で表したか、どの条件を使ったか、なぜ結論がいえるかを読み返します。解答と同じ文章でなくても、このつながりがあれば構いません。",
 ],"仮定を文字で表し、計算結果を定義に戻して結論を述べます。",[
- {id:"parity-algebra",title:"偶数・奇数を式で表す",why:"一般の整数を使って仮定を表し、結論の定義の形に直します。",sample:sumProofs[0],items:sumProofs.slice(1)},
- {id:"consecutive",title:"連続する関係を式で表す",why:"数をばらばらに置かず、隣との差を同じ文字で表します。",sample:consecutiveProofs[0],items:consecutiveProofs.slice(1)},
+ {id:"parity-algebra",title:"偶数・奇数を式で表す",why:"一般の整数を使って仮定を表し、結論の定義の形に直します。",sample:sumProofs[0],
+  example:{title:"差を奇数の形にする",prompt:m`偶数から奇数を引いた差は奇数であることを証明しなさい。`,steps:[
+    {title:"",text:m`二つの数は別々に選べます。整数 $r,s$ を使い、偶数を $2r$、奇数を $2s+1$ とおきます。`,tex:m`2r-(2s+1)=2(r-s)-1`},
+    {title:"",text:m`奇数を $2$ の倍数に $1$ を足した形で表すため、$-1$ を $-2+1$ と書きます。$r-s-1$ は整数なので、差は奇数です。`,tex:m`\begin{aligned}&2(r-s)-1\\&=2(r-s)\textcolor{#936114}{-2}+1\\&=2(r-s\textcolor{#936114}{-1})+1\end{aligned}`},
+  ]},items:sumProofs.slice(1)},
+ {id:"consecutive",title:"連続する関係を式で表す",why:"数をばらばらに置かず、隣との差を同じ文字で表します。",sample:consecutiveProofs[0],
+  example:{title:"中央の数を基準にする",prompt:m`連続する三つの奇数の和は $3$ の倍数であることを証明しなさい。`,steps:[
+    {title:"",text:m`奇数は $2$ ずつ増えます。中央の奇数を $n$ とおくと、前後の数は $n-2$ と $n+2$ です。`},
+    {title:"",text:m`中央の数からの差 $-2$ と $+2$ が打ち消し合います。$n$ は整数なので、和 $3n$ は $3$ の倍数です。`,tex:m`(n-2)+n+(n+2)=3n`,transfer:{"source":"(n\\textcolor{#176c82}{-2})+n+(n\\textcolor{#936114}{+2})","target":"3n\\textcolor{#176c82}{-2}\\textcolor{#936114}{+2}=3n","parts":[{"tex":"-2","color":"#176c82"},{"tex":"+2","color":"#936114"}]}},
+  ]},items:consecutiveProofs.slice(1)},
 ],P);
 
 const parityContra:Worked[]=[
@@ -74,8 +82,16 @@ export const contraProof=logicTopic("m1-proof-contrapositive","対偶による�
  m`「整数 $n$ の平方が偶数なら $n$ は偶数」を直接扱うより、「$n$ が奇数なら平方も奇数」の方が $n=2k+1$ と置けます。整数の範囲では、偶数でないことと奇数であることは同じです。実数全体にはこの言い換えを使いません。`,
  m`「$a>0$ または $b>0$」の否定は「$a\le0$ かつ $b\le0$」。対偶に移るときは結論全体を否定します。最後に、対偶が真だから元の命題も真だと結びます。`,
 ],"結論の否定から出発し、仮定の否定を導きます。",[
- {id:"parity-contra",title:"奇数・偶数から計算を始める",why:"平方の性質から元の数を求める代わりに、元の数の偶奇から平方を計算します。",sample:parityContra[0],items:parityContra.slice(1)},
- {id:"compound-contra",title:"結論全体を否定する",why:"かつ・またはと不等号の境界を正しく否定すると、計算しやすい仮定になります。",sample:orderContra[0],items:orderContra.slice(1)},
+ {id:"parity-contra",title:"奇数・偶数から計算を始める",why:"平方の性質から元の数を求める代わりに、元の数の偶奇から平方を計算します。",sample:parityContra[0],
+  example:{title:"二乗する前の数から考える",prompt:m`整数 $n$ について、$n^2$ が偶数なら $n$ は偶数であることを、対偶で証明しなさい。`,steps:[
+    {title:"",text:m`$n^2$ から $n$ に戻るより、$n$ を二乗する方が簡単です。整数は偶数か奇数なので、対偶は「$n$ が奇数なら $n^2$ も奇数」です。`},
+    {title:"",text:m`$n=2k+1$（$k$ は整数）とおきます。$2k^2+2k$ は整数なので、$n^2$ は奇数です。対偶が成り立ち、元の命題も真です。`,tex:m`\begin{aligned}n^2&=(2k+1)^2\\&=4k^2+4k+1\\&=2(2k^2+2k)+1\end{aligned}`},
+  ]},items:parityContra.slice(1)},
+ {id:"compound-contra",title:"結論全体を否定する",why:"かつ・またはと不等号の境界を正しく否定すると、計算しやすい仮定になります。",sample:orderContra[0],
+  example:{title:"両方の上限から考える",prompt:m`実数 $a,b$ について「$a+b>9$ ならば $a>4$ または $b>5$」を、対偶で証明しなさい。`,steps:[
+    {title:"",text:m`「または」を否定すると、両方が成り立たないことになります。対偶は「$a\le4$ かつ $b\le5$ ならば $a+b\le9$」です。`},
+    {title:"",text:m`二つの不等式を足すと、和も $9$ 以下です。対偶が成り立つので、元の命題は真です。`,tex:m`a\le4,\ b\le5\;\Rightarrow\;a+b\le4+5=9`,transfer:{"source":"a\\le \\textcolor{#176c82}{4},\\quad b\\le \\textcolor{#936114}{5}","target":"a+b\\le \\textcolor{#176c82}{4}+\\textcolor{#936114}{5}=9","parts":[{"tex":"4","color":"#176c82"},{"tex":"5","color":"#936114"}]}},
+  ]},items:orderContra.slice(1)},
 ],P);
 
 const contradictions:Worked[]=[
@@ -106,9 +122,23 @@ export const contradiction=logicTopic("m1-proof-contradiction","背理法によ�
  m`$\sqrt2$ の無理数性では、有理数だと仮定し、既約分数 $\frac ab$ にします。「既約」とは分子・分母の共通の正の約数が $1$ だけ、つまり互いに素ということです。二乗から両方が偶数となれば、この条件に矛盾します。`,
  m`有理数同士の和・差・積、および $0$ でない有理数で割った商は有理数です。分数で表して通分・乗除すれば分かります。無理数に整数を足した式などの証明では、この性質と既に示した無理数性を使います。`,
 ],"結論を否定して仮定し、何と矛盾するのかを明示します。",[
- {id:"contradiction",title:"元の条件との矛盾を示す",why:"否定した結論から進み、元の条件と両立しない結果を探します。",sample:contradictions[0],items:contradictions.slice(1)},
- {id:"irrational-root",title:"既約分数という条件を使う",why:"有理数という仮定を既約分数で表し、分子・分母が共通因数をもつ矛盾を示します。",sample:root2,items:[root3]},
- {id:"irrational-expression",title:"既知の無理数に戻す",why:"有理数だと仮定した式から、既に無理数と分かっている数を取り出します。",sample:irrationalShifts[0],items:irrationalShifts.slice(1)},
+ {id:"contradiction",title:"元の条件との矛盾を示す",why:"否定した結論から進み、元の条件と両立しない結果を探します。",sample:contradictions[0],
+  example:{title:"両立しない条件を探す",prompt:m`実数 $a,b$ について「$a+b>9$ ならば $a>4$ または $b>5$」を、背理法で証明しなさい。`,steps:[
+    {title:"",text:m`仮定 $a+b>9$ は残し、結論だけを否定します。$a\le4$ かつ $b\le5$ とすると、和は $a+b\le4+5=9$ です。`},
+    {title:"",text:m`同じ和が $9$ より大きく、同時に $9$ 以下にはなれません。よって $a>4$ または $b>5$ です。`,drawing:{kind:"range-comparison",task:{mode:"meet",sum:true,lower:9,upper:9,closedLower:false,closedUpper:true}}},
+  ]},items:contradictions.slice(1)},
+ {id:"irrational-root",title:"既約分数という条件を使う",why:"有理数という仮定を既約分数で表し、分子・分母が共通因数をもつ矛盾を示します。",sample:root2,
+  example:{title:"約分できたら矛盾",prompt:m`$\sqrt{2}$ は無理数であることを、背理法で証明しなさい。`,steps:[
+    {title:"",text:m`有理数だと仮定し、$\sqrt2$ を既約分数で表します。互いに素な正の整数 $a,b$ を選び、両辺を二乗します。`,tex:m`\sqrt2=\frac ab\;\Rightarrow\;a^2=2b^2`},
+    {title:"分子を調べる",text:m`$a^2=2b^2$ は偶数です。奇数の二乗は奇数なので、$a$ は偶数。整数 $k$ を使って $a=2k$ と書けます。`,tex:m`\frac ab=\frac{\textcolor{#176c82}{2}k}{b}`},
+    {title:"分母を調べる",text:m`$a^2=2b^2$ に $a=2k$ を代入すると、$4k^2=2b^2$。両辺を $2$ で割ると $b^2=2k^2$ なので、$b$ も偶数です。整数 $\ell$ を使って $b=2\ell$ と書けます。`,tex:m`\frac ab=\frac{\textcolor{#176c82}{2}k}{\textcolor{#176c82}{2}\ell}`},
+    {title:"",text:m`分子も分母も $2$ で割れます。既約分数を選んだことに矛盾するので、$\sqrt2$ は無理数です。`,tex:m`\frac ab=\frac{\cancel{\textcolor{#176c82}{2}}k}{\cancel{\textcolor{#176c82}{2}}\ell}=\frac{k}{\ell}`},
+  ]},items:[root3]},
+ {id:"irrational-expression",title:"既知の無理数に戻す",why:"有理数だと仮定した式から、既に無理数と分かっている数を取り出します。",sample:irrationalShifts[0],
+  example:{title:"根号だけを残す",prompt:m`$\sqrt2$ が無理数であることを用い、$1+\sqrt2$ が無理数であることを、背理法で証明しなさい。`,steps:[
+    {title:"",text:m`無理数だと分かっている $\sqrt2$ に注目します。$1+\sqrt2$ が有理数 $r$ だと仮定し、両辺から $1$ を引きます。`,tex:m`1+\sqrt2=r\;\Rightarrow\;\sqrt2=r-1`},
+    {title:"",text:m`有理数 $r$ から $1$ を引いた $r-1$ は有理数です。$\sqrt2=r-1$ は $\sqrt2$ が無理数であることと矛盾します。よって $1+\sqrt2$ は無理数です。`},
+  ]},items:irrationalShifts.slice(1)},
 ],P);
 // The student must now justify why the fraction has to be in lowest terms.
 const lowestTerms=m`例えば $\frac24$ の分子と分母はともに偶数です。どちらも偶数であることが矛盾になるのは、既約分数としたからです。`;

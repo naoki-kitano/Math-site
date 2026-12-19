@@ -860,12 +860,13 @@ export async function sampleLinked(svg,{kind,task}){
       const dots=all("[data-common] circle");
       compare(attr("[data-common]","opacity"),Math.min(1,Math.max(0,(t-.66)/.18)));
       const lt=hc?"\\le ":"<";
-      check(tex[0]==="x"+(lc?"\\ge ":">")+l&&tex[1]==="x"+lt+h,"inequalities of each range");
-      if(empty)check(!dots.length&&!svg.querySelector("[data-band]")&&required("[data-common]").textContent.includes("解なし"),"spurious overlap");
+      const quantity=task.sum?"a+b":"x";
+      check(tex[0]===quantity+(lc?"\\ge ":">")+l&&tex[1]===quantity+lt+h,"inequalities of each range");
+      if(empty)check(!dots.length&&!svg.querySelector("[data-band]")&&required("[data-common]").textContent.includes(task.sum?"矛盾":"解なし"),"spurious overlap");
       else{
         compare(attr("[data-band]","x"),a);compare(attr("[data-band]","width"),b-a);
         compare(attr("[data-common] line","x1"),a);compare(attr("[data-common] line","x2"),b);
-        check(tex[2]===(l===h?"x="+l:l+(lc?"\\le ":"<")+"x"+lt+h),"intersection label");
+        check(tex[2]===(l===h?quantity+"="+l:l+(lc?"\\le ":"<")+quantity+lt+h),"intersection label");
         check(dots.length===(a===b?1:2),"number of intersection endpoints");
         for(const [i,p] of dots.entries()){
           compare(val(p,"cx"),i?b:a);

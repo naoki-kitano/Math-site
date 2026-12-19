@@ -29,7 +29,6 @@ const warmupKeys:Record<string,string[]>={
  'm1-proof-contrapositive':['integer-form-1','expand-square-1'],
  'm1-proof-contradiction':[],
 };
-function example(lesson:Lesson,id:string,steps:Exercise['steps']){const e=lesson.examples.find(e=>e.id===id);if(e)e.steps=steps;}
 function transformSteps(c:typeof transformations[number]):Exercise['steps']{
  return [
   {title:'逆',text:'仮定と結論の順序を交換します。',tex:`${c.q}\\Rightarrow ${c.p}`},
@@ -54,39 +53,7 @@ export function applyLogicPresentation(banks:Bank[]){
     e.steps=transformSteps(transformations[number]);
    }
   }
-  if(lesson.slug==='m1-direct-proof'){
-   example(lesson,'parity-algebra',[
-    {title:'仮定を整数で表す',text:m`偶数を $a=2r$、奇数を $b=2s+1$ と表します。$r,s$ は別々に選べる整数です。`},
-    {title:'和をまとめる',text:m`$a+b=2r+(2s+1)=2(r+s)+1$。`},
-    {title:'奇数の定義へ戻す',text:m`$r+s$ は整数の和なので整数です。和は「整数の二倍に一を足した数」だから奇数です。`},
-   ]);
-   example(lesson,'consecutive',[
-    {title:'連続する関係を表す',text:m`最小を整数 $n$ とすると、三つは $n,n+1,n+2$ です。`},
-    {title:'和をまとめる',text:m`$n+(n+1)+(n+2)=3(n+1)$。`},
-    {title:'三の倍数の定義へ戻す',text:m`$n+1$ は整数なので、和 $3(n+1)$ は三の倍数です。`},
-   ]);
-  }
-  if(lesson.slug==='m1-proof-contrapositive'){
-   example(lesson,'parity-contra',[
-    {title:'対偶を作る',text:m`対偶は「$n$ が奇数なら $n^2$ は奇数」です。整数の範囲では、偶数でないことと奇数であることは同じです。`},
-    {title:'奇数の平方を計算する',text:m`$n=2k+1$（$k$ は整数）とすると、$n^2=4k^2+4k+1=2(2k^2+2k)+1$。`},
-    {title:'元の命題へ戻る',text:m`$2k^2+2k$ は整数なので平方も奇数です。対偶が真と分かったので、元の命題も真です。`},
-   ]);
-   example(lesson,'compound-contra',[
-    {title:'結論全体を否定する',text:m`対偶は「$a\le0$ かつ $b\le0$ なら $a+b\le0$」です。`},
-    {title:'仮定から計算する',text:m`$a\le0$、$b\le0$ の両辺を足すと $a+b\le0$。対偶が真なので元の命題も真です。`},
-   ]);
-  }
   if(lesson.slug==='m1-proof-contradiction'){
-   example(lesson,'contradiction',[
-    {title:'元の仮定を保つ',text:m`$a+b>0$ とします。結論を否定して、$a\le0$ かつ $b\le0$ と仮定します。`},
-    {title:'同じ量の条件を比べる',text:m`二つの不等式を足すと $a+b\le0$。元の $a+b>0$ と両立しません。よって結論の否定は誤りで、少なくとも一方は正です。`},
-   ]);
-   example(lesson,'irrational-root',rootProofSteps(2));
-   example(lesson,'irrational-expression',[
-    {title:'有理数と仮定する',text:m`$1+\sqrt2=r$（$r$ は有理数）と仮定します。`},
-    {title:'既知の無理数に戻す',text:m`$\sqrt2=r-1$。有理数と整数の差は有理数なので、$\sqrt2$ が無理数であることに矛盾します。よって $1+\sqrt2$ は無理数です。`},
-   ]);
    const s=lesson.supplements.find(s=>s.id==='irrational-root')!;
    s.text=m`$n$ を $2$ または $3$ とします。$\sqrt n$ が有理数なら、互いに素な正の整数 $a,b$ で $\sqrt n=\frac ab$ と書けます。$a^2=nb^2$ から、まず $a$ が $n$ の倍数だと示します。$a=nk$ を代入し、$b$ にも同じ因数が現れるかを調べます。`;
    s.additionalExamples=[{title:rootLemmas[2].title,text:rootLemmas[2].text},{title:rootLemmas[3].title,text:rootLemmas[3].text}];

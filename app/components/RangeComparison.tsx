@@ -3,7 +3,7 @@ import {useSweep} from "../lib/use-figure-motion";
 import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 
 type Divide={mode:"divide";coefficient:2|-2;cut:6};
-type Meet={mode:"meet";lower:number;upper:number;closedLower:boolean;closedUpper:boolean};
+type Meet={mode:"meet";sum?:boolean;lower:number;upper:number;closedLower:boolean;closedUpper:boolean};
 export type RangeComparisonTask=Divide|Meet;
 const original="#176c82",other="#936114",ink="#153553";
 const clamp=(v:number)=>Math.max(0,Math.min(v,1));
@@ -63,27 +63,28 @@ function DivideRange({task,t}:{task:Divide;t:number}){
 }
 function Overlap({task,t}:{task:Meet;t:number}){
   const {lower:l,upper:h,closedLower:cl,closedUpper:ch}=task;
+  const quantity=task.sum?"a+b":"x";
   const low=cl?"\\ge ":">",high=ch?"\\le ":"<";
   const middle=(l+h)/2,unit=Math.min(48,110/Math.max(1,Math.abs(h-l)));
   const x=(v:number)=>224+(v-middle)*unit,a=x(l),b=x(h);
   const y1=24,y2=79,out=138;
   const travel=clamp((t-.08)/.57),visible=clamp((t-.66)/.18);
   const empty=l>h||(l===h&&!(cl&&ch));
-  const result=l===h?`x=${l}`:`${l}${cl?"\\le ":"<"}x${high}${h}`;
+  const result=l===h?`${quantity}=${l}`:`${l}${cl?"\\le ":"<"}${quantity}${high}${h}`;
   const yNow=y1+travel*(out-y1);
   const interval=empty?"重なる点はない。":l===h?`共通するのは ${l} のみ。`:
     `重なりは ${l} ${cl?"以上":"より大きく"} ${h} ${ch?"以下":"未満"}の範囲。`;
   return <svg viewBox="0 0 340 180" role="img" data-time={t}
-    aria-label={`${l} ${cl?"以上":"より大きい範囲"}と ${h} ${ch?"以下":"未満の範囲"}を重ねる。${interval}`}>
+    aria-label={`${task.sum?"和の範囲。":""}${l} ${cl?"以上":"より大きい範囲"}と ${h} ${ch?"以下":"未満の範囲"}を重ねる。${interval}`}>
     {!empty&&<rect data-band="" x={a} y={y1} width={b-a} height={yNow-y1} fill={ink} opacity=".09"/>}
     <line x1={a} y1={y1} x2={a} y2={yNow} stroke={original} strokeDasharray="4 4" strokeWidth="2"/>
     <line x1={b} y1={y2} x2={b} y2={Math.max(y2,yNow)} stroke={other} strokeDasharray="4 4" strokeWidth="2"/>
-    <Row y={y1} tex={"x"+low+l} color={original}/>
+    <Row y={y1} tex={quantity+low+l} color={original}/>
     <Ray x={a} y={y1} color={original} toRight closed={cl}/>
-    <Row y={y2} tex={"x"+high+h} color={other}/>
+    <Row y={y2} tex={quantity+high+h} color={other}/>
     <Ray x={b} y={y2} color={other} toRight={false} closed={ch}/>
     <g data-common="" opacity={visible}>
-      <Row y={out} tex={empty?undefined:result} words={empty?"解なし":undefined} color={ink}/>
+      <Row y={out} tex={empty?undefined:result} words={empty?(task.sum?"矛盾":"解なし"):undefined} color={ink}/>
       {!empty&&<><line x1={a} x2={b} y1={out} y2={out} stroke={ink} strokeWidth="6"/>
         <End x={a} y={out} closed={cl} color={ink}/>
         {a!==b&&<End x={b} y={out} closed={ch} color={ink}/>}</>}
