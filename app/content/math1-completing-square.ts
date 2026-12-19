@@ -30,8 +30,17 @@ export const squareBasic=topic("m1-completing-square","平方完成の基本","�
  m`一次の係数が奇数でも同じです。$x^2+3x+1=(x+\frac32)^2-\frac94+1=(x+\frac32)^2-\frac54$。一次の係数の半分を使い、その二乗を補正します。`,
  m`変形後の式を展開すると元に戻ります。いくつかの数を代入して一致するだけでは、すべての入力で等しい理由にはなりません。`,
 ],"平方を作るために増えた数を引き、値を変えずに形を直します。",[
- {id:"integer-completion",title:"一次の係数を半分にする",why:m`$(x+p)^2$ を展開したときに $6x$ が現れるように、$p$ を決めます。`,sample:complete(1,6,2),items:[complete(1,4,1),complete(1,8,3),complete(1,10,4),complete(1,-6,5),complete(1,-4,-2),complete(1,2,0),complete(1,-2,5),complete(1,6,-1)]},
- {id:"fraction-completion",title:"分数でも同じ補正を行う",why:"一次の係数が奇数でも、平方の中に入る数はその半分です。",sample:complete(1,3,1),items:[complete(1,-3,2),complete(1,1,1),complete(1,-5,2),complete(1,5,0),complete(1,-1,-1),complete(1,7,3)]},
+ {id:"integer-completion",title:"一次の係数を半分にする",why:m`$(x+p)^2$ を展開したときに $6x$ が現れるように、$p$ を決めます。`,sample:complete(1,6,2),
+  example:{title:"負の係数も半分にする",prompt:m`$x^2-8x+6$ を平方完成しなさい。`,steps:[
+    {title:"",text:m`$(x+p)^2$ の一次の係数は $2p$。$2p=-8$ から $p=-4$ です。`,drawing:{kind:"complete",task:{half:-4,constant:6}}},
+    {title:"",text:m`平方で増えた $16$ を引き、元の $6$ と合わせます。$-16+6=-10$ なので、$x^2-8x+6=(x-4)^2-10$ です。`},
+  ]},items:[complete(1,4,1),complete(1,8,3),complete(1,10,4),complete(1,-6,5),complete(1,-4,-2),complete(1,2,0),complete(1,-2,5),complete(1,6,-1)]},
+ {id:"fraction-completion",title:"分数でも同じ補正を行う",why:"一次の係数が奇数でも、平方の中に入る数はその半分です。",sample:complete(1,3,1),
+  example:{title:"半分にすると分数になるとき",prompt:m`$x^2+3x+1$ を平方完成しなさい。`,steps:[
+    {title:"",text:m`$(x+p)^2$ の一次の係数を合わせると $2p=3$。半分にした数を二乗すると $\frac94$ です。`,tex:m`(x+\frac32)^2=x^2+3x+\frac94`,transfer:{"source":"p=3\\div2=\\textcolor{#176c82}{\\frac{3}{2}}","target":"(x+\\textcolor{#176c82}{\\frac{3}{2}})^2=x^2+3x+\\textcolor{#936114}{\\frac{9}{4}}","parts":[{"tex":"\\frac{3}{2}","color":"#176c82"}]}},
+    {title:"",text:m`平方で増えた $\frac94$ を両辺から引きます。`,tex:m`x^2+3x=(x+\frac32)^2-\frac94`,transfer:{"source":"(x+\\frac{3}{2})^2=x^2+3x+\\textcolor{#936114}{\\frac{9}{4}}","target":"x^2+3x=(x+\\frac{3}{2})^2-\\textcolor{#936114}{\\frac{9}{4}}","parts":[{"tex":"\\frac{9}{4}","color":"#936114"}]}},
+    {title:"",text:m`元の $1$ を戻すと、定数は $-\frac94+1=-\frac54$。よって $x^2+3x+1=(x+\frac32)^2-\frac54$ です。`},
+  ]},items:[complete(1,-3,2),complete(1,1,1),complete(1,-5,2),complete(1,5,0),complete(1,-1,-1),complete(1,7,3)]},
 ],[expandPrep,fractionPrep]);
 addPair(squareBasic,"vertex-reading","平方の形から頂点を読む","括弧の符号をそのまま座標にせず、平方の部分が $0$ になる入力を探します。",[readVertex(1,-2,3),readVertex(1,1.5,-0.25)]);
 addPair(squareBasic,"completion-check","増えた定数を補正する","等しい式かは展開して係数を比較します。平方を作ったときに増える定数を引きます。",[
@@ -52,8 +61,20 @@ export const squareLeading=topic("m1-completing-square-coefficient","係数を�
  m`$2x^2+8x+1=2(x^2+4x)+1=2\{(x+2)^2-4\}+1=2(x+2)^2-7$。括弧の中で引いた $4$ にも $2$ が掛かるので、補正は $-8$ です。`,
  m`$-x^2+4x+3=-(x^2-4x)+3=-\{(x-2)^2-4\}+3=-(x-2)^2+7$。負の係数をくくったときは、一次の項も補正項も符号に注意します。`,
 ],"外の係数を補正項にも掛け、最後に定数をまとめます。",[
- {id:"positive-leading",title:"括弧の中で平方を作る",why:"くくった後の一次係数を半分にします。元の一次係数をそのまま半分にはしません。",sample:complete(2,8,1),items:[complete(2,4,3),complete(3,6,1),complete(2,-8,5),complete(2,2,1),complete(4,-4,0),complete(0.5,2,-1),complete(3,-12,2),complete(2,6,-2)]},
- {id:"negative-leading",title:"負号を補正項にも掛ける",why:"括弧内で引いた数に負の係数を掛けると、外では正の補正になります。",sample:complete(-1,4,3),items:[complete(-1,-2,3),complete(-2,8,1),complete(-1,3,0),complete(-3,-6,2),complete(-2,2,-1),complete(-0.5,2,1)]},
+ {id:"positive-leading",title:"括弧の中で平方を作る",why:"くくった後の一次係数を半分にします。元の一次係数をそのまま半分にはしません。",sample:complete(2,8,1),
+  example:{title:"外の係数を掛ける",prompt:m`$2x^2-12x+5$ を平方完成しなさい。`,steps:[
+    {title:"",text:m`$2$ でくくります。平方にするのは括弧の中です。`,tex:m`2(x^2-6x)+5`},
+    {title:"",text:m`$(x+p)^2$ の中間項を合わせると $2p=-6$ で $p=-3$。増えた $9$ を括弧の中で引きます。`,tex:m`2\{(x-3)^2-9\}+5`},
+    {title:"",text:m`定数だけをまとめます。$-9$ にも外の $2$ が掛かります。`,tex:m`2\cdot(-9)+5=-13`,transfer:{"source":"\\textcolor{#176c82}{2}\\{(x-3)^2\\textcolor{#936114}{-9}\\}+5","target":"\\textcolor{#176c82}{2}\\cdot(\\textcolor{#936114}{-9})+5=-13","parts":[{"tex":"2","color":"#176c82"},{"tex":"-9","color":"#936114"}]}},
+    {title:"",text:m`$2x^2-12x+5=2(x-3)^2-13$ です。展開すると定数は $18-13=5$ に戻ります。`},
+  ]},items:[complete(2,4,3),complete(3,6,1),complete(2,-8,5),complete(2,2,1),complete(4,-4,0),complete(0.5,2,-1),complete(3,-12,2),complete(2,6,-2)]},
+ {id:"negative-leading",title:"負号を補正項にも掛ける",why:"括弧内で引いた数に負の係数を掛けると、外では正の補正になります。",sample:complete(-1,4,3),
+  example:{title:"負の係数を掛ける",prompt:m`$-2x^2+12x+5$ を平方完成しなさい。`,steps:[
+    {title:"",text:m`$-2$ でくくります。平方にするのは括弧の中です。`,tex:m`-2(x^2-6x)+5`},
+    {title:"",text:m`$(x+p)^2$ の中間項を合わせると $2p=-6$ で $p=-3$。増えた $9$ を括弧の中で引きます。`,tex:m`-2\{(x-3)^2-9\}+5`},
+    {title:"",text:m`定数だけに注目すると、$-9$ に $-2$ を掛けるので $+18$ になります。`,tex:m`-2\cdot(-9)+5=23`,transfer:{"source":"\\textcolor{#176c82}{-2}\\{(x-3)^2\\textcolor{#936114}{-9}\\}+5","target":"\\textcolor{#176c82}{-2}\\cdot(\\textcolor{#936114}{-9})+5=23","parts":[{"tex":"-2","color":"#176c82"},{"tex":"-9","color":"#936114"}]}},
+    {title:"",text:m`$-2x^2+12x+5=-2(x-3)^2+23$ です。展開すると定数は $-18+23=5$ に戻ります。`},
+  ]},items:[complete(-1,-2,3),complete(-2,8,1),complete(-1,3,0),complete(-3,-6,2),complete(-2,2,-1),complete(-0.5,2,1)]},
 ],[factorPrep,expandPrep]);
 addPair(squareLeading,"vertex-reading","係数があっても頂点を読む","平方の係数が変わっても、平方の部分が $0$ になる横座標と残る定数が頂点です。",[readVertex(2,-1,3),readVertex(-2,1,-1)]);
 addPair(squareLeading,"outer-factor-check","補正項への掛け忘れを直す","平方にするため括弧内で足して引いた数にも、外の係数が掛かります。",[

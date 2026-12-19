@@ -305,7 +305,21 @@ try{
       await page.emulateMedia({reducedMotion:"no-preference"});
       await page.goto(url(slug,hash),{waitUntil:"networkidle"});
       async function toStep(){
-        for(let i=0;i<step;i++)await page.locator(".task-pane:visible .example .step-next:visible").click();
+        for(let i=0;i<step;i++){
+          // Let the first flight complete before asking for a second one.
+          // On a fast tap a stale "played" flag would never be set.
+          const previous=page.locator('.task-pane:visible .walkthrough-current .formula-transfer');
+          if(width!==390&&await previous.count()){
+            await previous.evaluate(async root=>{
+              await document.fonts.ready;
+              for(let j=0;j<8&&!root.getAnimations({subtree:true}).length;j++)await new Promise(requestAnimationFrame);
+              for(const animation of root.getAnimations({subtree:true}))animation.finish();
+              await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+            });
+            await page.locator('.task-pane:visible .walkthrough-current .formula-transfer.is-settled').waitFor({timeout:8000});
+          }
+          await page.locator(".task-pane:visible .example .step-next:visible").click();
+        }
       }
       await toStep();
       const motion=page.locator('.task-pane:visible .walkthrough-current .formula-transfer');
