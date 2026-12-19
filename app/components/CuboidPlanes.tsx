@@ -60,7 +60,7 @@ export function CuboidView({t,stage,sides,time}:{t:number;stage:number;sides?:Cu
     </g>}
     {section>0&&<g opacity={section}>
       <Name p={mid(a,c)} tex={ac} y={18} color={base}/>
-      <Name p={mid(a,g)} tex={ag} x={-15} y={sides?-23:-18}/>
+      <Name p={mid(a,g)} tex={ag} x={-15} y={sides?-(23+Math.max(0,12*(h/r-.4))):-18}/>
       <polyline stroke={ink} fill="none" strokeWidth="1.7"
         points={[project([14*w/15,14*d/15,0]),project([14*w/15,14*d/15,unit]),project([w,d,unit])].join(" ")}/>
     </g>}

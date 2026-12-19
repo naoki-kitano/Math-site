@@ -91,8 +91,17 @@ export const spaceTriangles=topic("m1-space-triangles","空間図形の中の三
  m`正方形の中心の真上に頂点がある四角錐では、立体の高さ、側面の高さ、側辺は別の線分です。底面の中心・辺の中点・頂点のどこへ結ぶのかを、求めたい量に合わせて選びます。`,
  m`平面に垂直な直線とその平面のなす角は $90^\circ$ です。それ以外では、直線と、その平面への垂直な投影との小さい方の角を使います。直方体の対角線と底面なら、対角線を底面へ垂直に写した底面の対角線を使います。`,
 ],"必要な三角形を一つ取り出し、直角と長さの対応を確かめます。",[
- {id:"cuboid-section",title:"底面から断面へ",why:"底面の対角線を先に求め、その長さを断面の辺として使います。",sample:cuboid(3,4,12),items:[cuboid(3,4,5),cuboid(2,3,6),cuboid(6,8,4),cuboid(1,2,2),cuboid(4,4,2),cuboid(2,2,2)]},
- {id:"pyramid-section",title:"側面の高さと側辺を区別",why:"中点へ結ぶ断面と、頂点へ結ぶ断面では底面側の長さが違います。",sample:pyramid(6,4),items:[pyramid(8,3),pyramid(4,2),pyramid(6,3),pyramid(10,12),pyramid(2,2),pyramid(8,6)]},
+ {id:"cuboid-section",title:"底面から断面へ",why:"底面の対角線を先に求め、その長さを断面の辺として使います。",sample:cuboid(3,4,12),
+  example:{title:"底面の斜辺を断面へ",prompt:m`直方体の底面は長方形 $ABCD$ で、$G$ は $C$ の真上です。$AB=12,BC=16,CG=15$ のとき、$AC,AG$ を求めなさい。`,steps:[
+    {title:"",text:m`$G$ の真下は $C$。まず底面の直角三角形 $ABC$ で、斜辺 $AC$ を求めます。`,tex:m`\textcolor{#176c82}{AC}=\sqrt{12^2+16^2}=\textcolor{#176c82}{20}`,drawing:{kind:"box-section",task:{sides:[12,16,15],plane:0}}},
+    {title:"",text:m`$CG$ は底面に垂直なので、$AC$ とも直角です。断面では $AC$ が直角をはさむ一辺になります。`,tex:m`AG=\sqrt{\textcolor{#176c82}{20}^2+\textcolor{#936114}{15}^2}=25`,drawing:{kind:"box-section",task:{sides:[12,16,15],plane:1}}},
+  ]},items:[cuboid(3,4,5),cuboid(2,3,6),cuboid(6,8,4),cuboid(1,2,2),cuboid(4,4,2),cuboid(2,2,2)]},
+ {id:"pyramid-section",title:"側面の高さと側辺を区別",why:"中点へ結ぶ断面と、頂点へ結ぶ断面では底面側の長さが違います。",sample:pyramid(6,4),
+  example:{title:"側面の高さと側辺",prompt:m`四角錐の底面は一辺 $6$ の正方形 $ABCD$。頂点 $V$ は中心 $O$ の真上で $VO=4$ です。$AB$ の中点を $M$ として、側面の高さ $VM$ と側辺 $VA$ を求めなさい。`,steps:[
+    {title:"",text:m`底面で $OM=AM=3$。$OA$ は直角三角形 $OMA$ の斜辺です。`,tex:m`\textcolor{#936114}{OA}=\sqrt{3^2+3^2}=\textcolor{#936114}{3\sqrt2}`,drawing:{kind:"pyramid-section",task:{mode:"plan"}}},
+    {title:"",text:m`$VA=VB$ なので、$M$ に引く $VM$ が側面の高さです。$VO$ は底面に垂直で、$OM$ と直角です。`,tex:m`VM=\sqrt{\textcolor{#176c82}{4}^2+\textcolor{#936114}{3}^2}=5`},
+    {title:"",text:m`$VO$ を軸に回し、二つの断面を重ねます。高さは同じで、底辺が $OM$ から $OA$ に替わります。`,tex:m`VA=\sqrt{\textcolor{#176c82}{4}^2+(\textcolor{#936114}{3\sqrt2})^2}=\sqrt{34}`,drawing:{kind:"pyramid-section",task:{mode:"align"}}},
+  ]},items:[pyramid(8,3),pyramid(4,2),pyramid(6,3),pyramid(10,12),pyramid(2,2),pyramid(8,6)]},
 ],[lengthPrep,proportionPrep]);
 addPair(spaceTriangles,"line-plane-angle","対角線と底面のなす角",m`直方体 $ABCD\text{-}EFGH$ で上の頂点は下の同じ順の頂点の真上です。$AG$ を底面へ写すと $AC$ なので、求める角は断面の $\angle GAC$。`,[
  w(m`直方体 $ABCD\text{-}EFGH$ で上の頂点は下の同じ順の頂点の真上です。$AB=3,BC=4,CG=5$ のとき、$AG$ と底面 $ABCD$ のなす角 $\theta$ を求めなさい。`,m`$\theta=45^\circ$。`,"底面への垂直な投影を探し、断面の直角三角形で正接を考えます。",m`$AC=\sqrt{3^2+4^2}=5$。$AG$ の底面への投影は $AC$ なので $\theta=\angle GAC$。$\tan\theta=\frac{CG}{AC}=1$、$0^\circ<\theta<90^\circ$ より $\theta=45^\circ$。`),
@@ -102,14 +111,3 @@ triangleArea.lesson.warmupIds=[];
 spaceTriangles.lesson.operationAt={example:"pyramid-section",position:"before"};
 spaceTriangles.lesson.warmupIds=["m1-space-triangles-positive-length-1-v1"];
 export const trigApplicationTopics=[triangleArea,measurement,spaceTriangles];
-
-spaceTriangles.lesson.examples[0].steps=[
- {title:"底面の三角形",text:m`底面が長方形なので $\angle ABC=90^\circ$。まず三角形 $ABC$ の斜辺 $AC$ を求めます。`},
- {title:"共通の辺を求める",text:m`三平方の定理より $AC^2=3^2+4^2=25$。長さは正なので $AC=5$。`},
- {title:"断面の三角形",text:m`$CG$ は底面に垂直なので $CG\perp AC$。三角形 $ACG$ で $AG^2=5^2+12^2=169$。したがって $AG=13$。`},
-];
-spaceTriangles.lesson.examples[1].steps=[
- {title:"中点へ向かう断面",text:m`$M$ は一辺 $6$ の正方形の辺の中点なので $OM=3$。$VO$ は底面に垂直で、三角形 $VOM$ は $O$ で直角です。`},
- {title:"側面の高さ",text:m`$VM^2=VO^2+OM^2=4^2+3^2=25$。長さは正なので $VM=5$。`},
- {title:"頂点へ向かう断面",text:m`底面の対角線の半分は $OA=3\sqrt2$。同じ高さ $VO=4$ を使い、三角形 $VOA$ で $VA^2=4^2+(3\sqrt2)^2=34$。したがって $VA=\sqrt{34}$。`},
-];

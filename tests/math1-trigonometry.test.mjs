@@ -98,7 +98,7 @@ test('method-choice answers include the chosen method and why, not only a hint',
 const {coordinateFigure,circleFigure}=await import(moduleURL(new URL('../app/components/Math1TrigDiagram.tsx',import.meta.url)));
 const {math1TrigTables:tables}=await import(moduleURL(new URL('../app/content/math1-trig-tables.ts',import.meta.url)));
 test('all ordinary examples have diagrams, real right angles and circle coordinates',()=>{
- for(const {lesson}of topics)if(lesson.slug!=="m1-space-triangles")lesson.examples.forEach((e,i)=>assert.ok(e.steps.some(s=>s.drawing),lesson.slug+'/'+i));
+ for(const {lesson}of topics)lesson.examples.forEach((e,i)=>assert.ok(e.steps.some(s=>s.drawing),lesson.slug+'/'+i));
  // Check both the starting and final view of the actual labels, projections
  // and angles rendered in worked examples, not an unused diagram fallback.
  const modes=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.map(e=>e.steps.flatMap(s=>s.drawing?[s.drawing.task.mode]:[]));
@@ -148,6 +148,9 @@ test('trig diagrams select the sides used, including inverse and complementary r
    e.steps.filter(s=>s.drawing).map(s=>s.drawing.task.mode));
  assert.deepEqual(diagrams("special-angles"),[["sixty","thirty"],["diagonal"]]);
  assert.deepEqual(diagrams("trig-sides-angles"),[["cosine"],["reverse"]]);
+ const space=topics.find(t=>t.lesson.slug==="m1-space-triangles").lesson.examples;
+ assert.deepEqual(space[0].steps.map(s=>s.drawing.task),[0,1].map(plane=>({sides:[12,16,15],plane})));
+ assert.deepEqual(diagrams("space-triangles")[1],["plan","align"]);
  assert.deepEqual(diagrams("triangle-area"),[["inside"],["outside"]]);
  assert.deepEqual(diagrams("measurement"),[["tower"],["survey"],["diagonal"]]);
  assert.deepEqual(diagrams("triangle-choice"),[["choose"],["ray"]]);

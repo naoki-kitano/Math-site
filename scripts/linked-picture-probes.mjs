@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="pyramid-section"){
+      const pos=val(svg,"data-time");
+      check(labels.length===(task.mode==="plan"?9:pos<=.17?6:pos>=.86?7:4),"missing section lengths");
     }else if(kind==="heights"){
       const x=val(svg,"data-time"),n={inside:x>=.87?8:6,outside:x>=.87?8:6,survey:7,tower:9,diagonal:4+(x>=.28)+(x>=.56)+(x>=.9)};
       check(labels.length===n[task.mode],"missing dimensions");
@@ -104,7 +107,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -128,7 +131,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1058,6 +1061,24 @@ export async function sampleLinked(svg,{kind,task}){
         length("drop",0,2*scale*progress(outside?.35:.08,.87));
         if(outside)length("extension",x*progress(.03,.33),0);
       }
+    }
+  }
+  function pyramidSection(t){
+    const run=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const length=name=>{
+      const el=required("[data-"+name+"]");
+      return Math.hypot(val(el,"x2")-val(el,"x1"),val(el,"y2")-val(el,"y1"));
+    };
+    if(task.mode==="plan"){
+      compare(length("center")/28,3*run(.06,.4));
+      compare(length("half")/28,3*run(.06,.4));
+      compare(length("radius")/28,Math.sqrt(18)*run(.51,.9));
+    }else{
+      const shift=3*run(.17,.86);
+      compare(length("start")/36,5);
+      compare(length("shared")/36,4);
+      compare(length("run")/36,Math.sqrt(9+shift*shift));
+      compare(length("slope")/36,Math.sqrt(25+shift*shift));
     }
   }
   function finiteOutputs(t){
@@ -2956,12 +2977,17 @@ export async function sampleLinked(svg,{kind,task}){
     const [ac]=all('line[stroke-width="3.5"]');
     const x=val(ac,"x1"),y=val(ac,"y1"),z=val(ac,"x2");
     compare(val(ac,"y2"),y);
-    compare(z-x,162);
+    const expected={
+      "4,7,4":[162,"\\sqrt{65}","9"],
+      "4,6,3":[162,"2\\sqrt{13}","\\sqrt{61}"],
+      "12,16,15":[136,"20","25"]
+    }[task.sides.join()];
+    compare(z-x,expected[0]);
     const pos=val(svg,"data-cuboid-plane");
     const names=all("[data-tex]").map(a=>a.dataset.tex);
     check(names.includes("A")&&names.includes("C"),"diagonal endpoints");
     if(pos===1||pos===2){
-      check(names.includes("AC="+(d===7?"\\sqrt{65}":"2\\sqrt{13}")),"base length");
+      check(names.includes("AC="+expected[1]),"base length");
       const scale=(z-x)/Math.hypot(w,d);
       if(pos===1){
         const [,B]=required("polygon").points;
@@ -2971,7 +2997,7 @@ export async function sampleLinked(svg,{kind,task}){
         const [,,G]=required("polygon").points;
         compare(G.x,z);
         compare(y-G.y,h*scale);
-        check(names.includes("AG="+(d===7?"9":"\\sqrt{61}")),"space length");
+        check(names.includes("AG="+expected[2]),"space length");
       }
     }
     if(t===1)compare(pos,task.plane+1);
@@ -3766,6 +3792,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="sine-model")sineModel(t);
       else if(kind==="cosine-hinge")cosineHinge(t);
       else if(kind==="heights")heights(t);
+      else if(kind==="pyramid-section")pyramidSection(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
