@@ -3,7 +3,7 @@ import {useFigureMotion} from "../lib/use-figure-motion";
 import {memo,useId,useLayoutEffect,useRef,useState} from "react";
 import {Formula} from "./MathText";
 
-type Part={tex:string;color:string;sourceEdge?:"left"|"right";targetEdge?:"left"|"right"};
+type Part={tex:string;color:string;around?:"above"|"below";sourceEdge?:"left"|"right";targetEdge?:"left"|"right"};
 export type Transfer={source:string;sourceBelow?:string;target:string;template?:string;parts:Part[]};
 type Box={left:number;right:number;top:number;bottom:number};
 type Layout={width:number;height:number;arrows:{path:string;templatePath:string;part:number}[]};
@@ -23,6 +23,18 @@ function bounds(nodes:HTMLElement[]):Box {
 }
 
 function arrowPath(source:Box,target:Box,origin:Box,part:Part,fromBelow?:boolean) {
+  // Two levels of a fraction have different entrances. Keep both routes
+  // outside the equation, including while the subscript grows to full size.
+  if(part.around){
+    const sign=part.around==="above"?-1:1;
+    const edge=(r:Box)=>(sign<0?r.top:r.bottom)-origin.top;
+    const x=(source.left+source.right)/2-origin.left;
+    const y=edge(source)+sign*7;
+    const u=(target.left+target.right)/2-origin.left;
+    const v=edge(target)+sign*9;
+    const rail=sign<0?9:origin.bottom-origin.top-9;
+    return `M${x} ${y} C${x} ${rail},${u} ${rail},${u} ${v}`;
+  }
   if(fromBelow!==undefined){
     const ax=(source.left+source.right)/2-origin.left;
     const ay=(fromBelow?source.top-6:source.bottom+6)-origin.top;
@@ -136,7 +148,7 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
         const home=copy.getBoundingClientRect(),ink=bounds(terms);
         if(ink.bottom<=ink.top||ink.right<=ink.left)continue;
         for(const node of dst){node.style.visibility="hidden";hidden.add(node);}
-        const curve=part.sourceEdge||part.targetEdge||fromBelow!==undefined
+        const curve=part.around||part.sourceEdge||part.targetEdge||fromBelow!==undefined
           ?{path,templatePath,origin,start,end,before,home,ink}:null;
         flights.push({copy,curve,from:align(ink,home,start),to:align(ink,home,end),sx:start.left+start.right,tx:end.left+end.right});
       }
@@ -206,7 +218,7 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
     };
   },[motion,reduce]);
 
-  return <div ref={root} className={`formula-transfer ${motion.template?"has-template":""} ${motion.sourceBelow?"with-lower-source":""} ${settled||reduce?"is-settled":""}`}>
+  return <div ref={root} className={`formula-transfer ${motion.parts.some(part=>part.around)?"same-line-transfer":""} ${motion.template?"has-template":""} ${motion.sourceBelow?"with-lower-source":""} ${settled||reduce?"is-settled":""}`}>
     <div className="transfer-source"><Typeset tex={motion.source} display/>
       {motion.sourceBelow&&<div className="transfer-source-below"><Typeset tex={motion.sourceBelow} display/></div>}
     </div>

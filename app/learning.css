@@ -115,6 +115,8 @@
 
 .basics-reader .basic-passage>.basic-context{font-size:.9rem;color:#415971;border-bottom:1px solid #c6dcd7;padding-bottom:12px;margin-bottom:12px}
 .formula-transfer .transfer-target{display:grid;place-items:center}.transfer-result,.transfer-template{grid-area:1/1;display:flex;justify-content:center;max-width:100%;min-width:0}.transfer-template{opacity:0}.has-template:not(.is-settled) .transfer-result{opacity:0}.has-template:not(.is-settled) .transfer-template{opacity:1}@media(prefers-reduced-motion:reduce){.has-template:not(.is-settled) .transfer-result{opacity:1}.has-template:not(.is-settled) .transfer-template{opacity:0}}
+.formula-transfer.same-line-transfer{display:flex;align-items:center;justify-content:center;column-gap:.34em;padding-block:2.9em;font-size:clamp(1.15rem,6.5vw,1.6rem)}
+.same-line-transfer .transfer-target{margin-top:0}
 .formula-transfer.with-lower-source{display:grid;justify-items:center;align-items:center;row-gap:2em}
 .with-lower-source .transfer-source{display:contents}
 .with-lower-source .transfer-source>.formula{grid-row:1;grid-column:1}

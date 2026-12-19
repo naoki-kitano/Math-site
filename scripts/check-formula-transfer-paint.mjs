@@ -286,6 +286,32 @@ try{
         }
       }
     }
+    for(const [slug,hash] of [["exponent-extension","example-2"],["logarithm-base-change","first-example"],["logarithm-base-change","example-2"]]){
+      if(filter&&!filter.includes(slug))continue;
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      await page.goto(url(slug,hash),{waitUntil:"networkidle"});
+      const motion=page.locator('.task-pane:visible .walkthrough-current .formula-transfer');
+      await inspectScene(motion,["#176c82","#936114"],slug+"-"+hash);
+      if(slug==="logarithm-base-change"){
+        const at=await motion.evaluate(root=>{
+          const box=cls=>root.querySelector(cls).getBoundingClientRect();
+          const bar=box(".transfer-result .frac-line");
+          const from=box(".transfer-source");
+          const paths=[...root.querySelectorAll(".transfer-final-arrows path")];
+          return paths.map(path=>{
+            const ys=Array.from({length:81},(_,i)=>path.getPointAtLength(path.getTotalLength()*i/80).matrixTransform(path.getScreenCTM()).y);
+            return {under:Math.min(...ys)>Math.max(bar.bottom,from.top),over:Math.max(...ys)<Math.min(bar.top,from.bottom)};
+          });
+        });
+        assert.ok(at[0].over&&at[1].under,"the numerator and denominator must never exchange paths");
+      }
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await page.reload({waitUntil:"networkidle"});
+      await motion.waitFor();
+      assert.equal(await motion.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      assert.equal(await motion.locator(".transfer-result .formula").count(),1);
+      await page.emulateMedia({reducedMotion:"no-preference"});
+    }
     if(!filter||filter.includes('logarithm-laws')){
       await page.goto(url('logarithm-laws','example-2'),{waitUntil:'networkidle'});
       const example=page.locator('[data-task-pane="example-1"]:visible');
@@ -310,8 +336,10 @@ try{
       await current.waitFor();
       const first=async()=>{
         assert.equal(await panel.locator('svg:visible line').count(),0,'no cancellation before the conversion');
-        assert.equal(await current.locator('.formula.display').count(),1);
-        assert.ok((await current.locator('.formula.display').getAttribute('data-tex')).includes('\\frac'));
+        assert.equal(await current.locator('.formula.display:not(.formula-transfer *)').count(),0);
+        assert.equal(await current.locator('.transfer-source .formula.display').count(),1);
+        assert.equal(await current.locator('.transfer-result .formula.display').count(),1);
+        assert.ok((await current.locator('.transfer-result .formula.display').getAttribute('data-tex')).includes('\\dfrac'));
         assert.equal(await panel.locator('.walkthrough-visuals .formula').count(),0);
       };
       await first();

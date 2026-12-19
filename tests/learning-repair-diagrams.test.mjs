@@ -190,6 +190,21 @@ test('log laws and change of base do not mount a second, persistent solution',as
   assert.ok(power.transfer);
   assert.equal(quotient.transfer,undefined);
   assert.equal(result.transfer,undefined);
+  const [root,inverse]=bySlug('exponent-extension');
+  assert.deepEqual(root.transfer.parts.map(v=>v.tex),['3','-2']);
+  const symbols=(root.transfer.source+root.transfer.target).replace(/\\textcolor\{#[a-f0-9]+\}\{(-?\d+)\}/gi,'$1');
+  assert.equal(symbols,root.tex.replace(String.raw`\frac{-2}3`,String.raw`\frac{-2}{3}`));
+  assert.equal(inverse.tex,String.raw`4^{-2}=\frac{1}{4^2}=\frac{1}{16}`);
+  const [first,second]=lessons.find(l=>l.slug==='logarithm-base-change').examples;
+  for(const [e,a,b] of [[first,"4","8"],[second,"3","4"]]){
+    const {transfer,tex}=e.steps[0];
+    assert.equal(transfer.source+transfer.target,tex);
+    const [argument,base]=transfer.parts;
+    assert.deepEqual([argument.tex,argument.around,base.tex,base.around],[b,"above",a,"below"]);
+    const uncolored=s=>s.replace(/\\textcolor\{#[a-f0-9]+\}\{(\d+)\}/gi,'$1');
+    assert.equal(uncolored(transfer.source),`\\log_{${a}}${b}`);
+    assert.equal(uncolored(transfer.target),`=\\dfrac{\\log_{2}${b}}{\\log_{2}${a}}`);
+  }
   const [base,cancel]=bySlug('logarithm-base-change');
   assert.doesNotMatch(base.tex,/\\cancel|=2$/);
   assert.equal(cancel.tex.match(/\\cancel/g).length,2);
