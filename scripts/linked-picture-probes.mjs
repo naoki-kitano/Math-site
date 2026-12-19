@@ -169,7 +169,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -193,7 +193,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="parallel-cut"||kind==="triangle-sides"||kind==="solid-counts"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="parallel-cut"||kind==="triangle-sides"||kind==="solid-counts"||kind==="factor-choices"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1924,6 +1924,30 @@ export async function sampleLinked(svg,{kind,task}){
       for(let i=0;i<v;i++)for(let j=0;j<i;j++)check(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])>8,"superimposed vertices");
       const totals=all("[data-count] [data-tex]").map(n=>+n.dataset.tex.split("=").pop());
       check(totals.join(",")===[v,e,f].join(","),"count labels");
+    }
+  }
+
+  function factorChoices(t){
+    if(task.mode==="pairs"){
+      const targets=all("[data-factor]").map(g=>val(g,"data-factor")).sort((a,b)=>a-b);
+      check(targets.join(",")==="1,2,4,8,16","divisors of 16");
+      for(const g of all("[data-pair]")){
+        const ends=[...g.querySelectorAll("[data-factor]")].map(n=>val(n,"data-factor"));
+        check(ends[0]*ends.at(-1)===16,"factor pair");
+      }
+    }else if(task.mode==="choices"){
+      const values=all("[data-product]").map(n=>{
+        const [j,i]=n.dataset.product.split("-").map(Number);
+        const product=+n.querySelector("[data-tex]").dataset.tex;
+        compare(product,3**i*5**j);
+        return product;
+      });
+      check(values.length===12&&new Set(values).size===12&&values.every(d=>675%d===0),"divisor grid");
+    }else{
+      const box=required("[data-missing] foreignObject");
+      compare(val(box,"y")+val(box,"height")/2,149-61*Math.min(1,Math.max(0,(t-.2)/.46)));
+      compare(val(box,"x")+val(box,"width")/2,108);
+      if(t===1)check(all("[data-row] [data-tex]").every(n=>n.dataset.tex==="=45")&&required("[data-missing] [data-tex]").dataset.tex==="3","pair of products");
     }
   }
   function finiteOutputs(t){
@@ -4674,6 +4698,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="power-of-point")powerOfPoint(t);
       else if(kind==="two-circles")twoCircles(t);
       else if(kind==="solid-counts")solidCounts(t);
+      else if(kind==="factor-choices")factorChoices(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
