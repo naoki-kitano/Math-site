@@ -107,8 +107,16 @@ export const specialAngles=topic("m1-special-angles","特別な角の三角比",
  m`一辺 $2$ の正三角形に高さを下ろすと、斜辺 $2$、短い辺 $1$、残る辺 $\sqrt{2^2-1^2}=\sqrt3$ の直角三角形になります。角は $30^\circ,60^\circ,90^\circ$。どちらの角に着目するかで、向かいと隣が入れ替わります。`,
  m`$\sin30^\circ=\frac12,\ \cos30^\circ=\frac{\sqrt3}{2},\ \tan30^\circ=\frac{\sqrt3}{3}$。$\sin60^\circ=\frac{\sqrt3}{2},\ \cos60^\circ=\frac12,\ \tan60^\circ=\sqrt3$。表を忘れたら、二種類の直角三角形から作り直せます。`,
 ],"二種類の直角三角形から、角と辺の比を結び付けます。",[
- {id:"special-ratio",title:"角から必要な比を選ぶ",why:"直角二等辺三角形か、正三角形の半分かを選びます。",sample:special(30,2),items:[special(45,0),special(60,1),special(30,0),special(60,2),special(45,2),special(30,1),special(60,0),special(45,1)]},
- {id:"derive-special",title:"与えられた辺から確かめる",why:"正弦は、向かいの辺を斜辺で割った比です。",sample:specialDerived(45,"sin",2),items:[specialDerived(30,"cos",2),halfEquilateral(3,"sin"),halfSquare(3,"cos"),specialDerived(30,"sin",4),halfEquilateral(2,"cos"),halfSquare(4,"sin")]},
+ {id:"special-ratio",title:"角から必要な比を選ぶ",why:"直角二等辺三角形か、正三角形の半分かを選びます。",sample:special(30,2),
+  example:{title:"正接が 1 より小さいのはどちらか",prompt:m`$30^\circ$ と $60^\circ$ のうち、正接が $1$ より小さい角と、その正接の値を求めなさい。`,steps:[
+    {title:"",text:m`正三角形を半分にします。$60^\circ$ の向かいは隣より長いので、向かいを隣で割ると $1$ より大きくなります。`,drawing:{kind:"special-ratio",task:{mode:"sixty"}}},
+    {title:"",text:m`$30^\circ$ から見ると向かいと隣が入れ替わります。向かいの $1$ が隣の $\sqrt3$ より短いので、この角の正接は $1$ より小さくなります。`,tex:m`\tan30^\circ=\frac{\textcolor{#176c82}{1}}{\textcolor{#936114}{\sqrt3}}=\frac{\sqrt3}{3}`,drawing:{kind:"special-ratio",task:{mode:"thirty"}}},
+  ]},items:[special(45,0),special(60,1),special(30,0),special(60,2),special(45,2),special(30,1),special(60,0),special(45,1)]},
+ {id:"derive-special",title:"与えられた辺から確かめる",why:"正弦は、向かいの辺を斜辺で割った比です。",sample:specialDerived(45,"sin",2),
+  example:{title:"正方形の対角線を斜辺にする",prompt:m`一辺が $2$ の正方形を対角線で二つに分け、$\sin45^\circ$ を求めなさい。`,steps:[
+    {title:"",text:m`対角線でできる二つの直角二等辺三角形の鋭角は $45^\circ$ です。斜辺の長さを三平方の定理で求めます。`,tex:m`\sqrt{2^2+2^2}=\textcolor{#936114}{2\sqrt2}`,drawing:{kind:"special-ratio",task:{mode:"diagonal"}}},
+    {title:"",text:m`$45^\circ$ の向かいの辺は正方形の一辺です。これを対角線の長さで割ります。`,tex:m`\sin45^\circ=\frac{\textcolor{#176c82}{2}}{\textcolor{#936114}{2\sqrt2}}=\frac{1}{\sqrt2}=\frac{\sqrt2}{2}`},
+  ]},items:[specialDerived(30,"cos",2),halfEquilateral(3,"sin"),halfSquare(3,"cos"),specialDerived(30,"sin",4),halfEquilateral(2,"cos"),halfSquare(4,"sin")]},
 ],[lengthPrep,ratioPrep]);
 repairCases(specialAngles,"special-ratio",["1","2"]);
 repairCases(specialAngles,"derive-special",["5","6"]);
@@ -133,8 +141,16 @@ export const sidesAndAngles=topic("m1-trig-sides-angles","三角比から辺・�
  m`例えば $\sin30^\circ=\frac{x}{8}$ なら $x=8\sin30^\circ=4$。一方 $\sin30^\circ=\frac3x$ なら $\frac12=\frac3x$ より $x=6$。同じ正弦でも、未知数の位置が違います。`,
  m`角を求める場合は、比が表のどの角と一致するかを逆に探します。このページでは鋭角に限定します。鈍角まで広げたときに同じ比をもつ角があるかは、後で確かめます。`,
 ],"使う二辺を決めて比の式を立て、未知数の位置に合わせて解きます。",[
- {id:"side-from-angle",title:"二辺を含む比で立式",why:"向かいの辺と斜辺を使うので、正弦の定義で式を立てます。",sample:sideFromAngle({a:30,known:"4",which:"opp-to-hyp",answer:"8"}),items:sideTasks.map(sideFromAngle)},
- {id:"angle-from-ratio",title:"値から鋭角を読む",why:"余弦は隣の辺を斜辺で割った値です。鋭角の中で、この比をもつ角を探します。",sample:angleFromRatio(60,1),items:[angleFromRatio(30,0),angleFromRatio(45,2),angleFromRatio(60,0),angleFromRatio(30,1),angleFromRatio(60,2),angleFromRatio(45,1)]},
+ {id:"side-from-angle",title:"二辺を含む比で立式",why:"向かいの辺と斜辺を使うので、正弦の定義で式を立てます。",sample:sideFromAngle({a:30,known:"4",which:"opp-to-hyp",answer:"8"}),
+  example:{title:"どの比に未知の辺が入るか",prompt:m`直角三角形で、長さ $5$ の辺と斜辺の間の角は $60^\circ$ です。斜辺の長さ $x$ を求めなさい。`,steps:[
+    {title:"",text:m`隣の辺と斜辺が入る比は余弦です。斜辺は分母に入ります。`,tex:m`\cos60^\circ=\frac{\textcolor{#176c82}{5}}{\textcolor{#936114}{x}}=\frac12`,drawing:{kind:"special-ratio",task:{mode:"cosine"}}},
+    {title:"",text:m`$\frac5x=\frac12$ なので、隣の辺は斜辺の半分です。`,tex:m`x=2\cdot5=10`},
+  ]},items:sideTasks.map(sideFromAngle)},
+ {id:"angle-from-ratio",title:"値から鋭角を読む",why:"余弦は隣の辺を斜辺で割った値です。鋭角の中で、この比をもつ角を探します。",sample:angleFromRatio(60,1),
+  example:{title:"辺の比から角を決める",prompt:m`$0^\circ<\theta<90^\circ$ で $\tan\theta=\frac{\sqrt3}{3}$ です。$\theta$ を求めなさい。`,steps:[
+    {title:"",text:m`正接を向かいと隣の長さの比に戻します。分子と分母を $\sqrt3$ で割ります。`,tex:m`\tan\theta=\frac{\sqrt3}{3}=\frac{\textcolor{#176c82}{1}}{\textcolor{#936114}{\sqrt3}}`},
+    {title:"",text:m`向かいが $1$、隣が $\sqrt3$ なら正三角形の半分と相似です。短い辺の向かいが求める角です。`,tex:m`\theta=30^\circ`,drawing:{kind:"special-ratio",task:{mode:"reverse"}}},
+  ]},items:[angleFromRatio(30,0),angleFromRatio(45,2),angleFromRatio(60,0),angleFromRatio(30,1),angleFromRatio(60,2),angleFromRatio(45,1)]},
 ],[proportionPrep,anglePrep]);
 repairCases(sidesAndAngles,"side-from-angle",["1","2","3","5","6","7","8"]);
 addPair(sidesAndAngles,"trig-approximation","三角比表と近似値","角度は度数法です。電卓ではDEG（度）の設定を確認します。途中で丸め直さず、問いの指定に合わせて最後に丸めます。",[

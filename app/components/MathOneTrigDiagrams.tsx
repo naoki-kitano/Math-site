@@ -30,14 +30,6 @@ function emphasize(f:TrigFigure,first:TriangleSide,second?:TriangleSide){
 }
 // All lengths are Euclidean in the plane. Perspective drawings are explicitly identified.
 export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
- "m1-special-angles":[
-  tri("正三角形の半分",m`$\angle A=30^\circ$。$\tan A=\frac1{\sqrt3}$。斜辺の長さ $2$ は正接には使いません。`,Math.sqrt(3),2,30,[m`A\ (30^\circ)`,"B","C"],["1",m`\sqrt3`,"2"],[[0,2,1]]),
-  tri("直角二等辺三角形",m`$\angle A=45^\circ$。$\sin A=\frac2{2\sqrt2}=\frac{\sqrt2}{2}$。`,2,2*Math.sqrt(2),45,[m`A\ (45^\circ)`,"B","C"],["2","2",m`2\sqrt2`],[[0,2,1]]),
- ],
- "m1-trig-sides-angles":[
-  tri("未知の斜辺は分母",m`$\sin30^\circ=\frac4x$ から $x=8$。`,4*Math.sqrt(3),8,30,[m`A\ (30^\circ)`,"B","C"],["4",m`4\sqrt3`,"x"],[[0,2,1]]),
-  tri("隣と斜辺の比から角へ",m`$\theta=\angle A$。$\cos\theta=\frac12$ となる鋭角は $60^\circ$ です。`,1,2,60,["A","B","C"],[m`\sqrt3`,"1","2"],[[0,2,1]]),
- ],
  "m1-sine-law":[
   tri("辺は向かいの角と組にする",m`$a=BC$ は $A$ の向かい、$b=CA$ は $B$ の向かい、$c=AB$ は $C$ の向かいです。`,4,5,60,["A","B","C"],["a","b","c"]),
   tri("既知の組から別の辺へ",m`$a=2,A=30^\circ$ と $B=90^\circ$。$\frac b{\sin90^\circ}=\frac2{\sin30^\circ}$。`,4,2*Math.sqrt(3),30,[m`A\ (30^\circ)`,"B","C"],["2","b",m`2\sqrt3`],[[0,1,2]]),
@@ -81,8 +73,6 @@ export const mathOneTrigCoordinateFigures:Record<string,(CoordinateView|undefine
  "m1-equal-sines":[["equal",0,1],["equal",4,2]],
 };
 const startingNotes:Record<string,string[]>={
- "m1-special-angles":[m`$30^\circ$ の向かいと、斜辺でない隣の辺を使います。`,m`$45^\circ$ の向かいと斜辺を使います。`],
- "m1-trig-sides-angles":[m`$\theta=\angle A$。向かいは $BC=4$、斜辺は $AB=x$ です。`,m`$\theta=\angle A$。余弦が $\frac12$ なので、$AC:AB=1:2$ とします。`],
  "m1-sine-law":[m`$a$ と $A$、$b$ と $B$ が向かい合う組です。`,m`$a=2,A=30^\circ,B=90^\circ$。求める辺は $b$ です。`],
  "m1-sine-circumcircle":[m`$BC=6$、$\angle BAC=30^\circ$。求めるのは半径 $R$ です。`,m`半径は $3$、$\angle BAC=60^\circ$。求めるのは弦 $BC=a$ です。`],
  "m1-cosine-law-side":[m`$3,4$ の二辺にはさまれる角が $60^\circ$ です。`,m`$2,2$ の二辺にはさまれる角が $120^\circ$ です。`],
@@ -97,16 +87,6 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
  const f:TrigFigure={...source,points:source.points.map(p=>({...p})),edges:source.edges.map(e=>({...e}))};
  const full=complete??step===undefined;
  if(!full)f.description=startingNotes[slug]?.[index]??f.description;
- if(slug==='m1-trig-sides-angles'){
-  f.edges[index===0?1:0].label=undefined;
-  emphasize(f,index===0?"BC":"AC","AB");
-  f.angle={vertex:0,a:1,b:2,radius:22,color:teal,
-   ...(index===1?{tex:full?m`60^\circ`:m`\theta`,distance:48}:{})};
- }
- if(slug==='m1-special-angles'){
-  emphasize(f,"BC",index===0?"AC":"AB");
-  f.angle={vertex:0,a:1,b:2,radius:22,color:teal};
- }
  if(slug==='m1-cosine-law-angle'||slug==='m1-cosine-law-side'){
   emphasize(f,"BC");
   f.angle={vertex:0,a:1,b:2,radius:22,color:teal};
@@ -125,7 +105,6 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
  if(slug==='m1-measurement'&&index===1)emphasize(f,"AC","AB");
  if(slug==='m1-sine-law'&&index===1)f.edges[2].label=undefined;
  if(slug==='m1-triangle-choice'&&index===0)f.edges[2].label=undefined;
- if(slug==='m1-special-angles'&&index===0)f.description=full?m`$\tan30^\circ=\frac{\text{向かい}}{\text{隣}}=\frac1{\sqrt3}$。`:startingNotes[slug][index];
  if(slug==='m1-triangle-area'&&index===0){
   const C=f.points[2];f.points.push({x:C.x,y:0,label:'H',labelOffset:[0,22]});f.edges.push({from:3,to:2,label:'h',color:teal,labelOffset:[25,0]});f.right=[[1,3,2]];
  }
@@ -143,7 +122,7 @@ export default function MathOneTrigDiagrams({slug,index,step,complete}:{slug:str
  // The prompt and worked steps are already on screen. Keep a caption
  // when it names a new construction or connects the problem's notation.
  const bridge=!full&&(
-  (slug==="m1-sine-law"&&index===0)||slug==="m1-trig-sides-angles"||
+  (slug==="m1-sine-law"&&index===0)||
   slug==="m1-triangle-area"||(slug==="m1-measurement"&&index===0)||
   (slug==="m1-triangle-choice"&&index===1));
  return <Math1TrigPlane {...props} note={f.description} noteForReader={!bridge}/>;

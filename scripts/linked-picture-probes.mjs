@@ -71,6 +71,10 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="intersect"?(task.touch?5:7):task.mode==="perimeter"?3:6),"missing dimensions or coordinates");
     }else if(kind==="triangle-focus"){
       check(labels.map(l=>l.name).join() === (task.focus==="length"?"P,Q,R,x,9,15":"P,Q,R"),"mislabeled right triangle");
+    }else if(kind==="special-ratio"){
+      const names=labels.map(l=>l.name);
+      check(names.length===(task.mode==="diagonal"?4:3),"missing lengths or angle");
+      if(task.mode==="reverse")check(names[0]===(val(svg,"data-time")===1?"30^\\circ":"\\theta"),"angle shown out of order");
     }else if(kind==="quadratic-region"){
       check(labels.length===(task.k===0?4:5),"missing crossing or minimum label");
     }else if(kind==="parabola-motion"){
@@ -113,7 +117,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -892,6 +896,26 @@ export async function sampleLinked(svg,{kind,task}){
     compare(dx,(p?90:-160)*q);compare(dy,120*q);
     compare(Math.hypot(dx,dy)/250,(p?9:12)/15*q);
     check(length?!all("[data-angle]").length:required("[data-angle]").getAttribute("d").startsWith(p?"M80":"M276"),"wrong reference angle");
+  }
+  function specialRatio(t){
+    const m=task.mode,square=m==="diagonal",top=m==="sixty"||m==="cosine";
+    const h=square?152:125,w=square?h:h*Math.sqrt(3),l=square?96:51;
+    const part=x=>Math.max(0,Math.min(1,x));
+    const a=part((t-.05)/.37),b=part((t-.5)/.39);
+    const leg=required("[data-leg]");
+    compare(val(leg,"x1"),l+w);compare(val(leg,"y2"),184-(m==="sixty"||square?b:a)*h);
+    compare(attr("[data-angle]","data-angle"),square?45:top?60:30);
+    check(leg.getAttribute("stroke")==="#176c82","wrong vertical edge");
+    if(m==="cosine"||square){
+      const hyp=required("[data-hyp]");
+      const d=Math.hypot(val(hyp,"x2")-l,val(hyp,"y2")-184);
+      compare(d/h,(square?Math.sqrt(2)*a:2*b));
+      check(hyp.getAttribute("stroke")==="#936114","hypotenuse must match the denominator");
+    }else{
+      const base=required("[data-base]");
+      compare((val(base,"x2")-l)/h,(top?a:b)*Math.sqrt(3));
+      check(base.getAttribute("stroke")==="#936114","changed the colour of a side with the angle");
+    }
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -3594,6 +3618,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="quadratic-region")quadraticRegion(t);
       else if(kind==="quadratic-model")quadraticModel(t);
       else if(kind==="triangle-focus")triangleFocus(t);
+      else if(kind==="special-ratio")specialRatio(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

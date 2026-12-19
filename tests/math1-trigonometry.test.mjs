@@ -152,12 +152,11 @@ test('degree tables have rectangular rows and the undefined tangent is explicit'
 test('trig diagrams select the sides used, including inverse and complementary ratios',()=>{
  const teal='#176c82',ochre='#936114';
  const colors=(slug,i)=>figureAt('m1-'+slug,i,0,false).edges.slice(0,3).map(e=>e.color);
- // Order in the triangle is BC, AC, AB. The numerator switches with
- // the function; the second example must not highlight BC for cosine.
- assert.deepEqual(colors('trig-sides-angles',0),[teal,undefined,ochre]);
- assert.deepEqual(colors('trig-sides-angles',1),[undefined,teal,ochre]);
- assert.deepEqual(colors('special-angles',0),[teal,ochre,undefined]);
- assert.deepEqual(colors('special-angles',1),[teal,undefined,ochre]);
+ // These four cases are attached to the calculation they illustrate.
+ const diagrams=slug=>topics.find(t=>t.lesson.slug==="m1-"+slug).lesson.examples.map(e=>
+   e.steps.filter(s=>s.drawing).map(s=>s.drawing.task.mode));
+ assert.deepEqual(diagrams("special-angles"),[["sixty","thirty"],["diagonal"]]);
+ assert.deepEqual(diagrams("trig-sides-angles"),[["cosine"],["reverse"]]);
  assert.deepEqual(colors('measurement',1),[undefined,teal,ochre]);
  for(const full of [false,true]){
   const f=figureAt('m1-triangle-choice',1,full?1:0,full);
