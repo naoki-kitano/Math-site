@@ -60,7 +60,7 @@ function Circle({stage,reduce}:{stage:number;reduce:boolean}){
  },[stage,turn,reduce]);
  return <><svg viewBox="0 0 260 200" role="img" aria-label={stage===3?'番号付きの四席に、四人が座る配置':'Aから時計回りにB、C、Dの順に座る同じ円順列'} style={{display:'block',width:'100%',maxWidth:210,margin:'auto'}}>
   <circle cx="130" cy="104" r="42" fill="#eef7f6" stroke="#b4cfce"/>
-  {stage===3&&[0,1,2,3].map(i=>{const p=circlePoint(i,0);return <foreignObject x={p[0]+20} y={p[1]-12} key={i} width="25" height="30"><div style={{fontSize:17,lineHeight:1.35,color:ochre}}><F tex={String(i+1)}/></div></foreignObject>;})}
+  {stage===3&&[0,1,2,3].map(i=>{const a=(i-1)*Math.PI/2;return <foreignObject x={118+25*Math.cos(a)} y={92+25*Math.sin(a)} key={i} width="24" height="28"><div style={{textAlign:"center",fontSize:18,lineHeight:1.35,color:ochre}}><F tex={String(i+1)}/></div></foreignObject>;})}
   {['A','B','C','D'].map((name,i)=>{const p=circlePoint(i,turn);return <g key={name} ref={el=>{groups.current[i]=el;}} style={{transform:`translate(${p[0]}px,${p[1]}px)`}}><circle r="18" fill={i===0?'#e8f4f6':'white'} stroke={i===0?teal:'#bccbd9'}/><foreignObject x="-17" y="-15" width="34" height="40"><div style={{textAlign:'center',fontSize:20,lineHeight:1.35}}><F tex={name}/></div></foreignObject></g>;})}
  </svg>{stage>=2&&<Result tex={stage===2?'3!=6':'4!=24'}/>}</>;
 }

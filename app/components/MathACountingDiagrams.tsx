@@ -3,12 +3,6 @@ function Person({x,y,name}:{x:number;y:number;name:string}){
  return <foreignObject x={x-18} y={y-18} width={36} height={36}><div style={{textAlign:"center",fontSize:18}}><MathText text={"$"+name+"$"}/></div></foreignObject>;
 }
 export default function MathACountingDiagrams({slug,index}:{slug:string;index:number}){
- if(slug==="ma-circular-permutation"&&index===0)return <figure className="math-a-figure">
-  <div className="math-a-circles" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8,maxWidth:360,margin:"0 auto"}}>{[["A","B","C","D"],["D","A","B","C"]].map((people,i)=><svg key={i} viewBox="0 0 160 152" role="img" aria-label={i?"全員を四分の一回転した同じ並び。Aから時計回りにB、C、D。":"四人の円卓の並び。Aから時計回りにB、C、D。"} style={{display:"block",width:"100%",maxWidth:180,height:"auto",margin:"auto"}}>
-   <circle cx="80" cy="74" r="27" fill="#eef5f3" stroke="#4a9285" strokeWidth="1.5"/>
-   {[[80,18],[135,74],[80,130],[25,74]].map(([x,y],j)=><foreignObject key={j} x={x-18} y={y-16} width={36} height={34}><div style={{textAlign:"center",fontSize:22,lineHeight:1.2}}><MathText text={"$"+people[j]+"$"}/></div></foreignObject>)}
-  </svg>)}</div><figcaption><MathText text="どちらも $A$ から時計回りに $B,C,D$。回転は同じ、裏返しは別です。"/></figcaption>
- </figure>;
  if(slug==="ma-identical-permutation"&&index===1)return <figure className="math-a-figure">
   <svg viewBox="0 0 260 190" role="img" aria-label="右三回、上二回の格子と一つの最短経路">
    {[0,1,2,3].map(i=><line key={"v"+i} x1={30+i*65} x2={30+i*65} y1="25" y2="155" stroke="#b5c5ce"/>)}

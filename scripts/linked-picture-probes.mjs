@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="order-patterns"){
+      const n={pair:24,left:24,ends:16,turn:9,numbered:17};
+      check(labels.length===n[task.mode],"missing books or positions");
     }else if(kind==="counting-models"){
       const n={union:2,outside:3,books:24,roles:14,code:24,number:24};
       check(labels.length===n[task.mode],"missing position or candidate");
@@ -1405,6 +1408,39 @@ export async function sampleLinked(svg,{kind,task}){
         compare(val(selected,"opacity"),p(k,.43,.76));
       }else check(!selected,"unnecessary restriction");
     });
+  }
+  function orderPatterns(t){
+    const mode=task.mode;
+    if(mode==="turn"||mode==="numbered"){
+      const p=Math.min(1,Math.max(0,(t-.1)/.72));
+      const people=all("[data-person]");
+      check(people.length===8,"missing member");
+      people.forEach((e,i)=>{
+        const j=Number(i>=4),a=(i%4-.5+j*p*p*(3-2*p))*Math.PI/2;
+        compare(val(e,"cx"),88+j*184+45*Math.SQRT2*Math.sin(a));
+        compare(val(e,"cy"),89-45*Math.SQRT2*Math.cos(a));
+        check(e.dataset.person==="ABCD"[i%4],"changed order");
+      });
+      const labels=all("[data-tex]").map(e=>e.dataset.tex);
+      check(labels.join("")===(mode==="turn"?"ABCDABCD=":"1A2B3C4D1A2B3C4D\\ne"),"wrong orientation or result");
+      return;
+    }
+    const lists=all("[data-set]"),seqs=new Set();
+    lists.forEach((set,i)=>{
+      const books=[...set.querySelectorAll("[data-order]")];
+      books.forEach((e,j)=>{
+        compare(val(e,"opacity"),Math.min(1,Math.max(0,(t*lists.length-i-j*.42)/.38)));
+        const seq=[...e.querySelectorAll("[data-tex]")].map(d=>d.dataset.tex).join("");
+        check([...seq].sort().join("")==="ABCD"&&!seqs.has(seq),"missing or repeated book");
+        seqs.add(seq);
+        if(mode==="left")check(seq[0]==="A","left restriction");
+        if(mode==="ends")check(seq[0]+seq[3]===(i?"BA":"AB"),"end restrictions");
+        if(mode==="pair"){
+          check(seq.includes("AB"),"books are separate or reversed");
+        }
+      });
+    });
+    check(seqs.size===({pair:6,left:6,ends:4})[mode],"incomplete set");
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -4127,6 +4163,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="inference-cases")inferenceCases(t);
       else if(kind==="choice-table")choiceTable(t);
       else if(kind==="counting-models")countingModels(t);
+      else if(kind==="order-patterns")orderPatterns(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
