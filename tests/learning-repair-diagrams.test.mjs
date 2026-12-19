@@ -564,3 +564,29 @@ test("the crossings, answer ray and equality case agree with the cubic in each p
     }
   }
 });
+
+test("an initial value fixes the signed shift, not generally the constant itself",async()=>{
+  const {lessons}=await loadContent("lessons");
+  const {fitted}=await loadContent("constant-fit");
+  const bySlug=slug=>lessons.find(l=>l.slug===slug).examples;
+  const items=[...bySlug("integral-constant"),bySlug("chapter-seven-check")[0]];
+  for(const [i,q] of items.entries()){
+    const {kind,task}=q.steps[1].drawing;
+    assert.equal(kind,"fit-constant");
+    const {at,linear,target}=task;
+    const {height,shift,result}=fitted(task);
+    const value=x=>x*x+linear*x+shift;
+    assert.equal(height,at*at+linear*at);
+    assert.equal(value(at),target);assert.equal(shift,[-1,2,2][i]);
+    assert.equal(q.steps.at(-1).tex,`F(x)=${result}`);
+    assert.equal(q.prompt.includes(`F(${at})=${target}`),true);
+    assert.equal(value(at+.5)-value(at-.5),2*at+linear);
+  }
+  assert.throws(()=>fitted({linear:2,at:1,target:3}));
+  const first=bySlug("antiderivatives")[0];
+  assert.equal(first.steps[0].tex,String.raw`F'(x)=2x-1\ne2x`);
+  assert.match(first.steps.at(-1).text,/原始関数ではありません/);
+  const powers=bySlug("polynomial-integrals")[0];
+  assert.ok(powers.tex.includes("2x^2-3x+4"));
+  assert.ok(powers.steps.at(-1).tex.includes(powers.steps[1].tex));
+});

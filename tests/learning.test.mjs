@@ -921,8 +921,22 @@ test('integral diagrams preserve positive heights, intersections, and area value
   const {areaBands,evaluate}=await import(contentModule(new URL('../app/lib/area-gap.ts',import.meta.url)));
   for(const l of lessons.filter(l=>l.chapter==='積分の考え'&&!['polynomial-integrals','definite-properties'].includes(l.slug))){
     for(const [i,ex] of l.examples.entries()){
-      const drawing=ex.steps.find(st=>st.drawing?.kind==="gap")?.drawing;
+      const drawing=ex.steps.find(st=>st.drawing)?.drawing;
       if(!drawing)continue;
+      if(drawing.kind==="fit-constant"){
+        const {linear,at,target}=drawing.task;
+        const {fitted}=await loadContent("constant-fit");
+        const {shift,derivative,result}=fitted(drawing.task);
+        assert.ok(ex.prompt.includes(derivative));
+        assert.ok(ex.steps.at(-1).tex.includes(result));
+        const value=x=>x*x+linear*x+shift;
+        assert.equal(value(at),target);
+        const list=integralFigures[l.slug]??=(Object.create(null));
+        assert.ok(!list[i],"the fitted primitive is shown once");
+        list[i]={title:ex.title,curves:[{value}],points:[{x:at,y:target}]};
+        continue;
+      }
+      assert.equal(drawing.kind,"gap");
       const {pieces}=areaBands(drawing.task);
       const list=integralFigures[l.slug]??=(Object.create(null));
       assert.ok(!list[i],"exactly one mathematical illustration");

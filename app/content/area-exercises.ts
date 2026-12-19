@@ -5,7 +5,7 @@ const m=String.raw;
 type Input={area:AreaTask;why:string};
 type Piece=ReturnType<typeof areaBands>["pieces"][number];
 export type AreaQuestion=Input&Pick<Exercise,"id"|"lesson"|"stage"|"family"|"repair"|"hints">;
-export type AreaExample=Input&Pick<Example,"title"|"id"|"guidedIds">;
+type AreaExample={area:AreaTask&{why:string}}&Pick<Example,"title"|"id"|"guidedIds">;
 const bound=(x:number)=>frac(2*x,2);
 const bracket=(x:string)=>x.startsWith("-")?"("+x+")":x;
 // Keep the upper curve's terms first. In particular x - 2x² stays in
@@ -72,7 +72,7 @@ function solution({area,why}:Input){
 export function areaQuestion({area,why,...fields}:AreaQuestion):Exercise{
   return {...fields,kind:"paper",...solution({area,why}),answerInSteps:true};
 }
-export function areaExample({area,why,...fields}:AreaExample):Example{
+export function areaExample({area:{why,...area},...fields}:AreaExample):Example{
   const {prompt,steps}=solution({area,why});
   return {...fields,prompt,steps};
 }

@@ -67,19 +67,19 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="triangle-measure"||kind==="triangle-center"){
       const expected={height:7,similar:4,extension:5,median:7,in:2,out:5,right:6};
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
-    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact","radius"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="cubic-level"||kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components","power-order","rate","slope-graph"].includes(kind)?4:5),"missing labels");
+    }else check(labels.length>=(["sign","unit","angle","circles","chord","contact","radius"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="fit-constant"||kind==="cubic-level"||kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components","power-order","rate","slope-graph"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
         const hit=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1;
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
-      const clip=kind==="rate"||kind==="slope-graph"?required("clipPath rect"):null;
+      const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
       for(const {name,box:p} of labels){
         let hit=false;
         for(let y=p.top+1;y<=p.bottom-1&&!hit;y+=1)for(let x=p.left+.6;x<=p.right-.6;x+=1){
@@ -92,7 +92,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -713,6 +713,29 @@ export async function sampleLinked(svg,{kind,task}){
         });
       }
     }
+  }
+  function fitConstant(t){
+    const {linear,at,target}=task;
+    const p=Math.min(1,Math.max(0,(t-.13)/.74));
+    const base=x=>x*x+linear*x;
+    const shift=(target-base(at))*(1-Math.cos(p*Math.PI))/2;
+    for(const g of all("[data-family]")){
+      const dy=g.dataset.family==="base"?0:shift;
+      const a=g.getAttribute("d").replace(/[MQ]/g,"").trim().split(/\s+/).map(Number);
+      const blend=(k,r)=>a[k]*(1-r)**2+2*a[k+2]*r*(1-r)+a[k+4]*r*r;
+      for(const r of [0,.11,.57,.72,1]){
+        const x=(blend(0,r)-167)/71,y=(150-blend(1,r))/21;
+        compare(y,base(x)+dy);
+      }
+    }
+    for(const [kind,v] of [["origin",base(at)],["given",target],["fit",base(at)+shift]]){
+      compare(attr("[data-"+kind+"]","cx"),167+at*71);
+      compare(attr("[data-"+kind+"]","cy"),150-v*21);
+    }
+    compare(attr("[data-step-size]","y1"),attr("[data-origin]","cy"));
+    compare(attr("[data-step-size]","y2"),attr("[data-fit]","cy"));
+    if(t===1)compare(attr("[data-fit]","cy"),attr("[data-given]","cy"));
+    check(all("[data-tex]").map(n=>n.dataset.tex).includes(`(${at},${target})`),"unlabelled condition");
   }
   function checkCubicLevel(t){
     const count=task.goal==="count",decreasing=task.goal==="decreasing";
@@ -3145,6 +3168,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="fit-constant")fitConstant(t);
       else if(kind==="cubic-level")checkCubicLevel(t);
       else if(kind==="interval-values")intervalValuesAt(t);
       else if(kind==="slope-graph")checkSlopeGraph(t);

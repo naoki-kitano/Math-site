@@ -18,7 +18,8 @@ import {variationSets} from "./variation-chapter";
 import {levelExample} from "./cubic-level";
 import {closedExample} from "./interval-values";
 import {variationExample,variationExercise} from "./variation-exercises";
-import {areaQuestion,areaExample,type AreaQuestion,type AreaExample} from "./area-exercises";
+import {initialExample} from "./constant-fit";
+import {areaQuestion,areaExample,type AreaQuestion} from "./area-exercises";
 import chapterSevenData from "./chapter7.json";
 import mathThreeChapterOneData from "./math3-chapter1.json";
 // A drawing belongs to the mathematical step that needs it. The topic,
@@ -68,6 +69,7 @@ export type StepDrawing = {
   | {kind:"section"; task: import("../lib/segment-division").Section}
   | {kind:"right-triangle";task:import("../lib/trig-sides").TrigSides}
   | {kind:"parametric-strip";task:import("../lib/parametric-strip").StripPath}
+  | {kind:"fit-constant"; task:import("./constant-fit").InitialValue}
   | {kind:"primitive";task:1|-1}
   | {kind:"substitution";task:import("../lib/substitution-roots").SubstitutionRoots}
   | {kind:"triangle-measure";task:import("../components/TriangleMeasures").Measures}
@@ -264,14 +266,12 @@ for(const q of chapterSixExercises){
  }else exercises.push(q);
 }
 if(pendingSets.size)throw Error("Missing exercise sets: "+[...pendingSets].join(", "));
-const chapterSeven=chapterSevenData as {
- lessons:(Omit<Lesson,"examples">&{examples:(Example|AreaExample)[]})[];
- exercises:(Exercise|AreaQuestion)[];
-};
-for(const l of chapterSeven.lessons){
- lessons.push({...l,examples:l.examples.map(e=>"area" in e?areaExample(e):e)});
-}
-for(const q of chapterSeven.exercises)exercises.push("area" in q?areaQuestion(q):q);
+const chapterSevenExample=reader<Example>(["id","title","guidedIds"],[
+ spec("initial",initialExample),spec("area",areaExample)
+]);
+lessons.push(...chapterSevenData.lessons.map(l=>({...l,examples:l.examples.map(chapterSevenExample)})) as Lesson[]);
+for(const q of chapterSevenData.exercises as (Exercise|AreaQuestion)[])
+ exercises.push("area" in q?areaQuestion(q):q);
 const mathThreeChapterOne=mathThreeChapterOneData as {lessons:Lesson[];exercises:Exercise[]};
 lessons.push(...mathThreeChapterOne.lessons);
 exercises.push(...mathThreeChapterOne.exercises);
