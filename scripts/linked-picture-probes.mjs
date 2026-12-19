@@ -714,7 +714,39 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
-function measureDistance(t){
+  function setColumns(t){
+    const {first,second,op}=task;
+    const union=new Set(first.concat(second)),columns=all("[data-column]");
+    const selected=[...union].sort((a,b)=>a-b).filter(n=>op==="union"||
+      (first.includes(n)&&second.includes(n)===(op==="intersection")));
+    check(columns.length===union.size,"one column per distinct member");
+    const result=all("[data-collected] [data-tex]").map(e=>Number(e.dataset.tex));
+    check(JSON.stringify(result)===JSON.stringify(selected),"retained values or duplicates");
+    for(const [i,col] of columns.entries()){
+      const n=Number(col.dataset.column);
+      const x=val(col.querySelector("rect"),"x")+19;
+      for(const [j,members] of [first,second].entries()){
+        const cell=col.querySelector('[data-member="'+j+'"]');
+        check(!!cell===members.includes(n),"membership of "+n+" in row "+j);
+        if(!cell)continue;
+        compare(val(cell.querySelector("rect"),"x")+16,x);
+        if(t===1)check(cell.querySelector("[data-tex]")?.dataset.tex===String(n),"original number restored");
+      }
+      const card=col.querySelector("[data-collected]");
+      if(!card)continue;
+      const src=second.includes(n)?1:0;
+      compare(val(card,"data-collected"),src);
+      const from=src?66:22;
+      const u=Math.min(1,Math.max(0,(t-.21-i*.045)/.38));
+      const at=from+(134-from)*u*u*(3-2*u);
+      compare(val(card.querySelector("foreignObject"),"x")+19,x);
+      compare(val(card.querySelector("foreignObject"),"y")+14,at);
+      compare(val(card.querySelector("rect"),"y")+16,at);
+      if(t===1)compare(at,134);
+    }
+  }
+
+  function measureDistance(t){
     const {mode,center,distance}=task;
     const gap=mode==="gap",length=gap?228:120;
     const marks=all("[data-measure]");
@@ -3312,6 +3344,7 @@ function measureDistance(t){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="set-columns")setColumns(t);
       else if(kind==="measure-distance")measureDistance(t);
       else if(kind==="range-comparison")rangeComparison(t);
       else if(kind==="root-lengths")rootLengths(t);

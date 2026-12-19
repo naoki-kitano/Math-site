@@ -1,8 +1,9 @@
+import {setTex} from "./math1-set-membership";
 import {topic,addPair,type Skill,type Worked,type PairCheck} from "./math1-topic";
 import type {Lesson} from './lessons';
 export const m=String.raw;
 export const math=(s:string)=>`$${s}$`;
-export const set=(a:number[])=>a.length?m`\{${a.join(",")}\}`:m`\varnothing`;
+export const set=setTex;
 export const w=(prompt:string,answer:string,hint:string,working:string):Worked=>[prompt,answer,hint,working];
 export function logicWorking(...parts:string[]){
  const unique=parts.map(s=>s.trim()).filter(Boolean).filter((s,i,a)=>!a.some((other,j)=>j!==i&&other.includes(s)&&(other!==s||j<i)));
@@ -29,7 +30,9 @@ export const logicPreparation:Skill[]=[
 export function logicTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep=logicPreparation){
  const result=topic(slug,title,description,intro,rule,skills,prep);
  result.lesson.chapter="集合と命題";
- result.lesson.examples.forEach((e,i)=>{e.steps=[{title:'',text:logicWorking(skills[i].sample[3],skills[i].sample[1])}];});
+ result.lesson.examples.forEach((e,i)=>{
+  if(!skills[i].example)e.steps=[{title:'',text:logicWorking(skills[i].sample[3],skills[i].sample[1])}];
+ });
  result.lesson.supplements=[...skills,...prep].map(s=>logicRepair(s.id,s.title,s.why,[s.sample],s.items[0]));
  return result;
 }

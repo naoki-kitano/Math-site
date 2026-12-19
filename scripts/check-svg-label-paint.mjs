@@ -74,6 +74,46 @@ async function checkFigure(figure,context) {
   return checked;
 }
 
+// A complete glyph can include a separate mathematical mark. WebKit has
+// painted a perfectly positioned A for the complement of A, losing the bar.
+async function checkOverbar(page,slug,hash) {
+  await page.goto(base+"/learn/"+slug+suffix+"#"+hash,{waitUntil:"networkidle"});
+  const pane=page.locator(".task-pane:not([hidden])#"+(hash==="first-example"?"examples":hash));
+  await pane.waitFor({state:"visible",timeout:6000});
+  const label=pane.locator('foreignObject [data-tex*="overline"]').first();
+  const labelVisible=()=>label.waitFor({state:"visible",timeout:1000}).then(()=>true,()=>false);
+  for(let n=0;n<2 && hash==="first-example" && !await labelVisible();n++) {
+    await pane.locator(".step-next:visible").first().click();
+  }
+  await label.waitFor({state:"visible",timeout:2500});
+  await page.evaluate(()=>document.fonts.ready);
+  const fo=label.locator('xpath=ancestor::*[local-name()="foreignObject"]');
+  await fo.scrollIntoViewIfNeeded();
+  const bounds=await label.evaluate(span=>{
+    const origin=span.closest("foreignObject").getBoundingClientRect();
+    const glyph=span.querySelector("mover mi").getBoundingClientRect();
+    return {x:glyph.x-origin.x,y:glyph.y-origin.y,width:glyph.width};
+  });
+  const image=(await fo.screenshot({scale:"css"})).toString("base64");
+  const longest=await page.evaluate(async({image,bounds})=>{
+    const img=new Image();img.src="data:image/png;base64,"+image;await img.decode();
+    const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;
+    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);
+    const {data}=ctx.getImageData(0,0,img.width,img.height);
+    let longest=0;
+    for(let y=0;y<Math.floor(bounds.y);y++){
+      let run=0;
+      for(let x=Math.floor(bounds.x);x<=Math.ceil(bounds.x+bounds.width);x++){
+        const p=(y*img.width+x)*4;
+        run=Math.min(data[p],data[p+1],data[p+2])<187 && data[p+3]>0 ? run+1 : 0;
+        longest=Math.max(run,longest);
+      }
+    }
+    return longest;
+  },{image,bounds});
+  assert.ok(bounds.width>0 && longest>=.75*bounds.width,slug+" needs a visible bar across the letter ("+longest+"/"+bounds.width+" px)");
+}
+
 try {
   let checked=0;
   for(const width of [320,1100]){
@@ -110,7 +150,10 @@ try {
         checked+=await checkFigure(figure,slug+" after rotation "+width+"px");
       }
     }
+    await checkOverbar(page,"m1-set-operations","example-3");
+    await checkOverbar(page,"mc-complex-point","example-2");
+    await checkOverbar(page,"mb-mean-interval","first-example");
     await page.close();
   }
-  console.log("Verified SVG label paint on "+routes.length+" lessons ("+checked+" labels).");
+  console.log("Verified SVG label paint ("+checked+" labels and 3 overbars at each of 2 widths).");
 }finally{await browser.close();}

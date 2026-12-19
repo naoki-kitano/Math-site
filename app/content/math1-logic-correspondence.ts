@@ -1,4 +1,5 @@
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
+import {setIntro} from "./math1-set-membership";
 const m=String.raw;
 const step=(kind:string,stage:number,label:string,text:string):FormulaStep=>({label,text,formulas:[],diagram:{kind:`m1-logic-${kind}`,stage}});
 
@@ -10,9 +11,9 @@ export const math1LogicCorrespondence:Record<string,FormulaLesson>={
   step('sets',3,'空集合と比べる',m`要素がない集合を空集合といいます。数 $0$ が入っていれば、要素は一つです。`),
  ]},
  'm1-set-operations':{title:'どの条件を満たす要素か',goal:'集合の演算と要素の所属を対応させます。',check:'',steps:[
-  step('operations',0,'両方に入る',m`$A\cap B$ は、$A$ にも $B$ にも入る要素の集合です。下の同じ要素について、二つの所属を確かめます。`),
-  step('operations',1,'少なくとも一方に入る',m`$A\cup B$ は、少なくとも一方に入る要素の集合です。両方に入る $3$ も一度だけ含めます。`),
-  step('operations',2,'全体の中で外側を選ぶ',m`$\overline A$ は、全体集合 $U$ の中で $A$ に入らない要素の集合です。`),
+  step('operations',0,'両方に入る',m`共通部分 $A\cap B$ は、$A$ と $B$ の両方に入る要素の集合です。`),
+  step('operations',1,'少なくとも一方に入る',m`和集合 $A\cup B$ は、少なくとも一方に入る要素の集合です。両方に入る $${setIntro.common}$ も一度だけ書きます。`),
+  step('operations',2,'全体から除く',m`補集合 $\overline A$ は、全体集合 $U$ の中で $A$ に入らない要素の集合です。`),
  ]},
  'm1-statements-counterexamples':{title:'反例は二つの条件で確かめる',goal:'仮定と結論に同じ値を入れて調べます。',check:m`$x$ は実数です。`,steps:[
   step('counterexample',0,'仮定は真、結論は偽',m`「$x^2=4$ ならば $x=2$」を調べます。$x=-2$ は仮定を満たし、結論を満たしません。この一例で命題は偽と分かります。`),

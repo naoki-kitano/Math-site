@@ -5,7 +5,7 @@ const sample=(f:(t:number)=>Point,a:number,b:number,n=100)=>Array.from({length:n
 export const mathCPlots:Record<string,Plot>={
  "mc-vector-components":{xTicksAbove:true,xTicks:[2,3],xTickShifts:{2:-13,3:10},yTicks:[-1,3],limit:5,caption:m`$A$ から $B$ へ、左に $1$、上に $4$。`,points:[{at:[3,-1],label:"$A$",offset:[22,0]},{at:[2,3],label:"$B$"}],paths:[{points:[[3,-1],[2,3]],arrow:true},{points:[[3,-1],[2,-1],[2,3]],dashed:true}]},
  "mc-vector-sum":{xTicks:[],yTicks:[],limit:5,caption:m`$O$ から $A$ を経て $P$ へ。点線の矢印が二本の和です。`,points:[{at:[3,-2],label:"$A(3,-2)$",offset:[48,7]},{at:[2,1],label:"$P(2,1)$",offset:[39,-38]}],paths:[{points:[[0,0],[3,-2]],arrow:true},{points:[[3,-2],[2,1]],arrow:true},{points:[[0,0],[2,1]],arrow:true,dashed:true}]},
- "mc-vector-scalar":{xTicksAbove:true,xTicks:[3],limit:7,caption:m`$-2$ 倍すると、向きは逆、長さは $2$ 倍です。`,points:[{at:[3,-1],label:m`$\vec a$`},{at:[-6,2],label:m`$-2\vec a$`}],paths:[{points:[[0,0],[3,-1]],arrow:true},{points:[[0,0],[-6,2]],arrow:true}]},
+ "mc-vector-scalar":{xTicksAbove:true,xTicks:[3],limit:7,caption:m`$-2$ 倍すると、向きは逆、長さは $2$ 倍です。`,points:[{at:[3,-1],label:m`$\overrightarrow{a}$`},{at:[-6,2],label:m`$-2\overrightarrow{a}$`}],paths:[{points:[[0,0],[3,-1]],arrow:true},{points:[[0,0],[-6,2]],arrow:true}]},
  "mc-vector-intersection":{
   limit:7,xTicks:[3,6],yTicks:[3,6],originAbove:true,
   caption:m`交点 $P$ から両軸へたどると、どちらも $3$ です。`,

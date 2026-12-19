@@ -259,6 +259,13 @@
     height: auto;
     overflow: visible;
   }
+  /* WebKit can give the MathML overbar zero width and height.
+     The stroke must survive both SVG scaling and rounding to a device pixel. */
+  foreignObject .formula:is([data-tex^="\\overline"],[data-tex^="\\bar "]) mover {
+    padding-top:.21em;
+    background:linear-gradient(currentColor,currentColor) 0 0 / 100% max(.07em,1.85px) no-repeat;
+  }
+  foreignObject .formula:is([data-tex^="\\overline"],[data-tex^="\\bar "]) mover > mo {display:none}
 }
 
 .jr-strip-figure { width:min(100%,21rem); margin:.25rem auto; text-align:center; }

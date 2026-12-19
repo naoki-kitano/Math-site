@@ -17,6 +17,7 @@ import {
   Segment,
   Word,
 } from "./drawing";
+import {setIntro,setTex} from "../../content/math1-set-membership";
 import type { Point } from "./drawing";
 
 function selectIntegers(t: number) {
@@ -43,22 +44,21 @@ function selectIntegers(t: number) {
   );
 }
 function setSieve(t: number) {
-  const numbers = [1, 2, 3, 4, 5, 6];
-  const x = (n: number) => 40 + 48 * (n - 1);
+  const {a,b,common}=setIntro;
+  const x = (n: number) => 182 + 68 * (n-common);
+  const drop = 54 * phase((t-.21)/.72);
   return (
     <>
-      <MathLabel p={[x(2), 18]} tex="A" color={blue} width={25} />
-      <path d={`M${x(1)-13} 43v-12H${x(3)+13}v12`} fill="none" stroke={blue} strokeWidth="1.8" />
-      <MathLabel p={[x(4), 95]} tex="B" color={amber} width={25} />
-      <path d={`M${x(3)-13} 76v7H${x(5)+13}v-7`} fill="none" stroke={amber} strokeWidth="1.8" />
-      {numbers.map((n) => (
-        <g key={n} opacity={n === 3 ? phase((t - 0.45) / 0.2) : 1 - 0.55 * t}>
-          <Card p={[x(n), 60]} value={String(n)} width={31} />
-        </g>
-      ))}
-      <rect x="79" y="110" width="162" height="44" rx="7" fill="#f5fafa" stroke={blue} />
-      <MathLabel p={[112, 132]} tex={m`A\cap B`} width={58} />
-      <Card p={point([x(3), 60], [173, 132], t)} value="3" width={31} />
+      <MathLabel size={18} p={[50, 24]} tex="A" color={blue} />
+      <MathLabel size={18} p={[50, 76]} tex="B" color={amber} />
+      <MathLabel size={18} p={[50, 130]} tex={m`A\cap B`} width={76} />
+      <rect x={x(common)-25} y="4" width="50" height="94" rx="8" fill={blue} opacity={0.1*phase(t*5)}/>
+      {a.map(n=><Card size={18} key={n} p={[x(n),24]} value={String(n)}/>)}
+      {b.map(n=>n!==common || drop>=31
+        ? <Card size={18} key={n} p={[x(n),76]} value={String(n)} color={amber} fill={lightAmber}/>
+        : <rect key={n} x={x(n)-18.5} y="62" width="37" height="28" rx="5" fill={lightAmber} stroke={amber}/>)}
+      <path d="M12 103H308" fill="none" stroke="#96a3ae"/>
+      <Card size={18} p={[x(common),76+drop]} value={String(common)} color={amber} fill={lightAmber}/>
     </>
   );
 }
@@ -269,10 +269,10 @@ export const logicOperations = {
     selectIntegers,
   ),
   "m1-set-operations": scene(
-    "両方の条件を通る数を残す",
+    "両方に入る数を残す",
     [
-      m`$A=\{1,2,3\}$、$B=\{3,4,5\}$。二つの集合の共通部分を探します。`,
-      m`両方に入る $3$ だけが集まるので $A\cap B=\{3\}$ です。`,
+      m`$A=${setTex(setIntro.a)}$、$B=${setTex(setIntro.b)}$ の共通部分を探します。`,
+      m`上下にそろうのは $${setIntro.common}$ だけです。$A\cap B=${setTex([setIntro.common])}$。`,
     ],
     setSieve,
   ),

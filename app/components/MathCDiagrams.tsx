@@ -27,7 +27,7 @@ export default function MathCDiagrams({slug,index}:{slug:string;index:number}){
   ];
   const centers=placeLabels({width:360,height:360,dots,lines,reserved},plot.points.map(({label,offset},i)=>{
    const complex=label.includes("=")||label.includes(",");
-   const vector=label.includes("\\vec");
+   const vector=/\\(?:vec|overrightarrow)/.test(label);
    return {anchor:dots[i],offset:[offset?.[0]??0,(offset?.[1]??-35)+14],
     width:label.includes(",-")?78:complex?61:vector?47:label.includes("_")?25:18,height:label.includes("\\frac")?37:vector?29:21};
   }));

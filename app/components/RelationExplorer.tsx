@@ -159,7 +159,7 @@ function DotProjection({onCompletionChange,onContinue,onBack,onProgressChange}:F
    {Math.abs(x)>.15&&<line x1={X(0)} y1={Y(0)+10} x2={X(x)} y2={Y(0)+10} stroke="#bb7020" strokeWidth="4" markerEnd={`url(#${id}p)`}/>}
    <path d={arc} fill="none" stroke="#8195a9"/>
    {settled&&<Label x={X(1.1)} y={Y(.7)} tex={`${current}^\\circ`} width={74}/>}
-   <Label x={X(3)} y={Y(0)-26} tex="\vec a" width={55}/><Label x={X(x)-28} y={Y(y)-18} tex="\vec b" width={55}/>
+   <Label x={X(3)} y={Y(0)-26} tex="\overrightarrow{a}" width={55}/><Label x={X(x)-28} y={Y(y)-18} tex="\overrightarrow{b}" width={55}/>
    <Label x={X(0)} y={Y(0)+42} tex="O" width={30}/>
    {stage===1&&settled&&x!==0&&<Label x={X(x)} y={Y(0)+42} tex={value} width={40}/>}
   </svg>

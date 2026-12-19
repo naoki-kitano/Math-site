@@ -1,3 +1,4 @@
+import {setMembers,setName,type SetOperation as Op} from "./math1-set-membership";
 import {logicTopic,logicPreparation,m,math,set,w,addLogicPair as addPair} from "./math1-logic-authoring";
 import {type Worked,type Skill} from "./math1-topic";
 const integerCheck=(tex:string,yes:boolean,why:string):Worked=>w(`${math(tex)} は整数ですか。理由も答えなさい。`,`${yes?"整数です":"整数ではありません"}。${why}`,"数直線の $0$ から左右に $1$ ずつ目盛りを打つと、どの数が目盛りに乗りますか。",why);
@@ -22,7 +23,10 @@ export const sets=logicTopic("m1-sets-elements","集合と要素","一つの要�
  m`要素を一つももたない集合を空集合 $\varnothing$ といいます。$\{0\}$ は要素 $0$ を一つもつので、空集合ではありません。`,
 ],"要素か集合かを区別し、数の範囲と境界を確かめます。",[
  {id:"membership",title:"要素が入っているか",why:"波括弧の中に並べた数が、その集合の要素です。",sample:member([1,3,5],3),items:[member([2,4,6],4),member([-1,0,1],0),member([1,3,5],2),member([-2,2],-2),member([0,2,4],1),member([-3,-1,1],1)]},
- {id:"listing",title:"条件を満たす整数を並べる",why:"数の範囲を整数に限定し、端点を含むか確かめて列挙します。",sample:enumerate(-1,2,false),items:[enumerate(0,3,false),enumerate(-2,2,true),enumerate(1,4,false),enumerate(0,2,true),enumerate(-3,1,false),enumerate(-1,3,true)]},
+ {id:"listing",title:"条件を満たす整数を並べる",why:"数の範囲を整数に限定し、端点を含むか確かめて列挙します。",sample:enumerate(-1,2,false),
+  example:{title:"範囲に入る整数",prompt:m`$A=\{x\mid x\text{ は整数},\ -1\le x\le2\}$ を、要素を書き並べて表しなさい。`,steps:[
+    {title:"",text:m`両端は等号があるので含みます。間にある整数は $0$ と $1$ です。`,tex:m`A=\{-1,0,1,2\}`},
+  ]},items:[enumerate(0,3,false),enumerate(-2,2,true),enumerate(1,4,false),enumerate(0,2,true),enumerate(-3,1,false),enumerate(-1,3,true)]},
 ],[logicPreparation[0],prepInteger]);
 addPair(sets,"object-kind","数と集合を区別する","波括弧は集合を表します。その中に書かれた数そのものとは区別します。",[
  w(m`$\{-2\}$ と $-2$ は、それぞれ数ですか、集合ですか。`,m`$\{-2\}$ は集合、$-2$ は数です。`,"どちらに波括弧が付いていますか。",m`波括弧は集合を表します。中の $-2$ がその集合の唯一の要素です。`),
@@ -37,7 +41,6 @@ addPair(sets,"empty-zero","空集合と 0 を含む集合",m`空集合 $\varnoth
 });
 const prepMembership:Skill={id:"member-ready",title:"要素を照合する",why:"波括弧の中に並べた数が、その集合の要素です。",sample:member([1,2,3],2),items:[member([0,2,4],2),member([-1,0,1],2),member([2,5,8],5)]};
 
-type Op="intersection"|"union"|"complement";
 export const setCases=[
  {u:[0,1,2,3,4,5],a:[0,2,4],b:[2,3,4]},
  {u:[1,2,3,4,5,6],a:[1,2,3],b:[3,4,5]},
@@ -48,18 +51,34 @@ export const setCases=[
  {u:[-1,0,1,2,3],a:[-1,1,3],b:[0,1,2]},
 ];
 function operation(op:Op,c:typeof setCases[number]):Worked {
- const target=op==="intersection"?m`A\cap B`:op==="union"?m`A\cup B`:m`\overline A`;
- const result=op==="intersection"?c.a.filter(n=>c.b.includes(n)):op==="union"?[...new Set([...c.a,...c.b])].sort((a,b)=>a-b):c.u.filter(n=>!c.a.includes(n));
+ const target=setName(op);
+ const result=op==="complement"?setMembers(op,c.u,c.a).answer:setMembers(op,c.a,c.b).answer;
  const why=op==="intersection"?"両方の集合に入る数だけを残します。":op==="union"?"少なくとも一方に入る数を、重複させずに集めます。":"全体集合の中で、集合に入っていない数だけを残します。";
  const answer=math(`${target}=${set(result)}`)+"。";
  const reasoning=op==='intersection'?m`$A$ と $B$ の両方に入る数を残すと、`:op==='union'?m`$A$ と $B$ の要素を一度ずつ集めると、`:m`$U$ から $A$ の要素を除くと、`;
  return w(m`全体集合 $U=${set(c.u)}$、$A=${set(c.a)}$、$B=${set(c.b)}$ とする。${math(target)} を求めなさい。`,answer,why,reasoning+answer);
 }
+function workedSet(op:Op):NonNullable<Skill["example"]>{
+ const {u,a,b}=setCases[0];
+ const omit=op==="complement",both=op==="intersection";
+ const target=setName(op);
+ const given=omit?m`全体集合 $U=${set(u)}$、$A=${set(a)}$`:m`$A=${set(a)}$、$B=${set(b)}$`;
+ const first=omit?u:a,second=omit?a:b;
+ const text=omit?m`$U$ の数のうち、$A$ にある $0,2,4$ を除きます。`
+   :both?m`上下にそろった数を残します。$0$ は $A$ だけ、$3$ は $B$ だけにあるので外れます。`
+   :m`一方だけにある $0$ と $3$ も残します。両方にある $2$ と $4$ は一度ずつ書きます。`;
+ const result=setMembers(op,first,second).answer;
+ return {
+   title:omit?"全体の中で残る数":both?"両方にある数":"少なくとも一方にある数",
+   prompt:m`${given} とする。${math(target)} を求めなさい。`,
+   steps:[{title:"",text,tex:target+"="+set(result),drawing:{kind:"set-columns",task:{op,first,second}}}],
+ };
+}
 export const operations=logicTopic("m1-set-operations","共通部分・和集合・補集合","二つの集まりから、条件に合う要素を取り出そう。",[
  m`$A\cap B$ は両方に入る要素の集合（共通部分）、$A\cup B$ は少なくとも一方に入る要素の集合（和集合）です。「または」には両方を満たす場合も含みます。`,
  m`考える範囲全体を全体集合 $U$ といいます。$A$ の補集合 $\overline A$ は、$U$ に入っていて $A$ に入らない要素の集合です。$U$ を変えると補集合も変わることがあります。`,
  m`$U=\{1,2,3,4\},A=\{1,2\},B=\{2,3\}$ なら、$A\cap B=\{2\}$、$A\cup B=\{1,2,3\}$、$\overline A=\{3,4\}$。両方に入る $2$ は和集合にも入りますが、二回書く必要はありません。`,
-],"両方・少なくとも一方・全体の中で外側、を区別します。",(["intersection","union","complement"] as Op[]).map((op,i)=>({id:op,title:["両方に入る要素","少なくとも一方に入る要素","全体集合から除く要素"][i],why:["一つの要素が二つの条件を同時に満たすか見ます。","両方にある要素も含めて集めます。","補集合は全体集合を決めてから求めます。"][i],sample:operation(op,setCases[0]),items:setCases.slice(1).map(c=>operation(op,c))})),[prepMembership,prepInteger]);
+],"両方・少なくとも一方・全体の中で外側、を区別します。",(["intersection","union","complement"] as Op[]).map((op,i)=>({id:op,title:["両方に入る要素","少なくとも一方に入る要素","全体集合から除く要素"][i],why:["一つの要素が二つの条件を同時に満たすか見ます。","両方にある要素も含めて集めます。","補集合は全体集合を決めてから求めます。"][i],sample:operation(op,setCases[0]),example:workedSet(op),items:setCases.slice(1).map(c=>operation(op,c))})),[prepMembership,prepInteger]);
 
 function subset(a:number[],b:number[]):Worked {
  const outside=a.find(x=>!b.includes(x)),yes=outside===undefined;

@@ -200,12 +200,14 @@ export function Card({
   color = blue,
   fill = lightBlue,
   width = 37,
+  size,
 }: {
   p: Point;
   value: string;
   color?: string;
   fill?: string;
   width?: number;
+  size?: number;
 }) {
   return (
     <g>
@@ -218,7 +220,7 @@ export function Card({
         fill={fill}
         stroke={color}
       />
-      <MathLabel p={p} tex={value} color={color} width={width} />
+      <MathLabel p={p} tex={value} color={color} width={width} size={size} />
     </g>
   );
 }
