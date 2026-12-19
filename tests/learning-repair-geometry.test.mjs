@@ -226,11 +226,34 @@ test('the rotating view preserves the solid and ends face-on with a true triangl
       assert.deepEqual(stage.points,before.points);
       for(const [name,[x,y]] of Object.entries(stage.screen)){
         if(stage.context===0&&!(stage.cut.includes(name)||stage.triangle&&[stage.triangle.foot,stage.triangle.top,stage.triangle.bottom].includes(name)))continue;
+        if(stage.guide?.mode==="slice")assert.ok(x>=29&&x<=271&&y>=27&&y<=181,JSON.stringify([task,i,name,x,y]));
         assert.ok(x>5&&x<295&&y>5&&y<203,JSON.stringify([task,i,name,x,y]));
       }
     }
-    const {points:p,screen:v,triangle,cut,scale}=boxScene(task,1);
-    if(triangle){
+    const {points:p,screen:v,triangle,cut,scale,guide}=boxScene(task,1);
+    if(guide?.mode==="drop"){
+      const [a,b]=guide.edge,[c,d]=guide.target;
+      assert.deepEqual(diff(p[a],p[c]),diff(p[b],p[d]));
+      for(const [top,foot] of [[a,c],[b,d]]){
+        assert.deepEqual(p[top].slice(0,2),p[foot].slice(0,2));
+        assert.ok(p[top][2]>0&&p[foot][2]===0);
+      }
+      assert.deepEqual(v,before.screen);
+    }else if(guide){
+      const {origin:o,axis:k,a,b}=guide;
+      const u=diff(p[a],p[o]),w=diff(p[b],p[o]),axis=diff(p[k],p[o]);
+      for(const [x,y] of [[u,w],[axis,u],[axis,w]])close(dot(x,y),0);
+      if(guide.mode==="slice"){
+        assert.ok(task.first.includes(o)&&task.first.includes(k)&&task.first.includes(a));
+        assert.ok(task.second.includes(o)&&task.second.includes(k)&&task.second.includes(b));
+        closePoint(v[o],v[k]);
+        close(dot(diff(v[a],v[o]),diff(v[b],v[o])),0,1e-7);
+        for(const key of [a,b])close(dist(v[o],v[key])/scale,dist(p[o],p[key]));
+      }else{
+        assert.ok([o,a,b].every(key=>task.face.includes(key))&&!task.face.includes(k));
+        assert.deepEqual(v,before.screen);
+      }
+    }else if(triangle){
       const {top:a,foot:b,bottom:c}=triangle;
       close(dot(diff(v[a],v[b]),diff(v[c],v[b])),0);
       for(const [l,r] of [[a,b],[b,c],[a,c]])close(dist(v[l],v[r])/scale,dist(p[l],p[r]));

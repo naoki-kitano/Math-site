@@ -86,10 +86,16 @@ export const mathASpaceTopics=[
  "異なる二直線が同じ平面内にあれば、交わるか平行です。同じ平面内になく、交わらず平行でもない場合を「ねじれの位置」といいます。",
  "見取図は立体を平面へ写した図です。図上で線が交差しても、空間で同じ点を通るとは限りません。線分が離れているというだけでも判定できません。"
  ],"平行・共有点・同じ平面という三つの観点で確かめます。",[
- S("edge-position","辺を含む直線を分類する","対応する辺、共通の端点、属する面を調べます。",[["AB","EF"],["AD","EH"],["AD","AB"],["AD","BF"],["BC","FG"],["BC","CD"],["BC","AE"],["AB","CG"],["CD","EF"]].map(([a,b])=>s.lines(a,b))),
+ {...S("edge-position","辺を含む直線を分類する","対応する辺、共通の端点、属する面を調べます。",[["AB","EF"],["AD","EH"],["AD","AB"],["AD","BF"],["BC","FG"],["BC","CD"],["BC","AE"],["AB","CG"],["CD","EF"]].map(([a,b])=>s.lines(a,b))),
+  example:{title:"底面の辺を使って比べる",prompt:m`直方体の底面 $ABCD$ の真上に順に $E,F,G,H$ があります。直線 $AB$ と $GH$ は平行ですか。`,steps:[
+    {title:"",text:m`$GH$ の真下は $CD$。$GH\parallel CD$、$CD\parallel AB$ より、$GH$ と $AB$ は平行です。`,drawing:{kind:"box",task:{kind:"lines",first:"AB",second:"GH"}}},
+  ]}},
  // The main AC/FH proof uses two of the pairs assessed later. Use a
  // different face for help so neither of those conclusions is supplied.
- {...S("diagonal-position","対角線の位置も確かめる","上下面の線は、見取図の重なりだけで交点を決めません。",[["AC","FH"],["AC","EG"],["BD","FH"],["AC","BD"],["EG","FH"],["AF","BE"],["AH","DE"],["AC","EF"],["BD","FG"]].map(([a,b])=>s.lines(a,b))),repairExample:s.lines("BG","CF")}
+ {...S("diagonal-position","対角線の位置も確かめる","上下面の線は、見取図の重なりだけで交点を決めません。",[["AC","FH"],["AC","EG"],["BD","FH"],["AC","BD"],["EG","FH"],["AF","BE"],["AH","DE"],["AC","EF"],["BD","FG"]].map(([a,b])=>s.lines(a,b))),repairExample:s.lines("BG","CF"),
+  example:{title:"交わるのはどの線か",prompt:m`直方体の底面 $ABCD$ の真上に順に $E,F,G,H$ があります。直線 $BD$ と $EG$ は交わりますか。`,steps:[
+    {title:"",text:m`平行な上下面にあり交わりません。$EG$ の真下の $AC$ は $BD$ と交わるので、向きも違い、ねじれの位置です。`,drawing:{kind:"box",task:{kind:"lines",first:"BD",second:"EG"}}},
+  ]}}
  ],sections[1]),
  T("space-lines-planes","直線と平面・二平面","面に対して平行・垂直といえる条件を確かめます。",[
  s.cubeIntro,
@@ -97,7 +103,7 @@ export const mathASpaceTopics=[
  "平面への垂直を示すには、その平面内で交わる二本の直線の両方に垂直であることを使います。一方の直線との直角だけでは不十分です。",
  "二平面が交わるとき、交線上の一点からそれぞれの面内で交線に垂線を引き、その二本の角で二面の角を測ります。"
  ],"面内の一本だけでなく、交わる二本の直線との関係を見ます。",[
- S("line-plane","面に含まれる・平行・交わるを分ける","一点で交わる場合も、垂直かどうかは別に確かめます。",[
+ {...S("line-plane","面に含まれる・平行・交わるを分ける","一点で交わる場合も、垂直かどうかは別に確かめます。",[
  s.linePlane("AE","ABCD","垂直","$AE$ は、底面内で交わる $AB,AD$ の両方に垂直です。"),
  s.linePlane("BF","ABCD","垂直","$BF$ は、底面内で交わる $BA,BC$ の両方に垂直です。"),
  s.linePlane("CG","ABCD","垂直","$CG$ は、底面内で交わる $CB,CD$ の両方に垂直です。"),
@@ -108,15 +114,29 @@ export const mathASpaceTopics=[
  s.linePlane("DH","ABCD","垂直","$DH$ は、底面内で交わる $DA,DC$ の両方に垂直です。"),
  s.linePlane("AD","ABCD","含まれる","$A,D$ が底面内にあるので、直線全体が底面に含まれます。")
  ]),
- S("two-planes","二平面の平行と垂直","向かい合う二面は、広げても交わらないので平行です。交わる二面では、交線に各面内で垂直な二本を取り、その角を調べます。",[["ABCD","EFGH",0],["ABCD","ABFE",1],["ABCD","BCGF",1],["ABFE","DCGH",0],["ADHE","BCGF",0],["EFGH","ABFE",1],["EFGH","ADHE",1],["ABFE","ADHE",1],["BCGF","DCGH",1]].map(([a,b,c])=>s.planes(String(a),String(b),!!c)))
+  example:{title:"直角をもう一つ探す",prompt:m`直方体の辺 $DH$ が底面 $ABCD$ に垂直だと示すには、$DA$ のほかにどの辺との直角を確かめますか。`,steps:[
+    {title:"",text:m`$DH\perp DC$ です。底面で交わる $DA,DC$ の両方に垂直なので、$DH$ は底面に垂直です。`,drawing:{kind:"box",task:{kind:"line-plane",edge:"DH",face:"ABCD"}}},
+  ]}},
+ {...S("two-planes","二平面の平行と垂直","向かい合う二面は、広げても交わらないので平行です。交わる二面では、交線に各面内で垂直な二本を取り、その角を調べます。",[["ABCD","EFGH",0],["ABCD","ABFE",1],["ABCD","BCGF",1],["ABFE","DCGH",0],["ADHE","BCGF",0],["EFGH","ABFE",1],["EFGH","ADHE",1],["ABFE","ADHE",1],["BCGF","DCGH",1]].map(([a,b,c])=>s.planes(String(a),String(b),!!c))),
+  example:{title:"交線に沿って見る",prompt:m`直方体の面 $ABCD$ と面 $ADHE$ のなす角を、頂点 $A$ の角で表すと？`,steps:[
+    {title:"",text:m`交線 $AD$ に垂直な辺を各面で取ると $AB$ と $AE$。二面の角は $\angle BAE=90^\circ$ で、二面は垂直です。`,drawing:{kind:"box",task:{kind:"planes",first:"ABCD",second:"ADHE"}}},
+  ]}}
  ],sections[1]),
  T("space-angle-distance","空間の角と距離","垂線の足や正射影を取り、必要な直角三角形を見つけます。",[
  s.cubeIntro,
  "点から平面までの距離は、平面への垂線の長さです。斜めに結んだ線分の長さと区別します。",
  m`直線が平面に斜めに交わるとき、なす角は、その直線と平面への正射影（垂直に写した影）がつくる小さい方の角です。平面に垂直なら $90^\circ$、平行または平面内にあるなら $0^\circ$ です。見取図で近くに見える辺を選ぶのではなく、垂線の足から影を決めます。`
  ],"まず垂線の足を決め、点への距離・面への距離・角を区別します。",[
- S("space-distance","斜めの距離と垂直距離を分ける","三平方を使う面を、立体から取り出します。",[[3,4],[5,12],[6,8],[8,15],[7,24],[9,12],[12,16],[10,24],[20,21]].map(([a,h])=>s.spaceDistance(a,h))),
- S("space-projection","正射影との角を選ぶ","上下を結ぶ辺が底面への垂線です。",[["G","A","C"],["H","B","D"],["E","C","A"],["F","D","B"],["F","A","B"],["E","B","A"],["G","B","C"],["H","C","D"],["G","D","C"]].map(([a,b,c])=>s.projection(a,b,c)))
+ {...S("space-distance","斜めの距離と垂直距離を分ける","三平方を使う面を、立体から取り出します。",[[3,4],[5,12],[6,8],[8,15],[7,24],[9,12],[12,16],[10,24],[20,21]].map(([a,h])=>s.spaceDistance(a,h))),
+  example:{title:"斜めの長さを高さにできるか",prompt:m`直方体の底面の一辺が $AB$ で、$A$ の真上に $E$ があります。$AB=12,AE=9$。$EB$ は高さよりいくつ長いですか。`,steps:[
+    {title:"",text:m`底面に垂直な $EA$ が最短で、高さは $EA=9$ です。`,drawing:{kind:"box",task:{kind:"distance",base:12,height:9}}},
+    {title:"",text:m`直角三角形 $EAB$ の斜辺は $EB=\sqrt{12^2+9^2}=15$。高さより $15-9=6$ 長くなります。`},
+  ]}},
+ {...S("space-projection","正射影との角を選ぶ","上下を結ぶ辺が底面への垂線です。",[["G","A","C"],["H","B","D"],["E","C","A"],["F","D","B"],["F","A","B"],["E","B","A"],["G","B","C"],["H","C","D"],["G","D","C"]].map(([a,b,c])=>s.projection(a,b,c))),
+  example:{title:"角の頂点はどこか",prompt:m`直方体の底面 $ABCD$ の真上に順に $E,F,G,H$ があります。$DF$ と底面への正射影のなす角を $\angle DFB$ と書いてよいですか。`,steps:[
+    {title:"",text:m`$F$ を底面に垂直に下ろすと $B$ です。$D$ は動かないので、$DF$ の正射影は $DB$ です。`,drawing:{kind:"box",task:{kind:"projection",top:"F",bottom:"D",foot:"B"}}},
+    {title:"",text:m`$DF$ と $DB$ が出会う $D$ が頂点です。求める角は $\angle FDB$。$\angle DFB$ は垂線 $FB$ との角です。`},
+  ]}}
  ],sections[2]),
  T("solid-sections","立体の切り口","同じ面にある点を結び、切り口を順に描きます。",[
  s.cubeIntro,

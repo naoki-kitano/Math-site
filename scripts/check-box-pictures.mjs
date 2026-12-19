@@ -11,9 +11,13 @@ const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"")
 const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
 const dir=env.MATHCANVAS_SCREENSHOTS??"outputs/boxes-"+engine+"-"+width;
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
-const {questionBank}=await loadContent("lessons");
+const {questionBank,lessons}=await loadContent("lessons");
+const examples=env.MATHCANVAS_BOX_EXAMPLES==="1";
 const {movesBox}=await loadContent("../lib/box-geometry");
-const all=questionBank.filter(q=>q.steps.some(s=>s.drawing?.kind==="box"));
+const source=examples?lessons.flatMap(l=>l.examples.map((e,i)=>({
+ ...e,id:l.slug+"-"+(i+1),lesson:l.slug,anchor:i?"example-"+(i+1):"examples"
+}))):questionBank;
+const all=source.filter(q=>q.steps.some(s=>s.drawing?.kind==="box"));
 const selected=all.filter(q=>!env.MATHCANVAS_BOX_FILTER||new RegExp(env.MATHCANVAS_BOX_FILTER).test(q.id));
 assert.ok(selected.length);
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
@@ -88,14 +92,14 @@ async function sample(el,follow){
   if(performance.now()-start>8500){warn("incomplete",{t});break;}
   await new Promise(requestAnimationFrame);
  }
- const current=document.querySelector("#return-question .step-next");
+ const current=el.closest(".example,#return-question").querySelector(".step-next");
  const c=rect(current),bottom=rect(current.parentElement).top,above=rect(document.querySelector(".topbar")).bottom;
  const shown=current.contains(document.elementFromPoint(c.left+c.width/2,c.top+c.height/2));
  if(!shown||c.bottom>innerHeight+1||B.top<above-1||B.bottom>bottom+1)warn("frame or control",{top:B.top-above,bottom:bottom-B.bottom,shown});
  if(document.querySelector(".math-error,.katex-error")||document.documentElement.scrollWidth>innerWidth+1)warn("math or width",{});
  return {frames,first,last,control:[c.left,c.top],failures:[...error.values()]};
 }
-const root=page.locator("#return-question"),next=root.locator(".step-next:visible");
+const root=page.locator(examples?".task-pane:not([hidden]) .example":"#return-question"),next=root.locator(".step-next:visible");
 async function sync(){
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))});
 }
@@ -105,25 +109,30 @@ async function run(q){
  const play=motion&&movesBox(task)&&!sampled.has(key);
  const file=q.id.replace(/^ma-space-construction-check-ma-/,"chapter-");
  await page.emulateMedia({reducedMotion:play?"no-preference":"reduce"});
- await page.goto(base+"/learn/"+q.lesson+(env.MATHCANVAS_STATIC==="1"?".html":"")+"?exercise="+q.id+"#return-question",{waitUntil:"domcontentloaded"});
+ const anchor=examples?q.anchor:"return-question";
+ const target=(examples?"":"?exercise="+q.id)+"#"+anchor;
+ const response=await page.goto(base+"/learn/"+q.lesson+(env.MATHCANVAS_STATIC==="1"?".html":"")+target,{waitUntil:"domcontentloaded"});
+ if(!response)await page.reload({waitUntil:"domcontentloaded"});
+ await page.waitForFunction(anchor=>{
+  const el=document.getElementById(anchor)?.querySelector(".step-next");
+  return el&&el.getClientRects().length>0&&Object.keys(el).some(k=>k.startsWith("__reactProps$"));
+ },anchor);
  await next.waitFor();
- await page.waitForFunction(()=>{
-  const el=document.querySelector("#return-question .step-next");
-  return el&&Object.keys(el).some(k=>k.startsWith("__reactProps$"));
- });
  const result={id:q.id,task,play};
- const givens=root.locator(".box-givens:visible");
- await givens.waitFor();
- await sync();
- assert.equal(await givens.locator("[data-section],[data-angle],[data-edge='travelling']").count(),0,q.id);
- result.question=await givens.evaluate(sample,false);
- const keep=!pictures.has(task.kind)||!!env.MATHCANVAS_BOX_FILTER;
- if(keep)await page.screenshot({path:dir+"/"+file+"-q.png"});
- const picture=root.locator(".feedback .box-picture:visible");
+ const keep=examples||!pictures.has(task.kind)||!!env.MATHCANVAS_BOX_FILTER;
+ if(!examples){
+  const givens=root.locator(".box-givens:visible");
+  await givens.waitFor();
+  await sync();
+  assert.equal(await givens.locator("[data-section],[data-angle],[data-copy],[data-right],[data-edge='travelling']").count(),0,q.id);
+  result.question=await givens.evaluate(sample,false);
+  if(keep)await page.screenshot({path:dir+"/"+file+"-q.png"});
+ }
+ const picture=root.locator(examples?".box-picture:visible":".feedback .box-picture:visible");
  for(let i=0;i<4&&!await picture.count();i++)await next.click();
  await picture.waitFor();await sync();
  result.solution=await picture.evaluate(sample,play);
- if(result.solution.control.some((n,i)=>Math.abs(n-result.question.control[i])>1))log({id:q.id,button:"moved"});
+ if(result.question&&result.solution.control.some((n,i)=>Math.abs(n-result.question.control[i])>1))log({id:q.id,button:"moved"});
  if(play){
   if(result.solution.frames<6||result.solution.first>.4||result.solution.last!==1)
    log({id:q.id,playback:result.solution});
@@ -139,7 +148,7 @@ async function run(q){
   const errors=result[stage]?.failures;
   if(errors?.length)log({id:q.id,stage,errors});
  }
- if(keep||result.solution.failures.length||result.question.failures.length)
+ if(keep||result.solution.failures.length||result.question?.failures.length)
   await page.screenshot({path:dir+"/"+file+"-a.png"});
  if(play)await picture.locator("input").uncheck();
  pictures.add(task.kind);rows.push(result);

@@ -16,9 +16,37 @@ export const cubeVertices:Record<string,Point3>={
 };
 export const edges=["AB","BC","CD","DA","EF","FG","GH","HE","AE","BF","CG","DH"];
 
-export function movesBox(task:BoxTask){
- return task.kind==="projection"||task.kind==="distance"||task.kind==="section";
+// Only use an auxiliary line when its endpoints have a geometric meaning.
+// It is a translated copy, so a crossing in the base never changes the
+// incidence of the two original lines in space.
+export function boxGuide(task:BoxTask){
+ if(task.kind==="lines"&&/^[A-D]{2}$/.test(task.first)&&/^[E-H]{2}$/.test(task.second)){
+  const target=[...task.second].map(k=>"ABCD"["EFGH".indexOf(k)]).join("");
+  return {mode:"drop" as const,edge:task.second,target};
+ }
+ if(task.kind==="line-plane"&&task.face==="ABCD"&&["AE","BF","CG","DH"].includes(task.edge)){
+  const origin=task.edge[0],i=task.face.indexOf(origin);
+  return {mode:"normal" as const,origin,axis:task.edge[1],a:task.face[(i+1)%4],b:task.face[(i+3)%4]};
+ }
+ if(task.kind==="planes"){
+  const shared=[...task.first].filter(k=>task.second.includes(k));
+  if(shared.length!==2)return null;
+  const [origin,axis]=shared;
+  function adjacent(face:string){
+   const i=face.indexOf(origin);
+   return face[(i+1)%4]===axis?face[(i+3)%4]:face[(i+1)%4];
+  }
+  const a=adjacent(task.first),b=adjacent(task.second);
+  const along=cubeVertices[axis].findIndex((v,i)=>v!==cubeVertices[origin][i]);
+  return {mode:"slice" as const,origin,axis,a,b,along};
+ }
+ return null;
 }
+
+export function movesBox(task:BoxTask){
+ return task.kind==="projection"||task.kind==="distance"||task.kind==="section"||!!boxGuide(task);
+}
+
 const ix="ABCDEFGH";
 export const names=ix.split("");
 const radians=Math.PI/180;
@@ -34,6 +62,7 @@ function ease(time:number,start:number,end:number){
 // both axes of its plane use the same scale, so angles and ratios are true.
 export function boxScene(task:BoxTask,time:number){
  const section=task.kind==="section",corner=section&&!task.parallel;
+ const guide=boxGuide(task);
  const lengths:Point3=section?[task.side,task.side,task.side]
   :task.kind==="distance"?[task.base,task.height*.85,task.height]:[132,103,88];
  const [w,d,h]=lengths;
@@ -70,6 +99,12 @@ export function boxScene(task:BoxTask,time:number){
   goalScale=Math.min(204/base,132/h);
   goalCenter=between(a,points[triangle.top],.5);
   angle=Math.atan2(h,base);
+ }else if(guide?.mode==="slice"){
+  // Look straight along the common edge. The two edges normal to it
+  // now project at their true angle and with the same length scale.
+  goalYaw=guide.along===0?Math.PI/2:0;
+  goalPitch=guide.along===2?Math.PI/2:0;
+  goalScale=Math.min(194/(guide.along===0?d:w),124/(guide.along===2?d:h));
  }else if(section){
   // The plane x+y+z=side/2 has the normal (1,1,1); the parallel cut has normal (0,0,1).
   goalYaw=corner?-45*radians:0;
@@ -77,9 +112,16 @@ export function boxScene(task:BoxTask,time:number){
   goalScale=corner?128/(Math.sqrt(3/8)*w):128/w;
   if(corner)goalCenter=[w/6,w/6,w/6];
  }
- const travel=ease(time,.02,.46),focus=ease(time,.57,.92),context=1-ease(time,.47,.59);
+ const turns=!!triangle||section||guide?.mode==="slice";
+ const travel=ease(time,.02,.46),focus=turns?ease(time,.57,.92):0,context=turns?1-ease(time,.47,.59):1;
  const yaw=mix(yaw0,goalYaw,focus),pitch=mix(pitch0,goalPitch,focus);
- const scale=mix(scale0,goalScale,focus);
+ // During a turn the diagonal can project higher than either end view.
+ // Keep the same scale on both axes, including at intermediate angles.
+ const natural=mix(scale0,goalScale,focus);
+ const scale=guide?.mode==="slice"?Math.min(natural,
+  240/(w*Math.cos(yaw)+d*Math.sin(yaw)),
+  152/(Math.sin(pitch)*(w*Math.sin(yaw)+d*Math.cos(yaw))+h*Math.cos(pitch))
+ ):natural;
  const [cx,cy,cz]=between(center0,goalCenter,focus);
  const x0=150,y0=104+(corner?128/6*focus:0);
  function project([x,y,z]:Point3):Point2{
@@ -89,6 +131,6 @@ export function boxScene(task:BoxTask,time:number){
  const screen:Record<string,Point2>={};
  for(const key of Object.keys(points))screen[key]=project(points[key]);
  const hidden=corner?["FG","GH","CG"]:["CD","DA","DH"];
- return {points,screen,project,scale,yaw,pitch,triangle,direction,angle,hidden,cut,context,focus,travel};
+ return {points,screen,project,scale,yaw,pitch,guide,triangle,direction,angle,hidden,cut,context,focus,travel};
 }
 export type BoxScene=ReturnType<typeof boxScene>;

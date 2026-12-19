@@ -1,5 +1,4 @@
 import type {Step,StepDrawing} from "../content/lessons";
-import {movesBox} from "../lib/box-geometry";
 import {distinctSteps} from "../lib/step-heading";
 import RightTrianglePicture from "./RightTrianglePicture";
 import ParametricStrip from "./ParametricStrip";
@@ -239,7 +238,7 @@ function pairing(drawing:StepDrawing){
     case "right-triangle":case "parametric-strip":case "triangle-center":case "triangle-measure":case "cevian":case "log-interval":case "substitution":case "power-order":case "compass":case "complex-point":case "rotation-slice":case "cubic-level":case "interval-values":case "slope-graph":case "rate":case "decade":case "radius":case "washer":case "shifted-washer":case "two-circles":case "power-of-point":case "tangent-contact":case "angle-arcs":case "triangle-sides":case "parallel-cut":case "figure-match":case "expected-share":case "intersection-figure":case "trial-cases":case "draw-tree":case "event-comparison":case "outcome-space":case "grouping-cases":case "counting-results":case "order-patterns":case "counting-models":case "choice-table":case "inference-cases":case "paired-values":case "data-changes":case "deviation-shapes":case "box-measures":case "center-values":case "class-groups":case "pyramid-section":case "heights":case "cosine-hinge":case "sine-model":case "upper-circle":case "special-ratio":case "triangle-focus":case "quadratic-model":case "quadratic-region":case "quadratic-trace":case "parabola-motion":case "finite-outputs":case "logic-picture":case "set-columns":case "measure-distance":case "range-comparison":case "root-lengths":case "binomial-product":case "fit-constant":case "primitive":case "complete":case "triangle-choice":case "box-section":
     case "balance":case "difference-walk":case "matrix":case "posterior":case "affine":case "unit":case "change":case "hole":case "sign":case "wave":case "shift":case "poles":case "solutions":case "band":case "addition":case "scaled":case "harmonic":case "binomial":case "straight-angle":case "coordinates":case "plane-distance":case "bisector":case "corner":case "products":case "components":case "point-read":case "angle":case "region":case "locus":case "chord":case "circles":case "pivot":case "crossing":
       return "always";
-    case "box":return movesBox(drawing.task)?true:"always";
+    case "box":return "always";
     default:return true;
   }
 }
