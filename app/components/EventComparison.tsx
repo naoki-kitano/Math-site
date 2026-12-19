@@ -3,8 +3,28 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type EventTask={mode:"first-tail"|"both-sides"|"union"|"exclusive"};
+export type EventTask={mode:"one-head"|"first-tail"|"both-sides"|"union"|"exclusive"};
 const ink="#183452",teal="#176c82",gold="#936114",slate="#5d6f80";
+
+function OneHead({t}:{t:number}){
+  const p=phase(t,.12,.76);
+  const rows=["表表表","表表裏","表裏表","裏表表","裏裏裏","表裏裏","裏表裏","裏裏表"];
+  return <svg role="img" aria-label="全八通りのうち表が一回なのは、表裏裏、裏表裏、裏裏表の三通り。" viewBox="0 0 360 157" data-time={t}>
+    {rows.map((row,i)=>{
+      const keep=row.split("表").length===2;
+      const x=48+88*(i%4),y=(i<4?31:76)+(keep?6:-6)*p;
+      return <g key={row} data-flip={row}>
+        <rect x={x-41} y={y-20} width="82" height="40" rx="4" fill="#eff4f6"/>
+        {keep&&<rect x={x-41} y={y-20} width="82" height="40" rx="4" fill="#daedef" stroke={teal} strokeWidth="2" opacity={p}/>}
+        <Label x={x} y={y} words={row} color={keep?ink:slate} width={82}/>
+      </g>;
+    })}
+    <g opacity={phase(t,.6,.96)}>
+      <path d="M98 107v6h254v-6" fill="none" stroke={teal} strokeWidth={2}/>
+      <Label x={225} y={135} words="表が一回の三通り" color={teal} width={233}/>
+    </g>
+  </svg>;
+}
 
 function TossFilter({t,tail}:{t:number;tail:boolean}){
   const p=phase(t,.12,.75),q=phase(t,.6,.96);
@@ -54,6 +74,7 @@ function Multiples({overlap,t}:{overlap:boolean;t:number}){
 }
 function Model({mode,reduced}:{mode:EventTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,2800);
+  if(mode==="one-head")return <OneHead t={t}/>;
   return mode==="both-sides"||mode==="first-tail"?<TossFilter t={t} tail={mode==="first-tail"}/>:<Multiples overlap={mode==="union"} t={t}/>;
 }
 export default function EventComparison({task}:{task:EventTask}){

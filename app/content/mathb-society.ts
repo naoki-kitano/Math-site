@@ -195,7 +195,18 @@ export const societyBanks=[
    example:{title:"ずれを足す前に二乗する",prompt:m`予測式は $${model}$、観測点は $(${first.minutes},${first.litres})$ と $(${second.minutes},${second.litres})$ です。残差の二乗和を求めなさい。`,steps:[
      {title:"",text:m`残差は $${first.litres}-${first.estimate}=+${first.residual}$ と $${second.litres}-${second.estimate}=${second.residual}$。足すと $0$ ですが、二乗すれば両方のずれが残ります。`,tex:m`${first.residual}^2+(${second.residual})^2=${first.residual**2+second.residual**2}`,drawing:{kind:"water-readings",task:{mode:"squares"}}},
    ]}},S("limits","モデルを使える範囲","データの範囲、条件、他の要因を確認します。",modelLimits)],sec[1]),
- B(chapter,"survey-simulation","調査とシミュレーション","調べる目的、集め方、結果の読み方をつなぎます。",["調査は現実の対象から情報を集めます。シミュレーションは仮定したモデルの下で結果を作ります。両者を同じデータとは扱いません。","目的→対象と条件→収集・実験→表や図で分析→限界を添えて報告、の順で進めます。自分で調べる場合も個人情報は必要以上に集めません。"],"調査は対象と抽出法、計算機実験は試行の条件と回数を記録します。",[S("frequency","実験の割合を読む","観測割合と理論確率を区別します。",nums.map(simulation)),S("design","調査・実験を計画する","目的に合う条件を具体的に書きます。",surveyDesign)],sec[2])
+ B(chapter,"survey-simulation","調査とシミュレーション","調べる目的、集め方、結果の読み方をつなぎます。",["調査は現実の対象から情報を集めます。シミュレーションは仮定したモデルの下で結果を作ります。両者を同じデータとは扱いません。","目的→対象と条件→収集・実験→表や図で分析→限界を添えて報告、の順で進めます。自分で調べる場合も個人情報は必要以上に集めません。"],"調査は対象と抽出法、計算機実験は試行の条件と回数を記録します。",[
+  {...S("frequency","実験の割合を読む","観測割合と理論確率を区別します。",nums.map(simulation)),
+   example:{title:"何を一組として数える？",prompt:m`公平な硬貨を独立に $3$ 回投げて一組とします。$10$ 組のうち表がちょうど $1$ 回の組は $4$ 組でした。この結果の相対度数と理論上の確率を求めなさい。`,steps:[
+     {title:"",text:m`一組ごとに表の回数を記録するので、分母は組の総数 $10$ です。`,tex:m`\frac{4}{10}=0.4`},
+     {title:"",text:m`どの並びも同じ確率です。表が出る位置は最初、真ん中、最後の $3$ 通りです。`,tex:m`\frac{3}{2^3}=\frac{3}{8}`,drawing:{kind:"event-comparison",task:{mode:"one-head"}}},
+   ]}},
+  {...S("design","調査・実験を計画する","目的に合う条件を具体的に書きます。",surveyDesign),
+   example:{title:"全校の様子を知るには？",prompt:m`全校生徒の月曜から金曜の夜の睡眠時間を調べます。部員だけに「いつも何時間寝る？」と聞く方法をどう直しますか。$100$ 人を選び $80$ 人が答えたときの報告例も挙げなさい。`,steps:[
+     {title:"",text:m`部員だけでは生活時間が偏り得ます。全校の名簿から無作為に選び、「先週の月曜から金曜の各晩、何分眠りましたか」と尋ねます。`},
+     {title:"",text:m`回答率は $\frac{80}{100}=80\%$。各人の一晩の平均を求め、その分布と全回答者の平均を示し、未回答の $20$ 人は睡眠時間が異なるかもしれないと添えます。`},
+   ]}}
+ ],sec[2])
 ];
 addRepairExample(societyBanks,"mb-residuals","residual",residual(3));
 addRepairExample(societyBanks,"mb-residuals","residual",residual(2));

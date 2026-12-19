@@ -115,7 +115,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length>=6,"missing balls or probabilities");
     }else if(kind==="event-comparison"){
       const t=val(svg,"data-time"),p=Math.max(0,Math.min(1,(t-.12)/.71));
-      check(labels.length===(["first-tail","both-sides"].includes(task.mode)?0:task.mode==="exclusive"?5:37*(1-p)<18?7:8),"missing card");
+      check(labels.length===(["first-tail","both-sides","one-head"].includes(task.mode)?0:task.mode==="exclusive"?5:37*(1-p)<18?7:8),"missing card");
     }else if(kind==="outcome-space"){
       const n={toss:0,weight:5,both:20,sum:15};
       check(labels.length===n[task.mode],"missing outcomes");
@@ -1615,7 +1615,18 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function events(t){
     const phase=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
-    if(task.mode==="both-sides"||task.mode==="first-tail"){
+    if(task.mode==="one-head"){
+      const rows=all("[data-flip]"),p=phase(t,.12,.76);
+      const seqs=rows.map(e=>e.querySelector(".moving-label").textContent);
+      check(rows.length===8&&new Set(seqs).size===8&&seqs.every(s=>/^[表裏]{3}$/.test(s)),"missing sequence");
+      rows.forEach((e,i)=>{
+        const pick=[...seqs[i]].filter(c=>c==="表").length===1;
+        const outline=e.querySelector("rect[stroke]");
+        check(!!outline===pick&&pick===(i>=5),"one-head outcomes");
+        if(pick)compare(val(outline,"opacity"),p);
+        compare(val(e.querySelector("rect"),"y"),(i<4?11:56)+(pick?6:-6)*p);
+      });
+    }else if(task.mode==="both-sides"||task.mode==="first-tail"){
       const tail=task.mode==="first-tail";
       const p=phase(t,.12,.75),rows=all("[data-flip]"),seqs=rows.map(e=>e.querySelector(".moving-label").textContent);
       check(new Set(seqs).size===(tail?4:8)&&seqs.every(s=>/^[表裏]{3}$/.test(s)&&(!tail||s.startsWith("裏"))),"missing flips");
