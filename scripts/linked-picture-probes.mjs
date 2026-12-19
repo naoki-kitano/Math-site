@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="event-comparison"){
+      const t=val(svg,"data-time"),p=Math.max(0,Math.min(1,(t-.12)/.71));
+      check(labels.length===(task.mode==="both-sides"?0:task.mode==="exclusive"?5:37*(1-p)<18?7:8),"missing card");
     }else if(kind==="outcome-space"){
       const n={toss:0,weight:5,both:20,sum:15};
       check(labels.length===n[task.mode],"missing outcomes");
@@ -169,7 +172,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1570,6 +1573,30 @@ export async function sampleLinked(svg,{kind,task}){
           "12 13 23 14 24 34 15 25 35 45","duplicate pair or wrong colour group");
         trials.forEach((e,i)=>compare(val(e.querySelector("g"),"opacity"),phase(t,.065*i,.065*i+.24)));
       }else check(balls.map(e=>e.dataset.id).join("")==="12534","missing single ball");
+    }
+  }
+  function events(t){
+    const phase=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
+    if(task.mode==="both-sides"){
+      const p=phase(t,.12,.75),rows=all("[data-flip]"),seqs=rows.map(e=>e.querySelector(".moving-label").textContent);
+      check(new Set(seqs).size===8&&seqs.every(s=>/^[表裏]{3}$/.test(s)),"missing flips");
+      rows.forEach((el,i)=>{
+        const col=i%4,reject=new Set([...seqs[i]]).size===1;
+        check(reject===(col===0),"wrong complement");
+        const rect=el.querySelector("rect");
+        compare(val(rect,"x"),7+88*col+(reject?-3:3)*p);
+        compare(val(rect,"y"),(i<4?13:59)+(reject?24:-4)*p);
+      });
+    }else{
+      const dy=37*(1-phase(t,.12,.83)),merge=dy<18,common=task.mode==="union";
+      const list=all("[data-card]"),values=list.map(e=>Number(e.querySelector("[data-tex]").dataset.tex));
+      check(values.join(",")===(common?(merge?"2,4,6,8,12,10,5":"2,4,6,8,12,10,10,5"):"2,4,6,8,5"),"incorrect multiples");
+      list.forEach((e,i)=>{
+        const card=e.querySelector("rect"),n=values[i],second=i>=(common?6:4);
+        compare(val(card,"y"),82+(second?dy:-dy));
+        compare(val(card,"x"),161-22*(common?6:4)+44*(i-Number(!merge&&common&&second)));
+        compare(val(card,"height"),36+(merge&&n===10?2*dy:0));
+      });
     }
   }
   function finiteOutputs(t){
@@ -4297,6 +4324,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="counting-results")countingResults(t);
       else if(kind==="grouping-cases")groupingCases(t);
       else if(kind==="outcome-space")outcomeSpace(t);
+      else if(kind==="event-comparison")events(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

@@ -199,15 +199,17 @@ test('the warm-up repairs cover the actual math A entry questions and compare bo
  assert.match(exerciseById['ma-terminating-recurring-division-prep-1-v1'].answer,/0,1,2,3/);
 });
 
-test('ordered pairs and the all-tails complement are explained before using independence terminology',async()=>{
+test('ordered pairs and the single-face complement are explained before using independence terminology',async()=>{
  for(const q of [example('ma-equally-likely','sum-weight'),...related('sum-weight')]){
   assert.match(q.prompt,/影響しません/,q.id);
   assert.match(q.steps[0].text,/赤がどの目でも白.*等確率/,q.id);
  }
  const coin=example('ma-probability-complement','no-heads');
- assert.match(coin.prompt,/\$2\$ 回/);
- assert.match(coin.steps[0].text,/表表、表裏、裏表、裏裏/);
- assert.ok(coin.steps.at(-1).tex.endsWith(String.raw`\frac{3}{4}`));
+ assert.match(coin.prompt,/三回.*前の結果は次の出方に影響しません/);
+ assert.equal(coin.steps[0].drawing.task.mode,"both-sides");
+ const sequences=Array.from({length:8},(_,n)=>n.toString(2).padStart(3,"0"));
+ assert.equal(sequences.filter(bits=>new Set(bits).size===2).length,6);
+ assert.equal(coin.steps[0].tex,String.raw`1-\dfrac28=\dfrac34`);
  const {countingOperations}=await loadDisplay('../content/operations-a-counting');
  const scene=countingOperations['ma-independent-trials'];
  const rows=renderToStaticMarkup(scene.draw(1)).replace(/<g opacity="0">.*?<\/g>/g,'');
