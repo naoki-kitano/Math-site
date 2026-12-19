@@ -67,6 +67,8 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="triangle-measure"||kind==="triangle-center"){
       const expected={height:7,similar:4,extension:5,median:7,in:2,out:5,right:6};
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
+    }else if(kind==="quadratic-region"){
+      check(labels.length===(task.k===0?4:5),"missing crossing or minimum label");
     }else if(kind==="parabola-motion"){
       const later=val(svg,"data-time")===1;
       check(labels.length>=(task.mode==="shift"?(later?5:3):task.mode==="point"?(later?5:4):6),"missing axis, point or curve name");
@@ -107,7 +109,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -797,6 +799,40 @@ export async function sampleLinked(svg,{kind,task}){
         check(tip<=(below?1:k)&&tip>=(below?k:-1),"wrong side of vertex");
       }
     }
+  }
+  function quadraticRegion(t){
+    const {a,h,k,mode}=task,f=x=>a*(x-h)**2+k;
+    const d=-k/a,span=d>0?3.14:d===0?2.56:2.14;
+    const X=x=>(d>0?171:d===0?200:168)+(d<0?62:46)*(x-h);
+    const axis=d>0?(a>0?114:100):a>0?168:46;
+    const Y=y=>axis-(d>0?14:d===0?20:27)*y;
+    const xs=d<0?[]:d===0?[h]:[h-Math.sqrt(d),h+Math.sqrt(d)];
+    const u=h+2*span*(t-.5);
+    const roots=all("[data-root]");
+    check(roots.length===xs.length,"wrong number of crossings");
+    roots.forEach((p,i)=>{
+      const q=p.querySelector("circle");
+      compare(val(q,"cx"),X(xs[i]));compare(val(q,"cy"),axis);
+      check((q.getAttribute("fill")!=="#fff")===(mode==="le"||mode==="zeros"),"open/closed boundary");
+      check(p.querySelector("[data-tex]").dataset.tex===String(xs[i]),"root label");
+      check(val(p,"opacity")===(xs[i]<=u?1:0),"boundary appeared out of order");
+    });
+    if(t<1){
+      compare(attr("[data-vertical]","x1"),X(u));
+      compare(attr("[data-vertical]","y2"),Y(f(u)));
+    }
+    const cuts=[h-span,...xs,h+span];
+    let found=0;
+    for(let i=1;i<cuts.length;i++){
+      const x=cuts[i-1],y=cuts[i],test=f((x+y)/2);
+      const fits=mode==="le"?test<=0:mode==="lt"?test<0:mode==="gt"?test>0:false;
+      if(!fits||u<=x)continue;
+      const p=required('[data-chosen="'+(i-1)+'"] [data-projection]');
+      compare(val(p,"x1"),X(x));compare(val(p,"x2"),X(Math.min(y,u)));
+      compare(val(p,"y1"),axis);compare(val(p,"y2"),axis);
+      found++;
+    }
+    check(all("[data-chosen]").length===found,"wrong interval selected");
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -3496,6 +3532,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="crossing")crossing(t);
       else if(kind==="parabola-motion")parabolaMotion(t);
       else if(kind==="quadratic-trace")quadraticTrace(t);
+      else if(kind==="quadratic-region")quadraticRegion(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

@@ -1,22 +1,10 @@
 "use client";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {useSweep} from "../lib/use-figure-motion";
+import {plane,type Curve} from "../lib/quadratic-plot";
 
-type Curve={a:number;h:number;k:number};
 export type TraceTask=Curve&({mode:"plot"|"bound"}|{mode:"interval";left:number;right:number});
 const axis="#90a5b9",ink="#183452",teal="#176c82",gold="#97590d";
-
-// The tangents through the endpoints of this quadratic meet at the
-// horizontal midpoint. This keeps every intermediate arc on the graph.
-function plane(task:Curve,X:(x:number)=>number,Y:(y:number)=>number){
-  const {a,h,k}=task;
-  const f=(x:number)=>a*(x-h)**2+k;
-  function arc(p:number,q:number){
-    const b=a*(p-h)*(q-h)+k;
-    return `M${X(p)} ${Y(f(p))} Q${X((p+q)/2)} ${Y(b)} ${X(q)} ${Y(f(q))}`;
-  }
-  return {f,arc};
-}
 
 function Branches({task,t}:{task:Curve&{mode:"plot"|"bound"};t:number}){
   const {a,h,k}=task,below=a>0;

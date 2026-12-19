@@ -4,11 +4,6 @@
  * or figures with their own multi-step sequence. */
 const figures:Record<string,(number|null)[]>={
   // Compare the number line or graph with the conclusion just obtained.
-  // Calculate the vertex before plotting it. Derive the two symmetric
-  // points first when the exercise explicitly asks for them.
-  "m1-equation-graph":[4,4],
-  "m1-quadratic-inequality":[3,3],
-  "m1-quadratic-inequality-boundaries":[2,2],
   "m1-graph-intersections":[4],
   "m1-quadratic-model":[null,5],
   // A diagram that already contains the count or the requested length

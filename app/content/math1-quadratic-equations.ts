@@ -101,8 +101,16 @@ export const equationGraph=topic("m1-equation-graph","二次方程式とグラ�
  m`$y=f(x)$ と $x$ 軸の共有点では $y=0$。したがって $f(x)=0$ の実数解は、共有点の横座標を表します。方程式の解と点の座標は答えの種類が違います。`,
  m`$y=x^2-x-2$ なら $(x-2)(x+1)=0$ より $x=-1,2$。共有点は $(-1,0),(2,0)$。実数解が二つなら二点で交わり、重解なら一点で接します。実数解がなければ共有点がありません。`,
 ],"方程式の解を横座標として読み、グラフとの対応を確かめます。",[
- {id:"x-intercepts",title:"横座標に縦座標ゼロを添える",why:"共有点は、横と縦の座標の組です。",sample:intercept(-1,2),items:[intercept(1,6),intercept(-2,1),intercept(0,4),intercept(-1,-3),intercept(2,2),intercept(-2,4)]},
- {id:"intercept-count",title:"解の個数を共有点の個数へ",why:"異なる実数解と共有点が一対一に対応します。",sample:interceptCount(1,-2,1),items:[interceptCount(1,0,-1),interceptCount(1,2,1),interceptCount(1,0,1),interceptCount(-1,0,2),interceptCount(-1,2,-1),interceptCount(-2,0,-1)]},
+ {id:"x-intercepts",title:"横座標に縦座標ゼロを添える",why:"共有点は、横と縦の座標の組です。",sample:intercept(-1,2),
+  example:{title:"解を横軸上の点に戻す",prompt:m`$y=x^2+2x-3$ と $x$ 軸の共有点を求めなさい。`,steps:[
+    {title:"",text:m`$x$ 軸上では $y=0$。高さが $0$ になる横座標を探します。`,tex:m`x^2+2x-3=(x+3)(x-1)=0`},
+    {title:"",text:m`$x=-3,1$ のそれぞれに、縦座標 $0$ を添えます。`,tex:m`(-3,0),\quad(1,0)`,drawing:{kind:"quadratic-region",task:{mode:"zeros",a:1,h:-1,k:-4}}},
+  ]},items:[intercept(1,6),intercept(-2,1),intercept(0,4),intercept(-1,-3),intercept(2,2),intercept(-2,4)]},
+ {id:"intercept-count",title:"解の個数を共有点の個数へ",why:"異なる実数解と共有点が一対一に対応します。",sample:interceptCount(1,-2,1),
+  example:{title:"重なる解と接点",prompt:m`$y=x^2-6x+9$ と $x$ 軸の共有点は何個ですか。判別式を使って説明しなさい。`,steps:[
+    {title:"",text:m`$y=0$ とした二次方程式の解の個数を調べます。`,tex:m`D=(-6)^2-4\cdot1\cdot9=0`},
+    {title:"",text:m`$D=0$ なので、異なる実数解は一つ。$y=(x-3)^2$ だから、共有点は接点 $(3,0)$ 一つです。`,drawing:{kind:"quadratic-region",task:{mode:"zeros",a:1,h:3,k:0}}},
+  ]},items:[interceptCount(1,0,-1),interceptCount(1,2,1),interceptCount(1,0,1),interceptCount(-1,0,2),interceptCount(-1,2,-1),interceptCount(-2,0,-1)]},
 ],[zeroPrep,substitutionPrep]);
 export const quadraticEquationTopics=[factorEquation,formulaEquation,equationGraph];
 addRepairExamples(factorEquation,"factor-equation",["3","5","6"]);
