@@ -860,7 +860,13 @@ test('derivative figures match example points and preserve interval endpoints',a
     .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
     .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/, 'const CoordinateDiagram=()=>null;');
   const {derivativeFigures}=await import(url(compiled));
-  for(const l of lessons.filter(l=>l.chapter==='微分の考え'&&l.slug!=='polynomial-differentiation'))assert.equal(Object.keys(derivativeFigures[l.slug]??{}).length,l.examples.length,l.slug);
+  for(const l of lessons.filter(l=>l.chapter==='微分の考え'&&l.slug!=='polynomial-differentiation')){
+    for(const [i,item] of l.examples.entries()){
+      const step=item.steps.some(s=>s.drawing);
+      assert.equal(Number(step)+Number(!!derivativeFigures[l.slug]?.[i]),1,l.slug+" #"+(i+1));
+    }
+    for(const key of Object.keys(derivativeFigures[l.slug]??{}))assert.ok(l.examples[key],l.slug);
+  }
   const walk=value=>{
     if(typeof value==='string')for(const [,tex] of value.matchAll(/\$([^$]+)\$/g))assert.doesNotThrow(()=>katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false}),tex);
     else if(Array.isArray(value))value.forEach(walk);

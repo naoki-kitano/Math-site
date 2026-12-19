@@ -101,9 +101,6 @@ const figures:Record<string,(number|null)[]>={
   "m3-graph-length":[1,2],
   "m3-parametric-length":[2],
   "m3-displacement-distance":[null,2],
-  // Plots include computed endpoint angles, signed square roots or both.
-  "average-rate":[2,2],
-  "derivative-at-point":[null,3],
   "derivative-function":[4,4],
   "tangent-line":[3,3],
   "derivative-sign":[2,2],
@@ -122,11 +119,6 @@ const figures:Record<string,(number|null)[]>={
 
 export function illustratedStep(slug:string,index:number) {
   return figures[slug]?.[index]??undefined;
-}
-
-// Compare secants before taking the limit. Area diagrams travel with their step.
-export function calculusVisualAfter(slug:string,index:number) {
- if(slug==="derivative-at-point"&&index===0)return 2;
 }
 
 export const shortScreen="(max-width: 759px) and (max-height: 740px)";

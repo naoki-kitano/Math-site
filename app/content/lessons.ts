@@ -12,6 +12,7 @@ import chapterFiveData from "./chapter5.json";
 import {reader,spec} from "./topic-items";
 import {decadeExample} from "./decade";
 import chapterSixData from "./chapter6.json";
+import {rateExample} from "./rate";
 import {variationSets} from "./variation-chapter";
 import {variationExercise} from "./variation-exercises";
 import {areaQuestion,areaExample,type AreaQuestion,type AreaExample} from "./area-exercises";
@@ -52,6 +53,7 @@ export type StepDrawing = {
   | {kind:"pivot"; task: import("../lib/circle-tangents").CircleTangent}
   | {kind:"contact"; task: import("../lib/circle-contact").Contact}
   | {kind:"crossing"; task: import("../lib/intersections").Intersection}
+  | {kind:"rate"; task:import("./rate").RateTask}
   | {kind:"decade"; task:import("./decade").DecadeTask}
   | {kind:"radius"; task:import("../lib/circle-construction").ThroughPoint}
   | {kind:"circle"; task: import("../lib/circle-construction").CircleConstruction}
@@ -242,12 +244,11 @@ exercises.push(...chapterFour.exercises);
 const chapterFiveExample=reader<Example>(["id","title","guidedIds"],[spec("decade",decadeExample)]);
 lessons.push(...chapterFiveData.lessons.map(l=>({...l,examples:l.examples.map(chapterFiveExample)})) as Lesson[]);
 exercises.push(...chapterFiveData.exercises as Exercise[]);
-const chapterSix=chapterSixData as {
- lessons:Lesson[];exercises:(Exercise|{variationSet:keyof typeof variationSets})[];
-};
-lessons.push(...chapterSix.lessons);
+const chapterSixExample=reader<Example>(["id","title","guidedIds"],[spec("rate",rateExample)]);
+lessons.push(...chapterSixData.lessons.map(l=>({...l,examples:l.examples.map(chapterSixExample)})) as Lesson[]);
+const chapterSixExercises=chapterSixData.exercises as (Exercise|{variationSet:keyof typeof variationSets})[];
 const pendingSets=new Set(Object.keys(variationSets));
-for(const q of chapterSix.exercises){
+for(const q of chapterSixExercises){
  if("variationSet" in q){
   if(!pendingSets.delete(q.variationSet))throw Error("Invalid exercise set: "+q.variationSet);
   exercises.push(...variationSets[q.variationSet].map(variationExercise));

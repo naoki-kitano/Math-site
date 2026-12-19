@@ -328,14 +328,14 @@ test('the pictured and calculated coin experiment starts counting at the observe
 });
 
 test('the diagram occupies one meaningful place and going back visits the same decision',async()=>{
- const {exampleFrame,illustratedStep,calculusVisualAfter}=await loadContent('../lib/example-diagram-order');
+ const {exampleFrame,illustratedStep}=await loadContent('../lib/example-diagram-order');
  const {distinctSteps}=await loadContent('../lib/step-heading');
  const {loadDisplay}=await import('../scripts/test-display-module.mjs');
  const {default:Diagram}=await loadDisplay('ExampleDiagram');
  const {createElement}=await import('react');
  const {renderToStaticMarkup}=await import('react-dom/server');
  const {stepPicture,comparisonPictures}=await loadDisplay("StepPicture");
- let paired=0,standalone=0,attached=0;
+ let paired=0,attached=0;
  for(const {slug,examples} of lessons)for(const [index,e] of examples.entries()){
   const comparisons=comparisonPictures(e.steps,e.id??index);
   if(comparisons){
@@ -343,7 +343,6 @@ test('the diagram occupies one meaningful place and going back visits the same d
    paired++;
    const read=distinctSteps(e.steps);
    assert.equal(illustratedStep(slug,index),undefined,slug);
-   assert.equal(calculusVisualAfter(slug,index),undefined,slug);
    assert.deepEqual([...comparisons.keys()],read.flatMap((s,i)=>s.drawing?[i]:[]),slug);
    for(const [i,node] of comparisons){
     const html=renderToStaticMarkup(node);
@@ -361,7 +360,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    attached++;
    assert.equal(illustratedStep(slug,index),undefined,slug+" has a second, obsolete diagram");
   }
-  const together=picture?.after??illustratedStep(slug,index),after=together??calculusVisualAfter(slug,index);
+  const after=picture?.after??illustratedStep(slug,index);
   if(after===undefined)continue;
   const label=slug+' #'+(index+1);
   const length=distinctSteps(e.steps).length;
@@ -369,8 +368,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
   const html=renderToStaticMarkup(picture?.node??createElement(Diagram,{slug,index,exampleId:e.id}));
   assert.match(html,/<svg\b|<table\b|class="m1alg-number-lines"/,label);
   assert.doesNotMatch(html,/math-error|katex-error/,label);
-  if(together)paired++;else standalone++;
-  for(const combine of together?[true,false]:[false]){
+  paired++;
+  for(const combine of [true,false]){
    const frame=n=>exampleFrame(length,1,after,combine,n);
    const seen=[];
    for(let f=frame(1);;f=frame(f.forward)){
@@ -390,9 +389,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,140);
- assert.equal(paired,294);
- assert.equal(standalone,1);
+ assert.equal(attached,144);
+ assert.equal(paired,295);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{

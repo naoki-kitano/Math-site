@@ -420,3 +420,37 @@ test("negative powers exchange the common-log bounds and change which place is r
   assert.ok(decimal.steps.at(-1).text.includes("0.0000001"));
   assert.throws(()=>logBounds({power:0}));
 });
+
+test("signed vertical change and secant limits agree with the polynomial on either side",async()=>{
+  const {lessons}=await loadContent("lessons");
+  const {rateValues}=await loadContent("rate");
+  const {polynomialTex}=await loadContent("../lib/polynomial-variation");
+  const cases=["average-rate","derivative-at-point"].flatMap(slug=>lessons.find(l=>l.slug===slug).examples);
+  for(const [i,q] of cases.entries()){
+    const {kind,task}=q.steps.at(-1).drawing;
+    assert.equal(kind,"rate");
+    const v=rateValues(task),[a,b,c,d]=task.curve;
+    const f=x=>a*x**3+b*x**2+c*x+d;
+    assert.ok(q.prompt.includes(polynomialTex(task.curve)));
+    assert.equal(v.start,f(task.at));
+    if(i<2){
+      assert.equal(v.mode,"average");
+      assert.equal(v.rise,f(task.end)-v.start);
+      assert.equal(v.run,task.end-task.at);
+      assert.equal(v.mean,[2,-1][i]);
+      assert.equal(v.mean,v.rise/v.run);
+      assert.ok(q.steps[1].tex.endsWith("="+v.mean));
+      assert.ok(f(-c/(2*b))<Math.min(v.start,v.finish));
+    }else{
+      assert.equal(v.mode,"limit");
+      assert.equal(v.slope,[3,-2][i-2]);
+      for(const h of [-1,-.25,.125,1]){
+        assert.equal((f(v.at+h)-f(v.at))/h,v.slope+h);
+      }
+      assert.ok(q.steps[1].text.includes("h\\ne0"));
+      assert.ok(q.steps[2].tex.endsWith("="+v.slope));
+    }
+  }
+  assert.throws(()=>rateValues({curve:[0,1,2,3],at:1,end:1}));
+  assert.throws(()=>rateValues({curve:[1,0,0,0],at:2}));
+});
