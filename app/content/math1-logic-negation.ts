@@ -47,9 +47,18 @@ export const negation=logicTopic("m1-condition-negation","条件の否定","あ�
  m`「すべての数が条件を満たす」の否定は「条件を満たさない数がある」です。「ある数が条件を満たす」の否定は「すべての数が条件を満たさない」です。ここで「ある」は少なくとも一つ存在する意味です。`,
  m`否定を書くことと、元の文の真偽を答えることは違います。否定では、数の範囲を変えず、量を表す言葉と条件の両方を確かめます。`,
 ],"境界を落とさず、かつ・または、すべて・あるの両方を確かめます。",[
- {id:"boundary",title:"等号を含む側を確かめる",why:"元の条件を満たさない値を漏れなく集めます。",sample:negateBoundary(boundaryNegations[0]),items:boundaryNegations.slice(1).map(negateBoundary)},
- {id:"compound",title:"かつ・またはの否定",why:"各条件を否定するだけでなく、結び方も変わります。",sample:negateCompound(compoundNegations[0]),items:compoundNegations.slice(1).map(negateCompound)},
- {id:"quantifier",title:"すべて・あるの否定",why:"全体の主張を否定するときは、存在の言葉と条件を一緒に変えます。",sample:negateQuantifier(quantifiedNegations[0]),items:quantifiedNegations.slice(1).map(negateQuantifier)},
+ {id:"boundary",title:"等号を含む側を確かめる",why:"元の条件を満たさない値を漏れなく集めます。",sample:negateBoundary(boundaryNegations[0]),
+  example:{title:"等号はどちらに入るか",prompt:m`実数 $x$ について、条件 $x\le -3$ の否定を書きなさい。`,steps:[
+    {title:"",text:m`$-3$ は元の条件に入るので、否定には含めません。`,tex:m`x>-3`,drawing:{kind:"logic-picture",task:{mode:"negation",boundary:-3}}},
+  ]},items:boundaryNegations.slice(1).map(negateBoundary)},
+ {id:"compound",title:"かつ・またはの否定",why:"各条件を否定するだけでなく、結び方も変わります。",sample:negateCompound(compoundNegations[0]),
+  example:{title:"「かつ」の否定",prompt:m`実数 $x$ について「$x\ge -1$ かつ $x<4$」の否定を書きなさい。`,steps:[
+    {title:"",text:m`片方でも満たさなければ、元の範囲の外です。左の端 $-1$ は元の範囲に、右の端 $4$ は否定に入ります。`,tex:m`x<-1\quad\text{または}\quad x\ge4`,drawing:{kind:"logic-picture",task:{mode:"negation",boundary:-1,upper:4}}},
+  ]},items:compoundNegations.slice(1).map(negateCompound)},
+ {id:"quantifier",title:"すべて・あるの否定",why:"全体の主張を否定するときは、存在の言葉と条件を一緒に変えます。",sample:negateQuantifier(quantifiedNegations[0]),
+  example:{title:"「すべて」の否定",prompt:m`「すべての整数 $n$ について $n^2<10$」の否定を書きなさい。`,steps:[
+    {title:"",text:m`条件に合わない整数が一つあれば「すべて」は崩れます。否定は「$n^2\ge10$ となる整数 $n$ がある」です。`},
+  ]},items:quantifiedNegations.slice(1).map(negateQuantifier)},
 ],[{...logicPreparation[0],items:[compare(4,4),compare(5,5),compare(4,3)]},logicPreparation[1]]);
 
 export const transformations=[
@@ -70,11 +79,27 @@ function equivalent(original:boolean,reverse:boolean,ask:"contra"|"inverse"):Wor
  const pair=ask==='contra'?m`$p\Rightarrow q$ と $\neg q\Rightarrow\neg p$`:m`$q\Rightarrow p$ と $\neg p\Rightarrow\neg q$`;
  return w(m`命題 $p\Rightarrow q$ は${original?"真":"偽"}、逆 $q\Rightarrow p$ は${reverse?"真":"偽"}です。${target}の真偽と、その根拠を答えなさい。`,`${target}は${result?"真":"偽"}です。${ask==="contra"?"元の命題と対偶":"逆と裏"}の真偽は一致するからです。`,`${ask==="contra"?"対偶は元の命題":"裏は逆"}と組にして考えます。`,`${pair} は互いに対偶なので、真偽が一致します。`);
 }
+const p:[string,string]=[m`x\le-2`,"x>-2"];
+const q:[string,string]=["x<1",m`x\ge1`];
+function switchConditions(change:"converse"|"inverse"|"contrapositive",title:string,text:string){
+ const [left,right]=change==="inverse"?[p,q]:[q,p];
+ const i=change==="converse"?0:1;
+ return {title,text,tex:left[i]+m`\Rightarrow `+right[i],
+  drawing:{kind:"logic-picture" as const,workingTex:"",task:{mode:"implication" as const,change,p,q}}};
+}
 export const contrapositive=logicTopic("m1-converse-contrapositive","逆・裏・対偶","仮定と結論の順序と、それぞれの否定を追おう。",[
  m`命題 $p\Rightarrow q$ に対し、逆は $q\Rightarrow p$、裏は $\neg p\Rightarrow\neg q$、対偶は $\neg q\Rightarrow\neg p$ です。$\neg p$ は $p$ の否定を表します。対偶では順序の交換と否定の両方が必要です。`,
  m`元の命題と対偶の真偽は必ず一致します。元の命題が偽になるのは「$p$ が真で $q$ が偽」の場合です。対偶が偽になるのも「$q$ が偽で $p$ が真」の場合です。偽になる場合が同じなので、真偽が一致します。`,
  m`逆と裏も互いに対偶なので真偽が一致します。ただし元の命題と逆の真偽は一般には一致しません。「$x=2$ ならば $x^2=4$」は真ですが、逆は $x=-2$ が反例です。`,
 ],"対偶は順序を交換して両方を否定する。元の命題と真偽が一致します。",[
- {id:"transform",title:"仮定と結論を書き分ける",why:"元の仮定・結論と、その否定を先に用意すると、向きを取り違えません。",sample:transform(transformations[0]),items:transformations.slice(1).map(transform)},
- {id:"truth-pair",title:"同じ真偽になる組を選ぶ",why:"元と対偶、逆と裏を組にします。元と逆を同じだとは扱いません。",sample:equivalent(true,false,"contra"),items:[equivalent(true,false,"inverse"),equivalent(false,true,"contra"),equivalent(false,true,"inverse"),equivalent(true,true,"contra"),equivalent(false,false,"inverse"),equivalent(true,true,"inverse")]},
+ {id:"transform",title:"仮定と結論を書き分ける",why:"元の仮定・結論と、その否定を先に用意すると、向きを取り違えません。",sample:transform(transformations[0]),
+  example:{title:"逆・裏・対偶",prompt:m`実数 $x$ について、命題 $\textcolor{#176c82}{${p[0]}}\Rightarrow\textcolor{#936114}{${q[0]}}$ の逆・裏・対偶を書きなさい。`,steps:[
+    switchConditions("converse","逆","仮定と結論を入れ替えます。"),
+    switchConditions("inverse","裏","順序はそのまま、両方を否定します。等号を含む側も変わります。"),
+    switchConditions("contrapositive","対偶","両方を否定してから、順序を入れ替えます。"),
+  ]},items:transformations.slice(1).map(transform)},
+ {id:"truth-pair",title:"同じ真偽になる組を選ぶ",why:"元と対偶、逆と裏を組にします。元と逆を同じだとは扱いません。",sample:equivalent(true,false,"contra"),
+  example:{title:"偽になる場合を比べる",prompt:m`命題 $p\Rightarrow q$ は真、逆 $q\Rightarrow p$ は偽です。対偶の真偽と、その根拠を答えなさい。`,steps:[
+    {title:"",text:m`元の命題も対偶 $\neg q\Rightarrow\neg p$ も、偽になるのは $p$ が真で $q$ が偽のときです。真偽が一致するので、対偶も真です。逆の真偽は使いません。`},
+  ]},items:[equivalent(true,false,"inverse"),equivalent(false,true,"contra"),equivalent(false,true,"inverse"),equivalent(true,true,"contra"),equivalent(false,false,"inverse"),equivalent(true,true,"inverse")]},
 ]);

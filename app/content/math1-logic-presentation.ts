@@ -54,7 +54,6 @@ export function applyLogicPresentation(banks:Bank[]){
     e.steps=transformSteps(transformations[number]);
    }
   }
-  if(lesson.slug==='m1-converse-contrapositive')example(lesson,'transform',transformSteps(transformations[0]));
   if(lesson.slug==='m1-direct-proof'){
    example(lesson,'parity-algebra',[
     {title:'仮定を整数で表す',text:m`偶数を $a=2r$、奇数を $b=2s+1$ と表します。$r,s$ は別々に選べる整数です。`},

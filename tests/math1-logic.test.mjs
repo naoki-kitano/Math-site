@@ -136,3 +136,27 @@ test('scaffolds, full proofs, method choices and review variants remain separate
  }
  for(const id of ['m1-necessary-sufficient-classify-conditions-new-1-v1','m1-condition-negation-boundary-3-v1','m1-condition-negation-boundary-5-v1','m1-proof-contradiction-contradiction-4-v1'])assert.ok(coverage.some(c=>c.sourceIds.includes(id)),id);
 });
+
+test("logic pictures and the full solution keep each condition, including equality, on its own side",()=>{
+ const steps=(slug,i=0)=>lessons.find(l=>l.slug==="m1-"+slug).examples[i].steps;
+ const transform=steps("converse-contrapositive");
+ const expected=[["converse","x<1","x\\le-2"],["inverse","x>-2","x\\ge1"],["contrapositive","x\\ge1","x>-2"]];
+ assert.equal(transform.length,3);
+ for(const [i,s] of transform.entries()){
+  const [change,a,b]=expected[i],{task}=s.drawing;
+  assert.equal(task.change,change);
+  assert.deepEqual(task.p,["x\\le-2","x>-2"]);
+  assert.deepEqual(task.q,["x<1","x\\ge1"]);
+  assert.equal(s.tex,a+"\\Rightarrow "+b);
+  assert.equal(s.drawing.workingTex,"");
+ }
+ const boundary=steps("condition-inclusion",1)[0].drawing.task;
+ assert.equal(boundary.boundary,-1);
+ const one=steps("condition-negation")[0],two=steps("condition-negation",1)[0];
+ assert.equal(one.tex,"x>"+one.drawing.task.boundary);
+ const {boundary:lo,upper:hi}=two.drawing.task;
+ assert.equal(two.tex,`x<${lo}\\quad\\text{または}\\quad x\\ge${hi}`);
+ for(const x of [lo-1,lo,lo+.5,hi-.5,hi,hi+1]){
+  assert.equal(!(x>=-1&&x<4),x<lo||x>=hi);
+ }
+});

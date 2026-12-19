@@ -67,6 +67,13 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="triangle-measure"||kind==="triangle-center"){
       const expected={height:7,similar:4,extension:5,median:7,in:2,out:5,right:6};
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
+    }else if(kind==="logic-picture"){
+      const n=task.mode==="implication"?3:task.mode==="inclusion"?4:task.upper===undefined?1:2;
+      check(labels.length===n,"wrong number of formula labels");
+      if(task.mode==="negation"){
+        const names=all(".moving-label").filter(el=>!el.querySelector("[data-tex]")).map(e=>e.textContent);
+        check(names.join(",")==="条件,否定","missing row names");
+      }
     }else check(labels.length>=(["sign","unit","angle","circles","chord","contact","radius"].includes(kind)?1:["complete","crossing","pivot","posterior","plane-distance","bisector"].includes(kind)?2:kind==="corner"?4:kind==="range-comparison"||kind==="fit-constant"||kind==="cubic-level"||kind==="triangle-choice"||kind==="circle"||kind==="region"||kind==="addition"||kind==="difference-walk"||kind==="balance"?3:["measure-distance","box-section","trig-cancel","cancel","displacement","slope","fixed","foot","coordinates","components","power-order","rate","slope-graph"].includes(kind)?4:5),"missing labels");
     for(const [i,{name,box:a}] of labels.entries()){
       for(const {name:n,box:b} of labels.slice(i+1)){
@@ -92,7 +99,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -713,6 +720,56 @@ export async function sampleLinked(svg,{kind,task}){
         });
       }
     }
+  }
+  function logicPicture(t){
+    const slide=(lo,hi)=>{
+      const f=Math.max(0,Math.min(1,(t-lo)/(hi-lo)));
+      return f*f*(3-2*f);
+    };
+    if(task.mode==="implication"){
+      const swap=task.change!=="inverse",flip=task.change!=="converse";
+      const changed=flip && t>=(swap ? .29 : .5);
+      const u=swap?slide(flip ? .43 : .1,.91):0;
+      const arrow=required("[data-tex]");
+      check(arrow.dataset.tex==="\\Rightarrow","fixed implication arrow");
+      const cards=all("[data-condition]");
+      check(cards.length===2,"missing condition");
+      for(const [i,card] of cards.entries()){
+        const box=card.querySelector("rect"),region=r(box),a=r(arrow);
+        const role=i?"q":"p";
+        check(card.dataset.condition===role&&card.querySelector("[data-tex]").dataset.tex===task[role][changed?1:0],
+          "the condition or its negation is wrong");
+        check(region.left>=a.right||region.right<=a.left||region.bottom<=a.top||region.top>=a.bottom,
+          "condition covers implication");
+        compare(val(box,"x")+val(box,"width")/2,170+(i?106:-106)*Math.cos(Math.PI*u));
+        compare(val(box,"y")+val(box,"height")/2,swap?80+(i?54:-54)*Math.sin(u*Math.PI):34);
+      }
+      const [l,h]=cards.map(e=>r(e.querySelector("rect")));
+      check(l.left>=h.right||h.left>=l.right||l.top>=h.bottom||h.top>=l.bottom,"conditions overlap");
+      return;
+    }
+    const probe=task.mode==="inclusion",both=task.upper!==undefined;
+    const stops=all("[data-closed]");
+    const xs=both?[142,274]:[probe?175:207];
+    check(stops.length===2*xs.length,"number of endpoints");
+    for(const [i,stop] of stops.entries()){
+      const j=i%xs.length;
+      compare(val(stop,"cx"),xs[j]);
+      compare(val(stop,"cy"),i<xs.length?46:102);
+      const closed=i===0||i===3;
+      check(stop.dataset.closed===String(closed)&&closed===(stop.getAttribute("fill")!=="#fff"),"inclusion of an endpoint");
+    }
+    const ticks=all("[data-tex]").map(e=>e.dataset.tex).filter(s=>/^-?\d+$/.test(s)).map(Number);
+    check(JSON.stringify(ticks)===JSON.stringify(both?[task.boundary,task.upper]:[task.boundary]),"endpoints must be labelled");
+    const rays=all("[data-ray]");
+    check(rays.length===2,"number of rays");
+    const u=slide(.23,.85);
+    for(const [i,ray] of rays.entries()){
+      const start=xs[both?i:0],end=i||probe?328:90;
+      compare(val(ray,"x1"),start);
+      compare(val(ray,"x2"),probe||!i&&!both?end:start+u*(end-start));
+    }
+    if(probe)compare(attr("[data-probe]","x")+13,175+121*(1-slide(.1,.78)));
   }
   function setColumns(t){
     const {first,second,op}=task;
@@ -3344,6 +3401,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pivot")pivot(t);
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
+      else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
       else if(kind==="measure-distance")measureDistance(t);
       else if(kind==="range-comparison")rangeComparison(t);
