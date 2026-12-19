@@ -137,8 +137,26 @@ export const vectorBanks=[
     {title:"",text:m`いいえ。$\vec b=2\vec a$ なので同じ向きです。なす角は $0^\circ$ で、鋭角に含まれません。`},
   ]}}
  ],sec[1]),
- C(chapter,"vector-division","内分点と外分点","比がどの二つの長さを表すかを確かめます。",[m`$AP:PB=m:n$、$m,n>0$ の内分点は $\vec p=\frac{n\vec a+m\vec b}{m+n}$。$\overrightarrow{AP}=\frac{m}{m+n}\overrightarrow{AB}$ を位置ベクトルへ直した式です。`,m`外分では $PA:PB=m:n$、$m,n>0,m\ne n$ として $\vec p=\frac{m\vec b-n\vec a}{m-n}$。$m=n$ では異なる二点を外分する点はありません。`],m`内分では $A$ から $\overrightarrow{AB}$ の $\frac{m}{m+n}$ だけ進みます。外分点は線分の延長上にあります。`,[calculationSkill("internal","内分する点","点 $A$から進む割合を考えます。",nums.map(n=>section(n))),calculationSkill("external","外分する点","線分の外側にあるか確かめます。",nums.map(n=>section(n,true)))],sec[2]),
- C(chapter,"vector-centroid","位置ベクトルと重心","一つの原点から測った位置で、点同士の関係を表します。",[m`原点 $O$ を決め、$\overrightarrow{OA}=\vec a$ を点 $A$ の位置ベクトルといいます。$\overrightarrow{AB}=\vec b-\vec a$ です。`,m`中点は $\frac{\vec b+\vec c}{2}$。重心は中線を頂点から $2:1$ に内分するので $\vec g=\frac{\vec a+2\cdot\frac{\vec b+\vec c}{2}}3=\frac{\vec a+\vec b+\vec c}3$。`],m`三頂点の重みは同じです。重心から各頂点への三本のベクトルを足すと $\vec0$ になります。`,[S("midpoint","中点の位置","二点の位置を平均します。",nums.map(n=>centroid(n,true))),S("centroid","重心の位置","三頂点の位置を平均します。",nums.map(n=>centroid(n)))],sec[2]),
+ C(chapter,"vector-division","内分点と外分点","比がどの二つの長さを表すかを確かめます。",[m`$AP:PB=m:n$、$m,n>0$ の内分点は $\vec p=\frac{n\vec a+m\vec b}{m+n}$。$\overrightarrow{AP}=\frac{m}{m+n}\overrightarrow{AB}$ を位置ベクトルへ直した式です。`,m`外分では $PA:PB=m:n$、$m,n>0,m\ne n$ として $\vec p=\frac{m\vec b-n\vec a}{m-n}$。$m=n$ では異なる二点を外分する点はありません。`],m`内分では $A$ から $\overrightarrow{AB}$ の $\frac{m}{m+n}$ だけ進みます。外分点は線分の延長上にあります。`,[
+  {...calculationSkill("internal","内分する点","点 $A$から進む割合を考えます。",nums.map(n=>section(n))),
+   example:{title:"内分では長さを足す",prompt:m`数直線上の $A(-1),B(7)$ を $3:1$ に内分する点 $P$ の座標を求めなさい。`,steps:[
+     {title:"",text:m`$AP+PB=AB=8$。$AB$ を $3+1=4$ 等分すると、一つ分は $2$ です。$A$ から右へ三つ分進みます。`,tex:m`-1+3\times2=5`,drawing:{kind:"vector-section",task:{mode:"inside"}}},
+   ]}},
+  {...calculationSkill("external","外分する点","線分の外側にあるか確かめます。",nums.map(n=>section(n,true))),
+   example:{title:"外分では重なりを引く",prompt:m`数直線上の $A(-1),B(7)$ を $3:1$ に外分する点 $P$ はどちら側にありますか。理由と座標を答えなさい。`,steps:[
+     {title:"",text:m`$PA>PB$ なので $P$ は $B$ の右です。$AB=PA-PB$ なので、$8$ を $3-1=2$ 等分し、$B$ から一つ分進みます。`,tex:m`7+\frac82=11`,drawing:{kind:"vector-section",task:{mode:"outside"}}},
+   ]}}
+ ],sec[2]),
+ C(chapter,"vector-centroid","位置ベクトルと重心","一つの原点から測った位置で、点同士の関係を表します。",[m`原点 $O$ を決め、$\overrightarrow{OA}=\vec a$ を点 $A$ の位置ベクトルといいます。$\overrightarrow{AB}=\vec b-\vec a$ です。`,m`中点は $\frac{\vec b+\vec c}{2}$。重心は中線を頂点から $2:1$ に内分するので $\vec g=\frac{\vec a+2\cdot\frac{\vec b+\vec c}{2}}3=\frac{\vec a+\vec b+\vec c}3$。`],m`三頂点の重みは同じです。重心から各頂点への三本のベクトルを足すと $\vec0$ になります。`,[
+  {...S("midpoint","中点の位置","二点の位置を平均します。",nums.map(n=>centroid(n,true))),
+   example:{title:"中点の位置ベクトル",prompt:m`原点を $O$ とし、$A(-2,2),B(8,2),C(0,8)$ とします。辺 $BC$ の中点 $M$ の位置ベクトルを求めなさい。`,steps:[
+     {title:"",text:m`$B$ と $C$ のちょうど中間なので、横も縦も二つの座標を平均します。`,tex:m`\overrightarrow{OM}=\left(\frac{8+0}2,\frac{2+8}2\right)=(4,5)`,drawing:{kind:"vector-section",task:{mode:"midpoint"}}},
+   ]}},
+  {...S("centroid","重心の位置","三頂点の位置を平均します。",nums.map(n=>centroid(n))),
+   example:{title:"中点から重心へ",prompt:m`$A(-2,2), B(8,2), C(0,8)$ の重心を $G$、原点を $O$ とします。$\overrightarrow{OG}$ を求めなさい。`,steps:[
+     {title:"",text:m`$BC$ の中点 $M(4,5)$ は二頂点分。$M$ から $A$ へ $\frac13$ 進むので、左に $2$、下に $1$ です。`,tex:m`\overrightarrow{OG}=(4-2,5-1)=(2,4)`,drawing:{kind:"vector-section",task:{mode:"centroid"}}},
+   ]}}
+ ],sec[2]),
  C(chapter,"vector-line","直線と線分のベクトル表示","出発点と移動方向で、点の動く範囲を表します。",[m`異なる二点 $A,B$ を通る直線は $\vec p=\vec a+t(\vec b-\vec a)$、$t\in\mathbb R$。`,m`$0\leqq t\leqq1$ に制限すると線分 $AB$ です。$t<0$ は点 $A$ より後ろ、$t>1$ は点 $B$ より先になります。`],m`$\vec a+t(\vec b-\vec a)$ は $t=0$ で $A$、$t=1$ で $B$。その間に限ると線分になり、実数全体を使うと直線になります。`,[S("line","直線全体","前後に制限なく進みます。",nums.map(n=>line(n))),S("segment","線分だけ","端点の間に制限します。",nums.map(n=>line(n,true)))],sec[2]),
  C(chapter,"vector-proof","ベクトルによる図形の証明","平行は実数倍、垂直は内積で表します。",[m`図形の証明では、先に示したい関係を式へ直します。平行なら実数倍、垂直なら $\vec0$ でない二つのベクトルの内積が $0$ です。`,m`内積は分配でき、$\vec a\cdot\vec b=\vec b\cdot\vec a$、$\vec a\cdot\vec a=|\vec a|^2$ です。数例で成り立つことと、一般に成り立つ証明を区別します。`],m`点の関係を示すには、まず同じ始点から測ります。二本の向きは実数倍、直角は内積で判定できます。`,[S("midline","中点連結を示す","終点引く始点を使います。",nums.map(n=>proof(n))),S("diagonal","対角線の垂直を示す","和と差の内積を展開します。",nums.map(n=>proof(n,true)))],sec[2])
 ];
