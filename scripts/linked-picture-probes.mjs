@@ -80,6 +80,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="figure-match"){
+      check(labels.length===(task.mode==="scale"?10:2),"missing angles or sides");
     }else if(kind==="expected-share"){
       check(labels.length===({cash:7,score:7,fee:6,risk:5})[task.mode],"missing outcomes");
     }else if(kind==="intersection-figure"){
@@ -180,7 +182,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1714,6 +1716,27 @@ export async function sampleLinked(svg,{kind,task}){
       const amounts=all("circle").map(e=>val(e,"cx"));
       compare(amounts[0],(amounts[1]+amounts[2])/2);
       all("line[data-from]").forEach(line=>compare(val(line,"x2"),196+122*val(line,"data-from")*(1-phase(.08,.8))));
+    }
+  }
+  function figureMatch(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const rad=Math.PI/180;
+    if(task.mode==="scale"){
+      const p=phase(.09,.86),q=1+p/2;
+      const [a,b,c]=required("[data-shape]").getAttribute("points").split(" ").map(s=>s.split(",").map(Number));
+      compare(b[0],34+167*p);compare(b[1],144+8*p);
+      for(const [pt,mag,deg] of [[a,60,75],[c,100,0]]){
+        compare(pt[0]-b[0],mag*q*Math.cos((deg+24*p)*rad));
+        compare(b[1]-pt[1],mag*q*Math.sin((deg+24*p)*rad));
+      }
+    }else if(task.mode==="parallel"){
+      const p=phase(.12,.87),[x,y]=required("[data-slide]").dataset.slide.split(",").map(Number);
+      compare(x,202-111*p*Math.cos(62*rad));
+      compare(y,57+111*p*Math.sin(62*rad));
+    }else{
+      const theta=(115-55*phase(.12,.88))*rad;
+      compare(attr("[data-end]","cx"),126+100*Math.cos(theta));
+      compare(attr("[data-end]","cy"),158-100*Math.sin(theta));
     }
   }
   function finiteOutputs(t){
@@ -4446,6 +4469,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="trial-cases")trialCases(t);
       else if(kind==="intersection-figure")intersection(t);
       else if(kind==="expected-share")expectedShare(t);
+      else if(kind==="figure-match")figureMatch(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
