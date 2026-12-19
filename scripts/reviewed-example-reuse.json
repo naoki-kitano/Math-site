@@ -83,7 +83,7 @@
   "ma-events-coin-event-8-v1": {"decision": "境界を確認", "reason": "表が一度も出ない列まで条件を満たす。「少なくとも0回」を空事象と区別する。", "digest": "515e39333daf48317b342547"},
   "ma-events-die-event-6-v1": {"decision": "境界を確認", "reason": "「4以上」と「4未満」で、境界の4をどちらに入れるかが逆になる。", "digest": "755edae618c81f4b23574787"},
   "ma-grouping-named-groups-5-v1": {"decision": "手順を再現", "reason": "人数だけでも各組を区別できる。色名が付いても区別の条件は変わらず、同じ組分けの数え方を言い換えて確かめる。", "digest": "5b773ac8edc39816e8a86dda"},
-  "ma-independent-trials-dependence-4-v1": {"decision": "条件を変えて適用", "reason": "既出は独立と与えられて確率を掛ける。本問は、最初の色によらず次の確率が変わらないことから独立性を判断する。", "digest": "655b65dea0d6ba8b14f1c113"},
+  "ma-independent-trials-dependence-4-v1": {"decision": "条件を変えて適用", "reason": "既出は独立と与えられて確率を掛ける。本問は、最初の色によらず次の確率が変わらないことから独立性を判断する。", "digest": "9d1e54c747212424866f3ea2"},
   "ma-independent-trials-independent-product-4-v1": {"decision": "条件を変えて適用", "reason": "玉の個数と条件に使う数が共通。二つのさいころでは、それぞれで条件に合う目を数えて確率を掛ける。", "digest": "239980b5629fb5ffd1329c18"},
   "ma-integers-check-ma-coordinates-space-coordinate-axis-1-v1": {"decision": "任意の反復", "reason": "x座標とz座標がともに0なので y 軸上。単元と同じ点の読み直し。", "digest": "26565529cc18da8fcc04c41b"},
   "ma-integers-check-ma-coordinates-space-coordinate-axis-3-v1": {"decision": "境界を確認", "reason": "原点ではどの二つの座標も0。該当する座標軸を全て挙げる。", "digest": "f50add1823c5be487dbe2a5b"},

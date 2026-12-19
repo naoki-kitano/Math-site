@@ -80,6 +80,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="trial-cases"){
+      check(labels.length===({dice:12,return:2,"keep-out":2,order:12,six:6,empty:6})[task.mode],"missing trial labels");
     }else if(kind==="draw-tree"){
       check(labels.length>=6,"missing balls or probabilities");
     }else if(kind==="event-comparison"){
@@ -1623,6 +1625,44 @@ export async function sampleLinked(svg,{kind,task}){
       });
       const left=balls.filter(b=>val(b,"cy")>=65-1e-6).length;
       check(math[0]===`\\dfrac${left-1}${left}`,"fraction does not match contents");
+    }
+  }
+  function trialCases(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const math=all("[data-tex]").map(node=>node.dataset.tex);
+    if(task.mode==="dice"){
+      check(all("[data-cell]").length===36&&all("[data-common]").length===12,"missing outcomes");
+      all("[data-row]").forEach((r,i)=>{
+        compare(val(r,"data-row"),[2,3,5][i]);compare(val(r,"width"),219*phase(.06,.42));
+      });
+      all("[data-col]").forEach((c,i)=>{
+        compare(val(c,"data-col"),i+1);compare(val(c,"height"),147*phase(.46,.89));
+      });
+      all("[data-common]").forEach((r,i)=>{
+        const a=[2,3,5][Math.floor(i/4)],b=i%4+1;
+        check(r.dataset.common===`${a},${b}`,"wrong intersection");
+        compare(val(r,"x"),121+37*(b-1));compare(val(r,"y"),51+25*(a-1));
+      });
+    }else if(task.mode==="order"){
+      all("[data-order]").forEach((row,i)=>{
+        compare(val(row,"opacity"),phase(.01+.29*i,.23+.29*i));
+        const [a,b,c,d]=[...row.querySelectorAll("[data-tex]")].map(f=>f.dataset.tex);
+        check([a,b,c].every((f,j)=>f===(i===j?"\\dfrac23":"\\dfrac13"))&&d==="\\dfrac2{27}","wrong success sequence");
+      });
+    }else if(task.mode==="return"||task.mode==="keep-out"){
+      const s=phase(.08,.4)-(task.mode==="return"?phase(.59,.93):0),balls=all("[data-token]");
+      check(balls.length===6,"missing balls");
+      balls.forEach((b,i)=>compare(val(b.querySelector("circle"),"cx"),i%3?151+i%3*47:151-109*s));
+      math.forEach((f,i)=>{
+        const remaining=balls.slice(3*i,3*i+3).filter(b=>val(b.querySelector("circle"),"cx")>=120-1e-6);
+        check(f===`\\dfrac${remaining.filter(b=>b.dataset.token==="red").length}${remaining.length}`,"fraction does not match remaining balls");
+      });
+    }else{
+      all("[data-card]").forEach((card,i)=>{
+        const r=card.querySelector("rect"),off=task.mode==="empty"||!i;
+        compare(val(r,"y"),36+(off?-30:17)*phase(.05,.51));
+        check((r.getAttribute("stroke")!=="none")===(!off&&i%2===1),"wrong parity");
+      });
     }
   }
   function finiteOutputs(t){
@@ -4352,6 +4392,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="outcome-space")outcomeSpace(t);
       else if(kind==="event-comparison")events(t);
       else if(kind==="draw-tree")drawTree(t);
+      else if(kind==="trial-cases")trialCases(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
