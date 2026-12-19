@@ -115,6 +115,25 @@ test('geometry answers retain feasible triangles, inner/outer ratios and positiv
   assert.ok(Math.abs(q.value-v)<1e-9,kind+JSON.stringify(a));
  }
 });
+test('the intercepted arcs, opposite vertices and the failed cyclicity test have the stated angles',async()=>{
+ const {loadDisplay}=await import('../scripts/test-display-module.mjs');
+ const {angleShape}=await loadDisplay('AngleArcs');
+ const len=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+ const deg=(P,Q,R)=>Math.acos((len(P,Q)**2+len(Q,R)**2-len(P,R)**2)/(2*len(P,Q)*len(Q,R)))*180/Math.PI;
+ const ex=lessons.filter(l=>['ma-inscribed-angle','ma-cyclic-quadrilateral'].includes(l.slug)).flatMap(l=>l.examples);
+ assert.equal(ex.length,4);
+ for(const [i,[mode,upper,lower]] of [['center',62,124],['opposite',62,118],['cyclic',68,112],['test',68,86]].entries()){
+  const {O,L,R,U,V,r}=angleShape(mode);
+  assert.equal(ex[i].steps[0].drawing.task.mode,mode);
+  for(const P of [U,L,R])assert.ok(Math.abs(len(P,O)-r)<1e-8);
+  assert.ok(Math.abs(deg(L,U,R)-upper)<1e-8);
+  assert.ok(Math.abs(deg(L,mode==='center'?O:V,R)-lower)<1e-8);
+  assert.ok(U[1]<L[1]&&V[1]>L[1]);
+  assert.ok(mode==='test'?len(V,O)>r:Math.abs(len(V,O)-r)<1e-8);
+  assert.ok(ex[i].prompt.includes((i?upper:lower)+'^\\circ'));
+  assert.ok(ex[i].steps.at(-1).text.includes((i?i===3?upper+lower:lower:upper)+'^\\circ'));
+ }
+});
 test('figures have valid points, the marked circles and tangencies agree with coordinates',async()=>{
  const {geometryFigure}=await get('matha-geometry-figures');
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
@@ -123,7 +142,7 @@ test('figures have valid points, the marked circles and tangencies agree with co
   for(const point of Object.values(fig.points))assert.ok(point.every(Number.isFinite));
   for(const edge of [...fig.edges,...fig.dashed??[]])assert.ok(edge.every(n=>fig.points[n]));
  }
- for(const [slug,index] of [['ma-power-of-point',0],['ma-power-of-point',1],['ma-inscribed-angle',0],['ma-cyclic-quadrilateral',0],['ma-tangent-chord',0]]){
+ for(const [slug,index] of [['ma-power-of-point',0],['ma-power-of-point',1],['ma-tangent-chord',0]]){
   const fig=geometryFigure(slug,index),circle=fig.circles[0];
   for(const name of ['A','B','C','D'].filter(n=>fig.points[n]))assert.ok(Math.abs(distance(fig.points[name],circle.center)-circle.radius)<1e-8,slug+name);
  }

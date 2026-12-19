@@ -13,14 +13,6 @@ export function commonTangentPair(inner:boolean) {
  return {O,P,T,U,H,r,s,d};
 }
 export function geometryFigure(slug:string,index:number):GeoFigure|null{
- if(slug==="ma-inscribed-angle"&&index===0){
-  const A=circlePoint(20),B=circlePoint(70),C=circlePoint(220),O:Point=[0,0];
-  return {caption:"中心角の頂点は $O$、円周角の頂点は $C$ です。",points:{A,B,C,O},angleMarks:[["A","O","B",17]],measures:[["O","O","50^\\circ",31,-32]],labelOffsets:{O:[-18,15]},edges:[["C","A"],["C","B"],["O","A"],["O","B"]],circles:[{center:O,radius:4}]};
- }
- if(slug==="ma-cyclic-quadrilateral"&&index===0){
-  const A=circlePoint(170),B=circlePoint(40),C=circlePoint(0),D=circlePoint(-60);
-  return {caption:"対角 $A,C$ が見込む二つの弧で一周になります。",points:{A,B,C,D},measures:[["A","A","50^\\circ",30,7]],edges:[["A","B"],["B","C"],["C","D"],["D","A"]],circles:[{center:[0,0],radius:4}]};
- }
  if(slug==="ma-circle-tangent"){
   const O:Point=[0,0],P:Point=[5,0],T:Point=[1.8,2.4],U:Point=[1.8,-2.4];
   if(index===0)return {caption:"$OT=3,OP=5$。接点 $T$ で半径と接線が直角になります。",points:{O,P,T},measures:[["O","T","3",-12,-2],["O","P","5",0,15]],edges:[["O","P"],["O","T"],["P","T"]],circles:[{center:O,radius:3}],rightAngles:[["T","O","P"]]};

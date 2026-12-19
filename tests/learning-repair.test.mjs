@@ -399,8 +399,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,328);
- assert.equal(paired,430);
+ assert.equal(attached,332);
+ assert.equal(paired,434);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
@@ -453,7 +453,10 @@ test('a labelled result follows its calculation, while a construction can guide 
  }
  assert.doesNotMatch(geometryFigure('ma-power-of-point',0).caption,/4/);
  assert.doesNotMatch(geometryFigure('ma-power-of-point',1).caption,/12/);
- assert.doesNotMatch(geometryFigure('ma-inscribed-angle',0).caption,/25/);
+ assert.equal(geometryFigure('ma-inscribed-angle',0),null);
+ const inscribed=lessons.find(l=>l.slug==='ma-inscribed-angle').examples[0];
+ assert.doesNotMatch(inscribed.prompt,/62/);
+ assert.equal(inscribed.steps[0].drawing.kind,'angle-arcs');
  assert.doesNotMatch(geometryFigure('ma-circle-tangent',1).caption,/ともに三|PU=3/);
  for(const index of [0,1]){
   const fig=geometryFigure('ma-tangent-chord',index);

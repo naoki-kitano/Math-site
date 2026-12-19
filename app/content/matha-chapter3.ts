@@ -180,16 +180,28 @@ export const mathAGeometryTopics=[
  m`理由の出発点は、円周角の頂点 $C$ と中心 $O$ を結んだ直線が、角の一辺になっている場合です。半径でできる二等辺三角形の底角を $\alpha$ とすると、対応する中心角は外角で $2\alpha$。一般の角も、この基本の場合を足すか引くかして同じ関係が得られます。`,
  m`直径に対する円周角は $90^\circ$。同じ弦でも頂点が反対側なら違う弧を見るため、二つの円周角の和は $180^\circ$ になります。`
  ],"頂点を含まない弧を選び、中心角と対応させます。",[
- S("half-central","中心角の半分を求める","角の頂点がどの弧の外にあるかを確かめます。",angles.map(a=>g.circleAngle(a))),
- S("opposite-arc","反対側の円周角を求める","二つの弧で一周になることを使います。",angles.map(a=>g.circleAngle(a,true)))
+ {...S("half-central","中心角の半分を求める","角の頂点がどの弧の外にあるかを確かめます。",angles.map(a=>g.circleAngle(a))),
+  example:{title:"同じ弧をたどる",prompt:m`円周上に三点 $A,B,C$ があります。$C$ を含まない弧 $AB$ の中心角が $124^\circ$ のとき、$\angle ACB$ は？`,steps:[
+    {title:"",text:m`中心と $C$ から同じ弧 $AB$ を見ます。円周角は中心角の半分で、$\angle ACB=124^\circ\div2=62^\circ$ です。`,drawing:{kind:"angle-arcs",task:{mode:"center"}}},
+  ]}},
+ {...S("opposite-arc","反対側の円周角を求める","二つの弧で一周になることを使います。",angles.map(a=>g.circleAngle(a,true))),
+  example:{title:"反対側から見ると",prompt:m`円周上の四点 $A,B,C,D$ のうち、$C,D$ は直線 $AB$ を挟んで反対側にあります。$\angle ACB=62^\circ$ のとき、$\angle ADB$ は？`,steps:[
+    {title:"",text:m`$C,D$ から見る二つの弧で一周。円周角の和はその半分の $180^\circ$ なので、$\angle ADB=180^\circ-62^\circ=118^\circ$ です。`,drawing:{kind:"angle-arcs",task:{mode:"opposite"}}},
+  ]}}
  ],sections[2]),
  T("cyclic-quadrilateral","円に内接する四角形","向かい合う角から、四点が同じ円周上にあるか調べます。",[
  m`円に内接する凸四角形では、向かい合う角が見込む弧を合わせると一周です。円周角は中心角の半分なので、対角の和は $180^\circ$ です。`,
  m`逆に、凸四角形の対角の和が $180^\circ$ なら円に内接します。これは円周角の定理の逆でも説明できます。線分 $BD$ の同じ側で、それを同じ角で見込む点は同じ円弧上にあります。反対側では補角となる円弧を選びます。`,
  "凸であること、向かい合う二角であることを確認します。隣の角の和が平角というだけでは、この条件にはなりません。"
  ],"対角の和で角を求めることと、逆で内接を判定することを区別します。",[
- S("cyclic-angle","向かいの角を求める","一周の弧を分け合う二つの円周角を使います。",angles.map(a=>g.cyclic(a,0))),
- S("cyclic-judgment","対角の和から内接を判定する","凸四角形という条件の下で逆を使います。",angles.map((a,i)=>g.cyclic(a,180-a+(i%3===2?10:0),true)))
+ {...S("cyclic-angle","向かいの角を求める","一周の弧を分け合う二つの円周角を使います。",angles.map(a=>g.cyclic(a,0))),
+  example:{title:"向かい合う角と弧",prompt:m`円に内接する凸四角形 $ABCD$ で、$\angle A=68^\circ$ のとき、$\angle C$ は？`,steps:[
+    {title:"",text:m`$A,C$ が見込む二つの弧 $BD$ を合わせると一周です。二角の和は $180^\circ$ なので、$\angle C=180^\circ-68^\circ=112^\circ$ です。`,drawing:{kind:"angle-arcs",task:{mode:"cyclic"}}},
+  ]}},
+ {...S("cyclic-judgment","対角の和から内接を判定する","凸四角形という条件の下で逆を使います。",angles.map((a,i)=>g.cyclic(a,180-a+(i%3===2?10:0),true))),
+  example:{title:"四点は同じ円周上にあるか",prompt:m`凸四角形 $ABCD$ で $\angle A=68^\circ$、$\angle C=86^\circ$ です。円に内接しますか。理由も答えなさい。`,steps:[
+    {title:"",text:m`内接するなら対角の和は $180^\circ$ です。$68^\circ+86^\circ=154^\circ$ なので内接しません。`,drawing:{kind:"angle-arcs",task:{mode:"test"}}},
+  ]}}
  ],sections[2]),
  T("circle-tangent","円の接線と半径","接点と中心を結び、直角や等しい長さを見つけます。",[
  "円の接線は、接点を通る半径に垂直です。中心から直線への最短距離を測る足が接点になります。半径より近ければ二交点、遠ければ交点がないため、接線では距離が半径に等しくなります。",
