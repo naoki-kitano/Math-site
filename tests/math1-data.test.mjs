@@ -165,7 +165,7 @@ test('hypothesis questions and decision supplements are self-contained',()=>{
 test('figures and tables match the exact data, axes and example positions',()=>{
  const anchors=Object.entries(figures).flatMap(([slug,list])=>list.flatMap((f,i)=>f?[slug+"/"+i]:[]));
  assert.deepEqual(anchors.sort(),[
-   "m1-boxplot/0","m1-scatterplot/0","m1-correlation-coefficient/0","m1-correlation-coefficient/3","m1-hypothesis-thinking/0"
+   "m1-scatterplot/0","m1-correlation-coefficient/0","m1-correlation-coefficient/3","m1-hypothesis-thinking/0"
  ].sort());
  for(const [slug,list]of Object.entries(figures))list.forEach((f,i)=>{
   if(!f)return;assert.ok(lessons.find(l=>l.slug===slug)?.examples[i]);
@@ -173,7 +173,13 @@ test('figures and tables match the exact data, axes and example positions',()=>{
   for(const b of f.bars??[]){assert.ok(b.lo>=f.xRange[0]&&b.hi<=f.xRange[1]);assert.ok(b.value>=0&&b.value<=f.yMax);}
   for(const[x,y]of f.points??[]){assert.ok(x>=f.xRange[0]&&x<=f.xRange[1]);assert.ok(y>=0&&y<=f.yMax);}
  });
- assert.deepEqual(figures['m1-boxplot'][0].five,[1,2,5,8,9]);
+ const drawings=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.flatMap(e=>e.steps.flatMap(s=>s.drawing?[s.drawing.task.mode]:[]));
+ assert.deepEqual(drawings("m1-boxplot"),["halves","span"]);
+ assert.deepEqual(drawings("m1-distribution-comparison"),["compare","retain"]);
+ assert.deepEqual(quartiles([1,3,5,6,8,9,11,14]),[1,4,7,10,14]);
+ const before=[1,2,3,4,5,8,9],after=[1,2,3,4,7,8,9];
+ assert.deepEqual(quartiles(before),quartiles(after));
+ assert.equal(after.reduce((a,b)=>a+b)-before.reduce((a,b)=>a+b),2);
  assert.equal(figures['m1-hypothesis-thinking'][0].bars.filter(b=>b.highlight).reduce((a,b)=>a+b.value,0),110);
  for(const ts of Object.values(tables))for(const table of ts)for(const row of table.rows)assert.equal(row.length,table.headers.length);
 });

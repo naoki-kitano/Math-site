@@ -87,6 +87,13 @@ function quartile(xs:number[]):Worked{
 const quartileSkill=skill("quartiles","上下の組の中央値",quartileRule,quartile(boxData),[[7,1,3,5,9],[1,2,4,6,8,9],[2,2,3,4,5,7,9],[0,1,2,3,5,6,7,8],[-2,0,1,2,4],[1,3,4,5,7,8,9,11]].map(quartile));
 function spread(q:number[]):Worked{return w(m`箱ひげ図の最小値・$Q_1$・中央値・$Q_3$・最大値は順に $${list(q)}$ です。範囲と四分位範囲を求めなさい。ひげは最小値・最大値までです。`,m`範囲は $${q[4]-q[0]}$、四分位範囲は $${q[3]-q[1]}$。`,"全体の両端と、箱の両端を区別します。",m`範囲は $${q[4]}-(${q[0]})=${q[4]-q[0]}$。四分位範囲は $Q_3-Q_1=${q[3]}-(${q[1]})=${q[3]-q[1]}$。`);}
 const spreads=skill("range-iqr","全体と中央部分の広がり",m`範囲は最大値から最小値を引いた値、四分位範囲は $Q_3-Q_1$ です。`,spread([1,2,5,8,11]),[[0,2,4,6,10],[1,3,5,8,12],[2,4,4,7,9],[-3,-1,0,2,5],[0,0,2,5,8],[4,5,6,7,10]].map(spread));
+quartileSkill.example={title:"八つの記録を半分ずつに",prompt:m`$1,3,5,6,8,9,11,14$ の三つの四分位数を求めなさい。`,steps:[
+  {title:"",text:m`全体の中央は $4$ 番目の $6$ と $5$ 番目の $8$。二つの平均が第 $2$ 四分位数です。`,tex:m`Q_2=\frac{6+8}{2}=7`},
+  {title:"",text:m`下の四つと上の四つに分けます。中央二つを平均すると、下半分は $Q_1=4$、上半分は $Q_3=10$ です。`,drawing:{kind:"box-measures",task:{mode:"halves"}}},
+]};
+spreads.example={title:"どこからどこまでを測るか",prompt:m`最小値、$Q_1,Q_2,Q_3$、最大値が順に $1,4,7,10,14$ です。範囲と四分位範囲を求めなさい。`,steps:[
+  {title:"",text:m`範囲は両端の差で $14-1=13$。四分位範囲は箱の幅なので、$Q_3-Q_1=10-4=6$ です。`,drawing:{kind:"box-measures",task:{mode:"span"}}},
+]};
 export const boxplots=dataTopic("m1-boxplot","四分位数と箱ひげ図","並べた記録の中央と、上下それぞれの中央を探そう。",[quartileRule,"箱の左端・中の線・右端が、三つの四分位数です。図の位置を数値の目盛りと対応させます。"],"五つの要約値を数直線上に置き、箱とひげを描きます。",[quartileSkill,spreads]);
 
 const compare=skill("compare-distributions","比較する量を選ぶ","中央値は順序の中心、四分位範囲は中央部分の広がりです。どちらが大きいかは別々に調べます。",w(m`同じ単位の二群で、$A$ の中央値は $6$、四分位範囲は $4$。$B$ はそれぞれ $8,2$ です。中心と中央部分の散らばりを比べなさい。`,m`中央値は $B$ が大きく、中央部分の散らばりは $A$ が大きい。`,"中心の指標と散らばりの指標を取り違えないようにします。",m`中央値は $8>6$、四分位範囲は $4>2$。一方が大きいからといって両方大きいとは限りません。`),[
@@ -113,6 +120,16 @@ const outliers=skill("outlier-treatment","離れた値の背景を確かめる",
  w("一件だけ異なる単位で入力されていたことが元記録で分かりました。どうしますか。","共通の単位に換算し、修正内容を残します。","同じ量でも単位が違えば数値は違います。","元記録の単位を確認して換算します。値が離れているだけで捨てるのではなく、比較できる形に直します。"),
  w("記録の最大値が大きいので誤記と決め付けました。この判断は適切ですか。","不適切です。元記録や測定条件の確認が必要です。","大きい値が実際に起こり得るか考えます。","珍しい観測と入力ミスは別です。大きさだけではどちらか判定できません。")
 ]);
+compare.example={title:"中心の位置と箱の幅",prompt:m`同じテストで、第 $1$、第 $2$、第 $3$ 四分位数は順に $A$ 組が $4,6,8$ 点、$B$ 組が $7,8,9$ 点です。中央値と中央部分の散らばりを比べなさい。`,steps:[
+  {title:"",text:m`箱の中の線は $B$ 組の方が右で、中央値は $8>6$。箱の幅は $A$ 組が $8-4=4$ 点、$B$ 組が $9-7=2$ 点で、$A$ 組の方が広がっています。`,drawing:{kind:"box-measures",task:{mode:"compare"}}},
+]};
+boxLimits.example={title:"箱ひげ図を変えずに平均を上げる",prompt:m`記録 $1,2,3,4,5,8,9$ の一つを変え、箱ひげ図を変えずに平均を大きくしなさい。ひげは最小値・最大値までとします。`,steps:[
+  {title:"",text:m`図を決めるのは両端と $2,4,6$ 番目の値です。$5$ 番目の $5$ を $7$ にしても、これらは変わりません。`,drawing:{kind:"box-measures",task:{mode:"retain"}}},
+  {title:"",text:m`合計は $7-5=2$ 増え、個数は七つのままです。平均は $\frac27$ 大きくなります。`},
+]};
+outliers.example={title:"離れた値の理由",prompt:m`窓口での待ち時間（分）は $2,3,3,4,60$ でした。平均を求める前に、$60$ だけを外してよいですか。`,steps:[
+  {title:"",text:m`離れているだけでは外せません。例えば $60$ 秒の転記なら $1$ 分に直します。実際に $60$ 分待ったなら、その待ち時間も調査の対象です。`},
+]};
 export const distributions=dataTopic("m1-distribution-comparison","分布の比較と外れ値","中心と広がりを分けて、二つの分布を比べよう。",["一つの代表値だけでは、集まり方の違いは見えません。何を比較するかを先に決めます。"],"中心・広がり・離れた値を分けて見て、図にない情報は断定しません。",[compare,boxLimits,outliers]);
 for(const bank of [dataReading,histograms,representatives,boxplots,distributions])for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);
 export const dataDistributionTopics=[dataReading,histograms,representatives,boxplots,distributions];
