@@ -2,8 +2,6 @@ import type {CompassCircle} from "../lib/compass";
 export type Point=[number,number];
 type Measure = [from: string, to: string, tex: string, offsetX: number, offsetY: number];
 export type GeoFigure={caption:string;points:Record<string,Point>;edges:string[][];dashed?:string[][];circles?:CompassCircle[];labels?:Record<string,string>;labelOffsets?:Record<string,Point>;rightAngles?:string[][];angleMarks?:[a:string,vertex:string,b:string,radius:number][];arrows?:string[][];measures?:Measure[]};
-const tri=(ab:number,ac:number,bc:number)=>{const x=(ab*ab-ac*ac+bc*bc)/(2*bc);return {A:[x,Math.sqrt(ab*ab-x*x)] as Point,B:[0,0] as Point,C:[bc,0] as Point};};
-const edges=[["A","B"],["B","C"],["C","A"]];
 const circlePoint=(deg:number):Point=>[4*Math.cos(deg*Math.PI/180),4*Math.sin(deg*Math.PI/180)];
 // Keep the circles fixed. Only the side of the common tangent changes.
 export function commonTangentPair(inner:boolean) {
@@ -15,12 +13,6 @@ export function commonTangentPair(inner:boolean) {
  return {O,P,T,U,H,r,s,d};
 }
 export function geometryFigure(slug:string,index:number):GeoFigure|null{
- if(slug==="ma-triangle-sides-angles"&&index===1)return {caption:"最長辺 $CA$ の向かいは、頂点 $B$ の角です。",points:tri(3,5,4),measures:[["A","B","3",-16,0],["B","C","4",0,17],["C","A","5",14,-10]],edges};
- if(slug==="ma-angle-bisector"){
-  const pts=tri(6,9,10);
-  if(index===0)return {caption:"内側は $BD+DC=BC$。二つの三角形の面積比を比べます。",points:{...pts,D:[4,0]},measures:[["A","B","6",-15,-2],["A","C","9",14,-9],["B","C","BC=10",32,32]],edges:[...edges,["A","D"]]};
-  if(index===1)return {caption:"外側は $CE-BE=BC$。$E$ は $B$ 側の延長上にあります。",points:{...pts,E:[-20,0]},measures:[["A","B","6",-12,0],["A","C","9",13,-9],["B","C","10",0,16]],labelOffsets:{A:[0,-22],B:[0,22],C:[12,18],E:[-12,18]},edges:[...edges,["A","E"],["E","B"]]};
- }
  if(slug==="ma-inscribed-angle"&&index===0){
   const A=circlePoint(20),B=circlePoint(70),C=circlePoint(220),O:Point=[0,0];
   return {caption:"中心角の頂点は $O$、円周角の頂点は $C$ です。",points:{A,B,C,O},angleMarks:[["A","O","B",17]],measures:[["O","O","50^\\circ",31,-32]],labelOffsets:{O:[-18,15]},edges:[["C","A"],["C","B"],["O","A"],["O","B"]],circles:[{center:O,radius:4}]};

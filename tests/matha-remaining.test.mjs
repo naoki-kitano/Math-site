@@ -11,18 +11,29 @@ const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&
 
 test('the longest-side example places the three given lengths on the corresponding sides',async()=>{
  const {geometryFigure}=await get('matha-geometry-figures');
- const figure=geometryFigure('ma-triangle-sides-angles',1);
+ assert.equal(geometryFigure('ma-triangle-sides-angles',1),null);
+ const {loadDisplay}=await import('../scripts/test-display-module.mjs');
+ const {sideShape}=await loadDisplay('TriangleSides');
  const {mathAGeometryCorrespondence}=await get('matha-geometry-correspondence');
  const steps=mathAGeometryCorrespondence['ma-triangle-sides-angles'].steps;
  assert.match(steps.at(-2).text,/AB=3,BC=4,CA=5/);
  assert.ok(steps.at(-1).text.includes(String.raw`最大の角は $\angle B$`));
  assert.deepEqual(steps.at(-1).formulas,['AB<BC<CA',String.raw`\angle C<\angle A<\angle B`]);
- for(const [from,to,length] of [['A','B',3],['B','C',4],['C','A',5]]){
-  const a=figure.points[from],b=figure.points[to];
-  assert.ok(Math.abs(Math.hypot(a[0]-b[0],a[1]-b[1])-length)<1e-9);
-  assert.ok(figure.measures.some(([f,t,value])=>f===from&&t===to&&value===String(length)));
+ const example=lessons.find(l=>l.slug==="ma-triangle-sides-angles").examples[1];
+ assert.match(example.prompt,/AB=9,AC=15,BC=16/);
+ assert.equal(example.steps[0].drawing.task.mode,'opposite');
+ assert.ok(example.steps[0].text.includes(String.raw`最大は $\angle A$`));
+ const distance=([x,y],[a,b])=>Math.hypot(x-a,y-b);
+ for(const outside of [false,true]){
+   const {A,B,C,X}=sideShape(outside),unit=distance(B,C)/16;
+   for(const [p,q,len] of [[A,B,9],[A,C,15],[B,X,outside?24:6],[C,X,outside?40:10]]){
+     assert.ok(Math.abs(distance(p,q)/unit-len)<1e-9);
+   }
+   assert.equal(X[1],B[1]);
+   assert.equal(X[0]<B[0],outside);
+   const cos=([x,y])=>((x-A[0])*(X[0]-A[0])+(y-A[1])*(X[1]-A[1]))/(distance(A,[x,y])*distance(A,X));
+   assert.ok(Math.abs(cos(B)-(outside?-1:1)*cos(C))<1e-9);
  }
- assert.match(figure.caption,/最長辺 \$CA\$ の向かいは、頂点 \$B\$/);
 });
 
 test('internal division diagram uses the proof points and preserves the required ratios',async()=>{

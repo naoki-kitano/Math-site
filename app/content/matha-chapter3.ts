@@ -77,16 +77,28 @@ export const mathAGeometryTopics=[
  "三角形では、長い辺の向かいの角ほど大きく、等しい辺の向かいの角は等しくなります。角の向かいの辺は、その角の頂点を含まない辺です。",
  m`大小の理由は二等辺三角形と外角で説明できます。例えば $AB>AC$ なら辺 $AB$ 上に $AD=AC$ となる $D$ を取ります。$\angle ACD=\angle ADC$ で、外角 $\angle ADC>\angle ABC$。さらに $\angle ACB>\angle ACD$ なので $\angle C>\angle B$ です。`
  ],"成立条件を確かめてから、辺と向かいの角を対応させます。",[
- S("triangle-existence","短い二辺の和を比べる","等号では三角形がつぶれることに注意します。",[[2,3,5],[3,4,8],[4,5,9],[2,3,4],[4,5,6],[3,5,7],[2,4,7],[5,6,8],[3,6,9]].map(([a,b,c])=>g.triangleExists(a,b,c))),
- S("opposite-angle","最長辺の向かいを探す","角の名前は、その頂点で答えます。",triples.map(([a,b,c])=>g.opposite(a,b,c)))
+ {...S("triangle-existence","短い二辺の和を比べる","等号では三角形がつぶれることに注意します。",[[2,3,5],[3,4,8],[4,5,9],[2,3,4],[4,5,6],[3,5,7],[2,4,7],[5,6,8],[3,6,9]].map(([a,b,c])=>g.triangleExists(a,b,c))),
+  example:{title:"短い二辺は届くか",prompt:m`長さ $9,15,16$ の三辺で三角形を作れますか。理由も答えなさい。`,steps:[
+    {title:"",text:m`作れます。$9+15>16$ なので、最長辺の両端から二辺を回すと、一直線になる前に先端が合います。`,drawing:{kind:"triangle-sides",task:{mode:"meet"}}},
+  ]}},
+ {...S("opposite-angle","最長辺の向かいを探す","角の名前は、その頂点で答えます。",triples.map(([a,b,c])=>g.opposite(a,b,c))),
+  example:{title:"最長辺の向かいはどこか",prompt:m`$\triangle ABC$ で $AB=9,AC=15,BC=16$ です。最大の角とその理由は？`,steps:[
+    {title:"",text:m`長い辺ほど向かいの角が大きくなります。最長辺 $BC$ の両端 $B,C$ を除くと、向かいの頂点は $A$。最大は $\angle A$ です。`,drawing:{kind:"triangle-sides",task:{mode:"opposite"}}},
+  ]}}
  ],sections[1]),
  T("angle-bisector","角の二等分線と辺の比","内側と外側の分け方を区別して、線分の長さを求めます。",[
  m`三角形 $ABC$ で、$A$ の内角の二等分線と辺 $BC$ との交点を $D$ とします。$BD:DC=AB:AC$ です。$D$ から直線 $AB,AC$ に下ろす垂線の長さは等しいので、三角形 $ABD,ACD$ の面積比は $AB:AC$。一方、底辺を $BD,DC$ とすると高さが共通で、同じ面積比は $BD:DC$ です。`,
  m`$AB\ne AC$ のとき、$A$ の外角の二等分線と直線 $BC$ との交点を $E$ とします。$E$ から二直線 $AB,AC$ への垂線距離も等しく、三角形 $ABE,ACE$ の面積比を二通りに表すと $BE:CE=AB:AC$。内側なら和、外側なら差が $BC$ です。`,
  m`$AB=AC$ のとき外角の二等分線は $BC$ と平行になり、有限の交点はありません。比の差で割る前に、等しくないことを確認します。`
  ],"内分では和、外分では差が元の辺に等しくなります。",[
- S("internal-bisector","二つの部分の和を使う","内角の二等分線による比に、辺全体を対応させます。",bisectors.map(([a,b,c])=>g.bisector(a,b,c))),
- S("external-bisector","二つの長さの差を使う","外点から測る長短二線分の差が、元の辺になります。",bisectors.map(([a,b,c])=>g.bisector(a,b,c,true)))
+ {...S("internal-bisector","二つの部分の和を使う","内角の二等分線による比に、辺全体を対応させます。",bisectors.map(([a,b,c])=>g.bisector(a,b,c))),
+  example:{title:"二つの部分の和",prompt:m`$\triangle ABC$ で $AB=9,AC=15,BC=16$。$\angle A$ の二等分線 $AD$ が辺 $BC$ を分けるとき、$BD,DC$ は？`,steps:[
+    {title:"",text:m`二等分線より $BD:DC=3:5$。和の八つ分が $16$ なので一つ分は $2$ です。`,tex:m`\textcolor{#176c82}{BD=6},\quad \textcolor{#936114}{DC=10}`,drawing:{kind:"triangle-sides",task:{mode:"inside"}}},
+  ]}},
+ {...S("external-bisector","二つの長さの差を使う","外点から測る長短二線分の差が、元の辺になります。",bisectors.map(([a,b,c])=>g.bisector(a,b,c,true))),
+  example:{title:"二つの長さの差",prompt:m`$AB=9,AC=15,BC=16$。$A$ の外角の二等分線と $BC$ の $B$ 側の延長の交点を $E$ とします。$BE,CE$ は？`,steps:[
+    {title:"",text:m`二等分線より $BE:CE=3:5$。差の二つ分が $16$ なので一つ分は $8$ です。`,tex:m`\textcolor{#176c82}{BE=24},\quad \textcolor{#936114}{CE=40}`,drawing:{kind:"triangle-sides",task:{mode:"outside"}}},
+  ]}}
  ],sections[1]),
  T("centroid","三角形の重心","頂点と向かいの辺の中点を結ぶ中線に注目します。",[
  "頂点と向かいの辺の中点を結ぶ線分が中線です。三本の中線は一点で交わり、その点を重心といいます。",

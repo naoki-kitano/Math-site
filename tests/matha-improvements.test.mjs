@@ -223,9 +223,9 @@ test('the triangle condition and the order of exterior points agree with all con
   const [,a,b,c]=q.prompt.match(/長さ \$(\d+),(\d+),(\d+)\$/).map(Number);
   const test=a+b-c;
   const comparison=test===0?'=':test>0?'>':'<';
-  assert.ok(q.steps[1].text.includes(`${a}+${b}${comparison}${c}`),q.id);
-  assert.equal(q.steps[1].text.includes('作れます'),test>0,q.id);
-  if(test===0)assert.match(q.steps[1].text,/一直線/);
+  assert.ok(q.steps.at(-1).text.includes(`${a}+${b}${comparison}${c}`),q.id);
+  assert.equal(q.steps.at(-1).text.includes('作れます'),test>0,q.id);
+  if(test===0)assert.match(q.steps.at(-1).text,/一直線/);
  }
  for(const q of related('outer-ratio')){
   const [,side,a,b]=q.prompt.match(/\$([AB])\$ 側.*AF:FB=(\d+):(\d+)/);
