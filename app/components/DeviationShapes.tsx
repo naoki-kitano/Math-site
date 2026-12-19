@@ -11,12 +11,13 @@ const center=(values:number[])=>values.reduce((a,b)=>a+b,0)/values.length;
 
 function Offsets({values,t}:{values:number[];t:number}){
   const mean=center(values),x=152;
+  const unit=Math.min(42,96/Math.max(1,mean-Math.min(...values)),136/Math.max(1,Math.max(...values)-mean));
   return <svg role="img" data-time={t} viewBox="0 0 370 225"
-    aria-label="平均 5 を基準に上から記録順に読む。5 の偏差は 0、3 はマイナス 2、8 はプラス 3、4 はマイナス 1。">
+    aria-label={`平均 ${mean} を基準に上から記録順。`+values.map(n=>`${n} の偏差は ${signed(n-mean)}。`).join("")}>
     <line x1={x} x2={x} y1="38" y2="211" stroke={ink} strokeDasharray="4 4" strokeWidth="2"/>
     <Label x={x} y={20} tex={`\\bar x=${mean}`} color={ink} width={100}/>
     {values.map((v,i)=>{
-      const y=60+i*45,d=v-mean,end=x+42*d,p=phase(t,.03+.14*i,.54+.14*i),c=color(d);
+      const y=60+i*45,d=v-mean,end=x+unit*d,p=phase(t,.03+.14*i,.54+.14*i),c=color(d);
       return <g key={i} data-index={i}>
         <line x1="52" y1={y} x2="294" y2={y} stroke="#dce5ec" strokeWidth="2"/>
         <line data-delta="" x1={x} y1={y} x2={x+(end-x)*p} y2={y} stroke={c} strokeWidth="5"/>

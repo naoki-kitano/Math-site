@@ -1,5 +1,4 @@
 import LessonDiagrams from "./LessonDiagrams";
-import MathOneDiagrams from "./MathOneDiagrams";
 import MathACountingDiagrams from "./MathACountingDiagrams";
 import MathAProbabilityDiagrams from "./MathAProbabilityDiagrams";
 import MathAGeometryDiagrams from "./MathAGeometryDiagrams";
@@ -11,7 +10,7 @@ import JuniorDiagrams from "./JuniorDiagrams";
 // Use the same drawing in the paced explanation and in the expanded solution.
 // A diagram showing the answer can be held back until the relevant step.
 type Props={slug:string;index:number;exampleId?:string;step?:number;complete?:boolean};
-export default function ExampleDiagram({slug,index,exampleId,step,complete}:Props) {
+export default function ExampleDiagram({slug,index,exampleId}:Props) {
  const props={slug,index};
  if(slug.startsWith("jr-"))return <JuniorDiagrams {...props} exampleId={exampleId}/>;
  if(slug.startsWith("mc-"))return <MathCDiagrams {...props}/>;
@@ -22,6 +21,7 @@ export default function ExampleDiagram({slug,index,exampleId,step,complete}:Prop
   <MathASpaceDiagrams {...props}/>
   <MathAIntegerDiagrams {...props}/>
  </>;
- if(slug.startsWith("m1-"))return <MathOneDiagrams {...props} step={step} complete={complete}/>;
+ // The math I drawings belong to individual steps, including chapter reviews.
+ if(slug.startsWith("m1-"))return null;
  return <LessonDiagrams {...props}/>;
 }

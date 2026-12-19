@@ -3,6 +3,7 @@ import Math1DataPlot from './Math1DataPlot';
 import {MathLabel} from "./math-one-operations/drawing";
 import {useSweep} from "../lib/use-figure-motion";
 import {affineRecords,transformRecord} from "../lib/data-motion";
+import {CoinTail} from "./InferenceCases";
 import {coinSimulation} from '../content/coin-simulation';
 
 const m=String.raw;
@@ -94,10 +95,13 @@ function BoxLimits({stage}:{stage:number}){
   {stage===0&&<><p>共通の五数要約</p><Values values={[0,1,3,5,6]}/></>}
  </div>;
 }
-function Tail({stage}:{stage:number}){
- return <div><Math1DataPlot figure={{title:'',ariaLabel:stage===0?'表の回数の分布。計算機で1万回の実験を行った結果。':'強調した二本は表が9回の99試行と10回の11試行。',description:'',kind:'bars',xLabel:'表の回数',yLabel:'試行の度数',xRange:[-.6,10.6],yMax:3000,xTicks:[0,2,4,6,8,10],yTicks:[0,1000,2000,3000],bars:coinSimulation.counts.map((value,k)=>({lo:k-.4,hi:k+.4,value,highlight:stage>=1&&k>=9,callout:stage<1?undefined:k===9?[244,130]:k===10?[292,102]:undefined}))}}/>
-  {stage===1&&<div className="m1-data-total"><Formula tex="99+11=110" display/></div>}
-  {stage>=2&&<div className="m1-data-total"><Formula tex={m`\frac{99+11}{10000}=\frac{110}{10000}=1.1\%`} display/></div>}
+function Tail({stage,reduce}:{stage:number;reduce:boolean}){
+ const t=useSweep(reduce||stage!==1,1720);
+ const {counts,trials}=coinSimulation,selected=counts[9]+counts[10];
+ return <div className="m1-data-tail">
+  <CoinTail side={stage===0?"all":"upper"} t={t}/>
+  {stage===1&&<Formula tex={m`${counts[9]}+${counts[10]}=${selected}`} display/>}
+  {stage>=2&&<Formula tex={m`\frac{${selected}}{${trials}}=${selected*100/trials}\%`} display/>}
  </div>;
 }
 const visitors:[number,number][]=[[1,2],[2,1],[3,2],[6,7],[7,6],[8,7]];
@@ -126,6 +130,6 @@ export default function Math1DataDiagram({kind,stage,reduce}:{kind:string;stage:
   kind==='m1-data-affine'?<Affine key={stage} stage={stage} reduce={reduce}/>:
   kind==='m1-data-correlation'?<ProductSigns/>:
   kind==='m1-data-box-limits'?<BoxLimits stage={stage}/>:
-  kind==='m1-data-tail'?<Tail stage={stage}/>:null
+  kind==='m1-data-tail'?<Tail key={stage} stage={stage} reduce={reduce}/>:null
  }</div>;
 }

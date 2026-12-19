@@ -10,7 +10,8 @@ const {chromium}=require('playwright');
 const base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000';
 const output=process.env.MATHCANVAS_SCREENSHOTS;
 const {default:Answer}=await loadDisplay('ExerciseAnswerDiagram');
-const {default:Example}=await loadDisplay('MathOneDiagrams');
+const {picture}=await loadDisplay('StepPicture');
+const {StillIllustrations}=await loadDisplay('DiagramLayout');
 const {MathText}=await loadDisplay('MathText');
 const {exercises,lessons}=displayCatalogue;
 const cases=exercises.filter(e=>e.lesson.startsWith('m1-')).flatMap(exercise=>{
@@ -19,11 +20,15 @@ const cases=exercises.filter(e=>e.lesson.startsWith('m1-')).flatMap(exercise=>{
 });
 const answerCount=cases.length;
 for(const lesson of lessons.filter(l=>l.subject==='数学I'))lesson.examples.forEach((example,index)=>{
- for(const [stage,step,complete]of [['initial',0,false],['middle',1,false],['complete',example.steps.length-1,true]]){
-  const html=renderToStaticMarkup(React.createElement(Example,{slug:lesson.slug,index,step,complete}));
-  if(html)cases.push({id:lesson.slug+'-example-'+index+'-'+stage,prompt:example.prompt,html});
- }
+ example.steps.forEach(({drawing},j)=>{
+  if(!drawing)return;
+  const id=lesson.slug+'-example-'+index+'-step-'+(j+1);
+  const html=renderToStaticMarkup(React.createElement(StillIllustrations.Provider,{value:true},picture(drawing,id)));
+  assert.ok(html.length>0,'Missing drawing '+id);
+  cases.push({id,prompt:example.prompt,html});
+ });
 });
+assert.ok(cases.length>answerCount,'Worked examples must be rendered too');
 assert.ok(answerCount>0,'Exercise answer figures must be present');
 const response=await fetch(base+'/learn/m1-completing-square'+(process.env.MATHCANVAS_STATIC==='1'?'.html':''));
 assert.ok(response.ok);
@@ -50,7 +55,13 @@ try{
   const issues=await page.evaluate(()=>{
    const id=el=>el.closest('[data-answer-id]')?.getAttribute('data-answer-id');
    const bars=[...document.querySelectorAll('[data-answer-id] *')].filter(el=>el instanceof HTMLElement&&el.clientHeight&&el.clientWidth&&((/auto|scroll/.test(getComputedStyle(el).overflowX)&&el.scrollWidth>el.clientWidth+1)||(/auto|scroll/.test(getComputedStyle(el).overflowY)&&el.scrollHeight>el.clientHeight+1))).map(el=>({id:id(el),class:el.className}));
-   const outside=[...document.querySelectorAll('[data-answer-id] .katex-html>.base')].filter(el=>{
+   // SVG labels use native MathML when supported. A hidden HTML copy
+   // has a zero rectangle at the page origin, outside every diagram.
+   const painted=root=>[...root.querySelectorAll('.katex-html>.base,.katex-mathml semantics>:first-child')].filter(el=>{
+    const math=el.closest('.katex-mathml');
+    return (!math||getComputedStyle(math).position==='static')&&el.getClientRects().length;
+   });
+   const outside=[...document.querySelectorAll('[data-answer-id]')].flatMap(painted).filter(el=>{
     if(el.closest('.sr-only'))return false;
     const r=el.getBoundingClientRect(),b=el.closest('[data-answer-id]').getBoundingClientRect();
     return r.left<b.left-2||r.right>b.right+2;
@@ -59,13 +70,13 @@ try{
    while((n=walker.nextNode()))if(!n.parentElement.closest('.katex,script,style')&&/\$|\\[A-Za-z]+/.test(n.textContent))raw.push({id:id(n.parentElement),text:n.textContent});
    const clippedLabels=[...document.querySelectorAll('[data-answer-id] foreignObject')].flatMap(box=>{
     if(getComputedStyle(box).overflow==='visible')return [];
-    const b=box.getBoundingClientRect();return [...box.querySelectorAll('.katex-html>.base')].filter(el=>{const r=el.getBoundingClientRect();return r.left<b.left-2||r.right>b.right+2||r.top<b.top-2||r.bottom>b.bottom+2;}).map(el=>({id:id(el),tex:el.closest('[data-tex]')?.getAttribute('data-tex')}));
+    const b=box.getBoundingClientRect();return painted(box).filter(el=>{const r=el.getBoundingClientRect();return r.left<b.left-2||r.right>b.right+2||r.top<b.top-2||r.bottom>b.bottom+2;}).map(el=>({id:id(el),tex:el.closest('[data-tex]')?.getAttribute('data-tex')}));
    });
    return {bars,outside,raw,clippedLabels,mathErrors:document.querySelectorAll('.math-error,.katex-error').length,pageOverflow:document.documentElement.scrollWidth>innerWidth+1,fonts:{main:document.fonts.check('16px KaTeX_Main'),math:document.fonts.check('16px KaTeX_Math')}};
   });
   results.push({width,cases:cases.length,...issues,runtime,fontFailures});
   if(output){
-   const representatives=['m1-trig-sides-angles-example-0-initial','m1-trig-sides-angles-example-0-complete','m1-sine-circumcircle-example-0-complete','m1-histogram','m1-boxplot','m1-quadratic-inequality-example-1-complete','m1-proof-contradiction-example-1-complete'];
+   const representatives=['m1-trig-sides-angles-example-','m1-sine-circumcircle-example-','m1-histogram-example-','m1-boxplot-example-','m1-quadratic-inequality-example-','m1-proof-contradiction-example-','m1-hypothesis-thinking-example-'];
    for(const prefix of representatives){const c=cases.find(c=>c.id.startsWith(prefix));if(c)await page.locator(`[data-answer-id="${c.id}"]`).screenshot({path:`${output}/${c.id}-${width}.png`});}
   }
   await page.close();

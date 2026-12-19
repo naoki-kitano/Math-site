@@ -77,7 +77,7 @@ export const math1DataCorrespondence:Record<string,FormulaLesson>={
   title:'表が出やすいと言えるか',goal:'仮定の下での珍しさを調べます。',check:m`各回は独立、表の確率は $\frac12$ と仮定。表が多い側の割合が $5\%$ 以下なら仮定を疑うと先に決めます。`,
   steps:[
    {label:'仮定の下で繰り返す',text:m`コインを $10$ 回投げると表が $9$ 回。$10$ 回を $1$ 試行とし、計算機で $10000$ 試行します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:0}},
-   {label:'観測以上を数える',text:m`表が多い側を調べます。表 $9$ 回の $99$ 試行に、$10$ 回の $11$ 試行も足します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:1}},
+   {label:'観測以上を数える',text:m`表が $10$ 回中 $9$ 回。表が多い側を調べるので、$9$ 回の $99$ 組に $10$ 回の $11$ 組も足します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:1,animated:true}},
    {label:'全試行に占める割合',text:m`表が $9$ 回以上の試行数を $10000$ で割り、仮定の下での確率を推定します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:2}},
    {label:'事前の基準で判断する',text:m`$1.1\%$ は事前の基準 $5\%$ 以下なので、仮定を疑う材料になります。仮定が必ず誤りだと断言する結果ではありません。`,formulas:[m`1.1\%\le5\%`]},
    {label:'結論の意味',text:'調べたのは、仮定が正しいとしたときのデータの珍しさです。仮定が正しい確率を計算したのではありません。また、基準に達しなくても仮定が正しいと証明されたことにはなりません。',formulas:[]}

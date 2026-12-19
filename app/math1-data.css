@@ -31,6 +31,7 @@
 .m1-data-table th{font-size:.88rem;font-weight:500;background:#f1f7f6}
 .m1-data-table .math-inline{max-width:100%}
 .deviation-signs{display:block;margin:auto;width:100%;max-width:360px;max-height:185px}
+.m1-data-tail>svg{display:block;width:100%;max-width:376px;height:auto;margin:.3rem auto}
 .m1-data-affine>svg{display:block;width:100%;max-width:440px;height:auto;margin:.6rem auto}
 .m1-data-mean{border-left:2px solid #936114;padding-left:.6rem}
 @media(max-width:540px){.m1-data-halves,.m1-data-paths{grid-template-columns:1fr;gap:.65rem}.m1-data-diagram .math-display{font-size:1rem}.m1-data-table{font-size:.88rem}}

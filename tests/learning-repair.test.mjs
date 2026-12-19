@@ -309,8 +309,18 @@ test('the pictured and calculated coin experiment starts counting at the observe
  const tail=exercises.filter(q=>q.family.endsWith('simulation-tail'));
  assert.equal(tail.length,9);
  const observed=new Set();
- const example=bySlug.get('m1-hypothesis-thinking').examples[0];
- for(const q of [example,...tail]){
+ const [example,decision]=bySlug.get('m1-hypothesis-thinking').examples;
+ const lower=counts.slice(0,3),totalBelow=lower.reduce((a,b)=>a+b,0);
+ assert.match(example.prompt,/表が同じかさらに少ない/);
+ assert.match(example.prompt,/表は \$2\$ 回/);
+ assert.equal(example.steps[0].drawing.task.mode,"lower");
+ assert.ok(example.prompt.includes(`\\text{組数}&${lower.join("&")}&${trials-totalBelow}`));
+ assert.equal(example.steps[0].tex,`${lower.join("+")}=${totalBelow}`);
+ assert.ok(example.steps.at(-1).tex.includes(`\\frac{${totalBelow}}{${trials}}`));
+ assert.match(decision.prompt,/少ない側/);
+ assert.ok(decision.prompt.includes(`$${totalBelow}$`));
+ assert.ok(decision.steps[0].tex.endsWith(`${totalBelow/100}\\%>5\\%`));
+ for(const q of tail){
   const n=Number(q.prompt.match(/実際には表が \$(\d+)\$ 回/)[1]);
   observed.add(n);
   const low=counts.slice(0,n).reduce((a,b)=>a+b,0);
@@ -321,9 +331,9 @@ test('the pictured and calculated coin experiment starts counting at the observe
   const total=counts[n]+high;
   const result=`\\frac{${total}}{${trials}}`;
   assert.ok(q.steps.some(s=>s.text.includes(result)),q.id);
-  if(q!==example)assert.equal(q.answer,`$${result}=${total/100}\\%$。`,q.id);
+  assert.equal(q.answer,`$${result}=${total/100}\\%$。`,q.id);
  }
- assert.deepEqual([...observed].sort((a,b)=>a-b),[4,5,6,7,8,9,10]);
+ assert.deepEqual([...observed].sort((a,b)=>a-b),[4,5,6,7,8,10]);
  assert.equal(exercises.filter(q=>q.stage==='review'&&/-data-(count|order)-2-v1$/.test(q.id)).length,28);
 });
 
@@ -389,8 +399,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,264);
- assert.equal(paired,369);
+ assert.equal(attached,268);
+ assert.equal(paired,373);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{

@@ -150,6 +150,9 @@ const comparisons=skill("fair-comparison","比較する条件をそろえる",
  w("二種類の種を比較したいのに、一方だけ水を多く与えました。どうしますか。","水の量など、種以外の条件をそろえます。","比べたい対象と変えてはいけない条件を分けます。","成長の差が種によるのか水によるのか分かりません。水・光などをそろえて比較します。"),
  w("方法を無作為に割り付けた一回の比較で差が出ました。方法の効果が確実に証明されたといえますか。","確実とまではいえません。偶然のばらつきや人数、実施条件も検討します。","偏りを減らすことと、偶然をなくすことを区別します。","無作為割付は系統的な偏りを減らしますが、偶然の差まで消すわけではありません。差の大きさや不確かさを調べます。")
 ]);
+comparisons.example={title:"人数以外の違いを探す",prompt:m`学習方法 $A,B$ を四人ずつで比べました。$A$ は全員が経験者、$B$ は全員が初めてです。成績の差は方法の効果と言えますか。`,steps:[
+  {title:"",text:m`経験の違いでも差がつきます。方法と経験の両方が違うので、方法だけの効果とは言えません。`},
+]};
 export const causalReasoning=dataTopic("m1-correlation-causality","相関と因果関係","二つの量が一緒に変わるとき、両方に関わる別の要因はあるだろうか？",["相関を見つけることは、理由を考え始めるきっかけです。結論を急がず、ほかに関係している条件を確かめます。"],"観察された関連だけでは、原因の向きや効果は決まりません。",[causality,comparisons]);
 causalReasoning.lesson.operationAt={example:"fair-comparison",position:"after"};
 export const dataRelationshipTopics=[scatterplots,correlationCoefficient,causalReasoning];

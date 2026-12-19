@@ -68,7 +68,6 @@ const displayModule=displayCompiler({
  './Practice':'export const Practice=()=>null;export const Steps=()=>null;',
  './LessonDiagrams':'export default ()=>null;',
  './LessonTables':'export default ()=>null;',
- './MathOneDiagrams':'export default ()=>null;',
 });
 test('every subject card and lesson hero actually typesets its math description',async()=>{
  const {default:SubjectIndex}=await import(displayModule(new URL('../app/components/SubjectIndex.tsx',import.meta.url)));

@@ -15,7 +15,6 @@ const {quartiles,median,variance,frac}=await import(moduleURL(new URL('../app/co
 const {histogramData}=await import(moduleURL(new URL('../app/content/math1-data-distributions.ts',import.meta.url)));
 const {correlationCases,correlationParts}=await import(moduleURL(new URL('../app/content/math1-data-relationships.ts',import.meta.url)));
 const {coinSimulation,simulateFairCoins}=await import(moduleURL(new URL('../app/content/math1-data-inference.ts',import.meta.url)));
-const {mathOneDataFigures:figures}=await import(moduleURL(new URL('../app/components/MathOneDataDiagrams.tsx',import.meta.url)));
 const {math1DataTables:tables}=await import(moduleURL(new URL('../app/content/math1-data-tables.ts',import.meta.url)));
 test('data chapter has fourteen complete lessons and operation-specific repairs',()=>{
  assert.equal(topics.length,14);assert.equal(lessons.length,15);
@@ -38,7 +37,7 @@ function walk(value,visit,path=''){
  else if(value&&typeof value==='object')Object.entries(value).forEach(([k,v])=>walk(v,visit,path+'/'+k));
 }
 test('all data formulas use strict TeX and no accidental linebreaks',()=>{
- walk([lessons,exercises,figures,tables],(text,path)=>{
+ walk([lessons,exercises,tables],(text,path)=>{
   assert.equal((text.match(/\$/g)||[]).length%2,0,path);
   assert.doesNotMatch(text,/\$\{/,path);
   assert.ok([...text].every(c=>c.charCodeAt(0)>=32||c==='\n'||c==='\r'||c==='\t'),path);
@@ -214,16 +213,6 @@ test('hypothesis questions and decision supplements are self-contained',()=>{
  for(const s of bank.lesson.supplements.filter(s=>s.id.startsWith('simulation-'))){assert.match(s.text,/互いに独立/);assert.match(s.text,/\\frac12/);}
 });
 test('figures and tables match the exact data, axes and example positions',()=>{
- const anchors=Object.entries(figures).flatMap(([slug,list])=>list.flatMap((f,i)=>f?[slug+"/"+i]:[]));
- assert.deepEqual(anchors.sort(),[
-   "m1-hypothesis-thinking/0"
- ].sort());
- for(const [slug,list]of Object.entries(figures))list.forEach((f,i)=>{
-  if(!f)return;assert.ok(lessons.find(l=>l.slug===slug)?.examples[i]);
-  assert.ok(f.xRange[0]<f.xRange[1]&&f.yMax>0);
-  for(const b of f.bars??[]){assert.ok(b.lo>=f.xRange[0]&&b.hi<=f.xRange[1]);assert.ok(b.value>=0&&b.value<=f.yMax);}
-  for(const[x,y]of f.points??[]){assert.ok(x>=f.xRange[0]&&x<=f.xRange[1]);assert.ok(y>=0&&y<=f.yMax);}
- });
  const drawings=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.flatMap(e=>e.steps.flatMap(s=>s.drawing?[s.drawing.task.mode]:[]));
  assert.deepEqual(drawings("m1-boxplot"),["halves","span"]);
  assert.deepEqual(drawings("m1-distribution-comparison"),["compare","retain"]);
@@ -231,7 +220,12 @@ test('figures and tables match the exact data, axes and example positions',()=>{
  const before=[1,2,3,4,5,8,9],after=[1,2,3,4,7,8,9];
  assert.deepEqual(quartiles(before),quartiles(after));
  assert.equal(after.reduce((a,b)=>a+b)-before.reduce((a,b)=>a+b),2);
- assert.equal(figures['m1-hypothesis-thinking'][0].bars.filter(b=>b.highlight).reduce((a,b)=>a+b.value,0),110);
+ assert.deepEqual(drawings("m1-hypothesis-thinking"),["lower"]);
+ assert.deepEqual(drawings("m1-data-judgment"),["groups","replace"]);
+ assert.deepEqual(drawings("m1-correlation-coefficient"),["product","magnitude","curve"]);
+ assert.deepEqual(drawings("m1-scatterplot"),["plot","trend"]);
+ assert.equal(coinSimulation.counts.slice(0,3).reduce((a,b)=>a+b,0),544);
+ assert.equal(coinSimulation.counts.slice(9).reduce((a,b)=>a+b,0),110);
  for(const ts of Object.values(tables))for(const table of ts)for(const row of table.rows)assert.equal(row.length,table.headers.length);
 });
 test('example guidance, repair checks and variance method choice preserve their actual task',()=>{

@@ -29,6 +29,13 @@ function upperTail(observed:number):Worked{
 }
 const tails=skill("simulation-tail","同程度以上に極端な結果を数える",coinAssumption+" "+coinRule,upperTail(9),[upperTail(7),upperTail(8),upperTail(10),upperTail(6),upperTail(5),upperTail(4)]);
 type DecisionCase={rare:number;total:number};
+const lowerCounts=coinSimulation.counts.slice(0,3);
+const lowerTotal=sum(lowerCounts),trials=coinSimulation.trials;
+const lowerTable=m`$\begin{array}{r|cccc}\text{回数}&0&1&2&3\sim10\\\text{組数}&${lowerCounts.join("&")}&${trials-lowerTotal}\end{array}$`;
+tails.example={title:"どちら側を数える？",prompt:m`硬貨を $10$ 回投げると表は $2$ 回。表の確率 $\frac12$、各回独立と仮定した計算機実験で、表が同じかさらに少ない組は何％ですか。 ${lowerTable}`,steps:[
+  {title:"",text:m`表が $2$ 回の組に、$1$ 回と $0$ 回も足します。`,tex:m`${lowerCounts.join("+")}=${lowerTotal}`,drawing:{kind:"inference-cases",task:{mode:"lower"}}},
+  {title:"",text:m`表が $2$ 回以下の $${lowerTotal}$ 組を、実験した全 $${trials}$ 組で割ります。`,tex:m`\frac{${lowerTotal}}{${trials}}=${lowerTotal/trials}=${100*lowerTotal/trials}\%`},
+]};
 export const decisionCases:DecisionCase[]=[{rare:18,total:1000},{rare:120,total:1000},{rare:8,total:400},{rare:160,total:2000},{rare:12,total:1000},{rare:90,total:500}];
 function decision(c:DecisionCase):Worked{
  const reject=c.rare/c.total<=0.05;
@@ -38,6 +45,9 @@ function decision(c:DecisionCase):Worked{
 }
 const decisions=skill("simulation-decision","基準に照らして判断する",m`基準は結果を見る前に決めます。仮定の下での珍しさを判断しているのであって、「仮定が真である確率」を求めているのではありません。シミュレーションの割合は近似なので、基準の近くでは回数や不確かさも慎重に検討します。`,decision({rare:110,total:10000}),decisionCases.map(decision));
 decisions.why=coinModel+" "+decisions.why;
+decisions.example={title:"先に決めた基準と比べる",prompt:m`表の確率 $\frac12$、各回独立と仮定します。表が少ない側の割合が $5\%$ 以下なら仮定を疑うと決め、結果は $10$ 回中 $2$ 回が表。仮定の下で $2$ 回以下は $${trials}$ 組中 $${lowerTotal}$ 組です。どう判断しますか。`,steps:[
+  {title:"",text:m`割合は基準を超えるので、仮定を疑うには至りません。公平だと証明されたわけでもありません。`,tex:m`\frac{${lowerTotal}}{${trials}}=${100*lowerTotal/trials}\%>5\%`},
+]};
 export const hypothesisThinking=dataTopic("m1-hypothesis-thinking","仮説検定の考え方","仮定が正しければ、観測した結果以上の偏りはどのくらい起きるだろう？",[
  "「偶然のばらつきだけでも、この結果はよく起こるだろうか」と考えます。まず比較の基準となる仮定をはっきりさせます。",
  coinAssumption,coinRule,
@@ -63,6 +73,12 @@ const inferenceLimits=skill("inference-design","判断の前提と限界","仮�
  w(m`観測以上の割合が $1\%$ でした。「仮定が真である確率は $1\%$」という解釈を直しなさい。`,"仮定の下で、今回以上に極端な結果が出る割合の推定がその値、という意味です。","仮定は計算の条件になっています。","仮定の真偽の確率ではありません。データの珍しさを根拠に仮定を疑うのであって、真である確率を直接計算していません。"),
  w("仮定を疑う基準に達しなかったので、試行を増やしても違いは絶対に出ないといいました。適切ですか。","不適切です。今回疑えなかったことは、将来も差が見つからない保証ではありません。","現在の証拠の強さと、差がない証明を区別します。","試行数が増えれば判断が変わることがあります。現在のデータで仮定を疑うに足りない、と範囲を限定します。")
 ]);
+summary.example={title:"平均と一人ずつの点数",prompt:m`$A$ 組の平均点は $B$ 組より高いそうです。$A$ 組の全員が $B$ 組の誰よりも高得点と言えますか。`,steps:[
+  {title:"",text:m`例えば $A$ 組が $2,10$ 点、$B$ 組が $5,5$ 点なら、平均は $6$ 点と $5$ 点。それでも $A$ 組の $2$ 点は $B$ 組の二人より低いので、そうは言えません。`,drawing:{kind:"inference-cases",task:{mode:"groups"}}},
+]};
+inferenceLimits.example={title:"一回目の結果で確率は変わる？",prompt:m`赤玉と白玉が二個ずつある袋から、どの玉も同じ確率で一個ずつ引きます。戻さず二回引く実験を、毎回戻して混ぜる場合と同じと考えてよいですか。`,steps:[
+  {title:"",text:m`一回目が赤なら、戻すと二回目の赤は $\frac24$、戻さないと $\frac13$。戻さないと最初の色が次の確率に影響するので、同じとは言えません。`,drawing:{kind:"inference-cases",task:{mode:"replace"}}},
+]};
 export const dataJudgment=dataTopic("m1-data-judgment","データに基づく判断","誰について、どこまで言えるかをデータから判断しよう。",["図書室で読書時間を尋ねると、よく本を読む人が多く含まれるかもしれません。人数が多くても、その平均を全校の平均とは言い切れません。"],"データ・指標・仮定が支える範囲で結論を述べます。",[summary,inferenceLimits]);
 export const dataInferenceTopics=[hypothesisThinking,dataJudgment];
 for(const bank of dataInferenceTopics)for(const family of new Set(bank.exercises.filter(e=>e.stage==="guided").map(e=>e.family)))addDataCases(bank,family,[2,3,4]);
@@ -83,6 +99,4 @@ regroupData(dataJudgment,["data-conclusion-4","causal-conclusion-extra"],"causal
 appendData(dataJudgment,"median-not-distribution","extra",w("二つの待ち時間の中央値が同じだったので、長く待つ人の状況も同じといってよいですか。","いえません。中央値が同じでも、長い側の分布は違うことがあります。","中央の値と端の値を分けて考えます。","中央値の一致だけでは分布の端や散らばりは決まりません。範囲・四分位範囲・元の分布も比べます。"),"practice");
 regroupData(dataJudgment,["data-conclusion-5","median-not-distribution-extra"],"median-not-distribution","中央値と分布全体は別","中央値の一致を、全体の分布の一致とは扱いません。");
 dataJudgment.lesson.supplements=dataJudgment.lesson.supplements.filter(s=>dataJudgment.exercises.some(e=>e.repair===s.id));
-dataJudgment.lesson.examples[0]={...dataJudgment.lesson.examples[0],title:"平均から全員を決め付けない",prompt:"平均点の高い群なら、全員がもう一方の群の全員より高い点を取ったといえますか。",steps:[{title:"着目する",text:"群の平均と、一人ずつの大小を分けます。"},{title:"確かめる",text:m`$0,10$ の平均は $5$、$4,4$ の平均は $4$。前者の平均は高くても $0<4$ です。`},{title:"答え",text:"平均が高いというだけでは、全員の点が高いとはいえません。"}]};
-dataJudgment.lesson.examples[1]={...dataJudgment.lesson.examples[1],title:"仮定と実験の仕組みを合わせる",prompt:"独立な試行のシミュレーションと比べたいのに、実験では前の結果によって次の確率を変えていました。そのまま比べてよいですか。",steps:[{title:"着目する",text:"前の結果が次の確率に影響するかを確かめます。"},{title:"確かめる",text:"前の結果に応じて次の確率が変わるなら、独立な試行として用意した分布とは条件が違います。"},{title:"答え",text:"そのままは比較できません。実験条件と仮定を合わせます。"}]};
 appendData(dataJudgment,"independence-check","second",w("公平で各回独立と仮定したモデルで、前の結果が表なら次も表に固定する実験を評価してよいですか。","そのままは評価できません。公平さと独立性の仮定に合っていません。","前の結果を知ると次の結果が変わるかを調べます。","前回が表と分かると次回も表に決まるため、各回独立の公平な試行ではありません。条件の合うモデルで比較します。"));

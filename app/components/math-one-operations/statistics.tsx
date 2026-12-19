@@ -1,6 +1,5 @@
 import {balanceExperience,exchangeRows} from "../../lib/paired-records";
 import {durationTiles,levelSquares,sortingPositions,standardSample} from "../../lib/data-motion";
-import {coinSimulation} from "../../content/coin-simulation";
 import {
   amber,
   blue,
@@ -343,33 +342,6 @@ function assignment(t: number) {
     </>
   );
 }
-function tail(t: number) {
-  const {counts}=coinSimulation, base=121, scale=.036;
-  return (
-    <>
-      <Segment a={[42,base]} b={[300,base]} color={line}/>
-      <Segment a={[42,base]} b={[42,29]} color={line}/>
-      <Word p={[55,13]}>試行の度数</Word>
-      {[1000,2000].map(n=><MathLabel key={n} p={[20,base-n*scale]} tex={String(n)} width={40}/>)}
-      {counts.map((v,i)=>{
-        const x=48+i*23, h=v*scale;
-        return <g key={i}>
-          <rect x={x} y={base-h} width="16" height={h}
-            fill={i>=9&&t>0?amber:blue} opacity={i>=9?1:1-.65*t}/>
-          {[0,5,8,9,10].includes(i)&&<MathLabel p={[x+8,136]} tex={String(i)} width={21}/>}
-        </g>;
-      })}
-      {t>0&&<path d="M251 122V99H300V122" stroke={amber} fill="none" strokeWidth="1.6" opacity={t}/>}
-      {t>.5&&<>
-        {[9,10].map(i=><MathLabel key={i} p={[56+i*23,86]} tex={String(counts[i])} width={24} color={amber}/>)}
-        <MathLabel p={[260,36]} tex="99+11=110" width={108} color={amber}/>
-        <Segment a={[263,70]} b={[255,52]} color={amber} dash/>
-        <Segment a={[286,70]} b={[271,52]} color={amber} dash/>
-      </>}
-      <Word p={[145,155]}>表の回数</Word>
-    </>
-  );
-}
 function survey(t: number) {
   const rows = ["午前", "午後", "夕方"];
   return (
@@ -494,14 +466,7 @@ export const dataOperations = {
     ),
     duration: 1250,
   },
-  "m1-hypothesis-thinking": scene(
-    "観測した偏り以上の棒を集める",
-    [
-      m`公平な硬貨を独立に $10$ 回投げる実験を $10000$ 回まねた結果です。表が $9$ 回出たとき、表に偏る側を調べます。`,
-      m`観測した $9$ 回に、さらに多い $10$ 回も含めます。合わせて $110$ 試行で、全体の $\frac{110}{10000}=1.1\%$ です。`,
-    ],
-    tail,
-  ),
+  "m1-hypothesis-thinking": "existing" as const,
   "m1-data-judgment": scene(
     "答えた人が全体のどこにいるか",
     [

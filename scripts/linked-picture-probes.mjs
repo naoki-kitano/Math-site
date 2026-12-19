@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="inference-cases"){
+      const pos=val(svg,"data-time"),n={lower:13+[0,1,2].filter(i=>pos>=.31+.28*i).length,groups:5+2*(pos>=.79),replace:pos>=.94?2:0};
+      check(labels.length===n[task.mode],"missing frequency, mean or probability");
     }else if(kind==="paired-values"){
       const pos=val(svg,"data-time"),n={plot:13,trend:13,product:9+(pos>=.82),curve:7,magnitude:3+(pos>=.77)+(pos>=.87)};
       check(labels.length===n[task.mode],"missing axis, point or coefficient");
@@ -125,7 +128,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -149,7 +152,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1207,12 +1210,13 @@ export async function sampleLinked(svg,{kind,task}){
       }
       return;
     }
-    const ds=[0,-2,3,-1];
-    check(task.values.join()==="5,3,8,4","wrong observations");
+    const chapter=task.values.join()==="1,3,5,7",unit=chapter?32:42;
+    const ds=chapter?[-3,-1,1,3]:[0,-2,3,-1];
+    check(chapter||task.values.join()==="5,3,8,4","wrong observations");
     if(task.mode==="offsets"){
       for(const [i,e] of all("[data-delta]").entries()){
-        compare((val(e,"x2")-val(e,"x1"))/42,ds[i]*k(.03+.14*i,.54+.14*i));
-        compare((val(all("circle")[i],"cx")-152)/42,ds[i]);
+        compare((val(e,"x2")-val(e,"x1"))/unit,ds[i]*k(.03+.14*i,.54+.14*i));
+        compare((val(all("circle")[i],"cx")-152)/unit,ds[i]);
       }
     }else{
       const squares=all("[data-area]");
@@ -1301,6 +1305,46 @@ export async function sampleLinked(svg,{kind,task}){
         const i=val(e,"data-project"),[x,y]=task.pairs[i],f=k(.19*i,.19*i+.16);
         compare((210-val(e,"y2"))/step,y*f);
         compare((attr("[data-height]","x2")-80)/step,x*f);
+      }
+    }
+  }
+  function inferenceCases(t){
+    const k=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const dots=all("circle");
+    if(task.mode==="lower"){
+      const counts=[11,105,428,1218,2037,2470,2012,1182,427,99,11];
+      check(all("[data-bin]").length===11,"missing frequency");
+      let sum=0;
+      for(const [i,e] of all("[data-bin]").entries()){
+        compare(val(e,"height")/.052,counts[i]);sum+=counts[i];
+        compare(val(e,"y")+val(e,"height"),155);
+        compare(val(e,"x")+val(e,"width")/2,77+25*i);
+      }
+      compare(sum,10000);
+      const selected=all("[data-observation]");
+      check(selected.length===3,"number of lower bins");
+      selected.forEach((e,i)=>{
+        compare(val(e,"data-observation"),i);
+        compare(val(e,"opacity"),k(.02+.28*(2-i),.31+.28*(2-i)));
+        compare(val(e,"height")/.052,counts[i]);
+      });
+      compare(selected.reduce((s,r)=>s+val(r,"height")/.052,0),544);
+    }else if(task.mode==="groups"){
+      const gaps=all("[data-gap]");
+      check(gaps.length===4&&dots.length===4,"wrong number of scores");
+      [2,10,5,5].forEach((n,i)=>{
+        compare((val(dots[i],"cx")-61)/26,n);
+        compare((val(gaps[i],"x2")-val(gaps[i],"x1"))/26,((i<2?6:5)-n)*k(.05,.79));
+      });
+    }else{
+      check(dots.length===8,"missing ball");
+      for(const [i,e] of dots.entries()){
+        compare(val(e,"cy"),111-(i%4?0:54*(k(0,.42)-(i?0:k(.54,.94)))));
+        check(e.getAttribute("fill")===(i%4<2?"#b34242":"white"),"colour does not match sample");
+      }
+      if(t===1)for(const [i,num] of [2,1].entries()){
+        const inside=dots.slice(4*i,4*i+4).filter(e=>val(e,"cy")>82);
+        check(inside.length===num+2&&inside.filter(e=>e.getAttribute("fill")!=="white").length===num,"wrong probability");
       }
     }
   }
@@ -4022,6 +4066,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="deviation-shapes")deviations(t);
       else if(kind==="data-changes")dataChanges(t);
       else if(kind==="paired-values")pairedValues(t);
+      else if(kind==="inference-cases")inferenceCases(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
