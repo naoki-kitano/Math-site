@@ -220,11 +220,37 @@ export const distributionBanks=[
      {title:"",text:m`二つの範囲の違いは $3$ の一点だけです。どちらも幅 $4$、高さ $\frac1{10}$ の面積です。`,tex:m`P(3\le X\le7)=P(3<X\le7)=\frac25`},
    ]}}
  ],sec[2]),
- B(chapter,"normal-distribution","正規分布と標準化","平均からのずれを、標準偏差何個分かで表します。",[m`正規分布 $N(\mu,\sigma^2)$ は平均 $\mu$ を中心に左右対称です。第二の数は分散で、標準偏差は $\sigma>0$ です。`,m`$Z=\frac{X-\mu}{\sigma}$ とすると標準正規分布 $N(0,1)$ になります。確率は面積の表から読みます。左右の半分はそれぞれ $\frac12$ です。`],"境界も同じ式で標準化してから、求める面積を決めます。",[S("middle","中央の区間確率","標準化して対称な二つの面積を足します。",nums.map(n=>normalQuestion(n))),S("tail","片側の確率","半分の面積から表の値を引きます。",nums.map(n=>normalQuestion(n,true)))],sec[2])
+ B(chapter,"normal-distribution","正規分布と標準化","平均からのずれを、標準偏差何個分かで表します。",[m`正規分布 $N(\mu,\sigma^2)$ は平均 $\mu$ を中心に左右対称です。第二の数は分散で、標準偏差は $\sigma>0$ です。`,m`$Z=\frac{X-\mu}{\sigma}$ とすると標準正規分布 $N(0,1)$ になります。確率は面積の表から読みます。左右の半分はそれぞれ $\frac12$ です。`],"境界も同じ式で標準化してから、求める面積を決めます。",[
+  {...S("middle","中央の区間確率","標準化して対称な二つの面積を足します。",nums.map(n=>normalQuestion(n))),
+   example:{title:"平均を挟む区間",prompt:m`$X\sim N(40,100)$。$P(28\le X\le52)$ を求めなさい。標準正規分布の表より $P(0\le Z\le1.2)\approx0.3849$。`,steps:[
+     {title:"",text:m`標準偏差は $\sqrt{100}=10$。$Z=\frac{X-40}{10}$ に直すと、両端は $-1.2$ と $1.2$ です。`,drawing:{kind:"probability",task:{kind:"middle",distance:1.2}}},
+     {title:"",text:m`平均までの距離が等しいので、右側の面積を $2$ 倍します。`,tex:m`P(28\le X\le52)\approx 2\times0.3849=0.7698`},
+   ]}},
+  {...S("tail","片側の確率","半分の面積から表の値を引きます。",nums.map(n=>normalQuestion(n,true))),
+   example:{title:"境目は平均のどちら側？",prompt:m`$X\sim N(40,100)$。$P(X\ge28)$ を求めなさい。標準正規分布の表より $P(0\le Z\le1.2)\approx0.3849$。`,steps:[
+     {title:"",text:m`標準偏差は $10$。境目を標準化すると $\frac{28-40}{10}=-1.2$ で、平均の左です。`,drawing:{kind:"probability",task:{kind:"tail",boundary:-1.2}}},
+     {title:"",text:m`右半分に $-1.2$ から $0$ までを足します。左右対称なので、この面積も約 $0.3849$ です。`,tex:m`P(X\ge28)\approx0.5+0.3849=0.8849`},
+   ]}}
+ ],sec[2])
 ];
 const normalBank=distributionBanks.find(b=>b.lesson.slug==="mb-normal-distribution")!;
-distributionBanks[distributionBanks.indexOf(normalBank)]=B(chapter,"normal-distribution",normalBank.lesson.title,normalBank.lesson.description,[...normalBank.lesson.introduction,m`両端が同じ側にある区間は、中央から測った大きな面積から小さな面積を引きます。負の側は左右対称を使って正の側へ移せます。`],normalBank.lesson.rule,[...normalBank.skills,S("between","同じ側にある区間","中央からの面積の差を取ります。",nums.map(normalBetween))],sec[2]);
-distributionBanks.push(B(chapter,"distribution-conditions","分布を選ぶ条件","計算の前に、使う分布の条件を確認します。",["二項分布には、固定した試行回数・一定の成功確率・独立性が必要です。計算式へ数を入れる前に三つを確かめます。","調べたい集団を母集団、そこから取り出した値の平均を標本平均といいます。標本平均を正規分布で扱うときは、母集団の分布、抽出方法、標本の大きさを確認します。"],"条件が足りないときは、適用できると決めつけません。",[S("binomial","二項分布を使えるか","何を数え、どんな試行をしているか確認します。",binomialConditions),S("normal","正規分布を使えるか","回数なら成功・失敗の期待回数を調べます。標本平均は、母集団から抽出した値の平均です。母集団の分布と抽出方法、個数を確かめます。",normalConditions)],sec[2]));
+distributionBanks[distributionBanks.indexOf(normalBank)]=B(chapter,"normal-distribution",normalBank.lesson.title,normalBank.lesson.description,[...normalBank.lesson.introduction,m`両端が同じ側にある区間は、中央から測った大きな面積から小さな面積を引きます。負の側は左右対称を使って正の側へ移せます。`],normalBank.lesson.rule,[...normalBank.skills,
+  {...S("between","同じ側にある区間","中央からの面積の差を取ります。",nums.map(normalBetween)),
+   example:{title:"平均の左にある区間",prompt:m`$X\sim N(40,100)$。$P(28\le X\le32)$ を求めなさい。標準正規分布の表より $P(0\le Z\le1.2)\approx0.3849$、$P(0\le Z\le0.8)\approx0.2881$。`,steps:[
+     {title:"",text:m`$Z=\frac{X-40}{10}$ に直すと $-1.2\le Z\le-0.8$。両端とも平均の左です。`,drawing:{kind:"probability",task:{kind:"between",lo:-1.2,hi:-.8}}},
+     {title:"",text:m`平均までの面積を比べ、広い方から狭い方を引きます。左右対称なので、正の側の表を使えます。`,tex:m`P(28\le X\le32)\approx0.3849-0.2881=0.0968`},
+   ]}}
+ ],sec[2]);
+distributionBanks.push(B(chapter,"distribution-conditions","分布を選ぶ条件","計算の前に、使う分布の条件を確認します。",["二項分布には、固定した試行回数・一定の成功確率・独立性が必要です。計算式へ数を入れる前に三つを確かめます。","調べたい集団を母集団、そこから取り出した値の平均を標本平均といいます。標本平均を正規分布で扱うときは、母集団の分布、抽出方法、標本の大きさを確認します。"],"条件が足りないときは、適用できると決めつけません。",[
+  {...S("binomial","二項分布を使えるか","何を数え、どんな試行をしているか確認します。",binomialConditions),
+   example:{title:"正解数は二項分布に従う？",prompt:m`前半 $5$ 問は四択、後半 $5$ 問は二択で、正解は各問一つです。毎問独立に等確率で答えると、全体の正解数に二項分布を使えますか。`,steps:[
+     {title:"",text:m`使えません。試行回数は一定で独立ですが、正解の確率が前半 $\frac14$、後半 $\frac12$ と変わります。`},
+   ]}},
+  {...S("normal","正規分布を使えるか","回数なら成功・失敗の期待回数を調べます。標本平均は、母集団から抽出した値の平均です。母集団の分布と抽出方法、個数を確かめます。",normalConditions),
+   example:{title:"同じ回数でも形は変わる",prompt:m`二項分布 $B(40,p)$ で、$p=0.5$ と $p=0.95$ のどちらが正規近似に適しますか。`,steps:[
+     {title:"",text:m`$p=0.5$ なら成功も失敗も平均 $20$ 回で左右対称です。$0.95$ では失敗が平均 $2$ 回で右端に偏るため、$0.5$ の方が適します。`,drawing:{kind:"distribution-cases",task:{mode:"shape"}}},
+   ]}}
+ ],sec[2]));
 addRepairExample(distributionBanks,"mb-independent-sum","sum",independent(2,true));
 addRepairExample(distributionBanks,"mb-normal-distribution","between",normalBetween(7));
 addRepairExample(distributionBanks,"mb-distribution-conditions","binomial",binomialConditions[1]);

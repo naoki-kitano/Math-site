@@ -205,6 +205,8 @@ async function sample(el){
         const left=(attr(box,"x")-50)/266,width=attr(box,"width")/266;
         rows.push([f,left,left+width,(attr(edge,"x1")-50)/266]);
       }else{
+        const ticks=pts("line").filter(l=>attr(l,"y1")===126&&attr(l,"y2")>126);
+        if(!ticks.length||ticks.some(l=>attr(l,"y2")>132))throw Error("normal axis tick extends into the number labels");
         const zone=el.querySelector('rect[data-area="given"]');
         const second=el.querySelector('rect[data-area="add"],rect[data-area="remove"]');
         const lo=(attr(zone,"x")-180)/48;

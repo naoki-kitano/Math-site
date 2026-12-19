@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="distribution-cases"){
-      check(labels.length===(task.mode==="support"?8:0),"density bounds");
+      check(labels.length===(task.mode==="support"?8:task.mode==="shape"?11:0),"distribution labels");
     }else if(kind==="triangle-sides"){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
@@ -2343,6 +2343,27 @@ export async function sampleLinked(svg,{kind,task}){
     if(t===1)compare(total/(4*unit*unit),spread?11:27);
   }
   function distributionCases(t){
+    if(task.mode==="shape"){
+      const plots=all("[data-chance]");
+      compare(plots.length,2);
+      for(const [i,plot] of plots.entries()){
+        const p=val(plot,"data-chance");
+        compare(p,i?.5+Math.round(45*Math.min(1,Math.max(0,(t-.08)/.75)))/100:.5);
+        const bars=[...plot.querySelectorAll("rect")];
+        compare(bars.length,41);
+        let mass=0,mean=0,variance=0,term=(1-p)**40;
+        for(const [k,r] of bars.entries()){
+          const q=val(r,"height")/390;
+          compare(val(r,"x")+val(r,"width")/2,46+7*k);
+          compare(val(r,"y"),149-390*q);
+          compare(100*q,100*term);
+          mass+=q;mean+=k*q;variance+=(k-40*p)**2*q;
+          term*=(40-k)*p/((1-p)*(k+1));
+        }
+        compare(mass,1);compare(mean,40*p);compare(variance,40*p*(1-p));
+      }
+      return;
+    }
     if(task.mode==="support"){
       const x=attr("[data-area]","x"),width=attr("[data-area]","width");
       compare(x,48+29*4);

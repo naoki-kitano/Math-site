@@ -3,7 +3,7 @@ import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type DistributionCasesTask={mode:"positions"|"support"};
+export type DistributionCasesTask={mode:"positions"|"support"|"shape"};
 const ink="#14304c",teal="#006c74",gold="#915100";
 
 function Positions({t}:{t:number}){
@@ -45,8 +45,40 @@ function Support({t}:{t:number}){
  </svg>;
 }
 
+// Equal scales for the whole sweep. Sum over successes, including both endpoints.
+function binomialMass(p:number){
+ let choose=1;
+ return Array.from({length:41},(_,k)=>{
+   if(k>0)choose=choose*(41-k)/k;
+   return choose*p**k*(1-p)**(40-k);
+ });
+}
+const symmetric=binomialMass(.5);
+function Shape({t}:{t:number}){
+ const p=(50+Math.round(45*phase(t,.08,.83)))/100;
+ const x=(k:number)=>46+k*7;
+ const y=(q:number)=>149-q*390;
+ return <svg role="img" aria-label="40回の成功回数。成功確率0.5では20回の左右で対称。0.95では右端の40回付近に集まり、左に裾を引く。" data-time={t} viewBox="0 0 362 186" fill="none">
+   {[.1,.2].map(q=><g key={q}>
+      <path d={`M41 ${y(q)}H334`} stroke="#d6e0e9"/>
+      <Label x={21} y={y(q)} tex={String(q)} color={ink} width={40}/>
+   </g>)}
+   <path d="M39 35V149H335" stroke="#637c94" strokeWidth={1.4}/>
+   <Label x={66} y={17} width={127} tex="P(X=k)" color={ink}/>
+   {([[.5,symmetric,teal],[p,binomialMass(p),gold]] as const).map(([value,heights,color],i)=>
+     <g key={i} data-chance={value} opacity={i?phase(t,.08,.34):1}>
+       {heights.map((q,k)=><rect key={k} x={x(k)-3} y={y(q)} width={6} height={390*q} fill={color}/>)}
+       <Label x={i?233:113} y={i?35:47} tex={`p=${value}`} color={color} width={100}/>
+     </g>
+   )}
+   {[0,10,20,30,40].map(k=><Label key={k} x={x(k)} y={169} width={34} tex={String(k)} color={ink}/>)}
+   <Label x={349} y={148} width={23} tex="k" color={ink}/>
+ </svg>;
+}
+
 function Sample({task,reduced}:{task:DistributionCasesTask;reduced:boolean}){
  const t=useSweep(reduced,3400);
+ if(task.mode==="shape")return <Shape t={t}/>;
  return task.mode==="positions"?<Positions t={t}/>:<Support t={t}/>;
 }
 
