@@ -15,8 +15,16 @@ export const rightTriangle=topic("m1-right-triangle","直角三角形と辺の�
  m`直角でない一つの角に着目すると、残る二辺は「その角の向かい」と「その角に隣り合う辺」に分かれます。隣り合う二辺のうち斜辺でない方を使うので、まず斜辺を確定します。`,
  m`三平方の定理は、斜辺の長さを $c$、他の二辺を $a,b$ として $a^2+b^2=c^2$。直角三角形であることが前提です。斜辺以外を求めるときは、二乗の和ではなく差になります。`,
 ],"図の向きではなく、直角と着目する角から辺を決めます。",[
- {id:"side-roles",title:"角を決めて三つの辺を読む",why:"直角の向かいを先に決め、その後で着目する角の向かいと隣を区別します。",sample:sideRoles("ABC",2,0),items:[sideRoles("ABC",2,1),sideRoles("PQR",1,0),sideRoles("ABC",0,2),sideRoles("XYZ",2,0),sideRoles("PQR",0,1),sideRoles("ABC",1,2),sideRoles("XYZ",0,2),sideRoles("PQR",2,1)]},
- {id:"pythagoras",title:"斜辺の二乗を見分ける",why:"未知の辺が斜辺かどうかを先に確かめます。",sample:pythagoras(3,4,5,"leg"),items:[pythagoras(3,4,5,"hyp"),pythagoras(5,12,13,"leg"),pythagoras(6,8,10,"hyp"),pythagoras(8,15,17,"leg"),pythagoras(9,12,15,"hyp"),pythagoras(12,16,20,"leg")]},
+ {id:"side-roles",title:"角を決めて三つの辺を読む",why:"直角の向かいを先に決め、その後で着目する角の向かいと隣を区別します。",sample:sideRoles("ABC",2,0),
+  example:{title:"角を替えると何が変わるか",prompt:m`$\angle R=90^\circ$ の三角形 $PQR$ です。斜辺と、角 $P,Q$ それぞれの向かいの辺を答えなさい。`,steps:[
+    {title:"",text:m`直角の頂点 $R$ を含まない $\textcolor{#936114}{PQ}$ が斜辺です。角 $P$ の向かいは、$P$ を含まない $\textcolor{#176c82}{QR}$ です。`,drawing:{kind:"triangle-focus",task:{focus:"P"}}},
+    {title:"",text:m`角 $Q$ を見ると、向かいは $Q$ を含まない $\textcolor{#176c82}{PR}$ に替わります。直角は $R$ のままなので、斜辺は $\textcolor{#936114}{PQ}$ です。`,drawing:{kind:"triangle-focus",task:{focus:"Q"}}},
+  ]},items:[sideRoles("ABC",2,1),sideRoles("PQR",1,0),sideRoles("ABC",0,2),sideRoles("XYZ",2,0),sideRoles("PQR",0,1),sideRoles("ABC",1,2),sideRoles("XYZ",0,2),sideRoles("PQR",2,1)]},
+ {id:"pythagoras",title:"斜辺の二乗を見分ける",why:"未知の辺が斜辺かどうかを先に確かめます。",sample:pythagoras(3,4,5,"leg"),
+  example:{title:"斜辺と残る辺",prompt:m`$\angle R=90^\circ$ の三角形 $PQR$ で、$PQ=15$、$QR=9$ です。$PR=x$ を求めなさい。`,steps:[
+    {title:"",text:m`直角 $R$ の向かいが斜辺 $\textcolor{#936114}{PQ}$ です。三平方の定理で、$\textcolor{#176c82}{x}$ と $\textcolor{#675597}{9}$ をそれぞれ二乗して足します。`,tex:m`\textcolor{#176c82}{x^2}+\textcolor{#675597}{9^2}=\textcolor{#936114}{15^2}`,drawing:{kind:"triangle-focus",task:{focus:"length"}}},
+    {title:"",text:m`両辺から $9^2$ を引くと、$x^2=225-81=144$。長さは正なので $x=12$ です。`,transfer:{"source":"x^2+\\textcolor{#675597}{9^2}=15^2","target":"x^2=15^2-\\textcolor{#675597}{9^2}","parts":[{"tex":"9^2","color":"#675597"}]}},
+  ]},items:[pythagoras(3,4,5,"hyp"),pythagoras(5,12,13,"leg"),pythagoras(6,8,10,"hyp"),pythagoras(8,15,17,"leg"),pythagoras(9,12,15,"hyp"),pythagoras(12,16,20,"leg")]},
 ],[anglePrep,lengthPrep]);
 repairCases(rightTriangle,"pythagoras",["1"]);
 splitTrigOperation(rightTriangle,"pythagoras",[
@@ -44,14 +52,20 @@ function scaledRatio(o:number,a:number,h:number,k:2|3):Worked{
    drawing:{kind:"right-triangle",task:{opposite:o,adjacent:a,hypotenuse:h,focus:"theta",scale:k}}};
  return item;
 }
+function ratioExample(title:string,item:Worked){
+ if(!item.first)throw Error("Missing side selection in "+title);
+ return {title,prompt:item[0],steps:[item.first,{title:"",text:item[3]}]};
+}
 export const trigMeaning=topic("m1-trig-meaning","三角比の意味","同じ角なら、三角形を拡大しても辺の比は変わりません。",[
  m`ここでは $0^\circ<\theta<90^\circ$。直角三角形で $\sin\theta$（サイン）は「向かいの辺÷斜辺」、$\cos\theta$（コサイン）は「斜辺でない隣の辺÷斜辺」、$\tan\theta$（タンジェント）は「向かいの辺÷斜辺でない隣の辺」です。`,
  m`式では $\sin\theta=\frac{\text{向かい}}{\text{斜辺}}$、$\cos\theta=\frac{\text{隣}}{\text{斜辺}}$、$\tan\theta=\frac{\text{向かい}}{\text{隣}}$。三つとも長さではなく比なので、長さの単位は付きません。`,
  m`同じ鋭角を含む直角三角形は相似です。辺が同じ倍率で伸びるため、対応する辺の比は変わりません。三角比は三角形の大きさではなく角で決まります。`,
  m`着目する角をもう一つの鋭角に変えると、向かいと隣が入れ替わります。辺に固定された「サインの辺」があるわけではありません。`,
 ],"角を一つ決め、必要な二辺の比を書きます。",[
- {id:"trig-ratios",title:"辺の対応を三つの比へ",why:"斜辺を固定し、着目する角を基準に分子と分母を決めます。",sample:trigRatios(3,4,5),items:[trigRatios(21,20,29),trigRatios(5,12,13),trigRatios(12,5,13,"B"),trigRatios(8,15,17,"B"),trigRatios(15,8,17),trigRatios(14,48,50,"B"),trigRatios(48,14,50),trigRatios(40,42,58,"B")]},
- {id:"similarity-ratio",title:"大きさを変えても比は同じ",why:"長さに掛かった倍率は分子と分母で約分されます。",sample:scaledRatio(3,4,5,2),items:[scaledRatio(4,3,5,3),scaledRatio(5,12,13,2),scaledRatio(12,5,13,3),scaledRatio(8,15,17,2),scaledRatio(15,8,17,3),scaledRatio(21,20,29,2)]},
+ {id:"trig-ratios",title:"辺の対応を三つの比へ",why:"斜辺を固定し、着目する角を基準に分子と分母を決めます。",sample:trigRatios(3,4,5),
+  example:ratioExample("角を替えて三つの比を作る",trigRatios(12,9,15,"B")),items:[trigRatios(21,20,29),trigRatios(5,12,13),trigRatios(12,5,13,"B"),trigRatios(8,15,17,"B"),trigRatios(15,8,17),trigRatios(14,48,50,"B"),trigRatios(48,14,50),trigRatios(40,42,58,"B")]},
+ {id:"similarity-ratio",title:"大きさを変えても比は同じ",why:"長さに掛かった倍率は分子と分母で約分されます。",sample:scaledRatio(3,4,5,2),
+  example:ratioExample("角を変えずに辺を伸ばす",scaledRatio(12,9,15,2)),items:[scaledRatio(4,3,5,3),scaledRatio(5,12,13,2),scaledRatio(12,5,13,3),scaledRatio(8,15,17,2),scaledRatio(15,8,17,3),scaledRatio(21,20,29,2)]},
 ],[ratioPrep,anglePrep]);
 function special(a:30|45|60,k:0|1|2):Worked{
  const name=["sin","cos","tan"][k],value=specialValues[a][k]!;

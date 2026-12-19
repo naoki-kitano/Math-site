@@ -23,7 +23,8 @@ export function trigTopic(slug:string,title:string,description:string,intro:stri
  const bank=topic(slug,title,description,intro,rule,skills,prep);bank.lesson.chapter="図形と計量";
  for(const e of bank.exercises)if(includesResult.has(e.family))e.answerInSteps=true;
  for(const example of bank.lesson.examples){
-  if(includesResult.has(example.id))example.steps=example.steps.slice(0,2);
+  // Only generated three-line examples have a redundant answer line.
+  if(includesResult.has(example.id)&&!skills.find(s=>s.id===example.id)?.example)example.steps=example.steps.slice(0,2);
  }
  for(const skill of [...skills,...prep]){
   if(!includesResult.has(skill.id))continue;

@@ -28,10 +28,8 @@ function emphasize(f:TrigFigure,first:TriangleSide,second?:TriangleSide){
   edge.color=key===first?teal:key===second?ochre:undefined;
  }
 }
-const ratioTriangle=tri("着目する角から辺を読む",m`$\angle C=90^\circ$。$\angle A$ の向かいは $BC$、斜辺は $AB$、残る隣の辺は $AC$ です。`,4,5,Math.acos(4/5)*180/Math.PI,["A","B","C"],["3","4","5"],[[0,2,1]]);
 // All lengths are Euclidean in the plane. Perspective drawings are explicitly identified.
 export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
- "m1-right-triangle":[ratioTriangle,{...ratioTriangle,title:"斜辺と残る辺",description:m`$AB=5,BC=3$。$AC^2=AB^2-BC^2$ と、斜辺の二乗から引きます。`}],
  "m1-special-angles":[
   tri("正三角形の半分",m`$\angle A=30^\circ$。$\tan A=\frac1{\sqrt3}$。斜辺の長さ $2$ は正接には使いません。`,Math.sqrt(3),2,30,[m`A\ (30^\circ)`,"B","C"],["1",m`\sqrt3`,"2"],[[0,2,1]]),
   tri("直角二等辺三角形",m`$\angle A=45^\circ$。$\sin A=\frac2{2\sqrt2}=\frac{\sqrt2}{2}$。`,2,2*Math.sqrt(2),45,[m`A\ (45^\circ)`,"B","C"],["2","2",m`2\sqrt2`],[[0,2,1]]),
@@ -83,7 +81,6 @@ export const mathOneTrigCoordinateFigures:Record<string,(CoordinateView|undefine
  "m1-equal-sines":[["equal",0,1],["equal",4,2]],
 };
 const startingNotes:Record<string,string[]>={
- "m1-right-triangle":[m`直角は $C$。まずその向かいの辺を探します。`,m`$AB=5,BC=3$。求める長さは $AC=x$ です。`],
  "m1-special-angles":[m`$30^\circ$ の向かいと、斜辺でない隣の辺を使います。`,m`$45^\circ$ の向かいと斜辺を使います。`],
  "m1-trig-sides-angles":[m`$\theta=\angle A$。向かいは $BC=4$、斜辺は $AB=x$ です。`,m`$\theta=\angle A$。余弦が $\frac12$ なので、$AC:AB=1:2$ とします。`],
  "m1-sine-law":[m`$a$ と $A$、$b$ と $B$ が向かい合う組です。`,m`$a=2,A=30^\circ,B=90^\circ$。求める辺は $b$ です。`],
@@ -100,19 +97,11 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
  const f:TrigFigure={...source,points:source.points.map(p=>({...p})),edges:source.edges.map(e=>({...e}))};
  const full=complete??step===undefined;
  if(!full)f.description=startingNotes[slug]?.[index]??f.description;
- if(slug==='m1-right-triangle'){
-  if(index===0){f.edges.forEach(e=>{e.label=undefined;});f.description=full?m`直角 $C$ の向かいが斜辺です。$A$ の向かいは $BC$、残る隣は $AC$ です。`:startingNotes[slug][index];}
-  else f.edges[1].label=full?'4':'x';
- }
  if(slug==='m1-trig-sides-angles'){
   f.edges[index===0?1:0].label=undefined;
   emphasize(f,index===0?"BC":"AC","AB");
   f.angle={vertex:0,a:1,b:2,radius:22,color:teal,
    ...(index===1?{tex:full?m`60^\circ`:m`\theta`,distance:48}:{})};
- }
- if(slug==='m1-right-triangle'){
-  emphasize(f,index===0?"BC":"AC","AB");
-  if(index===0)f.angle={vertex:0,a:1,b:2,radius:22,color:teal};
  }
  if(slug==='m1-special-angles'){
   emphasize(f,"BC",index===0?"AC":"AB");

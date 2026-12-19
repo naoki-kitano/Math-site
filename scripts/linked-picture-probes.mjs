@@ -69,6 +69,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
     }else if(kind==="quadratic-model"){
       check(labels.length===(task.mode==="intersect"?(task.touch?5:7):task.mode==="perimeter"?3:6),"missing dimensions or coordinates");
+    }else if(kind==="triangle-focus"){
+      check(labels.map(l=>l.name).join() === (task.focus==="length"?"P,Q,R,x,9,15":"P,Q,R"),"mislabeled right triangle");
     }else if(kind==="quadratic-region"){
       check(labels.length===(task.k===0?4:5),"missing crossing or minimum label");
     }else if(kind==="parabola-motion"){
@@ -111,7 +113,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -878,6 +880,18 @@ export async function sampleLinked(svg,{kind,task}){
         check((p.getAttribute("fill")==="#fff")!==time,"open vs closed endpoint");
       });
     }
+  }
+  function triangleFocus(t){
+    const p=task.focus==="P",length=task.focus==="length";
+    const progress=x=>Math.min(1,Math.max(0,x));
+    const hyp=p?progress(t/.37):length?progress(t/.43):1;
+    const q=progress(p?(t-.46)/.48:length?(t-.46)/.5:(t-.12)/.79);
+    compare(attr("[data-hyp]","x2"),53+250*hyp);
+    compare(attr("[data-hyp]","y2"),165);
+    const dx=attr("[data-opposite]","x2")-213,dy=attr("[data-opposite]","y2")-45;
+    compare(dx,(p?90:-160)*q);compare(dy,120*q);
+    compare(Math.hypot(dx,dy)/250,(p?9:12)/15*q);
+    check(length?!all("[data-angle]").length:required("[data-angle]").getAttribute("d").startsWith(p?"M80":"M276"),"wrong reference angle");
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -3579,6 +3593,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="quadratic-trace")quadraticTrace(t);
       else if(kind==="quadratic-region")quadraticRegion(t);
       else if(kind==="quadratic-model")quadraticModel(t);
+      else if(kind==="triangle-focus")triangleFocus(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
