@@ -145,6 +145,14 @@ async function layout(at,description){
       const html=formula.querySelector(".katex-html");
       return rect(html).width?html:formula.querySelector(".katex-mathml semantics>:first-child");
     });
+    // Some diagrams (e.g. coin sequences) are entirely in Japanese. A
+    // foreignObject includes spare space, so compare the painted text.
+    for(const words of el.querySelectorAll("foreignObject .moving-label")){
+      if(words.querySelector("[data-tex]")||!words.textContent.trim())continue;
+      const text=document.createRange();
+      text.selectNodeContents(words);
+      glyphs.push({textContent:words.textContent,getBoundingClientRect:()=>text.getBoundingClientRect()});
+    }
     if(!glyphs.length||glyphs.some(t=>!t||!rect(t).width))collisions.push(["missing label"]);
     for(const [i,a] of glyphs.entries()){
       const p=rect(a);

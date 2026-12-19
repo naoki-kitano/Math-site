@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="outcome-space"){
+      const n={toss:0,weight:5,both:20,sum:15};
+      check(labels.length===n[task.mode],"missing outcomes");
     }else if(kind==="grouping-cases"){
       check(labels.length===(task.mode==="exclude"?(val(svg,"data-time")>=.27?8:12):15),"missing card or player");
     }else if(kind==="counting-results"){
@@ -1516,6 +1519,58 @@ export async function sampleLinked(svg,{kind,task}){
         compare(val(el,"y")+14,66+71*i+dir*(j<2?0:17*Math.sin(turn)));
       });
     });
+  }
+  function outcomeSpace(t){
+    const phase=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
+    const {mode}=task;
+    if(mode==="toss"){
+      const rows=all("[data-flips]"),texts=rows.map(e=>[...e.querySelectorAll(".moving-label")].map(n=>n.textContent).join(""));
+      check(texts.join(" ")==="□裏□ 表裏□ 表裏表 表裏裏 裏裏□ 裏裏表 裏裏裏","wrong free positions");
+      const first=phase(t,.03,.37),last=phase(t,.43,.87);
+      let n=0;
+      for(const e of rows.slice(1)){
+        const top=e.dataset.flips.endsWith("□");
+        compare(val(e.parentElement,"opacity"),phase(top?first:last,.6,1));
+        if(top)n++;
+      }
+      check(n===2,"first split");
+      all("[data-level]").forEach(e=>compare(val(e,"x2")-val(e,"x1"),45*(e.dataset.level==="1"?first:last)));
+    }else if(mode==="sum"){
+      const rolls=all("[data-roll]");
+      check(new Set(rolls.map(e=>e.dataset.roll)).size===36,"missing dice rolls");
+      rolls.forEach((e,i)=>{
+        const a=1+Math.floor(i/6),b=i%6+1,s=a+b,rect=e.querySelector("rect");
+        compare(Number(e.dataset.roll),10*a+b);
+        compare(val(rect,"x"),73+(b-1)*46);
+        compare(val(rect,"y"),62+(a-1)*34);
+        const output=e.querySelector("[data-tex]");
+        if(s===2||s===11){
+          check(output?.dataset.tex===String(s),"wrong total");
+          compare(val(e.querySelector("g"),"opacity"),s===2?phase(t,.05,.35):phase(t,.43+.17*(a-5),.72+.17*(a-5)));
+        }else check(!output,"extra total");
+      });
+    }else{
+      const balls=all("[data-id]"),p=phase(t,.08,.75);
+      balls.forEach((e,i)=>{
+        const number=Number(e.dataset.id),dot=e.querySelector("circle");
+        check(dot.getAttribute("stroke")===(number===5?"#2768a6":"#aa403d"),"colour of "+number);
+        check(e.querySelector("[data-tex]").dataset.tex===String(number),"ball label");
+        if(mode==="weight"){
+          compare(val(dot,"cx"),52+(i+p*(number-1-i))*64);
+          compare(val(dot,"cy"),87-(number===5?62*Math.sin(p*Math.PI):0));
+        }
+        for(const b of balls.slice(i+1)){
+          const mark=b.querySelector("circle");
+          check(Math.hypot(val(dot,"cx")-val(mark,"cx"),val(dot,"cy")-val(mark,"cy"))>=39,"numbered balls overlap");
+        }
+      });
+      if(mode==="both"){
+        const trials=all("[data-combination]");
+        check(trials.map(e=>[...e.querySelectorAll("[data-id]")].map(v=>v.dataset.id).join("")).join(" ")===
+          "12 13 23 14 24 34 15 25 35 45","duplicate pair or wrong colour group");
+        trials.forEach((e,i)=>compare(val(e.querySelector("g"),"opacity"),phase(t,.065*i,.065*i+.24)));
+      }else check(balls.map(e=>e.dataset.id).join("")==="12534","missing single ball");
+    }
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -4241,6 +4296,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="order-patterns")orderPatterns(t);
       else if(kind==="counting-results")countingResults(t);
       else if(kind==="grouping-cases")groupingCases(t);
+      else if(kind==="outcome-space")outcomeSpace(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
