@@ -13,32 +13,73 @@ export const mathASpaceTopics=[
  "二点から等距離の点を二つ作ると、垂直二等分線が引けます。角では、三辺がそれぞれ等しい二つの三角形を作り、合同から二等分を説明します。",
  "円弧は等しい距離を表すため、根拠とともに図に残します。"
  ],"等距離の条件を円弧で作り、合同を使って理由を説明します。",[
- S("construct-segment","両端から等距離の二点を作る","二つの交点を作るため、円の半径は元の線分の半分より大きくします。",bisectors("bisect-segment")),
- S("construct-angle","合同な三角形を作る","頂点から等距離の二点と、そこから等距離の交点を使います。",bisectors("bisect-angle"))
+ {...S("construct-segment","両端から等距離の二点を作る","二つの交点を作るため、円の半径は元の線分の半分より大きくします。",bisectors("bisect-segment")),
+  example:{title:"円弧が二か所で交わるには",prompt:m`線分 $AB$ の垂直二等分線を作ります。なぜコンパスを $AB$ の半分より広く開きますか。`,steps:[
+    {title:"",text:m`半分だと二円は一点で接します。二点で交わるように、$A,B$ を中心に $AB$ の半分より大きい同じ半径で円弧を描き、交点 $P,Q$ を結びます。`,drawing:{kind:"compass",task:{kind:"bisect-segment",angle:0,step:0}}},
+    {title:"",text:m`$PA=PB$、$QA=QB$、$PQ$ は共通。三辺が等しく $\triangle APQ\equiv\triangle BPQ$ なので、$\angle APQ=\angle BPQ$ です。`,drawing:{kind:"compass",task:{kind:"bisect-segment",angle:0,step:1}}},
+    {title:"",text:m`$PQ$ と $AB$ の交点を $M$ とします。$PA=PB$、$PM$ は共通で挟む角も等しく、$\triangle APM\equiv\triangle BPM$。よって $AM=BM$ で、$M$ の等しい二角は和が $180^\circ$ なので各 $90^\circ$ です。`,drawing:{kind:"compass",task:{kind:"bisect-segment",angle:0,step:2}}},
+  ]}},
+ {...S("construct-angle","合同な三角形を作る","頂点から等距離の二点と、そこから等距離の交点を使います。",bisectors("bisect-angle")),
+  example:{title:"開きを変えずに角を二等分する",prompt:m`鈍角 $\angle AOB$ の二等分線を、目盛りのない定規とコンパスで作ります。どうすれば合同な三角形ができますか。`,steps:[
+    {title:"",text:m`$O$ を中心に円弧を描き、両辺との交点を $P,Q$ とします。同じ半径なので $OP=OQ$ です。`,drawing:{kind:"compass",task:{kind:"bisect-angle",angle:55,opening:110,step:0}}},
+    {title:"",text:m`開きを変えず、$P,Q$ を中心に角の内側で円弧を交わらせます。$O$ 以外の交点を $R$ とし、半直線 $OR$ を引きます。`,drawing:{kind:"compass",task:{kind:"bisect-angle",angle:55,opening:110,step:1}}},
+    {title:"",text:m`$OP=OQ$、$PR=QR$、$OR$ は共通。三辺が等しく $\triangle OPR\equiv\triangle OQR$ なので、$\angle POR=\angle ROQ$ です。`,drawing:{kind:"compass",task:{kind:"bisect-angle",angle:55,opening:110,step:2}}},
+  ]}}
  ],sections[0]),
  T("construction-perpendicular","垂線と平行線の作図","直角を作り、必要な点を通る直線を引きます。",[
  "直線外の点から円を描き、直線上に等距離の二点を取ります。その二点の垂直二等分線が、元の点を通る垂線になります。接するだけでなく二交点を取れる半径を選びます。",
  "直線上の点で垂線を作るには、その点を中心とする円で直線上に等距離の二点を取り、二点の垂直二等分線を作ります。",
  "同じ平面で同じ直線に垂直な二直線は平行です。外点から垂線を作り、その点でもう一度垂線を作ると平行線になります。"
  ],"同じ距離を円で取り、垂直を二回使えば平行線になります。",[
- S("construct-perpendicular","外点を通る垂線を作る","元の直線上に、外点から等距離の二点を作ります。",straightLines("perpendicular")),
- S("construct-parallel","垂直を二回使う","二回目の垂線も、指定された点を通るように作ります。",straightLines("parallel"))
+ {...S("construct-perpendicular","外点を通る垂線を作る","元の直線上に、外点から等距離の二点を作ります。",straightLines("perpendicular")),
+  example:{title:"垂線を引くための二点",prompt:m`右上がりの直線と、その上側に点 $P$ があります。定規とコンパスで $P$ から垂線を引くには、直線上にどんな二点を取りますか。`,steps:[
+    {title:"",text:m`$P$ から等距離の二点です。直線と二点 $A,B$ で交わるまでコンパスを開き、$P$ を中心に円弧を描くと $PA=PB$ です。`,drawing:{kind:"compass",task:{kind:"perpendicular",angle:23,side:1,step:0}}},
+    {title:"",text:m`同じ開きで $A,B$ を中心に円弧を描き、直線を挟んで $P$ と反対側に交点 $Q$ を作ります。$P,Q$ を結びます。`,drawing:{kind:"compass",task:{kind:"perpendicular",angle:23,side:1,step:1}}},
+    {title:"",text:m`$PA=PB$、$QA=QB$ なので、$P,Q$ はともに $AB$ の垂直二等分線上にあります。したがって $PQ\perp AB$ です。`,drawing:{kind:"compass",task:{kind:"perpendicular",angle:23,side:1,step:2}}},
+  ]}},
+ {...S("construct-parallel","垂直を二回使う","二回目の垂線も、指定された点を通るように作ります。",straightLines("parallel")),
+  example:{title:"垂線を二度引く理由",prompt:m`右上がりの直線と、その上側に点 $P$ があります。$P$ を通る平行な直線を、垂線の作図でどう作りますか。`,steps:[
+    {title:"",text:m`まず $P$ から元の直線に垂線を引きます。$P$ を中心に円弧を描き、直線上に $PA=PB$ となる二点 $A,B$ を取ります。`,drawing:{kind:"compass",task:{kind:"parallel",angle:23,side:1,step:0}}},
+    {title:"",text:m`同じ開きで $A,B$ を中心に円弧を描き、$P$ と反対側に交点 $Q$ を作ります。$P,Q$ は $A,B$ から等距離なので $PQ\perp AB$ です。`,drawing:{kind:"compass",task:{kind:"parallel",angle:23,side:1,step:1}}},
+    {title:"",text:m`今度は $P$ で $PQ$ に垂線を引きます。中心 $P$ の円と直線 $PQ$ の交点を $T,U$ とし、$T,U$ を中心に $PT$ より大きい同じ半径の円弧を描きます。`,drawing:{kind:"compass",task:{kind:"parallel",angle:23,side:1,step:2}}},
+    {title:"",text:m`円弧の交点 $C,D$ を結ぶと、$TU$ の垂直二等分線が中点 $P$ を通ります。同じ平面で $CD$ と $AB$ はともに $PQ$ に垂直なので、$CD\parallel AB$ です。`,drawing:{kind:"compass",task:{kind:"parallel",angle:23,side:1,step:3}}},
+  ]}}
  ],sections[0]),
  T("construction-division","線分の等分と内分の作図","等しい間隔と平行線を使って、線分を分けます。",[
  "元の線分をいきなり等分する代わりに、別の半直線上に等しい区間を並べます。コンパスの幅を変えなければ、等しい長さを繰り返し取れます。",
  "最後の点と元の線分の端を結び、それに平行な線を途中の点から作ります。相似により、等しい区間が元の線分上でも等しい区間に対応します。",
  m`$2:3$ に分けるなら、全体に対応する区間数は $2+3=5$。始点から二つ分の位置を移します。`
  ],"比の和を全体に対応させ、平行線で位置を移します。",[
- S("construct-equal-parts","等間隔を平行線で移す",m`点 $A$ から、直線 $AB$ 上にない半直線を引きます。`,divisions("divide")),
- S("construct-ratio","比の和で全体を分ける","指定の比に対応する位置から平行線を作ります。",divisions("ratio"))
+ {...S("construct-equal-parts","等間隔を平行線で移す",m`点 $A$ から、直線 $AB$ 上にない半直線を引きます。`,divisions("divide")),
+  example:{title:"等間隔を平行線で移す",prompt:m`目盛りのない定規とコンパスで線分 $AB$ を $4$ 等分します。$A$ から三つ目の分点を $P$ とすると、$AP:PB$ は？`,steps:[
+    {title:"",text:m`別の半直線なら、区間の長さを自由に選べます。$A$ から 直線 $AB$ 上にない半直線を引き、同じ開きで四つの等しい区間を取ります。`,drawing:{kind:"compass",task:{kind:"divide",angle:0,count:4,part:3,step:0}}},
+    {title:"",text:m`最後の印 $C$ と $B$ を結び、途中の各印から $CB$ に平行な直線を引きます。三つ目の印 $D$ を通る平行線と $AB$ の交点が $P$ です。`,drawing:{kind:"compass",task:{kind:"divide",angle:0,count:4,part:3,step:1}}},
+    {title:"",text:m`$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AP:AB=AD:AC$ なので、印が一つ進むと $AB$ の $\frac{1}{4}$ ずつ進みます。三つ目なら $AP:PB=3:1$ です。`,drawing:{kind:"compass",task:{kind:"divide",angle:0,count:4,part:3,step:2}}},
+  ]}},
+ {...S("construct-ratio","比の和で全体を分ける","指定の比に対応する位置から平行線を作ります。",divisions("ratio")),
+  example:{title:"比の和で全体を分ける",prompt:m`線分 $AB$ を $AP:PB=3:5$ に内分する点 $P$ を作ります。補助の半直線に同じ長さを何回取りますか。`,steps:[
+    {title:"",text:m`全体は $3+5=8$ 区間です。$A$ から直線 $AB$ 上にない半直線を引き、コンパスで同じ長さを $8$ 回取ります。`,drawing:{kind:"compass",task:{kind:"ratio",angle:0,count:8,part:3,step:0}}},
+    {title:"",text:m`三つ目の印を $D$、最後を $C$ とします。$C,B$ を結び、$D$ を通る $CB$ の平行線と $AB$ の交点を $P$ とします。`,drawing:{kind:"compass",task:{kind:"ratio",angle:0,count:8,part:3,step:1}}},
+    {title:"",text:m`$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AP:AB=AD:AC=3:8$ です。残りの $5$ 区間が $PB$ に当たるので、$AP:PB=3:5$ です。`,drawing:{kind:"compass",task:{kind:"ratio",angle:0,count:8,part:3,step:2}}},
+  ]}}
  ],sections[0]),
  T("construction-tangents","円の接線の作図","接点で半径に垂直になることを使って、接線を引きます。",[
  "円上の点が接点として分かっているなら、その点で半径に垂線を作れば接線です。",
  "円外の点から引く場合は、接点そのものを見つける必要があります。中心と外点を直径の両端とする円を描くと、元の円との交点で直角ができます。",
  "外点からは二本の接線が引けます。円上なら一本、円内からは引けません。点の位置の条件を確認してから作図します。"
  ],"求める接点で、半径と接線の直角を作ります。",[
- S("construct-tangent-at","円上の点で垂線を作る","接点が分かっているときは半径から始めます。",tangents("tangent-point")),
- S("construct-tangent-from","直径に対する直角を使う","中心と外点を結ぶ線分の中点が、補助円の中心です。",tangents("tangent-outside"))
+ {...S("construct-tangent-at","円上の点で垂線を作る","接点が分かっているときは半径から始めます。",tangents("tangent-point")),
+  example:{title:"接点が分かるとき",prompt:m`中心 $O$ の円で、円周上の点 $T$ に接線を引きます。どの直線に垂線を引きますか。`,steps:[
+    {title:"",text:m`接線は接点で半径に垂直です。まず直線 $OT$ を引きます。`,drawing:{kind:"compass",task:{kind:"tangent-point",angle:0,far:false,step:0}}},
+    {title:"",text:m`$T$ を中点にするため、中心 $T$ の円と直線 $OT$ の交点を $A,B$ とします。$A,B$ を中心に、$AT$ より大きい同じ半径で円弧を描きます。`,drawing:{kind:"compass",task:{kind:"tangent-point",angle:0,far:false,step:1}}},
+    {title:"",text:m`二つの交点を結ぶ直線は $AB$ の垂直二等分線です。中点 $T$ を通り、$OT$ に垂直なので接線です。`,drawing:{kind:"compass",task:{kind:"tangent-point",angle:0,far:false,step:2}}},
+  ]}},
+ {...S("construct-tangent-from","直径に対する直角を使う","中心と外点を結ぶ線分の中点が、補助円の中心です。",tangents("tangent-outside")),
+  example:{title:"接点を探すとき",prompt:m`中心 $O$ の円に外点 $P$ から接線を引きます。中心 $O$、半径 $OP$ の円との交点を接点にできますか。`,steps:[
+    {title:"",text:m`半径の違う同心円なので交わりません。接点で直角を作るには $OP$ を直径にします。$OP$ の垂直二等分線で中点 $M$ を取ります。`,drawing:{kind:"compass",task:{kind:"tangent-outside",angle:0,far:false,step:0}}},
+    {title:"",text:m`中心 $M$、半径 $MO$ の円を描き、元の円との交点を $T,U$ とします。$PT,PU$ を引きます。`,drawing:{kind:"compass",task:{kind:"tangent-outside",angle:0,far:false,step:1}}},
+    {title:"",text:m`直径 $OP$ に対して $\angle OTP=\angle OUP=90^\circ$。$PT,PU$ は接点で半径に垂直なので、どちらも接線です。`,drawing:{kind:"compass",task:{kind:"tangent-outside",angle:0,far:false,step:2}}},
+  ]}}
  ],sections[0]),
  T("space-lines","空間の二直線","同じ平面にあるかどうかも確かめ、二直線の位置を調べます。",[
  s.cubeIntro,

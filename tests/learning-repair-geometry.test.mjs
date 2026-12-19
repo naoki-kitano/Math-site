@@ -1773,7 +1773,9 @@ test("a prescribed contact and a pair of unknown contacts use distinct compass c
 test("a moving parallel keeps the same fraction on both rays, even in an incorrect proposal",async()=>{
   const {lessons,questionBank}=await loadContent("lessons");
   const {constructionPlan,onCircle,towards}=await loadContent("../lib/construction");
-  const entries=[...lessons.flatMap(l=>l.examples),...questionBank].filter(q=>
+  // The worked example now uses the third of four marks. Keep testing the two-part construction too.
+  const {divisions}=await loadContent("matha-constructions");
+  const entries=[...lessons.flatMap(l=>l.examples),...questionBank,divisions("divide")[0]].filter(q=>
     q.steps.some(s=>s.drawing?.kind==="compass"&&"count" in s.drawing.task));
   const counts=new Set(),proposals=[];
   for(const q of entries){
@@ -1830,7 +1832,7 @@ test("a moving parallel keeps the same fraction on both rays, even in an incorre
   }
   assert.deepEqual([...counts].sort((a,b)=>a-b),[2,3,4,5,6,7,8,9,10]);
   assert.deepEqual(proposals.sort(),[false,true]);
-  assert.equal(entries.length,26);
+  assert.equal(entries.length,27);
 });
 
 test("bisectors fold about the common side, with each compass arc passing through its named point",async()=>{
@@ -1970,9 +1972,12 @@ test("two successive perpendiculars produce a parallel through the indicated ext
 test("the moving compass arm leaves the visible point names clear without shortening its radius",async()=>{
   const {lessons,questionBank}=await loadContent("lessons");
   const {constructionPlan,onCircle,towards,armDashes}=await loadContent("../lib/construction");
+  const {bisectors,divisions,straightLines}=await loadContent("matha-constructions");
+  const generated=[...bisectors("bisect-angle"),...divisions("divide"),...divisions("ratio"),
+    ...straightLines("perpendicular"),...straightLines("parallel")];
   const seen=new Set();
   let sweeps=0,readings=0,middle=0;
-  for(const q of [...lessons.flatMap(l=>l.examples),...questionBank]){
+  for(const q of [...lessons.flatMap(l=>l.examples),...questionBank,...generated]){
     const drawing=q.steps[0]?.drawing;
     if(drawing?.kind!=="compass")continue;
     const key=JSON.stringify(drawing.task);
@@ -2016,7 +2021,7 @@ test("the moving compass arm leaves the visible point names clear without shorte
       }
     }
   }
-  assert.equal(seen.size,75);
+  assert.equal(seen.size,80);
   assert.ok(middle>0&&sweeps>250&&readings>5000);
 });
 
