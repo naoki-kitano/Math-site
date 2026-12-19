@@ -247,12 +247,25 @@ test('math B first explanations supply the definitions and the variance identity
  assert.match(seq['mb-arithmetic'].steps[0].text,/差.*一定.*公差 \$d\$/);
  assert.match(seq['mb-geometric'].steps[0].text,/掛ける.*公比 \$r\$/);
  const variance=stats['mb-variance'].steps;
- const origin=variance.findIndex(s=>s.formulas.some(f=>f.includes('4+0+0+4')));
+ const {scoreModel:sample}=await get('mathb-scores');
+ const {cards,mean,secondMoment}=sample;
+ const average=ns=>ns.reduce((sum,n)=>sum+n,0)/cards.length;
+ assert.equal(mean,average(cards));
+ assert.equal(secondMoment,average(cards.map(x=>x*x)));
+ const squares=cards.map(x=>(x-mean)**2);
+ const v=average(squares);
+ assert.equal(v,secondMoment-mean**2);
+ assert.equal(sample.sd,Math.sqrt(v));
+ assert.deepEqual(sample.areas,squares);
+ assert.match(stats['mb-expectation'].steps[1].text,/期待値/);
+ assert.ok(stats['mb-expectation'].steps[0].text.includes(cards.join(',')));
+ assert.ok(stats['mb-variance'].steps[0].text.includes(cards.join(',')));
+ const origin=variance.findIndex(s=>s.formulas.some(f=>f.includes(squares.join('+'))&&f.endsWith('='+v)));
  const moments=variance.findIndex(s=>s.formulas.includes(String.raw`V(X)=E(X^2)-\{E(X)\}^2`));
  assert.ok(origin>=0&&moments>origin);
  const lines=variance[moments].formulas;
- assert.ok(lines[0].startsWith('E(X^2)=')&&lines[0].endsWith('=6'));
- assert.equal(lines.at(-1),'V(X)=6-4=2');
+ assert.ok(lines[0].startsWith('E(X^2)=')&&lines[0].endsWith('='+secondMoment));
+ assert.equal(lines.at(-1),`V(X)=${secondMoment}-${mean**2}=${v}`);
  assert.match(stats['mb-distribution-conditions'].steps.map(s=>s.text).join(' '),/母集団.*値の平均が標本平均.*独立/);
  for(const prefix of ['', 'distributions-check-mb-']){
   assert.match(item(prefix+'distribution-conditions-normal-5').prompt,/母集団.*独立.*平均（標本平均）/);

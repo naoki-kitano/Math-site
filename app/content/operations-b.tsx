@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { scoreModel } from "./mathb-scores";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
   Arrow,
@@ -220,78 +221,48 @@ function groupsOfThree(t: number) {
   );
 }
 function meanScores(t: number, variance: boolean) {
-  const values = [0, 2, 2, 4],
-    unit = 15;
+  const {cards, mean, deviations}=scoreModel;
   if (!variance) {
-    return (
-      <>
-        {values.map((value, i) => (
-          <g key={i}>
-            <Line a={[46 + 63 * i, 122]} b={[77 + 63 * i, 122]} />
-            {Array.from({ length: value }, (_, j) => {
-              const moving = i === 3 && j >= 2;
-              const start: Point = [62 + i * 63, 112 - j * unit],
-                end: Point = moving ? [62, 112 - (j - 2) * unit] : start;
-              const at = between(start, end, t);
-              return (
-                <rect
-                  key={j}
-                  x={at[0] - 8}
-                  y={at[1] - 7 - (moving ? 26 * Math.sin(t * Math.PI) : 0)}
-                  width="16"
-                  height="14"
-                  fill={moving ? gold : teal}
-                  rx="2"
-                />
-              );
-            })}
-            {(value === 2 || t === 0 || t === 1) && (
-              <Label at={[62 + 63 * i, 142]} text={"$" + (t === 1 ? 2 : value) + "$"} />
-            )}
-          </g>
-        ))}
-        <Line a={[34, 90]} b={[282, 90]} dashed color={ink} />
-      </>
-    );
+    const x=(i:number)=>62+63*i, y=(j:number)=>112-12*j;
+    // Deal the surplus from the top down. Fill each short stack from its base.
+    const spaces=cards.flatMap((n,i)=>Array.from({length:Math.max(0,mean-n)},(_,j)=>[i,n+j]));
+    return <>
+      {cards.map((value,i)=><g key={i}>
+        <Line a={[x(i)-16,122]} b={[x(i)+16,122]}/>
+        {Array.from({length:value},(_,j)=>{
+          const moving=j>=mean,order=value-j-1;
+          const [target,level]=moving?spaces[order]:[i,j];
+          const u=moving?clamp((t-.15*order)/.4):0;
+          const px=mix(x(i),x(target),clamp((u-.18)/.52));
+          const py=mix(y(j),14,clamp(u/.18))+(y(level)-14)*clamp((u-.7)/.3);
+          return <rect data-score="" key={j} x={px-8} y={py-5.5} width={16} height={11}
+            fill={moving?gold:teal} rx={2}/>;
+        })}
+        {(t===0||t===1)&&<Label at={[x(i),143]} text={m`$${t===1?mean:value}$`}/>}
+      </g>)}
+      <Line a={[34,y(mean-.5)]} b={[282,y(mean-.5)]} dashed color={ink}/>
+    </>;
   }
-  const d = [-2, 0, 0, 2];
-  return (
-    <>
-      <Line a={[50, 88]} b={[295, 88]} color={grid} />
-      <Label at={[26, 88]} text="平均 $2$" width={50} />
-      {values.map((v, i) => {
-        const x = 56 + i * 69,
-          y = 88;
-        const width = Math.abs(d[i]) * 13;
-        return (
-          <g key={i}>
-            <Line
-              a={[x, y]}
-              b={[x, y - d[i] * 13]}
-              color={d[i] < 0 ? gold : teal}
-              weight={3}
-            />
-            {d[i] !== 0 && (
-              <rect
-                x={x}
-                y={d[i] > 0 ? y - width : y}
-                width={width * t}
-                height={width}
-                stroke={d[i] < 0 ? gold : teal}
-                fill={d[i] < 0 ? "#eadcbd" : pale}
-              />
-            )}
-            <Dot at={[x, y - d[i] * 13]} color={ink} />
-            {t === 1 && d[i] !== 0 && (
-              <Label at={[x + width / 2, y - d[i] * 6.5]} text="$4$" />
-            )}
-            <Label at={[x, 141]} text={"$" + v + "$"} />
-          </g>
-        );
-      })}
-    </>
-  );
+  const y=78;
+  return <>
+    <Line a={[50,y]} b={[307,y]} color={grid}/>
+    <Label at={[26,y]} text={m`平均 $${mean}$`} width={50}/>
+    {cards.map((v,i)=>{
+      const x=56+64*i,d=deviations[i],w=Math.abs(d)*11,h=y-d*11;
+      const color=d<0?gold:teal;
+      const label=t===1?String(d*d):d>0?"+"+d:String(d);
+      return <g key={i} data-deviation={d}>
+        <Line a={[x,y]} b={[x,h]} color={color} weight={3}/>
+        <rect x={x} y={Math.min(y,h)} width={w*t} height={w} stroke={color}
+           fill={d<0?"#eadcbd":pale}/>
+        <Dot at={[x,h]} color={ink}/>
+        {(t===0||t===1)&&<Label at={[x+w*t/2,h-Math.sign(d)*12]} color={color} text={m`$${label}$`}/>}
+        <Label at={[x,149]} text={m`$X=${v}$`} width={56}/>
+      </g>;
+    })}
+  </>;
 }
+
 function independentProducts(t: number) {
   const left = mix(132, 109, t), right = mix(240, 177, t);
   const yValues = [-1, 1];
@@ -644,18 +615,18 @@ export const operationsB: OperationMap = {
   ),
   "mb-random-variable": "existing",
   "mb-expectation": scene(
-    "等確率の得点を均等に分ける",
+    "四枚の得点を均す",
     [
-      "四枚のカードの得点は $0,2,2,4$。各カードは等確率です。得点を一個ずつ積んで表します。",
-      "右端の二個を左端へ移すと、四列が同じ高さ $2$ です。得点の合計を四枚に均した値が期待値です。",
+      m`等確率のカードの得点は $${scoreModel.cards.join(",")}$。ブロック一つが $1$ 点です。`,
+      m`右端の $${scoreModel.deviations[3]}$ 個をほかの列に分けると、どの列も $${scoreModel.mean}$ 点。この高さが期待値です。`,
     ],
     (t) => meanScores(t, false),
   ),
   "mb-variance": scene(
-    "ずれた長さを正方形の面積にする",
+    "ずれを正方形の面積に",
     [
-      "等確率のカードの得点は $0,2,2,4$。両端は平均 $2$ から反対向きに $2$ ずつ離れています。",
-      m`ずれの二乗は正方形の面積 $4,0,0,4$。平均は $2$ です。得点の二乗の平均から平均点の二乗を引いても、$V(X)=6-2^2=2$ です。`,
+      m`等確率のカードの得点は $${scoreModel.cards.join(",")}$。平均 $${scoreModel.mean}$ からの差は $${scoreModel.deviations.join(",")}$ です。`,
+      m`ずれの長さを一辺にすると、正方形の面積は $${scoreModel.areas.join(",")}$。その平均が分散 $${scoreModel.variance}$ です。`,
     ],
     (t) => meanScores(t, true),
   ),

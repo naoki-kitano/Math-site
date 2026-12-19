@@ -1,3 +1,4 @@
+import {scoreModel} from './mathb-scores';
 import type {FormulaLesson, FormulaStep} from './formula-correspondence';
 
 const m = String.raw;
@@ -5,22 +6,23 @@ const step = (label: string, text: string, formulas: string[] = []): FormulaStep
 const diagram = (kind: string, stage: number, animated = true) => ({kind: `mb-statistics-${kind}`, stage, animated});
 const lesson = (title: string, goal: string, steps: FormulaStep[]): FormulaLesson => ({title, goal, steps, check: ''});
 
+const {cards,mean,deviations,areas,squares,secondMoment,variance,sd}=scoreModel;
 export const mathBStatisticsCorrespondence: Record<string, FormulaLesson> = {
   'mb-random-variable': lesson('同じ値になる結果を集める', '結果を一つずつ確率変数の値に結び付けます。', [
-    {...step('結果を並べる', m`公平な硬貨を独立に二回投げます。四つの並びは等確率。$X$ は表の回数です。`), diagram: diagram('coins', 0)},
-    {...step('同じ回数をまとめる', m`表裏と裏表は、ともに表が一回。二つの並びが $X=1$ に集まります。`), diagram: diagram('coins', 1)},
-    step('条件に合う値を足す', m`「表は一回まで」は $X=0,1$。二つは重ならないので、確率を足します。`, [m`P(X\le1)=\frac14+\frac24=\frac34`]),
+    {...step('結果を並べる', m`結果ごとに一つの値が決まる変数を確率変数といいます。公平な硬貨を独立に $2$ 回投げ、表の回数を $X$ とします。`), diagram: diagram('coins', 0)},
+    {...step('同じ回数をまとめる', m`表裏と裏表はどちらも $X=1$。各値に確率を対応させたものが確率分布です。`), diagram: diagram('coins', 1)},
+    step('条件に合う値を足す', m`四つの並びは等確率です。「表は $1$ 回まで」は $X=0,1$。重ならないので確率を足します。`, [m`P(X\le1)=\frac14+\frac24=\frac34`]),
   ]),
-  'mb-expectation': lesson('その値が何回分あるか', '値の重みを確率から読みます。', [
-    step('重みをそろえる', m`得点 $0,2,4$ の確率が順に $\frac14,\frac12,\frac14$。等確率の四枚のカードなら、得点は $0,2,2,4$ と書けます。`),
-    step('得点の平均', '同じ得点をまとめると、その得点に確率を掛けた和になります。', [m`E(X)=\frac{0+2+2+4}{4}=2`]),
-    step('二乗の平均', '二乗するのは各カードの得点。カードを引く確率は同じです。', [m`E(X^2)=\frac{0^2+2^2+2^2+4^2}{4}=6`, m`\{E(X)\}^2=2^2=4`]),
+  'mb-expectation': lesson('得点を確率で重み付けする', '値の重みを確率から読みます。', [
+    step('等確率のカード', m`得点 $X$ が $${scoreModel.values.join(",")}$ の確率は順に $\frac14,\frac12,\frac14$。等確率の $4$ 枚で表すと、$${cards.join(",")}$ です。`),
+    step('得点の平均', m`同じ得点をまとめると、各得点にその確率を掛けた和になります。これを期待値といいます。`, [m`E(X)=\frac{${cards.join("+")}}4=${mean}`,m`${cards[0]}\cdot\frac14+${cards[1]}\cdot\frac12+${cards[3]}\cdot\frac14=${mean}`]),
+    step('二乗の平均', m`$E(X^2)$ では各得点を先に二乗します。カードを引く確率は同じです。`, [m`E(X^2)=\frac{${squares.join("+")}}{4}=${secondMoment}`,m`\{E(X)\}^2=${mean}^2=${mean**2}`]),
   ]),
   'mb-variance': lesson('平均との差をどう集めるか', 'ずれの大きさを、起こりやすさで重み付けします。', [
-    step('平均を引く', m`等確率の得点 $0,2,2,4$ の平均は $2$。平均との差は $-2,0,0,2$ で、足すと打ち消し合います。`),
-    step('二乗して平均する', 'ずれを二乗すれば、両側のずれがともに散らばりに加わります。', [m`V(X)=\frac{4+0+0+4}{4}=2`]),
-    step('二乗の平均から求める', m`$(X-2)^2=X^2-4X+4$ の各項を平均します。$E(X)=2$ なので、後ろの二項の平均は $-4\times2+4=-4$ です。`, [m`E(X^2)=\frac{0+4+4+16}{4}=6`, m`V(X)=E(X^2)-\{E(X)\}^2`,m`V(X)=6-4=2`]),
-    step('元の単位に戻す', '分散の単位は得点の二乗です。非負の平方根を取ると、得点と同じ単位で読めます。', [m`\sigma=\sqrt{V(X)}=\sqrt2`]),
+    step('平均を引く', m`等確率の得点 $${cards.join(",")}$ の平均は $${mean}$。平均との差は $${deviations.join(",")}$ で、足すと打ち消し合います。`),
+    step('二乗して平均する', m`ずれを二乗すれば、両側のずれがともに散らばりに加わります。この二乗の平均が分散です。`, [m`V(X)=\frac{${areas.join("+")}}4=${variance}`]),
+    step('二乗の平均から求める', m`$(X-${mean})^2=X^2-${2*mean}X+${mean**2}$ の各項を平均します。$E(X)=${mean}$ なので、後ろの二項の平均は $-${2*mean}\times${mean}+${mean**2}=-${mean**2}$ です。`, [m`E(X^2)=\frac{${squares.join("+")}}{4}=${secondMoment}`,m`V(X)=E(X^2)-\{E(X)\}^2`,m`V(X)=${secondMoment}-${mean**2}=${variance}`]),
+    step('元の単位に戻す', m`分散の単位は得点の二乗。非負の平方根を取ると、得点と同じ単位の標準偏差になります。`, [m`\sigma=\sqrt{V(X)}=\sqrt{${variance}}=${sd}`]),
   ]),
   'mb-random-transform': lesson('動いた平均から測り直す', '変換した値と平均を一緒に追います。', [
     {...step('平均を基準にする', m`$X$ は $2,4$ を等確率で取ります。平均は $3$。丸と四角は平均からどちらも $1$ 離れています。`), diagram: diagram('affine-distances', 0)},
