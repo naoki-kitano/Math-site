@@ -171,7 +171,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -200,7 +200,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="parallel-cut"||kind==="triangle-sides"||kind==="solid-counts"||kind==="factor-choices"||kind==="common-factors"||kind==="remainder-shift"||kind==="residue-steps"||kind==="euclidean-cut"||kind==="lattice-solutions"||kind==="decimal-shift"||kind==="binary-places"||kind==="coordinate-planes"||kind==="integer-activity"||kind==="sequence-steps"||kind==="sum-columns"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="parallel-cut"||kind==="triangle-sides"||kind==="solid-counts"||kind==="factor-choices"||kind==="common-factors"||kind==="remainder-shift"||kind==="residue-steps"||kind==="euclidean-cut"||kind==="lattice-solutions"||kind==="decimal-shift"||kind==="binary-places"||kind==="coordinate-planes"||kind==="integer-activity"||kind==="sequence-steps"||kind==="sum-columns"||kind==="sum-pieces"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -2153,6 +2153,29 @@ export async function sampleLinked(svg,{kind,task}){
       compare(val(n,"data-result"),reverse?14:[2,0,0,0,0,64][i]);
       if(val(n,"opacity")>0)check(reverse||shift===1,"difference before alignment");
       if(t===1)compare(val(n,"opacity"),1);
+    }
+  }
+
+  function sumPieces(t){
+    if(task.mode!=="cube"){
+      const values=all("[data-summand]");
+      check(values.length===4,"inclusive index bounds");
+      for(const [i,n] of values.entries()){
+        compare(val(n,"data-summand"),task.mode==="constant"?5:5+2*i);
+        if(i)check(val(n,"opacity")<=val(values[i-1],"opacity"),"summand out of order");
+        if(t===1)compare(val(n,"opacity"),1);
+      }
+    }else{
+      const strip=required("[data-strip]"),m=strip.getScreenCTM();
+      const transform=svg.getScreenCTM().inverse().multiply(m);
+      const points=[[152,34],[202,34],[202,134],[152,134]].map(([x,y])=>new DOMPoint(x,y).matrixTransform(transform));
+      for(const [i,p] of points.entries()){
+        const q=points[(i+1)%4];
+        compare(Math.hypot(p.x-q.x,p.y-q.y),i%2?100:50);
+        check(p.x>=151.999&&p.x<=314.001&&p.y>=22&&p.y<=184.001,"strip outside diagram or in old square");
+        check(p.y<=134.001||p.x>=201.999,"strip crosses base");
+        if(t===1){compare(p.x,[302,302,202,202][i]);compare(p.y,[134,184,184,134][i]);}
+      }
     }
   }
   function finiteOutputs(t){
@@ -4915,6 +4938,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="integer-activity")integerActivity(t);
       else if(kind==="sequence-steps")sequenceSteps(t);
       else if(kind==="sum-columns")sumColumns(t);
+      else if(kind==="sum-pieces")sumPieces(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

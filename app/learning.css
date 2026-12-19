@@ -109,6 +109,10 @@
 /* Keep a receiving fraction bar or exponent above the backing of the travelling copy. */
 .formula-transfer .transfer-target,.formula-transfer .transfer-source,.with-lower-source .transfer-source>.formula,.with-lower-source .transfer-source-below{z-index:1}
 .formula-transfer .transfer-source .katex-html>.base{background:#fff}
+/* Above/below limits can make a KaTeX line much taller than the adjacent
+   terms. Back the individual atoms so both connectors start at their terms. */
+.formula-transfer .transfer-source .katex-html>.base:has(>.op-limits){background:transparent}
+.formula-transfer .transfer-source .katex-html>.base:has(>.op-limits)>:not(.strut){background:#fff}
 .formula-transfer{max-width:600px;margin:0 auto;font-size:1.3rem}.transfer-source,.transfer-target{display:flex;justify-content:center}.formula-transfer .formula.display{width:max-content}@media(max-width:600px){.formula-transfer{font-size:1.05rem}}
 
 .basics-reader:has(>.supplement[open])>.basic-passage{display:none}

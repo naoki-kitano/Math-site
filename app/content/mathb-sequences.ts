@@ -211,8 +211,27 @@ export const sequenceBanks=[
      {title:"",text:m`$1-r=0$ で割れないので、項に戻ります。$1$ 倍しても値は変わらず、$5$ が $6$ 個続きます。`,tex:m`S_6=6\times5=30`},
    ]}}
  ],sec[1]),
- B(chapter,"sigma","和の記号と添字","足すものと、添字が動く範囲を読み分けます。",[m`$\sum_{k=1}^{n}a_k$ は $a_1+a_2+\cdots+a_n$ の省略記号です。$k$ は足すときに動かす番号です。`,m`$p,q$ を $p\le q$ の整数、$c$ を $k$ によらない定数とすると、$\sum_{k=p}^{q}c=(q-p+1)c$。定数も項の数だけ足します。$a,b$ も定数なら、同じ範囲の和を $\sum_{k=p}^{q}(au_k+bv_k)=a\sum_{k=p}^{q}u_k+b\sum_{k=p}^{q}v_k$ と分けられます。`],"迷ったら省略記号をほどいて書きます。",[S("expand","添字を順に入れる","下端から上端まで含めます。",nums.map(n=>sigma(n))),S("constant","定数を足す","定数が現れる回数を数えます。",nums.map(n=>sigma(n,true)))],sec[1]),
- B(chapter,"power-sums","平方・立方の和","二乗した項の和と、和の二乗を区別します。",[m`$\sum_{k=1}^n k=\frac{n(n+1)}2$、$\sum_{k=1}^n k^2=\frac{n(n+1)(2n+1)}6$、$\sum_{k=1}^n k^3=\left\{\frac{n(n+1)}2\right\}^2$。`,m`平方和は $(k+1)^3-k^3=3k^2+3k+1$ を $k=1$ から $n$ まで足します。左辺の途中が消え、$(n+1)^3-1=3\sum_{k=1}^n k^2+\frac{3n(n+1)}2+n$。これを平方和について解くと公式が得られます。立方和は $\{\frac{k(k+1)}2\}^2-\{\frac{(k-1)k}2\}^2=k^3$ を足すと途中が消えます。`,m`例えば $1^2+2^2=5$ ですが $(1+2)^2=9$。式全体の括弧を見ます。`],"何をべき乗してから足すか確認します。",[S("square","平方の和","平方和の公式の上端を確認します。",nums.map(n=>powers(n))),S("cube","立方の和","立方和の公式を使います。",nums.map(n=>powers(n,true)))],sec[1]),
+ B(chapter,"sigma","和の記号と添字","足すものと、添字が動く範囲を読み分けます。",[m`$\sum_{k=1}^{n}a_k$ は $a_1+a_2+\cdots+a_n$ の省略記号です。$k$ は足すときに動かす番号です。`,m`$p,q$ を $p\le q$ の整数、$c$ を $k$ によらない定数とすると、$\sum_{k=p}^{q}c=(q-p+1)c$。定数も項の数だけ足します。$a,b$ も定数なら、同じ範囲の和を $\sum_{k=p}^{q}(au_k+bv_k)=a\sum_{k=p}^{q}u_k+b\sum_{k=p}^{q}v_k$ と分けられます。`],"迷ったら省略記号をほどいて書きます。",[
+  {...S("expand","添字を順に入れる","下端から上端まで含めます。",nums.map(n=>sigma(n))),
+   example:{title:"番号と足す値を分ける",prompt:m`$\sum_{k=3}^{6}(2k-1)$ を省略せずに書いて計算しなさい。`,steps:[
+     {title:"",text:m`$k$ に $3,4,5,6$ を入れ、各列の $2k-1$ の値を足します。`,tex:m`5+7+9+11=32`,drawing:{kind:"sum-pieces",task:{mode:"odd"}}},
+   ]}},
+  {...S("constant","定数を足す","定数が現れる回数を数えます。",nums.map(n=>sigma(n,true))),
+   example:{title:"足す数が変わらないとき",prompt:m`$\sum_{k=3}^{6}5$ を省略せずに書いて計算しなさい。`,steps:[
+     {title:"",text:m`$5$ は $k$ によらないので、番号が変わっても同じ $5$ を $4$ 回足します。`,tex:m`5+5+5+5=20`,drawing:{kind:"sum-pieces",task:{mode:"constant"}}},
+   ]}}
+ ],sec[1]),
+ B(chapter,"power-sums","平方・立方の和","二乗した項の和と、和の二乗を区別します。",[m`$\sum_{k=1}^n k=\frac{n(n+1)}2$、$\sum_{k=1}^n k^2=\frac{n(n+1)(2n+1)}6$、$\sum_{k=1}^n k^3=\left\{\frac{n(n+1)}2\right\}^2$。`,m`平方和は $(k+1)^3-k^3=3k^2+3k+1$ を $k=1$ から $n$ まで足します。左辺の途中が消え、$(n+1)^3-1=3\sum_{k=1}^n k^2+\frac{3n(n+1)}2+n$。これを平方和について解くと公式が得られます。立方和は $\{\frac{k(k+1)}2\}^2-\{\frac{(k-1)k}2\}^2=k^3$ を足すと途中が消えます。`,m`例えば $1^2+2^2=5$ ですが $(1+2)^2=9$。式全体の括弧を見ます。`],"何をべき乗してから足すか確認します。",[
+  {...S("square","平方の和","平方和の公式の上端を確認します。",nums.map(n=>powers(n))),
+   example:{title:"一つずつ二乗してから足す",prompt:m`$\sum_{k=1}^{5}k^2$ を求めなさい。`,steps:[
+     {title:"",text:m`二乗するのは各項です。$1^2+2^2+\cdots+5^2$ なので、平方和の公式に $n=5$ を入れます。`,tex:m`\frac{5\cdot6\cdot11}{6}=55`},
+   ]}},
+  {...S("cube","立方の和","立方和の公式を使います。",nums.map(n=>powers(n,true))),
+   example:{title:"一つ大きい正方形へ",prompt:m`$\sum_{k=1}^{5}k^3$ を求めなさい。`,steps:[
+     {title:"",text:m`$T_4=10$ から $T_5=15$ へ一辺を延ばすと、増えた面積は幅 $5$ の帯二つです。`,tex:m`5(15+10)=5^3`,drawing:{kind:"sum-pieces",task:{mode:"cube"}}},
+     {title:"",text:m`一辺 $0$ から順に増えた分を足すと、一辺 $T_5$ の正方形になります。`,tex:m`(1+2+3+4+5)^2=225`},
+   ]}}
+ ],sec[1]),
  B(chapter,"differences","階差数列","隣り合う項の差を足して、元の項へ戻します。",[m`$a_{k+1}-a_k$ を並べたものが階差数列です。差を足すと途中の項が消えます。`,m`$a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)$ は $n\ge2$ で使い、初項は別に確かめます。`,m`数個の項から規則を予想することはできますが、その先が一意に決まるとは限りません。問題に与えられた規則を使います。`],"差を足す範囲は、求める項の一つ手前までです。",[S("odd","奇数の階差","初項に、必要な個数の差を加えます。",oddDifferences.map(difference)),S("even","偶数の階差","階差の最終番号を確かめます。",evenDifferences.map(difference))],sec[2]),
  B(chapter,"partial-fractions","部分分数分解","分数を差に直し、通分して元へ戻るか確かめます。",[m`ここでは $k$ を正の整数とし、分母は$0$になりません。$\frac1{k(k+1)}=\frac1k-\frac1{k+1}$。右辺を通分すると分子が $(k+1)-k=1$ になります。`,m`$\frac1{k(k+2)}=\frac12(\frac1k-\frac1{k+2})$。間隔が二なら分子も二になるため、係数が必要です。`],"分母だけを見て分けず、分子が一致することまで確認します。",[S("adjacent","隣り合う因数","分母をそろえて分子の差を見ます。",nums.map(n=>split(n))),{...S("gap","二つ離れた因数","通分後の係数を調整します。",nums.map((n,i)=>split(n,true,[0,1,2,1,2,3,0,4][i]))),repairExample:split(11,true,3)}],sec[2]),
  B(chapter,"telescoping","差に直して求める和","途中で消える項と、端に残る項を見分けます。",[m`$\sum_{k=1}^n(b_k-b_{k+1})=b_1-b_{n+1}$。先頭・末尾を実際に書くと消える理由が分かります。`,m`二つ先との差を二項以上足すと、端に二項ずつ残ります。ここで $n$ は正の整数です。分数を扱うときは、添字の範囲内で分母が$0$にならないことも確かめます。`],"差の添字がいくつずれるかで、端に残る項数が決まります。",[S("one","一つ先との差","部分分数へ直し、端を残します。",nums.map(n=>telescope(n))),S("two","二つ先との差","二項ずつ残る境界を確かめます。",nums.map(n=>telescope(n,true)))],sec[2]),
@@ -220,7 +239,12 @@ export const sequenceBanks=[
 ];
 for(const b of sequenceBanks)if(["mb-arithmetic-sum","mb-geometric-sum"].includes(b.lesson.slug))b.lesson.section=sec[0];
 const powersBank=sequenceBanks.find(b=>b.lesson.slug==="mb-power-sums")!;
-const mixed=S("combine","和を分けて計算する","分配法則で和を分け、平方和と自然数の和を使います。",nums.map(mixedPower));
+const mixed=
+  {...S("combine","和を分けて計算する","分配法則で和を分け、平方和と自然数の和を使います。",nums.map(mixedPower)),
+   example:{title:"同じ範囲の和に分ける",prompt:m`$\sum_{k=1}^{5}(2k^2-k)$ を求めなさい。`,steps:[
+     {title:"",text:m`各項から $2k^2$ と $-k$ を分けて集めます。$2$ はどの項にも共通なので、平方和の外に出せます。`,tex:m`2\sum_{k=1}^{5}k^2-\sum_{k=1}^{5}k`,transfer:{"source":"\\sum_{k=1}^{5}(2\\textcolor{#176c82}{k^2}-\\textcolor{#936114}{k})","target":"2\\sum_{k=1}^{5}\\textcolor{#176c82}{k^2}-\\sum_{k=1}^{5}\\textcolor{#936114}{k}","parts":[{"tex":"k^2","color":"#176c82"},{"tex":"k","color":"#936114"}]}},
+     {title:"",text:m`平方和は $55$、$1$ から $5$ までの和は $15$ です。`,tex:m`2\times55-15=95`},
+   ]}};
 // Rebuild this new lesson before registration so its additional decision gets its own repair.
 const extended=B(chapter,"power-sums",powersBank.lesson.title,powersBank.lesson.description,powersBank.lesson.introduction,powersBank.lesson.rule,[...powersBank.skills,mixed],sec[1]);
 sequenceBanks[sequenceBanks.indexOf(powersBank)]=extended;
