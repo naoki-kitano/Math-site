@@ -54,6 +54,20 @@ export function parabolaSection(axis:RotationAxis,x:number){
   const foot:WasherPoint=horizontal?[0,y]:[x,0];
   const near:WasherPoint=horizontal?foot:[x,y];
   const far:WasherPoint=horizontal?[x,y]:[x,1];
+  return measuredSection(foot,near,far);
+}
+
+function measuredSection(foot:WasherPoint,near:WasherPoint,far:WasherPoint){
   const distance=([u,v]:WasherPoint)=>Math.hypot(u-foot[0],v-foot[1]);
   return {foot,near,far,inner:distance(near),outer:distance(far)};
+}
+
+// The segment and both circular traces use the same two endpoints.
+// A disk has one endpoint on the axis. In a washer neither end reaches it.
+export type RotationTask=RotationAxis|"disk"|"ring";
+
+export function rotationSlice(task:RotationTask){
+  if(task==="disk")return measuredSection([3/4,0],[3/4,0],[3/4,Math.sqrt(1-3/4)]);
+  if(task==="ring")return measuredSection([1/2,0],[1/2,1/2],[1/2,1]);
+  return parabolaSection(task,-3/4);
 }

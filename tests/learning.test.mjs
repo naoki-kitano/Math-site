@@ -631,7 +631,9 @@ test('integral application figures retain nonnegative slices, axes and radii',as
  const rotations=lessons.find(l=>l.slug==="m3-rotation-direction").examples;
  assert.deepEqual(rotations.map(e=>e.steps[0].drawing?.task),["y","x"]);
  assert.ok(!f["m3-rotation-direction"]);
- assert.equal(Object.values(f).flatMap(Object.values).length+strips.length+rotations.length,17);
+ const slices=["m3-disk-volume","m3-washer-volume"].map(slug=>lessons.find(l=>l.slug===slug).examples[0]);
+ assert.deepEqual(slices.map(e=>e.steps[0].drawing?.task),["disk","ring"]);
+ assert.equal(Object.values(f).flatMap(Object.values).length+strips.length+rotations.length+slices.length,17);
  for(const [slug,figs] of Object.entries(f))for(const key of Object.keys(figs)){
   assert.ok(lessons.find(l=>l.slug===slug).examples[Number(key)]);
   const g=figs[key];

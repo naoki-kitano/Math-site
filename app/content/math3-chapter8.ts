@@ -1,6 +1,5 @@
-import type {RotationAxis} from "../lib/washer";
 import type {AreaTask} from "../lib/area-gap";
-import {shiftedLabels,type ShiftedWasher} from "../lib/washer";
+import {shiftedLabels,type RotationTask,type ShiftedWasher} from "../lib/washer";
 import type {StripPath} from "../lib/parametric-strip";
 import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
 import type {Lesson,Exercise,Example,Step} from "./lessons";
@@ -222,14 +221,18 @@ add("cross-section-volume","断面積から体積へ","薄い一片の体積は�
   m`一辺全体を二乗した式を積分します。`,m`断面積は $(1+x)^2=1+2x+x^2$。体積は $\int_0^1(1+2x+x^2)\,dx=1+1+\dfrac13=\dfrac73$。`))
 ],"m3-riemann-sums");
 
+function rotationExample(task:RotationTask,title:string,item:Q):Example{
+ const first:Step={title:"着目する",text:item.hint,drawing:{kind:"rotation-slice",task}};
+ return {title,prompt:item.prompt,steps:[first,...solutionSteps(item)]};
+}
 add("disk-volume","回転体と円板の断面","軸から曲線までの線分を一周させると、断面の円板ができます。",[
  m`$0\le y\le f(x)$、$a\le x\le b$ の領域を $x$ 軸のまわりに回すと、$x$ 軸に垂直な断面は半径 $f(x)$ の円です。連続な $f\ge0$ に対し $A(x)=\pi f(x)^2$、$V=\pi\int_a^bf(x)^2\,dx$。`,
  m`$f(x)=\sqrt x$ なら、円の面積 $A=\pi r^2$ の半径 $r$ に $\sqrt x$ を入れ、$A(x)=\pi(\sqrt x)^2=\pi x$。この断面積に厚み $dx$ を掛けて積み重ねます。`
 ],m`回転軸から境界までの距離が半径です。その半径で円の面積を求めます。`,[
- ex("右へ行くほど小さくなる円板",chapterTask("disk-setup",
+ rotationExample("disk","右へ行くほど小さくなる円板",chapterTask("disk-setup",
   m`$0\le x\le1$、$0\le y\le\sqrt{1-x}$ の領域を $x$ 軸のまわりに回します。体積を積分で表しなさい。`,
-  m`$x$ 軸に垂直に切ります。右へ行くほど、軸から曲線までの距離は小さくなります。`,
-  m`円板の半径は $\sqrt{1-x}$。断面積は $A(x)=\pi(\sqrt{1-x})^2=\pi(1-x)$ です。`,
+  m`縦に切ると、下端は回転軸の上です。上端が描く円の半径は、軸から曲線までの距離 $\sqrt{1-x}$ です。`,
+  m`右へ行くほど半径は小さくなります。断面積は $A(x)=\pi(\sqrt{1-x})^2=\pi(1-x)$ です。`,
   m`円板の厚さは $dx$ なので、$V=\int_0^1\pi(1-x)\,dx$ です。`)),
  ex("左右を反転すると体積は変わるか",chapterTask("disk-value",
   m`$0\le x\le1$、$0\le y\le\sqrt{1-x}$ の領域を $x$ 軸のまわりに回した体積を求めなさい。上端を $y=\sqrt x$ とした場合と比べなさい。`,
@@ -276,7 +279,7 @@ add("washer-volume","円環の断面と回転体","回転しても埋まらな�
  m`$0\le g(x)\le f(x)$ の二曲線の間を $x$ 軸回転すると、断面は外半径 $f(x)$、内半径 $g(x)$ の円環です。連続な両関数に対し $V=\pi\int_a^b(f(x)^2-g(x)^2)\,dx$。`,
  m`外側の円の面積 $\pi f^2$ から、穴の円の面積 $\pi g^2$ を引くので、断面積は $\pi(f^2-g^2)$ です。ここでは回転軸をまたがず、外・内が明確な領域を扱います。`
 ],m`回転軸から測った外半径と内半径を別々に二乗します。`,[
- ex("回転軸から二つの端まで",chapterTask("washer-setup",
+ rotationExample("ring","回転軸から二つの端まで",chapterTask("washer-setup",
   m`$0\le x\le1$、$x\le y\le1$ の領域を $x$ 軸のまわりに回します。外半径と内半径を求め、体積を積分で表しなさい。`,
   m`縦に切ると、上端は $y=1$、下端は $y=x$。軸から遠い上端が外周を、近い下端が穴の縁を描きます。`,
   m`外半径は $1$、内半径は $x$。穴の面積を引くと、断面積は $\pi\cdot1^2-\pi x^2$ です。`,
@@ -329,10 +332,6 @@ add("washer-volume","円環の断面と回転体","回転しても埋まらな�
   m`外側の円から穴の面積を引くと、断面積は $\pi\{9-(3-x)^2\}=\pi(6x-x^2)$ です。`)
 ],"m3-disk-volume");
 
-function rotationExample(axis:RotationAxis,title:string,item:Q):Example{
- const first:Step={title:"着目する",text:item.hint,drawing:{kind:"rotation-slice",task:axis}};
- return {title,prompt:item.prompt,steps:[first,...solutionSteps(item)]};
-}
 add("rotation-direction","回転軸と積分方向","軸に垂直な断面を取ると、厚さの向きと半径を表す変数が決まります。",[
  m`$y$ 軸回転を円板で考えるなら、横に切ります。$0\le x\le p(y)$ の断面の半径は $p(y)$、厚みは $dy$。連続な $p\ge0$ に対し体積は $\pi\int_c^dp(y)^2\,dy$ です。`,
  m`$x\ge0$ の領域で $y=x^2$ から半径を求めるときは $x=\sqrt y$ と読み直します。積分区間も $y$ の値で表します。回転軸を変えると、同じ平面図形でも断面の形が変わります。`

@@ -73,7 +73,7 @@ export function picture(drawing:StepDrawing,key:string|number){
     case "triangle-center":return <TriangleCenters key={key} task={drawing.task}/>;
     case "cevian":return <TriangleRatios key={key} task={drawing.task}/>;
     case "complex-point":return <ComplexPoint key={key} task={drawing.task}/>;
-    case "rotation-slice":return <RotationSlice key={key} axis={drawing.task}/>;
+    case "rotation-slice":return <RotationSlice key={key} task={drawing.task}/>;
     case "washer":return <WasherSlice key={key} task={drawing.task}/>;
     case "shifted-washer":return <ShiftedWasherSlice key={key} task={drawing.task}/>;
     case "right-triangle":return <RightTrianglePicture key={key} task={drawing.task}/>;

@@ -1854,44 +1854,60 @@ export async function sampleLinked(svg,{kind,task}){
     }
   }
   function rotationAt(t){
-    const disk=task==="y";
-    check(svg.dataset.rotationAxis===task,"axis");
+    const horizontal=task==="y",disk=horizontal||task==="disk";
+    check(svg.dataset.rotationAxis===(horizontal?"y":"x"),"axis");
     const labels=all("[data-tex]").map(n=>n.dataset.tex);
-    const expected=disk?["R=\\sqrt y"]:["R=1","r=x^2"];
-    check(["x","y","0","-1","y=1","y=x^2",...expected].every(s=>labels.includes(s)),"slice labels");
+    const expected={
+      disk:["1","y=\\sqrt{1-x}","\\tfrac34","R=\\sqrt{1-x}"],
+      ring:["1","y=x","y=1","\\tfrac12","R=1","r=x"],
+      y:["-1","y=1","y=x^2","R=\\sqrt y"],
+      x:["-1","y=1","y=x^2","R=1","r=x^2"],
+    };
+    check(["x","y","0",...expected[task]].every(s=>labels.includes(s)),"slice labels");
     const source=required("[data-section]");
     const line=(node,end,x,y)=>{
       compare(val(node,"x"+end),x);
       compare(val(node,"y"+end),y);
     };
-    // (-3/4,9/16) lies on the parabola. The other end is on x=0 or y=1.
-    line(source,1,disk?140:65,88.75);
-    line(source,2,65,disk?88.75:45);
+    // Independent coordinates for x=3/4, x=1/2 and (-3/4,9/16).
+    const [x,y,R,r]={
+      disk:[105,145,.5,0],ring:[80,145,1,.5],
+      y:[140,88.75,.75,0],x:[65,145,1,9/16],
+    }[task];
+    line(source,1,x,y-r*100);
+    line(source,2,horizontal?65:x,horizontal?y:y-R*100);
     const f=Math.min(1,t/.22),u=f*f*(3-2*f);
-    const cx=(disk?140:65)*(1-u)+257*u,cy=(disk?88.75:145)*(1-u)+94*u;
+    const cx=x*(1-u)+257*u,cy=y*(1-u)+94*u;
     const scale=100-37*u;
     const view=val(svg,"data-view"),angle=val(svg,"data-angle");
     compare(angle,2*Math.PI*Math.max(0,Math.min(1,(t-.22)/.6)));
     const ray=required("[data-ray]");
-    const curves=disk?[["outer",.75,2]]:[["outer",1,2],["inner",9/16,1]];
+    const curves=disk?[["outer",R,2]]:[["outer",R,2],["inner",r,1]];
     for(const [key,radius,end] of curves){
       const points=required("[data-"+key+"]").points;
       compare(points.length,113);
       for(const j of [0,14,28,56,84,112]){
         const a=angle*j/112;
         const h=scale*radius*Math.cos(a),z=scale*radius*Math.sin(a)*Math.sin(view);
-        compare(points[j].x,cx+(disk?-h:z));
-        compare(points[j].y,cy+(disk?z:-h));
+        compare(points[j].x,cx+(horizontal?-h:z));
+        compare(points[j].y,cy+(horizontal?z:-h));
       }
       line(ray,end,points[112].x,points[112].y);
     }
     if(disk){
       line(ray,1,cx,cy);
       check(!svg.querySelector("[data-hole],[data-inner]"),"disk has a hole");
-    }else{
+    }else if(u===1){
       const hole=required("[data-hole]");
       line(hole,1,cx,cy);
-      line(hole,2,val(ray,"x1"),val(ray,"y1"));
+      if(t<.82)line(hole,2,val(ray,"x1"),val(ray,"y1"));
+      else{
+        const extension=required("[data-extension]");
+        line(extension,1,cx,cy);
+        line(extension,2,val(ray,"x1"),val(ray,"y1"));
+        const a=Math.PI/2*(t-.82)/.18;
+        line(hole,2,cx-scale*r*Math.sin(a)*Math.sin(view),cy-scale*r*Math.cos(a));
+      }
     }
     if(t===1)compare(view,Math.PI/2);
   }

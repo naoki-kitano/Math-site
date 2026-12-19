@@ -599,11 +599,18 @@ test('the same region gives a disk around the vertical axis and a washer around 
 
 test('the worked diagrams have their own lengths, time labels and signed areas', async () => {
   const {math3IntegralApplicationFigures:f}=await loadDisplay('Math3IntegralApplicationDiagrams');
-  const {0:region,1:rotated}=f['m3-disk-volume'];
-  const [x,r]=region.segments[1].to;
-  assert.equal(x,3/4);
-  assert.equal(region.curves[0].value(x),r);
-  assert.equal(r,rotated.circles[0].r);
+  const {rotationSlice}=await loadContent('../lib/washer');
+  for(const [lesson,profile] of [['disk-volume','disk'],['washer-volume','ring']]){
+    assert.deepEqual(unit(lesson).examples[0].steps[0].drawing,{kind:'rotation-slice',task:profile});
+    const {foot,near,far,inner,outer}=rotationSlice(profile);
+    const isDisk=profile==='disk',x=isDisk?3/4:1/2;
+    assert.deepEqual(foot,[x,0]);
+    assert.deepEqual(near,[x,isDisk?0:x]);
+    assert.deepEqual(far,[x,isDisk?Math.sqrt(1-x):1]);
+    const circles=f['m3-'+lesson][1].circles;
+    assert.equal(outer,circles[0].r);
+    assert.equal(inner,circles[1]?.r??0);
+  }
   const [base,height]=f['m3-cross-section-volume'][0].segments;
   assert.equal(base.to[0]+height.to[1],1);
   assert.equal(base.to[0]*height.to[1],2/9);
