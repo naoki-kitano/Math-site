@@ -80,6 +80,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="expected-share"){
+      check(labels.length===({cash:7,score:7,fee:6,risk:5})[task.mode],"missing outcomes");
     }else if(kind==="intersection-figure"){
       check(labels.length===(task.mode==="part"?2:8),"missing probabilities or faces");
     }else if(kind==="trial-cases"){
@@ -88,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length>=6,"missing balls or probabilities");
     }else if(kind==="event-comparison"){
       const t=val(svg,"data-time"),p=Math.max(0,Math.min(1,(t-.12)/.71));
-      check(labels.length===(task.mode==="both-sides"?0:task.mode==="exclusive"?5:37*(1-p)<18?7:8),"missing card");
+      check(labels.length===(["first-tail","both-sides"].includes(task.mode)?0:task.mode==="exclusive"?5:37*(1-p)<18?7:8),"missing card");
     }else if(kind==="outcome-space"){
       const n={toss:0,weight:5,both:20,sum:15};
       check(labels.length===n[task.mode],"missing outcomes");
@@ -1583,15 +1585,16 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function events(t){
     const phase=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
-    if(task.mode==="both-sides"){
+    if(task.mode==="both-sides"||task.mode==="first-tail"){
+      const tail=task.mode==="first-tail";
       const p=phase(t,.12,.75),rows=all("[data-flip]"),seqs=rows.map(e=>e.querySelector(".moving-label").textContent);
-      check(new Set(seqs).size===8&&seqs.every(s=>/^[表裏]{3}$/.test(s)),"missing flips");
+      check(new Set(seqs).size===(tail?4:8)&&seqs.every(s=>/^[表裏]{3}$/.test(s)&&(!tail||s.startsWith("裏"))),"missing flips");
       rows.forEach((el,i)=>{
         const col=i%4,reject=new Set([...seqs[i]]).size===1;
         check(reject===(col===0),"wrong complement");
         const rect=el.querySelector("rect");
         compare(val(rect,"x"),7+88*col+(reject?-3:3)*p);
-        compare(val(rect,"y"),(i<4?13:59)+(reject?24:-4)*p);
+        compare(val(rect,"y"),tail?34+(reject?-18:18)*p:(i<4?13:59)+(reject?24:-4)*p);
       });
     }else{
       const dy=37*(1-phase(t,.12,.83)),merge=dy<18,common=task.mode==="union";
@@ -1687,6 +1690,30 @@ export async function sampleLinked(svg,{kind,task}){
       check(files('[data-set="A"]')==="1,2,3"&&files('[data-set="B"]')===(task.mode==="disjoint"?"4,6":"3,6"),"incorrect membership");
       check(files("[data-both]")===(task.mode==="disjoint"?"":"3"),"incorrect intersection");
       all("[data-set]").forEach(e=>compare(val(e,"opacity"),e.dataset.set==="A"?phase(0,.33):phase(.35,.69)));
+    }
+  }
+  function expectedShare(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const labels=all("[data-tex]").map(l=>l.dataset.tex);
+    if(task.mode==="cash"||task.mode==="score"){
+      const cash=task.mode==="cash",list=cash?[0,0,0,0,0,600]:[0,0,0,3,3,6],p=phase(.16,.84),scale=100/list[5];
+      check(labels.join()===[...list,cash?100:2].join(),"wrong mean");
+      let sum=0;
+      all("[data-height]").forEach((bar,i)=>{
+        const h=val(bar,"height");
+        compare(val(bar,"y")+h,141);
+        compare(h,scale*(list[i]*(1-p)+(cash?100:2)*p));
+        sum+=h/scale;
+      });
+      compare(sum,cash?600:12);
+    }else if(task.mode==="fee"){
+      check(labels.join()==="600,-80,520,0,-80,-80","wrong fee subtraction");
+      all("[data-fee] line").forEach(arrow=>compare(val(arrow,"x2"),173+78*phase(.12,.84)));
+    }else{
+      check(labels.join()==="A,B,0,50,100","wrong winnings");
+      const amounts=all("circle").map(e=>val(e,"cx"));
+      compare(amounts[0],(amounts[1]+amounts[2])/2);
+      all("line[data-from]").forEach(line=>compare(val(line,"x2"),196+122*val(line,"data-from")*(1-phase(.08,.8))));
     }
   }
   function finiteOutputs(t){
@@ -4418,6 +4445,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="draw-tree")drawTree(t);
       else if(kind==="trial-cases")trialCases(t);
       else if(kind==="intersection-figure")intersection(t);
+      else if(kind==="expected-share")expectedShare(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

@@ -3,16 +3,16 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type EventTask={mode:"both-sides"|"union"|"exclusive"};
+export type EventTask={mode:"first-tail"|"both-sides"|"union"|"exclusive"};
 const ink="#183452",teal="#176c82",gold="#936114",slate="#5d6f80";
 
-function BothSides({t}:{t:number}){
+function TossFilter({t,tail}:{t:number;tail:boolean}){
   const p=phase(t,.12,.75),q=phase(t,.6,.96);
-  const rows=["表表表","表表裏","表裏表","表裏裏","裏裏裏","裏裏表","裏表裏","裏表表"];
-  return <svg role="img" aria-label="全八列。表表表と裏裏裏を分けると、表も裏も出る列が六つ残る。"
+  const rows=tail?["裏裏裏","裏裏表","裏表裏","裏表表"]:["表表表","表表裏","表裏表","表裏裏","裏裏裏","裏裏表","裏表裏","裏表表"];
+  return <svg role="img" aria-label={tail?"一番目が裏の四列から、裏裏裏だけを除く。":"全八列。表表表と裏裏裏を分けると、表も裏も出る列が六つ残る。"}
     viewBox="0 0 360 157" data-time={t}>
     {rows.map((row,i)=>{
-      const col=i%4,same=!col,x=48+88*col+(same?-3:3)*p,y=(i<4?33:79)+(same?24:-4)*p;
+      const col=i%4,same=!col,x=48+88*col+(same?-3:3)*p,y=tail?54+(same?-18:18)*p:(i<4?33:79)+(same?24:-4)*p;
       return <g key={row} data-flip={row}>
         <rect x={x-41} y={y-20} width="82" height="40" rx="4" fill="#eff4f6"/>
         <rect x={x-41} y={y-20} width="82" height="40" rx="4" fill={same?"#e8ecf0":"#daedef"} opacity={p}/>
@@ -22,7 +22,7 @@ function BothSides({t}:{t:number}){
     <g opacity={q}>
       <path d="M98 104v7h254v-7" fill="none" stroke={teal} strokeWidth={2}/>
       <Label x={45} y={138} words="除く" color={slate} width={80}/>
-      <Label x={225} y={138} words="表も裏も出る" color={teal} width={210}/>
+      <Label x={225} y={138} words={tail?"表が一回以上":"表も裏も出る"} color={teal} width={210}/>
     </g>
   </svg>;
 }
@@ -54,7 +54,7 @@ function Multiples({overlap,t}:{overlap:boolean;t:number}){
 }
 function Model({mode,reduced}:{mode:EventTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,2800);
-  return mode==="both-sides"?<BothSides t={t}/>:<Multiples overlap={mode==="union"} t={t}/>;
+  return mode==="both-sides"||mode==="first-tail"?<TossFilter t={t} tail={mode==="first-tail"}/>:<Multiples overlap={mode==="union"} t={t}/>;
 }
 export default function EventComparison({task}:{task:EventTask}){
   return <MovingFigure className="event-comparison">{reduced=><Model mode={task.mode} reduced={reduced}/>}</MovingFigure>;

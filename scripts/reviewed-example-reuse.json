@@ -105,7 +105,7 @@
   "ma-probability-check-ma-equally-likely-sum-weight-2-v1": {"decision": "同じ題材で別の判断", "reason": "単独の出目の条件から、2個のさいころの和へ。色で順序を区別し、指定の和になる組の数を使う。", "digest": "1988e4d0ff6781649b488c18"},
   "ma-probability-check-ma-equally-likely-sum-weight-3-v1": {"decision": "同じ題材で別の判断", "reason": "単独の出目の条件から、2個のさいころの和へ。色で順序を区別し、指定の和になる組の数を使う。", "digest": "678da2a704b9179182cafbf4"},
   "ma-probability-check-ma-events-coin-event-2-v1": {"decision": "同じ題材で別の判断", "reason": "「ちょうど1回」の列挙を「少なくとも1回」に流用した誤りを、表表の扱いから見抜く。", "digest": "1b484326cbc5a14a9385f50e", "watch": ["ma-events/formula/ma-events", "ma-probability-complement/formula/ma-probability-complement"]},
-  "ma-probability-check-ma-events-coin-event-3-v1": {"decision": "条件を変えて適用", "reason": "最初の面を固定せず、表がちょうど1回になる位置を全て挙げる。", "digest": "8d6f09ad0423a933cfb35ce5"},
+  "ma-probability-check-ma-events-coin-event-3-v1": {"decision": "条件を変えて適用", "reason": "最初の面を固定せず、表がちょうど1回になる位置を全て挙げる。", "digest": "39e6dde6f10fdd9b6dc8778f"},
   "ma-probability-check-ma-events-coin-event-7-v1": {"decision": "手順を再現", "reason": "表がちょうど1回の列と、それで尽くす理由は単元で説明済み。「少なくとも」との違いを同じ二列で再確認する。", "digest": "857b3a5cdf74e8384697eee1", "watch": ["ma-events/formula/ma-events"]},
   "ma-probability-check-ma-events-coin-event-8-v1": {"decision": "問いを改めた", "reason": "冒頭と同じ2回の全事象から、4回のうち表がちょうど1回の場合へ。表の位置を漏れなく選ぶ。", "watch": ["ma-probability-check/warmup/ma-probability-check-ready-2-v1"], "digest": "fc34396e3fdcde8af87e808f"},
   "ma-probability-check-ma-events-die-event-2-v1": {"decision": "任意の反復", "reason": "例題で奇数に絞る前に3以上の目を全て示した。既出の途中結果を再確認し、初めての条件への適用とは数えない。", "digest": "42d9c94111d85ecac57cec3c"},
