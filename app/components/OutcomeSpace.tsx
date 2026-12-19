@@ -36,7 +36,7 @@ function Tosses({t}:{t:number}){
   </svg>;
 }
 
-function Ball({n,x,y}:{n:number;x:number;y:number}){
+export function NumberedBall({n,x,y}:{n:number;x:number;y:number}){
   const color=n===5?blue:red;
   return <g data-id={n}>
     <circle r="18" fill={n===5?"#deebff":"#fbe7e5"} stroke={color} strokeWidth="2.5" cx={x} cy={y}/>
@@ -49,7 +49,7 @@ function SingleBall({t}:{t:number}){
     viewBox="0 0 360 147" data-time={t}>
     {[1,2,5,3,4].map((n,i)=>{
       const x=52+(i+p*(n-1-i))*64,y=87-(n===5?62*Math.sin(p*Math.PI):0);
-      return <Ball n={n} x={x} y={y} key={n}/>;
+      return <NumberedBall n={n} x={x} y={y} key={n}/>;
     })}
     <g opacity={phase(t,.75,.96)}>
       <path d="M28 114v6h240v-6" fill="none" stroke={red} strokeWidth="2.5"/>
@@ -67,7 +67,7 @@ function BothRed({t}:{t:number}){
       return <g key={10*a+b} data-combination={10*a+b}>
         <rect x={x-43} y={y-26} width="86" height="52" rx="6" fill={both?"#fceeed":"#eef4f8"}/>
         <g opacity={phase(t,.065*i,.065*i+.24)}>
-          <Ball x={x-20} y={y} n={a}/><Ball x={x+20} y={y} n={b}/>
+          <NumberedBall x={x-20} y={y} n={a}/><NumberedBall x={x+20} y={y} n={b}/>
         </g>
       </g>;
     })}

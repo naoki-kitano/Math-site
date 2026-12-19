@@ -399,8 +399,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,298);
- assert.equal(paired,402);
+ assert.equal(attached,302);
+ assert.equal(paired,405);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
@@ -415,7 +415,6 @@ test('a labelled result follows its calculation, while a construction can guide 
  const {illustratedStep}=await loadContent('../lib/example-diagram-order');
  const {geometryFigure}=await loadContent('matha-geometry-figures');
  const cases={
-  'ma-probability-tree':[null,3],     // sum the two paths
   'mc-ellipse':[3], 'mc-hyperbola':[3], // take the square root for the foci
   'mc-polar-equation':[null,3],       // read the center after completing the square
   'm3-domain-range':[2,1],           // attain height one even with one endpoint excluded

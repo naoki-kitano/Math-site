@@ -80,6 +80,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="draw-tree"){
+      check(labels.length>=6,"missing balls or probabilities");
     }else if(kind==="event-comparison"){
       const t=val(svg,"data-time"),p=Math.max(0,Math.min(1,(t-.12)/.71));
       check(labels.length===(task.mode==="both-sides"?0:task.mode==="exclusive"?5:37*(1-p)<18?7:8),"missing card");
@@ -1597,6 +1599,30 @@ export async function sampleLinked(svg,{kind,task}){
         compare(val(card,"x"),161-22*(common?6:4)+44*(i-Number(!merge&&common&&second)));
         compare(val(card,"height"),36+(merge&&n===10?2*dy:0));
       });
+    }
+  }
+  function drawTree(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const math=all("[data-tex]").map(node=>node.dataset.tex);
+    if(task.red===3){
+      const paths=all("[data-part]"),expected=task.mode==="red"?[0,2]:[0,1,3,4];
+      check(paths.length===6,"missing branch");
+      paths.forEach((el,i)=>{
+        compare(val(el,"data-part"),i<2?phase(.04,.35):phase(.36,.7));
+        check((el.getAttribute("stroke")!=="none")===expected.includes(i),"wrong path");
+      });
+      check(math.filter(f=>f==="\\dfrac35").length===3&&math.filter(f=>f==="\\dfrac25").length===3,"wrong branch probability");
+      const outcomes=all("[data-leaf]").map(el=>el.dataset.leaf+":"+el.querySelector("[data-tex]").dataset.tex);
+      check(outcomes.join()===(task.mode==="red"?"0:\\dfrac9{25}":"1:\\dfrac6{25},2:\\dfrac6{25}"),"wrong outcome probability");
+    }else{
+      const balls=all("[data-id] circle"),h=phase(.09,.42)-(task.mode==="return"?phase(.59,.91):0);
+      check(balls.length===5&&math.length===6,"missing number or ratio");
+      balls.forEach((b,i)=>{
+        compare(val(b,"cx"),48+66*i);
+        compare(val(b,"cy"),99-(i?0:68*h));
+      });
+      const left=balls.filter(b=>val(b,"cy")>=65-1e-6).length;
+      check(math[0]===`\\dfrac${left-1}${left}`,"fraction does not match contents");
     }
   }
   function finiteOutputs(t){
@@ -4325,6 +4351,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="grouping-cases")groupingCases(t);
       else if(kind==="outcome-space")outcomeSpace(t);
       else if(kind==="event-comparison")events(t);
+      else if(kind==="draw-tree")drawTree(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

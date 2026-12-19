@@ -86,16 +86,28 @@ export const mathAProbabilityTopics=[
  "一つの終点へ至る経路では枝の確率を掛けます。別々の終点は同時に起こらないので、求める終点の確率を足します。",
  m`赤二個・青一個から、毎回各玉を等確率で選び、戻して二回引くと、赤赤は $\frac23\times\frac23=\frac49$、赤青・青赤は各 $\frac29$、青青は $\frac19$。経路の数だけでは確率を求められません。`
  ],"一つの経路では掛け、重ならない経路を合わせるときは足します。",[
- S("tree-path","一つの経路の確率を求める","戻して引く一つの経路では、最初と次の枝を掛けます。",bags.map(([r,b])=>p.successive(r,b,true))),
- S("tree-union","必要な二経路を合わせる","赤青と青赤は別々の結果で、同時には起こりません。",bags.map(([r,b])=>p.successive(r,b,true,true)))
+ {...S("tree-path","一つの経路の確率を求める","戻して引く一つの経路では、最初と次の枝を掛けます。",bags.map(([r,b])=>p.successive(r,b,true))),
+  example:{title:"赤から赤へ",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から等確率で二回引きます。一個目を戻して混ぜるとき、二個とも赤の確率は？`,steps:[
+    {title:"",text:m`最初に赤が出るのは全体の $\frac35$。戻すので、そのうち $\frac35$ でまた赤が出ます。`,tex:m`\dfrac35\times\dfrac35=\dfrac9{25}`,drawing:{kind:"draw-tree",task:{mode:"red",red:3,blue:2}}},
+  ]}},
+ {...S("tree-union","必要な二経路を合わせる","赤青と青赤は別々の結果で、同時には起こりません。",bags.map(([r,b])=>p.successive(r,b,true,true))),
+  example:{title:"色が異なる二つの経路",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から等確率で二回引きます。一個目を戻して混ぜるとき、色が異なる確率は？`,steps:[
+    {title:"",text:m`赤・青は $\frac35\times\frac25$。青・赤も同じ確率で、排反なので足します。`,tex:m`\dfrac6{25}+\dfrac6{25}=\frac{12}{25}`,drawing:{kind:"draw-tree",task:{mode:"mixed",red:3,blue:2}}},
+  ]}}
  ],sections[1]),
  T("replacement","戻して引く・戻さずに引く","次に引くときの玉の数を、その都度確かめます。",[
  "各回、残っている玉を等確率で選びます。引いた玉を戻すと、次の袋の中身は元と同じです。戻さなければ、全体と引いた色の個数が一つ減ります。",
  m`赤三個・青二個で最初が赤なら、戻すと次の赤は $\frac35$、戻さないと $\frac24$。二回目の分母だけでなく分子も確かめます。`,
  "各枝の確率は、それまでの結果を仮定した後の割合です。二回目に初めの割合をそのまま掛けてよいか、袋の中身で確認しましょう。"
  ],"最初の結果の後で、全体と当たりの個数を書き直します。",[
- S("with-replacement","戻した袋の中身を見る","戻すと、全体も赤の個数も変わりません。",bags.map(([r,b])=>p.successive(r,b,true))),
- S("without-replacement","戻さない袋の中身を見る","一回目が赤の枝では、全体と赤の両方が一つ減ります。",bags.map(([r,b])=>p.successive(r,b,false)))
+ {...S("with-replacement","戻した袋の中身を見る","戻すと、全体も赤の個数も変わりません。",bags.map(([r,b])=>p.successive(r,b,true))),
+  example:{title:"赤玉を戻す",prompt:m`袋の赤玉 $4$ 個、青玉 $1$ 個から一個ずつ二回引きます。毎回、袋の中のどの玉も等確率です。一個目を戻してよく混ぜるとき、二個とも赤の確率は？`,steps:[
+    {title:"",text:m`赤玉を戻すと、再び五個のうち四個が赤です。`,tex:m`\dfrac45\times\dfrac45=\dfrac{16}{25}`,drawing:{kind:"draw-tree",task:{mode:"return",red:4,blue:1}}},
+  ]}},
+ {...S("without-replacement","戻さない袋の中身を見る","一回目が赤の枝では、全体と赤の両方が一つ減ります。",bags.map(([r,b])=>p.successive(r,b,false))),
+  example:{title:"赤玉を戻さない",prompt:m`袋の赤玉 $4$ 個、青玉 $1$ 個から一個ずつ二回引きます。毎回、袋の中のどの玉も等確率です。一個目を戻さないとき、二個とも赤の確率は？`,steps:[
+    {title:"",text:m`赤玉を一個取り出すと、赤も全体も一個減ります。残り四個のうち三個が赤です。`,tex:m`\dfrac45\times\dfrac34=\dfrac35`,drawing:{kind:"draw-tree",task:{mode:"keep-out",red:4,blue:1}}},
+  ]}}
  ],sections[1]),
  T("independent-trials","独立な試行","一方の結果で、もう一方の確率が変わらない場合を考えます。",[
  "一方の結果を知っても他方の結果の確率が変わらないとき、二つの試行は独立です。問題に独立と書かれているか、操作がその条件を満たすか確かめます。",

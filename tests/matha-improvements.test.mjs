@@ -132,17 +132,17 @@ test('the second probability-tree example and its diagram use three red and two 
  assert.equal(ordered.length,25);assert.equal(successes.length,12);
  const steps=example.steps.map(step=>(step.text??'')+' '+(step.tex??'')).join('\n');
  assert.match(steps,/\\frac\{12\}\{25\}/);
- const {default:Diagrams}=await loadDisplay('MathAProbabilityDiagrams');
- const html=renderToStaticMarkup(React.createElement(Diagrams,{slug:lesson.slug,index:1}));
+ const {picture}=await loadDisplay('StepPicture');
+ const html=renderToStaticMarkup(picture(example.steps.at(-1).drawing,lesson.slug));
  assert.ok(html);assert.doesNotMatch(html,/math-error|katex-error/);
  const formulas=[...html.matchAll(/data-tex="([^"]*)"/g)].map(match=>match[1]);
  assert.equal((html.match(/<path\b/g)??[]).length,6,'two first branches and four second branches');
- assert.deepEqual(formulas.filter(tex=>tex===String.raw`\frac35`||tex===String.raw`\frac25`),
-  [String.raw`\frac35`,String.raw`\frac25`,String.raw`\frac35`,String.raw`\frac25`,String.raw`\frac35`,String.raw`\frac25`],
+ assert.deepEqual(formulas.filter(tex=>tex===String.raw`\dfrac35`||tex===String.raw`\dfrac25`),
+  [String.raw`\dfrac35`,String.raw`\dfrac25`,String.raw`\dfrac35`,String.raw`\dfrac25`,String.raw`\dfrac35`,String.raw`\dfrac25`],
   'both first outcomes retain the same three-red/two-blue probabilities after replacement');
  assert.match(html,/赤・青/);assert.match(html,/青・赤/);
- assert.equal(formulas.filter(tex=>tex===String.raw`\frac6{25}`).length,2,'each disjoint path has probability 6/25');
- assert.ok(formulas.some(tex=>tex.includes(String.raw`=\frac{12}{25}`)),'sum agrees with independent enumeration');
+ assert.equal(formulas.filter(tex=>tex===String.raw`\dfrac6{25}`).length,2,'each disjoint path has probability 6/25');
+ assert.ok(steps.includes(String.raw`\dfrac6{25}+\dfrac6{25}=\frac{12}{25}`),'sum agrees with independent enumeration');
  const guided=example.guidedIds.map(id=>exercises.find(question=>question.id===id));
  assert.ok(guided.every(question=>question?.family==='tree-union'));
 });

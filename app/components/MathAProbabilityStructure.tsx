@@ -89,9 +89,9 @@ function PairCards({stage}:{stage:number}){
 }
 // The first pass and the worked example have different bags. The second
 // draw uses the same probabilities because the first ball is returned.
-export function ProbabilityPaths({stage=2,example=false}:{stage?:number;example?:boolean}){
+function ProbabilityPaths({stage}:{stage:number}){
  const active=(index:number)=>index===1||stage>=2&&index===2;
- const [reds,blues]=example?[3,2]:[1,3];
+ const [reds,blues]=[1,3];
  const total=reds+blues;
  const options=[{color:"赤",value:reds,tint:red},{color:"青",value:blues,tint:ballBlue}]
   .map(row=>({...row,prob:m`\frac${row.value}${total}`}));
