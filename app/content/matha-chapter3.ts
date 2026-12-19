@@ -48,16 +48,29 @@ export const mathAGeometryTopics=[
  m`$AD:DB=2:3$ なら、全体 $AB$ は比で $5$。対応する $AE:AC$ は $2:5$、部分どうしの $AE:EC$ は $2:3$ です。`,
  "$AD:DB$ と $AE:AC$ のように、部分どうしの比と部分・全体の比を等しいとしてはいけません。対応する量をそろえます。"
  ],"相似な三角形を選び、部分と全体の対応をそろえます。",[
- S("parallel-length","相似比から長さを求める","頂点から測る二辺を対応させます。",[[2,3,10],[3,2,15],[1,3,12],[2,5,14],[3,4,14],[1,4,15],[4,3,21],[2,1,12],[3,5,16]].map(([a,b,c])=>g.parallel(a,b,c))),
- S("part-whole","部分の比と全体の比を区別する","平行があるときだけ、相似比をこの形で使います。",ratios.map(([a,b],i)=>g.partRatio(a,b,i%3!==2)))
+ {...S("parallel-length","相似比から長さを求める","頂点から測る二辺を対応させます。",[[2,3,10],[3,2,15],[1,3,12],[2,5,14],[3,4,14],[1,4,15],[4,3,21],[2,1,12],[3,5,16]].map(([a,b,c])=>g.parallel(a,b,c))),
+  example:{title:"小さい三角形から全体へ",prompt:m`$\triangle ABC$ の辺 $AB,AC$ の内部にそれぞれ $D,E$ を取り、$AD=3,DB=2$ とします。$DE\parallel BC$、$AE=6$ のとき $AC$ は？`,steps:[
+    {title:"",text:m`平行線の同位角から $\triangle ADE\sim\triangle ABC$。$AD$ が $3$、$AB$ が $5$ なので、倍率は $\frac53$ です。`,tex:m`AC=6\times\dfrac53=10`,drawing:{kind:"parallel-cut",task:{mode:"length"}}},
+  ]}},
+ {...S("part-whole","部分の比と全体の比を区別する","平行があるときだけ、相似比をこの形で使います。",ratios.map(([a,b],i)=>g.partRatio(a,b,i%3!==2))),
+  example:{title:"比が決まるための条件",prompt:m`$\triangle ABC$ の辺 $AB,AC$ の内点を $D,E$ とします。$AD=3,DB=2$ だけで $AE:EC$ は決まりますか。$DE\parallel BC$ なら？`,steps:[
+    {title:"",text:m`決まりません。$D$ を固定しても、$E$ は $E'$ の位置にも動かせます。`,drawing:{kind:"parallel-cut",task:{mode:"free"}}},
+    {title:"",text:m`平行なら相似で $AE:AC=3:5$。残りは二つ分なので $AE:EC=3:2$ です。`,drawing:{kind:"parallel-cut",task:{mode:"parts"}}},
+  ]}}
  ],sections[0]),
  T("area-ratios","線分の比と面積比","高さが共通か、相似で変わるかを確かめて面積を比べます。",[
  m`三角形の面積は $\frac12\times\text{底辺}\times\text{高さ}$。高さが共通なら、面積の比は底辺の比と同じです。`,
  "高さは頂点から底辺を含む直線までの垂直な距離です。鈍角三角形で足が辺の外に出ても、同じ直線に対する高さは変わりません。",
  "相似な図形では高さも底辺と同じ倍率で変わります。長さの倍率を二回掛けるので、面積比は相似比の二乗になります。"
  ],"面積の式に戻り、共通する量と変わる量を分けます。",[
- S("common-height","共通の高さを使う","同じ直線への高さを使う二つの三角形を比べます。",ratios.map(([a,b])=>g.areaRatio(a,b))),
- S("squared-ratio","長さの比を二回掛ける","相似なら底辺と高さが両方同じ比になります。",ratios.map(([a,b])=>g.areaRatio(a,b,true)))
+ {...S("common-height","共通の高さを使う","同じ直線への高さを使う二つの三角形を比べます。",ratios.map(([a,b])=>g.areaRatio(a,b))),
+  example:{title:"高さが共通のとき",prompt:m`$\triangle ABC$ の辺 $BC$ を $BD:DC=4:7$ に分けます。$\triangle ABD$ と $\triangle ADC$ の面積比と理由は？`,steps:[
+    {title:"",text:m`垂線の足 $H$ が $BD$ の延長上でも高さ $AH$ は共通です。面積比は底辺の比 $BD:DC=4:7$ です。`,drawing:{kind:"triangle-measure",task:{mode:"height",a:4,b:7}}},
+  ]}},
+ {...S("squared-ratio","長さの比を二回掛ける","相似なら底辺と高さが両方同じ比になります。",ratios.map(([a,b])=>g.areaRatio(a,b,true))),
+  example:{title:"相似な三角形のとき",prompt:m`二つの相似な三角形で、対応する辺の比は $4:7$ です。面積比とその理由は？`,steps:[
+    {title:"",text:m`底辺も高さも $4:7$ なので、面積比は $4^2:7^2=16:49$ です。`,drawing:{kind:"triangle-measure",task:{mode:"similar",a:4,b:7}}},
+  ]}}
  ],sections[0]),
  T("triangle-sides-angles","三角形の成立と辺・角の大小","三辺で三角形ができるか、どの角が大きいかを調べます。",[
  "正の三つの長さで三角形をつくるには、短い二辺の和が最長辺より大きいことが必要十分です。等しいと一直線になり、三角形にはなりません。",

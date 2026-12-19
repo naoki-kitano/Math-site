@@ -2,7 +2,6 @@ import type {CompassCircle} from "../lib/compass";
 export type Point=[number,number];
 type Measure = [from: string, to: string, tex: string, offsetX: number, offsetY: number];
 export type GeoFigure={caption:string;points:Record<string,Point>;edges:string[][];dashed?:string[][];circles?:CompassCircle[];labels?:Record<string,string>;labelOffsets?:Record<string,Point>;rightAngles?:string[][];angleMarks?:[a:string,vertex:string,b:string,radius:number][];arrows?:string[][];measures?:Measure[]};
-const mix=(a:Point,b:Point,t:number):Point=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const tri=(ab:number,ac:number,bc:number)=>{const x=(ab*ab-ac*ac+bc*bc)/(2*bc);return {A:[x,Math.sqrt(ab*ab-x*x)] as Point,B:[0,0] as Point,C:[bc,0] as Point};};
 const edges=[["A","B"],["B","C"],["C","A"]];
 const circlePoint=(deg:number):Point=>[4*Math.cos(deg*Math.PI/180),4*Math.sin(deg*Math.PI/180)];
@@ -16,12 +15,6 @@ export function commonTangentPair(inner:boolean) {
  return {O,P,T,U,H,r,s,d};
 }
 export function geometryFigure(slug:string,index:number):GeoFigure|null{
- if(slug==="ma-parallel-ratios"){
-  if(index>0)return null;
-  // AB is five units, AC ten units, as in the first example.
-  const base=tri(5,10,8),D=mix(base.A,base.B,0.4),E=mix(base.A,base.C,0.4);
-  return {caption:"$AD:DB=2:3$。平行な $DE$ と $BC$ から、二つの三角形を対応させます。",points:{...base,D,E},labelOffsets:{D:[-18,-9],E:[17,-13]},measures:[["A","D","2",-15,2],["D","B","3",-15,0],["A","C","AC=10",44,-5]],edges:[...edges,["D","E"]]};
- }
  if(slug==="ma-triangle-sides-angles"&&index===1)return {caption:"最長辺 $CA$ の向かいは、頂点 $B$ の角です。",points:tri(3,5,4),measures:[["A","B","3",-16,0],["B","C","4",0,17],["C","A","5",14,-10]],edges};
  if(slug==="ma-angle-bisector"){
   const pts=tri(6,9,10);

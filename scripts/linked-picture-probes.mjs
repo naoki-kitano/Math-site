@@ -80,6 +80,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="parallel-cut"){
+      check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
     }else if(kind==="figure-match"){
       check(labels.length===(task.mode==="scale"?10:2),"missing angles or sides");
     }else if(kind==="expected-share"){
@@ -182,7 +184,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="parallel-cut"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1737,6 +1739,19 @@ export async function sampleLinked(svg,{kind,task}){
       const theta=(115-55*phase(.12,.88))*rad;
       compare(attr("[data-end]","cx"),126+100*Math.cos(theta));
       compare(attr("[data-end]","cy"),158-100*Math.sin(theta));
+    }
+  }
+  function parallelCut(t){
+    const p=Math.min(1,Math.max(0,(t-.1)/.76)),u=task.mode==="free" ? .32+.46*p : .6;
+    const [x,y]=required("[data-e]").dataset.e.split(",").map(Number);
+    compare((x-74)/Math.sqrt(3),136*u);compare(y-26,136*u);
+    const names=all("[data-tex]").map(n=>n.dataset.tex);
+    check(["A","B","C","D","E","3","2"].every(v=>names.includes(v)),"vertices or lengths missing");
+    if(task.mode==="length"){
+      const k=.6+.4*p;
+      const [a,b,c]=required("[data-cut]").getAttribute("points").split(" ").map(v=>v.split(",").map(Number));
+      compare(b[0],74);compare(b[1],c[1]);compare(b[1]-a[1],136*k);
+      compare(Math.hypot(c[0]-a[0],c[1]-a[1]),272*k);
     }
   }
   function finiteOutputs(t){
@@ -4470,6 +4485,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="intersection-figure")intersection(t);
       else if(kind==="expected-share")expectedShare(t);
       else if(kind==="figure-match")figureMatch(t);
+      else if(kind==="parallel-cut")parallelCut(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
