@@ -399,8 +399,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,283);
- assert.equal(paired,387);
+ assert.equal(attached,288);
+ assert.equal(paired,392);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
