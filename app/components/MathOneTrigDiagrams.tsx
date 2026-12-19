@@ -1,5 +1,5 @@
 "use client";
-import Math1TrigDiagram,{coordinateFigure,type TrigCoordinateKind,Math1TrigPlane,Math1TrigSpaceDiagram,type Math1TrigPlaneProps} from "./Math1TrigDiagram";
+import Math1TrigDiagram,{Math1TrigPlane,Math1TrigSpaceDiagram,type Math1TrigPlaneProps} from "./Math1TrigDiagram";
 type Point={x:number;y:number;label:string;color?:string;labelOffset?:[number,number]};
 type Edge={from:number;to:number;label?:string;dashed?:boolean;color?:string;labelOffset?:[number,number]};
 export type TrigFigure={title:string;description:string;points:Point[];edges:Edge[];angles?:Math1TrigPlaneProps["angles"];angle?:Math1TrigPlaneProps["angle"];right?:[number,number,number][];circle?:{x:number;y:number;r:number}};
@@ -66,12 +66,6 @@ export const mathOneTrigFigures:Record<string,(TrigFigure|undefined)[]>={
 };
 // Both the explanation and the worked example use the same actual axes,
 // coordinates, angle markers and projections. Only the reveal stage changes.
-type CoordinateView=[kind:TrigCoordinateKind,initial:number,complete:number];
-export const mathOneTrigCoordinateFigures:Record<string,(CoordinateView|undefined)[]>={
- "m1-trig-coordinates":[["example-point",0,0],["peak",0,0]],
- "m1-trig-relations":[["sign",0,1],undefined,["reflection",0,1]],
- "m1-equal-sines":[["equal",0,1],["equal",4,2]],
-};
 const startingNotes:Record<string,string[]>={
  "m1-sine-law":[m`$a$ と $A$、$b$ と $B$ が向かい合う組です。`,m`$a=2,A=30^\circ,B=90^\circ$。求める辺は $b$ です。`],
  "m1-sine-circumcircle":[m`$BC=6$、$\angle BAC=30^\circ$。求めるのは半径 $R$ です。`,m`半径は $3$、$\angle BAC=60^\circ$。求めるのは弦 $BC=a$ です。`],
@@ -114,9 +108,6 @@ export function mathOneTrigFigureAt(slug:string,index:number,step?:number,comple
 export default function MathOneTrigDiagrams({slug,index,step,complete}:{slug:string;index:number;step?:number;complete?:boolean}){
  const full=complete??step===undefined;
  if(slug==='m1-space-triangles')return index===0?<Math1TrigSpaceDiagram stage={full?2:(step??0)} height={12}/>:<Math1TrigDiagram kind="m1-trig-pyramid" stage={full?2:(step??0)} reduce/>;
- if(slug==='m1-trig-relations'&&index===1)return <Math1TrigDiagram kind="m1-trig-complement" stage={full?1:0} reduce/>;
- const view=mathOneTrigCoordinateFigures[slug]?.[index];
- if(view)return <Math1TrigPlane {...coordinateFigure(view[0],view[full?2:1])}/>;
  const f=mathOneTrigFigureAt(slug,index,step,complete);if(!f)return null;
  const props:Math1TrigPlaneProps={title:f.title,points:f.points.map(p=>({...p,dx:p.labelOffset?.[0]===undefined?undefined:p.labelOffset[0]/2,dy:p.labelOffset?.[1]===undefined?undefined:p.labelOffset[1]/2})),edges:f.edges.map(e=>({a:e.from,b:e.to,label:e.label,dash:e.dashed,color:e.color,dx:e.labelOffset?.[0]===undefined?undefined:e.labelOffset[0]/2,dy:e.labelOffset?.[1]===undefined?undefined:e.labelOffset[1]/2})),angle:f.angle,angles:f.angles,right:f.right,circle:f.circle};
  // The prompt and worked steps are already on screen. Keep a caption

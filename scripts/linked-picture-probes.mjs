@@ -75,6 +75,9 @@ export async function sampleLinked(svg,{kind,task}){
       const names=labels.map(l=>l.name);
       check(names.length===(task.mode==="diagonal"?4:3),"missing lengths or angle");
       if(task.mode==="reverse")check(names[0]===(val(svg,"data-time")===1?"30^\\circ":"\\theta"),"angle shown out of order");
+    }else if(kind==="upper-circle"){
+      const n={point:8,peak:6,sign:6,reflection:7,height:6,abscissa:6}[task.mode];
+      check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="quadratic-region"){
       check(labels.length===(task.k===0?4:5),"missing crossing or minimum label");
     }else if(kind==="parabola-motion"){
@@ -94,7 +97,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
+    if(["upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle")){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -117,7 +120,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -902,6 +905,13 @@ export async function sampleLinked(svg,{kind,task}){
     const h=square?152:125,w=square?h:h*Math.sqrt(3),l=square?96:51;
     const part=x=>Math.max(0,Math.min(1,x));
     const a=part((t-.05)/.37),b=part((t-.5)/.39);
+    if(m==="sin60"||m==="cos30"){
+      compare(attr("[data-angle]","data-angle"),m==="sin60"?60:30);
+      compare((attr("[data-base]","x2")-l)/h,Math.sqrt(3)*a);
+      compare((attr("[data-hyp]","x2")-l)/w,b);
+      check(required("[data-base]").getAttribute("stroke")==="#176c82"&&required("[data-hyp]").getAttribute("stroke")==="#936114","different sides in the complement");
+      return;
+    }
     const leg=required("[data-leg]");
     compare(val(leg,"x1"),l+w);compare(val(leg,"y2"),184-(m==="sixty"||square?b:a)*h);
     compare(attr("[data-angle]","data-angle"),square?45:top?60:30);
@@ -916,6 +926,38 @@ export async function sampleLinked(svg,{kind,task}){
       compare((val(base,"x2")-l)/h,(top?a:b)*Math.sqrt(3));
       check(base.getAttribute("stroke")==="#936114","changed the colour of a side with the angle");
     }
+  }
+  function upperCircle(t){
+    const {mode}=task,ox=190,oy=188,r=143;
+    if(mode==="point"||mode==="peak"){
+      const x=attr("[data-tip]","cx"),y=attr("[data-tip]","cy");
+      compare(Math.hypot(x-ox,y-oy),r);
+      compare(attr("[data-radius]","x2"),x);compare(attr("[data-radius]","y2"),y);
+      const a=Math.atan2(oy-y,x-ox);
+      compare(a,Math.min(1,t/.58)*(mode==="peak"?Math.PI/2:Math.acos(-9/15)));
+      return;
+    }
+    if(mode==="sign"){
+      const sector=required("[data-quadrant]");
+      check(sector.isPointInFill(new DOMPoint(ox-60,oy-60))&&!sector.isPointInFill(new DOMPoint(ox+60,oy-60)),"incorrect obtuse quadrant");
+    }
+    const side=mode==="abscissa",interval=side||mode==="height";
+    const h=mode==="sign"?3/5:mode==="reflection"?1/2:Math.sin(40*Math.PI/180);
+    const d=Math.sqrt(1-h*h),xs=[ox-r*d,ox+r*d],y=oy-r*h;
+    const move=Math.min(1,t/.65);
+    const points=all("[data-candidate]");
+    check(points.length===2,"missing symmetric point");
+    points.forEach((p,i)=>{
+      compare(val(p,"cx"),xs[i]);compare(val(p,"cy"),y);
+      check((p.getAttribute("fill")==="#fff")===(interval&&!i),"wrong end of domain included");
+    });
+    if(interval)check(Math.abs(required("[data-allowed]").getTotalLength()-r*100*Math.PI/180)<.5,"angular extent");
+    compare(attr("[data-query]","x2"),side?xs[0]:xs[1]-2*r*d*move);
+    compare(attr("[data-query]","y2"),side?oy-166*move:y);
+    all("[data-foot]").forEach((p,i)=>{
+      const k=Math.min(1,Math.max(0,(t-.65)/.31));
+      compare(val(p,"x2"),ox+(xs[i]-ox)*k);
+    });
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -3619,6 +3661,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="quadratic-model")quadraticModel(t);
       else if(kind==="triangle-focus")triangleFocus(t);
       else if(kind==="special-ratio")specialRatio(t);
+      else if(kind==="upper-circle")upperCircle(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

@@ -96,10 +96,10 @@ test('method-choice answers include the chosen method and why, not only a hint',
  }
 });
 const {coordinateFigure,circleFigure}=await import(moduleURL(new URL('../app/components/Math1TrigDiagram.tsx',import.meta.url)));
-const {mathOneTrigFigures:figures,mathOneTrigCoordinateFigures:coordinates,mathOneTrigFigureAt:figureAt}=await import(moduleURL(new URL('../app/components/MathOneTrigDiagrams.tsx',import.meta.url)));
+const {mathOneTrigFigures:figures,mathOneTrigFigureAt:figureAt}=await import(moduleURL(new URL('../app/components/MathOneTrigDiagrams.tsx',import.meta.url)));
 const {math1TrigTables:tables}=await import(moduleURL(new URL('../app/content/math1-trig-tables.ts',import.meta.url)));
 test('all ordinary examples have diagrams, real right angles and circle coordinates',()=>{
- for(const {lesson}of topics)lesson.examples.forEach((e,i)=>assert.ok(e.steps.some(s=>s.drawing)||figures[lesson.slug]?.[i]||coordinates[lesson.slug]?.[i]||(lesson.slug==='m1-trig-relations'&&i===1),lesson.slug+'/'+i));
+ for(const {lesson}of topics)lesson.examples.forEach((e,i)=>assert.ok(e.steps.some(s=>s.drawing)||figures[lesson.slug]?.[i],lesson.slug+'/'+i));
  for(const fs of Object.values(figures))for(const f of fs){
   assert.ok(f.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
   for(const [i,j,k]of f.right??[]){
@@ -112,7 +112,12 @@ test('all ordinary examples have diagrams, real right angles and circle coordina
  }
  // Check both the starting and final view of the actual labels, projections
  // and angles rendered in worked examples, not an unused diagram fallback.
- for(const fs of Object.values(coordinates))for(const view of fs){
+ const modes=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.map(e=>e.steps.flatMap(s=>s.drawing?[s.drawing.task.mode]:[]));
+ assert.deepEqual(modes('m1-trig-coordinates'),[['point'],['peak']]);
+ assert.deepEqual(modes('m1-trig-relations'),[['sign'],['sin60','cos30'],['reflection']]);
+ assert.deepEqual(modes('m1-equal-sines'),[['height'],['abscissa']]);
+ // Check the existing static versions for theory and reference cards too.
+ for(const view of [['example-point',0],['peak',0],['sign',0,1],['reflection',0,1],['equal',0,1,2,4]]){
   if(!view)continue;
   const [kind,...stages]=view;
   for(const stage of stages){
@@ -141,7 +146,7 @@ test('all ordinary examples have diagrams, real right angles and circle coordina
    }
   }
  }
- walk([figures,coordinates,tables],(text)=>{
+ walk([figures,tables],(text)=>{
   for(const [,tex]of text.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error'});
  });
 });

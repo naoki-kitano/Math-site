@@ -68,6 +68,10 @@ const page=await context.newPage();
 page.setDefaultTimeout(12000);
 const errors=[],rows=[];
 page.on("pageerror",e=>errors.push(String(e)));
+// A malformed SVG path can vanish without throwing a page error.
+page.on("console",e=>{
+  if(e.type()==="error"&&/SVG|<path>|attribute d:|Error parsing.*path/i.test(e.text()))errors.push(e.text());
+});
 await mkdir(dir,{recursive:true});
 const task=basics?'#basics .basics-reader':examples?'.task-pane:not([hidden]) .example':"#return-question .feedback";
 const figure=page.locator(task+" .moving-figure:visible");

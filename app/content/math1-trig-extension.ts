@@ -25,8 +25,15 @@ export const trigCoordinates=topic("m1-trig-coordinates","座標で広げる三�
  m`鈍角では $x<0,y>0$ なので、正弦は正、余弦と正接は負です。座標は符号をもつ数であり、辺の長さと同じではありません。`,
  m`半径 $1$ の円を単位円といいます。$0^\circ,90^\circ,180^\circ$ の点は順に $(1,0),(0,1),(-1,0)$。$\tan90^\circ$ は分母が $0$ になるので定義されません。無限大という値をもつわけではありません。`,
 ],"正接を求めるときは、横座標が $0$ でないことを確かめます。",[
- {id:"coordinate-ratios",title:"座標を比へ読み替える",why:"半径は正、座標には正負があります。",sample:coordinateRatio(-3,4,5),items:[coordinateRatio(3,4,5),coordinateRatio(-20,21,29),coordinateRatio(5,12,13),coordinateRatio(-5,12,13),coordinateRatio(-8,15,17),coordinateRatio(12,5,13),coordinateRatio(-12,5,13),coordinateRatio(8,15,17)]},
- {id:"endpoint-ratios",title:"軸上の点で定義を確かめる",why:"単位円上の点の縦座標が正弦、横座標が余弦です。",sample:boundaryRatio(90,0),items:[boundaryRatio(0,0),quarterTurn,boundaryRatio(180,1),boundaryRatio(90,2),boundaryRatio(90,1),boundaryRatio(180,0),boundaryRatio(0,1),boundaryRatio(180,2),boundaryRatio(0,2)]},
+ {id:"coordinate-ratios",title:"座標を比へ読み替える",why:"半径は正、座標には正負があります。",sample:coordinateRatio(-3,4,5),
+  example:{title:"長さと座標の符号",prompt:m`原点 $O$ が中心の半径 $15$ の上半円に点 $P(-9,12)$ があります。正の $x$ 軸から $OP$ まで反時計回りに測った角 $\theta$ の三角比を求めなさい。`,steps:[
+    {title:"",text:m`$P(-9,12)$ の縦座標と横座標をそれぞれ半径 $15$ で割ります。`,tex:m`\begin{aligned}\sin\theta&=\frac{\textcolor{#176c82}{12}}{15}=\frac45\\[.3em]\cos\theta&=\frac{\textcolor{#936114}{-9}}{15}=-\frac35\end{aligned}`,drawing:{kind:"upper-circle",task:{mode:"point"}}},
+    {title:"",text:m`正接は縦座標を横座標で割った値です。横座標 $-9$ は $0$ でないので割れます。`,tex:m`\tan\theta=\frac{\textcolor{#176c82}{12}}{\textcolor{#936114}{-9}}=-\frac43`},
+  ]},items:[coordinateRatio(3,4,5),coordinateRatio(-20,21,29),coordinateRatio(5,12,13),coordinateRatio(-5,12,13),coordinateRatio(-8,15,17),coordinateRatio(12,5,13),coordinateRatio(-12,5,13),coordinateRatio(8,15,17)]},
+ {id:"endpoint-ratios",title:"軸上の点で定義を確かめる",why:"単位円上の点の縦座標が正弦、横座標が余弦です。",sample:boundaryRatio(90,0),
+  example:{title:"上端での正弦",prompt:m`単位円上の点の座標から $\sin90^\circ$ を求めなさい。`,steps:[
+    {title:"",text:m`$90^\circ$ の点は縦軸上で、原点から上に $1$ の位置です。単位円では縦座標がそのまま正弦になります。`,tex:m`P(0,1)\quad\Longrightarrow\quad\sin90^\circ=1`,drawing:{kind:"upper-circle",task:{mode:"peak"}}},
+  ]},items:[boundaryRatio(0,0),quarterTurn,boundaryRatio(180,1),boundaryRatio(90,2),boundaryRatio(90,1),boundaryRatio(180,0),boundaryRatio(0,1),boundaryRatio(180,2),boundaryRatio(0,2)]},
 ],[ratioPrep,lengthPrep]);
 repairCases(trigCoordinates,"coordinate-ratios",["1"]);
 // An angle and its coordinates are asked in both directions. Use a different
@@ -52,9 +59,20 @@ export const trigRelations=topic("m1-trig-relations","三角比の相互関係",
  m`上半円で角 $\theta$ と $180^\circ-\theta$ の点は左右対称です。$0^\circ\le\theta\le180^\circ$ で $\sin(180^\circ-\theta)=\sin\theta,\ \cos(180^\circ-\theta)=-\cos\theta$。$\theta\ne90^\circ$ なら $\tan(180^\circ-\theta)=-\tan\theta$。`,
  m`二乗の値から元へ戻すときには、角の範囲で符号を選びます。$\sin\theta=\frac35$ でも、鋭角なら $\cos\theta=\frac45$、鈍角なら $-\frac45$ です。`,
 ],"二乗から求める大きさと、角の範囲から選ぶ符号を分けます。",[
- {id:"recover-cosine",title:"二乗の関係と符号",why:"二乗の式から余弦の大きさを、単位円上の点の横座標から符号を決めます。",sample:recoverCos(3,4,5,true),items:[recoverCos(3,4,5,false),recoverCos(15,8,17,true),recoverCos(5,12,13,false),recoverCos(12,5,13,true),recoverCos(8,15,17,true),recoverCos(15,8,17,false),recoverCos(5,12,13,true),recoverCos(4,3,5,false)]},
- {id:"complement-ratio",title:"和が直角となる二つの角",why:"直角三角形の二つの鋭角を交換すると、向かいと隣が入れ替わります。",sample:transform(30,"complement",0),items:[transform(60,"complement",0),transform(30,"complement",1),transform(45,"complement",2),transform(60,"complement",2),transform(45,"complement",0),transform(30,"complement",2)]},
- {id:"supplement-ratio",title:"左右対称な点の符号",why:"単位円上で左右対称な二点は、縦座標が同じで横座標だけが反対符号です。",sample:transform(30,"supplement",1),items:[transform(60,"supplement",0),transform(45,"supplement",1),transform(30,"supplement",2),transform(60,"supplement",2),transform(30,"supplement",0),transform(45,"supplement",2)]},
+ {id:"recover-cosine",title:"二乗の関係と符号",why:"二乗の式から余弦の大きさを、単位円上の点の横座標から符号を決めます。",sample:recoverCos(3,4,5,true),
+  example:{title:"二乗から戻すときの符号",prompt:m`$\sin\theta=\frac35$、$90^\circ<\theta<180^\circ$ のとき、$\cos\theta$ と $\tan\theta$ を求めなさい。`,steps:[
+    {title:"",text:m`$\cos^2\theta=1-(\frac35)^2=\frac{16}{25}$ です。単位円で高さが $\frac35$ の二点のうち、鈍角に対応するのは左の点です。`,tex:m`\cos\theta=-\frac45`,drawing:{kind:"upper-circle",task:{mode:"sign"}}},
+    {title:"",text:m`$\cos\theta=-\frac45$ は $0$ ではないので、正弦を余弦で割れます。`,tex:m`\tan\theta=\frac35\div\left(-\frac45\right)=-\frac34`},
+  ]},items:[recoverCos(3,4,5,false),recoverCos(15,8,17,true),recoverCos(5,12,13,false),recoverCos(12,5,13,true),recoverCos(8,15,17,true),recoverCos(15,8,17,false),recoverCos(5,12,13,true),recoverCos(4,3,5,false)]},
+ {id:"complement-ratio",title:"和が直角となる二つの角",why:"直角三角形の二つの鋭角を交換すると、向かいと隣が入れ替わります。",sample:transform(30,"complement",0),
+  example:{title:"同じ二辺を別の角から見る",prompt:m`$\sin(90^\circ-30^\circ)$ を、$30^\circ$ の三角比を使って表し、値も求めなさい。`,steps:[
+    {title:"",text:m`$90^\circ-30^\circ=60^\circ$。斜辺を $2$ とすると、$60^\circ$ の向かいは $\sqrt3$ です。`,tex:m`\sin60^\circ=\frac{\textcolor{#176c82}{\sqrt3}}{\textcolor{#936114}{2}}`,drawing:{kind:"special-ratio",task:{mode:"sin60"}}},
+    {title:"",text:m`$30^\circ$ から見ると、長さ $\sqrt3$ の辺は隣に替わります。斜辺は同じなので、今度は余弦が同じ比になります。`,tex:m`\sin60^\circ=\cos30^\circ=\frac{\textcolor{#176c82}{\sqrt3}}{\textcolor{#936114}{2}}`,drawing:{kind:"special-ratio",task:{mode:"cos30"}}},
+  ]},items:[transform(60,"complement",0),transform(30,"complement",1),transform(45,"complement",2),transform(60,"complement",2),transform(45,"complement",0),transform(30,"complement",2)]},
+ {id:"supplement-ratio",title:"左右対称な点の符号",why:"単位円上で左右対称な二点は、縦座標が同じで横座標だけが反対符号です。",sample:transform(30,"supplement",1),
+  example:{title:"左右で何が変わるか",prompt:m`$\cos(180^\circ-30^\circ)$ を、$30^\circ$ の三角比を使って表し、値も求めなさい。`,steps:[
+    {title:"",text:m`単位円で $30^\circ$ と $150^\circ$ の点は縦軸について対称です。高さは同じで、余弦を表す横座標だけが逆符号です。`,tex:m`\cos150^\circ=-\cos30^\circ=-\frac{\sqrt3}{2}`,drawing:{kind:"upper-circle",task:{mode:"reflection"}}},
+  ]},items:[transform(60,"supplement",0),transform(45,"supplement",1),transform(30,"supplement",2),transform(60,"supplement",2),transform(30,"supplement",0),transform(45,"supplement",2)]},
 ],[ratioPrep,anglePrep]);
 repairCases(trigRelations,"recover-cosine",["1"]);
 repairCases(trigRelations,"complement-ratio",["2","4"]);
@@ -75,8 +93,16 @@ export const equalSines=topic("m1-equal-sines","同じ正弦をもつ角","半�
  m`$\sin\theta=1$ は頂点の $90^\circ$ だけ。$\sin\theta=0$ は両端の $0^\circ,180^\circ$ です。三角形の内角では両端を含まないので、範囲を必ず確かめます。`,
  m`単位円では余弦は横座標です。上半円上で同じ横座標の点は一つなので、正弦と同じように補角を追加してはいけません。`,
 ],"値から候補を出し、角の範囲と重複を確かめます。",[
- {id:"sine-all-angles",title:"同じ高さの点をすべて拾う",why:"単位円で左右の候補を出し、指定範囲の外にある角と重複を除きます。",sample:sineAngles(30,"closed"),items:[sineAngles(45,"closed"),sineAngles(60,"interior"),sineAngles(30,"obtuse"),sineAngles(90,"closed"),sineAngles(0,"closed"),sineAngles(0,"interior"),sineAngles(45,"obtuse"),sineAngles(60,"closed")]},
- {id:"cosine-unique",title:"横座標から一つの角を決める",why:"単位円で余弦の符号と横座標の位置に注目します。",sample:cosineAngle(120),items:[cosineAngle(60),cosineAngle(135),cosineAngle(90),cosineAngle(180),cosineAngle(150),cosineAngle(0),cosineAngle(30),cosineAngle(45)]},
+ {id:"sine-all-angles",title:"同じ高さの点をすべて拾う",why:"単位円で左右の候補を出し、指定範囲の外にある角と重複を除きます。",sample:sineAngles(30,"closed"),
+  example:{title:"同じ高さの二点と角の範囲",prompt:m`$40^\circ\le\theta<140^\circ$ で、$\sin\theta=\sin40^\circ$ を満たす $\theta$ をすべて求めなさい。`,steps:[
+    {title:"",text:m`単位円の上半分で、高さが同じ点を探します。$40^\circ$ の点と、縦軸について対称な点の二つです。`,tex:m`180^\circ-40^\circ=140^\circ`},
+    {title:"",text:m`$40^\circ$ は範囲に含まれ、$140^\circ$ は含まれません。二つの交点のうち残るのは右の点です。`,tex:m`\theta=40^\circ`,drawing:{kind:"upper-circle",task:{mode:"height"}}},
+  ]},items:[sineAngles(45,"closed"),sineAngles(60,"interior"),sineAngles(30,"obtuse"),sineAngles(90,"closed"),sineAngles(0,"closed"),sineAngles(0,"interior"),sineAngles(45,"obtuse"),sineAngles(60,"closed")]},
+ {id:"cosine-unique",title:"横座標から一つの角を決める",why:"単位円で余弦の符号と横座標の位置に注目します。",sample:cosineAngle(120),
+  example:{title:"同じ範囲で横座標を指定する",prompt:m`$40^\circ\le\theta<140^\circ$ で、$\cos\theta=-\cos40^\circ$ を満たす $\theta$ をすべて求めなさい。`,steps:[
+    {title:"",text:m`余弦は単位円の横座標です。$40^\circ$ の点を縦軸について対称に移すと、横座標だけが逆符号になります。`,tex:m`\cos140^\circ=-\cos40^\circ`},
+    {title:"",text:m`縦線と上半円の交点は $140^\circ$ の点だけです。$\theta<140^\circ$ なので、条件を満たす角はありません。`,drawing:{kind:"upper-circle",task:{mode:"abscissa"}}},
+  ]},items:[cosineAngle(60),cosineAngle(135),cosineAngle(90),cosineAngle(180),cosineAngle(150),cosineAngle(0),cosineAngle(30),cosineAngle(45)]},
 ],[anglePrep,ratioPrep]);
 repairCases(equalSines,"sine-all-angles",["3","4","5","6"]);
 export const trigExtensionTopics=[trigCoordinates,trigRelations,equalSines];
