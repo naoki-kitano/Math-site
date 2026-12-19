@@ -97,12 +97,12 @@ export const mathACountingCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'ma-grouping':{
-  title:'同じ分割をまとめる',goal:'組分けで割る必要があるか確かめます。',check:m`異なる $4$ 人 $A,B,C,D$ を二人ずつに分けます。`,
+  title:'同じ分割をまとめる',goal:'組分けで割る必要があるか確かめます。',check:'',
   steps:[
-   {label:'先に選ぶペア',text:m`一方のペアを選ぶと、残りのペアは自動的に決まります。先に選ぶペアは $ {}_4C_2=6$ 通りです。`,formulas:[],diagram:view('grouping',0)},
-   {label:'名前がない二組',text:m`先に $AB$ を選んでも $CD$ を選んでも同じ分割です。各枠を二度ずつ数えています。`,formulas:[],diagram:view('grouping',1)},
-   {label:'組名がある場合',text:m`赤組と白組を交換すると別の結果です。赤組の $2$ 人を選べば白組も決まり、$6$ 通りです。`,formulas:[],diagram:view('grouping',2)},
-   {label:'人数が違う場合',text:m`名前がなくても、二人組と三人組は人数で区別できます。二人組を選ぶと一つの分割に決まり、二で割りません。`,formulas:[m`{}_5C_2=10`]}
+   {label:'先に選ぶペア',text:m`$A,B,C,D$ を二人ずつに分けます。左が先に選んだ二人、右が残りの二人です。`,formulas:[],diagram:view('grouping',0)},
+   {label:'名前がない二組',text:m`組名がなければ、先に $AB$ を選んでも $CD$ を選んでも同じ分け方です。二つずつまとめます。`,formulas:[],diagram:view('grouping',1)},
+   {label:'組名がある場合',text:m`赤組と白組を交換すると別の結果です。赤組の二人を選べば白組も決まります。`,formulas:[],diagram:view('grouping',2)},
+   {label:'人数が違う場合',text:m`五人を二人組と三人組に分けます。人数で区別でき、二人組を選べば残りが決まるので、$2$ で割りません。`,formulas:[m`{}_5C_2=10`]}
   ]
  },
  'ma-count-complement':{

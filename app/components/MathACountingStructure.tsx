@@ -100,8 +100,28 @@ function Path({stage}:{stage:number}){
  </svg><Row>{['右','上','右','上','右'].map((direction,i)=><span key={i} style={{color:direction==='右'?teal:ochre}}>{direction}{i<4&&<F tex={m`\rightarrow`}/>}</span>)}</Row>{stage===1&&<Result tex={m`\frac{5!}{3!2!}=10`}/>}</>;
 }
 function Grouping({stage}:{stage:number}){
- if(stage===2)return <><Grid><Box label="赤組 → 白組" tex={m`AB\mid CD`} tone={teal}/><Box label="赤組 → 白組" tex={m`CD\mid AB`} tone={ochre}/></Grid><Result tex={m`{}_4C_2=6`}/></>;
- return <><div style={{display:'grid',gap:8}}>{[['AB','CD'],['AC','BD'],['AD','BC']].map(([a,b])=><Box key={a} tone={teal} ><Row><F tex={`${a}\\mid ${b}`}/><span>{stage===0?'・':'と'}</span><F tex={`${b}\\mid ${a}`}/></Row></Box>)}</div><Result tex={stage===0?m`{}_4C_2=6`:m`\frac{{}_4C_2}{2}=3`}/></>;
+ const pairs=[['AB','CD'],['AC','BD'],['AD','BC']];
+ if(stage===2)return <>
+  <Grid columns={2}>{['赤組','白組'].map((label,i)=>
+    <div key={label} style={{background:i?'#fff':'#fff3f2',color:i?ink:'#9b3335',border:'1px solid '+(i?'#b7c8d3':'#dfaeab'),borderRadius:6,textAlign:'center'}}>{label}</div>
+  )}</Grid>
+  {['AB','CD'].map((team,i)=><Grid key={team}>
+   <Box tex={team} tone="#9b3335"/><Box tex={i?'AB':'CD'}/>
+  </Grid>)}
+  <Result tex={m`{}_4C_2=6`}/>
+ </>;
+ return <>
+  <div style={{display:'grid',gap:stage===0?0:6}}>
+  {pairs.map(([a,b])=>stage===0?<Grid key={a}>
+    <Box tex={m`${a}\mid ${b}`} tone={teal}/>
+    <Box tex={m`${b}\mid ${a}`} tone={teal}/>
+   </Grid>:<Box key={a} tone={teal}>
+    <Row><F tex={m`${a}\mid ${b}`}/><span>と</span><F tex={m`${b}\mid ${a}`}/></Row>
+   </Box>
+  )}
+  </div>
+  <Result tex={stage===0?m`{}_4C_2=6`:m`\frac{{}_4C_2}{2}=3`}/>
+ </>;
 }
 function Complement({stage}:{stage:number}){
  return <><Grid columns={2}>{[4,18,12,1].map((count,girls)=><Box key={girls} label={`女子 $${girls}$ 人`} tex={String(count)} tone={girls===0?ochre:teal} muted={stage>0&&girls===0}/>)}</Grid>{stage===0?<Result tex="4+18+12+1=35"/>:stage===1?<Result tex="18+12+1"/>:stage===2?<Result tex="35-4=31"/>:<><Result tex={m`{}_3C_1{}_4C_2=18`}/><Result tex={m`{}_3C_2{}_4C_1=12`}/><Result tex="18+12+1=31"/></>}</>;

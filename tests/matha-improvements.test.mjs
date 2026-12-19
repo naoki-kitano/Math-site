@@ -41,6 +41,16 @@ test('math A supplementary answers refer to the exact displayed problem and reta
  assert.ok(alternates>0,'optional changed-condition examples remain available');
 });
 
+test('changing from two pairs to a pair and a triple replaces the earlier four-person premise',async()=>{
+ const {formulaCorrespondence}=await loadContent('formula-correspondence');
+ const lesson=formulaCorrespondence['ma-grouping'],last=lesson.steps.at(-1);
+ const visible=[last.text,last.condition??lesson.check,...last.formulas].join(' ');
+ assert.match(visible,/五人.*二人組と三人組/);
+ assert.match(visible,/_5C_2=10/);
+ assert.doesNotMatch(visible,/四人|4.*人|A,B,C,D/);
+ assert.match(lesson.steps[0].text,/A,B,C,D.*二人ずつ/);
+});
+
 test('each mathematics A correspondence module is registered and all its diagram stages render',async t=>{
  const {formulaCorrespondence}=await loadContent('formula-correspondence');
  const {default:Diagram}=await loadDisplay('StructureDiagram');
