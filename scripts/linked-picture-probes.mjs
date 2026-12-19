@@ -102,7 +102,12 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="quadratic-trace"&&task.mode!=="interval"){
+      const line=r(required("[data-height]"));
+      for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
+        p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
+    }
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -753,6 +758,43 @@ export async function sampleLinked(svg,{kind,task}){
       if(curve){
         point("[data-vertex]",263+43*h,111-37*k);
         graph("[data-curve]",h,k,1,x=>(x-263)/43,y=>(111-y)/37);
+      }
+    }
+  }
+  function quadraticTrace(t){
+    const {a,h,k,mode}=task,f=x=>a*(x-h)**2+k;
+    const restricted=mode==="interval",below=a>0;
+    const x0=restricted?50:h<0?290:65,y0=restricted?183:below?45:172;
+    const sx=restricted?65:59,sy=restricted?29.5:32;
+    const X=x=>x0+sx*x,Y=y=>y0-sy*y;
+    const dot=(s,x)=>{compare(attr(s,"cx"),X(x));compare(attr(s,"cy"),Y(f(x)));};
+    const curve=required("[data-arc]"),len=curve.getTotalLength();
+    if(len>0)for(let i=0;i<=6;i++){
+      const q=curve.getPointAtLength(i*len/6);
+      check(Math.abs((y0-q.y)/sy-f((q.x-x0)/sx))<.003,"quadratic arc does not follow the equation");
+    }
+    if(restricted){
+      const {left,right}=task,u=left+(right-left)*t;
+      const candidates=[left,h,right].filter(x=>left<=x&&x<=u);
+      compare(attr("[data-domain]","x1"),X(left));
+      compare(attr("[data-domain]","x2"),X(right));
+      dot("[data-cursor]",u);
+      for(const x of candidates)dot('[data-candidate="'+x+'"]',x);
+      const levels=[...new Set(candidates.map(f))];
+      check(all("[data-candidate]").length===candidates.length,"unavailable point used");
+      check(levels.length===all("[data-level]").length,"repeated level");
+      for(const y of levels)check(required('[data-level="'+y+'"] [data-tex]').dataset.tex===String(y),"height label");
+    }else{
+      dot("[data-vertex]",h);
+      const u=Math.min(1,t/.63);
+      for(const i of [-1,1])dot('[data-mirror="'+i+'"]',h+u*i);
+      compare(attr("[data-height]","y1"),Y(f(h-u)));
+      compare(attr("[data-height]","y2"),Y(f(h+u)));
+      if(mode==="bound"){
+        compare(attr("[data-output]","y1"),Y(k));
+        const tip=f(h+u)+Math.max(0,(t-.67)/.33)*((below?1:-1)-f(h+u));
+        compare(attr("[data-output]","y2"),Y(tip));
+        check(tip<=(below?1:k)&&tip>=(below?k:-1),"wrong side of vertex");
       }
     }
   }
@@ -3453,6 +3495,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="contact")contact(t);
       else if(kind==="crossing")crossing(t);
       else if(kind==="parabola-motion")parabolaMotion(t);
+      else if(kind==="quadratic-trace")quadraticTrace(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

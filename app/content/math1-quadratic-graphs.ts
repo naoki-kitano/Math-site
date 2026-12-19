@@ -19,8 +19,17 @@ export const quadraticGraph=topic("m1-quadratic-graph","二次関数のグラフ
  m`形だけでなく位置を確かめるため、頂点の左右に同じ距離の点を取ります。$y=2(x-1)^2-3$ なら、頂点は $(1,-3)$、$x=0,2$ ではともに $y=-1$ です。`,
  m`グラフはすべての入力と出力の対応を表します。確認した数点だけで終わりではなく、軸に対称な滑らかな放物線として続きます。頂点を尖らせた折れ線にはしません。`,
 ],"平方完成で位置を決め、対称な点で放物線の形を確かめます。",[
- {id:"graph-vertex-form",title:"頂点と対称な二点からかく",why:"軸から等距離なら平方の値が等しく、同じ高さになります。",sample:graph(2,1,-3,false),items:[graph(1,-2,1,false),graph(-1,1,3,false),graph(2,0,-2,false),graph(0.5,2,-1,false),graph(-2,-1,2,false),graph(1,3,0,false)]},
- {id:"graph-expanded",title:"平方完成を作図へつなぐ",why:"展開された式からは、まず平方の形へ直して頂点を取り出します。",sample:graph(1,-2,1,true),items:[graph(1,1,-2,true),graph(2,-1,-3,true),graph(-1,2,1,true),graph(1,-0.5,0.75,true),graph(-2,1,3,true),graph(1,3,-4,true)]},
+ {id:"graph-vertex-form",title:"頂点と対称な二点からかく",why:"軸から等距離なら平方の値が等しく、同じ高さになります。",sample:graph(2,1,-3,false),
+  example:{title:"軸の左右に点を取る",prompt:m`$y=-(x+2)^2+4$ のグラフをかきなさい。頂点、軸、開く向きと、ほかの二点も示しなさい。`,steps:[
+    {title:"",text:m`$x+2=0$ となる $x=-2$ が軸です。頂点は $(-2,4)$。平方に負号が付くので下向きに開きます。`},
+    {title:"",text:m`軸から $1$ ずつ離れると高さは $4-1=3$。$(-3,3)$ と $(-1,3)$ を取り、頂点と滑らかに結びます。`,drawing:{kind:"quadratic-trace",task:{mode:"plot",a:-1,h:-2,k:4}}},
+  ]},items:[graph(1,-2,1,false),graph(-1,1,3,false),graph(2,0,-2,false),graph(0.5,2,-1,false),graph(-2,-1,2,false),graph(1,3,0,false)]},
+ {id:"graph-expanded",title:"平方完成を作図へつなぐ",why:"展開された式からは、まず平方の形へ直して頂点を取り出します。",sample:graph(1,-2,1,true),
+  example:{title:"平方完成してから描く",prompt:m`$y=x^2-4x+1$ のグラフをかきなさい。頂点、軸、開く向きと、ほかの二点も示しなさい。`,steps:[
+    {title:"",text:m`頂点が読める形にします。$x-2$ の二乗で増える $4$ を引きます。`,tex:m`y=(x-2)^2-4+1=(x-2)^2-3`},
+    {title:"",text:m`平方完成後の $(x-2)^2$ は、$x=2$ のときだけ $0$ です。頂点は $(2,-3)$、軸は $x=2$。平方の係数は正なので上向きに開きます。`},
+    {title:"",text:m`軸から $1$ 離れると高さは $-3+1=-2$。$(1,-2)$、$(3,-2)$ と頂点を通ります。`,drawing:{kind:"quadratic-trace",task:{mode:"plot",a:1,h:2,k:-3}}},
+  ]},items:[graph(1,1,-2,true),graph(2,-1,-3,true),graph(-1,2,1,true),graph(1,-0.5,0.75,true),graph(-2,1,3,true),graph(1,3,-4,true)]},
 ],[vertexPrep,squarePrep]);
 
 function determineVertex(h:number,k:number,x:number,a:number):Worked{
@@ -51,9 +60,24 @@ export const determineQuadratic=topic("m1-determine-quadratic","条件から求�
  m`頂点や軸が分からず三点を通るなら $y=ax^2+bx+c$ と置きます。点 $(s,t)$ を通る条件は $t=as^2+bs+c$ です。各点の横座標を $x$、縦座標を $y$ に代入して三つの等式を作ります。`,
  m`求めた係数が二次関数の条件 $a\ne0$ を満たすか、与えられたすべての点を通るかを最後に確かめます。条件が少なければ一つに決まらない場合もあります。`,
 ],"条件に合う式の形を選び、点の座標を代入して係数を決めます。",[
- {id:"vertex-and-point",title:"頂点を先に式へ入れる",why:"頂点で二つの位置が決まるので、残る係数一つを点から求めます。",sample:determineVertex(1,-2,2,3),items:[determineVertex(-1,2,0,2),determineVertex(2,1,0,1),determineVertex(1,3,3,-1),determineVertex(0,-1,2,0.5),determineVertex(-2,-3,-1,4),determineVertex(3,0,1,-2)]},
- {id:"axis-and-points",title:"軸を使い、二式から係数を決める",why:"同じ定数を含む二式を引くと、一つの係数から決まります。",sample:determineAxis(1,2,-1),items:[determineAxis(-1,1,2),determineAxis(2,-1,3),determineAxis(0,2,-3),determineAxis(1,-2,1),determineAxis(-2,3,0),determineAxis(3,1,-2)]},
- {id:"three-points",title:"三点を一般形へ代入する",why:"各点が同じ式を満たすことを三つの等式で表します。",sample:determineThree(1,2,3),items:[determineThree(2,-1,1),determineThree(-1,3,2),determineThree(1,0,-2),determineThree(3,1,0),determineThree(-2,-1,1),determineThree(1,-2,4)]},
+ {id:"vertex-and-point",title:"頂点を先に式へ入れる",why:"頂点で二つの位置が決まるので、残る係数一つを点から求めます。",sample:determineVertex(1,-2,2,3),
+  example:{title:"頂点と通る点を使い分ける",prompt:m`頂点が $(2,-1)$ で、点 $(0,7)$ を通る二次関数を求めなさい。`,steps:[
+    {title:"",text:m`$x=2$ で平方が $0$ になり、高さ $-1$ が残る形にします。`,tex:m`y=a(x-2)^2-1`,transfer:{"source":"(\\textcolor{#176c82}{2},\\textcolor{#936114}{-1})","target":"y=a(x-\\textcolor{#176c82}{2})^2\\textcolor{#936114}{-1}","parts":[{"tex":"2","color":"#176c82"},{"tex":"-1","color":"#936114"}]}},
+    {title:"",text:m`もう一つの点が、残る $a$ を決めます。$x=0$ のときの高さを $7$ に合わせます。`,tex:m`a(0-2)^2-1=7`,transfer:{"source":"(\\textcolor{#176c82}{0},\\textcolor{#936114}{7})","target":"a(\\textcolor{#176c82}{0}-2)^2-1=\\textcolor{#936114}{7}","parts":[{"tex":"0","color":"#176c82"},{"tex":"7","color":"#936114"}]}},
+    {title:"",text:m`$4a-1=7$ なので、$a=2$ です。`,tex:m`y=2(x-2)^2-1`},
+  ]},items:[determineVertex(-1,2,0,2),determineVertex(2,1,0,1),determineVertex(1,3,3,-1),determineVertex(0,-1,2,0.5),determineVertex(-2,-3,-1,4),determineVertex(3,0,1,-2)]},
+ {id:"axis-and-points",title:"軸を使い、二式から係数を決める",why:"同じ定数を含む二式を引くと、一つの係数から決まります。",sample:determineAxis(1,2,-1),
+  example:{title:"軸と二点を使う",prompt:m`軸が $x=-2$ で、点 $(-1,1)$、$(0,-5)$ を通る二次関数を求めなさい。`,steps:[
+    {title:"",text:m`軸から平方の中が分かります。頂点の高さ $k$ と係数 $a$ はまだ未知です。`,tex:m`y=a(x+2)^2+k`},
+    {title:"",text:m`二点は軸から順に $1$、$2$ 離れています。二乗すると $1$、$4$ です。`,tex:m`\begin{aligned}a+\textcolor{#176c82}{k}&=1\\4a+\textcolor{#176c82}{k}&=-5\end{aligned}`},
+    {title:"",text:m`$4a+k=-5$ から $a+k=1$ を引くと $3a=-6$。$a=-2$ を $a+k=1$ に戻すと $k=3$ です。`,tex:m`y=-2(x+2)^2+3`},
+  ]},items:[determineAxis(-1,1,2),determineAxis(2,-1,3),determineAxis(0,2,-3),determineAxis(1,-2,1),determineAxis(-2,3,0),determineAxis(3,1,-2)]},
+ {id:"three-points",title:"三点を一般形へ代入する",why:"各点が同じ式を満たすことを三つの等式で表します。",sample:determineThree(1,2,3),
+  example:{title:"計算が減る点から使う",prompt:m`三点 $(-1,0)$、$(0,1)$、$(1,6)$ を通る二次関数を求めなさい。`,steps:[
+    {title:"",text:m`頂点も軸も不明なので $y=ax^2+bx+c$ とおきます。$(0,1)$ を先に使うと、$x$ を含む項が消え、$c=1$ です。`},
+    {title:"",text:m`$c=1$ なので、残りの二点の高さから $1$ を引きます。$x=-1$ と $x=1$ では、一次の項だけ符号が逆です。`,tex:m`\begin{aligned}a\textcolor{#176c82}{-b}&=-1\\ a\textcolor{#176c82}{+b}&=5\end{aligned}`},
+    {title:"",text:m`$a-b=-1$ と $a+b=5$ を足すと $2a=4$。$a=2$ を $a+b=5$ に戻すと $b=3$ です。`,tex:m`y=2x^2+3x+1`},
+  ]},items:[determineThree(2,-1,1),determineThree(-1,3,2),determineThree(1,0,-2),determineThree(3,1,0),determineThree(-2,-1,1),determineThree(1,-2,4)]},
 ],[vertexPrep,substitutionPrep]);
 addPair(determineQuadratic,"insufficient-condition","頂点だけでは開き方が決まらない","頂点自身を通る条件を追加しても新しい情報にはなりません。係数の異なる二つの二次関数が条件を満たせば、一意でないことが分かります。",[
  w(m`頂点 $(1,2)$ をもち、点 $(1,2)$ を通る二次関数は一つに決まりますか。理由を答えなさい。`,m`決まりません。$y=(x-1)^2+2$ と $y=2(x-1)^2+2$ の両方が条件を満たします。`,"通る点が頂点そのものなら、開き方について情報が増えるか考えます。",m`$y=a(x-1)^2+2$ で $a\ne0$ はまだ自由です。点を代入しても $2=2$ となるだけです。`),
@@ -71,8 +95,16 @@ export const globalExtrema=topic("m1-parabola-extrema","放物線の最大値・
  m`定義域が実数全体なら、$y=(x-2)^2+1$ は $(x-2)^2\ge0$ より $y\ge1$。$x=2$ で等号が成立するため、最小値は $1$ です。上にはいくらでも大きくなり、最大値はありません。`,
  m`$y=-(x+1)^2+3$ なら平方の係数が負なので $y\le3$。$x=-1$ で最大値 $3$ をとり、最小値はありません。頂点が最大になるか最小になるかは開く向きで決まります。`,
 ],"平方の符号から値の限界を求め、等号をとる入力も確かめます。",[
- {id:"vertex-extrema",title:"平方の非負性から限界を読む",why:"平方がゼロになるときに、下限または上限の値を実際にとります。",sample:globalExtreme(1,2,1),items:[globalExtreme(2,-1,3),globalExtreme(-1,1,4),globalExtreme(0.5,0,-2),globalExtreme(-2,-2,1),globalExtreme(3,1,0),globalExtreme(-0.5,2,-3)]},
- {id:"complete-extrema",title:"平方完成して値と入力を答える",why:"一般形を平方の形へ直してから、係数の符号と等号条件を使います。",sample:globalExtreme(1,-2,1,true),items:[globalExtreme(1,1,-2,true),globalExtreme(-1,2,5,true),globalExtreme(2,-1,-3,true),globalExtreme(1,-0.5,0.75,true),globalExtreme(-2,1,4,true),globalExtreme(1,-3,2,true)]},
+ {id:"vertex-extrema",title:"平方の非負性から限界を読む",why:"平方がゼロになるときに、下限または上限の値を実際にとります。",sample:globalExtreme(1,2,1),
+  example:{title:"いちばん高い点を探す",prompt:m`定義域を実数全体とする $y=-2(x+2)^2+4$ の最大値・最小値と、それぞれをとる $x$ を求めなさい。`,steps:[
+    {title:"",text:m`$-2(x+2)^2$ は $0$ 以下です。$x=-2$ なら $0$ になるので、最大値は $4$ です。`,tex:m`y\le4`},
+    {title:"",text:m`最大値 $4$ をとる $x=-2$ から離れるほど下がり続けます。最小値はありません。`,drawing:{kind:"quadratic-trace",task:{mode:"bound",a:-2,h:-2,k:4}}},
+  ]},items:[globalExtreme(2,-1,3),globalExtreme(-1,1,4),globalExtreme(0.5,0,-2),globalExtreme(-2,-2,1),globalExtreme(3,1,0),globalExtreme(-0.5,2,-3)]},
+ {id:"complete-extrema",title:"平方完成して値と入力を答える",why:"一般形を平方の形へ直してから、係数の符号と等号条件を使います。",sample:globalExtreme(1,-2,1,true),
+  example:{title:"平方完成して最小値を読む",prompt:m`定義域を実数全体とする $y=2x^2-8x+4$ の最大値・最小値と、それぞれをとる $x$ を求めなさい。`,steps:[
+    {title:"",text:m`$2$ をくくると、平方を作って増える $4$ を引く部分にも $2$ が掛かります。`,tex:m`\begin{aligned}y&=2\{(x-2)^2-4\}+4\\&=2(x-2)^2-4\end{aligned}`},
+    {title:"",text:m`$2(x-2)^2\ge0$ なので、$x=2$ で最小値 $-4$。軸からいくらでも離れられるため、最大値はありません。`,drawing:{kind:"quadratic-trace",task:{mode:"bound",a:2,h:2,k:-4}}},
+  ]},items:[globalExtreme(1,1,-2,true),globalExtreme(-1,2,5,true),globalExtreme(2,-1,-3,true),globalExtreme(1,-0.5,0.75,true),globalExtreme(-2,1,4,true),globalExtreme(1,-3,2,true)]},
 ],[vertexPrep,squarePrep]);
 
 export const intervalCases:{a:number;h:number;k:number;l:number;r:number;min:number;max:number;minAt:number[];maxAt:number[]}[]=[];
@@ -89,8 +121,16 @@ export const intervalExtrema=topic("m1-interval-extrema","区間内の最大値�
  m`同じ式でも $2\le x\le3$ なら頂点は使えません。軸からの距離は $1$ から $2$ に増えるので、最小値は $1$（$x=2$）、最大値は $4$（$x=3$）です。`,
  m`閉区間では両端を含むため、その点の値も候補です。両端が軸から同じ距離なら値も同じです。同じ最大値・最小値をとる入力はすべて答えます。`,
 ],"頂点の横座標が定義域に入るかを確かめ、両端の値と比べます。",[
- {id:"axis-inside",title:"頂点と両端の値を比べる",why:"平方は軸からの距離の二乗なので、最も近い頂点と最も遠い端点が候補です。",sample:interval(1,1,0,0,3),items:[interval(1,0,1,-1,2),interval(-1,1,3,-1,2),interval(2,-1,0,-2,1),interval(1,1,-2,-1,3),interval(-2,0,4,-2,1),interval(1,2,1,2,4)]},
- {id:"axis-outside",title:"使えない頂点を除いて端点を比べる",why:"軸をまたがない区間では、軸からの距離は一方向に変わります。",sample:interval(1,1,0,2,3),items:[interval(1,2,-1,-1,1),interval(-1,0,3,1,3),interval(2,-1,1,0,2),interval(-2,2,0,-1,0),interval(1,-2,3,0,1),interval(-1,3,2,0,2)]},
+ {id:"axis-inside",title:"頂点と両端の値を比べる",why:"平方は軸からの距離の二乗なので、最も近い頂点と最も遠い端点が候補です。",sample:interval(1,1,0,0,3),
+  example:{title:"両端が軸から等距離のとき",prompt:m`$y=(x-2)^2+1$ で $1\le x\le3$ のとき、最大値・最小値と、それぞれをとる $x$ をすべて求めなさい。`,steps:[
+    {title:"",text:m`軸 $x=2$ は区間内です。平方が $0$ になる $x=2$ で、最小値は $1$ です。`},
+    {title:"",text:m`軸から最も遠い両端は、どちらも距離 $1$。$x=1,3$ の両方で最大値 $1^2+1=2$ をとります。`,drawing:{kind:"quadratic-trace",task:{mode:"interval",a:1,h:2,k:1,left:1,right:3}}},
+  ]},items:[interval(1,0,1,-1,2),interval(-1,1,3,-1,2),interval(2,-1,0,-2,1),interval(1,1,-2,-1,3),interval(-2,0,4,-2,1),interval(1,2,1,2,4)]},
+ {id:"axis-outside",title:"使えない頂点を除いて端点を比べる",why:"軸をまたがない区間では、軸からの距離は一方向に変わります。",sample:interval(1,1,0,2,3),
+  example:{title:"頂点が区間の外にあるとき",prompt:m`$y=(x-2)^2+1$ で $3\le x\le4$ のとき、最大値・最小値と、それぞれをとる $x$ を求めなさい。`,steps:[
+    {title:"",text:m`頂点の $x=2$ は使えません。区間は軸の右側なので、右へ進むほど平方が大きくなります。`},
+    {title:"",text:m`軸に近い $x=3$ で最小値 $1^2+1=2$。遠い $x=4$ で最大値 $2^2+1=5$ です。`,drawing:{kind:"quadratic-trace",task:{mode:"interval",a:1,h:2,k:1,left:3,right:4}}},
+  ]},items:[interval(1,2,-1,-1,1),interval(-1,0,3,1,3),interval(2,-1,1,0,2),interval(-2,2,0,-1,0),interval(1,-2,3,0,1),interval(-1,3,2,0,2)]},
 ],[vertexPrep,boundaryPrep]);
 addPair(intervalExtrema,"unattained-endpoint","近づける値と実際にとる値", "端を含まないと、その端に近づけても値そのものをとれない場合があります。実際にその値をとる入力があるかを調べます。",[
  w(m`$y=x^2$（$0<x\le2$）の最大値・最小値を答えなさい。`,m`$x=2$ で最大値 $4$。最小値はありません。`,"ゼロをとる入力が定義域にあるか確認します。",m`$0<y\le4$。$x=0$ は含まれず $y=0$ にはなりません。どの正の入力 $x$ にも、同じ定義域の $\frac x2$ でさらに小さい値 $\frac{x^2}4$ があるため、最小値はありません。`),
