@@ -356,7 +356,7 @@ test('one legend swatch identifies one item, including a split curve or a pair o
   const {renderToStaticMarkup:render}=await import('react-dom/server');
   const {default:Graph}=await loadDisplay('CoordinateDiagram');
   const collections=[
-    'MathOneQuadraticDiagrams','DerivativeDiagrams','IntegralDiagrams','ExponentialDiagrams',
+    'DerivativeDiagrams','IntegralDiagrams','ExponentialDiagrams',
     'Math3FunctionDiagrams','Math3DerivativeDiagrams','Math3LimitDiagrams','Math3ApplicationDiagrams',
     'Math3IntegralDiagrams','Math3DefiniteDiagrams','Math3IntegralApplicationDiagrams'
   ];

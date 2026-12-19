@@ -67,6 +67,8 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="triangle-measure"||kind==="triangle-center"){
       const expected={height:7,similar:4,extension:5,median:7,in:2,out:5,right:6};
       check(labels.length===expected[task.mode],"incomplete measurement diagram");
+    }else if(kind==="quadratic-model"){
+      check(labels.length===(task.mode==="intersect"?(task.touch?5:7):task.mode==="perimeter"?3:6),"missing dimensions or coordinates");
     }else if(kind==="quadratic-region"){
       check(labels.length===(task.k===0?4:5),"missing crossing or minimum label");
     }else if(kind==="parabola-motion"){
@@ -109,7 +111,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -833,6 +835,49 @@ export async function sampleLinked(svg,{kind,task}){
       found++;
     }
     check(all("[data-chosen]").length===found,"wrong interval selected");
+  }
+  function quadraticModel(t){
+    if(task.mode==="intersect"){
+      const {touch}=task;
+      const X=x=>(touch?192:180)+(touch?89:62)*x,Y=y=>178-(touch?19:28)*y;
+      const f=x=>touch?2*x*x+1:x*x,g=x=>touch?x*x-2*x:2-x;
+      const x=touch?-1.85+3.53*t:-2.38+4.76*t;
+      if(t<1){
+        compare(attr("[data-gap]","x1"),X(x));
+        compare(attr("[data-gap]","x2"),X(x));
+        compare(attr("[data-gap]","y1"),Y(f(x)));
+        compare(attr("[data-gap]","y2"),Y(g(x)));
+      }
+      const xs=touch?[-1]:[-2,1],points=all("[data-shared]");
+      check(xs.length===points.length,"wrong crossing count");
+      points.forEach((p,i)=>{
+        const a=xs[i];
+        compare(val(p,"cx"),X(a));compare(val(p,"cy"),Y(g(a)));compare(g(a),f(a));
+        check(val(p.parentElement,"opacity")===(x>=a?1:0),"crossing shown out of order");
+      });
+    }else if(task.mode==="perimeter"){
+      const a=attr("[data-area]","width"),b=attr("[data-area]","height");
+      compare(a+b,196);
+      compare(a,196*(3+(task.half-6)*t)/task.half);
+      compare(a,attr("[data-width]","x2")-attr("[data-width]","x1"));
+      compare(b,attr("[data-height]","x2")-attr("[data-height]","x1"));
+      compare(attr("[data-height]","x1"),attr("[data-width]","x2"));
+    }else{
+      const time=task.mode==="height",l=time?task.end:task.half;
+      const f=x=>time?-x*x+2*task.peakTime*x+task.start:x*(l-x);
+      const h=time?task.peakTime:l/2,x=t*l;
+      const X=x=>56+252*x/l,Y=y=>189-153*y/f(h);
+      compare(attr("[data-maximum]","cx"),X(h));compare(attr("[data-maximum]","cy"),Y(f(h)));
+      check(val(required("[data-maximum]").parentElement,"opacity")===(x>=h?1:0),"peak shown out of order");
+      if(t<1){
+        compare(attr("[data-current]","cx"),X(x));compare(attr("[data-current]","cy"),Y(f(x)));
+        compare(attr("[data-altitude]","x2"),X(x));compare(attr("[data-altitude]","y2"),Y(f(x)));
+      }
+      all("[data-end]").forEach((p,i)=>{
+        compare(val(p,"cx"),X(i*l));compare(val(p,"cy"),Y(f(i*l)));
+        check((p.getAttribute("fill")==="#fff")!==time,"open vs closed endpoint");
+      });
+    }
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -3533,6 +3578,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="parabola-motion")parabolaMotion(t);
       else if(kind==="quadratic-trace")quadraticTrace(t);
       else if(kind==="quadratic-region")quadraticRegion(t);
+      else if(kind==="quadratic-model")quadraticModel(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

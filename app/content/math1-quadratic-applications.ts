@@ -11,8 +11,16 @@ export const sharedPoints=topic("m1-graph-intersections","二つのグラフの�
  m`$y=x^2$ と $y=x+2$ なら $x^2=x+2$ より $(x-2)(x+1)=0$。$x=-1,2$ です。直線の式へ戻すと $y=1,4$ なので、共有点は $(-1,1),(2,4)$。横座標だけで終わりにしません。`,
  m`二つの放物線でも方法は同じです。整理後の二次の項が消えて一次方程式になる場合もあります。式の形を確かめてから解きます。`,
 ],"二つの式を同時に満たす横座標を求め、縦座標も計算します。",[
- {id:"parabola-line",title:"二つの高さを等しくする",why:"共有点では二つの関数値が等しくなります。",sample:intersections(-1,2,1,2),items:[intersections(0,3,1,1),intersections(-2,1,2,3),intersections(1,4,-1,2),intersections(-1,-3,0,2),intersections(2,2,2,0),intersections(-2,2,1,-1),intersections(0,1,-2,3),intersections(-1,3,1,0)]},
- {id:"two-parabolas",title:"放物線同士でも同じ横座標で比べる",why:"右辺同士を等しくし、同類項を整理して方程式にします。",sample:intersections(-1,2,1,0,true),items:[intersections(0,2,1,1,true),intersections(-2,1,-1,2,true),intersections(1,3,0,-1,true),intersections(-1,-1,2,0,true),intersections(-2,2,-1,1,true),intersections(0,3,1,-2,true)]},
+ {id:"parabola-line",title:"二つの高さを等しくする",why:"共有点では二つの関数値が等しくなります。",sample:intersections(-1,2,1,2),
+  example:{title:"同じ高さになる場所",prompt:m`$\textcolor{#176c82}{y=x^2}$ と $\textcolor{#936114}{y=-x+2}$ の共有点を求めなさい。`,steps:[
+    {title:"",text:m`同じ $x$ で高さが等しくなる条件は $x^2=-x+2$ です。`,tex:m`(x+2)(x-1)=0`},
+    {title:"",text:m`$x=-2,1$ を直線の式 $y=-x+2$ に戻すと、高さは順に $4,1$ です。`,tex:m`(-2,4),\quad(1,1)`,drawing:{kind:"quadratic-model",task:{mode:"intersect",touch:false}}},
+  ]},items:[intersections(0,3,1,1),intersections(-2,1,2,3),intersections(1,4,-1,2),intersections(-1,-3,0,2),intersections(2,2,2,0),intersections(-2,2,1,-1),intersections(0,1,-2,3),intersections(-1,3,1,0)]},
+ {id:"two-parabolas",title:"放物線同士でも同じ横座標で比べる",why:"右辺同士を等しくし、同類項を整理して方程式にします。",sample:intersections(-1,2,1,0,true),
+  example:{title:"二つの放物線が接するとき",prompt:m`$\textcolor{#176c82}{y=2x^2+1}$ と $\textcolor{#936114}{y=x^2-2x}$ の共有点を求めなさい。`,steps:[
+    {title:"",text:m`二つの高さの差が $0$ になる点を探します。`,tex:m`2x^2+1-(x^2-2x)=(x+1)^2`},
+    {title:"",text:m`$x=-1$ でだけ差 $(x+1)^2$ が $0$。高さは $2(-1)^2+1=3$ なので、共有点は $(-1,3)$ だけです。`,drawing:{kind:"quadratic-model",task:{mode:"intersect",touch:true}}},
+  ]},items:[intersections(0,2,1,1,true),intersections(-2,1,-1,2,true),intersections(1,3,0,-1,true),intersections(-1,-1,2,0,true),intersections(-2,2,-1,1,true),intersections(0,3,1,-2,true)]},
 ],[substitutionPrep,coordinatePrep]);
 addPair(sharedPoints,"no-shared-point","共有点がないことを式で確かめる","右辺同士を等しくした式が実数解をもたなければ、共有点もありません。",[
  w(m`$y=x^2+1$ と $y=0$ の共有点を求めなさい。`,"共有点はありません。","平方の符号を調べます。",m`$x^2+1=0$ なら $x^2=-1$ となり、実数解がありません。`),
@@ -42,9 +50,21 @@ export const quadraticModel=topic("m1-quadratic-model","数量を表す二次関
  m`周の長さが $12\,\mathrm{cm}$ の長方形で一辺が $x\,\mathrm{cm}$ なら、他方は $(6-x)\,\mathrm{cm}$。面積は $S=x(6-x)$ ですが、長方形の辺が正という条件から $0<x<6$ が必要です。`,
  m`最大値を求めたら、数式の値だけでなく、どの量がいくらになるのかを単位付きで答えます。頂点が求める範囲に入らなければ、その値を場面の答えにはできません。`,
 ],"式・定義域・単位をそろえ、計算した値を元の場面へ戻します。",[
- {id:"rectangle-model",title:"辺の条件から式と範囲を作る",why:"周の長さから他方の辺を表し、二辺の正の条件を両方使います。",sample:rectangle(6,false),items:[rectangle(8,false),rectangle(10,false),rectangle(7,false),rectangle(12,false),rectangle(5,false),rectangle(9,false)]},
- {id:"rectangle-maximum",title:"面積を平方完成し、辺の長さへ戻す",why:"平方の項がゼロになる長さが、正の辺を作れるかも確認します。",sample:rectangle(6,true),items:[rectangle(8,true),rectangle(7,true),rectangle(10,true),rectangle(5,true),rectangle(12,true),rectangle(9,true)]},
- {id:"time-height",title:"時刻と高さを区別して答える",why:"横の変数は時刻、関数値は高さです。頂点の二つの座標の意味を分けます。",sample:heightModel(2,5,4),items:[heightModel(1,3,2),heightModel(2,7,4),heightModel(3,10,6),heightModel(2,6,3),heightModel(1,4,2),heightModel(3,12,5)]},
+ {id:"rectangle-model",title:"辺の条件から式と範囲を作る",why:"周の長さから他方の辺を表し、二辺の正の条件を両方使います。",sample:rectangle(6,false),
+  example:{title:"一辺が伸びると他方はどうなるか",prompt:m`周が $28\,\mathrm{cm}$ の長方形で、一辺は $x\,\mathrm{cm}$ です。面積 $S\,\mathrm{cm}^2$ を $x$ の式で表し、$x$ の範囲も求めなさい。`,steps:[
+    {title:"",text:m`隣り合う二辺の和は周の半分の $14\,\mathrm{cm}$。一辺が伸びた分だけ、他方は縮みます。`,tex:m`S=\textcolor{#176c82}{x}\textcolor{#936114}{(14-x)}`,drawing:{kind:"quadratic-model",task:{mode:"perimeter",half:14}}},
+    {title:"",text:m`二辺の長さはどちらも正なので、$x>0$ かつ $14-x>0$ です。`,tex:m`S=-x^2+14x,\quad 0<x<14`},
+  ]},items:[rectangle(8,false),rectangle(10,false),rectangle(7,false),rectangle(12,false),rectangle(5,false),rectangle(9,false)]},
+ {id:"rectangle-maximum",title:"面積を平方完成し、辺の長さへ戻す",why:"平方の項がゼロになる長さが、正の辺を作れるかも確認します。",sample:rectangle(6,true),
+  example:{title:"面積が最大になる二辺",prompt:m`周が $28\,\mathrm{cm}$ の長方形で、面積が最大になる二辺の長さと、その面積を求めなさい。`,steps:[
+    {title:"",text:m`辺の長さを $x,14-x$（単位は $\mathrm{cm}$）とします。$0<x<14$ で面積を平方完成します。`,tex:m`S=x(14-x)=49-(x-7)^2`},
+    {title:"",text:m`$S=49-(x-7)^2$ で、範囲内の $x=7$ なら引く数は $0$。一辺 $7\,\mathrm{cm}$ の正方形で最大 $49\,\mathrm{cm}^2$ です。`,drawing:{kind:"quadratic-model",task:{mode:"area",half:14}}},
+  ]},items:[rectangle(8,true),rectangle(7,true),rectangle(10,true),rectangle(5,true),rectangle(12,true),rectangle(9,true)]},
+ {id:"time-height",title:"時刻と高さを区別して答える",why:"横の変数は時刻、関数値は高さです。頂点の二つの座標の意味を分けます。",sample:heightModel(2,5,4),
+  example:{title:"時刻と高さを読み分ける",prompt:m`$t$ 秒後の高さ $H$ メートルが $H=-t^2+8t+1$（$0\le t\le5$）で表されます。この間の最高の高さと時刻を求めなさい。`,steps:[
+    {title:"",text:m`時刻 $t$ がいくつのときに一番高くなるか、平方完成して調べます。`,tex:m`H=17-(t-4)^2`},
+    {title:"",text:m`$H=17-(t-4)^2$ で、引く数が $0$ になる $t=4$ は範囲内です。最高は $4$ 秒後の $17$ メートルです。`,drawing:{kind:"quadratic-model",task:{mode:"height",start:1,peakTime:4,end:5}}},
+  ]},items:[heightModel(1,3,2),heightModel(2,7,4),heightModel(3,10,6),heightModel(2,6,3),heightModel(1,4,2),heightModel(3,12,5)]},
 ],[substitutionPrep,boundaryPrep]);
 sharedPoints.lesson.prerequisites=[{slug:"m1-graph-points",label:"座標とグラフ上の点"},{slug:"m1-quadratic-factor-equation",label:"二次方程式"}];
 quadraticModel.lesson.prerequisites=[{slug:"m1-interval-extrema",label:"区間内の最大値・最小値"}];

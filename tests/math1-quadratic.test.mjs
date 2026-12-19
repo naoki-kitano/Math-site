@@ -15,7 +15,6 @@ const {quadraticInequalityTopics,inequalityCases,specialSignCases}=await import(
 const {quadraticApplicationTopics,intersectionCases}=await import(moduleURL(new URL('../app/content/math1-quadratic-applications.ts',import.meta.url)));
 const topics=[...functionFoundationTopics,...completingSquareTopics,...quadraticGraphTopics,...quadraticEquationTopics,...quadraticInequalityTopics,...quadraticApplicationTopics];
 const {math1QuadraticCheckLesson:check,math1Chapter3Exercises:allExercises,math1QuadraticCoverage:coverage}=await import(moduleURL(new URL('../app/content/math1-chapter3.ts',import.meta.url)));
-const {mathOneQuadraticFigures:figures}=await import(moduleURL(new URL('../app/components/MathOneQuadraticDiagrams.tsx',import.meta.url)));
 test('quadratic drafts have explicit guided coverage, individual hints and distinct alternates',()=>{
  assert.equal(topics.length,18);
  for(const{lesson,exercises}of topics){
@@ -76,7 +75,7 @@ test('quadratic draft notation is strictly typeset',()=>{
   }else if(Array.isArray(v))v.forEach(x=>walk(x));
   else if(v&&typeof v==='object')Object.entries(v).forEach(([k,x])=>walk(x,k));
  }
- topics.forEach(walk);walk(check);walk(allExercises);walk(figures);
+ topics.forEach(walk);walk(check);walk(allExercises);
 });
 test('chapter check has explicit coverage and preserves repair and alternate decisions',()=>{
  const exerciseMap=new Map(allExercises.map(e=>[e.id,e]));
@@ -143,11 +142,17 @@ test('new figures keep finite geometry and explicitly distinguish discrete and i
  assert.equal(compare.x,read.x);
  assert.notEqual(compare.x**2+compare.intercept,compare.y);
  assert.equal(read.x**2+read.intercept,compare.y);
- for(const group of Object.values(figures))for(const f of group.filter(Boolean)){
-  assert.ok(f.xRange[0]<f.xRange[1]&&f.yRange[0]<f.yRange[1]);
-  for(const p of f.points??[])assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));
-  for(const c of f.curves??[])for(const x of [c.from??f.xRange[0],c.to??f.xRange[1]])assert.ok(Number.isFinite(c.value(x)));
- }
+ const [crossing,contact]=drawings('m1-graph-intersections');
+ assert.equal(crossing.kind,'quadratic-model');
+ assert.deepEqual(crossing.task,{mode:'intersect',touch:false});
+ assert.deepEqual(contact.task,{mode:'intersect',touch:true});
+ const [perimeter,maximum,height]=topics.find(a=>a.lesson.slug==='m1-quadratic-model').lesson.examples
+   .map(e=>e.steps.find(s=>s.drawing).drawing.task);
+ assert.deepEqual(perimeter,{mode:'perimeter',half:14});
+ assert.equal(maximum.half,perimeter.half);
+ assert.equal((maximum.half/2)**2,49);
+ assert.equal(height.start+height.peakTime**2,17);
+ assert.ok(height.peakTime>0&&height.peakTime<height.end);
 });
 test('every generated square completion expands to the full original coefficient triple',()=>{
  function decimal(s){return s.replace(/\\frac\{(\d+)\}\{(\d+)\}/g,(_,n,d)=>String(Number(n)/Number(d)));}

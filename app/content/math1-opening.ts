@@ -58,7 +58,7 @@ const cases:Record<string,ChapterOpening>={
     [m`$y=(x+4)^2-1$（$-6\le x\le-2$）の最大値・最小値と、それをとる $x$ をすべて求めなさい。`,
      m`軸は区間内にありますか。両端から軸までの距離を比べましょう。`,
      m`区間内の $x=-4$ で二乗が $0$ になるので、最小値は $-1$ です。`,
-     m`両端は軸から同じ距離 $2$ にあります。$x=-6,-2$ の両方で最大値 $2^2-1=3$ をとります。`]),
+     m`両端は軸から同じ距離 $2$ にあります。$x=-6,-2$ の両方で最大値 $2^2-1=3$ をとります。`],{sample:{kind:"quadratic-trace",task:{mode:"interval",a:1,h:3,k:1,left:1,right:4}}}),
  ],
  "m1-trigonometry-check":[
   openingCase("m1-triangle-choice-choose-triangle-method","向かい合う組と間の角",

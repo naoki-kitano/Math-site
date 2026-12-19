@@ -4,8 +4,6 @@
  * or figures with their own multi-step sequence. */
 const figures:Record<string,(number|null)[]>={
   // Compare the number line or graph with the conclusion just obtained.
-  "m1-graph-intersections":[4],
-  "m1-quadratic-model":[null,5],
   // A diagram that already contains the count or the requested length
   // belongs after the decision. Keep the givens for constructions in view.
   "ma-listing":[null,2],
