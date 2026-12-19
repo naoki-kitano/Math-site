@@ -90,9 +90,9 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="vector-routes"){
-      check(labels.length===({independent:9,dependent:6,segment:6,meet:8}[task.mode]),"route labels");
+      check(labels.length===({independent:9,dependent:6,segment:6,meet:8,whole:7,between:5}[task.mode]),"route labels");
     }else if(kind==="vector-section"){
-      check(labels.length===(task.mode==="centroid"?8:7),"section labels");
+      check(labels.length===({centroid:8,rhombus:6}[task.mode]??7),"section labels");
     }else if(kind==="vector-steps"){
       const paired=val(svg,"data-time")>=.78?13:6;
       check(labels.length===({products:paired,orthogonal:paired,project:5,scale:3,parallel:5,length:5,unit:5}[task.mode]??4),"vector labels");
@@ -2628,6 +2628,25 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function vectorSection(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="similar"){
+      const k=phase(.06,.79)*2/3;
+      const x=attr('[data-mid="m"]',"cx"),u=attr('[data-mid="n"]',"cx");
+      const y=attr('[data-mid="m"]',"cy"),v=attr('[data-mid="n"]',"cy");
+      compare(x,110-74*k);compare(y,25+142*k);compare(v,y);compare((u-x)/31,9*k);
+      return;
+    }
+    if(task.mode==="rhombus"){
+      const k=.55+.45*phase(.12,.82);
+      const [o,a,b,c]=required("[data-shape]").getAttribute("points").split(" ").map(p=>p.split(",").map(Number));
+      const dot=(b[0]-o[0])*(c[0]-a[0])+(b[1]-o[1])*(c[1]-a[1]);
+      compare(dot/155**2,k*k-1);
+      check(!!svg.querySelector("[data-square]")===(k===1),"premature right angle");
+      [["sum",b],["difference",c]].forEach(([key,tip])=>{
+        const [x,y]=required(`[data-${key}] polygon`).getAttribute("points").split(" ")[1].split(",").map(Number);
+        compare(x,tip[0]);compare(y,tip[1]);
+      });
+      return;
+    }
     const outside=task.mode==="outside";
     if(outside||task.mode==="inside"){
       const scale=276/(outside?12:8),step=(outside?4:2)*scale;
@@ -2655,7 +2674,10 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function vectorRoutes(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
-    if(task.mode==="segment"){
+    if(task.mode==="whole"||task.mode==="between"){
+      const k=task.mode==="whole"?-1+phase(.04,.27)+phase(.37,.6)+phase(.7,.93):phase(.04,.5)-.5*phase(.63,.93);
+      compare(attr("[data-current]","cx"),136+82*k);compare(attr("[data-current]","cy"),74+41*k);
+    }else if(task.mode==="segment"){
       const k=phase(.02,.5)+phase(.66,.94)/3;
       compare(attr("[data-current]","cx"),52+31*6*k);compare(attr("[data-current]","cy"),154-31*3*k);
       compare(required("[data-extra]").getTotalLength(),31*Math.hypot(6,3)*Math.max(k-1,0));

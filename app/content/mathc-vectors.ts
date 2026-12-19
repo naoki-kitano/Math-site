@@ -157,8 +157,28 @@ export const vectorBanks=[
      {title:"",text:m`$BC$ の中点 $M(4,5)$ は二頂点分。$M$ から $A$ へ $\frac13$ 進むので、左に $2$、下に $1$ です。`,tex:m`\overrightarrow{OG}=(4-2,5-1)=(2,4)`,drawing:{kind:"vector-section",task:{mode:"centroid"}}},
    ]}}
  ],sec[2]),
- C(chapter,"vector-line","直線と線分のベクトル表示","出発点と移動方向で、点の動く範囲を表します。",[m`異なる二点 $A,B$ を通る直線は $\vec p=\vec a+t(\vec b-\vec a)$、$t\in\mathbb R$。`,m`$0\leqq t\leqq1$ に制限すると線分 $AB$ です。$t<0$ は点 $A$ より後ろ、$t>1$ は点 $B$ より先になります。`],m`$\vec a+t(\vec b-\vec a)$ は $t=0$ で $A$、$t=1$ で $B$。その間に限ると線分になり、実数全体を使うと直線になります。`,[S("line","直線全体","前後に制限なく進みます。",nums.map(n=>line(n))),S("segment","線分だけ","端点の間に制限します。",nums.map(n=>line(n,true)))],sec[2]),
- C(chapter,"vector-proof","ベクトルによる図形の証明","平行は実数倍、垂直は内積で表します。",[m`図形の証明では、先に示したい関係を式へ直します。平行なら実数倍、垂直なら $\vec0$ でない二つのベクトルの内積が $0$ です。`,m`内積は分配でき、$\vec a\cdot\vec b=\vec b\cdot\vec a$、$\vec a\cdot\vec a=|\vec a|^2$ です。数例で成り立つことと、一般に成り立つ証明を区別します。`],m`点の関係を示すには、まず同じ始点から測ります。二本の向きは実数倍、直角は内積で判定できます。`,[S("midline","中点連結を示す","終点引く始点を使います。",nums.map(n=>proof(n))),S("diagonal","対角線の垂直を示す","和と差の内積を展開します。",nums.map(n=>proof(n,true)))],sec[2])
+ C(chapter,"vector-line","直線と線分のベクトル表示","出発点と移動方向で、点の動く範囲を表します。",[m`異なる二点 $A,B$ を通る直線は $\vec p=\vec a+t(\vec b-\vec a)$、$t\in\mathbb R$。`,m`$0\leqq t\leqq1$ に制限すると線分 $AB$ です。$t<0$ は点 $A$ より後ろ、$t>1$ は点 $B$ より先になります。`],m`$\vec a+t(\vec b-\vec a)$ は $t=0$ で $A$、$t=1$ で $B$。その間に限ると線分になり、実数全体を使うと直線になります。`,[
+  {...S("line","直線全体","前後に制限なく進みます。",nums.map(n=>line(n))),
+   example:{title:"直線上を動く",prompt:m`$A(1,3),B(3,2)$ を通る直線上の点 $P(x,y)$ を実数 $t$ で表し、$t$ の範囲を答えなさい。`,steps:[
+     {title:"",text:m`$A$ から $B$ へは $(2,-1)$。直線は $A$ の手前にも $B$ の先にも続くので、$t$ はすべての実数です。`,tex:m`(x,y)=(1,3)+t(2,-1)`,drawing:{kind:"vector-routes",task:{mode:"whole"}}},
+   ]}},
+  {...S("segment","線分だけ","端点の間に制限します。",nums.map(n=>line(n,true))),
+   example:{title:"両端の間だけを動く",prompt:m`$A(1,3),B(3,2)$ を結ぶ線分上の点 $P(x,y)$ を実数 $t$ で表し、$t$ の範囲を答えなさい。`,steps:[
+     {title:"",text:m`同じ式で、$t=0$ のとき $A$、$t=1$ のとき $B$ です。線分は両端を含むので $0\leqq t\leqq1$ です。`,tex:m`(x,y)=(1,3)+t(2,-1)`,drawing:{kind:"vector-routes",task:{mode:"between"}}},
+   ]}}
+ ],sec[2]),
+ C(chapter,"vector-proof","ベクトルによる図形の証明","平行は実数倍、垂直は内積で表します。",[m`図形の証明では、先に示したい関係を式へ直します。平行なら実数倍、垂直なら $\vec0$ でない二つのベクトルの内積が $0$ です。`,m`内積は分配でき、$\vec a\cdot\vec b=\vec b\cdot\vec a$、$\vec a\cdot\vec a=|\vec a|^2$ です。数例で成り立つことと、一般に成り立つ証明を区別します。`],m`点の関係を示すには、まず同じ始点から測ります。二本の向きは実数倍、直角は内積で判定できます。`,[
+  {...S("midline","中点連結を示す","終点引く始点を使います。",nums.map(n=>proof(n))),
+   example:{title:"同じ割合で進む二点",prompt:m`$\triangle ABC$ で $AB,AC$ の $2:1$ の内分点を順に $M,N$ とします。$BC=9$ のとき、$MN$ の長さと $BC$ との位置関係をベクトルで示しなさい。`,steps:[
+     {title:"",text:m`$A$ から $B,C$ へそれぞれ $\frac23$ 進みます。二つの移動の差が $\overrightarrow{MN}$ です。`,tex:m`\overrightarrow{MN}=\frac23(\overrightarrow{AC}-\overrightarrow{AB})`},
+     {title:"",text:m`$\overrightarrow{AC}-\overrightarrow{AB}=\overrightarrow{BC}$。正の実数倍なので $MN\parallel BC$、長さは $9\times \frac23=6$ です。`,tex:m`\overrightarrow{MN}=\frac23\overrightarrow{BC}`,drawing:{kind:"vector-section",task:{mode:"similar"}}},
+   ]}},
+  {...S("diagonal","対角線の垂直を示す","和と差の内積を展開します。",nums.map(n=>proof(n,true))),
+   example:{title:"対角線はなぜ垂直？",prompt:m`平行四辺形 $OABC$ で $OA=OC$ なら、対角線が垂直になることをベクトルで示しなさい。`,steps:[
+     {title:"",text:m`$\overrightarrow{OA}=\vec a,\ \overrightarrow{OC}=\vec b$ とおきます。$O$ から $B$ へは二辺の和、$A$ から $C$ へは差です。`,tex:m`\overrightarrow{OB}=\vec a+\vec b,\quad \overrightarrow{AC}=\vec b-\vec a`},
+     {title:"",text:m`展開で $\vec a\cdot\vec b$ と $-\vec b\cdot\vec a$ が消えます。$OC$ を伸ばして $OA=OC$ になると内積は $0$。対角線の長さは正なので、互いに垂直です。`,tex:m`\overrightarrow{OB}\cdot\overrightarrow{AC}=|\vec b|^2-|\vec a|^2`,drawing:{kind:"vector-section",task:{mode:"rhombus"}}},
+   ]}}
+ ],sec[2])
 ];
 vectorBanks.splice(8,0,...vectorApplicationBanks);
 export const vectorChapter=finish(chapter,"vectors",vectorBanks,sec,{

@@ -4,7 +4,7 @@ import {Arrow,ink,gold,teal,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type RouteTask={mode:"independent"|"dependent"|"meet"|"segment"};
+export type RouteTask={mode:"independent"|"dependent"|"meet"|"segment"|"whole"|"between"};
 const m=String.raw;
 function towards([x,y]:Point,[a,b]:Point,t:number):Point{return [x+t*(a-x),y+t*(b-y)];}
 
@@ -84,8 +84,34 @@ function Segment({t}:{t:number}){
   </svg>;
 }
 
+function LineRange({whole,t}:{whole:boolean;t:number}){
+  // One unit of t advances by (2,-1). Pause briefly at both endpoints.
+  const k=whole?-1+phase(t,.04,.27)+phase(t,.37,.6)+phase(t,.7,.93):phase(t,.04,.5)-.5*phase(t,.63,.93);
+  const at=(v:number):Point=>[136+82*v,74+41*v];
+  const [x,y]=at(k);
+  return <svg viewBox="0 0 360 207" data-time={t} role="img"
+    aria-label={whole?"t が負なら A の手前、1 を超えると B の先。どちらも同じ直線上。":"始点 A は t が 0、終点 B は t が 1。線分ではこの間だけを動く。"}>
+    <path d="M12 12L346 179" stroke="#92a5b4" strokeWidth="2" strokeDasharray={whole?undefined:"6 5"}/>
+    <path d={whole?"M12 12L346 179":"M136 74L218 115"} stroke={teal} strokeWidth="4"/>
+    {[0,1].map(i=><g key={i}>
+      <circle cx={at(i)[0]} cy={at(i)[1]} r="4" fill={ink}/>
+      <Label tex={i?"B":"A"} x={at(i)[0]+13} y={at(i)[1]-31} color={ink}/>
+      <Label tex={i?"t=1":"t=0"} x={at(i)[0]-22} y={at(i)[1]+42} color={ink} width={83}/>
+    </g>)}
+    {whole&&<g>
+      <path d="M12 12l9 12 6 -12z M346 179l-9 -12 -6 12z" fill={teal}/>
+      <Label tex="t=-1" x={45} y={83} color={teal} width={93}/>
+      <Label tex="t=2" x={270} y={189} color={teal} width={84}/>
+      <path d="M51 39l6 -12M297 162l6 -12" stroke={teal} strokeWidth="2.2"/>
+    </g>}
+    <circle data-current="" cx={x} cy={y} r="6" fill={gold} stroke="white" strokeWidth="1.6"/>
+    <g opacity={phase(t,.91,.99)}><Label tex="P" x={whole?321:190} y={whole?126:59} color={gold}/></g>
+  </svg>;
+}
+
 function Scene({mode,reduced}:{mode:RouteTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,3100);
+  if(mode==="whole"||mode==="between")return <LineRange t={t} whole={mode==="whole"}/>;
   if(mode==="segment")return <Segment t={t}/>;
   if(mode==="meet")return <Crossing t={t}/>;
   return <Basis dependent={mode==="dependent"} t={t}/>;
