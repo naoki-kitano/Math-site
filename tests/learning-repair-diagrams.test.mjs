@@ -454,3 +454,35 @@ test("signed vertical change and secant limits agree with the polynomial on eith
   assert.throws(()=>rateValues({curve:[0,1,2,3],at:1,end:1}));
   assert.throws(()=>rateValues({curve:[1,0,0,0],at:2}));
 });
+
+test("the derivative graph and the two slots of a tangent agree with point and slope",async()=>{
+  const {lessons}=await loadContent("lessons");
+  const reads=lessons.find(l=>l.slug==="derivative-function").examples;
+  for(const [i,q] of reads.entries()){
+    const step=q.steps.at(-1);
+    const {kind,task:{at,curve:[a,b,c,d],mode}}=step.drawing;
+    assert.equal(kind,"slope-graph");
+    assert.equal(mode,i===0?"trace":"translate");
+    const f=x=>a*x**3+b*x*x+c*x+d;
+    const m=(f(at+.5)-f(at-.5));
+    assert.equal(f(at),[6,3][i]);assert.equal(m,[5,-2][i]);
+    assert.ok(step.tex.includes(`f(${at})=${f(at)}`));
+    assert.ok(step.tex.includes(`f'(${at})=${m}`));
+    assert.ok(q.steps[1].text.includes("h\\ne0"));
+    assert.ok(q.steps[2].tex.endsWith(i?"=2x":"=2x+1"));
+  }
+  const tangents=lessons.find(l=>l.slug==="tangent-line").examples;
+  for(const [i,q] of tangents.entries()){
+    const [a,y,m]=i?[1,2,0]:[-2,5,-4];
+    const f=i?x=>x*x-2*x+3:x=>x*x+1;
+    assert.equal(f(a),y);assert.equal((f(a+1)-f(a-1))/2,m);
+    const {source,template,target,parts}=q.steps[1].transfer;
+    const plain=tex=>tex.replace(/\\textcolor\{#[0-9a-f]+\}\{([^{}]+)\}/g,"$1");
+    const dx=i?"x-1":"x+2";
+    assert.deepEqual(parts.map(p=>p.tex),[String(y),String(m)]);
+    assert.equal(plain(source),`f(${a})=${y},\\quad f'(${a})=${m}`);
+    assert.equal(plain(template),`y-f(${a})=f'(${a})(${dx})`);
+    assert.equal(plain(target),`y-${y}=${m}(${dx})`);
+    assert.equal(q.steps[2].tex,i?"y=2":"y=-4x-3");
+  }
+});

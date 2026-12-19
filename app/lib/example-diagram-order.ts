@@ -101,7 +101,6 @@ const figures:Record<string,(number|null)[]>={
   "m3-graph-length":[1,2],
   "m3-parametric-length":[2],
   "m3-displacement-distance":[null,2],
-  "derivative-function":[4,4],
   "tangent-line":[3,3],
   "derivative-sign":[2,2],
   "local-extrema":[3,2],

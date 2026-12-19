@@ -12,6 +12,7 @@ import chapterFiveData from "./chapter5.json";
 import {reader,spec} from "./topic-items";
 import {decadeExample} from "./decade";
 import chapterSixData from "./chapter6.json";
+import {derivativeExample} from "./derivative-read";
 import {rateExample} from "./rate";
 import {variationSets} from "./variation-chapter";
 import {variationExercise} from "./variation-exercises";
@@ -53,6 +54,7 @@ export type StepDrawing = {
   | {kind:"pivot"; task: import("../lib/circle-tangents").CircleTangent}
   | {kind:"contact"; task: import("../lib/circle-contact").Contact}
   | {kind:"crossing"; task: import("../lib/intersections").Intersection}
+  | {kind:"slope-graph"; task:import("./derivative-read").DerivativeRead}
   | {kind:"rate"; task:import("./rate").RateTask}
   | {kind:"decade"; task:import("./decade").DecadeTask}
   | {kind:"radius"; task:import("../lib/circle-construction").ThroughPoint}
@@ -244,7 +246,9 @@ exercises.push(...chapterFour.exercises);
 const chapterFiveExample=reader<Example>(["id","title","guidedIds"],[spec("decade",decadeExample)]);
 lessons.push(...chapterFiveData.lessons.map(l=>({...l,examples:l.examples.map(chapterFiveExample)})) as Lesson[]);
 exercises.push(...chapterFiveData.exercises as Exercise[]);
-const chapterSixExample=reader<Example>(["id","title","guidedIds"],[spec("rate",rateExample)]);
+const chapterSixExample=reader<Example>(["id","title","guidedIds"],[
+ spec("rate",rateExample),spec("derivative",derivativeExample)
+]);
 lessons.push(...chapterSixData.lessons.map(l=>({...l,examples:l.examples.map(chapterSixExample)})) as Lesson[]);
 const chapterSixExercises=chapterSixData.exercises as (Exercise|{variationSet:keyof typeof variationSets})[];
 const pendingSets=new Set(Object.keys(variationSets));

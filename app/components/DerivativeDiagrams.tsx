@@ -15,17 +15,11 @@ const checkCubic=(x:number)=>x**3+3*x**2-1;
 const flat:Diagram={title:"水平でも、増加から減少には変わらない",description:"原点を通過するときに接線は水平になりますが、その前後とも右上がりです。",
  xRange:[-2,2],yRange:[-3,3],curves:[{label:"$y=x^3$",value:x=>x*x*x},{label:"原点での接線 $y=0$",value:()=>0,dashed:true,color:blue}],points:[{x:0,y:0,label:"$(0,0)$ は極値をとる点ではない"}]};
 export const derivativeFigures:Record<string,Record<number,Diagram>>={
- "derivative-function":{
-  0:{title:"導関数の高さが、元の曲線の傾き",description:"同じ横の値を二つの式へ入れます。元の関数の高さと、導関数の高さを区別します。",xRange:[-2,4],yRange:[-4,10],
-   curves:[{label:"元の関数 $y=x^2$",value:x=>x*x},{label:"導関数のグラフ $y=2x$",value:x=>2*x,color:blue}],points:[{x:3,y:9,label:"元の関数の高さ $f(3)=9$"},{x:3,y:6,label:"導関数の高さ $f'(3)=6$（元の曲線の傾き）"}]},
-  1:{title:"高さを上げても、傾きは変わらない",description:"元の曲線を上へ動かしても、各点での進む向きは変わりません。",xRange:[-2,3],yRange:[-4,7],
-   curves:[{label:"$y=x^2+2$",value:x=>x*x+2},{label:"導関数 $y=2x$",value:x=>2*x,color:blue}],points:[{x:-1,y:3,label:"$f(-1)=3$"},{x:-1,y:-2,label:"$f'(-1)=-2$"}]}
- },
  "tangent-line":{
-  0:{title:"点の高さと接線の傾きを合わせる",description:"点 $(2,5)$ と傾き $4$ が、$y-5=4(x-2)$ のそれぞれの位置に対応します。",xRange:[-1,4],yRange:[-1,10],
-   curves:[{label:"$y=x^2+1$",value:x=>x*x+1},{label:"接線 $y=4x-3$",value:x=>4*x-3,color:blue}],points:[{x:2,y:5,label:"接点 $(2,5)$"}]},
-  1:{title:"傾きゼロなら横の直線",description:"谷の点では接線が水平です。接点の高さもゼロなので、接線は横軸と一致します。",xRange:[-2,4],yRange:[-1,5],
-   curves:[{label:"$y=(x-1)^2$",value:x=>(x-1)**2},{label:"接線 $y=0$",value:()=>0,color:blue}],points:[{x:1,y:0,label:"接点 $(1,0)$"}]}
+  0:{title:"高さは正で、傾きは負",description:"横の位置が $-2$ なら、横の変化は $x+2$ です。点 $(-2,5)$ を通り、傾きは $-4$ です。",xRange:[-4,1],yRange:[-4,10],
+   curves:[{label:"$y=x^2+1$",value:x=>x*x+1,color:"#176c82"},{label:"接線 $y=-4x-3$",value:x=>-4*x-3,color:"#936114"}],points:[{x:-2,y:5,label:"接点 $(-2,5)$"}]},
+  1:{title:"水平な接線",description:"傾きが $0$ なので、接点の高さ $2$ がそのまま直線の高さになります。",xRange:[-2,4],yRange:[-1,7],
+   curves:[{label:"$y=x^2-2x+3$",value:x=>(x-1)**2+2,color:"#176c82"},{label:"接線 $y=2$",value:()=>2,color:"#936114"}],points:[{x:1,y:2,label:"接点 $(1,2)$"}]}
  },
  "derivative-sign":{
   0:cubic(1,0,"正・負・正を、上がる・下がる・上がるへ","横軸より上か下かではなく、右へ進むときの向きを見ます。"),

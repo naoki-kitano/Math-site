@@ -286,10 +286,11 @@ try{
         }
       }
     }
-    for(const [slug,hash] of [["exponent-extension","example-2"],["logarithm-base-change","first-example"],["logarithm-base-change","example-2"]]){
+    for(const [slug,hash] of [["exponent-extension","example-2"],["logarithm-base-change","first-example"],["logarithm-base-change","example-2"],["tangent-line","first-example"],["tangent-line","example-2"]]){
       if(filter&&!filter.includes(slug))continue;
       await page.emulateMedia({reducedMotion:"no-preference"});
       await page.goto(url(slug,hash),{waitUntil:"networkidle"});
+      if(slug==="tangent-line")await page.locator(".task-pane:visible .example .step-next:visible").click();
       const motion=page.locator('.task-pane:visible .walkthrough-current .formula-transfer');
       await inspectScene(motion,["#176c82","#936114"],slug+"-"+hash);
       if(slug==="logarithm-base-change"){
@@ -307,6 +308,7 @@ try{
       }
       await page.emulateMedia({reducedMotion:"reduce"});
       await page.reload({waitUntil:"networkidle"});
+      if(slug==="tangent-line")await page.locator(".task-pane:visible .example .step-next:visible").click();
       await motion.waitFor();
       assert.equal(await motion.evaluate(el=>el.getAnimations({subtree:true}).length),0);
       assert.equal(await motion.locator(".transfer-result .formula").count(),1);
