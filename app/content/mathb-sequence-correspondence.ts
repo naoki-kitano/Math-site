@@ -64,9 +64,9 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     frame("一つ右のべきへ", m`$r$ を掛けると指数が一つ増えます。$S$ から $rS$ を引くと、最後の列だけ係数は $0-3=-3$ です。`, "weighted", 1, true),
     step("端も含めた差", m`$S=\sum_{k=1}^n kr^k$ でも、$r$ から $r^n$ までの係数の差は $1$。$r^{n+1}$ の係数は $-n$ です。$r\ne1$ なら $1-r$ で割れます。`, m`(1-r)S=\sum_{k=1}^n r^k-nr^{n+1}`),
   ]),
-  "mb-recurrence": lesson("初項と更新の式を組み合わせる", [
-    step("出発点", m`$a_{n+1}=2a_n+1$ は、今の値が決まると次の値を一つに決めます。初項を $2$ とします。`, m`a_1=2,\qquad a_2=2\cdot2+1=5`),
-    step("次の入力", m`求めた $a_2$ がそのまま次の入力です。同じ更新を、添字を一つずつ進めて使います。`, m`a_3=2\cdot5+1=11`, m`a_4=2\cdot11+1=23`),
+  "mb-recurrence": lesson("初項と漸化式", [
+    step("初項と漸化式", m`項どうしの関係を表す式を漸化式といいます。例えば $a_{n+1}=2a_n+1$ は、今の項を $2$ 倍して $1$ を足す規則です。`, m`a_1=1\quad\Longrightarrow\quad a_2=2\cdot1+1=3`),
+    step("次の入力", m`求めた $a_2$ を使えば $a_3$ が決まります。初項が分かると、同じ規則で先へ進めます。`, m`a_3=2\cdot3+1=7`, m`a_4=2\cdot7+1=15`),
   ]),
   "mb-recurrence-difference": lesson("更新一回分を、隣の項の差へ", [
     step("変わる量", m`$a_{n+1}=a_n+n$ で決まっているのは、一回で増える量です。$a_2-a_1=1$、$a_3-a_2=2$ と並びます。`),

@@ -603,18 +603,18 @@ export const operationsB: OperationMap = {
   "mb-recurrence": scene(
     "出力を次の出発点にする",
     [
-      "初項は $2$。今の値を $2$ 倍して $1$ 足す規則です。",
-      "最初の更新で $2$ が $5$ になり、その $5$ を次の入力にして $11$ に着きます。",
+      "初項は $1$。今の値を $2$ 倍して $1$ を足します。",
+      "第 $2$ 項は $3$。この $3$ を使うので、第 $3$ 項は $2\\times3+1=7$ です。",
     ],
-    (t) => jumps([2, 5, 11], t),
+    (t) => jumps([1, 3, 7], t, { showIndices: true }),
   ),
   "mb-recurrence-difference": scene(
     "一回ずつ異なる増分を足す",
     [
-      "初項 $2$、$a_{n+1}=a_n+n$。第1項から、番号に合わせた幅で進みます。",
-      "移動した幅は $1,2,3$。第4項は $2+1+2+3=8$ です。",
+      "初項 $1$、$a_{n+1}=a_n+n$。第 $n$ 項から次に進む幅は $n$ です。",
+      "第 $4$ 項までに進む幅は $1,2,3$ なので、$a_4=1+1+2+3=7$ です。",
     ],
-    (t) => jumps([2, 3, 5, 8], t, { showDifference: true }),
+    (t) => jumps([1, 2, 4, 7], t, { showDifference: true, showIndices: true }),
   ),
   "mb-affine-recurrence": "existing",
   "mb-sum-to-term": "existing",
