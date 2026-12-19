@@ -169,10 +169,10 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
+      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
       for(const {name,box:p,hidden} of labels){
@@ -188,12 +188,17 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
+    if(kind==="common-factors"&&task.mode==="rods"){
+      const tops=labels.filter(({name})=>name.includes("cm"));
+      const rods=all("[data-rod]").map(n=>r(n));
+      check(tops.length===2&&tops[0].box.bottom+2<rods[0].top&&tops[1].box.top>rods[0].bottom+2&&tops[1].box.bottom+2<rods[1].top,"rod length touches a bar");
+    }
     if(kind==="quadratic-trace"&&task.mode!=="interval"){
       const line=r(required("[data-height]"));
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="parallel-cut"||kind==="triangle-sides"||kind==="solid-counts"||kind==="factor-choices"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="parallel-cut"||kind==="triangle-sides"||kind==="solid-counts"||kind==="factor-choices"||kind==="common-factors"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1948,6 +1953,29 @@ export async function sampleLinked(svg,{kind,task}){
       compare(val(box,"y")+val(box,"height")/2,149-61*Math.min(1,Math.max(0,(t-.2)/.46)));
       compare(val(box,"x")+val(box,"width")/2,108);
       if(t===1)check(all("[data-row] [data-tex]").every(n=>n.dataset.tex==="=45")&&required("[data-missing] [data-tex]").dataset.tex==="3","pair of products");
+    }
+  }
+
+  function commonFactors(t){
+    if(task.mode==="rods"){
+      const lengths=all("[data-rod]").map(n=>val(n,"width")/76);
+      check(lengths.join(",")==="2,3"&&all("[data-notch]").length===3,"rod lengths");
+      for(const n of all("[data-notch]"))compare(val(n,"x1"),32+76*val(n,"data-notch"));
+    }else if(task.mode==="signals"){
+      const signals=all("[data-at]");
+      check(signals.map(n=>n.dataset.at).join(",")==="0,28,56,84,0,42,84","two time scales");
+      for(const n of signals){
+        const time=val(n,"data-at");
+        compare(val(n.querySelector("circle"),"cx"),33+234*time/84);
+        compare(val(n,"opacity"),(Math.min(1,Math.max(0,(t-.04)/(.88-.04)))>=time/84)?1:0);
+      }
+    }else{
+      check(all("[data-cell]").length===6&&all("[data-chosen]").length===3,"missing powers");
+      for(const [i,n] of all("[data-chosen]").entries()){
+        const powers=task.mode==="minimum"?["2^1","3^0","7^1"]:["2^2","3^1","7^1"];
+        check(n.querySelector("[data-tex]").dataset.tex===powers[i],"wrong exponent");
+        if(t===1)compare(val(n.querySelector("foreignObject"),"y"),71);
+      }
     }
   }
   function finiteOutputs(t){
@@ -4699,6 +4727,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="two-circles")twoCircles(t);
       else if(kind==="solid-counts")solidCounts(t);
       else if(kind==="factor-choices")factorChoices(t);
+      else if(kind==="common-factors")commonFactors(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

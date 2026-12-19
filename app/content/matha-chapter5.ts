@@ -44,9 +44,19 @@ export const mathAIntegerTopics=[
  "素因数の指数を比べると、公約数では両方に含まれる小さい方まで使えます。公倍数では両方を含む必要があるので、大きい方の指数を使います。",
  m`正の二整数では、小さい指数と大きい指数の和は元の二指数の和と同じです。素因数ごとに考えると、最大公約数と最小公倍数の積は、元の二数の積に等しくなります。`
  ],"等分なら両方を割る数、周期の一致なら両方の倍数を探します。",[
- S("gcd-lcm-calculation","小さい指数と大きい指数を使う","両方の素因数分解を同じ素数の順にそろえます。",pairs.map(([a,b])=>i.gcdLcm(a,b))),
- S("common-length","余りなく等分する長さを求める","同じ一片の長さが、元の両方の長さを割り切ります。",pairs.map(([a,b])=>i.gcdLcm(a,b,"cut"))),
- S("common-period","次に一致する時刻を求める","同時に始まった時点から、両周期の倍数を探します。",pairs.map(([a,b])=>i.gcdLcm(a,b,"period")))
+ {...S("gcd-lcm-calculation","小さい指数と大きい指数を使う","両方の素因数分解を同じ素数の順にそろえます。",pairs.map(([a,b])=>i.gcdLcm(a,b))),
+  example:{title:"素因数をそろえる",prompt:m`$28$ と $42$ の最大公約数と最小公倍数を求めましょう。`,steps:[
+    {title:"",text:m`$28$ は $3$ を含まないので $3^0=1$ を入れて比べます。両方を割り切るには、指数は小さい方が上限です。最大公約数は $14$ です。`,drawing:{kind:"common-factors",task:{mode:"minimum"}}},
+    {title:"",text:m`両方の倍数にするには、指数は大きい方が下限です。最小公倍数は $84$ です。`,drawing:{kind:"common-factors",task:{mode:"maximum"}}},
+  ]}},
+ {...S("common-length","余りなく等分する長さを求める","同じ一片の長さが、元の両方の長さを割り切ります。",pairs.map(([a,b])=>i.gcdLcm(a,b,"cut"))),
+  example:{title:"切り分ける長さを選ぶ",prompt:m`$28\,\mathrm{cm}$ と $42\,\mathrm{cm}$ の棒を、余りなく同じ長さに切ります。切り口の厚さを無視すると、最長で何 $\mathrm{cm}$ ですか。`,steps:[
+    {title:"",text:m`両方を割り切る最大の長さは、最大公約数の $14\,\mathrm{cm}$。それぞれ $2$ 本と $3$ 本に分かれます。`,drawing:{kind:"common-factors",task:{mode:"rods"}}},
+  ]}},
+ {...S("common-period","次に一致する時刻を求める","同時に始まった時点から、両周期の倍数を探します。",pairs.map(([a,b])=>i.gcdLcm(a,b,"period"))),
+  example:{title:"次の同時点灯を探す",prompt:m`$28$ 分おきと $42$ 分おきに光る二つの信号が、今、同時に光りました。次にそろうのは何分後ですか。`,steps:[
+    {title:"",text:m`次にそろうまでの時間は、両方の周期の正の公倍数です。最小公倍数の $84$ 分後にそろいます。`,drawing:{kind:"common-factors",task:{mode:"signals"}}},
+  ]}}
  ],sections[0]),
  T("quotient-remainder","整数の商と余り","割られる数を、割る数・商・余りで表します。",[
  m`整数 $a$ を正の整数 $b$ で割ると、整数 $q,r$ を用いて $a=bq+r,\ 0\leqq r<b$ と書けます。この $q$ が商、$r$ が余りです。`,
