@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="center-values"){
+      const n={mean:4,pool:8,mode:6,median:val(svg,"data-time")>=.96?7:6};
+      check(labels.length===n[task.mode],"wrong number of observations");
     }else if(kind==="class-groups"){
       check(labels.length===(task.mode==="times"?14:12),"lost a record or an endpoint");
     }else if(kind==="pyramid-section"){
@@ -109,7 +112,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -133,7 +136,7 @@ export async function sampleLinked(svg,{kind,task}){
       for(const {name,box:p} of labels)check(p.right+1<=line.left||p.left>=line.right+1||
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
-    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1105,6 +1108,45 @@ export async function sampleLinked(svg,{kind,task}){
           compare(y,181-33*(j+.5));
         }
       }
+    }
+  }
+  function centerValues(t){
+    const mode=task.mode;
+    const coords=c=>[val(c,"x")+val(c,"width")/2,val(c,"y")+val(c,"height")/2];
+    const labels=all("foreignObject");
+    const values=labels.map(a=>Number(a.querySelector("[data-tex]").dataset.tex));
+    if(mode==="median"||mode==="mode"){
+      const xs=all("[data-value]").map(el=>[Number(el.dataset.value),...coords(el.querySelector("foreignObject"))]);
+      check(xs.map(x=>x[0]).join()===(mode==="mode"?"1,4,4,4,9,9":"2,1,7,3,9,8"),"lost an observation");
+      if(mode==="median"&&t>=.42){
+        check(xs.slice().sort((a,b)=>a[1]-b[1]).map(x=>x[0]).join()==="1,2,3,7,8,9","not in order");
+        if(t===1){
+          for(const [n,x] of xs)compare((x-35)/36.25,n-1);
+          compare(coords(labels.at(-1))[0],(xs[2][1]+xs[3][1])/2);
+          compare(values.at(-1),5);
+        }
+      }
+      if(mode==="mode"&&t===1){
+        for(const [n,x] of xs)compare(x,n===1?59:n===4?180:301);
+        check(xs.filter(e=>e[1]===180).length===3,"mode count");
+      }
+      return;
+    }
+    const start=mode==="mean"?[2,3,4,7]:[4,4,8,8,8,8,8,8];
+    const cells=all("[data-unit]"),total=mode==="mean"?16:56;
+    check(cells.length===total&&values.reduce((a,b)=>a+b)===total,"total changed");
+    const w=val(cells[0],"width"),h=val(cells[0],"height");
+    const rows=cells.map(coords);
+    for(const [i,[x,y]] of rows.entries()){
+      for(let j=i+1;j<rows.length;j++){
+        check(Math.abs(rows[j][0]-x)>=w-.01||Math.abs(rows[j][1]-y)>=h-.01,"blocks overlap");
+      }
+    }
+    if(t===1||t===0){
+      const count=start.map(()=>0);
+      for(const [x] of rows)count[Math.floor((x-24)*count.length/320)]++;
+      check(count.join()===values.join(),"mislabeled stack");
+      check(count.every((v,j)=>v===(t===0?start[j]:total/start.length)),"wrong stack");
     }
   }
   function finiteOutputs(t){
@@ -3820,6 +3862,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="heights")heights(t);
       else if(kind==="pyramid-section")pyramidSection(t);
       else if(kind==="class-groups")classGroups(t);
+      else if(kind==="center-values")centerValues(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

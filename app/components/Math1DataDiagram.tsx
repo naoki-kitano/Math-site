@@ -75,12 +75,6 @@ function ProductSigns(){
   <MathLabel p={[129,109]} tex="0" size={14} width={18}/>
  </svg>;
 }
-function WeightedMean({grouped=false,stage}:{grouped?:boolean;stage:number}){
- const rows=grouped?[[2,5],[4,15],[2,25]]:[[2,4],[6,8]],total=rows.reduce((s,[n,x])=>s+n*x,0),n=rows.reduce((s,[n])=>s+n,0);
- return <div><table className="m1-data-table"><thead><tr><th>{grouped?'度数':'人数'}</th><th>{grouped?'階級値（分）':'平均（分）'}</th>{stage>=1&&<th>{grouped?'積':'合計（分）'}</th>}</tr></thead><tbody>{rows.map(([n,x],i)=><tr key={i}><td><Formula tex={String(n)}/></td><td><Formula tex={String(x)}/></td>{stage>=1&&<td><Formula tex={m`${n}\cdot${x}=${n*x}`}/></td>}</tr>)}</tbody></table>
-  {stage>=2&&<><p>{grouped?'積の合計を度数の合計で割る':'時間の合計を人数の合計で割る'}</p><Formula tex={m`\frac{${total}}{${n}}=${total/n}\quad(\text{分})`} display/>{grouped&&<p>各記録を階級値で置き換えた平均の推定値です。</p>}</>}
- </div>;
-}
 function BoxLimits({stage}:{stage:number}){
  if(stage>=2)return <div className="m1-data-counterexample">
   <p><MathText text={m`平均は一組目が $3$、二組目が $\frac{20}{7}$ です。`}/></p>
@@ -122,8 +116,6 @@ export default function Math1DataDiagram({kind,stage,reduce}:{kind:string;stage:
   kind==='m1-data-moments'?<Moments stage={stage}/>:
   kind==='m1-data-affine'?<Affine stage={stage} reduce={reduce}/>:
   kind==='m1-data-correlation'?<ProductSigns/>:
-  kind==='m1-data-pooled'?<WeightedMean stage={stage}/>:
-  kind==='m1-data-grouped'?<WeightedMean grouped stage={stage}/>:
   kind==='m1-data-box-limits'?<BoxLimits stage={stage}/>:
   kind==='m1-data-tail'?<Tail stage={stage}/>:null
  }</div>;

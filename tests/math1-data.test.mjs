@@ -76,6 +76,13 @@ test('quartiles use sorted halves excluding an odd overall median',()=>{
  assert.deepEqual(quartiles([1,2,4,6,8,9]),[1,2,5,8,9]);
  assert.deepEqual(quartiles([0,1,2,3,4,5,6]),quartiles([0,1,1,3,4,5,6]));
 });
+test('the representative values separate rank, frequency and group size',()=>{
+ const examples=topics.find(t=>t.lesson.slug==="m1-representative-values").lesson.examples;
+ assert.deepEqual(examples.map(e=>e.steps.at(-1).drawing.task.mode),["mean","median","mode","pool"]);
+ assert.equal(median([2,1,7,3,9,8]),5);
+ assert.match(examples[2].steps[0].text,/出現回数は \$3\$ 回、最頻値は \$4\$/);
+ assert.equal((2*4+6*8)/8,7);
+});
 test('the worked class intervals count both lower endpoints and repeat a midpoint per person',()=>{
  const [raw,estimate]=topics.find(t=>t.lesson.slug==="m1-histogram").lesson.examples;
  const xs=raw.steps[0].drawing.task.times;

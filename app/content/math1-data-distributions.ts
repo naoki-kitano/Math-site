@@ -58,6 +58,19 @@ const medians=skill("median","順序の中央を読む","偶数個では中央�
 const modes=skill("mode","最も多く現れる値","最頻値は出現回数で決めます。同じ最大回数の値が複数なら、すべて挙げます。",central([1,2,2,3,4],"mode"),[[2,2,3,4,4],[1,1,1,2,3],[0,1,1,2,2,3],[5,4,5,6,5],[1,3,3,4,4,5],[0,0,2,3,3,3]].map(a=>central(a,"mode")));
 function pooled(n:number,a:number,k:number,b:number):Worked{return w(m`$${n}$ 人の平均は $${a}$ 分、別の $${k}$ 人の平均は $${b}$ 分です。全員の平均を求めなさい。`,m`$${frac(n*a+k*b,n+k)}$ 分。`,"それぞれの合計に戻してから、一緒にした人数で割ります。",m`合計は $${n}\cdot${a}+${k}\cdot${b}=${n*a+k*b}$ 分。したがって平均は $\frac{${n*a+k*b}}{${n+k}}=${frac(n*a+k*b,n+k)}$ 分です。`);}
 const pooledMeans=skill("pooled-mean","人数の違う平均を合わせる","各群の平均に人数を掛けて合計を復元し、全員の平均を求めます。",pooled(2,4,6,8),[pooled(3,4,2,9),pooled(2,6,4,3),pooled(5,8,1,2),pooled(4,5,2,8),pooled(2,3,3,8),pooled(1,10,4,5)]);
+means.example={title:"合計を変えずにならす",prompt:m`データ $2,3,4,7$ の平均値を求めなさい。`,steps:[
+  {title:"",text:m`$7$ の列から足りない列へ移しても、合計は $16$。これを $4$ 列に等しく分けます。`,tex:m`\frac{2+3+4+7}{4}=\frac{16}{4}=4`,drawing:{kind:"center-values",task:{mode:"mean"}}},
+]};
+medians.example={title:"真ん中が二つのとき",prompt:m`データ $2,1,7,3,9,8$ の中央値を求めなさい。`,steps:[
+  {title:"",text:m`小さい順に並べると、中央は $3$ 番目の $3$ と $4$ 番目の $7$。二つの値の中点が中央値です。`,tex:m`\frac{\textcolor{#176c82}{3}+\textcolor{#176c82}{7}}{2}=\textcolor{#936114}{5}`,drawing:{kind:"center-values",task:{mode:"median"}}},
+]};
+modes.example={title:"値と回数を区別する",prompt:m`データ $1,4,4,4,9,9$ の最頻値を求めなさい。`,steps:[
+  {title:"",text:m`同じ値を積むと、最も高い列は $4$ の列です。出現回数は $3$ 回、最頻値は $4$ です。`,drawing:{kind:"center-values",task:{mode:"mode"}}},
+]};
+pooledMeans.example={title:"人数の違う組を合わせる",prompt:m`$2$ 人の平均は $4$ 分、別の $6$ 人の平均は $8$ 分です。全員の平均を求めなさい。`,steps:[
+  {title:"",text:m`各組の平均を一人分ずつ並べると、実際の時間が分からなくても合計を出せます。`,tex:m`\textcolor{#176c82}{2\cdot4}+\textcolor{#936114}{6\cdot8}=56\ \text{分}`},
+  {title:"",text:m`$56$ 分を全員でならします。人数の多い組の平均 $8$ 分に近い値になります。`,tex:m`\frac{56}{2+6}=7\ \text{分}`,drawing:{kind:"center-values",task:{mode:"pool"}}},
+]};
 export const representatives=dataTopic("m1-representative-values","平均値・中央値・最頻値","「真ん中」を、順番・合計・出現回数のどれで捉えるだろう？",["合計を個数で割ると平均値、小さい順の中央が中央値、最も多く現れる値が最頻値です。個数が偶数なら中央の二つの平均を中央値にします。"],"一つだけ極端に大きな値があれば、平均値は大きくなります。並べたときの中央を知りたいなら、中央値を使います。",[means,medians,modes,pooledMeans]);
 
 export const boxData=[8,1,5,2,7,4,9];
