@@ -389,8 +389,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,252);
- assert.equal(paired,357);
+ assert.equal(attached,255);
+ assert.equal(paired,360);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
@@ -639,7 +639,9 @@ test('an introductory note belongs to one passage and always travels with that p
  assert.ok(!mvt[1].context&&mvt[1].text.includes('微分可能'));
  assert.match(mvt[2].text,/f\(b\)-f\(a\)/);
  assert.match(f(bySlug.get('jr-pythagoras'))[1].text,/a\^2\+b\^2=c\^2/);
- assert.ok(f(bySlug.get('m1-standard-deviation'))[0].text.includes('\\sqrt9'));
+ const sd=f(bySlug.get('m1-standard-deviation'))[0].text;
+ assert.ok(sd.includes('\\sqrt{25}=5'));
+ assert.doesNotMatch(sd,/\$9\$/);
 });
 
 test('the active explanation has its own preconditions, separate from folded notes',async()=>{

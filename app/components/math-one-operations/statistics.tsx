@@ -1,5 +1,5 @@
 import {balanceExperience,exchangeRows} from "../../lib/paired-records";
-import {durationTiles,sortingPositions} from "../../lib/data-motion";
+import {durationTiles,levelSquares,sortingPositions,standardSample} from "../../lib/data-motion";
 import {coinSimulation} from "../../content/coin-simulation";
 import {
   amber,
@@ -229,18 +229,15 @@ function deviations(t: number) {
   );
 }
 function varianceSquares(t: number, standard: boolean) {
-  const vals = standard ? [0, 4, 4, 0] : [1, 2, 4, 5];
-  const meanArea = vals.reduce((n, v) => n + v * v, 0) / vals.length;
+  const vals = standard ? standardSample.gaps : [1, 2, 4, 5];
+  const {meanArea,sides} = levelSquares(vals,t);
   const scale = 14,
     last = Math.sqrt(meanArea);
   return (
     <>
-      <Word p={[158, 25]}>
-        {standard ? "偏差の絶対値を一辺にとる" : "記録の値を一辺にとる"}
-      </Word>
+      <MathLabel p={[158, 23]} width={208} tex={m`\text{面積の合計}=${meanArea * vals.length}`} />
       {vals.map((n, i) => {
-        const area = mix(n * n, meanArea, t),
-          w = Math.sqrt(area) * scale,
+        const w = sides[i] * scale,
           c = 47 + i * 73;
         return (
           <g key={i}>
@@ -254,19 +251,11 @@ function varianceSquares(t: number, standard: boolean) {
             />
             {w === 0 && <Dot p={[c, 116]} r={2} />}
             {t === 1 && (!standard || i === 0) && (
-              <MathLabel p={[c, 116 - w / 2]} tex={standard ? "8" : "11.5"} width={41} />
+              <MathLabel p={[c, 116 - w / 2]} tex={String(meanArea)} width={41} />
             )}
             <MathLabel
               p={[c, 138]}
-              tex={
-                t === 1
-                  ? standard
-                    ? m`2\sqrt2`
-                    : ""
-                  : t === 0
-                    ? String(n)
-                    : ""
-              }
+              tex={t === 0 ? String(n) : standard && t === 1 && i === 0 ? m`\sqrt{${meanArea}}` : ""}
               width={69}
             />
           </g>
@@ -460,8 +449,8 @@ export const dataOperations = {
   "m1-standard-deviation": scene(
     "偏差の二乗の平均を辺の長さに戻す",
     [
-      m`記録 $4,0,8,4$ の平均は $4$。偏差の絶対値 $0,4,4,0$ を正方形の辺にします。`,
-      m`面積を等しくならすと分散は $8$。一辺の長さ $\sqrt8=2\sqrt2$ が元の記録と同じ単位の標準偏差です。`,
+      m`記録 $${standardSample.records.join(",")}$ 分の平均は $${standardSample.mean}$ 分。偏差の絶対値 $${standardSample.gaps.join(",")}$ を正方形の一辺にします。`,
+      m`四枚を等しくならすと、一枚の面積は $${standardSample.area}$。これが分散です。一辺の長さ $\sqrt{${standardSample.area}}$ 分が標準偏差です。`,
     ],
     (t) => varianceSquares(t, true),
   ),

@@ -32,6 +32,21 @@ export function sortingPositions(values:number[],time:number,layout:SortLayout) 
   });
 }
 
+const sampleTimes = [2, 0, 8, 6];
+const meanTime = sampleTimes.reduce((a,b)=>a+b,0)/sampleTimes.length;
+const distances = sampleTimes.map(x=>Math.abs(x-meanTime));
+export const standardSample = {
+  records:sampleTimes, mean:meanTime, gaps:distances,
+  area:distances.reduce((sum,n)=>sum+n*n,0)/distances.length,
+};
+
+// Move area between the four squares. Linear interpolation of the
+// side lengths would change the total area in intermediate frames.
+export function levelSquares(values:number[],t:number) {
+  const meanArea=values.reduce((sum,n)=>sum+n*n,0)/values.length;
+  return {meanArea,sides:values.map(n=>Math.sqrt(mix(n*n,meanArea,t)))};
+}
+
 // Start with observations sorted by duration. First assign a separate
 // level to each observation in its class. Only widen the bars once
 // the observations are aligned. Each person adds one equal-height tile.

@@ -20,6 +20,15 @@ function varianceFromData(xs:number[]):Worked{
  return staged(w(m`${records(xs)} の分散を、偏差の二乗の平均として求めなさい。`,m`分散は $${v}$。`,"平均との差を二乗し、記録の個数で割ります。",steps.map(s=>s.text).join('\n')),steps);
 }
 const variances=skill("deviation-variance","二乗してから平均する",m`分散 $s^2$ は偏差を一つずつ二乗して合計し、データの個数 $n$ で割った値です。負のずれも二乗で正になり、平均から離れた値ほど大きく数えられます。`,varianceFromData(deviationData),[[1,3,5],[2,2,5],[1,2,3,4],[0,2,4,6],[-2,0,2],[1,3,7,9]].map(varianceFromData));
+const exampleReadings=[5,3,8,4];
+deviations.example={title:"平均との差を向きも含めて読む",prompt:m`記録 ${records(exampleReadings)} の平均を求め、もとの順に偏差を並べなさい。偏差の和も確かめなさい。`,steps:[
+  {title:"",text:m`平均は $\bar x=20\div4=5$。各記録から $5$ を引くので、平均より左は負、右は正です。`,tex:m`0,\ \textcolor{#936114}{-2},\ \textcolor{#176c82}{+3},\ \textcolor{#936114}{-1}`,drawing:{kind:"deviation-shapes",task:{mode:"offsets",values:exampleReadings}}},
+  {title:"",text:m`平均より少ない分と多い分が打ち消し合います。`,tex:m`0-2+3-1=0`},
+]};
+variances.example={title:"偏差の二乗を面積として見る",prompt:m`記録 ${records(exampleReadings)} の分散 $s^2$ を、偏差の二乗の平均として求めなさい。`,steps:[
+  {title:"",text:m`平均は $5$。偏差の絶対値を一辺にすると、偏差が $-2$ でも面積は $4$ になります。`,drawing:{kind:"deviation-shapes",task:{mode:"squares",values:exampleReadings}}},
+  {title:"",text:m`面積が $0$ の記録も一つに数え、四つの面積の合計を $4$ で割ります。`,tex:m`s^2=\frac{0+4+9+1}{4}=\frac72`},
+]};
 export const dataVariance=dataTopic("m1-data-variance","偏差と分散","正負のずれが打ち消し合わないように、平均からの距離をどう集めよう？",["同じ平均でも、一か所に集まるデータと広く散らばるデータがあります。平均からどれだけ離れているかを、一つずつ見ます。",m`$n$ 個の記録を $x_1,x_2,\ldots,x_n$ と書きます。$x_i$ は $i$ 番目の値、$\bar x$ は全体の平均です。添字は何番目の記録かを表します。`],m`偏差を二乗し、その平均を取って散らばりを表します。分散は必ず $0$ 以上です。`,[deviations,variances]);
 
 function radical(n:number):string{if(n===0)return "0";let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;return n===k*k?String(k):m`${k===1?"":k}\sqrt{${n/(k*k)}}`;}
@@ -35,7 +44,17 @@ const zeroSpread=skill("zero-spread","散らばりがないということ",m`�
  w(m`平均 $8$、分散 $0$。各値を答えなさい。`,m`全て $8$。`,"二乗した偏差は負にならないことを使います。",m`非負の二乗の平均が $0$ なので各偏差が $0$。各値は平均 $8$ と同じです。`),
  w(m`$7,7,7,7,7$ の標準偏差と、その意味を答えなさい。`,m`$0$。平均のまわりに散らばっていません。`,"全て同じ値のときの偏差を考えます。",m`平均は $7$ で偏差は全て $0$。分散は $0$、標準偏差も $0$ です。`)
 ]);
-export const dataSD=dataTopic("m1-standard-deviation","標準偏差","分散から、元のデータと同じ単位で散らばりを表そう。",["時間を分で測ると、分散の単位は分の二乗です。分散が $9$ なら、標準偏差は $\\sqrt9=3$ 分。平方根をとると元の単位に戻ります。"],"標準偏差は分散の非負の平方根。比較では量の種類と単位をそろえます。",[standard,compareSD,zeroSpread]);
+standard.example={title:"元の単位に戻す",prompt:m`分単位で測った時間の分散が $12$ です。標準偏差とその単位を答えなさい。`,steps:[
+  {title:"",text:m`分散は偏差を二乗して求めるので、単位も分の二乗です。非負の平方根を取ると、単位は分に戻ります。`,tex:m`s=\sqrt{12}=2\sqrt3\ \text{分}`},
+]};
+compareSD.example={title:"平均からどれだけ離れているか",prompt:m`同じテストで、$A$ 組の得点は $4,4,6,6$、$B$ 組は $2,2,8,8$ です。標準偏差で散らばりを比べなさい。`,steps:[
+  {title:"",text:m`平均はともに $5$ 点です。平均からの距離は、$A$ 組は全員 $1$ 点、$B$ 組は全員 $3$ 点です。`,drawing:{kind:"deviation-shapes",task:{mode:"scatter"}}},
+  {title:"",text:m`偏差の二乗の平均は $A$ 組が $1$、$B$ 組が $9$。標準偏差は $B$ 組の方が大きく、より散らばっています。`,tex:m`s_A=\sqrt1=1,\qquad s_B=\sqrt9=3`},
+]};
+zeroSpread.example={title:"分散が0なら",prompt:m`平均が $5$、分散が $0$ のとき、各記録の値は何ですか。理由も答えなさい。`,steps:[
+  {title:"",text:m`偏差の二乗はどれも $0$ 以上です。一つでも正なら平均も正になるので、すべて $0$ です。`,tex:m`(x_i-5)^2=0\ \Longrightarrow\ x_i=5`},
+]};
+export const dataSD=dataTopic("m1-standard-deviation","標準偏差","分散から、元のデータと同じ単位で散らばりを表そう。",["時間を分で測ると、分散の単位は分の二乗です。分散が $25$ なら、標準偏差は $\\sqrt{25}=5$ 分。平方根をとると元の単位に戻ります。"],"標準偏差は分散の非負の平方根。比較では量の種類と単位をそろえます。",[standard,compareSD,zeroSpread]);
 
 function secondMoment(xs:number[]):Worked{
  const n=xs.length,s=sum(xs),ss=sum(xs.map(x=>x*x)),ans=frac(n*ss-s*s,n*n);

@@ -12,7 +12,6 @@ export const mathOneDataFigures:Record<string,(DataFigure|undefined)[]>={
 };
 export default function MathOneDataDiagrams({slug,index,step,complete}:{slug:string;index:number;step?:number;complete?:boolean}){
  const full=complete??step===undefined;
- if(slug==='m1-data-variance'&&index===1)return <Math1DataDiagram kind="m1-data-variance" stage={full?3:(step??0)+1} reduce/>;
  if(slug==='m1-variance-calculation'&&index===0)return <Math1DataDiagram kind="m1-data-moments" stage={full?2:Math.min(step??0,2)} reduce/>;
  const f=mathOneDataFigures[slug]?.[index];if(!f)return null;
  if(slug==='m1-scatterplot'&&!full){

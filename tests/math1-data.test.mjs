@@ -1,4 +1,5 @@
 import {loadContent as loadDecisions} from "../scripts/content-module.mjs";
+const {standardSample,levelSquares}=await loadDecisions("../lib/data-motion");
 const {mathOneDecisions: decisions}=await loadDecisions("math1-chapter-decisions");
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -75,6 +76,37 @@ test('quartiles use sorted halves excluding an odd overall median',()=>{
  assert.deepEqual(quartiles([7,1,3,5,9]),[1,2,5,8,9]);
  assert.deepEqual(quartiles([1,2,4,6,8,9]),[1,2,5,8,9]);
  assert.deepEqual(quartiles([0,1,2,3,4,5,6]),quartiles([0,1,1,3,4,5,6]));
+});
+test('worked deviations preserve record order and the introduction leaves the first SD problem open',()=>{
+ const data=topics.find(t=>t.lesson.slug==="m1-data-variance").lesson.examples;
+ for(const example of data){
+  const {values}=example.steps[0].drawing.task;
+  assert.deepEqual(values.map(x=>x-5),[0,-2,3,-1]);
+  assert.equal(variance(values),3.5);
+ }
+ const sd=topics.find(t=>t.lesson.slug==="m1-standard-deviation");
+ const [first]=sd.lesson.examples;
+ assert.match(sd.lesson.introduction[0],/25/);
+ assert.match(first.prompt,/12/);
+ assert.match(sd.exercises.find(e=>e.id===first.guidedIds[0]).prompt,/\$9\$/);
+});
+test('the standard deviation scene preserves area and uses its own records',()=>{
+ const {records,mean,area,gaps}=standardSample;
+ assert.deepEqual(gaps,records.map(n=>Math.abs(n-mean)));
+ assert.equal(variance(records),area);
+ const sd=topics.find(t=>t.lesson.slug==="m1-standard-deviation");
+ const items=sd.exercises.filter(e=>e.id.startsWith("m1-standard-deviation-standard-deviation-"));
+ assert.equal(items.length,6);
+ for(const item of items) for(const v of [25,area,12]) assert.equal(item.prompt.includes(`$${v}$`),false,item.id);
+ for(const lengths of [gaps,[1,2,4,5]]){
+  const total=lengths.reduce((a,b)=>a+b*b,0);
+  for(let i=0;i<=100;i++){
+   const {sides}=levelSquares(lengths,i/100);
+   assert.ok(Math.abs(sides.reduce((a,b)=>a+b*b,0)-total)<1e-8);
+   if(i===0) assert.deepEqual(sides,lengths);
+   if(i===100) assert.ok(sides.every(s=>s===Math.sqrt(total/lengths.length)));
+  }
+ }
 });
 test('the representative values separate rank, frequency and group size',()=>{
  const examples=topics.find(t=>t.lesson.slug==="m1-representative-values").lesson.examples;
