@@ -105,7 +105,7 @@ function polynomial(source){
  const a=sum();assert.equal(i,tokens.length);return [...a].filter(([,v])=>v!==0).sort(([a],[b])=>a.localeCompare(b));
 }
 test('every factoring answer expands to the full original polynomial',()=>{
- const exampleFactors={'m1-common-factors':['3x(2x+3)','2x(x-2)(x+2)'],'m1-quadratic-factorization':['(x+2)(x+3)','(3x+5)(x+1)'],'m1-grouping':['(x+1)(2x+1)','(x+3)(y+2)']};
+ const exampleFactors={'m1-common-factors':['4x(2x-3)','2x(x-2)(x+2)'],'m1-quadratic-factorization':['(x+2)(x+3)','(3x+5)(x+1)'],'m1-grouping':['(4x-1)(x-3)','(x+3)(y-4)']};
  let count=0;
  for(const d of drafts.filter(d=>['m1-common-factors','m1-quadratic-factorization','m1-grouping'].includes(d.lesson.slug))){
   for(const e of d.exercises.filter(e=>!['number-product'].includes(e.family))){
