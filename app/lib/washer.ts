@@ -44,3 +44,16 @@ export function shiftedLabels({axis,lower}:ShiftedWasher){
   return {low,R,r,outer:axis>0?"R="+axis+"-0="+R:"R=x-("+axis+")="+R,
     inner:axis>0?"r="+r:"r="+low+"-("+axis+")="+r};
 }
+
+// The same boundary point is the left end of a horizontal slice and
+// the lower end of a vertical one. Measure both radii from the chosen axis.
+export type RotationAxis="x"|"y";
+export function parabolaSection(axis:RotationAxis,x:number){
+  const y=x*x;
+  const horizontal=axis==="y";
+  const foot:WasherPoint=horizontal?[0,y]:[x,0];
+  const near:WasherPoint=horizontal?foot:[x,y];
+  const far:WasherPoint=horizontal?[x,y]:[x,1];
+  const distance=([u,v]:WasherPoint)=>Math.hypot(u-foot[0],v-foot[1]);
+  return {foot,near,far,inner:distance(near),outer:distance(far)};
+}

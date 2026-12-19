@@ -6,6 +6,7 @@ const subscribeViewport=(callback:()=>void)=>{const media=window.matchMedia(narr
 import { MathText } from "./MathText";
 import { pointMarkers, PointMark, PointCaption } from "./CoordinatePointMarkers";
 import Math2CoordinateDiagram from './Math2CoordinateDiagram';
+import CoordinateCaption from "./CoordinateCaption";
 import SectionDiagram, {type Measurements} from "./SectionDiagram";
 import {coordinateTicks,tickLabelWidth} from "../lib/coordinate-ticks";
 export type Curve = { label:string; value:(x:number)=>number; color?:string; dashed?:boolean; from?:number; to?:number };
@@ -28,6 +29,9 @@ export type CoordinateDiagramProps = {
  independentAxes?:boolean;
  /** The surrounding step already explains and names this graph. */
  integrated?:boolean;
+ // When paired with the explanation, replace the heading and caption.
+ // An empty string leaves the full description for screen readers.
+ pairedDescription?:string;
  compact?:boolean;
  hideTickLabels?:boolean;
  axisLabels?:boolean|{x:string;y:string;widthEm?:number};
@@ -37,10 +41,10 @@ export default function CoordinateDiagram(props:CoordinateDiagramProps){
  if(props.measurements)return <SectionDiagram figure={props} measurements={props.measurements}/>;
  return props.directLabels?<Math2CoordinateDiagram {...props}/>:<LegacyCoordinateDiagram {...props}/>;
 }
-function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,keyTicks,responsive=false,integrated=false,independentAxes=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
+function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,keyTicks,responsive=false,integrated=false,pairedDescription,independentAxes=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
  const markers=pointMarkers(points);
  const clip=useId().replace(/:/g,"");
- const focused=useContext(DiagramLayoutContext)||integrated,svgRef=useRef<SVGSVGElement>(null);
+ const focused=!!useContext(DiagramLayoutContext)||integrated,svgRef=useRef<SVGSVGElement>(null);
  const [renderedWidth,setRenderedWidth]=useState(0);
  useEffect(()=>{
   const svg=svgRef.current;if(!focused||!svg)return;
@@ -110,8 +114,8 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
   </foreignObject>;
  };
  return <figure className={`panel math-figure legacy-coordinate${focused?" focused-coordinate":""}${responsive?" responsive-coordinate":""}`}>
-  {!integrated&&<h3>{title}</h3>}
-  <p className={integrated?"sr-only":undefined} id={`${clip}-description`}><MathText text={description}/></p>
+  <CoordinateCaption id={`${clip}-description`} title={title} description={description}
+    integrated={integrated} pairedDescription={pairedDescription}/>
   <svg ref={svgRef} className="coordinate-diagram" viewBox={"0 0 "+width+" "+height} role="img" aria-label={title} aria-describedby={`${clip}-description`}>
    <title>{title}</title>
    <defs><clipPath id={clip}><rect x={left} y={top} width={plotWidth} height={plotHeight}/></clipPath></defs>

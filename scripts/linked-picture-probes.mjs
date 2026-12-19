@@ -74,10 +74,10 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
+    if(["plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice"].includes(kind)&&(rows.length===0||val(svg,"data-time")===1||kind==="right-triangle")){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all(kind==="shifted-washer"?"line,path,polyline":"line,path").filter(n=>n.hasAttribute("stroke")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
+      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path").filter(n=>n.hasAttribute("stroke")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       for(const {name,box:p} of labels){
         let hit=false;
@@ -88,7 +88,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,"stroke through "+name);
       }
     }
-    if(kind==="parametric-strip"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
+    if(kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
       const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
@@ -1853,6 +1853,48 @@ export async function sampleLinked(svg,{kind,task}){
       compare((R**2-r**2),y>0?2*x*y-x*x:y===-2?x*x+4*x:2*x-x**2-x**4);
     }
   }
+  function rotationAt(t){
+    const disk=task==="y";
+    check(svg.dataset.rotationAxis===task,"axis");
+    const labels=all("[data-tex]").map(n=>n.dataset.tex);
+    const expected=disk?["R=\\sqrt y"]:["R=1","r=x^2"];
+    check(["x","y","0","-1","y=1","y=x^2",...expected].every(s=>labels.includes(s)),"slice labels");
+    const source=required("[data-section]");
+    const line=(node,end,x,y)=>{
+      compare(val(node,"x"+end),x);
+      compare(val(node,"y"+end),y);
+    };
+    // (-3/4,9/16) lies on the parabola. The other end is on x=0 or y=1.
+    line(source,1,disk?140:65,88.75);
+    line(source,2,65,disk?88.75:45);
+    const f=Math.min(1,t/.22),u=f*f*(3-2*f);
+    const cx=(disk?140:65)*(1-u)+257*u,cy=(disk?88.75:145)*(1-u)+94*u;
+    const scale=100-37*u;
+    const view=val(svg,"data-view"),angle=val(svg,"data-angle");
+    compare(angle,2*Math.PI*Math.max(0,Math.min(1,(t-.22)/.6)));
+    const ray=required("[data-ray]");
+    const curves=disk?[["outer",.75,2]]:[["outer",1,2],["inner",9/16,1]];
+    for(const [key,radius,end] of curves){
+      const points=required("[data-"+key+"]").points;
+      compare(points.length,113);
+      for(const j of [0,14,28,56,84,112]){
+        const a=angle*j/112;
+        const h=scale*radius*Math.cos(a),z=scale*radius*Math.sin(a)*Math.sin(view);
+        compare(points[j].x,cx+(disk?-h:z));
+        compare(points[j].y,cy+(disk?z:-h));
+      }
+      line(ray,end,points[112].x,points[112].y);
+    }
+    if(disk){
+      line(ray,1,cx,cy);
+      check(!svg.querySelector("[data-hole],[data-inner]"),"disk has a hole");
+    }else{
+      const hole=required("[data-hole]");
+      line(hole,1,cx,cy);
+      line(hole,2,val(ray,"x1"),val(ray,"y1"));
+    }
+    if(t===1)compare(view,Math.PI/2);
+  }
   function washerAt(t){
     const R=task==="level"?4:2,r=1,scale=64/R;
     const labels=all("[data-tex]").map(n=>n.dataset.tex);
@@ -2849,6 +2891,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="power-order")powerAt(t);
       else if(kind==="compass")compassAt(t);
       else if(kind==="complex-point")complexPointAt(t);
+      else if(kind==="rotation-slice")rotationAt(t);
       else if(kind==="washer")washerAt(t);
       else if(kind==="shifted-washer")shiftedWasherAt(t);
       else if(kind==="right-triangle")rightRatio(t);

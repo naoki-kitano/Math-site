@@ -14,7 +14,7 @@ export function RepairPassage({title,page,diagram,check}:{title:string;check?:Ex
  // The figure already labels its objects and their values. Reuse the
  // same focused presentation as the last step of a worked solution.
  if(page.part==="diagram")return <div className="repair-card example-walkthrough" data-visual-step="" data-step-content="" data-part="diagram" tabIndex={-1} aria-label="解答の図">
-   <div className="walkthrough-current"><DiagramLayoutContext.Provider value={true}>{diagram}</DiagramLayoutContext.Provider></div>
+   <div className="walkthrough-current"><DiagramLayoutContext.Provider value="separate">{diagram}</DiagramLayoutContext.Provider></div>
  </div>;
  if(page.part==="solution"&&page.drawing)return <div className="repair-card" data-step-content="" data-part="solution" tabIndex={-1}>
    {page.heading&&<h3><MathText text={page.heading}/></h3>}

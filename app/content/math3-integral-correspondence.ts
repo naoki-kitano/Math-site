@@ -89,7 +89,7 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
     target:m`S=\int_0^1t\,{\color{#936114}{2t\,dt}}`,
     parts:[{tex:m`\color{#936114}{2t\,dt}`,color:'#936114'}]
    }},
-   {label:'積分する',text:m`高さ $t$ と横方向の変化率 $2t$ を掛けて、$0\le t\le1$ で積分します。`,formulas:[m`S=\int_0^1 2t^2\,dt=\dfrac23`]}
+   {label:'帯の面積を足す',text:m`$dt$ が同じでも、右に進むほど帯が広がります。高さ $t$ に幅 $2t\,dt$ を掛けて足します。`,formulas:[m`S=\int_0^1 t\cdot 2t\,dt=\int_0^1 2t^2\,dt`]}
   ]
  },
  'm3-graph-length':{

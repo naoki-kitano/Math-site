@@ -1,6 +1,7 @@
 import { useContext, useId } from "react";
 import { DiagramLayoutContext } from "./DiagramLayout";
 import type { CoordinateDiagramProps } from "./CoordinateDiagram";
+import CoordinateCaption from "./CoordinateCaption";
 import { MathText } from "./MathText";
 
 export type Measurements =
@@ -14,7 +15,7 @@ export default function SectionDiagram({figure,measurements}:{
 }) {
   const focused=useContext(DiagramLayoutContext);
   const id=useId();
-  const {title,description,circles=[],segments=[]}=figure;
+  const {title,circles=[],segments=[]}=figure;
   const text=(x:number,y:number,value:string,width:number)=>
     <foreignObject x={x-width/2} y={y-21} width={width} height="42">
       <div className="section-length"><MathText text={value}/></div>
@@ -35,8 +36,8 @@ export default function SectionDiagram({figure,measurements}:{
     </>;
   }
   return <figure className={`math-figure panel section-diagram${focused?" focused-coordinate":""}`}>
-    <h3>{title}</h3>
-    <p id={id}><MathText text={description}/></p>
+    <CoordinateCaption id={id} title={title} description={figure.description}
+      integrated={figure.integrated} pairedDescription={figure.pairedDescription}/>
     <svg className="coordinate-diagram" viewBox="0 0 320 216" role="img" aria-label={title} aria-describedby={id}>
       <title>{title}</title>
       {measurements.shape==="rectangle" ? rectangle(measurements.along,measurements.across) : <>

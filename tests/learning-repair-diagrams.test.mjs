@@ -335,3 +335,49 @@ test("an area strip follows the stated parameter and always has positive physica
   }
  }
 });
+
+test('one legend swatch identifies one item, including a split curve or a pair of asymptotes',async()=>{
+  const {createElement:h}=await import('react');
+  const {renderToStaticMarkup:render}=await import('react-dom/server');
+  const {default:Graph}=await loadDisplay('CoordinateDiagram');
+  const collections=[
+    'MathOneQuadraticDiagrams','DerivativeDiagrams','IntegralDiagrams','ExponentialDiagrams',
+    'Math3FunctionDiagrams','Math3DerivativeDiagrams','Math3LimitDiagrams','Math3ApplicationDiagrams',
+    'Math3IntegralDiagrams','Math3DefiniteDiagrams','Math3IntegralApplicationDiagrams'
+  ];
+  let n=0;
+  for(const name of collections){
+    const source=await loadDisplay(name);
+    const tables=Object.entries(source).filter(([key])=>key.endsWith('Figures'));
+    assert.ok(tables.length,name);
+    for(const [,table] of tables)for(const [slug,rows] of Object.entries(table)){
+      for(const [i,figure] of Object.entries(rows)){
+        if(!figure)continue;
+        const html=render(h(Graph,figure));
+        const keys=Array.from(html.matchAll(/<span [^>]*class="figure-key"[^>]*>/g),([span])=>
+          span.match(/color:([^";]+)/)[1]+(span.includes('data-dashed="true"')?' dashed':' solid'));
+        assert.equal(new Set(keys).size,keys.length,slug+' '+i+' '+keys);
+        n+=keys.length;
+      }
+    }
+  }
+  assert.ok(n>100);
+});
+
+test('compact paired captions leave the full reading available in a separate drawing',async()=>{
+  const {createElement:h}=await import('react');
+  const {renderToStaticMarkup:render}=await import('react-dom/server');
+  const {DiagramLayoutContext:Layout}=await loadDisplay('DiagramLayout');
+  const {default:Graph}=await loadDisplay('CoordinateDiagram');
+  const {math3IntegralApplicationFigures:figures}=await loadDisplay('Math3IntegralApplicationDiagrams');
+  for(const figure of [figures['m3-signed-area'][0],figures['m3-disk-volume'][1]]){
+    const draw=value=>render(h(Layout.Provider,{value},h(Graph,figure)));
+    const pair=draw('paired'),separate=draw('separate');
+    assert.match(separate,/<h3>/);
+    assert.doesNotMatch(pair,/<h3>/);
+    assert.match(pair,/aria-describedby=/);
+    assert.equal(pair.includes('class="sr-only"'),!figure.pairedDescription);
+    assert.doesNotMatch(separate,/<p [^>]*class="sr-only"/);
+    assert.equal(pair.split('<svg')[1],separate.split('<svg')[1]);
+  }
+});

@@ -5,7 +5,7 @@ export const integralFigures:Record<string,Record<number,Diagram>>={
  "antiderivatives":{
   0:{title:"定数を足しても傾きは同じ",description:"曲線の高さは違っても、同じ横の値での傾きは一致します。どちらも微分すると同じ関数になります。",xRange:[-2,2],yRange:[-1,6],
    curves:[{label:"$y=x^2$",value:x=>x*x,color:blue},{label:"$y=x^2+3$",value:x=>x*x+3}],points:[{x:1,y:1,label:"$(1,1)$：傾き $2$"},{x:1,y:4,label:"$(1,4)$：傾き $2$"}],
-   segments:[{from:[.5,0],to:[1.5,2],dashed:true,label:"下の曲線の接線の一部"},{from:[.5,3],to:[1.5,5],dashed:true,label:"上の曲線の接線の一部"}]},
+   segments:[{from:[.5,0],to:[1.5,2],dashed:true,label:"二つの平行な接線"},{from:[.5,3],to:[1.5,5],dashed:true}]},
   1:{title:"傾き三の直線は一つではない",description:"すべての原始関数を表すには、縦の位置を決める定数が必要です。ここでは三本の例を描いています。",xRange:[-2,2],yRange:[-4,4],
    curves:[{label:"$y=3x-1$",value:x=>3*x-1,color:blue},{label:"$y=3x$",value:x=>3*x},{label:"$y=3x+1$",value:x=>3*x+1,color:"#0b1f3a"}]}
  },

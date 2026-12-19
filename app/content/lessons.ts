@@ -67,6 +67,7 @@ export type StepDrawing = {
   | {kind:"power-order";task:import("../lib/power-order").PowerOrder}
   | {kind:"compass";task:import("../lib/construction").ConstructionTask}
   | {kind:"complex-point";task:{a:number;b:number;conjugate:boolean}}
+  | {kind:"rotation-slice";task:import("../lib/washer").RotationAxis}
   | {kind:"washer";task:"diagonal"|"level"}
   | {kind:"shifted-washer";task:import("../lib/washer").ShiftedWasher}
   | {kind:"complete";task:{half:number;constant:number}}

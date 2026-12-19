@@ -51,8 +51,8 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
  // Its contents keep their size, so ResizeObserver alone cannot detect the move.
  useStepAlignment(panel,expanded?"overview":`${current}-${together}-${!!action}`,!expanded||!!comparisons);
  return <div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>
-  {!!total&&!expanded&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value={true}>{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[currentStep]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
-  {!expanded&&<DiagramLayoutContext.Provider value={true}>
+  {!!total&&!expanded&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value="separate">{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[currentStep]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
+  {!expanded&&<DiagramLayoutContext.Provider value={paired?"paired":"separate"}>
     <div className="walkthrough-visuals">{comparison??(paired&&visualSteps[0])}{children}</div>
   </DiagramLayoutContext.Provider>}
   <LearningStepControls className="walkthrough-actions" onPrevious={action?action.onSecondary:current>1?()=>go(back):onBack} previousLabel={action?.secondaryLabel} onNext={action?action.onClick:complete?onContinue:()=>go(forward)} nextLabel={action?.label}/>

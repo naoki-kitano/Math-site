@@ -9,8 +9,8 @@ export const math3Figures:Record<string,Record<number,Diagram>>={
    points:[{x:-1,y:1,open:true,label:""},{x:0,y:0,label:""},{x:1,y:1,label:""},{x:2,y:4,open:true,label:""}]}
  },
  "m3-rational-functions":{
-  0:{title:"移動した双曲線",description:"破線は漸近線です。グラフは $x=2$ の左右に分かれ、この直線上には点をもちません。",xRange:[-2,6],yRange:[-3,5],curves:[{label:"$y=\\dfrac1{x-2}+1$：$x<2$",value:x=>1/(x-2)+1,to:1.98},{label:"$x>2$ の部分",value:x=>1/(x-2)+1,from:2.02}],segments:[{from:[2,-3],to:[2,5],dashed:true,label:"$x=2$"},{from:[-2,1],to:[6,1],dashed:true,label:"$y=1$"}],points:[{x:1,y:0,label:"$(1,0)$"},{x:3,y:2,label:"$(3,2)$"}]},
-  1:{title:"右に1、上に1移す",description:"$y=\\dfrac2x\\;\\longrightarrow\\;y=1+\\dfrac2{x-1}$",xRange:[-3,5],yRange:[-3,5],curves:[{label:"$y=\\dfrac{x+1}{x-1}$：$x<1$",value:x=>(x+1)/(x-1),to:.98},{label:"$x>1$ の部分",value:x=>(x+1)/(x-1),from:1.02}],segments:[{from:[1,-3],to:[1,5],dashed:true,label:"$x=1$"},{from:[-3,1],to:[5,1],dashed:true,label:"$y=1$"}],points:[{x:-1,y:0,label:"$(-1,0)$"},{x:0,y:-1,label:"$(0,-1)$"}]}
+  0:{title:"移動した双曲線",description:"破線は漸近線です。グラフは $x=2$ の左右に分かれ、この直線上には点をもちません。",xRange:[-2,6],yRange:[-3,5],curves:[{label:"$y=\\dfrac1{x-2}+1$（$x\\ne2$）",value:x=>1/(x-2)+1,to:1.98},{label:"",value:x=>1/(x-2)+1,from:2.02}],segments:[{from:[2,-3],to:[2,5],dashed:true,label:"漸近線 $x=2$、$y=1$"},{from:[-2,1],to:[6,1],dashed:true}],points:[{x:1,y:0,label:"$(1,0)$"},{x:3,y:2,label:"$(3,2)$"}]},
+  1:{title:"右に1、上に1移す",description:"$y=\\dfrac2x\\;\\longrightarrow\\;y=1+\\dfrac2{x-1}$",xRange:[-3,5],yRange:[-3,5],curves:[{label:"$y=\\dfrac{x+1}{x-1}$（$x\\ne1$）",value:x=>(x+1)/(x-1),to:.98},{label:"",value:x=>(x+1)/(x-1),from:1.02}],segments:[{from:[1,-3],to:[1,5],dashed:true,label:"漸近線 $x=1$、$y=1$"},{from:[-3,1],to:[5,1],dashed:true}],points:[{x:-1,y:0,label:"$(-1,0)$"},{x:0,y:-1,label:"$(0,-1)$"}]}
  },
  "m3-radical-functions":{
   0:{title:"基準のグラフを左へ、下へ移す",description:"破線の $y=\\sqrt{x}$ を左に $1$、下に $2$ 平行移動したものが実線です。端の点も $(0,0)$ から $(-1,-2)$ へ移ります。",xRange:[-2,6],yRange:[-3,3],curves:[{label:"移動前 $y=\\sqrt{x}$",value:x=>Math.sqrt(x),from:0,dashed:true,color:blue},{label:"移動後 $y=\\sqrt{x+1}-2$",value:x=>Math.sqrt(x+1)-2,from:-1}],points:[{x:-1,y:-2,label:"始点 $(-1,-2)$"},{x:0,y:-1,label:"$(0,-1)$"},{x:3,y:0,label:"$(3,0)$"}]},
@@ -26,7 +26,7 @@ export const math3Figures:Record<string,Record<number,Diagram>>={
  },
  "m3-graph-equations":{
   0:{title:"等しい高さになる横の座標",description:"$\\sqrt{x}=x$ の解は、二つのグラフの交点の横の座標 $0,1$ です。",xRange:[-1,4],yRange:[-1,4],curves:[{label:"$y=\\sqrt{x}$",value:x=>Math.sqrt(x),from:0},{label:"$y=x$",value:x=>x,color:blue}],points:[{x:0,y:0,label:"交点 $(0,0)$"},{x:1,y:1,label:"交点 $(1,1)$"}]},
-  1:{title:"分数のグラフが高いのはどこか",description:"$\\dfrac1x>1$ は緑のグラフが青い直線より上にある範囲です。$x=0$ は定義されず、$x=1$ は等しいので含みません。",xRange:[-3,3],yRange:[-3,4],curves:[{label:"$y=\\dfrac1x$：$x<0$",value:x=>1/x,to:-.02},{label:"$x>0$ の部分",value:x=>1/x,from:.02},{label:"$y=1$",value:()=>1,color:blue}],points:[{x:1,y:1,label:"境界の交点 $(1,1)$"}],segments:[{from:[0,0],to:[1,0],width:5,label:"解は $0<x<1$"}]}
+  1:{title:"分数のグラフが高いのはどこか",description:"$\\dfrac1x>1$ は緑のグラフが青い直線より上にある範囲です。$x=0$ は定義されず、$x=1$ は等しいので含みません。",xRange:[-3,3],yRange:[-3,4],curves:[{label:"$y=\\dfrac1x$（$x\\ne0$）",value:x=>1/x,to:-.02},{label:"",value:x=>1/x,from:.02},{label:"$y=1$",value:()=>1,color:blue}],points:[{x:1,y:1,label:"境界の交点 $(1,1)$"}],segments:[{from:[0,0],to:[1,0],width:5,color:"#963d62",label:"解は $0<x<1$"}]}
  },
  "m3-functions-check":{
   1:{title:"負の側を入れ替える",description:"元の入力は $x\\le0$ です。逆関数の出力は非正となり、$y=-\\sqrt{x}$ を選びます。",xRange:[-4,10],yRange:[-4,10],tick:2,curves:[{label:"$y=x^2$、$x\\le0$",value:x=>x*x,to:0},{label:"$y=-\\sqrt{x}$、$x\\ge0$",value:x=>-Math.sqrt(x),from:0,color:blue},{label:"$y=x$",value:x=>x,dashed:true,color:"#7b8794"}],points:[{x:-3,y:9,label:"$(-3,9)$"},{x:9,y:-3,label:"$(9,-3)$"}]}

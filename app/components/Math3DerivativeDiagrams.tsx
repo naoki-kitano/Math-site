@@ -8,7 +8,7 @@ export const math3DerivativeFigures:Record<string,Record<number,Diagram>>={
    points:[{x:1,y:1,label:m`$(1,1)$`},{x:1.5,y:2.25,label:m`$(\frac32,\frac94)$`}]},
   1:{title:"点の高さと接線の傾き",description:m`点の高さは $3$。接線上では横に $\frac{1}{2}$ 進むと縦に $2$ 進むので、傾きは $4$ です。`,xRange:[0,3],yRange:[-1,7],
    curves:[{label:m`$y=x^2-1$`,value:x=>x*x-1},{label:m`接線：$y=4x-5$`,value:x=>4*x-5,color:blue}],
-   segments:[{from:[2,3],to:[2.5,3],dashed:true,label:m`横の差 $\frac{1}{2}$`},{from:[2.5,3],to:[2.5,5],dashed:true,label:m`縦の差 $2$`}],
+   segments:[{from:[2,3],to:[2.5,3],dashed:true,label:m`横の差 $\frac{1}{2}$`},{from:[2.5,3],to:[2.5,5],dashed:true,color:"#955014",label:m`縦の差 $2$`}],
    points:[{x:2,y:3,label:m`$(2,3)$`}]}
  },
  "m3-differentiability":{

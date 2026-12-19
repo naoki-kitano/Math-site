@@ -43,7 +43,7 @@ add("antiderivative-constant","原始関数と積分定数","曲線を上下に�
  m`$x^2+3$ や $x^2-5$ も微分すると $2x$。これらをまとめた $x^2+C$ を不定積分とし、$\int2x\,dx=x^2+C$ と書きます。$C$ は任意の定数です。`,
  m`$dx$ は積分する変数が $x$ であることを表します。`
 ],m`答えを微分して元の式へ戻るか確認し、積分定数を付けます。原始関数の差が定数になるのは、一つの区間で考えるときです。`,[
- example("定数をまとめる",iq("constant","2x","x^2",all,m`微分すると $2x$ になる関数を考えます。`,m`$(x^2)'=2x$。定数を足しても微分は変わりません。`,"(x^2+C)'=2x")),
+ example("足してもよいのはどんな量か",iq("constant",m`2x`,m`x^2`,m`実数全体で、$x^2+2$ と $x^2+2x$ のどちらが原始関数ですか。`,m`$x^2$ に足した部分を微分すると、どちらが $0$ になりますか。`,m`$(x^2+2)'=2x$ ですが、$(x^2+2x)'=2x+2$。$x^2+2$ の方です。$2$ はどの定数に替えてもかまいません。`,m`(x^2+C)'=2x`)),
  example("条件から一つに決める",q("initial-value",m`$F'(x)=2x$、$F(1)=3$ を満たす $F$ を求めなさい。`,m`$F(x)=x^2+2$。`,m`先に $F=x^2+C$ としてから条件を代入します。`,m`$3=1+C$ より $C=2$。微分は $2x$、$F(1)=3$ の両方を満たします。`))
 ],[constantSupport,s("initial-value","積分定数を条件から決める",m`微分だけでは定数 $C$ は決まりません。$F(0)=-1$ などの関数の値を使うと、$C$ を一つに決められます。`,m`F(x)=x^2+C`,m`$F'(x)=2x$、$F(0)=-1$ のとき、$F(x)$ を求めなさい。`,m`$F'(x)=2x$ より $F(x)=x^2+C$。$F(0)=C=-1$ なので、$F(x)=x^2-1$ です。`)],[
  q("constant",m`$x^2$ と $x^2+7$ を微分し、違いを説明しなさい。`,m`どちらも $2x$。定数の違いは微分で消えます。`,m`定数 $7$ は $x$ が変わるとどうなりますか。`,m`$(x^2+7)'=2x+0=2x$。`),
@@ -68,8 +68,8 @@ add("power-integrals","べきと逆数の積分","微分で元のべきに戻す
  m`$x^r$ の積分で $r=-1$ なら、$r+1=0$ なので $r+1$ で割れません。代わりに $(\log|x|)'=\dfrac1x$ より $\int\dfrac1x\,dx=\log|x|+C$ です。`,
  m`$\log|x|$ は $x>0$ では $\log x$、$x<0$ では $\log(-x)$。どちらも微分すると $\dfrac1x$。ゼロをまたがない一つの区間で考えます。`
 ],m`根号・分母を指数で読み、指数が $-1$ かを先に区別します。`,[
- example("負の指数を積分する",iq("power",m`x^{-2}`,m`-\dfrac1x`,nonzero,m`指数に $1$ を足すと何になりますか。`,m`指数を $-2+1=-1$ にして、その数で割ると $\frac{x^{-1}}{-1}=-x^{-1}$ です。`,m`(-x^{-1}+C)'=x^{-2}`)),
- example("逆数は対数へ戻す",iq("reciprocal",m`\dfrac1x`,m`\log|x|`,nonzero,m`指数が $-1$ なので対数の微分を使います。`,m`$x>0$ では $\log x$、$x<0$ では $\log(-x)$ を微分すると $\frac1x$。どちらも $\log|x|$ と書けます。`,m`(\log|x|+C)'=\dfrac1x`))
+ example("指数と係数の負号",iq("power",m`-2x^{-2}`,m`\dfrac2x`,nonzero,m`$-2$ が二か所あります。指数には $1$ を足し、係数は新しい指数で割ります。`,m`新しい指数は $-2+1=-1$。係数は $\frac{-2}{-1}=2$ です。`,m`\left(\dfrac2x+C\right)'=-2x^{-2}`)),
+ example("分母の負号をどう扱うか",iq("reciprocal",m`\dfrac1{-x}`,m`-\log(-x)`,m`$x<0$ とし、絶対値を外して答えなさい。`,m`$-x>0$ ですが、$\log(-x)$ を微分すると、真数の微分 $-1$ も掛かります。`,m`$\frac1{-x}=-\frac1x$ なので、対数の前にも負号を付けます。$x<0$ では $|x|=-x$ です。`,m`\big(-\log(-x)+C\big)'=-\dfrac{-1}{-x}=\dfrac1{-x}`))
 ],[
  s("power","増やした指数で割る",m`$r\ne-1$ のとき、指数を一つ増やし、その新しい指数で割ります。分数指数では $x>0$ で公式を使います。`,m`\int x^r\,dx=\frac{x^{r+1}}{r+1}+C`,m`$\int\sqrt{x}\,dx$ は？`,m`$x^{\frac12}$ と読み、$\dfrac23x^{\frac32}+C$。微分すると $x^{\frac12}$。`),
  s("reciprocal","対数の絶対値",m`$0$ を含まない一つの区間で考えます。$x>0$ でも $x<0$ でも、$\log|x|$ の微分は $\frac1x$ です。`,m`\int\frac1x\,dx=\log|x|+C`,m`$x<0$ で $\int\dfrac7x\,dx$ は？`,m`$7\log|x|+C$ です。$x<0$ では $\log|x|=\log(-x)$ で、微分すると $\frac{-1}{-x}=\frac1x$ です。`)
@@ -96,8 +96,8 @@ add("trig-basic-integrals","三角関数の基本積分","答えを微分した�
  m`$(\sin x)'=\cos x$ より $\int\cos x\,dx=\sin x+C$。$(\cos x)'=-\sin x$ なので $\int\sin x\,dx=-\cos x+C$ です。`,
  m`$(\tan x)'=\dfrac1{\cos^2x}$ から $\int\dfrac1{\cos^2x}\,dx=\tan x+C$。分母がゼロになる点を含まない区間で使います。角は弧度法です。`
 ],m`微分公式と照合し、負号と定義される区間を確認します。`,[
- example("余弦の微分の負号を戻す",iq("sin-cos",m`\sin x`,m`-\cos x`,all,m`$\cos x$ を微分すると負号が付きます。`,m`$(-\cos x)'=-(-\sin x)=\sin x$。`,m`(-\cos x+C)'=\sin x`)),
- example("正接の微分に戻す",iq("tan-primitive",m`\dfrac1{\cos^2x}`,m`\tan x`,trigDomain,m`正接を微分すると、分母には何が現れますか。`,m`$\cos x\ne0$ の区間では、$(\tan x)'=\frac1{\cos^2x}$ です。`,m`(\tan x+C)'=\dfrac1{\cos^2x}`))
+ example("負号を含む正弦を戻す",iq("sin-cos",m`-3\sin x`,m`3\cos x`,all,m`余弦を微分すると負号が付きます。戻るとき、係数の符号をどちらにすればよいでしょうか。`,m`$(\cos x)'=-\sin x$。この $3$ 倍で $-3\sin x$ が作れます。`,m`(3\cos x+C)'=3(-\sin x)=-3\sin x`)),
+ example("正接の導関数を見つける",iq("tan-primitive",m`(1+\tan^2 x)`,m`\tan x`,trigDomain,m`$\cos x\ne0$ の区間で、$\tan x=\frac{\sin x}{\cos x}$ を使って分母をそろえます。`,m`$1+\tan^2x=\frac{\cos^2x+\sin^2x}{\cos^2x}=\frac1{\cos^2x}$。これは正接の導関数です。`,m`(\tan x+C)'=\dfrac1{\cos^2x}=1+\tan^2x`))
 ],[
  s("sin-cos","正弦と余弦の符号",m`$(\cos x)'=-\sin x$ なので、$\sin x$ の原始関数は $-\cos x$。$\cos x$ の原始関数は $\sin x$ です。`,m`(-\cos x)'=\sin x,\quad(\sin x)'=\cos x`,m`$\int(3\sin x+2\cos x)\,dx$ は？`,m`$-3\cos x+2\sin x+C$ です。微分すると $3\sin x+2\cos x$ に戻ります。`),
  s("tan-primitive","分母が余弦の二乗",m`正接の導関数を逆に使います。$\cos x=0$ では元の式も正接も定義されません。`,m`(\tan x)'=\frac1{\cos^2x}`,m`$\cos x\ne0$ の一つの区間で $\int\dfrac5{\cos^2x}\,dx$ は？`,m`$5\tan x+C$ です。微分すると $\frac5{\cos^2x}$ に戻ります。`)
@@ -123,7 +123,7 @@ add("exponential-integrals","指数関数の積分","指数関数を微分する
  m`$e^x$ は微分しても $e^x$ なので、$\int e^x\,dx=e^x+C$。`,
  m`$a>0$、$a\ne1$ なら $(a^x)'=a^x\log a$。余分な係数 $\log a$ を打ち消すため、$\int a^x\,dx=\dfrac{a^x}{\log a}+C$ とします。$a=1$ なら $\int1\,dx=x+C$ を使います。`
 ],m`定数 $a>0$、$a\ne1$ では、微分で掛かる $\log a$ で割ります。`,[
- example("自然対数の底",iq("exponential","e^x","e^x",all,m`微分しても変わらない関数はどれですか。`,m`$(e^x)'=e^x$ なので、積分しても指数関数の部分は同じです。`,"(e^x+C)'=e^x")),
+ example("定数の項をどう戻すか",iq("exponential",m`(2e^x-1)`,m`2e^x-x`,all,m`微分しても変わらない $e^x$ と、微分して $-1$ になる項を分けて考えます。`,m`$(2e^x)'=2e^x$ です。$-1$ を作るには、微分前に $-x$ が要ります。`,m`(2e^x-x+C)'=2e^x-1`)),
  example("一般の底",iq("exponential","2^x",m`\dfrac{2^x}{\log2}`,all,m`$2^x$ を微分すると何倍になりますか。`,m`$(2^x)'=2^x\log2$。微分で付く定数 $\log2$ で割ります。`,m`(\dfrac{2^x}{\log2}+C)'=\dfrac{2^x\log2}{\log2}=2^x`))
 ],[s("exponential","微分で生じる係数を補う",m`$a>0$、$a\ne1$ のとき、$a^x$ の微分で $\log a$ が掛かります。原始関数ではこの定数で割ります。`,m`\int a^x\,dx=\frac{a^x}{\log a}+C`,m`$\int7^x\,dx$ は？`,m`$\dfrac{7^x}{\log7}+C$ です。微分で掛かる $\log7$ が分母と打ち消し合います。`)],[
  iq("exponential","3e^x","3e^x",all,m`定数倍をそのまま残します。`,m`$(e^x)'=e^x$ なので、係数 $3$ をそのまま残します。`,"(3e^x+C)'=3e^x"),
@@ -173,8 +173,8 @@ add("reverse-chain-integrals","内側の微分を見付ける","内側の式の�
  m`例えば $e^{x^2}$ の中身の微分は $2x$。$\int2xe^{x^2}\,dx$ は $e^{x^2}+C$ へ戻せます。外に $x$ だけあれば、係数 $\dfrac12$ で合わせます。`,
  m`$e^{x^2}$ だけを見て、内側の微分 $2x$ で割ればよいわけではありません。変数を含む係数も微分されるからです。`
 ],m`合成関数を微分した形全体を探します。足りないのが定数倍だけなら調整できます。`,[
- example("中身と微分がそろっている",iq("reverse-chain","2xe^{x^2}","e^{x^2}",all,m`指数 $x^2$ を微分すると、式のどこに同じ因子がありますか。`,m`指数の微分 $(x^2)'=2x$ が外の因子と一致します。合成関数の微分を逆にたどれます。`,"(e^{x^2}+C)'=2xe^{x^2}")),
- example("係数だけを合わせる",iq("reverse-chain","xe^{x^2}",m`\dfrac12e^{x^2}`,all,m`指数の微分と、外の因子 $x$ は何倍違いますか。`,m`$(x^2)'=2x$ に対して外の因子は $x$ です。$e^{x^2}$ を半分にします。`,m`(\dfrac12e^{x^2}+C)'=xe^{x^2}`))
+ example("指数全体を微分する",iq("reverse-chain",m`(2x+2)e^{x^2+2x}`,m`e^{x^2+2x}`,all,m`$e$ の指数は $x^2+2x$ です。外の $2x+2$ がどこから出てきたかを考えます。`,m`$(x^2+2x)'=2x+2$。指数の微分がちょうど外にあるので、合成関数の微分を逆に使えます。`,m`(e^{x^2+2x}+C)'=(2x+2)e^{x^2+2x}`)),
+ example("係数は式全体で比べる",iq("reverse-chain",m`(x+1)e^{x^2+2x}`,m`\dfrac12e^{x^2+2x}`,all,m`指数を微分すると $2x+2$。外の因子は $x+1$ なので、両方の項を比べます。`,m`$x+1=\frac12(2x+2)$。微分したときに必要な大きさになるように、係数を $\frac12$ にします。`,m`\left(\dfrac12e^{x^2+2x}+C\right)'=\dfrac12(2x+2)e^{x^2+2x}=(x+1)e^{x^2+2x}`))
 ],[s("reverse-chain","合成関数の微分を逆に読む",m`$F'=f$ で $g$ が微分可能なら、合成関数の微分を逆に使えます。外に $g'(x)$ またはその定数倍があるかを見ます。`,m`\int f(g(x))g'(x)\,dx=F(g(x))+C`,m`$\int x\cos(2x^2)\,dx$ は？`,m`内側の微分は $4x$ なので、$\dfrac14\sin(2x^2)+C$ です。微分すると $\frac14\cos(2x^2)\cdot4x=x\cos(2x^2)$ です。`),
  s("applicability","中身の微分で割ればよいとは限らない",m`外側の原始関数を内側の導関数で割ると、割った式も微分の対象になります。$x>0$ で $u=x^2$ とし、$u$ の原始関数 $\frac{u^2}2$ を $2x$ で割ってみます。`,m`\frac{(x^2)^2}{2}\cdot\frac1{2x}=\frac{x^3}4`,m`$x>0$ で $\frac{x^3}4$ は $x^2$ の原始関数ですか。`,m`いいえ。微分すると $\frac34 x^2$ で、$x^2$ に戻りません。`)],[
  iq("reverse-chain","2x(x^2+1)^2",m`\dfrac{(x^2+1)^3}3`,all,m`中身 $x^2+1$ の微分が外にあります。`,m`$(x^2+1)'=2x$ が外の因子と一致するので、中身を保って二乗を三乗へ戻し、$3$ で割ります。`,m`(\dfrac{(x^2+1)^3}3+C)'=2x(x^2+1)^2`),
@@ -198,7 +198,7 @@ add("log-derivative-integrals","分母の微分と対数","分母の微分が分
  m`$f(x)\ne0$ の区間では $\{\log|f(x)|\}'=\dfrac{f'(x)}{f(x)}$。分子が分母の微分なら、対数へ戻せます。`,
  m`分母の符号で対数の中身が決まります。$f>0$ の区間では $\log f$、$f<0$ の区間では $\log(-f)$ です。`
 ],m`分子が分母 $f(x)$ の微分の定数倍 $kf'(x)$ なら、原始関数は $k\log|f(x)|+C$。$f(x)=0$ は除きます。`,[
- example("常に正の分母",iq("log-form",m`\dfrac{2x}{x^2+1}`,m`\log(x^2+1)`,all,m`分母を微分すると分子とどう対応しますか。`,m`分母 $x^2+1$ の微分は分子の $2x$ です。$x^2+1>0$ なので対数に絶対値は要りません。`,m`(\log(x^2+1)+C)'=\dfrac{2x}{x^2+1}`)),
+ example("絶対値を外せる理由",iq("log-form",m`\dfrac{2x+1}{x^2+x+1}`,m`\log(x^2+x+1)`,all,m`$(x^2+x+1)'=2x+1$ なので、分母の対数に戻せます。分母はいつも正でしょうか。`,m`$x^2+x+1=(x+\frac12)^2+\frac34>0$。実数全体で絶対値を外せます。`,m`(\log(x^2+x+1)+C)'=\dfrac{2x+1}{x^2+x+1}`)),
  example("一次式の係数と絶対値",iq("log-form",m`\dfrac1{2x+1}`,m`\dfrac12\log|2x+1|`,m`$-\dfrac12$ を含まない区間。`,m`分母の微分と分子を比べると、どの係数を調整すればよいですか。`,m`$(2x+1)'=2$ なので、分子の $1$ に合わせて半分にします。分母は負にもなるので絶対値を残します。`,m`(\dfrac12\log|2x+1|+C)'=\dfrac1{2x+1}`))
 ],[s("log-form","分母の変化率を分子と照合する",m`$f$ が微分可能で $0$ にならない区間で使います。分子が分母の導関数の定数倍なら、その定数を外へ出します。`,m`\int\frac{f'(x)}{f(x)}\,dx=\log|f(x)|+C`,m`$\int\dfrac{x}{x^2+9}\,dx$ は？`,m`分母は常に正で、その微分は分子の $2$ 倍です。したがって、$\dfrac12\log(x^2+9)+C$ です。微分すると $\dfrac12\cdot\dfrac{2x}{x^2+9}$ です。`)],[
  iq("log-form",m`\dfrac1{x+1}`,m`\log|x+1|`,m`$-1$ を含まない区間。`,m`分母の微分は分子にどう対応しますか。`,m`分母 $x+1$ の微分は分子の $1$。$x+1$ の符号が決まらないので対数に絶対値を付けます。`,m`(\log|x+1|+C)'=\dfrac1{x+1}`),
@@ -319,7 +319,7 @@ add("parts-introduction","積の微分から部分積分へ","積の微分を逆
  m`$\int xe^x\,dx$ なら、$x$ を微分すると $1$ になり、$e^x$ は積分しても扱いやすいので、$u=x$、$v'=e^x$ と選びます。`,
  m`積だから必ず部分積分、とは限りません。$xe^{x^2}$ は中身の微分がそろう置換の形です。残りの積分が簡単になるかで選びます。`
 ],m`微分する因子と積分する因子を決め、積の項から残りの積分を引きます。答案は積の微分で検算します。`,[
- example("一次式を微分して消す",iq("parts-exp","xe^x","xe^x-e^x",all,m`積のどちらを微分すれば、残りの積分から $x$ が消えますか。`,m`$x$ を微分すると $1$、$e^x$ を積分すると $e^x$。部分積分で $xe^x-\int e^x\,dx$ になります。`,"(xe^x-e^x+C)'=e^x+xe^x-e^x=xe^x")),
+ example("残った積分の符号",iq("parts-exp",m`(1-2x)e^x`,m`(3-2x)e^x`,all,m`$1-2x$ を微分すれば定数になります。その符号に注目します。`,m`$u=1-2x$、$v'=e^x$ とすると $u'=-2$、$v=e^x$。部分積分で $(1-2x)e^x-\int(-2)e^x\,dx$ となり、$2e^x$ を足す形になります。`,m`\big((3-2x)e^x+C\big)'=-2e^x+(3-2x)e^x=(1-2x)e^x`)),
  example("先に指数の係数を調整",iq("parts-exp","xe^{2x}",m`\dfrac x2e^{2x}-\dfrac14e^{2x}`,all,m`$x$ を微分し、$e^{2x}$ を積分すると、残る積分の何が簡単になりますか。`,m`$x$ を微分し、$e^{2x}$ を積分して $\frac x2e^{2x}-\frac12\int e^{2x}\,dx$。残りの積分でも $2$ で割ります。`,m`(\dfrac x2e^{2x}-\dfrac14e^{2x}+C)'=\dfrac12e^{2x}+xe^{2x}-\dfrac12e^{2x}=xe^{2x}`))
 ],[s("parts-exp","積の項から残りの積分を引く",m`$u=x$、$v'=e^x$ を選ぶと $u'=1$、$v=e^x$。残りの積分の一次式がなくなります。`,m`\int uv'\,dx=uv-\int u'v\,dx`,m`$\int xe^x\,dx$ は？`,m`$xe^x-\int e^x\,dx=xe^x-e^x+C$。微分すると余分な $e^x$ が消えます。`)],[
  iq("parts-exp","(x+1)e^x","xe^x",all,m`$u=x+1$、$v'=e^x$ と選ぶと、$u'=1$、$v=e^x$ です。`,m`$x+1$ を微分すると $1$。部分積分で $(x+1)e^x-\int e^x\,dx$ となり、$e^x$ の項が消えます。`,"(xe^x+C)'=(x+1)e^x"),
@@ -346,7 +346,7 @@ add("parts-log-trig","三角関数・対数の部分積分","対数だけの式�
  m`$\int\log x\,dx$ は $\int(\log x)\cdot1\,dx$ と見ます。$\log x$ を微分して $\dfrac1x$、$1$ を積分して $x$ にすると、残りが簡単になります。`
 ],m`微分すると簡単になる因子を選びます。残りの積分を引く負号と、元の定義域を最後まで保ちます。`,[
  example("余弦を積分して残りを簡単にする",iq("parts-trig",m`x\cos x`,m`x\sin x+\cos x`,all,m`$x$ と $\cos x$ のどちらを微分すると、残る積分が簡単ですか。`,m`$x$ を微分し、$\cos x$ を積分すると $x\sin x-\int\sin x\,dx$。$-\cos x$ を引くので $+\cos x$ です。`,m`(x\sin x+\cos x+C)'=\sin x+x\cos x-\sin x=x\cos x`)),
- example("一との積として見る",iq("parts-log",m`\log x`,m`x\log x-x`,pos,m`$\log x$ を $1$ との積と見ると、どちらを微分すれば対数が消えますか。`,m`$\log x$ を微分し、$1$ を積分すると $x\log x-\int x\cdot\frac1x\,dx$。残りの積は $1$ です。`,m`(x\log x-x+C)'=\log x+1-1=\log x`))
+ example("負の区間で対数を積分する",iq("parts-log",m`\log(-x)`,m`x\log(-x)-x`,m`$x<0$ で考えます。`,m`$\log(-x)$ と $1$ の積と見ます。対数を微分すると、負号はどうなりますか。`,m`$(\log(-x))'=\frac{-1}{-x}=\frac1x$。$1$ を積分して $x$ にすると、部分積分で $x\log(-x)-\int x\cdot\frac1x\,dx$ となります。`,m`(x\log(-x)-x+C)'=\log(-x)+1-1=\log(-x)`))
 ],[
  s("parts-trig","残りの積分の符号を追う",m`$u=x$、$v'=\cos x$ とすると、$u'=1$、$v=\sin x$。$\int\sin x\,dx=-\cos x+C$ なので、これを引くと $+\cos x$ になります。`,m`\int x\cos x\,dx=x\sin x-\int\sin x\,dx`,m`$\int x\cos x\,dx=x\sin x-\int\sin x\,dx$ の残りの積分を計算しなさい。`,m`$x\sin x+\cos x+C$。微分で余分な $\sin x$ が消えます。`),
  s("parts-log","対数を微分する側にする",m`$x>0$ で $\log x$ の微分は $\dfrac1x$。$1$ を積分して得る $x$ と打ち消せます。`,m`\int\log x\,dx=x\log x-\int1\,dx`,m`$x>0$ で $\log x$ の原始関数を求めなさい。`,m`$\log x$ を微分する側にして部分積分すると、$x\log x-\int 1\,dx=x\log x-x+C$ です。`)
@@ -463,8 +463,8 @@ add("substitution-integrals","置換積分と変数の統一","中身とその�
  m`$dt=g'(x)\,dx$ は積分の変数を変えるための書き方です。合成関数の微分 $\{F(g(x))\}'=F'(g(x))g'(x)$ が根拠です。`,
  m`積分の中を新しい変数だけで表し、計算後は元の変数に戻します。`
 ],m`置換後の積分に $x$ が残っていないかを確かめ、最後に $t=g(x)$ を戻します。`,[
- example("根号の中身を一文字にする",iq("substitution",m`x\sqrt{x^2+1}`,m`\dfrac13(x^2+1)^{\frac32}`,all,m`根号の中身を微分すると、外にある $x$ の何倍になりますか。`,variableChange(
-  m`x^2+1`, halfFactor, m`\frac12\int\sqrt t\,dt=\frac13t^{\frac32}+C`),m`(\dfrac13(x^2+1)^{\frac32}+C)'=x\sqrt{x^2+1}`)),
+ example("分母の中身を一文字にする",iq("substitution",m`\dfrac{x}{(x^2+1)^2}`,m`-\dfrac1{2(x^2+1)}`,all,m`$x^2+1$ を微分すると $2x$。分子の $x$ と $dx$ をまとめて置き換えます。`,variableChange(
+  m`x^2+1`, halfFactor, m`\frac12\int t^{-2}\,dt=-\frac1{2t}+C`),m`\left(-\dfrac1{2(x^2+1)}+C\right)'=\dfrac{2x}{2(x^2+1)^2}=\dfrac{x}{(x^2+1)^2}`)),
  example("指数の中身を置き換える",iq("substitution","xe^{x^2}",m`\dfrac12e^{x^2}`,all,m`指数の微分と $x$ の係数をそろえるには何倍しますか。`,variableChange(
   m`x^2`, halfFactor, m`\frac12\int e^t\,dt=\frac12e^t+C`),m`(\dfrac12e^{x^2}+C)'=xe^{x^2}`))
 ],[s("substitution","式だけでなく微分も置き換える",m`$t=x^2+1$ なら、$\sqrt{x^2+1}=\sqrt t$、$dt=2x\,dx$ より $x\,dx=\dfrac12dt$。この二つの対応で積分全体を $t$ の式にします。`,m`\int x\sqrt{x^2+1}\,dx=\frac12\int\sqrt t\,dt`,m`$t=x^2+1$ と置いた後の $\frac12\int\sqrt t\,dt$ を積分し、$x$ に戻しなさい。`,m`$\dfrac13t^{\frac32}+C=\dfrac13(x^2+1)^{\frac32}+C$。微分は $x\sqrt{x^2+1}$。`)],[
@@ -609,12 +609,13 @@ const logPartsRepair=s("m3-parts-log-trig-parts-log","真数の微分を忘れ�
  m`\{\log g(x)\}'=\frac{g'(x)}{g(x)}`,
  m`$x>0$ で $\int x\log(x^3)\,dx$ は？`,
  m`$(\log(x^3))'=\dfrac3x$ なので、部分積分で $\dfrac{x^2}2\log(x^3)-\dfrac32\int x\,dx$。答えは $\dfrac{x^2}2\log(x^3)-\dfrac{3x^2}4+C$。`);
-const logPrompt=m`$\int \frac{x}{x^2+2}\,dx$ を求め、微分して確かめなさい。実数全体で考えます。`;
+const logPrompt=m`実数全体で $\frac{x}{x^2+2}$ の原始関数として、$\frac12\log(x^2+2)$ と $\frac12\log(1+\frac{x^2}2)$ の両方が使えますか。`;
 const onInterval=m`$-\sqrt2<x<\sqrt2$ で考えます。`;
 const logarithmSample=chapterTask("log-form",logPrompt,
- m`分母 $x^2+2$ の微分と分子の $x$ を比べます。`,
- m`分母の微分は $2x$ です。分子はその半分なので、対数の前に $\frac12$ が必要です。分母は常に正です。`,
- m`答えは $\frac12\log(x^2+2)+C$。微分すると $\frac12\cdot\frac{2x}{x^2+2}=\frac{x}{x^2+2}$ です。`);
+ m`一つ目を微分します。二つ目との差が定数なら、微分の結果は同じです。`,
+ m`$(\frac12\log(x^2+2))'=\frac12\cdot\frac{2x}{x^2+2}=\frac{x}{x^2+2}$ です。`,
+ m`二つ目の真数は $\frac{x^2+2}{2}>0$。対数の性質から、二つ目は $\frac12\log(x^2+2)-\frac12\log 2$ です。`,
+ m`差は定数 $\frac12\log 2$ なので、両方とも使えます。原始関数は $\frac12\log(x^2+2)+C$ とまとめられます。`);
 const partsSample=chapterTask("parts-log",
  m`$\int x\log(x^2+2)\,dx$ を部分積分で求め、微分して確かめなさい。実数全体で考えます。`,
  m`$u=\log(x^2+2)$ を微分すると $u'=\frac{2x}{x^2+2}$。$v'=x$ とし、$u'v$ で分母が消えるように $v$ を選びます。`,
@@ -641,7 +642,7 @@ math3Chapter6Lessons.push({
  description:"求めた原始関数を微分すると、係数と符号を元の式に照らせます。",
  introduction:[m`式の形から最初の操作を選びます。積分定数と式が成り立つ区間を確認し、答案を微分して元へ戻るか確かめましょう。`],
  rule:m`係数・符号・絶対値・積分定数を確認します。別の形の答えでも、差が定数なら同じ区間の原始関数として認められます。`,
- examples:[example("分母の微分を読む",logarithmSample),example("積分定数を利用する",partsSample)],
+ examples:[example("違って見える二つの原始関数",logarithmSample),example("積分定数を利用する",partsSample)],
  guidedAfterExamples:true,supplements:checkLessons.flatMap(l=>l.supplements.map(item=>{
   const id=l.slug+"-"+item.id;
   return id===logPartsRepair.id?logPartsRepair:{...item,id};

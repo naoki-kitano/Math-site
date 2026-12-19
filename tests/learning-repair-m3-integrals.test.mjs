@@ -315,11 +315,14 @@ test('the last line connects the calculation to the limits, sign or geometric le
   assert.match(solution('disk-volume-practice-6'), /上端.*1.*断面積.*\\pi.*=2\\pi/);
   assert.match(solution('graph-length-guided-2'), /y'.*\\sqrt.*\\frac54.*=5/);
   assert.match(solution('parametric-length-practice-2'), /\\sqrt\{3\^2\+4\^2\}=5.*\\int_0\^1.*=5/);
-  for (const slug of ['parametric-length', 'signed-area']) {
-    const {steps} = unit(slug).examples[1];
-    assert.equal(steps.length, 2);
-    assert.match(steps[1].text, slug === 'parametric-length' ? /速さ.*\\sqrt.*=1.*\\int_0.*\\frac\\pi2/ : /定積分.*-\\frac12.*\\frac32.*面積.*\\frac52/);
-  }
+  const length = unit('parametric-length').examples[1].steps;
+  const area = unit('signed-area').examples[1].steps;
+  assert.equal(length.length, 3);
+  assert.equal(area.length, 3);
+  assert.match(length[1].text, /速さ.*\\sqrt.*=2.*\\int_0.*\\frac\\pi4.*\\frac\\pi2/);
+  assert.match(length[2].text, /円周.*速さ.*時間は半分/);
+  assert.match(area[1].text, /定積分.*\\frac12-2=-\\frac32.*面積.*\\frac52/);
+  assert.match(area[2].text, /積分してから絶対値.*\\frac32.*\|1-x\|/);
 });
 test('the primitive precedes its derivative, even when the hint is never opened', () => {
   let printed=0;
@@ -550,4 +553,68 @@ test('a shifted axis exchanges the near and far ends and preserves the two radii
     }
   }
   assert.deepEqual([...axes].sort((a,b)=>a-b),[-2,-1,2,3]);
+});
+
+test('a worked example asks for a new decision after the animated calculation', () => {
+  const example=(name,i=0)=>unit(name).examples[i];
+  const work=e=>e.steps.map(step=>step.text).join(' ');
+  const negative=example('power-integrals',1);
+  assert.match(negative.prompt,/\\dfrac1\{-x\}.*x<0/);
+  assert.match(work(negative),/-\\log\(-x\)\+C/);
+  assert.match(work(example('indefinite-integrals-check')), /差は定数.*\\log 2/);
+  assert.match(work(example('definite-meaning')), /0\$ です。.*1\+1=2/);
+  assert.match(work(example('moving-endpoints')), /変化率.*2x\^3/);
+  assert.doesNotMatch(work(example('moving-endpoints')),/速さ/);
+  assert.match(work(example('riemann-sums')), /15\}\{32\}>\\frac13/);
+  assert.match(work(example('riemann-sums',1)), /\\frac1n.*1\+x.*\\frac73/);
+  const ring=example('washer-volume',1);
+  assert.match(ring.prompt,/\\pi\(1-x\)\^2/);
+  assert.match(work(ring),/\\frac\\pi4.*\\frac\{3\\pi\}4.*\\pi\(1-x\^2\).*\\frac\{2\\pi\}\{3\}/);
+});
+
+test('the same region gives a disk around the vertical axis and a washer around the horizontal axis', async () => {
+  const {parabolaSection}=await loadContent('../lib/washer');
+  const [first,second]=unit('rotation-direction').examples;
+  for(const [task,axis] of [[first,'y'],[second,'x']]){
+    assert.match(task.prompt,/-1\\le x\\le0.*x\^2\\le y\\le1/);
+    assert.deepEqual(task.steps[0].drawing,{kind:'rotation-slice',task:axis});
+  }
+  for(let x=-1; x<=0; x+=1/16){
+    const disk=parabolaSection('y',x),washer=parabolaSection('x',x);
+    assert.deepEqual(disk.far,[x,x*x]);
+    assert.deepEqual(washer.near,disk.far);
+    assert.deepEqual(disk.foot,[0,x*x]);
+    assert.deepEqual(disk.near,disk.foot);
+    assert.deepEqual(washer.foot,[x,0]);
+    assert.deepEqual(washer.far,[x,1]);
+    assert.equal(disk.inner,0);
+    assert.equal(disk.outer**2,x*x);
+    assert.equal(washer.outer**2-washer.inner**2,1-x**4);
+  }
+  assert.match(first.steps[0].text,/x=-\\sqrt y/);
+  assert.match(first.steps[1].text,/0-\(-\\sqrt y\)/);
+  assert.match(first.steps.at(-1).text,/\\int_0\^1 y.*\\frac\\pi2/);
+  assert.match(second.steps.at(-1).text,/\\int_\{-1\}\^0\(1-x\^4\).*\\frac\{4\\pi\}5/);
+});
+
+test('the worked diagrams have their own lengths, time labels and signed areas', async () => {
+  const {math3IntegralApplicationFigures:f}=await loadDisplay('Math3IntegralApplicationDiagrams');
+  const {0:region,1:rotated}=f['m3-disk-volume'];
+  const [x,r]=region.segments[1].to;
+  assert.equal(x,3/4);
+  assert.equal(region.curves[0].value(x),r);
+  assert.equal(r,rotated.circles[0].r);
+  const [base,height]=f['m3-cross-section-volume'][0].segments;
+  assert.equal(base.to[0]+height.to[1],1);
+  assert.equal(base.to[0]*height.to[1],2/9);
+  const quarter=f['m3-parametric-length'][0];
+  assert.match(quarter.points[1].symbol,/\\pi\}\{4\}/);
+  assert.equal(quarter.arcs[0].to,2*(Math.PI/4));
+  const g=f['m3-displacement-distance'][1];
+  const distances=g.areas.map(a=>(a.to-a.from)*(a.upper((a.to+a.from)/2)-a.lower((a.to+a.from)/2)));
+  assert.deepEqual(distances,[1,4]);
+  assert.deepEqual([0,1,3].map(g.curves[0].value),[2,0,-4]);
+  const [displacement,distance]=unit('displacement-distance').examples;
+  assert.match(displacement.steps.at(-1).text,/-3\$ メートル/);
+  assert.match(distance.steps.at(-1).text,/1\+4=5\$ メートル/);
 });
