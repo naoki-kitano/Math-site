@@ -242,20 +242,20 @@ test('the triangle condition and the order of exterior points agree with all con
 });
 
 test('the same two circles are used for both tangent lengths, through diagram and examples',async()=>{
- const {geometryFigure}=await loadContent('matha-geometry-figures');
+ const {commonTangentPair}=await loadContent('matha-geometry-figures');
  const {geometryStructureData}=await loadDisplay('MathAGeometryStructure');
  const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
  for(const [i,expected] of [Math.sqrt(21),3].entries()){
-  const {points}=geometryFigure('ma-common-tangents',i);
+  const shape=commonTangentPair(Boolean(i));
   const {O,P,T,U,H}=geometryStructureData('ma-geometry-common',i?3:2).points;
-  assert.deepEqual({O,P,T,U},points);
+  assert.deepEqual({O,P,T,U},{O:shape.O,P:shape.P,T:shape.T,U:shape.U});
   assert.ok(Math.abs(dist(O,T)-3)<1e-9&&Math.abs(dist(P,U)-1)<1e-9);
   assert.equal(dist(O,P),5);
   assert.ok(Math.abs(dist(O,H)-(i?4:2))<1e-9);
   assert.ok(Math.abs(dist(T,U)-expected)<1e-9&&Math.abs(dist(H,P)-expected)<1e-9);
   const q=example('ma-common-tangents',i?'internal-common':'external-common');
-  assert.match(q.prompt,/\$3,1\$.*\$5\$/);
-  assert.ok(q.steps.at(-1).text.endsWith(i?'=3$。':String.raw`=\sqrt{21}$。`));
+  assert.match(q.prompt,/\$5,3\$.*OP=10/);
+  assert.ok(q.steps.at(-1).text.endsWith(i?'=6$ です。':String.raw`=4\sqrt6$ です。`));
  }
 });
 

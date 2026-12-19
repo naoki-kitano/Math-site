@@ -1,5 +1,4 @@
 import LessonDiagrams from "./LessonDiagrams";
-import MathAGeometryDiagrams from "./MathAGeometryDiagrams";
 import MathASpaceDiagrams from "./MathASpaceDiagrams";
 import MathAIntegerDiagrams from "./MathAIntegerDiagrams";
 import MathCDiagrams from "./MathCDiagrams";
@@ -13,7 +12,6 @@ export default function ExampleDiagram({slug,index,exampleId}:Props) {
  if(slug.startsWith("jr-"))return <JuniorDiagrams {...props} exampleId={exampleId}/>;
  if(slug.startsWith("mc-"))return <MathCDiagrams {...props}/>;
  if(slug.startsWith("ma-"))return <>
-  <MathAGeometryDiagrams {...props}/>
   <MathASpaceDiagrams {...props}/>
   <MathAIntegerDiagrams {...props}/>
  </>;

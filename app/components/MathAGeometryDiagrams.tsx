@@ -1,7 +1,7 @@
 import {compassPath} from "../lib/compass";
 import {arcStrokes,placeLabels,type Stroke,type XY} from "../lib/diagram-labels";
 import {MathText} from "./MathText";
-import {geometryFigure,type GeoFigure,type Point} from "../content/matha-geometry-figures";
+import type {GeoFigure,Point} from "../content/matha-geometry-figures";
 // Round only SVG output so server and browser math libraries produce identical attributes.
 const screen=(value:number)=>Number(value.toFixed(4));
 export function GeometryDrawing({figure,className=""}:{figure:GeoFigure;className?:string}){
@@ -64,7 +64,4 @@ export function GeometryDrawing({figure,className=""}:{figure:GeoFigure;classNam
    <div style={{fontSize:20,textAlign:"center",lineHeight:1.4}}><MathText text={"$"+label+"$"}/></div>
   </foreignObject>)}
  </svg><figcaption><MathText text={figure.caption}/></figcaption></figure>;
-}
-export default function MathAGeometryDiagrams({slug,index}:{slug:string;index:number}){
- const figure=geometryFigure(slug,index);return figure?<GeometryDrawing figure={figure}/>:null;
 }

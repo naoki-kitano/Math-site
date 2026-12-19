@@ -80,6 +80,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===n,"missing coordinates or angles");
     }else if(kind==="sine-model"){
       check(labels.length===({letters:5,length:6,choose:7,ray:val(svg,"data-time")>=.86?6:4,radius:7,chord:7})[task.mode],"missing sides, angles or diameter");
+    }else if(kind==="two-circles"){
+      const contact=task.mode==="touch",cross=task.mode==="cross";
+      check(labels.length===(contact||cross?(val(svg,"data-time")<.76?2:contact?6:7):9),"center, contact or length missing");
     }else if(kind==="angle-arcs"){
       check(labels.length===6,"four points and two angles");
     }else if(kind==="triangle-sides"){
@@ -164,7 +167,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n);
       }
     }
-    if(["power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,circle[data-outer]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -1871,6 +1874,30 @@ export async function sampleLinked(svg,{kind,task}){
       for(const k of [front,back])compare(len(k,O),attr("[data-outer]","r"));
       if(q===1)compare(len(front,back),0);
     }else compare(len(P,far),q*192);
+  }
+  function twoCircles(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const at=node=>[val(node,"cx"),val(node,"cy")];
+    const len=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+    const [O,P]=all("[data-outer]").map(at);
+    if(["touch","cross"].includes(task.mode)){
+      const p=phase(.15,.76);
+      compare(len(O,P)/20,task.mode==="touch"?6-4*p:2+4*p);
+      const dots=all("[data-intersections] circle").map(at);
+      check(dots.length===2,"missing shared point");
+      for(const point of dots){
+        compare(len(point,O),100);compare(len(point,P),60);
+      }
+      compare(dots[0][1]+dots[1][1],230);
+    }else{
+      const inner=task.mode==="opposite",q=phase(.12,.84);
+      const [radius,edge]=all("[data-parallel] line");
+      const xy=(line,n)=>[val(line,"x"+n),val(line,"y"+n)];
+      compare(len(xy(edge,1),xy(edge,2))/16,inner?6:4*Math.sqrt(6));
+      compare(len(P,xy(edge,2)),48*(1-q));
+      compare(len(O,xy(edge,1)),80+(inner?1:-1)*48*q);
+      compare(len(xy(radius,1),xy(radius,2)),48*q);
+    }
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -4618,6 +4645,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="angle-arcs")angleArcs(t);
       else if(kind==="tangent-contact")tangentContact(t);
       else if(kind==="power-of-point")powerOfPoint(t);
+      else if(kind==="two-circles")twoCircles(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

@@ -399,8 +399,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,339);
- assert.equal(paired,438);
+ assert.equal(attached,343);
+ assert.equal(paired,441);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
@@ -413,7 +413,6 @@ test('several consecutive visual steps are always distinct',async()=>{
 
 test('a labelled result follows its calculation, while a construction can guide the first step',async()=>{
  const {illustratedStep}=await loadContent('../lib/example-diagram-order');
- const {geometryFigure}=await loadContent('matha-geometry-figures');
  const cases={
   'mc-ellipse':[3], 'mc-hyperbola':[3], // take the square root for the foci
   'mc-polar-equation':[null,3],       // read the center after completing the square
@@ -451,18 +450,17 @@ test('a labelled result follows its calculation, while a construction can guide 
   }
  }
  for(const [i,e] of lessons.find(l=>l.slug==='ma-power-of-point').examples.entries()){
-  assert.equal(geometryFigure('ma-power-of-point',i),null);
   assert.equal(illustratedStep('ma-power-of-point',i),undefined);
   assert.equal(e.steps[0].drawing.kind,'power-of-point');
   assert.doesNotMatch(e.prompt,/PD=|PT=/);
  }
- assert.equal(geometryFigure('ma-inscribed-angle',0),null);
+ assert.equal(illustratedStep('ma-inscribed-angle',0),undefined);
  const inscribed=lessons.find(l=>l.slug==='ma-inscribed-angle').examples[0];
  assert.doesNotMatch(inscribed.prompt,/62/);
  assert.equal(inscribed.steps[0].drawing.kind,'angle-arcs');
  for(const slug of ['ma-circle-tangent','ma-tangent-chord']){
   for(const [i,e] of lessons.find(l=>l.slug===slug).examples.entries()){
-   assert.equal(geometryFigure(slug,i),null);
+   assert.equal(illustratedStep(slug,i),undefined);
    assert.equal(e.steps[0].drawing.kind,'tangent-contact');
    assert.doesNotMatch(e.prompt,/PU=|116/);
   }

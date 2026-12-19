@@ -10,8 +10,6 @@ const exercises=[...p.mathAChapter2Exercises,...g.mathAChapter3Exercises,...s.ma
 const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?Object.values(x).flatMap(strings):[];
 
 test('the longest-side example places the three given lengths on the corresponding sides',async()=>{
- const {geometryFigure}=await get('matha-geometry-figures');
- assert.equal(geometryFigure('ma-triangle-sides-angles',1),null);
  const {loadDisplay}=await import('../scripts/test-display-module.mjs');
  const {sideShape}=await loadDisplay('TriangleSides');
  const {mathAGeometryCorrespondence}=await get('matha-geometry-correspondence');
@@ -84,8 +82,8 @@ test('math A chapters 2–5 preserve all planned pages and every review decision
  }
 });
 test('all new formulas and captions are strict and preserve literal TeX commands',async()=>{
- const figs=await get('matha-geometry-figures'),space=await get('matha-space-figures'),int=await get('matha-integer-figures');
- const diagrams=banks.flatMap(b=>b.lesson.examples.flatMap((_,j)=>[figs.geometryFigure(b.lesson.slug,j),space.spaceFigure(b.lesson.slug,j),int.integerFigure(b.lesson.slug,j)]).filter(Boolean));
+ const space=await get('matha-space-figures'),int=await get('matha-integer-figures');
+ const diagrams=banks.flatMap(b=>b.lesson.examples.flatMap((_,j)=>[space.spaceFigure(b.lesson.slug,j),int.integerFigure(b.lesson.slug,j)]).filter(Boolean));
  for(const text of strings({lessons,exercises,diagrams})){
   assert.ok([...text].every(c=>c.charCodeAt(0)>=32||c==='\n'||c==='\r'),'lost command '+text);
   assert.equal((text.match(/\$/g)||[]).length%2,0,text);
@@ -197,18 +195,30 @@ test('a secant sweeps into the tangent without changing the product of the two d
   }
  }
 });
-test('figures have valid points, the marked circles and tangencies agree with coordinates',async()=>{
- const {geometryFigure}=await get('matha-geometry-figures');
+test('one shared point splits into two and translating the common tangent exposes the sum or difference',async()=>{
+ const {loadDisplay}=await import('../scripts/test-display-module.mjs');
+ const {twoCircles,translatedTangent}=await loadDisplay('TwoCircles');
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
- for(const b of g.mathAGeometryTopics)for(let j=0;j<b.lesson.examples.length;j++){
-  const fig=geometryFigure(b.lesson.slug,j);if(!fig)continue;
-  for(const point of Object.values(fig.points))assert.ok(point.every(Number.isFinite));
-  for(const edge of [...fig.edges,...fig.dashed??[]])assert.ok(edge.every(n=>fig.points[n]));
- }
- for(const index of [0,1]){
-  const fig=geometryFigure('ma-common-tangents',index),{O,P,T,U}=fig.points;
-  assert.ok(Math.abs(dot(sub(T,O),sub(U,T)))<1e-8);
-  assert.ok(Math.abs(dot(sub(U,P),sub(U,T)))<1e-8);
+ const close=(v,n)=>assert.ok(Math.abs(v-n)<1e-8);
+ const ex=lessons.filter(l=>['ma-two-circles','ma-common-tangents'].includes(l.slug)).flatMap(l=>l.examples);
+ assert.deepEqual(ex.map(e=>e.steps[0].drawing.task.mode),['touch','cross','same','opposite']);
+ assert.match(ex[0].prompt,/5,3.*OP=2/);
+ assert.match(ex[1].prompt,/5,3.*OP=6/);
+ for(const inner of [false,true])for(let i=0;i<=100;i++){
+  const p=i/100;
+  const z=twoCircles(inner,p);
+  for(const M of [z.A,z.B]){
+   close(distance(z.O,M)/z.s,5);close(distance(z.P,M)/z.s,3);
+  }
+  close(distance(z.O,z.P)/z.s,inner?6-4*p:2+4*p);
+  assert.equal(distance(z.A,z.B)<1e-8,inner?p===1:p===0);
+  const {O,P,T,U,H,V,W,s}=translatedTangent(inner,p);
+  close(distance(O,P)/s,10);close(distance(O,T)/s,5);close(distance(P,U)/s,3);
+  for(const vector of [sub(T,O),sub(U,P)])close(dot(vector,sub(U,T)),0);
+  close(distance(T,U)/s,inner?6:4*Math.sqrt(6));
+  close(distance(O,H)/s,inner?8:2);
+  close(distance(sub(V,W),sub(T,U)),0);close(distance(sub(T,V),sub(U,W)),0);
+  close(distance(W,P)/s,(1-p)*3);close(distance(H,V)/s,(1-p)*3);
  }
 });
 test('integer arithmetic agrees with independent enumeration and modular checks',async()=>{
