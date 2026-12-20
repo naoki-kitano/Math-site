@@ -89,6 +89,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===6,"four points and two angles");
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
+    }else if(kind==="parametric-steps"){
+      check(labels.length===9,"input, axes and paired coordinates");
     }else if(kind==="conic-steps"){
       check(labels.length===(({ellipse:9,hyperbola:task.view==="focus"?8:5,"move-parabola":8,"return-point":6,parabola:6,"circle-cut":task.x===3?7:5,"root-line":7,"right-tangent":7,"stretch-tangent":6})[task.mode]),"conic labels");
     }else if(kind==="complex-steps"){
@@ -196,10 +198,10 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n+` (${a.left},${a.right}) vs (${b.left},${b.right})`);
       }
     }
-    if(["conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
+      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],polyline[data-route],polyline[data-excluded],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
       for(const {name,box:p,hidden} of labels){
@@ -3013,6 +3015,25 @@ export async function sampleLinked(svg,{kind,task}){
       compare(Math.hypot(s-task.p,r),Math.abs(s+task.p));
     }
   }
+  function parametricSteps(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const line=task.mode==="line",h=line?-3+5*phase(.07,.82):2*phase(.07,.82);
+    const coords=(x,y)=>line?[(x-121)/14,(78-y)/14]:[(x-72)/25,(177-y)/25];
+    const [x,y]=coords(attr("[data-pos]","cx"),attr("[data-pos]","cy"));
+    compare(attr("[data-input]","cx"),line?185+42*h:72+94*h);
+    compare(x,line?h+3:h*h);compare(y,line?2*h-1:h+3);
+    const paths=all("polyline[data-route],polyline[data-visited],polyline[data-excluded]");
+    check(paths.length===(line?2:3),"distinct excluded branch");
+    for(const l of paths)for(let j=0;j<=64;j+=8){
+      const p=l.points.getItem(j),[a,b]=coords(p.x,p.y);
+      if(line)compare(b,2*a-7);
+      else{
+        compare(a,(b-3)**2);
+        check(l.hasAttribute("data-excluded")?b<=3.0001:b>=2.9999,"side of vertex");
+      }
+      if(l.hasAttribute("data-visited")&&j===64){compare(a,x);compare(b,y)}
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -5790,6 +5811,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="space-steps")spaceSteps(t);
       else if(kind==="complex-steps")complexSteps(t);
       else if(kind==="conic-steps")conicSteps(t);
+      else if(kind==="parametric-steps")parametricSteps(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

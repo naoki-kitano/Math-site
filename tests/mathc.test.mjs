@@ -4,6 +4,7 @@ import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
 const {circleCutModel,ellipseModel,hyperbolaModel,moveModel,parabolaModel,rootLineModel,stretchModel}=await get("conic-constructions");
+const {traceModel}=await get("parametric-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
@@ -310,6 +311,16 @@ test('graph path counting and visual geometry',()=>{
   }
  }
  assert.throws(()=>parabolaModel({mode:"parabola",vertical:false,p:0}));
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-parametric-elimination").examples.entries()){
+  const {at,current}=traceModel(e.steps[1].drawing.task);
+  assert.deepEqual(at(current(0)),i?[0,3]:[0,-7]);
+  assert.deepEqual(at(current(1)),i?[4,5]:[5,3]);
+  for(let t=-12;t<=12;t++){
+   const [x,y]=at(t);
+   if(i){near(x,(y-3)**2);assert.equal(y>=3,t>=0)}
+   else{near(y,2*x-7);near(x-3,t)}
+  }
+ }
  for(const [x,y]of plots['mc-polar-equation'].paths[0].points)near((x-3)**2+y*y,9);
  const rotations=lessons.find(l=>l.slug==="mc-complex-rotation").examples;
  for(const [dir,item] of rotations.entries()){
