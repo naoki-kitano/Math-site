@@ -416,8 +416,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,471);
- assert.equal(paired,557);
+ assert.equal(attached,473);
+ assert.equal(paired,558);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
@@ -431,7 +431,6 @@ test('several consecutive visual steps are always distinct',async()=>{
 test('a labelled result follows its calculation, while a construction can guide the first step',async()=>{
  const {illustratedStep}=await loadContent('../lib/example-diagram-order');
  const cases={
-  'mc-hyperbola':[3], // take the square root for the foci
   'mc-polar-equation':[null,3],       // read the center after completing the square
   'm3-domain-range':[2,1],           // attain height one even with one endpoint excluded
   'm3-composition-domain':[2,2],     // keep the domain when simplifying the formula
@@ -456,6 +455,12 @@ test('a labelled result follows its calculation, while a construction can guide 
  // Per-step diagrams accompany the decision. The quadrant has to be
  // identified before selecting a root, not after the answer is known.
  const {distinctSteps}=await loadContent('../lib/step-heading');
+ for(const e of lessons.find(l=>l.slug==='mc-hyperbola').examples){
+  const steps=distinctSteps(e.steps);
+  assert.deepEqual(steps.map(s=>s.drawing?.task.view),[undefined,'focus','lines']);
+  assert.match(steps[1].tex,/sqrt/);
+  assert.match(steps[2].tex,/pm.*frac/);
+ }
  for(const e of lessons.find(l=>l.slug==='mc-ellipse').examples){
   const steps=distinctSteps(e.steps);
   assert.deepEqual(steps.map(s=>s.drawing?.task.mode),[undefined,'ellipse']);

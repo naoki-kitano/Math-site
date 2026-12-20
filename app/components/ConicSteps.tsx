@@ -3,17 +3,17 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {between,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {ellipseModel,parabolaModel,type EllipseTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
+import {ellipseModel,hyperbolaModel,parabolaModel,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
 export type {ConicTask};
 
 const guide="#7892ac",o:Point=[178,108];
 const map=(scale:number)=>([x,y]:Point):Point=>[o[0]+scale*x,o[1]-scale*y];
-function Axes({cy=108}:{cy?:number}){
+function Axes({cy=108,origin=[159,cy+20]}:{cy?:number;origin?:Point}){
   return <>
     <path d={`M16 ${cy}H312M178 ${cy*2-14}V30`} stroke={guide} strokeWidth="1.5" fill="none"/>
     <Label x={333} y={cy} tex="x" color={ink}/>
     <Label x={178} y={14} tex="y" color={ink}/>
-    <Label x={159} y={cy+20} tex="O" color={ink}/>
+    <Label x={origin[0]} y={origin[1]} tex="O" color={ink}/>
   </>;
 }
 function Parabola({task,t}:{task:ParabolaTask;t:number}){
@@ -87,9 +87,61 @@ function Ellipse({task,t}:{task:EllipseTask;t:number}){
   </svg>;
 }
 
+function Hyperbola({task,t}:{task:HyperbolaTask;t:number}){
+  const {vertical,a,b}=task,{axis,at,c,run,rise}=hyperbolaModel(task);
+  const focus=task.view==="focus",u=16.5,cy=122;
+  const xy=([x,y]:Point):Point=>[178+u*x,cy-u*y];
+  const corner=xy([run,rise]),left=xy([-run,rise]);
+  const edge=focus?1:1+phase(t,.24,.86)*(102/(rise*u)-1);
+  const k=phase(t,.18,.77),angle=Math.atan2(b,a)*(1-k);
+  const arm=xy(axis(c*Math.cos(angle),c*Math.sin(angle)));
+  const label=phase(t,.78,.9);
+  return <svg viewBox="0 0 356 244" role="img" data-time={t}
+    aria-label={focus
+      ?`原点から長方形の角までの長さは ${c}。線分を回し、${vertical?"縦":"横"}軸上の両側に焦点を取ります。`
+      :`原点から右に ${run}、上下に ${rise} の角を通る直線を延ばすと、双曲線の二本の漸近線になります。`}>
+    <Axes cy={cy} origin={focus?[159,cy+20]:vertical?[161,cy+37]:[141,cy+18]}/>
+    <rect x={left[0]} y={left[1]} width={2*run*u} height={2*rise*u}
+      fill="none" stroke={guide} strokeWidth="1.8"/>
+    {[-1,1].map(sign=>{
+      const points=Array.from({length:97},(_,j)=>xy(at(sign,(j/48-1)*(vertical?6.9:6.15))));
+      return <polyline key={sign} data-branch={sign} points={points.join(" ")} fill="none" stroke={ink} strokeWidth="2.6"/>;
+    })}
+    <path d={`M178 ${cy}H${corner[0]}V${corner[1]}Z`} fill="#e1f2ee" stroke={teal} strokeWidth="2.3"/>
+    <path d={`M${corner[0]-10} ${cy}v-10h10`} fill="none" stroke={ink} strokeWidth="1.6"/>
+    <Label x={focus?178+u*run/2:vertical?229:213} y={cy+17} tex={String(run)} color={teal}/>
+    <g opacity={focus?label:1}>
+      <Label x={corner[0]-16} y={cy-(vertical?20:25)} tex={String(rise)} color={teal}/>
+    </g>
+    {focus?<g>
+      <path d={`M${corner}A${c*u} ${c*u} 0 0 ${vertical?0:1} ${arm}`} fill="none" stroke={gold} strokeWidth="1.7" strokeDasharray="4 3"/>
+      <line data-arm="" x1={178} y1={cy} x2={arm[0]} y2={arm[1]} stroke={gold} strokeWidth="3"/>
+      <circle cx={arm[0]} cy={arm[1]} r="4.5" fill={gold}/>
+      <g opacity={label}>
+        <Label x={vertical?158:246} y={vertical?52:104} tex={String(c)} color={gold}/>
+        {[-1,1].map(sign=>{
+          const f=xy(axis(c*sign,0));
+          return <g key={sign}>
+            {sign<0&&<line x1={178} y1={cy} x2={f[0]} y2={f[1]} stroke={gold} strokeWidth="2.5"/>}
+            <circle data-hyperbola-focus={sign} cx={f[0]} cy={f[1]} r="4.5" fill={gold}/>
+            <Label x={vertical?(sign>0?209:202):178+103*sign} y={vertical?cy-(sign>0?97:88)*sign:cy+18} tex={sign<0?"F_1":"F_2"} color={gold}/>
+          </g>;
+        })}
+      </g>
+    </g>:<g>
+      {[-1,1].map(sign=>{
+        const p=xy([-run*edge,-sign*rise*edge]),q=xy([run*edge,sign*rise*edge]);
+        return <line key={sign} data-asymptote={sign} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={teal} strokeWidth="2.4" strokeDasharray="7 4"/>;
+      })}
+    </g>}
+    <circle cx={178} cy={cy} r="3.5" fill={ink}/>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ConicTask;reduced:boolean}){
   const t=useSweep(reduced,3450);
   if(task.mode==="ellipse")return <Ellipse t={t} task={task}/>;
+  if(task.mode==="hyperbola")return <Hyperbola t={t} task={task}/>;
   return <Parabola t={t} task={task}/>;
 }
 export default function ConicSteps({task}:{task:ConicTask}){

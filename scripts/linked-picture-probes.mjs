@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="conic-steps"){
-      check(labels.length===(task.mode==="ellipse"?9:6),"conic labels");
+      check(labels.length===(task.mode==="ellipse"?9:task.mode==="hyperbola"?(task.view==="focus"?8:5):6),"conic labels");
     }else if(kind==="complex-steps"){
       check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6,power:11,inverse:11,positive:7,negative:7,circle:8,bisector:7,angle:8,line:7,center:[6,5,7][task.stage]}[task.mode]),"complex labels");
     }else if(kind==="space-steps"){
@@ -199,7 +199,7 @@ export async function sampleLinked(svg,{kind,task}){
     if(["conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
+      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
       for(const {name,box:p,hidden} of labels){
@@ -2890,6 +2890,38 @@ export async function sampleLinked(svg,{kind,task}){
         compare(Math.hypot(s,r-b),a);compare(s,val(p,"data-focal-sweep")*a*Math.sin(angle));
         compare(r,b-a*Math.cos(angle));
         if(k===1){compare(r,0);compare(s*s,a*a-b*b)}
+      }
+      return;
+    }
+    if(task.mode==="hyperbola"){
+      const {a,b,vertical}=task,unit=16.5,c=Math.hypot(a,b);
+      const axis=(x,y)=>vertical?[(122-y)/unit,(x-178)/unit]:[(x-178)/unit,(122-y)/unit];
+      const [s,r]=axis(attr("rect","x")+attr("rect","width"),attr("rect","y"));
+      compare(s,a);compare(r,b);
+      const curves=all("polyline[data-branch]");check(curves.length===2,"both branches");
+      for(const curve of curves){
+        const sign=val(curve,"data-branch");
+        for(let i=0;i<=96;i+=12){
+          const point=curve.points.getItem(i),[p,q]=axis(point.x,point.y);
+          compare(p,sign*a*Math.hypot(1,q/b));
+        }
+      }
+      if(task.view==="focus"){
+        const [p,q]=axis(attr("[data-arm]","x2"),attr("[data-arm]","y2"));
+        compare(Math.hypot(p,q),c);compare(Math.atan2(q,p),Math.atan2(b,a)*(1-phase(.18,.77)));
+        const pair=all("[data-hyperbola-focus]");check(pair.length===2,"both foci");
+        for(const f of pair){
+          const [x,y]=axis(val(f,"cx"),val(f,"cy"));
+          compare(x,val(f,"data-hyperbola-focus")*c);compare(y,0);
+        }
+      }else{
+        const lines=all("[data-asymptote]");check(lines.length===2,"two asymptotes");
+        for(const l of lines){
+          const x=val(l,"x2"),y=val(l,"y2");
+          compare(x+val(l,"x1"),356);compare(y+val(l,"y1"),244);
+          compare((122-y)/(x-178),val(l,"data-asymptote")*(vertical?a/b:b/a));
+          compare(Math.abs(122-y),unit*(vertical?a:b)*(1-phase(.24,.86))+102*phase(.24,.86));
+        }
       }
       return;
     }

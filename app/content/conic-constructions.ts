@@ -1,7 +1,7 @@
 import type {Example} from "./lessons";
 const m=String.raw;
 export type ParabolaTask={mode:"parabola";vertical:boolean;p:number};
-export type ConicTask=ParabolaTask|EllipseTask;
+export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask;
 type Point=[number,number];
 type Worked=Pick<Example,"prompt"|"steps">;
 
@@ -56,6 +56,36 @@ export function ellipseExample(vertical:boolean):Worked{
       {title:"",text:m`短軸の端 $P$ は両焦点から等距離です。和は $${2*a}$ なので各 $${a}$。$OP=${b}$ から、長軸上の焦点を求めます。`,
        tex:m`\begin{aligned}OF_2&=\sqrt{${a}^2-${b}^2}=${c}\\ \text{焦点}\ &${focus}\end{aligned}`,
        drawing:{kind:"conic-steps",task}}
+    ]
+  };
+}
+
+export type HyperbolaTask={mode:"hyperbola";vertical:boolean;a:number;b:number;view:"focus"|"lines"};
+export function hyperbolaModel({vertical,a,b}:HyperbolaTask){
+  if(!(a>0&&b>0&&Number.isFinite(a+b)))throw Error("Expected positive lengths");
+  const c=Math.hypot(a,b);
+  const axis=(u:number,v:number):Point=>vertical?[v,u]:[u,v];
+  const at=(sign:number,r:number)=>axis(sign*a*Math.hypot(1,r/b),r);
+  const distance=(p:number)=>vertical?m`(0,\pm${p})`:m`(\pm${p},0)`;
+  const [run,rise]=axis(a,b);
+  return {axis,at,c,run,rise,vertex:distance(a),focus:distance(c)};
+}
+
+export function hyperbolaExample(vertical:boolean):Worked{
+  const task:HyperbolaTask={mode:"hyperbola",vertical,a:3,b:4,view:"focus"};
+  const {c,run,rise,vertex,focus}=hyperbolaModel(task);
+  const {a,b}=task,u=vertical?"y":"x",v=vertical?"x":"y";
+  return {
+    prompt:m`双曲線 $\frac{${u}^2}{${a*a}}-\frac{${v}^2}{${b*b}}=1$ の頂点・焦点・漸近線を求めなさい。`,
+    steps:[
+      {title:"",text:m`正の項は $${u}^2$ を含みます。$${v}=0$ で $${u}^2=${a*a}$。$${v}$ が $0$ から離れるほど $|${u}|$ が増すので、${vertical?"上下":"左右"}に開きます。`,
+       tex:m`\text{頂点}\quad ${vertex}`},
+      {title:"",text:m`分母の平方根を縦横に取ると、$c^2=a^2+b^2$ より中心から角までが $c$。この長さを $${u}$ 軸に移します。`,
+       tex:m`\begin{aligned}c&=\sqrt{${a}^2+${b}^2}=${c}\\ \text{焦点}\ &${focus}\end{aligned}`,
+       drawing:{kind:"conic-steps",task}},
+      {title:"",text:m`右辺を $0$ にした式は、長方形の対角線を延ばした二直線です。右に $${run}$、上下に $${rise}$ で、漸近線は`,
+       tex:m`y=\pm\frac{${rise}}{${run}}x`,
+       drawing:{kind:"conic-steps",task:{...task,view:"lines"}}}
     ]
   };
 }

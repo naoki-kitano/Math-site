@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
-const {ellipseModel,parabolaModel}=await get("conic-constructions");
+const {ellipseModel,hyperbolaModel,parabolaModel}=await get("conic-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
@@ -232,7 +232,17 @@ test('graph path counting and visual geometry',()=>{
    near(Math.hypot(x+f,y+g)+Math.hypot(x-f,y-g),10);
   }
  }
- for(const path of plots['mc-hyperbola'].paths.slice(0,2))for(const [x,y]of path.points)near(x*x/9-y*y/16,1);
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-hyperbola").examples.entries()){
+  const task=e.steps[1].drawing.task,{axis,at,run,rise,c}=hyperbolaModel(task);
+  assert.deepEqual([run,rise,c],i?[4,3,5]:[3,4,5]);
+  assert.ok(e.steps[2].tex.includes(`\\pm\\frac{${rise}}{${run}}x`));
+  const [f,g]=axis(c,0);
+  for(const sign of [-1,1])for(let k=-24;k<=24;k++){
+   const [x,y]=at(sign,k/3);
+   near((i?y*y:x*x)/9-(i?x*x:y*y)/16,1);
+   near(Math.hypot(x+f,y+g)-Math.hypot(x-f,y-g),6*sign);
+  }
+ }
  for(const [i,e] of lessons.find(l=>l.slug==="mc-parabola").examples.entries()){
   const task=e.steps[1].drawing.task,{focus,foot,at,directrix}=parabolaModel(task);
   assert.deepEqual(focus,i?[0,-5]:[3,0]);
