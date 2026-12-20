@@ -37,7 +37,16 @@ export const equationBanks=[
      {title:"",text:m`$y$ はすでに $x$ で表せるので、もう一方の式に代入します。$3x=9$ から $x=3$、$y=2\times3=6$ です。`,tex:m`x+2x=9,\quad x=3,\quad y=6`,transfer:{"source":"y=\\textcolor{#176c82}{2x}","target":"x+\\textcolor{#176c82}{2x}=9","parts":[{"tex":"2x","color":"#176c82"}],"template":"x+\\textcolor{#176c82}{y}=9"}},
    ]}}
  ],sec[0]),
- J(chapter,"square-roots","平方根と根号","二乗して同じ正の数になる数は二つ。根号が表すのはそのうち正の方です。",[m`二乗して $a$ になる数が $a$ の平方根です。$a>0$ なら $\sqrt a,-\sqrt a$ の二つ。$a=0$ なら$0$だけで、$a<0$ に実数の平方根はありません。`,m`$\sqrt a$ は非負の方です。特に $\sqrt{x^2}=|x|$。$|x|$ は非負で、二乗すると $x^2$ になるためです。負の数をそのまま外へ出すことはできません。`],m`$\sqrt9$ の値は $3$、$9$ の平方根は $3,-3$ です。`,[S("radical","根号の値","非負の方を選びます。",ns.map(n=>roots(n))),S("both","平方根をすべて求める","二乗してもとの数になるものを探します。",questionSet(roots(3,true),roots(1,true),[roots(2,true),roots(4,true),zeroRoot,roots(6,true)],[zeroRootCheck,roots(8,true)]))],sec[1]),
+ J(chapter,"square-roots","平方根と根号","二乗して同じ正の数になる数は二つ。根号が表すのはそのうち正の方です。",[m`二乗して $a$ になる数が $a$ の平方根です。$a>0$ なら $\sqrt a,-\sqrt a$ の二つ。$a=0$ なら$0$だけで、$a<0$ に実数の平方根はありません。`,m`$\sqrt a$ は非負の方です。特に $\sqrt{x^2}=|x|$。$|x|$ は非負で、二乗すると $x^2$ になるためです。負の数をそのまま外へ出すことはできません。`],m`$\sqrt9$ の値は $3$、$9$ の平方根は $3,-3$ です。`,[
+  {...S("radical","根号の値","非負の方を選びます。",ns.map(n=>roots(n))),
+   example:{prompt:m`$\sqrt{81}$ の値を求めなさい。`,steps:[
+     {title:"",text:m`$9$ と $-9$ はどちらも二乗すると $81$。根号はそのうち $0$ 以上の方を表します。`,tex:m`\sqrt{81}=9`,drawing:{kind:"square-choices",task:{mode:"radical",root:9},workingTex:""}},
+   ]}},
+  {...S("both","平方根をすべて求める","二乗してもとの数になるものを探します。",questionSet(roots(3,true),roots(1,true),[roots(2,true),roots(4,true),zeroRoot,roots(6,true)],[zeroRootCheck,roots(8,true)])),
+   example:{prompt:m`$121$ の平方根をすべて答えなさい。`,steps:[
+     {title:"",text:m`二乗して $121$ になる数をすべて選びます。$11$ も $-11$ も条件を満たします。`,tex:m`11^2=(-11)^2=121`,drawing:{kind:"square-choices",task:{mode:"both",root:11},workingTex:""}},
+   ]}}
+ ],sec[1]),
  J(chapter,"quadratic-equation","二次方程式と積が0になる条件","積が $0$ なら、少なくとも一方の因数が $0$。各因数から解を拾います。",[m`$AB=0$ なら $A=0$ または $B=0$。$A=0$ でなければ、$0$でない $A$ で両辺を割って $B=0$ と分かります。積が$0$でない場合にこの考え方を使うことはできません。`,m`$x^2=a$ では、実数解は $a>0$ なら正負二つ、$a=0$ なら$0$だけ、$a<0$ ならありません。一般の二次方程式も、両辺に同じ数を足して平方の形に直すと解けます。`,m`$ax^2+bx+c=0$（$a\ne0$）の両辺を $a$ で割り、定数項を右辺へ移します。両辺に $\left(\frac{b}{2a}\right)^2$ を足すと $\left(x+\frac{b}{2a}\right)^2=\frac{b^2-4ac}{4a^2}$。したがって $b^2-4ac\geqq0$ のとき $x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$。一方、$b^2-4ac<0$ のときは、平方の式の右辺が負になるため、実数解はありません。`],"文字を含む因数で両辺を割る前に、$0$になる解を落とさないか考えます。",[S("square","二乗の方程式","二乗すると正負の符号が消えます。$a>0$ なら $x^2=a$ の解は $x=\\pm\\sqrt a$。$a=0$ なら $x=0$ だけです。",ns.map(n=>reserveRoots(quadratic(n),n))),S("zero-product","積を0にする","二つの因数を別々に$0$と置きます。",ns.map(n=>quadratic(n,true))),squareCondition,generalQuadratic],sec[1])
 ];
 equationBanks.splice(2,0,equationExtraBanks[1]);

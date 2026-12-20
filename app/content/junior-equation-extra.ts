@@ -11,7 +11,16 @@ const squareFactors=[[2,3],[2,2],[2,5],[3,5],[2,7],[4,2],[3,7],[5,3]].map(([k,n]
 const rationalize=(n:number)=>solved(m`$\frac1{\sqrt{${n}}}$ の分母を有理化しなさい。`,m`$\frac{\sqrt{${n}}}{${n}}$。`,m`分母の $\sqrt{${n}}$ に何を掛けると整数になりますか。`,m`$\frac{\sqrt{${n}}}{\sqrt{${n}}}=1$ を掛けると、値を変えずに分母を整数にできます。$\frac1{\sqrt{${n}}}=\frac{\sqrt{${n}}}{\sqrt{${n}}\sqrt{${n}}}=\frac{\sqrt{${n}}}{${n}}$。`);
 const formula=(n:number,word=false)=>solved(word?m`一個 $120$ 円の品物を何個か買い、袋代 $20$ 円を合わせて $${120*n+20}$ 円払いました。個数を求めなさい。`:m`$y=${n+1}x+2$ を $x$ について解きなさい。`,word?m`$${n}$ 個。`:m`$x=\frac{y-2}{${n+1}}$。`,word?"分からない量を文字にし、数量の関係を式にします。":"指定された文字だけを一方の辺に残します。",word?m`個数を $x$ とすると、品物代と袋代の合計は $120x+20=${120*n+20}$。袋代を引くと $120x=${120*n}$。解は正の整数 $x=${n}$ なので、買ったのは $${n}$ 個です。`:m`両辺から $2$ を引いて $y-2=${n+1}x$。両辺を $${n+1}$ で割ると $x=\frac{y-2}{${n+1}}$。`);
 export const equationExtraBanks=[
- J("方程式と平方根の基礎","root-calculation","平方根の計算と有理化","根号の中を平方数と残りの積に分けると、平方数を根号の外へ出せます。",[m`$a,b\geqq0$ のとき $\sqrt{ab}=\sqrt a\sqrt b$。積全体を二乗すると $ab$ になり、非負であることから確かめられます。`,m`同じ根号の項は $2\sqrt3+\sqrt3=3\sqrt3$ とまとめられます。$\sqrt{a+b}$ を $\sqrt a+\sqrt b$ に分けることは、一般にはできません。`],"分母を有理化するときは、分子にも同じ数を掛けます。",[S("simplify","平方数を外に出す","積として分けます。",squareFactors),S("rationalize","分母の根号を外す","分母の根号と同じ数を、分子と分母に掛けます。",radicands.map(rationalize))],"平方根と二次方程式"),
+ J("方程式と平方根の基礎","root-calculation","平方根の計算と有理化","根号の中を平方数と残りの積に分けると、平方数を根号の外へ出せます。",[m`$a,b\geqq0$ のとき $\sqrt{ab}=\sqrt a\sqrt b$。積全体を二乗すると $ab$ になり、非負であることから確かめられます。`,m`同じ根号の項は $2\sqrt3+\sqrt3=3\sqrt3$ とまとめられます。$\sqrt{a+b}$ を $\sqrt a+\sqrt b$ に分けることは、一般にはできません。`],"分母を有理化するときは、分子にも同じ数を掛けます。",[
+  {...S("simplify","平方数を外に出す","積として分けます。",squareFactors),
+   example:{prompt:m`$\sqrt{18}$ を簡単にしなさい。`,steps:[
+     {title:"",text:m`面積 $18$ の正方形を縦と横にそれぞれ三等分すると、一枚の面積は $2$。元の一辺は $\sqrt{2}$ の $3$ 本分です。`,tex:m`\sqrt{18}=\sqrt{9\times2}=3\sqrt{2}`,drawing:{kind:"square-choices",task:{mode:"split",unit:2},workingTex:""}},
+   ]}},
+  {...S("rationalize","分母の根号を外す","分母の根号と同じ数を、分子と分母に掛けます。",radicands.map(rationalize)),
+   example:{steps:[
+     {title:"",text:m`$\sqrt3$ をもう一つ掛けると分母が $3$ になります。値を変えないように、分子にも同じ数を掛けます。`,tex:m`\dfrac{1}{\sqrt3}\times\dfrac{\textcolor{#176c82}{\sqrt3}}{\textcolor{#176c82}{\sqrt3}}=\dfrac{\sqrt3}{3}`},
+   ]}}
+ ],"平方根と二次方程式"),
  J("方程式と平方根の基礎","formula-quantities","式の変形と数量の関係","求める文字を一つ選び、その文字に掛かる数や足された量を取り除きます。",[m`「$x$ について解く」は、$x=$ の形にすることです。数値が一つに決まるとは限らず、ほかの文字を使って表すこともあります。`,"文章題では、文字が何の量かと単位を決め、同じ量を表す式同士を等号で結びます。求めた数が個数や長さとして使えるかも確認します。"],"式を作る前に、何を求めるかを言葉で確かめます。",[
   {...S("rearrange","指定された文字を残す","両辺に同じ操作をします。",ns.map(n=>formula(n))),
    example:{prompt:m`$y=3x-5$ を $x$ について解きなさい。`,steps:[

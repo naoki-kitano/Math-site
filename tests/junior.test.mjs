@@ -508,3 +508,18 @@ test('equation examples keep the operation on both sides and recover the other v
  assert.ok(formula.tex.endsWith("x=\\dfrac{y+5}{3}"));
  assert.ok(word.tex.endsWith("x=3"));
 });
+
+test('the radical sign selects one candidate, all square roots select both',()=>{
+ const [first,second,split,bottom]=["jr-square-roots","jr-root-calculation"]
+   .flatMap(k=>lessons.find(l=>l.slug===k).examples);
+ for(const [e,action] of [[first,"radical"],[second,"both"]]){
+   const {root,mode}=e.steps[0].drawing.task;
+   assert.equal(mode,action);
+   assert.ok(e.prompt.includes(String(root*root)));
+   assert.ok(e.steps[0].tex.includes(String(root)));
+ }
+ assert.equal(split.steps[0].drawing.task.unit*9,18);
+ assert.ok(split.steps[0].tex.endsWith("=3\\sqrt{2}"));
+ assert.equal(bottom.steps[0].tex.split("\\textcolor").length,3);
+ assert.ok(bottom.steps[0].tex.endsWith("=\\dfrac{\\sqrt3}{3}"));
+});

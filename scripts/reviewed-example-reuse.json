@@ -6,6 +6,7 @@
   "chapter-three-check-practice-line-intersection-v1": {"decision": "同じ題材で別の判断", "reason": "同じ直線を標準形にする例から、もう一本との連立で交点を求める問いへ。", "digest": "8290ed5ed7cf01228fee8eef"},
   "chapter-three-check-review-axis-parallel-line-v1": {"decision": "同じ題材で別の判断", "reason": "同じ座標から距離を計算する代わりに、縦と横の直線でそれぞれどの座標が一定かを答える。", "digest": "3b6db12c23bf3f6544511639"},
   "jr-equations-check-jr-linear-equation-linear-3-v1": {"decision": "条件を変えて適用", "reason": "一次方程式と連立の例でx=4を得ている。2x+3=11では自分で両辺から3を引き、係数2で割る必要がある。", "digest": "2b8b5da5e06a6c3e7298a2b8"},
+  "jr-equations-check-jr-quadratic-equation-real-solutions-5-v1": {"decision": "条件を変えて適用", "reason": "面積2の正方形の辺は正の√2だけを使う。章末では二乗して2になる実数を、負の方も含めてすべて求める。", "digest": "7e0f60f699736f921409ea78"},
   "jr-functions-check-jr-proportion-inverse-2-v1": {"decision": "同じ題材で別の判断", "reason": "同じ点を通る比例の式から反比例へ。比を一定にするか、積を一定にするかを区別する。", "digest": "4f3efcc2e4ff9f7873ceba16"},
   "jr-geometry-check-jr-pythagoras-area-proof-4-v1": {"decision": "手順を再現", "reason": "導入図で扱った一般の証明を再構成する。辺の長さによらず中央が正方形になる理由と、同じ外枠から同じ4枚を除くことを説明する。", "digest": "3b2acd71d1835fdf0a822aa7"},
   "jr-linear-equation-linear-3-v1": {"decision": "条件を変えて適用", "reason": "解はともに4。3x+2=14から2x+3=11に変わるので、引く定数と割る係数の両方を選び直す。", "digest": "d4c811c58da0e21788fac7dc"},
