@@ -92,7 +92,8 @@ export function locusQuestion({locus,...meta}:LocusQuestion):Exercise{
   return {...meta,...body,hints:[hint],kind:"paper",answerInSteps:true};
 }
 export function locusSample({locus,...meta}:LocusSample):Example{
-  const {prompt,steps}=solve(locus);
+  const {prompt,steps:source}=solve(locus);
+  const steps=source.map(step=>step.drawing?{...step,title:""}:step);
   return {...meta,prompt,steps};
 }
 export function locusReview(task:DistanceLocus):ReviewAlternate{

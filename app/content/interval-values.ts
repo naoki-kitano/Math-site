@@ -28,7 +28,7 @@ export function closedExample({interval,...meta}:Pick<Example,"id"|"title"|"guid
   const plan=inside+"両端も加え、元の関数で高さを比べます。";
   const location=(x:number)=>x===lo?"左端":x===hi?"右端":"接線が水平な点";
   const last=highAt.length>1||lowAt.length>1?"同じ高さの点があれば、端点も含めてすべて残します。":
-    `上下から水平線を近づけると、上は${location(highAt[0])}に、下は${location(lowAt[0])}に最初に触れます。`;
+    `水平線を下げると${location(highAt[0])}、上げると${location(lowAt[0])}に最初に触れます。`;
   return {...meta,prompt,steps:[
     {title:"",text:"多項式は閉区間で連続なので最大値・最小値をもちます。区間の内部で最大・最小なら、接線は水平です。",
       tex:m`\begin{aligned}f'(x)&=${df}\\&=${3*a}${factors}\\ f'(x)=0&\iff x=${roots.join(",")}\end{aligned}`},

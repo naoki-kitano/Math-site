@@ -54,7 +54,7 @@ export function levelExample({comparison,...meta}:Pick<Example,"id"|"title"|"gui
   return {...meta,prompt,steps:[
     step("左辺の最小値が $0$ 以上なら、指定範囲のすべての点で不等式が成り立ちます。",
       m`\begin{aligned}g(x)&=${fx}\\g'(x)&=3(x+1)(x-1)\end{aligned}`),
-    {...step("導関数は $0<x<1$ で負、$x>1$ で正。減少から増加に変わる $x=1$ だけで最小になり、ここで等号が成り立ちます。",
-      m`g(x)\ge g(1)=1-3+2=0\quad(x\ge0)`),drawing}
+    {...step("導関数は $0<x<1$ で負、$x>1$ で正。最小値 $0$ をとる $x=1$ だけで等号が成り立ちます。",
+      m`g(x)\ge g(1)=0\quad(x\ge0)`),drawing}
   ]};
 }

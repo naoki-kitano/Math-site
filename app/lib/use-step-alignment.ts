@@ -33,7 +33,11 @@ export function useStepAlignment(
     const align = (stepChanged = false) => {
       if (!root.getClientRects().length) return;
       const top = (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0) + 8;
-      const bottom = controls.getBoundingClientRect().top - 8;
+      // The 44px motion switch already includes space below its text.
+      // On short screens keep that padding available for the prompt.
+      const switchAtEnd = example && figure?.querySelector(":scope > .moving-figure:only-child > .formula-reduced:last-child");
+      const clearance = switchAtEnd && window.innerHeight <= 650 ? 4 : 8;
+      const bottom = controls.getBoundingClientRect().top - clearance;
       const box = content.getBoundingClientRect();
       // Read the whole check when it fits. On a short screen the new feedback
       // and its repair link take priority over the choices already answered.
@@ -75,7 +79,7 @@ export function useStepAlignment(
         const notes = reference();
         for (const action of notes ? [...secondary, notes] : secondary) {
           const rect = action.getBoundingClientRect();
-          if (rect.height && rect.top < bottom + 8 + shift && rect.bottom - bottom <= limit) {
+          if (rect.height && rect.top < bottom + clearance + shift && rect.bottom - bottom <= limit) {
             shift = Math.max(shift, rect.bottom - bottom);
           }
         }
@@ -113,6 +117,7 @@ export function useStepAlignment(
     });
     const observer = new ResizeObserver(() => align());
     observer.observe(content);
+    if (example && prompt) observer.observe(prompt);
     if (figure) {
       observer.observe(figure);
       figure.querySelectorAll(".focused-coordinate > *").forEach(item=>observer.observe(item));

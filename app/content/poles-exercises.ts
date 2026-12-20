@@ -50,6 +50,7 @@ export function polesReview(task:Poles):ReviewAlternate{
   return {...solve(task),kind:"paper"};
 }
 export function polesSample({poles,...meta}:Sample):Example{
-  const {prompt,steps}=solve(poles);
+  const {prompt,steps:source}=solve(poles);
+  const steps=source.map(step=>step.drawing?{...step,title:""}:step);
   return {...meta,prompt,steps};
 }

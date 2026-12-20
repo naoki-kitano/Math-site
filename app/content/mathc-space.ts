@@ -81,7 +81,7 @@ export const spaceBanks=[
    ]}},
   {...planeMembership,
    example:{title:"同じ値で三成分がそろうか",prompt:m`実数 $s,t$ で表す平面 $(x,y,z)=(s,t,1+s+t)$ に点 $P(2,1,4)$ はありますか。理由も答えなさい。`,steps:[
-     {title:"",text:m`$A(0,0,1)$ を出発点とします。$P$ の $x,y$ から $s=2,t=1$。同じ値で高さも一致するので、$P$ は平面上にあります。`,tex:m`z=1+2+1=4`,drawing:{kind:"space-steps",task:{mode:"member"}}},
+     {title:"",text:m`始点は $A(0,0,1)$。$x,y$ から $s=2,t=1$。高さも一致し、$P$ は平面上にあります。`,tex:m`z=1+2+1=4`,drawing:{kind:"space-steps",task:{mode:"member"}}},
    ]}}
  ],sec[1]),
  C(chapter,"space-normal-sphere","平面の法線と球面","垂直という条件と、距離が一定という条件を式にします。",[m`平面に垂直な $\vec0$ でないベクトルを法線ベクトルといいます。$\vec n\cdot(\vec p-\vec a)=0$ は、点 $A$ を通り $\vec n$ に垂直な平面です。`,m`球面は中心から一定の距離にある点の集まりです。距離を二乗した式は、平面の一次式とは異なる形になります。`],m`法線に垂直な移動を集めると平面、中心から一定の距離にある点を集めると球面になります。`,[

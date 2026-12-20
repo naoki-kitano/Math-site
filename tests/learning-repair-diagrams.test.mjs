@@ -260,7 +260,10 @@ test('Ceva and Menelaus diagrams follow the actual edge ratios, including the fa
         assert.throws(()=>ratioTriangle({...drawing.task,given:{af:af+1,fb}}),/product one/);
       }
       const yes=prompt.includes("一直線上")?collinear:concurrent;
-      assert.ok(conclusion.includes(yes?'いえます。':'いえません。'),id);
+      if(drawing.task.conclusion){
+        assert.ok(yes,id);
+        assert.ok(conclusion.endsWith(external?"一直線上です。":"一点で交わります。"),id);
+      }else assert.ok(conclusion.includes(yes?'いえます。':'いえません。'),id);
     }else{
       total.unknown++;
       const [a,b]=conclusion.match(/AF:FB=(\d+):(\d+)/).slice(1).map(Number);

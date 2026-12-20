@@ -167,12 +167,12 @@ export const mathAGeometryTopics=[
  {...S("converse-ceva","一点で交わることを示す","三辺内部という条件と比の積を合わせて確認します。",ratios.map(([a,b],i)=>g.converse(a,b,false,i%3!==2))),
   example:{title:"三点が辺の内側のとき",prompt:m`$\triangle ABC$  で $D,E,F$ は辺 $BC,CA,AB$ の内点です。$BD:DC=2:3$、$CE:EA=1:2$、$AF:FB=3:1$ なら、$AD,BE,CF$ は一点で交わりますか。`,steps:[
     {title:"",text:m`$B\to C\to A\to B$ と巡り、順に比を掛けます。`,tex:m`\textcolor{#006c74}{\dfrac23}\cdot \textcolor{#94500a}{\dfrac12}\cdot \textcolor{#68468e}{3}=1`},
-    {title:"",text:m`三点とも内点で積は $1$。チェバの定理の逆より、三本が一点で交わるといえます。`,drawing:{kind:"cevian",task:{bd:2,dc:3,ce:1,ea:2,external:false,given:{af:3,fb:1},conclusion:true}}},
+    {title:"",text:m`すべて内点で積は $1$。チェバの定理の逆より一点で交わります。`,drawing:{kind:"cevian",task:{bd:2,dc:3,ce:1,ea:2,external:false,given:{af:3,fb:1},conclusion:true}}},
   ]}},
  {...S("converse-menelaus","一直線上にあることを示す","内点二つと外点一つという配置で比を調べます。",ratios.map(([a,b],i)=>g.converse(a,b,true,i%3!==2))),
   example:{title:"一点だけが外側のとき",prompt:m`$\triangle ABC$  で $D,E$ は辺 $BC,CA$ の内点、$F$ は $AB$ の $B$ 側の延長上です。$BD:DC=2:3$、$CE:EA=1:2$、$AF:FB=3:1$ なら、$D,E,F$ は一直線上に並びますか。`,steps:[
     {title:"",text:m`$B\to C\to A\to B$ と巡り、順に比を掛けます。`,tex:m`\textcolor{#006c74}{\dfrac23}\cdot \textcolor{#94500a}{\dfrac12}\cdot \textcolor{#68468e}{3}=1`},
-    {title:"",text:m`外点は $F$ だけで積は $1$。メネラウスの定理の逆より、三点が一直線上に並ぶといえます。`,drawing:{kind:"cevian",task:{bd:2,dc:3,ce:1,ea:2,external:true,given:{af:3,fb:1},conclusion:true}}},
+    {title:"",text:m`外点は $F$ だけで積は $1$。メネラウスの定理の逆より一直線上です。`,drawing:{kind:"cevian",task:{bd:2,dc:3,ce:1,ea:2,external:true,given:{af:3,fb:1},conclusion:true}}},
   ]}}
  ],sections[3]),
  T("inscribed-angle","円周角と弧","角の両端と、頂点を含まない弧を確かめます。",[

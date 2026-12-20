@@ -36,7 +36,7 @@ export const mathAProbabilityTopics=[
  {...S("sum-weight","和になる組を数える","さいころを区別し、赤と白の順序付きの組を数えます。",range(9,2).map(p.diceSum)),
   example:{title:"出た目の組と和を比べる",prompt:m`公平な赤と白のさいころを一回ずつ投げます。赤の目は白の出方に影響しません。和が $2$ になる確率は？和はどれも等確率ですか。`,steps:[
     {title:"",text:m`赤がどの目でも白の六通りは等確率です。赤の六通りも等確率なので、出た目の組で数えます。`,tex:m`6\times6=36\ \text{組}`},
-    {title:"",text:m`和が $2$ のマスは一つ、$11$ のマスは二つ。和によって組数が違うので、等確率ではありません。`,tex:m`P(\text{和が }2)=\dfrac1{36}`,drawing:{kind:"outcome-space",task:{mode:"sum"}}},
+    {title:"",text:m`和 $2$ は一組、和 $11$ は二組。よって和は等確率ではありません。`,tex:m`P(\text{和が }2)=\dfrac1{36}`,drawing:{kind:"outcome-space",task:{mode:"sum"}}},
   ]}}
  ],sections[0]),
  T("probability-count","場合の数と確率","全体と求める場合を、同じ数え方で数えます。",[

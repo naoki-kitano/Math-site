@@ -21,13 +21,13 @@ export function initialExample({initial,...meta}:Pick<Example,"id"|"title"|"guid
   const {height,shift,derivative,base,result}=fitted(initial);
   const x=at<0?"("+at+")":String(at);
   const product=(linear>0?"+":"-")+(Math.abs(linear)===1?"":Math.abs(linear)+m`\cdot `)+x;
-  const prompt=m`実数全体で $F'(x)=${derivative}$、$F(${at})=${target}$ を満たす $F(x)$ を求めなさい。`;
+  const prompt=m`実数全体で $F'(x)=${derivative}$。$F(${at})=${target}$ となる $F(x)$ は？`;
   const equation=height===0?"":m`${height}+C&=${target}\\ `;
-  const adjust=shift>0?"上":"下";
+  const adjust=shift>0?"上げ":"下げ";
   return {...meta,prompt,steps:[
     {title:"",text:"微分すると定数は消えます。積分した式には $C$ を残します。",
       tex:m`F(x)=${base}+C`},
-    {title:"",text:m`$C=0$ のとき、$x=${at}$ での高さは $${height}$ です。点 $(${at},${target})$ を通るように、曲線を $${Math.abs(shift)}$ だけ${adjust}に動かします。`,
+    {title:"",text:m`$C=0$ なら $F(${at})=${height}$。高さ $${target}$ に合わせて曲線を $${Math.abs(shift)}$ だけ${adjust}ます。`,
       tex:m`\begin{aligned}${x}^2${product}+C&=${target}\\ ${equation}C&=${shift}\end{aligned}`,
       drawing:{kind:"fit-constant",task:initial}},
     {title:"",text:m`$C=${shift}$ とすると、微分して $${derivative}$、$x=${at}$ を入れて $${target}$ になります。`,

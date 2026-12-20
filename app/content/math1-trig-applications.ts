@@ -100,7 +100,7 @@ export const spaceTriangles=topic("m1-space-triangles","空間図形の中の三
   example:{title:"側面の高さと側辺",prompt:m`四角錐の底面は一辺 $6$ の正方形 $ABCD$。頂点 $V$ は中心 $O$ の真上で $VO=4$ です。$AB$ の中点を $M$ として、側面の高さ $VM$ と側辺 $VA$ を求めなさい。`,steps:[
     {title:"",text:m`底面で $OM=AM=3$。$OA$ は直角三角形 $OMA$ の斜辺です。`,tex:m`\textcolor{#936114}{OA}=\sqrt{3^2+3^2}=\textcolor{#936114}{3\sqrt2}`,drawing:{kind:"pyramid-section",task:{mode:"plan"}}},
     {title:"",text:m`$VA=VB$ なので、$M$ に引く $VM$ が側面の高さです。$VO$ は底面に垂直で、$OM$ と直角です。`,tex:m`VM=\sqrt{\textcolor{#176c82}{4}^2+\textcolor{#936114}{3}^2}=5`},
-    {title:"",text:m`$VO$ を軸に回し、二つの断面を重ねます。高さは同じで、底辺が $OM$ から $OA$ に替わります。`,tex:m`VA=\sqrt{\textcolor{#176c82}{4}^2+(\textcolor{#936114}{3\sqrt2})^2}=\sqrt{34}`,drawing:{kind:"pyramid-section",task:{mode:"align"}}},
+    {title:"",text:m`高さは $VO$ のまま、底辺が $OM$ から $OA$ に替わります。`,tex:m`VA=\sqrt{\textcolor{#176c82}{4}^2+(\textcolor{#936114}{3\sqrt2})^2}=\sqrt{34}`,drawing:{kind:"pyramid-section",task:{mode:"align"}}},
   ]},items:[pyramid(8,3),pyramid(4,2),pyramid(6,3),pyramid(10,12),pyramid(2,2),pyramid(8,6)]},
 ],[lengthPrep,proportionPrep]);
 addPair(spaceTriangles,"line-plane-angle","対角線と底面のなす角",m`直方体 $ABCD\text{-}EFGH$ で上の頂点は下の同じ順の頂点の真上です。$AG$ を底面へ写すと $AC$ なので、求める角は断面の $\angle GAC$。`,[

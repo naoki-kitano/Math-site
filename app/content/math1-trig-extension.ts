@@ -27,7 +27,7 @@ export const trigCoordinates=topic("m1-trig-coordinates","座標で広げる三�
 ],"正接を求めるときは、横座標が $0$ でないことを確かめます。",[
  {id:"coordinate-ratios",title:"座標を比へ読み替える",why:"半径は正、座標には正負があります。",sample:coordinateRatio(-3,4,5),
   example:{title:"長さと座標の符号",prompt:m`原点 $O$ が中心の半径 $15$ の上半円に点 $P(-9,12)$ があります。正の $x$ 軸から $OP$ まで反時計回りに測った角 $\theta$ の三角比を求めなさい。`,steps:[
-    {title:"",text:m`$P(-9,12)$ の縦座標と横座標をそれぞれ半径 $15$ で割ります。`,tex:m`\begin{aligned}\sin\theta&=\frac{\textcolor{#176c82}{12}}{15}=\frac45\\[.3em]\cos\theta&=\frac{\textcolor{#936114}{-9}}{15}=-\frac35\end{aligned}`,drawing:{kind:"upper-circle",task:{mode:"point"}}},
+    {title:"",text:m`縦と横の座標を半径で割ります。`,tex:m`\begin{aligned}\sin\theta&=\frac{\textcolor{#176c82}{12}}{15}=\frac45\\[.3em]\cos\theta&=\frac{\textcolor{#936114}{-9}}{15}=-\frac35\end{aligned}`,drawing:{kind:"upper-circle",task:{mode:"point"}}},
     {title:"",text:m`正接は縦座標を横座標で割った値です。横座標 $-9$ は $0$ でないので割れます。`,tex:m`\tan\theta=\frac{\textcolor{#176c82}{12}}{\textcolor{#936114}{-9}}=-\frac43`},
   ]},items:[coordinateRatio(3,4,5),coordinateRatio(-20,21,29),coordinateRatio(5,12,13),coordinateRatio(-5,12,13),coordinateRatio(-8,15,17),coordinateRatio(12,5,13),coordinateRatio(-12,5,13),coordinateRatio(8,15,17)]},
  {id:"endpoint-ratios",title:"軸上の点で定義を確かめる",why:"単位円上の点の縦座標が正弦、横座標が余弦です。",sample:boundaryRatio(90,0),

@@ -164,7 +164,10 @@ async function layout(at,description){
           collisions.push([a.textContent,t.textContent]);
       }
     }
-    const action=el.closest(".example-walkthrough")?.querySelector(".question-help>.text-link");
+    const walkthrough=el.closest(".example-walkthrough");
+    const compact=el.closest("article.example")&&matchMedia("(min-width:320px) and (max-width:440px) and (max-height:740px)").matches;
+    const action=walkthrough?.querySelector(".question-help>.text-link") ??
+      (compact&&walkthrough?.querySelector(":scope > .supplement:not([open]) > summary"));
     const reduced=el.querySelector(".formula-reduced");
     if(action&&reduced&&rect(action).width&&rect(reduced).width){
       const p=rect(action),q=rect(reduced);
@@ -183,7 +186,8 @@ async function layout(at,description){
         collisions.push(["extent",t.textContent]);
     }
     const heading=rect(el.closest(".question")?.querySelector(".question-body>h3")??el.closest(".example,.basic-passage").querySelector("p"));
-    const skipped=b.bottom-heading.top<=rect(btn.parentElement).top-above-16&&heading.top<above-1;
+    const allowance=compact&&reduced&&innerHeight<=650?12:16;
+    const skipped=b.bottom-heading.top<=rect(btn.parentElement).top-above-allowance&&heading.top<above-1;
     return {skipped,wide:document.documentElement.scrollWidth-innerWidth,errors:document.querySelectorAll(".math-error,.katex-error").length,
       top:b.top-above,bottom:rect(btn.parentElement).top-b.bottom,
       control:painted&&B.bottom<=innerHeight+1&&B.top>=above,collisions};
