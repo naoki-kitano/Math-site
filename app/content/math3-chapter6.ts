@@ -341,7 +341,11 @@ add("parts-introduction","積の微分から部分積分へ","積の微分を逆
  m`積だから必ず部分積分、とは限りません。$xe^{x^2}$ は中身の微分がそろう置換の形です。残りの積分が簡単になるかで選びます。`
 ],m`微分する因子と積分する因子を決め、積の項から残りの積分を引きます。答案は積の微分で検算します。`,[
  example("残った積分の符号",iq("parts-exp",m`(1-2x)e^x`,m`(3-2x)e^x`,all,m`$1-2x$ を微分すれば定数になります。その符号に注目します。`,m`$u=1-2x$、$v'=e^x$ とすると $u'=-2$、$v=e^x$。部分積分で $(1-2x)e^x-\int(-2)e^x\,dx$ となり、$2e^x$ を足す形になります。`,m`\big((3-2x)e^x+C\big)'=-2e^x+(3-2x)e^x=(1-2x)e^x`)),
- example("先に指数の係数を調整",iq("parts-exp","xe^{2x}",m`\dfrac x2e^{2x}-\dfrac14e^{2x}`,all,m`$x$ を微分し、$e^{2x}$ を積分すると、残る積分の何が簡単になりますか。`,m`$x$ を微分し、$e^{2x}$ を積分して $\frac x2e^{2x}-\frac12\int e^{2x}\,dx$。残りの積分でも $2$ で割ります。`,m`(\dfrac x2e^{2x}-\dfrac14e^{2x}+C)'=\dfrac12e^{2x}+xe^{2x}-\dfrac12e^{2x}=xe^{2x}`))
+ example("指数の係数で二度割る",chapterTask("parts-exp",m`$\int xe^{2x}\,dx$ を求め、微分して確かめなさい。実数全体で考えます。`,
+  m`$u=x$ を微分すると $u'=1$ です。$v'=e^{2x}$ は積分すると $v=\frac12e^{2x}$ です。`,
+  {title:"",text:m`積 $uv$ から、$u'v$ の積分を引きます。`,tex:m`\dfrac x2 e^{2x}-\int \dfrac12 e^{2x}\,dx`,transfer:{"source": "\\begin{array}{cc}uv&u'v\\\\=\\textcolor{#176c82}{\\dfrac x2 e^{2x}}&=\\textcolor{#936114}{\\dfrac12 e^{2x}}\\end{array}", "target": "\\textcolor{#176c82}{\\dfrac x2 e^{2x}}-\\int \\textcolor{#936114}{\\dfrac12 e^{2x}}\\,dx", "parts": [{"tex": "\\dfrac x2 e^{2x}", "color": "#176c82"}, {"tex": "\\dfrac12 e^{2x}", "color": "#936114"}], "template": "\\textcolor{#176c82}{uv}-\\int \\textcolor{#936114}{u'v}\\,dx"}},
+  {title:"",text:m`残った $e^{2x}$ を積分すると、もう一度 $2$ で割るので係数は $-\frac14$ です。$C$ は積分定数です。`,tex:m`F(x)=\dfrac x2e^{2x}-\dfrac14e^{2x}+C`},
+  {title:"微分して検算",text:m`積の微分で生じた $\frac12e^{2x}$ が最後の項と打ち消し合います。`,tex:m`F'(x)=\cancel{\dfrac12e^{2x}}+xe^{2x}-\cancel{\dfrac12e^{2x}}=xe^{2x}`}))
 ],[s("parts-exp","積の項から残りの積分を引く",m`$u=x$、$v'=e^x$ を選ぶと $u'=1$、$v=e^x$。残りの積分の一次式がなくなります。`,m`\int uv'\,dx=uv-\int u'v\,dx`,m`$\int xe^x\,dx$ は？`,m`$xe^x-\int e^x\,dx=xe^x-e^x+C$。微分すると余分な $e^x$ が消えます。`)],[
  iq("parts-exp","(x+1)e^x","xe^x",all,m`$u=x+1$、$v'=e^x$ と選ぶと、$u'=1$、$v=e^x$ です。`,m`$x+1$ を微分すると $1$。部分積分で $(x+1)e^x-\int e^x\,dx$ となり、$e^x$ の項が消えます。`,"(xe^x+C)'=(x+1)e^x"),
  iq("parts-exp","2xe^x","2xe^x-2e^x",all,m`$2\int xe^x\,dx$ とし、$u=x$、$v'=e^x$ と選ぶと $u'=1$、$v=e^x$ です。`,m`$2x$ を微分すると $2$ なので、部分積分で $2xe^x-2\int e^x\,dx$ になります。`,"(2xe^x-2e^x+C)'=2xe^x")
@@ -366,7 +370,11 @@ add("parts-log-trig","三角関数・対数の部分積分","対数だけの式�
  m`$\int x\cos x\,dx$ では $x$ を微分し、$\cos x$ を積分すると、残りは正弦の基本積分になります。`,
  m`$\int\log x\,dx$ は $\int(\log x)\cdot1\,dx$ と見ます。$\log x$ を微分して $\dfrac1x$、$1$ を積分して $x$ にすると、残りが簡単になります。`
 ],m`微分すると簡単になる因子を選びます。残りの積分を引く負号と、元の定義域を最後まで保ちます。`,[
- example("余弦を積分して残りを簡単にする",iq("parts-trig",m`x\cos x`,m`x\sin x+\cos x`,all,m`$x$ と $\cos x$ のどちらを微分すると、残る積分が簡単ですか。`,m`$x$ を微分し、$\cos x$ を積分すると $x\sin x-\int\sin x\,dx$。$-\cos x$ を引くので $+\cos x$ です。`,m`(x\sin x+\cos x+C)'=\sin x+x\cos x-\sin x=x\cos x`)),
+ example("引く符号はどうなるか",chapterTask("parts-trig",m`$\int x\cos x\,dx$ を求め、微分して確かめなさい。実数全体で考えます。`,
+  m`$u=x$ を微分すると $u'=1$ です。$v'=\cos x$ を積分して $v=\sin x$ とすれば、残る積分から $x$ の因子が消えます。`,
+  {title:"",text:m`積 $uv$ から、$u'v$ の積分を引きます。`,tex:m`x\sin x-\int \sin x\,dx`,transfer:{"source": "\\begin{array}{cc}uv&u'v\\\\=\\textcolor{#176c82}{x\\sin x}&=\\textcolor{#936114}{\\sin x}\\end{array}", "target": "\\textcolor{#176c82}{x\\sin x}-\\int \\textcolor{#936114}{\\sin x}\\,dx", "parts": [{"tex": "x\\sin x", "color": "#176c82"}, {"tex": "\\sin x", "color": "#936114"}], "template": "\\textcolor{#176c82}{uv}-\\int \\textcolor{#936114}{u'v}\\,dx"}},
+  {title:"",text:m`$\sin x$ を積分すると $-\cos x$。これを引くので $-(-\cos x)=+\cos x$ です。$C$ は積分定数です。`,tex:m`F(x)=x\sin x+\cos x+C`},
+  {title:"微分して検算",text:m`最後の項の符号が違えば、二つの正弦は打ち消し合いません。`,tex:m`F'(x)=\cancel{\sin x}+x\cos x-\cancel{\sin x}=x\cos x`})),
  example("負の区間で対数を積分する",iq("parts-log",m`\log(-x)`,m`x\log(-x)-x`,m`$x<0$ で考えます。`,m`$\log(-x)$ と $1$ の積と見ます。対数を微分すると、負号はどうなりますか。`,m`$(\log(-x))'=\frac{-1}{-x}=\frac1x$。$1$ を積分して $x$ にすると、部分積分で $x\log(-x)-\int x\cdot\frac1x\,dx$ となります。`,m`(x\log(-x)-x+C)'=\log(-x)+1-1=\log(-x)`))
 ],[
  s("parts-trig","残りの積分の符号を追う",m`$u=x$、$v'=\cos x$ とすると、$u'=1$、$v=\sin x$。$\int\sin x\,dx=-\cos x+C$ なので、これを引くと $+\cos x$ になります。`,m`\int x\cos x\,dx=x\sin x-\int\sin x\,dx`,m`$\int x\cos x\,dx=x\sin x-\int\sin x\,dx$ の残りの積分を計算しなさい。`,m`$x\sin x+\cos x+C$。微分で余分な $\sin x$ が消えます。`),
@@ -581,9 +589,21 @@ add("choose-integral","式の構造と積分法","中身の微分があるか、
  m`まず、基本公式で戻せるか、展開・割り算で基本形に直せるかを見ます。中身とその微分があれば合成関数の微分を逆に読み、置換で整理できます。`,
  m`積の形でも、内側の微分がそろっているかで方法は違います。部分積分は、微分する側と積分する側を選んだ結果、残りが簡単になるときに使います。`
 ],m`方法名を覚えるだけでなく、何が簡単になるかを説明します。別の正しい方法や、定数分だけ違う原始関数も認められます。`,[
- example("中身の微分が外にある",picked("m3-reverse-chain-integrals","practice-4")),
- example("展開すれば項ごとに戻せる",picked("m3-algebra-before-integrals","practice-1")),
- example("一次式を微分すると簡単になる",picked("m3-parts-introduction","practice-1"))
+ example("指数が二次式のとき",chapterTask("reverse-chain",m`実数全体で $\int (x-2)e^{-(x-2)^2}\,dx$ を求め、微分して確かめなさい。積分法を選んだ理由も述べなさい。`,
+  m`指数 $-(x-2)^2$ の微分は $-2(x-2)$。外の $x-2$ と定数倍でそろうので、指数を置き換えます。`,
+  {title:"",text:m`$t=-(x-2)^2$ とおくと、$dt=-2(x-2)\,dx$ です。`,tex:m`(x-2)\,dx=-\dfrac12\,dt`},
+  {title:"",text:m`$-\frac12\int e^t\,dt=-\frac12 e^t+C$。指数を元に戻します。$C$ は積分定数です。`,tex:m`F(x)=-\dfrac12e^{-(x-2)^2}+C`},
+  {title:"微分して検算",text:m`指数を微分すると $-2(x-2)$ が掛かり、$-\frac12$ と合わせて $x-2$ です。`,tex:m`F'(x)=(x-2)e^{-(x-2)^2}`})),
+ example("二乗した式との積",chapterTask("expand",m`実数全体で $\int (x-2)(x+1)^2\,dx$ を求め、微分して確かめなさい。積分法を選んだ理由も述べなさい。`,
+  m`どちらの因子も多項式です。展開すると、各項をべきの公式で積分できます。`,
+  {title:"",text:m`$(x+1)^2=x^2+2x+1$。$x-2$ を掛けると $2x^2$ と $-2x^2$ が消えます。`,tex:m`(x-2)(x+1)^2=x^3-3x-2`},
+  {title:"",text:m`各項の指数を一つ上げ、その指数で割ります。$C$ は積分定数です。`,tex:m`F(x)=\dfrac{x^4}4-\dfrac32x^2-2x+C`},
+  {title:"微分して検算",text:m`展開で得た三つの項と比べます。`,tex:m`F'(x)=x^3-3x-2=(x-2)(x+1)^2`})),
+ example("指数が一次式のとき",chapterTask("parts-exp",m`実数全体で $\int (x-2)e^x\,dx$ を求め、微分して確かめなさい。積分法を選んだ理由も述べなさい。`,
+  m`指数 $x$ の微分は $1$。外の $x-2$ とはそろいません。$x-2$ を微分して $1$ にできるので、部分積分を選びます。`,
+  {title:"",text:m`$u=x-2$、$v'=e^x$ とすると $u'=1$、$v=e^x$ です。`,tex:m`(x-2)e^x-\int e^x\,dx`},
+  {title:"",text:m`$e^x$ を引くので係数は $(x-2)-1=x-3$ です。$C$ は積分定数です。`,tex:m`F(x)=(x-3)e^x+C`},
+  {title:"微分して検算",text:m`積の微分から、係数が一つ増えて $x-2$ に戻ります。`,tex:m`F'(x)=e^x+(x-3)e^x=(x-2)e^x`}))
 ],selections.map(([slug])=>{
  const l=math3Chapter6Lessons.find(l=>l.slug===slug)!;
  const family=math3Chapter6Exercises.find(e=>e.id===slug+"-"+selections.find(a=>a[0]===slug)![1][0]+"-v1")!.family;

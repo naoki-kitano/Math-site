@@ -66,6 +66,22 @@ test('the names even and odd occur in the definition and subsequent decisions on
   assert.match(summary('definite-integrals', 15).answer, /^使えます/);
 });
 
+test('the common factor alone does not determine the integration method', () => {
+  const worked=unit('choose-integral').examples;
+  const reasons=[/指数.*微分.*定数倍/,/多項式.*展開.*べき/,/指数.*微分.*そろいません.*部分積分/];
+  assert.equal(worked.length,reasons.length);
+  for(const [i,example] of worked.entries()){
+    assert.match(example.prompt,/\\int \(x-2\).*積分法.*理由/);
+    assert.match(example.steps[0].text,reasons[i]);
+    assert.doesNotMatch(example.title,/置換|展開|部分積分/);
+  }
+  for(const course of ['parts-introduction','parts-log-trig']){
+    const ex=unit(course).examples.find(item=>item.steps.some(step=>step.transfer));
+    assert.equal(ex.steps[1].transfer.template.includes('-\\int'),true);
+    assert.match(ex.steps.at(-1).tex,/\\cancel\{(.+?)\}.*-\\cancel\{\1\}/);
+  }
+});
+
 test('students choose a method before they see the reasoning', () => {
   const practice = order(unit('choose-integral')).practice;
   assert.equal(practice.length, 10);
