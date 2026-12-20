@@ -54,10 +54,15 @@ test('junior prerequisite routes exist across all subjects and preserve saved pr
   assert.ok(alt&&alt.id!==q.id&&alt.family===q.family,q.id);
   assert.ok(foundationsFor(q).length<=2);
  }
- const {default:Diagram}=await import(displayModule(new URL('../app/components/JuniorDiagrams.tsx',import.meta.url)));
- for(const l of lessons.filter(l=>l.slug.startsWith('jr-'))){
-  const html=renderToStaticMarkup(React.createElement(Diagram,{slug:l.slug,index:0}));
-  assert.ok(!html.includes('math-error')&&!html.includes('katex-error'),l.slug);
+ const {default:Diagrams}=await import(displayModule(new URL('../app/components/ExampleDiagram.tsx',import.meta.url)));
+ const {picture}=await import(displayModule(new URL('../app/components/StepPicture.tsx',import.meta.url)));
+ for(const l of lessons.filter(l=>l.slug.startsWith('jr-')))for(const [index,e] of l.examples.entries()){
+  const label=l.slug+' '+e.id;
+  assert.equal(renderToStaticMarkup(React.createElement(Diagrams,{slug:l.slug,index,exampleId:e.id})),'',label);
+  for(const s of e.steps)if(s.drawing){
+    const html=renderToStaticMarkup(picture(s.drawing,label));
+    assert.ok(html&&!html.includes('math-error')&&!html.includes('katex-error'),label);
+  }
  }
  const seen=attempt('junior-seen',qs[0].id,'seen');
  assert.notEqual(stateFor(qs[0].id,[seen],Date.now()),'mastered');

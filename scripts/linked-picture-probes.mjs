@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="height-change"){
+      check(labels.length===(task.mode==="height"?2:4),"dimensions and shares");
     }else if(kind==="pythagoras-use"){
       check(labels.length===3,"frame dimensions or square areas");
     }else if(kind==="inscribed-angle"){
@@ -3550,6 +3552,27 @@ export async function sampleLinked(svg,{kind,task}){
       compare(c[i].x,u);compare(c[i].y,v);
     });
   }
+  function heightChange(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="height"){
+      const triangle=required("[data-triangle]").points,drop=required("[data-height]");
+      const x=85+165*phase(.1,.84);
+      compare(triangle[0].x,22);compare(triangle[1].x,214);
+      compare(triangle[0].y,134);compare(triangle[1].y,134);
+      compare(triangle[2].x,x);compare(triangle[2].y,38);
+      compare(val(drop,"x1"),x);compare(val(drop,"x2"),x);
+      compare(val(drop,"y2")-val(drop,"y1"),96);
+    }else{
+      const pyramids=all("[data-pyramid]");
+      check(pyramids.length===3,"cube pieces");
+      for(const pyramid of pyramids){
+        const apex=pyramid.querySelector("circle");
+        compare(val(apex,"cy"),38);
+        compare(val(apex,"cx"),105+(val(pyramid,"data-pyramid")===0?150*phase(.15,.78):0));
+      }
+      compare(attr("[data-shares]","opacity"),phase(.8,.94));
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6342,6 +6365,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="congruent-triangles")congruentTriangles(t);
       else if(kind==="inscribed-angle")inscribedAngle(t);
       else if(kind==="pythagoras-use")pythagorasUse(t);
+      else if(kind==="height-change")heightChange(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

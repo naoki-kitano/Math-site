@@ -162,7 +162,16 @@ export const geometryBanks=[
      {title:"",text:m`斜辺に作った正方形の面積から $8^2$ を引きます。$b$ は長さなので正です。`,tex:m`b^2=17^2-8^2=225,\quad b=15`,drawing:{kind:"pythagoras-use",task:{mode:"leg",a:8,b:15}}},
    ]}}
  ],sec[1]),
- J(chapter,"area-volume","面積・体積と高さ","底辺や底面を決めると、高さを測る向きはそれに垂直です。",["三角形の面積は、底辺の長さと高さの積の半分です。",m`柱の体積は底面積と高さの積です。底面積と高さが同じなら、錐の体積は柱の $\frac13$ です。`],"三角形や角錐の高さは、頂点から底辺を含む直線や底面を含む平面に下ろした垂線の長さです。",[S("area","三角形の面積","底辺に対応する高さを使います。",triangleAreas),S("volume","錐の体積",m`錐の体積は、底面積と高さが同じ柱の体積の $\frac13$ です。立方体から作れる角錐でこの割合を確かめます。`,[cubeVolume,...ns.slice(1).map(n=>measure(n,true))])],sec[1])
+ J(chapter,"area-volume","面積・体積と高さ","底辺や底面を決めると、高さを測る向きはそれに垂直です。",["三角形の面積は、底辺の長さと高さの積の半分です。",m`柱の体積は底面積と高さの積です。底面積と高さが同じなら、錐の体積は柱の $\frac13$ です。`],"三角形や角錐の高さは、頂点から底辺を含む直線や底面を含む平面に下ろした垂線の長さです。",[
+  {...S("area","三角形の面積","底辺に対応する高さを使います。",triangleAreas),
+   example:{title:"頂点を横に動かす",prompt:m`底辺 $6\,\mathrm{cm}$、高さ $3\,\mathrm{cm}$ の三角形で、底辺の向かいの頂点を底辺と平行に動かします。移動後の面積は？`,steps:[
+     {title:"",text:m`底辺を延ばした先に垂線を下ろしても、高さは $3\,\mathrm{cm}$ のままです。`,tex:m`6\times3\div2=9\,\mathrm{cm}^2`,drawing:{kind:"height-change",task:{mode:"height"}}},
+   ]}},
+  {...S("volume","錐の体積",m`錐の体積は、底面積と高さが同じ柱の体積の $\frac13$ です。立方体から作れる角錐でこの割合を確かめます。`,[cubeVolume,...ns.slice(1).map(n=>measure(n,true))]),
+   example:{title:"角錐を切り取る",prompt:m`一辺 $3\,\mathrm{cm}$ の立方体で、頂点 $O$ と、$O$ を通らない一つの面を結ぶ角錐を切り取ります。残りの体積を求めなさい。`,steps:[
+     {title:"",text:m`合同な角錐三つで立方体ができます。残るのはそのうち二つです。`,tex:m`3^3\times\dfrac23=18\,\mathrm{cm}^3`,drawing:{kind:"height-change",task:{mode:"cut"}}},
+   ]}}
+ ],sec[1])
 ];
 function matchingAngle(order:string,a:number,c:number){
  const [first,second]=order;

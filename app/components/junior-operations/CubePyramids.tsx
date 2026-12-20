@@ -31,14 +31,14 @@ const pieces=[
 // Each piece has apex O and as its base one face of [0,1]^3 opposite O.
 // Its points are those whose largest coordinate is the base face's axis.
 // Thus the pieces cover the cube and only meet on their boundaries.
-function Pyramid({piece,separation,turn,labels,apex}:{
-  piece:typeof pieces[number];separation:number;turn:number;labels:boolean;apex:boolean;
+function Pyramid({piece,separation,turn,labels,apex,cut}:{
+  piece:typeof pieces[number];separation:number;turn:number;labels:boolean;apex:boolean;cut?:number;
 }){
   const {index,position,stroke,fill,shade}=piece;
   const angle=-position*turn*2*Math.PI/3;
   const side=between(76,51,separation);
-  const ox=160-(ca-sa)*side/2+position*separation*103;
-  const oy=between(25,38,separation);
+  const ox=cut!==undefined?105+(index===0?cut:0):160-(ca-sa)*side/2+position*separation*103;
+  const oy=cut!==undefined?38:between(25,38,separation);
   const project=(p:Point)=>[ox+side*horizontal(p),oy+side*vertical(p)];
   const e=rotate(axes[index],angle);
   const p=rotate(axes[(index+1)%3],angle);
@@ -71,6 +71,14 @@ function Pyramid({piece,separation,turn,labels,apex}:{
       </g>
     </g>
   );
+}
+
+// Keep two pieces in place while the third slides out, without a change in scale.
+export function CutPyramid({distance}:{distance:number}){
+  return <>{pieces.map(piece=>(
+    <Pyramid key={piece.index} piece={piece} separation={0} turn={0}
+      labels={false} apex={false} cut={distance}/>
+  ))}</>;
 }
 
 export function CubePyramids({time}:{time:number}){

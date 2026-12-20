@@ -111,8 +111,6 @@ test('keys match plotted marks and only authored axis information appears in cap
 });
 
 test('junior example graphs keep the points asked for in that example',async()=>{
- const {default:Diagram}=await loadDisplay('JuniorDiagrams');
- const paint=(slug,exampleId)=>renderToStaticMarkup(React.createElement(Diagram,{slug,index:0,exampleId}));
  const {lessons}=await import(contentModule(new URL('../app/content/lessons.ts',import.meta.url)));
  const [read,check]=lessons.find(l=>l.slug==='jr-coordinates').examples;
  for(const lesson of [read,check]){
@@ -120,14 +118,12 @@ test('junior example graphs keep the points asked for in that example',async()=>
    assert.equal(kind,"coordinates");
    assert.deepEqual([task.tex,task.x,task.y],["P",-3,2]);
    assert.ok(lesson.prompt.includes(`${task.tex}(${task.x},${task.y})`));
-   assert.equal(paint('jr-coordinates',lesson.id),'');
  }
  assert.equal(read.steps[0].drawing.task.slope,undefined);
  assert.equal(check.steps[0].drawing.task.slope,-2);
  for(const l of lessons.filter(l=>["jr-linear-function","jr-quadratic-function"].includes(l.slug))){
    assert.equal(l.examples.length,2);
    for(const example of l.examples){
-     assert.equal(paint(l.slug,example.id),'');
      assert.ok(example.steps[0].drawing);
    }
  }
