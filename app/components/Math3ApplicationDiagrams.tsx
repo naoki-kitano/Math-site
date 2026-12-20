@@ -22,10 +22,10 @@ export const math3ApplicationFigures:Record<string,Record<number,Diagram>>={
  1:{title:"極小点でも変曲点とは限らない",description:m`$y=x^4$ は原点の左右とも下に凸です。原点は極小点ですが、変曲点ではありません。`,xRange:[-1.5,1.5],yRange:[-0.5,3],curves:[{label:m`$y=x^4$`,value:x=>x**4}],points:[{x:0,y:0,label:m`極小点 $(0,0)$`}]}
  },
  "m3-curve-sketch":{
- 0:{title:"極大点と変曲点をつなぐ",description:m`$x=1$ で増減が変わり、$x=2$ で凹凸が変わります。右端では正のまま横軸に近づきます。`,xRange:[-0.6,5],yRange:[-0.8,0.8],curves:[{label:m`$y=xe^{-x}$`,value:x=>x*Math.exp(-x)}],points:[{x:1,y:1/Math.E,label:m`極大点 $(1,\dfrac1e)$`},{x:2,y:2/Math.E**2,label:m`変曲点 $(2,\dfrac2{e^2})$`}]},
- 1:{title:"原点でつながらない二つの枝",description:m`左右の区間で別々に減少します。$x=0$ は定義域に入らず、変曲点でもありません。`,xRange:[-3,3],yRange:[-3,3],curves:[{label:m`$y=\dfrac1x$（$x<0$）`,value:x=>1/x,to:-0.08},{label:m`$y=\dfrac1x$（$x>0$）`,value:x=>1/x,from:0.08,color:blue}]}
+ 0:{title:"極大点と変曲点をつなぐ",description:m`$x=1$ で増減が変わり、$x=2$ で凹凸が変わります。右端では正のまま横軸に近づきます。`,integrated:true,xRange:[-.6,5],yRange:[-.3,.54],keyTicks:{x:[1,2,4],y:[-.2,.2,.4]},independentAxes:true,curves:[{label:m`$y=xe^{-x}$`,value:x=>x*Math.exp(-x)}],points:[{x:1,y:1/Math.E,label:m`極大点 $(1,\dfrac1e)$`},{x:2,y:2/Math.E**2,label:m`変曲点 $(2,\dfrac2{e^2})$`}]},
+ 1:{title:"原点でつながらない二つの枝",integrated:true,description:m`左右の区間で別々に減少します。$x=0$ は定義域に入らず、変曲点でもありません。`,xRange:[-3,3],yRange:[-3,3],curves:[{label:m`$y=\dfrac1x$（$x<0$）`,value:x=>1/x,to:-0.08},{label:m`$y=\dfrac1x$（$x>0$）`,value:x=>1/x,from:0.08,color:blue}]}
  },
- "m3-roots-existence-count":{1:{title:"極小点の両側に一つずつ",description:m`$y=e^x-x$ は $x=0$ で最小値 $1$。直線 $y=2$ と左右で一度ずつ交わります。`,xRange:[-2.5,1.8],yRange:[0,4],curves:[{label:m`$y=e^x-x$`,value:x=>Math.exp(x)-x},{label:m`$y=2$`,value:()=>2,color:blue}],points:[{x:0,y:1,label:m`最小点 $(0,1)$`}]}},
+ "m3-roots-existence-count":{1:{title:"極小点の両側に一つずつ",integrated:true,description:m`$y=e^x-x$ は $x=0$ で最小値 $1$。直線 $y=2$ と左右で一度ずつ交わります。`,xRange:[-2.5,1.8],yRange:[0,4],curves:[{label:m`$y=e^x-x$`,value:x=>Math.exp(x)-x},{label:m`$y=2$`,value:()=>2,color:blue}],points:[{x:0,y:1,label:m`最小点 $(0,1)$`}]}},
  "m3-derivative-inequalities":{0:{title:"曲線は接線の下へ出ない",description:m`$e^x\ge1+x$ の等号は $x=0$。図の関係を、差の最小値で証明します。`,xRange:[-2,2],yRange:[-1,4],curves:[{label:m`$y=e^x$`,value:Math.exp},{label:m`$y=1+x$`,value:x=>1+x,color:blue}],points:[{x:0,y:1,label:m`等号の点 $(0,1)$`}]}},
  "m3-optimization-model":{0:{title:"周の長さを二辺の和にする",measurements:{shape:"rectangle",along:m`$(10-x)\,\mathrm{cm}$`,across:m`$x\,\mathrm{cm}$`},description:m`図は一例です。二辺の和が $10\,\mathrm{cm}$ なので、面積を $x(10-x)$ と表せます。`,xRange:[-1,8],yRange:[-1,5],segments:[{from:[0,0],to:[6,0],label:m`$(10-x)\,\mathrm{cm}$`},{from:[6,0],to:[6,4],label:m`$x\,\mathrm{cm}$`},{from:[6,4],to:[0,4]},{from:[0,4],to:[0,0]}]}}
 };

@@ -260,6 +260,17 @@ test('a harder follow-up does not replace the first recovery question',()=>{
   }
 });
 
+test('a horizontal line crossing both branches is justified by two finite comparisons',()=>{
+  const roots=lessons.find(l=>l.slug==="m3-roots-existence-count");
+  const step=roots.examples[1].steps;
+  assert.match(step[0].text,/f\(x\)=e\^x-x/);
+  assert.match(step[1].tex,/f\(-2\)=e\^\{-2\}\+2>2/);
+  assert.match(step[1].tex,/f\(2\)=e\^2-2>2/);
+  assert.match(step[2].text,/連続性.*狭義単調/);
+  assert.doesNotMatch(JSON.stringify(step),/g\(x\)|infty/);
+  assert.match(roots.supplements.find(s=>s.id==='two-roots').text,/g\(x\)/);
+});
+
 test('a slope with magnitude other than one and a non-midpoint tangent distinguish the rules',async()=>{
   const {math3ApplicationFigures:figures}=await loadDisplay('Math3ApplicationDiagrams');
   const [graph,tangent,normal]=figures['m3-normal-line'][0].curves;
