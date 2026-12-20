@@ -33,7 +33,6 @@ const figures:Record<string,(number|null)[]>={
   "m3-normal-line":[3,2],
   "m3-unknown-contact":[3],
   "m3-linear-approximation":[2],
-  "m3-mean-value-theorem":[2],
   "m3-concavity-inflection":[2,2],
   "m3-curve-sketch":[3,2],
   "m3-roots-existence-count":[null,2],

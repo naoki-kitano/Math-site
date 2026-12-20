@@ -279,12 +279,19 @@ test('a slope with magnitude other than one and a non-midpoint tangent distingui
   const slope=line=>line.value(2)-line.value(1);
   assert.equal(slope(tangent),-2);
   assert.equal(slope(tangent)*slope(normal),-1);
-  const {curves:[f,chord,line],points:[a,b,c]}=figures['m3-mean-value-theorem'][0];
-  for(const p of [a,b,c])assert.equal(f.value(p.x),p.y);
-  for(const p of [a,b])assert.equal(chord.value(p.x),p.y);
-  assert.equal(line.value(c.x),c.y);
-  assert.equal(slope(line),-4/(c.x*c.x));
-  assert.equal(slope(chord),slope(line));
-  assert.notEqual(c.x,(a.x+b.x)/2);
-  assert.ok(a.x<c.x&&c.x<b.x);
+  const {chordComparison}=await loadDisplay("TangentChange");
+  const {left,right,height}=chordComparison(0);
+  assert.deepEqual([left,right,height(left),height(right)],[1,4,4,1]);
+  const chordSlope=(height(right)-height(left))/(right-left);
+  assert.equal(chordComparison(0).c,(left+right)/2);
+  assert.equal(chordComparison(0).slope,-16/25);
+  assert.equal(chordComparison(1).c,2);
+  assert.equal(chordComparison(1).slope,chordSlope);
+  for(let i=0;i<=100;i++){
+    const {c,tangent,slope}=chordComparison(i/100);
+    assert.ok(left<c&&c<right);
+    assert.equal(tangent(c),height(c));
+    assert.ok(Math.abs((tangent(2)-tangent(1))-(-4/c**2))<1e-12);
+    assert.equal(slope===chordSlope,c===2);
+  }
 });

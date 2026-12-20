@@ -13,10 +13,7 @@ export const math3ApplicationFigures:Record<string,Record<number,Diagram>>={
  },
  "m3-unknown-contact":{0:{title:"同じ点を通る二つの接線",integrated:true,description:m`$y=mx-1$ はどれも $(0,-1)$ を通ります。この点と、放物線上の二つの接点を区別します。`,xRange:[-2,2],yRange:[-2,4],curves:[{label:m`$y=x^2$`,value:x=>x*x},{label:m`$y=2x-1$`,value:x=>2*x-1,color:blue},{label:m`$y=-2x-1$`,value:x=>-2*x-1,color:orange}],points:[{x:0,y:-1,label:m`共通の通過点 $(0,-1)$`},{x:1,y:1,label:m`右の接点 $(1,1)$`},{x:-1,y:1,label:m`左の接点 $(-1,1)$`}]}},
  "m3-linear-approximation":{0:{title:"近くの曲線を接線で近似",description:m`$x=4.1$ で接線の高さは $2.025$。曲線とはほとんど重なって見えます。`,xRange:[2,6],yRange:[1,3],curves:[{label:m`$y=\sqrt{x}$`,value:Math.sqrt},{label:m`接線 $y=\dfrac{x}{4}+1$`,value:x=>x/4+1,color:blue,dashed:true}],points:[{x:4,y:2,label:m`基準点 $(4,2)$`}]}},
- "m3-mean-value-theorem":{0:{title:"割線と接線が平行になる位置",description:m`両端を結ぶ割線と、$(2,2)$ での接線は、どちらも傾きが $-1$ です。`,
-  xRange:[-.5,5.5],yRange:[-.5,5.5],keyTicks:{x:[1,2,4],y:[1,2,4]},
-  curves:[{label:m`$y=\frac4x$`,value:x=>4/x,from:.7},{label:m`割線 $y=-x+5$`,value:x=>5-x,color:blue,from:1,to:4},{label:m`接線 $y=-x+4$`,value:x=>4-x,color:orange}],
-  points:[{x:1,y:4,label:""},{x:4,y:1,label:""},{x:2,y:2,label:m`$c=2$`}]}},
+
  "m3-concavity-inflection":{
  0:{title:"傾きが減る側・増える側",description:m`$y=x^3$ は原点の前で上に凸、後で下に凸。増加し続けながら凹凸が変わります。`,xRange:[-1.5,1.5],yRange:[-3,3],curves:[{label:m`$y=x^3$`,value:x=>x*x*x}],points:[{x:0,y:0,label:m`変曲点 $(0,0)$`}]},
  1:{title:"極小点でも変曲点とは限らない",description:m`$y=x^4$ は原点の左右とも下に凸です。原点は極小点ですが、変曲点ではありません。`,xRange:[-1.5,1.5],yRange:[-0.5,3],curves:[{label:m`$y=x^4$`,value:x=>x**4}],points:[{x:0,y:0,label:m`極小点 $(0,0)$`}]}

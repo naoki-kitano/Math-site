@@ -153,7 +153,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
     }else if(kind==="tangent-change"){
-      check(labels.length===(task.mode==="circle"?6:5),"coordinates, axes and contact point");
+      check(labels.length===(task.mode==="parallel"?10:task.mode==="circle"?6:5),"coordinates, axes and contact point");
     }else if(kind==="difference-quotient"){
       check(labels.length===({subtract:7,reciprocal:7,chord:5,corner:7,smooth:4,powers:8})[task.mode],"fixed point, sign or exponent");
     }else if(kind==="limit-value"){
@@ -3879,7 +3879,18 @@ export async function sampleLinked(svg,{kind,task}){
   function tangentChange(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
     const seen=all("foreignObject [data-tex]").map(e=>e.dataset.tex).join(",");
-    if(task.mode==="circle"){
+    if(task.mode==="parallel"){
+      check(seen==="x,y,O,1,2,4,1,4,\\frac52,c","midpoint and moving horizontal coordinate");
+      const chord=all("[data-chord]")[0],contact=all("[data-contact]")[0];
+      const line=all("[data-moving-slope]")[0],drop=all("[data-drop]")[0];
+      const c=2.5-phase(.23,.87)/2;
+      compare(val(contact,"cx"),41+48*c);
+      compare(val(contact,"cy"),230-48*4/c);
+      compare(val(drop,"x1"),val(contact,"cx"));compare(val(drop,"y2"),val(contact,"cy"));
+      const slope=e=>(val(e,"y1")-val(e,"y2"))/(val(e,"x2")-val(e,"x1"));
+      compare(slope(chord),-1);compare(slope(line),-4/(c*c));
+      compare(val(line,"y1")-slope(line)*(val(contact,"cx")-val(line,"x1")),val(contact,"cy"));
+    }else if(task.mode==="circle"){
       check(seen==="x,y,O,x',y',P","the two rates and their contact point");
       const circle=all("circle"),h=92/Math.sqrt(2),x=172+h,y=151-h;
       compare(val(circle[0],"r"),92);

@@ -457,7 +457,8 @@ test('applications figures preserve tangency, perpendicularity, separate branche
   .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
   .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {math3ApplicationFigures:f}=await import(url(compiled));
- assert.equal(Object.values(f).flatMap(Object.values).length,13);
+ assert.equal(Object.values(f).flatMap(Object.values).length,12);
+ assert.equal(lessons.find(l=>l.slug==='m3-mean-value-theorem').examples[0].steps[2].drawing.task.mode,'parallel');
  const walk=v=>{
   if(typeof v==='string')for(const [,tex] of v.matchAll(/\$([^$]+)\$/g)){katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});assert.ok(!tex.includes('/'));}
   else if(Array.isArray(v))v.forEach(walk);

@@ -41,7 +41,7 @@ try{
   await active(p).locator('.step-previous').click();assert.equal(await active(p).locator('.example-walkthrough').getAttribute('data-step'),'3');await active(p).locator('.step-next').click();await active(p).locator('.step-next').click();await p.waitForFunction(()=>document.querySelector('.task-pane:not([hidden])')?.getAttribute('data-task-pane')!=='example-1');const after=await state(p,`continued-${width}`);sameToolbar(first,after,after.id);await active(p).locator('.step-previous').click();await p.locator('[data-task-pane="example-1"]:visible').waitFor();const restored=await state(p,`restored-${width}`,{fit:true,range:[6,7]});assert.equal(restored.step,'4');sameToolbar(first,restored,restored.id);await p.close();
  });
  const others=[['m3-domain-range',0,9,7],['m3-domain-range',1,5,6],['m3-rational-functions',0,8,8],['m3-rational-functions',1,8,8],['m3-radical-functions',0,8,6],['m3-radical-functions',1,7,6],['m3-composition-domain',0,4,3],['m3-composition-domain',1,6,6],['m3-inverse-functions',0,10,10],['m3-inverse-functions',1,6,6],['m3-graph-equations',0,12,8],['m3-functions-check',1,14,14]];
- const dense=[['m3-limit-and-value',1,4,7],['m3-derivative-inequalities',0,4,5],['m3-mean-value-theorem',0,6,6],['m3-implicit-derivative',0,3,3],['m3-normal-line',0,3,3.5]];
+ const dense=[['m3-limit-and-value',1,4,7],['m3-derivative-inequalities',0,4,5],['m3-mean-value-theorem',0,4.5,4.5],['m3-implicit-derivative',0,3,3],['m3-normal-line',0,3,3.5]];
  for(const [width,height] of [[320,568],[390,844],[1366,768]])for(const [slug,index,dx,dy] of [...others,...dense])await run(slug+'-'+index+'-'+width,async()=>{
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});listen(p);await ready(p,slug,index);
   // Reach the actual drawing, whether shown alongside the text or on its own.
@@ -52,9 +52,10 @@ try{
    await pane.locator('.step-next').click();
   }
   assert.equal(await figure.count(),1,slug+' expected a visible figure');
-  const moving=!index&&["m3-domain-range","m3-graph-equations"].includes(slug);
+  const chord=slug==="m3-mean-value-theorem";
+  const moving=chord||(!index&&["m3-domain-range","m3-graph-equations"].includes(slug));
   assert.equal(await pane.locator('[data-visual-step]').count(),height<=740&&!moving?1:0,slug+' pairing');
-  const selector=moving?".root-graph":".focused-coordinate";
+  const selector=chord?".tangent-change":moving?".root-graph":".focused-coordinate";
   await p.waitForFunction(s=>document.querySelector('.task-pane:not([hidden]) '+s+' svg[role="img"]')?.getBoundingClientRect().width>0,selector);
   const id=`figure-${slug}-${index}-${width}`;const result=await state(p,id,{fit:true,range:[dx,dy]});assert.ok(result.geometry,id+' missing graph');await p.screenshot({path:out+'/'+id+'.png'});await p.close();
  });

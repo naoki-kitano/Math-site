@@ -432,7 +432,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,578);
+ assert.equal(attached,579);
  assert.equal(paired,649);
 });
 

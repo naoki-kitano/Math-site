@@ -1,10 +1,11 @@
 "use client";
+import {useId} from "react";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {ink,teal,gold} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type TangentChangeTask={mode:"circle"|"level"|"turn"};
+export type TangentChangeTask={mode:"circle"|"level"|"turn"|"parallel"};
 
 // The velocity (-sin t,cos t) starts at the contact point, not at O.
 // Its two legs use exactly the same unit as the radius of the circle.
@@ -71,8 +72,58 @@ function ParallelTangents({t,turn}:{t:number;turn:boolean}){
     })}
   </svg>;
 }
+// The point moves on y = 4/x. Its tangent always passes through it,
+// while the segment through the two endpoints remains fixed.
+const height=(x:number)=>4/x;
+const left=1,right=4;
+export function chordComparison(t:number){
+  const c=(left+right)/2-.5*phase(t,.23,.87);
+  const slope=-4/(c*c);
+  return {left,right,c,height,slope,tangent:(x:number)=>height(c)+slope*(x-c)};
+}
+const plotX=(x:number)=>41+48*x,plotY=(y:number)=>230-48*y;
+const reciprocal=Array.from({length:151},(_,i)=>{
+  const x=.85+i*.025;
+  return `${i?"L":"M"}${plotX(x)} ${plotY(height(x))}`;
+}).join("");
+function ParallelToChord({t}:{t:number}){
+  const clip=useId().replaceAll(":","");
+  const {c,slope,tangent}=chordComparison(t);
+  return <svg viewBox="0 0 286 280" role="img" data-time={t}
+    aria-label="曲線上の点を区間の中点から左へ動かします。横座標が2のとき、接線は両端を結ぶ傾きマイナス1の割線と平行です。">
+    <defs><clipPath id={clip}><rect x={41} y={14} width={216} height={216}/></clipPath></defs>
+    <path d="M35 230H273M41 6V236" stroke={ink} strokeWidth="1.5"/>
+    <Label tex="x" x={269} y={209} width={30}/>
+    <Label tex="y" x={61} y={18} width={30}/>
+    <Label tex="O" x={21} y={250} width={34}/>
+    {[left,2,right].map(x=><g key={x}>
+      <path d={`M${plotX(x)} 226v8`} stroke={ink} strokeWidth="1.5"/>
+      <Label tex={String(x)} x={plotX(x)} y={251} width={22}/>
+    </g>)}
+    {[1,4].map(y=><g key={y}>
+      <path d={`M37 ${plotY(y)}h8`} stroke={ink} strokeWidth="1.5"/>
+      <Label tex={String(y)} x={20} y={plotY(y)} width={28}/>
+    </g>)}
+    <Label tex={"\\frac52"} x={plotX(2.5)} y={254} width={26} height={42}/>
+    <g clipPath={`url(#${clip})`} fill="none">
+      <path stroke={ink} strokeWidth="1.2" strokeDasharray="4 4"
+        d={`M${plotX(2.5)} 230V${plotY(height(2.5))}`}/>
+      <line data-drop="" x1={plotX(c)} x2={plotX(c)} y1="230" y2={plotY(height(c))}
+        stroke={gold} strokeWidth="2" strokeDasharray="5 4"/>
+      <path stroke={teal} strokeWidth="3.4" d={reciprocal}/>
+      <line data-chord="" stroke={ink} strokeWidth="2.5"
+        x1={plotX(left)} y1={plotY(height(left))} x2={plotX(right)} y2={plotY(height(right))}/>
+      {[left,right].map(x=><circle key={x} cx={plotX(x)} cy={plotY(height(x))} fill={ink} r="5"/>)}
+      <line data-moving-slope={slope} stroke={gold} strokeWidth="3.4"
+        x1={plotX(.45)} y1={plotY(tangent(.45))} x2={plotX(3.7)} y2={plotY(tangent(3.7))}/>
+      <circle data-contact="" cx={plotX(c)} cy={plotY(height(c))} r="6" fill={gold} stroke="white" strokeWidth="1"/>
+    </g>
+    <Label tex="c" x={plotX(c)-19} y={206} width={25} color={gold}/>
+  </svg>;
+}
 function Scene({mode,reduced}:TangentChangeTask&{reduced:boolean}){
   const t=useSweep(reduced,mode==="level"?2200:3900);
+  if(mode==="parallel")return <ParallelToChord t={t}/>;
   return mode==="circle"?<CircleVelocity t={t}/>:<ParallelTangents t={t} turn={mode==="turn"}/>;
 }
 export default function TangentChange({task}:{task:TangentChangeTask}){
