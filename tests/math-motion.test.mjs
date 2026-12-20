@@ -16,6 +16,20 @@ test('a sequence of tosses stays together, with breaks allowed between outcomes'
  assert.equal(html.replace(/<[^>]+>/g,''),text);
  assert.ok(!renderToStaticMarkup(React.createElement(MathText,{text:'表の回数を数える。'})).includes('coin-outcome'));
 });
+test('short instructions keep a readable ending without binding the preceding formula or coin outcomes',async()=>{
+ const {MathText}=await loadDisplay("MathText");
+ const render=text=>renderToStaticMarkup(React.createElement(MathText,{text}));
+ for(const verb of ["求め","微分し","答え","因数分解し"]){
+   const phrase=verb+"なさい。";
+   const html=render("$x$ を"+phrase);
+   assert.ok(html.includes('を<span class="question-ending">'+phrase+'</span>'));
+ }
+ const question="表裏、裏表の確率を求めなさい。";
+ const combined=render(question);
+ assert.equal((combined.match(/coin-outcome/g)||[]).length,2);
+ assert.equal(combined.replace(/<[^>]+>/g,''),question);
+ assert.ok(!render("次の二つを比べます。").includes("question-ending"));
+});
 test('inline math gets a breakable space after a Japanese sentence ending',async()=>{
  const {MathText,Formula}=await loadDisplay('MathText');
  const render=text=>renderToStaticMarkup(React.createElement(MathText,{text}));

@@ -161,6 +161,8 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
       setSettled(false);
       // When two terms exchange places, let them cross the center at different times.
       const crossing=flights.some((a,i)=>flights.slice(i+1).some(b=>(a.sx-b.sx)*(a.tx-b.tx)<0));
+      // Leave time to read the general rule before its symbols are replaced.
+      const duration=template?1450:1050;
       const fadeStart=crossing ? .34 : .55,fadeEnd=crossing ? .48 : .7;
       for(const [i,flight] of flights.entries()){
         const delay=crossing ? .4*i/(flights.length-1) : 0;
@@ -178,14 +180,14 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
           ...middle,
           {transform:flight.to,opacity:1,offset:arrival},
           {transform:flight.to,opacity:1,offset:1},
-        ],{duration:900}));
+        ],{duration}));
       }
       if(template&&templateArrows){
         // Keep the surrounding equation visible; only the receiving terms are empty.
         for(const [node,from,to] of [[template,1,0],[target,0,1],[templateArrows,1,0],[finalArrows,0,1]] as const){
           animations.push(node.animate([
             {opacity:from,offset:0},{opacity:from,offset:fadeStart},{opacity:to,offset:fadeEnd},{opacity:to,offset:1},
-          ],{duration:900,fill:"forwards"}));
+          ],{duration,fill:"forwards"}));
         }
       }
       if(typeof elapsed==="number"){

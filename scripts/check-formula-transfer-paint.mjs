@@ -145,6 +145,8 @@ async function inspect(scene,colors,fraction,integralReference) {
       if(!s||!t){errors.push(color+' missing colored source/destination');continue;}
       const close=(a,b)=>Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)<2.5;
       const transform=arrow.getScreenCTM();
+      const hasTip=getComputedStyle(arrow).markerEnd!=="none";
+      if(hasTip!==(fraction===1))errors.push(color+(hasTip?' premature arrowhead':' missing final arrowhead'));
       if(!hasInk(s,rgb))errors.push(color+' missing painted source');
       if(fraction<1){
         const ink=colored(flight,css);

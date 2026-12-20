@@ -64,7 +64,7 @@ export const spaceBanks=[
      {title:"",text:m`$A$ から $B$ への移動は $(6,3,-3)$。$2:1$ なら全体の $\frac23$ 進むので、$A$ に $(4,2,-2)$ を足します。`,tex:m`P(3,4,2)`,drawing:{kind:"space-steps",task:{mode:"divide"}}},
    ]}},
   {...calculationSkill("centroid","三角形の重心","三つの頂点の平均です。",nums.map(n=>point(n,true))),
-   example:{title:"中線のどこが重心？",prompt:m`$A(0,3,6), B(6,0,0), C(-3,3,0)$ を頂点とする三角形の重心 $G$ を求めなさい。`,steps:[
+   example:{title:"中線のどこが重心？",prompt:m`$A(0,3,6)$、$B(6,0,0)$、$C(-3,3,0)$ を頂点とする三角形の重心 $G$ を求めなさい。`,steps:[
      {title:"",text:m`$BC$ の中点を $M$ とします。三頂点を平均するとき、$M$ は $B,C$ の二点分。$G$ は $A$ から $M$ へ $\frac23$ 進んだ点です。`,tex:m`AG:GM=2:1`,drawing:{kind:"space-steps",task:{mode:"median"}}},
      {title:"",text:m`三頂点の座標を足すと $(3,6,6)$。各成分を頂点の数 $3$ で割ります。`,tex:m`G(1,2,2)`},
    ]}}

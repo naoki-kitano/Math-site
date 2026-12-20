@@ -40,6 +40,15 @@ function groupOutcomes(text: string) {
   );
 }
 
+// Keep the short instruction at the end of a problem together. A long
+// object or a formula before it can still wrap at its normal break points.
+function proseGroups(text: string) {
+  if (!text.endsWith("なさい。")) return groupOutcomes(text);
+  const end = text.match(/(?:求め|答え|解き|書き|示し|述べ|計算し|微分し|積分し|表し|残し|調べ|説明し|比べ|描き|直し|確かめ|展開し|因数分解し|判定し|選び|挙げ|決め|し)?なさい。$/);
+  if (!end) return groupOutcomes(text);
+  return <>{groupOutcomes(text.slice(0, end.index))}<span className="question-ending">{end[0]}</span></>;
+}
+
 export function MathText({ text }: { text: string }) {
   const parts = text.split(/(\$[^$]+\$)/g);
   // Keep punctuation with its formula. Treat short names like x 軸 and
@@ -70,6 +79,6 @@ export function MathText({ text }: { text: string }) {
     const suffix = i+1 < parts.length ? opening(i) : "";
     const body = part.slice(prefix.length, part.length - suffix.length);
     const gap = i+1 < parts.length && part.endsWith("。");
-    return <span key={i}>{groupOutcomes(gap ? body + " " : body)}</span>;
+    return <span key={i}>{proseGroups(gap ? body + " " : body)}</span>;
   })}</>;
 }
