@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="limit-value"){
+      check(labels.length===(task.mode==="argument"?8:7),"number line or continuity labels");
     }else if(kind==="limit-branches"){
       check(labels.length===({near:8,far:6,factor:5})[task.mode],"axes, limits and common factors");
     }else if(kind==="sequence-limits"){
@@ -3801,6 +3803,33 @@ export async function sampleLinked(svg,{kind,task}){
       }
     });
   }
+  function limitValue(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const seen=all("foreignObject [data-tex]").map(e=>e.dataset.tex).join(",");
+    if(task.mode==="argument"){
+      check(seen==="x,0,1,2,2-x,0,1,2","argument direction and endpoints");
+      const [x,z]=all("circle[data-value]").map(e=>(val(e,"cx")-106)/116);
+      compare(x,.14+1.72*phase(.06,.91));compare(z,2-x);check(z>0,"log outside domain");
+      const ends=all("circle:not([data-value])");
+      compare(val(ends[0],"cx"),338);compare(val(ends[1],"cx"),106);
+      return;
+    }
+    check(seen==="y,x,0,5,10,5,y=x+5","height at the new point");
+    compare((attr("[data-hole]","cx")-46)/33,5);
+    compare((213-attr("[data-hole]","cy"))/15.5,10);
+    if(task.mode==="hole"){
+      check(!all("[data-defined]").length,"hole filled before definition");
+      check(all("[data-side]").length===2,"both sides approach the hole");
+      all("[data-side]").forEach((dot,i)=>{
+        const x=(val(dot,"cx")-46)/33,y=(213-val(dot,"cy"))/15.5;
+        compare(x,5+(i?1:-1)*(2.55-2.09*phase(.06,.93)));
+        compare(y,(x*x-25)/(x-5));check(x!==5,"used excluded point");
+      });
+    }else{
+      compare(attr("[data-defined]","cx"),211);compare(attr("[data-defined]","cy"),58);
+      compare(attr("[data-defined]","r"),7*phase(.26,.7));
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6601,6 +6630,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="term-and-sum")termAndSum(t);
       else if(kind==="sequence-limits")sequenceLimits(t);
       else if(kind==="limit-branches")limitBranches(t);
+      else if(kind==="limit-value")limitValue(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

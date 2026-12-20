@@ -20,7 +20,6 @@ export const limitFigures:Record<string,Record<number,Diagram>>={
   0:{title:"左と右で異なる高さ",description:"$x<0$ では $-1$、$x>0$ では $1$。$x=0$ の左右がつながりません。",xRange:[-3,3],yRange:[-2,2],curves:[{label:"$y=\\frac{|x|}{x}$（$x\\ne0$）",value:()=>-1,to:0},{label:"",value:()=>1,from:0}],points:[{x:0,y:-1,open:true,label:"左極限 $-1$"},{x:0,y:1,open:true,label:"右極限 $1$"}]},
  },
  "m3-continuity":{
-  0:{title:"約分しても穴は残る",description:"元の式は $x=1$ で分母が $0$ です。",xRange:[-.7,2.7],yRange:[-.35,4],keyTicks:{x:[1,2],y:[1,2,3]},curves:[{label:"$y=x+1$（$x\\ne1$）",value:x=>x+1}],points:[{x:1,y:2,open:true,label:"欠けている点 $(1,2)$"}]},
   1:{title:"傾きは違っても点はつながる",description:"左右の直線が $(0,1)$ で出会います。",xRange:[-2,1.45],yRange:[-1.45,4.2],keyTicks:{x:[-1,1],y:[1,3]},curves:[{label:"$y=x+1$（$x<0$）",value:x=>x+1,to:0},{label:"$y=2x+1$（$x\\ge0$）",value:x=>2*x+1,from:0,color:blue}],points:[{x:0,y:1,label:""}]}
  },
  "m3-intermediate-value":{

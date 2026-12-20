@@ -287,7 +287,7 @@ test('function limit diagrams preserve holes, branches and strict mathematical l
   .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {limitFigures}=await import(url(compiled));
  const figures=Object.values(limitFigures).flatMap(Object.values);
- assert.equal(figures.length,7);
+ assert.equal(figures.length,6);
  assert.equal(limitFigures['m3-trigonometric-limits']?.[0],undefined);
  const walk=v=>{
   if(typeof v==='string'){for(const [,tex] of v.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});}

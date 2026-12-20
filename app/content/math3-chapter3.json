@@ -434,16 +434,18 @@
           ]
         },
         {
-          "title": "恒等式で基本形へ",
-          "prompt": "$\\lim_{x\\to0}\\frac{1-\\cos x}{x^2}$ を求めなさい。",
+          "title": "半角を分母にも作る",
+          "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos x}{x^2}$ を求めなさい。",
           "steps": [
             {
               "title": "着目する",
-              "text": "半角公式 $1-\\cos x=2\\sin^2\\frac{x}{2}$ で、正弦の基本極限へ直します。"
+              "text": "半角公式を使い、$u=\\dfrac x2$ とおきます。分母では $x=2u$ も二乗します。",
+              "tex": "1-\\cos x=2\\sin^2u,\\quad x^2=4u^2"
             },
             {
               "title": "計算して確かめる",
-              "text": "$\\frac{2\\sin^2 (\\frac{x}{2})}{x^2}=\\frac{1}{2}(\\frac{\\sin (\\frac{x}{2})}{\\frac{x}{2}})^2\\to\\frac{1}{2}$。"
+              "text": "$u\\to0$ のとき $\\dfrac{\\sin u}{u}\\to1$ を使います。",
+              "tex": "\\dfrac{2\\sin^2u}{4u^2}=\\dfrac12\\left(\\dfrac{\\sin u}{u}\\right)^2\\to\\dfrac12"
             }
           ]
         }
@@ -482,16 +484,32 @@
       "rule": "$\\log x$ は「$e$ の何乗が $x$ になるか」を表します。例えば $e^0=1$ なので $\\log1=0$ です。",
       "examples": [
         {
-          "title": "底の極限を読む",
-          "prompt": "$\\lim_{n\\to\\infty}(1+\\frac{1}{n})^{2n}$ を求めなさい。",
+          "title": "指数を二つに分ける",
+          "prompt": "$\\displaystyle\\lim_{n\\to\\infty}\\left(1+\\dfrac1n\\right)^{2n}$ を求めなさい。",
           "steps": [
             {
               "title": "着目する",
-              "text": "基本のまとまりの二乗です。"
+              "text": "$e$ の定義にある $n$ 乗を作るため、先に $n$ 乗してから二乗します。",
+              "tex": "\\left(1+\\dfrac1n\\right)^{2n}=\\left\\{\\left(1+\\dfrac1n\\right)^n\\right\\}^2",
+              "transfer": {
+                "source": "2n=\\textcolor{#176c82}{n}\\cdot \\textcolor{#936114}{2}",
+                "target": "\\left\\{\\left(1+\\dfrac1n\\right)^{\\textcolor{#176c82}{n}}\\right\\}^{\\textcolor{#936114}{2}}",
+                "parts": [
+                  {
+                    "tex": "n",
+                    "color": "#176c82"
+                  },
+                  {
+                    "tex": "2",
+                    "color": "#936114"
+                  }
+                ]
+              }
             },
             {
               "title": "計算して確かめる",
-              "text": "$((1+\\frac{1}{n})^n)^2\\to e^2$。"
+              "text": "中の $n$ 乗が $e$ に近づくので、全体は $e^2$ に近づきます。",
+              "tex": "\\left\\{\\left(1+\\dfrac1n\\right)^n\\right\\}^{2}\\to e^2"
             }
           ]
         },
@@ -545,30 +563,40 @@
       "rule": "内側の式を基本極限の変数に合わせます。対数の真数が正となる近くの範囲も確かめます。",
       "examples": [
         {
-          "title": "グラフの端の振る舞い",
-          "prompt": "$\\lim_{x\\to+\\infty}e^{-x}$ と $\\lim_{x\\to0+0}\\log x$ を求めなさい。",
+          "title": "指数と真数の行き先",
+          "prompt": "$\\displaystyle\\lim_{x\\to+\\infty}e^{-x}$ と $\\displaystyle\\lim_{x\\to2-0}\\log(2-x)$ を求めなさい。",
           "steps": [
             {
               "title": "着目する",
-              "text": "$e^{-x}$ では指数が小さくなります。$\\log x$ では、何乗すると $0$ に近づくかを考えます。"
+              "text": "$x\\to+\\infty$ で指数は $-x\\to-\\infty$。したがって $e^{-x}\\to0$ です。"
             },
             {
               "title": "計算して確かめる",
-              "text": "$-x\\to-\\infty$ より $e^{-x}\\to0$。$\\log x$ は $e^y=x$ を満たす $y$ なので、$x\\to0+0$ では $y\\to-\\infty$。"
+              "text": "$x$ は $2$ より小さいので真数は正です。$2-x\\to0+0$ となり、$\\log(2-x)\\to-\\infty$ です。",
+              "tex": "x\\to2-0\\quad\\Rightarrow\\quad 2-x\\to0+0",
+              "drawing": {
+                "kind": "limit-value",
+                "task": {
+                  "mode": "argument"
+                },
+                "workingTex": ""
+              }
             }
           ]
         },
         {
-          "title": "中身を基本形にそろえる",
-          "prompt": "$\\lim_{x\\to0}\\frac{e^{2x}-1}{x}$ を求めなさい。",
+          "title": "指数と分母をそろえる",
+          "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{e^{2x}-1}{x}$ を求めなさい。",
           "steps": [
             {
               "title": "着目する",
-              "text": "基本形 $\\frac{e^t-1}{t}$ の $t$ は $2x$。分母も $2x$ にそろえます。"
+              "text": "指数と同じ $2x$ を分母に作ります。分母を $2$ 倍した分、分数の外に $2$ を掛けます。",
+              "tex": "\\dfrac{e^{2x}-1}{x}=2\\cdot\\dfrac{e^{\\textcolor{#176c82}{2x}}-1}{\\textcolor{#176c82}{2x}}"
             },
             {
               "title": "計算して確かめる",
-              "text": "$\\frac{e^{2x}-1}{x}=2\\frac{e^{2x}-1}{2x}$。$2x\\to0$ なので $2\\cdot1=2$。"
+              "text": "$t=2x$ とおくと $t\\to0$。右の分数に基本極限を使えます。",
+              "tex": "2\\cdot\\dfrac{e^t-1}{t}\\to2\\cdot1=2"
             }
           ]
         }
@@ -609,15 +637,31 @@
       "examples": [
         {
           "title": "欠けた点を補う",
-          "prompt": "$f(x)=\\frac{x^2-1}{x-1}$（$x\\ne1$）が $x=1$ で連続になるように $f(1)$ を決めなさい。",
+          "prompt": "$f(x)=\\dfrac{x^2-25}{x-5}$（$x\\ne5$）を $x=5$ で連続にする $f(5)$ は？",
           "steps": [
             {
               "title": "着目する",
-              "text": "$x\\ne1$ なら $x-1$ で割れるので、$f(x)=\\frac{(x-1)(x+1)}{x-1}=x+1$。"
+              "text": "$x\\ne5$ では $x^2-25=(x-5)(x+5)$ なので、$f(x)=x+5$。$x=5$ の点だけが欠けています。",
+              "tex": "f(x)=x+5\\quad(x\\ne5)",
+              "drawing": {
+                "kind": "limit-value",
+                "task": {
+                  "mode": "hole"
+                },
+                "workingTex": ""
+              }
             },
             {
               "title": "",
-              "text": "$x\\to1$ で $x+1\\to2$。この極限に合わせて $f(1)=2$ と定めます。"
+              "text": "左右から $5$ に近づくと $x+5\\to10$。極限と点の値が一致するように $f(5)=10$ と定めます。",
+              "tex": "\\lim_{x\\to5}f(x)=10=f(5)",
+              "drawing": {
+                "kind": "limit-value",
+                "task": {
+                  "mode": "fill"
+                },
+                "workingTex": ""
+              }
             }
           ]
         },
@@ -746,15 +790,16 @@
         },
         {
           "title": "連続性から解の存在へ",
-          "prompt": "中間値の定理を使って、$x^3+x-2=0$ が $0<x<2$ に解をもつことを示しなさい。",
+          "prompt": "中間値の定理を使って、$x^3+x-4=0$ が $1<x<2$ に解をもつことを示しなさい。",
           "steps": [
             {
               "title": "両端での値",
-              "text": "$f(x)=x^3+x-2$ は多項式なので $[0,2]$ で連続です。$f(0)=-2$、$f(2)=8$ です。"
+              "text": "$f(x)=x^3+x-4$ は多項式なので、閉区間 $[1,2]$ で連続です。",
+              "tex": "f(1)=-2,\\qquad f(2)=6"
             },
             {
               "title": "間の値を取る",
-              "text": "$-2<0<8$ です。中間値の定理より $0<c<2$ で $f(c)=0$ となる $c$ があるので、この区間に少なくとも一つ解があります。"
+              "text": "$f(1)<0<f(2)$ です。中間値の定理より、$f(c)=0$ を満たす $c$ が $1<c<2$ に少なくとも一つあります。"
             }
           ]
         }
