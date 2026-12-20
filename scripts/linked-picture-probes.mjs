@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="count-shares"){
+      check(labels.length===({class:2,red:2,complement:7,estimate:6})[task.mode],"counts, chances or estimate missing");
     }else if(kind==="ordered-centers"){
       check(labels.length===(task.mode==="median"?5:10),"all observations and their averages");
     }else if(kind==="height-change"){
@@ -3601,6 +3603,43 @@ export async function sampleLinked(svg,{kind,task}){
       }
     });
   }
+  function countShares(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="class"){
+      const rows=all("[data-row]");
+      check(rows.length===32,"missing observations");
+      rows.forEach((n,i)=>{
+        const row=Math.floor(i/8);
+        compare(val(n,"cy"),53+row*34-(row?0:12*phase(.46,.76)));
+        compare(val(n,"fill-opacity"),.15+(row?0:.85*phase(.13,.46)));
+      });
+      return;
+    }
+    if(task.mode==="estimate"){
+      const table=all("[data-estimate]");
+      check(table.length===2,"both counts");
+      table.forEach((n,i)=>{
+        const cells=[...n.querySelectorAll("[data-tex]")].map(e=>e.dataset.tex);
+        check(cells.join()===(i?String.raw`15,\times20,\text{約}\,300`:String.raw`100,\times20,2000`),"factor or estimate");
+        compare(val(n.querySelector("g:last-child"),"opacity"),i?phase(.84,.94):1);
+      });
+      return;
+    }
+    const cards=task.mode==="complement",outcomes=all("[data-outcome]");
+    check(outcomes.length===(cards?5:7),"same chance per item");
+    outcomes.forEach((g,i)=>{
+      const chosen=cards?i>0:i<5;
+      const y=95-(chosen?58*phase(.16,.64):0);
+      if(cards){
+        compare(val(g.querySelector("rect"),"y")+30,y);
+        compare(Number(g.querySelector("[data-tex]").dataset.tex),i+1);
+      }else{
+        const circle=g.querySelector("circle");
+        compare(val(circle,"cy"),y);
+        check(circle.getAttribute("fill")===(chosen?"#b3413f":"white"),"ball colour");
+      }
+    });
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6395,6 +6434,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="pythagoras-use")pythagorasUse(t);
       else if(kind==="height-change")heightChange(t);
       else if(kind==="ordered-centers")orderedCenters(t);
+      else if(kind==="count-shares")countShares(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

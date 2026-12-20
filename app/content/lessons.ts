@@ -69,6 +69,7 @@ export type StepDrawing = {
   | {kind:"section"; task: import("../lib/segment-division").Section}
   | {kind:"right-triangle";task:import("../lib/trig-sides").TrigSides}
   | {kind:"parametric-strip";task:import("../lib/parametric-strip").StripPath}
+  | {kind:"count-shares";task:import("../components/CountShares").ShareTask}
   | {kind:"ordered-centers";task:import("../components/OrderedCenters").OrderedTask}
   | {kind:"height-change";task:import("../components/HeightChange").HeightChangeTask}
   | {kind:"pythagoras-use";task:import("../components/PythagorasUse").PythagorasTask}
