@@ -9,13 +9,14 @@ function Table({task,reduced}:{task:InterestBasisTask;reduced:boolean}){
  const t=useSweep(reduced,4400);
  const compound=task.mode==="compound";
  const principal=5000;
+ const rows:{base:number;interest:number;balance:number}[]=[];
  let balance=principal;
- const rows=Array.from({length:3},()=>{
+ for(let year=1;year<=3;year++){
    const base=compound?balance:principal;
    const interest=base/10;
    balance+=interest;
-   return {base,interest,balance};
- });
+   rows.push({base,interest,balance});
+ }
  return <svg role="img" data-time={t} viewBox="0 0 356 212" fill="none" aria-label={
     (compound?"前年末の残高が翌年の利息のもと。":"元金が毎年の利息のもと。")+
     rows.map(({base,interest,balance},i)=>`${i+1}年目は${base}円に利息${interest}円、残高${balance}円。`).join("")}>

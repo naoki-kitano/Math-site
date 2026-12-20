@@ -9,7 +9,7 @@ export type SpaceTask={mode:"project"|"distance"|"difference"|"dot"|"angle"|"div
 function Projection({t}:{t:number}){
   // Parallel projection. Vary y alone so that the foot lies in the xz plane.
   const at=(y:number):Point=>[111+37*2-23*y,175-15*y-33*3];
-  const p=at(-4),h=at(0),q=at(-4*(1-phase(t,.1,.78)));
+  const p=at(-4),q=at(-4*(1-phase(t,.1,.78)));
   return <svg viewBox="0 0 360 208" data-time={t} role="img" aria-label="P から y 軸に平行に 4 進み、xz 平面上の H に着く。x は 2、z は 3 のまま。">
     <path d="M111 175H261V39H111Z" fill="#e1f2ee"/>
     <path d="M111 29V175H296 M111 175L19 115" stroke={ink} strokeWidth="2" fill="none"/>

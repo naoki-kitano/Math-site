@@ -2035,7 +2035,7 @@ export async function sampleLinked(svg,{kind,task}){
     if(t===1)check(all("[data-tex]").at(-1).dataset.tex.endsWith("+"+(a-5*q)),"wrong remainder");
   }
 
-  function residueSteps(t){
+  function residueSteps(){
     if(task.mode==="subtract"){
       const left=all("[data-left]");
       check(left.length===5,"missing subtraction");
@@ -5960,7 +5960,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="factor-choices")factorChoices(t);
       else if(kind==="common-factors")commonFactors(t);
       else if(kind==="remainder-shift")remainderShift(t);
-      else if(kind==="residue-steps")residueSteps(t);
+      else if(kind==="residue-steps")residueSteps();
       else if(kind==="euclidean-cut")euclideanCut(t);
       else if(kind==="lattice-solutions")latticeSolutions(t);
       else if(kind==="decimal-shift")decimalShift(t);

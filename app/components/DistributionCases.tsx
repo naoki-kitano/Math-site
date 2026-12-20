@@ -108,13 +108,12 @@ function Boundary({t}:{t:number}){
  const slide=phase(t,.18,.8);
  const boundary=x(74+.5*slide);
  // The right endpoint of the selected bars is half a unit beyond 74.
+ const bars:{k:number;q:number}[]=[];
  let probability=.8**400;
- for(let k=0;k<71;k++)probability*=.25*(400-k)/(k+1);
- const bars=Array.from({length:7},(_,i)=>{
-   const q=probability,k=71+i;
+ for(let k=0;k<=77;k++){
+   if(k>=71)bars.push({k,q:probability});
    probability*=.25*(400-k)/(k+1);
-   return {k,q};
- });
+ }
  return <svg role="img" data-time={t} viewBox="0 0 358 195" fill="none"
    aria-label="71回から77回を拡大。74回以下には74の棒も含むので、境界を74の中心から右端の74.5まで動かす。">
    {bars.map(({k,q})=><g key={k}>
