@@ -57,12 +57,16 @@ test('inline math gets a breakable space after a Japanese sentence ending',async
  assert.equal(render('ここ。'),'<span>ここ。</span>');
 });
 
-test('the numerical Pythagoras triangle belongs to its matching example after the proof',async()=>{
- const {default:Diagram}=await loadDisplay('JuniorDiagrams');
- const paint=(index,exampleId)=>renderToStaticMarkup(React.createElement(Diagram,{slug:'jr-pythagoras',index,exampleId}));
- assert.equal(paint(0,'area-proof'),'');
- assert.match(paint(1,'hypotenuse'),/data-tex="9\^2\+12\^2=c\^2"/);
- assert.equal(paint(2,'leg'),'');
+test('the frame and the order of the growing squares follow the proof and the unknown side',async()=>{
+ const {lessons}=await import(contentModule(new URL('../app/content/lessons.ts',import.meta.url)));
+ const examples=lessons.find(l=>l.slug==='jr-pythagoras').examples;
+ assert.deepEqual(examples.map(e=>e.steps[0].drawing.task.mode),['frame','hypotenuse','leg']);
+ for(const example of examples.slice(1)){
+   const {tex,drawing}=example.steps[0];
+   const {a,b,mode}=drawing.task,c=Math.hypot(a,b);
+   assert.equal(drawing.kind,'pythagoras-use');
+   assert.equal(tex,mode==="leg"?`b^2=${c}^2-${a}^2=${b*b},\\quad b=${b}`:`c^2=${a}^2+${b}^2=${c*c},\\quad c=${c}`);
+ }
 });
 
 test('the nested areas are labelled in the proof and the coefficient example contains only its calculation',async()=>{

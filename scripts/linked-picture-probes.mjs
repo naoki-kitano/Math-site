@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="pythagoras-use"){
+      check(labels.length===3,"frame dimensions or square areas");
     }else if(kind==="inscribed-angle"){
       check(labels.length===8,"name angles and endpoints");
     }else if(kind==="figure-match"){
@@ -3526,6 +3528,28 @@ export async function sampleLinked(svg,{kind,task}){
       check(label.querySelector("[data-tex]").dataset.tex===(i?2*half:half)+"^\\circ","angle value");
     }
   }
+  function pythagorasUse(t){
+    const grow=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="frame"){
+      compare(attr("[data-extra]","width"),46*grow(.2,.8));
+      compare(attr("[data-frame]","width")-attr("[data-extra]","width"),184);
+      compare(attr("[data-frame]","height"),184);
+      check(required("[data-triangles]").getAttribute("d")==="M134 38H249V107H134ZM65 107H134V222H65Z","moved triangles");
+      return;
+    }
+    const leg=task.mode==="leg",known=grow(.09,.44),unknown=grow(.52,.89);
+    const a=required('[data-area="a"]'),b=required('[data-area="b"]'),c=required('[data-area="c"]').points;
+    const x=val(a,"x"),y=val(a,"y"),w=val(a,"width"),h=val(b,"height");
+    compare(w/task.a,h/task.b);
+    compare(val(a,"height"),w*known);
+    compare(val(b,"width"),h*(leg?unknown:known));
+    compare(val(b,"x")+val(b,"width"),x);
+    compare(val(b,"y")+val(b,"height"),y);
+    const q=leg?known:unknown;
+    [[x,y-h],[x+w,y],[x+w+h*q,y-w*q],[x+h*q,y-h-w*q]].forEach(([u,v],i)=>{
+      compare(c[i].x,u);compare(c[i].y,v);
+    });
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6317,6 +6341,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="reading-graphs")readingGraphs(t);
       else if(kind==="congruent-triangles")congruentTriangles(t);
       else if(kind==="inscribed-angle")inscribedAngle(t);
+      else if(kind==="pythagoras-use")pythagorasUse(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

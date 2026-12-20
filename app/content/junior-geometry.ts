@@ -149,7 +149,19 @@ export const geometryBanks=[
      {title:"",text:m`半径 $OP$ と $OB$ が等しいので、$\angle PBO$ も $23^\circ$ です。外角は等しい二つの角の和です。`,tex:m`\angle AOB=23^\circ+23^\circ=46^\circ`,drawing:{kind:"inscribed-angle",task:{mode:"central",half:23},workingTex:""}},
    ]}}
  ],sec[0]),
- J(chapter,"pythagoras","三平方の定理","同じ4枚の直角三角形を使って、斜辺とほかの二辺を結ぶ式を導きます。",[m`直角を挟む辺を $a,b$、斜辺を $c$ とすると $a^2+b^2=c^2$。直角でない三角形にそのまま使うことはできません。`,m`逆に、三角形の最も長い辺を $c$ として $a^2+b^2=c^2$ なら、辺 $c$ の向かいの角は直角です。`],"斜辺の長さを求めるときは残りの二辺の二乗を足し、他の辺なら斜辺の二乗から引きます。長さなので正の平方根をとります。",[areaProof,S("hypotenuse","斜辺を求める","二つの二乗を足します。",ns.map(n=>pythagoras(n))),S("leg","直角を挟む辺","斜辺の二乗から引きます。",ns.map(n=>pythagoras(n,true)))],sec[1]),
+ J(chapter,"pythagoras","三平方の定理","同じ4枚の直角三角形を使って、斜辺とほかの二辺を結ぶ式を導きます。",[m`直角を挟む辺を $a,b$、斜辺を $c$ とすると $a^2+b^2=c^2$。直角でない三角形にそのまま使うことはできません。`,m`逆に、三角形の最も長い辺を $c$ として $a^2+b^2=c^2$ なら、辺 $c$ の向かいの角は直角です。`],"斜辺の長さを求めるときは残りの二辺の二乗を足し、他の辺なら斜辺の二乗から引きます。長さなので正の平方根をとります。",[
+  {...areaProof,example:{prompt:"同じ4枚の三角形を、重ならないように別の枠に並べ直します。余白の面積は必ず等しくなりますか。",steps:[
+     {title:"",text:"いいえ。枠だけを広げると帯の分だけ余白が増えます。引く面積が同じなので、枠の面積も等しくする必要があります。",drawing:{kind:"pythagoras-use",task:{mode:"frame"}}},
+   ]}},
+  {...S("hypotenuse","斜辺を求める","二つの二乗を足します。",ns.map(n=>pythagoras(n))),
+   example:{prompt:m`直角を挟む二辺が $5,\ 12$ の三角形で、斜辺の長さ $c$ を求めなさい。`,steps:[
+     {title:"",text:m`直角の向かいが斜辺です。斜辺上の正方形の面積は、ほかの二つの和です。長さは正の値を取ります。`,tex:m`c^2=5^2+12^2=169,\quad c=13`,drawing:{kind:"pythagoras-use",task:{mode:"hypotenuse",a:5,b:12}}},
+   ]}},
+  {...S("leg","直角を挟む辺","斜辺の二乗から引きます。",ns.map(n=>pythagoras(n,true))),
+   example:{prompt:m`直角三角形の斜辺が $17$、ほかの一辺が $8$ です。残りの辺の長さ $b$ を求めなさい。`,steps:[
+     {title:"",text:m`斜辺に作った正方形の面積から $8^2$ を引きます。$b$ は長さなので正です。`,tex:m`b^2=17^2-8^2=225,\quad b=15`,drawing:{kind:"pythagoras-use",task:{mode:"leg",a:8,b:15}}},
+   ]}}
+ ],sec[1]),
  J(chapter,"area-volume","面積・体積と高さ","底辺や底面を決めると、高さを測る向きはそれに垂直です。",["三角形の面積は、底辺の長さと高さの積の半分です。",m`柱の体積は底面積と高さの積です。底面積と高さが同じなら、錐の体積は柱の $\frac13$ です。`],"三角形や角錐の高さは、頂点から底辺を含む直線や底面を含む平面に下ろした垂線の長さです。",[S("area","三角形の面積","底辺に対応する高さを使います。",triangleAreas),S("volume","錐の体積",m`錐の体積は、底面積と高さが同じ柱の体積の $\frac13$ です。立方体から作れる角錐でこの割合を確かめます。`,[cubeVolume,...ns.slice(1).map(n=>measure(n,true))])],sec[1])
 ];
 function matchingAngle(order:string,a:number,c:number){
