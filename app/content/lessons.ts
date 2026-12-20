@@ -65,10 +65,11 @@ export type StepDrawing = {
   | {kind:"foot"; task: import("../lib/line-gap").LineGap}
   | {kind:"direction"; task: import("../lib/line-direction").Direction}
   | {kind:"fixed"; task: import("../lib/fixed-line").FixedLine}
-  | {kind:"slope"; task: import("../lib/point-gap").Endpoints}
+  | {kind:"slope"; task: import("../lib/point-gap").Endpoints & {numericChanges?:true}}
   | {kind:"section"; task: import("../lib/segment-division").Section}
   | {kind:"right-triangle";task:import("../lib/trig-sides").TrigSides}
   | {kind:"parametric-strip";task:import("../lib/parametric-strip").StripPath}
+  | {kind:"reading-graphs";task:import("../components/ReadingGraphs").ReadingTask}
   | {kind:"ratio-table";task:import("../components/RatioTable").RatioTableTask}
   | {kind:"square-choices";task:import("../components/SquareChoices").SquareChoiceTask}
   | {kind:"equation-moves";task:import("../components/EquationMoves").EquationTask}

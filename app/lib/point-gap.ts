@@ -10,10 +10,10 @@ export function displacement({a,b}:Endpoints){
 }
 
 // The two measured changes are already the reduced slope in some cases.
-export function slopeRule(dx:number,dy:number,x=String(dx),y=String(dy)){
+export function slopeRule(dx:number,dy:number,x=String(dx),y=String(dy),showName=true){
   const value=fraction(dy,dx);
   const quotient="\\frac{"+dy+"}{"+dx+"}";
-  return "m=\\dfrac{"+y+"}{"+x+"}"+(value===quotient?"":"="+value);
+  return (showName?"m=":"")+"\\dfrac{"+y+"}{"+x+"}"+(value===quotient?"":"="+value);
 }
 
 // Both directions use the same scale. A zero component leaves a single

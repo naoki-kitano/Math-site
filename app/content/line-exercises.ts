@@ -69,7 +69,7 @@ function work(line:LineData,guided:boolean){
   return line.mode==="fixed"?fixedLine(line.fixed,guided):twoPoints(line,guided);
 }
 export function lineExample({line,...entry}:Pick<Example,"title"|"id"|"guidedIds">&{line:LineData}):Example{
-  const {prompt,steps}=work(line,false);
+  const {prompt,steps}:Pick<Example,"prompt"|"steps">=work(line,false);
   if(line.mode==="equation"){
     const {a,b}=line.points,{dx,dy}=displacement(line.points);
     if(dx&&dy&&a[0]){

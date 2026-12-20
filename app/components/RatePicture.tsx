@@ -53,9 +53,9 @@ function Graph({task,reduced}:{task:RateTask;reduced:boolean}){
       </g>
       <line x1={startX} y1={startY} x2={startX+157*line} y2={startY-scaleY*data.rise*line}
         data-chord="" stroke={ink} strokeWidth="3"/>
-      {run===1&&<Label x={turn===1?164:141} y={startY-(turn===1?31:22)} tex={signed(data.run)} color={runColor} width={60}/>}
+      {run===1&&<Label x={at>0?195:turn===1?164:141} y={startY-(turn===1?31:22)} tex={signed(data.run)} color={runColor} width={60}/>}
       {rise===1&&<Label x={turn===1?278:222} y={(startY+y(data.finish))/2} tex={signed(data.rise)} color={riseColor} width={58}/>}
-      <Label x={42} y={startY+2} tex={coord(at,start)} width={84}/>
+      <Label x={at>0?57:42} y={at>0?startY-32:startY+2} tex={coord(at,start)} width={84}/>
       <Label x={293} y={y(data.finish)+5} tex={coord(data.end,data.finish)} width={84}/>
       <circle cx={x(data.end)} cy={y(data.finish)} r="5" fill={ink}/>
     </>:<>

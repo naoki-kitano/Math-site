@@ -120,8 +120,26 @@ test('junior example graphs keep the points asked for in that example',async()=>
  }
  assert.equal(read.steps[0].drawing.task.slope,undefined);
  assert.equal(check.steps[0].drawing.task.slope,-2);
- assert.match(paint('jr-quadratic-function','symmetry'),/data-tex="18"/);
- assert.equal(paint('jr-quadratic-function','rate'),'');
+ for(const l of lessons.filter(l=>["jr-linear-function","jr-quadratic-function"].includes(l.slug))){
+   assert.equal(l.examples.length,2);
+   for(const example of l.examples){
+     assert.equal(paint(l.slug,example.id),'');
+     assert.ok(example.steps[0].drawing);
+   }
+ }
+ const [line,slope,symmetry,rate]=["jr-linear-function","jr-quadratic-function"].flatMap(k=>lessons.find(l=>l.slug===k).examples);
+ assert.match(line.prompt,/y=-2x\+4/);
+ assert.equal(line.steps[0].drawing.task.mode,"line");
+ const {a,b}=slope.steps[0].drawing.task;
+ assert.equal(slope.steps[0].drawing.task.numericChanges,true);
+ assert.equal((b[1]-a[1])/(b[0]-a[0]),-1.5);
+ assert.ok(slope.steps[0].tex.endsWith("=-\\dfrac32"));
+ assert.match(symmetry.prompt,/y=-x\^2/);
+ assert.equal(symmetry.steps[0].drawing.task.mode,"reflection");
+ const {at,end,curve}=rate.steps[0].drawing.task;
+ assert.deepEqual(curve,[0,1,0,0]);
+ assert.equal(end-at,2);
+ assert.equal((end**2-at**2)/(end-at),4);
 });
 
 test('clarity revisions preserve mathematical reasons rather than generic instructions',async()=>{

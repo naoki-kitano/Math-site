@@ -9,16 +9,18 @@ const m=String.raw;
 const tint=(color:string,t:string)=>"\\textcolor{"+color+"}{"+t+"}";
 const square=(n:number,color:string)=>tint(color,n<0?"("+n+")":String(n))+"^2";
 
+type TraceTask=Endpoints&{numericChanges?:true};
 type Mode="distance"|"slope"|"components";
-function Trace({task,reduced,mode}:{task:Endpoints;reduced:boolean;mode:Mode}){
+function Trace({task,reduced,mode}:{task:TraceTask;reduced:boolean;mode:Mode}){
   const slope=mode==="slope",vector=mode==="components";
   const t=useSweep(reduced,4100);
   const {ax,ay,bx,by,cx,dx,dy,sx,sy,axis,x,y,startOffset,endOffset,xLabel,yLabel,progress,show}=gapFrame(task,t);
   const direction=Math.atan2(by-ay,bx-ax);
+  const signed=(n:number)=>(n>0?"+":"")+n;
   const abstract=vector
     ?m`\overrightarrow{AB}=(${tint(teal,String(dx))},${tint(amber,String(dy))})`
     :slope
-    ?dx===0?"x="+task.a[0]:slopeRule(dx,dy,tint(teal,String(dx)),tint(amber,String(dy)))
+    ?dx===0?"x="+task.a[0]:slopeRule(dx,dy,tint(teal,String(dx)),tint(amber,String(dy)),!task.numericChanges)
     :axis
     ?m`AB=\left|${tint(dx?teal:amber,String(dx||dy))}\right|=${Math.abs(dx||dy)}`
     :"AB^2="+square(dx,teal)+"+"+square(dy,amber);
@@ -50,14 +52,14 @@ function Trace({task,reduced,mode}:{task:Endpoints;reduced:boolean;mode:Mode}){
     <circle cx={ax} cy={ay} r="4.7" fill={ink}/><circle cx={bx} cy={by} r="4.7" fill={ink}/>
     <Label x={horizontal?ax:ax-startOffset*(sx||1)} y={horizontal?ay-23:ay} width={125} color={ink} tex={"A("+task.a+")"}/>
     <Label x={dx?bx:bx-69} y={dx?by-22*(sy||1):by} width={125} color={ink} tex={"B("+task.b+")"}/>
-    <g opacity={xLabel}><Label x={dx?cx:bx-57} y={dx?ay+23*(sy||1):92} width={100} color={dx?teal:ink} tex={m`\Delta x=${dx}`}/></g>
-    <g opacity={yLabel}><Label x={dy?bx+endOffset*(sx||1):cx} y={dy?92:147} width={100} color={dy?amber:ink} tex={m`\Delta y=${dy}`}/></g>
+    <g opacity={xLabel}><Label x={dx?cx:bx-57} y={dx?ay+23*(sy||1):92} width={100} color={dx?teal:ink} tex={task.numericChanges?signed(dx):m`\Delta x=${dx}`}/></g>
+    <g opacity={yLabel}><Label x={dy?bx+endOffset*(sx||1):cx} y={dy?92:147} width={100} color={dy?amber:ink} tex={task.numericChanges?signed(dy):m`\Delta y=${dy}`}/></g>
     {show>0&&<g data-rule="" opacity={show}>{slope?<foreignObject x="0" y="176" width="350" height="82"><div className="moving-label slope-result"><Formula tex={abstract} display/></div></foreignObject>:
         <Label x={175} y={192} width={330} color={ink} tex={abstract}/>}</g>}
   </svg>;
 }
 
-export default function DisplacementPicture({task,mode="distance"}:{task:Endpoints;mode?:Mode}){
+export default function DisplacementPicture({task,mode="distance"}:{task:TraceTask;mode?:Mode}){
   return <MovingFigure className="distance-picture" data-passage={mode==="distance"?"displacement":mode}>
     {reduced=><Trace task={task} reduced={reduced} mode={mode}/>}
   </MovingFigure>;
