@@ -67,9 +67,9 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
    {label:'対応する点を使う',text:m`$f(x)=x^2$（$x>0$）の逆関数を $g$ とし、$g'(4)$ を求めます。$f(a)=b$ に対応する点で、傾きは逆数になります。`,formulas:[m`g'(b)=\dfrac1{f'(a)}`]},
    {label:'入力と出力を交換する',text:m`$f(2)=4$ なので、逆関数への入力 $4$ に対応する元の入力は $2$ です。`,formulas:[],motion:{
     source:m`f({\color{#176c82}{2}})={\color{#936114}{4}}`,
-    template:m`g({\color{#936114}{b}})={\color{#176c82}{a}}`,
-    target:m`g({\color{#936114}{4}})={\color{#176c82}{2}}`,
-    parts:[{tex:m`\color{#176c82}{2}`,color:'#176c82'},{tex:m`\color{#936114}{4}`,color:'#936114'}]
+    template:m`\Rightarrow g({\color{#936114}{b}})={\color{#176c82}{a}}`,
+    target:m`\Rightarrow g({\color{#936114}{4}})={\color{#176c82}{2}}`,
+    parts:[{tex:m`\color{#176c82}{2}`,color:'#176c82',around:'above'},{tex:m`\color{#936114}{4}`,color:'#936114',around:'below'}]
    }},
    {label:'元の傾きの逆数を取る',text:m`$f'(x)=2x$ より $f'(2)=4\ne0$。$g'(4)$ の分母に、この元の傾きを入れます。`,formulas:[],motion:{
     source:m`f'(2)=2\cdot2={\color{#176c82}{4}}`,
