@@ -142,7 +142,18 @@ export const complexBanks=[
      {title:"",text:m`両方の点に $\alpha$ を足して、中心を元の位置に戻します。`,tex:m`\begin{aligned}w&=(-1+i)+(\textcolor{#936114}{2-3i})\\&=1-2i\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"center",right:true,stage:2}}},
    ]}}
  ],sec[2]),
- C(chapter,"complex-locus","複素数で表す円と直線","絶対値の式を、距離の条件へ読み替えます。",[m`$|z-\alpha|=r$、$r>0$ は中心 $\alpha$、半径 $r$ の円です。`,m`異なる二点 $\alpha,\beta$ に対して $|z-\alpha|=|z-\beta|$ は垂直二等分線です。二乗して整理した後、元の距離の条件と同値かも確かめます。`],m`$|z-\alpha|$ は二点間の距離です。式を距離の条件として読み、図形上のどの点も元の式を満たすか確かめます。`,[S("circle","一定の距離","中心と半径を読み取ります。",nums.map(n=>locus(n))),S("bisector","等しい二つの距離","実部と虚部に分け、二乗差を整理します。",nums.map(n=>locus(n,true)))],sec[2])
+ C(chapter,"complex-locus","複素数で表す円と直線","絶対値の式を、距離の条件へ読み替えます。",[m`$|z-\alpha|=r$、$r>0$ は中心 $\alpha$、半径 $r$ の円です。`,m`異なる二点 $\alpha,\beta$ に対して $|z-\alpha|=|z-\beta|$ は垂直二等分線です。二乗して整理した後、元の距離の条件と同値かも確かめます。`],m`$|z-\alpha|$ は二点間の距離です。式を距離の条件として読み、図形上のどの点も元の式を満たすか確かめます。`,[
+  {...S("circle","一定の距離","中心と半径を読み取ります。",nums.map(n=>locus(n))),
+   example:{title:"引いている数が中心",prompt:m`$|z-2+2i|=3$ を満たす点 $z$ の軌跡を求めなさい。`,steps:[
+     {title:"",text:m`$z-2+2i=z-(2-2i)$。中心 $\alpha=2-2i$ からの距離が $3$ の点全体なので、半径 $3$ の円です。`},
+     {title:"",text:m`$z=x+iy$ と置くと、$\alpha=2-2i$ から横に $x-2$、縦に $y+2$ 移ります。逆に、円上なら $\alpha$ からの距離は必ず $3$ です。`,tex:m`(x-2)^2+(y+2)^2=9`,drawing:{kind:"complex-steps",task:{mode:"circle"}}},
+   ]}},
+  {...S("bisector","等しい二つの距離","実部と虚部に分け、二乗差を整理します。",nums.map(n=>locus(n,true))),
+   example:{title:"二つの距離を比べる",prompt:m`$|z-(2-2i)|=|z-(8-2i)|$ を満たす点 $z$ の軌跡を求めなさい。`,steps:[
+     {title:"",text:m`$z=x+iy$ と置きます。距離はどちらも非負なので、二乗して比べられます。両辺から縦の差の二乗 $(y+2)^2$ を引きます。`,tex:m`(x-2)^2=(x-8)^2`},
+     {title:"",text:m`$2$ と $8$ から等距離の実数は $5$ だけです。逆に、直線 $x=5$ 上ならどの高さでも二点から等距離です。`,tex:m`|x-2|=|x-8|\iff x=5`,drawing:{kind:"complex-steps",task:{mode:"bisector"}}},
+   ]}}
+ ],sec[2])
 ];
 // Exercises and their chapter copies use the same three operations.
 const rotationBank=complexBanks.find(bank=>bank.lesson.slug==="mc-complex-rotation")!;

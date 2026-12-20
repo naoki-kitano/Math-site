@@ -4,7 +4,7 @@ import {Arrow,ink,teal,gold,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"|"power"|"inverse"|"positive"|"negative"}
+export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"|"power"|"inverse"|"positive"|"negative"|"circle"|"bisector"}
   | {mode:"center";right:boolean;stage:0|1|2};
 const axis="#7992aa";
 
@@ -277,10 +277,56 @@ function Centered({t,right,stage}:{t:number;right:boolean;stage:0|1|2}){
   </svg>;
 }
 
+function Radius({t}:{t:number}){
+  const c:Point=[175,110],a=2*Math.PI*phase(t,.06,.88);
+  const end=-Math.PI/4,p=turn(c,75,end-a);
+  const reveal=phase(t,.87,.97);
+  return <svg viewBox="0 0 356 222" role="img" aria-label="中心 α は 2 − 2i。長さ 3 の線分の先が円を描きます。直角三角形の横の長さは x − 2 の絶対値、縦の長さは y ＋ 2 の絶対値です。" data-time={t}>
+    <Axes x={125} y={60} origin={[105,40]}/>
+    <circle cx={c[0]} cy={c[1]} r="75" fill="none" stroke={teal} strokeWidth="2.6"
+      data-trace="" strokeDasharray={`${75*a} ${150*Math.PI}`} transform="rotate(45 175 110)"/>
+    <g opacity={reveal}>
+      <path d={`M${c}H${p[0]}V${p[1]} M${p[0]-9} 110v9h9`} stroke={axis} strokeWidth="2" fill="none"/>
+      <Label tex="|x-2|" x={204} y={90} width={81} color={ink}/>
+      <Label tex="|y+2|" x={293} y={138} width={86} color={ink}/>
+      <Label tex="z" x={251} y={172} color={teal}/>
+      <Label tex="3" x={184} y={151} color={gold}/>
+    </g>
+    <line x1={c[0]} y1={c[1]} x2={p[0]} y2={p[1]} stroke={gold} strokeWidth="3.5"/>
+    <circle cx={c[0]} cy={c[1]} r="4.5" fill={ink}/>
+    <Label tex={"\\alpha"} x={153} y={94} color={ink}/>
+    <circle data-radius-end="" cx={p[0]} cy={p[1]} r="5" fill={teal}/>
+  </svg>;
+}
+
+function EqualDistances({t}:{t:number}){
+  const y=196-161*phase(t,.07,.86),show=phase(t,.87,.96);
+  return <svg viewBox="0 0 356 222" role="img" aria-label="2 − 2i と 8 − 2i の中点を通る縦の直線上で点 z を動かします。二つの距離はどの高さでも一致します。" data-time={t}>
+    <Axes x={74} y={74} origin={[55,95]}/>
+    <path d="M122 122H266 M158 117v10 M230 117v10 M194 110h12v12" stroke={ink} strokeWidth="1.7" fill="none"/>
+    <line x1="194" y1="16" x2="194" y2="205" stroke={teal} strokeWidth="2.2"/>
+    <Label x={237} y={26} tex="x=5" width={71} color={teal}/>
+    {[122,266].map((x,i)=>{
+      const dx=x-194,len=Math.hypot(dx,122-y),ny=7*dx/len,nx=7*(y-122)/len;
+      return <g key={i}>
+        <circle cx={x} cy={122} r="4.5" fill={ink}/>
+        <Label tex={i?"8-2i":"2-2i"} x={x} y={177} width={90} color={ink}/>
+        <line data-leg="" x1={x} y1={122} x2="194" y2={y} stroke={gold} strokeWidth="3"/>
+        {[-.02,.02].map(k=><line key={k} x1={194+(.5+k)*dx+nx} x2={194+(.5+k)*dx-nx}
+          y1={y+(.5+k)*(122-y)+ny} y2={y+(.5+k)*(122-y)-ny} stroke={gold} strokeWidth="1.8"/>)}
+      </g>;
+    })}
+    <circle data-between="" cx="194" cy={y} r="5" fill={teal}/>
+    <g opacity={show}><Label x={174} y={27} tex="z" color={teal}/></g>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ComplexTask;reduced:boolean}){
   const {mode}=task;
   const powers=mode==="power"||mode==="inverse";
   const t=useSweep(reduced,powers?4850:3550);
+  if(mode==="circle")return <Radius t={t}/>;
+  if(mode==="bisector")return <EqualDistances t={t}/>;
   if(mode==="center")return <Centered t={t} right={task.right} stage={task.stage}/>;
   if(powers)return <Powers t={t} inverse={mode==="inverse"}/>;
   if(mode==="positive"||mode==="negative")return <CubeRoots t={t} negative={mode==="negative"}/>;
