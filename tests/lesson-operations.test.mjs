@@ -22,8 +22,11 @@ test('the four score labels show the new counts after the scores have been share
     renderToStaticMarkup(lessonOperations['mb-expectation'].draw(t)).matchAll(/<annotation encoding="application\/x-tex">(\d+)<\/annotation>/g),
     m => Number(m[1]),
   );
-  assert.deepEqual(scoresAt(0), [0, 2, 2, 4]);
-  assert.deepEqual(scoresAt(1), [2, 2, 2, 2]);
+  const initial=scoresAt(0),shared=scoresAt(1);
+  assert.deepEqual(initial, [0, 2, 2, 8]);
+  const total=values=>values.reduce((sum,n)=>sum+n,0);
+  assert.equal(total(shared),total(initial));
+  assert.deepEqual(shared,initial.map(()=>total(initial)/initial.length));
 });
 test('operation captions and intermediate drawings render with finite coordinates', () => {
   for (const [slug, scene] of Object.entries(lessonOperations)) {

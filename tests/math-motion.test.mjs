@@ -227,7 +227,7 @@ test('coordinate reading and angle reduction use different actual lesson figures
  assert.equal(basicAngleCases[4].tan,null);
  const html=renderToStaticMarkup(React.createElement(Component));
  assert.doesNotMatch(html,/math-error|katex-error/);
- assert.match(html,/<mfrac>/);
+ assert.match(html,/<mfrac linethickness="2px">/);
  assert.doesNotMatch(html,/時計回りに回す/);
  const {lessonStarts}=await import(contentModule(new URL('../app/content/lesson-starts.ts',import.meta.url)));
  assert.ok(!JSON.stringify(lessonStarts['trig-unit-circle']).includes('4\\pi'));
@@ -394,7 +394,7 @@ test('new mathematical figures render actual TeX through the display components'
   assert.match(html,/動きを減らす/);
   assert.doesNotMatch(html,/data-tex="\\\\/,'doubled TeX slash in rendered attributes');
   if(name==='UnitCircleExplorer'){
-   assert.match(html,/<msqrt>/);assert.match(html,/<mfrac>/);
+   assert.match(html,/<msqrt>/);assert.match(html,/<mfrac linethickness="2px">/);
    assert.match(html,/原点を中心に時計回り/);
   }
  }

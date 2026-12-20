@@ -78,7 +78,18 @@ test('refined inference families cover chapter decisions and retain legacy backu
   const alt=alternateFor(q.id);assert.equal(alt.family,q.family);
   assert.ok(exercises.some(c=>c.lesson==='mb-inference-check'&&c.stage==='practice'&&c.family===lesson.slug+'-'+q.family));
  }
- for(const ex of lesson.examples){const guided=exerciseById[ex.guidedIds[0]];assert.ok(ex.title===lesson.supplements.find(s=>s.id===guided.repair).title);}
+ // A worked question may have a more specific title than the repair.
+ // Both its guided item and the actual repair must target the same judgment.
+ const repairs={interval:['interval-target','信頼区間が表すもの'],testing:['test-conclusion','棄却・非棄却の意味']};
+ assert.deepEqual(lesson.examples.map(ex=>ex.id).sort(),Object.keys(repairs).sort());
+ for(const ex of lesson.examples){
+  const [id,title]=repairs[ex.id];
+  assert.ok(ex.guidedIds.length);
+  for(const key of ex.guidedIds){
+   const guided=exerciseById[key],supplement=lesson.supplements.find(s=>s.id===guided.repair);
+   assert.deepEqual([guided.lesson,guided.family,guided.repair,supplement?.title],[lesson.slug,id,id,title],key);
+  }
+ }
 });
 test('varied unit vectors and frequencies stay varied during later review, not only first practice',()=>{
  for(const [slug,family]of [['mc-vector-length','unit'],['mb-survey-simulation','frequency']]){
