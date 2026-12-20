@@ -89,6 +89,11 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===6,"four points and two angles");
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
+    }else if(kind==="signed-steps"){
+      const values=task.mode==="shift"?[
+        ...[task.start+task.term,task.start,0,task.start-task.term].sort((a,b)=>a-b),task.term,...(task.subtract?["+"+(-task.term)]:[])
+      ]:task.mode==="multiply"?[0,task.value,task.value*Math.abs(task.factor),task.value*task.factor]:[0,-3,-3,-6,-3,-9,-3];
+      check(labels.map(n=>n.name).join(",")===values.join(","),"signed numbers and ticks");
     }else if(kind==="chart-steps"){
       check(labels.length===({requests:9,bubble:4,week:5,table:4,dimensions:27,trips:3,roads:4,pairs:18})[task.mode],"quantities and scale");
       const words=all(".moving-label").filter(n=>!n.querySelector("[data-tex]"));
@@ -206,7 +211,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n+` (${a.left},${a.right}) vs (${b.left},${b.right})`);
       }
     }
-    if(["chart-steps","parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["signed-steps","chart-steps","parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],polyline[data-route],polyline[data-week],polyline[data-cumulative],polyline[data-allowed],polyline[data-excluded],polyline[data-locus],polyline[data-right-mark],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -3206,6 +3211,33 @@ export async function sampleLinked(svg,{kind,task}){
       compare(attr("[data-current]","cy"),192-3.75*lerp(task.visits[i],task.visits[i+1],k-i));
     }
   }
+  function signedSteps(t){
+    const progress=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const jump=(i,x,end,k)=>{
+      const n=required(`[data-jump="${i}"]`);
+      compare(val(n,"data-origin"),x);
+      compare(val(n,"data-tip"),x+(end-x)*k);
+      const arrow=n.querySelector("polygon").points;
+      compare(arrow.getItem(0).x,x+(end-x)*k);
+      check((arrow.getItem(0).x-arrow.getItem(1).x)*(end-x)>=0,"arrow points against signed step");
+    };
+    if(task.mode==="shift"){
+      const change=task.subtract?-task.term:task.term;
+      if(task.subtract)jump(0,178,178+33*task.term,progress(.02,.27));
+      jump(1,178,178+33*change,progress(task.subtract ? .42 : .09,.85));
+      compare(attr("[data-result]","cx"),178+33*change);
+    }else if(task.mode==="multiply"){
+      const {value,factor}=task,u=144/Math.abs(value*factor);
+      jump(0,178,178+u*value,1);
+      jump(1,178,178+u*value*Math.abs(factor),progress(.09,.43));
+      jump(2,178,178+u*value*factor,progress(.49,.84));
+    }else{
+      const n=task.whole/task.step;
+      const x=i=>322-288*i/n;
+      check(all("[data-jump]").length===n,"number of repeated steps");
+      for(let i=1;i<=n;i++)jump(i,x(i-1),x(i),progress(.05+.84*(i-1)/n,.05+.84*i/n));
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -5985,6 +6017,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="conic-steps")conicSteps(t);
       else if(kind==="parametric-steps")parametricSteps(t);
       else if(kind==="chart-steps")chartSteps(t);
+      else if(kind==="signed-steps")signedSteps(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

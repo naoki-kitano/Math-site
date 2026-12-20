@@ -407,3 +407,18 @@ test('fractions, prime products and monomial quotients include the full result i
   }
  }
 });
+
+test('signed examples change direction and use the quotient as a count of steps',()=>{
+ const [plus,minus]=lessons.find(l=>l.slug==='jr-signed-add').examples;
+ const [times,divide]=lessons.find(l=>l.slug==='jr-signed-product').examples;
+ for(const [example,answer] of [[plus,-5],[minus,3]]){
+   const {start,term,subtract}=example.steps[0].drawing.task;
+   assert.ok(example.prompt.includes(`${start}${subtract?'-':'+'}(${term})`));
+   assert.equal(start+(subtract?-term:term),answer);
+   assert.ok(example.steps[0].tex.endsWith('='+answer));
+ }
+ const product=times.steps[0].drawing.task,quotient=divide.steps[0].drawing.task;
+ assert.equal(product.value*product.factor,10);
+ assert.equal(quotient.whole/quotient.step,3);
+ assert.match(divide.steps[0].text,/商は \$3\$/);
+});

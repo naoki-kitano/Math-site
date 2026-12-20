@@ -1,5 +1,5 @@
 import { MathText } from "./MathText";
-import { Canvas, Dots, Label, NumberLine, Segment, Arrow, gold, navy, paleTeal, teal } from "./junior-operations/Drawing";
+import { Canvas, Dots, Label, Segment, gold, navy, paleTeal, teal } from "./junior-operations/Drawing";
 
 const m = String.raw;
 type GraphKind = "read" | "on-graph" | "linear" | "quadratic";
@@ -73,17 +73,6 @@ export default function JuniorDiagrams({ slug, index, exampleId }: { slug: strin
   }
   if (slug === "jr-linear-function" && matches("read")) return <Graph kind="linear" />;
   if (slug === "jr-quadratic-function" && matches("symmetry")) return <Graph kind="quadratic" />;
-  if (slug === "jr-signed-add" && matches("add")) {
-    const x = (v: number) => 22 + (v + 3) * 276 / 7;
-    return <figure className="panel junior-figure">
-      <svg viewBox="0 15 320 126" role="img" aria-label="数直線上で3から左へ5進むとマイナス2">
-        <NumberLine min={-3} max={4} ticks={[-3,-2,-1,0,1,2,3,4]} />
-        <Arrow x1={x(3)} x2={x(-2)} y={74} /><Label x={x(0.5)} y={55} tex="-5" />
-        <Dots x={x(3)} y={99} color={gold} /><Dots x={x(-2)} y={99} />
-      </svg>
-      <figcaption>負の数を足すと、左へ進みます。</figcaption>
-    </figure>;
-  }
   if (slug === "jr-pythagoras" && exampleId === "hypotenuse") return <figure className="panel junior-figure">
     <Canvas label="直角を挟む辺は9と12、向かいの斜辺はc">
       <path d="M98 130V28L234 130Z" fill={paleTeal} stroke={teal} strokeWidth="2" />
