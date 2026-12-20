@@ -58,7 +58,17 @@ export const spaceBanks=[
      {title:"",text:m`内積を長さの積で割ると、$0^\circ\leqq\theta\leqq180^\circ$ より $\theta=135^\circ$。図は二本を含む平面を正面から見ています。`,tex:m`\cos\theta=\frac{-3}{3\sqrt2}=-\frac{1}{\sqrt2}`,drawing:{kind:"space-steps",task:{mode:"angle"}}},
    ]}}
  ],sec[0]),
- C(chapter,"space-division","空間の分点と重心","位置ベクトルの式を、三つの座標に適用します。",[m`$AP:PB=m:n$、$m,n>0$ とすると、内分点 $\vec p=\frac{n\vec a+m\vec b}{m+n}$、三角形の重心 $\vec g=\frac{\vec a+\vec b+\vec c}3$ は空間でも成り立ちます。`,m`三次元でも三角形の頂点は三つです。座標の個数と、平均する点の個数を混同しません。`],m`内分点まで進む割合は三方向とも同じです。例えば中点なら、各座標で差の半分だけ進みます。`,[calculationSkill("division","内分点を求める","比と係数の対応を確かめます。",nums.map(n=>point(n))),calculationSkill("centroid","三角形の重心","三つの頂点の平均です。",nums.map(n=>point(n,true)))],sec[1]),
+ C(chapter,"space-division","空間の分点と重心","位置ベクトルの式を、三つの座標に適用します。",[m`$AP:PB=m:n$、$m,n>0$ とすると、内分点 $\vec p=\frac{n\vec a+m\vec b}{m+n}$、三角形の重心 $\vec g=\frac{\vec a+\vec b+\vec c}3$ は空間でも成り立ちます。`,m`三次元でも三角形の頂点は三つです。座標の個数と、平均する点の個数を混同しません。`],m`内分点まで進む割合は三方向とも同じです。例えば中点なら、各座標で差の半分だけ進みます。`,[
+  {...calculationSkill("division","内分点を求める","比と係数の対応を確かめます。",nums.map(n=>point(n))),
+   example:{title:"三方向とも同じ割合で進む",prompt:m`$A(-1,2,4), B(5,5,1)$ を $2:1$ に内分する点 $P$ を求めなさい。`,steps:[
+     {title:"",text:m`$A$ から $B$ への移動は $(6,3,-3)$。$2:1$ なら全体の $\frac23$ 進むので、$A$ に $(4,2,-2)$ を足します。`,tex:m`P(3,4,2)`,drawing:{kind:"space-steps",task:{mode:"divide"}}},
+   ]}},
+  {...calculationSkill("centroid","三角形の重心","三つの頂点の平均です。",nums.map(n=>point(n,true))),
+   example:{title:"中線のどこが重心？",prompt:m`$A(0,3,6), B(6,0,0), C(-3,3,0)$ を頂点とする三角形の重心 $G$ を求めなさい。`,steps:[
+     {title:"",text:m`$BC$ の中点を $M$ とします。三頂点を平均するとき、$M$ は $B,C$ の二点分。$G$ は $A$ から $M$ へ $\frac23$ 進んだ点です。`,tex:m`AG:GM=2:1`,drawing:{kind:"space-steps",task:{mode:"median"}}},
+     {title:"",text:m`三頂点の座標を足すと $(3,6,6)$。各成分を頂点の数 $3$ で割ります。`,tex:m`G(1,2,2)`},
+   ]}}
+ ],sec[1]),
  C(chapter,"space-line-plane","空間の直線と平面","直線は一方向、平面は平行でない二方向で表します。",[m`直線は $\vec p=\vec a+t\vec u$、$\vec u\ne\vec0$。平面は $\vec p=\vec a+s\vec u+t\vec v$ で、$\vec u,\vec v$ がともに $\vec0$ でなく、平行でないことが必要です。`,m`平行な二方向では、動ける場所が一本の直線にとどまります。点が図形上にあるかは、同じ実数の値で全成分の式が成り立つか調べます。`],m`一点から一方向へ動くと直線、平行でない二方向へ独立に動くと平面を表せます。`,[S("line","直線を表す","二点の差を方向に使います。",nums.map(n=>represent(n))),S("plane","平面を表す","平行でない二つの移動を使います。",nums.map(n=>represent(n,true))),planeMembership],sec[1]),
  C(chapter,"space-normal-sphere","平面の法線と球面","垂直という条件と、距離が一定という条件を式にします。",[m`平面に垂直な $\vec0$ でないベクトルを法線ベクトルといいます。$\vec n\cdot(\vec p-\vec a)=0$ は、点 $A$ を通り $\vec n$ に垂直な平面です。`,m`球面は中心から一定の距離にある点の集まりです。距離を二乗した式は、平面の一次式とは異なる形になります。`],m`法線に垂直な移動を集めると平面、中心から一定の距離にある点を集めると球面になります。`,[S("normal","法線から平面へ",m`法線と移動の内積を $0$ にします。`,nums.map(n=>normal(n))),S("sphere","中心と半径から球面へ","距離を式にして二乗します。",nums.map(n=>normal(n,true)))],sec[1])
 ];

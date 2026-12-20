@@ -4,7 +4,7 @@ import {Arrow,ink,gold,teal,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type SpaceTask={mode:"project"|"distance"|"difference"|"dot"|"angle"};
+export type SpaceTask={mode:"project"|"distance"|"difference"|"dot"|"angle"|"divide"|"median"};
 
 function Projection({t}:{t:number}){
   // Parallel projection. Vary y alone so that the foot lies in the xz plane.
@@ -105,9 +105,59 @@ function Angle({t}:{t:number}){
   </svg>;
 }
 
+function Divide({t}:{t:number}){
+  const k=phase(t,.06,.83)*2/3;
+  return <svg viewBox="0 0 360 222" data-time={t} role="img" aria-label="A から B に向かって差の三分の二進む。x は負の 1 から 3 へ、y は 2 から 4 へ、z は 4 から 2 へ動く。">
+    {[[-1,5],[2,5],[4,1]].map(([a,b],i)=>{
+      const y=38+73*i,left=129+36*a,right=129+36*b;
+      const mid=left+(right-left)*k;
+      const color=i===2?gold:teal;
+      return <g key={i} data-axis={i}>
+        <Label tex={"xyz"[i]} x={22} y={y} color={ink}/>
+        <line x1={left} y1={y} x2={right} y2={y} stroke="#8ca4b8" strokeWidth="2.4"/>
+        {[1,2].map(n=><path key={n} d={`M${left+(right-left)*n/3} ${y-6}v12`} stroke={ink} strokeWidth="1.6"/>)}
+        <circle cx={left} cy={y} r="4" fill={ink}/>
+        <circle cx={right} cy={y} r="4" fill={ink}/>
+        <Label tex={String(a)} x={left} y={y+21} color={ink}/>
+        <Label tex={String(b)} x={right} y={y+21} color={ink}/>
+        <Arrow a={[left,y]} b={[mid,y]} color={color}/>
+        <g opacity={phase(t,.82,.99)}>
+          <Label tex={String((a+2*b)/3)} x={(left+2*right)/3} y={y-21} color={color}/>
+        </g>
+      </g>;
+    })}
+  </svg>;
+}
+
+function Median({t}:{t:number}){
+  // (x,y,z) -> (170+21x-8y, 166+2x-7y-18z). Affine projection preserves the section ratios.
+  const a:Point=[146,37],b:Point=[296,178],c:Point=[83,139];
+  const m=between(b,c,.5),g=between(a,m,2/3);
+  const end=between(a,g,phase(t,.29,.86));
+  return <svg viewBox="0 0 360 208" data-time={t} role="img" aria-label="BC の中点 M に向かって、A から中線の三分の二進むと重心 G に着く。">
+    <polygon points={`${a} ${b} ${c}`} fill="#f1f6fa" stroke={ink} strokeWidth="2"/>
+    <Label tex="A" x={128} y={20} color={ink}/>
+    <Label tex="B" x={316} y={180} color={ink}/>
+    <Label tex="C" x={60} y={144} color={ink}/>
+    {[b,c].map(([x,y])=><path d={`M${(x+m[0])/2+1.35} ${(y+m[1])/2-7}l-2.7 14`} key={x} stroke={ink} strokeWidth="2"/>)}
+    <circle data-midpoint="" cx={m[0]} cy={m[1]} r="4" fill={gold}/>
+    <Label x={185} y={181} tex="M" color={gold}/>
+    <line x1={a[0]} y1={a[1]} x2={m[0]} y2={m[1]} stroke={gold} strokeWidth="3" opacity={phase(t,.05,.28)}/>
+    <line x1={a[0]} y1={a[1]} x2={end[0]} y2={end[1]} stroke={teal} strokeWidth="4"/>
+    <circle data-centroid="" cx={end[0]} cy={end[1]} r="4" fill={teal}/>
+    <g opacity={phase(t,.86,.99)}>
+      <Label tex="G" x={150} y={116} color={teal}/>
+      <Label tex="2" x={184} y={90} color={teal}/>
+      <Label tex="1" x={206} y={132} color={gold}/>
+    </g>
+  </svg>;
+}
+
 function Scene({mode,reduced}:{mode:SpaceTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,3100);
   if(mode==="difference"||mode==="dot")return <Pairs t={t} dot={mode==="dot"}/>;
+  if(mode==="divide")return <Divide t={t}/>;
+  if(mode==="median")return <Median t={t}/>;
   if(mode==="angle")return <Angle t={t}/>;
   return mode==="project"?<Projection t={t}/>:<Distance t={t}/>;
 }

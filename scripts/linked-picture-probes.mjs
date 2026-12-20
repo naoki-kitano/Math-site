@@ -92,7 +92,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
-      }else check(labels.length===({project:9,distance:7,angle:6}[task.mode]),"space labels");
+      }else check(labels.length===({project:9,distance:7,angle:6,divide:12,median:7}[task.mode]),"space labels");
     }else if(kind==="vector-routes"){
       check(labels.length===({independent:9,dependent:6,segment:6,meet:8,whole:7,between:5}[task.mode]),"route labels");
     }else if(kind==="vector-section"){
@@ -2715,6 +2715,22 @@ export async function sampleLinked(svg,{kind,task}){
         compare(val(label,"x")+val(label,"width")/2,[106,226,358][i]+(j?1:-1)*((i===1?(j?38:45):i===2&&!j?37:29)*k+13*Math.sin(Math.PI*k)));
         compare(val(label,"y")+val(label,"height")/2,(j?79:31)*(1-k)+146*k);
       }));
+    }else if(task.mode==="divide"){
+      [[-1,5],[2,5],[4,1]].forEach(([a,b],i)=>{
+        const g=required(`[data-axis="${i}"]`),tip=g.querySelector("polygon");
+        check([...g.querySelectorAll("[data-tex]")].map(v=>v.dataset.tex).join()===["xyz"[i],a,b,[3,4,2][i]].join(),"wrong section coordinate");
+        const move=36*(b-a)*2/3*phase(.06,.83);
+        if(Math.abs(move)<.2){check(!tip,"premature section arrow");return;}
+        const [x,y]=tip.getAttribute("points").split(" ")[1].split(",").map(Number);
+        compare(x,129+36*a+move);compare(y,38+73*i);
+        const base=tip.getAttribute("points").split(" ")[0].split(",").map(Number);
+        check((x-base[0])*(b-a)>0,"reversed section arrow");
+      });
+    }else if(task.mode==="median"){
+      for(const [key,a,b,c] of [["cx",146,296,83],["cy",37,178,139]]){
+        compare(attr("[data-midpoint]",key),(b+c)/2);
+        compare(attr("[data-centroid]",key),a+((a+b+c)/3-a)*phase(.29,.86));
+      }
     }else if(task.mode==="angle"){
       for(const [side,u,v] of [["a",180,0],["b",-60,-60]]){
         const g=required('[data-side="'+side+'"]');
