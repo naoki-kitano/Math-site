@@ -14,7 +14,14 @@ function* strings(value,key=''){
    yield '$'+value+'$';
   }else yield value;
  }else if(value&&typeof value==='object'){
-  for(const [k,v] of Object.entries(value))yield* strings(v,k);
+  // Transfers and rearranged factors also go straight to Formula.
+  const formula=Array.isArray(value.parts)&&typeof value.source==="string";
+  const rearranged=Array.isArray(value)&&key==="term-list";
+  for(const [k,v] of Object.entries(value)){
+    const tex=rearranged||(formula&&["source","sourceBelow","template","target"].includes(k));
+    const terms=value.kind==="term-groups"&&k==="task";
+    yield* strings(v,tex?"tex":terms?"reordering":key==="reordering"&&k==="terms"?"term-list":k);
+  }
  }
 }
 const qs=(slug,family)=>{const s=banks.find(b=>b.lesson.slug==='jr-'+slug).skills.find(s=>s.id===family);return [s.sample,...s.items];};
@@ -454,4 +461,19 @@ test('worked part counts, prices, prime factors and signed directions match thei
    assert.deepEqual([start,term,subtract],[-2,-4,i===1]);
    assert.ok(q.steps[0].text.includes(i?"=2$":"=-6$"));
  }
+});
+
+test('negative substitutions, complete terms and nonzero conditions stay in the worked form',()=>{
+ const [linear,square,collect,distribute,product,cancel]=["jr-substitution","jr-like-terms","jr-monomials"]
+   .flatMap(k=>lessons.find(l=>l.slug===k).examples.map(e=>e.steps[0]));
+ for(const [s,n] of [[linear,-7],[square,8]]){
+   assert.equal(s.transfer.parts[0].tex,"-3");
+   assert.ok(s.tex.endsWith("="+n)&&s.transfer.target.endsWith("="+n));
+ }
+ assert.deepEqual(collect.drawing.task.terms,["2x","+5","+4x","-3"]);
+ assert.equal(distribute.drawing.task.copies*distribute.drawing.task.constant,-9);
+ assert.deepEqual(product.drawing.task.terms,["3","x","(-2)","x"]);
+ assert.match(cancel.text,/x\\ne0.*y\\ne0/);
+ assert.equal(cancel.tex.split("\\cancel{3xy}").length,3);
+ assert.ok(cancel.tex.endsWith("=6x"));
 });

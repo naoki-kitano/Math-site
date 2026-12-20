@@ -89,6 +89,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===6,"four points and two angles");
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
+    }else if(kind==="term-groups"){
+      check(labels.length===({collect:5,product:8,distribute:8})[task.mode],"term grouping");
     }else if(kind==="number-groups"){
       check(labels.length===({shares:2,discount:5,factors:7,common:16})[task.mode],"missing group sizes or factors");
     }else if(kind==="arithmetic-steps"){
@@ -215,7 +217,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n+` (${a.left},${a.right}) vs (${b.left},${b.right})`);
       }
     }
-    if(["number-groups","arithmetic-steps","signed-steps","chart-steps","parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["term-groups","number-groups","arithmetic-steps","signed-steps","chart-steps","parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],polyline[data-route],polyline[data-week],polyline[data-cumulative],polyline[data-allowed],polyline[data-excluded],polyline[data-locus],polyline[data-right-mark],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -3325,6 +3327,30 @@ export async function sampleLinked(svg,{kind,task}){
       });
     }
   }
+  function termGroups(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const cx=n=>val(n,"x")+val(n,"width")/2,cy=n=>val(n,"y")+val(n,"height")/2;
+    if(task.mode==="distribute"){
+      const p=phase(.35,.75),copies=all("[data-copy]");
+      check(copies.length===task.copies,"distribute to all terms");
+      copies.forEach((g,i)=>{
+        const [x,c]=g.querySelectorAll("foreignObject");
+        compare(cx(x),150-62*p);compare(cx(c),206+62*p);
+        compare(cy(x),26+46*i);compare(cy(c),cy(x));
+        check(x.querySelector("[data-tex]").dataset.tex==="x"&&c.querySelector("[data-tex]").dataset.tex===String(task.constant),"copy both terms");
+      });
+    }else{
+      const p=phase(.08,.63),terms=all("[data-term]");
+      check(terms.length===4,"all terms");
+      terms.forEach((g,i)=>{
+        const n=g.querySelector("foreignObject"),offset=[0,1,-1,0][i];
+        check(n.querySelector("[data-tex]").dataset.tex===task.terms[i],"lost term or sign");
+        compare(cx(n),46+88*(i+offset*phase(.21,.5)));
+        compare(cy(n),68+44*offset*Math.sin(Math.PI*p));
+      });
+      for(const box of all("[data-shade]"))compare(val(box,"opacity"),phase(.65,.8));
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6107,6 +6133,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="signed-steps")signedSteps(t);
       else if(kind==="arithmetic-steps")arithmeticSteps(t);
       else if(kind==="number-groups")numberGroups(t);
+      else if(kind==="term-groups")termGroups(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

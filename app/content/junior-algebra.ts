@@ -43,9 +43,36 @@ factorizationBank.lesson.supplements.push({
  answer:m`$x(x-7)$。展開すると $x\cdot x-7x=x^2-7x$ に戻ります。`,
 });
 export const algebraBanks=[
- J(chapter,"substitution","文字の意味と代入","負の数を入れるときは、符号ごと括弧に入れます。",[m`$2x$ は $2\times x$、$x^2$ は $x\times x$ の省略です。$2x$ と $x^2$ は別の式です。`,"式の値は文字に数を入れて求めます。文字式を整理することと、特定の値を求めることを分けて考えます。"],"負の数を代入するときは、符号も含めて一つの数として扱うため、括弧で囲みます。",[S("linear","掛け算を読む","係数と文字の積です。",ns.map(n=>substitute(n))),S("square","累乗に代入する","同じ数を二つ掛け合わせます。",ns.map(n=>substitute(n,true)))],sec[0]),
- J(chapter,"like-terms","同類項と分配法則","同じ文字の積を一まとまりと見れば、足すのはその係数です。",[m`$3x+2x-3$ の項は $3x,2x,-3$ です。$3x$ の数の部分 $3$ を係数といいます。文字の部分が同じ項を同類項といい、分配法則を逆に使って $3x+2x=(3+2)x=5x$ とまとめます。$x$ と $x^2$、文字を含む項と定数の項はまとめません。`,m`$a(b+c)=ab+ac$。括弧の前が負でも、中のすべての項に掛けます。`],"足し算でまとめるときと、掛け算を配るときの規則を区別します。",[S("collect","同類項をまとめる","係数を足します。",ns.map(n=>collect(n))),S("distribute","括弧を外す","一方だけでなく両方に掛けます。",distributions)],sec[0]),
- J(chapter,"monomials","文字式の掛け算と割り算","同じ文字がいくつ掛かっているかを数えると、積の指数が決まります。",[m`$x^2x^3=(x\cdot x)(x\cdot x\cdot x)=x^5$。$x$ が合わせて五つ掛け合わされるため、指数は $5$ になります。$x+x$ のような加法とは違います。`,m`割り算は分数で書き、分子と分母の共通因数を約分します。分母が$0$になる値は除きます。`],"正の整数の指数は、同じ数や文字をいくつ掛け合わせるかを表します。係数どうしは普通の掛け算で計算します。",[S("multiply","単項式の積","係数の積と文字の積を求めます。",ns.map(n=>monomial(n))),S("divide","共通因数を約分する","元の分母条件を残します。",ns.map(n=>monomial(n,true)))],sec[0]),
+ J(chapter,"substitution","文字の意味と代入","負の数を入れるときは、符号ごと括弧に入れます。",[m`$2x$ は $2\times x$、$x^2$ は $x\times x$ の省略です。$2x$ と $x^2$ は別の式です。`,"式の値は文字に数を入れて求めます。文字式を整理することと、特定の値を求めることを分けて考えます。"],"負の数を代入するときは、符号も含めて一つの数として扱うため、括弧で囲みます。",[
+  {...S("linear","掛け算を読む","係数と文字の積です。",ns.map(n=>substitute(n))),
+   example:{prompt:m`$x=-3$ のとき、$2x-1$ の値を求めなさい。`,steps:[
+     {title:"",text:m`$2x$ は $2$ と $x$ の積です。掛け算を補い、$x$ に負号ごと $-3$ を入れます。`,tex:m`2\times(-3)-1=-6-1=-7`,transfer:{"source":"x=\\textcolor{#176c82}{-3}","target":"2\\times (\\textcolor{#176c82}{-3})-1=-7","parts":[{"tex":"-3","color":"#176c82"}],"template":"2\\times \\textcolor{#176c82}{x}-1"}},
+   ]}},
+  {...S("square","累乗に代入する","同じ数を二つ掛け合わせます。",ns.map(n=>substitute(n,true))),
+   example:{prompt:m`$x=-3$ のとき、$x^2-1$ の値を求めなさい。`,steps:[
+     {title:"",text:m`$x^2$ は $x$ どうしの積です。$-3$ を括弧に入れて、負号も含めて二乗します。`,tex:m`(-3)^2-1=9-1=8`,transfer:{"source":"x=\\textcolor{#176c82}{-3}","target":"(\\textcolor{#176c82}{-3})^2-1=8","parts":[{"tex":"-3","color":"#176c82"}],"template":"\\textcolor{#176c82}{x}^2-1"}},
+   ]}}
+ ],sec[0]),
+ J(chapter,"like-terms","同類項と分配法則","同じ文字の積を一まとまりと見れば、足すのはその係数です。",[m`$3x+2x-3$ の項は $3x,2x,-3$ です。$3x$ の数の部分 $3$ を係数といいます。文字の部分が同じ項を同類項といい、分配法則を逆に使って $3x+2x=(3+2)x=5x$ とまとめます。$x$ と $x^2$、文字を含む項と定数の項はまとめません。`,m`$a(b+c)=ab+ac$。括弧の前が負でも、中のすべての項に掛けます。`],"足し算でまとめるときと、掛け算を配るときの規則を区別します。",[
+  {...S("collect","同類項をまとめる","係数を足します。",ns.map(n=>collect(n))),
+   example:{prompt:m`$2x+5+4x-3$ を簡単にしなさい。`,steps:[
+     {title:"",text:m`符号ごと並べ替え、$x$ の項は係数を足し、数だけの項は数どうしで計算します。`,tex:m`2x+4x+5-3=6x+2`,drawing:{kind:"term-groups",task:{mode:"collect",terms:["2x","+5","+4x","-3"]},workingTex:""}},
+   ]}},
+  {...S("distribute","括弧を外す","一方だけでなく両方に掛けます。",distributions),
+   example:{steps:[
+     {title:"",text:m`$x$ と $-3$ の組が三つあります。$x$ も $-3$ もそれぞれ $3$ 倍します。`,tex:m`3(x-3)=3x-9`,drawing:{kind:"term-groups",task:{mode:"distribute",copies:3,constant:-3}}},
+   ]}}
+ ],sec[0]),
+ J(chapter,"monomials","文字式の掛け算と割り算","同じ文字がいくつ掛かっているかを数えると、積の指数が決まります。",[m`$x^2x^3=(x\cdot x)(x\cdot x\cdot x)=x^5$。$x$ が合わせて五つ掛け合わされるため、指数は $5$ になります。$x+x$ のような加法とは違います。`,m`割り算は分数で書き、分子と分母の共通因数を約分します。分母が$0$になる値は除きます。`],"正の整数の指数は、同じ数や文字をいくつ掛け合わせるかを表します。係数どうしは普通の掛け算で計算します。",[
+  {...S("multiply","単項式の積","係数の積と文字の積を求めます。",ns.map(n=>monomial(n))),
+   example:{steps:[
+     {title:"",text:m`掛ける順を変えます。係数は $3\times(-2)=-6$、文字は $x\times x=x^2$ です。`,tex:m`3\cdot(-2)\cdot x\cdot x=-6x^2`,drawing:{kind:"term-groups",task:{mode:"product",terms:["3","x","(-2)","x"]},workingTex:""}},
+   ]}},
+  {...S("divide","共通因数を約分する","元の分母条件を残します。",ns.map(n=>monomial(n,true))),
+   example:{steps:[
+     {title:"",text:m`割る式 $3xy$ は $0$ にできないので、$x\ne0,\ y\ne0$ です。分子を $6x$ と $3xy$ の積に分け、共通な $3xy$ を約分します。`,tex:m`\dfrac{18x^2y}{3xy}=\dfrac{6x\cdot\cancel{3xy}}{\cancel{3xy}}=6x`},
+   ]}}
+ ],sec[0]),
  J(chapter,"expansion","括弧の積と展開","左の括弧の各項を、右の括弧の各項に一度ずつ掛けます。",[m`$(a+b)(c+d)=ac+ad+bc+bd$。一つずつ掛けて、抜けがないようにします。`,m`$(x+a)^2=x^2+2ax+a^2$。$(x+a)(x-a)=x^2-a^2$ は中間の項が打ち消し合う形です。`],"公式の形が見えないときも、分配法則に戻れます。",[{...S("product","二つの括弧の積","四つの積を順に書きます。",[areaExpansion,...ns.slice(1).map(n=>expand(n))]),repairExample:expand(9)},S("square","和の平方","平方を同じ二つの括弧の積に直し、分配法則を使います。",ns.map(n=>expand(n,true)))],sec[1]),
  factorizationBank,
 ];
