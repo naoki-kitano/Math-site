@@ -122,10 +122,18 @@ test('isolated motion and cross-section questions include the units or axis bein
 
 test('trigonometric substitution separates integration, derivative and back-substitution', () => {
   const {steps} = unit('trig-substitution').examples[0];
-  assert.equal(steps.length, 4);
-  assert.match(steps[1].text, /\\dfrac14\\sin2\\theta/);
-  assert.match(steps[2].text, /\\dfrac\{dF\}\{dx\}=\\cos\\theta/);
-  assert.match(steps[3].text, /積分定数/);
+  assert.equal(steps.length, 5);
+  assert.match(steps[0].text, /\|\\cos\\theta\|.*\\cos\\theta>0/);
+  assert.match(steps[2].text, /\\dfrac14\\sin2\\theta/);
+  assert.match(steps[3].text, /\\dfrac\{dF\}\{dx\}=\\cos\\theta/);
+  assert.match(steps[4].text, /積分定数/);
+  const [root,inverse]=unit('trig-substitution').examples.map(ex=>ex.steps[1]);
+  assert.equal(root.transfer.source,inverse.transfer.source);
+  assert.equal(root.tex,String.raw`\cos\theta\,\cos\theta\,d\theta`);
+  assert.equal(inverse.tex,String.raw`\dfrac1{\cos\theta}\,\cos\theta\,d\theta`);
+  assert.deepEqual(root.transfer.parts.map(p=>[p.tex,p.color]),inverse.transfer.parts.map(p=>[p.tex,p.color]));
+  assert.match(unit('trig-substitution').examples[1].steps[2].tex,/\\cancel.*\\cancel.*=\\int 1/);
+  assert.match(unit('radical-substitution').examples[1].steps[1].tex,/\\cancel\{t\}.*\\cancel\{t\}/);
 });
 
 test('partial integration uses a fixed rectangle and a point shared by both cuts', () => {
@@ -333,8 +341,8 @@ test('the primitive precedes its derivative, even when the hint is never opened'
       if (!item.prompt.includes('を求め、微分して確かめなさい。')) continue;
       if (l.slug==='m3-trig-substitution' && item === l.examples[0]) {
         // It is simpler to check F while it is still written in the angle.
-        assert.match(steps[1].text,/F=.*\+C/);
-        assert.match(steps[2].text,/dF.*dx/);
+        assert.match(steps[2].text,/F=.*\+C/);
+        assert.match(steps[3].text,/dF.*dx/);
         continue;
       }
       if (l.slug==='m3-indefinite-integrals-check' && (item === l.examples[0] || item.id==='m3-indefinite-integrals-check-guided-1-v1')) {
@@ -351,7 +359,7 @@ test('the primitive precedes its derivative, even when the hint is never opened'
         const result=steps.at(-2);
         assert.equal(typeof result.text,'string',item.prompt);
         assert.match(result.text,/積分定数/,item.prompt);
-        assert.match(result.tex,/^F\(x\)=.+\+C$/,item.prompt);
+        assert.match(result.tex,/^F\(x\)=.+\+C\}?$/,item.prompt);
         assert.match(verify.tex,/^F'\(x\)=.+/,item.prompt);
         checkTex(result.tex);
         checkTex(verify.tex);

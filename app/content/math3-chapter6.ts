@@ -238,10 +238,16 @@ add("radical-substitution","根号を外す置換","根号を新しい変数に�
  m`$\sqrt{x}$ が分数の中に繰り返し現れるとき、$t=\sqrt{x}$ と置くと根号を外せます。$x=t^2$、$dx=2t\,dt$ も一緒に使います。`,
  m`ここでは $x>0$、したがって $t>0$ とします。置換後の式を割り算などで簡単にし、最後に $t=\sqrt{x}$ へ戻します。`
 ],m`根号を置換したら、元の変数と微分も新しい変数で表します。分母の条件を変換前後で確かめます。`,[
- example("根号を一次式にする",iq("radical-sub",m`\dfrac1{\sqrt{x}+1}`,m`2\sqrt{x}-2\log(\sqrt{x}+1)`,pos,m`根号を一文字にすると、$x$ と $dx$ はどう変わりますか。`,rootChange(
-  m`\frac{2t}{t+1}=2-\frac2{t+1}`, m`2t-2\log(t+1)`),m`(2\sqrt{x}-2\log(\sqrt{x}+1)+C)'=\dfrac1{\sqrt{x}}-\dfrac1{\sqrt{x}(\sqrt{x}+1)}=\dfrac1{\sqrt{x}+1}`)),
- example("微分の因子を約分する",iq("radical-sub",m`\dfrac1{\sqrt{x}(\sqrt{x}+1)}`,m`2\log(\sqrt{x}+1)`,pos,m`分母の $\sqrt{x}$ を、置換した $dx$ のどの因子と約分できますか。`,rootChange(
-  m`\frac{2t}{t(t+1)}=\frac2{t+1}`, m`2\log(t+1)`),m`(2\log(\sqrt{x}+1)+C)'=\dfrac1{\sqrt{x}(\sqrt{x}+1)}`))
+ example("根号を外してから割る",chapterTask("radical-sub",m`$\int \dfrac1{\sqrt{x}+1}\,dx$ を求め、微分して確かめなさい。$x>0$ で考えます。`,
+  m`$t=\sqrt{x}>0$ とおけば分母は $t+1$ です。$x=t^2$ なので $dx=2t\,dt$ です。`,
+  {title:"",text:m`分子を $2t=2(t+1)-2$ と書くと、分母と同じ $t+1$ が現れます。`,tex:m`\dfrac{2t}{t+1}=2-\dfrac2{t+1}`},
+  {title:"",text:m`$t+1>0$ なので、積分すると $2t-2\log(t+1)+C$ です。$t$ を元に戻します。$C$ は積分定数です。`,tex:m`F(x)={2\sqrt{x}-2\log(\sqrt{x}+1)+C}`},
+  {title:"微分して検算",text:m`括弧内を通分すると分子は $\sqrt{x}$ です。`,tex:m`F'(x)=\dfrac1{\sqrt{x}}\left(1-\dfrac1{\sqrt{x}+1}\right)=\dfrac1{\sqrt{x}+1}`})),
+ example("分母の根号と約分する",chapterTask("radical-sub",m`$\int \dfrac1{\sqrt{x}(\sqrt{x}+1)}\,dx$ を求め、微分して確かめなさい。$x>0$ で考えます。`,
+  m`$t=\sqrt{x}>0$ とおくと分母は $t(t+1)$。$x=t^2$ を微分すると $dx=2t\,dt$ です。`,
+  {title:"",text:m`$dx$ から現れた $t$ と、分母の $t$ はどちらも $0$ ではありません。`,tex:m`\dfrac{2\cancel{t}}{\cancel{t}(t+1)}=\dfrac2{t+1}`},
+  {title:"",text:m`$t+1>0$ なので、積分すると $2\log(t+1)+C$ です。$t$ を元に戻します。$C$ は積分定数です。`,tex:m`F(x)=2\log(\sqrt{x}+1)+C`},
+  {title:"微分して検算",text:m`対数の微分に、根号の微分を掛けます。`,tex:m`F'(x)=\dfrac2{\sqrt{x}+1}\cdot\dfrac1{2\sqrt{x}}=\dfrac1{\sqrt{x}(\sqrt{x}+1)}`}))
 ],[s("radical-sub","根号・変数・微分を同時に変える",m`$x>0$ で $t=\sqrt{x}>0$ と置くと、$x=t^2$、$dx=2t\,dt$ です。例えば分子に根号がなくても、微分から因子 $2t$ が入ります。`,m`\int\frac1{\sqrt{x}+1}\,dx=\int\frac{2t}{t+1}\,dt`,m`$t=\sqrt{x}$（$x>0$）と置いた後の $\int\frac{2t}{t+1}\,dt$ を積分し、$x$ に戻しなさい。`,m`$\dfrac{2t}{t+1}=2-\dfrac2{t+1}$ より $2t-2\log(t+1)+C$。戻すと $2\sqrt{x}-2\log(\sqrt{x}+1)+C$。微分すると元の分数へ戻ります。`)],[
  iq("radical-sub",m`\dfrac1{\sqrt{x}}`,m`2\sqrt{x}`,pos,m`$\dfrac1{\sqrt{x}}$ を $x$ のべきに直すと？`,m`$\dfrac1{\sqrt{x}}=x^{-\frac12}$。指数に $1$ を足すと $\dfrac12$ なので、$x^{\frac12}$ を $\dfrac12$ で割ります。`,m`(2\sqrt{x}+C)'=2\cdot\dfrac12 x^{-\frac12}=\dfrac1{\sqrt{x}}`),
  iq("radical-sub",m`\dfrac1{\sqrt{x}+2}`,m`2\sqrt{x}-4\log(\sqrt{x}+2)`,pos,m`根号を一文字にして、$x$ と $dx$ も同じ文字で表すと？`,rootChange(
@@ -288,14 +294,19 @@ add("trig-substitution","三角置換と角の範囲","三角関数の恒等式�
  m`$-1<x<1$ に対し $-\dfrac\pi2<\theta<\dfrac\pi2$ と選ぶと、$\theta$ が一意に定まり $\cos\theta>0$。根号を $\cos\theta$ と書けます。また $dx=\cos\theta\,d\theta$ です。`,
  m`元の変数に戻す際、$\sin\theta=x$、$\cos\theta=\sqrt{1-x^2}$ を使います。答案に残る $\theta$ は、指定した範囲で $\sin\theta=x$ を満たす角という意味です。積分定数とは別で、$x$ によって変わります。`
 ],m`置換式だけでなく角の範囲を定め、根号を外す際の絶対値と符号を確認します。`,[
- {title:"根号を余弦に直す",prompt:m`$\int\sqrt{1-x^2}\,dx$ を求め、微分して確かめなさい。`+circleRange,steps:[
-  {title:"余弦が二つ現れる",text:m`この範囲では $\cos\theta>0$。$\sqrt{1-x^2}=\cos\theta$ と $dx=\cos\theta\,d\theta$ から、$\int\cos^2\theta\,d\theta$ になります。`},
-  {title:"半角の公式で積分する",text:m`$\cos^2\theta=\dfrac{1+\cos2\theta}{2}$。角 $2\theta$ の微分に合わせて係数を $2$ で割り、$F=\dfrac\theta2+\dfrac14\sin2\theta+C$。`},
+ {title:"根号を余弦に直す",prompt:m`$\int\sqrt{1-x^2}\,dx$ を求め、微分して確かめなさい。$-1<x<1$、$\sin\theta=x$、$-\frac\pi2<\theta<\frac\pi2$。`,steps:[
+  {title:"",text:m`$x=\sin\theta$ なら $\sqrt{1-x^2}=|\cos\theta|$。指定された範囲では $\cos\theta>0$ です。`},
+  {title:"",text:m`根号と $dx$ の両方から余弦が一つずつ現れます。`,tex:m`\cos\theta\,\cos\theta\,d\theta`,transfer:{"source": "\\begin{array}{cc}\\sqrt{1-x^2}&dx\\\\=\\textcolor{#176c82}{\\cos\\theta}&=\\textcolor{#936114}{\\cos\\theta\\,d\\theta}\\end{array}", "target": "\\textcolor{#176c82}{\\cos\\theta}\\,\\textcolor{#936114}{\\cos\\theta\\,d\\theta}", "parts": [{"tex": "\\cos\\theta", "color": "#176c82"}, {"tex": "\\cos\\theta\\,d\\theta", "color": "#936114"}], "template": "\\textcolor{#176c82}{\\sqrt{1-x^2}}\\,\\textcolor{#936114}{dx}"}},
+  {title:"半角の公式で積分する",text:m`$\int\cos^2\theta\,d\theta$ では $\cos^2\theta=\dfrac{1+\cos2\theta}{2}$。角 $2\theta$ の微分に合わせて係数を $2$ で割り、$F=\dfrac\theta2+\dfrac14\sin2\theta+C$。`},
   {title:"微分で確かめる",text:m`$\dfrac{dF}{d\theta}=\dfrac{1+\cos2\theta}{2}=\cos^2\theta$。$\dfrac{dx}{d\theta}=\cos\theta$ で割ると $\dfrac{dF}{dx}=\cos\theta=\sqrt{1-x^2}$。`},
   {title:"元の変数に戻す",text:m`$\sin2\theta=2x\sqrt{1-x^2}$ を使うと、$F=\dfrac12\{x\sqrt{1-x^2}+\theta\}+C$。$C$ は積分定数です。`}
  ]},
- example("根号が微分と消える",iq("trig-sub",m`\dfrac1{\sqrt{1-x^2}}`,m`\theta`,circleRange,m`分母と $dx$ を同じ角で表すと、何を約分できますか。`,unitRadius(
-  m`余弦を約分すると $\int\frac{\cos\theta}{\cos\theta}\,d\theta=\int 1\,d\theta$。`),m`(\theta+C)'=\dfrac1{\cos\theta}=\dfrac1{\sqrt{1-x^2}}`,unitSlope))
+ example("余弦どうしを約分する",chapterTask("trig-sub",m`$\int \dfrac1{\sqrt{1-x^2}}\,dx$ を求め、微分して確かめなさい。$-1<x<1$、$\sin\theta=x$、$-\frac\pi2<\theta<\frac\pi2$。`,
+  m`$x=\sin\theta$ とおくと $dx=\cos\theta\,d\theta$ です。指定された範囲で $\cos\theta>0$ なので、$\sqrt{1-x^2}=\cos\theta$ です。`,
+  {title:"",text:m`根号は分母にあります。$dx$ から現れる余弦は分子に来ます。`,tex:m`\dfrac1{\cos\theta}\,\cos\theta\,d\theta`,transfer:{"source": "\\begin{array}{cc}\\sqrt{1-x^2}&dx\\\\=\\textcolor{#176c82}{\\cos\\theta}&=\\textcolor{#936114}{\\cos\\theta\\,d\\theta}\\end{array}", "target": "\\dfrac1{\\textcolor{#176c82}{\\cos\\theta}}\\,\\textcolor{#936114}{\\cos\\theta\\,d\\theta}", "parts": [{"tex": "\\cos\\theta", "color": "#176c82", "targetEdge": "left"}, {"tex": "\\cos\\theta\\,d\\theta", "color": "#936114"}], "template": "\\dfrac1{\\textcolor{#176c82}{\\sqrt{1-x^2}}}\\,\\textcolor{#936114}{dx}"}},
+  {title:"",text:m`$\cos\theta>0$ なので、同じ因子で割れます。`,tex:m`\int\dfrac{\cancel{\cos\theta}}{\cancel{\cos\theta}}\,d\theta=\int 1\,d\theta`},
+  m`原始関数は $\theta+C$ です。$\theta$ は $\sin\theta=x$ を満たす角で、$x$ とともに変わります。$C$ は積分定数です。`,
+  {title:"微分して検算",text:m`$\sin\theta=x$ を $x$ で微分すると、$\cos\theta\frac{d\theta}{dx}=1$。$(\theta+C)'=\dfrac1{\cos\theta}=\dfrac1{\sqrt{1-x^2}}$。`}))
 ],[
  s("trig-sub","円の恒等式で置き換える",m`$-3<x<3$ で $x=3\sin\theta$、$-\frac\pi2<\theta<\frac\pi2$ と置きます。$\cos\theta>0$ なので $\sqrt{9-x^2}=3\cos\theta$、$dx=3\cos\theta\,d\theta$ です。`,m`\int\sqrt{9-x^2}\,dx=9\int\cos^2\theta\,d\theta`,m`$x=3\sin\theta$、$-\frac\pi2<\theta<\frac\pi2$ のとき、$9\int\cos^2\theta\,d\theta$ を計算し、$x$ との関係を示しなさい。`,m`半角公式より $\frac92\theta+\frac94\sin2\theta+C$ です。$\sin2\theta=2\sin\theta\cos\theta$ から、$\frac92\theta+\frac12 x\sqrt{9-x^2}+C$ です。`),
  s("angle-sign","二乗を根号から出すときの符号",m`$\sqrt{u^2}=|u|$ です。余弦に置き換えても、この原則は変わりません。角の範囲から余弦の符号を確かめます。`,m`\sqrt{\cos^2\theta}=|\cos\theta|`,m`$-\frac\pi2<\theta<\frac\pi2$ で $\sqrt{\cos^2\theta}$ を簡単にしなさい。`,m`$\sqrt{\cos^2\theta}=|\cos\theta|$。この範囲では $\cos\theta>0$ なので、$\cos\theta$ です。`)
@@ -492,8 +503,11 @@ add("substitution-integrals","置換積分と変数の統一","中身とその�
 ],m`置換後の積分に $x$ が残っていないかを確かめ、最後に $t=g(x)$ を戻します。`,[
  example("分母の中身を一文字にする",iq("substitution",m`\dfrac{x}{(x^2+1)^2}`,m`-\dfrac1{2(x^2+1)}`,all,m`$x^2+1$ を微分すると $2x$。分子の $x$ と $dx$ をまとめて置き換えます。`,variableChange(
   m`x^2+1`, halfFactor, m`\frac12\int t^{-2}\,dt=-\frac1{2t}+C`),m`\left(-\dfrac1{2(x^2+1)}+C\right)'=\dfrac{2x}{2(x^2+1)^2}=\dfrac{x}{(x^2+1)^2}`)),
- example("指数の中身を置き換える",iq("substitution","xe^{x^2}",m`\dfrac12e^{x^2}`,all,m`指数の微分と $x$ の係数をそろえるには何倍しますか。`,variableChange(
-  m`x^2`, halfFactor, m`\frac12\int e^t\,dt=\frac12e^t+C`),m`(\dfrac12e^{x^2}+C)'=xe^{x^2}`))
+ example("指数と外の因子を組にする",chapterTask("substitution",m`$\int xe^{x^2}\,dx$ を求め、微分して確かめなさい。実数全体で考えます。`,
+  m`指数 $x^2$ の微分は $2x$。外の $x$ と定数倍でそろうので、$t=x^2$ とおきます。`,
+  {title:"",text:m`$dt=2x\,dx$ より、$x\,dx$ は $dt$ の半分です。`,tex:m`\int e^t\,\dfrac12\,dt`,transfer:{"source": "e^{x^2}=\\textcolor{#176c82}{e^t},\\quad x\\,dx=\\textcolor{#936114}{\\dfrac12\\,dt}", "target": "\\int \\textcolor{#176c82}{e^t}\\,\\textcolor{#936114}{\\dfrac12\\,dt}", "parts": [{"tex": "e^t", "color": "#176c82"}, {"tex": "\\dfrac12\\,dt", "color": "#936114"}], "template": "\\int \\textcolor{#176c82}{e^{x^2}}\\,\\textcolor{#936114}{x\\,dx}"}},
+  {title:"",text:m`$\frac12\int e^t\,dt=\frac12 e^t+C$。$t$ を $x^2$ に戻します。$C$ は積分定数です。`,tex:m`F(x)=\dfrac12 e^{x^2}+C`},
+  {title:"微分して検算",text:m`指数の微分で $2x$ が掛かります。`,tex:m`F'(x)=\dfrac12 e^{x^2}\cdot2x=xe^{x^2}`}))
 ],[s("substitution","式だけでなく微分も置き換える",m`$t=x^2+1$ なら、$\sqrt{x^2+1}=\sqrt t$、$dt=2x\,dx$ より $x\,dx=\dfrac12dt$。この二つの対応で積分全体を $t$ の式にします。`,m`\int x\sqrt{x^2+1}\,dx=\frac12\int\sqrt t\,dt`,m`$t=x^2+1$ と置いた後の $\frac12\int\sqrt t\,dt$ を積分し、$x$ に戻しなさい。`,m`$\dfrac13t^{\frac32}+C=\dfrac13(x^2+1)^{\frac32}+C$。微分は $x\sqrt{x^2+1}$。`)],[
  iq("substitution","2x(x^2+1)",m`\dfrac12(x^2+1)^2`,all,m`$t=x^2+1$、$dt=2x\,dx$。`,variableChange(
   m`x^2+1`, m`dt=2x\,dx`, m`\int t\,dt=\frac12t^2+C`),m`(\dfrac12(x^2+1)^2+C)'=2x(x^2+1)`),

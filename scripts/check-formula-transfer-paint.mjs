@@ -136,6 +136,25 @@ async function inspect(scene,colors,fraction,integralReference) {
     const displayedGroup=root.querySelector(showingTemplate?'.transfer-template-arrows':'.transfer-final-arrows');
     if(displayedGroup&&Number(getComputedStyle(displayedGroup).opacity)<.99)errors.push('the connector does not match the displayed equation');
     const arrows=[...(displayedGroup?.querySelectorAll('path')??root.querySelectorAll('.transfer-arrows g > path'))];
+    // The terms can pass a crossing at different times. Inspect the two
+    // traces as well as checking the painted labels at the sampled frames.
+    if(arrows.length>1&&(fraction===1||showingTemplate)){
+      const traces=arrows.map(arrow=>{
+        const length=arrow.getTotalLength(),n=Math.max(1,Math.ceil(length/3));
+        return Array.from({length:n+1},(_,i)=>arrow.getPointAtLength(length*i/n));
+      });
+      const side=(a,b,p)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+      const crosses=(a,b,c,d)=>{
+        const left=side(a,b,c),right=side(a,b,d);
+        // A crossing may land exactly on a sample. Ignore collinear
+        // extensions of disjoint segments.
+        return left!==right&&left*right<=0&&side(c,d,a)*side(c,d,b)<=0;
+      };
+      for(let i=0;i<traces.length;i++)for(let j=0;j<i;j++){
+        const a=traces[i],b=traces[j];
+        if(a.some((p,k)=>k&&b.some((q,l)=>l&&crosses(a[k-1],p,b[l-1],q))))errors.push('arrows '+(j+1)+' and '+(i+1)+' cross');
+      }
+    }
     const flights=[...root.querySelectorAll('.formula-flight')];
     const flightBoxes=[];
     if(colors.length!==arrows.length||colors.length!==flights.length)return {errors:['Missing arrow or moving copy'],limitGaps};
@@ -318,7 +337,15 @@ try{
       await page.emulateMedia({reducedMotion:"no-preference"});
       await page.goto(url(slug,hash),{waitUntil:"networkidle"});
       async function toStep(){
-        for(let i=0;i<step;i++){
+        // A short viewport can put a figure on its own screen between two
+        // written steps. Count only the written steps that were actually read.
+        const panel=page.locator('.task-pane:visible .example .example-walkthrough:visible');
+        let written=0;
+        for(let frame=0;;frame++){
+          const visual=await panel.getAttribute('data-visual-step')==='true';
+          if(!visual&&written===step)break;
+          assert.ok(frame<step+10,'missing transfer at '+slug+' '+hash+' '+step);
+          if(!visual)written++;
           // Let the first flight complete before asking for a second one.
           // On a fast tap a stale "played" flag would never be set.
           const previous=page.locator('.task-pane:visible .walkthrough-current .formula-transfer');
