@@ -72,7 +72,24 @@ export const complexBanks=[
      {title:"",text:m`両端から $\alpha$ を引くと、長さは変わらず、始点は原点、終点は $\beta-\alpha$ になります。`,tex:m`\begin{aligned}\beta-\alpha&=\textcolor{#176c82}{-4}+\textcolor{#936114}{3}i\\|\beta-\alpha|&=\sqrt{(-4)^2+3^2}=5\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"distance"}}},
    ]}}
  ],sec[0]),
- C(chapter,"complex-polar","複素数の極形式","原点からの距離と角度で、同じ点を表し直します。",[m`$z\ne0$ のとき $z=r(\cos\theta+i\sin\theta)$、$r=|z|>0$ と表せます。偏角 $\theta$ は、正の実軸から点 $z$ への半直線まで測る角で、反時計回りを正とします。$2\pi$ の整数倍を加えても同じ点です。`,m`角度は余弦だけでなく正弦も合わせて選びます。$z=0$ には向きがないため、偏角を定めません。`],m`原点以外では、偏角の余弦と正弦の符号が実部と虚部の符号に一致します。軸上では一方が $0$ です。`,[S("quadrant","象限から偏角を選ぶ","余弦と正弦の両方に合わせます。",nums.map(n=>polar(n))),S("axis","軸上の偏角",m`実部が $0$ なら虚軸上です。`,nums.map(n=>polar(n,true))),polarCondition,zeroArgument],sec[1]),
+ C(chapter,"complex-polar","複素数の極形式","原点からの距離と角度で、同じ点を表し直します。",[m`$z\ne0$ のとき $z=r(\cos\theta+i\sin\theta)$、$r=|z|>0$ と表せます。偏角 $\theta$ は、正の実軸から点 $z$ への半直線まで測る角で、反時計回りを正とします。$2\pi$ の整数倍を加えても同じ点です。`,m`角度は余弦だけでなく正弦も合わせて選びます。$z=0$ には向きがないため、偏角を定めません。`],m`原点以外では、偏角の余弦と正弦の符号が実部と虚部の符号に一致します。軸上では一方が $0$ です。`,[
+  {...S("quadrant","象限から偏角を選ぶ","余弦と正弦の両方に合わせます。",nums.map(n=>polar(n))),
+   example:{title:"二つの符号で象限を決める",prompt:m`$z=-3-3i$ を $0\leqq\theta<2\pi$ の偏角で極形式にしなさい。`,steps:[
+     {title:"",text:m`実部も虚部も負で第3象限。横と縦の長さが等しいので、$\theta=\pi+\frac{\pi}{4}=\frac{5\pi}{4}$ です。`,tex:m`\begin{aligned}|z|&=\sqrt{3^2+3^2}=3\sqrt2\\z&=3\sqrt2\left(\cos\frac{5\pi}{4}+i\sin\frac{5\pi}{4}\right)\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"quadrant"}}},
+   ]}},
+  {...S("axis","軸上の偏角",m`実部が $0$ なら虚軸上です。`,nums.map(n=>polar(n,true))),
+   example:{title:"虚部の符号を読む",steps:[
+     {title:"",text:m`実部が $0$、虚部が正なので真上です。長さは $3$、正の実軸から反時計回りに $\frac{\pi}{2}$ 回ります。`,tex:m`z=3\left(\cos\frac{\pi}{2}+i\sin\frac{\pi}{2}\right)`,drawing:{kind:"complex-steps",task:{mode:"axis"}}},
+   ]}},
+  {...polarCondition,
+   example:{title:"同じ向きを範囲内の角で表す",steps:[
+     {title:"",text:m`どちら向きの半回転でも $-1$ に着きます。$-\pi$ は範囲外なので、向きを変えずに $2\pi$ を足します。`,tex:m`\theta=\textcolor{#936114}{-\pi}+2\pi=\textcolor{#176c82}{\pi}`,drawing:{kind:"complex-steps",task:{mode:"turns"}}},
+   ]}},
+  {...zeroArgument,
+   example:{title:"向きが定まる条件",prompt:m`$z=2-i,\ w=-2+i$ のとき、$z+w$ の偏角は定まりますか。`,steps:[
+     {title:"",text:m`$z+w=0$ です。長さが $0$ ならどの角でも同じ点になるので、偏角は定まりません。`,tex:m`0(\cos\theta+i\sin\theta)=0`},
+   ]}}
+ ],sec[1]),
  C(chapter,"complex-product","積・商と回転","掛け算は角度を足し、割り算は角度を引きます。",[m`以下では $z,w\ne0$、$r=|z|>0,s=|w|>0$ とします。$z=r(\cos\alpha+i\sin\alpha),w=s(\cos\beta+i\sin\beta)$ の積は、加法定理により $zw=rs\{\cos(\alpha+\beta)+i\sin(\alpha+\beta)\}$。`,m`商は $\frac zw=\frac rs\{\cos(\alpha-\beta)+i\sin(\alpha-\beta)\}$。絶対値は掛け算・割り算、偏角は足し算・引き算です。商自体は $w\ne0$ なら定義されます。$z=0$ なら商は $0$ で、偏角を定めません。`],m`積では絶対値を掛け、偏角を足します。$i$ の絶対値は $1$、偏角は $\frac\pi2$ なので、長さを保って直角だけ回ります。`,[S("multiply","虚数単位を掛ける","実部と虚部の入れ替わりを確かめます。",nums.map(n=>multiply(n))),S("divide","虚数単位で割る","逆向きの回転です。",nums.map(n=>multiply(n,true))),polarProduct,polarQuotient],sec[1]),
  C(chapter,"complex-powers","ド・モアブルの定理","同じ回転を繰り返すことを、累乗で表します。",[m`実数 $\theta$ と整数 $n$ に対して、$(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$。これがド・モアブルの定理です。`,m`正の整数乗では、積の偏角を足す規則を繰り返します。$0$ 乗では両辺とも $1$、負の整数乗では逆数を使います。一般の複素数の負整数乗は、底が $0$ でないときに定義します。$r(\cos\theta+i\sin\theta)$ 全体の累乗では、前の $r$ も累乗します。`],m`累乗では同じ複素数を繰り返し掛けるので、絶対値は累乗、偏角は指数倍になります。`,[S("positive","正の整数乗","距離は累乗、角度は指数倍です。",nums.map(n=>power(n))),S("negative","負の整数乗",m`$0$ でないことを確認し逆数を使います。`,nums.map(n=>power(n,true)))],sec[1]),
  C(chapter,"complex-roots","複素数の累乗根","一周を等しく分け、解を落とさずに数えます。",[m`$n$ は正の整数、$R=|w|>0$ とし、$w=R(\cos\phi+i\sin\phi)$ と表します。累乗すると偏角が $n$ 倍になるため、$n\theta=\phi+2k\pi$ を満たす角を探します。$w$ の $n$ 乗根は、絶対値 $\sqrt[n]{R}$、偏角 $\frac{\phi+2k\pi}{n}$、$k=0,\ldots,n-1$ の $n$ 個です。`,m`隣り合う偏角の差は $\frac{2\pi}{n}$ で、一周を $n$ 等分します。$k=n$ 以降は既に得た点と重なるので、この $n$ 個がすべての解です。実数の正の根だけを答えると複素数解を落としてしまいます。$w=0$ なら解は $z=0$ だけです。`],m`$n$ 乗して同じ向きに戻る根は、原点中心の円上に $\frac{2\pi}{n}$ 間隔で並びます（右辺は $0$ 以外）。`,[S("positive","正の実数の累乗根",m`偏角 $0$ に一周の整数倍を足してから割ります。`,nums.map(n=>roots(n))),S("negative","負の実数の累乗根","偏角を半周から始めます。",nums.map(n=>roots(n,true)))],sec[1]),

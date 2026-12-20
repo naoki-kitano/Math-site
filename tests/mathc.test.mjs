@@ -368,7 +368,22 @@ test('the signs, projected foot and sloped-plane decisions follow the actual coo
 test('complex quotients use both directions, and polar angles respect the specified turn',()=>{
  const polar=lessons.find(l=>l.slug==='mc-complex-polar');
  assert.match(polar.examples[2].prompt,/z=-1.*-\\pi.*0\\leqq/);
- assert.match(polar.examples[3].prompt,/0/);
+ const [quadrant,axis,turns,cancel]=polar.examples;
+ for(const [item,mode,r,a,x,y] of [[quadrant,"quadrant",3*Math.SQRT2,5*Math.PI/4,-3,-3],[axis,"axis",3,Math.PI/2,0,3]]){
+  const {drawing,tex}=item.steps[0];
+  assert.equal(drawing.task.mode,mode);
+  near(r*Math.cos(a),x);
+  near(r*Math.sin(a),y);
+  const angle=mode==="axis"?"\\frac{\\pi}{2}":"\\frac{5\\pi}{4}";
+  assert.ok(tex.includes("\\cos"+angle+"+i\\sin"+angle));
+ }
+ assert.equal(turns.steps[0].drawing.task.mode,"turns");
+ // The question leaves it to the student to detect the zero vector sum.
+ const pair=cancel.prompt.match(/z=(-?\d+)([+-])i,.*w=(-?\d+)([+-])i/);
+ assert.ok(pair&&cancel.prompt.includes("z+w"));
+ assert.equal(Number(pair[1])+Number(pair[3]),0);
+ assert.notEqual(pair[2],pair[4]);
+ assert.match(cancel.steps[0].text,/z\+w=0.*偏角は定まりません/);
  const quotients=new Set();
  for(const family of ['angle','collinear'])for(const item of qs('complex-angle',family)){
   const [a,b,c]=[...item.prompt.matchAll(/\\(?:alpha|beta|gamma)=(-?\d+)\+(\d*)i/g)].map(m=>[Number(m[1]),Number(m[2]||1)]);

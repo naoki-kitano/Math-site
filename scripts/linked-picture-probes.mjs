@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="complex-steps"){
-      check(labels.length===(task.mode==="distance"?9:7),"complex labels");
+      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7}[task.mode]),"complex labels");
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
@@ -2788,6 +2788,20 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function complexSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="quadrant"||task.mode==="axis"){
+      const axis=task.mode==="axis",a=Math.PI*(axis ? .5 : 1.25)*phase(.22,.78),r=axis?64:54*Math.SQRT2;
+      const pos=required("[data-direction]");
+      compare(val(pos,"cx"),183+r*Math.cos(a));compare(val(pos,"cy"),110-r*Math.sin(a));return;
+    }
+    if(task.mode==="turns"){
+      const a=Math.PI*phase(.06,.85);
+      const points=all("[data-turn]");
+      check(points.length===2,"paired half-turns");
+      for(const dot of points){
+        compare(val(dot,"cx"),178+72*Math.cos(a));compare(val(dot,"cy"),110-val(dot,"data-turn")*72*Math.sin(a));
+      }
+      return;
+    }
     const distance=task.mode==="distance",u=phase(.12,.72);
     const a=required("[data-result]");
     compare(val(a,"cx"),distance?158-99*u:290-132*phase(.05,.38));
