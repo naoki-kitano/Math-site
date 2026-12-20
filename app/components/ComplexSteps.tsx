@@ -4,15 +4,15 @@ import {Arrow,ink,teal,gold,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"};
+export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"};
 const axis="#7992aa";
 
-function Axes({x,y}:{x:number;y:number}){
+function Axes({x,y,origin=[x+17,y+17]}:{x:number;y:number;origin?:Point}){
   return <>
     <path d={`M16 ${y}H308 M${x} 206V31`} stroke={axis} strokeWidth="1.5" fill="none"/>
     <Label x={332} y={y} tex={"\\mathrm{Re}"} color={ink}/>
     <Label x={x} y={14} tex={"\\mathrm{Im}"} color={ink}/>
-    <Label x={x+17} y={y+17} tex="O" color={ink}/>
+    <Label x={origin[0]} y={origin[1]} tex="O" color={ink}/>
   </>;
 }
 
@@ -59,13 +59,13 @@ function Displacement({t,distance}:{t:number;distance:boolean}){
 }
 
 const turn=(c:Point,r:number,theta:number):Point=>[c[0]+r*Math.cos(theta),c[1]-r*Math.sin(theta)];
-function Sweep({center,radius,angle,color}:{center:Point;radius:number;angle:number;color:string}){
-  const start=turn(center,radius,0),end=turn(center,radius,angle);
+function Sweep({center,radius,from=0,angle,color}:{center:Point;radius:number;from?:number;angle:number;color:string}){
+  const start=turn(center,radius,from),end=turn(center,radius,from+angle);
   const delta=Math.min(.27,Math.abs(angle))*Math.sign(angle);
   return <>
     <path d={`M${start}A${radius} ${radius} 0 ${Math.abs(angle)>Math.PI?1:0} ${angle<0?1:0} ${end}`}
       fill="none" stroke={color} strokeWidth="2.4"/>
-    <Arrow a={turn(center,radius,angle-delta)} b={end} color={color}/>
+    <Arrow a={turn(center,radius,from+angle-delta)} b={end} color={color}/>
   </>;
 }
 
@@ -118,9 +118,61 @@ function HalfTurns({t}:{t:number}){
   </svg>;
 }
 
+function QuarterTurn({t,divide}:{t:number;divide:boolean}){
+  const c:Point=[162,104],sign=divide?-1:1,k=phase(t,.12,.78),angle=sign*Math.PI*k/2;
+  // z = (3, -1). Rotate the two perpendicular component segments as one.
+  const a=turn(c,72,angle),b=turn(a,24,angle-Math.PI/2),finish=phase(t,.79,.93);
+  const begin=-Math.atan(1/3),x=162+24*sign,y=104-72*sign;
+  return <svg viewBox="0 0 356 222" role="img" data-time={t} aria-label={divide?
+    "3 − i の横 3 と縦 −1 を時計回りに直角だけ回します。横 3 は下向きの 3 に、縦 −1 は左向きの 1 になります。":
+    "3 − i の横 3 と縦 −1 を反時計回りに直角だけ回します。横 3 は上向きの 3 に、縦 −1 は右向きの 1 になります。"}>
+    <Axes x={162} y={104} origin={divide?[181,84]:[144,124]}/>
+    <path d="M162 104L234 128" stroke={axis} strokeWidth="2" strokeDasharray="5 4"/>
+    <circle cx="234" cy="128" r="4" fill={ink}/>
+    <Label x={253} y={139} tex="z" color={ink}/>
+    <Sweep center={c} radius={49} from={begin} angle={angle} color={ink}/>
+    <line data-long="" x1={c[0]} y1={c[1]} x2={a[0]} y2={a[1]} stroke={teal} strokeWidth="4"/>
+    <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={gold} strokeWidth="4"/>
+    <Arrow a={c} b={between(c,b,.94)} color={ink}/>
+    <circle data-product="" cx={b[0]} cy={b[1]} r="4.5" fill={ink}/>
+    <g opacity={finish}>
+      <line x1={x} x2={x} y1={y} y2={104} stroke={gold} strokeDasharray="4 4"/>
+      <path d={`M${x} 100v8 M158 ${y}h8`} stroke={ink} strokeWidth="1.6"/>
+      <Label tex={divide?"-3":"3"} x={divide?192:133} y={y} color={teal}/>
+      <Label tex={divide?"-1":"1"} x={x} y={divide?82:138} color={gold}/>
+      <Label tex={divide?"-1-3i":"1+3i"} x={divide?64:245} y={y} width={102} color={ink}/>
+    </g>
+  </svg>;
+}
+
+function PolarFactor({t,divide}:{t:number;divide:boolean}){
+  const c:Point=[173,180],initial=divide?6:3,ratio=divide ? .5 : 2;
+  const start=divide?2*Math.PI/3:Math.PI/6,delta=divide?-Math.PI/6:Math.PI/3;
+  // A nonzero factor scales lengths before changing the angle.
+  const r=22*initial*(1+(ratio-1)*phase(t,.05,.39)),a=delta*phase(t,.42,.86);
+  const z=turn(c,22*initial,start),b=turn(c,r,start+a);
+  return <svg viewBox="0 0 356 222" role="img" data-time={t} aria-label={divide?
+    "長さ 6 を半分にし、偏角 2π/3 から π/6 を引くと、正の虚軸上の 3i に移ります。":
+    "長さ 3 を 2 倍にし、偏角 π/6 に π/3 を足すと、正の虚軸上の 6i に移ります。"}>
+    <Axes x={c[0]} y={c[1]} origin={[155,199]}/>
+    <path d={`M${c}L${turn(c,132,start)}`} fill="none" stroke={axis} strokeWidth="2" strokeDasharray="5 4"/>
+    <circle cx={z[0]} cy={z[1]} r="4.5" fill={ink}/>
+    <Label x={divide?87:248} y={divide?51:155} tex="z" color={ink}/>
+    <Sweep center={c} radius={divide?45:58} from={start} angle={a} color={gold}/>
+    <Arrow a={c} b={turn(c,r-5,start+a)} color={teal}/>
+    <circle data-product="" cx={b[0]} cy={b[1]} r="4.5" fill={teal}/>
+    <g opacity={phase(t,.86,.96)}>
+      <Label tex={divide?"3i":"6i"} x={202} y={divide?114:48} color={teal}/>
+      <Label tex={divide?"-\\frac{\\pi}{6}":"\\frac{\\pi}{3}"} x={divide?96:226} y={divide?132:100} color={gold}/>
+    </g>
+  </svg>;
+}
+
 function Scene({mode,reduced}:{mode:ComplexTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,3550);
   if(mode==="quadrant"||mode==="axis")return <Polar t={t} axisOnly={mode==="axis"}/>;
+  if(mode==="multiply"||mode==="divide")return <QuarterTurn t={t} divide={mode==="divide"}/>;
+  if(mode==="product"||mode==="quotient")return <PolarFactor t={t} divide={mode==="quotient"}/>;
   if(mode==="turns")return <HalfTurns t={t}/>;
   return <Displacement t={t} distance={mode==="distance"}/>;
 }

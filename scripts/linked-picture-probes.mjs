@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="complex-steps"){
-      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7}[task.mode]),"complex labels");
+      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6}[task.mode]),"complex labels");
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
@@ -2788,6 +2788,17 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function complexSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="multiply"||task.mode==="divide"){
+      const a=(task.mode==="divide"?-1:1)*Math.PI/2*phase(.12,.78);
+      compare(attr("[data-long]","x2"),162+72*Math.cos(a));compare(attr("[data-long]","y2"),104-72*Math.sin(a));
+      compare(attr("[data-product]","cx"),162+24*(3*Math.cos(a)+Math.sin(a)));
+      compare(attr("[data-product]","cy"),104-24*(3*Math.sin(a)-Math.cos(a)));return;
+    }
+    if(task.mode==="product"||task.mode==="quotient"){
+      const div=task.mode==="quotient",k=phase(.05,.39),u=phase(.42,.86);
+      const angle=Math.PI*(div?(4-u):(1+2*u))/6,r=22*(div?(6-3*k):(3+3*k));
+      compare(attr("[data-product]","cx"),173+r*Math.cos(angle));compare(attr("[data-product]","cy"),180-r*Math.sin(angle));return;
+    }
     if(task.mode==="quadrant"||task.mode==="axis"){
       const axis=task.mode==="axis",a=Math.PI*(axis ? .5 : 1.25)*phase(.22,.78),r=axis?64:54*Math.SQRT2;
       const pos=required("[data-direction]");

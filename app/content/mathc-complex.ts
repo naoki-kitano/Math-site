@@ -90,7 +90,24 @@ export const complexBanks=[
      {title:"",text:m`$z+w=0$ です。長さが $0$ ならどの角でも同じ点になるので、偏角は定まりません。`,tex:m`0(\cos\theta+i\sin\theta)=0`},
    ]}}
  ],sec[1]),
- C(chapter,"complex-product","積・商と回転","掛け算は角度を足し、割り算は角度を引きます。",[m`以下では $z,w\ne0$、$r=|z|>0,s=|w|>0$ とします。$z=r(\cos\alpha+i\sin\alpha),w=s(\cos\beta+i\sin\beta)$ の積は、加法定理により $zw=rs\{\cos(\alpha+\beta)+i\sin(\alpha+\beta)\}$。`,m`商は $\frac zw=\frac rs\{\cos(\alpha-\beta)+i\sin(\alpha-\beta)\}$。絶対値は掛け算・割り算、偏角は足し算・引き算です。商自体は $w\ne0$ なら定義されます。$z=0$ なら商は $0$ で、偏角を定めません。`],m`積では絶対値を掛け、偏角を足します。$i$ の絶対値は $1$、偏角は $\frac\pi2$ なので、長さを保って直角だけ回ります。`,[S("multiply","虚数単位を掛ける","実部と虚部の入れ替わりを確かめます。",nums.map(n=>multiply(n))),S("divide","虚数単位で割る","逆向きの回転です。",nums.map(n=>multiply(n,true))),polarProduct,polarQuotient],sec[1]),
+ C(chapter,"complex-product","積・商と回転","掛け算は角度を足し、割り算は角度を引きます。",[m`以下では $z,w\ne0$、$r=|z|>0,s=|w|>0$ とします。$z=r(\cos\alpha+i\sin\alpha),w=s(\cos\beta+i\sin\beta)$ の積は、加法定理により $zw=rs\{\cos(\alpha+\beta)+i\sin(\alpha+\beta)\}$。`,m`商は $\frac zw=\frac rs\{\cos(\alpha-\beta)+i\sin(\alpha-\beta)\}$。絶対値は掛け算・割り算、偏角は足し算・引き算です。商自体は $w\ne0$ なら定義されます。$z=0$ なら商は $0$ で、偏角を定めません。`],m`積では絶対値を掛け、偏角を足します。$i$ の絶対値は $1$、偏角は $\frac\pi2$ なので、長さを保って直角だけ回ります。`,[
+  {...S("multiply","虚数単位を掛ける","実部と虚部の入れ替わりを確かめます。",nums.map(n=>multiply(n))),
+   example:{title:"横と縦を一緒に回す",steps:[
+     {title:"",text:m`$i$ を掛けると原点の周りに反時計回りに $90^\circ$ 回ります。右へ $3$ は上へ、下へ $1$ は右へ移ります。`,tex:m`iz=i(3-i)=\textcolor{#936114}{1}+\textcolor{#176c82}{3}i`,drawing:{kind:"complex-steps",task:{mode:"multiply"}}},
+   ]}},
+  {...S("divide","虚数単位で割る","逆向きの回転です。",nums.map(n=>multiply(n,true))),
+   example:{title:"割ると逆向きに回る",steps:[
+     {title:"",text:m`$\frac{1}{i}=-i$ なので、原点の周りに時計回りに $90^\circ$ 回ります。右へ $3$ は下へ、下へ $1$ は左へ移ります。`,tex:m`\frac{z}{i}=-i(3-i)=\textcolor{#936114}{-1}\textcolor{#176c82}{-3}i`,drawing:{kind:"complex-steps",task:{mode:"divide"}}},
+   ]}},
+  {...polarProduct,
+   example:{title:"伸ばしてから回す",prompt:m`$z$ の絶対値は $3$、偏角は $\frac{\pi}{6}$。$w$ の絶対値は $2$、偏角は $\frac{\pi}{3}$。積 $zw$ を $a+bi$ の形で求めなさい。`,steps:[
+     {title:"",text:m`長さを $2$ 倍し、偏角を $\frac{\pi}{3}$ 増やすと正の虚軸上に来ます。`,tex:m`\begin{aligned}|zw|&=3\cdot2=\textcolor{#176c82}{6}\\ \frac{\pi}{6}+\textcolor{#936114}{\frac{\pi}{3}}&=\frac{\pi}{2}\quad\therefore zw=6i\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"product"}}},
+   ]}},
+  {...polarQuotient,
+   example:{title:"縮めてから回す",prompt:m`$z$ の絶対値は $6$、偏角は $\frac{2\pi}{3}$。$w$ の絶対値は $2$、偏角は $\frac{\pi}{6}$。商 $\frac{z}{w}$ を $a+bi$ の形で求めなさい。`,steps:[
+     {title:"",text:m`$|w|=2\ne0$。長さを半分にし、偏角を $\frac{\pi}{6}$ 減らすと正の虚軸上に来ます。`,tex:m`\begin{aligned}\left|\frac{z}{w}\right|&=\frac{6}{2}=\textcolor{#176c82}{3}\\ \frac{2\pi}{3}\textcolor{#936114}{-\frac{\pi}{6}}&=\frac{\pi}{2}\quad\therefore \frac{z}{w}=3i\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"quotient"}}},
+   ]}}
+ ],sec[1]),
  C(chapter,"complex-powers","ド・モアブルの定理","同じ回転を繰り返すことを、累乗で表します。",[m`実数 $\theta$ と整数 $n$ に対して、$(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$。これがド・モアブルの定理です。`,m`正の整数乗では、積の偏角を足す規則を繰り返します。$0$ 乗では両辺とも $1$、負の整数乗では逆数を使います。一般の複素数の負整数乗は、底が $0$ でないときに定義します。$r(\cos\theta+i\sin\theta)$ 全体の累乗では、前の $r$ も累乗します。`],m`累乗では同じ複素数を繰り返し掛けるので、絶対値は累乗、偏角は指数倍になります。`,[S("positive","正の整数乗","距離は累乗、角度は指数倍です。",nums.map(n=>power(n))),S("negative","負の整数乗",m`$0$ でないことを確認し逆数を使います。`,nums.map(n=>power(n,true)))],sec[1]),
  C(chapter,"complex-roots","複素数の累乗根","一周を等しく分け、解を落とさずに数えます。",[m`$n$ は正の整数、$R=|w|>0$ とし、$w=R(\cos\phi+i\sin\phi)$ と表します。累乗すると偏角が $n$ 倍になるため、$n\theta=\phi+2k\pi$ を満たす角を探します。$w$ の $n$ 乗根は、絶対値 $\sqrt[n]{R}$、偏角 $\frac{\phi+2k\pi}{n}$、$k=0,\ldots,n-1$ の $n$ 個です。`,m`隣り合う偏角の差は $\frac{2\pi}{n}$ で、一周を $n$ 等分します。$k=n$ 以降は既に得た点と重なるので、この $n$ 個がすべての解です。実数の正の根だけを答えると複素数解を落としてしまいます。$w=0$ なら解は $z=0$ だけです。`],m`$n$ 乗して同じ向きに戻る根は、原点中心の円上に $\frac{2\pi}{n}$ 間隔で並びます（右辺は $0$ 以外）。`,[S("positive","正の実数の累乗根",m`偏角 $0$ に一周の整数倍を足してから割ります。`,nums.map(n=>roots(n))),S("negative","負の実数の累乗根","偏角を半周から始めます。",nums.map(n=>roots(n,true)))],sec[1]),
  C(chapter,"complex-rotation","原点以外を中心とする回転","中心を原点へ移し、回転してから、中心の位置を戻します。",[m`原点を中心とする回転の式を使うため、まず中心 $\alpha$ と点 $z$ の両方から $\alpha$ を引きます。中心は $0$、点は $z-\alpha$ に移り、二点の位置関係は変わりません。`,m`回転する角 $\theta$ は反時計回りを正とします。$\cos\theta+i\sin\theta$ を掛けると、原点からの距離を保ったまま角 $\theta$ だけ回転します。最後に両方へ $\alpha$ を足し、中心の位置を戻します。移った点が答えの $w$ です。`,m`掛ける数の絶対値は $1$ なので、距離は変わりません。また、複素数の積では偏角が足されるので、回転角は $\theta$ です。中心自身なら $z-\alpha=0$ となり、回転後も $w=\alpha$ のままです。`],m`回転の中心 $\alpha$ を原点に移してから回し、最後に元の位置へ戻します。$w=\alpha+(z-\alpha)(\cos\theta+i\sin\theta)$。`,[S("left","反時計回りに回す",m`中心を原点に移してから $i$ を掛けます。`,nums.map(n=>rotate(n))),S("right","時計回りに回す",m`中心を原点に移してから $-i$ を掛けます。`,nums.map(n=>rotate(n,true)))],sec[2]),
