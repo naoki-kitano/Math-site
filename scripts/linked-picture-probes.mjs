@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="complex-steps"){
-      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6}[task.mode]),"complex labels");
+      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6,power:11,inverse:11,positive:7,negative:7}[task.mode]),"complex labels");
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
@@ -2788,6 +2788,24 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function complexSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="power"||task.mode==="inverse"){
+      const k=4*phase(.05,.9),angle=(task.mode==="power"?1:-1)*k*Math.PI/4;
+      compare(attr("[data-power-row]","y"),32+39*k);
+      compare(attr("[data-power-angle]","cx"),91+65*Math.cos(angle));
+      compare(attr("[data-power-angle]","cy"),125-65*Math.sin(angle));return;
+    }
+    if(task.mode==="positive"||task.mode==="negative"){
+      const sign=task.mode==="positive"?1:-1;
+      const theta=(sign===1?0:phase(0,.21))*Math.PI/3+phase(.24,.87)*4*Math.PI/3;
+      compare(attr("[data-root-tip]","cx"),178+72*Math.cos(theta));compare(attr("[data-root-tip]","cy"),110-72*Math.sin(theta));
+      const roots=all("[data-root] circle");
+      check(roots.length===3,"there must be three marked cube roots");
+      roots.forEach((p,i)=>{
+        const x=(val(p,"cx")-178)/24,y=(110-val(p,"cy"))/24;
+        compare(x**3-3*x*y*y,27*sign);compare(3*x*x*y-y**3,0);
+        for(const q of roots.slice(0,i))compare(Math.hypot(val(p,"cx")-val(q,"cx"),val(p,"cy")-val(q,"cy")),72*Math.sqrt(3));
+      });return;
+    }
     if(task.mode==="multiply"||task.mode==="divide"){
       const a=(task.mode==="divide"?-1:1)*Math.PI/2*phase(.12,.78);
       compare(attr("[data-long]","x2"),162+72*Math.cos(a));compare(attr("[data-long]","y2"),104-72*Math.sin(a));

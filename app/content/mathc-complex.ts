@@ -108,8 +108,26 @@ export const complexBanks=[
      {title:"",text:m`$|w|=2\ne0$。長さを半分にし、偏角を $\frac{\pi}{6}$ 減らすと正の虚軸上に来ます。`,tex:m`\begin{aligned}\left|\frac{z}{w}\right|&=\frac{6}{2}=\textcolor{#176c82}{3}\\ \frac{2\pi}{3}\textcolor{#936114}{-\frac{\pi}{6}}&=\frac{\pi}{2}\quad\therefore \frac{z}{w}=3i\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"quotient"}}},
    ]}}
  ],sec[1]),
- C(chapter,"complex-powers","ド・モアブルの定理","同じ回転を繰り返すことを、累乗で表します。",[m`実数 $\theta$ と整数 $n$ に対して、$(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$。これがド・モアブルの定理です。`,m`正の整数乗では、積の偏角を足す規則を繰り返します。$0$ 乗では両辺とも $1$、負の整数乗では逆数を使います。一般の複素数の負整数乗は、底が $0$ でないときに定義します。$r(\cos\theta+i\sin\theta)$ 全体の累乗では、前の $r$ も累乗します。`],m`累乗では同じ複素数を繰り返し掛けるので、絶対値は累乗、偏角は指数倍になります。`,[S("positive","正の整数乗","距離は累乗、角度は指数倍です。",nums.map(n=>power(n))),S("negative","負の整数乗",m`$0$ でないことを確認し逆数を使います。`,nums.map(n=>power(n,true)))],sec[1]),
- C(chapter,"complex-roots","複素数の累乗根","一周を等しく分け、解を落とさずに数えます。",[m`$n$ は正の整数、$R=|w|>0$ とし、$w=R(\cos\phi+i\sin\phi)$ と表します。累乗すると偏角が $n$ 倍になるため、$n\theta=\phi+2k\pi$ を満たす角を探します。$w$ の $n$ 乗根は、絶対値 $\sqrt[n]{R}$、偏角 $\frac{\phi+2k\pi}{n}$、$k=0,\ldots,n-1$ の $n$ 個です。`,m`隣り合う偏角の差は $\frac{2\pi}{n}$ で、一周を $n$ 等分します。$k=n$ 以降は既に得た点と重なるので、この $n$ 個がすべての解です。実数の正の根だけを答えると複素数解を落としてしまいます。$w=0$ なら解は $z=0$ だけです。`],m`$n$ 乗して同じ向きに戻る根は、原点中心の円上に $\frac{2\pi}{n}$ 間隔で並びます（右辺は $0$ 以外）。`,[S("positive","正の実数の累乗根",m`偏角 $0$ に一周の整数倍を足してから割ります。`,nums.map(n=>roots(n))),S("negative","負の実数の累乗根","偏角を半周から始めます。",nums.map(n=>roots(n,true)))],sec[1]),
+ C(chapter,"complex-powers","ド・モアブルの定理","同じ回転を繰り返すことを、累乗で表します。",[m`実数 $\theta$ と整数 $n$ に対して、$(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$。これがド・モアブルの定理です。`,m`正の整数乗では、積の偏角を足す規則を繰り返します。$0$ 乗では両辺とも $1$、負の整数乗では逆数を使います。一般の複素数の負整数乗は、底が $0$ でないときに定義します。$r(\cos\theta+i\sin\theta)$ 全体の累乗では、前の $r$ も累乗します。`],m`累乗では同じ複素数を繰り返し掛けるので、絶対値は累乗、偏角は指数倍になります。`,[
+  {...S("positive","正の整数乗","距離は累乗、角度は指数倍です。",nums.map(n=>power(n))),
+   example:{title:"掛けるたびに変わる長さと角",prompt:m`$z=3\left(\cos\frac{\pi}{4}+i\sin\frac{\pi}{4}\right)$ のとき、$z^4$ を極形式で表しなさい。`,steps:[
+     {title:"",text:m`$1$ に $z$ を掛けるたびに、絶対値は $3$ 倍、偏角は $\frac{\pi}{4}$ ずつ増えます。`,tex:m`\begin{gathered}\theta=4\cdot\frac{\pi}{4}=\textcolor{#936114}{\pi}\\ z^4=\textcolor{#176c82}{81}(\cos\theta+i\sin\theta)\end{gathered}`,drawing:{kind:"complex-steps",task:{mode:"power"}}},
+   ]}},
+  {...S("negative","負の整数乗",m`$0$ でないことを確認し逆数を使います。`,nums.map(n=>power(n,true))),
+   example:{title:"逆数を繰り返し掛ける",prompt:m`$z=3\left(\cos\frac{\pi}{4}+i\sin\frac{\pi}{4}\right)$ のとき、$z^{-4}$ を極形式で表しなさい。`,steps:[
+     {title:"",text:m`$|z|=3\ne0$。$1$ に $\frac{1}{z}$ を掛けるたびに、絶対値は $3$ 分の $1$、偏角は $\frac{\pi}{4}$ ずつ減ります。`,tex:m`\begin{gathered}\theta=-4\cdot\frac{\pi}{4}=\textcolor{#936114}{-\pi}\\ z^{-4}=\textcolor{#176c82}{\frac{1}{81}}(\cos\theta+i\sin\theta)\end{gathered}`,drawing:{kind:"complex-steps",task:{mode:"inverse"}}},
+   ]}}
+ ],sec[1]),
+ C(chapter,"complex-roots","複素数の累乗根","一周を等しく分け、解を落とさずに数えます。",[m`$n$ は正の整数、$R=|w|>0$ とし、$w=R(\cos\phi+i\sin\phi)$ と表します。累乗すると偏角が $n$ 倍になるため、$n\theta=\phi+2k\pi$ を満たす角を探します。$w$ の $n$ 乗根は、絶対値 $\sqrt[n]{R}$、偏角 $\frac{\phi+2k\pi}{n}$、$k=0,\ldots,n-1$ の $n$ 個です。`,m`隣り合う偏角の差は $\frac{2\pi}{n}$ で、一周を $n$ 等分します。$k=n$ 以降は既に得た点と重なるので、この $n$ 個がすべての解です。実数の正の根だけを答えると複素数解を落としてしまいます。$w=0$ なら解は $z=0$ だけです。`],m`$n$ 乗して同じ向きに戻る根は、原点中心の円上に $\frac{2\pi}{n}$ 間隔で並びます（右辺は $0$ 以外）。`,[
+  {...S("positive","正の実数の累乗根",m`偏角 $0$ に一周の整数倍を足してから割ります。`,nums.map(n=>roots(n))),
+   example:{title:"最初の向きから一周を三等分",steps:[
+     {title:"",text:m`$|z|^3=27$ なので半径は $3$。三乗で偏角は $3$ 倍。$0$ から $\frac{2\pi}{3}$ ずつ進むと、$3$ 点で一周します。`,tex:m`\begin{gathered}z=3(\cos\theta+i\sin\theta)\\ \theta=0,\ \frac{2\pi}{3},\ \frac{4\pi}{3}\end{gathered}`,drawing:{kind:"complex-steps",task:{mode:"positive"}}},
+   ]}},
+  {...S("negative","負の実数の累乗根","偏角を半周から始めます。",nums.map(n=>roots(n,true))),
+   example:{title:"最初の向きを決める",steps:[
+     {title:"",text:m`$|z|^3=27$ なので半径は $3$。三乗で負の実軸に来る角は $\frac{\pi}{3}$ から $\frac{2\pi}{3}$ ごと。$3$ 点で一周します。`,tex:m`\begin{gathered}z=3(\cos\theta+i\sin\theta)\\ \theta=\frac{\pi}{3},\ \pi,\ \frac{5\pi}{3}\end{gathered}`,drawing:{kind:"complex-steps",task:{mode:"negative"}}},
+   ]}}
+ ],sec[1]),
  C(chapter,"complex-rotation","原点以外を中心とする回転","中心を原点へ移し、回転してから、中心の位置を戻します。",[m`原点を中心とする回転の式を使うため、まず中心 $\alpha$ と点 $z$ の両方から $\alpha$ を引きます。中心は $0$、点は $z-\alpha$ に移り、二点の位置関係は変わりません。`,m`回転する角 $\theta$ は反時計回りを正とします。$\cos\theta+i\sin\theta$ を掛けると、原点からの距離を保ったまま角 $\theta$ だけ回転します。最後に両方へ $\alpha$ を足し、中心の位置を戻します。移った点が答えの $w$ です。`,m`掛ける数の絶対値は $1$ なので、距離は変わりません。また、複素数の積では偏角が足されるので、回転角は $\theta$ です。中心自身なら $z-\alpha=0$ となり、回転後も $w=\alpha$ のままです。`],m`回転の中心 $\alpha$ を原点に移してから回し、最後に元の位置へ戻します。$w=\alpha+(z-\alpha)(\cos\theta+i\sin\theta)$。`,[S("left","反時計回りに回す",m`中心を原点に移してから $i$ を掛けます。`,nums.map(n=>rotate(n))),S("right","時計回りに回す",m`中心を原点に移してから $-i$ を掛けます。`,nums.map(n=>rotate(n,true)))],sec[2]),
  C(chapter,"complex-locus","複素数で表す円と直線","絶対値の式を、距離の条件へ読み替えます。",[m`$|z-\alpha|=r$、$r>0$ は中心 $\alpha$、半径 $r$ の円です。`,m`異なる二点 $\alpha,\beta$ に対して $|z-\alpha|=|z-\beta|$ は垂直二等分線です。二乗して整理した後、元の距離の条件と同値かも確かめます。`],m`$|z-\alpha|$ は二点間の距離です。式を距離の条件として読み、図形上のどの点も元の式を満たすか確かめます。`,[S("circle","一定の距離","中心と半径を読み取ります。",nums.map(n=>locus(n))),S("bisector","等しい二つの距離","実部と虚部に分け、二乗差を整理します。",nums.map(n=>locus(n,true)))],sec[2])
 ];

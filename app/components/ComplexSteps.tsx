@@ -4,7 +4,7 @@ import {Arrow,ink,teal,gold,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"};
+export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"|"power"|"inverse"|"positive"|"negative"};
 const axis="#7992aa";
 
 function Axes({x,y,origin=[x+17,y+17]}:{x:number;y:number;origin?:Point}){
@@ -168,8 +168,73 @@ function PolarFactor({t,divide}:{t:number;divide:boolean}){
   </svg>;
 }
 
+function Powers({t,inverse}:{t:number;inverse:boolean}){
+  const c:Point=[91,125],dir=inverse?-1:1;
+  const step=4*phase(t,.05,.9),a=dir*step*Math.PI/4;
+  const p=turn(c,65,a);
+  return <svg viewBox="0 0 356 236" role="img" data-time={t}
+    aria-label={inverse?"逆数を掛けるたびに偏角は π/4 ずつ減り、長さは 3 分の 1。4 回で角は −π、長さは 81 分の 1 です。":
+      "掛けるたびに偏角は π/4 ずつ増え、長さは 3 倍。4 回で角は π、長さは 81 です。"}>
+    <Label x={91} y={15} words="偏角" width={72} color={gold}/>
+    <Label x={220} y={15} words="指数" width={66} color={ink}/>
+    <Label x={305} y={15} words="絶対値" width={91} color={teal}/>
+    <circle cx={c[0]} cy={c[1]} r="65" fill="none" stroke={axis}/>
+    <line x1={c[0]} y1={c[1]} x2="176" y2={c[1]} stroke={axis} strokeWidth="1.6"/>
+    {[1,2,3,4].map(j=>{
+      const theta=dir*j*Math.PI/4;
+      const z=turn(c,65,theta);
+      return <g key={j}>
+        <line x1={c[0]} y1={c[1]} x2={z[0]} y2={z[1]} stroke={axis} strokeDasharray="4 4" opacity={phase(step,j-.1,j)}/>
+        <Sweep center={c} radius={65} from={theta-dir*Math.PI/4}
+          angle={dir*Math.PI/4*phase(step,j-1,j)} color={gold}/>
+      </g>;
+    })}
+    <Arrow a={c} b={turn(c,60,a)} color={gold}/>
+    <circle data-power-angle="" cx={p[0]} cy={p[1]} r="4.5" fill={gold}/>
+    <Label x={168} y={125-dir*49} tex={inverse?"-\\frac{\\pi}{4}":"\\frac{\\pi}{4}"} color={gold}/>
+    <rect data-power-row="" x="193" y={32+39*step} width="151" height="38" fill="#e1f2ee" rx="7"/>
+    {[0,1,2,3,4].map(j=><g key={j} opacity={j?phase(step,j-.45,j):1}>
+      <Label x={220} y={51+39*j} tex={String(dir*j)} color={ink}/>
+      <Label x={305} y={51+39*j} tex={inverse&&j?`\\frac{1}{${3**j}}`:String(3**j)} height={40} color={teal}/>
+    </g>)}
+  </svg>;
+}
+
+function CubeRoots({t,negative}:{t:number;negative:boolean}){
+  const c:Point=[178,110],start=negative?Math.PI/3:0,interval=2*Math.PI/3;
+  const labels=negative?["\\frac{\\pi}{3}","\\pi","\\frac{5\\pi}{3}"]:["0","\\frac{2\\pi}{3}","\\frac{4\\pi}{3}"];
+  const step=2*phase(t,.24,.87);
+  const theta=start*phase(t,0,.21)+step*interval;
+  const tip=turn(c,72,theta);
+  return <svg viewBox="0 0 356 222" role="img" data-time={t} aria-label={negative?
+    "半径 3 の円で最初の偏角は π/3。そこから三分の一周ずつ進むと π、5π/3 になります。":
+    "半径 3 の円で最初の偏角は 0。そこから三分の一周ずつ進むと 2π/3、4π/3 になります。"}>
+    <Axes x={178} y={110} origin={negative?[155,130]:[201,130]}/>
+    <Label tex="3" x={negative?142:214} y={91} color={ink}/>
+    <circle cx="178" cy="110" r="72" stroke={axis} fill="none"/>
+    {negative&&<Sweep center={c} radius={35} angle={start*phase(t,0,.21)} color={gold}/>}
+    <Sweep center={c} radius={72} from={start} angle={step*interval} color={teal}/>
+    {labels.map((label,i)=>{
+      const angle=start+i*interval,z=turn(c,72,angle);
+      const on=i?phase(step,i-.02,i):phase(t,.21,.24);
+      const x=negative?[266,65,266][i]:[288,90,90][i];
+      const y=Math.abs(Math.sin(angle))<.01?85:z[1];
+      return <g data-root={i} key={i} opacity={on}>
+        <line x1="178" y1="110" x2={z[0]} y2={z[1]} stroke={teal} strokeWidth="2.4"/>
+        <circle cx={z[0]} cy={z[1]} r="5" fill={teal}/>
+        <Label tex={"\\theta="+label} x={x} y={y} width={102} height={46} color={teal}/>
+      </g>;
+    })}
+    <line x1="178" y1="110" x2={tip[0]} y2={tip[1]} stroke={teal} strokeWidth="2.4"/>
+    <circle data-root-tip="" cx={tip[0]} cy={tip[1]} r="5" fill={teal}/>
+  </svg>;
+}
+
 function Scene({mode,reduced}:{mode:ComplexTask["mode"];reduced:boolean}){
-  const t=useSweep(reduced,3550);
+  const powers=mode==="power"||mode==="inverse";
+  const t=useSweep(reduced,powers?4850:3550);
+  if(powers)return <Powers t={t} inverse={mode==="inverse"}/>;
+  if(mode==="positive"||mode==="negative")return <CubeRoots t={t} negative={mode==="negative"}/>;
   if(mode==="quadrant"||mode==="axis")return <Polar t={t} axisOnly={mode==="axis"}/>;
   if(mode==="multiply"||mode==="divide")return <QuarterTurn t={t} divide={mode==="divide"}/>;
   if(mode==="product"||mode==="quotient")return <PolarFactor t={t} divide={mode==="quotient"}/>;
