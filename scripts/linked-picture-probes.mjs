@@ -152,6 +152,10 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="area-bands"){
+      const cross=task.mode==="cross";
+      check(labels.length===7,"axes, two equations and three coordinates");
+      for(const k of ["x","y","-1","1","2",cross?"y=1-x^2":"x=-1",cross?"y=x^2-1":"x=2-3y^2"])check(labels.some(l=>l.name===k),"missing "+k);
     }else if(kind==="endpoint-change"){
       const square=task.mode==="square";
       check(labels.length===(square?8:7),"axes, graph, endpoints and increments");
@@ -4037,6 +4041,38 @@ export async function sampleLinked(svg,{kind,task}){
     }
     check((bands[0].getAttribute("fill")!==bands[1].getAttribute("fill"))===square,"lost or gained area");
   }
+  function areaBands(t){
+    const band=all("[data-band]")[0],areas=all("[data-area]");
+    const lo=val(band,"y1"),hi=val(band,"y2"),left=val(band,"x1"),right=val(band,"x2");
+    check(lo<=hi&&left<=right,"negative length");
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const test=(points,a,b,axis,other,f)=>{
+      for(let i=0;i<65;i++){
+        const p=points.getItem(i),u=a+(b-a)*i/64;
+        compare(axis(p),u);compare(other(p),f(u));
+      }
+    };
+    if(task.mode==="cross"){
+      const l=-1+2*phase(.04,.5),r=1+phase(.62,.98),x=l<1?l:r;
+      const X=p=>(p.x-130)/88,Y=p=>(130-p.y)/31;
+      compare((left-130)/88,x);compare(left,right);
+      compare((hi-lo)/31,2*Math.abs(1-x*x));compare(hi+lo,260);
+      check(areas.length===2,"two portions");
+      for(const [i,el] of areas.entries()){
+        const a=i?1:-1,b=i?r:l;
+        test(el.points,a,b,X,Y,u=>Math.abs(1-u*u));
+        test({getItem:k=>el.points.getItem(65+k)},b,a,X,Y,u=>-Math.abs(1-u*u));
+      }
+    }else{
+      const y=-1+2*phase(.06,.93);
+      compare((125-lo)/80,y);compare(lo,hi);compare((left-140)/80,-1);
+      compare((right-left)/80,3-3*y*y);
+      check(areas.length===1,"horizontal bands");
+      const points=areas[0].points;
+      test(points,-1,y,p=>(125-p.y)/80,p=>(p.x-140)/80,u=>2-3*u*u);
+      compare(points.getItem(65).x,left);compare(points.getItem(65).y,hi);
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6844,6 +6880,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="opposite-areas")oppositeAreas(t);
       else if(kind==="odd-remainder")oddRemainder(t);
       else if(kind==="endpoint-change")endpointChange(t);
+      else if(kind==="area-bands")areaBands(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
