@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
+const {parabolaModel}=await get("conic-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
@@ -222,7 +223,18 @@ test('graph path counting and visual geometry',()=>{
  for(const plot of Object.values(plots))for(const path of plot.paths)for(const p of path.points)assert.ok(p.every(Number.isFinite));
  for(const [x,y] of plots['mc-ellipse'].paths[0].points)near(x*x/25+y*y/9,1);
  for(const path of plots['mc-hyperbola'].paths.slice(0,2))for(const [x,y]of path.points)near(x*x/9-y*y/16,1);
- for(const [x,y]of plots['mc-parabola'].paths[0].points)near(y*y,12*x);
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-parabola").examples.entries()){
+  const task=e.steps[1].drawing.task,{focus,foot,at,directrix}=parabolaModel(task);
+  assert.deepEqual(focus,i?[0,-5]:[3,0]);
+  assert.deepEqual(foot,i?[0,5]:[-3,0]);
+  assert.ok(e.prompt.includes(i?"x^2=-20y":"y^2=12x"));
+  assert.ok(e.steps[1].tex.includes(directrix));
+  for(let n=-24;n<=24;n++){
+   const [x,y]=at(n/3);
+   near(Math.hypot(x-focus[0],y-focus[1]),Math.abs(i?y-5:x+3));
+  }
+ }
+ assert.throws(()=>parabolaModel({mode:"parabola",vertical:false,p:0}));
  for(const [x,y]of plots['mc-polar-equation'].paths[0].points)near((x-3)**2+y*y,9);
  const rotations=lessons.find(l=>l.slug==="mc-complex-rotation").examples;
  for(const [dir,item] of rotations.entries()){
