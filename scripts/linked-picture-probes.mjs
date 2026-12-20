@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="root-graph"){
+      check(labels.length===(task.mode==="domain"?6:8),"axes, endpoint or candidates");
     }else if(kind==="count-shares"){
       check(labels.length===({class:2,red:2,complement:7,estimate:6})[task.mode],"counts, chances or estimate missing");
     }else if(kind==="ordered-centers"){
@@ -3640,6 +3642,33 @@ export async function sampleLinked(svg,{kind,task}){
       }
     });
   }
+  function rootGraph(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const domain=task.mode==="domain",o=domain?[139,210,28]:[174,148,24];
+    const point=(cx,cy)=>[(cx-o[0])/o[2],(o[1]-cy)/o[2]];
+    if(t===0||t===1){
+      const curve=required("[data-radical]").points;
+      check(curve.length===121,"root plot");
+      for(const p of Array.from(curve)){
+        const [x,y]=point(p.x,p.y);
+        compare(y,domain?2+Math.sqrt(Math.max(0,4-x)):Math.sqrt(Math.max(0,2*x+8)));
+      }
+    }
+    if(domain){
+      const two=all("[data-tex]").find(node=>node.dataset.tex==="2");
+      check(two&&!two.closest("[opacity]"),"height label must stay visible throughout the sweep");
+      const moving=required("[data-moving]"),px=val(moving,"cx"),py=val(moving,"cy");
+      const [x,y]=point(px,py);
+      compare(x,4-7*phase(.12,.8));compare(y,2+Math.sqrt(Math.max(0,4-x)));
+      compare(attr("[data-input]","x2"),px);
+      compare(attr("[data-output]","y2"),py+(42-py)*phase(.8,.95));
+      return;
+    }
+    const c=required("[data-root]"),l=required("[data-line]"),x=-2+6*phase(.27,.78);
+    const [a,b]=point(val(c,"cx"),val(c,"cy")),[u,v]=point(val(l,"cx"),val(l,"cy"));
+    compare(a,x);compare(u,x);compare(v,x);compare(b,Math.sqrt(2*x+8));
+    compare(attr("[data-gap]","y2")-attr("[data-gap]","y1"),(b-v)*24);
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6435,6 +6464,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="height-change")heightChange(t);
       else if(kind==="ordered-centers")orderedCenters(t);
       else if(kind==="count-shares")countShares(t);
+      else if(kind==="root-graph")rootGraph(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

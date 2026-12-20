@@ -14,12 +14,11 @@ const figures:Record<string,(number|null)[]>={
   "circle-completing-square":[3,2],
   // Pair each height or endpoint with the step that has established it.
   // The inequality 1/x > 1 keeps its two successive views.
-  "m3-domain-range":[2,1],
+  "m3-domain-range":[null,1],
   "m3-rational-functions":[3,3],
   "m3-radical-functions":[2,3],
   "m3-composition-domain":[2,2],
   "m3-inverse-functions":[3,3],
-  "m3-graph-equations":[3],
   "m3-functions-check":[null,3],
   // Show the original point before the change to its height.
   "m3-limit-and-value":[2,1],

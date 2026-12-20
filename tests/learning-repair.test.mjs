@@ -416,7 +416,7 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,554);
+ assert.equal(attached,556);
  assert.equal(paired,633);
 });
 
@@ -431,10 +431,10 @@ test('several consecutive visual steps are always distinct',async()=>{
 test('a labelled result follows its calculation, while a construction can guide the first step',async()=>{
  const {illustratedStep}=await loadContent('../lib/example-diagram-order');
  const cases={
-  'm3-domain-range':[2,1],           // attain height one even with one endpoint excluded
+  'm3-domain-range':[null,1],           // attain height one even with one endpoint excluded
   'm3-composition-domain':[2,2],     // keep the domain when simplifying the formula
   'm3-inverse-functions':[3,3],       // points after reversing the two coordinates
-  'm3-graph-equations':[3,null],      // the inequality has two successive views
+  'm3-graph-equations':[null,null],      // the inequality has two successive views
   'm3-limit-and-value':[2,1],         // the plotted value five is the original one
   'm3-implicit-derivative':[3],        // evaluate −x/y at the point
   'm3-unknown-contact':[3],           // two tangent lines after finding t
@@ -450,6 +450,12 @@ test('a labelled result follows its calculation, while a construction can guide 
   for(const [index,n] of positions.entries()){
    assert.equal(illustratedStep(slug,index)??null,n,slug+' #'+(index+1));
   }
+ }
+ for(const [slug,mode,i] of [["m3-domain-range","domain",1],["m3-graph-equations","equation",2]]){
+  const steps=lessons.find(l=>l.slug===slug).examples[0].steps;
+  assert.equal(steps[i].drawing.kind,"root-graph");
+  assert.equal(steps[i].drawing.task.mode,mode);
+  assert.ok(steps.slice(0,i).every(s=>!s.drawing));
  }
  // Per-step diagrams accompany the decision. The quadrant has to be
  // identified before selecting a root, not after the answer is known.

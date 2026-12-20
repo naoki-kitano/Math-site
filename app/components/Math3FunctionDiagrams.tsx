@@ -2,7 +2,6 @@ import CoordinateDiagram, { type CoordinateDiagramProps as Diagram } from "./Coo
 const blue="#42648b";
 export const math3Figures:Record<string,Record<number,Diagram>>={
  "m3-domain-range":{
-  0:{title:"横と縦、それぞれの範囲",description:"始点 $(1,0)$ を含み、右上へ続きます。横の範囲は $x\\ge1$、縦の範囲は $y\\ge0$ です。",xRange:[-1,6],yRange:[-1,4],curves:[{label:"$y=\\sqrt{x-1}$",value:x=>Math.sqrt(x-1),from:1}],points:[{x:1,y:0,label:"始点 $(1,0)$"}]},
   1:{title:"同じ高さの二点",description:"白丸は含みません。破線の右端 $(1,1)$ はグラフ上にあるので、高さ $1$ は残ります。",xRange:[-2,3],yRange:[-1,5],
    keyTicks:{x:[-1,1,2],y:[1,4]},curves:[{label:"$y=x^2$（$-1<x<2$）",value:x=>x*x,from:-1,to:2}],
    segments:[{from:[-1,1],to:[1,1],dashed:true}],
@@ -25,7 +24,6 @@ export const math3Figures:Record<string,Record<number,Diagram>>={
   1:{title:"元の定義域から平方根の符号を選ぶ",description:"元の入力は非負です。入れ替えた後の出力も非負なので、逆関数は $y=\\sqrt{x}$ です。",xRange:[-1,5],yRange:[-1,5],keyTicks:{x:[2,4],y:[2,4]},curves:[{label:"$y=x^2$、$x\\ge0$",value:x=>x*x,from:0,color:"#465a72"},{label:"$y=\\sqrt{x}$、$x\\ge0$",value:x=>Math.sqrt(x),from:0,color:"#176c82"},{label:"$y=x$",value:x=>x,dashed:true,color:"#7b8794"}],points:[{x:2,y:4,label:"$(2,4)$"},{x:4,y:2,label:"$(4,2)$"}]}
  },
  "m3-graph-equations":{
-  0:{title:"等しい高さになる横の座標",description:"$\\sqrt{x}=x$ の解は、二つのグラフの交点の横の座標 $0,1$ です。",xRange:[-1,4],yRange:[-1,4],curves:[{label:"$y=\\sqrt{x}$",value:x=>Math.sqrt(x),from:0},{label:"$y=x$",value:x=>x,color:blue}],points:[{x:0,y:0,label:"交点 $(0,0)$"},{x:1,y:1,label:"交点 $(1,1)$"}]},
   1:{title:"分数のグラフが高いのはどこか",description:"$\\dfrac1x>1$ は緑のグラフが青い直線より上にある範囲です。$x=0$ は定義されず、$x=1$ は等しいので含みません。",xRange:[-3,3],yRange:[-3,4],curves:[{label:"$y=\\dfrac1x$（$x\\ne0$）",value:x=>1/x,to:-.02},{label:"",value:x=>1/x,from:.02},{label:"$y=1$",value:()=>1,color:blue}],points:[{x:1,y:1,label:"境界の交点 $(1,1)$"}],segments:[{from:[0,0],to:[1,0],width:5,color:"#963d62",label:"解は $0<x<1$"}]}
  },
  "m3-functions-check":{
