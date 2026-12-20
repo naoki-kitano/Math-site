@@ -3,15 +3,15 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {Arrow,between,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {circleCutModel,ellipseModel,hyperbolaModel,rootLineModel,type CircleCutTask,type RootTask,moveModel,parabolaModel,type MoveTask,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
+import {circleCutModel,ellipseModel,hyperbolaModel,rootLineModel,stretchModel,type RestoreTask,type CircleCutTask,type RootTask,moveModel,parabolaModel,type MoveTask,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
 export type {ConicTask};
 
 const guide="#7892ac",o:Point=[178,108];
 const map=(scale:number)=>([x,y]:Point):Point=>[o[0]+scale*x,o[1]-scale*y];
-function Axes({cx=178,cy=108,origin=[cx-19,cy+20]}:{cx?:number;cy?:number;origin?:Point}){
+function Axes({cx=178,cy=108,origin=[cx-19,cy+20],xName="x",opacity=1}:{cx?:number;cy?:number;origin?:Point;xName?:string;opacity?:number}){
   return <>
     <path d={`M16 ${cy}H312M${cx} ${Math.min(230,cy*2-14)}V30`} stroke={guide} strokeWidth="1.5" fill="none"/>
-    <Label x={333} y={cy} tex="x" color={ink}/>
+    <g opacity={opacity}><Label x={333} y={cy} tex={xName} color={ink}/></g>
     <Label x={cx} y={14} tex="y" color={ink}/>
     <Label x={origin[0]} y={origin[1]} tex="O" color={ink}/>
   </>;
@@ -265,6 +265,33 @@ function RootLine({task,t}:{task:RootTask;t:number}){
   </svg>;
 }
 
+function StretchTangent({task,t}:{task:RestoreTask;t:number}){
+  const {restore}=task,k=phase(t,.1,.83);
+  const {rx,ry,tangent}=stretchModel(task,k),cx=158,cy=121,o:Point=[cx,cy];
+  const point=(z:number):Point=>{const [x,y]=tangent(z);return [cx+x,cy-y];};
+  const p=point(0),arm=between(o,p,restore?1:phase(t,.06,.43));
+  const width=restore?1:phase(t,.44,.82),a=point(-1.73*width),b=point(.60*width);
+  const square=restore?1-phase(t,0,.085):phase(t,.73,.84);
+  const names=restore?1-phase(t,.04,.1)+phase(t,.83,.93):1;
+  const original=restore&&k>.5;
+  return <svg viewBox="0 0 356 244" role="img" data-time={t}
+    aria-label={restore
+      ?"半径5の円と接線の横幅だけを3倍にします。接点は円の Q（4，3）から楕円の P（12，3）に戻ります。"
+      :"半径5の円の中心 O と点 Q（4，3）を結び、Q で半径に垂直な接線を引きます。"}>
+    <Axes cx={cx} cy={cy} xName={original?"x":"u"} opacity={names}/>
+    <ellipse data-scaled-oval="" cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={ink} strokeWidth="2.6"/>
+    <line data-radius="" x1={cx} y1={cy} x2={arm[0]} y2={arm[1]} stroke={teal} strokeWidth="2.8"/>
+    <line data-tangent="" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={gold} strokeWidth="3"/>
+    <path d={`M${p[0]-9.6} ${p[1]+7.2}l7.2 9.6 9.6-7.2`} opacity={square} fill="none" stroke={ink} strokeWidth="1.7"/>
+    <circle data-contact="" cx={p[0]} cy={p[1]} r="5.2" fill={teal}/>
+    <g opacity={names}>
+      <Label x={cx+rx+17} y={cy+22} tex={original?"15":"5"} color={ink}/>
+      <Label x={cx-23} y={cy+ry+16} tex="-5" color={ink}/>
+      <Label x={p[0]+17} y={p[1]-24} tex={original?"P":"Q"} color={teal}/>
+    </g>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ConicTask;reduced:boolean}){
   const t=useSweep(reduced,3450);
   if(task.mode==="ellipse")return <Ellipse t={t} task={task}/>;
@@ -272,6 +299,7 @@ function Scene({task,reduced}:{task:ConicTask;reduced:boolean}){
   if(task.mode==="move-parabola"||task.mode==="return-point")return <Move t={t} task={task}/>;
   if(task.mode==="circle-cut")return <CircleCut t={t} task={task}/>;
   if(task.mode==="root-line"||task.mode==="right-tangent")return <RootLine t={t} task={task}/>;
+  if(task.mode==="stretch-tangent")return <StretchTangent t={t} task={task}/>;
   return <Parabola t={t} task={task}/>;
 }
 export default function ConicSteps({task}:{task:ConicTask}){

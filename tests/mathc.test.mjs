@@ -3,12 +3,16 @@ import assert from 'node:assert/strict';
 import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
-const {circleCutModel,ellipseModel,hyperbolaModel,moveModel,parabolaModel,rootLineModel}=await get("conic-constructions");
+const {circleCutModel,ellipseModel,hyperbolaModel,moveModel,parabolaModel,rootLineModel,stretchModel}=await get("conic-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
 const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?
- Object.entries(x).flatMap(([k,v])=>k==='tex'&&typeof v==='string'?['$'+v+'$']:strings(v)):[];
+ Object.entries(x).flatMap(([k,v])=>{
+  const transfer=Array.isArray(x.parts)&&typeof x.source==='string'&&typeof x.target==='string';
+  const math=k==='tex'||(transfer&&['source','template','target'].includes(k));
+  return math&&typeof v==='string'?['$'+v+'$']:strings(v);
+ }):[];
 const qs=(slug,family)=>{const s=banks.find(b=>b.lesson.slug==='mc-'+slug).skills.find(s=>s.id===family);return [s.sample,...s.items];};
 const ns=[3,1,2,4,5,6,7,8];
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
@@ -233,7 +237,19 @@ test('graph path counting and visual geometry',()=>{
   }
  }
  {
-  const [p,e]=lessons.find(l=>l.slug==="mc-conic-tangent").examples;
+  const [p,e,stretch,h]=lessons.find(l=>l.slug==="mc-conic-tangent").examples;
+  assert.ok(stretch.steps[2].tex.endsWith("4x+9y=75"));
+  for(let i=0;i<=32;i++){
+   const {rx,ry,tangent}=stretchModel(stretch.steps[2].drawing.task,i/32);
+   near(rx/ry,1+i/16);
+   for(let j=-4;j<=4;j++){
+    const [x,y]=tangent(j/5);
+    near(4*x/rx+3*y/ry,5);
+    near((x/rx)**2+(y/ry)**2,1+(j/5)**2);
+   }
+  }
+  assert.deepEqual(h.steps[0].transfer.parts.map(p=>p.tex),["6","3"]);
+  assert.ok(h.steps[1].tex.includes("(x-6)^2"));
   const {slope,second,yAt}=rootLineModel(p.steps[1].drawing.task);
   for(let i=0;i<=100;i++){
    const k=slope(i/100),[x,y]=second(k);

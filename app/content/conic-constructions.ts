@@ -1,7 +1,7 @@
 import type {Example} from "./lessons";
 const m=String.raw;
 export type ParabolaTask={mode:"parabola";vertical:boolean;p:number};
-export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask|MoveTask|CircleCutTask|RootTask;
+export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask|MoveTask|CircleCutTask|RootTask|RestoreTask;
 type Point=[number,number];
 type Worked=Pick<Example,"prompt"|"steps">;
 
@@ -195,3 +195,25 @@ export function tangentExample(vertical:boolean):Worked{
     ]
   };
 }
+
+export type RestoreTask={mode:"stretch-tangent";restore:boolean};
+export function stretchModel(task:RestoreTask,progress:number){
+  // Fixed scale on both axes. Restore x=3u without changing any y value.
+  const rx=43*(1+2*(task.restore?progress:0)),ry=43;
+  const tangent=(s:number):Point=>[rx*(4+3*s)/5,ry*(3-4*s)/5];
+  return {rx,ry,tangent};
+}
+
+export const restoreExample:Worked={
+  prompt:m`楕円 $\frac{x^2}{225}+\frac{y^2}{25}=1$ 上の点 $P(12,3)$ における接線を求めなさい。`,
+  steps:[
+    {title:"",text:m`分母の比は $9:1$。横を $\frac13$ に縮めて $u=\frac x3$ とおくと、半径 $5$ の円になります。`,
+     tex:m`u^2+y^2=25,\qquad P(12,3)\ \to\ Q(4,3)`},
+    {title:"",text:m`半径 $OQ$ と接線が垂直なので、接線上の点 $(u,y)$ では $(4,3)$ と $(u-4,y-3)$ の内積が $0$ です。`,
+     tex:m`\begin{aligned}4(u-4)+3(y-3)&=0\\4u+3y&=25\end{aligned}`,
+     drawing:{kind:"conic-steps",task:{mode:"stretch-tangent",restore:false}}},
+    {title:"",text:m`横を $3$ 倍しても直線は直線に移り、唯一の共有点 $Q$ は $P$ に戻ります。$u=\frac x3$ を代入します。`,
+     tex:m`\frac43x+3y=25\ \Rightarrow\ 4x+9y=75`,
+     drawing:{kind:"conic-steps",task:{mode:"stretch-tangent",restore:true}}}
+  ]
+};

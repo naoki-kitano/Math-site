@@ -1,4 +1,4 @@
-import {circleCutExample,ellipseExample,focalExample,hyperbolaExample,moveExample,tangentExample} from "./conic-constructions";
+import {circleCutExample,ellipseExample,focalExample,hyperbolaExample,moveExample,restoreExample,tangentExample} from "./conic-constructions";
 import {root} from "./math1-trig-authoring";
 import {C,S,m,q,nums,f,finish} from "./mathc-authoring";
 import {ellipseTangent,hyperbolaTangent} from "./mathc-extra-skills";
@@ -62,7 +62,13 @@ export const conicBanks=[
   {...S("parabola","重解から接線へ","接点を既知の根として因数分解します。",nums.map(n=>tangent(n))),
    example:tangentExample(false)},
   {...S("vertical","縦の接線","傾きが定まらない直線も扱います。",nums.map(n=>tangent(n,true))),
-   example:tangentExample(true)},ellipseTangent,hyperbolaTangent],sec[1])
+   example:tangentExample(true)},
+  {...ellipseTangent,example:restoreExample},
+  {...hyperbolaTangent,example:{prompt:m`双曲線 $\frac{x^2}{9}-\frac{y^2}{3}=1$ 上の点 $(6,3)$ における接線を求めなさい。`,steps:[
+     {title:"",text:m`接点は $\frac{6^2}{9}-\frac{3^2}{3}=1$ を満たします。双曲線の負号を保ち、接点の座標を係数に使います。`,transfer:{"source":"(\\textcolor{#176c82}{6},\\textcolor{#936114}{3})","target":"\\frac{\\textcolor{#176c82}{6}x}{9}-\\frac{\\textcolor{#936114}{3}y}{3}=1","parts":[{"tex":"6","color":"#176c82"},{"tex":"3","color":"#936114"}],"template":"\\frac{\\textcolor{#176c82}{x_0}x}{9}-\\frac{\\textcolor{#936114}{y_0}y}{3}=1"}},
+     {title:"",text:m`接線は $\frac23x-y=1$。$3y=2x-3$ を双曲線の式に代入すると、接点の $x=6$ が重解です。`,tex:m`\begin{aligned}3x^2-(2x-3)^2&=27\\(x-6)^2&=0\end{aligned}`},
+   ]}}
+ ],sec[1])
 ];
 export const conicChapter=finish(chapter,"conics",conicBanks,sec,{
  family:"horizontal",
