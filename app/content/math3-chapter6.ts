@@ -206,10 +206,10 @@ add("log-derivative-integrals","分母の微分と対数","分母の微分が分
  m`分母の符号で対数の中身が決まります。$f>0$ の区間では $\log f$、$f<0$ の区間では $\log(-f)$ です。`
 ],m`分子が分母 $f(x)$ の微分の定数倍 $kf'(x)$ なら、原始関数は $k\log|f(x)|+C$。$f(x)=0$ は除きます。`,[
  example("絶対値を外せる理由",iq("log-form",m`\dfrac{2x+1}{x^2+x+1}`,m`\log(x^2+x+1)`,all,m`$(x^2+x+1)'=2x+1$ なので、分母の対数に戻せます。分母はいつも正でしょうか。`,m`$x^2+x+1=(x+\frac12)^2+\frac34>0$。実数全体で絶対値を外せます。`,m`(\log(x^2+x+1)+C)'=\dfrac{2x+1}{x^2+x+1}`)),
- example("分子が分母の微分と違うとき",chapterTask("log-form",m`$\int\dfrac1{2x+1}\,dx$ を求め、微分して確かめなさい。$-\dfrac12$ を含まない区間で考えます。`,
-  m`分母の微分は $(2x+1)'=2$ です。分子の $1$ はその半分なので、係数 $\frac12$ を外に出します。`,
-  {title:"",text:m`分母が負の区間でも真数を正にするために、絶対値を付けます。$C$ は積分定数です。`,tex:m`\dfrac12\int\dfrac{2}{2x+1}\,dx=\dfrac12\log|2x+1|+C`},
-  {title:"微分して検算",text:m`$u\ne0$ なら $(\log|u|)'=\dfrac{u'}{u}$ です。`,tex:m`\left(\dfrac12\log|2x+1|+C\right)'=\dfrac12\cdot\dfrac2{2x+1}=\dfrac1{2x+1}`}))
+ example("分母の微分にそろえる",chapterTask("log-form",m`$\int\dfrac1{2x+1}\,dx$ を求め、微分して確かめなさい。$-\dfrac12$ を含まない区間で考えます。`,
+  m`分母の微分は $(2x+1)'=2$。分子を $2$ にするので、全体を半分にして $\dfrac12\int\dfrac2{2x+1}\,dx$ とします。`,
+  {title:"",text:m`分母が負の区間でも真数を正にするために、絶対値を付けます。$C$ は積分定数です。`,tex:m`F(x)=\dfrac12\log|2x+1|+C`},
+  {title:"微分して検算",text:m`$u\ne0$ なら $(\log|u|)'=\dfrac{u'}{u}$ です。`,tex:m`F'(x)=\dfrac12\cdot\dfrac2{2x+1}=\dfrac1{2x+1}`}))
 ],[s("log-form","分母の変化率を分子と照合する",m`$f$ が微分可能で $0$ にならない区間で使います。分子が分母の導関数の定数倍なら、その定数を外へ出します。`,m`\int\frac{f'(x)}{f(x)}\,dx=\log|f(x)|+C`,m`$\int\dfrac{x}{x^2+9}\,dx$ は？`,m`分母は常に正で、その微分は分子の $2$ 倍です。したがって、$\dfrac12\log(x^2+9)+C$ です。微分すると $\dfrac12\cdot\dfrac{2x}{x^2+9}$ です。`)],[
  iq("log-form",m`\dfrac1{x+1}`,m`\log|x+1|`,m`$-1$ を含まない区間。`,m`分母の微分は分子にどう対応しますか。`,m`分母 $x+1$ の微分は分子の $1$。$x+1$ の符号が決まらないので対数に絶対値を付けます。`,m`(\log|x+1|+C)'=\dfrac1{x+1}`),
  iq("log-form",m`\dfrac{2x}{x^2+4}`,m`\log(x^2+4)`,all,m`分母は正で、その微分が分子です。`,m`分母 $x^2+4$ の微分は分子の $2x$。分母は常に正なので、対数に絶対値は要りません。`,m`(\log(x^2+4)+C)'=\dfrac{2x}{x^2+4}`)
@@ -383,8 +383,12 @@ add("algebra-before-integrals","積分の前の式変形","分子の次数や項
  m`$(x+1)^2=x^2+2x+1$ と展開すれば、各項にべきの積分公式が使えます。`,
  m`$\dfrac{x^2+1}{x}=x+\dfrac1x$ は $x\ne0$ での等式です。式を簡単にしても、元の分母の条件は残します。`
 ],m`まず基本形の和へ直せるかを見ます。積の積分を、積分した結果どうしの積にしてはいけません。`,[
- example("積を展開する",iq("expand","(x+1)(x+2)",m`\dfrac{x^3}3+\dfrac32x^2+2x`,all,m`展開すると、積がそのまま積分できるべきの和に変わります。`,m`$(x+1)(x+2)=x^2+3x+2$。項ごとに積分します。`,m`(\dfrac{x^3}3+\dfrac32x^2+2x+C)'=x^2+3x+2=(x+1)(x+2)`)),
- example("分子の各項を分母で割る",iq("divide",m`\dfrac{x^2+1}{x}`,m`\dfrac{x^2}2+\log|x|`,nonzero,m`分母の $x$ で二項をそれぞれ割ります。`,m`分子の各項を $x$ で割ると $x+\frac1x$ です。べきと対数の積分に分かれます。`,m`(\dfrac{x^2}2+\log|x|+C)'=x+\dfrac1x=\dfrac{x^2+1}{x}`))
+ example("展開してから積分する",chapterTask("expand",m`$\int (x+1)(x+2)\,dx$ を求め、微分して確かめなさい。実数全体で考えます。`,
+  m`積のままでは各因子を別々に積分できません。展開すると、べきの和になります。`,
+  {title:"",text:m`同じ次数の項 $2x$ と $x$ をまとめます。`,tex:m`(x+1)(x+2)=x^2+3x+2`},
+  {title:"",text:m`各項の指数を $1$ 増やし、新しい指数で割ります。$C$ は積分定数です。`,tex:m`F(x)=\dfrac{x^3}3+\dfrac32x^2+2x+C`},
+  {title:"微分して検算",text:m`微分した後、因数分解すると元の積に戻ります。`,tex:m`F'(x)=x^2+3x+2=(x+1)(x+2)`})),
+ example("分母で割った後の指数",iq("divide",m`\dfrac{x^3+1}{x}`,m`\dfrac{x^3}3+\log|x|`,nonzero,m`分母は一項なので、分子の二項をそれぞれ $x$ で割れます。`,m`$\frac{x^3}x+\frac1x=x^2+\frac1x$。指数が $-1$ の項だけは対数に戻します。`,m`\left(\dfrac{x^3}3+\log|x|+C\right)'=x^2+\dfrac1x=\dfrac{x^3+1}x`))
 ],[
  s("expand","先に積を展開する",m`積のままでは基本形に見えないとき、展開して各項を積分します。積分した式どうしを掛ける規則はありません。`,m`(x+3)^2=x^2+6x+9`,m`$\int(x+3)^2\,dx$ は？`,m`$\dfrac{x^3}{3}+3x^2+9x+C$ です。微分すると $x^2+6x+9$ に戻ります。`),
  s("divide","分子の全項を割る",m`分子が和なら、その各項を同じ分母で割れます。変形前の分母がゼロになる値は除きます。`,m`\frac{x^2+1}{x}=x+\frac1x\quad(x\ne0)`,m`$0$ を含まない区間で $\int\frac{x^2+1}{x}\,dx$ を求めなさい。`,m`$\frac{x^2+1}x=x+\frac1x$ なので、項ごとに積分すると $\frac{x^2}2+\log|x|+C$ です。`)
@@ -410,8 +414,17 @@ add("partial-fractions","部分分数分解と積分","分母の因子ごとに�
  m`分母が一次式の積なら、簡単な分数の和や差に分けることで対数の基本形に直せることがあります。`,
  m`$\dfrac1{x(x+1)}=\dfrac A x+\dfrac B{x+1}$ と置き、通分すると $1=A(x+1)+Bx$。定数項と一次の係数を比べて $A=1,B=-1$ です。`
 ],m`係数を決めたら $\dfrac1x-\dfrac1{x+1}$ を項ごとに積分します。元の分母から $x=0,-1$ は除きます。`,[
- example("二つの逆数へ分ける",iq("partial-fractions",m`\dfrac1{x(x+1)}`,m`\log|x|-\log|x+1|`,m`$-1,0$ を含まない区間。`,m`分母の因数どうしの差を取ると、分子とどう対応しますか。`,m`分子を $1=(x+1)-x$ と書いて約分すると $\frac1x-\frac1{x+1}$ です。二つの逆数を積分します。`,m`(\log|x|-\log|x+1|+C)'=\dfrac1x-\dfrac1{x+1}=\dfrac1{x(x+1)}`)),
- example("差の係数を調整する",iq("partial-fractions",m`\dfrac1{x(x+2)}`,m`\dfrac12\log|x|-\dfrac12\log|x+2|`,m`$-2,0$ を含まない区間。`,m`分母の二つの因数の差が $2$ のとき、分子を $1$ にするには何倍しますか。`,m`$(x+2)-x=2$ なので、$\frac1x-\frac1{x+2}$ を半分にすると分子が $1$ になります。`,m`(\dfrac12\log|x|-\dfrac12\log|x+2|+C)'=\dfrac1{x(x+2)}`))
+ example("分母の因数の差を使う",chapterTask("partial-fractions",m`$\int \dfrac1{x(x+1)}\,dx$ を求め、微分して確かめなさい。$-1,0$ を含まない区間。`,
+  m`分子の $1$ は分母の二つの因数の差です。$1=(x+1)-x$ と書くと、それぞれ約分できます。`,
+  {title:"",text:m`$x\ne-1,0$ なので二つの因数で割れます。`,tex:m`\dfrac{(x+1)-x}{x(x+1)}=\dfrac1x-\dfrac1{x+1}`},
+  {title:"",text:m`各項を対数に戻し、引く順序を保ちます。$C$ は積分定数です。`,tex:m`F(x)=\log|x|-\log|x+1|+C`},
+  {title:"微分して検算",text:m`通分すると分子は $(x+1)-x=1$ です。`,tex:m`F'(x)=\dfrac1x-\dfrac1{x+1}=\dfrac1{x(x+1)}`})),
+ example("因数の差を半分にする",chapterTask("partial-fractions",m`$\int \dfrac1{x(x+2)}\,dx$ を求め、微分して確かめなさい。$-2,0$ を含まない区間。`,
+  m`$(x+2)-x=2$ です。分子の $1$ を作るには、この差を半分にします。`,
+  {title:"",text:m`二項を同じ分母 $x(x+2)$ で割ります。`,tex:m`\dfrac12\left(\dfrac{(x+2)}{x(x+2)}-\dfrac{x}{x(x+2)}\right)`,transfer:{"source": "1=\\dfrac12\\left[\\textcolor{#176c82}{(x+2)}-\\textcolor{#936114}{x}\\right]", "target": "\\dfrac12\\left(\\dfrac{\\textcolor{#176c82}{(x+2)}}{x(x+2)}-\\dfrac{\\textcolor{#936114}{x}}{x(x+2)}\\right)", "parts": [{"tex": "(x+2)", "color": "#176c82"}, {"tex": "x", "color": "#936114"}]}},
+  {title:"",text:m`左は $x+2$、右は $x$ で約分します。`,tex:m`\dfrac1{x(x+2)}=\dfrac12\left(\dfrac1x-\dfrac1{x+2}\right)`},
+  {title:"",text:m`係数 $\frac12$ は差全体に掛かります。$C$ は積分定数です。`,tex:m`F(x)=\dfrac{\log|x|-\log|x+2|}2+C`},
+  {title:"微分して検算",text:m`通分で現れる $2$ と $\frac12$ が打ち消し合います。`,tex:m`F'(x)=\dfrac12\cdot\dfrac{(x+2)-x}{x(x+2)}=\dfrac1{x(x+2)}`}))
 ],[s("partial-fractions","通分して係数を決める",m`元の分母から $x\ne0,-1$ が必要です。$\frac A x+\frac B{x+1}$ と置いて通分すると、分子は $A(x+1)+Bx=(A+B)x+A$。これが常に $1$ となるには $A+B=0,A=1$、よって $B=-1$ です。分子の恒等式として係数を決め、通分で確かめます。`,m`\frac1{x(x+1)}=\frac1x-\frac1{x+1}`,m`$-1,0$ を含まない区間で $\int\frac1{x(x+1)}\,dx$ を求めなさい。`,m`$\frac1{x(x+1)}=\frac1x-\frac1{x+1}$ なので、$\log|x|-\log|x+1|+C$ です。`)],[
  iq("partial-fractions",m`\dfrac1{x(x-1)}`,m`-\log|x|+\log|x-1|`,m`$0,1$ を含まない区間。`,m`分子を $x-1$ と $x$ の定数倍の和にすると、どの因数で約分できますか。`,m`分子を $1=x-(x-1)$ と書いて約分すると $\frac1{x-1}-\frac1x$ です。`,m`(-\log|x|+\log|x-1|+C)'=\dfrac1{x(x-1)}`),
  iq("partial-fractions",m`\dfrac2{x(x+2)}`,m`\log|x|-\log|x+2|`,m`$-2,0$ を含まない区間。`,m`逆数の差で分子が $2$ になります。`,m`分子を $2=(x+2)-x$ と書いて約分すると $\frac1x-\frac1{x+2}$ です。`,m`(\log|x|-\log|x+2|+C)'=\dfrac2{x(x+2)}`)
@@ -436,7 +449,11 @@ add("trig-transform-integrals","三角関数を積分できる形へ","二乗や
  m`$\sin^2x$ を $\sin x$ の積分の二乗にすることはできません。$\sin^2x=\dfrac{1-\cos2x}{2}$ と直すと、定数と余弦の和になります。`,
  m`積には倍角公式や積和公式を使えます。$2\sin x\cos x=\sin2x$、$2\sin A\cos B=\sin(A+B)+\sin(A-B)$ です。`
 ],m`二乗は半角公式、積は倍角・積和公式で基本形へ。変形後も内側の係数を確認します。`,[
- example("二乗の次数を下げる",iq("half-angle",m`\sin^2x`,m`\dfrac x2-\dfrac{\sin2x}4`,all,m`$\cos2x$ を $\sin^2x$ で表す公式から、正弦の二乗を外せますか。`,m`$\sin^2x=\frac12-\frac12\cos2x$。$\cos2x$ を積分するときは、角の倍率 $2$ で割ります。`,m`(\dfrac x2-\dfrac{\sin2x}4+C)'=\dfrac{1-\cos2x}2=\sin^2x`)),
+ example("二度、半分にする理由",chapterTask("half-angle",m`$\int \sin^2x\,dx$ を求め、微分して確かめなさい。実数全体で考えます。`,
+  m`$\cos2x=1-2\sin^2x$ を $\sin^2x$ について解き、二乗を外します。`,
+  {title:"",text:m`定数と余弦に分けると、各項の積分が分かります。`,tex:m`\sin^2x=\dfrac12-\dfrac12\cos2x`},
+  {title:"",text:m`余弦の係数は $-\frac12$。角が $2x$ なので、さらに $2$ で割ります。$C$ は積分定数です。`,tex:m`F(x)=\dfrac x2-\dfrac14\sin2x+C`},
+  {title:"微分して検算",text:m`微分すると角の $2$ が掛かります。`,tex:m`F'(x)=\dfrac12-\dfrac12\cos2x=\sin^2x`})),
  example("積を一つの正弦へ",iq("product-sum",m`\sin x\cos x`,m`-\dfrac14\cos2x`,all,m`同じ角の正弦と余弦の積が現れる倍角の公式は何ですか。`,m`$\sin x\cos x=\frac12\sin2x$。正弦を積分すると負号が付き、さらに角の倍率 $2$ で割ります。`,m`(-\dfrac14\cos2x+C)'=\dfrac12\sin2x=\sin x\cos x`))
 ],[
  s("half-angle","二乗を定数と余弦へ",m`半角公式で二乗をなくします。余弦の二乗では正弦の二乗と符号が違います。`,m`\sin^2x=\frac{1-\cos2x}2,\quad\cos^2x=\frac{1+\cos2x}2`,m`$\int\cos^2(2x)\,dx$ は？`,m`$\cos^2(2x)=\frac{1+\cos4x}{2}$ なので、$\frac x2+\frac18\sin4x+C$ です。`),

@@ -346,14 +346,28 @@ test('the primitive precedes its derivative, even when the hint is never opened'
       const why=steps.slice(0,-1).map(s=>s.text).join(' ');
       const verify=steps.at(-1);
       assert.equal(verify.title,'微分して検算',item.id??item.prompt);
-      assert.match(verify.text,/'.*=/,item.id??item.prompt);
-      assert.match(why,/原始関数は .*積分定数/);
+      if (verify.tex) {
+        // A separate display keeps the primitive and its derivative on short lines.
+        const result=steps.at(-2);
+        assert.equal(typeof result.text,'string',item.prompt);
+        assert.match(result.text,/積分定数/,item.prompt);
+        assert.match(result.tex,/^F\(x\)=.+\+C$/,item.prompt);
+        assert.match(verify.tex,/^F'\(x\)=.+/,item.prompt);
+        checkTex(result.tex);
+        checkTex(verify.tex);
+      } else {
+        assert.match(verify.text,/'.*=/,item.id??item.prompt);
+        assert.match(why,/原始関数は .*積分定数/);
+      }
       assert.doesNotMatch(why,/検算/);
       if ('answer' in item) {
         const result=steps[0].title==='方法を選ぶ'?item.answer.slice(steps[0].text.length+1):item.answer;
         assert.ok(why.includes(result),item.id);
       }
-      for (const step of steps) for(const [,tex] of step.text.matchAll(/\$([^$]+)\$/g)) checkTex(tex);
+      for (const step of steps) {
+        assert.equal(typeof step.text,'string',item.prompt);
+        for (const [,tex] of step.text.matchAll(/\$([^$]+)\$/g)) checkTex(tex);
+      }
       if (why.includes('dt')) {
         assert.ok(why.indexOf('t=')>=0 && why.indexOf('t=')<why.indexOf('dt'),item.id??item.prompt);
       }
