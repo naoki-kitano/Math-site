@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="term-and-sum"){
+      check(labels.length===({indices:12,parts:6,parity:12})[task.mode],"sequence numbers and values");
     }else if(kind==="function-routes"){
       check(labels.length===({difference:7,number:10,variable:10,product:7})[task.mode],"function inputs and outputs");
     }else if(kind==="root-graph"){
@@ -3695,6 +3697,36 @@ export async function sampleLinked(svg,{kind,task}){
       compare(val(line,"x2"),a+(x-a)*q);compare(val(line,"y2"),b+(y-b)*q);
     });
   }
+  function termAndSum(t){
+    const phase=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
+    const seen=all("foreignObject [data-tex]").map(e=>e.dataset.tex).join(",");
+    if(task.mode==="indices"){
+      check(seen===String.raw`n,2n-1,a_n,1,2\cdot\textcolor{#08776f}{1}-1,1,2,2\cdot\textcolor{#08776f}{2}-1,3,3,2\cdot\textcolor{#08776f}{3}-1,5`,"term substitution");
+      all("[data-index]").forEach((node,i)=>{
+        const a=.04+.31*i;
+        compare(val(node.children[1],"opacity"),phase(t,a,a+.13));
+        compare(val(node.children[2],"opacity"),phase(t,a+.15,a+.28));
+      });
+    }else if(task.mode==="parts"){
+      check(seen==="1,3,5,7,a_4=7,S_4=1+3+5+7=16","partial sum values");
+      let x=20;
+      all("[data-part] rect").forEach((node,i)=>{
+        compare(val(node,"x"),x);
+        compare(val(node,"width"),20*(i===3?7*phase(t,.11,.39):2*i+1));
+        x+=val(node,"width");
+      });
+      compare(x,200+140*phase(t,.11,.39));
+      compare(attr("[data-total]","opacity"),phase(phase(t,.48,.91),.7,1));
+    }else{
+      check(seen==="a_n,n,1,5,1,2,3,4,5,6,7,8","axes of oscillating sequence");
+      check(all("[data-term]").length===8,"number of points");
+      all("[data-term]").forEach((node,i)=>{
+        compare(val(node,"opacity"),phase(t,.03+.119*i,.12+.119*i));
+        const m=node.transform.baseVal.getItem(0).matrix;
+        compare(m.e,75+i*31);compare(m.f,i%2?48:148);
+      });
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6492,6 +6524,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="count-shares")countShares(t);
       else if(kind==="root-graph")rootGraph(t);
       else if(kind==="function-routes")functionRoutes(t);
+      else if(kind==="term-and-sum")termAndSum(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

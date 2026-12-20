@@ -27,7 +27,7 @@ export const math3Figures:Record<string,Record<number,Diagram>>={
   1:{title:"分数のグラフが高いのはどこか",description:"$\\dfrac1x>1$ は緑のグラフが青い直線より上にある範囲です。$x=0$ は定義されず、$x=1$ は等しいので含みません。",xRange:[-3,3],yRange:[-3,4],curves:[{label:"$y=\\dfrac1x$（$x\\ne0$）",value:x=>1/x,to:-.02},{label:"",value:x=>1/x,from:.02},{label:"$y=1$",value:()=>1,color:blue}],points:[{x:1,y:1,label:"境界の交点 $(1,1)$"}],segments:[{from:[0,0],to:[1,0],width:5,color:"#963d62",label:"解は $0<x<1$"}]}
  },
  "m3-functions-check":{
-  1:{title:"負の側を入れ替える",description:"元の入力は $x\\le0$ です。逆関数の出力は非正となり、$y=-\\sqrt{x}$ を選びます。",xRange:[-4,10],yRange:[-4,10],tick:2,curves:[{label:"$y=x^2$、$x\\le0$",value:x=>x*x,to:0},{label:"$y=-\\sqrt{x}$、$x\\ge0$",value:x=>-Math.sqrt(x),from:0,color:blue},{label:"$y=x$",value:x=>x,dashed:true,color:"#7b8794"}],points:[{x:-3,y:9,label:"$(-3,9)$"},{x:9,y:-3,label:"$(9,-3)$"}]}
+  1:{title:"負の側を入れ替える",description:"元の $x\\le0$ が逆関数の $y\\le0$ になります。",xRange:[-4,10],yRange:[-4,10],tick:2,curves:[{label:"$y=x^2$、$x\\le0$",value:x=>x*x,to:0},{label:"$y=-\\sqrt{x}$、$x\\ge0$",value:x=>-Math.sqrt(x),from:0,color:blue},{label:"$y=x$",value:x=>x,dashed:true,color:"#7b8794"}],points:[{x:-3,y:9,label:"$(-3,9)$"},{x:9,y:-3,label:"$(9,-3)$"}]}
  }
 };
 export default function Math3FunctionDiagrams({slug,index}:{slug:string;index:number}){
