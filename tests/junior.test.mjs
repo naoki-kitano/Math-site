@@ -545,3 +545,18 @@ test('same initial pair gives different results when the quotient or the product
  assert.ok(inverse.tex.endsWith("y=\\dfrac{-12}{x}\\quad(x\\ne0)"));
  assert.notEqual(-3*(-4),-12/(-4));
 });
+
+test('the straight angle and the triangle use the same total, with two different congruence decisions',()=>{
+ const [straight,triangle,correspond,included]=["jr-angles","jr-congruence"]
+   .flatMap(k=>lessons.find(l=>l.slug===k).examples.map(e=>e.steps[0]));
+ const {a,b,cross}=triangle.drawing.task;
+ assert.equal(cross,false);
+ assert.equal(straight.drawing.task.angle,a);
+ assert.equal(straight.drawing.task.side,"right");
+ assert.ok(straight.tex.endsWith(`=${180-a}^\\circ`));
+ assert.ok(triangle.tex.endsWith(`=${180-a-b}^\\circ`));
+ assert.equal(correspond.drawing.task.mode,"correspond");
+ assert.match(correspond.tex,/DE=AB=5.*EF=BC=6/);
+ assert.equal(included.drawing.task.mode,"included");
+ assert.match(included.text,/二組の辺とその間の角/);
+});

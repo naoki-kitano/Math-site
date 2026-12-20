@@ -100,7 +100,16 @@ const cubeVolume=explained(
  m`$O$ を通らない面をすべて使うと、合同な角錐がいくつできますか。`,
  m`合同な角錐三つで立方体を埋められます。立方体の体積は $3^3=27$ なので、一つの体積は $27\div3=9$ より $9\,\mathrm{cm}^3$ です。`,
 );
-const congruenceBank=J(chapter,"congruence","合同と証明の読み方","対応する頂点をそろえ、どの辺と角が等しいかを確かめます。",["合同とは、移動してぴったり重ねられることです。三角形の合同条件は三辺、二辺とその間の角、一辺とその両端の角がそれぞれ等しいことです。","証明では、仮定から分かることを挙げ、合同条件を述べ、その後に対応する辺や角が等しいと結論します。証明したいことを初めから仮定にしません。"],"頂点の対応順を守って合同を書きます。",[S("correspond","対応を読む","頂点の順序をそろえます。",ns.map(n=>congruence(n))),S("condition","合同条件を選ぶ","分かっている辺と角の組数と位置を確かめます。",conditions)],sec[0]);
+const congruenceBank=J(chapter,"congruence","合同と証明の読み方","対応する頂点をそろえ、どの辺と角が等しいかを確かめます。",["合同とは、移動してぴったり重ねられることです。三角形の合同条件は三辺、二辺とその間の角、一辺とその両端の角がそれぞれ等しいことです。","証明では、仮定から分かることを挙げ、合同条件を述べ、その後に対応する辺や角が等しいと結論します。証明したいことを初めから仮定にしません。"],"頂点の対応順を守って合同を書きます。",[
+  {...S("correspond","対応を読む","頂点の順序をそろえます。",ns.map(n=>congruence(n))),
+   example:{steps:[
+     {title:"",text:m`合同を表す順に $A$ と $D$、$B$ と $E$、$C$ と $F$ が対応します。両端が対応する辺は同じ長さです。`,tex:m`DE=AB=5,\quad EF=BC=6`,drawing:{kind:"congruent-triangles",task:{mode:"correspond"}}},
+   ]}},
+  {...S("condition","合同条件を選ぶ","分かっている辺と角の組数と位置を確かめます。",conditions),
+   example:{prompt:m`$AB=DE=5,\ AC=DF=6$、$\angle BAC=\angle EDF=60^\circ$ です。$\triangle ABC$ と $\triangle DEF$ にどの合同条件を使えますか。`,steps:[
+     {title:"",text:m`$AB$ と $AC$ が交わるのは $A$、$DE$ と $DF$ は $D$。等しいのは二組の辺とその間の角です。`,drawing:{kind:"congruent-triangles",task:{mode:"included"}}},
+   ]}}
+ ],sec[0]);
 congruenceBank.lesson.supplements.push({
  id:"vertex-order",title:"合同の式で頂点を対応させる",
  text:m`$\triangle ABC\equiv\triangle QRP$ なら、同じ位置にある頂点どうしが対応します。`,
@@ -109,7 +118,16 @@ congruenceBank.lesson.supplements.push({
  answer:m`左の $Z$ は三番目なので、右の三番目の $E$ です。`,
 });
 export const geometryBanks=[
- J(chapter,"angles","角と平行線の基本","一直線に並ぶ角、平行線にできる角、三角形の内角を見分けます。",[m`一直線の角は $180^\circ$。対頂角は等しく、平行線では同位角・錯角が等しくなります。`,"三角形の頂点を通って対辺に平行な直線を引くと、錯角によって三つの内角を一直線上に並べられます。これが内角の和が平角になる理由です。"],"等しい理由と、足すと平角になる理由を区別します。",[S("straight","平角と同位角","平行線の同位角は等しく、一直線に並ぶ二つの角の和は平角です。",straightAngles),S("triangle","三角形の内角","三つの角の和を使います。",ns.map(n=>angle(n,true)))],sec[0]),
+ J(chapter,"angles","角と平行線の基本","一直線に並ぶ角、平行線にできる角、三角形の内角を見分けます。",[m`一直線の角は $180^\circ$。対頂角は等しく、平行線では同位角・錯角が等しくなります。`,"三角形の頂点を通って対辺に平行な直線を引くと、錯角によって三つの内角を一直線上に並べられます。これが内角の和が平角になる理由です。"],"等しい理由と、足すと平角になる理由を区別します。",[
+  {...S("straight","平角と同位角","平行線の同位角は等しく、一直線に並ぶ二つの角の和は平角です。",straightAngles),
+   example:{title:"一直線に並ぶ角",prompt:m`一直線上に $A,B,C$ がこの順にあります。$\angle DBC=50^\circ$ のとき、$\angle ABD$ を求めなさい。`,steps:[
+     {title:"",text:m`二つの角を合わせると平角なので、$180^\circ$ から分かっている角を引きます。`,tex:m`180^\circ-50^\circ=130^\circ`,drawing:{kind:"straight-angle",task:{side:"right",angle:50},workingTex:""}},
+   ]}},
+  {...S("triangle","三角形の内角","三つの角の和を使います。",ns.map(n=>angle(n,true))),
+   example:{prompt:m`$\triangle ABC$ で $\angle A=50^\circ,\ \angle B=60^\circ$ です。$\angle C$ を求めなさい。`,steps:[
+     {title:"",text:m`$C$ を通り $AB$ に平行な直線を引きます。錯角が等しいので、三つの内角が一直線に並びます。`,tex:m`180^\circ-50^\circ-60^\circ=70^\circ`,drawing:{kind:"corner",task:{a:50,b:60,cross:false}}},
+   ]}}
+ ],sec[0]),
  congruenceBank,
  J(chapter,"similarity","相似と長さ・面積の比","相似な図形では、対応する辺の倍率はどの組でも同じです。",["相似は形が同じで大きさが違ってもよい関係です。三角形は次のいずれかで相似と判断できます。①対応する三辺の比がすべて等しい。②対応する二辺の比が等しく、その間の角が等しい。③対応する二角がそれぞれ等しい。",m`相似な図形で、対応する長さが $k$ 倍（$k>0$）なら面積は $k^2$ 倍、体積は $k^3$ 倍。面積や体積を長さと同じ倍率にしてはいけません。`],"どの辺が対応しているかを先に書きます。",[S("length","対応する長さ","同じ倍率を掛けます。",ns.map(n=>similar(n))),S("area","面積の倍率","長さの倍率を二乗します。",similarAreas)],sec[0]),
  J(chapter,"circle-angles","円周角と中心角","角の両辺を円周までたどり、どの弧を見込むかを確かめます。",["円周上を頂点とする円周角は、同じ弧に対する中心角の半分です。円の中心と頂点を結び、半径でできる二等辺三角形の角を使って説明できます。",m`同じ弧に対する円周角は等しく、半円に対する円周角は $90^\circ$。弧が違う二つの角を、見た目だけで等しいとしないようにします。`],"まず弧の両端を特定します。",[S("inscribed","円周角を求める","同じ弧の中心角を半分にします。",inscribedAngles),S("central","中心角を求める","同じ弧の円周角を二倍にします。",ns.map(n=>circle(n,true)))],sec[0]),

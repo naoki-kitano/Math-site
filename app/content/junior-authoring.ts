@@ -69,7 +69,8 @@ function chapterVersion(bank:Bank,changes:ChapterCase[]){
   if(s.id!==change.skill)return s;
   const items=[...s.items];
   items[0]=example.guided;
-  return {...s,title:example.title,sample:example.sample,items};
+  // A lesson illustration or rewritten prompt belongs to its original sample.
+  return {...s,example:undefined,title:example.title,sample:example.sample,items};
  });
  return J(l.chapter,l.slug.slice(3),l.title,l.description,l.introduction,l.rule,skills,l.section!);
 }
