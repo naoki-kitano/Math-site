@@ -1,3 +1,4 @@
+import {commonExample,discountExample,factorExample,shareExample} from "./number-groups";
 import {signedPowerPrompt} from "./junior-squares";
 import {J,S,m,q,solved,f,ns,finish,explained} from "./junior-authoring";
 const chapter="数と計算の基礎",sec=["正負と計算","分数・比・整数"];
@@ -102,12 +103,17 @@ export const numberBanks=[
      {title:"",text:m`割る数を $1$ にするため、両方を $\dfrac52$ 倍します。同じ倍率なら、上の帯が下の帯の何倍かは変わりません。`,tex:m`\dfrac23\div\dfrac25=\dfrac53\div1=\dfrac53`,drawing:{kind:"arithmetic-steps",task:{mode:"reciprocal"}}},
    ]}}
  ],sec[1]),
- J(chapter,"ratio-percent","比と割合","割合の分母は基準の量です。値引きなら元の価格を基準にします。",[m`二つの量の比が $2:3$ なら、合計は同じ大きさの $5$ つ分です。前の量はそのうちの $2$ つ分なので、全体に対する割合は $\frac25$ です。`,m`$20\%=\frac{20}{100}$。割合は「比べる量を基準の量で割ったもの」です。値引き額と支払額を混同しません。`],"基準にする量と、求める量を先に書きます。",[S("ratio","比で分ける","比の合計を使います。",ns.map(n=>ratio(n))),S("percent","残る割合を使う","値引き後の割合を求めます。",ns.map(n=>ratio(n,true)))],sec[1]),
- J(chapter,"prime-factors","約数と素因数分解","素因数を並べると、二つの数に共通する因数が見えます。",[m`素数は、正の約数が $1$ と自分自身だけの、$1$ より大きい整数です。$1$ は素数ではありません。`,"素因数分解は素数だけの積に分けることです。最大公約数は、共通する素因数を少ない方の個数ずつ取り出して掛けます。分数の約分にも使えます。"],"掛け戻して元の数になることも確認します。",[S("prime","素数の積に分ける","割り切れる小さい素数から使います。",primeCases),S("gcd","最大公約数","両方に含まれる因数を取り出します。",ns.map(n=>factors(n,true)))],sec[1])
+ J(chapter,"ratio-percent","比と割合","割合の分母は基準の量です。値引きなら元の価格を基準にします。",[m`二つの量の比が $2:3$ なら、合計は同じ大きさの $5$ つ分です。前の量はそのうちの $2$ つ分なので、全体に対する割合は $\frac25$ です。`,m`$20\%=\frac{20}{100}$。割合は「比べる量を基準の量で割ったもの」です。値引き額と支払額を混同しません。`],"基準にする量と、求める量を先に書きます。",[
+  {...S("ratio","比で分ける","比の合計を使います。",ns.map(n=>ratio(n))),example:shareExample()},
+  {...S("percent","残る割合を使う","値引き後の割合を求めます。",ns.map(n=>ratio(n,true))),example:discountExample()}
+ ],sec[1]),
+ J(chapter,"prime-factors","約数と素因数分解","素因数を並べると、二つの数に共通する因数が見えます。",[m`素数は、正の約数が $1$ と自分自身だけの、$1$ より大きい整数です。$1$ は素数ではありません。`,"素因数分解は素数だけの積に分けることです。最大公約数は、共通する素因数を少ない方の個数ずつ取り出して掛けます。分数の約分にも使えます。"],"掛け戻して元の数になることも確認します。",[
+  {...S("prime","素数の積に分ける","割り切れる小さい素数から使います。",primeCases),example:factorExample()},
+  {...S("gcd","最大公約数","両方に含まれる因数を取り出します。",ns.map(n=>factors(n,true))),example:commonExample()}
+ ],sec[1])
 ];
 // Separate the actual decisions before constructing the chapter copies.
 const factorBank=numberBanks.find(bank=>bank.lesson.slug==="jr-prime-factors")!;
-factorBank.lesson.examples.find(example=>example.id==="gcd")!.steps=gcdSteps(ns[0]);
 factorBank.skills.find(skill=>skill.id==="gcd")!.items.forEach((_,index)=>{
  factorBank.exercises.find(exercise=>exercise.id===`jr-prime-factors-gcd-${index+1}-v1`)!.steps=gcdSteps(ns[index+1]);
 });

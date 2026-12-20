@@ -436,3 +436,22 @@ test('the worked groups, power scopes and measuring units match the problems',()
  assert.match(sum.steps[0].tex,/\\dfrac76/);
  assert.match(quotient.steps[0].tex,/\\dfrac53/);
 });
+
+test('worked part counts, prices, prime factors and signed directions match their questions',()=>{
+ const [shares,discount,factors,common]=["jr-ratio-percent","jr-prime-factors"].flatMap(k=>
+   lessons.find(l=>l.slug===k).examples.map(e=>e.steps[0].drawing.task));
+ assert.equal(shares.total/(shares.first+shares.second),4);
+ assert.equal(discount.price*(100-discount.percent)/100,240);
+ const product=arr=>arr.reduce((p,q)=>p*q);
+ assert.equal(product(factors.leaves),60);
+ assert.ok(factors.leaves.every(q=>[2,3,5].includes(q)));
+ assert.equal(product(common.shared),12);
+ assert.deepEqual(common.other.map(n=>n*product(common.shared)),[24,36]);
+ const [left,right]=lessons.find(l=>l.slug==="jr-numbers-check").examples;
+ for(const [i,q] of [left,right].entries()){
+   assert.ok(q.prompt.includes(i?"右へ":"左へ"));
+   const {start,term,subtract}=q.steps[0].drawing.task;
+   assert.deepEqual([start,term,subtract],[-2,-4,i===1]);
+   assert.ok(q.steps[0].text.includes(i?"=2$":"=-6$"));
+ }
+});

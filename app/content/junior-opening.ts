@@ -3,16 +3,16 @@ import {openingCase, type ChapterOpening} from "./chapter-opening";
 const m=String.raw;
 export const juniorOpening:Record<string,ChapterOpening>={
  numbers:[
-  openingCase("jr-signed-add-add","負の数を足すと、どちらへ進む？",
-   [m`$-2+(-4)$ を計算しなさい。`,
-    m`足す数は $-4$ です。数直線で $-2$ から左に $4$ 進むので、$-2+(-4)=-6$。`],
+  openingCase("jr-signed-add-add","左への移動を式にする",
+   [m`数直線で $-2$ から左へ $4$ 進みます。$-4$ を足しますか、引きますか。理由と式を答えなさい。`,
+    m`左へ $4$ は $-4$ を足す動きです。$-2+(-4)=-6$。`],
    [m`$-3+(-7)$ を計算しなさい。`,"足す数の符号から、数直線で進む向きを決めます。",
-    m`$-3$ から左に $7$ 進むので、$-3+(-7)=-10$。`]),
-  openingCase("jr-signed-add-subtract","引く数を反対の符号にする",
-   [m`$-2-(-4)$ を計算しなさい。`,
-    m`$-4$ を引くのは $4$ を足すことです。今度は $-2$ から右に $4$ 進み、$-2-(-4)=2$。`],
+    m`$-3$ から左に $7$ 進むので、$-3+(-7)=-10$。`],{sample:{kind:"signed-steps",task:{mode:"shift",start:-2,term:-4,subtract:false}}}),
+  openingCase("jr-signed-add-subtract","右への移動を式にする",
+   [m`数直線で $-2$ から右へ $4$ 進みます。$-4$ を足しますか、引きますか。理由と式を答えなさい。`,
+    m`$-4$ を引くと、反対の数 $+4$ を足すことになります。$-2-(-4)=-2+4=2$。`],
    [m`$-3-(-7)$ を計算しなさい。`,"引き算を足し算に直すと、どちらの数の符号が変わりますか。",
-    m`反対の符号にするのは、引く数の $-7$ だけです。$-3-(-7)=-3+7=4$。`]),
+    m`反対の符号にするのは、引く数の $-7$ だけです。$-3-(-7)=-3+7=4$。`],{sample:{kind:"signed-steps",task:{mode:"shift",start:-2,term:-4,subtract:true}}}),
  ],
  algebra:[
   openingCase("jr-substitution-linear","文字の前の負号",
