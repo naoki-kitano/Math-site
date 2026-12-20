@@ -3,17 +3,17 @@ import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {useSweep} from "../lib/use-figure-motion";
 import {phase} from "../lib/chapter-geometry";
 
-export type CenterTask={mode:"mean"|"pool"|"median"|"mode"};
+export type CenterTask={mode:"mean"|"four"|"pool"|"median"|"mode"};
 const teal="#176c82",gold="#936114",ink="#183452";
 
 // Record each unit once, including the ones in flight. Draw a moving unit
 // last so it can leave the top of one column and land on another.
-function Equalize({pool,t}:{pool:boolean;t:number}){
-  const values=pool?[4,4,8,8,8,8,8,8]:[2,3,4,7];
-  const goal=pool?7:4,spacing=320/values.length,height=18,bottom=203;
+function Equalize({pool,four,t}:{pool:boolean;four:boolean;t:number}){
+  const values=four?[8,3,5,4]:pool?[4,4,8,8,8,8,8,8]:[2,3,4,7];
+  const goal=four?5:pool?7:4,spacing=320/values.length,height=18,bottom=203;
   const x=(i:number)=>24+(i+.5)*spacing;
   const raised=bottom-height*(pool?10:9);
-  const moves=pool?[2,3,4,5,6,7].map((i,j)=>[i,j%2]):[[3,0],[3,1],[3,0]];
+  const moves=four?[[0,1],[0,3],[0,1]]:pool?[2,3,4,5,6,7].map((i,j)=>[i,j%2]):[[3,0],[3,1],[3,0]];
   const totals=values.slice(),still=values.slice();
   const block=(i:number,j:number,cx:number,y:number,moving=false)=><rect
     key={`${i}-${j}`} data-unit={i} x={cx-spacing*.4} y={y+1}
@@ -30,7 +30,7 @@ function Equalize({pool,t}:{pool:boolean;t:number}){
       start+(raised-start)*lift+(end-raised)*drop,p>0&&p<1);
   });
   return <svg role="img" data-time={t} viewBox="0 0 368 247"
-    aria-label={pool?"二人分を四段ずつ、六人分を八段ずつにしてから、合計 56 段を八人で均等に分けると一人七段。":
+    aria-label={four?"8 の列から 3 の列へ二つ、4 の列へ一つ移すと、合計は20のまま全て5になります。":pool?"二人分を四段ずつ、六人分を八段ずつにしてから、合計 56 段を八人で均等に分けると一人七段。":
       "2、3、4、7 の四列。7 から一つずつ移す。合計の 16 を変えずに全て四段にそろう。"}>
     <line x1="17" x2="351" y1={bottom+1} y2={bottom+1} stroke={ink} strokeWidth="2"/>
     {values.flatMap((_,i)=>Array.from({length:Math.min(values[i],goal)},(_,j)=>block(i,j,x(i),bottom-height*(j+1))))}
@@ -91,7 +91,7 @@ function Scene({mode,reduced}:CenterTask&{reduced:boolean}){
   const t=useSweep(reduced,mode==="pool"?5800:mode==="mode"?2400:3600);
   if(mode==="median")return <Median t={t}/>;
   if(mode==="mode")return <Mode t={t}/>;
-  return <Equalize pool={mode==="pool"} t={t}/>;
+  return <Equalize pool={mode==="pool"} four={mode==="four"} t={t}/>;
 }
 export default function CenterValues({task}:{task:CenterTask}){
   return <MovingFigure className="center-values">{reduced=><Scene mode={task.mode} reduced={reduced}/>}</MovingFigure>;

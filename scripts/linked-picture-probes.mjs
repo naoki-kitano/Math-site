@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="ordered-centers"){
+      check(labels.length===(task.mode==="median"?5:10),"all observations and their averages");
     }else if(kind==="height-change"){
       check(labels.length===(task.mode==="height"?2:4),"dimensions and shares");
     }else if(kind==="pythagoras-use"){
@@ -205,7 +207,7 @@ export async function sampleLinked(svg,{kind,task}){
       const n={halves:x>=.82?10:8,span:5+(x>=.42)+(x>=.9),compare:8,retain:x<=.1?7:x>=.87?8:6};
       check(labels.length===n[task.mode],"incomplete quartiles");
     }else if(kind==="center-values"){
-      const n={mean:4,pool:8,mode:6,median:val(svg,"data-time")>=.96?7:6};
+      const n={mean:4,four:4,pool:8,mode:6,median:val(svg,"data-time")>=.96?7:6};
       check(labels.length===n[task.mode],"wrong number of observations");
     }else if(kind==="class-groups"){
       check(labels.length===(task.mode==="times"?14:12),"lost a record or an endpoint");
@@ -1261,8 +1263,8 @@ export async function sampleLinked(svg,{kind,task}){
       }
       return;
     }
-    const start=mode==="mean"?[2,3,4,7]:[4,4,8,8,8,8,8,8];
-    const cells=all("[data-unit]"),total=mode==="mean"?16:56;
+    const start=mode==="four"?[8,3,5,4]:mode==="mean"?[2,3,4,7]:[4,4,8,8,8,8,8,8];
+    const cells=all("[data-unit]"),total=mode==="four"?20:mode==="mean"?16:56;
     check(cells.length===total&&values.reduce((a,b)=>a+b)===total,"total changed");
     const w=val(cells[0],"width"),h=val(cells[0],"height");
     const rows=cells.map(coords);
@@ -3572,6 +3574,32 @@ export async function sampleLinked(svg,{kind,task}){
       }
       compare(attr("[data-shares]","opacity"),phase(.8,.94));
     }
+  }
+  function orderedCenters(t){
+    const halves=task.mode==="quartiles";
+    const values=halves?[2,1,5,4,8,7,11,10]:[8,3,5,4];
+    const points=all("[data-observation]").map(n=>{
+      const f=n.querySelector("foreignObject"),label=Number(n.querySelector("[data-tex]").dataset.tex);
+      return [val(f,"x")+val(f,"width")/2,val(f,"y")+val(f,"height")/2,label];
+    });
+    check(points.map(p=>p[2]).join()===values.join(),"wrong data");
+    if(t===0||t>=.64){
+      const order=points.sort((a,b)=>a[0]-b[0]).map(p=>p[2]);
+      check(order.join()===(t===0?values:values.sort((a,b)=>a-b)).join(),"wrong order");
+    }
+    all("[data-median]").forEach((g,i)=>{
+      const result=g.querySelector("[data-tex]").dataset.tex;
+      const ok=halves?[String.raw`\dfrac{2+4}2=3`,String.raw`\dfrac{8+10}2=9`]:[String.raw`\dfrac{4+5}2=4.5`];
+      check(result===ok[i],"wrong two central values");
+      if(t>.66){
+        const ends=g.querySelectorAll("line");
+        check(ends.length===2,"two values per median");
+        for(const [j,l] of Array.from(ends).entries()){
+          compare(val(l,"x1"),points[i*4+j+1][0]);
+          if(t>=.87)compare(val(l,"x2"),(points[i*4+1][0]+points[i*4+2][0])/2);
+        }
+      }
+    });
   }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
@@ -6366,6 +6394,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="inscribed-angle")inscribedAngle(t);
       else if(kind==="pythagoras-use")pythagorasUse(t);
       else if(kind==="height-change")heightChange(t);
+      else if(kind==="ordered-centers")orderedCenters(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
