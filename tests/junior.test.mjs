@@ -9,7 +9,7 @@ const {foundationMap,foundationsFor,knownExercise,knownReviewOf}=await get('foun
 // isolated variables, and apply exactly the same strict parser below.
 function* strings(value,key=''){
  if(typeof value==='string'){
-  if(key==='tex'){
+  if(key==='tex'||key==='workingTex'){
    assert.doesNotMatch(value,/\$/);
    yield '$'+value+'$';
   }else yield value;
@@ -19,8 +19,9 @@ function* strings(value,key=''){
   const rearranged=Array.isArray(value)&&key==="term-list";
   for(const [k,v] of Object.entries(value)){
     const tex=rearranged||(formula&&["source","sourceBelow","template","target"].includes(k));
-    const terms=value.kind==="term-groups"&&k==="task";
-    yield* strings(v,tex?"tex":terms?"reordering":key==="reordering"&&k==="terms"?"term-list":k);
+    if(value.kind==="term-groups"&&k==="task")yield* strings(v,"reordering");
+    else if(key==="reordering"&&k==="terms")yield* strings(v,"term-list");
+    else yield* strings(v,tex?"tex":k);
   }
  }
 }
@@ -476,4 +477,22 @@ test('negative substitutions, complete terms and nonzero conditions stay in the 
  assert.match(cancel.text,/x\\ne0.*y\\ne0/);
  assert.equal(cancel.tex.split("\\cancel{3xy}").length,3);
  assert.ok(cancel.tex.endsWith("=6x"));
+});
+
+test('cross products add, common factors regroup and a product alone does not choose a pair',()=>{
+ const [multiply,square,common,pairs]=["jr-expansion","jr-factorization"]
+   .flatMap(k=>lessons.find(l=>l.slug===k).examples.map(e=>e.steps[0]));
+ for(const st of [multiply,square]){
+   const [u,a,v,b]=st.drawing.task.factors;
+   assert.equal(u,1);assert.equal(v,1);
+   assert.equal(st.drawing.workingTex,st.tex.split("=")[1]);
+   assert.equal(st.tex,`x^2+${b}x+${a}x+${a*b}=x^2+${a+b}x+${a*b}`);
+ }
+ const {copies,each}=common.drawing.task;
+ assert.equal(copies*each,15);
+ assert.ok(common.tex.endsWith(`=${copies}(x+${each})`));
+ const {pairs:choices,sum}=pairs.drawing.task;
+ assert.deepEqual(choices.map(([a,b])=>a*b),[6,6]);
+ assert.deepEqual(choices.filter(([a,b])=>a+b===sum),[[2,3]]);
+ assert.equal(pairs.tex,"x^2+5x+6=(x+2)(x+3)");
 });

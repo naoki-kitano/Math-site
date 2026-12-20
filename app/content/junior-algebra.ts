@@ -34,7 +34,16 @@ const areaExpansion=explained(
  "左の括弧の各項を、右の括弧の各項に掛けます。",
  m`四つの積を合わせると $x^2+x+2x+2$。同類項をまとめて $x^2+3x+2$ です。`,
 );
-const factorizationBank=J(chapter,"factorization","因数分解の基本","まず全項に共通する因数を探し、くくり出します。",[m`因数分解は積の形へ直すことです。まず全項に共通する因数を探します。`,m`$x^2$ の係数が $1$ なら、$(x+a)(x+b)$ の形を考えます。展開すると $x^2+(a+b)x+ab$ なので、和が $x$ の係数、積が定数項になる二数を探します。候補を展開し、元の式と一致することを確かめます。`],"式が$0$に等しいとは限りません。因数分解しただけで文字の値を決めないようにします。",[S("common","共通因数を出す","どの項にも含まれる因数です。",ns.map(n=>common(n+1))),S("product","和と積から分ける","和が一次の係数、積が定数項になる二数を探し、展開して検算します。",products)],sec[1]);
+const factorizationBank=J(chapter,"factorization","因数分解の基本","まず全項に共通する因数を探し、くくり出します。",[m`因数分解は積の形へ直すことです。まず全項に共通する因数を探します。`,m`$x^2$ の係数が $1$ なら、$(x+a)(x+b)$ の形を考えます。展開すると $x^2+(a+b)x+ab$ なので、和が $x$ の係数、積が定数項になる二数を探します。候補を展開し、元の式と一致することを確かめます。`],"式が$0$に等しいとは限りません。因数分解しただけで文字の値を決めないようにします。",[
+  {...S("common","共通因数を出す","どの項にも含まれる因数です。",ns.map(n=>common(n+1))),
+   example:{prompt:m`$3x+15$ を因数分解しなさい。`,steps:[
+     {title:"",text:m`$15$ を $3\times5$ と見ると、どちらの項にも $3$ が掛かっています。$x$ 一つと $5$ を一組にして、三組に分けます。`,tex:m`3x+3\times5=3(x+5)`,drawing:{kind:"factor-groups",task:{mode:"common",copies:3,each:5},workingTex:""}},
+   ]}},
+  {...S("product","和と積から分ける","和が一次の係数、積が定数項になる二数を探し、展開して検算します。",products),
+   example:{steps:[
+     {title:"",text:m`整数 $a,b$ を使って $(x+a)(x+b)$ とおくと、$ab=6$、$a+b=5$ です。積も和も正なので、どちらも正です。`,tex:m`x^2+5x+6=(x+2)(x+3)`,drawing:{kind:"factor-groups",task:{mode:"pairs",pairs:[[1,6],[2,3]],sum:5},workingTex:""}},
+   ]}}
+ ],sec[1]);
 factorizationBank.lesson.supplements.push({
  id:"letter-factor",title:"共通する文字でくくる",
  text:m`$x^2$ は $x$ が二つ、$3x$ は一つ。両方の項から $x$ を一つずつ取り出します。`,
@@ -73,7 +82,15 @@ export const algebraBanks=[
      {title:"",text:m`割る式 $3xy$ は $0$ にできないので、$x\ne0,\ y\ne0$ です。分子を $6x$ と $3xy$ の積に分け、共通な $3xy$ を約分します。`,tex:m`\dfrac{18x^2y}{3xy}=\dfrac{6x\cdot\cancel{3xy}}{\cancel{3xy}}=6x`},
    ]}}
  ],sec[0]),
- J(chapter,"expansion","括弧の積と展開","左の括弧の各項を、右の括弧の各項に一度ずつ掛けます。",[m`$(a+b)(c+d)=ac+ad+bc+bd$。一つずつ掛けて、抜けがないようにします。`,m`$(x+a)^2=x^2+2ax+a^2$。$(x+a)(x-a)=x^2-a^2$ は中間の項が打ち消し合う形です。`],"公式の形が見えないときも、分配法則に戻れます。",[{...S("product","二つの括弧の積","四つの積を順に書きます。",[areaExpansion,...ns.slice(1).map(n=>expand(n))]),repairExample:expand(9)},S("square","和の平方","平方を同じ二つの括弧の積に直し、分配法則を使います。",ns.map(n=>expand(n,true)))],sec[1]),
+ J(chapter,"expansion","括弧の積と展開","左の括弧の各項を、右の括弧の各項に一度ずつ掛けます。",[m`$(a+b)(c+d)=ac+ad+bc+bd$。一つずつ掛けて、抜けがないようにします。`,m`$(x+a)^2=x^2+2ax+a^2$。$(x+a)(x-a)=x^2-a^2$ は中間の項が打ち消し合う形です。`],"公式の形が見えないときも、分配法則に戻れます。",[{...S("product","二つの括弧の積","四つの積を順に書きます。",[areaExpansion,...ns.slice(1).map(n=>expand(n))]),repairExample:expand(9),
+   example:{prompt:m`$(x+4)(x+2)$ を展開しなさい。`,steps:[
+     {title:"",text:m`左の括弧から一項、右から一項を選んで掛けます。四つの積のうち、$2x$ と $4x$ をまとめます。`,tex:m`x^2+2x+4x+8=x^2+6x+8`,drawing:{kind:"binomial-product",task:{factors:[1,4,1,2]},workingTex:"x^2+6x+8"}},
+   ]}},
+  {...S("square","和の平方","平方を同じ二つの括弧の積に直し、分配法則を使います。",ns.map(n=>expand(n,true))),
+   example:{steps:[
+     {title:"",text:m`$(x+3)^2$ は $(x+3)(x+3)$ です。$x\times3$ と $3\times x$ が一つずつあるので、合わせて $6x$ です。`,tex:m`x^2+3x+3x+9=x^2+6x+9`,drawing:{kind:"binomial-product",task:{factors:[1,3,1,3]},workingTex:"x^2+6x+9"}},
+   ]}}
+ ],sec[1]),
  factorizationBank,
 ];
 const multipleOf=(d:number,offset:number)=>explained(
