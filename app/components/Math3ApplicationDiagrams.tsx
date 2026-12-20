@@ -24,7 +24,7 @@ export const math3ApplicationFigures:Record<string,Record<number,Diagram>>={
  },
  "m3-roots-existence-count":{1:{title:"極小点の両側に一つずつ",integrated:true,description:m`$y=e^x-x$ は $x=0$ で最小値 $1$。直線 $y=2$ と左右で一度ずつ交わります。`,xRange:[-2.5,1.8],yRange:[0,4],curves:[{label:m`$y=e^x-x$`,value:x=>Math.exp(x)-x},{label:m`$y=2$`,value:()=>2,color:blue}],points:[{x:0,y:1,label:m`最小点 $(0,1)$`}]}},
  "m3-derivative-inequalities":{0:{title:"曲線は接線の下へ出ない",description:m`$e^x\ge1+x$ の等号は $x=0$。図の関係を、差の最小値で証明します。`,xRange:[-2,2],yRange:[-1,4],curves:[{label:m`$y=e^x$`,value:Math.exp},{label:m`$y=1+x$`,value:x=>1+x,color:blue}],points:[{x:0,y:1,label:m`等号の点 $(0,1)$`}]}},
- "m3-optimization-model":{0:{title:"周の長さを二辺の和にする",measurements:{shape:"rectangle",along:m`$(10-x)\,\mathrm{cm}$`,across:m`$x\,\mathrm{cm}$`},description:m`図は一例です。二辺の和が $10\,\mathrm{cm}$ なので、面積を $x(10-x)$ と表せます。`,xRange:[-1,8],yRange:[-1,5],segments:[{from:[0,0],to:[6,0],label:m`$(10-x)\,\mathrm{cm}$`},{from:[6,0],to:[6,4],label:m`$x\,\mathrm{cm}$`},{from:[6,4],to:[0,4]},{from:[0,4],to:[0,0]}]}}
+ "m3-optimization-model":{0:{title:"周の長さを二辺の和にする",integrated:true,measurements:{shape:"rectangle",along:m`$(10-x)\,\mathrm{cm}$`,across:m`$x\,\mathrm{cm}$`},description:m`図は一例です。二辺の和が $10\,\mathrm{cm}$ なので、面積を $x(10-x)$ と表せます。`,xRange:[-1,8],yRange:[-1,5],segments:[{from:[0,0],to:[6,0],label:m`$(10-x)\,\mathrm{cm}$`},{from:[6,0],to:[6,4],label:m`$x\,\mathrm{cm}$`},{from:[6,4],to:[0,4]},{from:[0,4],to:[0,0]}]}}
 };
 export default function Math3ApplicationDiagrams({slug,index}:{slug:string;index:number}){
  const figure=math3ApplicationFigures[slug]?.[index];

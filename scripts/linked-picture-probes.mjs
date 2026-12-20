@@ -152,6 +152,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="fence-change"){
+      const t=val(svg,"data-time");
+      check(svg.textContent.includes("壁")&&labels.length===(t<=.16||t>=.84?4:t>=.65?2:0),"wall and the three sides");
     }else if(kind==="tangent-change"){
       check(labels.length===(task.mode==="parallel"?10:task.mode==="circle"?6:5),"coordinates, axes and contact point");
     }else if(kind==="difference-quotient"){
@@ -3917,6 +3920,33 @@ export async function sampleLinked(svg,{kind,task}){
       });
     }
   }
+  function fenceChange(t){
+    const front=required("[data-front]"),sides=all("[data-side]"),cuts=all("[data-offcut]");
+    const length=e=>Math.hypot(val(e,"x2")-val(e,"x1"),val(e,"y2")-val(e,"y1"));
+    const side=task.squareSide,scale=156/side;
+    check(sides.length===2&&cuts.length===2,"both offcuts");
+    const total=[front,...sides,...cuts].reduce((n,e)=>n+length(e),0);
+    compare(total/scale,side*3);
+    compare(length(front)/scale,side);
+    for(const e of cuts)compare(length(e)/scale,side/4);
+    for(const e of sides)compare(length(e)/scale,3*side/4);
+    const closed=t<=.16||t>=.84;
+    check(all("[data-closed]").length===Number(closed),"area only while closed");
+    if(closed){
+      for(const [i,e] of cuts.entries()){
+        const rail=i?"x2":"x1";
+        compare(val(e,"x1"),val(front,rail));compare(val(e,"y1"),val(sides[i],"y2"));
+        if(t<=.16)compare(val(e,"x1"),val(e,"x2"));
+        else compare(val(e,"y1"),val(e,"y2"));
+        compare(val(e,"x2"),val(sides[i],"x1"));compare(val(e,"y2"),val(front,"y1"));
+      }
+      const w=val(sides[1],"x1")-val(sides[0],"x1");
+      const h=val(front,"y1")-val(sides[0],"y1");
+      compare(w*h/(scale*scale),side*side*(t<=.16?1:9/8));
+      const area=required("[data-closed] [data-tex]").dataset.tex;
+      check(area.startsWith((side*side*(t<=.16?1:9/8))+"\\,"),"enclosed area");
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6720,6 +6750,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="limit-value")limitValue(t);
       else if(kind==="difference-quotient")differenceQuotient(t);
       else if(kind==="tangent-change")tangentChange(t);
+      else if(kind==="fence-change")fenceChange(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
