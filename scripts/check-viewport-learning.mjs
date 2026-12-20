@@ -17,7 +17,7 @@ async function state(p,id,{fit=false,range}={}){
  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const d=await active(p).evaluate((pane)=>{
   const visible=e=>e.checkVisibility(),box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right}};
-  const toolbar=pane.querySelector('.learning-step-controls'),current=pane.querySelector('.walkthrough-current'),figure=current?.querySelector('figure')??pane.querySelector('.walkthrough-visuals figure'),svg=figure?.querySelector('svg'),raw=[],bars=[],collisions=[],clipped=[];
+  const toolbar=pane.querySelector('.learning-step-controls'),current=pane.querySelector('.walkthrough-current'),figure=current?.querySelector('figure')??pane.querySelector('.walkthrough-visuals figure'),svg=figure?.querySelector('svg[role="img"]'),raw=[],bars=[],collisions=[],clipped=[];
   const walker=document.createTreeWalker(pane,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;if(!visible(n.parentElement)||n.parentElement.closest('script,style,.katex,title,desc'))continue;if(/\$|\\[A-Za-z]+/.test(n.textContent))raw.push(n.textContent.slice(0,180));}
   for(const e of pane.querySelectorAll('*')){if(!visible(e)||e instanceof SVGElement)continue;const s=getComputedStyle(e);if((/(auto|scroll)/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+1)||(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1))bars.push({tag:e.tagName,class:e.className});}
   if(svg){const sb=svg.getBoundingClientRect();for(const anchor of ['middle','end']){const labels=[...svg.querySelectorAll(`text[text-anchor="${anchor}"]`)];for(let i=0;i<labels.length;i++){const a=labels[i].getBoundingClientRect();if(a.x<sb.x-2||a.right>sb.right+2||a.y<sb.y-2||a.bottom>sb.bottom+2)clipped.push(labels[i].textContent);for(let j=i+1;j<labels.length;j++){const b=labels[j].getBoundingClientRect();if(Math.min(a.right,b.right)-Math.max(a.x,b.x)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>1)collisions.push([labels[i].textContent,labels[j].textContent]);}}}}
@@ -55,7 +55,7 @@ try{
   const moving=!index&&["m3-domain-range","m3-graph-equations"].includes(slug);
   assert.equal(await pane.locator('[data-visual-step]').count(),height<=740&&!moving?1:0,slug+' pairing');
   const selector=moving?".root-graph":".focused-coordinate";
-  await p.waitForFunction(s=>document.querySelector('.task-pane:not([hidden]) '+s+' svg')?.getBoundingClientRect().width>0,selector);
+  await p.waitForFunction(s=>document.querySelector('.task-pane:not([hidden]) '+s+' svg[role="img"]')?.getBoundingClientRect().width>0,selector);
   const id=`figure-${slug}-${index}-${width}`;const result=await state(p,id,{fit:true,range:[dx,dy]});assert.ok(result.geometry,id+' missing graph');await p.screenshot({path:out+'/'+id+'.png'});await p.close();
  });
 }finally{await browser.close();await writeFile(out+'/results.json',JSON.stringify({base,staticMode,records,failures,runtime,requests},null,2));}

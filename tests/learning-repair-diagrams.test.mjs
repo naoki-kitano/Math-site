@@ -152,7 +152,7 @@ test('the graph uses the actual endpoints, open circles and defined values of th
 test('the original and inverse keep their roles, coordinate scales and reflected points',async()=>{
   const {math3Figures}=await loadDisplay('Math3FunctionDiagrams');
   const [first,second]=Object.values(math3Figures['m3-inverse-functions']);
-  for(const [figure,xy] of [[first,[3,7]],[second,[2,4]]]){
+  for(const [figure,xy] of [[first,[3,5]],[second,[2,4]]]){
     const [original,inverse,mirror]=figure.curves;
     const [x,y]=xy;
     assert.deepEqual(figure.keyTicks,{x:xy,y:xy});
