@@ -416,8 +416,8 @@ test('the diagram occupies one meaningful place and going back visits the same d
    if(combine)assert.deepEqual(frame(after+1),frame(after),label);
   }
  }
- assert.equal(attached,576);
- assert.equal(paired,648);
+ assert.equal(attached,578);
+ assert.equal(paired,649);
 });
 
 test('several consecutive visual steps are always distinct',async()=>{
@@ -443,7 +443,7 @@ test('a labelled result follows its calculation, while a construction can guide 
   'm3-curve-sketch':[3,2],
   'm3-displacement-distance':[null,2],
   'm3-antiderivative-constant':[2], 'm3-integral-bounds':[2,2],
-  'm3-parametric-derivative':[null,3],
+  'm3-parametric-derivative':[null,null], // the tangent is now constructed with the rates
   'circle-completing-square':[3,2], 'point-distance':[1,null], 'line-equations':[null,2], 'parallel-perpendicular':[2,null], 'm3-disk-volume':[null,1], 'm3-washer-volume':[null,1]
  };
  for(const [slug,positions] of Object.entries(cases)){

@@ -365,7 +365,12 @@ test('math III derivative diagrams preserve example coordinates and mathematical
   .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {math3DerivativeFigures:f}=await import(url(compiled));
  const all=Object.values(f).flatMap(Object.values);
- assert.equal(all.length,5);
+ assert.equal(all.length,4);
+ const pointAndSlope=lessons.find(l=>l.slug==="m3-parametric-derivative").examples;
+ assert.equal(pointAndSlope[1].steps[1].drawing.task.mode,"circle");
+ assert.equal(f['m3-parametric-derivative'],undefined);
+ const compareSlopes=lessons.find(l=>l.slug==="m3-second-derivative").examples[0];
+ assert.deepEqual(compareSlopes.steps.map(s=>s.drawing?.task.mode),["level",undefined,"turn"]);
  const walk=v=>{
   if(typeof v==='string')for(const [,tex] of v.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});
   else if(Array.isArray(v))v.forEach(walk);

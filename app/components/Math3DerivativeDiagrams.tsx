@@ -17,14 +17,11 @@ export const math3DerivativeFigures:Record<string,Record<number,Diagram>>={
    segments:[{from:[0,0],to:[.6,.8],dashed:true,label:"半径"}],points:[{x:.6,y:.8,label:m`$(\frac35,\frac45)$`}]}
  },
  "m3-inverse-derivative":{
-  0:{title:"対応する点も入れ替わる",description:m`$y=x^2$ の $(2,4)$ と、逆関数 $y=\sqrt{x}$ の $(4,2)$。二つのグラフは直線 $y=x$ に関して対称で、対応する傾きは $4$ と $\frac{1}{4}$ です。`,xRange:[-.5,5],yRange:[-.5,5],
+  0:{title:"対応する点も入れ替わる",integrated:true,description:m`$y=x^2$ の $(2,4)$ と、逆関数 $y=\sqrt{x}$ の $(4,2)$。二つのグラフは直線 $y=x$ に関して対称で、対応する傾きは $4$ と $\frac{1}{4}$ です。`,xRange:[-.5,5],yRange:[-.5,5],
    curves:[{label:m`$y=x^2$（$x>0$）`,value:x=>x*x,from:0},{label:m`逆関数 $y=\sqrt{x}$（$x>0$）`,value:x=>Math.sqrt(x),from:0,color:blue},{label:m`$y=x$`,value:x=>x,dashed:true,color:"#8a929d"}],
    points:[{x:0,y:0,open:true,label:m`$0$ は含まない`},{x:2,y:4,label:m`$(2,4)$、傾き $4$`},{x:4,y:2,label:m`$(4,2)$、傾き $\frac{1}{4}$`}]}
  },
- "m3-parametric-derivative":{
-  1:{title:"二つの座標の変化を比べる",description:m`$t=\frac{\pi}{4}$ で点は $(\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}})$。横の変化率は負、縦は正で、大きさが等しいため接線の傾きは $-1$ です。`,xRange:[-1.5,1.5],yRange:[-1.5,1.5],tick:.5,
-   circles:[{x:0,y:0,r:1,label:m`$x=\cos t,\ y=\sin t$`}],curves:[{label:m`接線 $y=-x+\sqrt2$`,value:x=>-x+Math.SQRT2,color:blue}],points:[{x:Math.SQRT1_2,y:Math.SQRT1_2,label:m`$t=\frac{\pi}{4}$ の点`}]}
- }
+
 };
 export default function Math3DerivativeDiagrams({slug,index}:{slug:string;index:number}){
  const figure=math3DerivativeFigures[slug]?.[index];

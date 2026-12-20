@@ -38,7 +38,9 @@ function arrowPath(source:Box,target:Box,origin:Box,part:Part,fromBelow?:boolean
   if(fromBelow!==undefined){
     const ax=(source.left+source.right)/2-origin.left;
     const ay=(fromBelow?source.top-6:source.bottom+6)-origin.top;
-    const bx=target.right-origin.left+(fromBelow?2.5:3.5);
+    // The fraction accepts a term at the right edge of each level. The
+    // smaller offsets of integral limits keep both labels by the sign.
+    const bx=target.right-origin.left+(part.targetEdge==="right"?8:fromBelow?2.5:3.5);
     const by=(target.top+target.bottom)/2-origin.top;
     return `M${ax} ${ay} C${ax} ${(ay+by)/2},${bx+18} ${by},${bx} ${by}`;
   }

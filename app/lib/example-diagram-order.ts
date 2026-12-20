@@ -29,7 +29,6 @@ const figures:Record<string,(number|null)[]>={
   "m3-derivative-meaning":[2,2],
   "m3-implicit-derivative":[3],
   "m3-inverse-derivative":[2],
-  "m3-parametric-derivative":[null,3],
   "m3-tangent-at-point":[3],
   "m3-normal-line":[3,2],
   "m3-unknown-contact":[3],
