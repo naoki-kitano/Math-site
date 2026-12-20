@@ -469,7 +469,7 @@ export const focusedRepairsM3: FocusedRepair[] = [
   {
     ids: ["m3-exponential-log-derivatives-practice-7-v1"],
     title: "指数関数の導関数に代入する",
-    text: m`$f(x)=e^x$ なら $f'(x)=e^x$ です。例えば $x=-1$ での傾きは $f'(-1)=e^{-1}$ です。`,
+    text: m`$f(x)=e^x$ なら $f'(x)=e^x$ です。例えば $x=-2$ での傾きは $f'(-2)=e^{-2}=\frac1{e^2}$ です。`,
   },
   {
     ids: ["m3-exponential-log-derivatives-practice-9-v1"],

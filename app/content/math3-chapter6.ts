@@ -619,9 +619,9 @@ const samePrimitive=q("constant",m`$F=(x+1)^2$ と $G=x^2+2x$ はどちらも $2
 const negativeReciprocal=iq("reciprocal",m`\dfrac1{3x}`,m`\dfrac13\log|x|`,m`$x<0$ とします。`,
  m`対数の真数を正にするには？`,m`$x<0$ では $(\log(-x))'=\frac{-1}{-x}=\frac1x$。$-x=|x|$ と書き、係数 $\frac13$ を残します。`,
  m`(\dfrac13\log|x|+C)'=\dfrac1{3x}`);
-const differentFactor=iq("reverse-chain",m`x\sqrt{1+x^2}`,m`\dfrac{(1+x^2)^{\frac32}}3`,all,
- m`$1+x^2$ の微分と外の因子の比は？`,m`$x=\dfrac12(1+x^2)'$。根号の積分で掛かる $\dfrac23$ と合わせ、$\dfrac12\cdot\dfrac23=\dfrac13$。`,
- m`(\dfrac{(1+x^2)^{\frac32}}3+C)'=\dfrac13\cdot\dfrac32\sqrt{1+x^2}\cdot2x=x\sqrt{1+x^2}`);
+const differentFactor=iq("reverse-chain",m`x\sqrt{4+3x^2}`,m`\dfrac{(4+3x^2)^{\frac32}}9`,all,
+ m`根号の中を微分すると、外の $x$ の何倍ですか。`,m`$u=4+3x^2$ なら $du=6x\,dx$。$x\,dx=\frac16\,du$ なので、$\frac16\int\sqrt u\,du=\frac16\cdot\frac23u^{\frac32}+C$ です。`,
+ m`\left(\dfrac{(4+3x^2)^{\frac32}}9+C\right)'=\dfrac19\cdot\dfrac32\sqrt{4+3x^2}\cdot6x=x\sqrt{4+3x^2}`);
 const variableDivisor=q("applicability",m`$x>0$ で $\dfrac{\sin(x^2)}{2x}$ は $\cos(x^2)$ の原始関数ですか。微分で確かめなさい。`,
  m`違います。分母の $2x$ も変化するので、余分な項が残ります。`,m`分母は定数として扱えますか。`,
  m`積の微分で $\left(\dfrac{\sin(x^2)}{2x}\right)'=\cos(x^2)-\dfrac{\sin(x^2)}{2x^2}$。例えば $x=1$ で第2項は $0$ ではありません。`);

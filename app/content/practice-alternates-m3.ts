@@ -639,10 +639,10 @@ export const practiceAlternatesM3 = {
   },
   // 指数・対数関数の微分
   "m3-exponential-log-derivatives-practice-7-v1": {
-    kind: "paper", prompt: m`$f(x)=e^x$ のとき $f'(1)$ を求めなさい。`,
-    hint: m`自然指数関数は微分するとどんな関数になりますか。`,
-    title: "導関数に代入する", reason: m`$e^x$ の導関数は $e^x$ 自身です。したがって $f'(1)=e^1=e$ です。`,
-    answer: m`$e$`,
+    kind: "paper", prompt: m`$f(x)=e^x$ のとき $f'(2)$ を求めなさい。`,
+    hint: m`微分してから、指定された値を代入します。`,
+    title: "導関数に代入する", reason: m`$e^x$ の導関数は $e^x$ 自身です。したがって $f'(2)=e^2$ です。`,
+    answer: m`$e^2$`,
   },
   "m3-exponential-log-derivatives-practice-9-v1": {
     kind: "paper", prompt: m`$f(x)=\log x$ は実数の自然対数です。$f'(x)=\dfrac1x$ に $x=-2$ を入れ、$f'(-2)=-\dfrac12$ としてよいですか。`,

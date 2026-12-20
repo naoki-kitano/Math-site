@@ -372,8 +372,10 @@ add("rotation-direction","回転軸と積分方向","軸に垂直な断面を取
  q("vertical-washer-setup",m`$0\le y\le1$、$y\le x\le1$ の $y$ 軸回転の体積の式は？`,m`$\pi\int_0^1(1-y^2)\,dy$。`,m`高さ $y$ で水平に切ります。回転軸から線分の両端まで、それぞれどれだけ離れていますか。`,m`回転軸は $x=0$。外半径は $1$、内半径は $y$ なので、断面積 $\pi(1-y^2)$ を $y$ で積分します。`),
  withResult(q("vertical-washer-value",m`$0\le y\le1$、$y\le x\le1$ の $y$ 軸回転の体積は？`,m`$\dfrac{2\pi}{3}$。`,
   m`横に切り、外側の円から穴の面積を引きます。`,m`軸 $x=0$ から右端までの距離 $1$ が外半径、左端までの $y$ が内半径です。体積は $\pi\int_0^1(1-y^2)\,dy=\pi\left(1-\dfrac13\right)=\dfrac{2\pi}3$ です。`)),
- q("rotation-setup",m`$0\le x\le1$、$x^2\le y\le1$ の領域を $y$ 軸のまわりに回します。横に切り、体積を積分で表しなさい。`,m`$\pi\int_0^1 y\,dy$。`,
-  m`固定した $y$ での $x$ の範囲を解きます。`,m`$0\le y\le1$ で、$x^2\le y$ と $x\ge0$ から $0\le x\le\sqrt y$。円の半径は $\sqrt y$、断面積は $\pi y$ です。`),
+ chapterTask("rotation-setup",m`$0\le x\le1$、$x^2+1\le y\le2$ の領域を $y$ 軸のまわりに回します。横に切り、体積を積分で表しなさい。`,
+  m`横に切る高さは、どこからどこまでですか。`,
+  m`一番低い点は $(0,1)$。$1\le y\le2$ で $x^2\le y-1$ より、$0\le x\le\sqrt{y-1}$ です。`,
+  {title:"",text:m`半径は $\sqrt{y-1}$ なので、断面積は $\pi(y-1)$ です。`,tex:m`V=\pi\int_1^2 (y-1)\,dy`}),
  withResult(q("rotation-value",m`$0\le y\le2$、$0\le x\le1$ の $y$ 軸回転の体積は？`,m`$2\pi$。`,
   m`円柱としても確かめられます。`,m`高さによらず半径が $1$ なので、断面積は $\pi$。体積は $\pi\int_0^2 1\,dy=2\pi$。`))
 ],[
@@ -611,6 +613,11 @@ const lowerAxisSetup=shiftedVolume({axis:-2,lower:"zero"},
 const cubicInnerRadius=q("washer-value",m`$0\le x\le1$、$x^3\le y\le x$ の領域を $x$ 軸のまわりに回した体積は？`,
  m`$\dfrac{4\pi}{21}$。`,m`$x$ 軸から遠い境界と近い境界はどちらですか。`,
  m`$[0,1]$ では $x\ge x^3\ge0$。外半径 $x$、内半径 $x^3$ より、$\pi\int_0^1(x^2-x^6)\,dx=\pi\left(\dfrac13-\dfrac17\right)$。`);
+const heightRange=chapterTask("rotation-setup",
+ m`$0\le x\le2$、$x^2+2\le y\le6$ の領域を $y$ 軸のまわりに回します。横に切り、体積を積分で表しなさい。`,
+ m`高さ $y$ を決めると、横の線分の右端はどこに来ますか。`,
+ m`$2\le y\le6$ で $x^2\le y-2$ です。$x\ge0$ なので、横に切った線分の右端は $x=\sqrt{y-2}$ です。`,
+ {title:"",text:m`$y$ 軸から右端までが半径です。断面積 $\pi(y-2)$ を高さで積分します。`,tex:m`V=\pi\int_2^6(y-2)\,dy`});
 const verticalRadii=q("vertical-washer-value",m`$0\le y\le1$、$y^2\le x\le y$ の領域を $y$ 軸のまわりに回した体積は？`,
  m`$\dfrac{2\pi}{15}$。`,m`高さ $y$ を固定すると、$y$ 軸から左右の端までの距離は？`,
  m`$[0,1]$ では $y\ge y^2\ge0$。外半径 $y$、内半径 $y^2$ より、$\pi\int_0^1(y^2-y^4)\,dy=\pi\left(\dfrac13-\dfrac15\right)$。`);
@@ -647,7 +654,7 @@ export const math3ApplicationCheckSelection=[
  ["cross-section-volume","practice-1","review-1"],["cross-section-volume","practice-4","review-2"],
  ["disk-volume","practice-3","review-1"],["disk-volume","practice-4","review-2"],
  ["washer-volume","practice-5","review-3",lowerAxisSetup],["washer-volume","practice-2","review-2",cubicInnerRadius],
- ["rotation-direction","practice-5","review-1"],["rotation-direction","practice-4","review-4",verticalRadii],
+ ["rotation-direction","practice-5","review-1",heightRange],["rotation-direction","practice-4","review-4",verticalRadii],
  ["graph-length","practice-1","review-1",concaveParabola],["graph-length","practice-4","review-2"],
  ["parametric-length","practice-3","review-1"],["parametric-length","practice-2","review-2",retracedSegment],
  ["parametric-area","practice-5","review-1",leftwardCurve],["parametric-area","practice-6","review-2"],

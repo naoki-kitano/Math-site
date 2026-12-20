@@ -124,11 +124,11 @@ test('the approach direction, cancelled factors and value at the point survive t
   const side=n=>visible('one-sided-limits',n);
   assert.match(side(3),/x-1<0.*-\(x-1\).*=-1/);
   assert.match(side(7),/x\+2>0.*\\frac\{x\+2\}\{x\+2\}=1/);
-  for(const n of [9,11]){
-    assert.match(side(n),/左[^。]*-1/);
-    assert.match(side(n),/右[^。]*1/);
-    assert.match(side(n),/両側の極限はありません/);
-  }
+  assert.match(side(9),/x<3.*\|x-3\|=3-x.*左極限は \$1\$/);
+  assert.match(side(9),/x>3.*\|x-3\|=x-3.*右極限は \$-1\$/);
+  assert.match(side(11),/左[^。]*-1/);
+  assert.match(side(11),/右[^。]*1/);
+  for(const n of [9,11])assert.match(side(n),/両側の極限はありません/);
   assert.match(visible('factorization-limits',4),/x\\ne2.*左.*-\\infty.*右.*\+\\infty.*極限はありません/);
   assert.match(visible('factorization-limits',12),/3-x=-\(x-3\).*x\\ne3.*-\(x-3\)\\to0/);
   assert.match(visible('limit-and-value',4),/f\(2\)=0.*x\\ne2.*f\(x\)=4/);
