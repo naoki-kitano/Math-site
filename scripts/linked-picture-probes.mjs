@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="parametric-steps"){
-      check(labels.length===(task.mode==="ellipse"?(task.half?11:12):9),"input, axes and paired coordinates");
+      check(labels.length===(task.mode==="ellipse"?(task.half?11:12):task.mode==="projection"?7:task.mode==="bearing"?6:9),"input, axes and paired coordinates");
     }else if(kind==="conic-steps"){
       check(labels.length===(({ellipse:9,hyperbola:task.view==="focus"?8:5,"move-parabola":8,"return-point":6,parabola:6,"circle-cut":task.x===3?7:5,"root-line":7,"right-tangent":7,"stretch-tangent":6})[task.mode]),"conic labels");
     }else if(kind==="complex-steps"){
@@ -3044,6 +3044,20 @@ export async function sampleLinked(svg,{kind,task}){
       for(let i=0;i<=120;i+=10){
         const p=route.getItem(i),theta=angle*i/120;
         compare(p.x,175+88*Math.cos(theta));compare(p.y,101-66*Math.sin(theta));
+      }
+      return;
+    }
+    if(task.mode==="projection"||task.mode==="bearing"){
+      const forward=task.mode==="projection",k=phase(.05,forward ? .55 : .80),angle=k*(forward?Math.PI/3:Math.PI);
+      const cx=forward?100:178,r=forward?138:114,px=cx+r*Math.cos(angle),py=164-r*Math.sin(angle);
+      compare(attr("[data-polar]","cx"),px);compare(attr("[data-polar]","cy"),py);
+      compare(attr("[data-ray]","x2"),px);compare(attr("[data-ray]","y2"),py);
+      if(forward){
+        compare(attr("[data-height]","x1"),px);compare(attr("[data-height]","y2"),py+(164-py)*phase(.55,.8));
+        compare(attr("[data-base]","x2"),cx+(px-cx)*phase(.55,.8));compare(attr("[data-base]","y1"),164);
+      }else if(k>=.75){
+        const tip=required("[data-direction]").points.getItem(0);
+        compare(tip.x,cx-r/Math.SQRT2);compare(tip.y,164-r/Math.SQRT2);
       }
       return;
     }

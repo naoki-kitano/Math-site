@@ -3,12 +3,12 @@ import {Arrow,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {ellipseTraceModel,traceModel,type EllipseTrace,type TraceTask} from "../content/parametric-constructions";
+import {ellipseTraceModel,polarPointModel,traceModel,type EllipseTrace,type PolarTask,type TraceTask} from "../content/parametric-constructions";
 export type {TraceTask};
 
 const guide="#7892ac";
 
-function Plot({task,t}:{task:Exclude<TraceTask,EllipseTrace>;t:number}){
+function Plot({task,t}:{task:Exclude<TraceTask,EllipseTrace|PolarTask>;t:number}){
   const line=task.mode==="line",{at,from,current}=traceModel(task);
   const cx=line?121:72,cy=line?78:177,u=line?14:25;
   const map=(h:number):Point=>{const [x,y]=at(h);return [cx+u*x,cy-u*y];};
@@ -54,6 +54,12 @@ function Plot({task,t}:{task:Exclude<TraceTask,EllipseTrace>;t:number}){
   </svg>;
 }
 
+function DirectionTip({angle,point,dx,dy,color=teal}:{angle:number;point:Point;dx:number;dy:number;color?:string}){
+  const [x,y]=point,length=Math.hypot(dx,dy);
+  const side=(s:number)=>[x-(14*dx+s*7*dy)/length,y-(14*dy-s*7*dx)/length];
+  return <polygon data-direction={angle} points={[[x,y],side(1),side(-1)].join(" ")} fill={color}/>;
+}
+
 function EllipsePath({task,t}:{task:EllipseTrace;t:number}){
   const {at,includes,limit}=ellipseTraceModel(task),u=22,cx=175,cy=101;
   const k=phase(t,.06,.92),angle=limit*k;
@@ -76,11 +82,9 @@ function EllipsePath({task,t}:{task:EllipseTrace;t:number}){
     <polyline data-allowed="" points={trace(0,limit)} stroke={guide} strokeWidth="1.8" fill="none"/>
     {task.half&&<polyline data-excluded="" points={trace(Math.PI,2*Math.PI)} stroke={guide} strokeDasharray="5 5" strokeWidth="1.8" fill="none"/>}
     <polyline data-arc="" points={trace(0,angle)} stroke={teal} strokeWidth="2.9" fill="none"/>
-    {[Math.PI/4,Math.PI*1.25].filter(h=>angle>=h).map(h=>{
-      const [x,y]=point(h),dx=-4*Math.sin(h),dy=-3*Math.cos(h),length=Math.hypot(dx,dy);
-      const side=(s:number)=>[x-(14*dx+s*7*dy)/length,y-(14*dy-s*7*dx)/length];
-      return <polygon key={h} data-direction={h} points={[[x,y],side(1),side(-1)].join(" ")} fill={teal}/>;
-    })}
+    {[Math.PI/4,Math.PI*1.25].filter(h=>angle>=h).map(h=>
+      <DirectionTip key={h} angle={h} point={point(h)} dx={-4*Math.sin(h)} dy={-3*Math.cos(h)}/>
+    )}
     <circle cx={point(0)[0]} cy={cy} r="4.5" fill={teal}/>
     {includes(angle)&&<circle data-pos="" cx={p[0]} cy={p[1]} r="5" fill={gold}/>}
     <path d="M31 210H313M107 205v10M171 205v10M299 205v10" stroke={guide} strokeWidth="1.8" fill="none"/>
@@ -96,9 +100,57 @@ function EllipsePath({task,t}:{task:EllipseTrace;t:number}){
   </svg>;
 }
 
+function PolarGrid({cx,cy}:{cx:number;cy:number}){
+  return <>
+    <path d={`M19 ${cy}H310M${cx} 207V29`} fill="none" stroke={guide} strokeWidth="1.5"/>
+    <Label x={332} y={cy} tex="x" color={ink}/>
+    <Label x={cx} y={14} tex="y" color={ink}/>
+    <Label x={cx-20} y={cy+21} tex="O" color={ink}/>
+  </>;
+}
+
+function PolarPoint({task,t}:{task:PolarTask;t:number}){
+  const forward=task.mode==="projection",{at,radius,end}=polarPointModel(task);
+  const cx=forward?100:178,cy=164,u=forward?23:38;
+  const k=phase(t,.05,forward ? .55 : .8),labels=phase(t,.81,.90);
+  const [x,y]=at(k),px=cx+u*x,py=cy-u*y;
+  const r=forward?29:radius*u,h=k*end;
+  const arc=`M${cx+r} ${cy}A${r} ${r} 0 0 0 ${cx+r*Math.cos(h)} ${cy-r*Math.sin(h)}`;
+  const foot=phase(t,.55,.8);
+  return <svg viewBox="0 0 356 226" role="img" data-time={t}
+    aria-label={forward
+      ?"長さ6の線分を正の横軸から60度回します。先端から横軸に垂線を下ろすと、横が3、縦が3かけるルート3です。"
+      :"原点を中心に長さ3の線分を正の横軸から反時計回りに半回転させると、点（−3，0）に着きます。"}>
+    <PolarGrid cx={cx} cy={cy}/>
+    <path d={arc} stroke={forward?ink:gold} strokeWidth="2.8" fill="none"/>
+    <line data-ray="" x1={cx} y1={cy} x2={px} y2={py} stroke={ink} strokeWidth="2.8"/>
+    {forward?<g>
+      <line data-height="" x1={px} y1={py} x2={px} y2={py+(cy-py)*foot} stroke={gold} strokeWidth="3.2"/>
+      <line data-base="" x1={cx} y1={cy} x2={cx+(px-cx)*foot} y2={cy} stroke={teal} strokeWidth="3.2"/>
+      <g opacity={labels}>
+        <path d={`M${px-10} ${cy}v-10h10`} fill="none" stroke={ink} strokeWidth="1.7"/>
+        <Label x={118} y={81} tex="6" color={ink}/>
+        <Label x={146} y={138} tex={"\\frac{\\pi}{3}"} height={46} color={ink}/>
+        <Label x={134} y={186} tex="3" color={teal}/>
+        <Label x={214} y={102} tex={"3\\sqrt3"} width={78} color={gold}/>
+      </g>
+    </g>:<g>
+      <circle cx={cx-radius*u} cy={cy} r="5.5" stroke={ink} strokeWidth="2" fill="white"/>
+      <Label x={63} y={194} tex="(-3,0)" width={100} color={ink}/>
+      <g opacity={labels}>
+        <Label x={119} y={143} tex="3" color={ink}/>
+        <Label x={222} y={88} tex={"\\pi"} color={gold}/>
+      </g>
+      {k>=.75&&<DirectionTip angle={.75*Math.PI} point={[cx-r/Math.SQRT2,cy-r/Math.SQRT2]} dx={-1} dy={1} color={gold}/>}
+    </g>}
+    <circle data-polar="" cx={px} cy={py} fill={teal} r="5"/>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:TraceTask;reduced:boolean}){
   const t=useSweep(reduced,3800);
   if(task.mode==="ellipse")return <EllipsePath t={t} task={task}/>;
+  if(task.mode==="projection"||task.mode==="bearing")return <PolarPoint t={t} task={task}/>;
   return <Plot t={t} task={task}/>;
 }
 export default function ParametricSteps({task}:{task:TraceTask}){

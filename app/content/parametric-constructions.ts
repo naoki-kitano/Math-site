@@ -1,9 +1,9 @@
 import type {Example} from "./lessons";
 const m=String.raw;
 type Point=[number,number];
-export type TraceTask={mode:"line"|"range"}|EllipseTrace;
+export type TraceTask={mode:"line"|"range"}|EllipseTrace|PolarTask;
 
-export function traceModel(task:Exclude<TraceTask,EllipseTrace>){
+export function traceModel(task:Exclude<TraceTask,EllipseTrace|PolarTask>){
   const line=task.mode==="line";
   const at=(t:number):Point=>line?[t+3,2*t-1]:[t*t,t+3];
   const from=line?-3:0;
@@ -53,6 +53,32 @@ export function ellipseTrace(half:boolean):Pick<Example,"prompt"|"steps">{
         ?m`$\sin t\geqq0$ なので上半分です。$(4,0)$ から反時計回りに進み、$t=\pi$ で $(-4,0)$ に着きます。`
         :m`$(4,0)$ から $(0,3)$ へ反時計回りに一周します。$2\pi$ は含みませんが、右端は $t=0$ で通ります。`,
        drawing:{kind:"parametric-steps",task}}
+    ]
+  };
+}
+
+export type PolarTask={mode:"projection"}|{mode:"bearing"};
+export const cartesian=(r:number,angle:number):Point=>[r*Math.cos(angle),r*Math.sin(angle)];
+export function polarPointModel(task:PolarTask){
+  const projection=task.mode==="projection",radius=projection?6:3,end=projection?Math.PI/3:Math.PI;
+  const at=(progress:number)=>cartesian(radius,progress*end);
+  return {at,radius,end};
+}
+
+export function polarExample(inverse:boolean):Pick<Example,"prompt"|"steps">{
+  return inverse?{
+    prompt:m`直交座標 $(-3,0)$ を、$r\geqq0,\ 0\leqq\theta<2\pi$ の極座標で表しなさい。`,
+    steps:[
+      {title:"",text:m`原点からの距離は $3$。負の $x$ 軸上なので、正の $x$ 軸から半回転です。`,
+       tex:m`(r,\theta)=(3,\pi)`,
+       drawing:{kind:"parametric-steps",task:{mode:"bearing"}}}
+    ]
+  }:{
+    prompt:m`極座標 $(r,\theta)=\left(6,\frac{\pi}{3}\right)$ を直交座標で表しなさい。`,
+    steps:[
+      {title:"",text:m`正の $x$ 軸から測るので、横は $\textcolor{#08776f}{r\cos\theta}$、縦は $\textcolor{#946018}{r\sin\theta}$ です。`,
+       tex:m`\begin{aligned}(x,y)&=\left(6\cos\frac{\pi}{3},6\sin\frac{\pi}{3}\right)\\&=(\textcolor{#08776f}{3},\textcolor{#946018}{3\sqrt3})\end{aligned}`,
+       drawing:{kind:"parametric-steps",task:{mode:"projection"}}}
     ]
   };
 }

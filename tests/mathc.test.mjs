@@ -4,7 +4,7 @@ import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
 const {circleCutModel,ellipseModel,hyperbolaModel,moveModel,parabolaModel,rootLineModel,stretchModel}=await get("conic-constructions");
-const {ellipseTraceModel,traceModel}=await get("parametric-constructions");
+const {ellipseTraceModel,polarPointModel,traceModel}=await get("parametric-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
@@ -311,6 +311,12 @@ test('graph path counting and visual geometry',()=>{
   }
  }
  assert.throws(()=>parabolaModel({mode:"parabola",vertical:false,p:0}));
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-polar-coordinates").examples.entries()){
+  const {at,end,radius}=polarPointModel(e.steps[0].drawing.task);
+  const [x,y]=at(1);
+  near(x,i?-3:3);near(y,i?0:3*Math.sqrt(3));near(end,i?Math.PI:Math.PI/3);
+  for(let k=0;k<=80;k++)near(Math.hypot(...at(k/80)),radius);
+ }
  for(const [i,e] of lessons.find(l=>l.slug==="mc-parametric-ellipse").examples.entries()){
   const {at,limit,includes}=ellipseTraceModel(e.steps[1].drawing.task);
   assert.deepEqual(at(0),[4,0]);near(at(Math.PI/2)[1],3);
