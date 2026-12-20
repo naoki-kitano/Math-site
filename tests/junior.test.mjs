@@ -422,3 +422,17 @@ test('signed examples change direction and use the quotient as a count of steps'
  assert.equal(quotient.whole/quotient.step,3);
  assert.match(divide.steps[0].text,/商は \$3\$/);
 });
+
+test('the worked groups, power scopes and measuring units match the problems',()=>{
+ const [order,square]=lessons.find(l=>l.slug==='jr-order-powers').examples;
+ const [sum,quotient]=lessons.find(l=>l.slug==='jr-fractions').examples;
+ const {total,size,count}=order.steps[0].drawing.task;
+ assert.equal(total-size*count,6);
+ assert.equal(square.steps[0].drawing.task.n,3);
+ assert.equal(sum.steps[0].drawing.task.mode,'sixths');
+ assert.equal(quotient.steps[0].drawing.task.mode,'reciprocal');
+ assert.match(sum.prompt,/\\dfrac\{2\}3\+\\dfrac12/);
+ assert.match(quotient.prompt,/\\dfrac\{2\}3\\div\\dfrac25/);
+ assert.match(sum.steps[0].tex,/\\dfrac76/);
+ assert.match(quotient.steps[0].tex,/\\dfrac53/);
+});
