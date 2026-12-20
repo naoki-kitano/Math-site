@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
-const {ellipseModel,hyperbolaModel,parabolaModel}=await get("conic-constructions");
+const {ellipseModel,hyperbolaModel,moveModel,parabolaModel}=await get("conic-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
@@ -230,6 +230,24 @@ test('graph path counting and visual geometry',()=>{
    const x=rx*Math.cos(k*Math.PI/24),y=ry*Math.sin(k*Math.PI/24);
    near(x*x/(rx*rx)+y*y/(ry*ry),1);
    near(Math.hypot(x+f,y+g)+Math.hypot(x-f,y-g),10);
+  }
+ }
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-conic-shift").examples.entries()){
+  const task=e.steps[1].drawing.task,{X,Y,shift}=moveModel(task);
+  assert.deepEqual([X,Y],["x+2","y-1"]);
+  assert.deepEqual(shift(0,0),[-2,1]);
+  if(i){
+   assert.ok(e.steps[1].tex.includes("\\frac{(x+2)^2}{9}+\\frac{(y-1)^2}{4}=1"));
+   for(let j=0;j<48;j++){
+    const [x,y]=shift(3*Math.cos(j*Math.PI/24),2*Math.sin(j*Math.PI/24));
+    near((x+2)**2/9+(y-1)**2/4,1);
+   }
+  }else{
+   assert.match(e.steps[1].tex,/F\(1,1\).*x=-5/);
+   for(let t=-4;t<=4;t++){
+    const [x,y]=shift(t*t/12,t);
+    near(Math.hypot(x-1,y-1),Math.abs(x+5));
+   }
   }
  }
  for(const [i,e] of lessons.find(l=>l.slug==="mc-hyperbola").examples.entries()){

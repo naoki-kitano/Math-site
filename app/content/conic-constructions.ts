@@ -1,7 +1,7 @@
 import type {Example} from "./lessons";
 const m=String.raw;
 export type ParabolaTask={mode:"parabola";vertical:boolean;p:number};
-export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask;
+export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask|MoveTask;
 type Point=[number,number];
 type Worked=Pick<Example,"prompt"|"steps">;
 
@@ -86,6 +86,46 @@ export function hyperbolaExample(vertical:boolean):Worked{
       {title:"",text:m`右辺を $0$ にした式は、長方形の対角線を延ばした二直線です。右に $${run}$、上下に $${rise}$ で、漸近線は`,
        tex:m`y=\pm\frac{${rise}}{${run}}x`,
        drawing:{kind:"conic-steps",task:{...task,view:"lines"}}}
+    ]
+  };
+}
+
+export type MoveTask={mode:"move-parabola";p:number;h:number;k:number}
+  |{mode:"return-point";rx:number;ry:number;h:number;k:number};
+export function moveModel(task:MoveTask){
+  const {h,k}=task;
+  const signed=(x:string,r:number)=>x+(r>0?"+"+r:r===0?"":String(r));
+  const X=signed("x",-h),Y=signed("y",-k);
+  const shift=(x:number,y:number,t=1):Point=>[x+t*h,y+t*k];
+  return {X,Y,shift};
+}
+
+export function moveExample(ellipse:boolean):Worked{
+  const h=-2,k=1;
+  const task:MoveTask=ellipse?{mode:"return-point",rx:3,ry:2,h,k}:{mode:"move-parabola",h,k,p:3};
+  const {X,Y,shift}=moveModel(task);
+  if(task.mode==="move-parabola"){
+    const {p}=task;
+    return {
+      prompt:m`放物線 $(${Y})^2=${4*p}(${X})$ の頂点、焦点、準線を求めなさい。`,
+      steps:[
+        {title:"",text:m`$${X}=0,\,${Y}=0$ となる点が頂点です。$y^2=${4*p}x$ を左に $${-h}$、上に $${k}$ 移しています。`,
+         tex:m`\text{頂点}\quad V(${h},${k})`},
+        {title:"",text:m`$4p=${4*p}$ なので、焦点は $V$ の右に $${p}$、準線は左に $${p}$ です。`,
+         tex:m`F(${shift(p,0)})\quad\text{準線}\ x=${h-p}`,
+         drawing:{kind:"conic-steps",task}}
+      ]
+    };
+  }
+  const {rx,ry}=task;
+  return {
+    prompt:m`楕円 $\frac{x^2}{${rx**2}}+\frac{y^2}{${ry**2}}=1$ を左に $${-h}$、上に $${k}$ 平行移動したときの式と中心を求めなさい。`,
+    steps:[
+      {title:"",text:m`中心は楕円と同じ向きに動きます。`,
+       tex:m`O(0,0)\longrightarrow C(${h},${k})`},
+      {title:"",text:m`移動後の $Q(x,y)$ を右に $${-h}$、下に $${k}$ 戻すと、元の楕円上の点 $P(${X},${Y})$ です。`,
+       tex:m`\frac{(${X})^2}{${rx**2}}+\frac{(${Y})^2}{${ry**2}}=1`,
+       drawing:{kind:"conic-steps",task}}
     ]
   };
 }

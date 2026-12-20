@@ -1,4 +1,4 @@
-import {ellipseExample,focalExample,hyperbolaExample} from "./conic-constructions";
+import {ellipseExample,focalExample,hyperbolaExample,moveExample} from "./conic-constructions";
 import {root} from "./math1-trig-authoring";
 import {C,S,m,q,nums,f,finish} from "./mathc-authoring";
 import {ellipseTangent,hyperbolaTangent} from "./mathc-extra-skills";
@@ -46,7 +46,12 @@ export const conicBanks=[
   {...S("vertical","上下に開く双曲線","漸近線の傾きも座標に合わせます。",nums.map(n=>hyperbola(n,true))),
    example:hyperbolaExample(true)}
  ],sec[0]),
- C(chapter,"conic-shift","二次曲線の平行移動","曲線と一緒に、中心・焦点・準線を動かします。",[m`横に $h$、縦に $k$ 動かした曲線は、元の式の $x,y$ を $x-h,y-k$ に置き換えます。`,m`括弧内の符号だけを暗記せず、移動後から移動量を引いて元へ戻すと考えます。焦点や準線も同じ移動をします。`],m`移動後の点 $(x,y)$ から移動量 $(h,k)$ を引くと元の点です。元の式に $(x-h,y-k)$ を入れます。`,[S("parabola","頂点と焦点の移動","基準の放物線へ戻して考えます。",nums.map(n=>shift(n))),S("ellipse","式を移動する","元の式の二つの座標を置き換えます。",nums.map(n=>shift(n,true)))],sec[1]),
+ C(chapter,"conic-shift","二次曲線の平行移動","曲線と一緒に、中心・焦点・準線を動かします。",[m`横に $h$、縦に $k$ 動かした曲線は、元の式の $x,y$ を $x-h,y-k$ に置き換えます。`,m`括弧内の符号だけを暗記せず、移動後から移動量を引いて元へ戻すと考えます。焦点や準線も同じ移動をします。`],m`移動後の点 $(x,y)$ から移動量 $(h,k)$ を引くと元の点です。元の式に $(x-h,y-k)$ を入れます。`,[
+  {...S("parabola","頂点と焦点の移動","基準の放物線へ戻して考えます。",nums.map(n=>shift(n))),
+   example:moveExample(false)},
+  {...S("ellipse","式を移動する","元の式の二つの座標を置き換えます。",nums.map(n=>shift(n,true))),
+   example:moveExample(true)}
+ ],sec[1]),
  C(chapter,"conic-intersection","曲線と直線の共有点","同時に成り立つ二つの式を、代入して解きます。",[m`共有点の座標は、曲線と直線の両方の式を満たします。代入後に二次方程式になれば、実数解の個数が共有点の個数に対応します。`,m`代入して $x^2=k$ になったら、$k>0$ では $x=\pm\sqrt{k}$ の二つを調べます。$k=0$ なら $x=0$ だけ、$k<0$ なら実数解はありません。`],m`一方の式をもう一方に代入すると、二つを同時に満たす座標だけが残ります。各解に対応するもう一方の座標も求めます。`,[S("two","二つの共有点","二乗から正負両方の根を取ります。",nums.map(n=>intersection(n))),S("none","共有点がない場合","実数の二乗が非負であることを使います。",nums.map(n=>intersection(n,true)))],sec[1]),
  C(chapter,"conic-tangent","二次曲線の接線","接点を通り、そこで曲線と同じ方向を向く直線を求めます。",[m`放物線 $y^2=4px$ 上の点 $(x_0,y_0)$ の接線は $yy_0=2p(x+x_0)$。代入した二次方程式の二つの根が一致する条件から求められます。`,m`$a,b>0$ とします。楕円（$a=b$ の円も含む）$\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$ 上の点 $(x_0,y_0)$ では $\frac{xx_0}{a^2}+\frac{yy_0}{b^2}=1$。座標を $u=\frac xa,v=\frac yb$ と置くと単位円です。その接線 $uu_0+vv_0=1$（半径と接線が垂直）へ座標を戻すと、この式になります。縦の接線もこの形なら表せます。`,m`双曲線では負の項を保ち $\frac{xx_0}{a^2}-\frac{yy_0}{b^2}=1$。接線の式を代入すると、接点が重解になることでも確かめられます。円・楕円で一点接触を確かめる場合と、一般の曲線の接線の定義は区別します。`],m`直線を代入すると、接点では二つの交点が一つに重なります。傾きで表せない垂直な接線もあります。`,[S("parabola","重解から接線へ","接点を既知の根として因数分解します。",nums.map(n=>tangent(n))),S("vertical","縦の接線","傾きが定まらない直線も扱います。",nums.map(n=>tangent(n,true))),ellipseTangent,hyperbolaTangent],sec[1])
 ];

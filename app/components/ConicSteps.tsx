@@ -1,18 +1,18 @@
 "use client";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
-import {between,ink,teal,gold,type Point} from "./BCOperationDrawing";
+import {Arrow,between,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {ellipseModel,hyperbolaModel,parabolaModel,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
+import {ellipseModel,hyperbolaModel,moveModel,parabolaModel,type MoveTask,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
 export type {ConicTask};
 
 const guide="#7892ac",o:Point=[178,108];
 const map=(scale:number)=>([x,y]:Point):Point=>[o[0]+scale*x,o[1]-scale*y];
-function Axes({cy=108,origin=[159,cy+20]}:{cy?:number;origin?:Point}){
+function Axes({cx=178,cy=108,origin=[cx-19,cy+20]}:{cx?:number;cy?:number;origin?:Point}){
   return <>
-    <path d={`M16 ${cy}H312M178 ${cy*2-14}V30`} stroke={guide} strokeWidth="1.5" fill="none"/>
+    <path d={`M16 ${cy}H312M${cx} ${cy*2-14}V30`} stroke={guide} strokeWidth="1.5" fill="none"/>
     <Label x={333} y={cy} tex="x" color={ink}/>
-    <Label x={178} y={14} tex="y" color={ink}/>
+    <Label x={cx} y={14} tex="y" color={ink}/>
     <Label x={origin[0]} y={origin[1]} tex="O" color={ink}/>
   </>;
 }
@@ -138,10 +138,62 @@ function Hyperbola({task,t}:{task:HyperbolaTask;t:number}){
   </svg>;
 }
 
+function Move({task,t}:{task:MoveTask;t:number}){
+  const {shift}=moveModel(task),parabola=task.mode==="move-parabola";
+  const k=phase(t,.09,parabola ? .78 : .47),u=parabola?24:22;
+  const xy=([x,y]:Point):Point=>[196+u*x,118-u*y];
+  const o=xy([0,0]),center=xy(shift(0,0,k));
+  const common=<>
+    <Axes cx={196} cy={118} origin={[217,135]}/>
+    <line x1={o[0]} y1={o[1]} x2={center[0]} y2={center[1]} stroke={guide} strokeDasharray="4 3" strokeWidth="2"/>
+    <circle cx={o[0]} cy={o[1]} r="3" fill={ink}/>
+    <circle data-moving-center="" cx={center[0]} cy={center[1]} r="4.5" fill={teal}/>
+  </>;
+  if(parabola){
+    const {p,h}=task;
+    const curve=(a:number)=>Array.from({length:85},(_,j)=>{
+      const y=(j/42-1)*3.42;
+      return xy(shift(y*y/(4*p),y,a));
+    });
+    const f=xy(shift(p,0,k)),line=xy(shift(-p,0,k))[0],labels=phase(t,.79,.91);
+    return <svg viewBox="0 0 356 244" role="img" data-time={t}
+      aria-label={`放物線と一緒に、頂点と焦点と準線を左へ ${-h}、上へ ${task.k} 動かします。頂点から焦点と準線までの距離はともに ${p} のままです。`}>
+      <polyline points={curve(0).join(" ")} fill="none" stroke={guide} strokeDasharray="5 4" strokeWidth="1.7"/>
+      <line data-line="" x1={line} y1={36} x2={line} y2={215} stroke={gold} strokeWidth="2.6"/>
+      <line x1={line} y1={f[1]} x2={f[0]} y2={f[1]} stroke={gold} strokeWidth="2.4"/>
+      <polyline data-shift="" points={curve(k).join(" ")} fill="none" stroke={teal} strokeWidth="2.7"/>
+      {common}
+      <circle data-focus="" cx={f[0]} cy={f[1]} r="4.5" fill={gold}/>
+      <g opacity={labels}>
+        <Label x={124} y={46} tex="V" color={teal}/>
+        <Label x={242} y={76} tex="F" color={gold}/>
+        <Label x={line} y={16} tex={`x=${h-p}`} width={104} color={gold}/>
+        {[1,-1].map(s=><Label key={s} x={center[0]+s*u*p/2} y={f[1]-20} tex={String(p)} color={gold}/>)}
+      </g>
+    </svg>;
+  }
+  const {rx,ry}=task,p=xy([0,-ry]),q=xy(shift(0,-ry,k)),back=phase(t,.56,.87);
+  return <svg viewBox="0 0 356 244" role="img" data-time={t}
+    aria-label={`楕円の中心を原点から左へ ${-task.h}、上へ ${task.k} 移します。移動後の点 Q は、右へ ${-task.h}、下へ ${task.k} 戻すと移動前の点 P に重なります。`}>
+    <ellipse cx={o[0]} cy={o[1]} rx={u*rx} ry={u*ry} fill="none" stroke={guide} strokeDasharray="5 4" strokeWidth="2"/>
+    <ellipse data-moving-ellipse="" cx={center[0]} cy={center[1]} rx={u*rx} ry={u*ry} fill="none" stroke={teal} strokeWidth="2.6"/>
+    {common}
+    <g opacity={phase(t,.48,.54)}>
+      <Label x={132} y={76} tex="C" color={teal}/>
+      <Label x={128} y={155} tex="Q" color={teal}/>
+    </g>
+    <Arrow a={q} b={between(q,p,back)} color={gold}/>
+    <circle data-p="" cx={p[0]} cy={p[1]} r="4" fill={gold}/>
+    <circle data-q="" cx={q[0]} cy={q[1]} r="4.5" fill={teal}/>
+    <Label x={218} y={177} tex="P" color={gold}/>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ConicTask;reduced:boolean}){
   const t=useSweep(reduced,3450);
   if(task.mode==="ellipse")return <Ellipse t={t} task={task}/>;
   if(task.mode==="hyperbola")return <Hyperbola t={t} task={task}/>;
+  if(task.mode==="move-parabola"||task.mode==="return-point")return <Move t={t} task={task}/>;
   return <Parabola t={t} task={task}/>;
 }
 export default function ConicSteps({task}:{task:ConicTask}){
