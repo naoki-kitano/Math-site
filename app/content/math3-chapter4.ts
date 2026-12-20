@@ -157,8 +157,14 @@ add("trigonometric-derivatives","三角関数の微分","弧度法で余弦を�
  m`余弦も $\cos(x+h)-\cos x=\cos x(\cos h-1)-\sin x\sin h$ より差商の極限は $-\sin x$。正接の公式は、この後の商の微分で $\tan x=\frac{\sin x}{\cos x}$ からも確かめます。`,
  m`元の係数は残します。$(-2\cos x)'=(-2)(-\sin x)=2\sin x$。関数値を求める問題と、傾きを求める問題を分けましょう。`
 ],m`$(\sin x)'=\cos x$、$(\cos x)'=-\sin x$。傾きには元の関数ではなく導関数を使います。`,[
- trigonometricDerivativesCheck,
- ex("正接の傾き",m`$f(x)=\tan x$ の $f'(\frac{\pi}{4})$ は？`,m`接線の傾きは微分係数なので、導関数 $f'(x)=\frac1{\cos^2x}$ を使います。`,m`$f'(x)=\frac{1}{\cos^2 x}$。$\cos (\frac{\pi}{4})=\frac{1}{\sqrt{2}}$ より $f'(\frac{\pi}{4})=\frac{1}{\frac{1}{2}}$。`,m`$2$。この点では $\cos (\frac{\pi}{4})\ne0$ です。`)
+ ex("余弦の項の符号",m`$y=2\sin x-3\cos x$ を微分しなさい。`,
+  m`余弦を微分すると負号が付きます。元の係数 $-3$ も残します。`,
+  {text:m`係数と導関数を掛けます。`,tex:m`y'=2\cos x-3(-\sin x)`},
+  m`負号が二つ重なるので、$y'=2\cos x+3\sin x$ です。`),
+ ex("正接の傾き",m`$f(x)=\tan x$ の $f'(\frac{\pi}{4})$ を求めなさい。`,
+  m`$\cos\dfrac{\pi}{4}=\dfrac1{\sqrt2}\ne0$ なので、正接の微分公式が使えます。`,
+  {text:m`分母では余弦の値を二乗します。`,tex:m`f'(x)=\dfrac1{\cos^2x},\quad\cos^2\dfrac\pi4=\dfrac12`},
+  m`$\dfrac12$ の逆数を取るので、$f'(\dfrac\pi4)=2$ です。`)
 ],[
  q(m`$\sin0$ と $\cos0$ は？`,m`$\sin0=0$、$\cos0=1$。`,m`単位円で角 $0$ に対応する点はどこですか。`,m`角 $0$ の点は右端の $(1,0)$。横座標が余弦、縦座標が正弦です。`),
  q(m`$\tan x$ が定義されない条件を $\cos x$ で表しなさい。`,m`$\cos x=0$`,m`$\tan x=\frac{\sin x}{\cos x}$ の分母を見ます。`,m`分母がゼロでは割れません。`)
@@ -190,8 +196,14 @@ add("exponential-log-derivatives","指数・対数関数の微分","変数が指
  m`対数の差商では $u=\frac{h}{x}$ とおくと $\frac{[\log (x+h)-\log x]}{h}=\dfrac{1}{x}\dfrac{\log (1+u)}{u}\to\frac{1}{x}$ です（$x>0$、十分小さい $h$）。`,
  m`一般の底では $(a^x)'=a^x\log a$（$a>0$）、$(\log_a x)'=\frac{1}{x\log a}$（$a>0,\ a\ne1,\ x>0$）。後者は $\log_a x=\frac{\log x}{\log a}$ から分かります。前者は後で $a^x=e^{x\log a}$ を合成関数として微分しても確かめられます。`
 ],m`$x^a$ と $a^x$ は別の形です。対数の条件 $x>0$ を、導関数の見た目だけで広げません。`,[
- exponentialLogDerivativesCheck,
- ex("対数の底をそろえる",m`$y=\log x+\log_2x$ を微分しなさい。`,m`$\log_2 x=\frac{\log x}{\log 2}$ で $\frac{1}{\log 2}$ は定数です。`,m`$y'=\dfrac1x+\dfrac1{\log2}\dfrac1x$。`,m`$y'=\frac{1}{x}+\frac{1}{x\log 2}$（$x>0$）。`)
+ ex("変数は底か指数か",m`$y=x^2+2^x$ を微分しなさい。`,
+  m`$x^2$ は底が変数です。指数の $2$ を前に出し、指数を $1$ 減らすと $(x^2)'=2x$ です。`,
+  {text:m`$2^x$ は指数が変数です。底 $2$ の自然対数を掛けます。`,tex:m`(2^x)'=2^x\log 2`},
+  m`二つの導関数を足すと、$y'=2x+2^x\log 2$ です。`),
+ ex("対数の底をそろえる",m`$y=\log x+\log_2x$ を微分しなさい。`,
+  {text:m`$x>0$ で底を $e$ にそろえます。`,tex:m`\log_2x=\dfrac{\log x}{\log2}=\dfrac1{\log2}\log x`},
+  {text:m`$\dfrac1{\log2}$ は定数です。$\log x$ だけを微分します。`,tex:m`y'=\dfrac1x+\dfrac1{\log2}\cdot\dfrac1x`},
+  m`したがって $y'=\dfrac1x+\dfrac1{x\log2}$ です（$x>0$）。`)
 ],[
  q(m`$e^0$ と $\log1$ は？`,m`$e^0=1$、$\log1=0$。`,m`指数と対数の対応を使います。`,m`$e^0=1$。$e$ を何乗すると $1$ かを表す $\log 1$ は $0$ です。`),
  q(m`$x>0$ とします。$\log_2x$ を自然対数で表しなさい。`,m`$\frac{\log x}{\log 2}$（$x>0$）。`,m`$y=\log_2 x$ と置いて指数の式に戻します。`,m`$2^y=x$ の両辺の自然対数を取ると $y\log 2=\log x$。$y$ を求めるために $\log 2$ で割ります。`)
@@ -221,8 +233,14 @@ add("product-derivative","積の微分","二つの因子がそれぞれ変わる
  m`理由は積の増加量を $u(x+h)v(x+h)-u(x)v(x)=[u(x+h)-u(x)]v(x+h)+u(x)[v(x+h)-v(x)]$ と分けられるからです。`,
  m`$h$ で割って極限を取ると $u'v+uv'$。微分可能な $v$ は連続なので $v(x+h)\to v(x)$ です。二つの因子の変化を足し合わせる必要があります。`
 ],m`積の形を見つけたら、まず二つの項を書く。共通因子をくくるのはその後です。`,[
- ex("一方が減る積",m`$y=(2-x)e^x$ を微分しなさい。`,m`$u=2-x$ と $v=e^x$ の積です。$u'=-1$、$v'=e^x$ なので、負号は $u'v$ の項に付きます。`,m`$y'=u'v+uv'=-e^x+(2-x)e^x$。`,m`共通の $e^x$ をくくると、$y'=(1-x)e^x$。`),
- ex("対数を含む積",m`$y=x^2\log x$ を微分しなさい。`,m`積の公式で、$u=x^2,v=\log x$ に対し $u'=2x,v'=\frac1x$。対数の条件は $x>0$ です。`,m`$y'=2x\log x+x^2\cdot(\frac{1}{x})$。`,m`$y'=2x\log x+x$（$x>0$）。`)
+ ex("一方が減る積",m`$y=(2-x)e^x$ を微分しなさい。`,
+  m`$u=2-x$、$v=e^x$ と置きます。$u'=-1$、$v'=e^x$ です。`,
+  {text:m`一方だけを微分した二つの項を足します。負号は $u$ を微分した項に付きます。`,tex:m`y'=-e^x+(2-x)e^x`,transfer:{"source": "u'v=\\textcolor{#176c82}{-e^x},\\quad uv'=\\textcolor{#936114}{(2-x)e^x}", "target": "y'=\\textcolor{#176c82}{-e^x}+\\textcolor{#936114}{(2-x)e^x}", "parts": [{"tex": "-e^x", "color": "#176c82"}, {"tex": "(2-x)e^x", "color": "#936114"}], "template": "y'=\\textcolor{#176c82}{u'v}+\\textcolor{#936114}{uv'}"}},
+  m`共通の $e^x$ をくくると、$y'=(1-x)e^x$ です。`),
+ ex("対数を含む積",m`$y=x^2\log x$ を微分しなさい。`,
+  m`$x>0$ です。$u=x^2$、$v=\log x$ と置くと、$u'=2x$、$v'=\dfrac1x$ です。`,
+  {text:m`微分していない方の因子を残します。`,tex:m`y'=2x\log x+x^2\cdot\dfrac1x`,transfer:{"source": "u'v=\\textcolor{#176c82}{2x\\log x},\\quad uv'=\\textcolor{#936114}{x^2\\cdot\\dfrac1x}", "target": "y'=\\textcolor{#176c82}{2x\\log x}+\\textcolor{#936114}{x^2\\cdot\\dfrac1x}", "parts": [{"tex": "2x\\log x", "color": "#176c82"}, {"tex": "x^2\\cdot\\dfrac1x", "color": "#936114"}], "template": "y'=\\textcolor{#176c82}{u'v}+\\textcolor{#936114}{uv'}"}},
+  m`$x^2\cdot\dfrac1x=x$ なので、$y'=2x\log x+x$ です（$x>0$）。`)
 ],[
  q(m`$y=x\sin x$ の二つの因子と、それぞれの導関数を答えなさい。`,m`因子 $x,\sin x$、導関数 $1,\cos x$。`,m`積を作っている二つの式を別々に微分します。`,m`$x'=1$、$(\sin x)'=\cos x$。`),
  q(m`$x^2\cdot(\frac{1}{x})$ を整理しなさい。`,m`$x$（$x\ne0$）。`,m`共通の因子 $x$ を約分します。`,m`$\frac{x^2}{x}=x$。元の分母の条件は残ります。`)
@@ -255,8 +273,14 @@ add("quotient-derivative","商の微分","商と分母の積が分子に等し�
  m`$y=\frac{u}{v}$ とおけば $u=yv$。積の微分で $u'=y'v+yv'$ となり、$y'$ について解くと $y'=\frac{u'-yv'}{v}=\frac{u'v-uv'}{v^2}$ です。商が微分可能であること自体は差商を通分して確かめられます。`,
  m`引く項全体に括弧を付けましょう。分子を整理してから約分し、元の分母がゼロになる値は最後まで除きます。`
 ],m`分母は二乗。分子は「分子を微分 × 分母 − 分子 × 分母を微分」。`,[
- ex("分子と分母を入れ替えると",m`$y=\frac{x+1}{x}$ を微分しなさい。`,m`分子を $u=x+1$、分母を $v=x$ とします。分子の微分は引き算の前の項に入ります。`,m`$u'=v'=1$ なので、$y'=\frac{u'v-uv'}{v^2}=\frac{x-(x+1)}{x^2}$。`,m`$y'=-\frac1{x^2}$（$x\ne0$）。`),
- ex("正接の公式を確かめる",m`$y=\tan x=\frac{\sin x}{\cos x}$ を微分しなさい。`,m`分母の余弦の微分は $-\sin x$ です。`,m`$y'=\dfrac{\cos x\cos x-\sin x(-\sin x)}{\cos^2x}=\dfrac{\cos^2x+\sin^2x}{\cos^2x}$。`,m`$y'=\frac{1}{\cos^2 x}$（$\cos x\ne0$）。`)
+ ex("分子と分母を入れ替えると",m`$y=\dfrac{x+1}{x}$ を微分しなさい。`,
+  m`分母から $x\ne0$ です。分子を $u=x+1$、分母を $v=x$ とすると、$u'=v'=1$ です。`,
+  {text:m`$u$ を微分した項から、$v$ を微分した項を引きます。`,tex:m`y'=\dfrac{x-(x+1)}{x^2}`,transfer:{"source": "u'v=\\textcolor{#176c82}{x},\\quad uv'=\\textcolor{#936114}{x+1}", "target": "y'=\\dfrac{\\textcolor{#176c82}{x}-(\\textcolor{#936114}{x+1})}{x^2}", "parts": [{"tex": "x", "color": "#176c82"}, {"tex": "x+1", "color": "#936114"}], "template": "y'=\\dfrac{\\textcolor{#176c82}{u'v}-(\\textcolor{#936114}{uv'})}{x^2}"}},
+  m`分子は $x-(x+1)=-1$。したがって $y'=-\dfrac1{x^2}$ です（$x\ne0$）。`),
+ ex("正接の公式を確かめる",m`商の公式で $y=\tan x=\dfrac{\sin x}{\cos x}$ を微分しなさい。`,
+  m`$\cos x\ne0$ とします。$u=\sin x$、$v=\cos x$ なら、$u'=\cos x$、$v'=-\sin x$ です。`,
+  {text:m`$v'$ に負号があります。$uv'$ 全体を括弧に入れて引きます。`,tex:m`y'=\dfrac{\cos^2x-(-\sin^2x)}{\cos^2x}`,transfer:{"source": "u'v=\\textcolor{#176c82}{\\cos^2x},\\quad uv'=\\textcolor{#936114}{-\\sin^2x}", "target": "y'=\\dfrac{\\textcolor{#176c82}{\\cos^2x}-(\\textcolor{#936114}{-\\sin^2x})}{\\cos^2x}", "parts": [{"tex": "\\cos^2x", "color": "#176c82"}, {"tex": "-\\sin^2x", "color": "#936114"}], "template": "y'=\\dfrac{\\textcolor{#176c82}{u'v}-(\\textcolor{#936114}{uv'})}{\\cos^2x}"}},
+  {text:m`分子では負号が重なり、$\cos^2x+\sin^2x=1$ になります。`,tex:m`y'=\dfrac1{\cos^2x}\quad(\cos x\ne0)`})
 ],[
  q(m`$y=\frac{x^2+1}{x-1}$ の分子・分母と、それぞれの導関数を答えなさい。`,m`分子 $x^2+1$ は $2x$、分母 $x-1$ は $1$。`,m`分子 $x^2+1$ と分母 $x-1$ を、それぞれ項ごとに微分します。`,m`定数項はそれぞれゼロになります。`),
  q(m`$x+1-(x-1)$ を整理しなさい。`,m`$2$`,m`括弧内の両項の符号を変えます。`,m`$x+1-x+1=2$。`)
@@ -287,8 +311,14 @@ add("chain-rule","合成関数の微分","入力の変化を内側、外側の�
  m`合成関数の微分は $\dfrac{dy}{dx}=\dfrac{dy}{du}\dfrac{du}{dx}$。外側 $y=u^3$ の導関数 $\frac{dy}{du}=3u^2$ と、内側 $u=2x+1$ の導関数 $\frac{du}{dx}=2$ を、公式の二つの因子に当てはめます。`,
  m`一般に $y=f(g(x))$ なら $y'=f'(g(x))g'(x)$。内側と外側が対応する点で微分可能なことが条件です。小さな変化では $\Delta u$ はおよそ $g'(x)\Delta x$、$\Delta y$ はおよそ $f'(u)\Delta u$ なので、二つの変化率が掛かると見られます。この見方は近似で、$\Delta u=0$ の場合も微分公式は成り立ちます。`
 ],m`外側の導関数 $\frac{dy}{du}$ と内側の導関数 $\frac{du}{dx}$ を掛け、$u$ を元の式に戻します。`,[
- ex("内側の変化率が負のとき",m`$y=(1-2x)^3$ を微分しなさい。`,m`$u=1-2x$ と置くと $y=u^3$。$x$ が増えると $u$ は減るので、内側の変化率は負です。`,m`$\frac{dy}{du}=3u^2$、$\frac{du}{dx}=-2$。連鎖律から $\frac{dy}{dx}=3u^2\cdot(-2)$。`,m`$u$ を戻すと $y'=-6(1-2x)^2$。`),
- ex("内側が二次式の場合",m`$y=(x^2+1)^3$ を微分しなさい。`,m`連鎖律に当てはめるため、$u=x^2+1,y=u^3$ として二つの導関数を求めます。`,m`$\frac{dy}{du}=3u^2,\frac{du}{dx}=2x$ より $\frac{dy}{dx}=3u^2\cdot2x=3(x^2+1)^2\cdot2x$。`,m`$y'=6x(x^2+1)^2$。`)
+ ex("内側の変化率が負のとき",m`$y=(1-2x)^3$ を微分しなさい。`,
+  m`$u=1-2x$ と置くと $y=u^3$。$x$ が増えると $u$ は減るので、内側の変化率は負です。`,
+  {text:m`外側は $u$ で、内側は $x$ で微分し、二つの変化率を掛けます。`,tex:m`\dfrac{dy}{dx}=3u^2\cdot(-2)`,transfer:{"source": "\\dfrac{dy}{du}=\\textcolor{#176c82}{3u^2},\\quad \\dfrac{du}{dx}=\\textcolor{#936114}{-2}", "target": "\\dfrac{dy}{dx}=\\textcolor{#176c82}{3u^2}\\cdot(\\textcolor{#936114}{-2})", "parts": [{"tex": "3u^2", "color": "#176c82"}, {"tex": "-2", "color": "#936114"}], "template": "\\dfrac{dy}{dx}=\\textcolor{#176c82}{\\dfrac{dy}{du}}\\cdot(\\textcolor{#936114}{\\dfrac{du}{dx}})"}},
+  m`$u=1-2x$ を戻すと、$y'=-6(1-2x)^2$ です。`),
+ ex("内側が二次式の場合",m`$y=(x^2+1)^3$ を微分しなさい。`,
+  m`最後の操作は三乗です。三乗する前の式を $u=x^2+1$ と置くと、$y=u^3$ です。`,
+  {text:m`外側の微分は $3u^2$。内側は $x^2+1$ なので、掛ける変化率は $2x$ です。`,tex:m`\dfrac{dy}{dx}=3u^2\cdot2x`,transfer:{"source": "\\dfrac{dy}{du}=\\textcolor{#176c82}{3u^2},\\quad \\dfrac{du}{dx}=\\textcolor{#936114}{2x}", "target": "\\dfrac{dy}{dx}=\\textcolor{#176c82}{3u^2}\\cdot\\textcolor{#936114}{2x}", "parts": [{"tex": "3u^2", "color": "#176c82"}, {"tex": "2x", "color": "#936114"}], "template": "\\dfrac{dy}{dx}=\\textcolor{#176c82}{\\dfrac{dy}{du}}\\cdot\\textcolor{#936114}{\\dfrac{du}{dx}}"}},
+  {text:m`$u=x^2+1$ を戻します。`,tex:m`y'=3(x^2+1)^2\cdot2x=6x(x^2+1)^2`})
 ],[
  q(m`$(3x-1)^4$ の内側の式と外側の操作は？`,m`内側 $3x-1$、外側は四乗。`,m`最後に行う計算を見ます。`,m`$u=3x-1$ と置くと $u^4$ です。`),
  q(m`$u=x^2-2x$ の $\frac{du}{dx}$ は？`,m`$2x-2$`,m`内側だけを項ごとに微分します。`,m`$(x^2-2x)'=2x-2$。`)
@@ -320,7 +350,10 @@ add("chain-rule-functions","三角・指数・対数の合成","内側の式に�
  m`内側の $g$ が微分可能なら $(e^{g(x)})'=e^{g(x)}g'(x)$。$g(x)>0$ なら $(\log g(x))'=\frac{g'(x)}{g(x)}$。外側の公式を使ってから内側の微分を掛ける手順は同じです。`,
  m`$\sin^2x$ は $(\sin x)^2$ の略であり、$\sin(x^2)$ とは違います。前者の外側は二乗、後者の外側は正弦です。`
 ],m`最後に行う操作が外側の関数です。$(\sin^2 x)'=2\sin x\cos x$、$\{\sin(x^2)\}'=2x\cos(x^2)$ と、掛ける内側の微分が変わります。`,[
- chainRuleFunctionsCheck,
+ ex("指数の内側を微分する",m`$y=e^{x^2}$ を微分しなさい。`,
+  m`指数を $u=x^2$ と置くと、外側は指数関数 $y=e^u$ です。`,
+  {text:m`$e^u$ を $u$ で微分すると $e^u$ です。これに、指数の変化率を掛けます。`,tex:m`\dfrac{dy}{dx}=e^u\cdot2x`,transfer:{"source": "\\dfrac{dy}{du}=\\textcolor{#176c82}{e^u},\\quad \\dfrac{du}{dx}=\\textcolor{#936114}{2x}", "target": "\\dfrac{dy}{dx}=\\textcolor{#176c82}{e^u}\\cdot\\textcolor{#936114}{2x}", "parts": [{"tex": "e^u", "color": "#176c82"}, {"tex": "2x", "color": "#936114"}], "template": "\\dfrac{dy}{dx}=\\textcolor{#176c82}{\\dfrac{dy}{du}}\\cdot\\textcolor{#936114}{\\dfrac{du}{dx}}"}},
+  {text:m`$u=x^2$ を戻します。`,tex:m`y'=e^{x^2}\cdot2x=2xe^{x^2}`}),
  ex("どこまでが正弦の中か",m`$y=\sin^2(2x)$ と $z=\sin(2x^2)$ を微分しなさい。`,m`$y$ は $\sin(2x)$ を最後に二乗します。$z$ は $2x^2$ の正弦を取るのが最後です。`,m`$y'=2\sin(2x)\cdot\cos(2x)\cdot2$。$z'=\cos(2x^2)\cdot4x$。`,m`$y'=4\sin(2x)\cos(2x)$、$z'=4x\cos(2x^2)$。後者の $x$ は $2x^2$ を微分したときに出てきます。`)
 ],[
  q(m`$\log(x^2+1)$ の内側と外側は？`,m`内側 $x^2+1$、外側は自然対数。`,m`最後に何を計算するかを見ます。`,m`$u=x^2+1$ とすれば $\log u$ です。`),
@@ -462,7 +495,10 @@ add("logarithmic-differentiation","対数を使う微分","底と指数がとも
  m`対数を取ってから微分する方法を対数微分法といいます。$\frac{y'}{y}$ が求まったら元の $y$ を掛け、最後に元の式を戻します。ここでは正の関数を扱います。`
 ],m`正の関数 $y$ では $(\log y)'=\dfrac{y'}{y}$。元の $y$ を掛けると $y'$ が求まります。`,[
  ex("底にも係数があるとき",m`$y=(2x)^x$（$x>0$）を微分しなさい。`,m`$x>0$ で $y>0$ です。対数を取ると $\log y=x\log(2x)$。右辺は積として微分します。`,m`$(\log(2x))'=\frac{2}{2x}=\frac1x$ より、$\frac{y'}{y}=\log(2x)+x\cdot\frac1x=\log(2x)+1$。`,m`元の $y$ を掛けて、$y'=(2x)^x\{\log(2x)+1\}$（$x>0$）。`),
- ex("指数の符号を残す",m`$y=x^{-x}$（$x>0$）を微分しなさい。`,m`$\log y=-x\log x$ とし、右辺全体の負号を残します。`,m`$\frac{y'}{y}=-(\log x+1)$。`,m`$y'=-x^{-x}(\log x+1)$（$x>0$）。`)
+ ex("指数の符号を残す",m`$y=x^{-x}$（$x>0$）を微分しなさい。`,
+  m`底と指数の両方が変わります。$y>0$ なので対数を取ると、$\log y=-(x\log x)$ です。`,
+  {text:m`左辺には連鎖律、括弧の中には積の微分を使います。`,tex:m`\dfrac{y'}y=-\left(\log x+x\cdot\dfrac1x\right)`},
+  {text:m`両辺に $y=x^{-x}$ を掛けます。`,tex:m`y'=-x^{-x}(\log x+1)\quad(x>0)`})
 ],[
  q(m`$x>0$ で $\log(x^x)$ を変形しなさい。`,m`$x\log x$`,m`対数では指数を係数に出せます。`,m`$\log(a^b)=b\log a$ を使います。`),
  q(m`正で微分可能な関数 $y=y(x)$ に対し $(\log y)'$ は？`,m`$\frac{y'}{y}$`,m`合成関数として内側の微分を掛けます。`,m`$(\frac{1}{y})\cdot y'=\frac{y'}{y}$。`)
@@ -488,7 +524,10 @@ add("implicit-derivative","方程式から求める微分","関係式を $x$ で
  m`$y'$ の係数で割る場合、その係数がゼロでないことが必要です。式で割れない点はそのまま傾きを求めたことにはなりません。元の曲線の様子を別に考えます。`
 ],m`$y$ も $x$ の関数なので、$y^2$ を微分すると $2yy'$。$y'$ の係数で割れるのは、その係数が $0$ でないときです。`,[
  ex("直線は円に接するか",m`直線 $3x+4y=5$ は、単位円 $x^2+y^2=1$ に点 $\left(\frac35,\frac45\right)$ で接しますか。微分を使いなさい。`,m`この点は円と直線の両方の式を満たします。さらに、円の接線と直線の傾きが等しいかを調べます。`,m`この点では $y\ne0$ です。円の式を微分すると $2x+2yy'=0$。よって $y'=-\frac xy=-\frac34$。`,m`直線も $y=-\frac34x+\frac54$ で傾きは $-\frac34$。同じ点を通り傾きも一致するので、接線です。`),
- ex("積の中の変数",m`$xy=1$ から $\frac{dy}{dx}$ を求めなさい。`,m`$x$ と $y(x)$ の積を微分します。`,m`$y+xy'=0$ より $y'=-\frac{y}{x}$。元の関係から $x\ne0$。`,m`$y'=-\frac{y}{x}=-\frac{1}{x^2}$（$x\ne0$）。`)
+ ex("積の中の変数",m`$xy=1$ から $\dfrac{dy}{dx}$ を求めなさい。`,
+  m`$xy=1$ から $x\ne0$ です。$y$ を $x$ の関数と見て、$x$ と $y$ の積を微分します。`,
+  {text:m`右辺は定数です。左辺では、$x$ と $y$ を一方ずつ微分します。`,tex:m`1\cdot y+x\cdot y'=0`},
+  {text:m`$xy'$ を残して $x$ で割り、$y=\dfrac1x$ を使います。`,tex:m`y'=-\dfrac yx=-\dfrac1{x^2}\quad(x\ne0)`})
 ],[
  q(m`$y=y(x)$ のとき $(y^2)'$ は？`,m`$2yy'$`,m`外側の二乗と内側の $y$ を分けます。`,m`$2y\cdot(\frac{dy}{dx})=2yy'$。`),
  q(m`$(\frac{3}{5},\frac{4}{5})$ は $x^2+y^2=1$ 上にありますか。`,m`あります。`,m`両座標を代入します。`,m`$\frac{9}{25}+\frac{16}{25}=1$。`)

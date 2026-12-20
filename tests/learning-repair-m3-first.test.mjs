@@ -248,7 +248,7 @@ test('a harder follow-up does not replace the first recovery question',()=>{
   const cases=[
     ['chain-rule','1-2x','2x+1'],
     ['parametric-derivative','1-t^2','x=t^2'],
-    ['quotient-derivative',String.raw`\frac{x+1}{x}`,String.raw`\frac{x}{x+1}`],
+    ['quotient-derivative',String.raw`\dfrac{x+1}{x}`,String.raw`\frac{x}{x+1}`],
     ['choose-derivative',String.raw`x^2\sin(3x)`,String.raw`x\sin(x^2)`],
   ];
   for(const [slug,extension,recovery] of cases){
