@@ -1,7 +1,7 @@
 import type {Example} from "./lessons";
 const m=String.raw;
 export type ParabolaTask={mode:"parabola";vertical:boolean;p:number};
-export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask|MoveTask|CircleCutTask;
+export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask|MoveTask|CircleCutTask|RootTask;
 type Point=[number,number];
 type Worked=Pick<Example,"prompt"|"steps">;
 
@@ -153,6 +153,45 @@ export function circleCutExample(x:3|5):Worked{
           drawing:{kind:"conic-steps",task}}
         :{title:"",text:m`$y^2=${square}$ を満たす実数はありません。直線が円の右端 $x=${radius}$ を越えると、共有点はなくなります。`,
           drawing:{kind:"conic-steps",task}}
+    ]
+  };
+}
+
+export type RootTask={mode:"root-line";point:[9,6]}|{mode:"right-tangent";a:3;b:2};
+
+export function rootLineModel({point:[a,b]}:Extract<RootTask,{mode:"root-line"}>){
+  // x=a+k(y-b) meets y²=4x at y=b and y=4k-b, even when the roots coincide.
+  const slope=(progress:number)=>b*(2+progress)/6;
+  const second=(k:number):Point=>[(4*k-b)**2/4,4*k-b];
+  const yAt=(x:number,k:number)=>b+(x-a)/k;
+  return {slope,second,yAt};
+}
+
+export function tangentExample(vertical:boolean):Worked{
+  if(vertical){
+    const task:RootTask={mode:"right-tangent",a:3,b:2};
+    const {a,b}=task;
+    return {
+      prompt:m`楕円 $\frac{x^2}{${a*a}}+\frac{y^2}{${b*b}}=1$ 上の点 $(${a},0)$ における接線を求め、共有点を確かめなさい。`,
+      steps:[
+        {title:"",text:m`$y^2\geqq0$ から、楕円上の $x$ の最大値が分かります。`,
+         tex:m`\frac{x^2}{${a*a}}=1-\frac{y^2}{${b*b}}\leqq 1\quad\Rightarrow\quad x\leqq ${a}`},
+        {title:"",text:m`右端の縦線 $x=${a}$ を代入すると、二つの解が $y=0$ に重なります。`,
+         tex:m`\text{接線}\ x=${a} \ \Rightarrow\ y^2=0 \ \Rightarrow\ (${a},0)`,
+         drawing:{kind:"conic-steps",task}}
+      ]
+    };
+  }
+  const task:RootTask={mode:"root-line",point:[9,6]};
+  const [a,b]=task.point,k=rootLineModel(task).slope(1);
+  return {
+    prompt:m`放物線 $y^2=4x$ 上の点 $(${a},${b})$ における接線を求め、共有点を確かめなさい。`,
+    steps:[
+      {title:"",text:m`この点を通る直線 $x=${a}+k(y-${b})$ を代入します。$y=${b}$ は必ず解なので、$y-${b}$ でくくれます。`,
+       tex:m`\begin{aligned}y^2-${b}^2&=4k(y-${b})\\(y-${b})(y+${b}-4k)&=0\end{aligned}`},
+      {title:"",text:m`もう一つの解 $4k-${b}$ を $${b}$ に重ねれば、共有点は $(${a},${b})$ だけです。`,
+       tex:m`\begin{aligned}4k-${b}=${b}&\ \Rightarrow\ k=${k}\\\text{接線}\quad x&=${k}y-${a}\end{aligned}`,
+       drawing:{kind:"conic-steps",task}}
     ]
   };
 }

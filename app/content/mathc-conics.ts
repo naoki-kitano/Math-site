@@ -1,4 +1,4 @@
-import {circleCutExample,ellipseExample,focalExample,hyperbolaExample,moveExample} from "./conic-constructions";
+import {circleCutExample,ellipseExample,focalExample,hyperbolaExample,moveExample,tangentExample} from "./conic-constructions";
 import {root} from "./math1-trig-authoring";
 import {C,S,m,q,nums,f,finish} from "./mathc-authoring";
 import {ellipseTangent,hyperbolaTangent} from "./mathc-extra-skills";
@@ -58,7 +58,11 @@ export const conicBanks=[
   {...S("none","共有点がない場合","実数の二乗が非負であることを使います。",nums.map(n=>intersection(n,true))),
    example:circleCutExample(5)}
  ],sec[1]),
- C(chapter,"conic-tangent","二次曲線の接線","接点を通り、そこで曲線と同じ方向を向く直線を求めます。",[m`放物線 $y^2=4px$ 上の点 $(x_0,y_0)$ の接線は $yy_0=2p(x+x_0)$。代入した二次方程式の二つの根が一致する条件から求められます。`,m`$a,b>0$ とします。楕円（$a=b$ の円も含む）$\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$ 上の点 $(x_0,y_0)$ では $\frac{xx_0}{a^2}+\frac{yy_0}{b^2}=1$。座標を $u=\frac xa,v=\frac yb$ と置くと単位円です。その接線 $uu_0+vv_0=1$（半径と接線が垂直）へ座標を戻すと、この式になります。縦の接線もこの形なら表せます。`,m`双曲線では負の項を保ち $\frac{xx_0}{a^2}-\frac{yy_0}{b^2}=1$。接線の式を代入すると、接点が重解になることでも確かめられます。円・楕円で一点接触を確かめる場合と、一般の曲線の接線の定義は区別します。`],m`直線を代入すると、接点では二つの交点が一つに重なります。傾きで表せない垂直な接線もあります。`,[S("parabola","重解から接線へ","接点を既知の根として因数分解します。",nums.map(n=>tangent(n))),S("vertical","縦の接線","傾きが定まらない直線も扱います。",nums.map(n=>tangent(n,true))),ellipseTangent,hyperbolaTangent],sec[1])
+ C(chapter,"conic-tangent","二次曲線の接線","接点を通り、そこで曲線と同じ方向を向く直線を求めます。",[m`放物線 $y^2=4px$ 上の点 $(x_0,y_0)$ の接線は $yy_0=2p(x+x_0)$。代入した二次方程式の二つの根が一致する条件から求められます。`,m`$a,b>0$ とします。楕円（$a=b$ の円も含む）$\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$ 上の点 $(x_0,y_0)$ では $\frac{xx_0}{a^2}+\frac{yy_0}{b^2}=1$。座標を $u=\frac xa,v=\frac yb$ と置くと単位円です。その接線 $uu_0+vv_0=1$（半径と接線が垂直）へ座標を戻すと、この式になります。縦の接線もこの形なら表せます。`,m`双曲線では負の項を保ち $\frac{xx_0}{a^2}-\frac{yy_0}{b^2}=1$。接線の式を代入すると、接点が重解になることでも確かめられます。円・楕円で一点接触を確かめる場合と、一般の曲線の接線の定義は区別します。`],m`直線を代入すると、接点では二つの交点が一つに重なります。傾きで表せない垂直な接線もあります。`,[
+  {...S("parabola","重解から接線へ","接点を既知の根として因数分解します。",nums.map(n=>tangent(n))),
+   example:tangentExample(false)},
+  {...S("vertical","縦の接線","傾きが定まらない直線も扱います。",nums.map(n=>tangent(n,true))),
+   example:tangentExample(true)},ellipseTangent,hyperbolaTangent],sec[1])
 ];
 export const conicChapter=finish(chapter,"conics",conicBanks,sec,{
  family:"horizontal",

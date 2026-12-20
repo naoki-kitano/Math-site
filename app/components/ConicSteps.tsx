@@ -3,14 +3,14 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {Arrow,between,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {circleCutModel,ellipseModel,hyperbolaModel,type CircleCutTask,moveModel,parabolaModel,type MoveTask,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
+import {circleCutModel,ellipseModel,hyperbolaModel,rootLineModel,type CircleCutTask,type RootTask,moveModel,parabolaModel,type MoveTask,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
 export type {ConicTask};
 
 const guide="#7892ac",o:Point=[178,108];
 const map=(scale:number)=>([x,y]:Point):Point=>[o[0]+scale*x,o[1]-scale*y];
 function Axes({cx=178,cy=108,origin=[cx-19,cy+20]}:{cx?:number;cy?:number;origin?:Point}){
   return <>
-    <path d={`M16 ${cy}H312M${cx} ${cy*2-14}V30`} stroke={guide} strokeWidth="1.5" fill="none"/>
+    <path d={`M16 ${cy}H312M${cx} ${Math.min(230,cy*2-14)}V30`} stroke={guide} strokeWidth="1.5" fill="none"/>
     <Label x={333} y={cy} tex="x" color={ink}/>
     <Label x={cx} y={14} tex="y" color={ink}/>
     <Label x={origin[0]} y={origin[1]} tex="O" color={ink}/>
@@ -218,12 +218,60 @@ function CircleCut({task,t}:{task:CircleCutTask;t:number}){
   </svg>;
 }
 
+function RootLine({task,t}:{task:RootTask;t:number}){
+  // Slow down on approach so the instant of contact remains visible.
+  const q=phase(t,.08,.85),k=1-(1-q)**2;
+  if(task.mode==="right-tangent"){
+    const {a,b}=task,cx=145,cy=122,u=36,h=1+(a-1)*k;
+    const x=cx+u*h,y=b*Math.sqrt(1-(h/a)**2);
+    return <svg viewBox="0 0 356 244" role="img" data-time={t}
+      aria-label={`縦線と楕円との二つの交点が、右端の点（${a}，0）で重なります。`}>
+      <Axes cx={cx} cy={cy}/>
+      <ellipse data-oval="" cx={cx} cy={cy} rx={a*u} ry={b*u} fill="none" stroke={ink} strokeWidth="2.6"/>
+      <line data-cut="" x1={x} y1={25} x2={x} y2={220} stroke={gold} strokeWidth="2.6"/>
+      {(y===0?[0]:[1,-1]).map(s=><circle data-hit="" key={s} cx={x} cy={cy-s*y*u} r="5.2" fill={teal}/>)}
+      <g opacity={phase(t,.85,.91)}>
+        <Label x={x+46} y={46} tex={`x=${a}`} color={gold} width={80}/>
+        <Label x={x+49} y={148} tex={`(${a},0)`} color={teal} width={80}/>
+      </g>
+      <Label x={cx-22} y={cy-u*b-12} tex={String(b)} color={ink}/>
+      <Label x={cx-17} y={cy+u*b+17} tex={`-${b}`} color={ink}/>
+    </svg>;
+  }
+  const [a,b]=task.point,{slope,second,yAt}=rootLineModel(task);
+  const cx=88,cy=165,u=17,m=slope(k),xy=([x,y]:Point):Point=>[cx+u*x,cy-u*y];
+  const p=xy(task.point),s=xy(second(m)),l=xy([-1.7,yAt(-1.7,m)]),r=xy([13.6,yAt(13.6,m)]);
+  const curve=Array.from({length:85},(_,i)=>{
+    const y=-3.45+i*10.87/84;
+    return xy([y*y/4,y]);
+  });
+  return <svg viewBox="0 0 356 244" role="img" data-time={t}
+    aria-label={`定点（${a}，${b}）を通る直線を回します。もう一つの交点の高さが ${b} に近づき、k が ${slope(1)} のとき定点と重なります。`}>
+    <Axes cx={cx} cy={cy} origin={[65,187]}/>
+    <polyline data-curve="" points={curve.join(" ")} stroke={ink} strokeWidth="2.6" fill="none"/>
+    <path d={`M${cx} ${p[1]}H${p[0]}V${cy}`} fill="none" stroke={teal} strokeWidth="1.8" strokeDasharray="4 3"/>
+    <line x1={cx} y1={s[1]} x2={s[0]} y2={s[1]} stroke={gold} strokeWidth="1.8" strokeDasharray="4 3"/>
+    <line data-turning="" x1={l[0]} y1={l[1]} x2={r[0]} y2={r[1]} stroke={gold} strokeWidth="2.7"/>
+    <circle data-fixed="" cx={p[0]} cy={p[1]} r="5" fill={teal}/>
+    <circle data-second="" cx={s[0]} cy={s[1]} r="8" fill="none" stroke={gold} strokeWidth="3"/>
+    <Label x={p[0]} y={cy+20} tex={String(a)} color={teal}/>
+    <Label x={cx-20} y={p[1]} tex={String(b)} color={teal}/>
+    <g opacity={phase(s[1],99,111)}>
+      <Label x={43} y={Math.max(98,s[1])} tex="4k-6" color={gold} width={86}/>
+    </g>
+    <g opacity={phase(t,.85,.93)}>
+      <Label x={274} y={101} tex={`k=${slope(1)}`} color={gold} width={80}/>
+    </g>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ConicTask;reduced:boolean}){
   const t=useSweep(reduced,3450);
   if(task.mode==="ellipse")return <Ellipse t={t} task={task}/>;
   if(task.mode==="hyperbola")return <Hyperbola t={t} task={task}/>;
   if(task.mode==="move-parabola"||task.mode==="return-point")return <Move t={t} task={task}/>;
   if(task.mode==="circle-cut")return <CircleCut t={t} task={task}/>;
+  if(task.mode==="root-line"||task.mode==="right-tangent")return <RootLine t={t} task={task}/>;
   return <Parabola t={t} task={task}/>;
 }
 export default function ConicSteps({task}:{task:ConicTask}){
