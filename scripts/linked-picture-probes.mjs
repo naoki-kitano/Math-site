@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="complex-steps"){
-      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6,power:11,inverse:11,positive:7,negative:7}[task.mode]),"complex labels");
+      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6,power:11,inverse:11,positive:7,negative:7,center:[6,5,7][task.stage]}[task.mode]),"complex labels");
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
@@ -2788,6 +2788,15 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function complexSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="center"){
+      const k=phase(.08,.85),h=task.stage===0?1-k:task.stage===1?0:k;
+      const angle=(task.right?-1:1)*Math.PI/2*(task.stage===0?0:task.stage===1?k:1);
+      const unit=task.right?24:28,x=177-unit*h,y=(task.right?117:175)-unit*h;
+      compare(attr("[data-pivot]","cx"),x);compare(attr("[data-pivot]","cy"),y);
+      const u=(attr("[data-turn-tip]","cx")-x)/unit,v=(y-attr("[data-turn-tip]","cy"))/unit;
+      compare(u*u+v*v,13);
+      compare(3*u+2*v,13*Math.cos(angle));compare(3*v-2*u,13*Math.sin(angle));return;
+    }
     if(task.mode==="power"||task.mode==="inverse"){
       const k=4*phase(.05,.9),angle=(task.mode==="power"?1:-1)*k*Math.PI/4;
       compare(attr("[data-power-row]","y"),32+39*k);

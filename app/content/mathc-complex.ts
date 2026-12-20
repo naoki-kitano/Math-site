@@ -128,13 +128,24 @@ export const complexBanks=[
      {title:"",text:m`$|z|^3=27$ なので半径は $3$。三乗で負の実軸に来る角は $\frac{\pi}{3}$ から $\frac{2\pi}{3}$ ごと。$3$ 点で一周します。`,tex:m`\begin{gathered}z=3(\cos\theta+i\sin\theta)\\ \theta=\frac{\pi}{3},\ \pi,\ \frac{5\pi}{3}\end{gathered}`,drawing:{kind:"complex-steps",task:{mode:"negative"}}},
    ]}}
  ],sec[1]),
- C(chapter,"complex-rotation","原点以外を中心とする回転","中心を原点へ移し、回転してから、中心の位置を戻します。",[m`原点を中心とする回転の式を使うため、まず中心 $\alpha$ と点 $z$ の両方から $\alpha$ を引きます。中心は $0$、点は $z-\alpha$ に移り、二点の位置関係は変わりません。`,m`回転する角 $\theta$ は反時計回りを正とします。$\cos\theta+i\sin\theta$ を掛けると、原点からの距離を保ったまま角 $\theta$ だけ回転します。最後に両方へ $\alpha$ を足し、中心の位置を戻します。移った点が答えの $w$ です。`,m`掛ける数の絶対値は $1$ なので、距離は変わりません。また、複素数の積では偏角が足されるので、回転角は $\theta$ です。中心自身なら $z-\alpha=0$ となり、回転後も $w=\alpha$ のままです。`],m`回転の中心 $\alpha$ を原点に移してから回し、最後に元の位置へ戻します。$w=\alpha+(z-\alpha)(\cos\theta+i\sin\theta)$。`,[S("left","反時計回りに回す",m`中心を原点に移してから $i$ を掛けます。`,nums.map(n=>rotate(n))),S("right","時計回りに回す",m`中心を原点に移してから $-i$ を掛けます。`,nums.map(n=>rotate(n,true)))],sec[2]),
+ C(chapter,"complex-rotation","原点以外を中心とする回転","中心を原点へ移し、回転してから、中心の位置を戻します。",[m`原点を中心とする回転の式を使うため、まず中心 $\alpha$ と点 $z$ の両方から $\alpha$ を引きます。中心は $0$、点は $z-\alpha$ に移り、二点の位置関係は変わりません。`,m`回転する角 $\theta$ は反時計回りを正とします。$\cos\theta+i\sin\theta$ を掛けると、原点からの距離を保ったまま角 $\theta$ だけ回転します。最後に両方へ $\alpha$ を足し、中心の位置を戻します。移った点が答えの $w$ です。`,m`掛ける数の絶対値は $1$ なので、距離は変わりません。また、複素数の積では偏角が足されるので、回転角は $\theta$ です。中心自身なら $z-\alpha=0$ となり、回転後も $w=\alpha$ のままです。`],m`回転の中心 $\alpha$ を原点に移してから回し、最後に元の位置へ戻します。$w=\alpha+(z-\alpha)(\cos\theta+i\sin\theta)$。`,[
+  {...S("left","反時計回りに回す",m`中心を原点に移してから $i$ を掛けます。`,nums.map(n=>rotate(n))),
+   example:{prompt:m`点 $z=2+3i$ を $\alpha=-1+i$ の周りに反時計回りに $90^\circ$ 回した点 $w$ を求めなさい。`,steps:[
+     {title:"",text:m`中心を原点に移すため、両方の点から $\alpha$ を引きます。`,tex:m`\begin{aligned}z-\alpha&=(2+3i)-(-1+i)\\&=\textcolor{#176c82}{3+2i}\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"center",right:false,stage:0}}},
+     {title:"",text:m`原点の周りに反時計回りに $90^\circ$ 回すので、$i$ を掛けます。`,tex:m`w-\alpha=i(\textcolor{#176c82}{3+2i})=\textcolor{#936114}{-2+3i}`,drawing:{kind:"complex-steps",task:{mode:"center",right:false,stage:1}}},
+     {title:"",text:m`両方の点に $\alpha$ を足して、中心を元の位置に戻します。`,tex:m`\begin{aligned}w&=(-1+i)+(\textcolor{#936114}{-2+3i})\\&=-3+4i\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"center",right:false,stage:2}}},
+   ]}},
+  {...S("right","時計回りに回す",m`中心を原点に移してから $-i$ を掛けます。`,nums.map(n=>rotate(n,true))),
+   example:{prompt:m`点 $z=2+3i$ を $\alpha=-1+i$ の周りに時計回りに $90^\circ$ 回した点 $w$ を求めなさい。`,steps:[
+     {title:"",text:m`中心を原点に移すため、両方の点から $\alpha$ を引きます。`,tex:m`\begin{aligned}z-\alpha&=(2+3i)-(-1+i)\\&=\textcolor{#176c82}{3+2i}\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"center",right:true,stage:0}}},
+     {title:"",text:m`原点の周りに時計回りに $90^\circ$ 回すので、$-i$ を掛けます。`,tex:m`w-\alpha=-i(\textcolor{#176c82}{3+2i})=\textcolor{#936114}{2-3i}`,drawing:{kind:"complex-steps",task:{mode:"center",right:true,stage:1}}},
+     {title:"",text:m`両方の点に $\alpha$ を足して、中心を元の位置に戻します。`,tex:m`\begin{aligned}w&=(-1+i)+(\textcolor{#936114}{2-3i})\\&=1-2i\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"center",right:true,stage:2}}},
+   ]}}
+ ],sec[2]),
  C(chapter,"complex-locus","複素数で表す円と直線","絶対値の式を、距離の条件へ読み替えます。",[m`$|z-\alpha|=r$、$r>0$ は中心 $\alpha$、半径 $r$ の円です。`,m`異なる二点 $\alpha,\beta$ に対して $|z-\alpha|=|z-\beta|$ は垂直二等分線です。二乗して整理した後、元の距離の条件と同値かも確かめます。`],m`$|z-\alpha|$ は二点間の距離です。式を距離の条件として読み、図形上のどの点も元の式を満たすか確かめます。`,[S("circle","一定の距離","中心と半径を読み取ります。",nums.map(n=>locus(n))),S("bisector","等しい二つの距離","実部と虚部に分け、二乗差を整理します。",nums.map(n=>locus(n,true)))],sec[2])
 ];
-// Keep the three actual operations separate in examples and exercise solutions.
-// Chapter copies are constructed afterwards and retain these same steps.
+// Exercises and their chapter copies use the same three operations.
 const rotationBank=complexBanks.find(bank=>bank.lesson.slug==="mc-complex-rotation")!;
-rotationBank.lesson.examples=rotationBank.lesson.examples.map((example,index)=>({...example,steps:rotationSteps(nums[0],index===1)}));
 for(const skill of rotationBank.skills){
  skill.items.forEach((_,index)=>{
   const exercise=rotationBank.exercises.find(item=>item.id===`mc-complex-rotation-${skill.id}-${index+1}-v1`)!;

@@ -4,7 +4,8 @@ import {Arrow,ink,teal,gold,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"|"power"|"inverse"|"positive"|"negative"};
+export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"|"power"|"inverse"|"positive"|"negative"}
+  | {mode:"center";right:boolean;stage:0|1|2};
 const axis="#7992aa";
 
 function Axes({x,y,origin=[x+17,y+17]}:{x:number;y:number;origin?:Point}){
@@ -230,9 +231,57 @@ function CubeRoots({t,negative}:{t:number;negative:boolean}){
   </svg>;
 }
 
-function Scene({mode,reduced}:{mode:ComplexTask["mode"];reduced:boolean}){
+function Centered({t,right,stage}:{t:number;right:boolean;stage:0|1|2}){
+  // Translate the WHOLE segment, turn the difference, translate it back.
+  const o:Point=[177,right?117:175],unit=right?24:28,sign=right?-1:1;
+  const at=(x:number,y:number):Point=>[o[0]+unit*x,o[1]-unit*y];
+  const k=phase(t,.08,.85),finish=phase(t,.87,.97);
+  const offset=stage===0?1-k:stage===2?k:0;
+  const angle=stage===0?0:sign*Math.PI/2*(stage===1?k:1);
+  const a=at(-offset,offset),p=at(-offset+3*Math.cos(angle)-2*Math.sin(angle),offset+3*Math.sin(angle)+2*Math.cos(angle));
+  const center=at(-1,1),z=at(2,3),relative=at(3,2),rotated=at(-sign*2,sign*3),w=at(-1-sign*2,1+sign*3);
+  const f=stage===0?center:o,b=stage===2?rotated:stage===1?relative:z;
+  const startAngle=Math.atan2(2,3);
+  const paths=stage===0?[[center,o],[z,relative]]:[[o,center],[rotated,w]];
+  const description=stage===0?"α と z を右へ 1、下へ 1 移し、始点を原点に合わせます。":
+    stage===1?`中心から見たベクトルを、長さを保ったまま${right?"時計回り":"反時計回り"}に 90 度回します。`:
+    "両端を左へ 1、上へ 1 戻して得た点 w は、元の点 z と中心からの距離が等しくなります。";
+  return <svg viewBox="0 0 356 222" role="img" data-time={t} aria-label={description}>
+    <Axes x={o[0]} y={o[1]} origin={[157,o[1]+19]}/>
+    <path d={`M${f}L${b}`} stroke={axis} strokeDasharray="5 4" strokeWidth="2"/>
+    {stage===1?<Sweep center={o} radius={47} from={startAngle} angle={angle} color={gold}/>:
+      paths.map(([u,v],i)=><line key={i} x1={u[0]} y1={u[1]} x2={v[0]} y2={v[1]} stroke={axis} strokeDasharray="4 3" strokeWidth="2"/>)}
+    {stage!==1&&<g opacity={stage===0?1:finish}>
+      <line x1={center[0]} y1={center[1]} x2={z[0]} y2={z[1]} stroke={teal} strokeWidth="2"/>
+      <circle cx={center[0]} cy={center[1]} r="4" fill={ink}/>
+      <Label tex={"\\alpha"} x={center[0]-23} y={center[1]} color={ink}/>
+      <circle cx={z[0]} cy={z[1]} r="4" fill={teal}/>
+      <Label tex="z" x={z[0]+22} y={z[1]-7} color={teal}/>
+    </g>}
+    {stage!==2&&<g opacity={stage===0?finish:1}>
+      <circle cx={relative[0]} cy={relative[1]} r="3.5" fill={teal}/>
+      <Label tex={"z-\\alpha"} x={relative[0]+43} y={relative[1]} color={teal} width={83}/>
+    </g>}
+    {stage!==0&&<g opacity={stage===1?finish:1}>
+      <circle cx={rotated[0]} cy={rotated[1]} r="3.5" fill={gold}/>
+      <Label tex={"w-\\alpha"} x={right?relative[0]+39:rotated[0]-(stage===2?70:46)} y={rotated[1]} color={gold} width={87}/>
+    </g>}
+    {stage===2&&<g opacity={finish}>
+      <Label tex="w" x={w[0]+(right?24:-22)} y={w[1]} color={gold}/>
+      <path d={`M${between(center,z,.13)}l${.13*(w[0]-center[0])} ${.13*(w[1]-center[1])}l${.13*(center[0]-z[0])} ${.13*(center[1]-z[1])}`}
+        stroke={ink} strokeWidth="1.8" fill="none"/>
+    </g>}
+    <Arrow a={a} b={between(a,p,.944)} color={stage===0?teal:gold}/>
+    <circle data-pivot="" cx={a[0]} cy={a[1]} r="4.5" fill={ink}/>
+    <circle data-turn-tip="" cx={p[0]} cy={p[1]} r="5" fill={stage===0?teal:gold}/>
+  </svg>;
+}
+
+function Scene({task,reduced}:{task:ComplexTask;reduced:boolean}){
+  const {mode}=task;
   const powers=mode==="power"||mode==="inverse";
   const t=useSweep(reduced,powers?4850:3550);
+  if(mode==="center")return <Centered t={t} right={task.right} stage={task.stage}/>;
   if(powers)return <Powers t={t} inverse={mode==="inverse"}/>;
   if(mode==="positive"||mode==="negative")return <CubeRoots t={t} negative={mode==="negative"}/>;
   if(mode==="quadrant"||mode==="axis")return <Polar t={t} axisOnly={mode==="axis"}/>;
@@ -242,5 +291,5 @@ function Scene({mode,reduced}:{mode:ComplexTask["mode"];reduced:boolean}){
   return <Displacement t={t} distance={mode==="distance"}/>;
 }
 export default function ComplexSteps({task}:{task:ComplexTask}){
-  return <MovingFigure className="complex-steps">{reduced=><Scene mode={task.mode} reduced={reduced}/>}</MovingFigure>;
+  return <MovingFigure className="complex-steps">{reduced=><Scene task={task} reduced={reduced}/>}</MovingFigure>;
 }

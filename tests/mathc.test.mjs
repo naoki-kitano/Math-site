@@ -224,8 +224,18 @@ test('graph path counting and visual geometry',()=>{
  for(const path of plots['mc-hyperbola'].paths.slice(0,2))for(const [x,y]of path.points)near(x*x/9-y*y/16,1);
  for(const [x,y]of plots['mc-parabola'].paths[0].points)near(y*y,12*x);
  for(const [x,y]of plots['mc-polar-equation'].paths[0].points)near((x-3)**2+y*y,9);
- const rotation=plots['mc-complex-rotation'].points;
- near(Math.hypot(rotation[1].at[0]-1,rotation[1].at[1]-2),Math.hypot(rotation[2].at[0]-1,rotation[2].at[1]-2));
+ const rotations=lessons.find(l=>l.slug==="mc-complex-rotation").examples;
+ for(const [dir,item] of rotations.entries()){
+  assert.ok(item.prompt.includes("z=2+3i")&&item.prompt.includes("\\alpha=-1+i"));
+  for(const [stage,step] of item.steps.entries()){
+    assert.deepEqual(step.drawing.task,{mode:"center",right:dir===1,stage});
+  }
+  const w=item.steps[2].tex.match(/&=(-?\d+)([+-])(\d*)i\\end/);
+  const u=Number(w[1])+1,v=Number(w[2]+(w[3]||1))-1;
+  near(u*u+v*v,13);
+  near(3*u+2*v,0);
+  near(3*v-2*u,dir?-13:13);
+ }
 });
 test('non-applicability repairs remain separate from calculation in chapter checks',()=>{
  for(const [slug,family,condition]of [['vector-length','existence',/対象のベクトルが \$\\vec0\$ でない/],['vector-angle','angle-condition',/内積が \$0\$ でも、角度が定まるとは限りません/],['complex-polar','argument-condition',/範囲/]]){
