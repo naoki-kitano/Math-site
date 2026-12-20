@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="complex-steps"){
-      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6,power:11,inverse:11,positive:7,negative:7,circle:8,bisector:7,center:[6,5,7][task.stage]}[task.mode]),"complex labels");
+      check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6,power:11,inverse:11,positive:7,negative:7,circle:8,bisector:7,angle:8,line:7,center:[6,5,7][task.stage]}[task.mode]),"complex labels");
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
@@ -2788,6 +2788,13 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function complexSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="angle"||task.mode==="line"){
+      const b=required("[data-reference] circle"),c=required("[data-ratio] circle");
+      const x=val(b,"cx")-149,y=100-val(b,"cy"),u=val(c,"cx")-149,v=100-val(c,"cy");
+      const r2=x*x+y*y,line=task.mode==="line";
+      compare((x*u+y*v)/r2,line?-1.5:1);compare((x*v-y*u)/r2,line?0:-1);
+      compare(Math.sqrt(r2),64-32*phase(.61,.87));compare(Math.atan2(y,x),(1-phase(.14,.61))*Math.PI/2);return;
+    }
     if(task.mode==="circle"){
       const a=2*Math.PI*phase(.06,.88),theta=-Math.PI/4-a;
       const x=(attr("[data-radius-end]","cx")-125)/25,y=(60-attr("[data-radius-end]","cy"))/25;

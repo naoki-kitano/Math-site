@@ -4,7 +4,7 @@ import {Arrow,ink,teal,gold,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"|"power"|"inverse"|"positive"|"negative"|"circle"|"bisector"}
+export type ComplexTask={mode:"translate"|"distance"|"quadrant"|"axis"|"turns"|"multiply"|"divide"|"product"|"quotient"|"power"|"inverse"|"positive"|"negative"|"circle"|"bisector"|"angle"|"line"}
   | {mode:"center";right:boolean;stage:0|1|2};
 const axis="#7992aa";
 
@@ -321,10 +321,44 @@ function EqualDistances({t}:{t:number}){
   </svg>;
 }
 
+function Quotient({t,line}:{t:number;line:boolean}){
+  // In coordinates relative to A, divide BOTH directions by 2i.
+  // Rotating together and halving preserves the angle between them.
+  const c:Point=[149,100],a=-Math.PI/2*phase(t,.14,.61);
+  const unit=32*(1-.5*phase(t,.61,.87));
+  const b=turn(c,2*unit,a+Math.PI/2),d=turn(c,(line?3:Math.sqrt(8))*unit,a+(line?-Math.PI/2:Math.PI/4));
+  const finish=phase(t,.88,.98);
+  return <svg viewBox="0 0 356 222" role="img" data-time={t} aria-label={line?
+    "2i と −3i を同時に 2i で割ります。1 と −3/2 は実軸上で逆向き。一直線のままです。":
+    "2i と 2 ＋ 2i を同時に 2i で割ります。1 から 1 − i への時計回り 45 度は、元の二方向のなす角と同じです。"}>
+    <Axes x={149} y={100} origin={line?[167,121]:[130,121]}/>
+    <g opacity={1-phase(t,.08,.17)}>
+      <Label x={117} y={35} tex="2i" color={teal}/>
+      <Label x={line?183:252} y={line?194:36} tex={line?"-3i":"2+2i"} width={88} color={gold}/>
+    </g>
+    <g data-reference="">
+      <Arrow a={c} b={between(c,b,1-4/(2*unit))} color={teal}/>
+      <circle cx={b[0]} cy={b[1]} r="4" fill={teal}/>
+    </g>
+    <g data-ratio="">
+      <Arrow a={c} b={between(c,d,1-4/((line?3:Math.sqrt(8))*unit))} color={gold}/>
+      <circle cx={d[0]} cy={d[1]} r="4" fill={gold}/>
+    </g>
+    {!line&&<path d={`M${turn(c,21,a+Math.PI/2)} A21 21 0 0 1 ${turn(c,21,a+Math.PI/4)}`}
+      stroke={ink} strokeWidth="2" fill="none"/>}
+    <g opacity={finish}>
+      <Label tex="1" x={181} y={80} color={teal}/>
+      <Label tex={line?"-\\frac{3}{2}":"1-i"} x={line?90:216} y={line?67:149} width={68} height={42} color={gold}/>
+      {!line&&<Label tex={"45^\\circ"} x={232} y={119} color={ink} width={76}/>}
+    </g>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ComplexTask;reduced:boolean}){
   const {mode}=task;
   const powers=mode==="power"||mode==="inverse";
   const t=useSweep(reduced,powers?4850:3550);
+  if(mode==="angle"||mode==="line")return <Quotient t={t} line={mode==="line"}/>;
   if(mode==="circle")return <Radius t={t}/>;
   if(mode==="bisector")return <EqualDistances t={t}/>;
   if(mode==="center")return <Centered t={t} right={task.right} stage={task.stage}/>;
