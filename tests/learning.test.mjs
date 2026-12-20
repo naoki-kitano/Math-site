@@ -203,21 +203,26 @@ test('math C integrates with existing progress and renders every new diagram',as
  const a=alternateFor(e.id),entry=attempt('c-review',a.id,'independent',DAY,e.id);
  assert.equal(historyFor(e.id,[entry]).length,1);assert.equal(historyFor(a.id,[entry]).length,0);
  const {default:Diagrams}=await import(displayModule(new URL('../app/components/MathCDiagrams.tsx',import.meta.url)));
- const {stepPicture}=await import(displayModule(new URL('../app/components/StepPicture.tsx',import.meta.url)));
- let fixed=0,paired=0;
+ const {stepPicture,comparisonPictures}=await import(displayModule(new URL('../app/components/StepPicture.tsx',import.meta.url)));
+ let fixed=0,paired=0,diagrams=0;
  for(const l of lessons.filter(l=>l.subject==='数学C'))for(const [index,e] of l.examples.entries()){
    const key=l.slug+' '+index;
    const html=renderToStaticMarkup(React.createElement(Diagrams,{slug:l.slug,index}));
-   const picture=stepPicture(e.steps,key);
-   assert.ok(!(picture&&html),'conflicting example diagrams '+key);
-   if(l.slug==='mc-complex-point')assert.ok(picture,key);
-   const rendered=picture?renderToStaticMarkup(picture.node):html;
-   if(picture)paired++;
+   const scenes=comparisonPictures(e.steps,key);
+   const single=scenes?null:stepPicture(e.steps,key);
+   const nodes=scenes?[...scenes.values()]:(single?[single.node]:[]);
+   assert.equal(nodes.length,e.steps.filter(s=>s.drawing).length,key);
+   assert.ok(!(nodes.length&&html),'conflicting example diagrams '+key);
+   if(l.slug==='mc-complex-point')assert.ok(nodes.length,key);
+   if(nodes.length)paired++;
+   diagrams+=nodes.length;
    if(html)fixed++;
-   assert.ok(!rendered.includes('math-error'),key);
-   if(picture||html)assert.ok(rendered.includes('katex'),key);
+   for(const rendered of html?[html]:nodes.map(node=>renderToStaticMarkup(node))){
+    assert.ok(!rendered.includes('math-error'),key);
+    assert.ok(rendered.includes('katex'),key);
+   }
  }
- assert.deepEqual({fixed,paired},{fixed:15,paired:10});
+ assert.deepEqual({fixed,paired,diagrams},{fixed:2,paired:85,diagrams:92});
 });
 
 test('math III chapter preserves exercise volume, prerequisites and same-skill review',()=>{

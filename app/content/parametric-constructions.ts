@@ -1,9 +1,9 @@
 import type {Example} from "./lessons";
 const m=String.raw;
 type Point=[number,number];
-export type TraceTask={mode:"line"|"range"}|EllipseTrace|PolarTask;
+export type TraceTask={mode:"line"|"range"}|EllipseTrace|PolarTask|EquationTask;
 
-export function traceModel(task:Exclude<TraceTask,EllipseTrace|PolarTask>){
+export function traceModel(task:Exclude<TraceTask,EllipseTrace|PolarTask|EquationTask>){
   const line=task.mode==="line";
   const at=(t:number):Point=>line?[t+3,2*t-1]:[t*t,t+3];
   const from=line?-3:0;
@@ -79,6 +79,37 @@ export function polarExample(inverse:boolean):Pick<Example,"prompt"|"steps">{
       {title:"",text:m`正の $x$ 軸から測るので、横は $\textcolor{#08776f}{r\cos\theta}$、縦は $\textcolor{#946018}{r\sin\theta}$ です。`,
        tex:m`\begin{aligned}(x,y)&=\left(6\cos\frac{\pi}{3},6\sin\frac{\pi}{3}\right)\\&=(\textcolor{#08776f}{3},\textcolor{#946018}{3\sqrt3})\end{aligned}`,
        drawing:{kind:"parametric-steps",task:{mode:"projection"}}}
+    ]
+  };
+}
+
+export type EquationTask={mode:"abscissa"}|{mode:"diameter"};
+export function polarLocus(task:EquationTask,progress:number){
+  const line=task.mode==="abscissa";
+  // The two angles at the pole describe the same point. Wrap there so r
+  // stays nonnegative for the entire circuit, including the lower arc.
+  const angle=line?Math.atan(2*progress-1):Math.PI*(progress+(progress<=.25 ? .25 : -.75));
+  const r=line?3/Math.cos(angle):6*Math.cos(angle);
+  const point=cartesian(r,angle);
+  return {r,angle,point};
+}
+
+export function polarEquationExample(circle:boolean):Pick<Example,"prompt"|"steps">{
+  return circle?{
+    prompt:m`$r\geqq0$ とします。$r=6\cos\theta$ を直交座標で表し、原点を含むか答えなさい。`,
+    steps:[
+      {title:"",text:m`両辺に $r$ を掛けると、$r^2=x^2+y^2$ と $r\cos\theta=x$ を使えます。`,
+       tex:m`\begin{aligned}x^2+y^2&=6x\\(x-3)^2+y^2&=9\end{aligned}`},
+      {title:"",text:m`$A(6,0)$ から半直線に下ろした垂線の足を $P$ とすると $OP=6\cos\theta$。両端を除き $P$ で直角なので、直径は $OA$ です。`,
+       drawing:{kind:"parametric-steps",task:{mode:"diameter"}}},
+      {title:"",text:m`原点以外は $r>0$ なので、割って元の式に戻せます。$A(6,0)$ は $\theta=0$、原点も $\theta=\frac\pi2$ で元の式を満たします。`,
+       tex:m`(x-3)^2+y^2=9`}
+    ]
+  }:{
+    prompt:m`極方程式 $r\cos\theta=3$ を直交座標で表し、その図形を答えなさい。ただし $r\geqq0$。`,
+    steps:[
+      {title:"",text:m`距離と角度が変わっても、横の成分 $r\cos\theta=x$ は $3$。縦の座標は自由なので、縦の直線です。`,
+       tex:m`x=3`,drawing:{kind:"parametric-steps",task:{mode:"abscissa"}}}
     ]
   };
 }

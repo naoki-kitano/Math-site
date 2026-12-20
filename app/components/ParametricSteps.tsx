@@ -3,12 +3,12 @@ import {Arrow,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {ellipseTraceModel,polarPointModel,traceModel,type EllipseTrace,type PolarTask,type TraceTask} from "../content/parametric-constructions";
+import {ellipseTraceModel,polarLocus,polarPointModel,traceModel,type EquationTask,type EllipseTrace,type PolarTask,type TraceTask} from "../content/parametric-constructions";
 export type {TraceTask};
 
 const guide="#7892ac";
 
-function Plot({task,t}:{task:Exclude<TraceTask,EllipseTrace|PolarTask>;t:number}){
+function Plot({task,t}:{task:Exclude<TraceTask,EllipseTrace|PolarTask|EquationTask>;t:number}){
   const line=task.mode==="line",{at,from,current}=traceModel(task);
   const cx=line?121:72,cy=line?78:177,u=line?14:25;
   const map=(h:number):Point=>{const [x,y]=at(h);return [cx+u*x,cy-u*y];};
@@ -147,10 +147,60 @@ function PolarPoint({task,t}:{task:PolarTask;t:number}){
   </svg>;
 }
 
+function PolarLocus({task,t}:{task:EquationTask;t:number}){
+  const line=task.mode==="abscissa",k=phase(t,.07,.84);
+  const unit=line?28:27,cx=line?116:92,cy=115;
+  const xy=([x,y]:Point):Point=>[cx+unit*x,cy-unit*y];
+  const {point,angle}=polarLocus(task,k),p=xy(point);
+  const a=xy([6,0]),place=phase(t,.85,.92),l=22;
+  const arcEnd=[cx+l*Math.cos(angle),cy-l*Math.sin(angle)];
+  const trace=Array.from({length:121},(_,j)=>xy(polarLocus(task,j*k/120).point)).join(" ");
+  // Unit directions at P, towards O and A. O and A are the two cases
+  // in which the feet meet a diameter endpoint.
+  const left=Math.hypot(cx-p[0],cy-p[1]),right=Math.hypot(a[0]-p[0],cy-p[1]);
+  const size=Math.min(11,.46*left,.46*right);
+  const corner=(i:number,j:number):Point=>[
+    p[0]+size*(i*(cx-p[0])/left+j*(a[0]-p[0])/right),
+    p[1]+size*(i*(cy-p[1])/left+j*(cy-p[1])/right)
+  ];
+  return <svg viewBox="0 0 356 230" role="img" data-time={t}
+    aria-label={line
+      ?"点が上下に動いて角度と距離が変わっても、横の成分は3。点は縦の直線上を動きます。"
+      :"点 A（6，0）から回転する半直線に垂線を下ろします。足 P は線分 OA を直径とする円を一周します。"}>
+    <PolarGrid cx={cx} cy={cy}/>
+    {line?<g>
+      <line x1={p[0]} x2={p[0]} y1={14} y2={214} stroke={teal} strokeWidth="2.6"/>
+      <line data-span="" x1={cx} y1={cy} x2={p[0]} y2={cy} stroke={teal} strokeWidth="3.2"/>
+      <Label x={158} y={137} tex="3" color={teal}/>
+      <Label x={258} y={67} tex="x=3" width={87} color={teal}/>
+    </g>:<g>
+      <circle data-rim="" cx={cx+3*unit} cy={cy} r={3*unit} stroke={guide} strokeWidth="1.8" fill="none"/>
+      <line x1={cx} y1={cy} x2={a[0]} y2={cy} stroke={ink} strokeWidth="2.2"/>
+      <polyline data-locus="" points={trace} fill="none" stroke={teal} strokeWidth="2.6"/>
+      <line data-drop="" x1={a[0]} y1={cy} x2={p[0]} y2={p[1]} stroke={gold} strokeWidth="2.8"/>
+      {size>3&&<polyline data-right-mark="" points={[corner(1,0),corner(1,1),corner(0,1)].join(" ")} stroke={ink} strokeWidth="1.7" fill="none"/>}
+      <circle cx={a[0]} cy={cy} r="4.5" fill={ink}/>
+      <circle cx={cx+3*unit} cy={cy} r="3.6" fill={ink}/>
+      <Label x={278} y={cy+20} tex="A" color={ink}/>
+      <Label x={cx+3*unit} y={cy+21} tex="3" color={ink}/>
+    </g>}
+    <line data-ray="" x1={cx} y1={cy} x2={p[0]} y2={p[1]} stroke={ink} strokeWidth="2.7"/>
+    <path d={`M${cx+l} ${cy}A${l} ${l} 0 0 ${angle<0?1:0} ${arcEnd}`} fill="none" stroke={ink} strokeWidth="2" opacity={place}/>
+    <g opacity={place}>
+      <Label x={cx+49} y={cy-20} tex={"\\theta"} color={ink}/>
+      <Label x={line?cx+20:161} y={line?59:73} tex="r" color={ink}/>
+      <Label x={line?223:173} y={line?22:14} tex="P" color={teal}/>
+    </g>
+    <circle cx={cx} cy={cy} r="3.8" fill={ink}/>
+    <circle data-polar="" cx={p[0]} cy={p[1]} r="4.9" fill={teal}/>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:TraceTask;reduced:boolean}){
   const t=useSweep(reduced,3800);
   if(task.mode==="ellipse")return <EllipsePath t={t} task={task}/>;
   if(task.mode==="projection"||task.mode==="bearing")return <PolarPoint t={t} task={task}/>;
+  if(task.mode==="abscissa"||task.mode==="diameter")return <PolarLocus t={t} task={task}/>;
   return <Plot t={t} task={task}/>;
 }
 export default function ParametricSteps({task}:{task:TraceTask}){

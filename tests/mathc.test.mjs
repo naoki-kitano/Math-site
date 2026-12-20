@@ -4,8 +4,7 @@ import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
 const {circleCutModel,ellipseModel,hyperbolaModel,moveModel,parabolaModel,rootLineModel,stretchModel}=await get("conic-constructions");
-const {ellipseTraceModel,polarPointModel,traceModel}=await get("parametric-constructions");
-const {mathCPlots:plots}=await get('mathc-diagrams');
+const {ellipseTraceModel,polarLocus,polarPointModel,traceModel}=await get("parametric-constructions");
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
 const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?
@@ -60,7 +59,7 @@ test('math C curriculum, stages, all alternates and chapter coverage',t=>{
  }
 });
 test('math C all formulas and captions use strict TeX and preserve notation',()=>{
- for(const text of strings({lessons,exercises,plots})){
+ for(const text of strings({lessons,exercises})){
   assert.ok([...text].every(c=>c.charCodeAt(0)>=32||c==='\n'),'control character '+text);
   assert.equal((text.match(/\$/g)||[]).length%2,0,text);
   assert.doesNotMatch(text.replace(/\$[^$]*\$/g,'').replace(/数学[ABC]/g,'数学'),/\b[xyzrstijkABCOPFGHMN]\b|[₀-₉]/,'plain math '+text);
@@ -225,7 +224,6 @@ test('graph path counting and visual geometry',()=>{
   assert.ok(two.working.includes(matrix.map(row=>row.join('&')).join('\\\\')));
  }
  assert.equal(mm([[0,1,1],[0,0,1],[1,0,0]],[[0,1,1],[0,0,1],[1,0,0]])[0][2],1);
- for(const plot of Object.values(plots))for(const path of plot.paths)for(const p of path.points)assert.ok(p.every(Number.isFinite));
  for(const [i,e] of lessons.find(l=>l.slug==="mc-ellipse").examples.entries()){
   const task=e.steps[1].drawing.task,{axis,rx,ry,c}=ellipseModel(task);
   assert.deepEqual([rx,ry,c],i?[4,5,3]:[5,4,3]);
@@ -339,7 +337,17 @@ test('graph path counting and visual geometry',()=>{
    else{near(y,2*x-7);near(x-3,t)}
   }
  }
- for(const [x,y]of plots['mc-polar-equation'].paths[0].points)near((x-3)**2+y*y,9);
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-polar-equation").examples.entries()){
+  const task=e.steps[i].drawing.task;
+  for(let j=0;j<=160;j++){
+   const {r,angle,point:[x,y]}=polarLocus(task,j/160);
+   assert.ok(r>=0&&[r,x,y,angle].every(Number.isFinite));
+   near(x,r*Math.cos(angle));near(y,r*Math.sin(angle));
+   if(i){near((x-3)**2+y*y,9);near(r,6*Math.cos(angle));near(x*(6-x)-y*y,0)}
+   else near(x,3);
+  }
+  if(i){near(polarLocus(task,.25).r,0);near(polarLocus(task,.75).r,6)}
+ }
  const rotations=lessons.find(l=>l.slug==="mc-complex-rotation").examples;
  for(const [dir,item] of rotations.entries()){
   assert.ok(item.prompt.includes("z=2+3i")&&item.prompt.includes("\\alpha=-1+i"));

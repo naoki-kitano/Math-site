@@ -1,4 +1,4 @@
-import {ellipseTrace,polarExample,traceExample} from "./parametric-constructions";
+import {ellipseTrace,polarEquationExample,polarExample,traceExample} from "./parametric-constructions";
 import {C,S,m,q,nums,finish} from "./mathc-authoring";
 const chapter="媒介変数と極座標",sec=["媒介変数","極座標と曲線"];
 function eliminate(n:number,restricted=false){
@@ -43,7 +43,12 @@ export const curveBanks=[
   {...S("polar","距離と角度へ直す","余弦と正弦の符号を両方確かめます。",nums.map(n=>polar(n,true))),
    example:polarExample(true)}
  ],sec[1]),
- C(chapter,"polar-equation","極方程式で表す直線と円","距離と角度の式を、座標の関係へ読み替えます。",[m`$r\cos\theta=x,r\sin\theta=y,r^2=x^2+y^2$ を使います。`,m`式を変形するときに $r$ で割ると、原点を落とす可能性があります。まず掛け算で変換し、原点とそれ以外に分けて同じ図形か確かめます。`],m`$r$ で割る操作は $r=0$ を除きます。原点が元の条件を満たすかは、元の極方程式で確かめます。`,[S("line","横座標を読む","余弦との積を横座標へ置き換えます。",nums.map(n=>polarEquation(n))),S("circle","円の式へ直す","距離を掛け、平方完成します。",nums.map(n=>polarEquation(n,true)))],sec[1])
+ C(chapter,"polar-equation","極方程式で表す直線と円","距離と角度の式を、座標の関係へ読み替えます。",[m`$r\cos\theta=x,r\sin\theta=y,r^2=x^2+y^2$ を使います。`,m`式を変形するときに $r$ で割ると、原点を落とす可能性があります。まず掛け算で変換し、原点とそれ以外に分けて同じ図形か確かめます。`],m`$r$ で割る操作は $r=0$ を除きます。原点が元の条件を満たすかは、元の極方程式で確かめます。`,[
+  {...S("line","横座標を読む","余弦との積を横座標へ置き換えます。",nums.map(n=>polarEquation(n))),
+   example:polarEquationExample(false)},
+  {...S("circle","円の式へ直す","距離を掛け、平方完成します。",nums.map(n=>polarEquation(n,true))),
+   example:polarEquationExample(true)}
+ ],sec[1])
 ];
 export const curveChapter=finish(chapter,"curves",curveBanks,sec,{
  family:"range",
