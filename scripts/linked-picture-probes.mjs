@@ -92,7 +92,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
-      }else check(labels.length===({project:9,distance:7,angle:6,divide:12,median:7,line:5,plane:3,member:4}[task.mode]),"space labels");
+      }else check(labels.length===({project:9,distance:7,angle:6,divide:12,median:7,line:5,plane:3,member:4,normal:3,sphere:3}[task.mode]),"space labels");
     }else if(kind==="vector-routes"){
       check(labels.length===({independent:9,dependent:6,segment:6,meet:8,whole:7,between:5}[task.mode]),"route labels");
     }else if(kind==="vector-section"){
@@ -222,7 +222,7 @@ export async function sampleLinked(svg,{kind,task}){
         p.bottom+1<=line.top||p.top>=line.bottom+1,"height line covers "+name);
     }
     if(kind==="fit-constant"||kind==="cubic-level"||kind==="rate"||kind==="decade"||kind==="slope-graph"||kind==="logic-picture"||kind==="parabola-motion"||kind==="quadratic-trace"||kind==="quadratic-region"||kind==="quadratic-model"||kind==="triangle-focus"||kind==="special-ratio"||kind==="upper-circle"||kind==="cosine-hinge"||kind==="heights"||kind==="pyramid-section"||kind==="class-groups"||kind==="center-values"||kind==="box-measures"||kind==="deviation-shapes"||kind==="data-changes"||kind==="paired-values"||kind==="inference-cases"||kind==="choice-table"||kind==="counting-models"||kind==="counting-results"||kind==="grouping-cases"||kind==="event-comparison"||kind==="figure-match"||kind==="parallel-cut"||kind==="triangle-sides"||kind==="solid-counts"||kind==="factor-choices"||kind==="common-factors"||kind==="remainder-shift"||kind==="residue-steps"||kind==="euclidean-cut"||kind==="lattice-solutions"||kind==="decimal-shift"||kind==="binary-places"||kind==="coordinate-planes"||kind==="integer-activity"||kind==="sequence-steps"||kind==="sum-columns"||kind==="sum-pieces"||kind==="recurrence-steps"||kind==="score-cards"||kind==="distribution-cases"||kind==="interval-estimate"||kind==="test-region"||kind==="interest-basis"||kind==="water-readings"||kind==="vector-steps"||kind==="vector-section"||kind==="vector-routes"||kind==="space-steps"||kind==="finite-outputs"||kind==="interval-values"||kind==="parametric-strip"||kind==="rotation-slice"||kind==="bisector"||kind==="corner"||kind==="plane-distance"||kind==="components"||kind==="displacement"||kind==="slope"||kind==="fixed"||kind==="sign"||kind==="coordinates"){
-      const dots=all(kind==="sign"?"[data-choice] circle":"circle").map(r);
+      const dots=all(kind==="sign"?"[data-choice] circle":kind==="space-steps"?"circle:not([data-surface])":"circle").map(r);
       for(const {name,box:p} of labels)for(const dot of dots){
         check(p.right+1<=dot.left||p.left>=dot.right+1||p.bottom+1<=dot.top||p.top>=dot.bottom+1,"label covers endpoint "+name);
       }
@@ -2715,6 +2715,21 @@ export async function sampleLinked(svg,{kind,task}){
         compare(val(label,"x")+val(label,"width")/2,[106,226,358][i]+(j?1:-1)*((i===1?(j?38:45):i===2&&!j?37:29)*k+13*Math.sin(Math.PI*k)));
         compare(val(label,"y")+val(label,"height")/2,(j?79:31)*(1-k)+146*k);
       }));
+    }else if(task.mode==="normal"){
+      const tip=name=>required("[data-"+name+"-vector] polygon").getAttribute("points").split(" ")[1].split(",").map(Number);
+      const [nx,ny]=tip("normal"),[x,y]=tip("plane");
+      compare(nx,133);compare(ny,130-32*3*Math.sqrt(1-.45**2));
+      const u=(x-133)/32,v=(y-130)/(32*.45),k=phase(.06,.9);
+      compare(u,2.1+1.6*k);compare(v,3.5-7*k);
+      const a=[2,-1,0].map((d,i)=>(d*u- [2,4,5][i]*v/3)/Math.sqrt(5));
+      compare(a[0]+2*a[1]-2*a[2],0);
+      check(Math.hypot(...a)>0,"undefined normal angle");
+      const m=required("[data-right]"),end=m.getPointAtLength(m.getTotalLength());
+      compare(end.x,133+16*u/Math.hypot(u,v));compare(end.y,130+16*.45*v/Math.hypot(u,v));
+    }else if(task.mode==="sphere"){
+      const x=attr("[data-radius]","x2")-attr("[data-surface]","cx"),y=attr("[data-radius]","y2")-attr("[data-surface]","cy");
+      compare(Math.hypot(x,y),83);compare(Math.hypot(x,y),attr("[data-surface]","r"));
+      compare(Math.atan2(-y,x),Math.PI*(.88-.76*phase(.05,.9)));
     }else if(["line","plane","member"].includes(task.mode)){
       const point=(x,y,z)=>[136+72*x-42*y,188+6*x-13*y-31*z];
       if(task.mode!=="line"){

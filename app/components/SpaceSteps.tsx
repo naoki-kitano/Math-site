@@ -4,7 +4,7 @@ import {Arrow,ink,gold,teal,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type SpaceTask={mode:"project"|"distance"|"difference"|"dot"|"angle"|"divide"|"median"|"line"|"plane"|"member"};
+export type SpaceTask={mode:"project"|"distance"|"difference"|"dot"|"angle"|"divide"|"median"|"line"|"plane"|"member"|"normal"|"sphere"};
 
 function Projection({t}:{t:number}){
   // Parallel projection. Vary y alone so that the foot lies in the xz plane.
@@ -200,9 +200,51 @@ function Directions({t,mode}:{t:number;mode:"line"|"plane"|"member"}){
   </svg>;
 }
 
+function Normal({t}:{t:number}){
+  // Plane coordinates use the orthonormal pair (2,-1,0)/√5 and
+  // (-2,-4,-5)/(3√5), both perpendicular to n=(1,2,-2).
+  const k=phase(t,.06,.9),u=2.1+1.6*k,v=3.5-7*k;
+  const len=Math.hypot(u,v),scale=32,depth=.45,up=Math.sqrt(1-depth**2);
+  const a:Point=[133,130],n:Point=[133,130-scale*3*up];
+  const p:Point=[133+scale*u,130+depth*scale*v];
+  const dx=16*u/len,dy=16*depth*v/len;
+  return <svg viewBox="0 0 360 207" data-time={t} role="img"
+    aria-label="平面上で AP の向きや長さが変わっても、AP と法線ベクトルは直角を保つ。">
+    <path d="M29 69H324V191H29Z" fill="#e3f2f1"/>
+    <g data-normal-vector=""><Arrow a={a} b={n} color={gold}/></g>
+    <g data-plane-vector=""><Arrow a={a} b={p} color={teal}/></g>
+    <path data-right="" d={`M133 ${130-16*up}l${dx} ${dy}v${16*up}`} stroke={ink} fill="none" strokeWidth="1.6"/>
+    <circle cx={a[0]} cy={a[1]} r="4" fill={ink}/>
+    <Label tex="A" x={107} y={131} color={ink}/>
+    <Label tex={"\\vec n"} x={161} y={30} color={gold}/>
+    <Label tex="P" x={p[0]+25} y={p[1]} color={teal}/>
+  </svg>;
+}
+
+function Sphere({t}:{t:number}){
+  // A great circle parallel to the image plane keeps the radius to scale.
+  const k=phase(t,.05,.9),angle=Math.PI*(.88-.76*k);
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const x=180+83*c,y=130-83*s;
+  return <svg viewBox="0 0 360 222" data-time={t} role="img"
+    aria-label="球面を中心で切った円に沿って P を動かす。方向を変えても CP の長さは常に 4。">
+    <circle data-surface="" cx="180" cy="130" r="83" stroke={ink} strokeWidth="2" fill="#f2f8fa"/>
+    <path d="M97 130A83 39 0 0 1 263 130" stroke="#8ba3b3" strokeWidth="1.7" strokeDasharray="5 4" fill="none"/>
+    <path d="M97 130A83 39 0 0 0 263 130" stroke="#8ba3b3" strokeWidth="1.7" fill="none"/>
+    <line data-radius="" x1={180} y1={130} x2={x} y2={y} stroke={gold} strokeWidth="4"/>
+    <circle cx={180} cy={130} r="4" fill={ink}/>
+    <circle cx={x} cy={y} r="5" fill={gold}/>
+    <Label tex="C" x={155} y={146} color={ink}/>
+    <Label tex="P" x={180+111*c} y={130-111*s} color={gold}/>
+    <g opacity={phase(t,.91,.99)}><Label tex="4" x={180+50*c-39*s} y={130-50*s-39*c} color={gold}/></g>
+  </svg>;
+}
+
 function Scene({mode,reduced}:{mode:SpaceTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,3100);
   if(mode==="difference"||mode==="dot")return <Pairs t={t} dot={mode==="dot"}/>;
+  if(mode==="normal")return <Normal t={t}/>;
+  if(mode==="sphere")return <Sphere t={t}/>;
   if(mode==="line"||mode==="plane"||mode==="member")return <Directions mode={mode} t={t}/>;
   if(mode==="divide")return <Divide t={t}/>;
   if(mode==="median")return <Median t={t}/>;

@@ -84,7 +84,19 @@ export const spaceBanks=[
      {title:"",text:m`$A(0,0,1)$ を出発点とします。$P$ の $x,y$ から $s=2,t=1$。同じ値で高さも一致するので、$P$ は平面上にあります。`,tex:m`z=1+2+1=4`,drawing:{kind:"space-steps",task:{mode:"member"}}},
    ]}}
  ],sec[1]),
- C(chapter,"space-normal-sphere","平面の法線と球面","垂直という条件と、距離が一定という条件を式にします。",[m`平面に垂直な $\vec0$ でないベクトルを法線ベクトルといいます。$\vec n\cdot(\vec p-\vec a)=0$ は、点 $A$ を通り $\vec n$ に垂直な平面です。`,m`球面は中心から一定の距離にある点の集まりです。距離を二乗した式は、平面の一次式とは異なる形になります。`],m`法線に垂直な移動を集めると平面、中心から一定の距離にある点を集めると球面になります。`,[S("normal","法線から平面へ",m`法線と移動の内積を $0$ にします。`,nums.map(n=>normal(n))),S("sphere","中心と半径から球面へ","距離を式にして二乗します。",nums.map(n=>normal(n,true)))],sec[1])
+ C(chapter,"space-normal-sphere","平面の法線と球面","垂直という条件と、距離が一定という条件を式にします。",[m`平面に垂直な $\vec0$ でないベクトルを法線ベクトルといいます。$\vec n\cdot(\vec p-\vec a)=0$ は、点 $A$ を通り $\vec n$ に垂直な平面です。`,m`球面は中心から一定の距離にある点の集まりです。距離を二乗した式は、平面の一次式とは異なる形になります。`],m`法線に垂直な移動を集めると平面、中心から一定の距離にある点を集めると球面になります。`,[
+  {...S("normal","法線から平面へ",m`法線と移動の内積を $0$ にします。`,nums.map(n=>normal(n))),
+   example:{title:"法線と平面上の移動",prompt:m`点 $A(-1,0,2)$ を通り、$\vec n=(1,2,-2)$ に垂直な平面の方程式を求めなさい。`,steps:[
+     {title:"",text:m`平面上の点 $P(x,y,z)$ へ動いても、法線方向には進みません。$P=A$ のときも移動は $\vec0$ で、内積は $0$ です。`,tex:m`\vec n\cdot\overrightarrow{AP}=0`,drawing:{kind:"space-steps",task:{mode:"normal"}}},
+     {title:"",text:m`$A$ からの移動は $(x+1,y,z-2)$。法線の成分と組にして内積を作ります。`,tex:m`(x+1)+2y-2(z-2)=0`},
+     {title:"",text:m`定数は $1+4=5$。右辺に移します。`,tex:m`x+2y-2z=-5`},
+   ]}},
+  {...S("sphere","中心と半径から球面へ","距離を式にして二乗します。",nums.map(n=>normal(n,true))),
+   example:{title:"球面で変わらないもの",prompt:m`中心 $C(-1,0,2)$、半径 $4$ の球面の方程式を求めなさい。`,steps:[
+     {title:"",text:m`球面上で $P(x,y,z)$ を動かすと、$\overrightarrow{CP}$ の向きは変わっても長さは同じです。`,tex:m`CP=4`,drawing:{kind:"space-steps",task:{mode:"sphere"}}},
+     {title:"",text:m`中心からの移動は $(x+1,y,z-2)$。各成分の二乗の和が $CP^2$ です。`,tex:m`(x+1)^2+y^2+(z-2)^2=16`},
+   ]}}
+ ],sec[1])
 ];
 export const spaceChapter=finish(chapter,"space",spaceBanks,sec,{
  family:"projection",
