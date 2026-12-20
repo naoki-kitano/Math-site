@@ -92,7 +92,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
-      }else check(labels.length===({project:9,distance:7,angle:6,divide:12,median:7}[task.mode]),"space labels");
+      }else check(labels.length===({project:9,distance:7,angle:6,divide:12,median:7,line:5,plane:3,member:4}[task.mode]),"space labels");
     }else if(kind==="vector-routes"){
       check(labels.length===({independent:9,dependent:6,segment:6,meet:8,whole:7,between:5}[task.mode]),"route labels");
     }else if(kind==="vector-section"){
@@ -2715,6 +2715,21 @@ export async function sampleLinked(svg,{kind,task}){
         compare(val(label,"x")+val(label,"width")/2,[106,226,358][i]+(j?1:-1)*((i===1?(j?38:45):i===2&&!j?37:29)*k+13*Math.sin(Math.PI*k)));
         compare(val(label,"y")+val(label,"height")/2,(j?79:31)*(1-k)+146*k);
       }));
+    }else if(["line","plane","member"].includes(task.mode)){
+      const point=(x,y,z)=>[136+72*x-42*y,188+6*x-13*y-31*z];
+      if(task.mode!=="line"){
+        const q=task.mode==="plane"?phase(.31,.91):1;
+        const pts=required("[data-sheet]").getAttribute("points").trim().split(" ");
+        check(pts.length===4,"plane corners");
+        [[-.54,-.32*q],[2.38,-.32*q],[2.38,1.4*q],[-.54,1.4*q]].forEach(([s,t],i)=>{
+          const p=point(s,t,1+s+t);pts[i].split(",").forEach((v,j)=>compare(+v,p[j]));
+        });
+      }
+      if(task.mode!=="plane"){
+        const s=task.mode==="line"?-1+phase(.03,.26)+phase(.34,.58)+phase(.66,.92):2*phase(.05,.44);
+        const u=task.mode==="member"?phase(.56,.92):0;
+        const p=point(s,u,1+s+u);compare(attr("[data-location]","cx"),p[0]);compare(attr("[data-location]","cy"),p[1]);
+      }
     }else if(task.mode==="divide"){
       [[-1,5],[2,5],[4,1]].forEach(([a,b],i)=>{
         const g=required(`[data-axis="${i}"]`),tip=g.querySelector("polygon");

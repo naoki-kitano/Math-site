@@ -381,7 +381,7 @@ function space(
   }
   const x = 2 * clamp(t), y = 2 * clamp(t - 1);
   const slope = kind === "plane" ? clamp(t - 2) : 0;
-  const base = kind === "plane" ? 2 : 1;
+  const base = kind === "plane" ? 3 : 1;
   const onPlane = (u: number, v: number) => p([u, v, base + slope * u]);
   const axes: SpacePoint[] = [
     [4.2, 0, 0],
@@ -459,7 +459,7 @@ function space(
             <>
               <Line a={onPlane(0, 0)} b={add(onPlane(0, 0), [18, 16])} />
               <Dot at={onPlane(0, 0)} color={ink} />
-              <Label at={add(onPlane(0, 0), [36, 26])} text="$(0,0,2)$" width={74} />
+              <Label at={add(onPlane(0, 0), [36, 26])} text="$(0,0,3)$" width={74} />
             </>
           ) : (
             <Label at={add(onPlane(0, 0), [-19, -2])} text="$1$" />
@@ -1089,10 +1089,10 @@ export const operationsC: OperationMap = {
   "mc-space-line-plane": scene(
     "直線をもう一つの方向へ動かす",
     [
-      "高さが $2$ の点 $(0,0,2)$ から出発します。",
+      "高さが $3$ の点 $(0,0,3)$ から出発します。",
       "横の向きに動くと、同じ高さの直線上を進みます。",
-      "奥へ平行移動すると、平面の一部ができます。どの点も $z=2$ です。",
-      "横の向きを $(1,0,1)$ に変えます。$x$ が $1$ 増すと $z$ も $1$ 増し、平面は $z=2+x$ に変わります。",
+      "奥へ平行移動すると、平面の一部ができます。どの点も $z=3$ です。",
+      "横の向きを $(1,0,1)$ に変えます。$x$ が $1$ 増すと $z$ も $1$ 増し、平面は $z=3+x$ に変わります。",
     ],
     (t) => space(t, "plane"),
   ),

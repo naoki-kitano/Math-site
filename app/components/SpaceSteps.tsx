@@ -4,7 +4,7 @@ import {Arrow,ink,gold,teal,between,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type SpaceTask={mode:"project"|"distance"|"difference"|"dot"|"angle"|"divide"|"median"};
+export type SpaceTask={mode:"project"|"distance"|"difference"|"dot"|"angle"|"divide"|"median"|"line"|"plane"|"member"};
 
 function Projection({t}:{t:number}){
   // Parallel projection. Vary y alone so that the foot lies in the xz plane.
@@ -153,9 +153,57 @@ function Median({t}:{t:number}){
   </svg>;
 }
 
+// A=(0,0,1), AB=(1,0,1), AC=(0,1,1), viewed by the same parallel projection in all three examples.
+function locate(s:number,t:number):Point{
+  return [136+72*s-42*t,157-25*s-44*t];
+}
+
+function Directions({t,mode}:{t:number;mode:"line"|"plane"|"member"}){
+  const a=locate(0,0),b=locate(1,0),c=locate(0,1);
+  const line=mode==="line",member=mode==="member";
+  const k=mode==="plane"?phase(t,.31,.91):1;
+  const sheet=[locate(-.54,-.32*k),locate(2.38,-.32*k),locate(2.38,1.4*k),locate(-.54,1.4*k)];
+  const s=line?-1+phase(t,.03,.26)+phase(t,.34,.58)+phase(t,.66,.92):2*phase(t,.05,.44);
+  const u=member?phase(t,.56,.92):0,p=locate(s,u);
+  return <svg viewBox={line?"0 55 360 158":"0 0 360 222"} role="img" data-time={t}
+    aria-label={line?"A から AB の向きに動く。t が 0 なら A、1 なら B で、負の値も取れる。":
+      member?"A から s を 2、t を 1 まで動かすと点 P に届く。":"A を通り AB の向きに延びる直線を AC の向きにも動かすと、平面が広がる。"}>
+    {!line&&<polygon data-sheet="" points={sheet.join(" ")} fill="#e2f1f3"/>}
+    {mode==="plane"&&<g>
+      <line x1={sheet[2][0]} y1={sheet[2][1]} x2={sheet[3][0]} y2={sheet[3][1]} stroke={gold} strokeWidth="2"/>
+      <line x1={sheet[0][0]} y1={sheet[0][1]} x2={sheet[1][0]} y2={sheet[1][1]} stroke={gold} strokeWidth="1.5"/>
+      <g opacity={phase(t,.17,.31)}><Arrow a={a} b={c} color={gold}/></g>
+      <Label tex="C" x={70} y={126} color={gold}/>
+    </g>}
+    {!member&&<>
+      <line x1={28} y1={194.5} x2={334} y2={88.25} stroke="#7891a6" strokeDasharray={line?undefined:"6 4"} strokeWidth="2"/>
+      <Arrow a={a} b={b} color={teal}/>
+      <Label tex="B" x={line?196:216} y={line?104:173} color={teal}/>
+    </>}
+    {line&&<>
+      <Label tex="t=0" x={148} y={193} width={84} color={ink}/>
+      <Label tex="t=1" x={239} y={168} width={84} color={teal}/>
+      <g opacity={phase(t,.91,.98)}><Label tex="P" x={288} y={78} color={gold}/></g>
+    </>}
+    {member&&<>
+      <Arrow a={a} b={locate(s,0)} color={teal}/>
+      {u>0&&<Arrow a={locate(2,0)} b={p} color={gold}/>}
+      <g opacity={phase(t,.44,.53)}><Label tex="s=2" x={232} y={159} width={85} color={teal}/></g>
+      <g opacity={phase(t,.91,.99)}>
+        <Label tex="t=1" x={304} y={61} width={80} color={gold}/>
+        <Label tex="P" x={221} y={28} color={ink}/>
+      </g>
+    </>}
+    <circle cx={a[0]} cy={a[1]} r="4" fill={ink}/>
+    <Label tex="A" x={line?121:144} y={line?130:195} color={ink}/>
+    {mode!=="plane"&&<circle data-location="" cx={p[0]} cy={p[1]} r="5" fill={line?gold:ink}/>}
+  </svg>;
+}
+
 function Scene({mode,reduced}:{mode:SpaceTask["mode"];reduced:boolean}){
   const t=useSweep(reduced,3100);
   if(mode==="difference"||mode==="dot")return <Pairs t={t} dot={mode==="dot"}/>;
+  if(mode==="line"||mode==="plane"||mode==="member")return <Directions mode={mode} t={t}/>;
   if(mode==="divide")return <Divide t={t}/>;
   if(mode==="median")return <Median t={t}/>;
   if(mode==="angle")return <Angle t={t}/>;

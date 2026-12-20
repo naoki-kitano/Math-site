@@ -69,7 +69,21 @@ export const spaceBanks=[
      {title:"",text:m`三頂点の座標を足すと $(3,6,6)$。各成分を頂点の数 $3$ で割ります。`,tex:m`G(1,2,2)`},
    ]}}
  ],sec[1]),
- C(chapter,"space-line-plane","空間の直線と平面","直線は一方向、平面は平行でない二方向で表します。",[m`直線は $\vec p=\vec a+t\vec u$、$\vec u\ne\vec0$。平面は $\vec p=\vec a+s\vec u+t\vec v$ で、$\vec u,\vec v$ がともに $\vec0$ でなく、平行でないことが必要です。`,m`平行な二方向では、動ける場所が一本の直線にとどまります。点が図形上にあるかは、同じ実数の値で全成分の式が成り立つか調べます。`],m`一点から一方向へ動くと直線、平行でない二方向へ独立に動くと平面を表せます。`,[S("line","直線を表す","二点の差を方向に使います。",nums.map(n=>represent(n))),S("plane","平面を表す","平行でない二つの移動を使います。",nums.map(n=>represent(n,true))),planeMembership],sec[1]),
+ C(chapter,"space-line-plane","空間の直線と平面","直線は一方向、平面は平行でない二方向で表します。",[m`直線は $\vec p=\vec a+t\vec u$、$\vec u\ne\vec0$。平面は $\vec p=\vec a+s\vec u+t\vec v$ で、$\vec u,\vec v$ がともに $\vec0$ でなく、平行でないことが必要です。`,m`平行な二方向では、動ける場所が一本の直線にとどまります。点が図形上にあるかは、同じ実数の値で全成分の式が成り立つか調べます。`],m`一点から一方向へ動くと直線、平行でない二方向へ独立に動くと平面を表せます。`,[
+  {...S("line","直線を表す","二点の差を方向に使います。",nums.map(n=>represent(n))),
+   example:{title:"一つの方向に進む",prompt:m`$A(0,0,1),B(1,0,2)$ を通る直線上の点 $P(x,y,z)$ を実数 $t$ で表しなさい。`,steps:[
+     {title:"",text:m`$A$ から $\overrightarrow{AB}=(1,0,1)$ の $t$ 倍進みます。$x$ と $z$ は同じだけ変わり、$y$ は $0$ のままです。`,tex:m`(x,y,z)=(t,0,1+t),\quad t\in\mathbb R`,drawing:{kind:"space-steps",task:{mode:"line"}}},
+   ]}},
+  {...S("plane","平面を表す","平行でない二つの移動を使います。",nums.map(n=>represent(n,true))),
+   example:{title:"もう一つの方向を加える",prompt:m`$A(0,0,1),B(1,0,2),C(0,1,2)$ を通る平面を二つの実数 $s,t$ で表しなさい。`,steps:[
+     {title:"",text:m`$\overrightarrow{AB}=(1,0,1)$ と $\overrightarrow{AC}=(0,1,1)$ は平行でないので、平面上の点 $P$ へ二方向の移動を組み合わせて進めます。`,tex:m`\overrightarrow{AP}=s\overrightarrow{AB}+t\overrightarrow{AC}`,drawing:{kind:"space-steps",task:{mode:"plane"}}},
+     {title:"",text:m`$x=s,\ y=t$ で、$z$ には両方の移動が加わります。$s,t$ はそれぞれ実数全体を動きます。`,tex:m`(x,y,z)=(s,t,1+s+t)`},
+   ]}},
+  {...planeMembership,
+   example:{title:"同じ値で三成分がそろうか",prompt:m`実数 $s,t$ で表す平面 $(x,y,z)=(s,t,1+s+t)$ に点 $P(2,1,4)$ はありますか。理由も答えなさい。`,steps:[
+     {title:"",text:m`$A(0,0,1)$ を出発点とします。$P$ の $x,y$ から $s=2,t=1$。同じ値で高さも一致するので、$P$ は平面上にあります。`,tex:m`z=1+2+1=4`,drawing:{kind:"space-steps",task:{mode:"member"}}},
+   ]}}
+ ],sec[1]),
  C(chapter,"space-normal-sphere","平面の法線と球面","垂直という条件と、距離が一定という条件を式にします。",[m`平面に垂直な $\vec0$ でないベクトルを法線ベクトルといいます。$\vec n\cdot(\vec p-\vec a)=0$ は、点 $A$ を通り $\vec n$ に垂直な平面です。`,m`球面は中心から一定の距離にある点の集まりです。距離を二乗した式は、平面の一次式とは異なる形になります。`],m`法線に垂直な移動を集めると平面、中心から一定の距離にある点を集めると球面になります。`,[S("normal","法線から平面へ",m`法線と移動の内積を $0$ にします。`,nums.map(n=>normal(n))),S("sphere","中心と半径から球面へ","距離を式にして二乗します。",nums.map(n=>normal(n,true)))],sec[1])
 ];
 export const spaceChapter=finish(chapter,"space",spaceBanks,sec,{
