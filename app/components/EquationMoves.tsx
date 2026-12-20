@@ -3,7 +3,7 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {ink,gold,teal} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-export type EquationTask={mode:"remove"|"fraction"|"isolate"|"eliminate"|"cost"};
+export type EquationTask={mode:"remove"|"fraction"|"isolate"|"eliminate"|"cost"|"zero-factors"|"add-square"};
 const equations={
   remove:{rows:[["3x+2","14"],["3x","12"],["x","4"]],ops:["-2","\\div3"],how:"両辺から 2 を引き、両辺を 3 で割ると x は 4 です。"},
   fraction:{rows:[["\\dfrac{x}{3}+1","4"],["\\dfrac{x}{3}","3"],["x","9"]],ops:["-1","\\times3"],how:"両辺から 1 を引き、両辺を 3 倍すると x は 9 です。"},
@@ -82,11 +82,56 @@ function Cost({t}:{t:number}){
     </g>)}
   </svg>;
 }
+function ZeroFactors({t}:{t:number}){
+  const split=phase(t,.06,.35);
+  return <svg viewBox="0 0 352 186" data-time={t} role="img"
+    aria-label="左の因数が 0 になるとき x は 1、右の因数が 0 になるとき x は負の 4 です。">
+    <Label x={176} y={23} width={306} height={43}
+      tex={`\\textcolor{${teal}}{(x-1)}\\textcolor{${gold}}{(x+4)}=0`} color={ink}/>
+    {[-1,1].map((sign,i)=>{
+      const x=176+88*sign,from=i?188:110,to=from+(x-from)*split;
+      const y=43+38*split,color=i?gold:teal;
+      return <g key={i} data-branch-root={i}>
+        <path d={`M${from} 43L${to} ${y}`} strokeWidth="2.6" stroke={color}/>
+        <g opacity={phase(t,.32,.47)}>
+          <Label x={x} y={106} width={156} height={44} tex={i?"x+4=0":"x-1=0"} color={color}/>
+        </g>
+        <g data-choice="" opacity={phase(t,.56+i*.16,.67+i*.16)}>
+          <Label x={x} y={155} width={149} height={44} tex={i?"x=-4":"x=1"} color={color}/>
+        </g>
+      </g>;
+    })}
+  </svg>;
+}
+
+function AddSquare({t}:{t:number}){
+  const fall=phase(t,.27,.64),placed=fall===1;
+  const term=`\\textcolor{${teal}}{-2x}`,one=`\\textcolor{${gold}}{+1}`;
+  const equation=placed?`x^2${term}${one}=4${one}`:`x^2${term}=4`;
+  return <svg viewBox="0 0 352 216" data-time={t} role="img"
+    aria-label="一次の係数を半分にすると負の 1。その二乗の 1 を両辺に足すと、左辺は x から 1 を引いた数の二乗になります。">
+    <Label x={90} y={26} tex={"-2\\div2=-1"} color={teal} width={172} height={48}/>
+    <g opacity={phase(t,.1,.23)}>
+      <Label x={267} y={26} tex={"(-1)^2=1"} color={gold} width={158} height={48}/>
+    </g>
+    {!placed&&[0,1].map(i=><g key={i} data-unit={i} opacity={phase(t,.26,.34)}>
+      <Label x={i?287-17*fall:215-60*fall} y={68+23*fall} width={66} height={41} tex="+1" color={gold}/>
+    </g>)}
+    <g data-square-both="">
+      <Label x={176} y={134} tex={equation} color={ink} width={337} height={52}/>
+    </g>
+    <g data-complete="" opacity={phase(t,.7,.88)}>
+      <Label x={176} y={188} tex={`(x\\textcolor{${teal}}{-1})^2=5`} color={ink} width={275} height={53}/>
+    </g>
+  </svg>;
+}
 function Scene({task,reduced}:{task:EquationTask;reduced:boolean}){
   const t=useSweep(reduced,4500);
   switch(task.mode){
     case "eliminate":return <Eliminate t={t}/>;
     case "cost":return <Cost t={t}/>;
+    case "zero-factors":return <ZeroFactors t={t}/>;
+    case "add-square":return <AddSquare t={t}/>;
     default:return <BothSides mode={task.mode} t={t}/>;
   }
 }

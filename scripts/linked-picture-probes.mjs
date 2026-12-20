@@ -92,7 +92,8 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="square-choices"){
       check(labels.length===(task.mode==="split"?6:4),"square labeling");
     }else if(kind==="equation-moves"){
-      check(labels.length===(task.mode==="cost"?6:task.mode==="eliminate"?14:13),"missing operation");
+      if(task.mode!=="add-square")check(labels.length===(({cost:6,eliminate:14,"zero-factors":5})[task.mode]??13),"missing operation");
+      else check(labels.length===4||labels.length===6,"complete both sides");
     }else if(kind==="factor-groups"){
       check(labels.length===({common:7,pairs:7})[task.mode],"missing factors");
     }else if(kind==="term-groups"){
@@ -3379,7 +3380,20 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function equationMoves(t){
     const p=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
-    if(task.mode==="eliminate"){
+    if(task.mode==="zero-factors"){
+      all("[data-branch-root]").forEach((g,i)=>{
+        const values=[...g.querySelectorAll("[data-tex]")].map(n=>n.dataset.tex);
+        check(values[0]===(i?"x+4=0":"x-1=0")&&values[1]===(i?"x=-4":"x=1"),"keep both roots");
+        compare(val(g.querySelector("[data-choice]"),"opacity"),p(.56+.16*i,.67+.16*i));
+      });
+    }else if(task.mode==="add-square"){
+      const units=all("[data-unit]"),result=required("[data-square-both] [data-tex]").dataset.tex;
+      const placed=!units.length;
+      check(placed?t>=.64-1e-10:units.length===2&&t<=.64+1e-10,"add at the same time");
+      check(result.split("{+1}").length===(placed?3:1),"both sides");
+      for(const g of units)compare(val(g,"opacity"),p(.26,.34));
+      compare(attr("[data-complete]","opacity"),p(.7,.88));
+    }else if(task.mode==="eliminate"){
       compare(attr("[data-cancel]","opacity"),p(.12,.47));
       compare(attr("[data-cancel]","height"),46+54*p(.12,.47));
       compare(attr("[data-add]","opacity"),p(.43,.57));

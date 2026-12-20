@@ -523,3 +523,15 @@ test('the radical sign selects one candidate, all square roots select both',()=>
  assert.equal(bottom.steps[0].tex.split("\\textcolor").length,3);
  assert.ok(bottom.steps[0].tex.endsWith("=\\dfrac{\\sqrt3}{3}"));
 });
+
+test('a zero product, a zero square, and a positive square keep different solution counts',()=>{
+ const [root,product,zero,formula]=lessons.find(l=>l.slug==="jr-quadratic-equation").examples;
+ assert.equal(root.steps[0].tex,"x=\\pm\\sqrt5");
+ assert.ok(product.steps[0].tex.endsWith("x=1,-4"));
+ assert.equal(product.steps[0].drawing.task.mode,"zero-factors");
+ assert.match(zero.prompt,/\(x-2\)\^2=0/);
+ assert.equal(zero.steps[0].tex,"x-2=0,\\quad x=2");
+ assert.equal(formula.steps[0].drawing.task.mode,"add-square");
+ assert.ok(formula.steps[0].tex.includes("+1=4+1"));
+ assert.ok(formula.steps[1].tex.endsWith("x=1\\pm\\sqrt5"));
+});

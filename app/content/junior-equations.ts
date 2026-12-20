@@ -47,7 +47,23 @@ export const equationBanks=[
      {title:"",text:m`二乗して $121$ になる数をすべて選びます。$11$ も $-11$ も条件を満たします。`,tex:m`11^2=(-11)^2=121`,drawing:{kind:"square-choices",task:{mode:"both",root:11},workingTex:""}},
    ]}}
  ],sec[1]),
- J(chapter,"quadratic-equation","二次方程式と積が0になる条件","積が $0$ なら、少なくとも一方の因数が $0$。各因数から解を拾います。",[m`$AB=0$ なら $A=0$ または $B=0$。$A=0$ でなければ、$0$でない $A$ で両辺を割って $B=0$ と分かります。積が$0$でない場合にこの考え方を使うことはできません。`,m`$x^2=a$ では、実数解は $a>0$ なら正負二つ、$a=0$ なら$0$だけ、$a<0$ ならありません。一般の二次方程式も、両辺に同じ数を足して平方の形に直すと解けます。`,m`$ax^2+bx+c=0$（$a\ne0$）の両辺を $a$ で割り、定数項を右辺へ移します。両辺に $\left(\frac{b}{2a}\right)^2$ を足すと $\left(x+\frac{b}{2a}\right)^2=\frac{b^2-4ac}{4a^2}$。したがって $b^2-4ac\geqq0$ のとき $x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$。一方、$b^2-4ac<0$ のときは、平方の式の右辺が負になるため、実数解はありません。`],"文字を含む因数で両辺を割る前に、$0$になる解を落とさないか考えます。",[S("square","二乗の方程式","二乗すると正負の符号が消えます。$a>0$ なら $x^2=a$ の解は $x=\\pm\\sqrt a$。$a=0$ なら $x=0$ だけです。",ns.map(n=>reserveRoots(quadratic(n),n))),S("zero-product","積を0にする","二つの因数を別々に$0$と置きます。",ns.map(n=>quadratic(n,true))),squareCondition,generalQuadratic],sec[1])
+ J(chapter,"quadratic-equation","二次方程式と積が0になる条件","積が $0$ なら、少なくとも一方の因数が $0$。各因数から解を拾います。",[m`$AB=0$ なら $A=0$ または $B=0$。$A=0$ でなければ、$0$でない $A$ で両辺を割って $B=0$ と分かります。積が$0$でない場合にこの考え方を使うことはできません。`,m`$x^2=a$ では、実数解は $a>0$ なら正負二つ、$a=0$ なら$0$だけ、$a<0$ ならありません。一般の二次方程式も、両辺に同じ数を足して平方の形に直すと解けます。`,m`$ax^2+bx+c=0$（$a\ne0$）の両辺を $a$ で割り、定数項を右辺へ移します。両辺に $\left(\frac{b}{2a}\right)^2$ を足すと $\left(x+\frac{b}{2a}\right)^2=\frac{b^2-4ac}{4a^2}$。したがって $b^2-4ac\geqq0$ のとき $x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$。一方、$b^2-4ac<0$ のときは、平方の式の右辺が負になるため、実数解はありません。`],"文字を含む因数で両辺を割る前に、$0$になる解を落とさないか考えます。",[
+  {...S("square","二乗の方程式","二乗すると正負の符号が消えます。$a>0$ なら $x^2=a$ の解は $x=\\pm\\sqrt a$。$a=0$ なら $x=0$ だけです。",ns.map(n=>reserveRoots(quadratic(n),n))),
+   example:{prompt:m`$x^2=5$ を解きなさい。`,steps:[
+     {title:"",text:m`二乗して $5$ になる数を探します。$5$ は正なので、$\sqrt5$ とその反対の数の二つです。`,tex:m`x=\pm\sqrt5`},
+   ]}},
+  {...S("zero-product","積を0にする","二つの因数を別々に$0$と置きます。",ns.map(n=>quadratic(n,true))),
+   example:{prompt:m`$(x-1)(x+4)=0$ を解きなさい。`,steps:[
+     {title:"",text:m`積が $0$ なら、少なくとも一方の因数が $0$ です。$x-1$ で割ると、$x=1$ の場合が抜けます。`,tex:m`x-1=0\ \text{または}\ x+4=0,\qquad x=1,-4`,drawing:{kind:"equation-moves",task:{mode:"zero-factors"},workingTex:""}},
+   ]}},
+  {...squareCondition,example:{prompt:m`$(x-2)^2=0$ を実数の範囲で解き、理由を答えなさい。`,steps:[
+     {title:"",text:m`二乗して $0$ になる数は $0$ だけです。二乗する前の $x-2$ が $0$ なので、解は一つです。`,tex:m`x-2=0,\quad x=2`},
+   ]}},
+  {...generalQuadratic,example:{title:"平方を作って解く",steps:[
+     {title:"",text:m`$(x+a)^2$ の一次の係数は $2a$ です。$-2$ の半分は $-1$ なので、両辺に $(-1)^2$ を足します。`,tex:m`x^2-2x+1=4+1,\quad(x-1)^2=5`,drawing:{kind:"equation-moves",task:{mode:"add-square"},workingTex:""}},
+     {title:"",text:m`二乗する前の $x-1$ は $5$ の平方根です。正負の両方を取り、両辺に $1$ を足します。`,tex:m`x-1=\pm\sqrt5,\quad x=1\pm\sqrt5`},
+   ]}}
+ ],sec[1])
 ];
 equationBanks.splice(2,0,equationExtraBanks[1]);
 equationBanks.splice(4,0,equationExtraBanks[0]);
