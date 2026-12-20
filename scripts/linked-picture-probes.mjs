@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="function-routes"){
+      check(labels.length===({difference:7,number:10,variable:10,product:7})[task.mode],"function inputs and outputs");
     }else if(kind==="root-graph"){
       check(labels.length===(task.mode==="domain"?6:8),"axes, endpoint or candidates");
     }else if(kind==="count-shares"){
@@ -3669,6 +3671,30 @@ export async function sampleLinked(svg,{kind,task}){
     compare(a,x);compare(u,x);compare(v,x);compare(b,Math.sqrt(2*x+8));
     compare(attr("[data-gap]","y2")-attr("[data-gap]","y1"),(b-v)*24);
   }
+  function functionRoutes(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const seen=all("foreignObject [data-tex]").map(e=>e.dataset.tex).join(",");
+    if(task.mode==="difference"){
+      check(seen==="x^2-2x,+,2xh+h^2-2h,-(x^2-2x),0,+,2xh+h^2-2h","opposite pairs");
+      const lines=all("[data-cancel] line");
+      compare(val(lines[0],"x2"),32+96*phase(.38,.62));
+      compare(val(lines[1],"x2"),16+128*phase(.38,.62));
+      compare(attr("[data-remainder]","opacity"),phase(.67,.9));
+      return;
+    }
+    const product=task.mode==="product";
+    check(seen===(product?String.raw`x,f,x^2,g,x+1,\times,x^2(x+1)`:
+      task.mode==="number"?"-2,g,-1,f,1,-2,f,4,g,5":"x,g,x+1,f,(x+1)^2,x,f,x^2,g,x^2+1"),"function order or result");
+    const arrows=all("[data-flow]");
+    check(arrows.length===(product?5:4),"number of arrows");
+    arrows.forEach((g,i)=>{
+      const line=g.querySelector("line"),a=val(line,"x1"),b=val(line,"y1"),j=i>>1;
+      const [x,y,q]=product?[
+        [99,48,phase(.09,.38)],[220,82,phase(.44,.69)],[99,152,phase(.09,.38)],[220,118,phase(.44,.69)],[284,100,phase(.73,.94)]
+      ][i]:[i%2?260:118,61+95*j,i%2?phase(.26+.49*j,.44+.49*j):phase(.05+.49*j,.23+.49*j)];
+      compare(val(line,"x2"),a+(x-a)*q);compare(val(line,"y2"),b+(y-b)*q);
+    });
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6465,6 +6491,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="ordered-centers")orderedCenters(t);
       else if(kind==="count-shares")countShares(t);
       else if(kind==="root-graph")rootGraph(t);
+      else if(kind==="function-routes")functionRoutes(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
