@@ -299,3 +299,8 @@
   transform:rotate(-45deg);
 }
 .task-pane details[open] > summary::before {transform:translateY(-.12em) rotate(45deg)}
+
+/* Tall KaTeX fragments can meet at a line break. Add space only on
+   breakable sides of a fraction or array, outside SVG and motion overlays. */
+.formula:not(:where(svg *, .formula-transfer *)) .katex-html > .base:has(.mfrac, .mtable):not(:first-child) {margin-block-start: .15em}
+.formula:not(:where(svg *, .formula-transfer *)) .katex-html > .base:has(.mfrac, .mtable):not(:last-child) {margin-block-end: .15em}
