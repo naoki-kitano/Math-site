@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="conic-steps"){
-      check(labels.length===(({ellipse:9,hyperbola:task.view==="focus"?8:5,"move-parabola":8,"return-point":6,parabola:6})[task.mode]),"conic labels");
+      check(labels.length===(({ellipse:9,hyperbola:task.view==="focus"?8:5,"move-parabola":8,"return-point":6,parabola:6,"circle-cut":task.x===3?7:5})[task.mode]),"conic labels");
     }else if(kind==="complex-steps"){
       check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6,power:11,inverse:11,positive:7,negative:7,circle:8,bisector:7,angle:8,line:7,center:[6,5,7][task.stage]}[task.mode]),"complex labels");
     }else if(kind==="space-steps"){
@@ -199,7 +199,7 @@ export async function sampleLinked(svg,{kind,task}){
     if(["conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],ellipse[data-moving-ellipse],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
+      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],ellipse[data-moving-ellipse],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
       for(const {name,box:p,hidden} of labels){
@@ -2947,6 +2947,18 @@ export async function sampleLinked(svg,{kind,task}){
           compare(tip.x,196);compare(tip.y,118+ry*unit);
         }
       }
+      return;
+    }
+    if(task.mode==="circle-cut"){
+      const unit=21,h=task.x===3?1+2*phase(0,.79):3+phase(0,.35)+phase(.56,.85);
+      compare(attr("[data-rim]","r"),4*unit);
+      const hits=all("[data-hit]"),x=136+unit*h;
+      compare(attr("[data-cut]","x1"),x);compare(attr("[data-cut]","x2"),x);
+      check(hits.length===(h<4?2:h===4?1:0),"real intersections");
+      for(const hit of hits){
+        compare(val(hit,"cx"),x);compare(h*h+((122-val(hit,"cy"))/unit)**2,16);
+      }
+      if(hits.length===2)compare(val(hits[0],"cy")+val(hits[1],"cy"),244);
       return;
     }
     const axis=task.vertical?"y":"x",other=task.vertical?"x":"y";

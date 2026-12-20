@@ -3,7 +3,7 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {Arrow,between,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {ellipseModel,hyperbolaModel,moveModel,parabolaModel,type MoveTask,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
+import {circleCutModel,ellipseModel,hyperbolaModel,type CircleCutTask,moveModel,parabolaModel,type MoveTask,type EllipseTask,type HyperbolaTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
 export type {ConicTask};
 
 const guide="#7892ac",o:Point=[178,108];
@@ -189,11 +189,41 @@ function Move({task,t}:{task:MoveTask;t:number}){
   </svg>;
 }
 
+function CircleCut({task,t}:{task:CircleCutTask;t:number}){
+  const {radius}=task,{height,at,square}=circleCutModel(task);
+  const u=21,cx=136,cy=122,h=at(t),x=cx+u*h,y=height(h),r=u*radius;
+  const signs=y===null?[]:y===0?[0]:[-1,1],show=phase(t,.79,.89);
+  return <svg viewBox="0 0 356 244" role="img" data-time={t}
+    aria-label={square>0
+      ?`縦の直線 x=${task.x} と半径 ${radius} の円の交点は、横軸の上下に一つずつです。`
+      :`直線を右に動かすと、二つの交点が x=${radius} で一つに重なり、x=${task.x} では交点がありません。`}>
+    <Axes cx={cx} cy={cy}/>
+    <circle data-rim="" cx={cx} cy={cy} r={r} stroke={ink} strokeWidth="2.6" fill="none"/>
+    <line x1={cx} y1={cy} x2={cx+r} y2={cy} stroke={teal} strokeWidth="3"/>
+    <g opacity={square>0?show:1}><Label x={cx+r/2} y={cy+21} tex={String(radius)} color={teal}/></g>
+    <line data-cut="" x1={x} y1={25} x2={x} y2={219} stroke={gold} strokeWidth="2.6"/>
+    <g opacity={Number.isInteger(h)&&h>=3?1:0}>
+      <Label x={x+50} y={24} tex={`x=${Math.round(h)}`} color={gold} width={80}/>
+    </g>
+    {signs.map(sign=>{
+      const py=cy-sign*u*(y??0);
+      return <g key={sign}>
+        {square>0&&<g opacity={show}>
+          <line x1={cx} y1={py} x2={x} y2={py} stroke={teal} strokeWidth="1.9" strokeDasharray="4 3"/>
+          <Label x={cx+u*task.x+53} y={cy-sign*u*Math.sqrt(square)} tex={`${sign<0?"-":""}\\sqrt{${square}}`} color={teal} width={70}/>
+        </g>}
+        <circle data-hit="" cx={x} cy={py} fill={teal} r="5.2"/>
+      </g>;
+    })}
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ConicTask;reduced:boolean}){
   const t=useSweep(reduced,3450);
   if(task.mode==="ellipse")return <Ellipse t={t} task={task}/>;
   if(task.mode==="hyperbola")return <Hyperbola t={t} task={task}/>;
   if(task.mode==="move-parabola"||task.mode==="return-point")return <Move t={t} task={task}/>;
+  if(task.mode==="circle-cut")return <CircleCut t={t} task={task}/>;
   return <Parabola t={t} task={task}/>;
 }
 export default function ConicSteps({task}:{task:ConicTask}){

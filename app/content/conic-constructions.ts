@@ -1,7 +1,7 @@
 import type {Example} from "./lessons";
 const m=String.raw;
 export type ParabolaTask={mode:"parabola";vertical:boolean;p:number};
-export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask|MoveTask;
+export type ConicTask=ParabolaTask|EllipseTask|HyperbolaTask|MoveTask|CircleCutTask;
 type Point=[number,number];
 type Worked=Pick<Example,"prompt"|"steps">;
 
@@ -126,6 +126,33 @@ export function moveExample(ellipse:boolean):Worked{
       {title:"",text:m`移動後の $Q(x,y)$ を右に $${-h}$、下に $${k}$ 戻すと、元の楕円上の点 $P(${X},${Y})$ です。`,
        tex:m`\frac{(${X})^2}{${rx**2}}+\frac{(${Y})^2}{${ry**2}}=1`,
        drawing:{kind:"conic-steps",task}}
+    ]
+  };
+}
+
+export type CircleCutTask={mode:"circle-cut";radius:4;x:3|5};
+export function circleCutModel({radius,x}:CircleCutTask){
+  const square=(h:number)=>radius*radius-h*h;
+  const height=(h:number)=>square(h)<0?null:Math.sqrt(square(h));
+  const at=(t:number)=>x===3?1+2*Math.min(1,t/.79)
+    :3+Math.min(1,t/.35)+Math.min(1,Math.max(0,(t-.56)/.29));
+  return {square:square(x),height,at};
+}
+
+export function circleCutExample(x:3|5):Worked{
+  const task:CircleCutTask={mode:"circle-cut",radius:4,x};
+  const {radius}=task,{square}=circleCutModel(task);
+  return {
+    prompt:m`円 $x^2+y^2=${radius**2}$ と直線 $x=${x}$ の共有点をすべて求めなさい。`,
+    steps:[
+      {title:"",text:m`共有点の $x$ 座標は $${x}$ です。円の式に代入し、$y^2$ の符号を調べます。`,
+       tex:m`y^2=${radius**2}-${x}^2=${square}`},
+      square>0
+        ?{title:"",text:m`$y^2=${square}>0$ なので、$y$ は正負の二つ。$x$ 軸の上下に一点ずつあります。`,
+          tex:m`\left(${x},\sqrt{${square}}\right),\quad\left(${x},-\sqrt{${square}}\right)`,
+          drawing:{kind:"conic-steps",task}}
+        :{title:"",text:m`$y^2=${square}$ を満たす実数はありません。直線が円の右端 $x=${radius}$ を越えると、共有点はなくなります。`,
+          drawing:{kind:"conic-steps",task}}
     ]
   };
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
-const {ellipseModel,hyperbolaModel,moveModel,parabolaModel}=await get("conic-constructions");
+const {circleCutModel,ellipseModel,hyperbolaModel,moveModel,parabolaModel}=await get("conic-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
@@ -230,6 +230,16 @@ test('graph path counting and visual geometry',()=>{
    const x=rx*Math.cos(k*Math.PI/24),y=ry*Math.sin(k*Math.PI/24);
    near(x*x/(rx*rx)+y*y/(ry*ry),1);
    near(Math.hypot(x+f,y+g)+Math.hypot(x-f,y-g),10);
+  }
+ }
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-conic-intersection").examples.entries()){
+  const task=e.steps[1].drawing.task,{at,height,square}=circleCutModel(task);
+  assert.deepEqual([at(0),at(1),square],i?[3,5,-9]:[1,3,7]);
+  if(i)assert.equal(height(at(.45)),0);
+  for(let j=0;j<=100;j++){
+   const x=at(j/100),y=height(x);
+   if(x>4)assert.equal(y,null);
+   else near(x*x+y*y,16);
   }
  }
  for(const [i,e] of lessons.find(l=>l.slug==="mc-conic-shift").examples.entries()){
