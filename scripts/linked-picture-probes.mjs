@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="conic-steps"){
-      check(labels.length===6,"focus, foot, directrix and axes");
+      check(labels.length===(task.mode==="ellipse"?9:6),"conic labels");
     }else if(kind==="complex-steps"){
       check(labels.length===({distance:9,translate:7,quadrant:7,axis:5,turns:7,multiply:7,divide:7,product:6,quotient:6,power:11,inverse:11,positive:7,negative:7,circle:8,bisector:7,angle:8,line:7,center:[6,5,7][task.stage]}[task.mode]),"complex labels");
     }else if(kind==="space-steps"){
@@ -2878,6 +2878,21 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function conicSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="ellipse"){
+      const vertical=task.vertical,k=phase(.08,.64),unit=vertical?17:21;
+      const {a,b}=task,angle=Math.acos(b/a)*k;
+      const ends=all("[data-focal-sweep]");check(ends.length===2,"focal pair");
+      const rx=attr("ellipse","rx"),ry=attr("ellipse","ry");
+      compare(rx,unit*(vertical?b:a));compare(ry,unit*(vertical?a:b));
+      for(const p of ends){
+        const x=(val(p,"cx")-178)/unit,y=(122-val(p,"cy"))/unit;
+        const [s,r]=vertical?[y,x]:[x,y];
+        compare(Math.hypot(s,r-b),a);compare(s,val(p,"data-focal-sweep")*a*Math.sin(angle));
+        compare(r,b-a*Math.cos(angle));
+        if(k===1){compare(r,0);compare(s*s,a*a-b*b)}
+      }
+      return;
+    }
     const axis=task.vertical?"y":"x",other=task.vertical?"x":"y";
     const c=task.vertical?108:178,normal=task.vertical?178:108,sign=task.vertical?-1:1;
     const scale=45/Math.abs(task.p),u=scale*sign*task.p;

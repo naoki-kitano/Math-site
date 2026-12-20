@@ -1,7 +1,7 @@
 import type {Example} from "./lessons";
 const m=String.raw;
 export type ParabolaTask={mode:"parabola";vertical:boolean;p:number};
-export type ConicTask=ParabolaTask;
+export type ConicTask=ParabolaTask|EllipseTask;
 type Point=[number,number];
 type Worked=Pick<Example,"prompt"|"steps">;
 
@@ -29,6 +29,33 @@ export function focalExample(vertical:boolean,p:number):Worked{
        tex:m`4p=${4*p}\quad\Longrightarrow\quad p=${p}`},
       {title:"",text:m`焦点 $F$ は原点から${direction}に $${Math.abs(p)}$。準線は反対側に同じだけ離れた点 $H$ を通り、軸に垂直です。`,
        tex:m`F(${focus.join(",")})\qquad ${directrix}`,drawing:{kind:"conic-steps",task}}
+    ]
+  };
+}
+
+export type EllipseTask={mode:"ellipse";vertical:boolean;a:number;b:number};
+export function ellipseModel({vertical,a,b}:EllipseTask){
+  if(!(a>b&&b>0&&Number.isFinite(a)))throw Error("Expected distinct positive semiaxes");
+  const c=Math.sqrt(a*a-b*b);
+  const axis=(u:number,v:number):Point=>vertical?[v,u]:[u,v];
+  const distance=(p:number)=>vertical?m`(0,\pm${p})`:m`(\pm${p},0)`;
+  const short=vertical?m`(\pm${b},0)`:m`(0,\pm${b})`;
+  const [rx,ry]=axis(a,b);
+  return {axis,rx,ry,c,long:distance(a),short,focus:distance(c)};
+}
+
+export function ellipseExample(vertical:boolean):Worked{
+  const task:EllipseTask={mode:"ellipse",vertical,a:5,b:4};
+  const {rx,ry,c,long,short,focus}=ellipseModel(task);
+  const {a,b}=task;
+  return {
+    prompt:m`楕円 $\frac{x^2}{${rx**2}}+\frac{y^2}{${ry**2}}=1$ の長軸の向き、頂点、焦点を求めなさい。`,
+    steps:[
+      {title:"",text:m`座標の一方を $0$ にすると軸との交点が分かります。長半径は $\sqrt{${a*a}}=${a}$、短半径は $\sqrt{${b*b}}=${b}$ なので、長軸は${vertical?"縦":"横"}です。`,
+       tex:m`\text{頂点}\quad ${long},\quad ${short}`},
+      {title:"",text:m`短軸の端 $P$ は両焦点から等距離です。和は $${2*a}$ なので各 $${a}$。$OP=${b}$ から、長軸上の焦点を求めます。`,
+       tex:m`\begin{aligned}OF_2&=\sqrt{${a}^2-${b}^2}=${c}\\ \text{焦点}\ &${focus}\end{aligned}`,
+       drawing:{kind:"conic-steps",task}}
     ]
   };
 }

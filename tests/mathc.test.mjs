@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
-const {parabolaModel}=await get("conic-constructions");
+const {ellipseModel,parabolaModel}=await get("conic-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
@@ -221,7 +221,17 @@ test('graph path counting and visual geometry',()=>{
  }
  assert.equal(mm([[0,1,1],[0,0,1],[1,0,0]],[[0,1,1],[0,0,1],[1,0,0]])[0][2],1);
  for(const plot of Object.values(plots))for(const path of plot.paths)for(const p of path.points)assert.ok(p.every(Number.isFinite));
- for(const [x,y] of plots['mc-ellipse'].paths[0].points)near(x*x/25+y*y/9,1);
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-ellipse").examples.entries()){
+  const task=e.steps[1].drawing.task,{axis,rx,ry,c}=ellipseModel(task);
+  assert.deepEqual([rx,ry,c],i?[4,5,3]:[5,4,3]);
+  assert.ok(e.prompt.includes(`\\frac{x^2}{${rx**2}}+\\frac{y^2}{${ry**2}}=1`));
+  const [f,g]=axis(c,0);
+  for(let k=0;k<48;k++){
+   const x=rx*Math.cos(k*Math.PI/24),y=ry*Math.sin(k*Math.PI/24);
+   near(x*x/(rx*rx)+y*y/(ry*ry),1);
+   near(Math.hypot(x+f,y+g)+Math.hypot(x-f,y-g),10);
+  }
+ }
  for(const path of plots['mc-hyperbola'].paths.slice(0,2))for(const [x,y]of path.points)near(x*x/9-y*y/16,1);
  for(const [i,e] of lessons.find(l=>l.slug==="mc-parabola").examples.entries()){
   const task=e.steps[1].drawing.task,{focus,foot,at,directrix}=parabolaModel(task);

@@ -3,17 +3,17 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {between,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {parabolaModel,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
+import {ellipseModel,parabolaModel,type EllipseTask,type ParabolaTask,type ConicTask} from "../content/conic-constructions";
 export type {ConicTask};
 
 const guide="#7892ac",o:Point=[178,108];
 const map=(scale:number)=>([x,y]:Point):Point=>[o[0]+scale*x,o[1]-scale*y];
-function Axes(){
+function Axes({cy=108}:{cy?:number}){
   return <>
-    <path d="M16 108H312M178 202V30" stroke={guide} strokeWidth="1.5" fill="none"/>
-    <Label x={333} y={108} tex="x" color={ink}/>
+    <path d={`M16 ${cy}H312M178 ${cy*2-14}V30`} stroke={guide} strokeWidth="1.5" fill="none"/>
+    <Label x={333} y={cy} tex="x" color={ink}/>
     <Label x={178} y={14} tex="y" color={ink}/>
-    <Label x={159} y={128} tex="O" color={ink}/>
+    <Label x={159} y={cy+20} tex="O" color={ink}/>
   </>;
 }
 function Parabola({task,t}:{task:ParabolaTask;t:number}){
@@ -52,8 +52,44 @@ function Parabola({task,t}:{task:ParabolaTask;t:number}){
   </svg>;
 }
 
+function Ellipse({task,t}:{task:EllipseTask;t:number}){
+  const {a,b,vertical}=task,{rx,ry,c,axis}=ellipseModel(task);
+  const u=vertical?17:21,cy=122;
+  const at=(s:number,r:number):Point=>{const [x,y]=axis(s,r);return [178+u*x,cy-u*y];};
+  const p=at(0,b),angle=phase(t,.08,.64)*Math.acos(b/a);
+  const f=at(c,0),end=phase(t,.65,.75),triangle=phase(t,.75,.91);
+  return <svg viewBox="0 0 356 244" role="img" data-time={t}
+    aria-label={`短軸の端 P を中心に、長さ ${a} の線分を左右に振ります。長軸との交点が二つの焦点です。直角三角形の斜辺が ${a}、短い方の半径が ${b}、中心と焦点の距離が ${c} です。`}>
+    <Axes cy={cy}/>
+    <ellipse cx="178" cy={cy} rx={u*rx} ry={u*ry} stroke={ink} fill="none" strokeWidth="2.5"/>
+    <path opacity={triangle} d={`M178 ${cy}L${p}L${f}Z`} stroke={teal} strokeWidth="2.2" fill="#e1f2ee"/>
+    <path opacity={triangle} d="M178 111h11v11" stroke={ink} strokeWidth="1.6" fill="none"/>
+    {[-1,1].map(sign=>{
+      const q=at(sign*a*Math.sin(angle),b-a*Math.cos(angle));
+      const sweep=Number(vertical===(sign===1));
+      return <g key={sign}>
+        <path opacity={1-triangle} d={`M${at(0,b-a)}A${a*u} ${a*u} 0 0 ${sweep} ${q}`}
+          fill="none" stroke={gold} strokeWidth="2.2" strokeDasharray="4 3"/>
+        <line opacity={sign===1?1:1-triangle} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={gold} strokeWidth="3"/>
+        <circle data-focal-sweep={sign} cx={q[0]} cy={q[1]} r="4.6" fill={gold}/>
+        <g opacity={end}>
+          <Label tex={sign>0?"F_2":"F_1"} x={vertical?153:178+71*sign} y={vertical?cy-55*sign:cy+22} color={gold}/>
+        </g>
+      </g>;
+    })}
+    <circle cx={p[0]} cy={p[1]} r="4.5" fill={ink}/>
+    <Label tex="P" x={vertical?269:147} y={vertical?104:22} color={ink}/>
+    <g opacity={triangle}>
+      <Label tex={String(a)} x={vertical?226:225} y={vertical?78:68} color={gold}/>
+      <Label tex={String(b)} x={vertical?214:157} y={vertical?142:82} color={teal}/>
+      <Label tex={String(c)} x={vertical?157:210} y={vertical?99:142} color={teal}/>
+    </g>
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ConicTask;reduced:boolean}){
   const t=useSweep(reduced,3450);
+  if(task.mode==="ellipse")return <Ellipse t={t} task={task}/>;
   return <Parabola t={t} task={task}/>;
 }
 export default function ConicSteps({task}:{task:ConicTask}){

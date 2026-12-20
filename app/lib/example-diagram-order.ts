@@ -6,7 +6,6 @@ const figures:Record<string,(number|null)[]>={
   // Compare the number line or graph with the conclusion just obtained.
   // A diagram that already contains the count or the requested length
   // belongs after the decision. Keep the givens for constructions in view.
-  "mc-ellipse":[3],
   "mc-hyperbola":[3],
   "mc-parametric-elimination":[null,2],
   "mc-parametric-ellipse":[2],

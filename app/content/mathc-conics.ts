@@ -1,4 +1,4 @@
-import {focalExample} from "./conic-constructions";
+import {ellipseExample,focalExample} from "./conic-constructions";
 import {root} from "./math1-trig-authoring";
 import {C,S,m,q,nums,f,finish} from "./mathc-authoring";
 import {ellipseTangent,hyperbolaTangent} from "./mathc-extra-skills";
@@ -34,7 +34,12 @@ export const conicBanks=[
   {...S("vertical","縦に開く放物線","二つの座標の役割を交換します。",nums.map(n=>parabola(n,true))),
    example:focalExample(true,-5)}
  ],sec[0]),
- C(chapter,"ellipse","楕円の軸と焦点","二つの焦点までの距離の和が一定になる曲線です。",[m`焦点 $(\pm c,0)$ までの距離の和が $2a$、$a>c>0$ のとき楕円になります。$b^2=a^2-c^2$ と置くと $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$。`,m`距離を $d_1,d_2$ とすると $d_1+d_2=2a$、二乗の差から $d_1-d_2=\frac{2cx}{a}$（左の焦点からを $d_1$ とする）。よって $d_1=a+\frac{cx}{a}$ を二乗して標準形へ整理できます。逆に標準形では $|x|\leqq a$ なのでこの二つの距離の式は正となり、元の和に戻ります。`],m`長軸の両端では二距離の和が長軸の長さ $2a$ になります。短軸の端では両方の距離が $a$ なので $c^2=a^2-b^2$ です。`,[S("horizontal","長軸が横の楕円","軸と焦点を同じ方向に置きます。",nums.map(n=>ellipse(n))),S("vertical","長軸が縦の楕円","大きい分母が付く文字を見ます。",nums.map(n=>ellipse(n,true)))],sec[0]),
+ C(chapter,"ellipse","楕円の軸と焦点","二つの焦点までの距離の和が一定になる曲線です。",[m`焦点 $(\pm c,0)$ までの距離の和が $2a$、$a>c>0$ のとき楕円になります。$b^2=a^2-c^2$ と置くと $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$。`,m`距離を $d_1,d_2$ とすると $d_1+d_2=2a$、二乗の差から $d_1-d_2=\frac{2cx}{a}$（左の焦点からを $d_1$ とする）。よって $d_1=a+\frac{cx}{a}$ を二乗して標準形へ整理できます。逆に標準形では $|x|\leqq a$ なのでこの二つの距離の式は正となり、元の和に戻ります。`],m`長軸の両端では二距離の和が長軸の長さ $2a$ になります。短軸の端では両方の距離が $a$ なので $c^2=a^2-b^2$ です。`,[
+  {...S("horizontal","長軸が横の楕円","軸と焦点を同じ方向に置きます。",nums.map(n=>ellipse(n))),
+   example:ellipseExample(false)},
+  {...S("vertical","長軸が縦の楕円","大きい分母が付く文字を見ます。",nums.map(n=>ellipse(n,true))),
+   example:ellipseExample(true)}
+ ],sec[0]),
  C(chapter,"hyperbola","双曲線の頂点と漸近線","二つの焦点までの距離の差の絶対値が一定になります。",[m`焦点 $(\pm c,0)$ までの距離の差の絶対値が $2a$、$c>a>0$ のとき、$b^2=c^2-a^2$ として $\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$。`,m`右側の曲線で左焦点への距離を $d_1$ とすると $d_1-d_2=2a$、$d_1^2-d_2^2=4cx$ より $d_1+d_2=\frac{2cx}{a}$。$d_1=\frac{cx}{a}+a$ を二乗して整理します。逆に標準形の右側の曲線は $x\geqq a$ なので、得た距離は正。左側の曲線は対称移動で同じ絶対値条件を満たします。`],m`$\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$ の頂点は $(\pm a,0)$、焦点は $(\pm\sqrt{a^2+b^2},0)$。漸近線は $y=\pm\frac ba x$ です。`,[S("horizontal","左右に開く双曲線","正の二乗の項を見て、左右に開くか上下に開くかを判断します。",nums.map(n=>hyperbola(n))),S("vertical","上下に開く双曲線","漸近線の傾きも座標に合わせます。",nums.map(n=>hyperbola(n,true)))],sec[0]),
  C(chapter,"conic-shift","二次曲線の平行移動","曲線と一緒に、中心・焦点・準線を動かします。",[m`横に $h$、縦に $k$ 動かした曲線は、元の式の $x,y$ を $x-h,y-k$ に置き換えます。`,m`括弧内の符号だけを暗記せず、移動後から移動量を引いて元へ戻すと考えます。焦点や準線も同じ移動をします。`],m`移動後の点 $(x,y)$ から移動量 $(h,k)$ を引くと元の点です。元の式に $(x-h,y-k)$ を入れます。`,[S("parabola","頂点と焦点の移動","基準の放物線へ戻して考えます。",nums.map(n=>shift(n))),S("ellipse","式を移動する","元の式の二つの座標を置き換えます。",nums.map(n=>shift(n,true)))],sec[1]),
  C(chapter,"conic-intersection","曲線と直線の共有点","同時に成り立つ二つの式を、代入して解きます。",[m`共有点の座標は、曲線と直線の両方の式を満たします。代入後に二次方程式になれば、実数解の個数が共有点の個数に対応します。`,m`代入して $x^2=k$ になったら、$k>0$ では $x=\pm\sqrt{k}$ の二つを調べます。$k=0$ なら $x=0$ だけ、$k<0$ なら実数解はありません。`],m`一方の式をもう一方に代入すると、二つを同時に満たす座標だけが残ります。各解に対応するもう一方の座標も求めます。`,[S("two","二つの共有点","二乗から正負両方の根を取ります。",nums.map(n=>intersection(n))),S("none","共有点がない場合","実数の二乗が非負であることを使います。",nums.map(n=>intersection(n,true)))],sec[1]),
