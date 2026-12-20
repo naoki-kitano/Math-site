@@ -8,8 +8,8 @@ type Support=Lesson["supplements"][number];
 const support=(id:string,title:string,text:string,tex:string,check:string,answer:string):Support=>({id,title,text,tex,check,answer});
 export const math3Chapter5Lessons:Lesson[]=[];
 export const math3Chapter5Exercises:Exercise[]=[];
-function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:Support[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string){
- const lesson:Lesson={slug:"m3-"+slug,title,basicsTitle:title,chapter:"微分の応用",subject:"数学III",description,introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"前提を確かめる"}]};
+function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:Support[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string,operationAt?:Lesson["operationAt"]){
+ const lesson:Lesson={slug:"m3-"+slug,title,basicsTitle:title,chapter:"微分の応用",subject:"数学III",description,introduction,rule,examples,supplements,operationAt,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"前提を確かめる"}]};
  math3Chapter5Lessons.push(lesson);
  for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)
   items.forEach((item,i)=>math3Chapter5Exercises.push({id:lesson.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:lesson.slug,stage,family:item.family,repair:item.family,kind:"paper",answerInSteps:true,...problemContent(item)}));
@@ -89,7 +89,7 @@ add("unknown-contact","接点が未知の接線","接点を文字で置き、そ
  m`「ある点を通る接線」では、その点が接点とは限りません。接線が通る点と、曲線に触れる点を分けます。`,
  m`接点の横の座標を $t$ と置けば、縦の座標は $f(t)$、接線の傾きは $f'(t)$。まず $y-f(t)=f'(t)(x-t)$ と書き、指定された点を代入します。`
 ],m`接点の横の座標を $t$ と置き、通過条件や傾きの条件を $t$ の方程式にします。求まった各接点から接線を書きます。`,[
- ex("傾きから接点を求める",m`直線 $y=mx-1$ が $y=x^2$ に接するとき、$m$ と接点の座標をすべて求めなさい。`,m`接点を $(t,t^2)$ とします。そこでの傾きは $2t$ なので、$m=2t$ が必要です。`,m`接点は直線上にあるので $t^2=mt-1$。$m=2t$ を代入すると $t^2=2t^2-1$ より $t=\pm1$。`,m`$m=2$ のとき接点は $(1,1)$、$m=-2$ のとき $(-1,1)$。どちらも高さと傾きが一致します。`),
+ {...ex("傾きから接点を求める",m`直線 $y=mx-1$ が $y=x^2$ に接するとき、$m$ と接点の座標をすべて求めなさい。`,m`接点を $(t,t^2)$ とします。そこでの傾きは $2t$ なので、$m=2t$ が必要です。`,m`接点は直線上にあるので $t^2=mt-1$。$m=2t$ を代入すると $t^2=2t^2-1$ より $t=\pm1$。`,m`$m=2$ のとき接点は $(1,1)$、$m=-2$ のとき $(-1,1)$。どちらも高さと傾きが一致します。`),id:"common-intercept"},
  ex("平行という条件から接点を探す",m`$y=e^x$ の接線で、直線 $y=x$ と平行なものを求めなさい。`,m`平行な直線は傾きが等しいことを使います。`,m`$f'(t)=e^t=1$ より $t=0$。接点 $(0,1)$ での接線は $y-1=x$。`,m`$y=x+1$。傾きが $1$ なので $y=x$ と平行です。`)
 ],[
  support("through-point","通る点を接線の式に代入する",m`接点 $(t,f(t))$ と指定点 $(p,q)$ を区別します。接点で微分可能なら、指定点を接線の式に代入して $t$ を求められます。`,m`q-f(t)=f'(t)(p-t)`,m`$(0,-4)$ を通る $y=x^2$ の接線は？`,m`$y=2tx-t^2$ に代入し $t^2=4$。$t=\pm2$ から $y=4x-4$ と $y=-4x-4$。`),
@@ -110,7 +110,7 @@ add("unknown-contact","接点が未知の接線","接点を文字で置き、そ
 ],[
  through({p:0,q:-2,c:2},m`$(0,-2)$ を通る $y=x^2+2$ の接線をすべて求めなさい。`,m`$y=4x-2$、$y=-4x-2$。`,m`$-t^2+2=-2$ より $t=\pm2$。それぞれ接線の式に戻すと、`),
  q("parallel",m`$y=\dfrac1x$ の傾き $-1$ の接線をすべて求めなさい。`,m`$y=-x+2$、$y=-x-2$。`,m`$-\dfrac1{t^2}=-1$、$t\ne0$ を解きます。`,m`$t=\pm1$。接点 $(1,1)$、$(-1,-1)$ を使います。`)
-],"m3-tangent-at-point");
+],"m3-tangent-at-point",{example:"common-intercept",position:"after"});
 
 add("linear-approximation","接線による一次近似","基準点の高さに、そこからの横の変化と接線の傾きの積を加えます。",[
  m`計算しやすい点の近くでは、曲線の値を接線の値で近似できます。`,
@@ -578,7 +578,8 @@ math3Chapter5Lessons.push({
  introduction:[m`微分して得た式から、傾き・増減・凹凸のどれを調べるかを選びます。`,m`答えの値だけでなく、定義域や等号が成り立つ条件も確かめましょう。`],
  rule:m`求められている量を確認し、途中式と判断の理由を書きます。`,
  guidedAfterExamples:true,
- examples:[sampleExtrema,sampleRoots],
+ examples:[{...sampleExtrema,id:"bounded-extrema"},sampleRoots],
+ operationAt:{example:"bounded-extrema",position:"after"},
  supplements:math3Chapter5Lessons.flatMap(l=>l.supplements.map(s=>({...s,id:l.slug+"-"+s.id})))
 });
 ["m3-tangent-at-point-ready-2-v1","m3-monotonicity-extrema-ready-1-v1"].forEach((id,i)=>{

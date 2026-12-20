@@ -11,7 +11,7 @@ export const math3ApplicationFigures:Record<string,Record<number,Diagram>>={
   points:[{x:0,y:1,label:m`$(0,1)$`}]},
  1:{title:"水平な接線と鉛直な法線",description:m`$(0,1)$ で接線は $y=1$、法線は $x=0$ です。`,xRange:[-2,2],yRange:[-1,2],curves:[{label:m`$y=\cos x$`,value:Math.cos},{label:m`接線 $y=1$`,value:()=>1,color:blue}],segments:[{from:[0,-1],to:[0,2],label:m`法線 $x=0$`,color:orange}],points:[{x:0,y:1,label:m`$(0,1)$`}]}
  },
- "m3-unknown-contact":{0:{title:"同じ点を通る二つの接線",description:m`$y=mx-1$ はどれも $(0,-1)$ を通ります。この点と、放物線上の二つの接点を区別します。`,xRange:[-2,2],yRange:[-2,4],curves:[{label:m`$y=x^2$`,value:x=>x*x},{label:m`$y=2x-1$`,value:x=>2*x-1,color:blue},{label:m`$y=-2x-1$`,value:x=>-2*x-1,color:orange}],points:[{x:0,y:-1,label:m`共通の通過点 $(0,-1)$`},{x:1,y:1,label:m`右の接点 $(1,1)$`},{x:-1,y:1,label:m`左の接点 $(-1,1)$`}]}},
+ "m3-unknown-contact":{0:{title:"同じ点を通る二つの接線",integrated:true,description:m`$y=mx-1$ はどれも $(0,-1)$ を通ります。この点と、放物線上の二つの接点を区別します。`,xRange:[-2,2],yRange:[-2,4],curves:[{label:m`$y=x^2$`,value:x=>x*x},{label:m`$y=2x-1$`,value:x=>2*x-1,color:blue},{label:m`$y=-2x-1$`,value:x=>-2*x-1,color:orange}],points:[{x:0,y:-1,label:m`共通の通過点 $(0,-1)$`},{x:1,y:1,label:m`右の接点 $(1,1)$`},{x:-1,y:1,label:m`左の接点 $(-1,1)$`}]}},
  "m3-linear-approximation":{0:{title:"近くの曲線を接線で近似",description:m`$x=4.1$ で接線の高さは $2.025$。曲線とはほとんど重なって見えます。`,xRange:[2,6],yRange:[1,3],curves:[{label:m`$y=\sqrt{x}$`,value:Math.sqrt},{label:m`接線 $y=\dfrac{x}{4}+1$`,value:x=>x/4+1,color:blue,dashed:true}],points:[{x:4,y:2,label:m`基準点 $(4,2)$`}]}},
  "m3-mean-value-theorem":{0:{title:"割線と接線が平行になる位置",description:m`両端を結ぶ割線と、$(2,2)$ での接線は、どちらも傾きが $-1$ です。`,
   xRange:[-.5,5.5],yRange:[-.5,5.5],keyTicks:{x:[1,2,4],y:[1,2,4]},

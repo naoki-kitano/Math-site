@@ -10,8 +10,8 @@ const s=(id:string,title:string,text:string,tex:string,check:string,answer:strin
 export const math3Chapter8Lessons:Lesson[]=[];
 export const math3Chapter8Exercises:Exercise[]=[];
 export const math3IntegralApplicationOrder=["signed-area","between-curves","area-splitting","horizontal-area","cross-section-volume","disk-volume","washer-volume","rotation-direction","graph-length","parametric-length","parametric-area","displacement-distance"].map(x=>"m3-"+x);
-function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:S[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string){
- const l:Lesson={slug:"m3-"+slug,title,description,basicsTitle:title,subject:"数学III",chapter:"積分の応用",introduction,rule,examples,supplements,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"関連する基礎"}]};
+function add(slug:string,title:string,description:string,introduction:string[],rule:string,examples:Example[],supplements:S[],ready:Q[],guided:Q[],practice:Q[],review:Q[],prerequisite:string,operationAt?:Lesson["operationAt"]){
+ const l:Lesson={slug:"m3-"+slug,title,description,basicsTitle:title,subject:"数学III",chapter:"積分の応用",introduction,rule,examples,supplements,operationAt,guidedAfterExamples:true,prerequisites:[{slug:prerequisite,label:"関連する基礎"}]};
  math3Chapter8Lessons.push(l);
  for(const [stage,items] of [["ready",ready],["guided",guided],["practice",practice],["review",review]] as const)items.forEach((a,i)=>math3Chapter8Exercises.push({id:l.slug+"-"+stage+"-"+(i+1)+"-v1",lesson:l.slug,stage,family:a.family,repair:a.family,kind:"paper",answerInSteps:true,...problemContent(a)}));
 }
@@ -699,7 +699,7 @@ add("integral-applications-check","積分の応用の総確認","何を足すか
  m`面積なら帯の長さ、体積なら断面積、曲線の長さなら小線分、道のりなら速さを考えます。図形や運動の範囲を決め、一片の量を積分します。`,
  m`上下・左右・回転軸・進む向きを確かめます。求めた量が面積・体積・長さなら非負か、変位なら向きと合う符号かを確認します。`
 ],m`式を立てる問題では、式とその根拠を示します。計算する問題では、区間と条件を保って最後まで求めます。`,[
- ex("上下の入れ替わりで区切る",splitExample),
+ {...ex("上下の入れ替わりで区切る",splitExample),id:"three-strips"},
  ex("縦の線分を回して断面を作る",washerExample)
 ],supplements,[picked("horizontal-area","ready-1"),picked("disk-volume","ready-1")],chapterGuides,
- math3ApplicationCheckSelection.map(([slug,p,,variant])=>picked(slug,p,variant)),math3ApplicationCheckSelection.map(([slug,,r])=>picked(slug,r)),"m3-displacement-distance");
+ math3ApplicationCheckSelection.map(([slug,p,,variant])=>picked(slug,p,variant)),math3ApplicationCheckSelection.map(([slug,,r])=>picked(slug,r)),"m3-displacement-distance",{example:"three-strips",position:"after"});

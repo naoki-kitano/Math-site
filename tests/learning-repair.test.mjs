@@ -67,6 +67,22 @@ test('a comparison using the second example follows its solution, before the new
  assert.deepEqual(order.slice(0,3),['example-0','operation','guided-0']);
 });
 
+test('the moving model checks the worked contacts, extrema and strip order before independent use',()=>{
+ for(const [slug,id] of [
+   ['m3-unknown-contact','common-intercept'],
+   ['m3-applications-check','bounded-extrema'],
+   ['m3-integral-applications-check','three-strips']
+ ]){
+   const lesson=lessons.find(l=>l.slug===slug);
+   assert.equal(lesson.examples[0].id,id);
+   const order=ids(path(slug).tasks);
+   const start=order.indexOf('basics');
+   assert.ok(start>=0);
+   assert.deepEqual(order.slice(start,start+6),
+     ['basics','example-0','operation','guided-0','example-1','guided-1'],slug);
+ }
+});
+
 test('one curriculum route chooses the exact preparation, application, example and practice order',()=>{
  const checks=[],warm=[];
  for(const l of lessons){
