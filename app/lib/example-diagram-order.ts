@@ -6,7 +6,6 @@ const figures:Record<string,(number|null)[]>={
   // Compare the number line or graph with the conclusion just obtained.
   // A diagram that already contains the count or the requested length
   // belongs after the decision. Keep the givens for constructions in view.
-  "mc-data-representation":[2],
   "jr-linear-function":[2],
   "jr-quadratic-function":[2],
   "coordinate-conditions":[2,2],

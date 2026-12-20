@@ -546,6 +546,18 @@ test('complex quotients use both directions, and polar angles respect the specif
   }
  }
 });
+test('worked charts preserve the counts and time order in each problem',async()=>{
+ const {ranked,bubbleSize}=await get('chart-constructions');
+ const [pareto,bubble,days]=lessons.find(l=>l.slug==='mc-data-representation').examples;
+ const {bars,total}=ranked(pareto.steps[0].drawing.task);
+ assert.equal(total,20);
+ assert.deepEqual(bars.map(b=>[b.name,b.share]),[['開室時間',45],['座席',75],['蔵書',100]]);
+ assert.match(pareto.steps[0].tex,/75/);
+ assert.deepEqual(bubbleSize(bubble.steps[0].drawing.task),{ratio:4,scale:2,next:4});
+ const {visits}=days.steps[0].drawing.task;
+ assert.equal(visits.length,7);
+ assert.ok(days.prompt.includes(visits.join(','))&&visits[3]<visits[4]&&visits[4]<visits[5]);
+});
 test('Pareto and bubble answer sets depend on rank, total and area',()=>{
  const ranks=new Set(),percentages=new Set(),radii=new Set();
  for(const item of qs('data-representation','pareto')){

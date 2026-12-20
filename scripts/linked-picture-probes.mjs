@@ -89,6 +89,12 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===6,"four points and two angles");
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
+    }else if(kind==="chart-steps"){
+      check(labels.length===({requests:9,bubble:4,week:5})[task.mode],"quantities and scale");
+      const words=all(".moving-label").filter(n=>!n.querySelector("[data-tex]"));
+      const expected=task.mode==="requests"?["件数","累積比率","開室時間","座席","蔵書"]:task.mode==="week"?["人数",...Array.from("月火水木金土日")]:["30人","120人"];
+      check(words.map(n=>n.textContent).join(",")===expected.join(","),"matching categories");
+      for(const n of words)check(n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1,"chart text overflow "+n.textContent);
     }else if(kind==="parametric-steps"){
       check(labels.length===(task.mode==="ellipse"?(task.half?11:12):task.mode==="projection"?7:task.mode==="bearing"?6:task.mode==="abscissa"||task.mode==="diameter"?8:9),"input, axes and paired coordinates");
     }else if(kind==="conic-steps"){
@@ -198,10 +204,10 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n+` (${a.left},${a.right}) vs (${b.left},${b.right})`);
       }
     }
-    if(["parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["chart-steps","parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],polyline[data-route],polyline[data-allowed],polyline[data-excluded],polyline[data-locus],polyline[data-right-mark],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
+      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],polyline[data-route],polyline[data-week],polyline[data-cumulative],polyline[data-allowed],polyline[data-excluded],polyline[data-locus],polyline[data-right-mark],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
       for(const {name,box:p,hidden} of labels){
@@ -3107,6 +3113,41 @@ export async function sampleLinked(svg,{kind,task}){
       if(l.hasAttribute("data-visited")&&j===64){compare(a,x);compare(b,y)}
     }
   }
+  function chartSteps(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const lerp=(a,b,k)=>a+(b-a)*k;
+    if(task.mode==="requests"){
+      const items=task.items.slice().sort((a,b)=>b.count-a.count),sum=items.reduce((n,x)=>n+x.count,0);
+      const bars=all("[data-bar]");check(bars.length===3,"three request categories");
+      let count=0;
+      const points=items.map(({count:value},i)=>{
+        const rect=bars[i];
+        compare(val(rect,"height"),value*15);compare(val(rect,"y"),192-15*value);
+        count+=value;
+        return [val(rect,"x")+val(rect,"width")/2,192-150*count/sum];
+      });
+      const s=2*phase(.09,.85),i=Math.min(1,Math.floor(s)),k=s-i;
+      compare(attr("[data-current]","cx"),lerp(points[i][0],points[i+1][0],k));
+      compare(attr("[data-current]","cy"),lerp(points[i][1],points[i+1][1],k));
+      const plot=required("[data-cumulative]").points;
+      for(let j=0;j<=i;j++){compare(plot.getItem(j).x,points[j][0]);compare(plot.getItem(j).y,points[j][1])}
+    }else if(task.mode==="bubble"){
+      const [small,large]=all("[data-size]"),ratio=val(large,"r")/val(small,"r");
+      const [left,right]=all("rect");
+      compare(val(left,"width"),2*val(small,"r"));compare(val(right,"height"),2*val(large,"r"));
+      compare(ratio,lerp(1,Math.sqrt(task.after/task.people),phase(.09,.74)));
+      if(t>=.75)compare(ratio**2,task.after/task.people);
+    }else{
+      const k=phase(.05,.88)*6,i=Math.min(5,Math.floor(k));
+      const dots=all("[data-day]");
+      check(dots.length===7,"all days");
+      dots.forEach((dot,j)=>{
+        compare(val(dot,"cx"),57+44*j);compare(val(dot,"cy"),192-task.visits[j]*3.75);
+      });
+      compare(attr("[data-current]","cx"),57+44*k);
+      compare(attr("[data-current]","cy"),192-3.75*lerp(task.visits[i],task.visits[i+1],k-i));
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -5885,6 +5926,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="complex-steps")complexSteps(t);
       else if(kind==="conic-steps")conicSteps(t);
       else if(kind==="parametric-steps")parametricSteps(t);
+      else if(kind==="chart-steps")chartSteps(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
