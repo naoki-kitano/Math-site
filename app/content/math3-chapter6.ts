@@ -681,8 +681,8 @@ const partsSample=chapterTask("parts-log",
  m`$\int x\log(x^2+2)\,dx$ を部分積分で求め、微分して確かめなさい。実数全体で考えます。`,
  m`$u=\log(x^2+2)$ を微分すると $u'=\frac{2x}{x^2+2}$。$v'=x$ とし、$u'v$ で分母が消えるように $v$ を選びます。`,
  {title:"",drawing:{kind:"primitive",task:1},
-  text:m`$x$ の原始関数に $1$ を足して $v=\frac{x^2+2}{2}$ とします。上下にずらしても傾きは同じで、$v'=x$ です。`},
- m`$(uv)'=u'v+uv'$ です。$u'v=x$ なので、求める $uv'$ の積分は $uv-\int x\,dx$ です。`,
+  text:m`$\frac{x^2}{2}$ に $1$ を足して $v=\frac{x^2+2}{2}$ とすれば、分母の $x^2+2$ と約分できます。傾きは変わらないので $v'=x$ のままです。`},
+ m`$(uv)'=u'v+uv'$ と $u'v=x$ から、$\int uv'\,dx=uv-\int x\,dx$ です。`,
  m`答えは $\frac{x^2+2}{2}\log(x^2+2)-\frac{x^2}2+C$。微分すると $x\log(x^2+2)+x-x$ で元に戻ります。`);
 const chapterGuides=[
  chapterTask("m3-log-derivative-integrals-log-form",

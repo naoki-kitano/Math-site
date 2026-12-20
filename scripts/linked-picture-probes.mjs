@@ -152,6 +152,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="opposite-areas"){
+      check(labels.length===10,"line, axes, intercept, ends, heights and both signs");
+      for(const k of ["x","y","y=2x-1","-1","2","\\frac12","3","-3","-","+"])check(labels.some(l=>l.name===k),"missing "+k);
     }else if(kind==="fence-change"){
       const t=val(svg,"data-time");
       check(svg.textContent.includes("壁")&&labels.length===(t<=.16||t>=.84?4:t>=.65?2:0),"wall and the three sides");
@@ -3947,6 +3950,38 @@ export async function sampleLinked(svg,{kind,task}){
       check(area.startsWith((side*side*(t<=.16?1:9/8))+"\\,"),"enclosed area");
     }
   }
+  function oppositeAreas(t){
+    const height=required('[data-tex="3"] .katex-html');
+    const guide=required("path[stroke-dasharray]"),matrixToScreen=guide.getScreenCTM(),box=r(height);
+    for(let d=0;d<=guide.getTotalLength();d++){
+      const {x,y}=guide.getPointAtLength(d).matrixTransform(matrixToScreen);
+      check(x<box.left||x>box.right||y<box.top||y>box.bottom,"height label overlaps the guide");
+    }
+    const start=required("[data-source-region]"),end=required("[data-target-region]"),copy=required("[data-rotated]");
+    const px=attr("[data-pivot]","cx"),py=attr("[data-pivot]","cy");
+    compare(px,155+30*.5);compare(py,120);
+    const matrix=copy.transform.baseVal.getItem(0).matrix;
+    const move=p=>[matrix.a*p.x+matrix.c*p.y+matrix.e,matrix.b*p.x+matrix.d*p.y+matrix.f];
+    const points=e=>Array.from({length:3},(_,i)=>e.points.getItem(i));
+    const [a,b,c]=points(copy).map(move);
+    compare(a[0],px);compare(a[1],py);
+    for(const [i,e] of [start,end].entries()){
+      const [pivot,foot,tip]=points(e);
+      const x=i?task.right:task.left;
+      compare(pivot.x,px);compare(pivot.y,py);
+      compare((foot.x-155)/30,x);compare(foot.y,py);
+      compare(tip.x,foot.x);compare((py-tip.y)/30,2*x-1);
+      compare(Math.abs((tip.x-px)*(py-tip.y))/1800,9/4);
+    }
+    compare(Math.hypot(b[0]-px,b[1]-py),45);
+    compare(Math.hypot(c[0]-b[0],c[1]-b[1]),90);
+    compare(Math.hypot(c[0]-px,c[1]-py),Math.hypot(45,90));
+    if(t<=.18||t>=.83){
+      for(const [i,p] of points(t<=.18?start:end).entries()){
+        compare([a,b,c][i][0],p.x);compare([a,b,c][i][1],p.y);
+      }
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6751,6 +6786,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="difference-quotient")differenceQuotient(t);
       else if(kind==="tangent-change")tangentChange(t);
       else if(kind==="fence-change")fenceChange(t);
+      else if(kind==="opposite-areas")oppositeAreas(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
