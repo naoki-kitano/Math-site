@@ -18,10 +18,6 @@ export const limitFigures:Record<string,Record<number,Diagram>>={
  },
  "m3-one-sided-limits":{
   0:{title:"左と右で異なる高さ",description:"$x<0$ では $-1$、$x>0$ では $1$。$x=0$ の左右がつながりません。",xRange:[-3,3],yRange:[-2,2],curves:[{label:"$y=\\frac{|x|}{x}$（$x\\ne0$）",value:()=>-1,to:0},{label:"",value:()=>1,from:0}],points:[{x:0,y:-1,open:true,label:"左極限 $-1$"},{x:0,y:1,open:true,label:"右極限 $1$"}]},
-  1:{title:"分母の符号で向きが変わる",description:"縦軸の右では正に大きく、左では負に大きくなります。二つの枝はつながっていません。",xRange:[-3,3],yRange:[-4,4],curves:[{label:"$y=\\frac{1}{x}$（$x\\ne0$）",value:x=>1/x,to:-.02},{label:"",value:x=>1/x,from:.02}]}
- },
- "m3-limits-at-infinity":{
-  1:{title:"正負の無限遠で異なる近づき先",description:"$y=\\frac{\\sqrt{x^2+1}}{x}$ は、右の無限遠で $1$、左の無限遠で $-1$ に近づきます。",xRange:[-5,5],yRange:[-3,3],curves:[{label:"$y=\\frac{\\sqrt{x^2+1}}{x}$（$x\\ne0$）",value:x=>Math.sqrt(x*x+1)/x,to:-.03},{label:"",value:x=>Math.sqrt(x*x+1)/x,from:.03}],segments:[{from:[-5,1],to:[5,1],dashed:true,label:"漸近線 $y=1$、$y=-1$"},{from:[-5,-1],to:[5,-1],dashed:true}]}
  },
  "m3-continuity":{
   0:{title:"約分しても穴は残る",description:"元の式は $x=1$ で分母が $0$ です。",xRange:[-.7,2.7],yRange:[-.35,4],keyTicks:{x:[1,2],y:[1,2,3]},curves:[{label:"$y=x+1$（$x\\ne1$）",value:x=>x+1}],points:[{x:1,y:2,open:true,label:"欠けている点 $(1,2)$"}]},

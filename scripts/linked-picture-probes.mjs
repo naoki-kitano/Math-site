@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="limit-branches"){
+      check(labels.length===({near:8,far:6,factor:5})[task.mode],"axes, limits and common factors");
     }else if(kind==="sequence-limits"){
       check(labels.length===({translate:12,powers:15,bounds:8,growth:8})[task.mode],"sequence coordinates");
     }else if(kind==="term-and-sum"){
@@ -3768,6 +3770,37 @@ export async function sampleLinked(svg,{kind,task}){
       });
     }
   }
+  function limitBranches(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const seen=all("foreignObject [data-tex]").map(e=>e.dataset.tex).join(",");
+    if(task.mode==="factor"){
+      check(seen==="(x-1),(x-1),x-1,=,x-1","cancelling one pair");
+      const lines=all("line");
+      check(lines.length===2,"two factors to cross out");
+      lines.forEach((e,i)=>{
+        compare(val(e,"x2"),15+54*i+104*phase(.19,.55));
+        compare(val(e,"y2"),60+68*i-44*phase(.19,.55));
+      });
+      compare(attr("[data-result]","opacity"),phase(.59,.86));
+      return;
+    }
+    const far=task.mode==="far",p=phase(.06,.91);
+    check(seen===(far?"x,y,-4,-1,4,1":String.raw`x,y,-1,-2,-\infty,1,2,+\infty`),"ticks and direction");
+    check(all("[data-side]").length===2,"two disjoint branches");
+    all("[data-side]").forEach((g,i)=>{
+      const s=i?1:-1,pt=g.querySelector("[data-moving]"),dot=g.querySelector("circle");
+      const x=(val(pt,"cx")-187)/(far?29:52),y=(123-val(pt,"cy"))/(far?35:25);
+      compare(x,s*(far ? .4*12.5**p : 2.7/10**p));
+      compare(y,far?Math.sqrt(1+x*x)/x:1/x);
+      compare(val(dot,"cx"),val(pt,"cx"));compare(val(dot,"cy"),123);
+      const curve=g.querySelector("[data-curve]");
+      if(far)check(g.querySelector("[data-asymptote]").getAttribute("d")===`M187 ${123-35*s}H${i?345:18}`,"asymptote overlaps opposite tick");
+      if(t===0||t===1)for(const xy of curve.getAttribute("d").slice(1).split("L")){
+        const [u,v]=xy.split(" ").map(Number);
+        check((u-187)*s>0&&(123-v)*s>0,"curve crossed an axis");
+      }
+    });
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6567,6 +6600,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="function-routes")functionRoutes(t);
       else if(kind==="term-and-sum")termAndSum(t);
       else if(kind==="sequence-limits")sequenceLimits(t);
+      else if(kind==="limit-branches")limitBranches(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

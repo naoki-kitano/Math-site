@@ -287,7 +287,7 @@ test('function limit diagrams preserve holes, branches and strict mathematical l
   .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {limitFigures}=await import(url(compiled));
  const figures=Object.values(limitFigures).flatMap(Object.values);
- assert.equal(figures.length,9);
+ assert.equal(figures.length,7);
  assert.equal(limitFigures['m3-trigonometric-limits']?.[0],undefined);
  const walk=v=>{
   if(typeof v==='string'){for(const [,tex] of v.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});}
@@ -297,8 +297,12 @@ test('function limit diagrams preserve holes, branches and strict mathematical l
  walk(figures);
  assert.equal(limitFigures['m3-limit-and-value'][0].points[0].open,true);
  assert.equal(limitFigures['m3-limit-and-value'][1].points[1].y,5);
- for(const slug of ['m3-one-sided-limits','m3-limits-at-infinity','m3-intermediate-value']){
-  for(const curve of limitFigures[slug][1].curves)assert.ok((curve.to??1)<0||(curve.from??-1)>0);
+ for(const curve of limitFigures['m3-intermediate-value'][1].curves)assert.ok((curve.to??1)<0||(curve.from??-1)>0);
+ for(const [slug,mode] of [["m3-one-sided-limits","near"],["m3-limits-at-infinity","far"]]){
+   const drawing=lessons.find(l=>l.slug===slug).examples[1].steps[1].drawing;
+   assert.deepEqual(drawing.task,{mode});
+   assert.equal(drawing.kind,"limit-branches");
+   assert.equal(limitFigures[slug]?.[1],undefined);
  }
 });
 test('math III derivatives retain the approved order, volume and chapter-check coverage',async()=>{

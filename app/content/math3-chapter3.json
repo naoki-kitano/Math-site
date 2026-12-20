@@ -92,16 +92,24 @@
           ]
         },
         {
-          "title": "左右の結果を比較",
-          "prompt": "$\\frac{1}{x}$ の $x\\to0$ の振る舞いを左右から調べなさい。",
+          "title": "分母の符号で向きを決める",
+          "prompt": "$x$ を左右から $0$ に近づけると、$\\dfrac1x$ はそれぞれどうなりますか。",
           "steps": [
             {
               "title": "着目する",
-              "text": "逆数の符号は分母の符号で決まり、分母の絶対値が $0$ に近づくと大きさが増します。"
+              "text": "分母の絶対値が $0$ に近づくほど、逆数の絶対値は大きくなります。符号は分母と同じです。"
             },
             {
               "title": "計算して確かめる",
-              "text": "右からは $x>0$ なので $\\frac1x\\to+\\infty$。左からは $x<0$ なので $\\frac1x\\to-\\infty$。"
+              "text": "左からは $x<0$ なので $\\dfrac1x\\to-\\infty$。右からは $x>0$ なので $\\dfrac1x\\to+\\infty$ です。",
+              "tex": "\\lim_{x\\to0-0}\\dfrac1x=-\\infty,\\qquad\\lim_{x\\to0+0}\\dfrac1x=+\\infty",
+              "drawing": {
+                "kind": "limit-branches",
+                "task": {
+                  "mode": "near"
+                },
+                "workingTex": ""
+              }
             }
           ]
         }
@@ -155,16 +163,17 @@
           ]
         },
         {
-          "title": "分母の極限を確認する",
-          "prompt": "$\\lim_{x\\to1}\\frac{x^2+1}{x+2}$ を求めなさい。",
+          "title": "代入できる条件",
+          "prompt": "$\\displaystyle\\lim_{x\\to1}\\dfrac{x^2+1}{x+2}$ を求めなさい。",
           "steps": [
             {
               "title": "着目する",
-              "text": "商の極限で割れるか判断するため、分母の極限が$0$ でないかを確かめます。"
+              "text": "分母は $x+2\\to3\\ne0$。分子と分母にそれぞれ $x=1$ を代入できます。"
             },
             {
               "title": "計算して確かめる",
-              "text": "$x+2\\to3\\ne0$ なので $\\frac{1^2+1}{1+2}=\\frac{2}{3}$。"
+              "text": "分子の極限 $2$ を、分母の極限 $3$ で割ります。",
+              "tex": "\\dfrac{1^2+1}{1+2}=\\dfrac23"
             }
           ]
         }
@@ -218,16 +227,24 @@
           ]
         },
         {
-          "title": "約分後の形を読む",
-          "prompt": "$\\lim_{x\\to1}\\frac{(x-1)^2}{x-1}$ を求めなさい。",
+          "title": "因子が一つ残る",
+          "prompt": "$\\displaystyle\\lim_{x\\to1}\\dfrac{(x-1)^2}{x-1}$ を求めなさい。",
           "steps": [
             {
               "title": "着目する",
-              "text": "$x\\ne1$ では共通因子 $x-1$ を一つ約分できます。"
+              "text": "$x\\ne1$ なら $x-1$ で割れます。分子の二つの因子のうち、一つだけを約分します。",
+              "tex": "\\dfrac{(x-1)(x-1)}{x-1}=x-1",
+              "drawing": {
+                "kind": "limit-branches",
+                "task": {
+                  "mode": "factor"
+                },
+                "workingTex": ""
+              }
             },
             {
               "title": "計算して確かめる",
-              "text": "$x\\ne1$ で $\\frac{(x-1)^2}{x-1}=x-1\\to0$。"
+              "text": "残った $x-1$ は、$x\\to1$ で $0$ に近づきます。したがって極限は $0$ です。"
             }
           ]
         }
@@ -344,16 +361,25 @@
           ]
         },
         {
-          "title": "根号から出す符号",
-          "prompt": "$\\frac{\\sqrt{x^2+1}}{x}$ の正負の無限遠での極限を求めなさい。",
+          "title": "根号の外に出るのは絶対値",
+          "prompt": "$\\dfrac{\\sqrt{x^2+1}}{x}$ の $x\\to+\\infty$ と $x\\to-\\infty$ での極限を求めなさい。",
           "steps": [
             {
               "title": "着目する",
-              "text": "$\\sqrt{x^2}=|x|$ なので、根号から出す因子の符号を左右の無限遠で確かめます。"
+              "text": "$\\sqrt{x^2}=|x|$ です。残る根号の中で $\\dfrac1{x^2}\\to0$ となります。",
+              "tex": "\\dfrac{\\sqrt{x^2+1}}{x}=\\dfrac{|x|}{x}\\sqrt{1+\\dfrac1{x^2}}"
             },
             {
               "title": "計算して確かめる",
-              "text": "$\\frac{|x|}{x}\\sqrt{1+\\frac1{x^2}}$ の根号の部分は $1$ に近づきます。$\\frac{|x|}{x}$ は $x>0$ で $1$、$x<0$ で $-1$。極限は $x\\to+\\infty$ で $1$、$x\\to-\\infty$ で $-1$ です。"
+              "text": "$\\dfrac{|x|}{x}$ は右側で $1$、左側で $-1$。根号の部分はどちらも $1$ に近づくので、極限は順に $1,-1$ です。",
+              "tex": "x\\to+\\infty:\\ 1,\\quad x\\to-\\infty:\\ -1",
+              "drawing": {
+                "kind": "limit-branches",
+                "task": {
+                  "mode": "far"
+                },
+                "workingTex": ""
+              }
             }
           ]
         }

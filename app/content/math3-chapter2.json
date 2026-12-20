@@ -728,16 +728,18 @@
           ]
         },
         {
-          "title": "差の極限を求める",
-          "prompt": "$\\lim_{n\\to\\infty}(\\sqrt{n^2+6n}-n)$ を求めなさい。",
+          "title": "根号の差を積に変える",
+          "prompt": "$\\displaystyle\\lim_{n\\to\\infty}(\\sqrt{n^2+6n}-n)$ を求めなさい。",
           "steps": [
             {
               "title": "着目する",
-              "text": "分子・分母に $\\sqrt{n^2+6n}+n$ を掛けると、分子は $(n^2+6n)-n^2=6n$ です。"
+              "text": "分子と分母に二つの項の和を掛けると、分子の $n^2$ が消えます。",
+              "tex": "\\dfrac{(n^2+6n)-n^2}{\\sqrt{n^2+6n}+n}=\\dfrac{6n}{\\sqrt{n^2+6n}+n}"
             },
             {
               "title": "計算して確かめる",
-              "text": "$n>0$ なので分子・分母を $n$ で割ると、$\\dfrac{6n}{\\sqrt{n^2+6n}+n}=\\dfrac{6}{\\sqrt{1+\\frac{6}{n}}+1}\\to3$。"
+              "text": "$\\dfrac{6n}{\\sqrt{n^2+6n}+n}$ の分子と分母を $n$ で割ります。$n>0$ なので根号の中では $n^2$ で割ります。",
+              "tex": "\\dfrac{6}{\\sqrt{1+\\frac6n}+1}\\to\\dfrac6{1+1}=3"
             }
           ]
         }

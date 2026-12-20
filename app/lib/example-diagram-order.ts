@@ -22,8 +22,7 @@ const figures:Record<string,(number|null)[]>={
   "m3-functions-check":[null,3],
   // Show the original point before the change to its height.
   "m3-limit-and-value":[2,1],
-  "m3-one-sided-limits":[2,2],
-  "m3-limits-at-infinity":[null,2],
+  "m3-one-sided-limits":[2,null],
   // After cancellation the original graph still has a hole. Fill it next.
   "m3-continuity":[1,2],
   "m3-intermediate-value":[1,1],
