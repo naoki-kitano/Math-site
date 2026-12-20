@@ -90,7 +90,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="parametric-steps"){
-      check(labels.length===9,"input, axes and paired coordinates");
+      check(labels.length===(task.mode==="ellipse"?(task.half?11:12):9),"input, axes and paired coordinates");
     }else if(kind==="conic-steps"){
       check(labels.length===(({ellipse:9,hyperbola:task.view==="focus"?8:5,"move-parabola":8,"return-point":6,parabola:6,"circle-cut":task.x===3?7:5,"root-line":7,"right-tangent":7,"stretch-tangent":6})[task.mode]),"conic labels");
     }else if(kind==="complex-steps"){
@@ -201,7 +201,7 @@ export async function sampleLinked(svg,{kind,task}){
     if(["parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
-      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],polyline[data-route],polyline[data-excluded],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
+      const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],polyline[data-route],polyline[data-allowed],polyline[data-excluded],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
       const local=svg.getScreenCTM().inverse();
       const clip=["rate","slope-graph","fit-constant"].includes(kind)?required("clipPath rect"):null;
       for(const {name,box:p,hidden} of labels){
@@ -3017,6 +3017,36 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function parametricSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="ellipse"){
+      const {half}=task,k=phase(.06,.92),limit=half?Math.PI:2*Math.PI;
+      const angle=k*limit,inside=half||k<1;
+      compare(attr("[data-domain]","x1"),43);compare(attr("[data-domain]","x2"),half?171:299);
+      check((required("[data-end]").getAttribute("fill")==="white")===!half,"included right endpoint");
+      const position=all("[data-pos]"),input=all("[data-input]");
+      check(position.length===Number(inside)&&input.length===Number(inside),"no position for the excluded parameter");
+      if(inside){
+        compare(val(position[0],"cx"),175+88*Math.cos(angle));
+        compare(val(position[0],"cy"),101-66*Math.sin(angle));
+        compare(val(input[0],"cx"),43+128*angle/Math.PI);
+      }
+      const arrows=all("[data-direction]");
+      check(arrows.length===Number(angle>=Math.PI/4)+Number(angle>=Math.PI*1.25),"direction after passage");
+      for(const arrow of arrows){
+        const h=val(arrow,"data-direction"),p=arrow.points;
+        const [tip,left,right]=[0,1,2].map(j=>p.getItem(j));
+        const dx=tip.x-(left.x+right.x)/2,dy=tip.y-(left.y+right.y)/2;
+        compare(tip.x,175+88*Math.cos(h));compare(tip.y,101-66*Math.sin(h));
+        compare(Math.hypot(dx,dy),14);
+        check(-dx*Math.sin(h)-dy*Math.cos(h)>0,"counterclockwise arrow");
+        compare(3*dx*Math.cos(h)-4*dy*Math.sin(h),0);
+      }
+      const route=required("[data-arc]").points;
+      for(let i=0;i<=120;i+=10){
+        const p=route.getItem(i),theta=angle*i/120;
+        compare(p.x,175+88*Math.cos(theta));compare(p.y,101-66*Math.sin(theta));
+      }
+      return;
+    }
     const line=task.mode==="line",h=line?-3+5*phase(.07,.82):2*phase(.07,.82);
     const coords=(x,y)=>line?[(x-121)/14,(78-y)/14]:[(x-72)/25,(177-y)/25];
     const [x,y]=coords(attr("[data-pos]","cx"),attr("[data-pos]","cy"));

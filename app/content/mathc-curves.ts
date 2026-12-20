@@ -1,4 +1,4 @@
-import {traceExample} from "./parametric-constructions";
+import {ellipseTrace,traceExample} from "./parametric-constructions";
 import {C,S,m,q,nums,finish} from "./mathc-authoring";
 const chapter="媒介変数と極座標",sec=["媒介変数","極座標と曲線"];
 function eliminate(n:number,restricted=false){
@@ -31,7 +31,12 @@ export const curveBanks=[
   {...S("range","範囲を残す",m`$t$ の範囲を $y$ の条件へ書き換えます。`,nums.map(n=>eliminate(n,true))),
    example:traceExample(false)}
  ],sec[0]),
- C(chapter,"parametric-ellipse","円・楕円の媒介変数表示","角度を動かして、曲線上の点を順にたどります。",[m`$x=a\cos t,y=b\sin t$、$a,b>0$ は $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$ を満たします。$a=b$ なら円です。`,m`同じ方程式でも $t$ の範囲で描く部分が変わります。座標が同じ場所に戻ることと、その間の進む向きも読み取りましょう。`],m`$t$ を増やすと点は $(a,0)$ から $(0,b)$ へ進みます。$0\leqq t\leqq\pi$ なら $\sin t\geqq0$ なので上半分だけです。`,[S("whole","一周する範囲","正弦と余弦が一周することを使います。",nums.map(n=>trigCurve(n))),S("half","半周する範囲","正弦の符号から上下を決めます。",nums.map(n=>trigCurve(n,true)))],sec[0]),
+ C(chapter,"parametric-ellipse","円・楕円の媒介変数表示","角度を動かして、曲線上の点を順にたどります。",[m`$x=a\cos t,y=b\sin t$、$a,b>0$ は $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$ を満たします。$a=b$ なら円です。`,m`同じ方程式でも $t$ の範囲で描く部分が変わります。座標が同じ場所に戻ることと、その間の進む向きも読み取りましょう。`],m`$t$ を増やすと点は $(a,0)$ から $(0,b)$ へ進みます。$0\leqq t\leqq\pi$ なら $\sin t\geqq0$ なので上半分だけです。`,[
+  {...S("whole","一周する範囲","正弦と余弦が一周することを使います。",nums.map(n=>trigCurve(n))),
+   example:ellipseTrace(false)},
+  {...S("half","半周する範囲","正弦の符号から上下を決めます。",nums.map(n=>trigCurve(n,true))),
+   example:ellipseTrace(true)}
+ ],sec[0]),
  C(chapter,"polar-coordinates","極座標と直交座標","距離と角度の表し方を、横と縦の表し方へ変えます。",[m`極座標 $(r,\theta)$ は、原点からの距離 $r\geqq0$ と、正の横軸からの角度 $\theta$ です。$x=r\cos\theta,y=r\sin\theta$。`,m`原点以外では $r=\sqrt{x^2+y^2}$ を求め、$\cos\theta=\frac xr$ と $\sin\theta=\frac yr$ をともに満たす角度を選びます。原点では角度を一つに決められず、どの角度でも同じ点を表します。`],m`原点以外では、横と縦の符号から角度の候補を絞ります。原点では $r=0$ なので、どの角度でも同じ点です。`,[S("cartesian","横と縦へ直す","距離に余弦・正弦を掛けます。",nums.map(n=>polar(n))),S("polar","距離と角度へ直す","余弦と正弦の符号を両方確かめます。",nums.map(n=>polar(n,true)))],sec[1]),
  C(chapter,"polar-equation","極方程式で表す直線と円","距離と角度の式を、座標の関係へ読み替えます。",[m`$r\cos\theta=x,r\sin\theta=y,r^2=x^2+y^2$ を使います。`,m`式を変形するときに $r$ で割ると、原点を落とす可能性があります。まず掛け算で変換し、原点とそれ以外に分けて同じ図形か確かめます。`],m`$r$ で割る操作は $r=0$ を除きます。原点が元の条件を満たすかは、元の極方程式で確かめます。`,[S("line","横座標を読む","余弦との積を横座標へ置き換えます。",nums.map(n=>polarEquation(n))),S("circle","円の式へ直す","距離を掛け、平方完成します。",nums.map(n=>polarEquation(n,true)))],sec[1])
 ];

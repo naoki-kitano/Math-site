@@ -4,7 +4,7 @@ import {loadContent as get} from '../scripts/content-module.mjs';
 import katex from 'katex';
 const {mathCLessons:lessons,mathCExercises:exercises,mathCBanks:banks}=await get('mathc');
 const {circleCutModel,ellipseModel,hyperbolaModel,moveModel,parabolaModel,rootLineModel,stretchModel}=await get("conic-constructions");
-const {traceModel}=await get("parametric-constructions");
+const {ellipseTraceModel,traceModel}=await get("parametric-constructions");
 const {mathCPlots:plots}=await get('mathc-diagrams');
 const {mathCCorrespondence:scenes}=await get('mathc-correspondence');
 // Inline math in prose is delimited. A step's display equation is already TeX.
@@ -311,6 +311,18 @@ test('graph path counting and visual geometry',()=>{
   }
  }
  assert.throws(()=>parabolaModel({mode:"parabola",vertical:false,p:0}));
+ for(const [i,e] of lessons.find(l=>l.slug==="mc-parametric-ellipse").examples.entries()){
+  const {at,limit,includes}=ellipseTraceModel(e.steps[1].drawing.task);
+  assert.deepEqual(at(0),[4,0]);near(at(Math.PI/2)[1],3);
+  assert.ok(includes(0)&&includes(Math.PI)&&!includes(-.01));
+  assert.equal(includes(2*Math.PI),false);
+  assert.equal(includes(limit),i===1);
+  for(let j=0;j<=80;j++){
+   const [x,y]=at(j*limit/80);
+   near(x*x/16+y*y/9,1);
+   if(i)assert.ok(y>=-1e-13);
+  }
+ }
  for(const [i,e] of lessons.find(l=>l.slug==="mc-parametric-elimination").examples.entries()){
   const {at,current}=traceModel(e.steps[1].drawing.task);
   assert.deepEqual(at(current(0)),i?[0,3]:[0,-7]);
