@@ -46,16 +46,15 @@ function rootRange(left: number, closedLeft: boolean): Diagram {
   };
 }
 
-function reflectedRoots(offset: number): Diagram {
-  const a = offset ? String(offset) : "";
-  const y = offset ? 2 : 1, x = y*y-offset;
+function reflectedRoots(offset: 1|2): Diagram {
+  const y = 2, x = y*y-offset;
   return {
     title: "高さが同じ二点",
     description: `横の座標だけが反対になり、二つのグラフは $y$ 軸について対称です。`,
-    xRange: [-5,5], yRange: [-1,4],
+    xRange: [-5,5], yRange: [-1,4], keyTicks: {x: [-x,x], y: [y]},
     curves: [
-      {label: m`$y=\sqrt{${offset?"2+":""}x}$`, value: t => Math.sqrt(offset + t), from: -offset, dashed: true, color: reference},
-      {label: m`$y=\sqrt{${a}-x}$`, value: t => Math.sqrt(offset - t), to: offset},
+      {label: m`$y=\sqrt{${offset}+x}$`, value: t => Math.sqrt(offset + t), from: -offset, dashed: true, color: reference},
+      {label: m`$y=\sqrt{${offset}-x}$`, value: t => Math.sqrt(offset - t), to: offset},
     ],
     segments: [{from: [-x,y],to: [x,y],dashed:true,color:"#95601b"}],
     points: [-x,x].map(t=>({x:t,y,label:`$(${t},${y})$`})),
@@ -99,7 +98,7 @@ export const limitAndRangeFigures: Record<string, Diagram> = {
   "review-m3-radical-functions-5-v1": rootTranslation(2),
   "m3-radical-functions-10-v1": rootRange(-1,true),
   "review-m3-radical-functions-10-v1": rootRange(1,false),
-  "m3-radical-functions-11-v1": reflectedRoots(0),
+  "m3-radical-functions-11-v1": reflectedRoots(1),
   "review-m3-radical-functions-11-v1": reflectedRoots(2),
   "m3-function-limits-check-5-v1": hole(4,1,4),
   "review-m3-function-limits-check-5-v1": hole(-2,1,-2),

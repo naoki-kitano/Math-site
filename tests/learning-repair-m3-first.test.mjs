@@ -165,7 +165,7 @@ test('a term is distinct from a partial sum, and a convergent sequence need not 
   assert.match(split.steps[0].text,/2=\(k\+2\)-k/);
   assert.doesNotMatch(split.steps[0].text,/frac/);
   assert.match(split.steps.at(-1).text,/\\dfrac1k-\\dfrac1\{k\+2\}/);
-  assert.match(work('telescoping-series',10),/N\+1\$ 項.*残ります/);
+  assert.match(work('telescoping-series',10),/2\(k\+1\)-1.*N\+1\$ 項.*含まれません.*-\\frac1\{2N\+1\}/);
   assert.match(work('sequences-check',20),/両端.*近づく.*a_n\\to6/);
   for(const item of [...banks[1].exercises,...banks[1].lessons.flatMap(l=>l.examples)]){
     for(const s of item.steps)for(const [,tex] of s.text.matchAll(/\$([^$]+)\$/g))strict(tex);
