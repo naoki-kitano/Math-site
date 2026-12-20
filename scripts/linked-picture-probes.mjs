@@ -152,6 +152,9 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="odd-remainder"){
+      check(labels.length===10,"cubic, axes, intervals, height and symmetric pair");
+      for(const k of ["-2","-1","0","1","-8","y=x^3","(-t)^3+t^3=0"])check(labels.some(l=>l.name===k),"missing "+k);
     }else if(kind==="opposite-areas"){
       check(labels.length===10,"line, axes, intercept, ends, heights and both signs");
       for(const k of ["x","y","y=2x-1","-1","2","\\frac12","3","-3","-","+"])check(labels.some(l=>l.name===k),"missing "+k);
@@ -3982,6 +3985,31 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function oddRemainder(t){
+    const r=task.right*Math.min(1,Math.max(0,(t-.08)/.4));
+    const l=-task.right+(task.left+task.right)*Math.min(1,Math.max(0,(t-.64)/.28));
+    check(l<=-task.right&&r<=task.right,"residual interval must be separate");
+    const abscissa=p=>(p.x-192)/76,ordinate=p=>(58-p.y)/18;
+    const heights=all("[data-height]");
+    check(heights.length===2,"opposite heights");
+    for(const el of heights){
+      const x=val(el,"data-height")*r;
+      compare(val(el,"x1"),192+76*x);
+      compare(val(el,"x2"),192+76*x);
+      compare(val(el,"y1"),58);
+      compare(val(el,"y2"),58-18*x**3);
+    }
+    for(const el of all("[data-pair],[data-tail]")){
+      const residual=el.hasAttribute("data-tail");
+      const points=el.points,n=points.numberOfItems;
+      compare(abscissa(points.getItem(0)),residual?l:0);
+      compare(abscissa(points.getItem(n-1)),residual?-task.right:val(el,"data-pair")*r);
+      for(let i=1;i<n-1;i++){
+        const p=points.getItem(i);
+        compare(ordinate(p),abscissa(p)**3);
+      }
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6787,6 +6815,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="tangent-change")tangentChange(t);
       else if(kind==="fence-change")fenceChange(t);
       else if(kind==="opposite-areas")oppositeAreas(t);
+      else if(kind==="odd-remainder")oddRemainder(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
