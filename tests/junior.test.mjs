@@ -266,7 +266,7 @@ test('root simplification and two-point decisions are verified from independent 
  assert.ok(simplified.slice(2,6).some(q=>q.prompt.includes('45')));
  const on=lessons.find(l=>l.slug==='jr-coordinates').examples.find(e=>e.id==='on-graph');
  assert.equal(on.steps.length,1);
- assert.match(on.steps[0].text,/2x=6.*7.*直線上にありません/);
+ assert.match(on.steps[0].text,/-2\\times\(-3\)=6.*2.*直線上にありません/);
  for(const family of ['direct','inverse']){
   const mixed=qs('proportion',family).filter(q=>q.prompt.includes('比例または反比例'));
   assert.equal(mixed.length,2);
@@ -534,4 +534,14 @@ test('a zero product, a zero square, and a positive square keep different soluti
  assert.equal(formula.steps[0].drawing.task.mode,"add-square");
  assert.ok(formula.steps[0].tex.includes("+1=4+1"));
  assert.ok(formula.steps[1].tex.endsWith("x=1\\pm\\sqrt5"));
+});
+
+test('same initial pair gives different results when the quotient or the product stays fixed',()=>{
+ const [direct,inverse]=lessons.find(l=>l.slug==="jr-proportion").examples.map(e=>e.steps[0]);
+ for(const [st,mode] of [[direct,"direct"],[inverse,"inverse"]]){
+   assert.deepEqual(st.drawing.task,{mode,x:-2,y:6});
+ }
+ assert.ok(direct.tex.endsWith("y=-3x"));
+ assert.ok(inverse.tex.endsWith("y=\\dfrac{-12}{x}\\quad(x\\ne0)"));
+ assert.notEqual(-3*(-4),-12/(-4));
 });

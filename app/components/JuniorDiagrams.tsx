@@ -67,10 +67,6 @@ function Graph({ kind }: { kind: GraphKind }) {
 
 export default function JuniorDiagrams({ slug, index, exampleId }: { slug: string; index: number; exampleId?: string }) {
   const matches = (id: string) => exampleId === undefined ? index === 0 : exampleId === id;
-  if (slug === "jr-coordinates") {
-    if (matches("read")) return <Graph kind="read" />;
-    if (exampleId === "on-graph") return <Graph kind="on-graph" />;
-  }
   if (slug === "jr-linear-function" && matches("read")) return <Graph kind="linear" />;
   if (slug === "jr-quadratic-function" && matches("symmetry")) return <Graph kind="quadratic" />;
   if (slug === "jr-pythagoras" && exampleId === "hypotenuse") return <figure className="panel junior-figure">

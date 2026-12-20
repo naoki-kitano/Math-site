@@ -20,6 +20,7 @@ function Trace({task,reduced}:{task:Point;reduced:boolean}){
   const horizontal=Math.min(1,2*time),vertical=Math.max(0,2*time-1);
   const tipX=X(x*horizontal),tipY=Y(h*vertical);
   const side=right?1:-1;
+  const originBelow=above&&y<3;
   const action=graph
     ?`横の位置を固定し、直線上の高さ ${h} と点 ${name} の高さ ${y} を比べる。`
     :`原点から${right?"右":"左"}に ${Math.abs(x)}、${above?"上":"下"}に ${Math.abs(y)} 進むと点 ${name} に着く。`;
@@ -31,7 +32,7 @@ function Trace({task,reduced}:{task:Point;reduced:boolean}){
     </g>)}
     <Label x={286} y={oy} tex="x" width={24}/>
     <Label x={ox} y={14} tex="y" width={20}/>
-    <Label x={ox+(right?-15:15)} y={oy-15} tex="O" width={24}/>
+    <Label x={ox+(originBelow?side*18:-side*15)} y={oy+(originBelow?16:-15)} tex="O" width={24}/>
     {graph&&<>
       <path d={`M${X((oy-23)/18/slope)} 23L${X((oy-218)/18/slope)} 218`} stroke={ink} strokeWidth="2.6"/>
       <Label x={239} y={68} tex={`y=${slope}x`} width={94} color={ink}/>

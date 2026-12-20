@@ -109,9 +109,17 @@ test('keys match plotted marks and only authored axis information appears in cap
 test('junior example graphs keep the points asked for in that example',async()=>{
  const {default:Diagram}=await loadDisplay('JuniorDiagrams');
  const paint=(slug,exampleId)=>renderToStaticMarkup(React.createElement(Diagram,{slug,index:0,exampleId}));
- assert.match(paint('jr-coordinates','read'),/data-tex="-2"/);
- assert.doesNotMatch(paint('jr-coordinates','read'),/data-tex="P\(3,7\)"/);
- assert.match(paint('jr-coordinates','on-graph'),/data-tex="P\(3,7\)"/);
+ const {lessons}=await import(contentModule(new URL('../app/content/lessons.ts',import.meta.url)));
+ const [read,check]=lessons.find(l=>l.slug==='jr-coordinates').examples;
+ for(const lesson of [read,check]){
+   const {kind,task}=lesson.steps[0].drawing;
+   assert.equal(kind,"coordinates");
+   assert.deepEqual([task.tex,task.x,task.y],["P",-3,2]);
+   assert.ok(lesson.prompt.includes(`${task.tex}(${task.x},${task.y})`));
+   assert.equal(paint('jr-coordinates',lesson.id),'');
+ }
+ assert.equal(read.steps[0].drawing.task.slope,undefined);
+ assert.equal(check.steps[0].drawing.task.slope,-2);
  assert.match(paint('jr-quadratic-function','symmetry'),/data-tex="18"/);
  assert.equal(paint('jr-quadratic-function','rate'),'');
 });
