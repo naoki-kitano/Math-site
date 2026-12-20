@@ -89,6 +89,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===6,"four points and two angles");
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
+    }else if(kind==="complex-steps"){
+      check(labels.length===(task.mode==="distance"?9:7),"complex labels");
     }else if(kind==="space-steps"){
       if(task.mode==="difference"||task.mode==="dot"){
         check(labels.length===(val(svg,"data-time")<.74?8:17),"space component labels");
@@ -192,7 +194,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n+` (${a.left},${a.right}) vs (${b.left},${b.right})`);
       }
     }
-    if(["space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -2782,6 +2784,19 @@ export async function sampleLinked(svg,{kind,task}){
           compare(val(line,key+"1"),a[i]);compare(val(line,key+"2"),a[i]+(b[i]-a[i])*k);
         }
       }
+    }
+  }
+  function complexSteps(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const distance=task.mode==="distance",u=phase(.12,.72);
+    const a=required("[data-result]");
+    compare(val(a,"cx"),distance?158-99*u:290-132*phase(.05,.38));
+    compare(val(a,"cy"),distance?81-33*u:180-99*phase(.4,.7));
+    if(distance){
+      const p=required("[data-connector] circle");
+      compare(val(p,"cx"),290-99*u);
+      compare(val(p,"cy"),180-33*u);
+      compare(Math.hypot(val(a,"cx")-val(p,"cx"),val(a,"cy")-val(p,"cy")),165);
     }
   }
   function finiteOutputs(t){
@@ -5559,6 +5574,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="vector-section")vectorSection(t);
       else if(kind==="vector-routes")vectorRoutes(t);
       else if(kind==="space-steps")spaceSteps(t);
+      else if(kind==="complex-steps")complexSteps(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

@@ -17,10 +17,10 @@ function point(a:number,b:number,conjugate:boolean):Q{
  return {prompt,answer,hint,working,answerInSteps:true,answerInWorking:true,
    steps:[{title:"",text:working,drawing:{kind:"complex-point",task:{a,b,conjugate}}}]};
 }
-// Include both signs on each axis. Keep the introductory example in sync
-// with the opening construction. No fixed vertical step works throughout.
-const points=[[-3,2],[2,-1],[-3,1],[4,-1],[-5,-4],[5,6],[-4,7],[7,-5]].map(([a,b])=>point(a,b,false));
-const mirrors=[[-3,2],[1,-2],[-2,-1],[3,2],[-5,3],[6,-4],[-7,-3],[8,4]].map(([a,b])=>point(a,b,true));
+// Move from quadrant II in the opening to quadrant IV. Keep the same
+// point for the norm and its reflection, and vary both signs in practice.
+const points=[[4,-3],[2,-1],[-3,1],[4,-1],[-5,-4],[5,6],[-4,7],[7,-5]].map(([a,b])=>point(a,b,false));
+const mirrors=[[4,-3],[1,-2],[-2,-1],[3,2],[-5,3],[6,-4],[-7,-3],[8,4]].map(([a,b])=>point(a,b,true));
 function difference(n:number,distance=false){
  const a=n,b=2,c=1,d=-1;
  return distance?q(m`複素数 $\alpha=${complex(a,b)},\beta=${complex(c,d)}$ を表す二点の距離を求めなさい。`,m`$|\beta-\alpha|=${root((c-a)**2+9)}$。`,"差を移動とみなし、その絶対値を取ります。",m`$\beta-\alpha=${complex(c-a,d-b)}$ なので、距離は $\sqrt{(${c-a})^2+(-3)^2}=${root((c-a)**2+9)}$。`):
@@ -62,7 +62,16 @@ function locus(n:number,bisector=false){
 }
 export const complexBanks=[
  C(chapter,"complex-point","複素数を点で表す","実部を横軸、虚部を縦軸に対応させます。",[m`実数 $a,b$ を使い、複素数 $a+bi$ を点 $(a,b)$ で表した平面を複素数平面といいます。横が実軸、縦が虚軸です。`,m`原点から点までの距離は、横と縦の成分に三平方の定理を使うと $|a+bi|=\sqrt{a^2+b^2}$ です。共役複素数 $\overline z=a-bi$ は実軸について対称な点です。`],m`複素数 $a+bi$ は点 $(a,b)$ で表します。絶対値は原点からその点までの距離です。`,[S("point","座標と絶対値","実部と虚部から点を置き、原点からの距離を求めます。",points),S("conjugate","共役と対称移動","実軸に関して対称な点では、横の座標は同じで縦の座標だけ符号が変わります。",mirrors)],sec[0]),
- C(chapter,"complex-distance","複素数の和・差と距離","足し算を移動、差の絶対値を距離として読みます。",[m`$z+w$ は点 $z$ を、$w$ が表す移動量だけ動かした点です。`,m`$\beta-\alpha$ は点 $\alpha$ から点 $\beta$ への移動。$|\beta-\alpha|$ はその長さで、順序を逆にしても距離は同じです。`],m`$\beta-\alpha$ は $\alpha$ から $\beta$ への移動です。絶対値 $|\beta-\alpha|$ を取ると二点間の距離になります。`,[calculationSkill("translate","平行移動","横と縦の移動を足します。",nums.map(n=>difference(n))),calculationSkill("distance","二点間の距離","差を取ってから絶対値を求めます。",nums.map(n=>difference(n,true)))],sec[0]),
+ C(chapter,"complex-distance","複素数の和・差と距離","足し算を移動、差の絶対値を距離として読みます。",[m`$z+w$ は点 $z$ を、$w$ が表す移動量だけ動かした点です。`,m`$\beta-\alpha$ は点 $\alpha$ から点 $\beta$ への移動。$|\beta-\alpha|$ はその長さで、順序を逆にしても距離は同じです。`],m`$\beta-\alpha$ は $\alpha$ から $\beta$ への移動です。絶対値 $|\beta-\alpha|$ を取ると二点間の距離になります。`,[
+  {...calculationSkill("translate","平行移動","横と縦の移動を足します。",nums.map(n=>difference(n))),
+   example:{title:"成分を足して終点を求める",prompt:m`点 $z=3-i$ を左へ $4$、上へ $3$ 移した点を表す複素数を求めなさい。`,steps:[
+     {title:"",text:m`左へ動くので実部に $-4$、上へ動くので虚部に $3$ を足します。`,tex:m`(3-i)+(\textcolor{#176c82}{-4}+\textcolor{#936114}{3}i)=-1+2i`,drawing:{kind:"complex-steps",task:{mode:"translate"}}},
+   ]}},
+  {...calculationSkill("distance","二点間の距離","差を取ってから絶対値を求めます。",nums.map(n=>difference(n,true))),
+   example:{title:"矢印の始点を原点に移す",prompt:m`$\alpha=3-i,\ \beta=-1+2i$ を表す二点の距離を求めなさい。`,steps:[
+     {title:"",text:m`両端から $\alpha$ を引くと、長さは変わらず、始点は原点、終点は $\beta-\alpha$ になります。`,tex:m`\begin{aligned}\beta-\alpha&=\textcolor{#176c82}{-4}+\textcolor{#936114}{3}i\\|\beta-\alpha|&=\sqrt{(-4)^2+3^2}=5\end{aligned}`,drawing:{kind:"complex-steps",task:{mode:"distance"}}},
+   ]}}
+ ],sec[0]),
  C(chapter,"complex-polar","複素数の極形式","原点からの距離と角度で、同じ点を表し直します。",[m`$z\ne0$ のとき $z=r(\cos\theta+i\sin\theta)$、$r=|z|>0$ と表せます。偏角 $\theta$ は、正の実軸から点 $z$ への半直線まで測る角で、反時計回りを正とします。$2\pi$ の整数倍を加えても同じ点です。`,m`角度は余弦だけでなく正弦も合わせて選びます。$z=0$ には向きがないため、偏角を定めません。`],m`原点以外では、偏角の余弦と正弦の符号が実部と虚部の符号に一致します。軸上では一方が $0$ です。`,[S("quadrant","象限から偏角を選ぶ","余弦と正弦の両方に合わせます。",nums.map(n=>polar(n))),S("axis","軸上の偏角",m`実部が $0$ なら虚軸上です。`,nums.map(n=>polar(n,true))),polarCondition,zeroArgument],sec[1]),
  C(chapter,"complex-product","積・商と回転","掛け算は角度を足し、割り算は角度を引きます。",[m`以下では $z,w\ne0$、$r=|z|>0,s=|w|>0$ とします。$z=r(\cos\alpha+i\sin\alpha),w=s(\cos\beta+i\sin\beta)$ の積は、加法定理により $zw=rs\{\cos(\alpha+\beta)+i\sin(\alpha+\beta)\}$。`,m`商は $\frac zw=\frac rs\{\cos(\alpha-\beta)+i\sin(\alpha-\beta)\}$。絶対値は掛け算・割り算、偏角は足し算・引き算です。商自体は $w\ne0$ なら定義されます。$z=0$ なら商は $0$ で、偏角を定めません。`],m`積では絶対値を掛け、偏角を足します。$i$ の絶対値は $1$、偏角は $\frac\pi2$ なので、長さを保って直角だけ回ります。`,[S("multiply","虚数単位を掛ける","実部と虚部の入れ替わりを確かめます。",nums.map(n=>multiply(n))),S("divide","虚数単位で割る","逆向きの回転です。",nums.map(n=>multiply(n,true))),polarProduct,polarQuotient],sec[1]),
  C(chapter,"complex-powers","ド・モアブルの定理","同じ回転を繰り返すことを、累乗で表します。",[m`実数 $\theta$ と整数 $n$ に対して、$(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$。これがド・モアブルの定理です。`,m`正の整数乗では、積の偏角を足す規則を繰り返します。$0$ 乗では両辺とも $1$、負の整数乗では逆数を使います。一般の複素数の負整数乗は、底が $0$ でないときに定義します。$r(\cos\theta+i\sin\theta)$ 全体の累乗では、前の $r$ も累乗します。`],m`累乗では同じ複素数を繰り返し掛けるので、絶対値は累乗、偏角は指数倍になります。`,[S("positive","正の整数乗","距離は累乗、角度は指数倍です。",nums.map(n=>power(n))),S("negative","負の整数乗",m`$0$ でないことを確認し逆数を使います。`,nums.map(n=>power(n,true)))],sec[1]),
