@@ -34,9 +34,9 @@ async function inspect(scene,colors,fraction,integralReference) {
   },fraction);
   const shot=await scene.screenshot({scale:'css'});
   const isolate=fraction===(colors.length>1 ? .5 : .26);
-  // Check the uninterrupted path independently. In the composed frame the
-  // moving glyphs should mask the part of the line passing underneath.
-  const stationary=fraction<1?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}'}):null;
+  // Check the full route independently, then compare it to the painted
+  // trace that follows the moving glyph in the actual frame.
+  const stationary=fraction<1?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}.transfer-arrows{clip-path:none!important}'}):null;
   const noArrows=fraction===.5?await scene.screenshot({scale:'css',style:'.transfer-arrows{visibility:hidden!important}'}):null;
   const bareResult=await scene.screenshot({scale:'css',style:'.formula-flight,.transfer-arrows{visibility:hidden!important}'});
   const result=await scene.evaluate(async(root,{colors,png,background,noArrows,onlyText,fraction,integralReference,isolate})=>{
@@ -152,6 +152,17 @@ async function inspect(scene,colors,fraction,integralReference) {
         const ink=colored(flight,css);
         if(!ink){errors.push(color+' missing matching color on moving symbol');continue;}
         flightBoxes.push(ink);
+        const tracing=getComputedStyle(root.querySelector('.transfer-arrows')).clipPath!=="none";
+        if(tracing&&fraction===.5){
+          const start=arrow.getPointAtLength(0).matrixTransform(transform);
+          const end=arrow.getPointAtLength(arrow.getTotalLength()).matrixTransform(transform);
+          const painted=(y)=>{
+            const x=start.x+(end.x-start.x)*(y-start.y)/(end.y-start.y);
+            return hasInk({left:x-1,right:x+1,top:y-1,bottom:y+1},rgb,75);
+          };
+          if(ink.top>start.y+14&&!painted(start.y+5))errors.push(color+" missing trace behind label");
+          if(ink.bottom<end.y-14&&painted(end.y-5))errors.push(color+" stray trace ahead of label");
+        }
         // Follow the displayed curve even when its receiving slot is a
         // longer expression before substitution. Correct endpoints alone
         // would allow a denominator to fly through the numerator.

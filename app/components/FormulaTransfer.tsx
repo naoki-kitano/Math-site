@@ -163,6 +163,7 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
       const crossing=flights.some((a,i)=>flights.slice(i+1).some(b=>(a.sx-b.sx)*(a.tx-b.tx)<0));
       // Leave time to read the general rule before its symbols are replaced.
       const duration=template?1450:1050;
+      const straightTiming="cubic-bezier(.3,.36,.64,.8)";
       const fadeStart=crossing ? .34 : .55,fadeEnd=crossing ? .48 : .7;
       for(const [i,flight] of flights.entries()){
         const delay=crossing ? .4*i/(flights.length-1) : 0;
@@ -176,11 +177,23 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
         ];
         animations.push(flight.copy.animate([
           {transform:flight.from,opacity:0,offset:0},
-          {transform:flight.from,opacity:0,offset:delay,easing:flight.curve?"linear":"cubic-bezier(.3,.36,.64,.8)"},
+          {transform:flight.from,opacity:0,offset:delay,easing:flight.curve?"linear":straightTiming},
           ...middle,
           {transform:flight.to,opacity:1,offset:arrival},
           {transform:flight.to,opacity:1,offset:1},
         ],{duration}));
+      }
+      // A straight connector grows with the symbol. Otherwise the white
+      // backing can leave a tiny, isolated mark just ahead of the flight.
+      // Crossings and curved routes (e.g. numerator and denominator) need
+      // the entire path to show the two separate ways into the formula.
+      if(!crossing&&!flights.some(f=>f.curve)){
+        const layer=finalArrows.ownerSVGElement!;
+        const clip=(side:"start"|"end")=>{
+          const edge=Math.min(...slots.map(s=>(s[side].top+s[side].bottom)/2));
+          return {clipPath:`inset(0px 0px ${origin.bottom-edge}px 0px)`};
+        };
+        animations.push(layer.animate([clip("start"),clip("end")],{duration,easing:straightTiming}));
       }
       if(template&&templateArrows){
         // Keep the surrounding equation visible; only the receiving terms are empty.
