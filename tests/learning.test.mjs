@@ -222,7 +222,7 @@ test('math C integrates with existing progress and renders every new diagram',as
     assert.ok(rendered.includes('katex'),key);
    }
  }
- assert.deepEqual({fixed,paired,diagrams},{fixed:1,paired:88,diagrams:95});
+ assert.deepEqual({fixed,paired,diagrams},{fixed:1,paired:90,diagrams:98});
 });
 
 test('math III chapter preserves exercise volume, prerequisites and same-skill review',()=>{

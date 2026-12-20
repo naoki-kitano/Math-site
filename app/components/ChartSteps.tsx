@@ -3,7 +3,7 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {between,teal,ink,gold,grid,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {bubbleSize,ranked,type ChartTask,type DaysTask,type RequestTask,type SizeTask} from "../content/chart-constructions";
+import {bubbleSize,ranked,type ChartTask,type DaysTask,type RequestTask,type SizeTask,type TableTask} from "../content/chart-constructions";
 export type {ChartTask};
 
 function Requests({task,t}:{task:RequestTask;t:number}){
@@ -80,10 +80,67 @@ function Week({task,t}:{task:DaysTask;t:number}){
   </svg>;
 }
 
+function Table({task,t}:{task:TableTask;t:number}){
+  const {a,cell,whole,shops,breads}=task;
+  const row=whole?1-Math.floor(cell/2):Math.floor(cell/2),col=cell%2;
+  const x=(j:number)=>148+132*j,y=(i:number)=>76+50*i;
+  return <svg viewBox="0 0 356 156" role="img" data-time={t}
+    aria-label={whole?`${shops[row]}の行。${breads[0]}が${a[2*row]}個、${breads[1]}が${a[2*row+1]}個。`:
+      `${shops[row]}の行と${breads[col]}の列が交わる数は${a[cell]}。`}>
+    <rect data-row="" x="2" y={y(row)-23} width={344*phase(t,.05,whole ? .8 : .38)} height="46" rx="6" fill="#d3eeea"/>
+    {!whole&&<>
+      <rect data-column="" x={x(col)-61} y="3" width="122" height={147*phase(t,.39,.71)} rx="6" fill="#e8c273" opacity=".35"/>
+      <rect data-choice="" x={x(col)-61} y={y(row)-23} width="122" height="46" rx="6"
+        opacity={phase(t,.72,.84)} fill="#fdfaf0" stroke={teal} strokeWidth="2.5"/>
+    </>}
+    <path d="M82 1V152M4 51H345" stroke={grid} strokeWidth="2"/>
+    {shops.map((shop,i)=><Label key={shop} words={shop} x={40} y={y(i)} color={i===row?teal:ink} width={72}/>)}
+    {breads.map((bread,j)=><Label key={bread} words={bread} x={x(j)} y={26} color={!whole&&j===col?gold:ink} width={126}/>)}
+    {a.map((n,i)=><Label key={i} x={x(i%2)} y={y(Math.floor(i/2))} tex={String(n)}
+      color={(whole?Math.floor(i/2)===row:i===cell)?teal:ink}/>)}
+  </svg>;
+}
+
+function Dimensions({t}:{t:number}){
+  const colors=[teal,gold,"#575094"];
+  const rows=["abc","def"],column="uvw",slots="st";
+  const active=(i:number)=>i===0?1-phase(t,.44,.53):phase(t,.47,.56);
+  return <svg viewBox="0 0 356 244" role="img" data-time={t}
+    aria-label="左の各行の三つの数と右の一列の三つの数を順に掛けて足します。行ごとに一つずつ、縦に二つの成分ができます。">
+    <Label x={77} y={16} tex="A" color={ink}/>
+    <Label x={203} y={16} tex="B" color={ink}/>
+    <Label x={305} y={16} tex="AB" color={ink} width={68}/>
+    <path d="M20 54H11V138H20M134 54H143V138H134M190 36H181V156H190M216 36H225V156H216M294 54H283V138H294M316 54H327V138H316"
+      stroke={ink} strokeWidth="2" fill="none"/>
+    <Label x={254} y={96} tex="=" color={ink}/>
+    {Array.from(column,(v,j)=><Label key={v} x={203} y={56+40*j} tex={v} color={colors[j]}/>)}
+    {rows.map((row,i)=>{
+      const y=76+i*40,base=i*.46;
+      return <g key={row}>
+        <rect data-active-row={i} x="15" y={y-17} width="124" height="34" rx="6" fill="#e0eef5" opacity={active(i)}/>
+        <rect data-active-result={i} x="287" y={y-17} width="36" height="34" rx="6" fill="#e0eef5" opacity={active(i)}/>
+        {Array.from(row,(v,j)=><Label key={v} x={37+j*40} y={y} tex={v} color={colors[j]}/>)}
+        <g opacity={phase(t,base+.32,base+.4)} data-slot={i}>
+          <Label x={305} y={y} tex={slots[i]} color={ink}/>
+        </g>
+        <g opacity={phase(t,base+.02,base+.09)}>
+          <Label x={55} y={181+40*i} width={64} tex={slots[i]+"="} color={ink}/>
+          {Array.from(row,(v,j)=><g key={v} data-pair={v} opacity={phase(t,base+.05+j*.1,base+.13+j*.1)}>
+            {j>0&&<Label x={68+82*j} y={181+40*i} tex="+" color={ink}/>}
+            <Label x={109+82*j} y={181+40*i} width={66} tex={v+"\\cdot "+column[j]} color={colors[j]}/>
+          </g>)}
+        </g>
+      </g>;
+    })}
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ChartTask;reduced:boolean}){
   const t=useSweep(reduced,3550);
   if(task.mode==="requests")return <Requests task={task} t={t}/>;
   if(task.mode==="bubble")return <Bubbles task={task} t={t}/>;
+  if(task.mode==="table")return <Table task={task} t={t}/>;
+  if(task.mode==="dimensions")return <Dimensions t={t}/>;
   return <Week task={task} t={t}/>;
 }
 export default function ChartSteps({task}:{task:ChartTask}){

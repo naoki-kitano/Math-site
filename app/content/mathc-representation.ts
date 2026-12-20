@@ -1,5 +1,5 @@
 import {daysExample,requestExample,sizeExample} from "./chart-constructions";
-import {matrixReading,matrixAddition,matrixSales,matrixOrder} from "./mathc-matrix";
+import {matrixReading,matrixAddition,matrixSales,matrixOrder,shopWorked} from "./mathc-matrix";
 import {C,S,m,q,f,nums,finish,calculationSkill} from "./mathc-authoring";
 import {graphChoice,matrixDimensions} from "./mathc-representation-choices";
 const chapter="数学的な表現の工夫",sec=["データの表し方","行列と関係"];
@@ -53,8 +53,17 @@ export const representationBanks=[
   {...calculationSkill("bubble","面積を量に合わせる","半径でなく面積の比をそろえます。",circles.map(bubble)),example:sizeExample()},
   {...graphChoice,example:daysExample()}
  ],sec[0]),
- C(chapter,"matrix-table","行列で数量を表す","行と列の意味を決め、同じ種類の数をそろえます。",[m`数を長方形に並べたものを行列といいます。横の並びが行、縦が列です。第 $i$ 行第 $j$ 列の数を $(i,j)$ 成分と呼びます。`,"同じ形で行と列の意味も同じ行列なら、対応する成分を足して合計を表せます。意味が異なる表を、形だけ合わせて足してはいけません。"],m`成分は「どの行の、どの列か」で決まります。表を足すときは、対応する成分の対象と単位をそろえます。`,[matrixReading,matrixAddition],sec[1]),
- C(chapter,"matrix-product","行列の積と合計","対応する量を掛けて足す計算を、まとめて表します。",[m`行列の積の $(i,j)$ 成分は、左の第 $i$ 行と右の第 $j$ 列を対応させた積の和です。左の列数と右の行数が等しいときに計算できます。`,"個数と単価、評価と重要度など、何を掛けて合計するのかを確かめます。順序を交換すると、計算できなかったり違う値になったりします。"],m`同じ商品の個数と単価を掛けると、その商品の金額です。一つの行と一つの列を対応させ、商品ごとの金額を合計します。`,[matrixSales,matrixOrder,matrixDimensions],sec[1]),
+ C(chapter,"matrix-table","行列で数量を表す","行と列の意味を決め、同じ種類の数をそろえます。",[m`数を長方形に並べたものを行列といいます。横の並びが行、縦が列です。第 $i$ 行第 $j$ 列の数を $(i,j)$ 成分と呼びます。`,"同じ形で行と列の意味も同じ行列なら、対応する成分を足して合計を表せます。意味が異なる表を、形だけ合わせて足してはいけません。"],m`成分は「どの行の、どの列か」で決まります。表を足すときは、対応する成分の対象と単位をそろえます。`,[
+  {...matrixReading,example:shopWorked.read},
+  {...matrixAddition,example:shopWorked.sum}
+ ],sec[1]),
+ C(chapter,"matrix-product","行列の積と合計","対応する量を掛けて足す計算を、まとめて表します。",[m`行列の積の $(i,j)$ 成分は、左の第 $i$ 行と右の第 $j$ 列を対応させた積の和です。左の列数と右の行数が等しいときに計算できます。`,"個数と単価、評価と重要度など、何を掛けて合計するのかを確かめます。順序を交換すると、計算できなかったり違う値になったりします。"],m`同じ商品の個数と単価を掛けると、その商品の金額です。一つの行と一つの列を対応させ、商品ごとの金額を合計します。`,[
+  {...matrixSales,example:shopWorked.sales},matrixOrder,
+  {...matrixDimensions,example:{steps:[
+   {title:"",text:m`左の各行と右の列は、ともに $3$ 個の数を持つので掛けられます。左の $2$ 行から一つずつ成分ができ、積は $2$ 行 $1$ 列です。`,
+    drawing:{kind:"chart-steps",task:{mode:"dimensions"}}}
+  ]}}
+ ],sec[1]),
  C(chapter,"discrete-graph","離散グラフと経路","場所を点、つながりを線で表して、移動を調べます。",["離散グラフは頂点と辺でつながりを表す図です。関数のグラフとは違い、紙の上での位置や線の長さが距離を意味するとは限りません。時間などは辺に数を付けて表します。",m`隣接行列は、行を出発点、列を到着点とし、直接の辺があれば $1$、なければ $0$ とします。その二乗の成分は、中継点ごとの積を足すため、ちょうど二本の辺をたどる方法の数になります。`],m`所要時間は通る辺の時間の和です。二本の辺を通る方法は、出発点・中継点・到着点の組で数えます。`,[S("shortest","時間の短い経路","候補の合計時間を比較します。",nums.map(n=>graph(n))),S("two-step","二本の辺をたどる","中継点を一つ選んで数えます。",nums.map(n=>graph(n,true)))],sec[1])
 ];
 export const representationChapter=finish(chapter,"representation",representationBanks,sec,{

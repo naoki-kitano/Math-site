@@ -92,6 +92,29 @@ function compare(task:Order){
    {title:"",text:results+reason}],
  );
 }
+// The three examples use one shop ledger. Leave the practice and
+// review questions independent of this demonstration.
+const ledger:Day={morning:[4,3,5,2],afternoon:[2,1,0,5],cell:3,prices:[150,100]};
+function worked({prompt,steps}:Q){
+ if(!steps)throw Error("Expected a worked matrix example");
+ return {prompt,steps};
+}
+function tableExample(day:Day){
+ const {morning:a,cell}=day;
+ const {prompt,steps}=worked(read(day));
+ return {prompt,steps:steps.map(({title,text},i):Step=>({
+    title,text,drawing:{kind:"chart-steps",task:{mode:"table",a,cell,shops,breads,whole:i===1}}
+ }))};
+}
+function salesExample(day:Day){
+ const {steps}=worked(sales(day));
+ const prompt=m`行は本店・支店、列は食パン・菓子パンの順です。個数 $A=${matrixTex(day.morning)}$ と同じ商品順の単価 $p=${columnTex(day.prices)}$ 円から、各店の売上を積 $Ap$ で求めなさい。`;
+ return {prompt,steps};
+}
+export const shopWorked={
+ read:tableExample(ledger),sum:worked(add(ledger)),sales:salesExample(ledger)
+};
+
 export const matrixReading=S("read","成分の意味を読む","行と列の順に対象を選びます。",days.map(read));
 export const matrixAddition=S("sum","同じ数量を合わせる","同じ位置が同じ店・同じ商品を示すかを確かめます。",days.map(add));
 export const matrixSales=S("sales","売上をまとめる","店ごとに、各商品の個数と単価を掛けて足します。",days.map(sales));

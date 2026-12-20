@@ -546,6 +546,21 @@ test('complex quotients use both directions, and polar angles respect the specif
   }
  }
 });
+test('the worked shop ledger keeps cell, daily sum, and unit prices aligned',()=>{
+ const [read,sum]=lessons.find(l=>l.slug==='mc-matrix-table').examples;
+ const [sales,,dimensions]=lessons.find(l=>l.slug==='mc-matrix-product').examples;
+ const [cell,row]=read.steps.map(s=>s.drawing.task);
+ const add=sum.steps[0].drawing.task,price=sales.steps[0].drawing.task;
+ assert.deepEqual([cell.whole,row.whole,cell.cell,cell.a[cell.cell]],[false,true,3,2]);
+ assert.match(read.steps[0].text,/支店の菓子パンが \$2\$/);
+ assert.match(read.steps[1].text,/4\+3=7/);
+ for(const task of [row,add,price])assert.deepEqual(task.a,cell.a);
+ assert.deepEqual(add.a.map((n,i)=>n+add.b[i]),[6,4,5,7]);
+ assert.deepEqual([0,2].map(i=>price.a[i]*price.b[0]+price.a[i+1]*price.b[1]),[900,950]);
+ assert.equal(dimensions.steps[0].drawing.task.mode,'dimensions');
+ assert.match(dimensions.prompt,/\$2\$ 行 \$3\$ 列.*\$3\$ 行 \$1\$ 列/);
+ assert.match(dimensions.steps[0].text,/\$2\$ 行 \$1\$ 列/);
+});
 test('worked charts preserve the counts and time order in each problem',async()=>{
  const {ranked,bubbleSize}=await get('chart-constructions');
  const [pareto,bubble,days]=lessons.find(l=>l.slug==='mc-data-representation').examples;

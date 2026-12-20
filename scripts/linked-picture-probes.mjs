@@ -90,9 +90,10 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="integer-activity"){
       check(labels.length===(task.mode==="tiles"?3:6),"missing sides or stone totals");
     }else if(kind==="chart-steps"){
-      check(labels.length===({requests:9,bubble:4,week:5})[task.mode],"quantities and scale");
+      check(labels.length===({requests:9,bubble:4,week:5,table:4,dimensions:27})[task.mode],"quantities and scale");
       const words=all(".moving-label").filter(n=>!n.querySelector("[data-tex]"));
-      const expected=task.mode==="requests"?["件数","累積比率","開室時間","座席","蔵書"]:task.mode==="week"?["人数",...Array.from("月火水木金土日")]:["30人","120人"];
+      const expected=task.mode==="table"?[...task.shops,...task.breads]:task.mode==="dimensions"?[]:
+        task.mode==="requests"?["件数","累積比率","開室時間","座席","蔵書"]:task.mode==="week"?["人数",...Array.from("月火水木金土日")]:["30人","120人"];
       check(words.map(n=>n.textContent).join(",")===expected.join(","),"matching categories");
       for(const n of words)check(n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1,"chart text overflow "+n.textContent);
     }else if(kind==="parametric-steps"){
@@ -3116,7 +3117,29 @@ export async function sampleLinked(svg,{kind,task}){
   function chartSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
     const lerp=(a,b,k)=>a+(b-a)*k;
-    if(task.mode==="requests"){
+    if(task.mode==="table"){
+      const row=task.whole?1-Math.floor(task.cell/2):Math.floor(task.cell/2);
+      compare(attr("[data-row]","y")+23,76+50*row);
+      compare(attr("[data-row]","width"),344*phase(.05,task.whole ? .8 : .38));
+      if(!task.whole){
+        compare(attr("[data-column]","height"),147*phase(.39,.71));
+        compare(attr("[data-choice]","x")+61,148+132*(task.cell%2));
+        compare(attr("[data-choice]","y")+23,76+50*row);
+        compare(attr("[data-choice]","opacity"),phase(.72,.84));
+      }
+    }else if(task.mode==="dimensions"){
+      for(const [i,slot] of all("[data-slot]").entries()){
+        compare(val(slot,"opacity"),phase(.46*i+.32,.46*i+.4));
+        const row=all("[data-active-row]")[i],target=all("[data-active-result]")[i];
+        compare(val(target,"opacity"),val(row,"opacity"));compare(val(target,"y"),val(row,"y"));
+      }
+      const pairs=all("[data-pair]");check(pairs.length===6,"three contributions per cell");
+      pairs.forEach((p,j)=>{
+        const start=.46*Math.floor(j/3)+.1*(j%3);
+        compare(val(p,"opacity"),phase(start+.05,start+.13));
+        check([...p.querySelectorAll("[data-tex]")].at(-1).dataset.tex==="abcdef"[j]+"\\cdot "+"uvw"[j%3],"matrix pairing");
+      });
+    }else if(task.mode==="requests"){
       const items=task.items.slice().sort((a,b)=>b.count-a.count),sum=items.reduce((n,x)=>n+x.count,0);
       const bars=all("[data-bar]");check(bars.length===3,"three request categories");
       let count=0;

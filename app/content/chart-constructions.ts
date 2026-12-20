@@ -5,7 +5,8 @@ type Worked=Pick<Example,"prompt"|"steps">;
 export type RequestTask={mode:"requests";items:{name:string;count:number}[]};
 export type SizeTask={mode:"bubble";people:number;radius:number;after:number};
 export type DaysTask={mode:"week";visits:number[]};
-export type ChartTask=RequestTask|SizeTask|DaysTask;
+export type TableTask={mode:"table";a:number[];cell:number;whole:boolean;shops:string[];breads:string[]};
+export type ChartTask=RequestTask|SizeTask|DaysTask|TableTask|{mode:"dimensions"};
 
 export function ranked({items}:RequestTask){
   const sorted=[...items].sort((a,b)=>b.count-a.count);
