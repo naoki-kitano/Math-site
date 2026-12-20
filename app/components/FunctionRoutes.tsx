@@ -6,16 +6,17 @@ import {useSweep} from "../lib/use-figure-motion";
 
 export type FunctionRouteTask={mode:"difference"|"number"|"variable"|"product"};
 
-function Difference({t}:{t:number}){
+export function PolynomialDifference({t,coefficient:c}:{t:number;coefficient:2|3}){
+  const original=`x^2-${c}x`,change=`2xh+h^2-${c}h`;
   const show=phase(t,.1,.33),cancel=phase(t,.38,.62),rest=phase(t,.67,.9);
   return <svg viewBox="0 0 356 189" data-time={t} role="img"
-    aria-label="展開した式のうち、xの二乗ひく2xが元の関数値です。この部分を引くと、2xhたすhの二乗ひく2hだけが残ります。">
+    aria-label={`展開した式のうち、xの二乗ひく${c}xが元の関数値です。この部分を引くと、2xhたすhの二乗ひく${c}hだけが残ります。`}>
     <rect x="9" y="5" width="142" height="96" fill="#e4f2f1" opacity={show} rx="5"/>
-    <Label x={80} y={31} tex="x^2-2x" color={teal} width={136} height={46}/>
+    <Label x={80} y={31} tex={original} color={teal} width={136} height={46}/>
     <Label x={166} y={31} tex="+" color={ink} width={28}/>
-    <Label x={263} y={31} tex="2xh+h^2-2h" color={ink} width={181} height={46}/>
+    <Label x={263} y={31} tex={change} color={ink} width={181} height={46}/>
     <g opacity={show}>
-      <Label x={80} y={77} tex="-(x^2-2x)" color={teal} width={157} height={46}/>
+      <Label x={80} y={77} tex={`-(${original})`} color={teal} width={157} height={46}/>
       <path d="M10 112H346" stroke={ink} strokeWidth="2"/>
     </g>
     <g data-cancel="" stroke={teal} strokeWidth="2.5">
@@ -27,7 +28,7 @@ function Difference({t}:{t:number}){
       <Label x={166} y={151} tex="+" width={28}/>
     </g>
     <g data-remainder="" opacity={rest}>
-      <Label x={263} y={151} width={181} height={53} color={ink} tex="2xh+h^2-2h"/>
+      <Label x={263} y={151} width={181} height={53} color={ink} tex={change}/>
     </g>
   </svg>;
 }
@@ -96,7 +97,7 @@ function Product({t}:{t:number}){
 
 function Scene({mode,reduced}:FunctionRouteTask&{reduced:boolean}){
   const t=useSweep(reduced,mode==="difference"||mode==="product"?3800:5100);
-  if(mode==="difference")return <Difference t={t}/>;
+  if(mode==="difference")return <PolynomialDifference t={t} coefficient={2}/>;
   if(mode==="product")return <Product t={t}/>;
   return <TwoOrders t={t} numeric={mode==="number"}/>;
 }

@@ -1,7 +1,7 @@
-import {type Calculation as Question,calculation as q,problemContent,solutionSteps,withResult} from "./math3-worked";
+import {threeStepExample,type Calculation as Question,calculation as q,problemContent,solutionSteps,withResult} from "./math3-worked";
 import type { Lesson, Exercise, Example } from "./lessons";
 const m = String.raw;
-const ex = (title:string, prompt:string, focus:string, working:string, answer:string):Example => ({title,prompt,steps:[{title:"着目する",text:focus},{title:"途中式",text:working},{title:"答えと確認",text:answer}]});
+const ex=threeStepExample("途中式");
 export const math3Chapter4Lessons:Lesson[]=[];
 export const math3Chapter4Exercises:Exercise[]=[];
 // Pick a recovery example deliberately. Reordering the walkthrough must
@@ -56,8 +56,14 @@ add("derivative-definition","差商から導く微分","差商の分子から入
  m`$f(x+h)$ では元の式のすべての $x$ を $x+h$ に置き換えます。引く $f(x)$ 全体にも括弧を付けます。`,
  m`$h\ne0$ の間に式を整理して約分します。最初に $h=0$ を入れると分母がゼロになり、変化率を求められません。`
 ],m`約分は $h\ne0$ で行い、最後に $h\to0$。微分公式を使わず、差商の極限として説明します。`,[
- derivativeDefinitionCheck,
- ex("逆数の差を通分する",m`定義から $f(x)=\frac{1}{x}$ の導関数を求めなさい。`,m`$x\ne0$ とし、$h$ は十分小さく $x+h\ne0$ とします。`,m`$\dfrac{\frac{1}{x+h}-\frac{1}{x}}{h}=\dfrac{-h}{x(x+h)h}=-\dfrac{1}{x(x+h)}$。`,m`$h\to0$ より $f'(x)=-\frac{1}{x^2}$（$x\ne0$）。`)
+ ex("元の関数値をまとめて引く",m`定義から $f(x)=x^2-3x$ の導関数を求めなさい。`,
+  {text:m`差商の分子は $f(x+h)-f(x)$ です。まず、二つの $x$ に $x+h$ を入れます。`,tex:m`f(x+h)=(x+h)^2-3(x+h)`},
+  {text:m`展開すると、元の $f(x)=x^2-3x$ と同じ部分が現れます。これをまとめて引きます。`,tex:m`f(x+h)-f(x)=2xh+h^2-3h`,drawing:{"kind": "difference-quotient", "task": {"mode": "subtract"}, "workingTex": ""}},
+  {text:m`$h\ne0$ のまま割り、$h\to0$ とします。したがって $f'(x)=2x-3$ です。`,tex:m`\dfrac{2xh+h^2-3h}{h}=2x+h-3`}),
+ ex("通分すると残るもの",m`定義から $f(x)=\dfrac1x$ の導関数を求めなさい。`,
+  {text:m`$x\ne0$、$h\ne0$、$x+h\ne0$ とします。差商の分子を通分します。`,tex:m`\dfrac1{x+h}-\dfrac1x=\dfrac{x-(x+h)}{x(x+h)}`},
+  {text:m`$x-(x+h)=-h$ です。差を $h$ で割り、上下の $h$ を約分しても負号は残ります。`,tex:m`\dfrac{-h}{hx(x+h)}=-\dfrac1{x(x+h)}`,drawing:{"kind": "difference-quotient", "task": {"mode": "reciprocal"}, "workingTex": ""}},
+  {text:m`$h\to0$ で分母の $x(x+h)$ は $x^2$ に近づきます。`,tex:m`f'(x)=-\dfrac1{x^2}\quad(x\ne0)`})
 ],[
  q(m`$f(x)=x^2+x$ の $f(x+h)$ を書きなさい。`,m`$(x+h)^2+(x+h)$`,m`二つの $x$ を両方置き換えます。`,m`二乗の中も一次の項も入力は $x+h$ です。`),
  q(m`$h\ne0$ で $\frac{3h+h^2}{h}$ を簡単にしなさい。`,m`$3+h$`,m`分子を $h$ でくくります。`,m`$\frac{h(3+h)}{h}=3+h$。`)
@@ -81,8 +87,14 @@ add("differentiability","連続性と微分可能性","グラフがつながっ�
  m`連続でも微分できない例があります。$f(x)=|x|$ は $0$ で連続ですが、差商 $\frac{|h|}{h}$ は右で $1$、左で $-1$ となり、一つの傾きに定まりません。`,
  m`折れ曲がりを調べるときは、グラフの印象だけでなく左右の差商の極限を比較します。`
 ],m`有限な左右の差商の極限が一致すれば、その値が微分係数です。連続であることだけでは微分可能とはいえません。`,[
- ex("左右の二点を結べばよいか",m`$f(x)=|x|$ で、$x=-h$ と $x=h$（$h>0$）の二点を結ぶ直線は水平です。これで $f'(0)=0$ といえますか。`,m`この二点では $f(-h)=f(h)$ です。ただし、原点での微分係数では一方の点を原点に固定します。`,m`原点から右への傾きは $\frac{h-0}{h}=1$。左への傾きは $\frac{h-0}{-h}=-1$ です。`,m`$h\to0+0$ としても左右の傾きは一致しません。$f'(0)$ は存在しません。`),
- ex("式が分かれていても傾きは一致する",m`$f(x)=x|x|$ は $x=0$ で微分可能ですか。`,m`原点からの横の差は $h$、縦の差は $h|h|$。左右でこの比を比べます。`,m`$\frac{[f(h)-f(0)]}{h}=\frac{h|h|}{h}=|h|\to0$。`,m`左右とも $0$ に近づき、$f'(0)=0$。`)
+ ex("左右の二点を結べばよいか",m`$f(x)=|x|$ で、$x=\pm h$（$h>0$）の二点を結ぶと水平です。$f'(0)=0$ といえますか。`,
+  {text:m`二点の高さはどちらも $h$ です。結んだ直線の傾きは $0$ ですが、原点を通りません。`,tex:m`f(-h)=f(h)=h`,drawing:{"kind": "difference-quotient", "task": {"mode": "chord"}, "workingTex": ""}},
+  {text:m`原点での微分係数を調べるには、原点を固定します。左の傾きは $\dfrac h{-h}=-1$、右は $\dfrac hh=1$ です。`,tex:m`\dfrac{h}{-h}=-1,\quad\dfrac{h}{h}=1`,drawing:{"kind": "difference-quotient", "task": {"mode": "corner"}, "workingTex": ""}},
+  m`$h\to0+0$ としても左右の傾きが一致しないので、$f'(0)$ は存在しません。`),
+ ex("左右の傾きが近づく先",m`$f(x)=x|x|$ は $x=0$ で微分可能ですか。`,
+  {text:m`原点と点 $(h,h|h|)$ を結びます。$h\ne0$ なので、割線の傾きは次のようになります。`,tex:m`\dfrac{f(h)-f(0)}h=\dfrac{h|h|}{h}=|h|`},
+  {text:m`左右に同じだけ離れた点では、傾き $|h|$ は同じです。原点に近づけると、割線は水平に近づきます。`,tex:m`|h|\to0`,drawing:{"kind": "difference-quotient", "task": {"mode": "smooth"}, "workingTex": ""}},
+  m`左右の差商がどちらも $0$ に近づくので、原点で微分可能です。$f'(0)=0$ です。`)
 ],[
  q(m`$h<0$ のとき $\frac{|h|}{h}$ は？`,m`$-1$`,m`$h$ は負です。絶対値を外すときの符号に注意します。`,m`$h<0$ なので $|h|=-h$。$h\ne0$ なので $\frac{-h}{h}$ の $h$ を約分できます。`),
  q(m`$f(x)=|x|$ の $\lim_{x\to0}f(x)$ と $f(0)$ は？`,m`どちらも $0$。`,m`$|x|$ は数直線上で $0$ からの距離です。`,m`どちらから $0$ に近づいても距離は $0$ に近づき、$x=0$ では距離そのものが $0$ です。`)
@@ -110,7 +122,10 @@ add("power-derivatives","累乗の微分","根号や逆数を累乗に直すと�
  m`定義域と微分できる範囲は同じとは限りません。$\sqrt{x}$ は $x=0$ でも値をもちますが、導関数 $\frac{1}{2\sqrt{x}}$ は $x>0$ で扱います。`
 ],m`指数を係数に掛け、指数を $1$ 下げます。$\sqrt{x}$ を微分する式は $x>0$ で使えます。`,[
  powerDerivativesCheck,
- ex("根号を分数指数に直す",m`$y=\sqrt{x}+\frac{1}{\sqrt{x}}$ を微分しなさい。`,m`$x^{\frac{1}{2}}+x^{-\frac{1}{2}}$ と直します。元の分母により $x>0$ です。`,m`$y'=\frac{1}{2}x^{-\frac{1}{2}}-\frac{1}{2}x^{-\frac{3}{2}}$。指数は $\frac{1}{2}-1=-\frac{1}{2}$、$-\frac{1}{2}-1=-\frac{3}{2}$。`,m`$y'=\dfrac1{2\sqrt{x}}-\dfrac1{2x\sqrt{x}}$（$x>0$）。`)
+ ex("分数の指数からも1を引く",m`$y=\sqrt{x}+\dfrac1{\sqrt{x}}$ を微分しなさい。`,
+  {text:m`根号と分母があるので $x>0$ です。逆数では指数の符号が変わります。`,tex:m`y=x^{\frac12}+x^{-\frac12}`},
+  {text:m`元の指数を係数に掛け、指数から $1$ を引きます。負の指数はさらに小さくなります。`,tex:m`y'=\dfrac12x^{-\frac12}-\dfrac12x^{-\frac32}`,drawing:{"kind": "difference-quotient", "task": {"mode": "powers"}, "workingTex": ""}},
+  {text:m`二つの項を足し、負の指数の分を分母に戻します。`,tex:m`y'=\dfrac1{2\sqrt{x}}-\dfrac1{2x\sqrt{x}}\quad(x>0)`})
 ],[
  q(m`$\frac{1}{x^3}$ を累乗で表しなさい。`,m`$x^{-3}$（$x\ne0$）。`,m`分母の累乗は負の指数で表します。`,m`$x^{-3}=\frac{1}{x^3}$ です。`),
  q(m`$x>0$ とします。$\sqrt{x}$ を $x$ の累乗で表し、その指数から $1$ を引くといくつですか。`,m`$-\frac{1}{2}$`,m`二乗すると $x$ になる累乗を考えます。`,m`$\sqrt{x}=x^{\frac12}$ なので、引き算は $\frac12-1=\frac12-\frac22$ です。`)

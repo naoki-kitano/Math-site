@@ -1,4 +1,20 @@
-import type {Exercise,Step} from "./lessons";
+import type {Example,Exercise,Step} from "./lessons";
+
+type Explanation=string|Omit<Step,"title">;
+function exampleStep(title:string,body:Explanation):Step{
+  return typeof body==="string"?{title,text:body}:{title,...body};
+}
+
+// A calculation can keep its diagram or typeset equation on the very step
+// that uses it. The original three headings also remain in the summary.
+export const threeStepExample=(workingTitle:string)=>
+  (title:string,prompt:string,focus:Explanation,working:Explanation,answer:Explanation):Example=>({
+    title,prompt,steps:[
+      exampleStep("着目する",focus),
+      exampleStep(workingTitle,working),
+      exampleStep("答えと確認",answer),
+    ]
+  });
 
 // Keep the independently checkable answer even when a derivation reaches it
 // in context. An occurrence of the result in the premise is not a conclusion.

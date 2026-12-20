@@ -365,7 +365,7 @@ test('math III derivative diagrams preserve example coordinates and mathematical
   .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {math3DerivativeFigures:f}=await import(url(compiled));
  const all=Object.values(f).flatMap(Object.values);
- assert.equal(all.length,7);
+ assert.equal(all.length,5);
  const walk=v=>{
   if(typeof v==='string')for(const [,tex] of v.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});
   else if(Array.isArray(v))v.forEach(walk);
@@ -376,8 +376,10 @@ test('math III derivative diagrams preserve example coordinates and mathematical
  const secant=f['m3-derivative-meaning'][0];
  for(const p of secant.points)assert.ok(Math.abs(secant.curves[1].value(p.x)-p.y)<1e-12);
  assert.equal(secant.curves[2].value(1),1);
- assert.equal(f['m3-differentiability'][0].curves[0].to,0);
- assert.equal(f['m3-differentiability'][0].curves[1].from,0);
+ assert.equal(f['m3-differentiability'],undefined);
+ const [corner,smooth]=lessons.find(l=>l.slug==="m3-differentiability").examples;
+ assert.deepEqual(corner.steps.map(s=>s.drawing?.task.mode),["chord","corner",undefined]);
+ assert.equal(smooth.steps[1].drawing.task.mode,"smooth");
  assert.equal(f['m3-inverse-derivative'][0].points[0].open,true);
  const circle=f['m3-implicit-derivative'][0],p=circle.points[0];
  assert.ok(Math.abs(p.x*p.x+p.y*p.y-1)<1e-12);

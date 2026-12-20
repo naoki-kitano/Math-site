@@ -1,9 +1,9 @@
-import {chapterTask,type CalculusQuestion as Q,q,problemContent,withResult,calculation} from "./math3-worked";
+import {threeStepExample,chapterTask,type CalculusQuestion as Q,q,problemContent,withResult,calculation} from "./math3-worked";
 import {heightTex,lineTex,type TangentTarget} from "../lib/tangent-height";
 import type {Lesson, Exercise, Example, Step} from "./lessons";
 const m=String.raw;
 export const math3ApplicationsOrder=["tangent-at-point","normal-line","unknown-contact","linear-approximation","mean-value-theorem","monotonicity-extrema","global-extrema","concavity-inflection","curve-sketch","roots-existence-count","derivative-inequalities","velocity-acceleration","optimization-model"].map(s=>"m3-"+s);
-const ex=(title:string,prompt:string,focus:string,working:string,answer:string):Example=>({title,prompt,steps:[{title:"着目する",text:focus},{title:"式をつなぐ",text:working},{title:"答えと確認",text:answer}]});
+const ex=threeStepExample("式をつなぐ");
 type Support=Lesson["supplements"][number];
 const support=(id:string,title:string,text:string,tex:string,check:string,answer:string):Support=>({id,title,text,tex,check,answer});
 export const math3Chapter5Lessons:Lesson[]=[];

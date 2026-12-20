@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="difference-quotient"){
+      check(labels.length===({subtract:7,reciprocal:7,chord:5,corner:7,smooth:4,powers:8})[task.mode],"fixed point, sign or exponent");
     }else if(kind==="limit-value"){
       check(labels.length===(task.mode==="argument"?8:7),"number line or continuity labels");
     }else if(kind==="limit-branches"){
@@ -3830,6 +3832,48 @@ export async function sampleLinked(svg,{kind,task}){
       compare(attr("[data-defined]","r"),7*phase(.26,.7));
     }
   }
+  function differenceQuotient(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const seen=all("foreignObject [data-tex]").map(e=>e.dataset.tex).join(",");
+    if(task.mode==="subtract"){
+      check(seen==="x^2-3x,+,2xh+h^2-3h,-(x^2-3x),0,+,2xh+h^2-3h","changed function and original");
+      const lines=all("[data-cancel] line");
+      compare(val(lines[0],"x2"),32+96*phase(.38,.62));
+      compare(val(lines[1],"x2"),16+128*phase(.38,.62));
+      compare(attr("[data-remainder]","opacity"),phase(.67,.9));
+    }else if(task.mode==="reciprocal"){
+      check(seen===String.raw`-,h,h,x(x+h),=,-,\dfrac{1}{x(x+h)}`,"minus sign after cancellation");
+      all("line[data-cross]").forEach((l,i)=>{
+        compare(val(l,"x2"),(i?9:75)+32*phase(.17,.55));
+      });
+      compare(attr("[data-final]","opacity"),phase(.65,.9));
+    }else if(task.mode==="powers"){
+      check(seen===String.raw`x^{\frac12},\dfrac12x^{\frac12-1},=,\dfrac12x^{-\frac12},x^{-\frac12},-\dfrac12x^{-\frac12-1},=,-\dfrac12x^{-\frac32}`,"exponents and coefficients");
+      all("[data-power]").forEach((g,i)=>{
+        const a=.02+.48*i;
+        compare(val(g.children[2],"opacity"),phase(a,a+.16));
+        compare(val(g.children[3],"opacity"),phase(a+.21,a+.42));
+      });
+    }else{
+      const smooth=task.mode==="smooth",chord=task.mode==="chord",scale=smooth?77:88,y0=smooth?122:184;
+      const h=(smooth?1.15:1.65)-(smooth ? .96 : 1.09)*phase(.06,.94);
+      check(seen===(smooth?"x,y,O,y=|h|x":chord?"x,y,-h,h,O":"x,y,-h,-1,h,1,O"),"left/right slopes and axis names");
+      if(task.mode==="corner")check(all("[data-side] .moving-label").filter(l=>l.textContent==="傾き").length===2,"slope captions");
+      check(all("[data-side] circle").length===2,"moving endpoints");
+      all("[data-side]").forEach((g,i)=>{
+        const pt=g.querySelector("circle"),u=(val(pt,"cx")-185)/scale,v=(y0-val(pt,"cy"))/scale;
+        compare(u,(2*i-1)*h);compare(v,smooth?u*Math.abs(u):Math.abs(u));
+        if(chord){
+          compare(attr("[data-chord]","y"+(i+1)),val(pt,"cy"));compare(attr("[data-chord]","x"+(i+1)),val(pt,"cx"));
+          check(val(pt,"cy")<y0,"horizontal chord crosses origin");
+        }else{
+          const line=g.querySelector("[data-secant]");
+          compare(val(line,"x1"),185);compare(val(line,"y1"),y0);
+          compare((y0-val(line,"y2"))/(val(line,"x2")-185),v/u);
+        }
+      });
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6631,6 +6675,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="sequence-limits")sequenceLimits(t);
       else if(kind==="limit-branches")limitBranches(t);
       else if(kind==="limit-value")limitValue(t);
+      else if(kind==="difference-quotient")differenceQuotient(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
