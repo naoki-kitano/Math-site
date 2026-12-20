@@ -15,7 +15,8 @@ const {lessons}=await loadContent('lessons');
 const exampleScenes=lessons.flatMap(l=>l.examples.flatMap((example,i)=>example.steps.flatMap((step,j)=>
   step.transfer&&!(l.slug==="logarithm-laws"&&i===1&&j===0)?[{
     slug:l.slug,hash:i===0?"first-example":"example-"+(i+1),step:j,
-    colors:step.transfer.parts.map(p=>p.color)
+    colors:step.transfer.parts.map(p=>p.color),
+    integral:step.transfer.sourceBelow&&step.tex?.includes("\\int")?step.tex:null
   }]:[])));
 const filter=process.env.MATHCANVAS_SLUGS?.split(',');
 const base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3000';
@@ -70,8 +71,15 @@ async function inspect(scene,colors,fraction,integralReference) {
     }
     if(stationary){
       for(const base of root.querySelectorAll('.transfer-source .katex-html>.base')){
-        const changed=changedPixels(base.getBoundingClientRect(),stationary);
-        if(changed)errors.push('source obscured during transfer ('+changed+' px)');
+        // Integral limits extend below adjacent terms. A moving power can
+        // pass through that empty space while the source stays untouched.
+        // Check the individual atoms, including the integral and its bounds.
+        const regions=base.matches(':has(>.op-limits,>.mop>.op-symbol)')
+          ? [...base.children].filter(el=>!el.classList.contains('strut')):[base];
+        for(const region of regions){
+          const changed=changedPixels(region.getBoundingClientRect(),stationary);
+          if(changed)errors.push('source obscured during transfer ('+changed+' px)');
+        }
       }
     }
     const colored=(where,rgb)=>{
@@ -118,16 +126,19 @@ async function inspect(scene,colors,fraction,integralReference) {
       target.after(reference);
       // Compare the actual positions relative to the operator, independent of centering and color.
       const offsets=(formula)=>{
-        const operator=formula.querySelector('.katex-html .op-symbol').getBoundingClientRect();
-        return ['1','2'].map(digit=>{
-          const glyph=[...formula.querySelectorAll('.katex-html .mord')].find(el=>!el.children.length&&el.textContent===digit);
+        const sign=formula.querySelector('.katex-html .op-symbol');
+        const operator=sign.getBoundingClientRect();
+        // Count the sign of a negative bound as part of its typeset limit.
+        return [...sign.nextElementSibling.querySelectorAll('.mord')].filter(el=>!el.children.length).map(glyph=>{
           const box=glyph.getBoundingClientRect();
-          return {x:box.left-operator.left,y:box.top-operator.top};
+          return {x:box.left-operator.left,y:box.top-operator.top,text:glyph.textContent};
         });
       };
       const actual=offsets(target),standard=offsets(reference);
       reference.remove();
-      for(const [i,point] of actual.entries()){
+      if(standard.length<2||actual.length!==standard.length||actual.some((p,i)=>p.text!==standard[i].text)){
+        errors.push("integral limits do not match the written solution");
+      }else for(const [i,point] of actual.entries()){
         if(Math.hypot(point.x-standard[i].x,point.y-standard[i].y)>.75)errors.push('limit '+(i+1)+' differs from the normal integral limits');
       }
     }
@@ -267,7 +278,7 @@ try{
         return effect;
       };
     });
-    async function inspectScene(scene,colors,label){
+    async function inspectScene(scene,colors,label,integral=null){
       await scene.waitFor();await scene.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       try{
         await page.waitForFunction(node=>node.querySelector('.formula-flight')?.getAnimations().length,await scene.elementHandle(),{timeout:10000});
@@ -303,7 +314,8 @@ try{
           root.getAnimations({subtree:true}).forEach(animation=>animation.finish());
           await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
         });
-        const reference=label==='m3-definite-substitution-1'?katex.renderToString(String.raw`\int_1^2\sqrt t\,dt`,{displayMode:true}):null;
+        const plain=integral??(label==='m3-definite-substitution-1'?String.raw`\int_1^2\sqrt t\,dt`:null);
+        const reference=plain?katex.renderToString(plain,{displayMode:true}):null;
         const {errors,limitGaps,shot}=await inspect(scene,colors,t,reference);
         if(Object.keys(limitGaps).length)console.log(JSON.stringify({width,label,limitGaps}));
         if(errors.length){issues.push({width,label,t,errors});console.warn(JSON.stringify(issues.at(-1)));}
@@ -332,10 +344,13 @@ try{
         }
       }
     }
-    for(const {slug,hash,step,colors} of exampleScenes){
+    for(const {slug,hash,step,colors,integral} of exampleScenes){
       if(filter&&!filter.includes(slug))continue;
       await page.emulateMedia({reducedMotion:"no-preference"});
-      await page.goto(url(slug,hash),{waitUntil:"networkidle"});
+      // A same-document hash navigation can retain the previous example
+      // step in Chromium. Start each measurement at the first screen.
+      if(page.url()===url(slug,hash))await page.reload({waitUntil:"networkidle"});
+      else await page.goto(url(slug,hash),{waitUntil:"networkidle"});
       async function toStep(){
         // A short viewport can put a figure on its own screen between two
         // written steps. Count only the written steps that were actually read.
@@ -363,7 +378,7 @@ try{
       }
       await toStep();
       const motion=page.locator('.task-pane:visible .walkthrough-current .formula-transfer');
-      await inspectScene(motion,colors,slug+"-"+hash+(step?"-step-"+(step+1):""));
+      await inspectScene(motion,colors,slug+"-"+hash+(step?"-step-"+(step+1):""),integral);
       if(slug==="logarithm-base-change"){
         const at=await motion.evaluate(root=>{
           const box=cls=>root.querySelector(cls).getBoundingClientRect();

@@ -447,6 +447,27 @@ test('the measured change of width uses the same variables and the actual finite
   assert.equal((html.match(/data-tex="1"/g)??[]).length,2);
 });
 
+test('a parameter can leave the integral only if the differential is for the other variable', ()=>{
+  const {steps}=unit("dummy-variable").examples[1];
+  const [first,next]=steps.slice(1,3);
+  assert.equal(first.transfer.parts[0].tex,'x');
+  assert.equal(next.transfer.parts[0].tex,'t^3');
+  assert.match(first.tex,/^x\\int.*t\^3.*dt$/);
+  assert.match(next.tex,/^t\^3\\int.*x.*dx$/);
+  assert.match(steps[3].tex,/dfrac x4.*dfrac\{t\^3\}2/);
+});
+
+test('substitution keeps the image of each end in its slot before reversing orientation', ()=>{
+  for(const [i,ex] of unit("definite-substitution").examples.entries()){
+    const {source,sourceBelow,parts}=ex.steps[1].transfer;
+    const [lo,hi]=i===0?['-1','3']:['2','0'];
+    assert.deepEqual(parts.map(p=>p.tex),[lo,hi]);
+    assert.ok(source.includes(parts[1].color)&&sourceBelow.includes(parts[0].color));
+    assert.ok(ex.steps[1].tex.startsWith((i?'-':'')+'\\int_{'+lo+'}^{'+hi+'}'));
+  }
+  assert.match(unit('definite-substitution').examples[1].steps[2].tex,/^-\\int_2\^0.*=\\int_0\^2/);
+});
+
 test('the missing factor and the derivative of the angle are explicit even without hints',()=>{
   const steps=unit('substitution-integrals').examples[0].steps;
   assert.match(steps[1].text,/dt=2x.*x\\,dx=\\frac12\\,dt.*\\frac12\\int/);

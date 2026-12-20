@@ -82,9 +82,15 @@ add("integral-properties","積分区間と基本性質","隣り合う区間を�
  m`$\int_b^a f(x)\,dx=-\int_a^b f(x)\,dx$、$\int_a^a f(x)\,dx=0$。両端を交換すると、原始関数の差が $F(b)-F(a)$ から $F(a)-F(b)$ に変わります。`,
  m`連続な $f$ の積分を途中の点 $c$ で分けると $\int_a^c f\,dx+\int_c^b f\,dx=\int_a^b f\,dx$。途中で分けても、向きを保って足せば元の積分に戻ります。`
 ],m`式の係数と積分区間の向きをそれぞれ確かめます。`,[
- ex("和と定数倍",q("linearity",m`$\int_0^1 f(x)\,dx=2$、$\int_0^1 g(x)\,dx=-1$ のとき、$\int_0^1(3f(x)-g(x))\,dx$ は？ 両関数は連続とします。`,m`$7$。`,m`同じ区間なので項別に分けます。`,m`$3\cdot2-(-1)=7$。`)),
- ex("区間の向きを反転する",q("orientation",m`連続な $f$ について $\int_1^3 f(x)\,dx=4$。$\int_3^1 f(x)\,dx$ は？`,m`$-4$。`,m`上下端を交換すると原始関数の差が逆になり、符号が反転します。`,m`$F(1)-F(3)=-(F(3)-F(1))$ です。`)),
- ex("残りの区間を取り出す",q("split",m`連続な $f$ について $\int_0^3 f(x)\,dx=5$、$\int_0^1 f(x)\,dx=2$。$\int_1^3 f(x)\,dx$ は？`,m`$3$。`,m`全体を二つに分けた式を書きます。`,m`$5=2+\int_1^3 f(x)\,dx$ なので $5-2=3$。`))
+ ex("負の値を引く",chapterTask("linearity",m`$f,g$ は $[0,1]$ で連続で、$\int_0^1 f(x)\,dx=2$、$\int_0^1 g(x)\,dx=-1$ です。$\int_0^1(3f(x)-g(x))\,dx$ を求めなさい。`,
+  m`積分区間が同じなので、$3f(x)$ と $-g(x)$ に分けます。定数 $3$ は積分の外へ出せます。`,
+  {title:"",text:m`$g$ の積分は負の数です。値全体を括弧に入れて引きます。`,tex:m`3\cdot2-(-1)=7`,transfer:{"source": "\\begin{array}{cc}\\int_0^1 f(x)\\,dx&\\int_0^1 g(x)\\,dx\\\\=\\textcolor{#176c82}{2}&=\\textcolor{#936114}{-1}\\end{array}", "target": "3\\cdot\\textcolor{#176c82}{2}-(\\textcolor{#936114}{-1})=7", "parts": [{"tex": "2", "color": "#176c82"}, {"tex": "-1", "color": "#936114"}], "template": "3\\textcolor{#176c82}{\\int_0^1 f(x)\\,dx}-\\textcolor{#936114}{\\int_0^1 g(x)\\,dx}"}})),
+ ex("区間を逆向きにたどる",chapterTask("orientation",m`連続な $f$ について $\int_1^3 f(x)\,dx=4$。$\int_3^1 f(x)\,dx$ は？`,
+  m`$F'=f$ とすると、与えられた積分は $F(3)-F(1)=4$ です。`,
+  {title:"",text:m`両端を入れ替えると、引く順序が逆になり、答えの符号が変わります。`,tex:m`F(1)-F(3)=-4`})),
+ ex("残りの区間を取り出す",chapterTask("split",m`連続な $f$ について $\int_0^3 f(x)\,dx=5$、$\int_0^1 f(x)\,dx=2$。$\int_1^3 f(x)\,dx$ は？`,
+  m`求めたい区間は $1$ から $3$ までです。$0$ から $3$ までの積分を $1$ で二つに分けます。`,
+  {title:"",text:m`$5=2+\int_1^3 f(x)\,dx$ なので、全体の $5$ から初めの区間の $2$ を引きます。`,tex:m`\int_1^3 f(x)\,dx=5-2=3`}))
 ],[s("linearity","同じ区間で項別に",m`連続な関数の和・定数倍は、同じ区間の定積分の和・定数倍にできます。積には一般に使えません。`,m`\int_a^b cf\,dx=c\int_a^b f\,dx`,m`$\int_0^1f\,dx=3$ なら $\int_0^1(-2f)\,dx$ は？`,m`$-6$。定数 $-2$ を外に出します。`),
  s("linearity-scope","和の性質を積へ使わない",m`連続関数でも、積の積分は一般に積分の積とは一致しません。両方を別々に計算して比べます。`,m`\int_{-1}^{1}x^2\,dx,\qquad\left(\int_{-1}^{1}x\,dx\right)^2`,m`$[-1,1]$ で $x$ の二乗を積分した値と、$x$ を積分してから二乗した値は等しいですか。`,m`前者は $\left[\frac{x^3}3\right]_{-1}^1=\frac23$。後者は $\left(\left[\frac{x^2}2\right]_{-1}^1\right)^2=0$ です。`),
  s("orientation","両端の交換",m`連続関数の定積分で、両端を交換すると符号が反転します。上下端が同じなら $0$ です。`,m`\int_b^a f\,dx=-\int_a^b f\,dx`,m`$\int_0^2 f\,dx=5$ なら $\int_2^0 f\,dx$ は？`,m`積分区間の両端を入れ替えると符号が変わるので、$-\int_0^2 f\,dx=-5$ です。`),
@@ -126,7 +132,11 @@ add("dummy-variable","積分変数と定数","どの文字が積分の中で動�
   m`$dx$ から、積分する文字は $x$ と分かります。上端の $b$ は固定した数です。`,
   m`$x$ と $dx$ を一緒に替えます。上下端は変えずに $\int_1^b(t+1)\,dt$ です。`,
   m`原始関数に両端を入れると、$\left[\frac{t^2}2+t\right]_1^b=\frac{b^2}2+b-\frac32$ です。`)),
- ex("外の文字を定数として扱う",q("parameter",m`$x$ を定数として $\int_0^1 xt\,dt$ を求めなさい。`,m`$\dfrac x2$。`,m`$x$ は $t$ によらない定数なので、積分の外へ出せます。`,m`$x\int_0^1t\,dt=x\left[\dfrac{t^2}{2}\right]_0^1=\dfrac x2$。`))
+ ex("どの文字が残るか",chapterTask("parameter",m`$x,t$ は互いに独立とします。$\int_0^1 xt^3\,dt$ と $\int_0^1 xt^3\,dx$ を求めなさい。`,
+  m`積分する文字は式の最後で決まります。$dt$ と $dx$ を見比べます。`,
+  {title:"",text:m`$dt$ では $t$ が動くので、$x$ を外に出せます。`,tex:m`x\int_0^1 t^3\,dt`,transfer:{"source": "\\int_0^1 \\textcolor{#176c82}{x}t^3\\,dt", "target": "\\textcolor{#176c82}{x}\\int_0^1 t^3\\,dt", "parts": [{"tex": "x", "color": "#176c82"}]}},
+  {title:"",text:m`$dx$ では $x$ が動くので、今度は $t^3$ を外に出せます。`,tex:m`t^3\int_0^1 x\,dx`,transfer:{"source": "\\int_0^1 x\\textcolor{#936114}{t^3}\\,dx", "target": "\\textcolor{#936114}{t^3}\\int_0^1 x\\,dx", "parts": [{"tex": "t^3", "color": "#936114"}]}},
+  {title:"",text:m`一つ目は $x$、二つ目は $t$ が残ります。`,tex:m`x\left[\dfrac{t^4}4\right]_0^1=\dfrac x4,\quad t^3\left[\dfrac{x^2}2\right]_0^1=\dfrac{t^3}2`}))
 ],[s("dummy","式と微小量の文字をそろえる",m`変えるのは積分に使う文字の名前です。中の式と微小量を一緒に変えます。`,m`\int_0^2 x\,dx=\int_0^2 u\,du`,m`$\int_0^1 t^3\,dt$ を $u$ で書くと？`,m`積分変数の名前を変えても区間と値は同じです。$\int_0^1u^3\,du=\frac14$。`),
  s("parameter","積分変数によらない量",m`$dt$ なら、積分中に動くのは $t$ です。他の独立した文字は定数として扱います。`,m`\int_0^2 a\,dt=2a`,m`$\int_0^1(t+2x)\,dt$ は？`,m`$t$ で積分するので $x$ は定数です。$\left[\frac{t^2}{2}+2xt\right]_0^1=\frac12+2x$。`)],[
  withResult(q("dummy",m`$\int_0^1 u^2\,du$ の積分変数は？`,m`$u$。`,m`式の最後の $d$ に続く文字は何ですか。`,m`末尾の $du$ で、$d$ に続く $u$ が積分変数です。`)),
@@ -151,10 +161,14 @@ add("definite-substitution","置換と積分範囲","変数を置き換えたら
  m`したがって $\int_0^1e^t\,dt=e-1$。新しい変数で積分したら、その変数の端を代入します。元の式に戻してから元の端を代入する方法も正しいですが、途中で混ぜません。`,
  m`$t=1-x$ なら $x=0,1$ は $t=1,0$ です。端の順序を勝手に並べ直さず、$dt=-dx$ の負号と区間の向きを両方保ちます。ここでは被積分関数が連続で、滑らかに置換できる区間を扱います。`
 ],m`置換の式だけでなく、微小量と下端・上端の対応も書きます。`,[
- ex("中身と微分をまとめる",withResult(q("sub-value",m`$\int_0^1 2xe^{x^2}\,dx$ を置換して求めなさい。`,m`$e-1$。`,
-  m`指数 $x^2$ の微分が $2x$ なので、$t=x^2$ として $2x\,dx=dt$ にまとめます。`,m`$x=0,1$ はそれぞれ $t=0,1$ に移ります。$\int_0^1e^t\,dt=[e^t]_0^1=e-1$ です。`))),
- ex("端の向きも変わる",withResult(q("sub-bounds",m`$\int_0^1(1-x)^2\,dx$ を $t=1-x$ で置換し、新しい積分を書きなさい。`,m`$-\int_1^0 t^2\,dt=\int_0^1t^2\,dt$。`,
-  m`$dt=-dx$ と両端を別々に調べます。`,m`$x=0$ で $t=1$、$x=1$ で $t=0$。両端を入れ替えると負号が消え、$-\int_1^0t^2\,dt=\int_0^1t^2\,dt$ です。`)))
+ ex("指数と両端を置き換える",chapterTask("sub-value",m`$\int_0^2 2xe^{x^2-1}\,dx$ を置換して求めなさい。`,
+  m`指数 $x^2-1$ の微分は外の $2x$ と一致します。$t=x^2-1$ とおけば、$dt=2x\,dx$ です。`,
+  {title:"",text:m`両端も $t=x^2-1$ に入れます。`,tex:m`\int_{-1}^{3}e^t\,dt`,transfer:{"source": "x=2\\;\\longmapsto\\;t=\\textcolor{#176c82}{3}", "target": "\\int_{\\textcolor{#936114}{-1}}^{\\textcolor{#176c82}{3}}e^t\\,dt", "parts": [{"tex": "-1", "color": "#936114"}, {"tex": "3", "color": "#176c82"}], "sourceBelow": "x=0\\;\\longmapsto\\;t=\\textcolor{#936114}{-1}"}},
+  {title:"",text:m`積分変数が $t$ なので、$t$ の両端を代入します。`,tex:m`\left[e^t\right]_{-1}^3=e^3-e^{-1}`})),
+ ex("置換で向きが変わるとき",chapterTask("sub-bounds",m`$\int_{-1}^1(1-x)^2\,dx$ を $t=1-x$ で置換し、新しい積分を書きなさい。`,
+  m`$t=1-x$ では $x$ が増えると $t$ は減ります。$dt=-dx$ なので $dx=-dt$ です。`,
+  {title:"",text:m`下端は $2$、上端は $0$。$dx$ から出た負号を残します。`,tex:m`-\int_{2}^{0}t^2\,dt`,transfer:{"source": "x=1\\;\\longmapsto\\;t=\\textcolor{#176c82}{0}", "target": "-\\int_{\\textcolor{#936114}{2}}^{\\textcolor{#176c82}{0}}t^2\\,dt", "parts": [{"tex": "2", "color": "#936114"}, {"tex": "0", "color": "#176c82"}], "sourceBelow": "x=-1\\;\\longmapsto\\;t=\\textcolor{#936114}{2}"}},
+  {title:"",text:m`両端を入れ替えると、もう一つ負号が付きます。`,tex:m`-\int_2^0t^2\,dt=\int_0^2t^2\,dt`}))
 ],[s("sub-value","新しい変数だけで計算",m`区間内で連続な式を置換するとき、微小量を含む積を新しい変数に直し、対応する両端で評価します。`,m`\int_0^1 2x(x^2+1)\,dx=\int_1^2t\,dt`,m`$t=x^2+1$ と置いた後の定積分 $\int_1^2t\,dt$ を計算しなさい。`,m`$\left[\dfrac{t^2}{2}\right]_1^2=\dfrac32$。$t=x^2+1$、$dt=2x\,dx$ を用いました。`),
  s("sub-bounds","端を置換式に代入",m`端の対応は置換式への代入で求めます。新しい変数で小さい端から並べ直すなら積分の符号も変えます。`,m`t=2-x,\quad x:0\to1,\quad t:2\to1`,m`$\int_0^1(2-x)\,dx$ を $t=2-x$ と置いて、$t$ の積分で表しなさい。`,m`$-\int_2^1t\,dt=\int_1^2t\,dt$。$dt=-dx$ です。`)],[
  q("sub-bounds",m`$t=x+1$ とすると $x=0,2$ はそれぞれ何に移りますか。`,m`$t=1,3$。`,m`置換式へ各端を代入します。`,m`$0+1=1$、$2+1=3$。`),
