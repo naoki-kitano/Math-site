@@ -496,3 +496,15 @@ test('cross products add, common factors regroup and a product alone does not ch
  assert.deepEqual(choices.filter(([a,b])=>a+b===sum),[[2,3]]);
  assert.equal(pairs.tex,"x^2+5x+6=(x+2)(x+3)");
 });
+
+test('equation examples keep the operation on both sides and recover the other variable',()=>{
+ const [base,fraction,system,substitution,formula,word]=["jr-linear-equation","jr-simultaneous","jr-formula-quantities"]
+   .flatMap(k=>lessons.find(l=>l.slug===k).examples.map(e=>e.steps[0]));
+ assert.deepEqual([base,fraction,system,formula,word].map(s=>s.drawing.task.mode),["remove","fraction","eliminate","isolate","cost"]);
+ assert.ok(base.tex.endsWith("x=4")&&fraction.tex.endsWith("x=9"));
+ assert.match(system.tex,/x=4.*y=3/);
+ assert.equal(substitution.transfer.parts[0].tex,"2x");
+ assert.match(substitution.tex,/x=3.*y=6/);
+ assert.ok(formula.tex.endsWith("x=\\dfrac{y+5}{3}"));
+ assert.ok(word.tex.endsWith("x=3"));
+});

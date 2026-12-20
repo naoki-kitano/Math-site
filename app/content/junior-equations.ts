@@ -17,8 +17,26 @@ const zeroRootCheck=explained(
 );
 const quadratic=(n:number,factored=false)=>q(factored?m`$(x-${n})(x+2)=0$ を解きなさい。`:m`$x^2=${n*n}$ を解きなさい。`,factored?m`$x=${n},-2$。`:m`$x=\pm${n}$。`,factored?"積が$0$なら、少なくとも一方の因数が$0$です。":"二乗すると符号が消えます。元の数の符号は一つに決まるでしょうか。",factored?m`$x-${n}=0$ または $x+2=0$。どちらの値も元の積を$0$にします。因数で割ると解を落とすことがあります。`:m`$x^2-${n*n}=0$。平方の差を積にすると $(x-${n})(x+${n})=0$ なので $x=${n}$ または $x=-${n}$。`);
 export const equationBanks=[
- J(chapter,"linear-equation","等式の変形と一次方程式","左右に同じ操作をすると、等しさを保ったまま文字だけを残せます。",[m`方程式の解は、代入すると等式が成り立つ文字の値です。両辺に同じ数を加減しても、$0$ でない同じ数を掛けたり割ったりしても、等しさを保てます。`,"移項で符号が変わるのは、両辺から同じ項を引いているからです。理由が分からなくなったら両辺に行う操作を書きます。"],"求めた値は元の式へ戻して確かめます。",[S("linear","両辺を同じように変形する","定数の項を除いてから係数で割ります。",ns.map(n=>equation(n))),S("fraction","分数のある方程式","分数を含む項を残してから掛けます。",ns.map(n=>equation(n,true)))],sec[0]),
- J(chapter,"simultaneous","連立方程式","一方の文字を消すと、もう一方の文字だけの方程式になります。",[m`一つの文字を消して、まず一つの文字だけを含む方程式にします。加減法は二式を足し引きする方法、代入法は一方の式をもう一方へ入れる方法です。`,"一つの文字が求まったら、もう一つも求めます。一方の式だけでなく両方で検算します。"],"消しやすい文字と方法を選びます。",[S("eliminate","加減法","符号が反対の項を足して消します。",ns.map(n=>simultaneous(n))),S("substitute","代入法","既に表されている式を使います。",ns.map(n=>simultaneous(n,true)))],sec[0]),
+ J(chapter,"linear-equation","等式の変形と一次方程式","左右に同じ操作をすると、等しさを保ったまま文字だけを残せます。",[m`方程式の解は、代入すると等式が成り立つ文字の値です。両辺に同じ数を加減しても、$0$ でない同じ数を掛けたり割ったりしても、等しさを保てます。`,"移項で符号が変わるのは、両辺から同じ項を引いているからです。理由が分からなくなったら両辺に行う操作を書きます。"],"求めた値は元の式へ戻して確かめます。",[
+  {...S("linear","両辺を同じように変形する","定数の項を除いてから係数で割ります。",ns.map(n=>equation(n))),
+   example:{prompt:m`$3x+2=14$ を解きなさい。`,steps:[
+     {title:"",text:m`$x$ を $3$ 倍して $2$ を足す計算を逆にたどります。両辺から $2$ を引き、両辺を $3$ で割ります。`,tex:m`3x=12,\quad x=4`,drawing:{kind:"equation-moves",task:{mode:"remove"},workingTex:""}},
+   ]}},
+  {...S("fraction","分数のある方程式","分数を含む項を残してから掛けます。",ns.map(n=>equation(n,true))),
+   example:{steps:[
+     {title:"",text:m`両辺から $1$ を引くと、左辺は $x$ を $3$ で割った数です。割り算を元に戻すため、両辺を $3$ 倍します。`,tex:m`\dfrac{x}{3}=3,\quad x=9`,drawing:{kind:"equation-moves",task:{mode:"fraction"},workingTex:""}},
+   ]}}
+ ],sec[0]),
+ J(chapter,"simultaneous","連立方程式","一方の文字を消すと、もう一方の文字だけの方程式になります。",[m`一つの文字を消して、まず一つの文字だけを含む方程式にします。加減法は二式を足し引きする方法、代入法は一方の式をもう一方へ入れる方法です。`,"一つの文字が求まったら、もう一つも求めます。一方の式だけでなく両方で検算します。"],"消しやすい文字と方法を選びます。",[
+  {...S("eliminate","加減法","符号が反対の項を足して消します。",ns.map(n=>simultaneous(n))),
+   example:{prompt:m`$2x+y=11,\ x-y=1$ を連立して解きなさい。`,steps:[
+     {title:"",text:m`$+y$ と $-y$ は足すと $0$ です。二式を足して $x$ を求め、$x-y=1$ に戻します。`,tex:m`3x=12,\quad x=4,\quad y=3`,drawing:{kind:"equation-moves",task:{mode:"eliminate"},workingTex:""}},
+   ]}},
+  {...S("substitute","代入法","既に表されている式を使います。",ns.map(n=>simultaneous(n,true))),
+   example:{steps:[
+     {title:"",text:m`$y$ はすでに $x$ で表せるので、もう一方の式に代入します。$3x=9$ から $x=3$、$y=2\times3=6$ です。`,tex:m`x+2x=9,\quad x=3,\quad y=6`,transfer:{"source":"y=\\textcolor{#176c82}{2x}","target":"x+\\textcolor{#176c82}{2x}=9","parts":[{"tex":"2x","color":"#176c82"}],"template":"x+\\textcolor{#176c82}{y}=9"}},
+   ]}}
+ ],sec[0]),
  J(chapter,"square-roots","平方根と根号","二乗して同じ正の数になる数は二つ。根号が表すのはそのうち正の方です。",[m`二乗して $a$ になる数が $a$ の平方根です。$a>0$ なら $\sqrt a,-\sqrt a$ の二つ。$a=0$ なら$0$だけで、$a<0$ に実数の平方根はありません。`,m`$\sqrt a$ は非負の方です。特に $\sqrt{x^2}=|x|$。$|x|$ は非負で、二乗すると $x^2$ になるためです。負の数をそのまま外へ出すことはできません。`],m`$\sqrt9$ の値は $3$、$9$ の平方根は $3,-3$ です。`,[S("radical","根号の値","非負の方を選びます。",ns.map(n=>roots(n))),S("both","平方根をすべて求める","二乗してもとの数になるものを探します。",questionSet(roots(3,true),roots(1,true),[roots(2,true),roots(4,true),zeroRoot,roots(6,true)],[zeroRootCheck,roots(8,true)]))],sec[1]),
  J(chapter,"quadratic-equation","二次方程式と積が0になる条件","積が $0$ なら、少なくとも一方の因数が $0$。各因数から解を拾います。",[m`$AB=0$ なら $A=0$ または $B=0$。$A=0$ でなければ、$0$でない $A$ で両辺を割って $B=0$ と分かります。積が$0$でない場合にこの考え方を使うことはできません。`,m`$x^2=a$ では、実数解は $a>0$ なら正負二つ、$a=0$ なら$0$だけ、$a<0$ ならありません。一般の二次方程式も、両辺に同じ数を足して平方の形に直すと解けます。`,m`$ax^2+bx+c=0$（$a\ne0$）の両辺を $a$ で割り、定数項を右辺へ移します。両辺に $\left(\frac{b}{2a}\right)^2$ を足すと $\left(x+\frac{b}{2a}\right)^2=\frac{b^2-4ac}{4a^2}$。したがって $b^2-4ac\geqq0$ のとき $x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$。一方、$b^2-4ac<0$ のときは、平方の式の右辺が負になるため、実数解はありません。`],"文字を含む因数で両辺を割る前に、$0$になる解を落とさないか考えます。",[S("square","二乗の方程式","二乗すると正負の符号が消えます。$a>0$ なら $x^2=a$ の解は $x=\\pm\\sqrt a$。$a=0$ なら $x=0$ だけです。",ns.map(n=>reserveRoots(quadratic(n),n))),S("zero-product","積を0にする","二つの因数を別々に$0$と置きます。",ns.map(n=>quadratic(n,true))),squareCondition,generalQuadratic],sec[1])
 ];
