@@ -152,6 +152,8 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="sequence-limits"){
+      check(labels.length===({translate:12,powers:15,bounds:8,growth:8})[task.mode],"sequence coordinates");
     }else if(kind==="term-and-sum"){
       check(labels.length===({indices:12,parts:6,parity:12})[task.mode],"sequence numbers and values");
     }else if(kind==="function-routes"){
@@ -3727,6 +3729,45 @@ export async function sampleLinked(svg,{kind,task}){
       });
     }
   }
+  function sequenceLimits(t){
+    const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const seen=all("foreignObject [data-tex]").map(e=>e.dataset.tex).join(",");
+    if(task.mode==="translate"){
+      check(seen==="0,3,n,a_n,b_n,1,2,3,4,5,6,+3","translating the limit");
+      const q=phase(.36,.88);
+      all("[data-n]").forEach((node,i)=>{
+        const [a,b]=node.querySelectorAll("circle"),n=i+1;
+        compare(val(a,"cx"),32+40*n);
+        compare(val(b,"cx"),val(a,"cx"));
+        compare((191-val(a,"cy"))/46,(-2/5)**n);
+        compare(val(a,"cy")-val(b,"cy"),138*q);
+      });
+      compare(Number(required('path[stroke-dasharray="6 5"]').getAttribute("d").split("H")[0].split(" ")[1]),191-138*q);
+    }else if(task.mode==="powers"){
+      check(seen==="n,(-3)^n,-3^n,1,-3,-3,2,9,-9,3,-27,-27,4,81,-81","powers and signs");
+      all("[data-power]").forEach((node,i)=>{
+        check(!!node.querySelector("rect")===(i%2===1),"even term markers");
+        compare(val(node.children[1],"opacity"),phase(.05+.21*i,.22+.21*i));
+      });
+    }else if(task.mode==="bounds"){
+      check(seen==="2,3,4,5,n=1,n=2,n=4,n=8","squeeze intervals");
+      all("[data-band]").forEach((node,i)=>{
+        const rect=node.querySelector("rect"),dots=node.querySelectorAll("circle"),n=2**i;
+        const l=val(rect,"x"),r=l+val(rect,"width");
+        compare((176-l)/82,1/n);compare((r-176)/82,2/n);
+        compare(val(dots[0],"cx"),l);compare(val(dots[1],"cx"),r);
+        compare(val(node.children[1],"opacity"),phase(.04+.23*i,.21+.23*i));
+      });
+    }else{
+      check(seen==="S_1,1,S_2,3,S_3,7,S_4,15","partial sums of powers of two");
+      all("[data-sum]").forEach((node,i)=>{
+        const [a,b]=node.querySelectorAll("rect"),s=.03+.23*i;
+        compare(val(a,"width"),16*(2**i-1));
+        compare(val(b,"x"),64+val(a,"width"));
+        compare(val(b,"width"),16*2**i*phase(s,s+.17));
+      });
+    }
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6525,6 +6566,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="root-graph")rootGraph(t);
       else if(kind==="function-routes")functionRoutes(t);
       else if(kind==="term-and-sum")termAndSum(t);
+      else if(kind==="sequence-limits")sequenceLimits(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
