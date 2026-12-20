@@ -546,6 +546,23 @@ test('complex quotients use both directions, and polar angles respect the specif
   }
  }
 });
+test('route examples compare travel times and require the right direction for both legs',async()=>{
+ const {middleStops}=await get('chart-constructions');
+ const [fastest,paths]=lessons.find(l=>l.slug==='mc-discrete-graph').examples;
+ const {ab,bc,ac}=fastest.steps[0].drawing.task;
+ assert.equal(ab+bc,11);assert.equal(ac,9);assert.ok(ac<ab+bc);
+ assert.match(fastest.steps[0].text,/直通.*\$9\$/);
+ const [road,table]=paths.steps.map(s=>s.drawing.task);
+ assert.deepEqual(table,{...road,mode:"pairs"});
+ const {pairs,via}=middleStops(table);
+ assert.deepEqual(via,['B']);
+ assert.deepEqual(pairs.map(p=>[p.from,p.to]),[[0,1],[1,1],[1,0],[1,0]]);
+ assert.ok(paths.steps[0].text.includes(String(2*road.minutes)));
+ assert.match(paths.steps[1].tex,/0\+1\+0\+0=1/);
+ const [rank,area]=lessons.find(l=>l.slug==='mc-representation-check').examples;
+ assert.match(rank.steps[0].text,/42.*84.*二項目/);
+ assert.match(area.steps[0].text,/16.*3\\times2=6/);
+});
 test('the worked shop ledger keeps cell, daily sum, and unit prices aligned',()=>{
  const [read,sum]=lessons.find(l=>l.slug==='mc-matrix-table').examples;
  const [sales,,dimensions]=lessons.find(l=>l.slug==='mc-matrix-product').examples;

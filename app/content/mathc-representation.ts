@@ -1,4 +1,4 @@
-import {daysExample,requestExample,sizeExample} from "./chart-constructions";
+import {daysExample,requestExample,sizeExample,tripExample,roadExample} from "./chart-constructions";
 import {matrixReading,matrixAddition,matrixSales,matrixOrder,shopWorked} from "./mathc-matrix";
 import {C,S,m,q,f,nums,finish,calculationSkill} from "./mathc-authoring";
 import {graphChoice,matrixDimensions} from "./mathc-representation-choices";
@@ -64,7 +64,10 @@ export const representationBanks=[
     drawing:{kind:"chart-steps",task:{mode:"dimensions"}}}
   ]}}
  ],sec[1]),
- C(chapter,"discrete-graph","離散グラフと経路","場所を点、つながりを線で表して、移動を調べます。",["離散グラフは頂点と辺でつながりを表す図です。関数のグラフとは違い、紙の上での位置や線の長さが距離を意味するとは限りません。時間などは辺に数を付けて表します。",m`隣接行列は、行を出発点、列を到着点とし、直接の辺があれば $1$、なければ $0$ とします。その二乗の成分は、中継点ごとの積を足すため、ちょうど二本の辺をたどる方法の数になります。`],m`所要時間は通る辺の時間の和です。二本の辺を通る方法は、出発点・中継点・到着点の組で数えます。`,[S("shortest","時間の短い経路","候補の合計時間を比較します。",nums.map(n=>graph(n))),S("two-step","二本の辺をたどる","中継点を一つ選んで数えます。",nums.map(n=>graph(n,true)))],sec[1])
+ C(chapter,"discrete-graph","離散グラフと経路","場所を点、つながりを線で表して、移動を調べます。",["離散グラフは頂点と辺でつながりを表す図です。関数のグラフとは違い、紙の上での位置や線の長さが距離を意味するとは限りません。時間などは辺に数を付けて表します。",m`隣接行列は、行を出発点、列を到着点とし、直接の辺があれば $1$、なければ $0$ とします。その二乗の成分は、中継点ごとの積を足すため、ちょうど二本の辺をたどる方法の数になります。`],m`所要時間は通る辺の時間の和です。二本の辺を通る方法は、出発点・中継点・到着点の組で数えます。`,[
+  {...S("shortest","時間の短い経路","候補の合計時間を比較します。",nums.map(n=>graph(n))),example:tripExample()},
+  {...S("two-step","二本の辺をたどる","中継点を一つ選んで数えます。",nums.map(n=>graph(n,true))),example:roadExample()}
+ ],sec[1])
 ];
 export const representationChapter=finish(chapter,"representation",representationBanks,sec,{
  family:"pareto",

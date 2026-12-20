@@ -202,7 +202,7 @@ test('math C integrates with existing progress and renders every new diagram',as
  }
  const a=alternateFor(e.id),entry=attempt('c-review',a.id,'independent',DAY,e.id);
  assert.equal(historyFor(e.id,[entry]).length,1);assert.equal(historyFor(a.id,[entry]).length,0);
- const {default:Diagrams}=await import(displayModule(new URL('../app/components/MathCDiagrams.tsx',import.meta.url)));
+ const {default:Diagrams}=await import(displayModule(new URL('../app/components/ExampleDiagram.tsx',import.meta.url)));
  const {stepPicture,comparisonPictures}=await import(displayModule(new URL('../app/components/StepPicture.tsx',import.meta.url)));
  let fixed=0,paired=0,diagrams=0;
  for(const l of lessons.filter(l=>l.subject==='数学C'))for(const [index,e] of l.examples.entries()){
@@ -222,7 +222,7 @@ test('math C integrates with existing progress and renders every new diagram',as
     assert.ok(rendered.includes('katex'),key);
    }
  }
- assert.deepEqual({fixed,paired,diagrams},{fixed:1,paired:90,diagrams:98});
+ assert.deepEqual({fixed,paired,diagrams},{fixed:0,paired:92,diagrams:101});
 });
 
 test('math III chapter preserves exercise volume, prerequisites and same-skill review',()=>{

@@ -3,7 +3,7 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {between,teal,ink,gold,grid,type Point} from "./BCOperationDrawing";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {bubbleSize,ranked,type ChartTask,type DaysTask,type RequestTask,type SizeTask,type TableTask} from "../content/chart-constructions";
+import {bubbleSize,ranked,type ChartTask,type DaysTask,type RequestTask,type SizeTask,type TableTask,type TripTask,type RoadTask,middleStops} from "../content/chart-constructions";
 export type {ChartTask};
 
 function Requests({task,t}:{task:RequestTask;t:number}){
@@ -135,13 +135,84 @@ function Dimensions({t}:{t:number}){
   </svg>;
 }
 
+const stops:Record<string,Point>={A:[42,110],B:[178,39],C:[314,110],D:[178,181]};
+function Trips({task,t}:{task:TripTask;t:number}){
+  const {ab,bc,ac}=task;
+  const a:Point=[42,151],b:Point=[178,39],c:Point=[314,151];
+  const clock=phase(t,.08,.88)*Math.max(ab+bc,ac);
+  const direct=between(a,c,Math.min(1,clock/ac));
+  const via=clock<ab?between(a,b,clock/ab):between(b,c,Math.min(1,(clock-ab)/bc));
+  return <svg viewBox="0 0 356 202" role="img" data-time={t}
+    aria-label={`AからCまで。直通は${ac}分、B経由は${ab}分と${bc}分で${ab+bc}分。`}>
+    <path d={`M${a}L${b}L${c}Z`} fill="none" stroke={grid} strokeWidth="3"/>
+    <path d={`M${a}`+(clock>=ab?`L${b}`:"")+`L${via}`} fill="none" stroke={gold} strokeWidth="4"/>
+    <line x1={a[0]} y1={a[1]} x2={direct[0]} y2={direct[1]} stroke={teal} strokeWidth="4"/>
+    <circle data-via="" cx={via[0]} cy={via[1]} r="10" stroke={gold} strokeWidth="4" fill="white"/>
+    <circle data-direct="" cx={direct[0]} cy={direct[1]} r="6" fill={teal}/>
+    {[a,b,c].map(([cx,cy],i)=><g key={i}>
+      <circle cx={cx} cy={cy} r="3.8" fill={ink}/>
+      <Label x={cx+(i-1)*25} y={cy-(i===1?23:0)} tex={"ABC"[i]} width={32} color={ink}/>
+    </g>)}
+    <Label x={76} y={70} words={ab+"分"} width={80} color={gold}/>
+    <Label x={280} y={70} words={bc+"分"} width={80} color={gold}/>
+    <Label x={178} y={179} words={ac+"分"} width={80} color={teal}/>
+  </svg>;
+}
+
+function Roads({task,t}:{task:RoadTask;t:number}){
+  const {edges,minutes,mode}=task,{via,pairs}=middleStops(task);
+  if(mode==="pairs")return <svg viewBox="0 0 356 181" role="img" data-time={t}
+    aria-label={`各中継点へAから行けるか、そこからCへ行けるかを、1と0で表して掛けます。${via.join("、")}だけがどちらも1です。`}>
+    <Label x={50} y={20} words="中継点" width={96} color={ink}/>
+    <Label x={50} y={66} tex={"A\\text{ から}"} width={96} color={ink}/>
+    <Label x={50} y={112} tex={"C\\text{ へ}"} width={96} color={ink}/>
+    <Label x={50} y={158} words="積" width={96} color={ink}/>
+    <path d="M98 2V177M6 43H348M6 135H348" stroke={grid} strokeWidth="1.7"/>
+    {pairs.map(({name,from,to},i)=>{
+      const x=130+i*62,show=phase(t,.08+i*.2,.21+i*.2);
+      return <g key={name} data-stop={name}>
+        <rect opacity={show} x={x-28} y="2" width="56" height="176" rx="6" fill={from*to?"#d3eeea":"#eef3f7"}/>
+        {[name,from,to,from*to].map((value,j)=><g key={j} opacity={j===3?show:1}>
+          <Label x={x} y={20+46*j} tex={String(value)} color={from*to?teal:ink}/>
+        </g>)}
+      </g>;
+    })}
+  </svg>;
+  return <svg viewBox="0 0 356 220" role="img" data-time={t}
+    aria-label={`各辺${minutes}分。${edges.map(e=>e[0]+"から"+e[1]).join("、")}に進めます。中継できるのは${via.join("、")}です。`}>
+    {edges.map(e=>{
+      const [x,y]=stops[e[0]],[x2,y2]=stops[e[1]];
+      const length=Math.hypot(x2-x,y2-y),u=(x2-x)/length,v=(y2-y)/length;
+      const tipX=x2-15*u,tipY=y2-15*v,bx=tipX-12*u,by=tipY-12*v;
+      const first=e[0]==="A",usable=first?via.includes(e[1]):e[1]==="C"&&via.includes(e[0]);
+      const fraction=first?phase(t,.04,.39):phase(t,.43,.83);
+      const extent=first||usable?fraction:0,back=first&&!usable?phase(t,.41,.59):0;
+      const visible=extent*(1-back);
+      return <g key={e} data-road={e}>
+        <line x1={x} y1={y} x2={bx} y2={by} stroke="#8398a6" strokeWidth="2.6"/>
+        <path d={`M${tipX} ${tipY}L${bx-5*v} ${by+5*u}L${bx+5*v} ${by-5*u}Z`} fill="#728593"/>
+        <g opacity={1-back}>
+          <line x1={x} y1={y} x2={x+(bx-x)*extent} y2={y+(by-y)*extent} stroke={teal} strokeWidth="4"/>
+          <path d={`M${tipX} ${tipY}L${bx-5*v} ${by+5*u}L${bx+5*v} ${by-5*u}Z`} fill={teal} opacity={visible}/>
+        </g>
+      </g>;
+    })}
+    {Object.entries(stops).map(([name,[x,y]])=><g key={name}>
+      <circle cx={x} cy={y} r="6" fill={ink}/>
+      <Label x={x+(name==="A"?-25:name==="C"?25:0)} y={y+(name==="B"?-23:name==="D"?23:0)} tex={name} color={ink} width={32}/>
+    </g>)}
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:ChartTask;reduced:boolean}){
-  const t=useSweep(reduced,3550);
+  const t=useSweep(reduced,task.mode==="trips"?4500:3550);
   if(task.mode==="requests")return <Requests task={task} t={t}/>;
   if(task.mode==="bubble")return <Bubbles task={task} t={t}/>;
   if(task.mode==="table")return <Table task={task} t={t}/>;
   if(task.mode==="dimensions")return <Dimensions t={t}/>;
-  return <Week task={task} t={t}/>;
+  if(task.mode==="trips")return <Trips task={task} t={t}/>;
+  if(task.mode==="week")return <Week task={task} t={t}/>;
+  return <Roads task={task} t={t}/>;
 }
 export default function ChartSteps({task}:{task:ChartTask}){
   return <MovingFigure className="chart-steps">{reduced=><Scene task={task} reduced={reduced}/>}</MovingFigure>;
