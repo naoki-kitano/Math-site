@@ -152,6 +152,10 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="endpoint-change"){
+      const square=task.mode==="square";
+      check(labels.length===(square?8:7),"axes, graph, endpoints and increments");
+      for(const k of ["t","y","0","1",square?"y=t^2":"y=e^t",square?"\\Delta x":"-\\Delta x","2\\Delta x"])check(labels.some(l=>l.name===k),"missing "+k);
     }else if(kind==="odd-remainder"){
       check(labels.length===10,"cubic, axes, intervals, height and symmetric pair");
       for(const k of ["-2","-1","0","1","-8","y=x^3","(-t)^3+t^3=0"])check(labels.some(l=>l.name===k),"missing "+k);
@@ -4010,6 +4014,29 @@ export async function sampleLinked(svg,{kind,task}){
       }
     }
   }
+  function endpointChange(t){
+    const square=task.mode==="square";
+    const dx=(square ? .44 : .46)*Math.min(1,Math.max(0,(t-.08)/.8));
+    const X=x=>32+(square?101:149)*x;
+    const Y=x=>151-(square?16*x*x:18*Math.exp(x));
+    const bands=all("[data-change]"),ends=all("[data-end]"),arrows=all("[data-arrow]");
+    check([bands,ends,arrows].every(list=>list.length===2),"both moving boundaries");
+    for(let i=0;i<2;i++){
+      const start=i&&square?2:1;
+      const end=start+(i?2:square?1:-1)*dx;
+      const points=bands[i].points,n=points.numberOfItems;
+      compare(points.getItem(0).x,X(start));compare(points.getItem(n-1).x,X(end));
+      compare(points.getItem(0).y,151);compare(points.getItem(n-1).y,151);
+      for(let j=1;j<n-1;j++){
+        const p=points.getItem(j);
+        compare(p.y,Y((p.x-32)/(square?101:149)));
+      }
+      compare(val(ends[i],"x1"),X(end));compare(val(ends[i],"x2"),X(end));
+      compare(val(ends[i],"y1"),Y(end));compare(val(ends[i],"y2"),151);
+      compare(val(arrows[i],"x1"),X(start));compare(val(arrows[i],"x2"),X(end));
+    }
+    check((bands[0].getAttribute("fill")!==bands[1].getAttribute("fill"))===square,"lost or gained area");
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6816,6 +6843,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="fence-change")fenceChange(t);
       else if(kind==="opposite-areas")oppositeAreas(t);
       else if(kind==="odd-remainder")oddRemainder(t);
+      else if(kind==="endpoint-change")endpointChange(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

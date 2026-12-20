@@ -332,8 +332,10 @@ add("moving-endpoints","動く上下端と合成関数","上端が動いて加�
 ],m`上端側と下端側を別々の合成関数として微分し、下端側を引きます。`,[
  ex("上端の微分を掛ける",withResult(q("upper-chain",m`$F(x)=\int_0^{x^2}t\,dt$ の $F'$ は？`,m`$2x^3$。`,
   m`下端 $0$ は動きません。上端 $g(x)=x^2$ での高さに、上端の変化率を掛けます。$f(t)=t$ として $F'(x)=f(g(x))g'(x)$ を使います。`,m`上端を入れると $f(x^2)=x^2$。上端の微分 $2x$ を掛けて $F'(x)=x^2\cdot2x=2x^3$ です。`))),
- ex("下端からの寄与を引く",withResult(q("two-ends",m`$F(x)=\int_x^{2x}t^2\,dt$ の $F'$ は？`,m`$7x^2$。`,
-  m`$F'=f(g)g'-f(h)h'$ に、$f(t)=t^2$、上端 $g(x)=2x$、下端 $h(x)=x$ を当てはめます。`,m`上端の項は $(2x)^2\cdot2=8x^2$、下端の項は $x^2\cdot1=x^2$。差は $F'(x)=8x^2-x^2=7x^2$ です。`)))
+ ex("どちらの端で減るか",chapterTask("two-ends",m`$F(x)=\int_x^{2x}t^2\,dt$ の $F'$ は？`,
+  m`上端 $2x$ の変化率は $2$、下端 $x$ の変化率は $1$ です。どちらも右へ動きます。`,
+  {title:"",text:m`図は $x=1$ から少し増やしたときです。右に幅 $2\Delta x$ の帯が加わり、左では幅 $\Delta x$ の帯が抜けます。`,drawing:{"kind": "endpoint-change", "task": {"mode": "square"}, "workingTex": ""}},
+  {title:"",text:m`両端の高さに、それぞれの変化率を掛けます。下端の分は引きます。`,tex:m`F'(x)=(2x)^2\cdot2-x^2\cdot1=7x^2`}))
 ],[s("upper-chain","基本定理の後に合成関数",m`$f$ が必要な区間で連続、$g$ が微分可能なら、上端が $g(x)$ の積分を微分すると $f(g(x))g'(x)$ です。`,m`\frac{d}{dx}\int_0^{5x}e^t\,dt=5e^{5x}`,m`$\dfrac{d}{dx}\int_0^{x^2}\cos t\,dt$ は？`,m`$2x\cos(x^2)$。上端の微分 $2x$ を掛けます。`),
  s("two-ends","下端側は引く",m`必要な区間で $f$ は連続、両端の関数は微分可能とします。固定点からの二つの積分の差に分けます。`,m`\frac{d}{dx}\int_{h(x)}^{g(x)}f(t)\,dt=f(g(x))g'(x)-f(h(x))h'(x)`,m`$\dfrac{d}{dx}\int_x^1t^2\,dt$ は？`,m`$-x^2$。$\int_x^1t^2\,dt=-\int_1^xt^2\,dt$ と直し、基本定理で微分します。`)],[
  withResult(q("upper-chain",m`$g(x)=x^2$ の $g'$ は？`,m`$2x$。`,
@@ -507,10 +509,10 @@ const checkExamples=[
   {title:"",text:m`正の関数を左から右へ積分したので、結果も正です。`,tex:m`\dfrac13\left[e^u\right]_1^4=\dfrac{e^4-e}3`}),
  chapterTask("moving-endpoints-two-ends",
   m`$\dfrac{d}{dx}\int_{1-x}^{2x+1}e^t\,dt$ を求めなさい。`,
-  m`積分を上端と下端での原始関数の差に直すと、それぞれの動きを追えます。`,
-  m`$e^t$ の原始関数に $e^t$ を選ぶと、積分は $e^{2x+1}-e^{1-x}$ です。`,
-  m`上端の微分は $2$、下端の微分は $-1$。下端では負の変化を引くので、結果は和になります。`,
-  m`$2e^{2x+1}-(-e^{1-x})=2e^{2x+1}+e^{1-x}$ です。`),
+  m`$x$ が増えると、上端 $2x+1$ は右へ、下端 $1-x$ は左へ動きます。`,
+  {title:"",text:m`$x=0$ では両端とも $1$。ここから $x$ を増やすと、両側で面積が増えます。`,drawing:{kind:"endpoint-change",task:{mode:"exp"}}},
+  {title:"",text:m`$e^t$ の原始関数に $e^t$ を選ぶと、積分は両端での値の差です。`,tex:m`\int_{1-x}^{2x+1}e^t\,dt=e^{2x+1}-e^{1-x}`},
+  {title:"",text:m`上端の微分は $2$、下端は $-1$。下端では負の項を引くので、和になります。`,tex:m`\begin{aligned}&2e^{2x+1}-(-e^{1-x})\\&=2e^{2x+1}+e^{1-x}\end{aligned}`}),
 ];
 const checkGuides=[
  chapterTask("definite-substitution-sub-value",
