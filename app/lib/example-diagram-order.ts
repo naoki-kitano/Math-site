@@ -54,7 +54,7 @@ const figures:Record<string,(number|null)[]>={
   "m3-cross-section-volume":[1],
   "m3-disk-volume":[null,1],
   "m3-washer-volume":[null,1],
-  "m3-graph-length":[1,2],
+  "m3-graph-length":[1],
   "m3-parametric-length":[2],
   "m3-displacement-distance":[null,2],
   "tangent-line":[3,3],

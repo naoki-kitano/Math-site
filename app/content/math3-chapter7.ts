@@ -512,7 +512,7 @@ const checkExamples=[
   m`$x$ が増えると、上端 $2x+1$ は右へ、下端 $1-x$ は左へ動きます。`,
   {title:"",text:m`$x=0$ では両端とも $1$。ここから $x$ を増やすと、両側で面積が増えます。`,drawing:{kind:"endpoint-change",task:{mode:"exp"}}},
   {title:"",text:m`$e^t$ の原始関数に $e^t$ を選ぶと、積分は両端での値の差です。`,tex:m`\int_{1-x}^{2x+1}e^t\,dt=e^{2x+1}-e^{1-x}`},
-  {title:"",text:m`上端の微分は $2$、下端は $-1$。下端では負の項を引くので、和になります。`,tex:m`\begin{aligned}&2e^{2x+1}-(-e^{1-x})\\&=2e^{2x+1}+e^{1-x}\end{aligned}`}),
+  {title:"",text:m`上端の微分は $2$、下端は $-1$。負の項を引くと、和になります。`,tex:m`\begin{aligned}&2e^{2x+1}-(-e^{1-x})\\&=2e^{2x+1}+e^{1-x}\end{aligned}`}),
 ];
 const checkGuides=[
  chapterTask("definite-substitution-sub-value",

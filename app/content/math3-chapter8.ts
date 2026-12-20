@@ -114,7 +114,7 @@ add("area-splitting","上下が変わる面積","上下が入れ替わる交点�
   m`$1-x^2$ から $x^2-1$ を引くと $2(1-x^2)$。$x=1$ の前後で符号が変わります。`,
   {title:"",text:m`縦の帯は $x=1$ でいったん消えます。右では $y=x^2-1$ が上なので、帯の高さは $2(x^2-1)$ です。`,drawing:{"kind": "area-bands", "task": {"mode": "cross"}, "workingTex": ""}},
   {title:"",text:m`左の部分では、$1-x^2$ が上です。`,tex:m`\begin{aligned}&\int_{-1}^1 2(1-x^2)\,dx\\&=2\left[x-\frac{x^3}3\right]_{-1}^1=\frac83\end{aligned}`},
-  {title:"",text:m`右の部分も面積は正です。合計は $\frac83+\frac83=\frac{16}3$ です。`,tex:m`\begin{aligned}&\int_1^2 2(x^2-1)\,dx\\&=2\left[\frac{x^3}3-x\right]_1^2=\frac83\end{aligned}`}))
+  {title:"",text:m`右の面積も求めて足します。`,tex:m`\begin{aligned}&\int_1^2 2(x^2-1)\,dx\\&=2\left[\frac{x^3}3-x\right]_1^2=\frac83\\&S=\frac83+\frac83=\frac{16}3\end{aligned}`}))
 ],[s("split-setup","指定区間内の符号",m`帯の高さは $|f-g|$ です。差の符号が変わる点で指定区間を分け、それぞれ「上−下」を積分します。`,m`S=\int_a^b|f-g|\,dx`,m`$0\le x\le3$ で $y=2x$ と $y=x^2$ の間の面積を積分の式で表しなさい。`,m`$2x-x^2=x(2-x)$ は $x=2$ で符号が変わります。$\int_0^2(2x-x^2)\,dx+\int_2^3(x^2-2x)\,dx$ です。`),
  s("split-value","部分ごとの面積を合計",m`差が $0$ になる点で上下が入れ替わるか調べます。それぞれの区間で上から下を引いて積分し、面積を足します。`,m`2x-x^2=x(2-x)`,m`$0\le x\le3$ で $y=2x$ と $y=x^2$ の間の面積は？`,m`$x=2$ で上下が入れ替わります。$[0,2]$ では $\left[x^2-\frac{x^3}3\right]_0^2=\frac43$、$[2,3]$ では $\left[\frac{x^3}3-x^2\right]_2^3=\frac43$。合計は $\frac83$ です。`)],[
  q("split-setup",m`$x-x^2$ は $1<x\le2$ で正ですか、負ですか。`,m`負。`,m`$x(1-x)$ と見ます。`,m`$x>0$、$1-x<0$ です。`),
@@ -390,11 +390,16 @@ add("graph-length","曲線の長さと小線分","曲線の短い区間を線分
  m`曲線を短い線分で近似すると、一片の長さは $\sqrt{(\Delta x)^2+(\Delta y)^2}$。$\Delta y$ はおよそ $f'(x)\Delta x$ なので、一片はおよそ $\sqrt{1+f'(x)^2}\Delta x$ です。`,
  m`$f$ が $[a,b]$ で連続微分可能なら、グラフの長さは $L=\int_a^b\sqrt{1+f'(x)^2}\,dx$。`
 ],m`導関数が区間全体で連続であることを確かめ、三平方で表した一片の長さを積分します。`,[
- ex("直線で公式を確かめる",q("length-setup",m`$y=\dfrac34x$、$0\le x\le4$ の長さの積分を立てなさい。`,m`$\int_0^4\sqrt{1+\left(\dfrac34\right)^2}\,dx$。`,
-  m`傾きが縦の変化の割合です。`,m`横に $dx$、縦に $\dfrac34\,dx$ 進みます。傾きが一定なので、小さな線分の長さは $\sqrt{1+\left(\dfrac34\right)^2}\,dx$ です。`)),
- ex("円弧の長さを積分する",withResult(q("length-value",m`$y=\sqrt{1-x^2}$、$0\le x\le\dfrac12$ の長さは？`,m`$\dfrac\pi6$。`,
-  m`$y$ を微分し、$\sqrt{1+(y')^2}$ の根号の中を通分します。`,m`$x=\sin t$ と置くと、$x=0,\dfrac12$ に $t=0,\dfrac\pi6$ が対応します。$dx=\cos t\,dt$、$\sqrt{1-x^2}=\cos t>0$ なので、長さは $\int_0^{\frac\pi6}1\,dt=\dfrac\pi6$ です。`),
-  {title:"",text:m`$y'=-\dfrac{x}{\sqrt{1-x^2}}$ より $1+(y')^2=\dfrac1{1-x^2}$。長さは $\int_0^{\frac12}\dfrac1{\sqrt{1-x^2}}\,dx$ です。`}))
+ ex("右下がりの線分の長さ",chapterTask("length-setup",m`$y=5-\frac5{12}x$ の $0\le x\le12$ の部分の長さを、積分で求めなさい。`,
+  m`傾きは $-\frac{5}{12}$ です。右に進むと、縦の変化は負になります。`,
+  {title:"",text:m`小さな直角三角形の斜辺が線分の一部です。縦の変化は二乗するので、長さは正です。`,tex:m`L=\int_0^{12}\sqrt{1+\left(-\frac5{12}\right)^2}\,dx`},
+  {title:"",text:m`傾きは一定です。両端を結ぶ線分の長さ $\sqrt{12^2+5^2}$ とも一致します。`,tex:m`L=\int_0^{12}\frac{13}{12}\,dx=13`})),
+ ex("円弧の長さを積分する",chapterTask("length-value",m`$y=\sqrt{1-x^2}$、$0\le x\le\dfrac12$ の長さは？`,
+  m`$y=\sqrt{1-x^2}$ を微分して、長さの式の $1+(y^{\prime})^2$ を通分します。`,
+  {title:"",text:m`$y^{\prime}=-\frac{x}{\sqrt{1-x^2}}$ なので、$1+(y^{\prime})^2=\frac1{1-x^2}$ です。`,tex:m`L=\int_0^{\frac12}\frac{1}{\sqrt{1-x^2}}\,dx`},
+  {title:"",text:m`縦軸から半径 $1$ を角 $t$ だけ回すと、横の長さは $\sin t$ です。`,drawing:{kind:"arc-projection",task:{radius:1,endX:0.5}}},
+  {title:"",text:m`$x=\sin t$ と置きます。$x=0$ から $\frac12$ までは $0\le t\le\frac\pi6$ を使うので、$\cos t>0$ です。`,tex:m`dx=\cos t\,dt,\quad\sqrt{1-x^2}=\cos t`},
+  {title:"",text:m`分母の $\cos t$ が消えます。半径 $1$ の円弧なので、長さは中心角にも一致します。`,tex:m`L=\int_0^{\frac\pi6}\frac{\cos t}{\cos t}\,dt=\frac\pi6`}))
 ],[s("length-setup","縦の変化率を使う",m`連続微分可能なグラフで、横の変化と縦の変化を三平方で合成します。`,m`L=\int_a^b\sqrt{1+f'(x)^2}\,dx`,m`$0\le x\le2$ で $y=3x$ のグラフの長さを積分の式で表しなさい。`,m`$y'=3$ なので、$L=\int_0^2\sqrt{1+3^2}\,dx$ です。`),
  s("length-value","根号を整理して計算",m`導関数から長さの積分を作り、正の平方根として整理します。`,m`\int_0^2\sqrt{1+3^2}\,dx=2\sqrt{10}`,m`$y=\sqrt{1-x^2}$ の $0\le x\le\frac12$ の部分の長さを求めなさい。`,m`$\int_0^{\frac12}\dfrac1{\sqrt{1-x^2}}\,dx$。$x=\sin t$、$0\le t\le\dfrac\pi6$ では $\sqrt{1-\sin^2t}=\cos t>0$、$dx=\cos t\,dt$。答えは $\dfrac\pi6$。`)],[
  q("length-setup",m`横に $4$、縦に $3$ 動く線分の長さを表す式は？`,m`$\sqrt{4^2+3^2}$。`,m`横と縦の移動を二辺とすると、求める長さはどの辺ですか。`,m`長さを $\ell>0$ とすると $\ell^2=4^2+3^2$ より $\ell=\sqrt{4^2+3^2}$。`),
@@ -491,10 +496,11 @@ add("parametric-area","媒介変数と面積の向き","横の幅を媒介変数
    m`$\int_0^1 12t^2\,dt$。`,m`帯の高さと横の変化率を別々に表します。`,
    m`高さは $3t$、微小な幅は $dx=4t\,dt$。掛けると $3t\cdot4t\,dt=12t^2\,dt$ です。`))),
  stripExample("左へ進む円弧",strip(arcPath(1,1),
-  m`$(1,0)$ から $(0,1)$ へ進むと $\Delta x<0$ です。帯の幅は正なので、$-\Delta x$ を使います。`,
-  q("param-area-value",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、積分で求めなさい。`,
-   m`$\dfrac\pi4$。`,m`円弧をどちらへたどりますか。`,
-   m`微小な幅は $-dx=\sin t\,dt$、高さは $\sin t$。$\int_0^{\frac\pi2}\sin^2t\,dt=\left[\dfrac t2-\dfrac{\sin2t}{4}\right]_0^{\frac\pi2}=\dfrac\pi4$。`)))
+  m`$(1,0)$ から $(0,1)$ へ進むと $\Delta x<0$。帯の幅は $-\Delta x$ です。`,
+  chapterTask("param-area-value",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、積分で求めなさい。`,
+   m`円弧をどちらへたどりますか。`,
+   {title:"",text:m`$dx=-\sin t\,dt$。高さ $\sin t$ に幅 $-dx$ を掛けます。`,tex:m`S=\int_0^{\frac\pi2}\sin^2 t\,dt`},
+   {title:"",text:m`$\sin^2 t=\frac{1-\cos 2t}2$ で積分します。`,tex:m`S=\left[\frac t2-\frac{\sin 2t}4\right]_0^{\frac\pi2}=\frac\pi4`})))
 ],[s("param-area-direction","進む向きと横の幅",m`$x$ 軸以上の単純な曲線で横座標が単調に動くとき、右向きなら $y x'$ を、左向きなら $-y x'$ を積分して非負の面積を作ります。`,m`dx=x'(t)\,dt`,m`$x=2-2t$、$y=3t$（$0\le t\le1$）の線分と両座標軸で囲まれる面積を $t$ の積分で表しなさい。`,m`$x'(t)=-2$ なので左へ進みます。正の幅は $-dx=2\,dt$、高さは $3t$ なので、$S=\int_0^1 3t\cdot2\,dt$ です。`),
  s("param-area-value","向きを確認した積分を計算",m`区間 $[a,b]$ で $x,y$ が連続微分可能、$x$ は単調、$y$ は非負とします。横の幅を正の向きに取り、曲線と $x$ 軸の間の面積を求めます。`,m`S=\int_a^b y(t)|x'(t)|\,dt`,m`$x=2-2t$、$y=3t$（$0\le t\le1$）の線分と両座標軸で囲まれる面積は？`,m`左に進むので幅は $-dx=2\,dt$。$S=\int_0^1 6t\,dt=[3t^2]_0^1=3$ です。`)],[
  q("param-area-direction",m`$x=t^2$、$0\le t\le1$ で $dx$ を $dt$ で表しなさい。`,m`$dx=2t\,dt$。`,m`横の座標を微分します。`,m`$\dfrac{dx}{dt}=2t$。`),
@@ -683,11 +689,12 @@ const splitExample=chapterTask(splitSetup,
   tex:m`\begin{aligned}S={}&\int_{-1}^0(x^2-2x)\,dx\\&+\int_0^2(2x-x^2)\,dx\\&+\int_2^3(x^2-2x)\,dx\end{aligned}`});
 const washerExample=chapterTask(washerValue,
  m`$0\le x\le2$ で $x^2\le y\le2x$ の領域を $x$ 軸のまわりに回します。体積を求めなさい。`,
- m`今度は直線が上の部分だけを回します。縦の線分の両端はどんな円を描きますか。`,
+ m`縦の線分を回します。両端はそれぞれどんな円を描きますか。`,
  {title:"",drawing:{kind:"washer",task:"diagonal"},
-  text:m`外半径 $R=2x$、内半径 $r=x^2$ はどちらも $x$ 軸から測ります。`},
- m`$x=1$ では穴が残り、断面積は $4\pi-\pi=3\pi$。一般には $\pi(R^2-r^2)=\pi(4x^2-x^4)$ です。`,
- m`体積は $\pi\int_0^2(4x^2-x^4)\,dx$。計算すると $\pi\left(\frac{32}{3}-\frac{32}{5}\right)=\frac{64\pi}{15}$ です。`);
+  text:m`$x$ 軸から測ると、外半径は $R=2x$、内半径は $r=x^2$ です。`},
+ {title:"",text:m`外側の円の面積から穴の面積を引きます。$x=1$ なら $4\pi-\pi=3\pi$ です。`,tex:m`A(x)=\pi(R^2-r^2)=\pi(4x^2-x^4)`},
+ {title:"",text:m`断面積を積分します。`,
+  tex:m`\begin{aligned}V&=\pi\int_0^2(4x^2-x^4)\,dx\\&=\pi\left[\frac43 x^3-\frac15 x^5\right]_0^2\\&=\pi\left(\frac{32}3-\frac{32}5\right)=\frac{64\pi}{15}\end{aligned}`});
 const chapterGuides=[
  chapterTask(splitSetup,
   m`$-1\le x\le3$ で、$y=x^2$ と $y=4$ の間の面積を積分で表しなさい。`,
@@ -708,6 +715,6 @@ add("integral-applications-check","積分の応用の総確認","何を足すか
  m`上下・左右・回転軸・進む向きを確かめます。求めた量が面積・体積・長さなら非負か、変位なら向きと合う符号かを確認します。`
 ],m`式を立てる問題では、式とその根拠を示します。計算する問題では、区間と条件を保って最後まで求めます。`,[
  {...ex("上下の入れ替わりで区切る",splitExample),id:"three-strips"},
- ex("縦の線分を回して断面を作る",washerExample)
+ ex("線分を回して断面を作る",washerExample)
 ],supplements,[picked("horizontal-area","ready-1"),picked("disk-volume","ready-1")],chapterGuides,
  math3ApplicationCheckSelection.map(([slug,p,,variant])=>picked(slug,p,variant)),math3ApplicationCheckSelection.map(([slug,,r])=>picked(slug,r)),"m3-displacement-distance",{example:"three-strips",position:"after"});

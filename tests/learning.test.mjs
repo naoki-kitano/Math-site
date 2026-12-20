@@ -654,7 +654,9 @@ test('integral application figures retain nonnegative slices, axes and radii',as
  assert.ok(!f["m3-rotation-direction"]);
  const slices=["m3-disk-volume","m3-washer-volume"].map(slug=>lessons.find(l=>l.slug===slug).examples[0]);
  assert.deepEqual(slices.map(e=>e.steps[0].drawing?.task),["disk","ring"]);
- assert.equal(Object.values(f).flatMap(Object.values).length+strips.length+rotations.length+slices.length,17);
+ const projections=lessons.find(l=>l.slug==="m3-graph-length").examples[1].steps.filter(s=>s.drawing?.kind==="arc-projection");
+ assert.equal(projections.length,1);
+ assert.equal(Object.values(f).flatMap(Object.values).length+strips.length+rotations.length+slices.length+projections.length,17);
  for(const [slug,figs] of Object.entries(f))for(const key of Object.keys(figs)){
   assert.ok(lessons.find(l=>l.slug===slug).examples[Number(key)]);
   const g=figs[key];
@@ -677,8 +679,16 @@ test('integral application figures retain nonnegative slices, axes and radii',as
  assert.equal(f['m3-disk-volume'][1].measurements.outer,'$\\frac12$');
  assert.equal(f['m3-cross-section-volume'][0].measurements.shape,'rectangle');
  assert.equal(f['m3-disk-volume'][1].circles[0].r**2,0.25);
- const arc=f['m3-graph-length'][1].arcs[0];
- assert.ok(Math.abs(arc.to-arc.from-Math.PI/6)<1e-12);
+ const {radius,endX}=projections[0].drawing.task;
+ assert.equal(radius,1);
+ assert.ok(Math.abs(Math.asin(endX/radius)-Math.PI/6)<1e-12);
+ const [slope,run,rise]=f['m3-graph-length'][0].segments;
+ assert.deepEqual(run.from,slope.from);
+ assert.deepEqual(run.to,rise.from);
+ assert.deepEqual(rise.to,slope.to);
+ const dx=run.to[0]-run.from[0],dy=rise.to[1]-rise.from[1];
+ assert.deepEqual({dx,dy,length:Math.hypot(dx,dy)},{dx:12,dy:-5,length:13});
+ assert.deepEqual(f['m3-graph-length'][0].keyTicks.y,[5]);
  const speed=f['m3-displacement-distance'][1];
  assert.deepEqual(speed.axisLabels,{x:'$t$',y:'$v$'});
  assert.equal(speed.curves[0].value(1),0);

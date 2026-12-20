@@ -152,6 +152,10 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="arc-projection"){
+      check(labels.length===8||labels.length===9,"axes, unit radius, projection and endpoint");
+      for(const k of ["x","y","0","1","\\frac12","x=\\sin t","y=\\cos t","\\big(\\frac12,\\frac{\\sqrt3}2\\big)"])check(labels.some(l=>l.name===k),"missing "+k);
+      if(val(svg,"data-time")>.7)check(labels.some(l=>l.name==="t"),"missing angle");
     }else if(kind==="area-bands"){
       const cross=task.mode==="cross";
       check(labels.length===7,"axes, two equations and three coordinates");
@@ -4073,6 +4077,24 @@ export async function sampleLinked(svg,{kind,task}){
       compare(points.getItem(65).x,left);compare(points.getItem(65).y,hi);
     }
   }
+  function arcProjection(t){
+    const theta=Math.PI/6*Math.min(1,Math.max(0,(t-.07)/.84));
+    const X=p=>(p.x-132)/166,Y=p=>(215-p.y)/166;
+    const trail=all("[data-traced]")[0].points;
+    for(let i=0;i<trail.numberOfItems;i++){
+      const p=trail.getItem(i),x=X(p),y=Y(p);
+      compare(Math.hypot(x,y),task.radius);
+      compare(Math.atan2(x,y),theta*i/(trail.numberOfItems-1));
+    }
+    const line=(kind,x1,y1,x2,y2)=>{
+      const l=all("[data-"+kind+"]")[0];
+      compare(val(l,"x1"),132+166*x1);compare(val(l,"y1"),215-166*y1);
+      compare(val(l,"x2"),132+166*x2);compare(val(l,"y2"),215-166*y2);
+    };
+    const x=Math.sin(theta),y=Math.cos(theta);
+    line("radius",0,0,x,y);line("sine",0,y,x,y);line("cosine",0,0,0,y);
+    check(x>=0&&x<=task.endX+1e-12&&y>0,"substitution branch");
+  }
   function finiteOutputs(t){
     const X=x=>129+46*x,Y=y=>133-48*y;
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
@@ -6881,6 +6903,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="odd-remainder")oddRemainder(t);
       else if(kind==="endpoint-change")endpointChange(t);
       else if(kind==="area-bands")areaBands(t);
+      else if(kind==="arc-projection")arcProjection(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);
