@@ -20,7 +20,7 @@ function WorkedFormula({step}:{step:Step}){
   if(step.transfer&&!still)return <FormulaTransfer motion={step.transfer} reduce={false}/>;
   if(!step.tex)return null;
   if(step.tex.includes("\\cancel{"))return <Cancellation tex={step.tex}/>;
-  return <Formula tex={step.tex} display/>;
+  return <Formula tex={step.tex} display equations/>;
 }
 
 export function Steps({steps,showNumbers=true,contextTitle}:{steps:Step[];showNumbers?:boolean;contextTitle?:string}) {

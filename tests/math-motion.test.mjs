@@ -7,6 +7,28 @@ import {loadDisplay} from '../scripts/test-display-module.mjs';
 const {originalTriangle,rotateClockwise}=await import(contentModule(new URL('../app/lib/unit-circle-motion.ts',import.meta.url)));
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
+test('lists of equations wrap between complete expressions without splitting TeX groups or moving labels',async()=>{
+ const {Formula}=await loadDisplay('MathText');
+ const render=(tex,props={})=>renderToStaticMarkup(React.createElement(Formula,{tex,display:true,equations:true,...props}));
+ const sample=String.raw`f(0)=0,\quad f(1)=\dfrac1e,\quad f(2)=\dfrac2{e^2}`;
+ const html=render(sample);
+ assert.ok(html.includes('data-tex="'+sample+'"'));
+ assert.match(html,/class="equation-list"/);
+ assert.equal(html.match(/class="katex-display"/g).length,3);
+ assert.equal(html.match(/<math /g).length,3);
+ assert.equal(html.match(/<mfrac /g).length,2);
+ for(const t of [
+   String.raw`x=\frac{a=1,\quad b=2}{3}`,
+   String.raw`(x=0,\quad y=0)`,
+   String.raw`\begin{aligned}x&=1,\quad y&=2\end{aligned}`,
+   String.raw`x=3,\quad x>0`,
+   String.raw`x=\textcolor{#176c82}{2},\quad y=4`
+ ]){
+   assert.doesNotMatch(render(t),/equation-list|math-error/);
+ }
+ assert.doesNotMatch(render(sample,{display:false}),/equation-list/);
+ assert.doesNotMatch(render(sample,{equations:false}),/equation-list/);
+});
 test('a sequence of tosses stays together, with breaks allowed between outcomes',async()=>{
  const {MathText}=await loadDisplay('MathText');
  const text='裏裏裏表、裏裏表裏、裏表裏裏、表裏裏裏。';

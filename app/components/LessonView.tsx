@@ -199,7 +199,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
         : functionVisualSteps(lesson.slug,i);
       const id=`example-${i}`,guidedId=`guided-${i}`,pair=guided(i),afterExample=tasks[tasks.findIndex(t=>t.id===id)+1];
       return <Fragment key={e.id??i}>
-        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}<ExampleSteps contextTitle={e.title} steps={e.steps} comparisons={comparisons} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={picture?.pair??(visualAfter!==undefined)} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
+        {show(id)&&<section className="block task-pane" id={i===0?"examples":`example-${i+1}`} data-task-pane={id} hidden={task!==id}><article className="example" id={i===0?"first-example":undefined}><h2>{e.title}</h2><p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display equations/>}<ExampleSteps contextTitle={e.title} steps={e.steps} comparisons={comparisons} visualSteps={visualSteps} visualAfter={visualAfter} pairWithStep={picture?.pair??(visualAfter!==undefined)} {...flowFor(id)} onStepChange={(step,complete)=>setExampleProgress(old=>({...old,[i]:{step,complete}}))}>
           {!visualSteps.length&&!comparisons&&<ExampleDiagram {...figure} step={exampleProgress[i]?.step??0}
             complete={exampleProgress[i]?.complete??(distinctSteps(e.steps).length<=1)}/>}
         </ExampleSteps></article></section>}

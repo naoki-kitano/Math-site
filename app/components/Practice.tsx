@@ -94,7 +94,7 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
 
   return <article ref={panel} className="question" aria-label={label} data-question-id={q.id}>
     <div className="question-body" hidden={helpOpen} data-step-content={revealed?undefined:""}>
-    <h3 tabIndex={-1} ref={heading}><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display/>}</h3>
+    <h3 tabIndex={-1} ref={heading}><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display equations/>}</h3>
     <QuestionDiagram exercise={q} revealed={revealed}/>
     {q.kind==="choice"&&<div className="options" role="group" aria-label="答えを選ぶ">{q.options!.map((o,i)=><button key={i} className={"option"+(choice===i?" chosen":"")} aria-pressed={choice===i} disabled={revealed} onClick={()=>{setChoice(choice===i?null:i);setInvalid("");}}><MathText text={o}/></button>)}</div>}
     {q.kind==="number"&&(!revealed||hasAnswer)&&<form onSubmit={e=>{e.preventDefault();if(!revealed)check();}}><label className="input-label" htmlFor={inputId}>答え</label><input autoComplete="off" className="numeric" id={inputId} value={input} disabled={revealed} onChange={e=>{setInput(e.target.value);setInvalid("");}} aria-describedby={invalid?invalidId:undefined}/></form>}

@@ -51,7 +51,7 @@ export function RepairCard({repair}:{repair:Repair}){
   <h3><MathText text={repair.title}/></h3>
   {repair.text&&<p className="math-paragraph"><MathText text={repair.text}/></p>}
   {repair.diagram&&<WarmupDiagram kind={repair.diagram}/>}
-  {repair.tex&&<Formula tex={repair.tex} display/>}
+  {repair.tex&&<Formula tex={repair.tex} display equations/>}
   {repair.check&&<div className="repair-exercise">
    <p><MathText text={repair.check}/></p>
    {repair.answerExerciseId&&exerciseById[repair.answerExerciseId]&&<QuestionDiagram exercise={exerciseById[repair.answerExerciseId]}/>}

@@ -5,41 +5,18 @@ import {createRequire} from "node:module";
 import {mkdir,writeFile} from "node:fs/promises";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import {loadContent} from "./content-module.mjs";
-import {catalogue,loadDisplay} from "./test-display-module.mjs";
+import {visitFormulas} from "./formula-samples.mjs";
+import {loadDisplay} from "./test-display-module.mjs";
 
 const env=process.env;
 const {MathText,Formula}=await loadDisplay("MathText");
-const {lessons,questionBank}=catalogue;
-const {formulaCorrespondence}=await loadContent("formula-correspondence");
-const {focusedRepairById}=await loadContent("local-repair");
-const {warmupRepairs}=await loadContent("warmup-repairs");
-const {prerequisiteChecks}=await loadContent("prerequisite-checks");
-const {reviewChecks}=await loadContent("review-checks");
 const samples=new Map();
 const tall=/\\(?:[dt]?frac|begin|sum|int|prod|lim|sqrt|overrightarrow)/;
 function add(text,source,display){
   if(!tall.test(text)||(!display&&!text.includes("$")))return;
   if(!samples.has(text))samples.set(text,{text,source,display});
 }
-function collect(node,source){
-  if(typeof node==="string")add(node,source,false);
-  else if(node&&typeof node==="object"){
-    for(const [key,value] of Object.entries(node)){
-      if((key==="tex"||key==="workingTex")&&typeof value==="string"){
-        if(!node.transfer)add(value,source,true);
-      }else if(!["transfer","motion","drawing"].includes(key))collect(value,source);
-    }
-  }
-}
-for(const l of lessons){
-  const {examples,...other}=l;
-  examples.forEach((ex,i)=>collect(ex,l.slug+" example "+(i+1)));
-  collect(other,l.slug);
-  collect(formulaCorrespondence[l.slug],l.slug);
-}
-for(const q of [...questionBank,...prerequisiteChecks,...reviewChecks])collect(q,q.id);
-for(const rows of [focusedRepairById,warmupRepairs])for(const [id,v] of rows)collect(v,id);
+visitFormulas(add);
 const texts=[...samples.values()];
 const engine=env.MATHCANVAS_ENGINE??"chromium";
 const widths=(env.MATHCANVAS_TEXT_WIDTHS??"234,264,320").split(",").map(Number);
@@ -64,7 +41,7 @@ try{
   for(let i=0;i<texts.length;i+=60){
     const batch=texts.slice(i,i+60);
     const html=batch.map(({text,display})=>"<p>"+renderToStaticMarkup(display?
-      React.createElement(Formula,{tex:text,display:true}):React.createElement(MathText,{text}))+"</p>").join("");
+      React.createElement(Formula,{tex:text,display:true,equations:true}):React.createElement(MathText,{text}))+"</p>").join("");
     const reports=await page.evaluate(async({html,widths})=>{
       const root=document.getElementById("probe");
       root.innerHTML=html;

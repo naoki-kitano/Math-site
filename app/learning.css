@@ -309,3 +309,8 @@
    breakable sides of a fraction or array, outside SVG and motion overlays. */
 .formula:not(:where(svg *, .formula-transfer *)) .katex-html > .base:has(.mfrac, .mtable):not(:first-child) {margin-block-start: .15em}
 .formula:not(:where(svg *, .formula-transfer *)) .katex-html > .base:has(.mfrac, .mtable):not(:last-child) {margin-block-end: .15em}
+
+/* Keep each equality together if it fits. On a narrower display, wrap
+   between statements first and allow KaTeX's own breaks inside a long one. */
+.equation-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:.38em 1.25em;margin-block:.4em}
+.formula.display .equation-list>.katex-display{flex:0 1 max-content;min-width:0;max-width:100%;margin:0}

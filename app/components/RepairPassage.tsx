@@ -26,7 +26,7 @@ export function RepairPassage({title,page,diagram,check}:{title:string;check?:Ex
    <h3><MathText text={title}/></h3>
    {page.part==="idea"?<>
      {page.text&&<p className="math-paragraph"><MathText text={page.text}/></p>}
-     {page.tex&&<Formula tex={page.tex} display/>}
+     {page.tex&&<Formula tex={page.tex} display equations/>}
    </>:<div className="repair-exercise">
      {showPrompt&&<p><MathText text={page.prompt}/></p>}
      {page.part==="check"&&check&&<QuestionDiagram exercise={check}/>}
@@ -43,7 +43,7 @@ export function MoreExamples({repair}:{repair:Pick<Repair,"additionalExamples">}
    {extras.map((example,i)=><details className="supplement" key={i}>
      <summary><MathText text={example.title}/></summary>
      <p className="math-paragraph"><MathText text={example.text}/></p>
-     {example.tex&&<Formula tex={example.tex} display/>}
+     {example.tex&&<Formula tex={example.tex} display equations/>}
    </details>)}
  </details>;
 }

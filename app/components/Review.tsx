@@ -131,7 +131,7 @@ function ReviewList({record}:{record:boolean}){
         return <li id={"record-"+e.id} className="record-row" key={e.id} tabIndex={-1}>
           <div className="record-prompt">
             <span className="meta">{lessonsBySlug.get(e.lesson)!.title}</span>
-            <p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display/>}
+            <p><MathText text={e.prompt}/></p>{e.tex&&<Formula tex={e.tex} display equations/>}
             <QuestionDiagram exercise={e}/>
             <div className="record-meta">
               <span className="pill">{state.label}</span>

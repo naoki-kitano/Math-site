@@ -13,11 +13,40 @@ function inProse(tex: string) {
   });
 }
 
-export function Formula({ tex, display = false, prose = false }: { tex: string; display?: boolean; prose?: boolean }) {
+// Only split independent, displayed statements at a top-level comma and
+// explicit TeX space. Never cut through an argument, array or delimiter pair.
+function equationList(tex:string) {
+  if (!tex.includes("=") || !/,\s*\\q?quad(?![a-zA-Z])/.test(tex) ||
+      /\\(?:begin|end|left|right|text|color|cancel|tag|def|verb|newcommand)|\\\\/.test(tex)) return;
+  const parts=tex.split(/,\s*\\q?quad(?![a-zA-Z])/);
+  for(const part of parts){
+    if(!part.includes("="))return;
+    let depth=0;
+    for(const c of part){
+      if("({[".includes(c))depth++;
+      if(")}]".includes(c)&&--depth<0)return;
+    }
+    if(depth!==0)return;
+  }
+  return parts;
+}
+
+export function Formula({ tex, display = false, prose = false, equations = false }: {
+  tex: string; display?: boolean; prose?: boolean; equations?: boolean;
+}) {
   const signTable=tex.includes("\\begin{array}")&&tex.includes("f'(x)");
   let html: string | undefined;
   try {
-    html = katex.renderToString(prose ? inProse(tex) : tex, { displayMode: display, throwOnError: true, strict: "error", trust: false, output: "htmlAndMathml" });
+    const render=(value:string)=>katex.renderToString(value, {
+      displayMode:display, throwOnError:true, strict:"error", trust:false, output:"htmlAndMathml",
+    });
+    const parts=display&&equations?equationList(tex):undefined;
+    if(parts){
+      // Each equality can still wrap internally on an exceptionally narrow
+      // screen. Retain the complete original data-tex on the enclosing span.
+      const items=parts.map((part,i)=>render(part.trim()+(i+1<parts.length?",":"")));
+      html='<span class="equation-list">'+items.join("")+'</span>';
+    }else html=render(prose?inProse(tex):tex);
     // A combining arrow has zero advance. Native MathML in scaled diagrams
     // may paint it to the left of the base. Give the accent its own width.
     html = html.replaceAll("<mo>\u20d7</mo>", '<mo stretchy="true" mathsize="75%">→</mo>');

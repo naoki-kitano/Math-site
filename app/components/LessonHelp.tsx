@@ -23,7 +23,7 @@ export default function LessonHelp({lesson,items,chapterPractice,pending=[],onCo
  const linkedId=target?undefined:linked?.id;
  useEffect(()=>{if(linkedId)document.getElementById(linkedId)?.scrollIntoView({block:"start"});},[linkedId]);
  return <section className="block" id="help"><h2>{recent.length?"もう一度確かめる":"復習"}</h2>
-  {target?<ReviewGuide key={target.id} exercise={target} onClose={()=>setChosen(null)}/>:recent.length?<><div className="help-problems">{recent.map(q=><div className="help-problem" key={q.id}><span><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display/>}</span><QuestionDiagram exercise={q}/><button className="text-link" onClick={()=>choose(q)}>復習するところを探す →</button></div>)}</div></>:null}
+  {target?<ReviewGuide key={target.id} exercise={target} onClose={()=>setChosen(null)}/>:recent.length?<><div className="help-problems">{recent.map(q=><div className="help-problem" key={q.id}><span><MathText text={q.prompt}/>{q.tex&&<Formula tex={q.tex} display equations/>}</span><QuestionDiagram exercise={q}/><button className="text-link" onClick={()=>choose(q)}>復習するところを探す →</button></div>)}</div></>:null}
   {remaining.length>0&&!target&&<button className="text-link" onClick={()=>onContinue(remaining)}>この章の練習を続ける</button>}
   {!target&&linked&&<div id={linked.id} className="linked-repair"><RepairCard repair={linked}/></div>}
   {!target&&<HelpLibrary key={lesson.slug} supplements={library} linkedId={linkedId}/>}
