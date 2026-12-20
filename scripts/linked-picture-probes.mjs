@@ -152,8 +152,10 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="meet"&&val(svg,"data-time")<.84?5:["meet","opposite"].includes(task.mode)?6:9),"missing vertex or length");
     }else if(kind==="parallel-cut"){
       check(labels.length===(task.mode==="length"||task.mode==="free"&&val(svg,"data-time")>.1+.46*.76?8:7),"missing side or vertex");
+    }else if(kind==="inscribed-angle"){
+      check(labels.length===8,"name angles and endpoints");
     }else if(kind==="figure-match"){
-      check(labels.length===(task.mode==="scale"?10:2),"missing angles or sides");
+      check(labels.length===(task.mode==="scale"?10:task.mode==="area"?4:2),"missing angles or sides");
     }else if(kind==="expected-share"){
       check(labels.length===({cash:7,score:7,fee:6,risk:5})[task.mode],"missing outcomes");
     }else if(kind==="intersection-figure"){
@@ -230,7 +232,7 @@ export async function sampleLinked(svg,{kind,task}){
         check(!hit,name+" collides with "+n+` (${a.left},${a.right}) vs (${b.left},${b.right})`);
       }
     }
-    if(["congruent-triangles","reading-graphs","ratio-table","square-choices","equation-moves","factor-groups","term-groups","number-groups","arithmetic-steps","signed-steps","chart-steps","parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
+    if(["inscribed-angle","figure-match","congruent-triangles","reading-graphs","ratio-table","square-choices","equation-moves","factor-groups","term-groups","number-groups","arithmetic-steps","signed-steps","chart-steps","parametric-steps","conic-steps","complex-steps","space-steps","vector-routes","vector-section","vector-steps","water-readings","interest-basis","test-region","interval-estimate","distribution-cases","score-cards","recurrence-steps","sum-pieces","sum-columns","sequence-steps","integer-activity","coordinate-planes","binary-places","decimal-shift","lattice-solutions","euclidean-cut","residue-steps","remainder-shift","common-factors","factor-choices","solid-counts","two-circles","power-of-point","tangent-contact","angle-arcs","inference-cases","paired-values","data-changes","deviation-shapes","box-measures","center-values","class-groups","pyramid-section","heights","cosine-hinge","sine-model","upper-circle","plane-distance","coordinates","bisector","corner","triangle-choice","box-section","compass","power-order","substitution","log-interval","cevian","triangle-measure","triangle-center","parametric-strip","right-triangle","shifted-washer","rotation-slice","radius","rate","decade","slope-graph","interval-values","cubic-level","fit-constant"].includes(kind)&&((rows.length===0&&kind!=="upper-circle")||val(svg,"data-time")===1||kind==="two-circles"||kind==="power-of-point"||kind==="tangent-contact"||kind==="angle-arcs"||kind==="right-triangle"||(kind==="sine-model"&&task.mode==="ray"))){
       // A label and a sloping line can overlap without any other labels or
       // bounding boxes overlapping. Test the painted stroke in SVG space.
       const marks=all(kind==="shifted-washer"||kind==="rotation-slice"?"line,path,polyline":"line,path,polyline[data-legs],polyline[data-branch],polyline[data-shift],polyline[data-route],polyline[data-week],polyline[data-cumulative],polyline[data-allowed],polyline[data-excluded],polyline[data-locus],polyline[data-right-mark],ellipse[data-moving-ellipse],ellipse[data-oval],ellipse[data-scaled-oval],polyline[data-curve],circle[data-rim],circle[data-outer],rect[data-rod]").filter(n=>(n.hasAttribute("stroke")||kind==="rate"&&n.tagName==="line")&&!n.hasAttribute("data-rotating")&&!n.closest('[opacity="0"]'));
@@ -1813,10 +1815,20 @@ export async function sampleLinked(svg,{kind,task}){
       const p=phase(.09,.86),q=1+p/2;
       const [a,b,c]=required("[data-shape]").getAttribute("points").split(" ").map(s=>s.split(",").map(Number));
       compare(b[0],34+167*p);compare(b[1],144+8*p);
-      for(const [pt,mag,deg] of [[a,60,75],[c,100,0]]){
+      for(const [pt,mag,deg] of [[a,task.givenShort?50:60,75],[c,100,0]]){
         compare(pt[0]-b[0],mag*q*Math.cos((deg+24*p)*rad));
         compare(b[1]-pt[1],mag*q*Math.sin((deg+24*p)*rad));
       }
+    }else if(task.mode==="area"){
+      const tiles=all("[data-tile]");
+      check(tiles.length===9,"nine copies of the rectangle");
+      tiles.forEach((g,i)=>{
+        const r=Math.floor(i/3),c=i%3,n=g.querySelector("rect");
+        compare(val(n,"x"),42+c*90);compare(val(n,"y"),56+r*30);
+        compare(val(n,"width"),90);compare(val(n,"height"),30);
+        const start=r?.35+.17*r:.13*c;
+        compare(val(g,"opacity"),i?phase(start,start+.13):1);
+      });
     }else if(task.mode==="parallel"){
       const p=phase(.12,.87),[x,y]=required("[data-slide]").dataset.slide.split(",").map(Number);
       compare(x,202-111*p*Math.cos(62*rad));
@@ -3491,6 +3503,27 @@ export async function sampleLinked(svg,{kind,task}){
         const cos=(val(n,"x2")-val(n,"x1"))/108;
         compare(Math.acos(cos)*180/Math.PI,i?102-42*p(.12,.71):60);
       });
+    }
+  }
+  function inscribedAngle(t){
+    const p=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    const copies=all("[data-copy]"),{half}=task,central=task.mode==="central";
+    check(copies.length===2,"two equal base angles");
+    const dots=all("circle").slice(1),centers=dots.map(n=>[val(n,"cx"),val(n,"cy")]);
+    const [A,B,P,O]=centers;
+    for(const v of [A,B,P])compare(Math.hypot(O[0]-v[0],O[1]-v[1]),82);
+    compare(A[0],P[0]);compare((A[1]+P[1])/2,O[1]);
+    const measure=([x,y],[u,v],[m,n])=>{
+      const a=x-u,b=y-v,c=m-u,d=n-v;
+      return 180/Math.PI*Math.acos((a*c+b*d)/(Math.hypot(a,b)*Math.hypot(c,d)));
+    };
+    compare(measure(A,P,B),half);compare(measure(P,B,O),half);compare(measure(A,O,B),2*half);
+    compare(val(copies[1],"data-start"),90+half+180*p(.44,.78));
+    compare(val(copies[0],"data-start"),270);
+    for(const [i,name] of ["APB","AOB"].entries()){
+      const label=required(`[data-value="${name}"]`);
+      compare(val(label,"opacity"),!!i===central?p(.82,.95):1);
+      check(label.querySelector("[data-tex]").dataset.tex===(i?2*half:half)+"^\\circ","angle value");
     }
   }
   function finiteOutputs(t){
@@ -6283,6 +6316,7 @@ export async function sampleLinked(svg,{kind,task}){
       else if(kind==="ratio-table")ratioTable(t);
       else if(kind==="reading-graphs")readingGraphs(t);
       else if(kind==="congruent-triangles")congruentTriangles(t);
+      else if(kind==="inscribed-angle")inscribedAngle(t);
       else if(kind==="finite-outputs")finiteOutputs(t);
       else if(kind==="logic-picture")logicPicture(t);
       else if(kind==="set-columns")setColumns(t);

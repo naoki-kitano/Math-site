@@ -3,7 +3,7 @@ import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {offset,phase,type Point} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type MatchTask={mode:"parallel"|"scale"|"hinge"};
+export type MatchTask={mode:"parallel"|"hinge"|"area"}|{mode:"scale";givenShort?:true};
 const ink="#183452",teal="#176c82",gold="#936114",grey="#879caf";
 function edge(a:Point,b:Point,color=ink,width=2.5){
   return <line x1={a[0]} x2={b[0]} y1={a[1]} y2={b[1]} stroke={color} strokeWidth={width}/>;
@@ -32,15 +32,16 @@ function Parallel({t}:{t:number}){
   </svg>;
 }
 
-function triangle(position:Point,ratio:number,turn:number){
-  return [offset(position,60*ratio,75+turn),position,offset(position,100*ratio,turn)] as const;
+function triangle(position:Point,ratio:number,turn:number,height:number){
+  return [offset(position,height*ratio,75+turn),position,offset(position,100*ratio,turn)] as const;
 }
-function Similarity({t}:{t:number}){
+function Similarity({t,givenShort}:{t:number;givenShort?:true}){
+  const side=givenShort?50:60;
   const p=phase(t,.09,.86);
-  const [A,B,C]=triangle([34,144],1,0),[D,E,F]=triangle([201,152],1.5,24);
-  const [u,v,w]=triangle([34+167*p,144+8*p],1+p/2,24*p);
+  const [A,B,C]=triangle([34,144],1,0,side),[D,E,F]=triangle([201,152],1.5,24,side);
+  const [u,v,w]=triangle([34+167*p,144+8*p],1+p/2,24*p,side);
   return <svg data-time={t} role="img" viewBox="0 0 365 187"
-    aria-label="三角形ABCを回して1.5倍し、三角形DEFに重ねる。BCの10がEFの15に、ABの6がDEの9に対応する。">
+    aria-label={givenShort?"AB の 4 が DE の 6 になるように三角形を拡大して重ねます。BC の 8 が EF の 12 になります。":"三角形ABCを回して1.5倍し、三角形DEFに重ねる。BCの10がEFの15に、ABの6がDEの9に対応する。"}>
     {edge(A,B,gold,3.5)}{edge(B,C,teal,3.5)}{edge(A,C)}
     {edge(D,E,gold,3.5)}{edge(E,F,teal,3.5)}{edge(D,F)}
     <g opacity={.77}>
@@ -49,11 +50,11 @@ function Similarity({t}:{t:number}){
     </g>
     {vertex(A,0,-21,"A")}{vertex(B,-14,18,"B")}{vertex(C,5,22,"C")}
     {vertex(D,0,-20,"D")}{vertex(E,-5,18,"E")}{vertex(F,10,-15,"F")}
-    <Label x={21} y={112} tex="6" color={gold} width={35}/>
-    <Label x={84} y={165} tex="10" color={teal}/>
+    <Label x={21} y={112} tex={givenShort?"4":"6"} color={gold} width={35}/>
+    <Label x={84} y={165} tex={givenShort?"8":"10"} color={teal}/>
     <rect x={158} y={89} width="24" height="24" rx="9" fill="white" fillOpacity={.93}/>
-    <Label x={170} y={101} tex={p<1?"x":"9"} color={gold} width={36}/>
-    <Label x={280} y={144} tex="15" color={teal}/>
+    <Label x={170} y={101} tex={givenShort?"6":p<1?"x":"9"} color={gold} width={36}/>
+    <Label x={280} y={144} tex={givenShort?(p<1?"x":"12"):"15"} color={teal}/>
   </svg>;
 }
 
@@ -74,12 +75,36 @@ function Hinge({t}:{t:number}){
   </svg>;
 }
 
-function Model({mode,reduced}:{mode:MatchTask["mode"];reduced:boolean}){
+function Area({t}:{t:number}){
+  return <svg data-time={t} role="img" viewBox="0 0 356 201" aria-label="縦 1、横 3 の長方形が横に三枚、その列が三段。大きい長方形は縦 3、横 9 です。">
+    <rect x="42" y="56" width="270" height="90" fill="none" stroke={grey} strokeWidth="1.8" strokeDasharray="5 4"/>
+    {Array.from({length:9},(_,i)=>{
+      const r=Math.floor(i/3),c=i%3,first=i===0;
+      const start=r?.35+.17*r:.13*c;
+      return <g key={i} data-tile={i} opacity={first?1:phase(t,start,start+.13)}>
+        <rect x={42+90*c} y={56+30*r} width="90" height="30" fill={first?gold:teal} fillOpacity={first?.2:.1} stroke={first?gold:teal} strokeWidth="2"/>
+      </g>;
+    })}
+    <path d="M42 48V40H132V48" stroke={gold} strokeWidth="2" fill="none"/>
+    <Label x={87} y={19} tex="3" color={gold} height={37}/>
+    <Label x={20} y={71} tex="1" color={gold} width={35}/>
+    <g opacity={phase(t,.29,.42)}>
+      <path d="M42 155V162H312V155" stroke={teal} strokeWidth="2" fill="none"/>
+      <Label x={177} y={182} tex="9" color={teal} height={36}/>
+    </g>
+    <g opacity={phase(t,.74,.89)}>
+      <Label x={335} y={101} tex="3" color={teal} width={34}/>
+    </g>
+  </svg>;
+}
+function Model({task,reduced}:{task:MatchTask;reduced:boolean}){
+  const {mode}=task;
   const t=useSweep(reduced,3400);
-  if(mode==="scale")return <Similarity t={t}/>;
+  if(mode==="scale")return <Similarity t={t} givenShort={task.givenShort}/>;
+  if(mode==="area")return <Area t={t}/>;
   if(mode==="parallel")return <Parallel t={t}/>;
   return <Hinge t={t}/>;
 }
 export default function FigureMatch({task}:{task:MatchTask}){
-  return <MovingFigure className="figure-match">{reduced=><Model mode={task.mode} reduced={reduced}/>}</MovingFigure>;
+  return <MovingFigure className="figure-match">{reduced=><Model task={task} reduced={reduced}/>}</MovingFigure>;
 }

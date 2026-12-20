@@ -129,8 +129,26 @@ export const geometryBanks=[
    ]}}
  ],sec[0]),
  congruenceBank,
- J(chapter,"similarity","相似と長さ・面積の比","相似な図形では、対応する辺の倍率はどの組でも同じです。",["相似は形が同じで大きさが違ってもよい関係です。三角形は次のいずれかで相似と判断できます。①対応する三辺の比がすべて等しい。②対応する二辺の比が等しく、その間の角が等しい。③対応する二角がそれぞれ等しい。",m`相似な図形で、対応する長さが $k$ 倍（$k>0$）なら面積は $k^2$ 倍、体積は $k^3$ 倍。面積や体積を長さと同じ倍率にしてはいけません。`],"どの辺が対応しているかを先に書きます。",[S("length","対応する長さ","同じ倍率を掛けます。",ns.map(n=>similar(n))),S("area","面積の倍率","長さの倍率を二乗します。",similarAreas)],sec[0]),
- J(chapter,"circle-angles","円周角と中心角","角の両辺を円周までたどり、どの弧を見込むかを確かめます。",["円周上を頂点とする円周角は、同じ弧に対する中心角の半分です。円の中心と頂点を結び、半径でできる二等辺三角形の角を使って説明できます。",m`同じ弧に対する円周角は等しく、半円に対する円周角は $90^\circ$。弧が違う二つの角を、見た目だけで等しいとしないようにします。`],"まず弧の両端を特定します。",[S("inscribed","円周角を求める","同じ弧の中心角を半分にします。",inscribedAngles),S("central","中心角を求める","同じ弧の円周角を二倍にします。",ns.map(n=>circle(n,true)))],sec[0]),
+ J(chapter,"similarity","相似と長さ・面積の比","相似な図形では、対応する辺の倍率はどの組でも同じです。",["相似は形が同じで大きさが違ってもよい関係です。三角形は次のいずれかで相似と判断できます。①対応する三辺の比がすべて等しい。②対応する二辺の比が等しく、その間の角が等しい。③対応する二角がそれぞれ等しい。",m`相似な図形で、対応する長さが $k$ 倍（$k>0$）なら面積は $k^2$ 倍、体積は $k^3$ 倍。面積や体積を長さと同じ倍率にしてはいけません。`],"どの辺が対応しているかを先に書きます。",[
+  {...S("length","対応する長さ","同じ倍率を掛けます。",ns.map(n=>similar(n))),
+   example:{prompt:m`$\triangle ABC\sim\triangle DEF$ で、$AB=4,\ DE=6,\ BC=8$ です。$EF$ を求めなさい。`,steps:[
+     {title:"",text:m`$AB$ から $DE$ への倍率は $\dfrac64=\dfrac32$ です。$BC$ にも同じ倍率を掛けます。`,tex:m`EF=8\times\dfrac32=12`,drawing:{kind:"figure-match",task:{mode:"scale",givenShort:true}}},
+   ]}},
+  {...S("area","面積の倍率","長さの倍率を二乗します。",similarAreas),
+   example:{prompt:m`縦 $1$、横 $3$ の長方形を、縦も横も $3$ 倍に拡大します。拡大後の面積を求めなさい。`,steps:[
+     {title:"",text:m`元の長方形が横に $3$ 枚、その列が $3$ 段できます。面積は $3\times3=9$ 倍です。`,tex:m`(1\times3)\times9=27`,drawing:{kind:"figure-match",task:{mode:"area"}}},
+   ]}}
+ ],sec[0]),
+ J(chapter,"circle-angles","円周角と中心角","角の両辺を円周までたどり、どの弧を見込むかを確かめます。",["円周上を頂点とする円周角は、同じ弧に対する中心角の半分です。円の中心と頂点を結び、半径でできる二等辺三角形の角を使って説明できます。",m`同じ弧に対する円周角は等しく、半円に対する円周角は $90^\circ$。弧が違う二つの角を、見た目だけで等しいとしないようにします。`],"まず弧の両端を特定します。",[
+  {...S("inscribed","円周角を求める","同じ弧の中心角を半分にします。",inscribedAngles),
+   example:{prompt:m`$PA$ は中心 $O$ の円の直径、$B$ は円周上の点です。$\angle AOB=110^\circ$ のとき、$\angle APB$ を求めなさい。`,steps:[
+     {title:"",text:m`$OP=OB$ より $\angle APB=\angle PBO$。内角の和と平角から同じ $\angle POB$ を引くと、この二角の和が $\angle AOB$ です。`,tex:m`\angle APB=110^\circ\div2=55^\circ`,drawing:{kind:"inscribed-angle",task:{mode:"inscribed",half:55},workingTex:""}},
+   ]}},
+  {...S("central","中心角を求める","同じ弧の円周角を二倍にします。",ns.map(n=>circle(n,true))),
+   example:{prompt:m`$PA$ は中心 $O$ の円の直径、$B$ は円周上の点です。$\angle APB=23^\circ$ のとき、$\angle AOB$ を求めなさい。`,steps:[
+     {title:"",text:m`半径 $OP$ と $OB$ が等しいので、$\angle PBO$ も $23^\circ$ です。外角は等しい二つの角の和です。`,tex:m`\angle AOB=23^\circ+23^\circ=46^\circ`,drawing:{kind:"inscribed-angle",task:{mode:"central",half:23},workingTex:""}},
+   ]}}
+ ],sec[0]),
  J(chapter,"pythagoras","三平方の定理","同じ4枚の直角三角形を使って、斜辺とほかの二辺を結ぶ式を導きます。",[m`直角を挟む辺を $a,b$、斜辺を $c$ とすると $a^2+b^2=c^2$。直角でない三角形にそのまま使うことはできません。`,m`逆に、三角形の最も長い辺を $c$ として $a^2+b^2=c^2$ なら、辺 $c$ の向かいの角は直角です。`],"斜辺の長さを求めるときは残りの二辺の二乗を足し、他の辺なら斜辺の二乗から引きます。長さなので正の平方根をとります。",[areaProof,S("hypotenuse","斜辺を求める","二つの二乗を足します。",ns.map(n=>pythagoras(n))),S("leg","直角を挟む辺","斜辺の二乗から引きます。",ns.map(n=>pythagoras(n,true)))],sec[1]),
  J(chapter,"area-volume","面積・体積と高さ","底辺や底面を決めると、高さを測る向きはそれに垂直です。",["三角形の面積は、底辺の長さと高さの積の半分です。",m`柱の体積は底面積と高さの積です。底面積と高さが同じなら、錐の体積は柱の $\frac13$ です。`],"三角形や角錐の高さは、頂点から底辺を含む直線や底面を含む平面に下ろした垂線の長さです。",[S("area","三角形の面積","底辺に対応する高さを使います。",triangleAreas),S("volume","錐の体積",m`錐の体積は、底面積と高さが同じ柱の体積の $\frac13$ です。立方体から作れる角錐でこの割合を確かめます。`,[cubeVolume,...ns.slice(1).map(n=>measure(n,true))])],sec[1])
 ];

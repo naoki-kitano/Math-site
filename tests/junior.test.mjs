@@ -560,3 +560,17 @@ test('the straight angle and the triangle use the same total, with two different
  assert.equal(included.drawing.task.mode,"included");
  assert.match(included.text,/二組の辺とその間の角/);
 });
+
+test('similar lengths and areas use different powers, and the inscribed angle is one of two equal angles',()=>{
+ const [length,area,inscribed,central]=["jr-similarity","jr-circle-angles"]
+   .flatMap(k=>lessons.find(l=>l.slug===k).examples.map(e=>e.steps[0]));
+ assert.equal(length.drawing.task.givenShort,true);
+ assert.ok(length.tex.endsWith("=12"));
+ assert.equal(area.drawing.task.mode,"area");
+ assert.ok(area.tex.endsWith("=27"));
+ for(const [step,type,value] of [[inscribed,"inscribed",55],[central,"central",46]]){
+   assert.equal(step.drawing.task.mode,type);
+   assert.equal(step.drawing.task.half*(type==="central"?2:1),value);
+   assert.ok(step.tex.endsWith(`=${value}^\\circ`));
+ }
+});
