@@ -119,15 +119,16 @@ const fitting = (intercept: number, rate = false) => {
  return worked(checked(rate ? 'fit-slope' : 'fit-prediction', [x0,y0,x1,y1,x], rate ? slope : prediction,
   situation+task,answer,rate?'横の変化量と縦の変化量を同じ順で求めます。':'二点から傾きを求め、どちらかの点を使って切片を決めます。',answer));
 };
-const residual = (x: number, compare = false) => {
- const prediction = 2*x + 1, error = x%5 - 2, observed = prediction + error;
+const residual = (x: number, compare = false, error = x%5 - 2) => {
+ const prediction = 2*x + 1, observed = prediction + error;
  const meaning = error > 0 ? '観測点は直線より上です。' : error < 0 ? '観測点は直線より下です。' : '観測点は直線上です。';
- return checked(compare ? 'squared-errors' : 'residual', [x, error], compare ? error**2 : error,
-  m`観測点は $(${x},${observed})$、モデルは $y=2x+1$ です。${compare ? 'この点の残差の二乗を求めなさい。' : '残差（観測値−予測値）と、その符号の意味を答えなさい。'}`,
-  compare ? m`$${error**2}$。` : m`残差 $${error}$。`+meaning,
+ const difference=m`残差は $${observed}-${prediction}=${error}$。`;
+ const conclusion=compare?m`残差の二乗は $${error<0?`(${error})`:error}^2=${error**2}$。`:meaning;
+ return worked(checked(compare ? 'squared-errors' : 'residual', [x, error], compare ? error**2 : error,
+  m`観測点は $(${x},${observed})$、モデルは $y=2x+1$ です。${compare ? '残差を求める式を書き、その二乗を求めなさい。' : '残差（観測値−予測値）と、その符号の意味を答えなさい。'}`,
+  compare ? difference+conclusion : m`残差 $${error}$。`+meaning,
   compare ? '同じ横座標での差を求めてから、差全体を二乗します。' : '観測点と、同じ横座標の直線上の点を比べます。',
-  m`$x=${x}$ の予測値は $2\times${x}+1=${prediction}$。残差は $${observed}-${prediction}=${error}$。`+
-  (compare ? m`従って残差の二乗は $(${error})^2=${error**2}$。` : meaning));
+  m`$x=${x}$ の予測値は $2\times${x}+1=${prediction}$。`+difference+conclusion));
 };
 const word = (rows: [string, string, string][]): Q[] => rows.map(([prompt, answer, hint]) => ({
  ...q(prompt, answer, hint, answer), steps: [{title: '', text: answer}], answerInSteps: true,
@@ -191,7 +192,7 @@ export const societyBanks=[
      {title:"",text:m`$x=${first.minutes}$ での予測は $${intercept}${slope}\times${first.minutes}=${first.estimate}$ L。同じ時刻の実測値から引きます。`,drawing:{kind:"water-readings",task:{mode:"residual"}}},
      {title:"",text:m`残差は正です。実際には予測より $${first.residual}$ L 多く残っています。`,tex:m`${first.litres}-${first.estimate}=+${first.residual}`},
    ]}},
-  {...S("squared","ずれを二乗する","符号の打消しを避けます。",nums.map(n=>residual(n,true))),
+  {...S("squared","ずれを二乗する","符号の打消しを避けます。",[[5,7],[2,-3],[3,2],[4,-1],[6,0],[7,-6],[8,4],[9,-5]].map(([x,error])=>residual(x,true,error))),
    example:{title:"ずれを足す前に二乗する",prompt:m`予測式は $${model}$、観測点は $(${first.minutes},${first.litres})$ と $(${second.minutes},${second.litres})$ です。残差の二乗和を求めなさい。`,steps:[
      {title:"",text:m`残差は $${first.litres}-${first.estimate}=+${first.residual}$ と $${second.litres}-${second.estimate}=${second.residual}$。足すと $0$ ですが、二乗すれば両方のずれが残ります。`,tex:m`${first.residual}^2+(${second.residual})^2=${first.residual**2+second.residual**2}`,drawing:{kind:"water-readings",task:{mode:"squares"}}},
    ]}},S("limits","モデルを使える範囲","データの範囲、条件、他の要因を確認します。",modelLimits)],sec[1]),

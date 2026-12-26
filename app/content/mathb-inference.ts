@@ -1,7 +1,7 @@
 import {confidenceQuestion} from "./confidence-comparison";
 import type {ConfidenceComparison} from "../lib/confidence";
 import {worked} from "./mathb-worked";
-import {B,S,m,q,nums,areaQuestion,checked,finish,type Q} from "./mathb-authoring";
+import {B,S,m,q,f,nums,areaQuestion,checked,finish,type Q} from "./mathb-authoring";
 import {decimal,estimatedArea,normalArea} from "./probability-area";
 import {addRepairExample} from "./matha-authoring";
 const chapter="統計的な推測",sec=["標本から分布へ","母集団を推定する","仮説を検定する"];
@@ -25,11 +25,17 @@ const population=nums.map(n=>{
   answer,"知りたい対象全体と、実際に調べた一部を分けます。",answer));
 });
 const meanDist=(n:number,variance=false)=>{
- const count=n*n,v=variance?36/count:6/n;
- return checked(variance?"sample-var":"sample-sd",[count,36],v,m`母平均 $50$、母分散 $36$ の母集団から、独立に同じ分布に従う標本を $${count}$ 個取ります。標本平均の${variance?"期待値と分散":"標準偏差（標準誤差）"}を求めなさい。`,
- variance?m`期待値 $50$、分散 $\frac{36}{${count}}$。`:m`$\frac6{${n}}$。`,
- variance?"独立な和では分散を足し、平均にするときは標本数の二乗で割ります。":"平均の分散を求め、その平方根を取ります。",
- m`$\overline X=\frac{X_1+\cdots+X_{${count}}}{${count}}$。独立なので $V(\overline X)=\frac{${count}\times36}{${count}^2}=\frac{36}{${count}}$。`+(variance?m`$E(\overline X)=50$。`:m`標準誤差は $\sqrt{\frac{36}{${count}}}=\frac6{${n}}$。`));
+ const count=n*n,sigma=variance||n===2?6:n%2?4:5;
+ const pop=sigma*sigma,meanVariance=f(pop,count),error=f(sigma,n);
+ const ratio=m`\frac{${pop}}{${count}}`;
+ const question=m`母平均 $50$、母分散 $${pop}$ の母集団から、独立に同じ分布に従う標本を $${count}$ 個取ります。標本平均の${variance?"期待値と分散":"標準偏差（標準誤差）"}を求めなさい。`;
+ const answer=variance?m`期待値 $50$、分散 $${meanVariance}$。`:m`$${error}$。`;
+ const hint=variance?"独立な和の分散を求め、標本の個数の二乗で割ります。":"標本平均の分散を求めてから平方根を取ります。";
+ const first=m`独立なので、和の分散は $${count}\times${pop}$。平均を取るには和を $${count}$ で割るので、分散は $${count}^2$ で割ります。`;
+ const result=m`$\begin{aligned}V(\overline X)&=\dfrac{${count}\times${pop}}{${count}^2}\\&=${ratio}${ratio===meanVariance?"":`=${meanVariance}`}\end{aligned}$
+`+(variance?m`期待値は母平均と同じ $50$ です。`:m`標準誤差は $\sqrt{${meanVariance}}=${error}$ です。`);
+ return worked(checked(variance?"sample-var":"sample-sd",[count,pop],variance?pop/count:sigma/n,
+  question,answer,hint,first+result),first,result);
 };
 const normalApprox=(n:number,correction=false)=>{
  const trials=100*n*n,mu=trials/2,sd=5*n;

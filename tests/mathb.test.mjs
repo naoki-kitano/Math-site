@@ -1,15 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import ts from 'typescript';
 import katex from 'katex';
-const cache=new Map();
-function moduleURL(file){
- if(cache.has(file.href))return cache.get(file.href);
- const js=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/from\s+["'](\.\/[^"']+)["']/g,(_,p)=>'from '+JSON.stringify(moduleURL(new URL(p+'.ts',file))));
- const url='data:text/javascript;base64,'+Buffer.from(js).toString('base64');cache.set(file.href,url);return url;
-}
-const get=async f=>import(moduleURL(new URL('../app/content/'+f+'.ts',import.meta.url)));
+import {loadContent as get} from '../scripts/content-module.mjs';
 const {mathBLessons:lessons,mathBExercises:exercises,mathBBanks:banks}=await get('mathb');
 const {audit}=await get('mathb-authoring');
 const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?Object.values(x).flatMap(strings):[];
@@ -58,7 +50,9 @@ test('math B formulas are actual strict TeX with fractions and no control charac
   assert.equal((text.match(/\$/g)||[]).length%2,0,text);
   assert.doesNotMatch(text.replace(/\$[^$]*\$/g,''),/\b[nkXYS]\b|[₀-₉]/,'plain math variable: '+text);
   for(const [,tex]of text.matchAll(/\$([^$]+)\$/g)){
-   assert.doesNotMatch(tex,/\\\\|\\binom|\//,tex);
+   // In aligned calculations, \\&= starts another equality on its own line.
+   const body=/^\\begin\{aligned\}.*\\end\{aligned\}$/.test(tex)?tex.replaceAll(/\\\\(?=&=)/g,""):tex;
+   assert.doesNotMatch(body,/\\\\|\\binom|\//,tex);
    katex.renderToString(tex,{throwOnError:true,strict:'error'});
   }
  }
@@ -96,7 +90,13 @@ test('math B numeric answers checked by direct enumeration, moments and recurren
     v=weights.reduce((total,w,i)=>total+w*(i*n)**(kind==='expectation'?1:2),0)/weights.reduce((x,y)=>x+y);
     break;
    }
-   case'variance':case'sd':v=(0-a[0])**2*.25+(2*a[0]-a[0])**2*.25;if(kind==='sd')v=Math.sqrt(v);break;
+   case'variance':case'sd':{
+    const [n,count]=a;
+    const cards=[-n,...Array(count-2).fill(0),n];
+    v=cards.reduce((sum,x)=>sum+x*x,0)/cards.length;
+    if(kind==='sd')v=Math.sqrt(v);
+    break;
+   }
    case'transform-mean':v=a[0]*a[2]+a[1];break;case'transform-var':v=a[0]**2*a[3];break;
    case'independent-var':v=a[0]+a[1];break;
    case'binomial':v=0;for(let mask=0;mask<2**a[0];mask++)if(mask.toString(2).replaceAll('0','').length===a[1])v+=1/2**a[0];break;
@@ -186,7 +186,7 @@ test('all math B tables have strict math, and the simulation is reproducible',as
   for(const row of table.rows)assert.equal(row.length,table.headers.length);
   for(const text of strings(table))for(const [,tex]of text.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error'});
  }
- const {coinSample}=await import(moduleURL(new URL('../app/lib/mathb-simulation.ts',import.meta.url)));
+ const {coinSample}=await get('../lib/mathb-simulation');
  assert.deepEqual(coinSample(20260923),coinSample(20260923));
  let seed=20260923,total=0;const counts=[];
  for(let i=0;i<10;i++){const r=coinSample(seed);assert.ok(r.heads>=0&&r.heads<=100);total+=r.heads;counts.push(r.heads);seed=r.seed;}
@@ -487,4 +487,37 @@ test('use the rate, payment and starting balance in the prompt and round only on
   }
  }
  assert.equal(sets.loan.size,8);assert.equal(sets.saving.size,8);
+});
+test('worked spreads, standard errors and residuals finish with exact values',()=>{
+ const task=id=>exercises.find(q=>q.id===`mb-${id}-v1`);
+ const answer=(id,answer)=>{
+  const q=task(id);
+  assert.equal(q.answer,answer,id);
+  assert.ok(q.steps.every(step=>step.title!=='答え'),id);
+  return q.steps.map(step=>step.text).join(' ');
+ };
+ const spread=answer('variance-sd-1',String.raw`$\sqrt{2}$。`);
+ assert.match(spread,/-2,0,0,2/);
+ assert.ok(spread.includes(String.raw`\dfrac{(-2)^2+2^2}{4}=2`));
+ assert.ok(spread.includes(String.raw`$\sqrt{2}$`));
+ assert.ok(answer('sample-mean-variance-1','期待値 $50$、分散 $9$。').includes(String.raw`\frac{36}{4}=9`));
+ assert.ok(answer('sample-mean-error-1','$3$。').includes(String.raw`\sqrt{9}=3`));
+ const narrower=answer('variance-sd-5','$1$。');
+ assert.match(narrower,/1:6:1/);
+ assert.ok(narrower.includes(String.raw`\dfrac{(-2)^2+2^2}{8}=1`));
+ const residual=answer('residuals-squared-1','残差は $2-5=-3$。残差の二乗は $(-3)^2=9$。');
+ const squares=exercises.filter(q=>q.lesson==='mb-residuals'&&q.family==='squared');
+ assert.equal(new Set(squares.map(q=>{
+  const [,x,y]=q.prompt.match(/\((\d+),(\d+)\)/);
+  const prediction=2*Number(x)+1,difference=Number(y)-prediction;
+  assert.ok(q.answer.includes(`${y}-${prediction}=${difference}`),q.id);
+  assert.ok(q.answer.endsWith(`^2=${difference**2}$。`),q.id);
+  return difference**2;
+ })).size,7);
+ assert.match(residual,/2-5=-3.*\(-3\)\^2=9/);
+ for(let i=1;i<=7;i++){
+  const given=(key)=>task(key+'-'+i).prompt.split('です。')[0];
+  assert.notEqual(given('variance-variance'),given('variance-sd'));
+  assert.notEqual(given('residuals-residual'),given('residuals-squared'));
+ }
 });

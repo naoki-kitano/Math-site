@@ -1,4 +1,5 @@
 import {worked} from "./mathb-worked";
+import {root} from "../lib/exact-tex";
 import {B,S,m,q,f,nums,areaQuestion,checked as calculation,finish,comb,type Q} from "./mathb-authoring";
 import {binomialConditions,normalConditions} from "./mathb-conditions";
 import {addRepairExample} from "./matha-authoring";
@@ -7,7 +8,10 @@ export {decimal,normalArea};
 
 const checked = (...args: Parameters<typeof calculation>) => worked(calculation(...args));
 const chapter="確率分布",sec=["値と確率","平均と散らばり","代表的な分布"];
-const dist=(a:number)=>m`確率変数 $X$ は $0,${a},${2*a}$ の値を取り、その確率は順に $\frac14,\frac12,\frac14$ です。`;
+const dist=(a:number,center=a,cards:4|8=4)=>{
+ const weights=cards===8?m`\frac18,\frac34,\frac18`:m`\frac14,\frac12,\frac14`;
+ return m`確率変数 $X$ は $${center-a},${center},${center+a}$ の値を取り、その確率は順に $${weights}$ です。`;
+};
 // Use the same distribution for the two readings, but vary the weights as
 // well as the labels across questions. Each position is a value of X.
 type Reading=[step:number,weights:[number,number,number],target:0|1|2,inclusive:boolean];
@@ -45,9 +49,24 @@ const expected=(n:number,square=false)=>{
  const v=square?1.5*n*n:n;
  return checked(square?"second-moment":"expectation",[n,1,2,1],v,dist(n)+m`$${square?"E(X^2)":"E(X)"}$ を求めなさい。`,m`$${f(square?3*n*n:2*n,2)}$。`,square?"値を二乗してから、元の確率を掛けて足します。":"値に、それが起こる確率を掛けて足します。",m`$${square?"E(X^2)":"E(X)"}=0${square?"^2":""}\times\frac14+${n}${square?"^2":""}\times\frac12+${2*n}${square?"^2":""}\times\frac14=${f(square?3*n*n:2*n,2)}$。`);
 };
-const variance=(n:number,sd=false)=>{
- const v=sd?n/Math.sqrt(2):n*n/2;
- return checked(sd?"sd":"variance",[n],v,dist(n)+(sd?"標準偏差を求めなさい。":"分散を求めなさい。"),sd?m`$\frac{${n}\sqrt2}{2}$。`:m`$${f(n*n,2)}$。`,sd?"分散の非負の平方根が、元の単位で測った散らばりです。":"二乗の期待値から、期待値の二乗を引きます。",m`$E(X)=${n},E(X^2)=${f(3*n*n,2)}$。$V(X)=E(X^2)-\{E(X)\}^2=${f(3*n*n,2)}-${n}^2=${f(n*n,2)}$。`+(sd?m`標準偏差は $\sqrt{${f(n*n,2)}}=\frac{${n}\sqrt2}{2}$。`:""));
+const variance=(n:number,sd=false,cards:4|8=4)=>{
+ const center=sd?0:n,value=f(2*n*n,cards);
+ const spread=cards===8?f(n,2):n%2===0?root(n*n/2):m`\frac{${n===1?"":n}\sqrt{2}}{2}`;
+ const first=cards===8
+  ?m`確率の比は $1:6:1$。$8$ 枚のうち $6$ 枚が $0$、残りの $2$ 枚が $-${n}$ と $${n}$ なので、平均は $0$ です。`
+  :m`確率の比は $1:2:1$。同じ確率で引く $4$ 枚のカード $${center-n},${center},${center},${center+n}$ で考えると、平均は $${center}$ です。`;
+ const reason=cards===8
+  ?m`両端のずれは $-${n}$ と $${n}$。ずれが $0$ の $6$ 枚も含めて、$8$ 枚で二乗の平均を取ります。`
+  :m`平均からのずれ $-${n},0,0,${n}$ を二乗して平均します。`;
+ const deviations=reason+m`
+$\begin{aligned}V(X)&=\dfrac{(-${n})^2+${n}^2}{${cards}}=${value}\end{aligned}$`;
+ const radical=m`\sqrt{${value}}`;
+ const last=m`標準偏差は分散の非負の平方根なので、$${radical}${radical===spread?"":`=${spread}`}$ です。`;
+ const question=calculation(sd?"sd":"variance",[n,cards],sd?Math.sqrt(2*n*n/cards):2*n*n/cards,
+  dist(n,center,cards)+(sd?"標準偏差を求めなさい。":"分散を求めなさい。"),
+  m`$${sd?spread:value}$。`,sd?"平均からのずれを二乗して平均を取り、その平方根を求めます。":"確率に合わせて、中央の値を2枚のカードに書いてみましょう。",
+  first+deviations+(sd?last:""));
+ return worked(question,first,sd?deviations+"\n"+last:deviations);
 };
 const transform=(n:number,spread=false)=>{
  // Changing the shift alone leaves both measures of spread unchanged.
@@ -151,13 +170,13 @@ export const distributionBanks=[
    ]}}
  ],sec[1]),
  B(chapter,"variance","確率変数の分散と標準偏差","平均からのずれを二乗して、散らばりを測ります。",[m`平均を $\mu=E(X)$ とすると $V(X)=E((X-\mu)^2)$。展開すると $E(X^2)-2\mu E(X)+\mu^2=E(X^2)-\mu^2$ です。`,m`標準偏差は $\sqrt{V(X)}$。分散が元の単位の二乗なのに対し、標準偏差は元と同じ単位です。分散は非負なので、負になれば計算を見直します。`],"二乗の平均から平均の二乗を引きます。",[
-  {...S("variance","分散を求める","二つの期待値を分けて計算します。",nums.map(n=>variance(n))),
+  {...S("variance","分散を求める","確率に合わせてカードを並べ、平均からのずれの二乗を平均します。",nums.map(n=>variance(n))),
    example:{title:"負のずれも二乗する",prompt:m`得点 $X$ は $1,5,9$ で、確率は順に $\frac12,\frac14,\frac14$ です。分散を求めなさい。`,steps:[
      {title:"",text:m`等確率の $4$ 枚は $1,1,5,9$。平均は $4$ なので、ずれは $-3,-3,1,5$ です。`},
      {title:"",text:m`各カードのずれを二乗します。平均より低い得点も、散らばりに加わります。`,drawing:{kind:"score-cards",task:{mode:"spread"}}},
      {title:"",text:m`ずれの二乗の平均を取ります。二乗の平均から平均の二乗を引いても $27-4^2=11$ です。`,tex:m`V(X)=\frac{9+9+1+25}{4}=11`},
    ]}},
-  {...S("sd","標準偏差を求める","分散の非負の平方根を取ります。",nums.map(n=>variance(n,true))),
+  {...S("sd","標準偏差を求める","分散の非負の平方根を取ります。",[...[5,2,3,4,6].map(n=>variance(n,true)),...[2,3,4].map(n=>variance(n,true,8))]),
    example:{title:"平均が同じ二組を比べる",prompt:m`等確率の $4$ 枚の得点が $1,1,7,7$ です。標準偏差を求め、平均 $4$ 点・分散 $11$ の組と散らばりを比べなさい。`,steps:[
      {title:"",text:m`平均は $4$ 点。どのカードも平均から $3$ 点離れているので、ずれの二乗はすべて $9$ です。`,tex:m`V(X)=\frac{9+9+9+9}4=9`},
      {title:"",text:m`分散の非負の平方根を取ります。平均は同じでも、こちらの標準偏差の方が小さくなります。`,tex:m`\sigma=\sqrt9=3<\sqrt{11}`},
