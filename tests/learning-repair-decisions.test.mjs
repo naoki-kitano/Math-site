@@ -329,7 +329,7 @@ test("parameter elimination keeps the converse, reversed bounds and both ends in
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,625);
+  assert.equal(pairedReviews.size-warmupReviews.size,626);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);
@@ -552,4 +552,27 @@ test("an exponential retry keeps the point of reversal and the sign restriction 
    "exponential-equations-practice-exp-equation-5-v1","chapter-five-check-exp-substitution-basic-v1"]){
    assert.equal(groups.get(slug),"review-"+slug,slug);
  }
+});
+
+test("expanding a polynomial over x cannot substitute for differentiating an exponential numerator",()=>{
+  const base="m3-choose-derivative-";
+  const [first,later,expand]=["guided-2","review-2","practice-8"].map(key=>exerciseById[base+key+"-v1"]);
+  const partner=pairedReviews.get(expand.id);
+  assert.ok(partner);
+  for(const [q,other] of [[first,later],[later,first]]){
+    assert.deepEqual(reviewCandidatesFor(q.id).map(v=>v.id),[other.id]);
+    assert.deepEqual(diagnosticChecksFor(q).map(v=>v.id),["chain"]);
+    assert.equal(sameReviewSkill(q,expand),false);
+    assert.equal(sameReviewSkill(expand,q),false);
+    assert.match(localRepairFor(q).text,/g'\(x\)/);
+    assert.match(q.steps[0].text,/指数.*微分.*e\^/);
+  }
+  assert.deepEqual(reviewCandidatesFor(expand.id).map(v=>v.id),[partner.id]);
+  for(const [q,power] of [[expand,"x^3+2x+x^{-1}"],[partner,"x^3-4x+4x^{-1}"]]){
+    assert.match(q.hints[0],/展開/);
+    assert.ok(q.steps[0].tex.includes(power));
+    assert.ok(q.answer.includes("x\\ne0"));
+    assert.equal(localRepairFor(q).title,"単項式で割る");
+    assert.deepEqual(diagnosticChecksFor(q).map(v=>v.id),["power-derivative"]);
+  }
 });

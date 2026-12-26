@@ -61,7 +61,12 @@ export const practiceAlternatesM3 = {
   "m3-limits-at-infinity-8-v1": {
     kind: "paper", prompt: m`$\lim_{x\to-\infty}\left(\sqrt{x^2+4x}+x\right)$ を求めなさい。`,
     hint: m`$t=-x$ と置き、正の無限大での差に直します。`,
-    title: "正の変数で差に直す", reason: m`$t=-x\to+\infty$ とすると $\sqrt{t^2-4t}-t$。有理化し、分子と分母を $t>0$ で割ると $\frac{-4t}{\sqrt{t^2-4t}+t}=\frac{-4}{\sqrt{1-4/t}+1}\to-2$ です。`,
+    steps: [
+      { title: "根号を含む差を有理化する", text: m`$t=-x$ とおくと $t\to+\infty$。差に和を掛けると根号が消えます。`,
+        tex: m`\sqrt{t^2-4t}-t=\dfrac{-4t}{\sqrt{t^2-4t}+t}` },
+      { title: "分子と分母を同じ数で割る", text: m`$t>0$ なので $\sqrt{t^2}=t$。分子と分母を $t$ で割ると、分母は $2$ に近づきます。`,
+        tex: m`\dfrac{-4}{\sqrt{1-\frac{4}{t}}+1}\to -2` },
+    ],
     answer: m`$-2$。`,
   },
   "m3-mean-value-theorem-practice-6-v1": {
@@ -767,6 +772,14 @@ export const practiceAlternatesM3 = {
     hint: m`真数を一つの関数と見て、その変化率を求めます。`,
     title: "真数の微分を真数で割る", reason: m`この範囲で $\cos x>0$。真数の微分は $-\sin x$ なので、$y'=-\frac{\sin x}{\cos x}=-\tan x$。`,
     answer: m`$y'=-\tan x$（$-\frac{\pi}{2}<x<\frac{\pi}{2}$）。`,
+  },
+  "m3-choose-derivative-practice-8-v1": {
+    kind: "paper", prompt: m`$y=\dfrac{(x^2-2)^2}{x}$ を微分しなさい。`,
+    hint: m`分子の二乗を展開して、各項を分母の $x$ で割ります。`,
+    first: {title:"各項を割る",text:m`$x\ne0$ で、分子の定数項 $4$ は、割ると $4x^{-1}$ になります。`,
+      tex:m`y=\dfrac{x^4-4x^2+4}{x}=x^3-4x+4x^{-1}`},
+    title: "項ごとに微分する", reason: m`$(4x^{-1})'=-4x^{-2}$ なので、$y'=3x^2-4-\dfrac4{x^2}$（$x\ne0$）です。`,
+    answer: m`$y'=3x^2-4-\dfrac4{x^2}$（$x\ne0$）。`,
   },
   "m3-choose-derivative-practice-9-v1": {
     kind: "paper", prompt: m`$y=e^{\sin x-2}$ を微分しなさい。`,

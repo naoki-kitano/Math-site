@@ -580,6 +580,16 @@ export const focusedRepairsM3: FocusedRepair[] = [
     text: m`真数 $u$ が正の範囲で $(\log u)'=\frac{u'}u$。例えば $u=x^2+1$ なら、分子は $2x$、分母は $x^2+1$ です。`,
   },
   {
+    ids: ["m3-choose-derivative-practice-8-v1"],
+    title: "単項式で割る",
+    text: m`分母が $x$ なら、$x\ne0$ で分子の各項を割れます。例えば $\dfrac{x^3+2}{x}=x^2+2x^{-1}$。この形なら、各項に累乗の微分を使えます。`,
+  },
+  {
+    ids: ["m3-choose-derivative-guided-2-v1", "m3-choose-derivative-review-2-v1"],
+    title: "商の分子に連鎖律を使う",
+    text: m`$u=e^{g(x)}$ で $g$ が微分可能なら、$u'=g'(x)e^{g(x)}$。$x\ne0$ で $\left(\dfrac{u}{x}\right)'=\dfrac{u'x-u}{x^2}$ の $u'$ に入れます。`,
+  },
+  {
     ids: ["m3-choose-derivative-practice-9-v1"],
     title: "指数の変化率を掛ける",
     text: m`$e^{x^2}$ なら $u=x^2$ と見ます。$e^u$ を $u$ で微分した $e^u$ に、$u$ を $x$ で微分した $2x$ を掛けます。`,

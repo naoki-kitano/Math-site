@@ -799,10 +799,10 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
       "m3-choose-derivative-review-1-v1",
     ],
     "真数の条件を保って積と合成を使う": ["m3-choose-derivative-practice-1-v1"],
-    "分母の0を除いて商と合成を使う": [
-      "m3-choose-derivative-guided-2-v1", "m3-choose-derivative-practice-8-v1",
-      "m3-choose-derivative-review-2-v1",
+    "分子の指数関数に連鎖律を使って商を微分する": [
+      "m3-choose-derivative-guided-2-v1", "m3-choose-derivative-review-2-v1",
     ],
+    "多項式を単項式で割って項別に微分する": ["m3-choose-derivative-practice-8-v1"],
     "分母の根号が正であることを確かめて微分する": ["m3-choose-derivative-practice-5-v1"],
     "三角関数の二乗の内側まで微分する": [
       "m3-choose-derivative-practice-3-v1", "m3-choose-derivative-review-4-v1",
