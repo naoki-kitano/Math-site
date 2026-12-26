@@ -101,6 +101,15 @@ async function measureBatch(questions){
     }));
    }
    const nav=rect(next.parentElement),top=rect(document.querySelector('.topbar')).bottom;
+   // Opening #return-question can reserve the header twice. Also check
+   // later steps because a shorter card can expose the previous line again.
+   for(const selector of ['.focused-hero','#return-question > h2']){
+     const element=document.querySelector(selector);
+     if(!element||!visible(element))continue;
+     const bounds=rect(element);
+     if(bounds.top<top-2&&bounds.bottom>top+2)
+       problem(phase,'clipped-introduction',{selector,top:bounds.top,bottom:bounds.bottom});
+   }
    const b=rect(next),pos=[b.x+b.width/2,b.y+b.height/2];
    if(!next.contains(document.elementFromPoint(...pos))||b.bottom>innerHeight+1||b.top<top-1)
     problem(phase,'button',pos);
@@ -319,7 +328,7 @@ async function worker(){
     // both readings. Never dismiss a failure on a direct navigation.
     for(let i=1;i<batch.length;i++){
      const synthetic=batch[i].problems;
-     if(!synthetic.some(p=>['fit','lost-prompt','covered-link'].includes(p.issue)))continue;
+     if(!synthetic.some(p=>['fit','lost-prompt','covered-link','clipped-introduction'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
      batch[i]={...direct,synthetic};
     }

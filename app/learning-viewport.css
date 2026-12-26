@@ -15,6 +15,9 @@
    start leaves 12px, the 4px progress indicator and its 14px bottom margin. */
 html:has(.focused-layout){scroll-padding-top:var(--lesson-header,67px);scroll-behavior:auto}
 .focused-layout :is(.task-pane.block,.example[id],.linked-repair[id]){scroll-margin-top:30px}
+/* The return link targets a nested block. Its generic 92px offset would
+   be added to the header padding and leave the lesson description cut off. */
+.focused-layout #return-question{scroll-margin-top:0}
 .focused-layout .lesson-progress{margin-bottom:14px;scroll-margin-top:12px}
 @media screen{
  .focused-layout .lesson-progress{position:sticky;top:var(--lesson-header,67px);z-index:8;pointer-events:none}

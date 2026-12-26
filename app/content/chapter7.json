@@ -721,29 +721,24 @@
     {
       "family": "indefinite",
       "kind": "paper",
-      "prompt": "次の不定積分を求め、微分して確かめなさい。 各項の新しい次数と、その次数で割った係数を先に書きましょう。",
-      "answer": "$x^{2}+C$（$C$ は任意の実数）。",
+      "prompt": "積分後の次数と係数を示して不定積分を求め、微分して確かめなさい。",
+      "answer": "$4x^2+C$（$C$ は任意の実数）。",
       "hints": [
-        "微分すると次数が一つ下がり、もとの次数が係数に掛かります。逆にたどれますか。"
+        "微分で次数が一つ下がるとき、係数には何が掛かりますか。"
       ],
       "steps": [
         {
-          "title": "微分を逆にたどる",
-          "text": "次数を一つ上げ、その次数で割ると、微分したときに元の係数に戻ります。",
-          "tex": "\\begin{aligned}\\int(2x)\\,dx&=\\frac{2}{2}x^{2}+C\\end{aligned}"
+          "title": "",
+          "text": "次数を $1$ から $2$ に上げます。微分で係数が $2$ 倍になるので、先に $8$ を $2$ で割ります。$C$ は任意の実数です。",
+          "tex": "\\begin{aligned}\\int 8x\\,dx&=\\frac82x^2+C\\\\&=4x^2+C\\end{aligned}"
         },
         {
-          "title": "係数を整理する",
-          "text": "$C$ は任意の実数です。",
-          "tex": "x^{2}+C"
-        },
-        {
-          "title": "微分で確かめる",
-          "text": "定数を足しても導関数は変わりません。",
-          "tex": "\\frac{d}{dx}\\left(x^{2}+C\\right)=2x"
+          "title": "",
+          "text": "定数 $C$ は微分すると $0$ になり、元の $8x$ に戻ります。",
+          "tex": "\\frac{d}{dx}(4x^2+C)=4\\cdot2x=8x"
         }
       ],
-      "tex": "\\int(2x)\\,dx",
+      "tex": "\\int 8x\\,dx",
       "id": "antiderivatives-guided-indefinite-1-v1",
       "lesson": "antiderivatives",
       "stage": "guided",
@@ -970,24 +965,24 @@
       "family": "indefinite",
       "kind": "paper",
       "prompt": "次の不定積分を求め、微分して確かめなさい。",
-      "answer": "$\\frac{1}{3}x^{3}+C$（$C$ は任意の実数）。",
+      "answer": "$\\dfrac53x^3+C$（$C$ は任意の実数）。",
       "hints": [
-        "微分すると、次数と係数はどう変わりますか。",
-        "次数を一つ上げた式を微分すると、その次数が係数に掛かります。先にいくつで割りますか。"
+        "$x^2$ は何次の項を微分すると現れますか。",
+        "微分で係数に $3$ が掛かるなら、先にいくつで割りますか。"
       ],
       "steps": [
         {
           "title": "微分を逆にたどる",
-          "text": "次数を一つ上げ、その次数で割ると、微分したときに元の係数に戻ります。$C$ は任意の実数です。",
-          "tex": "\\int(x^{2})\\,dx=\\frac{1}{3}x^{3}+C"
+          "text": "$x^3$ を微分すると $3x^2$ です。係数が $5$ に戻るよう、$5$ を $3$ で割ります。$C$ は任意の実数です。",
+          "tex": "\\int 5x^2\\,dx=\\frac53x^3+C"
         },
         {
           "title": "微分で確かめる",
-          "text": "定数の微分は $0$ なので、どの実数 $C$ を選んでも元の式に戻ります。",
-          "tex": "\\frac{d}{dx}\\left(\\frac{1}{3}x^{3}+C\\right)=x^{2}"
+          "text": "定数の微分は $0$ なので、どの $C$ でも元の式に戻ります。",
+          "tex": "\\frac{d}{dx}\\left(\\frac53x^3+C\\right)=5x^2"
         }
       ],
-      "tex": "\\int(x^{2})\\,dx",
+      "tex": "\\int 5x^2\\,dx",
       "id": "polynomial-integrals-ready-indefinite-1-v1",
       "lesson": "polynomial-integrals",
       "stage": "ready",

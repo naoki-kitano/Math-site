@@ -48,7 +48,7 @@ function interval(task:Heights){
   return {original,shifted,shift,reverse,end};
 }
 function limits(task:Extract<Heights,{mode:"unrestricted"|"extrema"}>){
-  const {R,value}=coefficients(task);
+  const {R,value,combined}=coefficients(task);
   const {original,shifted,shift,reverse,end}=interval(task);
   const {max,min,top,bottom}=extrema(task);
   if(task.mode==="unrestricted"){
@@ -57,7 +57,7 @@ function limits(task:Extract<Heights,{mode:"unrestricted"|"extrema"}>){
       {title:"一周で上下の端まで届く",text:m`$${shift}$ もすべての実数を動くので、$\sin u$ は $1$ と $-1$ をどちらもとります。`,drawing:drawing(task)},
       {title:"振幅と最大・最小",text:m`正弦の値を $${R}$ 倍するので、最大値は $${top}$、最小値は $${bottom}$ です。`,
         tex:m`${bottom}\le ${value}\le ${top}`}];
-    return {prompt,hint:m`合成した角は、正弦が最大になる角まで動けますか。`,steps,answer:m`最大値 $${top}$、最小値 $${bottom}$。`};
+    return {prompt,hint:m`合成した角は、正弦が最大になる角まで動けますか。`,steps,answer:m`$${combined}$。最大値 $${top}$、最小値 $${bottom}$。`};
   }
   const prompt=m`$${original}$ で $${value}$ の最大値・最小値と、そのときの $\theta$ を求めなさい。`;
   const hint="合成した角の範囲に、円の一番上と一番下に当たる角は入りますか。";

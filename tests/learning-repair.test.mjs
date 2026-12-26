@@ -291,11 +291,11 @@ test('counterexamples and boundary conditions in the corrected math I and II pro
  assert.equal(5*(4/3)/Math.hypot(1,4/3),4);
  assert.match(exterior.answer,/\\pm\\frac\{4\}\{3\}/);
  const crossings=bySlug.get('derivative-applications').supplements.find(h=>h.id==='crossings');
- assert.match(crossings.text,/x\^3-27x\+54/);
- assert.match(crossings.text,/-6,3/);
+ assert.match(crossings.text,/x\^3-48x\+128/);
+ assert.match(crossings.text,/-8,4/);
  // Factoring is an identity. The equation must be visible before counting roots.
  assert.match(crossings.text,/\$f\(x\)=0\$[^。]*解/);
- assert.match(crossings.tex,/^f\(x\)=0\\iff\s*\(x-3\)\^2\(x\+6\)=0$/);
+ assert.match(crossings.tex,/^f\(x\)=0\\iff\s*\(x-4\)\^2\(x\+8\)=0$/);
  const chapter=bySlug.get('chapter-six-check').supplements;
  for(const id of ['equations-and-inequalities','recall-equation-root-count']){
   const note=chapter.find(h=>h.id===id);
@@ -304,10 +304,14 @@ test('counterexamples and boundary conditions in the corrected math I and II pro
  const shared=bySlug.get('circle-common-chord').supplements.find(h=>h.id==='check-shared');
  assert.match(shared.text,/左辺が等しい.*一方.*両方/);
  assert.match(shared.text,/代入.*異なる実数解/);
- for(const x of [-6,3])assert.equal(x**3-27*x+54,0);
- assert.equal(3*3**2-27,0);
- assert.match(crossings.check,/\(x\+4\)\^2\(x-5\)/);
- assert.match(crossings.answer,/\$-4\$.*\$5\$/);
+ for(const x of [-8,4])assert.equal(x**3-48*x+128,0);
+ assert.equal(3*4**2-48,0);
+ // The follow-up uses derivative signs, and no factored form of g supplies its zeros.
+ assert.match(crossings.check,/g\(x\)=x\^3\+3x\^2-24x-30/);
+ assert.match(crossings.check,/g'\(x\)=3\(x\+4\)\(x-2\)/);
+ const g=x=>x**3+3*x**2-24*x-30;
+ for(const x of [-7,-4,2,5])assert.ok(crossings.answer.includes(`g(${x})=${g(x)}`));
+ assert.match(crossings.answer,/増加、減少、増加.*符号.*\$3\$ 個/);
  // Neither review polynomial nor its factored form belongs in the reminder.
  assert.doesNotMatch(JSON.stringify(crossings),/x\^3-3x[+-]2(?!\d)|\(x[+-]1\)\^2\(x[+-]2\)/);
  for(const x of [-2,1])assert.equal(x**3-3*x+2,0);

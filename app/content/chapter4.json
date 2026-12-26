@@ -2376,7 +2376,7 @@
       "repair": "synthesis-range",
       "harmonic": {
         "mode": "unrestricted",
-        "phase": 30
+        "phase": -135
       }
     },
     {
@@ -2525,7 +2525,7 @@
       "repair": "check-basic-equation",
       "solutions": {
         "fn": "sin",
-        "at": 30,
+        "at": 225,
         "form": "twice"
       }
     },
