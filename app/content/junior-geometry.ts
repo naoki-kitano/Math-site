@@ -1,11 +1,23 @@
-import {hypotenuseQuestion,legQuestion} from "./right-triangle-questions";
-import {J,S,m,q,ns,finish,illustrated,explained,questionSet} from "./junior-authoring";
+import {hypotenuseQuestion,legQuestion,squareRemainder} from "./right-triangle-questions";
+import {J,S,m,q,ns,finish,illustrated,explained,solved,questionSet} from "./junior-authoring";
 const chapter="図形の基礎",sec=["角と図形の関係","長さと面積"];
 const angle=(n:number,triangle=false)=>q(triangle?m`三角形の二つの内角が $${30+n}^\circ,60^\circ$ です。残りの内角を求めなさい。`:m`平角を二つに分けた角の一方が $${30+n}^\circ$ です。もう一方を求めなさい。`,m`$${triangle?90-n:150-n}^\circ$。`,triangle?m`三角形の内角の和 $180^\circ$ から、分かっている二つの角を引きます。`:m`二つの角の和は $180^\circ$ なので、分かっている角を引きます。`,triangle?m`三角形の内角の和は $180^\circ$ なので $180-(${30+n})-60=${90-n}$。`:m`平角は $180^\circ$。$180-(${30+n})=${150-n}$。`);
 const congruence=(n:number,reason=false)=>q(reason?m`$AB=DE=${n+2},AC=DF=${n+3},\angle BAC=\angle EDF=60^\circ$ です。$\triangle ABC$ と $\triangle DEF$ の合同を示す条件を答えなさい。`:m`$\triangle ABC\equiv\triangle DEF$ で $AB=${n+2},BC=${n+3}$ です。$DE,EF$ を求めなさい。`,reason?"二組の辺とその間の角がそれぞれ等しいので合同です。":m`$DE=${n+2},EF=${n+3}$。`,reason?"等しい角が二つの辺の間にあるかを確認します。":"合同を表す頂点の順序を対応させます。",reason?m`$AB=DE$、$AC=DF$ です。$\angle BAC$ は $AB$ と $AC$ の間、$\angle EDF$ は $DE$ と $DF$ の間の角なので、二組の辺とその間の角がそれぞれ等しいと分かります。`:m`$A\leftrightarrow D,B\leftrightarrow E,C\leftrightarrow F$。したがって $AB\leftrightarrow DE,BC\leftrightarrow EF$。`);
 const similar=(n:number,area=false)=>q(area?m`相似比が $1:3$ の二図形で、小さい方の面積が $${n}$ です。大きい方の面積を求めなさい。`:m`相似な三角形で、小さい方の辺 $2$ に大きい方の辺 $6$ が対応します。小さい方の別の辺 $${n+2}$ に対応する長さを求めなさい。`,m`$${area?9*n:3*(n+2)}$。`,area?"縦も横も同じ倍率で伸びます。":"対応する長さの倍率を求めます。",area?m`長さは $3$ 倍、面積は $3^2=9$ 倍。$${n}\cdot9=${9*n}$。`:m`倍率は $\frac62=3$。対応する辺は $${n+2}\cdot3=${3*(n+2)}$。`);
 const circle=(n:number,reverse=false)=>q(reverse?m`ある弧に対する円周角が $${20+n}^\circ$ です。その弧に対する中心角を求めなさい。`:m`一つの弧に対する中心角が $${2*(20+n)}^\circ$ です。同じ弧に対する円周角を求めなさい。`,m`$${reverse?2*(20+n):20+n}^\circ$。`,"角が見込む弧が同じであることを確かめます。",reverse?m`中心角は円周角の二倍なので $2\cdot${20+n}=${2*(20+n)}$。`:m`円周角は中心角の半分なので $\frac{${2*(20+n)}}2=${20+n}$。`);
-const pythagoras=(n:number,leg=false)=>q(leg?legQuestion(5*n,3*n):hypotenuseQuestion(3*n,4*n),m`$${leg?4*n:5*n}$。`,"直角の向かい側が斜辺です。先に対応を確かめます。",leg?m`求める辺の長さを $b$ とすると、$b^2=(${5*n})^2-(${3*n})^2=${16*n*n}$。長さは正なので $b=${4*n}$。`:m`斜辺の長さを $c$ とすると、$c^2=(${3*n})^2+(${4*n})^2=${25*n*n}$。長さは正なので $c=${5*n}$。`);
+function pythagoras(u:number,v:number,leg=false){
+ const square=leg?u*u-v*v:u*u+v*v;
+ const root=Math.sqrt(square);
+ const answer=Number.isInteger(root)?String(root):m`\sqrt{${square}}`;
+ const side=leg?"b":"c";
+ return solved(
+  leg?legQuestion(u,v):hypotenuseQuestion(u,v),m`$${answer}$。`,
+  leg?"斜辺の二乗は、ほかの二辺の二乗の和です。どの面積を引きますか。":"直角の向かいが斜辺です。どの二辺の二乗を足しますか。",
+  m`${leg?"求める辺":"斜辺"}の長さを $${side}$ とすると、$${side}^2=${u}^2${leg?"-":"+"}${v}^2=${square}$。長さは正なので $${side}=${answer}$。`,
+ );
+}
+const hypotenuses=[[9,12],[2,3],[6,8],[4,5],[12,16],[7,24],[5,6],[20,21]].map(([a,b])=>pythagoras(a,b));
+const legs=[[26,10],[25,15],[6,5],[30,24],[9,8],[8,7],[9,4],[34,16]].map(([c,a])=>pythagoras(c,a,true));
 function parallelAngles(degrees:number){
  const other=180-degrees;
  const matched=degrees<90?"x":"y";
@@ -39,7 +51,7 @@ function arcEnds(degrees:number,side:"left"|"right"){
  return illustrated(explained(
   m`中心角 $\angle AOB=${degrees}^\circ$ と同じ弧を見込むのは、${choices} のどちらですか。その角の大きさも求めなさい。`,
   "中心角の両辺が、円周のどの点で終わるかを見ます。",
-  m`弧の両端は $A,B$。$P$ からこの二点を結ぶので、求める角は $\angle APB$ です。同じ弧の中心角の半分だから $\angle APB=${degrees}^\circ\div2=${degrees/2}^\circ$ です。`,
+  m`弧の両端 $A,B$ を $P$ と結ぶと $\angle APB$ です。同じ弧の中心角の半分なので、$\angle APB=${degrees}^\circ\div2=${degrees/2}^\circ$。`,
  ),{kind:"circle",angle:degrees,side});
 }
 function chooseHeight(base:number,height:number,slant:number){
@@ -49,17 +61,26 @@ function chooseHeight(base:number,height:number,slant:number){
   m`底辺に垂直なのは破線なので、高さは $${height}\,\mathrm{cm}$ です。面積は $\frac{${base}\cdot${height}}2=${base*height/2}$ より $${base*height/2}\,\mathrm{cm}^2$ です。`,
  ),{kind:"altitude",base,height,slant});
 }
+function proofCheck(){
+ const corner=m`四辺が等しくても、角が直角とは限りません。$\alpha,\beta$ は直角三角形の二つの鋭角なので、$\alpha+\beta=90^\circ$。間の角は $180^\circ-(\alpha+\beta)=90^\circ$ です。`;
+ const comparison=m`四隅とも直角なので、左の余白は一辺 $c$ の正方形です。同じ枠から同じ4枚を除くので、左右の余白の面積は等しく、$c^2=a^2+b^2$ です。`;
+ return illustrated({
+  ...explained(
+    m`同じ枠で合同な直角三角形4枚を並べ替えます。「左の余白は四辺が $c$ だから正方形」という説明を補い、余白の面積を比べて三平方の定理を示しなさい。`,
+    m`左の図で、$\alpha$ と $\beta$ とその間の角の和は何度ですか。`,
+    corner+comparison,
+  ),
+  answerInWorking:true,
+  steps:[{title:"間の角を求める",text:corner},{title:"余白の面積を比べる",text:comparison}],
+ },{kind:"square-gap"});
+}
 const areaProof = S("area-proof", "余白の面積を比べる", "余白の面積は、外枠の面積から中に置いた図形の面積を引いたものです。", [
   explained(
     "同じ4枚の三角形を、重ならないように枠の中に置きます。別の枠に置き直しても、余白の面積は必ず等しいでしょうか。",
     "三角形をそのままにして、枠だけ広げたらどうなるでしょう。",
     "枠が広くなれば余白も増えます。引く4枚の面積が同じなので、余白が等しくなるのは外枠の面積も等しいときです。",
   ),
-  explained(
-    m`直角を挟む辺が $a,b$、斜辺が $c$ の合同な三角形4枚を、同じ枠の中で重ならないように並べ替えます。余白は一辺 $c$ の正方形から、一辺がそれぞれ $a,b$ の二つの正方形に変わりました。どんな等式が成り立ちますか。理由も説明しなさい。`,
-    "どちらの余白も、外枠から何を除いた部分でしょう。",
-    m`同じ外枠から同じ4枚の面積を引くので、余白の面積は等しくなります。並べ替える前は $c^2$、後は $a^2+b^2$ なので、$c^2=a^2+b^2$ です。`,
-  ),
+  illustrated(explained(squareRemainder.prompt,squareRemainder.hint,squareRemainder.answer),{kind:"square-areas"}),
   explained(
     m`直角を挟む辺が $2,5$、斜辺が $c$ の合同な三角形4枚を、一辺 $7$ の正方形に重ならないように並べます。余白は一辺 $c$ の正方形です。外枠と三角形の面積から $c^2$ を求めなさい。`,
     "三角形1枚の面積を求め、外枠から4枚分を引きます。",
@@ -70,11 +91,7 @@ const areaProof = S("area-proof", "余白の面積を比べる", "余白の面�
     m`一辺 $p+q$ の正方形から、面積 $\dfrac{pq}{2}$ の三角形を4枚分引きます。`,
     m`外枠は $(p+q)^2$、4枚分は $4\cdot\dfrac{pq}{2}=2pq$。余白は $r^2=(p+q)^2-2pq$ なので、展開すると $r^2=p^2+q^2$ です。`,
   ),
-  explained(
-    m`直角を挟む辺が $3,4$ のときに三平方の定理が成り立つことを確かめました。辺の長さを変えても、なぜ4枚の三角形の並べ替えで同じ定理を証明できるのでしょう。`,
-    "どんな直角三角形を選んでも、二つの並べ方で変わらない面積は何でしょう。",
-    m`直角を挟む辺を $a,b$、斜辺を $c$ とします。鋭角二つの和はいつも $90^\circ$ なので、斜辺で囲む余白は正方形です。一辺 $a+b$ の同じ外枠から同じ4枚を除けば、残る面積はどちらも等しく、$c^2=a^2+b^2$ です。`,
-  ),
+  proofCheck(),
 ]);
 const measure=(n:number,volume=false)=>q(volume?m`底面積が $${3*n}\,\mathrm{cm}^2$、高さが $4\,\mathrm{cm}$ の角錐の体積を求めなさい。`:m`底辺が $${2*n}\,\mathrm{cm}$、その底辺への高さが $3\,\mathrm{cm}$ の三角形の面積を求めなさい。`,volume?m`$${4*n}\,\mathrm{cm}^3$。`:m`$${3*n}\,\mathrm{cm}^2$。`,"高さは底辺や底面に垂直な長さです。",volume?m`角錐の体積は、底面積と高さが同じ角柱の体積の $\frac13$ なので $\frac13\cdot${3*n}\cdot4=${4*n}$。`:m`三角形の面積は、同じ底辺と高さの平行四辺形の面積の半分なので $\frac12\cdot${2*n}\cdot3=${3*n}$。`);
 const straightAngles=questionSet(
@@ -153,11 +170,11 @@ export const geometryBanks=[
   {...areaProof,example:{prompt:"同じ4枚の三角形を、重ならないように別の枠に並べ直します。余白の面積は必ず等しくなりますか。",steps:[
      {title:"",text:"いいえ。枠だけを広げると帯の分だけ余白が増えます。引く面積が同じなので、枠の面積も等しくする必要があります。",drawing:{kind:"pythagoras-use",task:{mode:"frame"}}},
    ]}},
-  {...S("hypotenuse","斜辺を求める","二つの二乗を足します。",ns.map(n=>pythagoras(n))),
+  {...S("hypotenuse","斜辺を求める","二つの二乗を足します。",hypotenuses),
    example:{prompt:m`直角を挟む二辺が $5,\ 12$ の三角形で、斜辺の長さ $c$ を求めなさい。`,steps:[
      {title:"",text:m`直角の向かいが斜辺です。斜辺上の正方形の面積は、ほかの二つの和です。長さは正の値を取ります。`,tex:m`c^2=5^2+12^2=169,\quad c=13`,drawing:{kind:"pythagoras-use",task:{mode:"hypotenuse",a:5,b:12}}},
    ]}},
-  {...S("leg","直角を挟む辺","斜辺の二乗から引きます。",ns.map(n=>pythagoras(n,true))),
+  {...S("leg","直角を挟む辺","斜辺の二乗から引きます。",legs),
    example:{prompt:m`直角三角形の斜辺が $17$、ほかの一辺が $8$ です。残りの辺の長さ $b$ を求めなさい。`,steps:[
      {title:"",text:m`斜辺に作った正方形の面積から $8^2$ を引きます。$b$ は長さなので正です。`,tex:m`b^2=17^2-8^2=225,\quad b=15`,drawing:{kind:"pythagoras-use",task:{mode:"leg",a:8,b:15}}},
    ]}}

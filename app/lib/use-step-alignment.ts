@@ -16,6 +16,7 @@ export function useStepAlignment(
     const answer = root.closest(".feedback");
     const question = answer?.closest(".question");
     const prompt = example?.querySelector(":scope > p") ?? question?.querySelector(":scope > div > h3");
+    const givens = question?.querySelector(":scope > .question-body > [data-junior-diagram]");
     const returning = root.classList.contains("question") && !!root.closest("#return-question");
     const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
       ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
@@ -62,12 +63,19 @@ export function useStepAlignment(
 
       // If the full prompt fits, retain it when the next step is shorter.
       // Otherwise start with the current reasoning, never a stray half line.
-      const promptTop = prompt?.getBoundingClientRect().top;
+      // A proof can refer back to a figure even when the long question above
+      // it will not fit. Keep the entire figure and explanation in that case.
+      const statementTop = prompt?.getBoundingClientRect().top;
+      const drawing = givens?.getBoundingClientRect();
+      const promptTop = statementTop !== undefined && end - statementTop > bottom - top
+        && drawing?.height && end - drawing.top <= bottom - top ? drawing.top : statementTop;
       const fitsPrompt = promptTop !== undefined && end - promptTop <= bottom - top;
       if (promptTop !== undefined && (stepChanged || shift > 0)) {
         const room = promptTop - top;
         if (fitsPrompt) {
-          if (room < shift) shift = room;
+          // When only the figure fits, start there instead of revealing
+          // the last line of the question under the fixed header.
+          if (room < shift || promptTop !== statementTop) shift = room;
         } else if (room < shift && spaceAbove > 0) {
           shift = spaceAbove;
         }
@@ -118,6 +126,7 @@ export function useStepAlignment(
     const observer = new ResizeObserver(() => align());
     observer.observe(content);
     if (example && prompt) observer.observe(prompt);
+    if (givens) observer.observe(givens);
     if (figure) {
       observer.observe(figure);
       figure.querySelectorAll(".focused-coordinate > *").forEach(item=>observer.observe(item));

@@ -1,3 +1,4 @@
+import type { JuniorDrawing } from "../../content/junior-authoring";
 import {
   Canvas,
   Label,
@@ -14,19 +15,20 @@ import {
 const a = 54,
   b = 72,
   side = a + b;
-const triangle = `M0 0H${a}L0 ${b}Z`;
 const shift = (x: number, y: number) => `translate(${x} ${y})`;
 
-function Board({ move }: { move: number }) {
+function Board({ move, firstLeg=a }: { move: number; firstLeg?: number }) {
+  const secondLeg = side - firstLeg;
+  const triangle = `M0 0H${firstLeg}L0 ${secondLeg}Z`;
   // Slide the lower-left piece along the two facing hypotenuses first.
   // The other two pieces then slide into the space it has vacated.
   const first = step(2 * move),
     last = step(2 * move - 1);
   const corners = [
-    [0, a * last],
+    [0, firstLeg * last],
     [side, 0],
-    [side - b * last, side],
-    [a * first, side - b * first],
+    [side - secondLeg * last, side],
+    [firstLeg * first, side - secondLeg * first],
   ];
   return (
     <>
@@ -52,7 +54,7 @@ function Board({ move }: { move: number }) {
   );
 }
 
-function AcuteAngles({ progress }: { progress: number }) {
+function AcuteAngles({ progress, question=false }: { progress: number; question?:boolean }) {
   // The marked angles are the two different acute angles of a single tile.
   const length = Math.hypot(a, b);
   const u = a / length,
@@ -70,7 +72,7 @@ function AcuteAngles({ progress }: { progress: number }) {
         fill="none"
       />
       <path
-        opacity={1 - progress}
+        opacity={question?1:1 - progress}
         d={original(14) + " " + original(18)}
         stroke={teal}
         strokeWidth="1.8"
@@ -83,15 +85,58 @@ function AcuteAngles({ progress }: { progress: number }) {
         strokeWidth="1.8"
         fill="none"
       />
-      <path
+      {!question&&<path
         d={`M${a - u * 11} ${v * 11}l${v * 11} ${u * 11}l${u * 11} ${-v * 11}`}
         opacity={progress}
         stroke={gold}
         strokeWidth="2"
         fill="none"
-      />
+      />}
     </>
   );
+}
+
+// The same tiles as the demonstration. A single arc and a double arc
+// identify the two acute angles. The middle angle is for the learner.
+function GapLabel({x,y,tex,w}:{x:number;y:number;tex:string;w:number}){
+ return <Label x={x} y={y} tex={tex} w={w} h={31} fontSize={18}/>;
+}
+type SquareTask=Extract<JuniorDrawing,{kind:"square-gap"|"square-areas"}>;
+export function SquareGapQuestion({task}:{task:SquareTask}){
+ const proof=task.kind==="square-gap";
+ const given=task.kind==="square-areas"?task.lengths:undefined;
+ const x=22,y=25,right=171;
+ // With numerical givens, preserve the real ratio of the perpendicular sides.
+ const first=given?side*given.a/(given.a+Math.sqrt(given.c**2-given.a**2)):a;
+ const second=side-first;
+ const leg=given?String(given.a):"a",hyp=given?String(given.c):"c";
+ const angles=proof?"上辺の分点で、三角形の二つの鋭角αとβが余白の角を挟む。":"";
+ const description=`同じ正方形に同じ直角三角形4枚を並べる。左は斜辺${hyp}が中央の余白を囲む。${angles}右の余白は一辺${leg}の正方形と一辺bの正方形。`;
+ // Move each c in from the midpoint of the corresponding edge.
+ const labels=[[first/2,second/2],[first+second/2,first/2],
+   [side-first/2,side-second/2],[second/2,second+first/2]];
+ const inset=(v:number)=>v+(side/2-v)*(proof ? .4 : .24);
+ return <Canvas viewBox="0 0 320 160" label={description}>
+   <g transform={shift(x,y)}>
+     <Board move={0} firstLeg={first}/>
+     <path d="M8 0v8H0" stroke={teal} strokeWidth="1.6"/>
+     {proof&&<AcuteAngles progress={1} question/>}
+   </g>
+   <g transform={shift(right,y)}><Board move={1} firstLeg={first}/></g>
+   {[x,right].map(left=><rect key={left} x={left} y={y} width={side} height={side} stroke={navy} strokeWidth={2}/>)}
+   <GapLabel x={x+first/2} y={y-13} tex={leg} w={22}/>
+   <GapLabel x={x-12} y={y+second/2} tex="b" w={22}/>
+   {proof&&<>
+     <GapLabel x={x+a-27} y={y+12} tex="\alpha" w={20}/>
+     <GapLabel x={x+a+36} y={y+12} tex="\beta" w={20}/>
+     <GapLabel x={x+12} y={y+b-33} tex="\beta" w={20}/>
+   </>}
+   {labels.slice(0,proof?4:1).map(([dx,dy],i)=>
+     <GapLabel key={i} x={x+inset(dx)} y={y+inset(dy)} tex={hyp} w={18}/>
+   )}
+   <GapLabel x={right+first/2} y={y-13} tex={leg} w={22}/>
+   <GapLabel x={right+side+12} y={y+first+second/2} tex="b" w={22}/>
+ </Canvas>;
 }
 
 // Position math labels in the outer viewBox. In WebKit a transformed SVG

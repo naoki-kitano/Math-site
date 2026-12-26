@@ -184,6 +184,16 @@ async function measureBatch(questions){
       if(header.top<top-2)problem(phase,'lost-prompt',Math.ceil(top-header.top));
      }
     }
+    // When the entire prompt is tall, preserve the diagram the proof refers to.
+    const drawing=all('.question-body>[data-junior-diagram]')[0];
+    if(drawing&&phase.startsWith('answer-')){
+     const diagram=rect(drawing);
+     if(end-diagram.top<=room&&diagram.top<top-2)
+      problem(phase,'lost-givens',Math.ceil(top-diagram.top));
+     const statement=prompt&&rect(prompt);
+     if(statement&&statement.top<top-2&&statement.bottom>top+2)
+      problem(phase,'partial-givens',Math.ceil(statement.bottom-top));
+    }
     for(const action of all('.question-help>.text-link,.example-walkthrough>.supplement:not([open])>summary,.repair-reading>.text-link')){
      const range=document.createRange();
      range.selectNodeContents(action);

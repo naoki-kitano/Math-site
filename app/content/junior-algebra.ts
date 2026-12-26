@@ -13,7 +13,19 @@ const distribute=(a:number,b:number)=>{
 };
 const distributions=[[3,-3],[3,-1],[3,-2],[-2,-3],[-3,5],[2,-6],[-4,-2],[-2,8]].map(([a,b])=>distribute(a,b));
 const monomial=(n:number,divide=false)=>solved(divide?m`$${6*n}x^2y\div(3xy)$ を簡単にし、元の割り算の条件も答えなさい。`:m`$(${n}x)(-2x)$ を計算しなさい。`,divide?m`$${2*n}x$。ただし $x\ne0,y\ne0$。`:m`$-${2*n}x^2$。`,divide?"割る式が $0$ になるのは、どんなときですか。":"数の部分と文字の部分をそれぞれ掛けます。",divide?m`割る式が $0$ にならない条件は $3xy\ne0$、つまり $x\ne0,y\ne0$ です。約分すると $\frac{${6*n}xxy}{3xy}=${2*n}x$。`:m`$${n}\cdot(-2)\cdot x\cdot x=-${2*n}x^2$。`);
-const expand=(n:number,square=false)=>q(square?m`$(x+${n})^2$ を展開しなさい。`:m`$(x+${n})(x-1)$ を展開しなさい。`,square?m`$x^2+${2*n}x+${n*n}$。`:m`$x^2${n===1?"":n===2?"+x":`+${n-1}x`}-${n}$。`,square?m`平方は同じ式二つの積なので、まず $(x+${n})^2=(x+${n})(x+${n})$ と書き、分配法則を使います。`:"一つ目の括弧の各項を、二つ目の各項に掛けます。",square?m`$(x+${n})(x+${n})=x^2+${n}x+${n}x+${n*n}$。二つの中間の項を忘れません。`:m`$x^2-x+${n}x-${n}$ の同類項をまとめます。`);
+function expand(n:number,square=false){
+ const term=n===1?"x":`${n}x`;
+ const middle=n===1?"":n===2?"+x":`+${n-1}x`;
+ const result=square?m`x^2+${2*n}x+${n*n}`:m`x^2${middle}-${n}`;
+ const collect=n===1?m`$-x$ と $x$ は打ち消し合います。`:m`$-x$ と $${term}$ をまとめます。`;
+ return solved(
+  square?m`$(x+${n})^2$ を展開しなさい。`:m`$(x+${n})(x-1)$ を展開しなさい。`,
+  m`$${result}$。`,
+  square?m`平方を $(x+${n})(x+${n})$ と書き、分配法則を使います。`:"左の括弧の各項を、右の括弧の各項に掛けます。",
+  square?m`$x\times${n}$ と $${n}\times x$ が一つずつあります。$x^2+${term}+${term}+${n*n}=${result}$。`
+   :m`四つの積のうち、${collect}$x^2-x+${term}-${n}=${result}$。`,
+ );
+}
 const common=(n:number)=>solved(m`$${n}x+${3*n}$ を因数分解しなさい。`,m`$${n}(x+3)$。`,"各項に共通して掛かっている因数を取り出します。",m`$${3*n}=${n}\cdot3$ と見ると、両方に $${n}$ が掛かっています。分配法則を逆に使い、$${n}x+${n}\cdot3=${n}(x+3)$。`);
 function product(a:number,b:number){
  const plus=(k:number)=>k>0?"+"+k:String(k);

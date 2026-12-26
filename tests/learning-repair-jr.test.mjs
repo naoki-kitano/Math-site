@@ -5,7 +5,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {loadContent} from '../scripts/content-module.mjs';
 import {loadDisplay,loadOperations} from '../scripts/test-display-module.mjs';
 
-const {lessons,exercises,exerciseById}=await loadContent('lessons');
+const {lessons,exercises,exerciseById,pairedReviews}=await loadContent('lessons');
 const {default:Diagram}=await loadDisplay('JuniorQuestionDiagram');
 const {lessonOperations:scenes}=await loadOperations();
 const draw=(slug,time)=>renderToStaticMarkup(scenes['jr-'+slug].draw(time));
@@ -13,8 +13,8 @@ const labels=html=>Array.from(html.matchAll(/data-tex="([^"]+)"/g),m=>m[1]);
 const figure=exercise=>renderToStaticMarkup(React.createElement(Diagram,{exercise}));
 
 test('junior question figures have the correct givens on initial practice, retry and chapter copies',()=>{
- const illustrated=exercises.filter(e=>e.juniorDiagram);
- assert.equal(illustrated.length,12);
+ const illustrated=exercises.filter(e=>e.juniorDiagram&&e.stage!=="guided");
+ assert.equal(illustrated.length,14);
  for(const q of illustrated.filter(e=>e.lesson!=='jr-geometry-check')){
   const copy=exerciseById['jr-geometry-check-'+q.id];
   assert.ok(copy&&['practice','review'].includes(q.stage)&&q.stage===copy.stage);
@@ -33,6 +33,12 @@ test('junior question figures have the correct givens on initial practice, retry
    assert.deepEqual(tex,['A','B','C','P','O',data.angle+'^\\circ']);
    assert.match(q.answer,/\\angle APB=/);
    assert.ok(q.answer.includes('='+data.angle/2+'^\\circ'));
+  }else if(data.kind==='square-gap'){
+   assert.deepEqual(tex,['a','b','\\alpha','\\beta','\\beta','c','c','c','c','a','b']);
+   assert.doesNotMatch(html,/c\^2|a\^2|b\^2/);
+   assert.equal((html.match(/d="M0 0H54L0 72Z"/g)??[]).length,8);
+   assert.ok(q.steps[0].text.includes('180^\\circ-(\\alpha+\\beta)=90^\\circ'));
+   assert.ok(q.steps[1].text.includes('同じ枠から同じ4枚'));
   }else{
    const {base,height,slant}=data;
    assert.deepEqual(tex,[base,height,slant].map(String));
@@ -43,6 +49,21 @@ test('junior question figures have the correct givens on initial practice, retry
   }
  }
  assert.equal(figure(exerciseById['jr-area-volume-area-2-v1']),'');
+});
+
+test('the length comparison draws the same frame with the actual ratio, without printing the result',()=>{
+ const guided=exerciseById['jr-pythagoras-area-proof-1-v1'];
+ const retry=pairedReviews.get('jr-geometry-check-jr-pythagoras-area-proof-4-v1');
+ assert.deepEqual(labels(figure(guided)),['a','b','c','a','b']);
+ const html=figure(retry);
+ assert.deepEqual(labels(html),['2','b','5','2','b']);
+ assert.doesNotMatch(html,/math-error|NaN|Infinity/);
+ const tiles=[...html.matchAll(/d="M0 0H([\d.]+)L0 ([\d.]+)Z"/g)];
+ assert.equal(tiles.length,8);
+ for(const [,a,b] of tiles){
+  assert.equal(Number(a)+Number(b),126);
+  assert.ok(Math.abs(Number(a)/Math.hypot(a,b)-2/5)<1e-10);
+ }
 });
 
 test('no obsolete labels in changing products, simultaneous equations or radicals',()=>{

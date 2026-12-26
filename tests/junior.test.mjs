@@ -134,8 +134,6 @@ test('signs, powers, roots and geometric lengths use independently checked answe
   assert.equal(qs('signed-add','subtract')[i].answer,`$${n+5}$。`);
   assert.equal(qs('substitution','square')[i].answer,`$${n*n}$。`);
   assert.equal(qs('square-roots','radical')[i].answer,`$${Math.sqrt(n*n)}$。`);
-  assert.equal(qs('pythagoras','hypotenuse')[i].answer,`$${Math.hypot(3*n,4*n)}$。`);
-  assert.equal(qs('pythagoras','leg')[i].answer,`$${Math.sqrt((5*n)**2-(3*n)**2)}$。`);
   const area=qs('similarity','area')[i];
   if(area.prompt.includes('小さい方の面積を求め')){
    const [,ratio,large]=area.prompt.match(/1:(\d+).*面積が \$(\d+)/).map(Number);
@@ -145,11 +143,41 @@ test('signs, powers, roots and geometric lengths use independently checked answe
  }
 });
 
+test('right triangle tasks distinguish the side, square root and non-integer lengths',()=>{
+ const triangles=new Set(['3,4,5','5,12,13','8,15,17']);
+ for(const skill of ['hypotenuse','leg']){
+  const rows=qs('pythagoras',skill);
+  for(const item of rows){
+   const [a,b]=item.prompt.match(/\d+/g).map(Number);
+   const square=skill==='leg'?a*a-b*b:a*a+b*b;
+   assert.ok(square>0);
+   const root=Math.sqrt(square);
+   const expected=Number.isInteger(root)?String(root):'\\sqrt{'+square+'}';
+   if(!Number.isInteger(root)){
+    for(let n=2;n*n<=square;n++)assert.notEqual(square%(n*n),0);
+   }
+   const triangle=[a,b,root].sort((u,v)=>u-v).join(',');
+   assert.ok(!triangles.has(triangle),triangle);
+   triangles.add(triangle);
+   assert.equal(item.answer,'$'+expected+'$。');
+   assert.equal(item.answerInSteps,true);
+   assert.ok(item.working.includes('='+a+'^2'+(skill==='leg'?'-':'+')+b+'^2='+square));
+   assert.ok(item.working.includes('正なので $'+(skill==='leg'?'b':'c')+'='+expected+'$'));
+  }
+  for(const group of [rows.slice(2,6),rows.slice(6)]){
+   assert.ok(group.some(q=>q.answer.includes('\\sqrt')));
+   assert.ok(group.some(q=>!q.answer.includes('\\sqrt')));
+  }
+ }
+});
+
 test('Pythagoras area proof is taught before calculation and returns through chapter practice',()=>{
  const lesson=lessons.find(l=>l.slug==='jr-pythagoras');
  assert.deepEqual(lesson.examples.map(e=>e.id),['area-proof','hypotenuse','leg']);
  const guided=exercises.find(e=>e.id===lesson.examples[0].guidedIds[0]);
  assert.equal(guided.stage,'guided');
+ assert.ok(guided.prompt.includes('$b^2$ を $a,c$ で'));
+ assert.ok(guided.answer.includes('b^2=c^2-a^2'));
  assert.match(guided.answer,/同じ外枠から同じ4枚/);
  assert.match(guided.answer,/c\^2=a\^2\+b\^2/);
  const unit=exercises.find(q=>q.id==='jr-pythagoras-area-proof-2-v1');
@@ -162,8 +190,67 @@ test('Pythagoras area proof is taught before calculation and returns through cha
  for(const [l,q] of [[lesson,unit],[check,copy]]){
   assert.equal(q.stage,'practice');
   assert.ok(l.supplements.find(s=>s.id===q.repair).text.includes('余白'));
-  assert.ok(exercises.some(e=>e.stage==='review'&&e.lesson===l.slug&&e.family===q.family&&e.prompt.includes('辺の長さを変えても')));
+  const revisit=exercises.find(e=>e.stage==='review'&&e.lesson===l.slug&&e.family===q.family&&e.juniorDiagram);
+  assert.equal(revisit.juniorDiagram.kind,'square-gap');
+  assert.ok(revisit.answer.includes('直角とは限りません'));
+  assert.ok(revisit.answer.includes('c^2=a^2+b^2'));
  }
+});
+
+test('read the sign of a slope and compare opposite inputs without a second answer reveal',()=>{
+ const slopes=new Set(),intercepts=new Set();
+ for(const q of qs('linear-function','read')){
+  const [,coefficient,constant]=q.prompt.match(/\$y=(-?\d*)x([+-]\d+)?\$/);
+  const a=coefficient==='-'?-1:coefficient===''?1:Number(coefficient),b=Number(constant??0);
+  assert.equal(q.answer,`傾き $${a}$、切片 $${b}$。点は $(0,${b})$。`);
+  assert.ok(q.working.includes(a>0?'増えるので':'減るので'));
+  assert.ok(q.working.includes('傾きは $'+a+'$'));
+  assert.ok(q.working.includes('切片は $'+b+'$'));
+  assert.ok(q.working.includes('$(0,'+b+')$'));
+  assert.equal(q.answerInSteps,true);
+  slopes.add(a);intercepts.add(b);
+ }
+ assert.ok(slopes.has(1)&&slopes.has(-1)&&slopes.size>=5);
+ assert.ok(intercepts.has(0)&&Math.min(...intercepts)<0);
+ for(const q of qs('quadratic-function','symmetry')){
+  const [a,,x,v]=q.prompt.match(/-?\d+/g).map(Number);
+  assert.equal(x,-v);
+  assert.equal(q.answer,`どちらも $y=${a*x*x}$。二点は $y$ 軸について対称です。`);
+  assert.ok(q.working.includes('='+a*x*x+'$'));
+  assert.ok(q.working.includes('高さが同じ'));
+  assert.equal(q.answerInSteps,true);
+ }
+});
+
+test('check both equations with the stated values and retain both roots of a product',()=>{
+ const secondAnswers=new Set();
+ for(const skill of ['eliminate','substitute']){
+  for(const q of qs('simultaneous',skill)){
+   const [m,n]=q.prompt.match(/-?\d+/g).map(Number);
+   const [x,y]=q.answer.match(/-?\d+/g).map(Number);
+   if(skill==='eliminate'){
+    assert.equal(x+y,m);assert.equal(x-y,n);secondAnswers.add(y);
+   }else{
+    assert.equal(y,m*x);assert.equal(x+y,n);
+   }
+   assert.ok(q.working.includes('x='+x+'$')&&q.working.includes('='+y+'$'));
+   assert.equal(q.answerInSteps,true);
+  }
+ }
+ assert.ok(secondAnswers.size>=5);
+ for(const skill of ['zero-product','square']){
+  for(const q of qs('quadratic-equation',skill)){
+   assert.equal(q.answerInSteps,true);
+   const [a,b]=q.prompt.match(/\d+/g).map(Number);
+   const expected=skill==='square'?'x=\\pm'+Math.sqrt(b):'x='+a+',-'+b;
+   assert.ok(q.working.includes(expected));
+   assert.equal(q.answer,'$'+expected+'$。');
+  }
+ }
+ const product=qs('expansion','product')[1];
+ assert.match(product.working,/打ち消し合います。.*x\^2-x\+x-1=x\^2-1/);
+ const square=qs('expansion','square')[1];
+ assert.ok(square.working.includes('x^2+x+x+1=x^2+2x+1'));
 });
 
 test('quadratic rates distinguish vertical change from rate in practice and review',()=>{
@@ -380,7 +467,7 @@ test('practice changes the data, even when the example would allow swapping oper
  assert.match(products[2].answer,/異符号.*\(-3\)\\times4=-12/);
  assert.match(products[3].answer,/同符号.*\(-4\)\\times\(-3\)=12/);
  assert.ok(qs('factorization','product')[1].answer.includes('x^2+6x+5=(x+1)(x+5)'));
- assert.ok(qs('quadratic-function','symmetry')[1].answer.includes('2^2=(-2)^2=4'));
+ assert.ok(qs('quadratic-function','symmetry')[1].working.includes('2^2=(-2)^2=4'));
  const relations=qs('proportion','inverse').map(q=>{
   const [x,y]=q.prompt.match(/\d+/g).map(Number);
   return x*y;

@@ -38,19 +38,21 @@ export const Label = memo(function Label({
   tex,
   w = 42,
   h = 27,
+  fontSize = 15,
 }: {
   x: number;
   y: number;
   tex: string;
   w?: number;
   h?: number;
+  fontSize?: number;
 }) {
   return (
     <foreignObject x={x - w / 2} y={y - h / 2 + 1.5} width={w} height={h}>
       <div
         style={{
           textAlign: "center",
-          fontSize: 15,
+          fontSize,
           lineHeight: 1.4,
           color: navy,
         }}

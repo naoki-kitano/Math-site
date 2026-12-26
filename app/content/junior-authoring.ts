@@ -5,6 +5,8 @@ export type {Bank,Q,Skill};
 
 // Keep the data needed to interpret a question with the question, including its chapter copy.
 export type JuniorDrawing =
+ | { kind:"square-gap" }
+ | { kind:"square-areas"; lengths?:{a:number;c:number} }
  | { kind:"parallel"; angle:number }
  | { kind:"circle"; angle:number; side:"left"|"right" }
  | { kind:"altitude"; base:number; height:number; slant:number };

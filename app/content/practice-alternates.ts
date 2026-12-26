@@ -1,3 +1,4 @@
+import { squareFrames, squareLengths, squareRemainder } from "./right-triangle-questions";
 import type { ReviewAlternate } from "./review-alternates";
 const m = String.raw;
 
@@ -11,10 +12,13 @@ export const practiceAlternates = {
   },
   // 図形の基礎の章末確認
   "jr-geometry-check-jr-pythagoras-area-proof-4-v1": {
-    kind: "paper", prompt: m`直角を挟む辺が $a,b$、斜辺が $c$ の直角三角形を4枚使います。同じ正方形の枠内で、重ねずに並べ替えると、余白は一辺 $c$ の正方形から一辺 $a,b$ の正方形一つずつに変わりました。どんな等式が、なぜ成り立ちますか。`,
-    hint: m`外枠の面積から、何を取り除きましたか。`,
-    title: "残った面積を二通りに表す", reason: m`同じ枠から同じ4枚を除くので、余白の面積は変わりません。一方は $c^2$、もう一方は $a^2+b^2$。したがって $c^2=a^2+b^2$ です。`,
-    answer: m`外枠から取り除く面積が同じなので、$c^2=a^2+b^2$。`,
+    kind: "paper", reserveDuringRepair:[squareRemainder.prompt],
+    juniorDiagram:{kind:"square-areas",lengths:squareLengths},
+    prompt: squareFrames+m`$c=${squareLengths.c},a=${squareLengths.a}$ なら $b=${squareLengths.c}-${squareLengths.a}$ ですか。面積で確かめなさい。`,
+    hint: squareRemainder.hint,
+    title: "引くのは長さか、面積か",
+    reason: m`同じ枠から同じ4枚を除くので、余白の面積は等しく、$5^2=2^2+b^2$。したがって $b^2=25-4=21$ です。$3^2=9$ なので、$b$ は $5-2=3$ ではありません。`,
+    answer: m`いいえ。$b^2=21$ で、$3^2=9$ とは異なります。`,
   },
   // データと確率の基礎の章末確認
   "jr-data-check-jr-probability-count-4-v1": {

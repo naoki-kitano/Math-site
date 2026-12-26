@@ -3,7 +3,26 @@ import {J,S,m,q,solved,ns,finish,explained,questionSet} from "./junior-authoring
 import {equationExtraBanks,squareCondition,generalQuadratic} from "./junior-equation-extra";
 const chapter="方程式と平方根の基礎",sec=["等式と方程式","平方根と二次方程式"];
 const equation=(n:number,fraction=false)=>solved(fraction?m`$\frac{x}3+1=${n+1}$ を解きなさい。`:m`$2x+3=${2*n+3}$ を解きなさい。`,m`$x=${fraction?3*n:n}$。`,fraction?m`$\frac x3$ だけを残すため、まず両辺から $1$ を引きます。`:m`$2x$ だけを残すため、まず両辺から $3$ を引きます。`,fraction?m`両辺から $1$ を引き $\frac x3=${n}$。両辺を $3$ 倍して $x=${3*n}$。元の左辺は $${n}+1=${n+1}$。`:m`両辺から $3$ を引き $2x=${2*n}$。両辺を $2$ で割り $x=${n}$。元の左辺は $2\times${n}+3=${2*n+3}$ で、右辺と一致します。`);
-const simultaneous=(n:number,sub=false)=>q(sub?m`$y=2x,\ x+y=${3*n}$ を連立して解きなさい。`:m`$x+y=${n+2},\ x-y=${n-2}$ を連立して解きなさい。`,sub?m`$x=${n},y=${2*n}$。`:m`$x=${n},y=2$。`,sub?m`$y=2x$ と表されているので、もう一方の式の $y$ を $2x$ に置き換えます。`:m`$y$ の係数が $1,-1$ なので、左辺同士と右辺同士を足すと $y$ を消せます。`,sub?m`$x+y=${3*n}$ の $y$ を $2x$ に置き換えると、$x+2x=${3*n}$ より $x=${n}$。$y=2x$ に代入して $y=${2*n}$。$${2*n}=2\times${n}$、$${n}+${2*n}=${3*n}$ で両方の式を満たします。`:m`二式の左辺同士、右辺同士を足すと、$y+(-y)=0$ なので $2x=${2*n}$、$x=${n}$。$x+y=${n+2}$ に代入すると $${n}+y=${n+2}$ から $y=2$。$${n}+2=${n+2}$、$${n}-2=${n-2}$ で両方の式を満たします。`);
+function eliminate(x:number,y:number){
+ const sum=x+y,difference=x-y;
+ return solved(
+  m`$x+y=${sum},\ x-y=${difference}$ を連立して解きなさい。`,
+  m`$x=${x},y=${y}$。`,
+  m`$y$ の係数は $1,-1$。二式を足すとどうなりますか。`,
+  m`二式を足すと $y+(-y)=0$ なので、$2x=${2*x}$ より $x=${x}$。$x+y=${sum}$ に戻すと $${x}+y=${sum}$ より $y=${y}$。$${x}+${y}=${sum}$、$${x}-${y}=${difference}$ で、両方の式を満たします。`,
+ );
+}
+function substitute(x:number,k:number){
+ const y=k*x,sum=x+y;
+ return solved(
+  m`$y=${k}x,\ x+y=${sum}$ を連立して解きなさい。`,
+  m`$x=${x},y=${y}$。`,
+  m`$x+y=${sum}$ の $y$ を何に置き換えられますか。`,
+  m`$y=${k}x$ を代入すると $x+${k}x=${sum}$ なので $x=${x}$。$y=${k}\times${x}=${y}$ です。$${x}+${y}=${sum}$ で、もう一方の式も満たします。`,
+ );
+}
+const eliminations=[[3,2],[1,3],[2,1],[4,2],[5,4],[6,6],[7,5],[8,9]].map(([x,y])=>eliminate(x,y));
+const substitutions=[[3,2],[1,2],[2,3],[4,3],[5,2],[6,4],[7,2],[8,3]].map(([x,k])=>substitute(x,k));
 const roots=(n:number,both=false)=>solved(both?m`$${n*n}$ の平方根をすべて答えなさい。`:radicalPrompt(n),both?m`$${n}$ と $-${n}$。`:m`$${n}$。`,both?"二乗して指定の数になる数を、正負とも考えます。":"根号は非負の平方根一つを表します。",m`$(${n})^2=(-${n})^2=${n*n}$。`+(both?m`平方根は $${n}$ と $-${n}$ の二つです。`:m`$\sqrt{${n*n}}$ はそのうち非負の $${n}$ です。`));
 const zeroRoot=explained(
  m`$0$ の平方根をすべて答えなさい。なぜそれだけですか。`,
@@ -15,7 +34,21 @@ const zeroRootCheck=explained(
  m`数直線で $+0$ と $-0$ の位置を比べます。`,
  m`$+0=-0=0$ なので、二つに数えられません。ほかの数の二乗は正で、平方根は $0$ だけです。`,
 );
-const quadratic=(n:number,factored=false)=>q(factored?m`$(x-${n})(x+2)=0$ を解きなさい。`:m`$x^2=${n*n}$ を解きなさい。`,factored?m`$x=${n},-2$。`:m`$x=\pm${n}$。`,factored?"積が$0$なら、少なくとも一方の因数が$0$です。":"二乗すると符号が消えます。元の数の符号は一つに決まるでしょうか。",factored?m`$x-${n}=0$ または $x+2=0$。どちらの値も元の積を$0$にします。因数で割ると解を落とすことがあります。`:m`$x^2-${n*n}=0$。平方の差を積にすると $(x-${n})(x+${n})=0$ なので $x=${n}$ または $x=-${n}$。`);
+function quadratic(n:number){
+ return solved(
+  m`$x^2=${n*n}$ を解きなさい。`,m`$x=\pm${n}$。`,
+  "二乗すると符号が消えます。元の数の符号は一つに決まるでしょうか。",
+  m`$x^2-${n*n}=0$。平方の差を積にすると $(x-${n})(x+${n})=0$。どちらかの因数が $0$ なので、$x=\pm${n}$ です。`,
+ );
+}
+function zeroProduct(a:number,b:number){
+ return solved(
+  m`$(x-${a})(x+${b})=0$ を解きなさい。`,m`$x=${a},-${b}$。`,
+  "積が $0$ なら、少なくとも一方の因数が $0$ です。",
+  m`$x-${a}=0$ または $x+${b}=0$ なので、$x=${a},-${b}$。初めに $x-${a}$ で割ると、$x=${a}$ の場合を落としてしまいます。`,
+ );
+}
+const zeroProducts=[[3,2],[1,3],[2,5],[4,7],[5,4],[6,8],[7,6],[8,3]].map(([a,b])=>zeroProduct(a,b));
 export const equationBanks=[
  J(chapter,"linear-equation","等式の変形と一次方程式","左右に同じ操作をすると、等しさを保ったまま文字だけを残せます。",[m`方程式の解は、代入すると等式が成り立つ文字の値です。両辺に同じ数を加減しても、$0$ でない同じ数を掛けたり割ったりしても、等しさを保てます。`,"移項で符号が変わるのは、両辺から同じ項を引いているからです。理由が分からなくなったら両辺に行う操作を書きます。"],"求めた値は元の式へ戻して確かめます。",[
   {...S("linear","両辺を同じように変形する","定数の項を除いてから係数で割ります。",ns.map(n=>equation(n))),
@@ -28,11 +61,11 @@ export const equationBanks=[
    ]}}
  ],sec[0]),
  J(chapter,"simultaneous","連立方程式","一方の文字を消すと、もう一方の文字だけの方程式になります。",[m`一つの文字を消して、まず一つの文字だけを含む方程式にします。加減法は二式を足し引きする方法、代入法は一方の式をもう一方へ入れる方法です。`,"一つの文字が求まったら、もう一つも求めます。一方の式だけでなく両方で検算します。"],"消しやすい文字と方法を選びます。",[
-  {...S("eliminate","加減法","符号が反対の項を足して消します。",ns.map(n=>simultaneous(n))),
+  {...S("eliminate","加減法","符号が反対の項を足して消します。",eliminations),
    example:{prompt:m`$2x+y=11,\ x-y=1$ を連立して解きなさい。`,steps:[
      {title:"",text:m`$+y$ と $-y$ は足すと $0$ です。二式を足して $x$ を求め、$x-y=1$ に戻します。`,tex:m`3x=12,\quad x=4,\quad y=3`,drawing:{kind:"equation-moves",task:{mode:"eliminate"},workingTex:""}},
    ]}},
-  {...S("substitute","代入法","既に表されている式を使います。",ns.map(n=>simultaneous(n,true))),
+  {...S("substitute","代入法","既に表されている式を使います。",substitutions),
    example:{steps:[
      {title:"",text:m`$y$ はすでに $x$ で表せるので、もう一方の式に代入します。$3x=9$ から $x=3$、$y=2\times3=6$ です。`,tex:m`x+2x=9,\quad x=3,\quad y=6`,transfer:{"source":"y=\\textcolor{#176c82}{2x}","target":"x+\\textcolor{#176c82}{2x}=9","parts":[{"tex":"2x","color":"#176c82"}],"template":"x+\\textcolor{#176c82}{y}=9"}},
    ]}}
@@ -52,7 +85,7 @@ export const equationBanks=[
    example:{prompt:m`$x^2=5$ を解きなさい。`,steps:[
      {title:"",text:m`二乗して $5$ になる数を探します。$5$ は正なので、$\sqrt5$ とその反対の数の二つです。`,tex:m`x=\pm\sqrt5`},
    ]}},
-  {...S("zero-product","積を0にする","二つの因数を別々に$0$と置きます。",ns.map(n=>quadratic(n,true))),
+  {...S("zero-product","積を0にする","二つの因数を別々に$0$と置きます。",zeroProducts),
    example:{prompt:m`$(x-1)(x+4)=0$ を解きなさい。`,steps:[
      {title:"",text:m`積が $0$ なら、少なくとも一方の因数が $0$ です。$x-1$ で割ると、$x=1$ の場合が抜けます。`,tex:m`x-1=0\ \text{または}\ x+4=0,\qquad x=1,-4`,drawing:{kind:"equation-moves",task:{mode:"zero-factors"},workingTex:""}},
    ]}},

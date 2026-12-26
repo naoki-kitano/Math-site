@@ -1,3 +1,4 @@
+import { SquareGapQuestion } from "./junior-operations/PythagorasProof";
 import type { Exercise } from "../content/lessons";
 import type { JuniorDrawing, JuniorIllustration } from "../content/junior-authoring";
 import { Canvas, Dots, Label, Segment, navy, teal, axis } from "./junior-operations/Drawing";
@@ -77,6 +78,6 @@ export default function JuniorQuestionDiagram({ exercise }: {exercise:Exercise &
   const d=exercise.juniorDiagram;
   if (!d) return null;
   return <div data-junior-diagram={d.kind} style={{width:d.kind==="circle"?"min(100%, 19rem)":"min(100%, 22rem)",marginInline:"auto",lineHeight:0}}>
-    {d.kind==="parallel"?<ParallelLines {...d}/>:d.kind==="circle"?<CircleAngles {...d}/>:<Altitude {...d}/>}
+    {(d.kind==="square-gap"||d.kind==="square-areas")?<SquareGapQuestion task={d}/>:d.kind==="parallel"?<ParallelLines {...d}/>:d.kind==="circle"?<CircleAngles {...d}/>:<Altitude {...d}/>}
   </div>;
 }

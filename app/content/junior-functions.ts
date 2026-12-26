@@ -30,7 +30,18 @@ const relations=(inverse=false)=>questionSet(
  [proportion(inverse?5:2,inverse),proportion(4,inverse),chooseRelation(inverse?7:2,inverse),proportion(6,inverse)],
  [chooseRelation(inverse?9:4,inverse),proportion(8,inverse)],
 );
-const linear=(n:number)=>q(m`一次関数 $y=2x+${n}$ の傾きと切片を答え、$x=0$ の点を求めなさい。`,m`傾き $2$、切片 $${n}$。点は $(0,${n})$。`,m`$x$ の係数が傾き、$x=0$ のときの $y$ の値が切片です。`,m`$x$ が $1$ 増えると $y$ は $2$ 増えます。$x=0$ を代入すると $y=${n}$。`);
+function linear(a:number,b:number){
+ const slope=a===1?"":a===-1?"-":String(a);
+ const constant=b===0?"":b>0?`+${b}`:String(b);
+ const change=m`$${Math.abs(a)}$ ${a>0?"増える":"減る"}`;
+ return solved(
+  m`一次関数 $y=${slope}x${constant}$ の傾きと切片を答え、$x=0$ の点を求めなさい。`,
+  m`傾き $${a}$、切片 $${b}$。点は $(0,${b})$。`,
+  m`$x$ が $1$ 増えたときの $y$ の変化と、$x=0$ のときの $y$ の値を調べます。`,
+  m`$x$ が $1$ 増えると $y$ は ${change}ので、傾きは $${a}$。$x=0$ で $y=${b}$ なので、切片は $${b}$ で、点は $(0,${b})$ です。`,
+ );
+}
+const lines=[[2,3],[2,1],[-3,2],[1,-4],[4,0],[-1,5],[3,-2],[-4,1]].map(([a,b])=>linear(a,b));
 function slope(x1:number,y1:number,x2:number,y2:number){
  return explained(
   m`直線が $A(${x1},${y1}),B(${x2},${y2})$ を通ります。傾きを求めなさい。`,
@@ -39,15 +50,25 @@ function slope(x1:number,y1:number,x2:number,y2:number){
  );
 }
 const slopes=[[1,2,3,8],[1,2,3,4],[1,2,3,6],[2,7,5,1],[1,2,3,12],[4,2,1,5],[2,9,4,3],[1,2,3,18]].map(([a,b,c,d])=>slope(a,b,c,d));
-const quadratic=(n:number,rate=false)=>{
- if(!rate&&n===1)return explained(
-  m`$y=3x^2$ で $x=2$ と $x=-2$ のときの値を求め、二点の位置関係を答えなさい。`,
-  m`$2$ と $-2$ の二乗を比べます。`,
-  m`$2^2=(-2)^2=4$ なので、どちらも $y=3\times4=12$。高さが同じで $x$ 座標の符号だけが違うので、二点は $y$ 軸について対称です。`,
+function symmetry(a:number,x:number){
+ const value=a*x*x;
+ return solved(
+  m`$y=${a}x^2$ で $x=${x}$ と $x=-${x}$ のときの値を求め、二点の位置関係を答えなさい。`,
+  m`どちらも $y=${value}$。二点は $y$ 軸について対称です。`,
+  m`$${x}$ と $-${x}$ の二乗を比べます。`,
+  m`$${x}^2=(-${x})^2=${x*x}$ なので、どちらも $y=${a}\times${x*x}=${value}$。高さが同じで $x$ 座標の符号だけが違うので、二点は $y$ 軸について対称です。`,
  );
+}
+const symmetries=[[2,3],[3,2],[-2,2],[2,4],[3,3],[-3,4],[2,5],[-2,3]].map(([a,x])=>symmetry(a,x));
+function rate(n:number){
  const end=n+(n%2===0?2:1);
- return q(rate?m`$y=x^2$ で $x$ が $${n}$ から $${end}$ まで増えるときの変化の割合を求めなさい。`:m`$y=2x^2$ で $x=${n}$ と $x=-${n}$ のときの値を求め、二点の位置関係を答えなさい。`,rate?m`$${n+end}$。`:m`どちらも $y=${2*n*n}$。二点は $y$ 軸について対称です。`,rate?m`両端の $x$ に対応する $y$ の値を求め、$y$ の増加量を $x$ の増加量で割ります。`:"正負を括弧に入れて二乗します。",rate?m`$y$ の増加量は $${end*end}-${n*n}=${end*end-n*n}$、$x$ の増加量は $${end}-${n}=${end-n}$。その比は $\frac{${end*end}-${n*n}}{${end}-${n}}=${n+end}$ です。`:m`$2(${n})^2=2(-${n})^2=${2*n*n}$。横の座標だけが反対です。`);
-};
+ return solved(
+  m`$y=x^2$ で $x$ が $${n}$ から $${end}$ まで増えるときの変化の割合を求めなさい。`,
+  m`$${n+end}$。`,
+  m`両端の $x$ に対応する $y$ の値を求め、$y$ の増加量を $x$ の増加量で割ります。`,
+  m`$y$ の増加量は $${end*end}-${n*n}=${end*end-n*n}$、$x$ の増加量は $${end}-${n}=${end-n}$。その比は $\frac{${end*end}-${n*n}}{${end}-${n}}=${n+end}$ です。`,
+ );
+}
 export const functionBanks=[
  J(chapter,"coordinates","座標とグラフ上の点","横の座標を式に入れ、出てきた値を点の縦の座標と比べます。",[m`点 $(a,b)$ の一つ目は横、二つ目は縦の座標です。`,m`点 $(a,b)$ がグラフ $y=f(x)$ 上にあることと、$b=f(a)$ が成り立つことは同じです。$f(a)$ は、式の $x$ に $a$ を入れて計算した値です。`],"見た目だけでなく、座標を式へ代入して判断します。",[
   {...S("read","二つの座標を読む","横、縦の順です。",ns.map(n=>point(n))),
@@ -70,7 +91,7 @@ export const functionBanks=[
    ]}}
  ],sec[0]),
  J(chapter,"linear-function","一次関数の傾きと切片","横に $1$ 進んだときの高さの変化が傾きです。",[m`一次関数 $y=ax+b$（$a\ne0$）で、$a$ が傾き、$b$ が切片です。傾きは $\frac{\text{縦の増加量}}{\text{横の増加量}}$。`,m`二点 $(x_1,y_1),(x_2,y_2)$ を通る直線の傾きは $\frac{y_2-y_1}{x_2-x_1}$、$x_2\ne x_1$。横の差が $0$ なら縦の直線です。同じ $x$ に対して $y$ が一つに決まらず、傾きも定まりません。`],"どちらの座標を引くか、その順序をそろえます。",[
-  {...S("read","式から読む","傾きと切片の役割を分けます。",ns.map(n=>linear(n))),
+  {...S("read","式から読む","傾きと切片の役割を分けます。",lines),
    example:{title:"傾きと切片",prompt:m`一次関数 $y=-2x+4$ の傾きと切片を答え、$x=0$ の点を求めなさい。`,steps:[
      {title:"",text:m`$x=0$ で $y=4$ なので、切片は $4$ です。$(0,4)$ から右に $1$ 進むと $2$ 下がるので、傾きは $-2$ です。`,drawing:{kind:"reading-graphs",task:{mode:"line"}}},
    ]}},
@@ -80,11 +101,11 @@ export const functionBanks=[
    ]}}
  ],sec[1]),
  J(chapter,"quadratic-function","二乗に比例する関数","二乗に比例すると、横の値を $2$ 倍にしたとき縦の値は $4$ 倍になります。",[m`$y=ax^2$（$a\ne0$）は $x$ の二乗に比例する関数です。$a=0$ の場合は常に$0$になる定数関数で、ここでは区別します。$x$ を $-x$ に替えても二乗の値は同じなので、グラフは $y$ 軸について対称です。`,m`一次関数と異なり、変化の割合は一定ではありません。指定された二点から、縦の差を横の差で割って求めます。`],"係数と変化の割合を混同しません。",[
-  {...S("symmetry","同じ高さの二点","二乗の値を比べます。",ns.map(n=>quadratic(n))),
+  {...S("symmetry","同じ高さの二点","二乗の値を比べます。",symmetries),
    example:{prompt:m`$y=-x^2$ で $x=-2,2$ のときの値を求め、二点の位置関係を答えなさい。`,steps:[
      {title:"",text:m`二乗してから負号を付けるので、どちらも $y=-4$ です。高さが等しく、横の座標が正負逆なので、二点は $y$ 軸について対称です。`,drawing:{kind:"reading-graphs",task:{mode:"reflection"}}},
    ]}},
-  {...S("rate","区間の変化の割合",m`両端の $y$ の値を求め、$y$ の増加量を $x$ の増加量で割ります。`,ns.map(n=>quadratic(n,true))),
+  {...S("rate","区間の変化の割合",m`両端の $y$ の値を求め、$y$ の増加量を $x$ の増加量で割ります。`,ns.map(rate)),
    example:{prompt:m`$y=x^2$ で $x$ が $1$ から $3$ まで増えるときの変化の割合を求めなさい。`,steps:[
      {title:"",text:m`変化の割合は両端を結ぶ直線の傾きです。$x$ が $2$ 増える間に $y$ は $8$ 増えます。`,tex:m`\dfrac{9-1}{3-1}=\dfrac{8}{2}=4`,drawing:{kind:"rate",task:{curve:[0,1,0,0],at:1,end:3}}},
    ]}}

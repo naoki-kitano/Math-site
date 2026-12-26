@@ -242,12 +242,25 @@ test("reserve the same lengths or selection in the prerequisite, including the c
     assert.ok(!display.includes(condition),id);
     assert.ok(repair.check||repair.text.includes("。"),id);
   }
-  // A separate example must still teach the operation when two questions are due.
+  // A separate example must still teach the operation when three questions are due.
   const pending=cases.slice(0,3).map(([,id])=>exerciseById[id]);
   const {repair,practice}=repairForCheck(prerequisiteById.get("distance"),pending);
   reserved(repair,[...pending,...practice]);
-  assert.ok(repair.check.includes("$12,16$"));
-  assert.ok(practice.some(q=>q.prompt.includes("$15,20$")));
+  assert.ok(repair.check.includes("$2,3$"));
+  assert.ok(practice.some(q=>q.prompt.includes("$4,5$")));
+  assert.ok(practice.some(q=>q.prompt.includes("$12,16$")));
+});
+
+test("reserve the unit problem while a chapter retry asks which quantities can be subtracted",()=>{
+  const retry=pairedReviews.get("jr-geometry-check-jr-pythagoras-area-proof-4-v1");
+  const guided=exerciseById["jr-pythagoras-area-proof-1-v1"];
+  assert.notEqual(retry.prompt,guided.prompt);
+  assert.deepEqual(retry.reserveDuringRepair,[guided.prompt]);
+  assert.deepEqual(retry.hints,guided.hints);
+  assert.ok(retry.answer.includes("b^2=21"));
+  assert.ok(retry.steps[0].text.includes("5^2=2^2+b^2"));
+  const help=repairForStudent(cards.get(retry.lesson).get(retry.repair),[retry]);
+  reserved(help,[retry,guided]);
 });
 
 test("repair keys respect TeX grouping and never change a denominator",()=>{

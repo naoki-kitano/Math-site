@@ -1,6 +1,7 @@
 import {chapterReview} from "./chapter-review";
 import { intermediateReview } from "./intermediate-review";
 import {algebraReview} from "./algebra-review";
+import type { JuniorIllustration } from "./junior-authoring";
 import type { Exercise, Step } from "./lessons";
 import { warmupAlternatesM2 } from "./warmup-alternates-m2";
 import { warmupAlternatesM3 } from "./warmup-alternates-m3";
@@ -8,7 +9,7 @@ import { practiceAlternates } from "./practice-alternates";
 import { practiceAlternatesM2 } from "./practice-alternates-m2";
 import { practiceAlternatesM3 } from "./practice-alternates-m3";
 
-export type ReviewAlternate = {
+export type ReviewAlternate = JuniorIllustration & {
   reserveDuringRepair?: string[];
   prompt: string;
   hint: string;
