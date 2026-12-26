@@ -69,7 +69,7 @@ export function countingTopic(slug:string,title:string,description:string,introd
 }
 export function pairs(a:number,b:number):Q{
  const rows=Array.from({length:a},(_,i)=>Array.from({length:b},(_,j)=>`(${i+1},${j+1})`).join(","));
- return q(m`番号 $1$ から $${a}$ のシャツと、番号 $1$ から $${b}$ の帽子があります。一つずつ選ぶ組を、（シャツの番号，帽子の番号）の順にすべて書きなさい。`,
+ return solved(m`番号 $1$ から $${a}$ のシャツと、番号 $1$ から $${b}$ の帽子があります。一つずつ選ぶ組を、（シャツの番号，帽子の番号）の順にすべて書きなさい。`,
  rows.map(r=>`$${r}$`).join("、")+"。",
  "シャツの番号を一つ固定し、その番号にすべての帽子を合わせます。",
  rows.map((r,i)=>m`シャツ $${i+1}$ の組は $${r}$。`).join(" ")+"各シャツを一度ずつ調べたので、抜けも重複もありません。",a*b,{kind:"pairs",args:[a,b]});
@@ -77,7 +77,7 @@ export function pairs(a:number,b:number):Q{
 export function digits(ds:number[],even=false):Q{
  const rows=ds.filter(d=>d!==0).map(a=>ds.filter(b=>b!==a&&(!even||b%2===0)).map(b=>10*a+b)).filter(r=>r.length);
  const vals=rows.flat(),v=vals.length;
- return q(m`数字 $${ds.join(",")}$ のカードが各 $1$ 枚あります。$2$ 枚を使ってできる二桁の${even?"偶数":"整数"}をすべて書き、その個数も答えなさい。`,
+ return solved(m`数字 $${ds.join(",")}$ のカードが各 $1$ 枚あります。$2$ 枚を使ってできる二桁の${even?"偶数":"整数"}をすべて書き、その個数も答えなさい。`,
  m`$${vals.join(",")}$ の $${v}$ 個。`,
  (ds.includes(0)?"二桁なので十の位に $0$ は使えません。":"")+m`十の位に $1$ 枚使うと、残りは $${ds.length-1}$ 枚です。`+(even?"その中で一の位に使えるのは偶数だけです。":""),
  rows.map(r=>m`十の位が $${Math.floor(r[0]/10)}$ のとき $${r.join(",")}$。`).join(" ")+m`合計 $${v}$ 個です。`,v,{kind:even?"even-digits":"digits",args:ds});
@@ -171,7 +171,7 @@ export function identical(a:number,b:number,c=0,path=false):Q{
 }
 export function groups(a:number,b:number,labelled=false):Q{
  const n=a+b,v=comb(n,a)/(!labelled&&a===b?2:1);
- return q(m`異なる $${n}$ 人を、${labelled?m`赤組 $${a}$ 人と白組 $${b}$ 人`:m`名前のない $${a}$ 人組と $${b}$ 人組`}に分けます。分け方は何通りですか。割る必要があるかも説明しなさい。`,
+ return q(m`異なる $${n}$ 人を、${labelled?m`赤組 $${a}$ 人と白組 $${b}$ 人`:m`名前のない $${a}$ 人組と $${b}$ 人組`}に分けます。分け方は何通りですか。一方の組を選んだ後に $2$ で割るかどうかも説明しなさい。`,
  m`$${v}$ 通り。`+(!labelled&&a===b?"同じ分け方を二度数えるので2で割ります。":labelled?"赤組と白組を区別するので、2では割りません。":"人数で二つの組を区別できるので、2では割りません。"),
  labelled?"赤組を選ぶと残りは白組に決まります。":a===b?"最初に選ぶ組を入れ替えると、同じ分け方になりませんか。":"人数の小さい組と大きい組は区別できます。",
  m`まず $${a}$ 人を選ぶと $ {}_{${n}}C_{${a}}=${comb(n,a)}$。`+(!labelled&&a===b?m`どちらの組を先に選んでも同じ分割なので $\frac{${comb(n,a)}}{2}=${v}$。`:"選ぶ組が区別できるため、同じ分割を二度数えていません。"),v,{kind:labelled?"labelled-groups":"groups",args:[a,b]});
@@ -190,13 +190,17 @@ function countingSteps(question:Q):Step[]|undefined{
  if(!question.model)return;
  const {kind,args}=question.model,[a,b,c,d]=args;
  const answer:Step={title:"答え",text:question.answer};
- if(kind==="pairs")return [
-  {title:"一つの選び方",text:"シャツと帽子の番号の組を一つと数えます。同じシャツの行で、すべての帽子を一度ずつ調べます。"},
-  {title:"行ごとに書く",text:question.working},answer
- ];
+ if(kind==="pairs"){
+  const rows=Array.from({length:a},(_,i)=>Array.from({length:b},(_,j)=>`(${i+1},${j+1})`).join("&"));
+  return [{
+   title:"一行ずつ書く",
+   text:"シャツを一つに固定し、帽子を番号順に替えます。シャツごとに行を分けると、各組が一度ずつ現れます。",
+   tex:m`\begin{array}{${"c".repeat(b)}}${rows.join("\\\\")}\end{array}`,
+  }];
+ }
  if(kind==="digits"||kind==="even-digits")return [
   {title:"使えるカード",text:question.hint},
-  {title:"十の位ごとに分ける",text:question.working},answer
+  {title:"十の位ごとに分ける",text:question.working},
  ];
  if(kind==="union"||kind==="outside")return [
   {title:"重なりを一度にする",text:m`犬好き $${b}$ 人と猫好き $${c}$ 人を足すと、両方好きな $${d}$ 人を二度数えます。一回分を引きます。`,tex:`${b}+${c}-${d}=${b+c-d}`},
@@ -222,9 +226,9 @@ function countingSteps(question:Q):Step[]|undefined{
  ];
  if(kind==="circle")return [
   {title:"回転の基準を決める",text:"一人を基準にすると、全員を回しただけの並びが同じ位置から読めます。"},
-  {title:"基準から時計回りに読む",text:m`基準の人以外の $${a-1}$ 人の順序を決めます。裏返しは別に数えます。`,tex:`${a-1}!=${question.value}`},answer
+  {title:"基準から時計回りに読む",text:m`基準の人以外の $${a-1}$ 人の順序を決めます。裏返しは別に数えます。`,tex:m`${a-1}!=${question.value}\;(\text{通り})`},
  ];
- if(kind==="seats")return [{title:"席番号が場所を区別する",text:"回転しても、違う席番号に座れば別の割り当てです。番号順に座る人を決めます。",tex:`${a}!=${question.value}`},answer];
+ if(kind==="seats")return [{title:"席番号が場所を区別する",text:"回転すると座る席の番号が変わるので、別の座り方です。番号順に座る人を決めます。",tex:m`${a}!=${question.value}\;(\text{通り})`}];
  if(kind==="choose"){
   if(b===0||b===a)return [{title:"選ぶ組を考える",text:b===0?m`何も選ばない組は $1$ 通りです。`:m`すべての本を含む組は $1$ 通りです。`}];
   return [
@@ -237,13 +241,23 @@ function countingSteps(question:Q):Step[]|undefined{
   {title:question.prompt.includes("最短経路")?"歩く順序に置き換える":"仮の番号を付ける",text:question.prompt.includes("最短経路")?m`最短なら右 $${a}$ 回、上 $${b}$ 回です。この $${a+b}$ 歩の順序と一つの経路が対応します。`:m`同じ文字にも仮番号を付けると、全 $${a+b+c}$ 個を区別して並べられます。`},
   {title:"同じものの入れ替えを除く",text:m`同じものに付けた仮番号を入れ替える $${a}!${b}!${c?`${c}!`:""}$ 通りが、一つの結果に対応します。`,tex:`\\dfrac{${a+b+c}!}{${a}!${b}!${c?`${c}!`:""}}=${question.value}`},answer
  ];
- if(kind==="groups"||kind==="labelled-groups")return [
-  {title:"一方を選ぶと残りが決まる",text:kind==="labelled-groups"?m`赤組の $${a}$ 人を選ぶと、残りが白組です。`:m`まず $${a}$ 人の組を選ぶと、残りが $${b}$ 人の組です。`,tex:`{}_{${a+b}}C_{${a}}=${comb(a+b,a)}`},
-  {title:"同じ分割を何回数えたか",text:kind==="groups"&&a===b?"組名も人数の違いもないので、先に選ぶ組を交換しても同じ分割です。二回ずつ数えています。":kind==="labelled-groups"?"赤組と白組の役割は違います。どちらが赤組かを一度だけ選んでいるので割りません。":m`人数が違うため、$${a}$ 人の組は一つに決まります。同じ分割を二度数えていないので割りません。`,...(kind==="groups"&&a===b?{tex:`\\dfrac{${comb(a+b,a)}}{2}=${question.value}`}:{})},answer
- ];
+ if(kind==="groups"||kind==="labelled-groups"){
+  const twice=kind==="groups"&&a===b;
+  const count=comb(a+b,a);
+  const reason=kind==="labelled-groups"?"赤組と白組は区別します。赤組を選ぶと白組も決まるので、2では割りません。"
+   :m`人数が違うので、$${a}$ 人の組は一つだけです。それを選べば残りの組も決まるので、2では割りません。`;
+  if(!twice)return [{
+   title:kind==="labelled-groups"?"赤組を選ぶ":"人数で組を区別する",text:reason,
+   tex:m`{}_{${a+b}}C_{${a}}=${question.value}\;(\text{通り})`,
+  }];
+  return [
+   {title:"一方の組を選ぶ",text:m`まず $${a}$ 人を選ぶと、残りの $${b}$ 人がもう一方の組です。`,tex:m`{}_{${a+b}}C_{${a}}=${count}`},
+   {title:"同じ分け方を何回数えたか",text:"二組に名前がなく、人数も同じです。どちらを先に選んでも同じ分け方なので、2回ずつ数えています。",tex:m`\dfrac{${count}}{2}=${question.value}\;(\text{通り})`},
+  ];
+ }
  if(kind==="complement")return [
   {title:"選べるすべての組",text:m`全 $${a+b}$ 人から $${c}$ 人を選びます。`,tex:`{}_{${a+b}}C_{${c}}=${comb(a+b,c)}`},
   {title:"女子が0人の組",text:m`女子を含まない組は、男子 $${b}$ 人だけから選ぶ組です。`,tex:`{}_{${b}}C_{${c}}=${comb(b,c)}`},
-  {title:"それ以外が求める組",text:"女子が0人の組と、少なくとも一人いる組は重ならず、合わせて全体になります。",tex:`${comb(a+b,c)}-${comb(b,c)}=${question.value}`},answer
+  {title:"女子が1人以上の組を残す",text:"女子が0人の組を全体から引けば、女子を少なくとも1人含む組だけが残ります。",tex:m`${comb(a+b,c)}-${comb(b,c)}=${question.value}\;(\text{通り})`},
  ];
 }

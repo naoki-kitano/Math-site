@@ -114,6 +114,51 @@ test('method questions answer the reason, not only the numerical count',()=>{
   if(/理由|説明/.test(e.prompt))assert.ok(/ので|から|ため|なら|区別|同じ|全体/.test(e.answer),e.id);
  }
 });
+test('each ordered pair appears exactly once and the final decision is shown with its unit',()=>{
+ const topic=slug=>topics.find(t=>t.lesson.slug===slug);
+ const all=exercises.filter(e=>!e.family.startsWith('prep-'));
+ const letters=topic("ma-listing").exercises.filter(q=>q.family==="list-pairs");
+ assert.equal(letters.length,8);
+ for(const q of all.filter(e=>e.family.endsWith('list-pairs'))){
+  const [,shirts,,hats]=q.prompt.match(/\d+/g).map(Number);
+  const tex=q.steps.at(-1).tex;
+  assert.ok(tex.startsWith('\\begin{array}{'+'c'.repeat(hats)+'}'));
+  const rows=tex.replace(/^\\begin\{array\}\{c+\}/,'').replace(/\\end\{array\}$/,'').split('\\\\');
+  assert.equal(rows.length,shirts);
+  for(const [i,row]of rows.entries())assert.deepEqual(row.split('&'),Array.from({length:hats},(_,j)=>`(${i+1},${j+1})`));
+  assert.deepEqual(tex.match(/\(\d+,\d+\)/g),q.answer.match(/\(\d+,\d+\)/g));
+  assert.equal(q.answerInSteps,true);
+  assert.ok(!q.steps.some(st=>st.title==='答え'));
+ }
+ for(const q of all.filter(e=>/(list-digits|even-digits)$/.test(e.family))){
+  const worked=q.steps.at(-1).text;
+  assert.ok(worked.includes(q.answer.match(/\d+\$ 個/)[0]),q.id);
+  assert.deepEqual(worked.match(/\d\d/g),q.answer.match(/\d\d/g),q.id);
+ }
+ for(const name of ['ma-circular-permutation','ma-grouping','ma-count-complement']){
+  const qs=topic(name).exercises.filter(q=>!q.family.startsWith('prep-')&&q.family!=='nonadjacent');
+  assert.ok(qs.length>0);
+  for(const q of qs){
+   const last=q.steps.at(-1);
+   const n=q.answer.match(/\d+/)[0];
+   assert.ok(last.tex.includes('='+n+'\\;(\\text{通り})'),q.id);
+   assert.notEqual(last.title,"答え");
+   assert.equal(q.answerInSteps,true);
+  }
+ }
+});
+
+test('change the decision or the calculation when a group is named',()=>{
+ const [named,equal,unequal]=topics.find(t=>t.lesson.slug==='ma-grouping').skills;
+ const data=s=>[s.sample,...s.items];
+ const keys=s=>data(s).map(q=>[...q.model.args].sort((a,b)=>a-b).join(','));
+ assert.equal(new Set([...keys(named),...keys(unequal)]).size,data(named).length+data(unequal).length);
+ const bySize=new Map(data(equal).map(q=>[q.model.args[0],q.value]));
+ const sameSize=data(named).filter(q=>q.model.args[0]===q.model.args[1]);
+ assert.ok(sameSize.length>=4);
+ for(const q of sameSize)assert.equal(q.value,2*bySize.get(q.model.args[0]));
+});
+
 test('keep the same menu for the two decisions and a different calculation for every retry',()=>{
  const skills=slug=>topics.find(t=>t.lesson.slug===slug).skills;
  const [sum,product]=skills("ma-sum-product");
