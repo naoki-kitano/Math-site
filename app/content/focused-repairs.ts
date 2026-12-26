@@ -424,6 +424,14 @@ export const focusedRepairs: FocusedRepair[] = [
   },
   {
     ids: [
+      "ma-space-lines-planes-line-plane-5-v1", "ma-space-lines-planes-line-plane-8-v1",
+      "ma-space-construction-check-ma-space-lines-planes-line-plane-5-v1", "ma-space-construction-check-ma-space-lines-planes-line-plane-8-v1",
+    ],
+    title: "面にある二点を探す",
+    text: m`平面上の異なる二点を通る直線は、その平面に含まれます。例えば直方体の面 $EFGH$ には $E,F$ があるので、直線 $EF$ は平面 $EFGH$ に含まれます。`,
+  },
+  {
+    ids: [
       "ma-integers-check-ma-prime-factorization-divisor-count-2-v1", "ma-integers-check-ma-prime-factorization-divisor-count-7-v1",
     ],
     title: "偶奇で選べる指数を絞る",

@@ -5,6 +5,9 @@ import * as p from "./matha-probability-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("確率","ma-"+slug,title,description,intro,rule,skills,p.prep,section);
 const bags=[[3,2],[4,2],[3,3],[2,3],[4,3],[2,4],[5,2],[3,4],[4,4]];
+// Compare one route with two disjoint routes in the same bag. With four
+// red and two blue balls both computations happen to give 4/9.
+const treeBags=[[3,2],[5,3],[3,3],[2,3],[4,3],[3,5],[5,2],[3,4],[4,4]];
 // Vary the red counts independently of the bag problems. Swapping the
 // first example's boxes would leave the same two conditional paths.
 const boxCounts=[[3,2],[4,2],[3,3],[1,5],[4,3],[2,4],[5,2],[3,4],[4,4]];
@@ -72,7 +75,7 @@ export const mathAProbabilityTopics=[
  m`$P(A)+P(B)$ では共通部分を二度数えるので、$P(A\cup B)=P(A)+P(B)-P(A\cap B)$。共通部分を一回だけ残します。`,
  m`同時に起こらない二事象を排反といいます。排反なら $P(A\cap B)=0$ なので足すだけでよいのですが、確認せずにそう決めてはいけません。`
  ],"共通する結果を調べ、二度足した分を一度引きます。",[
- {...S("union","共通部分を一度引く","二つの条件を満たす番号を先に確かめます。",[[6,2,3],[10,2,3],[12,2,3],[15,3,5],[16,2,4],[18,3,6],[20,4,5],[8,2,3],[9,2,3]].map(([n,a,b])=>p.union(n,a,b))),
+ {...S("union","共通部分を一度引く","二つの条件を満たす番号を先に確かめます。",[[6,2,3],[10,2,3],[14,2,3],[15,3,5],[16,2,4],[18,3,6],[20,4,5],[8,2,3],[9,2,3]].map(([n,a,b])=>p.union(n,a,b))),
   example:{title:"同じカードを一度だけ数える",prompt:m`$1$ から $12$ のカードが一枚ずつあります。等確率で一枚引くとき、$2$ または $5$ の倍数が出る確率は？`,steps:[
     {title:"",text:m`$2$ の倍数は六枚、$5$ の倍数は二枚です。両方に含まれる $10$ は一枚なので、重複した分を引きます。`,tex:m`\dfrac{6+2-1}{12}=\dfrac7{12}`,drawing:{kind:"event-comparison",task:{mode:"union"}}},
   ]}},
@@ -86,11 +89,11 @@ export const mathAProbabilityTopics=[
  "一つの終点へ至る経路では枝の確率を掛けます。別々の終点は同時に起こらないので、求める終点の確率を足します。",
  m`赤二個・青一個から、毎回各玉を等確率で選び、戻して二回引くと、赤赤は $\frac23\times\frac23=\frac49$、赤青・青赤は各 $\frac29$、青青は $\frac19$。経路の数だけでは確率を求められません。`
  ],"一つの経路では掛け、重ならない経路を合わせるときは足します。",[
- {...S("tree-path","一つの経路の確率を求める","戻して引く一つの経路では、最初と次の枝を掛けます。",bags.map(([r,b])=>p.successive(r,b,true))),
+ {...S("tree-path","一つの経路の確率を求める","戻して引く一つの経路では、最初と次の枝を掛けます。",treeBags.map(([r,b])=>p.successive(r,b,true))),
   example:{title:"赤から赤へ",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から等確率で二回引きます。一個目を戻して混ぜるとき、二個とも赤の確率は？`,steps:[
     {title:"",text:m`最初の赤は全体の $\frac35$。戻すと、そのうち $\frac35$ がまた赤です。`,tex:m`\dfrac35\times\dfrac35=\dfrac9{25}`,drawing:{kind:"draw-tree",task:{mode:"red",red:3,blue:2}}},
   ]}},
- {...S("tree-union","必要な二経路を合わせる","赤青と青赤は別々の結果で、同時には起こりません。",bags.map(([r,b])=>p.successive(r,b,true,true))),
+ {...S("tree-union","必要な二経路を合わせる","赤青と青赤は別々の結果で、同時には起こりません。",treeBags.map(([r,b])=>p.successive(r,b,true,true))),
   example:{title:"色が異なる二つの経路",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から等確率で二回引きます。一個目を戻して混ぜるとき、色が異なる確率は？`,steps:[
     {title:"",text:m`赤・青は $\frac35\times\frac25$。青・赤も同じ確率で、排反なので足します。`,tex:m`\dfrac6{25}+\dfrac6{25}=\frac{12}{25}`,drawing:{kind:"draw-tree",task:{mode:"mixed",red:3,blue:2}}},
   ]}}
@@ -142,7 +145,7 @@ export const mathAProbabilityTopics=[
  m`事象 $A$ が起きた条件の下で $B$ が起こる確率を $P_A(B)$ と書きます。$A$ の中にある $B$ は $A\cap B$ なので、$P_A(B)=\frac{P(A\cap B)}{P(A)}$。`,
  m`この式は $P(A)>0$ のときに使います。起こらない条件では分母が$0$になり、定義できません。「条件付きの確率が$0$」とは区別します。`
  ],"条件に合うものを全体にし直してから、割合を求めます。",[
- {...S("conditional-denominator","条件後の全体を決める","全カードではなく、知らせてもらった条件に合うカードだけを残します。",[[6,2,1],[6,3,1],[6,5,0],[8,4,1],[8,6,0],[10,5,1],[10,7,0],[12,8,1],[12,9,0]].map(([n,k,l])=>p.conditional(n,k,!!l))),
+ {...S("conditional-denominator","条件後の全体を決める","全カードではなく、知らせてもらった条件に合うカードだけを残します。",[[6,2,1],[6,4,1],[6,5,0],[8,4,1],[8,6,0],[10,5,1],[10,7,0],[12,6,1],[12,9,0]].map(([n,k,l])=>p.conditional(n,k,!!l))),
   example:{title:"どのカードを分母にするか",prompt:m`番号 $1$ から $6$ のカードが一枚ずつあります。等確率で一枚引きます。番号が $2$ 以上と分かったとき、偶数の確率は？`,steps:[
     {title:"",text:m`残った五枚は等確率です。そのうち偶数は $2,4,6$ の三枚です。`,tex:m`\dfrac35`,drawing:{kind:"trial-cases",task:{mode:"six"}}},
   ]}},

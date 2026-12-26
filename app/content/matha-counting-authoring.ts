@@ -134,25 +134,34 @@ export function circle(n:number,labelled=false):Q{
  labelled?"番号の付いた席を一つずつ埋めます。":"一人の位置を基準にすると、回転による重複を除けます。",
  labelled?m`番号順に座る人を決めるので $${n}!=${v}$。`:m`一人を基準に固定し、残り $${n-1}$ 人を時計回りに並べて $${n-1}!=${v}$。`,v,{kind:labelled?"seats":"circle",args:[n]});
 }
+function selectionPrompt(n:number,r:number,reason:boolean){
+ const situation=m`異なる本 $${n}$ 冊から、持っていく $${r}$ 冊を選びます。`;
+ return situation+(reason?"何通りですか。選ぶ順序を区別するかどうか、理由も答えなさい。":"順番は区別しません。何通りですか。");
+}
 export function choose(n:number,r:number,reason=false):Q{
  const v=comb(n,r);
- const base=m`異なる本 $${n}$ 冊から、持っていく $${r}$ 冊を選びます。順番は区別しません。何通りですか。`;
- const item=q(base+(reason?"順番を付けて数える場合との違いも説明しなさい。":""),m`$${v}$ 通り。`+(reason?"同じ本の組なら、選ぶ順序を変えても同じです。":""),
+ const item=solved(selectionPrompt(n,r,reason),m`$${v}$ 通り。`+(reason?"選ぶ順序を変えても持っていく本は同じなので、順序は区別しません。":""),
  r===0?"何も選ばない組が何個あるか考えます。":r===n?"すべての本を選ぶ組が何個あるか考えます。":"同じ組の中で順序を入れ替えた分を除きます。",
  r===0?"何も選ばない組は一つだけなので、$1$ 通りです。":r===n?"すべてを選ぶ組は一つだけなので、$1$ 通りです。":m`順番を付けて選ぶと $${product(n,r)}$ 通り。同じ組を $${r}!$ 回数えるので、その回数で割ります。$ {}_{${n}}C_{${r}}=\dfrac{${product(n,r)}}{${r}!}=${v}$。`+(reason?"選ぶ順序は答えの違いにはなりません。":""),v,{kind:"choose",args:[n,r]});
  if(reason){
-  item.sameCalculation=base;
-  // Selecting r books and leaving n-r books behind give the same count.
-  if(2*r!==n)item.reserveDuringRepair=[choose(n,n-r).prompt];
+  item.sameCalculation=selectionPrompt(n,r,false);
+  // Choosing the books to leave behind gives the same count. The
+  // supplement can use either statement, with or without a method question.
+  if(2*r!==n)item.reserveDuringRepair=[selectionPrompt(n,n-r,false),selectionPrompt(n,n-r,true)];
  }
  return item;
 }
 export function chooseOrArrange(n:number,r:number):Q{
  const v=fact(n)/fact(n-r);
- return q(m`異なる本 $${n}$ 冊から $${r}$ 冊を選び、棚の左から並べます。何通りですか。並べる順序を区別する理由も説明しなさい。`,
+ const item=solved(m`異なる本 $${n}$ 冊から $${r}$ 冊を選び、棚の左から並べます。何通りですか。順序を区別するかどうか、理由も答えなさい。`,
  m`$${v}$ 通り。同じ本の組でも左右の順序が変わると別の並びです。`,
  "左から一冊置くたびに、次に置ける本は一冊減ります。",
  m`左から $${r}$ 冊分の場所を順に埋めると $${product(n,r)}=${v}$ 通り。同じ本の組でも順序が違えば別なので、$${r}!$ では割りません。`,v,{kind:"permutation",args:[n,r]});
+ item.steps=[
+  {title:"二冊の位置を入れ替える",text:"同じ本でも、左右を入れ替えると棚の並びは変わります。順序を区別して数えます。"},
+  {title:"左から順に置く",text:m`一冊置くたびに候補が一冊減るので、$${r}$ か所の候補の数を順に掛けます。`,tex:m`{}_{${n}}P_{${r}}=${product(n,r)}=${v}`},
+ ];
+ return item;
 }
 export function identical(a:number,b:number,c=0,path=false):Q{
  const n=a+b+c,v=fact(n)/(fact(a)*fact(b)*fact(c));
@@ -217,9 +226,12 @@ function countingSteps(question:Q):Step[]|undefined{
  ];
  if(kind==="seats")return [{title:"席番号が場所を区別する",text:"回転しても、違う席番号に座れば別の割り当てです。番号順に座る人を決めます。",tex:`${a}!=${question.value}`},answer];
  if(kind==="choose"){
-  if(b===0||b===a)return [{title:"選ぶ組を考える",text:b===0?"何も選ばない組は一つです。":"すべての本を含む組は一つです。"},answer];
-  return [{title:"順序を付けて数える",text:m`まず $${b}$ 冊を順に選ぶと、$${product(a,b)}$ 通りです。`},
-   {title:"同じ組の重複を除く",text:m`同じ $${b}$ 冊の組を、その並べ方 $${b}!$ 回ずつ数えています。`,tex:`{}_{${a}}C_{${b}}=\\dfrac{${fact(a)/fact(a-b)}}{${b}!}=${question.value}`},answer];
+  if(b===0||b===a)return [{title:"選ぶ組を考える",text:b===0?m`何も選ばない組は $1$ 通りです。`:m`すべての本を含む組は $1$ 通りです。`}];
+  return [
+   {title:"選ぶ順序を入れ替える",text:m`順序を変えても、持っていく $${b}$ 冊は同じです。`},
+   {title:"同じ組の重複を除く",text:m`順に選ぶと同じ組を $${b}!$ 回ずつ数えるので、その回数で割ります。`,
+    tex:m`{}_{${a}}C_{${b}}=\dfrac{${product(a,b)}}{${b}!}=${question.value}`},
+  ];
  }
  if(kind==="identical")return [
   {title:question.prompt.includes("最短経路")?"歩く順序に置き換える":"仮の番号を付ける",text:question.prompt.includes("最短経路")?m`最短なら右 $${a}$ 回、上 $${b}$ 回です。この $${a+b}$ 歩の順序と一つの経路が対応します。`:m`同じ文字にも仮番号を付けると、全 $${a+b+c}$ 個を区別して並べられます。`},

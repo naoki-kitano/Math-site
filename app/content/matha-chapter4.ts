@@ -109,7 +109,7 @@ export const mathASpaceTopics=[
  s.linePlane("CG","ABCD","垂直","$CG$ は、底面内で交わる $CB,CD$ の両方に垂直です。"),
  s.linePlane("EF","ABCD","平行","$EF$ は上面にあり、底面とは交わりません。したがって底面に平行です。"),
  s.linePlane("GH","ABCD","平行","$GH$ は上面にあり、底面とは交わりません。したがって底面に平行です。"),
- s.linePlane("AB","ABCD","含まれる","$A,B$ が底面内にあるので、直線全体が底面に含まれます。$AD$ に垂直でも面への垂直ではありません。"),
+ s.linePlane("BC","ABCD","含まれる","$B,C$ がともに底面上にあるので、直線 $BC$ 全体が底面に含まれます。"),
  s.linePlane("AF","ABCD","一点で交わるが、垂直ではない","$A$ は底面上、$F$ は底面の外にあるので、交点は $A$ だけです。$AF$ は底面上の $AB$ と直角に交わらないので、底面に垂直ではありません。"),
  s.linePlane("DH","ABCD","垂直","$DH$ は、底面内で交わる $DA,DC$ の両方に垂直です。"),
  s.linePlane("AD","ABCD","含まれる","$A,D$ が底面内にあるので、直線全体が底面に含まれます。")
@@ -117,7 +117,7 @@ export const mathASpaceTopics=[
   example:{title:"直角をもう一つ探す",prompt:m`直方体の辺 $DH$ が底面 $ABCD$ に垂直だと示すには、$DA$ のほかにどの辺との直角を確かめますか。`,steps:[
     {title:"",text:m`$DH\perp DC$ です。底面で交わる $DA,DC$ の両方に垂直なので、$DH$ は底面に垂直です。`,drawing:{kind:"box",task:{kind:"line-plane",edge:"DH",face:"ABCD"}}},
   ]}},
- {...S("two-planes","二平面の平行と垂直","向かい合う二面は、広げても交わらないので平行です。交わる二面では、交線に各面内で垂直な二本を取り、その角を調べます。",[["ABCD","EFGH",0],["ABCD","ABFE",1],["ABCD","BCGF",1],["ABFE","DCGH",0],["ADHE","BCGF",0],["EFGH","ABFE",1],["EFGH","ADHE",1],["ABFE","ADHE",1],["BCGF","DCGH",1]].map(([a,b,c])=>s.planes(String(a),String(b),!!c))),
+ {...S("two-planes","二平面の平行と垂直","向かい合う二面は、広げても交わらないので平行です。交わる二面では、交線に各面内で垂直な二本を取り、その角を調べます。",[["ABCD","EFGH",0],["ABFE","BCGF",1],["ABCD","BCGF",1],["ABFE","DCGH",0],["ADHE","BCGF",0],["EFGH","ABFE",1],["EFGH","ADHE",1],["ABFE","ADHE",1],["BCGF","DCGH",1]].map(([a,b,c])=>s.planes(String(a),String(b),!!c))),
   example:{title:"交線に沿って見る",prompt:m`直方体の面 $ABCD$ と面 $ADHE$ のなす角を、頂点 $A$ の角で表すと？`,steps:[
     {title:"",text:m`交線 $AD$ に垂直な辺を各面で取ると $AB$ と $AE$。二面の角は $\angle BAE=90^\circ$ で、二面は垂直です。`,drawing:{kind:"box",task:{kind:"planes",first:"ABCD",second:"ADHE"}}},
   ]}}
@@ -161,7 +161,7 @@ export const mathASpaceTopics=[
  m`二領域を隔てる辺を除くと、辺と領域が一つずつ減り、$V-E+F$ は変わりません。内側の領域がなくなるまで続けます。`,
  m`残る枝状の図では、端の頂点と辺を一組ずつ除きます。このときも $V-E+F$ は不変。最後は頂点一つと外側の領域一つなので、値は $2$ です。凸という条件を外し、穴のある立体にそのまま使うことはできません。`
  ],"底面と側面に分けて数え、凸多面体では関係式でも確かめます。",[
- {...S("prism-count","二つの底面と側面に分ける","上下で対応する頂点と辺を整理します。",range(9,3).map(n=>s.polyhedron(n))),
+ {...S("prism-count","二つの底面と側面に分ける","上下で対応する頂点と辺を整理します。",[3,12,5,6,7,8,9,10,11].map(n=>s.polyhedron(n))),
   example:{title:"五角柱を作って数える",prompt:m`五角柱の辺は上下の五角形の $10$ 本だけですか。頂点と面も数えましょう。`,steps:[
     {title:"",text:m`上下の頂点を結ぶ辺があと $5$ 本あります。頂点は上下に $5$ 個ずつ。底面の各辺に側面が一枚ずつ付きます。`,drawing:{kind:"solid-counts",task:{mode:"prism"}}},
   ]}},

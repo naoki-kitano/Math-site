@@ -77,11 +77,11 @@ export function projection(top:string,bottom:string,foot:string):Q{
   steps:[{title:"正射影を作る",text:shadow},{title:"二つの線分のなす角",text:read}],answerInSteps:true});
 }
 export function checkParallelEdges(skew:boolean):Q{
- const second=skew?"CG":"CD";
- const given=skew?m`直方体の底面は $ABCD$ で、$C$ の真上が $G$ です。`:m`直方体の底面は $ABCD$ です。`;
+ const second=skew?"DH":"CD";
+ const given=skew?m`直方体の底面は $ABCD$ で、$D$ の真上が $H$ です。`:m`直方体の底面は $ABCD$ です。`;
  const item=explained(given+m`端点を共有しない辺 $AB$ と $${second}$ を含む二直線は平行ですか。理由も答えなさい。`,
   "端点の有無だけでなく、二直線の向きも比べます。",
-  skew?"$CG$ は底面に垂直なので、底面上の $AB$ と平行ではありません。底面との交点 $C$ は $AB$ 上にないので、二直線はねじれの位置です。":"長方形 $ABCD$ の向かい合う辺なので、二直線は平行です。");
+  skew?"$DH$ は底面に垂直なので、底面上の $AB$ と平行ではありません。底面との交点 $D$ は $AB$ 上にないので、二直線はねじれの位置です。":"長方形 $ABCD$ の向かい合う辺なので、二直線は平行です。");
  return pictured({kind:"lines",first:"AB",second},{...item,reserveDuringRepair:[lines("AB",second).prompt]});
 }
 const cubeDescription=(n:number)=>m`一辺 $${n}$ の立方体の${boxVertices}`;

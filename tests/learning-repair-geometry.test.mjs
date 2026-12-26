@@ -200,7 +200,7 @@ test('box statements, working, guided questions, chapter copies and diagrams sha
       has(" $"+item.first+"$");has(" $"+item.second+"$");
       if(q.prompt.includes("端点を共有しない")){
         has("底面は $ABCD$");
-        if(item.second==="CG")has("$C$ の真上が $G$");
+        if(item.second[1].match(/[EFGH]/))has("$"+item.second[0]+"$ の真上が $"+item.second[1]+"$");
       }
       if(item.kind==="planes"){
         has("直方体");
@@ -273,7 +273,7 @@ test('the rotating view preserves the solid and ends face-on with a true triangl
 
 test('a geometry reminder does not classify the lines being retried as an intermediate fact',()=>{
   for(const prefix of ["","ma-space-construction-check-"]){
-    for(const [family,n,hidden] of [["edge",prefix?1:7,"$AB$ と $CG$"],["diagonal",2,"$FH\\parallel BD$"],["diagonal",3,"$AC$ と $BD$"]]){
+    for(const [family,n,hidden] of [["edge",prefix?1:7,prefix?"$AB$ と $DH$":"$AB$ と $CG$"],["diagonal",2,"$FH\\parallel BD$"],["diagonal",3,"$AC$ と $BD$"]]){
       const q=boxes.find(q=>q.id===prefix+"ma-space-lines-"+family+"-position-"+n+"-v1");
       const card=localRepairFor(q);
       const beforeRetry=JSON.stringify(card).replaceAll("\\\\","\\");

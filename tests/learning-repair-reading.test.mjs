@@ -228,7 +228,7 @@ test("reserve the same lengths or selection in the prerequisite, including the c
     ["distance","m1-trigonometry-check-m1-right-triangle-pythagoras-1-v1","$3,4$"],
     ["combination","ma-order-or-selection-choose-method-1-v1","$5$ 冊から、持っていく $3$"],
     ["combination","ma-order-or-selection-choose-method-2-v1","$6$ 冊から、持っていく $4$"],
-    ["combination","ma-order-or-selection-choose-method-3-v1","$4$ 冊から、持っていく $2$"]
+    ["combination","ma-order-or-selection-choose-method-3-v1","$8$ 冊から、持っていく $4$"]
   ];
   for(const [probe,id,condition] of cases){
     const q=exerciseById[id],t=prerequisiteById.get(probe);
@@ -480,6 +480,16 @@ test("return to a new common-log computation, with verified integer bounds",()=>
   assert.equal(decreased.steps.at(-1).tex,"x\\ge\\frac14");
   assert.ok(decreased.steps.at(-1).text.includes("等号"));
   assert.ok(decreased.steps.at(-2).text.includes("x\\ge\\frac14"));
+});
+
+test("leaving two books behind should not give away choosing four, in either phrasing",()=>{
+  for(const id of ["ma-order-or-selection-choose-method-2-v1","ma-counting-check-ma-order-or-selection-choose-method-1-v1"]){
+    const q=exerciseById[id];
+    assert.match(q.prompt,/\$6\$ 冊.*\$4\$ 冊/);
+    const repair=repairForStudent(cards.get(q.lesson).get(q.repair),[q]);
+    assert.doesNotMatch(repair.text,/\$6\$ 冊.*\$2\$ 冊|15/,id);
+    assert.match(repair.text,/順序/,id);
+  }
 });
 
 test("reserve equivalent inequalities and color-swapped paths, not every equal numerical answer",()=>{

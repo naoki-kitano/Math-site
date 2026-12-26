@@ -96,6 +96,19 @@ test('chapter check retains each authored decision and important boundary varian
   assert.ok(selection.some(id=>exercises.find(e=>e.id===id).prompt.includes('両方好きな人は $0$')));
  }
 });
+test('the learner decides whether switching two books changes the outcome',()=>{
+ const choices=topics.find(t=>t.lesson.slug==='ma-order-or-selection').exercises
+   .filter(e=>e.family==='choose-method'||e.family==='arrange-method');
+ assert.equal(choices.length,16);
+ for(const e of choices){
+  assert.match(e.prompt,/順序を区別するかどうか/,e.id);
+  assert.doesNotMatch(e.prompt,/順番は区別しません|並べる順序を区別する理由/,e.id);
+  if(e.family==='choose-method'){
+   assert.match(e.answer,/持っていく本は同じ/,e.id);
+   assert.ok(e.sameCalculation,e.id);
+  }else assert.match(e.answer,/左右.*別/,e.id);
+ }
+});
 test('method questions answer the reason, not only the numerical count',()=>{
  for(const t of topics)for(const e of t.exercises){
   if(/理由|説明/.test(e.prompt))assert.ok(/ので|から|ため|なら|区別|同じ|全体/.test(e.answer),e.id);

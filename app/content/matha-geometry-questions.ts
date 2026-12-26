@@ -189,6 +189,11 @@ export function power(a:number,b:number,c:number,external=false,tangentCase=fals
  (external?m`$PB=PA+AB=${a+b}$。`:"")+m`方べきの定理から ${tangentCase?"$PT^2=PA\\cdot PB$":"$PA\\cdot PB=PC\\cdot PD$"}。`+
  (tangentCase?m`$PT^2=${a}\times${a+b}=${product}$。正の根を取り $PT=${rootCalculation(product)}$。`:m`$PD=\frac{${product}}{${c}}=${tex}$。`),ans),"power",[a,b,c,+external,+tangentCase]);
 }
+export function sameCircle(r:number):Q{
+ return explained(m`半径がともに $${r}$ で、中心間の距離が $0$ の二円があります。「半径の差も $0$ だから内接する」と言えますか。共有点にも触れて説明しなさい。`,
+  "中心間の距離が0のとき、二つの中心はどこにありますか。",
+  "中心と半径が同じなので、二円は一致します。円周上のすべての点が共有点です。共有点が一つの内接とは異なります。");
+}
 export function circles(r:number,s:number,d:number):Q{
  const sum=r+s,diff=Math.abs(r-s);
  const prompt=m`二円の半径は $${r},${s}$、中心間の距離は $${d}$ です。二円の位置関係と共有点を答えなさい。`;

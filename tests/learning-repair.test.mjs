@@ -912,26 +912,35 @@ test('one row per choice of brackets and the coefficient agrees with polynomial 
 test('a unit product leaves the combination itself for the learner to find',async()=>{
   const {repairForStudent}=await loadContent('../lib/repair-reading');
   const source=bySlug.get('ma-combination').supplements.find(s=>s.id==='combination');
-  const first=repairForStudent(source,[exerciseById['binomial-meaning-5-v1']]);
+  // 4 choose 3 gives the coefficient of x³ in (x+1)⁴, but not that of x in (x+2)⁴.
+  assert.match(source.check,/\$4\$ 冊.*\$3\$ 冊/);
+  const first=repairForStudent(source,[exerciseById['binomial-meaning-4-v1']]);
   assert.equal(first.check,'');
   assert.equal(first.answer,'');
   assert.equal(first.text,source.text);
   const second=repairForStudent(source,[exerciseById['binomial-coefficient-4-v1']]);
   assert.equal(second.text,source.text.split('\n')[0]);
   assert.equal(second.answer,source.answer);
-  const nonUnit=repairForStudent(source,[exerciseById['binomial-coefficient-7-v1']]);
+  const nonUnit=repairForStudent(source,[exerciseById['binomial-coefficient-5-v1']]);
   assert.equal(nonUnit.check,source.check);
   assert.equal(nonUnit.text,source.text);
 });
 test('selecting and leaving the same books cannot serve as consecutive checks',async()=>{
   const {repairForCheck}=await loadContent('targeted-repair');
   const probe=prerequisiteById.get('combination');
-  const {repair,practice}=repairForCheck(probe,[exerciseById['binomial-meaning-5-v1']]);
+  const {repair,practice}=repairForCheck(probe,[exerciseById['binomial-meaning-4-v1']]);
   assert.equal(repair.answerExerciseId,'ma-combination-combination-2-v1');
   assert.deepEqual(practice.map(q=>q.id),['ma-combination-combination-4-v1','ma-combination-combination-6-v1']);
-  // 8 choose 2 is genuinely different from 8 choose 3.
-  assert.ok(repairForCheck(probe,[exerciseById['ma-order-or-selection-choose-method-6-v1']])
-    .practice.some(q=>q.id==='ma-combination-combination-6-v1'));
+  // 8 choose 2 is genuinely different from 8 choose 3. It does not
+  // reserve the latter, but the next exercise in this lesson does.
+  const pending=exerciseById['ma-order-or-selection-choose-method-6-v1'];
+  const next=exerciseById['ma-order-or-selection-choose-method-7-v1'];
+  const isEightChooseThree=q=>q.id==='ma-combination-combination-6-v1';
+  assert.ok(targetPractice(probe,[pending]).some(isEightChooseThree));
+  assert.ok(!targetPractice(probe,[next]).some(isEightChooseThree));
+  const fresh=repairForCheck(probe,[pending]);
+  assert.deepEqual(fresh.practice.map(q=>q.id),['ma-combination-combination-4-v1']);
+  assert.ok(!isEightChooseThree(fresh.answerQuestion));
   for(const [i,id] of [[2,2],[7,6]]){
     const pending=exerciseById[`ma-order-or-selection-choose-method-${i}-v1`];
     const view=repairForCheck(probe,[pending]);
