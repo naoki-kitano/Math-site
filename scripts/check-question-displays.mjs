@@ -101,6 +101,9 @@ async function measureBatch(questions){
     }));
    }
    const nav=rect(next.parentElement),top=rect(document.querySelector('.topbar')).bottom;
+   const footer=document.querySelector('main ~ footer');
+   if(footer&&getComputedStyle(footer).visibility==='visible'&&rect(footer).height&&rect(footer).top<nav.top)
+    problem(phase,'footer-above-controls',Math.ceil(nav.top-rect(footer).top));
    // Opening #return-question can reserve the header twice. Also check
    // later steps because a shorter card can expose the previous line again.
    for(const selector of ['.focused-hero','#return-question > h2']){

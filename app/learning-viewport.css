@@ -10,6 +10,11 @@
    switching to a shorter step. Otherwise a clipped line reappears. */
 @media screen{
  .focused-layout:has(.learning-step-controls){min-height:100dvh;padding-bottom:110px}
+ /* A short solution can bring the site footer up against the fixed buttons.
+    Keep its space for scroll alignment. Show it again at the lesson summary. */
+ main[data-learning] ~ footer,main.review-session ~ footer{
+  visibility:hidden
+ }
 }
 /* For a lesson fragment reserve the header only once. The normal lesson
    start leaves 12px, the 4px progress indicator and its 14px bottom margin. */

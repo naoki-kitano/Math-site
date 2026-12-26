@@ -175,6 +175,12 @@ function inspectDisplay({ kind, diagram }) {
     add('navigation-outside-screen', { left: nav.left, top: nav.top, bottom: nav.bottom });
   if (nav && !next.contains(document.elementFromPoint(nav.x+nav.width/2,nav.y+nav.height/2)))
     add('navigation-obscured',{label:next.textContent});
+  const footer = document.querySelector('main ~ footer');
+  if (nav && pane.dataset.taskPane !== 'help' && footer && getComputedStyle(footer).visibility === 'visible') {
+    const bounds = footer.getBoundingClientRect();
+    const toolbar = next.parentElement.getBoundingClientRect().top;
+    if (bounds.height && bounds.top < toolbar) add('footer-above-controls', Math.ceil(toolbar - bounds.top));
+  }
   const main = pane.querySelector('.relation-explorer>[data-step-content],.formula-correspondence>[data-step-content],.formula-correspondence-readout,.basic-passage,.walkthrough-current');
   const body = main && visible(main) ? main.getBoundingClientRect() : null;
   const overlap =
@@ -620,12 +626,14 @@ async function worker() {
           if(!data.guidedAfterExamples)
             await inspectQuestions('guided-all',exercises.filter(q=>q.stage==='guided'));
           await inspectQuestions('practice',practiceForGroup(data,firstPracticeGroup(data),practice));
-          row.finish=await readPane();
-          if(row.finish!=='help')throw Error('Did not finish the main path');
+          const finish=await readPane();
+          if(finish!=='help')throw Error('Did not finish the main path');
+          if(!await page.locator('main ~ footer').isVisible())throw Error('Missing footer at the lesson summary');
           const ids=[...row.warmup,...row.guided,...row.practice];
           const attempts=await page.evaluate(()=>JSON.parse(localStorage.getItem('mathcanvas.math2.progress.v1')??'{"attempts":[]}').attempts);
           if(attempts.some(a=>a.outcome==='independent')||ids.some(id=>!attempts.some(a=>a.exerciseId===id)))
             throw Error('Unexpected exercise history after viewing solutions');
+          row.finish=finish;
         }
         completed.add(lesson.slug);
       } catch (e) {
