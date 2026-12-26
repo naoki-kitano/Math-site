@@ -28,7 +28,7 @@ function product(a:number,b:number){
   m`${reason}$${a}$ と $${b}$ は積が $${a*b}$、和が $${sum}$ です。$${expression}=${factored}$。`,
  );
 }
-const products=[[3,2],[1,2],[2,2],[3,-2],[-4,3],[5,3],[-5,2],[4,-3]].map(([a,b])=>product(a,b));
+const products=[[3,2],[1,5],[2,2],[3,-2],[-4,3],[5,3],[-5,2],[4,-3]].map(([a,b])=>product(a,b));
 const areaExpansion=explained(
  m`$(x+2)(x+1)$ を展開しなさい。`,
  "左の括弧の各項を、右の括弧の各項に掛けます。",

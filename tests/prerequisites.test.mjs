@@ -113,7 +113,14 @@ test('review destination practice is tied to the selected repair rather than les
  assert.deepEqual(targetPractice(prerequisiteById.get('signed-product')),[]);
  const signs=lessons.find(l=>l.slug==='jr-signed-product').supplements.find(s=>s.id==='multiply');
  assert.ok(signs.text.includes('異符号の場合は、絶対値の積に負号'));
- assert.ok(signs.check.includes('(-3)(-4)'));
+ assert.ok(signs.check.includes('(-7)(-2)'));
+ assert.ok(signs.check.includes('(-7)\\cdot2'));
+ const prompts=exercises.filter(q=>q.id.includes('jr-signed-product-multiply-'));
+ assert.ok(prompts.length>8);
+ for(const q of prompts){
+  const [a,b]=q.prompt.match(/-?\d+/g).map(Number);
+  assert.notEqual(Math.abs(a*b),14,q.id);
+ }
 });
 test('already supplied forms and local applicability judgments do not force unrelated prerequisites',()=>{
  const expectations={

@@ -27,8 +27,8 @@ function chooseRelation(k:number,inverse:boolean){
 }
 const relations=(inverse=false)=>questionSet(
  proportion(3,inverse),proportion(1,inverse),
- [proportion(2,inverse),proportion(4,inverse),chooseRelation(2,inverse),proportion(6,inverse)],
- [chooseRelation(4,inverse),proportion(8,inverse)],
+ [proportion(inverse?5:2,inverse),proportion(4,inverse),chooseRelation(inverse?7:2,inverse),proportion(6,inverse)],
+ [chooseRelation(inverse?9:4,inverse),proportion(8,inverse)],
 );
 const linear=(n:number)=>q(m`一次関数 $y=2x+${n}$ の傾きと切片を答え、$x=0$ の点を求めなさい。`,m`傾き $2$、切片 $${n}$。点は $(0,${n})$。`,m`$x$ の係数が傾き、$x=0$ のときの $y$ の値が切片です。`,m`$x$ が $1$ 増えると $y$ は $2$ 増えます。$x=0$ を代入すると $y=${n}$。`);
 function slope(x1:number,y1:number,x2:number,y2:number){
@@ -40,6 +40,11 @@ function slope(x1:number,y1:number,x2:number,y2:number){
 }
 const slopes=[[1,2,3,8],[1,2,3,4],[1,2,3,6],[2,7,5,1],[1,2,3,12],[4,2,1,5],[2,9,4,3],[1,2,3,18]].map(([a,b,c,d])=>slope(a,b,c,d));
 const quadratic=(n:number,rate=false)=>{
+ if(!rate&&n===1)return explained(
+  m`$y=3x^2$ で $x=2$ と $x=-2$ のときの値を求め、二点の位置関係を答えなさい。`,
+  m`$2$ と $-2$ の二乗を比べます。`,
+  m`$2^2=(-2)^2=4$ なので、どちらも $y=3\times4=12$。高さが同じで $x$ 座標の符号だけが違うので、二点は $y$ 軸について対称です。`,
+ );
  const end=n+(n%2===0?2:1);
  return q(rate?m`$y=x^2$ で $x$ が $${n}$ から $${end}$ まで増えるときの変化の割合を求めなさい。`:m`$y=2x^2$ で $x=${n}$ と $x=-${n}$ のときの値を求め、二点の位置関係を答えなさい。`,rate?m`$${n+end}$。`:m`どちらも $y=${2*n*n}$。二点は $y$ 軸について対称です。`,rate?m`両端の $x$ に対応する $y$ の値を求め、$y$ の増加量を $x$ の増加量で割ります。`:"正負を括弧に入れて二乗します。",rate?m`$y$ の増加量は $${end*end}-${n*n}=${end*end-n*n}$、$x$ の増加量は $${end}-${n}=${end-n}$。その比は $\frac{${end*end}-${n*n}}{${end}-${n}}=${n+end}$ です。`:m`$2(${n})^2=2(-${n})^2=${2*n*n}$。横の座標だけが反対です。`);
 };

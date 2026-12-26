@@ -29,7 +29,7 @@ function sameFrequency(count:number,a:number,b:number){
  );
 }
 const frequencies=[
- frequency(9,30),frequency(3,10),frequency(6,20),frequency(12,40),
+ frequency(9,25),frequency(3,10),frequency(9,20),frequency(13,40),
  sameFrequency(7,20,40),frequency(18,45),sameFrequency(8,40,25),frequency(11,50),
 ];
 function quartile(data:number[]){

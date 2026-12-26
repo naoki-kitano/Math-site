@@ -370,19 +370,47 @@ test('a moving record changes the mean even when the middle stays fixed',async()
   }
  }
 });
+test('practice changes the data, even when the example would allow swapping operands',()=>{
+ const sums=qs('fractions','add').slice(1);
+ assert.ok(sums.some(q=>q.prompt.includes('{8}')));
+ assert.ok(sums.some(q=>q.prompt.includes('{5}')));
+ assert.ok(sums.every(q=>!q.prompt.includes('\\frac{1}{3}+\\frac12')));
+ assert.equal(new Set(sums.map(q=>q.answer)).size,sums.length);
+ const products=qs('signed-product','multiply');
+ assert.match(products[2].answer,/異符号.*\(-3\)\\times4=-12/);
+ assert.match(products[3].answer,/同符号.*\(-4\)\\times\(-3\)=12/);
+ assert.ok(qs('factorization','product')[1].answer.includes('x^2+6x+5=(x+1)(x+5)'));
+ assert.ok(qs('quadratic-function','symmetry')[1].answer.includes('2^2=(-2)^2=4'));
+ const relations=qs('proportion','inverse').map(q=>{
+  const [x,y]=q.prompt.match(/\d+/g).map(Number);
+  return x*y;
+ });
+ assert.equal(new Set(relations).size,relations.length);
+ assert.ok(!relations.includes(12));
+ const singles=qs('frequency-quartiles','relative').filter(q=>!q.prompt.includes('組'));
+ const ratios=singles.map(q=>{
+  const [total,k]=q.prompt.match(/\d+/g).map(Number);
+  const [,a,b]=q.answer.match(/\\frac\{(\d+)\}\{(\d+)\}/).map(Number);
+  assert.equal(k*b,total*a,q.prompt);
+  return k/total;
+ });
+ assert.equal(new Set(ratios).size,6);
+});
 test('fractions, prime products and monomial quotients include the full result in the reasoning',()=>{
  for(const skill of ['add','divide']){
   for(const {prompt,answer,working,answerInSteps} of qs('fractions',skill)){
    assert.equal(answerInSteps,true,prompt);
-   const n=Number(prompt.match(/\\frac\{(\d+)\}3/)[1]);
-   const expected=skill==='add'?2*n+3:5*n;
+   const [,n,d]=prompt.match(/\\frac\{(\d+)\}(?:\{(\d+)\}|3)/).map(Number);
+   const expected=skill==='add'?2*n+d:5*n;
    const [,a,b]=answer.match(/\\frac\{(\d+)\}\{(\d+)\}/);
-   assert.equal(Number(a)*6,Number(b)*expected,prompt);
+   assert.equal(Number(a)*(skill==='add'?2*d:6),Number(b)*expected,prompt);
    assert.ok(working.includes(answer.slice(1)),prompt);
    if(skill==='add'){
-    assert.ok(working.includes('\\frac16'));
-    assert.ok(working.includes('$\\frac{'+n+'}3$ は $'+2*n+'$ 個分'));
-    assert.ok(working.includes('\\frac{'+2*n+'}6+\\frac36='));
+    const common=d%2===0?d:2*d, left=common*n/d;
+    const part=x=>'\\frac{'+x+'}{'+common+'}';
+    assert.ok(working.includes(part(1)));
+    assert.ok(working.includes('$\\frac{'+n+'}{'+d+'}$ は $'+left+'$ 個分'));
+    assert.ok(working.includes(part(left)+'+'+part(common/2)+'='+part(left+common/2)));
    }else{
     assert.ok(working.includes('\\frac25\\times\\frac52=1'));
     assert.ok(working.includes('\\frac{'+n+'}3\\times\\frac52'));

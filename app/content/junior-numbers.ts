@@ -13,20 +13,27 @@ function signedProduct(a:number,b:number,divide=false){
   m`${value>0?"同符号":"異符号"}なので${divide?"商":"積"}は${value>0?"正":"負"}です。$${operand(a)}${op}${operand(b)}=${value}$。`,
  );
 }
-const products=[[3,-2],[-1,3],[-2,3],[-4,-3],[5,-3],[6,4],[-7,-3],[8,-2]].map(([a,b])=>signedProduct(a,b));
+const products=[[3,-2],[-1,3],[-3,4],[-4,-3],[5,-3],[6,4],[-7,-3],[8,-2]].map(([a,b])=>signedProduct(a,b));
 const quotients=[[-9,-3],[-3,-3],[-6,3],[-12,-3],[15,-3],[24,4],[21,-3],[-32,-4]].map(([a,b])=>signedProduct(a,b,true));
 const order=(n:number,square=false)=>solved(square?signedPowerPrompt(n):m`$2+3\times${n}$ を計算しなさい。`,square?m`順に $${n*n}$、$-${n*n}$。`:m`$${2+3*n}$。`,square?"指数がどのまとまりにかかるかを読みます。":"掛け算を足し算より先に計算します。",square?m`$(-${n})^2=(-${n})(-${n})=${n*n}$。一方 $-${n}^2=-(${n}\times${n})=-${n*n}$。`:m`$3\times${n}=${3*n}$ を先に計算し、$2+${3*n}=${2+3*n}$。`);
-const fraction=(n:number,divide=false)=>{
- const numerator=divide?5*n:2*n+3,raw=m`\frac{${numerator}}{6}`,reduced=f(numerator,6);
+const divideFraction=(n:number)=>{
+ const numerator=5*n,raw=m`\frac{${numerator}}{6}`,reduced=f(numerator,6);
  const result=raw===reduced?raw:m`${raw}=${reduced}`;
- if(divide)return solved(
+ return solved(
   m`$\frac{${n}}3\div\frac25$ を計算しなさい。`,m`$${reduced}$。`,
   "割る数を $1$ にするには、何を掛けますか。",
   m`両方に同じ $\frac52$ を掛けても商は変わりません。割る数は $\frac25\times\frac52=1$ になるので、$\left(\frac{${n}}3\times\frac52\right)\div1=${result}$。`);
+};
+const addHalf=(n:number,d:number)=>{
+ const common=d%2===0?d:d*2;
+ const left=n*common/d,right=common/2;
+ const part=(count:number)=>m`\frac{${count}}{${common}}`;
+ const reduced=f(left+right,common),sum=part(left+right);
+ const result=sum===reduced?sum:m`${sum}=${reduced}`;
  return solved(
-  m`$\frac{${n}}3+\frac12$ を計算しなさい。`,m`$${reduced}$。`,
-  "同じ大きさの部分にそろえてから分子を足します。",
-  m`$\frac16$ を単位にすると、$\frac{${n}}3$ は $${2*n}$ 個分、$\frac12$ は $3$ 個分です。$\frac{${2*n}}6+\frac36=${result}$。`);
+  m`$\frac{${n}}{${d}}+\frac12$ を計算しなさい。`,m`$${reduced}$。`,
+  m`$${d}$ と $2$ の最小公倍数を分母にします。`,
+  m`$${part(1)}$ を単位にすると、$\frac{${n}}{${d}}$ は $${left}$ 個分、$\frac12$ は $${right}$ 個分です。$${part(left)}+${part(right)}=${result}$。`);
 };
 const ratio=(n:number,percent=false)=>solved(percent?m`$${100*n}$ 円の品物を $20\%$ 引きで買います。支払う金額を求めなさい。`:m`$${5*n}$ 個を $2:3$ に分けます。二つの個数を求めなさい。`,percent?m`$${80*n}$ 円。`:m`$${2*n}$ 個と $${3*n}$ 個。`,percent?"残る割合は全体から値引きの割合を引いたものです。":"比の一つ分を求めるには、全体をいくつに等分しますか。",percent?m`残る割合は $1-\frac{20}{100}=\frac45$。$${100*n}\times\frac45=${80*n}$ 円です。`:m`比の合計は $2+3=5$。一つ分は $${5*n}\div5=${n}$ 個。したがって $${n}\times2=${2*n}$ 個と $${n}\times3=${3*n}$ 個です。`);
 function primeFactors(value:number){
@@ -94,11 +101,11 @@ export const numberBanks=[
    ]}}
  ],sec[0]),
  J(chapter,"fractions","分数の計算","足すときは一切れの大きさをそろえ、割るときは割る数を $1$ にします。",[m`$\frac ab$ は $a\div b$ を表し、$b\ne0$。分子と分母を$0$ でない同じ数で割っても値は変わりません。`,m`加減では通分して分子を加減します。乗法は分子同士・分母同士を掛けます。$0$でない分数で割るには、その逆数を掛けます。割られる数と割る数を$0$ でない同じ数倍にしても商は変わらず、逆数を使うと割る数が $1$ になるためです。`],"約分は分子と分母の共通の因数に対して行います。",[
-  {...S("add","通分して足す","分母を同じ数にそろえます。",[2,1,4,5,7,8,10,11].map(n=>fraction(n))),
+  {...S("add","通分して足す","分母を同じ数にそろえます。",[[2,3],[1,5],[3,8],[2,7],[7,3],[3,10],[5,7],[5,12]].map(([n,d])=>addHalf(n,d))),
    example:{prompt:m`$\dfrac{2}3+\dfrac12$ を計算しなさい。`,steps:[
      {title:"",text:m`同じ長さの帯を $6$ 等分すると、$\dfrac23$ は $4$ 切れ、$\dfrac12$ は $3$ 切れです。同じ大きさの切れをつなげます。`,tex:m`\dfrac46+\dfrac36=\dfrac76`,drawing:{kind:"arithmetic-steps",task:{mode:"sixths"}}},
    ]}},
-  {...S("divide","分数で割る","割る数の逆数を掛けます。",[2,1,4,5,7,8,10,11].map(n=>fraction(n,true))),
+  {...S("divide","分数で割る","割る数の逆数を掛けます。",[2,1,4,5,7,8,10,11].map(divideFraction)),
    example:{prompt:m`$\dfrac{2}3\div\dfrac25$ を計算しなさい。`,steps:[
      {title:"",text:m`割る数を $1$ にするため、両方を $\dfrac52$ 倍します。同じ倍率なら、上の帯が下の帯の何倍かは変わりません。`,tex:m`\dfrac23\div\dfrac25=\dfrac53\div1=\dfrac53`,drawing:{kind:"arithmetic-steps",task:{mode:"reciprocal"}}},
    ]}}
