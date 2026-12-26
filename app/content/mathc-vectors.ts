@@ -20,14 +20,32 @@ function operations(n:number,subtract=false){
  }
  return q(prompt,m`$${answer}$。`,"横と縦の移動量をそれぞれ足します。",working);
 }
-function scale(n:number){
- const k=n%2?-2:3;
- return q(m`$\vec a=(${n},-1)$ のとき、$(${k})\vec a$ を求め、向きと長さがどう変わるか答えなさい。`,m`$(${k*n},${-k})$。向きは${k<0?"反対":"同じ"}、長さは $${Math.abs(k)}$ 倍。`,"実数を両成分に掛け、向きは符号、長さは絶対値で考えます。",m`$(${k})(${n},-1)=(${k*n},${-k})$。${k<0?"負の実数倍なので向きが反転します。":"正の実数倍なので向きは同じです。"}`);
+function scale(x:number,k:number){
+ const product=pair(k*x,-k),factor=k<0?`(${k})`:String(k);
+ const direction=k<0?"反対":"同じ";
+ return q(m`$\vec a=(${x},-1)$ のとき、$${factor}\vec a$ を求め、向きと長さがどう変わるか答えなさい。`,
+  m`$${product}$。向きは${direction}、長さは $${Math.abs(k)}$ 倍。`,
+  "向きは倍率の符号、長さは倍率の絶対値で決まります。",
+  m`$${factor}(${x},-1)=${product}$。倍率が${k<0?"負":"正"}なので向きは${direction}です。長さは $|${k}|=${Math.abs(k)}$ 倍です。`);
 }
-function parallel(n:number){
- const yes=n%2===0,b=yes?[2*n,2]:[2*n,3];
- return q(m`$\vec0$ でないベクトル $\vec a=(${n},1),\vec b=${pair(b[0],b[1])}$ は平行ですか。理由も答えなさい。`,yes?m`平行。$\vec b=2\vec a$ だからです。`:"平行ではありません。両成分を同じ倍率で表せません。","横成分で決まる倍率が縦成分にも合うか確かめます。",m`横成分から倍率は $2$。縦成分は $2\cdot1=2$ ${yes?"となり一致します。":m`ですが、$\vec b$ の縦成分は $3$ なので一致しません。`}`);
+const scaleQuestions=[[3,-2],[1,-2],[2,3],[-1,4],[4,-3],[5,2],[-2,-1],[-3,3]]
+ .map(([x,k])=>scale(x,k));
+function parallel(x:number,y:number,u:number,v:number){
+ // Use a nonzero component. A zero horizontal component cannot fix the scale.
+ const k=x===0?v/y:u/x;
+ const test=x===0?"縦":"横",other=x===0?"横":"縦";
+ const matches=k*x===u&&k*y===v;
+ const multiplier=k===1?"":k===-1?"-":String(k);
+ const scale=m`$${multiplier}\vec a=${pair(k*x,k*y)}$`;
+ const reason=matches?"両成分が一致するので平行です。":
+   m`${other}成分が $${x===0?k*x:k*y}\ne${x===0?u:v}$ なので平行ではありません。`;
+ return q(m`$\vec a=${pair(x,y)},\vec b=${pair(u,v)}$ は平行ですか。$\vec a$ を実数倍し、両成分で確かめなさい。`,
+  m`${test}成分をそろえると ${scale}。${reason}`,
+  m`$\vec a$ の $0$ でない成分から倍率を決め、もう一方でも確かめます。`,
+  m`${test}成分をそろえるには $${k}$ 倍です。${scale}。${reason}`);
 }
+const parallelQuestions=[[3,1,6,3],[1,1,2,3],[2,1,4,2],[-1,2,3,-6],[2,1,-4,2],[0,2,0,-4],[0,2,1,4],[4,-1,-4,1]]
+ .map(([x,y,u,v])=>parallel(x,y,u,v));
 function magnitude(n:number){
  return q(m`$\vec a=(${3*n},${-4*n})$ の大きさを求めなさい。`,m`$${5*n}$。`,"直角三角形の斜辺として考えます。",m`$|\vec a|=\sqrt{(${3*n})^2+(-${4*n})^2}=${5*n}$。大きさは非負です。`);
 }
@@ -58,8 +76,23 @@ function section(n:number,external=false){
  }
  return q(m`数直線上の $A(${a}),B(${b})$ を $2:1$ に内分する点 $P$ の座標を求めなさい。`,m`$${1+2*n}$。`,m`全体を三等分し、点 $A$ から二つ分進みます。`,m`点 $P$ の座標は $\frac{1\cdot${a}+2\cdot${b}}{2+1}=${1+2*n}$。$AP=${2*n},PB=${n}$ で比は $2:1$。`);
 }
-function centroid(n:number,mid=false){
- return q(m`$A(0,0),B(${3*n},0),C(0,6)$ について、${mid?m`辺 $BC$ の中点 $M$`:m`三角形 $ABC$ の重心 $G$`}の位置ベクトルを求めなさい。`,mid?m`$\overrightarrow{OM}=\left(${f(3*n,2)},3\right)$。`:m`$\overrightarrow{OG}=(${n},2)$。`,mid?m`$B,C$ の位置ベクトルを足し、$2$ で割ります。`:"三頂点の位置ベクトルを足し、3で割ります。",mid?m`$\overrightarrow{OM}=\frac{(3${m`\cdot`}${n},0)+(0,6)}2=\left(${f(3*n,2)},3\right)$。`:m`$\overrightarrow{OG}=\frac{(0,0)+(${3*n},0)+(0,6)}3=(${n},2)$。`);
+// The midpoint uses only the endpoints. Vary the third vertex and the
+// origin so that the two averages cannot be learned as a fixed coordinate.
+const triangles=[
+ [0,0,9,0,0,6],[0,0,3,0,0,6],[1,2,5,1,0,6],[-3,2,4,2,2,-1],
+ [2,-2,6,2,-2,3],[-2,1,3,-1,-4,6],[1,2,4,-3,-2,1],[1,1,-2,3,1,-1]
+];
+function centroid([ax,ay,bx,by,cx,cy]:number[],mid:boolean){
+ const x=bx+cx+(mid?0:ax),y=by+cy+(mid?0:ay),n=mid?2:3;
+ const target=mid?"M":"G";
+ const result=m`\left(${f(x,n)},${f(y,n)}\right)`;
+ const points=mid?m`$B${pair(bx,by)},C${pair(cx,cy)}$`:
+  m`$A${pair(ax,ay)},B${pair(bx,by)},C${pair(cx,cy)}$`;
+ const object=mid?m`線分 $BC$ の中点 $M$`:m`三角形 $ABC$ の重心 $G$`;
+ return q(m`原点を $O$ とします。${points} のとき、${object} の位置ベクトルを求めなさい。`,
+  m`$\overrightarrow{O${target}}=${result}$。`,
+  mid?m`両端 $B,C$ の位置ベクトルを平均します。`:m`$A,B,C$ の位置ベクトルを同じ重みで平均します。`,
+  m`${mid?"両端":"三頂点"}の位置ベクトルの和は $${pair(x,y)}$。$${n}$ で割ると $\overrightarrow{O${target}}=\frac1${n}${pair(x,y)}=${result}$。`);
 }
 function line(n:number,segment=false){
  return q(m`$A(1,2),B(${n+1},3)$ ${segment?"を結ぶ線分":"を通る直線"}上の点 $P$ を実数 $t$ で表し、$t$ の範囲も答えなさい。`,m`$\overrightarrow{OP}=(1,2)+t(${n},1)$、$${segment?m`0\leqq t\leqq1`:m`t\in\mathbb R`}$。`,m`点 $A$ を出発点、$\overrightarrow{AB}$ を移動方向にします。`,m`$\overrightarrow{AB}=(${n},1)$。$t=0$ で $A$、$t=1$ で $B$。`+(segment?m`その間だけを動くので、範囲は $0$ から $1$ です。`:"前後どこまでも動けるので、すべての実数を使います。"));
@@ -90,11 +123,11 @@ export const vectorBanks=[
    ]}}
  ],sec[0]),
  C(chapter,"vector-scalar","実数倍と平行","同じ倍率で伸ばしたベクトルかどうかを調べます。",[m`$\vec0$ でないベクトル $\vec a$ について、$k\vec a$ の大きさは $|k||\vec a|$。$k>0$ なら同じ向き、$k<0$ なら反対向きです。$k=0$ では $\vec0$ になります。`,m`$\vec0$ でないベクトル $\vec a,\vec b$ が平行であることは、ある実数 $k$ で $\vec b=k\vec a$ と表せることと同じです。`],m`倍率はすべての成分で共通です。一つの成分から求めた倍率を、残りの成分にも掛けます。`,[
-  {...S("scale","大きさと向き","符号と絶対値を分けます。",nums.map(scale)),
+  {...calculationSkill("scale","大きさと向き","符号と絶対値を分けます。",scaleQuestions),
    example:{title:"符号と長さを分ける",steps:[
      {title:"",text:m`負の倍率なので反対向きです。長さは倍率の絶対値で決まり、$2$ 倍になります。`,tex:m`(-2)(3,-1)=(-6,2)`,drawing:{kind:"vector-steps",task:{mode:"scale"}}},
    ]}},
-  {...S("parallel","平行かを判定する","同じ倍率が両成分に使えるか調べます。",nums.map(parallel)),
+  {...calculationSkill("parallel","平行かを判定する","同じ倍率が両成分に使えるか調べます。",parallelQuestions),
    example:{title:"同じ倍率で重なる？",prompt:m`$\vec a=(3,1),\ \vec b=(6,3)$ は平行ですか。理由も答えなさい。`,steps:[
      {title:"",text:m`横を $6$ にそろえるには $2$ 倍。縦は $2$ にしかならず、同じ倍率で重ならないので平行ではありません。`,tex:m`2\vec a=(6,2)\ne\vec b`,drawing:{kind:"vector-steps",task:{mode:"parallel"}}},
    ]}}
@@ -151,11 +184,11 @@ export const vectorBanks=[
    ]}}
  ],sec[2]),
  C(chapter,"vector-centroid","位置ベクトルと重心","一つの原点から測った位置で、点同士の関係を表します。",[m`原点 $O$ を決め、$\overrightarrow{OA}=\vec a$ を点 $A$ の位置ベクトルといいます。$\overrightarrow{AB}=\vec b-\vec a$ です。`,m`中点は $\frac{\vec b+\vec c}{2}$。重心は中線を頂点から $2:1$ に内分するので $\vec g=\frac{\vec a+2\cdot\frac{\vec b+\vec c}{2}}3=\frac{\vec a+\vec b+\vec c}3$。`],m`三頂点の重みは同じです。重心から各頂点への三本のベクトルを足すと $\vec0$ になります。`,[
-  {...S("midpoint","中点の位置","二点の位置を平均します。",nums.map(n=>centroid(n,true))),
+  {...calculationSkill("midpoint","中点の位置","二点の位置を平均します。",triangles.map(t=>centroid(t,true))),
    example:{title:"中点の位置ベクトル",prompt:m`原点を $O$ とし、$A(-2,2),B(8,2),C(0,8)$ とします。辺 $BC$ の中点 $M$ の位置ベクトルを求めなさい。`,steps:[
      {title:"",text:m`$B$ と $C$ のちょうど中間なので、横も縦も二つの座標を平均します。`,tex:m`\overrightarrow{OM}=\left(\frac{8+0}2,\frac{2+8}2\right)=(4,5)`,drawing:{kind:"vector-section",task:{mode:"midpoint"}}},
    ]}},
-  {...S("centroid","重心の位置","三頂点の位置を平均します。",nums.map(n=>centroid(n))),
+  {...calculationSkill("centroid","重心の位置","三頂点の位置を平均します。",triangles.map(t=>centroid(t,false))),
    example:{title:"中点から重心へ",prompt:m`$A(-2,2), B(8,2), C(0,8)$ の重心を $G$、原点を $O$ とします。$\overrightarrow{OG}$ を求めなさい。`,steps:[
      {title:"",text:m`$BC$ の中点 $M(4,5)$ は二頂点分。$M$ から $A$ へ $\frac13$ 進むので、左に $2$、下に $1$ です。`,tex:m`\overrightarrow{OG}=(4-2,5-1)=(2,4)`,drawing:{kind:"vector-section",task:{mode:"centroid"}}},
    ]}}

@@ -71,6 +71,88 @@ test('math C all formulas and captions use strict TeX and preserve notation',()=
   }
  }
 });
+test('a multiple must work on both coordinates, including zero and negative entries',()=>{
+ const signs=new Set();
+ for(const q of qs('vector-scalar','scale')){
+  const [[x,y]]=coordinates(q.prompt),[,,k]=q.prompt.match(/のとき、\$(\(?)(-?\d+)\)?\\vec/);
+  assert.deepEqual(coordinates(q.answer),[[x*k,y*k]]);
+  assert.ok(q.answer.includes(+k>0?'同じ':'反対'));
+  assert.ok(q.answer.includes(`$${Math.abs(k)}$ 倍`));
+  assert.ok(q.working.includes(`|${k}|=${Math.abs(k)}`));
+  signs.add(Math.sign(k));
+ }
+ assert.equal(signs.size,2);
+ const cases=new Set();
+ for(const q of qs('vector-scalar','parallel')){
+  const [[x,y],[u,v]]=coordinates(q.prompt);
+  assert.ok(Math.hypot(x,y)>0&&Math.hypot(u,v)>0);
+  const ok=x*v===y*u;
+  assert.equal(q.answer.includes('平行です'),ok);
+  const k=x===0?v/y:u/x;
+  assert.ok(q.answer.includes(`(${k*x},${k*y})`));
+  if(!ok){
+   assert.ok(q.answer.includes(`${x===0?'横':'縦'}成分が $${x===0?k*x:k*y}\\ne${x===0?u:v}$`));
+  }
+  assert.equal(q.working.includes('平行です'),ok);
+  cases.add(`${x===0}/${ok}`);
+  if(ok&&x*u+y*v<0)cases.add('opposite');
+ }
+ assert.equal(cases.size,5);
+ const parallel=qs('vector-scalar','parallel');
+ assert.equal(new Set(parallel.map(q=>q.answer)).size,parallel.length);
+});
+test('a midpoint averages two endpoints, a centroid all three vertices',()=>{
+ const value=s=>{
+  if(/^-?\d+$/.test(s))return Number(s);
+  const [,sign,n,d]=s.match(/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/);
+  return Number(sign+n)/Number(d);
+ };
+ for(const kind of ['midpoint','centroid']){
+  const n=kind==='midpoint'?2:3;
+  const results=new Set(),answers=new Set();
+  for(const q of qs('vector-centroid',kind)){
+   const points=coordinates(q.prompt);
+   assert.equal(points.length,n);
+   if(n===3){
+    const [[x,y],[u,v],[a,b]]=points;
+    assert.notEqual((u-x)*(b-y),(v-y)*(a-x),q.prompt);
+   }
+   const [,p,x,y]=q.answer.match(/\\overrightarrow\{O([MG])\}=\\left\(([^,]+),(.+?)\\right\)/);
+   assert.equal(p,n===2?'M':'G');
+   assert.ok(q.working.includes(`\\overrightarrow{O${p}}=\\frac1${n}`));
+   assert.ok(q.working.includes(`=\\left(${x},${y}\\right)`));
+   for(const [i,t] of [x,y].entries())near(n*value(t),points.reduce((s,z)=>s+z[i],0));
+   results.add(value(y));
+   answers.add(q.answer);
+  }
+  assert.equal(answers.size,qs('vector-centroid',kind).length);
+  assert.ok(results.size>=4);
+ }
+});
+test('both coefficients must be inferred, or two different pairs must work',()=>{
+ const values=[new Set(),new Set()];
+ for(const q of qs('vector-basis','independent')){
+  const [[a,b],[c,d],[x,y]]=coordinates(q.prompt);
+  assert.notEqual(a*d,b*c);
+  const [,s,t]=q.answer.match(/s=(-?\d+),t=(-?\d+)/).map(Number);
+  near(a*s+c*t,x);near(b*s+d*t,y);
+  assert.ok(q.working.includes(`$s=${s}$`)&&q.working.includes(`$t=${t}$`));
+  values[0].add(s);values[1].add(t);
+ }
+ for(const set of values)assert.ok(set.has(0)&&[...set].some(v=>v<0)&&set.size>=5);
+ for(const q of qs('vector-basis','dependent')){
+  const [[a,b],[c,d],[x,y]]=coordinates(q.prompt);
+  const pairs=coordinates(q.answer);
+  assert.equal(a*d,b*c);
+  assert.equal(pairs.length,2);
+  assert.notDeepEqual(pairs[0],pairs[1]);
+  for(const [s,t] of pairs){
+   near(a*s+c*t,x);near(b*s+d*t,y);
+   assert.ok(q.working.includes(`(${s},${t})`));
+  }
+ }
+});
+
 test('component operations, inner products, distances and intersections have checked answers',()=>{
  for(const [i,n] of ns.entries()){
   assert.equal(qs('vector-components','forward')[i].answer,`$(${2-n},${n+1})$。`);
@@ -100,7 +182,6 @@ test('component operations, inner products, distances and intersections have che
    near(c[1]+s*(d[1]-c[1]),n);
    assert.equal(crossing.answer.includes('交わりません'),![s,t].every(v=>v>=0&&v<=1));
   }
-  assert.equal(qs('vector-basis','independent')[i].answer,`$s=${n},t=2$。`);
   // Check the returned division points against the stated ratio, not the authoring formula.
   const internal=Number(qs('vector-division','internal')[i].answer.match(/\$(-?\d+)\$/)[1]);
   const external=Number(qs('vector-division','external')[i].answer.match(/\$(-?\d+)\$/)[1]);

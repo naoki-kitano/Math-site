@@ -1,8 +1,19 @@
 import {solved} from "./matha-authoring";
 import {C,S,m,q,nums,f} from "./mathc-authoring";
-function linear(n:number,dependent=false){
- return dependent?q(m`$\vec a=(1,2),\vec b=(2,4)$ とします。$s\vec a+t\vec b=(${n},${2*n})$ から $s,t$ は一通りに決まりますか。二通りの組で確かめなさい。`,m`決まりません。$(s,t)=(${n},0),(${n-2},1)$ はどちらも成り立ちます。`,"二本のベクトルが平行か調べます。",m`$\vec b=2\vec a$ なので $(s+2t)\vec a=${n}\vec a$、すなわち $s+2t=${n}$ という一つの条件だけです。$t=0$ と $t=1$ を選ぶと、対応する $s$ は $${n}$ と $${n-2}$ です。`):
- q(m`$\vec a=(1,1),\vec b=(1,-1)$ のとき、$(${n+2},${n-2})=s\vec a+t\vec b$ となる実数 $s,t$ を求めなさい。`,m`$s=${n},t=2$。`,"横と縦の成分をそれぞれ等しいと置きます。",m`$s+t=${n+2},s-t=${n-2}$。二式を足して $2s=${2*n}$、$s=${n}$。戻して $t=2$。二本が平行でないので、この表示は一意です。`);
+function independent(s:number,t:number){
+ const x=s+t,y=s-t;
+ return solved(m`$\vec a=(1,1),\vec b=(1,-1)$ のとき、$(${x},${y})=s\vec a+t\vec b$ となる実数 $s,t$ を求めなさい。`,
+  m`$s=${s},t=${t}$。`,"横と縦で成分を比べます。二式を足すと、どちらの文字が消えますか。",
+  m`横から $s+t=${x}$、縦から $s-t=${y}$。二式を足すと $t$ が消え、$2s=${2*s}$。よって $s=${s}$、最初の式に戻すと $t=${t}$。`);
+}
+const independentQuestions=[[3,2],[1,2],[2,-1],[-1,3],[0,4],[3,-2],[4,0],[5,-1]]
+ .map(([s,t])=>independent(s,t));
+function dependent(n:number){
+ const pairs=m`$(s,t)=(${n},0),(${n-2},1)$`;
+ return solved(m`$\vec a=(1,2),\vec b=(2,4)$ とします。$s\vec a+t\vec b=(${n},${2*n})$ を満たす実数の組 $(s,t)$ は一通りですか。一通りでなければ二組挙げなさい。`,
+  m`一通りではありません。例えば ${pairs}。`,
+  m`$\vec b$ を $\vec a$ の実数倍で表すと、条件はいくつ残りますか。`,
+  m`$\vec b=2\vec a$ なので、条件は $s+2t=${n}$ の一つです。$t=0,1$ とすると ${pairs}。一通りではありません。`);
 }
 function intersection(n:number,range=false){
  if(!range&&(n===3||n===1)){
@@ -39,12 +50,12 @@ function intersection(n:number,range=false){
 }
 export const vectorApplicationBanks=[
  C("平面ベクトル","vector-basis","二つのベクトルによる表示","成分を比べ、どれだけずつ使うかを求めます。",[m`$\vec0$ でなく平行でない二つの平面ベクトル $\vec a,\vec b$ があれば、任意のベクトルを $s\vec a+t\vec b$ と一通りに表せます。`,m`同じベクトルに二組の係数 $(s,t),(s',t')$ があるとします。二つの式を引くと $(s-s')\vec a=(t'-t)\vec b$。平行でない二方向で同じベクトルを作れるのは $\vec0$ だけなので、$s=s',t=t'$ です。`],m`平行でない二方向なら、同じベクトルを表す係数は一致します。平行な場合は、別の係数でも同じベクトルを表せます。`,[
-  {...S("independent","成分から係数を求める","横と縦の連立方程式を解きます。",nums.map(n=>linear(n))),
+  {...S("independent","成分から係数を求める","横と縦の連立方程式を解きます。",independentQuestions),
    example:{title:"二つの成分をそろえる",prompt:m`$\vec a=(1,1),\ \vec b=(2,-1)$ のとき、$(7,1)=s\vec a+t\vec b$ を満たす $s,t$ を求めなさい。`,steps:[
      {title:"",text:m`横は $s+2t$、縦は $s-t$。目標の $(7,1)$ と成分をそろえます。`,tex:m`s+2t=7,\quad s-t=1`},
      {title:"",text:m`二式の差から $3t=6$。よって $t=2,\ s=3$。二本は平行でないので、この組だけです。`,drawing:{kind:"vector-routes",task:{mode:"independent"}}},
    ]}},
-  {...S("dependent","係数が決まらない場合","平行だと一つの条件にまとまります。",nums.map(n=>linear(n,true))),
+  {...S("dependent","係数が決まらない場合","平行だと一つの条件にまとまります。",nums.map(dependent)),
    example:{title:"係数は一通り？",prompt:m`$\vec a=(1,2),\ \vec b=(2,4)$ とします。$s\vec a+t\vec b=(3,6)$ の $(s,t)$ は一通りですか。理由も答えなさい。`,steps:[
      {title:"",text:m`一通りではありません。$\vec b=2\vec a$ なので、$\vec a$ 二本を $\vec b$ に替えても終点は同じです。`,tex:m`(s,t)=(3,0),\ (1,1)`,drawing:{kind:"vector-routes",task:{mode:"dependent"}}},
    ]}}
