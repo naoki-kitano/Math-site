@@ -20,6 +20,7 @@ import {intersectionReview} from "./intersection-exercises";
 import {circleReview} from "./circle-exercises";
 import {lineGapReview} from "./line-gap-exercises";
 import {directionReview} from "./direction-exercises";
+import {countReview} from "./cubic-level";
 import {intervalReview} from "./interval-values";
 import {areaReview} from "./area-exercises";
 import {lineReview} from "./line-exercises";
@@ -959,18 +960,8 @@ export const practiceAlternatesM2 = {
   },
   // 章末確認：微分の考え
   "chapter-six-check-guided-closed-interval-extrema-1-v1": intervalReview({curve:[1,-3,0,1],bounds:[-1,1]}),
-  "chapter-six-check-practice-equation-root-count-1-v1": {
-    kind: "paper", first:{title:"増減が変わる点",text:m`左辺を $f(x)$ とすると、導関数の符号は $x=0,2$ を境に正、負、正です。`,tex:m`f'(x)=3x(x-2)`}, prompt: m`$x^3-3x^2+4=0$ の異なる実数解の個数を、関数の増減から求めなさい。`,
-    hint: m`左辺を $f(x)$ とし、増加する区間と減少する区間の境で、グラフが $x$ 軸のどちら側にあるか調べます。`,
-    title: "接点を一度だけ数える", reason: m`左では $-\infty$ から極大値 $f(0)=4$ まで増える間に $x$ 軸を一度横切ります。極小値 $f(2)=0$ で接し、その後は増えます。異なる実数解は $2$ 個です。`,
-    answer: m`$2$ 個。`,
-  },
-  "chapter-six-check-review-equation-root-count-1-v1": {
-    kind: "paper", first:{title:"増減が変わる点",text:m`左辺を $f(x)$ とすると、導関数の符号は $x=0,2$ を境に正、負、正です。`,tex:m`f'(x)=3x(x-2)`}, prompt: m`$x^3-3x^2+5=0$ の異なる実数解の個数を、関数の増減から求めなさい。`,
-    hint: m`左辺を $f(x)$ とし、増加する区間と減少する区間の境で、グラフが $x$ 軸のどちら側にあるか調べます。`,
-    title: "極小値も正なら交点は左に一つ", reason: m`極大値は $f(0)=5$、極小値は $f(2)=1$。$x\ge0$ では常に正です。$x<0$ では $-\infty$ から $5$ まで連続に増えるので、実数解は $1$ 個です。`,
-    answer: m`$1$ 個。`,
-  },
+  "chapter-six-check-practice-equation-root-count-1-v1": countReview([1,-3,0,4]),
+  "chapter-six-check-review-equation-root-count-1-v1": countReview([1,-3,0,5]),
   // 原始関数と不定積分
   "antiderivatives-guided-indefinite-1-v1": {
     kind: "paper", prompt: m`$\int 6x\,dx$ を求め、微分して確かめなさい。新しい次数と係数も書きなさい。`,

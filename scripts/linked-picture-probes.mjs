@@ -4423,7 +4423,61 @@ export async function sampleLinked(svg,{kind,task}){
     if(t===1)compare(attr("[data-fit]","cy"),attr("[data-given]","cy"));
     check(all("[data-tex]").map(n=>n.dataset.tex).includes(`(${at},${target})`),"unlabelled condition");
   }
+  function checkRootCount(t){
+    const [a,b,c,d]=task.curve;
+    const f=u=>a*u**3+b*u**2+c*u+d;
+    const half=Math.sqrt(b*b-3*a*c)/(3*a),middle=-b/(3*a);
+    const high=middle-half,low=middle+half;
+    const max=Math.max(f(high),0),min=Math.min(f(low),0);
+    const x=u=>161+54*(u-middle)/half,u=x=>middle+half*(x-161)/54;
+    const y=v=>49+114*(max-v)/(max-min);
+    const points=p=>p.getAttribute("d").replace(/[MC]/g,"").trim().split(/\s+/).map(Number);
+    const full=points(required("[data-underlay]"));
+    compare(full[1],189);compare(full[7],16);
+    const cuts=[u(full[0]),high,low,u(full[6])];
+    const inspect=(p,left,right)=>{
+      for(const s of [0,.18,.49,.83,1]){
+        const blend=i=>p[i]*(1-s)**3+3*p[i+2]*(1-s)**2*s+3*p[i+4]*(1-s)*s*s+p[i+6]*s**3;
+        const cursor=left+s*(right-left);
+        compare(blend(0),x(cursor));compare(blend(1),y(f(cursor)));
+      }
+    };
+    inspect(full,cuts[0],cuts[3]);
+    const extrema=all("[data-extreme]");
+    check(extrema.length===2,"both critical heights");
+    for(const [i,g] of extrema.entries()){
+      const v=cuts[i+1],label=g.querySelector("[data-tex]");
+      compare(val(g,"data-extreme"),v);
+      check(label.dataset.tex===`f(${v})=${f(v)}`,"critical value");
+      const box=label.closest("foreignObject");
+      compare(val(box,"x")+val(box,"width")/2,x(v));
+    }
+    let last=cuts[0],total=0,touch=0;
+    for(let i=0;i<3;i++){
+      const path=svg.querySelector(`[data-section="${i}"]`);
+      check(!!path===(t>.32*i),"wrong monotone section");
+      if(!path)continue;
+      const l=cuts[i],r=cuts[i+1],part=Math.min(1,(t-.32*i)/.28);
+      last=part===1?r:l+(r-l)*part;
+      inspect(points(path),l,last);
+      // The right endpoint belongs to the section just completed. The
+      // section starting at the same endpoint never counts it again.
+      if(part===1&&f(r)===0){total++;touch++;}
+      else if(f(l)*f(last)<0||f(l)!==0&&f(last)===0)total++;
+    }
+    const hits=all("[data-zero]");
+    check(hits.length===total,"axis intersections before the sweep "+total+" / "+hits.length);
+    check(all("[data-contact]").length===touch,"tangency marked once");
+    let previous=-Infinity;
+    for(const dot of hits){
+      const zero=u(val(dot,"cx"));
+      compare(f(zero),0);compare(val(dot,"cy"),y(0));
+      check(zero>previous&&zero<=last+1e-7,"root order");
+      previous=zero;
+    }
+  }
   function checkCubicLevel(t){
+    if(task.goal==="roots")return checkRootCount(t);
     const count=task.goal==="count",decreasing=task.goal==="decreasing";
     const [ox,oy,sx,sy]=count?[165,150,67,28]:decreasing?[168,119,77,13.5]:[42,169,118,29];
     const f=u=>decreasing?-(u**3)-2*u:u**3-3*u+(count?1:2);

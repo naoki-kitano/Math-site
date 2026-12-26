@@ -569,6 +569,47 @@ test("closed-interval exercises and next-day tasks include every tied point and 
   assert.deepEqual(counts,new Set([2,3,4]));
 });
 
+test("each crossing or contact on a monotone cubic is counted exactly once, including chapter and review questions",async()=>{
+  const {questionBank}=await loadContent("lessons");
+  const {rootPlot}=await loadContent("cubic-level");
+  const {polynomialTex}=await loadContent("../lib/polynomial-variation");
+  const qs=questionBank.filter(q=>q.family==="equation-root-count");
+  assert.equal(qs.length,9);
+  const totals=new Set();
+  const contacts=new Set();
+  for(const q of qs){
+    const {kind,task}=q.steps.at(-1).drawing;
+    assert.equal(kind,"cubic-level");assert.equal(task.goal,"roots");
+    const [a,b,c,d]=task.curve;
+    const f=x=>a*x**3+b*x*x+c*x+d;
+    const {turns,cuts,zeros,x,y}=rootPlot(task.curve);
+    assert.equal(q.prompt.split("$")[1],polynomialTex(task.curve)+"=0");
+    const [l,r]=turns;
+    assert.ok(l<r&&f(l)>f(r));
+    for(const u of turns){
+      assert.equal(3*a*u*u+2*b*u+c,0);
+      assert.ok(q.steps[1].tex.includes(`f(${u})=${f(u)}`));
+    }
+    assert.ok(x(cuts[0])>8&&x(cuts[3])<310);
+    assert.ok(Math.abs(y(f(cuts[0]))-189)<1e-7);
+    assert.ok(Math.abs(y(f(cuts[3]))-16)<1e-7);
+    const count=f(l)===0||f(r)===0?2:f(l)*f(r)<0?3:1;
+    assert.equal(zeros.length,count);
+    assert.equal(zeros.length,new Set(zeros).size);
+    assert.equal(q.answer,`$${count}$ 個。`);
+    assert.ok(q.steps.at(-1).text.includes(`$${count}$ 個`));
+    for(const u of zeros)assert.ok(Math.abs(f(u))<1e-7);
+    totals.add(count);
+    if(count===2){
+      const touch=f(l)===0?l:r;
+      assert.equal(zeros.filter(u=>u===touch).length,1);
+      assert.ok(q.steps.at(-1).text.includes(`$x=${touch}$`));
+      contacts.add(touch===l?"max":"min");
+    }
+  }
+  assert.equal(totals.size,3);assert.equal(contacts.size,2);
+});
+
 test("the crossings, answer ray and equality case agree with the cubic in each prompt",async()=>{
   const {lessons}=await loadContent("lessons");
   const {polynomialTex,valueAt,slopeAt}=await loadContent("../lib/polynomial-variation");

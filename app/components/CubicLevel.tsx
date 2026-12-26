@@ -1,6 +1,7 @@
 "use client";
-import {crossing,levelProblems,type LevelTask} from "../content/cubic-level";
-import {valueAt,slopeAt} from "../lib/polynomial-variation";
+import {crossing,levelProblems,rootPlot,type FixedLevel,type LevelTask} from "../content/cubic-level";
+import {valueAt,slopeAt,type Cubic} from "../lib/polynomial-variation";
+import {useMemo} from "react";
 import {useSweep} from "../lib/use-figure-motion";
 import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 
@@ -18,15 +19,49 @@ const captions={
   minimum:"xが0以上の部分をたどる。下から近づけた水平線は、x=1のときだけ高さ0で曲線に触れる。"
 };
 
-function Trace({goal,reduced}:LevelTask&{reduced:boolean}){
+// The two endpoint tangents determine the exact cubic segment.
+function segment(curve:Cubic,x:(u:number)=>number,y:(v:number)=>number){
+  return (a:number,b:number)=>{
+    const h=(b-a)/3;
+    const f=(u:number)=>valueAt(curve,u);
+    return `M${x(a)} ${y(f(a))} C${x(a+h)} ${y(f(a)+slopeAt(curve,a)*h)} ${x(b-h)} ${y(f(b)-slopeAt(curve,b)*h)} ${x(b)} ${y(f(b))}`;
+  };
+}
+
+function CountRoots({curve,reduced}:{curve:Cubic;reduced:boolean}){
+  const {turns,cuts,zeros,x,y}=useMemo(()=>rootPlot(curve),[curve]);
+  const f=(u:number)=>valueAt(curve,u);
+  const path=segment(curve,x,y);
+  const t=useSweep(reduced,5500);
+  const end=(i:number)=>cuts[i]+unit((t-.32*i)/.28)*(cuts[i+1]-cuts[i]);
+  const position=Math.max(...cuts.slice(0,-1).map((_,i)=>t>=.32*i?end(i):cuts[0]));
+  const spoken=`左から増加、減少、増加。極大値${f(turns[0])}、極小値${f(turns[1])}。`+
+    (turns.some(u=>f(u)===0)?"横軸に接する点は一度だけ数える。":"")+`横軸との共有点は${zeros.length}個。`;
+  return <svg role="img" aria-label={spoken} viewBox="0 0 340 232" data-time={t}>
+    <path d={`M10 ${y(0)}H309 M${x(0)} 9V191`} stroke={grey} fill="none" strokeWidth="1.5"/>
+    <Label x={324} y={y(0)} tex="x" width={28}/>
+    <Label x={x(0)+18} y={16} tex="y" width={30}/>
+    {turns.map(u=><g key={u} data-extreme={u}>
+      {u!==0&&<line x1={x(u)} x2={x(u)} y1={y(f(u))} y2="195" stroke={grey} strokeWidth="1.5" strokeDasharray="4 4"/>}
+      <Label x={x(u)} y={213} tex={`f(${u})=${f(u)}`} width={106} color={ink}/>
+    </g>)}
+    <path data-underlay="" d={path(cuts[0],cuts[3])} fill="none" stroke="#a1b5c7" strokeWidth="2.5"/>
+    {cuts.slice(0,-1).map((a,i)=>t>.32*i&&<path key={i} data-section={i}
+      d={path(a,end(i))} fill="none" stroke={i===1?ochre:teal} strokeWidth="3.2"/>)}
+    {turns.map(u=>f(u)!==0&&<rect data-turn={u} key={u} x={x(u)-4} y={y(f(u))-4} width="8" height="8" fill={ink}/>)}
+    {zeros.map((u,i)=>position>=u-1e-9&&<g key={i}>
+      {turns.includes(u)&&<circle data-contact="" cx={x(u)} cy={y(0)} r="9" fill="none" stroke="#514495" strokeWidth="1.6"/>}
+      <circle data-zero={i} cx={x(u)} cy={y(0)} r="5.5" fill="#514495" stroke="white" strokeWidth="1.3"/>
+    </g>)}
+  </svg>;
+}
+
+function Trace({goal,reduced}:FixedLevel&{reduced:boolean}){
   const {curve,left,right}=levelProblems[goal];
   const [ox,oy,sx,sy]=scales[goal];
   const x=(u:number)=>ox+sx*u,y=(v:number)=>oy-sy*v;
   const f=(u:number)=>valueAt(curve,u);
-  const path=(a:number,b:number)=>{
-    const h=(b-a)/3;
-    return `M${x(a)} ${y(f(a))} C${x(a+h)} ${y(f(a)+slopeAt(curve,a)*h)} ${x(b-h)} ${y(f(b)-slopeAt(curve,b)*h)} ${x(b)} ${y(f(b))}`;
-  };
+  const path=segment(curve,x,y);
   const t=useSweep(reduced,goal==="count"?5900:4200);
   const ends=goal==="count"?[left,-1,1,right]:[left,1,right];
   const split=unit((t-.02)/.32),extend=unit((t-.38)/.3),drop=unit((t-.7)/.21);
@@ -81,6 +116,6 @@ function Trace({goal,reduced}:LevelTask&{reduced:boolean}){
 
 export default function CubicLevel({task}:{task:LevelTask}){
   return <MovingFigure className="rate-picture" data-passage="cubic-level">
-    {reduced=><Trace {...task} reduced={reduced}/>}
+    {reduced=>task.goal==="roots"?<CountRoots curve={task.curve} reduced={reduced}/>:<Trace {...task} reduced={reduced}/>}
   </MovingFigure>;
 }
