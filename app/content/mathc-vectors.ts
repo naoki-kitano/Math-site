@@ -1,7 +1,7 @@
 import {C,S,calculationSkill,m,q,nums,pair,f,finish} from "./mathc-authoring";
 import {vectorApplicationBanks} from "./mathc-vector-applications";
 import {unitCondition,angleCondition} from "./mathc-conditions";
-import {endpointAngle,variedUnits} from "./content-audit-additions";
+import {endpointAngle,unitQuestion,variedUnits} from "./content-audit-additions";
 const chapter="平面ベクトル",sec=["向き・成分・長さ","内積と角度","点と図形"];
 function displacement(n:number,reverse=false){
  const a=[n,-1],b=[2,n],v=reverse?[n-2,-1-n]:[2-n,n+1];
@@ -28,9 +28,12 @@ function parallel(n:number){
  const yes=n%2===0,b=yes?[2*n,2]:[2*n,3];
  return q(m`$\vec0$ でないベクトル $\vec a=(${n},1),\vec b=${pair(b[0],b[1])}$ は平行ですか。理由も答えなさい。`,yes?m`平行。$\vec b=2\vec a$ だからです。`:"平行ではありません。両成分を同じ倍率で表せません。","横成分で決まる倍率が縦成分にも合うか確かめます。",m`横成分から倍率は $2$。縦成分は $2\cdot1=2$ ${yes?"となり一致します。":m`ですが、$\vec b$ の縦成分は $3$ なので一致しません。`}`);
 }
-function magnitude(n:number,unit=false){
- return q(m`$\vec a=(${3*n},${-4*n})$ ${unit?"と同じ向きの単位ベクトル":"の大きさ"}を求めなさい。`,unit?m`$\left(\frac35,-\frac45\right)$。`:m`$${5*n}$。`,unit?"まず大きさを求め、その値で両成分を割ります。":"直角三角形の斜辺として考えます。",m`$|\vec a|=\sqrt{(${3*n})^2+(-${4*n})^2}=${5*n}$。`+(unit?m`大きさが $0$ でないので $\frac{\vec a}{|\vec a|}=\left(\frac{${3*n}}{${5*n}},\frac{-${4*n}}{${5*n}}\right)=\left(\frac35,-\frac45\right)$。`:"大きさは非負です。"));
+function magnitude(n:number){
+ return q(m`$\vec a=(${3*n},${-4*n})$ の大きさを求めなさい。`,m`$${5*n}$。`,"直角三角形の斜辺として考えます。",m`$|\vec a|=\sqrt{(${3*n})^2+(-${4*n})^2}=${5*n}$。大きさは非負です。`);
 }
+// Scaling alone would give the same unit vector in every follow-up question.
+const unitQuestions=[[9,-12],[-4,3],[6,8],[12,-5],[-8,-15],[15,-8],[-10,24],[-7,-24]]
+ .map(([x,y])=>unitQuestion(x,y));
 function dot(n:number,geometry=false){
  return geometry?q(m`$|\vec a|=${n},|\vec b|=4$、なす角 $120^\circ$ のとき、$\vec a\cdot\vec b$ を求めなさい。`,m`$${-2*n}$。`,"長さ同士の積に、なす角の余弦を掛けます。",m`$\vec a\cdot\vec b=${n}\cdot4\cos120^\circ=${n}\cdot4\cdot\left(-\frac12\right)=${-2*n}$。内積は負にもなります。`):
  q(m`$\vec a=(${n},-2),\vec b=(3,${n})$ の内積を求めなさい。`,m`$${n}$。`,"同じ位置の成分を掛け、その二つを足します。",m`$\vec a\cdot\vec b=${n}\cdot3+(-2)\cdot${n}=${n}$。答えはベクトルではなく数です。`);
@@ -101,7 +104,7 @@ export const vectorBanks=[
    example:{title:"成分から長さを読む",prompt:m`$\vec a=(5,-12)$ の大きさを求めなさい。`,steps:[
      {title:"",text:m`下へ $12$ 進むので、縦の辺の長さは $12$。斜辺の長さを三平方の定理で求めます。`,tex:m`|\vec a|=\sqrt{5^2+(-12)^2}=13`,drawing:{kind:"vector-steps",task:{mode:"length"}}},
    ]}},
-  {...calculationSkill("unit","長さを一にする",m`長さが $0$ でないことを確かめて割ります。`,nums.map(n=>magnitude(n,true))),
+  {...calculationSkill("unit","長さを一にする",m`長さが $0$ でないことを確かめて割ります。`,unitQuestions),
    example:{title:"同じ向きで長さを 1 にする",prompt:m`$\vec a=(5,-12)$ と同じ向きの単位ベクトルを求めなさい。`,steps:[
      {title:"",text:m`長さは $13$。両成分を $13$ で割ると、向きを保って長さだけを $1$ にできます。`,tex:m`\frac{\vec a}{13}=\left(\frac5{13},-\frac{12}{13}\right)`,drawing:{kind:"vector-steps",task:{mode:"unit"}}},
    ]}},

@@ -3,8 +3,14 @@ import {C,S,calculationSkill,m,q,nums,finish} from "./mathc-authoring";
 import {spaceAngle,planeMembership} from "./mathc-extra-skills";
 const chapter="空間ベクトル",sec=["座標と演算","点・直線・平面"];
 function coordinate(n:number,dist=false){
- const x=n===2?3:n,y=x===3?4:-2;
- const z=({2:-3,4:-3,5:1,6:5,7:-2,8:4} as Record<number,number>)[n]??3;
+ const x=n,y=x===3?4:-2;
+ if(!dist&&n===2){
+  const answer=m`どちらも $H(3,4,0)$、距離は $3$。$z$ 座標の絶対値が等しいからです。`;
+  return q(m`点 $P(3,4,-3)$、$Q(3,4,3)$ から $xy$ 平面に下ろした垂線の足を求め、平面までの距離が等しいかを式で確かめなさい。`,
+   answer,m`どちらの点でも、足を求めるときに変わるのは $z$ 座標だけです。`,
+   m`$x,y$ は共通で、足はどちらも $H(3,4,0)$。距離は $z$ 座標の差の絶対値なので、$PH=|-3-0|=3$、$QH=|3-0|=3$ です。`);
+ }
+ const z=({4:-3,5:1,6:5,7:-2,8:4} as Record<number,number>)[n]??3;
  return dist?q(m`$A(1,2,3),B(${n+1},4,5)$ の距離を求めなさい。`,m`$AB=${root(n*n+8)}$。`,"三方向それぞれの差を二乗して足します。",m`$\overrightarrow{AB}=(${n},2,2)$ より $AB=\sqrt{${n}^2+2^2+2^2}=${root(n*n+8)}$。`):
  q(m`点 $P(${x},${y},${z})$ から $xy$ 平面へ垂線を下ろした足 $H$ と、距離 $PH$ を求めなさい。`,m`$H(${x},${y},0)$、$PH=${Math.abs(z)}$。`,m`垂線に沿って変わるのはどの座標ですか。距離は座標の差の絶対値です。`,m`$xy$ 平面は $z=0$。$x,y$ は変わらないので $H(${x},${y},0)$。$PH=|${z}-0|=${Math.abs(z)}$ です。`);
 }

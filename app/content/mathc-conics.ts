@@ -3,8 +3,7 @@ import {root} from "./math1-trig-authoring";
 import {C,S,m,q,nums,f,finish} from "./mathc-authoring";
 import {ellipseTangent,hyperbolaTangent} from "./mathc-extra-skills";
 const chapter="二次曲線",sec=["距離から曲線へ","位置と共有点"];
-function parabola(n:number,vertical=false){
- const p=n%2?n:-n;
+function parabola(p:number,vertical=false){
  return q(m`放物線 $${vertical?`x^2=${4*p}y`:`y^2=${4*p}x`}$ の焦点と準線を求めなさい。`,vertical?m`焦点 $(0,${p})$、準線 $y=${-p}$。`:m`焦点 $(${p},0)$、準線 $x=${-p}$。`,"二乗されていない文字が軸の方向です。係数を四で割ります。",m`$4p=${4*p}$ より $p=${p}$。`+(vertical?m`$x^2=4py$ の焦点は $(0,p)$、準線は $y=-p$。`:m`$y^2=4px$ の焦点は $(p,0)$、準線は $x=-p$。`));
 }
 function ellipse(n:number,vertical=false){
@@ -20,6 +19,11 @@ function shift(n:number,ellipseCase=false){
  q(m`放物線 $(y+1)^2=4(x-${n})$ の頂点、焦点、準線を求めなさい。`,m`頂点 $(${n},-1)$、焦点 $(${n+1},-1)$、準線 $x=${n-1}$。`,"元の放物線の特徴を、同じ移動量だけ動かします。",m`$y^2=4x$ を $(${n},-1)$ だけ移動しています。焦点 $(1,0)$、準線 $x=-1$ も一緒に動かします。`);
 }
 function intersection(n:number,none=false){
+ if(!none&&n===1){
+  return q(m`円 $x^2+y^2=9$ と直線 $x=-1$ の共有点をすべて求めなさい。`,
+   m`$\left(-1,\pm 2\sqrt{2}\right)$。`,"固定された座標を円の式に入れ、もう一方の座標を求めます。",
+   m`$x=-1$ を代入すると $y^2=9-(-1)^2=8$。二乗すると $8$ になる数は正負二つあるので、$y=\pm 2\sqrt{2}$ です。`);
+ }
  const a=n+1,k=none?a+1:n;
  return q(m`円 $x^2+y^2=${a*a}$ と直線 $x=${k}$ の共有点をすべて求めなさい。`,none?"共有点はありません。":m`$\left(${k},\pm${root(a*a-k*k)}\right)$。`,"一方の式をもう一方に代入し、実数の座標を持つか調べます。",m`$y^2=${a*a}-${k*k}=${a*a-k*k}$。`+(none?"実数の二乗は非負なので、成り立ちません。":n===nums[0]?m`正なので正負二つの平方根を取ります。$x=${k}$ と $y=\pm${root(a*a-k*k)}$ を戻すと、$${k}^2+(\pm${root(a*a-k*k)})^2=${a*a}$ となります。`:"正なので正負二つの平方根があり、両方を元の式に戻して確認します。"));
 }
@@ -29,9 +33,9 @@ function tangent(n:number,ellipseCase=false){
 }
 export const conicBanks=[
  C(chapter,"parabola","放物線の焦点と準線","一点と一直線からの距離が等しい点を集めます。",[m`焦点 $(p,0)$ と準線 $x=-p$、$p\ne0$ からの距離が等しい点 $(x,y)$ は $\sqrt{(x-p)^2+y^2}=|x+p|$ を満たします。`,m`両辺は非負なので二乗しても同値。整理すると $y^2=4px$ です。頂点は原点、軸は $x$ 軸。$p$ が負なら左に開きます。`],m`準線までの距離は垂線の長さです。頂点は、焦点とそこから準線に下ろした垂線の足との中点です。`,[
-  {...S("horizontal","横に開く放物線",m`係数から $p$ を求め、焦点の座標を決めます。`,nums.map(n=>parabola(n))),
+  {...S("horizontal","横に開く放物線",m`係数から $p$ を求め、焦点の座標を決めます。`,[3,1,-2,-4,5,-6,7,-8].map(p=>parabola(p))),
    example:focalExample(false,3)},
-  {...S("vertical","縦に開く放物線","二つの座標の役割を交換します。",nums.map(n=>parabola(n,true))),
+  {...S("vertical","縦に開く放物線","二つの座標の役割を交換します。",[3,-1,-2,-4,5,-6,7,-8].map(p=>parabola(p,true))),
    example:focalExample(true,-5)}
  ],sec[0]),
  C(chapter,"ellipse","楕円の軸と焦点","二つの焦点までの距離の和が一定になる曲線です。",[m`焦点 $(\pm c,0)$ までの距離の和が $2a$、$a>c>0$ のとき楕円になります。$b^2=a^2-c^2$ と置くと $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$。`,m`距離を $d_1,d_2$ とすると $d_1+d_2=2a$、二乗の差から $d_1-d_2=\frac{2cx}{a}$（左の焦点からを $d_1$ とする）。よって $d_1=a+\frac{cx}{a}$ を二乗して標準形へ整理できます。逆に標準形では $|x|\leqq a$ なのでこの二つの距離の式は正となり、元の和に戻ります。`],m`長軸の両端では二距離の和が長軸の長さ $2a$ になります。短軸の端では両方の距離が $a$ なので $c^2=a^2-b^2$ です。`,[

@@ -1,5 +1,5 @@
 import {ellipseTrace,polarEquationExample,polarExample,traceExample} from "./parametric-constructions";
-import {C,S,m,q,nums,finish} from "./mathc-authoring";
+import {C,S,m,q,nums,finish,type Q} from "./mathc-authoring";
 const chapter="媒介変数と極座標",sec=["媒介変数","極座標と曲線"];
 function eliminate(n:number,restricted=false){
  return restricted?q(m`$x=t^2,y=t+${n}$、$t\geqq0$ のとき、点 $(x,y)$ の軌跡を条件付きの式で表しなさい。`,m`$x=(y-${n})^2$、$y\geqq${n}$。`,"文字を消した後も、元の実数の範囲を残します。",m`$t=y-${n}$ より $x=(y-${n})^2$。$t\geqq0$ は $y\geqq${n}$。逆にこの条件を満たす点には $t=y-${n}\geqq0$ が対応します。`):
@@ -20,7 +20,17 @@ function polar(n:number,inverse=false){
  return inverse?q(m`直交座標 $(-${n},0)$ を、$r\geqq0,0\leqq\theta<2\pi$ の極座標で表しなさい。`,m`$(r,\theta)=(${n},\pi)$。`,"原点からの距離と、正の横軸からの角度に分けます。",m`距離は $r=${n}$。負の横軸上なので $\theta=\pi$。$r\cos\theta=-${n},r\sin\theta=0$ と確かめられます。`):
  q(m`極座標 $(r,\theta)=\left(${2*n},\frac\pi3\right)$ を直交座標で表しなさい。`,m`$(x,y)=(${n},${n===1?"":n}\sqrt3)$。`,"横は余弦、縦は正弦を掛けます。",m`$x=${2*n}\cos\frac\pi3=${n}$、$y=${2*n}\sin\frac\pi3=${n===1?"":n}\sqrt3$。`);
 }
-function polarEquation(n:number,circle=false){
+function polarEquation(n:number,circle=false):Q{
+ if(circle&&n===1){
+  const first=m`両辺に $r$ を掛けると $r^2=-2r\cos\theta$。$x^2+y^2=-2x$ で平方を作ります。`;
+  const circleTex="(x+1)^2+y^2=1";
+  const origin=m`$r>0$ なら両辺を $r$ で割って元に戻せます。$r=0$ のときも、$\theta=\frac\pi2$ なら元の式を満たすので、原点も含まれます。`;
+  return {...q(m`$r\geqq0$ とします。極方程式 $r=-2\cos\theta$ の表す曲線を直交座標の式で表し、原点が含まれるか答えなさい。`,
+   m`$${circleTex}$。原点も含まれます。`,m`両辺に $r$ を掛けて $r^2$ と $r\cos\theta$ を作ります。`,
+   m`${first} $${circleTex}$。${origin}`),
+   steps:[{title:"",text:first,tex:circleTex},{title:"原点を元の式で確かめる",text:origin}],
+   answerInWorking:true,answerInSteps:true};
+ }
  return circle?q(m`$r\geqq0$ とします。極方程式 $r=${2*n}\cos\theta$ の表す曲線を直交座標の式で表し、原点が含まれるか答えなさい。`,m`$(x-${n})^2+y^2=${n*n}$。原点も含まれます。`,m`両辺に距離を掛け、二乗の和と横座標に置き換えます。$0$ で割らないようにします。`,m`$r^2=${2*n}r\cos\theta$ より $x^2+y^2=${2*n}x$。原点以外では $r>0$ なので逆に割って元へ戻せます。原点も $r=0,\theta=\frac\pi2$ で元の式を満たします。`):
  q(m`極方程式 $r\cos\theta=${n}$ を直交座標で表し、その図形を答えなさい。ただし $r\geqq0$。`,m`直線 $x=${n}$。`,"距離と余弦の積は横座標です。",m`$x=r\cos\theta$ より $x=${n}$。直線上の任意の点に距離と偏角を対応させれば、元の式を満たします。`);
 }

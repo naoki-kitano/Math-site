@@ -102,9 +102,11 @@ test('varied unit vectors and frequencies stay varied during later review, not o
   }
  }
  // New exercises use independently checked directions, lengths, and ratios.
- for(const [i,[x,y,r]]of [[4,3,5],[-3,4,5],[0,-2,2],[5,12,13],[-4,-3,5],[1,0,1]].entries()){
+ for(const [i,[x,y,r]]of [[8,15,17],[-3,4,5],[0,-2,2],[5,12,13],[-4,-3,5],[1,0,1]].entries()){
   assert.equal(Math.hypot(x,y),r);assert.ok(Math.abs(Math.hypot(x/r,y/r)-1)<1e-12);
-  assert.ok(exerciseById[`mc-vector-length-unit-varied-${i+1}-v1`]);
+  const item=exerciseById[`mc-vector-length-unit-varied-${i+1}-v1`];
+  assert.ok(item.prompt.includes(`(${x},${y})`));
+  assert.ok(item.steps.some(s=>s.text.includes(`=${r}>0`)));
  }
 });
 test('endpoint angles and zero arguments occur in independent chapter practice as well as repair',()=>{

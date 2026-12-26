@@ -82,7 +82,10 @@ test('component operations, inner products, distances and intersections have che
   assert.equal(qs('vector-dot','components')[i].answer,`$${dot}$。`);
   near(Math.hypot(3*n,-4*n),5*n);
   assert.equal(qs('vector-length','length')[i].answer,`$${5*n}$。`);
-  assert.match(qs('vector-length','unit')[i].answer,/\\frac35,-\\frac45/);
+  const unit=qs('vector-length','unit')[i];
+  const [x,y]=unit.prompt.match(/-?\d+/g).map(Number),length=Math.round(Math.hypot(x,y));
+  near(x*x+y*y,length**2);
+  assert.ok(unit.working.includes(`=${length}>0`));
   near(Math.acos((n*(n%2?n:-n))/(n*Math.hypot(n,n)))*180/Math.PI,n%2?45:135);
   assert.equal(qs('vector-angle','angle')[i].answer,`$${n%2?45:135}^\\circ$。`);
   assert.equal(qs('space-dot','dot')[i].answer,`$${[n,1,-2].reduce((s,v,j)=>s+v*[2,-n,3][j],0)}$。`);
@@ -109,6 +112,25 @@ test('component operations, inner products, distances and intersections have che
   assert.ok(outside.working.includes(external<1?'$A$ の左':'$B$ の右'));
  }
 });
+test('practice and the reminder vary direction, including in the previous review queue',()=>{
+ const items=exercises.filter(e=>e.lesson==="mc-vector-length"&&e.family==="unit");
+ const sample=qs('vector-length','unit')[0];
+ const directions=new Set();
+ for(const item of [sample,...items]){
+  const [x,y]=item.prompt.match(/-?\d+/g).map(Number),r=Math.round(Math.hypot(x,y));
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  const fraction=n=>{
+   const d=gcd(Math.abs(n),r),a=n/d,b=r/d;
+   return b===1?String(a):`${a<0?"-":""}\\frac{${Math.abs(a)}}{${b}}`;
+  };
+  assert.equal(x*x+y*y,r*r);
+  assert.equal(item.answer,`$\\left(${fraction(x)},${fraction(y)}\\right)$。`);
+  assert.ok(!directions.has(item.answer),item.prompt);
+  directions.add(item.answer);
+ }
+ assert.ok(items.length>7);
+});
+
 test('complex rotations and all roots agree with independent Cartesian computations',()=>{
  const mul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c];
  const fmt=(a,b)=>!a?(!b?'0':b===1?'i':b===-1?'-i':b+'i'):!b?''+a:`${a}${b>0?'+':'-'}${Math.abs(b)===1?'':Math.abs(b)}i`;
@@ -121,15 +143,18 @@ test('complex rotations and all roots agree with independent Cartesian computati
    assert.equal(qs('complex-rotation',family)[i].answer,`$w=${fmt(...v)}$。`);
   }
   for(const negative of [false,true]){
-   const k=n%2?3:4,answer=qs('complex-roots',negative?'negative':'positive')[i].answer;
+   const k=n%2?3:4,r=!negative&&n===1?2:n;
+   const {prompt,answer}=qs('complex-roots',negative?'negative':'positive')[i];
+   assert.ok(prompt.includes(`z^{${k}}=${(negative?-1:1)*r**k}$`));
+   assert.ok(answer.startsWith(`$z=${r===1?"":r}(`));
    const angles=answer.split('\\theta=')[1].split('$')[0].split(',').map(t=>{
     const frac=t.match(/\\frac\{(\d+)\}\{(\d+)\}/);return (frac?Number(frac[1])/Number(frac[2]):t==='\\pi'?1:Number(t.replace('\\pi','')))*Math.PI;
    });
    assert.equal(angles.length,k);
    assert.equal(new Set(angles.map(a=>a.toFixed(8))).size,k);
    for(const theta of angles){
-    let z=[1,0];for(let j=0;j<k;j++)z=mul(z,[n*Math.cos(theta),n*Math.sin(theta)]);
-    near(z[0],(negative?-1:1)*n**k);near(z[1],0);
+    let z=[1,0];for(let j=0;j<k;j++)z=mul(z,[r*Math.cos(theta),r*Math.sin(theta)]);
+    near(z[0],(negative?-1:1)*r**k);near(z[1],0);
    }
   }
  }
@@ -150,10 +175,15 @@ test('curve conditions, focal geometry and tangent equations checked independent
   // Substitution gives y²-4ny+4n²=(y-2n)², a repeated root.
   for(const y of [-2,0,2*n,7])near(y*y-4*(n*y-n*n),(y-2*n)**2);
   assert.ok(qs('parametric-elimination','range')[i].answer.includes(`y\\geqq${n}`));
-  assert.ok(qs('polar-equation','circle')[i].answer.includes('原点も含まれます'));
+  const polar=qs('polar-equation','circle')[i],center=n===1?-1:n;
+  assert.ok(polar.prompt.includes(`r=${2*center}\\cos`));
+  assert.ok(polar.answer.includes('原点も含まれます'));
+  assert.ok(polar.answer.includes(`(x${center<0?"+":"-"}${n})^2+y^2=${n*n}`));
   for(const t of [-1,0,1]){
-   const r=2*n*Math.cos(t),x=r*Math.cos(t),y=r*Math.sin(t);
-   near((x-n)**2+y*y,n*n);
+   const angle=center<0?Math.PI+t:t;
+   const r=2*center*Math.cos(angle),x=r*Math.cos(angle),y=r*Math.sin(angle);
+   assert.ok(r>0);
+   near((x-center)**2+y*y,n*n);
   }
  }
  for(const slug of ['ellipse','hyperbola','parabola']){
@@ -476,7 +506,14 @@ test('the signs, projected foot and sloped-plane decisions follow the actual coo
  assert.ok(outside.some(e=>e.answer.includes('左')));
  assert.ok(outside.some(e=>e.answer.includes('右')));
  for(const item of qs('space-coordinates','projection')){
-  const [[x,y,z]]=coordinates(item.prompt);
+  const [[x,y,z],other]=coordinates(item.prompt);
+  if(other){
+   assert.deepEqual(other,[x,y,-z]);
+   assert.ok(item.answer.includes(`座標の絶対値`));
+   assert.ok(item.working.includes(`PH=|${z}-0|=${Math.abs(z)}`));
+   assert.ok(item.working.includes(`QH=|${other[2]}-0|=${Math.abs(z)}`));
+   continue;
+  }
   assert.equal(item.answer,`$H(${x},${y},0)$、$PH=${Math.abs(z)}$。`);
   assert.ok(item.working.includes(`|${z}-0|=${Math.abs(z)}`));
  }
@@ -626,7 +663,9 @@ test('diagrams and opening examples agree on the displacement, foot and intersec
  assert.match(foot.steps.map(s=>s.text).join(''),/H\(2,0,3\)/);
  assert.ok(projection[0].prompt.includes('P(3,4,3)'));
  assert.ok(projection[2].prompt.includes('P(3,4,-3)'));
- assert.equal(projection[0].answer,projection[2].answer);
+ assert.ok(projection[2].prompt.includes('Q(3,4,3)'));
+ assert.notEqual(projection[0].answer,projection[2].answer);
+ assert.deepEqual(coordinates(projection[2].answer),[[3,4,0]]);
  assert.deepEqual(coordinates(projection[0].answer),[[3,4,0]]);
  const division=scenes['mc-vector-division'].steps;
  assert.match(division[3].text,/2:1/);
@@ -722,4 +761,21 @@ test("each complex number sets both signed coordinates and the direction of its 
    }
  }
  assert.ok(shown.length>=30);
+});
+
+test('the first independent choices change the sign, radius or fixed coordinate',()=>{
+ const axis=qs('complex-polar','axis')[1];
+ assert.ok(axis.prompt.includes('z=-i'));
+ assert.ok(axis.answer.includes(String.raw`\frac{3\pi}{2}`));
+ const vertical=qs('parabola','vertical')[1];
+ assert.ok(vertical.prompt.includes('x^2=-4y'));
+ assert.equal(vertical.answer,'焦点 $(0,-1)$、準線 $y=1$。');
+ for(const x of [-4,0,2]){
+  const y=-x*x/4;
+  near(Math.hypot(x,y+1),Math.abs(y-1));
+ }
+ const cut=qs('conic-intersection','two')[1];
+ assert.ok(cut.prompt.includes('x^2+y^2=9')&&cut.prompt.includes('x=-1'));
+ assert.ok(cut.answer.includes(String.raw`-1,\pm 2\sqrt{2}`));
+ for(const sign of [-1,1])near((-1)**2+(sign*2*Math.sqrt(2))**2,9);
 });

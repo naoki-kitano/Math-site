@@ -27,6 +27,11 @@ function difference(n:number,distance=false){
  q(m`点 $z=${complex(a,b)}$ を、横に $-1$、縦に $3$ 移動した点を表す複素数を求めなさい。`,m`$${complex(a-1,5)}$。`,"移動量を複素数にして足します。",m`$(${complex(a,b)})+(-1+3i)=${complex(a-1,5)}$。`);
 }
 function polar(n:number,axis=false){
+ if(axis&&n===1){
+  return q(m`$z=-i$ を $0\leqq\theta<2\pi$ の偏角で極形式にしなさい。`,
+   m`$\cos\frac{3\pi}{2}+i\sin\frac{3\pi}{2}$。`,"負の虚軸を、正の実軸から反時計回りに測ります。",
+   m`$|-i|=1$。真下を向く角 $-\frac{\pi}{2}$ は指定範囲の外です。一周分を足すと $\theta=-\frac{\pi}{2}+2\pi=\frac{3\pi}{2}$ です。`);
+ }
  const a=axis?0:(n%2?-n:n),b=axis?(n%2?n:-n):n;
  const theta=axis?(b>0?m`\frac\pi2`:m`\frac{3\pi}2`):(a>0?m`\frac\pi4`:m`\frac{3\pi}4`);
  const r=axis?String(n):`${n===1?"":n}\\sqrt2`;
@@ -40,9 +45,9 @@ function power(n:number,inverse=false){
  const k=n+1,r=inverse?f(1,2**k):String(2**k),t=inverse?-k:k;
  return q(m`$z=2\left(\cos\frac\pi3+i\sin\frac\pi3\right)$ とします。$z^{${inverse?-k:k}}$ を極形式で表しなさい。`,m`$${r}\Bigl(\cos\left(${pi(t,3)}\right)+i\sin\left(${pi(t,3)}\right)\Bigr)$。`,inverse?m`$0$ でないことを確かめ、絶対値は負の整数乗、偏角は負の整数倍にします。`:"絶対値は累乗し、偏角は指数倍します。",m`$|z|=2\ne0$。絶対値は $2^{${inverse?-k:k}}=${r}$、偏角は $(${inverse?-k:k})\cdot\frac\pi3=${pi(t,3)}$。偏角が一周を越えても極形式として使えます。`);
 }
-function roots(n:number,negative=false){
- const k=n%2?3:4,r=n,theta=negative?m`\pi`:"0",forms=Array.from({length:k},(_,j)=>pi((negative?1:0)+2*j,k));
- return q(m`$z^{${k}}=${negative?"-":""}${r**k}$ の複素数解をすべて極形式で表しなさい。`,m`$z=${r}(\cos\theta+i\sin\theta)$、$\theta=${forms.join(",")}$。`,"絶対値の根だけでなく、一周分の異なる偏角をすべて数えます。",m`$|z|^{${k}}=${r**k}$ より $|z|=${r}$。偏角は $\frac{${theta}+2j\pi}{${k}}$、$j=${Array.from({length:k},(_,j)=>j).join(",")}$。これらは異なる $${k}$ 個で、偏角を $${k}$ 倍すると、元の偏角と $2\pi$ の整数倍だけ異なる角になり、同じ向きを表します。`);
+function roots(r:number,negative=false,k=r%2?3:4){
+ const theta=negative?m`\pi`:"0",forms=Array.from({length:k},(_,j)=>pi((negative?1:0)+2*j,k));
+ return q(m`$z^{${k}}=${negative?"-":""}${r**k}$ の複素数解をすべて極形式で表しなさい。`,m`$z=${r===1?"":r}(\cos\theta+i\sin\theta)$、$\theta=${forms.join(",")}$。`,"絶対値の根だけでなく、一周分の異なる偏角をすべて数えます。",m`$|z|^{${k}}=${r**k}$ より $|z|=${r}$。偏角は $${k}$ 倍すると $${theta}$ と同じ向きになります。一周分ずつ足してから $${k}$ で割ると、$\theta=\frac{${negative?m`\pi+`:""}2j\pi}{${k}}$。$j=${Array.from({length:k},(_,j)=>j).join(",")}$ で一周分の解がそろいます。`);
 }
 function rotationSteps(n:number,clockwise=false){
  const center=complex(1,2),factor=clockwise?"-i":"i",turned=clockwise?complex(1,-n):complex(-1,n),answer=clockwise?complex(2,2-n):complex(0,n+2);
@@ -119,7 +124,7 @@ export const complexBanks=[
    ]}}
  ],sec[1]),
  C(chapter,"complex-roots","複素数の累乗根","一周を等しく分け、解を落とさずに数えます。",[m`$n$ は正の整数、$R=|w|>0$ とし、$w=R(\cos\phi+i\sin\phi)$ と表します。累乗すると偏角が $n$ 倍になるため、$n\theta=\phi+2k\pi$ を満たす角を探します。$w$ の $n$ 乗根は、絶対値 $\sqrt[n]{R}$、偏角 $\frac{\phi+2k\pi}{n}$、$k=0,\ldots,n-1$ の $n$ 個です。`,m`隣り合う偏角の差は $\frac{2\pi}{n}$ で、一周を $n$ 等分します。$k=n$ 以降は既に得た点と重なるので、この $n$ 個がすべての解です。実数の正の根だけを答えると複素数解を落としてしまいます。$w=0$ なら解は $z=0$ だけです。`],m`$n$ 乗して同じ向きに戻る根は、原点中心の円上に $\frac{2\pi}{n}$ 間隔で並びます（右辺は $0$ 以外）。`,[
-  {...S("positive","正の実数の累乗根",m`偏角 $0$ に一周の整数倍を足してから割ります。`,nums.map(n=>roots(n))),
+  {...S("positive","正の実数の累乗根",m`偏角 $0$ に一周の整数倍を足してから割ります。`,nums.map(n=>n===1?roots(2,false,3):roots(n))),
    example:{title:"最初の向きから一周を三等分",steps:[
      {title:"",text:m`$|z|^3=27$ なので半径は $3$。三乗で偏角は $3$ 倍。$0$ から $\frac{2\pi}{3}$ ずつ進むと、$3$ 点で一周します。`,tex:m`\begin{gathered}z=3(\cos\theta+i\sin\theta)\\ \theta=0,\ \frac{2\pi}{3},\ \frac{4\pi}{3}\end{gathered}`,drawing:{kind:"complex-steps",task:{mode:"positive"}}},
    ]}},
