@@ -480,6 +480,40 @@ test('graph path counting and visual geometry',()=>{
   near(3*v-2*u,dir?-13:13);
  }
 });
+test('use the stated times and only the listed directed edges in both stages of a route answer',async()=>{
+ const {middleStops}=await get('chart-constructions');
+ const cases=exercises.filter(x=>/mc-discrete-graph-(shortest|two-step)-/.test(x.id));
+ assert.ok(cases.some(e=>e.lesson==='mc-representation-check'));
+ const possibilities=new Set();
+ for(const row of cases){
+  assert.equal(row.answerInSteps,true,row.id);
+  const task=row.steps[0].drawing.task;
+  if(row.id.includes('shortest')){
+   const [ab,bc,ac]=[...row.prompt.matchAll(/(?:AB|BC|AC)=(\d+)/g)].map(m=>Number(m[1]));
+   assert.deepEqual(task,{mode:'trips',ab,bc,ac},row.id);
+   const route=ab+bc<ac?'A\\to B\\to C':'A\\to C';
+   possibilities.add(route);
+   assert.ok(row.steps[0].text.includes('$'+route+'$')&&
+    row.steps[0].text.includes('$'+Math.min(ac,ab+bc)+'$ 分で最短'),row.id);
+   continue;
+  }
+  const vertices=row.prompt.match(/頂点 \$([A-D,]+)\$/)[1].replaceAll(',','');
+  const edges=[...row.prompt.matchAll(/([A-D])\\to ([A-D])/g)].map(m=>m[1]+m[2]);
+  const minutes=Number(row.prompt.match(/移動時間は \$(\d+)\$/)[1]);
+  assert.deepEqual(task,{mode:'roads',vertices,edges,minutes},row.id);
+  const second=row.steps[1];
+  assert.deepEqual(second.drawing.task,{...task,mode:'pairs'},row.id);
+  const valid=edges.filter(e=>e.startsWith('A')&&edges.includes(e[1]+'C')).map(e=>e[1]);
+  const {pairs,via}=middleStops(task);
+  assert.deepEqual(via,valid,row.id);
+  assert.equal(pairs.map(p=>p.name).join(''),vertices,row.id);
+  for(const p of via)assert.ok(row.steps[0].text.includes('A\\to '+p+'\\to C'),row.id);
+  assert.equal(second.tex,'(M^2)_{AC}='+Array.from(vertices,v=>Number(valid.includes(v))).join('+')+'='+valid.length,row.id);
+  assert.ok(second.text.includes('$'+valid.length+'$ 通り')&&second.text.includes('='+2*minutes+'$ 分'),row.id);
+  possibilities.add(vertices);
+ }
+ assert.deepEqual(possibilities,new Set(['A\\to B\\to C','A\\to C','ABC','ABCD']));
+});
 test('non-applicability repairs remain separate from calculation in chapter checks',()=>{
  for(const [slug,family,condition]of [['vector-length','existence',/対象のベクトルが \$\\vec0\$ でない/],['vector-angle','angle-condition',/内積が \$0\$ でも、角度が定まるとは限りません/],['complex-polar','argument-condition',/範囲/]]){
   const b=banks.find(b=>b.lesson.slug==='mc-'+slug),help=b.lesson.supplements.find(s=>s.id===family);

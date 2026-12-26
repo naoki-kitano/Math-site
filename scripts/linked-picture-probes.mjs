@@ -114,10 +114,12 @@ export async function sampleLinked(svg,{kind,task}){
       ]:task.mode==="multiply"?[0,task.value,task.value*Math.abs(task.factor),task.value*task.factor]:[0,-3,-3,-6,-3,-9,-3];
       check(labels.map(n=>n.name).join(",")===values.join(","),"signed numbers and ticks");
     }else if(kind==="chart-steps"){
-      check(labels.length===({requests:9,bubble:4,week:5,table:4,dimensions:27,trips:3,roads:4,pairs:18})[task.mode],"quantities and scale");
+      const vertices=task.vertices??"ABCD";
+      check(labels.length===({requests:9,bubble:4,week:5,table:4,dimensions:27,trips:3,roads:vertices.length,pairs:2+4*vertices.length})[task.mode],"quantities and scale");
+      if(task.mode==="roads")check(labels.map(n=>n.name).join("")===vertices,"vertex names");
       const words=all(".moving-label").filter(n=>!n.querySelector("[data-tex]"));
       const expected=task.mode==="trips"?[task.ab+"分",task.bc+"分",task.ac+"分"]:
-        task.mode==="roads"?[]:task.mode==="pairs"?["中継点","積"]:task.mode==="table"?[...task.shops,...task.breads]:task.mode==="dimensions"?[]:
+        task.mode==="roads"?["各辺"+task.minutes+"分"]:task.mode==="pairs"?["中継点","積"]:task.mode==="table"?[...task.shops,...task.breads]:task.mode==="dimensions"?[]:
         task.mode==="requests"?["件数","累積比率","開室時間","座席","蔵書"]:task.mode==="week"?["人数",...Array.from("月火水木金土日")]:["30人","120人"];
       check(words.map(n=>n.textContent).join(",")===expected.join(","),"matching categories");
       for(const n of words)check(n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1,"chart text overflow "+n.textContent);
@@ -3271,12 +3273,17 @@ export async function sampleLinked(svg,{kind,task}){
       compare(attr("[data-via]","cy"),151-112*(k-j));
     }else if(task.mode==="roads"){
       const ends={A:[42,110],B:[178,39],C:[314,110],D:[178,181]};
+      check(all("[data-vertex]").map(e=>e.dataset.vertex).join("")===(task.vertices??"ABCD"),"only the given vertices");
       const roads=all("[data-road]");
       check(roads.length===task.edges.length,"all directed roads");
       roads.forEach((edge,i)=>{
         const name=edge.dataset.road,[a,b]=name;
         check(name===task.edges[i],"wrong road");
-        const [x,y]=ends[a],[u,v]=ends[b],d=Math.hypot(u-x,v-y);
+        const [x,y0]=ends[a],[u,v0]=ends[b];
+        // In the reciprocal A,C pair, the outgoing and return strokes
+        // lie on opposite sides of the centreline through the vertices.
+        const lane=task.edges.includes(b+a)?(a==="A"?-6:6):0;
+        const y=y0+lane,v=v0+lane,d=Math.hypot(u-x,v-y);
         const line=edge.querySelector("line"),tip=edge.querySelector("path").getPointAtLength(0);
         compare(val(line,"x1"),x);compare(val(line,"y1"),y);
         for(const [p,q,r,s] of [[x,u,tip.x,"x2"],[y,v,tip.y,"y2"]]){
@@ -3290,9 +3297,9 @@ export async function sampleLinked(svg,{kind,task}){
       });
     }else if(task.mode==="pairs"){
       const stops=all("[data-stop]");
-      check(stops.length===4,"four possible middle stops");
+      check(stops.map(e=>e.dataset.stop).join("")===(task.vertices??"ABCD"),"one column for every possible stop");
       stops.forEach((e,i)=>{
-        const v="ABCD"[i],a=Number(task.edges.includes("A"+v)),b=Number(task.edges.includes(v+"C"));
+        const v=(task.vertices??"ABCD")[i],a=Number(task.edges.includes("A"+v)),b=Number(task.edges.includes(v+"C"));
         check([...e.querySelectorAll("[data-tex]")].map(t=>t.dataset.tex).join("")===v+a+b+a*b,"adjacency product "+v);
         compare(val(e.querySelector("rect"),"opacity"),phase(.08+i*.2,.21+i*.2));
       });

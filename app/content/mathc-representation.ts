@@ -1,6 +1,6 @@
-import {daysExample,requestExample,sizeExample,tripExample,roadExample} from "./chart-constructions";
+import {daysExample,requestExample,sizeExample,tripExample,roadExample,middleStops,type RoadTask} from "./chart-constructions";
 import {matrixReading,matrixAddition,matrixSales,matrixOrder,shopWorked} from "./mathc-matrix";
-import {C,S,m,q,f,nums,finish,calculationSkill} from "./mathc-authoring";
+import {C,S,m,q,f,nums,finish,calculationSkill,type Q} from "./mathc-authoring";
 import {graphChoice,matrixDimensions} from "./mathc-representation-choices";
 const chapter="数学的な表現の工夫",sec=["データの表し方","行列と関係"];
 const requests:[seats:number,books:number,hours:number][]=[
@@ -28,24 +28,39 @@ function bubble([before,radius,after]:[number,number,number]){
   "人数の比と面積の比を等しくします。",
   m`人数の比から面積は $\frac{${after}}{${before}}=${ratio}$ 倍。面積は半径の二乗に比例するので、半径は $\sqrt{${ratio}}=${f(next,radius)}$ 倍です。求める半径は $${radius}\times${f(next,radius)}=${next}$。`);
 }
-function graph(n:number,twoStep=false){
+function graph(n:number,twoStep=false):Q{
  if(twoStep){
   const two=[2,4,7].includes(n);
-  const points=two?"A,B,C,D":"A,B,C";
-  const edges=two?m`$A\to B,B\to C$、$A\to D,D\to C$、$A\to C,C\to A$`:m`$A\to B,B\to C,A\to C,C\to A$`;
-  const routes=two?m`$A\to B\to C$ と $A\to D\to C$ の二つです。`:m`$A\to B\to C$ の一つです。`;
-  const matrix=two?m`\begin{pmatrix}0&1&1&1\\0&0&1&0\\1&0&0&0\\0&0&1&0\end{pmatrix}`:m`\begin{pmatrix}0&1&1\\0&0&1\\1&0&0\end{pmatrix}`;
-  const count=two?2:1;
-  return q(m`頂点 $${points}$ の有向グラフで、辺は ${edges} のみです。各辺の移動時間は $${n}$ 分です。$A$ からちょうど二本の辺で $C$ へ行く方法の数と所要時間を答えなさい。`,
-   m`$${count}$ 通り、$${2*n}$ 分。`,
+  const vertices=two?"ABCD":"ABC";
+  const points=Array.from(vertices).join(",");
+  const groups=two?[["AB","BC"],["AD","DC"],["AC","CA"]]:[["AB","BC","AC","CA"]];
+  const task:RoadTask={mode:"roads",vertices,edges:groups.flat(),minutes:n};
+  const edges=groups.map(group=>"$"+group.map(([a,b])=>a+"\\to "+b).join(",")+"$").join("、");
+  const {pairs,via}=middleStops(task);
+  const matrix=Array.from(vertices,a=>Array.from(vertices,b=>Number(task.edges.includes(a+b))).join("&")).join("\\\\");
+  const routes=via.map(p=>m`$A\to ${p}\to C$`).join(" と ");
+  const total=m`(M^2)_{AC}=${pairs.map(row=>row.from*row.to).join("+")}=${via.length}`;
+  const paths=m`辺を二本たどる経路は ${routes} です。直接 $A\to C$ と進むと、二本目の $C\to C$ がありません。`;
+  const count=m`$${via.length}$ 通りで、所要時間は $${n}\times2=${2*n}$ 分です。`;
+  const combine=m`隣接行列 $M$ の $A$ 行と $C$ 列を中継点ごとに掛けると、両方の辺がある所だけ $1$ です。`;
+  const item=q(m`頂点 $${points}$ の有向グラフで、辺は ${edges} のみです。各辺の移動時間は $${n}$ 分です。$A$ からちょうど二本の辺で $C$ へ行く方法の数と所要時間を答えなさい。`,
+   m`$${via.length}$ 通り、$${2*n}$ 分。`,
    m`$A$ から行けて、そこから $C$ にも行ける中継点を探します。`,
-   m`${routes}$A\to C$ は一本なので数えません。行と列を $${points}$ の順に取ると、隣接行列は $M=${matrix}$。$(M^2)_{AC}=0\cdot1+1\cdot1+1\cdot0${two?m`+1\cdot1`:""}=${count}$。時間は $${n}\times2=${2*n}$ 分です。`);
+   m`${paths}行と列を $${points}$ の順に取ると、$M=\begin{pmatrix}${matrix}\end{pmatrix}$。${combine}$${total}$。${count}`);
+  return {...item,answerInSteps:true,answerInWorking:true,steps:[
+   {title:"",text:paths,drawing:{kind:"chart-steps",task}},
+   {title:"",text:combine+count,tex:total,drawing:{kind:"chart-steps",task:{...task,mode:"pairs"}}}
+  ]};
  }
  const direct=n+([2,4,7].includes(n)?1:3),via=n+2;
- return q(m`三地点 $A,B,C$ 間に双方向の道があり、所要時間は $AB=${n}$ 分、$BC=2$ 分、$AC=${direct}$ 分です。$A$ から $C$ への最短経路と時間を求めなさい。`,
-  direct<via?m`$A\to C$、$${direct}$ 分。`:m`$A\to B\to C$、$${via}$ 分。`,
-  "直接行く場合と、中継する場合の合計時間を比べます。",
-  m`直接は $${direct}$ 分、$B$ 経由は $${n}+2=${via}$ 分。どの道も時間が正なので、同じ点へ戻る遠回りを加えても短くなりません。`);
+ const answer=direct<via?m`$A\to C$、$${direct}$ 分。`:m`$A\to B\to C$、$${via}$ 分。`;
+ const best=direct<via?m`直通の $A\to C$`:m`$B$ を通る $A\to B\to C$`;
+ const text=m`どの道も時間がかかるので、同じ地点に戻る部分は省けます。直通は $${direct}$ 分、$B$ 経由は $${n}+2=${via}$ 分。${best} が $${Math.min(direct,via)}$ 分で最短です。`;
+ const item=q(m`三地点 $A,B,C$ 間に双方向の道があり、所要時間は $AB=${n}$ 分、$BC=2$ 分、$AC=${direct}$ 分です。$A$ から $C$ への最短経路と時間を求めなさい。`,
+  answer,"直接行く場合と、中継する場合の合計時間を比べます。",text);
+ return {...item,answerInSteps:true,answerInWorking:true,steps:[
+  {title:"",text,drawing:{kind:"chart-steps",task:{mode:"trips",ab:n,bc:2,ac:direct}}}
+ ]};
 }
 export const representationBanks=[
  C(chapter,"data-representation","目的に合うグラフの表現","何を比べたいかを決めてから、図の形と目盛を選びます。",["時間変化なら折れ線、項目間の量なら棒、二つの数量の関係なら散布図が候補になります。棒の長さ・円の面積・目盛が、どの量に対応するかを明示します。","パレート図は項目を多い順に並べ、累積比率を重ねた図です。バブルチャートは二つの量を位置、三つ目の量を円の面積で表せます。"],m`項目の大小は同じ基準からの長さ、時間変化は横軸の順序、二つの量の関係は点の位置で読み取れます。`,[

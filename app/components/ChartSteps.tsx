@@ -167,9 +167,9 @@ function Roads({task,t}:{task:RoadTask;t:number}){
     <Label x={50} y={66} tex={"A\\text{ から}"} width={96} color={ink}/>
     <Label x={50} y={112} tex={"C\\text{ へ}"} width={96} color={ink}/>
     <Label x={50} y={158} words="積" width={96} color={ink}/>
-    <path d="M98 2V177M6 43H348M6 135H348" stroke={grid} strokeWidth="1.7"/>
+    <path d="M98 2V177M6 43H348M6 135H348" stroke={grid} strokeWidth="1.7" fill="none"/>
     {pairs.map(({name,from,to},i)=>{
-      const x=130+i*62,show=phase(t,.08+i*.2,.21+i*.2);
+      const x=98+(i+.5)*250/pairs.length,show=phase(t,.08+i*.2,.21+i*.2);
       return <g key={name} data-stop={name}>
         <rect opacity={show} x={x-28} y="2" width="56" height="176" rx="6" fill={from*to?"#d3eeea":"#eef3f7"}/>
         {[name,from,to,from*to].map((value,j)=><g key={j} opacity={j===3?show:1}>
@@ -178,11 +178,16 @@ function Roads({task,t}:{task:RoadTask;t:number}){
       </g>;
     })}
   </svg>;
-  return <svg viewBox="0 0 356 220" role="img" data-time={t}
+  return <svg viewBox={pairs.length===3?"0 0 356 140":"0 0 356 220"} role="img" data-time={t}
     aria-label={`各辺${minutes}分。${edges.map(e=>e[0]+"から"+e[1]).join("、")}に進めます。中継できるのは${via.join("、")}です。`}>
+    <Label x={67} y={23} words={"各辺"+minutes+"分"} width={124} color={ink}/>
     {edges.map(e=>{
-      const [x,y]=stops[e[0]],[x2,y2]=stops[e[1]];
-      const length=Math.hypot(x2-x,y2-y),u=(x2-x)/length,v=(y2-y)/length;
+      const [a,b]=stops[e[0]],[c,d]=stops[e[1]];
+      const length=Math.hypot(c-a,d-b),u=(c-a)/length,v=(d-b)/length;
+      // Opposite arrows occupy separate lines. Highlighting A to C must
+      // never make the edge from C back to A look like part of the walk.
+      const offset=edges.includes(e[1]+e[0])?6:0;
+      const x=a+offset*v,y=b-offset*u,x2=c+offset*v,y2=d-offset*u;
       const tipX=x2-15*u,tipY=y2-15*v,bx=tipX-12*u,by=tipY-12*v;
       const first=e[0]==="A",usable=first?via.includes(e[1]):e[1]==="C"&&via.includes(e[0]);
       const fraction=first?phase(t,.04,.39):phase(t,.43,.83);
@@ -197,10 +202,13 @@ function Roads({task,t}:{task:RoadTask;t:number}){
         </g>
       </g>;
     })}
-    {Object.entries(stops).map(([name,[x,y]])=><g key={name}>
-      <circle cx={x} cy={y} r="6" fill={ink}/>
-      <Label x={x+(name==="A"?-25:name==="C"?25:0)} y={y+(name==="B"?-23:name==="D"?23:0)} tex={name} color={ink} width={32}/>
-    </g>)}
+    {pairs.map(({name})=>{
+      const [x,y]=stops[name];
+      return <g key={name} data-vertex={name}>
+        <circle cx={x} cy={y} r="6" fill={ink}/>
+        <Label x={x+(name==="A"?-25:name==="C"?25:0)} y={y+(name==="B"?-23:name==="D"?23:0)} tex={name} color={ink} width={32}/>
+      </g>;
+    })}
   </svg>;
 }
 

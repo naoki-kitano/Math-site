@@ -60,10 +60,10 @@ export function daysExample():Worked{
 }
 
 export type TripTask={mode:"trips";ab:number;bc:number;ac:number};
-export type RoadTask={mode:"roads"|"pairs";edges:string[];minutes:number};
+export type RoadTask={mode:"roads"|"pairs";edges:string[];minutes:number;vertices?:"ABC"|"ABCD"};
 
-export function middleStops({edges}:RoadTask){
-  const pairs=Array.from("ABCD",name=>({
+export function middleStops({edges,vertices="ABCD"}:RoadTask){
+  const pairs=Array.from(vertices,name=>({
     name,from:Number(edges.includes("A"+name)),to:Number(edges.includes(name+"C"))
   }));
   return {pairs,via:pairs.filter(row=>row.from*row.to).map(row=>row.name)};
