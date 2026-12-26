@@ -8,6 +8,7 @@ export const math2ExplogAnswerFigures:Record<string,GraphSpec>={
  'exponential-graph-practice-exp-range-shift-4-v1':{kind:'exp',base:.5,dx:0,dy:-2,tex:m`y=(\frac12)^x-2`,points:[[-1,0,'(-1,0)'],[0,-1,'(0,-1)'],[1,-1.5,m`(1,-\frac32)`]],xRange:[-3,4],yRange:[-3,3]},
  'exponential-graph-practice-exp-range-shift-5-v1':{kind:'exp',base:2,dx:1,dy:0,tex:m`y=2^{x-1}`,points:[[0,.5,m`(0,\frac12)`],[1,1,'(1,1)'],[2,2,'(2,2)']],xRange:[-2,4],yRange:[-1,5]},
  'review-exponential-graph-practice-exp-range-shift-5-v1':{kind:'exp',base:2,dx:-1,dy:0,tex:m`y=2^{x+1}`,points:[[-2,.5,m`(-2,\frac12)`],[-1,1,'(-1,1)'],[0,2,'(0,2)']],xRange:[-4,2],yRange:[-1,5]},
+ 'review-chapter-five-check-exp-shift-retry-v1':{kind:'exp',base:.5,dx:0,dy:1,tex:m`y=(\frac12)^x+1`,points:[[-1,3,'(-1,3)'],[0,2,'(0,2)'],[1,1.5,m`(1,\frac32)`]],xRange:[-3,4],yRange:[-1,5]},
  'exponential-graph-review-exp-range-shift-6-v1':{kind:'exp',base:3,dx:0,dy:4,tex:m`y=3^x+4`,points:[[-1,13/3,m`(-1,\frac{13}3)`],[0,5,'(0,5)'],[1,7,'(1,7)']],xRange:[-3,3],yRange:[0,9]},
  'logarithmic-graph-practice-log-points-monotonicity-3-v1':{kind:'log',base:3,dx:0,dy:0,tex:m`y=\log_3x`,points:[[1/3,-1,m`(\frac13,-1)`],[1,0,'(1,0)'],[3,1,'(3,1)']],xRange:[-1,5],yRange:[-3,3]},
  'logarithmic-graph-practice-log-range-shift-3-v1':{kind:'log',base:2,dx:-1,dy:0,tex:m`y=\log_2(x+1)`,points:[[-.5,-1,m`(-\frac12,-1)`],[0,0,'(0,0)'],[1,1,'(1,1)']],xRange:[-2,4],yRange:[-3,3]},

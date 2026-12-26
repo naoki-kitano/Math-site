@@ -244,10 +244,35 @@ test("root reviews distinguish the included boundary, negative radicands and the
   }
 });
 
+test("negative exponents need reciprocals and a graph request keeps the act of drawing",()=>{
+  for(const [first,other] of [
+    ["exponent-laws-practice-base-rewrite-3","exponent-laws-review-base-rewrite-6"],
+    ["chapter-five-check-base-rewrite-basic","chapter-five-check-base-rewrite-retry"],
+    ["chapter-five-check-rational-power-basic","chapter-five-check-rational-power-retry"],
+  ]){
+    const id=first+"-v1",alt=reviewAlternateFor(id);
+    assert.equal(sameReviewSkill(exerciseById[id],exerciseById[other+"-v1"]),false,id);
+    assert.equal(alt.pairedReviewOf,id,id);
+    assert.match(alt.prompt,/\^\{-/);
+    assert.match(alt.steps[0].text,/\\frac/);
+    assert.match(localRepairFor(alt).text,/逆数/);
+  }
+  for(const prefix of ["chapter-five-check-exp-shift-","exponential-graph-"]){
+    const originals=exercises.filter(q=>q.id.startsWith(prefix)&&q.prompt.includes("漸近線")&&
+      (q.family==="exp-shift"||q.family==="exp-range-shift")&&q.stage!=="ready");
+    assert.ok(originals.length>=2);
+    for(const q of originals)for(const r of reviewCandidatesFor(q.id)){
+      assert.equal(q.prompt.includes("概形"),r.prompt.includes("概形"),q.id);
+      assert.equal(q.prompt.includes("定義域"),r.prompt.includes("定義域"),q.id);
+      assert.equal(q.prompt.includes("値域"),r.prompt.includes("値域"),q.id);
+    }
+  }
+});
+
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,604);
+  assert.equal(pairedReviews.size-warmupReviews.size,615);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);

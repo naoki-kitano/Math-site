@@ -657,6 +657,8 @@ export const practiceAlternatesM2 = {
   "trig-unit-circle-ready-horizontal-v1": unitReview({kind:"given",point:[-4,3,5],ask:"cos"}),
   "trig-unit-circle-guided-ratio-v1": unitReview({kind:"given",point:[-5,12,13],ask:"tan"}),
   "trig-unit-circle-practice-quadrant-v1": unitReview({kind:"signs",quadrant:2}),
+  "trig-unit-circle-practice-bottom-v1": unitReview({kind:"special",degrees:-270}),
+  "trig-unit-circle-practice-left-v1": unitReview({kind:"special",degrees:360}),
   "trig-unit-circle-review-axis-v1": unitReview({kind:"poles",symmetric:true}),
   // 角を変えた三角関数の値
   "trig-angle-change-guided-negative-v1": changeReview({kind:"value",via:"horizontal",source:60,ask:"sin"}),
@@ -784,6 +786,60 @@ export const practiceAlternatesM2 = {
     answer: m`根号は $6$、実数解は $x=\pm6$。`,
   },
   // 指数法則を整理する
+  "exponent-laws-practice-base-rewrite-3-v1": {
+    kind: "paper", prompt: m`$16^{\frac12}\cdot2^{-3}$ を求めなさい。`,
+    hint: m`同じ底に直した後、指数の和の符号に注意します。`,
+    title: "負の指数を逆数に直す", reason: m`$16=2^4$ より、$16^{\frac12}=2^2$。積では指数を足すので、$2^2\cdot2^{-3}=2^{2-3}=2^{-1}=\frac12$ です。`,
+    answer: m`$\frac12$。`,
+  },
+  "chapter-five-check-rational-power-basic-v1": {
+    kind: "paper", prompt: m`$125^{-\frac23}$ を求めなさい。`,
+    hint: m`指数の分母と、指数の負号を分けて考えます。`,
+    title: "三乗根をとり、負の指数を逆数に直す", reason: m`$125=5^3$ より、$125^{-\frac23}=(5^3)^{-\frac23}=5^{-2}$。負の指数は逆数を表すので、$\frac{1}{5^2}=\frac1{25}$ です。`,
+    answer: m`$\frac1{25}$。`,
+  },
+  "chapter-five-check-rational-power-retry-v1": {
+    kind: "paper", prompt: m`$243^{\frac25}$ を求めなさい。`,
+    hint: m`五乗して底の数になる正の数を探します。`,
+    title: "五乗根をとってから二乗する", reason: m`$3^5=243$ なので、$243^{\frac25}=(\sqrt[5]{243})^2=3^2=9$ です。`,
+    answer: m`$9$。`,
+  },
+  "chapter-five-check-base-rewrite-basic-v1": {
+    kind: "paper", prompt: m`$25^{\frac12}\cdot5^{-3}$ を求めなさい。`,
+    hint: m`底をそろえてから指数を足します。`,
+    title: "負の指数を逆数に直す", reason: m`$25=5^2$ なので $25^{\frac12}=5$。よって $5\cdot5^{-3}=5^{1-3}=5^{-2}=\frac1{25}$ です。`,
+    answer: m`$\frac1{25}$。`,
+  },
+  "chapter-five-check-base-rewrite-retry-v1": {
+    kind: "paper", prompt: m`$\dfrac{27^{\frac23}}{9^{\frac12}}$ を求めなさい。`,
+    hint: m`分子と分母を同じ底の累乗に直します。`,
+    title: "商の指数を引く", reason: m`$27=3^3$、$9=3^2$。指数を掛けると、分子は $3^2$、分母は $3^1$ です。商は $3^{2-1}=3$ です。`,
+    answer: m`$3$。`,
+  },
+  "exponential-graph-guided-exp-range-shift-2-v1": {
+    kind: "paper", prompt: m`$y=2^x-4$ の値域と漸近線を書きなさい。`,
+    hint: m`値域の境界と漸近線を、グラフと一緒に移します。`,
+    title: "漸近線を下へ移す", reason: m`$2^x$ は正の値をすべてとり、左へ行くほど $0$ に近づきます。下へ $4$ 移すと、値域は $y>-4$、漸近線は $y=-4$ です。`,
+    answer: m`値域 $y>-4$、漸近線 $y=-4$。`,
+  },
+  "exponential-graph-practice-exp-range-shift-3-v1": {
+    kind: "paper", prompt: m`$y=2^x+5$ の定義域・値域・漸近線を書きなさい。`,
+    hint: m`上下の移動で変わるものと変わらないものを分けます。`,
+    title: "使える入力は変わらない", reason: m`$2^x$ はすべての実数で定義され、正の値をすべてとります。上へ $5$ 移すと定義域は実数全体のまま、値域は $y>5$、漸近線は $y=5$ です。`,
+    answer: m`定義域は実数全体、値域 $y>5$、漸近線 $y=5$。`,
+  },
+  "chapter-five-check-exp-shift-basic-v1": {
+    kind: "paper", prompt: m`$y=4^x+2$ の定義域・値域・漸近線を書きなさい。`,
+    hint: m`$4^x$ に足した数は入力と出力のどちらを変えますか。`,
+    title: "出力を同じだけずらす", reason: m`$4^x$ はすべての実数で定義され、正の値をすべてとります。$2$ を足しても定義域は実数全体。値域は $y>2$、漸近線は $y=2$ です。`,
+    answer: m`定義域は実数全体、値域 $y>2$、漸近線 $y=2$。`,
+  },
+  "chapter-five-check-exp-shift-retry-v1": {
+    kind: "paper", prompt: m`$y=(\frac12)^x+1$ の概形・値域・漸近線を書きなさい。`,
+    hint: m`増加と減少を決め、いくつかの点と漸近線を同じだけ動かします。`,
+    title: "減少する曲線を上へ移す", reason: m`底が $0$ と $1$ の間なので減少します。上に $1$ 移すと $(-1,3),(0,2),(1,\frac32)$ を通り、値域は $y>1$。右へ行くほど漸近線 $y=1$ に近づきます。`,
+    answer: m`$(0,2)$ を通る減少曲線。値域 $y>1$、漸近線 $y=1$。`,
+  },
   "exponent-laws-guided-base-rewrite-2-v1": {
     kind: "paper", prompt: m`$9^{\frac12}\cdot3^2$ を、底をそろえて計算しなさい。`,
     hint: m`$9$ は $3$ の何乗ですか。`,

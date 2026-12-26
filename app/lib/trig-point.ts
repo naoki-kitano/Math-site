@@ -4,7 +4,7 @@ import {piRatio} from "./radians";
 export type Triple=[number,number,number];
 export type Quadrant=1|2|3|4;
 export type Acute=30|45|60;
-export type Pole=0|90|180|270;
+export type Pole=-270|0|90|180|270|360;
 export type UnitTask=
   | {kind:"given"; point:Triple; ask:"cos"|"tan"|"all"}
   | {kind:"special"; degrees:Acute|Pole}

@@ -38,9 +38,13 @@ function read(task:Extract<UnitTask,{kind:"given"|"special"}>){
         tex:d===45?m`\cos\theta=\sin\theta=\frac{1}{\sqrt{2}}=${c}`:
           m`\cos\theta=\frac{${u}}{${w}},\quad\sin\theta=\frac{${v}}{${w}}`,drawing:drawing(task)});
     }else{
-      hint="一周のどこまで進みますか。終わりの点の座標を読みます。";
-      const turn=d===0?"回転する前の点は右端":d===90?m`一周の $\frac14$ で上端`:d===180?"半回転で左端":m`一周の $\frac34$ で下端`;
-      steps.push({title:"軸上の点を読む",text:turn+m` $P(${c},${s})$ です。横が余弦、縦が正弦です。`,tex:values,drawing:drawing(task)});
+      hint=d<0?"負の角は時計回りです。右端からどこまで進みますか。":
+        d===0?"角を測り始める点はどこですか。":d===360?m`半回転が $\pi$ です。$2\pi$ はどの点まで進みますか。`:
+        "一周のどこまで進みますか。終わりの点の座標を読みます。";
+      const turn=d===0?"回転する前の点は右端":d===90?m`一周の $\frac14$ で上端`:
+        d===360?"反時計回りに一周して右端":d===180?"半回転で左端":
+        d===-270?m`時計回りに一周の $\frac34$ で上端`:m`一周の $\frac34$ で下端`;
+      steps.push({title:"軸上の点を読む",text:turn+m` $P(${c},${s})$ です。`,tex:values,drawing:drawing(task)});
     }
   }
   const last=ask==="tan"?{drawing:drawing(task)}:{};

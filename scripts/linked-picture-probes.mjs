@@ -465,6 +465,20 @@ export async function sampleLinked(svg,{kind,task}){
     const y=given?task.point[1]/task.point[2]:Math.sin(a);
     xy(required("[data-p]"),cx+x*r,cy-y*r);
     compare(x*x+y*y,1);
+    if(task.kind==="special"&&task.degrees!==0){
+      const track=required("[data-turn]");
+      check(Math.abs(track.getTotalLength()-36*Math.abs(a))<.25,"unit circle turn length");
+      if(Math.abs(a)>Math.PI/4+.25){
+        const arrow=required("[data-turn-direction]");
+        const m=svg.getScreenCTM().inverse().multiply(arrow.getScreenCTM());
+        const dx=m.e-cx,dy=m.f-cy;
+        // The visible pointer is tangent, with positive angles running
+        // counterclockwise. Screen y grows downward.
+        check(Math.abs(Math.hypot(dx,dy)-36)<.05,"pointer off the turn");
+        check(Math.abs(dx*m.a+dy*m.b)<.05,"turn direction is not tangent");
+        check(Math.sign(dx*m.b-dy*m.a)===-Math.sign(a),"turn direction reversed");
+      }
+    }
     if(signs){
       check((x<0)===[2,3].includes(task.quadrant)&&(y<0)===(task.quadrant>=3),"point outside quadrant");
       check(!all("circle[fill=white]").some(n=>Math.hypot(val(n,"cx")-cx-x*r,val(n,"cy")-cy+y*r)<10),"endpoint collision");

@@ -1,6 +1,6 @@
 "use client";
 import {Fragment} from "react";
-import {between,boxGuide,boxScene,edges,movesBox,names,type BoxScene,type BoxTask,type Point3,type Point2} from "../lib/box-geometry";
+import {between,boxGuide,boxScene,diagonalProjection,edges,movesBox,names,type BoxScene,type BoxTask,type Point3,type Point2} from "../lib/box-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 import {FigureLabel,MovingFigure} from "./MovingFigure";
 
@@ -157,6 +157,7 @@ function Labels({task,scene}:{task:BoxTask;scene:BoxScene}){
  const offsets={...(corner?below:normal)};
  if((task.kind==="lines"&&["BE","DE"].includes(task.second))||
     (task.kind==="projection"&&task.bottom==="B"&&task.top==="E"))offsets.D=[15,-11];
+ if(triangle?.foot==="D"&&triangle.bottom==="A")offsets.D=[15,17];
  if(scene.guide?.mode==="normal"&&scene.guide.origin==="D")offsets.D=[-20,-4];
  if(task.kind==="projection"&&task.top==="H"&&task.bottom==="C")offsets.F=[-14,12];
  const slice=scene.guide?.mode==="slice"?scene.guide:null;
@@ -199,6 +200,11 @@ function Labels({task,scene}:{task:BoxTask;scene:BoxScene}){
 }
 
 function describe(task:BoxTask,answer:boolean){
+ const diagonal=answer?diagonalProjection(task):null;
+ if(diagonal){
+  const {bottom:a,top:b,foot:c}=diagonal;
+  return `点 ${b} を底面の ${c} に下ろし、直角三角形 ${a}${c}${b} を正面から見る。角 ${c}${a}${b} は鋭角。`;
+ }
  const guide=answer?boxGuide(task):null;
  if(guide?.mode==="drop")return `上面の ${guide.edge} の写しを、向きを変えずに底面の ${guide.target} に移して比べる。`;
  if(guide?.mode==="normal")return `${guide.origin}${guide.axis} は底面で交わる ${guide.origin}${guide.a} と ${guide.origin}${guide.b} の両方に垂直。`;
@@ -222,7 +228,7 @@ function Drawing({task,time,answer}:{task:BoxTask;time:number;answer:boolean}){
    strokeLinejoin="round" data-time={time} data-focus={scene.focus} data-context={scene.context}>
    <Statement scene={scene} task={task}/>
    {answer&&scene.guide&&<Construction scene={scene}/>}
-   {scene.triangle&&<Triangle scene={scene} answer={answer}/>}
+   {scene.triangle&&(answer||task.kind!=="line-plane")&&<Triangle scene={scene} answer={answer}/>}
    {task.kind==="section"&&<Section scene={scene} parallel={task.parallel} answer={answer}/>}
    <Labels task={task} scene={scene}/>
  </svg>;

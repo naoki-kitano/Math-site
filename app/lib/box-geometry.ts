@@ -43,8 +43,18 @@ export function boxGuide(task:BoxTask){
  return null;
 }
 
+// A diagonal meets the bottom plane at one point. To test perpendicularity
+// use the line through that point and the foot of the other endpoint.
+export function diagonalProjection(task:BoxTask) {
+ if(task.kind!=="line-plane"||task.face!=="ABCD")return null;
+ const [bottom,top]=task.edge;
+ const foot="ABCD"["EFGH".indexOf(top)];
+ if(!task.face.includes(bottom)||!foot||bottom===foot)return null;
+ return {kind:"projection" as const,bottom,top,foot};
+}
+
 export function movesBox(task:BoxTask){
- return task.kind==="projection"||task.kind==="distance"||task.kind==="section"||!!boxGuide(task);
+ return task.kind==="projection"||task.kind==="distance"||task.kind==="section"||!!boxGuide(task)||!!diagonalProjection(task);
 }
 
 const ix="ABCDEFGH";
@@ -87,7 +97,7 @@ export function boxScene(task:BoxTask,time:number){
  const center0:Point3=[w/2,d/2,h/2];
  let goalYaw=yaw0,goalPitch=pitch0,goalScale=scale0,goalCenter=center0;
  let direction=1,angle=0;
- const triangle=task.kind==="projection"?task:task.kind==="distance"?{top:"E",bottom:"B",foot:"A"}:null;
+ const triangle=task.kind==="projection"?task:task.kind==="distance"?{top:"E",bottom:"B",foot:"A"}:diagonalProjection(task);
  if(triangle){
   const a=points[triangle.bottom],b=points[triangle.foot];
   const x=b[0]-a[0],y=b[1]-a[1],base=Math.hypot(x,y);

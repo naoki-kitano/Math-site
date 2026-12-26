@@ -32,7 +32,7 @@ test('one source for each answer figure, even when a chapter question is replace
       assert.ok(!q.steps.some(s=>s.drawing),id+' also has its own moving picture');
     }
   }
-  assert.equal(ids.size,135);
+  assert.equal(ids.size,136);
 });
 
 test('each histogram, box plot or scatter plot preserves the given data and pairings',()=>{

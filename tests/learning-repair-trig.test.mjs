@@ -75,13 +75,26 @@ const {pointFromParts,poleAngles,specialPoint,quadrant,triangle}=await loadConte
 const {sameReviewSkill}=await loadContent('foundation-links');
 test('the axes and the scaling of a reference triangle require separate independent answers',()=>{
   const items=cases('unit');
-  assert.equal(items.length,20);
+  assert.equal(items.length,22);
   const q=s=>items.find(v=>v.id==='trig-unit-circle-'+s+'-v1');
   for(const suffix of ['ready-top','practice-bottom','practice-left']){
     assert.equal(sameReviewSkill(q(suffix),q('practice-quarter')),false);
   }
   assert.equal(sameReviewSkill(q('practice-quarter'),q('practice-third')),true);
-  assert.equal(sameReviewSkill(q('practice-bottom'),q('practice-left')),true);
+  assert.equal(sameReviewSkill(q('practice-bottom'),q('practice-left')),false);
+  assert.equal(sameReviewSkill(q('ready-top'),q('practice-bottom')),true);
+  const alternate=key=>items.find(a=>a.pairedReviewOf===q(key).id);
+  const above=alternate("practice-bottom"),right=alternate("practice-left");
+  assert.equal(task(above,"unit").degrees,-270);
+  assert.ok(above.prompt.includes(piRatio(-270)));
+  assert.ok(above.steps[0].text.includes("時計回り"));
+  assert.ok(above.steps[0].text.includes("P(0,1)"));
+  assert.match(above.answer,/正接は定義されません/);
+  assert.equal(task(right,"unit").degrees,360);
+  assert.ok(right.prompt.includes(piRatio(360)));
+  assert.ok(right.steps[0].text.includes("反時計回りに一周"));
+  assert.ok(right.steps[0].text.includes("P(1,0)"));
+  assert.match(right.answer,/正接 \$0\$/);
   assert.throws(()=>pointFromParts([4,4,6]));
   assert.throws(()=>pointFromParts([0,0,0]));
   for(const item of items){

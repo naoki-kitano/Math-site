@@ -448,12 +448,14 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`半径 $r>0$、弧の長さ $l$ なら、中心角は $\theta=\dfrac lr$ ラジアンです。面積は円全体の $\dfrac{\theta}{2\pi}$ 倍なので、$\dfrac12r^2\theta$ で求められます。`,
   },
   {
-    ids: [
-      "trig-unit-circle-ready-top-v1", "trig-unit-circle-practice-bottom-v1",
-      "trig-unit-circle-practice-left-v1",
-    ],
-    title: "単位円の点を読む",
-    text: m`単位円の右端から、正の角なら反時計回りに進みます。点が $(x,y)$ なら $\cos\theta=x$、$\sin\theta=y$。$\tan\theta=\dfrac yx$ は $x=0$ では定義できません。`,
+    ids: ["trig-unit-circle-ready-top-v1", "trig-unit-circle-practice-bottom-v1"],
+    title: "正接の分母を見る",
+    text: m`単位円の右端から、正の角は反時計回り、負の角は時計回りに進みます。点が $(x,y)$ なら $\tan\theta=\frac yx$。縦軸上では分母が $0$ です。`,
+  },
+  {
+    ids: ["trig-unit-circle-practice-left-v1"],
+    title: "横軸上の点の座標を読む",
+    text: m`点が $(x,y)$ なら $\cos\theta=x$、$\sin\theta=y$。$\tan\theta=\frac yx$ は、分子が $0$ で分母が $0$ でないときに $0$ です。`,
   },
   {
     ids: [
@@ -671,6 +673,31 @@ export const focusedRepairsM2: FocusedRepair[] = [
     ids: ["exponential-graph-ready-exp-points-monotonicity-1-v1"],
     title: "指数を横の座標に置く",
     text: m`$y=a^x$（$a>0,\ a\ne1$）で $x=0$ なら、底によらず $a^0=1$ です。ほかの点も、指定された $x$ を指数に入れて、$(x,a^x)$ の順に書きます。`,
+  },
+  {
+    ids: [
+      "exponent-laws-practice-base-rewrite-3-v1", "chapter-five-check-base-rewrite-basic-v1",
+    ],
+    title: "負の指数は逆数に直す",
+    text: m`$49^{\frac12}\cdot7^{-3}$ なら $49=7^2$ です。指数を足して $7^1\cdot7^{-3}=7^{-2}$。負の指数は逆数を表すので、$7^{-2}=\frac{1}{7^2}$ です。`,
+  },
+  {
+    ids: ["chapter-five-check-rational-power-basic-v1"],
+    title: "負号と分数の役割を分ける",
+    text: m`例えば $16^{-\frac34}$。分母の $4$ は四乗根、分子の $3$ は三乗を表し、負号で逆数をとります。$16^{-\frac34}=\frac{1}{(\sqrt[4]{16})^3}=\frac18$ です。`,
+  },
+  {
+    ids: ["chapter-five-check-rational-power-retry-v1"],
+    title: "指数の分母は何乗根かを表す",
+    text: m`$625^{\frac34}$ なら、まず $\sqrt[4]{625}=5$。次に、分子の $3$ に合わせて三乗します。`,
+  },
+  {
+    ids: [
+      "exponential-graph-practice-exp-range-shift-4-v1", "exponential-graph-review-exp-range-shift-6-v1",
+      "chapter-five-check-exp-shift-retry-v1",
+    ],
+    title: "増減と漸近線を分けて考える",
+    text: m`$y=a^x+k$ は $a>1$ で増加、$0<a<1$ で減少します。どちらも $(0,1+k)$ を通り、$a^x>0$ なので漸近線 $y=k$ の上側にあります。`,
   },
   {
     ids: ["exponential-graph-ready-exp-range-shift-1-v1"],

@@ -558,10 +558,10 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // 単位円と三角関数 / special
   {
-    "軸上の点の座標を読み正接が求まるか決める": [
+    "縦軸上では分母が0になり正接は定義されない": [
       "trig-unit-circle-ready-top-v1", "trig-unit-circle-practice-bottom-v1",
-      "trig-unit-circle-practice-left-v1",
     ],
+    "横軸上では縦座標が0になり正接は0": ["trig-unit-circle-practice-left-v1"],
     "直角三角形の斜辺を1にして三角関数を求める": [
       "trig-unit-circle-guided-triangle-v1", "trig-unit-circle-practice-quarter-v1",
       "trig-unit-circle-practice-third-v1",
@@ -775,9 +775,9 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 指数法則を整理する / base-rewrite
   {
     "底をそろえる指示で計算する": ["exponent-laws-guided-base-rewrite-2-v1"],
-    "底の選び方を自分で決める": [
-      "exponent-laws-practice-base-rewrite-3-v1", "exponent-laws-practice-base-rewrite-4-v1",
-      "exponent-laws-review-base-rewrite-6-v1",
+    "底をそろえ、負の指数を逆数に直す": ["exponent-laws-practice-base-rewrite-3-v1"],
+    "同じ底に直して指数を引く": [
+      "exponent-laws-practice-base-rewrite-4-v1", "exponent-laws-review-base-rewrite-6-v1",
     ],
   },
   // 指数関数のグラフ / exp-points-monotonicity
@@ -794,8 +794,9 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 指数関数のグラフ / exp-range-shift
   {
     "基本形の定義域と値域を読む": ["exponential-graph-ready-exp-range-shift-1-v1"],
-    "縦の移動から値域と漸近線を読む": [
-      "exponential-graph-guided-exp-range-shift-2-v1", "exponential-graph-practice-exp-range-shift-3-v1",
+    "縦に移したグラフの値域と漸近線を読む": ["exponential-graph-guided-exp-range-shift-2-v1"],
+    "縦の移動で変わらない定義域と移る値域・漸近線を区別する": ["exponential-graph-practice-exp-range-shift-3-v1"],
+    "移動後の概形を描いて値域と漸近線を示す": [
       "exponential-graph-practice-exp-range-shift-4-v1", "exponential-graph-review-exp-range-shift-6-v1",
     ],
     "横の移動をグラフに反映する": ["exponential-graph-practice-exp-range-shift-5-v1"],
@@ -862,9 +863,18 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   // 章末確認：指数関数・対数関数 / rational-power
   {
     "与えられた底を使って指数を整理する": ["chapter-five-check-guided-rational-power-v1"],
-    "底の選び方を自分で決める": [
-      "chapter-five-check-rational-power-basic-v1", "chapter-five-check-rational-power-retry-v1",
-    ],
+    "負の分数指数を逆数に直す": ["chapter-five-check-rational-power-basic-v1"],
+    "正の分数指数を累乗根で計算する": ["chapter-five-check-rational-power-retry-v1"],
+  },
+  // 指数関数・対数関数の章末確認 / base-rewrite
+  {
+    "底をそろえ、負の指数を逆数に直す": ["chapter-five-check-base-rewrite-basic-v1"],
+    "同じ底に直して指数を引く": ["chapter-five-check-base-rewrite-retry-v1"],
+  },
+  // 指数関数・対数関数の章末確認 / exp-shift
+  {
+    "縦に移した関数の定義域・値域・漸近線を答える": ["chapter-five-check-exp-shift-basic-v1"],
+    "増減と通る点を調べて概形を描く": ["chapter-five-check-exp-shift-retry-v1"],
   },
   // 章末確認：指数関数・対数関数 / log-power-expand
   {

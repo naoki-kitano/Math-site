@@ -135,6 +135,25 @@ async function run(q){
  for(let i=0;i<4&&!await picture.count();i++)await next.click();
  await picture.waitFor();await sync();
  result.solution=await picture.evaluate(sample,play);
+ if(task.kind==="line-plane"&&task.face==="ABCD"){
+  const [bottom,top]=task.edge,foot="ABCD"["EFGH".indexOf(top)];
+  if("ABCD".includes(bottom)&&foot&&foot!==bottom){
+   const projection=await picture.evaluate((box,{bottom,top,foot})=>{
+    const svg=box.querySelector("svg"),arc=svg.querySelector("[data-angle]");
+    const corners=arc?.dataset.angle;
+    const base=svg.querySelector('[data-edge="'+bottom+foot+'"]');
+    const side=svg.querySelector('[data-edge="'+top+foot+'"]');
+    const vector=n=>[n.x2.baseVal.value-n.x1.baseVal.value,n.y2.baseVal.value-n.y1.baseVal.value];
+    const a=vector(base),b=vector(side);
+    const labels=[...svg.querySelectorAll("foreignObject [data-tex]")].map(n=>n.dataset.tex);
+    return {corners,vertices:[top,bottom,foot].every(k=>labels.includes(k)),
+      dot:a[0]*b[0]+a[1]*b[1],area:Math.abs(a[0]*b[1]-a[1]*b[0])};
+   },{bottom,top,foot});
+   assert.equal(projection.corners,top+bottom+foot,q.id);
+   assert.ok(projection.area>0&&projection.vertices,q.id);
+   if(play)assert.ok(Math.abs(projection.dot)<.01,"right triangle "+q.id);
+  }
+ }
  if(result.question&&result.solution.control.some((n,i)=>Math.abs(n-result.question.control[i])>1))log({id:q.id,button:"moved"});
  if(play){
   if(result.solution.frames<6||result.solution.first>.4||result.solution.last!==1)

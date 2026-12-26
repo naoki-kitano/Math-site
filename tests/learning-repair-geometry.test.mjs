@@ -216,6 +216,31 @@ test('box statements, working, guided questions, chapter copies and diagrams sha
     }
   }
 });
+test('an oblique line turns to show the acute angle at the given intersection, including alternate edges',()=>{
+  const expected={AF:"B",BG:"C",AH:"D"},seen=new Set();
+  for(const q of boxes){
+    const task=q.steps.find(s=>s.drawing?.kind==="box").drawing.task;
+    if(task.kind!=="line-plane")continue;
+    const scene=boxScene(task,1),foot=expected[task.edge];
+    if(!foot){
+      assert.equal(scene.triangle,null,q.id);
+      continue;
+    }
+    const [bottom,top]=task.edge;
+    seen.add(task.edge);
+    assert.ok(movesBox(task));
+    assert.deepEqual(scene.triangle,{kind:"projection",top,bottom,foot});
+    assert.ok(q.answer.includes(foot+bottom+top),q.id);
+    assert.ok(task.face.includes(bottom)&&task.face.includes(foot));
+    const a=scene.screen[bottom],b=scene.screen[foot],c=scene.screen[top];
+    const projection=dot(diff(c,a),diff(b,a))/(dist(c,a)*dist(b,a));
+    assert.ok(projection>0&&projection<1,q.id);
+    close(Math.acos(projection),scene.angle);
+    assert.equal(scene.context,0);
+  }
+  assert.deepEqual([...seen].sort(),Object.keys(expected).sort());
+});
+
 test('the rotating view preserves the solid and ends face-on with a true triangle or section',()=>{
   const drawings=[...boxes,...boxExamples].map(q=>q.steps.find(s=>s.drawing?.kind==="box").drawing.task).filter(movesBox);
   assert.ok(drawings.some(d=>d.kind==="section")&&drawings.some(d=>d.kind==="projection")&&drawings.some(d=>d.kind==="distance"));
