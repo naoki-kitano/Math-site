@@ -1,10 +1,53 @@
 import {hypotenuseQuestion,legQuestion,squareRemainder} from "./right-triangle-questions";
 import {J,S,m,q,ns,finish,illustrated,explained,solved,questionSet} from "./junior-authoring";
 const chapter="図形の基礎",sec=["角と図形の関係","長さと面積"];
-const angle=(n:number,triangle=false)=>q(triangle?m`三角形の二つの内角が $${30+n}^\circ,60^\circ$ です。残りの内角を求めなさい。`:m`平角を二つに分けた角の一方が $${30+n}^\circ$ です。もう一方を求めなさい。`,m`$${triangle?90-n:150-n}^\circ$。`,triangle?m`三角形の内角の和 $180^\circ$ から、分かっている二つの角を引きます。`:m`二つの角の和は $180^\circ$ なので、分かっている角を引きます。`,triangle?m`三角形の内角の和は $180^\circ$ なので $180-(${30+n})-60=${90-n}$。`:m`平角は $180^\circ$。$180-(${30+n})=${150-n}$。`);
-const congruence=(n:number,reason=false)=>q(reason?m`$AB=DE=${n+2},AC=DF=${n+3},\angle BAC=\angle EDF=60^\circ$ です。$\triangle ABC$ と $\triangle DEF$ の合同を示す条件を答えなさい。`:m`$\triangle ABC\equiv\triangle DEF$ で $AB=${n+2},BC=${n+3}$ です。$DE,EF$ を求めなさい。`,reason?"二組の辺とその間の角がそれぞれ等しいので合同です。":m`$DE=${n+2},EF=${n+3}$。`,reason?"等しい角が二つの辺の間にあるかを確認します。":"合同を表す頂点の順序を対応させます。",reason?m`$AB=DE$、$AC=DF$ です。$\angle BAC$ は $AB$ と $AC$ の間、$\angle EDF$ は $DE$ と $DF$ の間の角なので、二組の辺とその間の角がそれぞれ等しいと分かります。`:m`$A\leftrightarrow D,B\leftrightarrow E,C\leftrightarrow F$。したがって $AB\leftrightarrow DE,BC\leftrightarrow EF$。`);
+function angle(n:number,triangle=false){
+ const first=30+n,other=triangle?60:0;
+ const result=180-first-other;
+ return solved(
+  triangle?m`三角形の二つの内角が $${first}^\circ,60^\circ$ です。残りの内角を求めなさい。`
+   :m`平角を二つに分けた角の一方が $${first}^\circ$ です。もう一方を求めなさい。`,
+  m`$${result}^\circ$。`,
+  triangle?"三つの内角の和から、二つの角を引きます。":"二つの角を合わせると平角です。",
+  triangle?m`三角形の内角の和は $180^\circ$ なので、$180^\circ-${first}^\circ-60^\circ=${result}^\circ$。`
+   :m`二つの角で平角になるので、$180^\circ-${first}^\circ=${result}^\circ$。`,
+ );
+}
+function correspondingSides(n:number,order:string,reverse:boolean){
+ const [u,v,w]=order;
+ const first=u+v,second=v+w;
+ // A side can be named from either endpoint. Ask for both lengths in
+ // a different order on some checks so the vertex order really matters.
+ const left=reverse?w+v:first,right=reverse?v+u:second;
+ return solved(
+  m`$\triangle ABC\equiv\triangle ${order}$ で $AB=${n+2},BC=${n+3}$ です。$${left},${right}$ を求めなさい。`,
+  m`$${left}=${n+(reverse?3:2)},${right}=${n+(reverse?2:3)}$。`,
+  m`合同を表す二つの三角形で、同じ位置に書かれた頂点を対応させます。`,
+  m`$A\leftrightarrow ${u},B\leftrightarrow ${v},C\leftrightarrow ${w}$。両端が対応する辺を結び付けると、`+
+   (reverse?m`$${left}=BC=${n+3}$、$${right}=AB=${n+2}$。`:m`$${left}=AB=${n+2}$、$${right}=BC=${n+3}$。`),
+ );
+}
+const sidePairs=ns.map((n,i)=>correspondingSides(n,["DEF","EDF","FDE","DFE","EFD","FED","DEF","EFD"][i],[2,4,6].includes(i)));
+function includedAngle(){
+ return solved(
+  m`$AB=DE=5,AC=DF=6,\angle BAC=\angle EDF=60^\circ$ です。$\triangle ABC$ と $\triangle DEF$ の合同を示す条件を答えなさい。`,
+  "二組の辺とその間の角がそれぞれ等しいので合同です。",
+  "等しい角が、等しいと分かっている二辺の間にあるかを確認します。",
+  m`等しい二組の辺は $AB,DE$ と $AC,DF$。等しい角も $A$ と $D$ でその二辺に挟まれています。よって二組の辺とその間の角がそれぞれ等しいので合同です。`,
+ );
+}
 const similar=(n:number,area=false)=>q(area?m`相似比が $1:3$ の二図形で、小さい方の面積が $${n}$ です。大きい方の面積を求めなさい。`:m`相似な三角形で、小さい方の辺 $2$ に大きい方の辺 $6$ が対応します。小さい方の別の辺 $${n+2}$ に対応する長さを求めなさい。`,m`$${area?9*n:3*(n+2)}$。`,area?"縦も横も同じ倍率で伸びます。":"対応する長さの倍率を求めます。",area?m`長さは $3$ 倍、面積は $3^2=9$ 倍。$${n}\cdot9=${9*n}$。`:m`倍率は $\frac62=3$。対応する辺は $${n+2}\cdot3=${3*(n+2)}$。`);
-const circle=(n:number,reverse=false)=>q(reverse?m`ある弧に対する円周角が $${20+n}^\circ$ です。その弧に対する中心角を求めなさい。`:m`一つの弧に対する中心角が $${2*(20+n)}^\circ$ です。同じ弧に対する円周角を求めなさい。`,m`$${reverse?2*(20+n):20+n}^\circ$。`,"角が見込む弧が同じであることを確かめます。",reverse?m`中心角は円周角の二倍なので $2\cdot${20+n}=${2*(20+n)}$。`:m`円周角は中心角の半分なので $\frac{${2*(20+n)}}2=${20+n}$。`);
+function circle(inscribed:number,reverse=false){
+ const central=2*inscribed;
+ return solved(
+  reverse?m`ある弧に対する円周角が $${inscribed}^\circ$ です。その弧に対する中心角を求めなさい。`
+   :m`一つの弧に対する中心角が $${central}^\circ$ です。同じ弧に対する円周角を求めなさい。`,
+  m`$${reverse?central:inscribed}^\circ$。`,
+  "角が見込む弧が同じであることを確かめます。",
+  reverse?m`同じ弧の中心角は円周角の2倍なので、$${inscribed}^\circ\times2=${central}^\circ$。`
+   :m`同じ弧の円周角は中心角の半分なので、$${central}^\circ\div2=${inscribed}^\circ$。`,
+ );
+}
 function pythagoras(u:number,v:number,leg=false){
  const square=leg?u*u-v*v:u*u+v*v;
  const root=Math.sqrt(square);
@@ -93,21 +136,61 @@ const areaProof = S("area-proof", "余白の面積を比べる", "余白の面�
   ),
   proofCheck(),
 ]);
-const measure=(n:number,volume=false)=>q(volume?m`底面積が $${3*n}\,\mathrm{cm}^2$、高さが $4\,\mathrm{cm}$ の角錐の体積を求めなさい。`:m`底辺が $${2*n}\,\mathrm{cm}$、その底辺への高さが $3\,\mathrm{cm}$ の三角形の面積を求めなさい。`,volume?m`$${4*n}\,\mathrm{cm}^3$。`:m`$${3*n}\,\mathrm{cm}^2$。`,"高さは底辺や底面に垂直な長さです。",volume?m`角錐の体積は、底面積と高さが同じ角柱の体積の $\frac13$ なので $\frac13\cdot${3*n}\cdot4=${4*n}$。`:m`三角形の面積は、同じ底辺と高さの平行四辺形の面積の半分なので $\frac12\cdot${2*n}\cdot3=${3*n}$。`);
+function measure(n:number,volume=false){
+ return volume?solved(
+  m`底面積が $${3*n}\,\mathrm{cm}^2$、高さが $4\,\mathrm{cm}$ の角錐の体積を求めなさい。`,
+  m`$${4*n}\,\mathrm{cm}^3$。`,
+  "同じ底面積と高さの角柱なら、体積はいくつですか。",
+  m`角錐の体積は、底面積と高さが同じ角柱の体積の $\frac13$ です。よって $\frac13\cdot${3*n}\cdot4=${4*n}\,\mathrm{cm}^3$。`,
+ ):solved(
+  m`底辺が $${2*n}\,\mathrm{cm}$、その底辺への高さが $3\,\mathrm{cm}$ の三角形の面積を求めなさい。`,
+  m`$${3*n}\,\mathrm{cm}^2$。`,
+  "高さは底辺に垂直な長さです。",
+  m`三角形の面積は、底辺と高さが同じ平行四辺形の面積の半分です。よって $\frac12\cdot${2*n}\cdot3=${3*n}\,\mathrm{cm}^2$。`,
+ );
+}
 const straightAngles=questionSet(
  angle(3),angle(1),[angle(2),angle(4),parallelAngles(56),angle(6)],[parallelAngles(110),angle(8)],
 );
 const conditions=questionSet(
- congruence(3,true),congruence(1,true),
- [congruence(2,true),matchingCondition(4,true),matchingCondition(5,false),congruence(6,true)],
- [matchingCondition(7,true),matchingCondition(8,false)],
+ includedAngle(),
+ explained(
+  m`$\triangle ABC$ と $\triangle PQR$ で $AB=PQ,BC=PR$ です。二組の辺とその間の角を使うには、どの角とどの角が等しければよいですか。`,
+  "それぞれの三角形で、二辺が交わる頂点を探します。",
+  m`$AB$ と $BC$ は $B$ で、$PQ$ と $PR$ は $P$ で交わります。間の角は $\angle ABC$ と $\angle QPR$ なので、$\angle ABC=\angle QPR$ が必要です。`,
+ ),
+ [
+  explained(
+   m`$AB=EF,BC=FD,\angle ABC=\angle EFD$ です。合同条件を挙げ、$\triangle ABC$ と $\triangle DEF$ の合同を対応順に式で表しなさい。`,
+   "二組の辺が交わるのは、どの頂点とどの頂点ですか。",
+   m`二辺の間の角は $B$ と $F$ の角です。二組の辺とその間の角がそれぞれ等しいので合同です。$AB$ と $EF$、$BC$ と $FD$ の順に両端を対応させると $\triangle ABC\equiv\triangle EFD$。`,
+  ),
+  matchingCondition(4,true),matchingCondition(5,false),
+  explained(
+   m`$\triangle ABC$ と $\triangle DEF$ で $AB=DE,AC=DF,\angle B=\angle E$ です。このまま「二組の辺とその間の角」の条件を使えますか。理由も答えなさい。`,
+   "与えられた角は、等しいと分かった二辺に挟まれていますか。",
+   m`使えません。$AB$ と $AC$ の間は $\angle A$、$DE$ と $DF$ の間は $\angle D$ です。$\angle B=\angle E$ からは、必要な $\angle A=\angle D$ が分かりません。`,
+  ),
+ ],
+ [
+  explained(
+   m`$AB=QR=7,BC=RP=8,CA=PQ=9$ です。合同条件を挙げ、$\triangle ABC$ と $\triangle PQR$ の合同を対応順に式で表しなさい。`,
+   m`$AB$ と $BC$ に共通する $B$ は、$QR$ と $RP$ のどの頂点に対応しますか。`,
+   m`三組の辺がそれぞれ等しいので合同です。$AB$ と $BC$ の交点 $B$ は $QR$ と $RP$ の交点 $R$ に対応します。$A$ は $Q$、$C$ は $P$ に対応するので、$\triangle ABC\equiv\triangle QRP$。`,
+  ),
+  explained(
+   m`$\triangle ABC$ と $\triangle DEF$ で $AC=DF,\angle A=\angle D=50^\circ,\angle B=\angle E=70^\circ$ です。$AC,DF$ のもう一端の角を求め、使える合同条件を答えなさい。`,
+   "三角形の内角の和から、残りの角を求めます。",
+   m`内角の和から $\angle C=\angle F=180^\circ-50^\circ-70^\circ=60^\circ$。$AC$ と $DF$ が等しく、両端の角も対応するので、一組の辺とその両端の角がそれぞれ等しいという条件が使えます。`,
+  ),
+ ],
 );
 const similarAreas=questionSet(
  similar(3,true),similar(1,true),[similar(2,true),similar(4,true),smallerArea(2,9),similar(6,true)],
  [smallerArea(3,6),similar(8,true)],
 );
 const inscribedAngles=questionSet(
- circle(20),circle(1),[circle(2),circle(4),arcEnds(104,"left"),circle(6)],[arcEnds(96,"right"),circle(8)],
+ circle(40),circle(21),[circle(22),circle(24),arcEnds(104,"left"),circle(26)],[arcEnds(96,"right"),circle(28)],
 );
 const triangleAreas=questionSet(
  measure(3),measure(1),[measure(2),measure(4),chooseHeight(7,3,5),measure(6)],[chooseHeight(10,4,5),measure(8)],
@@ -118,7 +201,7 @@ const cubeVolume=explained(
  m`合同な角錐三つで立方体を埋められます。立方体の体積は $3^3=27$ なので、一つの体積は $27\div3=9$ より $9\,\mathrm{cm}^3$ です。`,
 );
 const congruenceBank=J(chapter,"congruence","合同と証明の読み方","対応する頂点をそろえ、どの辺と角が等しいかを確かめます。",["合同とは、移動してぴったり重ねられることです。三角形の合同条件は三辺、二辺とその間の角、一辺とその両端の角がそれぞれ等しいことです。","証明では、仮定から分かることを挙げ、合同条件を述べ、その後に対応する辺や角が等しいと結論します。証明したいことを初めから仮定にしません。"],"頂点の対応順を守って合同を書きます。",[
-  {...S("correspond","対応を読む","頂点の順序をそろえます。",ns.map(n=>congruence(n))),
+  {...S("correspond","対応を読む","頂点の順序をそろえます。",sidePairs),
    example:{steps:[
      {title:"",text:m`合同を表す順に $A$ と $D$、$B$ と $E$、$C$ と $F$ が対応します。両端が対応する辺は同じ長さです。`,tex:m`DE=AB=5,\quad EF=BC=6`,drawing:{kind:"congruent-triangles",task:{mode:"correspond"}}},
    ]}},
@@ -161,7 +244,7 @@ export const geometryBanks=[
    example:{prompt:m`$PA$ は中心 $O$ の円の直径、$B$ は円周上の点です。$\angle AOB=110^\circ$ のとき、$\angle APB$ を求めなさい。`,steps:[
      {title:"",text:m`$OP=OB$ より $\angle APB=\angle PBO$。内角の和と平角から同じ $\angle POB$ を引くと、この二角の和が $\angle AOB$ です。`,tex:m`\angle APB=110^\circ\div2=55^\circ`,drawing:{kind:"inscribed-angle",task:{mode:"inscribed",half:55},workingTex:""}},
    ]}},
-  {...S("central","中心角を求める","同じ弧の円周角を二倍にします。",ns.map(n=>circle(n,true))),
+  {...S("central","中心角を求める","同じ弧の円周角を二倍にします。",[23,30,35,44,18,62,36,70].map(n=>circle(n,true))),
    example:{prompt:m`$PA$ は中心 $O$ の円の直径、$B$ は円周上の点です。$\angle APB=23^\circ$ のとき、$\angle AOB$ を求めなさい。`,steps:[
      {title:"",text:m`半径 $OP$ と $OB$ が等しいので、$\angle PBO$ も $23^\circ$ です。外角は等しい二つの角の和です。`,tex:m`\angle AOB=23^\circ+23^\circ=46^\circ`,drawing:{kind:"inscribed-angle",task:{mode:"central",half:23},workingTex:""}},
    ]}}

@@ -143,6 +143,56 @@ test('signs, powers, roots and geometric lengths use independently checked answe
  }
 });
 
+test('recover the sides from the named correspondence rather than the order of the requested lengths',()=>{
+ const orders=new Set(),firstEnds=new Set();
+ for(const item of qs('congruence','correspond')){
+  const order=item.prompt.match(/equiv\\triangle ([DEF]{3})/)[1];
+  orders.add(order);
+  const [a,b]=item.prompt.match(/\d+/g).map(Number);
+  const [left,right]=item.prompt.match(/\$([DEF]{2}),([DEF]{2})\$/).slice(1);
+  const length=pair=>{
+   const ends=pair.split('').map(x=>order.indexOf(x)).sort().join('');
+   assert.ok(['01','12'].includes(ends));
+   return ends==='01'?a:b;
+  };
+  assert.notEqual(length(left),length(right));
+  firstEnds.add(length(left)===a?'AB':'BC');
+  assert.equal(item.answer,`$${left}=${length(left)},${right}=${length(right)}$。`);
+  assert.ok(item.working.includes('$'+left+'='));
+  assert.ok(item.working.includes('$'+right+'='));
+  assert.equal(item.answerInSteps,true);
+ }
+ assert.equal(orders.size,6);
+ assert.equal(firstEnds.size,2);
+});
+
+test('distinguish included, non-included and computed angles, and use the actual correspondence',()=>{
+ const tasks=qs('congruence','condition');
+ assert.equal(new Set(tasks.map(q=>q.answer)).size,tasks.length);
+ assert.ok(tasks[1].answer.includes('\\angle ABC=\\angle QPR'));
+ assert.ok(tasks[2].answer.includes('その間の角')&&tasks[2].answer.includes('\\triangle ABC\\equiv\\triangle EFD'));
+ assert.ok(tasks[3].answer.includes('三組の辺'));
+ assert.ok(tasks[4].answer.includes('その両端の角'));
+ assert.ok(tasks[5].answer.includes('使えません')&&tasks[5].answer.includes('\\angle A=\\angle D'));
+ assert.ok(tasks[6].answer.includes('三組の辺')&&tasks[6].answer.includes('\\triangle ABC\\equiv\\triangle QRP'));
+ assert.ok(tasks[7].answer.includes('=60^\\circ')&&tasks[7].answer.includes('その両端の角'));
+});
+
+test('the worked result includes the angle or unit, without a separate step just for the unit',()=>{
+ for(const [topic,skill]of [['angles','straight'],['angles','triangle'],['circle-angles','inscribed'],['circle-angles','central'],['area-volume','area'],['area-volume','volume']]){
+  const formulae=qs(topic,skill).filter(q=>q.answerInWorking);
+  assert.ok(formulae.length>=5);
+  for(const q of formulae){
+   const [given]=q.prompt.match(/\d+/g).map(Number);
+   const length=({straight:180-given,triangle:120-given,central:given*2,inscribed:given/2,area:given*3/2,volume:given*4/3})[skill];
+   const unit=skill==='area'?'\\,\\mathrm{cm}^2':skill==='volume'?'\\,\\mathrm{cm}^3':'^\\circ';
+   assert.equal(q.answer,'$'+length+unit+'$。');
+   assert.ok(q.working.includes('='+length+unit+'$'),q.working);
+   assert.equal(q.answerInSteps,true);
+  }
+ }
+});
+
 test('right triangle tasks distinguish the side, square root and non-integer lengths',()=>{
  const triangles=new Set(['3,4,5','5,12,13','8,15,17']);
  for(const skill of ['hypotenuse','leg']){
