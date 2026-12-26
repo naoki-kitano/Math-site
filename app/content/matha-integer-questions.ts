@@ -82,10 +82,19 @@ export function parity(a:number,b:number,product=false,diff=false):Q{
 ]);
 }
 export function squareRemainder(r:number,d=3):Q{
- const rem=(r*r)%d;
- return q(m`整数 $n$ を $${d}$ で割ると $${r}$ 余ります。$n^2$ を $${d}$ で割った余りを、式で説明しなさい。`,
- m`余りは $${rem}$。$n^2=${d}(${squareInner(r,d)})+${rem}$ と書け、括弧内は整数だからです。`,m`$n=${poly([[d,"k"],[r,""]])}$ と置き、二乗して $${d}$ の倍数を取り出します。`,
- m`$k$ を整数として $n=${poly([[d,"k"],[r,""]])}$ と書けます。$n^2=${d}(${squareInner(r,d)})+${rem}$。括弧内は整数で、$0\leqq ${rem}<${d}$ なので余りは $${rem}$。`);
+ const rem=(r*r)%d, add=(v:number)=>v?`+${v}`:"";
+ const prompt=m`整数 $n$ を $${d}$ で割ると $${r}$ 余ります。$n^2$ を $${d}$ で割った余りを、式で説明しなさい。`;
+ const n=poly([[d,"k"],[r,""]]),inner=squareInner(r,d);
+ const hint=m`$n=${n}$ と置き、二乗して $${d}$ の倍数を取り出します。`;
+ const answer=m`余りは $${rem}$。整数 $k$ を使って $n=${n}$ と書くと、$n^2=${d}(${inner})${add(rem)}$ で、括弧内は整数です。`;
+ if(!r)return solved(prompt,answer,hint,m`$k$ を整数として $n=${n}$。二乗しても $n^2=${d}(${inner})$ は $${d}$ の倍数なので、余りは $0$ です。`);
+ const expanded=poly([[d*d,"k^2"],[2*d*r,"k"],[r*r,""]]);
+ const split=r*r>d?m`$${r*r}=${d}${r*r>=2*d?m`\times${Math.floor(r*r/d)}`:""}${add(rem)}$ と分けます。`:"";
+ const steps=[
+  {title:"余りを使って二乗する",text:m`$k$ を整数として $n=${n}$ と書きます。`,tex:m`n^2=${expanded}`},
+  {title:"余りの範囲を確かめる",text:split+m`$${d}$ の倍数をまとめると、$n^2=${d}(${inner})${add(rem)}$。括弧内は整数で、$0\leqq ${rem}<${d}$ なので、余りは $${rem}$ です。`}
+ ];
+ return paced(solved(prompt,answer,hint,""),steps);
 }
 export function squareClassification(d:number):Q{
  const residues=range(d),vals=[...new Set(residues.map(r=>r*r%d))].sort((a,b)=>a-b);

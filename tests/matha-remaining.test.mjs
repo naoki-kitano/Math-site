@@ -70,6 +70,12 @@ test('math A chapters 2–5 preserve all planned pages and every review decision
     // A self-contained calculation can give a short answer in context.
     // Check every listed plane/axis and the explicit negative case too.
     if(e.answer==="どれにも属しません。")assert.match(text,/どの座標(?:軸|平面)にも属しません/,e.id);
+    // For counted solids, read each result from the equality before its unit.
+    else if(/(?:prism|pyramid)-count$/.test(e.family)){
+     const result=[...text.matchAll(/=(\d+)\$ (個|本|枚)/g)].map(v=>v[1]);
+     assert.deepEqual(result,e.answer.split("。")[0].match(/\d+/g),e.id);
+    }else if(e.family.endsWith("euler-count"))assert.ok(text.endsWith("="+e.answer.slice(1,-1)+"です。"),e.id);
+    else if(e.family.endsWith("given-remainder-square"))assert.ok(text.includes(e.answer.split("。")[0]),e.id);
     else for(const answer of e.answer.replace(/。$/,"").split("、"))assert.ok(text.includes(answer),e.id+" "+answer);
    }
    assert.ok(l.supplements.some(h=>h.id===e.repair),e.id);
@@ -311,4 +317,27 @@ test('the triangular prism reference has the correct vertices, edges and faces',
  assert.equal(2-vertices.length+uniqueEdges.size,5);
  assert.equal(edges.length,uniqueEdges.size);
  for(const edge of edges)assert.ok(edge.every(v=>vertices.includes(v)));
+});
+test("counting solids and squaring residues reach a justified answer in the working",()=>{
+ const tasks=exercises.filter(q=>/(?:^|-)(?:prism-count|pyramid-count|euler-count|given-remainder-square)$/.test(q.family));
+ assert.ok(tasks.length>=32);
+ for(const q of tasks){
+  const [a,b]=q.prompt.match(/\d+/g).map(Number);
+  const proof=q.steps.map(s=>[s.text,s.tex].join(" ")).join(" ");
+  assert.ok(q.steps.every(s=>s.title!=="答え"),q.id);
+  if(q.family.endsWith("given-remainder-square")){
+   const remainder=b*b%a;
+   assert.ok(proof.includes(`余りは $${remainder}$`),q.id);
+   assert.ok(proof.includes(`n=${a}k`)&&proof.includes(`n^2=${a}(`),q.id);
+   if(b)assert.ok(proof.includes(`0\\leqq ${remainder}<${a}`),q.id);
+   assert.ok(!proof.includes(`$${a}=${a}$`),q.id);
+  }else if(q.family.endsWith("euler-count")){
+   assert.ok(proof.includes("V-E+F=2")&&proof.includes(`=${a+b-2}$ 本`),q.id);
+  }else{
+   const prism=q.family.endsWith("prism-count");
+   assert.ok(proof.includes(`=${prism?2*a:a+1}$ 個`),q.id);
+   assert.ok(proof.includes(`=${prism?3*a:2*a}$ 本`),q.id);
+   assert.ok(proof.includes(`=${prism?a+2:a+1}$ 枚`),q.id);
+  }
+ }
 });

@@ -1,5 +1,5 @@
 import {cubeVertices,type BoxTask} from "../lib/box-geometry";
-import {m,q,f,explained} from "./matha-authoring";
+import {m,q,f,explained,solved} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 // Carry the drawing with the mathematics. The same data travel with
 // chapter copies, reminders, worked examples and the independent retry.
@@ -108,12 +108,12 @@ export function cut(n:number,corner=true):Q{
 }
 export function polyhedron(n:number,pyramid=false):Q{
  const v=pyramid?n+1:2*n,e=pyramid?2*n:3*n,faces=n+2-(+pyramid);
- return q(m`$${n}$ 角${pyramid?"錐":"柱"}の頂点・辺・面の数をそれぞれ答え、数え方も説明しなさい。`,
+ return solved(m`$${n}$ 角${pyramid?"錐":"柱"}の頂点・辺・面の数をそれぞれ答え、数え方も説明しなさい。`,
  m`頂点 $${v}$、辺 $${e}$、面 $${faces}$。`+(pyramid?m`底面と上の頂点に分け、頂点は $${n}+1$、辺は $${n}+${n}$、面は $1+${n}$ と数えます。`:m`二つの底面とそれらをつなぐ部分に分け、頂点は $2\times${n}$、辺は $2\times${n}+${n}$、面は $2+${n}$ と数えます。`),
  pyramid?"底面の各頂点から、上の頂点へ一本ずつ辺が伸びます。":"上下の底面を数えたら、対応する頂点どうしを結ぶ辺も数えます。",
- pyramid?m`底面の $${n}$ 頂点と頂点一つで $${v}$。底面の辺 $${n}$ 本と頂点につながる $${n}$ 本で $${e}$。底面一つと側面 $${n}$ 枚で $${faces}$。`:
- m`二つの底面に頂点が $${n}$ 個ずつで $${v}$。底面の辺 $${2*n}$ 本と上下を結ぶ $${n}$ 本で $${e}$。底面二枚と側面 $${n}$ 枚で $${faces}$。`);
+ pyramid?m`頂点は底面と頂上で $${n}+1=${v}$ 個。辺は底面と頂上に伸びる分で $${n}+${n}=${e}$ 本。面は底面と側面で $1+${n}=${faces}$ 枚です。`:
+ m`上下の底面で頂点は $2\times${n}=${v}$ 個。辺は上下を結ぶ分も含めて $2\times${n}+${n}=${e}$ 本。面は底面と側面で $2+${n}=${faces}$ 枚です。`);
 }
-export function euler(v:number,faces:number):Q{return q(m`凸多面体の頂点は $${v}$ 個、面は $${faces}$ 枚です。辺の本数を求めなさい。`,
- m`$${v+faces-2}$ 本。`,"凸多面体であるという条件の下で、オイラーの関係式を使います。",
- m`$V-E+F=2$ に代入して $${v}-E+${faces}=2$。したがって $E=${v+faces-2}$。`);}
+export function euler(v:number,faces:number):Q{return solved(m`凸多面体の頂点は $${v}$ 個、面は $${faces}$ 枚です。辺の本数を求めなさい。`,
+ m`$${v+faces-2}$ 本。`,"凸多面体ではオイラーの関係式が使えます。",
+ m`オイラーの関係式 $V-E+F=2$ から、辺の本数は $E=V+F-2$。頂点と面の数を入れると $${v}+${faces}-2=${v+faces-2}$ 本です。`);}
