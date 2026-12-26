@@ -82,11 +82,15 @@ export function noHeads(n:number):Q{
  {title:"全体から引く",text:m`各列は等確率なので、全部裏の確率 $\frac{1}{${2**n}}$ だけを $1$ から引きます。`,tex:m`1-\frac1{${2**n}}=${f(2**n-1,2**n)}`}
  ]);
 }
-export function certain(k:number,impossible:boolean):Q{
- return q(m`公平なさいころを $1$ 回投げます。「目が $${k}$ ${impossible?"以上":"以下"}」の確率と理由を答えなさい。`,
- impossible?"$0$。当てはまる目がありません。":"$1$。どの目も当てはまります。",
- "起こり得る一から六の目を、すべて確かめます。",
- impossible?m`$1$ から $6$ のどの目も $${k}$ 以上ではないので $\frac06=0$。`:m`$1$ から $6$ のすべての目が $${k}$ 以下なので $\frac66=1$。`);
+export function dieBound(k:number,op:"以上"|"以下"|"未満"|"より大きい"):Q{
+ const values=range(6,1).filter(v=>op==="以上"?v>=k:op==="以下"?v<=k:op==="未満"?v<k:v>k);
+ const reason=values.length===0?m`条件に合う目はありません。`:
+  values.length===6?m`どの目も条件を満たします。`:m`条件に合うのは $${values.join(",")}$ だけです。`;
+ const decision=m`出る目は $1$ から $6$。${reason}確率は $${reducedFraction(values.length,6)}$ です。`;
+ return solved(m`公平なさいころを $1$ 回投げます。「目が $${k}$ ${op}」の確率と理由を答えなさい。`,
+  decision,
+  op==="以上"||op==="以下"?m`「${op}」には $${k}$ も含みます。`:m`「${op}」には $${k}$ を含みません。`,
+  decision);
 }
 export function union(n:number,a:number,b:number):Q{
  const aa=range(n,1).filter(x=>x%a===0),bb=range(n,1).filter(x=>x%b===0),both=aa.filter(x=>bb.includes(x)),u=aa.length+bb.length-both.length;
@@ -99,11 +103,11 @@ export function union(n:number,a:number,b:number):Q{
  ]);
 }
 export function disjoint(n:number,a:number,b:number):Q{
- const both=range(n,1).filter(x=>x%a===0&&x%b===0);
- return q(m`番号 $1$ から $${n}$ のカードを等確率で $1$ 枚選びます。$A$ を「$${a}$ の倍数」、$B$ を「$${b}$ の倍数」とします。二つの事象は排反ですか。理由も答えなさい。`,
- both.length?m`排反ではありません。$${both.join(",")}$ が両方に含まれます。`:"排反です。両方に含まれる番号がありません。",
- "二つの条件を同時に満たす番号があるか探します。",
- m`範囲内の共通する倍数を調べます。${both.length?`$${both.join(",")}$ があるので同時に起こり得ます。`:"一つもないので同時には起こりません。"}排反とは、共通する結果がないことです。`);
+ const least=a*b/gcd(a,b),both=range(n,1).filter(x=>x%least===0);
+ const decision=both.length?m`$${both.join(",")}$ が両方に含まれるので、排反ではありません。`:
+  m`最小公倍数は $${least}$。$${n}$ 以下に共通の倍数がないので、排反です。`;
+ return solved(m`番号 $1$ から $${n}$ のカードを等確率で $1$ 枚選びます。$A$ を「$${a}$ の倍数」、$B$ を「$${b}$ の倍数」とします。二つの事象は排反ですか。理由も答えなさい。`,
+  decision,"二つの条件を同時に満たす番号があるか探します。",decision);
 }
 export function successive(r:number,b:number,replace:boolean,different=false):Q{
  const n=r+b,num=different?2*r*b:r*(replace?r:r-1),den=n*(replace?n:n-1);
@@ -137,11 +141,10 @@ export function independent(k:number,j:number):Q{
 }
 export function dependence(r:number,b:number,replace:boolean):Q{
  const n=r+b;
- return q(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から一個ずつ二回引きます。各回は残っている各玉から等確率で選び、最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。二回の色は独立ですか。赤を引いた後と青を引いた後で比べなさい。`,
- replace?m`独立です。どちらの後も次が赤の確率は $${f(r,n)}$ です。`:m`独立ではありません。次が赤の確率は、赤の後 $${f(r-1,n-1)}$、青の後 $${f(r,n-1)}$ で異なります。`,
- "一回目の色ごとに、次の袋の中身を書きます。",
- replace?m`どちらの後も赤 $${r}$ 個、青 $${b}$ 個に戻ります。次の色の確率が変わらないので独立です。`:
- m`赤の後は赤 $${r-1}$ 個、青の後は赤 $${r}$ 個。どちらも全体 $${n-1}$ 個で、赤の割合が異なります。一回目の結果が次の確率を変えます。`);
+ const decision=replace?m`どちらの後も元の $${n}$ 個に戻るので、次が赤の確率は $${reducedFraction(r,n)}$。最初の色に左右されず、独立です。`:
+  m`残りは $${n-1}$ 個。次が赤の確率は、赤の後で $${reducedFraction(r-1,n-1)}$、青の後で $${reducedFraction(r,n-1)}$。最初の色で変わるので、独立ではありません。`;
+ return solved(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から一個ずつ二回引きます。各回は残っている各玉から等確率で選び、最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。二回の色は独立ですか。赤を引いた後と青を引いた後で比べなさい。`,
+  decision,"一回目の色ごとに、次の袋の中身を書きます。",decision);
 }
 export function repeated(n:number,k:number,d:number):Q{
  const a=comb(n,k)*(d-1)**(n-k),b=d**n;
@@ -153,11 +156,20 @@ export function repeated(n:number,k:number,d:number):Q{
  {title:"同じ確率の列を集める",text:m`一列の確率 $${f((d-1)**(n-k),b)}$ に、列の数を掛けます。`,tex:m`${comb(n,k)}\times${f((d-1)**(n-k),b)}=${f(a,b)}`}
  ]);
 }
+const formulaQuestion="赤がちょうど一回出る確率に、反復試行の公式を使えますか。理由も答えなさい。";
+const formulaHint="二回の試行は独立か、赤の確率は同じかを確かめます。";
 export function repeatAllowed(r:number,b:number,replace:boolean):Q{
- return q(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から、${replace?"毎回戻してよく混ぜ":"戻さず"}、各玉を等確率で二回引きます。赤がちょうど一回出る確率に、毎回同じ成功確率の反復試行の公式を使えますか。理由も答えなさい。`,
- replace?"使えます。袋の中身が毎回同じで、各回の抽出は独立だからです。":"そのままでは使えません。最初の色により、二回目の赤の割合が変わるからです。",
- "各回の成功確率は同じか、前の結果に左右されないかを確かめます。",
- dependence(r,b,replace).working+" 反復試行の公式は、独立で、各回の成功確率が同じという条件の下で用います。");
+ const decision=dependence(r,b,replace).working+
+  (replace?"毎回同じ確率なので公式を使えます。":"独立性が必要なこの公式は使えません。");
+ return solved(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から等確率で一個ずつ二回引きます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。`+formulaQuestion,
+  decision,formulaHint,decision);
+}
+export function twoBags(r:number,b:number,s:number,c:number):Q{
+ const same=r*c===s*b;
+ const decision=m`赤を引く確率は $A$ で $${reducedFraction(r,r+b)}$、$B$ で $${reducedFraction(s,s+c)}$。`+
+  (same?"独立で、赤の確率も同じなので使えます。":"独立でも、赤の確率が違うので使えません。");
+ return solved(m`袋 $A$ には赤玉 $${r}$ 個と青玉 $${b}$ 個、袋 $B$ には赤玉 $${s}$ 個と青玉 $${c}$ 個があります。各袋から独立に、どの玉も等確率で一個ずつ引きます。`+formulaQuestion,
+  decision,formulaHint,decision);
 }
 export function conditional(n:number,k:number,lower=true):Q{
  const remaining=range(n,1).filter(x=>lower?x>=k:x<=k),good=remaining.filter(x=>x%2===0);
@@ -169,11 +181,13 @@ export function conditional(n:number,k:number,lower=true):Q{
  {title:"条件後の割合",text:"残ったカードも一枚ずつ等確率なので、その中での割合を求めます。",tex:reducedFraction(good.length,remaining.length)}
  ]);
 }
-export function conditionImpossible(n:number,k:number):Q{
- return q(m`番号 $1$ から $${n}$ のカードを一枚選びます。「番号が $${k}$」という条件の下で偶数になる確率を、条件付き確率の式で求められますか。`,
- "求められません。この条件の確率は$0$で、分母が$0$になるため定義されません。",
- "条件に当てはまるカードが一枚でもあるか確認します。",
- m`$${k}$ のカードはないので条件事象 $A$ は空です。$P(A)=0$ だから、$\frac{P(A\cap B)}{P(A)}$ は定義できません。確率が$0$であるという答案とは違います。`);
+export function conditionCard(n:number,k:number):Q{
+ const exists=1<=k&&k<=n,even=k%2===0;
+ const decision=exists?
+  m`条件に合うのは $${k}$ の一枚です。${even?"この一枚は偶数です":"これは奇数で、偶数は一枚もありません"}。残した一枚を分母にすると、確率は $\frac{${even?1:0}}{1}=${even?1:0}$ です。`:
+  m`$${k}$ のカードはありません。条件の確率が $0$ で、分母が $0$ になるため定義できません。`;
+ return solved(m`番号 $1$ から $${n}$ のカードが一枚ずつあります。等確率で一枚選びます。番号が $${k}$ という条件の下で、偶数の確率を求めなさい。定義できない場合は理由を答えなさい。`,
+  decision,"まず条件に合うカードを残し、その中に偶数が何枚あるかを調べます。",decision);
 }
 export function multiplication(a:number,b:number,c:number,d:number):Q{
  return checked(q(m`$P(A)=${f(a,b)}$、$P_A(B)=${f(c,d)}$ です。$A$ と $B$ がともに起こる確率を求めなさい。`,
@@ -238,9 +252,13 @@ export function threeValues(a:number,b:number):Q{
  {title:"期待値",text:"対応する得点と確率を掛けて足します。単位は点です。",tex:m`0\times\frac12+${a}\times\frac13+${b}\times\frac16=${f(num,6)}`}
  ]);
 }
-export function compare(a:number):Q{
- return q(m`仮想の二つのくじで、$A$ は必ず $${a}$ 円、$B$ は確率 $\frac12$ で$0$円、確率 $\frac12$ で $${2*a}$ 円を受け取ります。費用はありません。期待値を比べ、「どちらも毎回同じ額を得る」といえるか答えなさい。`,
- m`期待値はどちらも $${a}$ 円。同じなのは平均で、毎回の受取額ではありません。`,
- "平均を計算した後、それぞれで実際に出る額を書きます。",
- m`$A$ は $${a}$ 円。$B$ は $0\times\frac12+${2*a}\times\frac12=${a}$ 円。一方、$B$ の実際の結果は$0$円か $${2*a}$ 円なので、平均の一致は結果の一致ではありません。`);
+export function compare(fixed:number,high:number,fixedFirst:boolean):Q{
+ const [sure,lottery]=fixedFirst?["A","B"]:["B","A"];
+ const guaranteed=m`必ず $${fixed}$ 円を受け取ります`,variable=m`$0$ 円か $${high}$ 円を半々の確率で受け取ります`;
+ const relation=fixed===high/2?"期待値は同じ":m`期待値は $${fixed>high/2?sure:lottery}$ の方が大きく`;
+ const conclusion=m`実際の額がいつも期待値と一致するのは $${sure}$ だけです。`;
+ const decision=m`$${sure}$ の期待値は $${fixed}$ 円。$${lottery}$ は $0\times\frac12+${high}\times\frac12=${high/2}$ 円です。`+
+  (fixed===high/2?relation+"です。":relation+"、")+conclusion;
+ return solved(m`くじ $A$ は${fixedFirst?guaranteed:variable}。くじ $B$ は${fixedFirst?variable:guaranteed}。二つの期待値を比べ、期待値どおりの額を必ず受け取れるくじを答えなさい。`,
+  decision,"期待値を計算し、実際に受け取れる額と比べます。",decision);
 }

@@ -1,5 +1,5 @@
 import {mathAOpening} from "./matha-opening";
-import {topic,chapterCheck,m,q,skill,range,addRepairExample} from "./matha-authoring";
+import {topic,chapterCheck,m,q,solved,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import * as p from "./matha-probability-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
@@ -65,7 +65,11 @@ export const mathAProbabilityTopics=[
   example:{title:"表も裏も出る確率",prompt:m`公平な硬貨を三回投げます。前の結果は次の出方に影響しません。表も裏も出る確率は？`,steps:[
     {title:"",text:m`八通りの列は等確率です。表も裏も出るのは、表だけの列と裏だけの列を除いたときです。`,tex:m`1-\dfrac28=\dfrac34`,drawing:{kind:"event-comparison",task:{mode:"both-sides"}}},
   ]}},
- {...S("zero-one","起こらない・必ず起こるを調べる","さいころの目は一から六であり、それ以外の目は出ません。",[p.certain(7,true),...range(4,8).map(k=>p.certain(k,true)),...range(4,6).map(k=>p.certain(k,false))]),
+ {...S("zero-one","起こらない・必ず起こるを調べる","さいころの目は一から六であり、それ以外の目は出ません。",[
+   p.dieBound(7,"以上"),p.dieBound(6,"以下"),p.dieBound(1,"未満"),p.dieBound(1,"以上"),
+   p.dieBound(6,"以上"),p.dieBound(6,"より大きい"),p.dieBound(1,"以下"),
+   p.dieBound(0,"より大きい"),p.dieBound(0,"以下")
+  ]),
   example:{title:"目の範囲と確率",prompt:m`さいころを一回投げ、出た目を $X$ とします。$X$ が $7$ 以上の確率と $7$ 未満の確率を求めなさい。`,steps:[
     {title:"",text:m`どの目も $1$ から $6$ までです。$7$ 以上の目は一つもなく、どの目も $7$ 未満です。`,tex:m`P(X\geqq7)=0,\quad P(X<7)=1`},
   ]}}
@@ -79,7 +83,7 @@ export const mathAProbabilityTopics=[
   example:{title:"同じカードを一度だけ数える",prompt:m`$1$ から $12$ のカードが一枚ずつあります。等確率で一枚引くとき、$2$ または $5$ の倍数が出る確率は？`,steps:[
     {title:"",text:m`$2$ の倍数は六枚、$5$ の倍数は二枚です。両方に含まれる $10$ は一枚なので、重複した分を引きます。`,tex:m`\dfrac{6+2-1}{12}=\dfrac7{12}`,drawing:{kind:"event-comparison",task:{mode:"union"}}},
   ]}},
- {...S("disjoint","共通する結果があるか調べる","排反かどうかは、共通部分が空かどうかで決まります。",[[6,2,3],[5,2,3],[8,3,4],[9,2,3],[10,4,5],[12,3,4],[7,2,3],[6,4,5],[8,2,4]].map(([n,a,b])=>p.disjoint(n,a,b))),
+ {...S("disjoint","共通する結果があるか調べる","排反かどうかは、共通部分が空かどうかで決まります。",[[6,2,3],[5,2,3],[8,3,4],[15,3,5],[10,4,5],[12,3,4],[16,2,4],[8,3,5],[14,2,7]].map(([n,a,b])=>p.disjoint(n,a,b))),
   example:{title:"共通のカードはあるか",prompt:m`$1$ から $9$ までのカードから一枚引きます。「$2$ の倍数」と「$5$ の倍数」は排反ですか。`,steps:[
     {title:"",text:m`両方に入る最小の正の整数は $10$ です。$9$ までには共通のカードがなく、同時には起こらないので排反です。`,drawing:{kind:"event-comparison",task:{mode:"exclusive"}}},
   ]}}
@@ -135,7 +139,11 @@ export const mathAProbabilityTopics=[
   example:{title:"失敗の位置を選ぶ",prompt:m`成功確率 $\frac13$ の試行を独立に三回行います。ちょうど二回成功する確率は？`,steps:[
     {title:"",text:m`失敗の確率は $\frac23$。失敗がどの位置に来ても確率の積は同じなので、三倍します。`,tex:m`3\times\left(\dfrac13\right)^2\times\dfrac23=\dfrac29`,drawing:{kind:"trial-cases",task:{mode:"order"}}},
   ]}},
- {...S("binomial-condition","公式の条件を確かめる","独立と一定の成功確率を、袋の中身で確かめます。",bags.map(([r,b],i)=>p.repeatAllowed(r,b,i%2===0))),
+ {...S("binomial-condition","公式の条件を確かめる","独立と一定の成功確率を、袋の中身で確かめます。",[
+    p.repeatAllowed(3,2,true),p.repeatAllowed(4,2,false),p.twoBags(1,2,2,3),
+    p.repeatAllowed(2,3,false),p.twoBags(3,1,6,2),p.repeatAllowed(2,4,true),
+    p.repeatAllowed(5,2,false),p.twoBags(2,3,4,6),p.twoBags(2,1,3,2)
+  ]),
   example:{title:"反復試行の公式を使えるか",prompt:m`赤玉二個、青玉一個を戻さずに一個ずつ等確率で引きます。三回のうち赤が二回出る確率に、反復試行の公式を使えますか。`,steps:[
     {title:"",text:m`赤を引くと残り二個のうち一個が赤、青を引くと残りは両方とも赤です。独立でないので公式は使えません。`,drawing:{kind:"trial-cases",task:{mode:"keep-out"}}},
   ]}}
@@ -149,7 +157,7 @@ export const mathAProbabilityTopics=[
   example:{title:"どのカードを分母にするか",prompt:m`番号 $1$ から $6$ のカードが一枚ずつあります。等確率で一枚引きます。番号が $2$ 以上と分かったとき、偶数の確率は？`,steps:[
     {title:"",text:m`残った五枚は等確率です。そのうち偶数は $2,4,6$ の三枚です。`,tex:m`\dfrac35`,drawing:{kind:"trial-cases",task:{mode:"six"}}},
   ]}},
- {...S("zero-condition","分母が0でないか調べる","条件に合う結果がなければ、その条件で割合は作れません。",range(9,4).map(n=>p.conditionImpossible(n,n+1))),
+ {...S("zero-condition","分母が0でないか調べる","条件に合う枚数を分母にします。分母が $0$ なら定義できず、分母が正で分子が $0$ なら確率は $0$ です。",[3,6,8,5,8,4,1,11,13].map((k,i)=>p.conditionCard(i+4,k))),
   example:{title:"条件に合うカードはあるか",prompt:m`番号 $1$ から $6$ のカードが一枚ずつあります。等確率で一枚引きます。番号が $1$ 未満という条件の下で、偶数の確率を定義できますか。`,steps:[
     {title:"",text:m`最小の番号は $1$ です。条件を満たす確率が $0$ で、分母が $0$ になるため定義できません。`,drawing:{kind:"trial-cases",task:{mode:"empty"}}},
   ]}}
@@ -221,7 +229,11 @@ export const mathAProbabilityTopics=[
     {title:"",text:m`受取額の期待値は $600\times\frac16=100$ 円。参加費は必ず払うので、そのまま引きます。`,tex:m`100-80=20\ \text{円}`},
     {title:"",text:m`損をするのは外れたときで、確率は $\frac56$。利益は $520$ 円か $-80$ 円で、期待値の $20$ 円は出ません。`,drawing:{kind:"expected-share",task:{mode:"fee"}}},
   ]}},
- {...S("mean-not-guarantee","平均と実際の結果を比べる","平均が同じでも、結果の種類が同じとは限りません。",range(9,1).map(n=>p.compare(n*50))),
+ {...S("mean-not-guarantee","平均と実際の結果を比べる","平均が同じでも、結果の種類が同じとは限りません。",[
+    p.compare(75,150,true),p.compare(100,200,false),p.compare(150,400,true),
+    p.compare(200,400,true),p.compare(250,400,false),p.compare(300,600,false),
+    p.compare(350,800,false),p.compare(400,800,true),p.compare(450,800,false)
+  ]),
   example:{title:"平均と実際の受取額",prompt:m`くじ $A$ は必ず $50$ 円、$B$ は $0$ 円か $100$ 円が等確率です。期待値と実際の受取額はどちらも同じですか。`,steps:[
     {title:"",text:m`$B$ の期待値は両端の中点で、$A$ と同じ $50$ 円です。実際に $50$ 円が出るのは $A$ だけです。`,tex:m`0\times\dfrac12+100\times\dfrac12=50\ \text{円}`,drawing:{kind:"expected-share",task:{mode:"risk"}}},
   ]}}
@@ -246,16 +258,16 @@ function countOverlap(n:10|12):Q{
   one?m`$2$ の倍数は $5$ 枚、$3$ の倍数は $3$ 枚。両方に入るのは $6$ だけなので、$5+3-1=7$ 枚です。`:m`$2$ の倍数は $6$ 枚、$3$ の倍数は $4$ 枚。$6,12$ を二度ずつ数えたので、$6+4-2=8$ 枚です。`);
 }
 function secondEven(replace:boolean):Q{
- return q(m`$1,2,3,4$ の札を一枚ずつ袋に入れ、各回よく混ぜて一枚ずつ等確率で引きます。最初の札は${replace?"袋に戻します":"戻しません"}。最初の番号が偶数だと分かっても、次が偶数の確率は $\frac12$ ですか。理由も答えなさい。`,
-  replace?m`はい。$\frac24=\frac12$ のままです。`:m`いいえ。$\frac13$ に変わります。`,
-  "二度目に引く直前に、袋の中の札と偶数の札を数えます。",
-  replace?"最初の札を戻すので、袋の $4$ 枚のうち偶数は $2$ 枚です。":"偶数が一枚減ります。残る $3$ 枚のうち偶数は $1$ 枚です。");
+ const decision=replace?
+  m`最初の札を戻すので、偶数は $4$ 枚のうち $2$ 枚。確率は $\frac24=\frac12$ のままです。`:
+  m`偶数が一枚減り、残る $3$ 枚のうち偶数は一枚。確率は $\frac12$ から $\frac13$ に変わります。`;
+ return solved(m`$1,2,3,4$ の札を一枚ずつ袋に入れ、各回よく混ぜて一枚ずつ等確率で引きます。最初の札は${replace?"袋に戻します":"戻しません"}。最初の番号が偶数だと分かっても、次が偶数の確率は $\frac12$ ですか。理由も答えなさい。`,
+  decision,"二度目に引く直前に、袋の中の札と偶数の札を数えます。",decision);
 }
 function netTicket(fee:number):Q{
- return q(m`当たると $200$ 円、外れると $0$ 円を受け取るくじがあります。当たる確率は $\frac14$、参加費は $${fee}$ 円です。$1$ 回の利益の期待値は何円ですか。`,
-  m`$${50-fee}$ 円です。`,
-  "参加費は当たりと外れのどちらで支払いますか。",
-  m`受け取る額の期待値は $200\times\frac14=50$ 円です。毎回支払う参加費を引くと $50-${fee}=${50-fee}$ 円です。`);
+ const decision=m`受取額の期待値は $200\times\frac14=50$ 円。毎回支払う参加費を引くと、利益の期待値は $50-${fee}=${50-fee}$ 円です。`;
+ return solved(m`当たると $200$ 円、外れると $0$ 円を受け取るくじがあります。当たる確率は $\frac14$、参加費は $${fee}$ 円です。$1$ 回の利益の期待値は何円ですか。`,
+  decision,"参加費は当たりと外れのどちらで支払いますか。",decision);
 }
 const check=chapterCheck("確率","ma-probability-check",mathAProbabilityTopics,sections,mathAOpening.probability,{
  "ma-repeated-trials-binomial-probability":[2,4,5,6,7,8],
