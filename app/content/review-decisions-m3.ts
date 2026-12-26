@@ -558,13 +558,18 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 累乗の微分 / power-derivatives
   {
-    "べき乗を項別に微分する": [
-      "m3-power-derivatives-guided-1-v1", "m3-power-derivatives-guided-2-v1",
-      "m3-power-derivatives-practice-1-v1", "m3-power-derivatives-practice-2-v1",
-      "m3-power-derivatives-practice-3-v1", "m3-power-derivatives-practice-4-v1",
-      "m3-power-derivatives-practice-5-v1", "m3-power-derivatives-practice-6-v1",
-      "m3-power-derivatives-practice-7-v1", "m3-power-derivatives-practice-8-v1",
-      "m3-power-derivatives-review-1-v1", "m3-power-derivatives-review-2-v1",
+    "多項式を項別に微分する": ["m3-power-derivatives-practice-1-v1"],
+    "分母の累乗を負の整数乗に直して微分する": [
+      "m3-power-derivatives-guided-1-v1", "m3-power-derivatives-practice-2-v1",
+      "m3-power-derivatives-practice-3-v1", "m3-power-derivatives-practice-8-v1",
+      "m3-power-derivatives-review-1-v1",
+    ],
+    "正の分数指数を使って微分する": [
+      "m3-power-derivatives-practice-4-v1", "m3-power-derivatives-practice-5-v1",
+      "m3-power-derivatives-practice-7-v1", "m3-power-derivatives-review-2-v1",
+    ],
+    "分母の根号を負の分数乗に直す": [
+      "m3-power-derivatives-guided-2-v1", "m3-power-derivatives-practice-6-v1",
       "m3-power-derivatives-review-3-v1",
     ],
     "微分係数を求める": [
@@ -577,9 +582,9 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
     "正弦と余弦を微分する": [
       "m3-trigonometric-derivatives-guided-1-v1", "m3-trigonometric-derivatives-practice-1-v1",
       "m3-trigonometric-derivatives-practice-2-v1", "m3-trigonometric-derivatives-practice-3-v1",
-      "m3-trigonometric-derivatives-practice-4-v1", "m3-trigonometric-derivatives-practice-10-v1",
-      "m3-trigonometric-derivatives-review-1-v1",
+      "m3-trigonometric-derivatives-practice-4-v1", "m3-trigonometric-derivatives-review-1-v1",
     ],
+    "余弦の導関数の符号を直す": ["m3-trigonometric-derivatives-practice-10-v1"],
     "正接を微分する": [
       "m3-trigonometric-derivatives-practice-5-v1", "m3-trigonometric-derivatives-review-3-v1",
     ],
@@ -593,14 +598,17 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 指数・対数関数の微分 / exponential-log-derivatives
   {
-    "指数関数を含む式を微分する": [
-      "m3-exponential-log-derivatives-guided-1-v1", "m3-exponential-log-derivatives-practice-1-v1",
-      "m3-exponential-log-derivatives-practice-2-v1", "m3-exponential-log-derivatives-practice-3-v1",
+    "自然指数関数の微分を使う": [
+      "m3-exponential-log-derivatives-practice-1-v1", "m3-exponential-log-derivatives-practice-2-v1",
+    ],
+    "指数関数を微分して底の対数を掛ける": [
+      "m3-exponential-log-derivatives-guided-1-v1", "m3-exponential-log-derivatives-practice-3-v1",
       "m3-exponential-log-derivatives-practice-4-v1", "m3-exponential-log-derivatives-review-1-v1",
     ],
-    "対数関数を含む式を微分する": [
-      "m3-exponential-log-derivatives-guided-2-v1", "m3-exponential-log-derivatives-practice-5-v1",
-      "m3-exponential-log-derivatives-practice-6-v1", "m3-exponential-log-derivatives-review-3-v1",
+    "自然対数と一次式を項別に微分する": ["m3-exponential-log-derivatives-practice-5-v1"],
+    "自然対数に直してから微分する": [
+      "m3-exponential-log-derivatives-guided-2-v1", "m3-exponential-log-derivatives-practice-6-v1",
+      "m3-exponential-log-derivatives-review-3-v1",
     ],
     "指数と対数が混じる式を微分する": [
       "m3-exponential-log-derivatives-practice-10-v1", "m3-exponential-log-derivatives-review-2-v1",
@@ -613,29 +621,35 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 積の微分 / product-derivative
   {
-    "積の形から導関数を求める": [
-      "m3-product-derivative-guided-1-v1", "m3-product-derivative-guided-2-v1",
-      "m3-product-derivative-practice-1-v1", "m3-product-derivative-practice-2-v1",
-      "m3-product-derivative-practice-3-v1", "m3-product-derivative-practice-4-v1",
-      "m3-product-derivative-practice-5-v1", "m3-product-derivative-practice-6-v1",
-      "m3-product-derivative-practice-7-v1", "m3-product-derivative-practice-9-v1",
+    "二つの因子を一つずつ微分する": [
+      "m3-product-derivative-guided-1-v1", "m3-product-derivative-practice-1-v1",
+      "m3-product-derivative-practice-2-v1", "m3-product-derivative-practice-3-v1",
+      "m3-product-derivative-practice-4-v1", "m3-product-derivative-practice-7-v1",
       "m3-product-derivative-practice-10-v1", "m3-product-derivative-review-1-v1",
-      "m3-product-derivative-review-2-v1", "m3-product-derivative-review-3-v1",
+      "m3-product-derivative-review-2-v1",
     ],
+    "真数条件を確かめて積を微分する": [
+      "m3-product-derivative-guided-2-v1", "m3-product-derivative-practice-5-v1",
+      "m3-product-derivative-practice-6-v1", "m3-product-derivative-review-3-v1",
+    ],
+    "積の微分で抜けた項を補う": ["m3-product-derivative-practice-9-v1"],
     "積の微分係数を求める": [
       "m3-product-derivative-practice-8-v1", "m3-product-derivative-review-4-v1",
     ],
   },
   // 商の微分 / quotient-derivative
   {
-    "商を微分する": [
-      "m3-quotient-derivative-guided-1-v1", "m3-quotient-derivative-guided-2-v1",
-      "m3-quotient-derivative-practice-1-v1", "m3-quotient-derivative-practice-2-v1",
-      "m3-quotient-derivative-practice-3-v1", "m3-quotient-derivative-practice-4-v1",
-      "m3-quotient-derivative-practice-5-v1", "m3-quotient-derivative-practice-6-v1",
-      "m3-quotient-derivative-practice-7-v1", "m3-quotient-derivative-review-1-v1",
-      "m3-quotient-derivative-review-2-v1", "m3-quotient-derivative-review-3-v1",
+    "分母の一次式が0になる点を除いて商を微分する": [
+      "m3-quotient-derivative-guided-1-v1", "m3-quotient-derivative-practice-1-v1",
+      "m3-quotient-derivative-practice-2-v1", "m3-quotient-derivative-practice-3-v1",
+      "m3-quotient-derivative-practice-4-v1", "m3-quotient-derivative-practice-5-v1",
+      "m3-quotient-derivative-review-1-v1", "m3-quotient-derivative-review-2-v1",
     ],
+    "分母の三角関数が0になる点を除く": ["m3-quotient-derivative-guided-2-v1"],
+    "真数条件を確かめて商を微分する": [
+      "m3-quotient-derivative-practice-6-v1", "m3-quotient-derivative-review-3-v1",
+    ],
+    "分母が常に正であることを確かめて商を微分する": ["m3-quotient-derivative-practice-7-v1"],
     "約分前の定義域を残して微分する": [
       "m3-quotient-derivative-practice-8-v1", "m3-quotient-derivative-review-4-v1",
     ],
@@ -644,24 +658,54 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 合成関数の微分 / chain-rule
   {
-    "連鎖律で導関数を求める": [
+    "内側を残し、正の整数乗を微分する": [
       "m3-chain-rule-guided-1-v1", "m3-chain-rule-guided-2-v1",
       "m3-chain-rule-practice-1-v1", "m3-chain-rule-practice-2-v1",
-      "m3-chain-rule-practice-3-v1", "m3-chain-rule-practice-4-v1",
-      "m3-chain-rule-practice-5-v1", "m3-chain-rule-practice-6-v1",
-      "m3-chain-rule-practice-7-v1", "m3-chain-rule-practice-9-v1",
-      "m3-chain-rule-practice-10-v1", "m3-chain-rule-review-1-v1",
-      "m3-chain-rule-review-2-v1", "m3-chain-rule-review-3-v1",
-      "m3-chain-rule-review-4-v1",
+      "m3-chain-rule-practice-5-v1", "m3-chain-rule-review-1-v1",
+      "m3-chain-rule-review-2-v1",
+    ],
+    "平方根の定義域と微分できる範囲を区別する": [
+      "m3-chain-rule-practice-3-v1", "m3-chain-rule-review-3-v1",
+    ],
+    "分母を0にする点を除いて負の整数乗を微分する": [
+      "m3-chain-rule-practice-4-v1", "m3-chain-rule-practice-10-v1",
+    ],
+    "根号内が常に正であることを確かめて微分する": ["m3-chain-rule-practice-6-v1"],
+    "常に正の式の逆数を微分する": [
+      "m3-chain-rule-practice-7-v1", "m3-chain-rule-review-4-v1",
     ],
     "連鎖律で一点の微分係数を求める": ["m3-chain-rule-practice-8-v1"],
+    "内側の微分を代入した誤りを直す": ["m3-chain-rule-practice-9-v1"],
+  },
+  // 三角・指数・対数の合成 / chain-rule-functions
+  {
+    "自然指数関数に一次式の変化率を掛ける": [
+      "m3-chain-rule-functions-guided-1-v1", "m3-chain-rule-functions-practice-4-v1",
+      "m3-chain-rule-functions-review-2-v1",
+    ],
+    "三角関数の値を累乗した式を微分する": [
+      "m3-chain-rule-functions-guided-2-v1", "m3-chain-rule-functions-review-4-v1",
+    ],
+    "正弦・余弦の角の微分を掛ける": [
+      "m3-chain-rule-functions-practice-1-v1", "m3-chain-rule-functions-practice-2-v1",
+      "m3-chain-rule-functions-practice-7-v1", "m3-chain-rule-functions-review-1-v1",
+    ],
+    "正接の定義域を確かめて角の微分を掛ける": ["m3-chain-rule-functions-practice-3-v1"],
+    "一次式の真数条件を解いて微分する": ["m3-chain-rule-functions-practice-5-v1"],
+    "常に正の真数を確かめて微分する": [
+      "m3-chain-rule-functions-practice-6-v1", "m3-chain-rule-functions-review-3-v1",
+    ],
+    "底の対数と指数の微分を両方掛ける": ["m3-chain-rule-functions-practice-8-v1"],
+    "二乗された真数で負の入力を失わない": ["m3-chain-rule-functions-practice-9-v1"],
+    "三角関数を指数とする自然指数関数を微分する": ["m3-chain-rule-functions-practice-10-v1"],
   },
   // 微分前の式整理 / simplify-before-derivative
   {
-    "項に分けて微分する": [
+    "分数式を項に分けて微分する": [
       "m3-simplify-before-derivative-guided-1-v1", "m3-simplify-before-derivative-practice-1-v1",
-      "m3-simplify-before-derivative-practice-2-v1", "m3-simplify-before-derivative-review-1-v1",
+      "m3-simplify-before-derivative-review-1-v1",
     ],
+    "根号の分母を分数指数に直して整理する": ["m3-simplify-before-derivative-practice-2-v1"],
     "約分と除外点を扱う": [
       "m3-simplify-before-derivative-guided-2-v1", "m3-simplify-before-derivative-review-2-v1",
     ],
@@ -734,12 +778,15 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   {
     "導関数をもう一度微分する": ["m3-second-derivative-ready-1-v1"],
     "二階微分と二乗を区別する": ["m3-second-derivative-ready-2-v1"],
-    "もとの関数から二階微分する": [
-      "m3-second-derivative-guided-1-v1", "m3-second-derivative-guided-2-v1",
-      "m3-second-derivative-practice-1-v1", "m3-second-derivative-practice-2-v1",
-      "m3-second-derivative-practice-3-v1", "m3-second-derivative-practice-4-v1",
-      "m3-second-derivative-practice-5-v1", "m3-second-derivative-review-1-v1",
-      "m3-second-derivative-review-2-v1",
+    "基本関数の導関数をもう一度微分する": [
+      "m3-second-derivative-guided-1-v1", "m3-second-derivative-practice-1-v1",
+      "m3-second-derivative-practice-2-v1", "m3-second-derivative-review-1-v1",
+    ],
+    "二度とも積の微分を使う": ["m3-second-derivative-guided-2-v1"],
+    "真数条件を確認して自然対数を二階微分する": ["m3-second-derivative-practice-3-v1"],
+    "分母の0を除いて逆数を二階微分する": ["m3-second-derivative-practice-4-v1"],
+    "一次式の変化率を二度掛ける": [
+      "m3-second-derivative-practice-5-v1", "m3-second-derivative-review-2-v1",
     ],
     "二階微分して指定点での値を求める": ["m3-second-derivative-practice-6-v1"],
   },
@@ -747,21 +794,23 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   {
     "全体に使う最初の公式を選ぶ": ["m3-choose-derivative-ready-1-v1"],
     "積と合成を組み合わせる": [
-      "m3-choose-derivative-guided-1-v1", "m3-choose-derivative-practice-1-v1",
-      "m3-choose-derivative-practice-2-v1", "m3-choose-derivative-review-1-v1",
+      "m3-choose-derivative-guided-1-v1", "m3-choose-derivative-practice-2-v1",
+      "m3-choose-derivative-review-1-v1",
     ],
-    "商と合成を組み合わせる": [
-      "m3-choose-derivative-guided-2-v1", "m3-choose-derivative-practice-5-v1",
-      "m3-choose-derivative-practice-8-v1", "m3-choose-derivative-review-2-v1",
+    "真数の条件を保って積と合成を使う": ["m3-choose-derivative-practice-1-v1"],
+    "分母の0を除いて商と合成を使う": [
+      "m3-choose-derivative-guided-2-v1", "m3-choose-derivative-practice-8-v1",
+      "m3-choose-derivative-review-2-v1",
     ],
+    "分母の根号が正であることを確かめて微分する": ["m3-choose-derivative-practice-5-v1"],
     "三角関数の二乗の内側まで微分する": [
       "m3-choose-derivative-practice-3-v1", "m3-choose-derivative-review-4-v1",
     ],
-    "合成された指数や対数を微分する": [
-      "m3-choose-derivative-practice-4-v1", "m3-choose-derivative-practice-7-v1",
-      "m3-choose-derivative-practice-9-v1", "m3-choose-derivative-practice-10-v1",
-      "m3-choose-derivative-review-3-v1",
-    ],
+    "逆数の真数条件を保って微分する": ["m3-choose-derivative-practice-4-v1"],
+    "三角関数を真数とする対数を微分する": ["m3-choose-derivative-practice-7-v1"],
+    "三角関数を指数とする自然指数関数を微分する": ["m3-choose-derivative-practice-9-v1"],
+    "対数を底とする累乗を微分する": ["m3-choose-derivative-practice-10-v1"],
+    "真数が正になる範囲を求めて一次式の対数を微分する": ["m3-choose-derivative-review-3-v1"],
     "基本関数の積を微分する": ["m3-choose-derivative-practice-6-v1"],
   },
   // 微分法の総合確認 / differentiability
@@ -775,6 +824,11 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
       "m3-derivatives-check-practice-m3-product-derivative-v1", "m3-derivatives-check-review-m3-product-derivative-v1",
     ],
     "積の微分係数を求める": ["m3-derivatives-check-guided-1-v1"],
+  },
+  // 微分法の総合確認 / chain-rule-functions
+  {
+    "常に正の真数を確かめて微分する": ["m3-derivatives-check-practice-m3-chain-rule-functions-v1"],
+    "指数が一次式の自然指数関数を微分する": ["m3-derivatives-check-review-m3-chain-rule-functions-v1"],
   },
   // 微分法の総合確認 / simplify-before-derivative
   {

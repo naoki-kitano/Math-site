@@ -452,6 +452,90 @@ export const focusedRepairsM3: FocusedRepair[] = [
     text: m`例えば $\lvert x+1\rvert^2=(x+1)^2$。$x=-1$ での差商は $\dfrac{h^2-0}h=h$（$h\ne0$）で、$h\to0$ のとき $0$ に近づきます。`,
   },
   {
+    ids: [
+      "m3-power-derivatives-guided-2-v1", "m3-power-derivatives-practice-6-v1",
+      "m3-power-derivatives-review-3-v1",
+    ],
+    title: "分母の根号を指数で表す",
+    text: m`$x>0$ のとき $\sqrt{x}=x^{\frac12}$。逆数なら指数の符号が変わります。例えば $\frac1{x\sqrt{x}}=x^{-\frac32}$ です。`,
+  },
+  {
+    ids: [
+      "m3-product-derivative-guided-2-v1", "m3-product-derivative-practice-5-v1",
+      "m3-product-derivative-practice-6-v1", "m3-product-derivative-review-3-v1",
+    ],
+    title: "真数の条件を積の微分に引き継ぐ",
+    text: m`$\log x$ が一方の因子なら $x>0$ です。例えば $(x^2\log x)'=2x\log x+x^2\cdot\frac1x$。整理しても、条件は残ります。`,
+  },
+  {
+    ids: [
+      "m3-quotient-derivative-practice-6-v1", "m3-quotient-derivative-review-3-v1",
+    ],
+    title: "対数と分母の条件を重ねる",
+    text: m`$\frac{\log x}{x^2}$ では、真数が正かつ分母が $0$ でないことが必要です。$x>0$ に絞ってから、分子と分母をそれぞれ微分します。`,
+  },
+  {
+    ids: ["m3-quotient-derivative-guided-2-v1"],
+    title: "逆数の分子は定数",
+    text: m`$v\ne0$ なら、商の公式で $\left(\frac1v\right)'=\frac{0\cdot v-1\cdot v'}{v^2}=-\frac{v'}{v^2}$。分母を微分した項の負号が残ります。`,
+  },
+  {
+    ids: ["m3-simplify-before-derivative-practice-2-v1"],
+    title: "指数を引いてから微分する",
+    text: m`分母が $\sqrt{x}$ なら $x>0$ です。例えば $\frac{x^4}{\sqrt{x}}=x^{4-\frac12}=x^{\frac72}$。一つの累乗に直せば、商の公式は要りません。`,
+  },
+  {
+    ids: ["m3-second-derivative-guided-2-v1"],
+    title: "一度微分しても積が残る",
+    text: m`$y=xe^x$ なら $y'=e^x+xe^x=(1+x)e^x$。この二つの因子はどちらも $x$ で変わるので、もう一度積の微分を使います。`,
+  },
+  {
+    ids: [
+      "m3-second-derivative-practice-3-v1", "m3-second-derivative-practice-4-v1",
+    ],
+    title: "分数の導関数をもう一度微分する",
+    text: m`一度目の結果が分数なら、累乗に直すと負号を追えます。例えば $y'=5x^{-2}$ なら $y''=5\cdot(-2)x^{-3}$（$x\ne0$）です。`,
+  },
+  {
+    ids: [
+      "m3-second-derivative-practice-5-v1", "m3-second-derivative-review-2-v1",
+    ],
+    title: "二度目にも内側の微分を掛ける",
+    text: m`$y=\cos(3x)$ では内側が $3x$。$y'=-3\sin(3x)$ にも同じ内側が残るので、$y''=-3\cos(3x)\cdot3$ です。`,
+  },
+  {
+    ids: ["m3-choose-derivative-practice-1-v1"],
+    title: "全体は積、片方は合成関数",
+    text: m`$x^2\log(3x)$ なら、$x>0$ で積の微分を使います。第二項で必要な $(\log(3x))'$ は、真数の変化率を使って $\frac3{3x}$ です。`,
+  },
+  {
+    ids: ["m3-choose-derivative-practice-4-v1"],
+    title: "逆数の対数をほどく",
+    text: m`$\log\left(\frac1u\right)$ は $u>0$ のときだけ定義されます。この範囲では $\frac1u=u^{-1}$ なので、$-\log u$ と書けます。`,
+  },
+  {
+    ids: ["m3-choose-derivative-practice-5-v1"],
+    title: "根号を分母と見る",
+    text: m`$v=\sqrt{g(x)}$ が分母なら $g(x)>0$。商の公式に入れる $v'$ は、合成関数の微分で $\frac{g'(x)}{2\sqrt{g(x)}}$ です。`,
+  },
+  {
+    ids: [
+      "m3-choose-derivative-practice-7-v1", "m3-choose-derivative-review-3-v1",
+    ],
+    title: "真数の変化率を真数で割る",
+    text: m`真数 $u$ が正の範囲で $(\log u)'=\frac{u'}u$。例えば $u=x^2+1$ なら、分子は $2x$、分母は $x^2+1$ です。`,
+  },
+  {
+    ids: ["m3-choose-derivative-practice-9-v1"],
+    title: "指数の変化率を掛ける",
+    text: m`$e^{x^2}$ なら $u=x^2$ と見ます。$e^u$ を $u$ で微分した $e^u$ に、$u$ を $x$ で微分した $2x$ を掛けます。`,
+  },
+  {
+    ids: ["m3-choose-derivative-practice-10-v1"],
+    title: "最後に累乗した式を見つける",
+    text: m`$(\log x)^4$ では最後の操作が四乗です。$x>0$ で、まず四乗の中身を残した $4(\log x)^3$ に、内側の変化率 $\frac1x$ を掛けます。`,
+  },
+  {
     ids: ["m3-power-derivatives-practice-10-v1"],
     title: "端では差商を調べる",
     text: m`$f(x)=3\sqrt{x}$ は $x\ge0$ で定義され、$x>0$ なら $f'(x)=\dfrac3{2\sqrt{x}}$。$0$ では右からの差商 $\dfrac{3\sqrt h}{h}=\dfrac3{\sqrt h}$ が $+\infty$ に発散します。`,
@@ -482,6 +566,62 @@ export const focusedRepairsM3: FocusedRepair[] = [
     ],
     title: "分母の変化も引く",
     text: m`微分できる $u,v$ で $v\ne0$ なら $\left(\dfrac uv\right)'=\dfrac{u'v-uv'}{v^2}$。例えば $\dfrac{x}{x-3}$ の導関数は $\dfrac{(x-3)-x}{(x-3)^2}$ です（$x\ne3$）。`,
+  },
+  {
+    ids: [
+      "m3-chain-rule-practice-4-v1", "m3-chain-rule-practice-7-v1",
+      "m3-chain-rule-practice-10-v1", "m3-chain-rule-review-4-v1",
+    ],
+    title: "分母の条件を先に調べる",
+    text: m`$y=(2x-1)^{-2}$ では $x\ne\frac12$。指数の $-2$ と内側の微分 $2$ が掛かり、$y'=-4(2x-1)^{-3}$ です。`,
+  },
+  {
+    ids: ["m3-chain-rule-practice-6-v1"],
+    title: "根号の中が正なら",
+    text: m`$u=x^2+5$ は常に正です。$y=\sqrt u$ の導関数は $\frac{1}{2\sqrt u}$ に $u'=2x$ を掛けた $\frac{x}{\sqrt{x^2+5}}$ です。`,
+  },
+  {
+    ids: ["m3-chain-rule-practice-9-v1"],
+    title: "内側の式とその微分を分ける",
+    text: m`$u=x^2-5$、$y=u^2$ なら、外側を微分すると $2u$ です。$u$ には元の式を入れ、$u'$ は別に掛けます。$y'=2(x^2-5)\cdot2x$。`,
+  },
+  {
+    ids: [
+      "m3-chain-rule-functions-practice-1-v1", "m3-chain-rule-functions-practice-2-v1",
+      "m3-chain-rule-functions-practice-7-v1", "m3-chain-rule-functions-review-1-v1",
+    ],
+    title: "角の変化率を掛ける",
+    text: m`$y=\cos(4x-1)$ では、角をそのまま残して余弦を微分します。次に角の微分 $4$ を掛け、$y'=-4\sin(4x-1)$ です。`,
+  },
+  {
+    ids: [
+      "m3-chain-rule-functions-guided-2-v1", "m3-chain-rule-functions-review-4-v1",
+    ],
+    title: "何を累乗しているか",
+    text: m`$\sin^2x$ は $(\sin x)^2$。$u=\sin x$ と置き、二乗の微分 $2u$ に $\cos x$ を掛けると $2\sin x\cos x$ です。`,
+  },
+  {
+    ids: ["m3-chain-rule-functions-practice-3-v1"],
+    title: "正接が定義される範囲",
+    text: m`$y=\tan(1-x)$ では $\cos(1-x)\ne0$。角の微分が $-1$ なので、$y'=-\frac{1}{\cos^2(1-x)}$ です。`,
+  },
+  {
+    ids: ["m3-chain-rule-functions-practice-5-v1"],
+    title: "真数が正の範囲を求める",
+    text: m`$y=\log(3-4x)$ では、$3-4x>0$ より $x<\frac34$。この範囲で、真数の微分を真数で割ると $y'=-\frac4{3-4x}$ です。`,
+  },
+  {
+    ids: ["m3-chain-rule-functions-practice-8-v1"],
+    title: "底と指数を見分ける",
+    text: m`$y=5^{2x}$ では、底 $5$ に対応する $\log5$ と、指数の微分 $2$ を掛けます。$y'=5^{2x}\log5\cdot2$。`,
+  },
+  {
+    ids: [
+      "m3-chain-rule-functions-practice-6-v1", "m3-chain-rule-functions-review-3-v1",
+      "m3-derivatives-check-practice-m3-chain-rule-functions-v1",
+    ],
+    title: "真数が常に正のとき",
+    text: m`$y=\log(x^2+5)$ では $x^2+5\ge5>0$。すべての実数で、真数の微分を真数で割った $y'=\frac{2x}{x^2+5}$ が使えます。`,
   },
   {
     ids: ["m3-chain-rule-practice-8-v1"],

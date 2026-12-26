@@ -107,10 +107,76 @@ test("a counterexample to convergence is checked with a counterexample, not a sq
   }
 });
 
+test("the chain rule revisits the same domain condition and the same kind of outer operation",()=>{
+  const chain=(id,fn=false)=>"m3-chain-rule-"+(fn?"functions-":"")+id+"-v1";
+  const root=chain("practice-3"),log=chain("practice-9",true);
+  const chapter=stage=>`m3-derivatives-check-${stage}-m3-chain-rule-functions-v1`;
+  for(const [id,alt] of [
+    [root,chain("review-3")],[chain("review-3"),root],
+    [chain("practice-7"),chain("review-4")],
+    [chain("practice-4"),chain("practice-10")],
+    [chain("practice-6",true),chain("review-3",true)],
+    [chain("guided-2",true),chain("review-4",true)],
+    [chain("guided-1",true),chain("review-2",true)],
+  ])assert.equal(reviewAlternateFor(id).id,alt,id);
+  assert.equal(sameReviewSkill(exerciseById[root],exerciseById[chain("review-1")]),false);
+  assert.equal(sameReviewSkill(exerciseById[log],exerciseById[chain("review-1",true)]),false);
+  for(const [id,part] of [
+   [chain("practice-6"),"2x^2+3"],[chain("practice-9"),"3x^2"],
+   [chain("practice-3",true),"\\cos(3x+1)\\ne0"],[chain("practice-5",true),"x<\\frac{5}{2}"],
+   [chain("practice-8",true),"\\log3"],[log,"x\\ne-2"],[chain("practice-10",true),"-\\sin x"],
+   [chapter("practice"),"x^2+4"],[chapter("review"),"1-3x"]
+  ]){
+    const q=reviewAlternateFor(id);
+    assert.equal(q.pairedReviewOf,id);
+    assert.ok(q.steps.some(s=>s.text.includes(part)),id);
+  }
+  // Historical different-operation attempts remain readable, but cannot clear this review.
+  for(const [id,other] of [[root,chain("review-1")],[log,chain("review-1",true)],[chapter("practice"),chapter("review")]]){
+    const first=row(exerciseById[id]).last;
+    const later={...first,id:"b",exerciseId:other,reviewOf:id,at:first.at+DAY};
+    const saved=parseBackup(backupJSON([first,later]));
+    assert.equal(saved.length,2);
+    assert.equal(stateFor(id,saved).retained,false,id);
+  }
+});
+
+test("a derivative retry keeps the operation and any restriction that decides where it applies",()=>{
+  const q=code=>exerciseById["m3-"+code+"-v1"];
+  for(const [code,other] of [
+    ["second-derivative-guided-2","second-derivative-practice-5"],
+    ["second-derivative-review-2","second-derivative-review-1"],
+    ["power-derivatives-practice-6","power-derivatives-practice-4"],
+    ["exponential-log-derivatives-practice-3","exponential-log-derivatives-practice-1"],
+    ["product-derivative-review-3","product-derivative-guided-1"],
+    ["quotient-derivative-review-3","quotient-derivative-practice-5"],
+    ["choose-derivative-practice-7","choose-derivative-practice-9"],
+  ])assert.equal(sameReviewSkill(q(code),q(other)),false,code);
+  for(const [code,term] of [
+    ["product-derivative-practice-9","抜けています"],
+    ["second-derivative-guided-2","(x-1)e^x"],
+    ["quotient-derivative-guided-2","\\sin x\\ne0"],
+    ["simplify-before-derivative-practice-2","x>0"],
+    ["choose-derivative-practice-1","2x+1>0"],
+    ["choose-derivative-practice-4","x>1"],
+    ["choose-derivative-practice-5","v^2-x^2"],
+    ["choose-derivative-review-3","x<4"],
+  ]){
+    const id=q(code).id,alt=reviewAlternateFor(id);
+    assert.equal(alt.pairedReviewOf,id,id);
+    assert.ok(alt.steps.some(s=>s.text.includes(term)),id);
+  }
+  for(const code of ["second-derivative-practice-5","second-derivative-review-2"]){
+    const id=q(code).id;
+    assert.match(localRepairFor(q(code)).title,/内側/);
+    assert.ok(reviewCandidatesFor(id).every(a=>a.prompt.includes("2x")),id);
+  }
+});
+
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,559);
+  assert.equal(pairedReviews.size-warmupReviews.size,585);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);

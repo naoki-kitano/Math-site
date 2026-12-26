@@ -295,3 +295,35 @@ test('a slope with magnitude other than one and a non-midpoint tangent distingui
     assert.equal(slope===chordSlope,c===2);
   }
 });
+
+test("the chain rule keeps both factors and their product together, with separate reasoning for endpoints",()=>{
+  const steps=id=>byId.get("m3-"+id+"-v1").steps;
+  const one=id=>{
+    const worked=steps(id);
+    assert.equal(worked.length,1,id);
+    return worked[0].text;
+  };
+  const power=one("chain-rule-guided-1");
+  for(const part of [String.raw`\frac{dy}{du}=4u^3`,String.raw`\frac{du}{dx}=3`,
+      String.raw`4(3x-1)^3\cdot3=12(3x-1)^3`])assert.ok(power.includes(part));
+  assert.ok(one("chain-rule-practice-9").includes(String.raw`3(x^2+1)^2\cdot2x=6x(x^2+1)^2`));
+  assert.ok(one("chain-rule-functions-guided-2").includes(String.raw`2\cos x\cdot(-\sin x)=-2\cos x\sin x`));
+  const logarithm=one("chain-rule-functions-practice-9");
+  for(const part of [String.raw`x\ne0`,String.raw`2\log x`,"負",String.raw`\frac{2x}{x^2}=\frac{2}{x}`])assert.ok(logarithm.includes(part));
+  for(const [id,k] of [["practice-3",2],["review-3",3]]){
+    const pair=steps("chain-rule-"+id);
+    assert.equal(pair.length,2);
+    assert.ok(pair[0].text.includes(`\\sqrt{${k}h}`));
+    assert.match(pair[0].text,/発散/);
+    assert.ok(pair[1].text.includes(`x>-\\frac{1}{${k}}`));
+  }
+  const twice=steps("second-derivative-guided-2");
+  assert.equal(twice.length,2);
+  assert.ok(twice[0].text.includes("y'=e^x+(x+1)e^x=e^x(x+2)"));
+  assert.ok(twice[1].text.includes("y''=e^x(x+2)+e^x=e^x(x+3)"));
+  for(const id of ["product-derivative-guided-1","product-derivative-practice-3",
+    "product-derivative-review-2","choose-derivative-practice-2","power-derivatives-practice-7"]){
+    const expression=byId.get("m3-"+id+"-v1").answer.split("=")[1].split("$")[0];
+    assert.ok(one(id).includes("="+expression+"$"),id);
+  }
+});
