@@ -3,7 +3,7 @@ import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type ScoreCardsTask={mode:"boundary"|"square"|"spread"|"shift"|"replace"|"draw"};
+export type ScoreCardsTask={mode:"boundary"|"square"|"spread"|"shift"|"replace"|"draw"} | {mode:"eighths";value:number};
 const ink="#14304c",teal="#006c74",gold="#915100";
 
 function Boundary({t}:{t:number}){
@@ -100,8 +100,37 @@ function Sums({replace,t}:{replace:boolean;t:number}){
  </svg>;
 }
 
+function Eighths({value,t}:{value:number;t:number}){
+ const divide=phase(t,.22,.58),open=phase(t,.32,.60);
+ const show=phase(t,.60,.88);
+ const unit=String.raw`\dfrac18`;
+ return <svg role="img" aria-label={`左右の確率はそれぞれ8分の1。中央の4分の3を6等分すると、同じ確率の8枚はマイナス${value}が1枚、0が6枚、${value}が1枚。`}
+   viewBox="0 0 328 98" data-time={t} fill="none">
+  {[-1,1].map(sign=>{
+   const x=164+140*sign;
+   return <g key={sign} data-end={sign*value}>
+    <Label x={x} y={26} tex={unit} color={gold} width={40} height={50}/>
+    <rect x={x-20} y={57} width={40} height={36} rx={3} fill="#fff1d9" stroke={gold} strokeWidth={1.8}/>
+    <Label x={x} y={75} tex={String(sign*value)} color={gold} width={40}/>
+   </g>;
+  })}
+  <Label x={164-27*open} y={26} tex={String.raw`\dfrac34`} color={teal} height={50}/>
+  {show>0&&<g opacity={show}>
+   <Label x={164} y={26} tex="=" color={teal} width={22}/>
+   <Label x={191} y={26} tex={String.raw`\dfrac68`} color={teal} height={50}/>
+  </g>}
+  <rect data-middle={6} x={44} y={57} width={240} height={36} rx={3} fill="#e3f6f3" stroke={teal} strokeWidth={1.8}/>
+  {t<.22&&<g opacity={1-phase(t,.06,.22)}><Label x={164} y={75} tex="0" color={teal}/></g>}
+  {[1,2,3,4,5].map(i=><line key={i} data-cut={i} x1={44+40*i} x2={44+40*i} y1={57} y2={57+36*divide} stroke={teal} strokeWidth={1.8}/>)}
+  {t>.46&&<g opacity={phase(t,.46,.70)}>
+   {[0,1,2,3,4,5].map(i=><Label key={i} x={64+40*i} y={75} tex="0" color={teal} width={38}/>)}
+  </g>}
+ </svg>;
+}
+
 function Cards({task,reduced}:{task:ScoreCardsTask;reduced:boolean}){
  const t=useSweep(reduced,3200);
+ if(task.mode==="eighths")return <Eighths value={task.value} t={t}/>;
  if(task.mode==="shift")return <Shift t={t}/>;
  if(task.mode==="replace"||task.mode==="draw")return <Sums t={t} replace={task.mode==="replace"}/>;
  return task.mode==="boundary"?<Boundary t={t}/>:<Squares spread={task.mode==="spread"} t={t}/>;

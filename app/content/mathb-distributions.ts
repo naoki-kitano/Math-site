@@ -53,7 +53,7 @@ const variance=(n:number,sd=false,cards:4|8=4)=>{
  const center=sd?0:n,value=f(2*n*n,cards);
  const spread=cards===8?f(n,2):n%2===0?root(n*n/2):m`\frac{${n===1?"":n}\sqrt{2}}{2}`;
  const first=cards===8
-  ?m`確率の比は $1:6:1$。$8$ 枚のうち $6$ 枚が $0$、残りの $2$ 枚が $-${n}$ と $${n}$ なので、平均は $0$ です。`
+  ?m`等確率のカード $8$ 枚に直すと、$0$ が $6$ 枚。両端が打ち消し合い、平均は $0$ です。`
   :m`確率の比は $1:2:1$。同じ確率で引く $4$ 枚のカード $${center-n},${center},${center},${center+n}$ で考えると、平均は $${center}$ です。`;
  const reason=cards===8
   ?m`両端のずれは $-${n}$ と $${n}$。ずれが $0$ の $6$ 枚も含めて、$8$ 枚で二乗の平均を取ります。`
@@ -66,7 +66,9 @@ $\begin{aligned}V(X)&=\dfrac{(-${n})^2+${n}^2}{${cards}}=${value}\end{aligned}$`
   dist(n,center,cards)+(sd?"標準偏差を求めなさい。":"分散を求めなさい。"),
   m`$${sd?spread:value}$。`,sd?"平均からのずれを二乗して平均を取り、その平方根を求めます。":"確率に合わせて、中央の値を2枚のカードに書いてみましょう。",
   first+deviations+(sd?last:""));
- return worked(question,first,sd?deviations+"\n"+last:deviations);
+ const solved=worked(question,first,sd?deviations+"\n"+last:deviations);
+ if(cards===8)solved.steps![0].drawing={kind:"score-cards",task:{mode:"eighths",value:n}};
+ return solved;
 };
 const transform=(n:number,spread=false)=>{
  // Changing the shift alone leaves both measures of spread unchanged.

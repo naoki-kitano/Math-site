@@ -503,7 +503,13 @@ test('worked spreads, standard errors and residuals finish with exact values',()
  assert.ok(answer('sample-mean-variance-1','期待値 $50$、分散 $9$。').includes(String.raw`\frac{36}{4}=9`));
  assert.ok(answer('sample-mean-error-1','$3$。').includes(String.raw`\sqrt{9}=3`));
  const narrower=answer('variance-sd-5','$1$。');
- assert.match(narrower,/1:6:1/);
+ assert.match(narrower,/カード \$8\$ 枚.*\$0\$ が \$6\$ 枚/);
+ for(const [i,value] of [2,3,4].entries()){
+  const q=task(`variance-sd-${i+5}`);
+  assert.deepEqual(q.steps[0].drawing,{kind:"score-cards",task:{mode:"eighths",value}});
+  assert.ok(q.prompt.includes(`-${value},0,${value}`));
+  assert.ok(q.prompt.includes(String.raw`\frac18,\frac34,\frac18`));
+ }
  assert.ok(narrower.includes(String.raw`\dfrac{(-2)^2+2^2}{8}=1`));
  const residual=answer('residuals-squared-1','残差は $2-5=-3$。残差の二乗は $(-3)^2=9$。');
  const squares=exercises.filter(q=>q.lesson==='mb-residuals'&&q.family==='squared');

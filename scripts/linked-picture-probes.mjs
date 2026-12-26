@@ -2407,6 +2407,23 @@ export async function sampleLinked(svg,{kind,task}){
     }
   }
   function scoreCards(t){
+    if(task.mode==="eighths"){
+      const ends=all("[data-end]"),middle=required("[data-middle]"),cuts=all("[data-cut]");
+      compare(ends.length,2);
+      compare(val(ends[0],"data-end"),-task.value);
+      compare(val(ends[1],"data-end"),task.value);
+      const unit=val(ends[0].querySelector("rect"),"width");
+      compare(val(ends[1].querySelector("rect"),"width"),unit);
+      compare(val(middle,"width"),6*unit);
+      compare(cuts.length,5);
+      for(const [i,line] of cuts.entries()){
+        compare(val(line,"x1"),val(middle,"x")+unit*(i+1));
+        compare(val(line,"x2"),val(line,"x1"));
+        compare(val(line,"y1"),val(middle,"y"));
+        compare(val(line,"y2")-val(line,"y1"),val(middle,"height")*Math.min(1,Math.max(0,(t-.22)/.36)));
+      }
+      return;
+    }
     if(task.mode==="shift"){
       const rows=all("[data-row]");
       check(rows.length===2,"two transformations");
