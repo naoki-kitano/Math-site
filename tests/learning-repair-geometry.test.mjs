@@ -958,6 +958,27 @@ test("the circle keeps its givens as the radius turns or the center finds the th
   assert.throws(()=>construction({method:"diameter",a:[2,3],b:[2,3]}));
 });
 
+test("the completed squares stay with the center or the reason there is no circle",()=>{
+  const qs=questionBank.filter(q=>q.family==="circle-completing-square"&&!q.pairedReviewOf&&
+    q.prompt.includes("$x^2+y^2"));
+  assert.ok(qs.some(q=>q.lesson==="chapter-three-check"));
+  const signs=new Set();
+  for(const q of qs){
+    const [,d,e,f]=q.prompt.match(/\$x\^2\+y\^2(?:([+-]\d+)x)?(?:([+-]\d+)y)?([+-]\d+)?=0\$/)??[];
+    assert.ok(f||d||e,q.id);
+    const h=-Number(d||0)/2,k=-Number(e||0)/2,r2=h*h+k*k-Number(f||0);
+    const square=(v,n)=>n===0?v+"^2":`(${v}${n<0?"+":""}${-n})^2`;
+    const last=q.steps.at(-1);
+    assert.equal(last.tex,`${square("x",h)}+${square("y",k)}=${r2}`,q.id);
+    signs.add(Math.sign(r2));
+    if(r2>=0)assert.ok(last.text.includes(`(${h},${k})`),q.id);
+    if(r2>0)assert.match(last.text,/距離の二乗.*半径/,q.id);
+    if(r2===0)assert.match(last.text,/一点/,q.id);
+    if(r2<0)assert.match(last.text,/二乗の和.*点はありません/,q.id);
+  }
+  assert.deepEqual(signs,new Set([-1,0,1]));
+});
+
 test("a circle, a single point and an empty set require the same decision before naming the figure",async()=>{
   const {reviewCandidatesFor}=await loadContent("../lib/progress");
   const {sameReviewSkill}=await loadContent("foundation-links");

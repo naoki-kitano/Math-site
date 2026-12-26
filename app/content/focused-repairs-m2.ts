@@ -340,6 +340,11 @@ export const focusedRepairsM2: FocusedRepair[] = [
     text: m`例えば直線 $2x+y=6$ で $y=t$ とおくと、$2x+t=6$ より $x=\dfrac{6-t}2$ です。どの実数 $t$ でも $x$ が決まり、その点は直線上にあります。`,
   },
   {
+    ids: ["section-points-ready-internal-section-1-v1"],
+    title: "全体のどれだけ進むか",
+    text: m`$AP:PB=2:1$ なら、比の合計は $2+1=3$。線分 $AB$ を三等分します。$P$ は $A$ から $B$ へ、そのうち二つ分だけ進んだ点です。例えば $A=2,B=14$ なら、座標は $2+(14-2)\cdot\dfrac23=10$ です。`,
+  },
+  {
     ids: [
       "section-points-ready-external-section-1-v1", "section-points-guided-external-section-1-v1",
     ],
