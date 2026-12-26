@@ -14,6 +14,9 @@ function Trace({task,reduced}:{task:AreaTask;reduced:boolean}){
   const done=time===1;
   const axes=!task.second,other=axes?ink:amber;
   const onAxis=left<=0&&right>=0;
+  // The top of the plot can be the x-axis, a vertex or a height mark.
+  // Reserve a row above it for y, even when x = 0 is the right endpoint.
+  const above=onAxis?17:0;
   const color=(p:Quadratic)=>p===first?teal:other;
   const formula=(p:Quadratic,subtracted=false)=>{
     const v=curveFormula(p);
@@ -32,18 +35,18 @@ function Trace({task,reduced}:{task:AreaTask;reduced:boolean}){
   const f=spoken(first),g=spoken(second);
   const description=task.signed?"定積分では軸の下の部分に負の符号が付きます。面積では符号を変えずに足します。":
     pieces.map(p=>p.from+" から "+p.to+" までの高さは "+spoken(p.height)+"。").join("");
-  return <svg viewBox={"0 0 350 "+(task.signed?267:228)} role="img" data-time={time} data-sample={t}
+  return <svg viewBox={"0 "+(-above)+" 350 "+((task.signed?267:228)+above)} role="img" data-time={time} data-sample={t}
     aria-label={`y=${f} と ${axes?"x 軸":"y="+g} の間。${description}`} fill="none">
     {[first,...(axes?[]:[second])].map((p,i)=>{
       const mid=axes?175:87+i*175;
       return <g className="area-key" data-dashed={!!i||undefined} key={i}>
-        <Label x={mid} width={174} y={15} color={color(p)} tex={"y="+curveFormula(p)}/>
+        <Label x={mid} width={174} y={15-above} color={color(p)} tex={"y="+curveFormula(p)}/>
       </g>;
     })}
     <path d={`M36 ${y(0)} H329`} stroke={grid} strokeWidth={1.4}/>
     {onAxis&&<>
-      <path d={`M${x(0)} 32 V166`} stroke={grid} strokeWidth={1.4}/>
-      <Label x={x(0)+(detail?.middle ? -17 : 13)} y={36} tex="y" color={ink} width={22}/>
+      <path d={`M${x(0)} 40 V166`} stroke={grid} strokeWidth={1.4}/>
+      <Label x={x(0)} y={26} tex="y" color={ink} width={24}/>
     </>}
     <Label x={339} y={y(0)} tex="x" color={ink} width={20}/>
     {[low,high].filter(v=>v!==0&&Number.isInteger(v)).map(v=><g key={v}>

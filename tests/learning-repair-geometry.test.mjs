@@ -518,7 +518,7 @@ const areaExamples=lessons.flatMap(l=>l.examples).filter(areaDrawing);
 
 test("the same curves give the question, its height on each interval, and its exact area",()=>{
   const split=q=>q.lesson==="m3-area-splitting"||q.lesson==="m3-integral-applications-check";
-  assert.equal(areaQuestions.filter(q=>!split(q)).length,40);
+  assert.equal(areaQuestions.filter(q=>!split(q)).length,46);
   assert.equal(areaQuestions.filter(split).length,13);
   assert.equal(areaExamples.length,7);
   const value=([a,b,c],x)=>a*x*x+b*x+c;

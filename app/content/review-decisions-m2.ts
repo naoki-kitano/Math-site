@@ -855,10 +855,10 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     "移動後の定義域と漸近線を求める": [
       "logarithmic-graph-guided-log-range-shift-2-v1", "logarithmic-graph-practice-log-range-shift-5-v1",
     ],
-    "移動後のグラフを描く": [
-      "logarithmic-graph-practice-log-range-shift-3-v1", "logarithmic-graph-practice-log-range-shift-4-v1",
-      "logarithmic-graph-review-log-range-shift-6-v1",
+    "真数内の移動を点と漸近線に反映する": [
+      "logarithmic-graph-practice-log-range-shift-3-v1", "logarithmic-graph-review-log-range-shift-6-v1",
     ],
+    "縦移動で漸近線が変わらない理由を考える": ["logarithmic-graph-practice-log-range-shift-4-v1"],
   },
   // 章末確認：指数関数・対数関数 / rational-power
   {
@@ -894,6 +894,52 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
     "微分して指定した点の値まで求める": [
       "polynomial-differentiation-practice-polynomial-rules-6-v1", "polynomial-differentiation-review-polynomial-rules-2-v1",
     ],
+  },
+  // 閉区間の最大・最小 / closed-interval-extrema
+  {
+    "内部の候補がないときに両端を比べる": [
+      "closed-interval-extrema-ready-closed-interval-extrema-1-v1",
+      "closed-interval-extrema-ready-closed-interval-extrema-2-v1",
+      "closed-interval-extrema-guided-closed-interval-extrema-1-v1",
+      "closed-interval-extrema-guided-closed-interval-extrema-2-v1",
+      "closed-interval-extrema-practice-closed-interval-extrema-6-v1",
+    ],
+    "内部の候補と両端を比べる": [
+      "closed-interval-extrema-practice-closed-interval-extrema-1-v1",
+      "closed-interval-extrema-practice-closed-interval-extrema-2-v1",
+      "closed-interval-extrema-review-closed-interval-extrema-1-v1",
+    ],
+    "最大値・最小値が同じ点をすべて拾う": [
+      "closed-interval-extrema-practice-closed-interval-extrema-3-v1",
+      "closed-interval-extrema-practice-closed-interval-extrema-4-v1",
+      "closed-interval-extrema-practice-closed-interval-extrema-5-v1",
+      "closed-interval-extrema-review-closed-interval-extrema-2-v1",
+    ],
+  },
+  // 方程式とグラフの交点 / equation-root-count
+  {
+    "極値の符号から交点を数える": [
+      "derivative-applications-ready-equation-root-count-1-v1",
+      "derivative-applications-practice-equation-root-count-1-v1",
+      "derivative-applications-practice-equation-root-count-2-v1",
+    ],
+    "極値が0なら接点を一度だけ数える": [
+      "derivative-applications-guided-equation-root-count-1-v1",
+      "derivative-applications-review-equation-root-count-1-v1",
+    ],
+  },
+  // 章末確認：微分の考え / closed-interval-extrema
+  {
+    "内部の候補と両端を比べる": ["chapter-six-check-guided-closed-interval-extrema-1-v1"],
+    "最大値・最小値が同じ点をすべて拾う": [
+      "chapter-six-check-practice-closed-interval-extrema-1-v1",
+      "chapter-six-check-review-closed-interval-extrema-1-v1",
+    ],
+  },
+  // 章末確認：微分の考え / equation-root-count
+  {
+    "極値が0なら接点を一度だけ数える": ["chapter-six-check-practice-equation-root-count-1-v1"],
+    "極値の符号から交点を数える": ["chapter-six-check-review-equation-root-count-1-v1"],
   },
   // 原始関数と不定積分 / indefinite
   {
@@ -961,14 +1007,21 @@ export const reviewGroupsM2: readonly Record<string,string[]>[] = [
   },
   // グラフと軸の間の面積 / axis-one-sign
   {
-    "指定区間で面積を求める": [
-      "area-with-axis-ready-axis-one-sign-1-v1", "area-with-axis-ready-axis-one-sign-2-v1",
+    "軸より上にある長方形の高さを読む": ["area-with-axis-ready-axis-one-sign-1-v1"],
+    "軸より下にある長方形の高さを読む": ["area-with-axis-ready-axis-one-sign-2-v1"],
+    "指定区間で縦の長さを積分する": [
       "area-with-axis-guided-axis-one-sign-1-v1", "area-with-axis-practice-axis-one-sign-1-v1",
+    ],
+    "指定区間で軸から下の曲線を引いて積分する": [
       "area-with-axis-practice-axis-one-sign-2-v1", "area-with-axis-practice-axis-one-sign-4-v1",
     ],
-    "交点から積分区間も決める": [
-      "area-with-axis-practice-axis-one-sign-3-v1", "area-with-axis-review-axis-one-sign-1-v1",
-    ],
+    "交点を求めて軸より上の部分を積分する": ["area-with-axis-practice-axis-one-sign-3-v1"],
+    "交点を求めて軸より下の部分の高さを積分する": ["area-with-axis-review-axis-one-sign-1-v1"],
+  },
+  // 章末確認：積分の考え / axis-one-sign
+  {
+    "交点を求めて軸より下の部分の高さを積分する": ["chapter-seven-check-practice-axis-one-sign-1-v1"],
+    "交点を求めて軸より上の部分を積分する": ["chapter-seven-check-review-axis-one-sign-1-v1"],
   },
   // 章末確認：積分の考え / initial-value
   {

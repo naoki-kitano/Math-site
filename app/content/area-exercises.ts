@@ -69,6 +69,13 @@ function solution({area,why}:Input){
   return {prompt,steps,answer:"$S="+frac(total)+"$。"};
 }
 
+export function areaReview(area:AreaTask,why:string){
+  const hint=area.interval
+    ? "上のグラフの値から下のグラフの値を引くと、高さはいくつですか。"
+    : m`$x$ 軸との交点はどこですか。その間で上にあるのはどちらですか。`;
+  return {kind:"paper" as const,hint,...solution({area,why})};
+}
+
 export function areaQuestion({area,why,...fields}:AreaQuestion):Exercise{
   return {...fields,kind:"paper",...solution({area,why}),answerInSteps:true};
 }

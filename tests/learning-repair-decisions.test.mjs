@@ -269,10 +269,38 @@ test("negative exponents need reciprocals and a graph request keeps the act of d
   }
 });
 
+test("review preserves the shift, interior candidates, ties, contacts and the height above or below the axis",()=>{
+  const shift=q=>q.prompt.includes("概形")
+    ? (q.prompt.includes("(x")?"horizontal":"vertical"):"boundary";
+  const ties=q=>/\$x=[-0-9]+,/.test(q.answer);
+  const contact=q=>q.answer.startsWith("$2$");
+  const interval=q=>q.id.match(/-(ready|guided)-|practice-closed-interval-extrema-6-v1$/)?"ends":"interior";
+  const height=q=>{
+    const {first,interval}=q.steps.find(s=>s.drawing?.kind==="gap").drawing.task;
+    const [a,b,c]=first;
+    if(!interval)return ["intersections",-Math.sign(a)];
+    const x=(interval[0]+3*interval[1])/4;
+    return [a||b?"integral":"rectangle",Math.sign((a*x+b)*x+c)];
+  };
+  const seen=new Set();
+  for(const q of exercises){
+    let check;
+    if((q.family==="log-range-shift"&&q.stage!=="ready")||q.family==="log-shift"){
+      check=p=>[shift(p),p.prompt.includes("値域"),p.prompt.includes("定義域")];
+    }else if(q.family==="axis-one-sign")check=height;
+    else if(q.family==="equation-root-count")check=contact;
+    else if(q.family==="closed-interval-extrema")check=p=>[ties(p),q.lesson==="closed-interval-extrema"?interval(p):null];
+    if(!check)continue;
+    seen.add(q.id);
+    for(const r of reviewCandidatesFor(q.id))assert.deepEqual(check(r),check(q),q.id+" → "+r.id);
+  }
+  assert.equal(seen.size,39);
+});
+
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,615);
+  assert.equal(pairedReviews.size-warmupReviews.size,625);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);
@@ -310,8 +338,10 @@ test("all originals, including reviews, have a distinct compatible next-day prob
     assert.ok(alt.answerInSteps&&alt.steps.length&&alt.hints[0]&&alt.answer,alt.id);
     // A drawing with its own explanation can be the first step. Do not
     // require an extra line of generic guidance above that explanation.
+    // A definite integral can end with a displayed evaluation alone.
     assert.ok(alt.steps.every((s,i)=>typeof s.title==="string"&&!s.title.includes("$")&&
-      (s.title.trim()||(i===0&&s.drawing?.kind))&&s.text?.trim()),alt.id);
+      (s.title.trim()||(i===0&&s.drawing?.kind))&&
+      (s.text?.trim()|| (i>0&&alt.steps[0].drawing?.kind==="gap"&&s.tex?.trim()))),alt.id);
     if(alt.kind==="number")assert.equal(alt.answer,"$"+alt.correct+"$",alt.id);
     if(alt.kind==="choice"){
       assert.ok(alt.options.length>=2);

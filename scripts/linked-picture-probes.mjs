@@ -6665,6 +6665,14 @@ export async function sampleLinked(svg,{kind,task}){
     })];
     const lo=Math.min(...extremes),hi=Math.max(...extremes);
     const x=u=>47+266*(u-l)/(r-l),y=v=>45+112*(hi-v)/(hi-lo);
+    const axis=svg.querySelector('[data-tex="y"]')?.closest("foreignObject");
+    check(!!axis===(l<=0&&r>=0),"vertical axis in plotted interval");
+    if(axis){
+      compare(val(axis,"x")+val(axis,"width")/2,x(0));
+      check(val(axis,"y")+val(axis,"height")<=y(hi)-4,"axis label on curve or horizontal axis");
+      for(const key of all(".area-key foreignObject"))
+        check(val(key,"y")+val(key,"height")<=val(axis,"y"),"axis label in key");
+    }
     const strips=all("[data-strip]");
     compare(strips.length,time===1?bounds.length-1:1);
     for(const [i,strip] of strips.entries()){

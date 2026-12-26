@@ -20,6 +20,7 @@ import {intersectionReview} from "./intersection-exercises";
 import {circleReview} from "./circle-exercises";
 import {lineGapReview} from "./line-gap-exercises";
 import {directionReview} from "./direction-exercises";
+import {areaReview} from "./area-exercises";
 import {lineReview} from "./line-exercises";
 import {logIntervalAlternates} from "./log-interval-review";
 import {powerAlternates} from "./power-review";
@@ -917,6 +918,12 @@ export const practiceAlternatesM2 = {
     title: "指数を縦の座標にする", reason: m`$3^0=1$、$3^2=9$ なので、$y$ はそれぞれ $0,2$。点は $(1,0),(9,2)$ です。`,
     answer: m`$(1,0),(9,2)$`,
   },
+  "logarithmic-graph-practice-log-range-shift-4-v1": {
+    kind: "paper", first:{title:"同じ横座標で比べる",text:m`対数を求めた後で $1$ を引くので、各点が真下へ $1$ 移ります。例えば $(1,0)$ は $(1,-1)$ に移ります。`}, prompt: m`$y=\log_2 x-1$ の概形を描き、定義域・値域・漸近線を求めなさい。`,
+    hint: m`$1$ を引くのは真数ですか、対数の値ですか。`,
+    title: "縦の座標から1を引く", reason: m`$x=\frac12,1,2$ で高さは $-2,-1,0$。底が $1$ より大きいので右上がりです。真数は $x$ のままなので定義域は $x>0$、漸近線は $x=0$。値域は実数全体です。`,
+    answer: m`$(\frac12,-2),(1,-1),(2,0)$ を通る増加曲線、定義域 $x>0$、値域は実数全体、漸近線 $x=0$。`,
+  },
   "logarithmic-graph-ready-log-range-shift-1-v1": {
     kind: "paper", prompt: m`$y=\log_{\frac12}x$ の定義域と値域を書きなさい。`,
     hint: m`定義を使い、$x$ を $y$ の指数関数として表します。`,
@@ -948,6 +955,25 @@ export const practiceAlternatesM2 = {
     hint: m`二乗を展開して、各項を別々に微分します。`,
     title: "定数の変化は0", reason: m`展開すると $f(x)=x^2-6x+9$ です。各項の導関数は $2x,-6,0$ なので $f'(x)=2x-6$ です。`,
     answer: m`$f'(x)=2x-6$`,
+  },
+  // 章末確認：微分の考え
+  "chapter-six-check-guided-closed-interval-extrema-1-v1": {
+    kind: "paper", first:{title:"内部での候補を探す",text:m`区間の内部で最大・最小をとるなら $f'(x)=0$。$x=2$ は区間外なので、内部の候補は $x=0$ だけです。`,tex:m`f'(x)=3x(x-2)`}, prompt: m`$f(x)=x^3-3x^2+1$ の $-1\le x\le1$ での最大値・最小値と、それをとる $x$ をすべて求めなさい。`,
+    hint: m`内部で接線が水平になる点と両端で、関数の値を比べます。`,
+    title: "両端と内部の候補を比べる", reason: m`$f(-1)=-3$、$f(0)=1$、$f(1)=-1$。最大値は $1$（$x=0$）、最小値は $-3$（$x=-1$）です。`,
+    answer: m`最大値 $1$（$x=0$）、最小値 $-3$（$x=-1$）。`,
+  },
+  "chapter-six-check-practice-equation-root-count-1-v1": {
+    kind: "paper", first:{title:"増減が変わる点",text:m`左辺を $f(x)$ とすると、導関数の符号は $x=0,2$ を境に正、負、正です。`,tex:m`f'(x)=3x(x-2)`}, prompt: m`$x^3-3x^2+4=0$ の異なる実数解の個数を、関数の増減から求めなさい。`,
+    hint: m`左辺を $f(x)$ とし、増加する区間と減少する区間の境で、グラフが $x$ 軸のどちら側にあるか調べます。`,
+    title: "接点を一度だけ数える", reason: m`左では $-\infty$ から極大値 $f(0)=4$ まで増える間に $x$ 軸を一度横切ります。極小値 $f(2)=0$ で接し、その後は増えます。異なる実数解は $2$ 個です。`,
+    answer: m`$2$ 個。`,
+  },
+  "chapter-six-check-review-equation-root-count-1-v1": {
+    kind: "paper", first:{title:"増減が変わる点",text:m`左辺を $f(x)$ とすると、導関数の符号は $x=0,2$ を境に正、負、正です。`,tex:m`f'(x)=3x(x-2)`}, prompt: m`$x^3-3x^2+5=0$ の異なる実数解の個数を、関数の増減から求めなさい。`,
+    hint: m`左辺を $f(x)$ とし、増加する区間と減少する区間の境で、グラフが $x$ 軸のどちら側にあるか調べます。`,
+    title: "極小値も正なら交点は左に一つ", reason: m`極大値は $f(0)=5$、極小値は $f(2)=1$。$x\ge0$ では常に正です。$x<0$ では $-\infty$ から $5$ まで連続に増えるので、実数解は $1$ 個です。`,
+    answer: m`$1$ 個。`,
   },
   // 原始関数と不定積分
   "antiderivatives-guided-indefinite-1-v1": {
@@ -996,7 +1022,20 @@ export const practiceAlternatesM2 = {
     title: "符号を保って区間を分ける", reason: m`全体の積分は、$2$ で区切った二つの積分の和です。後半を $I$ とすると $2=-4+I$ より $I=2-(-4)=6$ です。`,
     answer: m`$6$`,
   },
+  // グラフと軸の間の面積
+  "area-with-axis-ready-axis-one-sign-1-v1": areaReview(
+    {first:[0,0,2],interval:[1,4]},m`上が $y=2$、下が $y=0$ なので、高さは $2-0=2$ です。`),
+  "area-with-axis-ready-axis-one-sign-2-v1": areaReview(
+    {first:[0,0,-2],interval:[1,3]},m`上が $y=0$、下が $y=-2$ なので、高さは $0-(-2)=2$ です。`),
+  "area-with-axis-practice-axis-one-sign-3-v1": areaReview(
+    {first:[-1,-3,0]},m`$-x(x+3)=0$ より交点の $x$ 座標は $-3,0$。その間では $-x$ も $x+3$ も正なので、放物線が上です。`),
+  "area-with-axis-review-axis-one-sign-1-v1": areaReview(
+    {first:[1,1,0]},m`$x(x+1)=0$ より交点の $x$ 座標は $-1,0$。その間では $x(x+1)<0$ なので、上の $x$ 軸から放物線の値を引きます。`),
   // 章末確認：積分の考え
+  "chapter-seven-check-practice-axis-one-sign-1-v1": areaReview(
+    {first:[2,0,-2]},m`$2x^2-2=0$ より交点の $x$ 座標は $-1,1$。その間では $2x^2-2<0$ なので、$x$ 軸が上です。`),
+  "chapter-seven-check-review-axis-one-sign-1-v1": areaReview(
+    {first:[-1,0,4]},m`$-x^2+4=0$ より交点の $x$ 座標は $-2,2$。その間では $x^2<4$ なので、放物線が上です。`),
   "chapter-seven-check-guided-initial-value-1-v1": {
     kind: "paper", prompt: m`実数全体で $F'(x)=2x-3$、$F(2)=5$ を満たす $F(x)$ を求めなさい。積分定数を残し、点の条件を使いなさい。`,
     hint: m`微分して消える定数は、関数の値から決めます。`,

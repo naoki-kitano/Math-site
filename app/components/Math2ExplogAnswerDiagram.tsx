@@ -14,6 +14,7 @@ export const math2ExplogAnswerFigures:Record<string,GraphSpec>={
  'logarithmic-graph-practice-log-range-shift-3-v1':{kind:'log',base:2,dx:-1,dy:0,tex:m`y=\log_2(x+1)`,points:[[-.5,-1,m`(-\frac12,-1)`],[0,0,'(0,0)'],[1,1,'(1,1)']],xRange:[-2,4],yRange:[-3,3]},
  'logarithmic-graph-practice-log-points-monotonicity-4-v1':{kind:'log',base:1/3,dx:0,dy:0,tex:m`y=\log_{\frac13}x`,points:[[1/3,1,m`(\frac13,1)`],[1,0,'(1,0)'],[3,-1,'(3,-1)']],xRange:[-1,5],yRange:[-3,3]},
  'logarithmic-graph-practice-log-range-shift-4-v1':{kind:'log',base:3,dx:0,dy:2,tex:m`y=\log_3x+2`,points:[[1/3,1,m`(\frac13,1)`],[1,2,'(1,2)'],[3,3,'(3,3)']],xRange:[-1,5],yRange:[-1,5]},
+ 'review-logarithmic-graph-practice-log-range-shift-4-v1':{kind:'log',base:2,dx:0,dy:-1,tex:m`y=\log_2x-1`,points:[[.5,-2,m`(\frac12,-2)`],[1,-1,'(1,-1)'],[2,0,'(2,0)']],xRange:[-1,4],yRange:[-4,2]},
  'logarithmic-graph-review-log-range-shift-6-v1':{kind:'log',base:3,dx:1,dy:0,tex:m`y=\log_3(x-1)`,points:[[4/3,-1,m`(\frac43,-1)`],[2,0,'(2,0)'],[4,1,'(4,1)']],xRange:[-1,6],yRange:[-3,3]}
 };
 const copies:Record<string,string>={
