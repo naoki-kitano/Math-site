@@ -321,6 +321,12 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .question .feedback .m2-coordinate-figure>svg{max-height:260px;width:100%}
 }
 
+/* Keep both the type size and the 44px controls when the last line
+   of a review action would otherwise meet the fixed controls. */
+.question .feedback[data-compact-review] {margin-top:7px;padding-block:5px}
+.question .feedback[data-compact-review]>h4 {line-height:1.45;margin-block:0 2px}
+.question .feedback[data-compact-review] .walkthrough-current>.steps>.step {padding-block:0}
+
 /* Include the reading and its drawing in the same measured step on
    interactive lessons too. The optional variations stay below it. */
 @media screen and (max-width:759px) {

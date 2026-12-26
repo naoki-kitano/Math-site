@@ -1,5 +1,16 @@
 import { useLayoutEffect, type RefObject } from "react";
 
+// A 44px hit area can extend past the bottom of the viewport even when
+// its label is fully readable. Measure the ink before changing the spacing.
+function cutsLabel(action: Element, edge: number) {
+  const box = action.getBoundingClientRect();
+  if (!box.height || box.top >= edge + 2 || box.bottom <= edge - 2) return false;
+  const range = document.createRange();
+  range.selectNodeContents(action);
+  const label = range.getBoundingClientRect();
+  return label.height > 0 && label.top < edge + 2 && label.bottom > edge - 2;
+}
+
 /** Move just enough to fit the current explanation above the fixed navigation. */
 export function useStepAlignment(
   panel: RefObject<HTMLElement | null>,
@@ -14,6 +25,7 @@ export function useStepAlignment(
     const figure = root.querySelector(".walkthrough-visuals");
     const example = root.closest("article.example");
     const answer = root.closest(".feedback");
+    const workedAnswer = root.parentElement === answer ? answer : null;
     const question = answer?.closest(".question");
     const prompt = example?.querySelector(":scope > p") ?? question?.querySelector(":scope > div > h3");
     const givens = question?.querySelector(":scope > .question-body > [data-junior-diagram]");
@@ -89,6 +101,11 @@ export function useStepAlignment(
           const rect = action.getBoundingClientRect();
           if (rect.height && rect.top < bottom + clearance + shift && rect.bottom - bottom <= limit) {
             shift = Math.max(shift, rect.bottom - bottom);
+          } else if (workedAnswer?.hasAttribute("data-compact-review")
+            && cutsLabel(action, bottom + clearance + shift)) {
+            // The remaining space above the prompt can still fit the label
+            // even if the full control plus its bottom margin would not fit.
+            shift = Math.max(shift, limit);
           }
         }
       }
@@ -113,6 +130,15 @@ export function useStepAlignment(
           shift = Math.max(shift, Math.min(spaceAbove, intro.bottom - headerBottom));
         }
       }
+      // Keep the prompt and figure in place. If the dock would split a
+      // review label, reclaim the padding around this single worked step.
+      if (workedAnswer && (stepChanged || shift > 0)
+        && !workedAnswer.hasAttribute("data-compact-review")
+        && Array.from(secondary).some(action => cutsLabel(action, bottom + clearance + shift))) {
+        workedAnswer.setAttribute("data-compact-review", "");
+        align(true);
+        return;
+      }
       if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: "instant" });
     };
     let frame = requestAnimationFrame(() => {
@@ -123,7 +149,14 @@ export function useStepAlignment(
         frame = requestAnimationFrame(() => align(true));
       }
     });
-    const observer = new ResizeObserver(() => align());
+    // The worked step can change its own height when a graph finishes
+    // measuring. Apply spacing outside the observer's delivery cycle.
+    let resizeFrame = 0;
+    const observer = new ResizeObserver(() => {
+      if (!workedAnswer) return align();
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => align());
+    });
     observer.observe(content);
     if (example && prompt) observer.observe(prompt);
     if (givens) observer.observe(givens);
@@ -133,7 +166,9 @@ export function useStepAlignment(
     }
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(resizeFrame);
       observer.disconnect();
+      workedAnswer?.removeAttribute("data-compact-review");
     };
   }, [panel, step, enabled, keepHeading]);
 }

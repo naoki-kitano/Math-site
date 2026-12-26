@@ -200,8 +200,8 @@ async function measureBatch(questions){
      const text=range.getBoundingClientRect();
      if(text.top<nav.top-1&&text.bottom>nav.top+1){
       const label=action.textContent.trim();
-      if(rect(action).bottom-start<=room)problem(phase,'covered-link',label);
-      else (record.tightLinks??=[]).push({phase,label});
+      if(rect(action).bottom-start>room)(record.tightLinks??=[]).push({phase,label});
+      problem(phase,'covered-link',label);
      }
     }
    }
