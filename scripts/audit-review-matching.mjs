@@ -19,6 +19,32 @@ const {reviewCandidatesFor,reviewAlternateFor,makeAttempt,validAttempt,stateFor}
 const {repairKey,proseLines,pendingStatements,repairPages,questionStatement}=await loadContent("../lib/repair-reading");
 const out=process.env.MATHCANVAS_AUDIT_OUTPUT??"outputs/review-matching";
 const errors=[],rows=[],covered=new Set(),probeIds=new Set();
+// A different route can be appropriate, e.g. two applications of the same
+// theorem with different prerequisite arithmetic. Surface both tasks for
+// reading, including non-default candidates, without treating this as an error.
+const candidateDifferences=[];
+const profiles=new Map();
+function profile(q){
+ if(!profiles.has(q.id)){
+   const source=q.pairedReviewOf??q.id;
+   profiles.set(q.id,{
+     id:q.id,stage:q.stage,family:q.family,decision:reviewDecision(source)?.label,
+     prompt:questionStatement(q),answer:q.answer,repair:q.repair,
+     focusedTitle:focusedRepairById.get(source)?.title??"",
+     checks:diagnosticChecksFor(q).map(c=>c.id)
+   });
+ }
+ return profiles.get(q.id);
+}
+function compareRoutes(q,alt,preferred){
+ const original=profile(q),candidate=profile(alt);
+ const differences=[];
+ if(original.repair!==candidate.repair)differences.push("repair");
+ if(original.focusedTitle!==candidate.focusedTitle)differences.push("focusedTitle");
+ if(original.checks.length!==candidate.checks.length||
+   original.checks.some((id,index)=>id!==candidate.checks[index]))differences.push("checks");
+ if(differences.length)candidateDifferences.push({lesson:q.lesson,preferred,differences,original,candidate});
+}
 let pairs=0,visits=0,practiceChecks=0;
 const problem=(path,issue,detail)=>errors.push({path,issue,detail});
 // Distinguish advisory mathematical matches from broken links/attribution.
@@ -137,6 +163,7 @@ for(const q of exercises){
    preferred:chosen?.id,candidates:candidates.map(x=>x.id)});
  for(const alt of candidates){
    pairs++;
+   compareRoutes(q,alt,alt===chosen);
    if(alt.pairedReviewOf)covered.add(alt.id);
    if(!sameReviewSkill(q,alt)||reviewPromptKey(q)===reviewPromptKey(alt))problem([q.id,alt.id],"invalid-pair");
    const credited=makeAttempt(alt,"independent",{reviewOf:q.id,id:"review"});
@@ -147,11 +174,13 @@ for(const q of exercises){
 }
 for(const q of pairedReviews.values())if(!covered.has(q.id))problem([q.id],"unused-pair");
 const summary={lessons:lessons.length,total:questionBank.length,originals:exercises.length,paired:covered.size,
+  routeDifferences:candidateDifferences.length,firstRouteDifferences:candidateDifferences.filter(item=>item.preferred).length,
   focused:focusedRepairById.size,candidates:pairs,uniqueChecks:probeIds.size,checkDestinations:visits,
   practiceSelections:practiceChecks,libraryCards,possibleFutureOverlaps:futureMatches.size,possibleOverlaps:matches.size,errors:errors.length};
 await mkdir(out,{recursive:true});
 await writeFile(out+"/future-overlap.json",JSON.stringify([...futureMatches.values()],null,2));
 await writeFile(out+"/overlap.json",JSON.stringify([...matches.values()],null,2));
+await writeFile(out+"/candidate-differences.json",JSON.stringify(candidateDifferences,null,2));
 await writeFile(out+"/matching.json",JSON.stringify({summary,errors,rows}));
 console.log(summary,errors.slice(0,3));
 assert.equal(errors.length,0);
