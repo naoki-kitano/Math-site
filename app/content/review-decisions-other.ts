@@ -906,6 +906,30 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
       "ma-space-construction-check-ma-solid-sections-corner-section-3-v1", "ma-space-construction-check-ma-solid-sections-corner-section-8-v1",
     ],
   },
+  // ma-remainder-classification-all-square-remainders
+  {
+    "平方の余りをすべて挙げる": [
+      "ma-remainder-classification-all-square-remainders-1-v1",
+      "ma-remainder-classification-all-square-remainders-2-v1",
+      "ma-remainder-classification-all-square-remainders-5-v1",
+    ],
+    "二つの平方の和の余りを判定する": [
+      "ma-remainder-classification-all-square-remainders-3-v1",
+      "ma-remainder-classification-all-square-remainders-4-v1",
+    ],
+  },
+  // ma-integers-check-ma-remainder-classification-all-square-remainders
+  {
+    "平方の余りをすべて挙げる": [
+      "ma-integers-check-ma-remainder-classification-all-square-remainders-1-v1",
+      "ma-integers-check-ma-remainder-classification-all-square-remainders-2-v1",
+      "ma-integers-check-ma-remainder-classification-all-square-remainders-5-v1",
+    ],
+    "二つの平方の和の余りを判定する": [
+      "ma-integers-check-ma-remainder-classification-all-square-remainders-3-v1",
+      "ma-integers-check-ma-remainder-classification-all-square-remainders-4-v1",
+    ],
+  },
   // 整数と数学の活用の章末確認 / ma-prime-factorization-divisor-count
   {
     "偶奇で約数を絞り込む": [

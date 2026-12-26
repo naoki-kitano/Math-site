@@ -51,7 +51,7 @@ function equationList(tex:string) {
 export function Formula({ tex, display = false, prose = false, equations = false }: {
   tex: string; display?: boolean; prose?: boolean; equations?: boolean;
 }) {
-  const signTable=tex.includes("\\begin{array}")&&tex.includes("f'(x)");
+  const compactArray=tex.includes("\\begin{array}")&&(prose||tex.includes("f'(x)"));
   let html: string | undefined;
   try {
     const render=(value:string)=>katex.renderToString(value, {
@@ -74,7 +74,7 @@ export function Formula({ tex, display = false, prose = false, equations = false
   } catch { /* Keep an explicit, accessible fallback for invalid content. */ }
   return html === undefined
     ? <span role="alert" className="math-error">数式を表示できませんでした。再読み込みしてください。</span>
-    : <span className={(display ? "formula display" : "formula")+(signTable?" compact-sign-table":"")} data-tex={tex} dangerouslySetInnerHTML={{ __html: html }} />;
+    : <span className={(display ? "formula display" : "formula")+(compactArray?" compact-array":"")} data-tex={tex} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 // A line break inside 表裏裏表 makes one outcome look like two.
@@ -86,13 +86,23 @@ function groupOutcomes(text: string) {
   );
 }
 
+// A question or explanation often ends just after a formula. Keep the
+// short ending on one line, without binding the rest of the sentence.
+function groupSentences(text: string) {
+  const endings = /((?:です|ます|ません|でした|ました)(?:か)?。|ましょう。|ください。)/;
+  if (!endings.test(text)) return groupOutcomes(text);
+  return text.split(endings).map((part, i) =>
+    i % 2 ? <span key={i} className="sentence-ending">{part}</span> : groupOutcomes(part)
+  );
+}
+
 // Keep the short instruction at the end of a problem together. A long
 // object or a formula before it can still wrap at its normal break points.
 function proseGroups(text: string) {
-  if (!text.endsWith("なさい。")) return groupOutcomes(text);
+  if (!text.endsWith("なさい。")) return groupSentences(text);
   const end = text.match(/(?:求め|答え|解き|書き|示し|述べ|計算し|微分し|積分し|表し|残し|調べ|説明し|比べ|描き|直し|確かめ|展開し|因数分解し|判定し|選び|挙げ|決め|し)?なさい。$/);
-  if (!end) return groupOutcomes(text);
-  return <>{groupOutcomes(text.slice(0, end.index))}<span className="question-ending">{end[0]}</span></>;
+  if (!end) return groupSentences(text);
+  return <>{groupSentences(text.slice(0, end.index))}<span className="question-ending">{end[0]}</span></>;
 }
 
 export function MathText({ text }: { text: string }) {

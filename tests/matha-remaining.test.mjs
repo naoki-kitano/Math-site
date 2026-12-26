@@ -351,6 +351,50 @@ test('integer arithmetic agrees with independent enumeration and modular checks'
   assert.equal(q.value,v,kind+JSON.stringify(a));
  }
 });
+test('include the square root itself when a chapter question asks for primality',()=>{
+ const q=exercises.find(t=>t.id==="ma-integers-check-ma-divisors-primes-prime-judgment-1-v1");
+ assert.match(q.prompt,/^\$49\$/);
+ assert.ok(q.steps[0].text.includes(String.raw`49=7\times7`));
+ const review=exercises.find(t=>t.id==="ma-integers-check-ma-divisors-primes-prime-judgment-7-v1");
+ assert.match(review.prompt,/^\$53\$/);
+ assert.match(review.answer,/2,3,5,7.*素数です/);
+ for(const item of [q,review])assert.ok(!exercises.some(t=>t.lesson!==item.lesson&&t.prompt===item.prompt));
+});
+test('check divisibility against actual witnesses, including negative and zero coordinates',()=>{
+ const common=(a,b)=>b?common(b,a%b):a;
+ for(const chapter of [false,true]){
+  const answers=new Set();
+  const cases=exercises.filter(q=>q.family.endsWith("no-integer-solutions")&&(q.lesson==="ma-integers-check")===chapter);
+  for(const q of cases){
+   const [a,b,c]=q.prompt.match(/\d+/g).map(Number);
+   const possible=c%common(a,b)===0;
+   answers.add(possible);
+   assert.equal(q.steps.length,1);
+   assert.doesNotMatch(q.steps[0].title,/解なし/);
+   if(!possible){
+    assert.ok(q.answer.includes(`$${common(a,b)}$ の倍数ではない`),q.id);
+    assert.match(q.answer,/整数解はありません/);
+   }else{
+    const [,x,y]=q.answer.match(/\(x,y\)=\((-?\d+),(-?\d+)\)/);
+    assert.equal(a*Number(x)+b*Number(y),c,q.id);
+   }
+  }
+  assert.equal(answers.size,2);
+ }
+});
+test('distinguish an example from exclusion of every possible remainder',async()=>{
+ const {reviewAlternateFor}=await get("../lib/progress");
+ for(const prefix of ["","ma-integers-check-"]){
+  const id=prefix+"ma-remainder-classification-all-square-remainders-";
+  const one=exercises.find(q=>q.id===id+"3-v1"),other=reviewAlternateFor(one.id);
+  assert.equal(other.id,id+"4-v1");
+  assert.match(one.answer,/1\^2\+3\^2=10/);
+  const possible=new Set(Array.from({length:16},(_,i)=>(Math.floor(i/4)**2+(i%4)**2)%4));
+  assert.deepEqual([...possible].sort(),[0,1,2]);
+  assert.equal(other.steps.length,2);
+  assert.match(other.steps[1].text,/余りが \$3\$ になることはありません/);
+ }
+});
 test('chapter checks retain negative remainder, zero choices, nonexistence and geometry conditions',()=>{
  const practiced=exercises.filter(e=>e.stage==='practice'&&lessons.find(l=>l.slug===e.lesson)?.practiceGroups);
  for(const fragment of ['negative-remainder','no-integer-solutions','positive-solutions','nonnegative-solutions','coordinate-plane','converse-ceva','converse-menelaus','external-bisector','external-power','line-plane','construct-tangent-from']){

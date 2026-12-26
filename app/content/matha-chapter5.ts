@@ -1,5 +1,5 @@
 import {mathAOpening} from "./matha-opening";
-import {topic,chapterCheck,m,skill,q,addRepairExample} from "./matha-authoring";
+import {topic,chapterCheck,m,skill,q,explained,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import * as i from "./matha-integer-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
@@ -96,9 +96,8 @@ export const mathAIntegerTopics=[
     {title:"",text:m`整数 $k$ を使って $n=6k+5$ と置きます。二乗すると、最後の $25$ 以外は $6$ の倍数です。`,tex:m`n^2=6(6k^2+10k)+25`},
     {title:"",text:m`$25$ は余りには大きすぎます。$6$ を四回引くと $1$。$0\leqq 1<6$ なので、余りは $1$ です。`,drawing:{kind:"residue-steps",task:{mode:"subtract"}}},
   ]}},
- {...S("all-square-remainders","元の余りを全部調べる","各場合を展開し、可能な余りに実例もあるか確認します。",[i.squareClassification(3),i.squareClassification(4),i.squareClassification(5),
-  q("整数の平方を四で割った余りが二になることはありますか。理由を説明しなさい。","ありません。平方の余りは$0$か一です。","元の整数の偶奇に分けます。",m`$k$ を整数とすると、偶数 $2k$ の平方は $4k^2$。奇数 $2k+1$ の平方は $4(k^2+k)+1$。どちらも余りは二になりません。`),
-  q("整数の平方を四で割った余りが三になることはありますか。理由を説明しなさい。","ありません。平方の余りは$0$か一です。","偶数と奇数を二乗した式で、四の倍数を取り出します。",m`$k$ を整数とすると、$(2k)^2=4k^2$、$(2k+1)^2=4(k^2+k)+1$。すべての整数を二分類したので、余りが三になる場合はありません。`),
+ {...S("all-square-remainders","元の余りを全部調べる","元の整数を余りで分けます。二つの平方の和を調べるときは、それぞれの余りを足し、必要ならもう一度割ります。",[i.squareClassification(3),i.squareClassification(4),i.squareClassification(5),
+  i.squareSum(2),i.squareSum(3),
   i.squareClassification(2)]),
   example:{title:"平方の余りを絞る",prompt:m`整数の平方を $6$ で割った余りは何通りですか。すべて挙げましょう。`,steps:[
     {title:"",text:m`整数 $n$ を $6$ で割った商を $k$、余りを $r$ とします。$n=6k+r$ を二乗すると、$r^2$ だけ調べればよいと分かります。`,tex:m`n^2=6(6k^2+2kr)+r^2`},
@@ -118,11 +117,11 @@ export const mathAIntegerTopics=[
  m`九についても、$0$以上の整数 $k$ に対して $10^k-1$ が九の倍数なので、各桁の和と余りが同じです。桁が増えても同じ理由が使えます。`,
  "四の倍数の判定は別です。百の位以上の部分が四で割り切れるため、下二桁だけを調べます。各桁の和で判定してはいけません。"
  ],"大きい位の項から、割る数の倍数の部分を取り出します。",[
- {...S("digit-sum-rule","各桁の和で三・九を調べる","十の累乗が、一と同じ余りをもつことを使います。",[[534,3],[725,3],[432,9],[728,9],[123,3],[819,9],[504,9],[247,3],[1008,9]].map(([n,d])=>i.digitRule(n,d))),
+ {...S("digit-sum-rule","各桁の和を調べる","十の累乗が、一と同じ余りをもつことを使います。",[[534,3],[725,3],[432,9],[728,9],[123,3],[819,9],[504,9],[247,3],[1008,9]].map(([n,d])=>i.digitRule(n,d))),
   example:{title:"各桁の和が残る理由",prompt:m`$756$ は $9$ の倍数ですか。各桁の和を使える理由も考えましょう。`,steps:[
     {title:"",text:m`$100=9\times11+1$、$10=9+1$。$9$ の倍数を引くと各桁の和 $7+5+6=18$。これも $9$ の倍数なので割り切れます。`,transfer:{"source":"\\textcolor{#176c82}{7}\\cdot100+\\textcolor{#936114}{5}\\cdot10+\\textcolor{#6851a0}{6}","target":"9(7\\cdot11+5)+\\textcolor{#176c82}{7}+\\textcolor{#936114}{5}+\\textcolor{#6851a0}{6}","parts":[{"tex":"7","color":"#176c82"},{"tex":"5","color":"#936114"},{"tex":"6","color":"#6851a0"}]}},
   ]}},
- {...S("last-two-rule","下二桁で四を調べる","百の位以上は四の倍数なので、残る二桁だけを見ます。",[1316,1422,2024,1234,2512,1800,1736,2026,1012].map(n=>i.digitRule(n,4))),
+ {...S("last-two-rule","下二桁を調べる","百の位以上は四の倍数なので、残る二桁だけを見ます。",[1316,1422,2024,1234,2512,1800,1736,2026,1012].map(n=>i.digitRule(n,4))),
   example:{title:"下二桁を見る理由",prompt:m`$756$ の各桁の和は $18$ です。$18$ が $4$ の倍数でないので、$756$ も $4$ の倍数でないと言えますか。`,steps:[
     {title:"",text:m`言えません。$100$ が $4$ の倍数なので、百の位を除いて下二桁を調べます。$56=4\times14$ だから、$756$ は $4$ の倍数です。`,tex:m`756=4\times175+56`},
   ]}}
@@ -154,7 +153,13 @@ export const mathAIntegerTopics=[
     {title:"",text:m`$3$ と $5$ は互いに素です。$3x$ が $5$ の倍数なので、$x$ は $5$ の倍数です。整数 $t$ で表します。`,tex:m`x=5t,\qquad y=8-3t`},
     {title:"",text:m`$x$ を $5$ 増やすたびに $y$ を $3$ 減らすと、元の式の左辺の増減は $30-30=0$。逆向きにも進めて、どの整数 $t$ でも解になります。`,drawing:{kind:"lattice-solutions",task:{mode:"step"}}},
   ]}},
- {...S("no-integer-solutions","共通因数から解なしを示す","左辺全体を割る数は右辺も割らなければなりません。",[[6,9,4],[4,6,3],[6,10,5],[8,12,6],[9,15,7],[10,15,8],[8,14,3],[12,18,5],[14,21,8]].map(([a,b,c])=>i.integerSolutions(a,b,c,true))),
+ {...S("no-integer-solutions","整数解があるか調べる","左辺の共通因数で右辺も割り切れるなら、式を簡単にして一組の解を探します。",[
+   i.hasIntegerSolution(8,10,12,[-1,2]),i.hasIntegerSolution(4,6,3),
+   i.hasIntegerSolution(6,10,5),i.hasIntegerSolution(8,12,4,[2,-1]),
+   i.hasIntegerSolution(9,15,7),i.hasIntegerSolution(10,15,20,[2,0]),
+   i.hasIntegerSolution(8,14,6,[-1,1]),i.hasIntegerSolution(12,18,5),
+   i.hasIntegerSolution(14,21,49,[2,1])
+  ]),
   example:{title:"右辺だけを変える",prompt:m`$6x+10y=81$ に整数解はありますか。`,steps:[
     {title:"",text:m`$x,y$ が整数なら、左辺は必ず偶数です。右辺の $81$ は奇数なので、整数解はありません。`,tex:m`6x+10y=2(3x+5y)`},
   ]}}
@@ -264,22 +269,22 @@ addRepairExample(mathAIntegerTopics,"ma-coordinates-space","coordinate-plane",i.
 addRepairExample(mathAIntegerTopics,"ma-coordinates-space","coordinate-axis",i.coordinate(0,0,0,true));
 addRepairExample(mathAIntegerTopics,"ma-mathematics-activities","stone-strategy",i.stones(6));
 function divisorParity(even:boolean):Q{
- return q(m`$72=2^3\times3^2$ の正の約数のうち${even?"偶数":"奇数"}は何個ありますか。`,
-  m`$${even?9:3}$ 個です。`,
+ return explained(m`$72=2^3\times3^2$ の正の約数のうち${even?"偶数":"奇数"}は何個ありますか。`,
   "偶数か奇数かは、どの素因数を使うかで決まりますか。",
   (even?"偶数には $2$ が必要なので、$2$ の指数は $1,2,3$ の $3$ 通りです。":"奇数は $2$ を含まないので、$2$ の指数は $0$ の $1$ 通りです。")+m`$3$ の指数は $0,1,2$ の $3$ 通り。よって $${even?3:1}\times3=${even?9:3}$ 個です。`);
 }
 function decimalPair(second:boolean):Q{
- return q((second?m`$\frac{2}{15}$ と $\frac{3}{15}$`:m`$\frac{9}{30}$ と $\frac{10}{30}$`)+" のうち、有限小数で表せる方を選び、理由を答えなさい。",
-  (second?m`$\frac{3}{15}$`:m`$\frac{9}{30}$`)+" です。約分後の分母に $2,5$ 以外の素因数が残らないからです。",
+ return explained((second?m`$\frac{2}{15}$ と $\frac{3}{15}$`:m`$\frac{9}{30}$ と $\frac{10}{30}$`)+" のうち、有限小数で表せる方を選び、理由を答えなさい。",
   "同じ分母でも、分子によってどの素因数を約分できるかが変わります。",
-  second?m`$\frac{2}{15}$ の分母には $3$ が残ります。$\frac{3}{15}=\frac15$ の分母には $5$ だけが残ります。`:m`$\frac{9}{30}=\frac{3}{10}$ の分母は $2\times5$。$\frac{10}{30}=\frac13$ の分母には $3$ が残ります。`);
+  m`有限小数になるのは、約分後の分母の素因数が $2,5$ に限られるときです。`+
+   (second?m`$\frac{2}{15}$ の分母には $3$ が残ります。$\frac{3}{15}=\frac15$ は分母が $5$ なので有限小数です。`:
+    m`$\frac{10}{30}=\frac13$ の分母には $3$ が残ります。$\frac{9}{30}=\frac{3}{10}$ は分母が $2\times5$ なので有限小数です。`));
 }
 function firstStone(n:16|17):Q{
- return q(m`石が $${n}$ 個あります。交互に $1$ 個か $2$ 個取り、最後の石を取ると勝ちです。先手が最初に $1$ 個取った後、両者が最善を尽くすとどちらが勝ちますか。理由も答えなさい。`,
-  n===16?"先手です。後手に毎回 $3$ の倍数個を渡せます。":"後手です。次に $1$ 個取れば先手に毎回 $3$ の倍数個を渡せます。",
+ return explained(m`石が $${n}$ 個あります。交互に $1$ 個か $2$ 個取り、最後の石を取ると勝ちです。先手が最初に $1$ 個取った後、両者が最善を尽くすとどちらが勝ちますか。理由も答えなさい。`,
   "最初の一手の後、残りを $3$ の倍数にして相手に渡せるのはどちらですか。",
-  (n===16?"残りは $15$ 個です。先手は":"残りは $16$ 個です。後手は $1$ 個取って $15$ 個を渡し、")+ "相手が $1$ 個なら $2$ 個、$2$ 個なら $1$ 個と返せば、二人で毎回 $3$ 個ずつ減らし、最後の石を取れます。");
+  (n===16?"先手が $15$ 個を後手に渡しました。":"残りは $16$ 個。後手は $1$ 個取って $15$ 個を先手に渡せます。")+
+   "相手が $1$ 個なら $2$ 個、$2$ 個なら $1$ 個と返すと、毎回 $3$ 個ずつ減ります。最後の石を取れるのは"+(n===16?"先手":"後手")+"です。");
 }
 const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAIntegerTopics,sections,mathAOpening.integers,{
  "ma-divisors-primes-prime-judgment":[1,2,3,4,7,8],
@@ -292,6 +297,7 @@ const check=chapterCheck("整数と数学の活用","ma-integers-check",mathAInt
  "ma-integer-count-conditions-positive-solutions":{...i.countSolutions(2,3,14,true,true),review:i.countSolutions(2,3,26,true,true)},
  "ma-integer-count-conditions-nonnegative-solutions":{...i.countSolutions(2,3,14,false,true),review:i.countSolutions(2,3,26,false,true)},
  "ma-prime-factorization-divisor-count":{...divisorParity(true),review:divisorParity(false)},
+ "ma-divisors-primes-prime-judgment":{...i.prime(49),review:i.prime(53)},
  "ma-terminating-recurring-finite-criterion":{...decimalPair(false),review:decimalPair(true)},
  "ma-mathematics-activities-stone-strategy":{...firstStone(17),review:firstStone(16)}
 },{

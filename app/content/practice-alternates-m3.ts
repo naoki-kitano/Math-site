@@ -6,7 +6,7 @@ export const practiceAlternatesM3 = {
   "m3-function-input-8-v1": {
     kind: "paper", prompt: m`$f(x)=x^2$ のとき、$f(x-2)$ と $f(x)-2$ をそれぞれ求めなさい。`,
     hint: m`引くのは、二乗する前と後のどちらですか。`,
-    title: "入力を変えるか、出力を変えるか", reason: m`入力が $x-2$ なら全体を二乗し、$f(x-2)=(x-2)^2=x^2-4x+4$。出力から引くなら $f(x)-2=x^2-2$ です。`,
+    title: "入力と出力を区別する", reason: m`入力が $x-2$ なら全体を二乗し、$f(x-2)=(x-2)^2=x^2-4x+4$。出力から引くなら $f(x)-2=x^2-2$ です。`,
     answer: m`$f(x-2)=x^2-4x+4$、$f(x)-2=x^2-2$。`,
   },
   "m3-function-input-11-v1": {
@@ -62,7 +62,7 @@ export const practiceAlternatesM3 = {
   "m3-rational-functions-5-v1": {
     kind: "paper", prompt: m`$y=\dfrac{3x+2}{x-1}$ を、定数と分数の和の形に直しなさい。`,
     hint: m`分母を何倍すると分子の $x$ の項がそろいますか。`,
-    title: "分子を分母の倍数と余りに分ける", reason: m`$3x+2=3(x-1)+5$ です。$x\ne1$ で各項を $x-1$ で割ると、$y=3+\dfrac5{x-1}$ です。`,
+    title: "分子に分母の倍数を作る", reason: m`$3x+2=3(x-1)+5$ です。$x\ne1$ で各項を $x-1$ で割ると、$y=3+\dfrac5{x-1}$ です。`,
     answer: m`$y=3+\dfrac5{x-1}$（$x\ne1$）`,
   },
   "m3-rational-functions-7-v1": {
@@ -86,7 +86,7 @@ export const practiceAlternatesM3 = {
   "m3-rational-functions-15-v1": {
     kind: "paper", prompt: m`$y=\dfrac{2x+1}{x+2}$ を定数と分数の和に直し、$y$ 軸との交点も求めなさい。`,
     hint: m`分子に分母の倍数を作ります。縦軸上ではどちらの座標が $0$ でしょうか。`,
-    title: "分子を分けてから縦軸上の値を読む", reason: m`$2x+1=2(x+2)-3$ より、$x\ne-2$ で $y=2-\dfrac3{x+2}$。$x=0$ なら $y=2-\dfrac32=\dfrac12$ なので、交点は $\left(0,\dfrac12\right)$ です。`,
+    title: "縦軸との交点を求める", reason: m`$2x+1=2(x+2)-3$ より、$x\ne-2$ で $y=2-\dfrac3{x+2}$。$x=0$ なら $y=2-\dfrac32=\dfrac12$ なので、交点は $\left(0,\dfrac12\right)$ です。`,
     answer: m`$y=2-\dfrac3{x+2}$（$x\ne-2$）、交点は $\left(0,\dfrac12\right)$。`,
   },
   // 無理関数のグラフを読む
@@ -149,7 +149,7 @@ export const practiceAlternatesM3 = {
   "m3-composition-domain-8-v1": {
     kind: "paper", prompt: m`$f(u)=\sqrt u,\ g(x)=(x-1)^2$ とします。$f(g(x))$ を簡単にし、定義域を求めなさい。`,
     hint: m`二乗した数を根号に入れるとき、元の数の符号に注意します。`,
-    title: "入力の条件と出力の符号を分ける", reason: m`$(x-1)^2$ は常に $0$ 以上なので定義域はすべての実数です。根号は負でない値を表すので $f(g(x))=\sqrt{(x-1)^2}=\lvert x-1\rvert$ です。`,
+    title: "定義域と値域を区別する", reason: m`$(x-1)^2$ は常に $0$ 以上なので定義域はすべての実数です。根号は負でない値を表すので $f(g(x))=\sqrt{(x-1)^2}=\lvert x-1\rvert$ です。`,
     answer: m`$\lvert x-1\rvert$、定義域はすべての実数。`,
   },
   "m3-composition-domain-9-v1": {
@@ -285,7 +285,7 @@ export const practiceAlternatesM3 = {
   "m3-infinite-series-meaning-10-v1": {
     kind: "paper", prompt: m`$\sum_{k=9}^{16}\dfrac1k\ge\dfrac12$ となる理由を説明しなさい。`,
     hint: m`足す分数のうち一番小さい値と、足す個数を調べます。`,
-    title: "すべてを最小の項で下から押さえる", reason: m`各項は $\dfrac1{16}$ 以上で、項数は $16-9+1=8$。したがって和は $8\cdot\dfrac1{16}=\dfrac12$ 以上です。`,
+    title: "最小の項で下から押さえる", reason: m`各項は $\dfrac1{16}$ 以上で、項数は $16-9+1=8$。したがって和は $8\cdot\dfrac1{16}=\dfrac12$ 以上です。`,
     answer: m`各項が $\dfrac1{16}$ 以上で、$8$ 項あるからです。`,
   },
   // 無限等比級数の条件を確かめる
@@ -551,7 +551,7 @@ export const practiceAlternatesM3 = {
   "m3-function-limits-check-17-v1": {
     kind: "paper", prompt: m`$\dfrac{1}{x+1}$ の $x\to-1+0$ のときの極限を調べなさい。`,
     hint: m`指定された側では分母が正か負かを調べます。`,
-    title: "近づく側から発散の符号を決める", reason: m`$x>-1$ なので $x+1$ は正のまま $0$ に近づきます。逆数は正の向きにいくらでも大きくなるので、極限は $+\infty$ です。`,
+    title: "近づく側と発散の符号", reason: m`$x>-1$ なので $x+1$ は正のまま $0$ に近づきます。逆数は正の向きにいくらでも大きくなるので、極限は $+\infty$ です。`,
     answer: m`$+\infty$`,
   },
   "m3-function-limits-check-20-v1": {
@@ -569,7 +569,7 @@ export const practiceAlternatesM3 = {
   "m3-function-limits-check-23-v1": {
     kind: "paper", prompt: m`$\lim_{n\to\infty}\left\{\left(1+\dfrac1n\right)^n-3\right\}$ を求めなさい。`,
     hint: m`定数を引く前の部分に、基本の極限を見つけます。`,
-    title: "収束する部分を一まとまりにする", reason: m`$\left(1+\dfrac1n\right)^n$ は $e$ に収束します。どの項からも $3$ を引くので、極限は $e-3$ です。`,
+    title: "収束する部分をまとめる", reason: m`$\left(1+\dfrac1n\right)^n$ は $e$ に収束します。どの項からも $3$ を引くので、極限は $e-3$ です。`,
     answer: m`$e-3$`,
   },
   "m3-function-limits-check-24-v1": {
@@ -581,7 +581,7 @@ export const practiceAlternatesM3 = {
   "m3-function-limits-check-25-v1": {
     kind: "paper", prompt: m`$x<1$ では $f(x)=x+1$、$x\ge1$ では $f(x)=3x$ です。$x=1$ で連続ですか。理由も答えなさい。`,
     hint: m`左右の極限と $f(1)$ を、該当する式で別々に求めます。`,
-    title: "両側とその点の三つの値を照合する", reason: m`左からは $x+1\to2$。右からは $3x\to3$ で、$f(1)=3$ です。左極限が他と一致しないため、$1$ では連続ではありません。`,
+    title: "左右の極限と関数値を比べる", reason: m`左からは $x+1\to2$。右からは $3x\to3$ で、$f(1)=3$ です。左極限が他と一致しないため、$1$ では連続ではありません。`,
     answer: m`連続ではありません。左極限は $2$、右極限と関数値は $3$ です。`,
   },
   // 微分係数と導関数
@@ -660,7 +660,7 @@ export const practiceAlternatesM3 = {
   "m3-quotient-derivative-practice-10-v1": {
     kind: "paper", prompt: m`$u=x,\ v=x+2$ とします。$\left(\dfrac uv\right)'=\dfrac{u'}{v'}$ は正しいですか。両辺を計算して確かめなさい。`,
     hint: m`商を一つの関数として微分した結果を、別々に微分した商と比べます。`,
-    title: "同じ形にならないことを確かめる", reason: m`$x\ne-2$ で左辺は $\dfrac{(x+2)-x}{(x+2)^2}=\dfrac2{(x+2)^2}$、右辺は $1$ です。例えば $x=0$ で左辺は $\dfrac12$。値が異なるので公式としては正しくありません。`,
+    title: "両辺の値を比べる", reason: m`$x\ne-2$ で左辺は $\dfrac{(x+2)-x}{(x+2)^2}=\dfrac2{(x+2)^2}$、右辺は $1$ です。例えば $x=0$ で左辺は $\dfrac12$。値が異なるので公式としては正しくありません。`,
     answer: m`正しくありません。導関数は $\dfrac2{(x+2)^2}$ です。`,
   },
   // 合成関数の微分
@@ -699,7 +699,7 @@ export const practiceAlternatesM3 = {
   "m3-logarithmic-differentiation-practice-5-v1": {
     kind: "paper", prompt: m`$x>0$ で $f(x)=x^x$ とします。$f'(2)$ を求めなさい。`,
     hint: m`底と指数がともに変化するので、対数を取って積の形にします。`,
-    title: "積の微分を使い、元の関数を掛け戻す", reason: m`$f(x)>0$ なので $\log f(x)=x\log x$。両辺を微分すると $\dfrac{f'(x)}{f(x)}=\log x+1$ です。$f(2)=4$ より $f'(2)=4(\log2+1)$ です。`,
+    title: "微分後に元の関数を掛ける", reason: m`$f(x)>0$ なので $\log f(x)=x\log x$。両辺を微分すると $\dfrac{f'(x)}{f(x)}=\log x+1$ です。$f(2)=4$ より $f'(2)=4(\log2+1)$ です。`,
     answer: m`$f'(2)=4(\log 2+1)$`,
   },
   "m3-logarithmic-differentiation-practice-6-v1": {
@@ -712,7 +712,7 @@ export const practiceAlternatesM3 = {
   "m3-implicit-derivative-ready-1-v1": {
     kind: "paper", prompt: m`$u$ は $t$ の微分可能な関数です。$\dfrac{d}{dt}(u^4)$ を求めなさい。`,
     hint: m`四乗の中の $u$ 自身も $t$ とともに変わります。`,
-    title: "累乗の微分に内側の変化率を掛ける", reason: m`$u$ で微分すると $4u^3$。連鎖律でこれに $\dfrac{du}{dt}$ を掛けるので、$\dfrac{d}{dt}(u^4)=4u^3\dfrac{du}{dt}$ です。`,
+    title: "内側の変化率を掛ける", reason: m`$u$ で微分すると $4u^3$。連鎖律でこれに $\dfrac{du}{dt}$ を掛けるので、$\dfrac{d}{dt}(u^4)=4u^3\dfrac{du}{dt}$ です。`,
     answer: m`$4u^3\dfrac{du}{dt}$`,
   },
   "m3-implicit-derivative-practice-1-v1": {
@@ -750,7 +750,7 @@ export const practiceAlternatesM3 = {
   "m3-second-derivative-ready-2-v1": {
     kind: "paper", prompt: m`$g(x)=2x^2$ とします。$g''(x)$ と $\{g'(x)\}^2$ は同じ関数ですか。それぞれ求めて答えなさい。`,
     hint: m`$g'(x)$ を求めた後、それぞれの記号が指す操作を考えます。`,
-    title: "微分を繰り返すか、値を掛けるか", reason: m`$g'(x)=4x$ をもう一度微分すると $g''(x)=4$。一方、二乗すると $\{g'(x)\}^2=16x^2$ です。例えば $x=0$ で異なるので、同じ関数ではありません。`,
+    title: "二階微分と二乗の違い", reason: m`$g'(x)=4x$ をもう一度微分すると $g''(x)=4$。一方、二乗すると $\{g'(x)\}^2=16x^2$ です。例えば $x=0$ で異なるので、同じ関数ではありません。`,
     answer: m`$g''(x)=4,\ \{g'(x)\}^2=16x^2$。一般には等しくありません。`,
   },
   "m3-second-derivative-practice-6-v1": {
@@ -776,7 +776,7 @@ export const practiceAlternatesM3 = {
   "m3-derivatives-check-practice-m3-differentiability-v1": {
     kind: "paper", prompt: m`$f(x)=\lvert x-2\rvert$ は $x=3$ で微分可能ですか。可能なら $f'(3)$ を求めなさい。`,
     hint: m`指定された点の近くで、絶対値の中の符号が変わるか調べます。`,
-    title: "折れ目から離れた場所では直線になる", reason: m`$3$ の近くでは $x-2>0$ なので、$f(x)=x-2$ と書けます。傾き $1$ の直線なので、微分可能で $f'(3)=1$ です。`,
+    title: "折れ目の片側で考える", reason: m`$3$ の近くでは $x-2>0$ なので、$f(x)=x-2$ と書けます。傾き $1$ の直線なので、微分可能で $f'(3)=1$ です。`,
     answer: m`微分可能で $f'(3)=1$ です。`,
   },
   "m3-derivatives-check-review-m3-differentiability-v1": {
@@ -788,7 +788,7 @@ export const practiceAlternatesM3 = {
   "m3-derivatives-check-practice-m3-simplify-before-derivative-v1": {
     kind: "paper", prompt: m`$y=\dfrac{2x^2+3x}{x}$ を微分し、$x=0$ での微分係数があるか答えなさい。`,
     hint: m`約分した式だけを見たときに消える条件を考えます。`,
-    title: "元の関数がある点だけで微分する", reason: m`$x\ne0$ なら $y=\dfrac{x(2x+3)}x=2x+3$ なので $y'=2$ です。$x=0$ では元の値が定義されず、微分係数もありません。`,
+    title: "元の定義域を確かめる", reason: m`$x\ne0$ なら $y=\dfrac{x(2x+3)}x=2x+3$ なので $y'=2$ です。$x=0$ では元の値が定義されず、微分係数もありません。`,
     answer: m`$y'=2$（$x\ne0$）。$0$ での微分係数はありません。`,
   },
   "m3-derivatives-check-review-m3-simplify-before-derivative-v1": {
@@ -806,7 +806,7 @@ export const practiceAlternatesM3 = {
   "m3-derivatives-check-review-m3-implicit-derivative-v1": {
     kind: "paper", prompt: m`円 $x^2+y^2=25$ の点 $(-4,3)$ での接線の傾きを求めなさい。`,
     hint: m`点の近くで $y$ を $x$ の関数とみて、両辺を $x$ で微分します。`,
-    title: "導関数が含まれる式に座標を入れる", reason: m`両辺を微分すると $2x+2yy'=0$ です。$(-4,3)$ を入れると $-8+6y'=0$ より、傾きは $\dfrac43$ です。`,
+    title: "微分した式に座標を代入する", reason: m`両辺を微分すると $2x+2yy'=0$ です。$(-4,3)$ を入れると $-8+6y'=0$ より、傾きは $\dfrac43$ です。`,
     answer: m`$\dfrac43$`,
   },
   "m3-derivatives-check-practice-m3-choose-derivative-v1": {
@@ -830,7 +830,7 @@ export const practiceAlternatesM3 = {
   "m3-derivatives-check-guided-2-v1": {
     kind: "paper", prompt: m`$y=\cos(5x)$ の第二次導関数を求めなさい。`,
     hint: m`一度目と二度目で、内側の角の変化率がそれぞれどう掛かりますか。`,
-    title: "微分するたびに角の変化率を掛ける", reason: m`$5x$ の微分は $5$ なので $y'=-5\sin(5x)$。もう一度連鎖律を使うと $y''=-5\cdot5\cos(5x)=-25\cos(5x)$ です。`,
+    title: "毎回、角の変化率を掛ける", reason: m`$5x$ の微分は $5$ なので $y'=-5\sin(5x)$。もう一度連鎖律を使うと $y''=-5\cdot5\cos(5x)=-25\cos(5x)$ です。`,
     answer: m`$y''=-25\cos(5x)$`,
   },
   // 接点と接線
@@ -865,7 +865,7 @@ export const practiceAlternatesM3 = {
   "m3-linear-approximation-practice-5-v1": {
     kind: "paper", prompt: m`入力を $0.001$ だけ変えました。この情報だけで、一次近似の誤差は必ず $0.01$ 未満だといえますか。理由も答えなさい。`,
     hint: m`同じ入力の変化でも、関数の曲がり方はすべて同じでしょうか。`,
-    title: "同じ変化量で誤差が大きくなる例", reason: m`例えば $f(x)=20000x^2$ を $x=0$ で一次近似すると、$f(0)=f'(0)=0$ なので近似値は $0$。実際は $f(0.001)=0.02$ です。変化量だけでは保証できません。`,
+    title: "同じ変化量でも誤差は変わる", reason: m`例えば $f(x)=20000x^2$ を $x=0$ で一次近似すると、$f(0)=f'(0)=0$ なので近似値は $0$。実際は $f(0.001)=0.02$ です。変化量だけでは保証できません。`,
     answer: m`保証できません。誤差の上限が必要です。`,
   },
   "m3-linear-approximation-practice-6-v1": {
@@ -884,7 +884,7 @@ export const practiceAlternatesM3 = {
   "m3-mean-value-theorem-practice-5-v1": {
     kind: "paper", prompt: m`$[-1,1]$ で $f(0)=1$、$x\ne0$ では $f(x)=0$ です。平均値の定理を使えないので、両端の平均変化率に等しい傾きをもつ内点もないといえますか。`,
     hint: m`定理の条件を調べた後、$0$ 以外の内点の傾きと両端の平均変化率を直接比べます。`,
-    title: "仮定が満たされなくても結論を直接調べられる", reason: m`$0$ で不連続なので定理は使えません。両端の平均変化率は $0$ です。例えば $c=\dfrac12$ の近くでは値が一定で $f'(c)=0$ なので、該当する点はあります。`,
+    title: "仮定と結論を別々に調べる", reason: m`$0$ で不連続なので定理は使えません。両端の平均変化率は $0$ です。例えば $c=\dfrac12$ の近くでは値が一定で $f'(c)=0$ なので、該当する点はあります。`,
     answer: m`いいえ。例えば $c=\dfrac12$ があります。`,
   },
   // 導関数の符号と極値
@@ -963,7 +963,7 @@ export const practiceAlternatesM3 = {
   "m3-optimization-model-practice-3-v1": {
     kind: "paper", prompt: m`周の長さが $28\,\mathrm{cm}$ の長方形です。一辺の長さ $x\,\mathrm{cm}$ が $8\le x\le10$ のとき、面積の最大値を求めなさい。`,
     hint: m`制限がなければ最大になる点は、今回の区間に含まれていますか。`,
-    title: "区間内で頂点に最も近い端を選ぶ", reason: m`面積は平方センチメートルで $x(14-x)=49-(x-7)^2$。$8\le x\le10$ で $7$ に最も近いのは $8$ なので、最大値は $8\cdot6=48$ より $48\,\mathrm{cm}^2$ です。`,
+    title: "頂点に近い端を選ぶ", reason: m`面積は平方センチメートルで $x(14-x)=49-(x-7)^2$。$8\le x\le10$ で $7$ に最も近いのは $8$ なので、最大値は $8\cdot6=48$ より $48\,\mathrm{cm}^2$ です。`,
     answer: m`$48\,\mathrm{cm}^2$（辺は $8\,\mathrm{cm}$ と $6\,\mathrm{cm}$）。`,
   },
   "m3-optimization-model-practice-6-v1": {
@@ -982,14 +982,14 @@ export const practiceAlternatesM3 = {
   "m3-applications-check-review-4-v1": {
     kind: "paper", prompt: m`一次近似で $e^{0.02}$ を求めなさい。`,
     hint: m`$0.02$ に近く、関数値と傾きがすぐ分かる基準点を選びます。`,
-    title: "基準点を選んで接線に置き換える", reason: m`$f(x)=e^x$ は $0$ で $f(0)=f'(0)=1$ と簡単に求まるので、$0$ を基準にします。$e^{0.02}\approx1+1\cdot0.02=1.02$ です。`,
+    title: "基準点での接線を使う", reason: m`$f(x)=e^x$ は $0$ で $f(0)=f'(0)=1$ と簡単に求まるので、$0$ を基準にします。$e^{0.02}\approx1+1\cdot0.02=1.02$ です。`,
     answer: m`$e^{0.02}\approx1.02$`,
   },
   "m3-applications-check-practice-5-v1": {
     kind: "paper", prompt: m`$f(x)=\sqrt{x}$ に区間 $[0,16]$ で平均値の定理を使える理由を述べ、定理の $c$ を求めなさい。`,
     hint: m`両端を含める条件と、内部だけに求める条件を分けます。`,
     first: { title: "端での微分は必要か", text: m`$[0,16]$ で連続、$(0,16)$ では微分可能です。端の $0$ で微分できなくても、この二条件で定理を使えます。` },
-    title: "割線の傾きを導関数と等しくする", reason: m`両端の平均変化率は $\dfrac{4-0}{16-0}=\dfrac14$。$f'(c)=\dfrac1{2\sqrt c}=\dfrac14$ から $c=4$。$0<c<16$ を満たします。`,
+    title: "割線と接線の傾きをそろえる", reason: m`両端の平均変化率は $\dfrac{4-0}{16-0}=\dfrac14$。$f'(c)=\dfrac1{2\sqrt c}=\dfrac14$ から $c=4$。$0<c<16$ を満たします。`,
     answer: m`閉区間で連続、内部で微分可能なので使えます。$c=4$ です。`,
   },
   "m3-applications-check-review-5-v1": {
@@ -1110,7 +1110,7 @@ export const practiceAlternatesM3 = {
   "m3-indefinite-integrals-check-review-1-v1": {
     kind: "paper", prompt: m`実数全体で $\int5x^4\,dx$ を求め、微分して確かめなさい。`,
     hint: m`微分で指数を一つ下げると $4$ になる累乗を探します。`,
-    title: "微分したときの係数まで確かめる", reason: m`$x^5$ を微分すると $5x^4$ です。よって不定積分は $x^5+C$（$C$ は積分定数）。実際に $(x^5+C)'=5x^4$ です。`,
+    title: "微分して係数を確かめる", reason: m`$x^5$ を微分すると $5x^4$ です。よって不定積分は $x^5+C$（$C$ は積分定数）。実際に $(x^5+C)'=5x^4$ です。`,
     answer: m`$x^5+C$（$C$ は積分定数）`,
   },
   "m3-indefinite-integrals-check-practice-10-v1": {
@@ -1143,8 +1143,8 @@ export const practiceAlternatesM3 = {
   "m3-indefinite-integrals-check-practice-23-v1": {
     kind: "paper", prompt: m`$0$ を含まない区間で $\int x^3\log(x^2)\,dx$ を求め、微分して確かめなさい。$\log$ は自然対数です。`,
     hint: m`対数を微分する側に選ぶと、残りの積分はどんな形になりますか。`,
-    first: { title: "対数が残らないように部分積分する", text: m`$x\ne0$ で $(\log(x^2))'=\dfrac2x$。$x^3$ の原始関数を $\dfrac{x^4}4$ とすれば、部分積分で $\dfrac{x^4}4\log(x^2)-\int\dfrac{x^3}2\,dx$ です。` },
-    title: "残りを積分し、積の微分で確かめる", reason: m`答えは $\dfrac{x^4}4\log(x^2)-\dfrac{x^4}8+C$（$C$ は積分定数）。微分すると $x^3\log(x^2)+\dfrac{x^3}2-\dfrac{x^3}2=x^3\log(x^2)$ です。`,
+    first: { title: "対数を微分する側に選ぶ", text: m`$x\ne0$ で $(\log(x^2))'=\dfrac2x$。$x^3$ の原始関数を $\dfrac{x^4}4$ とすれば、部分積分で $\dfrac{x^4}4\log(x^2)-\int\dfrac{x^3}2\,dx$ です。` },
+    title: "積の微分で確かめる", reason: m`答えは $\dfrac{x^4}4\log(x^2)-\dfrac{x^4}8+C$（$C$ は積分定数）。微分すると $x^3\log(x^2)+\dfrac{x^3}2-\dfrac{x^3}2=x^3\log(x^2)$ です。`,
     answer: m`$\dfrac{x^4}4\log(x^2)-\dfrac{x^4}8+C$（$C$ は積分定数）`,
   },
   // 不定積分と定積分
@@ -1201,7 +1201,7 @@ export const practiceAlternatesM3 = {
   "m3-dummy-variable-guided-1-v1": {
     kind: "paper", prompt: m`$\int_0^3 x\,dx$ の積分変数を $t$ に書き換え、値も求めなさい。`,
     hint: m`変数の名前だけを替えるとき、式のどの二か所をそろえますか。`,
-    title: "被積分関数と微分の文字をそろえる", reason: m`$x$ と $dx$ を $t$ と $dt$ に替え、端の数は保ちます。$\int_0^3 t\,dt=\left[\dfrac{t^2}2\right]_0^3=\dfrac92$ です。`,
+    title: "積分変数をそろえる", reason: m`$x$ と $dx$ を $t$ と $dt$ に替え、端の数は保ちます。$\int_0^3 t\,dt=\left[\dfrac{t^2}2\right]_0^3=\dfrac92$ です。`,
     answer: m`$\int_0^3 t\,dt=\dfrac92$`,
   },
   "m3-dummy-variable-practice-1-v1": {
@@ -1213,7 +1213,7 @@ export const practiceAlternatesM3 = {
   "m3-dummy-variable-practice-3-v1": {
     kind: "paper", prompt: m`$\int_0^2u^3\,du$ の値に、積分した文字 $u$ は残りますか。実際に計算して答えなさい。`,
     hint: m`原始関数の変数に、両端で何を代入しますか。`,
-    title: "端の数を入れると文字は残らない", reason: m`$\int_0^2u^3\,du=\left[\dfrac{u^4}4\right]_0^2=\dfrac{16}4-0=4$。両端に数を入れるので、$u$ は残りません。`,
+    title: "両端の値を代入する", reason: m`$\int_0^2u^3\,du=\left[\dfrac{u^4}4\right]_0^2=\dfrac{16}4-0=4$。両端に数を入れるので、$u$ は残りません。`,
     answer: m`残りません。値は $4$ です。`,
   },
   // 置換と積分範囲
@@ -1260,7 +1260,7 @@ export const practiceAlternatesM3 = {
   "m3-riemann-sums-practice-5-v1": {
     kind: "paper", prompt: m`$[0,2]$ を等分した右端の和 $\dfrac2n\sum_{k=1}^n f\left(\dfrac{2k}n\right)$ で、各区間の幅、第 $k$ 区間の右端、区間の個数を答えなさい。`,
     hint: m`和の一つの項を、幅と関数値の積として見ます。`,
-    title: "係数、関数の入力、和の範囲を読む", reason: m`幅は和の外の $\dfrac2n$。$0$ から幅の $k$ 倍だけ進むので右端は $\dfrac{2k}n$。$k$ が $1$ から $n$ まで動くので $n$ 個です。`,
+    title: "幅と右端、和の範囲を読む", reason: m`幅は和の外の $\dfrac2n$。$0$ から幅の $k$ 倍だけ進むので右端は $\dfrac{2k}n$。$k$ が $1$ から $n$ まで動くので $n$ 個です。`,
     answer: m`幅 $\dfrac2n$、第 $k$ 区間の右端 $\dfrac{2k}n$、個数 $n$。`,
   },
   // 関数の大小と積分の評価
@@ -1273,13 +1273,13 @@ export const practiceAlternatesM3 = {
   "m3-integral-bounds-practice-5-v1": {
     kind: "paper", prompt: m`$I=\int_1^4\dfrac1x\,dx$ を、区間内での関数の最小値と最大値を使って評価しなさい。`,
     hint: m`分母が大きくなると値はどう変わりますか。区間の長さも確かめます。`,
-    title: "上下の定数に区間の長さを掛ける", reason: m`$1\le x\le4$ で $\dfrac14\le\dfrac1x\le1$。区間の長さは $3$ なので、各辺を積分して $\dfrac34\le I\le3$ です。`,
+    title: "上下の値に区間の長さを掛ける", reason: m`$1\le x\le4$ で $\dfrac14\le\dfrac1x\le1$。区間の長さは $3$ なので、各辺を積分して $\dfrac34\le I\le3$ です。`,
     answer: m`$\dfrac34\le I\le3$`,
   },
   "m3-integral-bounds-practice-6-v1": {
     kind: "paper", prompt: m`$0\le x\le1$ で $x^2\le x$ を用い、$\int_0^1 x^2\,dx$ と $\int_0^1 x\,dx$ の大小を理由とともに答えなさい。`,
     hint: m`関数の大小は、積分する区間の一部分だけですか、全体で成り立ちますか。`,
-    title: "同じ区間で値の大小を積み重ねる", reason: m`どちらも連続で $[0,1]$ 全体で $x^2\le x$。同じ向きで同じ範囲を積分するので $\int_0^1x^2\,dx\le\int_0^1x\,dx$ です。`,
+    title: "同じ区間で積分を比べる", reason: m`どちらも連続で $[0,1]$ 全体で $x^2\le x$。同じ向きで同じ範囲を積分するので $\int_0^1x^2\,dx\le\int_0^1x\,dx$ です。`,
     answer: m`$\int_0^1x^2\,dx\le\int_0^1x\,dx$`,
   },
   // 定積分の総確認
@@ -1346,7 +1346,7 @@ export const practiceAlternatesM3 = {
   "m3-definite-integrals-check-review-4-v1": {
     kind: "paper", prompt: m`$\int_0^2\dfrac1{x+2}\,dx$ に、閉区間で連続な関数の定積分の公式を使えますか。理由を述べ、使えるなら値も求めなさい。`,
     hint: m`分母が動く範囲を調べてから、原始関数を選びます。`,
-    title: "分母の条件を確かめて対数で計算する", reason: m`区間全体で $x+2\ge2$。分母が $0$ にならず連続なので使えます。$[\log(x+2)]_0^2=\log4-\log2=\log2$ です。`,
+    title: "分母が0にならないか調べる", reason: m`区間全体で $x+2\ge2$。分母が $0$ にならず連続なので使えます。$[\log(x+2)]_0^2=\log4-\log2=\log2$ です。`,
     answer: m`使えます。値は $\log 2$ です。`,
   },
   "m3-definite-integrals-check-review-11-v1": {
@@ -1364,19 +1364,19 @@ export const practiceAlternatesM3 = {
   "m3-definite-integrals-check-review-14-v1": {
     kind: "paper", prompt: m`$\int_{-2}^2(x^3+x^2+1)\,dx$ を求めなさい。`,
     hint: m`積分区間の両端は、$0$ からどの位置にありますか。`,
-    title: "左右で消える項と残る項を分ける", reason: m`奇関数 $x^3$ の寄与は $0$。$x^2+1$ は偶関数なので、$2\int_0^2(x^2+1)\,dx=2\left(\dfrac83+2\right)=\dfrac{28}3$ です。`,
+    title: "対称な区間で消える項", reason: m`奇関数 $x^3$ の寄与は $0$。$x^2+1$ は偶関数なので、$2\int_0^2(x^2+1)\,dx=2\left(\dfrac83+2\right)=\dfrac{28}3$ です。`,
     answer: m`$\dfrac{28}3$`,
   },
   "m3-definite-integrals-check-review-22-v1": {
     kind: "paper", prompt: m`連続な関数 $f$ が $[-2,2]$ 全体で $-1\le f(x)\le3$ を満たします。$\int_{-2}^2 f(x)\,dx$ を評価しなさい。`,
     hint: m`上下の定数を同じ区間で積分したら、それぞれ何倍になりますか。`,
-    title: "区間の長さを両方の定数に掛ける", reason: m`区間の長さは $2-(-2)=4$ です。各辺を積分すると下は $-1\cdot4$、上は $3\cdot4$。よって $-4\le\int_{-2}^2 f(x)\,dx\le12$ です。`,
+    title: "定数に区間の長さを掛ける", reason: m`区間の長さは $2-(-2)=4$ です。各辺を積分すると下は $-1\cdot4$、上は $3\cdot4$。よって $-4\le\int_{-2}^2 f(x)\,dx\le12$ です。`,
     answer: m`$-4\le\int_{-2}^2f(x)\,dx\le12$`,
   },
   "m3-definite-integrals-check-review-23-v1": {
     kind: "paper", prompt: m`$[0,4]$ で連続な $f,g$ が $f\ge g$ を満たします。$\int_4^0f\,dx$ と $\int_4^0g\,dx$ の大小を理由とともに答えなさい。`,
     hint: m`小さい端から積分したときの大小を先に考えます。`,
-    title: "端を逆にすると両辺に負号が付く", reason: m`$0$ から $4$ に積分すると $\int_0^4f\,dx\ge\int_0^4g\,dx$。両辺を $-1$ 倍するので不等号の向きが変わり、$\int_4^0f\,dx\le\int_4^0g\,dx$ です。`,
+    title: "積分の向きと不等号", reason: m`$0$ から $4$ に積分すると $\int_0^4f\,dx\ge\int_0^4g\,dx$。両辺を $-1$ 倍するので不等号の向きが変わり、$\int_4^0f\,dx\le\int_4^0g\,dx$ です。`,
     answer: m`$\int_4^0f\,dx\le\int_4^0g\,dx$`,
   },
   "m3-definite-integrals-check-review-24-v1": {
@@ -1470,7 +1470,7 @@ export const practiceAlternatesM3 = {
   "m3-displacement-distance-ready-1-v1": {
     kind: "paper", prompt: m`直線上を動く物体の初めの位置が $-2$ メートル、終わりの位置が $3$ メートルです。変位を求めなさい。`,
     hint: m`出発点を基準にして、最後に位置がどれだけ変わったかを考えます。`,
-    title: "終わりの位置から初めの位置を引く", reason: m`変位は位置の変化です。$3-(-2)=5$ より、変位は $5$ メートルです。`,
+    title: "位置の差から変位を求める", reason: m`変位は位置の変化です。$3-(-2)=5$ より、変位は $5$ メートルです。`,
     answer: m`$5$ メートル`,
   },
   // 積分の応用の総確認
@@ -1502,7 +1502,7 @@ export const practiceAlternatesM3 = {
     kind: "paper", prompt: m`$t$ が $-1$ から $1$ まで増えるとき、点 $(5t^2,12t^2)$ が進む道のりと、重なりを一度だけ数えた図形の長さを求めなさい。`,
     hint: m`$t^2$ が $t=0$ の前後でどう変わるか、始点・折り返す点・終点を比べます。`,
     first: { title: "同じ線分を二度通る", text: m`$t^2$ は $1$ から $0$ まで減り、再び $1$ まで増えます。どちらの座標も同じ割合で変わるため、$(5,12)$ と原点を結ぶ線分を往復します。` },
-    title: "線分は一度、道のりは往復を数える", reason: m`速さは $\sqrt{(10t)^2+(24t)^2}=26\lvert t\rvert$。線分の長さは片道で $\int_0^1 26t\,dt=13$、道のりは $2\cdot13=26$ です。`,
+    title: "片道と往復を区別する", reason: m`速さは $\sqrt{(10t)^2+(24t)^2}=26\lvert t\rvert$。線分の長さは片道で $\int_0^1 26t\,dt=13$、道のりは $2\cdot13=26$ です。`,
     answer: m`道のり $26$、図形の長さ $13$。`,
   },
   "m3-integral-applications-check-practice-22-v1": {

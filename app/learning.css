@@ -192,8 +192,14 @@
 
 .m2-coordinate-figure.m2-compact{margin:8px 0}.m2-coordinate-label{height:40px;display:flex;align-items:center;justify-content:center;line-height:1.2;white-space:nowrap}.m2-coordinate-label .formula{color:inherit}.m2-figure-details{margin-top:10px}.m2-figure-details summary{cursor:pointer}.m2-geometry-svg{display:block;width:100%;max-width:400px;height:auto;margin:12px auto;overflow:visible}.m2-geometry-label{font-size:18px;line-height:1.2;text-align:center;white-space:nowrap}.m2-geometry-label .formula{color:inherit}.m2-geometry-text{font:16px var(--sans);fill:#526176}.m2-section-point,.m2-direction-arrow{transform-box:view-box}.m2-chord-terms{padding:12px 0}.m2-chord-row .formula{color:inherit}.m2-chord-row{display:grid;grid-template-columns:18px repeat(4,minmax(0,1fr)) 34px;align-items:center;gap:1px;margin:12px 0;font-size:1rem;text-align:center}.m2-common-term{position:relative}.m2-cancel .m2-common-term::after{content:'';position:absolute;top:50%;left:4px;right:4px;height:1.5px;background:#19344b;transform:rotate(-16deg);animation:m2-strike .5s ease both}.m2-chord-remainder{padding-top:8px;border-top:1px solid var(--line)}@keyframes m2-strike{from{transform:rotate(-16deg) scaleX(0)}to{transform:rotate(-16deg) scaleX(1)}}.m2-reduce *,.m2-reduce *::after{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.m2-geometry-svg *,.m2-chord-terms *,.m2-chord-terms *::after{animation:none!important;transition:none!important}}
 
-/* Keep sign-table symbols at their normal size; reduce only column gutters. */
-@media(max-width:600px){.compact-sign-table .arraycolsep{width:.25em!important}}
+/* Keep frequency and sign table symbols at their normal size. */
+@media(max-width:600px){.compact-array .arraycolsep{width:.25em!important}}
+
+/* KaTeX uses a baseline cell for Safari and offsets its width with a
+   negative margin. At a line end this invisible cell can add 2px to
+   scrollWidth. Keep a nonzero cell and the same net width in prose. */
+.formula:not(.display) .katex .vlist-s {min-width:.5px; width:.5px}
+.formula:not(.display) .katex .vlist-t2 {margin-right:-.5px}
 
 .repair-additional{margin-top:20px}.repair-additional>summary{cursor:pointer;font-weight:700}
 
@@ -236,7 +242,7 @@
    when a long expression wraps at its own mathematical break points. */
 .formula-phrase {white-space: nowrap}
 .coin-outcome {display: inline-block; white-space: nowrap}
-.question-ending {white-space: nowrap}
+.question-ending, .sentence-ending {white-space: nowrap}
 .formula-phrase.two-marks > .formula {max-width: calc(100% - 2em)}
 .formula-phrase.three-marks > .formula {max-width: calc(100% - 3em)}
 .formula-phrase > .formula {display: inline-block; max-width: calc(100% - 1em); white-space: normal}

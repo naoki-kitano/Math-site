@@ -7,6 +7,19 @@ import {loadDisplay} from '../scripts/test-display-module.mjs';
 const {originalTriangle,rotateClockwise}=await import(contentModule(new URL('../app/lib/unit-circle-motion.ts',import.meta.url)));
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
+test('frequency tables in prose and displayed sign tables keep the compact gutters',async()=>{
+ const {Formula}=await loadDisplay('MathText');
+ const table=String.raw`\begin{array}{r|cccc}\text{回数}&0&1&2&3\sim10\\\text{組数}&11&105&428&9456\end{array}`;
+ const render=(tex,prose)=>renderToStaticMarkup(React.createElement(Formula,{tex,prose,display:!prose}));
+ const inline=render(table,true);
+ assert.match(inline,/class="formula compact-array"/);
+ assert.match(inline,/arraycolsep/);
+ assert.match(inline,/9456/);
+ assert.doesNotMatch(render(table,false),/compact-array/);
+ assert.match(render(String.raw`\begin{array}{r|cc}f'(x)&+&-\end{array}`,false),/formula display compact-array/);
+ assert.doesNotMatch(render(String.raw`\sqrt{x}`,true),/compact-array/);
+});
+
 test('conditions break at commas while each short equality keeps its right side',async()=>{
  const {Formula}=await loadDisplay('MathText');
  const render=(tex,prose=true)=>renderToStaticMarkup(React.createElement(Formula,{tex,prose}));
@@ -56,6 +69,19 @@ test('a sequence of tosses stays together, with breaks allowed between outcomes'
    ['裏裏裏表、','裏裏表裏、','裏表裏裏、','表裏裏裏。']);
  assert.equal(html.replace(/<[^>]+>/g,''),text);
  assert.ok(!renderToStaticMarkup(React.createElement(MathText,{text:'表の回数を数える。'})).includes('coin-outcome'));
+});
+test('short sentence endings stay intact, including between formulas and coin outcomes',async()=>{
+ const {MathText}=await loadDisplay('MathText');
+ const render=text=>renderToStaticMarkup(React.createElement(MathText,{text}));
+ const prose="表裏、裏表です。ほかにもありますか。分かりません。";
+ const html=render(prose);
+ assert.equal(html.replace(/<[^>]+>/g,""),prose);
+ assert.equal((html.match(/class="coin-outcome"/g)||[]).length,2);
+ for(const end of ["です。","ますか。","ません。"])assert.ok(html.includes('class="sentence-ending">'+end+'</span>'));
+ const mixed=render("どの角ですか。$x$ を求めなさい。");
+ assert.ok(mixed.includes('class="sentence-ending">ですか。</span> '));
+ assert.ok(mixed.includes('class="question-ending">求めなさい。</span>'));
+ assert.ok(!render("記録と確率を比べる").includes("sentence-ending"));
 });
 test('short instructions keep a readable ending without binding the preceding formula or coin outcomes',async()=>{
  const {MathText}=await loadDisplay("MathText");

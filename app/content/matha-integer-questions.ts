@@ -1,4 +1,4 @@
-import {m,q,solved,f,gcd,range,skill} from "./matha-authoring";
+import {m,q,solved,explained,f,gcd,range,skill} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import type {Step} from "./lessons";
 const paced=(question:Q,steps:Step[]):Q=>({...question,steps,answerInSteps:true,working:steps.map(step=>step.text+(step.tex?` $${step.tex}$。`:"")).join("\n")});
@@ -16,11 +16,12 @@ export function divisors(n:number):Q{
 export function prime(n:number):Q{
  const ds=range(Math.max(0,n-2),2).filter(d=>n%d===0),ok=n>=2&&!ds.length;
  const trials=range(Math.max(0,Math.floor(Math.sqrt(n))-1),2).filter(p=>{const fs=factors(p);return fs.length===1&&fs[0][1]===1;});
- return checked(q(m`$${n}$ は素数ですか。理由も答えなさい。`,ok?m`素数です。正の約数が $1$ と $${n}$ の二つだけだからです。`:n===1?"素数ではありません。正の約数が一つだけだからです。":m`素数ではありません。$${n}=${ds[0]}\times${n/ds[0]}$ と分けられるからです。`,
- "2以上の整数は、平方根以下の素数で割れるかを調べます。1は素数ではありません。",
- n===1?"素数は、正の約数がちょうど二つある $2$ 以上の整数です。$1$ は正の約数が一つなので、この条件を満たしません。":
- ok?(n<=3?m`$${n}$ の正の約数は $1$ と $${n}$ だけです。`:m`$\sqrt{${n}}<${Math.ceil(Math.sqrt(n))}$ なので、素数 $${trials.join(",")}$ で割ります。どれでも割り切れません。合成数なら平方根以下の素因数をもつはずなので、$${n}$ は素数です。`):
- m`$${ds[0]}$ は一と自分自身以外の正の約数なので、素数ではありません。`,+ok),"prime",[n]);
+ const reason=n===1?m`$1$ は正の約数が一つだけです。素数は正の約数がちょうど二つある数なので、$1$ は素数ではありません。`:
+  !ok?m`$${n}=${ds[0]}\times${n/ds[0]}$。$1$ と $${n}$ 以外にも約数があるので、素数ではありません。`:
+  n<=3?m`正の約数が $1$ と $${n}$ の二つだけなので、$${n}$ は素数です。`:
+  m`合成数なら平方根以下の素因数があります。$\sqrt{${n}}<${Math.ceil(Math.sqrt(n))}$ で、$${n}$ は $${trials.join(",")}$ のどれでも割り切れないので素数です。`;
+ return checked(solved(m`$${n}$ は素数ですか。理由も答えなさい。`,reason,
+  n<=3?"正の約数をすべて書いて、何個あるか数えます。":"平方根以下の素数で割れるかどうかを調べます。",reason,+ok),"prime",[n]);
 }
 export function factorCount(n:number,square=false):Q{
  const fs=factors(n),count=fs.reduce((x,[,e])=>x*(e+1),1),need=fs.filter(([,e])=>e%2).reduce((x,[p])=>x*p,1),v=square?need:count;
@@ -36,7 +37,7 @@ export function factorCount(n:number,square=false):Q{
  return paced(base,[
  {title:"素数の積に分ける",text:divisionText,tex:m`${n}=${factorTex(n)}`},
  ...(square?[
-  {title:"同じ素因数を二つずつ組にする",text:need===1?"指数がすべて偶数なので、そのまま平方数です。":fs.filter(([,e])=>e%2).map(([p,e])=>m`$${p}$ の指数 $${e}$ が奇数なので、$${p}$ を一つ補います。`).join(" ")},
+  {title:"同じ素因数を対にする",text:need===1?"指数がすべて偶数なので、そのまま平方数です。":fs.filter(([,e])=>e%2).map(([p,e])=>m`$${p}$ の指数 $${e}$ が奇数なので、$${p}$ を一つ補います。`).join(" ")},
   {title:"足りない分だけ掛ける",text:need===1?"掛ける正の整数の最小値は $1$ です。":m`補う素因数の積は $${need}$。これらは必ず必要で、他の因数を足さないので最小です。`,tex:m`${n}\times${need}=${n*need}=${Math.sqrt(n*need)}^2`}
  ]:[
   {title:"素因数ごとに指数を選ぶ",text:fs.map(([p,e])=>m`$${p}$ の指数は $${range(e+1).join(",")}$ の $${e+1}$ 通りです。`).join(" ")},
@@ -78,7 +79,7 @@ export function parity(a:number,b:number,product=false,diff=false):Q{
  m`$(${A})${product?"\\times":diff?"-":"+"}(${B})=2(${inner})${value?"+1":""}$。$m,n$ が整数なので括弧内も整数です。したがって${label}です。`);
  return paced(base,[
  {title:"2の倍数をくくる",text:"偶数は整数の $2$ 倍、奇数はそれに $1$ を足した形です。",tex:m`(${A})${product?"\\times":diff?"-":"+"}(${B})=2(${inner})${value?"+1":""}`},
- {title:"括弧の中が整数であることを使う",text:m`$m,n$ は整数なので、$${inner}$ も整数です。したがって${label}です。`}
+ {title:"括弧の中は整数",text:m`$m,n$ は整数なので、$${inner}$ も整数です。したがって${label}です。`}
 ]);
 }
 export function squareRemainder(r:number,d=3):Q{
@@ -107,6 +108,18 @@ export function squareClassification(d:number):Q{
  {title:"すべての場合をまとめる",text:m`元の余りは $${residues.join(",")}$ のいずれかなので、平方の余りは $${vals.join(",")}$ だけです。$n=0,1,\ldots,${d-1}$ とすれば、これらは実際に現れます。`}
 ]);
 }
+export function squareSum(r:2|3):Q{
+ const prompt=m`整数 $a,b$ について、$a^2+b^2$ を $4$ で割った余りが $${r}$ になることはありますか。あるなら一例を挙げ、ないなら理由を答えなさい。`;
+ const hint=m`偶数と奇数に分けて平方の余りを調べ、二つ分を足します。`;
+ if(r===2)return explained(prompt,hint,
+  m`奇数の平方は $(2k+1)^2=4(k^2+k)+1$（$k$ は整数）です。二つとも奇数なら余りは $1+1=2$。実際、$1^2+3^2=10=4\times2+2$ です。`);
+ const squares=m`整数 $k$ について、$(2k)^2=4k^2$、$(2k+1)^2=4(k^2+k)+1$。平方を $4$ で割った余りは $0$ か $1$ です。`;
+ const sum=m`二つの余りの和は $0+0=0$、$0+1=1$、$1+1=2$ のどれかです。どれも $4$ 未満で、余りが $3$ になることはありません。`;
+ return paced(q(prompt,sum,hint,squares+sum),[
+  {title:"一つの平方の余り",text:squares},
+  {title:"二つの余りを足す",text:sum}
+ ]);
+}
 export function oddSquare(k:number):Q{
  if(k===5){
   const prompt=m`奇数 $n$ について $\dfrac{n^2-1}{4}$ は偶数ですか、奇数ですか。理由も説明しなさい。`;
@@ -130,12 +143,17 @@ export function oddSquare(k:number):Q{
 }
 
 export function digitRule(n:number,d:number):Q{
- const remainder=d===4?n%100:String(n).split("").reduce((s,x)=>s+Number(x),0),ok=n%d===0;
- return checked(q(m`$${n}$ が $${d}$ の倍数か、桁を使った判定の理由も含めて答えなさい。`,
- m`${ok?"倍数です":"倍数ではありません"}。${d===4?"下二桁":"各桁の和"} $${remainder}$ が $${d}$ の倍数${ok?"だから":"でないから"}です。`,
- d===4?"下二桁が四で割り切れるか調べます。百の位以上の部分は四の倍数だからです。":m`各桁の数字を足し、その和が $${d}$ で割り切れるか調べます。位の重みは $${d}$ で割ると一余るためです。`,
- d===4?m`$${n}=100\times${Math.floor(n/100)}+${n%100}$。$100$ は $4$ の倍数なので、下二桁 $${n%100}$ だけを調べればよく、${ok?"割り切れます":"割り切れません"}。`:
- m`$10,100,1000,\ldots$ は $${d}$ で割ると一余ります。これらは位の重みなので、元の数と各桁の数字の和 $${String(n).split("").join("+")}=${remainder}$ の余りは同じです。この和が${ok?"割り切れる":"割り切れない"}ので判定できます。`,+ok),"digit-rule",[n,d]);
+ const sum=String(n).split("").reduce((s,x)=>s+Number(x),0),ok=n%d===0;
+ const prompt=m`$${n}$ が $${d}$ の倍数か、桁を使った判定の理由も含めて答えなさい。`;
+ const hint=d===4?m`百の位以上の部分は、何の倍数ですか。`:m`$10,100,1000$ を $${d}$ で割った余りを比べます。`;
+ const test=d===4?n%100:sum;
+ const why=d===4?
+  m`$${n}=100\times${Math.floor(n/100)}+${test}$。$100$ は $4$ の倍数なので、下二桁だけを調べます。`:
+  m`$10,100,1000,\ldots$ は $${d}$ で割ると $1$ 余るので、元の数と各桁の和 $${String(n).split("").join("+")}=${sum}$ の余りは同じです。`;
+ const multiple=Math.floor(test/d);
+ const division=m`$${test}=${d}\times${multiple}${ok?"":"+"+(test%d)}$`;
+ const decision=why+division+m` なので、$${n}$ は $${d}$ の倍数${ok?"です":"ではありません"}。`;
+ return checked(solved(prompt,decision,hint,decision,+ok),"digit-rule",[n,d]);
 }
 export function euclid(a:number,b:number):Q{
  const divisions:{a:number;b:number;q:number;r:number}[]=[];let x=a,y=b;
@@ -158,10 +176,20 @@ export function invariant(a:number,b:number):Q{
  {title:"余りから元の二数へ",text:m`逆に $d$ が $${b},${r}$ を割るなら、その整数倍と和も割るので、$${a}$ も割ります。両方向が成り立ち、公約数は同じです。`,tex:m`${a}=${b}\times${quo}+${r}`}
 ]);
 }
-export function integerSolutions(a:number,b:number,c:number,no=false):Q{
- if(no){const d=gcd(a,b);return q(m`$${a}x+${b}y=${c}$ に整数解はありますか。理由も答えなさい。`,
- m`整数解はありません。左辺は $${d}$ の倍数ですが、右辺 $${c}$ はその倍数ではないからです。`,m`左辺は必ず $${d}$ の倍数です。`,
- m`$x,y$ が整数なら、左辺は $${d}$ の倍数です。右辺 $${c}$ は $${d}$ の倍数でないので、等しくできません。`);}
+export function hasIntegerSolution(a:number,b:number,c:number,witness?:[number,number]):Q{
+ const d=gcd(a,b);
+ const prompt=m`$${a}x+${b}y=${c}$ に整数解はありますか。あるなら一組を挙げ、ないなら理由を答えなさい。`;
+ const hint=m`$${a}$ と $${b}$ の共通因数で、右辺も割り切れますか。`;
+ if(c%d){
+  if(witness)throw Error("An insoluble equation cannot have a witness");
+  return explained(prompt,hint,m`左辺は $${d}(${a/d}x+${b/d}y)$ なので、整数 $x,y$ なら必ず $${d}$ の倍数です。右辺の $${c}$ は $${d}$ の倍数ではないので、整数解はありません。`);
+ }
+ if(!witness||a*witness[0]+b*witness[1]!==c)throw Error("Provide an integer solution");
+ const [x,y]=witness;
+ return explained(prompt,hint,
+  m`$${d}$ で割ると $${a/d}x+${b/d}y=${c/d}$。$y=${y}$ を代入すると $${a/d}x=${c/d-(b/d)*y}$ なので $x=${x}$。したがって $(x,y)=(${x},${y})$ は整数解です。`);
+}
+export function integerSolutions(a:number,b:number,c:number):Q{
  const d=gcd(a,b);if(c%d)throw Error("inconsistent equation");
  const A=a/d,B=b/d,C=c/d;let x0=0;while((C-A*x0)%B!==0)x0++;
  const y0=(C-A*x0)/B;

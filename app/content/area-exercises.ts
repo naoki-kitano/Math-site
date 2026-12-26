@@ -58,7 +58,7 @@ function solution({area,why}:Input){
       steps.push({title:"上端の値から下端の値を引く",text:"",tex:evaluation(p)});
     }
   }else{
-    steps.push({title:"高さが負にならないように分ける",text:"上と下が入れ替わると、引く順も逆になります。",
+    steps.push({title:"上下が入れ替わる点で分ける",text:"上と下が入れ替わると、引く順も逆になります。",
       tex:m`\begin{aligned}S&=${pieces.map(integral).join(m`\\&\quad+`)}\end{aligned}`});
     for(const [i,p] of pieces.entries()){
       steps.push({title:(pieces.length===2?(i?"右":"左"):["左","中央","右"][i])+"の面積",
