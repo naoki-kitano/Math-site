@@ -1,8 +1,25 @@
 import katex from "katex";
 
+// In a list of short conditions, a break between conditions is more
+// useful than a break after '='. Restrict this to simple operands so that
+// a comma in a point, decimal, nested argument or environment stays intact.
+function shortConditions(tex: string) {
+  if (!tex.includes(",") || !tex.includes("=")) return;
+  const list = tex.split(/(,\s*(?:\\(?: |,|;|:|q?quad(?![a-zA-Z])))?\s*)/);
+  for (let i = 0; i < list.length; i += 2) {
+    const line = list[i].replace(/\\angle(?![a-zA-Z])/g, "∠").replace(/\^\\circ(?![a-zA-Z])/g, "°").replace(/ /g, "");
+    // Leave long equalities free to use ordinary KaTeX break points.
+    if (line.length > 11 || !line.includes("=") ||
+        !line.split("=").every(x => /^(?:∠[A-Z]{1,3}|-?\d{1,4}°?|[A-Za-z]{1,3}|-?\d?[a-z](?:[+-]\d?[a-z0-9])?)$/.test(x))) return;
+  }
+  return list.map((part, i) => i % 2 ? part + "\\allowbreak " : "{" + part + "}").join("");
+}
+
 // A TeX group keeps short factors like (n-1) intact without preventing a
 // break at the next operator. Only apply it in prose. data-tex stays verbatim.
 function inProse(tex: string) {
+  const list = shortConditions(tex);
+  if (list) return list;
   if (!tex.includes("(") || /\\(?:text|verb|begin)/.test(tex)) return tex;
   return tex.replace(/\(([^()]+)\)/g, (factor, inside: string) => {
     // Estimate only short names and operands: e.g. a_n, x^2, \vec a, \frac12.

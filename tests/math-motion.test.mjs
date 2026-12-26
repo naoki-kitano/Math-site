@@ -7,6 +7,25 @@ import {loadDisplay} from '../scripts/test-display-module.mjs';
 const {originalTriangle,rotateClockwise}=await import(contentModule(new URL('../app/lib/unit-circle-motion.ts',import.meta.url)));
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
+test('conditions break at commas while each short equality keeps its right side',async()=>{
+ const {Formula}=await loadDisplay('MathText');
+ const render=(tex,prose=true)=>renderToStaticMarkup(React.createElement(Formula,{tex,prose}));
+ for(const t of [
+   String.raw`AB=EF,BC=FD,\angle ABC=\angle EFD`,
+   String.raw`AC=DF,\ \angle A=\angle D=50^\circ,\ \angle B=\angle E=70^\circ`,
+   String.raw`AB=QR=7,\quad BC=RP=8,\quad CA=PQ=9`,
+   String.raw`2x-y=1, x+y=5`
+ ]){
+   const html=render(t);
+   assert.ok(html.includes('data-tex="'+t+'"'));
+   assert.doesNotMatch(html,/math-error/);
+   assert.equal(html.match(/class="base"/g).length,t.split(',').length);
+   assert.doesNotMatch(render(t,false),/allowbreak/);
+ }
+ for(const t of ['A=(1,2),B=(3,4)','x+y+z=1,x=0',String.raw`x=\frac{1}{2},y=3`,String.raw`a=1,b=\text{b=c}`,'x=1,y,z=3']){
+   assert.doesNotMatch(render(t),/allowbreak|math-error/);
+ }
+});
 test('lists of equations wrap between complete expressions without splitting TeX groups or moving labels',async()=>{
  const {Formula}=await loadDisplay('MathText');
  const render=(tex,props={})=>renderToStaticMarkup(React.createElement(Formula,{tex,display:true,equations:true,...props}));
