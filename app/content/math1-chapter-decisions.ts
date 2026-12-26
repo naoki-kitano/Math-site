@@ -169,10 +169,10 @@ export const chapterVariants:Readonly<Record<string,Decision>>={
     m`高さが $0$ なので、点 $(2,0)$ は $x$ 軸上です。`,
   ),
   "m1-quadratic-inequality-boundaries-no-intersection-sign":ask(
-    m`$(x+3)^2+4<0$ を解きなさい。`,
+    m`$(x+3)^2+4<0$ を解き、左辺の符号を使って理由を説明しなさい。`,
     "平方の部分の最小値はいくつですか。",
-    m`実数の平方は $0$ 以上なので、$(x+3)^2+4\ge4$。`,
-    m`$0$ より小さくなることはなく、解はありません。`,
+    m`実数の平方は $0$ 以上なので、$(x+3)^2+4\ge4>0$。`,
+    m`左辺は常に正なので、解はありません。`,
   ),
   "m1-trig-sides-angles-side-from-angle-numerator":ask(
     m`直角三角形で、斜辺の長さは $16$ です。$30^\circ$ の角の向かいの辺の長さ $x$ を求めなさい。`,

@@ -118,11 +118,16 @@ test('chapter sections retain critical variants and choices do not name the meth
  for(const e of choices){
   assert.ok(!/解の公式で|判別式で/.test(e.prompt),e.id);
   assert.ok(e.answer.includes('方法の一例：')&&e.answer.includes('から。'),e.id);
+  assert.equal(e.prompt.match(/理由/g)?.length,1,e.id);
+  // The full answer includes the method. Appending it after the last step
+  // would send the learner back to the choice made before calculating.
+  assert.equal(e.answerInSteps,true,e.id);
+  assert.equal(e.steps.filter(s=>s.text===e.steps[0].text).length,1,e.id);
   const s=check.supplements.find(s=>s.id===e.repair);
   assert.ok(s.check.includes('選んだ方法')&&s.answer.includes('方法の一例：'));
  }
  const counts=topics.find(t=>t.lesson.slug==='m1-equation-graph').exercises.filter(e=>e.family==='intercept-count');
- for(const e of counts){const working=e.steps.map(s=>s.text).join('\n');assert.match(working,/D=/,e.id);assert.match(working,/異なる実数解/,e.id);assert.match(working,/横座標/,e.id);assert.match(working,/縦座標/,e.id);}
+ for(const e of counts){const working=e.steps.map(s=>s.text).join('\n');assert.match(working,/D&?=/,e.id);assert.match(working,/異なる実数解/,e.id);assert.match(working,/横座標/,e.id);assert.match(working,/縦座標/,e.id);}
  const formulas=topics.find(t=>t.lesson.slug==='m1-quadratic-formula').exercises;
  const negative=formulas.find(e=>e.id.endsWith('quadratic-formula-7-v1'));
  assert.ok(negative.prompt.includes('$-x^2+4x+3=0$'));

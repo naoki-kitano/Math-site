@@ -47,9 +47,9 @@ const methodReasons:Record<string,string>={
  "formula-no-real":"判別式を調べる方法を選ぶ。平方完成した式の右辺が実数の平方になり得るかを、その符号から判断できるから。",
  "formula-double":"判別式と解の公式を使う方法を選ぶ。判別式がゼロなら、平方根がゼロになり、一つの値が求まるから。",
  "discriminant-count":"判別式を調べる方法を選ぶ。個々の解を求めなくても、符号から異なる実数解の個数が分かるから。",
- "intercept-count":"判別式を調べる方法を選ぶ。縦座標がゼロとなる方程式の異なる実数解が、共有点に一対一に対応するから。",
+ "intercept-count":"判別式を使う。共有点の座標を求めずに、個数だけ分かるから。",
 };
-const choosePrompt=(prompt:string)=>prompt.replace(/解の公式で|判別式で/g,"").replace("共有点の個数を、説明しなさい。","共有点の個数を求め、理由を説明しなさい。")+" 選んだ方法とその理由も答えなさい。";
+const choosePrompt=(prompt:string)=>prompt.replace(/解の公式で|判別式で/g,"").replace("共有点の個数を、説明しなさい。","共有点の個数を求めなさい。")+" 選んだ方法とその理由も答えなさい。";
 math1Chapter3Topics.forEach(({lesson,exercises},i)=>{
  lesson.section=titles[groupOf(i)];
  for(const family of new Set(exercises.map(e=>e.family))){

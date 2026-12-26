@@ -65,7 +65,7 @@ export const trigMeaning=topic("m1-trig-meaning","三角比の意味","同じ角
  {id:"trig-ratios",title:"辺の対応を三つの比へ",why:"斜辺を固定し、着目する角を基準に分子と分母を決めます。",sample:trigRatios(3,4,5),
   example:ratioExample("角を替えて三つの比を作る",trigRatios(12,9,15,"B")),items:[trigRatios(21,20,29),trigRatios(5,12,13),trigRatios(12,5,13,"B"),trigRatios(8,15,17,"B"),trigRatios(15,8,17),trigRatios(14,48,50,"B"),trigRatios(48,14,50),trigRatios(40,42,58,"B")]},
  {id:"similarity-ratio",title:"大きさを変えても比は同じ",why:"長さに掛かった倍率は分子と分母で約分されます。",sample:scaledRatio(3,4,5,2),
-  example:ratioExample("角を変えずに辺を伸ばす",scaledRatio(12,9,15,2)),items:[scaledRatio(4,3,5,3),scaledRatio(5,12,13,2),scaledRatio(12,5,13,3),scaledRatio(8,15,17,2),scaledRatio(15,8,17,3),scaledRatio(21,20,29,2)]},
+  example:ratioExample("角を変えずに辺を伸ばす",scaledRatio(12,9,15,2)),items:[scaledRatio(20,21,29,3),scaledRatio(5,12,13,2),scaledRatio(12,5,13,3),scaledRatio(8,15,17,2),scaledRatio(15,8,17,3),scaledRatio(21,20,29,2)]},
 ],[ratioPrep,anglePrep]);
 function special(a:30|45|60,k:0|1|2):Worked{
  const name=["sin","cos","tan"][k],value=specialValues[a][k]!;

@@ -52,7 +52,7 @@ export const independentChecks:Readonly<Partial<Record<string,ReturnType<typeof 
     m`$A=\varnothing$、$B=\{1,2\}$ なら $A\subseteq B$ ですか。`,
     m`はい。$A$ には要素がないので、$A$ にあって $B$ にない要素もありません。`),
   "m1-condition-inclusion-range-counter":ask(
-    m`含まれないと示すには、一方だけに入る値を一つ探します。`,
+    m`$A$ が $B$ に含まれないことを示すには、$A$ に入って $B$ に入らない値を一つ探します。`,
     m`実数 $x$ について、$x\ge4$ を満たす範囲は $x>4$ を満たす範囲に含まれますか。`,
     m`含まれません。$x=4$ は $x\ge4$ を満たしますが、$x>4$ を満たしません。`),
   "m1-condition-inclusion-subset-counter":ask(

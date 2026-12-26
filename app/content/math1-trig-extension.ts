@@ -81,10 +81,10 @@ addPair(trigRelations,"identity-domain","正接の関係を使える条件",m`$\
  w(m`$\theta=90^\circ$ に $\tan\theta=\frac{\sin\theta}{\cos\theta}$ を使って正接の値を求められますか。理由も答えなさい。`,m`求められません。$\cos90^\circ=0$ で、右辺も正接も定義されません。`,"分母に来る値を確かめます。",m`$\sin90^\circ=1,\cos90^\circ=0$。$0$ で割ることはできないので適用できません。`),
  w(m`$\theta=180^\circ$ に $\tan\theta=\frac{\sin\theta}{\cos\theta}$ を使えますか。使えるなら値も答えなさい。`,m`使えます。$\cos180^\circ=-1\ne0$ なので $\tan180^\circ=0$。`,"三角形の内角かどうかではなく、この恒等式の条件を確かめます。",m`$\cos180^\circ=-1\ne0$ なので使えます。$\tan180^\circ=\frac{\sin180^\circ}{\cos180^\circ}=\frac0{-1}=0$。`),
 ],true);
-function sineAngles(a:0|30|45|60|90,domain:"closed"|"interior"|"obtuse"):Worked{
+function sineAngles(a:0|30|45|60,domain:"closed"|"interior"|"obtuse"):Worked{
  const candidates=[a,180-a].filter((v,i,arr)=>arr.indexOf(v)===i).filter(v=>domain==="closed"||domain==="interior"&&v>0&&v<180||domain==="obtuse"&&v>90&&v<180);
  const range=domain==="closed"?m`0^\circ\le\theta\le180^\circ`:domain==="interior"?m`0^\circ<\theta<180^\circ`:m`90^\circ<\theta<180^\circ`;
- return w(m`$${range}$ で $\sin\theta=${specialValues[a][0]}$ を満たす $\theta$ をすべて求めなさい。`,candidates.length?m`$\theta=${candidates.map(v=>`${v}^\\circ`).join(",")}$。`:"該当する角はありません。","単位円上で同じ高さの点を探し、指定範囲と重複を確認します。",(a===90?m`単位円で $y=1$ となる点は $x^2+1=1$ より $(0,1)$ だけです。したがって候補は $90^\circ$ だけです。`:a===0?m`単位円で $y=0$ となる点は $(1,0),(-1,0)$ の二つだけなので、候補は $0^\circ,180^\circ$ です。`:m`単位円で $${a}^\circ$ と $${180-a}^\circ$ の異なる二点は同じ高さです。水平線と円の交点は高々二つなので、これらが全候補です。`)+(candidates.length?m`範囲 $${range}$ に入る全解は $\theta=${candidates.map(v=>`${v}^\\circ`).join(",")}$ です。`:m`候補 $0^\circ,180^\circ$ はともに範囲 $${range}$ の外なので、解はありません。`));
+ return w(m`$${range}$ で $\sin\theta=${specialValues[a][0]}$ を満たす $\theta$ をすべて求めなさい。`,candidates.length?m`$\theta=${candidates.map(v=>`${v}^\\circ`).join(",")}$。`:"該当する角はありません。","単位円上で同じ高さの点を探し、指定範囲と重複を確認します。",(a===0?m`単位円で $y=0$ となる点は $(1,0),(-1,0)$ の二つだけなので、候補は $0^\circ,180^\circ$ です。`:m`単位円で $${a}^\circ$ と $${180-a}^\circ$ の異なる二点は同じ高さです。水平線と円の交点は高々二つなので、これらが全候補です。`)+(candidates.length?m`範囲 $${range}$ に入る全解は $\theta=${candidates.map(v=>`${v}^\\circ`).join(",")}$ です。`:m`候補 $0^\circ,180^\circ$ はともに範囲 $${range}$ の外なので、解はありません。`));
 }
 function cosineAngle(a:SpecialAngle):Worked{return w(m`$0^\circ\le\theta\le180^\circ$ で $\cos\theta=${specialValues[a][1]}$ を満たす角をすべて求めなさい。`,m`$\theta=${a}^\circ$。`,"単位円では余弦は横座標です。同じ高さの点を探す正弦とは区別します。",m`上半円では横座標が $1$ から $-1$ へ一方向に減るので、指定の横座標の点は一つ。$\cos${a}^\circ=${specialValues[a][1]}$ より答えは $${a}^\circ$ だけです。`);}
 export const equalSines=topic("m1-equal-sines","同じ正弦をもつ角","半円で同じ高さにある二点は、どんな角に対応するだろう？",[
@@ -97,7 +97,16 @@ export const equalSines=topic("m1-equal-sines","同じ正弦をもつ角","半�
   example:{title:"同じ高さの二点と角の範囲",prompt:m`$40^\circ\le\theta<140^\circ$ で、$\sin\theta=\sin40^\circ$ を満たす $\theta$ をすべて求めなさい。`,steps:[
     {title:"",text:m`単位円の上半分で、高さが同じ点を探します。$40^\circ$ の点と、縦軸について対称な点の二つです。`,tex:m`180^\circ-40^\circ=140^\circ`},
     {title:"",text:m`$40^\circ$ は範囲に含まれ、$140^\circ$ は含まれません。二つの交点のうち残るのは右の点です。`,tex:m`\theta=40^\circ`,drawing:{kind:"upper-circle",task:{mode:"height"}}},
-  ]},items:[sineAngles(45,"closed"),sineAngles(60,"interior"),sineAngles(30,"obtuse"),sineAngles(90,"closed"),sineAngles(0,"closed"),sineAngles(0,"interior"),sineAngles(45,"obtuse"),sineAngles(60,"closed")]},
+  ]},items:[sineAngles(45,"closed"),sineAngles(60,"interior"),sineAngles(30,"obtuse"),
+   w(m`$0^\circ\le\theta\le180^\circ$ で $\sin\theta=1$ の解は、$\theta$ と $180^\circ-\theta$ の二つですか。単位円の式を使って説明しなさい。`,
+    m`解は $90^\circ$ のみ。高さ $1$ の点は $(0,1)$ だけで、補角も $90^\circ$ です。`,
+    m`$x^2+y^2=1$ で $y=1$ のとき、$x$ は何通りですか。`,
+    m`$x^2+1=1$ より $x=0$。高さ $1$ の点は $(0,1)$ だけです。対応する角は $90^\circ$ で、$180^\circ-90^\circ=90^\circ$ も同じ角です。`),
+   w(m`$0^\circ\le\theta<180^\circ$ で $\sin\theta=0$ を満たす $\theta$ をすべて求めなさい。`,
+    m`$\theta=0^\circ$。`,
+    m`上半円の両端のうち、範囲に入るのはどちらですか。`,
+    m`単位円で高さが $0$ となる点は $(1,0),(-1,0)$ です。対応する角のうち $0^\circ$ は範囲に入り、$180^\circ$ は $\theta<180^\circ$ を満たしません。`),
+   sineAngles(0,"interior"),sineAngles(45,"obtuse"),sineAngles(60,"closed")]},
  {id:"cosine-unique",title:"横座標から一つの角を決める",why:"単位円で余弦の符号と横座標の位置に注目します。",sample:cosineAngle(120),
   example:{title:"同じ範囲で横座標を指定する",prompt:m`$40^\circ\le\theta<140^\circ$ で、$\cos\theta=-\cos40^\circ$ を満たす $\theta$ をすべて求めなさい。`,steps:[
     {title:"",text:m`余弦は単位円の横座標です。$40^\circ$ の点を縦軸について対称に移すと、横座標だけが逆符号になります。`,tex:m`\cos140^\circ=-\cos40^\circ`},
@@ -116,7 +125,11 @@ trigCoordinates.lesson.warmupIds=["m1-trig-coordinates-reduce-ratio-1-v1"];
 trigRelations.lesson.warmupIds=["m1-trig-relations-reduce-ratio-1-v1"];
 equalSines.lesson.warmupIds=[];
 regroupTrig(trigCoordinates,["endpoint-ratios-4","endpoint-ratios-8","endpoint-ratios-9"],"endpoint-tangent-domain","正接の分母を確かめる",m`単位円上で $\tan\theta=\frac yx$ を使うには $x\ne0$ が必要です。軸上でも、定義される場合とされない場合を分けます。`);
-appendTrigQuestion(equalSines,"unit-sine-angle","extra-1",w(m`単位円の上半分で、縦座標が $1$ になる点はどこですか。正の横軸から測る角 $\theta$（$0^\circ\le\theta\le180^\circ$）もすべて答えなさい。`,m`点 $(0,1)$ のみで、$\theta=90^\circ$ のみです。`,"円の式に縦座標を代入し、横座標が何通りあるか確かめます。",m`$x^2+1^2=1$ より $x=0$。したがって点は $(0,1)$ だけで、角も $90^\circ$ のみです。`));
+appendTrigQuestion(equalSines,"unit-sine-angle","extra-1",w(
+ m`$0^\circ\le\theta\le90^\circ$ で $\sin(2\theta)=1$ となる角 $\theta$ をすべて求めなさい。`,
+ m`$\theta=45^\circ$。`,
+ m`$2\theta$ が $0^\circ$ から $180^\circ$ まで動くとき、単位円で高さが $1$ になるのはどこですか。`,
+ m`$0^\circ\le2\theta\le180^\circ$ です。単位円で高さが $1$ になる点は $(0,1)$ のみ。したがって $2\theta=90^\circ$ より、$\theta=45^\circ$ です。`));
 regroupTrig(equalSines,["sine-all-angles-4","unit-sine-angle-extra-1"],"unit-sine-angle","同じ高さの点はいくつあるか",m`単位円の上半分では $y=\sin\theta$ です。高さ $y$ を決めたら、$x^2=1-y^2$ を満たす横座標が何個あるかを調べます。`,{
  check:m`単位円で $y=\frac45$ になる点の横座標をすべて求めなさい。`,
  answer:m`$x^2=1-\frac{16}{25}=\frac9{25}$ なので、$x=\pm\frac35$ の二つです。正負を付けた値が同じになるときは一つと数えます。`,

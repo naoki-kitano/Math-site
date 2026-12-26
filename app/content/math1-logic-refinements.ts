@@ -77,6 +77,10 @@ add(necessary,"classify-conditions","具体的な条件を両方向に調べる"
 // Keep all four outcomes demonstrated in the repair after adding the sufficient-only pair.
 repair(necessary,"classify-conditions","具体的な条件を両方向に調べる","真には理由、偽には反例を示してから必要・十分を名付けます。",["classify-conditions-new-1","classify-conditions-2","classify-conditions-3","classify-conditions-4"].map(k=>worked(find(necessary,k))));
 
+// The proof is also the complete answer. Show it once in the exercise and its repair.
+function shortProof(prompt:string,hint:string,proof:string):Worked{
+ return w(prompt,proof,hint,proof);
+}
 // Each guided stage has its own partial-proof family; full proofs stay separate.
 function scaffold(b:Bank,sourceKey:string,family:string,title:string,why:string,first:Worked,alternates:Worked[]){
  const e=find(b,sourceKey);
@@ -91,7 +95,11 @@ scaffold(direct,"parity-algebra-1","parity-plan","整数という理由を補う
 ]);
 scaffold(direct,"consecutive-1","consecutive-plan","連続する条件から結論へ","どの数を文字で表したかを書き、連続する関係を式にしてから結論へ進みます。",
  w(m`連続する二整数の和の証明を補いなさい。小さい方を整数 $n$ とすると次は何ですか。和を計算し、なぜ奇数か答えなさい。`,m`次は $n+1$。和は $2n+1$ で、$n$ が整数だから奇数です。`,"隣との差は一です。",m`$n+(n+1)=2n+1$。`),[
- w(m`連続する三整数の和の証明を補いなさい。最小を整数 $n$ として残り二つを書き、和が三の倍数となる理由を答えなさい。`,m`$n+1,n+2$。和は $3(n+1)$ で、$n+1$ は整数だから三の倍数です。`,"先に三つの整数を全部書きます。",m`$n+(n+1)+(n+2)=3n+3=3(n+1)$。`),
+ shortProof(m`連続する三つの整数のうち、最大の数を $n$ とします。残りの二つを $n$ で表し、三つの和が $3$ の倍数になる理由を答えなさい。`,
+  m`最大の $n$ から、いくつずつ戻ればよいですか。`,
+  m`$n$ の一つ前は $n-1$、その前は $n-2$ です。
+$\begin{aligned}&(n-2)+(n-1)+n\\&=3n-3=3(n-1)\end{aligned}$
+和は中央の整数 $n-1$ の $3$ 倍なので、$3$ の倍数です。`),
  w(m`連続する四整数の和の証明を補いなさい。最小を整数 $n$ として残りを書き、和が偶数となる理由を答えなさい。`,m`$n+1,n+2,n+3$。和は $2(2n+3)$ で、$2n+3$ は整数だから偶数です。`,"定数部分もまとめてから二をくくります。",m`$n+(n+1)+(n+2)+(n+3)=4n+6=2(2n+3)$。`),
 ]);
 scaffold(contraProof,"parity-contra-1","parity-contra-plan","対偶の出発点と結論を補う","整数の範囲を保ち、結論の否定から元の仮定の否定へつなぎます。",
@@ -106,7 +114,9 @@ scaffold(contraProof,"compound-contra-1","sum-contra-plan","結論全体を否�
 ]);
 scaffold(contradiction,"contradiction-1","contradiction-plan","矛盾する二つの条件を示す","元の仮定は保ち、結論だけを否定して矛盾の相手を明示します。",
  w(m`実数 $a,b$ で $a+b<0$ なら少なくとも一方は負、という背理法を補いなさい。結論の否定は何ですか。そこから得られる不等式と、矛盾する元の条件を答えなさい。`,m`否定は $a\ge0$ かつ $b\ge0$。すると $a+b\ge0$ となり、元の $a+b<0$ と矛盾します。`,"和が負という仮定は変えません。",m`非負な数の和は非負です。`),[
- w(m`実数 $a,b$ で $a+b>0$ なら少なくとも一方は正、という背理法を補いなさい。結論の否定、そこから得る式、矛盾する条件を答えなさい。`,m`否定は $a\le0$ かつ $b\le0$。和は $a+b\le0$ となり、$a+b>0$ と矛盾します。`,"「少なくとも一方は正」を全体として否定します。",m`両方が非正なら和も非正です。`),
+ shortProof(m`実数 $a,b$ について、$a+b\le-4$ なら、少なくとも一方は $-2$ 以下です。結論を否定し、どんな矛盾が生じるか示しなさい。`,
+  m`どちらも「$-2$ 以下」でないとすると、和はどうなりますか。`,
+  m`結論の否定は $a>-2$ かつ $b>-2$。辺々を加えると $a+b>-2+(-2)=-4$ となり、仮定 $a+b\le-4$ と矛盾します。`),
  w(m`実数 $a,b$ で $a+b>6$ なら少なくとも一方は三より大きい、という背理法を補いなさい。結論の否定、そこから得る式、矛盾する条件を答えなさい。`,m`否定は $a\le3$ かつ $b\le3$。和は $a+b\le6$ となり、$a+b>6$ と矛盾します。`,"三以下の二数の和を考えます。",m`$a+b\le3+3=6$。`),
 ]);
 scaffold(contradiction,"irrational-root-1","root-plan","既約分数の条件と矛盾を結ぶ","分数を既約にする理由と、何を示せば矛盾になるかを確かめます。",

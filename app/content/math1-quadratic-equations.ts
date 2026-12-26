@@ -47,6 +47,11 @@ addPair(factorEquation,"unsafe-division","未知数で割る前にゼロを残�
  w(m`$x^2=4x$ を $x$ で割って $x=4$ とした解答を直しなさい。`,m`$x=0,4$。$x=0$ も元の式を満たします。`,m`両辺から $4x$ を引き、左辺の共通因数 $x$ をくくります。`,m`$x(x-4)=0$。$x=0$ と $x=4$ の両方を残します。`),
  w(m`$x^2+2x=0$ を $x$ で割って $x=-2$ とした解答を直しなさい。`,m`$x=0,-2$。`,"共通因数をくくっても、それで割らなければゼロの解が残ります。",m`$x(x+2)=0$ より $x=0$ または $x=-2$。`),
 ]);
+function discriminant(a:number,b:number,c:number):string{
+ const factor=(v:number)=>v<0?`(${v})`:String(v);
+ const product=4*a*c;
+ return m`\begin{aligned}D&=${factor(b)}^2-4\cdot${factor(a)}\cdot${factor(c)}\\&=${b*b}${signed(-product)}=${b*b-product}\end{aligned}`;
+}
 function formula(a:number,b:number,c:number):Worked{
  const D=b*b-4*a*c;
  let simplified="",factor=1,reduction=1;
@@ -61,14 +66,21 @@ function formula(a:number,b:number,c:number):Worked{
  }
  const answer=D<0?"実数解はありません。":D===0?m`$x=${num(-b/(2*a))}$。`:m`$x=${simplified}$。`;
  return solved(m`$${poly(a,b,c)}=0$ を解の公式で解きなさい。`,answer,"係数を符号ごと読み、判別式を計算します。",[
- m`$ax^2+bx+c=0$ と比べて $a=${a},b=${b},c=${c}$。判別式は $D=(${b})^2-4\cdot(${a})\cdot(${c})=${D}$。`,
+ m`$ax^2+bx+c=0$ と比べて $a=${a},b=${b},c=${c}$。
+$${discriminant(a,b,c)}$`,
  D<0?m`$D<0$ なので実数の平方根がなく、実数解はありません。`:D===0?m`$\sqrt D=0$ なので、$+\sqrt D$ と $-\sqrt D$ は同じ値です。$x=\frac{-(${b})}{2\cdot(${a})}=${num(-b/(2*a))}$。`:m`$x=\frac{-b\pm\sqrt D}{2a}$ に同じ係数を入れると、$x=\frac{-(${b})\pm\sqrt{${D}}}{2\cdot(${a})}$。`,
  ...(D>0?[m`${factor>1?m`$\sqrt{${D}}=${factor}\sqrt{${D/(factor*factor)}}$。`:""}${reduction>1?"分子全体と分母を共通因数で割ると":"符号と分母を整理すると"} $x=${simplified}$。${a<0?"分母の符号を直すと正負の対応は入れ替わりますが、二つの解は同じです。":""}`]:[])
  ]);
 }
 function countRoots(a:number,b:number,c:number):Worked{
  const D=b*b-4*a*c,n=D>0?2:D===0?1:0;
- return w(m`$${poly(a,b,c)}=0$ の異なる実数解の個数を判別式で調べなさい。`,m`$${n}$ 個。`,"判別式の正・ゼロ・負だけで個数が分かり、解まで求める必要はありません。",m`$D=(${b})^2-4\cdot(${a})\cdot(${c})=${D}$。${D>0?"正負の平方根から異なる二つの解が得られます。":D===0?m`$\sqrt D=0$ なので、正負どちらも同じ一つの解（重解）です。`:"根号内が負になり、実数解はありません。"}`);
+ const reason=D>0?m`$+\sqrt D$ と $-\sqrt D$ が異なるので、実数解は $2$ 個です。`
+  :D===0?m`$\sqrt D=0$ なので、二つの解は重なり、異なる実数解は $1$ 個です。`
+  :m`根号の中が負なので、実数解は $0$ 個です。`;
+ return solved(m`$${poly(a,b,c)}=0$ の異なる実数解の個数を判別式で調べなさい。`,
+  m`$${n}$ 個。`,m`解の公式で、$\pm\sqrt D$ は何通りの実数になりますか。`,
+  m`$${discriminant(a,b,c)}$
+${reason}`);
 }
 export const formulaEquation=topic("m1-quadratic-formula","解の公式と実数解の個数","平方根の中を見ると、実数解がいくつあるか分かるだろうか？",[
  m`$ax^2+bx+c=0$（$a\ne0$）を $a$ で割って平方完成すると、$(x+\frac b{2a})^2=\frac{b^2-4ac}{4a^2}$。分母 $4a^2$ は正なので、右辺の符号は $b^2-4ac$ で決まります。`,
@@ -84,7 +96,7 @@ export const formulaEquation=topic("m1-quadratic-formula","解の公式と実数
  {id:"discriminant-count",title:"判別式の符号で個数を決める",why:"平方に等しい数が正・ゼロ・負のどれかを調べます。",sample:countRoots(1,-10,25),
   example:{title:"二つの解が重なるとき",prompt:m`$x^2-10x+25=0$ の異なる実数解の個数を判別式で調べなさい。`,steps:[
     {title:"",text:m`判別式は $0$。解の公式の $+\sqrt D$ と $-\sqrt D$ はともに $0$ なので、異なる実数解は $1$ 個です。`,tex:m`D=(-10)^2-4\cdot1\cdot25=0`},
-  ]},items:[countRoots(1,2,-1),countRoots(1,2,1),countRoots(1,0,2),countRoots(-1,2,-1),countRoots(2,1,-1),countRoots(2,0,3)]},
+  ]},items:[countRoots(2,3,-2),countRoots(1,2,1),countRoots(1,0,2),countRoots(-1,2,-1),countRoots(2,1,-1),countRoots(2,0,3)]},
 ],[squarePrep,substitutionPrep]);
 addPair(formulaEquation,"formula-no-real","公式と実数の範囲","根号内が負なら実数の平方根がなく、実数解はありません。",[formula(1,2,3),formula(2,2,2)]);
 addPair(formulaEquation,"formula-double","重解を一つの値として書く",m`判別式がゼロなら $\sqrt D=0$ で、二つの符号から同じ値が得られます。`,[formula(1,-4,4),formula(2,4,2)]);
@@ -95,7 +107,14 @@ function intercept(p:number,q:number):Worked{
 }
 function interceptCount(a:number,b:number,c:number):Worked{
  const D=b*b-4*a*c,n=D>0?2:D===0?1:0;
- return w(m`$y=${poly(a,b,c)}$ と $x$ 軸の共有点の個数を、判別式で説明しなさい。`,m`$D${D>0?">":D===0?"=":"<"}0$ なので共有点は $${n}$ 個。`,m`$y=0$ の方程式の異なる実数解一つが、一つの共有点に対応します。`,[m`$x$ 軸上では $y=0$。方程式 $${poly(a,b,c)}=0$ の異なる実数解の個数を求めます。`,countRoots(a,b,c)[3],"異なる実数解を横座標、ゼロを縦座標とする点が、一つずつの共有点です。"]);
+ const reason=D>0?m`正負の平方根から異なる二つの解が得られるので、共有点は $2$ 個です。`
+  :D===0?m`重解なので、共有点は $1$ 個です。ここで放物線は $x$ 軸に接します。`
+  :m`実数解がないので、共有点は $0$ 個です。`;
+ return solved(m`$y=${poly(a,b,c)}$ と $x$ 軸の共有点の個数を、判別式で説明しなさい。`,m`$D${D>0?">":D===0?"=":"<"}0$ なので共有点は $${n}$ 個。`,m`$y=0$ の方程式の異なる実数解一つが、一つの共有点に対応します。`,[
+  m`$x$ 軸上の点の縦座標は $0$ です。共有点の横座標は $${poly(a,b,c)}=0$ の解なので、異なる実数解を数えます。`,
+  m`$${discriminant(a,b,c)}$
+${reason}`,
+ ]);
 }
 export const equationGraph=topic("m1-equation-graph","二次方程式とグラフ","解を、グラフと $x$ 軸が交わる点の横座標として読もう。",[
  m`$y=f(x)$ と $x$ 軸の共有点では $y=0$。したがって $f(x)=0$ の実数解は、共有点の横座標を表します。方程式の解と点の座標は答えの種類が違います。`,
@@ -110,7 +129,7 @@ export const equationGraph=topic("m1-equation-graph","二次方程式とグラ�
   example:{title:"重なる解と接点",prompt:m`$y=x^2-6x+9$ と $x$ 軸の共有点は何個ですか。判別式を使って説明しなさい。`,steps:[
     {title:"",text:m`$y=0$ とした二次方程式の解の個数を調べます。`,tex:m`D=(-6)^2-4\cdot1\cdot9=0`},
     {title:"",text:m`$D=0$ なので、異なる実数解は一つ。$y=(x-3)^2$ だから、共有点は接点 $(3,0)$ 一つです。`,drawing:{kind:"quadratic-region",task:{mode:"zeros",a:1,h:3,k:0}}},
-  ]},items:[interceptCount(1,0,-1),interceptCount(1,2,1),interceptCount(1,0,1),interceptCount(-1,0,2),interceptCount(-1,2,-1),interceptCount(-2,0,-1)]},
+  ]},items:[interceptCount(1,-4,6),interceptCount(1,2,1),interceptCount(1,0,1),interceptCount(-1,0,2),interceptCount(-1,2,-1),interceptCount(-2,0,-1)]},
 ],[zeroPrep,substitutionPrep]);
 export const quadraticEquationTopics=[factorEquation,formulaEquation,equationGraph];
 addRepairExamples(factorEquation,"factor-equation",["3","5","6"]);

@@ -95,6 +95,7 @@ html:has(.focused-layout){scroll-padding-top:var(--lesson-header,67px);scroll-be
 .operation-captions>p{grid-area:1/1;margin:0;line-height:1.65}
 /* Keep the two sides of a multi-line calculation under the sentence. */
 .operation-captions>p>.formula[data-tex^="\\begin{aligned}"]{display:block;margin-top:.25rem}
+.step p:has(>.formula[data-tex^="\\begin{aligned}"]){white-space:pre-line}
 .operation-captions>p[aria-hidden="true"]{visibility:hidden}
 .operation-drawing{min-width:0;background:#fff;border-radius:8px}
 .operation-drawing>svg,.operation-drawing>figure>svg{display:block;width:100%;max-width:36rem;max-height:min(38svh,300px);margin-inline:auto}

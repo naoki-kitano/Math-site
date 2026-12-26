@@ -103,7 +103,7 @@ export const inclusion=logicTopic("m1-condition-inclusion","条件と集合の�
  {id:"condition-range",title:"条件を満たす範囲を比べる",why:"実数の範囲全体を比べ、狭い条件から広い条件への向きを確かめます。",sample:bound(3,1,false),
   example:{title:"境目の一点を試す",prompt:m`実数 $x$ について $p:x\ge -1$、$q:x>-1$ とする。$p$ を満たす集合は、$q$ を満たす集合に含まれますか。理由も述べなさい。`,steps:[
     {title:"",text:m`違いは等号です。$x=-1$ は $p$ だけを満たすので、含まれません。`,drawing:{kind:"logic-picture",task:{mode:"inclusion",boundary:-1}}},
-  ]},items:[bound(2,0,false),bound(1,3,false),bound(0,0,true),bound(-1,-3,false),bound(4,2,true),bound(-2,0,false)]},
+  ]},items:[bound(2,0,false),bound(-3,3,true),bound(0,0,true),bound(-1,-3,false),bound(4,2,true),bound(-2,0,false)]},
 ],[prepMembership,logicPreparation[0]]);
 addPair(inclusion,"subset-counter","包含しないことを一つの要素で示す",m`$A$ に入り $B$ に入らない要素を一つ挙げ、両方を確かめます。`,[subset([2,3],[1,2]),subset([-2,0],[-1,0])]);
 addPair(inclusion,"empty-subset","空集合からの包含","要素がないので、相手の集合の外にはみ出す要素もありません。",[subset([],[]),subset([],[0])]);
