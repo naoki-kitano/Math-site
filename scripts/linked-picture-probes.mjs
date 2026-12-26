@@ -122,7 +122,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(words.map(n=>n.textContent).join(",")===expected.join(","),"matching categories");
       for(const n of words)check(n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1,"chart text overflow "+n.textContent);
     }else if(kind==="parametric-steps"){
-      check(labels.length===(task.mode==="ellipse"?(task.half?11:12):task.mode==="projection"?7:task.mode==="bearing"?6:task.mode==="abscissa"||task.mode==="diameter"?8:9),"input, axes and paired coordinates");
+      check(labels.length===(task.mode==="bounded"?9:task.mode==="ellipse"?(task.half?11:12):task.mode==="projection"?7:task.mode==="bearing"?6:task.mode==="abscissa"||task.mode==="diameter"?8:9),"input, axes and paired coordinates");
     }else if(kind==="conic-steps"){
       check(labels.length===(({ellipse:9,hyperbola:task.view==="focus"?8:5,"move-parabola":8,"return-point":6,parabola:6,"circle-cut":task.x===3?7:5,"root-line":7,"right-tangent":7,"stretch-tangent":6})[task.mode]),"conic labels");
     }else if(kind==="complex-steps"){
@@ -3137,6 +3137,38 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function parametricSteps(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="bounded"){
+      const {low,high,shift,includeLow}=task;
+      const a=Math.min(0,low+shift),b=Math.max(0,high+shift);
+      const height=u=>54+139*(b-u-shift)/(b-a),x=u=>131+29*u*u;
+      const p=phase(.06,.92),current=low+p*(high-low);
+      const points=required("[data-traced]").getAttribute("d").replace(/[MQ]/g,"").trim().split(/\s+/).map(Number);
+      for(const s of [0,.25,.5,.75,1]){
+        const u=low+s*(current-low);
+        const curve=k=>(1-s)**2*points[k]+2*s*(1-s)*points[k+2]+s*s*points[k+4];
+        compare(curve(0),x(u));compare(curve(1),height(u));
+      }
+      compare(attr("[data-domain]","y1"),height(low));compare(attr("[data-domain]","y2"),height(high));
+      const follow=svg.querySelector("[data-follow]");
+      check(!!follow===(p>0&&p<1),"moving point shown on excluded endpoint");
+      if(follow){
+        compare(val(follow,"x1"),48);compare(val(follow,"x2"),x(current));
+        for(const key of ["y1","y2"])compare(val(follow,key),height(current));
+      }
+      check(all("[data-limit]").length===2,"missing endpoint pair");
+      for(const [i,g] of all("[data-limit]").entries()){
+        const u=i?high:low,v=u+shift;
+        const text=[...g.querySelectorAll("[data-tex]")].map(node=>node.dataset.tex);
+        check(text.join("|")===[u,v,`(${u*u},${v})`].join("|"),"parameter, height and point");
+        const points=g.querySelectorAll("circle");
+        check(points.length===2,"missing endpoint");
+        for(const [j,node] of points.entries()){
+          compare(val(node,"cx"),j?x(u):48);compare(val(node,"cy"),height(u));
+          check((node.getAttribute("fill")==="white")===(i?includeLow:!includeLow),"wrong endpoint inclusion");
+        }
+      }
+      return;
+    }
     if(task.mode==="ellipse"){
       const {half}=task,k=phase(.06,.92),limit=half?Math.PI:2*Math.PI;
       const angle=k*limit,inside=half||k<1;
@@ -4463,8 +4495,9 @@ export async function sampleLinked(svg,{kind,task}){
     const roots=[-1,1].map(sign=>(-b+sign*Math.sqrt(det))/(3*a)).sort((x,y)=>x-y);
     const xs=[lo,...roots.filter(v=>v>lo&&v<hi),hi];
     const high=Math.max(...xs.map(f)),low=Math.min(...xs.map(f));
-    const x=u=>68+224*(u-lo)/(hi-lo),y=v=>55+92*(high-v)/(high-low);
-    check(low<0&&high>0,"check level scale");
+    const top=Math.max(0,high),bottom=Math.min(0,low);
+    const x=u=>68+224*(u-lo)/(hi-lo),y=v=>55+92*(top-v)/(top-bottom);
+    check(low<high,"nonconstant polynomial on interval");
     const path=required("[data-curve]").getAttribute("d").replace(/[MC]/g,"").trim().split(/\s+/).map(Number);
     const blend=(k,p)=>path[k]*(1-p)**3+3*path[2+k]*p*(1-p)**2+3*path[4+k]*p*p*(1-p)+path[6+k]*p**3;
     for(const p of [0,.1,.35,.5,.89,1]){

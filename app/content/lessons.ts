@@ -16,7 +16,7 @@ import {derivativeExample} from "./derivative-read";
 import {rateExample} from "./rate";
 import {variationSets} from "./variation-chapter";
 import {levelExample} from "./cubic-level";
-import {closedExample} from "./interval-values";
+import {closedExample,closedQuestion,type ClosedQuestion} from "./interval-values";
 import {variationExample,variationExercise} from "./variation-exercises";
 import {initialExample} from "./constant-fit";
 import {areaQuestion,areaExample,type AreaQuestion} from "./area-exercises";
@@ -358,13 +358,13 @@ const chapterSixExample=reader<Example>(["id","title","guidedIds"],[
  spec("variation",variationExample),spec("interval",closedExample),spec("comparison",levelExample)
 ]);
 lessons.push(...chapterSixData.lessons.map(l=>({...l,examples:l.examples.map(chapterSixExample)})) as Lesson[]);
-const chapterSixExercises=chapterSixData.exercises as (Exercise|{variationSet:keyof typeof variationSets})[];
+const chapterSixExercises=chapterSixData.exercises as (Exercise|ClosedQuestion|{variationSet:keyof typeof variationSets})[];
 const pendingSets=new Set(Object.keys(variationSets));
 for(const q of chapterSixExercises){
  if("variationSet" in q){
   if(!pendingSets.delete(q.variationSet))throw Error("Invalid exercise set: "+q.variationSet);
   exercises.push(...variationSets[q.variationSet].map(variationExercise));
- }else exercises.push(q);
+ }else exercises.push("interval" in q?closedQuestion(q):q);
 }
 if(pendingSets.size)throw Error("Missing exercise sets: "+[...pendingSets].join(", "));
 const chapterSevenExample=reader<Example>(["id","title","guidedIds"],[

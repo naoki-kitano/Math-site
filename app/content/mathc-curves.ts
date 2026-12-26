@@ -1,7 +1,38 @@
-import {ellipseTrace,polarEquationExample,polarExample,traceExample} from "./parametric-constructions";
+import {boundedParabola,ellipseTrace,polarEquationExample,polarExample,traceExample} from "./parametric-constructions";
 import {C,S,m,q,nums,finish,type Q} from "./mathc-authoring";
 const chapter="媒介変数と極座標",sec=["媒介変数","極座標と曲線"];
+function lineRange(full:boolean):Q{
+ const hint=m`$y$ から $t$ に戻し、どの $y$ ならその点に行けるか確かめます。`;
+ return full?q(
+  m`$x=3t-1,\ y=t-2$ で $t$ は実数全体を動きます。軌跡は直線 $x=3y+5$ 全体ですか。理由も説明しなさい。`,
+  m`はい。直線 $x=3y+5$ 全体です。`,hint,
+  m`$t=y+2$ より $x=3(y+2)-1=3y+5$。逆に、直線上のどの点にも実数 $t=y+2$ が対応します。`):
+ q(m`$x=2t+1,\ y=t+2$ で $t$ は実数全体を動きます。軌跡は直線 $x=2y-3$ の $y\geqq0$ の部分だけですか。理由も説明しなさい。`,
+  m`いいえ。直線 $x=2y-3$ 全体です。`,hint,
+  m`$t=y-2$ より $x=2(y-2)+1=2y-3$。どの実数 $y$ にも $t=y-2$ が対応します。例えば $y=-1$ なら $t=-3$ です。`);
+}
+function fallingCoordinate(n:5|6):Q{
+ const a=n===5?0:2,b=n-a;
+ return {
+  prompt:m`$x=t^2,\ y=${n}-t$、$t>${a}$ のとき、点 $(x,y)$ の軌跡を条件付きの式で表しなさい。`,
+  hint:m`$t$ が大きくなると、$y$ は増えますか、減りますか。`,
+  answer:m`$x=(${n}-y)^2$、$y<${b}$。`,
+  working:m`$t=${n}-y$ を代入します。$${n}-y>${a}$ より $y<${b}$。逆に $y<${b}$ なら $t=${n}-y$ で元の点に戻れます。`,
+  answerInSteps:true,
+  steps:[
+   {title:"式と条件に同じ値を入れる",text:m`$y=${n}-t$ から $t=${n}-y$。これを $x$ の式と $t$ の条件に入れます。`,
+    tex:m`x=(${n}-y)^2,\quad ${n}-y>${a}`},
+   {title:"境界より下だけを通る",text:m`$-y>-${b}$ なので、負の数で割ると $y<${b}$。逆にこの範囲なら $t=${n}-y>${a}$ で元の点に戻れます。`,
+    tex:m`x=(${n}-y)^2\quad(y<${b})`}
+  ]
+ };
+}
 function eliminate(n:number,restricted=false){
+ if(n===5||n===6)return restricted?fallingCoordinate(n):lineRange(n===6);
+ if(restricted&&n===7)return q(
+  m`$x=t^2,\ y=t+7$、$t\leqq1$ のとき、点 $(x,y)$ の軌跡を条件付きの式で表しなさい。`,
+  m`$x=(y-7)^2$、$y\leqq8$。`,m`$y$ が最大になるのはどの $t$ のときですか。`,
+  m`$t=y-7$ を代入すると $x=(y-7)^2$。$t\leqq1$ は $y\leqq8$ と同じ条件です。逆に $y\leqq8$ なら $t=y-7$ で元の点に戻れます。`);
  return restricted?q(m`$x=t^2,y=t+${n}$、$t\geqq0$ のとき、点 $(x,y)$ の軌跡を条件付きの式で表しなさい。`,m`$x=(y-${n})^2$、$y\geqq${n}$。`,"文字を消した後も、元の実数の範囲を残します。",m`$t=y-${n}$ より $x=(y-${n})^2$。$t\geqq0$ は $y\geqq${n}$。逆にこの条件を満たす点には $t=y-${n}\geqq0$ が対応します。`):
  q(m`$x=t+${n},y=2t-1$、$t\in\mathbb R$ のとき、媒介変数を消去し、軌跡を求めなさい。`,m`直線 $y=2x-${2*n+1}$ 全体。`,"一つの式から動かしている実数を表し、もう一つへ代入します。",m`$t=x-${n}$ なので $y=2(x-${n})-1=2x-${2*n+1}$。$t$ がすべての実数を動くと $x$ もすべての実数を動きます。`);
 }
@@ -35,7 +66,7 @@ function polarEquation(n:number,circle=false):Q{
  q(m`極方程式 $r\cos\theta=${n}$ を直交座標で表し、その図形を答えなさい。ただし $r\geqq0$。`,m`直線 $x=${n}$。`,"距離と余弦の積は横座標です。",m`$x=r\cos\theta$ より $x=${n}$。直線上の任意の点に距離と偏角を対応させれば、元の式を満たします。`);
 }
 export const curveBanks=[
- C(chapter,"parametric-elimination","媒介変数の消去と範囲","一つの数を動かして決まる二つの座標を、直接結びます。",[m`$x=f(t),y=g(t)$ のように、共通の実数 $t$ を使って曲線を表すことを媒介変数表示といいます。$t$ は点を動かすための数です。`,m`$t$ を消した方程式だけでは余分な点が入ることがあります。元の範囲から座標の範囲を求め、逆にその点へ戻る $t$ があるか確かめます。`],m`媒介変数を消すと、動ける範囲の情報が失われることがあります。残った曲線上の点に、元の範囲の $t$ が対応するか確かめます。`,[
+ C(chapter,"parametric-elimination","媒介変数の消去と範囲","式から $t$ を消しても、点が通る範囲は残します。",[m`$x=f(t),y=g(t)$ のように、共通の実数 $t$ を使って曲線を表すことを媒介変数表示といいます。$t$ は点を動かすための数です。`,m`$t$ を消した方程式だけでは余分な点が入ることがあります。元の範囲から座標の範囲を求め、逆にその点へ戻る $t$ があるか確かめます。`],m`端の点を通るのは、その点を与える $t$ が範囲内にあるときです。`,[
   {...S("line","一次式から消去する","片方から変数を解きます。",nums.map(n=>eliminate(n))),
    example:traceExample(true)},
   {...S("range","範囲を残す",m`$t$ の範囲を $y$ の条件へ書き換えます。`,nums.map(n=>eliminate(n,true))),
@@ -74,12 +105,6 @@ export const curveChapter=finish(chapter,"curves",curveBanks,sec,{
     m`どちらも $\sin\theta=\frac12$ ですが、$\cos\theta$ は順に $\frac{\sqrt3}2,-\frac{\sqrt3}2$ です。`)
   ]
  },
- review:q(m`$x=t^2,y=t-1$、$-2<t\leqq1$ のときの軌跡を求め、両端の点が含まれるか答えなさい。`,
-  m`$x=(y+1)^2$、$-3<y\leqq0$。$(4,-3)$ は含まず、$(1,0)$ は含みます。`,
-  m`$y$ から $t$ を求め、どちらの端に等号が付くかを確かめます。`,
-  m`$t=y+1$ を代入すると $x=(y+1)^2$。$-2<y+1\leqq1$ で、$y=-3$ は範囲外、$y=0$ は範囲内です。`),
- practice:q(m`$x=t^2,y=t+2$ で $-1\leqq t<2$ のときの軌跡を求め、両端の点が含まれるか答えなさい。`,
-  m`$x=(y-2)^2$、$1\leqq y<4$。$(1,1)$ は含み、$(4,4)$ は含みません。`,
-  m`$t$ を $y$ で表し、範囲の左端と右端で等号が付くか確かめます。`,
-  m`$t=y-2$ なので $x=(y-2)^2$。$-1\leqq y-2<2$ です。$y=1$ のとき $t=-1$ は使えますが、$y=4$ となる $t=2$ は範囲外です。`)
+ review:boundedParabola({mode:"bounded",shift:-1,low:-2,high:1,includeLow:false}),
+ practice:boundedParabola({mode:"bounded",shift:2,low:-1,high:2,includeLow:true})
 });

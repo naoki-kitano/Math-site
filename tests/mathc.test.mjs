@@ -255,7 +255,15 @@ test('curve conditions, focal geometry and tangent equations checked independent
   assert.ok(qs('conic-tangent','parabola')[i].answer.includes(`x-${n}y+${n*n}=0`));
   // Substitution gives y²-4ny+4n²=(y-2n)², a repeated root.
   for(const y of [-2,0,2*n,7])near(y*y-4*(n*y-n*n),(y-2*n)**2);
-  assert.ok(qs('parametric-elimination','range')[i].answer.includes(`y\\geqq${n}`));
+  const range=qs('parametric-elimination','range')[i];
+  const condition=n===5?"y<5":n===6?"y<4":n===7?"y\\leqq8":`y\\geqq${n}`;
+  assert.ok(range.answer.includes(condition),range.prompt);
+  for(const t of [-1,0,1,2,3]){
+   const y=n===5||n===6?n-t:t+n;
+   const allowed=n===5?t>0:n===6?t>2:n===7?t<=1:t>=0;
+   assert.equal(allowed,n===5?y<5:n===6?y<4:n===7?y<=8:y>=n);
+   near((y-n)**2,t*t);
+  }
   const polar=qs('polar-equation','circle')[i],center=n===1?-1:n;
   assert.ok(polar.prompt.includes(`r=${2*center}\\cos`));
   assert.ok(polar.answer.includes('原点も含まれます'));
@@ -550,8 +558,21 @@ test('each Math C chapter group opens with a new decision and a distinct review 
     assert.ok(item&&item.family===first.family&&item.repair===first.family);
     assert.ok(!ordinary.has(item.prompt),item.id);
     assert.ok(item.answer.includes(expected[item.family][index]),item.id);
-    assert.equal(item.steps.at(-1).text,item.answer,item.id);
-    assert.ok(!item.answerInSteps,item.id);
+    if(item.family==="mc-parametric-elimination-range"){
+     const [work,graph]=item.steps;
+     assert.equal(graph.drawing.task.mode,"bounded");
+     const [conditions]=item.answer.split("。");
+     for(const part of conditions.split("、"))assert.ok(work.tex.includes(part.replaceAll("$","")),item.id);
+     const {low,high,shift,includeLow}=graph.drawing.task;
+     const [start,skip]=includeLow?[low,high]:[high,low];
+     const point=t=>`$(${t*t},${t+shift})$`;
+     assert.ok(graph.text.includes(`${point(start)} は $t=${start}$ で通ります`),item.id);
+     assert.ok(graph.text.includes(`${point(skip)} に必要な $t=${skip}$ は範囲外`),item.id);
+     assert.equal(item.answerInSteps,true,item.id);
+    }else{
+     assert.equal(item.steps.at(-1).text,item.answer,item.id);
+     assert.ok(!item.answerInSteps,item.id);
+    }
    }
    assert.notEqual(first.prompt,review.prompt);
   }

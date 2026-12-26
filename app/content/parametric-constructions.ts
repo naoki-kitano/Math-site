@@ -1,9 +1,44 @@
 import type {Example} from "./lessons";
+import type {Q} from "./matha-counting-authoring";
 const m=String.raw;
 type Point=[number,number];
-export type TraceTask={mode:"line"|"range"}|EllipseTrace|PolarTask|EquationTask;
+type SimpleTrace={mode:"line"|"range"};
+export type BoundedTrace={mode:"bounded";low:number;high:number;shift:number;includeLow:boolean};
+export type TraceTask=SimpleTrace|EllipseTrace|PolarTask|EquationTask|BoundedTrace;
 
-export function traceModel(task:Exclude<TraceTask,EllipseTrace|PolarTask|EquationTask>){
+export function onParabola(task:BoundedTrace,t:number):Point{
+  return [t*t,t+task.shift];
+}
+
+// The y coordinate determines a unique t, so each end has the same
+// inclusion status as its parameter, even when the x values coincide.
+export function boundedParabola(task:BoundedTrace):Q{
+  const {low,high,shift,includeLow}=task;
+  const height=(t:number)=>onParabola(task,t)[1];
+  const point=(t:number)=>"("+onParabola(task,t).join(",")+")";
+  const signed=(n:number)=>(n<0?"":"+")+n;
+  const [left,right]=includeLow?[m`\leqq`,"<"]:["<",m`\leqq`];
+  const inverse="y"+signed(-shift);
+  const relation=`x=(${inverse})^2`;
+  const range=height(low)+left+(includeLow?" y":"y")+right+height(high);
+  const ends=`$${point(low)}$ は${includeLow?"含み":"含まず"}、$${point(high)}$ は${includeLow?"含みません":"含みます"}。`;
+  const unravel=`$t=${inverse}$ を $x$ の式と $t$ の範囲に代入します。`;
+  const [inside,outside]=includeLow?[low,high]:[high,low];
+  const why=`$${point(inside)}$ は $t=${inside}$ で通ります。$${point(outside)}$ に必要な $t=${outside}$ は範囲外です。`;
+  return {
+    prompt:m`$x=t^2,y=t${signed(shift)}$、$${low}${left}${includeLow?" t":"t"}${right}${high}$ のときの軌跡を求め、両端の点が含まれるか答えなさい。`,
+    hint:m`$t$ を $y$ で表し、範囲のどちらの端に等号が付くか確かめます。`,
+    answer:m`$${relation}$、$${range}$。${ends}`,working:unravel+m`$${relation}$、$${range}$。`+why,
+    answerInSteps:true,
+    steps:[
+      {title:"式と範囲を一緒に移す",text:unravel,
+        tex:m`\begin{gathered}${low}${left}${includeLow?" ":""}${inverse}${right}${high}\\${relation},\quad ${range}\end{gathered}`},
+      {title:"両端の点を確かめる",text:why,drawing:{kind:"parametric-steps",task}}
+    ]
+  };
+}
+
+export function traceModel(task:SimpleTrace){
   const line=task.mode==="line";
   const at=(t:number):Point=>line?[t+3,2*t-1]:[t*t,t+3];
   const from=line?-3:0;

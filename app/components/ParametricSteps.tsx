@@ -3,12 +3,12 @@ import {Arrow,ink,teal,gold,type Point} from "./BCOperationDrawing";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {ellipseTraceModel,polarLocus,polarPointModel,traceModel,type EquationTask,type EllipseTrace,type PolarTask,type TraceTask} from "../content/parametric-constructions";
+import {ellipseTraceModel,polarLocus,polarPointModel,traceModel,onParabola,type BoundedTrace,type EquationTask,type EllipseTrace,type PolarTask,type TraceTask} from "../content/parametric-constructions";
 export type {TraceTask};
 
 const guide="#7892ac";
 
-function Plot({task,t}:{task:Exclude<TraceTask,EllipseTrace|PolarTask|EquationTask>;t:number}){
+function Plot({task,t}:{task:Extract<TraceTask,{mode:"line"|"range"}>;t:number}){
   const line=task.mode==="line",{at,from,current}=traceModel(task);
   const cx=line?121:72,cy=line?78:177,u=line?14:25;
   const map=(h:number):Point=>{const [x,y]=at(h);return [cx+u*x,cy-u*y];};
@@ -196,8 +196,53 @@ function PolarLocus({task,t}:{task:EquationTask;t:number}){
   </svg>;
 }
 
+function TracedInterval({task,t}:{task:BoundedTrace;t:number}){
+  const {low,high,shift,includeLow}=task;
+  const left=48,origin=131,scale=29;
+  const min=Math.min(0,low+shift),max=Math.max(0,high+shift);
+  const y=(v:number)=>54+139*(max-v)/(max-min);
+  const at=(u:number):Point=>[origin+scale*u*u,y(u+shift)];
+  // With a linear parameter the exact quadratic control point has
+  // abscissa a*b. The dashed arc gives way to the trace of the allowed t.
+  const arc=(a:number,b:number)=>
+    `M${at(a).join(" ")} Q${origin+scale*a*b} ${y((a+b)/2+shift)} ${at(b).join(" ")}`;
+  const progress=phase(t,.06,.92);
+  const cursor=low+(high-low)*progress;
+  const [cx,cy]=at(cursor);
+  const active=progress>0&&progress<1;
+  const gap=Math.min(y(low+shift)-cy,cy-y(high+shift));
+  const spoken=`左の t と右の点の高さを対応させる。点 (${onParabola(task,includeLow?low:high)}) は通り、点 (${onParabola(task,includeLow?high:low)}) は通らない。`;
+  return <svg viewBox="0 0 340 230" role="img" aria-label={spoken} data-time={t}>
+    <path d={`M${left} 30V213 M${origin} 30V213 M99 ${y(0)}H311`} fill="none" stroke={guide} strokeWidth="1.4"/>
+    <Label x={left} y={15} tex="t" color={ink}/>
+    <Label x={origin} y={15} tex="y" color={ink}/>
+    <Label x={325} y={y(0)} width={28} tex="x" color={ink}/>
+    <path data-range="" d={arc(low,high)} fill="none" stroke={guide} strokeDasharray="5 4" strokeWidth="1.7"/>
+    <line data-domain="" x1={left} x2={left} y1={y(low+shift)} y2={y(high+shift)} stroke={teal} strokeWidth="4"/>
+    <path data-traced="" d={arc(low,cursor)} fill="none" stroke={teal} strokeWidth="3.4"/>
+    {active&&<g>
+      <line data-follow="" opacity={Math.min(1,Math.max(0,(gap-14)/8))} x1={left} x2={cx} y1={cy} y2={cy} stroke={gold} strokeWidth="2" strokeDasharray="5 3"/>
+      {[left,cx].map(x=><circle key={x} cx={x} cy={cy} r="5" fill={gold} stroke="white" strokeWidth="1"/>)}
+    </g>}
+    {[low,high].map((u,i)=>{
+      const [x,v]=onParabola(task,u),[px,py]=at(u);
+      const included=i===0?includeLow:!includeLow;
+      const toSide=px+54+42<340;
+      return <g key={u} data-limit={u}>
+        <path d={`M${left+8} ${py}H77 M118 ${py}H${px}`} fill="none" stroke={guide} strokeWidth="1.4" strokeDasharray="3 3"/>
+        <Label x={20} y={py} tex={String(u)} color={teal} width={38}/>
+        <Label x={97} y={py-(v===0?18:0)} tex={String(v)} color={ink} width={38}/>
+        <Label x={toSide?px+54:px} y={toSide?py-(v===0?22:0):py+(i===0?22:-24)}
+          tex={`(${x},${v})`} width={84} color={ink}/>
+        {[left,px].map(h=><circle key={h} cx={h} cy={py} r="5.5" fill={included?teal:"white"} stroke={teal} strokeWidth="2.6"/>)}
+      </g>;
+    })}
+  </svg>;
+}
+
 function Scene({task,reduced}:{task:TraceTask;reduced:boolean}){
   const t=useSweep(reduced,3800);
+  if(task.mode==="bounded")return <TracedInterval t={t} task={task}/>;
   if(task.mode==="ellipse")return <EllipsePath t={t} task={task}/>;
   if(task.mode==="projection"||task.mode==="bearing")return <PolarPoint t={t} task={task}/>;
   if(task.mode==="abscissa"||task.mode==="diameter")return <PolarLocus t={t} task={task}/>;

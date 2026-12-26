@@ -540,6 +540,35 @@ test("variation and closed-interval examples use the roots of the actual polynom
   assert.throws(()=>intervalValues({curve,bounds:[1,-1]}));
 });
 
+test("closed-interval exercises and next-day tasks include every tied point and no exterior critical points",async()=>{
+  const {questionBank}=await loadContent("lessons");
+  const {polynomialTex}=await loadContent("../lib/polynomial-variation");
+  const rows=questionBank.filter(q=>q.family==="closed-interval-extrema");
+  assert.equal(rows.length,16);
+  const counts=new Set();
+  for(const q of rows){
+    const {kind,task}=q.steps.at(-1).drawing;
+    assert.equal(kind,"interval-values");
+    const {curve,bounds:[l,r]}=task;
+    const [a,b,c,d]=curve;
+    const f=x=>a*x**3+b*x*x+c*x+d;
+    const delta=Math.sqrt(b*b-3*a*c);
+    const roots=[(-b-delta)/(3*a),(-b+delta)/(3*a)].sort((u,v)=>u-v);
+    const xs=[l,...roots.filter(x=>l<x&&x<r),r],ys=xs.map(f);
+    counts.add(xs.length);
+    assert.ok(q.prompt.includes(polynomialTex(curve))&&q.prompt.includes(`${l}\\le x\\le ${r}`),q.id);
+    const table=q.steps[1].tex;
+    assert.ok(table.includes("x&"+xs.join("&"))&&table.includes("f(x)&"+ys.join("&")),q.id);
+    const answer=[Math.max(...ys),Math.min(...ys)].map((v,i)=>{
+      const locations=xs.filter(x=>f(x)===v).join(",");
+      assert.ok(q.steps.at(-1).tex.includes(`{${v}}\\ (x=${locations})`),q.id);
+      return (i?"最小":"最大")+`値 $${v}$（$x=${locations}$）`;
+    }).join("、")+"。";
+    assert.equal(q.answer,answer,q.id);
+  }
+  assert.deepEqual(counts,new Set([2,3,4]));
+});
+
 test("the crossings, answer ray and equality case agree with the cubic in each prompt",async()=>{
   const {lessons}=await loadContent("lessons");
   const {polynomialTex,valueAt,slopeAt}=await loadContent("../lib/polynomial-variation");

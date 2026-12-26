@@ -297,6 +297,35 @@ test("review preserves the shift, interior candidates, ties, contacts and the he
   assert.equal(seen.size,39);
 });
 
+test("parameter elimination keeps the converse, reversed bounds and both ends in the next question",async()=>{
+  const {onParabola}=await loadContent("parametric-constructions");
+  const group=exercises.filter(q=>q.id.startsWith("mc-parametric-elimination-")&&!q.id.includes("-prep-")||
+    q.lesson==="mc-curves-check"&&q.family.startsWith("mc-parametric-elimination-"));
+  const decision=q=>q.prompt.includes("理由も")?"converse":q.prompt.includes("両端")?"endpoints":
+    q.prompt.includes("-t$")?"decreasing":"ordinary";
+  assert.equal(group.length,30);
+  for(const q of group){
+    for(const r of reviewCandidatesFor(q.id))assert.equal(decision(q),decision(r),q.id);
+    if(decision(q)==="decreasing"){
+      assert.ok(diagnosticChecksFor(q).some(c=>c.id==="inequality-linear"),q.id);
+      assert.ok(q.answer.includes(q.prompt.includes("5-t")?"y<5":"y<4"),q.id);
+    }
+  }
+  const two=group.filter(q=>decision(q)==="endpoints");
+  assert.equal(two.length,2);
+  for(const q of two){
+    const {task}=q.steps.at(-1).drawing;
+    const {low,high,includeLow}=task;
+    assert.equal(task.mode,"bounded");
+    const [inside,outside]=includeLow?[low,high]:[high,low];
+    const point=t=>"("+onParabola(task,t).join(",")+")";
+    assert.ok(q.answer.includes(point(inside)+"$ は含み"),q.id);
+    assert.match(q.answer.split(point(outside))[1],/^\$ は含(?:まず|みません)/,q.id);
+    assert.equal(reviewCandidatesFor(q.id).length,1,q.id);
+    assert.notEqual(reviewCandidatesFor(q.id)[0].steps.at(-1).drawing.task.includeLow,includeLow);
+  }
+});
+
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);

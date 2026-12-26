@@ -2665,388 +2665,232 @@
       "variationSet": "graph-sketch"
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x$ の閉区間 $1\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $2$（$x=2$）、最小値 $-2$（$x=1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(1)=-2,\\quad f(2)=2"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=2\\quad(x=2),\\qquad\\min f(x)=-2\\quad(x=1)"
-        }
-      ],
       "id": "closed-interval-extrema-ready-closed-interval-extrema-1-v1",
       "lesson": "closed-interval-extrema",
       "stage": "ready",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          0
+        ],
+        "bounds": [
+          1,
+          2
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-2\\le x\\le-1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $2$（$x=-1$）、最小値 $-2$（$x=-2$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-2)=-2,\\quad f(-1)=2"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=2\\quad(x=-1),\\qquad\\min f(x)=-2\\quad(x=-2)"
-        }
-      ],
       "id": "closed-interval-extrema-ready-closed-interval-extrema-2-v1",
       "lesson": "closed-interval-extrema",
       "stage": "ready",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          0
+        ],
+        "bounds": [
+          -2,
+          -1
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x$ の閉区間 $0\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $0$（$x=0$）、最小値 $-2$（$x=1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(0)=0,\\quad f(1)=-2"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=0\\quad(x=0),\\qquad\\min f(x)=-2\\quad(x=1)"
-        }
-      ],
       "id": "closed-interval-extrema-guided-closed-interval-extrema-1-v1",
       "lesson": "closed-interval-extrema",
       "stage": "guided",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          0
+        ],
+        "bounds": [
+          0,
+          1
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-1\\le x\\le0$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $2$（$x=-1$）、最小値 $0$（$x=0$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-1)=2,\\quad f(0)=0"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=2\\quad(x=-1),\\qquad\\min f(x)=0\\quad(x=0)"
-        }
-      ],
       "id": "closed-interval-extrema-guided-closed-interval-extrema-2-v1",
       "lesson": "closed-interval-extrema",
       "stage": "guided",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          0
+        ],
+        "bounds": [
+          -1,
+          0
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x+1$ の閉区間 $0\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $3$（$x=2$）、最小値 $-1$（$x=1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(0)=1,\\quad f(1)=-1,\\quad f(2)=3"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=3\\quad(x=2),\\qquad\\min f(x)=-1\\quad(x=1)"
-        }
-      ],
       "id": "closed-interval-extrema-practice-closed-interval-extrema-1-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          1
+        ],
+        "bounds": [
+          0,
+          2
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-2\\le x\\le0$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $2$（$x=-1$）、最小値 $-2$（$x=-2$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-2)=-2,\\quad f(-1)=2,\\quad f(0)=0"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=2\\quad(x=-1),\\qquad\\min f(x)=-2\\quad(x=-2)"
-        }
-      ],
       "id": "closed-interval-extrema-practice-closed-interval-extrema-2-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          0
+        ],
+        "bounds": [
+          -2,
+          0
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-1\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $2$（$x=-1,2$）、最小値 $-2$（$x=1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-1)=2,\\quad f(1)=-2,\\quad f(2)=2"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=2\\quad(x=-1,2),\\qquad\\min f(x)=-2\\quad(x=1)"
-        }
-      ],
       "id": "closed-interval-extrema-practice-closed-interval-extrema-3-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          0
+        ],
+        "bounds": [
+          -1,
+          2
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x$ の閉区間 $-2\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $2$（$x=-1$）、最小値 $-2$（$x=-2,1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-2)=-2,\\quad f(-1)=2,\\quad f(1)=-2"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=2\\quad(x=-1),\\qquad\\min f(x)=-2\\quad(x=-2,1)"
-        }
-      ],
       "id": "closed-interval-extrema-practice-closed-interval-extrema-4-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          0
+        ],
+        "bounds": [
+          -2,
+          1
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=-x^{3}+3x$ の閉区間 $-2\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $2$（$x=-2,1$）、最小値 $-2$（$x=-1,2$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=-3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-2)=2,\\quad f(-1)=-2,\\quad f(1)=2,\\quad f(2)=-2"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=2\\quad(x=-2,1),\\qquad\\min f(x)=-2\\quad(x=-1,2)"
-        }
-      ],
       "id": "closed-interval-extrema-practice-closed-interval-extrema-5-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          -1,
+          0,
+          3,
+          0
+        ],
+        "bounds": [
+          -2,
+          2
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x+1$ の閉区間 $-1\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $3$（$x=-1$）、最小値 $-1$（$x=1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-1)=3,\\quad f(1)=-1"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=3\\quad(x=-1),\\qquad\\min f(x)=-1\\quad(x=1)"
-        }
-      ],
       "id": "closed-interval-extrema-practice-closed-interval-extrema-6-v1",
       "lesson": "closed-interval-extrema",
       "stage": "practice",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          1
+        ],
+        "bounds": [
+          -1,
+          1
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=-x^{3}+3x+1$ の閉区間 $0\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $3$（$x=1$）、最小値 $-1$（$x=2$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=-3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(0)=1,\\quad f(1)=3,\\quad f(2)=-1"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=3\\quad(x=1),\\qquad\\min f(x)=-1\\quad(x=2)"
-        }
-      ],
       "id": "closed-interval-extrema-review-closed-interval-extrema-1-v1",
       "lesson": "closed-interval-extrema",
       "stage": "review",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          -1,
+          0,
+          3,
+          1
+        ],
+        "bounds": [
+          0,
+          2
+        ]
+      }
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x+1$ の閉区間 $-2\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $3$（$x=-1,2$）、最小値 $-1$（$x=-2,1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-2)=-1,\\quad f(-1)=3,\\quad f(1)=-1,\\quad f(2)=3"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=3\\quad(x=-1,2),\\qquad\\min f(x)=-1\\quad(x=-2,1)"
-        }
-      ],
       "id": "closed-interval-extrema-review-closed-interval-extrema-2-v1",
       "lesson": "closed-interval-extrema",
       "stage": "review",
+      "family": "closed-interval-extrema",
       "repair": "candidates",
-      "answerInSteps": true
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          1
+        ],
+        "bounds": [
+          -2,
+          2
+        ]
+      }
     },
     {
       "family": "equation-root-count",
@@ -3519,35 +3363,23 @@
       "answerInSteps": true
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^3+3x^2-1$ の $-1\\le x\\le 1$ での最大値・最小値と、それをとる $x$ をすべて求めなさい。",
-      "answer": "最大値 $3$（$x=1$）、最小値 $-1$（$x=0$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "内部で最大・最小になるなら接線は水平です。$x=-2$ は区間外なので、内部の候補は $x=0$ だけです。",
-          "tex": "\\begin{aligned}f'(x)&=3x(x+2)=0\\\\x&=-2,0\\end{aligned}"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "両端では $f(-1)=1$、$f(1)=3$。区間内の候補 $x=0$ では $f(0)=-1$ です。"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "閉区間で連続なので最大値と最小値があります。右端では接線の傾きが $9$ でも最大になります。",
-          "tex": "\\begin{aligned}\\max f(x)&=3\\ (x=1)\\\\\\min f(x)&=-1\\ (x=0)\\end{aligned}"
-        }
-      ],
-      "repair": "signs-and-range",
       "id": "chapter-six-check-guided-closed-interval-extrema-1-v1",
       "lesson": "chapter-six-check",
       "stage": "guided",
-      "answerInSteps": true
+      "family": "closed-interval-extrema",
+      "repair": "signs-and-range",
+      "interval": {
+        "curve": [
+          1,
+          3,
+          0,
+          -1
+        ],
+        "bounds": [
+          -1,
+          1
+        ]
+      }
     },
     {
       "family": "average-rate",
@@ -3713,36 +3545,23 @@
       "variationSet": "chapter-six-check-practice"
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=x^{3}-3x+1$ の閉区間 $-1\\le x\\le2$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $3$（$x=-1,2$）、最小値 $-1$（$x=1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-1)=3,\\quad f(1)=-1,\\quad f(2)=3"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=3\\quad(x=-1,2),\\qquad\\min f(x)=-1\\quad(x=1)"
-        }
-      ],
-      "stage": "practice",
-      "repair": "signs-and-range",
       "id": "chapter-six-check-practice-closed-interval-extrema-1-v1",
       "lesson": "chapter-six-check",
-      "answerInSteps": true
+      "stage": "practice",
+      "family": "closed-interval-extrema",
+      "repair": "signs-and-range",
+      "interval": {
+        "curve": [
+          1,
+          0,
+          -3,
+          1
+        ],
+        "bounds": [
+          -1,
+          2
+        ]
+      }
     },
     {
       "family": "equation-root-count",
@@ -4003,36 +3822,23 @@
       "variationSet": "chapter-six-check-review"
     },
     {
-      "family": "closed-interval-extrema",
-      "kind": "paper",
-      "prompt": "$f(x)=-x^{3}+3x$ の閉区間 $-2\\le x\\le1$ における最大値・最小値と、それをとるすべての $x$ を求めなさい。",
-      "answer": "最大値 $2$（$x=-2,1$）、最小値 $-2$（$x=-1$）。",
-      "hints": [
-        "閉区間で、導関数が $0$ になる点のほかに何を調べますか。",
-        "区間の外にある点は除きます。同じ最大値や最小値をとる点が複数ないかも確かめます。"
-      ],
-      "steps": [
-        {
-          "title": "内部の候補を絞る",
-          "text": "微分可能な多項式では、内部で最大・最小となる点の導関数はゼロです。",
-          "tex": "f'(x)=-3(x+1)(x-1)=0\\quad\\Longleftrightarrow\\quad x=-1,1"
-        },
-        {
-          "title": "端点を加えて代入する",
-          "text": "指定区間の内部にない候補は入れず、両端点を加えます。",
-          "tex": "f(-2)=2,\\quad f(-1)=-2,\\quad f(1)=2"
-        },
-        {
-          "title": "全候補を比較する",
-          "text": "多項式は閉区間で連続なので最大・最小が存在します。同じ値をとる点もすべて残します。",
-          "tex": "\\max f(x)=2\\quad(x=-2,1),\\qquad\\min f(x)=-2\\quad(x=-1)"
-        }
-      ],
-      "stage": "review",
-      "repair": "signs-and-range",
       "id": "chapter-six-check-review-closed-interval-extrema-1-v1",
       "lesson": "chapter-six-check",
-      "answerInSteps": true
+      "stage": "review",
+      "family": "closed-interval-extrema",
+      "repair": "signs-and-range",
+      "interval": {
+        "curve": [
+          -1,
+          0,
+          3,
+          0
+        ],
+        "bounds": [
+          -2,
+          1
+        ]
+      }
     },
     {
       "family": "equation-root-count",

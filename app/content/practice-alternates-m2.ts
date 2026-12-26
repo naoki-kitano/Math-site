@@ -20,6 +20,7 @@ import {intersectionReview} from "./intersection-exercises";
 import {circleReview} from "./circle-exercises";
 import {lineGapReview} from "./line-gap-exercises";
 import {directionReview} from "./direction-exercises";
+import {intervalReview} from "./interval-values";
 import {areaReview} from "./area-exercises";
 import {lineReview} from "./line-exercises";
 import {logIntervalAlternates} from "./log-interval-review";
@@ -957,12 +958,7 @@ export const practiceAlternatesM2 = {
     answer: m`$f'(x)=2x-6$`,
   },
   // 章末確認：微分の考え
-  "chapter-six-check-guided-closed-interval-extrema-1-v1": {
-    kind: "paper", first:{title:"内部での候補を探す",text:m`区間の内部で最大・最小をとるなら $f'(x)=0$。$x=2$ は区間外なので、内部の候補は $x=0$ だけです。`,tex:m`f'(x)=3x(x-2)`}, prompt: m`$f(x)=x^3-3x^2+1$ の $-1\le x\le1$ での最大値・最小値と、それをとる $x$ をすべて求めなさい。`,
-    hint: m`内部で接線が水平になる点と両端で、関数の値を比べます。`,
-    title: "両端と内部の候補を比べる", reason: m`$f(-1)=-3$、$f(0)=1$、$f(1)=-1$。最大値は $1$（$x=0$）、最小値は $-3$（$x=-1$）です。`,
-    answer: m`最大値 $1$（$x=0$）、最小値 $-3$（$x=-1$）。`,
-  },
+  "chapter-six-check-guided-closed-interval-extrema-1-v1": intervalReview({curve:[1,-3,0,1],bounds:[-1,1]}),
   "chapter-six-check-practice-equation-root-count-1-v1": {
     kind: "paper", first:{title:"増減が変わる点",text:m`左辺を $f(x)$ とすると、導関数の符号は $x=0,2$ を境に正、負、正です。`,tex:m`f'(x)=3x(x-2)`}, prompt: m`$x^3-3x^2+4=0$ の異なる実数解の個数を、関数の増減から求めなさい。`,
     hint: m`左辺を $f(x)$ とし、増加する区間と減少する区間の境で、グラフが $x$ 軸のどちら側にあるか調べます。`,

@@ -226,6 +226,29 @@ export const focusedRepairs: FocusedRepair[] = [
   },
   {
     ids: [
+      "mc-parametric-elimination-line-4-v1", "mc-parametric-elimination-line-5-v1",
+      "mc-curves-check-mc-parametric-elimination-line-4-v1", "mc-curves-check-mc-parametric-elimination-line-5-v1",
+    ],
+    title: "候補の点に戻れるか",
+    text: m`例えば $x=t+1,\ y=t-1$ で $t$ が実数全体を動くとします。直線 $x=y+2$ 上のどの点でも $t=y+1$ とすれば、二つの式が同時に成り立ちます。`,
+  },
+  {
+    ids: [
+      "mc-parametric-elimination-range-4-v1", "mc-parametric-elimination-range-5-v1",
+      "mc-curves-check-mc-parametric-elimination-range-4-v1", "mc-curves-check-mc-parametric-elimination-range-5-v1",
+    ],
+    title: "減る座標の上限を求める",
+    text: m`$y=3-t$、$t>1$ なら、$t$ が増えるほど $y$ は減ります。$t=3-y>1$ より $-y>-2$。負の数で割るので $y<2$ です。`,
+  },
+  {
+    ids: [
+      "mc-curves-check-mc-parametric-elimination-range-2-v1", "mc-curves-check-mc-parametric-elimination-range-6-v1",
+    ],
+    title: "端の点に対応する値を確かめる",
+    text: m`$x=t^2,\ y=t+1$ で $0<t\leqq1$ なら $t=y-1$。$(0,1)$ には $t=0$ が必要なので通りません。$(1,2)$ は $t=1$ で通ります。`,
+  },
+  {
+    ids: [
       "mc-representation-check-mc-data-representation-pareto-2-v1", "mc-representation-check-mc-data-representation-pareto-6-v1",
     ],
     title: "初めて目標に届くところ",

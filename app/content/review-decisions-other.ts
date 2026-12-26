@@ -458,6 +458,52 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
       "mc-conics-check-mc-conic-shift-parabola-4-v1", "mc-conics-check-mc-conic-shift-parabola-5-v1",
     ],
   },
+  // 媒介変数の消去と範囲 / line
+  {
+    "一次式から消去し直線全体を得る": [
+      "mc-parametric-elimination-line-1-v1", "mc-parametric-elimination-line-2-v1",
+      "mc-parametric-elimination-line-3-v1", "mc-parametric-elimination-line-6-v1",
+      "mc-parametric-elimination-line-7-v1",
+    ],
+    "示された範囲が必要十分か確かめる": [
+      "mc-parametric-elimination-line-4-v1", "mc-parametric-elimination-line-5-v1",
+    ],
+  },
+  // 媒介変数の消去と範囲 / range
+  {
+    "片側の条件を消去後も残す": [
+      "mc-parametric-elimination-range-1-v1", "mc-parametric-elimination-range-2-v1",
+      "mc-parametric-elimination-range-3-v1", "mc-parametric-elimination-range-6-v1",
+      "mc-parametric-elimination-range-7-v1",
+    ],
+    "減少する座標に合わせて不等号を反転する": [
+      "mc-parametric-elimination-range-4-v1", "mc-parametric-elimination-range-5-v1",
+    ],
+  },
+  // 媒介変数と極座標の章末確認 / mc-parametric-elimination-line
+  {
+    "一次式から消去し直線全体を得る": [
+      "mc-curves-check-mc-parametric-elimination-line-2-v1", "mc-curves-check-mc-parametric-elimination-line-3-v1",
+      "mc-curves-check-mc-parametric-elimination-line-6-v1", "mc-curves-check-mc-parametric-elimination-line-7-v1",
+      "mc-curves-check-ready-1-v1", "mc-curves-check-guided-1-v1",
+    ],
+    "示された範囲が必要十分か確かめる": [
+      "mc-curves-check-mc-parametric-elimination-line-4-v1", "mc-curves-check-mc-parametric-elimination-line-5-v1",
+    ],
+  },
+  // 媒介変数と極座標の章末確認 / mc-parametric-elimination-range
+  {
+    "片側の条件を消去後も残す": [
+      "mc-curves-check-mc-parametric-elimination-range-3-v1", "mc-curves-check-mc-parametric-elimination-range-7-v1",
+      "mc-curves-check-ready-2-v1", "mc-curves-check-guided-2-v1",
+    ],
+    "減少する座標に合わせて不等号を反転する": [
+      "mc-curves-check-mc-parametric-elimination-range-4-v1", "mc-curves-check-mc-parametric-elimination-range-5-v1",
+    ],
+    "有限区間から両端の点とその開閉を求める": [
+      "mc-curves-check-mc-parametric-elimination-range-2-v1", "mc-curves-check-mc-parametric-elimination-range-6-v1",
+    ],
+  },
   // 数学的な表現の工夫の章末確認 / mc-data-representation-pareto
   {
     "累積比率が指定の値に達する項目を探す": [
