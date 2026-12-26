@@ -732,6 +732,144 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
       "ma-probability-check-ma-expected-profit-net-profit-8-v1",
     ],
   },
+  // ma-repeated-trials-binomial-condition
+  {
+    "一つの袋で最初の色の影響を調べる": [
+      "ma-repeated-trials-binomial-condition-1-v1", "ma-repeated-trials-binomial-condition-3-v1",
+      "ma-repeated-trials-binomial-condition-6-v1", "ma-repeated-trials-binomial-condition-8-v1",
+    ],
+    "独立な二つの袋の成功確率を比べる": [
+      "ma-repeated-trials-binomial-condition-2-v1", "ma-repeated-trials-binomial-condition-4-v1",
+      "ma-repeated-trials-binomial-condition-5-v1", "ma-repeated-trials-binomial-condition-7-v1",
+    ],
+  },
+  // ma-probability-check-ma-repeated-trials-binomial-condition
+  {
+    "一つの袋で最初の色の影響を調べる": [
+      "ma-probability-check-ma-repeated-trials-binomial-condition-3-v1", "ma-probability-check-ma-repeated-trials-binomial-condition-8-v1",
+    ],
+    "独立な二つの袋の成功確率を比べる": [
+      "ma-probability-check-ma-repeated-trials-binomial-condition-2-v1", "ma-probability-check-ma-repeated-trials-binomial-condition-7-v1",
+    ],
+  },
+  // ma-figure-angles-crossing-angles
+  {
+    "対頂角と隣の角の大きさを求める": [
+      "ma-figure-angles-crossing-angles-1-v1", "ma-figure-angles-crossing-angles-4-v1",
+      "ma-figure-angles-crossing-angles-6-v1", "ma-figure-angles-crossing-angles-7-v1",
+      "ma-figure-angles-crossing-angles-8-v1",
+    ],
+    "二角の大きさから位置が決まるか調べる": [
+      "ma-figure-angles-crossing-angles-2-v1", "ma-figure-angles-crossing-angles-3-v1",
+      "ma-figure-angles-crossing-angles-5-v1",
+    ],
+  },
+  // Chapter warm-up 2 needs another calculation at #7. Old records
+  // for #8 used an exact copy and cannot be counted as fresh evidence.
+  {
+    "対頂角と隣の角の大きさを求める": [
+      "ma-plane-geometry-check-ma-figure-angles-crossing-angles-7-v1", "ma-plane-geometry-check-ma-figure-angles-crossing-angles-8-v1",
+      "ma-plane-geometry-check-ready-2-v1", "ma-plane-geometry-check-guided-2-v1",
+    ],
+    "二角の大きさから位置が決まるか調べる": [
+      "ma-plane-geometry-check-ma-figure-angles-crossing-angles-2-v1", "ma-plane-geometry-check-ma-figure-angles-crossing-angles-3-v1",
+    ],
+  },
+  // ma-figure-angles-parallel-condition
+  {
+    "平行から同位角を求める": [
+      "ma-figure-angles-parallel-condition-3-v1", "ma-figure-angles-parallel-condition-4-v1",
+      "ma-figure-angles-parallel-condition-6-v1", "ma-figure-angles-parallel-condition-8-v1",
+    ],
+    "異なる同位角の例で判断する": [
+      "ma-figure-angles-parallel-condition-1-v1", "ma-figure-angles-parallel-condition-2-v1",
+      "ma-figure-angles-parallel-condition-5-v1", "ma-figure-angles-parallel-condition-7-v1",
+    ],
+  },
+  // ma-plane-geometry-check-ma-figure-angles-parallel-condition
+  {
+    "平行から同位角を求める": [
+      "ma-plane-geometry-check-ma-figure-angles-parallel-condition-3-v1", "ma-plane-geometry-check-ma-figure-angles-parallel-condition-8-v1",
+    ],
+    "異なる同位角の例で判断する": [
+      "ma-plane-geometry-check-ma-figure-angles-parallel-condition-2-v1", "ma-plane-geometry-check-ma-figure-angles-parallel-condition-7-v1",
+    ],
+  },
+  // ma-parallel-ratios-part-whole
+  {
+    "平行から部分と全体の比を求める": [
+      "ma-parallel-ratios-part-whole-1-v1", "ma-parallel-ratios-part-whole-3-v1",
+      "ma-parallel-ratios-part-whole-4-v1", "ma-parallel-ratios-part-whole-6-v1",
+      "ma-parallel-ratios-part-whole-7-v1",
+    ],
+    "点を動かして同じ比になるか比べる": [
+      "ma-parallel-ratios-part-whole-2-v1", "ma-parallel-ratios-part-whole-5-v1",
+      "ma-parallel-ratios-part-whole-8-v1",
+    ],
+  },
+  // ma-plane-geometry-check-ma-parallel-ratios-part-whole
+  {
+    "平行から部分と全体の比を求める": [
+      "ma-plane-geometry-check-ma-parallel-ratios-part-whole-3-v1", "ma-plane-geometry-check-ma-parallel-ratios-part-whole-7-v1",
+    ],
+    "点を動かして同じ比になるか比べる": [
+      "ma-plane-geometry-check-ma-parallel-ratios-part-whole-2-v1", "ma-plane-geometry-check-ma-parallel-ratios-part-whole-8-v1",
+    ],
+  },
+  // ma-cyclic-quadrilateral-cyclic-judgment
+  {
+    "対角の和から内接を判定する": [
+      "ma-cyclic-quadrilateral-cyclic-judgment-1-v1", "ma-cyclic-quadrilateral-cyclic-judgment-2-v1",
+      "ma-cyclic-quadrilateral-cyclic-judgment-4-v1", "ma-cyclic-quadrilateral-cyclic-judgment-5-v1",
+      "ma-cyclic-quadrilateral-cyclic-judgment-6-v1", "ma-cyclic-quadrilateral-cyclic-judgment-8-v1",
+    ],
+    "隣り合う角の和だけで内接を結論できるか考える": [
+      "ma-cyclic-quadrilateral-cyclic-judgment-3-v1", "ma-cyclic-quadrilateral-cyclic-judgment-7-v1",
+    ],
+  },
+  // ma-plane-geometry-check-ma-cyclic-quadrilateral-cyclic-judgment
+  {
+    "対角の和から内接を判定する": [
+      "ma-plane-geometry-check-ma-cyclic-quadrilateral-cyclic-judgment-2-v1", "ma-plane-geometry-check-ma-cyclic-quadrilateral-cyclic-judgment-8-v1",
+    ],
+    "隣り合う角の和だけで内接を結論できるか考える": [
+      "ma-plane-geometry-check-ma-cyclic-quadrilateral-cyclic-judgment-3-v1", "ma-plane-geometry-check-ma-cyclic-quadrilateral-cyclic-judgment-7-v1",
+    ],
+  },
+  // ma-circle-tangent-equal-tangents
+  {
+    "一方の接線の長さから他方を求める": [
+      "ma-circle-tangent-equal-tangents-1-v1", "ma-circle-tangent-equal-tangents-4-v1",
+    ],
+    "二接線の和から一本の長さを求める": [
+      "ma-circle-tangent-equal-tangents-2-v1", "ma-circle-tangent-equal-tangents-6-v1",
+      "ma-circle-tangent-equal-tangents-7-v1",
+    ],
+    "異なる外点からの接線を比べる": [
+      "ma-circle-tangent-equal-tangents-3-v1", "ma-circle-tangent-equal-tangents-5-v1",
+      "ma-circle-tangent-equal-tangents-8-v1",
+    ],
+  },
+  // ma-plane-geometry-check-ma-circle-tangent-equal-tangents
+  {
+    "二接線の和から一本の長さを求める": [
+      "ma-plane-geometry-check-ma-circle-tangent-equal-tangents-2-v1", "ma-plane-geometry-check-ma-circle-tangent-equal-tangents-7-v1",
+    ],
+    "異なる外点からの接線を比べる": [
+      "ma-plane-geometry-check-ma-circle-tangent-equal-tangents-3-v1", "ma-plane-geometry-check-ma-circle-tangent-equal-tangents-8-v1",
+    ],
+  },
+  // ma-congruence-similarity-congruence-condition
+  {
+    "二辺とその間の角で合同がいえるか調べる": [
+      "ma-congruence-similarity-congruence-condition-1-v1", "ma-congruence-similarity-congruence-condition-5-v1",
+    ],
+    "二辺に共通する頂点から間の角を特定する": [
+      "ma-congruence-similarity-congruence-condition-2-v1", "ma-congruence-similarity-congruence-condition-3-v1",
+      "ma-congruence-similarity-congruence-condition-4-v1", "ma-congruence-similarity-congruence-condition-6-v1",
+      "ma-congruence-similarity-congruence-condition-7-v1", "ma-congruence-similarity-congruence-condition-8-v1",
+    ],
+  },
   // 平面図形の性質の章末確認 / ma-area-ratios-squared-ratio
   {
     "面積の和を比で分ける": [

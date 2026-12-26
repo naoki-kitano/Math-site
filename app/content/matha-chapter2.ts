@@ -65,7 +65,7 @@ export const mathAProbabilityTopics=[
   example:{title:"表も裏も出る確率",prompt:m`公平な硬貨を三回投げます。前の結果は次の出方に影響しません。表も裏も出る確率は？`,steps:[
     {title:"",text:m`八通りの列は等確率です。表も裏も出るのは、表だけの列と裏だけの列を除いたときです。`,tex:m`1-\dfrac28=\dfrac34`,drawing:{kind:"event-comparison",task:{mode:"both-sides"}}},
   ]}},
- {...S("zero-one","起こらない・必ず起こるを調べる","さいころの目は一から六であり、それ以外の目は出ません。",[
+ {...S("zero-one","条件に合う目を数える","さいころの目は一から六であり、それ以外の目は出ません。",[
    p.dieBound(7,"以上"),p.dieBound(6,"以下"),p.dieBound(1,"未満"),p.dieBound(1,"以上"),
    p.dieBound(6,"以上"),p.dieBound(6,"より大きい"),p.dieBound(1,"以下"),
    p.dieBound(0,"より大きい"),p.dieBound(0,"以下")
@@ -141,8 +141,8 @@ export const mathAProbabilityTopics=[
   ]}},
  {...S("binomial-condition","公式の条件を確かめる","独立と一定の成功確率を、袋の中身で確かめます。",[
     p.repeatAllowed(3,2,true),p.repeatAllowed(4,2,false),p.twoBags(1,2,2,3),
-    p.repeatAllowed(2,3,false),p.twoBags(3,1,6,2),p.repeatAllowed(2,4,true),
-    p.repeatAllowed(5,2,false),p.twoBags(2,3,4,6),p.twoBags(2,1,3,2)
+    p.repeatAllowed(2,3,false),p.twoBags(3,1,6,2),p.twoBags(2,1,3,2),
+    p.repeatAllowed(5,2,false),p.twoBags(2,3,4,6),p.repeatAllowed(4,4,true)
   ]),
   example:{title:"反復試行の公式を使えるか",prompt:m`赤玉二個、青玉一個を戻さずに一個ずつ等確率で引きます。三回のうち赤が二回出る確率に、反復試行の公式を使えますか。`,steps:[
     {title:"",text:m`赤を引くと残り二個のうち一個が赤、青を引くと残りは両方とも赤です。独立でないので公式は使えません。`,drawing:{kind:"trial-cases",task:{mode:"keep-out"}}},

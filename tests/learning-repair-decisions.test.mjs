@@ -72,6 +72,28 @@ test("two originals with dedicated reviews need an explicit reason to share cred
   }
 });
 
+test("the next question keeps the same decision when the mathematical setup changes",()=>{
+ const warm="ma-plane-geometry-check-ready-2-v1";
+ assert.equal(reviewAlternateFor(warm).id,"ma-plane-geometry-check-ma-figure-angles-crossing-angles-7-v1");
+ const tests=[
+  ["ma-figure-angles-crossing-angles",3,"対頂角か、隣り合う角か"],
+  ["ma-figure-angles-parallel-condition",7,"一例"],
+  ["ma-parallel-ratios-part-whole",2,"二通り"],
+  ["ma-cyclic-quadrilateral-cyclic-judgment",3,"この二角の和"],
+  ["ma-circle-tangent-equal-tangents",3,"OQ="],
+  ["ma-circle-tangent-equal-tangents",2,"PT+PU="],
+  ["ma-repeated-trials-binomial-condition",2,"各袋から独立"],
+  ["ma-repeated-trials-binomial-condition",3,"最初の玉は"],
+ ];
+ for(const [key,n,cue] of tests){
+  for(const prefix of ["",key.startsWith("ma-repeated")?"ma-probability-check-":"ma-plane-geometry-check-"]){
+   const id=prefix+key+"-"+n+"-v1",target=exerciseById[id];
+   assert.ok(target.prompt.includes(cue),id);
+   const question=reviewAlternateFor(id);
+   assert.ok(question.prompt.includes(cue)&&question.id!==id,id+" → "+question.id);
+  }
+ }
+});
 test("a counterexample to convergence is checked with a counterexample, not a squeeze calculation",()=>{
   const source=exerciseById["m3-sequence-squeeze-8-v1"];
   const alt=reviewAlternateFor(source.id);

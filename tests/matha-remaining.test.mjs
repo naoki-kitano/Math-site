@@ -9,6 +9,85 @@ const lessons=[...p.mathAChapter2Lessons,...g.mathAChapter3Lessons,...s.mathACha
 const exercises=[...p.mathAChapter2Exercises,...g.mathAChapter3Exercises,...s.mathAChapter4Exercises,...i.mathAChapter5Exercises];
 const strings=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(strings):x&&typeof x==='object'?Object.values(x).flatMap(strings):[];
 
+test('distinguish adjacent angles, opposite angles and the perpendicular boundary',()=>{
+ const group=id=>exercises.filter(q=>q.family===id);
+ const pairs=group("crossing-angles").filter(q=>q.prompt.includes("判定できますか"));
+ assert.equal(pairs.length,3);
+ for(const q of pairs){
+  const [a,b]=q.prompt.match(/\d+/g).map(Number);
+  assert.ok(a===b||a+b===180);
+  assert.ok(q.answer.includes(a===b?(a===90?"位置は決まりません":"対頂角です"):"隣り合います"),q.id);
+ }
+ const checks=group("cyclic-judgment");
+ assert.ok(checks.some(q=>q.prompt.includes("angle B")));
+ for(const q of checks){
+  const [a,b]=q.prompt.match(/\d+/g).map(Number);
+  if(q.prompt.includes("angle B")){
+   assert.equal(a+b,180);assert.notEqual(a+a,180);
+   assert.ok(q.answer.includes("平行四辺形")&&q.answer.includes(`=${a+a}^`),q.id);
+  }else assert.ok(q.answer.includes(a+b===180?"逆から円に内接します":"内接しません"),q.id);
+ }
+});
+test('use the endpoints to locate every maximum and the shared vertex of a pair of sides',()=>{
+ const sizes=new Set();
+ for(const q of exercises.filter(q=>q.family==="opposite-angle")){
+  const sides=q.prompt.match(/\d+/g).map(Number);
+  const max=Math.max(...sides);
+  assert.ok(2*max<sides.reduce((a,b)=>a+b),q.id);
+  const names=["C","A","B"].filter((_,i)=>sides[i]===max);
+  sizes.add(names.length);
+  assert.deepEqual([...q.answer.matchAll(/\\angle ([ABC])/g)].map(m=>m[1]),names,q.id);
+ }
+ assert.equal(sizes.size,3);
+ const hinges=exercises.filter(q=>q.family==="congruence-condition"&&q.prompt.includes("どの角どうし"));
+ assert.equal(hinges.length,6);
+ assert.equal(new Set(hinges.map(q=>q.answer.split("なので、").at(-1))).size,hinges.length);
+ for(const q of hinges){
+  const [,a,b,c,d]=q.prompt.match(/([ABC]{2})=([PQR]{2})=\d+,([ABC]{2})=([PQR]{2})=/);
+  const common=(x,y)=>[...x].find(t=>y.includes(t));
+  assert.ok(q.answer.includes(`\\angle ${common(a,c)}=\\angle ${common(b,d)}`),q.id);
+ }
+});
+test('compare tangent segments for one and two exterior points and recover a share from the total',()=>{
+ const cases=new Set();
+ for(const q of exercises.filter(q=>q.family==="equal-tangents")){
+  const [a,b]=q.prompt.match(/\d+/g).map(Number);
+  if(q.prompt.includes("OQ=")){
+   cases.add("different");
+   assert.ok(q.answer.includes(a>b?"$PT$ の方":"$QU$ の方"),q.id);
+  }else if(q.prompt.includes("PT+PU")){
+   cases.add("sum");
+   assert.ok(q.answer.includes(`PU=${a}\\div 2=${a/2}`),q.id);
+  }else{
+   cases.add("same");
+   assert.ok(q.answer.includes(`PU=PT=${a}`),q.id);
+  }
+ }
+ assert.equal(cases.size,3);
+ for(const q of exercises.filter(q=>q.family==="ratio-prep")){
+  const [n,a,b]=q.prompt.match(/\d+/g).map(Number);
+  const unit=n/(a+b);
+  assert.equal(q.steps.length,1,q.id);
+  for(const k of [a,b])assert.ok(q.answer.includes(`$${k}$ 個分は $${k*unit}$`),q.id);
+ }
+});
+test('give two sets of values satisfying the same conditions when a ratio or angle is undetermined',()=>{
+ const ratios=exercises.filter(q=>q.family==="part-whole"&&q.prompt.includes("二通り"));
+ assert.equal(ratios.length,3);
+ for(const q of ratios){
+  const [,n,a,b]=q.prompt.match(/AC=(\d+).*AE=(\d+).*AE=(\d+)/).map(Number);
+  assert.ok(0<a&&a<b&&b<n,q.id);
+  const results=[...q.answer.matchAll(/AE:EC=(\d+):(\d+)/g)];
+  assert.equal(results.length,2);
+  for(const [i,x] of [a,b].entries())assert.equal(results[i][1]*(n-x),results[i][2]*x,q.id);
+  assert.match(q.answer,/決まりません/);
+ }
+ for(const q of exercises.filter(q=>q.family==="parallel-condition"&&q.prompt.includes("一例"))){
+  const a=+q.prompt.match(/\d+/)[0];
+  const [x,y]=q.answer.match(/\d+/g).map(Number);
+  assert.ok(x===a&&y!==a&&y>0&&y<180,q.id);
+ }
+});
 test('the longest-side example places the three given lengths on the corresponding sides',async()=>{
  const {loadDisplay}=await import('../scripts/test-display-module.mjs');
  const {sideShape}=await loadDisplay('TriangleSides');

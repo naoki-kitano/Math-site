@@ -1,12 +1,12 @@
 import {mathAOpening} from "./matha-opening";
-import {topic,chapterCheck,m,skill,range,q,addRepairExample} from "./matha-authoring";
+import {topic,chapterCheck,m,skill,range,q,solved,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import * as g from "./matha-geometry-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const sections=["対応と比","三角形の性質","円の性質","短い証明"];
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("平面図形の性質","ma-"+slug,title,description,intro,rule,skills,g.geoPrep,section);
 const ratios=[[2,3],[3,5],[1,4],[3,4],[1,3],[2,5],[4,5],[1,2],[3,7]];
-const triples=[[3,4,5],[5,3,4],[4,5,3],[5,12,13],[13,5,12],[12,13,5],[6,8,10],[10,6,8],[8,10,6]];
+const triples=[[3,4,5],[5,3,4],[4,5,5],[5,12,13],[13,5,12],[7,7,7],[6,8,10],[8,5,8],[8,10,6]];
 const angles=[50,40,60,80,100,120,70,110,130];
 const bisectors=[[6,9,10],[4,6,8],[3,6,7],[5,7,8],[6,8,10],[5,10,12],[4,8,10],[6,9,12],[8,12,15]];
 const ratios4=[[2,3,3,4],[1,2,3,1],[2,1,1,3],[1,3,2,1],[3,2,1,2],[2,5,3,2],[3,4,2,3],[1,4,3,2],[2,3,1,4]];
@@ -20,11 +20,14 @@ export const mathAGeometryTopics=[
   example:{title:"三つの内角を一直線に並べる",prompt:m`三角形 $ABC$ で $\angle A=54^\circ$、$\angle B=64^\circ$ です。$\angle C$ とその理由は？`,steps:[
     {title:"",text:m`$C$ を通る $AB$ の平行線を引くと、錯角が等しいので三つの内角が一直線に並びます。`,tex:m`\angle C=180^\circ-54^\circ-64^\circ=62^\circ`,drawing:{kind:"corner",task:{a:54,b:64,cross:false}}},
   ]}},
- {...S("crossing-angles","一直線の角から求める","隣り合う角の和が平角なので、対頂角も等しくなります。",[50,40,60,80,100,120,70,110,137].map(g.crossing)),
+ {...S("crossing-angles","対頂角と隣の角を比べる","対頂角は等しく、隣り合う角の和は平角です。どちらが成り立つかを確かめます。",[
+   g.crossing(50),g.crossing(40),g.anglePair(50,130),g.anglePair(90,90),g.crossing(100),
+   g.anglePair(110,110),g.crossing(70),g.crossing(80),g.crossing(137)
+  ]),
   example:{title:"向かい合う角と隣の角",prompt:m`$\angle ACB=62^\circ$ です。二辺を $C$ の先に延ばし、この角の対頂角と隣の角を理由とともに求めなさい。`,steps:[
     {title:"",text:m`半回転で二直線は元の直線に重なるので、対頂角も $62^\circ$ です。隣の角とは一直線の角を作ります。`,tex:m`180^\circ-62^\circ=118^\circ`,drawing:{kind:"corner",task:{a:54,b:64,cross:true}}},
   ]}},
- {...S("parallel-condition","平行という条件を確かめる","錯角や同位角の等しさは、平行条件に基づきます。",range(9).map(i=>q(m`二直線を一本の直線が横切ります。一方の同位角が $${40+i*5}^\circ$ です。二直線が${i%2?"平行かどうか不明":"平行"}のとき、もう一方の同位角は決まりますか。理由も答えなさい。`,i%2?"決まりません。平行という条件がないからです。":m`$${40+i*5}^\circ$。平行線の同位角は等しいからです。`,"同位角の位置が対応しているだけでなく、平行が分かっているか確かめます。",i%2?"角が与えられていない方の直線を傾けると、求める角は変わります。条件が足りません。":"平行な二直線を横切る直線がつくる同位角は等しいので、与えられた角の値を使えます。"))),
+ {...S("parallel-condition","平行の条件を確かめる","平行な二直線を一本の直線が横切ると、同位角は等しくなります。",range(9).map(i=>g.corresponding(40+i*5,[0,3,4,6,8].includes(i)))),
   example:{title:"同じ位置の角は等しいか",prompt:m`平行な二直線を一本の直線が横切ります。同位角の一方が $62^\circ$ のとき、もう一方の角 $x$ とその理由は？`,steps:[
     {title:"",text:m`上の交点を下の交点まで平行移動すると、平行な二直線が重なります。同位角は重なるので等しくなります。`,tex:m`x=62^\circ`,drawing:{kind:"figure-match",task:{mode:"parallel"}}},
   ]}}
@@ -38,7 +41,11 @@ export const mathAGeometryTopics=[
   example:{title:"頂点の順から倍率を読む",prompt:m`$\triangle ABC\sim\triangle DEF$ で $AB=6,\, BC=10,\, EF=15$ です。辺の対応を示し、$DE=x$ を求めなさい。`,steps:[
     {title:"",text:m`$BC$ と $EF$ が対応するので倍率は $\frac{15}{10}$。$AB$ と $DE$ にも同じ倍率を使います。`,tex:m`\textcolor{#936114}{DE}=6\times\textcolor{#176c82}{\dfrac{15}{10}}=9`,drawing:{kind:"figure-match",task:{mode:"scale"}}},
   ]}},
- {...S("congruence-condition","合同条件の不足を調べる","二辺の長さだけでなく、それらの間の角まで決まるかを確認します。",ratios.map(([a,b],i)=>g.congruence(a,b,i%2===0))),
+ {...S("congruence-condition","合同条件の不足を調べる","二辺の長さだけでなく、それらの間の角まで決まるかを確認します。",[
+    g.congruence(2,3,true),g.congruence(3,5,false),g.includedAngle(3,4,"BAC","PQR"),
+    g.includedAngle(4,5,"ABC","QPR"),g.includedAngle(2,5,"ACB","PRQ"),g.missingAngle(),
+    g.includedAngle(7,3,"ABC","PRQ"),g.includedAngle(3,7,"ACB","PQR"),g.includedAngle(6,8,"BAC","QPR")
+  ]),
   example:{title:"二辺とその間の角",prompt:m`二つの三角形で、対応する二辺の長さがどちらも $2$ と $3$ です。その間の角も等しければ合同ですか。理由も答えなさい。`,steps:[
     {title:"",text:m`長さ $3$ の辺を重ねても、長さ $2$ の辺の先は動きます。間の角も合わせれば頂点が重なるので、合同です。`,drawing:{kind:"figure-match",task:{mode:"hinge"}}},
   ]}}
@@ -52,7 +59,8 @@ export const mathAGeometryTopics=[
   example:{title:"小さい三角形から全体へ",prompt:m`$\triangle ABC$ で $D,E$ は辺 $AB,AC$ の内点。$DE\parallel BC$ で $AD=3,DB=2,AE=6$ なら $AC$ は？`,steps:[
     {title:"",text:m`平行線の同位角から $\triangle ADE\sim\triangle ABC$。$AD$ が $3$、$AB$ が $5$ なので、倍率は $\frac53$ です。`,tex:m`AC=6\times\dfrac53=10`,drawing:{kind:"parallel-cut",task:{mode:"length"}}},
   ]}},
- {...S("part-whole","部分の比と全体の比を区別する","平行があるときだけ、相似比をこの形で使います。",ratios.map(([a,b],i)=>g.partRatio(a,b,i%3!==2))),
+ {...S("part-whole","部分の比と全体の比を区別する","平行があるときだけ、相似比をこの形で使います。",ratios.map(([a,b],i)=>
+    i%3===2?g.movePoint(a,b,5+i,(i+1)/3+1):g.partRatio(a,b))),
   example:{title:"比が決まるための条件",prompt:m`$\triangle ABC$ の辺 $AB,AC$ の内点を $D,E$ とします。$AD=3,DB=2$ だけで $AE:EC$ は決まりますか。$DE\parallel BC$ なら？`,steps:[
     {title:"",text:m`決まりません。$D$ を固定しても、$E$ は $E'$ の位置にも動かせます。`,drawing:{kind:"parallel-cut",task:{mode:"free"}}},
     {title:"",text:m`平行なら相似で $AE:AC=3:5$。残りは二つ分なので $AE:EC=3:2$ です。`,drawing:{kind:"parallel-cut",task:{mode:"parts"}}},
@@ -198,7 +206,8 @@ export const mathAGeometryTopics=[
   example:{title:"向かい合う角と弧",prompt:m`円に内接する凸四角形 $ABCD$ で、$\angle A=68^\circ$ のとき、$\angle C$ は？`,steps:[
     {title:"",text:m`$A,C$ が見込む二つの弧 $BD$ を合わせると一周です。二角の和は $180^\circ$ なので、$\angle C=180^\circ-68^\circ=112^\circ$ です。`,drawing:{kind:"angle-arcs",task:{mode:"cyclic"}}},
   ]}},
- {...S("cyclic-judgment","対角の和から内接を判定する","凸四角形という条件の下で逆を使います。",angles.map((a,i)=>g.cyclic(a,180-a+(i%3===2?10:0),true))),
+ {...S("cyclic-judgment","対角の和から内接を判定する","凸四角形という条件の下で逆を使います。",angles.map((a,i)=>
+   i===3||i===7?g.adjacentAngles(a):g.cyclic(a,180-a+(i===2?10:i===5?-10:i===8?1:0),true))),
   example:{title:"四点は同じ円周上にあるか",prompt:m`凸四角形 $ABCD$ で $\angle A=68^\circ$、$\angle C=86^\circ$ です。円に内接しますか。理由も答えなさい。`,steps:[
     {title:"",text:m`内接するなら対角の和は $180^\circ$ です。$68^\circ+86^\circ=154^\circ$ なので内接しません。`,drawing:{kind:"angle-arcs",task:{mode:"test"}}},
   ]}}
@@ -212,7 +221,10 @@ export const mathAGeometryTopics=[
   example:{title:"接点に半径を引く",prompt:m`円 $O$ の外の点 $P$ から接線 $PT$ を引きます。$T$ が接点で $OP=15$、$OT=12$ のとき、$PT$ は？`,steps:[
     {title:"",text:m`接点で $OT\perp PT$。斜辺は $OP$ なので、三平方の定理より $PT=\sqrt{15^2-12^2}=9$ です。`,drawing:{kind:"tangent-contact",task:{mode:"leg"}}},
   ]}},
- {...S("equal-tangents","二本の接線を合同で比べる","同じ円・同じ外点という条件が必要です。",range(9,3).map(g.equalTangents)),
+ {...S("equal-tangents","接線の長さを比べる","同じ外点なら、二つの直角三角形は合同です。外点が違うときは、斜辺の長さを比べます。",[
+   g.equalTangents(3),g.equalTangents(4),g.equalTangents(7,true),g.tangentComparison(8,12),
+   g.equalTangents(5),g.tangentComparison(13,10),g.equalTangents(9,true),g.equalTangents(8,true),g.tangentComparison(6,9)
+  ]),
   example:{title:"二つの接点を重ねる",prompt:m`円 $O$ の外の点 $P$ から引いた二本の接線の接点を $T,U$ とします。$PT=12$ のとき、$PU$ と理由は？`,steps:[
     {title:"",text:m`接点に半径を引くと、斜辺 $OP$ を共有する二つの直角三角形ができます。$OT=OU$ で合同なので、$PU=PT=12$ です。`,drawing:{kind:"tangent-contact",task:{mode:"reflect"}}},
   ]}}
@@ -314,10 +326,10 @@ function combinedArea(scale:number):Q{
 }
 function compareTangents(r:number,s:number,d:number):Q{
  const diff=r-s;
- return q(m`半径 $${r},${s}$、中心間距離 $${d}$ の二円に外共通接線と内共通接線を引きます。接点間の長さが長い方を理由とともに答え、その長さを求めなさい。`,
-  m`外共通接線で、長さは $${Math.sqrt(d*d-diff*diff)}$ です。`,
+ return solved(m`半径 $${r},${s}$、中心間距離 $${d}$ の二円に外共通接線と内共通接線を引きます。接点間の長さが長い方を理由とともに答え、その長さを求めなさい。`,
+  m`外共通接線の方が長くなります。長さは $\sqrt{${d}^2-${diff}^2}=${Math.sqrt(d*d-diff*diff)}$ です。`,
   "二つの直角三角形で、斜辺が同じときに他の二辺の長さがどう変わるか考えます。",
-  m`斜辺はどちらも $${d}$。半径の差 $${diff}$ は和 $${r+s}$ より小さいので、もう一辺は差を使う外共通接線の方が長くなります。$\sqrt{${d}^2-${diff}^2}=${Math.sqrt(d*d-diff*diff)}$ です。`);
+  m`斜辺はどちらも $${d}$。半径の差 $${diff}$ は和 $${r+s}$ より小さいので、もう一辺は差を使う外共通接線の方が長くなります。長さは $\sqrt{${d}^2-${diff}^2}=${Math.sqrt(d*d-diff*diff)}$ です。`);
 }
 function chooseConverse(outer:boolean):Q{
  const item=q(m`三角形 $ABC$ で $D,E$ はそれぞれ辺 $BC,CA$ の内部、$F$ は${outer?"辺 $AB$ の $B$ 側の延長上":"辺 $AB$ の内部"}です。$BD:DC=1:2$、$CE:EA=2:5$、$AF:FB=5:1$ です。チェバの定理の逆から $AD,BE,CF$ が一点で交わるといえますか。理由も答えなさい。`,
@@ -327,7 +339,7 @@ function chooseConverse(outer:boolean):Q{
  item.steps=[
   {title:"分点の位置を確かめる",text:outer?"$D,E$ は辺の内点ですが、$F$ は $B$ 側の延長上です。":"三点とも辺の内部にあります。",
    drawing:{kind:"cevian",task:{bd:1,dc:2,ce:2,ea:5,external:outer,given:{af:5,fb:1}}}},
-  {title:"比の積と配置を合わせて判断する",text:m`$\frac12\cdot\frac25\cdot5=1$。`+(outer?
+  {title:"比の積と点の位置を比べる",text:m`$\frac12\cdot\frac25\cdot5=1$。`+(outer?
     "いえません。$F$ だけが外点なので、メネラウスの定理の逆から分かるのは $D,E,F$ が一直線上にあることです。":
     "いえます。三点が内点なので、チェバの定理の逆より $AD,BE,CF$ は一点で交わります。")},
  ];

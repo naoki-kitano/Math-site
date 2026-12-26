@@ -37,19 +37,60 @@ const checked=(x:Q,kind:string,args:number[])=>{
  x.model={kind,args};x.steps=steps[kind]?.();x.answerInSteps=true;geoAudit.push({q:x,kind,args});return x;
 };
 export function angle(a:number,b:number):Q{return checked(q(m`三角形 $ABC$ で $\angle A=${a}^\circ,\angle B=${b}^\circ$。$\angle C$ と理由を答えなさい。`,m`$${180-a-b}^\circ$。三角形の内角の和は $180^\circ$ だからです。`,m`三つの内角で $180^\circ$。分かっている二角がそのうちの何度分かを考えます。`,m`$\angle C=180^\circ-(${a}^\circ+${b}^\circ)=${180-a-b}^\circ$。`,180-a-b),"angle",[a,b]);}
-export function crossing(a:number):Q{return q(m`交わる二直線の一つの角が $${a}^\circ$ です。その対頂角と、それに隣り合う角を求め、理由も書きなさい。`,m`対頂角 $${a}^\circ$、隣の角 $${180-a}^\circ$。対頂角は等しく、一直線の角は $180^\circ$ です。`,"隣の角との和が平角になることを使います。",m`隣角は $180^\circ-${a}^\circ=${180-a}^\circ$。元の角と向かい合う角も、その隣角の補角なので $${a}^\circ$ になり、対頂角が等しいと分かります。`);}
+export function crossing(a:number):Q{
+ return explained(m`交わる二直線の一つの角が $${a}^\circ$ です。その対頂角と、それに隣り合う角を求め、理由も書きなさい。`,
+  "一直線をつくる二つの角を探します。",
+  m`隣の角との和は $180^\circ$ なので、隣の角は $180^\circ-${a}^\circ=${180-a}^\circ$。対頂角も同じ隣の角と合わせて $180^\circ$ になるので、元の角と同じ $${a}^\circ$ です。`);
+}
+export function anglePair(a:number,b:number):Q{
+ if(a!==b&&a+b!==180)throw Error("Incompatible angles at a crossing");
+ const decision=a!==b?m`対頂角なら等しいはずです。この二つは大きさが違い、$${a}^\circ+${b}^\circ=180^\circ$ なので隣り合います。`:
+  a===90?m`二直線は垂直で、四つの角はすべて $90^\circ$。対頂角でも隣り合っていても同じなので、位置は決まりません。`:
+   m`隣り合うなら和は $180^\circ$ ですが、$${a}^\circ+${b}^\circ=${a+b}^\circ$。隣り合わないので対頂角です。`;
+ return explained(m`交わる二直線がつくる四つの角のうち、二つが $${a}^\circ$ と $${b}^\circ$ です。この二つが対頂角か、隣り合う角かを判定できますか。理由も答えなさい。`,
+  m`対頂角は等しく、隣り合う角の和は $180^\circ$ です。両方が成り立つことはありますか。`,decision);
+}
+export function corresponding(a:number,parallel:boolean):Q{
+ const decision=parallel?m`二直線が平行なら同位角は等しいので、もう一方も $${a}^\circ$ です。`:
+  m`平行なら同位角は $${a}^\circ$。ただし、もう一方の直線を傾ければ、例えば $${a+10}^\circ$ にもできます。一つに決まりません。`;
+ return explained(m`二直線を一本の直線が横切ります。一組の同位角の片方は $${a}^\circ$ です。`+
+   (parallel?"二直線が平行なら、もう片方は何度ですか。理由も答えなさい。":"もう片方は決まりますか。平行な場合の値を求め、ほかの値も可能なら一例を挙げなさい。"),
+  "同位角が等しくなる条件を確かめます。",decision);
+}
 export function similar(a:number,b:number,c:number):Q{return checked(q(m`$\triangle ABC\sim\triangle DEF$ で $AB=${a},BC=${b},DE=${c}$。$EF$ を求め、対応する辺も答えなさい。`,m`$AB$ と $DE$、$BC$ と $EF$ が対応し、$EF=${f(b*c,a)}$。`,"相似を表す頂点の順序を、同じ位置どうしで対応させます。",m`$A,B,C$ は順に $D,E,F$ に対応します。倍率は $\frac{DE}{AB}=\frac{${c}}{${a}}$。$EF=${b}\times\frac{${c}}{${a}}=${f(b*c,a)}$。`,b*c/a),"similar",[a,b,c]);}
 export function congruence(a:number,b:number,angleGiven:boolean):Q{
- return q(m`二つの三角形で、それぞれ対応する二辺が $${a}$ と $${b}$ です。${angleGiven?"その二辺の間の角も等しいと分かっています。":"角については何も分かっていません。"}合同といえますか。理由も答えなさい。`,
- angleGiven?"いえます。二組の辺とその間の角がそれぞれ等しいからです。":"いえません。二辺が同じでも、その間の角を変えると三つ目の辺が変わるからです。",
- "三角形の形を一つに決めるための条件がそろっているか確かめます。",
- angleGiven?"二辺の長さと、それらを開く角が決まると、残る頂点の位置が定まります。これは二辺とその間の角による合同条件です。":"同じ二本の棒を小さく開く場合と大きく開く場合を考えると、両端の距離は異なります。二辺だけでは合同条件を満たしません。");
+ return explained(m`二つの三角形で、それぞれ対応する二辺が $${a}$ と $${b}$ です。${angleGiven?"その二辺の間の角も等しいと分かっています。":"角については何も分かっていません。"}合同といえますか。理由も答えなさい。`,
+  "二辺を重ねるために、どこまで決める必要がありますか。",
+  angleGiven?"二組の辺とその間の角がそれぞれ等しいので、合同です。":"合同とは限りません。同じ長さの二本の棒でも、開く角を変えると両端の距離が変わるからです。");
+}
+export function includedAngle(a:number,b:number,first:string,other:string):Q{
+ const [s,t,u,v]=[first.slice(0,2),first.slice(1),other.slice(0,2),other.slice(1)];
+ const A=first[1],B=other[1];
+ return explained(m`$\triangle ABC$ と $\triangle PQR$ で $${s}=${u}=${a},${t}=${v}=${b}$ です。二組の辺とその間の角で合同を示すには、どの角どうしが等しいと分かればよいですか。`,
+  "それぞれの三角形で、二辺に共通する頂点を探します。",
+  m`$${s}$ と $${t}$ は $${A}$ で、$${u}$ と $${v}$ は $${B}$ で交わります。この二辺の間の角なので、$\angle ${A}=\angle ${B}$ です。`);
+}
+export function missingAngle():Q{
+ return explained(m`$\triangle ABC$ と $\triangle PQR$ で $AB=PQ,BC=QR$ です。$\angle A=45^\circ,\angle C=60^\circ$、$\angle Q=75^\circ$ なら合同といえますか。理由も答えなさい。`,
+  m`$AB$ と $BC$ の間の角を、内角の和から求めます。`,
+  m`$\angle B=180^\circ-45^\circ-60^\circ=75^\circ$。$\angle B=\angle Q$ なので、二組の辺とその間の角がそれぞれ等しく、合同です。`);
 }
 export function parallel(a:number,b:number,c:number):Q{return checked(q(m`三角形 $ABC$ の辺 $AB,AC$ の内部に $D,E$ を取り、$DE\parallel BC$ とします。$AD=${a},DB=${b},AC=${c}$ のとき $AE$ を求めなさい。`,m`$AE=${f(a*c,a+b)}$。`,"相似な三角形の、頂点から測った全体と部分を対応させます。",m`平行線の同位角と共通角から $\triangle ADE\sim\triangle ABC$。$AB=${a}+${b}=${a+b}$ なので $\frac{AE}{${c}}=\frac{${a}}{${a+b}}$。したがって $AE=${f(a*c,a+b)}$。`,a*c/(a+b)),"parallel",[a,b,c]);}
-export function partRatio(a:number,b:number,parallelGiven=true):Q{return q(m`三角形 $ABC$ で $D,E$ はそれぞれ辺 $AB,AC$ の内部、$AD:DB=${a}:${b}$ です。${parallelGiven?"$DE\\parallel BC$ が分かっています。":"平行であるかは分かりません。"}$AE:EC$ と $AE:AC$ を決められますか。理由も書きなさい。`,
- parallelGiven?m`$AE:EC=${a}:${b}$、$AE:AC=${a}:${a+b}$。平行線から相似が成り立つからです。`:"決められません。平行など、二つの三角形を相似とする条件が不足しています。",
- "部分どうしの比か、部分と全体の比かを区別します。平行条件も確認します。",
- parallelGiven?m`相似から $\frac{AE}{AC}=\frac{AD}{AB}=\frac{${a}}{${a+b}}$。残り $EC$ の比は $${b}$ なので、部分どうしは $${a}:${b}$。`:"$AD:DB$ で点 $D$ が決まっても、点 $E$ は辺 $AC$ 上で動かせます。したがって $AE:EC$ と $AE:AC$ は一つに決まりません。");}
+export function partRatio(a:number,b:number,parallelGiven=true):Q{
+ return explained(m`三角形 $ABC$ で $D,E$ はそれぞれ辺 $AB,AC$ の内部、$AD:DB=${a}:${b}$ です。${parallelGiven?"$DE\\parallel BC$ が分かっています。":"平行であるかは分かりません。"}$AE:EC$ と $AE:AC$ を決められますか。理由も書きなさい。`,
+  "平行なら、まず部分と全体の比を比べます。",
+  parallelGiven?m`$DE\parallel BC$ より $\triangle ADE\sim\triangle ABC$。$AE:AC=AD:AB=${a}:${a+b}$ です。全体の $${a+b}$ から $${a}$ を引くと残りは $${b}$ なので、$AE:EC=${a}:${b}$ です。`:
+   m`$AD:DB$ で $D$ が決まっても、$E$ は辺 $AC$ 上を動けます。$AE:EC$ も $AE:AC$ も一つには決められません。`);
+}
+export function movePoint(a:number,b:number,whole:number,step:number):Q{
+ const values=[step,step+1].map(k=>{
+  const d=gcd(k,whole-k);
+  return m`$AE=${k}$ なら $AE:EC=${k/d}:${(whole-k)/d}$`;
+ });
+ return explained(m`$\triangle ABC$ の辺 $AB$ 上に $AD:DB=${a}:${b}$ となる点 $D$ を取ります。$AC=${whole}$ です。辺 $AC$ 上の点 $E$ について、$AE=${step}$ と $AE=${step+1}$ の二通りで $AE:EC$ を求めなさい。$AD:DB$ だけでこの比は決まりますか。`,
+  m`$EC=AC-AE$。$D$ を変えずに、$E$ を動かせますか。`,
+  m`$EC=${whole}-AE$。${values[0]}、${values[1]} です。$D$ が同じでも $E$ の位置で比が変わるので、$AD:DB$ だけでは決まりません。`);
+}
 export function similarHeight(a:number,b:number){
  const scale=(n:number)=>n===1?"":String(n);
  return m`底辺を $${scale(a)}x,${scale(b)}x$ とおきます。相似なので、高さも同じ比で $${scale(a)}h,${scale(b)}h$ と書けます。`;
@@ -65,10 +106,14 @@ export function triangleExists(a:number,b:number,c:number):Q{
  m`$${a}+${b}=${a+b}$ と $${c}$ を比べます。`+(a+b===c?"等しい場合は一直線になり、三角形ではありません。":exists?"他の二つの和も、それぞれ残る辺より大きいので成立します。":"二辺をつないでも、最長辺の両端に届きません。"),+exists),"exists",[a,b,c]);
 }
 export function opposite(a:number,b:number,c:number):Q{
- const names=["C","A","B"],v=[a,b,c],max=Math.max(...v),big=names[v.indexOf(max)];
- return q(m`三角形 $ABC$ で $AB=${a},BC=${b},CA=${c}$ です。最大の角と、その判断の理由を答えなさい。`,m`$\angle ${big}$。最長辺の向かいの角だからです。`,
- "角をつくる二辺ではなく、その角の向かいにある辺を探します。",
- m`最長辺は $${["AB","BC","CA"][v.indexOf(max)]}=${max}$。三角形では長い辺の向かいの角ほど大きいので、$\angle ${big}$ が最大です。`);
+ const max=Math.max(a,b,c),sides=["AB","BC","CA"],vertices=["C","A","B"];
+ const indices=[0,1,2].filter(i=>[a,b,c][i]===max);
+ const longest=indices.map(i=>sides[i]).join("="),angles=indices.map(i=>m`$\angle ${vertices[i]}$`).join("、");
+ const decision=indices.length===3?"三辺がすべて等しいので、三つの角も等しく、":indices.length===2?
+  m`$${longest}=${max}$ が最長です。等しい二辺の向かいの角は等しく、残る角より大きいので、`:
+  m`最長辺は $${longest}=${max}$。長い辺の向かいの角ほど大きいので、`;
+ return explained(m`三角形 $ABC$ で $AB=${a},BC=${b},CA=${c}$ です。最大の角をすべて挙げ、理由も答えなさい。`,
+  "最長辺に含まれない頂点を探します。最長辺は一本とは限りません。",decision+angles+" が最大です。");
 }
 export function bisector(a:number,b:number,c:number,external=false):Q{
  if(!(a+b>c&&a+c>b&&b+c>a)||external&&b<=a)throw Error("Invalid bisector triangle");
@@ -161,21 +206,39 @@ export function circleAngle(a:number,opposite=false):Q{return q(opposite?m`同�
  m`$${opposite?180-a:a/2}^\circ$。`,opposite?"反対側の頂点は、互いに違う弧を見込んでいます。":"同じ弧に対する中心角と円周角を対応させます。",
  opposite?m`二つの弧の中心角の和は $360^\circ$。円周角はそれぞれ半分なので、和は $180^\circ$。よって $180^\circ-${a}^\circ=${180-a}^\circ$。`:
  m`同じ弧に対する円周角は中心角の半分なので、$\angle ACB=\frac{${a}^\circ}2=${a/2}^\circ$。`);}
-export function cyclic(a:number,b:number,judge=false):Q{return q(judge?m`凸四角形 $ABCD$ で $\angle A=${a}^\circ,\angle C=${b}^\circ$ です。この四角形は円に内接しますか。理由も答えなさい。`:m`円に内接する凸四角形 $ABCD$ で $\angle A=${a}^\circ$。$\angle C$ を求めなさい。`,
- judge?(a+b===180?"内接します。向かい合う角の和が平角なので、内接四角形の性質の逆を使えます。":"内接しません。向かい合う角の和が平角ではないからです。"):m`$\angle C=${180-a}^\circ$。`,
- "向かい合う角を選び、その和を確かめます。隣り合う角ではありません。",
- judge?m`$\angle A+\angle C=${a+b}^\circ$。凸四角形が円に内接するための必要十分条件は、この和が $180^\circ$ になることです。`:
- m`対角は、合わせて円一周の弧を見込みます。円周角の和は $180^\circ$ なので、$\angle C=180^\circ-${a}^\circ=${180-a}^\circ$。`);}
+export function cyclic(a:number,b:number,judge=false):Q{
+ if(!judge)return explained(m`円に内接する凸四角形 $ABCD$ で $\angle A=${a}^\circ$。$\angle C$ を求めなさい。`,
+  "向かい合う角が見込む二つの弧を合わせると、円一周です。",
+  m`向かい合う円周角の和は、一周の半分の $180^\circ$。$\angle C=180^\circ-${a}^\circ=${180-a}^\circ$ です。`);
+ return explained(m`凸四角形 $ABCD$ で $\angle A=${a}^\circ,\angle C=${b}^\circ$ です。この四角形は円に内接しますか。理由も答えなさい。`,
+  "向かい合う角の和を調べます。",
+  m`$\angle A+\angle C=${a}^\circ+${b}^\circ=${a+b}^\circ$。`+
+    (a+b===180?"対角の和が平角なので、内接四角形の性質の逆から円に内接します。":"対角の和が平角にならないので、円に内接しません。"));
+}
+export function adjacentAngles(a:number):Q{
+ if(a===90)throw Error("Use a non-rectangular parallelogram");
+ return explained(m`凸四角形 $ABCD$ で $\angle A=${a}^\circ,\angle B=${180-a}^\circ$ です。この二角の和が $180^\circ$ なので円に内接するといえますか。理由も答えなさい。`,
+  m`$\angle A$ の向かいはどの角ですか。平行四辺形でも考えてみます。`,
+  m`いえません。$A$ と $B$ は隣り合います。例えば、この二角をもつ平行四辺形では $\angle C=\angle A$。対角の和は $${a}^\circ+${a}^\circ=${a+a}^\circ$ で、$180^\circ$ になりません。`);
+}
 export function tangent(h:number,r:number):Q{
  const sq=h*h-r*r,s=Math.sqrt(sq);
  return checked(q(m`中心 $O$、半径 $${r}$ の円の外に点 $P$ があり、$OP=${h}$。$P$ からの接点を $T$ とするとき、接線の長さ $PT$ を求めなさい。`,
  m`$PT=${Number.isInteger(s)?s:`\\sqrt{${sq}}`}$。`,"中心と接点を結ぶと、接線に垂直な半径ができます。",
  m`$OT\perp PT$ なので三平方の定理より $PT^2=OP^2-OT^2=${h}^2-${r}^2=${sq}$。長さは正だから $PT=${Number.isInteger(s)?s:`\\sqrt{${sq}}`}$。`,s),"tangent",[h,r]);
 }
-export function equalTangents(n:number):Q{return q(m`同じ円の外の点 $P$ から二本の接線を引き、接点を $T,U$ とします。$PT=${n}$ なら $PU$ はいくつですか。理由も説明しなさい。`,
- m`$PU=${n}$。同じ外点からの二本の接線の長さは等しいからです。`,
- "中心から二つの接点と外点へ線を引き、二つの直角三角形を比べます。",
- m`中心を $O$ とすると、$\triangle OPT,\triangle OPU$ は直角三角形です。斜辺 $OP$ は共通、半径 $OT=OU$ なので合同。対応する辺より $PT=PU=${n}$。`);}
+export function equalTangents(n:number,sum=false):Q{
+ return explained(m`同じ円の外の点 $P$ から二本の接線を引き、接点を $T,U$ とします。${sum?m`$PT+PU=${2*n}$`:m`$PT=${n}$`} なら $PU$ はいくつですか。理由も説明しなさい。`,
+  "中心から二つの接点と外点へ線を引き、二つの直角三角形を比べます。",
+  m`接点で半径と接線は垂直です。中心を $O$ とすると、直角三角形 $OPT$ と $OPU$ は斜辺 $OP$ が共通で $OT=OU$ なので合同です。`+
+   (sum?m`$PT=PU$ より $PU=${2*n}\div 2=${n}$ です。`:m`対応する辺は等しいので、$PU=PT=${n}$ です。`));
+}
+export function tangentComparison(p:number,q:number):Q{
+ const longer=p>q?"PT":"QU";
+ return explained(m`円 $O$ の外に二点 $P,Q$ があり、$OP=${p},OQ=${q}$ です。それぞれから接線を引き、接点を $T,U$ とします。$PT$ と $QU$ のどちらが長いですか。理由も答えなさい。`,
+  "外点は別々です。接点に半径を引いて、二つの直角三角形を比べます。",
+  m`半径を $r$ とすると、接点で半径と接線は垂直なので $PT^2=${p}^2-r^2$、$QU^2=${q}^2-r^2$。同じ $r^2$ を引くので、中心から遠い点から引いた $${longer}$ の方が長くなります。`);
+}
 export function tangentChord(a:number,other=false):Q{return q(m`円上に異なる三点 $A,B,C$ があります。$A$ の接線の半直線 $AT$ は、直線 $AB$ に対して $C$ と反対側にあります。$\angle TAB=${a}^\circ$ のとき、${other?"$AT$ と反対向きの接線の半直線を $AS$ として、$\\angle SAB$":"$\\angle ACB$"}を求めなさい。`,
  m`$${other?180-a:a}^\circ$。`,other?"接線上の二つの半直線は、一直線をつくります。":"接線のどちら側との角かを確かめ、対応する円周角を探します。",
  other?m`$\angle SAB+\angle TAB=180^\circ$ なので $\angle SAB=${180-a}^\circ$。`:
@@ -215,7 +278,13 @@ export function commonTangent(r:number,s:number,d:number,inner=false):Q{
  inner?"二本の半径は接線の反対側なので、垂直方向の長さは和になります。":"二本の半径は接線の同じ側なので、垂直方向の長さは差になります。",
  m`半径は接線に垂直です。中心間を斜辺とする直角三角形をつくると、一辺は $${inner?`${r}+${s}`:`|${r}-${s}|`}=${leg}$。$${d}>${leg}$ なので接点間の長さは正です。三平方の定理で $\sqrt{${d}^2-${leg}^2}=${rootCalculation(sq)}$。`,Math.sqrt(sq)),"common",[r,s,d,+inner]);
 }
+function divideRatio(a:number,b:number,part:number):Q{
+ const whole=(a+b)*part;
+ return explained(m`$${whole}$ を $${a}:${b}$ に分けなさい。`,
+  m`全体は $${a}+${b}=${a+b}$ 個分です。まず一個分を求めます。`,
+  m`一個分は $${whole}\div(${a}+${b})=${part}$。$${a}$ 個分は $${a*part}$、$${b}$ 個分は $${b*part}$ です。`);
+}
 export const geoPrep=[
  skill("angle-prep","三角形の内角を確かめる","三角形の内角の和を使います。",angle(50,60),[angle(40,70),angle(35,65),angle(45,75)]),
- skill("ratio-prep","比から全体を分ける","比の和に全体が対応します。",q(m`$10$ を $2:3$ に分けなさい。`,"$4$ と $6$。",m`全体が $2+3=5$ 個分です。まず $1$ 個分の大きさを求めます。`,m`$1$ 個分は $10\div(2+3)=2$。$2$ 個分は $4$、$3$ 個分は $6$ です。`),[3,4,5].map(n=>q(m`$${5*n}$ を $2:3$ に分けなさい。`,m`$${2*n}$ と $${3*n}$。`,m`全体が $2+3=5$ 個分です。まず $1$ 個分の大きさを求めます。`,m`$1$ 個分は $${5*n}\div5=${n}$。$2$ 個分は $${2*n}$、$3$ 個分は $${3*n}$ です。`)))
+ skill("ratio-prep","比から全体を分ける","比の和に全体が対応します。",divideRatio(2,3,2),[divideRatio(2,3,3),divideRatio(3,4,4),divideRatio(5,3,2)])
 ];
