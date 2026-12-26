@@ -79,6 +79,19 @@ test('both expanded and vertex forms describe the actual parabola',()=>{
     assert.ok([expanded,vertex].includes(formula(id)),id);
   }
 });
+test('keep the parabola caption available to screen readers without repeating the answer above the drawing',async()=>{
+  const {createElement:h}=await import('react');
+  const {renderToStaticMarkup:render}=await import('react-dom/server');
+  const {default:Diagram}=await loadDisplay('Math1QuadraticAnswerDiagram');
+  for(const [id,graph] of Object.entries(math1QuadraticAnswerCases)){
+    const markup=render(h(Diagram,{exercise:exerciseById[id]}));
+    assert.doesNotMatch(markup,/<h3\b/,id);
+    const desc=markup.match(/<p id="([^"]+)" class="sr-only">/);
+    assert.ok(desc&&markup.includes('aria-describedby="'+desc[1]+'"'),id);
+    assert.ok(markup.includes((graph.a>0?'上':'下')+'向きに開く放物線'),id);
+    assert.ok(markup.includes('頂点')&&markup.includes('軸'),id);
+  }
+});
 test('the prompt, graph, asymptote and every labelled point describe the same function',()=>{
   for(const [id,{kind,base,dx,dy,tex,points,xRange,yRange}] of Object.entries(math2ExplogAnswerFigures)){
     const argument='x'+signed(-dx);
