@@ -1,5 +1,5 @@
 import {radicalPrompt,reserveRoots} from "./junior-squares";
-import {J,S,m,q,solved,ns,finish,explained,questionSet} from "./junior-authoring";
+import {J,S,m,solved,ns,finish,explained,questionSet} from "./junior-authoring";
 import {equationExtraBanks,squareCondition,generalQuadratic} from "./junior-equation-extra";
 const chapter="方程式と平方根の基礎",sec=["等式と方程式","平方根と二次方程式"];
 const equation=(n:number,fraction=false)=>solved(fraction?m`$\frac{x}3+1=${n+1}$ を解きなさい。`:m`$2x+3=${2*n+3}$ を解きなさい。`,m`$x=${fraction?3*n:n}$。`,fraction?m`$\frac x3$ だけを残すため、まず両辺から $1$ を引きます。`:m`$2x$ だけを残すため、まず両辺から $3$ を引きます。`,fraction?m`両辺から $1$ を引き $\frac x3=${n}$。両辺を $3$ 倍して $x=${3*n}$。元の左辺は $${n}+1=${n+1}$。`:m`両辺から $3$ を引き $2x=${2*n}$。両辺を $2$ で割り $x=${n}$。元の左辺は $2\times${n}+3=${2*n+3}$ で、右辺と一致します。`);

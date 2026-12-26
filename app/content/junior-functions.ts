@@ -1,4 +1,4 @@
-import {J,S,m,q,solved,ns,finish,explained,questionSet} from "./junior-authoring";
+import {J,S,m,solved,ns,finish,explained,questionSet} from "./junior-authoring";
 const chapter="座標と関数の基礎",sec=["座標と比例","一次関数と二乗"];
 const point=(n:number)=>explained(
  m`点 $P(${n},-2)$ の横の座標と縦の座標を答えなさい。`,
