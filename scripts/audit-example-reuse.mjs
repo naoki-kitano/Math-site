@@ -1,7 +1,7 @@
 // Rehearsal can be intentional. Flag candidates for editorial review, never
 // reject a question, alter its order or award a learner credit from a match.
 import {mkdir,readFile,writeFile} from "node:fs/promises";
-import {checkExampleDecisions,exampleReference} from "./example-decisions.mjs";
+import {checkExampleDecisions,exampleReference,precedingGuided} from "./example-decisions.mjs";
 import {loadContent} from "./content-module.mjs";
 import {catalogue,loadOperations} from "./test-display-module.mjs";
 import {calculationKeys,requestedCalculations} from "./review-overlap.mjs";
@@ -48,7 +48,7 @@ for(const l of lessons){
     const start=lessonStarts[slug];
     add("visual",slug,words([start.goal,...start.steps,start.check]));
   }
-  if(intro.mode!=="passage")add("notes",slug,words([...l.introduction,l.rule,math(l.ruleTex)]));
+  if(intro.mode!=="passage"&&path.basicsEntry==="basics")add("notes",slug,words([...l.introduction,l.rule,math(l.ruleTex)]));
   if(path.tasks.some(t=>t.id==="operation"))add("operation",slug,words(operation.frames.map(f=>typeof f==="string"?f:f.text)));
   for(const [i,e] of l.examples.entries())add("example",e.id??String(i+1),words([questionStatement(e),lines(e.steps)]),e);
   const guided=l.guidedAfterExamples?path.pairs.flat():originals.get(slug).filter(q=>q.stage==="guided");
@@ -59,19 +59,32 @@ for(const l of lessons){
 }
 
 const summary={lessons:lessons.length,sources:[...sources.values()].flat().length,
-  groups:Object.fromEntries(["practice","optional","review"].map(group=>
+  groups:Object.fromEntries(["guided","practice","optional","review"].map(group=>
     [group,{targets:0,recognizedCalculations:0,withExpressions:0,flags:0,questions:0}]))};
 for(const l of lessons){
   const {practice}=route.get(l.slug);
   const first=new Set(practiceForGroup(l,firstPracticeGroup(l),practice));
-  const compare=[...sources.get(l.slug)];
+  const priorLessons=[];
   if(chapter(l)){
     for(const earlier of lessons){
-      if(earlier.chapter===l.chapter&&!chapter(earlier))compare.push(...sources.get(earlier.slug));
+      if(earlier.chapter===l.chapter&&!chapter(earlier))priorLessons.push(...sources.get(earlier.slug));
     }
   }
-  for(const q of [...practice,...byLesson.get(l.slug).filter(q=>q.stage==="review")]){
-    const group=first.has(q)?"practice":q.stage==="review"?"review":"optional";
+  const here=sources.get(l.slug);
+  const after=[...here,...priorLessons];
+  const guided=precedingGuided(l,route.get(l.slug),here,originals.get(l.slug));
+  const guidedIds=new Set(guided.map(row=>row.question.id));
+  const expected=originals.get(l.slug).filter(q=>q.stage==="guided");
+  if(guided.length!==expected.length||expected.some(q=>!guidedIds.has(q.id))){
+    throw Error("Guided question missing or repeated in lesson order: "+l.slug);
+  }
+  const targets=[
+    ...guided.map(({question,earlier})=>({q:question,group:"guided",compare:[...earlier,...priorLessons]})),
+    ...[...practice,...byLesson.get(l.slug).filter(q=>q.stage==="review")].map(q=>({
+      q,group:first.has(q)?"practice":q.stage==="review"?"review":"optional",compare:after,
+    })),
+  ];
+  for(const {q,group,compare} of targets){
     const stats=summary.groups[group];
     stats.targets++;
     const prompt=questionStatement(q),key=repairKey(prompt);

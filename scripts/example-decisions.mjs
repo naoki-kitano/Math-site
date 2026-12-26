@@ -34,3 +34,33 @@ export function checkExampleDecisions(matches,retained,records,byId){
   const pending=rows.filter(row=>row.state!=="reviewed").map(row=>row.question);
   return {rows,pending,removed};
 }
+
+// Use the same task sequence as LessonView. An operation can come after
+// the first example. A later example can even reuse the guided result.
+export function precedingGuided(lesson, path, entries, items) {
+  const groups = new Map();
+  for (const row of entries) {
+    const key = row.stage === "example" || row.stage === "guided" ? row.stage + "/" + row.id
+      : row.stage === "warmup" || row.stage === "operation" ? row.stage : "basics";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  const earlier = [];
+  const add = key => earlier.push(...(groups.get(key) ?? []));
+  const result = [];
+  for (const {id} of path.tasks) {
+    if (id.startsWith("example-")) {
+      const i = Number(id.slice(8));
+      add("example/" + (lesson.examples[i].id ?? String(i+1)));
+    } else if (id.startsWith("guided-")) {
+      const questions = id === "guided-all" ? items.filter(q => q.stage === "guided") : path.pairs[Number(id.slice(7))];
+      for (const question of questions) {
+        result.push({question, earlier:earlier.slice()});
+        add("guided/" + question.id);
+      }
+    } else {
+      add(id);
+    }
+  }
+  return result;
+}
