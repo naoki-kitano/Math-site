@@ -12,6 +12,60 @@ export const focusedRepairsM3: FocusedRepair[] = [
     text: m`実数全体で傾きが常に $a$ なら、グラフは直線で、切片 $C$ は自由です。例えば $(5x+C)'=5$ なので $\int5\,dx=5x+C$。$C$ は任意の定数です。`,
   },
   {
+    ids: ["m3-domain-range-6-v1"],
+    title: "平方根の最小値を見る",
+    text: m`$y=\sqrt{x}+b$ では $x=0$ のとき $y=b$。$\sqrt{x}$ は $0$ 以上の値をすべてとるので、値域の下端は $b$ です。`,
+  },
+  {
+    ids: ["m3-domain-range-16-v1"],
+    title: "入力の端を含むか確かめる",
+    text: m`例えば $1\le x<4$ なら、平方根は増加するので $1\le\sqrt{x}<2$。$x=4$ を使えないため、$\sqrt{x}=2$ にはなりません。`,
+  },
+  {
+    ids: ["m3-geometric-sequence-limit-10-v1"],
+    title: "倍率より先に初項を見る",
+    text: m`次の項が前の項の $k$ 倍なら、$a_2=ka_1$、$a_3=k^2a_1$。$|k|>1$ でも、絶対値が増えるのは初項が $0$ でないときです。`,
+  },
+  {
+    ids: ["m3-recurrence-limit-4-v1"],
+    title: "繰り返しを式で確かめる",
+    text: m`$a_{n+1}=b-a_n$ なら $a_{n+2}=b-(b-a_n)=a_n$。最初の二つの値が同じかどうかで、定数列か交互に繰り返すかが決まります。`,
+  },
+  {
+    ids: [
+      "m3-recurrence-limit-6-v1", "m3-recurrence-limit-12-v1",
+    ],
+    title: "初項がそのまま次の項になるか",
+    text: m`$a_{n+1}=3a_n-8$ なら、$4$ を入れると $3\cdot4-8=4$ に戻ります。初項がこの値なら、同じ計算を繰り返しても値は変わりません。`,
+  },
+  {
+    ids: ["m3-recurrence-limit-8-v1"],
+    title: "固定点からの差を追う",
+    text: m`$a_{n+1}=3a_n-2$ なら $1$ を入れると $1$ に戻ります。両辺から $1$ を引くと $a_{n+1}-1=3(a_n-1)$。差の符号と、何倍になるかを見ます。`,
+  },
+  {
+    ids: ["m3-limit-and-value-6-v1"],
+    title: "点の左右の値で極限を調べる",
+    text: m`$f(a)$ がなくても、$a$ の左右での値は調べられます。両側から同じ実数に近づけば、その数が極限です。`,
+  },
+  {
+    ids: [
+      "m3-unknown-contact-practice-4-v1", "m3-unknown-contact-review-2-v1",
+    ],
+    title: "同じ傾きの接点をすべて探す",
+    text: m`傾き $m$ なら $f'(a)=m$ を解きます。解が複数あれば、それぞれの $a$ で $y-f(a)=m(x-a)$ を作り、同じ直線は一度だけ数えます。`,
+  },
+  {
+    ids: ["m3-mean-value-theorem-practice-6-v1"],
+    title: "条件を満たす点をすべて探す",
+    text: m`平均値の定理が保証するのは、条件を満たす点が少なくとも一つあることです。割線と同じ傾きになる解のうち、開区間に入るものをすべて残します。`,
+  },
+  {
+    ids: ["m3-velocity-acceleration-practice-4-v1"],
+    title: "静止と方向転換を区別する",
+    text: m`$v=0$ ならその瞬間は静止します。進む向きは速度の符号で決まるので、前後の符号まで比べます。例えば $v=t-3$ なら、$t=3$ の前は負、後は正です。`,
+  },
+  {
     ids: ["m3-function-input-8-v1"],
     title: "関数に入れる前と後",
     text: m`例えば $g(x)=x^2$。先に $3$ を足すと $g(x+3)=(x+3)^2$、後から足すと $g(x)+3=x^2+3$ です。`,

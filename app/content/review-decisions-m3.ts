@@ -45,9 +45,8 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
       "m3-domain-range-8-v1", "m3-domain-range-10-v1",
       "m3-domain-range-14-v1",
     ],
-    "平方根がとる範囲を使う": [
-      "m3-domain-range-6-v1", "m3-domain-range-16-v1",
-    ],
+    "平方根の最小値から値域を求める": ["m3-domain-range-6-v1"],
+    "入力の範囲と端の開閉を平方根の値域に移す": ["m3-domain-range-16-v1"],
     "逆数で出せない値を調べる": ["m3-domain-range-12-v1"],
   },
   // 分数関数のグラフを読む / condition
@@ -249,11 +248,11 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 等比数列の大きさと符号を見る / other
   {
-    "与えられた公比で収束を判定する": [
+    "初項が0でない数列の公比から振る舞いを調べる": [
       "m3-geometric-sequence-limit-2-v1", "m3-geometric-sequence-limit-4-v1",
       "m3-geometric-sequence-limit-6-v1", "m3-geometric-sequence-limit-8-v1",
-      "m3-geometric-sequence-limit-10-v1",
     ],
+    "初項が0のまま変わらないことを確かめる": ["m3-geometric-sequence-limit-10-v1"],
     "収束する公比の範囲を示す": ["m3-geometric-sequence-limit-12-v1"],
   },
   // 値の範囲ではさむ / shift
@@ -283,11 +282,11 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 無限等比級数の条件を確かめる / condition
   {
-    "指定された公比で収束を判定する": [
+    "公比から級数の収束を判定する": [
       "m3-geometric-series-2-v1", "m3-geometric-series-4-v1",
-      "m3-geometric-series-6-v1", "m3-geometric-series-8-v1",
-      "m3-geometric-series-12-v1",
+      "m3-geometric-series-6-v1", "m3-geometric-series-12-v1",
     ],
+    "初項が0の級数で部分和を確かめる": ["m3-geometric-series-8-v1"],
     "収束する公比の範囲を求める": ["m3-geometric-series-10-v1"],
   },
   // 部分和で消える項を見つける / split
@@ -310,10 +309,11 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 漸化式から収束を確かめる / verify
   {
-    "与えられた漸化式で収束を考える": [
-      "m3-recurrence-limit-4-v1", "m3-recurrence-limit-6-v1",
-      "m3-recurrence-limit-8-v1", "m3-recurrence-limit-12-v1",
+    "初項に戻る周期を見つける": ["m3-recurrence-limit-4-v1"],
+    "初項が漸化式の固定点か調べる": [
+      "m3-recurrence-limit-6-v1", "m3-recurrence-limit-12-v1",
     ],
+    "固定点からの差が拡大する向きを見る": ["m3-recurrence-limit-8-v1"],
     "極限の候補と収束の証明を区別する": ["m3-recurrence-limit-10-v1"],
   },
   // 数列と級数を自分で確かめる / term
@@ -342,9 +342,10 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   // 関数値と極限値 / point
   {
     "関数値と極限を別々に求める": [
-      "m3-limit-and-value-4-v1", "m3-limit-and-value-6-v1",
-      "m3-limit-and-value-10-v1", "m3-limit-and-value-12-v1",
+      "m3-limit-and-value-4-v1", "m3-limit-and-value-10-v1",
+      "m3-limit-and-value-12-v1",
     ],
+    "関数値のない点でも極限があるか調べる": ["m3-limit-and-value-6-v1"],
     "一点の値から極限が決まるか考える": ["m3-limit-and-value-8-v1"],
   },
   // 左右から近づく極限 / absolute
@@ -395,10 +396,10 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 無限遠と式の主要項 / root
   {
-    "根号の差を有理化する": [
-      "m3-limits-at-infinity-4-v1", "m3-limits-at-infinity-8-v1",
-      "m3-limits-at-infinity-10-v1",
+    "正の無限大で根号の差を有理化する": [
+      "m3-limits-at-infinity-4-v1", "m3-limits-at-infinity-10-v1",
     ],
+    "負の無限大で絶対値の符号を決めて有理化する": ["m3-limits-at-infinity-8-v1"],
     "負の方向で根号を外すときの符号に注意する": [
       "m3-limits-at-infinity-6-v1", "m3-limits-at-infinity-12-v1",
     ],
@@ -890,6 +891,16 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
       "m3-unknown-contact-review-1-v1",
     ],
   },
+  // 接点が未知の接線 / parallel
+  {
+    "指定された傾きから接点を決める": [
+      "m3-unknown-contact-ready-2-v1", "m3-unknown-contact-guided-2-v1",
+      "m3-unknown-contact-practice-5-v1", "m3-unknown-contact-practice-6-v1",
+    ],
+    "同じ傾きの接線をすべて求める": [
+      "m3-unknown-contact-practice-4-v1", "m3-unknown-contact-review-2-v1",
+    ],
+  },
   // 接線による一次近似 / approx
   {
     "与えられた関数値と傾きで近似する": [
@@ -908,6 +919,15 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
       "m3-linear-approximation-ready-2-v1", "m3-linear-approximation-review-2-v1",
     ],
     "誤差が保証されるか考える": ["m3-linear-approximation-practice-5-v1"],
+  },
+  // 平均値の定理 / mvt-point
+  {
+    "開区間にある解を選ぶ": [
+      "m3-mean-value-theorem-ready-1-v1", "m3-mean-value-theorem-guided-1-v1",
+      "m3-mean-value-theorem-practice-1-v1", "m3-mean-value-theorem-practice-2-v1",
+      "m3-mean-value-theorem-practice-3-v1", "m3-mean-value-theorem-review-1-v1",
+    ],
+    "定理を満たす点が複数ある場合にすべて求める": ["m3-mean-value-theorem-practice-6-v1"],
   },
   // 平均値の定理 / mvt-hypotheses
   {
@@ -995,10 +1015,10 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   },
   // 位置・速度・加速度 / motion-direction
   {
-    "速度の符号で向きを調べる": [
-      "m3-velocity-acceleration-ready-2-v1", "m3-velocity-acceleration-practice-4-v1",
-      "m3-velocity-acceleration-review-2-v1",
+    "速度の符号が変わる時刻を求める": [
+      "m3-velocity-acceleration-ready-2-v1", "m3-velocity-acceleration-review-2-v1",
     ],
+    "速度が0でも向きが変わらない場合を見分ける": ["m3-velocity-acceleration-practice-4-v1"],
     "位置から速度を求め向きを調べる": [
       "m3-velocity-acceleration-guided-2-v1", "m3-velocity-acceleration-practice-3-v1",
     ],

@@ -16,6 +16,72 @@ export const practiceAlternatesM3 = {
     answer: m`$f(2)=\dfrac15$。$f(-3)$ は定義されません。`,
   },
   // 定義域と値域を区別する
+  "m3-domain-range-6-v1": {
+    kind: "paper", prompt: m`$y=\sqrt{x}-4$ の値域を求めなさい。`,
+    hint: m`根号の部分はどこまで小さくできますか。`,
+    title: "根号の最小値を移す", reason: m`$x\ge0$ のとき $\sqrt{x}$ は $0$ 以上のすべての値をとります。そこから $4$ を引くので、$y\ge-4$ です。`,
+    answer: m`$y\ge-4$。`,
+  },
+  "m3-domain-range-16-v1": {
+    kind: "paper", prompt: m`$0<x\le16$ で $y=\sqrt{x}+1$ の値域を求めなさい。`,
+    hint: m`入力の両端のうち、含まれるのはどちらですか。`,
+    title: "端を含むかを移す", reason: m`平方根は単調に増加するので $0<\sqrt{x}\le4$。それぞれに $1$ を足すと $1<y\le5$。$x=0$ は範囲外なので $1$ は含みません。`,
+    answer: m`$1<y\le5$。`,
+  },
+  "m3-geometric-sequence-limit-10-v1": {
+    kind: "paper", prompt: m`$a_1=0,\ a_{n+1}=-3a_n$ です。この数列が収束するか、理由とともに答えなさい。`,
+    hint: m`次の項を実際に作ってみます。`,
+    title: "初項から次の項を作る", reason: m`$a_2=-3\cdot0=0$。項が $0$ なら次も $0$ なので、すべての項が $0$ です。したがって $0$ に収束します。`,
+    answer: m`全項が $0$ なので $0$ に収束します。`,
+  },
+  "m3-geometric-series-8-v1": {
+    kind: "paper", prompt: m`$\sum_{n=1}^{\infty}0\cdot(-4)^{n-1}$ の和を、部分和から求めなさい。`,
+    hint: m`第 $n$ 項の値から、部分和を作ります。`,
+    title: "部分和を作ってから極限をとる", reason: m`$(-4)^{n-1}$ に $0$ を掛けるので各項は $0$。どの $n$ でも $S_n=0$ より、$\lim_{n\to\infty}S_n=0$ です。`,
+    answer: m`$0$。`,
+  },
+  "m3-recurrence-limit-4-v1": {
+    kind: "paper", prompt: m`$a_1=1,\ a_{n+1}=5-a_n$ です。この数列は収束しますか。`,
+    hint: m`同じ値が再び現れるか、初項から順に調べます。`,
+    title: "二つ先の値を比べる", reason: m`$a_2=4$、$a_3=1$ で初項に戻ります。同じ規則で $1$ と $4$ を交互にとり続けるので、一つの値には収束しません。`,
+    answer: m`収束しません。`,
+  },
+  "m3-recurrence-limit-8-v1": {
+    kind: "paper", prompt: m`$a_1=2,\ a_{n+1}=2a_n-3$ です。この数列の極限を調べなさい。`,
+    hint: m`変わらない値を求め、そこからの差を追います。`,
+    title: "固定点との差の符号を見る", reason: m`$3=2\cdot3-3$ より $a_{n+1}-3=2(a_n-3)$。初項の差は $-1$ なので、$a_n=3-2^{n-1}\to-\infty$ です。`,
+    answer: m`負の無限大へ発散します。`,
+  },
+  "m3-limit-and-value-6-v1": {
+    kind: "paper", prompt: m`$x\ne2$ で $f(x)=x+1$ とし、$f(2)$ は定めません。$\lim_{x\to2}f(x)$ はありますか。`,
+    hint: m`$2$ の左右でどんな値に近づくかを調べます。`,
+    title: "点の周りの式を使う", reason: m`$x\ne2$ で使える式は $x+1$。左右どちらから $2$ に近づけても $x+1\to3$ なので、$f(2)$ がなくても極限は $3$ です。`,
+    answer: m`あります。極限は $3$。`,
+  },
+  "m3-limits-at-infinity-8-v1": {
+    kind: "paper", prompt: m`$\lim_{x\to-\infty}\left(\sqrt{x^2+4x}+x\right)$ を求めなさい。`,
+    hint: m`$t=-x$ と置き、正の無限大での差に直します。`,
+    title: "正の変数で差に直す", reason: m`$t=-x\to+\infty$ とすると $\sqrt{t^2-4t}-t$。有理化し、分子と分母を $t>0$ で割ると $\frac{-4t}{\sqrt{t^2-4t}+t}=\frac{-4}{\sqrt{1-4/t}+1}\to-2$ です。`,
+    answer: m`$-2$。`,
+  },
+  "m3-mean-value-theorem-practice-6-v1": {
+    kind: "paper", prompt: m`$f(x)=x^3$、$[-2,2]$ で平均値の定理の $c$ をすべて求めなさい。`,
+    hint: m`割線の傾きと等しい接線を、区間の内部ですべて探します。`,
+    title: "正負の解を区間と照らす", reason: m`多項式なので閉区間で連続、内部で微分可能です。$3c^2=\frac{8-(-8)}{2-(-2)}=4$ より、$c=\pm\frac2{\sqrt3}$。両方とも $(-2,2)$ に入ります。`,
+    answer: m`$c=\pm\dfrac2{\sqrt3}$。`,
+  },
+  "m3-velocity-acceleration-review-2-v1": {
+    kind: "paper", prompt: m`$0<t<6$ で、時刻 $t$ 秒の速度は $v(t)=t(4-t)$ メートル毎秒です。進む向きが変わる時刻を求めなさい。`,
+    hint: m`$t$ は正です。もう一方の因子の符号を比べます。`,
+    title: "速度の符号が切り替わる時刻", reason: m`$t>0$ なので、速度の符号は $4-t$ の符号と同じです。$0<t<4$ では正、$t=4$ で $0$、$4<t<6$ では負。$4$ 秒で向きが変わります。`,
+    answer: m`$4$ 秒。正から負の向きへ変わります。`,
+  },
+  "m3-velocity-acceleration-practice-4-v1": {
+    kind: "paper", prompt: m`$0\le t\le4$ で、時刻 $t$ 秒の速度は $v(t)=-(t-2)^2$ メートル毎秒です。$t=2$ で進む向きは変わりますか。`,
+    hint: m`$t=2$ の直前と直後の速度を比べます。`,
+    title: "静止の前後で符号を比べる", reason: m`$t=2$ では $v=0$。その前後では $(t-2)^2>0$ なので、どちらも $v<0$。一瞬止まり、再び負の向きに進みます。`,
+    answer: m`静止しますが、向きは変わりません。`,
+  },
   "m3-domain-range-2-v1": {
     kind: "paper", prompt: m`$x\ge-2$ のとき、$y=x+3$ の値域を求めなさい。`,
     hint: m`許される最も小さい $x$ から、$y$ がどう動くか考えます。`,

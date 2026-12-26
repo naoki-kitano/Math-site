@@ -424,6 +424,30 @@ export const focusedRepairs: FocusedRepair[] = [
   },
   {
     ids: [
+      "ma-space-lines-planes-line-plane-1-v1", "ma-space-lines-planes-line-plane-2-v1",
+      "ma-space-lines-planes-line-plane-7-v1", "ma-space-construction-check-ma-space-lines-planes-line-plane-1-v1",
+      "ma-space-construction-check-ma-space-lines-planes-line-plane-7-v1",
+    ],
+    title: "面に垂直かを調べる",
+    text: m`交点を通り、面内で交わる二直線を選びます。例えば縦の辺 $AE$ は底面の $AB$ と $AD$ の両方に垂直なので、底面に垂直です。`,
+  },
+  {
+    ids: [
+      "ma-space-lines-planes-line-plane-3-v1", "ma-space-lines-planes-line-plane-4-v1",
+      "ma-space-construction-check-ma-space-lines-planes-line-plane-3-v1",
+    ],
+    title: "直線を含む面を探す",
+    text: m`直方体の上面と底面は平行です。上面にある直線を延長しても底面には届かないので、その直線と底面は平行です。`,
+  },
+  {
+    ids: [
+      "ma-space-lines-planes-line-plane-6-v1", "ma-space-construction-check-ma-space-lines-planes-line-plane-6-v1",
+    ],
+    title: "交点を通る直線と角を比べる",
+    text: m`面に垂直な直線なら、交点を通る面内のどの直線とも直角に交わります。直角でない組が一つでも見つかれば、面に垂直とはいえません。`,
+  },
+  {
+    ids: [
       "ma-space-lines-planes-line-plane-5-v1", "ma-space-lines-planes-line-plane-8-v1",
       "ma-space-construction-check-ma-space-lines-planes-line-plane-5-v1", "ma-space-construction-check-ma-space-lines-planes-line-plane-8-v1",
     ],
@@ -436,6 +460,25 @@ export const focusedRepairs: FocusedRepair[] = [
     ],
     title: "偶奇で選べる指数を絞る",
     text: m`$20=2^2\times5$ の正の約数は $2^a\times5^b$ の形です。$b$ は $0,1$。奇数なら $a=0$ なので $2$ 個、偶数なら $a=1,2$ なので $2\times2=4$ 個です。`,
+  },
+  {
+    ids: ["m1-square-roots-real-domain-1-v1"],
+    title: "0も非負に含める",
+    text: m`$\sqrt a$ を実数として考える条件は $a\ge0$ です。正の数だけでなく、境界の $0$ も含みます。`,
+  },
+  {
+    ids: [
+      "m1-square-roots-real-domain-2-v1", "m1-number-expression-check-practice-m1-square-roots-real-domain-v1",
+    ],
+    title: "二乗して作れる数か",
+    text: m`正の数どうしの積も、負の数どうしの積も正です。$0$ の二乗は $0$ なので、実数の二乗はいつも $0$ 以上です。`,
+  },
+  {
+    ids: [
+      "m1-square-roots-real-domain-3-v1", "m1-number-expression-check-review-m1-square-roots-real-domain-v1",
+    ],
+    title: "根号が表す方を選ぶ",
+    text: m`$36$ の平方根は $6$ と $-6$。$\sqrt{36}$ はそのうち非負の方を表すので、$6$ です。`,
   },
   {
     ids: ["m1-number-expression-check-practice-m1-terms-degree-degree-form-2-v1"],

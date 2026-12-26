@@ -897,6 +897,33 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
       "ma-space-construction-check-ma-construction-division-construct-ratio-3-v1", "ma-space-construction-check-ma-construction-division-construct-ratio-8-v1",
     ],
   },
+  // 直線と平面の位置関係 / line-plane
+  {
+    "交わる二直線との垂直から面との垂直を示す": [
+      "ma-space-lines-planes-line-plane-1-v1", "ma-space-lines-planes-line-plane-2-v1",
+      "ma-space-lines-planes-line-plane-7-v1",
+    ],
+    "面と共有点をもたない直線を判定する": [
+      "ma-space-lines-planes-line-plane-3-v1", "ma-space-lines-planes-line-plane-4-v1",
+    ],
+    "直線全体が面に含まれることを示す": [
+      "ma-space-lines-planes-line-plane-5-v1", "ma-space-lines-planes-line-plane-8-v1",
+    ],
+    "一点で交わり、垂直ではないことを示す": ["ma-space-lines-planes-line-plane-6-v1"],
+  },
+  // 作図と空間図形の章末確認 / ma-space-lines-planes-line-plane
+  {
+    "交わる二直線との垂直から面との垂直を示す": [
+      "ma-space-construction-check-ma-space-lines-planes-line-plane-1-v1",
+      "ma-space-construction-check-ma-space-lines-planes-line-plane-7-v1",
+    ],
+    "面と共有点をもたない直線を判定する": ["ma-space-construction-check-ma-space-lines-planes-line-plane-3-v1"],
+    "直線全体が面に含まれることを示す": [
+      "ma-space-construction-check-ma-space-lines-planes-line-plane-5-v1",
+      "ma-space-construction-check-ma-space-lines-planes-line-plane-8-v1",
+    ],
+    "一点で交わり、垂直ではないことを示す": ["ma-space-construction-check-ma-space-lines-planes-line-plane-6-v1"],
+  },
   // 作図と空間図形の章末確認 / ma-solid-sections-corner-section
   {
     "切り口の周の長さを求める": [
@@ -982,6 +1009,17 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
       "m1-number-expression-check-practice-m1-terms-degree-degree-v1", "m1-number-expression-check-review-m1-terms-degree-degree-v1",
     ],
     "0でない定数の次数を答える": ["m1-number-expression-check-practice-m1-terms-degree-degree-form-2-v1"],
+  },
+  // 平方根と根号の意味 / real-domain
+  {
+    "根号の中が0のときの値を求める": ["m1-square-roots-real-domain-1-v1"],
+    "負の数の平方根が実数にない理由を示す": ["m1-square-roots-real-domain-2-v1"],
+    "正の数の非負の平方根を求める": ["m1-square-roots-real-domain-3-v1"],
+  },
+  // 数と式の章末確認 / m1-square-roots-real-domain
+  {
+    "負の数の平方根が実数にない理由を示す": ["m1-number-expression-check-practice-m1-square-roots-real-domain-v1"],
+    "正の数の非負の平方根を求める": ["m1-number-expression-check-review-m1-square-roots-real-domain-v1"],
   },
   // 数と式の章末確認 / m1-square-roots-principal
   {

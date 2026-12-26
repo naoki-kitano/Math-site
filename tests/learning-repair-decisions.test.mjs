@@ -173,10 +173,81 @@ test("a derivative retry keeps the operation and any restriction that decides wh
   }
 });
 
+test("a zero initial value, a missing point and a stop without a turn survive the retry",()=>{
+  const id=slug=>"m3-"+slug+"-v1";
+  for(const [slug,old,term] of [
+    ["domain-range-16","domain-range-6","1<y\\le5"],
+    ["geometric-sequence-limit-10","geometric-sequence-limit-6","-3\\cdot0"],
+    ["geometric-series-8","geometric-series-12","S_n=0"],
+    ["recurrence-limit-4","recurrence-limit-12","交互"],
+    ["recurrence-limit-8","recurrence-limit-6","3-2^{n-1}"],
+    ["limit-and-value-6","limit-and-value-12","f(2)"],
+    ["limits-at-infinity-8","limits-at-infinity-10","t=-x"],
+    ["mean-value-theorem-practice-6","mean-value-theorem-review-1","\\pm"],
+    ["velocity-acceleration-practice-4","velocity-acceleration-review-2","どちらも $v<0$"],
+  ]){
+    const source=id(slug),other=id(old),alt=reviewAlternateFor(source);
+    assert.equal(alt.pairedReviewOf,source);
+    assert.ok(alt.steps.some(s=>s.text.includes(term)),source);
+    assert.ok(!reviewCandidatesFor(source).some(q=>q.id===other),source);
+    assert.ok(!reviewCandidatesFor(other).some(q=>q.id===source),other);
+    assert.equal(sameReviewSkill(exerciseById[source],exerciseById[other]),false,source);
+  }
+  for(const [a,b] of [
+    ["recurrence-limit-6","recurrence-limit-12"],
+    ["unknown-contact-practice-4","unknown-contact-review-2"],
+  ]){
+    assert.deepEqual(reviewCandidatesFor(id(a)).map(q=>q.id),[id(b)]);
+    assert.deepEqual(reviewCandidatesFor(id(b)).map(q=>q.id),[id(a)]);
+  }
+  const turn=id("velocity-acceleration-review-2");
+  assert.equal(reviewAlternateFor(id("velocity-acceleration-ready-2")).id,turn);
+  const retry=reviewAlternateFor(turn);
+  assert.equal(retry.pairedReviewOf,turn);
+  assert.ok(retry.steps[0].text.includes("4<t<6"));
+  assert.doesNotMatch(exerciseById[id("geometric-series-8")].steps[0].text,/公比/);
+});
+
+test("line and plane reviews carry their own edges and preserve the geometric reason",()=>{
+  for(const unit of ["","ma-space-construction-check-"]){
+    const id=n=>unit+"ma-space-lines-planes-line-plane-"+n+"-v1";
+    const allowed=unit
+      ? {1:["DH"],3:["FG"],5:["AD"],6:["AH"],7:["BF"],8:["BC"]}
+      : {1:["CG","DH"],2:["DH"],3:["GH"],4:["EF"],5:["AD"],6:["BG"],7:["CG"],8:["BC"]};
+    for(const [n,expected] of Object.entries(allowed)){
+      const edges=reviewCandidatesFor(id(n)).map(q=>{
+        const task=q.steps.find(s=>s.drawing?.kind==="box")?.drawing.task;
+        assert.equal(task?.kind,"line-plane",q.id);
+        assert.equal(task.face,"ABCD");
+        assert.ok(q.prompt.includes("$"+task.edge+"$"),q.id);
+        if(n==="6")assert.match(q.answer,/鋭角/);
+        return task.edge;
+      });
+      assert.deepEqual(edges.sort(),expected,id(n));
+    }
+    for(const n of [1,3,5,6])assert.equal(sameReviewSkill(exerciseById[id(n)],exerciseById[id(n===1?5:1)]),false);
+  }
+});
+
+test("root reviews distinguish the included boundary, negative radicands and the nonnegative root",()=>{
+  const suffix="m1-square-roots-real-domain";
+  for(const [key,tex] of [
+    [suffix+"-1","7-7"],[suffix+"-2","-16"],[suffix+"-3","81"],
+    ["m1-number-expression-check-practice-"+suffix,"-25"],
+    ["m1-number-expression-check-review-"+suffix,"121"],
+  ]){
+    const id=key+"-v1",q=reviewAlternateFor(id);
+    assert.equal(q.pairedReviewOf,id);
+    assert.ok(q.prompt.includes("\\sqrt{"+tex+"}"),id);
+    if(tex.startsWith("-"))assert.match(q.steps.at(-1).text,/定義されません/);
+    else assert.ok(q.answer.includes(tex==="7-7"?"$0$":"$"+Math.sqrt(Number(tex))+"$"));
+  }
+});
+
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,585);
+  assert.equal(pairedReviews.size-warmupReviews.size,604);
   for(const {exercise:q,last} of stems){
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);

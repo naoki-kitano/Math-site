@@ -1,8 +1,23 @@
 import { squareFrames, squareLengths, squareRemainder } from "./right-triangle-questions";
+import { linePlane } from "./matha-space-questions";
 import type { ReviewAlternate } from "./review-alternates";
 const m = String.raw;
 
+// The statement, illustration and explanation use the same edge as
+// the lesson and chapter questions. Never carry over the original drawing.
+function boxReview(edge:string,relation:string,reason:string):ReviewAlternate {
+  const {prompt,hint,answer,steps}=linePlane(edge,"ABCD",relation,reason);
+  if(!steps?.[0]?.drawing)throw Error("Missing line and plane diagram");
+  return {kind:"paper",prompt,hint,answer,steps};
+}
+
 export const practiceAlternates = {
+  "ma-space-lines-planes-line-plane-6-v1": boxReview("BG","一点で交わるが、垂直ではない",
+    m`底面との交点は $B$ だけです。直角三角形 $BCG$ の $\angle CBG$ は鋭角なので、$BG$ は底面上の $BC$ と直角に交わりません。したがって底面に垂直ではありません。`),
+  "ma-space-construction-check-ma-space-lines-planes-line-plane-3-v1": boxReview("FG","平行",
+    m`上面と底面は平行です。$FG$ は上面に含まれ、底面と交わらないので、平面 $ABCD$ に平行です。`),
+  "ma-space-construction-check-ma-space-lines-planes-line-plane-6-v1": boxReview("AH","一点で交わるが、垂直ではない",
+    m`底面との交点は $A$ だけです。直角三角形 $ADH$ の $\angle DAH$ は鋭角です。$AH$ は底面上の $AD$ と垂直でないので、底面にも垂直ではありません。`),
   // 座標と関数の基礎の章末確認
   "jr-functions-check-jr-proportion-direct-4-v1": {
     kind: "paper", prompt: m`$y$ は $x$ に比例または反比例します。$(x,y)$ が $(2,9)$ と $(3,6)$ をとるとき、どちらかを理由とともに答え、式を求めなさい。`,
@@ -202,6 +217,36 @@ export const practiceAlternates = {
     hint: m`項に文字が何個掛けられているかに注目します。`,
     title: "文字がない項の次数", reason: m`$-11$ は $x$ を一つも掛けない、0でない定数です。次数は $0$ です。`,
     answer: m`$0$ 次。`,
+  },
+  "m1-square-roots-real-domain-1-v1": {
+    kind: "paper", prompt: m`$\sqrt{7-7}$ は実数として定義されますか。値も答えなさい。`,
+    hint: m`根号の中を先に計算します。`,
+    title: "境界の値を確かめる", reason: m`$7-7=0$ です。$0$ は非負で、$0^2=0$ なので、$\sqrt{7-7}$ は実数として定義され、値は $0$ です。`,
+    answer: m`定義され、値は $0$。`,
+  },
+  "m1-square-roots-real-domain-2-v1": {
+    kind: "paper", prompt: m`$\sqrt{-16}$ は実数として定義されますか。理由も述べなさい。`,
+    hint: m`実数を二乗して、根号の中の数を作れますか。`,
+    title: "実数の二乗の符号を調べる", reason: m`どの実数 $r$ でも $r^2\ge0$ なので、$r^2=-16$ となる実数はありません。$\sqrt{-16}$ は実数として定義されません。`,
+    answer: m`定義されません。実数の二乗は負にならないからです。`,
+  },
+  "m1-square-roots-real-domain-3-v1": {
+    kind: "paper", prompt: m`$\sqrt{81}$ は実数として定義されますか。値も答えなさい。`,
+    hint: m`二乗して根号の中の値になる数から、非負の方を選びます。`,
+    title: "根号の値は非負", reason: m`$81$ は正なので実数として定義されます。$9^2=81$ で $9\ge0$ より、$\sqrt{81}=9$ です。`,
+    answer: m`定義され、値は $9$。`,
+  },
+  "m1-number-expression-check-practice-m1-square-roots-real-domain-v1": {
+    kind: "paper", prompt: m`$\sqrt{-25}$ は実数として定義されますか。理由も述べなさい。`,
+    hint: m`負号が根号の内側にあります。二乗してこの値になる実数はありますか。`,
+    title: "根号の中の符号を見る", reason: m`実数の二乗は必ず $0$ 以上です。$-25<0$ なので、$\sqrt{-25}$ は実数として定義されません。`,
+    answer: m`定義されません。実数の二乗は負にならないからです。`,
+  },
+  "m1-number-expression-check-review-m1-square-roots-real-domain-v1": {
+    kind: "paper", prompt: m`$\sqrt{121}$ は実数として定義されますか。値も答えなさい。`,
+    hint: m`根号の中の符号と、根号が表す数の符号を区別します。`,
+    title: "二乗して確かめる", reason: m`$121>0$ なので実数として定義されます。$11^2=121$ で $11$ は非負なので、$\sqrt{121}=11$ です。`,
+    answer: m`定義され、値は $11$。`,
   },
   "m1-number-expression-check-practice-m1-square-roots-principal-v1": {
     kind: "paper", prompt: m`$b=-8$ のとき、$\sqrt{b^2}$ は $b$、$-b$ のどちらですか。理由も答えなさい。`,
