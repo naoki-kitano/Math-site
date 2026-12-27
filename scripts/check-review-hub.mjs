@@ -6,6 +6,7 @@ import {loadContent} from "./content-module.mjs";
 
 const env=process.env;
 const {exerciseById,exercises,pairedReviews,lessons}=await loadContent("lessons");
+const {legacyReviewFormats}=await loadContent("legacy-review-formats");
 const {reviewPromptKey}=await loadContent("foundation-links");
 const {reviewAlternateFor,reviewBatch,reviewRecords,MAX_ATTEMPTS,MAX_BACKUP_BYTES,
   DAY,STORAGE_KEY,parseBackup,backupJSON}=await loadContent("../lib/progress");
@@ -133,6 +134,52 @@ try{
     assert.equal(await questionId(),id);
   }
   results.priorVariant=4;
+  // The v1 review picker could save a paper response against a number
+  // question. Reading that row must neither clear the history nor count
+  // as independent mastery of the number question.
+  const original=ids[0];
+  const prior=[
+    {...seed(original,1),at:now-2*DAY},
+    {...seed("r-review-cancel-v1",2,"independent",original),at:now-DAY},
+  ];
+  await open("/record",prior);
+  assert.deepEqual(await rowIds(),[original]);
+  assert.equal(await rows.first().locator(".pill").innerText(),"もう一度");
+  assert.deepEqual(parseBackup(await exportBackup()),prior);
+  await page.locator(".review-start button").click();
+  assert.equal(await questionId(),original);
+  await inspect();
+  await submit(exerciseById[original]);
+  await rows.first().waitFor();
+  const saved=parseBackup(await read());
+  assert.deepEqual(saved.slice(0,2),prior);
+  assert.equal(saved.length,3);
+  assert.equal(saved[2].exerciseId,original);
+  assert.equal(saved[2].outcome,"independent");
+  assert.equal(saved[2].reviewOf,undefined);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await rows.first().waitFor();
+  assert.equal(await rows.first().locator(".pill").innerText(),"自力でできた");
+  assert.deepEqual(parseBackup(await read()),saved);
+  const mixed=[...legacyReviewFormats].flatMap(([id,others])=>others.map(q=>[q,id]))
+    .map(([q,id],i)=>seed(q,i+10,"independent",id));
+  await open("/record",mixed.slice(0,1));
+  await selectFile(JSON.stringify({version:1,attempts:mixed},null,2),"記録を追加");
+  assert.deepEqual(parseBackup(await read()),mixed);
+  const recovered=await exportBackup();
+  assert.deepEqual(parseBackup(recovered),mixed);
+  const found=[];
+  for(let i=0;i<legacyReviewFormats.size;i+=10){
+    if(i)await page.getByRole("button",{name:"次の10問"}).click();
+    await settle();
+    assert.equal(await clipped(),false);
+    found.push(...await rowIds());
+    assert.deepEqual(await rows.locator(".pill").allInnerTexts(),Array(await rows.count()).fill("もう一度"));
+  }
+  assert.deepEqual(found,exercises.filter(q=>legacyReviewFormats.has(q.id)).map(q=>q.id));
+  await selectFile(backupJSON([{...prior[1],exerciseId:"r-practice-2-v1"}]),"読み込めません");
+  assert.equal(await read(),recovered);
+  results.mixedFormat={restored:mixed.length,originals:found.length,retried:original};
   // At 20,000 attempts the old formatted file can exceed 5 MB even when
   // localStorage still has ample space for the compact copy.
   const pairs=[...pairedReviews].filter(([id,q])=>id.length+q.id.length>=62&&id.length+q.id.length<=70).slice(0,19);

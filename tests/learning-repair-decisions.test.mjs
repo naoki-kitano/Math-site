@@ -5,6 +5,7 @@ import {loadContent} from "../scripts/content-module.mjs";
 
 const {exercises,questionBank,exerciseById,pairedReviews,warmupReviews}=await loadContent("lessons");
 const {reviewDecision,reviewGroupsByFamily}=await loadContent("review-decisions");
+const {legacyReviewFormats}=await loadContent("legacy-review-formats");
 const {focusedRepairById,localRepairFor}=await loadContent("local-repair");
 const {warmupRepairs}=await loadContent("warmup-repairs");
 const {sameReviewSkill,knownReviewOf,reviewPromptKey}=await loadContent("foundation-links");
@@ -24,6 +25,51 @@ const math=(value,id)=>{
   assert.doesNotMatch(value,/零|\\binom\b/,id);
   for(const [,tex] of value.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true});
 };
+
+test("restore v1 mixed-format attempts without assigning them again or granting credit",()=>{
+  const attempts=[];
+  for(const [original,others] of legacyReviewFormats){
+    const source=exerciseById[original];
+    assert.equal(new Set(others).size,others.length);
+    for(const id of others){
+      const q=exerciseById[id];
+      assert.equal(q.lesson,source.lesson);
+      assert.equal(q.family,source.family);
+      assert.notEqual(q.kind,source.kind);
+      assert.ok(!q.pairedReviewOf&&!source.pairedReviewOf);
+      assert.ok(!reviewCandidatesFor(original).includes(q));
+      assert.equal(knownReviewOf(original,q,questionBank),undefined);
+      const first=row(source).last;
+      const event={...row(q).last,id:"v1-"+attempts.length,at:now-DAY,reviewOf:original};
+      attempts.push(event);
+      assert.ok(validAttempt(event));
+      assert.ok(!validAttempt({...event,method:event.method==="self"?"auto":"self"}));
+      const saved=parseBackup(backupJSON([first,event]));
+      assert.deepEqual(saved,[first,event]);
+      const due=reviewRecords(saved,"due",now);
+      assert.deepEqual(due.map(r=>r.exercise.id),[original]);
+      assert.equal(due[0].state.needsHelp,true);
+      assert.equal(due[0].state.retained,false);
+      assert.deepEqual(reviewBatch(due),[{exercise:source}]);
+    }
+  }
+  assert.equal(legacyReviewFormats.size,133);
+  assert.equal(attempts.length,225);
+  assert.deepEqual(parseBackup(backupJSON(attempts)).sort((a,b)=>a.id.localeCompare(b.id)),
+    attempts.sort((a,b)=>a.id.localeCompare(b.id)));
+});
+
+test("keep unrelated mixed-format records invalid, even in the same family",()=>{
+  const sample={...row(exerciseById["r-review-cancel-v1"]).last,reviewOf:"r-guide-factor-v1"};
+  assert.ok(validAttempt(sample));
+  const unrelated={...sample,exerciseId:"r-practice-2-v1"};
+  assert.equal(exerciseById[unrelated.exerciseId].family,exerciseById[unrelated.reviewOf].family);
+  for(const bad of [unrelated,{...sample,method:"auto"},{...sample,reviewOf:"r-guide-domain-v1"},
+    {...sample,reviewOf:"missing"},{...sample,at:0}]){
+    assert.equal(validAttempt(bad),false);
+    assert.throws(()=>parseBackup(backupJSON([sample,{...bad,id:"bad"}])),/invalid backup/);
+  }
+});
 
 test("separate every member of a split family and reject accidental cross-credit",()=>{
   const seen=new Set();

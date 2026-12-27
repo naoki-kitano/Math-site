@@ -2,6 +2,7 @@ import { exerciseById, exercises, pairedReviews, type Exercise } from "../conten
 import { reviewDecision } from "../content/review-decisions";
 import { reviewPromptKey, sameReviewSkill } from "../content/foundation-links";
 import {legacyReviewGroups,preferredReviewIds} from "../content/review-family-refinement";
+import { legacyReviewFormats } from "../content/legacy-review-formats";
 import { STORAGE_KEY } from "./progress-key";
 export { STORAGE_KEY };
 export type Outcome = "independent" | "assisted" | "seen" | "retry";
@@ -28,7 +29,11 @@ export function validAttempt(a: unknown): a is Attempt {
     const source=exerciseById[x.exerciseId],target=exerciseById[x.reviewOf];
     if(target.pairedReviewOf)return false;
     const legacy=legacyReviewGroups.has(source.id)&&legacyReviewGroups.get(source.id)===legacyReviewGroups.get(target.id);
-    if(source.lesson!==target.lesson||source.kind!==target.kind||source.family!==target.family&&!legacy)return false;
+    if(source.lesson!==target.lesson||source.family!==target.family&&!legacy)return false;
+    // The old review picker could write these exact pairs. Their method
+    // must still match the exercise actually answered. sameReviewSkill
+    // excludes them from both new reviews and independent credit.
+    if(source.kind!==target.kind&&!legacyReviewFormats.get(target.id)?.includes(source.id))return false;
   }
   return typeof x.id==="string" && x.id.length>0 && x.id.length<100 && Number.isFinite(x.at) && x.at>0 && x.at<=Date.now()+DAY
     && ["independent","assisted","seen","retry"].includes(x.outcome) && ["auto","self"].includes(x.method)
