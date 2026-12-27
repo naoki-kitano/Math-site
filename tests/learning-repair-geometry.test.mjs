@@ -1443,6 +1443,41 @@ test("both directions of a locus hold throughout the trace, including its exact 
   assert.deepEqual([...ratios].sort(),[1,2,3]);
 });
 
+test("a moving locus keeps each letter next to its point and leaves the midpoint connector legible",async()=>{
+  const {distanceDrawing,middleDrawing,placement}=await loadContent("../lib/locus");
+  const figures=[...lessons.flatMap(l=>l.examples),...questionBank]
+    .flatMap(q=>q.steps.map(s=>s.drawing).filter(d=>d?.kind==="locus"));
+  assert.equal(figures.length,21);
+  for(const {task} of figures){
+    const mid=task.kind==="middle",f=mid?middleDrawing(task):distanceDrawing(task);
+    const show=p=>placement(f.frame,p);
+    let prev;
+    for(let i=0;i<=400;i++){
+      const sample=f.sample(i/400);
+      const {P,Q}=sample;
+      const marks=mid?[f.O,P,Q]:[f.A,f.B,P];
+      const names=mid?[f.origin,sample.pName,sample.qName]:[show(f.first),show(f.second),show(sample.label)];
+      const id=JSON.stringify(task)+" "+i;
+      for(const [j,name] of names.entries()){
+        if(prev)assert.ok(dist(prev[j],name)<3,id);
+        const dots=mid?marks.concat(f.domain,f.image):marks;
+        for(const point of dots)assert.ok(dist(point,name)>19.5,id);
+        for(const point of marks)assert.ok(dist(point,name)>=dist(marks[j],name),id);
+        for(const other of names.slice(j+1))assert.ok(dist(other,name)>=26,id);
+        if(!mid)continue;
+        // A white gap round a letter is no substitute for preserving OQ.
+        for(const [a,b] of [[f.O,Q],f.domain,f.image]){
+          const u=b[0]-a[0],v=b[1]-a[1];
+          const [x,y]=name.map((n,k)=>n-a[k]);
+          if(x*u+y*v<0||x*u+y*v>u*u+v*v)continue;
+          assert.ok(Math.abs(x*v-y*u)>14.5*Math.hypot(u,v),id);
+        }
+      }
+      prev=names;
+    }
+  }
+});
+
 test("a new diameter determines the entire example up to both roots and the matching drawing",async()=>{
   const {intersectionSample}=await loadContent("intersection-exercises");
   const {cut}=await loadContent("../lib/intersections");

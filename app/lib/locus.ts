@@ -1,4 +1,4 @@
-import {trackingOffsets} from "./diagram-labels";
+import {trackingLabels,type XY,type Stroke} from "./diagram-labels";
 import {around,frameFor,type Frame} from "./cartesian-frame";
 import type {Pair} from "./point-gap";
 
@@ -38,6 +38,7 @@ export function distanceDrawing(task:DistanceLocus){
   const center=onAxis(task,h),extent=Math.abs(a-b)*.74;
   const bounds=r?around(center,r):[onAxis(task,h,extent),onAxis(task,h,-extent)];
   if(r&&task.axis==="y")bounds.push([0,h+r*1.5]);
+  if(r&&task.axis==="x")bounds.push([h+Math.sign(b-a)*1.22*r,0]);
   const frame=frameFor([left,right,...bounds],70);
   const {project,s}=frame;
   const A=project(left),B=project(right),C=project(center),R=s*r;
@@ -47,14 +48,19 @@ export function distanceDrawing(task:DistanceLocus){
   const outward=onAxis(task,dir);
   outward[1]*=-1;
   const first=add(add(A,outward,-14),tangent,-20);
-  const second=add(add(B,outward,14),tangent,-20);
+  const second=r&&task.axis==="y"?add(add(B,outward,17),tangent,-15):add(add(B,outward,14),tangent,-20);
+  // Keep the name of P closer to P even at the nearest approach to A.
+  const margin=Math.min(24,(Math.abs(h-a)*s-R)*.48);
   const max=(r?Math.abs(h-a)+r:Math.hypot((b-a)/2,extent))*s;
   const barScale=225/max;
   function sample(t:number){
     const theta=Math.PI/3+2*Math.PI*t;
     const v:Pair=[Math.cos(theta),-Math.sin(theta)];
     const P=r?add(C,v,R):project(onAxis(task,h,extent*(2*t-1)));
-    const label=r?add(P,v,24):add(P,outward,22);
+    // On the bisector, put the name outside triangle APB. Change sides
+    // smoothly as P passes the midpoint.
+    const lift=16*Math.tanh((t-.5)*12);
+    const label=r?add(P,v,margin):add(add(P,outward,h*dir<0?-22:22),tangent,lift);
     const length=(end:Pair)=>Math.hypot(P[0]-end[0],P[1]-end[1])*barScale;
     return {P,label,pa:length(A),pb:length(B),angle:theta};
   }
@@ -71,15 +77,39 @@ export function middleDrawing(task:MiddleLocus){
   const domain=[project(from),project(to)] as [Pair,Pair];
   const image=[project(half(from)),project(half(to))] as [Pair,Pair];
   if(!task.intercept&&lo*hi<=0)throw Error("Use the interactive origin case for coincident points");
-  const [pOffset,qOffset,originOffset]=trackingOffsets([image,domain,[O,O]],
-    [...domain,...image],[[frame.ox,13],[327,frame.oy]]);
-  const origin=add(O,originOffset,1);
+  const along=([[x,y],[u,v]]:Stroke,t:number):Pair=>[x+(u-x)*t,y+(v-y)*t];
+  const distance=([x,y]:XY,[[a,b],[c,d]]:Stroke)=>{
+    const u=c-a,v=d-b;
+    const t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)));
+    return Math.hypot(x-a-u*t,y-b-v*t);
+  };
+  // Keep names out of the two traces and the dashed line that turns
+  // with Q. Penalize the closest approach, including during the motion.
+  const costFor=(track:Stroke,index:number)=>{
+    let clearance=Infinity,axes=Infinity,proximity=Infinity,crossings=0;
+    for(let i=0;i<=12;i++){
+      const t=i/12,p=along(track,t);
+      const points=[along(image,t),along(domain,t),O];
+      const d=points.map(([x,y])=>Math.hypot(p[0]-x,p[1]-y));
+      const nearest=Math.min(d[(index+1)%3],d[(index+2)%3]);
+      proximity=Math.min(proximity,nearest-d[index]);
+      clearance=Math.min(clearance,distance(p,[O,points[1]]),distance(p,domain),distance(p,image));
+      const gap=Math.min(Math.abs(p[0]-frame.ox),Math.abs(p[1]-frame.oy));
+      if(gap<12)crossings++;
+      if(i===0||i===12)axes=Math.min(axes,gap);
+    }
+    return 10*Math.max(0,1-proximity)+18*Math.max(0,15-clearance)+3*Math.max(0,13-axes)+crossings;
+  };
+  const [pTrack,qTrack,oTrack]=trackingLabels([image,domain,[O,O]],
+    [...domain,...image],[[frame.ox,13],[327,frame.oy]],costFor);
+  const origin=along(oTrack,0);
   function sample(t:number){
-    const current=at(lo+(hi-lo)*(exclude==="right"?1-t:t));
+    const progress=exclude==="right"?1-t:t;
+    const current=at(lo+(hi-lo)*progress);
     if(!size(current))throw Error("Unexpected coincident labels");
     const Q=project(current),P=project(half(current));
     const active=!exclude||t>0;
-    const pName=add(P,pOffset,1),qName=add(Q,qOffset,1);
+    const pName=along(pTrack,progress),qName=along(qTrack,progress);
     return {P,Q,pName,qName,active};
   }
   return {frame,O,origin,domain,image,sample};

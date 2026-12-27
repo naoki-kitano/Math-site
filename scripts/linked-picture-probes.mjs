@@ -693,7 +693,26 @@ export async function sampleLinked(svg,{kind,task}){
     const mark=name=>read(required('[data-locus="'+name+'"]'));
     const same=([x,y],[u,v])=>{compare(x,u);compare(y,v);};
     const length=([x,y],[u,v])=>Math.hypot(x-u,y-v);
-    if(task.kind==="middle"){
+    // Inspect letters and the space kept clear behind them. A rotating
+    // connector can cross a name even when all the endpoints are separated.
+    const midpoint=task.kind==="middle";
+    for(const letter of midpoint?["O","P","Q"]:["A","B","P"]){
+      const group=required('[data-name="'+letter+'"]');
+      check(group.querySelector("[data-tex]")?.dataset.tex===letter,"missing point name "+letter);
+      const mask=required('[data-name="'+letter+'"] ellipse');
+      const at=read(mask),rx=val(mask,"rx"),ry=val(mask,"ry");
+      for(const dot of all("circle:not([data-locus-circle])")){
+        check(length(at,read(dot))*s>Math.max(rx,ry)+val(dot,"r"),"masked point near "+letter);
+      }
+      if(!midpoint)continue;
+      for(const line of all("[data-map],[data-common-midpoint]")){
+        const [x,y]=read(line,"x1","y1"),[a,b]=read(line,"x2","y2"),dx=a-x,dy=b-y;
+        const k=Math.min(1,Math.max(0,((at[0]-x)*dx+(at[1]-y)*dy)/(dx*dx+dy*dy)));
+        const gap=length(at,[x+dx*k,y+dy*k])*s;
+        check(gap>Math.max(rx,ry)+val(line,"stroke-width")/2,"stroke through "+letter);
+      }
+    }
+    if(midpoint){
       const {lo,hi,slope,intercept,exclude}=task;
       const x=exclude==="right"?hi-t*(hi-lo):lo+t*(hi-lo),y=slope*x+intercept;
       for(const [name,k] of [["P",.5],["Q",1]]){

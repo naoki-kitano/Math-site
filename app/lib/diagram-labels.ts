@@ -111,8 +111,7 @@ export function placeLabels(drawing: Drawing, labels: DrawingLabel[]): XY[] {
   });
 }
 
-// A point travels linearly from start to finish. Give its name one offset
-// for the whole trip, without flipping sides as it passes other points.
+// A point travels linearly from start to finish. The name also moves linearly.
 // Relative motion is also linear, so the minimum separation is the distance
 // from the origin to a segment. Checking only the two stops misses crossings.
 function closest(a:Stroke,b:Stroke){
@@ -121,36 +120,45 @@ function closest(a:Stroke,b:Stroke){
   const t=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));
   return Math.hypot(x+dx*t,y+dy*t);
 }
-export function trackingOffsets(paths:Stroke[],endpoints:XY[],reserved:XY[]){
+// Pick a whole path for each label. A small change of offset between
+// the endpoints lets a name stay beside a rotating segment without jumping.
+export function trackingLabels(paths:Stroke[],endpoints:XY[],reserved:XY[],
+  extraCost:(track:Stroke,index:number)=>number){
   const fixed=(p:XY):Stroke=>[p,p];
   const marks=paths.concat(endpoints.map(fixed));
   const labels=reserved.map(fixed);
-  const options=paths.map(path=>{
-    const choices:{track:Stroke;offset:XY;cost:number}[]=[];
-    for(const radius of [22,26,32,39])for(let j=0;j<24;j++){
-      const angle=j*Math.PI/12;
-      const offset:XY=[radius*Math.cos(angle),radius*Math.sin(angle)];
-      const move=([x,y]:XY):XY=>[x+offset[0],y+offset[1]];
-      const track:Stroke=[move(path[0]),move(path[1])];
-      // A fixed origin needs a quadrant, clear of both coordinate axes.
-      if(path[0][0]===path[1][0]&&path[0][1]===path[1][1]&&offset.some(delta=>Math.abs(delta)<13))continue;
-      if(track.some(([x,y])=>x<16||x>308||y<18||y>224))continue;
-      if(marks.some(mark=>closest(track,mark)<21))continue;
-      if(labels.some(label=>closest(track,label)<27))continue;
-      // Prefer a normal to the trace, and the side away from parallel traces.
-      const clearance=Math.min(...paths.map(p=>Math.min(...p.map(v=>closest(fixed(v),track)),
-        ...track.map(v=>closest(fixed(v),p)))));
-      choices.push({track,offset,cost:radius+3*Math.max(0,19-clearance)});
+  const options=paths.map((path,index)=>{
+    const choices:{track:Stroke;cost:number}[]=[];
+    const still=path[0][0]===path[1][0]&&path[0][1]===path[1][1];
+    for(const radius of [22,26,30,40])for(let j=0;j<24;j++){
+      const at=([x,y]:XY,k:number,r=radius):XY=>{
+        const angle=k*Math.PI/12;
+        return [x+r*Math.cos(angle),y+r*Math.sin(angle)];
+      };
+      for(const turn of still?[0]:[0,1,-1,2,-2,4,-4,5,-5]){
+        const wide=Math.abs(turn)>2;
+        if(wide&&radius!==40)continue;
+        // The wider sector may be at either end of the trace.
+        const start=wide&&turn>0;
+        const end=wide&&turn<0;
+        const track:Stroke=[at(path[0],start?j+.5:j,end?26:radius),
+          at(path[1],end?j+turn+.5:j+turn,start?26:radius)];
+        if(track.some(([x,y])=>x<16||x>308||y<18||y>224))continue;
+        if(marks.some(mark=>closest(track,mark)<21))continue;
+        if(labels.some(label=>closest(track,label)<27))continue;
+        const cost=radius+Math.max(0,radius-30)+2*Math.abs(turn)+extraCost(track,index);
+        choices.push({track,cost});
+      }
     }
     return choices.sort((a,b)=>a.cost-b.cost);
   });
-  const result:XY[]=[];
+  const result:Stroke[]=[];
   const visit=(index:number):boolean=>{
     if(index===options.length)return true;
-    for(const {track,offset} of options[index]){
+    for(const {track} of options[index]){
       if(labels.some(label=>closest(track,label)<27))continue;
       labels.push(track);
-      result.push(offset);
+      result.push(track);
       if(visit(index+1))return true;
       result.pop();labels.pop();
     }

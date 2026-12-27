@@ -53,7 +53,7 @@ function gcdSteps(n:number){
 }
 const factors=(n:number,gcd=false)=>{
  const a=6*(n+1),b=9*(n+1);
- return gcd?q(m`$${a}$ と $${b}$ の最大公約数を求め、何を表す数か答えなさい。`,m`$${3*(n+1)}$。両方を割り切る正の整数のうち最大のものです。`,"まず両方を素因数分解し、共通する素因数を取り出します。",gcdSteps(n).map(step=>step.text).join("\n")):
+ return gcd?solved(m`$${a}$ と $${b}$ の最大公約数を求め、何を表す数か答えなさい。`,m`$${3*(n+1)}$。両方を割り切る正の整数のうち最大のものです。`,"まず両方を素因数分解し、共通する素因数を取り出します。",gcdSteps(n).map(step=>step.text).join("\n")):
  q(m`$${2**(n%3+1)*3**(n%2+1)}$ を素因数分解しなさい。`,m`$2^{${n%3+1}}3^{${n%2+1}}$。`,"小さい素数から、割り切れる間は繰り返し割ります。",m`$2$ で $${n%3+1}$ 回、$3$ で $${n%2+1}$ 回割ると $1$。素数だけの積として表します。`);
 };
 // Eight distinct integers, including different prime factors.

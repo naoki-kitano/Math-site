@@ -27,6 +27,9 @@ const page=await context.newPage();
 page.setDefaultTimeout(10000);
 const failures=[],rows=[],sampled=new Set(),pictures=new Set();
 const motion=env.MATHCANVAS_BOX_MOTION!=="0";
+// Some exercises share a camera path. The full pass also checks it against
+// each exercise's own labels and its position above the controls.
+const playEveryBox=env.MATHCANVAS_BOX_ALL==="1";
 const log=event=>{failures.push(event);console.error(JSON.stringify(event));};
 page.on("pageerror",e=>log({error:String(e)}));
 await mkdir(dir,{recursive:true});
@@ -109,7 +112,7 @@ async function sync(){
 async function run(q){
  const task=q.steps.find(s=>s.drawing?.kind==="box").drawing.task;
  const key=task.kind==="section"?task.kind+"-"+task.parallel:JSON.stringify(task);
- const play=motion&&movesBox(task)&&!sampled.has(key);
+ const play=motion&&movesBox(task)&&(playEveryBox||!sampled.has(key));
  const file=q.id.replace(/^ma-space-construction-check-ma-/,"chapter-");
  await page.emulateMedia({reducedMotion:play?"no-preference":"reduce"});
  const anchor=examples?q.anchor:"return-question";
@@ -182,7 +185,8 @@ try{
  }
 }finally{
  await browser.close();
- const totals={engine,width,height,items:rows.length,played:sampled.size,frames:rows.reduce((n,r)=>n+r.solution.frames,0),failures:failures.length};
+ const totals={engine,width,height,items:rows.length,played:rows.filter(r=>r.play).length,unique:sampled.size,
+   frames:rows.reduce((n,r)=>n+r.solution.frames,0),failures:failures.length};
  await writeFile(dir+"/box-check.json",JSON.stringify({totals,rows,failures},null,1));
  console.log(totals);
 }

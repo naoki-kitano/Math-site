@@ -1,4 +1,4 @@
-import {addRepairExamples,quadraticTopic as topic,m,w,num,poly,vertexForm,linearFactor,substitutionPrep,boundaryPrep,coordinatePrep} from "./math1-quadratic-authoring";
+import {addRepairExamples,quadraticTopic as topic,m,w,solved,num,poly,vertexForm,linearFactor,substitutionPrep,boundaryPrep,coordinatePrep} from "./math1-quadratic-authoring";
 import {addPair,type Worked} from "./math1-topic";
 export const intersectionCases:{f:number[];g:number[];xs:number[];ys:number[]}[]=[];
 function intersections(p:number,q:number,slope:number,constant:number,otherQuadratic=false):Worked{
@@ -33,17 +33,18 @@ addPair(sharedPoints,"cancel-quadratic","二次の項が消える共有点計算
 
 function rectangle(L:number,maximum:boolean):Worked{
  const formula=poly(-1,L,0),h=L/2,area=L*L/4;
- return w(m`周の長さが $${2*L}\,\mathrm{cm}$ の長方形で、一辺を $x\,\mathrm{cm}$ とします。${maximum?"面積が最大になる辺の長さと最大面積を求めなさい。":"面積を表す関数と、実数の変数 $x$ の定義域を求めなさい。"}辺の長さは正とします。`,maximum?m`二辺はともに $${num(h)}\,\mathrm{cm}$、最大面積は $${num(area)}\,\mathrm{cm}^2$。`:m`$S=${formula}$、$0<x<${L}$。`,maximum?"周の長さから他方の辺を表し、面積を平方完成します。頂点が実際の長方形になるかも確認します。":"向かい合う辺が二本ずつあることから、二辺の和を求めます。",m`他方の辺を $y\,\mathrm{cm}$ とすると $2x+2y=${2*L}$、よって $y=${L}-x$。
+ const worked=maximum?solved:w;
+ return worked(m`周の長さが $${2*L}\,\mathrm{cm}$ の長方形で、一辺を $x\,\mathrm{cm}$ とします。${maximum?"面積が最大になる辺の長さと最大面積を求めなさい。":"面積を表す関数と、実数の変数 $x$ の定義域を求めなさい。"}辺の長さは正とします。`,maximum?m`二辺はともに $${num(h)}\,\mathrm{cm}$、最大面積は $${num(area)}\,\mathrm{cm}^2$。`:m`$S=${formula}$、$0<x<${L}$。`,maximum?"周の長さから他方の辺を表し、面積を平方完成します。頂点が実際の長方形になるかも確認します。":"向かい合う辺が二本ずつあることから、二辺の和を求めます。",m`他方の辺を $y\,\mathrm{cm}$ とすると $2x+2y=${2*L}$、よって $y=${L}-x$。
 
 二辺の長さは正なので $x>0$ かつ $${L}-x>0$、よって $0<x<${L}$。
 
 面積を $S\,\mathrm{cm}^2$ とすると、$S=x(${L}-x)=${formula}$。`+(maximum?m`
 
-平方完成すると $S=${vertexForm(-1,h,area)}$。$x=${num(h)}$ は定義域に入り、平方がゼロなので最大面積は $${num(area)}\,\mathrm{cm}^2$。他方の辺も $${num(h)}\,\mathrm{cm}$ です。`:"両端では辺の一方がゼロとなり長方形ではないため、端を含めません。"));
+平方完成すると $S=${vertexForm(-1,h,area)}$。範囲内の $x=${num(h)}$ で引く平方が $0$ になります。二辺がともに $${num(h)}\,\mathrm{cm}$ のとき、面積は最大 $${num(area)}\,\mathrm{cm}^2$ です。`:"両端では一辺の長さが $0$ になるので、端は含めません。"));
 }
 function heightModel(h:number,k:number,last:number):Worked{
  const b=2*h,c=k-h*h;
- return w(m`教材用のモデルとして、時刻 $t$ 秒の高さ $H$ メートルを $H=-t^2+${b}t+${c}$（$0\le t\le${last}$）で表します。この期間の最高の高さと、その時刻を求めなさい。`,m`$t=${h}$ 秒で、最高の高さは $${k}$ メートル。`,"入力は時刻、出力は高さです。平方完成して頂点の時刻が期間内か確かめます。",m`$H=-(t-${h})^2+${k}$。$0\le${h}\le${last}$ なので頂点の時刻は使えます。平方の係数が負だから、このとき最高の高さ $${k}$ メートルをとります。`);
+ return solved(m`教材用のモデルとして、時刻 $t$ 秒の高さ $H$ メートルを $H=-t^2+${b}t+${c}$（$0\le t\le${last}$）で表します。この期間の最高の高さと、その時刻を求めなさい。`,m`$t=${h}$ 秒で、最高の高さは $${k}$ メートル。`,"入力は時刻、出力は高さです。平方完成して頂点の時刻が期間内か確かめます。",m`$H=-(t-${h})^2+${k}$。$0\le${h}\le${last}$ なので、引く平方が $0$ になる時刻は期間内です。$t=${h}$ 秒で最高の高さ $${k}$ メートルになります。`);
 }
 export const quadraticModel=topic("m1-quadratic-model","数量を表す二次関数","一つの長さを決めると、もう一方の長さはどう決まるだろう？",[
  m`文章から式を作るときは、まず入力と出力が何の量か、単位は何かを決めます。式を計算する前に、その場面で入力がとれる範囲を考えます。`,
@@ -55,7 +56,7 @@ export const quadraticModel=topic("m1-quadratic-model","数量を表す二次関
     {title:"",text:m`隣り合う二辺の和は周の半分の $14\,\mathrm{cm}$。一辺が伸びた分だけ、他方は縮みます。`,tex:m`S=\textcolor{#176c82}{x}\textcolor{#936114}{(14-x)}`,drawing:{kind:"quadratic-model",task:{mode:"perimeter",half:14}}},
     {title:"",text:m`二辺の長さはどちらも正なので、$x>0$ かつ $14-x>0$ です。`,tex:m`S=-x^2+14x,\quad 0<x<14`},
   ]},items:[rectangle(8,false),rectangle(10,false),rectangle(7,false),rectangle(12,false),rectangle(5,false),rectangle(9,false)]},
- {id:"rectangle-maximum",title:"面積を平方完成し、辺の長さへ戻す",why:"平方の項がゼロになる長さが、正の辺を作れるかも確認します。",sample:rectangle(6,true),
+ {id:"rectangle-maximum",title:"面積を平方完成し、辺の長さへ戻す",why:"平方の項が $0$ になる長さが、正の辺を作れるかも確認します。",sample:rectangle(6,true),
   example:{title:"面積が最大になる二辺",prompt:m`周が $28\,\mathrm{cm}$ の長方形で、面積が最大になる二辺の長さと、その面積を求めなさい。`,steps:[
     {title:"",text:m`辺の長さを $x,14-x$（単位は $\mathrm{cm}$）とします。$0<x<14$ で面積を平方完成します。`,tex:m`S=x(14-x)=49-(x-7)^2`},
     {title:"",text:m`$S=49-(x-7)^2$ で、範囲内の $x=7$ なら引く数は $0$。一辺 $7\,\mathrm{cm}$ の正方形で最大 $49\,\mathrm{cm}^2$ です。`,drawing:{kind:"quadratic-model",task:{mode:"area",half:14}}},

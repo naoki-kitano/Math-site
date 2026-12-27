@@ -10,8 +10,14 @@ import {FigureLabel,MovingFigure} from "./MovingFigure";
 
 const ink="#173a5d";
 const dot=([cx,cy]:Pair)=>({cx,cy});
-function Name({at:[x,y],tex,color}:{at:Pair;tex:string;color:string}){
-  return <g className="locus-name">
+// A turning radius and a moving axis crossing cannot always avoid a letter.
+// Paint the name last and leave a small gap in the stroke behind its ink.
+function Name({at:[x,y],tex,color,anchor}:{at:Pair;tex:string;color:string;anchor?:Pair}){
+  const distance=anchor?Math.hypot(x-anchor[0],y-anchor[1]):0;
+  return <g className="locus-name" data-name={tex}>
+    {anchor&&distance>30&&<line {...lineEnds([anchor,[x,y]])} stroke={color} strokeWidth="1.3"
+      strokeDasharray={`0 8 ${distance-21} 14`} opacity={Math.min(1,(distance-30)/5)}/>}
+    <ellipse cx={x} cy={y} rx="12" ry="13" fill="var(--locus-surface, white)"/>
     <FigureLabel x={x} y={y} tex={tex} color={color} width={30}/>
   </g>;
 }
@@ -34,7 +40,6 @@ function Distances({task,reduce}:{task:DistanceLocus;reduce:boolean}){
         <line data-segment={letter} {...lineEnds([point,P])} strokeWidth="3.5"/>
         <circle data-locus={letter} {...dot(point)} r="5" fill={color}/>
         <g stroke="none">
-          <Name tex={letter} at={placement(frame,i?second:first)} color={color}/>
           <FigureLabel x={34} y={y} width={60} color={color} tex={"P"+letter}/>
         </g>
         <line data-length={letter} x1="72" x2={72+(i?pb:pa)} y1={y} y2={y} strokeWidth="9"/>
@@ -45,6 +50,8 @@ function Distances({task,reduce}:{task:DistanceLocus;reduce:boolean}){
       </g>;
     })}
     <circle data-locus="P" {...dot(P)} r="5.5" fill={ink} stroke="white" strokeWidth="1.5"/>
+    <Name tex="A" at={placement(frame,first)} color={teal}/>
+    <Name tex="B" at={placement(frame,second)} color={amber}/>
     <Name tex="P" at={placement(frame,label)} color={ink}/>
   </svg>;
 }
@@ -63,16 +70,17 @@ function Middle({task,reduce}:{task:MiddleLocus;reduce:boolean}){
     <line data-map="Q" {...lineEnds(domain)} stroke={amber} strokeWidth="3"/>
     <line data-map="P" {...lineEnds(image)} stroke={teal} strokeWidth="4.5"/>
     <circle {...dot(O)} r="4" fill={ink}/>
-    <Name at={origin} tex="O" color={ink}/>
     {[domain,image].map((line,i)=>{
       const color=i?teal:amber,letter=i?"P":"Q";
       return <g key={letter}>
         {line.map((p,j)=><circle key={j} data-end={letter+j} {...dot(p)} r="4.5" stroke={color} strokeWidth="2"
           fill={task.exclude===(j?"right":"left")?"white":color}/>)}
         {active&&<circle data-locus={letter} {...dot(i?P:Q)} opacity={task.exclude?Math.min(1,time*8):1} r="6" fill={color} stroke="white" strokeWidth="1.5"/>}
-        <Name at={i?pName:qName} tex={letter} color={color}/>
       </g>;
     })}
+    <Name at={origin} tex="O" color={ink}/>
+    <Name at={pName} anchor={active?P:undefined} tex="P" color={teal}/>
+    <Name at={qName} anchor={active?Q:undefined} tex="Q" color={amber}/>
     <FigureLabel x={170} y={250} width={326} color={teal} tex={tex}/>
   </svg>;
 }

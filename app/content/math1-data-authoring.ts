@@ -13,9 +13,9 @@ export const list=(xs:number[])=>xs.join(",");
 export const records=(xs:number[])=>xs.map(x=>`$${x}$`).join('、');
 const workedStages=new WeakMap<Worked,Step[]>();
 export function staged(work:Worked,steps:Step[]):Worked{workedStages.set(work,steps);return work;}
-// These authored workings already state the numerical result and required conditions.
-// Interpretation tasks retain their separately written conclusion.
-const answerInWorking=new Set(['class-frequency','class-mean','arithmetic-mean','median','mode','pooled-mean','quartiles','range-iqr','deviation','deviation-variance','standard-deviation','compare-sd','zero-spread','variance-moments','variance-shift-method','transformed-mean','transformed-spread','correlation-calculation','data-count','data-order']);
+// These workings state the result and its conditions. The final step of the
+// coin experiment also states the limits of the inference. Keep it once.
+const answerInWorking=new Set(['class-frequency','class-mean','arithmetic-mean','median','mode','pooled-mean','quartiles','range-iqr','deviation','deviation-variance','standard-deviation','compare-sd','zero-spread','variance-moments','variance-shift-method','transformed-mean','transformed-spread','correlation-calculation','simulation-tail','simulation-decision','data-count','data-order']);
 const workedText=(family:string,working:string,answer:string)=>working+(answerInWorking.has(family)?'':'\n'+answer);
 export const sum=(xs:number[])=>xs.reduce((a,b)=>a+b,0);
 export const mean=(xs:number[])=>sum(xs)/xs.length;

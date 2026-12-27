@@ -406,9 +406,59 @@ test('the pictured and calculated coin experiment starts counting at the observe
   const result=`\\frac{${total}}{${trials}}`;
   assert.ok(q.steps.some(s=>s.text.includes(result)),q.id);
   assert.equal(q.answer,`$${result}=${total/100}\\%$。`,q.id);
+  assert.equal(q.answerInSteps,true,q.id);
+  assert.ok(q.steps.at(-1).text.includes(total/100+'\\%'),q.id);
+  assert.match(q.steps.at(-1).text,/推定値/);
  }
  assert.deepEqual([...observed].sort((a,b)=>a-b),[4,5,6,7,8,10]);
  assert.equal(exercises.filter(q=>q.stage==='review'&&/-data-(count|order)-2-v1$/.test(q.id)).length,28);
+});
+
+test('a single conclusion keeps the comparison, the units and the limits of the inference',()=>{
+ const families=new Map();
+ for(const q of exercises){
+  const {id,family,prompt,answer}=q;
+  const end=q.steps.at(-1).text;
+  let key;
+  if((q.lesson==='jr-prime-factors'||q.lesson==='jr-numbers-check')&&/(^|-)gcd$/.test(family)){
+   key='gcd';
+   const [a,b]=[...prompt.matchAll(/\$(\d+)\$/g)].map(m=>+m[1]);
+   const d=Array.from({length:Math.min(a,b)},(_,i)=>i+1).filter(n=>a%n===0&&b%n===0).at(-1);
+   assert.ok(end.includes('$'+d+'$')&&end.includes('両方を割り切る')&&end.includes('最大'),id);
+  }else if(family.endsWith('simulation-decision')&&prompt.includes('該当は')){
+   key='decision';
+   const [,total,count]=prompt.match(/\$(\d+)\$ 組中、該当は \$(\d+)\$/);
+   const pct=100*count/total;
+   assert.ok(end.includes(pct+'\\%'+(pct<=5?'\\le ':'>')+'5\\%'),id);
+   assert.match(end,pct<=5?/偶然.*誤りとは断定できません/:/見逃す.*正しいとも断定できません/);
+   assert.equal(answer,end,id);
+  }else if(family.endsWith('opening-width')&&prompt.includes('$x=1$')){
+   key='width';
+   assert.equal(answer,end,id);
+   assert.match(end,/x=1.*絶対値.*狭/);
+  }else if(family.endsWith('shift-equation')&&prompt.includes('平行移動したグラフ')){
+   key='shift';
+   assert.doesNotMatch(end,/[xy]\+0/);
+   assert.ok(answer.split('$').filter((_,i)=>i%2).every(tex=>end.includes('$'+tex+'$')),id);
+  }else if(family.endsWith('rectangle-maximum')&&prompt.includes('辺の長さと最大面積')){
+   key='area';
+   assert.ok(answer.split('$').filter((_,i)=>i%2).every(tex=>end.includes('$'+tex+'$')),id);
+   assert.match(end,/範囲内.*二辺.*最大/);
+  }else if(family.endsWith('time-height')&&prompt.includes('教材用のモデル')){
+   key='time';
+   assert.ok(answer.split('$').filter((_,i)=>i%2).every(tex=>end.includes('$'+tex+'$')),id);
+   assert.match(end,/期間内.*秒.*メートル/);
+  }
+  if(key){
+   assert.equal(q.answerInSteps,true,id);
+   families.set(key,(families.get(key)??0)+1);
+  }
+ }
+ assert.deepEqual(Object.fromEntries(families),{decision:9,gcd:13,width:8,shift:12,area:8,time:8});
+ // Here the interval was earlier in the working. Keep it with the model.
+ const model=exerciseById['m1-quadratic-model-rectangle-model-1-v1'];
+ assert.ok(!model.answerInSteps);
+ assert.match(model.answer,/0<x<8/);
 });
 
 test('the diagram occupies one meaningful place and going back visits the same decision',async()=>{

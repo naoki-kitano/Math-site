@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {sampleLinked} from "./linked-picture-probes.mjs";
 import {createRequire} from "node:module";
-import {mkdir,writeFile} from "node:fs/promises";
+import {appendFile,mkdir,readFile,writeFile} from "node:fs/promises";
 import {loadContent} from "./content-module.mjs";
 const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
 const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
@@ -48,7 +48,7 @@ const selected=basics?
 const catalogue=Object.fromEntries(selected);
 assert.equal(Object.keys(catalogue).length,selected.length);
 const selectedIds=new Set(env.MATHCANVAS_PICTURE_IDS?.split(",").filter(Boolean));
-const cases=Object.keys(catalogue).filter(id=>{
+const targets=Object.keys(catalogue).filter(id=>{
  if(selectedIds.size&&!selectedIds.has(id))return false;
  const q=catalogue[id],picture=linked(q);
  if(group==="waves")return picture?.kind==="wave"||picture?.kind==="poles";
@@ -59,24 +59,38 @@ const cases=Object.keys(catalogue).filter(id=>{
  if(group==="ordinate")return picture?.kind==="variation"&&picture.task.goal==="graph-sketch"&&picture.task.curve[2]!==0;
  return group==="all"||(group==="linked"&&picture)||(picture?.kind??(areaFor(q)?"probability":"integral"))===group;
 });
-assert.ok(cases.length>0&&new Set(cases).size===cases.length,group);
-for(const id of selectedIds)assert.ok(cases.includes(id),"Unknown diagram "+id+" in "+group);
+assert.equal(new Set(targets).size,targets.length);
+for(const id of selectedIds)assert.ok(targets.includes(id),"Unknown diagram "+id+" in "+group);
+// Keep the default checks in real time, with screenshots and both ways to
+// reduce motion. The optional full run can replay one disjoint part at a time.
+// Use a separate output directory per part, viewport and source.
+const timed=env.MATHCANVAS_TIMED_FRAMES==="1";
+const part=env.MATHCANVAS_PICTURE_PART??"1/1";
+const [index,parts]=part.split("/").map(Number);
+assert.ok(/^\d+\/\d+$/.test(part)&&index>=1&&index<=parts&&parts<=targets.length);
+const cases=targets.filter((_,i)=>i%parts===index-1);
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 const context=await browser.newContext({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
   viewport:{width,height},deviceScaleFactor:1,reducedMotion:"no-preference",locale:"ja-JP"});
-const page=await context.newPage();
-page.setDefaultTimeout(12000);
 const errors=[],rows=[];
-page.on("pageerror",e=>errors.push(String(e)));
-// A malformed SVG path can vanish without throwing a page error.
-page.on("console",e=>{
-  if(e.type()==="error"&&/SVG|<path>|attribute d:|Error parsing.*path/i.test(e.text()))errors.push(e.text());
-});
 await mkdir(dir,{recursive:true});
 const task=basics?'#basics .basics-reader':examples?'.task-pane:not([hidden]) .example':"#return-question .feedback";
-const figure=page.locator(task+" .moving-figure:visible");
-const svg=figure.locator("svg[data-sweep],svg[data-time]");
-const next=page.locator((examples?task:"#return-question")+" .step-next:visible");
+const ledger=dir+"/timed.jsonl";
+const source=basics?"basics":examples?"examples":"questions";
+let page,figure,svg,next;
+async function newPage(){
+  await page?.close();
+  page=await context.newPage();
+  page.setDefaultTimeout(timed?90000:12000);
+  page.on("pageerror",e=>errors.push(String(e)));
+  // A malformed SVG path can vanish without throwing a page error.
+  page.on("console",e=>{
+    if(e.type()==="error"&&/SVG|<path>|attribute d:|Error parsing.*path/i.test(e.text()))errors.push(e.text());
+  });
+  figure=page.locator(task+" .moving-figure:visible");
+  svg=figure.locator("svg[data-sweep],svg[data-time]");
+  next=page.locator((examples?task:"#return-question")+" .step-next:visible");
+}
 async function open(id) {
   const slug=catalogue[id].lesson;
   const anchor=examples?catalogue[id].anchor:"return-question";
@@ -261,8 +275,72 @@ const see=async (fraction,replaying=false)=>page.waitForFunction(([f,again,selec
   const t=Number(data?.sweep??data?.time);
   return again?t<f:t>=f;
 },[fraction,replaying,task]);
+// Start from the complete, reduced drawing so that a slow page load cannot
+// hide the beginning of a sweep. The checkbox invokes the app's own handler.
+// Only the browser clock is stepped. The coordinates are read from the SVG.
+async function timedPlayback(scene,id,action,timer){
+  const stop=figure.getByRole("checkbox",{name:"動きを減らす"});
+  assert.ok(await stop.isChecked(),id+" initial preference");
+  assert.equal(await svg.getAttribute(timer),"1",id);
+  await layout(action,id+" reduced");
+  if(scene)assert.ok((await svg.evaluate((el,x)=>window.watchLinked(el,x),scene))[0][1]<.001,id);
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+3600)));
+  try{
+    await stop.evaluate(el=>el.click());
+    for(let i=0;i<5;i++){
+      await page.clock.runFor(48);
+      if(Number(await svg.getAttribute(timer))===0)break;
+    }
+    assert.equal(await svg.getAttribute(timer),"0",id+" start");
+    await svg.evaluate((element,scene)=>{
+      window.measurement=null;
+      const watching=scene?window.watchLinked(element,scene):window.watchSweep(element);
+      watching.then(frames=>{window.measurement={frames};},e=>{window.measurement={error:e.stack||String(e)};});
+    },scene??null);
+    for(let i=0;i<105;i++){
+      await page.clock.fastForward(100);
+      const result=await page.evaluate(()=>window.measurement);
+      if(!result)continue;
+      if(result.error)throw Error(id+' '+result.error);
+      return result.frames;
+    }
+    throw Error(id+" unfinished measurement");
+  }finally{
+    await page.clock.resume();
+  }
+}
+
+let active;
 try{
-  for(const id of cases){
+  if(timed){
+    if(env.MATHCANVAS_RESUME==="1"){
+      for(const line of (await readFile(ledger,"utf8")).trim().split("\n").filter(Boolean)){
+        const r=JSON.parse(line);
+        assert.ok(rows.length<cases.length,"More prior observations than targets");
+        assert.deepEqual([r.base,r.engine,r.width,r.height,r.source,r.part,r.id],
+          [base,engine,width,height,source,part,cases[rows.length]]);
+        assert.ok(r.frames>=10&&r.span.length===r.frames&&r.span[0]===0&&r.span.at(-1)===1&&r.peak<.001,
+          "Invalid prior observation "+r.id);
+        rows.push(r);
+      }
+    }else await writeFile(ledger,"");
+    // Install the observers once, in the page world with the stepped clock.
+    // Calling them through a locator also lets us measure the same SVG after
+    // React has mounted it and applied the manual preference.
+    await context.addInitScript({content:`
+      if (window.top===window && /^https?:$/.test(location.protocol)) {
+        sessionStorage.setItem("mathcanvas:reduce-motion","1");
+        window.watchLinked=(${sampleLinked.toString()});
+        window.watchSweep=(${sample.toString()});
+      }
+    `});
+  }
+  for(const id of cases.slice(rows.length)){
+    active=id;
+    if(!page){
+      await newPage();
+      if(timed)await page.clock.install();
+    }else if(timed&&rows.length%24===0)await newPage();
     const area=areaFor(catalogue[id]);
     const scene=linked(catalogue[id]),timer=scene?"data-time":"data-sweep";
     const tag=scene?.kind==="tangent"?"tangent-"+(1+Math.sign(scene.task.p**2+scene.task.c-scene.task.q)):
@@ -274,8 +352,9 @@ try{
       area.kind==="between"?(area.lo<0?"-left":"-right"):""
     ):trip?"trip":slices[id].variable);
     const action=await open(id);
-    const drawing=scene?svg.evaluate(sampleLinked,scene):svg.evaluate(sample);
-    const shot=!rows.some(r=>r.kind===key);
+    const drawing=timed?timedPlayback(scene,id,action,timer):
+      scene?svg.evaluate(sampleLinked,scene):svg.evaluate(sample);
+    const shot=!timed&&!rows.some(r=>r.kind===key);
     const intercept=scene?.kind==="variation"&&scene.task.goal==="graph-sketch"&&scene.task.curve[2]!==0;
     if(shot){
       await photo(key+"-first");
@@ -300,6 +379,15 @@ try{
     assert.ok(peak<.001,id+" error "+peak);
     const info=await layout(action,id);
     if(shot)await photo(key+"-end");
+    if(timed){
+      assert.deepEqual(errors,[]);
+      const row={id,base,source,part,engine,width,height,kind:scene?.kind??(area?"probability":trip?"trip":"slice"),
+        frames:frames.length,span,peak,info};
+      await appendFile(ledger,JSON.stringify(row)+"\n");
+      rows.push(row);
+      if(rows.length%10===0||rows.length===cases.length)console.log(rows.length,cases.length,id,span.length);
+      continue;
+    }
     if(intercept)await photo("intercept-"+id);
     const stop=figure.getByRole("checkbox",{name:"動きを減らす"});
     await stop.check();
@@ -324,7 +412,11 @@ try{
   }
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({engine,width,height,checked:rows.length,frames:rows.reduce((n,r)=>n+r.frames,0),maxError:Math.max(...rows.map(r=>r.peak))}));
+}catch(error){
+  console.error("Failed at",active);
+  await page?.screenshot({path:dir+"/failed.png",timeout:5000}).catch(()=>{});
+  throw error;
 }finally{
-  await writeFile(dir+"/playback.json",JSON.stringify({rows,errors}));
+  await writeFile(dir+"/playback.json",JSON.stringify({rows:timed?rows.map(({span,...summary})=>({...summary,range:[span[0],span.at(-1)]})):rows,errors}));
   await browser.close();
 }

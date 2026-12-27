@@ -112,11 +112,15 @@ for(const [family,bank] of [["interval-range",closedRanges],["open-range-extra",
 }
 
 const basicShape=(a:number):Worked=>w(m`$y=${vertexForm(a,0,0)}$ の頂点・軸・開く向きを答え、$x=1,-1$ での点も求めなさい。`,m`頂点 $(0,0)$、軸 $x=0$。${a>0?"上向きに開く（下に凸）":"下向きに開く（上に凸）"}。点は $(1,${num(a)}),(-1,${num(a)})$。`,"二乗は非負で、正負の入力を入れ替えても値が同じです。係数の符号を見ます。",m`$x=0$ で $y=0$。$x^2\ge0$ より $y${a>0?"\\ge":"\\le"}0$。また $a(-x)^2=ax^2$ なので左右対称です。$x=\pm1$ では $y=${num(a)}$。`);
-const width=(a:number,b:number):Worked=>w(m`$y=${vertexForm(a,0,0)}$ と $y=${vertexForm(b,0,0)}$ では、どちらの放物線の開き方が狭いですか。$x=1$ の値を用いて説明しなさい。`,m`$y=${vertexForm(Math.abs(a)>Math.abs(b)?a:b,0,0)}$ の方が狭いです。$x=1$ での値はそれぞれ $${num(a)},${num(b)}$。同じ横座標で $|y|$ が大きい方なので、係数の絶対値が大きい方が狭くなります。`,"係数の符号は開く向き、絶対値は同じ横座標での関数値の絶対値に関わります。",m`$x=1$ のとき $y$ はそれぞれ $${num(a)},${num(b)}$。同じ $|x|$ で $|y|$ が大きい方、すなわち係数の絶対値が大きい方が狭くなります。`);
+function width(a:number,b:number):Worked{
+ const narrower=vertexForm(Math.abs(a)>Math.abs(b)?a:b,0,0);
+ const conclusion=m`$x=1$ での $y$ は順に $${num(a)},${num(b)}$。係数の絶対値が大きい $y=${narrower}$ は、同じだけ横に進むと $|y|$ が大きくなります。同じ高さに軸の近くで届くので、開き方が狭くなります。`;
+ return solved(m`$y=${vertexForm(a,0,0)}$ と $y=${vertexForm(b,0,0)}$ では、どちらの放物線の開き方が狭いですか。$x=1$ の値を用いて説明しなさい。`,conclusion,"同じだけ横に進むと、どちらが頂点から縦に大きく離れますか。",conclusion);
+}
 export const basicParabola=topic("m1-basic-parabola","放物線の基本形","軸から同じだけ離れた二点の高さを比べよう。",[
  m`$y=ax^2$（$a\ne0$）のグラフを放物線といいます。$x$ と $-x$ の関数値が同じなので、直線 $x=0$ を軸として左右対称です。放物線と軸が交わる点 $(0,0)$ を頂点といいます。`,
  m`$a>0$ なら $ax^2\ge0$ なので上向きに開き、これを「下に凸」といいます。$a<0$ なら $ax^2\le0$ なので下向きに開き、「上に凸」といいます。頂点は点、軸は直線です。`,
- m`$|a|$ が大きいと、ゼロでない同じ横座標での $|y|$ が大きく、開き方は狭くなります。$a=0$ では $y=0$ という直線になり、二次関数ではありません。`,
+ m`$|a|$ が大きいと、$0$ でない同じ横座標での $|y|$ が大きく、開き方は狭くなります。$a=0$ では $y=0$ という直線になり、二次関数ではありません。`,
 ],"頂点・軸・開く向きを区別し、対称な点をとります。",[
  {id:"basic-shape",title:"係数の符号と左右対称",why:"平方の非負性から開く向きを決め、対称な二点を確かめます。",sample:basicShape(1),
   example:{title:"頂点から左右に同じだけ進む",prompt:m`$y=-4x^2$ の頂点、軸、開く向きと、$x=\pm1$ のときの点を求めなさい。`,steps:[
@@ -130,7 +134,10 @@ export const basicParabola=topic("m1-basic-parabola","放物線の基本形","�
   ]},items:[width(1,3),width(-1,-2),width(0.5,1),width(-0.5,-1),width(2,4),width(-3,-1)]},
 ],[squarePrep,coordinatePrep]);
 
-function shiftRule(a:number,h:number,k:number):Worked{return w(m`$y=${vertexForm(a,0,0)}$ を、$x$ 軸方向へ $${h}$、$y$ 軸方向へ $${k}$ 平行移動したグラフの式と頂点を求めなさい。`,m`$y=${vertexForm(a,h,k)}$、頂点 $(${h},${k})$。`,"移動後の横座標から移動量を引くと、移動前の横座標に戻ります。",m`移動前の点を $(u,v)$、移動後を $(x,y)$ とすると $u=x${signed(-h)},v=y${signed(-k)}$。$v=${a===1?"":a===-1?"-":num(a)}u^2$ に代入すると $y=${vertexForm(a,h,k)}$。頂点 $(0,0)$ も $(${h},${k})$ へ移ります。`);}
+function shiftRule(a:number,h:number,k:number):Worked{
+ const u=h?"x"+signed(-h):"x",v=k?"y"+signed(-k):"y";
+ return solved(m`$y=${vertexForm(a,0,0)}$ を、$x$ 軸方向へ $${h}$、$y$ 軸方向へ $${k}$ 平行移動したグラフの式と頂点を求めなさい。`,m`$y=${vertexForm(a,h,k)}$、頂点 $(${h},${k})$。`,"移動後の横座標から移動量を引くと、移動前の横座標に戻ります。",m`移動後の点 $(x,y)$ から移動量を引くと、元の座標は $u=${u},v=${v}$。$v=${a===1?"":a===-1?"-":num(a)}u^2$ に代入すると $y=${vertexForm(a,h,k)}$。頂点 $(0,0)$ も $(${h},${k})$ へ移ります。`);
+}
 const shiftPoint=(x:number,y:number,h:number,k:number):Worked=>w(m`グラフを $x$ 軸方向へ $${h}$、$y$ 軸方向へ $${k}$ 平行移動します。点 $(${x},${y})$ はどこへ移りますか。`,m`$(${x+h},${y+k})$。`,"横座標に横の移動量、縦座標に縦の移動量を足します。",m`横座標は $${x}+(${h})=${x+h}$、縦座標は $${y}+(${k})=${y+k}$。`);
 export const translation=topic("m1-parabola-translation","平行移動と対応する点","点の移動を逆にたどって、移動後の式を作ろう。",[
  m`点 $(u,v)$ を横に $h$、縦に $k$ 移すと $(u+h,v+k)$ になります。正の横移動は右、負なら左です。正の縦移動は上、負なら下です。`,

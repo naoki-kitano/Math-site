@@ -1,4 +1,4 @@
-import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,frac,sum,staged} from "./math1-data-authoring";
+import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,sum,staged} from "./math1-data-authoring";
 import type {Worked} from "./math1-topic";
 import {coinSimulation} from "./coin-simulation";
 export {coinSimulation,simulateFairCoins} from "./coin-simulation";
@@ -21,7 +21,7 @@ function upperTail(observed:number):Worked{
  const steps=[
   {title:"どこから数えるか",text:m`表が出やすいかを調べるので、表が $${observed}$ 回の組と、それより多い組を数えます。`},
   {title:"該当する組の数",text:observed===10?m`表が $10$ 回の $${count}$ 組だけです。`:m`表が $${observed}$ 回の組と、それより多い組を合わせて $${relevant[0]}+${larger}=${count}$ 組です。`},
-  {title:"全体に占める割合",text:m`全 $${trials}$ 組のうち $\frac{${count}}{${trials}}=${count/trials}$。仮定の下でこれほど表に偏る割合は、約 $${count/100}\%$ と見積もれます。`},
+  {title:"全体に占める割合",text:m`実験で表が $${observed}$ 回以上出た割合は $\frac{${count}}{${trials}}=${count/trials}=${count/100}\%$。これを、仮定の下で表が $${observed}$ 回以上出る確率の推定値とします。`},
  ];
  return staged(w(m`${coinModel} 実際には表が $${observed}$ 回。仮定の下での計算機実験 $${trials}$ 組のうち、観測結果と同じか、より表に偏った組の割合は？ ${frequencies}`,
   m`$\frac{${count}}{${trials}}=${count/100}\%$。`,
@@ -39,9 +39,15 @@ tails.example={title:"どちら側を数える？",prompt:m`硬貨を $10$ 回�
 export const decisionCases:DecisionCase[]=[{rare:18,total:1000},{rare:120,total:1000},{rare:8,total:400},{rare:160,total:2000},{rare:12,total:1000},{rare:90,total:500}];
 function decision(c:DecisionCase):Worked{
  const reject=c.rare/c.total<=0.05;
- const conclusion=reject?'仮定の下では珍しい結果なので、仮定を疑う材料になります。ただし偶然にも起こり得るので、必ず誤りとは断定しません。':'この基準では仮定を疑うに足りません。データ不足で差を見逃す可能性もあり、仮定が正しいと証明されたわけではありません。';
- const steps=[{title:'事前の基準と比べる',text:m`観測以上の割合は $${frac(c.rare,c.total)}=${c.rare/c.total}$、$${100*c.rare/c.total}\%$。事前に決めた $5\%$ ${reject?'以下':'より大きい'}です。`},{title:'仮定の下での珍しさ',text:conclusion}];
- return staged(w(m`${coinModel} 表が観測以上に出る割合が $5\%$ 以下なら仮定を疑うと先に決めました。仮定の下での計算機実験 $${c.total}$ 組中、該当は $${c.rare}$ 組。何が言えて、何を断定できませんか。`,reject?"基準より珍しいので、仮定を疑う材料になります。ただし仮定が必ず誤りとは断定しません。":"この基準では仮定を疑うに足りません。ただし仮定が正しいと証明されたわけではありません。","観測以上の割合と、事前の基準を比べます。",steps.map(s=>s.text).join('\n')),steps);
+ const percent=100*c.rare/c.total;
+ const conclusion=reject
+  ?m`$${percent}\%\le 5\%$ なので、仮定を疑う材料になります。偶然でも起こるため、仮定が誤りとは断定できません。`
+  :m`$${percent}\%>5\%$ なので、仮定を疑うには証拠が足りません。実際に偏りがあっても見逃すことがあり、仮定が正しいとも断定できません。`;
+ const steps=[
+  {title:"観測以上の割合",text:m`表が観測以上に出た $${c.rare}$ 組を、実験した全 $${c.total}$ 組で割ります。$\frac{${c.rare}}{${c.total}}=${c.rare/c.total}=${percent}\%$。`},
+  {title:"事前の基準と比べる",text:conclusion},
+ ];
+ return staged(w(m`${coinModel} 表が観測以上に出る割合が $5\%$ 以下なら仮定を疑うと先に決めました。仮定の下での計算機実験 $${c.total}$ 組中、該当は $${c.rare}$ 組。何が言えて、何を断定できませんか。`,conclusion,"観測以上の割合と、事前の基準を比べます。",steps.map(s=>s.text).join('\n')),steps);
 }
 const decisions=skill("simulation-decision","基準に照らして判断する",m`基準は結果を見る前に決めます。仮定の下での珍しさを判断しているのであって、「仮定が真である確率」を求めているのではありません。シミュレーションの割合は近似なので、基準の近くでは回数や不確かさも慎重に検討します。`,decision({rare:110,total:10000}),decisionCases.map(decision));
 decisions.why=coinModel+" "+decisions.why;
