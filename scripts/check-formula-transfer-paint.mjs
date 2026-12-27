@@ -26,6 +26,37 @@ if(output)await mkdir(output,{recursive:true});
 const issues=[];
 let scenes=0,tracks=0;
 
+// The formula must remain readable while the general term gives way to
+// the value. Sample between the usual travel and arrival screenshots.
+function checkHandoff(root){
+  const old=root.querySelector(".transfer-template");
+  if(!old)return null;
+  const result=root.querySelector(".transfer-result");
+  const arrows=["template","final"].map(which=>root.querySelector(".transfer-"+which+"-arrows"));
+  const effects=root.getAnimations({subtree:true});
+  const opacity=el=>Number(getComputedStyle(el).opacity);
+  const leading=el=>el.querySelector(".katex-html>.base");
+  const a=leading(old),b=leading(result);
+  const match=a&&b&&a.isEqualNode(b);
+  let before=true,exchanges=0,previous;
+  for(let step=0;step<=80;step++){
+    for(const effect of effects)effect.currentTime=effect.effect.getTiming().duration*step/100;
+    const first=opacity(old),second=opacity(result);
+    if((first!==0&&first!==1)||second!==1-first)return "two equations or no equation during substitution";
+    if(opacity(arrows[0])!==first||opacity(arrows[1])!==second)return "pointer and equation change at different times";
+    const box=match?(first?a:b).getBoundingClientRect():null;
+    if(before!==!!first){
+      exchanges++;
+      if(previous&&box&&Math.abs(previous.top-box.top)<box.height*.65
+        &&Math.hypot(previous.left-box.left,previous.top-box.top)>1)
+        return "the unchanged left side jumps at substitution";
+    }
+    before=!!first;
+    previous=box;
+  }
+  return exchanges===1?null:"missing formula exchange";
+}
+
 // Reading the PNG independently catches WebKit painting a correctly measured box elsewhere.
 async function inspect(scene,colors,fraction,integralReference) {
   await scene.evaluate((root,t)=>{
@@ -306,6 +337,8 @@ try{
         },label==='m1-function-values-example-2');
         assert.ok(continued.remeasured&&Math.abs(continued.time-330)<2,'remeasuring a formula must preserve the moving term and its progress '+JSON.stringify(continued));
       }
+      const handoff=await scene.evaluate(checkHandoff);
+      if(handoff)issues.push({width,label,errors:[handoff]});
       const curved=await scene.locator('.transfer-final-arrows path[d*="C"]').count()>0;
       const frames=colors.length>1&&await scene.locator('.transfer-template').count()?[.24,.5,.999,1]:colors.length>1?[.5,.999,1]:[.26,.5,.999,1];
       if(curved)frames.splice(frames.indexOf(.5)+1,0,.55,.71,.8,.9);

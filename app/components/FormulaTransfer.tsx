@@ -90,6 +90,36 @@ function curveFrames(curve:Curve,delay:number,travel:number,fadeStart:number,fad
   });
 }
 
+// KaTeX keeps a left side and its relation in one inline block. When
+// replacing a tall fraction, that block may be re-centred in both axes.
+// Move unchanged blocks through the swap on the side with room for them,
+// away from the slot. The terms and the fraction bars stay in KaTeX layout.
+function carryPrefix(template:HTMLElement,target:HTMLElement,swap:number,span:number,duration:number){
+  const rows=(el:HTMLElement)=>el.querySelectorAll<HTMLElement>(".katex-html > .base");
+  const before=rows(template),after=rows(target);
+  const animations:Animation[]=[];
+  for(let i=0;i<Math.min(before.length,after.length);i++){
+    const a=before[i],b=after[i];
+    if(!a.isEqualNode(b))break;
+    const from=a.getBoundingClientRect(),to=b.getBoundingClientRect();
+    const x=to.left-from.left,y=to.top-from.top;
+    // A line break is a change in layout, not a movement along an equation.
+    if(Math.abs(y)>from.height*.65)break;
+    if(Math.hypot(x,y)<.25)continue;
+    const left=x<0;
+    const offset=left?swap-span:swap;
+    const shift=`translate(${left?x:-x}px,${left?y:-y}px)`;
+    const start=left?"none":shift,end=left?shift:"none";
+    animations.push((left?a:b).animate([
+      {transform:start,offset:0},
+      {transform:start,offset,easing:"ease-in-out"},
+      {transform:end,offset:offset+span},
+      {transform:end,offset:1},
+    ],{duration}));
+  }
+  return animations;
+}
+
 export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;reduce:boolean}){
   const {reduced}=useFigureMotion();
   const reduce=still||reduced;
@@ -198,10 +228,13 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
         animations.push(layer.animate([clip("start"),clip("end")],{duration,easing:straightTiming}));
       }
       if(template&&templateArrows){
-        // Keep the surrounding equation visible; only the receiving terms are empty.
+        // Never paint the old and the new equation on top of one another.
+        // Change their connectors on the same frame as the receiving slot.
+        const swap=(fadeStart+fadeEnd)/2;
+        animations.push(...carryPrefix(template,target,swap,fadeEnd-fadeStart,duration));
         for(const [node,from,to] of [[template,1,0],[target,0,1],[templateArrows,1,0],[finalArrows,0,1]] as const){
           animations.push(node.animate([
-            {opacity:from,offset:0},{opacity:from,offset:fadeStart},{opacity:to,offset:fadeEnd},{opacity:to,offset:1},
+            {opacity:from,offset:0,easing:"step-end"},{opacity:to,offset:swap},{opacity:to,offset:1},
           ],{duration,fill:"forwards"}));
         }
       }
