@@ -295,7 +295,8 @@ async function timedPlayback(scene,id,action,timer){
     await svg.evaluate((element,scene)=>{
       window.measurement=null;
       const watching=scene?window.watchLinked(element,scene):window.watchSweep(element);
-      watching.then(frames=>{window.measurement={frames};},e=>{window.measurement={error:e.stack||String(e)};});
+      // WebKit's stack can omit the actual assertion and its time.
+      watching.then(frames=>{window.measurement={frames};},e=>{window.measurement={error:String(e)+" "+(e.stack||"")};});
     },scene??null);
     for(let i=0;i<105;i++){
       await page.clock.fastForward(100);

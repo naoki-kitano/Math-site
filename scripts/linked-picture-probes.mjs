@@ -6042,6 +6042,17 @@ export async function sampleLinked(svg,{kind,task}){
       for(const n of [opposite,adjacent,hypotenuse]){
         const label=factor===1?String(n):`${n}\\to ${n*scale}`;
         check(labels.includes(label),"missing length "+label);
+        if(n!==hypotenuse&&adjacent!==opposite){
+          // A reflected triangle can show all three correct values with
+          // one of them next to the wrong leg. Check which side of C
+          // the painted measurement is on, not just the set of values.
+          const item=all("foreignObject [data-tex]").find(e=>e.dataset.tex===label);
+          const html=item.querySelector(".katex-html");
+          const box=r(r(html).width?html:item.querySelector(".katex-mathml semantics>:first-child"));
+          const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2)
+            .matrixTransform(svg.getScreenCTM().inverse());
+          check(dir*(center.x-end(a)[0])*(n===opposite?1:-1)>0,"length at the wrong leg "+label);
+        }
       }
     }else check(labels.filter(tex=>tex===`\\times ${scale}`).length===3,"missing common scale");
     if(scale===1){

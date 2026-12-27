@@ -1165,7 +1165,7 @@ test("a moving radius reaches the perpendicular foot at a double root and falls 
 });
 
 test("a line turns around a fixed point. Both tangent feet reach the circle, including a vertical tangent",async()=>{
-  const {pivotFrame,throughContact,throughOutside,tangentData}=await loadContent("../lib/circle-tangents");
+  const {pivotFrame,pivotNames,throughContact,throughOutside,tangentData}=await loadContent("../lib/circle-tangents");
   const {reviewCandidatesFor}=await loadContent("../lib/progress");
   const get=q=>q.steps.find(s=>s.drawing?.kind==="pivot")?.drawing.task;
   const cases=questionBank.filter(get);
@@ -1189,6 +1189,7 @@ test("a line turns around a fixed point. Both tangent feet reach the circle, inc
   for(const task of [throughContact,throughOutside,...examples.map(get),...cases.map(get)]){
     const d=dist(task.center,task.point);
     const count=d>task.radius?2:1;
+    const names=pivotNames(task);
     let previous=-1;
     for(let j=0;j<=100;j++){
       const {C,P,R,unit,branches}=pivotFrame(task,j/100);
@@ -1196,6 +1197,16 @@ test("a line turns around a fixed point. Both tangent feet reach the circle, inc
       assert.equal(branches.length,count);
       for(const {H,line,second} of branches){
         const [e,f]=line;
+        for(const {name,x,y} of names){
+          if(j<100&&(name==="A"||name==="B"))continue;
+          for(const [a,b] of [line,[C,H]]){
+            const dx=b[0]-a[0],dy=b[1]-a[1];
+            const horizontal=Math.abs(a[0]+b[0]-2*x)>20+Math.abs(dx);
+            const vertical=Math.abs(a[1]+b[1]-2*y)>22+Math.abs(dy);
+            const normal=Math.abs((x-a[0])*dy-(y-a[1])*dx)>10*Math.abs(dy)+11*Math.abs(dx);
+            assert.ok(horizontal||vertical||normal,`${name} touches the line at ${j}/100`);
+          }
+        }
         close(dist(e,P)+dist(P,f),dist(e,f));
         close(dist(e,H)+dist(H,f),dist(e,f));
         close(dot(diff(e,f),diff(H,C)),0);

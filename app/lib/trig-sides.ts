@@ -15,3 +15,27 @@ export function triangleAt(task:TrigSides,t:number){
  const sin=opposite/hypotenuse,cos=adjacent/hypotenuse;
  return {x,y,dir,sin,cos,k,width,other:x+dir*width,topX:x+dir*width*cos*cos,topY:y-width*sin*cos};
 }
+
+// When the dilation finishes, a side shows both lengths. Project the
+// extra width of that label on the normal to the side. A short leg can
+// use the region above C, but only for the expanded two-value label.
+export function sideLabels(task:TrigSides,frame:ReturnType<typeof triangleAt>){
+ const {x,y,other,dir,topX,topY,k,sin,cos}=frame;
+ const expanded=task.scale>1&&k===task.scale;
+ function label(start:number,nx:number,ny:number,value:number){
+  const middle=(start+topX)/2;
+  if(!expanded){
+   const gap=k===1?21:25;
+   return {x:middle+nx*gap,y:(y+topY)/2-ny*gap};
+  }
+  if(ny<.51)return {x:nx<0?46:282,y:topY-21};
+  const digits=String(value).length+String(value*task.scale).length;
+  const halfWidth=19+5.5*digits;
+  const gap=halfWidth*Math.abs(nx)+14*ny+6;
+  return {x:middle+nx*gap,y:(y+topY)/2-ny*gap};
+ }
+ return {
+  adjacent:label(x,-dir*sin,cos,task.adjacent),
+  opposite:label(other,dir*cos,sin,task.opposite)
+ };
+}

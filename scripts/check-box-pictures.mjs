@@ -185,7 +185,8 @@ try{
  }
 }finally{
  await browser.close();
- const totals={engine,width,height,items:rows.length,played:rows.filter(r=>r.play).length,unique:sampled.size,
+ const totals={engine,width,height,base,source:examples?"examples":"questions",
+   items:rows.length,played:rows.filter(r=>r.play).length,unique:sampled.size,
    frames:rows.reduce((n,r)=>n+r.solution.frames,0),failures:failures.length};
  await writeFile(dir+"/box-check.json",JSON.stringify({totals,rows,failures},null,1));
  console.log(totals);

@@ -240,7 +240,7 @@ test('sine-law and SSA numerical cases independently satisfy the given ratios an
  }
 });
 test('the same acute angle survives dilation and switching to B exchanges the side names',async()=>{
- const {triangleAt}=await import(moduleURL(new URL('../app/lib/trig-sides.ts',import.meta.url)));
+ const {triangleAt,sideLabels}=await import(moduleURL(new URL('../app/lib/trig-sides.ts',import.meta.url)));
  const {lesson,exercises:bank}=topics.find(t=>t.lesson.slug==='m1-trig-meaning');
  const cases=bank.filter(e=>e.family==='similarity-ratio'||e.family==='trig-ratios');
  assert.equal(cases.length,14);
@@ -261,7 +261,24 @@ test('the same acute angle survives dilation and switching to B exchanges the si
   }
   const first=triangleAt(task,0);
   for(const t of [0,.19,.33,.5,.73,.8,1]){
-   const {x,y,topX:u,topY:v,other:z,k}=triangleAt(task,t);
+   const frame=triangleAt(task,t);
+   const {x,y,topX:u,topY:v,other:z,k,dir}=frame;
+   const positions=sideLabels(task,frame);
+   for(const [p,start,which] of [[positions.adjacent,x,-1],[positions.opposite,z,1]]){
+    assert.ok(which*dir*(p.x-u)>0,`leg beside ${focus}, not its reflection`);
+    assert.ok(0<p.x&&p.x<328&&0<p.y&&p.y<y);
+    const dx=u-start,dy=v-y;
+    const clearance=Math.abs((p.x-start)*dy-(p.y-y)*dx)/Math.hypot(dx,dy);
+    // Above the right angle, a length can be close to the imaginary
+    // continuation of a side without touching the actual segment.
+    if(p.y>v-18)assert.ok(clearance>=20);
+    if(k===scale&&scale>1){
+     const value=which===1?o:a;
+     const width=36+11*(String(value).length+String(value*scale).length);
+     assert.ok(width/2<=Math.min(p.x,328-p.x));
+     assert.ok(p.y<=v-18||clearance>=(width/2*Math.abs(dy)+13*Math.abs(dx))/Math.hypot(dx,dy)+4);
+    }
+   }
    assert.equal(x,first.x);
    assert.equal(y,first.y);
    assert.equal(Math.sign(z-x),focus==='B'?-1:1);

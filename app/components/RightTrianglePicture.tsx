@@ -1,6 +1,6 @@
 "use client";
 import {useSweep} from "../lib/use-figure-motion";
-import {triangleAt,type TrigSides} from "../lib/trig-sides";
+import {sideLabels,triangleAt,type TrigSides} from "../lib/trig-sides";
 import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 
 const ink="#193653",teal="#176c82",gold="#936114";
@@ -8,7 +8,9 @@ const ink="#193653",teal="#176c82",gold="#936114";
 function Trace({task,reduced}:{task:TrigSides;reduced:boolean}){
  const scaled=task.scale!==1;
  const t=useSweep(reduced,scaled?2900:2300);
- const {x,y,dir,sin,cos,k,width,other,topX,topY}=triangleAt(task,t);
+ const frame=triangleAt(task,t);
+ const {x,y,dir,sin,cos,k,width,other,topX,topY}=frame;
+ const labels=sideLabels(task,frame);
  const start=triangleAt(task,0);
  const name=task.focus==="theta"?"\\theta":task.focus;
  const opposite=task.focus==="B"?"AC":"BC";
@@ -18,10 +20,6 @@ function Trace({task,reduced}:{task:TrigSides;reduced:boolean}){
  // Between the two exact sizes, mark the dilation rather than reporting
  // either endpoint's length on a moving side.
  const lengths=(value:number)=>initial?String(value):finished?`${value}\\to ${value*task.scale}`:`\\times ${task.scale}`;
- const offset=(n:number)=>initial?21:finished?20+20*n:25;
- // On a very short, steep side the two endpoint lengths need the space
- // above C. Only one side can be this steep.
- const left=finished&&cos<.51,right=finished&&sin<.51;
  const radius=Math.min(23,width*cos*.4);
  const corner=Math.min(10,width*Math.min(cos,sin)*.24);
  const progress=Math.min(1,Math.max(0,(t-.18)/.53));
@@ -45,8 +43,8 @@ function Trace({task,reduced}:{task:TrigSides;reduced:boolean}){
    <Label x={topX} y={topY-18} tex="C" color={ink}/>
   </>}
   <Label x={(x+other)/2} y={y+18} tex={lengths(task.hypotenuse)} width={100} color={gold}/>
-  <Label x={left?43:(x+topX)/2-dir*sin*offset(sin)} y={left?topY-12:(y+topY)/2-cos*offset(sin)} tex={lengths(task.adjacent)} width={100} color={ink}/>
-  <Label x={right?285:(other+topX)/2+dir*cos*offset(cos)} y={right?topY-12:(y+topY)/2-sin*offset(cos)} tex={lengths(task.opposite)} width={100} color={teal}/>
+  <Label {...labels.adjacent} tex={lengths(task.adjacent)} width={100} color={ink}/>
+  <Label {...labels.opposite} tex={lengths(task.opposite)} width={100} color={teal}/>
  </svg>;
 }
 

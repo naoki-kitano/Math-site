@@ -66,6 +66,10 @@ export function pivotNames(task:CircleTangent){
     point("C",C,P);
     const sign=P[1]>118?Math.sign(n[1])||1:-Math.sign(n[1])||1;
     label("P",P,[-30*sign*n[0],-30*sign*n[1]]);
+    // If P is just outside the circle, both secants sweep through a
+    // wide angle. The nearest safe sector may start beyond the usual
+    // offsets. Keep the same name there for the entire turn.
+    marks[1].data.searchRadius=52;
   }else{
     label("C",C,[24*n[0],24*n[1]]);
     label("T",P,[21*(x-n[0]),21*(y-n[1])]);
@@ -77,7 +81,9 @@ export function pivotNames(task:CircleTangent){
     for(const {line,H} of pivotFrame(task,i/16).branches)path.push(line,[C,H]);
   }
   const [c,p]=placeLabels({
-    width:340,height:237,circles:[{center:C,radius:R}],dots:[C,P],lines:path
+    // Reserve both final feet now. Otherwise a later adjustment to
+    // avoid A or B can put P straight back into the swept sector.
+    width:340,height:237,circles:[{center:C,radius:R}],dots:[C,P,...branches.map(b=>b.H)],lines:path
   },marks.map(m=>m.data));
   marks[0].data.offset=[c[0]-C[0],c[1]-C[1]];
   marks[1].data.offset=[p[0]-P[0],p[1]-P[1]];
