@@ -354,6 +354,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .visual-lesson[data-visual="extrema"] .visual-candidates{gap:6px 15px}
 .extrema-values{display:grid;justify-content:center;line-height:1.7}
 .extrema-values .formula{margin-inline-start:.5em}
+.translation-readout>.operation-captions{margin:0}
+/* Keep the equation's exact line box while the point is in transit. */
+.mathi-translation-formula[aria-hidden="true"]{visibility:hidden}
 @media screen{
  .task-pane :is(.parabola-diagram,.visual-svg){max-height:min(43svh,360px);margin:6px auto}
  .task-pane .mathi-paced-visual [data-step-content]>:is(.translation-readout,.visual-readout){margin-block:6px}
@@ -377,6 +380,7 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .task-pane .mathi-paced-visual .visual-svg{max-height:34svh}
  /* On a 320 × 568 screen the second line of working can otherwise push
     half the motion switch or the interval summary behind the controls. */
+ .focused-layout .task-pane.block:has(>.parabola-explorer){scroll-margin-top:8px}
  .task-pane .parabola-explorer>.unit-reduced{margin:2px 0 0}
  .task-pane .mathi-translation-formula{min-height:2rem}
  .task-pane .parabola-explorer .parabola-diagram{margin-block-end:2px}

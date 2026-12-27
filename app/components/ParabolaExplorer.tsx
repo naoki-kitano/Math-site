@@ -1,6 +1,6 @@
 "use client";
 import {useFigureMotion,motionQuery} from "../lib/use-figure-motion";
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { memo, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Formula, MathText } from "./MathText";
 import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
@@ -13,6 +13,24 @@ const curve = (h: number, k: number) => Array.from({ length: 121 }, (_, i) => {
 }).join(" ");
 const sample = [-1, 0, 1];
 const focus = "#85500d";
+const captions = [
+  "放物線上の点 $(u,u^2)$ を右へ $2$ 移すと、横座標はどう変わりますか。",
+  "移動後の横座標は $x=u+2$。これを $u=x-2$ と解いて、高さ $u^2$ に代入します。",
+  "さらに上へ $1$ 移すと、どの点の高さにも $1$ が加わります。",
+];
+// Size the row to the longest caption at the current width. The axes must
+// stay put when the point moves, even if the explanation gains a line.
+const TranslationReading = memo(function TranslationReading({stage, moving}: {stage: number; moving: boolean}) {
+  return <div className="translation-readout mathi-current-reading" aria-live="polite">
+    <div className="operation-captions">
+      {captions.map((text, i) => <p key={i} aria-hidden={i !== stage}><MathText text={text} /></p>)}
+    </div>
+    <div className="mathi-translation-formula" aria-hidden={moving}>
+      <Formula tex={["y=x^2", "y=(x-2)^2", "y=(x-2)^2+1"][stage]} display />
+    </div>
+  </div>;
+});
+
 function Label({ x, y, tex, width = 100 }: { x: number; y: number; tex: string; width?: number }) {
   return <foreignObject x={px(x) - width / 2} y={py(y) - 16} width={width} height="44"><div className="unit-math-label"><Formula tex={tex} /></div></foreignObject>;
 }
@@ -75,10 +93,7 @@ export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,
   return <section ref={panel} className="parabola-explorer panel mathi-paced-visual" aria-labelledby={`${id}-heading`} data-stage={stage} data-complete={complete}>
     <h3 id={`${id}-heading`}>右へ移すのに、式では引くのはなぜ？</h3>
     <div data-step-content="">
-    <div className="translation-readout mathi-current-reading" aria-live="polite">
-      <p><MathText text={stage === 0 ? "放物線上の点 $(u,u^2)$ を右へ $2$ 移すと、横座標はどう変わりますか。" : stage === 1 ? "移動後の横座標は $x=u+2$。これを $u=x-2$ と解いて、高さ $u^2$ に代入します。" : "さらに上へ $1$ 移すと、どの点の高さにも $1$ が加わります。"} /></p>
-      <div className="mathi-translation-formula">{!moving && <Formula tex={["y=x^2", "y=(x-2)^2", "y=(x-2)^2+1"][stage]} display />}</div>
-    </div>
+    <TranslationReading stage={stage} moving={moving}/>
     <svg viewBox="0 0 500 390" className="parabola-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`} data-progress={progress}>
       <title id={`${id}-title`}>放物線を右へ2、上へ1移動する</title><desc id={`${id}-desc`}>破線は元の放物線。三つの点をまず右へ2、次に上へ1動かします。{!moving && `選んだ点の座標は（${selected + h}, ${selected ** 2 + k}）です。`}</desc>
       <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill={focus} /></marker></defs>

@@ -203,7 +203,20 @@ try{
   assert.ok(await parabola.getByRole('checkbox').isChecked(),'carry the setting to another lesson');
   await parabola.getByRole('checkbox').uncheck();
   const graph=parabola.locator('.parabola-diagram');
+  // A caption, final equation or coordinate appearing should never move
+  // the axes along with the point. Compare within the panel after scroll.
+  const origin=()=>graph.evaluate(el=>{
+   const svg=el.getScreenCTM(),panel=el.closest('.parabola-explorer').getBoundingClientRect();
+   return [svg.a*175+svg.e-panel.left,svg.d*326+svg.f-panel.top];
+  });
+  const fixed=await origin();
+  async function verifyAxes(moving){
+   const point=await origin();
+   assert.ok(point.every((v,i)=>Math.abs(v-fixed[i])<1),'parabola axes at '+width+' moved from '+fixed+' to '+point);
+   assert.equal(await parabola.locator('.mathi-translation-formula').isVisible(),!moving);
+  }
   async function verifyPoint(u,step){
+   await verifyAxes(false);
    const data=await graph.evaluate(el=>{
     const marker=el.querySelector('circle[r="7"]');
     const arrow=el.querySelector('.point-translation');
@@ -227,6 +240,7 @@ try{
   const paused=await graph.getAttribute('data-progress');
   await page.waitForTimeout(160);
   assert.equal(await graph.getAttribute('data-progress'),paused);
+  await verifyAxes(true);
   assert.equal(await graph.locator('.translated-coordinate').count(),0,'no rounded coordinates during motion');
   await next.click();await parabola.locator('[data-progress="1"]').waitFor();
   await verifyPoint(0,1);

@@ -2,13 +2,13 @@ import { useLayoutEffect, type RefObject } from "react";
 
 // A 44px hit area can extend past the bottom of the viewport even when
 // its label is fully readable. Measure the ink before changing the spacing.
-function cutsLabel(action: Element, edge: number) {
+function clippedLabel(action: Element, edge: number) {
   const box = action.getBoundingClientRect();
-  if (!box.height || box.top >= edge + 2 || box.bottom <= edge - 2) return false;
+  if (!box.height || box.top >= edge + 2 || box.bottom <= edge - 2) return null;
   const range = document.createRange();
   range.selectNodeContents(action);
   const label = range.getBoundingClientRect();
-  return label.height > 0 && label.top < edge + 2 && label.bottom > edge - 2;
+  return label.height > 0 && label.top < edge + 2 && label.bottom > edge - 2 ? label : null;
 }
 
 /** Move just enough to fit the current explanation above the fixed navigation. */
@@ -33,7 +33,7 @@ export function useStepAlignment(
     const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
       ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
     const secondary = root.querySelectorAll(
-      ":scope > .supplement:not([open]) > summary, :scope > .formula-reduced, :scope > .unit-reduced, :scope > .mathi-visual-options:only-of-type:not([open]) > summary, :scope.repair-reading > .text-link, :scope > .question-help > .text-link",
+      ":scope > :is(.supplement,.mathi-visual-options):not([open]) > summary, :scope > .formula-reduced, :scope > .unit-reduced, :scope.repair-reading > .text-link, :scope > .question-help > .text-link",
     );
     // A visual lesson keeps its reference outside the panel so opening it
     // never changes the space for the drawing. Include its closed label
@@ -101,8 +101,20 @@ export function useStepAlignment(
           const rect = action.getBoundingClientRect();
           if (rect.height && rect.top < bottom + clearance + shift && rect.bottom - bottom <= limit) {
             shift = Math.max(shift, rect.bottom - bottom);
+          } else if (keepHeading && root.classList.contains("mathi-paced-visual")) {
+            const edge = bottom + clearance;
+            const label = clippedLabel(action, edge + shift);
+            if (!label) continue;
+            // The panel padding can pass behind the header, the title cannot.
+            // If the label cannot fit, leave that optional row below the fold.
+            const titleRoom = titleStart.getBoundingClientRect().top - top;
+            if (label.bottom + 2 - edge <= titleRoom) {
+              shift = Math.max(shift, Math.min(rect.bottom - bottom, titleRoom));
+            } else if (label.top - edge - 4 >= end - bottom) {
+              shift = label.top - edge - 4;
+            }
           } else if (workedAnswer?.hasAttribute("data-compact-review")
-            && cutsLabel(action, bottom + clearance + shift)) {
+            && clippedLabel(action, bottom + clearance + shift)) {
             // The remaining space above the prompt can still fit the label
             // even if the full control plus its bottom margin would not fit.
             shift = Math.max(shift, limit);
@@ -134,7 +146,7 @@ export function useStepAlignment(
       // review label, reclaim the padding around this single worked step.
       if (workedAnswer && (stepChanged || shift > 0)
         && !workedAnswer.hasAttribute("data-compact-review")
-        && Array.from(secondary).some(action => cutsLabel(action, bottom + clearance + shift))) {
+        && Array.from(secondary).some(action => clippedLabel(action, bottom + clearance + shift))) {
         workedAnswer.setAttribute("data-compact-review", "");
         align(true);
         return;
