@@ -1198,6 +1198,7 @@ test("a line turns around a fixed point. Both tangent feet reach the circle, inc
       for(const {H,line,second} of branches){
         const [e,f]=line;
         for(const {name,x,y} of names){
+          // A and B are revealed only after the turn. The line must miss P throughout.
           if(j<100&&(name==="A"||name==="B"))continue;
           for(const [a,b] of [line,[C,H]]){
             const dx=b[0]-a[0],dy=b[1]-a[1];
