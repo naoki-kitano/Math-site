@@ -21,10 +21,13 @@ const byId=new Map(exercises.map(q=>[q.id,q]));
 const order=lesson=>lessonQuestionOrder(lesson,exercises.filter(q=>q.lesson===lesson.slug));
 const strict=tex=>katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});
 
-test('math III warmup repairs cover just the operations shown before the explanation',()=>{
+test('math III chapters 1–5 keep targeted repairs for warmups and both retained derivative checks',()=>{
   const warmup=lessons.flatMap(l=>order(l).warmup);
-  assert.deepEqual(new Set(Object.keys(repairs)),new Set(warmup.map(q=>q.id)));
-  for (const q of warmup) {
+  const retained=['m3-derivatives-check-ready-value-v1','m3-derivatives-check-ready-structure-v1'].map(id=>byId.get(id));
+  for(const q of retained) assert.ok(!warmup.some(current=>current.id===q.id),q.id);
+  const originals=[...warmup,...retained];
+  assert.deepEqual(new Set(Object.keys(repairs)),new Set(originals.map(q=>q.id)));
+  for (const q of originals) {
     const card=repairs[q.id];
     for(const field of ['title','text','check','answer']) {
       const value=card[field];
@@ -223,6 +226,40 @@ test('the inverse graph reflects a tangent triangle with exchanged legs on the s
       const colors=[...html.matchAll(/\\color\{(#[a-f\d]{6})\}([14])/g)];
       assert.ok(colors.some(m=>m[1]==='#176c82'&&m[2]==='1'));
       assert.ok(colors.some(m=>m[1]==='#925d16'&&m[2]==='4'));
+    }
+  }
+});
+
+test('turning the tangent triangle preserves lengths and only the last position is the normal',async()=>{
+  const {derivativeOperations}=await loadDisplay('../content/operations-iii/derivatives');
+  const panel=derivativeOperations['m3-normal-line'];
+  const lesson=lessons.find(l=>l.slug==='m3-normal-line');
+  assert.equal(lesson.introduction.length,2);
+  assert.ok(lesson.introduction[1].includes('(-m,1)'));
+  assert.ok(lesson.rule.includes('m=0')&&lesson.rule.includes('x=a'));
+  assert.ok(panel.frames[0].includes('\\dfrac32'));
+  assert.ok(panel.frames[1].includes('-\\dfrac23'));
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
+  for(let i=0;i<=24;i++){
+    const t=i/24,html=renderToStaticMarkup(panel.draw(t));
+    assert.doesNotMatch(html,/math-error|NaN|Infinity/);
+    const [,x,y,deg]=html.match(/transform="translate\(([\d.]+) ([\d.]+)\)"[\s\S]*?data-normal-turn="" transform="rotate\(([-.\d]+)\)"/);
+    const [,dx,dy]=html.match(/data-normal-turn=""[\s\S]*?<line x2="([^"]+)" y2="([^"]+)"/);
+    const angle=-Number(deg)*Math.PI/180;
+    const a=dx*Math.cos(angle)+dy*Math.sin(angle);
+    const b=dx*Math.sin(angle)-dy*Math.cos(angle);
+    close(angle,t*Math.PI/2);
+    close(a*a+b*b,30*30*13);
+    assert.ok(+x+a>0&&+x+a<324&&y-b>0&&y-b<181);
+    assert.equal(html.includes('data-normal-perpendicular'),i===24);
+    assert.equal(html.includes('>法線<'),i===24);
+    if(i===0||i===24){
+      close(a,30*(i===0?2:-3));
+      close(b,30*(i===0?3:2));
+      assert.ok(html.includes('\\color{#176c82}+2'));
+      assert.ok(html.includes('\\color{#925d16}'+(i===0?'+3':'-3')));
+    }else{
+      assert.ok(!html.includes('\\color{'),'no axis-aligned changes during the turn');
     }
   }
 });

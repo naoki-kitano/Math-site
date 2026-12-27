@@ -33,7 +33,7 @@ export function useStepAlignment(
     const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
       ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
     const secondary = root.querySelectorAll(
-      ":scope > .supplement:not([open]) > summary, :scope > .formula-reduced, :scope > .unit-reduced, :scope.repair-reading > .text-link, :scope > .question-help > .text-link",
+      ":scope > .supplement:not([open]) > summary, :scope > .formula-reduced, :scope > .unit-reduced, :scope > .mathi-visual-options:only-of-type:not([open]) > summary, :scope.repair-reading > .text-link, :scope > .question-help > .text-link",
     );
     // A visual lesson keeps its reference outside the panel so opening it
     // never changes the space for the drawing. Include its closed label

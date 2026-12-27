@@ -41,6 +41,26 @@ test('math A supplementary answers refer to the exact displayed problem and reta
  assert.ok(alternates>0,'optional changed-condition examples remain available');
 });
 
+test('counting starts with the givens before using them in a calculation or diagram',async()=>{
+ const {formulaCorrespondence}=await loadContent('formula-correspondence');
+ for(const [slug,givens] of [
+  ['ma-set-count',/20.*12.*9.*5.*12-5.*9-5/],
+  ['ma-restricted-permutation',/4.*A,B,C,D.*一列.*隣.*まとめ/],
+  ['ma-count-complement',/女子.*3.*男子.*4.*3.*選.*0,1,2,3/],
+  ['ma-centroid',/BC.*中点.*D.*重心.*G.*AG:GD=2:1/],
+ ]){
+  const first=formulaCorrespondence[slug].steps[0];
+  assert.match(first.text,givens,slug);
+  assert.equal(first.condition,'',slug+' need not repeat its premise below the diagram');
+ }
+ const first=formulaCorrespondence['ma-prime-factorization'].steps[0];
+ const {default:Diagram}=await loadDisplay('StructureDiagram');
+ const table=renderToStaticMarkup(React.createElement(Diagram,{...first.diagram,reduce:true}));
+ assert.match(first.text,/72=2\^3\\times3\^2.*0.*使わない/);
+ assert.doesNotMatch(table,/72=2/);
+ assert.match(table,/0,1,2,3/);
+});
+
 test('changing from two pairs to a pair and a triple replaces the earlier four-person premise',async()=>{
  const {formulaCorrespondence}=await loadContent('formula-correspondence');
  const lesson=formulaCorrespondence['ma-grouping'],last=lesson.steps.at(-1);

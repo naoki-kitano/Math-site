@@ -24,6 +24,58 @@ const hill = (x: number) => x * exp(-x),
   hillSlope = (x: number) => (1 - x) * exp(-x);
 const hillWindow: Window = [-0.22, 3.65, -0.15, 0.6];
 
+function normalTurn(): Scene & {duration: number} {
+  const title = "接点を中心に直角に回す";
+  const frames = [
+    m`接点 $P$ から、右に $2$、上に $3$ 進むとします。接線の傾きは $\dfrac32$ です。`,
+    m`反時計回りに $90^\circ$ 回すと、上に $2$、左に $3$。法線の傾きは $\dfrac{2}{-3}=-\dfrac23$ です。`,
+  ];
+  // A rigid turn keeps both lengths. In SVG the vertical coordinate increases
+  // downwards, so the turn from (2,3) to (-3,2) has a negative angle.
+  const u = 12 / Math.sqrt(13);
+  return {
+    title, frames, duration: 1300,
+    draw: (position) => {
+      const t = clamp(position);
+      const start = t === 0, finish = t === 1;
+      return (
+        <Picture label={start ? "接線上で右に2、上に3" : finish ? "法線上で上に2、左に3" : title}>
+          <g transform="translate(151 124)">
+            <line x1="-30" y1="45" x2="72" y2="-108" stroke={slate} strokeWidth="2"/>
+            {finish && <g data-normal-perpendicular="">
+              <line x1="45" y1="30" x2="-108" y2="-72" stroke={slate} strokeWidth="2"/>
+              <path d={`M${2*u} ${-3*u} l${3*u} ${2*u} l${-2*u} ${3*u}`}
+                stroke={slate} strokeWidth="1.5" fill="none"/>
+            </g>}
+            <g data-normal-turn="" transform={`rotate(${-90*t})`}>
+              <path d="M0 0 H60 V-90 Z" fill={ink} fillOpacity=".07"/>
+              <line x2="60" y2="-90" stroke={slate} strokeWidth="2.5"/>
+              <g fill={ink}>
+                <path d="M0 0 H51" stroke={ink} strokeWidth="3"/>
+                <path d="M60 0 L49 -5 V5 Z"/>
+              </g>
+              <g fill={gold}>
+                <path d="M60 -3 V-81" stroke={gold} strokeWidth="3"/>
+                <path d="M60 -90 L55 -79 H65 Z"/>
+              </g>
+            </g>
+            <circle r="4" fill={slate} stroke="white" strokeWidth="1.3"/>
+          </g>
+          <MathLabel x={152} y={146} tex="P" width={22} size={16}/>
+          <text x="252" y="28" textAnchor="middle" fontSize="16" fill={slate}>接線</text>
+          {finish && <text x="31" y="40" textAnchor="middle" fontSize="16" fill={slate}>法線</text>}
+          {(start || finish) && <>
+            <MathLabel x={start ? 182 : 131} y={start ? 140 : 85}
+              tex={m`{\color{${ink}}+2}`} width={36} size={16}/>
+            <MathLabel x={start ? 232 : 106} y={start ? 80 : 45}
+              tex={m`{\color{${gold}}${start ? "+3" : "-3"}}`} width={36} size={16}/>
+          </>}
+        </Picture>
+      );
+    },
+  };
+}
+
 function inverseTangent(): Scene & {duration: number} {
   const title = "接線の横と縦を入れ替える";
   // The triangle is on the tangent y=4x-4, not a secant of the parabola.
@@ -565,28 +617,7 @@ export const derivativeOperations: OperationMap = {
     1,
     { xs: [0, 1, 2], ys: [-1, 1] },
   ),
-  "m3-normal-line": graph(
-    "接線の方向を直角に回す",
-    [
-      m`$y=e^x$ の $(0,1)$ で接線の傾きは $1$。この点を固定して方向を回します。`,
-      m`直角に回った方向の傾きは $-1$ です。同じ点を通る法線は $y=1-x$ です。`,
-    ],
-    [-1.6, 1.6, -0.7, 2.7],
-    (d, t) => {
-      const angle = Math.PI / 4 + (t * Math.PI) / 2,
-        dx = 2.5 * Math.cos(angle),
-        dy = 2.5 * Math.sin(angle);
-      return (
-        <>
-          {d.curve(exp, [-1.55, 1.1])}
-          {d.line(-2, -1, 2, 3, slate, true)}
-          {d.line(-dx, 1 - dy, dx, 1 + dy, gold)}
-          {d.dot(0, 1)}
-        </>
-      );
-    },
-    { xs: [-1, 0, 1], ys: [1, 2], equal: true },
-  ),
+  "m3-normal-line": normalTurn(),
   "m3-unknown-contact": graph(
     "接点を動かし、指定の点を通す",
     [

@@ -133,7 +133,7 @@ function Explorer({slug,onCompletionChange,onContinue,onBack,onProgressChange}:{
    <p><MathText text={data.kind==="extrema"&&stage===1&&intervalCases[choice].a>1?"頂点は区間外です。右ほど軸 $x=1$ から離れて高くなるので、両端を比べます。":data.text[stage]}/></p>
    {data.kind==="area"&&stage===2&&<><Formula tex="\int_{-1}^0(-x)\,dx=\dfrac12" display/><Formula tex="\int_0^2x\,dx=2" display/></>}
    {data.kind!=="cancel"&&data.kind!=="extrema"&&<Formula tex={data.tex[stage]} display/>}
-   {data.kind==="extrema"&&<p className="mathi-interval-domain"><MathText text={`$${data.tex[stage]}$\u3000$${intervalCases[choice].a}\\le x\\le${intervalCases[choice].b}$`}/></p>}
+   {data.kind==="extrema"&&<p className="mathi-interval-domain"><MathText text={`$${data.tex[stage]}$\u3000$(${intervalCases[choice].a}\\le x\\le${intervalCases[choice].b})$`}/></p>}
   </div>
   <Drawing kind={data.kind} stage={stage} choice={choice}/>
   </div>

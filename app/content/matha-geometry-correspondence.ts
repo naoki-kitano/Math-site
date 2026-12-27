@@ -42,8 +42,8 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('外点から同じ方向に測る',m`今度は $A$ の外角の二等分線と直線 $BC$ の交点を $E$ とします。$BE<CE$ なので、$E$ は $B$ 側の延長上です。`,[m`BE:CE=AB:AC=2:3`], 'bisector',1),
   s('比の差に元の辺を当てる',m`$E$ から測ると、$CE$ と $BE$ の差が $BC$ です。比の差 $3-2=1$ に長さ $10$ が当たります。`,[m`CE-BE=10`,m`BE=20,\qquad CE=30`], 'bisector-units',1)
  ]},
- 'ma-centroid':{title:'中線全体は比の三つ分',goal:'重心の比と測る線分を対応させます。',check:m`$G$ は重心、$D$ は辺 $BC$ の中点です。`,steps:[
-  s('頂点から中点へ',m`頂点 $A$ から中点 $D$ へたどると、重心 $G$ で $AG:GD=2:1$ に分かれます。`,[], 'centroid',0),
+ 'ma-centroid':{title:'重心が中線を分ける比',goal:'重心の比と測る線分を対応させます。',check:m`$G$ は重心、$D$ は辺 $BC$ の中点です。`,steps:[
+  {...s('頂点から中点へ',m`辺 $BC$ の中点を $D$ とします。重心 $G$ は中線 $AD$ を、$AG:GD=2:1$ に分けます。`,[], 'centroid',0),condition:''},
   s('部分から全体へ',m`$AG$ は二つ分、$GD$ は一つ分。中線全体 $AD$ は三つ分です。`,[], 'centroid',1),
   s('与えられた長さを置く',m`例えば $AD=30$ なら、三つ分が $30$。一つ分は $10$ です。`,[m`AG=\frac23\times30=20`,m`GD=\frac13\times30=10`]),
   s('中点側が分かる場合',m`$GD=t$ と分かっていれば、それが一つ分です。頂点側と全体を組み立てます。`,[m`AG=2t,\qquad AD=3t`])

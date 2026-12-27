@@ -1,4 +1,5 @@
 /* Keep the current learning action visible without shrinking body text. */
+.focused-hero h1,#basics>h2,#basics :is(.mathi-paced-visual,.formula-correspondence)>h3{text-wrap:balance}
 .focused-hero h1{font-size:clamp(1.35rem,2.4vw,1.8rem);font-weight:500}
 .task-pane .actions.learning-step-controls{
  position:fixed;z-index:9;inset:auto 0 0;max-width:none;width:100%;margin:0;
@@ -374,6 +375,13 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .task-pane :is(.unit-coordinates,.unit-explorer,.mathi-paced-visual).panel{padding:10px}
  .task-pane :is(.unit-coordinates,.unit-explorer,.mathi-paced-visual) h3{font-size:1.1rem;line-height:1.4;margin-bottom:6px}
  .task-pane .mathi-paced-visual .visual-svg{max-height:34svh}
+ /* On a 320 × 568 screen the second line of working can otherwise push
+    half the motion switch or the interval summary behind the controls. */
+ .task-pane .parabola-explorer>.unit-reduced{margin:2px 0 0}
+ .task-pane .mathi-translation-formula{min-height:2rem}
+ .task-pane .parabola-explorer .parabola-diagram{margin-block-end:2px}
+ .task-pane .visual-lesson[data-visual="extrema"]>.mathi-visual-options{margin-top:6px;padding-top:0}
+ .task-pane .visual-lesson[data-visual="extrema"] .visual-svg{margin-block:2px}
  .task-pane .unit-coordinates .unit-diagram{max-height:min(35svh,220px)}
 }
 

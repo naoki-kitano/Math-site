@@ -10,7 +10,7 @@ function Table({headers,rows,auto=false}:{headers:string[];rows:ReactNode[][];au
 function Tiles({items}:{items:string[]}){return <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{items.map((tex,i)=><div key={i} style={{padding:8,border:'1px solid var(--line)',borderRadius:8,textAlign:'center'}}><F key="cell-0" tex={tex}/></div>)}</div>;}
 function FactorPairs({stage}:{stage:number}){return <><Tiles items={['1\\times12','2\\times6','3\\times4']}/>{stage>0&&<Formula tex="1,2,3,4,6,12" display/>}</>;}
 function FactorChoices({stage}:{stage:number}){
- if(!stage)return <><Formula tex={m`72=2^3\times3^2`} display/><Table headers={['素因数','選べる指数','選び方']} rows={[[<F key="cell-1" tex="2"/>,<F key="cell-2" tex="0,1,2,3"/>,<F key="cell-3" tex="4"/>],[<F key="cell-4" tex="3"/>,<F key="cell-5" tex="0,1,2"/>,<F key="cell-6" tex="3"/>]]}/></>;
+ if(!stage)return <Table headers={['素因数','選べる指数','選び方']} rows={[[<F key="cell-1" tex="2"/>,<F key="cell-2" tex="0,1,2,3"/>,<F key="cell-3" tex="4"/>],[<F key="cell-4" tex="3"/>,<F key="cell-5" tex="0,1,2"/>,<F key="cell-6" tex="3"/>]]}/>;
  return <><Table headers={['$2$ の因子','$3^0=1$','$3^1=3$','$3^2=9$']} rows={[1,2,4,8].map(a=>[<F key="factor" tex={String(a)}/>,...[1,3,9].map(b=><F key={b} tex={String(a*b)}/>)])}/><Formula tex={m`4\times3=12`} display/></>;
 }
 function SquarePairs({stage}:{stage:number}){return <>

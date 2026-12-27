@@ -65,7 +65,8 @@ test("an operation first needed in the second example follows the first guided e
     const bank=exercises.filter(q=>q.lesson===lesson.slug);
     const path=lessonPath(lesson,bank,true);
     assert.deepEqual(path.tasks.map(t=>t.id),[
-      "warmup","basics","example-0","guided-0","operation","example-1","guided-1","practice","help"
+      ...(slug==="m1-trig-sides-angles"?["warmup"]:[]),
+      "basics","example-0","guided-0","operation","example-1","guided-1","practice","help"
     ]);
     const last=path.pairs[0].at(-1);
     assert.deepEqual(afterRepair(lesson,bank,path,"guided-0",last,[],exerciseById),{task:"operation"});

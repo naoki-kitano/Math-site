@@ -283,6 +283,18 @@ function inspectDisplay({ kind, diagram }) {
   if (equations.length && !mathFonts.length) add('missing-font', 'KaTeX');
   const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
   const controls = next?.parentElement.getBoundingClientRect().top ?? innerHeight;
+  if (nav && /^basics-\d+$/.test(kind)) {
+    // A comparison can live below the fold, but a half-visible caption
+    // suggests that the next button has covered part of the current step.
+    for (const toggle of pane.querySelectorAll('.mathi-paced-visual>.unit-reduced,.mathi-paced-visual>.mathi-visual-options>summary')) {
+      if (!visible(toggle)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(toggle);
+      const rect = range.getBoundingClientRect();
+      if (rect.top < controls - 1 && rect.bottom > controls + 1)
+        add('visual-control-cut', {label:toggle.textContent, top:rect.top, bottom:rect.bottom, controls});
+    }
+  }
   const content = Array.from(pane.querySelectorAll(
     '[data-task-pane="basics"] [data-step-content],.question [data-step-content],.walkthrough-visuals figure,.walkthrough-visuals svg[role=img],.walkthrough-visuals .focused-coordinate>*,.walkthrough-current,.formula-correspondence-readout,.start-check,.basic-passage,.structure-diagram,.operation-drawing'
   )).filter(visible).map(el=>el.getBoundingClientRect());
@@ -310,6 +322,15 @@ function inspectDisplay({ kind, diagram }) {
     for(const node of copy.querySelectorAll('.formula[data-tex]'))node.replaceWith('$'+node.dataset.tex+'$');
     return copy.textContent.replace(/\s/g,'');
   };
+  if (kind === 'basics-0') {
+    const title = asText(document.querySelector('.focused-hero h1'));
+    const heading = asText(pane.querySelector(':scope > h2'));
+    if (heading && heading === title) add('repeated-lesson-heading', heading);
+    if (intro && !heading) {
+      const label = document.getElementById(pane.getAttribute('aria-labelledby') || '');
+      if (!title || asText(label) !== title) add('missing-passage-heading', title);
+    }
+  }
   const reading=intro&&visible(intro)&&/^basics-\d+$/.test(kind)?{
     text:asText(intro.querySelector('p:not(.basic-context)')),
     context:asText(intro.querySelector('p.basic-context')),

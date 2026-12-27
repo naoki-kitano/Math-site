@@ -44,6 +44,9 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const subject=subjectForChapter(lesson.chapter),start=lessonStarts[lesson.slug],hasFormula=Object.hasOwn(formulaCorrespondence,lesson.slug);
   const collectFormulaNotes=hasFormula;
   const hasPacedVisual=Object.hasOwn(relationStarts,lesson.slug)||["jr-linear-equation","mc-vector-sum","mc-complex-rotation","rational","trig-unit-circle","trig-angle-change","m1-parabola-translation","m1-linear-inequalities","m1-interval-extrema"].includes(lesson.slug);
+  // The page already names the lesson. Only keep a second visible heading
+  // when it introduces a distinct idea in the passage.
+  const useLessonTitle=!hasFormula&&!hasPacedVisual&&(!lesson.basicsTitle||lesson.basicsTitle===lesson.title);
   const pacedBasics=!start;
   const defaultGroup=firstPracticeGroup(lesson);
   const {attempts}=useProgress();
@@ -162,7 +165,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     setRejoined(continuation);
     go(continuation.task,true);
   }:undefined;
-  return <LessonQueue value={queue}><main id="main" data-learning={task!=="help"||undefined} data-preparing={task==="warmup"||task==="prepare"||undefined}><section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1>{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
+  return <LessonQueue value={queue}><main id="main" data-learning={task!=="help"||undefined} data-preparing={task==="warmup"||task==="prepare"||undefined}><section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1 id="lesson-title">{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
   <div className="wrap focused-layout"><div className="lesson-body">
     {index>=0&&<LearningProgress percent={progress} label="この教材の進み具合" description={tasks[index].label}/>}
     {originHref&&task!=="return"&&task!=="target"&&<div className="actions"><Link className="button secondary" href={originHref}>元の問題に戻る</Link></div>}
@@ -171,8 +174,8 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     {show("target")&&<div className="task-pane" data-task-pane="target" hidden={task!=="target"}><TargetedReview slug={lesson.slug}/></div>}
     {hasPrep&&show("prepare")&&<section className="block task-pane" id="ready" data-task-pane="prepare" hidden={task!=="prepare"}><Preparation slug={lesson.slug} onComplete={()=>go(afterPrep)} onProgressChange={value=>reportProgress("prepare",value)}/></section>}
     {hasWarmup&&show("warmup")&&<section className="block task-pane" id="warmup" data-task-pane="warmup" hidden={task!=="warmup"}><h2>ウォームアップ</h2><Practice startAt={startAt("warmup")} active={task==="warmup"} label="ウォームアップ" items={warmup.map(exercise=>({exercise}))} onComplete={()=>go(basicsEntry)} onBack={flowFor("warmup").onBack} onProgressChange={flowFor("warmup").onProgressChange}/></section>}
-    {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" hidden={task!=="basics"}>
-      {!hasFormula&&!hasPacedVisual&&<h2>{lesson.basicsTitle??lesson.title}</h2>}
+    {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" aria-labelledby={useLessonTitle?"lesson-title":undefined} hidden={task!=="basics"}>
+      {!hasFormula&&!hasPacedVisual&&!useLessonTitle&&<h2>{lesson.basicsTitle}</h2>}
       {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} figures={lesson.readingFigures} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
       {lesson.slug==="trig-unit-circle"&&<UnitCircleCoordinates {...basicsFlow}/>}{lesson.slug==="trig-angle-change"&&<UnitCircleExplorer {...basicsFlow}/>}{lesson.slug==="m1-parabola-translation"&&<ParabolaExplorer {...basicsFlow}/>}
       {!((subject==="数学A"||subject==="数学B")&&hasFormula)&&<ConceptExplorer slug={lesson.slug} {...basicsFlow}/>}{!hasFormula&&<VisualLessonExplorer slug={lesson.slug} {...(hasPacedVisual?basicsFlow:{})}/>}{hasFormula&&<FormulaCorrespondence key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}

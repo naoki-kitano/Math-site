@@ -81,7 +81,7 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
    edgeLabels:[{a:'A',b:'B',tex:'6',offset:[-21,-2]},{a:'A',b:'C',tex:'9',offset:[13,-17]},{a:'B',b:'C',tex:'10',spanBelow:true}],
    caption:'角Aの二等分線と辺BCの交点Dは、BとCの間にある。'};
  }
- if(k==='centroid')return {points:{A:[0,3],B:[-2,0],C:[2,0],D:[0,0],G:[0,1],...(stage?{E:[0,2] as P}:{})},edges:[...triangleEdges(),...edges(['AG'],blue),...edges(['GD'],gold)],labels:{E:''},ticks:stage?['E','G']:[],edgeLabels:[{a:'A',b:'G',tex:'2',offset:[-23,0]},{a:'G',b:'D',tex:'1',offset:[-23,0]}],offsets:{B:[-12,18],C:[12,18],D:[0,18],G:[22,0]},caption:'中線AD上でAGは2、GDは1の割合。全体ADは3の割合。'};
+ if(k==='centroid')return {points:{A:[0,3],B:[-2,0],C:[2,0],D:[0,0],G:[0,1],...(stage?{E:[0,2] as P}:{})},edges:[...triangleEdges(),...edges(['AG'],blue),...edges(['GD'],gold)],labels:{E:''},ticks:stage?['E','G']:[],edgeLabels:[{a:'A',b:'G',tex:'2',offset:[-15,0]},{a:'G',b:'D',tex:'1',offset:[-15,0]}],offsets:{B:[-12,18],C:[12,18],D:[0,18],G:[22,0]},caption:'中線AD上でAGは2、GDは1の割合。全体ADは3の割合。'};
  if(k==='centers'){
   if(stage===0)return {points:{A:[0,3],B:[0,0],C:[4,0],I:[1,1],J:[1,0],K:[0,1],L:[1.6,1.8]},edges:[...triangleEdges(),...edges(['IJ','IK','IL'],blue)],circles:[{center:[1,1],r:1}],right:[['J','I','C'],['K','I','A'],['L','I','C']],labels:{J:'',K:'',L:''},offsets:{A:[-10,-20],B:[-12,16],C:[12,16],I:[20,0]},caption:'内心Iから三辺への垂線は内接円の半径で、長さが等しい。'};
   if(stage===1)return {points:{A:pt(80,2),B:pt(200,2),C:pt(330,2),O:[0,0]},edges:[...triangleEdges(),...edges(['OA','OB','OC'],blue)],circles:[{center:[0,0],r:2}],offsets:{B:[-13,12],C:[13,12],O:[-22,-10]},caption:'外心Oから三頂点までの距離は外接円の半径'};

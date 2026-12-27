@@ -310,6 +310,7 @@ test('all new visual introductions render through shared math components without
   for(const text of [data.goal,data.check,...data.text])assert.doesNotMatch(renderToStaticMarkup(React.createElement(MathText,{text})),/math-error|katex-error/);
   for(const tex of data.tex)assert.doesNotMatch(renderToStaticMarkup(React.createElement(Formula,{tex})),/math-error|katex-error/);
   const html=renderToStaticMarkup(React.createElement(Visual,{slug}));
+  if(slug==='m1-interval-extrema') assert.ok(html.includes('(-1\\le x\\le3)'), 'the negative lower bound belongs to the interval');
   assert.match(html,/data-stage="0"/);assert.match(html,/<math /);assert.doesNotMatch(html,/math-error|katex-error/);
  }
 });

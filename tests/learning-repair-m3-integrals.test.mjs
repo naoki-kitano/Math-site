@@ -16,10 +16,13 @@ const question = key => exerciseById['m3-' + key + '-v1'];
 const summary = (chapter, n) => question(chapter + '-check-practice-' + n);
 const checkTex = tex => katex.renderToString(tex, {strict:'error', throwOnError:true, trust:false});
 
-test('every pre-explanation exercise in III chapters 6–8 gets a different short check on the prerequisite', () => {
+test('math III chapters 6–8 keep a distinct short check for each opening or retained warmup', () => {
   const warmup = units.flatMap(l => order(l).warmup);
-  assert.deepEqual(new Set(Object.keys(cards)), new Set(warmup.map(e => e.id)));
-  for (const e of warmup) {
+  const retained = ['definite-integrals-check-ready-2','rotation-direction-ready-2','integral-applications-check-ready-2'].map(question);
+  for (const e of retained) assert.ok(!warmup.some(current => current.id === e.id), e.id);
+  const originals = [...warmup, ...retained];
+  assert.deepEqual(new Set(Object.keys(cards)), new Set(originals.map(e => e.id)));
+  for (const e of originals) {
     const card = cards[e.id];
     assert.notEqual(card.check, e.prompt, e.id);
     for (const [field, value] of Object.entries(card)) {
