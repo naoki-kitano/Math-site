@@ -460,12 +460,27 @@ async function worker() {
             ))
           )
             continue;
-          const summary = details.locator(':scope > summary').first();
-          await summary.evaluate((el) => el.click());
-          await settle();
-          await inspect(kind + '-details-' + i);
-          await summary.evaluate((el) => el.click());
-          await settle();
+          // Opening the full solution can move a graph's own details into it.
+          // In point-distance that changes the order of visible summaries.
+          // Close the one we opened before testing the next worked step.
+          const summary = await details.locator(':scope > summary').first().elementHandle();
+          try {
+            for (const open of [true, false]) {
+              await summary.evaluate((el, expected) => {
+                if (!el.isConnected || el.parentElement.open === expected) {
+                  throw Error('Unexpected disclosure state for ' + el.textContent);
+                }
+                el.click();
+              }, open);
+              await settle();
+              const toggled = await summary.evaluate((el, expected) =>
+                el.isConnected && el.parentElement.open === expected, open);
+              if (!toggled) throw Error('Disclosure did not toggle at ' + kind + ' / ' + i);
+              if (open) await inspect(kind + '-details-' + i);
+            }
+          } finally {
+            await summary.dispose();
+          }
         }
       }
       async function inspect(kind, diagram) {
