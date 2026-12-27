@@ -24,13 +24,16 @@ export function Practice({items,label,resume=false,startAt,active=true,onComplet
 }
 function Session({items,label,start,active,onComplete,onExtra,onStop,onBack,onProgressChange}:{items:QueueItem[];label:string;start:number;active:boolean;onComplete?:()=>void;onExtra?:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
   const [index,setIndex]=useState(start),[questionProgress,setQuestionProgress]=useState(0);
+  // Keep the existing exit available after a successful self-assessment,
+  // without making it necessary to acknowledge the same answer again.
+  const [afterRating,setAfterRating]=useState(false);
   const reportProgress=useEffectEvent((value:number)=>onProgressChange?.(value));
   useEffect(()=>{if(active)reportProgress((index+questionProgress)/Math.max(1,items.length));},[active,index,questionProgress,items.length]);
   if(index>=items.length)return <div className="complete" role="status"><h3>ここまでの問題が終わりました</h3>{onComplete?<div className="actions"><button className="button" onClick={onComplete}>次へ</button>{onExtra&&<button className="button secondary" onClick={onExtra}>別の問題を解く</button>}<button className="button secondary" onClick={()=>setIndex(0)}>最初から解く</button></div>:<><p>もう一度確かめたい問題は、復習に残っています。</p><div className="actions"><Link className="button" href="/review">復習へ</Link><button className="button secondary" onClick={()=>setIndex(0)}>最初から解く</button></div></>}</div>;
-  const advance=()=>{onProgressChange?.((index+1)/items.length);if(index+1===items.length&&onComplete){onComplete();return;}setQuestionProgress(0);setIndex(index+1);};
-  return <Question active={active} key={items[index].exercise.id+"-"+index} item={items[index]} label={label} index={index} next={advance} onStop={onStop} onBack={onBack} onProgressChange={setQuestionProgress}/>;
+  const advance=(rated=false)=>{onProgressChange?.((index+1)/items.length);if(index+1===items.length&&onComplete){onComplete();return;}setAfterRating(rated);setQuestionProgress(0);setIndex(index+1);};
+  return <Question active={active} key={items[index].exercise.id+"-"+index} item={items[index]} label={label} index={index} afterRating={afterRating} next={advance} onStop={onStop} onBack={onBack} onProgressChange={setQuestionProgress}/>;
 }
-function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:{active:boolean;item:QueueItem;label:string;index:number;next:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
+function Question({active,item,label,index,afterRating,next,onStop,onBack,onProgressChange}:{active:boolean;item:QueueItem;label:string;index:number;afterRating:boolean;next:(rated?:boolean)=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
   const {add}=useProgress(), q=item.exercise;
   const inputId=useId(),invalidId=useId();
   const answerInSteps=q.answerInSteps||q.steps.some(step=>step.text.trim()===q.answer.trim());
@@ -61,6 +64,11 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
     recorded.current=true;
     setOutcome(result);
     add(makeAttempt(q,result,{id:sessionId(),reviewOf:item.reviewOf}));
+  };
+  const solvedOnPaper=()=>{
+    if(recorded.current)return;
+    record(hint||usedHelp?"assisted":"independent");
+    next(true);
   };
   const preview=()=>{
     if(previewed.current||recorded.current)return;
@@ -106,15 +114,15 @@ function Question({active,item,label,index,next,onStop,onBack,onProgressChange}:
     </div></>}
     {!revealed&&hint>0&&<div className="hint" role="status" aria-label="ヒント">{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
     {revealed&&<div className="feedback" role="region" aria-label="解説" aria-live="polite">
-      {outcome&&outcome!=="seen"&&<h4>{outcome==="retry"?"途中式を確かめよう":outcome==="independent"?"自力でできました":"説明を使ってできました"}</h4>}
+      {outcome&&outcome!=="seen"&&<h4>{outcome==="retry"?(q.kind==="paper"?"復習に残しました":"途中式を確かめよう"):outcome==="independent"?"自力でできました":"説明を使ってできました"}</h4>}
       <ExampleSteps steps={q.steps} comparisons={comparisons}
         reviewAction={outcome!=="independent"&&<div className="question-help">{helpButton}</div>}
         conclusion={!answerInSteps&&<p className="answer-result"><MathText text={q.answer}/></p>}
         visualSteps={graph?[graph.node]:[]} visualAfter={graph?.after} pairWithStep={graph?.pair}
-        onContinue={outcome?next:undefined} onBack={onBack} onProgressChange={onProgressChange}
-        completionAction={q.kind==="paper"&&paperDone&&!outcome?{label:hint||usedHelp?"説明で解けた":"自力で解けた",onClick:()=>record(hint||usedHelp?"assisted":"independent"),secondaryLabel:"もう一度解く",onSecondary:()=>record("retry")}:undefined}/>
+        onContinue={outcome?()=>next():undefined} onBack={onBack} onProgressChange={onProgressChange}
+        completionAction={q.kind==="paper"&&paperDone&&!outcome?{label:hint||usedHelp?"説明で解けた":"自力で解けた",onClick:solvedOnPaper,secondaryLabel:"復習に残す",onSecondary:()=>record("retry")}:undefined}/>
     </div>}
-    {outcome&&onStop&&<button className="text-link" onClick={onStop}>ここまでにする</button>}
+    {(outcome||(afterRating&&!revealed))&&onStop&&<button className="text-link" onClick={onStop}>ここまでにする</button>}
     </div>
     {helpOpen&&<ReviewGuide exercise={q} reviewOf={item.reviewOf} onClose={closeHelp} onReturn={retry}/>}
   </article>;

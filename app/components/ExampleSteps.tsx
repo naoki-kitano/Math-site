@@ -47,7 +47,7 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
  const comparison=comparisons?.get(step);
  const currentStep=(paired||comparison)&&!expanded&&working!==undefined?{...entry,tex:working}:entry;
  const action=complete?completionAction:undefined;
- // Paper self-assessment inserts a result heading above the same step.
+ // Keeping a paper question for review adds a heading above this step.
  // Its contents keep their size, so ResizeObserver alone cannot detect the move.
  useStepAlignment(panel,expanded?"overview":`${current}-${together}-${!!action}`,!expanded||!!comparisons);
  return <div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>

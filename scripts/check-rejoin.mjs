@@ -97,7 +97,10 @@ async function answer(id,assisted){
       recorded=true;
     }
     await next.click();
-    if(label==="次へ"&&recorded)return;
+    if(recorded){
+      await page.locator(`[data-question-id="${id}"]:visible`).waitFor({state:"hidden"});
+      return;
+    }
   }
   assert.fail("did not finish "+id);
 }

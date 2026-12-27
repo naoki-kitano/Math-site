@@ -173,8 +173,10 @@ async function exercise({items,mode,key}){
         const label=button().innerText;
         if(q.kind==="paper"&&label.endsWith("解けた")){
           require(label===(expected==="assisted"?"説明で解けた":"自力で解けた"),"paper attribution");
-          const action=expected==="retry"?all(".feedback button").find(e=>e.innerText==="もう一度解く"):button();
+          const action=expected==="retry"?all(".feedback button").find(e=>e.innerText==="復習に残す"):button();
           await click(action);
+          if(expected==="retry")require(root()?.dataset.questionId===q.next&&first(".feedback h4"),"lost the worked step");
+          else require(root()?.dataset.questionId!==q.next,"repeated answer after self-assessment");
         }
         const last=records().filter(a=>a.exerciseId===q.next&&a.reviewOf===id).at(-1);
         if(last?.outcome===expected)break;

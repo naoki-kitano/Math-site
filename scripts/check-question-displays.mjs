@@ -290,12 +290,19 @@ async function measureBatch(questions){
    if(!root.querySelector('.feedback'))throw Error(id+' no feedback');
    if(paper&&/解けた$/.test(button().textContent)){
     if(iHint&&button().textContent==='自力で解けた')problem('answer','unassisted-after-hint');
-    // The result heading changes the position of the last line and any
-    // diagram even though neither changed size. Keep checking through it.
-    button().click();
+    // The positive action moves straight to the next task. The other
+    // route keeps the solution available, with a heading and repair link.
+    const keep=all('.feedback .step-previous')[0];
+    if(keep?.textContent!=='復習に残す'){
+     problem('answer-'+(s+1),'missing-review-action');break;
+    }
+    keep.click();
     await inspect('answer-confirmed');
-    if(!all('.feedback h4').length||/解けた$/.test(button().textContent))
-     problem('answer-confirmed','missing-self-assessment');
+    if(!all('.feedback h4').length||button().textContent!=='次へ'||!all('.feedback .question-help button').length)
+     problem('answer-confirmed','missing-review-route');
+    const saved=JSON.parse(localStorage.getItem("mathcanvas.math2.progress.v1")).attempts.filter(a=>a.exerciseId===id);
+    if(saved.length!==1||saved[0].outcome!=='retry'||saved[0].method!=='self')
+     problem('answer-confirmed','wrong-review-attribution');
     break;
    }
    if(!paper&&s+1>=steps)break;

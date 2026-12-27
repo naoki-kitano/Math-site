@@ -25,7 +25,9 @@ async function open(page,qid,reviewOf){await page.goto(route('return-question',`
 const cases=[
  {name:'choice-empty',kind:'choice',expected:'seen'},
  {name:'choice-unrelated-origin',kind:'choice',choice:1,unrelated:true,expected:'independent'},
- {name:'number-unrelated-origin',kind:'number',input:'2',unrelated:true,expected:'independent'},
+ // amgm-3 asks for positive x with x=36/x. The previous task about
+ // the product of the two terms must not gain credit for this answer.
+ {name:'number-unrelated-origin',kind:'number',input:'6',unrelated:true,expected:'independent'},
  {name:'number-empty',kind:'number',expected:'seen'},
  {name:'number-whitespace',kind:'number',input:' \t　',expected:'seen'},
  {name:'number-empty-enter',kind:'number',enter:true,expected:'seen'},
@@ -68,13 +70,26 @@ async function runCase(width,c){activeCase={case:c.name,width};const ctx=await b
   if(value.trim())assert.equal(await numeric.inputValue(),value);
  }
  assert.equal(await q.locator('.error-text').count(),0);assert.equal(await q.getByRole('button',{name:'解説を見る',exact:true}).count(),0);sameSlot(slot,await primary(q).boundingBox());
+ const rating=c.kind==='paper'&&!c.secondary;
+ let result;
  if(c.kind==='paper'){
   const initial=await attempts(page);assert.equal(initial.length,1);assert.equal(initial[0].outcome,'seen');
   while(Number(await q.locator('.example-walkthrough').getAttribute('data-step'))<1){await primary(q).click();await page.waitForFunction(qid=>document.querySelector(`[data-question-id="${qid}"] .example-walkthrough`)?.getAttribute('data-step')==='1',qid);}
-  if(!c.secondary){assert.equal(await primary(q).innerText(),c.hint?'説明で解けた':'自力で解けた');sameSlot(slot,await primary(q).boundingBox());await primary(q).click();}
+  if(!c.secondary){assert.equal(await primary(q).innerText(),c.hint?'説明で解けた':'自力で解けた');sameSlot(slot,await primary(q).boundingBox());
+   result=await verify(page,q,`${c.name}-${width}`,c.name==='paper-self');
+   await primary(q).click();
+  }
  }
- assert.equal(await primary(q).innerText(),'次へ');sameSlot(slot,await primary(q).boundingBox());const final=await attempts(page);assert.equal(final.length,1);assert.equal(final[0].outcome,c.expected);assert.equal(final[0].exerciseId,qid);assert.equal(final[0].reviewOf,reviewOf);assert.equal(final[0].method,c.kind==='paper'?'self':'auto');if(previewId)assert.equal(final[0].id,previewId);
- const result=await verify(page,q,`${c.name}-${width}`,['choice-empty','number-empty','number-invalid-preview','paper-self'].includes(c.name));await primary(q).click();await page.locator('.complete').waitFor();assert.equal((await attempts(page)).length,1);records.push({case:c.name,width,qid,reviewOf,outcome:final[0].outcome,method:final[0].method,oneRecord:true,sameSlot:true,nextWorks:true,...result});
+ if(rating)assert.equal(await q.count(),0,'successful rating repeated the last explanation');
+ else{
+  assert.equal(await primary(q).innerText(),'次へ');
+  sameSlot(slot,await primary(q).boundingBox());
+  result=await verify(page,q,`${c.name}-${width}`,['choice-empty','number-empty','number-invalid-preview'].includes(c.name));
+  await primary(q).click();
+ }
+ await page.locator('.complete').waitFor();
+ const final=await attempts(page);assert.equal(final.length,1);assert.equal(final[0].outcome,c.expected);assert.equal(final[0].exerciseId,qid);assert.equal(final[0].reviewOf,reviewOf);assert.equal(final[0].method,c.kind==='paper'?'self':'auto');if(previewId)assert.equal(final[0].id,previewId);
+ assert.equal((await attempts(page)).length,1);records.push({case:c.name,width,qid,reviewOf,outcome:final[0].outcome,method:final[0].method,oneRecord:true,sameSlot:true,nextWorks:true,...result});
  }finally{await ctx.close();}}
 async function queueCase(width,kind){activeCase={case:'actual-next-'+kind,width};const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'}),page=await ctx.newPage();observe(page);try{
  if(kind==='choice'){const seed=[4,5,6,7].map(i=>({id:`seed-${i}`,exerciseId:`amgm-${i}-v1`,at:Date.now()-1000+i,outcome:'seen',method:'self'}));await ctx.addInitScript(({store,seed})=>{if(location.protocol.startsWith('http'))localStorage.setItem(store,JSON.stringify({version:1,attempts:seed}));},{store,seed});}

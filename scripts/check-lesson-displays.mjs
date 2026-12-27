@@ -27,6 +27,7 @@ const { lessons } = catalog ?? (await loadContent('lessons'));
 const { preparationChecks } = await loadContent('prerequisite-checks');
 const { lessonPath, firstPracticeGroup, practiceForGroup } = await loadContent('../lib/lesson-layout');
 const fullWalk = process.env.MATHCANVAS_FULL_WALK === '1';
+const rateAfterHint = fullWalk && process.env.MATHCANVAS_RATE_AFTER_HINT === '1';
 const bank = await loadContent('lessons');
 const bankLessons = new Map(bank.lessons.map(lesson=>[lesson.slug,lesson]));
 const questions = Map.groupBy(bank.exercises, q=>q.lesson);
@@ -66,7 +67,7 @@ if (resume) {
   for (const line of lines.trim().split('\n').filter(Boolean)) {
     const r = JSON.parse(line),
       lesson = inventory.find((l) => l.slug === r.slug);
-    if (!completed.has(r.slug) && r.entry && lesson && lesson.examples.length === r.exampleCount && (!fullWalk || r.finish==='help')) {
+    if (rateAfterHint===Array.isArray(r.ratings) && !completed.has(r.slug) && r.entry && lesson && lesson.examples.length === r.exampleCount && (!fullWalk || r.finish==='help')) {
       results.push(r);
       completed.add(r.slug);
     }
@@ -364,7 +365,8 @@ function summary() {
     subject: subject ?? 'all',
     expectedLessons: inventory.length,
     expectedExamples,
-    fullWalk,
+    fullWalk,rateAfterHint,
+    ratings:results.reduce((sum,r)=>sum+(r.ratings?.length??0),0),
     guided:results.reduce((sum,r)=>sum+(r.guided?.length??0),0),
     practice:results.reduce((sum,r)=>sum+(r.practice?.length??0),0),
     finish:results.filter(r=>r.finish==='help').length,
@@ -434,6 +436,7 @@ async function worker() {
       const {warmup,practice,pairs,basicsEntry}=lessonPath(data,exercises,false);
       const intro=expectedIntroduction(data,basicsEntry);
       if(fullWalk){row.guided=[];row.practice=[];}
+      if(rateAfterHint)row.ratings=[];
       async function disclosedVisuals(kind) {
         const disclosures = page.locator(activeSelector + ' details:visible');
         const count = await disclosures.count();
@@ -505,16 +508,32 @@ async function worker() {
           row[group].push(id);
           const prefix=group+'-'+row[group].length;
           await inspect(prefix);
-          // Follow the same solution path for every paper problem without
-          // claiming that the student solved it unaided.
-          if(question.kind==='paper'){
+          // Use a hint so simulated self-assessments cannot create
+          // independent successes. The default run still reveals the answer.
+          const rate=rateAfterHint && question.kind==='paper';
+          if(rate){
+            await current.getByRole('button',{name:'ヒント',exact:true}).evaluate(button=>button.click());
+            await settle();
+            await step();
+          }else if(question.kind==='paper'){
             await current.getByRole('button',{name:'解答を見る',exact:true}).evaluate(button=>button.click());
             await settle();
-          } else await step();
+          }else await step();
+          let rated=false;
           for(let i=0;(await readPane())===task&&(await current.getAttribute('data-question-id'))===id;i++){
             if(i>=24)throw Error('Solution did not advance '+id);
+            if(rated)throw Error('Repeated the answer after self-assessment '+id);
             await inspect(prefix+'-solution-'+i);
+            if(rate){
+              const label=await current.locator('.step-next:visible').textContent();
+              if(label==='自力で解けた')throw Error('Missed hint '+id);
+              rated=label==='説明で解けた';
+            }
             await step();
+          }
+          if(rate){
+            if(!rated)throw Error('Missing self-assessment '+id);
+            row.ratings.push(id);
           }
         }
         if((await readPane())===task)throw Error('Unexpected extra question in '+task);
@@ -633,6 +652,11 @@ async function worker() {
           const attempts=await page.evaluate(()=>JSON.parse(localStorage.getItem('mathcanvas.math2.progress.v1')??'{"attempts":[]}').attempts);
           if(attempts.some(a=>a.outcome==='independent')||ids.some(id=>!attempts.some(a=>a.exerciseId===id)))
             throw Error('Unexpected exercise history after viewing solutions');
+          for(const id of row.ratings??[]){
+            const saved=attempts.filter(a=>a.exerciseId===id);
+            if(saved.length!==1||saved[0].outcome!=='assisted'||saved[0].method!=='self')
+              throw Error('Wrong self-assessment record '+id);
+          }
           row.finish=finish;
         }
         completed.add(lesson.slug);

@@ -99,13 +99,22 @@ async function paperCase(width,mode){
   await answerAssertions(page,qid,'seen',reviewOf);
   let ratingPosition;
   if(mode!=='seen'){
-   const rate=q.getByRole('button',{name:mode==='assisted'?'説明で解けた':mode==='retry'?'もう一度解く':'自力で解けた',exact:true});await rate.waitFor();await verify(page,`paper-${mode}-${width}-rating`,q,mode==='independent'||mode==='assisted');ratingPosition=await q.locator(".learning-step-controls .step-next").boundingBox();await rate.click();
+   const rate=q.getByRole('button',{name:mode==='assisted'?'説明で解けた':mode==='retry'?'復習に残す':'自力で解けた',exact:true});await rate.waitFor();await verify(page,`paper-${mode}-${width}-rating`,q,mode==='independent'||mode==='assisted');ratingPosition=await q.locator(".learning-step-controls .step-next").boundingBox();await rate.click();
   }
   await answerAssertions(page,qid,mode,reviewOf);assert.equal(await q.getByRole('button',{name:'自力で解けた',exact:true}).count(),0);
-  assert.equal(await q.getByRole('button',{name:'次へ',exact:true}).count(),1,'one continuing button after judgment');
-  assert.equal(await q.getByRole('button',{name:/次の問題へ|結果へ/}).count(),0,'no separate outside progression');
-  if(ratingPosition)sameSlot(ratingPosition,await q.getByRole('button',{name:'次へ',exact:true}).boundingBox(),'self rating to Next keeps primary slot');
-  await verify(page,`paper-${mode}-${width}-answer`,q,mode==='independent');await q.getByRole('button',{name:'次へ',exact:true}).click();await page.locator('.complete:visible').waitFor();await answerAssertions(page,qid,mode,reviewOf);records.push({label:`paper-${mode}-${width}-record`,expected:mode,method:'self',reviewOf,completedBySameRow:true});
+  if(mode==='seen'||mode==='retry'){
+   const forward=q.getByRole('button',{name:'次へ',exact:true});
+   assert.equal(await forward.count(),1,'keep the worked step for review');
+   if(ratingPosition){
+    sameSlot(ratingPosition,await forward.boundingBox(),'keeping a problem for review retains the primary slot');
+    assert.equal(await q.getByRole('button',{name:'復習するところを探す'}).count(),1);
+   }
+   await verify(page,`paper-${mode}-${width}-answer`,q,mode==='retry');
+   await forward.click();
+  }else{
+   assert.equal(await q.count(),0,'a successful self-assessment must not show the answer twice');
+  }
+  await page.locator('.complete:visible').waitFor();await answerAssertions(page,qid,mode,reviewOf);records.push({label:`paper-${mode}-${width}-record`,expected:mode,method:'self',reviewOf,completedBySameRow:true});
  }finally{await ctx.close();}
 }
 async function multiStepPaper(width){
@@ -115,12 +124,30 @@ async function multiStepPaper(width){
   assert.equal(await q.getByRole('button',{name:'説明で解けた',exact:true}).count(),0,'rating waits for explanation');const firstNextPosition=await q.getByRole('button',{name:'次へ',exact:true}).boundingBox();let moves=0;while(!await q.getByRole('button',{name:'説明で解けた',exact:true}).count()){
    assert.equal(await q.getByRole('button',{name:'次へ',exact:true}).count(),1);await q.getByRole('button',{name:'次へ',exact:true}).click();assert.ok(++moves<12);
   }
-  assert.ok(moves>=2);await verify(page,`paper-multistep-${width}`,q,true);const rate=q.getByRole('button',{name:'説明で解けた',exact:true});sameSlot(firstNextPosition,await rate.boundingBox(),'explanation Next to rating keeps primary slot');await rate.click();sameSlot(firstNextPosition,await q.getByRole('button',{name:'次へ',exact:true}).boundingBox(),'rating to Next keeps primary slot');await answerAssertions(page,qid,'assisted');await q.getByRole('button',{name:'次へ',exact:true}).click();await page.locator('.complete:visible').waitFor();records.push({label:`paper-multistep-${width}-record`,moves,assistancePreserved:true,ratingOnlyAfterExplanation:true});
+  assert.ok(moves>=2);await verify(page,`paper-multistep-${width}`,q,true);const rate=q.getByRole('button',{name:'説明で解けた',exact:true});sameSlot(firstNextPosition,await rate.boundingBox(),'explanation Next to rating keeps primary slot');await rate.click();
+  await answerAssertions(page,qid,'assisted');
+  assert.equal(await q.count(),0,'the rating advances even after a hint');
+  await page.locator('.complete:visible').waitFor();records.push({label:`paper-multistep-${width}-record`,moves,assistancePreserved:true,ratingOnlyAfterExplanation:true});
  }finally{await ctx.close();}
 }
 async function fullReadState(page,width){
  await goto(page,'m1-number-expression-check');const reader=active(page).locator('.basics-reader');await reader.getByText('説明をまとめて読む',{exact:true}).click();await oneForward(page,active(page),'full basic one row');await reader.getByText('説明をまとめて読む',{exact:true}).click();await next(reader).click();assert.equal(await page.locator('[data-task-pane="basics"]:visible').count(),1,'closing full reading restores internal progress');await reader.getByText('説明をまとめて読む',{exact:true}).click();await next(reader).click();await toFirstExample(page);
- const walkthrough=active(page).locator('.example-walkthrough');await walkthrough.getByText('解説をまとめて読む',{exact:true}).click();await oneForward(page,active(page),'full example one row');await walkthrough.getByText('解説をまとめて読む',{exact:true}).click();await next(walkthrough).click();assert.equal(await page.locator('[data-task-pane="example-0"]:visible').count(),1);await walkthrough.getByText('解説をまとめて読む',{exact:true}).click();await next(walkthrough).click();await page.locator('[data-task-pane="guided-0"]:visible').waitFor();records.push({label:`full-reading-${width}`,oneRow:true,closingRestoresStage:true,fullReadingAllowsContinuation:true});
+ // The first example is one step. Expanding it would only repeat it.
+ assert.equal(await active(page).getByText('解説をまとめて読む',{exact:true}).count(),0);
+ await next(active(page)).click();
+ await page.locator('[data-task-pane="guided-0"]:visible').waitFor();
+ await goto(page,'m1-number-expression-check','example-2');
+ const walkthrough=active(page).locator('.example-walkthrough');
+ const summary=walkthrough.getByText('解説をまとめて読む',{exact:true});
+ await summary.click();
+ await oneForward(page,active(page),'full example one row');
+ await summary.click();
+ await next(walkthrough).click();
+ assert.equal(await page.locator('[data-task-pane="example-1"]:visible').count(),1);
+ await summary.click();
+ await next(walkthrough).click();
+ await page.locator('[data-task-pane="guided-1"]:visible').waitFor();
+ records.push({label:`full-reading-${width}`,oneRow:true,closingRestoresStage:true,fullReadingAllowsContinuation:true});
 }
 async function autoCase(width,kind){
  const ctx=await newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await ctx.newPage(),qid=kind==='choice'?'r-ready-factor-v1':'r-guide-factor-v1';try{
@@ -158,7 +185,14 @@ try{
   await completedOwner(page,'m1-number-expression-check','.basics-reader',3,width);
   for(const [slug,selector]of [['rational','.visual-lesson'],['trig-unit-circle','.unit-coordinates'],['trig-angle-change','.unit-explorer'],['m1-parabola-translation','.parabola-explorer'],['m1-linear-inequalities','.visual-lesson'],['m1-interval-extrema','.visual-lesson'],['m1-quadratic-inequality','.relation-explorer']])await completedOwner(page,slug,selector,3,width);
   await goto(page,'logarithm-laws','first-example');const example=active(page).locator('.example-walkthrough');let before=await oneForward(page,active(page),'multi-example initial');
-  for(let i=0;i<2;i++){await next(example).click();await verify(page,`example-${width}-${i}`,active(page),i===1);assert.equal(await page.locator('[data-task-pane="example-0"]:visible').count(),1);}
+  const length=lessons.find(l=>l.slug==='logarithm-laws').examples[0].steps.length;
+  assert.ok(length>1,'this example must exercise the step-to-step transition');
+  for(let i=1;i<length;i++){
+   await next(example).click();
+   await verify(page,`example-${width}-${i}`,active(page),i===length-1);
+   assert.equal(await page.locator('[data-task-pane="example-0"]:visible').count(),1);
+   assert.equal(await example.getAttribute('data-step'),String(i));
+  }
   const last=await oneForward(page,active(page),'multi-example final');assert.ok(Math.abs(last.x-before.x)<1);await next(example).click();await page.locator('[data-task-pane="example-1"]:visible').waitFor();await previous(active(page)).click();await page.locator('[data-task-pane="example-0"]:visible').waitFor();
   await goto(page,'m1-set-operations','first-example');await next(active(page)).click();await page.locator('[data-task-pane="guided-0"]:visible').waitFor();await verify(page,`one-step-example-guided-${width}`);
   await fullReadState(page,width);assert.deepEqual(errors,[]);await ctx.close();
