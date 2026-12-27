@@ -181,7 +181,13 @@ async function measureBatch(questions){
     const end=Math.max(...parts.map(r=>r.bottom));
     if(prompt){
      const header=rect(prompt);
-     if(header.top<top-2)(record.scrolledPrompt??=[]).push(phase);
+     if(header.top<top-2){
+      (record.scrolledPrompt??=[]).push(phase);
+      // A long question can sit above the current step. A fragment below
+      // the top bar is distracting even in questions without diagrams.
+      if(header.bottom>top+2)problem(phase,'partial-prompt',Math.ceil(header.bottom-top));
+      (record.promptSpace??=[]).push({phase,needed:Math.ceil(end-header.top),room:Math.floor(room)});
+     }
      if(end-header.top<=room){
       start=header.top;
       if(header.top<top-2)problem(phase,'lost-prompt',Math.ceil(top-header.top));
@@ -193,9 +199,6 @@ async function measureBatch(questions){
      const diagram=rect(drawing);
      if(end-diagram.top<=room&&diagram.top<top-2)
       problem(phase,'lost-givens',Math.ceil(top-diagram.top));
-     const statement=prompt&&rect(prompt);
-     if(statement&&statement.top<top-2&&statement.bottom>top+2)
-      problem(phase,'partial-givens',Math.ceil(statement.bottom-top));
     }
     for(const action of all('.question-help>.text-link,.example-walkthrough>.supplement:not([open])>summary,.repair-reading>.text-link')){
      const range=document.createRange();
@@ -348,7 +351,7 @@ async function worker(){
     // both readings. Never dismiss a failure on a direct navigation.
     for(let i=1;i<batch.length;i++){
      const synthetic=batch[i].problems;
-     if(!synthetic.some(p=>['fit','lost-prompt','covered-link','clipped-introduction'].includes(p.issue)))continue;
+     if(!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-link','clipped-introduction'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
      batch[i]={...direct,synthetic};
     }
