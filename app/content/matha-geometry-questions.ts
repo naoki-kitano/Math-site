@@ -87,9 +87,9 @@ export function movePoint(a:number,b:number,whole:number,step:number):Q{
   const d=gcd(k,whole-k);
   return m`$AE=${k}$ なら $AE:EC=${k/d}:${(whole-k)/d}$`;
  });
- return explained(m`$\triangle ABC$ の辺 $AB$ 上に $AD:DB=${a}:${b}$ となる点 $D$ を取ります。$AC=${whole}$ です。辺 $AC$ 上の点 $E$ について、$AE=${step}$ と $AE=${step+1}$ の二通りで $AE:EC$ を求めなさい。$AD:DB$ だけでこの比は決まりますか。`,
+ return explained(m`$\triangle ABC$ の辺 $AB$ 上に点 $D$、辺 $AC$ 上に点 $E$ を取ります。$AD:DB=${a}:${b}$、$AC=${whole}$。$AE=${step}$ と $AE=${step+1}$ の二通りで $AE:EC$ を求めなさい。$AD:DB$ だけでこの比は決まりますか。`,
   m`$EC=AC-AE$。$D$ を変えずに、$E$ を動かせますか。`,
-  m`$EC=${whole}-AE$。${values[0]}、${values[1]} です。$D$ が同じでも $E$ の位置で比が変わるので、$AD:DB$ だけでは決まりません。`);
+  m`$EC=${whole}-AE$ より、${values[0]}、${values[1]}。$D$ を固定しても比が変わるので、決まりません。`);
 }
 export function similarHeight(a:number,b:number){
  const scale=(n:number)=>n===1?"":String(n);
@@ -187,19 +187,33 @@ export function outerRatio(a:number,b:number,beyondB:boolean):Q {
  item.working=item.steps.map(s=>s.text).join("");
  return item;
 }
+export function conversePoints(outer:boolean){
+ return outer?
+   "$D,E$ はそれぞれ辺 $BC,CA$ の内点、$F$ は $AB$ の $B$ 側の延長上":
+   "$D,E,F$ はそれぞれ辺 $BC,CA,AB$ の内点";
+}
+
 export function converse(a:number,b:number,menelaus=false,valid=true):Q{
  const r=valid?a*b:a*b+1;
- const item=q(m`三角形 $ABC$ で $D,E$ は辺 $BC,CA$ の内部、$F$ は${menelaus?"$AB$ の $B$ 側の延長上":"辺 $AB$ の内部"}にあります。$BD:DC=1:${a}$、$CE:EA=1:${b}$、$AF:FB=${r}:1$ です。${menelaus?"三点 $D,E,F$ が一直線上にある":"三直線 $AD,BE,CF$ が一点で交わる"}といえますか。理由を答えなさい。`,
- valid?`いえます。比の積が $1$ で、点の配置も条件を満たすので、${menelaus?"メネラウス":"チェバ"}の定理の逆を使えます。`:`いえません。もし${menelaus?"一直線上にある":"一点で交わる"}なら、比の積は $1$ になるはずです。`,
- menelaus?"比の積を求め、三点が一直線になる条件と比べます。":"比の積を求め、三本が一点で交わる条件と比べます。",
- m`比の積は $\frac1{${a}}\times\frac1{${b}}\times${r}=${f(r,a*b)}$。`+(valid?`${menelaus?"メネラウス":"チェバ"}の逆の条件がそろうので結論できます。`:"積が $1$ でないので、定理の必要条件を満たしません。"));
+ const position=conversePoints(menelaus);
+ const claim=menelaus?"三点 $D,E,F$ は一直線上にある":"三直線 $AD,BE,CF$ は一点で交わる";
+ const theorem=menelaus?"メネラウス":"チェバ";
+ const condition=menelaus?"外点は $F$ だけ":"三点とも内点";
+ const product=m`$\frac1{${a}}\times\frac1{${b}}\times${r}=${f(r,a*b)}$`;
+ const reason=valid?`${condition}で、比の積は $1$。${theorem}の定理の逆からいえます。`:
+   `いえません。${menelaus?"一直線上にある":"一点で交わる"}なら、${theorem}の定理より積は $1$ です。`;
+ const judgment=valid?`${condition}なので、${theorem}の定理の逆からいえます。`:reason;
+ const item=q(m`$\triangle ABC$ で、${position}です。$BD:DC=1:${a}$、$CE:EA=1:${b}$、$AF:FB=${r}:1$。${claim}といえますか。理由も答えなさい。`,
+   reason,"三つの比を掛ける前に、分点が辺の上にあるか、延長上にあるかを見ます。",product+"。"+judgment);
  item.steps=[
-   {title:"比の向きをそろえる",text:m`$B\to C\to A\to B$ と巡ります。`+
-       (menelaus?m`$F$ は $B$ 側の外点です。`:m`$D,E,F$ は三辺の内点です。`),
+   {title:"比の向きをそろえる",text:menelaus?
+     m`最後は $A\to F\to B$ と折り返すので、比は $AF:FB$ です。`:
+     m`$B\to C\to A\to B$ と巡り、先に通る部分を分子にします。`,
     drawing:{kind:"cevian",task:{bd:1,dc:a,ce:1,ea:b,external:menelaus,given:{af:r,fb:1}}}},
-   {title:"比の積で判断する",text:m`$\frac{1}{${a}}\times\frac{1}{${b}}\times${r}=${f(r,a*b)}$。`+item.answer},
+   {title:"比の積で判断する",text:item.working},
  ];
  item.answerInSteps=true;
+ item.answerInWorking=true;
  return item;
 }
 export function circleAngle(a:number,opposite=false):Q{return q(opposite?m`同じ円周上の点 $C,D$ が、弦 $AB$ を含む直線の反対側にあります。四点は異なります。$\angle ACB=${a}^\circ$ のとき $\angle ADB$ を求めなさい。`:m`円で、頂点 $C$ を含まない弧 $AB$ に対する中心角は $${a}^\circ$ です。円周角 $\angle ACB$ を求めなさい。`,

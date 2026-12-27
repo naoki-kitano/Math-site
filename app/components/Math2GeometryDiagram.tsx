@@ -71,7 +71,7 @@ function Perpendicular({stage,reduce}:Omit<Props,'kind'>){
   <circle cx={165} cy={100} r="5" fill="#153553"/>
   <Spot x={135} y={110} tex="P"/>
   <Spot x={274} y={35} tex="y=2x+1" color={teal} width={138}/>
-  <Spot x={236} y={192} tex={m`y=-\frac12 x+1`} color={ochre} width={180}/>
+  <Spot x={244} y={192} tex={m`y=-\dfrac12\,x+1`} color={ochre} width={180} height={58}/>
  </svg>;
  return <DirectionExample reduced={reduce} turn={stage===1}/>;
 }

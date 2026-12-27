@@ -192,6 +192,51 @@ async function checkFractions(page,hash) {
   }
 }
 
+// A label can be in the right place and still lose part of a glyph to
+// its foreignObject. Compare the painted figure with only that clip lifted.
+const labelChecks=[
+  ["parallel-perpendicular",2,"svg:has([data-normal-line])",String.raw`y=-\dfrac12\,x+1`],
+  ["m1-space-triangles",2,"svg[data-cuboid-plane]","AG=17"],
+  ["mc-complex-rotation",0,"svg.rotation-board","-2"],
+  ["m3-cross-section-volume",0,"svg.square-sections",String.raw`\dfrac12`],
+  ["m3-cross-section-volume",1,"svg.square-sections",String.raw`\dfrac34`],
+];
+async function checkCompleteLabel(page,[slug,step,selector,tex]) {
+  await page.goto(base+"/learn/"+slug+suffix+"#basics",{waitUntil:"networkidle"});
+  const pane=page.locator("#basics:not([hidden])");
+  await pane.waitFor();
+  for(let i=0;i<step;i++)await pane.locator(".step-next:visible").click();
+  const figure=pane.locator(selector);
+  await figure.waitFor();
+  const label=figure.locator("foreignObject").filter({
+    has:page.locator("[data-tex="+JSON.stringify(tex)+"]"),
+  });
+  const context=slug+" "+tex+" at "+page.viewportSize().width+"px";
+  assert.equal(await label.count(),1,context);
+  await page.evaluate(()=>document.fonts.ready);
+  const actual=await figure.screenshot({animations:"disabled",scale:"css"});
+  await label.evaluate(el=>el.style.setProperty("overflow","visible","important"));
+  const whole=await figure.screenshot({animations:"disabled",scale:"css"});
+  const changed=await page.evaluate(async images=>{
+    async function pixels(src){
+      const img=new Image();img.src="data:image/png;base64,"+src;await img.decode();
+      const canvas=document.createElement("canvas");
+      canvas.width=img.width;canvas.height=img.height;
+      const ctx=canvas.getContext("2d");
+      ctx.drawImage(img,0,0);
+      return ctx.getImageData(0,0,img.width,img.height).data;
+    }
+    const [a,b]=await Promise.all(images.map(pixels));
+    if(a.length!==b.length)throw new Error("The diagram moved during the comparison");
+    let count=0;
+    for(let i=0;i<a.length;i+=4){
+      if(Math.max(...[0,1,2].map(ch=>Math.abs(a[i+ch]-b[i+ch])))>=17)count++;
+    }
+    return count;
+  },[actual,whole].map(img=>img.toString("base64")));
+  assert.equal(changed,0,"cropped "+context);
+}
+
 try {
   let checked=0;
   for(const width of [320,1100]){
@@ -231,6 +276,7 @@ try {
         checked+=await checkFigure(figure,slug+" after rotation "+width+"px");
       }
     }
+    for(const spec of labelChecks)await checkCompleteLabel(page,spec);
     await checkVectorAccents(page);
     await checkOverbar(page,"m1-set-operations","example-3");
     await checkOverbar(page,"mc-complex-point","example-2");
@@ -239,5 +285,5 @@ try {
     await checkFractions(page,"example-2");
     await page.close();
   }
-  console.log("Verified SVG label paint ("+checked+" labels, 2 vector accents, 3 overbars and 18 fraction rules at each of 2 widths).");
+  console.log("Verified SVG label paint ("+checked+" labels, 5 clipping checks, 2 vector accents, 3 overbars and 18 fraction rules at each of 2 widths).");
 }finally{await browser.close();}

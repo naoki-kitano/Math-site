@@ -113,7 +113,19 @@ function interval(a:number,h:number,k:number,l:number,r:number):Worked{
  const min=Math.min(...candidates.map(f)),max=Math.max(...candidates.map(f)),minAt=candidates.filter(x=>f(x)===min),maxAt=candidates.filter(x=>f(x)===max);
  intervalCases.push({a,h,k,l,r,min,max,minAt,maxAt});
  const answer=m`$x=${minAt.map(num).join(",")}$ で最小値 $${num(min)}$、$x=${maxAt.map(num).join(",")}$ で最大値 $${num(max)}$。`;
- return w(m`$y=${vertexForm(a,h,k)}$（$${l}\le x\le${r}$）の最大値・最小値と、それをとる $x$ をすべて求めなさい。`,answer,"頂点の横座標が定義域に入るかを先に調べ、両端の値と、使える場合の頂点の値を比べます。",m`頂点の横座標 $${h}$ は定義域 $${l}\le x\le${r}$ に${h>=l&&h<=r?"含まれます":"含まれません"}。$x=${l}$ では $y=${num(f(l))}$、$x=${r}$ では $y=${num(f(r))}$。${h>=l&&h<=r?m`頂点では $y=${num(k)}$。`:"区間内では軸からの距離が一方向に変わるため、両端を比べれば十分です。"}平方は軸からの距離の二乗なので、${a>0?"近いほど小さく、遠いほど大きい":"近いほど大きく、遠いほど小さい"}値になります。`);
+ const place=h<l?"区間の左にあります":h>r?"区間の右にあります":h===l?"左端を通ります":h===r?"右端を通ります":"区間の内側を通ります";
+ const farther=a>0?"大きく":"小さく";
+ const at=(xs:number[],label:string)=>{
+  const distance=Math.abs(xs[0]-h);
+  const square=m`${num(distance)}^2`;
+  const term=a===1?square:a===-1?m`-(${square})`:m`${num(a)}\cdot ${square}`;
+  const value=distance===0?num(k):m`${term}${k===0?"":signed(k)}=${num(f(xs[0]))}`;
+  const tie=xs.length>1?m`両端から軸までの距離はともに $${num(distance)}$ なので、`:"";
+  return m`${tie}$x=${xs.map(num).join(",")}$ で${label} $${value}$`;
+ };
+ return solved(m`$y=${vertexForm(a,h,k)}$（$${l}\le x\le${r}$）の最大値・最小値と、それをとる $x$ をすべて求めなさい。`,answer,
+  "定義域の中で、軸に最も近い点と最も遠い点を探します。",
+  m`軸 $x=${num(h)}$ は${place}。平方の係数が${a>0?"正":"負"}なので、軸から遠いほど $y$ は${farther}なります。${at(minAt,"最小値")}。${at(maxAt,"最大値")}。`);
 }
 export const intervalExtrema=topic("m1-interval-extrema","区間内の最大値・最小値","頂点は区間に入るだろうか？　両端の高さとも比べよう。",[
  m`定義域が指定されたら、頂点をそのまま答えにしてはいけません。頂点の横座標が区間に入っているかを最初に確認します。`,

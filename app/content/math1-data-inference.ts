@@ -42,7 +42,7 @@ function decision(c:DecisionCase):Worked{
  const percent=100*c.rare/c.total;
  const conclusion=reject
   ?m`$${percent}\%\le 5\%$ なので、仮定を疑う材料になります。偶然でも起こるため、仮定が誤りとは断定できません。`
-  :m`$${percent}\%>5\%$ なので、仮定を疑うには証拠が足りません。実際に偏りがあっても見逃すことがあり、仮定が正しいとも断定できません。`;
+  :m`$${percent}\%>5\%$ なので、仮定を疑うには不十分です。偏りを見逃すこともあり、仮定が正しいとも断定できません。`;
  const steps=[
   {title:"観測以上の割合",text:m`表が観測以上に出た $${c.rare}$ 組を、実験した全 $${c.total}$ 組で割ります。$\frac{${c.rare}}{${c.total}}=${c.rare/c.total}=${percent}\%$。`},
   {title:"事前の基準と比べる",text:conclusion},

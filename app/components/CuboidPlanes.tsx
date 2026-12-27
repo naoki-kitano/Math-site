@@ -14,7 +14,7 @@ const titles=[
   "AG を底面に垂直に写すと AC に重なる",
 ];
 function Name({p,tex,x=0,y=0,color=ink}:{p:Point;tex:string;x?:number;y?:number;color?:string}){
-  return <MathLabel p={[p[0]+x,p[1]+y]} tex={tex} color={color} width={tex.length===1?26:68} size={16}/>;
+  return <MathLabel p={[p[0]+x,p[1]+y]} tex={tex} color={color} width={tex.includes("=")?94:tex.length===1?26:68} size={16}/>;
 }
 const mid=(a:Point,b:Point):Point=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 
@@ -60,7 +60,7 @@ export function CuboidView({t,stage,sides,time}:{t:number;stage:number;sides?:Cu
     </g>}
     {section>0&&<g opacity={section}>
       <Name p={mid(a,c)} tex={ac} y={18} color={base}/>
-      <Name p={mid(a,g)} tex={ag} x={-15} y={sides?-(23+Math.max(0,12*(h/r-.4))):-18}/>
+      <Name p={mid(a,g)} tex={ag} x={-15} y={-(23+Math.max(0,12*(h/r-.4)))}/>
       <polyline stroke={ink} fill="none" strokeWidth="1.7"
         points={[project([14*w/15,14*d/15,0]),project([14*w/15,14*d/15,unit]),project([w,d,unit])].join(" ")}/>
     </g>}

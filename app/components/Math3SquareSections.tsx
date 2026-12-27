@@ -50,7 +50,7 @@ export default function Math3SquareSections({stage,reduce}:{stage:number;reduce:
     {base.map((point,i)=><polyline key={point} points={project(0,0,0)+" "+point} strokeDasharray={i===3?"3 4":undefined}/>)}
   </g>;
   const labels=["中央で切った正方形の断面。","切る位置が進むと正方形の辺も長くなる。","右端の断面を奥まで延ばした角柱。実際の立体より外に出る。","右端の断面を使った角柱を細かくすると、立体の輪郭に近づく。"];
-  return <svg viewBox="0 0 290 188" className={"geometry-structure square-sections"+(reduce?" reduce-motion":"")} role="img" aria-label={labels[stage]}>
+  return <svg viewBox="0 0 290 208" className={"geometry-structure square-sections"+(reduce?" reduce-motion":"")} role="img" aria-label={labels[stage]}>
     {outline}
     {stage===2&&<Prism left={0.5} right={0.75} highlight/>}
     {stage===3&&<g>
@@ -66,8 +66,13 @@ export default function Math3SquareSections({stage,reduce}:{stage:number;reduce:
       {stage<3&&<line x1={44+183*position} x2={44+183*position} y1={81+62*position} y2="153" stroke="#176c82" strokeDasharray="3 3"/>}
       {stage===2&&<path d="M135.5 145v4h45.75v-4" stroke="#936114" strokeWidth="2"/>}
     </g>
-    {[[44,"0"],[227,"1"],[268,"x"],...(stage<3?[[44+183*position,stage===0?"\\tfrac12":"\\tfrac34"]]:[])].map(([x,tex])=><foreignObject key={tex} x={Number(x)-14} y="157" width="28" height="31">
+    {[[44,"0"],[227,"1"],[268,"x"]].map(([x,tex])=><foreignObject key={tex} x={Number(x)-14} y="157" width="28" height="31">
       <div className="geometry-math"><Formula tex={String(tex)}/></div>
     </foreignObject>)}
+    {stage<3&&<foreignObject x={44+183*position-19} y="156" width="38" height="50">
+      <div className="geometry-math" style={{display:"grid",placeItems:"center",height:"100%"}}>
+        <Formula tex={stage===0?"\\dfrac12":"\\dfrac34"}/>
+      </div>
+    </foreignObject>}
   </svg>;
 }

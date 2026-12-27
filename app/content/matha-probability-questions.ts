@@ -231,13 +231,16 @@ export function posterior(r:number,b:number,w:number,total:number):Q{
 }
 export function expectation(prize:number,a:number,b:number,cost=0):Q{
  const val=prize*a/b-cost;
- return checked(q(m`仮想のくじで、$${f(a,b)}$ の確率で $${prize}$ 円、それ以外は$0$円を受け取ります。${cost?m`参加費は $${cost}$ 円です。利益（受取額から参加費を引いた額）`:"受取額"}の期待値を求めなさい。${cost?"損をする確率と、期待値の額を必ず得るかも答えなさい。":""}`,
+ const prompt=cost
+  ?m`参加費 $${cost}$ 円のくじは、確率 $${f(a,b)}$ で $${prize}$ 円が当たり、外れは $0$ 円です。利益（受取額から参加費を引いた額）の期待値と、損をする確率を求めなさい。利益は毎回、期待値と同じですか。`
+  :m`仮想のくじで、$${f(a,b)}$ の確率で $${prize}$ 円、それ以外は$0$円を受け取ります。受取額の期待値を求めなさい。`;
+ return checked(q(prompt,
  m`$${f(prize*a-cost*b,b)}$ 円。`+(cost?m`損をする確率は $${f(b-a,b)}$。この期待利益を毎回必ず得るわけではありません。`:""),
  cost?"受取額の平均から費用を引きます。当たらないときの利益も考えます。":"受け取る額に、それが起こる確率を掛けて足します。",
  m`受取額の期待値は $${prize}\times${f(a,b)}+0\times${f(b-a,b)}=${f(prize*a,b)}$ 円。`+(cost?m`費用を引いて $${f(prize*a,b)}-${cost}=${f(prize*a-cost*b,b)}$ 円。外れると $${cost}$ 円の損です。期待値は一回の結果の保証ではありません。`:""),val),"expectation",[prize,a,b,cost],cost?[
  {title:"受取額の期待値",text:"受取額にその確率を掛けて足します。",tex:m`${prize}\times${f(a,b)}+0\times${f(b-a,b)}=${f(prize*a,b)}`},
- {title:"費用を引く",text:m`参加費 $${cost}$ 円は、どの結果でも払うため、期待値からそのまま引けます。`,tex:m`${f(prize*a,b)}-${cost}=${f(prize*a-cost*b,b)}`},
- {title:"一回の利益と比べる",text:m`実際の利益は、当たりで $${prize-cost}$ 円、外れで $-${cost}$ 円。損をする確率は $${f(b-a,b)}$ です。期待利益は、確率で重みを付けた平均です。毎回得る額ではありません。`}
+ {title:"費用を引く",text:m`必ず払う参加費 $${cost}$ 円は、受取額の期待値から引きます。`,tex:m`${f(prize*a,b)}-${cost}=${f(prize*a-cost*b,b)}`},
+ {title:"一回の利益と比べる",text:m`利益は当たりで $${prize-cost}$ 円、外れで $-${cost}$ 円。どちらも期待値の $${f(prize*a-cost*b,b)}$ 円とは違います。損は外れだけで、確率は $${f(b-a,b)}$ です。`}
  ]:[
  {title:"値と確率を合わせる",text:m`受取額 $${prize}$ 円の確率は $${f(a,b)}$、$0$ 円の確率は $${f(b-a,b)}$ です。`},
  {title:"期待値",text:"対応する額と確率を掛けて足します。単位は円です。",tex:m`${prize}\times${f(a,b)}+0\times${f(b-a,b)}=${f(prize*a,b)}`}

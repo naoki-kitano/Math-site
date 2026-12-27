@@ -276,7 +276,16 @@ test('Ceva and Menelaus diagrams follow the actual edge ratios, including the fa
       if(drawing.task.conclusion){
         assert.ok(yes,id);
         assert.ok(conclusion.endsWith(external?"一直線上です。":"一点で交わります。"),id);
-      }else assert.ok(conclusion.includes(yes?'いえます。':'いえません。'),id);
+      }else{
+        assert.ok(conclusion.includes(yes?'いえます。':'いえません。'),id);
+        // The two chapter questions have the same product. Moving F past
+        // B changes which converse applies, even when the prompt asks for Ceva.
+        const theorem=external?"メネラウスの定理":"チェバの定理";
+        assert.ok(conclusion.includes(theorem),id);
+        assert.equal(conclusion.includes(theorem+"の逆"),productOne,id);
+        if(productOne)assert.match(conclusion,external?/外点.*\$F\$|\$F\$.*外点/:/内点/,id);
+        else assert.match(conclusion,/なら.*\$1\$/,id);
+      }
     }else{
       total.unknown++;
       const [a,b]=conclusion.match(/AF:FB=(\d+):(\d+)/).slice(1).map(Number);

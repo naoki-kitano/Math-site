@@ -1187,3 +1187,65 @@ test('rendered walkthrough checking separates an extra illustration from a missi
  assert.ok(changes(first,first).includes('example-text'));
  assert.ok(changes(last,first).includes('example-heading'));
 });
+
+test('the axis locates both extreme values, including a tie and an endpoint at the vertex',()=>{
+ const rows=exercises.filter(q=>/m1-interval-extrema-axis-(inside|outside)-\d+-v1$/.test(q.id)&&q.prompt.startsWith('$y='));
+ assert.equal(rows.length,16);
+ let tied=false,atEnd=false,outside=false;
+ for(const q of rows){
+  const {id,prompt,answer}=q;
+  const [,factor,shift,constant,left,right]=prompt.match(/\$y=(-?\d*)(?:x|\(x([+-]\d+)\))\^2([+-]\d+)?\$（\$(-?\d+)\\le x\\le(-?\d+)\$/);
+  const a=factor==='-'?-1:Number(factor||1),h=-Number(shift||0),k=Number(constant||0),l=+left,r=+right;
+  const value=x=>a*(x-h)**2+k;
+  // An independent check on these integer intervals. The axis is integral too.
+  const xs=Array.from({length:r-l+1},(_,i)=>l+i);
+  const end=q.steps.at(-1).text;
+  assert.equal(q.answerInSteps,true,id);
+  assert.ok(end.includes('$x='+h+'$')&&end.includes(a>0?'大きく':'小さく'),id);
+  for(const [label,extreme]of [['最小値',Math.min],['最大値',Math.max]]){
+   const y=extreme(...xs.map(value)),attain=xs.filter(x=>value(x)===y);
+   const at='$x='+attain.join(',')+'$ で'+label+' $';
+   assert.ok(answer.includes(at+y+'$'),id);
+   const parts=end.split(at);
+   assert.equal(parts.length,2,id);
+   const evaluated=parts[1].split('$')[0];
+   assert.equal(evaluated.split('=').at(-1),String(y),id);
+   if(attain.length===2){
+    tied=true;
+    assert.ok(end.includes('両端')&&end.includes('距離はともに $'+(r-h)+'$'),id);
+   }
+  }
+  if(h===l||h===r){
+   atEnd=true;
+   assert.ok(end.includes(h===l?'左端':'右端'),id);
+  }
+  if(h<l||h>r){
+   outside=true;
+   assert.ok(end.includes(h<l?'区間の左':'区間の右'),id);
+  }
+ }
+ assert.ok(tied&&atEnd&&outside);
+});
+
+test('the expected net gain is compared with both outcomes after paying the fee',()=>{
+ const rows=exercises.filter(q=>/ma-expected-profit-net-profit-\d+-v1$/.test(q.id)&&q.prompt.includes('損をする確率'));
+ assert.equal(rows.length,11);
+ let loss=false;
+ for(const {id,prompt,steps,answerInSteps} of rows){
+  const [,cost,a,b,prize]=prompt.match(/参加費 \$(\d+)\$ 円.*\\frac\{(\d+)\}\{(\d+)\}.*で \$(\d+)\$ 円/);
+  const win=prize-cost,lose=-cost,mean=(win*a+lose*(b-a))/b;
+  loss||=mean<0;
+  assert.ok(lose<0&&win>0&&mean>lose&&mean<win,id);
+  const text=steps.at(-1).text;
+  assert.equal(answerInSteps,true,id);
+  assert.ok(text.includes('$'+win+'$')&&text.includes('$'+lose+'$'),id);
+  const [average,probability]=[...text.matchAll(/\$(-?\\frac\{\d+\}\{\d+\}|-?\d+)\$/g)].slice(-2).map(([,s])=>{
+   const m=s.match(/^(-?)\\frac\{(\d+)\}\{(\d+)\}/);
+   return m?Number(m[1]+m[2])/Number(m[3]):Number(s);
+  });
+  assert.equal(average,mean,id);
+  assert.equal(probability,(b-a)/b,id);
+  assert.match(text,/期待値.*違.*損.*外れ/);
+ }
+ assert.ok(loss);
+});
