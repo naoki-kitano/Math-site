@@ -179,6 +179,16 @@ async function measureBatch(questions){
     const room=nav.top-top-16;
     let start=Math.min(...parts.map(r=>r.top));
     const end=Math.max(...parts.map(r=>r.bottom));
+    // A status element in the DOM is not enough. The sticky top bar can
+    // hide its text even if the actual worked step is fully on screen.
+    const status=all('.feedback>h4')[0];
+    if(status){
+     const range=document.createRange();
+     range.selectNodeContents(status);
+     const ink=range.getBoundingClientRect();
+     if(!ink.height||ink.bottom>nav.top+1||(ink.top<top-1&&(ink.bottom>top+1||end-rect(status).top<=room)))
+      problem(phase,'covered-result',status.textContent);
+    }
     if(prompt){
      const header=rect(prompt);
      if(header.top<top-2){
@@ -351,7 +361,7 @@ async function worker(){
     // both readings. Never dismiss a failure on a direct navigation.
     for(let i=1;i<batch.length;i++){
      const synthetic=batch[i].problems;
-     if(!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-link','clipped-introduction'].includes(p.issue)))continue;
+     if(!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','covered-link','clipped-introduction'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
      batch[i]={...direct,synthetic};
     }

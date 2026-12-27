@@ -59,16 +59,17 @@ export function useStepAlignment(
         : null;
       // The desktop graph sits in a grid with display:contents. Measure
       // its real children too, as its own box is then empty.
-      const end = Math.max(box.bottom, figure?.getBoundingClientRect().bottom ?? 0,
+      const measureEnd = (stepBox: DOMRect) => Math.max(stepBox.bottom, figure?.getBoundingClientRect().bottom ?? 0,
         ...Array.from(figure?.querySelectorAll(".focused-coordinate > *") ?? [],
           item => item.getBoundingClientRect().bottom));
+      const end = measureEnd(box);
       // After a tall step, bring the title back as soon as the next one
       // fits. The panel's padding is optional, the last line is not.
       const titleStart = heading?.parentElement === root && heading.getClientRects().length
         ? heading : root;
       const start = end - root.getBoundingClientRect().top <= bottom - top ? root : titleStart;
       const anchor = feedback ?? (keepHeading && end - start.getBoundingClientRect().top <= bottom - top ? start : content);
-      const spaceAbove = anchor.getBoundingClientRect().top - top;
+      let spaceAbove = anchor.getBoundingClientRect().top - top;
       const restoreStart = content.hasAttribute("data-step-content") || content.classList.contains("walkthrough-current");
       let shift = Math.max(0, Math.min(end - bottom, spaceAbove));
       if (stepChanged && restoreStart && spaceAbove < 0) shift = spaceAbove;
@@ -89,6 +90,34 @@ export function useStepAlignment(
           // the last line of the question under the fixed header.
           if (room < shift || promptTop !== statementTop) shift = room;
         } else if (room < shift && spaceAbove > 0) {
+          shift = spaceAbove;
+        }
+      }
+      // Grading adds a status line. Recover the question only when the
+      // review actions fit too. A shorter prompt on its own can leave a
+      // link half under the fixed buttons.
+      if (!fitsPrompt && prompt && workedAnswer && heading?.parentElement === workedAnswer
+        && (stepChanged || shift > 0)) {
+        const statusTop = heading.getBoundingClientRect().top;
+        if (!workedAnswer.hasAttribute("data-compact-review")) {
+          const room = bottom - top;
+          const actionsEnd = () => Math.max(0, ...Array.from(secondary,
+            item => item.getBoundingClientRect().bottom - clearance));
+          const needsSpace = Math.max(end, actionsEnd()) - statusTop > room;
+          workedAnswer.setAttribute("data-compact-review", "");
+          const start = prompt.getBoundingClientRect().top;
+          const last = measureEnd(content.getBoundingClientRect());
+          const includePrompt = Math.max(last, actionsEnd()) - start <= room;
+          if (includePrompt || (needsSpace && last - start > room)) {
+            align(true);
+            return;
+          }
+          workedAnswer.removeAttribute("data-compact-review");
+        }
+        // With a tall diagram, start at the result instead of hiding
+        // the confirmation or letting the top bar cut through it.
+        if (end - statusTop <= bottom - top) {
+          spaceAbove = statusTop - top;
           shift = spaceAbove;
         }
       }

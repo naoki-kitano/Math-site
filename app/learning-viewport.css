@@ -338,6 +338,11 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .question .feedback[data-compact-review] {margin-top:7px;padding-block:5px}
 .question .feedback[data-compact-review]>h4 {line-height:1.45;margin-block:0 2px}
 .question .feedback[data-compact-review] .walkthrough-current>.steps>.step {padding-block:0}
+@media(max-width:759px) and (max-height:740px) {
+ .question>.question-body:has(>.feedback[data-compact-review]>h4)>h3 {line-height:1.5;margin-bottom:4px}
+ .question .feedback[data-compact-review]:has(>h4) {margin-top:4px}
+ .question .feedback[data-compact-review]:has(>h4) .walkthrough-current>.steps>.step>p {margin-block:2px 0}
+}
 
 /* Include the reading and its drawing in the same measured step on
    interactive lessons too. The optional variations stay below it. */
