@@ -288,6 +288,15 @@ function inspectDisplay({ kind, diagram }) {
   )).filter(visible).map(el=>el.getBoundingClientRect());
   const edge=nav?Math.ceil(Math.max(0,...content.map(r=>r.bottom-controls))):0;
   const upperEdge=nav?Math.ceil(Math.max(0,...content.map(r=>top-r.top))):0;
+  const pause=Array.from(pane.querySelectorAll('.practice-pause')).find(visible);
+  if(pause){
+    const r=pause.getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    if(r.width<44||r.height<44||!pause.contains(hit)||r.top<top-2||r.bottom>controls+2)
+      add('pause-target',{width:r.width,height:r.height,top:r.top,bottom:r.bottom});
+    if(!pause.closest('.question-body')?.querySelector('h3:focus'))
+      add('unfocused-question-after-rating',{kind});
+  }
   // The deliberately expanded full solution is a scrollable document.
   // The current step must fit without hiding its conditions or labels.
   if (/^(?:basics-\d+|operation-\d+|example-\d+-\d+|(?:guided|practice|warmup)-\d+(?:-solution-\d+)?)$/.test(kind) && (edge>2 || upperEdge>2))
@@ -337,6 +346,7 @@ function inspectDisplay({ kind, diagram }) {
     :null;
   return {
     kind,
+    ...(pause?{pause:true}:{}),
     ...(reading?{reading}:{}),
     ...(worked?{worked}:{}),
     ...(visualCopy?{visualCopy}:{}),
@@ -507,7 +517,12 @@ async function worker() {
           if (id!==question.id) throw Error('Expected '+question.id+', found '+id);
           row[group].push(id);
           const prefix=group+'-'+row[group].length;
-          await inspect(prefix);
+          const prompt=await inspect(prefix);
+          if(group==='practice'&&rateAfterHint){
+            const previous=row.practice.at(-2);
+            if(!!prompt.pause!==row.ratings.includes(previous))
+              throw Error('Unexpected pause action after '+previous+' before '+id);
+          }
           // Use a hint so simulated self-assessments cannot create
           // independent successes. The default run still reveals the answer.
           const rate=rateAfterHint && question.kind==='paper';

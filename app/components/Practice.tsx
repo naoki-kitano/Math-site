@@ -30,7 +30,13 @@ function Session({items,label,start,active,onComplete,onExtra,onStop,onBack,onPr
   const reportProgress=useEffectEvent((value:number)=>onProgressChange?.(value));
   useEffect(()=>{if(active)reportProgress((index+questionProgress)/Math.max(1,items.length));},[active,index,questionProgress,items.length]);
   if(index>=items.length)return <div className="complete" role="status"><h3>ここまでの問題が終わりました</h3>{onComplete?<div className="actions"><button className="button" onClick={onComplete}>次へ</button>{onExtra&&<button className="button secondary" onClick={onExtra}>別の問題を解く</button>}<button className="button secondary" onClick={()=>setIndex(0)}>最初から解く</button></div>:<><p>もう一度確かめたい問題は、復習に残っています。</p><div className="actions"><Link className="button" href="/review">復習へ</Link><button className="button secondary" onClick={()=>setIndex(0)}>最初から解く</button></div></>}</div>;
-  const advance=(rated=false)=>{onProgressChange?.((index+1)/items.length);if(index+1===items.length&&onComplete){onComplete();return;}setAfterRating(rated);setQuestionProgress(0);setIndex(index+1);};
+  const advance=(rated=false)=>{
+    onProgressChange?.((index+1)/items.length);
+    if(index+1===items.length&&onComplete){onComplete();return;}
+    setAfterRating(rated);
+    setQuestionProgress(0);
+    setIndex(index+1);
+  };
   return <Question active={active} key={items[index].exercise.id+"-"+index} item={items[index]} label={label} index={index} afterRating={afterRating} next={advance} onStop={onStop} onBack={onBack} onProgressChange={setQuestionProgress}/>;
 }
 function Question({active,item,label,index,afterRating,next,onStop,onBack,onProgressChange}:{active:boolean;item:QueueItem;label:string;index:number;afterRating:boolean;next:(rated?:boolean)=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {
@@ -46,6 +52,7 @@ function Question({active,item,label,index,afterRating,next,onStop,onBack,onProg
   const comparisons=illustration&&"comparisons" in illustration?illustration.comparisons:undefined;
   const graph=comparisons?null:illustration;
   const hasAnswer=q.kind==="choice"?choice!==null:q.kind==="number"?input.trim().length>0:true;
+  const pause=afterRating?onStop:undefined;
   const heading=useRef<HTMLHeadingElement>(null),recorded=useRef(false),previewed=useRef(false);
   const panel=useRef<HTMLElement>(null);
   useStepAlignment(panel, hint, active&&!revealed&&!helpOpen);
@@ -107,10 +114,12 @@ function Question({active,item,label,index,afterRating,next,onStop,onBack,onProg
     {q.kind==="choice"&&<div className="options" role="group" aria-label="答えを選ぶ">{q.options!.map((o,i)=><button key={i} className={"option"+(choice===i?" chosen":"")} aria-pressed={choice===i} disabled={revealed} onClick={()=>{setChoice(choice===i?null:i);setInvalid("");}}><MathText text={o}/></button>)}</div>}
     {q.kind==="number"&&(!revealed||hasAnswer)&&<form onSubmit={e=>{e.preventDefault();if(!revealed)check();}}><label className="input-label" htmlFor={inputId}>答え</label><input autoComplete="off" className="numeric" id={inputId} value={input} disabled={revealed} onChange={e=>{setInput(e.target.value);setInvalid("");}} aria-describedby={invalid?invalidId:undefined}/></form>}
     {invalid&&<p id={invalidId} className="error-text" role="alert">{invalid}</p>}
-    {!revealed&&<><LearningStepControls onPrevious={onBack} onNext={q.kind==="paper"?()=>{preview();setPaperDone(true);setRevealed(true);}:check} nextLabel={hasAnswer?"答え合わせ":"解説を見る"}/><div className="question-aids">
+    {!revealed&&<><LearningStepControls onPrevious={onBack} onNext={q.kind==="paper"?()=>{preview();setPaperDone(true);setRevealed(true);}:check} nextLabel={hasAnswer?"答え合わせ":"解説を見る"}/>
+    <div className={pause?"question-aids with-pause":"question-aids"}>
       {hint<hints.length&&<button className="text-link" onClick={()=>{preview();setHint(hint+1);}}>{hint?"次のヒント":"ヒント"}</button>}
       {hasAnswer&&<button className="text-link" onClick={revealAnswer}>解答を見る</button>}
       {helpButton}
+      {pause&&<button className="practice-pause" aria-label="学習を中断" onClick={pause}>中断</button>}
     </div></>}
     {!revealed&&hint>0&&<div className="hint" role="status" aria-label="ヒント">{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
     {revealed&&<div className="feedback" role="region" aria-label="解説" aria-live="polite">
@@ -122,7 +131,7 @@ function Question({active,item,label,index,afterRating,next,onStop,onBack,onProg
         onContinue={outcome?()=>next():undefined} onBack={onBack} onProgressChange={onProgressChange}
         completionAction={q.kind==="paper"&&paperDone&&!outcome?{label:hint||usedHelp?"説明で解けた":"自力で解けた",onClick:solvedOnPaper,secondaryLabel:"復習に残す",onSecondary:()=>record("retry")}:undefined}/>
     </div>}
-    {(outcome||(afterRating&&!revealed))&&onStop&&<button className="text-link" onClick={onStop}>ここまでにする</button>}
+    {outcome&&onStop&&<button className="text-link" onClick={onStop}>ここまでにする</button>}
     </div>
     {helpOpen&&<ReviewGuide exercise={q} reviewOf={item.reviewOf} onClose={closeHelp} onReturn={retry}/>}
   </article>;

@@ -112,6 +112,12 @@ html:has(.focused-layout){scroll-padding-top:var(--lesson-header,67px);scroll-be
 /* The question, a hint and the route back to a prerequisite belong together. */
 .question-aids{display:flex;align-items:center;flex-wrap:wrap;gap:0 1rem;margin-top:8px}
 .question-aids .text-link,.help-problem .text-link{padding:4px 0;min-height:44px;margin:0;text-align:start}
+.question-aids.with-pause{column-gap:.5rem}
+.question-aids .practice-pause{
+ margin-inline-start:auto;min-width:44px;min-height:44px;padding:0;border:0;
+ background:none;color:var(--muted);font-size:.875rem;cursor:pointer
+}
+.question-aids .practice-pause:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
 .help-problem:has(button){cursor:auto}
 .help-problem .text-link{justify-self:start}
 .question>.review-guide{padding:0;border:0;background:transparent}
