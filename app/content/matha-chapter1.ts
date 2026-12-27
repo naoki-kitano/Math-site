@@ -201,15 +201,9 @@ export const mathACountingTopics=[
  ],"選び方を数える")
 ];
 
-// Only arithmetic used immediately in the lesson remains in the entry sequence.
-// Other readiness questions stay in the exercise bank and review families.
-const warmupFamilies:Record<string,string[]>={
- "ma-sum-product":["prep-add","prep-multiply"],
- "ma-changing-options":["prep-add"],"ma-set-count":["prep-add"],
- "ma-permutation":["prep-multiply"],"ma-repeated-choice":["prep-multiply"],
- "ma-restricted-permutation":["prep-multiply"]
-};
-for(const bank of mathACountingTopics)bank.lesson.warmupIds=(warmupFamilies[bank.lesson.slug]??[]).map(family=>`${bank.lesson.slug}-${family}-1-v1`);
+// Given sums and products do not test when to use each rule. Keep them
+// for review and the contrasting choices at the end of the chapter.
+for(const bank of mathACountingTopics)bank.lesson.warmupIds=[];
 
 // Chapter check uses explicit family coverage and selected question IDs.
 const slug="ma-counting-check";

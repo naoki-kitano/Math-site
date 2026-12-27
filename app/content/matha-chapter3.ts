@@ -295,11 +295,10 @@ export const mathAGeometryTopics=[
   ]}}
  ],sections[2])
 ];
-// Retain every readiness question, and present only preparation relevant to this lesson.
-const ratioWarmup=new Set(['parallel-ratios','angle-bisector','centroid']);
+// Split a length numerically here, before using parallel lines to find a ratio.
 for(const bank of mathAGeometryTopics){
- const needsRatio=ratioWarmup.has(bank.lesson.slug.slice(3));
- bank.lesson.warmupIds=needsRatio?[`${bank.lesson.slug}-ratio-prep-1-v1`]:[];
+ const slug=bank.lesson.slug;
+ bank.lesson.warmupIds=slug==="ma-parallel-ratios"?[slug+"-ratio-prep-1-v1"]:[];
 }
 addRepairExample(mathAGeometryTopics,"ma-congruence-similarity","congruence-condition",g.congruence(3,5,false));
 addRepairExample(mathAGeometryTopics,"ma-parallel-ratios","part-whole",g.partRatio(2,3,false));

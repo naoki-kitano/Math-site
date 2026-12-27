@@ -2,14 +2,14 @@ import type {defineMathOneLesson} from './math1-authoring';
 const m=String.raw;
 const warmups:Record<string,string[]>={
  'm1-common-factors':['m1-common-factors-expand-1-v1'],
- 'm1-quadratic-factorization':['m1-quadratic-factorization-expand-1-v1'],
+ 'm1-quadratic-factorization':[],
  'm1-grouping':[],
  'm1-square-roots':['m1-square-roots-number-square-1-v1'],
  'm1-radical-calculation':[],
  'm1-rationalizing':[],
  'm1-absolute-distance':[],
  'm1-linear-inequalities':['m1-linear-inequalities-endpoints-1-v1'],
- 'm1-simultaneous-inequalities':['m1-simultaneous-inequalities-endpoints-1-v1'],
+ 'm1-simultaneous-inequalities':[],
  'm1-inequality-modeling':['m1-inequality-modeling-words-1-v1'],
 };
 export function refineMath1Algebra(drafts:ReturnType<typeof defineMathOneLesson>[]){

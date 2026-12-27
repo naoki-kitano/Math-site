@@ -109,5 +109,5 @@ addPair(spaceTriangles,"line-plane-angle","対角線と底面のなす角",m`直
 ],true);
 triangleArea.lesson.warmupIds=[];
 spaceTriangles.lesson.operationAt={example:"pyramid-section",position:"before"};
-spaceTriangles.lesson.warmupIds=["m1-space-triangles-positive-length-1-v1"];
+spaceTriangles.lesson.warmupIds=[];
 export const trigApplicationTopics=[triangleArea,measurement,spaceTriangles];

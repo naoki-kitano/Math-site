@@ -19,10 +19,10 @@ export function rootProofSteps(d:2|3):Exercise['steps']{
 }
 const fullProofFamilies=new Set(['parity-algebra','consecutive','parity-contra','compound-contra','nonzero-contra','contradiction','integer-extreme','open-domain-extreme','irrational-root','irrational-expression','irrational-reciprocal']);
 const warmupKeys:Record<string,string[]>={
- 'm1-sets-elements':['compare-1','integer-recognition-1'],
+ 'm1-sets-elements':['integer-recognition-1'],
  'm1-set-operations':['member-ready-1'],
- 'm1-statements-counterexamples':['compare-1','substitute-1'],
- 'm1-condition-inclusion':['member-ready-1','compare-1'],
+ 'm1-statements-counterexamples':['substitute-1'],
+ 'm1-condition-inclusion':[],
  'm1-necessary-sufficient':[],
  'm1-condition-negation':['compare-1'],
  'm1-converse-contrapositive':[],

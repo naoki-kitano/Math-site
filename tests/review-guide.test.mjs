@@ -62,7 +62,14 @@ test('entry checks refer back to lessons already taught within the subject',()=>
  assert.deepEqual(entryIds('mb-geometric-sum'),['geometric-term']);
  assert.deepEqual(entryIds('m1-necessary-sufficient'),['counterexample']);
  for(const slug of ['points','m1-graph-points','m1-substitution','ma-probability-count'])assert.deepEqual(entryIds(slug),[]);
- assert.deepEqual(entryIds('m3-parts-introduction'),['product-derivative','integral']);
+ assert.deepEqual(entryIds('m3-parts-introduction'),['product-derivative']);
+ assert.deepEqual(entryIds('m3-reverse-chain-integrals'),['chain','integral']);
+ assert.deepEqual(entryIds('m3-quotient-derivative'),['product-derivative']);
+ assert.deepEqual(entryIds('m3-geometric-series'),['exponent','geometric-sum']);
+ assert.deepEqual(entryIds('m1-trig-relations'),['cosine-sign','root']);
+ assert.deepEqual(entryIds('trig-equations'),['sine-pair']);
+ assert.deepEqual(entryIds('ma-repeated-trials'),['independent-product']);
+ assert.deepEqual(entryIds('mc-vector-angle'),['cosine-sign','dot-product']);
 });
 test('refined inference families cover chapter decisions and retain legacy backups without false mastery',()=>{
  const old=exercises.filter(e=>e.lesson==='mb-inference-meaning'&&legacyReviewGroups.has(e.id));
@@ -120,8 +127,8 @@ test('endpoint angles and zero arguments occur in independent chapter practice a
 });
 
 test('only prior knowledge can open a lesson, and deferred applications retain their original exercise IDs',async()=>{
- const {lessonQuestionOrder,prerequisiteWarmupIds}=await loadContent('lesson-question-order');
- const catalog=new Set();
+ const {lessonQuestionOrder,prerequisiteWarmupIds,reviewOnlyReadyIds}=await loadContent('lesson-question-order');
+ const catalog=new Set(),archived=new Set();
  for(const lesson of lessons){
   const items=exercises.filter(q=>q.lesson===lesson.slug);
   const {warmup,practice}=lessonQuestionOrder(lesson,items);
@@ -139,10 +146,15 @@ test('only prior knowledge can open a lesson, and deferred applications retain t
    assert.deepEqual(warmup.map(q=>q.id),ready.filter(q=>lesson.warmupIds.includes(q.id)).map(q=>q.id),lesson.slug);
    assert.deepEqual(practice,ordinary,lesson.slug);
   }else{
-   for(const q of ready)assert.ok(warmup.includes(q)||practice.includes(q),q.id);
+   for(const q of ready){
+    const inReview=reviewOnlyReadyIds.has(q.id);
+    if(inReview)archived.add(q.id);
+    assert.equal(Number(warmup.includes(q))+Number(practice.includes(q))+Number(inReview),1,q.id);
+   }
   }
  }
  assert.deepEqual(catalog,prerequisiteWarmupIds);
+ assert.deepEqual(archived,reviewOnlyReadyIds);
  const order=slug=>lessonQuestionOrder(lessons.find(l=>l.slug===slug),exercises.filter(q=>q.lesson===slug));
  const base=order('logarithm-base-change');
  assert.deepEqual(base.warmup,[]);
@@ -155,7 +167,8 @@ test('only prior knowledge can open a lesson, and deferred applications retain t
  assert.equal(trig.practice[0].id,'m3-trigonometric-limits-1-v1');
  assert.deepEqual(order('m3-monotonicity-extrema').warmup,[]);
  assert.deepEqual(order('m3-substitution-integrals').warmup,[]);
- assert.deepEqual(order('m3-integral-applications-check').warmup.map(q=>q.id),['m3-integral-applications-check-ready-1-v1','m3-integral-applications-check-ready-2-v1']);
+ assert.deepEqual(order('m3-integral-applications-check').warmup.map(q=>q.id),['m3-integral-applications-check-ready-1-v1']);
+ assert.deepEqual(order('m3-chain-rule').warmup.map(q=>q.id),['m3-chain-rule-ready-1-v1','m3-chain-rule-ready-2-v1']);
  const fresh={...exerciseById['m3-trigonometric-limits-1-v1'],id:'new-untaught-operation'};
  assert.deepEqual(lessonQuestionOrder({slug:'new'},[fresh]),{warmup:[],practice:[fresh]});
 });

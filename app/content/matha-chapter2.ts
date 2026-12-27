@@ -244,10 +244,10 @@ addRepairExample(mathAProbabilityTopics,"ma-probability-union","disjoint",p.disj
 addRepairExample(mathAProbabilityTopics,"ma-independent-trials","dependence",p.dependence(3,2,false));
 addRepairExample(mathAProbabilityTopics,"ma-repeated-trials","binomial-condition",p.repeatAllowed(3,2,false));
 addRepairExample(mathAProbabilityTopics,"ma-independent-exclusive","exclusive-dependent",p.independenceEvents(7,1,true));
-// 今回使う分数操作だけを準備に出す。既存の問題・復習IDは保持する。
+// 約分は最初の一か所で、1から引く計算は余事象の前で確かめる。
 for(const bank of mathAProbabilityTopics){
  const slug=bank.lesson.slug;
- const family=slug==="ma-events"?null:slug==="ma-probability-complement"?"fraction-complement":"fraction";
+ const family=slug==="ma-equally-likely"?"fraction":slug==="ma-probability-complement"?"fraction-complement":null;
  bank.lesson.warmupIds=family?[`${slug}-${family}-1-v1`]:[];
 }
 function countOverlap(n:10|12):Q{

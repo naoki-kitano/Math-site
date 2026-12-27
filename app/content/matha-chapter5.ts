@@ -244,23 +244,13 @@ export const mathAIntegerTopics=[
  ],sections[3])
 ];
 // Preparation stays available in records; only the operation used next is shown.
-const warmupByTopic:Record<string,string[]>={
- "ma-divisors-primes":["division-prep"],
- "ma-prime-factorization":["multiply-prep"],
- "ma-gcd-lcm":["division-prep"],
- "ma-quotient-remainder":["division-prep"],
- "ma-parity-proofs":[],
- "ma-remainder-classification":["division-prep"],
- "ma-divisibility-digits":["division-prep"],
- "ma-euclidean-algorithm":["division-prep"],
- "ma-linear-diophantine":[],
- "ma-integer-count-conditions":[],
- "ma-terminating-recurring":["division-prep"],
- "ma-binary-notation":["division-prep"],
- "ma-coordinates-space":[],
- "ma-mathematics-activities":["division-prep"]
-};
-for(const bank of mathAIntegerTopics) bank.lesson.warmupIds=warmupByTopic[bank.lesson.slug].map(id=>`${bank.lesson.slug}-${id}-1-v1`);
+// One division before signed quotients. The decimal lesson instead asks
+// for all possible remainders, the key to why the sequence must repeat.
+for(const bank of mathAIntegerTopics){
+ const slug=bank.lesson.slug;
+ const division=slug==="ma-quotient-remainder"||slug==="ma-terminating-recurring";
+ bank.lesson.warmupIds=division?[slug+"-division-prep-1-v1"]:[];
+}
 mathAIntegerTopics.find(b=>b.lesson.slug==="ma-linear-diophantine")!.lesson.supplements.find(h=>h.id==="all-integer-solutions")!.text+="\n"+coprimeReason;
 addRepairExample(mathAIntegerTopics,"ma-divisors-primes","prime-judgment",i.prime(1));
 addRepairExample(mathAIntegerTopics,"ma-divisors-primes","prime-judgment",i.prime(21));

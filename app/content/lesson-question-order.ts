@@ -10,11 +10,6 @@ export const prerequisiteWarmupIds = new Set([
   "m1-distributive-expansion-r-multiply-v1", "m1-distributive-expansion-r-collect-v1",
   "m1-product-identities-r-multiply-v1", "m1-product-identities-r-distribute-v1",
   "m1-right-triangle-angle-sum-1-v1", "m1-right-triangle-positive-length-1-v1",
-  "m1-special-angles-positive-length-1-v1", "m1-special-angles-reduce-ratio-1-v1",
-  "m1-sine-law-angle-sum-1-v1", "m1-sine-law-solve-ratio-1-v1",
-  "m1-triangle-choice-angle-sum-1-v1", "m1-triangle-choice-solve-ratio-1-v1",
-  "m1-measurement-solve-ratio-1-v1", "m1-measurement-angle-sum-1-v1",
-  "m1-trigonometry-check-ready-1-v1", "m1-trigonometry-check-ready-2-v1",
   // 数学A
   "ma-counting-check-sum-ready-v1", "ma-counting-check-product-ready-v1",
   "ma-probability-check-ready-1-v1", "ma-probability-check-ready-2-v1",
@@ -37,14 +32,14 @@ export const prerequisiteWarmupIds = new Set([
   "chapter-one-check-0-v1", "chapter-one-check-1-v1",
   "complex-numbers-0-v1", "complex-numbers-1-v1",
   "complex-arithmetic-0-v1",
-  "quadratic-equations-0-v1", "quadratic-equations-1-v1",
+  "quadratic-equations-0-v1",
   "discriminant-0-v1", "discriminant-1-v1",
   "root-relations-0-v1", "root-relations-1-v1",
   "equation-from-roots-0-v1", "equation-from-roots-1-v1",
   "remainder-theorem-0-v1", "remainder-theorem-1-v1",
   "factor-theorem-0-v1",
   "higher-equations-0-v1", "higher-equations-1-v1",
-  "chapter-two-check-0-v1", "chapter-two-check-1-v1",
+  "chapter-two-check-1-v1",
   "p-ready-order-v1", "p-ready-negative-v1",
   "point-distance-ready-point-distance-1-v1", "point-distance-ready-point-distance-2-v1",
   "line-equations-ready-line-through-points-1-v1",
@@ -115,7 +110,6 @@ export const prerequisiteWarmupIds = new Set([
   "m3-inverse-derivative-ready-1-v1",
   "m3-parametric-derivative-ready-1-v1",
   "m3-choose-derivative-ready-2-v1",
-  "m3-derivatives-check-ready-value-v1", "m3-derivatives-check-ready-structure-v1",
   "m3-tangent-at-point-ready-1-v1",
   "m3-curve-sketch-ready-2-v1",
   "m3-applications-check-ready-1-v1", "m3-applications-check-ready-2-v1",
@@ -134,7 +128,7 @@ export const prerequisiteWarmupIds = new Set([
   "m3-moving-endpoints-ready-1-v1", "m3-moving-endpoints-ready-2-v1",
   "m3-riemann-sums-ready-1-v1", "m3-riemann-sums-ready-2-v1",
   "m3-integral-bounds-ready-1-v1", "m3-integral-bounds-ready-2-v1",
-  "m3-definite-integrals-check-ready-1-v1", "m3-definite-integrals-check-ready-2-v1",
+  "m3-definite-integrals-check-ready-1-v1",
   "m3-signed-area-ready-1-v1", "m3-signed-area-ready-2-v1",
   "m3-between-curves-ready-1-v1", "m3-between-curves-ready-2-v1",
   "m3-area-splitting-ready-1-v1", "m3-area-splitting-ready-2-v1",
@@ -142,12 +136,27 @@ export const prerequisiteWarmupIds = new Set([
   "m3-cross-section-volume-ready-1-v1", "m3-cross-section-volume-ready-2-v1",
   "m3-disk-volume-ready-1-v1", "m3-disk-volume-ready-2-v1",
   "m3-washer-volume-ready-2-v1",
-  "m3-rotation-direction-ready-1-v1", "m3-rotation-direction-ready-2-v1",
+  "m3-rotation-direction-ready-1-v1",
   "m3-graph-length-ready-1-v1", "m3-graph-length-ready-2-v1",
   "m3-parametric-length-ready-1-v1", "m3-parametric-length-ready-2-v1",
   "m3-parametric-area-ready-1-v1", "m3-parametric-area-ready-2-v1",
   "m3-displacement-distance-ready-2-v1",
-  "m3-integral-applications-check-ready-1-v1", "m3-integral-applications-check-ready-2-v1",
+  "m3-integral-applications-check-ready-1-v1",
+]);
+
+// These copies used to open successive lessons. Keep their IDs, repairs
+// and attempt history, without turning them into new practice assignments.
+// Lessons with an explicit warmupIds list already keep omissions in the bank.
+export const reviewOnlyReadyIds = new Set([
+  "m1-special-angles-positive-length-1-v1", "m1-special-angles-reduce-ratio-1-v1",
+  "m1-sine-law-angle-sum-1-v1", "m1-sine-law-solve-ratio-1-v1",
+  "m1-triangle-choice-angle-sum-1-v1", "m1-triangle-choice-solve-ratio-1-v1",
+  "m1-measurement-solve-ratio-1-v1", "m1-measurement-angle-sum-1-v1",
+  "m1-trigonometry-check-ready-1-v1", "m1-trigonometry-check-ready-2-v1",
+  "quadratic-equations-1-v1", "chapter-two-check-0-v1",
+  "m3-derivatives-check-ready-value-v1", "m3-derivatives-check-ready-structure-v1",
+  "m3-definite-integrals-check-ready-2-v1", "m3-rotation-direction-ready-2-v1",
+  "m3-integral-applications-check-ready-2-v1",
 ]);
 
 export function lessonQuestionOrder(lesson: Lesson, items: Exercise[]) {
@@ -162,6 +171,6 @@ export function lessonQuestionOrder(lesson: Lesson, items: Exercise[]) {
     return { warmup: ready.filter(q => selected.has(q.id)), practice };
   }
   const warmup = ready.filter(q => prerequisiteWarmupIds.has(q.id));
-  const applications = ready.filter(q => !prerequisiteWarmupIds.has(q.id));
+  const applications = ready.filter(q => !prerequisiteWarmupIds.has(q.id) && !reviewOnlyReadyIds.has(q.id));
   return { warmup, practice: [...applications, ...practice] };
 }

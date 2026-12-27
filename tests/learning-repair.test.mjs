@@ -110,9 +110,18 @@ test('one curriculum route chooses the exact preparation, application, example a
       if(group.length)assert.ok(order.indexOf('guided-'+i)>order.indexOf('example-'+i),l.slug);
    }
  }
- assert.equal(checks.length,122);
- assert.equal(warm.length,317);
- assert.deepEqual(new Set(ids(warm)),new Set(warmupRepairs.keys()));
+ assert.equal(checks.length,101);
+ assert.equal(warm.length,245);
+ const opening=new Set(ids(warm));
+ const retained=[...warmupRepairs.keys()].filter(id=>!opening.has(id));
+ assert.equal(retained.length,72);
+ assert.deepEqual(new Set([...opening,...retained]),new Set(warmupRepairs.keys()));
+ for(const id of retained){
+   const q=exerciseById[id];
+   assert.equal(q.stage,'ready',id);
+   const lesson=path(q.lesson);
+   assert.ok(![...lesson.practice,...lesson.pairs.flat()].some(x=>x.id===id),id);
+ }
  const base=path('logarithm-base-change');
  assert.equal(base.tasks[0].id,'basics');
  assert.equal(base.practice[0].id,'logarithm-base-change-ready-base-change-value-1-v1');
@@ -120,6 +129,34 @@ test('one curriculum route chooses the exact preparation, application, example a
  assert.ok(!path('m1-grouping').warmup.some(q=>q.id==='m1-grouping-expand-1-v1'));
  assert.match(exerciseById['m1-inequality-modeling-words-1-v1'].prompt,/x\\ge0/);
  assert.deepEqual(ids(preparationChecks('section-points')),['divide-ratio','coordinate-change']);
+});
+
+test('a chapter does not require the same entry question twice',()=>{
+ const used=new Map();
+ for(const lesson of lessons){
+   for(const q of [...preparationChecks(lesson.slug),...path(lesson.slug).warmup]){
+     const key=lesson.chapter+'|'+signature(q);
+     assert.ok(!used.has(key),lesson.slug+' repeats '+used.get(key)+' '+q.id);
+     used.set(key,lesson.slug);
+   }
+ }
+ assert.equal(path('ma-posterior-probability').tasks[0].id,'basics');
+ assert.deepEqual(ids(path('ma-expected-profit').tasks).slice(0,2),['prepare','basics']);
+ assert.equal(path('m3-chain-rule').tasks[0].id,'warmup');
+ assert.equal(path('m3-derivatives-check').tasks[0].id,'basics');
+ assert.deepEqual(ids(path('ma-counting-check').warmup),['ma-counting-check-sum-ready-v1','ma-counting-check-product-ready-v1']);
+});
+
+test('the unit-circle probe requires choosing the coordinate before the explanation',()=>{
+ const q=prerequisiteById.get('trig-coordinate');
+ assert.equal(q.lesson,'trig-unit-circle');
+ assert.equal(q.repair,'coordinate');
+ assert.doesNotMatch(q.prompt,/cos|縦の座標/);
+ const [,x,y]=q.prompt.match(/\((-?[\d.]+),(-?[\d.]+)\)/);
+ assert.ok(Math.abs(Number(x)**2+Number(y)**2-1)<1e-10);
+ assert.equal(q.options[q.correct],'$'+y+'$');
+ assert.ok(q.options.includes('$'+x+'$'));
+ assert.match(q.explanation,/縦の座標/);
 });
 
 test('a warm-up has its own explanation, check and answer with strict typesetting',()=>{

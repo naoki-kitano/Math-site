@@ -62,9 +62,8 @@ export function dataTopic(slug:string,title:string,description:string,intro:stri
   if(e.stage==="practice"&&prerequisites.has(e.family))e.stage="review";
  }
  const warmups:Record<string,string[]>={
-  'm1-data-reading':['data-count'],'m1-histogram':['data-count'],
-  'm1-representative-values':['data-order'],'m1-boxplot':['data-order'],
-  'm1-data-variance':['data-count'],
+  'm1-histogram':['data-count'],
+  'm1-representative-values':['data-order'],
  };
  bank.lesson.warmupIds=(warmups[slug]??[]).map(id=>`${slug}-${id}-1-v1`);
  for(const s of [...skills,...prep]){

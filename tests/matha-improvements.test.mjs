@@ -182,9 +182,15 @@ test('counting hints name the objects and constraints in the actual problem, inc
 
 test('the warm-up repairs cover the actual math A entry questions and compare boundary cases',async()=>{
  const {warmupRepairsA}=await loadContent('warmup-repairs-a');
- const visible=mathA.flatMap(l=>l.warmupIds??exercises.filter(q=>q.lesson===l.slug&&q.stage==='ready').map(q=>q.id));
- assert.deepEqual(Object.keys(warmupRepairsA).sort(),visible.sort());
- for(const id of visible){
+ const {lessonQuestionOrder}=await loadContent('lesson-question-order');
+ const visible=mathA.flatMap(l=>lessonQuestionOrder(l,exercises.filter(q=>q.lesson===l.slug)).warmup);
+ assert.equal(visible.length,15);
+ assert.deepEqual(visible.filter(q=>q.id.includes('-fraction-1-')).map(q=>q.lesson),['ma-equally-likely']);
+ assert.deepEqual(visible.filter(q=>q.id.includes('-division-prep-')).map(q=>q.lesson).sort(),['ma-quotient-remainder','ma-terminating-recurring']);
+ for(const q of visible)assert.ok(warmupRepairsA[q.id],q.id);
+ // The other thirty still need cards for earlier attempts and direct review links.
+ assert.equal(Object.keys(warmupRepairsA).length,45);
+ for(const id of Object.keys(warmupRepairsA)){
   const card=warmupRepairsA[id];
   assert.notEqual(card.check,exerciseById[id].prompt,id);
   assert.ok(card.title&&card.text&&card.check&&card.answer,id);

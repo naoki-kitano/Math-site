@@ -176,11 +176,8 @@ export const mathASpaceTopics=[
   ]}}
  ],sections[2])
 ];
-// Keep every ready/review question, while showing only preparation used by this lesson.
-for(const bank of mathASpaceTopics){
- const slug=bank.lesson.slug;
- bank.lesson.warmupIds=slug==="ma-construction-division"?[slug+"-ratio-prep-1-v1"]:[];
-}
+// The numerical ratio check is already in ma-parallel-ratios.
+for(const bank of mathASpaceTopics)bank.lesson.warmupIds=[];
 const planeHelp=mathASpaceTopics.find(b=>b.lesson.slug==="ma-space-lines-planes")!;
 for(const key of [4,5,6]){
  const example=planeHelp.skills[0].items[key-1];

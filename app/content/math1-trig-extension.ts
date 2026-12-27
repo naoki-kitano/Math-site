@@ -121,8 +121,8 @@ trigCoordinates.lesson.supplements.push({
  check:m`$\theta=120^\circ$ のとき、$\cos\theta$ の符号は？`,
  answer:m`$90^\circ$ を超えて縦軸の左側にあるので、$x<0$。余弦も負です。`,
 });
-trigCoordinates.lesson.warmupIds=["m1-trig-coordinates-reduce-ratio-1-v1"];
-trigRelations.lesson.warmupIds=["m1-trig-relations-reduce-ratio-1-v1"];
+trigCoordinates.lesson.warmupIds=[];
+trigRelations.lesson.warmupIds=[];
 equalSines.lesson.warmupIds=[];
 regroupTrig(trigCoordinates,["endpoint-ratios-4","endpoint-ratios-8","endpoint-ratios-9"],"endpoint-tangent-domain","正接の分母を確かめる",m`単位円上で $\tan\theta=\frac yx$ を使うには $x\ne0$ が必要です。軸上でも、定義される場合とされない場合を分けます。`);
 appendTrigQuestion(equalSines,"unit-sine-angle","extra-1",w(

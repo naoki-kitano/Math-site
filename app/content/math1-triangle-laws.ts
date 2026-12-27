@@ -116,7 +116,7 @@ export const cosineLawAngle=topic("m1-cosine-law-angle","三辺から角を調�
 ],[lengthPrep,anglePrep]);
 repairCases(cosineLawAngle,"cosine-angle-type",["2","3"]);
 repairCases(cosineLawAngle,"cosine-exact-angle",["1","2"]);
-circumcircle.lesson.warmupIds=["m1-sine-circumcircle-solve-ratio-1-v1"];
-cosineLawSide.lesson.warmupIds=["m1-cosine-law-side-positive-length-1-v1"];
+circumcircle.lesson.warmupIds=[];
+cosineLawSide.lesson.warmupIds=[];
 cosineLawAngle.lesson.warmupIds=[];
 export const triangleLawTopics=[sineLaw,circumcircle,cosineLawSide,cosineLawAngle];
