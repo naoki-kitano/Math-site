@@ -91,6 +91,28 @@ async function newPage(){
   svg=figure.locator("svg[data-sweep],svg[data-time]");
   next=page.locator((examples?task:"#return-question")+" .step-next:visible");
 }
+// An example can start animating as soon as it mounts. Wait for its own
+// active step in the browser, before any round trips for fonts or controls.
+// A second drawing may use the same URL as the first one.
+function follow({selector,step,passage,scene}){
+  if(window.top!==window||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  function begin(){
+    const node=document.querySelector(selector);
+    const panel=node?.closest(".example-walkthrough");
+    if(!node?.getClientRects().length||(step>=0&&Number(panel?.dataset.step)!==step)){
+      requestAnimationFrame(begin);
+      return;
+    }
+    const result=scene?window.watchLinked(node,scene):window.watchSweep(node);
+    window.motionCapture={node,result:result.then(frames=>({frames}),e=>({error:String(e)}))};
+  }
+  // A preceding passage can have its own animation in this same reader.
+  if(passage>0){
+    document.addEventListener("click",event=>{
+      if(event.target.closest(".basics-reader .step-next")&&--passage===0)requestAnimationFrame(begin);
+    },true);
+  }else requestAnimationFrame(begin);
+}
 async function open(id) {
   const slug=catalogue[id].lesson;
   const anchor=examples?catalogue[id].anchor:"return-question";
@@ -269,6 +291,7 @@ function expectedProbability(area,f){
   const at=edge*Math.max(0,Math.min(1,(f-.23)/.66));
   return [Math.min(0,far),Math.max(0,far),Math.abs(at),at,126-105*Math.exp(-(at**2)/2)];
 }
+const stopped=scene=>svg.evaluate((el,x)=>window.watchLinked(el,x),scene);
 const photo=async tag=>page.screenshot({path:dir+"/"+tag+".png"});
 const see=async (fraction,replaying=false)=>page.waitForFunction(([f,again,selector])=>{
   const data=document.querySelector(selector+" .moving-figure svg")?.dataset;
@@ -283,7 +306,7 @@ async function timedPlayback(scene,id,action,timer){
   assert.ok(await stop.isChecked(),id+" initial preference");
   assert.equal(await svg.getAttribute(timer),"1",id);
   await layout(action,id+" reduced");
-  if(scene)assert.ok((await svg.evaluate((el,x)=>window.watchLinked(el,x),scene))[0][1]<.001,id);
+  if(scene)assert.ok((await stopped(scene))[0][1]<.001,id);
   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+3600)));
   try{
     await stop.evaluate(el=>el.click());
@@ -337,20 +360,17 @@ try{
         rows.push(r);
       }
     }else await writeFile(ledger,"");
-    // Install the observers once, in the page world with the stepped clock.
-    // Calling them through a locator also lets us measure the same SVG after
-    // React has mounted it and applied the manual preference.
-    await context.addInitScript({content:`
-      if (window.top===window && /^https?:$/.test(location.protocol)) {
-        sessionStorage.setItem("mathcanvas:reduce-motion","1");
-        window.watchLinked=(${sampleLinked.toString()});
-        window.watchSweep=(${sample.toString()});
-      }
-    `});
   }
+  await context.addInitScript({content:`
+    if (window.top===window && /^https?:$/.test(location.protocol)) {
+      if (${timed})sessionStorage.setItem("mathcanvas:reduce-motion","1");
+      window.watchLinked=(${sampleLinked.toString()});
+      window.watchSweep=(${sample.toString()});
+    }
+  `});
   for(const id of cases.slice(rows.length)){
     active=id;
-    if(!page){
+    if(!page||!timed){
       await newPage();
       if(timed)await page.clock.install();
     }else if(timed&&rows.length%24===0)await newPage();
@@ -364,9 +384,18 @@ try{
       area.kind==="tail"?(area.boundary<0?"-add":"-subtract"):
       area.kind==="between"?(area.lo<0?"-left":"-right"):""
     ):trip?"trip":slices[id].variable);
+    if(!timed){
+      const q=catalogue[id];
+      const root=basics?task:examples?"#"+q.anchor+":not([hidden]) .example":task;
+      const at=q.steps.findIndex(s=>s.drawing);
+      await page.addInitScript(follow,{
+        selector:root+" .moving-figure svg["+timer+"]",
+        step:q.comparison?at:-1,passage:basics?at:0,
+        scene:scene??null,
+      });
+    }
     const action=await open(id);
-    const drawing=timed?timedPlayback(scene,id,action,timer):
-      scene?svg.evaluate(sampleLinked,scene):svg.evaluate(sample);
+    if(!timed)await page.waitForFunction(()=>!!window.motionCapture);
     const shot=!timed&&!rows.some(r=>r.kind===key);
     const intercept=scene?.kind==="variation"&&scene.task.goal==="graph-sketch"&&scene.task.curve[2]!==0;
     if(shot){
@@ -376,7 +405,13 @@ try{
         await photo(key+"-"+name);
       }
     }
-    const frames=await drawing;
+    const frames=timed?await timedPlayback(scene,id,action,timer):await svg.evaluate(async el=>{
+      const {node,result}=window.motionCapture;
+      if(node!==el)throw Error("Measured a different diagram");
+      const {frames,error}=await result;
+      if(error)throw Error(error);
+      return frames;
+    });
     const span=frames.map(([t])=>Math.round(t*1000)/1000);
     assert.ok(frames[0][0]<.28&&frames.at(-1)[0]===1&&frames.length>=10,"short playback "+id+" "+span);
     assert.ok([.25,.5,.75].every(f=>frames.some(([at])=>Math.abs(at-f)<.125)),"incomplete playback "+id+" "+span);
@@ -410,17 +445,17 @@ try{
     await stop.check();
     assert.equal(await svg.getAttribute(timer),"1");
     await layout(action,id+" manual");
-    if(scene)assert.ok((await svg.evaluate(sampleLinked,scene))[0][1]<.001,id+" stopped");
+    if(scene)assert.ok((await stopped(scene))[0][1]<.001,id+" stopped");
     await stop.uncheck();
     await page.emulateMedia({reducedMotion:"reduce"});
     const other=await open(id);
     assert.equal(await svg.getAttribute(timer),"1");
     assert.equal(await stop.count(),0);
     await layout(other,id+" system");
-    if(scene)assert.ok((await svg.evaluate(sampleLinked,scene))[0][1]<.001,id+" system");
+    if(scene)assert.ok((await stopped(scene))[0][1]<.001,id+" system");
     if(shot)await photo(key+"-still");
     await page.emulateMedia({reducedMotion:"no-preference"});
-    rows.push({id,kind:key,frames:frames.length,peak,info});
+    rows.push({id,kind:key,frames:frames.length,range:[span[0],span.at(-1)],peak,info});
     console.log(id,frames.length,peak);
   }
   assert.deepEqual(errors,[]);
