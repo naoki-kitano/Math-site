@@ -36,13 +36,11 @@ await mkdir(dir,{recursive:true});
 
 async function sample(el,follow){
  const rect=e=>e.getBoundingClientRect(),svg=el.querySelector("svg");
- const matrix=svg.getScreenCTM();
- const pt=(x,y)=>new DOMPoint(x,y).matrixTransform(matrix);
  const visible=e=>{
   for(let n=e;n&&n!==el;n=n.parentElement)if(+getComputedStyle(n).opacity<.18)return false;
   return true;
  };
- const B=rect(svg),error=new Map();
+ const error=new Map();
  const warn=(description,detail)=>{
   if(!error.has(description))error.set(description,{description,...detail});
  };
@@ -61,11 +59,21 @@ async function sample(el,follow){
   return lo<=hi;
  }
  let frames=0,first=null,last=null,previous=-1,start=performance.now();
+ let origin=null,drift=0;
  for(;;){
   const t=Number(svg.dataset.time);
+  const B=rect(svg);
+  // Allow initial scroll alignment while the picture is idle. Once the
+  // sweep starts, the camera can move inside the SVG, not the page.
+  if(origin===null||t===0)origin=B;
+  drift=Math.max(drift,Math.abs(B.left-origin.left),Math.abs(B.top-origin.top));
   first??=t;last=t;
   if(previous!==t){
    previous=t;frames++;
+   // A late fragment jump moves the whole SVG. Compare its bounds, edges
+   // and the live KaTeX rectangles in the same frame and coordinate system.
+   const matrix=svg.getScreenCTM();
+   const pt=(x,y)=>new DOMPoint(x,y).matrixTransform(matrix);
    // MathCanvas uses the MathML output in browsers supporting math-style.
    const labels=[...svg.querySelectorAll("foreignObject [data-tex]")].filter(visible).map(n=>{
     const html=n.querySelector(".katex-html .base");
@@ -98,12 +106,12 @@ async function sample(el,follow){
   if(performance.now()-start>8500){warn("incomplete",{t});break;}
   await new Promise(requestAnimationFrame);
  }
- const current=el.closest(".example,#return-question").querySelector(".step-next");
+ const B=rect(svg),current=el.closest(".example,#return-question").querySelector(".step-next");
  const c=rect(current),bottom=rect(current.parentElement).top,above=rect(document.querySelector(".topbar")).bottom;
  const shown=current.contains(document.elementFromPoint(c.left+c.width/2,c.top+c.height/2));
  if(!shown||c.bottom>innerHeight+1||B.top<above-1||B.bottom>bottom+1)warn("frame or control",{top:B.top-above,bottom:bottom-B.bottom,shown});
  if(document.querySelector(".math-error,.katex-error")||document.documentElement.scrollWidth>innerWidth+1)warn("math or width",{});
- return {frames,first,last,control:[c.left,c.top],failures:[...error.values()]};
+ return {frames,first,last,drift,control:[c.left,c.top],failures:[...error.values()]};
 }
 const root=page.locator(examples?".task-pane:not([hidden]) .example":"#return-question"),next=root.locator(".step-next:visible");
 async function sync(){
@@ -161,6 +169,7 @@ async function run(q){
  if(play){
   if(result.solution.frames<6||result.solution.first>.4||result.solution.last!==1)
    log({id:q.id,playback:result.solution});
+  if(result.solution.drift>1)log({id:q.id,shiftDuringMotion:result.solution.drift});
   sampled.add(key);
   await picture.locator("input").check();await sync();
   result.reduced=await picture.evaluate(sample,false);

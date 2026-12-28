@@ -93,18 +93,21 @@ export function useStepAlignment(
           shift = spaceAbove;
         }
       }
-      // Grading adds a status line. Recover the question only when the
-      // review actions fit too. A shorter prompt on its own can leave a
-      // link half under the fixed buttons.
-      if (!fitsPrompt && prompt && workedAnswer && heading?.parentElement === workedAnswer
-        && (stepChanged || shift > 0)) {
-        const statusTop = heading.getBoundingClientRect().top;
+      // When only the diagram fits, try to keep the question too. Use
+      // tighter spacing only if the drawing and the actions still fit.
+      // After grading, reserve room for the result at every screen size.
+      const status = heading?.parentElement === workedAnswer ? heading : null;
+      if (prompt && workedAnswer && (stepChanged || shift > 0)
+        && (status ? !fitsPrompt : (figure || givens)
+          && (!fitsPrompt || promptTop !== statementTop)
+          && window.matchMedia("(max-width:759px) and (max-height:740px)").matches)) {
+        const statusTop = status?.getBoundingClientRect().top;
         if (!workedAnswer.hasAttribute("data-compact-review")) {
           const room = bottom - top;
           const actionsEnd = () => Math.max(0, ...Array.from(secondary,
             item => item.getBoundingClientRect().bottom - clearance));
-          const needsSpace = Math.max(end, actionsEnd()) - statusTop > room;
-          workedAnswer.setAttribute("data-compact-review", "");
+          const needsSpace = statusTop !== undefined && Math.max(end, actionsEnd()) - statusTop > room;
+          workedAnswer.setAttribute("data-compact-review", "prompt");
           const start = prompt.getBoundingClientRect().top;
           const last = measureEnd(content.getBoundingClientRect());
           const includePrompt = Math.max(last, actionsEnd()) - start <= room;
@@ -116,7 +119,7 @@ export function useStepAlignment(
         }
         // With a tall diagram, start at the result instead of hiding
         // the confirmation or letting the top bar cut through it.
-        if (end - statusTop <= bottom - top) {
+        if (statusTop !== undefined && end - statusTop <= bottom - top) {
           spaceAbove = statusTop - top;
           shift = spaceAbove;
         }
@@ -176,7 +179,7 @@ export function useStepAlignment(
       if (workedAnswer && (stepChanged || shift > 0)
         && !workedAnswer.hasAttribute("data-compact-review")
         && Array.from(secondary).some(action => clippedLabel(action, bottom + clearance + shift))) {
-        workedAnswer.setAttribute("data-compact-review", "");
+        workedAnswer.setAttribute("data-compact-review", status ? "prompt" : "actions");
         align(true);
         return;
       }

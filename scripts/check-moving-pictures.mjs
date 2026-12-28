@@ -294,15 +294,27 @@ async function timedPlayback(scene,id,action,timer){
     assert.equal(await svg.getAttribute(timer),"0",id+" start");
     await svg.evaluate((element,scene)=>{
       window.measurement=null;
+      // Fading a label can resize the nested grid and scroll the example
+      // away from its heading. Endpoint checks miss a jump that reverses.
+      const origin=element.getBoundingClientRect();
+      let drift=0;
+      function checkFrame(){
+        const r=element.getBoundingClientRect();
+        drift=Math.max(drift,Math.abs(r.left-origin.left),Math.abs(r.top-origin.top),
+          Math.abs(r.width-origin.width),Math.abs(r.height-origin.height));
+        if(!window.measurement)requestAnimationFrame(checkFrame);
+      }
+      if(element.closest(".example"))checkFrame();
       const watching=scene?window.watchLinked(element,scene):window.watchSweep(element);
       // WebKit's stack can omit the actual assertion and its time.
-      watching.then(frames=>{window.measurement={frames};},e=>{window.measurement={error:String(e)+" "+(e.stack||"")};});
+      watching.then(frames=>{window.measurement={frames,drift};},e=>{window.measurement={error:String(e)+" "+(e.stack||"")};});
     },scene??null);
     for(let i=0;i<105;i++){
       await page.clock.fastForward(100);
       const result=await page.evaluate(()=>window.measurement);
       if(!result)continue;
       if(result.error)throw Error(id+' '+result.error);
+      assert.ok(result.drift<=1,id+" example frame moved "+result.drift+"px");
       return result.frames;
     }
     throw Error(id+" unfinished measurement");
