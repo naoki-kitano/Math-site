@@ -27,6 +27,7 @@ async function point(locator) {
 
 async function check(browser, [lesson, id, steps], hint, reducedMotion, {
   height = 548, width = 375, save = false, fullHeightDiagram = false, checkCircleLabels = false,
+  checkCaption = false,
 } = {}) {
   const example = id.startsWith("#");
   const entry = example ? id : `?exercise=${id}#return-question`;
@@ -105,6 +106,16 @@ async function check(browser, [lesson, id, steps], hint, reducedMotion, {
         if (await toggle.count()) await visible(toggle);
       } else {
         await visible(review);
+        if (checkCaption) {
+          const figure = root.locator(".walkthrough-visuals > .moving-figure");
+          const prompt = await root.locator(".question-body > h3").boundingBox();
+          const drawing = await figure.locator(":scope > svg").boundingBox();
+          const relation = await figure.locator(":scope > figcaption").boundingBox();
+          assert(prompt && prompt.y >= top - 1, id + " hidden question");
+          assert(drawing && relation && relation.height > 0 && relation.y >= drawing.y + drawing.height - 1,
+            id + " relation must follow the diagram");
+          await visible(figure.locator(":scope > .formula-reduced"));
+        }
       }
     };
     await checkActions();
@@ -194,6 +205,9 @@ try {
   // intercept the tap that closes the full explanation.
   await check(browser, ["m3-trig-substitution", "#first-example", 0],
     false, "reduce", { width: 320, height: 568, checkCircleLabels: true });
+  // A formula below a drawing must stay there when the controls share a row.
+  await check(browser, ["mb-balance-recurrence", "mb-balance-recurrence-loan-2-v1", 3],
+    false, "no-preference", { ...medium, checkCaption: true });
 } finally {
   await browser.close();
 }
