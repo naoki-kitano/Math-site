@@ -102,26 +102,35 @@ try{
   const secant=await open('derivative-at-point','[data-formula-lesson]');
   await click(next);
   for(const sign of [1,-1]){
-   await click(next);
-   const sample=await secant.evaluate(async(root,sign)=>{
-    const deadline=performance.now()+7000,frames=[],errors=[];
-    while(performance.now()<deadline){
-     const point=root.querySelector('[data-secant-width]');
-     const h=Number(point.dataset.secantWidth);
-     const value=root.querySelector('.structure-diagram .formula.display').dataset.tex;
-     if(!value.includes('h\\simeq'+h.toFixed(2))||!value.endsWith('4+h\\simeq'+(4+h).toFixed(2)))errors.push({value,h});
-     const x=Number(point.getAttribute('cx')),y=Number(point.getAttribute('cy'));
-     const expectedX=38+(2+h)/3.2*204,expectedY=184-((2+h)**2+.5)/10.5*154;
-     if(Math.hypot(x-expectedX,y-expectedY)>.01)errors.push({x,y,h});
-     frames.push(h*sign);
-     if(h*sign===.25)break;
-     await new Promise(requestAnimationFrame);
-    }
-    return {frames,errors};
+   // The click helper waits for fonts and two frames. Start observing in
+   // the page before that wait can consume the beginning of the sweep.
+   await secant.evaluate((root,sign)=>{
+    const stage=Number(root.dataset.stage)+1;
+    root.secantSample=(async()=>{
+     await new Promise(done=>document.addEventListener('click',done,{once:true,capture:true}));
+     const deadline=performance.now()+7000,frames=[],errors=[];
+     while(performance.now()<deadline){
+      await new Promise(requestAnimationFrame);
+      if(Number(root.dataset.stage)!==stage)continue;
+      const point=root.querySelector('[data-secant-width]');
+      const h=Number(point.dataset.secantWidth);
+      const value=root.querySelector('.structure-diagram .formula.display').dataset.tex;
+      if(!value.includes('h\\simeq'+h.toFixed(2))||!value.endsWith('4+h\\simeq'+(4+h).toFixed(2)))errors.push({value,h});
+      const x=Number(point.getAttribute('cx')),y=Number(point.getAttribute('cy'));
+      const expectedX=38+(2+h)/3.2*204,expectedY=184-((2+h)**2+.5)/10.5*154;
+      if(Math.hypot(x-expectedX,y-expectedY)>.01)errors.push({x,y,h});
+      frames.push(h*sign);
+      if(h*sign===.25)break;
+     }
+     return {frames,errors};
+    })();
    },sign);
+   await click(next);
+   const sample=await secant.evaluate(root=>root.secantSample);
    assert.deepEqual(sample.errors,[]);
    const values=sample.frames;
-   assert.ok(values[0]>.8&&values.at(-1)===.25&&values.some(n=>n>.4&&n<.75),'the secant should approach from the selected side');
+   assert.ok(values[0]>.8&&values.at(-1)===.25&&values.some(n=>n>.4&&n<.75),
+    'the secant should approach from side '+sign+' at width '+width+': '+JSON.stringify(values));
    assert.ok(values.every((n,i)=>n>0&&(!i||n<=values[i-1])),'h must stay on the selected side');
    await check(sign===1?'secant-right':'secant-left');
   }
