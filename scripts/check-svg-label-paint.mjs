@@ -200,12 +200,21 @@ const labelChecks=[
   ["mc-complex-rotation",0,"svg.rotation-board","-2"],
   ["m3-cross-section-volume",0,"svg.square-sections",String.raw`\dfrac12`],
   ["m3-cross-section-volume",1,"svg.square-sections",String.raw`\dfrac34`],
+  ["m3-cross-section-volume",2,"svg.square-sections",String.raw`\Delta x`],
+  ["m3-cross-section-volume",3,"svg.square-sections",String.raw`\dfrac34`],
 ];
 async function checkCompleteLabel(page,[slug,step,selector,tex]) {
-  await page.goto(base+"/learn/"+slug+suffix+"#basics",{waitUntil:"networkidle"});
+  // A second navigation to the same fragment can retain the previous step.
+  const url=base+"/learn/"+slug+suffix+"#basics";
+  if(page.url()===url)await page.goto("about:blank");
+  await page.goto(url,{waitUntil:"networkidle"});
   const pane=page.locator("#basics:not([hidden])");
   await pane.waitFor();
   for(let i=0;i<step;i++)await pane.locator(".step-next:visible").click();
+  if(slug==="m3-cross-section-volume"){
+    const lesson=pane.locator("[data-formula-lesson]");
+    assert.equal(await lesson.getAttribute("data-stage"),String(step));
+  }
   const figure=pane.locator(selector);
   await figure.waitFor();
   const label=figure.locator("foreignObject").filter({
@@ -214,6 +223,14 @@ async function checkCompleteLabel(page,[slug,step,selector,tex]) {
   const context=slug+" "+tex+" at "+page.viewportSize().width+"px";
   assert.equal(await label.count(),1,context);
   await page.evaluate(()=>document.fonts.ready);
+  // Removing a foreignObject clip can also rasterize the sloping edges
+  // of the solid again in Chromium. Isolate the printed symbols without
+  // moving any boxes or removing fraction bars inside a formula.
+  if(slug==="m3-cross-section-volume")await figure.evaluate(svg=>{
+    for(const shape of svg.querySelectorAll("path,polyline,polygon,rect,circle,ellipse,line")){
+      if(!shape.closest("foreignObject"))shape.style.visibility="hidden";
+    }
+  });
   const actual=await figure.screenshot({animations:"disabled",scale:"css"});
   await label.evaluate(el=>el.style.setProperty("overflow","visible","important"));
   const whole=await figure.screenshot({animations:"disabled",scale:"css"});
@@ -285,5 +302,5 @@ try {
     await checkFractions(page,"example-2");
     await page.close();
   }
-  console.log("Verified SVG label paint ("+checked+" labels, 5 clipping checks, 2 vector accents, 3 overbars and 18 fraction rules at each of 2 widths).");
+  console.log("Verified SVG label paint ("+checked+" labels, "+labelChecks.length+" clipping checks, 2 vector accents, 3 overbars and 18 fraction rules at each of 2 widths).");
 }finally{await browser.close();}

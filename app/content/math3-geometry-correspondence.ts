@@ -8,8 +8,8 @@ export const math3GeometryCorrespondence:Record<string,FormulaLesson>={
   steps:[
    {label:'中央で切る',text:m`$0\le x\le1$ で、$x$ 軸に垂直な断面は一辺 $x$ の正方形です。中央で切ると、一辺は $\frac12$ です。`,formulas:[],diagram:{kind:'square-sections',stage:0}},
    {label:'断面を動かす',text:m`切る位置を $\frac34$ に移すと、一辺も $\frac34$ に伸びます。位置 $x$ での断面積は、一辺の二乗です。`,formulas:['A(x)=x^2'],diagram:{kind:'square-sections',stage:1}},
-   {label:'一切れを角柱で近似する',text:m`右端の正方形に厚み $\Delta x$ をつけます。この角柱は、もとの立体から少しはみ出します。`,formulas:[m`A\Bigl(\tfrac34\Bigr)\,\Delta x=\Bigl(\tfrac34\Bigr)^2\Delta x`],diagram:{kind:'square-sections',stage:2}},
-   {label:'細かくして足す',text:'角柱を薄くするほど、はみ出す体積は小さくなります。角柱の体積の和の極限が、立体の体積です。',formulas:[m`V=\int_0^1x^2\,dx=\dfrac13`],diagram:{kind:'square-sections',stage:3}}
+   {label:'一切れを角柱で近似する',text:m`$\frac34$ の断面を左へ $\Delta x$ だけ延ばします。左ほど断面が小さいので、角柱がはみ出します。`,formulas:[m`A\Bigl(\tfrac34\Bigr)\,\Delta x=\Bigl(\tfrac34\Bigr)^2\Delta x`],diagram:{kind:'square-sections',stage:2}},
+   {label:'細かくして足す',text:m`各区間の幅を $\Delta x$、右端を $x_k$ とします。幅が $0$ に近づくと、はみ出す体積も $0$ に近づきます。`,formulas:[m`\sum_k x_k^2\,\Delta x\;\to\; V=\int_0^1x^2\,dx=\dfrac13`],diagram:{kind:'square-sections',stage:3}}
   ]
  },
  'm3-optimization-model':{

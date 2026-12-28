@@ -148,7 +148,6 @@
 .length-structure.reduced .length-structure-polygon{animation:none}
 @media(prefers-reduced-motion:reduce){.length-structure-polygon{animation:none}}
 .math3-structure-diagram{max-width:100%;min-width:0;margin:12px auto;background:#fff;border-radius:8px}
-.square-section-plane{transform-origin:0 0;transition:transform .7s ease-in-out}
 .structure-riemann{max-width:440px;margin:auto;padding:6px}
 .structure-riemann>svg{display:block;width:100%;height:auto}
 .structure-math-label{font-size:22px;line-height:1.3;text-align:center;background:white}
