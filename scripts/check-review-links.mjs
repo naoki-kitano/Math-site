@@ -142,6 +142,23 @@ try {
   await check(browser, ["m1-trig-coordinates", "#first-example", 0], false, "reduce");
   await check(browser, ["m3-trig-substitution", "#example-2", 2], false, "reduce");
   await check(browser, ["m3-integral-properties", "#first-example", 1], false, "reduce");
+  // At the last step the circle, its tangent and the key replace the
+  // calculation. Check the disclosure again after restoring that step.
+  const tangent = ["m3-implicit-derivative", "#first-example", 3];
+  await check(browser, tangent, false, "reduce");
+  await check(browser, tangent, false, "reduce", { width: 320, height: 568 });
+  await check(browser, ["m3-displacement-distance", "#example-2", 2], false, "reduce");
+  await check(browser, ["chapter-four-check", "trig-synthesis-check-check-review-double-equation-v1", 4],
+    true, "no-preference", { width: 390, height: 664, save: true });
+  // The normal curve is a step on its own. The wave shares the step
+  // with the range calculation. Both links must work before saving.
+  await check(browser, ["mb-binomial-normal", "mb-binomial-normal-probability-2-v1", 2], true, "no-preference");
+  await check(browser, wave, true, "no-preference");
+  // A taller viewport also uses larger controls and graph margins.
+  const phone = { width: 390, height: 844 };
+  await check(browser, ["ma-ceva", "ma-ceva-ceva-ratio-1-v1", 1], true, "no-preference", phone);
+  await check(browser, ["mc-discrete-graph", "mc-discrete-graph-two-step-2-v1", 2],
+    false, "no-preference", { ...phone, save: true });
 } finally {
   await browser.close();
 }

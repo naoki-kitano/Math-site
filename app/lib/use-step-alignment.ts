@@ -133,19 +133,25 @@ export function useStepAlignment(
       // After grading, reserve room for the result at every screen size.
       const status = heading?.parentElement === workedAnswer ? heading : null;
       const room = bottom - top;
-      const shortReview = workedAnswer && !status && secondary.length > 0
-        && window.matchMedia("(max-width:759px) and (max-height:740px)").matches;
+      // Tall phones can also run out of space with a multi-line prompt.
+      // Use the actual remaining room instead of a viewport height cutoff.
+      const narrowReview = workedAnswer && secondary.length > 0
+        && window.matchMedia("(max-width:759px)").matches;
       // The upper 8px gap includes the 4px progress line. Its other half
       // can keep the entire tap area above the bottom bar on a short screen.
-      const spare = shortReview || (shortExample && !compactExample) ? 4 : 0;
+      const spare = narrowReview || (shortExample && !compactExample) ? 4 : 0;
       const actionsEnd = () => Math.max(0, ...Array.from(secondary,
         item => item.getBoundingClientRect().bottom - clearance));
+      // Saving can leave the graph in view while the last two tap targets
+      // extend behind the controls. Check their lower edge after saving too.
       if (prompt && workedAnswer && (stepChanged || shift > 0)
-        && (status ? !fitsPrompt : shortReview
-          && (!fitsPrompt || promptTop !== statementTop || actionsEnd() - promptTop > room))) {
+        && ((status && !fitsPrompt)
+          || (narrowReview && (!fitsPrompt || promptTop !== statementTop || actionsEnd() - promptTop > room)))) {
         const statusTop = status?.getBoundingClientRect().top;
         if (!workedAnswer.hasAttribute("data-compact-review")) {
-          const needsSpace = statusTop !== undefined && Math.max(end, actionsEnd()) - statusTop > room;
+          // Even if a long prompt must stay above the viewport, keep the
+          // current step and the full tap targets together.
+          const needsSpace = Math.max(end, actionsEnd()) - (statusTop ?? box.top) > room;
           workedAnswer.setAttribute("data-compact-review", "prompt");
           const start = prompt.getBoundingClientRect().top;
           const last = measureEnd(content.getBoundingClientRect());
@@ -158,7 +164,7 @@ export function useStepAlignment(
         }
         // With a tall diagram, start at the result instead of hiding
         // the confirmation or letting the top bar cut through it.
-        if (statusTop !== undefined && end - statusTop <= dock - headerBottom - 4) {
+        if (statusTop !== undefined && !fitsPrompt && end - statusTop <= dock - headerBottom - 4) {
           spaceAbove = statusTop - top;
           // Use the outer padding when it would otherwise push the saved
           // result behind the header. Leave room for the progress line.
@@ -174,7 +180,7 @@ export function useStepAlignment(
           const rect = action.getBoundingClientRect();
           if (rect.height && rect.top < bottom + clearance + shift && rect.bottom - bottom <= limit) {
             shift = Math.max(shift, rect.bottom - bottom);
-          } else if ((shortReview || shortExample) && fitsPrompt && promptTop === statementTop
+          } else if ((narrowReview || shortExample) && fitsPrompt && promptTop === statementTop
             && rect.height && rect.bottom - dock <= limit + spare) {
             shift = Math.max(shift, rect.bottom - dock);
           } else if (keepHeading && root.classList.contains("mathi-paced-visual")) {

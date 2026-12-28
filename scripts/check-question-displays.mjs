@@ -19,7 +19,8 @@ const height=Number(env.MATHCANVAS_HEIGHT??(width<=320?568:width<760?844:850));
 // the drawing. Run both modes when checking a change to the action row.
 const reducedMotion=env.MATHCANVAS_REDUCED_MOTION??'reduce';
 assert.ok(['reduce','no-preference'].includes(reducedMotion),'Invalid MATHCANVAS_REDUCED_MOTION');
-const output=env.MATHCANVAS_SCREENSHOTS??'outputs/questions-'+engine+'-'+width+(reducedMotion==='reduce'?'':'-motion');
+const drawingsOnly=env.MATHCANVAS_DRAWINGS_ONLY==='1';
+const output=env.MATHCANVAS_SCREENSHOTS??'outputs/questions-'+engine+'-'+width+(reducedMotion==='reduce'?'':'-motion')+(drawingsOnly?'-drawings':'');
 const review=env.MATHCANVAS_REVIEW==='1';
 const source=env.MATHCANVAS_QUESTION_BANK;
 const {lessons,questionBank:exercises}=source?await readFile(source,'utf8').then(text=>{
@@ -29,9 +30,14 @@ const {lessons,questionBank:exercises}=source?await readFile(source,'utf8').then
 const {subjectForChapter}=await loadContent('chapters');
 const {distinctSteps}=await loadContent('../lib/step-heading');
 const subjects=new Map(lessons.map(l=>[l.slug,l.subject??subjectForChapter(l.chapter)]));
+// The slice and round-trip diagrams are keyed by the exercise. They do
+// not have a drawing on the individual worked step.
+const {slices,roundTrips}=await loadContent('../lib/integral-pictures');
+const hasDrawing=q=>q.steps.some(step=>step.drawing)||Object.hasOwn(slices,q.id)||Object.hasOwn(roundTrips,q.id);
 const slugs=new Set(env.MATHCANVAS_SLUGS?.split(',').filter(Boolean));
 const ids=new Set(env.MATHCANVAS_QUESTION_IDS?JSON.parse(await readFile(env.MATHCANVAS_QUESTION_IDS,'utf8')):[]);
 const selected=exercises.filter(q=>(!slugs.size||slugs.has(q.lesson))&&(!ids.size||ids.has(q.id))&&
+ (!drawingsOnly||hasDrawing(q))&&
  (!env.MATHCANVAS_SUBJECT||subjects.get(q.lesson)===env.MATHCANVAS_SUBJECT));
 assert.ok(selected.length);
 if(ids.size)assert.equal(ids.size,selected.length);
@@ -215,17 +221,36 @@ async function measureBatch(questions){
      if(end-diagram.top<=room&&diagram.top<top-2)
       problem(phase,'lost-givens',Math.ceil(top-diagram.top));
     }
+    // A readable label can have a smaller hit area, or share part of
+    // its hit area with the fixed controls. Measure the live phone layout
+    // while the figure's playback switch is present, including after saving.
+    const checkTargets=innerWidth<=440 && phase.startsWith('answer-') &&
+     root.querySelector('.feedback .formula-reduced');
+    const targets=[];
     for(const action of all('.question-help>.text-link,.example-walkthrough>.supplement:not([open])>summary,.repair-reading>.text-link,.feedback .formula-reduced')){
      const range=document.createRange();
      range.selectNodeContents(action);
      const text=range.getBoundingClientRect();
+     const box=rect(action);
+     if(checkTargets&&action.closest('.feedback')){
+      const label=action.innerText.trim();
+      if(Math.min(box.width,box.height)<43.95)
+       problem(phase,'small-target',{label,width:box.width,height:box.height});
+      if(box.top<top-1||box.bottom>nav.top+1||box.left< -1||box.right>innerWidth+1)
+       problem(phase,'covered-target',{label,top:box.top-top,bottom:nav.top-box.bottom});
+      for(const other of targets){
+       if(Math.min(other.box.right,box.right)-Math.max(other.box.left,box.left)>1&&
+          Math.min(other.box.bottom,box.bottom)-Math.max(other.box.top,box.top)>1)
+        problem(phase,'overlapping-targets',[other.label,label]);
+      }
+      targets.push({box,label});
+     }
      if(text.top<nav.top-1&&text.bottom>nav.top+1){
       const label=action.textContent.trim();
-      if(rect(action).bottom-start>room)(record.tightLinks??=[]).push({phase,label});
+      if(box.bottom-start>room)(record.tightLinks??=[]).push({phase,label});
       problem(phase,'covered-link',label);
      }
      if(text.top>=top && text.bottom<=nav.top){
-      const box=rect(action);
       const over=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
       if(!action.contains(over))problem(phase,'blocked-action',action.textContent.trim());
      }
@@ -372,7 +397,8 @@ async function worker(){
     // both readings. Never dismiss a failure on a direct navigation.
     for(let i=1;i<batch.length;i++){
      const synthetic=batch[i].problems;
-     if(!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','covered-link','blocked-action','clipped-introduction'].includes(p.issue)))continue;
+     if(!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','covered-link','blocked-action',
+       'small-target','covered-target','overlapping-targets','clipped-introduction'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
      batch[i]={...direct,synthetic};
     }
