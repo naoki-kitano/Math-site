@@ -25,7 +25,9 @@ async function point(locator) {
   return target;
 }
 
-async function check(browser, [lesson, id, steps], hint, reducedMotion, { height = 548, width = 375, save = false } = {}) {
+async function check(browser, [lesson, id, steps], hint, reducedMotion, {
+  height = 548, width = 375, save = false, fullHeightDiagram = false, checkCircleLabels = false,
+} = {}) {
   const example = id.startsWith("#");
   const entry = example ? id : `?exercise=${id}#return-question`;
   const page = await browser.newPage({
@@ -91,8 +93,16 @@ async function check(browser, [lesson, id, steps], hint, reducedMotion, { height
     const checkActions = async () => {
       await visible(summary);
       if (example) {
-        const prompt = await root.locator(":scope > p").boundingBox();
-        assert(prompt && prompt.y >= top - 1, `${lesson}${id}: hidden question`);
+        if (fullHeightDiagram) {
+          const diagram = await root.locator(".walkthrough-current").boundingBox();
+          assert(diagram && diagram.y >= top + 3 && diagram.y + diagram.height <= edge + 1,
+            `${lesson}${id}: hidden diagram`);
+        } else {
+          const prompt = await root.locator(":scope > p").boundingBox();
+          assert(prompt && prompt.y >= top - 1, `${lesson}${id}: hidden question`);
+        }
+        const toggle = root.locator(".walkthrough-current > .moving-figure > .formula-reduced:visible");
+        if (await toggle.count()) await visible(toggle);
       } else {
         await visible(review);
       }
@@ -102,6 +112,16 @@ async function check(browser, [lesson, id, steps], hint, reducedMotion, { height
     await root.locator(".example-walkthrough > details.supplement[open]:visible").waitFor();
     await settle();
     await visible(summary);
+    if (checkCircleLabels) {
+      // Measure the labels after the SVG viewBox is scaled to the phone.
+      const sizes = await reading.locator("svg.coordinate-diagram").evaluate(svg => {
+        const matrix = svg.getScreenCTM();
+        const scale = Math.hypot(matrix.a, matrix.b);
+        return Array.from(svg.querySelectorAll("foreignObject > div"),
+          label => parseFloat(getComputedStyle(label).fontSize) * scale);
+      });
+      assert(sizes.length >= 3 && sizes.every(size => size >= 13.95), JSON.stringify(sizes));
+    }
     await tap(summary);
     assert.equal(await reading.evaluate(el => el.open), false);
     await checkActions();
@@ -159,6 +179,21 @@ try {
   await check(browser, ["ma-ceva", "ma-ceva-ceva-ratio-1-v1", 1], true, "no-preference", phone);
   await check(browser, ["mc-discrete-graph", "mc-discrete-graph-two-step-2-v1", 2],
     false, "no-preference", { ...phone, save: true });
+  // Returning from the full worked example must leave both the switch
+  // and the disclosure above the fixed controls on the normal curve.
+  const curve = ["mb-binomial-normal", "#first-example", 1];
+  await check(browser, curve, false, "no-preference");
+  await check(browser, curve, false, "no-preference", { width: 320, height: 568 });
+  // A long prompt can also put the disclosure under the dock at 664px.
+  const medium = { width: 390, height: 664 };
+  await check(browser, ["antiderivatives", "#example-2", 1], false, "reduce", medium);
+  await check(browser, ["point-line-distance", "#first-example", 3], false, "reduce", medium);
+  await check(browser, ["m3-integral-bounds", "#first-example", 2],
+    false, "reduce", { width: 320, height: 568, fullHeightDiagram: true });
+  // The square root at the start of the expanded solution must not
+  // intercept the tap that closes the full explanation.
+  await check(browser, ["m3-trig-substitution", "#first-example", 0],
+    false, "reduce", { width: 320, height: 568, checkCircleLabels: true });
 } finally {
   await browser.close();
 }

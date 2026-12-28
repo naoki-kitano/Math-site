@@ -64,10 +64,10 @@ export function useStepAlignment(
       if (!root.getClientRects().length) return;
       const headerBottom = document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0;
       const dock = controls.getBoundingClientRect().top;
-      const shortExample = exampleAction && window.matchMedia("(max-width:420px) and (max-height:650px)").matches;
+      const phoneExample = exampleAction && window.matchMedia("(max-width:759px)").matches;
       // Use tighter text spacing only if it keeps the whole question,
       // diagram and disclosure together. The progress line needs 4px.
-      if (stepChanged && shortExample && example && prompt && !example.hasAttribute("data-compact-example")) {
+      if (stepChanged && phoneExample && example && prompt && !example.hasAttribute("data-compact-example")) {
         // A formula animation can also live inside the worked step itself.
         const height = () => Math.max(exampleAction.getBoundingClientRect().bottom,
           content.getBoundingClientRect().bottom, figure?.getBoundingClientRect().bottom ?? 0)
@@ -78,7 +78,7 @@ export function useStepAlignment(
           if (height() > available) example.removeAttribute("data-compact-example");
         }
       }
-      const compactExample = shortExample && example?.hasAttribute("data-compact-example");
+      const compactExample = phoneExample && example?.hasAttribute("data-compact-example");
       const top = headerBottom + (compactExample ? 4 : 8);
       // The 44px motion switch already includes space below its text.
       // On short screens keep that padding available for the prompt.
@@ -139,7 +139,7 @@ export function useStepAlignment(
         && window.matchMedia("(max-width:759px)").matches;
       // The upper 8px gap includes the 4px progress line. Its other half
       // can keep the entire tap area above the bottom bar on a short screen.
-      const spare = narrowReview || (shortExample && !compactExample) ? 4 : 0;
+      const spare = narrowReview || (phoneExample && !compactExample) ? 4 : 0;
       const actionsEnd = () => Math.max(0, ...Array.from(secondary,
         item => item.getBoundingClientRect().bottom - clearance));
       // Saving can leave the graph in view while the last two tap targets
@@ -178,10 +178,13 @@ export function useStepAlignment(
         const notes = reference();
         for (const action of notes ? [...secondary, notes] : secondary) {
           const rect = action.getBoundingClientRect();
+          // A tall example may already be showing just the diagram.
+          // Its upper padding can still fit the entire disclosure below.
+          const canUsePadding = (phoneExample && action === exampleAction)
+            || (narrowReview && fitsPrompt && promptTop === statementTop);
           if (rect.height && rect.top < bottom + clearance + shift && rect.bottom - bottom <= limit) {
             shift = Math.max(shift, rect.bottom - bottom);
-          } else if ((narrowReview || shortExample) && fitsPrompt && promptTop === statementTop
-            && rect.height && rect.bottom - dock <= limit + spare) {
+          } else if (canUsePadding && rect.height && rect.bottom - dock <= limit + spare) {
             shift = Math.max(shift, rect.bottom - dock);
           } else if (keepHeading && root.classList.contains("mathi-paced-visual")) {
             const edge = bottom + clearance;

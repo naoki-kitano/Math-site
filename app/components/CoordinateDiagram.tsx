@@ -1,6 +1,6 @@
 "use client";
 import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import {DiagramLayoutContext} from "./DiagramLayout";
+import {DiagramLayoutContext, StillIllustrations} from "./DiagramLayout";
 const narrowQuery="(max-width: 600px)";
 const subscribeViewport=(callback:()=>void)=>{const media=window.matchMedia(narrowQuery);media.addEventListener("change",callback);return()=>media.removeEventListener("change",callback);};
 import { MathText } from "./MathText";
@@ -44,14 +44,18 @@ export default function CoordinateDiagram(props:CoordinateDiagramProps){
 function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,keyTicks,responsive=false,integrated=false,pairedDescription,independentAxes=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
  const markers=pointMarkers(points);
  const clip=useId().replace(/:/g,"");
- const focused=!!useContext(DiagramLayoutContext)||integrated,svgRef=useRef<SVGSVGElement>(null);
+ const narrow=useSyncExternalStore(subscribeViewport,()=>window.matchMedia(narrowQuery).matches,()=>false);
+ const still=useContext(StillIllustrations);
+ // A full explanation keeps the finished drawing, but on a phone it
+ // still needs the same legible labels as the individual step.
+ const focused=!!useContext(DiagramLayoutContext)||integrated||(still&&narrow);
+ const small=narrow&&(responsive||focused),svgRef=useRef<SVGSVGElement>(null);
  const [renderedWidth,setRenderedWidth]=useState(0);
  useEffect(()=>{
   const svg=svgRef.current;if(!focused||!svg)return;
   const observer=new ResizeObserver(()=>setRenderedWidth(svg.getBoundingClientRect().width));
   observer.observe(svg);return()=>observer.disconnect();
  },[focused]);
- const small=useSyncExternalStore(subscribeViewport,()=>(responsive||focused)&&window.matchMedia(narrowQuery).matches,()=>false);
  const width=focused?(small?320:360):small?320:640;
  const labelSize=focused?Math.max(18,14*width/(renderedWidth||width)):small?18:14;
  const padding=focused?Math.max(30,Math.ceil(1.2*labelSize)+6):small?32:36;
