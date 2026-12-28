@@ -25,7 +25,7 @@ export default function BasicReader({
   const panel=useRef<HTMLDivElement>(null);
   const {context,text}=passages[position];
   const last=passages.length-1;
-  useStepAlignment(panel,position,!expanded);
+  useStepAlignment(panel,expanded?"overview":position,true);
 
   function show(next:number,all:boolean){
     setPosition(next);

@@ -15,7 +15,11 @@ const base=(env.MATHCANVAS_CHECK_URL??'http://localhost:3000').replace(/\/$/,'')
 const ext=env.MATHCANVAS_STATIC==='1'?'.html':'';
 const width=Number(env.MATHCANVAS_WIDTH??320);
 const height=Number(env.MATHCANVAS_HEIGHT??(width<=320?568:width<760?844:850));
-const output=env.MATHCANVAS_SCREENSHOTS??'outputs/questions-'+engine+'-'+width;
+// With playback enabled the motion switch takes space at the bottom of
+// the drawing. Run both modes when checking a change to the action row.
+const reducedMotion=env.MATHCANVAS_REDUCED_MOTION??'reduce';
+assert.ok(['reduce','no-preference'].includes(reducedMotion),'Invalid MATHCANVAS_REDUCED_MOTION');
+const output=env.MATHCANVAS_SCREENSHOTS??'outputs/questions-'+engine+'-'+width+(reducedMotion==='reduce'?'':'-motion');
 const review=env.MATHCANVAS_REVIEW==='1';
 const source=env.MATHCANVAS_QUESTION_BANK;
 const {lessons,questionBank:exercises}=source?await readFile(source,'utf8').then(text=>{
@@ -36,6 +40,7 @@ await mkdir(output,{recursive:true});
 const name=review?'repairs':'questions';
 const ledger=output+'/'+name+'.jsonl',resume=env.MATHCANVAS_RESUME==='1';
 const rows=resume?(await readFile(ledger,'utf8').catch(()=>'')).trim().split('\n').filter(Boolean).map(JSON.parse):[];
+assert.ok(rows.every(r=>(r.reducedMotion??'reduce')===reducedMotion),'Cannot resume a different motion setting');
 if(!resume)await writeFile(ledger,'');
 const done=new Set(rows.map(r=>r.id));
 assert.equal(done.size,rows.length,'Repeated ID in the existing results');
@@ -85,7 +90,7 @@ async function measureBatch(questions){
   if(root.querySelector('.feedback,.review-guide'))throw Error(id+' already answered when opened');
   const all=sel=>[...root.querySelectorAll(sel)].filter(visible);
   const button=()=>all('.step-next')[0];
-  const record={id,phases:[],problems:[]};
+  const record={id,phases:[],problems:[],reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches?'reduce':'no-preference'};
   const problem=(phase,issue,detail)=>record.problems.push({phase,issue,detail});
   const rect=e=>e.getBoundingClientRect();
   let center;
@@ -210,7 +215,7 @@ async function measureBatch(questions){
      if(end-diagram.top<=room&&diagram.top<top-2)
       problem(phase,'lost-givens',Math.ceil(top-diagram.top));
     }
-    for(const action of all('.question-help>.text-link,.example-walkthrough>.supplement:not([open])>summary,.repair-reading>.text-link')){
+    for(const action of all('.question-help>.text-link,.example-walkthrough>.supplement:not([open])>summary,.repair-reading>.text-link,.feedback .formula-reduced')){
      const range=document.createRange();
      range.selectNodeContents(action);
      const text=range.getBoundingClientRect();
@@ -218,6 +223,11 @@ async function measureBatch(questions){
       const label=action.textContent.trim();
       if(rect(action).bottom-start>room)(record.tightLinks??=[]).push({phase,label});
       problem(phase,'covered-link',label);
+     }
+     if(text.top>=top && text.bottom<=nav.top){
+      const box=rect(action);
+      const over=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+      if(!action.contains(over))problem(phase,'blocked-action',action.textContent.trim());
      }
     }
    }
@@ -330,7 +340,7 @@ async function measureBatch(questions){
 let index=0;
 async function worker(){
  const context=await browser.newContext({...(engine==='webkit'&&width<=430?devices['iPhone 13']:{}),
-  viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',locale:'ja-JP'});
+  viewport:{width,height},deviceScaleFactor:1,reducedMotion,locale:'ja-JP'});
  await context.addInitScript(installFillCheck);
  // Never use or modify a student's storage.
  await context.addInitScript(()=>localStorage.removeItem("mathcanvas.math2.progress.v1"));
@@ -353,6 +363,7 @@ async function worker(){
      await page.locator('#return-question .question:visible').waitFor({timeout:15000});
      const readings=await page.evaluate(measureBatch,questions);
      assert.deepEqual(readings.map(r=>r.id),questions.map(q=>q.id));
+     assert.ok(readings.every(r=>r.reducedMotion===reducedMotion));
      return readings;
     };
     const batch=await measure(job.questions);
@@ -361,7 +372,7 @@ async function worker(){
     // both readings. Never dismiss a failure on a direct navigation.
     for(let i=1;i<batch.length;i++){
      const synthetic=batch[i].problems;
-     if(!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','covered-link','clipped-introduction'].includes(p.issue)))continue;
+     if(!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','covered-link','blocked-action','clipped-introduction'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
      batch[i]={...direct,synthetic};
     }
@@ -380,7 +391,7 @@ try{
  await Promise.all(Array.from({length:Number(env.MATHCANVAS_WORKERS??1)},worker));
 }finally{
  await browser.close();
- const report={engine,width,height,mode:name,expected:selected.length,observed:rows.length,lessons:byLesson.size,
+ const report={engine,width,height,reducedMotion,mode:name,expected:selected.length,observed:rows.length,lessons:byLesson.size,
   scrolledPrompts:rows.reduce((n,r)=>n+(r.scrolledPrompt?.length??0),0),tightLinks:rows.reduce((n,r)=>n+(r.tightLinks?.length??0),0),
   phases:rows.reduce((n,r)=>n+r.phases.length,0),directRechecks:rows.filter(r=>r.synthetic).length,flagged:rows.filter(r=>r.problems.length),errors};
  await writeFile(output+'/'+name+'.json',JSON.stringify(report,null,2));

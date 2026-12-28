@@ -21,9 +21,29 @@ export function useStepAlignment(
   useLayoutEffect(() => {
     const root = panel.current;
     if (!enabled || !root) return;
+    const controls = root.querySelector(".learning-step-controls");
+    if (!controls || getComputedStyle(controls).position !== "fixed") return;
+    // Opening the full text removes the single step above the disclosure.
+    // Restore the start of the reading once, then let the learner scroll.
+    const summary = step === "overview" && root.querySelector(":scope > .supplement[open] > summary");
+    if (summary) {
+      const frame = requestAnimationFrame(() => {
+        if (!summary.getClientRects().length) return;
+        const first = summary.nextElementSibling;
+        const passage = first?.querySelector(".step") ?? first ?? summary;
+        const top = (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0) + 8;
+        const bottom = controls.getBoundingClientRect().top - 8;
+        const shift = Math.min(summary.getBoundingClientRect().top - top,
+          Math.max(0, passage.getBoundingClientRect().bottom - bottom));
+        if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: "instant" });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
     const content = root.querySelector("[data-step-content],.basic-passage,.formula-correspondence-readout,.walkthrough-current");
+    if (!content) return;
     const figure = root.querySelector(".walkthrough-visuals");
     const example = root.closest("article.example");
+    const exampleAction = example && root.querySelector(":scope > .supplement:not([open]) > summary");
     const answer = root.closest(".feedback");
     const workedAnswer = root.parentElement === answer ? answer : null;
     const question = answer?.closest(".question");
@@ -40,17 +60,31 @@ export function useStepAlignment(
     // only when doing so keeps the entire current step in view.
     const reference = () => root.nextElementSibling?.matches("details.original-explanation:not([open])")
       ? root.nextElementSibling.querySelector(":scope > summary") : null;
-    const controls = root.querySelector(".learning-step-controls");
-    if (!content || !controls || getComputedStyle(controls).position !== "fixed") return;
-
     const align = (stepChanged = false) => {
       if (!root.getClientRects().length) return;
-      const top = (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0) + 8;
+      const headerBottom = document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0;
+      const dock = controls.getBoundingClientRect().top;
+      const shortExample = exampleAction && window.matchMedia("(max-width:420px) and (max-height:650px)").matches;
+      // Use tighter text spacing only if it keeps the whole question,
+      // diagram and disclosure together. The progress line needs 4px.
+      if (stepChanged && shortExample && example && prompt && !example.hasAttribute("data-compact-example")) {
+        // A formula animation can also live inside the worked step itself.
+        const height = () => Math.max(exampleAction.getBoundingClientRect().bottom,
+          content.getBoundingClientRect().bottom, figure?.getBoundingClientRect().bottom ?? 0)
+          - prompt.getBoundingClientRect().top;
+        const available = dock - headerBottom - 4;
+        if (height() > available) {
+          example.setAttribute("data-compact-example", "");
+          if (height() > available) example.removeAttribute("data-compact-example");
+        }
+      }
+      const compactExample = shortExample && example?.hasAttribute("data-compact-example");
+      const top = headerBottom + (compactExample ? 4 : 8);
       // The 44px motion switch already includes space below its text.
       // On short screens keep that padding available for the prompt.
       const switchAtEnd = example && figure?.querySelector(":scope > .moving-figure:only-child > .formula-reduced:last-child");
-      const clearance = switchAtEnd && window.innerHeight <= 650 ? 4 : 8;
-      const bottom = controls.getBoundingClientRect().top - clearance;
+      const clearance = compactExample ? 0 : switchAtEnd && window.innerHeight <= 650 ? 4 : 8;
+      const bottom = dock - clearance;
       const box = content.getBoundingClientRect();
       // Read the whole check when it fits. On a short screen the new feedback
       // and its repair link take priority over the choices already answered.
@@ -93,24 +127,29 @@ export function useStepAlignment(
           shift = spaceAbove;
         }
       }
-      // When only the diagram fits, try to keep the question too. Use
-      // tighter spacing only if the drawing and the actions still fit.
+      // Use the space from the question to the last action, independently
+      // of the scroll offset left by a hint. Fit the drawing and its links
+      // together only if reducing the gaps is enough for the whole group.
       // After grading, reserve room for the result at every screen size.
       const status = heading?.parentElement === workedAnswer ? heading : null;
+      const room = bottom - top;
+      const shortReview = workedAnswer && !status && secondary.length > 0
+        && window.matchMedia("(max-width:759px) and (max-height:740px)").matches;
+      // The upper 8px gap includes the 4px progress line. Its other half
+      // can keep the entire tap area above the bottom bar on a short screen.
+      const spare = shortReview || (shortExample && !compactExample) ? 4 : 0;
+      const actionsEnd = () => Math.max(0, ...Array.from(secondary,
+        item => item.getBoundingClientRect().bottom - clearance));
       if (prompt && workedAnswer && (stepChanged || shift > 0)
-        && (status ? !fitsPrompt : (figure || givens)
-          && (!fitsPrompt || promptTop !== statementTop)
-          && window.matchMedia("(max-width:759px) and (max-height:740px)").matches)) {
+        && (status ? !fitsPrompt : shortReview
+          && (!fitsPrompt || promptTop !== statementTop || actionsEnd() - promptTop > room))) {
         const statusTop = status?.getBoundingClientRect().top;
         if (!workedAnswer.hasAttribute("data-compact-review")) {
-          const room = bottom - top;
-          const actionsEnd = () => Math.max(0, ...Array.from(secondary,
-            item => item.getBoundingClientRect().bottom - clearance));
           const needsSpace = statusTop !== undefined && Math.max(end, actionsEnd()) - statusTop > room;
           workedAnswer.setAttribute("data-compact-review", "prompt");
           const start = prompt.getBoundingClientRect().top;
           const last = measureEnd(content.getBoundingClientRect());
-          const includePrompt = Math.max(last, actionsEnd()) - start <= room;
+          const includePrompt = last - start <= room && actionsEnd() - start <= room + spare;
           if (includePrompt || (needsSpace && last - start > room)) {
             align(true);
             return;
@@ -119,9 +158,11 @@ export function useStepAlignment(
         }
         // With a tall diagram, start at the result instead of hiding
         // the confirmation or letting the top bar cut through it.
-        if (statusTop !== undefined && end - statusTop <= bottom - top) {
+        if (statusTop !== undefined && end - statusTop <= dock - headerBottom - 4) {
           spaceAbove = statusTop - top;
-          shift = spaceAbove;
+          // Use the outer padding when it would otherwise push the saved
+          // result behind the header. Leave room for the progress line.
+          shift = Math.max(spaceAbove, end - dock);
         }
       }
       // Use spare space for the optional action below a short passage.
@@ -133,6 +174,9 @@ export function useStepAlignment(
           const rect = action.getBoundingClientRect();
           if (rect.height && rect.top < bottom + clearance + shift && rect.bottom - bottom <= limit) {
             shift = Math.max(shift, rect.bottom - bottom);
+          } else if ((shortReview || shortExample) && fitsPrompt && promptTop === statementTop
+            && rect.height && rect.bottom - dock <= limit + spare) {
+            shift = Math.max(shift, rect.bottom - dock);
           } else if (keepHeading && root.classList.contains("mathi-paced-visual")) {
             const edge = bottom + clearance;
             const label = clippedLabel(action, edge + shift);
@@ -155,7 +199,8 @@ export function useStepAlignment(
       }
       if (heading && (stepChanged || shift > 0) && heading.getClientRects().length) {
         const title = heading.getBoundingClientRect();
-        if (title.top < top + shift && title.bottom > top + shift - 8) {
+        const headingTop = heading === status ? headerBottom + 4 : top;
+        if (title.top < headingTop + shift && title.bottom > headerBottom + shift) {
           // A clipped section title precedes the question on a return
           // page. Scrolling to the answer in this case loses the whole
           // prompt even when there is room for both prompt and diagram.
@@ -169,17 +214,18 @@ export function useStepAlignment(
       if (stepChanged || shift > 0) {
         const intro = (root.closest("#return-question")?.querySelector(":scope > h2")
           ?? document.querySelector(".focused-hero,.review-session .review-leave"))?.getBoundingClientRect();
-        const headerBottom = top - 8;
         if (intro && intro.top < headerBottom + shift - 2 && intro.bottom > headerBottom + shift) {
           shift = Math.max(shift, Math.min(spaceAbove, intro.bottom - headerBottom));
         }
       }
-      // Keep the prompt and figure in place. If the dock would split a
-      // review label, reclaim the padding around this single worked step.
+      // Keep the prompt and figure in place. Try the answer padding first.
+      // If the dock still cuts through a label, use the prompt's spare
+      // line spacing as well. Each pass advances to the next spacing mode.
+      const spacing = workedAnswer?.getAttribute("data-compact-review");
       if (workedAnswer && (stepChanged || shift > 0)
-        && !workedAnswer.hasAttribute("data-compact-review")
+        && spacing !== "prompt"
         && Array.from(secondary).some(action => clippedLabel(action, bottom + clearance + shift))) {
-        workedAnswer.setAttribute("data-compact-review", status ? "prompt" : "actions");
+        workedAnswer.setAttribute("data-compact-review", status || spacing === "actions" ? "prompt" : "actions");
         align(true);
         return;
       }
@@ -213,6 +259,7 @@ export function useStepAlignment(
       cancelAnimationFrame(resizeFrame);
       observer.disconnect();
       workedAnswer?.removeAttribute("data-compact-review");
+      example?.removeAttribute("data-compact-example");
     };
   }, [panel, step, enabled, keepHeading]);
 }

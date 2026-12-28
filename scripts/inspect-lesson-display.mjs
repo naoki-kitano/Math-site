@@ -193,10 +193,13 @@ export function inspectDisplay({ kind, diagram }) {
   if (equations.length && !mathFonts.length) add('missing-font', 'KaTeX');
   const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
   const controls = next?.parentElement.getBoundingClientRect().top ?? innerHeight;
-  if (nav && /^basics-\d+$/.test(kind)) {
-    // A comparison can live below the fold, but a half-visible caption
-    // suggests that the next button has covered part of the current step.
-    for (const toggle of pane.querySelectorAll('.mathi-paced-visual>.unit-reduced,.mathi-paced-visual>.mathi-visual-options>summary')) {
+  if (nav && (/^(basics-\d+|example-\d+-\d+)$/.test(kind) || /-solution-\d+$/.test(kind))) {
+    // Optional actions can be below the fold. Their labels must never
+    // straddle the fixed controls, even when the question itself fits.
+    const actions = kind.startsWith('basics-')
+      ? '.mathi-paced-visual>.unit-reduced,.mathi-paced-visual>.mathi-visual-options>summary,.basics-reader>.supplement:not([open])>summary'
+      : '.feedback .question-help>.text-link,.example-walkthrough>.supplement:not([open])>summary';
+    for (const toggle of pane.querySelectorAll(actions)) {
       if (!visible(toggle)) continue;
       const range = document.createRange();
       range.selectNodeContents(toggle);

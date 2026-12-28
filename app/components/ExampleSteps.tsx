@@ -49,14 +49,14 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
  const action=complete?completionAction:undefined;
  // Keeping a paper question for review adds a heading above this step.
  // Its contents keep their size, so ResizeObserver alone cannot detect the move.
- useStepAlignment(panel,expanded?"overview":`${current}-${together}-${!!action}`,!expanded||!!comparisons);
+ useStepAlignment(panel,expanded?"overview":`${current}-${together}-${!!action}`,true);
  return <div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>
   {!!total&&!expanded&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value="separate">{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[currentStep]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
   {!expanded&&<DiagramLayoutContext.Provider value={paired?"paired":"separate"}>
     <div className="walkthrough-visuals">{comparison??(paired&&visualSteps[0])}{children}</div>
   </DiagramLayoutContext.Provider>}
   <LearningStepControls className="walkthrough-actions" onPrevious={action?action.onSecondary:current>1?()=>go(back):onBack} previousLabel={action?.secondaryLabel} onNext={action?action.onClick:complete?onContinue:()=>go(forward)} nextLabel={action?.label}/>
-  {canExpand&&<StillIllustrations.Provider value={true}><details ref={details} className="supplement" onToggle={e=>{setExpanded(e.currentTarget.open);report(current,e.currentTarget.open);}}><summary>解説をまとめて読む</summary>
+  {canExpand&&<StillIllustrations.Provider value={true}><details ref={details} className="supplement" onToggle={e=>{setExpanded(e.currentTarget.open);report(current,e.currentTarget.open);}}><summary aria-label="解説をまとめて読む"><span>解説を</span>まとめて読む</summary>
     {comparisons?<><div className="comparison-steps">{steps.map((s,i)=><div key={i} data-step-content={expanded&&i===0?"":undefined}>
       <Steps contextTitle={contextTitle} steps={[s]} showNumbers={false}/>
       {expanded&&comparisons.get(i)}
