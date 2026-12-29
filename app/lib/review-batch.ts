@@ -2,7 +2,7 @@ import type { Exercise } from "../content/lessons";
 import type { Attempt, recordSummaries, stateFor } from "./records";
 import { reviewPromptKey } from "./review-prompt";
 
-export const reviewSize=5;
+const reviewSize=5;
 
 // Several due records can point to the very same review question. Reserve a
 // distinct statement for each of the first five tasks. A learner who needed

@@ -119,6 +119,9 @@ try{
   await page.getByText("教材を読み込んでいます。",{exact:true}).waitFor();
   assert.equal(await page.locator(".record-row").count(),5);
   await page.evaluate(()=>document.fonts.ready);
+  await page.waitForFunction(()=>document.activeElement?.matches(".review-start button"));
+  assert.equal(await start.innerText(),"5問を解く");
+  assert.equal(await page.locator(".review-start [role=status]").innerText(),"全7問");
   const position=await start.boundingBox();
   assert.ok(position.y>=0&&position.y+position.height<=page.viewportSize().height);
   await capture("next-five");
@@ -129,6 +132,7 @@ try{
   requested(selected.slice(10).map(q=>q.lesson));
   assert.equal(await page.locator(".record-row").count(),5);
   assert.deepEqual(await start.boundingBox(),position);
+  assert.ok(await start.evaluate(el=>el===document.activeElement));
   await start.click();
   await wait('.review-session .question[data-question-id="'+selected[5].id+'"]');
   requested([]);

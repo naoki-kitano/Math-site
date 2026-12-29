@@ -5,7 +5,7 @@ import { useProgress } from "./Progress";
 import type { Exercise } from "../content/lessons";
 import { MaterialsContext, useMaterials, useStudyUnits } from "./Materials";
 import { directory } from "../lib/directory";
-import { reviewPage, reviewSize } from "../lib/review-batch";
+import { reviewPage } from "../lib/review-batch";
 import { subjectForChapter } from "../content/chapters";
 import {
   recordSummaries, makeAttempt, downloadBackup, MAX_BACKUP_BYTES,
@@ -95,7 +95,10 @@ function ReviewList({record}:{record:boolean}){
       setRestore(false);
       const {top,id}=resume.current;
       const active=id?document.getElementById("record-"+id):null;
-      const target=active??document.querySelector<HTMLElement>(".review-start button,.review-filters select,main .empty a");
+      // A selector list returns the first element in document order, which
+      // would focus the subject filter even when another round is ready.
+      const target=active??document.querySelector<HTMLElement>(".review-start button")
+        ??document.querySelector<HTMLElement>(".review-filters select,main .empty a");
       window.scrollTo({top:!id||active?top:0,behavior:"instant"});
       target?.focus({preventScroll:true});
     });
@@ -105,6 +108,7 @@ function ReviewList({record}:{record:boolean}){
     <ReviewSession session={session} finish={finish} record={record}/>
   </LessonQueue></MaterialsContext.Provider>:<main id="main">{loading}</main>;
 
+  const partOfList=batch.length<visible.length;
   const start=()=>begin({items:batch});
   function handleHelp(exercise:Exercise){
     add(makeAttempt(exercise,"seen"));
@@ -127,8 +131,8 @@ function ReviewList({record}:{record:boolean}){
         </select>
       </div>}
       {!!rows.length&&<div className="review-start">
-        <button className="button" onClick={start}>{batch.length===reviewSize&&slice.length>reviewSize?reviewSize+"問を解く":"復習を始める"}</button>
-        <span className="meta" role="status">{visible.length}問</span>
+        <button className="button" onClick={start}>{partOfList?batch.length+"問を解く":"復習を始める"}</button>
+        <span className="meta" role="status">{partOfList?"全":""}{visible.length}問</span>
       </div>}
       {!visible.length&&<div className="empty">
         {(!error||attempts.length>0)&&<h2>{attempts.length?"該当する問題はありません":"まだ学習記録がありません"}</h2>}
