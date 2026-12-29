@@ -2,6 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {resolve} from "node:path";
 import {readerAssets} from "../scripts/reader-assets.mjs";
+import {requiredScripts} from "../scripts/entry-assets.mjs";
+
+test("the size check includes dependencies of the chosen drawing without requesting every later drawing",()=>{
+  const manifest={
+    lesson:{file:"lesson.js",imports:["core"],dynamicImports:["bag","cone"]},
+    bag:{file:"bag.js",imports:["core","fraction"]},
+    cone:{file:"cone.js"},
+    core:{file:"core.js"},
+    fraction:{file:"fraction.js",imports:["core"]},
+  };
+  assert.deepEqual(requiredScripts(manifest,["lesson","bag"]),["/lesson.js","/core.js","/bag.js","/fraction.js"]);
+  assert.throws(()=>requiredScripts(manifest,["missing"]),/missing/);
+});
 
 test("the gallery and both lesson data modules use Vite IDs for either path separator",async()=>{
   const plugin=readerAssets();

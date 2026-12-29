@@ -6,6 +6,7 @@ import {createServer} from "node:http";
 import path from "node:path";
 import {gzipSync} from "node:zlib";
 import assert from "node:assert/strict";
+import {entryAssets,waitForEntry} from "./entry-assets.mjs";
 
 const env=process.env;
 const {chromium}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
@@ -20,6 +21,7 @@ const route=slug=>slug==="review"?"/review.html":slug==="retry"
 const mime={".js":"text/javascript",".css":"text/css",".html":"text/html",".woff":"font/woff",".woff2":"font/woff2",".ttf":"font/ttf",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".ico":"image/x-icon"};
 async function local(folder){
   const root=path.resolve(folder),files=new Map();
+  const preloads=await entryAssets(root,scenarios.filter(s=>s!=="retry"&&s!=="review"));
   const server=createServer(async(req,res)=>{
     try{
       const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
@@ -39,7 +41,7 @@ async function local(folder){
     }catch{res.writeHead(404).end();}
   });
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
-  return {server,url:"http://127.0.0.1:"+server.address().port+"/Math-site"};
+  return {server,preloads,url:"http://127.0.0.1:"+server.address().port+"/Math-site"};
 }
 
 // Record a painted, enabled button with an attached React handler. Capturing
@@ -88,8 +90,7 @@ async function run(build,slug,round){
         if(visit==="cold")await page.goto(sources.get(build).url+route(slug),{waitUntil:"domcontentloaded"});
         else await page.reload({waitUntil:"domcontentloaded"});
         await page.waitForFunction(()=>window.firstControl);
-        await page.evaluate(()=>document.fonts.ready);
-        await page.waitForLoadState("networkidle");
+        await waitForEntry(page,sources.get(build).preloads.get(slug));
       }catch(error){
         console.error(build,slug,visit,errors,[...pending].map(req=>req.url()),
           await page.evaluate(()=>document.body?.innerText.slice(0,300)).catch(()=>"Page unavailable"));
