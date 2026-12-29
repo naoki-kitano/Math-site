@@ -4,11 +4,15 @@ import type {Step} from "./lessons";
 
 const tools="目盛りのない定規とコンパスを使い、円弧と補助線、根拠を残しなさい。";
 
+function illustrate(spec:ConstructionSpec,steps:Step[]):Step[]{
+  return steps.map((s,step)=>({...s,drawing:{kind:"compass",task:{...spec,step}}}));
+}
+
 function construction(spec:ConstructionSpec,prompt:string,hint:string,answer:string,steps:Step[],draw=true):Q{
   return {
     prompt:draw?prompt+tools:prompt,hint,answer,working:steps.map(s=>s.text).join("\n"),
     answerInSteps:true,answerInWorking:true,
-    steps:steps.map((s,step)=>({...s,drawing:{kind:"compass",task:{...spec,step}}})),
+    steps:illustrate(spec,steps),
   };
 }
 
@@ -60,10 +64,11 @@ export function divisions(kind:DivisionTask["kind"]){
         {title:"平行線で位置を移す",text:m`$C$ と $B$ を結び、途中の各印を通る $CB$ の平行線を引きます。`+parallels},
         {title:"間隔がそろう理由",text:m`印 $D$ を $P$ に移すと、`+similar+m`$AP:AB=AD:AC$ なので、印が一つ進むと $AP$ は $AB$ の $\frac{1}{${a}}$ ずつ増えます。`},
       ]);
-    const b=i===0?3:2,d=gcd(a,b),part=a/d,tail=b/d,count=part+tail;
-    const reduced=d===1?"":m`$${a}:${b}=${part}:${tail}$。`;
-    const original=d===1?"":m`=${a}:${b}`;
-    return construction({kind,angle,count,part},
+    const b=i===0?3:2,spec=partition(a,b,angle);
+    const {part,count}=spec,tail=count-part;
+    const reduced=a===part?"":m`$${a}:${b}=${part}:${tail}$。`;
+    const original=a===part?"":m`=${a}:${b}`;
+    return construction(spec,
       m`${side}線分 $AB$ に $AP:PB=${a}:${b}$ となる点 $P$ を作図しなさい。`,
       m`$AP$ と $PB$ を合わせた $AB$ は、比のいくつ分ですか。`,
       m`等しい $${count}$ 区間のうち、$${part}$ 番目の印を移した点 $P$ です。相似により $AP:PB=${a}:${b}$。`,[
@@ -74,19 +79,59 @@ export function divisions(kind:DivisionTask["kind"]){
   });
 }
 
-// Compare a proposed construction with the target. The drawing shows the
-// result of the proposal even when it gives the wrong ratio.
-export function checkPartition(a:number,b:number,useTotal:boolean):Q {
-  const count=useTotal?a+b:b,tail=count-a;
-  const decision=useTotal?"作れます。":"作れません。";
-  return construction({kind:"ratio",angle:0,count,part:a},
-    m`線分 $AB$ を $AP:PB=${a}:${b}$ に内分します。`+ray+m`同じ長さを $${count}$ 回取りました。最後の点と $B$ を結び、$${a}$ 番目の印からそれに平行な直線を引くと、目標の内分点が作れますか。理由も答えなさい。`,
+// Keep the requested ratio separate from the number of marks in a
+// proposed construction. A correct ordinary drawing can reduce the ratio.
+function partition(a:number,b:number,angle=0,proposal?:number):DivisionTask & {kind:"ratio"} {
+  if(![a,b].every(n=>Number.isSafeInteger(n)&&n>0)||
+      (proposal!==undefined&&(!Number.isSafeInteger(proposal)||proposal<=a)))
+    throw Error("A partition needs two positive parts");
+  const d=proposal===undefined?gcd(a,b):1;
+  const part=a/d,count=proposal??(a+b)/d;
+  return {kind:"ratio",angle,count,part,goal:[a,b],compare:proposal!==undefined};
+}
+
+export function equalPartsExample(count:number,part:number){
+  if(!Number.isSafeInteger(count)||!Number.isSafeInteger(part)||part<=0||part>=count)
+    throw Error("Choose an interior mark");
+  const spec={kind:"divide" as const,angle:0,count,part};
+  const steps:Step[]=[
+    {title:"",text:"補助の半直線なら、区間の長さを自由に選べます。"+ray+m`コンパスの開きを変えずに同じ長さを $${count}$ 回取ります。`},
+    {title:"",text:m`最後の印 $C$ と $B$ を結び、途中の各印から $CB$ の平行線を引きます。$${part}$ 番目の印 $D$ から引いた平行線と $AB$ の交点が $P$ です。`},
+    {title:"",text:similar+m`$AP:AB=AD:AC$ なので、印が一つ進むと $AB$ の $\frac{1}{${count}}$ ずつ進みます。$${part}$ 番目なら $AP:PB=${part}:${count-part}$ です。`},
+  ];
+  return {title:"等間隔を平行線で移す",
+    prompt:m`目盛りのない定規とコンパスで線分 $AB$ を $${count}$ 等分します。$A$ から $${part}$ 番目の分点を $P$ とすると、$AP:PB$ は？`,
+    steps:illustrate(spec,steps)};
+}
+
+export function ratioExample(a:number,b:number){
+  const spec=partition(a,b);
+  const {part,count}=spec,tail=count-part;
+  const reduced=a===part?"":m`$${a}:${b}=${part}:${tail}$。`;
+  const steps:Step[]=[
+    {title:"",text:reduced+m`全体は $${part}+${tail}=${count}$ 区間です。`+ray+m`コンパスで同じ長さを $${count}$ 回取ります。`},
+    {title:"",text:m`$${part}$ 番目の印を $D$、最後を $C$ とします。$C$ と $B$ を結び、$D$ を通る $CB$ の平行線と $AB$ の交点を $P$ とします。`},
+    {title:"",text:similar+m`$AP:AB=AD:AC=${part}:${count}$。残りの $${tail}$ 区間が $PB$ に当たるので、$AP:PB=${a}:${b}$ です。`},
+  ];
+  return {title:"比の和で全体を分ける",
+    prompt:m`線分 $AB$ を $AP:PB=${a}:${b}$ に内分する点 $P$ を作ります。補助の半直線に同じ長さを何回取りますか。`,
+    steps:illustrate(spec,steps)};
+}
+
+// In a critique, show what this construction actually produces.
+export function checkPartition(a:number,b:number,marks:number):Q {
+  const spec=partition(a,b,0,marks);
+  const {part,count}=spec,tail=count-part;
+  const matches=part*b===tail*a;
+  const decision=matches?"作れます。":"作れません。";
+  const correction=matches?"目標どおりです。":m`$PB$ を $${b}$ 区間分にするには、全体を $${a}+${b}=${a+b}$ 区間にします。`;
+  return construction(spec,
+    m`線分 $AB$ を $AP:PB=${a}:${b}$ に内分します。`+ray+m`同じ長さを $${count}$ 回取りました。最後の点と $B$ を結び、$${part}$ 番目の印からそれに平行な直線を引くと、目標の内分点が作れますか。理由も答えなさい。`,
     m`最後の印に対応するのは、$PB$ と $AB$ のどちらですか。`,
-    decision+m`全体が $${count}$ 区間だと、$AP:PB=${a}:${tail}$ になります。`,[
-      {title:"最後の印が表すもの",text:m`$${a}$ 番目を $D$、最後を $C$ とします。$AC$ 全体は $${count}$ 区間なので、$AD:AC=${a}:${count}$。`},
-      {title:"全体と比べる",text:m`$D$ を通る $CB$ の平行線と $AB$ の交点を $P$ とします。`+similar+m`$AP:AB=AD:AC=${a}:${count}$ です。`},
-      {title:"残りと比べる",text:m`$PB$ は $${count}-${a}=${tail}$ 区間分。$AP:PB=${a}:${tail}$ なので、`+
-        (useTotal?"目標どおりです。":m`目標と異なります。$${a}:${b}$ にするには $${a}+${b}=${a+b}$ 区間取ります。`)},
+    decision+m`全体が $${count}$ 区間だと、$AP:PB=${part}:${tail}$ になります。`+(!matches?correction:""),[
+      {title:"最後の印が表すもの",text:m`$${part}$ 番目を $D$、最後を $C$ とします。$AC$ 全体が $${count}$ 区間なので、$AD:AC=${part}:${count}$。`},
+      {title:"相似で比を移す",text:m`$D$ を通る $CB$ の平行線と $AB$ の交点が $P$ です。$\triangle ADP\sim\triangle ACB$ より $AP:AB=${part}:${count}$。`},
+      {title:"残りと比べる",text:m`$PB$ は $${count}-${part}=${tail}$ 区間分。$AP:PB=${part}:${tail}$ です。`+correction},
     ],false);
 }
 

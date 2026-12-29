@@ -1,4 +1,4 @@
-import {tangents,divisions,checkPartition,bisectors,straightLines,angleBisector,segmentBisector} from "./matha-constructions";
+import {tangents,divisions,equalPartsExample,ratioExample,checkPartition,bisectors,straightLines,angleBisector,segmentBisector} from "./matha-constructions";
 import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
@@ -51,17 +51,9 @@ export const mathASpaceTopics=[
  m`$2:3$ に分けるなら、全体に対応する区間数は $2+3=5$。始点から二つ分の位置を移します。`
  ],"比の和を全体に対応させ、平行線で位置を移します。",[
  {...S("construct-equal-parts","等間隔を平行線で移す",m`点 $A$ から、直線 $AB$ 上にない半直線を引きます。`,divisions("divide")),
-  example:{title:"等間隔を平行線で移す",prompt:m`目盛りのない定規とコンパスで線分 $AB$ を $4$ 等分します。$A$ から三つ目の分点を $P$ とすると、$AP:PB$ は？`,steps:[
-    {title:"",text:m`別の半直線なら、区間の長さを自由に選べます。$A$ から 直線 $AB$ 上にない半直線を引き、同じ開きで四つの等しい区間を取ります。`,drawing:{kind:"compass",task:{kind:"divide",angle:0,count:4,part:3,step:0}}},
-    {title:"",text:m`最後の印 $C$ と $B$ を結び、途中の各印から $CB$ に平行な直線を引きます。三つ目の印 $D$ を通る平行線と $AB$ の交点が $P$ です。`,drawing:{kind:"compass",task:{kind:"divide",angle:0,count:4,part:3,step:1}}},
-    {title:"",text:m`$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AP:AB=AD:AC$ なので、印が一つ進むと $AB$ の $\frac{1}{4}$ ずつ進みます。三つ目なら $AP:PB=3:1$ です。`,drawing:{kind:"compass",task:{kind:"divide",angle:0,count:4,part:3,step:2}}},
-  ]}},
+  example:equalPartsExample(4,3)},
  {...S("construct-ratio","比の和で全体を分ける","指定の比に対応する位置から平行線を作ります。",divisions("ratio")),
-  example:{title:"比の和で全体を分ける",prompt:m`線分 $AB$ を $AP:PB=3:5$ に内分する点 $P$ を作ります。補助の半直線に同じ長さを何回取りますか。`,steps:[
-    {title:"",text:m`全体は $3+5=8$ 区間です。$A$ から直線 $AB$ 上にない半直線を引き、コンパスで同じ長さを $8$ 回取ります。`,drawing:{kind:"compass",task:{kind:"ratio",angle:0,count:8,part:3,step:0}}},
-    {title:"",text:m`三つ目の印を $D$、最後を $C$ とします。$C,B$ を結び、$D$ を通る $CB$ の平行線と $AB$ の交点を $P$ とします。`,drawing:{kind:"compass",task:{kind:"ratio",angle:0,count:8,part:3,step:1}}},
-    {title:"",text:m`$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AP:AB=AD:AC=3:8$ です。残りの $5$ 区間が $PB$ に当たるので、$AP:PB=3:5$ です。`,drawing:{kind:"compass",task:{kind:"ratio",angle:0,count:8,part:3,step:2}}},
-  ]}}
+  example:ratioExample(3,5)}
  ],sections[0]),
  T("construction-tangents","円の接線の作図","接点で半径に垂直になることを使って、接線を引きます。",[
  "円上の点が接点として分かっているなら、その点で半径に垂線を作れば接線です。",
@@ -193,7 +185,7 @@ const check=chapterCheck("作図と空間図形","ma-space-construction-check",m
  "ma-space-lines-edge-position":[1,2,3,4,7,8],
  "ma-space-lines-diagonal-position":[1,2,3,4,7,8]
 },{
- "ma-construction-division-construct-ratio":{...checkPartition(2,5,false),review:checkPartition(3,4,true)},
+ "ma-construction-division-construct-ratio":{...checkPartition(2,5,5),review:checkPartition(3,4,7)},
  "ma-space-lines-edge-position":{...s.checkParallelEdges(true),review:s.checkParallelEdges(false)},
  "ma-solid-sections-corner-section":{...s.sectionPerimeter(6),review:s.sectionPerimeter(4)}
 },{

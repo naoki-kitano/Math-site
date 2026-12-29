@@ -1,7 +1,9 @@
 import {arcStrokes,placeLabels,type XY,type Stroke} from "./diagram-labels";
 
 export type TangentTask={kind:"tangent-point"|"tangent-outside";angle:number;far:boolean};
-export type DivisionTask={kind:"divide"|"ratio";angle:number;count:number;part:number};
+export type DivisionTask={angle:number;count:number;part:number}&(
+  {kind:"divide"}|{kind:"ratio";goal:[number,number];compare:boolean}
+);
 export type BisectTask={kind:"bisect-segment";angle:number}|{kind:"bisect-angle";angle:number;opening:number};
 export type StraightTask={kind:"perpendicular"|"parallel";angle:number;side:1|-1};
 export type ConstructionSpec=TangentTask|DivisionTask|BisectTask|StraightTask;
@@ -141,6 +143,22 @@ function division({angle:theta,kind,count,part}:DivisionTask){
   paper.line("last-ray",D,C,"gold",[2.46,2.95]);
   paper.line("last-base",P,B,"gold",[2.46,2.95]);
   return paper;
+}
+
+// Read the intervals from the same two strokes as the animation. The
+// diagram of a wrong proposal must count the marks made, not the goal.
+export function partitionCounts(plan:ConstructionPlan,task:DivisionTask,now:number) {
+  if(task.kind!=="ratio"||!task.compare||now<2)return [];
+  return (["first-base","last-base"] as const).flatMap((id,i)=>{
+    const path=plan.paths.find(line=>line.id===id);
+    if(!path||path.kind!=="segment")throw Error("Missing segment "+id);
+    const [start,end]=path.time,units=i===0?task.part:task.count-task.part;
+    if(now<start)return [];
+    const done=Math.min(units,Math.floor(units*(now-start)/(end-start)+1e-8));
+    const points=Array.from({length:Math.min(done,units-1)},(_,j)=>towards(path.a,path.b,(j+1)/units));
+    const middle=towards(path.a,path.b,0.5);
+    return [{id,tone:path.tone,points,middle,units,complete:done===units}];
+  });
 }
 
 function bisect(task:BisectTask){

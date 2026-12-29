@@ -30,7 +30,7 @@ export async function sampleLinked(svg,{kind,task}){
       const el=r(html).width?html:mathml;
       const box=r(el);
       check(box.width>1&&box.left>=region.left-1&&box.right<=region.right+1&&box.top>=region.top-1&&box.bottom<=region.bottom+1,"label "+name+" outside");
-      return {name,box,hidden:Boolean(n.closest('[opacity="0"]'))};
+      return {name,box,hidden:Boolean(n.closest('[opacity="0"]')),partition:!!n.closest("[data-partition-count]")};
     });
     if(kind==="compass"){
       // Only the exterior point is given in the first frame of these two
@@ -39,7 +39,8 @@ export async function sampleLinked(svg,{kind,task}){
         task.step===0&&val(svg,"data-time")<.32;
       const named=all("[data-point]").map(m=>m.dataset.point).filter(id=>!/^((tick|part)-\d+)$/.test(id));
       check(initial?named.length===1&&named[0]==="P":named.length>=2,"missing constructed points");
-      check(labels.length===named.length&&labels.every(({name},i)=>name===named[i]),"point name disagrees with drawing");
+      const pointLabels=labels.filter(label=>!label.partition);
+      check(pointLabels.length===named.length&&pointLabels.every(({name},i)=>name===named[i]),"point name disagrees with drawing");
       // Check the moving, dashed radius too. At the start and end of
       // the animation there is no compass arm to measure.
       for(const arm of all("[data-arm]")){
@@ -5639,6 +5640,25 @@ export async function sampleLinked(svg,{kind,task}){
     const length=(a,b)=>Math.hypot(...sub(a,b));
     const pt=m=>[val(m,"cx"),val(m,"cy")];
     const mark=id=>pt(required('[data-point="'+id+'"]'));
+    if(task.kind==="ratio"&&task.compare){
+      const goal=svg.closest("figure").querySelector("[data-partition-goal]");
+      check(goal?.dataset.partitionGoal===task.goal.join(":"),"wrong requested ratio");
+      if(step<2)check(!svg.querySelector("[data-partition-count]"),"ratio revealed too early");
+      if(step===2&&t===1){
+        for(const [id,from,to,units] of [
+          ["first-base","A","P",task.part],["last-base","P","B",task.count-task.part],
+        ]){
+          const group=required('[data-partition-count="'+id+'"]');
+          const marks=[...group.querySelectorAll("line")];
+          check(marks.length===units-1&&group.querySelector("[data-tex]")?.dataset.tex===String(units),"wrong number of intervals");
+          const [x,y]=mark(from),[end]=mark(to);
+          for(const [i,line] of marks.entries()){
+            compare(val(line,"x1"),x+(end-x)*(i+1)/units);
+            compare((val(line,"y1")+val(line,"y2"))/2,y);
+          }
+        }
+      }
+    }
     if(t===1){
       const dots=all("[data-point]");
       for(const m of dots){

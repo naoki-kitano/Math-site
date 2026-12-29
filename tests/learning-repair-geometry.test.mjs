@@ -2137,7 +2137,8 @@ test("the moving compass arm leaves the visible point names clear without shorte
       }
     }
   }
-  assert.equal(seen.size,80);
+  // A five-mark proposal for 2:5 and a correct 2:3 drawing are separate tasks.
+  assert.equal(seen.size,81);
   assert.ok(middle>0&&sweeps>250&&readings>5000);
 });
 
@@ -2318,4 +2319,58 @@ test("coordinate examples draw the signed changes and the two distinct section r
     assert.equal(i===1,(P-A)*(P-B)>0);
     closePoint(task.a.map((v,j)=>v+(task.b[j]-v)*(P-A)/(B-A)),q);
   }
+});
+
+test("the proposed partition counts the intervals drawn, leaving the requested ratio unchanged",async()=>{
+  const {checkPartition,ratioExample,equalPartsExample}=await loadContent("matha-constructions");
+  const {constructionPlan,partitionCounts,towards}=await loadContent("../lib/construction");
+  for(const [a,b,n] of [[2,5,5],[3,4,7],[2,5,7],[4,3,6],[3,3,8]]){
+    const q=checkPartition(a,b,n);
+    assert.ok(q.prompt.includes("AP:PB="+a+":"+b));
+    assert.ok(q.steps[2].text.includes("AP:PB="+a+":"+(n-a)));
+    assert.equal(q.answer.startsWith("作れます"),n===a+b);
+    for(const [i,s] of q.steps.entries()){
+      const item=s.drawing.task;
+      assert.deepEqual(item.goal,[a,b]);
+      assert.equal(item.count,n);
+      assert.equal(item.step,i);
+      const plan=constructionPlan(item);
+      if(i<2){assert.ok(partitionCounts(plan,item,i+0.999).length===0);continue;}
+      const [first,last]=partitionCounts(plan,item,3);
+      assert.deepEqual([first.units,last.units],[a,n-a]);
+      const xy=name=>plan.labels.find(label=>label.id===name).at;
+      for(const [result,origin,end] of [[first,"A","P"],[last,"P","B"]]){
+        assert.ok(result.complete);
+        assert.equal(result.points.length,result.units-1);
+        closePoint(result.middle,towards(xy(origin),xy(end),0.5));
+        for(const [j,point] of result.points.entries()){
+          closePoint(point,towards(xy(origin),xy(end),(j+1)/result.units));
+        }
+      }
+      for(let i=0;i<=100;i++){
+        const now=2+i/100;
+        for(const result of partitionCounts(plan,item,now)){
+          const segment=plan.paths.find(line=>line.id===result.id);
+          const [start,end]=segment.time;
+          assert.equal(result.complete,now>=end);
+          for(const p of result.points){
+            const fraction=dist(p,segment.a)/dist(segment.a,segment.b);
+            assert.ok(fraction<=(now-start)/(end-start)+1e-8);
+          }
+        }
+      }
+    }
+  }
+  for(const [a,b] of [[3,5],[6,4],[4,6],[1,3]]){
+    const q=ratioExample(a,b);
+    const {part,count}=q.steps[0].drawing.task;
+    assert.equal(a*(count-part),b*part);
+    assert.ok(q.steps[2].text.includes("AP:PB="+a+":"+b));
+    const equal=equalPartsExample(a+b,a);
+    assert.equal(equal.steps[1].drawing.task.count,a+b);
+    assert.ok(equal.steps[2].text.includes("AP:PB="+a+":"+b));
+  }
+  assert.throws(()=>checkPartition(3,4,3));
+  assert.throws(()=>ratioExample(-2,5));
+  assert.throws(()=>equalPartsExample(4,4));
 });
