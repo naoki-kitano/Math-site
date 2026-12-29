@@ -1783,28 +1783,42 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function drawTree(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
-    const math=all("[data-tex]").map(node=>node.dataset.tex);
-    if(task.red===3){
+    const expand=tex=>tex.replace(/^\\dfrac(\d|\{\d+\})(\d|\{\d+\})$/,(_,a,b)=>[a,b].map(n=>Number(n.replace(/[{}]/g,""))).join("/"));
+    const math=all("[data-tex]").map(node=>expand(node.dataset.tex));
+    const n=task.red+task.blue,frac=(a,b)=>a+"/"+b;
+    const items=Array.from({length:n},(_,i)=>i<task.red?"red":"blue");
+    if(task.mode!=="return"&&task.mode!=="keep-out"){
       const paths=all("[data-part]"),expected=task.mode==="red"?[0,2]:[0,1,3,4];
       check(paths.length===6,"missing branch");
       paths.forEach((el,i)=>{
         compare(val(el,"data-part"),i<2?phase(.04,.35):phase(.36,.7));
         check((el.getAttribute("stroke")!=="none")===expected.includes(i),"wrong path");
       });
-      const out=task.mode==="mixed-out";
-      const nodes=all("[data-choice] [data-tex]").map(n=>n.dataset.tex.replace("\\dfrac","")).join();
-      check(nodes===(out?"35,25,24,24,34,14":"35,25,35,25,35,25"),"wrong branch probability");
-      const outcomes=all("[data-leaf]").map(el=>el.dataset.leaf+":"+el.querySelector("[data-tex]").dataset.tex);
-      check(outcomes.join()===(task.mode==="red"?"0:\\dfrac9{25}":out?"1:\\dfrac6{20},2:\\dfrac6{20}":"1:\\dfrac6{25},2:\\dfrac6{25}"),"wrong outcome probability");
+      // Enumerate physical pairs independently of the source of the diagram.
+      const out=task.mode==="mixed-out",colours=["red","blue"];
+      const pairs=items.flatMap((first,i)=>items.flatMap((second,j)=>
+        out&&i===j?[]:[2*colours.indexOf(first)+colours.indexOf(second)]));
+      const ways=k=>pairs.filter(j=>j===k).length;
+      const nodes=all("[data-choice] [data-tex]").map(el=>expand(el.dataset.tex));
+      const counts=colours.map(colour=>items.filter(s=>s===colour).length);
+      const ends=[0,1,2,3].map(i=>frac(ways(i)/counts[Math.floor(i/2)],pairs.length/n));
+      check(nodes.join() === [...counts.map(k=>frac(k,n)),...ends].join(),"wrong branch probability");
+      const outcomes=all("[data-leaf]").map(el=>el.dataset.leaf+":"+expand(el.querySelector("[data-tex]").dataset.tex));
+      const indices=task.mode==="red"?[0]:[1,2];
+      check(outcomes.join()===indices.map(k=>k+":"+frac(ways(k),pairs.length)).join(),"wrong outcome probability");
     }else{
       const balls=all("[data-id] circle"),h=phase(.09,.42)-(task.mode==="return"?phase(.59,.91):0);
-      check(balls.length===5&&math.length===6,"missing number or ratio");
+      check(balls.length===n&&math.length===n+1,"missing number or ratio");
+      const rim=val(svg,"data-rim");
       balls.forEach((b,i)=>{
-        compare(val(b,"cx"),48+66*i);
+        compare(val(b,"cx"),180+(i-(n-1)/2)*Math.min(66,288/(n-1)));
         compare(val(b,"cy"),99-(i?0:68*h));
+        check(b.parentNode.dataset.colour===items[i]&&math[i+1]===String(i+1),"wrong ball");
+        if(i)check(val(b,"cx")-val(balls[i-1],"cx")>2*val(b,"r"),"overlapping balls");
       });
-      const left=balls.filter(b=>val(b,"cy")>=65-1e-6).length;
-      check(math[0]===`\\dfrac${left-1}${left}`,"fraction does not match contents");
+      const left=balls.filter(b=>val(b,"cy")>=rim);
+      check(math[0]===frac(left.filter(b=>b.parentNode.dataset.colour==="red").length,left.length),
+        "fraction does not match contents");
     }
   }
   function trialCases(t){
@@ -1831,11 +1845,20 @@ export async function sampleLinked(svg,{kind,task}){
       });
     }else if(task.mode==="return"||task.mode==="keep-out"){
       const s=phase(.08,.4)-(task.mode==="return"?phase(.59,.93):0),balls=all("[data-token]");
-      check(balls.length===6,"missing balls");
-      balls.forEach((b,i)=>compare(val(b.querySelector("circle"),"cx"),i%3?151+i%3*47:151-109*s));
+      const n=task.red+task.blue;
+      check(balls.length===2*n&&math.length===2,"missing balls or proportions");
       math.forEach((f,i)=>{
-        const remaining=balls.slice(3*i,3*i+3).filter(b=>val(b.querySelector("circle"),"cx")>=120-1e-6);
-        check(f===`\\dfrac${remaining.filter(b=>b.dataset.token==="red").length}${remaining.length}`,"fraction does not match remaining balls");
+        const row=balls.slice(n*i,n*i+n),drawn=i===0?0:n-1;
+        row.forEach((ball,j)=>{
+          check(ball.dataset.token===(j<task.red?"red":"blue"),"wrong colour");
+          compare(val(ball.querySelector("circle"),"cx"),100+144*j/(n-1)+(j===drawn?(i?44:-44)*s:0));
+        });
+        const remaining=row.filter(token=>{
+          const x=val(token.querySelector("circle"),"cx");
+          return x>=78&&x<=266;
+        });
+        const red=remaining.filter(b=>b.dataset.token==="red").length;
+        check(f===`\\dfrac${red}${remaining.length}`,"fraction does not match remaining balls");
       });
     }else{
       all("[data-card]").forEach((card,i)=>{

@@ -1,9 +1,13 @@
+import {initialBag,afterDraw} from "../lib/draw-bag";
 import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,q,solved,skill,range,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import * as p from "./matha-probability-questions";
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("確率","ma-"+slug,title,description,intro,rule,skills,p.prep,section);
+const independenceBag={red:2,blue:1};
+const replacementBag={red:4,blue:1};
+const returned=afterDraw(initialBag,"red",true),keptOut=afterDraw(initialBag,"red",false);
 const bags=[[3,2],[4,2],[3,3],[2,3],[4,3],[2,4],[5,2],[3,4],[4,4]];
 // Compare one route with two disjoint routes in the same bag. With four
 // red and two blue balls both computations happen to give 4/9.
@@ -93,28 +97,19 @@ export const mathAProbabilityTopics=[
  "一つの終点へ至る経路では枝の確率を掛けます。別々の終点は同時に起こらないので、求める終点の確率を足します。",
  m`赤二個・青一個から、毎回各玉を等確率で選び、戻して二回引くと、赤赤は $\frac23\times\frac23=\frac49$、赤青・青赤は各 $\frac29$、青青は $\frac19$。経路の数だけでは確率を求められません。`
  ],"一つの経路では掛け、重ならない経路を合わせるときは足します。",[
- {...S("tree-path","一つの経路の確率を求める","戻して引く一つの経路では、最初と次の枝を掛けます。",treeBags.map(([r,b])=>p.successive(r,b,true))),
-  example:{title:"赤から赤へ",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から等確率で二回引きます。一個目を戻して混ぜるとき、二個とも赤の確率は？`,steps:[
-    {title:"",text:m`最初の赤は全体の $\frac35$。戻すと、そのうち $\frac35$ がまた赤です。`,tex:m`\dfrac35\times\dfrac35=\dfrac9{25}`,drawing:{kind:"draw-tree",task:{mode:"red",red:3,blue:2}}},
-  ]}},
- {...S("tree-union","必要な二経路を合わせる","赤青と青赤は別々の結果で、同時には起こりません。",treeBags.map(([r,b])=>p.successive(r,b,true,true))),
-  example:{title:"色が異なる二つの経路",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から等確率で二回引きます。一個目を戻して混ぜるとき、色が異なる確率は？`,steps:[
-    {title:"",text:m`赤・青は $\frac35\times\frac25$。青・赤も同じ確率で、排反なので足します。`,tex:m`\dfrac6{25}+\dfrac6{25}=\frac{12}{25}`,drawing:{kind:"draw-tree",task:{mode:"mixed",red:3,blue:2}}},
-  ]}}
+ {...S("tree-path","一つの経路の確率を求める","戻して引く一つの経路では、最初と次の枝を掛けます。",treeBags.map(([r,b])=>p.successive(r,b,"red"))),
+  example:p.drawExample(initialBag,"red")},
+ {...S("tree-union","必要な二経路を合わせる","赤青と青赤は別々の結果で、同時には起こりません。",treeBags.map(([r,b])=>p.successive(r,b,"mixed"))),
+  example:p.drawExample(initialBag,"mixed")}
  ],sections[1]),
  T("replacement","戻して引く・戻さずに引く","次に引くときの玉の数を、その都度確かめます。",[
  "各回、残っている玉を等確率で選びます。引いた玉を戻すと、次の袋の中身は元と同じです。戻さなければ、全体と引いた色の個数が一つ減ります。",
- m`赤三個・青二個で最初が赤なら、戻すと次の赤は $\frac35$、戻さないと $\frac24$。二回目の分母だけでなく分子も確かめます。`,
- "各枝の確率は、それまでの結果を仮定した後の割合です。二回目に初めの割合をそのまま掛けてよいか、袋の中身で確認しましょう。"
+ m`赤玉 $${initialBag.red}$ 個、青玉 $${initialBag.blue}$ 個で最初が赤なら、次に赤を引く確率は戻すと $\frac{${returned.red}}{${returned.total}}$、戻さないと $\frac{${keptOut.red}}{${keptOut.total}}$ です。`
  ],"最初の結果の後で、全体と当たりの個数を書き直します。",[
- {...S("with-replacement","戻した袋の中身を見る","戻すと、全体も赤の個数も変わりません。",bags.map(([r,b])=>p.successive(r,b,true))),
-  example:{title:"赤玉を戻す",prompt:m`袋の赤玉 $4$ 個、青玉 $1$ 個から一個ずつ二回引きます。毎回、袋の中のどの玉も等確率です。一個目を戻してよく混ぜるとき、二個とも赤の確率は？`,steps:[
-    {title:"",text:m`赤玉を戻すと、再び五個のうち四個が赤です。`,tex:m`\dfrac45\times\dfrac45=\dfrac{16}{25}`,drawing:{kind:"draw-tree",task:{mode:"return",red:4,blue:1}}},
-  ]}},
- {...S("without-replacement","戻さない袋の中身を見る","一回目が赤の枝では、全体と赤の両方が一つ減ります。",bags.map(([r,b])=>p.successive(r,b,false))),
-  example:{title:"赤玉を戻さない",prompt:m`袋の赤玉 $4$ 個、青玉 $1$ 個から一個ずつ二回引きます。毎回、袋の中のどの玉も等確率です。一個目を戻さないとき、二個とも赤の確率は？`,steps:[
-    {title:"",text:m`赤玉を一個取り出すと、赤も全体も一個減ります。残り四個のうち三個が赤です。`,tex:m`\dfrac45\times\dfrac34=\dfrac35`,drawing:{kind:"draw-tree",task:{mode:"keep-out",red:4,blue:1}}},
-  ]}}
+ {...S("with-replacement","戻した袋の中身を見る","戻すと、全体も赤の個数も変わりません。",bags.map(([r,b])=>p.successive(r,b,"return"))),
+  example:p.drawExample(replacementBag,"return")},
+ {...S("without-replacement","戻さない袋の中身を見る","一回目が赤の枝では、全体と赤の両方が一つ減ります。",bags.map(([r,b])=>p.successive(r,b,"keep-out"))),
+  example:p.drawExample(replacementBag,"keep-out")}
  ],sections[1]),
  T("independent-trials","独立な試行","一方の結果で、もう一方の確率が変わらない場合を考えます。",[
  "一方の結果を知っても他方の結果の確率が変わらないとき、二つの試行は独立です。問題に独立と書かれているか、操作がその条件を満たすか確かめます。",
@@ -126,9 +121,7 @@ export const mathAProbabilityTopics=[
     {title:"",text:m`素数は $2,3,5$。独立なので、どの行でも二回目が $4$ 以下の割合は同じです。`,tex:m`\dfrac36\times\dfrac46=\dfrac13`,drawing:{kind:"trial-cases",task:{mode:"dice"}}},
   ]}},
  {...S("dependence","前の結果による変化を調べる","赤の後と青の後を別々に調べます。",bags.map(([r,b],i)=>p.dependence(r,b,i%2===0))),
-  example:{title:"最初の色で確率は変わるか",prompt:m`赤玉二個、青玉一個から等確率で一個引き、戻して混ぜ、同様にもう一個引きます。二回の色は独立ですか。`,steps:[
-    {title:"",text:m`赤と青のどちらを引いても元の三個に戻ります。次に赤を引く確率はどちらも $\frac23$ なので、独立です。`,drawing:{kind:"trial-cases",task:{mode:"return"}}},
-  ]}}
+  example:p.independenceExample(independenceBag)}
  ],sections[2]),
  T("repeated-trials","反復試行","一つの並びの確率と、その並び方の数を分けて考えます。",[
  m`正の整数 $n$ について、独立に同じ試行を $n$ 回繰り返し、毎回の成功確率が $p$ のとき、成功する $k$ 個の位置を $ {}_nC_k$ 通りに選べます。`,
@@ -144,9 +137,7 @@ export const mathAProbabilityTopics=[
     p.repeatAllowed(2,3,false),p.twoBags(3,1,6,2),p.twoBags(2,1,3,2),
     p.repeatAllowed(5,2,false),p.twoBags(2,3,4,6),p.repeatAllowed(4,4,true)
   ]),
-  example:{title:"反復試行の公式を使えるか",prompt:m`赤玉二個、青玉一個を戻さずに一個ずつ等確率で引きます。三回のうち赤が二回出る確率に、反復試行の公式を使えますか。`,steps:[
-    {title:"",text:m`赤を引くと残り二個のうち一個が赤、青を引くと残りは両方とも赤です。独立でないので公式は使えません。`,drawing:{kind:"trial-cases",task:{mode:"keep-out"}}},
-  ]}}
+  example:p.repetitionExample(independenceBag)}
  ],sections[2]),
  T("conditional-probability","条件付き確率","条件に合う結果だけを残して、その中で割合を考えます。",[
  "集団から一人を等確率で選びます。選ばれた人が眼鏡をかけていると分かったなら、眼鏡をかけた人たちが新しい全体です。その中で自転車通学の人の割合を考えます。",
@@ -171,10 +162,8 @@ export const mathAProbabilityTopics=[
   example:{title:"全体のうちの割合に戻す",prompt:m`$P(A)=\frac23$、$P_A(B)=\frac35$ です。$A$ と $B$ がともに起こる確率は？`,steps:[
     {title:"",text:m`全体のうち $A$ は左の二列。そのうち上の三行が $B$ にも入ります。`,tex:m`P(A\cap B)=\textcolor{#176c82}{\dfrac23}\times\textcolor{#936114}{\dfrac35}=\dfrac25`,drawing:{kind:"intersection-figure",task:{mode:"part"}}},
   ]}},
- {...S("conditional-path","袋の変化から経路を計算する","最初の色が決まった後の袋で、二つ目の確率を求めます。",bags.map(([r,b])=>p.successive(r,b,false,true))),
-  example:{title:"最初の玉を戻さないとき",prompt:m`赤玉 $3$ 個、青玉 $2$ 個から戻さずに二回引きます。毎回どの玉も等確率です。色が異なる確率は？`,steps:[
-    {title:"",text:m`赤・青は $\frac35\times\frac24$、青・赤は $\frac25\times\frac34$。排反なので足します。`,tex:m`\dfrac6{20}+\dfrac6{20}=\dfrac35`,drawing:{kind:"draw-tree",task:{mode:"mixed-out",red:3,blue:2}}},
-  ]}}
+ {...S("conditional-path","袋の変化から経路を計算する","最初の色が決まった後の袋で、二つ目の確率を求めます。",bags.map(([r,b])=>p.successive(r,b,"mixed-out"))),
+  example:p.drawExample(initialBag,"mixed-out")}
  ],sections[2]),
  T("independent-exclusive","独立と排反","「同時には起こらない」と「確率が変わらない」を区別します。",[
  m`排反なら共通部分がなく $P(A\cap B)=0$。独立なら $P(A\cap B)=P(A)P(B)$。調べている条件が違います。`,

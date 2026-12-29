@@ -1,4 +1,6 @@
 import { MathText } from "../components/MathText";
+import { afterDraw, firstBlueBag, type Bag } from "../lib/draw-bag";
+import { fraction, gcd } from "../lib/exact-tex";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
   between,
@@ -413,6 +415,55 @@ function menuChoices(t: number) {
   );
 }
 
+// Use blue here so the learner has to decide which count changes.
+function afterBlue(bag: Bag) {
+  const outside = afterDraw(bag, "blue", false);
+  const inside = afterDraw(bag, "blue", true);
+  const chance = ({red, total}: typeof inside) =>
+    `\\frac{${red}}{${total}}` + (gcd(red, total) === 1 ? "" : "=" + fraction(red, total));
+  const column = (n: number, x: number): Point[] =>
+    Array.from({length:n}, (_, i) => [x, 88 + (i - (n-1)/2) * Math.min(37, 56/Math.max(1,n-1))]);
+  const balls = [...column(bag.red, 79), ...column(bag.blue, 153)];
+  return view(
+    "青玉を引いた後の赤の確率",
+    [
+      `赤玉 $${bag.red}$ 個と青玉 $${bag.blue}$ 個の袋から、毎回どの玉も等確率で引きます。最初が青玉なら、次に赤玉を引く確率は？`,
+      `青玉を戻さないと赤は $${outside.red}$ 個のまま、全体だけ $${outside.total}$ 個に減ります。次に赤を引く確率は $${chance(outside)}$ です。`,
+      `青玉を戻してよく混ぜると、全体は $${inside.total}$ 個に戻ります。次に赤を引く確率は $${chance(inside)}$ です。`,
+    ],
+    (t) => {
+      const p = t <= 1 ? t : 2 - t;
+      const firstBlue = between(balls[bag.red], [252, 65], p);
+      const left = firstBlue[0] > 190;
+      const rest = left ? outside : inside;
+      return (
+        <>
+          <rect x="44" y="42" width="146" height="88" rx="20" stroke={gray} strokeWidth="2" fill="none"/>
+          {words([117, 151], "袋")}
+          {balls.map((start, i) => {
+            const at = i === bag.red ? firstBlue : start;
+            return (
+              <circle key={i} data-ball={i < bag.red ? "red" : "blue"}
+                cx={at[0]} cy={at[1]} r="12"
+                fill={i < bag.red ? red : "#d6e9ff"}
+                stroke={i < bag.red ? red : blue} strokeWidth="2"
+              />
+            );
+          })}
+          {t > 0 && <>
+            {words([252, 109], "袋の中の赤")}
+            <foreignObject x={209} y={119} width={86} height={47}>
+              <div style={{textAlign:"center", color:ink, fontSize:17}}>
+                <MathText text={`$\\dfrac{${rest.red}}{${rest.total}}$`}/>
+              </div>
+            </foreignObject>
+          </>}
+        </>
+      );
+    },
+  );
+}
+
 export const countingOperations: OperationMap = {
   "ma-listing": view(
     "行を一つずつ埋める",
@@ -752,53 +803,7 @@ export const countingOperations: OperationMap = {
     ["1回目", "2回の結果"],
     true,
   ),
-  "ma-replacement": view(
-    "青玉を引いた後の赤の確率",
-    [
-      "赤玉 $2$ 個と青玉 $2$ 個の袋から、毎回どの玉も等確率で引きます。最初が青玉なら、次に赤玉を引く確率は？",
-      "青玉を戻さないと、赤玉は $2$ 個のまま、全体だけ $3$ 個に減ります。次に赤を引く確率は $\\frac23$ です。",
-      "青玉を戻してよく混ぜると、全体は $4$ 個に戻ります。次に赤を引く確率は $\\frac24=\\frac12$ です。",
-    ],
-    (t) => {
-      const p = t <= 1 ? t : 2 - t;
-      return (
-        <>
-          <rect
-            x="44"
-            y="42"
-            width="146"
-            height="88"
-            rx="20"
-            stroke={gray}
-            strokeWidth="2"
-            fill="none"
-          />
-          {words([117, 151], "袋")}
-          {(
-            [
-              [79, 70],
-              [79, 107],
-              [153, 70],
-              [153, 107],
-            ] as Point[]
-          ).map((start, i) => {
-            const at = i === 2 ? between(start, [252, 77], p) : start;
-            return (
-              <circle
-                key={i}
-                cx={at[0]}
-                cy={at[1]}
-                r="12"
-                fill={i < 2 ? red : "#d6e9ff"}
-                stroke={i < 2 ? red : blue}
-                strokeWidth="2"
-              />
-            );
-          })}
-        </>
-      );
-    },
-  ),
+  "ma-replacement": afterBlue(firstBlueBag),
   "ma-independent-trials": probabilityStrip(
     "一回目を固定して比べる",
     [

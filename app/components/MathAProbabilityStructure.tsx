@@ -1,6 +1,6 @@
 import type {CSSProperties,ReactNode} from "react";
 import {redInk as red,blueInk as ballBlue,blueFill} from "../lib/posterior";
-import {bagBalls,contentsAfterRed} from "../lib/draw-bag";
+import {bagBalls,contentsAfterRed,drawFraction,drawPaths,firstTree,initialBag} from "../lib/draw-bag";
 import {usePosition} from "../lib/use-position";
 import {Formula,MathText} from "./MathText";
 
@@ -55,21 +55,22 @@ function Balls({stage,replace=false,reduce=true}:{stage:number;replace?:boolean;
  const s=reduce&&replace?stage:position;
  const settled=!replace||s===stage;
  const out=s<=1?s:2-s;
- const start=38+56*out;
+ const pitch=280/bagBalls.length;
+ const start=38+pitch*out,divider=36+initialBag.red*pitch;
  const {red:reds,blue:blues,total}=contentsAfterRed(replace?stage:0);
  const label=`袋の中は赤玉${reds}個、青玉${blues}個、全部で${total}個${replace&&stage===1?"。最初に引いた赤玉は袋の外":""}`;
  return <figure className="ma-bag" data-position={s} data-changing={!settled||undefined}>
   <svg viewBox="0 0 320 162" role="img" aria-label={label}>
    {(replace||stage>0)&&<>
-    <path d={`M${start} 52V43H202V52`} stroke={red} strokeWidth="2.5" fill="none"/>
-    {settled&&<BagLabel x={(start+202)/2} y={20} text={`赤玉 $${reds}$ 個`} color={red}/>}
+    <path d={`M${start} 52V43H${divider-2}V52`} stroke={red} strokeWidth="2.5" fill="none"/>
+    {settled&&<BagLabel x={(start+divider-2)/2} y={20} text={`赤玉 $${reds}$ 個`} color={red}/>}
     {!replace&&<>
-     <path d="M206 52V43H314V52" stroke={ballBlue} strokeWidth="2.5" fill="none"/>
-     <BagLabel x={260} y={20} text={`青玉 $${blues}$ 個`} color={ballBlue}/>
+     <path d={`M${divider+2} 52V43H314V52`} stroke={ballBlue} strokeWidth="2.5" fill="none"/>
+     <BagLabel x={(divider+2+314)/2} y={20} text={`青玉 $${blues}$ 個`} color={ballBlue}/>
     </>}
    </>}
    {bagBalls.map((name,i)=>{
-    const x=64+56*i-(i===0?38*out:0),isRed=name.startsWith("R");
+    const x=36+pitch*(i+.5)-(i===0?(10+pitch/2)*out:0),isRed=name.startsWith("R");
     return <g key={name}>
      <circle cx={x} cy="82" r="21" fill={isRed?red:blueFill} stroke={isRed?red:ballBlue} strokeWidth="2.5"/>
      <BagLabel x={x} y={81} text={`$${name}$`} width={47} color={isRed?"#fff":ink}/>
@@ -83,21 +84,23 @@ function Balls({stage,replace=false,reduce=true}:{stage:number;replace?:boolean;
 }
 function PairCards({stage}:{stage:number}){
  const names=bagBalls,pairs=names.flatMap((a,i)=>names.slice(i+1).map(b=>[a,b]));
- return <figure style={frame}><Caption><Math text={m`$R$ は赤玉、$B$ は青玉（全 $10$ 組）`}/></Caption><div style={grid(2)}>
+ return <figure style={frame}><Caption><Math text={m`$R$ は赤玉、$B$ は青玉（全 $${pairs.length}$ 組）`}/></Caption><div style={grid(2)}>
   {pairs.map(([a,b])=><div key={a+b} style={{...cell(stage>0&&a.startsWith("R")&&b.startsWith("R"),red),padding:"3px 1px",fontSize:16}}><Formula tex={m`\{{\color{${a.startsWith("R")?red:ballBlue}}{${a}}},{\color{${b.startsWith("R")?red:ballBlue}}{${b}}}\}`}/></div>)}
  </div></figure>;
 }
 // The first pass and the worked example have different bags. The second
 // draw uses the same probabilities because the first ball is returned.
 function ProbabilityPaths({stage}:{stage:number}){
- const active=(index:number)=>index===1||stage>=2&&index===2;
- const [reds,blues]=[1,3];
- const total=reds+blues;
- const options=[{color:"赤",value:reds,tint:red},{color:"青",value:blues,tint:ballBlue}]
-  .map(row=>({...row,prob:m`\frac${row.value}${total}`}));
- const leaves=options.flatMap(first=>options.map(second=>({
-   ...second,name:first.color+"・"+second.color,result:m`\frac${first.value*second.value}{${total*total}}`,
+ const {total,branches,denominator}=drawPaths(firstTree);
+ const {red:reds,blue:blues}=firstTree;
+ const options=branches.map(({first})=>({
+   color:first==="red"?"赤":"青",tint:first==="red"?red:ballBlue,prob:drawFraction(firstTree[first],total,"frac"),
+ }));
+ const leaves=branches.flatMap((branch,i)=>branch.leaves.map(({selected,ways},j)=>({
+   ...options[j],name:options[i].color+"・"+options[j].color,selected,
+   result:drawFraction(ways,denominator,"frac"),
  })));
+ const active=(index:number)=>leaves[index].selected&&(index<2||stage>=2);
  return <figure style={frame}>
   <Caption><Math text={m`赤玉 $${reds}$ 個・青玉 $${blues}$ 個`}/></Caption>
   <div style={{position:"relative",height:stage===0?176:226,fontSize:16}} role="group" aria-label="上から一回目、二回目へ進む樹形図。枠の経路をたどる。">

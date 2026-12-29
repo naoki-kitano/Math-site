@@ -36,10 +36,10 @@ function Tosses({t}:{t:number}){
   </svg>;
 }
 
-export function NumberedBall({n,x,y}:{n:number;x:number;y:number}){
-  const color=n===5?blue:red;
-  return <g data-id={n}>
-    <circle r="18" fill={n===5?"#deebff":"#fbe7e5"} stroke={color} strokeWidth="2.5" cx={x} cy={y}/>
+export function NumberedBall({n,x,y,isRed=n!==5}:{n:number;x:number;y:number;isRed?:boolean}){
+  const color=isRed?red:blue;
+  return <g data-id={n} data-colour={isRed?"red":"blue"}>
+    <circle r="18" fill={isRed?"#fbe7e5":"#deebff"} stroke={color} strokeWidth="2.5" cx={x} cy={y}/>
     <Label x={x} y={y} tex={String(n)} color={color} width={32}/>
   </g>;
 }

@@ -1,6 +1,13 @@
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
-import {redDrawProbability} from "../lib/draw-bag";
+import {comb,f} from "./matha-authoring";
+import {initialBag,redDrawProbability,drawPaths,firstTree,drawFraction} from "../lib/draw-bag";
 const m=String.raw;
+const {red,blue}=initialBag,total=red+blue;
+const allPairs=comb(total,2),redPairs=comb(red,2);
+const bag=m`赤玉 $${red}$ 個と青玉 $${blue}$ 個`;
+const fraction=(n:number,d:number)=>drawFraction(n,d,"frac");
+const tree=drawPaths(firstTree);
+const mixedSum=tree.selected.map(leaf=>fraction(leaf.ways,tree.denominator)).join("+");
 const picture=(kind:string,stage:number):FormulaStep['diagram']=>({kind:'ma-probability-'+kind,stage,animated:kind==='posterior'||kind==='replacement'});
 export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
  'ma-events':{title:'全結果から、条件に合う結果を残す',goal:'試行と事象を対応させます。',check:'',steps:[
@@ -8,14 +15,14 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
   {label:'事象に含まれる結果',text:'「表がちょうど一回」という条件に合う二列を集めます。この結果の集まりが事象です。',formulas:[],diagram:picture('events',1)}
  ]},
  'ma-equally-likely':{title:'玉の色も同じ確率？',goal:'数える対象を確かめます。',check:'',steps:[
-  {label:'等確率な結果',text:m`赤玉 $3$ 個と青玉 $2$ 個から一個を引きます。どの玉も、選ばれる確率は $\frac15$ です。`,formulas:[],diagram:picture('equal',0)},
-  {label:'同じ色を集める',text:'赤を引く結果は三通り、青を引く結果は二通りです。赤の方が出やすくなります。',formulas:[],diagram:picture('equal',1)},
-  {label:'個数を割合へ',text:'分母も分子も、等確率で選ばれる玉の個数です。',formulas:[m`P(\text{赤})=\frac35`,m`P(\text{青})=\frac25`]}
+  {label:'等確率な結果',text:m`${bag}から一個を引きます。どの玉も、選ばれる確率は $${fraction(1,total)}$ です。`,formulas:[],diagram:picture('equal',0)},
+  {label:'同じ色を集める',text:m`赤は $${red}$ 通り、青は $${blue}$ 通りです。${red===blue?"どちらも同じ確率です。":(red>blue?"赤":"青")+"の方が出やすくなります。"}`,formulas:[],diagram:picture('equal',1)},
+  {label:'個数を割合へ',text:'分母も分子も、等確率で選ばれる玉の個数です。',formulas:[m`P(\text{赤})=${fraction(red,total)}`,m`P(\text{青})=${fraction(blue,total)}`]}
  ]},
  'ma-probability-count':{title:'二個の組で数える',goal:'場合の数を確率に対応させます。',check:'',steps:[
-  {label:'全体の単位',text:m`赤玉 $3$ 個と青玉 $2$ 個から二個を同時に引きます。どの組も等確率です。両方とも赤の確率を求めます。`,formulas:[],diagram:picture('pairs',0)},
-  {label:'条件に合う組',text:m`赤二個の組は三つ。$R_1$ と $R_2$ は、順序を変えても同じ組です。`,formulas:[],diagram:picture('pairs',1)},
-  {label:'同じ単位の比',text:'分母は全体から二個を選ぶ組数、分子は赤玉だけから二個を選ぶ組数です。',formulas:[m`P(\text{赤二個})=\frac{{}_3C_2}{{}_5C_2}=\frac3{10}`]}
+  {label:'全体の単位',text:m`${bag}から二個を同時に引きます。どの組も等確率です。両方とも赤の確率を求めます。`,formulas:[],diagram:picture('pairs',0)},
+  {label:'条件に合う組',text:m`赤二個の組は $${redPairs}$ 通り。$R_1$ と $R_2$ は、順序を変えても同じ組です。`,formulas:[],diagram:picture('pairs',1)},
+  {label:'同じ単位の比',text:'分母は全体から二個を選ぶ組数、分子は赤玉だけから二個を選ぶ組数です。',formulas:[m`P(\text{赤二個})=\frac{{}_{${red}}C_2}{{}_{${total}}C_2}=${fraction(redPairs,allPairs)}`]}
  ]},
  'ma-probability-complement':{title:'「少なくとも一回」の反対を除く',goal:'余事象を全体と対応させます。',check:'',steps:[
   {label:'確率の範囲',text:m`必ず起こる事象の確率は $1$、起こり得ない事象の確率は $0$ です。`,formulas:[m`0\leqq P(A)\leqq1`]},
@@ -31,11 +38,11 @@ export const mathAProbabilityCorrespondence:Record<string,FormulaLesson>={
  ]},
  'ma-probability-tree':{title:'掛ける枝と足す経路',goal:'枝と終点を確率の式に対応させます。',check:'',steps:[
   {label:'一つの経路',text:'袋から一個引き、戻してよく混ぜ、もう一個引きます。各玉は等確率です。違う色が出る確率を求めます。',formulas:[],diagram:picture('tree',0)},
-  {label:'終点の確率',text:m`最初に赤を引く確率は $\frac14$。戻して混ぜるので、そのうち $\frac34$ が次に青を引く経路です。`,formulas:[],diagram:picture('tree',1)},
-  {label:'必要な経路を合わせる',text:'違う色になるのは赤・青と青・赤。二つは同時には起きないので、確率を足します。',formulas:[m`\frac3{16}+\frac3{16}=\frac38`],diagram:picture('tree',2)}
+  {label:'終点の確率',text:m`最初に赤を引く確率は $${fraction(firstTree.red,tree.total)}$。戻して混ぜるので、そのうち $${fraction(firstTree.blue,tree.total)}$ が次に青を引く経路です。`,formulas:[],diagram:picture('tree',1)},
+  {label:'必要な経路を合わせる',text:'違う色になるのは赤・青と青・赤。二つは同時には起きないので、確率を足します。',formulas:[m`${mixedSum}=${f(tree.numerator,tree.denominator)}`],diagram:picture('tree',2)}
  ]},
  'ma-replacement':{title:'玉を戻すと、確率は？',goal:'戻す操作の有無を確率に対応させます。',check:'',steps:[
-  {label:'引く前',text:m`赤玉 $3$ 個と青玉 $2$ 個から、一個ずつ二回引きます。毎回、袋の中のどの玉も等確率です。`,formulas:[redDrawProbability(0)],diagram:picture('replacement',0)},
+  {label:'引く前',text:m`${bag}から、一個ずつ二回引きます。毎回、袋の中のどの玉も等確率です。`,formulas:[redDrawProbability(0)],diagram:picture('replacement',0)},
   {label:'戻さない',text:'引いた赤玉を戻さないと、袋の中の赤玉と玉の総数が一個ずつ減ります。',formulas:[redDrawProbability(1)],diagram:picture('replacement',1)},
   {label:'戻す',text:'赤玉を戻してよく混ぜると、赤玉と玉の総数が元に戻ります。',formulas:[redDrawProbability(2)],diagram:picture('replacement',2)}
  ]},

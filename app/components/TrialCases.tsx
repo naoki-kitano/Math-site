@@ -1,9 +1,10 @@
 "use client";
 import {MovingFigure,FigureLabel as Label} from "./MovingFigure";
+import {afterDraw,drawColours,drawFraction,type ReplacementTask} from "../lib/draw-bag";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
 
-export type TrialTask={mode:"dice"|"return"|"keep-out"|"order"|"six"|"empty"};
+export type TrialTask={mode:"dice"|"order"|"six"|"empty"}|ReplacementTask;
 const ink="#183452",teal="#176c82",gold="#936114",red="#aa403d",blue="#2768a6",pale="#dfedef";
 const faces=[1,2,3,4,5,6];
 
@@ -28,27 +29,34 @@ function Dice({t}:{t:number}){
         opacity={phase(cols,(i-1)*25/147,((i-1)*25+22)/147)}/>))}
   </svg>;
 }
-function AfterFirst({t,replace}:{t:number;replace:boolean}){
-  const slide=phase(t,.08,.4)-(replace?phase(t,.59,.93):0),outside=151-109*slide<120;
-  return <svg data-time={t} role="img" viewBox="0 0 366 184"
-    aria-label={replace?"どちらを引いても戻すと赤は3個のうち2個。":"赤を引くと残り2個のうち赤は1個。青を引くと残りは2個とも赤。"}>
-    <Label x={42} y={19} words="一個目" width={80}/>
-    <Label x={201} y={19} words="袋の中" width={88}/>
-    <Label x={315} y={19} words="赤の割合" width={101}/>
-    {[0,1].map(i=>{
-      const y=65+i*76;
-      return <g key={i}>
-        {slide<.46&&<g opacity={1-phase(slide,.1,.46)}><Label x={42} y={y} words={i?"青":"赤"} color={i?blue:red}/></g>}
-        <path d={`M120 ${y-28}h151v56H120`} stroke={teal} strokeWidth={2} fill="#f5f9fa"/>
-        {[0,1,2].map(j=>{
-          const first=j===0,isRed=first?i===0:j===1||i===1,color=isRed?red:blue;
-          const x=first?151-109*slide:151+j*47;
+function AfterFirst({t,task}:{t:number;task:ReplacementTask}){
+  const slide=phase(t,.08,.4)-(task.mode==="return"?phase(t,.59,.93):0);
+  const n=task.red+task.blue,dx=144/(n-1),r=Math.min(15,dx/2-2);
+  // Both rows start with the same physical layout. Move the first red
+  // or the last blue through its own edge of the bag.
+  const rows=drawColours.map((first,i)=>{
+    const drawn=i===0?0:n-1;
+    const x=100+dx*drawn+(i?44:-44)*slide;
+    const contents=afterDraw(task,first,x>=78&&x<=266);
+    return {drawn,x,contents,name:i?"青":"赤"};
+  });
+  const label=rows.map(({name,contents})=>`${name}を引いた場合、袋の中の${contents.total}個のうち赤玉は${contents.red}個。`).join("");
+  return <svg data-time={t} role="img" viewBox="0 0 366 170" aria-label={label}>
+    <Label x={27} y={18} words="最初" width={54}/>
+    <Label x={172} y={18} words="袋の中" width={88}/>
+    <Label x={331} y={18} words="次に赤" width={70}/>
+    {rows.map(({drawn,x,contents,name},i)=>{
+      const y=66+i*65;
+      return <g key={name} data-after={i?"blue":"red"}>
+        <Label x={21} y={y} words={name} color={i?blue:red} width={38}/>
+        <rect x="78" y={y-25} width="188" height="50" rx="8" stroke={teal} strokeWidth="1.5" fill="#f5f9fa"/>
+        {Array.from({length:n},(_,j)=>{
+          const isRed=j<task.red;
           return <g key={j} data-token={isRed?"red":"blue"}>
-            <circle cx={x} cy={y} r="19" fill={isRed?"#fce7e4":"#deecff"} stroke={color} strokeWidth="2"/>
-            <Label x={x} y={y} width={32} words={isRed?"赤":"青"} color={color}/>
+            <circle cx={drawn===j?x:100+j*dx} cy={y} r={r} fill={isRed?red:"#deecff"} stroke={isRed?red:blue} strokeWidth="2"/>
           </g>;
         })}
-        <Label x={315} y={y} height={60} tex={outside?`\\dfrac${1+i}2`:"\\dfrac23"} color={ink}/>
+        <Label x={331} y={y} height={58} tex={drawFraction(contents.red,contents.total)} color={ink}/>
       </g>;
     })}
   </svg>;
@@ -89,15 +97,15 @@ function Remaining({t,empty}:{t:number;empty:boolean}){
     </g>
   </svg>;
 }
-function Model({mode,reduced}:{mode:TrialTask["mode"];reduced:boolean}){
+function Model({task,reduced}:{task:TrialTask;reduced:boolean}){
   const t=useSweep(reduced,3200);
-  switch(mode){
+  switch(task.mode){
     case "dice":return <Dice t={t}/>;
     case "order":return <Order t={t}/>;
-    case "return":case "keep-out":return <AfterFirst t={t} replace={mode==="return"}/>;
-    case "six":case "empty":return <Remaining t={t} empty={mode==="empty"}/>;
+    case "return":case "keep-out":return <AfterFirst t={t} task={task}/>;
+    case "six":case "empty":return <Remaining t={t} empty={task.mode==="empty"}/>;
   }
 }
 export default function TrialCases({task}:{task:TrialTask}){
-  return <MovingFigure className="trial-cases">{reduced=><Model mode={task.mode} reduced={reduced}/>}</MovingFigure>;
+  return <MovingFigure className="trial-cases">{reduced=><Model task={task} reduced={reduced}/>}</MovingFigure>;
 }

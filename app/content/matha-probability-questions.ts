@@ -1,3 +1,5 @@
+import {afterDraw,drawPaths,drawFraction,type DrawTask,type Bag} from "../lib/draw-bag";
+import type {Step} from "./lessons";
 import {m,q,solved,f,gcd,comb,range,skill} from "./matha-authoring";
 import {redPaths} from "../lib/posterior";
 import type {Q} from "./matha-authoring";
@@ -109,19 +111,43 @@ export function disjoint(n:number,a:number,b:number):Q{
  return solved(m`番号 $1$ から $${n}$ のカードを等確率で $1$ 枚選びます。$A$ を「$${a}$ の倍数」、$B$ を「$${b}$ の倍数」とします。二つの事象は排反ですか。理由も答えなさい。`,
   decision,"二つの条件を同時に満たす番号があるか探します。",decision);
 }
-export function successive(r:number,b:number,replace:boolean,different=false):Q{
- const n=r+b,num=different?2*r*b:r*(replace?r:r-1),den=n*(replace?n:n-1);
+const fractionTex=(part:number,total:number)=>m`\frac{${part}}{${total}}`;
+const drawCaption={red:"赤から赤へ",mixed:"色が異なる二つの経路","mixed-out":"最初の玉を戻さないとき",return:"赤玉を戻す","keep-out":"赤玉を戻さない"};
+export function drawExample(bag:Bag,mode:DrawTask["mode"]){
+ const task={...bag,mode};
+ const {replace,mixed,total,numerator,denominator,branches,selected}=drawPaths(task);
+ const {red:r,blue:b}=task,afterRed=branches[0].remaining,afterBlue=branches[1].remaining;
+ const first=m`赤玉 $${r}$ 個、青玉 $${b}$ 個の袋から、毎回どの玉も等確率で $1$ 個ずつ $2$ 回引きます。`;
+ const prompt=first+(replace?"最初の玉を戻して混ぜるとき、":"最初の玉を戻さないとき、")+(mixed?"色が異なる確率は？":"二つとも赤の確率は？");
+ const text=mixed?m`赤・青は $${fractionTex(r,total)}\times${fractionTex(afterRed.blue,afterRed.total)}$、青・赤は $${fractionTex(b,total)}\times${fractionTex(afterBlue.red,afterBlue.total)}$。二つの経路は重ならないので足します。`:
+  (replace?"赤玉を戻すと、再び":"赤玉を取り出すと、残りは")+m`$${afterRed.total}$ 個のうち $${afterRed.red}$ 個が赤です。`;
+ const tex=mixed?selected.map(path=>drawFraction(path.ways,denominator)).join("+"):
+  m`${drawFraction(r,total)}\times${drawFraction(afterRed.red,afterRed.total)}`;
+ const steps:Step[]=[{title:"",text,tex:m`${tex}=${f(numerator,denominator)}`,drawing:{kind:"draw-tree",task}}];
+ return {title:drawCaption[mode],prompt,steps};
+}
+
+export function successive(r:number,b:number,mode:DrawTask["mode"]):Q{
+ const task={red:r,blue:b,mode};
+ const {total:n,replace,mixed:different,branches,numerator:num,denominator:den,selected}=drawPaths(task);
+ const afterRed=branches[0].remaining,afterBlue=branches[1].remaining;
  const prompt=(r:number,b:number)=>m`赤玉 $${r}$ 個、青玉 $${b}$ 個から $1$ 個ずつ $2$ 回引きます。毎回、残っている各玉を等確率で選びます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。${different?"二個の色が異なる":"二個とも赤になる"}確率を求めなさい。`;
+ const redFirst=fractionTex(r,n),blueFirst=fractionTex(b,n);
+ const redBlue=m`${redFirst}\times${fractionTex(afterRed.blue,afterRed.total)}`;
+ const blueRed=m`${blueFirst}\times${fractionTex(afterBlue.red,afterBlue.total)}`;
+ const redRed=m`${redFirst}\times${fractionTex(afterRed.red,afterRed.total)}`;
+ const remaining=m`最初が赤の確率は $${redFirst}$。赤を引${replace?"いて戻した":"いた"}後、赤は $${afterRed.red}$ 個、全体は $${afterRed.total}$ 個です。`;
+ const drawing={kind:"draw-tree" as const,task};
  const item=checked(q(prompt(r,b),m`$${f(num,den)}$。`,
  different?"赤の後に青、青の後に赤という二経路を別々に求めて足します。":replace?"戻すので、二回目の全体も赤の数も元に戻ります。":"一回目が赤の枝では、全体も赤も一個ずつ減ります。",
- different?m`赤青は $\frac{${r}}{${n}}\times\frac{${b}}{${replace?n:n-1}}$、青赤は $\frac{${b}}{${n}}\times\frac{${r}}{${replace?n:n-1}}$。この二経路は重ならないので足し、$${f(num,den)}$。`:
- m`最初が赤の確率は $\frac{${r}}{${n}}$。赤を引${replace?"いて戻した":"いた"}後、赤は $${replace?r:r-1}$ 個、全体は $${replace?n:n-1}$ 個。経路に沿って掛け、$\frac{${r}}{${n}}\times\frac{${replace?r:r-1}}{${replace?n:n-1}}=${f(num,den)}$。`,num/den),"successive",[r,b,+replace,+different],different?[
- {title:"赤の後に青",text:m`最初が赤だった後、青は $${b}$ 個、全体は $${replace?n:n-1}$ 個です。`,tex:m`\frac{${r}}{${n}}\times\frac{${b}}{${replace?n:n-1}}=${f(r*b,den)}`},
- {title:"青の後に赤",text:m`最初が青だった後、赤は $${r}$ 個、全体は $${replace?n:n-1}$ 個です。`,tex:m`\frac{${b}}{${n}}\times\frac{${r}}{${replace?n:n-1}}=${f(r*b,den)}`},
- {title:"二経路を合わせる",text:"赤青と青赤は同時には起こらないため、確率を足します。",tex:m`${f(r*b,den)}+${f(r*b,den)}=${f(num,den)}`}
+ different?m`赤青は $${redBlue}$、青赤は $${blueRed}$。この二経路は重ならないので足し、$${f(num,den)}$。`:
+ remaining+m`経路に沿って掛け、$${redRed}=${f(num,den)}$。`,num/den),"successive",[r,b,+replace,+different],different?[
+  {title:"赤の後に青",text:m`最初が赤だった後、青は $${afterRed.blue}$ 個、全体は $${afterRed.total}$ 個です。`,tex:m`${redBlue}=${f(selected[0].ways,den)}`},
+  {title:"青の後に赤",text:m`最初が青だった後、赤は $${afterBlue.red}$ 個、全体は $${afterBlue.total}$ 個です。`,tex:m`${blueRed}=${f(selected[1].ways,den)}`},
+  {title:replace?"玉を戻す場合":"玉を戻さない場合",text:"赤・青と青・赤は同時に起きないので、確率を足します。",tex:m`${f(selected[0].ways,den)}+${f(selected[1].ways,den)}=${f(num,den)}`,drawing},
  ]:[
- {title:"最初が赤の後",text:m`最初が赤の確率は $\frac{${r}}{${n}}$。赤を引${replace?"いて戻した":"いた"}後、赤は $${replace?r:r-1}$ 個、全体は $${replace?n:n-1}$ 個です。`},
- {title:"一経路の確率",text:"二つ目には、最初が赤だった後での赤の割合を掛けます。",tex:m`\frac{${r}}{${n}}\times\frac{${replace?r:r-1}}{${replace?n:n-1}}=${f(num,den)}`}
+  {title:"最初に赤を引いた後",text:remaining,...(mode==="red"?{}:{drawing})},
+  {title:"一経路の確率",text:"最初が赤の確率に、その後も赤を引く確率を掛けます。",tex:m`${redRed}=${f(num,den)}`,...(mode==="red"?{drawing}:{})}
  ]);
  // Interchanging the two colors changes neither the event nor the two
  // products for "different colors". A red-red event is asymmetric.
@@ -139,12 +165,34 @@ export function independent(k:number,j:number):Q{
  {title:"独立な二条件",text:"二つの試行は独立と与えられているので、確率を掛けます。",tex:m`\frac{${a}}6\times\frac{${b}}6=${f(a*b,36)}`}
  ]);
 }
+function afterFirst(r:number,b:number,replace:boolean,text:string):Step[]{
+ return [{title:"",text,drawing:{kind:"trial-cases",task:{mode:replace?"return":"keep-out",red:r,blue:b}}}];
+}
+const drawCondition=(r:number,b:number,replace:boolean)=>
+ m`赤玉 $${r}$ 個、青玉 $${b}$ 個から、等確率で一個ずつ二回引きます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。`;
+function compareChances(r:number,b:number,replace:boolean){
+ const afterRed=afterDraw({red:r,blue:b},"red",replace);
+ const afterBlue=afterDraw({red:r,blue:b},"blue",replace);
+ const redChance=reducedFraction(afterRed.red,afterRed.total);
+ const blueChance=reducedFraction(afterBlue.red,afterBlue.total);
+ return replace?m`元の $${afterRed.total}$ 個に戻るので、どちらの後も次が赤の確率は $${redChance}$。最初の色に左右されず、独立です。`:
+  m`残りは $${afterRed.total}$ 個。次が赤の確率は、赤の後で $${redChance}$、青の後で $${blueChance}$。最初の色で変わるので、独立ではありません。`;
+}
 export function dependence(r:number,b:number,replace:boolean):Q{
- const n=r+b;
- const decision=replace?m`どちらの後も元の $${n}$ 個に戻るので、次が赤の確率は $${reducedFraction(r,n)}$。最初の色に左右されず、独立です。`:
-  m`残りは $${n-1}$ 個。次が赤の確率は、赤の後で $${reducedFraction(r-1,n-1)}$、青の後で $${reducedFraction(r,n-1)}$。最初の色で変わるので、独立ではありません。`;
- return solved(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から一個ずつ二回引きます。各回は残っている各玉から等確率で選び、最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。二回の色は独立ですか。赤を引いた後と青を引いた後で比べなさい。`,
+ const decision=compareChances(r,b,replace);
+ const item=solved(drawCondition(r,b,replace)+"二回の色は独立ですか。赤の後と青の後で比べなさい。",
   decision,"一回目の色ごとに、次の袋の中身を書きます。",decision);
+ return {...item,steps:afterFirst(r,b,replace,decision),answerInSteps:true};
+}
+export function independenceExample({red:r,blue:b}:Bag){
+ const {prompt,working}=dependence(r,b,true);
+ return {title:"最初の色で確率は変わるか",prompt,steps:afterFirst(r,b,true,working)};
+}
+export function repetitionExample({red:r,blue:b}:Bag){
+ if(r+b<3)throw Error("Three draws require at least three balls");
+ return {title:"反復試行の公式を使えるか",
+  prompt:m`赤玉 $${r}$ 個、青玉 $${b}$ 個から、戻さずに $1$ 個ずつ等確率で引きます。$3$ 回のうち赤が $2$ 回出る確率に、反復試行の公式を使えますか。`,
+  steps:afterFirst(r,b,false,compareChances(r,b,false)+"反復試行の公式は使えません。")};
 }
 export function repeated(n:number,k:number,d:number):Q{
  const a=comb(n,k)*(d-1)**(n-k),b=d**n;
@@ -159,10 +207,11 @@ export function repeated(n:number,k:number,d:number):Q{
 const formulaQuestion="赤がちょうど一回出る確率に、反復試行の公式を使えますか。理由も答えなさい。";
 const formulaHint="二回の試行は独立か、赤の確率は同じかを確かめます。";
 export function repeatAllowed(r:number,b:number,replace:boolean):Q{
- const decision=dependence(r,b,replace).working+
+ const decision=compareChances(r,b,replace)+
   (replace?"毎回同じ確率なので公式を使えます。":"独立性が必要なこの公式は使えません。");
- return solved(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から等確率で一個ずつ二回引きます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。`+formulaQuestion,
+ const item=solved(drawCondition(r,b,replace)+formulaQuestion,
   decision,formulaHint,decision);
+ return {...item,steps:afterFirst(r,b,replace,decision),answerInSteps:true};
 }
 export function twoBags(r:number,b:number,s:number,c:number):Q{
  const same=r*c===s*b;
