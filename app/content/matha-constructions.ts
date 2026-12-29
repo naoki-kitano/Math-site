@@ -130,7 +130,7 @@ export function checkPartition(a:number,b:number,marks:number):Q {
     m`最後の印に対応するのは、$PB$ と $AB$ のどちらですか。`,
     decision+m`全体が $${count}$ 区間だと、$AP:PB=${part}:${tail}$ になります。`+(!matches?correction:""),[
       {title:"最後の印が表すもの",text:m`$${part}$ 番目の印を $D$ とします。$AC$ 全体が $${count}$ 区間なので、$AD:AC=${part}:${count}$。`},
-      {title:"相似で比を移す",text:m`平行線と $AB$ の交点を $P$ とします。$DP\parallel CB$ なので $\triangle ADP\sim\triangle ACB$。よって $AP:AB=AD:AC=${part}:${count}$。`},
+      {title:"相似で比を移す",text:m`平行線と $AB$ の交点を $P$ とします。$DP\parallel CB$ より $\triangle ADP\sim\triangle ACB$。$AD:AC$ と同じく $AP:AB=${part}:${count}$。`},
       {title:"残りと比べる",text:m`$PB$ は $${count}-${part}=${tail}$ 区間分なので、$AP:PB=${part}:${tail}$。`+correction},
     ],false);
 }

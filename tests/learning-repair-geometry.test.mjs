@@ -1939,7 +1939,13 @@ test("a moving parallel keeps the same fraction on both rays, even in an incorre
     }else{
       const [,a,b]=q.prompt.match(/AP:PB=(\d+):(\d+)/);
       const ok=a*(n-k)===b*k;
-      if(q.prompt.includes("作れますか")){
+      assert.deepEqual(task.goal,[Number(a),Number(b)],q.id);
+      if(task.compare){
+        // Identify a proposal by its construction, not the wording of the question.
+        assert.match(q.prompt,/正誤.*理由|作れますか。理由/,q.id);
+        assert.ok(q.prompt.includes("$"+n+"$ 回")&&q.prompt.includes("$"+k+"$ 番目"),q.id);
+        assert.ok(q.steps[0].text.includes("AD:AC="+k+":"+n),q.id);
+        assert.ok(q.steps[1].text.includes("AP:AB="+k+":"+n),q.id);
         proposals.push(ok);
         assert.ok(q.answer.startsWith(ok?"作れます":"作れません"));
       }else assert.ok(ok,q.id);
