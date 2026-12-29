@@ -14,7 +14,7 @@ const {repairForCheck}=await loadContent("targeted-repair");
 const {repairPages,repairForStudent,repairKey,proseLines,questionStatement}=await loadContent("../lib/repair-reading");
 const {exercisePromptKey}=await loadContent("../lib/exercise-prompt");
 const {returnToQuestion}=await loadContent("../lib/return-to-question");
-const {DAY,stateFor,reviewAlternateFor,parseBackup,backupJSON,attemptedExercises,validAttempt}=await loadContent("../lib/progress");
+const {makeAttempt,DAY,stateFor,reviewAlternateFor,parseBackup,backupJSON,attemptedExercises,validAttempt}=await loadContent("../lib/progress");
 const cards=new Map(lessons.map(l=>[l.slug,new Map(l.supplements.map(c=>[c.id,c]))]));
 const qkey=q=>repairKey(questionStatement(q));
 
@@ -135,8 +135,8 @@ test("every warm-up can be checked on another day without borrowing a later appl
     assert.ok(alt&&sameReviewSkill(original,alt),id);
     assert.equal(warmupRepairFor(alt,original),card);
     assert.equal(knownReviewOf(id,alt,questionBank),id);
-    const first={id:"one",exerciseId:id,at:time,outcome:"independent",method:original.kind==="paper"?"self":"auto"};
-    const second={...first,id:"two",exerciseId:alt.id,at:time+DAY,reviewOf:id};
+    const first={...makeAttempt(original,"independent",{id:"one"}),at:time};
+    const second={...makeAttempt(alt,"independent",{id:"two",reviewOf:id}),at:time+DAY};
     const saved=parseBackup(backupJSON([first,second]));
     assert.deepEqual(saved,[first,second]);
     assert.deepEqual(attemptedExercises(saved).map(q=>q.id),[id]);

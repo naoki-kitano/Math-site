@@ -28,6 +28,7 @@ export function alternateFor(id:string,attempts:Attempt[]=[]){
   return firstAlternative(id,historyFor(id,attempts).at(-1));
 }
 export function reviewAlternateFor(id:string,attempts:Attempt[]=[]){
+  if(attempts.length&&stateFor(id,attempts).revision)return;
   return reviewCandidatesFor(id,historyFor(id,attempts).at(-1)).at(0);
 }
 export function reviewBatch(rows:readonly ReviewRow[]){

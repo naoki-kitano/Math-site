@@ -5,12 +5,13 @@ import {loadContent} from "../scripts/content-module.mjs";
 
 const {exercises,questionBank,exerciseById,pairedReviews,warmupReviews}=await loadContent("lessons");
 const {reviewDecision,reviewGroupsByFamily}=await loadContent("review-decisions");
+const {assessmentRevisions}=await loadContent("assessment-revisions");
 const {legacyReviewFormats}=await loadContent("legacy-review-formats");
 const {focusedRepairById,localRepairFor}=await loadContent("local-repair");
 const {warmupRepairs}=await loadContent("warmup-repairs");
 const {sameReviewSkill,knownReviewOf,reviewPromptKey}=await loadContent("foundation-links");
 const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
-const {reviewAlternateFor,reviewCandidatesFor,reviewBatch,stateFor,reviewRecords,parseBackup,backupJSON,validAttempt,
+const {makeAttempt,reviewAlternateFor,reviewCandidatesFor,reviewBatch,stateFor,reviewRecords,parseBackup,backupJSON,validAttempt,
   MAX_ATTEMPTS,MAX_BACKUP_BYTES,DAY}=await loadContent("../lib/progress");
 const {repairKey,questionStatement,repairPages}=await loadContent("../lib/repair-reading");
 const {returnToQuestion}=await loadContent("../lib/return-to-question");
@@ -97,7 +98,10 @@ test("separate every member of a split family and reject accidental cross-credit
     assert.equal(saved.length,2);
     assert.equal(saved[1].outcome,"independent");
     assert.equal(stateFor(first.id,saved).retained,false,first.id);
-    assert.equal(stateFor(first.id,saved).needsHelp,true,first.id);
+    const proof=assessmentRevisions.some(r=>r.target===first.id&&r.formerlyAsked?.includes(next.id));
+    const status=stateFor(first.id,saved);
+    assert.equal(status.needsHelp,!proof,first.id);
+    if(proof)assert.equal(status.revision,"covered",first.id);
   }
   for(const q of exercises){
     assert.equal(seen.has(q.id),!!reviewDecision(q.id),q.id);
@@ -375,8 +379,9 @@ test("parameter elimination keeps the converse, reversed bounds and both ends in
 test("all originals, including reviews, have a distinct compatible next-day problem",()=>{
   assert.equal(exercises.length,11123);
   assert.equal(questionBank.length,exercises.length+pairedReviews.size);
-  assert.equal(pairedReviews.size-warmupReviews.size,626);
-  for(const {exercise:q,last} of stems){
+  assert.equal(pairedReviews.size-warmupReviews.size,644);
+  for(const {exercise:q,last:prior} of stems){
+    const last={...makeAttempt(q,"independent",{id:prior.id}),at:prior.at};
     const alt=reviewAlternateFor(q.id);
     assert.ok(alt,q.id);
     assert.equal(key(alt),key(q),q.id);
@@ -384,7 +389,7 @@ test("all originals, including reviews, have a distinct compatible next-day prob
     assert.ok(sameReviewSkill(q,alt),q.id);
     if(alt.stage==="guided")assert.ok(reviewDecision(q.id),q.id);
     assert.equal(knownReviewOf(q.id,alt,[q,alt]),q.id);
-    const second={...last,id:"b",exerciseId:alt.id,at:last.at+DAY,reviewOf:q.id};
+    const second={...makeAttempt(alt,"independent",{id:"b",reviewOf:q.id}),at:last.at+DAY};
     assert.ok(validAttempt(second),q.id);
     assert.ok(stateFor(q.id,[last,second]).retained,q.id);
     assert.equal(stateFor(alt.id,[last,second]).label,"未回答",q.id);

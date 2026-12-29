@@ -293,10 +293,8 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
   },
   // データと確率の基礎の章末確認 / jr-frequency-quartiles-relative
   {
-    "人数の異なる集団を相対度数で比べる": [
-      "jr-data-check-jr-frequency-quartiles-relative-2-v1", "jr-data-check-jr-frequency-quartiles-relative-4-v1",
-      "jr-data-check-jr-frequency-quartiles-relative-6-v1",
-    ],
+    "度数と相対度数で大小が逆転する二組を比べる": ["jr-data-check-jr-frequency-quartiles-relative-2-v1", "jr-data-check-jr-frequency-quartiles-relative-6-v1"],
+    "度数が等しく総数が違う二組を比べる": ["jr-data-check-jr-frequency-quartiles-relative-4-v1"],
     "一つの階級の相対度数を求める": [
       "jr-data-check-jr-frequency-quartiles-relative-3-v1", "jr-data-check-jr-frequency-quartiles-relative-5-v1",
       "jr-data-check-jr-frequency-quartiles-relative-7-v1",
@@ -388,9 +386,8 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
   },
   // 空間ベクトルの章末確認 / mc-space-coordinates-projection
   {
-    "垂線の足と距離から点を復元する": [
-      "mc-space-check-mc-space-coordinates-projection-2-v1", "mc-space-check-mc-space-coordinates-projection-6-v1",
-    ],
+    "垂線の足と距離から平面の両側に点を復元する": ["mc-space-check-mc-space-coordinates-projection-2-v1"],
+    "平面の指定された側に点を復元する": ["mc-space-check-mc-space-coordinates-projection-6-v1"],
     "点から垂線の足と距離を求める": [
       "mc-space-check-mc-space-coordinates-projection-7-v1", "mc-space-check-mc-space-coordinates-projection-3-v1",
       "mc-space-check-mc-space-coordinates-projection-4-v1", "mc-space-check-mc-space-coordinates-projection-5-v1",
@@ -538,9 +535,8 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
   },
   // 数列と和の章末確認 / mb-sequence-terms-term
   {
-    "項の番号と値から逆に探した番号を比べる": [
-      "mb-sequences-check-mb-sequence-terms-term-2-v1", "mb-sequences-check-mb-sequence-terms-term-6-v1",
-    ],
+    "番号から求めた項と値から探した項を区別する": ["mb-sequences-check-mb-sequence-terms-term-2-v1"],
+    "番号と値の一致を確かめる": ["mb-sequences-check-mb-sequence-terms-term-6-v1"],
     "添字に従って項を求める": [
       "mb-sequences-check-mb-sequence-terms-term-3-v1", "mb-sequences-check-mb-sequence-terms-term-7-v1",
       "mb-sequences-check-guided-1-v1", "mb-sequences-check-ready-1-v1",
@@ -1005,9 +1001,8 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
   },
   // 整数と数学の活用の章末確認 / ma-prime-factorization-divisor-count
   {
-    "偶奇で約数を絞り込む": [
-      "ma-integers-check-ma-prime-factorization-divisor-count-2-v1", "ma-integers-check-ma-prime-factorization-divisor-count-7-v1",
-    ],
+    "2の指数を1以上にして偶数の約数を数える": ["ma-integers-check-ma-prime-factorization-divisor-count-2-v1"],
+    "2の指数を0に固定して奇数の約数を数える": ["ma-integers-check-ma-prime-factorization-divisor-count-7-v1"],
     "正の約数の総数を数える": [
       "ma-integers-check-ma-prime-factorization-divisor-count-3-v1", "ma-integers-check-ma-prime-factorization-divisor-count-8-v1",
     ],
@@ -1244,6 +1239,58 @@ export const reviewGroups: readonly Record<string,string[]>[] = [
     "標準偏差から相関係数の定義を確かめる": [
       "m1-data-analysis-check-m1-correlation-coefficient-correlation-domain-2-v1", "m1-data-analysis-check-m1-correlation-coefficient-correlation-domain-3-v1",
       "m1-data-analysis-check-m1-correlation-coefficient-correlation-domain-4-v1",
+    ],
+  },
+  {
+    "二つの不等式を解いて共通の端点を求める": ["m1-number-expression-check-practice-m1-simultaneous-inequalities-singleton-v1"],
+    "与えられた範囲の共通の端点を選ぶ": ["m1-number-expression-check-review-m1-simultaneous-inequalities-singleton-v1"],
+  },
+  {
+    "命題の真偽を判断し反例を選ぶ": ["m1-sets-logic-check-m1-statements-counterexamples-counterexample-1-v1"],
+    "偽と分かっている命題の反例を挙げる": [
+      "m1-sets-logic-check-m1-statements-counterexamples-counterexample-2-v1",
+      "m1-sets-logic-check-m1-statements-counterexamples-counterexample-3-v1",
+      "m1-sets-logic-check-m1-statements-counterexamples-counterexample-4-v1",
+    ],
+  },
+  {
+    "平方を作るときに増えた定数を引く理由を示す": ["m1-quadratics-check-m1-completing-square-integer-completion-1-v1"],
+    "一次の係数を半分にして平方完成する": [
+      "m1-quadratics-check-m1-completing-square-integer-completion-2-v1",
+      "m1-quadratics-check-m1-completing-square-integer-completion-3-v1",
+      "m1-quadratics-check-guided-1-v1",
+    ],
+  },
+  {
+    "戻さないときの確率の変化を調べる": [
+      "ma-probability-check-ma-independent-trials-dependence-2-v1",
+      "ma-probability-check-ma-independent-trials-dependence-3-v1",
+    ],
+    "戻すときの独立性を調べる": [
+      "ma-probability-check-ma-independent-trials-dependence-7-v1",
+      "ma-probability-check-ma-independent-trials-dependence-8-v1",
+    ],
+  },
+  {
+    "交わらず平行でない辺を見抜く": [
+      "ma-space-construction-check-ma-space-lines-edge-position-1-v1",
+      "ma-space-construction-check-ma-space-lines-edge-position-3-v1",
+    ],
+    "交わる辺を見抜く": ["ma-space-construction-check-ma-space-lines-edge-position-2-v1"],
+    "平行な辺を見抜く": [
+      "ma-space-construction-check-ma-space-lines-edge-position-4-v1",
+      "ma-space-construction-check-ma-space-lines-edge-position-7-v1",
+      "ma-space-construction-check-ma-space-lines-edge-position-8-v1",
+    ],
+  },
+  {
+    "より大きな集団から調査対象を特定する": ["mb-inference-check-mb-sampling-target-2-v1"],
+    "各集団から選ぶ人数を合わせて標本を特定する": ["mb-inference-check-mb-sampling-target-6-v1"],
+    "母集団と標本を区別する": [
+      "mb-inference-check-mb-sampling-target-3-v1",
+      "mb-inference-check-mb-sampling-target-7-v1",
+      "mb-inference-check-ready-1-v1",
+      "mb-inference-check-guided-1-v1",
     ],
   },
 ];

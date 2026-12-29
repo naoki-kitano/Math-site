@@ -1,3 +1,4 @@
+import {coinAlternates} from "./decision-alternates";
 import {reviewFamilies} from "./review-families";
 
 const m=String.raw;
@@ -99,9 +100,13 @@ export const chapterReview=reviewFamilies(
     },
   },
   {
-    "列挙した結果の過不足を確認する":{
-      ids:["ma-probability-check-ma-events-coin-event-2-v1","ma-probability-check-ma-events-coin-event-7-v1"],
-      useLessonRepair:true,
+    "少なくとも指定回数を満たす結果の不足を調べる":{
+      id:"ma-probability-check-ma-events-coin-event-2-v1", useLessonRepair:true,
+      alternate:coinAlternates["ma-probability-check-ma-events-coin-event-2-v1"],
+    },
+    "ちょうど指定回数になる結果の過不足を調べる":{
+      id:"ma-probability-check-ma-events-coin-event-7-v1", useLessonRepair:true,
+      alternate:coinAlternates["ma-probability-check-ma-events-coin-event-7-v1"],
     },
     "表の回数をもとに結果を列挙する":{
       ids:["ma-probability-check-ma-events-coin-event-3-v1","ma-probability-check-ma-events-coin-event-8-v1"],

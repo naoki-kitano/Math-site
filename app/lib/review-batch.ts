@@ -1,12 +1,12 @@
 import type { Exercise } from "../content/lessons";
-import type { Attempt } from "./records";
+import type { Attempt, stateFor } from "./records";
 import { reviewPromptKey } from "./review-prompt";
 
 // Several due records can point to the very same review question. Reserve a
 // distinct statement for each of the first five tasks. A learner who needed
 // help gets their original question back. Reassign an earlier slot only if
 // that is necessary to fit another question, never to award two credits.
-export type ReviewRow = { exercise:Exercise; last:Attempt };
+export type ReviewRow = { exercise:Exercise; last:Attempt; state?:ReturnType<typeof stateFor> };
 export function chooseBatch(rows:readonly ReviewRow[], optionsFor:(id:string)=>Exercise[]) {
   const choices:Exercise[][]=[];
   const assigned=new Map<string,number>();
@@ -25,8 +25,8 @@ export function chooseBatch(rows:readonly ReviewRow[], optionsFor:(id:string)=>E
     }
     return false;
   }
-  for(const [i,{exercise,last}] of rows.entries()){
-    const alternates=last.outcome==="independent"&&last.exerciseId===exercise.id
+  for(const [i,{exercise,last,state}] of rows.entries()){
+    const alternates=!state?.revision&&last.outcome==="independent"&&last.exerciseId===exercise.id
       ?optionsFor(exercise.id):[];
     const options=[...alternates,exercise];
     // Use a free option first to keep the earliest record's preferred review.

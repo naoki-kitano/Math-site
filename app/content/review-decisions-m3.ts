@@ -1357,9 +1357,8 @@ export const reviewGroupsM3: readonly Record<string,string[]>[] = [
   // 定積分の総確認 / moving-endpoints-two-ends
   {
     "下端だけが動く積分を微分する": ["m3-definite-integrals-check-guided-2-v1"],
-    "上下端がともに動く積分を微分する": [
-      "m3-definite-integrals-check-practice-19-v1", "m3-definite-integrals-check-review-19-v1",
-    ],
+    "両端それぞれの変化率を掛けて差をとる": ["m3-definite-integrals-check-practice-19-v1"],
+    "変化率がともに1の両端で関数値の差をとる": ["m3-definite-integrals-check-review-19-v1"],
   },
   // 定積分の総確認 / definite-meaning-meaning
   {

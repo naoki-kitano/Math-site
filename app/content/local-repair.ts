@@ -1,3 +1,4 @@
+import { decisionReminders } from "./decision-reminders";
 import {localRepair} from "../lib/repair-local";
 import {chapterReview} from "./chapter-review";
 import { lessons, type Exercise } from "./lessons";
@@ -12,7 +13,7 @@ import { focusedRepairsM3 } from "./focused-repairs-m3";
 // question uses the same reminder without showing either question's answer.
 export type FocusedRepair = { ids: readonly string[]; title: string; text: string };
 const reminders = new Map<string, FocusedRepair>();
-for (const item of [...chapterReview.reminders, ...focusedRepairs, ...focusedRepairsM2, ...focusedRepairsM3]) {
+for (const item of [...chapterReview.reminders, ...decisionReminders, ...focusedRepairs, ...focusedRepairsM2, ...focusedRepairsM3]) {
   for (const id of item.ids) {
     if (reminders.has(id)) throw Error("Two reminders for " + id);
     reminders.set(id, item);

@@ -1,3 +1,4 @@
+import {explainSquare} from "./decision-examples";
 import {askBoth,chapterInterval,chapterSingleton,interval} from "./math1-number-lines";
 import type { Exercise } from "./lessons";
 
@@ -65,12 +66,7 @@ export const mathOneDecisions: Readonly<Record<string,Decision>> = {
     "初めはどの $x$ にも $y$ が一つです。異なる入力が同じ $4$ に対応しても構いません。",
     "初めは関数です。追加後は $x=2$ に $4$ と $5$ が対応するので関数ではありません。",
   ),
-  "m1-completing-square-integer-completion":ask(
-    "$x^2-10x+4$ を平方完成しなさい。$(x-5)^2+4$ ではいけない理由も示しなさい。",
-    "二乗を展開したときの定数を元の式と比べます。",
-    "$(x-5)^2=x^2-10x+25$。そのまま $4$ を足すと、元の式より $25$ 大きくなります。",
-    "$25$ を引いて $x^2-10x+4=(x-5)^2-21$ です。",
-  ),
+  "m1-completing-square-integer-completion":explainSquare(-5,4),
   "m1-interval-extrema-axis-outside":ask(
     m`$-2\le x\le1$ で $y=(x-3)^2-4$ の最大値・最小値と、そのときの $x$ を求めなさい。`,
     "軸に最も近い点と最も遠い点を、指定された範囲で探します。",

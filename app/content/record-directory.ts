@@ -1,4 +1,5 @@
-import { exercises, lessons, questionBank } from "./lessons";
+import { assessmentRevisions } from "./assessment-revisions";
+import { exercises, lessons, pairedReviews, questionBank } from "./lessons";
 import { sameReviewSkill } from "./foundation-links";
 import { legacyReviewGroups } from "./review-family-refinement";
 import { legacyReviewFormats } from "./legacy-review-formats";
@@ -34,6 +35,16 @@ export function recordDirectory():RecordDirectory {
   const data:RecordDirectory={
     titles,ids:[],lesson:[],kind:[],family:[],legacy:[],parent:[],
     creditOffsets:[],statementOffset:[],legacyPairs:{},
+    revisions:assessmentRevisions.map(({target,alsoChanged=[],alreadyAsked=[],formerlyAsked=[]})=>{
+      const paired=pairedReviews.get(target);
+      // Review-only IDs first introduced with the new decision have no
+      // earlier wording. A repeat must still be linked to its real origin.
+      return {
+        revised:[target,...alsoChanged].map(position),
+        both:[...alreadyAsked,...(paired?[paired.id]:[])].map(position),
+        former:formerlyAsked.map(position),
+      };
+    }),
   };
   for(const [index,q] of questionBank.entries()){
     const unit=units.get(q.lesson);

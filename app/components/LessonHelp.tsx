@@ -4,7 +4,7 @@ import {useMaterials} from "./Materials";
 import {useCallback,useEffect,useId,useState,useSyncExternalStore} from "react";
 import {directory} from "../lib/directory";
 import {chapterRemainder} from "../lib/lesson-layout";
-import {historyFor,stateFor,makeAttempt} from "../lib/records";
+import {historyFor,stateFor,makeAttempt,isCurrentAttempt} from "../lib/records";
 import {useProgress} from "./Progress";
 import {MathText,Formula} from "./MathText";
 import {QuestionDiagram} from "./ExerciseAnswerDiagram";
@@ -19,7 +19,7 @@ export default function LessonHelp({lesson,items,chapterPractice,pending=[],onCo
  const remaining=chapterPractice?chapterRemainder(chapterPractice,attempts,exerciseById,directory.statement).map(q=>q.id):[];
  const recent=items.filter(q=>seen.has(q.id)&&stateFor(q.id,attempts).needsHelp).sort((a,b)=>historyFor(b.id,attempts).at(-1)!.at-historyFor(a.id,attempts).at(-1)!.at).slice(0,3);
  const target=chosen?exerciseById[chosen]:undefined;
- const answered=new Set(attempts.filter(a=>a.outcome!=="seen").map(a=>a.exerciseId));
+ const answered=new Set(attempts.filter(a=>a.outcome!=="seen"&&isCurrentAttempt(a)).map(a=>a.exerciseId));
  const library=studyLibrary(lesson.slug,lesson.supplements,pending,answered);
  const linked=library.find(s=>s.id===hash);
  const linkedId=target?undefined:linked?.id;

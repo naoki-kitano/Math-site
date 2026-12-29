@@ -55,6 +55,7 @@ for (const exercise of previous.exercises) {
 assert.deepEqual(mixed, legacyReviewFormats);
 
 // Unique dates keep the two storage formats comparable after normal sorting.
+const {assessmentRevisions}=await loadContent("assessment-revisions");
 const pending = [];
 function roundTrip() {
   if (!pending.length) return;
@@ -100,7 +101,12 @@ function sample(exercise, target) {
   const key = target?.id ?? exercise.id;
   const wasIndependent = !old.stateFor(key, [event], at).needsHelp;
   const state = next.stateFor(key, [event], at);
-  assert.equal(state.needsHelp, Boolean(target && !sameReviewSkill(exerciseById[key], exerciseById[exercise.id])));
+  const priorProof=target&&assessmentRevisions.some(item=>item.target===key&&item.formerlyAsked?.includes(exercise.id));
+  if(priorProof){
+    assert.equal(state.revision,"covered");
+    assert.ok(!state.retained&&!state.due);
+  }
+  assert.equal(state.needsHelp, Boolean(target && !priorProof && !sameReviewSkill(exerciseById[key], exerciseById[exercise.id])));
   if (target) {
     counts.distinctValidPairs++;
     // Imported historical rows stay intact even when their present-day

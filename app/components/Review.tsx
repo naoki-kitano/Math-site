@@ -138,7 +138,7 @@ function ReviewList({record}:{record:boolean}){
           <Link href="/" className="button">学習へ</Link>}
       </div>}
       <ul className="record-list">{rows.map(({exercise:e,state,last})=>{
-        const alternate=materials?.alternateFor(e.id,last.exerciseId);
+        const alternate=state.revision?undefined:materials?.alternateFor(e.id,last.exerciseId);
         return <li id={"record-"+e.id} className="record-row" key={e.id} tabIndex={-1}>
           <div className="record-prompt">
             <span className="meta">{lessonsBySlug.get(e.lesson)!.title}</span>
@@ -147,11 +147,13 @@ function ReviewList({record}:{record:boolean}){
             <div className="record-meta">
               <span className="pill">{state.label}</span>
               <span className="meta">{last.outcome==="seen"?"解答・ヒントを確認":last.method==="self"?"自己評価":"回答を判定"} · {date(last.at)}</span>
-              {!state.needsHelp&&<span className="meta">次の確認 {date(state.dueAt)}</span>}
+              {state.revision==="covered"?<span className="meta">別の問題で確認済み</span>
+                :state.revision==="shared"?<span className="meta">同じ内容を復習中</span>
+                :!state.needsHelp&&state.revision!=="pending"&&<span className="meta">次の確認 {date(state.dueAt)}</span>}
             </div>
           </div>
           <div className="record-actions">
-            <button className="button secondary" onClick={()=>begin({items:[{exercise:e}]},e.id)}>解き直す</button>
+            <button className="button secondary" onClick={()=>begin({items:[{exercise:e}]},e.id)}>{state.revision==="pending"?"新しい問いを解く":"解き直す"}</button>
             <button className="text-link" aria-label="復習するところを探す" onClick={()=>handleHelp(e)}>復習する</button>
             {alternate&&<button className="text-link" aria-label="別問題で確かめる"
               onClick={()=>begin({items:[{exercise:alternate,reviewOf:e.id}]},e.id)}>別の問題</button>}

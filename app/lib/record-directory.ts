@@ -15,11 +15,31 @@ export type RecordDirectory = {
   creditOffsets:number[][];
   statementOffset:number[];
   legacyPairs:Record<number,number[]>;
+  revisions:{revised:number[];both:number[];former:number[]}[];
 };
 
 export function openDirectory(data:RecordDirectory) {
   const {titles,ids,lesson,kind,family,legacy,parent,creditOffsets,statementOffset,legacyPairs}=data;
   const positions = new Map(ids.map((id,i)=>[id,i]));
+  // The first revised ID receives the one-off check. Other exercises can
+  // establish the same decision without becoming attempts on that ID.
+  const revised=new Map<string,string>(),both=new Map<string,string>(),former=new Map<string,string>();
+  for(const row of data.revisions){
+    const target=ids[row.revised[0]];
+    for(const group of ["revised","both","former"] as const){
+      for(const i of row[group]){
+        const id=ids[i];
+        if(!target||!id||revised.has(id)||both.has(id)||former.has(id))throw Error("Invalid assessment revision: "+id);
+        ({revised,both,former})[group].set(id,target);
+      }
+    }
+  }
+  function editionFor(id:string) {
+    return revised.has(id)||former.has(id)?2:undefined;
+  }
+  function evidenceFor(id:string,edition?:number) {
+    return both.get(id)??(edition===2?revised:former).get(id);
+  }
   function question(id:string) {
     const i=positions.get(id);
     if(i===undefined)return;
@@ -45,5 +65,8 @@ export function openDirectory(data:RecordDirectory) {
     const i=positions.get(id);
     return i===undefined ? undefined : i+statementOffset[i];
   }
-  return {titles,question,accepts,sameSkill,statement,order:(id:string)=>positions.get(id)};
+  return {
+    titles,question,accepts,sameSkill,statement,order:(id:string)=>positions.get(id),
+    editionFor,evidenceFor,revisionFor:(id:string)=>revised.get(id),
+  };
 }
