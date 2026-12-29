@@ -1,3 +1,4 @@
+import {installPictureWait} from "./picture-ready.mjs";
 import { inspectDisplay } from './inspect-lesson-display.mjs';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
@@ -128,6 +129,7 @@ async function worker() {
     if (page) await page.close().catch(() => {});
     page = await context.newPage();
     await page.addInitScript(installFillCheck);
+    await page.addInitScript(installPictureWait);
     if(fullWalk)await page.addInitScript(()=>localStorage.removeItem('mathcanvas.math2.progress.v1'));
     page.setDefaultTimeout(8500);
     page.on('pageerror', (err) => errors.push({ slug: active, type: 'browser', message: err.message }));
@@ -139,7 +141,12 @@ async function worker() {
   await newPage();
   let used = 0;
   const settle = () =>
-    page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    page.evaluate(async () => {
+      const frame=()=>new Promise(done=>requestAnimationFrame(done));
+      await frame();
+      await window.waitForVisiblePictures();
+      await frame();
+    });
   async function readPane() {
     return page.locator(activeSelector).getAttribute('data-task-pane');
   }

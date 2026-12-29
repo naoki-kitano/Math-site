@@ -1,3 +1,4 @@
+import {installPictureWait} from "./picture-ready.mjs";
 import {createRequire} from 'node:module';
 import {mkdir,readdir,readFile,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -38,6 +39,7 @@ try{
  await Promise.all(Array.from({length:Number(process.env.MATHCANVAS_WORKERS??3)},async()=>{
   const mobile=engine==='webkit'&&widths.every(width=>width<=600);
   const page=await browser.newPage({isMobile:mobile,hasTouch:mobile});let errors=[],failedAssets=[];
+  await page.addInitScript(installPictureWait);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource:'))errors.push(m.text());});
   page.on('response',r=>{if(r.status()>=400&&['stylesheet','script','font'].includes(r.request().resourceType()))failedAssets.push(r.url());});
@@ -53,7 +55,7 @@ try{
     }
     // Some lessons initially show only prose; their formulas are in closed details.
     // Explicitly test the bundled font rather than assuming it was already used.
-    await page.evaluate(async()=>{await document.fonts.load('16px KaTeX_Main','1');await document.fonts.ready;});
+    await page.evaluate(async()=>{await window.waitForVisiblePictures();await document.fonts.load('16px KaTeX_Main','1');await document.fonts.ready;});
     const state=await page.evaluate(()=>{
      const raw=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
      while(walker.nextNode()){

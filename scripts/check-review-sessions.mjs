@@ -1,5 +1,6 @@
 // Start with an isolated, two-day-old attempt and use the actual review
 // screen, including persisted attribution. Never open real student storage.
+import {installPictureWait} from "./picture-ready.mjs";
 import {createRequire} from "node:module";
 import {mkdir,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -12,7 +13,7 @@ const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
 const {warmupRepairFor,reviewPromptKey}=await loadContent("foundation-links");
 const {subjectForChapter}=await loadContent("chapters");
 const {warmupRepairs}=await loadContent("warmup-repairs");
-const {reviewAlternateFor,DAY,STORAGE_KEY,parseBackup,stateFor}=await loadContent("../lib/progress");
+const {reviewAlternateFor,makeAttempt,DAY,STORAGE_KEY,parseBackup,stateFor}=await loadContent("../lib/progress");
 const engine=env.MATHCANVAS_ENGINE??"webkit";
 const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
 const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
@@ -78,6 +79,7 @@ async function freshPage(){
   if(page)await page.close();
   page=await browser.newPage({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
     viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce",locale:"ja-JP"});
+  await page.addInitScript(installPictureWait);
   page.on("pageerror",err=>errors.push(String(err).slice(0,200)));
   await page.goto(url("/review"),{waitUntil:"domcontentloaded"});
 }
@@ -85,7 +87,7 @@ await mkdir(dir,{recursive:true});
 const url=path=>base+path+(env.MATHCANVAS_STATIC==="1"?".html":"");
 async function exercise({items,mode,key}){
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
-  const wait=async()=>{await frame();await document.fonts.ready;await frame()};
+  const wait=async()=>{await frame();await window.waitForVisiblePictures();await document.fonts.ready;await frame()};
   const live=e=>!!e?.getClientRects().length&&getComputedStyle(e).visibility!=="hidden";
   const rect=e=>e.getBoundingClientRect();
   const all=s=>[...document.querySelectorAll(s)].filter(live);
@@ -217,8 +219,12 @@ try{
     // Every job supplies its own history. Release WebKit's navigation cache.
     if(n%120===0)await freshPage();
     const {mode,items}=job;
-    const seed=items.map((item,i)=>({id:"seed-"+i,exerciseId:item.id,at:Date.now()-DAY*2+i,
-      outcome:"independent",method:item.kind==="paper"?"self":"auto"}));
+    // These are successes on the current wording. Legacy imports and the
+    // one-off recheck have their own route in check-revised-reviews.mjs.
+    const at=Date.now()-DAY*2;
+    const seed=items.map(({id},i)=>({
+      ...makeAttempt(exerciseById[id],"independent",{id:"seed-"+i}),at:at+i,
+    }));
     try{
       await page.evaluate(({key,seed})=>localStorage.setItem(key,JSON.stringify({version:1,attempts:seed})),{key:STORAGE_KEY,seed});
       await page.goto(url("/review")+"?sample="+n,{waitUntil:"domcontentloaded"});

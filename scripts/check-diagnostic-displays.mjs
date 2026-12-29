@@ -1,6 +1,7 @@
 // Exercise each active diagnosis from a real question. Check the question,
 // marked response, suggested destination, nested checks and return.
 // check-targeted-review.mjs opens the destination and walks its content.
+import {installPictureWait} from "./picture-ready.mjs";
 import {createRequire} from "node:module";
 import {mkdir,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -48,13 +49,14 @@ await mkdir(dir,{recursive:true});
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 const context=await browser.newContext({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
  viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce",locale:"ja-JP"});
+await context.addInitScript(installPictureWait);
 const page=await context.newPage();
 const entries=[],errors=[];
 page.on("pageerror",err=>errors.push(String(err).slice(0,180)));
 async function run(t){
  const root=document.querySelector("#return-question .question");
  const frame=()=>new Promise(r=>requestAnimationFrame(r));
- const settle=async()=>{await frame();await document.fonts.ready;await frame()};
+ const settle=async()=>{await frame();await window.waitForVisiblePictures();await document.fonts.ready;await frame()};
  const rect=e=>e.getBoundingClientRect();
  const visible=e=>!!e?.getClientRects().length&&getComputedStyle(e).visibility!=="hidden";
  const get=s=>[...root.querySelectorAll(s)].filter(visible);

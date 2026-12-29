@@ -3,6 +3,7 @@
 // can also open every local repair (MATHCANVAS_REVIEW=1). That run verifies
 // each passage and a return to the same question. The URL does not establish that the ID is shown on the ordinary path. Use
 // check-lesson-displays and check-chapter-routes for that separate claim.
+import {installPictureWait} from "./picture-ready.mjs";
 import {createRequire} from 'node:module';
 import {appendFile,mkdir,readFile,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -80,7 +81,7 @@ const errors=[];
 // article, which also contains optional controls below the live step.
 async function measureBatch(questions){
  const frame=()=>new Promise(r=>requestAnimationFrame(r));
- const settle=async()=>{await frame();await document.fonts.ready;await frame()};
+ const settle=async()=>{await frame();await window.waitForVisiblePictures();await document.fonts.ready;await frame()};
  const visible=e=>!!e?.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
  const active=()=>document.querySelector('#return-question .question');
  const output=[];
@@ -367,6 +368,7 @@ async function worker(){
  const context=await browser.newContext({...(engine==='webkit'&&width<=430?devices['iPhone 13']:{}),
   viewport:{width,height},deviceScaleFactor:1,reducedMotion,locale:'ja-JP'});
  await context.addInitScript(installFillCheck);
+ await context.addInitScript(installPictureWait);
  // Never use or modify a student's storage.
  await context.addInitScript(()=>localStorage.removeItem("mathcanvas.math2.progress.v1"));
  let page,count=0,current;
