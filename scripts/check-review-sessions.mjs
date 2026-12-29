@@ -228,10 +228,12 @@ try{
     try{
       await page.evaluate(({key,seed})=>localStorage.setItem(key,JSON.stringify({version:1,attempts:seed})),{key:STORAGE_KEY,seed});
       await page.goto(url("/review")+"?sample="+n,{waitUntil:"domcontentloaded"});
-      await page.locator(".review-start button").waitFor({timeout:12000});
       const completed=[];
       let saved;
       for(let offset=0;offset<items.length;offset+=5){
+        // If the cached prefix cannot fill five distinct slots, wait for
+        // the rest of the page to determine which tasks are actually next.
+        await page.locator(".review-start button").waitFor({timeout:12000});
         const batch=items.slice(offset,offset+5);
         const result=await page.evaluate(exercise,{mode,items:batch,key:STORAGE_KEY});
         assert.deepEqual(result.rows.map(r=>r.id),batch.map(q=>q.id));

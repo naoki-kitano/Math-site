@@ -42,22 +42,25 @@ export function useStudyUnits(slugs:readonly string[],initial?:StudyUnit){
     );
     return ()=>{active=false;};
   },[missing,failure]);
-  const materials=useMemo(()=>{
-    if(missing)return;
-    const units=names?names.split(",").map(slug=>loaded.get(slug)!):[];
+  const available=useMemo(()=>{
+    // A review list may already have the next five questions in memory.
+    // Lessons, direct links and active sessions still require all their data.
+    if(missing&&initial)return;
+    const units=names?names.split(",").flatMap(slug=>loaded.get(slug)??[]):[];
+    if(missing&&!units.length)return;
     return materialsFor(initial?[initial,...units]:units);
   },[initial,loaded,missing,names]);
   const notice=missing&&failure===missing?<div className="wrap warning" role="alert">
     <p>教材を読み込めませんでした。</p>
     <button className="button" onClick={()=>setFailure("")}>もう一度読み込む</button>
   </div>:<p className="wrap" role="status">教材を読み込んでいます。</p>;
-  return {materials,notice};
+  return {materials:missing?undefined:available,available,notice};
 }
 
 export function StudyMaterials({initial,slugs=[],children}:{
   initial:StudyUnit;slugs?:readonly string[];children:ReactNode;
 }){
   const {materials,notice}=useStudyUnits(slugs,initial);
-  if(!materials)return notice;
+  if(!materials)return <main id="main">{notice}</main>;
   return <MaterialsContext.Provider value={materials}>{children}</MaterialsContext.Provider>;
 }

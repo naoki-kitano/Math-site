@@ -8,7 +8,7 @@ const {studyUnit}=await loadContent("unit-source");
 const {directory}=await lib("directory");
 const {materialsFor}=await lib("materials");
 const {chapterRemainder}=await lib("lesson-layout");
-const {chooseBatch}=await lib("review-batch");
+const {chooseBatch,reviewPage}=await lib("review-batch");
 const {diagnosticChecksFor}=await loadContent("diagnostic-paths");
 const {prerequisiteChecks,preparationChecks,prerequisitesOf}=await loadContent("prerequisite-checks");
 const {localRepairFor}=await loadContent("local-repair");
@@ -146,4 +146,35 @@ test("two requests share one load and an interrupted or misdirected response can
   assert.equal(await load(first.slug),unit);
   assert.equal(requests.mock.callCount(),4);
   for(const {arguments:[path]} of requests.mock.calls)assert.ok(path.endsWith(file));
+});
+
+test("a cached prefix can start the same round without waiting for new rows below it",()=>{
+  const items=lessons.filter(l=>l.slug.startsWith("m3-")).slice(0,10)
+    .map(l=>unitFor(l.slug).questions.find(q=>q.stage==="practice"));
+  const row=(exercise,outcome)=>({exercise,last:{outcome,exerciseId:exercise.id}});
+  const read=list=>materialsFor([...new Set(list.map(q=>q.lesson))].map(unitFor));
+  for(const outcome of ["independent","retry"]){
+    const requested=items.map(q=>row(q,outcome));
+    const all=reviewPage(requested,read(items));
+    assert.equal(all.rows.length,10);
+    assert.equal(all.batch.length,5);
+    for(let n=0;n<=10;n++){
+      const earlier=reviewPage(requested,read(items.slice(0,n)));
+      assert.equal(earlier.rows.length,n>=5?n:0);
+      assert.deepEqual(earlier.batch,n>=5?all.batch:[]);
+    }
+    // Nine available lessons still cannot substitute for the third.
+    assert.deepEqual(reviewPage(requested,read(items.toSpliced(2,1))),{rows:[],batch:[]});
+    assert.equal(reviewPage(requested.slice(0,3),read(items.slice(0,3))).batch.length,3);
+  }
+  const pair=[5,6].map(n=>exerciseById["m3-signed-area-practice-"+n+"-v1"]);
+  const required=[...pair,...items.slice(0,5)];
+  const list=required.map(q=>row(q,"retry"));
+  // Setup and computation supply the same integral. The first five rows
+  // only yield four different questions, so wait for the sixth row.
+  assert.deepEqual(reviewPage(list,read(required.slice(0,5))),{rows:[],batch:[]});
+  const six=reviewPage(list,read(required.slice(0,6)));
+  assert.equal(six.rows.length,6);
+  assert.equal(six.batch.length,5);
+  assert.deepEqual(six.batch,reviewPage(list,read(required)).batch);
 });

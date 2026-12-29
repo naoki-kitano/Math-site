@@ -1,6 +1,8 @@
 import type { Exercise } from "../content/lessons";
-import type { Attempt, stateFor } from "./records";
+import type { Attempt, recordSummaries, stateFor } from "./records";
 import { reviewPromptKey } from "./review-prompt";
+
+export const reviewSize=5;
 
 // Several due records can point to the very same review question. Reserve a
 // distinct statement for each of the first five tasks. A learner who needed
@@ -33,10 +35,29 @@ export function chooseBatch(rows:readonly ReviewRow[], optionsFor:(id:string)=>E
     const cost=(q:Exercise)=>Number(assigned.has(reviewPromptKey(q)));
     choices.push(options.sort((a,b)=>cost(a)-cost(b)));
     place(i,new Set());
-    if(selected.size===5)break;
+    if(selected.size===reviewSize)break;
   }
   return [...selected.entries()].map(([i,exercise])=>{
     const id=rows[i].exercise.id;
     return exercise.id===id?{exercise}:{exercise,reviewOf:id};
   });
+}
+
+// Only offer a partial page when it gives exactly the same first batch as
+// the complete page. Never jump over a missing row. Five loaded rows alone
+// are insufficient when two of them would disclose the same calculation.
+type AvailableQuestions={
+  knownExercise:(id:string)=>Exercise|undefined;
+  reviewOptions:(id:string)=>Exercise[];
+};
+export function reviewPage(summaries:ReturnType<typeof recordSummaries>,available?:AvailableQuestions){
+  const rows=[];
+  if(available)for(const row of summaries){
+    const exercise=available.knownExercise(row.exercise.id);
+    if(!exercise)break;
+    rows.push({...row,exercise});
+  }
+  const batch=available?chooseBatch(rows,available.reviewOptions):[];
+  if(rows.length<summaries.length&&batch.length<reviewSize)return {rows:[],batch:[]};
+  return {rows,batch};
 }

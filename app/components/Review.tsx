@@ -5,7 +5,7 @@ import { useProgress } from "./Progress";
 import type { Exercise } from "../content/lessons";
 import { MaterialsContext, useMaterials, useStudyUnits } from "./Materials";
 import { directory } from "../lib/directory";
-import { chooseBatch } from "../lib/review-batch";
+import { reviewPage, reviewSize } from "../lib/review-batch";
 import { subjectForChapter } from "../content/chapters";
 import {
   recordSummaries, makeAttempt, downloadBackup, MAX_BACKUP_BYTES,
@@ -86,9 +86,11 @@ function ReviewList({record}:{record:boolean}){
   const visible=selected.filter(({exercise})=>subject==="すべて"||subjectForChapter(lessonsBySlug.get(exercise.lesson)!.chapter)===subject);
   const pages=Math.max(1,Math.ceil(visible.length/pageSize)),current=Math.min(page,pages-1);
   const slice=visible.slice(current*pageSize,(current+1)*pageSize);
-  const {materials,notice:loading}=useStudyUnits((session?.items??slice).map(item=>item.exercise.lesson));
+  const {materials,available,notice:loading}=useStudyUnits((session?.items??slice).map(item=>item.exercise.lesson));
+  const {rows,batch}=reviewPage(session?[]:slice,available);
+  const listReady=!!materials||!!rows.length;
   useLayoutEffect(()=>{
-    if(session||!materials||!restore)return;
+    if(session||!listReady||!restore)return;
     const frame=requestAnimationFrame(()=>{
       setRestore(false);
       const {top,id}=resume.current;
@@ -98,13 +100,11 @@ function ReviewList({record}:{record:boolean}){
       target?.focus({preventScroll:true});
     });
     return ()=>cancelAnimationFrame(frame);
-  },[session,materials,restore]);
+  },[session,listReady,restore]);
   if(session)return materials?<MaterialsContext.Provider value={materials}><LessonQueue value={session.queue}>
     <ReviewSession session={session} finish={finish} record={record}/>
-  </LessonQueue></MaterialsContext.Provider>:loading;
+  </LessonQueue></MaterialsContext.Provider>:<main id="main">{loading}</main>;
 
-  const rows=materials?slice.map(row=>({...row,exercise:materials.exerciseById[row.exercise.id]})):[];
-  const batch=materials?chooseBatch(rows,materials.reviewOptions):[];
   const start=()=>begin({items:batch});
   function handleHelp(exercise:Exercise){
     add(makeAttempt(exercise,"seen"));
@@ -126,9 +126,8 @@ function ReviewList({record}:{record:boolean}){
           {Object.entries(filters).map(([value,text])=><option key={value} value={value}>{text}</option>)}
         </select>
       </div>}
-      {!materials&&loading}
       {!!rows.length&&<div className="review-start">
-        <button className="button" onClick={start}>{batch.length===5&&slice.length>5?"5問を解く":"復習を始める"}</button>
+        <button className="button" onClick={start}>{batch.length===reviewSize&&slice.length>reviewSize?reviewSize+"問を解く":"復習を始める"}</button>
         <span className="meta" role="status">{visible.length}問</span>
       </div>}
       {!visible.length&&<div className="empty">
@@ -138,7 +137,7 @@ function ReviewList({record}:{record:boolean}){
           <Link href="/" className="button">学習へ</Link>}
       </div>}
       <ul className="record-list">{rows.map(({exercise:e,state,last})=>{
-        const alternate=state.revision?undefined:materials?.alternateFor(e.id,last.exerciseId);
+        const alternate=state.revision?undefined:available?.alternateFor(e.id,last.exerciseId);
         return <li id={"record-"+e.id} className="record-row" key={e.id} tabIndex={-1}>
           <div className="record-prompt">
             <span className="meta">{lessonsBySlug.get(e.lesson)!.title}</span>
@@ -160,6 +159,7 @@ function ReviewList({record}:{record:boolean}){
           </div>
         </li>;
       })}</ul>
+      {!materials&&loading}
       {pages>1&&<nav className="actions review-pagination" aria-label="記録のページ">
         <button className="button secondary" disabled={current===0} onClick={()=>turn(current-1)}>前の10問</button>
         <span className="meta" role="status">{current+1} / {pages}ページ</span>

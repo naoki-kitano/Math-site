@@ -2,6 +2,7 @@
 // the browser actually requested, including a direct review and a failed fetch.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
+import {mkdir} from "node:fs/promises";
 import {loadContent} from "./content-module.mjs";
 
 const env=process.env;
@@ -17,15 +18,25 @@ function lessonFile(url){
 }
 const page=await browser.newPage({viewport:{width:390,height:844},locale:"ja-JP",reducedMotion:"reduce"});
 const errors=[],requests=[];
+async function capture(name){
+  const dir=env.MATHCANVAS_SCREENSHOTS;
+  if(!dir)return;
+  await mkdir(dir,{recursive:true});
+  await page.screenshot({path:dir+"/"+engine+"-"+name+".png"});
+}
 let block;
+const hold=Promise.withResolvers();
+const held=new Set();
 page.on("pageerror",error=>errors.push(error.message));
 page.on("response",response=>{if(response.status()>=400)errors.push(response.url());});
 page.on("request",request=>{
   const slug=lessonFile(request.url());
   if(slug)requests.push(slug);
 });
-await page.route("**/study-data/*.json",route=>{
-  if(block&&lessonFile(route.request().url())===block)return route.abort();
+await page.route("**/study-data/*.json",async route=>{
+  const slug=lessonFile(route.request().url());
+  if(held.has(slug))await hold.promise;
+  if(block&&slug===block)return route.abort();
   return route.continue();
 });
 const wait=async selector=>{
@@ -84,5 +95,47 @@ try{
   requested([failed]);
   const stored=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).attempts,STORAGE_KEY);
   assert.deepEqual(stored,history);
-  console.log(JSON.stringify({engine,normal:0,empty:0,first:10,second:2,reviewFetches:0,restored:stored.length}));
-}finally{await browser.close();}
+  // Finish a round on the due list. Entries 6–10 were already loaded.
+  // Neither a stalled request for 11–12 nor a failure below those rows
+  // should hide the second round or allow the original order to change.
+  await page.goto(base+"/review.html");
+  await wait(".review-start button");
+  requested(selected.slice(0,10).map(q=>q.lesson));
+  for(const q of selected.slice(10))held.add(q.lesson);
+  const start=page.locator(".review-start button");
+  await start.click();
+  const current=q=>page.locator('.review-session .question[data-question-id="'+q.id+'"]');
+  for(const q of selected.slice(0,5)){
+    assert.equal(q.kind,"paper");
+    const next=current(q).locator(".step-next:visible");
+    for(let i=0;i<24;i++){
+      const done=(await next.innerText())==="自力で解けた";
+      await next.click();
+      if(done)break;
+    }
+    await current(q).waitFor({state:"hidden"});
+  }
+  await start.waitFor({timeout:12000});
+  await page.getByText("教材を読み込んでいます。",{exact:true}).waitFor();
+  assert.equal(await page.locator(".record-row").count(),5);
+  await page.evaluate(()=>document.fonts.ready);
+  const position=await start.boundingBox();
+  assert.ok(position.y>=0&&position.y+position.height<=page.viewportSize().height);
+  await capture("next-five");
+  block=selected[10].lesson;
+  held.clear();
+  hold.resolve();
+  await wait(".review-hub [role=alert]");
+  requested(selected.slice(10).map(q=>q.lesson));
+  assert.equal(await page.locator(".record-row").count(),5);
+  assert.deepEqual(await start.boundingBox(),position);
+  await start.click();
+  await wait('.review-session .question[data-question-id="'+selected[5].id+'"]');
+  requested([]);
+  await capture("sixth");
+  const earned=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).attempts,STORAGE_KEY);
+  assert.deepEqual(earned.slice(0,history.length),history);
+  assert.deepEqual(earned.slice(history.length).map(a=>[a.exerciseId,a.outcome]),
+    selected.slice(0,5).map(q=>[q.id,"independent"]));
+  console.log(JSON.stringify({engine,normal:0,empty:0,first:10,second:2,reviewFetches:0,restored:stored.length,readyWithoutTail:5}));
+}finally{hold.resolve();await browser.close();}
