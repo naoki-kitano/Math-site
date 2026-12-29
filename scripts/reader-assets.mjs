@@ -7,6 +7,9 @@ import {resolve} from "node:path";
 import {promisify} from "node:util";
 
 const run=promisify(execFile);
+// Vite's module graph uses slash-separated IDs, even when resolve() and
+// file watchers return Windows paths.
+const moduleId=path=>path.replaceAll("\\","/");
 function assets({index,units}){
   const files={},contents=new Map();
   for(const [slug,unit] of Object.entries(units)){
@@ -37,11 +40,12 @@ export function readerAssets(){
     configResolved(config){
       root=config.root;
       build=config.command==="build";
-      indexFile=resolve(root,"app/content/reader-index.ts");
-      galleryFile=resolve(root,"app/components/pictures/library.ts");
-      loaderFile=resolve(root,"app/content/reader-files.ts");
+      indexFile=moduleId(resolve(root,"app/content/reader-index.ts"));
+      galleryFile=moduleId(resolve(root,"app/components/pictures/library.ts"));
+      loaderFile=moduleId(resolve(root,"app/content/reader-files.ts"));
     },
-    async load(id){
+    async load(file){
+      const id=moduleId(file);
       if(id===galleryFile)return 'export {renderers,preloadPictures,panels,preloadPanels} from "./deferred";';
       if(id===indexFile)return "export const index=JSON.parse("+JSON.stringify(JSON.stringify((await publication()).index))+");";
       if(id===loaderFile){
@@ -65,7 +69,7 @@ export function readerAssets(){
       });
     },
     handleHotUpdate({file,server}){
-      if(!file.replaceAll("\\","/").includes("/app/")||!/\.(json|ts|tsx)$/.test(file))return;
+      if(!moduleId(file).includes("/app/")||!/\.(json|ts|tsx)$/.test(file))return;
       source=undefined;
       const graph=server.environments.client.moduleGraph;
       for(const id of [indexFile,loaderFile]){

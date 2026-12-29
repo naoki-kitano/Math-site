@@ -124,3 +124,26 @@ test("chapter remainder recognises earlier copies even when their lesson is abse
       ids(chapterRemainder(practice,history,exerciseById)),lesson.slug);
   }
 });
+
+test("two requests share one load and an interrupted or misdirected response can be retried",async t=>{
+  const {createUnitLoader}=await lib("read-unit");
+  const [first,other]=units.values();
+  const file="/study-data/"+first.slug+".test.json";
+  const load=createUnitLoader({[first.slug]:file});
+  const responses=[
+    new Response(null,{status:503}),new Response("{"),Response.json(other),Response.json(first),
+  ];
+  const requests=t.mock.method(globalThis,"fetch",async()=>responses.shift());
+  await assert.rejects(load("__proto__"),/Unknown lesson/);
+  assert.equal(requests.mock.callCount(),0);
+  for(const problem of [/Missing lesson/,SyntaxError,/Unexpected lesson/]){
+    const one=load(first.slug),two=load(first.slug);
+    await Promise.all([assert.rejects(one,problem),assert.rejects(two,problem)]);
+  }
+  const [unit,also]=await Promise.all([load(first.slug),load(first.slug)]);
+  assert.deepEqual(unit,first);
+  assert.equal(unit,also);
+  assert.equal(await load(first.slug),unit);
+  assert.equal(requests.mock.callCount(),4);
+  for(const {arguments:[path]} of requests.mock.calls)assert.ok(path.endsWith(file));
+});
