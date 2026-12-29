@@ -1,10 +1,9 @@
 "use client";
 import {PictureLoading,PictureStep} from "./PictureStatus";
 import type {Lesson} from "../content/lessons";
-import {useMaterials} from "./Materials";
+import {StudyLoading,StudyMaterials,useMaterials} from "./Materials";
 import {directory} from "../lib/directory";
 import type {StudyUnit} from "../lib/materials";
-import {StudyMaterials} from "./Materials";
 import LearningProgress from "./LearningProgress";
 import {returnToQuestion,reviewLesson} from "../lib/return-to-question";
 import ReturnQuestion from "./ReturnQuestion";
@@ -45,13 +44,21 @@ import {conceptKinds,visualExplorer,lessonPanels} from "../lib/lesson-pictures";
 const {ConceptExplorer,VisualLessonExplorer,ParabolaExplorer,UnitCircleExplorer,UnitCircleCoordinates}=panels;
 type LessonProps={lesson:Lesson;hasOperation?:boolean;formula?:FormulaLesson;tables?:MathTableData[];start?:LessonStart};
 
+// A static lesson file always contains its first task. A fragment may instead
+// point to a later task or back from help. Mark only this script before paint,
+// without copying URL text into the document or delaying the ordinary entry.
+const markLessonLink='if(location.hash&&location.hash!=="#main")document.currentScript?.setAttribute("data-lesson-link","")';
+
 export default function LessonView({unit,...props}:LessonProps&{unit:StudyUnit}) {
   const params=useQuery();
   const slugs=["from","guide"].flatMap(key=>{
     const source=directory.question(params.get(key)??"");
     return source?[source.lesson]:[];
   });
-  return <StudyMaterials initial={unit} slugs={slugs}><LessonContent {...props}/></StudyMaterials>;
+  return <>
+    <script suppressHydrationWarning dangerouslySetInnerHTML={{__html:markLessonLink}}/>
+    <StudyMaterials initial={unit} slugs={slugs}><LessonContent {...props}/></StudyMaterials>
+  </>;
 }
 
 function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonProps) {
@@ -98,7 +105,8 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
     ? remaining.map(id=>exerciseById[id])
     : practiceForGroup(lesson,id,practice);
   const initial=tasks[0].id;
-  const [task,setTask]=useState(initial),[visited,setVisited]=useState<Set<string>>(()=>new Set([initial]));
+  const [selected,setTask]=useState<string>(),[visited,setVisited]=useState<Set<string>>(()=>new Set([initial]));
+  const task=selected??initial;
   const operationNext=tasks[tasks.findIndex(t=>t.id===task)+1]?.id==="operation";
   useEffect(()=>{
     if(operationNext)preloadOperation(subject);
@@ -119,8 +127,11 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
     setLastTask(task);visit(id);
     requestAnimationFrame(()=>{const pane=document.querySelector<HTMLElement>('.task-pane:not([hidden])'),heading=Array.from(pane?.querySelectorAll<HTMLElement>("h2,h3")??[]).find(element=>element.getClientRects().length>0)??pane;if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}});
   };
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const sync=()=>{
+      // useQuery first returns its server snapshot. Only select a task once
+      // its question, review owner and queue refer to this URL together.
+      if(queryKey!==new URLSearchParams(window.location.search).toString())return;
       let hash="";try{hash=decodeURIComponent(window.location.hash.slice(1));}catch{/* Invalid fragments fall back to the first task. */}
       let id=tasks.find(t=>t.hash===hash)?.id;
       if(hash==="ready")id=hasPrep?"prepare":hasWarmup?"warmup":basicsEntry;
@@ -155,6 +166,7 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
   // Position the pane before each reader measures its step. A later parent
   // scroll would push the foot of a tall first step back under the controls.
   useLayoutEffect(()=>{
+    if(!selected)return;
     const isOpeningTask=task===initial&&!window.location.hash;
     if(isOpeningTask&&task!=="prepare"&&task!=="warmup")return;
     const pane=document.querySelector<HTMLElement>(".task-pane:not([hidden])");
@@ -163,7 +175,7 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
     const anchor=document.querySelector<HTMLElement>(".focused-layout .lesson-body")??pane;
     const topbar=document.querySelector<HTMLElement>(".topbar");
     if(anchor)window.scrollTo({top:Math.max(0,anchor.getBoundingClientRect().top+window.scrollY-(topbar?.offsetHeight??66)-12),behavior:"instant"});
-  },[task,initial]);
+  },[task,initial,selected]);
   const show=(id:string)=>visited.has(id)||task===id;
   const index=tasks.findIndex(t=>t.id===task),before=task==="help"&&lastTask==="practice-extra"?{id:"practice-extra",label:"別の問題",hash:"practice-extra"}:tasks[index-1];
   const exampleIndex=task.startsWith("example-")?Number(task.slice("example-".length)):-1;
@@ -183,7 +195,9 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
     setRejoined(continuation);
     go(continuation.task,true);
   }:undefined;
-  return <LessonQueue value={queue}><main id="main" data-learning={task!=="help"||undefined} data-preparing={task==="warmup"||task==="prepare"||undefined}><section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1 id="lesson-title">{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
+  return <LessonQueue value={queue}><main id="main" data-resolving-lesson={!selected||undefined} data-learning={task!=="help"||undefined} data-preparing={task==="warmup"||task==="prepare"||undefined}>
+  {!selected&&<StudyLoading/>}
+  <section className="hero focused-hero"><div className="breadcrumb"><Link href={subjectPath(subject)}>{subject}</Link> / {lesson.chapter}</div><h1 id="lesson-title">{lesson.title}</h1><p><MathText text={lesson.description}/></p></section>
   <div className="wrap focused-layout"><div className="lesson-body">
     {index>=0&&<LearningProgress percent={progress} label="この教材の進み具合" description={tasks[index].label}/>}
     {originHref&&task!=="return"&&task!=="target"&&<div className="actions"><Link className="button secondary" href={originHref}>元の問題に戻る</Link></div>}

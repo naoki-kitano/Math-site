@@ -8,6 +8,10 @@ import {materialsFor,type StudyUnit} from "../lib/materials";
 type Materials=ReturnType<typeof materialsFor>;
 export const MaterialsContext=createContext<Materials|null>(null);
 
+export function StudyLoading(){
+  return <p className="wrap" role="status">教材を読み込んでいます。</p>;
+}
+
 export function useMaterials(){
   const materials=useContext(MaterialsContext);
   if(!materials)throw Error("A lesson or review must supply the study materials.");
@@ -53,7 +57,7 @@ export function useStudyUnits(slugs:readonly string[],initial?:StudyUnit){
   const notice=missing&&failure===missing?<div className="wrap warning" role="alert">
     <p>教材を読み込めませんでした。</p>
     <button className="button" onClick={()=>setFailure("")}>もう一度読み込む</button>
-  </div>:<p className="wrap" role="status">教材を読み込んでいます。</p>;
+  </div>:<StudyLoading/>;
   return {materials:missing?undefined:available,available,notice};
 }
 

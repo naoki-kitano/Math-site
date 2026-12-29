@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {mkdir,writeFile} from "node:fs/promises";
 import {loadContent} from "./content-module.mjs";
+import {observeLessonEntry,verifyFirstPane} from "./lesson-entry-probe.mjs";
 
 const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
 const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
@@ -19,6 +20,7 @@ const context=await browser.newContext({...(width<700&&engine==="webkit"?devices
   viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce",locale:"ja-JP"});
 const page=await context.newPage();
 page.setDefaultTimeout(10000);
+await page.addInitScript(observeLessonEntry);
 const errors=[],rows=[];
 page.on("pageerror",e=>errors.push(String(e)));
 await mkdir(dir,{recursive:true});
@@ -67,6 +69,7 @@ async function detour(id,queue,{deep=false,save=""}={}){
   await diag.locator("a.step-next").click();
   const targeted=page.locator("#targeted-review:visible");
   await targeted.waitFor();
+  await verifyFirstPane(page,"target");
   const token=params().get("queue");
   if(queue instanceof RegExp)assert.match(token,queue);
   else assert.equal(token,queue);
@@ -78,6 +81,11 @@ async function detour(id,queue,{deep=false,save=""}={}){
     if(link&&link.includes("#targeted-review"))await targeted.waitFor();
     else if(link)break;
   }
+  // A warm-up can have the same ID as the first server-rendered question.
+  // Verify the actual return pane before measuring its action and credit.
+  const resume=token.startsWith("review.")||token.startsWith("record.")?".review-session":"#return-question";
+  await page.locator(resume+' [data-question-id="'+id+'"]:visible').waitFor();
+  if(resume==="#return-question")await verifyFirstPane(page,"return");
   await at(id);
   assert.equal(params().get("afterHelp"),"1");
   assert.equal(params().get("queue"),token);

@@ -1,3 +1,10 @@
+/* A linked exercise may ask for the method named in the lesson title.
+   Show only the usual loading status until the correct pane owns the page.
+   Ordinary lesson URLs still show their first task in the static HTML. */
+main[data-resolving-lesson]>[role="status"]{display:none}
+script[data-lesson-link]+main[data-resolving-lesson]>[role="status"]{display:block}
+script[data-lesson-link]+main[data-resolving-lesson]>:not([role="status"]){display:none}
+
 /* Keep the current learning action visible without shrinking body text. */
 .focused-hero h1,#basics>h2,#basics :is(.mathi-paced-visual,.formula-correspondence)>h3{text-wrap:balance}
 .focused-hero h1{font-size:clamp(1.35rem,2.4vw,1.8rem);font-weight:500}

@@ -3,6 +3,7 @@
 // can also open every local repair (MATHCANVAS_REVIEW=1). That run verifies
 // each passage and a return to the same question. The URL does not establish that the ID is shown on the ordinary path. Use
 // check-lesson-displays and check-chapter-routes for that separate claim.
+import {observeLessonEntry,verifyFirstPane} from "./lesson-entry-probe.mjs";
 import {installPictureWait} from "./picture-ready.mjs";
 import {createRequire} from 'node:module';
 import {appendFile,mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -367,6 +368,7 @@ let index=0;
 async function worker(){
  const context=await browser.newContext({...(engine==='webkit'&&width<=430?devices['iPhone 13']:{}),
   viewport:{width,height},deviceScaleFactor:1,reducedMotion,locale:'ja-JP'});
+ await context.addInitScript(observeLessonEntry);
  await context.addInitScript(installFillCheck);
  await context.addInitScript(installPictureWait);
  // Never use or modify a student's storage.
@@ -388,6 +390,7 @@ async function worker(){
      if(page.url()===url)await page.reload({waitUntil:'domcontentloaded'});
      else await page.goto(url,{waitUntil:'domcontentloaded'});
      await page.locator('#return-question .question:visible').waitFor({timeout:15000});
+     await verifyFirstPane(page,"return");
      const readings=await page.evaluate(measureBatch,questions);
      assert.deepEqual(readings.map(r=>r.id),questions.map(q=>q.id));
      assert.ok(readings.every(r=>r.reducedMotion===reducedMotion));
