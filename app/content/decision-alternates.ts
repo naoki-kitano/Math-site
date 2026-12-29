@@ -1,3 +1,4 @@
+import {compareNumberAndTerm} from "./mathb-term-examples";
 import {lines} from "./matha-space-questions";
 import {paperFields} from "./matha-authoring";
 import type {ReviewAlternate} from "./review-alternates";
@@ -62,20 +63,10 @@ export const decisionAlternates={
     m`奇数では $2$ の指数は $0$。$5$ の指数だけを $0,1,2$ から選ぶので、$1,5,25$ の $3$ 個です。`,
     "$3$ 個",
   ),
-  "mb-sequences-check-mb-sequence-terms-term-2-v1":paper(
-    "$a_n=2n-5$ です。第 $9$ 項と、値が $9$ の項は同じですか。それぞれの番号と値を答えなさい。",
-    "第 $9$ 項なら $n=9$。値が $9$ なら、何を $9$ とおきますか。",
-    "番号と項の値",
-    m`$a_9=2\cdot9-5=13$。値が $9$ なら $2n-5=9$ を解いて $n=7$。第 $9$ 項は $13$、値が $9$ なのは第 $7$ 項です。`,
-    "$a_9=13$、$a_7=9$ で、別の項です。",
-  ),
-  "mb-sequences-check-mb-sequence-terms-term-6-v1":paper(
-    "$a_n=8-n$ です。第 $4$ 項と、値が $4$ の項は同じですか。理由も答えなさい。",
-    "番号を代入した結果と、値から逆に求めた番号を比べます。",
-    "番号と値が等しくなるとき",
-    "$a_4=8-4=4$ です。逆に $8-n=4$ から $n=4$。どちらも第 $4$ 項を指しています。",
-    "同じです。$a_4=4$。",
-  ),
+  "mb-sequences-check-mb-sequence-terms-term-2-v1":asReview(paperFields("番号と項の値",
+    compareNumberAndTerm({step:2,constant:-5,index:9}))),
+  "mb-sequences-check-mb-sequence-terms-term-6-v1":asReview(paperFields("番号と項の値",
+    compareNumberAndTerm({step:-1,constant:8,index:4}))),
   "mb-inference-check-mb-sampling-target-2-v1":paper(
     "全校生徒 $720$ 人のうち、通学に電車を使う $180$ 人の睡眠時間を調べます。この $180$ 人から無作為に $30$ 人を選びました。母集団と標本を答えなさい。",
     "誰について知りたいのかと、実際に調べた人を区別します。",

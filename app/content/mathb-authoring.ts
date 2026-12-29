@@ -59,9 +59,11 @@ const reviewDecisions = {
   rule: "同じモデルで繰り返しても、実際の集団を代表するデータが得られるとは限りません。",
  },
 };
-type Decision = {prompt:string; hint:string; answer:string|string[]};
+type Decision = Q | {prompt:string; hint:string; answer:string|string[]};
 type ChapterChallenges = Record<string, Decision & {review:Decision;checks?:[Decision,Decision]}>;
-function decision({prompt,hint,answer}:Decision) {
+function decision(item:Decision) {
+ if("working" in item)return item;
+ const {prompt,hint,answer}=item;
  const parts=Array.isArray(answer)?answer:[answer], solution=parts.join(" ");
  return worked(q(prompt,solution,hint,solution),...parts);
 }

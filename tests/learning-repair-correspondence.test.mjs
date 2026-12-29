@@ -225,3 +225,65 @@ test("the reminder asks which part is left without revealing the proposed partit
     assert.equal(repair.check,"");
   }
 });
+
+test("read a sequence by index and in reverse without revealing the answer in the prompt",async()=>{
+  const {exerciseById}=await loadContent("lessons");
+  const {compareNumberAndTerm,indexedExamples,gapExample}=await loadContent("mathb-term-examples");
+  const {readBothWays}=await loadContent("../lib/sequence-steps");
+  const {picture}=await loadDisplay("StepPicture");
+  const {StillIllustrations}=await loadDisplay("DiagramLayout");
+  const still=drawing=>renderToStaticMarkup(React.createElement(StillIllustrations.Provider,
+    {value:true},picture(drawing,"term-test")));
+  const values=html=>[...html.matchAll(/data-tex="([^"]+)"/g)].map(m=>m[1]);
+  const family="mb-sequences-check-mb-sequence-terms-term-";
+  const prompts=new Set();
+  for(const [id,step,constant,index,result,other] of [
+    [family+"2-v1",-2,14,4,6,5],
+    [family+"6-v1",3,-6,3,3,3],
+    ["review-"+family+"2-v1",2,-5,9,13,7],
+    ["review-"+family+"6-v1",-1,8,4,4,4],
+  ]){
+    const rule={step,constant,index},example=compareNumberAndTerm(rule),q=exerciseById[id];
+    assert.equal(q.prompt,example.prompt);
+    assert.equal(q.answer,example.answer);
+    assert.equal(q.steps.length,1);
+    assert.ok(q.answer.includes("="+result+"$"));
+    assert.ok(q.answer.includes("n="+other+"$"));
+    prompts.add(q.prompt.replace(/\$[^$]+\$/g,"#"));
+    const {drawing}=q.steps[0];
+    assert.deepEqual(drawing.task,{mode:"locate",...rule});
+    const html=still(drawing);
+    assert.deepEqual(values(html),["n","a_n",index,result,index,other].map(String));
+    assert.match(html,/data-given="index".*data-sought="value" opacity="1".*data-given="value".*data-sought="index" opacity="1"/);
+  }
+  assert.equal(prompts.size,1);
+  for(const step of [-4,-1,1,2,5])for(const index of [1,2,8])for(const other of [1,4,8]){
+    const constant=index-step*other,rule={step,index,constant};
+    const reverse=Array.from({length:10},(_,i)=>i+1).filter(n=>step*n+constant===index);
+    const {value,other:found,same}=readBothWays(rule);
+    assert.deepEqual(reverse,[found]);
+    assert.equal(value,step*index+constant);
+    assert.equal(same,index===other);
+    const answer=compareNumberAndTerm(rule).answer;
+    assert.equal(answer.endsWith("同じ項です。"),same);
+    const examples=indexedExamples(rule);
+    assert.ok(examples.read.steps[0].tex.endsWith("="+value));
+    assert.deepEqual(values(still(examples.next.steps[0].drawing)),
+      ["n","a_n",index,value,index+1,value+step,"+1","+1",value+1].map(String));
+  }
+  for(const [first,d,n] of [[9,-3,5],[0,2,4],[1,-4,3]]){
+    const {steps:[s]}=gapExample(first,d,n);
+    let v=first;
+    const printed=[];
+    for(let i=0;i<n;i++){
+      printed.push("a_{"+(i+1)+"}");
+      if(i){v+=d;printed.push((d>0?"+":"")+d);}
+      printed.push(String(v));
+    }
+    assert.deepEqual(values(still(s.drawing)),printed);
+    assert.ok(s.tex.endsWith("="+v));
+  }
+  for(const rule of [{index:3,step:2,constant:0},{index:4,step:0,constant:4},{index:1,step:-1,constant:1}]){
+    assert.throws(()=>compareNumberAndTerm(rule));
+  }
+});

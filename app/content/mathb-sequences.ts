@@ -1,3 +1,5 @@
+import {termAt,termExpression,type IndexedRule,type TermRule} from "../lib/sequence-steps";
+import {compareNumberAndTerm,indexedExamples,gapExample} from "./mathb-term-examples";
 import {walk,type DifferenceWalk} from "./difference-walk";
 import {B,S,m,q,f,nums,checked as calculation,finish} from "./mathb-authoring";
 import {worked} from "./mathb-worked";
@@ -5,7 +7,7 @@ const checked = (...args: Parameters<typeof calculation>) => worked(calculation(
 const chapter="数列と和",sec=["基本の数列と和","Σと和の公式","和を求める工夫"];
 // Keep the decision about the subscript, but do not read off the values
 // from the table in the introduction. The step need not be positive.
-type Progression={index:number;step:number;constant:number;contrast?:{step:number;constant:number}};
+type Progression=IndexedRule&{contrast?:TermRule};
 const terms:Progression[]=[
  {index:5,step:2,constant:-1},
  {index:2,step:3,constant:1},
@@ -20,12 +22,8 @@ function term(rule:Progression,shift=false){
  const n=rule.index;
  const compare=shift&&rule.contrast;
  const {step:d,constant:c}=compare||rule;
- const expression=(i?:number)=>{
-  const x=i===undefined?"n":String(i);
-  const times=Math.abs(d)===1?x:Math.abs(d)+(i===undefined?"":m`\times`)+x;
-  return d<0?c+"-"+times:times+(c>0?"+":"")+c;
- };
- const index=shift?n+1:n,value=d*index+c;
+ const expression=(i?:number)=>termExpression({step:d,constant:c},i);
+ const index=shift?n+1:n,value=termAt({step:d,constant:c},index);
  const kind=shift?"term-next":"term";
  const given=m`$a_n=${expression()}$`;
  const asked=shift?m`a_{${n}+1}`:m`a_{${n}}`;
@@ -165,22 +163,17 @@ function weighted(n:number,half=false){
 }
 // The first walk must not extend the square numbers visible in the lesson.
 const oddWalk=difference({index:5,first:10,offset:-1});
+const indexed=indexedExamples({index:4,step:-3,constant:21});
 export const sequenceBanks=[
  B(chapter,"sequence-terms","項と添字","何番目かと、その場所にある数を区別します。",[m`順に並べた数を数列といいます。$n$ は正の整数で、$a_1$ を初項といいます。$a_n$ は第 $n$ 項で、$a$ と $n$ の積ではありません。`,m`$a_n=2n-1$ なら $a_1=1,a_2=3,a_3=5$。$a_{n+1}$ は一つ後の項、$a_n+1$ は今の項に $1$ を足した数です。`],"添字を先に読み、一般項の文字へ代入します。",[
   {...S("term","指定された項","添字が表す場所を決めます。",terms.map(item=>term(item))),
-   example:{title:"番号から値を求める",prompt:m`$a_n=21-3n$ のとき、$a_4$ は何番目の項で、値はいくつですか。`,steps:[
-     {title:"",text:m`添字が $4$ なので第 $4$ 項です。$n$ に $4$ を入れます。`,tex:m`a_4=21-3\times4=9`},
-   ]}},
+   example:indexed.read},
   {...S("next","一つ後の項","添字全体を代入します。",terms.map(item=>term(item,true))),
-   example:{title:"何に 1 を足すか",prompt:m`$a_n=21-3n$ のとき、$a_{4+1}$ と $a_4+1$ はどちらが大きいですか。`,steps:[
-     {title:"",text:m`番号を進めると $a_5=6$。値に足すと $9+1=10$ です。`,tex:m`a_{4+1}<a_4+1`,drawing:{kind:"sequence-steps",task:{mode:"index"}}},
-   ]}}
+   example:indexed.next}
  ],sec[0]),
  B(chapter,"arithmetic","等差数列","隣の項までの差を使って、離れた項を求めます。",[m`隣り合う項の差が一定の数列が等差数列です。その差を公差 $d$ といいます。`,m`初項を $a$ とすると $a_n=a+(n-1)d$。第 $n$ 項までには $n-1$ 回の移動があるためです。公差が負でも同じです。`],m`$i<j$ なら $a_j-a_i=(j-i)d$。項番号の差 $j-i$ が、公差を足す回数です。`,[
   {...S("term","初項と公差から項へ","足す回数を数えます。",nums.map(n=>arithmetic(n))),
-   example:{title:"何回下がるか",prompt:m`初項 $9$、公差 $-3$ の等差数列の第 $5$ 項を求めなさい。`,steps:[
-     {title:"",text:m`第 $1$ 項から第 $5$ 項までの間は $4$ 区間です。$3$ ずつ $4$ 回下がります。`,tex:m`a_5=9+4\times(-3)=-3`,drawing:{kind:"sequence-steps",task:{mode:"gaps"}}},
-   ]}},
+   example:gapExample(9,-3,5)},
   {...S("recover","二つの項から公差へ","値の差を、番号の差で割ります。",nums.map(findDiff)),
    example:{title:"離れた二項が等しいとき",prompt:m`等差数列で $a_2=a_5=3$ です。公差と初項を求めなさい。`,steps:[
      {title:"",text:m`公差 $d$ を $3$ 回足しても値が変わらないので、$3d=0$ です。公差は $0$ で、どの項も同じ値です。初項も $3$ です。`},
@@ -290,14 +283,8 @@ const extended=B(chapter,"power-sums",powersBank.lesson.title,powersBank.lesson.
 sequenceBanks[sequenceBanks.indexOf(powersBank)]=extended;
 export const sequenceChapter=finish(chapter,"sequences",sequenceBanks,sec,{
  "mb-sequence-terms-term":{
-  prompt:m`$a_n=14-2n$ です。第 $4$ 項と、値が $4$ の項は同じですか。それぞれの番号と値を答えなさい。`,
-  hint:m`第 $4$ 項では、$n$ と $a_n$ のどちらが $4$ ですか。`,
-  answer:m`第 $4$ 項は $a_4=14-2\times4=6$。値が $4$ なら $14-2n=4$ より $n=5$。第 $5$ 項なので、別の項です。`,
-  review:{
-   prompt:m`$a_n=3n-6$ です。第 $3$ 項と、値が $3$ の項は同じですか。理由も答えなさい。`,
-   hint:"番号を決めて代入した結果と、値を指定して求めた番号を比べます。",
-   answer:m`第 $3$ 項の値は $3\times3-6=3$。また、$3n-6=3$ の解は $n=3$ なので、同じ項です。`
-  }
+  ...compareNumberAndTerm({step:-2,constant:14,index:4}),
+  review:compareNumberAndTerm({step:3,constant:-6,index:3}),
  },
  "mb-sigma-expand":{
   prompt:m`$\sum_{j=0}^{3}(2j+1)$ は何項の和ですか。全項を書いて計算しなさい。`,

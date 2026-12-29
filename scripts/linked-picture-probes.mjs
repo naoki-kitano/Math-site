@@ -2314,17 +2314,42 @@ export async function sampleLinked(svg,{kind,task}){
 
   function sequenceSteps(t){
     const fraction=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+    const labels=node=>[...node.querySelectorAll("[data-tex]")].map(el=>el.dataset.tex);
     if(task.mode==="index"){
+      const here=task.step*task.index+task.constant,next=here+task.step;
+      check(labels(svg).join()===[ "n","a_n",task.index,here,task.index+1,next,"+1","+1",here+1].join(),
+        "increment the index, then separately the value");
       compare(attr("[data-index]","x"),106+108*fraction(.05,.4));
       compare(attr("[data-read]","opacity"),fraction(.4,.56));
       compare(attr("[data-add]","opacity"),fraction(.63,.91));
+    }else if(task.mode==="locate"){
+      check(all("[data-given]").length===2,"missing input or output");
+      const {index,step,constant}=task;
+      for(const [i,row] of ["index","value"].entries()){
+        const column=required(`[data-given="${row}"]`);
+        const answer=i?(index-constant)/step:step*index+constant;
+        check(labels(column).join()===[index,answer].join(),"wrong reading for "+row);
+        const arrow=column.querySelector("[data-read-to]");
+        const [x,origin,end]=arrow.getAttribute("d").match(/-?[\d.]+/g).map(Number);
+        compare(x,i?249:152);compare(origin,i?84:48);
+        compare(end,origin+(i?-35:35)*fraction(.05+.47*i,.35+.47*i));
+        const solution=column.querySelector(`[data-sought="${i?"index":"value"}"]`);
+        compare(val(solution,"opacity"),fraction(.35+.47*i,.46+.47*i));
+        if(val(solution,"opacity")>0)compare(end,i?49:83);
+      }
     }else{
       const gaps=all("[data-gap]"),terms=all("[data-term]");
-      check(gaps.length===4&&terms.length===5,"count gaps, not terms");
-      for(let i=0;i<4;i++){
-        const term=val(terms[i+1],"opacity");
-        compare(val(gaps[i],"opacity"),fraction(.22*i,.22*i+.16));
-        check(term<=val(gaps[i],"opacity"),"new term before its gap");
+      const n=task.index,dt=.88/(n-1);
+      check(gaps.length===n-1&&terms.length===n,"count gaps, not terms");
+      for(let i=0;i<n;i++){
+        check(labels(terms[i])[0]===String(task.first+i*task.step),"gap gave the wrong term");
+        if(!i)continue;
+        const gap=gaps[i-1];
+        check(Number(labels(gap)[0])===task.step,"wrong signed increment");
+        compare(val(gap,"opacity"),fraction(dt*(i-1),dt*i-.06));
+        const term=val(terms[i],"opacity");
+        compare(term,fraction(dt*i-.06,dt*i+.026));
+        if(term>0)compare(val(gap,"opacity"),1);
       }
     }
   }
