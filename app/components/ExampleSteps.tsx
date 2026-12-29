@@ -1,4 +1,5 @@
 "use client";
+import {PictureStep} from "./PictureStatus";
 import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Step } from "../content/lessons";
 import { Steps } from "./StepList";
@@ -50,7 +51,7 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
  // Keeping a paper question for review adds a heading above this step.
  // Its contents keep their size, so ResizeObserver alone cannot detect the move.
  useStepAlignment(panel,expanded?"overview":`${current}-${together}-${!!action}`,true);
- return <div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>
+ return <PictureStep><div ref={panel} className="example-walkthrough" data-step={current-1} data-visual-step={diagram!==null&&!expanded||undefined}>
   {!!total&&!expanded&&<div className="walkthrough-current" id={id} aria-live="polite" aria-atomic="true">{diagram!==null?<DiagramLayoutContext.Provider value="separate">{visualSteps[diagram]}</DiagramLayoutContext.Provider>:<><Steps contextTitle={contextTitle} steps={[currentStep]} showNumbers={false}/>{step===steps.length-1&&conclusion}</>}</div>}
   {!expanded&&<DiagramLayoutContext.Provider value={paired?"paired":"separate"}>
     <div className="walkthrough-visuals">{comparison??(paired&&visualSteps[0])}{children}</div>
@@ -70,5 +71,5 @@ export default function ExampleSteps({contextTitle,conclusion,steps:sourceSteps,
     {expanded&&children}
   </details></StillIllustrations.Provider>}
   {reviewAction}
- </div>;
+ </div></PictureStep>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import {PictureStep,RepairAction} from "./PictureStatus";
 import type {Exercise} from "../content/lessons";
 import {useMaterials} from "./Materials";
 
@@ -53,7 +54,7 @@ function Target({check,trail,guide,origin,attribution}:TargetProps){
 
   return <section ref={panel} className="block targeted-review repair-reading" id="targeted-review"
     data-probe={check.id} data-view={view} data-stage={position} data-last={last} aria-label="いま必要な復習">
-    {view==="read"&&<>
+    {view==="read"&&<PictureStep>
       <RepairPassage key={position} title={repair.title} check={answerQuestion} page={page} diagram={diagram}/>
       {position===0&&deeper.length>0&&<button className="text-link" onClick={()=>setView("deeper")}>必要な基礎を確かめる</button>}
       {position===last&&practice.length>0&&<button className="text-link" onClick={()=>setView("practice")}>別の問題で確かめる</button>}
@@ -61,10 +62,10 @@ function Target({check,trail,guide,origin,attribution}:TargetProps){
       <div className="actions learning-step-controls">
         {position===0?backLink("secondary step-previous"):
           <button className="button secondary step-previous" onClick={()=>go(position-1)}>前へ</button>}
-        {position===last?backLink("step-next"):
-          <button className="button step-next" onClick={()=>go(position+1)}>{page.part==="check"?"答え合わせ":"次へ"}</button>}
+        <RepairAction>{position===last?backLink("step-next"):
+          <button className="button step-next" onClick={()=>go(position+1)}>{page.part==="check"?"答え合わせ":"次へ"}</button>}</RepairAction>
       </div>
-    </>}
+    </PictureStep>}
     {view==="practice"&&<Practice items={practice.map(exercise=>({exercise,afterHelp:true}))} label="戻って確かめる練習"
       onBack={()=>go(last)} onComplete={()=>window.location.assign(sitePath(backURL))}/>}
     {view==="deeper"&&<DiagnosticSequence checks={deeper} exercise={guide}

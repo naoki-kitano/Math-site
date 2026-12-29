@@ -1,4 +1,5 @@
 "use client";
+import {PictureStep,RepairAction} from "./PictureStatus";
 import type {Exercise} from "../content/lessons";
 import {useMaterials} from "./Materials";
 import {useRef,useState,type ReactNode} from "react";
@@ -66,7 +67,7 @@ export function GuidedRepair({repair,next,children,onClose}:{repair:Repair;next:
    setPosition(step);
    requestAnimationFrame(()=>panel.current?.querySelector<HTMLElement>("[data-step-content]")?.focus({preventScroll:true}));
  };
- return <div ref={panel} className="repair-reading local-repair" data-stage={position} data-last={last}>
+ return <PictureStep><div ref={panel} className="repair-reading local-repair" data-stage={position} data-last={last}>
    <RepairPassage key={position} title={repair.title} check={q} page={page} diagram={diagram}/>
    {position===last&&<>
      {q&&!diagram&&<Math1LogicAnswerDiagram exercise={q}/>}
@@ -76,7 +77,7 @@ export function GuidedRepair({repair,next,children,onClose}:{repair:Repair;next:
    <div className="actions learning-step-controls">
      {position===0&&onClose&&<button className="button secondary step-previous" onClick={onClose}>閉じる</button>}
      {position>0&&<button className="button secondary step-previous" onClick={()=>go(position-1)}>前へ</button>}
-     {position<last?<button className="button step-next" onClick={()=>go(position+1)}>{page.part==="check"?"答え合わせ":"次へ"}</button>:next}
+     <RepairAction>{position<last?<button className="button step-next" onClick={()=>go(position+1)}>{page.part==="check"?"答え合わせ":"次へ"}</button>:next}</RepairAction>
    </div>
- </div>;
+ </div></PictureStep>;
 }

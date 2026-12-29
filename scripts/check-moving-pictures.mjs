@@ -113,6 +113,11 @@ function follow({selector,step,passage,scene}){
     },true);
   }else requestAnimationFrame(begin);
 }
+async function waitForPicture(id){
+  const current=page.locator(task);
+  await current.locator("[data-picture-loading]:visible").first().waitFor({state:"hidden"});
+  assert.equal(await current.locator("[data-picture-failure]:visible").count(),0,id+" picture import failed");
+}
 async function open(id) {
   const slug=catalogue[id].lesson;
   const anchor=examples?catalogue[id].anchor:"return-question";
@@ -144,7 +149,13 @@ async function open(id) {
     const short=await page.evaluate(query=>matchMedia(query).matches,shortScreen);
     const separate=short&&drawingIndex>=0;
     const presses=limit+(separate?1:0)-(examples&&drawingIndex>=0?1:0);
-    for(let i=0;i<presses&&!(await figure.count());i++)await next.click();
+    for(let i=0;i<presses;i++){
+      // A deferred figure may already belong to this step. Waiting only
+      // for the button would schedule a click as soon as the import ends.
+      await waitForPicture(id);
+      if(await figure.count())break;
+      await next.click();
+    }
     if(drawingIndex>=0){
       const panel=page.locator(task+" .example-walkthrough:visible");
       const standalone=await panel.getAttribute("data-visual-step")==="true";
@@ -156,6 +167,7 @@ async function open(id) {
       assert.equal(await panel.getAttribute("data-step"),String(drawingIndex+Number(standalone)),id+" visual step");
     }
   }
+  await waitForPicture(id);
   assert.equal(await figure.count(),1,id+" missing diagram at step "+limit);
   await svg.waitFor();
   const work=steps.find(s=>s.drawing?.workingTex!==undefined);

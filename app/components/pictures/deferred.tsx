@@ -1,4 +1,5 @@
-import {lazy,useState,type ComponentType} from "react";
+import {loadPicture} from "./load-picture";
+import {useState,type ComponentType} from "react";
 import type {Renderers} from "../../lib/picture-groups";
 import type {panels as authored} from "./library";
 
@@ -71,7 +72,7 @@ function gallery<T>(files:Loaders<T>){
   const loaded=new Map<Key,Panel>();
   const entries=(Object.keys(files) as Key[]).map(name=>{
     const load=files[name] as ()=>Promise<{default:Panel}>;
-    const Deferred=lazy(load);
+    const Deferred=loadPicture(String(name),load,module=>module.default);
     function Picture(props:Record<string,unknown>){
       const [View]=useState(()=>loaded.get(name)??Deferred);
       return <View {...props}/>;

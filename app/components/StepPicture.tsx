@@ -1,3 +1,4 @@
+import {PictureLoading} from "./PictureStatus";
 import type {Step,StepDrawing} from "../content/lessons";
 import {distinctSteps} from "../lib/step-heading";
 import {Suspense,type ComponentType} from "react";
@@ -7,7 +8,7 @@ import {pictureGroup} from "../lib/picture-groups";
 export function picture(drawing:StepDrawing,key:string|number){
   // The group is selected from this very drawing's discriminant.
   const Panel=renderers[pictureGroup[drawing.kind]] as ComponentType<{drawing:StepDrawing}>;
-  return <Suspense key={key} fallback={<p role="status">図を読み込んでいます。</p>}>
+  return <Suspense key={key} fallback={<PictureLoading/>}>
     <Panel drawing={drawing}/>
   </Suspense>;
 }
