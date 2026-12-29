@@ -1847,6 +1847,8 @@ export async function sampleLinked(svg,{kind,task}){
       const s=phase(.08,.4)-(task.mode==="return"?phase(.59,.93):0),balls=all("[data-token]");
       const n=task.red+task.blue;
       check(balls.length===2*n&&math.length===2,"missing balls or proportions");
+      check(svg.textContent.includes("赤の割合")&&!svg.textContent.includes("次に赤"),
+        "temporary contents are not the probability after replacement");
       math.forEach((f,i)=>{
         const row=balls.slice(n*i,n*i+n),drawn=i===0?0:n-1;
         row.forEach((ball,j)=>{
@@ -1858,7 +1860,8 @@ export async function sampleLinked(svg,{kind,task}){
           return x>=78&&x<=266;
         });
         const red=remaining.filter(b=>b.dataset.token==="red").length;
-        check(f===`\\dfrac${red}${remaining.length}`,"fraction does not match remaining balls");
+        const arg=n=>n<10?n:"{"+n+"}";
+        check(f===`\\dfrac${arg(red)}${arg(remaining.length)}`,"fraction does not match remaining balls");
       });
     }else{
       all("[data-card]").forEach((card,i)=>{

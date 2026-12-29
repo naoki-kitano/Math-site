@@ -44,7 +44,7 @@ function AfterFirst({t,task}:{t:number;task:ReplacementTask}){
   return <svg data-time={t} role="img" viewBox="0 0 366 170" aria-label={label}>
     <Label x={27} y={18} words="最初" width={54}/>
     <Label x={172} y={18} words="袋の中" width={88}/>
-    <Label x={331} y={18} words="次に赤" width={70}/>
+    <Label x={320} y={18} words="赤の割合" width={92}/>
     {rows.map(({drawn,x,contents,name},i)=>{
       const y=66+i*65;
       return <g key={name} data-after={i?"blue":"red"}>
@@ -56,7 +56,7 @@ function AfterFirst({t,task}:{t:number;task:ReplacementTask}){
             <circle cx={drawn===j?x:100+j*dx} cy={y} r={r} fill={isRed?red:"#deecff"} stroke={isRed?red:blue} strokeWidth="2"/>
           </g>;
         })}
-        <Label x={331} y={y} height={58} tex={drawFraction(contents.red,contents.total)} color={ink}/>
+        <Label x={324} y={y} height={58} tex={drawFraction(contents.red,contents.total)} color={ink}/>
       </g>;
     })}
   </svg>;

@@ -451,7 +451,7 @@ function afterBlue(bag: Bag) {
             );
           })}
           {t > 0 && <>
-            {words([252, 109], "袋の中の赤")}
+            {words([252, 109], "赤の割合")}
             <foreignObject x={209} y={119} width={86} height={47}>
               <div style={{textAlign:"center", color:ink, fontSize:17}}>
                 <MathText text={`$\\dfrac{${rest.red}}{${rest.total}}$`}/>
