@@ -255,7 +255,7 @@ export async function sampleLinked(svg,{kind,task}){
       check(labels.length===(task.mode==="times"?14:12),"lost a record or an endpoint");
     }else if(kind==="pyramid-section"){
       const pos=val(svg,"data-time");
-      check(labels.length===(task.mode==="plan"?9:pos<=.17?6:pos>=.86?7:4),"missing section lengths");
+      check(labels.length===(task.mode==="plan"?(pos<.4?7:9):pos<=.17?6:pos>=.86?7:4),"missing section lengths");
     }else if(kind==="heights"){
       const x=val(svg,"data-time"),n={inside:x>=.87?8:6,outside:x>=.87?8:6,survey:7,tower:9,diagonal:4+(x>=.28)+(x>=.56)+(x>=.9)};
       check(labels.length===n[task.mode],"missing dimensions");
@@ -1280,16 +1280,39 @@ export async function sampleLinked(svg,{kind,task}){
       const el=required("[data-"+name+"]");
       return Math.hypot(val(el,"x2")-val(el,"x1"),val(el,"y2")-val(el,"y1"));
     };
+    const labels=all("[data-tex]").map(n=>n.dataset.tex);
+    const half=task.side/2;
     if(task.mode==="plan"){
-      compare(length("center")/28,3*run(.06,.4));
-      compare(length("half")/28,3*run(.06,.4));
-      compare(length("radius")/28,Math.sqrt(18)*run(.51,.9));
+      const unit=168/task.side;
+      compare(length("center")/unit,half*run(.06,.4));
+      compare(length("half")/unit,half*run(.06,.4));
+      compare(length("radius")/unit,Math.hypot(half,half)*run(.51,.9));
+      check(labels[6]===String(task.side),"wrong side of square");
+      if(t>=.4)check(labels[7]===String(half)&&labels[8]===String(half),"two different halves");
     }else{
-      const shift=3*run(.17,.86);
-      compare(length("start")/36,5);
-      compare(length("shared")/36,4);
-      compare(length("run")/36,Math.sqrt(9+shift*shift));
-      compare(length("slope")/36,Math.sqrt(25+shift*shift));
+      // Read the scale from the rendered altitude, independently of the
+      // camera. OMP and VOP must both remain right triangles as P moves.
+      const unit=length("shared")/task.height,shift=half*run(.17,.86);
+      check(labels[2]===String(task.height),"wrong common height");
+      compare(length("start")/unit,Math.hypot(task.height,half));
+      compare(length("run")/unit,Math.hypot(half,shift));
+      compare(length("slope")/unit,Math.hypot(task.height,half,shift));
+      if(t<=.17||t>=.86){
+        const amount=tex=>{
+          const match=/^(\d*)\\sqrt\{(\d+)\}$/.exec(tex);
+          return match?Number(match[1]||1)*Math.sqrt(Number(match[2])):Number(tex);
+        };
+        // The length belongs to the whole visible base. Keep M on a
+        // separate line, especially when the base is short relative to VO.
+        const base=required("[data-run]");
+        const boxes=all("foreignObject");
+        const caption=boxes.at(-2);
+        const midpoint=boxes[3];
+        compare(val(caption,"x")+val(caption,"width")/2,(val(base,"x1")+val(base,"x2"))/2);
+        check(labels[3]==="M"&&val(midpoint,"y")+val(midpoint,"height")<val(caption,"y"),"M beside base length");
+        compare(amount(labels.at(-2)),Math.hypot(half,shift));
+        compare(amount(labels.at(-1)),Math.hypot(task.height,half,shift));
+      }
     }
   }
   function classGroups(t){

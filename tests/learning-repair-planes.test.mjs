@@ -74,3 +74,52 @@ test("an operation first needed in the second example follows the first guided e
     assert.throws(()=>lessonPath({...lesson,examples:[...lesson.examples,lesson.examples[1]]},bank,true),/Operation/);
   }
 });
+
+test("square-pyramid sections keep the altitude and turn OM into OA, also for a tall pyramid",async()=>{
+  const {pyramidSection,pyramidLengths}=await loadContent("../lib/square-pyramid");
+  const tall={side:10,height:12};
+  assert.deepEqual(pyramidLengths(tall),{half:5,radius:"5\\sqrt{2}",faceHeight:"13",edge:"\\sqrt{194}"});
+  for(const model of [tall,{side:6,height:4},{side:8,height:3},{side:2,height:2},{side:12,height:5}]){
+    const {side,height}=model;
+    const head=pyramidSection(model,0);
+    const u=head.scale;
+    assert.ok(u>0&&u*height<=133+1e-10);
+    for(let i=0;i<=100;i++){
+      const {run,scale}=pyramidSection(model,i/100);
+      near(scale,u);
+      const p=[-side*i/200,-side/2];
+      near(run,between(p,[0,0]));
+      near(Math.hypot(run,height),Math.hypot(...p,height));
+      assert.ok(run*u<=171);
+    }
+  }
+});
+
+test("a square-pyramid prompt, two diagrams and both answers use the same dimensions, including chapter copies",async()=>{
+  const {lessons,questionBank}=await loadContent("lessons");
+  const qs=questionBank.filter(q=>q.id.includes("m1-space-triangles-pyramid-section-"));
+  const example=lessons.find(l=>l.slug==="m1-space-triangles").examples.find(e=>e.id==="pyramid-section");
+  const measure=tex=>{
+    const radical=/^(\d*)\\sqrt\{(\d+)\}$/.exec(tex);
+    return radical?Number(radical[1]||1)*Math.sqrt(Number(radical[2])):Number(tex);
+  };
+  assert.equal(qs.length,8);
+  for(const q of [example,...qs]){
+    const side=Number(q.prompt.match(/一辺は \$(\d+)\$/)?.[1]);
+    const height=Number(q.prompt.match(/VO=(\d+)/)?.[1]);
+    const [plan,face,edge]=q.steps;
+    assert.deepEqual(plan.drawing,{kind:"pyramid-section",task:{mode:"plan",side,height}});
+    assert.deepEqual(edge.drawing,{kind:"pyramid-section",task:{mode:"align",side,height}});
+    assert.ok(plan.text.includes(`OM=AM=${side/2}`));
+    assert.match(plan.text,/二等分/);
+    assert.match(face.text,/中点/);
+    assert.match(edge.text,/重ね/);
+    assert.ok(!plan.tex.includes("VM")&&!plan.tex.includes("VA")&&!face.tex.includes("VA"));
+    if(q===example)continue;
+    const [,vm,va]=q.answer.match(/^\$VM=([^,]+),\\ VA=([^$]+)\$/);
+    near(measure(vm),Math.hypot(height,side/2));
+    near(measure(va),Math.hypot(height,side/2,side/2));
+    assert.ok(face.tex.endsWith("="+vm)&&edge.tex.endsWith("="+va));
+    assert.equal(q.answerInSteps,true);
+  }
+});

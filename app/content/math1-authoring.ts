@@ -7,7 +7,7 @@ export type MathOneLesson = Omit<Lesson, "subject" | "examples"> & {
 };
 export type QuestionDraft = {
   key: string; family: string; prompt: string; answer: string;
-  first?:Step; answerPlot?:Exercise["answerPlot"];
+  first?:Step; steps?:Step[]; answerPlot?:Exercise["answerPlot"];
   hint: string; working: string; sameCalculation?: string; answerInWorking?:true;
 };
 export type LessonDraft = Omit<MathOneLesson, "subject" | "chapter" | "guidedAfterExamples">;
@@ -17,7 +17,7 @@ export function defineMathOneLesson(lesson: LessonDraft, questions: Record<Exerc
     for (const q of questions[stage]) exercises.push({
       id: `${lesson.slug}-${q.key}-v1`, lesson: lesson.slug, stage,
       family: q.family, kind: "paper", prompt: q.prompt, answer: q.answer,
-      hints: [q.hint], steps: [...(q.first?[q.first]:[]),{title:"考えて進める",text:q.working}],
+      hints: [q.hint], steps: q.steps??[...(q.first?[q.first]:[]),{title:"考えて進める",text:q.working}],
       ...(q.answerPlot && {answerPlot:q.answerPlot}),
       repair: q.family, ...(q.answerInWorking && {answerInSteps:true}), ...(q.sameCalculation && {sameCalculation: q.sameCalculation}),
     });

@@ -65,7 +65,7 @@
   "m1-trigonometry-check-m1-sine-circumcircle-circumradius-1-v1": {"decision": "任意の反復", "reason": "一辺とその対角から外接円の半径を求める。直角の場合を単元と同じ値で確認する。", "digest": "c957eaf02daef015a81c0979"},
   "m1-trigonometry-check-m1-sine-circumcircle-radius-to-chord-1-v1": {"decision": "任意の反復", "reason": "半径と角が分かるとき、正弦定理を使って対辺を求める手順の反復。", "digest": "6bedcd4849da5277fd193bad"},
   "m1-trigonometry-check-m1-space-triangles-line-plane-angle-1-v1": {"decision": "同じ題材で別の判断", "reason": "空間対角線の長さから、底面との角を求める問いへ。底面への射影が作る角を選び直す。", "digest": "ddccb8d112ecb7b96f4aa738"},
-  "m1-trigonometry-check-m1-space-triangles-pyramid-section-1-v1": {"decision": "任意の反復", "reason": "正方形を底面とする四角錐で必要な直角三角形を取り出す。同じ設定での反復。", "digest": "af677e484c71bbd2155244fc"},
+  "m1-trigonometry-check-m1-space-triangles-pyramid-section-1-v1": {"decision": "任意の反復", "reason": "底面の一辺8、高さ3の同じ四角錐で、辺の中点と頂点を通る二つの断面をもう一度比べる。章末の任意問題。", "digest": "b20ceb109f42387547a57583"},
   "m1-trigonometry-check-m1-triangle-area-height-and-area-1-v1": {"decision": "任意の反復", "reason": "挟角から高さを求め、面積につなぐ手順の反復。", "digest": "502899fad32474b08b71c941"},
   "m1-trigonometry-check-m1-triangle-choice-ssa-candidates-1-v1": {"decision": "任意の反復", "reason": "二辺とその一方の対角から三角形が何通りできるかを、同じ条件で再確認する。", "digest": "e0cf8e995fb9d82c7c85a52b"},
   "m1-trigonometry-check-m1-trig-coordinates-coordinate-ratios-1-v1": {"decision": "任意の反復", "reason": "半径と点の座標から三角比を読む。同じ点のため別の配置での理解は測らない。", "digest": "24fdd00428328c9005b678bf"},

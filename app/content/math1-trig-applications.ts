@@ -1,3 +1,5 @@
+import {pyramidExample,pyramidLengths,type SquarePyramid} from "../lib/square-pyramid";
+import type {Step} from "./lessons";
 import {trigTopic as topic,m,w,anglePrep,proportionPrep,lengthPrep,fraction,root,specialValues,repairCases} from "./math1-trig-authoring";
 import {addPair,type Worked} from "./math1-topic";
 export const areaCases:[number,number,30|60|90|120|150][]=[[4,5,30],[3,6,60],[5,8,90],[4,6,120],[6,7,150],[2,9,30],[4,8,60],[3,8,120]];
@@ -81,10 +83,28 @@ function cuboid(a:number,b:number,h:number):Worked{
  const d2=a*a+b*b,n=d2+h*h;
  return w(m`直方体 $ABCD\text{-}EFGH$ で、$E,F,G,H$ は順に $A,B,C,D$ の真上にあります。$AB=${a},BC=${b},CG=${h}$ のとき、底面の対角線 $AC$ と空間の対角線 $AG$ を求めなさい。`,m`$AC=${root(d2)},\ AG=${root(n)}$。`,"底面で一つの直角三角形を解き、その対角線と高さを含む直角三角形を取り出します。",m`底面で $AC^2=${a}^2+${b}^2=${d2}$。$CG$ は底面に垂直なので $\angle ACG=90^\circ$。断面の三角形 $ACG$ で $AG^2=AC^2+CG^2=${d2}+${h*h}=${n}$。長さは正なので $AC=${root(d2)},AG=${root(n)}$。`);
 }
-function pyramid(side:number,h:number):Worked{
- const half=side/2,slant2=half*half+h*h,edge2=side*side/2+h*h;
- return w(m`正方形 $ABCD$ を底面とする四角錐で、一辺は $${side}$。頂点 $V$ は底面の中心 $O$ の真上にあり、$VO=${h}$ です。辺 $AB$ の中点を $M$ として、側面の高さ $VM$ と側辺 $VA$ を求めなさい。`,m`$VM=${root(slant2)},\ VA=${root(edge2)}$。`,"側面の高さには辺の中点、側辺には底面の頂点を結ぶ断面を使います。",m`$OM=${half}$。$O$ は底面の対角線 $AC$ の中点なので、$OA=\frac{AC}{2}$。三平方の定理より $OA^2=\frac{${side}^2+${side}^2}{4}=${side*side/2}$。$VO$ は底面に垂直なので、三角形 $VOM,VOA$ は $O$ で直角です。$VM^2=${h}^2+${half}^2=${slant2}$、$VA^2=${h}^2+${side*side/2}=${edge2}$。長さは正なので $VM=${root(slant2)},VA=${root(edge2)}$。`);
+function pyramid({side,height:h}:SquarePyramid):Worked & {steps:Step[]}{
+ const {half,radius,faceHeight,edge}=pyramidLengths({side,height:h});
+ const prompt=m`正方形 $ABCD$ を底面とする四角錐で、一辺は $${side}$。頂点 $V$ は底面の中心 $O$ の真上にあり、$VO=${h}$ です。辺 $AB$ の中点を $M$ として、側面の高さ $VM$ と側辺 $VA$ を求めなさい。`;
+ const steps:Step[]=[
+  {title:"底面を上から見る",
+   text:m`一辺 $${side}$ の正方形を縦横に二等分すると、$OM=AM=${half}$。$OA$ は直角三角形 $OMA$ の斜辺です。`,
+   tex:m`\textcolor{#936114}{OA}=\sqrt{${half}^2+${half}^2}=\textcolor{#936114}{${radius}}`,
+   drawing:{kind:"pyramid-section",task:{mode:"plan",side,height:h}}},
+  {title:"側面の高さ",
+   text:m`$V$ は底面の中心の真上なので $VA=VB$。二等辺三角形 $VAB$ の高さは、中点 $M$ に引く $VM$ です。$VO$ は底面に垂直なので $OM$ と直角です。`,
+   tex:m`VM=\sqrt{\textcolor{#176c82}{${h}}^2+\textcolor{#936114}{${half}}^2}=${faceHeight}`},
+  {title:"側辺",
+   text:m`$VO$ は $OA$ とも直角です。二つの断面を $VO$ で重ねると、底辺が $OM$ から $OA$ に替わります。`,
+   tex:m`VA=\sqrt{\textcolor{#176c82}{${h}}^2+(\textcolor{#936114}{${radius}})^2}=${edge}`,
+   drawing:{kind:"pyramid-section",task:{mode:"align",side,height:h}}},
+ ];
+ // The compact repair and the diagrams use the same calculation.
+ const working=steps.map(step=>step.text+" $"+step.tex+"$。").join("\n");
+ return Object.assign(w(prompt,m`$VM=${faceHeight},\ VA=${edge}$。`,
+  "側面の高さには辺の中点、側辺には底面の頂点を結ぶ断面を使います。",working),{steps});
 }
+const sectionExample=pyramid(pyramidExample);
 export const spaceTriangles=topic("m1-space-triangles","空間図形の中の三角形","どの点を結べば、求める長さを含む直角三角形ができるだろう？",[
  m`立体の図は紙の上に斜めに描くため、直角も鋭角に見えることがあります。見た目の角度ではなく、底面や高さの条件から、同じ平面上の三角形を取り出します。`,
  m`直方体の底面の対角線と、底面に垂直な辺を含む断面は長方形です。その半分の直角三角形を使えば、立体の対角線を求められます。まず底面、次に断面、と二回に分けます。`,
@@ -96,12 +116,9 @@ export const spaceTriangles=topic("m1-space-triangles","空間図形の中の三
     {title:"",text:m`$G$ の真下は $C$。まず底面の直角三角形 $ABC$ で、斜辺 $AC$ を求めます。`,tex:m`\textcolor{#176c82}{AC}=\sqrt{12^2+16^2}=\textcolor{#176c82}{20}`,drawing:{kind:"box-section",task:{sides:[12,16,15],plane:0}}},
     {title:"",text:m`$CG$ は底面に垂直なので、$AC$ とも直角です。断面では $AC$ が直角をはさむ一辺になります。`,tex:m`AG=\sqrt{\textcolor{#176c82}{20}^2+\textcolor{#936114}{15}^2}=25`,drawing:{kind:"box-section",task:{sides:[12,16,15],plane:1}}},
   ]},items:[cuboid(3,4,5),cuboid(2,3,6),cuboid(6,8,4),cuboid(1,2,2),cuboid(4,4,2),cuboid(2,2,2)]},
- {id:"pyramid-section",title:"側面の高さと側辺を区別",why:"中点へ結ぶ断面と、頂点へ結ぶ断面では底面側の長さが違います。",sample:pyramid(6,4),
-  example:{title:"側面の高さと側辺",prompt:m`四角錐の底面は一辺 $6$ の正方形 $ABCD$。頂点 $V$ は中心 $O$ の真上で $VO=4$ です。$AB$ の中点を $M$ として、側面の高さ $VM$ と側辺 $VA$ を求めなさい。`,steps:[
-    {title:"",text:m`底面で $OM=AM=3$。$OA$ は直角三角形 $OMA$ の斜辺です。`,tex:m`\textcolor{#936114}{OA}=\sqrt{3^2+3^2}=\textcolor{#936114}{3\sqrt2}`,drawing:{kind:"pyramid-section",task:{mode:"plan"}}},
-    {title:"",text:m`$VA=VB$ なので、$M$ に引く $VM$ が側面の高さです。$VO$ は底面に垂直で、$OM$ と直角です。`,tex:m`VM=\sqrt{\textcolor{#176c82}{4}^2+\textcolor{#936114}{3}^2}=5`},
-    {title:"",text:m`高さは $VO$ のまま、底辺が $OM$ から $OA$ に替わります。`,tex:m`VA=\sqrt{\textcolor{#176c82}{4}^2+(\textcolor{#936114}{3\sqrt2})^2}=\sqrt{34}`,drawing:{kind:"pyramid-section",task:{mode:"align"}}},
-  ]},items:[pyramid(8,3),pyramid(4,2),pyramid(6,3),pyramid(10,12),pyramid(2,2),pyramid(8,6)]},
+ {id:"pyramid-section",title:"側面の高さと側辺を区別",why:"中点へ結ぶ断面と、頂点へ結ぶ断面では底面側の長さが違います。",sample:sectionExample,
+  example:{title:"側面の高さと側辺",prompt:sectionExample[0],steps:sectionExample.steps},
+  items:[[8,3],[4,2],[6,3],[10,12],[2,2],[8,6]].map(([side,height])=>pyramid({side,height}))},
 ],[lengthPrep,proportionPrep]);
 addPair(spaceTriangles,"line-plane-angle","対角線と底面のなす角",m`直方体 $ABCD\text{-}EFGH$ で上の頂点は下の同じ順の頂点の真上です。$AG$ を底面へ写すと $AC$ なので、求める角は断面の $\angle GAC$。`,[
  w(m`直方体 $ABCD\text{-}EFGH$ で上の頂点は下の同じ順の頂点の真上です。$AB=3,BC=4,CG=5$ のとき、$AG$ と底面 $ABCD$ のなす角 $\theta$ を求めなさい。`,m`$\theta=45^\circ$。`,"底面への垂直な投影を探し、断面の直角三角形で正接を考えます。",m`$AC=\sqrt{3^2+4^2}=5$。$AG$ の底面への投影は $AC$ なので $\theta=\angle GAC$。$\tan\theta=\frac{CG}{AC}=1$、$0^\circ<\theta<90^\circ$ より $\theta=45^\circ$。`),
