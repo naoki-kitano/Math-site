@@ -1,3 +1,4 @@
+import {indexDemo} from "../lib/sequence-intro";
 import {termAt,termExpression,type IndexedRule,type TermRule} from "../lib/sequence-steps";
 import {compareNumberAndTerm,indexedExamples,gapExample} from "./mathb-term-examples";
 import {walk,type DifferenceWalk} from "./difference-walk";
@@ -164,8 +165,9 @@ function weighted(n:number,half=false){
 // The first walk must not extend the square numbers visible in the lesson.
 const oddWalk=difference({index:5,first:10,offset:-1});
 const indexed=indexedExamples({index:4,step:-3,constant:21});
+const firstTerms=indexDemo.terms.slice(0,indexDemo.index).map(({n,value})=>`a_{${n}}=${value}`).join(",");
 export const sequenceBanks=[
- B(chapter,"sequence-terms","項と添字","何番目かと、その場所にある数を区別します。",[m`順に並べた数を数列といいます。$n$ は正の整数で、$a_1$ を初項といいます。$a_n$ は第 $n$ 項で、$a$ と $n$ の積ではありません。`,m`$a_n=2n-1$ なら $a_1=1,a_2=3,a_3=5$。$a_{n+1}$ は一つ後の項、$a_n+1$ は今の項に $1$ を足した数です。`],"添字を先に読み、一般項の文字へ代入します。",[
+ B(chapter,"sequence-terms","項と添字","何番目かと、その場所にある数を区別します。",[m`順に並べた数を数列といいます。$n$ は正の整数で、$a_1$ を初項といいます。$a_n$ は第 $n$ 項で、$a$ と $n$ の積ではありません。`,m`$a_n=${indexDemo.formula}$ なら $${firstTerms}$。$a_{n+1}$ は一つ後の項、$a_n+1$ は今の項に $1$ を足した数です。`],"添字を先に読み、一般項の文字へ代入します。",[
   {...S("term","指定された項","添字が表す場所を決めます。",terms.map(item=>term(item))),
    example:indexed.read},
   {...S("next","一つ後の項","添字全体を代入します。",terms.map(item=>term(item,true))),

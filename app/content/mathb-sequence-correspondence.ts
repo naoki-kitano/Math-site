@@ -1,21 +1,24 @@
+import {indexDemo,arithmeticDemo,squareDemo,ratioDemo} from "../lib/sequence-intro";
 import type {FormulaLesson, FormulaStep} from "./formula-correspondence";
 
 const m = String.raw;
 const step = (label: string, text: string, ...formulas: string[]): FormulaStep => ({label, text, formulas});
 function frame(label: string, text: string, kind: string, stage: number, animated = false): FormulaStep {
-  return {label, text, formulas: [], diagram: {kind: "mb-sequence-" + kind, stage, animated}};
+  return {label, text, formulas: [], diagram: {kind: "mb-sequence-" + kind, stage, animated, ...(kind==="indices"?{beforeText:true}:{})}};
 }
 function lesson(title: string, steps: FormulaStep[]): FormulaLesson {
   return {title, goal: steps[0].text, check: "", steps};
 }
 
+const {index:n}=indexDemo;
+const displayed=arithmeticDemo.values.length;
 export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
   "mb-sequence-terms": lesson("番号を決めて、項を読む", [
-    frame("番号と値", m`数を順に並べたものが数列です。$a_n$ は第 $n$ 項、$a_1$ は初項です。$a_n=2n-1$ なら、第 $3$ 項は $n=3$ を入れて求めます。`, "indices", 0),
-    frame("一つ後の番号", m`$a_{3+1}$ は番号を一つ進めた第 $4$ 項。$a_3+1$ は第 $3$ 項の値に $1$ を足した数です。`, "indices", 1, true),
+    frame("番号と値", m`数を順に並べたものが数列です。$a_n$ は第 $n$ 項、$a_1$ は初項です。式に $n=${n}$ を入れると、第 $${n}$ 項が分かります。`, "indices", 0),
+    frame("一つ後の番号", m`$a_{${n}+1}$ は番号を一つ進めた第 $${n+1}$ 項。$a_{${n}}+1$ は第 $${n}$ 項の値に $1$ を足した数です。`, "indices", 1, true),
   ]),
   "mb-arithmetic": lesson("項の間にある区間を数える", [
-    frame("公差を足す回数", m`等差数列では隣り合う項の差が一定です。この差を公差 $d$ といいます。図では $d=2$。初項から第 $4$ 項までに $3$ 回足します。`, "gaps", 0),
+    frame("公差を足す回数", m`等差数列では隣り合う項の差が一定です。この差を公差 $d$ といいます。図では $d=${arithmeticDemo.gaps[0]}$。初項から第 $${displayed}$ 項までに $${displayed-1}$ 回足します。`, "gaps", 0),
     step("離れた二項", m`$i<j$ のとき、第 $i$ 項から第 $j$ 項までに公差を $j-i$ 回足します。公差が負でも同じ式です。`, m`a_j-a_i=(j-i)d`, m`a_n=a_1+(n-1)d`),
   ]),
   "mb-arithmetic-sum": lesson("逆順の和を重ねる", [
@@ -24,7 +27,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     step("二枚分から一枚分へ", m`一般の等差数列でも、片方が公差だけ増えると相手は同じだけ減ります。各組の和は一定です。`, m`2S_n=n(a_1+a_n)`, m`S_n=\frac{n(a_1+a_n)}{2}`),
   ]),
   "mb-geometric": lesson("項の値を同じ倍率で動かす", [
-    frame("公比と符号", m`等比数列で毎回掛ける一定の数を公比 $r$ といいます。図では $r=-2$。符号が交互に変わり、絶対値は $2$ 倍ずつになります。`, "ratio", 0),
+    frame("公比と符号", m`等比数列で毎回掛ける一定の数を公比 $r$ といいます。図では $r=${ratioDemo.ratio}$。符号が交互に変わり、絶対値は $${Math.abs(ratioDemo.ratio)}$ 倍ずつになります。`, "ratio", 0),
     step("倍率を掛けた回数", m`初項から第 $n$ 項までに公比を $n-1$ 回掛けます。$r\ne0$ なら、その回数を指数にできます。`, m`a_n=a_1r^{n-1}`),
     step("公比が0のとき", m`公比が $0$ なら、$a_{n+1}=0\cdot a_n$ なので第 $2$ 項からすべて $0$ です。前の項が $0$ のとき、割り算で公比は求められません。`),
   ]),
@@ -47,7 +50,7 @@ export const mathBSequenceCorrespondence: Record<string, FormulaLesson> = {
     step("立方和の形", m`三角数 $T_k=1+\cdots+k=\frac{k(k+1)}2$ では、$T_k-T_{k-1}=k$、$T_k+T_{k-1}=k^2$。二式を掛けてから足すと、最後の平方だけが残ります。`, m`T_k^2-T_{k-1}^2=k^3`, m`\sum_{k=1}^n k^3=T_n^2\quad(T_0=0)`),
   ]),
   "mb-differences": lesson("差を項の間に置く", [
-    frame("増えた量", m`次の項から前の項を引いた差を並べたものが階差数列です。$1,4,9,16$ なら、差は順に $3,5,7$ です。`, "gaps", 1),
+    frame("増えた量", m`次の項から前の項を引いた差を並べたものが階差数列です。$${squareDemo.values.join(",")}$ なら、差は順に $${squareDemo.gaps.join(",")}$ です。`, "gaps", 1),
     step("初項に差を足す", m`$n\ge2$ のとき、第 $n$ 項へ進む最後の一歩は $a_{n-1}$ から $a_n$。初項に $n-1$ 個の差を足します。`, m`a_n=a_1+\sum_{k=1}^{n-1}(a_{k+1}-a_k)`),
   ]),
   "mb-partial-fractions": lesson("通分後の分子から係数を決める", [

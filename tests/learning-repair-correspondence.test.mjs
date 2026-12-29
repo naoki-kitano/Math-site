@@ -287,3 +287,33 @@ test("read a sequence by index and in reverse without revealing the answer in th
     assert.throws(()=>compareNumberAndTerm(rule));
   }
 });
+
+test("the introductory table moves the index while adding to the original value",async()=>{
+  const {indexDemo,indexTable,differences}=await loadContent("../lib/sequence-intro");
+  const {lessons:all}=await loadContent("lessons");
+  const intro=all.find(l=>l.slug==="mb-sequence-terms").introduction.join("");
+  assert.ok(intro.includes("a_n="+indexDemo.formula)&&intro.includes("a_{3}=5"));
+  const [read,change]=lessons["mb-sequence-terms"].steps;
+  assert.ok(read.diagram.beforeText&&change.diagram.beforeText&&read.text.includes("n=3"));
+  assert.ok(change.text.includes("a_{3+1}")&&change.text.includes("a_{3}+1"));
+  const formulas=html=>[...html.matchAll(/data-tex="([^"]+)"/g)].map(m=>m[1]);
+  for(const reduced of [false,true]){
+    const [first,second]=frames("mb-sequence-terms",reduced);
+    const table=["a_n=2n-1","a_{1}","1","a_{2}","3","a_{3}","5","a_{4}","7"];
+    assert.deepEqual(formulas(first),[...table,"a_{3}=2\\times3-1=5"]);
+    assert.deepEqual(formulas(second),[...table,"a_{3+1}=a_{4}=7","a_{3}+1=5+1=6"]);
+    assert.match(first,/translateX\(200%\)/);
+    assert.match(second,/translateX\(300%\)/);
+    assert.match(second,/data-add="true".*?data-tex="5".*?data-selected="true".*?data-tex="a_\{4\}"/);
+    for(const [slug,row] of [
+      ["mb-arithmetic",["3","+2","5","+2","7","+2","9"]],
+      ["mb-differences",["1","+3","4","+5","9","+7","16"]],
+      ["mb-geometric",["2","\\times(-2)","-4","\\times(-2)","8","\\times(-2)","-16"]],
+    ])assert.deepEqual(formulas(frames(slug,reduced)[0]),row);
+  }
+  const changed=indexTable({step:-3,constant:11,index:2});
+  assert.deepEqual(changed.terms.map(t=>t.value),[8,5,2,-1]);
+  assert.deepEqual([changed.here,changed.next,changed.added],[5,2,6]);
+  assert.deepEqual(differences([5,2,-1,-4]).operations,["-3","-3","-3"]);
+  assert.throws(()=>indexTable({step:-3,constant:11,index:4}));
+});

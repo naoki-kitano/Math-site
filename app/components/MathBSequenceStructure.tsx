@@ -1,3 +1,4 @@
+import {indexDemo,arithmeticDemo,squareDemo,ratioDemo} from "../lib/sequence-intro";
 import {Formula} from "./MathText";
 
 const m = String.raw;
@@ -6,13 +7,20 @@ const M = ({tex}: {tex: string}) => <Formula tex={tex}/>;
 const Result = ({tex}: {tex: string}) => <div className="mb-seq-result"><M tex={tex}/></div>;
 
 function IndexedTerms({stage}: {stage: number}) {
-  const selected = stage === 0 ? 2 : 3;
-  return <><div className="mb-seq-indices">
-    <div className="mb-seq-cursor" style={{transform: `translateX(${selected * 100}%)`}}/>
-    {[1, 2, 3, 4].map(n => <div key={n} className="mb-seq-index">
-      <M tex={`a_{${n}}`}/><M tex={String(2 * n - 1)}/>
+  const {index:n,here,next,added,terms,formula,substitution}=indexDemo;
+  const selected=n+(stage?1:0);
+  return <><M tex={`a_n=${formula}`}/>
+  <div className="mb-seq-indices">
+    <div className="mb-seq-cursor" style={{transform: `translateX(${(selected-1)*100}%)`}}/>
+    {terms.map(({n:i,value})=><div key={i} className="mb-seq-index" data-selected={selected===i||undefined}>
+      <M tex={`a_{${i}}`}/>
+      <span data-add={stage===1&&i===n||undefined}><M tex={String(value)}/></span>
     </div>)}
-  </div><Result tex={stage === 0 ? "a_3=5" : m`a_{3+1}=7,\quad a_3+1=6`}/></>;
+  </div>
+  {stage===0?<Result tex={`a_{${n}}=${substitution}=${here}`}/>:<div className="mb-seq-comparison">
+    <M tex={`a_{${n}+1}=a_{${n+1}}=${next}`}/>
+    <M tex={`a_{${n}}+1=${here}+1=${added}`}/>
+  </div>}</>;
 }
 
 function Intervals({values, operations}: {values: number[]; operations: string[]}) {
@@ -173,8 +181,8 @@ export default function MathBSequenceStructure({kind,stage,reduce}: {kind: strin
   let picture;
   switch (name) {
     case "indices": picture = <IndexedTerms stage={stage}/>; break;
-    case "gaps": picture = <Intervals values={stage ? [1,4,9,16] : [3,5,7,9]} operations={stage ? ["+3","+5","+7"] : ["+2","+2","+2"]}/>; break;
-    case "ratio": picture = <Intervals values={[2,-4,8,-16]} operations={Array(3).fill(m`\times(-2)`)}/>; break;
+    case "gaps": picture = <Intervals {...(stage?squareDemo:arithmeticDemo)}/>; break;
+    case "ratio": picture = <Intervals {...ratioDemo}/>; break;
     case "pairs": picture = <StaircaseSum stage={stage}/>; break;
     case "geosum": case "weighted": case "cancel": case "reciprocals": case "partial": picture = <AlignRows kind={name} stage={stage}/>; break;
     case "shell": picture = <CubeShell stage={stage}/>; break;
