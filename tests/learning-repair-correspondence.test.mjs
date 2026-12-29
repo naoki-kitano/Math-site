@@ -123,6 +123,12 @@ test("use the same bag before a draw, then count the ordered outcomes for each p
       const q=successive(red,blue,mode),example=drawExample(bag,mode);
       assert.equal(q.answer,"$"+f(favourable.length,outcomes.length)+"$。");
       assert.ok(example.steps[0].tex.endsWith("="+f(favourable.length,outcomes.length)));
+      if(mixed){
+        const path=`\\frac{${red*blue}}{${denominator}}`;
+        assert.ok(q.steps[0].tex.endsWith("="+path));
+        assert.ok(q.steps[1].tex.endsWith("="+path));
+        assert.equal(q.steps[2].tex,path+"+"+path+"="+f(favourable.length,outcomes.length));
+      }
       for(const rendered of [q,example]){
         assert.ok(rendered.prompt.includes("赤玉 $"+red+"$ 個、青玉 $"+blue+"$ 個"));
         assert.equal(rendered.prompt.includes("戻して"),replace);
@@ -205,4 +211,17 @@ test("the first tree and simultaneous draws count outcomes from their own bag",(
     assert.equal(chances(html).filter(tex=>tex==="\\frac3{16}").length,k);
   }
   assert.deepEqual(lessons["ma-probability-tree"].steps.at(-1).formulas,["\\frac3{16}+\\frac3{16}=\\frac{3}{8}"]);
+});
+
+test("the reminder asks which part is left without revealing the proposed partition",async()=>{
+  const {exerciseById}=await loadContent("lessons");
+  const {localRepairFor}=await loadContent("local-repair");
+  for(const n of [2,7]){
+    const id="ma-space-construction-check-ma-construction-division-construct-ratio-"+n+"-v1";
+    const repair=localRepairFor(exerciseById[id]);
+    assert.ok(repair.text.includes("AP:AB=1:3"));
+    assert.ok(repair.text.includes("AP:PB=1:2"));
+    assert.doesNotMatch(repair.text,/2:3|2:5|3:4/);
+    assert.equal(repair.check,"");
+  }
 });

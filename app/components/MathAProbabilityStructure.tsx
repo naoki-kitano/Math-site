@@ -60,7 +60,7 @@ function Balls({stage,replace=false,reduce=true}:{stage:number;replace?:boolean;
  const {red:reds,blue:blues,total}=contentsAfterRed(replace?stage:0);
  const label=`袋の中は赤玉${reds}個、青玉${blues}個、全部で${total}個${replace&&stage===1?"。最初に引いた赤玉は袋の外":""}`;
  return <figure className="ma-bag" data-position={s} data-changing={!settled||undefined}>
-  <svg viewBox="0 0 320 162" role="img" aria-label={label}>
+  <svg viewBox="0 0 320 162" role="img" aria-label={settled?label:stage===1?"赤玉を取り出しています。":"赤玉を袋に戻しています。"}>
    {(replace||stage>0)&&<>
     <path d={`M${start} 52V43H${divider-2}V52`} stroke={red} strokeWidth="2.5" fill="none"/>
     {settled&&<BagLabel x={(start+divider-2)/2} y={20} text={`赤玉 $${reds}$ 個`} color={red}/>}

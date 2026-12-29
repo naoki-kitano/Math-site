@@ -142,9 +142,9 @@ export function successive(r:number,b:number,mode:DrawTask["mode"]):Q{
  different?"赤の後に青、青の後に赤という二経路を別々に求めて足します。":replace?"戻すので、二回目の全体も赤の数も元に戻ります。":"一回目が赤の枝では、全体も赤も一個ずつ減ります。",
  different?m`赤青は $${redBlue}$、青赤は $${blueRed}$。この二経路は重ならないので足し、$${f(num,den)}$。`:
  remaining+m`経路に沿って掛け、$${redRed}=${f(num,den)}$。`,num/den),"successive",[r,b,+replace,+different],different?[
-  {title:"赤の後に青",text:m`最初が赤だった後、青は $${afterRed.blue}$ 個、全体は $${afterRed.total}$ 個です。`,tex:m`${redBlue}=${f(selected[0].ways,den)}`},
-  {title:"青の後に赤",text:m`最初が青だった後、赤は $${afterBlue.red}$ 個、全体は $${afterBlue.total}$ 個です。`,tex:m`${blueRed}=${f(selected[1].ways,den)}`},
-  {title:replace?"玉を戻す場合":"玉を戻さない場合",text:"赤・青と青・赤は同時に起きないので、確率を足します。",tex:m`${f(selected[0].ways,den)}+${f(selected[1].ways,den)}=${f(num,den)}`,drawing},
+  {title:"赤の後に青",text:m`最初が赤だった後、青は $${afterRed.blue}$ 個、全体は $${afterRed.total}$ 個です。`,tex:m`${redBlue}=${fractionTex(selected[0].ways,den)}`},
+  {title:"青の後に赤",text:m`最初が青だった後、赤は $${afterBlue.red}$ 個、全体は $${afterBlue.total}$ 個です。`,tex:m`${blueRed}=${fractionTex(selected[1].ways,den)}`},
+  {title:replace?"玉を戻す場合":"玉を戻さない場合",text:"赤・青と青・赤は同時に起きないので、確率を足します。",tex:m`${fractionTex(selected[0].ways,den)}+${fractionTex(selected[1].ways,den)}=${f(num,den)}`,drawing},
  ]:[
   {title:"最初に赤を引いた後",text:remaining,...(mode==="red"?{}:{drawing})},
   {title:"一経路の確率",text:"最初が赤の確率に、その後も赤を引く確率を掛けます。",tex:m`${redRed}=${f(num,den)}`,...(mode==="red"?{drawing}:{})}

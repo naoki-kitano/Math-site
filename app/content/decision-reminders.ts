@@ -49,6 +49,12 @@ export const decisionReminders:FocusedRepair[]=[
     text:m`直方体の底面を $ABCD$ とすると、辺 $AB$ と $AD$ の両方に頂点 $A$ があります。二直線は $A$ で交わり、長方形の隣り合う辺なので垂直です。`,
   },
   {
+    ids:["ma-space-construction-check-ma-construction-division-construct-ratio-2-v1",
+      "ma-space-construction-check-ma-construction-division-construct-ratio-7-v1"],
+    title:"全体と残りの区間数",
+    text:m`$AP:PB=1:3$ を目指します。点 $A$ から半直線に同じ長さを $3$ 回取り、最後の印と $B$ を結びます。最初の印からその線に平行な直線を引くと、相似より $AP:AB=1:3$。残りは $3-1=2$ 区間なので、$AP:PB=1:2$ です。残りを $3$ 区間にするには、全体で $1+3=4$ 区間が必要です。`,
+  },
+  {
     ids:["ma-integers-check-ma-mathematics-activities-stone-strategy-1-v1", "ma-integers-check-ma-mathematics-activities-stone-strategy-7-v1"],
     title:"初手の後で手番を調べる",
     text:m`最後に石を取れば勝ちで、各回に $1$ 個か $2$ 個を取れます。先手が $10$ 個から $2$ 個を取ると残り $8$ 個。後手は $2$ 個取って $6$ 個を渡せます。その後も先手と合わせて毎回 $3$ 個ずつ取れば後手が勝ちます。`,
