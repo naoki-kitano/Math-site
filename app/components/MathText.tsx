@@ -1,10 +1,10 @@
 import katex from "katex";
 
-// In a list of short conditions, a break between conditions is more
-// useful than a break after '='. Restrict this to simple operands so that
+// Keep a short condition together and allow breaks between conditions.
+// Restrict this to simple operands so that
 // a comma in a point, decimal, nested argument or environment stays intact.
 function shortConditions(tex: string) {
-  if (!tex.includes(",") || !tex.includes("=")) return;
+  if (!tex.includes("=")) return;
   const list = tex.split(/(,\s*(?:\\(?: |,|;|:|q?quad(?![a-zA-Z])))?\s*)/);
   for (let i = 0; i < list.length; i += 2) {
     const line = list[i].replace(/\\angle(?![a-zA-Z])/g, "∠").replace(/\^\\circ(?![a-zA-Z])/g, "°").replace(/ /g, "");
@@ -20,13 +20,16 @@ function shortConditions(tex: string) {
 function inProse(tex: string) {
   const list = shortConditions(tex);
   if (list) return list;
+  // A constant left alone on the next line is easy to miss when
+  // comparing a completed square with the original polynomial.
+  if (/^\([a-zA-Z][+-]\d{1,2}\)\^2[+-]\d{1,2}$/.test(tex)) return "{" + tex + "}";
   if (!tex.includes("(") || /\\(?:text|verb|begin)/.test(tex)) return tex;
   return tex.replace(/\(([^()]+)\)/g, (factor, inside: string) => {
     // Estimate only short names and operands: e.g. a_n, x^2, \vec a, \frac12.
     // Leave nested and longer expressions free to use KaTeX's own breaks.
     const symbols = inside.replace(/\\(?:d?frac|sqrt|vec|overrightarrow)(?![A-Za-z])/g, "")
       .replace(/\{([a-zA-Z0-9]{1,2})\}/g, "$1").replace(/[ _^]/g, "");
-    return /^[a-zA-Z0-9]{1,2}[+-][a-zA-Z0-9]{1,2}$/.test(symbols) ? "({"+inside+"})" : factor;
+    return /^[a-zA-Z0-9]{1,2}[+=-][a-zA-Z0-9]{1,2}$/.test(symbols) ? "({"+inside+"})" : factor;
   });
 }
 

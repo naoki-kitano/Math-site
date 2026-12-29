@@ -25,8 +25,10 @@ const file=attempts=>({name:"records.json",mimeType:"application/json",buffer:Bu
 
 try{
   if(out)await mkdir(out,{recursive:true});
-  for(const [width,height] of [[390,664],[1100,800]]){
-    const page=await browser.newPage({viewport:{width,height},reducedMotion:"reduce",locale:"ja-JP"});
+  for(const [width,height] of [[320,568],[390,664],[1100,800]]){
+    const mobile=width<700;
+    const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,
+      reducedMotion:"reduce",locale:"ja-JP"});
     const errors=[];
     page.on("pageerror",e=>errors.push(e.message));
     page.on("response",res=>{if(res.status()>=400)errors.push(res.url());});
@@ -132,6 +134,14 @@ try{
       await page.locator(".review-start").waitFor();
       await wait();
       const entries=page.locator(".record-row");
+      // At 390 px the +4 of a proposed square used to break between
+      // the sign and the number. Inspect the painted line, not the TeX.
+      const split=await entries.locator(".record-prompt p .formula").evaluateAll(nodes=>{
+        const compact=["(x-5)^2+4","x=0","P(X=2)","x+6=9","\\angle C=65^\\circ"];
+        return nodes.filter(node=>compact.includes(node.dataset.tex)&&
+          [...node.getClientRects()].filter(rect=>rect.width>0).length!==1).map(node=>node.dataset.tex);
+      });
+      assert.deepEqual(split,[],"Split short formula at "+width);
       ids.push(...await entries.evaluateAll(els=>els.map(el=>el.id.slice(7))));
       assert.equal(await entries.getByText("新しい問いを解く",{exact:true}).count(),await entries.count());
       if(ids.length<all.length)await page.getByRole("button",{name:"次の10問"}).click();

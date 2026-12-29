@@ -39,6 +39,21 @@ test('conditions break at commas while each short equality keeps its right side'
    assert.doesNotMatch(render(t),/allowbreak|math-error/);
  }
 });
+test('the short equality, event or proposed square in a question stays intact at a line end',async()=>{
+ const {Formula}=await loadDisplay('MathText');
+ const render=(tex,prose=true)=>renderToStaticMarkup(React.createElement(Formula,{tex,prose}));
+ for(const t of ['x=0','x+6=9','P(X=2)',String.raw`\angle C=65^\circ`,'(x-5)^2+4','(x+3)^2-12']){
+   const html=render(t);
+   assert.ok(html.includes('data-tex="'+t+'"'));
+   assert.doesNotMatch(html,/math-error/);
+   assert.equal(html.match(/class="base"/g).length,1,t);
+   assert.ok(render(t,false).match(/class="base"/g).length>1,t);
+ }
+ for(const t of ['x^2-10x+4=(x-5)^2-21','P(X=2)+P(X=3)','12345x+6789y=12345']){
+   assert.ok(render(t).match(/class="base"/g).length>1,t);
+ }
+});
+
 test('lists of equations wrap between complete expressions without splitting TeX groups or moving labels',async()=>{
  const {Formula}=await loadDisplay('MathText');
  const render=(tex,props={})=>renderToStaticMarkup(React.createElement(Formula,{tex,display:true,equations:true,...props}));
