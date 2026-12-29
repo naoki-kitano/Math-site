@@ -425,11 +425,11 @@ function afterBlue(bag: Bag) {
     Array.from({length:n}, (_, i) => [x, 88 + (i - (n-1)/2) * Math.min(37, 56/Math.max(1,n-1))]);
   const balls = [...column(bag.red, 79), ...column(bag.blue, 153)];
   return view(
-    "青玉を引いた後の赤の確率",
+    "次に赤玉を引く確率",
     [
-      `赤玉 $${bag.red}$ 個と青玉 $${bag.blue}$ 個の袋から、毎回どの玉も等確率で引きます。最初が青玉なら、次に赤玉を引く確率は？`,
-      `青玉を戻さないと赤は $${outside.red}$ 個のまま、全体だけ $${outside.total}$ 個に減ります。次に赤を引く確率は $${chance(outside)}$ です。`,
-      `青玉を戻してよく混ぜると、全体は $${inside.total}$ 個に戻ります。次に赤を引く確率は $${chance(inside)}$ です。`,
+      `袋には赤玉 $${bag.red}$ 個と青玉 $${bag.blue}$ 個。毎回どの玉も等確率で引きます。引いた青玉を戻さない場合と戻す場合で、次に赤玉を引く確率は？`,
+      `青玉を戻さないと、赤玉は $${outside.red}$ 個のまま、全体だけ $${outside.total}$ 個に減ります。赤玉を引く確率は $${chance(outside)}$ です。`,
+      `青玉を戻すと、赤玉は同じ $${inside.red}$ 個でも、全体が $${inside.total}$ 個に増えます。赤玉を引く確率は $${chance(inside)}$ に下がります。`,
     ],
     (t) => {
       const p = t <= 1 ? t : 2 - t;

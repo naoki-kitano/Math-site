@@ -185,6 +185,8 @@ test("chapter and review copies carry the same draw conditions as their prompts"
 test("changing the first colour leaves the red count intact when a blue ball leaves the bag",async()=>{
   const {countingOperations}=await loadDisplay("../content/operations-a-counting");
   const scene=countingOperations["ma-replacement"];
+  assert.match(scene.frames[0],/等確率.*青玉を戻さない.*戻す.*次に赤玉/);
+  assert.doesNotMatch(scene.frames[0],/frac/);
   assert.ok(scene.frames[1].includes("\\frac{2}{3}"));
   assert.ok(scene.frames[2].includes("\\frac{2}{4}=\\frac{1}{2}"));
   for(let i=0;i<=100;i++){
