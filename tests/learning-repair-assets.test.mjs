@@ -22,3 +22,13 @@ test("the gallery and both lesson data modules use Vite IDs for either path sepa
   assert.deepEqual(invalidated,[id+"content/reader-index.ts",id+"content/reader-files.ts"]);
   assert.deepEqual(messages,[{type:"full-reload"}]);
 });
+
+test("a client script must never include the full authored question bank",async()=>{
+  const plugin=readerAssets();
+  assert.equal(plugin.applyToEnvironment({name:"client"}),true);
+  assert.equal(plugin.applyToEnvironment({name:"ssr"}),false);
+  for(const file of ["/src/app/content/lessons.ts","D:\\src\\app\\content\\lessons.ts?import"]){
+    const chunk={type:"chunk",fileName:"Review.js",moduleIds:["/src/app/content/reader-index.ts",file]};
+    await assert.rejects(plugin.generateBundle({},{"Review.js":chunk}),/Full question bank in client script Review\.js/);
+  }
+});

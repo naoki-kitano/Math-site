@@ -55,6 +55,14 @@ export function readerAssets(){
       }
     },
     async generateBundle(_,bundle){
+      // An accidental value import from any client component would ship
+      // the entire question bank again, even if all 466 files still exist.
+      for(const chunk of Object.values(bundle)){
+        if(chunk.type!=="chunk")continue;
+        if(chunk.moduleIds.some(id=>/\/app\/content\/lessons\.ts(?:\?|$)/.test(moduleId(id)))){
+          throw Error("Full question bank in client script "+chunk.fileName+". Use the lesson unit or record directory.");
+        }
+      }
       await emitPictureRetries(bundle,asset=>this.emitFile(asset));
     },
     configureServer(server){
