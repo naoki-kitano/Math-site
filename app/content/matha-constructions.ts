@@ -124,14 +124,14 @@ export function checkPartition(a:number,b:number,marks:number):Q {
   const {part,count}=spec,tail=count-part;
   const matches=part*b===tail*a;
   const decision=matches?"作れます。":"作れません。";
-  const correction=matches?"目標どおりです。":m`$PB$ を $${b}$ 区間分にするには、全体を $${a}+${b}=${a+b}$ 区間にします。`;
+  const correction=matches?"目標どおりです。":m`$${a}:${b}$ にするには、全体を $${a}+${b}=${a+b}$ 区間にします。`;
   return construction(spec,
-    m`線分 $AB$ を $AP:PB=${a}:${b}$ に内分します。`+ray+m`同じ長さを $${count}$ 回取りました。最後の点と $B$ を結び、$${part}$ 番目の印からそれに平行な直線を引くと、目標の内分点が作れますか。理由も答えなさい。`,
+    m`線分 $AB$ を $AP:PB=${a}:${b}$ に内分します。`+ray+m`同じ長さを $${count}$ 回取ります。最後の印を $C$ とし、$${part}$ 番目から $CB$ の平行線を引く方法の正誤と理由を答えなさい。`,
     m`最後の印に対応するのは、$PB$ と $AB$ のどちらですか。`,
     decision+m`全体が $${count}$ 区間だと、$AP:PB=${part}:${tail}$ になります。`+(!matches?correction:""),[
-      {title:"最後の印が表すもの",text:m`$${part}$ 番目を $D$、最後を $C$ とします。$AC$ 全体が $${count}$ 区間なので、$AD:AC=${part}:${count}$。`},
-      {title:"相似で比を移す",text:m`$D$ を通る $CB$ の平行線と $AB$ の交点が $P$ です。$\triangle ADP\sim\triangle ACB$ より $AP:AB=${part}:${count}$。`},
-      {title:"残りと比べる",text:m`$PB$ は $${count}-${part}=${tail}$ 区間分。$AP:PB=${part}:${tail}$ です。`+correction},
+      {title:"最後の印が表すもの",text:m`$${part}$ 番目の印を $D$ とします。$AC$ 全体が $${count}$ 区間なので、$AD:AC=${part}:${count}$。`},
+      {title:"相似で比を移す",text:m`平行線と $AB$ の交点を $P$ とします。$DP\parallel CB$ なので $\triangle ADP\sim\triangle ACB$。よって $AP:AB=AD:AC=${part}:${count}$。`},
+      {title:"残りと比べる",text:m`$PB$ は $${count}-${part}=${tail}$ 区間分なので、$AP:PB=${part}:${tail}$。`+correction},
     ],false);
 }
 
