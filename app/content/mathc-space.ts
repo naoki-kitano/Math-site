@@ -1,15 +1,11 @@
+import {sameFoot,recoverPoint} from "./mathc-plane-questions";
 import {root} from "./math1-trig-authoring";
 import {C,S,calculationSkill,m,q,nums,finish} from "./mathc-authoring";
 import {spaceAngle,planeMembership} from "./mathc-extra-skills";
 const chapter="空間ベクトル",sec=["座標と演算","点・直線・平面"];
 function coordinate(n:number,dist=false){
  const x=n,y=x===3?4:-2;
- if(!dist&&n===2){
-  const answer=m`どちらも $H(3,4,0)$、距離は $3$。$z$ 座標の絶対値が等しいからです。`;
-  return q(m`点 $P(3,4,-3)$、$Q(3,4,3)$ から $xy$ 平面に下ろした垂線の足を求め、平面までの距離が等しいかを式で確かめなさい。`,
-   answer,m`どちらの点でも、足を求めるときに変わるのは $z$ 座標だけです。`,
-   m`$x,y$ は共通で、足はどちらも $H(3,4,0)$。距離は $z$ 座標の差の絶対値なので、$PH=|-3-0|=3$、$QH=|3-0|=3$ です。`);
- }
+ if(!dist&&n===2)return sameFoot(3,4,3);
  const z=({4:-3,5:1,6:5,7:-2,8:4} as Record<number,number>)[n]??3;
  return dist?q(m`$A(1,2,3),B(${n+1},4,5)$ の距離を求めなさい。`,m`$AB=${root(n*n+8)}$。`,"三方向それぞれの差を二乗して足します。",m`$\overrightarrow{AB}=(${n},2,2)$ より $AB=\sqrt{${n}^2+2^2+2^2}=${root(n*n+8)}$。`):
  q(m`点 $P(${x},${y},${z})$ から $xy$ 平面へ垂線を下ろした足 $H$ と、距離 $PH$ を求めなさい。`,m`$H(${x},${y},0)$、$PH=${Math.abs(z)}$。`,m`垂線に沿って変わるのはどの座標ですか。距離は座標の差の絶対値です。`,m`$xy$ 平面は $z=0$。$x,y$ は変わらないので $H(${x},${y},0)$。$PH=|${z}-0|=${Math.abs(z)}$ です。`);
@@ -118,12 +114,6 @@ export const spaceChapter=finish(chapter,"space",spaceBanks,sec,{
     m`$\overrightarrow{AP}=(4,2,2)$、$\overrightarrow{AB}=(6,3,3)$。三成分とも同じ割合です。`)
   ]
  },
- review:q(m`点 $P$ は $xy$ 平面より下にあり、平面からの距離は $5$ です。垂線の足が $H(-1,4,0)$ のとき、$P$ の座標を求めなさい。`,
-  m`$P(-1,4,-5)$。`,
-  m`垂線に沿って変わる座標と、平面のどちら側にあるかを確かめます。`,
-  m`$x=-1,y=4$ は変わりません。$|z|=5$ で平面より下にあるので、$z<0$ の候補を選びます。`),
- practice:q(m`点 $P$ から $xy$ 平面に下ろした垂線の足は $H(2,-1,0)$、距離は $PH=3$ です。点 $P$ の座標をすべて求めなさい。`,
-  m`$(2,-1,3)$ と $(2,-1,-3)$。`,
-  m`垂線に沿って動くと、変わるのはどの座標ですか。距離を絶対値で表します。`,
-  m`$P(2,-1,z)$ とおくと $PH=|z|=3$。平面の上にも下にも距離が $3$ の点があります。`)
+ review:recoverPoint(-1,4,5,"below"),
+ practice:recoverPoint(2,-1,3,"both"),
 });

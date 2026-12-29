@@ -592,7 +592,12 @@ test('each Math C chapter group opens with a new decision and a distinct review 
     assert.ok(item&&item.family===first.family&&item.repair===first.family);
     assert.ok(!ordinary.has(item.prompt),item.id);
     assert.ok(item.answer.includes(expected[item.family][index]),item.id);
-    if(item.family==="mc-parametric-elimination-range"){
+    if(item.family==="mc-space-coordinates-projection"){
+     assert.equal(item.steps.length,1);
+     assert.equal(item.steps[0].text,item.answer,item.id);
+     assert.equal(item.steps[0].drawing.task.side,index===0?"both":"below");
+     assert.equal(item.answerInSteps,true,item.id);
+    }else if(item.family==="mc-parametric-elimination-range"){
      const [work,graph]=item.steps;
      assert.equal(graph.drawing.task.mode,"bounded");
      const [conditions]=item.answer.split("。");

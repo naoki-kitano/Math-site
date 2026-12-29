@@ -2377,3 +2377,75 @@ test("the proposed partition counts the intervals drawn, leaving the requested r
   assert.throws(()=>ratioExample(-2,5));
   assert.throws(()=>equalPartsExample(4,4));
 });
+
+test("use a common foot for the two signs, then enforce only the side that the question specifies",async()=>{
+ const {exerciseById}=await loadContent("lessons");
+ const {heightFrame,planeHeights}=await loadContent("../lib/plane-distance");
+ const {localRepairFor}=await loadContent("local-repair");
+ const {recoverPoint,sameFoot,fromBelow}=await loadContent("mathc-plane-questions");
+ const id="mc-space-check-mc-space-coordinates-projection-";
+ const cases=[
+  [exerciseById["mc-space-coordinates-projection-2-v1"],3,4,3,"points"],
+  [exerciseById[id+"2-v1"],2,-1,3,"both"],
+  [exerciseById[id+"6-v1"],-1,4,5,"below"],
+  [exerciseById["review-"+id+"2-v1"],-2,1,4,"both"],
+  [exerciseById["review-"+id+"6-v1"],3,-2,2,"above"],
+  [sameFoot(0,-2,7),0,-2,7,"points"],
+  ...["above","below","both"].map(side=>[recoverPoint(-4,-5,6,side),-4,-5,6,side]),
+ ];
+ for(const [q,x,y,d,mode] of cases){
+  assert.ok(q,mode);
+  const [step]=q.steps;
+  assert.equal(step.drawing.kind,"plane-distance");
+  const task=step.drawing.task,points=mode==="points";
+  const {h,solutions,candidates}=planeHeights(task);
+  assert.equal(h,`H(${x},${y},0)`);
+  const zs=mode==="above"?[d]:mode==="below"?[-d]:[d,-d];
+  assert.deepEqual(solutions.map(p=>p.z),zs);
+  assert.deepEqual(candidates.map(p=>p.name),points?["Q","P"]:["",""]);
+  if(points){
+   assert.ok(q.prompt.includes(`P(${x},${y},-${d})`)&&q.prompt.includes(`Q(${x},${y},${d})`));
+   assert.ok(step.text.includes(h)&&step.text.includes(`PH=|-${d}-0|=${d}`)&&step.text.includes(`QH=|${d}-0|=${d}`));
+  }else{
+   assert.ok(q.prompt.includes(h)&&q.prompt.includes(`PH=${d}`));
+   assert.ok(step.text.includes(`|z|=${d}`));
+   if(q.id){
+    const repair=localRepairFor(q);
+    assert.ok(repair.text.includes("|z|=6")&&repair.text.includes("z=-6"));
+    assert.ok(!repair.text.includes(`|z|=${d}`));
+   }
+   for(const z of [d,-d]){
+    const coord=`(${x},${y},${z})`;
+    assert.equal(q.prompt.includes(coord),false);
+    for(const s of [step.text,q.answer])assert.equal(s.includes(coord),zs.includes(z),s);
+   }
+  }
+  for(let j=0;j<=100;j++){
+   const {foot,branches,arrived}=heightFrame(task,j/100);
+   closePoint(foot,[160,116]);
+   closePoint(midpoint(...branches.map(b=>b.tip)),foot);
+   closePoint(midpoint(...branches.map(b=>b.end)),foot);
+   if(!points){
+    const visible=branches.filter(b=>b.opacity>0);
+    assert.deepEqual(visible.map(b=>b.name),visible.length===1?["P"]:["",""]);
+   }
+   for(const b of branches){
+    close(b.end[1],116-85*b.z/d);
+    assert.equal(b.point,`(${x},${y},${b.z})`);
+    closePoint(b.from,points?b.end:foot);
+    close(b.tip[0],160);
+    assert.ok(dist(b.tip,foot)<=85+1e-9);
+    if(!j)closePoint(b.tip,b.from);
+    if(arrived)closePoint(b.tip,points?foot:b.end);
+    if(!arrived||zs.includes(b.z))close(b.opacity,1);
+    if(j===100)close(b.opacity,zs.includes(b.z)?1:0);
+   }
+  }
+ }
+ assert.throws(()=>sameFoot(1,2,0));
+ const {foot,slant}=fromBelow([3,-3,-2],[0,-7]);
+ assert.ok(foot.text.includes("H(3,-3,0)")&&foot.text.includes("PH=|0-(-2)|=2"));
+ assert.ok(slant.text.includes("HQ^2=(-3)^2+(-4)^2=25")&&slant.text.includes("\\sqrt{29}"));
+ assert.deepEqual(slant.drawing.task.p,foot.drawing.task.p);
+ assert.deepEqual(slant.drawing.task.q,[0,-7]);
+});

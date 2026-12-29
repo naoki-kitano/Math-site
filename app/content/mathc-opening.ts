@@ -1,6 +1,8 @@
+import {fromBelow} from "./mathc-plane-questions";
 import {openingCase,type ChapterOpening} from "./chapter-opening";
 
 const m=String.raw;
+const example=fromBelow([-2,1,-4],[1,1]),guided=fromBelow([3,-1,-6],[-1,2]);
 export const mathCOpening:Record<string,ChapterOpening>={
  vectors:[
   openingCase("mc-vector-components-forward","横と縦にどれだけ進む？",
@@ -16,23 +18,13 @@ export const mathCOpening:Record<string,ChapterOpening>={
  ],
  space:[
   openingCase("mc-space-coordinates-projection","平面までの距離",
-    [m`$P(-2,1,-4)$ から $xy$ 平面に下ろした垂線の足 $H$ と、距離 $PH$ を求めなさい。`,
-     m`垂直に進むと変わるのは $z$ 座標だけです。$H(-2,1,0)$ で、距離は $PH=|0-(-4)|=4$ です。`],
-    [m`$P(3,-1,-6)$ から $xy$ 平面に下ろした垂線の足 $H$ と、距離 $PH$ を求めなさい。`,
-     m`$xy$ 平面に垂直な方向は、どの座標の方向ですか。`,
-     m`$x,y$ 座標を保ち、$z$ 座標を $0$ にすると $H(3,-1,0)$。$PH=|0-(-6)|=6$ です。`],{
-      sample:{kind:"plane-distance",task:{p:[-2,1,-4]}},
-      guided:{kind:"plane-distance",task:{p:[3,-1,-6]}},
-    }),
+    [example.foot.prompt,example.foot.text],
+    [guided.foot.prompt,m`$xy$ 平面に垂直な方向は、どの座標の方向ですか。`,guided.foot.text],
+    {sample:example.foot.drawing,guided:guided.foot.drawing}),
   openingCase("mc-space-coordinates-distance","平面上の別の点までの距離",
-    [m`$P(-2,1,-4)$ と $Q(1,1,0)$ の距離を求めなさい。`,
-     m`$Q$ は垂線の足 $H(-2,1,0)$ から $x$ 方向に $3$ 離れています。$PH=4$ と $HQ=3$ は直角をはさむので、$PQ=\sqrt{4^2+3^2}=5$ です。`],
-    [m`$P(3,-1,-6)$ と $Q(-1,2,0)$ の距離を求めなさい。`,
-     m`平面に下ろした垂線の足と、点 $Q$ は一致しますか。`,
-     m`垂線の足は $H(3,-1,0)$。$HQ^2=(-4)^2+3^2=25$、$PH=6$ です。直角三角形なので、$PQ=\sqrt{25+6^2}=\sqrt{61}$。`],{
-      sample:{kind:"plane-distance",task:{p:[-2,1,-4],q:[1,1]}},
-      guided:{kind:"plane-distance",task:{p:[3,-1,-6],q:[-1,2]}},
-    }),
+    [example.slant.prompt,example.slant.text],
+    [guided.slant.prompt,m`平面に下ろした垂線の足と、点 $Q$ は一致しますか。`,guided.slant.text],
+    {sample:example.slant.drawing,guided:guided.slant.drawing}),
  ],
  complex:[
   openingCase("mc-complex-point-point","虚部の符号と原点からの距離",

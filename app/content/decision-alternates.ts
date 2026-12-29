@@ -1,3 +1,4 @@
+import {recoverPoint} from "./mathc-plane-questions";
 import {compareNumberAndTerm} from "./mathb-term-examples";
 import {lines} from "./matha-space-questions";
 import {paperFields} from "./matha-authoring";
@@ -81,20 +82,8 @@ export const decisionAlternates={
     m`対象は全校生徒 $540$ 人です。標本は各学年の $12$ 人を合わせた $12\times3=36$ 人です。`,
     "母集団は全校生徒 $540$ 人、標本は選んだ計 $36$ 人です。",
   ),
-  "mc-space-check-mc-space-coordinates-projection-2-v1":paper(
-    "$xy$ 平面に点 $P$ から下ろした垂線の足は $H(-2,1,0)$ で、$PH=4$ です。点 $P$ の座標をすべて求めなさい。",
-    "平面からの距離が同じになるのは、平面のどちら側ですか。",
-    "高さと距離",
-    m`垂線は $z$ 軸に平行なので $P=(-2,1,z)$。距離が $|z|=4$ となるのは $z=4,-4$ のときです。したがって $(-2,1,4),(-2,1,-4)$ です。`,
-    "$(-2,1,4),(-2,1,-4)$",
-  ),
-  "mc-space-check-mc-space-coordinates-projection-6-v1":paper(
-    "点 $P$ は $xy$ 平面より上にあり、平面からの距離は $2$ です。垂線の足は $H(3,-2,0)$ です。点 $P$ の座標を求めなさい。",
-    "平面より上にあるとき、$z$ 座標の符号はどうなりますか。",
-    "高さの符号",
-    "垂線は $z$ 軸に平行なので、$x,y$ 座標は $H$ と同じです。平面より上で $|z|=2$ を満たすのは $z=2$。よって $P(3,-2,2)$ です。",
-    "$P(3,-2,2)$",
-  ),
+  "mc-space-check-mc-space-coordinates-projection-2-v1":asReview(paperFields("高さと距離",recoverPoint(-2,1,4,"both"))),
+  "mc-space-check-mc-space-coordinates-projection-6-v1":asReview(paperFields("高さの符号",recoverPoint(3,-2,2,"above"))),
   "jr-data-check-jr-frequency-quartiles-relative-4-v1":paper(
     "読書時間が $1$ 時間以上の人は、$A$ 組では $30$ 人中 $6$ 人、$B$ 組では $24$ 人中 $6$ 人です。両組の相対度数を求めて比べなさい。",
     "各組の人数のうち、何人が条件に合いますか。",

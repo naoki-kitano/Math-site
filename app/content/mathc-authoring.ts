@@ -13,7 +13,7 @@ export const S=(id:string,title:string,why:string,qs:Q[])=>{
 export function calculationSkill(id:string,title:string,why:string,questions:Q[]){
  const complete=questions.map((x,i)=>({
   ...x,answerInSteps:true,
-  steps:[...(i===0?[{title:"",text:x.hint}]:[]),{title,text:x.working}]
+  steps:x.steps??[...(i===0?[{title:"",text:x.hint}]:[]),{title,text:x.working}]
  }));
  return S(id,title,why,complete);
 }

@@ -194,7 +194,7 @@ export const focusedRepairs: FocusedRepair[] = [
       "mc-space-check-mc-space-coordinates-projection-2-v1", "mc-space-check-mc-space-coordinates-projection-6-v1",
     ],
     title: "平面の上と下を考える",
-    text: m`$xy$ 平面に垂線を下ろしても $x,y$ は変わりません。足が $(1,3,0)$ で距離が $2$ なら、$|z|=2$。上側なら $z=2$、下側なら $z=-2$ です。`,
+    text: m`$xy$ 平面に垂線を下ろしても $x,y$ は変わりません。足が $(1,3,0)$ で距離が $6$ なら、$|z|=6$。上側なら $z=6$、下側なら $z=-6$ です。`,
   },
   {
     ids: [

@@ -6370,7 +6370,45 @@ export async function sampleLinked(svg,{kind,task}){
       if(t===1)check(pos("P")[1]<pos("Q")[1],"two intersections");
     }
   }
+  function heightsAt(t){
+    const {foot,distance:d,given,side}=task,inward=given==="points";
+    const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+    const progress=ease((t-.05)/(inward ? .72 : .51)),done=progress===1;
+    const expected=["z=0"];
+    if(!inward||done){
+      expected.push("H("+foot+",0)");
+      compare(attr("[data-h]","cx"),160);
+      compare(attr("[data-h]","cy"),116);
+    }else check(!all("[data-h]").length,"common foot before the two perpendiculars meet");
+    for(const sign of [1,-1]){
+      const direction=sign>0?"above":"below";
+      const tag='[data-side="'+direction+'"]';
+      const allowed=inward||side==="both"||direction===side;
+      const opacity=allowed?1:1-ease((t-.72)/.21);
+      check(all(tag).length===(opacity===0?0:1),"retained side of plane");
+      if(!opacity)continue;
+      compare(attr(tag,"opacity"),opacity);
+      const y=116-85*sign,from=inward?y:116,to=inward?116:y,tip=from+(to-from)*progress;
+      for(const x of ["x1","x2"])compare(attr(tag+" line",x),160);
+      compare(attr(tag+" line","y1"),from);
+      compare(attr(tag+" line","y2"),tip);
+      if(!done){
+        compare(attr(tag+" [data-tip]","cx"),160);
+        compare(attr(tag+" [data-tip]","cy"),tip);
+      }else expected.push(String(d));
+      if(inward||done){
+        const unique=side!=="both"&&allowed&&ease((t-.72)/.21)===1;
+        const name=inward?(sign>0?"Q":"P"):unique?"P":"";
+        expected.push(name+"("+foot+","+sign*d+")");
+        compare(attr(tag+" [data-end]","cx"),160);
+        compare(attr(tag+" [data-end]","cy"),y);
+      }else check(!all(tag+" [data-end]").length,"point before reaching the specified distance");
+    }
+    const seen=all("foreignObject [data-tex]").map(n=>n.dataset.tex).sort();
+    check(seen.join("|")===expected.sort().join("|"),"signed coordinates, unsigned lengths and time of reveal");
+  }
   function planeDistanceAt(t){
+    if("foot" in task)return heightsAt(t);
     const {p:[x,y,z],q}=task;
     const [px,py]=[attr("[data-p]","cx"),attr("[data-p]","cy")];
     const bottom=attr("[data-normal]","y1"),top=attr("[data-normal]","y2");

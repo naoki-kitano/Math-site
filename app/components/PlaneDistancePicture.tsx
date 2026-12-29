@@ -1,12 +1,12 @@
 "use client";
-import {planeDistanceFrame,type PlaneDistance} from "../lib/plane-distance";
+import {planeDistanceFrame,heightFrame,type PlaneDistance,type PlaneProjection,type PlaneHeights} from "../lib/plane-distance";
 import {useSweep} from "../lib/use-figure-motion";
 import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 
 const ink="#183958",gold="#92560b",teal="#007666";
 const pair=(list:number[][])=>list.map(v=>v.join(",")).join(" ");
 
-function Projection({task,reduced}:{task:PlaneDistance;reduced:boolean}){
+function Projection({task,reduced}:{task:PlaneProjection;reduced:boolean}){
   const t=useSweep(reduced,task.q?3100:1950);
   const {foot:h,point:p,target:q,tip,mark,floor,across,along,turn,height,base,total}=planeDistanceFrame(task,t);
   const {p:[x,y]}=task;
@@ -48,6 +48,42 @@ function Projection({task,reduced}:{task:PlaneDistance;reduced:boolean}){
   </svg>;
 }
 
+function Heights({task,reduced}:{task:PlaneHeights;reduced:boolean}){
+  const t=useSweep(reduced,task.given==="points"?2400:3200);
+  const {inward,arrived,foot,h,branches,floor,mark}=heightFrame(task,t);
+  const [x,y]=foot;
+  const names=branches.filter(b=>b.allowed).map(b=>(task.given==="points"?b.name:task.side==="both"?"":"P")+b.point).join(" と ");
+  const side=task.given==="points"||task.side==="both"?"上下に":task.side==="above"?"上に":"下に";
+  const description=inward?
+    `${names} から平面に向かって垂直に ${task.distance} 進むと、どちらも ${h} に着く。`:
+    `${h} から平面に垂直に${side} ${task.distance} 進むと ${names}。`;
+  return <svg viewBox="0 0 320 232" data-time={t} role="img" aria-label={description}>
+    <polygon points={pair(floor)} fill="#e5eef5" stroke="#889fb6" strokeWidth={1.6}/>
+    <Label tex="z=0" x={80} y={y} width={72} color={ink}/>
+    {branches.map(({name,z,point,from,tip,end,opacity,allowed})=>{
+      if(opacity===0)return null;
+      const visible=inward||arrived;
+      const color=allowed||opacity===1?teal:gold;
+      return <g key={z} data-side={z>0?"above":"below"} opacity={opacity}>
+        <line x1={from[0]} y1={from[1]} x2={tip[0]} y2={tip[1]}
+          stroke={color} strokeWidth={3.5}/>
+        {visible&&<>
+          <circle data-end="" cx={end[0]} cy={end[1]} r={4.6} fill={color}/>
+          <Label x={232} y={end[1]} width={138} tex={name+point} color={color}/>
+        </>}
+        {!arrived&&<circle data-tip="" cx={tip[0]} cy={tip[1]} r="4" fill={color}/>}
+        {arrived&&<Label x={134} y={(y+end[1])/2} width={36} tex={String(task.distance)} color={ink}/>}
+      </g>;
+    })}
+    {(!inward||arrived)&&<>
+      <circle data-h="" cx={x} cy={y} r="4.3" fill={ink}/>
+      <Label x={231} y={y} width={136} tex={h} color={ink}/>
+      {arrived&&<polyline points={pair(mark)} stroke={ink} fill="none" strokeWidth="1.8"/>}
+    </>}
+  </svg>;
+}
+
 export default function PlaneDistancePicture({task}:{task:PlaneDistance}){
-  return <MovingFigure className="plane-distance">{reduced=><Projection task={task} reduced={reduced}/>}</MovingFigure>;
+  return <MovingFigure className="plane-distance">{reduced=>"foot" in task?
+    <Heights task={task} reduced={reduced}/>:<Projection task={task} reduced={reduced}/>}</MovingFigure>;
 }
