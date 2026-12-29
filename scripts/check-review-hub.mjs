@@ -94,6 +94,7 @@ try{
   await open("/review",entries);
   assert.deepEqual(await rowIds(),other.map(q=>q.exerciseId));
   await page.getByRole("button",{name:"次の10問"}).click();
+  await rows.first().waitFor();
   await settle();
   assert.deepEqual(await rowIds(),ids);
   assert.equal(await page.evaluate(()=>document.activeElement.id),"record-"+ids[0]);
@@ -134,6 +135,28 @@ try{
     assert.equal(await questionId(),id);
   }
   results.priorVariant=4;
+  // The volume solution displays precisely the other question's integral.
+  // Both are overdue, but a single solution cannot clear both records.
+  const volume="m3-integral-applications-check-review-14-v1";
+  const setup="m3-integral-applications-check-review-25-v1";
+  const pair=[seed(volume,0,"retry"),seed(setup,1,"retry")];
+  await open("/review",pair);
+  assert.deepEqual(await rowIds(),[volume,setup]);
+  await page.locator(".review-start button").click();
+  assert.equal(await questionId(),volume);
+  await submit(exerciseById[volume]);
+  await rows.first().waitFor();
+  assert.deepEqual(await rowIds(),[setup]);
+  const completed=parseBackup(await read());
+  assert.deepEqual(completed.slice(0,2),pair);
+  assert.equal(completed.length,3);
+  assert.equal(completed[2].exerciseId,volume);
+  assert.equal(completed[2].outcome,"independent");
+  await page.locator(".review-start button").click();
+  assert.equal(await questionId(),setup);
+  await inspect();
+  results.distinctIntegrals=[volume,setup];
+
   // The v1 review picker could save a paper response against a number
   // question. Reading that row must neither clear the history nor count
   // as independent mastery of the number question.
@@ -171,6 +194,7 @@ try{
   const found=[];
   for(let i=0;i<legacyReviewFormats.size;i+=10){
     if(i)await page.getByRole("button",{name:"次の10問"}).click();
+    await rows.first().waitFor();
     await settle();
     assert.equal(await clipped(),false);
     found.push(...await rowIds());

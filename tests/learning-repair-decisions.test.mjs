@@ -484,6 +484,67 @@ test("the next five reviews never reuse a stem or give credit to a second record
   }
 });
 
+test("an integral in a worked solution does not answer another item in the same review",()=>{
+  const chapter="integral-applications-check";
+  const application=(lesson,key)=>{
+    const stage={g:"guided",p:"practice",r:"review"}[key[0]];
+    const item=exerciseById["m3-"+lesson+"-"+stage+"-"+key.slice(1)+"-v1"];
+    assert.ok(item,lesson+" "+key);
+    return item;
+  };
+  const normal="g1:g2 p1:p2 p3:p4 p5:p6 r1:r2";
+  const pairs={
+    "signed-area":"p5:p6",
+    "between-curves":normal,
+    "area-splitting":normal,
+    "horizontal-area":normal,
+    "cross-section-volume":"g1:g2 p3:p4 r1:r2",
+    "disk-volume":normal,
+    "washer-volume":normal+" r3:r4",
+    "rotation-direction":"g1:g2 p1:p2 p3:p4 r1:r2 r3:r4",
+    "graph-length":"p3:p4 p5:p6",
+    "parametric-length":"g1:g2 p1:p2 p5:p6",
+    "parametric-area":"p3:p4 p5:r2",
+    [chapter]:"p3:p4 p7:p8 p11:p12 r3:r4 r5:r6 r7:r8 r9:r10 r11:r12 r13:r26 r25:r14 r15:r27 r28:r16",
+  };
+  let count=0;
+  for(const [lesson,list] of Object.entries(pairs))for(const pair of list.split(" ")){
+    const [setup,value]=pair.split(":").map(key=>application(lesson,key));
+    assert.equal(value.sameCalculation,setup.prompt,value.id);
+    assert.equal(reviewPromptKey(value),reviewPromptKey(setup));
+    assert.equal(sameReviewSkill(value,setup),false,value.id);
+    for(const [a,b] of [[setup,value],[value,setup]]){
+      const rows=[a,b].map((item,i)=>({exercise:item,last:{...row(item,i).last,outcome:"retry"}}));
+      assert.deepEqual(reviewBatch(rows).map(item=>item.exercise.id),[a.id]);
+      const earlier=rows.map(item=>item.last);
+      const done={...row(a).last,at:now,id:"new"};
+      assert.deepEqual(reviewRecords([...earlier,done],"due",now).map(item=>item.exercise.id),[b.id]);
+    }
+    count++;
+  }
+  assert.equal(count,54);
+  // In particular the calculation and setup for the same annulus are
+  // separated by ten other records. Do not rely on adjacency.
+  for(const order of [["p14","p25"],["p25","p14"]]){
+    const rows=order.map((key,i)=>row(application(chapter,key),i));
+    const next=reviewBatch(rows);
+    assert.equal(next.length,2);
+    assert.notEqual(reviewPromptKey(next[0].exercise),reviewPromptKey(next[1].exercise));
+    assert.deepEqual(next.map(item=>item.reviewOf??item.exercise.id),rows.map(item=>item.exercise.id));
+  }
+  // An extra decision, a different axis or an interval replaced in a
+  // chapter may produce the same number without giving away the other task.
+  for(const [lesson,first,last] of [
+    ["signed-area","g1","g2"],["signed-area","p1","r2"],["signed-area","p3","p4"],
+    ["displacement-distance","p3","p4"],["parametric-length","r1","r2"],
+    ["graph-length","g1","g2"],[chapter,"p5","p6"],[chapter,"p14","p25"],
+    [chapter,"p21","r22"],[chapter,"p23","p24"],
+  ]){
+    const a=application(lesson,first),b=application(lesson,last);
+    assert.notEqual(reviewPromptKey(a),reviewPromptKey(b),a.id+" "+b.id);
+  }
+});
+
 test("large supported v1 exports and legacy indented backups round-trip without dropping attribution",()=>{
   const pairs=exercises.map(q=>[q.id,reviewAlternateFor(q.id).id]);
   const longest=pairs.reduce((p,q)=>p.join("").length>q.join("").length?p:q);

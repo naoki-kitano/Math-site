@@ -19,7 +19,7 @@ export const threeStepExample=(workingTitle:string)=>
 // Keep the independently checkable answer even when a derivation reaches it
 // in context. An occurrence of the result in the premise is not a conclusion.
 export type Calculation = {
-  prompt:string; answer:string; hint:string; working:string; steps?:Step[];
+  prompt:string; answer:string; hint:string; working:string; steps?:Step[]; sameCalculation?:string;
 };
 export type CalculusQuestion = Calculation & {family:string};
 export const calculation=(prompt:string,answer:string,hint:string,working:string):Calculation=>
@@ -36,7 +36,7 @@ export function solutionSteps(item:Pick<Calculation,"working"|"answer"|"steps">,
   return item.steps.map(step=>title&&step.title==="考えて進める"?{...step,title}:{...step});
 }
 export function problemContent(item:Calculation,title?:string){
-  return {prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:solutionSteps(item,title)};
+  return {prompt:item.prompt,...(item.sameCalculation&&{sameCalculation:item.sameCalculation}),answer:item.answer,hints:[item.hint],steps:solutionSteps(item,title)};
 }
 
 // Keep the reasoning in the order in which it is read. A diagram belongs to
@@ -51,5 +51,5 @@ export function chapterTask(family:string,prompt:string,hint:string,...lines:[st
 // Reuse the complete reasoning (including any diagram) for chapter checks.
 export function copyCalculation(source:Exercise):CalculusQuestion{
   return {...q(source.family,source.prompt,source.answer,source.hints[0],source.steps[0].text),
-    steps:source.steps};
+    ...(source.sameCalculation&&{sameCalculation:source.sameCalculation}),steps:source.steps};
 }
