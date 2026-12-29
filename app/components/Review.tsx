@@ -2,28 +2,32 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "./SiteLink";
 import { useProgress } from "./Progress";
-import { lessons, type Exercise } from "../content/lessons";
+import type { Exercise } from "../content/lessons";
+import { MaterialsContext, useMaterials, useStudyUnits } from "./Materials";
+import { directory } from "../lib/directory";
+import { chooseBatch } from "../lib/review-batch";
 import { subjectForChapter } from "../content/chapters";
 import {
-  reviewRecords, reviewBatch, reviewAlternateFor, makeAttempt, downloadBackup, MAX_BACKUP_BYTES,
-} from "../lib/progress";
-import { warmupRepairFor } from "../content/foundation-links";
+  recordSummaries, makeAttempt, downloadBackup, MAX_BACKUP_BYTES,
+} from "../lib/records";
 import { MathText, Formula } from "./MathText";
-import { Practice, type QueueItem } from "./Practice";
+import { Practice } from "./Practice";
 import {QuestionDiagram} from "./ExerciseAnswerDiagram";
 import ReviewGuide from "./ReviewGuide";
 import LearningProgress from "./LearningProgress";
-import {startReviewQueue,readReviewQueue,finishReviewQueue} from "../lib/review-session";
+import {expandQueue,type ReviewReference,startReviewQueue,readReviewQueue,finishReviewQueue} from "../lib/review-session";
 import {LessonQueue} from "./LessonQueue";
 
 const filters = { due: "今日の復習", missed: "もう一度", all: "すべての記録" };
 const subjects = ["数学I","数学A","数学II","数学B","数学III","数学C","中学数学"];
-const lessonsBySlug = new Map(lessons.map(l=>[l.slug,l]));
+const lessonsBySlug = new Map(directory.titles.map(l=>[l.slug,l]));
 const date = (timestamp:number) => new Date(timestamp).toLocaleDateString("ja-JP");
 const pageSize = 10;
 
-type Session = {items: QueueItem[]; help?: Exercise; queue?: string; startAt?:string};
+type Session = {items: ReviewReference[]; help?: Exercise; queue?: string; startAt?:string};
 function ReviewSession({session,finish,record}:{session:Session;finish:()=>void;record:boolean}){
+  const {warmupRepairFor,exerciseById}=useMaterials();
+  const items=expandQueue(session.items,exerciseById);
   const [help,setHelp] = useState(session.help);
   const [progress,setProgress] = useState(0);
   const body = useRef<HTMLDivElement>(null);
@@ -41,7 +45,7 @@ function ReviewSession({session,finish,record}:{session:Session;finish:()=>void;
       <div className="task-pane">
         {help?<div id="record-help" className="review-record-guide">
           <ReviewGuide exercise={help} onClose={finish} onReturn={()=>setHelp(undefined)}/>
-        </div>:<Practice startAt={session.startAt} items={session.items} label="復習" onProgressChange={setProgress} onComplete={finish}/>}
+        </div>:<Practice startAt={session.startAt} items={items} label="復習" onProgressChange={setProgress} onComplete={finish}/>}
       </div>
     </div>
   </main>;
@@ -65,6 +69,7 @@ function ReviewList({record}:{record:boolean}){
   const [subject,setSubject]=useState(view?.subject??"すべて");
   const [session,setSession]=useState<Session|null>(returning?.session??null);
   const [notice,setNotice]=useState("");
+  const [restore,setRestore]=useState(false);
   const resume=useRef<{top:number;id?:string}>({top:view?.top??0,id:view?.id});
   function begin(next:Session,id?:string){
     resume.current={top:window.scrollY,id};
@@ -75,35 +80,40 @@ function ReviewList({record}:{record:boolean}){
     finishReviewQueue(session?.queue);
     if(returning)window.history.replaceState(window.history.state,"",window.location.pathname);
     setSession(null);
-    requestAnimationFrame(()=>{
+    setRestore(true);
+  }
+  const selected=recordSummaries(attempts,filter);
+  const visible=selected.filter(({exercise})=>subject==="すべて"||subjectForChapter(lessonsBySlug.get(exercise.lesson)!.chapter)===subject);
+  const pages=Math.max(1,Math.ceil(visible.length/pageSize)),current=Math.min(page,pages-1);
+  const slice=visible.slice(current*pageSize,(current+1)*pageSize);
+  const {materials,notice:loading}=useStudyUnits((session?.items??slice).map(item=>item.exercise.lesson));
+  useLayoutEffect(()=>{
+    if(session||!materials||!restore)return;
+    const frame=requestAnimationFrame(()=>{
+      setRestore(false);
       const {top,id}=resume.current;
       const active=id?document.getElementById("record-"+id):null;
       const target=active??document.querySelector<HTMLElement>(".review-start button,.review-filters select,main .empty a");
       window.scrollTo({top:!id||active?top:0,behavior:"instant"});
       target?.focus({preventScroll:true});
     });
-  }
-  if(session)return <LessonQueue value={session.queue}>
+    return ()=>cancelAnimationFrame(frame);
+  },[session,materials,restore]);
+  if(session)return materials?<MaterialsContext.Provider value={materials}><LessonQueue value={session.queue}>
     <ReviewSession session={session} finish={finish} record={record}/>
-  </LessonQueue>;
+  </LessonQueue></MaterialsContext.Provider>:loading;
 
-  const selected=reviewRecords(attempts,filter);
-  const visible=selected.filter(({exercise})=>subject==="すべて"||subjectForChapter(lessonsBySlug.get(exercise.lesson)!.chapter)===subject);
-  const pages=Math.max(1,Math.ceil(visible.length/pageSize)),current=Math.min(page,pages-1);
-  const slice=visible.slice(current*pageSize,(current+1)*pageSize);
-
-  const batch=reviewBatch(slice);
+  const rows=materials?slice.map(row=>({...row,exercise:materials.exerciseById[row.exercise.id]})):[];
+  const batch=materials?chooseBatch(rows,materials.reviewOptions):[];
   const start=()=>begin({items:batch});
   function handleHelp(exercise:Exercise){
     add(makeAttempt(exercise,"seen"));
     begin({items:[{exercise,afterHelp:true}],help:exercise},exercise.id);
   }
   const turn=(next:number)=>{
+    resume.current={top:0,id:visible[next*pageSize]?.exercise.id};
     setPage(next);
-    requestAnimationFrame(()=>{
-      window.scrollTo({top:0,behavior:"instant"});
-      document.querySelector<HTMLElement>(".record-row")?.focus({preventScroll:true});
-    });
+    setRestore(true);
   };
   return <main id="main" className="wrap review-hub">
     <h1>{record?"学習記録":"復習"}</h1>
@@ -116,7 +126,8 @@ function ReviewList({record}:{record:boolean}){
           {Object.entries(filters).map(([value,text])=><option key={value} value={value}>{text}</option>)}
         </select>
       </div>}
-      {!!visible.length&&<div className="review-start">
+      {!materials&&loading}
+      {!!rows.length&&<div className="review-start">
         <button className="button" onClick={start}>{batch.length===5&&slice.length>5?"5問を解く":"復習を始める"}</button>
         <span className="meta" role="status">{visible.length}問</span>
       </div>}
@@ -126,8 +137,8 @@ function ReviewList({record}:{record:boolean}){
           <button className="text-link" onClick={()=>{setFilter("all");setPage(0);}}>すべての記録を見る</button>:
           <Link href="/" className="button">学習へ</Link>}
       </div>}
-      <ul className="record-list">{slice.map(({exercise:e,state,last})=>{
-        const alternate=reviewAlternateFor(e.id,attempts);
+      <ul className="record-list">{rows.map(({exercise:e,state,last})=>{
+        const alternate=materials?.alternateFor(e.id,last.exerciseId);
         return <li id={"record-"+e.id} className="record-row" key={e.id} tabIndex={-1}>
           <div className="record-prompt">
             <span className="meta">{lessonsBySlug.get(e.lesson)!.title}</span>

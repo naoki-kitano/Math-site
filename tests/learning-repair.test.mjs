@@ -910,7 +910,7 @@ test('a retry in a lesson retains its source during nested review. Scheduled rev
   ])assert.ok(!read(link).has('queue'));
 });
 
-const {readReviewQueue,startReviewQueue,finishReviewQueue}=await loadContent('../lib/review-session');
+const {readReviewQueue,expandQueue,startReviewQueue,finishReviewQueue}=await loadContent('../lib/review-session');
 test('a separate, short-lived queue keeps later exercises and exact review attribution across a prerequisite',()=>{
   const storage=new Map();
   const store=()=>({getItem:key=>storage.get(key)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)});
@@ -933,7 +933,7 @@ test('a separate, short-lived queue keeps later exercises and exact review attri
     const read=(st=store)=>readReviewQueue(record,params,subjects,st);
     const restored=read();
     assert.deepEqual(restored.view,view);
-    assert.deepEqual(restored.session.items,[bank[0],{...bank[1],afterHelp:true},bank[2]]);
+    assert.deepEqual(expandQueue(restored.session.items,exerciseById),[bank[0],{...bank[1],afterHelp:true},bank[2]]);
     assert.equal(restored.session.startAt,alternate.id);
     assert.equal(restored.session.queue,key);
     assert.ok(![...storage.values()][0].includes("outcome"));

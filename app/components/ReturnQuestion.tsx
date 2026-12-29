@@ -1,21 +1,21 @@
 "use client";
+import {useMaterials} from "./Materials";
 import {useContext} from "react";
 import {LessonQueue} from "./LessonQueue";
 import {returnToQuestion} from "../lib/return-to-question";
 import {useQuery} from "../lib/use-query";
-import {questionBank} from "../content/lessons";
-import {knownExercise,knownReviewOf} from "../content/foundation-links";
 import {Practice} from "./Practice";
 import Link from "./SiteLink";
 
 export default function ReturnQuestion({slug,onComplete}:{slug:string;onComplete?:()=>void}) {
+ const {knownExercise,knownReviewOf}=useMaterials();
  const params=useQuery(),queue=useContext(LessonQueue);
- const origin=knownExercise(params.get("from"),questionBank);
- const q=knownExercise(params.get("exercise"),questionBank);
+ const origin=knownExercise(params.get("from"));
+ const q=knownExercise(params.get("exercise"));
  const target=q?.lesson===slug?q:undefined;
  const afterHelp=params.get("afterHelp")==="1";
- const originReview=knownReviewOf(params.get("fromReview"),origin,questionBank);
- const reviewOf=knownReviewOf(target?.pairedReviewOf??params.get("reviewOf"),target,questionBank);
+ const originReview=knownReviewOf(params.get("fromReview"),origin);
+ const reviewOf=knownReviewOf(target?.pairedReviewOf??params.get("reviewOf"),target);
  // LessonView aligns this pane to the header. A second smooth scroll to
  // the fragment would put the previous introduction back in the viewport.
  return <>

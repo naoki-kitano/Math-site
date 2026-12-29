@@ -1,4 +1,4 @@
-import Math1QuadraticAnswerDiagram, {math1QuadraticAnswerIds} from "./Math1QuadraticAnswerDiagram";
+import Math1QuadraticAnswerDiagram from "./Math1QuadraticAnswerDiagram";
 import Math1AlgebraAnswerDiagram, {math1AlgebraAnswerCaseIds} from "./Math1AlgebraAnswerDiagram";
 import Math1DataAnswerDiagram from "./Math1DataAnswerDiagram";
 import {math1DataAnswerFigures} from "../content/math1-data-answer-figures";
@@ -20,7 +20,6 @@ const diagrams=new Map<string,typeof Math1DataAnswerDiagram>();
 for(const [ids,diagram] of [
  [math1AlgebraAnswerCaseIds,Math1AlgebraAnswerDiagram],
  [Object.keys(math1DataAnswerFigures),Math1DataAnswerDiagram],
- [math1QuadraticAnswerIds,Math1QuadraticAnswerDiagram],
  [explogAnswerIds,Math2ExplogAnswerDiagram],
  [Object.keys(limitAndRangeFigures),Math3AnswerDiagram],
  [integralAnswerIds,IntegralAnswerPicture],
@@ -52,7 +51,7 @@ export function answerPicture(exercise:Exercise){
  }
  const picture=stepPicture(exercise.steps,exercise.id);
  if(picture)return picture;
- const Graph=diagrams.get(exercise.id);
+ const Graph=exercise.answerPlot?.kind==="quadratic"?Math1QuadraticAnswerDiagram:diagrams.get(exercise.id);
  if(!Graph)return null;
  // For a moving boundary or a retraced segment, see the setup first.
  return {

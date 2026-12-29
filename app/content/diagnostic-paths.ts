@@ -1,5 +1,5 @@
-import {exercisePromptKey} from '../lib/exercise-prompt';
-import {pendingStatements,questionStatement,repairKey} from '../lib/repair-reading';
+import {diagnosticRoutes} from "../lib/diagnostic-routes";
+import {practiceForCheck} from "../lib/repair-target";
 import {lessons,exercises,exerciseById,warmupReviews,type Exercise} from "./lessons";
 import {prerequisitePlans,type PrerequisitePlan} from "./prerequisite-plans";
 import {calculusPrerequisites,exercisePrerequisites} from "./prerequisite-calculus";
@@ -64,53 +64,8 @@ export function diagnosticPlan(q:Exercise):PlanResult{
 }
 export function diagnosticChecksFor(q:Exercise){return diagnosticPlan(q).checks;}
 
-// These three former first steps still describe the same operation. A saved
-// link can follow them without re-asking the full question on a fresh visit.
-const previousOpening:Readonly<Record<string,string>>={
- "m3-sequence-radical-limit-1-v1":"conjugate-product",
- "m3-telescoping-series-2-v1":"telescoping",
- "m3-derivative-definition-ready-1-v1":"input-expression",
-};
+export const {validDiagnosticTrail,diagnosticTarget}=diagnosticRoutes(prerequisiteById,diagnosticChecksFor);
 
-// Validate the whole trail, not just its last slug. Unknown/cyclic/unrelated paths are ignored.
-export function validDiagnosticTrail(raw:string|null,origin:Exercise|undefined):PrerequisiteCheck[]{
- if(!raw||!origin)return [];
- const ids=raw.split(",");
- if(ids.length>prerequisiteById.size||new Set(ids).size!==ids.length)return [];
- const first=diagnosticChecksFor(origin).find(c=>c.id===ids[0])
-   ??(previousOpening[origin.id]===ids[0]?prerequisiteById.get(ids[0]):undefined);
- if(!first)return [];
- const trail=[first];
- for(const id of ids.slice(1)){
-  const parent=trail[trail.length-1],permitted=new Set([...parent.requires,...Object.values(parent.wrong??{}).flat()]);
-  const child=prerequisiteById.get(id);
-  if(!child||!permitted.has(id))return [];
-  trail.push(child);
- }
- return trail;
-}
-export function diagnosticTarget(slug:string,raw:string|null,origin:Exercise|undefined){
- const trail=validDiagnosticTrail(raw,origin),last=trail[trail.length-1];
- return last?.lesson===slug?{check:last,trail}:undefined;
-}
-// Targeted practice uses the same repair and decision. A different family is never selected
-// simply because it happens to be first on a destination page.
-function repairExamples(check:PrerequisiteCheck):Exercise[]{
- if(check.practice)return check.practice.map(id=>{
-  const q=exercises.find(q=>q.id===id);
-  if(!q)throw Error("Missing targeted practice "+check.id+":"+id);
-  return q;
- });
- const qs=exercises.filter(q=>q.lesson===check.lesson&&q.repair===check.repair&&(q.stage==="practice"||q.stage==="review"));
- const seen=new Set<string>();
- return qs.filter(q=>{const k=signature(q);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,3);
-}
-
-// The original question (or a chapter copy) is reserved for the retry.
-// An explanation is sufficient if no distinct, reviewed example remains.
-export function targetPractice(check:PrerequisiteCheck, pending:readonly (Exercise|undefined)[]=[]):Exercise[]{
- const reserved=new Set(pending.flatMap(q=>q?[exercisePromptKey(q)]:[]));
- const held=pendingStatements(pending);
- return repairExamples(check).filter(q=>!reserved.has(exercisePromptKey(q)) &&
-  !held.has(repairKey(questionStatement(q))) && !(q.sameCalculation && held.has(repairKey(q.sameCalculation))));
+export function targetPractice(check:PrerequisiteCheck, pending:readonly (Exercise|undefined)[]=[]){
+  return practiceForCheck(exercises, check, pending);
 }

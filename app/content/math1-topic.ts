@@ -1,6 +1,6 @@
-import type {Example,Step} from "./lessons";
+import type {Example,Exercise,Step} from "./lessons";
 import {defineMathOneLesson,question} from "./math1-authoring";
-export type Worked = [prompt:string,answer:string,hint:string,working:string] & {first?:Step;sameCalculation?:string;answerInWorking?:true};
+export type Worked = [prompt:string,answer:string,hint:string,working:string] & {first?:Step;answerPlot?:Exercise["answerPlot"];sameCalculation?:string;answerInWorking?:true};
 // A full formula in the working can already be the conclusion. Never infer
 // this from a shorter string also occurring in the input, e.g. an exponent.
 export function answered(item:Worked):Worked{
@@ -41,6 +41,7 @@ export function topic(slug:string,title:string,description:string,introduction:s
       const stage=i===0?(isPreparation?"ready":"guided"):i>=s.items.length-(isPreparation?1:2)?"review":"practice";
       const draft=question(`${s.id}-${i+1}`,s.id,prompt,answer,hint,working);
       if(item.first)draft.first=item.first;
+      if(item.answerPlot)draft.answerPlot=item.answerPlot;
       if(item.sameCalculation)draft.sameCalculation=item.sameCalculation;
       if(item.answerInWorking)draft.answerInWorking=true;
       stages[stage].push(draft);

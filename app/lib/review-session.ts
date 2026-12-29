@@ -1,16 +1,16 @@
-import {exerciseById, type Exercise} from "../content/lessons";
-import {sameReviewSkill} from "../content/foundation-links";
+import type {Exercise} from "../content/lessons";
+import {directory} from "./directory";
 import {reviewQueueRoute} from "./return-to-question";
 
 // At most one transient list per tab. No answers, marks, HTML or arbitrary
 // links are stored here. Learning records remain in their usual store.
 const slot="mathcanvas.review.queue.v1";
-type Row={exercise:Exercise;reviewOf?:string;afterHelp?:boolean};
+export type ReviewReference={exercise:Pick<Exercise,"id"|"lesson">;reviewOf?:string;afterHelp?:boolean};
 type Reference={id:string;reviewOf?:string};
 type View={page:number;filter:"all"|"due"|"missed";subject:string;top:number;id?:string};
 
 export function startReviewQueue(
-  record:boolean,rows:readonly Row[],view:View,storage=()=>window.sessionStorage,
+  record:boolean,rows:readonly ReviewReference[],view:View,storage=()=>window.sessionStorage,
 ){
   try {
     const queue=(record?"record.":"review.")+crypto.randomUUID();
@@ -32,11 +32,12 @@ export function finishReviewQueue(queue:string|undefined,storage=()=>window.sess
   }catch{/* No record data lives in this optional buffer. */}
 }
 
-function row(reference:Reference):Row|undefined{
-  if(!reference||typeof reference.id!=="string"||!Object.hasOwn(exerciseById,reference.id))return;
-  const exercise=exerciseById[reference.id],id=reference.reviewOf;
+function row(reference:Reference):ReviewReference|undefined{
+  if(!reference||typeof reference.id!=="string")return;
+  const exercise=directory.question(reference.id),id=reference.reviewOf;
+  if(!exercise)return;
   if(id===undefined)return exercise.pairedReviewOf?undefined:{exercise};
-  if(typeof id!=="string"||!Object.hasOwn(exerciseById,id)||!sameReviewSkill(exerciseById[id],exercise))return;
+  if(typeof id!=="string"||!directory.sameSkill(id,exercise.id))return;
   return {exercise,reviewOf:id};
 }
 
@@ -51,11 +52,11 @@ export function readReviewQueue(
   if(!retry)return;
   // If opened in another tab or after the list was replaced, return just
   // this question. Never use a new list for an older link.
-  const single={session:{items:[{...retry,afterHelp:true}] as Row[],startAt:id,queue:undefined},view:undefined};
+  const single={session:{items:[{...retry,afterHelp:true}] as ReviewReference[],startAt:id,queue:undefined},view:undefined};
   try{
     const data=JSON.parse(storage().getItem(slot)??"null");
     if(!data||data.queue!==queue||!Array.isArray(data.items)||data.items.length>5)return single;
-    const items:Row[]=[];
+    const items:ReviewReference[]=[];
     for(const ref of data.items){
       const item=row(ref);
       if(!item||items.some(q=>q.exercise.id===item.exercise.id))return single;
@@ -69,4 +70,12 @@ export function readReviewQueue(
        ||view.id!==undefined&&view.id!==id)return single;
     return {session:{items,startAt:id,queue},view};
   }catch{return single;}
+}
+
+export function expandQueue(items:readonly ReviewReference[],byId:Readonly<Record<string,Exercise>>){
+  return items.map(item=>{
+    const exercise=byId[item.exercise.id];
+    if(!exercise||exercise.lesson!==item.exercise.lesson)throw Error("Missing review lesson");
+    return {...item,exercise};
+  });
 }

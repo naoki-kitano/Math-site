@@ -1,9 +1,10 @@
 "use client";
+import type {Exercise,Lesson} from "../content/lessons";
+import {useMaterials} from "./Materials";
 import {useCallback,useEffect,useId,useState,useSyncExternalStore} from "react";
-import {exerciseById,type Exercise,type Lesson} from "../content/lessons";
+import {directory} from "../lib/directory";
 import {chapterRemainder} from "../lib/lesson-layout";
-import {studyLibrary} from "../content/study-repair";
-import {historyFor,stateFor,makeAttempt} from "../lib/progress";
+import {historyFor,stateFor,makeAttempt} from "../lib/records";
 import {useProgress} from "./Progress";
 import {MathText,Formula} from "./MathText";
 import {QuestionDiagram} from "./ExerciseAnswerDiagram";
@@ -11,10 +12,11 @@ import ReviewGuide,{RepairCard} from "./ReviewGuide";
 function subscribe(onChange:()=>void){window.addEventListener("hashchange",onChange);return ()=>window.removeEventListener("hashchange",onChange);}
 function useHash(){return useSyncExternalStore(subscribe,()=>{try{return decodeURIComponent(window.location.hash.slice(1));}catch{return "";}},()=>"");}
 export default function LessonHelp({lesson,items,chapterPractice,pending=[],onContinue}:{lesson:Lesson;items:Exercise[];pending?:readonly (Exercise|undefined)[];chapterPractice?:Exercise[];onContinue:(ids:string[])=>void}){
+ const {exerciseById,studyLibrary}=useMaterials();
  const {attempts,add}=useProgress(),[chosen,setChosen]=useState<string|null>(null),hash=useHash();
  const choose=useCallback((q:Exercise)=>{add(makeAttempt(q,"seen"));setChosen(q.id);},[add]);
  const seen=new Set(attempts.map(a=>a.reviewOf??a.exerciseId));
- const remaining=chapterPractice?chapterRemainder(chapterPractice,attempts,exerciseById).map(q=>q.id):[];
+ const remaining=chapterPractice?chapterRemainder(chapterPractice,attempts,exerciseById,directory.statement).map(q=>q.id):[];
  const recent=items.filter(q=>seen.has(q.id)&&stateFor(q.id,attempts).needsHelp).sort((a,b)=>historyFor(b.id,attempts).at(-1)!.at-historyFor(a.id,attempts).at(-1)!.at).slice(0,3);
  const target=chosen?exerciseById[chosen]:undefined;
  const answered=new Set(attempts.filter(a=>a.outcome!=="seen").map(a=>a.exerciseId));

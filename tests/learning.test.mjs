@@ -76,6 +76,10 @@ const displayModule=displayCompiler({
 });
 test('every subject card and lesson hero actually typesets its math description',async()=>{
  const {default:SubjectIndex}=await import(displayModule(new URL('../app/components/SubjectIndex.tsx',import.meta.url)));
+ const {lessonStarts}=await loadContent('lesson-starts');
+ const {studyUnit}=await loadContent('unit-source');
+ const {lessonTables}=await loadContent('lesson-tables');
+ const {formulaCorrespondence}=await loadContent('formula-correspondence');
  const {default:LessonView}=await import(displayModule(new URL('../app/components/LessonView.tsx',import.meta.url)));
  const {ProgressProvider}=await import(displayModule(new URL('../app/components/Progress.tsx',import.meta.url)));
  const {MathText}=await import(displayModule(new URL('../app/components/MathText.tsx',import.meta.url)));
@@ -84,7 +88,7 @@ test('every subject card and lesson hero actually typesets its math description'
  for(const lesson of lessons.filter(l=>l.description.includes('$'))){
   const expected=renderToStaticMarkup(React.createElement(MathText,{text:lesson.description}));
   assert.ok(indices[lesson.subject??'数学II'].includes(expected),'raw description in subject card: '+lesson.slug);
-  const html=renderToStaticMarkup(React.createElement(ProgressProvider,null,React.createElement(LessonView,{lesson})));
+  const html=renderToStaticMarkup(React.createElement(ProgressProvider,null,React.createElement(LessonView,{lesson,unit:studyUnit(lesson.slug),start:lessonStarts[lesson.slug],formula:formulaCorrespondence[lesson.slug],tables:lessonTables[lesson.slug]})));
   const hero=html.slice(0,html.indexOf('</section>'));
   assert.ok(hero.includes(expected),'raw description in lesson hero: '+lesson.slug);
   checked++;
@@ -93,7 +97,7 @@ test('every subject card and lesson hero actually typesets its math description'
 });
 
 test('every math table caption uses the same typesetter as its cells',async()=>{
- const {lessonTables}=await import(displayModule(new URL('../app/components/LessonTables.tsx',import.meta.url)));
+ const {lessonTables}=await loadContent('lesson-tables');
  const {default:MathTable}=await import(displayModule(new URL('../app/components/MathTable.tsx',import.meta.url)));
  const {MathText}=await import(displayModule(new URL('../app/components/MathText.tsx',import.meta.url)));
  for(const tables of Object.values(lessonTables))for(const table of tables){
@@ -813,7 +817,6 @@ test('chapter three review fixes keep circle equations and verification conditio
   }
 });
 test('trigonometry diagrams cover examples with strict math and correctly placed unit-circle points',async()=>{
-  const require=createRequire(import.meta.url);
   const trigonometry=lessons.filter(l=>l.chapter==='三角関数');
   assert.ok(trigonometry.length>=10);
   for(const l of trigonometry){
@@ -831,21 +834,7 @@ test('trigonometry diagrams cover examples with strict math and correctly placed
     else if(value&&typeof value==='object')Object.values(value).forEach(walk);
   };
   for(const l of trigonometry)for(const e of l.examples)walk(e.steps);
-  const tableSource=readFileSync(new URL('../app/components/LessonTables.tsx',import.meta.url),'utf8');
-  const tableCompiled=ts.transpileModule(tableSource,{compilerOptions:{module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText
-    .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
-    .replace(/import MathTable from ["']\.\/MathTable["'];?/, 'const MathTable=()=>null;')
-    .replace('"../content/math3-chapter5-tables"',JSON.stringify(contentModule(new URL('../app/content/math3-chapter5-tables.ts',import.meta.url))))
-    .replace('"../content/math3-chapter6-tables"',JSON.stringify(contentModule(new URL('../app/content/math3-chapter6-tables.ts',import.meta.url))))
-    .replace('"../content/math1-logic-tables"',JSON.stringify(contentModule(new URL('../app/content/math1-logic-tables.ts',import.meta.url))))
-    .replace('"../content/math1-trig-tables"',JSON.stringify(contentModule(new URL('../app/content/math1-trig-tables.ts',import.meta.url))))
-    .replace('"../content/math1-data-tables"',JSON.stringify(contentModule(new URL('../app/content/math1-data-tables.ts',import.meta.url))))
-    .replace('"../content/matha-counting-tables"',JSON.stringify(contentModule(new URL('../app/content/matha-counting-tables.ts',import.meta.url))))
-    .replace('"../content/matha-probability-tables"',JSON.stringify(contentModule(new URL('../app/content/matha-probability-tables.ts',import.meta.url))))
-    .replace('"../content/mathb-tables"',JSON.stringify(contentModule(new URL('../app/content/mathb-tables.ts',import.meta.url))))
-    .replace('"../content/matha-integer-tables"',JSON.stringify(contentModule(new URL('../app/content/matha-integer-tables.ts',import.meta.url))))
-    .replace('"../content/math3-chapter7-tables"',JSON.stringify(contentModule(new URL('../app/content/math3-chapter7-tables.ts',import.meta.url))));
-  const {lessonTables}=await import(url(tableCompiled));
+  const {lessonTables}=await loadContent('lesson-tables');
   walk(lessonTables);
   for(const list of Object.values(lessonTables))for(const table of list)for(const row of table.rows)assert.equal(row.length,table.headers.length);
   const {coefficients}=await import(contentModule(new URL('../app/lib/harmonic-angle.ts',import.meta.url)));

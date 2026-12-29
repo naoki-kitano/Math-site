@@ -4,10 +4,8 @@ import {transformations} from './math1-logic-negation';
 const m=String.raw;
 type Bank={lesson:Lesson;exercises:Exercise[]};
 
-export const rootLemmas={
- 2:{title:'平方が偶数なら、元の整数も偶数',text:m`奇数は $n=2k+1$（$k$ は整数）と表せます。$n^2=2(2k^2+2k)+1$ も奇数です。したがって対偶により、平方が偶数の整数は偶数です。`},
- 3:{title:'平方が三の倍数なら、元の整数も三の倍数',text:m`三の倍数でない整数は、整数 $k$ を使って $3k+1$ または $3k+2$ と表せます。平方はそれぞれ $3(3k^2+2k)+1$、$3(3k^2+4k+1)+1$。どちらも三で割った余りが一です。対偶により、平方が三の倍数の整数は三の倍数です。`},
-};
+export {rootLemmas} from "./root-lemmas";
+import {rootLemmas} from "./root-lemmas";
 export function rootProofSteps(d:2|3):Exercise['steps']{
  return [
   {title:'既約分数として表す',text:m`$\sqrt${d}$ が有理数だと仮定します。互いに素な正の整数 $a,b$ を用いて $\sqrt${d}=\frac ab$ と書くと、$a^2=${d}b^2$ です。`},

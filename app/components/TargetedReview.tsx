@@ -1,12 +1,10 @@
 "use client";
+import type {Exercise} from "../content/lessons";
+import {useMaterials} from "./Materials";
 
 import {LessonQueue} from "./LessonQueue";
 import {useContext,useRef,useState} from "react";
-import {questionBank,type Exercise} from "../content/lessons";
-import {diagnosticTarget} from "../content/diagnostic-paths";
-import {prerequisitesOf,type PrerequisiteCheck} from "../content/prerequisite-checks";
-import {repairForCheck} from "../content/targeted-repair";
-import {knownExercise,knownReviewOf} from "../content/foundation-links";
+import type {PrerequisiteCheck} from "../content/prerequisite-checks";
 import {useQuery} from "../lib/use-query";
 import {useStepAlignment} from "../lib/use-step-alignment";
 import {returnToQuestion,reviewLesson} from "../lib/return-to-question";
@@ -29,7 +27,8 @@ function Target({check,trail,guide,origin,attribution}:TargetProps){
   const [position,setPosition]=useState(0);
   const [view,setView]=useState<"read"|"deeper"|"practice">("read");
   const panel=useRef<HTMLElement>(null);
-  const pending=[guide,origin,knownExercise(attribution??null,questionBank)];
+  const {knownExercise,repairForCheck,prerequisitesOf}=useMaterials();
+  const pending=[guide,origin,knownExercise(attribution??null)];
   const {repair,practice,answerQuestion}=repairForCheck(check,pending);
   const diagram=repairDiagram(repair,answerQuestion);
   const pages=repairPages(repair,!!diagram,answerQuestion);
@@ -75,11 +74,12 @@ function Target({check,trail,guide,origin,attribution}:TargetProps){
 }
 
 export default function TargetedReview({slug}:{slug:string}){
-  const params=useQuery(),origin=knownExercise(params.get("from"),questionBank);
-  const guide=knownExercise(params.get("guide"),questionBank)??origin;
+  const {knownExercise,knownReviewOf,diagnosticTarget}=useMaterials();
+  const params=useQuery(),origin=knownExercise(params.get("from"));
+  const guide=knownExercise(params.get("guide"))??origin;
   const target=diagnosticTarget(slug,params.get("trail"),guide);
   if(!target||!guide)return null;
-  const attribution=knownReviewOf(params.get("fromReview"),origin,questionBank);
+  const attribution=knownReviewOf(params.get("fromReview"),origin);
   return <Target key={guide.id+":"+target.trail.map(c=>c.id).join(",")} {...target}
     guide={guide} origin={origin??guide} attribution={attribution}/>;
 }

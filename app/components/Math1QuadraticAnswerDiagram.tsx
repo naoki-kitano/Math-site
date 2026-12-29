@@ -1,10 +1,8 @@
 import type {Exercise} from '../content/lessons';
-import {math1QuadraticAnswerCases} from '../content/math1-chapter3';
 import {num,vertexForm} from '../content/math1-quadratic-authoring';
 import CoordinateDiagram from './CoordinateDiagram';
-export const math1QuadraticAnswerIds=Object.keys(math1QuadraticAnswerCases);
 export default function Math1QuadraticAnswerDiagram({exercise}:{exercise:Exercise}){
- const data=math1QuadraticAnswerCases[exercise.id];if(!data)return null;
+ const data=exercise.answerPlot;if(!data)return null;
  const {a,h,k}=data,yLow=Math.min(k,k+4*a)-1,yHigh=Math.max(k,k+4*a)+1;
  return <CoordinateDiagram integrated responsive axisLabels
   title="グラフの解答"

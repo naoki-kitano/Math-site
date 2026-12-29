@@ -219,6 +219,8 @@ export type Exercise = {
   family: string; prompt: string; tex?: string; kind: "choice" | "number" | "paper";
   options?: string[]; correct?: number; answer: string; hints: string[]; steps: Step[];
   repair: string;
+  /** A final answer drawing belongs to the calculation, including chapter copies. */
+  answerPlot?: {kind:"quadratic";a:number;h:number;k:number};
   /** The complete proof is revealed in steps; keep answer for records and exports. */
   answerInSteps?: boolean;
 };

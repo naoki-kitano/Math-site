@@ -1,6 +1,7 @@
 "use client";
+import type {Exercise} from "../content/lessons";
+import {useMaterials} from "./Materials";
 import {useRef,useState,type ReactNode} from "react";
-import {exerciseById,type Exercise} from "../content/lessons";
 import {useStepAlignment} from "../lib/use-step-alignment";
 import {picture} from "./StepPicture";
 import {answerGraph,QuestionDiagram} from "./ExerciseAnswerDiagram";
@@ -56,7 +57,8 @@ export function repairDiagram(repair:Repair,q?:Exercise){
 export function GuidedRepair({repair,next,children,onClose}:{repair:Repair;next:ReactNode;children?:ReactNode;onClose?:()=>void}){
  const [position,setPosition]=useState(0);
  const panel=useRef<HTMLDivElement>(null);
- const q=repair.answerExerciseId?exerciseById[repair.answerExerciseId]:undefined;
+ const {answerFor}=useMaterials();
+ const q=answerFor(repair.answerExerciseId);
  const diagram=repairDiagram(repair,q);
  const pages=repairPages(repair,!!diagram,q),page=pages[position],last=pages.length-1;
  useStepAlignment(panel,position,true,true);

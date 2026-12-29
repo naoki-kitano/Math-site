@@ -1,3 +1,5 @@
+import {reviewPromptKey} from "../lib/review-prompt";
+export {reviewPromptKey};
 import { warmupRepairs } from "./warmup-repairs";
 import type { Exercise } from "./lessons";
 import { reviewDecision } from "./review-decisions";
@@ -70,12 +72,6 @@ export function foundationsFor(q: Pick<Exercise,"lesson"|"family"|"stage"|"paire
 export function knownExercise(id:string|null, all:readonly Exercise[]):Exercise|undefined {
  return id ? all.find(q=>q.id===id) : undefined;
 }
-// A new ID or a change of option order is not a second problem.
-export function reviewPromptKey(q:Exercise){
- const clean=(s:string)=>s.replace(/\\[dt]frac/g,"\\frac").replace(/\s+/g,"");
- return JSON.stringify([clean(q.sameCalculation??q.prompt),clean(q.tex??""),(q.options??[]).map(clean).sort()]);
-}
-
 // Older banks sometimes use one family for both an elementary prerequisite
 // and the application taught later. Only the audited prerequisite banks have
 // interchangeable variants. Keep old records readable, but never assign or

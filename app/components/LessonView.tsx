@@ -1,19 +1,21 @@
 "use client";
+import type {Lesson} from "../content/lessons";
+import {useMaterials} from "./Materials";
+import {directory} from "../lib/directory";
+import type {StudyUnit} from "../lib/materials";
+import {StudyMaterials} from "./Materials";
 import LearningProgress from "./LearningProgress";
 import {returnToQuestion,reviewLesson} from "../lib/return-to-question";
 import ReturnQuestion from "./ReturnQuestion";
 import TargetedReview from "./TargetedReview";
 import LessonHelp from "./LessonHelp";
 import Preparation from "./Preparation";
-import {knownExercise,knownReviewOf} from "../content/foundation-links";
 import {sitePath} from "../lib/site-path";
-import {diagnosticTarget,validDiagnosticTrail} from "../content/diagnostic-paths";
 import {useQuery} from "../lib/use-query";
 import {stepPicture,comparisonPictures} from "./StepPicture";
 import MathBSimulation from "./MathBSimulation";
-import { Fragment, useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, Fragment, useEffect, useLayoutEffect, useState } from "react";
 import Link from "./SiteLink";
-import { exerciseById, exercises, questionBank, lessons, type Lesson } from "../content/lessons";
 import { chapters, subjectForChapter,subjectPath } from "../content/chapters";
 import {operationAnchor} from "../lib/lesson-operation";
 import {afterRepair,firstPracticeGroup,lessonPath,lessonQueue,practiceForGroup,type AfterRepair} from "../lib/lesson-layout";
@@ -26,22 +28,37 @@ import BasicReader from "./BasicReader";
 import SubjectOperation, {preloadOperation} from "./SubjectOperation";
 import LearningStepControls from "./LearningStepControls";
 import ExampleSteps from "./ExampleSteps";
-import UnitCircleExplorer from "./UnitCircleExplorer";
-import UnitCircleCoordinates from "./UnitCircleCoordinates";
-import ParabolaExplorer from "./ParabolaExplorer";
-import ConceptExplorer from "./ConceptExplorer";
-import VisualLessonExplorer from "./VisualLessonExplorer";
 import FormulaCorrespondence from "./FormulaCorrespondence";
-import {formulaCorrespondence} from "../content/formula-correspondence";
-import { lessonStarts } from "../content/lesson-starts";
+import type {MathTableData} from "./MathTable";
+import type {FormulaLesson} from "../content/formula-correspondence";
+import type { LessonStart } from "../content/lesson-starts";
 import {relationStarts} from "../content/relation-lessons";
 import ExampleDiagram from "./ExampleDiagram";
 import LessonTables from "./LessonTables";
 import {functionVisualSteps} from "./Math3FunctionDiagrams";
 
 import {illustratedStep} from "../lib/example-diagram-order";
-export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;hasOperation?:boolean}) {
-  const subject=subjectForChapter(lesson.chapter),start=lessonStarts[lesson.slug],hasFormula=Object.hasOwn(formulaCorrespondence,lesson.slug);
+import {panels,preloadPanels} from "./pictures/library";
+import {conceptKinds,visualExplorer,lessonPanels} from "../lib/lesson-pictures";
+
+const {ConceptExplorer,VisualLessonExplorer,ParabolaExplorer,UnitCircleExplorer,UnitCircleCoordinates}=panels;
+type LessonProps={lesson:Lesson;hasOperation?:boolean;formula?:FormulaLesson;tables?:MathTableData[];start?:LessonStart};
+
+export default function LessonView({unit,...props}:LessonProps&{unit:StudyUnit}) {
+  const params=useQuery();
+  const slugs=["from","guide"].flatMap(key=>{
+    const source=directory.question(params.get(key)??"");
+    return source?[source.lesson]:[];
+  });
+  return <StudyMaterials initial={unit} slugs={slugs}><LessonContent {...props}/></StudyMaterials>;
+}
+
+function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonProps) {
+  const {knownExercise,knownReviewOf,exerciseById,exercises,diagnosticTarget,validDiagnosticTrail}=useMaterials();
+  const subject=subjectForChapter(lesson.chapter),hasFormula=!!formula;
+  useEffect(()=>{
+    void preloadPanels(lessonPanels(lesson.slug,lesson.chapter,formula)).catch(()=>{});
+  },[lesson,formula]);
   const collectFormulaNotes=hasFormula;
   const hasPacedVisual=Object.hasOwn(relationStarts,lesson.slug)||["jr-linear-equation","mc-vector-sum","mc-complex-rotation","rational","trig-unit-circle","trig-angle-change","m1-parabola-translation","m1-linear-inequalities","m1-interval-extrema"].includes(lesson.slug);
   // The page already names the lesson. Only keep a second visible heading
@@ -64,11 +81,11 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
   const reportProgress=(id:string,value:number)=>{const progress=Math.max(0,Math.min(1,value));setTaskProgress(old=>old[id]===progress?old:{...old,[id]:progress});};
   const [exampleProgress,setExampleProgress]=useState<Record<number,{step:number;complete:boolean}>>({});
   const params=useQuery(),queryKey=params.toString();
-  const origin=knownExercise(params.get("from"),questionBank);
-  const targetQuestion=knownExercise(params.get("exercise"),questionBank);
-  const guide=knownExercise(params.get("guide"),questionBank)??origin;
+  const origin=knownExercise(params.get("from"));
+  const targetQuestion=knownExercise(params.get("exercise"));
+  const guide=knownExercise(params.get("guide"))??origin;
   const target=diagnosticTarget(lesson.slug,params.get("trail"),guide);
-  const originReview=knownReviewOf(params.get("fromReview"),origin,questionBank);
+  const originReview=knownReviewOf(params.get("fromReview"),origin);
   const lessonItems=exercises.filter(e=>e.lesson===lesson.slug);
   const list=(stage:string)=>lessonItems.filter(e=>e.stage===stage).map(exercise=>({exercise}));
   const path=lessonPath(lesson,lessonItems,hasOperation);
@@ -86,7 +103,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     if(operationNext)preloadOperation(subject);
   },[operationNext,subject]);
   const [lastTask,setLastTask]=useState<string|null>(null);
-  const chapterLessons=lessons.filter(l=>l.chapter===lesson.chapter),position=chapterLessons.findIndex(l=>l.slug===lesson.slug);
+  const chapterLessons=directory.titles.filter(l=>l.chapter===lesson.chapter),position=chapterLessons.findIndex(l=>l.slug===lesson.slug);
   const previous=chapterLessons[position-1],next=chapterLessons[position+1];
   const visit=(id:string)=>{setVisited(old=>old.has(id)?old:new Set([...old,id]));setTask(id);};
   const go=(id:string,rejoin=false)=>{
@@ -158,7 +175,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     ?params.get("queue")?.slice(0,80):lessonQueue(task,practiceGroup);
   const originHref=origin?returnToQuestion(origin,originReview,undefined,undefined,queue):null;
   const continuation=task==="return"&&targetQuestion&&!origin&&!params.has("reviewOf")&&params.get("afterHelp")==="1"
-    ?afterRepair(lesson,lessonItems,path,queue,targetQuestion,attempts,exerciseById):undefined;
+    ?afterRepair(lesson,lessonItems,path,queue,targetQuestion,attempts,exerciseById,directory.statement):undefined;
   const rejoin=continuation?()=>{
     if(continuation.remaining)setRemaining(continuation.remaining);
     if(continuation.group)selectGroup(continuation.group);
@@ -177,17 +194,20 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" aria-labelledby={useLessonTitle?"lesson-title":undefined} hidden={task!=="basics"}>
       {!hasFormula&&!hasPacedVisual&&!useLessonTitle&&<h2>{lesson.basicsTitle}</h2>}
       {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} figures={lesson.readingFigures} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
+      <Suspense fallback={<p role="status">図を読み込んでいます。</p>}>
       {lesson.slug==="trig-unit-circle"&&<UnitCircleCoordinates {...basicsFlow}/>}{lesson.slug==="trig-angle-change"&&<UnitCircleExplorer {...basicsFlow}/>}{lesson.slug==="m1-parabola-translation"&&<ParabolaExplorer {...basicsFlow}/>}
-      {!((subject==="数学A"||subject==="数学B")&&hasFormula)&&<ConceptExplorer slug={lesson.slug} {...basicsFlow}/>}{!hasFormula&&<VisualLessonExplorer slug={lesson.slug} {...(hasPacedVisual?basicsFlow:{})}/>}{hasFormula&&<FormulaCorrespondence key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
+      {Object.hasOwn(conceptKinds,lesson.slug)&&!((subject==="数学A"||subject==="数学B")&&hasFormula)&&<ConceptExplorer slug={lesson.slug} {...basicsFlow}/>}{!hasFormula&&visualExplorer(lesson.slug)&&<VisualLessonExplorer slug={lesson.slug} {...(hasPacedVisual?basicsFlow:{})}/>}
+      </Suspense>
+      {hasFormula&&<FormulaCorrespondence data={formula} key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
       {!hasFormula&&!hasPacedVisual&&!hasReader&&<LearningStepControls onPrevious={basicsFlow.onBack} onNext={basicsFlow.onContinue}/>}
       {collectFormulaNotes?(taskProgress.basics===1&&<details className="supplement original-explanation">
         <summary>{lesson.slug==="mb-survey-simulation"?"硬貨を投げて確かめる":"公式と資料"}</summary>
         {subject==="数学B"&&<MathBSimulation slug={lesson.slug}/>}
         {lesson.introduction.map((text,i)=><p key={i}><MathText text={text}/></p>)}
         <p><MathText text={lesson.rule}/></p>
-        <LessonTables slug={lesson.slug}/>
+        <LessonTables tables={tables}/>
       </details>):start&&<>{!hasFormula&&!hasPacedVisual&&<p className="start-check"><MathText text={start.check}/></p>}<details className="supplement original-explanation"><summary>定義・公式とその根拠を読む</summary>{lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}<p><MathText text={lesson.rule}/></p></details></>}
-      {!collectFormulaNotes&&subject!=="数学B"&&<LessonTables slug={lesson.slug} folded/>}
+      {!collectFormulaNotes&&subject!=="数学B"&&<LessonTables tables={tables} folded/>}
     </section>}
     {hasOperation&&show("operation")&&<section className="block task-pane" id={operationAnchor} data-task-pane="operation" hidden={task!=="operation"}>
       <SubjectOperation key={lesson.slug} slug={lesson.slug} subject={subject} {...flowFor("operation")}/>
@@ -233,7 +253,7 @@ export default function LessonView({lesson,hasOperation=false}:{lesson:Lesson;ha
     {show("help")&&<div className="task-pane" data-task-pane="help" hidden={task!=="help"}><LessonHelp
       key={lesson.slug+":"+practiceGroup} lesson={lesson} items={lessonItems}
       pending={[origin,guide,targetQuestion,originReview?exerciseById[originReview]:undefined,
-        knownExercise(targetQuestion?.pairedReviewOf??params.get("reviewOf"),questionBank)]}
+        knownExercise(targetQuestion?.pairedReviewOf??params.get("reviewOf"))]}
       chapterPractice={defaultGroup==="core"?practice:undefined}
       onContinue={ids=>{
         // Freeze the unanswered set on entry. A preview or answer must never

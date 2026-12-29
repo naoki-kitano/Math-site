@@ -1,12 +1,11 @@
 "use client";
+import type {Exercise,Lesson} from "../content/lessons";
+import {useMaterials} from "./Materials";
 import {returnToQuestion,reviewLesson} from "../lib/return-to-question";
 import {LessonQueue} from "./LessonQueue";
 import {useContext,useEffect,useId,useRef,useState} from "react";
-import {questionBank,lessons,exerciseById,type Exercise,type Lesson} from "../content/lessons";
 import {type ReviewCheck} from "../content/review-checks";
-import {prerequisitesOf,type PrerequisiteCheck} from "../content/prerequisite-checks";
-import {diagnosticChecksFor} from "../content/diagnostic-paths";
-import {knownExercise,knownReviewOf,warmupRepairFor} from "../content/foundation-links";
+import type {PrerequisiteCheck} from "../content/prerequisite-checks";
 import {useQuery} from "../lib/use-query";
 import {MathText,Formula} from "./MathText";
 import Link from "./SiteLink";
@@ -14,7 +13,6 @@ import type {WarmupRepair} from "../content/warmup-repairs";
 import {useStepAlignment} from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 import WarmupDiagram from "./WarmupDiagram";
-import {localRepairFor} from "../content/local-repair";
 import {GuidedRepair,MoreExamples} from "./RepairPassage";
 import Math1DataPlot from "./Math1DataPlot";
 import ExerciseAnswerDiagram,{QuestionDiagram} from "./ExerciseAnswerDiagram";
@@ -47,6 +45,7 @@ export function CheckCard({check,onResult,initialResult,advance,followUp,previou
 }
 type Repair = Omit<Lesson["supplements"][number], "id"> & Pick<WarmupRepair, "diagram">;
 export function RepairCard({repair}:{repair:Repair}){
+ const answer=useMaterials().answerFor(repair.answerExerciseId);
  return <div className="repair-card">
   <h3><MathText text={repair.title}/></h3>
   {repair.text&&<p className="math-paragraph"><MathText text={repair.text}/></p>}
@@ -54,33 +53,36 @@ export function RepairCard({repair}:{repair:Repair}){
   {repair.tex&&<Formula tex={repair.tex} display equations/>}
   {repair.check&&<div className="repair-exercise">
    <p><MathText text={repair.check}/></p>
-   {repair.answerExerciseId&&exerciseById[repair.answerExerciseId]&&<QuestionDiagram exercise={exerciseById[repair.answerExerciseId]}/>}
+   {answer&&<QuestionDiagram exercise={answer}/>}
    <details>
     <summary>答えと途中式を確かめる</summary>
     <p className="math-paragraph"><MathText text={repair.answer}/></p>
     {repair.answerPlot&&<Math1DataPlot figure={repair.answerPlot}/>}
-    {repair.answerExerciseId&&exerciseById[repair.answerExerciseId]&&<ExerciseAnswerDiagram exercise={exerciseById[repair.answerExerciseId]}/>}
+    {answer&&<ExerciseAnswerDiagram exercise={answer}/>}
    </details>
   </div>}
   <MoreExamples repair={repair}/>
  </div>;
 }
 export function ReviewLessonLink({slug,exercise,reviewOf,children,onClick,trail,quiet,primary}:{quiet?:boolean;primary?:boolean;slug:string;exercise:Exercise;reviewOf?:string;children:React.ReactNode;onClick?:()=>void;trail?:string[]}){
+ const {knownExercise,knownReviewOf}=useMaterials();
  const params=useQuery(),queue=useContext(LessonQueue);
- const from=knownExercise(params.get("from"),questionBank),origin=from??exercise;
- const attribution=knownReviewOf(from?params.get("fromReview"):reviewOf??null,origin,questionBank);
+ const from=knownExercise(params.get("from")),origin=from??exercise;
+ const attribution=knownReviewOf(from?params.get("fromReview"):reviewOf??null,origin);
  return <Link className={quiet?"text-link":primary?"button step-next":"button teal"} onClick={onClick} href={reviewLesson(slug,exercise,origin,attribution,trail,queue)}>{children}</Link>;
 }
 export function RetryLink({exercise,reviewOf,primary}:{exercise:Exercise;reviewOf?:string;primary?:boolean}){
- const params=useQuery(),queue=useContext(LessonQueue),origin=knownExercise(params.get("from"),questionBank);
- const rootReview=knownReviewOf(params.get("fromReview"),origin,questionBank);
- const attribution=knownReviewOf(reviewOf??null,exercise,questionBank);
+ const {knownExercise,knownReviewOf}=useMaterials();
+ const params=useQuery(),queue=useContext(LessonQueue),origin=knownExercise(params.get("from"));
+ const rootReview=knownReviewOf(params.get("fromReview"),origin);
+ const attribution=knownReviewOf(reviewOf??null,exercise);
  return <Link className={primary?"button step-next":"button secondary"} href={returnToQuestion(exercise,attribution,origin,rootReview,queue)}>同じ問題を解き直す</Link>;
 }
 type CheckFrame={checks:PrerequisiteCheck[];index:number;result:boolean|null;choice:number|null;prefix:string[]};
 export function DiagnosticSequence({checks,exercise,reviewOf,onDone,onClose,prefix=[]}:{checks:PrerequisiteCheck[];exercise:Exercise;reviewOf?:string;onDone:()=>void;onClose?:()=>void;prefix?:string[]}){
  const [frames,setFrames]=useState<CheckFrame[]>([{checks,index:0,result:null,choice:null,prefix}]);
  const frame=frames[frames.length-1],current=frame.checks[frame.index];
+ const {prerequisitesOf}=useMaterials();
  const trail=[...frame.prefix,current.id],deeper=prerequisitesOf(current,frame.choice);
  const panel=useRef<HTMLDivElement>(null);
  const heading=useRef<HTMLHeadingElement>(null);
@@ -112,10 +114,11 @@ export function DiagnosticSequence({checks,exercise,reviewOf,onDone,onClose,pref
 }
 type GuideProps = { exercise:Exercise; reviewOf?:string; onClose:()=>void; onReturn?:()=>void };
 export default function ReviewGuide({exercise,reviewOf,onClose,onReturn}:GuideProps){
- const warmup=warmupRepairFor(exercise,knownExercise(reviewOf??null,questionBank));
+ const {knownExercise,warmupRepairFor,diagnosticChecksFor}=useMaterials();
+ const warmup=warmupRepairFor(exercise,knownExercise(reviewOf??null));
  const checks=warmup&&reviewOf?[]:diagnosticChecksFor(exercise);
  const [explain,setExplain]=useState(!checks.length);
- const repair=warmup??lessons.find(l=>l.slug===exercise.lesson)!.supplements.find(s=>s.id===exercise.repair)!;
+
  const panel=useRef<HTMLElement>(null);
  useStepAlignment(panel,exercise.id,!!onReturn&&!!warmup&&explain);
  useEffect(()=>{
@@ -129,7 +132,7 @@ export default function ReviewGuide({exercise,reviewOf,onClose,onReturn}:GuidePr
   </div>}
   {!explain?<DiagnosticSequence checks={checks} exercise={exercise} reviewOf={reviewOf} onDone={()=>setExplain(true)} onClose={onClose}/>:
    warmup?<div className="warmup-repair" data-step-content="">
-    <RepairCard repair={repair}/>
+    <RepairCard repair={warmup}/>
     {onReturn?<LearningStepControls onNext={onReturn} nextLabel="元の問いに戻る"/>:<RetryLink exercise={exercise} reviewOf={reviewOf}/>}
    </div>:
    <LocalRepair onClose={onClose} exercise={exercise} reviewOf={reviewOf} onReturn={onReturn}/>}
@@ -137,9 +140,10 @@ export default function ReviewGuide({exercise,reviewOf,onClose,onReturn}:GuidePr
 }
 
 function LocalRepair({exercise,reviewOf,onReturn,onClose}:GuideProps){
+ const {knownExercise,localRepairFor}=useMaterials();
  const params=useQuery();
- const pending=[knownExercise(reviewOf??null,questionBank),knownExercise(params.get("from"),questionBank),
-   knownExercise(params.get("fromReview"),questionBank)];
+ const pending=[knownExercise(reviewOf??null),knownExercise(params.get("from")),
+   knownExercise(params.get("fromReview"))];
  return <GuidedRepair onClose={onClose} repair={localRepairFor(exercise,pending)}
    next={onReturn?<button className="button step-next" onClick={onReturn}>元の問いに戻る</button>:
      <RetryLink exercise={exercise} reviewOf={reviewOf} primary/>}>

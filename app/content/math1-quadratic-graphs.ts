@@ -3,16 +3,16 @@ import {complete} from "./math1-completing-square";
 import {addPair,type Worked,type Skill} from "./math1-topic";
 function vertexRead(a:number,h:number,k:number):Worked{return w(m`$y=${vertexForm(a,h,k)}$ の頂点と軸を答えなさい。`,m`頂点 $(${num(h)},${num(k)})$、軸 $x=${num(h)}$。`,"平方がゼロになる横座標と、そのときの縦座標を読みます。",m`$x=${num(h)}$ のとき平方項がゼロになり $y=${num(k)}$。`);}
 export const vertexPrep:Skill={id:"vertex-form-reading",title:"平方の形と頂点",why:"頂点は点、軸はその横座標を通る縦の直線です。",sample:vertexRead(1,2,1),items:[vertexRead(1,-1,2),vertexRead(-1,2,3),vertexRead(2,0,-1)]};
-export const quadraticGraphCases:{prompt:string;a:number;h:number;k:number}[]=[];
-function graph(a:number,h:number,k:number,expanded:boolean):Worked{
+export function graph(a:number,h:number,k:number,expanded:boolean):Worked{
  const b=-2*a*h,c=a*h*h+k,form=vertexForm(a,h,k);
  const prompt=m`$y=${expanded?poly(a,b,c):form}$ のグラフをかきなさい。頂点、軸、開く向きと、頂点以外の二点も示しなさい。`;
- quadraticGraphCases.push({prompt,a,h,k});
- return w(prompt,m`頂点 $(${num(h)},${num(k)})$、軸 $x=${num(h)}$。${a>0?"上向き（下に凸）":"下向き（上に凸）"}に開き、$(${num(h-1)},${num(k+a)})$、$(${num(h+1)},${num(k+a)})$ を通る放物線。`,expanded?"平方完成して頂点と軸を読み、軸から等距離の二点を求めます。":"平方の部分がゼロになる入力を求め、軸の左右に同じ距離の点を取ります。",[
+ const item=w(prompt,m`頂点 $(${num(h)},${num(k)})$、軸 $x=${num(h)}$。${a>0?"上向き（下に凸）":"下向き（上に凸）"}に開き、$(${num(h-1)},${num(k+a)})$、$(${num(h+1)},${num(k+a)})$ を通る放物線。`,expanded?"平方完成して頂点と軸を読み、軸から等距離の二点を求めます。":"平方の部分がゼロになる入力を求め、軸の左右に同じ距離の点を取ります。",[
  ...(expanded?[complete(a,b,c)[3]]:[]),
  m`$y=${form}$ で平方がゼロになるのは $x=${num(h)}$。頂点は $(${num(h)},${num(k)})$、軸は $x=${num(h)}$。平方の係数が${a>0?"正":"負"}なので、${a>0?"上向き":"下向き"}に開きます。`,
  m`軸から左右に $1$ 離れた $x=${num(h-1)},${num(h+1)}$ では、平方の中が $-1,1$。二乗が等しいので、ともに $y=${num(k+a)}$ です。頂点とこの二点を通る対称な放物線をかきます。`
  ]);
+ item.answerPlot={kind:"quadratic",a,h,k};
+ return item;
 }
 export const quadraticGraph=topic("m1-quadratic-graph","二次関数のグラフ","平方が $0$ になる位置から、放物線を描こう。",[
  m`二次関数 $y=ax^2+bx+c$（$a\ne0$）を平方完成すると $y=a(x-h)^2+k$ の形になります。頂点 $(h,k)$、軸 $x=h$、係数 $a$ の符号による開く向きを順に調べます。`,

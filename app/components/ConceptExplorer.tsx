@@ -6,11 +6,7 @@ import {useStepAlignment} from "../lib/use-step-alignment";
 import { Formula, MathText } from "./MathText";
 
 const m = String.raw;
-type Kind = "equation" | "conditional" | "sum" | "vector";
-const kinds: Record<string, Kind> = {
-  "jr-linear-equation": "equation", "ma-conditional-probability": "conditional",
-  "mb-arithmetic-sum": "sum", "mc-vector-sum": "vector",
-};
+import {conceptKinds as kinds,type Kind} from "../lib/lesson-pictures";
 const titles: Record<Kind, string> = {
   equation: "左右を同じように変える", conditional: "条件を知ったあとの全体",
   sum: "逆順にすると、どの組も同じ和", vector: "矢印の先に、次の矢印をつなぐ",

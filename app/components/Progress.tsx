@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { STORAGE_KEY, parseBackup, mergeAttempts, persistAttempts, downloadBackup, type Attempt } from "../lib/progress";
+import { STORAGE_KEY, parseBackup, mergeAttempts, persistAttempts, downloadBackup, type Attempt } from "../lib/records";
 const readFailure="記録を読み込めませんでした。保存データは変更していません。";
 type Progress = {attempts:Attempt[];ready:boolean;add:(a:Attempt)=>void;importData:(s:string)=>boolean;error:string};
 const Context=createContext<Progress|null>(null);

@@ -1,3 +1,4 @@
+import {localRepair} from "../lib/repair-local";
 import {chapterReview} from "./chapter-review";
 import { lessons, type Exercise } from "./lessons";
 import type { Repair } from "../lib/repair-reading";
@@ -22,10 +23,6 @@ export const focusedRepairById: ReadonlyMap<string, FocusedRepair> = reminders;
 const lessonById = new Map(lessons.map(lesson => [lesson.slug, lesson]));
 export function localRepairFor(exercise: Exercise, pending: readonly (Exercise|undefined)[] = []): Repair {
   const reminder = reminders.get(exercise.pairedReviewOf ?? exercise.id);
-  if (reminder) {
-    return { id: exercise.repair, title: reminder.title, text: reminder.text, tex: "", check: "", answer: "" };
-  }
   const source = lessonById.get(exercise.lesson)?.supplements.find(s => s.id === exercise.repair);
-  if (!source) throw Error("Missing supplement for " + exercise.id);
-  return studyRepair(exercise.lesson, source, [exercise, ...pending]);
+  return localRepair(exercise,pending,reminder,source,studyRepair);
 }

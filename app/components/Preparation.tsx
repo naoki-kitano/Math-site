@@ -1,12 +1,7 @@
 "use client";
+import {useMaterials} from "./Materials";
 import { useRef, useState } from "react";
 import { useStepAlignment } from "../lib/use-step-alignment";
-import {
-  preparationChecks,
-  prerequisiteById,
-} from "../content/prerequisite-checks";
-import { lessons, questionBank } from "../content/lessons";
-import { knownExercise } from "../content/foundation-links";
 import { useQuery } from "../lib/use-query";
 import { CheckCard, ReviewLessonLink } from "./ReviewGuide";
 import { GuidedRepair } from "./RepairPassage";
@@ -20,6 +15,7 @@ export default function Preparation({
   onComplete: () => void;
   onProgressChange?: (progress: number) => void;
 }) {
+  const {knownExercise,preparationFor,preparationChecks}=useMaterials();
   const checks = preparationChecks(slug);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<
@@ -27,16 +23,13 @@ export default function Preparation({
   >("question");
   const panel = useRef<HTMLDivElement>(null);
   const needsReview = phase === "feedback" || phase === "repair";
-  const origin = knownExercise(useQuery().get("from"), questionBank);
+  const origin = knownExercise(useQuery().get("from"));
   const check = checks[index];
   useStepAlignment(panel, `${index}-${phase}`, !!check && phase!=="repair");
   if (!check) return null;
-  const target = prerequisiteById.get(check.id);
   const repair =
-    needsReview && target
-      ? lessons
-          .find((l) => l.slug === target.lesson)
-          ?.supplements.find((s) => s.id === target.repair)
+    needsReview
+      ? preparationFor(slug,check.id)
       : undefined;
   const next = () => {
     if (index + 1 === checks.length) return onComplete();

@@ -187,12 +187,14 @@ test('new reciprocal radical limits preserve conditions, compatible alternates a
  assert.ok(b.supplements.every(s=>!s.text.includes('\\frac12-\\frac13)+\\cdots+(\\frac1{2}')));
 });
 test('all diagnostic questions and targeted worked repairs use actual shared math display components',async()=>{
+ const {StudyMaterials}=await loadDisplay('Materials');
+ const {studyUnit}=await loadContent('unit-source');
  const {CheckCard,RepairCard}=await loadDisplay('ReviewGuide');
  for(const c of prerequisiteChecks){
   const repair=lessons.find(l=>l.slug===c.lesson).supplements.find(r=>r.id===c.repair);
   const html=renderToStaticMarkup(React.createElement('section',null,
    React.createElement(CheckCard,{check:c,onResult:()=>{}}),
-   React.createElement(RepairCard,{repair})));
+   React.createElement(StudyMaterials,{initial:studyUnit(c.lesson)},React.createElement(RepairCard,{repair}))));
   assert.ok(!html.includes('math-error')&&!html.includes('katex-error'),c.id);
   // Strip KaTeX subtrees with balanced HTML nesting; plain body prose must not retain TeX.
   let depth=0;const plain=[];

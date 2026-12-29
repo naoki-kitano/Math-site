@@ -136,7 +136,7 @@ test('the first posterior scene shows the draw and the contents of both boxes be
  assert.doesNotMatch(title,/[？?]/);
  assert.match(opening.text,/どの玉も同じ確率/);
  assert.match(opening.question,/赤玉.*。.*箱 \$A\$.*[？?]/);
- const html=renderToStaticMarkup(React.createElement(Panel,{slug}));
+ const html=renderToStaticMarkup(React.createElement(Panel,{slug,data:formulaCorrespondence[slug]}));
  const position=text=>html.indexOf(renderToStaticMarkup(React.createElement(MathText,{text})));
  const setup=position(opening.text),diagram=html.indexOf('<figure'),end=html.indexOf('</figure>');
  assert.ok(setup>=0&&setup<diagram&&diagram<end&&end<position(opening.question));

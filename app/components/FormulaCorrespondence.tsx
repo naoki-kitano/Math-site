@@ -2,21 +2,20 @@
 import {useFigureMotion} from "../lib/use-figure-motion";
 import {useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
-import {formulaCorrespondence} from "../content/formula-correspondence";
+import type {FormulaLesson} from "../content/formula-correspondence";
 
-import BaseChangeDiagram from "./BaseChangeDiagram";
+import {Suspense} from "react";
+import {panels} from "./pictures/library";
 import FormulaTransfer from "./FormulaTransfer";
 import StructureDiagram from "./StructureDiagram";
 import LearningStepControls from "./LearningStepControls";
 import {useStepAlignment} from "../lib/use-step-alignment";
 
-export default function FormulaCorrespondence({slug,onCompletionChange,onProgressChange,onContinue,onBack}:{slug:string;onCompletionChange?:(complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void}){
+export default function FormulaCorrespondence({slug,data,onCompletionChange,onProgressChange,onContinue,onBack}:{slug:string;data:FormulaLesson;onCompletionChange?:(complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void}){
  const [stage,setStage]=useState(0);
  const {reduced:reduce,setManual:setReduce,system}=useFigureMotion();
  const panel=useRef<HTMLElement>(null);
  useStepAlignment(panel,stage,true,true);
- const data=formulaCorrespondence[slug];
- if(!data)return null;
  const current=data.steps[stage];
  // Conditions for a particular formula belong beside that formula.
  const condition=current.condition??data.check;
@@ -34,7 +33,7 @@ export default function FormulaCorrespondence({slug,onCompletionChange,onProgres
    {figure?.beforeText&&drawing}
    <p><MathText text={current.text}/></p>
    {!figure?.beforeText&&drawing}
-   {slug==="logarithm-base-change"?<BaseChangeDiagram stage={stage} reduce={reduce}/>:current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
+   {slug==="logarithm-base-change"?<Suspense fallback={<p role="status">図を読み込んでいます。</p>}><panels.BaseChangeDiagram stage={stage} reduce={reduce}/></Suspense>:current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
    {current.question&&<p><MathText text={current.question}/></p>}
   </div>
   {condition&&<p className="start-check"><MathText text={condition}/></p>}

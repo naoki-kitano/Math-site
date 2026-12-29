@@ -10,7 +10,7 @@ import {answerPicture,QuestionDiagram} from "./ExerciseAnswerDiagram";
 import LearningStepControls from "./LearningStepControls";
 export {Steps} from "./StepList";
 import { useProgress } from "./Progress";
-import { matchesNumber, historyFor, makeAttempt, type Outcome } from "../lib/progress";
+import { matchesNumber, historyFor, makeAttempt, type Outcome } from "../lib/records";
 
 export type QueueItem={exercise:Exercise;reviewOf?:string;afterHelp?:boolean};
 export function Practice({items,label,resume=false,startAt,active=true,onComplete,onExtra,onStop,onBack,onProgressChange}:{items:QueueItem[];label:string;resume?:boolean;startAt?:string;active?:boolean;onComplete?:()=>void;onExtra?:()=>void;onStop?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void}) {

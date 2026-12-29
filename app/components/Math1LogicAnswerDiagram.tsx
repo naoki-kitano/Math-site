@@ -1,5 +1,5 @@
 import type {Exercise} from '../content/lessons';
-import {rootLemmas} from '../content/math1-logic-presentation';
+import {rootLemmas} from '../content/root-lemmas';
 import {MathText} from './MathText';
 export const math1LogicRootAnswerIds:Record<string,2|3>={
  'm1-proof-contradiction-irrational-root-extra-1-v1':2,

@@ -2,7 +2,7 @@ import {mathOneOpening} from "./math1-opening";
 import {addMathOneCheck} from "./math1-chapter-decisions";
 import {chapterRanges,functionFoundationTopics} from "./math1-function-foundations";
 import {completingSquareTopics} from "./math1-completing-square";
-import {quadraticGraphTopics,quadraticGraphCases} from "./math1-quadratic-graphs";
+import {quadraticGraphTopics} from "./math1-quadratic-graphs";
 import {quadraticEquationTopics} from "./math1-quadratic-equations";
 import {quadraticInequalityTopics} from "./math1-quadratic-inequalities";
 import {quadraticApplicationTopics} from "./math1-quadratic-applications";
@@ -87,7 +87,7 @@ export const math1Chapter3Exercises=[...math1Chapter3Topics.flatMap(t=>t.exercis
 
 /** Exact authored question IDs, including the chapter copies. */
 export const math1QuadraticAnswerCases=Object.fromEntries(math1Chapter3Exercises.flatMap(e=>{
- const figure=quadraticGraphCases.find(g=>g.prompt===e.prompt);
+ const figure=e.answerPlot;
  return figure?[[e.id,{a:figure.a,h:figure.h,k:figure.k}]]:[];
 })) as Record<string,{a:number;h:number;k:number}>;
 

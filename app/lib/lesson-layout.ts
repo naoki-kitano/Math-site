@@ -1,7 +1,7 @@
 import type { Example, Exercise, Lesson } from "../content/lessons";
 import { subjectForChapter } from "../content/chapters";
 import { lessonQuestionOrder } from "../content/lesson-question-order";
-import { preparationChecks } from "../content/prerequisite-checks";
+import { preparationIds } from "../content/entry-checks";
 import { exercisePromptKey } from "./exercise-prompt";
 import type { Attempt } from "./progress";
 import { operationAnchor } from "./lesson-operation";
@@ -58,16 +58,19 @@ export function chapterRemainder(
   practice:readonly Exercise[],
   attempts:readonly Pick<Attempt,"exerciseId"|"reviewOf">[],
   byId:Readonly<Record<string,Exercise>>,
+  statement?:(id:string)=>number|undefined,
 ):Exercise[] {
   const answered=new Set(attempts.map(a=>a.reviewOf??a.exerciseId));
-  const shown=new Set<string>();
+  const keyOf=(id:string)=>statement?statement(id):byId[id]?exercisePromptKey(byId[id]):undefined;
+  const shown=new Set<number|string>();
   for(const id of new Set(attempts.map(a=>a.exerciseId))){
-    if(byId[id])shown.add(exercisePromptKey(byId[id]));
+    const key=keyOf(id);
+    if(key!==undefined)shown.add(key);
   }
   const fresh:Exercise[]=[],repeat:Exercise[]=[];
   for(const item of practice){
     if(answered.has(item.id))continue;
-    const key=exercisePromptKey(item);
+    const key=statement?.(item.id)??exercisePromptKey(item);
     if(shown.has(key))repeat.push(item);
     else fresh.push(item);
     shown.add(key);
@@ -82,7 +85,7 @@ export type LessonTask={id:string;label:string;hash:string};
 // a particular retry or section remain available outside that route.
 export function lessonPath(lesson:Lesson,items:Exercise[],hasOperation:boolean){
   const {warmup,practice}=lessonQuestionOrder(lesson,items);
-  const hasPrep=preparationChecks(lesson.slug).length>0;
+  const hasPrep=preparationIds(lesson.slug).length>0;
   const hasWarmup=warmup.length>0;
   const mathBCheckpoint=lesson.subject==="数学B"&&lesson.section==="章末確認"&&lesson.examples.length>0;
   const basicsEntry=mathBCheckpoint?"example-0":"basics";
@@ -133,6 +136,7 @@ export function afterRepair(
   question:Exercise,
   history:readonly Pick<Attempt,"exerciseId"|"reviewOf">[],
   byId:Readonly<Record<string,Exercise>>,
+  statement?:(id:string)=>number|undefined,
 ):AfterRepair|undefined {
   if(!source||question.lesson!==lesson.slug||question.pairedReviewOf)return;
   const [task,group,...rest]=source.split(":");
@@ -150,7 +154,7 @@ export function afterRepair(
       if(!path.practice.some(q=>q.id===question.id))return;
       // The original has just been retried. Freeze the still-unanswered
       // chapter tasks before presenting the next one.
-      const remaining=chapterRemainder(path.practice,history,byId)
+      const remaining=chapterRemainder(path.practice,history,byId,statement)
         .filter(q=>q.id!==question.id).map(q=>q.id);
       return remaining.length?{task,group,remaining,startAt:remaining[0]}:{task:"help"};
     }

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 import { loadContent } from "./content-module.mjs";
 
+const { index:published }=await loadContent("reader-index");
 const { questionBank, exercises } = await loadContent("lessons");
 const { legacyReviewGroups } = await loadContent("review-family-refinement");
 const { legacyReviewFormats } = await loadContent("legacy-review-formats");
@@ -98,4 +99,5 @@ const size = text => ({ bytes: Buffer.byteLength(text), gzip: gzipSync(text).len
 console.log(JSON.stringify({
   lessons: block.size, questions: rows.length, originals: exercises.length, cases,
   statementGroups: prompts.size, candidates, recordIndex: size(data), reviewTable: size(choices),
+  publishedDirectory:size(JSON.stringify(published)),
 }, null, 2));

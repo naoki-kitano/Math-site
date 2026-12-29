@@ -1,6 +1,6 @@
 "use client";
-import { exerciseById, lessons } from "../content/lessons";
-import { dueExercises } from "../lib/progress";
+import { directory } from "../lib/directory";
+import { recordSummaries } from "../lib/records";
 import { ProgressProvider, useProgress } from "./Progress";
 import Link from "./SiteLink";
 
@@ -8,9 +8,9 @@ function Activity(){
  const {attempts,ready}=useProgress();
  if(!ready||!attempts.length)return null;
  const last=attempts.reduce((recent,a)=>a.at>=recent.at?a:recent);
- const question=exerciseById[last.reviewOf??last.exerciseId];
- const lesson=question&&lessons.find(l=>l.slug===question.lesson);
- const count=dueExercises(attempts).length;
+ const question=directory.question(last.reviewOf??last.exerciseId);
+ const lesson=question&&directory.titles.find(l=>l.slug===question.lesson);
+ const count=recordSummaries(attempts,"due").length;
  return <div className="home-activity">
   {lesson&&<section className="home-review">
     <div><h2>前回の教材</h2><p>{lesson.title}</p></div>

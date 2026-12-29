@@ -1,0 +1,74 @@
+// Static exports and the dev server publish the very same data. Neither a
+// request-time database nor a module for every question is required.
+import {execFile} from "node:child_process";
+import {createHash} from "node:crypto";
+import {resolve} from "node:path";
+import {promisify} from "node:util";
+
+const run=promisify(execFile);
+function assets({index,units}){
+  const files={},contents=new Map();
+  for(const [slug,unit] of Object.entries(units)){
+    const json=JSON.stringify(unit);
+    const tag=createHash("sha256").update(json).digest("hex").slice(0,16);
+    const path="/study-data/"+slug+"."+tag+".json";
+    files[slug]=path;
+    contents.set(path,json);
+  }
+  return {index,files,contents};
+}
+
+/** @returns {import("vite").Plugin} */
+export function readerAssets(){
+  let root,indexFile,loaderFile,galleryFile,source,build;
+  function publication(){
+    // Keep the Node-only TypeScript loader outside the Cloudflare worker.
+    // A fresh process also avoids cached lesson data after a source edit.
+    source??=run(process.execPath,["scripts/compile-reader.mjs"],{cwd:root,maxBuffer:64*1024*1024})
+      .then(({stdout})=>assets(JSON.parse(stdout)))
+      .catch(error=>{source=undefined;throw error;});
+    return source;
+  }
+  return {
+    name:"mathcanvas-reader-files",
+    enforce:"pre",
+    applyToEnvironment:env=>env.name==="client",
+    configResolved(config){
+      root=config.root;
+      build=config.command==="build";
+      indexFile=resolve(root,"app/content/reader-index.ts");
+      galleryFile=resolve(root,"app/components/pictures/library.ts");
+      loaderFile=resolve(root,"app/content/reader-files.ts");
+    },
+    async load(id){
+      if(id===galleryFile)return 'export {renderers,preloadPictures,panels,preloadPanels} from "./deferred";';
+      if(id===indexFile)return "export const index=JSON.parse("+JSON.stringify(JSON.stringify((await publication()).index))+");";
+      if(id===loaderFile){
+        const {files,contents}=await publication();
+        if(build)for(const [path,source] of contents)this.emitFile({type:"asset",fileName:path.slice(1),source});
+        return 'import {createUnitLoader} from "../lib/read-unit";export const loadUnit=createUnitLoader('+JSON.stringify(files)+');';
+      }
+    },
+    configureServer(server){
+      server.middlewares.use(async(req,res,next)=>{
+        const path=req.url?.split("?")[0];
+        if(!path?.startsWith("/study-data/"))return next();
+        try{
+          const file=(await publication()).contents.get(path);
+          if(file===undefined){res.writeHead(404).end();return;}
+          res.writeHead(200,{"Content-Type":"application/json;charset=utf-8"}).end(file);
+        }catch(error){next(error);}
+      });
+    },
+    handleHotUpdate({file,server}){
+      if(!file.replaceAll("\\","/").includes("/app/")||!/\.(json|ts|tsx)$/.test(file))return;
+      source=undefined;
+      const graph=server.environments.client.moduleGraph;
+      for(const id of [indexFile,loaderFile]){
+        const mod=graph.getModuleById(id);
+        if(mod)graph.invalidateModule(mod);
+      }
+      server.ws.send({type:"full-reload"});
+    },
+  };
+}
