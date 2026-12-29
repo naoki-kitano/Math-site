@@ -2335,7 +2335,10 @@ test("the proposed partition counts the intervals drawn, leaving the requested r
       assert.equal(item.count,n);
       assert.equal(item.step,i);
       const plan=constructionPlan(item);
-      if(i<2){assert.ok(partitionCounts(plan,item,i+0.999).length===0);continue;}
+      if(i<2){
+        for(const time of [i,i+0.999,i+1])assert.deepEqual(partitionCounts(plan,item,time),[]);
+        continue;
+      }
       const [first,last]=partitionCounts(plan,item,3);
       assert.deepEqual([first.units,last.units],[a,n-a]);
       const xy=name=>plan.labels.find(label=>label.id===name).at;

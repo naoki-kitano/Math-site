@@ -147,8 +147,8 @@ function division({angle:theta,kind,count,part}:DivisionTask){
 
 // Read the intervals from the same two strokes as the animation. The
 // diagram of a wrong proposal must count the marks made, not the goal.
-export function partitionCounts(plan:ConstructionPlan,task:DivisionTask,now:number) {
-  if(task.kind!=="ratio"||!task.compare||now<2)return [];
+export function partitionCounts(plan:ConstructionPlan,task:DivisionTask&{step:number},now:number) {
+  if(task.kind!=="ratio"||!task.compare||task.step!==2||now<2)return [];
   return (["first-base","last-base"] as const).flatMap((id,i)=>{
     const path=plan.paths.find(line=>line.id===id);
     if(!path||path.kind!=="segment")throw Error("Missing segment "+id);
