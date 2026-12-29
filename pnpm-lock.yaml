@@ -78,6 +78,9 @@ importers:
       react-server-dom-webpack:
         specifier: 19.2.6
         version: 19.2.6(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(webpack@5.110.3(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.26))
+      rolldown:
+        specifier: 1.0.1
+        version: 1.0.1
       tailwindcss:
         specifier: 4.2.1
         version: 4.2.1

@@ -5,7 +5,7 @@ import {siteBase} from "../../lib/site-path";
 import {PictureLoading} from "../PictureStatus";
 
 // A failed module request can stay rejected even after reloading in WebKit.
-// Reuse Vite's exact, versioned module URL from this build. Never look up a
+// Look up the retry file alongside the original versioned module. Never use a
 // different release or a module name supplied by a lesson or by the learner.
 function entryFor(name:string){
   const directory=siteBase+"/_next/static/chunks/";
@@ -32,7 +32,10 @@ export function loadPicture<P extends object,M>(name:string,load:()=>Promise<M>,
       setWaiting(true);
       try{
         const url=entryFor(name);
-        if(url)url.searchParams.set("retry",String(Date.now()));
+        if(url){
+          url.pathname=url.pathname.slice(0,-3)+".retry.js";
+          url.searchParams.set("retry",String(Date.now()));
+        }
         const loaded:M=url?await import(/* @vite-ignore */url.href):await load();
         const component=select(loaded);
         recovered=component;

@@ -1,5 +1,6 @@
 // Static exports and the dev server publish the very same data. Neither a
 // request-time database nor a module for every question is required.
+import {emitPictureRetries} from "./retry-pictures.mjs";
 import {execFile} from "node:child_process";
 import {createHash} from "node:crypto";
 import {resolve} from "node:path";
@@ -48,6 +49,9 @@ export function readerAssets(){
         if(build)for(const [path,source] of contents)this.emitFile({type:"asset",fileName:path.slice(1),source});
         return 'import {createUnitLoader} from "../lib/read-unit";export const loadUnit=createUnitLoader('+JSON.stringify(files)+');';
       }
+    },
+    async generateBundle(_,bundle){
+      await emitPictureRetries(bundle,asset=>this.emitFile(asset));
     },
     configureServer(server){
       server.middlewares.use(async(req,res,next)=>{

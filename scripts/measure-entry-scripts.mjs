@@ -36,6 +36,8 @@ async function measure(route) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForLoadState("networkidle");
     assert.ok(scripts.size > 0, route);
+    assert.ok(!Array.from(scripts.keys()).some(url=>new URL(url).pathname.endsWith(".retry.js")),
+      "No recovery module on a normal visit to "+route);
     const files = [];
     for (const [url, response] of scripts) {
       const bytes = await response.body();

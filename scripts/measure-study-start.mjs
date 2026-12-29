@@ -61,12 +61,19 @@ function observe({slug,origin}){
   requestAnimationFrame(inspect);
 }
 
-const browser=await chromium.launch({executablePath:env.MATHCANVAS_CHROMIUM??env.MATHCANVAS_BROWSER});
 const sources=new Map(),results=[];
 async function run(build,slug,round){
+  // Isolate both the HTTP cache and CDP network throttling between pairs.
+  const browser=await chromium.launch({executablePath:env.MATHCANVAS_CHROMIUM??env.MATHCANVAS_BROWSER});
   const page=await browser.newPage({viewport:{width:390,height:844},locale:"ja-JP",reducedMotion:"reduce"});
   page.setDefaultTimeout(30000);
-  const errors=[];
+  const errors=[],pending=new Set();
+  page.on("request",req=>pending.add(req));
+  page.on("requestfinished",req=>pending.delete(req));
+  page.on("requestfailed",req=>{
+    pending.delete(req);
+    errors.push(req.url()+" "+req.failure()?.errorText);
+  });
   page.on("pageerror",e=>errors.push(e.message));
   page.on("response",r=>{if(r.status()>=400)errors.push(r.url());});
   await page.addInitScript(observe,{slug,origin});
@@ -77,15 +84,17 @@ async function run(build,slug,round){
   try{
     for(const visit of ["cold","repeat"]){
       if(env.MATHCANVAS_TRACE)console.error(build,slug,visit);
-      if(visit==="cold")await page.goto(sources.get(build).url+route(slug),{waitUntil:"domcontentloaded"});
-      else await page.reload({waitUntil:"domcontentloaded"});
-      try{await page.waitForFunction(()=>window.firstControl);}
-      catch(error){
-        console.error(build,slug,visit,errors,(await page.locator("body").innerText()).slice(0,300));
+      try{
+        if(visit==="cold")await page.goto(sources.get(build).url+route(slug),{waitUntil:"domcontentloaded"});
+        else await page.reload({waitUntil:"domcontentloaded"});
+        await page.waitForFunction(()=>window.firstControl);
+        await page.evaluate(()=>document.fonts.ready);
+        await page.waitForLoadState("networkidle");
+      }catch(error){
+        console.error(build,slug,visit,errors,[...pending].map(req=>req.url()),
+          await page.evaluate(()=>document.body?.innerText.slice(0,300)).catch(()=>"Page unavailable"));
         throw error;
       }
-      await page.evaluate(()=>document.fonts.ready);
-      await page.waitForLoadState("networkidle");
       const row=await page.evaluate(()=>{
         const resources=performance.getEntriesByType("resource");
         const assets=resources.filter(f=>/\.js$/.test(f.name));
@@ -115,7 +124,7 @@ async function run(build,slug,round){
       assert.deepEqual(errors,[]);
       results.push({build,slug,round,visit,...row});
     }
-  }finally{await page.close();}
+  }finally{await browser.close();}
 }
 try{
   if(env.MATHCANVAS_COMPARE_CLIENT)sources.set("before",await local(env.MATHCANVAS_COMPARE_CLIENT));
@@ -138,6 +147,5 @@ try{
   }
   console.log(JSON.stringify({count,mbps,latencyMs:mbps?40:0,summary,results},null,2));
 }finally{
-  await browser.close();
   for(const source of sources.values())source.server.close();
 }
