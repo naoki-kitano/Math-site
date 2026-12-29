@@ -1,5 +1,7 @@
 // Compare two trusted checkouts without reading a learner's storage.
 // Pass a directory containing the previous app/ (for example a git archive).
+// Both comparison versions predate the edition field. The later one already
+// had separate review-only variants and a more selective review picker.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -28,6 +30,10 @@ const counts = {
   firstAlternateReclassified: 0, noLongerIndependent: 0, newlyIndependent: 0,
   mixed: 0, firstMixed: 0, attempts: 0, files: 0, largestFileBytes: 0,
 };
+const variants = previous.pairedReviews;
+const pick = variants ? old.reviewAlternateFor : old.alternateFor;
+counts.reviewOnly = variants?.size ?? 0;
+counts.reviewOnlyVerified = 0;
 const groups = new Map();
 const firstById = new Map();
 const mixed = new Map();
@@ -40,9 +46,13 @@ for (const exercise of previous.exercises) {
   }
   if (!groups.has(exercise.lesson)) groups.set(exercise.lesson, []);
   groups.get(exercise.lesson).push(exercise);
-  const first = old.alternateFor(exercise.id);
+  const first = pick(exercise.id);
   if (!first) continue;
   firstById.set(exercise.id, first.id);
+  if (variants) {
+    assert.equal(exercise.kind, first.kind, exercise.id);
+    continue;
+  }
   // The old picker excluded at most the last exercise from its fixed
   // preference order. A previous attempt on the first choice exposes the
   // only other possible result (including the individual "別問題" link).
@@ -52,7 +62,7 @@ for (const exercise of previous.exercises) {
   const changed = [...new Set([first, second].filter(q => q && q.kind !== exercise.kind).map(q => q.id))];
   if (changed.length) mixed.set(exercise.id, changed);
 }
-assert.deepEqual(mixed, legacyReviewFormats);
+if (!variants) assert.deepEqual(mixed, legacyReviewFormats);
 
 // Unique dates keep the two storage formats comparable after normal sorting.
 const {assessmentRevisions}=await loadContent("assessment-revisions");
@@ -111,6 +121,11 @@ function sample(exercise, target) {
     counts.distinctValidPairs++;
     // Imported historical rows stay intact even when their present-day
     // learning credit has to be computed more conservatively.
+    if (exercise.pairedReviewOf) {
+      assert.equal(exercise.pairedReviewOf, key);
+      assert.ok(wasIndependent && !state.needsHelp, exercise.id);
+      counts.reviewOnlyVerified++;
+    }
     const first = firstById.get(key) === exercise.id;
     if (first) counts.firstAlternates++;
     if (exception) {
@@ -140,7 +155,19 @@ for (const group of groups.values()) {
     for (const target of group) if (exercise !== target) sample(exercise, target);
   }
 }
+// A review-only variant can only be attributed to its exact original. It
+// never appears as a separate target, even when loading an old backup.
+for (const original of previous.exercises) {
+  const variant = variants?.get(original.id);
+  if (!variant) continue;
+  const current = exerciseById[variant.id];
+  for (const field of ["lesson", "kind", "family", "pairedReviewOf"]) {
+    assert.equal(current[field], variant[field], variant.id + " " + field);
+  }
+  sample(variant, original);
+}
 roundTrip();
+assert.equal(counts.reviewOnlyVerified, counts.reviewOnly);
 assert.equal(counts.directAttempts, outcomes.length * previous.exercises.length);
 assert.equal(counts.firstAlternates, firstById.size);
 assert.equal(counts.mixed, [...mixed.values()].flat().length);
