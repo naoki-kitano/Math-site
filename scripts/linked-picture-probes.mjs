@@ -193,7 +193,7 @@ export async function sampleLinked(svg,{kind,task}){
     }else if(kind==="root-graph"){
       check(labels.length===(task.mode==="domain"?6:8),"axes, endpoint or candidates");
     }else if(kind==="count-shares"){
-      check(labels.length===({class:2,red:2,complement:7,estimate:6})[task.mode],"counts, chances or estimate missing");
+      check(labels.length===({class:2,red:2,complement:7,estimate:6,compare:4})[task.mode],"counts, chances or estimate missing");
     }else if(kind==="ordered-centers"){
       check(labels.length===(task.mode==="median"?5:10),"all observations and their averages");
     }else if(kind==="height-change"){
@@ -3783,14 +3783,44 @@ export async function sampleLinked(svg,{kind,task}){
   }
   function countShares(t){
     const phase=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+    if(task.mode==="compare"){
+      const groups=all("[data-group]"),max=Math.max(...task.groups.map(row=>row.total));
+      const u=phase(.22,.77),v=u*u*(3-2*u);
+      check(groups.length===2,"two wholes");
+      const endpoints=groups.map((g,i)=>{
+        const {part,total}=task.groups[i];
+        const filled=g.querySelector("[data-part]"),whole=g.querySelector("[data-whole]");
+        const w=val(whole,"width"),marked=val(filled,"width");
+        compare(val(filled,"x"),val(whole,"x"));
+        compare(w,238*(total/max*(1-v)+v));
+        compare(marked/w,part/total);
+        const labels=[...g.querySelectorAll("[data-tex]")].map(n=>n.dataset.tex);
+        check(labels[0]===(i?"B":"A")&&labels[1]===`\\dfrac{${part}}{${total}}`,"part and total for this group");
+        check(filled.getAttribute("fill")===(task.unit==="balls"?"#b3413f":"#08776f"),"red balls or counted students");
+        const ticks=[...g.querySelectorAll("line")];
+        check(ticks.length===total-1,"equal units");
+        ticks.forEach((line,j)=>compare(val(line,"x1"),val(whole,"x")+w*(j+1)/total));
+        return val(whole,"x")+marked;
+      });
+      if(t>=.77){
+        const lines=all("[data-aligned] line");
+        check(lines.length===2,"line at shorter part and common whole");
+        for(const x of ["x1","x2"]){
+          compare(val(lines[0],x),Math.min(...endpoints));
+          compare(val(lines[1],x),336);
+        }
+      }else check(!all("[data-aligned]").length,"compare marks only after scaling");
+      return;
+    }
     if(task.mode==="class"){
-      const rows=all("[data-row]");
-      check(rows.length===32,"missing observations");
+      const rows=all("[data-row]"),{part,total}=task,spacing=Math.min(34,104/(total/part-1));
+      check(rows.length===total,"missing observations");
       rows.forEach((n,i)=>{
-        const row=Math.floor(i/8);
-        compare(val(n,"cy"),53+row*34-(row?0:12*phase(.46,.76)));
+        const row=Math.floor(i/part);
+        compare(val(n,"cy"),53+row*spacing-(row?0:12*phase(.46,.76)));
         compare(val(n,"fill-opacity"),.15+(row?0:.85*phase(.13,.46)));
       });
+      check(all("[data-tex]").map(e=>e.dataset.tex).join()===[total,part].join(),"class size and total");
       return;
     }
     if(task.mode==="estimate"){
@@ -3804,9 +3834,9 @@ export async function sampleLinked(svg,{kind,task}){
       return;
     }
     const cards=task.mode==="complement",outcomes=all("[data-outcome]");
-    check(outcomes.length===(cards?5:7),"same chance per item");
+    check(outcomes.length===(cards?5:task.total),"same chance per item");
     outcomes.forEach((g,i)=>{
-      const chosen=cards?i>0:i<5;
+      const chosen=cards?i>0:i<task.part;
       const y=95-(chosen?58*phase(.16,.64):0);
       if(cards){
         compare(val(g.querySelector("rect"),"y")+30,y);

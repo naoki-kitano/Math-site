@@ -1,9 +1,6 @@
+import {fractionCalculation,compareFrequency,chooseBag,classExample,redExample} from "./junior-shares";
 import {J,S,m,q,solved,f,ns,finish,explained,questionSet} from "./junior-authoring";
 const chapter="データと確率の基礎",sec=["データを読む","確率と調査"];
-const fractionCalculation=(a:number,b:number)=>{
- const raw=m`\frac{${a}}{${b}}`,reduced=f(a,b);
- return raw===reduced?raw:m`${raw}=${reduced}`;
-};
 const center=(n:number,median=false)=>q(m`データ $${n+5},${n},${n+2},${n+1}$ の${median?"中央値":"平均値"}を求めなさい。`,m`$${median?f(2*n+3,2):n+2}$。`,median?"小さい順に並べます。偶数個なら中央二つの平均です。":"合計をデータの個数で割ります。",median?m`並べると $${n},${n+1},${n+2},${n+5}$。中央二つより $\frac{${n+1}+${n+2}}2=${f(2*n+3,2)}$。`:m`$\frac{${n+5}+${n}+${n+2}+${n+1}}4=\frac{${4*n+8}}4=${n+2}$。`);
 function replaceMaximum(n:number,increase:number){
  const before=n+4;
@@ -20,17 +17,9 @@ function frequency(count:number,total:number){
   m`全体は $${total}$ 個なので、相対度数は $${fractionCalculation(count,total)}$ です。`,
  );
 }
-function sameFrequency(count:number,a:number,b:number){
- const higher=a<b?"A":"B";
- return explained(
-  m`同じ階級に、$A$ 組は $${a}$ 人中 $${count}$ 人、$B$ 組は $${b}$ 人中 $${count}$ 人います。両組の相対度数を求めて比べなさい。`,
-  "それぞれの組で、全体は何人でしょう。",
-  m`$A$ 組は $${fractionCalculation(count,a)}$、$B$ 組は $${fractionCalculation(count,b)}$。度数が同じなら、全体の人数が少ない $${higher}$ 組の方が相対度数は大きくなります。`,
- );
-}
 const frequencies=[
  frequency(9,25),frequency(3,10),frequency(9,20),frequency(13,40),
- sameFrequency(7,20,40),frequency(18,45),sameFrequency(8,40,25),frequency(11,50),
+ compareFrequency(7,20,7,40,"class"),frequency(18,45),compareFrequency(8,40,8,25,"class"),frequency(11,50),
 ];
 function quartile(data:number[]){
  const x=[...data].sort((a,b)=>a-b);
@@ -94,9 +83,7 @@ export const dataBanks=[
  ],sec[0]),
  J(chapter,"frequency-quartiles","度数と四分位数","相対度数は全体に占める割合、四分位数は並べた値を区切る位置から求めます。",["度数は階級に入る個数、相対度数は全体に占める割合です。階級の端を含むかは、表の指定に従います。","データを小さい順に並べ、個数で下半分と上半分に分けます。全体が奇数個なら中央の一つを除いて分けます。下半分の中央値が第一四分位数、全体の中央値が第二四分位数、上半分の中央値が第三四分位数です。"],"相対度数は、その階級の個数を全体の個数で割ります。四分位数は、データを小さい順に並べて求めます。",[
   {...S("relative","相対度数","基準は全体の個数です。",frequencies),
-   example:{prompt:m`走り幅跳びの記録 $32$ 人分のうち、$3\,\mathrm{m}$ 以上 $4\,\mathrm{m}$ 未満は $8$ 人です。この階級の相対度数を求めなさい。`,steps:[
-     {title:"",text:m`全体を $8$ 人ずつに分けると、この階級は四組のうちの一組です。`,tex:m`\dfrac{8}{32}=\dfrac14=0.25`,drawing:{kind:"count-shares",task:{mode:"class"}}},
-   ]}},
+   example:classExample(8,32)},
   {...S("quartile","上下半分の中央値","小さい順に並べたデータが奇数個なら、中央の一つを除いて同じ個数の上下二群に分けます。下半分の中央値が第一四分位数、上半分の中央値が第三四分位数です。",quartiles),
    example:{prompt:m`データ $2,1,5,4,8,7,11,10$ の第一・第三四分位数を求めなさい。`,steps:[
      {title:"",text:m`小さい順に並べて四つずつに分けます。下半分と上半分で、それぞれ中央の二つを平均します。`,tex:m`\dfrac{2+4}2=3,\quad \dfrac{8+10}2=9`,drawing:{kind:"ordered-centers",task:{mode:"quartiles"},workingTex:""}},
@@ -104,9 +91,7 @@ export const dataBanks=[
  ],sec[0]),
  J(chapter,"probability","確率と同様に確からしい結果","確率を個数の比で求めるには、各結果の起こりやすさが同じかを確かめます。",[m`各結果が同様に確からしいとき、確率は $\frac{\text{条件に合う結果の数}}{\text{すべての結果の数}}$。数える対象によって起こりやすさが違うなら、この比をそのまま使えません。`,m`確率は $0$ から $1$ の間です。あることが「起こる」と「起こらない」に分けると、両方の確率の和は $1$ です。だから、起こらない確率は $1$ から起こる確率を引いて求められます。`],"玉を一個ずつ等確率で選ぶなら、色の種類ではなく玉の個数を数えます。",[
   {...S("count","同じ確率の結果を数える","玉一個ずつが結果です。",colorQuestions),
-   example:{title:"赤玉を引く確率",prompt:m`赤玉 $5$ 個と白玉 $2$ 個が入った袋から、どの玉も同じ確率で一つ引きます。赤玉を引く確率を求めなさい。`,steps:[
-     {title:"",text:m`同じ確率で選ばれるのは一つ一つの玉です。$7$ 個のうち $5$ 個が赤玉です。`,tex:m`\dfrac{5}{5+2}=\dfrac57`,drawing:{kind:"count-shares",task:{mode:"red"}}},
-   ]}},
+   example:redExample(5,2)},
   {...S("complement","反対の場合の確率を使う",m`「$1$ でない」確率を、全体の $1$ から「$1$ が出る」確率を引いて求めます。`,ns.map(n=>chance(n,true))),
    example:{title:"残りを数える",prompt:m`$1$ から $5$ までの番号を一つずつ書いたカードから、同じ確率で一枚選びます。$1$ でない確率を求めなさい。`,steps:[
      {title:"",text:m`「$1$」と「$1$ 以外」で全部です。全体の確率 $1$ から、$1$ のカードを引く確率を引きます。`,tex:m`1-\dfrac15=\dfrac45`,drawing:{kind:"count-shares",task:{mode:"complement"}}},
@@ -123,23 +108,7 @@ export const dataBanks=[
    ]}}
  ],sec[1])
 ];
-function compareFrequency(a:number,totalA:number,b:number,totalB:number){
- const larger=a*totalB>b*totalA?"A":"B";
- return explained(
-  m`通学に $30$ 分以上かかる人は、$A$ 組では $${totalA}$ 人中 $${a}$ 人、$B$ 組では $${totalB}$ 人中 $${b}$ 人です。相対度数が大きいのはどちらですか。理由も答えなさい。`,
-  "二つの組で人数の基準は同じでしょうか。",
-  m`$A$ 組は $${fractionCalculation(a,totalA)}$、$B$ 組は $${fractionCalculation(b,totalB)}$。全体の人数が違うので、割合で比べると $${larger}$ 組の方が大きくなります。`,
- );
-}
-function chooseBag(a:number,whiteA:number,b:number,whiteB:number){
- const higher=a*(b+whiteB)>b*(a+whiteA)?"A":"B";
- return explained(
-  m`袋 $A$ に赤玉 $${a}$ 個と白玉 $${whiteA}$ 個、袋 $B$ に赤玉 $${b}$ 個と白玉 $${whiteB}$ 個があります。自分で袋を選び、その中からどの玉も同じ確率で一つ引きます。赤玉が出やすいのはどちらですか。理由も答えなさい。`,
-  "どの袋でも、玉の総数に対する赤玉の割合を求めます。",
-  m`赤玉の確率は $A$ で $${fractionCalculation(a,a+whiteA)}$、$B$ で $${fractionCalculation(b,b+whiteB)}$。赤玉の割合が大きいのは $${higher}$ です。`,
- );
-}
 export const dataChapter=finish(chapter,"data",dataBanks,sec,[
- {lesson:"frequency-quartiles",skill:"relative",practice:compareFrequency(8,20,9,30),review:compareFrequency(12,40,10,25)},
+ {lesson:"frequency-quartiles",skill:"relative",practice:compareFrequency(8,20,9,30,"commute"),review:compareFrequency(12,40,10,25,"commute")},
  {lesson:"probability",skill:"count",practice:chooseBag(3,2,4,4),review:chooseBag(5,5,4,2)},
 ]);

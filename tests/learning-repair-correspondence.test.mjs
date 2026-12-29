@@ -317,3 +317,70 @@ test("the introductory table moves the index while adding to the original value"
   assert.deepEqual(differences([5,2,-1,-4]).operations,["-3","-3","-3"]);
   assert.throws(()=>indexTable({step:-3,constant:11,index:4}));
 });
+
+test("rescale the whole without changing either class frequency or red-ball probability",async()=>{
+  const {compareFrequency,chooseBag,classExample,redExample}=await loadContent("junior-shares");
+  const {shareFrame,compareShares}=await loadContent("../lib/count-shares");
+  const {exerciseById}=await loadContent("lessons");
+  const {localRepairFor}=await loadContent("local-repair");
+  const {picture}=await loadDisplay("StepPicture");
+  const {StillIllustrations}=await loadDisplay("DiagramLayout");
+  const draw=drawing=>renderToStaticMarkup(React.createElement(StillIllustrations.Provider,
+    {value:true},picture(drawing,"shares-test")));
+  const ordinary="jr-frequency-quartiles-relative-",chapter="jr-data-check-"+ordinary;
+  const balls="jr-data-check-jr-probability-count-";
+  for(const [id,unit,part,total,other,all,larger] of [
+    [ordinary+"4-v1","students",7,20,7,40,"A"],
+    [ordinary+"6-v1","students",8,40,8,25,"B"],
+    [chapter+"2-v1","students",8,20,9,30,"A"],
+    [chapter+"4-v1","students",7,20,7,40,"A"],
+    [chapter+"6-v1","students",12,40,10,25,"B"],
+    ["review-"+chapter+"4-v1","students",6,30,6,24,"B"],
+    [balls+"2-v1","balls",3,5,4,8,"A"],
+    [balls+"6-v1","balls",5,10,4,6,"B"],
+    [compareFrequency(2,5,4,10,"class"),"students",2,5,4,10,"equal"],
+    [compareFrequency(3,6,4,7,"reading"),"students",3,6,4,7,"B"],
+    [chooseBag(1,2,2,4),"balls",1,3,2,6,"equal"],
+  ]){
+    const q=typeof id==="string"?exerciseById[id]:id;
+    assert.ok(q,id);
+    const {drawing,text}=q.steps[0],{task}=drawing;
+    assert.equal(drawing.kind,"count-shares");
+    assert.deepEqual(task,{mode:"compare",unit,groups:[{part,total},{part:other,total:all}]});
+    assert.equal(compareShares(task),larger);
+    assert.ok(text.includes("\\frac{"+part+"}{"+total+"}")&&text.includes("\\frac{"+other+"}{"+all+"}"),text);
+    const matches=larger==="equal"?"同じ":(unit==="balls"?"袋 $"+larger+"$ の方":"$"+larger+"$ 組の方");
+    for(const value of [text,q.answer])assert.ok(value.includes(matches),value);
+    const html=draw(drawing);
+    assert.ok(html.includes("data-aligned="));
+    if(typeof id==="string"&&unit==="students"){
+      const reminder=localRepairFor(q);
+      for(const {part,total} of task.groups)assert.ok(!reminder.text.includes("$"+part/total+"$"),id);
+    }
+    for(let i=0;i<=100;i++){
+      const {rows:[a,b],aligned}=shareFrame(task,i/100);
+      assert.ok(Math.abs(a.marked/a.whole-part/total)<1e-10);
+      assert.ok(Math.abs(b.marked/b.whole-other/all)<1e-10);
+      if(i===0){
+        assert.equal(a.unit,b.unit);
+        assert.equal(Math.sign(a.marked-b.marked),Math.sign(part-other));
+      }
+      if(aligned){
+        assert.ok(Math.abs(a.whole-b.whole)<1e-10);
+        assert.equal(Math.sign(Math.round(1e8*(a.marked-b.marked))),Math.sign(part*all-other*total));
+      }else assert.ok(i<77);
+    }
+  }
+  for(const item of [classExample(8,32),classExample(4,12),redExample(5,2),redExample(3,5)]){
+    const {drawing,tex}=item.steps[0],{mode,part,total}=drawing.task;
+    const html=draw(drawing);
+    const children=html.match(mode==="class"?/data-row=/g:/data-outcome=/g);
+    assert.equal(children.length,total);
+    assert.equal((html.match(mode==="class"?/data-row="0"/g:/fill="#b3413f"/g)??[]).length,part);
+    assert.ok(tex.includes("\\dfrac{"+part+"}{"+total+"}"));
+    if(total===12)assert.equal(tex,"\\dfrac{4}{12}=\\dfrac{1}{3}");
+  }
+  assert.throws(()=>classExample(7,25));
+  assert.throws(()=>redExample(5,0));
+  assert.throws(()=>compareFrequency(3,2,1,6,"commute"));
+});

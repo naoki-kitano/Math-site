@@ -1,3 +1,4 @@
+import {compareFrequency} from "./junior-shares";
 import {recoverPoint} from "./mathc-plane-questions";
 import {compareNumberAndTerm} from "./mathb-term-examples";
 import {lines} from "./matha-space-questions";
@@ -84,12 +85,8 @@ export const decisionAlternates={
   ),
   "mc-space-check-mc-space-coordinates-projection-2-v1":asReview(paperFields("高さと距離",recoverPoint(-2,1,4,"both"))),
   "mc-space-check-mc-space-coordinates-projection-6-v1":asReview(paperFields("高さの符号",recoverPoint(3,-2,2,"above"))),
-  "jr-data-check-jr-frequency-quartiles-relative-4-v1":paper(
-    "読書時間が $1$ 時間以上の人は、$A$ 組では $30$ 人中 $6$ 人、$B$ 組では $24$ 人中 $6$ 人です。両組の相対度数を求めて比べなさい。",
-    "各組の人数のうち、何人が条件に合いますか。",
-    "人数が同じでも割合は？",
-    m`$A$ 組は $\frac{6}{30}=0.2$、$B$ 組は $\frac{6}{24}=0.25$。該当する人数が同じでも、全体が少ない $B$ 組の方が相対度数は大きくなります。`,
-    "$A$ 組は $0.2$、$B$ 組は $0.25$。$B$ 組の方が大きいです。",
+  "jr-data-check-jr-frequency-quartiles-relative-4-v1":asReview(
+    paperFields("同じ人数でも割合は？",compareFrequency(6,30,6,24,"reading")),
   ),
 } satisfies Record<string,ReviewAlternate>;
 
