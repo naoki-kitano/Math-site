@@ -68,9 +68,11 @@ async function inspect(scene,colors,fraction,integralReference) {
   const isolate=fraction===(colors.length>1 ? .5 : .26);
   // Check the full route independently, then compare it to the painted
   // trace that follows the moving glyph in the actual frame.
-  const stationary=fraction<1?await scene.screenshot({scale:'css',style:'.formula-flight{visibility:hidden!important}.transfer-arrows{clip-path:none!important}'}):null;
+  // Retain the composited layer. Removing it can re-rasterize the KaTeX
+  // overbraces in Chromium and change pixels far from the moving term.
+  const stationary=fraction<1?await scene.screenshot({scale:'css',style:'.formula-flight{opacity:0!important}.transfer-arrows{clip-path:none!important}'}):null;
   const noArrows=fraction===.5?await scene.screenshot({scale:'css',style:'.transfer-arrows{visibility:hidden!important}'}):null;
-  const bareResult=await scene.screenshot({scale:'css',style:'.formula-flight,.transfer-arrows{visibility:hidden!important}'});
+  const bareResult=await scene.screenshot({scale:'css',style:'.formula-flight{opacity:0!important}.transfer-arrows{visibility:hidden!important}'});
   const result=await scene.evaluate(async(root,{colors,png,background,noArrows,onlyText,fraction,integralReference,isolate})=>{
     const canvas=document.createElement('canvas');
     async function decode(base64){
@@ -213,7 +215,25 @@ async function inspect(scene,colors,fraction,integralReference) {
         const ink=colored(flight,css);
         if(!ink){errors.push(color+' missing matching color on moving symbol');continue;}
         flightBoxes.push(ink);
-        const tracing=getComputedStyle(root.querySelector('.transfer-arrows')).clipPath!=="none";
+        const clip=getComputedStyle(root.querySelector('.transfer-arrows')).clipPath;
+        const tracing=clip!=="none";
+        if(fraction===.19&&flight.querySelector('.mfrac')){
+          const top=flight.querySelector('.katex-html>.base').getBoundingClientRect().top;
+          const edge=Math.max(...[...source.querySelectorAll('.katex-html>.base')].map(b=>b.getBoundingClientRect().bottom));
+          if(top<edge||Number(getComputedStyle(flight).opacity)<.99)errors.push(color+' fraction partly hidden at departure');
+        }
+        // Both probability factors should travel as intact fractions. A
+        // connector that overtakes one of them leaves a stray diagonal.
+        if(fraction===.65){
+          const start=arrow.getPointAtLength(0).matrixTransform(transform);
+          const end=arrow.getPointAtLength(arrow.getTotalLength()).matrixTransform(transform);
+          const progress=((ink.left+ink.right)/2-start.x)/(end.x-start.x);
+          const y=origin.bottom-parseFloat(clip.match(/[-.\d]+px/g)?.[2]);
+          if(!Number.isFinite(y)||Math.abs(y-start.y-progress*(end.y-start.y))>2)
+            errors.push(color+' connector does not end at the moving fraction');
+        }
+        if(fraction===.78&&Math.abs((ink.left+ink.right-t.left-t.right)/2)>1)
+          errors.push(color+' fraction descends before reaching its column');
         if(tracing&&fraction===.5){
           const start=arrow.getPointAtLength(0).matrixTransform(transform);
           const end=arrow.getPointAtLength(arrow.getTotalLength()).matrixTransform(transform);
@@ -342,6 +362,13 @@ try{
       const curved=await scene.locator('.transfer-final-arrows path[d*="C"]').count()>0;
       const frames=colors.length>1&&await scene.locator('.transfer-template').count()?[.24,.5,.999,1]:colors.length>1?[.5,.999,1]:[.26,.5,.999,1];
       if(curved)frames.splice(frames.indexOf(.5)+1,0,.55,.71,.8,.9);
+      else if(await scene.locator('.formula-flight .mfrac').count()&&await scene.locator('.transfer-arrows').evaluate(el=>el.getAnimations().length)){
+        frames.unshift(.19);
+        // Sample both sides of the handoff, when a descending denominator
+        // comes closest to a still-visible placeholder (e.g. d/dx).
+        if(await scene.locator('.transfer-template').count())frames.splice(frames.indexOf(.5)+1,0,.624,.626);
+        if(label==='ma-probability-multiplication-1')frames.splice(frames.indexOf(.5)+1,0,.65,.78);
+      }
       for(const t of frames){
         if(t===1)await scene.evaluate(async root=>{
           root.getAnimations({subtree:true}).forEach(animation=>animation.finish());

@@ -6,9 +6,11 @@ import {Formula} from "./MathText";
 type Part={tex:string;color:string;around?:"above"|"below";sourceEdge?:"left"|"right";targetEdge?:"left"|"right"};
 export type Transfer={source:string;sourceBelow?:string;target:string;template?:string;parts:Part[]};
 type Box={left:number;right:number;top:number;bottom:number};
+type Flight={copy:HTMLElement;ink:Box;home:Box;start:Box;end:Box;curve:Curve|null};
 type Layout={width:number;height:number;arrows:{path:string;templatePath:string;part:number}[]};
 // Keep the measured KaTeX nodes when rendering the arrow overlay.
 const Typeset=memo(Formula);
+const lineGap={start:7,end:10};
 
 function coloredTerms(container:Element,color:string) {
   const channels=color.slice(1).match(/../g)!.map(value=>parseInt(value,16));
@@ -45,9 +47,9 @@ function arrowPath(source:Box,target:Box,origin:Box,part:Part,fromBelow?:boolean
     return `M${ax} ${ay} C${ax} ${(ay+by)/2},${bx+18} ${by},${bx} ${by}`;
   }
   const ax=(part.sourceEdge?(part.sourceEdge==="left"?source.left-6:source.right+6):(source.left+source.right)/2)-origin.left;
-  const ay=(part.sourceEdge?(source.top+source.bottom)/2:source.bottom+7)-origin.top;
+  const ay=(part.sourceEdge?(source.top+source.bottom)/2:source.bottom+lineGap.start)-origin.top;
   const bx=(part.targetEdge?(part.targetEdge==="left"?target.left-9:target.right+9):(target.left+target.right)/2)-origin.left;
-  const by=(part.targetEdge?(target.top+target.bottom)/2:target.top-10)-origin.top;
+  const by=(part.targetEdge?(target.top+target.bottom)/2:target.top-lineGap.end)-origin.top;
   if(!part.sourceEdge&&!part.targetEdge)return `M${ax} ${ay} L${bx} ${by}`;
   const cx=part.sourceEdge?ax+(part.sourceEdge==="left"?-28:28):ax;
   const dx=part.targetEdge?bx+(part.targetEdge==="left"?-64:64):bx;
@@ -61,6 +63,25 @@ function align(copy:Box,origin:Box,slot:Box) {
   const x=slot.left-origin.left-(copy.left-origin.left)*scaleX;
   const y=slot.top-origin.top-(copy.top-origin.top)*scaleY;
   return `translate(${x}px,${y}px) scale(${scaleX},${scaleY})`;
+}
+
+// A fraction needs room for both rows. Clear the original equation as
+// one unit, then line up with the receiving column before descending.
+const leave=.12,overColumn=.76;
+function fractionFrames({copy,ink,home,start,end}:Flight,hasTemplate:boolean){
+  const bases=bounds(Array.from(copy.querySelectorAll<HTMLElement>(".katex-html>.base")));
+  const ratio=(bases.bottom-bases.top)/(ink.bottom-ink.top);
+  const height=(slot:Box)=>ratio*(slot.bottom-slot.top);
+  const shift=(slot:Box,dy:number)=>align(ink,home,{...slot,top:slot.top+dy,bottom:slot.bottom+dy});
+  const room=Math.max(0,(end.top-start.top)*.45);
+  // Before substitution the placeholder can have a numerator of its
+  // own. Keep a complete row clear until the placeholder disappears.
+  const clearance=hasTemplate?height(end)+8:height(end)*.75;
+  return [
+    {transform:shift(start,Math.min(height(start)+8,room)),opacity:0,offset:leave,easing:"ease-in-out"},
+    {opacity:1,offset:leave+.065},
+    {transform:shift(end,-Math.min(clearance,room)),offset:overColumn,easing:"ease-in-out"},
+  ];
 }
 
 // Include the clear space at the two arrow tips in the flight. A straight
@@ -169,7 +190,7 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
       clear();
       const animate=!played.current&&!reduce&&!preference.matches;
       const arrows:Layout["arrows"]=[];
-      const flights:{copy:HTMLElement;from:string;to:string;sx:number;tx:number;curve:Curve|null}[]=[];
+      const flights:Flight[]=[];
       for(const {part,i,copy,dst,start,end,before,fromBelow} of slots){
         const path=arrowPath(start,end,origin,part,fromBelow);
         const templatePath=before?arrowPath(start,before,origin,part,fromBelow):path;
@@ -182,7 +203,7 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
         for(const node of dst){node.style.visibility="hidden";hidden.add(node);}
         const curve=part.around||part.sourceEdge||part.targetEdge||fromBelow!==undefined
           ?{path,templatePath,origin,start,end,before,home,ink}:null;
-        flights.push({copy,curve,from:align(ink,home,start),to:align(ink,home,end),sx:start.left+start.right,tx:end.left+end.right});
+        flights.push({copy,curve,ink,home,start,end});
       }
       setLayout({width,height,arrows});
       if(!flights.length){
@@ -192,40 +213,52 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
       }
       setSettled(false);
       // When two terms exchange places, let them cross the center at different times.
-      const crossing=flights.some((a,i)=>flights.slice(i+1).some(b=>(a.sx-b.sx)*(a.tx-b.tx)<0));
+      const center=(slot:Box)=>(slot.left+slot.right)/2;
+      const crossing=flights.some((a,i)=>flights.slice(i+1).some(b=>
+        (center(a.start)-center(b.start))*(center(a.end)-center(b.end))<0));
+      const straight=!crossing&&!flights.some(f=>f.curve);
+      const hasFraction=straight&&flights.some(f=>f.copy.querySelector(".mfrac"));
       // Leave time to read the general rule before its symbols are replaced.
       const duration=template?1450:1050;
       const straightTiming="cubic-bezier(.3,.36,.64,.8)";
       const fadeStart=crossing ? .34 : .55,fadeEnd=crossing ? .48 : .7;
       for(const [i,flight] of flights.entries()){
+        const from=align(flight.ink,flight.home,flight.start),to=align(flight.ink,flight.home,flight.end);
         const delay=crossing ? .4*i/(flights.length-1) : 0;
         const arrival=crossing?delay+.6:1;
         // Let the copy separate from its source before it becomes opaque.
         // Keep transform interpolation independent of the two opacity stops.
         const travel=arrival-delay;
-        const middle=flight.curve?curveFrames(flight.curve,delay,travel,fadeStart,fadeEnd):[
+        const middle=flight.curve?curveFrames(flight.curve,delay,travel,fadeStart,fadeEnd):hasFraction?fractionFrames(flight,!!template):[
           {opacity:0,offset:delay+.08*travel},
           {opacity:1,offset:delay+.16*travel},
         ];
         animations.push(flight.copy.animate([
-          {transform:flight.from,opacity:0,offset:0},
-          {transform:flight.from,opacity:0,offset:delay,easing:flight.curve?"linear":straightTiming},
+          {transform:from,opacity:0,offset:0},
+          {transform:from,opacity:0,offset:delay,easing:flight.curve?"linear":straightTiming},
           ...middle,
-          {transform:flight.to,opacity:1,offset:arrival},
-          {transform:flight.to,opacity:1,offset:1},
+          {transform:to,opacity:1,offset:arrival},
+          {transform:to,opacity:1,offset:1},
         ],{duration}));
       }
       // A straight connector grows with the symbol. Otherwise the white
       // backing can leave a tiny, isolated mark just ahead of the flight.
       // Crossings and curved routes (e.g. numerator and denominator) need
       // the entire path to show the two separate ways into the formula.
-      if(!crossing&&!flights.some(f=>f.curve)){
+      if(straight){
         const layer=finalArrows.ownerSVGElement!;
         const clip=(side:"start"|"end")=>{
-          const edge=Math.min(...slots.map(s=>(s[side].top+s[side].bottom)/2));
+          const edge=Math.min(...slots.map(s=>{
+            if(!hasFraction)return (s[side].top+s[side].bottom)/2;
+            return side==="start"?s.start.bottom+lineGap.start:s.end.top-lineGap.end;
+          }));
           return {clipPath:`inset(0px 0px ${origin.bottom-edge}px 0px)`};
         };
-        animations.push(layer.animate([clip("start"),clip("end")],{duration,easing:straightTiming}));
+        const start=clip("start"),end=clip("end");
+        // Trace only the diagonal part of the trip, with the same easing.
+        animations.push(hasFraction?layer.animate([
+          start,{...start,offset:leave,easing:"ease-in-out"},{...end,offset:overColumn},end,
+        ],{duration}):layer.animate([start,end],{duration,easing:straightTiming}));
       }
       if(template&&templateArrows){
         // Never paint the old and the new equation on top of one another.
