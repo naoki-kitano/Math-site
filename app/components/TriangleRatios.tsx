@@ -47,7 +47,7 @@ export function RatioTrace({task,reduced,intro}:{
     fraction("AF","FB")+(given?"="+fraction(given.af,given.fb):""),
   ];
   const offsets:Record<keyof typeof points,RatioPoint>={
-    A:[0,-16],B:task.comparePositions?[4,20]:external||intro?[-20,-8]:[-6,19],C:[18,5],
+    A:[0,-16],B:external||intro||task.comparePositions?[-20,-8]:[-6,19],C:[18,5],
     D:[0,19],E:[22,-9],F:external?[0,19]:[-20,-7],
   };
   const condition=external?"FはB側の延長上":"Fは辺ABの内部";
