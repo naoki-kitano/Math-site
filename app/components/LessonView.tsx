@@ -14,7 +14,7 @@ import {sitePath} from "../lib/site-path";
 import {useQuery} from "../lib/use-query";
 import {stepPicture,comparisonPictures} from "./StepPicture";
 import MathBSimulation from "./MathBSimulation";
-import { Suspense, Fragment, useEffect, useLayoutEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import Link from "./SiteLink";
 import { chapters, subjectForChapter,subjectPath } from "../content/chapters";
 import {operationAnchor} from "../lib/lesson-operation";
@@ -214,12 +214,10 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
     {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" aria-labelledby={useLessonTitle?"lesson-title":undefined} hidden={task!=="basics"}><PictureStep opening={pending}>
       {!hasFormula&&!hasPacedVisual&&!useLessonTitle&&<h2>{lesson.basicsTitle}</h2>}
       {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} figures={lesson.readingFigures} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
-      {opening&&preview?preview:<Suspense fallback={preview??<PictureLoading/>}>
-      <PictureFrame.Provider value={frame}>
+      {opening&&preview?preview:<PictureFrame.Provider value={frame}>
       {lesson.slug==="trig-unit-circle"&&<UnitCircleCoordinates {...basicsFlow}/>}{lesson.slug==="trig-angle-change"&&<UnitCircleExplorer {...basicsFlow}/>}{lesson.slug==="m1-parabola-translation"&&<ParabolaExplorer {...basicsFlow}/>}
       {Object.hasOwn(conceptKinds,lesson.slug)&&!((subject==="数学A"||subject==="数学B")&&hasFormula)&&<ConceptExplorer slug={lesson.slug} {...basicsFlow}/>}{!hasFormula&&visualExplorer(lesson.slug)&&<VisualLessonExplorer slug={lesson.slug} {...(hasPacedVisual?basicsFlow:{})}/>}
-      </PictureFrame.Provider>
-      </Suspense>}
+      </PictureFrame.Provider>}
       {hasFormula&&<FormulaCorrespondence opening={opening} data={formula} key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
       {!hasFormula&&!hasPacedVisual&&!hasReader&&<LearningStepControls onPrevious={basicsFlow.onBack} onNext={basicsFlow.onContinue}/>}
       {collectFormulaNotes?(taskProgress.basics===1&&<details className="supplement original-explanation">

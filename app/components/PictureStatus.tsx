@@ -5,7 +5,7 @@ import {createContext,useContext,useLayoutEffect,useState,type Dispatch,type Rea
 // the loading and recovery states, before the interactive code is available.
 export const PictureFrame=createContext<((status:ReactNode,controls:ReactNode)=>ReactNode)|undefined>(undefined);
 
-// The first static picture and mounted suspense fallbacks block this step.
+// The first static picture and mounted loading indicators block this step.
 // Previously visited panes and preloads for later steps have no influence.
 const Count=createContext<Dispatch<SetStateAction<number>>|null>(null);
 const Waiting=createContext(false);

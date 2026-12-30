@@ -1,16 +1,13 @@
-import {PictureLoading} from "./PictureStatus";
 import type {Step,StepDrawing} from "../content/lessons";
 import {distinctSteps} from "../lib/step-heading";
-import {Suspense,type ComponentType} from "react";
+import type {ComponentType} from "react";
 import {renderers} from "./pictures/library";
 import {pictureGroup} from "../lib/picture-groups";
 
 export function picture(drawing:StepDrawing,key:string|number){
   // The group is selected from this very drawing's discriminant.
   const Panel=renderers[pictureGroup[drawing.kind]] as ComponentType<{drawing:StepDrawing}>;
-  return <Suspense key={key} fallback={<PictureLoading/>}>
-    <Panel drawing={drawing}/>
-  </Suspense>;
+  return <Panel key={key} drawing={drawing}/>;
 }
 
 // A diagram that contains part of the calculation or is needed to read

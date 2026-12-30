@@ -1,5 +1,3 @@
-import {PictureLoading} from "./PictureStatus";
-import {Suspense} from "react";
 import {panels} from "./pictures/library";
 import {directory} from "../lib/directory";
 import {examplePanel} from "../lib/lesson-pictures";
@@ -14,7 +12,5 @@ export default function ExampleDiagram({slug,index}:Props) {
  const group=examplePanel(chapter);
  if(!group)return null;
  const Illustration=panels[group];
- return <Suspense fallback={<PictureLoading/>}>
-   <Illustration slug={slug} index={index}/>
- </Suspense>;
+ return <Illustration slug={slug} index={index}/>;
 }

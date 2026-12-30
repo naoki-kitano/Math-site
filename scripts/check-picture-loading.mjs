@@ -191,8 +191,8 @@ try{
     await check("ma-sum-product","","MathACountingStructure",mode);
     await check("mb-sequence-terms","example-2","Sequences",mode);
     await check("mb-sequence-terms","basics","MathBSequenceStructure",mode);
+    await check("mb-arithmetic","math-operation","operations-b",mode);
   }
-  await check("mb-arithmetic","math-operation","operations-b","offline");
   await check("mb-sequence-terms","example-2","Sequences","offline","sequence-steps");
   await check("mb-sequence-terms","basics","MathBSequenceStructure","offline","sequence-steps");
   await check("mb-arithmetic","math-operation","operations-b","offline","BCOperationDrawing");

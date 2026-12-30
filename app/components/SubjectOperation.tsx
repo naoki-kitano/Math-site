@@ -1,7 +1,7 @@
 "use client";
-import {PictureLoading} from "./PictureStatus";
+import {PictureStep} from "./PictureStatus";
 import {loadPicture} from "./pictures/load-picture";
-import { Suspense, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import type { Lesson } from "../content/lessons";
 import type { OperationMap } from "../lib/lesson-operation";
 import OperationPlayer from "./LessonOperation";
@@ -9,7 +9,7 @@ import OperationPlayer from "./LessonOperation";
 type Subject = NonNullable<Lesson["subject"]>;
 type Props = Omit<ComponentProps<typeof OperationPlayer>, "operation">;
 function subjectPlayer<K extends string>(file:string,key:K,load:()=>Promise<Record<K,OperationMap>>){
-  const Player=loadPicture<Props,Record<K,OperationMap>>(file,load,module=>{
+  return loadPicture<Props,Record<K,OperationMap>>(file,load,module=>{
     const operations=module[key];
     return function Play(props:Props){
       const operation=operations[props.slug];
@@ -17,7 +17,6 @@ function subjectPlayer<K extends string>(file:string,key:K,load:()=>Promise<Reco
       return <OperationPlayer {...props} operation={operation}/>;
     };
   });
-  return {Player,load};
 }
 
 const players = {
@@ -31,16 +30,12 @@ const players = {
 } satisfies Record<Subject,unknown>;
 
 export function preloadOperation(subject:Subject) {
-  void players[subject].load().catch(()=>{});
+  void players[subject].preload();
 }
 export default function SubjectOperation({
   subject,
   ...props
 }: Props & { subject: Subject }) {
-  const {Player} = players[subject];
-  return (
-    <Suspense fallback={<PictureLoading/>}>
-      <Player {...props} />
-    </Suspense>
-  );
+  const {Picture} = players[subject];
+  return <PictureStep><Picture {...props} /></PictureStep>;
 }

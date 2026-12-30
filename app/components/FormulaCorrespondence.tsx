@@ -5,7 +5,6 @@ import {useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
 import type {FormulaLesson} from "../content/formula-correspondence";
 
-import {Suspense} from "react";
 import {panels} from "./pictures/library";
 import FormulaTransfer from "./FormulaTransfer";
 import StructureDiagram from "./StructureDiagram";
@@ -34,7 +33,7 @@ export default function FormulaCorrespondence({opening,slug,data,onCompletionCha
    {figure?.beforeText&&drawing}
    <p><MathText text={current.text}/></p>
    {!figure?.beforeText&&drawing}
-   {slug==="logarithm-base-change"?(opening?<PictureLoading/>:<Suspense fallback={<PictureLoading/>}><panels.BaseChangeDiagram stage={stage} reduce={reduce}/></Suspense>):current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
+   {slug==="logarithm-base-change"?(opening?<PictureLoading/>:<panels.BaseChangeDiagram stage={stage} reduce={reduce}/>):current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
    {current.question&&<p><MathText text={current.question}/></p>}
   </div>
   {condition&&<p className="start-check"><MathText text={condition}/></p>}

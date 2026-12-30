@@ -1,5 +1,5 @@
 "use client";
-import {lazy,useContext,useState,type ComponentType} from "react";
+import {useContext,useSyncExternalStore,type ComponentType} from "react";
 import LearningStepControls from "../LearningStepControls";
 import {siteBase} from "../../lib/site-path";
 import {PictureFrame,PictureLoading} from "../PictureStatus";
@@ -21,40 +21,56 @@ type Navigation={onBack?:()=>void;onContinue?:()=>void};
 
 export function loadPicture<P extends object,M>(name:string,load:()=>Promise<M>,select:(module:M)=>ComponentType<P>){
   type Panel=ComponentType<P>;
-  let recovered:Panel|undefined;
-  function Retry(props:P){
-    const [View,setView]=useState(()=>recovered);
-    const [waiting,setWaiting]=useState(false);
-    const {onBack,onContinue}=props as Navigation;
-    const frame=useContext(PictureFrame);
-    if(View)return <View {...props}/>;
-    async function retry(){
-      setWaiting(true);
-      try{
-        const url=entryFor(name);
-        if(url){
-          url.pathname=url.pathname.slice(0,-3)+".retry.js";
-          url.searchParams.set("retry",String(Date.now()));
-        }
-        const loaded:M=url?await import(/* @vite-ignore */url.href):await load();
-        const component=select(loaded);
-        recovered=component;
-        setView(()=>component);
-      }catch{
-        // The connection may still be down. Leave the work and retry in place.
-        setWaiting(false);
+  // A preloaded and a visible picture share one request. Subscribe to its
+  // result directly so React can show a ready drawing without a Suspense
+  // delay. A second consumer doesn't restart the animation or a retry.
+  let view:Panel|"failed"|undefined;
+  let request:Promise<void>|undefined;
+  const listeners=new Set<()=>void>();
+  const snapshot=()=>view;
+  const notify=()=>listeners.forEach(update=>update());
+
+  async function read(retry=false){
+    try{
+      const url=retry&&entryFor(name);
+      if(url){
+        url.pathname=url.pathname.slice(0,-3)+".retry.js";
+        url.searchParams.set("retry",String(Date.now()));
       }
+      const loaded:M=url?await import(/* @vite-ignore */url.href):await load();
+      view=select(loaded);
+    }catch{
+      view="failed";
     }
-    const status=waiting?<PictureLoading/>:
-      <div role="alert" data-picture-failure="">
+    notify();
+  }
+  function preload(){
+    return request??=read();
+  }
+  function retry(){
+    if(view!=="failed")return;
+    view=undefined;
+    request=read(true);
+    notify();
+  }
+  function subscribe(update:()=>void){
+    listeners.add(update);
+    void preload();
+    return ()=>{listeners.delete(update);};
+  }
+  function Picture(props:P){
+    const View=useSyncExternalStore(subscribe,snapshot,()=>undefined);
+    const frame=useContext(PictureFrame);
+    const {onBack,onContinue}=props as Navigation;
+    if(View&&View!=="failed")return <View {...props}/>;
+    const status=View==="failed"
+      ?<div role="alert" data-picture-failure="">
         図を読み込めませんでした。{" "}
         <button type="button" className="text-link" onClick={retry}>図を再読み込み</button>
-      </div>;
+      </div>
+      :<PictureLoading/>;
     const controls=<LearningStepControls onPrevious={onBack} onNext={onContinue}/>;
     return frame?frame(status,controls):<>{status}{controls}</>;
   }
-  return lazy(async()=>{
-    try{return {default:select(await load())};}
-    catch{return {default:Retry};}
-  });
+  return {Picture,preload};
 }

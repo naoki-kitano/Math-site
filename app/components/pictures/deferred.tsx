@@ -1,5 +1,5 @@
 import {loadPicture} from "./load-picture";
-import {useState,type ComponentType} from "react";
+import type {ComponentType} from "react";
 import type {Renderers} from "../../lib/picture-groups";
 import type {panels as authored} from "./library";
 
@@ -63,31 +63,19 @@ const panelLoaders:Loaders<typeof authored>={
   Math3IntegralApplicationDiagrams:()=>import("../Math3IntegralApplicationDiagrams"),
 };
 
-// Resolve a single component whether it is needed on opening, on the next
-// step or via a direct link. Once mounted, don't restart its animation just
-// because a background request finished in the meantime.
 function gallery<T>(files:Loaders<T>){
   type Key=keyof T;
   type Panel=ComponentType<Record<string,unknown>>;
-  const loaded=new Map<Key,Panel>();
-  const entries=(Object.keys(files) as Key[]).map(name=>{
+  const sources=new Map((Object.keys(files) as Key[]).map(name=>{
     const load=files[name] as ()=>Promise<{default:Panel}>;
-    const Deferred=loadPicture(String(name),load,module=>module.default);
-    function Picture(props:Record<string,unknown>){
-      const [View]=useState(()=>loaded.get(name)??Deferred);
-      return <View {...props}/>;
-    }
-    return [name,Picture];
-  });
+    return [name,loadPicture(String(name),load,module=>module.default)] as const;
+  }));
+  const components=Object.fromEntries([...sources].map(([name,{Picture}])=>[name,Picture])) as T;
   async function preload(names:readonly Key[]){
-    await Promise.all(names.map(async name=>{
-      if(loaded.has(name))return;
-      const picture=await files[name]();
-      loaded.set(name,picture.default as Panel);
-    }));
+    await Promise.all(names.map(name=>sources.get(name)!.preload()));
     return names;
   }
-  return {components:Object.fromEntries(entries) as T,preload};
+  return {components,preload};
 }
 
 export const {components:renderers,preload:preloadPictures}=gallery(loaders);

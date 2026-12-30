@@ -53,12 +53,23 @@ function observe({slug,origin}){
   }
   const selector=slug==="review"?".review-start button":slug==="retry"?"#return-question button":".task-pane:not([hidden]) button.step-next";
   const awake=element=>Object.keys(element).some(k=>k.startsWith("__reactProps$")&&typeof element[k].onClick==="function");
-  const visible=node=>!node.disabled&&node.getClientRects().length&&awake(node);
+  // Report time spent waiting for a drawing after the visible button
+  // already has its handler. Count zero when no such frame was painted.
+  let waitingSince;
+  const visible=node=>node.getClientRects().length&&awake(node);
   function inspect(){
     const button=[...document.querySelectorAll(selector)].find(node=>visible(node)&&(slug!=="retry"||node.getAttribute("aria-label")==="復習するところを探す"));
     if(!button)return requestAnimationFrame(inspect);
+    const ms=Math.round(performance.now());
+    if(button.disabled){
+      const pane=button.closest(".task-pane");
+      if(pane&&[...pane.querySelectorAll("[data-picture-loading]")].some(el=>el.getClientRects().length)){
+        waitingSince??=ms;
+      }
+      return requestAnimationFrame(inspect);
+    }
     const rect=button.getBoundingClientRect();
-    window.firstControl={ms:Math.round(performance.now()),top:Math.round(rect.top),bottom:Math.round(rect.bottom),label:button.textContent};
+    window.firstControl={ms,pictureWaitMs:ms-(waitingSince??ms),top:Math.round(rect.top),bottom:Math.round(rect.bottom),label:button.textContent};
   }
   requestAnimationFrame(inspect);
 }
@@ -143,7 +154,7 @@ try{
       const values=rows.map(r=>r[key]).sort((a,b)=>a-b);
       return (values[Math.floor((count-1)/2)]+values[Math.floor(count/2)])/2;
     }
-    summary.push({build,slug,visit,ms:median("ms"),openMs:rows[0].openMs===undefined?undefined:median("openMs"),
+    summary.push({build,slug,visit,ms:median("ms"),pictureWaitMs:median("pictureWaitMs"),openMs:rows[0].openMs===undefined?undefined:median("openMs"),
       js:median("jsBytes"),total:median("documentBytes")+median("allResourceBytes")});
   }
   console.log(JSON.stringify({count,mbps,latencyMs:mbps?40:0,summary,results},null,2));
