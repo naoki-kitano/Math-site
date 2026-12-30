@@ -14,9 +14,10 @@ function Pivot({task,reduce,example=false,run=false}:{
 }){
   const time=useSweep(reduce||run,3200);
   const {C,P,R,external,branches}=pivotFrame(task,time);
+  const [right,up]=task.point;
   const names=useMemo(()=>pivotNames(task),[task]);
   const text=external?"点Pを軸に直線を左右に回す。中心からの垂線の長さが半径に達したとき、二つの垂線の足A、Bが接点になる。":
-    run?"中心Cから接点Tへ右に4、上に3だけ進む。接線はCTに垂直。":
+    run?`中心Cから接点Tへ右に${right}、上に${up}だけ進む。接線はCTに垂直。`:
     "円上の点Tを軸に直線を回す。もう一つの交点がTに重なるとき、直線は半径CTに垂直になる。";
   return <svg role="img" aria-label={text} className={example?"m2-geometry-svg pivot-picture":undefined}
        data-time={time} viewBox="0 0 340 237">
@@ -24,8 +25,8 @@ function Pivot({task,reduce,example=false,run=false}:{
     {!external&&<line {...lineEnds([C,P])} stroke={teal} strokeWidth="3.5"/>}
     {run&&<>
       <polyline points={[C,[P[0],C[1]],P].join(" ")} fill="none" stroke={teal} strokeDasharray="4 4" strokeWidth="2.2"/>
-      <Label tex="4" x={(C[0]+P[0])/2} y={C[1]+17} color={teal}/>
-      <Label tex="3" x={P[0]-15} y={(C[1]+P[1])/2+5} color={teal}/>
+      <Label tex={String(right)} x={(C[0]+P[0])/2} y={C[1]+17} color={teal}/>
+      <Label tex={String(up)} x={P[0]-15} y={(C[1]+P[1])/2+5} color={teal}/>
     </>}
     {branches.map(({line,H,corner,second},i)=><g key={i} data-branch={i}>
       <line data-pivot-line="" {...lineEnds(line)} stroke={amber} strokeWidth="3"/>

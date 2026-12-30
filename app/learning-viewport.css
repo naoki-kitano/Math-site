@@ -216,6 +216,10 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  }
 }
 
+.structure-diagram>.box-comparison{margin:0 auto;max-width:20rem}
+.structure-diagram>.box-comparison svg{display:block;width:100%;height:auto}
+.box-picture .moving-label .formula,.box-givens .moving-label .formula{color:inherit}
+
 /* Width alone makes the same drawing 40px taller on a 375px phone.
    Reserve space for the givens and controls across the whole sequence,
    without going below the size of the drawing at 320px. */
@@ -223,6 +227,7 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .task-pane .formula-correspondence .structure-diagram>figure.ma-grouping-scene>svg{
   max-height:max(200px,calc(100svh - 351px));
  }
+ .task-pane .formula-correspondence .box-comparison>svg{max-height:max(184px,calc(100svh - 351px))}
  .task-pane .formula-correspondence .m1-data-tail>svg{
   max-height:max(164px,calc(100svh - 367px));
  }

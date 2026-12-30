@@ -1,7 +1,28 @@
 import {teal,amber} from "../lib/intersections";
+import {tangentData,throughContact,throughOutside} from "../lib/circle-tangents";
+import {fraction} from "../lib/exact-tex";
 import type {FormulaLesson} from './formula-correspondence';
 const m=String.raw;
 const diagram=(kind:string,stage:number,animated=false)=>({kind:`m2-geometry-${kind}`,stage,animated});
+// In these two examples C is the origin. The second point lies on the
+// right vertical tangent, so the m² terms cancel in the other branch.
+function tangentSteps():FormulaLesson["steps"]{
+ const {a,b,external}=tangentData(throughContact);
+ const {a:x,b:y}=tangentData(throughOutside);
+ const r=throughOutside.radius;
+ if(external||a<=0||b<=0||[...throughContact.center,...throughOutside.center].some(n=>n!==0)
+   ||x!==r||y<=r)throw Error("The tangent examples need an oblique radius and the right vertical tangent");
+ const point=`P(${x},${y})`,vertical=`x=${x}`;
+ const oblique=`y-${y}=m(x-${x})`,constant=`${y}-${x}m`;
+ const coefficient=2*x*y,difference=y*y-r*r;
+ return [
+  {label:'接点を通る直線',text:m`円 $x^2+y^2=${throughContact.radius**2}$ 上の点 $T(${a},${b})$ を通る直線を回します。もう一つの交点が $T$ に重なると、直線はそこで円に接します。`,diagram:diagram('tangent',0,true),formulas:[],question:m`接点 $T$ は中心 $C$ に最も近い直線上の点なので、接線は半径 $CT$ に垂直です。`},
+  {label:'垂直な直線の式',text:m`$C$ から $T$ へ右に $${a}$、上に $${b}$。半径の傾きは $${fraction(b,a)}$ なので、接線の傾きは $${fraction(-a,b)}$ です。`,diagram:diagram('tangent',1),formulas:[m`y-${b}=-\dfrac{${a}}{${b}}(x-${a})`,m`${a}(x-${a})+${b}(y-${b})=0`]},
+  {label:'外から引く二本',text:m`円 $x^2+y^2=${r*r}$ の外の点 $${point}$ を軸に直線を回します。中心 $C$ からの距離が半径 $${r}$ と等しくなると、円に接します。`,diagram:diagram('tangent',2,true),formulas:[],question:m`垂線の足 $A,B$ が接点です。$B$ での接線は縦の直線 $${vertical}$ です。`},
+  {label:'縦の直線が抜ける理由',text:m`$${point}$ を通る直線を $${oblique}$ とおくと、$${vertical}$ のとき必ず $y=${y}$ です。これでは縦の直線 $${vertical}$ を表せません。`,formulas:[],question:'外の点から接線をすべて求めるときは、縦の直線と、傾きで表せる直線を分けて調べます。'},
+  {label:'もう一本',text:m`$${oblique}$ を変形すると $mx-y+${constant}=0$。原点からの距離を半径 $${r}$ と等しくします。`,formulas:[m`\dfrac{|${constant}|}{\sqrt{m^2+1}}=${r}`],question:m`両辺を二乗すると $(${constant})^2=${r*r}(m^2+1)$。$m^2$ が消え、$${coefficient}m=${difference}$ なので、もう一本は $y-${y}=${fraction(difference,coefficient)}(x-${x})$ です。`}
+ ];
+}
 export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
  'section-points':{
   title:'点の並びと長さの比',goal:'端から進む割合を、座標の式に表します。',
@@ -81,13 +102,7 @@ export const math2GeometryCorrespondence:Record<string,FormulaLesson>={
  },
  'circle-tangents':{
   title:'円の接線の求め方',goal:'与えられた点の位置で、接線の求め方を選びます。',check:'',
-  steps:[
-   {label:'接点を通る直線',text:m`円 $x^2+y^2=25$ 上の点 $T(4,3)$ を通る直線を回します。もう一つの交点が $T$ に重なると、直線はそこで円に接します。`,diagram:diagram('tangent',0,true),formulas:[],question:m`接点 $T$ は中心 $C$ に最も近い直線上の点なので、接線は半径 $CT$ に垂直です。`},
-   {label:'垂直な直線の式',text:m`$C$ から $T$ へ右に $4$、上に $3$。半径の傾きは $\frac34$ なので、接線の傾きは $-\frac43$ です。`,diagram:diagram('tangent',1),formulas:[m`y-3=-\dfrac43(x-4)`,m`4(x-4)+3(y-3)=0`]},
-   {label:'外から引く二本',text:m`今度は円 $x^2+y^2=4$ の外に点 $P(2,4)$ があります。$P$ を通る直線を回し、中心 $C$ からの距離が半径 $2$ に達すると、垂線の足が接点になります。`,diagram:diagram('tangent',2,true),formulas:[],question:m`接点は $A,B$ の二つ。$B$ での接線は縦の直線 $x=2$ です。`},
-   {label:'縦の直線が抜ける理由',text:m`$P(2,4)$ を通る直線を $y-4=m(x-2)$ とおくと、$x=2$ のとき必ず $y=4$ です。これでは縦の直線 $x=2$ を表せません。`,formulas:[],question:'外の点から接線をすべて求めるときは、縦の直線と、傾きで表せる直線を分けて調べます。'},
-   {label:'もう一本',text:m`$y-4=m(x-2)$ を変形すると $mx-y+4-2m=0$。原点からの距離を半径 $2$ と等しくします。`,formulas:[m`\dfrac{|4-2m|}{\sqrt{m^2+1}}=2`],question:m`両辺を二乗すると $(4-2m)^2=4(m^2+1)$。$m^2$ が消え、$16m=12$ なので、もう一本は $y-4=\frac34(x-2)$ です。`}
-  ]
+  steps:tangentSteps()
  },
  'two-circle-position':{
   title:'二円が接する二つの距離',goal:'半径の和と差が境目になる理由を確かめます。',check:'',

@@ -532,3 +532,58 @@ test("coin counts include the observed column, approach the selected end and com
   assert.match(chosen,/visibility:visible/);
   assert.deepEqual(lessons[slug].steps[3].formulas,[coinDecision(upperCoinExample).comparison]);
 });
+
+test("distance and projection keep the same triangle while changing the viewing direction",async()=>{
+  const {firstDistances,sideDistances,firstProjection,baseProjection,boxScene}=await loadContent("../lib/box-geometry");
+  const id="ma-space-angle-distance",steps=lessons[id].steps;
+  const start=frames(id,false),end=frames(id);
+  const tex=html=>Array.from(html.matchAll(/data-tex="([^"]+)"/g),m=>m[1]).sort();
+  const edges=html=>[...html.matchAll(/data-edge="[^"]+" x1="[^"]+" y1="[^"]+" x2="[^"]+" y2="[^"]+"/g)].map(m=>m[0]);
+  assert.deepEqual(firstDistances.task,{kind:"distance",base:3,height:4});
+  assert.equal(firstDistances.diagonal,5);
+  assert.equal(firstDistances.calculation,String.raw`EB=\sqrt{3^2+4^2}=5`);
+  assert.equal(steps[1].formulas[0],firstDistances.calculation);
+  assert.equal(sideDistances(12,9).extra,6);
+  assert.throws(()=>sideDistances(1,2));
+  assert.throws(()=>sideDistances(-3,4));
+  for(const i of [0,1]){
+    assert.deepEqual(tex(end[i]),["3","4","A","B","E"]);
+    assert.match(end[i],/data-edge="BE"/);
+    assert.match(end[i],/data-edge="EA"/);
+  }
+  assert.deepEqual(firstProjection.task,{kind:"projection",top:"G",bottom:"A",foot:"C"});
+  assert.equal(steps[3].formulas[0],"\\angle GAC");
+  assert.doesNotMatch(end[2],/data-angle=/);
+  assert.match(end[3],/data-angle="GAC"/);
+  for(const i of [2,3])assert.deepEqual(tex(end[i]),["A","C","G"]);
+  for(const i of [0,2]){
+    assert.match(start[i],/data-time="0"/);
+    assert.match(end[i],/data-time="0\.46"/);
+    assert.ok(edges(end[i]).length);
+    assert.deepEqual(edges(end[i]),edges(start[i+1]));
+    assert.match(end[i+1],/data-focus="1" data-context="0"/);
+    assert.ok(steps[i].diagram.animated&&steps[i+1].diagram.animated);
+  }
+  assert.equal(baseProjection("F","D").angle,"FDB");
+  for(const pair of [["G","C"],["A","G"],["G","E"]])assert.throws(()=>baseProjection(...pair));
+  for(const task of [firstDistances.task,firstProjection.task]){
+    const plan=boxScene(task,0);
+    for(let i=0;i<=50;i++)assert.deepEqual(boxScene(task,i/50).points,plan.points);
+  }
+});
+
+test("tangent coordinates, rise and run, the vertical line and the oblique line agree",async()=>{
+  const {throughContact,throughOutside,pivotFrame}=await loadContent("../lib/circle-tangents");
+  const id="circle-tangents",steps=lessons[id].steps;
+  const [a,b]=throughContact.point,[x,y]=throughOutside.point;
+  assert.equal(a*a+b*b,throughContact.radius**2);
+  assert.equal(x,throughOutside.radius);
+  const final=frames(id);
+  assert.deepEqual(Array.from(final[1].matchAll(/data-tex="([^"]+)"/g),m=>m[1]),["4","3","C","T"]);
+  assert.match(steps[1].formulas[0],/y-3=-\\dfrac\{4\}\{3\}\(x-4\)/);
+  const {C,unit,branches:[other,vertical]}=pivotFrame(throughOutside,1);
+  assert.ok(Math.abs(vertical.H[0]-C[0]-x*unit)<1e-6&&Math.abs(vertical.H[1]-C[1])<1e-6);
+  assert.ok(Math.abs((C[1]-other.H[1])/unit-y-.75*((other.H[0]-C[0])/unit-x))<1e-6);
+  assert.match(steps[2].question,/B.*x=2/);
+  assert.match(steps[4].question,/16m=12.*y-4=\\frac\{3\}\{4\}\(x-2\)/);
+});

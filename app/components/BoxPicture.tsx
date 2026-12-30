@@ -40,7 +40,7 @@ function Statement({task,scene}:{task:BoxTask;scene:BoxScene}){
   {task.kind==="line-plane"&&<><Face scene={scene} face={task.face} color={blue}/>{highlight(task.edge,teal)}</>}
   {task.kind==="planes"&&<><Face scene={scene} face={task.first} color={teal}/><Face scene={scene} face={task.second} color={bronze}/></>}
   {task.kind==="projection"&&<Face scene={scene} face="ABCD" color={blue}/>}
-  {task.kind==="distance"&&<><Face scene={scene} face="ABCD" color={blue}/>{highlight("AB",blue)}{highlight("EA",ink)}</>}
+  {task.kind==="distance"&&<><Face scene={scene} face="ABCD" color={blue}/>{highlight("AB",ink)}{highlight("EA",blue)}</>}
  </g>;
 }
 
@@ -84,7 +84,7 @@ function Construction({scene}:{scene:BoxScene}){
  </g>;
 }
 
-function Triangle({scene,answer}:{scene:BoxScene;answer:boolean}){
+function Triangle({scene,answer,showAngle}:{scene:BoxScene;answer:boolean;showAngle:boolean}){
  const {points,screen,project,triangle,travel,scale,angle}=scene;
  if(!triangle)return null;
  const {top,bottom,foot}=triangle,angleTask="kind" in triangle;
@@ -106,12 +106,12 @@ function Triangle({scene,answer}:{scene:BoxScene;answer:boolean}){
  return <>
   {answer&&<g>
    <polygon points={[u,v,projected].map(p=>p.join(",")).join(" ")} fill={teal} fillOpacity={.085}/>
-   <Segment a={u} b={w} width={1.9} color={ink} dashed={angleTask} part={top+foot}/>
+   <Segment a={u} b={w} width={1.9} color={angleTask?ink:blue} dashed={angleTask} part={top+foot}/>
    <g opacity={travel}>
     <Segment a={v} b={w} width={2.7} color={angleTask?blue:ink} part={bottom+foot}/>
     <polyline points={[local(mark,0),local(mark,mark),local(0,mark)].map(p=>p.join(",")).join(" ")} stroke={ink} strokeWidth={1.6}/>
    </g>
-   {angleTask&&<polyline data-angle={top+bottom+foot} opacity={Math.max(0,travel*8-7)} points={anglePoints.join(" ")} stroke={bronze} strokeWidth={2.6}/>}
+   {angleTask&&showAngle&&<polyline data-angle={top+bottom+foot} opacity={Math.max(0,travel*8-7)} points={anglePoints.join(" ")} stroke={bronze} strokeWidth={2.6}/>}
   </g>}
   <Segment a={v} b={u} color={teal} width={3.6} part={bottom+top}/>
   {answer&&<>
@@ -222,16 +222,33 @@ function describe(task:BoxTask,answer:boolean){
  }
 }
 
-function Drawing({task,time,answer}:{task:BoxTask;time:number;answer:boolean}){
+function Drawing({task,time,answer,description,showAngle=true}:{task:BoxTask;time:number;answer:boolean;description?:string;showAngle?:boolean}){
  const scene=boxScene(task,time);
- return <svg role="img" aria-label={describe(task,answer)} viewBox="0 0 300 208" fill="none" strokeLinecap="round"
+ return <svg role="img" aria-label={description??describe(task,answer)} viewBox="0 0 300 208" fill="none" strokeLinecap="round"
    strokeLinejoin="round" data-time={time} data-focus={scene.focus} data-context={scene.context}>
    <Statement scene={scene} task={task}/>
    {answer&&scene.guide&&<Construction scene={scene}/>}
-   {scene.triangle&&(answer||task.kind!=="line-plane")&&<Triangle scene={scene} answer={answer}/>}
+   {scene.triangle&&(answer||task.kind!=="line-plane")&&<Triangle scene={scene} answer={answer} showAngle={showAngle}/>}
    {task.kind==="section"&&<Section scene={scene} parallel={task.parallel} answer={answer}/>}
    <Labels task={task} scene={scene}/>
  </svg>;
+}
+// End the first step at the foot of the perpendicular. For the next
+// step start there and turn the triangle towards the viewer. The arc
+// only appears when comparing the line with its projection.
+export function BoxComparison({task,turn,reduced}:{
+ task:Extract<BoxTask,{kind:"distance"|"projection"}>;turn:boolean;reduced:boolean;
+}){
+ const t=useSweep(reduced,turn?2000:2400);
+ const time=turn ? .46+.54*t : .46*t;
+ const description=task.kind==="distance"
+   ? `直方体で AB は ${task.base}、AE は ${task.height}。`+
+     (turn?"側面を正面から見ると、EB は直角三角形 EAB の斜辺。":"底面上の点を B から A へ近づけると、E からの距離は垂線 EA の長さまで縮む。")
+   : turn ? `三角形を正面から見る。元の線分と影が作る角の頂点は ${task.bottom}。`
+     : `${task.top} を ${task.foot} に下ろす。底面上の ${task.bottom} は動かない。`;
+ return <figure className="box-picture box-comparison">
+  <Drawing task={task} time={time} answer description={description} showAngle={turn}/>
+ </figure>;
 }
 export function BoxGivens({task}:{task:BoxTask}){
  return <div className="box-givens" data-box-task={task.kind}><Drawing task={task} time={0} answer={false}/></div>;

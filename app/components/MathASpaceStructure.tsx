@@ -2,6 +2,8 @@ import {compassPath,angleBisectorTraces,verticalBisectorTraces,type CompassCircl
 import {cubeSection} from "../lib/cube-section";
 import {useSweep} from "../lib/use-figure-motion";
 import {MathText} from "./MathText";
+import {BoxComparison} from "./BoxPicture";
+import {firstDistances,firstProjection} from "../lib/box-geometry";
 
 type Point=[number,number];
 type Edge={a:string;b:string;color?:string;dashed?:boolean;trace?:boolean};
@@ -90,20 +92,6 @@ function makeScene(kind:string,stage:number):Scene|null{
   if(s>=3)scene.faces.push({names:["E","F","G","H"],color:amber});
   return scene;
  }
- if(kind==="distance"){
-  if(s===0){const scene=box("面への距離は垂線の長さ");scene.faces=[{names:["A","B","C","D"],color:blue}];highlight(scene,"E","A");return scene;}
-  return {points:{E:[0,4],A:[0,0],B:[3,0]},edges:[edge("E","A",blue),edge("A","B",amber),edge("E","B")],rights:[["A","B","E"]],
-   offsets:{E:[-19,-27],A:[-23,3],B:[6,3]},caption:"側面の直角三角形を取り出す"};
- }
- if(kind==="projection"){
-  const scene=box(s===0?"端点を垂直に写して正射影を取る":"元の線分と正射影が作る角");
-  // Flatten the depth direction in this view so AG does not appear to pass through D and F.
-  scene.points={A:[0,0],B:[4,0],C:[5.4,.7],D:[1.4,.7],E:[0,4.2],F:[4,4.2],G:[5.4,4.9],H:[1.4,4.9]};
-  Object.assign(scene.offsets!,{D:[8,-20],F:[-22,-24]});
-  scene.faces=[{names:["A","B","C","D"],color:amber}];highlight(scene,"A","G");scene.edges.push(edge("G","C",gray,true));
-  if(s>=1)scene.faces.push({names:["A","C","G"],color:blue});
-  return scene;
- }
  if(kind==="section"||kind==="parallel-section"){
   const parallel=kind==="parallel-section",cube=cubeSection(parallel);
   const scene:Scene={
@@ -138,30 +126,12 @@ function makeScene(kind:string,stage:number):Scene|null{
  }
  return null;
 }
-function ProjectedDiagonal({fixed,tip,foot,projected}:{fixed:Point;tip:Point;foot:Point;projected:boolean}){
- // GC is vertical in this view. Scaling only the vertical offset from A
- // keeps every point on its own perpendicular, all the way to the base.
- const drop=projected?foot[1]-tip[1]:0;
- const verticalScale=projected?(foot[1]-fixed[1])/(tip[1]-fixed[1]):1;
- const arcPoint=(end:Point)=>{
-  const dx=end[0]-fixed[0],dy=end[1]-fixed[1],length=Math.hypot(dx,dy);
-  return `${fixed[0]+25*dx/length} ${fixed[1]+25*dy/length}`;
- };
- return <g stroke={amber} fill={amber}>
-  <path d={`M${arcPoint(tip)} A25 25 0 0 1 ${arcPoint(foot)}`} fill="none" strokeWidth="1.8"
-   className="ma-projection-angle" style={{opacity:projected?1:0,transitionDelay:projected?"400ms":"0ms"}}/>
-  <line x1={fixed[0]} y1={fixed[1]} x2={tip[0]} y2={tip[1]} strokeWidth="2.8" vectorEffect="non-scaling-stroke"
-   className="ma-grouping-moving" style={{opacity:projected?1:0,transformOrigin:`${fixed[0]}px ${fixed[1]}px`,transform:`scaleY(${verticalScale})`}}/>
-  <circle cx={tip[0]} cy={tip[1]} r="4" className="ma-grouping-moving"
-   style={{opacity:projected?1:0,transform:`translateY(${drop}px)`}}/>
- </g>;
-}
 function ParallelCopy({f,h,distance,reduce}:{f:Point;h:Point;distance:number;reduce:boolean}){
  const t=useSweep(reduce,2600),shift=distance*t;
  return <line data-diagonal-copy={t} x1={f[0]} y1={f[1]+shift} x2={h[0]} y2={h[1]+shift}
    stroke={amber} strokeDasharray="6 3" strokeWidth="2.4" opacity={Math.min(1,t*8)}/>;
 }
-function Drawing({scene,projectionStage,reduce}:{scene:Scene;projectionStage?:number;reduce:boolean}){
+function Drawing({scene,reduce}:{scene:Scene;reduce:boolean}){
  // All future points and rings remain in the bounds: a new construction line never shifts the diagram.
  const bounds=[...Object.values(scene.points),...(scene.rings??[]).filter(c=>!c.arcs).flatMap(c=>[[c.center[0]-c.radius,c.center[1]-c.radius],[c.center[0]+c.radius,c.center[1]+c.radius]])];
  const xmin=Math.min(...bounds.map(p=>p[0])),xmax=Math.max(...bounds.map(p=>p[0])),ymin=Math.min(...bounds.map(p=>p[1])),ymax=Math.max(...bounds.map(p=>p[1]));
@@ -173,8 +143,6 @@ function Drawing({scene,projectionStage,reduce}:{scene:Scene;projectionStage?:nu
    {scene.edges.map((e,i)=><line key={"e"+i} className={e.trace?"ma-trace-edge":undefined} pathLength={e.trace?1:undefined} x1={x(scene.points[e.a][0])} y1={y(scene.points[e.a][1])} x2={x(scene.points[e.b][0])} y2={y(scene.points[e.b][1])} stroke={e.color} strokeWidth={e.color===gray?"1.4":"2.8"} strokeDasharray={e.dashed?"5 4":undefined}/>)}
    {scene.copyDiagonal&&<ParallelCopy reduce={reduce} f={[x(scene.points.F[0]),y(scene.points.F[1])]}
     h={[x(scene.points.H[0]),y(scene.points.H[1])]} distance={y(scene.points.B[1])-y(scene.points.F[1])}/>}
-   {projectionStage!==undefined&&<ProjectedDiagonal fixed={[x(scene.points.A[0]),y(scene.points.A[1])]}
-    tip={[x(scene.points.G[0]),y(scene.points.G[1])]} foot={[x(scene.points.C[0]),y(scene.points.C[1])]} projected={projectionStage>0}/>}
    {scene.rights?.map(([o,a,b],i)=>{
     const p=scene.points[o],pa=scene.points[a],pb=scene.points[b],la=Math.hypot(pa[0]-p[0],pa[1]-p[1]),lb=Math.hypot(pb[0]-p[0],pb[1]-p[1]);
     const u=[(pa[0]-p[0])/la*9,-(pa[1]-p[1])/la*9],v=[(pb[0]-p[0])/lb*9,-(pb[1]-p[1])/lb*9],px=x(p[0]),py=y(p[1]);
@@ -189,6 +157,10 @@ function Drawing({scene,projectionStage,reduce}:{scene:Scene;projectionStage?:nu
  </figure>;
 }
 export default function MathASpaceStructure({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
+ if(kind==="ma-space-distance"||kind==="ma-space-projection"){
+  const task=kind==="ma-space-distance"?firstDistances.task:firstProjection.task;
+  return <BoxComparison key={kind+stage} task={task} turn={stage===1} reduced={reduce}/>;
+ }
  const scene=makeScene(kind.replace(/^ma-space-/,""),stage);
- return scene?<Drawing scene={scene} reduce={reduce} projectionStage={kind==="ma-space-projection"?stage:undefined}/>:null;
+ return scene?<Drawing scene={scene} reduce={reduce}/>:null;
 }

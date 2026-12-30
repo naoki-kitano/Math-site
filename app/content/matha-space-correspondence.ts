@@ -1,6 +1,8 @@
 import type {FormulaLesson} from "./formula-correspondence";
+import {firstDistances,firstProjection} from "../lib/box-geometry";
 const m=String.raw;
-const d=(kind:string,stage:number)=>({kind:"ma-space-"+kind,stage,animated:kind==="projection"||kind==="section"&&stage<3||kind==="lines"&&stage===3});
+const {task:{top,foot,bottom},segment,shadow,angle}=firstProjection;
+const d=(kind:string,stage:number)=>({kind:"ma-space-"+kind,stage,animated:kind==="distance"||kind==="projection"||kind==="section"&&stage<3||kind==="lines"&&stage===3});
 export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
  "ma-construction-bisectors":{
   title:"等距離から二等分線へ",goal:"作図で作った等しさを、線や角に対応させます。",check:'',
@@ -39,12 +41,12 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  "ma-space-lines":{
-  title:"二直線の位置関係",goal:"直方体の二直線を分類します。",check:"辺や対角線を両側に延ばして直線として考えます。",
+  title:"二直線の位置関係",goal:"直方体の二直線を分類します。",check:"辺や対角線を両側に延ばします。",
   steps:[
    {label:"平行な二直線",text:m`直方体の下面を $ABCD$、上面を $EFGH$ とします。$AB$ と $EF$ は長方形 $ABFE$ の向かい合う辺なので、平行です。`,formulas:[m`{\color{#176c82}{AB}}\parallel{\color{#936114}{EF}}`],diagram:d("lines",0)},
    {label:"共有点がある二直線",text:m`$AB$ と $BC$ は、どちらも点 $B$ を通ります。この共有点で交わります。`,formulas:[],diagram:d("lines",1)},
    {label:"ねじれの位置",text:m`$CG$ が底面と交わる点は $C$ だけで、$C$ は $AB$ 上にありません。さらに $CG$ は底面に垂直なので、$AB$ と平行でもありません。`,formulas:[m`AB\text{ と }CG\text{ はねじれの位置}`],diagram:d("lines",2)},
-   {label:"見取図の交差と区別する",text:m`上面の $FH$ と下面の $AC$ は交わりません。$FH$ を真下に移した $BD$ は $AC$ と交わります。元の二直線は平行でもないので、ねじれの位置です。`,formulas:[],diagram:d("lines",3)}
+   {label:"見取図の交差と区別する",text:m`上面の $FH$ と下面の $AC$ は交わりません。$FH$ を真下に平行移動した $BD$ は $AC$ と交わります。元の二直線は平行でもなく、ねじれの位置です。`,formulas:[],diagram:d("lines",3)}
   ]
  },
  "ma-space-lines-planes":{
@@ -57,12 +59,12 @@ export const mathASpaceCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  "ma-space-angle-distance":{
-  title:"距離と角を測る線分",goal:"点への距離、平面への距離、正射影を区別します。",check:"直方体の下の面は $ABCD$、上の面は $EFGH$ です。",
+  title:"距離と角を測る線分",goal:"点への距離、平面への距離、正射影を区別します。",check:"",
   steps:[
-   {label:"平面への距離",text:m`$AB=3,AE=4$ とします。$EA$ は底面への垂線なので、点 $E$ から底面までの距離は $EA=4$ です。`,formulas:[],diagram:d("distance",0)},
-   {label:"点への距離",text:m`点 $B$ までの距離は、斜めの線分 $EB$。側面から直角三角形 $EAB$ を取り出し、三平方の定理で求めます。`,formulas:[m`EB=\sqrt{3^2+4^2}=5`],diagram:d("distance",1)},
-   {label:"点を垂直に写す",text:m`$G$ から底面に下ろした垂線の足は $C$。もう一方の端 $A$ は、すでに底面上にあります。`,formulas:[],diagram:d("projection",0)},
-   {label:"元の線分と影の角",text:m`$A$ を固定し、$G$ を $C$ まで下ろすと、$AG$ の正射影は $AC$。元の線分とこの影が作る角を読みます。`,formulas:[m`\angle GAC`],diagram:d("projection",1)}
+   {label:"平面への距離",text:m`直方体の点 $E$ から底面までの距離は、垂線の長さ $EA=${firstDistances.task.height}$ です。斜めに結ぶと直角三角形の斜辺になり、$EA$ より長くなります。`,formulas:[],diagram:d("distance",0)},
+   {label:"点への距離",text:m`点 $E$ から点 $B$ までの距離は、側面の直角三角形 $EAB$ の斜辺の長さです。三平方の定理を使います。`,formulas:[firstDistances.calculation],diagram:d("distance",1)},
+   {label:"点を垂直に写す",text:m`直方体の対角線 $${segment}$ を底面に垂直に写します。$${top}$ は真下の $${foot}$ に移り、底面上の $${bottom}$ は動きません。`,formulas:[],diagram:d("projection",0)},
+   {label:"元の線分と影の角",text:m`$${segment}$ と底面がなす角は、$${segment}$ とその正射影 $${shadow}$ が作る角です。共通の端 $${bottom}$ が頂点です。`,formulas:[m`\angle ${angle}`],diagram:d("projection",1)}
   ]
  },
  "ma-solid-sections":{

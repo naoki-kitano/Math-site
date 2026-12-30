@@ -1,4 +1,4 @@
-import {cubeVertices,type BoxTask} from "../lib/box-geometry";
+import {cubeVertices,sideDistances,baseProjection,type BoxTask} from "../lib/box-geometry";
 import {m,q,f,explained,solved} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 // Carry the drawing with the mathematics. The same data travel with
@@ -62,19 +62,22 @@ export function planes(face:string,other:string,perp:boolean):Q{
  "共通の辺があれば、各面でそれに垂直な辺を探します。",reason));
 }
 export function spaceDistance(a:number,h:number):Q{
- const prompt=m`直方体の底面の一辺を $AB$、$A$ の真上の頂点を $E$ とします。$AB=${a},AE=${h}$。点 $E$ から点 $B$ までと、底面までの距離を求めなさい。`;
+ const {task,given,calculation}=sideDistances(a,h);
+ const prompt=m`直方体の底面の一辺を $AB$、$A$ の真上の頂点を $E$ とします。$${given}$。点 $E$ から点 $B$ までと、底面までの距離を求めなさい。`;
  const hint="面までの距離は、どの向きに測ると最も短くなりますか。";
  const height=m`底面への垂線は $EA$。斜めに結ぶと直角三角形の斜辺になるので、最短の距離は $EA=${h}$ です。`;
- const direct=m`点 $B$ までは側面の直角三角形 $EAB$ の斜辺なので、$EB=\sqrt{${a}^2+${h}^2}=${Math.hypot(a,h)}$ です。`;
- return pictured({kind:"distance",base:a,height:h},{...q(prompt,height+direct,hint,height+direct),answerInSteps:true,
+ const direct=m`点 $B$ までは側面の直角三角形 $EAB$ の斜辺なので、$${calculation}$ です。`;
+ return pictured(task,{...q(prompt,height+direct,hint,height+direct),answerInSteps:true,
   steps:[{title:"底面まで",text:height},{title:"点まで",text:direct}]});
 }
-export function projection(top:string,bottom:string,foot:string):Q{
- const prompt=boxIntro+m`線分 $${bottom}${top}$ と底面のなす角を、三文字で答えなさい。`;
+export function projection(top:string,bottom:string):Q{
+ const {task,segment,shadow:projected,angle,reversed}=baseProjection(top,bottom);
+ const {foot}=task;
+ const prompt=boxIntro+m`線分 $${segment}$ と底面のなす角を、三文字で答えなさい。`;
  const hint="端点をそれぞれ底面に垂直に写します。動かないのはどちらですか。";
- const shadow=m`$${top}$ を底面に垂直に下ろすと $${foot}$ に移り、$${bottom}$ は動きません。正射影は $${bottom}${foot}$ です。`;
- const read=m`元の線分と正射影のなす角なので、頂点を $${bottom}$ として $\angle ${top}${bottom}${foot}$（または $\angle ${foot}${bottom}${top}$）。`;
- return pictured({kind:"projection",top,bottom,foot},{...q(prompt,read,hint,shadow),
+ const shadow=m`$${top}$ を底面に垂直に下ろすと $${foot}$ に移り、$${bottom}$ は動きません。正射影は $${projected}$ です。`;
+ const read=m`元の線分と正射影のなす角なので、頂点を $${bottom}$ として $\angle ${angle}$（または $\angle ${reversed}$）。`;
+ return pictured(task,{...q(prompt,read,hint,shadow),
   steps:[{title:"正射影を作る",text:shadow},{title:"二つの線分のなす角",text:read}],answerInSteps:true});
 }
 export function checkParallelEdges(skew:boolean):Q{

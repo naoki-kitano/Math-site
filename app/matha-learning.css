@@ -74,10 +74,6 @@
   transition: opacity 400ms ease;
 }
 
-.ma-projection-angle {
-  transition: opacity 120ms ease;
-}
-
 .ma-grouping-scene[data-reduce='true'] * {
   transition: none;
 }

@@ -4,6 +4,10 @@ import {topic,chapterCheck,m,skill,range,addRepairExample} from "./matha-authori
 import type {Q} from "./matha-authoring";
 import {geoPrep} from "./matha-geometry-questions";
 import * as s from "./matha-space-questions";
+import {baseProjection,sideDistances} from "../lib/box-geometry";
+const longerPath=sideDistances(12,9);
+const projectedDiagonal=baseProjection("F","D");
+const {task:{top,foot,bottom},segment,shadow,angle}=projectedDiagonal;
 const S=(id:string,title:string,why:string,qs:Q[])=>skill(id,title,why,qs[0],qs.slice(1));
 const sections=["基本の作図","空間の位置関係","空間の角・距離・切り口"];
 const T=(slug:string,title:string,description:string,intro:string[],rule:string,skills:ReturnType<typeof S>[],section:string)=>topic("作図と空間図形","ma-"+slug,title,description,intro,rule,skills,geoPrep,section);
@@ -120,14 +124,14 @@ export const mathASpaceTopics=[
  m`直線が平面に斜めに交わるとき、なす角は、その直線と平面への正射影（垂直に写した影）がつくる小さい方の角です。平面に垂直なら $90^\circ$、平行または平面内にあるなら $0^\circ$ です。見取図で近くに見える辺を選ぶのではなく、垂線の足から影を決めます。`
  ],"まず垂線の足を決め、点への距離・面への距離・角を区別します。",[
  {...S("space-distance","斜めの距離と垂直距離を分ける","三平方を使う面を、立体から取り出します。",[[3,4],[5,12],[6,8],[8,15],[7,24],[9,12],[12,16],[10,24],[20,21]].map(([a,h])=>s.spaceDistance(a,h))),
-  example:{title:"斜めの長さを高さにできるか",prompt:m`直方体の底面の一辺が $AB$ で、$A$ の真上に $E$ があります。$AB=12,AE=9$。$EB$ は高さよりいくつ長いですか。`,steps:[
-    {title:"",text:m`底面に垂直な $EA$ が最短で、高さは $EA=9$ です。`,drawing:{kind:"box",task:{kind:"distance",base:12,height:9}}},
-    {title:"",text:m`直角三角形 $EAB$ の斜辺は $EB=\sqrt{12^2+9^2}=15$。高さより $15-9=6$ 長くなります。`},
+  example:{title:"斜めの長さを高さにできるか",prompt:m`直方体の底面の一辺が $AB$ で、$A$ の真上に $E$ があります。$${longerPath.given}$。$EB$ は高さよりいくつ長いですか。`,steps:[
+    {title:"",text:m`底面に垂直な $EA$ が最短で、高さは $EA=${longerPath.task.height}$ です。`,drawing:{kind:"box",task:longerPath.task}},
+    {title:"",text:m`直角三角形 $EAB$ の斜辺は $${longerPath.calculation}$。高さより $${longerPath.diagonal}-${longerPath.task.height}=${longerPath.extra}$ 長くなります。`},
   ]}},
- {...S("space-projection","正射影との角を選ぶ","上下を結ぶ辺が底面への垂線です。",[["G","A","C"],["H","B","D"],["E","C","A"],["F","D","B"],["F","A","B"],["E","B","A"],["G","B","C"],["H","C","D"],["G","D","C"]].map(([a,b,c])=>s.projection(a,b,c))),
-  example:{title:"角の頂点はどこか",prompt:m`直方体の底面 $ABCD$ の真上に順に $E,F,G,H$ があります。$DF$ と底面への正射影のなす角を $\angle DFB$ と書いてよいですか。`,steps:[
-    {title:"",text:m`$F$ を底面に垂直に下ろすと $B$ です。$D$ は動かないので、$DF$ の正射影は $DB$ です。`,drawing:{kind:"box",task:{kind:"projection",top:"F",bottom:"D",foot:"B"}}},
-    {title:"",text:m`$DF$ と $DB$ が出会う $D$ が頂点です。求める角は $\angle FDB$。$\angle DFB$ は垂線 $FB$ との角です。`},
+ {...S("space-projection","正射影との角を選ぶ","上下を結ぶ辺が底面への垂線です。",[["G","A"],["H","B"],["E","C"],["F","D"],["F","A"],["E","B"],["G","B"],["H","C"],["G","D"]].map(([a,b])=>s.projection(a,b))),
+  example:{title:"角の頂点はどこか",prompt:m`直方体の底面 $ABCD$ の真上に順に $E,F,G,H$ があります。$${segment}$ と底面への正射影のなす角を $\angle ${segment}${foot}$ と書いてよいですか。`,steps:[
+    {title:"",text:m`$${top}$ を底面に垂直に下ろすと $${foot}$ です。$${bottom}$ は動かないので、$${segment}$ の正射影は $${shadow}$ です。`,drawing:{kind:"box",task:projectedDiagonal.task}},
+    {title:"",text:m`$${segment}$ と $${shadow}$ が出会う $${bottom}$ が頂点です。求める角は $\angle ${angle}$。$\angle ${segment}${foot}$ は垂線 $${top}${foot}$ との角です。`},
   ]}}
  ],sections[2]),
  T("solid-sections","立体の切り口","同じ面にある点を結び、切り口を順に描きます。",[

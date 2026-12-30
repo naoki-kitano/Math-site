@@ -241,6 +241,19 @@ test('an oblique line turns to show the acute angle at the given intersection, i
   assert.deepEqual([...seen].sort(),Object.keys(expected).sort());
 });
 
+test("the hidden vertex does not look like an extra point on the hypotenuse",()=>{
+  for(const q of [...boxes,...boxExamples]){
+    const task=q.steps.find(s=>s.drawing?.kind==="box").drawing.task;
+    if(task.kind!=="distance")continue;
+    const {A,B,D,E}=boxScene(task,0).screen;
+    const [dx,dy]=diff(B,E),[u,v]=diff(D,E);
+    const gap=(dx*v-dy*u)/Math.hypot(dx,dy);
+    assert.ok(gap>12,q.id+" corner D lies too close to EB");
+    const [x,y]=diff(A,E);
+    assert.ok(dx*y-dy*x>0,"D and A are on the same side in this view");
+  }
+});
+
 test('the rotating view preserves the solid and ends face-on with a true triangle or section',()=>{
   const drawings=[...boxes,...boxExamples].map(q=>q.steps.find(s=>s.drawing?.kind==="box").drawing.task).filter(movesBox);
   assert.ok(drawings.some(d=>d.kind==="section")&&drawings.some(d=>d.kind==="projection")&&drawings.some(d=>d.kind==="distance"));

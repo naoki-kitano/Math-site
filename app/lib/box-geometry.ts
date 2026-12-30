@@ -8,6 +8,20 @@ export type BoxTask=
  |{kind:"projection";top:string;bottom:string;foot:string}
  |{kind:"section";side:number;parallel:boolean};
 
+// The same two lengths determine the labelled side face, the hypotenuse
+// and the difference between the two distances. These examples all have
+// exact whole-number answers, including the copies used in reviews.
+export function sideDistances(base:number,height:number){
+ const diagonal=Math.sqrt(base**2+height**2);
+ if(![base,height,diagonal].every(n=>Number.isSafeInteger(n)&&n>0))throw Error("Expected a positive Pythagorean triple");
+ return {
+  task:{kind:"distance" as const,base,height},diagonal,extra:diagonal-height,
+  given:`AB=${base},AE=${height}`,
+  calculation:String.raw`EB=\sqrt{${base}^2+${height}^2}=${diagonal}`,
+ };
+}
+export const firstDistances=sideDistances(3,4);
+
 export type Point3=[number,number,number];
 export type Point2=[number,number];
 export const cubeVertices:Record<string,Point3>={
@@ -43,14 +57,27 @@ export function boxGuide(task:BoxTask){
  return null;
 }
 
-// A diagonal meets the bottom plane at one point. To test perpendicularity
-// use the line through that point and the foot of the other endpoint.
+// A projection keeps the lower endpoint fixed. Only the upper one
+// determines the foot. A vertical edge has no nonzero projected segment.
+function projectedEdge(top:string,bottom:string){
+ const foot="ABCD"["EFGH".indexOf(top)];
+ if(top.length!==1||bottom.length!==1||!"ABCD".includes(bottom)||!foot||bottom===foot)return null;
+ return {kind:"projection" as const,top,bottom,foot};
+}
+export function baseProjection(top:string,bottom:string){
+ const task=projectedEdge(top,bottom);
+ if(!task)throw Error("Expected a non-vertical edge from the upper face to the base");
+ return {
+  task,segment:bottom+top,shadow:bottom+task.foot,
+  angle:top+bottom+task.foot,reversed:task.foot+bottom+top,
+ };
+}
+export const firstProjection=baseProjection("G","A");
+
 export function diagonalProjection(task:BoxTask) {
  if(task.kind!=="line-plane"||task.face!=="ABCD")return null;
  const [bottom,top]=task.edge;
- const foot="ABCD"["EFGH".indexOf(top)];
- if(!task.face.includes(bottom)||!foot||bottom===foot)return null;
- return {kind:"projection" as const,bottom,top,foot};
+ return projectedEdge(top,bottom);
 }
 
 export function movesBox(task:BoxTask){
@@ -73,8 +100,10 @@ function ease(time:number,start:number,end:number){
 export function boxScene(task:BoxTask,time:number){
  const section=task.kind==="section",corner=section&&!task.parallel;
  const guide=boxGuide(task);
+ // The unspecified depth must not put the hidden corner D on the
+ // diagonal EB in the initial view, particularly for a 3:4 side face.
  const lengths:Point3=section?[task.side,task.side,task.side]
-  :task.kind==="distance"?[task.base,task.height*.85,task.height]:[132,103,88];
+  :task.kind==="distance"?[task.base,Math.min(task.base*.9,task.height*.58),task.height]:[132,103,88];
  const [w,d,h]=lengths;
  const points:Record<string,Point3>={};
  for(const key of names){
