@@ -41,7 +41,7 @@ export default function CoordinateDiagram(props:CoordinateDiagramProps){
  if(props.measurements)return <SectionDiagram figure={props} measurements={props.measurements}/>;
  return props.directLabels?<Math2CoordinateDiagram {...props}/>:<LegacyCoordinateDiagram {...props}/>;
 }
-function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,keyTicks,responsive=false,integrated=false,pairedDescription,independentAxes=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
+function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],points=[],segments=[],circles=[],areas=[],arcs=[],tick=1,xTicks,keyTicks,compact=false,responsive=false,integrated=false,pairedDescription,independentAxes=false,axisLabels=true,axisDescription}:CoordinateDiagramProps){
  const markers=pointMarkers(points);
  const clip=useId().replace(/:/g,"");
  const narrow=useSyncExternalStore(subscribeViewport,()=>window.matchMedia(narrowQuery).matches,()=>false);
@@ -56,8 +56,10 @@ function LegacyCoordinateDiagram({title,description,xRange,yRange,curves=[],poin
   const observer=new ResizeObserver(()=>setRenderedWidth(svg.getBoundingClientRect().width));
   observer.observe(svg);return()=>observer.disconnect();
  },[focused]);
- const width=focused?(small?320:360):small?320:640;
- const labelSize=focused?Math.max(18,14*width/(renderedWidth||width)):small?18:14;
+ // Compact plots keep one viewBox through the first paint. The labels
+ // stay at least 14 CSS pixels tall, including on the shortest phones.
+ const width=focused?(compact||small?320:360):small?320:640;
+ const labelSize=focused?Math.max(compact?20:18,14*width/(renderedWidth||width)):small?18:14;
  const padding=focused?Math.max(30,Math.ceil(1.2*labelSize)+6):small?32:36;
  const height=focused?280:small?Math.max(260,Math.min(480,Math.round((width-2*padding)*(yRange[1]-yRange[0])/(xRange[1]-xRange[0])+2*padding))):440;
  const ticks=(range:[number,number])=>Array.from({length:Math.max(0,Math.min(60,Math.floor(range[1]/tick)-Math.ceil(range[0]/tick)+1))},(_,i)=>(Math.ceil(range[0]/tick)+i)*tick);

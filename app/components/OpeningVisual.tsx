@@ -14,8 +14,8 @@ const openings={
 };
 type Opening=keyof typeof openings;
 
-// The question and its givens are part of the first HTML. Only the drawing
-// needs to wait for the panel module. Keep the prompt even if it fails.
+// The initial HTML includes the question, its givens and a still drawing.
+// Keep them visible until the panel can take over, even if its script fails.
 function OpeningVisual({slug,status,controls}:{slug:Opening;status:ReactNode;controls:ReactNode}){
   const panel=useRef<HTMLElement>(null);
   const equation=slug==="jr-linear-equation";

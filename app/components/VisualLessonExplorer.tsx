@@ -56,7 +56,7 @@ function InequalityLine({stage}:{stage:number}){
   {stage<2?[2,5].map((v,i)=>{const actual=stage===0?v:-v;return <g key={v}><circle cx={x(actual)} cy="100" r="7" fill={i?"#c67c28":"#087c70"}/><Label x={x(actual)} y={53} tex={String(actual)} width={60}/></g>;}):<><line x1={x(-3)} x2="475" y1="100" y2="100" stroke="#087c70" strokeWidth="5"/><path d="M463 91 L476 100 L463 109" fill="none" stroke="#087c70" strokeWidth="3"/><circle cx={x(-3)} cy="100" r="7" fill="white" stroke="#087c70" strokeWidth="3"/></>}
  </svg>;
 }
-function Extrema({stage,choice}:{stage:number;choice:number}){
+export function Extrema({stage,choice}:{stage:number;choice:number}){
  const {a,b}=intervalCases[choice],result=intervalExtrema(a,b);
  return <>
   <svg viewBox="0 0 500 390" className="visual-svg" role="img" aria-label="破線は区間外、緑の実線は指定された閉区間の放物線">

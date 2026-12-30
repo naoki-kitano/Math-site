@@ -735,3 +735,26 @@ test("equal time intervals use the same parametric path as the height, width and
  assert.ok(JSON.stringify(sample.steps).includes("12t^2"));
  assert.throws(()=>wideningStrip(0,1));
 });
+
+test('the opening quadratic graphs keep the coordinates used by the explanation through each step',async()=>{
+  const {createElement:h}=await import('react');
+  const {renderToStaticMarkup}=await import('react-dom/server');
+  const {default:Graph}=await loadDisplay('Math1QuadraticDiagram');
+  for(const [kind,x,y] of [
+    ['m1-quadratic-conditions',[1,2],[-2,1]],
+    ['m1-quadratic-boundaries',[1],[2]],
+    ['m1-quadratic-intersections',[-1,2],[6]],
+  ]){
+    let first;
+    for(const stage of [0,1,2]){
+      const html=renderToStaticMarkup(h(Graph,{kind,stage,reduce:true}));
+      const labels=[...html.matchAll(/<text\b[^>]*text-anchor="([^"]+)"[^>]*>(-?\d+)<\/text>/g)];
+      const axis=horizontal=>labels.filter(m=>(m[1]==='middle')===horizontal).map(m=>Number(m[2]));
+      for(const value of x)assert.ok(axis(true).includes(value),kind+' x='+value);
+      for(const value of y)assert.ok(axis(false).includes(value),kind+' y='+value);
+      const ticks=labels.map(m=>m[0]);
+      first??=ticks;
+      assert.deepEqual(ticks,first,kind+' scale must stay fixed');
+    }
+  }
+});

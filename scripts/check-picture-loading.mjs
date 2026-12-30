@@ -61,13 +61,20 @@ async function check(slug,hash,chunk,mode,missing=chunk){
   let before;
   const waitForPicture=()=>opening
     ?page.waitForFunction(()=>window.openingPicture.ready)
-    :current.locator(operation?"[data-operation] .operation-drawing svg:visible":hash==="basics"?".mb-seq-indices:visible":"svg:visible").first().waitFor();
+    :current.locator(operation?"[data-operation] .operation-drawing svg:visible":hash==="basics"?".mb-seq-indices:visible":"svg:visible")
+      .and(current.locator(":not([data-first-picture] *)")).first().waitFor();
   const url=base+"/learn/"+slug+extension+(hash?"#"+hash:"");
   try{
     await page.goto(url,{waitUntil:"domcontentloaded"});
     if(opening||operation){
       await page.locator("main:not([data-resolving-lesson]) #"+(hash||"basics")).waitFor();
       await current.locator(mode==="offline"?"[data-picture-failure]":"[data-picture-loading]").waitFor();
+      if(opening){
+        const frames=await current.locator("[data-first-picture]").evaluateAll(frames=>frames
+          .filter(frame=>[...frame.children].some(el=>el.getBoundingClientRect().height>0))
+          .map(frame=>frame.dataset.firstPicture));
+        assert.deepEqual(frames,frames[0]==="both"?["both"]:["still"],slug+" expected one reduced drawing");
+      }
       before=await reading();
       assert.ok(before.every(Boolean),slug+" missing reading before the diagram");
       if(["m1-interval-extrema","m1-parabola-translation","jr-linear-equation"].includes(slug)){
@@ -83,7 +90,13 @@ async function check(slug,hash,chunk,mode,missing=chunk){
       await capture(mode);
       const pageStart=await page.evaluate(()=>performance.timeOrigin);
       assert.ok(attempts.length>0&&retries.length===0);
-      const action=notice.getByRole("button",{name:"図を再読み込み"});
+      const action=current.getByRole("button",{name:"図を再読み込み"});
+      const slot=await next.boundingBox();
+      if(opening){
+        const link=await action.boundingBox();
+        assert.ok(link.x+link.width<=slot.x&&link.height>=44&&Math.abs(link.y-slot.y)<=1,
+          slug+" retry must be a separate full-height action beside Next");
+      }
       if(missing!==chunk){
         const offline=page.waitForEvent("requestfailed",r=>retry.test(r.url()));
         await action.click();
@@ -98,6 +111,10 @@ async function check(slug,hash,chunk,mode,missing=chunk){
       assert.equal(new Set(retries).size,retries.length,"bypass a previously failed URL");
       assert.equal(await page.evaluate(()=>performance.timeOrigin),pageStart,"retry must not reload the problem");
       assert.equal(await current.locator("[data-picture-failure]").count(),0);
+      if(opening){
+        const after=await next.boundingBox();
+        for(const axis of ["x","y"])assert.ok(Math.abs(slot[axis]-after[axis])<=1,"primary action moved after retry");
+      }
     }else{
       await current.locator("[data-picture-loading]").waitFor();
       assert.ok(await next.isDisabled());
@@ -135,7 +152,8 @@ async function check(slug,hash,chunk,mode,missing=chunk){
     }
     if(opening){
       const sequence=await page.evaluate(()=>window.openingPicture);
-      assert.ok(!sequence.early&&sequence.ready&&!sequence.lost&&!sequence.vanished,slug+" "+JSON.stringify(sequence));
+      assert.equal(await current.locator("[data-first-picture]").count(),0,slug+" still overlaps playback");
+      assert.ok(!sequence.blank&&!sequence.early&&sequence.ready&&!sequence.lost&&!sequence.vanished,slug+" "+JSON.stringify(sequence));
     }
     assert.deepEqual(errors,[]);
     await capture(mode+"-ready");
@@ -191,6 +209,7 @@ try{
     await check("m1-interval-extrema","","VisualLessonExplorer",mode);
     await check("mc-complex-rotation","","VisualLessonExplorer",mode);
     await check("logarithm-base-change","","BaseChangeDiagram",mode);
+    await check("circle-tangents","","Math2GeometryDiagram",mode);
     await check("ma-ceva","","MathAGeometryStructure",mode);
     await check("ma-sum-product","","MathACountingStructure",mode);
     await check("mb-sequence-terms","example-2","Sequences",mode);

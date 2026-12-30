@@ -53,7 +53,15 @@ for (const file of html) {
     assert.equal(actions.length,1,file+" must start with one primary action");
     // An early tap must not skip a pending picture. Once the code takes
     // over, the rendered-page check requires the same action to be enabled.
-    assert.equal(/\bdisabled\b/.test(actions[0]),main.includes("data-picture-loading="),file+" initial action state");
+    const pending=main.includes("data-picture-loading=");
+    assert.equal(/\bdisabled\b/.test(actions[0]),pending,file+" initial action state");
+    const frames=[...main.matchAll(/\bdata-first-picture="([^"]*)"/g)].map(match=>match[1]);
+    if(pending){
+      assert.deepEqual(frames,frames.length===1?["both"]:["start","still"],file+" missing initial diagram");
+      assert.equal(first,"basics",file+" diagram before its explanation");
+      const ids=[...main.matchAll(/\sid="([^"]+)"/g)].map(match=>match[1]);
+      assert.equal(ids.length,new Set(ids).size,file+" repeated id in the opening diagram");
+    }else assert.deepEqual(frames,[],file+" diagram outside its first task");
     opening.delete(slug);
   }
   for (const [, url] of source.matchAll(/(?:href|src)="(\/[^"#?]*)[^"]*"/g)) {

@@ -809,31 +809,45 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
   padding-top: .4rem;
 }
 
-:is(.opening-visual,.formula-correspondence,.lesson-operation) [data-picture-loading]{
+/* Show the beginning of the operation until the player is ready. A
+   reduced-motion preference or a failed script keeps the complete diagram.
+   Only one drawing participates in layout and the accessibility tree. */
+[data-first-picture]{display:contents}
+[data-first-picture] *,[data-first-picture] *::before,[data-first-picture] *::after{animation-play-state:paused!important}
+[data-first-picture="still"]{display:none}
+@media (prefers-reduced-motion:reduce){
+  [data-first-picture="start"]{display:none}
+  [data-first-picture="still"]{display:contents}
+}
+[data-reduced="true"] [data-first-picture="start"]{display:none}
+[data-reduced="true"] [data-first-picture="still"]{display:contents}
+:is(.opening-visual,.formula-correspondence,.lesson-operation) p[data-picture-loading]{
   display:grid;place-items:center;min-height:min(30svh,190px);
   color:var(--muted);font-size:.93rem;
 }
 /* Keep the same geometry before and after the first drawing arrives. */
 .opening-visual>[inert]{visibility:hidden}
-.opening-visual.concept-explorer [data-picture-loading]{
+.opening-visual.concept-explorer p[data-picture-loading]{
   width:100%;max-width:600px;aspect-ratio:500/355;
   min-height:0;margin:1rem auto;
 }
-.opening-visual.mathi-paced-visual [data-picture-loading]{
+.opening-visual.mathi-paced-visual p[data-picture-loading]{
   width:100%;max-width:560px;aspect-ratio:500/390;
   min-height:0;max-height:min(43svh,360px);margin:6px auto;
 }
-.opening-visual.parabola-explorer [data-picture-loading]{max-width:630px}
-.opening-visual.complex-rotation [data-picture-loading]{
+.opening-visual.parabola-explorer p[data-picture-loading]{max-width:630px}
+.opening-visual.complex-rotation p[data-picture-loading]{
   width:100%;max-width:650px;aspect-ratio:520/405;
   min-height:0;max-height:min(38svh,290px);margin:4px auto;
 }
 @media screen and (max-height:650px){
-  .opening-visual.parabola-explorer [data-picture-loading]{margin-bottom:0}
-  .opening-visual.visual-lesson.mathi-paced-visual [data-picture-loading]{max-height:34svh;margin-block:2px}
+  .opening-visual.parabola-explorer p[data-picture-loading]{margin-bottom:0}
+  .opening-visual.visual-lesson.mathi-paced-visual p[data-picture-loading]{max-height:34svh;margin-block:2px}
   .task-pane .opening-visual.visual-lesson.mathi-paced-visual>.mathi-visual-options{margin-top:6px;padding-top:0}
 }
-.opening-visual:has([data-picture-failure])>[inert]{display:none}
+/* Keep the reserved height on a failed first drawing too. The recovery
+   button fits beside Next without changing the height of this panel. */
+.opening-visual:has([data-picture-failure]):not(:has([data-first-picture]))>[inert]{display:none}
 /* A closed reference below the picture must not pull the question
    above the header when the drawing and its options arrive. */
 #basics>.original-explanation:not([open]){overflow-anchor:none}

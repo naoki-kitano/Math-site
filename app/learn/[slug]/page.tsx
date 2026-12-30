@@ -1,3 +1,4 @@
+import {openingPictures} from "../../content/opening-pictures";
 import {lessonStarts} from "../../content/lesson-starts";
 import { formulaCorrespondence } from "../../content/formula-correspondence";
 import { lessonTables } from "../../content/lesson-tables";
@@ -23,5 +24,5 @@ export default async function Page({params}:{params:Promise<{slug:string}>}) {
   if(!lesson)notFound();
   return <ProgressProvider><LessonView lesson={lesson} unit={studyUnit(slug)}
     start={lessonStarts[slug]} formula={formulaCorrespondence[slug]} tables={lessonTables[slug]}
-    operation={operationOpening(lessonOperations[slug])}/></ProgressProvider>;
+    firstPicture={openingPictures[slug]} operation={operationOpening(lessonOperations[slug])}/></ProgressProvider>;
 }

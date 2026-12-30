@@ -16,7 +16,7 @@ export function installPictureWait(){
 // An illustration served in the initial HTML can disappear during hydration.
 // Sample every frame, including the interval before the client takes over.
 export function watchOpeningPicture(){
-  const record=window.openingPicture={lost:false,early:false,ready:false,vanished:false};
+  const record=window.openingPicture={lost:false,early:false,ready:false,vanished:false,blank:false};
   let hadAction=false;
   function frame(){
     const pane=document.querySelector(".task-pane:not([hidden])");
@@ -29,15 +29,22 @@ export function watchOpeningPicture(){
       // for roots and stretched delimiters, even in a text-only question.
       const drawing=[...pane.querySelectorAll(".structure-diagram > *, .base-change-scene, svg")]
         .some(el=>{
-          if(el.closest(".katex,[data-picture-loading],[data-picture-failure]")||!visible(el))return false;
+          if(el.closest(".katex,[data-picture-loading],[data-picture-failure],[data-first-picture]")||!visible(el))return false;
           const box=el.getBoundingClientRect();
           return box.width>0&&box.height>0;
         });
       const loading=[...pane.querySelectorAll("[data-picture-loading]")].some(visible);
+      // A still should be visible throughout the wait, including hydration.
+      // display:contents has no box. Measure the actual elements below it.
+      if(loading){
+        const pictures=[...pane.querySelectorAll("[data-first-picture]")].filter(frame=>
+          [...frame.children].some(el=>visible(el)&&el.getBoundingClientRect().height>0));
+        if(pictures.length!==1)record.blank=true;
+      }
       const active=actions.some(el=>!el.disabled);
       if(record.ready&&(loading||!drawing))record.lost=true;
       if(active&&loading)record.early=true;
-      if(drawing&&!loading)record.ready=true;
+      if(drawing&&!loading&&!pane.querySelector("[data-first-picture]"))record.ready=true;
     }
     requestAnimationFrame(frame);
   }

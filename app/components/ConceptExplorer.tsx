@@ -131,8 +131,8 @@ function VectorDrawing({progress,id}:{progress:number;id:string}) {
   </g>;
 }
 
-type Flow={onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(value:number)=>void};
-function Explorer({kind,onContinue,onBack,onProgressChange}: {kind:Kind}&Flow) {
+type Flow={drawingOnly?:boolean;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(value:number)=>void};
+function Explorer({kind,drawingOnly,onContinue,onBack,onProgressChange}: {kind:Kind}&Flow) {
   const [stage,setStage]=useState(0),[position,setPosition]=useState(0);
   const {system:systemReduced,reduced,setManual:setManualReduced}=useFigureMotion();
   const current=useRef(0),panel=useRef<HTMLElement>(null),id=useId();
@@ -163,13 +163,15 @@ function Explorer({kind,onContinue,onBack,onProgressChange}: {kind:Kind}&Flow) {
     : (stage === 2
       ? m`\vec a+\vec b=(3-1,-2+3)=(2,1)`
       : m`\textcolor{${vectorColor.a}}{\vec a}=(3,-2),\quad\textcolor{${vectorColor.b}}{\vec b}=(-1,3)`);
+  const drawing = <svg viewBox="0 0 500 355" className="concept-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <title id={`${id}-title`}>{title}</title><desc id={`${id}-desc`}>{readouts[kind][stage].replace(/\$\\vec ([ab])\$/g,"ベクトル$1").replaceAll("$","")}</desc>
+      <Drawing kind={kind} progress={progress} id={id} />
+    </svg>;
+  if(drawingOnly)return drawing;
   return <section ref={panel} className="concept-explorer panel" data-kind={kind} data-progress={progress} aria-labelledby={`${id}-heading`}>
     <h3 id={`${id}-heading`}>{title}</h3>
     <div className="formula-correspondence-readout"><p aria-live="polite"><MathText text={readouts[kind][stage]}/></p>
-    <svg viewBox="0 0 500 355" className="concept-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
-      <title id={`${id}-title`}>{title}</title><desc id={`${id}-desc`}>{readouts[kind][stage].replace(/\$\\vec ([ab])\$/g,"ベクトル$1").replaceAll("$","")}</desc>
-      <Drawing kind={kind} progress={progress} id={id} />
-    </svg>
+    {drawing}
     <Formula tex={tex} display/></div>
     <LearningStepControls onPrevious={stage>0?()=>go(stage-1):onBack} onNext={stage===last?onContinue:()=>go(stage+1)}/>
     <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e=>{

@@ -1,5 +1,6 @@
 "use client";
-import {PictureFrame,PictureLoading,PictureStep} from "./PictureStatus";
+import type {OpeningPicture} from "../content/opening-pictures";
+import {FirstPicture,PictureFrame,PictureLoading,PictureStep} from "./PictureStatus";
 import type {Lesson} from "../content/lessons";
 import {StudyLoading,StudyMaterials,useMaterials} from "./Materials";
 import {directory} from "../lib/directory";
@@ -43,7 +44,7 @@ import {panels,preloadPanels} from "./pictures/library";
 import {conceptKinds,visualExplorer,lessonPanels} from "../lib/lesson-pictures";
 
 const {ConceptExplorer,VisualLessonExplorer,ParabolaExplorer,UnitCircleExplorer,UnitCircleCoordinates}=panels;
-type LessonProps={lesson:Lesson;operation?:OperationOpening;formula?:FormulaLesson;tables?:MathTableData[];start?:LessonStart};
+type LessonProps={lesson:Lesson;firstPicture?:OpeningPicture;operation?:OperationOpening;formula?:FormulaLesson;tables?:MathTableData[];start?:LessonStart};
 
 // A static lesson file always contains its first task. A fragment may instead
 // point to a later task or back from help. Mark only this script before paint,
@@ -62,7 +63,7 @@ export default function LessonView({unit,...props}:LessonProps&{unit:StudyUnit})
   </>;
 }
 
-function LessonContent({lesson,operation,formula,tables,start}:LessonProps) {
+function LessonContent({lesson,operation,formula,tables,start,firstPicture}:LessonProps) {
   const hasOperation=!!operation;
   const {knownExercise,knownReviewOf,exerciseById,exercises,diagnosticTarget,validDiagnosticTrail}=useMaterials();
   const subject=subjectForChapter(lesson.chapter),hasFormula=!!formula;
@@ -215,11 +216,13 @@ function LessonContent({lesson,operation,formula,tables,start}:LessonProps) {
     {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" aria-labelledby={useLessonTitle?"lesson-title":undefined} hidden={task!=="basics"}><PictureStep opening={pending}>
       {!hasFormula&&!hasPacedVisual&&!useLessonTitle&&<h2>{lesson.basicsTitle}</h2>}
       {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} figures={lesson.readingFigures} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
+      <FirstPicture.Provider value={frame?firstPicture:undefined}>
       {opening&&preview?preview:<PictureFrame.Provider value={frame}>
       {lesson.slug==="trig-unit-circle"&&<UnitCircleCoordinates {...basicsFlow}/>}{lesson.slug==="trig-angle-change"&&<UnitCircleExplorer {...basicsFlow}/>}{lesson.slug==="m1-parabola-translation"&&<ParabolaExplorer {...basicsFlow}/>}
       {Object.hasOwn(conceptKinds,lesson.slug)&&!((subject==="数学A"||subject==="数学B")&&hasFormula)&&<ConceptExplorer slug={lesson.slug} {...basicsFlow}/>}{!hasFormula&&visualExplorer(lesson.slug)&&<VisualLessonExplorer slug={lesson.slug} {...(hasPacedVisual?basicsFlow:{})}/>}
       </PictureFrame.Provider>}
-      {hasFormula&&<FormulaCorrespondence opening={opening} data={formula} key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
+      </FirstPicture.Provider>
+      {hasFormula&&<FormulaCorrespondence firstPicture={firstPicture} opening={opening} data={formula} key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
       {!hasFormula&&!hasPacedVisual&&!hasReader&&<LearningStepControls onPrevious={basicsFlow.onBack} onNext={basicsFlow.onContinue}/>}
       {collectFormulaNotes?(taskProgress.basics===1&&<details className="supplement original-explanation">
         <summary>{lesson.slug==="mb-survey-simulation"?"硬貨を投げて確かめる":"公式と資料"}</summary>

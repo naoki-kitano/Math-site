@@ -62,6 +62,9 @@ export function readerAssets(){
         if(chunk.moduleIds.some(id=>/\/app\/content\/lessons\.ts(?:\?|$)/.test(moduleId(id)))){
           throw Error("Full question bank in client script "+chunk.fileName+". Use the lesson unit or record directory.");
         }
+        if(chunk.moduleIds.some(id=>/\/app\/content\/opening-pictures\.ts(?:\?|$)/.test(moduleId(id)))){
+          throw Error("Opening picture table in client script "+chunk.fileName+". Pass only the lesson's drawing.");
+        }
       }
       await emitPictureRetries(bundle,asset=>this.emitFile(asset));
     },
@@ -85,6 +88,37 @@ export function readerAssets(){
         if(mod)graph.invalidateModule(mod);
       }
       server.ws.send({type:"full-reload"});
+    },
+  };
+}
+
+// The server page receives a table of stills. Each lesson passes just one
+// to its client view. The complete table is never a browser import.
+/** @returns {import("vite").Plugin} */
+export function openingPictures(){
+  let root,table,content;
+  return {
+    name:"mathcanvas-opening-pictures",
+    enforce:"pre",
+    applyToEnvironment:env=>env.name==="rsc",
+    configResolved(config){
+      root=config.root;
+      table=moduleId(resolve(root,"app/content/opening-pictures.ts"));
+    },
+    async load(file){
+      if(moduleId(file)!==table)return;
+      // Vinext analyses the server component tree before compiling it.
+      // Reuse that exact drawing set until the input changes.
+      return content??=run(process.execPath,["scripts/compile-opening-pictures.mjs"],{cwd:root,maxBuffer:8*1024*1024})
+        .then(({stdout})=>"export const openingPictures="+stdout+";")
+        .catch(error=>{content=undefined;throw error;});
+    },
+    hotUpdate({file,server}){
+      if(!moduleId(file).includes("/app/")||!/\.(json|ts|tsx)$/.test(file))return;
+      content=undefined;
+      const graph=server.environments.rsc.moduleGraph;
+      const item=graph.getModuleById(table);
+      if(item)graph.invalidateModule(item);
     },
   };
 }

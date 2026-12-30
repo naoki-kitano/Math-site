@@ -19,7 +19,7 @@ function Label({ x, y, tex, width = 100 }: { x: number; y: number; tex: string; 
   return <foreignObject x={px(x) - width / 2} y={py(y) - 16} width={width} height="44"><div className="unit-math-label"><Formula tex={tex} /></div></foreignObject>;
 }
 
-export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,onProgressChange }: { onCompletionChange?: (complete: boolean) => void;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void } = {}) {
+export default function ParabolaExplorer({ drawingOnly,onCompletionChange,onContinue,onBack,onProgressChange }: { drawingOnly?:boolean;onCompletionChange?: (complete: boolean) => void;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void } = {}) {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const {system:systemReduced,reduced,setManual:setManualReduced}=useFigureMotion();
@@ -74,11 +74,7 @@ export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,
   };
   const panel = useRef<HTMLElement>(null);
   useStepAlignment(panel, `${stage}-${selected}-${playing}`, true, true);
-  return <section ref={panel} className="parabola-explorer panel mathi-paced-visual" aria-labelledby={`${id}-heading`} data-stage={stage} data-complete={complete}>
-    <h3 id={`${id}-heading`}>{translationStart.title}</h3>
-    <div data-step-content="">
-    <TranslationReading stage={stage} moving={moving}/>
-    <svg viewBox="0 0 500 390" className="parabola-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`} data-progress={progress}>
+  const drawing = <svg viewBox="0 0 500 390" className="parabola-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`} data-progress={progress}>
       <title id={`${id}-title`}>放物線を右へ2、上へ1移動する</title><desc id={`${id}-desc`}>破線は元の放物線。三つの点をまず右へ2、次に上へ1動かします。{!moving && `選んだ点の座標は（${selected + h}, ${selected ** 2 + k}）です。`}</desc>
       <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill={focus} /></marker></defs>
       {[-2, -1, 0, 1, 2, 3, 4, 5, 6].map(x => <line key={x} x1={px(x)} x2={px(x)} y1="30" y2="352" stroke="#e3eaf2" />)}
@@ -107,7 +103,13 @@ export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,
           <Formula tex={`(${selected + h},${selected ** 2 + k})`} />
         </div>
       </foreignObject>}
-    </svg>
+    </svg>;
+  if(drawingOnly)return drawing;
+  return <section ref={panel} className="parabola-explorer panel mathi-paced-visual" aria-labelledby={`${id}-heading`} data-stage={stage} data-complete={complete}>
+    <h3 id={`${id}-heading`}>{translationStart.title}</h3>
+    <div data-step-content="">
+    <TranslationReading stage={stage} moving={moving}/>
+    {drawing}
     </div>
     <LearningStepControls className="unit-controls mathi-stage-controls" onPrevious={stage > 0 ? () => go(stage - 1) : onBack} onNext={progress<2?(playing?()=>setPlaying(false):play):onContinue} nextLabel={playing?"停止":"次へ"}/>
     <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e => { setManualReduced(e.target.checked); setPlaying(false); if (e.target.checked) setPosition(playing ? target.current : Math.ceil(progress)); }} />動きを減らす{systemReduced && "（端末の設定を使用）"}</label>

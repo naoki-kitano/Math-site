@@ -63,12 +63,7 @@ export function loadPicture<P extends object,M>(name:string,load:()=>Promise<M>,
     const frame=useContext(PictureFrame);
     const {onBack,onContinue}=props as Navigation;
     if(View&&View!=="failed")return <View {...props}/>;
-    const status=View==="failed"
-      ?<div role="alert" data-picture-failure="">
-        図を読み込めませんでした。{" "}
-        <button type="button" className="text-link" onClick={retry}>図を再読み込み</button>
-      </div>
-      :<PictureLoading/>;
+    const status=<PictureLoading retry={View==="failed"?retry:undefined}/>;
     const controls=<LearningStepControls onPrevious={onBack} onNext={onContinue}/>;
     return frame?frame(status,controls):<>{status}{controls}</>;
   }

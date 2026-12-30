@@ -30,8 +30,8 @@ function arc(center:number[],from:number[],angle:number){
  const dx=from[0]-center[0],dy=from[1]-center[1];
  return Array.from({length:51},(_,i)=>{const t=angle*i/50;return `${i?"L":"M"}${X(center[0]+dx*Math.cos(t)-dy*Math.sin(t))},${Y(center[1]+dx*Math.sin(t)+dy*Math.cos(t))}`;}).join(" ");
 }
-type Flow={onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(value:number)=>void};
-export default function ComplexRotationExplorer({onContinue,onBack,onProgressChange}:Flow={}){
+type Flow={drawingOnly?:boolean;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(value:number)=>void};
+export default function ComplexRotationExplorer({drawingOnly,onContinue,onBack,onProgressChange}:Flow={}){
  const [selected,setSelected]=useState(0),[animate,setAnimate]=useState(true);
  const {system:systemReduced,reduced,setManual}=useFigureMotion();
  const progress=useMathCStage(selected,reduced||!animate);
@@ -48,12 +48,7 @@ export default function ComplexRotationExplorer({onContinue,onBack,onProgressCha
   else onContinue?.();
  };
  const pointLabel=finished?["z","z-\\alpha","i(z-\\alpha)","w"][stage]:null;
- return <section ref={panel} className="visual-lesson complex-rotation panel" data-visual="rotation" data-stage={stage} data-progress={progress}>
-  <h3>{headings[operation]}</h3>
-  <div className="walkthrough-current">
-  <p className="rotation-instruction"><MathText text={explanations[operation]}/></p>
-  {operation>0&&<div className="rotation-operation" aria-live="polite"><Formula tex={finished?calculations[stage]:operations[operation]} display/></div>}
-  <svg viewBox="0 0 520 405" className="rotation-board" style={{maxHeight:"min(38svh,290px)"}} role="img" aria-label={diagramDescriptions[operation]}>
+ const drawing = <svg viewBox="0 0 520 405" className="rotation-board" style={{maxHeight:"min(38svh,290px)"}} role="img" aria-label={diagramDescriptions[operation]}>
    <defs>{[["move","#bd6f1c"],["turn","#087c70"]].map(([name,color])=><marker key={name} id={id+name} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill={color}/></marker>)}</defs>
    {[-2,-1,0,1,2,3,4,5,6].map(x=><line key={'x'+x} x1={X(x)} x2={X(x)} y1={Y(-1)} y2={Y(6)} stroke="#edf1f5"/>)}
    {[-1,0,1,2,3,4,5,6].map(y=><line key={'y'+y} x1={X(-3)} x2={X(6)} y1={Y(y)} y2={Y(y)} stroke="#edf1f5"/>)}
@@ -71,7 +66,14 @@ export default function ComplexRotationExplorer({onContinue,onBack,onProgressCha
    <circle cx={X(point[0])} cy={Y(point[1])} r="7" fill="#087c70" stroke="white" strokeWidth="2"/>
    {finished&&<Label x={X(center[0])-(stage===2?36:20)} y={Y(center[1])-24} tex={stage===0||stage===3?"\\alpha":"O"} width={40}/>}
    {pointLabel&&<Label x={X(point[0])+(stage===2?-35:42)} y={Y(point[1])+(stage===1?22:-26)} tex={pointLabel} width={stage===2?160:125}/>}
-  </svg>
+  </svg>;
+ if(drawingOnly)return drawing;
+ return <section ref={panel} className="visual-lesson complex-rotation panel" data-visual="rotation" data-stage={stage} data-progress={progress}>
+  <h3>{headings[operation]}</h3>
+  <div className="walkthrough-current">
+  <p className="rotation-instruction"><MathText text={explanations[operation]}/></p>
+  {operation>0&&<div className="rotation-operation" aria-live="polite"><Formula tex={finished?calculations[stage]:operations[operation]} display/></div>}
+  {drawing}
   </div>
   <LearningStepControls onPrevious={selected>0?()=>go(selected-1,false):onBack} onNext={selected<3||onContinue?next:undefined}/>
   <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e=>setManual(e.target.checked)}/>動きを減らす</label>

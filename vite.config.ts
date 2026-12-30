@@ -1,4 +1,4 @@
-import { readerAssets } from "./scripts/reader-assets.mjs";
+import { openingPictures, readerAssets } from "./scripts/reader-assets.mjs";
 import { sites } from "@openai/sites-vite-plugin";
 import vinext from "vinext";
 import { defineConfig } from "vite";
@@ -50,6 +50,7 @@ export default defineConfig(async () => {
       : undefined,
     plugins: [
       readerAssets(),
+      openingPictures(),
       vinext(),
       sites(),
       cloudflare({

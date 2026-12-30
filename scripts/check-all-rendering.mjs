@@ -88,7 +88,7 @@ try{
     }
     const correctLesson=!lessonPaths.has(path)||(state.panes===1&&state.primary&&!!state.title
       &&(!state.opening.expected||state.opening.ready)
-      &&!state.opening.lost&&!state.opening.early&&!state.opening.vanished);
+      &&(!state.opening.expected||!state.opening.blank)&&!state.opening.lost&&!state.opening.early&&!state.opening.vanished);
     const fitsWidth=await page.evaluate(expected=>document.documentElement.scrollWidth<=expected+1,width);
     const ok=correctLesson&&fitsWidth&&response.status()===200&&!state.raw.length&&!state.mathErrors&&!state.overflow&&!errors.length&&!failedAssets.length&&(!state.formulas||state.font)&&(!state.needsMathFont||state.mathFont);
     results.push({path,width,status:response.status(),...state,errors:[...errors],failedAssets:[...failedAssets],ok});
