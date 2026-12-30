@@ -50,6 +50,13 @@ try{
     };
     const stored=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).attempts,STORAGE_KEY);
     const seed=async attempts=>page.evaluate(([key,attempts])=>localStorage.setItem(key,JSON.stringify({version:1,attempts})),[STORAGE_KEY,attempts]);
+    const exportRecord=async()=>{
+      const download=page.waitForEvent("download");
+      await page.getByRole("button",{name:"記録を書き出す",exact:true}).click();
+      const path=await (await download).path();
+      assert.ok(path);
+      return JSON.parse(await readFile(path,"utf8"));
+    };
     const current=id=>page.locator(`.review-session [data-question-id="${id}"]`);
     const start=async id=>{
       await page.locator(".review-start button").click();
@@ -99,9 +106,7 @@ try{
     assert.deepEqual(actual.slice(1).map(a=>[a.exerciseId,a.outcome,a.edition]),[[square,"assisted",2],[square,"independent",2]]);
     await hub("record");
     assert.match(await row(square).innerText(),/次の確認/);
-    const download=page.waitForEvent("download");
-    await page.getByRole("button",{name:"記録を書き出す",exact:true}).click();
-    const saved=JSON.parse(await readFile(await (await download).path(),"utf8"));
+    const saved=await exportRecord();
     assert.deepEqual(saved,{version:1,attempts:actual});
     await page.locator("#backup-file").setInputFiles(file(saved.attempts));
     await page.getByText(/記録を追加しました/).waitFor();
@@ -127,7 +132,15 @@ try{
     await wait("once");
 
     const all=assessmentRevisions.map(({target},i)=>legacy(target,i));
-    await seed(all);
+    // A full, pre-edition file must work through the import form and come
+    // back unchanged, including the original dates and absence of a stamp.
+    await seed([]);
+    await hub("record");
+    await page.locator("#backup-file").setInputFiles(file(all));
+    await page.getByText(/記録を追加しました/).waitFor();
+    await page.locator(".review-start").waitFor();
+    assert.deepEqual(await stored(),all);
+    assert.deepEqual(await exportRecord(),{version:1,attempts:all});
     await hub();
     const ids=[];
     for(let i=0;i<Math.ceil(all.length/10);i++){
