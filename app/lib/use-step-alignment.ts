@@ -241,7 +241,12 @@ export function useStepAlignment(
       if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: "instant" });
     };
     let frame = requestAnimationFrame(() => {
+      const initialY = window.scrollY;
       align(true);
+      // Moving the introduction off a short screen can make the reserved
+      // controls fit. Account for them before the first aligned paint so
+      // the equation stays put when the real panel takes over.
+      if (root.hasAttribute("data-opening") && window.scrollY !== initialY) align(true);
       // WebKit can position a native fragment after our first measurement,
       // including a different question under the same #return-question.
       if (returning || root.closest(".task-pane:target")) {

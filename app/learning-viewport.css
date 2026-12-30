@@ -395,9 +395,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  /* On a 320 × 568 screen the second line of working can otherwise push
     half the motion switch or the interval summary behind the controls. */
  .focused-layout .task-pane.block:has(>.parabola-explorer){scroll-margin-top:8px}
- .task-pane .parabola-explorer>.unit-reduced{margin:2px 0 0}
+ .task-pane .parabola-explorer>.unit-reduced{margin:0}
  .task-pane .mathi-translation-formula{min-height:2rem}
- .task-pane .parabola-explorer .parabola-diagram{margin-block-end:2px}
+ .task-pane .parabola-explorer .parabola-diagram{margin-block-end:0}
  .task-pane .visual-lesson[data-visual="extrema"]>.mathi-visual-options{margin-top:6px;padding-top:0}
  .task-pane .visual-lesson[data-visual="extrema"] .visual-svg{margin-block:2px}
  .task-pane .unit-coordinates .unit-diagram{max-height:min(35svh,220px)}
@@ -773,3 +773,28 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .formula-correspondence-lines > .formula.display:has(.delimsizing,.delimcenter) + .formula.display:has(.delimsizing,.delimcenter) {
   padding-top: .4rem;
 }
+
+:is(.opening-visual,.formula-correspondence) [data-picture-loading]{
+  display:grid;place-items:center;min-height:min(30svh,190px);
+  color:var(--muted);font-size:.93rem;
+}
+/* Keep the same geometry before and after the first drawing arrives. */
+.opening-visual>[inert]{visibility:hidden}
+.opening-visual.mathi-paced-visual [data-picture-loading]{
+  width:100%;max-width:560px;aspect-ratio:500/390;
+  min-height:0;max-height:min(43svh,360px);margin:6px auto;
+}
+.opening-visual.parabola-explorer [data-picture-loading]{max-width:630px}
+.opening-visual.complex-rotation [data-picture-loading]{
+  width:100%;max-width:650px;aspect-ratio:520/405;
+  min-height:0;max-height:min(38svh,290px);margin:4px auto;
+}
+@media screen and (max-height:650px){
+  .opening-visual.parabola-explorer [data-picture-loading]{margin-bottom:0}
+  .opening-visual.visual-lesson.mathi-paced-visual [data-picture-loading]{max-height:34svh;margin-block:2px}
+  .task-pane .opening-visual.visual-lesson.mathi-paced-visual>.mathi-visual-options{margin-top:6px;padding-top:0}
+}
+.opening-visual:has([data-picture-failure])>[inert]{display:none}
+/* A closed reference below the picture must not pull the question
+   above the header when the drawing and its options arrive. */
+#basics>.original-explanation:not([open]){overflow-anchor:none}

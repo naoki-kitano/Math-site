@@ -1,5 +1,6 @@
 // The ordinary lesson walk covers the default path. Exercise the optional
 // point selectors and the motion / pause / reduced-motion paths here.
+import {installPictureWait} from "./picture-ready.mjs";
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -22,6 +23,7 @@ try{
    ...(width<760&&engine==='webkit'?devices['iPhone 13']:{}),
    locale:'ja-JP',viewport:{width,height},deviceScaleFactor:1,reducedMotion:'no-preference'
   });
+  await page.addInitScript(installPictureWait);
   page.setDefaultTimeout(15000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -29,6 +31,7 @@ try{
   const pane=page.locator('.task-pane:visible');
   const next=pane.locator('.step-next:visible'),back=pane.locator('.step-previous:visible');
   const settle=()=>page.evaluate(async()=>{
+   await window.waitForVisiblePictures();
    await document.fonts.ready;
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   });

@@ -1,6 +1,8 @@
 "use client";
+import {translationStart} from "../content/first-visuals";
 import {useFigureMotion,motionQuery} from "../lib/use-figure-motion";
-import { memo, useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import TranslationReading from "./TranslationReading";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Formula, MathText } from "./MathText";
 import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
@@ -13,24 +15,6 @@ const curve = (h: number, k: number) => Array.from({ length: 121 }, (_, i) => {
 }).join(" ");
 const sample = [-1, 0, 1];
 const focus = "#85500d";
-const captions = [
-  "放物線上の点 $(u,u^2)$ を右へ $2$ 移すと、横座標はどう変わりますか。",
-  "移動後の横座標は $x=u+2$。これを $u=x-2$ と解いて、高さ $u^2$ に代入します。",
-  "さらに上へ $1$ 移すと、どの点の高さにも $1$ が加わります。",
-];
-// Size the row to the longest caption at the current width. The axes must
-// stay put when the point moves, even if the explanation gains a line.
-const TranslationReading = memo(function TranslationReading({stage, moving}: {stage: number; moving: boolean}) {
-  return <div className="translation-readout mathi-current-reading" aria-live="polite">
-    <div className="operation-captions">
-      {captions.map((text, i) => <p key={i} aria-hidden={i !== stage}><MathText text={text} /></p>)}
-    </div>
-    <div className="mathi-translation-formula" aria-hidden={moving}>
-      <Formula tex={["y=x^2", "y=(x-2)^2", "y=(x-2)^2+1"][stage]} display />
-    </div>
-  </div>;
-});
-
 function Label({ x, y, tex, width = 100 }: { x: number; y: number; tex: string; width?: number }) {
   return <foreignObject x={px(x) - width / 2} y={py(y) - 16} width={width} height="44"><div className="unit-math-label"><Formula tex={tex} /></div></foreignObject>;
 }
@@ -91,7 +75,7 @@ export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,
   const panel = useRef<HTMLElement>(null);
   useStepAlignment(panel, `${stage}-${selected}-${playing}`, true, true);
   return <section ref={panel} className="parabola-explorer panel mathi-paced-visual" aria-labelledby={`${id}-heading`} data-stage={stage} data-complete={complete}>
-    <h3 id={`${id}-heading`}>右へ移すのに、式では引くのはなぜ？</h3>
+    <h3 id={`${id}-heading`}>{translationStart.title}</h3>
     <div data-step-content="">
     <TranslationReading stage={stage} moving={moving}/>
     <svg viewBox="0 0 500 390" className="parabola-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`} data-progress={progress}>

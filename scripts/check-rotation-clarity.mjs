@@ -20,7 +20,7 @@ try{
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/learn/mc-complex-rotation'+(staticMode?'.html':'')+'#basics',{waitUntil:'domcontentloaded'});
-  const panel=page.locator('.complex-rotation'),next=panel.locator('.step-next'),back=panel.locator('.step-previous');
+  const panel=page.locator('.complex-rotation[data-visual="rotation"]'),next=panel.locator('.step-next'),back=panel.locator('.step-previous');
   await panel.waitFor();
   await page.waitForFunction(()=>{const n=document.querySelector('.complex-rotation .step-next');return n&&Object.keys(n).some(k=>k.startsWith('__reactProps$')&&n[k].onClick);});
   await page.evaluate(()=>document.fonts.ready);

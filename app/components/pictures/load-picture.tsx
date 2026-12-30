@@ -1,8 +1,8 @@
 "use client";
-import {lazy,useState,type ComponentType} from "react";
+import {lazy,useContext,useState,type ComponentType} from "react";
 import LearningStepControls from "../LearningStepControls";
 import {siteBase} from "../../lib/site-path";
-import {PictureLoading} from "../PictureStatus";
+import {PictureFrame,PictureLoading} from "../PictureStatus";
 
 // A failed module request can stay rejected even after reloading in WebKit.
 // Look up the retry file alongside the original versioned module. Never use a
@@ -26,8 +26,8 @@ export function loadPicture<P extends object,M>(name:string,load:()=>Promise<M>,
     const [View,setView]=useState(()=>recovered);
     const [waiting,setWaiting]=useState(false);
     const {onBack,onContinue}=props as Navigation;
+    const frame=useContext(PictureFrame);
     if(View)return <View {...props}/>;
-    if(waiting)return <PictureLoading/>;
     async function retry(){
       setWaiting(true);
       try{
@@ -45,13 +45,13 @@ export function loadPicture<P extends object,M>(name:string,load:()=>Promise<M>,
         setWaiting(false);
       }
     }
-    return <>
+    const status=waiting?<PictureLoading/>:
       <div role="alert" data-picture-failure="">
         図を読み込めませんでした。{" "}
         <button type="button" className="text-link" onClick={retry}>図を再読み込み</button>
-      </div>
-      {(onBack||onContinue)&&<LearningStepControls onPrevious={onBack} onNext={onContinue}/>}
-    </>;
+      </div>;
+    const body=<>{status}<LearningStepControls onPrevious={onBack} onNext={onContinue}/></>;
+    return frame?frame(body):body;
   }
   return lazy(async()=>{
     try{return {default:select(await load())};}

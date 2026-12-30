@@ -1,4 +1,4 @@
-import {installPictureWait} from "./picture-ready.mjs";
+import {installPictureWait,watchOpeningPicture} from "./picture-ready.mjs";
 import {createRequire} from 'node:module';
 import {mkdir,readdir,readFile,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -40,6 +40,7 @@ try{
   const mobile=engine==='webkit'&&widths.every(width=>width<=600);
   const page=await browser.newPage({isMobile:mobile,hasTouch:mobile});let errors=[],failedAssets=[];
   await page.addInitScript(installPictureWait);
+  await page.addInitScript(watchOpeningPicture);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource:'))errors.push(m.text());});
   page.on('response',r=>{if(r.status()>=400&&['stylesheet','script','font'].includes(r.request().resourceType()))failedAssets.push(r.url());});
@@ -49,7 +50,7 @@ try{
     await page.setViewportSize({width,height:width===320?568:width===390?844:900});
     const response=await page.goto(base+path+(path==='/'?'':'.html'),{waitUntil:'load',timeout:60000});
     if(lessonPaths.has(path)){
-     await page.locator('.task-pane:visible').first().waitFor();
+     await page.locator('main:not([data-resolving-lesson]) .task-pane:visible').first().waitFor();
      await page.locator('.task-pane:visible .step-next:visible').first().waitFor();
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     }
@@ -67,11 +68,12 @@ try{
     });
     if(lessonPaths.has(path)){
      state.title=await page.locator('h1').innerText();
+     state.opening=await page.evaluate(()=>window.openingPicture);
      state.panes=await page.locator('.task-pane:visible').count();
      state.primary=await page.locator('.task-pane:visible .step-next:visible').evaluateAll(controls=>{
        if(controls.length!==1)return false;
        const [button]=controls,r=button.getBoundingClientRect();
-       return r.top>=0&&r.bottom<=innerHeight+1&&button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+       return !button.disabled&&r.top>=0&&r.bottom<=innerHeight+1&&button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
      });
     }
     if(subjectRoutes.includes(path)){
@@ -80,7 +82,8 @@ try{
       title:tile.querySelector('h3').innerText,
      })));
     }
-    const correctLesson=!lessonPaths.has(path)||(state.panes===1&&state.primary&&!!state.title);
+    const correctLesson=!lessonPaths.has(path)||(state.panes===1&&state.primary&&!!state.title
+      &&!state.opening.lost&&!state.opening.early&&!state.opening.vanished);
     const fitsWidth=await page.evaluate(expected=>document.documentElement.scrollWidth<=expected+1,width);
     const ok=correctLesson&&fitsWidth&&response.status()===200&&!state.raw.length&&!state.mathErrors&&!state.overflow&&!errors.length&&!failedAssets.length&&(!state.formulas||state.font)&&(!state.needsMathFont||state.mathFont);
     results.push({path,width,status:response.status(),...state,errors:[...errors],failedAssets:[...failedAssets],ok});

@@ -1,5 +1,5 @@
 "use client";
-import {PictureLoading,PictureStep} from "./PictureStatus";
+import {PictureFrame,PictureLoading,PictureStep} from "./PictureStatus";
 import type {Lesson} from "../content/lessons";
 import {StudyLoading,StudyMaterials,useMaterials} from "./Materials";
 import {directory} from "../lib/directory";
@@ -22,6 +22,7 @@ import {afterRepair,firstPracticeGroup,lessonPath,lessonQueue,practiceForGroup,t
 import {useProgress} from "./Progress";
 import {LessonQueue} from "./LessonQueue";
 import {distinctSteps} from "../lib/step-heading";
+import {openingFrame} from "./OpeningVisual";
 import { Formula, MathText } from "./MathText";
 import { Practice } from "./Practice";
 import BasicReader from "./BasicReader";
@@ -181,6 +182,10 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
   const exampleIndex=task.startsWith("example-")?Number(task.slice("example-".length)):-1;
   const flowFor=(id:string)=>{const at=tasks.findIndex(t=>t.id===id);return {onContinue:tasks[at+1]?()=>go(tasks[at+1].id):undefined,onBack:at>0?()=>go(tasks[at-1].id):undefined,onProgressChange:(value:number)=>reportProgress(id,value)};};
   const basicsFlow=flowFor("basics");
+  const frame=initial==="basics"?openingFrame(lesson.slug):undefined;
+  const opening=!selected&&initial==="basics";
+  const pending=opening&&!!(frame||formula?.steps[0]?.diagram||lesson.slug==="logarithm-base-change");
+  const preview=frame?.(<><PictureLoading/><LearningStepControls onNext={basicsFlow.onContinue}/></>);
   const fraction=taskProgress[task]??(exampleIndex>=0&&distinctSteps(lesson.examples[exampleIndex]?.steps??[]).length<=1?1:0);
   const progress=index<0?0:Math.min(100,Math.round(100*(index+fraction)/Math.max(1,tasks.length-1)));
   const afterPrep=hasWarmup?"warmup":basicsEntry;
@@ -206,14 +211,16 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
     {show("target")&&<div className="task-pane" data-task-pane="target" hidden={task!=="target"}><TargetedReview slug={lesson.slug}/></div>}
     {hasPrep&&show("prepare")&&<section className="block task-pane" id="ready" data-task-pane="prepare" hidden={task!=="prepare"}><Preparation slug={lesson.slug} onComplete={()=>go(afterPrep)} onProgressChange={value=>reportProgress("prepare",value)}/></section>}
     {hasWarmup&&show("warmup")&&<section className="block task-pane" id="warmup" data-task-pane="warmup" hidden={task!=="warmup"}><h2>ウォームアップ</h2><Practice startAt={startAt("warmup")} active={task==="warmup"} label="ウォームアップ" items={warmup.map(exercise=>({exercise}))} onComplete={()=>go(basicsEntry)} onBack={flowFor("warmup").onBack} onProgressChange={flowFor("warmup").onProgressChange}/></section>}
-    {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" aria-labelledby={useLessonTitle?"lesson-title":undefined} hidden={task!=="basics"}><PictureStep>
+    {show("basics")&&<section className="block task-pane" id="basics" data-task-pane="basics" aria-labelledby={useLessonTitle?"lesson-title":undefined} hidden={task!=="basics"}><PictureStep opening={pending}>
       {!hasFormula&&!hasPacedVisual&&!useLessonTitle&&<h2>{lesson.basicsTitle}</h2>}
       {start?(!hasFormula&&!hasPacedVisual&&<div className="lesson-start"><p><MathText text={start.goal}/></p>{start.steps.length>0&&<ol>{start.steps.map((step,i)=><li key={i}><MathText text={step}/></li>)}</ol>}</div>):hasReader?<BasicReader key={lesson.slug} figures={lesson.readingFigures} slug={lesson.slug} introduction={lesson.introduction} rule={lesson.rule} {...basicsFlow}/>:!hasFormula&&!hasPacedVisual&&lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}
-      <Suspense fallback={<PictureLoading/>}>
+      {opening&&preview?preview:<Suspense fallback={preview??<PictureLoading/>}>
+      <PictureFrame.Provider value={frame}>
       {lesson.slug==="trig-unit-circle"&&<UnitCircleCoordinates {...basicsFlow}/>}{lesson.slug==="trig-angle-change"&&<UnitCircleExplorer {...basicsFlow}/>}{lesson.slug==="m1-parabola-translation"&&<ParabolaExplorer {...basicsFlow}/>}
       {Object.hasOwn(conceptKinds,lesson.slug)&&!((subject==="数学A"||subject==="数学B")&&hasFormula)&&<ConceptExplorer slug={lesson.slug} {...basicsFlow}/>}{!hasFormula&&visualExplorer(lesson.slug)&&<VisualLessonExplorer slug={lesson.slug} {...(hasPacedVisual?basicsFlow:{})}/>}
-      </Suspense>
-      {hasFormula&&<FormulaCorrespondence data={formula} key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
+      </PictureFrame.Provider>
+      </Suspense>}
+      {hasFormula&&<FormulaCorrespondence opening={opening} data={formula} key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
       {!hasFormula&&!hasPacedVisual&&!hasReader&&<LearningStepControls onPrevious={basicsFlow.onBack} onNext={basicsFlow.onContinue}/>}
       {collectFormulaNotes?(taskProgress.basics===1&&<details className="supplement original-explanation">
         <summary>{lesson.slug==="mb-survey-simulation"?"硬貨を投げて確かめる":"公式と資料"}</summary>

@@ -2,6 +2,7 @@ import { readdir, readFile, access, writeFile, cp } from "node:fs/promises";
 import path from "node:path";
 import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
+import { loadOperations } from "./test-display-module.mjs";
 import { loadContent } from "./content-module.mjs";
 const root = path.resolve("dist/client");
 
@@ -9,13 +10,16 @@ const root = path.resolve("dist/client");
 // the first warm-up. Look at the shipped HTML, before client effects run.
 const { lessons, exercises } = await loadContent("lessons");
 const { lessonPath } = await loadContent("../lib/lesson-layout");
+const {lessonOperations} = await loadOperations();
 const bank = Map.groupBy(exercises, q => q.lesson);
 const opening = new Map();
 for (const lesson of lessons) {
-  const { tasks, warmup } = lessonPath(lesson, bank.get(lesson.slug), false);
-  if (tasks[0].id === "warmup") opening.set(lesson.slug, warmup[0].id);
+  const operation = lessonOperations[lesson.slug];
+  const { tasks, warmup } = lessonPath(lesson, bank.get(lesson.slug), !!operation && operation !== "existing");
+  const first = tasks[0].id;
+  opening.set(lesson.slug, {first, question:first === "warmup" ? warmup[0].id : null});
 }
-assert.ok(opening.size, "Expected lessons with a warm-up as the first task");
+assert.ok([...opening.values()].some(row=>row.question), "Expected lessons with a warm-up as the first task");
 // vinext nests assets under assetPrefix; Pages already mounts this directory
 // at /Math-site, so place the bundle at the artifact root too.
 await cp(path.join(root, "Math-site/_next"), path.join(root, "_next"), { recursive: true });
@@ -38,9 +42,16 @@ for (const file of html) {
   assert(!source.includes('class="math-error"'), file);
   const slug = path.basename(file, ".html");
   if (opening.has(slug)) {
-    const pane = source.match(/<section [^>]*data-task-pane="warmup"[^>]*>[\s\S]*?<\/section>/)?.[0];
-    assert.ok(pane?.includes('data-question-id="' + opening.get(slug) + '"'), file + " missing first warm-up");
-    assert.match(pane, /<button [^>]*\bstep-next\b/, file + " missing first action");
+    const {first,question} = opening.get(slug);
+    const main = source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+    const tasks = [...main.matchAll(/\bdata-task-pane="([^"]+)"/g)].map(match=>match[1]);
+    assert.deepEqual(tasks,[first],file+" unexpected first task");
+    if (question) assert.ok(main.includes('data-question-id="'+question+'"'),file+" missing first warm-up");
+    const actions = main.match(/<button\b[^>]*\bstep-next\b[^>]*>/g) ?? [];
+    assert.equal(actions.length,1,file+" must start with one primary action");
+    // An early tap must not skip a pending picture. Once the code takes
+    // over, the rendered-page check requires the same action to be enabled.
+    assert.equal(/\bdisabled\b/.test(actions[0]),main.includes("data-picture-loading="),file+" initial action state");
     opening.delete(slug);
   }
   for (const [, url] of source.matchAll(/(?:href|src)="(\/[^"#?]*)[^"]*"/g)) {
@@ -51,6 +62,6 @@ for (const file of html) {
     checked++;
   }
 }
-assert.equal(opening.size, 0, "Missing warm-up pages " + [...opening.keys()].join(", "));
+assert.equal(opening.size, 0, "Missing lesson pages " + [...opening.keys()].join(", "));
 await writeFile(path.join(root, ".nojekyll"), "");
 console.log(`Pages: ${html.length} HTML files; ${units.length} lesson files; ${checked} local references verified.`);

@@ -1,4 +1,8 @@
 export const intervalCases=[{a:-1,b:3},{a:0,b:3},{a:2,b:3}] as const;
+export function intervalReading(equation:string,choice:number){
+ const {a,b}=intervalCases[choice];
+ return `$${equation}$\u3000$(${a}\\le x\\le${b})$`;
+}
 export const parabolaValue=(x:number)=>(x-1)**2;
 export function intervalExtrema(a:number,b:number){
  const xs=Array.from(new Set([a,b,...(a<=1&&1<=b?[1]:[])]));

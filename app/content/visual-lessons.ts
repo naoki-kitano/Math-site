@@ -1,3 +1,4 @@
+import {intervalStart} from "./first-visuals";
 const m=String.raw;
 export const visualLessons = {
  "jr-fractions": {
@@ -25,12 +26,12 @@ export const visualLessons = {
   tex:[m`2<5`,m`-2>-5`,m`-2x<6\ \Longrightarrow\ x>-3`],
  },
  "m1-interval-extrema": {
-  kind:"extrema",title:"区間内で高さを比べる",
+  kind:"extrema",title:intervalStart.title,
   goal:"まず、指定された区間の外を除きます。残ったグラフのどこが高く、どこが低いでしょう。",
   check:"ここでは両端を含む区間を扱います。同じ値をとる点が複数あれば、すべて答えます。",
   steps:["区間を選ぶ","候補を調べる","高さを比べる"],
-  text:["実線の部分で、最も高い点と低い点を探します。","軸 $x=1$ から離れるほど高くなります。区間内の頂点と両端を比べます。","同じ高さの点があれば、その高さをとる $x$ をすべて答えます。"],
-  tex:[m`y=(x-1)^2`,m`y=(x-1)^2`,m`y=(x-1)^2`],
+  text:[intervalStart.text,"軸 $x=1$ から離れるほど高くなります。区間内の頂点と両端を比べます。","同じ高さの点があれば、その高さをとる $x$ をすべて答えます。"],
+  tex:[intervalStart.equation,intervalStart.equation,intervalStart.equation],
  },
  "ma-combination": {
   kind:"combination",title:"同じ二人を、二度数えていないか",

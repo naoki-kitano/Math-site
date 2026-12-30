@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {mkdir,readdir} from "node:fs/promises";
+import {watchOpeningPicture} from "./picture-ready.mjs";
 import {loadContent} from "./content-module.mjs";
 
 const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
@@ -17,9 +18,11 @@ const saved=JSON.stringify({version:1,attempts:[{
   at:Date.now()-86400000,method:"self",outcome:"independent",
 }]});
 async function check(slug,hash,chunk,mode,missing=chunk){
+  const opening=!hash;
   const page=await browser.newPage({viewport:{width:320,height:568},reducedMotion:"reduce",locale:"ja-JP"});
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
+  if(opening)await page.addInitScript(watchOpeningPicture);
   await page.addInitScript(([key,record])=>{
     if(!sessionStorage.getItem("started")){
       sessionStorage.setItem("started","1");
@@ -43,14 +46,31 @@ async function check(slug,hash,chunk,mode,missing=chunk){
     await route.continue();
   });
   const capture=async label=>{
-    if(out)await page.screenshot({path:`${out}/${engine}-${chunk}-${missing}-${label}.png`});
+    if(out)await page.screenshot({path:`${out}/${engine}-${opening?slug+"-":""}${chunk}-${missing}-${label}.png`});
   };
-  const current=page.locator("#"+hash);
+  const current=page.locator("#"+(hash||"basics"));
   const next=current.locator(".step-next:visible");
-  const picture=current.locator(hash==="basics"?".mb-seq-indices:visible":"svg:visible").first();
-  const url=base+"/learn/"+slug+extension+"#"+hash;
+  const reading=()=>current.evaluate(pane=>{
+    const text=selector=>[...pane.querySelectorAll(selector)]
+      .find(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden")?.textContent?.trim();
+    const given=text(".mathi-interval-domain,.mathi-translation-formula");
+    return [text("h3"),text("p:not([data-picture-loading])"),...(given?[given]:[])];
+  });
+  let before;
+  const picture=current.locator(slug==="logarithm-base-change"?".base-change-scene:visible":hash==="basics"?".mb-seq-indices:visible":"svg:visible").first();
+  const url=base+"/learn/"+slug+extension+(hash?"#"+hash:"");
   try{
     await page.goto(url,{waitUntil:"domcontentloaded"});
+    if(opening){
+      await page.locator("main:not([data-resolving-lesson]) #basics").waitFor();
+      await current.locator(mode==="offline"?"[data-picture-failure]":"[data-picture-loading]").waitFor();
+      before=await reading();
+      assert.ok(before.every(Boolean),slug+" missing reading before the diagram");
+      if(slug==="m1-interval-extrema"||slug==="m1-parabola-translation"){
+        assert.equal(before.length,3,slug+" missing equation while waiting");
+      }
+      assert.equal(await current.locator(".step-previous:visible").count(),0);
+    }
     if(mode==="offline"){
       const notice=current.locator("[data-picture-failure]");
       await notice.waitFor();
@@ -77,9 +97,15 @@ async function check(slug,hash,chunk,mode,missing=chunk){
     }else{
       await current.locator("[data-picture-loading]").waitFor();
       assert.ok(await next.isDisabled());
-      assert.ok(await current.locator(".step-previous:visible").isEnabled());
+      if(!opening)assert.ok(await current.locator(".step-previous:visible").isEnabled());
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      });
       const position=await next.boundingBox();
       await capture(mode);
+      const given=current.locator(".mathi-translation-formula,.mathi-interval-domain,.rotation-instruction");
+      const top=opening&&await given.count()?(await given.boundingBox()).y:undefined;
       // A tap while loading must not be replayed when the module arrives.
       await page.mouse.click(position.x+position.width/2,position.y+position.height/2);
       assert.equal(page.url(),url);
@@ -89,19 +115,29 @@ async function check(slug,hash,chunk,mode,missing=chunk){
       assert.equal(retries.length,0);
       assert.equal(await current.locator("[data-picture-loading]").count(),0);
       assert.ok(await next.isEnabled());
+      if(top!==undefined){
+        await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+        assert.ok(Math.abs((await given.boundingBox()).y-top)<=2,slug+" moved its opening prompt");
+      }
       const after=await next.boundingBox();
       for(const axis of ["x","y"])assert.ok(Math.abs(position[axis]-after[axis])<=1,"primary action moved");
     }
     assert.equal(page.url(),url);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),STORAGE_KEY),saved);
+    if(opening){
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.deepEqual(await reading(),before,slug+" changed the opening question");
+      const sequence=await page.evaluate(()=>window.openingPicture);
+      assert.ok(!sequence.early&&sequence.ready&&!sequence.lost&&!sequence.vanished,slug+" "+JSON.stringify(sequence));
+    }
     assert.deepEqual(errors,[]);
     await capture(mode+"-ready");
     if(hash==="example-2"){
       await next.click();
       await page.locator("#guided-2 .question").waitFor();
     }
-    console.log(engine,chunk,missing,mode,"ok");
+    console.log(engine,slug,chunk,missing,mode,"ok");
   }finally{
     gate.resolve();
     await page.close();
@@ -144,6 +180,11 @@ try{
   if(out)await mkdir(out,{recursive:true});
   if(env.MATHCANVAS_CLIENT)await compareModules(env.MATHCANVAS_CLIENT);
   for(const mode of ["slow","offline"]){
+    await check("m1-parabola-translation","","ParabolaExplorer",mode);
+    await check("m1-interval-extrema","","VisualLessonExplorer",mode);
+    await check("mc-complex-rotation","","VisualLessonExplorer",mode);
+    await check("logarithm-base-change","","BaseChangeDiagram",mode);
+    await check("ma-ceva","","MathAGeometryStructure",mode);
     await check("mb-sequence-terms","example-2","Sequences",mode);
     await check("mb-sequence-terms","basics","MathBSequenceStructure",mode);
   }

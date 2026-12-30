@@ -1,4 +1,5 @@
 "use client";
+import {rotationStart} from "../content/first-visuals";
 import {useFigureMotion} from "../lib/use-figure-motion";
 import {useId,useRef,useState} from "react";
 import {Formula,MathText} from "./MathText";
@@ -9,9 +10,9 @@ import {centeredRotation} from "../lib/visual-models";
 const m=String.raw;
 
 const X=(x:number)=>Number((188+48*x).toFixed(3)),Y=(y:number)=>Number((333-48*y).toFixed(3));
-const headings=["原点以外の点を中心に回す","中心を原点へ移す","原点を中心に回す","中心の位置を戻す"];
+const headings=[rotationStart.title,"中心を原点へ移す","原点を中心に回す","中心の位置を戻す"];
 const explanations=[
- m`$\alpha=1+2i$ を中心に、点 $z=4+3i$ を反時計回りに $90^\circ$ 回します。`,
+ rotationStart.text,
  m`中心を原点に合わせるため、二点とも左へ $1$、下へ $2$ 移します。`,
  m`$z-\alpha$ に $i$ を掛けます。原点からの距離を変えず、反時計回りに $90^\circ$ 回します。`,
  m`二点に $\alpha$ を足して中心を元に戻すと、回転後の点 $w$ が決まります。`,

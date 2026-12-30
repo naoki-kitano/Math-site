@@ -1,15 +1,19 @@
 "use client";
 import {createContext,useContext,useLayoutEffect,useState,type Dispatch,type ReactNode,type SetStateAction} from "react";
 
-// Only suspense fallbacks mounted in this step can delay its primary action.
+// Some first pictures own the entire panel. Their prompt also belongs in
+// the loading and recovery states, before the interactive code is available.
+export const PictureFrame=createContext<((body:ReactNode)=>ReactNode)|undefined>(undefined);
+
+// The first static picture and mounted suspense fallbacks block this step.
 // Previously visited panes and preloads for later steps have no influence.
 const Count=createContext<Dispatch<SetStateAction<number>>|null>(null);
 const Waiting=createContext(false);
 
-export function PictureStep({children}:{children:ReactNode}){
+export function PictureStep({children,opening=false}:{children:ReactNode;opening?:boolean}){
   const [count,change]=useState(0);
   return <Count.Provider value={change}>
-    <Waiting.Provider value={count>0}>{children}</Waiting.Provider>
+    <Waiting.Provider value={opening||count>0}>{children}</Waiting.Provider>
   </Count.Provider>;
 }
 

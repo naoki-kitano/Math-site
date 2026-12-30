@@ -12,7 +12,7 @@ import StructureDiagram from "./StructureDiagram";
 import LearningStepControls from "./LearningStepControls";
 import {useStepAlignment} from "../lib/use-step-alignment";
 
-export default function FormulaCorrespondence({slug,data,onCompletionChange,onProgressChange,onContinue,onBack}:{slug:string;data:FormulaLesson;onCompletionChange?:(complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void}){
+export default function FormulaCorrespondence({opening,slug,data,onCompletionChange,onProgressChange,onContinue,onBack}:{opening?:boolean;slug:string;data:FormulaLesson;onCompletionChange?:(complete:boolean)=>void;onProgressChange?:(progress:number)=>void;onContinue?:()=>void;onBack?:()=>void}){
  const [stage,setStage]=useState(0);
  const {reduced:reduce,setManual:setReduce,system}=useFigureMotion();
  const panel=useRef<HTMLElement>(null);
@@ -23,7 +23,7 @@ export default function FormulaCorrespondence({slug,data,onCompletionChange,onPr
  const figure=current.diagram;
  // For two drawings being compared, keep the origin independent of the
  // amount of commentary below the figure.
- const drawing=figure&&<div className="structure-diagram"><StructureDiagram kind={figure.kind} stage={figure.stage} reduce={reduce}/></div>;
+ const drawing=figure&&<div className="structure-diagram">{opening?<PictureLoading/>:<StructureDiagram kind={figure.kind} stage={figure.stage} reduce={reduce}/>}</div>;
  const moving=slug==="logarithm-base-change"||!!current.motion||
    (figure&&(figure.animated??!/^m[12]-/.test(figure.kind)));
  const go=(next:number)=>{setStage(next);onCompletionChange?.(next===data.steps.length-1);onProgressChange?.(next/Math.max(1,data.steps.length-1));};
@@ -34,7 +34,7 @@ export default function FormulaCorrespondence({slug,data,onCompletionChange,onPr
    {figure?.beforeText&&drawing}
    <p><MathText text={current.text}/></p>
    {!figure?.beforeText&&drawing}
-   {slug==="logarithm-base-change"?<Suspense fallback={<PictureLoading/>}><panels.BaseChangeDiagram stage={stage} reduce={reduce}/></Suspense>:current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
+   {slug==="logarithm-base-change"?(opening?<PictureLoading/>:<Suspense fallback={<PictureLoading/>}><panels.BaseChangeDiagram stage={stage} reduce={reduce}/></Suspense>):current.motion?<FormulaTransfer key={stage} motion={current.motion} reduce={reduce}/>:current.formulas.length>0?<div className="formula-correspondence-lines">{current.formulas.map((tex,i)=><Formula key={i} tex={tex} display/>)}</div>:null}
    {current.question&&<p><MathText text={current.question}/></p>}
   </div>
   {condition&&<p className="start-check"><MathText text={condition}/></p>}
