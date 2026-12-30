@@ -22,6 +22,10 @@ const height=Number(env.MATHCANVAS_HEIGHT??(width<=320?568:width<760?844:850));
 const reducedMotion=env.MATHCANVAS_REDUCED_MOTION??'reduce';
 assert.ok(['reduce','no-preference'].includes(reducedMotion),'Invalid MATHCANVAS_REDUCED_MOTION');
 const drawingsOnly=env.MATHCANVAS_DRAWINGS_ONLY==='1';
+// A long question and solution need not fit on every short phone. Opt in
+// when checking a known size. Keep the save confirmation separate.
+const keepPrompt=env.MATHCANVAS_KEEP_PROMPT==='1';
+const hiddenSteps=row=>row.scrolledPrompt?.filter(phase=>/^answer-\d+$/.test(phase))??[];
 const output=env.MATHCANVAS_SCREENSHOTS??'outputs/questions-'+engine+'-'+width+(reducedMotion==='reduce'?'':'-motion')+(drawingsOnly?'-drawings':'');
 const review=env.MATHCANVAS_REVIEW==='1';
 const source=env.MATHCANVAS_QUESTION_BANK;
@@ -402,10 +406,11 @@ async function worker(){
     // both readings. Never dismiss a failure on a direct navigation.
     for(let i=1;i<batch.length;i++){
      const synthetic=batch[i].problems;
-     if(!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','covered-link','blocked-action',
+     const shifted=keepPrompt?hiddenSteps(batch[i]):[];
+     if(!shifted.length&&!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','covered-link','blocked-action',
        'small-target','covered-target','overlapping-targets','clipped-introduction'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
-     batch[i]={...direct,synthetic};
+     batch[i]={...direct,synthetic,...(shifted.length?{syntheticHiddenSteps:shifted}:{})};
     }
     rows.push(...batch);
     await appendFile(ledger,batch.map(r=>JSON.stringify(r)).join('\n')+'\n');
@@ -422,7 +427,12 @@ try{
  await Promise.all(Array.from({length:Number(env.MATHCANVAS_WORKERS??1)},worker));
 }finally{
  await browser.close();
+ const hiddenDuringAnswer=rows.flatMap(row=>{
+  const steps=hiddenSteps(row);
+  return steps.length?[{id:row.id,steps}]:[];
+ });
  const report={engine,width,height,reducedMotion,mode:name,expected:selected.length,observed:rows.length,lessons:byLesson.size,
+  hiddenDuringAnswer,
   scrolledPrompts:rows.reduce((n,r)=>n+(r.scrolledPrompt?.length??0),0),tightLinks:rows.reduce((n,r)=>n+(r.tightLinks?.length??0),0),
   phases:rows.reduce((n,r)=>n+r.phases.length,0),directRechecks:rows.filter(r=>r.synthetic).length,flagged:rows.filter(r=>r.problems.length),errors};
  await writeFile(output+'/'+name+'.json',JSON.stringify(report,null,2));
@@ -431,4 +441,6 @@ try{
  assert.equal(new Set(rows.map(r=>r.id)).size,selected.length);
  assert.equal(errors.length,0);
  assert.equal(report.flagged.length,0);
+ if(keepPrompt)
+  assert.deepEqual(hiddenDuringAnswer.slice(0,5),[],'Question moved above the header during a worked answer');
 }
