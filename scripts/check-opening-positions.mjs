@@ -13,6 +13,7 @@ const engine=env.MATHCANVAS_ENGINE??"webkit";
 const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
 const reducedMotion=env.MATHCANVAS_REDUCED_MOTION??"no-preference";
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
+const holdEntry=env.MATHCANVAS_HOLD_ENTRY==="1";
 const retry=env.MATHCANVAS_RETRY_PICTURE==="1";
 const output=env.MATHCANVAS_AUDIT_OUTPUT??"outputs/opening-pictures";
 const selected=env.MATHCANVAS_SLUGS?.split(",");
@@ -26,7 +27,8 @@ async function measure(){
   const pane=document.querySelector("#basics");
   const button=pane.querySelector("button.step-next");
   const slot=button.getBoundingClientRect();
-  const top=document.querySelector(".topbar").getBoundingClientRect().bottom;
+  const top=Math.max(document.querySelector(".topbar").getBoundingClientRect().bottom,
+    document.querySelector(".lesson-progress").getBoundingClientRect().bottom);
   const bottom=button.closest(".learning-step-controls").getBoundingClientRect().top;
   const again=pane.querySelector("button[data-picture-failure]");
   const target=again?.getBoundingClientRect();
@@ -37,6 +39,10 @@ async function measure(){
     "[data-step-content]>.start-check",".visual-readout>p",".rotation-instruction",
     ".mathi-translation-formula",".concept-explorer .formula.display",
   ].join(","))].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden");
+  // The heading can fit while the bottom of a figure is behind the
+  // controls. Check the whole step, including its visible diagram.
+  const work=pane.querySelector("[data-step-content],.formula-correspondence-readout,.walkthrough-current").getBoundingClientRect();
+  const covered=work.height>0?Math.max(0,top-work.top,work.bottom-bottom):Infinity;
   const positions=texts.map(el=>{
     const {x,y,bottom:end}=el.getBoundingClientRect();
     return {x,y,text:el.textContent.trim(),hidden:Math.max(0,top-y,end-bottom)};
@@ -45,7 +51,7 @@ async function measure(){
     [...el.children].some(child=>child.getBoundingClientRect().height>0));
   const visibleTimes=[...pane.querySelectorAll("[data-time]")].filter(el=>el.getBoundingClientRect().height>0);
   return {
-    positions,recover,button:[slot.x,slot.y],
+    positions,covered,recover,scroll:window.scrollY,button:[slot.x,slot.y],
     ticks:[...pane.querySelectorAll(".focused-coordinate svg text")]
       .filter(el=>el.getBoundingClientRect().height>0).map(el=>el.textContent),
     pending:button.disabled,frames:frames.map(el=>el.dataset.firstPicture),
@@ -66,6 +72,16 @@ async function check(file){
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
   await page.addInitScript(watchOpeningPicture);
+  // Only defer execution of the asynchronous entry point. Keeping its
+  // network request pending would also stall WebKit's font load event.
+  if(holdEntry)await page.route(base+"/learn/"+file,async route=>{
+    const response=await route.fetch();
+    const html=await response.text();
+    const script=/<script type="module" src="([^"]+)" id="_R_" async=""><\/script>/;
+    const body=html.replace(script,'<script type="module" id="_R_">window.startLesson=()=>import("$1")</script>');
+    assert.notEqual(html,body,"No client entry found in "+file);
+    await route.fulfill({response,body});
+  });
   await page.route(/\/\w+(?:Diagram|Structure|Explorer)-[\w-]+\.js$/,async route=>{
     await gate.promise;
     if(retry)await route.abort();
@@ -74,7 +90,13 @@ async function check(file){
   const capture=label=>env.MATHCANVAS_SCREENSHOTS?
     page.screenshot({path:env.MATHCANVAS_SCREENSHOTS+"/"+slug+"-"+label+".png"}):undefined;
   try{
-    await page.goto(base+"/learn/"+file,{waitUntil:"domcontentloaded"});
+    await page.goto(base+"/learn/"+file,{waitUntil:holdEntry?"load":"domcontentloaded"});
+    let first;
+    if(holdEntry){
+      await page.locator("main[data-resolving-lesson] #basics [data-picture-loading]").waitFor();
+      first=await page.evaluate(measure);
+      await page.evaluate(()=>{void window.startLesson()});
+    }
     await page.locator("main:not([data-resolving-lesson]) #basics [data-picture-loading]").waitFor();
     const before=await page.evaluate(measure);
     await capture("before");
@@ -92,21 +114,23 @@ async function check(file){
     const after=await page.evaluate(measure);
     await capture("after");
     const states=failed?[before,failed,after]:[before,after];
+    if(first)states.unshift(first);
     const same=before.positions.length>1&&states.every(state=>
       state.positions.length===before.positions.length&&before.positions.every(({text},i)=>text===state.positions[i].text));
     const shift=same?Math.max(...states.flatMap(state=>before.positions.flatMap(({x,y},i)=>
       [Math.abs(state.positions[i].x-x),Math.abs(state.positions[i].y-y)]))):null;
-    const hidden=Math.max(...states.flatMap(state=>state.positions.map(p=>p.hidden)));
+    const hidden=Math.max(...states.flatMap(state=>[state.covered,...state.positions.map(p=>p.hidden)]));
     const moved=Math.max(...states.flatMap(state=>before.button.map((v,i)=>Math.abs(v-state.button[i]))));
     const mode=reducedMotion==="reduce"?"still":"start";
     const {ready,early,blank,lost,vanished}=after.loading;
-    const correct=before.frames.length===1&&[mode,"both"].includes(before.frames[0])&&!before.running
+    const correct=(!first||first.pending&&first.frames.length===1&&!first.running)
+      &&before.frames.length===1&&[mode,"both"].includes(before.frames[0])&&!before.running
       &&before.pending&&!after.pending&&!after.frames.length&&ready&&!early&&!blank&&!lost&&!vanished
       &&(before.frames[0]!=="start"||before.times.every(t=>t===0))
       &&(!retry||failed.recover&&!failed.pending&&failed.frames.length===1)
       &&states.every(state=>JSON.stringify(before.ticks)===JSON.stringify(state.ticks)&&state.overflow<=1)
       &&same&&shift<=1&&hidden<=1&&moved<=1&&!errors.length;
-    const result={slug,shift,hidden,moved,correct,before,failed,after,errors};
+    const result={slug,shift,hidden,moved,correct,first,before,failed,after,errors};
     results.push(result);
     if(!correct)console.error(slug,{same,shift,hidden,moved,retry:failed?.recover,loading:after.loading,frames:before.frames,running:before.running});
   }finally{gate.resolve();await page.close();}
@@ -120,7 +144,7 @@ try{
     await check(file);
     if(results.length%20===0)console.log(results.length,"opening pictures");
   }
-  await writeFile(output+"/openings.json",JSON.stringify({engine,width,height,reducedMotion,retry,results}));
+  await writeFile(output+"/openings.json",JSON.stringify({engine,width,height,reducedMotion,holdEntry,retry,results}));
   const bad=results.filter(row=>!row.correct);
   console.log(engine,width,height,reducedMotion,retry,results.length,"opening pictures,",bad.length,"issues");
   assert.ok(results.length);

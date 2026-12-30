@@ -10,6 +10,34 @@ import { operationOpening } from "../../lib/lesson-operation";
 import { lessonOperations } from "../../content/lesson-operations";
 import { lessons } from "../../content/lessons";
 
+// Position a tall opening step before React starts. Align to the panel
+// so a formula wrapping as its fonts load still has room. An explorer
+// reserves extra rows below its diagram. Keep their usual spacing when
+// the step fits by scrolling only past the introduction.
+// Leave links and restored scroll positions alone. useStepAlignment
+// handles later changes.
+// This is a static script with no lesson or URL data interpolated into it.
+const positionFirstPicture=`(()=>{
+  if(location.hash || location.search || scrollY) return;
+  const panel=document.querySelector("main[data-resolving-lesson] #basics > :is(.formula-correspondence,.opening-visual)");
+  const step=panel?.querySelector("[data-step-content],.formula-correspondence-readout");
+  const bar=panel?.querySelector(".learning-step-controls");
+  if(!step || !bar || getComputedStyle(bar).position!=="fixed") return;
+  const box=element=>element.getBoundingClientRect();
+  const top=box(document.querySelector(".topbar")).bottom;
+  const dock=box(bar).top;
+  const gap=8;
+  let shift=box(step).bottom+gap-dock;
+  const motion=panel.querySelector(":scope > .formula-reduced,:scope > .unit-reduced");
+  if(motion) shift=Math.max(shift,box(motion).bottom-dock);
+  if(shift<=0) return;
+  const intro=box(document.querySelector(".focused-hero")).bottom-top;
+  const limit=box(panel.querySelector("h3")).top-top-gap;
+  const distance=panel.hasAttribute("data-opening") && shift<=intro
+    ?intro:Math.min(limit,Math.max(shift,box(panel).top-top-gap));
+  if(distance>0) scrollBy({top:distance,behavior:"instant"});
+})();`;
+
 export function generateStaticParams() {
   return lessons.map((lesson) => ({ slug: lesson.slug }));
 }
@@ -22,7 +50,11 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function Page({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;const lesson=lessons.find(l=>l.slug===slug);
   if(!lesson)notFound();
-  return <ProgressProvider><LessonView lesson={lesson} unit={studyUnit(slug)}
-    start={lessonStarts[slug]} formula={formulaCorrespondence[slug]} tables={lessonTables[slug]}
-    firstPicture={openingPictures[slug]} operation={operationOpening(lessonOperations[slug])}/></ProgressProvider>;
+  const firstPicture=openingPictures[slug];
+  return <ProgressProvider>
+    <LessonView lesson={lesson} unit={studyUnit(slug)}
+      start={lessonStarts[slug]} formula={formulaCorrespondence[slug]} tables={lessonTables[slug]}
+      firstPicture={firstPicture} operation={operationOpening(lessonOperations[slug])}/>
+    {firstPicture&&<script data-position-picture="" dangerouslySetInnerHTML={{__html:positionFirstPicture}}/>}
+  </ProgressProvider>;
 }

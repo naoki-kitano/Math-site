@@ -224,6 +224,14 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
    Reserve space for the givens and controls across the whole sequence,
    without going below the size of the drawing at 320px. */
 @media(max-height:620px){
+ /* The switch already includes a 44px hit area. Only tighten line
+    spacing when another explanation or equation follows the diagram. */
+ .task-pane .formula-correspondence[data-stage="0"]:has(.structure-diagram)>.formula-reduced{margin-top:0}
+ .task-pane .formula-correspondence[data-stage="0"]:has(.structure-diagram + :is(p,.formula-correspondence-lines)){
+  &>h3{margin-bottom:4px;line-height:1.3}
+  & .formula-correspondence-readout>p{margin-bottom:3px;line-height:1.45}
+  & [data-step-content]>.start-check{margin-top:4px;padding-block:2px}
+ }
  .task-pane .formula-correspondence .structure-diagram>figure.ma-grouping-scene>svg{
   max-height:max(200px,calc(100svh - 351px));
  }
@@ -252,6 +260,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 /* Small phones retain the 48px forward action and full-size text. */
 @media(max-height:740px){
  body:has(.focused-layout) .nav-inner{min-height:48px;padding-block:3px}
+ /* Match the short header and its border until LearningProgress can
+    measure it. The desktop fallback would cover the opening title. */
+ [data-resolving-lesson] .lesson-progress{top:49px}
  .task-pane .actions.learning-step-controls{padding-block:6px max(6px,env(safe-area-inset-bottom))}
  .task-pane .formula-correspondence.panel{padding:10px}
  .task-pane .formula-correspondence .structure-riemann{padding:0}
@@ -816,6 +827,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 [data-first-picture] *,[data-first-picture] *::before,[data-first-picture] *::after{animation-play-state:paused!important}
 [data-first-picture="still"]{display:none}
 @media (prefers-reduced-motion:reduce){
+  /* FormulaCorrespondence omits this switch under the OS preference.
+     Explorers keep their disabled switch and its space. */
+  .formula-correspondence>.formula-reduced,
   [data-first-picture="start"]{display:none}
   [data-first-picture="still"]{display:contents}
 }

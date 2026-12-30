@@ -55,6 +55,7 @@ for (const file of html) {
     // over, the rendered-page check requires the same action to be enabled.
     const pending=main.includes("data-picture-loading=");
     assert.equal(/\bdisabled\b/.test(actions[0]),pending,file+" initial action state");
+    const position=source.indexOf('<script data-position-picture=');
     const frames=[...main.matchAll(/\bdata-first-picture="([^"]*)"/g)].map(match=>match[1]);
     if(pending){
       assert.deepEqual(frames,frames.length===1?["both"]:["start","still"],file+" missing initial diagram");
@@ -62,6 +63,8 @@ for (const file of html) {
       const ids=[...main.matchAll(/\sid="([^"]+)"/g)].map(match=>match[1]);
       assert.equal(ids.length,new Set(ids).size,file+" repeated id in the opening diagram");
     }else assert.deepEqual(frames,[],file+" diagram outside its first task");
+    assert.equal(position>=0,frames.length>0,file+" unexpected first-picture positioning");
+    if(position>=0)assert.ok(position>source.indexOf("</main>"),file+" positioning before the first task");
     opening.delete(slug);
   }
   for (const [, url] of source.matchAll(/(?:href|src)="(\/[^"#?]*)[^"]*"/g)) {
