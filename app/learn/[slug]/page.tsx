@@ -14,6 +14,7 @@ import { lessons } from "../../content/lessons";
 // so a formula wrapping as its fonts load still has room. An explorer
 // reserves extra rows below its diagram. Keep their usual spacing when
 // the step fits by scrolling only past the introduction.
+// Keep the same clearance for the motion control as useStepAlignment.
 // Leave links and restored scroll positions alone. useStepAlignment
 // handles later changes.
 // This is a static script with no lesson or URL data interpolated into it.
@@ -29,7 +30,7 @@ const positionFirstPicture=`(()=>{
   const gap=8;
   let shift=box(step).bottom+gap-dock;
   const motion=panel.querySelector(":scope > .formula-reduced,:scope > .unit-reduced");
-  if(motion) shift=Math.max(shift,box(motion).bottom-dock);
+  if(motion) shift=Math.max(shift,box(motion).bottom+gap-dock);
   if(shift<=0) return;
   const intro=box(document.querySelector(".focused-hero")).bottom-top;
   const limit=box(panel.querySelector("h3")).top-top-gap;

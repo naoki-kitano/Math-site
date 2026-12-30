@@ -47,6 +47,7 @@ export function useStepAlignment(
     const answer = root.closest(".feedback");
     const workedAnswer = root.parentElement === answer ? answer : null;
     const question = answer?.closest(".question");
+    const returnPane = workedAnswer?.closest<HTMLElement>("#return-question");
     const prompt = example?.querySelector(":scope > p") ?? question?.querySelector(":scope > div > h3");
     const givens = question?.querySelector(":scope > .question-body > [data-junior-diagram]");
     const returning = root.classList.contains("question") && !!root.closest("#return-question");
@@ -87,7 +88,9 @@ export function useStepAlignment(
       const phoneExample = exampleAction && window.matchMedia("(max-width:759px)").matches;
       // Use tighter text spacing only if it keeps the whole question,
       // diagram and disclosure together. The progress line needs 4px.
-      if (stepChanged && phoneExample && example && prompt && !example.hasAttribute("data-compact-example")) {
+      // A figure can arrive after the initial step. Recheck the disclosure
+      // against the actual drawing as well as its loading placeholder.
+      if (phoneExample && example && prompt && !example.hasAttribute("data-compact-example")) {
         // A formula animation can also live inside the worked step itself.
         const height = () => Math.max(exampleAction.getBoundingClientRect().bottom,
           content.getBoundingClientRect().bottom, figure?.getBoundingClientRect().bottom ?? 0)
@@ -96,6 +99,7 @@ export function useStepAlignment(
         if (height() > available) {
           example.setAttribute("data-compact-example", "");
           if (height() > available) example.removeAttribute("data-compact-example");
+          else stepChanged = true;
         }
       }
       const compactExample = phoneExample && example?.hasAttribute("data-compact-example");
@@ -270,6 +274,16 @@ export function useStepAlignment(
         return;
       }
       if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: "instant" });
+      // A late fragment scroll after a history change targets the section,
+      // even if the learner has already opened the explanation. Make that
+      // target coincide with the aligned answer without tracking user scroll.
+      if (returnPane && (stepChanged || shift > 0)) {
+        // The usual sticky progress bar is absent on a return link, so
+        // native scroll padding can differ from the top bar's height.
+        const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        const offset = returnPane.getBoundingClientRect().top - padding;
+        returnPane.style.scrollMarginTop = Math.min(0, offset) + "px";
+      }
     };
     let frame = requestAnimationFrame(() => {
       const initialY = window.scrollY;
@@ -288,7 +302,7 @@ export function useStepAlignment(
     // measuring. Apply spacing outside the observer's delivery cycle.
     let resizeFrame = 0;
     const observer = new ResizeObserver(() => {
-      if (!workedAnswer && !formulaTitle) return align();
+      if (!workedAnswer && !formulaTitle && !exampleAction) return align();
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => align());
     });
@@ -311,6 +325,7 @@ export function useStepAlignment(
       if (formulaTitle) root.removeAttribute("data-compact-motion");
       workedAnswer?.removeAttribute("data-compact-review");
       workedAnswer?.removeAttribute("data-share-result");
+      returnPane?.style.removeProperty("scroll-margin-top");
       example?.removeAttribute("data-compact-example");
     };
   }, [panel, step, enabled, keepHeading]);

@@ -2,6 +2,7 @@
 // obscured link into view, so check and tap the actual viewport coordinates.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { installPictureWait } from "./picture-ready.mjs";
 
 const env = process.env;
 const pw = createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE ?? import.meta.url)("playwright");
@@ -35,6 +36,7 @@ async function check(browser, [lesson, id, steps], hint, reducedMotion, {
     ...pw.devices["iPhone 13"], viewport: { width, height },
     deviceScaleFactor: 2, locale: "ja-JP", reducedMotion,
   });
+  await page.addInitScript(installPictureWait);
   const errors = [];
   page.setDefaultTimeout(60000);
   page.on("pageerror", e => errors.push(e.message));
@@ -44,6 +46,8 @@ async function check(browser, [lesson, id, steps], hint, reducedMotion, {
       : page.locator("#return-question .question:visible");
     const next = root.locator(".step-next:visible");
     const settle = () => page.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      await window.waitForVisiblePictures();
       await document.fonts.ready;
       for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
     });
@@ -86,6 +90,11 @@ async function check(browser, [lesson, id, steps], hint, reducedMotion, {
       for (const key of ["prompt", "title", "graph"]) {
         assert(Math.abs(saved[key] - initialView[key]) <= 1, id + " moved " + key);
       }
+      // The router can scroll to a fragment after the layout effect has
+      // aligned the answer. A second scroll must not obscure its controls.
+      await page.locator("#return-question").evaluate(el => el.scrollIntoView({ behavior: "auto" }));
+      await settle();
+      assert(Math.abs((await savedLayout()).graph - saved.graph) <= 1, id + " moved on fragment navigation");
       // The same title and confirmation cannot share a line at 320px.
       // On restoring the original size, no line of the prompt may be lost.
       await page.setViewportSize({ width: 320, height: 568 });
