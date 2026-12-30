@@ -1,3 +1,5 @@
+import { introductoryStrip as strip } from "../parametric-area";
+import { pointAlong } from "../../lib/parametric-strip";
 import type { OperationMap } from "../../lib/lesson-operation";
 import {
   MathLabel,
@@ -78,6 +80,43 @@ function verticalRotation(): Scene {
     },
   };
 }
+// Equal steps in t sweep different horizontal distances. Keep the first
+// endpoint and both projections in view when the second half is complete.
+function compareWidths(): Scene {
+  const {path, middle, firstWidth, lastWidth, midHeight} = strip;
+  const {width, height} = path;
+  const curve = (x:number) => height * Math.sqrt(x / width);
+  const zero = () => 0;
+  return graph(
+    "同じ時間で横に進む量は？",
+    [
+      m`$x=${strip.x}$、$y=${strip.y}$。$t$ が $0$ から $\frac12$ まで進むと、横幅は $${strip.atHalf}=${firstWidth}$ です。`,
+      m`$t$ が $\frac12$ から $1$ まで進むと、横幅は $${width}-${firstWidth}=${lastWidth}$。同じ時間でも横幅は変わります。`,
+    ],
+    [-.26*width, 1.16*width, -.16*height, 1.41*height],
+    (d, position) => {
+      const {x,y} = pointAlong(path, mix(.5, 1, position));
+      return (
+        <g data-strip-widths="">
+          {d.area(curve, zero, 0, middle.x, ink)}
+          {d.area(curve, zero, middle.x, x, gold)}
+          {d.curve(curve, [0, width])}
+          <MathLabel x={d.X(.60*width)} y={d.Y(1.21*height)} tex={m`x=${strip.x},\;y=${strip.y}`} width={108} size={16}/>
+          {d.line(0, middle.y, middle.x, middle.y, ink, true)}
+          <MathLabel x={d.X(-.13*width)} y={d.Y(middle.y)} tex={midHeight} width={32} size={20}/>
+          {d.line(middle.x, 0, middle.x, middle.y, ink)}
+          {d.dot(middle.x, middle.y, ink)}
+          {position>0&&<>
+            {d.line(x, 0, x, y, gold)}
+            {d.dot(x, y, gold)}
+          </>}
+        </g>
+      );
+    },
+    {xs:[0,{value:middle.x,tex:firstWidth},width],ys:[height],fractionTicks:true},
+  );
+}
+
 export const applicationOperations: OperationMap = {
   "m3-signed-area": "existing",
   "m3-between-curves": between(
@@ -214,28 +253,7 @@ export const applicationOperations: OperationMap = {
     },
     { xs: [0, 1], ys: [1], equal: true },
   ),
-  "m3-parametric-area": graph(
-    "時刻を進め、増えた横幅に高さを掛ける",
-    [
-      m`$x=t^2,y=t$ を $0\le t\le1$ でたどります。縦の帯の高さは $t$ です。`,
-      m`進むほど同じ時間幅で横に大きく動きます。$dx=2t\,dt$ なので、面積は $\int_0^1 t\cdot2t\,dt$ です。`,
-    ],
-    [-0.16, 1.25, -0.15, 1.32],
-    (d, t) => {
-      const x = t * t,
-        lo = Math.max(0, t - 0.16) ** 2;
-      return (
-        <>
-          {d.area(Math.sqrt, () => 0, 0, lo)}
-          {d.area(Math.sqrt, () => 0, lo, x, gold)}
-          {d.curve(Math.sqrt, [0, 1])}
-          {d.line(x, 0, x, t, gold)}
-          {d.dot(x, t)}
-        </>
-      );
-    },
-    { xs: [0, 1], ys: [1] },
-  ),
+  "m3-parametric-area": compareWidths(),
   "m3-displacement-distance": {
     title: "行きと帰りをたどり、位置と道のりを比べる",
     frames: [

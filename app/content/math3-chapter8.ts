@@ -1,6 +1,7 @@
 import type {AreaTask} from "../lib/area-gap";
 import {shiftedLabels,type RotationTask,type ShiftedWasher} from "../lib/washer";
 import type {StripPath} from "../lib/parametric-strip";
+import {introductoryStrip,wideningStrip} from "./parametric-area";
 import {type CalculusQuestion as Q,q,chapterTask,solutionSteps,problemContent,copyCalculation,withResult} from "./math3-worked";
 import type {Lesson,Exercise,Example,Step} from "./lessons";
 const m=String.raw;
@@ -539,6 +540,7 @@ function strip(path:StripPath,choice:string,input:Q):Q{
 }
 const stripExample=(title:string,input:Q):Example=>({title,prompt:input.prompt,steps:solutionSteps(input)});
 
+const scaledStrip=wideningStrip(2,3);
 const leftStrip=powerPath(1,1,true,2),rightStrip=powerPath(4,2,false,1,2);
 const [stripSetup,stripValue]=integralPair(m`$x=1-t^2$、$y=t$、$0\le t\le1$ の曲線と両座標軸で囲まれる`,
  strip(leftStrip,m`$(1,0)$ から $(0,1)$ へ進むので、帯の幅は $-\Delta x$ です。`,
@@ -553,11 +555,11 @@ add("parametric-area","媒介変数と面積の向き","横の幅を媒介変数
  m`$\alpha<\beta$ とし、$x=x(t)$、$y=y(t)\ge0$ が $[\alpha,\beta]$ で連続微分可能で、曲線を一度だけ右向きにたどるとします。両端の $x$ 座標を区間とする、曲線と $x$ 軸の間の面積は $S=\int_{x(\alpha)}^{x(\beta)}y\,dx=\int_\alpha^\beta y(t)x'(t)\,dt$。横の幅を $dx=x'(t)\,dt$ に直しています。`,
  m`左向きでは横の変化 $\Delta x$ が負なので、帯の幅は $-\Delta x$。曲線が $x$ 軸以上にあり、$x$ が単調に減少するなら、面積は $-\int_\alpha^\beta y(t)x'(t)\,dt$ です。`
 ],m`横の座標がどちらへ動くか、軸との位置関係、媒介変数の両端を先に確認します。`,[
- stripExample("横と縦で倍率が異なるとき",strip(powerPath(2,3,false,2),
-  m`$x=2t^2$ は $0$ から $2$ へ増え、$y=3t\ge0$。右へ進むので、横の変化 $\Delta x$ が帯の幅です。`,
-  q("param-area-direction",m`$x=2t^2$、$y=3t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=2$ で囲まれる面積を、$t$ の積分で表しなさい。`,
-   m`$\int_0^1 12t^2\,dt$。`,m`帯の高さと横の変化率を別々に表します。`,
-   m`高さは $3t$、微小な幅は $dx=4t\,dt$。掛けると $3t\cdot4t\,dt=12t^2\,dt$ です。`))),
+ stripExample("横と縦で倍率が異なるとき",strip(scaledStrip.path,
+  m`$x=${scaledStrip.x}$ は $0$ から $${scaledStrip.path.width}$ へ増え、$y=${scaledStrip.y}\ge0$。右へ進むので、横の変化 $\Delta x$ が帯の幅です。`,
+  q("param-area-direction",m`${scaledStrip.region}面積を、$t$ の積分で表しなさい。`,
+   m`$\int_0^1 ${scaledStrip.integrand}\,dt$。`,m`帯の高さと横の変化率を別々に表します。`,
+   m`高さは $${scaledStrip.y}$、微小な幅は $dx=${scaledStrip.dx}$。掛けると $${scaledStrip.product}=${scaledStrip.integrand}\,dt$ です。`))),
  stripExample("左へ進む円弧",strip(arcPath(1,1),
   m`$(1,0)$ から $(0,1)$ へ進むと $\Delta x<0$。帯の幅は $-\Delta x$ です。`,
   chapterTask("param-area-value",m`$x=\cos t$、$y=\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、積分で求めなさい。`,
@@ -566,17 +568,17 @@ add("parametric-area","媒介変数と面積の向き","横の幅を媒介変数
    {title:"",text:m`$\sin^2 t=\frac{1-\cos 2t}2$ で積分します。`,tex:m`S=\left[\frac t2-\frac{\sin 2t}4\right]_0^{\frac\pi2}=\frac\pi4`})))
 ],[s("param-area-direction","進む向きと横の幅",m`$x$ 軸以上の単純な曲線で横座標が単調に動くとき、右向きなら $y x'$ を、左向きなら $-y x'$ を積分して非負の面積を作ります。`,m`dx=x'(t)\,dt`,m`$x=2-2t$、$y=3t$（$0\le t\le1$）の線分と両座標軸で囲まれる面積を $t$ の積分で表しなさい。`,m`$x'(t)=-2$ なので左へ進みます。正の幅は $-dx=2\,dt$、高さは $3t$ なので、$S=\int_0^1 3t\cdot2\,dt$ です。`),
  s("param-area-value","向きを確認した積分を計算",m`区間 $[a,b]$ で $x,y$ が連続微分可能、$x$ は単調、$y$ は非負とします。横の幅を正の向きに取り、曲線と $x$ 軸の間の面積を求めます。`,m`S=\int_a^b y(t)|x'(t)|\,dt`,m`$x=2-2t$、$y=3t$（$0\le t\le1$）の線分と両座標軸で囲まれる面積は？`,m`左に進むので幅は $-dx=2\,dt$。$S=\int_0^1 6t\,dt=[3t^2]_0^1=3$ です。`)],[
- q("param-area-direction",m`$x=t^2$、$0\le t\le1$ で $dx$ を $dt$ で表しなさい。`,m`$dx=2t\,dt$。`,m`横の座標を微分します。`,m`$\dfrac{dx}{dt}=2t$。`),
+ q("param-area-direction",m`$x=${introductoryStrip.x}$、$0\le t\le1$ で $dx$ を $dt$ で表しなさい。`,m`$dx=${introductoryStrip.dx}$。`,m`横の座標を微分します。`,m`$\dfrac{dx}{dt}=${introductoryStrip.rate}$。`),
  q("param-area-value",m`$\int_0^1 5t^2\,dt$ は？`,m`$\dfrac53$。`,m`定数倍を保ち、べきの公式で積分します。`,m`$5\left[\dfrac{t^3}{3}\right]_0^1=\dfrac53$。`)
 ],[
  strip(powerPath(1,1,true,1),m`$x$ は $1$ から $0$ に減るので、帯の幅は $-\Delta x$ です。`,
   q("param-area-direction",m`$x=1-t$、$y=t$、$0\le t\le1$ の線分と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,
    m`$-\int_0^1t(-1)\,dt$。`,m`$t$ が増えると $x$ はどちらへ進みますか。`,
    m`$dx=-dt$。高さ $t$ に $-dx$ を掛けて足します。`)),
- strip(powerPath(1,1,false,2),m`右向きなので微小な幅は $dx=2t\,dt$。高さは $t$ です。`,
-  q("param-area-value",m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積は？`,
-   m`$\dfrac23$。`,m`横の変化 $dx$ を $dt$ で表します。`,
-   m`$\int_0^1 t\cdot2t\,dt=\left[\dfrac23t^3\right]_0^1=\dfrac23$。`))
+ strip(introductoryStrip.path,m`右向きなので微小な幅は $dx=${introductoryStrip.dx}$。高さは $${introductoryStrip.y}$ です。`,
+  q("param-area-value",m`${introductoryStrip.region}面積は？`,
+   m`$${introductoryStrip.area}$。`,m`横の変化 $dx$ を $dt$ で表します。`,
+   m`$\int_0^1 ${introductoryStrip.product}=\left[${introductoryStrip.area}t^3\right]_0^1=${introductoryStrip.area}$。`))
 ],[
  strip(arcPath(2,3),m`$x$ は $2$ から $0$ に減ります。帯の幅は $-\Delta x$ です。`,
   q("param-area-direction",m`$x=2\cos t$、$y=3\sin t$、$0\le t\le\dfrac\pi2$ の曲線と両座標軸で囲まれる面積を、$t$ の積分で表しなさい。`,

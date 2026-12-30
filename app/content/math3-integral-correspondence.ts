@@ -1,4 +1,5 @@
 import type {FormulaLesson} from './formula-correspondence';
+import {introductoryStrip as strip} from "./parametric-area";
 const m=String.raw;
 
 export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
@@ -72,24 +73,24 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'm3-parametric-area':{
-  title:'高さと横幅を、ともに置き換える',
+  title:'帯の高さと横幅を掛ける',
   goal:'帯の高さと横幅を、同じ媒介変数で表します。',
-  check:m`$0\le t\le1$ では $x=t^2$ は単調増加し、$y=t\ge0$。曲線を重複せず右向きにたどります。`,
+  check:m`$0\le t\le1$ では $x=${strip.x}$ は単調増加し、$y=${strip.y}\ge0$。曲線を重複せず右向きにたどります。`,
   steps:[
-   {label:'高さと横幅',text:m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸、直線 $x=1$ で囲まれる面積を考えます。高さ $y(t)$ に横方向の微小な変化 $dx=x'(t)dt$ を掛けて積分します。`,formulas:[m`S=\int_0^1y(t)x'(t)\,dt`]},
-   {label:'高さを入れる',text:m`高さ $y(t)=t$ を、一つ目の因子に入れます。`,formulas:[],motion:{
-    source:m`y(t)={\color{#176c82}{t}}`,
-    template:m`S=\int_0^1{\color{#176c82}{y(t)}}x'(t)\,dt`,
-    target:m`S=\int_0^1{\color{#176c82}{t}}x'(t)\,dt`,
-    parts:[{tex:m`\color{#176c82}{t}`,color:'#176c82'}]
+   {label:'高さと横幅',text:m`${strip.region}面積を考えます。高さ $y(t)$ に横方向の微小な変化 $dx=x'(t)\,dt$ を掛けて積分します。`,formulas:[m`S=\int_0^1 y(t)\cdot x'(t)\,dt`]},
+   {label:'帯の高さ',text:m`帯の下端は $x$ 軸上なので、高さは $y(t)-0=${strip.y}$ です。`,formulas:[],motion:{
+    source:m`y(t)={\color{#176c82}{${strip.y}}}`,
+    template:m`S=\int_0^1{\color{#176c82}{y(t)}}\cdot x'(t)\,dt`,
+    target:m`S=\int_0^1{\color{#176c82}{${strip.y}}}\cdot x'(t)\,dt`,
+    parts:[{tex:m`\color{#176c82}{${strip.y}}`,color:'#176c82'}]
    }},
-   {label:'横幅を入れる',text:m`$x=t^2$ の微分は $x'(t)=2t$。横幅 $dx=x'(t)dt$ 全体を $2t\,dt$ に置き換えます。`,formulas:[],motion:{
-    source:m`dx={\color{#936114}{2t\,dt}}`,
-    template:m`S=\int_0^1t\,{\color{#936114}{x'(t)\,dt}}`,
-    target:m`S=\int_0^1t\,{\color{#936114}{2t\,dt}}`,
-    parts:[{tex:m`\color{#936114}{2t\,dt}`,color:'#936114'}]
+   {label:'帯の横幅',text:m`横幅は $x$ の変化です。$x=${strip.x}$ を微分すると $x'(t)=${strip.rate}$ なので、$dx=${strip.dx}$ です。`,formulas:[],motion:{
+    source:m`dx={\color{#936114}{${strip.dx}}}`,
+    template:m`S=\int_0^1 ${strip.y}\cdot {\color{#936114}{x'(t)\,dt}}`,
+    target:m`S=\int_0^1 ${strip.y}\cdot {\color{#936114}{${strip.dx}}}`,
+    parts:[{tex:m`\color{#936114}{${strip.dx}}`,color:'#936114'}]
    }},
-   {label:'帯の面積を足す',text:m`$dt$ が同じでも、右に進むほど帯が広がります。高さ $t$ に幅 $2t\,dt$ を掛けて足します。`,formulas:[m`S=\int_0^1 t\cdot 2t\,dt=\int_0^1 2t^2\,dt`]}
+   {label:'帯の面積を足す',text:m`同じ $dt$ でも、右に進むほど帯が広がります。高さ $${strip.y}$ に幅 $${strip.dx}$ を掛けて足します。`,formulas:[m`S=\int_0^1 ${strip.product}=\int_0^1 ${strip.integrand}\,dt`]}
   ]
  },
  'm3-graph-length':{

@@ -696,3 +696,42 @@ test("an initial value fixes the signed shift, not generally the constant itself
   assert.ok(powers.tex.includes("2x^2-3x+4"));
   assert.ok(powers.steps.at(-1).tex.includes(powers.steps[1].tex));
 });
+
+test("equal time intervals use the same parametric path as the height, width and worked area",async()=>{
+ const {wideningStrip,introductoryStrip}=await loadContent("parametric-area");
+ const {formulaCorrespondence}=await loadContent("formula-correspondence");
+ const {lessons}=await loadContent("lessons");
+ const {pointAlong}=await loadContent("../lib/parametric-strip");
+ const scene=formulaCorrespondence["m3-parametric-area"];
+ const [,height,width,combined]=scene.steps;
+ const sample=lessons.find(l=>l.slug==="m3-parametric-area").examples[0];
+ const given=exerciseById["m3-parametric-area-ready-1-v1"];
+ const actual=exerciseById["m3-parametric-area-guided-2-v1"];
+ const {path,product,region,dx}=introductoryStrip;
+ assert.deepEqual(actual.steps[0].drawing.task,path);
+ assert.ok(actual.prompt.startsWith(region)&&scene.steps[0].text.startsWith(region));
+ assert.equal(given.answer,"$dx="+dx+"$。");
+ assert.equal(actual.answer,"$\\dfrac{2}{3}$。");
+ assert.ok(height.motion.target.includes("\\cdot x'(t)"));
+ for(const tex of [width.motion.template,width.motion.target])assert.ok(tex.includes("t\\cdot "));
+ assert.ok(width.motion.parts[0].tex.includes("{2t\\,dt}"));
+ assert.ok(combined.formulas[0].includes(product));
+ assert.ok(!JSON.stringify(scene).includes("\\dfrac{2}{3}"),"leave the evaluation to the learner");
+ for(const [w,h,a,b,value] of [[1,1,"\\frac{1}{4}","\\frac{3}{4}","\\dfrac{2}{3}"],
+    [2,3,"\\frac{1}{2}","\\frac{3}{2}","4"],[4,3,"1","3","8"]]){
+   const q=wideningStrip(w,h);
+   assert.deepEqual(q.middle,{x:w/4,y:h/2});
+   assert.deepEqual([q.firstWidth,q.lastWidth,q.area],[a,b,value]);
+   for(const t of [0,.25,.5,.75,1]){
+     const {x,y}=pointAlong(q.path,t);
+     near(x,w*t*t,t);near(y,h*t,t);
+   }
+ }
+ const scaled=wideningStrip(2,3);
+ assert.ok(sample.prompt.startsWith(scaled.region));
+ assert.deepEqual(sample.steps[0].drawing.task,scaled.path);
+ assert.equal(scaled.product,"3t\\cdot 4t\\,dt");
+ assert.equal(scaled.integrand,"12t^2");
+ assert.ok(JSON.stringify(sample.steps).includes("12t^2"));
+ assert.throws(()=>wideningStrip(0,1));
+});
