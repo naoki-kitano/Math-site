@@ -256,7 +256,9 @@ export default function FormulaTransfer({motion,reduce:still}:{motion:Transfer;r
     void document.fonts.ready.then(()=>{
       if(!active)return;
       measure();
-      observer.observe(scene);
+      // A short viewport can reduce the outer padding without changing
+      // the typeset size. The arrows start at the edge of the whole box.
+      observer.observe(scene,{box:"border-box"});
       for(const formula of scene.querySelectorAll(".formula.display"))observer.observe(formula);
       document.fonts.addEventListener("loadingdone",measure);
     });

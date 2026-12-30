@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {mkdir,writeFile} from "node:fs/promises";
 import {loadContent} from "./content-module.mjs";
+import {installPictureWait} from "./picture-ready.mjs";
 
 const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
 const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
@@ -19,11 +20,13 @@ await mkdir(out,{recursive:true});
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 const page=await browser.newPage({
   ...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
-  viewport:{width,height},deviceScaleFactor:1,locale:"ja-JP",reducedMotion:"reduce",
+  viewport:{width,height},deviceScaleFactor:1,locale:"ja-JP",reducedMotion:env.MATHCANVAS_REDUCED_MOTION??"reduce",
 });
 page.setDefaultTimeout(12000);
+await page.addInitScript(installPictureWait);
 
 async function read(panel) {
+  await window.waitForVisiblePictures();
   await document.fonts.ready;
   const frame=()=>new Promise(requestAnimationFrame);
   await frame();
@@ -33,6 +36,9 @@ async function read(panel) {
   const body=box(panel.querySelector("[data-step-content]"));
   const nav=box(panel.querySelector(".learning-step-controls"));
   const button=box(panel.querySelector(".step-next"));
+  const preference=panel.querySelector(":scope > .formula-reduced");
+  const toggle=preference?box(preference):null;
+  const input=preference?box(preference.querySelector("input")):null;
   const top=box(document.querySelector(".topbar")).bottom;
   // A short right side can be left on its own line without overflow.
   // KaTeX breaks at .base boundaries. Read the real line transitions
@@ -56,12 +62,19 @@ async function read(panel) {
   if(body.top<top-1)issues.push("start");
   if(body.bottom>nav.top+1)issues.push("end");
   if(button.bottom>innerHeight+1||button.top<0)issues.push("button");
+  // With the system preference enabled the checkbox is intentionally absent.
+  // When it is present include its entire tap area above the fixed controls.
+  if(toggle&&(toggle.height<44||toggle.bottom>nav.top+1||toggle.top<top-1
+    ||!preference.contains(document.elementFromPoint(input.x+input.width/2,input.y+input.height/2)))){
+    issues.push("motion-toggle");
+  }
   if(document.documentElement.scrollWidth>innerWidth+1)issues.push("page-width");
   if(panel.querySelector(".katex-error,.math-error"))issues.push("math");
   return {
     slug:panel.dataset.formulaLesson,index:Number(panel.dataset.stage),
     y:title.top,body:[body.top,body.bottom],viewport:[top,nav.top],fits,
     button:[button.left,button.top],issues,wraps,
+    ...(toggle?{toggle:[toggle.top,toggle.bottom],input:[input.top,input.bottom]}:{}),
   };
 }
 

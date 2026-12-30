@@ -52,6 +52,8 @@ export function useStepAlignment(
     const returning = root.classList.contains("question") && !!root.closest("#return-question");
     const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
       ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
+    const formulaTitle = heading?.parentElement === root && root.classList.contains("formula-correspondence")
+      ? heading : null;
     const secondary = root.querySelectorAll(
       ":scope > :is(.supplement,.mathi-visual-options):not([open]) > summary, :scope > .formula-reduced, :scope > .unit-reduced, :scope.repair-reading > .text-link, :scope > .question-help > .text-link",
     );
@@ -85,6 +87,13 @@ export function useStepAlignment(
       const switchAtEnd = example && figure?.querySelector(":scope > .moving-figure:only-child > .formula-reduced:last-child");
       const clearance = compactExample ? 0 : switchAtEnd && window.innerHeight <= 650 ? 4 : 8;
       const bottom = dock - clearance;
+      // Keep the entire motion switch above the fixed controls. Reclaim
+      // whitespace only when scrolling as far as the title isn't enough.
+      const motion = formulaTitle && root.querySelector(":scope > .formula-reduced");
+      if (motion && formulaTitle && !root.hasAttribute("data-compact-motion")
+        && motion.getBoundingClientRect().bottom - formulaTitle.getBoundingClientRect().top > dock - top) {
+        root.setAttribute("data-compact-motion", "");
+      }
       const box = content.getBoundingClientRect();
       // Read the whole check when it fits. On a short screen the new feedback
       // and its repair link take priority over the choices already answered.
@@ -96,7 +105,11 @@ export function useStepAlignment(
       const measureEnd = (stepBox: DOMRect) => Math.max(stepBox.bottom, figure?.getBoundingClientRect().bottom ?? 0,
         ...Array.from(figure?.querySelectorAll(".focused-coordinate > *") ?? [],
           item => item.getBoundingClientRect().bottom));
-      const end = measureEnd(box);
+      // Count the last 8px inside the 44px target as clearance. On a very
+      // short viewport keep the explanation and its conditions together.
+      const motionBottom = motion?.getBoundingClientRect().bottom ?? 0;
+      const includeSwitch = motion && formulaTitle && motionBottom - formulaTitle.getBoundingClientRect().top <= dock - top;
+      const end = Math.max(measureEnd(box), includeSwitch ? motionBottom - clearance : 0);
       // After a tall step, bring the title back as soon as the next one
       // fits. The panel's padding is optional, the last line is not.
       const titleStart = heading?.parentElement === root && heading.getClientRects().length
@@ -257,11 +270,12 @@ export function useStepAlignment(
     // measuring. Apply spacing outside the observer's delivery cycle.
     let resizeFrame = 0;
     const observer = new ResizeObserver(() => {
-      if (!workedAnswer) return align();
+      if (!workedAnswer && !formulaTitle) return align();
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => align());
     });
     observer.observe(content);
+    if (formulaTitle) observer.observe(root);
     if (example && prompt) observer.observe(prompt);
     if (givens) observer.observe(givens);
     if (figure) {
@@ -272,6 +286,7 @@ export function useStepAlignment(
       cancelAnimationFrame(frame);
       cancelAnimationFrame(resizeFrame);
       observer.disconnect();
+      if (formulaTitle) root.removeAttribute("data-compact-motion");
       workedAnswer?.removeAttribute("data-compact-review");
       example?.removeAttribute("data-compact-example");
     };
