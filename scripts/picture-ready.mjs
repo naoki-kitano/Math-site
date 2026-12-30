@@ -25,10 +25,17 @@ export function watchOpeningPicture(){
     if(hadAction&&actions.length!==1)record.vanished=true;
     if(actions.length===1)hadAction=true;
     if(pane?.id==="basics"){
-      const drawing=[...pane.querySelectorAll("svg,.base-change-scene")].some(visible);
+      // Counting tables and sequence cards are HTML. KaTeX also emits SVG
+      // for roots and stretched delimiters, even in a text-only question.
+      const drawing=[...pane.querySelectorAll(".structure-diagram > *, .base-change-scene, svg")]
+        .some(el=>{
+          if(el.closest(".katex,[data-picture-loading],[data-picture-failure]")||!visible(el))return false;
+          const box=el.getBoundingClientRect();
+          return box.width>0&&box.height>0;
+        });
       const loading=[...pane.querySelectorAll("[data-picture-loading]")].some(visible);
       const active=actions.some(el=>!el.disabled);
-      if(record.ready&&loading)record.lost=true;
+      if(record.ready&&(loading||!drawing))record.lost=true;
       if(active&&loading)record.early=true;
       if(drawing&&!loading)record.ready=true;
     }

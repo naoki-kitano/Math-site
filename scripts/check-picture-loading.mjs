@@ -57,7 +57,9 @@ async function check(slug,hash,chunk,mode,missing=chunk){
     return [text("h3"),text("p:not([data-picture-loading])"),...(given?[given]:[])];
   });
   let before;
-  const picture=current.locator(slug==="logarithm-base-change"?".base-change-scene:visible":hash==="basics"?".mb-seq-indices:visible":"svg:visible").first();
+  const waitForPicture=()=>opening
+    ?page.waitForFunction(()=>window.openingPicture.ready)
+    :current.locator(hash==="basics"?".mb-seq-indices:visible":"svg:visible").first().waitFor();
   const url=base+"/learn/"+slug+extension+(hash?"#"+hash:"");
   try{
     await page.goto(url,{waitUntil:"domcontentloaded"});
@@ -89,7 +91,7 @@ async function check(slug,hash,chunk,mode,missing=chunk){
         assert.equal(await page.evaluate(key=>localStorage.getItem(key),STORAGE_KEY),saved);
       }
       await action.click();
-      await picture.waitFor();
+      await waitForPicture();
       assert.equal(retries.length,missing===chunk?1:2);
       assert.equal(new Set(retries).size,retries.length,"bypass a previously failed URL");
       assert.equal(await page.evaluate(()=>performance.timeOrigin),pageStart,"retry must not reload the problem");
@@ -110,7 +112,7 @@ async function check(slug,hash,chunk,mode,missing=chunk){
       await page.mouse.click(position.x+position.width/2,position.y+position.height/2);
       assert.equal(page.url(),url);
       gate.resolve();
-      await picture.waitFor();
+      await waitForPicture();
       assert.equal(attempts.length,1);
       assert.equal(retries.length,0);
       assert.equal(await current.locator("[data-picture-loading]").count(),0);
@@ -186,6 +188,7 @@ try{
     await check("mc-complex-rotation","","VisualLessonExplorer",mode);
     await check("logarithm-base-change","","BaseChangeDiagram",mode);
     await check("ma-ceva","","MathAGeometryStructure",mode);
+    await check("ma-sum-product","","MathACountingStructure",mode);
     await check("mb-sequence-terms","example-2","Sequences",mode);
     await check("mb-sequence-terms","basics","MathBSequenceStructure",mode);
   }

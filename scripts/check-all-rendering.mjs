@@ -68,7 +68,11 @@ try{
     });
     if(lessonPaths.has(path)){
      state.title=await page.locator('h1').innerText();
+     // The status may be shorter than one frame with a primed cache.
+     // Read the initial markup to know which panes need a real picture.
+     const html=await readFile('dist/client'+path+'.html','utf8');
      state.opening=await page.evaluate(()=>window.openingPicture);
+     state.opening.expected=html.includes('data-picture-loading=');
      state.panes=await page.locator('.task-pane:visible').count();
      state.primary=await page.locator('.task-pane:visible .step-next:visible').evaluateAll(controls=>{
        if(controls.length!==1)return false;
@@ -83,11 +87,13 @@ try{
      })));
     }
     const correctLesson=!lessonPaths.has(path)||(state.panes===1&&state.primary&&!!state.title
+      &&(!state.opening.expected||state.opening.ready)
       &&!state.opening.lost&&!state.opening.early&&!state.opening.vanished);
     const fitsWidth=await page.evaluate(expected=>document.documentElement.scrollWidth<=expected+1,width);
     const ok=correctLesson&&fitsWidth&&response.status()===200&&!state.raw.length&&!state.mathErrors&&!state.overflow&&!errors.length&&!failedAssets.length&&(!state.formulas||state.font)&&(!state.needsMathFont||state.mathFont);
     results.push({path,width,status:response.status(),...state,errors:[...errors],failedAssets:[...failedAssets],ok});
    }catch(e){results.push({path,width,ok:false,error:String(e)});}
+   if(!results.at(-1).ok)console.error('Rendering failure',path,width,results.at(-1).opening??results.at(-1).error);
    if(results.length%50===0)console.log(JSON.stringify({checked:results.length,total:jobs.length,failures:results.filter(r=>!r.ok).length}));
   }
   await page.close();
@@ -102,5 +108,5 @@ try{
   }
  }
  console.log(JSON.stringify({checked:results.length,failures:results.filter(r=>!r.ok)}));
- assert.ok(results.every(r=>r.ok),'See outputs/site-audit/render-audit.json');
+ assert.ok(results.every(r=>r.ok),'See '+filePath.join(output,'render-audit.json'));
 }finally{await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}
