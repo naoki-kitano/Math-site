@@ -53,7 +53,7 @@ async function check(slug,hash,chunk,mode,missing=chunk){
   const reading=()=>current.evaluate(pane=>{
     const text=selector=>[...pane.querySelectorAll(selector)]
       .find(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden")?.textContent?.trim();
-    const given=text(".mathi-interval-domain,.mathi-translation-formula");
+    const given=text(".mathi-interval-domain,.mathi-translation-formula,.concept-explorer .formula.display");
     return [text("h3"),text("p:not([data-picture-loading])"),...(given?[given]:[])];
   });
   let before;
@@ -66,7 +66,7 @@ async function check(slug,hash,chunk,mode,missing=chunk){
       await current.locator(mode==="offline"?"[data-picture-failure]":"[data-picture-loading]").waitFor();
       before=await reading();
       assert.ok(before.every(Boolean),slug+" missing reading before the diagram");
-      if(slug==="m1-interval-extrema"||slug==="m1-parabola-translation"){
+      if(["m1-interval-extrema","m1-parabola-translation","jr-linear-equation"].includes(slug)){
         assert.equal(before.length,3,slug+" missing equation while waiting");
       }
       assert.equal(await current.locator(".step-previous:visible").count(),0);
@@ -104,7 +104,7 @@ async function check(slug,hash,chunk,mode,missing=chunk){
       });
       const position=await next.boundingBox();
       await capture(mode);
-      const given=current.locator(".mathi-translation-formula,.mathi-interval-domain,.rotation-instruction");
+      const given=current.locator(".mathi-translation-formula,.mathi-interval-domain,.rotation-instruction,.concept-explorer .formula.display");
       const top=opening&&await given.count()?(await given.boundingBox()).y:undefined;
       // A tap while loading must not be replayed when the module arrives.
       await page.mouse.click(position.x+position.width/2,position.y+position.height/2);
@@ -180,6 +180,7 @@ try{
   if(out)await mkdir(out,{recursive:true});
   if(env.MATHCANVAS_CLIENT)await compareModules(env.MATHCANVAS_CLIENT);
   for(const mode of ["slow","offline"]){
+    await check("jr-linear-equation","","ConceptExplorer",mode);
     await check("m1-parabola-translation","","ParabolaExplorer",mode);
     await check("m1-interval-extrema","","VisualLessonExplorer",mode);
     await check("mc-complex-rotation","","VisualLessonExplorer",mode);

@@ -780,6 +780,10 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 }
 /* Keep the same geometry before and after the first drawing arrives. */
 .opening-visual>[inert]{visibility:hidden}
+.opening-visual.concept-explorer [data-picture-loading]{
+  width:100%;max-width:600px;aspect-ratio:500/355;
+  min-height:0;margin:1rem auto;
+}
 .opening-visual.mathi-paced-visual [data-picture-loading]{
   width:100%;max-width:560px;aspect-ratio:500/390;
   min-height:0;max-height:min(43svh,360px);margin:6px auto;

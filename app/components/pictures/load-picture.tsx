@@ -50,8 +50,8 @@ export function loadPicture<P extends object,M>(name:string,load:()=>Promise<M>,
         図を読み込めませんでした。{" "}
         <button type="button" className="text-link" onClick={retry}>図を再読み込み</button>
       </div>;
-    const body=<>{status}<LearningStepControls onPrevious={onBack} onNext={onContinue}/></>;
-    return frame?frame(body):body;
+    const controls=<LearningStepControls onPrevious={onBack} onNext={onContinue}/>;
+    return frame?frame(status,controls):<>{status}{controls}</>;
   }
   return lazy(async()=>{
     try{return {default:select(await load())};}

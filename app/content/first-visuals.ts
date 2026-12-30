@@ -1,3 +1,9 @@
+export const equationStart={
+  title:"左右を同じように変える",
+  text:"大きい箱一つは $x$、小さい長方形一つは $1$。左右は同じ量です。",
+  equation:"2x+3=9",
+};
+
 export const translationStart={
   title:"右へ移すのに、式では引くのはなぜ？",
   text:"放物線上の点 $(u,u^2)$ を右へ $2$ 移すと、横座標はどう変わりますか。",

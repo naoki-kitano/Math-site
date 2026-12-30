@@ -185,7 +185,7 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
   const frame=initial==="basics"?openingFrame(lesson.slug):undefined;
   const opening=!selected&&initial==="basics";
   const pending=opening&&!!(frame||formula?.steps[0]?.diagram||lesson.slug==="logarithm-base-change");
-  const preview=frame?.(<><PictureLoading/><LearningStepControls onNext={basicsFlow.onContinue}/></>);
+  const preview=frame?.(<PictureLoading/>,<LearningStepControls onNext={basicsFlow.onContinue}/>);
   const fraction=taskProgress[task]??(exampleIndex>=0&&distinctSteps(lesson.examples[exampleIndex]?.steps??[]).length<=1?1:0);
   const progress=index<0?0:Math.min(100,Math.round(100*(index+fraction)/Math.max(1,tasks.length-1)));
   const afterPrep=hasWarmup?"warmup":basicsEntry;

@@ -3,7 +3,7 @@ import {createContext,useContext,useLayoutEffect,useState,type Dispatch,type Rea
 
 // Some first pictures own the entire panel. Their prompt also belongs in
 // the loading and recovery states, before the interactive code is available.
-export const PictureFrame=createContext<((body:ReactNode)=>ReactNode)|undefined>(undefined);
+export const PictureFrame=createContext<((status:ReactNode,controls:ReactNode)=>ReactNode)|undefined>(undefined);
 
 // The first static picture and mounted suspense fallbacks block this step.
 // Previously visited panes and preloads for later steps have no influence.

@@ -1,6 +1,7 @@
 "use client";
 import {useFigureMotion} from "../lib/use-figure-motion";
 import { useEffect, useId, useRef, useState } from "react";
+import {equationStart} from "../content/first-visuals";
 import LearningStepControls from "./LearningStepControls";
 import {useStepAlignment} from "../lib/use-step-alignment";
 import { Formula, MathText } from "./MathText";
@@ -8,11 +9,11 @@ import { Formula, MathText } from "./MathText";
 const m = String.raw;
 import {conceptKinds as kinds,type Kind} from "../lib/lesson-pictures";
 const titles: Record<Kind, string> = {
-  equation: "左右を同じように変える", conditional: "条件を知ったあとの全体",
+  equation: equationStart.title, conditional: "条件を知ったあとの全体",
   sum: "逆順にすると、どの組も同じ和", vector: "矢印の先に、次の矢印をつなぐ",
 };
 const readouts: Record<Kind, string[]> = {
-  equation: ["大きい箱一つは $x$、小さい長方形一つは $1$。左右は同じ量です。", "左右から三つずつ取り除くので、等しさを保てます。", "残った左右をそれぞれ二等分します。一箱は三つ分です。"],
+  equation: [equationStart.text, "左右から三つずつ取り除くので、等しさを保てます。", "残った左右をそれぞれ二等分します。一箱は三つ分です。"],
   conditional: ["どのカードも選ばれる確率は同じです。", "選ばれた番号が2以上と分かりました。1を除いた五枚を新しい全体にします。", "残った五枚のうち、偶数は三枚です。最初の六枚では割りません。"],
   sum: ["同じ和をもう一行書きます。二行あるので、合計は元の和の二倍です。", "下の行だけ順序を逆にします。足す順序を変えても和は同じです。", "各組の和は十四。それが五組です。最後に二で割り、一行分の和に戻します。"],
   vector: [
@@ -154,7 +155,7 @@ function Explorer({kind,onContinue,onBack,onProgressChange}: {kind:Kind}&Flow) {
     if(reduced){current.current=next;setPosition(next);}
     setStage(next);onProgressChange?.(next/last);
   };
-  const tex = kind === "equation" ? ["2x+3=9", "2x=6", "x=3"][stage]
+  const tex = kind === "equation" ? [equationStart.equation, "2x=6", "x=3"][stage]
     : kind === "conditional" ? [m`P(B)=\frac36`, m`A=\{2,3,4,5,6\}`, m`P_A(B)=\frac35`][stage]
     : kind === "sum" ? ["S=3+5+7+9+11", "3+11=5+9=7+7=14", m`S=\frac{5\times14}{2}=35`][stage]
     : stage === 3 ? m`\vec b+\square=\vec a`
