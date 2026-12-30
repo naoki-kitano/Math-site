@@ -63,7 +63,7 @@ async function checkInk(scene,stage,flying) {
     const formulaBoxes=[...root.querySelectorAll(".katex-html")].filter(visible).map(rect);
     const fits=origin.left>=-1&&origin.right<=viewport+1&&document.documentElement.scrollWidth<=viewport+1&&
       formulaBoxes.every(box=>box.x>=-1&&box.x+box.w<=origin.width+1);
-    return {bounds,bar,lineInk,equals:equals&&visible(equals)?rect(equals):null,fits};
+    return {left:origin.left,top:origin.top,bounds,bar,lineInk,equals:equals&&visible(equals)?rect(equals):null,fits};
   },screenshot.toString("base64"));
 
   const {bounds,bar,lineInk,equals}=metrics;
@@ -135,8 +135,28 @@ const waitForRest=scene=>scene.evaluate(async el=>{
 try{
   for(const [width,height,reduction] of [[320,568,"none"],[390,844,"none"],[1100,850,"none"],[390,844,"system"],[320,568,"manual"]]){
     const page=await browser.newPage({viewport:{width,height},reducedMotion:reduction==="system"?"reduce":"no-preference"});
-    await page.goto(route,{waitUntil:"networkidle"});
+    // Both the initial HTML and the interactive component draw stage 0.
+    // Hold the drawing script to check the first separately. Network idle
+    // cannot tell us which of the two is about to be replaced.
+    const gate=Promise.withResolvers();
+    const isStatic=process.env.MATHCANVAS_STATIC==="1";
+    if(isStatic)await page.route(/\/BaseChangeDiagram-[\w-]+\.js(?:\?|$)/,async request=>{
+      await gate.promise;
+      await request.continue();
+    });
     const panel=page.locator('[data-formula-lesson="logarithm-base-change"]'),scene=panel.locator(".base-change-scene");
+    let initial;
+    try{
+      await page.goto(route,{waitUntil:"domcontentloaded"});
+      if(isStatic){
+        await page.locator("main:not([data-resolving-lesson]) #basics [data-first-picture] .base-change-scene").waitFor();
+        assert.ok(await panel.locator(".step-next").isDisabled());
+        await page.evaluate(()=>document.fonts.ready);
+        initial=await checkInk(scene,0);
+      }
+    }finally{gate.resolve();}
+    await panel.locator(".step-next:enabled").waitFor();
+    assert.equal(await panel.locator("[data-first-picture],[data-picture-failure]").count(),0);
     await scene.waitFor();await page.evaluate(()=>document.fonts.ready);
     if(reduction==="manual")await panel.getByLabel("動きを減らす").check();
     for(const stage of [0,1,2,3,2,1,0]){
@@ -144,7 +164,17 @@ try{
       if(old!==stage)await panel.getByRole("button",{name:stage>old?"次へ":"前へ",exact:true}).click();
       if(old!==stage&&Math.max(old,stage)<3)await checkFlight(scene,Math.max(old,stage)===1?"b":"a",stage>old,reduction);
       assert.equal(await panel.getAttribute("data-stage"),String(stage));
-      await waitForRest(scene);await checkInk(scene,stage);
+      await waitForRest(scene);
+      const ink=await checkInk(scene,stage);
+      if(initial){
+        for(const letter of ["a","b"]){
+          const from=initial.bounds[letter].glyphs[0],to=ink.bounds[letter].glyphs[0];
+          const dx=initial.left+from.cx-ink.left-to.cx,dy=initial.top+from.cy-ink.top-to.cy;
+          assert.ok(Math.hypot(dx,dy)<=1&&Math.abs(from.h-to.h)<=1,
+            letter+" moved while loading at width "+width+": "+[dx,dy]);
+        }
+        initial=undefined;
+      }
     }
     if(width===390&&reduction==="none"){
       await panel.getByRole("button",{name:"次へ",exact:true}).click();

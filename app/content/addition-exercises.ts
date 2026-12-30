@@ -60,7 +60,7 @@ function tangent(task:TangentSum){
     const prompt=values+m` のとき、$1-\tan\alpha\tan\beta$ を求め、正接の和の公式を使えるか答えなさい。`;
     const steps:Step[]=[{title:"二つの正接を確かめる",text:m`どちらの正接も定義されています。`,
       tex:m`\tan\alpha=1,\quad\tan\beta=${zero?1:0}`}];
-    steps.push(zero?{title:"横の移動が0になる",text:m`分母は $1-1\cdot1=0$。半径が垂直になり、$\tan\frac\pi2$ は定義されません。公式は使えません。`,drawing:drawing(task)}:
+    steps.push(zero?{title:"横の移動は0",text:m`分母は $1-1\cdot1=0$。半径が垂直になり、$\tan\frac\pi2$ は定義されません。公式は使えません。`,drawing:drawing(task)}:
       {title:"分母が0でないか",text:m`分母は $1-1\cdot0=1$。両方の正接が定義され、分母も $0$ でないので、公式を使えます。`});
     const answer=zero?m`分母は $0$。公式は使えません。`:m`分母は $1$。公式を使えます。`;
     return {prompt,hint:"二つの正接が定義されていても、最後にどの値で割るかを確かめます。",steps,answer};
@@ -81,7 +81,7 @@ function tangent(task:TangentSum){
     if(answer===null){
       const reason="正接は定義されません。";
       return {prompt,hint:"公式の分母はいくつになりますか。",answer:reason,
-        steps:[{title:"横の移動が0になる",text:value+" なので、半径は垂直です。"+reason,drawing:drawing(task)}]};
+        steps:[{title:"横の移動は0",text:value+" なので、半径は垂直です。"+reason,drawing:drawing(task)}]};
     }
     const quotient=m`\frac{${numerator}}{${denominator}}`;
     const steps:Step[]=[show,
