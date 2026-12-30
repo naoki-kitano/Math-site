@@ -25,7 +25,7 @@ async function capture(name){
   await page.screenshot({path:dir+"/"+engine+"-"+name+".png"});
 }
 let block;
-const hold=Promise.withResolvers();
+let hold=Promise.withResolvers();
 const held=new Set();
 page.on("pageerror",error=>errors.push(error.message));
 page.on("response",response=>{if(response.status()>=400)errors.push(response.url());});
@@ -95,10 +95,59 @@ try{
   requested([failed]);
   const stored=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).attempts,STORAGE_KEY);
   assert.deepEqual(stored,history);
+  // On the very first visit, one failed request must not discard a
+  // complete, consecutive group of five. Conversely the third record
+  // failing above must still block the group, even if the others arrived.
+  block=selected[5].lesson;
+  held.add(block);
+  await page.goto(base+"/review.html",{waitUntil:"domcontentloaded"});
+  const rowIds=()=>page.locator(".record-row").evaluateAll(rows=>rows.map(row=>row.id));
+  const initial=page.locator(".review-start button");
+  await initial.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  assert.deepEqual(await rowIds(),selected.slice(0,5).map(q=>"record-"+q.id));
+  assert.equal(await initial.innerText(),"5問を解く");
+  assert.equal(await page.locator(".review-start [role=status]").innerText(),"全12問");
+  // The retry control is below the fifth record, so compare the button in
+  // document coordinates after Playwright scrolls to that control.
+  const top=()=>initial.evaluate(el=>el.getBoundingClientRect().top+scrollY);
+  const slot=await top();
+  assert.ok(slot>0&&slot<page.viewportSize().height);
+  await capture("first-five");
+  await initial.click();
+  const question='.review-session .question[data-question-id="'+selected[0].id+'"]';
+  await page.locator(question).waitFor();
+  // Failure of the sixth request must not interrupt an active question.
+  const first=await page.locator(question).innerText();
+  held.clear();
+  hold.resolve();
+  await wait(question);
+  assert.equal(await page.locator(question).innerText(),first);
+  assert.equal(await page.locator("main [role=alert]").count(),0);
+  await page.locator(".review-leave").click();
+  await wait(".review-hub [role=alert]");
+  requested(selected.slice(0,10).map(q=>q.lesson));
+  assert.deepEqual(await rowIds(),selected.slice(0,5).map(q=>"record-"+q.id));
+  assert.equal(await top(),slot);
+  assert.equal(await page.locator(".review-hub [role=alert] p").innerText(),"一部の問題を読み込めませんでした。");
+  hold=Promise.withResolvers();
+  const missing=block;
+  block=undefined;
+  await page.getByRole("button",{name:"もう一度読み込む"}).click();
+  await wait(".record-row:nth-child(10)");
+  requested([missing]);
+  assert.deepEqual(await rowIds(),selected.slice(0,10).map(q=>"record-"+q.id));
+  assert.equal(await top(),slot);
+  assert.equal(await page.locator(".review-hub [role=alert]").count(),0);
+  await initial.click();
+  await wait(question);
+  requested([]);
+  assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).attempts,STORAGE_KEY),history);
+
   // Finish a round on the due list. Entries 6–10 were already loaded.
   // Neither a stalled request for 11–12 nor a failure below those rows
   // should hide the second round or allow the original order to change.
-  await page.goto(base+"/review.html");
+  await page.reload();
   await wait(".review-start button");
   requested(selected.slice(0,10).map(q=>q.lesson));
   for(const q of selected.slice(10))held.add(q.lesson);
@@ -141,5 +190,5 @@ try{
   assert.deepEqual(earned.slice(0,history.length),history);
   assert.deepEqual(earned.slice(history.length).map(a=>[a.exerciseId,a.outcome]),
     selected.slice(0,5).map(q=>[q.id,"independent"]));
-  console.log(JSON.stringify({engine,normal:0,empty:0,first:10,second:2,reviewFetches:0,restored:stored.length,readyWithoutTail:5}));
+  console.log(JSON.stringify({engine,normal:0,empty:0,first:10,second:2,reviewFetches:0,restored:stored.length,readyAtEntry:5,readyWithoutTail:5}));
 }finally{hold.resolve();await browser.close();}
