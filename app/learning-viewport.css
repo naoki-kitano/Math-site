@@ -388,9 +388,23 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 .question .feedback[data-compact-review]>h4 {line-height:1.45;margin-block:0 2px}
 .question .feedback[data-compact-review] .walkthrough-current>.steps>.step {padding-block:0}
 @media(max-width:759px) {
+ /* Measure the two labels independently so a long heading, a larger
+    font or a narrower screen can put the confirmation on its own line. */
+ .question .feedback>h4[data-review-saved],
+ .question .feedback>h4[data-review-saved]+.example-walkthrough>.walkthrough-current>.steps>.step>div>strong:first-child {
+   display:block;width:fit-content
+ }
+ .question .feedback[data-compact-review="prompt"][data-share-result] {
+   display:grid;grid-template-columns:minmax(0,1fr);
+   &>h4,&>.example-walkthrough {grid-area:1/1}
+   &>h4 {place-self:start end;margin:0;color:var(--muted);line-height:1.55;z-index:1}
+ }
  .question>.question-body:has(>.feedback[data-compact-review="prompt"])>h3 {line-height:1.5;margin-bottom:4px}
  .question .feedback[data-compact-review="prompt"] {margin-top:4px;padding-block-start:3px}
- .question .feedback[data-compact-review="prompt"] .walkthrough-current>.steps>.step>p {margin-block:2px 0}
+ .question .feedback[data-compact-review="prompt"] .walkthrough-current>.steps>.step>div {
+   &>strong:first-child {display:block;line-height:1.55}
+   &>p {margin-block:2px 0}
+ }
  .question .feedback[data-compact-review="prompt"] :is(.walkthrough-visuals,.walkthrough-current)>.moving-figure:only-child {margin-top:2px}
  .question .feedback[data-compact-review="prompt"] .walkthrough-current>.moving-figure:only-child>.formula-reduced {margin-top:0}
 }

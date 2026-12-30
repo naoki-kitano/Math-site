@@ -52,6 +52,8 @@ export function useStepAlignment(
     const returning = root.classList.contains("question") && !!root.closest("#return-question");
     const heading = example?.querySelector(":scope > h2") ?? answer?.querySelector(":scope > h4")
       ?? root.querySelector(":scope > h3") ?? root.closest("section.block")?.querySelector(":scope > h2");
+    const saved = heading?.hasAttribute("data-review-saved") ? heading : null;
+    const stepTitle = saved && content.querySelector(":scope > .steps > .step > div > strong:first-child");
     const formulaTitle = heading?.parentElement === root && root.classList.contains("formula-correspondence")
       ? heading : null;
     const secondary = root.querySelectorAll(
@@ -62,8 +64,24 @@ export function useStepAlignment(
     // only when doing so keeps the entire current step in view.
     const reference = () => root.nextElementSibling?.matches("details.original-explanation:not([open])")
       ? root.nextElementSibling.querySelector(":scope > summary") : null;
+    let layoutWidth = window.innerWidth;
     const align = (stepChanged = false) => {
       if (!root.getClientRects().length) return;
+      // A new line for the save confirmation can push the whole question
+      // away. Only share the heading row if both labels fit at their
+      // actual size. The compact spacing trial below still has to fit.
+      if (workedAnswer) {
+        const share = !!(saved && stepTitle &&
+          content.getBoundingClientRect().right - stepTitle.getBoundingClientRect().right >= saved.getBoundingClientRect().width + 12);
+        // Reconsider a clipped prompt on rotation or a change in text
+        // size. Keep the scroll offset on an ordinary scroll or toolbar resize.
+        if (!stepChanged && (layoutWidth !== window.innerWidth || share !== workedAnswer.hasAttribute("data-share-result"))) {
+          workedAnswer.removeAttribute("data-compact-review");
+          stepChanged = true;
+        }
+        layoutWidth = window.innerWidth;
+        workedAnswer.toggleAttribute("data-share-result", share);
+      }
       const headerBottom = document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0;
       const dock = controls.getBoundingClientRect().top;
       const phoneExample = exampleAction && window.matchMedia("(max-width:759px)").matches;
@@ -275,6 +293,10 @@ export function useStepAlignment(
       resizeFrame = requestAnimationFrame(() => align());
     });
     observer.observe(content);
+    if (saved && stepTitle) {
+      observer.observe(saved);
+      observer.observe(stepTitle);
+    }
     if (formulaTitle) observer.observe(root);
     if (example && prompt) observer.observe(prompt);
     if (givens) observer.observe(givens);
@@ -288,6 +310,7 @@ export function useStepAlignment(
       observer.disconnect();
       if (formulaTitle) root.removeAttribute("data-compact-motion");
       workedAnswer?.removeAttribute("data-compact-review");
+      workedAnswer?.removeAttribute("data-share-result");
       example?.removeAttribute("data-compact-example");
     };
   }, [panel, step, enabled, keepHeading]);

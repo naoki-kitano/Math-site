@@ -123,7 +123,7 @@ function Question({active,item,label,index,afterRating,next,onStop,onBack,onProg
     </div></>}
     {!revealed&&hint>0&&<div className="hint" role="status" aria-label="ヒント">{hints.slice(0,hint).map((h,i)=><p key={i}><MathText text={h}/></p>)}</div>}
     {revealed&&<div className="feedback" role="region" aria-label="解説" aria-live="polite">
-      {outcome&&outcome!=="seen"&&<h4>{outcome==="retry"?(q.kind==="paper"?"復習に残しました":"途中式を確かめよう"):outcome==="independent"?"自力でできました":"説明を使ってできました"}</h4>}
+      {outcome&&outcome!=="seen"&&<h4 data-review-saved={outcome==="retry"&&q.kind==="paper" ? true : undefined}>{outcome==="retry"?(q.kind==="paper"?"復習に残しました":"途中式を確かめよう"):outcome==="independent"?"自力でできました":"説明を使ってできました"}</h4>}
       <ExampleSteps steps={q.steps} comparisons={comparisons}
         reviewAction={outcome!=="independent"&&<div className="question-help">{helpButton}</div>}
         conclusion={!answerInSteps&&<p className="answer-result"><MathText text={q.answer}/></p>}

@@ -27,7 +27,7 @@ async function point(locator) {
 
 async function check(browser, [lesson, id, steps], hint, reducedMotion, {
   height = 548, width = 375, save = false, fullHeightDiagram = false, checkCircleLabels = false,
-  checkCaption = false,
+  checkCaption = false, checkSavedPosition = false,
 } = {}) {
   const example = id.startsWith("#");
   const entry = example ? id : `?exercise=${id}#return-question`;
@@ -61,10 +61,40 @@ async function check(browser, [lesson, id, steps], hint, reducedMotion, {
     for (let i = 0; i < steps; i++) await tap(next);
     const current = await point(next);
     assert(Math.hypot(initial.x - current.x, initial.y - current.y) <= 2, id);
+    const savedLayout = () => root.evaluate(el => {
+      const box = selector => el.querySelector(selector).getBoundingClientRect();
+      const prompt = box(".question-body > h3");
+      const title = box(".walkthrough-current .step strong");
+      const graph = box(".walkthrough-visuals svg");
+      const status = el.querySelector(".feedback > h4")?.getBoundingClientRect();
+      const header = document.querySelector(".topbar").getBoundingClientRect();
+      return {
+        prompt: prompt.top, header: header.bottom, title: title.top, graph: graph.top,
+        gap: status ? status.left - title.right : null,
+        separate: status && status.bottom <= title.top,
+      };
+    });
+    const initialView = checkSavedPosition && await savedLayout();
     if (save) {
       await tap(root.getByRole("button", { name: "復習に残す", exact: true }));
       await root.locator(".feedback > h4").waitFor();
       await settle();
+    }
+    if (checkSavedPosition) {
+      const saved = await savedLayout();
+      assert(saved.prompt >= saved.header - 1 && saved.gap >= 8, JSON.stringify(saved));
+      for (const key of ["prompt", "title", "graph"]) {
+        assert(Math.abs(saved[key] - initialView[key]) <= 1, id + " moved " + key);
+      }
+      // The same title and confirmation cannot share a line at 320px.
+      // On restoring the original size, no line of the prompt may be lost.
+      await page.setViewportSize({ width: 320, height: 568 });
+      await settle();
+      assert((await savedLayout()).separate, id + " overlaps on a narrow screen");
+      await page.setViewportSize({ width, height });
+      await settle();
+      const restored = await savedLayout();
+      assert(restored.prompt >= restored.header - 1 && restored.gap >= 8, JSON.stringify(restored));
     }
     const edge = await next.evaluate(el => el.parentElement.getBoundingClientRect().top);
     const reading = root.locator(".example-walkthrough > details.supplement:visible");
@@ -197,6 +227,8 @@ try {
   await check(browser, curve, false, "no-preference", { width: 320, height: 568 });
   // A long prompt can also put the disclosure under the dock at 664px.
   const medium = { width: 390, height: 664 };
+  await check(browser, ["ma-plane-geometry-check", "ma-plane-geometry-check-ma-geometry-converses-converse-ceva-1-v1", 2],
+    false, "no-preference", { ...medium, save: true, checkSavedPosition: true });
   await check(browser, ["antiderivatives", "#example-2", 1], false, "reduce", medium);
   await check(browser, ["point-line-distance", "#first-example", 3], false, "reduce", medium);
   await check(browser, ["m3-integral-bounds", "#first-example", 2],
