@@ -16,9 +16,9 @@ function tangentSteps():FormulaLesson["steps"]{
  const oblique=`y-${y}=m(x-${x})`,constant=`${y}-${x}m`;
  const coefficient=2*x*y,difference=y*y-r*r;
  return [
-  {label:'接点を通る直線',text:m`円 $x^2+y^2=${throughContact.radius**2}$ 上の点 $T(${a},${b})$ を通る直線を回します。もう一つの交点が $T$ に重なると、直線はそこで円に接します。`,diagram:diagram('tangent',0,true),formulas:[],question:m`接点 $T$ は中心 $C$ に最も近い直線上の点なので、接線は半径 $CT$ に垂直です。`},
+  {label:'接点を通る直線',text:m`円 $x^2+y^2=${throughContact.radius**2}$ 上の点 $T(${a},${b})$ を通る直線を回します。もう一つの交点が $T$ に重なると、直線は円に接します。`,diagram:diagram('tangent',0,true),formulas:[],question:m`接したとき、直線上で中心 $C$ に最も近い点が $T$ なので、接線は半径 $CT$ に垂直です。`},
   {label:'垂直な直線の式',text:m`$C$ から $T$ へ右に $${a}$、上に $${b}$。半径の傾きは $${fraction(b,a)}$ なので、接線の傾きは $${fraction(-a,b)}$ です。`,diagram:diagram('tangent',1),formulas:[m`y-${b}=-\dfrac{${a}}{${b}}(x-${a})`,m`${a}(x-${a})+${b}(y-${b})=0`]},
-  {label:'外から引く二本',text:m`円 $x^2+y^2=${r*r}$ の外の点 $${point}$ を軸に直線を回します。中心 $C$ からの距離が半径 $${r}$ と等しくなると、円に接します。`,diagram:diagram('tangent',2,true),formulas:[],question:m`垂線の足 $A,B$ が接点です。$B$ での接線は縦の直線 $${vertical}$ です。`},
+  {label:'外から引く二本',text:m`円 $x^2+y^2=${r*r}$ の外の点 $${point}$ を軸に直線を回します。中心 $C$ から直線までの距離が半径 $${r}$ になると、円に接します。`,diagram:diagram('tangent',2,true),formulas:[],question:m`接したときの垂線の足を $A,B$ とします。$B$ での接線は縦の直線 $${vertical}$ です。`},
   {label:'縦の直線が抜ける理由',text:m`$${point}$ を通る直線を $${oblique}$ とおくと、$${vertical}$ のとき必ず $y=${y}$ です。これでは縦の直線 $${vertical}$ を表せません。`,formulas:[],question:'外の点から接線をすべて求めるときは、縦の直線と、傾きで表せる直線を分けて調べます。'},
   {label:'もう一本',text:m`$${oblique}$ を変形すると $mx-y+${constant}=0$。原点からの距離を半径 $${r}$ と等しくします。`,formulas:[m`\dfrac{|${constant}|}{\sqrt{m^2+1}}=${r}`],question:m`両辺を二乗すると $(${constant})^2=${r*r}(m^2+1)$。$m^2$ が消え、$${coefficient}m=${difference}$ なので、もう一本は $y-${y}=${fraction(difference,coefficient)}(x-${x})$ です。`}
  ];

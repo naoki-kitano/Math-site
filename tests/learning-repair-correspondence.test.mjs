@@ -587,7 +587,15 @@ test("tangent coordinates, rise and run, the vertical line and the oblique line 
   const {C,unit,branches:[other,vertical]}=pivotFrame(throughOutside,1);
   assert.ok(Math.abs(vertical.H[0]-C[0]-x*unit)<1e-6&&Math.abs(vertical.H[1]-C[1])<1e-6);
   assert.ok(Math.abs((C[1]-other.H[1])/unit-y-.75*((other.H[0]-C[0])/unit-x))<1e-6);
-  assert.match(steps[2].question,/B.*x=2/);
+  // The first frame can stay on screen while the animation loads.
+  // Neither the closest point nor the two future named feet are contacts yet.
+  const start=frames(id,false);
+  assert.match(start[0],/data-second=""/);
+  assert.doesNotMatch(final[0],/data-second=""/);
+  assert.match(steps[0].question,/接したとき.*最も近い点.*T.*垂直/);
+  assert.doesNotMatch(start[2],/data-tex="[AB]"/);
+  for(const foot of ["A","B"])assert.ok(final[2].includes(`data-tex="${foot}"`));
+  assert.match(steps[2].question,/接したとき.*A,B.*x=2/);
   assert.match(steps[4].question,/16m=12.*y-4=\\frac\{3\}\{4\}\(x-2\)/);
 });
 
