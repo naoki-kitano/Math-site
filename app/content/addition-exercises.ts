@@ -67,17 +67,27 @@ function tangent(task:TangentSum){
   }
   const op=mark(task.sign),flip=mark(-task.sign);
   const form=m`\frac{${brown(m`\tan\alpha${op}\tan\beta`)}}{${blue(m`1${flip}\tan\alpha\tan\beta`)}}`;
+  const angle=m`(\alpha${op}\beta)`;
+  const riseOverRun=m`\frac{${brown(m`\sin`+angle)}}{${blue(m`\cos`+angle)}}`;
   const show:Step={title:"縦の移動を横の移動で割る",
-    text:task.sign>0?"正接は半径の傾きです。角が和なら、正弦の式では足し、余弦の式では引きます。":"正接は半径の傾きです。角が差なら、正弦の式では引き、余弦の式では足します。",tex:form,drawing:drawing(task)};
+    text:m`加法定理で展開し、分子と分母を $\cos\alpha\cos\beta$ で割ります。`,
+    tex:riseOverRun+"="+form,drawing:drawing(task)};
   if("first" in task){
     const {first,second,numerator,denominator,answer}=slopes(task);
     const prompt=m`$\alpha,\beta$ は鋭角で、$\tan\alpha=${first}$、$\tan\beta=${second}$ です。$\tan(\alpha${op}\beta)$ を求めなさい。`;
+    const value=m`$1${flip}${first}\cdot${second}=${denominator}$`;
+    // A vertical radius explains why even two known, finite tangents
+    // cannot be combined by division. Do not display an undefined ratio.
+    if(answer===null){
+      const reason="正接は定義されません。";
+      return {prompt,hint:"公式の分母はいくつになりますか。",answer:reason,
+        steps:[{title:"横の移動が0になる",text:value+" なので、半径は垂直です。"+reason,drawing:drawing(task)}]};
+    }
     const quotient=m`\frac{${numerator}}{${denominator}}`;
     const steps:Step[]=[show,
-      {title:"分母を先に確かめる",text:m`$1${flip}${first}\cdot${second}=${denominator}$ なので、`+
-        (answer?m`割り算ができます。分子は $${first}${op}${second}=${numerator}$ です。`:"正接は定義されません。"),
-        ...(answer?{tex:quotient===answer?answer:quotient+"="+answer}:{})}];
-    return {prompt,hint:"分子と分母のどちらで足し算をしますか。",steps,answer:answer?m`$${answer}$。`:"定義されません。"};
+      {title:"分母を先に確かめる",text:value+m` なので、割り算ができます。分子は $${first}${op}${second}=${numerator}$ です。`,
+        tex:quotient===answer?answer:quotient+"="+answer}];
+    return {prompt,hint:"分子と分母のどちらで足し算をしますか。",steps,answer:m`$${answer}$。`};
   }
   const {prompt,steps}=decomposition(task);
   const small=task.b===30;

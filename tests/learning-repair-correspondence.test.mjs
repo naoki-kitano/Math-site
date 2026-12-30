@@ -669,3 +669,55 @@ test("only F changes from internal to external for the chapter converse, keeping
   }
   assert.throws(()=>compareCevaPositions(1,2,2,1));
 });
+
+test("the first angle stays on the starting ray while the signed turn changes the slope",async()=>{
+  const {questionBank,lessons:units}=await loadContent("lessons");
+  const {turnParts,partsAt}=await loadContent("../lib/compound-angle");
+  const {AdditionPlot}=await loadDisplay("AdditionPicture");
+  const items=[...questionBank,...units.flatMap(unit=>unit.examples)];
+  const start=html=>html.match(/<g data-start-angle=""[\s\S]*?<\/g>/)?.[0];
+  const seen=new Set();
+  for(const {steps} of items){
+    for(const {text,tex,drawing} of steps){
+      if(drawing?.kind!=="addition"||drawing.task.fn!=="tan")continue;
+      const task=drawing.task;
+      const {a,b}=turnParts(task);
+      const [first,last]=[false,true].map(reduced=>renderToStaticMarkup(
+        React.createElement(AdditionPlot,{task,reduced})));
+      assert.match(start(first),/\\alpha/);
+      assert.equal(start(last),start(first));
+      assert.ok(last.includes(b<0?"-\\beta":"\\beta"));
+      const {x,y}=partsAt(task,1);
+      const d=1-Math.tan(a)*Math.tan(b),n=Math.tan(a)+Math.tan(b);
+      const scale=Math.cos(a)*Math.cos(b);
+      assert.ok(Math.abs(d*scale-x)<1e-9&&Math.abs(n*scale-y)<1e-9);
+      if(Math.abs(d)<1e-9){
+        assert.match(last,/data-zero-x="true"/);
+        assert.match(text,/定義されません/);
+        assert.equal(tex,undefined);
+        seen.add("vertical");
+      }else{
+        const sign=b<0?"-":"+";
+        const angle="(\\alpha"+sign+"\\beta)";
+        assert.ok(text.includes("\\cos\\alpha\\cos\\beta"));
+        assert.ok(tex.includes("\\sin"+angle)&&tex.includes("\\cos"+angle));
+        assert.ok(tex.includes("\\tan\\alpha"+sign+"\\tan\\beta"));
+        assert.ok(tex.includes("1"+(b<0?"+":"-")+"\\tan\\alpha\\tan\\beta"));
+        seen.add(d<0?"negative":sign);
+      }
+    }
+  }
+  assert.deepEqual(seen,new Set(["+","-","negative","vertical"]));
+});
+
+test("two known tangents can give a vertical radius, a negative run, or a horizontal radius",async()=>{
+  const {additionReview}=await loadContent("addition-exercises");
+  const make=(first,second,sign)=>additionReview({fn:"tan",first,second,sign});
+  const vertical=make([1,2],[2,1],1);
+  assert.match(vertical.answer,/定義されません/);
+  assert.ok(vertical.steps.every(s=>!s.tex));
+  assert.match(vertical.steps[0].text,/=0/);
+  assert.equal(vertical.steps[0].drawing.kind,"addition");
+  assert.equal(make([2,1],[3,1],1).answer,"$-1$。");
+  assert.equal(make([2,1],[2,1],-1).answer,"$0$。");
+});

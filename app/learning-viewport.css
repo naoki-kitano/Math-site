@@ -366,6 +366,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
    Keep the proof while it is needed. Show a plot only at its result. */
 .feedback .walkthrough-current>.answer-result{margin:4px 0 0}
 .feedback .walkthrough-current>.steps{margin-top:0}
+/* Leave the full answer column for the two tangent ratios, even
+   before the diagram loads. Keep the usual fraction and text size. */
+.feedback .step[data-step-figure="addition"] .formula.display{padding-inline:0}
 .feedback .example-walkthrough .m1alg-answer-diagram{border:0;padding:0;margin-block:6px}
 .feedback .example-walkthrough .m1alg-line-row{margin-block:4px}
 .feedback .example-walkthrough .m1alg-axis{height:54px;margin-top:0}

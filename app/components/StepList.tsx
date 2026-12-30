@@ -27,7 +27,7 @@ export function Steps({steps,showNumbers=true,contextTitle}:{steps:Step[];showNu
   // Single-step views keep index 0. Key each worked formula separately
   // so the next one can move even after the first one has settled.
   return <ol className={"steps"+(showNumbers?"":" steps-unnumbered")}>
-    {distinctSteps(steps).map((s,i)=><li className="step" key={i}>
+    {distinctSteps(steps).map((s,i)=><li className="step" key={i} data-step-figure={s.drawing?.kind}>
       {showNumbers&&<span className="step-num" aria-hidden="true">{i+1}</span>}
       <div>
         {s.title!==contextTitle&&stepHeading(s.title)&&<strong><MathText text={stepHeading(s.title)}/></strong>}

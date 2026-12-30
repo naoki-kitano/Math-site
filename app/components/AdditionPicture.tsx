@@ -19,19 +19,29 @@ export function AdditionPlot({task,reduced,start=false}:{task:Compound;reduced:b
   const t=useSweep(start||reduced,2600);
   const {a,u,hx,hy,x,y}=partsAt(task,start?0:t);
   const horizontal=task.fn==="cos",slope=task.fn==="tan";
-  const r=126,ox=106,oy=b<0?(slope?149:114):183;
+  // On the tangent diagram the moving rise can sweep across the
+  // entire first angle. Mark it outside the radius. A clockwise
+  // turn needs a second arc since it retraces part of that angle.
+  const clockwiseSlope=slope&&b<0;
+  const r=126,ox=106,oy=clockwiseSlope?207:b<0?114:183;
+  const alphaRadius=clockwiseSlope?200:145;
+  const startGuide=slope?alphaRadius+5:r;
   const X=(v:number)=>ox+v*r,Y=(v:number)=>oy-v*r;
   const H=X(hx),K=Y(hy),P=X(x),Q=Y(y);
   const ax=(angle:number,d:number)=>ox+d*Math.cos(angle);
   const ay=(angle:number,d:number)=>oy-d*Math.sin(angle);
   const arc=(v:number,w:number,d:number)=>`M${ax(v,d)} ${ay(v,d)} A${d} ${d} 0 0 ${w>v?0:1} ${ax(w,d)} ${ay(w,d)}`;
-  const last=a+u,mid=a+b/2;
+  const last=a+u;
+  // Place the signed label between the two arcs, clear of the
+  // original ray even for the smaller turn in the review problem.
+  const turnLabel=a+(clockwiseSlope?2*b/3:b/2);
+  const labelRadius=clockwiseSlope?173:168;
   const angle=u+a/2;
   const turn=b>0?"反時計回り":"時計回り";
   const vertical=slope&&Math.abs(x)<1e-10;
   const note=start?"半径が1の直角三角形。横の辺は余弦、縦の辺は正弦を表す。":
     "半径を"+turn+"に回す。"+(slope?
-      "横と縦の移動から傾きを読む。横の移動が0なら正接は定義されない。":
+      "横軸と破線のなす角がα。回した後の縦の移動を横の移動で割ると傾きになる。横の移動が0なら正接は定義されない。":
       (horizontal?"下に二辺の横の移動を矢印で示す。":"右に二辺の縦の移動を矢印で示す。")+
       (horizontal===(b>0)?"逆向きの分は差し引く。":"同じ向きの長さを足す。"));
   return <svg viewBox="0 0 360 256" className="addition-picture" role="img" aria-label={note}
@@ -40,11 +50,17 @@ export function AdditionPlot({task,reduced,start=false}:{task:Compound;reduced:b
     <Label x={horizontal||start||slope?325:346} y={oy} tex="x" width={25}/>
     <Label x={83} y={18} tex="y" width={24}/>
     {!start&&<>
-      <path d={`M${ox} ${oy} L${ax(a,r)} ${ay(a,r)}`} fill="none" stroke={axis} strokeDasharray="5 4" strokeWidth="2"/>
+      <path data-start-ray={slope?"":undefined} d={`M${ox} ${oy} L${ax(a,startGuide)} ${ay(a,startGuide)}`} fill="none" stroke={axis} strokeDasharray="5 4" strokeWidth="2"/>
+      {slope&&<g data-start-angle="">
+        <path d={arc(0,a,alphaRadius)} stroke={ink} strokeWidth="1.8" fill="none"/>
+        <path d={`M${ax(a,alphaRadius-5)} ${ay(a,alphaRadius-5)} L${ax(a,alphaRadius+5)} ${ay(a,alphaRadius+5)}`}
+          stroke={ink} strokeWidth="1.8" fill="none"/>
+        <Label x={ax(a/2,alphaRadius+22)} y={ay(a/2,alphaRadius+22)} tex={m`\alpha`} width={30}/>
+      </g>}
       <path data-rotation="" d={arc(a,last,145)} stroke={ink} strokeWidth="2.3" fill="none"/>
       {Math.abs(u)>.095&&<path d={`M${ax(last-.064*Math.sign(u),139)} ${ay(last-.064*Math.sign(u),139)} L${ax(last,145)} ${ay(last,145)} L${ax(last-.064*Math.sign(u),151)} ${ay(last-.064*Math.sign(u),151)}`}
         stroke={ink} strokeWidth="2.5" strokeLinejoin="round" fill="none"/>}
-      {t===1&&<Label x={ax(mid,168)} y={ay(mid,168)} tex={b<0?m`-\beta`:m`\beta`} width={48}/>}
+      {t===1&&b!==0&&<Label x={ax(turnLabel,labelRadius)} y={ay(turnLabel,labelRadius)} tex={b<0?m`-\beta`:m`\beta`} width={48}/>}
     </>}
     {!start&&!slope&&(horizontal?<g>
       <path d={`M${ox} ${oy} V212 M${H} ${K} V239 M${P} ${Q} V239`} stroke={axis} strokeDasharray="4 4" strokeWidth="1.6" fill="none"/>
