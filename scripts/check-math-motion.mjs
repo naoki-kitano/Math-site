@@ -83,6 +83,19 @@ try{
   // Changing the configuration should move just F. Even a correct
   // ratio in two independent coordinate systems masks that comparison.
   const converse=await open('ma-geometry-converses','[data-formula-lesson]');
+  // Read the ratios the learner sees. A different example must change
+  // both cases, and the three displayed ratios must still multiply to 1.
+  await check('converse-givens');
+  const givens=await converse.locator('.formula-correspondence-readout p [data-tex]:visible').evaluateAll(
+    nodes=>nodes.map(node=>node.dataset.tex));
+  const sides=['BD:DC','CE:EA','AF:FB'].map(name=>{
+   const value=givens.find(s=>s.startsWith(name+'='));
+   assert.ok(value,'missing '+name+' in '+givens.join(', '));
+   const pair=value.slice(name.length+1).match(/^([1-9]\d*):([1-9]\d*)$/);
+   assert.ok(pair,'expected two positive parts in '+value);
+   return {name,value,left:Number(pair[1]),right:Number(pair[2])};
+  });
+  assert.equal(sides.reduce((n,s)=>n*s.left,1),sides.reduce((n,s)=>n*s.right,1));
   const points=()=>converse.evaluate(root=>Object.fromEntries(
    [...root.querySelectorAll('g[data-point]')].map(group=>{
     const box=group.querySelector('circle').getBoundingClientRect();
@@ -97,7 +110,16 @@ try{
   await check('converse-outside');
   const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
   for(const key of 'ABCDE')assert.ok(distance(inside[key],outside[key])<=1,key+' moved while switching cases');
-  for(const {A,B,F} of [inside,outside])assert.ok(Math.abs(distance(A,F)/distance(F,B)-6)<.01);
+  const length=(drawing,[a,b])=>distance(drawing[a],drawing[b]);
+  for(const {name,value,left,right} of sides){
+   const [first,second]=name.split(':');
+   for(const drawing of [inside,outside]){
+    const ratio=length(drawing,first)/length(drawing,second);
+    assert.ok(Math.abs(ratio-left/right)<.01,value+' measured '+ratio+' at '+width);
+   }
+  }
+  assert.ok(await converse.locator('p [data-tex]:visible').evaluateAll(
+    (nodes,ratio)=>nodes.some(node=>node.dataset.tex===ratio),sides[2].value),'the exterior case keeps AF:FB');
   assert.ok(inside.F[1]<inside.B[1]&&outside.F[1]>outside.B[1]);
 
   // Sample actual frames, with both signs of h. Reusing the completed
