@@ -206,7 +206,7 @@ export function compareCevaPositions(bd:number,dc:number,ce:number,ea:number){
  function question(external:boolean):Q{
   const task={...sides,external,given,comparePositions:true};
   const conclusion=external?
-   "いえません。外点が $F$ だけなので、メネラウスの定理の逆で $D,E,F$ が一直線上です。":
+   "$F$ だけが外点なので、三直線が一点で交わるとはいえません。メネラウスの定理の逆から $D,E,F$ は一直線上に並びます。":
    "三点とも内点なので、チェバの定理の逆から三直線が一点で交わるといえます。";
   const item=q(m`$\triangle ABC$ で、${conversePoints(external)}です。$BD:DC=${bd}:${dc}$、$CE:EA=${ce}:${ea}$、$AF:FB=${af}:${fb}$。チェバの定理の逆で、三直線 $AD,BE,CF$ は一点で交わるといえますか。理由も答えなさい。`,
    external?"いえません。積は $1$ でも、$F$ だけが外点です。":"いえます。三点とも内点で、比の積は $1$ です。",

@@ -663,7 +663,8 @@ test("only F changes from internal to external for the chapter converse, keeping
       assert.ok(Math.abs(Math.hypot(F[0]-A[0],F[1]-A[1])*fb-Math.hypot(F[0]-B[0],F[1]-B[1])*af)<1e-7);
       const terms=[[bd,dc],[ce,ea],[af,fb]].map(([a,b],i)=>`\\textcolor{${sideColors[i]}}{${f(a,b)}}`);
       assert.ok(last.text.startsWith("$"+terms.join("\\cdot")+"=1$"));
-      assert.match(last.text,external?/いえません。.*メネラウスの定理の逆/:/チェバの定理の逆.*いえます。/);
+      // The question can be above the phone viewport when the drawing is in view.
+      assert.match(last.text,external?/外点.*三直線が一点で交わるとはいえません。.*メネラウスの定理の逆.*一直線上/:/チェバの定理の逆.*三直線が一点で交わるといえます。/);
     }
   }
   assert.throws(()=>compareCevaPositions(1,2,2,1));
