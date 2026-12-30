@@ -24,7 +24,7 @@ async function capture(name){
   await mkdir(dir,{recursive:true});
   await page.screenshot({path:dir+"/"+engine+"-"+name+".png"});
 }
-let block;
+let block,damaged;
 let hold=Promise.withResolvers();
 const held=new Set();
 page.on("pageerror",error=>errors.push(error.message));
@@ -36,7 +36,13 @@ page.on("request",request=>{
 await page.route("**/study-data/*.json",async route=>{
   const slug=lessonFile(route.request().url());
   if(held.has(slug))await hold.promise;
-  if(block&&slug===block)return route.abort();
+  if(block&&slug===block){
+    if(!damaged)return route.abort();
+    const copy=await (await route.fetch()).json();
+    if(damaged==="older")copy.questions[0].prompt+="（旧版）";
+    else delete copy.options;
+    return route.fulfill({json:copy});
+  }
   return route.continue();
 });
 const wait=async selector=>{
@@ -95,6 +101,24 @@ try{
   requested([failed]);
   const stored=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).attempts,STORAGE_KEY);
   assert.deepEqual(stored,history);
+  // An HTTP success is not enough. An incomplete file, or a well-formed
+  // copy of an older edition at the same URL, must take the same retry path.
+  const tagged=await page.evaluate(()=>!!globalThis.crypto?.subtle);
+  for(const problem of tagged?["incomplete","older"]:["incomplete"]){
+    block=failed;
+    damaged=problem;
+    await page.reload();
+    await wait("main [role=alert]");
+    requested(selected.slice(0,10).map(q=>q.lesson));
+    assert.equal(await page.locator(".review-start button,.record-row").count(),0);
+    assert.equal(await page.locator("#backup-file").count(),1);
+    block=damaged=undefined;
+    await page.getByRole("button",{name:"もう一度読み込む"}).click();
+    await wait(".review-start button");
+    requested([failed]);
+    assert.equal(await page.locator(".record-row").count(),10);
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).attempts,STORAGE_KEY),history);
+  }
   // On the very first visit, one failed request must not discard a
   // complete, consecutive group of five. Conversely the third record
   // failing above must still block the group, even if the others arrived.

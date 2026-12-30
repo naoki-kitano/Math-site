@@ -1,4 +1,5 @@
 import test from "node:test";
+import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
 import {contentModule,loadContent} from "../scripts/content-module.mjs";
 
@@ -131,12 +132,14 @@ test("two requests share one load and an interrupted or misdirected response can
   const file="/study-data/"+first.slug+".test.json";
   const load=createUnitLoader({[first.slug]:file});
   const responses=[
-    new Response(null,{status:503}),new Response("{"),Response.json(other),Response.json(first),
+    new Response(null,{status:503}),new Response("{"),Response.json(other),
+    Response.json({...first,options:[]}),Response.json({...first,diagrams:undefined}),
+    Response.json(first),
   ];
   const requests=t.mock.method(globalThis,"fetch",async()=>responses.shift());
   await assert.rejects(load("__proto__"),/Unknown lesson/);
   assert.equal(requests.mock.callCount(),0);
-  for(const problem of [/Missing lesson/,SyntaxError,/Unexpected lesson/]){
+  for(const problem of [/Missing lesson/,SyntaxError,/Unexpected lesson/,/Unexpected lesson/,/Unexpected lesson/]){
     const one=load(first.slug),two=load(first.slug);
     await Promise.all([assert.rejects(one,problem),assert.rejects(two,problem)]);
   }
@@ -144,8 +147,28 @@ test("two requests share one load and an interrupted or misdirected response can
   assert.deepEqual(unit,first);
   assert.equal(unit,also);
   assert.equal(await load(first.slug),unit);
-  assert.equal(requests.mock.callCount(),4);
+  assert.equal(requests.mock.callCount(),6);
+  assert.equal(requests.mock.calls[0].arguments[1],undefined);
+  for(const call of requests.mock.calls.slice(1))assert.equal(call.arguments[1].cache,"reload");
   for(const {arguments:[path]} of requests.mock.calls)assert.ok(path.endsWith(file));
+});
+
+test("a valid lesson for the same slug must match the requested content before it enters the cache",async t=>{
+  const {createUnitLoader}=await lib("read-unit");
+  const [lesson]=units.values();
+  const raw=JSON.stringify(lesson);
+  const tag=createHash("sha256").update(raw).digest("hex").slice(0,16);
+  const load=createUnitLoader({[lesson.slug]:`/study-data/${lesson.slug}.${tag}.json`});
+  const older=JSON.parse(raw);
+  older.questions[0].prompt+="（旧版）";
+  const responses=[Response.json(older),new Response(raw)];
+  const requests=t.mock.method(globalThis,"fetch",async()=>responses.shift());
+  await assert.rejects(load(lesson.slug),/Different lesson edition/);
+  const unit=await load(lesson.slug);
+  assert.deepEqual(unit,lesson);
+  assert.equal(await load(lesson.slug),unit);
+  assert.equal(requests.mock.callCount(),2);
+  assert.equal(requests.mock.calls[1].arguments[1].cache,"reload");
 });
 
 test("a cached prefix can start the same round without waiting for new rows below it",()=>{
