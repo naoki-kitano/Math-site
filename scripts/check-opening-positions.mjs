@@ -42,7 +42,11 @@ async function measure(){
   // The heading can fit while the bottom of a figure is behind the
   // controls. Check the whole step, including its visible diagram.
   const work=pane.querySelector("[data-step-content],.formula-correspondence-readout,.walkthrough-current").getBoundingClientRect();
-  const covered=work.height>0?Math.max(0,top-work.top,work.bottom-bottom):Infinity;
+  // A diagram may finish above the dock while the switch below it is
+  // partly covered. Count its full tap area, including on a short screen.
+  const switchBox=pane.querySelector("label.unit-reduced,label.formula-reduced")?.getBoundingClientRect();
+  const covered=work.height>0?Math.max(0,top-work.top,work.bottom-bottom,
+    switchBox?.height ? switchBox.bottom-bottom : 0):Infinity;
   const positions=texts.map(el=>{
     const {x,y,bottom:end}=el.getBoundingClientRect();
     return {x,y,text:el.textContent.trim(),hidden:Math.max(0,top-y,end-bottom)};

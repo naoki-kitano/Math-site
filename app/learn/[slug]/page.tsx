@@ -31,11 +31,29 @@ const positionFirstPicture=`(()=>{
   let shift=box(step).bottom+gap-dock;
   const motion=panel.querySelector(":scope > .formula-reduced,:scope > .unit-reduced");
   if(motion) shift=Math.max(shift,box(motion).bottom+gap-dock);
-  if(shift<=0) return;
+  const explorer=panel.hasAttribute("data-opening");
+  if(shift<=0 && !explorer) return;
   const intro=box(document.querySelector(".focused-hero")).bottom-top;
   const limit=box(panel.querySelector("h3")).top-top-gap;
-  const distance=panel.hasAttribute("data-opening") && shift<=intro
-    ?intro:Math.min(limit,Math.max(shift,box(panel).top-top-gap));
+  const edge=box(panel).top-top-gap;
+  const align=needed=>explorer && needed<=intro ? intro : Math.min(limit,Math.max(edge,needed));
+  let distance=shift>0 ? align(shift) : 0;
+  // Only reserve a closed row if it meets the dock and its full height
+  // can fit below the heading. Moving past the introduction can expose
+  // the next row, so measure in reading order.
+  if(explorer){
+    const rows=[...panel.querySelectorAll(":scope > details:not([open]) > summary")];
+    const note=panel.nextElementSibling;
+    const summary=note?.matches("details.original-explanation:not([open])") && note.querySelector("summary");
+    if(summary) rows.push(summary);
+    for(const row of rows){
+      const rect=box(row);
+      const needed=rect.bottom+gap-dock;
+      if(rect.height && rect.top<dock+distance && needed>distance && needed<=limit){
+        distance=align(needed);
+      }
+    }
+  }
   if(distance>0) scrollBy({top:distance,behavior:"instant"});
 })();`;
 

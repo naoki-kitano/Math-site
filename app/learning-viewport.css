@@ -879,3 +879,19 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 /* A closed reference below the picture must not pull the question
    above the header when the drawing and its options arrive. */
 #basics>.original-explanation:not([open]){overflow-anchor:none}
+
+/* Keep the equation, the scale drawing and the motion setting together.
+   The full SVG still reserves space below the line for -3 and ÷2. */
+@media screen and (max-height:800px){
+ .task-pane .concept-explorer:is([data-kind="equation"],[data-opening]) {
+  & :is(.concept-diagram,p[data-picture-loading]){margin-block:4px;max-height:max(190px,calc(100svh - 310px))}
+  & .formula.display{padding-block:2px}
+  & .katex-display{margin-block:2px}
+  &>.unit-reduced{margin-block-start:0}
+ }
+}
+@media screen and (max-height:580px){
+ .task-pane .parabola-explorer [data-step-content]>.translation-readout{margin-block:0}
+ .task-pane .parabola-explorer .translation-readout p{line-height:1.45;margin-bottom:0}
+ .task-pane .parabola-explorer .parabola-diagram{margin-block-start:0}
+}

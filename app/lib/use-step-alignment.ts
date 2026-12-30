@@ -136,7 +136,12 @@ export function useStepAlignment(
       // fits. The panel's padding is optional, the last line is not.
       const titleStart = heading?.parentElement === root && heading.getClientRects().length
         ? heading : root;
-      const start = end - root.getBoundingClientRect().top <= bottom - top ? root : titleStart;
+      // The initial HTML may already have used the padding to fit a
+      // closed row. Keep the visible heading in place until the controls
+      // replace their reserved space.
+      const panelTop = root.getBoundingClientRect().top;
+      const usedPadding = root.hasAttribute("data-opening") && panelTop < top - 1;
+      const start = !usedPadding && end - panelTop <= bottom - top ? root : titleStart;
       const anchor = feedback ?? (keepHeading && end - start.getBoundingClientRect().top <= bottom - top ? start : content);
       let spaceAbove = anchor.getBoundingClientRect().top - top;
       const restoreStart = content.hasAttribute("data-step-content") || content.classList.contains("walkthrough-current");
