@@ -5621,7 +5621,7 @@ export async function sampleLinked(svg,{kind,task}){
     for(const [i,[p,q,r]] of paths.entries()){
       const prefix='[data-route="'+i+'"]',ink=prefix+' [data-ratio]';
       const lines=all(prefix+' line');
-      const progress=((task.conclusion?Math.min(1,t/.7):t)-.16)*3/.84-i;
+      const progress=(task.intro?3*t:((task.conclusion?Math.min(1,t/.7):t)-.16)*3/.84)-i;
       const clamp=u=>Math.min(1,Math.max(0,u));
       compare(attr(ink,"opacity"),clamp(progress*3));
       check(required(ink+" [data-tex]").dataset.tex===readings[i],"wrong ratio");

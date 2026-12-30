@@ -415,7 +415,11 @@ test("the two sine intersections precede the projections and the angle selects o
   assert.equal(last.points[5].x,left);
   assert.ok(!last.points.some(p=>p.label==="Q"));
   assert.equal(last.angle.b,5);
-  const {steps}=lessons["m1-trig-relations"];
+  const {steps,check}=lessons["m1-trig-relations"];
+  const semicircle=String.raw`$0^\circ\le\theta\le180^\circ$、$r>0$。`;
+  assert.deepEqual(steps.map(step=>step.condition??check),[
+    semicircle,semicircle,"",String.raw`$\sin\theta=${sineHeight.sine}$。`,
+  ]);
   assert.ok(steps[2].text.includes(sineHeight.sine));
   assert.ok(steps[2].formulas.at(-1).endsWith("\\pm"+magnitude));
   assert.ok(steps[3].formulas.at(-1).endsWith("-"+magnitude));

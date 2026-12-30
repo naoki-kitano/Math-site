@@ -1,6 +1,7 @@
 import {sineHeight} from "../lib/sine-height";
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
 const m=String.raw;
+const semicircleCondition=m`$0^\circ\le\theta\le180^\circ$、$r>0$。`;
 const d=(kind:string,stage:number)=>({kind:`m1-trig-${kind}`,stage,animated:kind==="space",beforeText:kind==="space"});
 const s=(label:string,text:string,formulas:string[],kind:string,stage:number):FormulaStep=>({label,text,formulas,diagram:d(kind,stage)});
 export const math1TrigCorrespondence:Record<string,FormulaLesson>={
@@ -33,12 +34,12 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  s('横座標を使う',m`余弦は横座標を半径で割った比。点が縦軸の左にあるので負です。`,[m`\cos\theta=\frac{\color{#176c82}{x}}{\color{#936114}{r}}=-\frac45`], 'coordinates',2),
  s('縦と横を比べる',m`正接では横座標で割ります。$x=-4\ne0$ なので、この値を使えます。`,[m`\tan\theta=\frac{\color{#176c82}{y}}{\color{#936114}{x}}=-\frac34`], 'coordinates',3),
  ]},
- 'm1-trig-relations':{title:'円の関係から二つの比へ',goal:'相互関係の根拠と符号を確かめます。',check:m`$0^\circ\le\theta\le180^\circ$、$r>0$。`,steps:[
- s('座標の二乗を結ぶ',m`原点 $O$ が中心の上半円に点 $P(x,y)$ を取ります。正の横軸から反時計回りに $OP$ まで測る角を $\theta$ とします。三平方の定理で、半径 $OP=r$ と座標を結びます。`,[m`x^2+y^2=r^2`], 'identity',0),
- s('同じ半径で割る',m`両辺を $r^2$ で割ると、余弦 $\frac{x}{r}$ と正弦 $\frac{y}{r}$ の二乗が現れます。`,[m`\left(\frac{\color{#176c82}{x}}r\right)^2+\left(\frac{\color{#936114}{y}}r\right)^2=1`,m`\cos^2\theta+\sin^2\theta=1`], 'identity',1),
+ 'm1-trig-relations':{title:'円の関係から二つの比へ',goal:'相互関係の根拠と符号を確かめます。',check:'',steps:[
+ {...s('座標の二乗を結ぶ',m`原点 $O$ が中心の上半円に点 $P(x,y)$ を取ります。正の横軸から反時計回りに $OP$ まで測る角を $\theta$ とします。三平方の定理で、半径 $OP=r$ と座標を結びます。`,[m`x^2+y^2=r^2`], 'identity',0),condition:semicircleCondition},
+ {...s('同じ半径で割る',m`両辺を $r^2$ で割ると、余弦 $\frac{x}{r}$ と正弦 $\frac{y}{r}$ の二乗が現れます。`,[m`\left(\frac{\color{#176c82}{x}}r\right)^2+\left(\frac{\color{#936114}{y}}r\right)^2=1`,m`\cos^2\theta+\sin^2\theta=1`], 'identity',1),condition:semicircleCondition},
  {label:'高さから二点を探す',text:m`半径 $1$ なら正弦は高さです。$\sin\theta=${sineHeight.sine}$ の二点は、横座標の符号が逆です。`,
   formulas:[m`\cos^2\theta=1-${sineHeight.sineSquare}=${sineHeight.cosineSquare}`,m`\cos\theta=\pm${sineHeight.magnitude}`],
-  condition:'',diagram:{...d('identity',2),animated:true}},
+  diagram:{...d('identity',2),animated:true}},
  {label:'角の範囲で符号を決める',text:m`$90^\circ<\theta<180^\circ$ なら左の点 $P$ です。横座標が負なので、余弦も負です。`,
   formulas:[m`\cos\theta=-${sineHeight.magnitude}`],condition:m`$\sin\theta=${sineHeight.sine}$。`,diagram:d('identity',3)},
  ]},
