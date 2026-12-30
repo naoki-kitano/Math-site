@@ -1,5 +1,5 @@
 "use client";
-import {translationStart} from "../content/first-visuals";
+import {parabolaOffset,translationStart} from "../content/first-visuals";
 import {useFigureMotion,motionQuery} from "../lib/use-figure-motion";
 import TranslationReading from "./TranslationReading";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
@@ -27,7 +27,8 @@ export default function ParabolaExplorer({ drawingOnly,onCompletionChange,onCont
   const current = useRef(0);
   const target = useRef(1);
   const id = useId().replace(/:/g, "");
-  const h = 2 * Math.min(progress, 1), k = Math.max(0, progress - 1);
+  const {h, k} = parabolaOffset(progress);
+  const {right, up, movedX, originalX, finalHeight} = translationStart;
   const stage = playing ? (progress < 1 ? 1 : 2) : progress === 0 ? 0 : progress <= 1 ? 1 : 2;
   const moving = playing || !Number.isInteger(progress);
   const x = px(selected + h), y = py(selected ** 2 + k);
@@ -75,7 +76,7 @@ export default function ParabolaExplorer({ drawingOnly,onCompletionChange,onCont
   const panel = useRef<HTMLElement>(null);
   useStepAlignment(panel, `${stage}-${selected}-${playing}`, true, true);
   const drawing = <svg viewBox="0 0 500 390" className="parabola-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`} data-progress={progress}>
-      <title id={`${id}-title`}>放物線を右へ2、上へ1移動する</title><desc id={`${id}-desc`}>破線は元の放物線。三つの点をまず右へ2、次に上へ1動かします。{!moving && `選んだ点の座標は（${selected + h}, ${selected ** 2 + k}）です。`}</desc>
+      <title id={`${id}-title`}>放物線を右へ{right}、上へ{up}移動する</title><desc id={`${id}-desc`}>破線は元の放物線。三つの点をまず右へ{right}、次に上へ{up}動かします。{!moving && `選んだ点の座標は（${selected + h}, ${selected ** 2 + k}）です。`}</desc>
       <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill={focus} /></marker></defs>
       {[-2, -1, 0, 1, 2, 3, 4, 5, 6].map(x => <line key={x} x1={px(x)} x2={px(x)} y1="30" y2="352" stroke="#e3eaf2" />)}
       {[0, 1, 2, 3, 4, 5, 6].map(y => <line key={y} x1="40" x2="463" y1={py(y)} y2={py(y)} stroke="#e3eaf2" />)}
@@ -114,6 +115,6 @@ export default function ParabolaExplorer({ drawingOnly,onCompletionChange,onCont
     <LearningStepControls className="unit-controls mathi-stage-controls" onPrevious={stage > 0 ? () => go(stage - 1) : onBack} onNext={progress<2?(playing?()=>setPlaying(false):play):onContinue} nextLabel={playing?"停止":"次へ"}/>
     <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e => { setManualReduced(e.target.checked); setPlaying(false); if (e.target.checked) setPosition(playing ? target.current : Math.ceil(progress)); }} />動きを減らす{systemReduced && "（端末の設定を使用）"}</label>
     <details className="mathi-visual-options"><summary>別の点を追う</summary><div className="graph-controls" role="group" aria-label="追いかける点">{sample.map(u => <button key={u} aria-pressed={selected === u} onClick={() => setSelected(u)}><MathText text={u === 0 ? "頂点 $(0,0)$" : `$(${u},1)$ の点`} /></button>)}</div></details>
-    <details className="supplement mathi-visual-options"><summary>文字で確かめる</summary><p><MathText text="元の点を $(u,u^2)$ とすると、移動後は $x=u+2$、$y=u^2+1$。$u=x-2$ を代入すると $y=(x-2)^2+1$ です。これはすべての実数 $u$ について成り立ち、三つの点だけで確かめた結論ではありません。" /></p><Formula tex="(u,u^2)\longmapsto(u+2,u^2+1)" display /></details>
+    <details className="supplement mathi-visual-options"><summary>文字で確かめる</summary><p><MathText text={`元の点を $(u,u^2)$ とすると、移動後は $x=${movedX}$、$y=u^2+${up}$。$u=${originalX}$ を代入すると $y=${finalHeight}$ です。これはすべての実数 $u$ について成り立ち、三つの点だけで確かめた結論ではありません。`} /></p><Formula tex={`(u,u^2)\\longmapsto(${movedX},u^2+${up})`} display /></details>
   </section>;
 }

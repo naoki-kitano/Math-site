@@ -1,3 +1,4 @@
+import {translationStart} from "./first-visuals";
 import {finiteValues,inputColor,outputColor,type FiniteTask} from "../lib/finite-function";
 import {quadraticTopic as topic,m,w,solved,num,poly,value,substituted,vertexForm,signed,squarePrep,substitutionPrep,coordinatePrep,boundaryPrep} from "./math1-quadratic-authoring";
 import {endpoints,type AffineRange} from "../lib/affine-range";
@@ -163,16 +164,17 @@ function shiftRule(a:number,h:number,k:number):Worked{
  return solved(m`$y=${vertexForm(a,0,0)}$ を、$x$ 軸方向へ $${h}$、$y$ 軸方向へ $${k}$ 平行移動したグラフの式と頂点を求めなさい。`,m`$y=${vertexForm(a,h,k)}$、頂点 $(${h},${k})$。`,"移動後の横座標から移動量を引くと、移動前の横座標に戻ります。",m`移動後の点 $(x,y)$ から移動量を引くと、元の座標は $u=${u},v=${v}$。$v=${a===1?"":a===-1?"-":num(a)}u^2$ に代入すると $y=${vertexForm(a,h,k)}$。頂点 $(0,0)$ も $(${h},${k})$ へ移ります。`);
 }
 const shiftPoint=(x:number,y:number,h:number,k:number):Worked=>w(m`グラフを $x$ 軸方向へ $${h}$、$y$ 軸方向へ $${k}$ 平行移動します。点 $(${x},${y})$ はどこへ移りますか。`,m`$(${x+h},${y+k})$。`,"横座標に横の移動量、縦座標に縦の移動量を足します。",m`横座標は $${x}+(${h})=${x+h}$、縦座標は $${y}+(${k})=${y+k}$。`);
+const {right,up,originalX,height,finalHeight}=translationStart;
 export const translation=topic("m1-parabola-translation","平行移動と対応する点","点の移動を逆にたどって、移動後の式を作ろう。",[
  m`点 $(u,v)$ を横に $h$、縦に $k$ 移すと $(u+h,v+k)$ になります。正の横移動は右、負なら左です。正の縦移動は上、負なら下です。`,
- m`$y=x^2$ を右に $2$、上に $1$ 移すと、頂点は $(2,1)$ です。新しい点の横座標を $x$ とすると、元の横座標は $x-2$。元の高さ $(x-2)^2$ に $1$ を足すので、式は $y=(x-2)^2+1$ です。`,
+ m`$${translationStart.equation}$ を右に $${right}$、上に $${up}$ 移すと、頂点は $(${right},${up})$ です。新しい点の横座標を $x$ とすると、元の横座標は $${originalX}$。元の高さ $${height}$ に $${up}$ を足すので、式は $y=${finalHeight}$ です。`,
  m`一般に $y=ax^2$（$a\ne0$）を横に $h$、縦に $k$ 移すと $y=a(x-h)^2+k$。頂点は $(h,k)$、軸は $x=h$ です。点の移動では足し、式では元の入力に戻すために引きます。`,
 ],"点の移動と、移動後の式に現れる符号を結び付けます。",[
- {id:"shift-point",title:"対応する点を移す",why:"横と縦の座標に、それぞれの移動量を足します。",sample:shiftPoint(1,1,2,1),
+ {id:"shift-point",title:"対応する点を移す",why:"横と縦の座標に、それぞれの移動量を足します。",sample:shiftPoint(1,1,right,up),
   example:{title:"点の移動は座標に足す",prompt:m`点 $(-1,1)$ を左に $2$、下に $2$ 平行移動します。移動後の座標を求めなさい。`,steps:[
     {title:"",text:m`左に進むと横座標が $2$ 減り、下に進むと縦座標が $2$ 減ります。`,tex:m`(-1-2,1-2)=(-3,-1)`,drawing:{kind:"parabola-motion",task:{mode:"point",h:-2,k:-2,x:-1}}},
   ]},items:[shiftPoint(-1,1,2,1),shiftPoint(0,0,-2,3),shiftPoint(2,4,1,-2),shiftPoint(-2,4,-1,-3),shiftPoint(1,2,0,-2),shiftPoint(0,1,-3,0)]},
- {id:"shift-equation",title:"元の入力へ戻して式を作る",why:"新しい横座標から横移動量を引き、最後に高さを加えます。",sample:shiftRule(1,2,1),
+ {id:"shift-equation",title:"元の入力へ戻して式を作る",why:"新しい横座標から横移動量を引き、最後に高さを加えます。",sample:shiftRule(1,right,up),
   example:{title:"式では元の入力を探す",prompt:m`$y=x^2$ を左に $2$、下に $2$ 平行移動します。移動後の式と頂点を求めなさい。`,steps:[
     {title:"",text:m`左へ $2$ 移ったので、元の入力は右へ $2$ 戻した $x+2$ です。例えば、移動後の $-3$ は元の $-3+2=-1$ に対応します。`},
     {title:"",text:m`元の高さ $(x+2)^2$ から $2$ 引きます。頂点も $(0,0)$ から $(-2,-2)$ へ移ります。`,tex:m`y=(x+2)^2-2`,drawing:{kind:"parabola-motion",task:{mode:"shift",h:-2,k:-2,x:-1}}},

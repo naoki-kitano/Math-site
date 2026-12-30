@@ -721,3 +721,49 @@ test("two known tangents can give a vertical radius, a negative run, or a horizo
   assert.equal(make([2,1],[3,1],1).answer,"$-1$。");
   assert.equal(make([2,1],[2,1],-1).answer,"$0$。");
 });
+
+test("a translated parabola uses the same offsets to move points and recover the original input",async()=>{
+  const {parabolaTranslation,parabolaOffset,translationStart}=await loadContent("first-visuals");
+  const {translation}=await loadContent("math1-function-foundations");
+  assert.ok(translation.lesson.introduction.some(line=>line.includes("$y=(x-2)^2+1$")));
+  for(const model of [translationStart,parabolaTranslation(1,2)]){
+    const {right,up,movedX,originalX,height,finalHeight}=model;
+    assert.ok(model.text.includes(`右へ $${right}$`));
+    assert.equal(movedX,`u+${right}`);
+    assert.equal(originalX,`x-${right}`);
+    assert.equal(height,`(${originalX})^2`);
+    assert.equal(finalHeight,`${height}+${up}`);
+    assert.ok(model.afterRight.includes(`$x=${movedX}$`)&&model.afterRight.includes(`$u=${originalX}$`));
+    assert.ok(model.movingUp.includes(`上へ $${up}$`)&&model.afterUp.includes(`高さにも $${up}$`));
+    for(let i=0;i<=40;i++){
+      const {h,k}=parabolaOffset(i/20,model);
+      assert.ok(Math.abs(h-right*Math.min(i,20)/20)<1e-10);
+      assert.ok(Math.abs(k-up*Math.max(0,i-20)/20)<1e-10);
+      for(const u of [-1,0,1]){
+        const x=u+h,y=u**2+k;
+        assert.ok(Math.abs(y-((x-h)**2+k))<1e-10);
+        if(i===20)assert.equal(y,(x-right)**2);
+        if(i===40)assert.equal(y,(x-right)**2+up);
+      }
+    }
+  }
+});
+
+test("the horizontal and vertical rules wait for the corresponding displacement",async()=>{
+  const {default:Reading}=await loadDisplay("TranslationReading");
+  for(const [stage,moving,caption,formula] of [
+    [0,false,"横座標はどう変わりますか","y=x^2"],
+    [1,true,"横座標はどう変わりますか"],
+    [1,false,"のまま","y=(x-2)^2"],
+    [2,true,"次は上へ"],
+    [2,false,"どの点の高さにも","y=(x-2)^2+1"],
+  ]){
+    const html=renderToStaticMarkup(React.createElement(Reading,{stage,moving}));
+    const visible=[...html.matchAll(/<p aria-hidden="false">([\s\S]*?)<\/p>/g)];
+    assert.equal(visible.length,1);
+    assert.ok(visible[0][1].replace(/<[^>]+>/g,"").includes(caption));
+    assert.ok(html.includes(`class="mathi-translation-formula" aria-hidden="${moving}"`));
+    if(formula)assert.ok(html.includes(`data-tex="${formula}"`));
+    else assert.ok(!visible[0][1].includes("u=x-2"));
+  }
+});

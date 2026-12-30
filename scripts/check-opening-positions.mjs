@@ -13,7 +13,8 @@ const engine=env.MATHCANVAS_ENGINE??"webkit";
 const [width,height]=(env.MATHCANVAS_VIEWPORT??"320x568").split("x").map(Number);
 const reducedMotion=env.MATHCANVAS_REDUCED_MOTION??"no-preference";
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
-const holdEntry=env.MATHCANVAS_HOLD_ENTRY==="1";
+const warmFonts=env.MATHCANVAS_WARM_FONTS==="1";
+const holdEntry=warmFonts||env.MATHCANVAS_HOLD_ENTRY==="1";
 const retry=env.MATHCANVAS_RETRY_PICTURE==="1";
 const output=env.MATHCANVAS_AUDIT_OUTPUT??"outputs/opening-pictures";
 const selected=env.MATHCANVAS_SLUGS?.split(",");
@@ -80,7 +81,15 @@ async function check(file){
   // network request pending would also stall WebKit's font load event.
   if(holdEntry)await page.route(base+"/learn/"+file,async route=>{
     const response=await route.fetch();
-    const html=await response.text();
+    let html=await response.text();
+    // With cached fonts the longest caption can already wrap when
+    // the opening is positioned. Reproduce that order without relying
+    // on cache timing, and keep the actual position calculation.
+    if(warmFonts){
+      const position=/(<script data-position-picture=""[^>]*>)([\s\S]*?)(<\/script>)/;
+      assert.ok(position.test(html),"No opening position script found in "+file);
+      html=html.replace(position,"$1window.positionWithFonts=()=>{$2}$3");
+    }
     const script=/<script type="module" src="([^"]+)" id="_R_" async=""><\/script>/;
     const body=html.replace(script,'<script type="module" id="_R_">window.startLesson=()=>import("$1")</script>');
     assert.notEqual(html,body,"No client entry found in "+file);
@@ -98,6 +107,10 @@ async function check(file){
     let first;
     if(holdEntry){
       await page.locator("main[data-resolving-lesson] #basics [data-picture-loading]").waitFor();
+      if(warmFonts)await page.evaluate(async()=>{
+        await document.fonts.ready;
+        window.positionWithFonts();
+      });
       first=await page.evaluate(measure);
       await page.evaluate(()=>{void window.startLesson()});
     }
@@ -148,7 +161,7 @@ try{
     await check(file);
     if(results.length%20===0)console.log(results.length,"opening pictures");
   }
-  await writeFile(output+"/openings.json",JSON.stringify({engine,width,height,reducedMotion,holdEntry,retry,results}));
+  await writeFile(output+"/openings.json",JSON.stringify({engine,width,height,reducedMotion,holdEntry,warmFonts,retry,results}));
   const bad=results.filter(row=>!row.correct);
   console.log(engine,width,height,reducedMotion,retry,results.length,"opening pictures,",bad.length,"issues");
   assert.ok(results.length);

@@ -137,10 +137,11 @@ export function useStepAlignment(
       const titleStart = heading?.parentElement === root && heading.getClientRects().length
         ? heading : root;
       // The initial HTML may already have used the padding to fit a
-      // closed row. Keep the visible heading in place until the controls
-      // replace their reserved space.
+      // closed row. Keep a visible heading in place when the controls
+      // replace their reserved space and the parabola starts to move.
       const panelTop = root.getBoundingClientRect().top;
-      const usedPadding = root.hasAttribute("data-opening") && panelTop < top - 1;
+      const usedPadding = panelTop < top - 1 && (root.hasAttribute("data-opening")
+        || (root.classList.contains("parabola-explorer") && titleStart.getBoundingClientRect().top >= top - 1));
       const start = !usedPadding && end - panelTop <= bottom - top ? root : titleStart;
       const anchor = feedback ?? (keepHeading && end - start.getBoundingClientRect().top <= bottom - top ? start : content);
       let spaceAbove = anchor.getBoundingClientRect().top - top;
