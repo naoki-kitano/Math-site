@@ -7,7 +7,7 @@ import {loadDisplay} from '../scripts/test-display-module.mjs';
 const {originalTriangle,rotateClockwise}=await import(contentModule(new URL('../app/lib/unit-circle-motion.ts',import.meta.url)));
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
-test('frequency tables in prose and displayed sign tables keep the compact gutters',async()=>{
+test('frequency tables in prose and wide rows of pairs keep compact gutters on phones',async()=>{
  const {Formula}=await loadDisplay('MathText');
  const table=String.raw`\begin{array}{r|cccc}\text{回数}&0&1&2&3\sim10\\\text{組数}&11&105&428&9456\end{array}`;
  const render=(tex,prose)=>renderToStaticMarkup(React.createElement(Formula,{tex,prose,display:!prose}));
@@ -16,6 +16,8 @@ test('frequency tables in prose and displayed sign tables keep the compact gutte
  assert.match(inline,/arraycolsep/);
  assert.match(inline,/9456/);
  assert.doesNotMatch(render(table,false),/compact-array/);
+ assert.match(render(String.raw`\begin{array}{cccc}(1,1)&(1,2)&(1,3)&(1,4)\end{array}`,false),/formula display compact-array/);
+ assert.doesNotMatch(render(String.raw`\begin{array}{ccc}(1,1)&(1,2)&(1,3)\end{array}`,false),/compact-array/);
  assert.match(render(String.raw`\begin{array}{r|cc}f'(x)&+&-\end{array}`,false),/formula display compact-array/);
  assert.doesNotMatch(render(String.raw`\sqrt{x}`,true),/compact-array/);
 });

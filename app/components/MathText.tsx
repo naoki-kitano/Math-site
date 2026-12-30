@@ -54,7 +54,10 @@ function equationList(tex:string) {
 export function Formula({ tex, display = false, prose = false, equations = false }: {
   tex: string; display?: boolean; prose?: boolean; equations?: boolean;
 }) {
-  const compactArray=tex.includes("\\begin{array}")&&(prose||tex.includes("f'(x)"));
+  // Leave the four columns of ordered pairs intact on a narrow phone.
+  // Only the array gutters change, not the size of the formula.
+  const compactArray=tex.includes("\\begin{array}")&&
+    (prose||tex.includes("f'(x)")||display&&/\\begin\{array\}\{c{4,}\}/.test(tex));
   let html: string | undefined;
   try {
     const render=(value:string)=>katex.renderToString(value, {
