@@ -42,6 +42,8 @@ for (const file of html) {
   assert(!source.includes('class="math-error"'), file);
   const slug = path.basename(file, ".html");
   if (opening.has(slug)) {
+    const head = source.split("</head>", 1)[0];
+    assert.match(head, /<link\b(?=[^>]*\brel="icon")(?=[^>]*\bhref="\/Math-site\/favicon\.svg")/, file+" missing initial tab icon");
     const {first,question} = opening.get(slug);
     const main = source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
     const tasks = [...main.matchAll(/\bdata-task-pane="([^"]+)"/g)].map(match=>match[1]);

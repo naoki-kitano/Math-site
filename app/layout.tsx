@@ -10,14 +10,9 @@ import "./mathb-statistics.css";
 import { Header, Footer } from "./components/Shell";
 import { sitePath } from "./lib/site-path";
 
-
 export const metadata: Metadata = {
   title: { default: "高校数学と中学の基礎 | MathCanvas", template: "%s | MathCanvas" },
   description: "数学I・A・II・B・III・Cと中学数学の基礎を、考え方と途中式が分かる例題・練習・復習で学ぶMathCanvas。",
-  icons: {
-    icon: sitePath("/favicon.svg"),
-    shortcut: sitePath("/favicon.svg"),
-  },
 };
 
 export default function RootLayout({
@@ -27,6 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
+      <head>
+        {/* Streamed lesson metadata can arrive after the browser has requested /favicon.ico. */}
+        <link rel="icon" type="image/svg+xml" href={sitePath("/favicon.svg")} />
+      </head>
       <body>
         <Header />{children}<Footer />
       </body>

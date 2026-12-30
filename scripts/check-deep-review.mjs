@@ -48,10 +48,14 @@ try{
    // variable font is available; a shorter explanation must not fail that check.
    await page.evaluate(()=>Promise.all([document.fonts.load('16px KaTeX_Math','x'),document.fonts.load('16px KaTeX_Main','1')]));
    const state=await page.evaluate(()=>{
+    // An invalid preload can be added by the client even when the HTML
+    // contains valid style hints. Chromium and WebKit report it differently.
+    const invalidPreloads=Array.from(document.querySelectorAll('link[rel~="preload"][as="stylesheet"]'),link=>link.href);
     const raw=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()){const n=walker.currentNode;if(n.parentElement?.closest('script,style,.katex,title,desc'))continue;if(/\$|\\[a-zA-Z]+/.test(n.textContent))raw.push(n.textContent.slice(0,100));}
-    return {raw,mathErrors:document.querySelectorAll('.math-error,.katex-error').length,overflow:document.documentElement.scrollWidth>innerWidth+1,fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family)};
+    return {invalidPreloads,raw,mathErrors:document.querySelectorAll('.math-error,.katex-error').length,overflow:document.documentElement.scrollWidth>innerWidth+1,fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family)};
    });
+   assert.deepEqual(state.invalidPreloads,[],page.url());
    assert.deepEqual(state.raw,[]);assert.equal(state.mathErrors,0);assert.equal(state.overflow,false);assert.deepEqual(errors,[]);
    assert.ok(state.fonts.includes('KaTeX_Main'));assert.ok(state.fonts.includes('KaTeX_Math'));return state;
   };
