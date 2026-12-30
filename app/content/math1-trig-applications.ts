@@ -85,17 +85,17 @@ function cuboid(a:number,b:number,h:number):Worked{
 }
 function pyramid({side,height:h}:SquarePyramid):Worked & {steps:Step[]}{
  const {half,radius,faceHeight,edge}=pyramidLengths({side,height:h});
- const prompt=m`正方形 $ABCD$ を底面とする四角錐で、一辺は $${side}$。頂点 $V$ は底面の中心 $O$ の真上にあり、$VO=${h}$ です。辺 $AB$ の中点を $M$ として、側面の高さ $VM$ と側辺 $VA$ を求めなさい。`;
+ const prompt=m`四角錐の底面は一辺 $${side}$ の正方形 $ABCD$。頂点 $V$ は中心 $O$ の真上で $VO=${h}$。$M$ は $AB$ の中点。側面の高さ $VM$ と側辺 $VA$ を求めなさい。`;
  const steps:Step[]=[
   {title:"底面を上から見る",
-   text:m`一辺 $${side}$ の正方形を縦横に二等分すると、$OM=AM=${half}$。$OA$ は直角三角形 $OMA$ の斜辺です。`,
+   text:m`正方形を縦横に二等分すると、直角をはさむ辺は $OM=AM=${half}$。`,
    tex:m`\textcolor{#936114}{OA}=\sqrt{${half}^2+${half}^2}=\textcolor{#936114}{${radius}}`,
    drawing:{kind:"pyramid-section",task:{mode:"plan",side,height:h}}},
   {title:"側面の高さ",
    text:m`$V$ は底面の中心の真上なので $VA=VB$。二等辺三角形 $VAB$ の高さは、中点 $M$ に引く $VM$ です。$VO$ は底面に垂直なので $OM$ と直角です。`,
    tex:m`VM=\sqrt{\textcolor{#176c82}{${h}}^2+\textcolor{#936114}{${half}}^2}=${faceHeight}`},
   {title:"側辺",
-   text:m`$VO$ は $OA$ とも直角です。二つの断面を $VO$ で重ねると、底辺が $OM$ から $OA$ に替わります。`,
+   text:m`二つの断面を $VO$ で重ねます。$VO$ に垂直な辺は $OM$ から $OA$ へ。`,
    tex:m`VA=\sqrt{\textcolor{#176c82}{${h}}^2+(\textcolor{#936114}{${radius}})^2}=${edge}`,
    drawing:{kind:"pyramid-section",task:{mode:"align",side,height:h}}},
  ];

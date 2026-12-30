@@ -47,7 +47,9 @@ if (!inventory.length || (slugs.size && inventory.length !== slugs.size)) {
 }
 const expectedExamples = inventory.reduce((total, lesson) => total + lesson.examples.length, 0);
 const desktop = engine==='chromium';
-const contextOptions = { ...(desktop ? {viewport:{width:1200,height:850}} : devices['iPhone 13']), locale: 'ja-JP', reducedMotion: 'reduce' };
+const reducedMotion=process.env.MATHCANVAS_REDUCED_MOTION??'reduce';
+if(!['reduce','no-preference'].includes(reducedMotion))throw Error('Invalid MATHCANVAS_REDUCED_MOTION');
+const contextOptions = { ...(desktop ? {viewport:{width:1200,height:850}} : devices['iPhone 13']), locale: 'ja-JP', reducedMotion };
 if (process.env.MATHCANVAS_VIEWPORT) {
   const [width,height] = process.env.MATHCANVAS_VIEWPORT.split('x').map(Number);
   if (!(width>0&&height>0)) throw Error('Use a viewport like 320x568');
@@ -69,6 +71,7 @@ if (resume) {
   for (const line of lines.trim().split('\n').filter(Boolean)) {
     const r = JSON.parse(line),
       lesson = inventory.find((l) => l.slug === r.slug);
+    if ((r.reducedMotion??'reduce')!==reducedMotion) throw Error('Cannot resume a different motion setting');
     if (rateAfterHint===Array.isArray(r.ratings) && !completed.has(r.slug) && r.entry && lesson && lesson.examples.length === r.exampleCount && (!fullWalk || r.finish==='help')) {
       results.push(r);
       completed.add(r.slug);
@@ -100,7 +103,7 @@ function summary() {
     subject: subject ?? 'all',
     expectedLessons: inventory.length,
     expectedExamples,
-    fullWalk,rateAfterHint,
+    fullWalk,rateAfterHint,reducedMotion,
     ratings:results.reduce((sum,r)=>sum+(r.ratings?.length??0),0),
     guided:results.reduce((sum,r)=>sum+(r.guided?.length??0),0),
     practice:results.reduce((sum,r)=>sum+(r.practice?.length??0),0),
@@ -170,7 +173,7 @@ async function worker() {
       if (used && used % 30 === 0) await newPage();
       used++;
       active = lesson.slug;
-      const row = { slug: lesson.slug, states: [], exampleCount: 0, visualExamples: 0 };
+      const row = { slug: lesson.slug, reducedMotion, states: [], exampleCount: 0, visualExamples: 0 };
       results.push(row);
       const data=bankLessons.get(lesson.slug);
       const exercises=questions.get(lesson.slug);

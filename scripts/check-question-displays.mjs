@@ -145,16 +145,35 @@ async function measureBatch(questions){
    const wide=document.documentElement.scrollWidth-innerWidth;
    if(up>2||down>2||wide>1)problem(phase,'fit',{up,down,wide});
    if(root.querySelector('.math-error,.katex-error'))problem(phase,'math');
-   // At rest both distances start at the center, and end at exactly the
-   // coordinates on the axis, even after a mobile column has narrowed.
+   // The two arrows grow from the center. Check their common origin
+   // throughout playback, then compare the tips to the outer ticks.
    for(const measure of all('.m1alg-distances')){
-    const [left,right]=[...measure.querySelectorAll('.m1alg-arrow')].map(rect);
-    const marks=[...measure.nextElementSibling.querySelectorAll('.m1alg-mark')].map(el=>{
+    const arrows=[...measure.querySelectorAll('.m1alg-arrow')];
+    const positions=()=>[...measure.nextElementSibling.querySelectorAll('.m1alg-mark')].map(el=>{
      const box=rect(el);return (box.left+box.right)/2;
     });
-    if(!left||!right||marks.length!==3||Math.max(Math.abs(left.left-marks[0]),Math.abs(left.right-marks[1]),
-      Math.abs(right.left-marks[1]),Math.abs(right.right-marks[2]))>1)
-      problem(phase,'distance-endpoints',marks);
+    if(arrows.length!==2||positions().length!==3){
+     problem(phase,'distance-markers',{arrows:arrows.length,marks:positions()});continue;
+    }
+    let previous=0;
+    const start=performance.now();
+    for(;;){
+     const [left,right]=arrows.map(rect);
+     const [a,center,b]=positions();
+     const ends=[left.left,left.right,right.left,right.right];
+     const detail={marks:[a,center,b],ends};
+     if(Math.max(Math.abs(left.right-center),Math.abs(right.left-center),Math.abs(left.width-right.width),
+       previous-left.width,a-left.left,right.right-b)>1){
+      problem(phase,'distance-motion',detail);break;
+     }
+     if(arrows.every(el=>el.style.width==='100%')){
+      if(Math.max(Math.abs(left.left-a),Math.abs(right.right-b))>1)problem(phase,'distance-endpoints',detail);
+      break;
+     }
+     if(performance.now()-start>5000){problem(phase,'distance-incomplete',detail);break;}
+     previous=left.width;
+     await frame();
+    }
    }
    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
    while(walker.nextNode()){

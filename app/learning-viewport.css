@@ -659,7 +659,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
    diagram keeps its original scale inside the wider lines of text.
    Opening the full explanation restores its full width. */
 @media(max-width:420px) and (max-height:650px){
- .focused-layout .example:where(:has(.walkthrough-visuals>.moving-figure:only-child))>p{margin-block:0 6px;line-height:1.6}
+ /* The same prompt precedes both drawings in a comparison. It should
+    keep its width and leading on a calculation between them, too. */
+ .focused-layout .example:where(:has(.walkthrough-visuals>.moving-figure:only-child,.comparison-steps))>p{margin-block:0 6px;line-height:1.6}
  .focused-layout .example .example-walkthrough:has(.walkthrough-visuals>.moving-figure:only-child) {
    & .step{padding-block:0}
    & .step p{margin-block:0}
@@ -672,6 +674,10 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 /* A long prompt can leave little room even on a tall phone. These rules
    only persist if the measured prompt, figure and controls all fit. */
 @media(max-width:759px){
+ /* The temporary spacing trial changes the prompt height. When the
+    figure arrives, useStepAlignment has already positioned this step.
+    Native scroll anchoring would shift the heading a second time. */
+ .focused-layout article.example:has(.walkthrough-visuals>.moving-figure:only-child){overflow-anchor:none}
  .focused-layout .example[data-compact-example]{
   &>p{margin-bottom:4px}
   /* The problem's own formula has space inside the KaTeX display.
@@ -698,6 +704,11 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
   & .walkthrough-current .step p{line-height:1.5}
   & .step .formula.display{margin-top:2px}
   & .walkthrough-visuals>.moving-figure{margin-top:0}
+  /* Leave the entire 44px disclosure above the dock on short screens.
+     Use the tighter scale only if the whole example then fits. */
+  @media(max-height:580px){
+   & .walkthrough-visuals>.moving-figure>svg{max-height:31svh}
+  }
   @media(min-width:360px){
    padding-inline:8px;
    & .walkthrough-visuals>.moving-figure>svg{width:calc(100% - 8px)}
@@ -705,7 +716,7 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  }
 }
 @media(max-width:359px) and (max-height:650px){
- .focused-layout .example:has(.walkthrough-visuals>.moving-figure:only-child){padding-inline:7px}
+ .focused-layout .example:has(.walkthrough-visuals>.moving-figure:only-child,.comparison-steps){padding-inline:7px}
  .focused-layout .example .walkthrough-visuals>.moving-figure:only-child{max-width:calc(100% - 10px)}
 }
 @supports (grid-template-rows:subgrid) and selector(&) {

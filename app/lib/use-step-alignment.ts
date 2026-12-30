@@ -66,6 +66,7 @@ export function useStepAlignment(
     const reference = () => root.nextElementSibling?.matches("details.original-explanation:not([open])")
       ? root.nextElementSibling.querySelector(":scope > summary") : null;
     let layoutWidth = window.innerWidth;
+    let awaitingFigure = !!(exampleAction && figure?.querySelector("[data-picture-loading]"));
     const align = (stepChanged = false) => {
       if (!root.getClientRects().length) return;
       // A new line for the save confirmation can push the whole question
@@ -86,6 +87,18 @@ export function useStepAlignment(
       const headerBottom = document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0;
       const dock = controls.getBoundingClientRect().top;
       const phoneExample = exampleAction && window.matchMedia("(max-width:759px)").matches;
+      // The 44px motion switch already includes space below its text.
+      // On short screens keep that padding available for the prompt.
+      const switchAtEnd = example && figure?.querySelector(":scope > .moving-figure:only-child > .formula-reduced:last-child");
+      const normalClearance = switchAtEnd && window.innerHeight <= 650 ? 4 : 8;
+      // A late drawing can push only the last line below the dock.
+      // Align once when it arrives, even if the drawing itself fits.
+      if (awaitingFigure && !figure?.querySelector("[data-picture-loading]")) {
+        awaitingFigure = false;
+        if (phoneExample && prompt && prompt.getBoundingClientRect().top >= headerBottom
+          && exampleAction.getBoundingClientRect().bottom > dock) stepChanged = true;
+      }
+      let useOuterPadding = false;
       // Use tighter text spacing only if it keeps the whole question,
       // diagram and disclosure together. The progress line needs 4px.
       // A figure can arrive after the initial step. Recheck the disclosure
@@ -96,18 +109,21 @@ export function useStepAlignment(
           content.getBoundingClientRect().bottom, figure?.getBoundingClientRect().bottom ?? 0)
           - prompt.getBoundingClientRect().top;
         const available = dock - headerBottom - 4;
-        if (height() > available) {
+        const needed = height();
+        if (needed > available) {
           example.setAttribute("data-compact-example", "");
           if (height() > available) example.removeAttribute("data-compact-example");
           else stepChanged = true;
+        } else {
+          // The drawing can fit above the dock with room for the progress
+          // bar but not both optional gaps. Don't scroll the entire prompt
+          // away over a few pixels or change its line breaks.
+          useOuterPadding = needed > dock - headerBottom - 8 - normalClearance;
         }
       }
-      const compactExample = phoneExample && example?.hasAttribute("data-compact-example");
+      const compactExample = useOuterPadding || (phoneExample && example?.hasAttribute("data-compact-example"));
       const top = headerBottom + (compactExample ? 4 : 8);
-      // The 44px motion switch already includes space below its text.
-      // On short screens keep that padding available for the prompt.
-      const switchAtEnd = example && figure?.querySelector(":scope > .moving-figure:only-child > .formula-reduced:last-child");
-      const clearance = compactExample ? 0 : switchAtEnd && window.innerHeight <= 650 ? 4 : 8;
+      const clearance = compactExample ? 0 : normalClearance;
       const bottom = dock - clearance;
       // Keep the entire motion switch above the fixed controls. Reclaim
       // whitespace only when scrolling as far as the title isn't enough.

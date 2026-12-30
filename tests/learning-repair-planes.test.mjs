@@ -105,7 +105,9 @@ test("a square-pyramid prompt, two diagrams and both answers use the same dimens
   };
   assert.equal(qs.length,8);
   for(const q of [example,...qs]){
-    const side=Number(q.prompt.match(/一辺は \$(\d+)\$/)?.[1]);
+    const side=Number(q.prompt.match(/底面は一辺 \$(\d+)\$ の正方形 \$ABCD\$/)?.[1]);
+    assert.match(q.prompt,/頂点 \$V\$ は中心 \$O\$ の真上/);
+    assert.match(q.prompt,/\$M\$ は \$AB\$ の中点/);
     const height=Number(q.prompt.match(/VO=(\d+)/)?.[1]);
     const [plan,face,edge]=q.steps;
     assert.deepEqual(plan.drawing,{kind:"pyramid-section",task:{mode:"plan",side,height}});
@@ -113,7 +115,8 @@ test("a square-pyramid prompt, two diagrams and both answers use the same dimens
     assert.ok(plan.text.includes(`OM=AM=${side/2}`));
     assert.match(plan.text,/二等分/);
     assert.match(face.text,/中点/);
-    assert.match(edge.text,/重ね/);
+    assert.match(edge.text,/二つの断面.*VO.*重ね/);
+    assert.match(edge.text,/VO.*垂直.*OM.*OA/);
     assert.ok(!plan.tex.includes("VM")&&!plan.tex.includes("VA")&&!face.tex.includes("VA"));
     if(q===example)continue;
     const [,vm,va]=q.answer.match(/^\$VM=([^,]+),\\ VA=([^$]+)\$/);
