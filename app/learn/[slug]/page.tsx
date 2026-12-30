@@ -5,6 +5,7 @@ import { studyUnit } from "../../content/unit-source";
 import { ProgressProvider } from "../../components/Progress";
 import { notFound } from "next/navigation";
 import LessonView from "../../components/LessonView";
+import { operationOpening } from "../../lib/lesson-operation";
 import { lessonOperations } from "../../content/lesson-operations";
 import { lessons } from "../../content/lessons";
 
@@ -20,8 +21,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function Page({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;const lesson=lessons.find(l=>l.slug===slug);
   if(!lesson)notFound();
-  const operation = lessonOperations[slug];
   return <ProgressProvider><LessonView lesson={lesson} unit={studyUnit(slug)}
     start={lessonStarts[slug]} formula={formulaCorrespondence[slug]} tables={lessonTables[slug]}
-    hasOperation={!!operation && operation !== "existing"}/></ProgressProvider>;
+    operation={operationOpening(lessonOperations[slug])}/></ProgressProvider>;
 }

@@ -6,11 +6,22 @@ import {loadContent} from '../scripts/content-module.mjs';
 import {loadDisplay,loadOperations} from '../scripts/test-display-module.mjs';
 
 const {lessons} = await loadContent('lessons');
-const {operationAnchor} = await loadContent('../lib/lesson-operation');
+const {operationAnchor,operationOpening} = await loadContent('../lib/lesson-operation');
 const {lessonOperations} = await loadOperations();
 const {MathText} = await loadDisplay('MathText');
 test('each published lesson has an authored operation or an existing demonstration', () => {
   assert.deepEqual(Object.keys(lessonOperations).sort(), lessons.map(lesson => lesson.slug).sort());
+});
+test('the text sent ahead of a drawing gives exactly its own starting conditions', () => {
+  for (const [slug, scene] of Object.entries(lessonOperations)) {
+    const opening = operationOpening(scene);
+    if (scene === 'existing') {
+      assert.equal(opening, undefined, slug);
+      continue;
+    }
+    assert.deepEqual(opening, {title:scene.title, frames:[scene.frames[0]]}, slug);
+    assert.deepEqual(JSON.parse(JSON.stringify(opening)), opening, slug);
+  }
 });
 test('a link to the operation never opens an unrelated prerequisite supplement', () => {
   for (const lesson of lessons) {

@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import type { LessonOperation } from "../lib/lesson-operation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { LessonOperation, OperationOpening } from "../lib/lesson-operation";
 import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 import { MathText } from "./MathText";
@@ -54,30 +54,30 @@ function OperationDrawing({
   );
 }
 
-export default function OperationPlayer({
-  slug,
+// Keep the same heading, math typesetting and controls while waiting
+// for a diagram, following a failed request and during playback.
+export function OperationPanel({
   operation,
-  onBack,
-  onContinue,
-  onProgressChange,
-}: Props) {
-  const [stage, setStage] = useState(0);
-  const {system:systemReduce, reduced, setManual:setManualReduce} = useFigureMotion();
+  slug,
+  stage = 0,
+  drawing,
+  children,
+}: {
+  operation: OperationOpening;
+  slug?: string;
+  stage?: number;
+  drawing: ReactNode;
+  children: ReactNode;
+}) {
   const panel = useRef<HTMLElement>(null);
-  const last = operation.frames.length - 1;
   useStepAlignment(panel, stage, true, true);
-
-  const go = (next: number) => {
-    setStage(next);
-    onProgressChange(next / last);
-  };
   return (
     <article
       ref={panel}
       className="panel lesson-operation"
       data-operation={slug}
-      data-stage={stage}
-      data-last={last}
+      data-stage={slug ? stage : undefined}
+      data-last={slug ? operation.frames.length - 1 : undefined}
     >
       <h2>
         <MathText text={operation.title} />
@@ -94,12 +94,35 @@ export default function OperationPlayer({
             </p>
           ))}
         </div>
-        <OperationDrawing
-          operation={operation}
-          stage={stage}
-          reduced={reduced}
-        />
+        {drawing}
       </div>
+      {children}
+    </article>
+  );
+}
+
+export default function OperationPlayer({
+  slug,
+  operation,
+  onBack,
+  onContinue,
+  onProgressChange,
+}: Props) {
+  const [stage, setStage] = useState(0);
+  const {system:systemReduce, reduced, setManual:setManualReduce} = useFigureMotion();
+  const last = operation.frames.length - 1;
+
+  const go = (next: number) => {
+    setStage(next);
+    onProgressChange(next / last);
+  };
+  return (
+    <OperationPanel
+      operation={operation}
+      slug={slug}
+      stage={stage}
+      drawing={<OperationDrawing operation={operation} stage={stage} reduced={reduced} />}
+    >
       <LearningStepControls
         onPrevious={stage > 0 ? () => go(stage - 1) : onBack}
         onNext={stage < last ? () => go(stage + 1) : onContinue}
@@ -114,6 +137,6 @@ export default function OperationPlayer({
           動きを減らす
         </label>
       )}
-    </article>
+    </OperationPanel>
   );
 }

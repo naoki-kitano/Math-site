@@ -1,10 +1,10 @@
 "use client";
-import {PictureStep} from "./PictureStatus";
+import {PictureFrame,PictureStep} from "./PictureStatus";
 import {loadPicture} from "./pictures/load-picture";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { Lesson } from "../content/lessons";
-import type { OperationMap } from "../lib/lesson-operation";
-import OperationPlayer from "./LessonOperation";
+import type { OperationMap, OperationOpening } from "../lib/lesson-operation";
+import OperationPlayer, { OperationPanel } from "./LessonOperation";
 
 type Subject = NonNullable<Lesson["subject"]>;
 type Props = Omit<ComponentProps<typeof OperationPlayer>, "operation">;
@@ -34,8 +34,18 @@ export function preloadOperation(subject:Subject) {
 }
 export default function SubjectOperation({
   subject,
+  opening,
   ...props
-}: Props & { subject: Subject }) {
+}: Props & { subject: Subject; opening: OperationOpening }) {
   const {Picture} = players[subject];
-  return <PictureStep><Picture {...props} /></PictureStep>;
+  const frame = (status: ReactNode, controls: ReactNode) => (
+    <OperationPanel operation={opening} drawing={status}>{controls}</OperationPanel>
+  );
+  return (
+    <PictureStep>
+      <PictureFrame.Provider value={frame}>
+        <Picture {...props} />
+      </PictureFrame.Provider>
+    </PictureStep>
+  );
 }

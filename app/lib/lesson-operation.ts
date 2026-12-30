@@ -13,3 +13,12 @@ export type LessonOperation = {
 
 /** Some lessons already teach the operation with their own interactive diagram. */
 export type OperationMap = Record<string, LessonOperation | "existing">;
+
+// Before the subject module arrives, give the learner the same starting
+// conditions. Do not send the drawing function or any later conclusions.
+export type OperationOpening = Pick<LessonOperation, "title" | "frames">;
+
+export function operationOpening(scene: OperationMap[string]): OperationOpening | undefined {
+  if (!scene || scene === "existing") return;
+  return { title: scene.title, frames: scene.frames.slice(0, 1) };
+}

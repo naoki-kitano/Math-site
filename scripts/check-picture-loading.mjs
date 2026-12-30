@@ -19,6 +19,7 @@ const saved=JSON.stringify({version:1,attempts:[{
 }]});
 async function check(slug,hash,chunk,mode,missing=chunk){
   const opening=!hash;
+  const operation=hash==="math-operation";
   const page=await browser.newPage({viewport:{width:320,height:568},reducedMotion:"reduce",locale:"ja-JP"});
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
@@ -53,25 +54,26 @@ async function check(slug,hash,chunk,mode,missing=chunk){
   const reading=()=>current.evaluate(pane=>{
     const text=selector=>[...pane.querySelectorAll(selector)]
       .find(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden")?.textContent?.trim();
+    if(pane.id==="math-operation")return [text("h2"),text(".operation-captions p")];
     const given=text(".mathi-interval-domain,.mathi-translation-formula,.concept-explorer .formula.display");
     return [text("h3"),text("p:not([data-picture-loading])"),...(given?[given]:[])];
   });
   let before;
   const waitForPicture=()=>opening
     ?page.waitForFunction(()=>window.openingPicture.ready)
-    :current.locator(hash==="basics"?".mb-seq-indices:visible":"svg:visible").first().waitFor();
+    :current.locator(operation?"[data-operation] .operation-drawing svg:visible":hash==="basics"?".mb-seq-indices:visible":"svg:visible").first().waitFor();
   const url=base+"/learn/"+slug+extension+(hash?"#"+hash:"");
   try{
     await page.goto(url,{waitUntil:"domcontentloaded"});
-    if(opening){
-      await page.locator("main:not([data-resolving-lesson]) #basics").waitFor();
+    if(opening||operation){
+      await page.locator("main:not([data-resolving-lesson]) #"+(hash||"basics")).waitFor();
       await current.locator(mode==="offline"?"[data-picture-failure]":"[data-picture-loading]").waitFor();
       before=await reading();
       assert.ok(before.every(Boolean),slug+" missing reading before the diagram");
       if(["m1-interval-extrema","m1-parabola-translation","jr-linear-equation"].includes(slug)){
         assert.equal(before.length,3,slug+" missing equation while waiting");
       }
-      assert.equal(await current.locator(".step-previous:visible").count(),0);
+      assert.equal(await current.locator(".step-previous:visible").count(),operation?1:0);
     }
     if(mode==="offline"){
       const notice=current.locator("[data-picture-failure]");
@@ -127,9 +129,11 @@ async function check(slug,hash,chunk,mode,missing=chunk){
     assert.equal(page.url(),url);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),STORAGE_KEY),saved);
-    if(opening){
+    if(opening||operation){
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       assert.deepEqual(await reading(),before,slug+" changed the opening question");
+    }
+    if(opening){
       const sequence=await page.evaluate(()=>window.openingPicture);
       assert.ok(!sequence.early&&sequence.ready&&!sequence.lost&&!sequence.vanished,slug+" "+JSON.stringify(sequence));
     }

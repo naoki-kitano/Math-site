@@ -17,7 +17,7 @@ import MathBSimulation from "./MathBSimulation";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import Link from "./SiteLink";
 import { chapters, subjectForChapter,subjectPath } from "../content/chapters";
-import {operationAnchor} from "../lib/lesson-operation";
+import {operationAnchor,type OperationOpening} from "../lib/lesson-operation";
 import {afterRepair,firstPracticeGroup,lessonPath,lessonQueue,practiceForGroup,type AfterRepair} from "../lib/lesson-layout";
 import {useProgress} from "./Progress";
 import {LessonQueue} from "./LessonQueue";
@@ -43,7 +43,7 @@ import {panels,preloadPanels} from "./pictures/library";
 import {conceptKinds,visualExplorer,lessonPanels} from "../lib/lesson-pictures";
 
 const {ConceptExplorer,VisualLessonExplorer,ParabolaExplorer,UnitCircleExplorer,UnitCircleCoordinates}=panels;
-type LessonProps={lesson:Lesson;hasOperation?:boolean;formula?:FormulaLesson;tables?:MathTableData[];start?:LessonStart};
+type LessonProps={lesson:Lesson;operation?:OperationOpening;formula?:FormulaLesson;tables?:MathTableData[];start?:LessonStart};
 
 // A static lesson file always contains its first task. A fragment may instead
 // point to a later task or back from help. Mark only this script before paint,
@@ -62,7 +62,8 @@ export default function LessonView({unit,...props}:LessonProps&{unit:StudyUnit})
   </>;
 }
 
-function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonProps) {
+function LessonContent({lesson,operation,formula,tables,start}:LessonProps) {
+  const hasOperation=!!operation;
   const {knownExercise,knownReviewOf,exerciseById,exercises,diagnosticTarget,validDiagnosticTrail}=useMaterials();
   const subject=subjectForChapter(lesson.chapter),hasFormula=!!formula;
   useEffect(()=>{
@@ -229,8 +230,8 @@ function LessonContent({lesson,hasOperation=false,formula,tables,start}:LessonPr
       </details>):start&&<>{!hasFormula&&!hasPacedVisual&&<p className="start-check"><MathText text={start.check}/></p>}<details className="supplement original-explanation"><summary>定義・公式とその根拠を読む</summary>{lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}<p><MathText text={lesson.rule}/></p></details></>}
       {!collectFormulaNotes&&subject!=="数学B"&&<LessonTables tables={tables} folded/>}
     </PictureStep></section>}
-    {hasOperation&&show("operation")&&<section className="block task-pane" id={operationAnchor} data-task-pane="operation" hidden={task!=="operation"}>
-      <SubjectOperation key={lesson.slug} slug={lesson.slug} subject={subject} {...flowFor("operation")}/>
+    {operation&&show("operation")&&<section className="block task-pane" id={operationAnchor} data-task-pane="operation" hidden={task!=="operation"}>
+      <SubjectOperation opening={operation} key={lesson.slug} slug={lesson.slug} subject={subject} {...flowFor("operation")}/>
     </section>}
     {lesson.examples.map((e,i)=>{
       const figure={slug:lesson.slug,index:i,exampleId:e.id};

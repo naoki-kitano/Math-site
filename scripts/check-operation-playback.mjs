@@ -17,12 +17,14 @@ const engine=env.MATHCANVAS_ENGINE??'webkit';
 const [width,height]=(env.MATHCANVAS_VIEWPORT??'320x568').split('x').map(Number);
 const base=(env.MATHCANVAS_CHECK_URL??'http://localhost:3000').replace(/\/$/,'');
 const ext=env.MATHCANVAS_STATIC==='1'?'.html':'';
+const hold=env.MATHCANVAS_HOLD_PICTURE==="1";
+if(hold)assert.ok(ext,"Hold the subject script in a Pages build");
 const dir=env.MATHCANVAS_SCREENSHOTS??`outputs/playback-${engine}-${width}-${height}`;
 const file=dir+'/operations.jsonl';
 await mkdir(dir,{recursive:true});
 if(env.MATHCANVAS_RESUME!=='1')await writeFile(file,'');
 const results=(await readFile(file,'utf8')).split('\n').filter(Boolean).map(JSON.parse);
-assert.ok(results.every((r,i)=>r.slug===targets[i]?.slug&&r.base===base&&r.engine===engine&&r.width===width&&r.height===height));
+assert.ok(results.every((r,i)=>r.slug===targets[i]?.slug&&r.base===base&&r.engine===engine&&r.width===width&&r.height===height&&!!r.held===hold));
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)('playwright');
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 const errors=[];
@@ -63,8 +65,40 @@ function setup(){
   };
   return {slug:root.dataset.operation,last:Number(root.dataset.last)};
 }
+// Leave just the subject drawing in flight. The first explanation should
+// already be readable and the back action must remain available.
+async function openOperation(page,url,slug,caption){
+  if(!hold){
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    return;
+  }
+  const gate=Promise.withResolvers();
+  const subjectScript=/\/operations-(?:jr|i|ii|iii|a|b|c)-[\w-]+\.js$/;
+  await page.route(subjectScript,async route=>{
+    await gate.promise;
+    await route.continue();
+  });
+  try{
+    await Promise.all([
+      page.waitForRequest(subjectScript),
+      page.goto(url,{waitUntil:'domcontentloaded'}),
+    ]);
+    const pane=page.locator('[data-task-pane="operation"]:not([hidden])');
+    await pane.locator('[data-picture-loading]').waitFor();
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    });
+    const state=await page.evaluate(inspectDisplay,{kind:'operation-0'});
+    assert.equal(state.caption,caption.replace(/\s/g,''),slug+' first explanation while loading');
+    assert.deepEqual(state.failures,[],slug+' while loading '+JSON.stringify(state.failures));
+    assert.ok(state.slot&&await pane.locator('.step-next').isDisabled(),slug+' enabled before the drawing arrived');
+    assert.ok(await pane.locator('.step-previous').isEnabled(),slug+' back action');
+    return {slot:state.slot,title:await pane.locator('h2').textContent()};
+  }finally{gate.resolve();}
+}
 async function inspect(page,{slug,captions}){
-  await page.goto(base+'/learn/'+slug+ext+'#math-operation',{waitUntil:'domcontentloaded'});
+  const pending=await openOperation(page,base+'/learn/'+slug+ext+'#math-operation',slug,captions[0]);
   await page.waitForFunction(()=>document.querySelector('[data-task-pane="operation"]:not([hidden]) [data-operation] .operation-drawing > *'));
   await page.evaluate(()=>document.fonts.ready);
   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+6000)));
@@ -72,7 +106,12 @@ async function inspect(page,{slug,captions}){
   const last=captions.length-1;
   assert.deepEqual(await page.evaluate(setup),{slug,last});
   const issues=[],candidates=[],samples=[];
-  let first,button;
+  let first,button=pending?.slot;
+  if(pending){
+    const pane=page.locator('[data-task-pane="operation"]:not([hidden])');
+    assert.ok(pending.title&&await pane.locator('h2').textContent()===pending.title,slug+' title changed');
+    assert.ok(await pane.locator('.step-next').isEnabled(),slug+' ready drawing');
+  }
   async function sample(stage){
     const read=await page.evaluate(()=>window.readMotion());
     const view=await page.evaluate(inspectDisplay,{kind:'operation-'+stage,diagram:slug});
@@ -120,24 +159,22 @@ async function inspect(page,{slug,captions}){
     from=to;
   }
   await page.clock.resume();
-  return {slug,base,engine,width,height,stops:captions.length,transitions:2*last,samples,candidates,issues};
+  return {slug,base,engine,width,height,held:!!pending,stops:captions.length,transitions:2*last,samples,candidates,issues};
 }
 
 try{
-  const context=await browser.newContext({...(width<760?devices['iPhone 13']:{}),
-    viewport:{width,height},deviceScaleFactor:1,locale:'ja-JP',reducedMotion:'no-preference'});
-  await context.addInitScript(installFillCheck);
-  let page,slug,installed=false;
+  let context,page,slug;
   for(const lesson of targets.slice(results.length)){
     slug=lesson.slug;
-    if(!page||results.length%20===0){
-      await page?.close();
+    // For a held request, a cached subject from the previous lesson would
+    // bypass the network, even when the page itself was loaded afresh.
+    if(!page||hold||results.length%20===0){
+      await context?.close();
+      context=await browser.newContext({...(width<760?devices['iPhone 13']:{}),
+        viewport:{width,height},deviceScaleFactor:1,locale:'ja-JP',reducedMotion:'no-preference'});
+      await context.addInitScript(installFillCheck);
       page=await context.newPage();
-      // The clock is shared by all pages in this browser context.
-      if (!installed) {
-        await page.clock.install();
-        installed=true;
-      }
+      await page.clock.install();
       page.setDefaultTimeout(90000);
       page.on('pageerror',error=>errors.push({slug,message:error.message}));
     }
@@ -149,7 +186,7 @@ try{
       console.log(results.length,slug,row.issues.length,row.candidates.length);
   }
   const sum=fn=>results.reduce((v,r)=>v+fn(r),0);
-  const counts={base,engine,version:browser.version(),width,height,lessons:results.length,stops:sum(r=>r.stops),transitions:sum(r=>r.transitions),
+  const counts={base,engine,version:browser.version(),width,height,lessons:results.length,held:results.filter(r=>r.held).length,stops:sum(r=>r.stops),transitions:sum(r=>r.transitions),
     samples:sum(r=>r.samples.length),issues:sum(r=>r.issues.length),candidates:sum(r=>r.candidates.length),errors};
   console.log(counts);
   await writeFile(dir+'/summary.json',JSON.stringify(counts,null,2));
