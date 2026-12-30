@@ -496,3 +496,39 @@ test("changing a pair of ratios changes the worked problem, trace, product and a
   }
   assert.throws(()=>workedRatio({bd:4,dc:1,ce:2,ea:3,external:true}));
 });
+
+test("coin counts include the observed column, approach the selected end and compare the unrounded estimate",async()=>{
+  const {coinSimulation,countCoinTail,upperCoinExample,lowerCoinExample,coinDecision}=await loadContent("coin-simulation");
+  const {counts,tosses,trials}=coinSimulation;
+  for(let observed=0;observed<=tosses;observed++){
+    for(const side of ["upper","lower"]){
+      const tail=countCoinTail(observed,side);
+      const included=counts.map((_,i)=>i).filter(i=>side==="upper"?i>=observed:i<=observed);
+      if(side==="lower")included.reverse();
+      assert.deepEqual(tail.bins,included);
+      assert.deepEqual(tail.frequencies,included.map(i=>counts[i]));
+      const count=included.reduce((total,i)=>total+counts[i],0);
+      assert.deepEqual([tail.count,tail.trials,tail.percent],[count,trials,100*count/trials]);
+    }
+  }
+  assert.deepEqual([upperCoinExample.bins,upperCoinExample.frequencies,upperCoinExample.count],[[9,10],[99,11],110]);
+  assert.deepEqual([lowerCoinExample.bins,lowerCoinExample.frequencies,lowerCoinExample.count],[[2,1,0],[428,105,11],544]);
+  assert.equal(coinDecision(upperCoinExample).comparison,String.raw`1.1\%\le 5\%`);
+  assert.equal(coinDecision(lowerCoinExample).comparison,String.raw`5.44\%>5\%`);
+  const at=countCoinTail(1,"upper",[38,1,1]);
+  const above=countCoinTail(1,"upper",[37,1,1]);
+  assert.match(coinDecision(at).conclusion,/疑う材料/);
+  assert.match(coinDecision(above).conclusion,/疑うには至りません/);
+  assert.throws(()=>countCoinTail(-1,"lower"));
+  assert.throws(()=>countCoinTail(11,"upper"));
+  assert.throws(()=>countCoinTail(1,"upper",[0,0]));
+  const slug="m1-hypothesis-thinking";
+  const [all,chosen,estimate]=frames(slug);
+  assert.doesNotMatch(all,/data-observation/);
+  assert.deepEqual([...chosen.matchAll(/data-observation="(\d+)"/g)].map(m=>+m[1]),upperCoinExample.bins);
+  assert.match(chosen,/99\+11\}=110/);
+  assert.match(estimate,/\\frac\{110\}\{10000\}=1\.1\\%/);
+  assert.match(frames(slug,false)[1],/visibility:hidden/);
+  assert.match(chosen,/visibility:visible/);
+  assert.deepEqual(lessons[slug].steps[3].formulas,[coinDecision(upperCoinExample).comparison]);
+});

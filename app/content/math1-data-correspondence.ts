@@ -1,7 +1,11 @@
+import {coinDecision,coinSimulation,coinThreshold,upperCoinExample} from "./coin-simulation";
 import {sameBox} from "../lib/box-samples";
 import type {FormulaLesson} from './formula-correspondence';
 import {affineRecords} from "../lib/data-motion";
 const m=String.raw;
+const {tosses}=coinSimulation;
+const {observed,trials}=upperCoinExample;
+const upperDecision=coinDecision(upperCoinExample);
 export const math1DataCorrespondence:Record<string,FormulaLesson>={
  'm1-correlation-causality':{title:'気温ごとに同じ点を見る',goal:'',check:'',steps:[
   {label:'全体の傾向',text:m`架空の $6$ 日間の記録です。一点が一日を表します。全体では、アイスがよく売れた日ほどプールの来場者も多く見えます。`,formulas:[],diagram:{kind:'m1-data-weather',stage:0,animated:false}},
@@ -75,13 +79,13 @@ export const math1DataCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'm1-hypothesis-thinking':{
-  title:'表が出やすいと言えるか',goal:'仮定の下での珍しさを調べます。',check:m`各回は独立、表の確率は $\frac12$ と仮定。表が多い側の割合が $5\%$ 以下なら仮定を疑うと先に決めます。`,
+  title:'表が出やすいと言えるか',goal:'仮定の下での珍しさを調べます。',check:m`各回は独立、表の確率は $\frac12$ と仮定。表が多い側の割合が $${coinThreshold}\%$ 以下なら仮定を疑うと先に決めます。`,
   steps:[
-   {label:'仮定の下で繰り返す',text:m`コインを $10$ 回投げると表が $9$ 回。$10$ 回を $1$ 試行とし、計算機で $10000$ 試行します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:0}},
-   {label:'観測以上を数える',text:m`表が $10$ 回中 $9$ 回。表が多い側を調べるので、$9$ 回の $99$ 組に $10$ 回の $11$ 組も足します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:1,animated:true}},
-   {label:'全試行に占める割合',text:m`表が $9$ 回以上の試行数を $10000$ で割り、仮定の下での確率を推定します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:2}},
-   {label:'事前の基準で判断する',text:m`$1.1\%$ は事前の基準 $5\%$ 以下なので、仮定を疑う材料になります。仮定が必ず誤りだと断言する結果ではありません。`,formulas:[m`1.1\%\le5\%`]},
-   {label:'結論の意味',text:'調べたのは、仮定が正しいとしたときのデータの珍しさです。仮定が正しい確率を計算したのではありません。また、基準に達しなくても仮定が正しいと証明されたことにはなりません。',formulas:[]}
+   {label:'仮定の下で繰り返す',text:m`コインを $${tosses}$ 回投げて表が $${observed}$ 回。$${tosses}$ 回を $1$ 組とし、計算機で $${trials}$ 組を試します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:0}},
+   {label:'観測以上を数える',text:m`表が出たのは $${observed}$ 回。表が多い側を調べるので、$${tosses}$ 回の組も数えます。`,formulas:[],diagram:{kind:'m1-data-tail',stage:1,animated:true}},
+   {label:'全試行に占める割合',text:m`表が $${observed}$ 回以上の組数を全 $${trials}$ 組で割り、仮定の下での確率を推定します。`,formulas:[],diagram:{kind:'m1-data-tail',stage:2}},
+   {label:'事前の基準で判断する',text:upperDecision.conclusion,formulas:[upperDecision.comparison]},
+   {label:'結論の意味',text:m`推定したのは、公平なコインで表が $${observed}$ 回以上出る確率です。この割合から、コインが公平である確率は分かりません。`,formulas:[]}
   ]
  },
 };

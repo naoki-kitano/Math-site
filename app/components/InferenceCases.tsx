@@ -2,20 +2,24 @@
 import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {phase} from "../lib/chapter-geometry";
 import {useSweep} from "../lib/use-figure-motion";
-import {coinSimulation} from "../content/coin-simulation";
+import {coinSimulation,lowerCoinExample,upperCoinExample} from "../content/coin-simulation";
 
 export type InferenceTask={mode:"lower"|"groups"|"replace"};
 const ink="#183452",teal="#176c82",gold="#936114",muted="#aac0c8";
 
 // Start at the observation and add the remaining columns on the side
 // specified by the question. Both tails use the same simulated results.
+// A frequency becomes readable when its column is completely highlighted.
+const labelAt=(i:number)=>.31+.28*i;
+export const upperSumAt=labelAt(upperCoinExample.bins.length-1);
 export function CoinTail({side,t}:{side:"all"|"upper"|"lower";t:number}){
-  const low=side==="lower",base=155,unit=.052,X=(i:number)=>77+25*i;
-  const counts=coinSimulation.counts;
-  const bounds=low?[2,1,0]:side==="upper"?[9,10]:[];
-  const message=low?"表が 2 回以下の組を選ぶ。":side==="upper"?"表が 9 回以上の組を選ぶ。":"";
+  const base=155,unit=.052,X=(i:number)=>77+25*i;
+  const {counts,trials,tosses}=coinSimulation;
+  const selection=side==="lower"?lowerCoinExample:side==="upper"?upperCoinExample:null;
+  const bounds=selection?.bins??[];
+  const message=selection?`表が ${selection.observed} 回${side==="lower"?"以下":"以上"}の組を選ぶ。`:"";
   return <svg data-time={t} role="img" viewBox="0 0 360 222"
-    aria-label={"硬貨を 10 回ずつ投げた 1 万組の計算機実験。"+message+bounds.map(k=>`表 ${k} 回は ${counts[k]} 組。`).join("")}>
+    aria-label={`硬貨を ${tosses} 回ずつ投げた ${trials} 組の計算機実験。`+message+bounds.map(k=>`表 ${k} 回は ${counts[k]} 組。`).join("")}>
     <Label x={31} y={17} words="組数" width={59} color={ink}/>
     <Label x={204} y={206} words="表の回数" width={130} color={ink}/>
     {[1000,2000].map(v=><g key={v}>
@@ -24,7 +28,7 @@ export function CoinTail({side,t}:{side:"all"|"upper"|"lower";t:number}){
     </g>)}
     <path d="M59 21V155H344" stroke={ink} strokeWidth="2" fill="none"/>
     {counts.map((count,i)=>{
-      const pos=bounds.indexOf(i),p=pos<0?0:phase(t,.02+.28*pos,.31+.28*pos),height=count*unit;
+      const pos=bounds.indexOf(i),p=pos<0?0:phase(t,.02+.28*pos,labelAt(pos)),height=count*unit;
       return <g key={i}>
         <rect data-bin={i} x={X(i)-10} y={base-height} width={20} height={height}
           fill={teal} opacity={side==="all"||pos>=0?1:1-.66*t}/>

@@ -29,9 +29,18 @@ async function read(panel) {
   await window.waitForVisiblePictures();
   await document.fonts.ready;
   const frame=()=>new Promise(requestAnimationFrame);
-  await frame();
-  await frame();
+  // A native fragment jump and a newly resolved drawing can arrive on
+  // consecutive frames. Measure after the panel and its dock have settled.
   const box=node=>node.getBoundingClientRect();
+  const position=()=>[box(panel).top,box(panel).height,box(panel.querySelector(".learning-step-controls")).top];
+  let last=position(),steady=0;
+  for(let n=0;n<12&&steady<3;n++){
+    await frame();
+    const current=position();
+    steady=current.every((value,i)=>Math.abs(value-last[i])<.5)?steady+1:0;
+    last=current;
+  }
+  if(steady<3)throw Error("Unstable formula panel");
   const title=box(panel.querySelector(":scope > h3"));
   const body=box(panel.querySelector("[data-step-content]"));
   const nav=box(panel.querySelector(".learning-step-controls"));

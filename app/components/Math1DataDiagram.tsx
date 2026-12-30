@@ -4,8 +4,8 @@ import Math1DataPlot from './Math1DataPlot';
 import {MathLabel} from "./math-one-operations/drawing";
 import {useSweep} from "../lib/use-figure-motion";
 import {affineRecords,transformRecord} from "../lib/data-motion";
-import {CoinTail} from "./InferenceCases";
-import {coinSimulation} from '../content/coin-simulation';
+import {CoinTail,upperSumAt} from "./InferenceCases";
+import {upperCoinExample} from '../content/coin-simulation';
 
 const m=String.raw;
 const Values=({values,selected=[]}:{values:number[];selected?:number[]})=><div className="m1-data-values">{values.map((v,i)=><span className={selected.includes(i)?'m1-data-selected':''} key={i}><Formula tex={String(v)}/></span>)}</div>;
@@ -103,11 +103,13 @@ function BoxLimits({stage}:{stage:number}){
 }
 function Tail({stage,reduce}:{stage:number;reduce:boolean}){
  const t=useSweep(reduce||stage!==1,1720);
- const {counts,trials}=coinSimulation,selected=counts[9]+counts[10];
+ const {frequencies,count,trials,percent}=upperCoinExample;
  return <div className="m1-data-tail">
   <CoinTail side={stage===0?"all":"upper"} t={t}/>
-  {stage===1&&<Formula tex={m`${counts[9]}+${counts[10]}=${selected}`} display/>}
-  {stage>=2&&<Formula tex={m`\frac{${selected}}{${trials}}=${selected*100/trials}\%`} display/>}
+  {stage===1&&<div style={{visibility:t>=upperSumAt?"visible":"hidden"}}>
+   <Formula tex={m`\textcolor{#936114}{${frequencies.join("+")}}=${count}`} display/>
+  </div>}
+  {stage>=2&&<Formula tex={m`\frac{${count}}{${trials}}=${percent}\%`} display/>}
  </div>;
 }
 const visitors:[number,number][]=[[1,2],[2,1],[3,2],[6,7],[7,6],[8,7]];

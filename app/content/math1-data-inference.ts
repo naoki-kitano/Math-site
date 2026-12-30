@@ -1,13 +1,12 @@
 import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,sum,staged} from "./math1-data-authoring";
 import type {Worked} from "./math1-topic";
-import {coinSimulation} from "./coin-simulation";
+import {coinDecision,coinSimulation,coinThreshold,countCoinTail,lowerCoinExample,upperCoinExample} from "./coin-simulation";
 export {coinSimulation,simulateFairCoins} from "./coin-simulation";
 export const coinModel=m`硬貨を $10$ 回投げます。表の確率は $\frac12$、各回は互いに独立と仮定します。`;
-export const coinAssumption=m`表の確率 $\frac12$、各回は互いに独立と仮定し、$10$ 回投げる試行を計算機で $10000$ 回まねました。仮想実験の度数なので、やり直すと変わることがあります。`;
-export const coinRule=m`実験前に「表が出やすいか」を調べると決め、観測以上の回数を数えます。その割合が $5\%$ 以下なら仮定を疑う、という基準も事前に決めます。`;
+export const coinAssumption=m`表の確率 $\frac12$、各回は互いに独立と仮定し、$10$ 回投げる試行を計算機で $${coinSimulation.trials}$ 回まねました。仮想実験の度数なので、やり直すと変わることがあります。`;
+export const coinRule=m`実験前に「表が出やすいか」を調べると決め、観測以上の回数を数えます。その割合が $${coinThreshold}\%$ 以下なら仮定を疑う、という基準も事前に決めます。`;
 function upperTail(observed:number):Worked{
- const relevant=coinSimulation.counts.slice(observed);
- const count=sum(relevant), {trials}=coinSimulation;
+ const {frequencies:relevant,count,trials,percent}=countCoinTail(observed,"upper");
  // Keep the observation separate from both tails. The same simulation
  // also draws the full histogram. No rounded percentages are added here.
  const bins=[m`0\sim${observed-1}`,String(observed)];
@@ -21,38 +20,40 @@ function upperTail(observed:number):Worked{
  const steps=[
   {title:"どこから数えるか",text:m`表が出やすいかを調べるので、表が $${observed}$ 回の組と、それより多い組を数えます。`},
   {title:"該当する組の数",text:observed===10?m`表が $10$ 回の $${count}$ 組だけです。`:m`表が $${observed}$ 回の組と、それより多い組を合わせて $${relevant[0]}+${larger}=${count}$ 組です。`},
-  {title:"全体に占める割合",text:m`実験で表が $${observed}$ 回以上出た割合は $\frac{${count}}{${trials}}=${count/trials}=${count/100}\%$。これを、仮定の下で表が $${observed}$ 回以上出る確率の推定値とします。`},
+  {title:"全体に占める割合",text:m`実験で表が $${observed}$ 回以上出た割合は $\frac{${count}}{${trials}}=${count/trials}=${percent}\%$。これを、仮定の下で表が $${observed}$ 回以上出る確率の推定値とします。`},
  ];
  return staged(w(m`${coinModel} 実際には表が $${observed}$ 回。仮定の下での計算機実験 $${trials}$ 組のうち、観測結果と同じか、より表に偏った組の割合は？ ${frequencies}`,
-  m`$\frac{${count}}{${trials}}=${count/100}\%$。`,
+  m`$\frac{${count}}{${trials}}=${percent}\%$。`,
   "観測した回数と同じ組は、どちら側に含めますか。",steps.map(s=>s.text).join('\n')),steps);
 }
-const tails=skill("simulation-tail","同程度以上に極端な結果を数える",coinAssumption+" "+coinRule,upperTail(9),[upperTail(7),upperTail(8),upperTail(10),upperTail(6),upperTail(5),upperTail(4)]);
+const tails=skill("simulation-tail","同程度以上に極端な結果を数える",coinAssumption+" "+coinRule,upperTail(upperCoinExample.observed),[upperTail(7),upperTail(8),upperTail(10),upperTail(6),upperTail(5),upperTail(4)]);
 type DecisionCase={rare:number;total:number};
-const lowerCounts=coinSimulation.counts.slice(0,3);
-const lowerTotal=sum(lowerCounts),trials=coinSimulation.trials;
+// The drawing walks down from the observation. The table reads from 0 up.
+const lowerCounts=[...lowerCoinExample.frequencies].reverse();
+const {count:lowerTotal,trials,percent:lowerPercent}=lowerCoinExample;
 const lowerTable=m`$\begin{array}{r|cccc}\text{回数}&0&1&2&3\sim10\\\text{組数}&${lowerCounts.join("&")}&${trials-lowerTotal}\end{array}$`;
 tails.example={title:"どちら側を数える？",prompt:m`硬貨を $10$ 回投げると表は $2$ 回。表の確率 $\frac12$、各回独立と仮定した計算機実験で、表が同じかさらに少ない組は何％ですか。 ${lowerTable}`,steps:[
   {title:"",text:m`表が $2$ 回の組に、$1$ 回と $0$ 回も足します。`,tex:m`${lowerCounts.join("+")}=${lowerTotal}`,drawing:{kind:"inference-cases",task:{mode:"lower"}}},
-  {title:"",text:m`表が $2$ 回以下の $${lowerTotal}$ 組を、実験した全 $${trials}$ 組で割ります。`,tex:m`\frac{${lowerTotal}}{${trials}}=${lowerTotal/trials}=${100*lowerTotal/trials}\%`},
+  {title:"",text:m`表が $2$ 回以下の $${lowerTotal}$ 組を、実験した全 $${trials}$ 組で割ります。`,tex:m`\frac{${lowerTotal}}{${trials}}=${lowerTotal/trials}=${lowerPercent}\%`},
 ]};
 export const decisionCases:DecisionCase[]=[{rare:18,total:1000},{rare:120,total:1000},{rare:8,total:400},{rare:160,total:2000},{rare:12,total:1000},{rare:90,total:500}];
 function decision(c:DecisionCase):Worked{
- const reject=c.rare/c.total<=0.05;
+ const reject=100*c.rare<=coinThreshold*c.total;
  const percent=100*c.rare/c.total;
  const conclusion=reject
-  ?m`$${percent}\%\le 5\%$ なので、仮定を疑う材料になります。偶然でも起こるため、仮定が誤りとは断定できません。`
-  :m`$${percent}\%>5\%$ なので、仮定を疑うには不十分です。偏りを見逃すこともあり、仮定が正しいとも断定できません。`;
+  ?m`$${percent}\%\le ${coinThreshold}\%$ なので、仮定を疑う材料になります。偶然でも起こるため、仮定が誤りとは断定できません。`
+  :m`$${percent}\%>${coinThreshold}\%$ なので、仮定を疑うには不十分です。偏りを見逃すこともあり、仮定が正しいとも断定できません。`;
  const steps=[
   {title:"観測以上の割合",text:m`表が観測以上に出た $${c.rare}$ 組を、実験した全 $${c.total}$ 組で割ります。$\frac{${c.rare}}{${c.total}}=${c.rare/c.total}=${percent}\%$。`},
   {title:"事前の基準と比べる",text:conclusion},
  ];
- return staged(w(m`${coinModel} 表が観測以上に出る割合が $5\%$ 以下なら仮定を疑うと先に決めました。仮定の下での計算機実験 $${c.total}$ 組中、該当は $${c.rare}$ 組。何が言えて、何を断定できませんか。`,conclusion,"観測以上の割合と、事前の基準を比べます。",steps.map(s=>s.text).join('\n')),steps);
+ return staged(w(m`${coinModel} 表が観測以上に出る割合が $${coinThreshold}\%$ 以下なら仮定を疑うと先に決めました。仮定の下での計算機実験 $${c.total}$ 組中、該当は $${c.rare}$ 組。何が言えて、何を断定できませんか。`,conclusion,"観測以上の割合と、事前の基準を比べます。",steps.map(s=>s.text).join('\n')),steps);
 }
-const decisions=skill("simulation-decision","基準に照らして判断する",m`基準は結果を見る前に決めます。仮定の下での珍しさを判断しているのであって、「仮定が真である確率」を求めているのではありません。シミュレーションの割合は近似なので、基準の近くでは回数や不確かさも慎重に検討します。`,decision({rare:110,total:10000}),decisionCases.map(decision));
+const decisions=skill("simulation-decision","基準に照らして判断する",m`基準は結果を見る前に決めます。仮定の下での珍しさを判断しているのであって、「仮定が真である確率」を求めているのではありません。シミュレーションの割合は近似なので、基準の近くでは回数や不確かさも慎重に検討します。`,decision({rare:upperCoinExample.count,total:upperCoinExample.trials}),decisionCases.map(decision));
 decisions.why=coinModel+" "+decisions.why;
-decisions.example={title:"先に決めた基準と比べる",prompt:m`表の確率 $\frac12$、各回独立と仮定します。表が少ない側の割合が $5\%$ 以下なら仮定を疑うと決め、結果は $10$ 回中 $2$ 回が表。仮定の下で $2$ 回以下は $${trials}$ 組中 $${lowerTotal}$ 組です。どう判断しますか。`,steps:[
-  {title:"",text:m`割合は基準を超えるので、仮定を疑うには至りません。公平だと証明されたわけでもありません。`,tex:m`\frac{${lowerTotal}}{${trials}}=${100*lowerTotal/trials}\%>5\%`},
+const lowerDecision=coinDecision(lowerCoinExample);
+decisions.example={title:"先に決めた基準と比べる",prompt:m`表の確率 $\frac12$、各回独立と仮定します。表が少ない側の割合が $${coinThreshold}\%$ 以下なら仮定を疑うと決め、結果は $10$ 回中 $2$ 回が表。仮定の下で $2$ 回以下は $${trials}$ 組中 $${lowerTotal}$ 組です。どう判断しますか。`,steps:[
+  {title:"",text:lowerDecision.conclusion,tex:m`\frac{${lowerTotal}}{${trials}}=${lowerDecision.comparison}`},
 ]};
 export const hypothesisThinking=dataTopic("m1-hypothesis-thinking","仮説検定の考え方","仮定が正しければ、観測した結果以上の偏りはどのくらい起きるだろう？",[
  "「偶然のばらつきだけでも、この結果はよく起こるだろうか」と考えます。まず比較の基準となる仮定をはっきりさせます。",

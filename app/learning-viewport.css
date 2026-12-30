@@ -216,6 +216,18 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  }
 }
 
+/* Width alone makes the same drawing 40px taller on a 375px phone.
+   Reserve space for the givens and controls across the whole sequence,
+   without going below the size of the drawing at 320px. */
+@media(max-height:620px){
+ .task-pane .formula-correspondence .structure-diagram>figure.ma-grouping-scene>svg{
+  max-height:max(200px,calc(100svh - 351px));
+ }
+ .task-pane .formula-correspondence .m1-data-tail>svg{
+  max-height:max(164px,calc(100svh - 367px));
+ }
+}
+
 /* On short phones, show the summary when the opening checks are done.
    Keep the title, subject link, progress and 48px answer targets. */
 @media screen and (max-width:759px) and (max-height:740px){
