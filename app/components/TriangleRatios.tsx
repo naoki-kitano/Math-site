@@ -25,21 +25,29 @@ export function RatioTrace({task,reduced,intro}:{
   task:CevianTask;reduced:boolean;intro?:"given"|"measure";
 }){
   const givensOnly=intro==="given";
-  const t=useSweep(reduced||givensOnly,task.conclusion?4650:3300);
+  // In a paired chapter question the ratios have already been traced.
+  // Keep them on the page and draw just the lines that follow from them.
+  const showResult=task.comparePositions&&task.conclusion;
+  const t=useSweep(reduced||givensOnly,showResult?1750:task.conclusion?4650:3300);
   // On the second introductory screen the hypothesis is already drawn.
   // Keep it intact and use the whole interval to trace the three ratios.
-  const trace=intro ? .16+.84*t : task.conclusion?clamp(t/.7):t;
+  const trace=showResult?1:intro ? .16+.84*t:task.conclusion?clamp(t/.7):t;
+  const reveal=showResult?clamp(t/.88):clamp((t-.72)/.26);
   const points=ratioTriangle(task,!!intro);
   const {A,B,C,D,E,F}=points;
   const {bd,dc,ce,ea,external,given}=task;
   const paths=[[B,D,C],[C,E,A],[A,F,B]];
+  // The intersection of AD and BE has weights bd·ce : dc·ea : bd·ea
+  // at A, B and C. Show it only after the three lines meet.
+  const meeting=showResult&&!external&&reveal===1?
+    toward(A,D,1/(1+bd/(bd+dc)*(ce/ea))):null;
   const labels=[
     fraction("BD","DC")+"="+fraction(bd,dc),
     fraction("CE","EA")+"="+fraction(ce,ea),
     fraction("AF","FB")+(given?"="+fraction(given.af,given.fb):""),
   ];
   const offsets:Record<keyof typeof points,RatioPoint>={
-    A:[0,-16],B:external||intro?[-20,-8]:[-6,19],C:[18,5],
+    A:[0,-16],B:task.comparePositions?[4,20]:external||intro?[-20,-8]:[-6,19],C:[18,5],
     D:[0,19],E:[22,-9],F:external?[0,19]:[-20,-7],
   };
   const condition=external?"FはB側の延長上":"Fは辺ABの内部";
@@ -54,7 +62,7 @@ export function RatioTrace({task,reduced,intro}:{
     </g>}
     {task.conclusion&&<g data-conclusion="">
       {(external?[[F,E]]:[[A,D],[B,E],[C,F]]).map(([from,to],i)=>
-        <Segment key={i} from={from} to={to} color="#415673" progress={clamp((t-.72)/.26)}/>)}
+        <Segment key={i} from={from} to={to} color="#415673" progress={reveal} weight={showResult?3:2}/>)}
     </g>}
     {!givensOnly&&paths.map(([from,via,end],i)=>{
       // D, E, F split the trace in two. On an extension the last
@@ -72,6 +80,7 @@ export function RatioTrace({task,reduced,intro}:{
         </g>
       </g>;
     })}
+    {meeting&&<circle data-meeting="" cx={meeting[0]} cy={meeting[1]} r="5" fill={sideColors[0]} stroke="white" strokeWidth="1.5"/>}
     {(Object.keys(points) as (keyof typeof points)[]).map(name=>{
       const [x,y]=points[name],[dx,dy]=offsets[name];
       return <g key={name}>

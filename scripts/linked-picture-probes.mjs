@@ -5605,7 +5605,15 @@ export async function sampleLinked(svg,{kind,task}){
     check(all('[data-hypothesis] line').length===(given?0:external?1:3),"conclusion or hypothesis");
     const result=all("[data-conclusion] line");
     check(result.length===(task.conclusion?(external?1:3):0),"unexpected result lines");
-    const progress=Math.max(0,Math.min(1,(t-.72)/.26));
+    const paired=task.comparePositions&&task.conclusion;
+    const progress=paired?Math.min(1,t/.88):Math.max(0,Math.min(1,(t-.72)/.26));
+    const meeting=all("[data-meeting]");
+    check(meeting.length===(paired&&!external&&progress===1?1:0),"premature or missing intersection");
+    if(meeting.length){
+      const mid=[val(meeting[0],"cx"),val(meeting[0],"cy")];
+      for(const [u,v] of [[A,D],[B,E],[C,F]])compare(dist(u,mid)+dist(mid,v),dist(u,v));
+    }
+    if(paired&&external)compare(dist(F,D)+dist(D,E),dist(F,E));
     for(const [i,line] of result.entries()){
       check(given&&bd*ce*given.af===dc*ea*given.fb,"inapplicable converse");
       const [from,to]=external?[F,E]:[[A,D],[B,E],[C,F]][i];
@@ -5621,7 +5629,7 @@ export async function sampleLinked(svg,{kind,task}){
     for(const [i,[p,q,r]] of paths.entries()){
       const prefix='[data-route="'+i+'"]',ink=prefix+' [data-ratio]';
       const lines=all(prefix+' line');
-      const progress=(task.intro?3*t:((task.conclusion?Math.min(1,t/.7):t)-.16)*3/.84)-i;
+      const progress=(paired?3:task.intro?3*t:((task.conclusion?Math.min(1,t/.7):t)-.16)*3/.84)-i;
       const clamp=u=>Math.min(1,Math.max(0,u));
       compare(attr(ink,"opacity"),clamp(progress*3));
       check(required(ink+" [data-tex]").dataset.tex===readings[i],"wrong ratio");

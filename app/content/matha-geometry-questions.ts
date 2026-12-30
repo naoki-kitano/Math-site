@@ -204,7 +204,7 @@ export function compareCevaPositions(bd:number,dc:number,ce:number,ea:number){
  if(af<=fb)throw Error("A point past B requires AF longer than FB");
  const product=sideProduct(f(bd,dc),f(ce,ea),f(af,fb));
  function question(external:boolean):Q{
-  const task={...sides,external,given};
+  const task={...sides,external,given,comparePositions:true};
   const conclusion=external?
    "いえません。外点が $F$ だけなので、メネラウスの定理の逆で $D,E,F$ が一直線上です。":
    "三点とも内点なので、チェバの定理の逆から三直線が一点で交わるといえます。";
@@ -215,7 +215,8 @@ export function compareCevaPositions(bd:number,dc:number,ce:number,ea:number){
   item.steps=[
    {title:"チェバの定理の逆を使えるか",text:external?"$D,E$ は辺の内点ですが、$F$ は $B$ 側の延長上です。":"三点とも辺の内部にあります。",
     drawing:{kind:"cevian",task}},
-   {title:"比の積と分点の位置",text:item.working},
+   {title:"比の積と分点の位置",text:item.working,
+    drawing:{kind:"cevian",task:{...task,conclusion:true}}},
   ];
   item.answerInSteps=true;
   item.answerInWorking=true;

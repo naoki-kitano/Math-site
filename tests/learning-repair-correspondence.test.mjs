@@ -632,16 +632,32 @@ test("a compass drawing describes this step without naming later points or concl
 
 test("only F changes from internal to external for the chapter converse, keeping the product and side colours",async()=>{
   const {compareCevaPositions}=await loadContent("matha-geometry-questions");
+  const {RatioTrace}=await loadDisplay("TriangleRatios");
+  const diagram=(step,reduced)=>renderToStaticMarkup(React.createElement(RatioTrace,{task:step.drawing.task,reduced}));
   const {ratioTriangle,sideColors}=await loadContent("../lib/triangle-ratios");
   const {f}=await loadContent("matha-authoring");
   for(const [bd,dc,ce,ea,af,fb] of [[1,2,2,5,5,1],[2,3,3,4,2,1],[3,4,2,5,10,3]]){
     const q=compareCevaPositions(bd,dc,ce,ea);
+    const inner=ratioTriangle(q.steps[0].drawing.task);
+    const outer=ratioTriangle(q.review.steps[0].drawing.task);
+    for(const name of "ABCDE")assert.deepEqual(inner[name],outer[name]);
+    assert.notDeepEqual(inner.F,outer.F);
     for(const [external,item] of [[false,q],[true,q.review]]){
       const [first,last]=item.steps;
       assert.match(first.title,/チェバ.*逆/);
       assert.ok(item.prompt.includes(`$BD:DC=${bd}:${dc}$、$CE:EA=${ce}:${ea}$、$AF:FB=${af}:${fb}$`));
       const {task}=first.drawing;
-      assert.deepEqual(task,{bd,dc,ce,ea,external,given:{af,fb}});
+      assert.deepEqual(task,{bd,dc,ce,ea,external,given:{af,fb},comparePositions:true});
+      assert.deepEqual(last.drawing.task,{...task,conclusion:true});
+      const ratios=diagram(first,true),start=diagram(last,false),complete=diagram(last,true);
+      assert.doesNotMatch(ratios,/data-conclusion|data-meeting|一直線上|一点で交わる/);
+      assert.doesNotMatch(start,/data-meeting/);
+      assert.equal(complete.includes("data-meeting"),!external);
+      assert.ok(complete.includes(external?"一直線上":"一点で交わる"));
+      const routes=html=>[...html.matchAll(/<g data-route="(\d)">([\s\S]*?)<g data-ratio="\d" opacity="1"/g)].map(m=>m[2]);
+      assert.equal(routes(ratios).length,3);
+      assert.deepEqual(routes(start),routes(ratios));
+      assert.deepEqual(routes(complete),routes(ratios));
       const {A,B,F}=ratioTriangle(task);
       assert.equal(F[1]>B[1],external);
       assert.ok(Math.abs(Math.hypot(F[0]-A[0],F[1]-A[1])*fb-Math.hypot(F[0]-B[0],F[1]-B[1])*af)<1e-7);
