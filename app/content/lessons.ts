@@ -163,7 +163,7 @@ export type StepDrawing = {
   | {kind:"quadratic-region";task:import("../components/QuadraticRegion").QuadraticTest}
   | {kind:"quadratic-trace";task:import("../components/QuadraticTrace").TraceTask}
   | {kind:"parabola-motion";task:import("../components/ParabolaMotion").ParabolaTask}
-  | {kind:"finite-outputs";task:import("../components/FiniteOutputs").FiniteTask}
+  | {kind:"finite-outputs";task:import("../lib/finite-function").FiniteTask}
   | {kind:"logic-picture";task:import("../components/LogicPicture").LogicTask}
   | {kind:"set-columns"; task:import("../components/SetColumns").SetColumnsTask}
   | {kind:"measure-distance"; task:import("../components/MeasureDistance").DistanceTask}

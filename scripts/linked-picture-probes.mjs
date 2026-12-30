@@ -4290,19 +4290,29 @@ export async function sampleLinked(svg,{kind,task}){
     check(x>=0&&x<=task.endX+1e-12&&y>0,"substitution branch");
   }
   function finiteOutputs(t){
-    const X=x=>129+46*x,Y=y=>133-48*y;
+    const xs=task.pairs.map(p=>p[0]),ys=[...new Set(task.pairs.map(p=>p[1]))];
+    const left=Math.min(0,...xs),right=Math.max(0,...xs);
+    const low=Math.min(0,...ys),high=Math.max(0,...ys);
+    const X=x=>48+218*(x-left)/(right-left||1),Y=y=>45+124*((high-low||1)-(y-low))/(high-low||1);
     const toX=all("[data-to-x]"),toY=all("[data-to-y]");
-    check(toX.length===task.pairs.length,"missing projection to x");
-    check(toY.length===(t<.5?0:task.pairs.length),"projection to y out of order");
+    check(toX.length===xs.length,"missing projection to x");
+    check(toY.length===(t<.5?0:xs.length),"projection to y out of order");
+    const labels=all("foreignObject [data-tex]").map(n=>n.dataset.tex).sort();
+    const origin=xs.includes(0)||ys.includes(0)?"0":"O";
+    const expected=["x","y",origin,...xs.filter(Boolean).map(String),...ys.filter(Boolean).map(String)].sort();
+    check(labels.join()===expected.join(),"expected one label per projected value and one origin");
     task.pairs.forEach(([x,y],i)=>{
-      const fixed=required('[data-pair="'+x+'"] [data-fixed]');
+      const fixed=required('[data-fixed="'+x+'"]');
       compare(val(fixed,"cx"),X(x));compare(val(fixed,"cy"),Y(y));
       compare(val(toX[i],"cx"),X(x));compare(val(toX[i],"cy"),Y(y*Math.max(1-2*t,0)));
       if(t>=.5){
         compare(val(toY[i],"cy"),Y(y));compare(val(toY[i],"cx"),X(x*(2-2*t)));
       }
     });
-    if(t===1)check(new Set(toY.map(dot=>val(dot,"cy"))).size===2,"equal outputs must coincide");
+    if(t===1){
+      check(new Set(toX.map(dot=>val(dot,"cx"))).size===xs.length,"one input per point");
+      check(new Set(toY.map(dot=>val(dot,"cy"))).size===ys.length,"equal outputs must coincide");
+    }
   }
   function logicPicture(t){
     const slide=(lo,hi)=>{

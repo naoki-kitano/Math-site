@@ -134,6 +134,45 @@ test('chapter sections retain critical variants and choices do not name the meth
  assert.equal(negative.answer,'$x=2\\pm\\sqrt{7}$。');
  assert.equal(formulas.find(e=>e.id.endsWith('quadratic-formula-8-v1')).answer,'$x=\\frac{1\\pm\\sqrt{3}}{2}$。');
 });
+test("a finite range keeps one copy of each height in the worked answer and the chapter",async()=>{
+ const {finiteExample}=await import(moduleURL(new URL('../app/content/math1-function-foundations.ts',import.meta.url)));
+ const {finitePlot}=await import(moduleURL(new URL('../app/lib/finite-function.ts',import.meta.url)));
+ const set=values=>"\\{"+values.join(",")+"\\}";
+ const checkStep=(pairs,step)=>{
+  const domain=pairs.map(p=>p[0]),range=[...new Set(pairs.map(p=>p[1]))].sort((a,b)=>a-b);
+  assert.ok(step.text.includes(set(domain))&&step.text.includes(set(range)));
+  if(range.length===3){
+   assert.equal(step.drawing,undefined);
+   assert.match(step.text,/すべて異なる/);
+   return;
+  }
+  assert.deepEqual(step.drawing,{kind:"finite-outputs",task:{pairs}});
+  const {X,Y}=finitePlot(step.drawing.task);
+  assert.equal(new Set(pairs.map(([x])=>X(x))).size,3);
+  assert.equal(new Set(pairs.map(([,y])=>Y(y))).size,range.length);
+  for(const [x,y] of pairs)assert.ok(X(x)>=40&&X(x)<=275&&Y(y)>=40&&Y(y)<=173);
+  if(range.length===1)assert.match(step.text,/どの入力でも.*一つです/);
+  else{
+   const same=pairs.filter(([,y])=>pairs.filter(q=>q[1]===y).length>1);
+   const [[x,y],[z]]=same;
+   assert.ok(step.text.includes(`$x=${x}$ と $x=${z}$`)&&step.text.includes(`$${y}$ は値域に一度`));
+  }
+ };
+ const cases=allExercises.filter(q=>q.id.includes("domain-range-finite-range-"));
+ assert.equal(cases.length,8);
+ for(const q of cases){
+  const pairs=Array.from(q.prompt.matchAll(/\$x=(-?\d+)\$ の出力は \$(-?\d+)\$/g),m=>[+m[1],+m[2]]);
+  assert.equal(pairs.length,3);
+  assert.ok(q.answerInSteps);
+  checkStep(pairs,q.steps.at(-1));
+ }
+ for(const pairs of [[[0,1],[2,2],[5,2]],[[-2,3],[0,3],[8,1]],[[0,0],[1,0],[3,0]],[[1,-6],[3,1],[4,7]]]){
+  const ex=finiteExample(pairs);
+  for(const p of pairs)assert.ok(ex.prompt.includes("$("+p.join(",")+")$"));
+  checkStep(pairs,ex.steps[0]);
+ }
+ assert.throws(()=>finiteExample([[1,0],[1,2],[3,3]]));
+});
 test('new figures keep finite geometry and explicitly distinguish discrete and interval inputs',()=>{
  const drawings=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.map(e=>e.steps.at(-1).drawing);
  const [finite,continuous]=drawings('m1-domain-range');

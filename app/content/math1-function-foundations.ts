@@ -1,3 +1,4 @@
+import {finiteValues,inputColor,outputColor,type FiniteTask} from "../lib/finite-function";
 import {quadraticTopic as topic,m,w,solved,num,poly,value,substituted,vertexForm,signed,squarePrep,substitutionPrep,coordinatePrep,boundaryPrep} from "./math1-quadratic-authoring";
 import {endpoints,type AffineRange} from "../lib/affine-range";
 import type {Exercise} from "./lessons";
@@ -46,9 +47,33 @@ addPair(graphPoints,"point-domain","式の一致と定義域を両方確認", "�
  w(m`$y=x^2+1$（$-1\le x<2$）のグラフ上に点 $(2,5)$ はありますか。`,m`ありません。$5=2^2+1$ ですが、横座標 $2$ は定義域に含まれません。`,"右端の不等号に等号があるか見ます。",m`定義域の条件 $x<2$ を満たさないので、式が一致してもグラフ上にはありません。`),
 ]);
 
-function finiteRange(inputs:number[],outputs:number[]):Worked{
- const rows=inputs.map((x,i)=>m`$x=${x}$ の出力は $${outputs[i]}$`).join("、");
- return w(`入力を ${inputs.map(x=>`$${x}$`).join("、")} だけに限り、${rows} とします。定義域と値域を、要素を書き並べて表しなさい。`,m`定義域は $\{${inputs.join(",")}\}$、値域は $\{${[...new Set(outputs)].sort((a,b)=>a-b).join(",")}\}$。`,"入力を集めた集合と、実際の出力を集めた集合を分けます。", "指定した入力だけを使います。出力の同じ値は重ねて書きません。入力の間の数を勝手に追加しません。");
+function finiteSolution(pairs:FiniteTask["pairs"]){
+ const task={pairs};
+ const {xs,ys,shared}=finiteValues(task);
+ if(xs.length!==3)throw Error("This exercise compares three inputs");
+ const domain=m`\{${xs.join(",")}\}`,range=m`\{${ys.join(",")}\}`;
+ const answer=m`定義域は $${domain}$、値域は $${range}$。`;
+ const text=!shared?"指定された三つの入力で出力もすべて異なるので、値域の要素も三つです。":
+  shared.xs.length===3?m`どの入力でも出力は $${shared.y}$ です。値域の要素は一つです。`:
+  m`$x=${shared.xs[0]}$ と $x=${shared.xs[1]}$ で高さが同じです。$${shared.y}$ は値域に一度だけ書きます。`;
+ const drawing=shared?{kind:"finite-outputs" as const,task}:undefined;
+ const result=drawing?m`定義域は $\textcolor{${inputColor}}{${domain}}$、値域は $\textcolor{${outputColor}}{${range}}$。`:answer;
+ return {xs,answer,text,step:{title:"",text:text+result,...(drawing&&{drawing})}};
+}
+
+export function finiteExample(pairs:FiniteTask["pairs"]){
+ const {step}=finiteSolution(pairs);
+ const points=pairs.map(([x,y])=>m`$(${x},${y})$`).join("、");
+ return {title:"点の高さと値域",prompt:m`ある関数のグラフは ${points} の三点だけです。定義域と値域を求めなさい。`,steps:[step]};
+}
+
+function finiteRange(pairs:FiniteTask["pairs"]):Worked{
+ const {xs,answer,text,step}=finiteSolution(pairs);
+ const rows=pairs.map(([x,y])=>m`$x=${x}$ の出力は $${y}$`).join("、");
+ const item=solved(`入力を ${xs.map(x=>`$${x}$`).join("、")} だけに限り、${rows} とします。定義域と値域を、要素を書き並べて表しなさい。`,
+  answer,"入力を集めた集合と、実際の出力を集めた集合を分けます。",text+answer);
+ item.steps=[step];
+ return item;
 }
 // For a decreasing graph the missing output is at the opposite end.
 function affineRange(task:AffineRange){
@@ -89,10 +114,9 @@ export const domainRange=topic("m1-domain-range","定義域と値域","使える
  m`実数の範囲 $0\le x\le2$ で $y=x+1$ を考えるなら、入力は区間のすべての実数です。出力も $1\le y\le3$ のすべての実数をとります。点を数個計算しただけで値域が決まるとは限りません。ここでは一次関数が一方向に増えることを使っています。`,
  m`$0\le x<2$ なら右端を含まないので、$y=x+1$ の値域は $1\le y<3$。近づける値と、実際にとれる値を区別します。`,
 ],"入力の集合と、実際に得られる出力の集合を分けます。",[
- {id:"finite-range",title:"指定した入力から出力を集める",why:"離れた入力だけの指定では、その点での出力だけを集めます。",sample:finiteRange([-1,0,1],[1,0,1]),
-  example:{title:"違う入力で同じ高さになるとき",prompt:m`ある関数のグラフは $(-2,2)$、$(1,-1)$、$(3,2)$ の三点だけです。定義域と値域を求めなさい。`,steps:[
-    {title:"",text:m`横座標は三つですが、$-2$ と $3$ で高さが同じです。$2$ は値域に一度だけ書きます。`,tex:m`\text{定義域 }\{-2,1,3\},\quad\text{値域 }\{-1,2\}`,drawing:{kind:"finite-outputs",task:{pairs:[[-2,2],[1,-1],[3,2]]}}},
-  ]},items:[finiteRange([0,1,2],[1,2,5]),finiteRange([-2,0,2],[4,0,4]),finiteRange([1,2,3],[2,4,6]),finiteRange([-1,1,3],[3,3,-5]),finiteRange([0,2,4],[1,1,1]),finiteRange([-2,-1,0],[-4,-2,0])]},
+ {id:"finite-range",title:"指定した入力から出力を集める",why:"離れた入力だけの指定では、その点での出力だけを集めます。",sample:finiteRange([[-1,1],[0,0],[1,1]]),
+  example:finiteExample([[-2,2],[1,-1],[3,2]]),
+  items:[finiteRange([[0,1],[1,2],[2,5]]),finiteRange([[-2,4],[0,0],[2,4]]),finiteRange([[1,2],[2,4],[3,6]]),finiteRange([[-1,3],[1,3],[3,-5]]),finiteRange([[0,1],[2,1],[4,1]]),finiteRange([[-2,-4],[-1,-2],[0,0]])]},
  {id:"interval-range",title:"入力の区間を出力の範囲へ",why:"増減と両端の対応を使って、出力の大小順に書きます。",sample:affineRange({a:2,b:1,left:0,right:2}).draft,
   example:{title:"区間のすべての入力を使う",prompt:m`$y=2x+1$ の定義域が $0\le x\le2$ のとき、値域を求めなさい。`,steps:[
     {title:"",text:m`$x=0$ で $y=1$、$x=2$ で $y=5$。直線は右上がりで、間の高さをすべて通ります。`,tex:m`1\le y\le5`,drawing:{kind:"affine",task:{a:2,b:1,left:0,right:2}}},
