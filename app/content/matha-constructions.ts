@@ -146,7 +146,7 @@ export function angleBisector(shape:string,angle:number,opening:number):Q{
     m`$\angle AOB$ を${shape}に描き、内角の二等分線を作図しなさい。`,
     m`頂点 $O$ から等距離の点を両辺に取ります。その二点から等距離の点を、$O$ のほかにもう一つ作れますか。`,
     m`半直線 $OR$。三辺がそれぞれ等しく $\triangle OPR\equiv\triangle OQR$ なので、$\angle POR=\angle ROQ$ です。`,[
-      {title:"頂点から等距離の二点",text:m`$O$ を中心に円弧を描き、両辺との交点を $P,Q$ とします。同じ円の半径なので $OP=OQ$ です。`},
+      {title:"角を二等分するための二点",text:m`$O$ を中心に円弧を描き、両辺との交点を $P,Q$ とします。同じ円の半径なので $OP=OQ$ です。`},
       {title:"もう一つの交点",text:m`$P,Q$ を中心に、半径 $OP$ の円弧を角の内側に描きます。$O$ 以外の交点を $R$ とし、半直線 $OR$ を引きます。`},
       {title:"二つの角が重なる理由",text:m`$OP=OQ$、$PR=QR$、$OR$ は共通です。三辺が等しく $\triangle OPR\equiv\triangle OQR$。対応する角は $\angle POR=\angle ROQ$ です。`},
     ]);
@@ -156,7 +156,7 @@ export function segmentBisector(side:string,angle:number):Q{
     m`${side}線分 $AB$ を描き、垂直二等分線を作図しなさい。`,
     m`$A,B$ から等距離の点が二つ必要です。同じ半径の二円が二点で交わるには、どのくらい開きますか。`,
     m`円弧の交点を結ぶ直線 $PQ$。両端から等距離の二点を通り、合同から $AB$ を垂直に二等分します。`,[
-      {title:"二つの交点を作る",text:m`$A,B$ を中心に、$AB$ の半分より大きい同じ半径の円弧を描きます。二つの交点 $P,Q$ を結びます。`},
+      {title:"両端から等距離の二点",text:m`$A,B$ を中心に、$AB$ の半分より大きい同じ半径の円弧を描きます。二つの交点 $P,Q$ を結びます。`},
       {title:"折ると両端が重なる理由",text:m`$PA=PB$、$QA=QB$、$PQ$ は共通です。三辺が等しく $\triangle APQ\equiv\triangle BPQ$ なので、$\angle APQ=\angle BPQ$ です。`},
       {title:"中点と直角",text:m`$PQ$ と $AB$ の交点を $M$ とします。$PA=PB$、$PM$ は共通、挟む角も等しく $\triangle APM\equiv\triangle BPM$。$AM=BM$ で、$M$ の等しい二角は和が $180^\circ$ なので各 $90^\circ$ です。`},
     ]);
@@ -180,7 +180,10 @@ export function straightLines(kind:StraightTask["kind"]){
   return sides.map(([slope,angle,region,side])=>{
     const spec={kind,angle,side};
     const setup=m`${slope}直線を引き、その${region}側に点 $P$ を取ります。`;
-    const first={title:"外点から等距離の二点",text:m`$P$ を中心に、直線と二点 $A,B$ で交わる円を描きます。半径なので $PA=PB$ です。`};
+    const first={
+      title:kind==="parallel"?"垂線を二度引いて平行に":"垂直二等分線で垂線を引く",
+      text:m`$P$ を中心に、直線と二点 $A,B$ で交わる円を描きます。同じ円の半径なので $PA=PB$ です。`,
+    };
     const cross=m`$A,B$ を中心に半径 $PA$ の円弧を描き、$P$ と反対側の交点を $Q$ とします。`;
     if(kind==="perpendicular")return construction(spec,
       setup+m`$P$ から直線への垂線を作図しなさい。`,
@@ -196,8 +199,8 @@ export function straightLines(kind:StraightTask["kind"]){
       m`直線 $CD$。$P$ を通り、同じ平面で $AB$ とともに $PQ$ に垂直なので、$AB$ と平行です。`,[
         first,
         {title:"まず垂線を作る",text:cross+m`$P,Q$ はともに $A,B$ から等距離なので、$PQ\perp AB$ です。`},
-        {title:"外点を中点にする",text:m`$P$ を中心に円を描き、直線 $PQ$ との交点を $T,U$ とします。$T,U$ を中心に、$PT$ より大きい同じ半径で円弧を描きます。`},
-        {title:"もう一度、直角を作る",text:m`円弧の交点 $C,D$ を結ぶと、$TU$ の垂直二等分線が中点 $P$ を通ります。同じ平面で $CD$ と $AB$ はどちらも $PQ$ に垂直なので、$CD\parallel AB$ です。`},
+        {title:"次の垂線も同じ点を通す",text:m`$P$ を中心に円を描き、直線 $PQ$ 上に $PT=PU$ となる二点 $T,U$ を取ります。$T,U$ を中心に、$PT$ より大きい同じ半径で円弧を描きます。`},
+        {title:"平行になる理由",text:m`円弧の交点 $C,D$ を結ぶと、$TU$ の垂直二等分線が中点 $P$ を通ります。同じ平面で $CD$ と $AB$ はどちらも $PQ$ に垂直なので、$CD\parallel AB$ です。`},
       ]);
   });
 }

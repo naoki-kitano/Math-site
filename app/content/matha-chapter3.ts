@@ -320,23 +320,6 @@ function compareTangents(r:number,s:number,d:number):Q{
   "二つの直角三角形で、斜辺が同じときに他の二辺の長さがどう変わるか考えます。",
   m`斜辺はどちらも $${d}$。半径の差 $${diff}$ は和 $${r+s}$ より小さいので、もう一辺は差を使う外共通接線の方が長くなります。長さは $\sqrt{${d}^2-${diff}^2}=${Math.sqrt(d*d-diff*diff)}$ です。`);
 }
-function chooseConverse(outer:boolean):Q{
- const position=g.conversePoints(outer);
- const item=q(m`$\triangle ABC$ で、${position}です。$BD:DC=1:2$、$CE:EA=2:5$、$AF:FB=5:1$。チェバの定理の逆で、三直線 $AD,BE,CF$ は一点で交わるといえますか。理由も答えなさい。`,
-  outer?"いえません。積は $1$ でも、$F$ だけが外点です。":"いえます。三点とも内点で、比の積は $1$ です。",
-  "三つの分点のうち、延長上にある点はありますか。",
-  m`$\frac12\cdot\frac25\cdot5=1$。`+(outer?
-    "いえません。外点が $F$ だけなら、メネラウスの定理の逆で $D,E,F$ が一直線上です。":
-    "三点とも内点なので、チェバの定理の逆からいえます。"));
- item.steps=[
-  {title:"分点の位置を確かめる",text:outer?"$D,E$ は辺の内点ですが、$F$ は $B$ 側の延長上です。":"三点とも辺の内部にあります。",
-   drawing:{kind:"cevian",task:{bd:1,dc:2,ce:2,ea:5,external:outer,given:{af:5,fb:1}}}},
-  {title:"比の積と点の位置を比べる",text:item.working},
- ];
- item.answerInSteps=true;
- item.answerInWorking=true;
- return item;
-}
 const check=chapterCheck("平面図形の性質","ma-plane-geometry-check",mathAGeometryTopics,sections,mathAOpening.plane,{
  "ma-two-circles-circle-position":[1,2,3,4,5,6,7,8],
  "ma-triangle-sides-angles-triangle-existence":[1,2,3,4,7,8],
@@ -346,7 +329,7 @@ const check=chapterCheck("平面図形の性質","ma-plane-geometry-check",mathA
  "ma-menelaus-outer-ratio":{...g.outerRatio(7,4,false),review:g.outerRatio(7,4,true)},
  "ma-area-ratios-squared-ratio":{...combinedArea(3),review:combinedArea(5)},
  "ma-common-tangents-external-common":{...compareTangents(6,1,13),review:compareTangents(7,1,10)},
- "ma-geometry-converses-converse-ceva":{...chooseConverse(false),review:chooseConverse(true)}
+ "ma-geometry-converses-converse-ceva":g.compareCevaPositions(1,2,2,5)
 },{
  "ma-figure-angles-triangle-angle":g.angle(48,73),
  "ma-figure-angles-crossing-angles":g.crossing(124)

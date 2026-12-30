@@ -189,10 +189,39 @@ export function outerRatio(a:number,b:number,beyondB:boolean):Q {
  item.working=item.steps.map(s=>s.text).join("");
  return item;
 }
-export function conversePoints(outer:boolean){
+function conversePoints(outer:boolean){
  return outer?
    "$D,E$ はそれぞれ辺 $BC,CA$ の内点、$F$ は $AB$ の $B$ 側の延長上":
    "$D,E,F$ はそれぞれ辺 $BC,CA,AB$ の内点";
+}
+
+// Use the same product in the chapter question and its review.
+// Moving F beyond B changes which converse applies.
+export function compareCevaPositions(bd:number,dc:number,ce:number,ea:number){
+ const sides={bd,dc,ce,ea};
+ const given=remainingRatio({...sides,external:true});
+ const {af,fb}=given;
+ if(af<=fb)throw Error("A point past B requires AF longer than FB");
+ const product=sideProduct(f(bd,dc),f(ce,ea),f(af,fb));
+ function question(external:boolean):Q{
+  const task={...sides,external,given};
+  const conclusion=external?
+   "いえません。外点が $F$ だけなので、メネラウスの定理の逆で $D,E,F$ が一直線上です。":
+   "三点とも内点なので、チェバの定理の逆から三直線が一点で交わるといえます。";
+  const item=q(m`$\triangle ABC$ で、${conversePoints(external)}です。$BD:DC=${bd}:${dc}$、$CE:EA=${ce}:${ea}$、$AF:FB=${af}:${fb}$。チェバの定理の逆で、三直線 $AD,BE,CF$ は一点で交わるといえますか。理由も答えなさい。`,
+   external?"いえません。積は $1$ でも、$F$ だけが外点です。":"いえます。三点とも内点で、比の積は $1$ です。",
+   "三つの分点のうち、延長上にある点はありますか。",
+   m`$${product}$。`+conclusion);
+  item.steps=[
+   {title:"チェバの定理の逆を使えるか",text:external?"$D,E$ は辺の内点ですが、$F$ は $B$ 側の延長上です。":"三点とも辺の内部にあります。",
+    drawing:{kind:"cevian",task}},
+   {title:"比の積と分点の位置",text:item.working},
+  ];
+  item.answerInSteps=true;
+  item.answerInWorking=true;
+  return item;
+ }
+ return {...question(false),review:question(true)};
 }
 
 export function converse(a:number,b:number,menelaus=false,valid=true):Q{

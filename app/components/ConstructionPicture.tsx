@@ -54,22 +54,45 @@ function Draw({path,now,labels}:{path:Route;now:number;labels:ConstructionPlan["
   </g>;
 }
 
+// Describe only the construction on this screen. Keep the accessible
+// name stable throughout a sweep, including in the still view.
 function description(task:ConstructionTask){
-  if(task.kind==="divide")return `補助半直線の等間隔の印を平行線で移し、線分 AB を ${task.count} 等分する。`;
-  if(task.kind==="ratio"&&task.compare&&task.step===2)
-    return `作図した線分では AP が ${task.part} 区間分、PB が ${task.count-task.part} 区間分。`;
-  if(task.kind==="ratio")return `A から ${task.count} 区間のうち ${task.part} 区間を取った点 D と、平行線で AB 上に移した点 P。`;
-  if(task.kind==="bisect-segment")return "交点 P、Q を通る直線で折ると A と B が重なる。交点 M が AB の中点。";
-  if(task.kind==="bisect-angle")return "OP と OQ、PR と QR がそれぞれ等しく、OR で折ると二つの角が重なる。";
-  if(task.kind==="perpendicular")return "P、Q は A、B から等距離。直線 PQ が AB の垂直二等分線になる。";
-  if(task.kind==="parallel")return "直線 PQ は AB に垂直。点 P で PQ に立てた垂線 CD は AB と平行になる。";
-  return tangentDescription[task.kind];
+  const {kind,step}=task;
+  if(kind==="divide"||kind==="ratio"){
+    const {part,count}=task;
+    if(step===0)return `線分 AB と、A から出る半直線上の等しい ${count} 区間。${part} 番目の印が D、最後が C。`;
+    if(step===1)return (kind==="divide"?"途中の各印を":"D を")+"通る CB の平行線を引く。D に対応する AB 上の点が P。";
+    if(kind==="ratio"&&task.compare)
+      return `作図した線分では AP が ${part} 区間分、PB が ${count-part} 区間分。`;
+    if(kind==="divide")return `線分 AB が ${count} 等分され、A から ${part} 番目の分点が P。`;
+    return `AD と AP はそれぞれ ${part} 区間分、DC と PB はそれぞれ ${count-part} 区間分。`;
+  }
+  if(kind==="bisect-segment"){
+    if(step===0)return "A、B を中心に同じ半径で描いた円弧の交点 P、Q を結ぶ。";
+    if(step===1)return "三角形 APQ を直線 PQ で折ると、頂点 A が B に重なる。";
+    return "直線 PQ が線分 AB の中点 M で AB と直交する。";
+  }
+  if(kind==="bisect-angle"){
+    if(step===0)return "O を中心とする円弧が二辺を P、Q で横切る。OP と OQ は同じ長さ。";
+    if(step===1)return "P、Q を中心とする円弧が角の内側で交わる点 R と、半直線 OR。";
+    return "半直線 OR を折り目にすると P が Q に重なり、角 POR と角 ROQ が重なる。";
+  }
+  if(kind==="perpendicular"||kind==="parallel"){
+    if(step===0)return "直線の外に点 P。P を中心とする円弧が直線と交わる点が A、B。";
+    if(step===1)return "A、B を中心に同じ半径で描いた円弧が直線の反対側で交わる。交点 Q と P を結ぶ。";
+    if(kind==="perpendicular")return "直線 PQ で折ると A と B が重なる。PQ は AB の垂直二等分線。";
+    if(step===2)return "直線 PQ 上で P から等距離の二点 T、U。T、U を中心とする円弧の交点が C、D。";
+    return "直線 PQ は AB に垂直。点 P で PQ に立てた垂線 CD は AB と平行になる。";
+  }
+  if(kind==="tangent-point"){
+    if(step===0)return "円の中心 O と円周上の点 T を結ぶ半径 OT。";
+    if(step===1)return "直線 OT 上で T から等距離の二点 A、B を中心に、同じ半径で二組の円弧を描く。";
+    return "円弧の二つの交点を結ぶ接線は、点 T で半径 OT と直交する。";
+  }
+  if(step===0)return "円の中心 O と外点 P を結び、垂直二等分線で OP の中点 M を取る。";
+  if(step===1)return "中心 M、直径 OP の円と元の円との交点が T、U。P と各交点を結ぶ。";
+  return "接点 T で半径 OT と直線 PT が、接点 U で半径 OU と直線 PU が直交する。";
 }
-
-const tangentDescription={
-  "tangent-outside":"円の中心 O と外点 P を直径の両端とする補助円。交点 T、U で元の円の半径と接線が直交する。",
-  "tangent-point":"接点 T の両側に同じ距離の点 A、B を取り、垂直二等分線で半径に垂直な接線を作る。",
-};
 
 function Construction({task,reduced}:{task:ConstructionTask;reduced:boolean}){
   const t=useSweep(reduced,3550),now=task.step+t;

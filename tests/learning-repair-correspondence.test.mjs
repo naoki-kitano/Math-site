@@ -123,7 +123,10 @@ test("use the same bag before a draw, then count the ordered outcomes for each p
       const q=successive(red,blue,mode),example=drawExample(bag,mode);
       assert.equal(q.answer,"$"+f(favourable.length,outcomes.length)+"$。");
       assert.ok(example.steps[0].tex.endsWith("="+f(favourable.length,outcomes.length)));
+      if(!mixed)assert.equal(q.steps.at(-1).title,replace?"赤を戻す場合":"赤を戻さない場合");
       if(mixed){
+        const action=replace?"戻してから":"戻さずに";
+        assert.deepEqual(q.steps.slice(0,2).map(s=>s.title),["赤を"+action+"青","青を"+action+"赤"]);
         const path=`\\frac{${red*blue}}{${denominator}}`;
         assert.ok(q.steps[0].tex.endsWith("="+path));
         assert.ok(q.steps[1].tex.endsWith("="+path));
@@ -586,4 +589,66 @@ test("tangent coordinates, rise and run, the vertical line and the oblique line 
   assert.ok(Math.abs((C[1]-other.H[1])/unit-y-.75*((other.H[0]-C[0])/unit-x))<1e-6);
   assert.match(steps[2].question,/B.*x=2/);
   assert.match(steps[4].question,/16m=12.*y-4=\\frac\{3\}\{4\}\(x-2\)/);
+});
+
+test("a compass drawing describes this step without naming later points or conclusions",async()=>{
+  const {straightLines,bisectors,tangents,divisions,checkPartition}=await loadContent("matha-constructions");
+  const {default:Compass}=await loadDisplay("ConstructionPicture");
+  const {StillIllustrations}=await loadDisplay("DiagramLayout");
+  const cases=[
+    [straightLines("perpendicular")[0],["ABP","ABPQ","ABPQ"]],
+    [straightLines("parallel")[0],["ABP","ABPQ","PTUCD","ABPQCD"]],
+    [bisectors("bisect-angle")[0],["OPQ","OPQR","OPQR"]],
+    [bisectors("bisect-segment")[0],["ABPQ","ABPQ","ABMPQ"]],
+    [tangents("tangent-point")[0],["OT","OTAB","OT"]],
+    [tangents("tangent-outside")[0],["OPM","MOPTU","OPTU"]],
+    [divisions("divide")[0],["ABDC","CBDP","ABP"]],
+    [divisions("ratio")[2],["ABDC","CBDP","ABCDP"]],
+    [checkPartition(2,5,5),["ABDC","CBDP","APB"]],
+  ];
+  assert.match(cases[0][0].steps[0].title,/垂直二等分線/);
+  assert.match(cases[1][0].steps[0].title,/垂線.*二度.*平行/);
+  for(const [{steps},points] of cases){
+    assert.equal(steps.length,points.length);
+    const spoken=steps.map(({drawing:{task}},i)=>{
+      const el=React.createElement(Compass,{task});
+      const html=renderToStaticMarkup(React.createElement(StillIllustrations.Provider,{value:true},el));
+      const label=html.match(/<svg role="img" aria-label="([^"]+)"/)?.[1];
+      assert.ok(label,task.kind);
+      assert.doesNotMatch(label,/[$\\]/);
+      const visible=new Set(Array.from(html.matchAll(/data-point="([A-Z])"/g),m=>m[1]));
+      const named=new Set(label.match(/[A-Z]/g));
+      for(const id of named)assert.ok(visible.has(id),label);
+      for(const id of points[i])assert.ok(named.has(id),label);
+      if(task.kind==="ratio"&&i===2)assert.match(label,new RegExp(`AP (?:はそれぞれ|が) ${task.part} 区間分.*PB (?:はそれぞれ|が) ${task.count-task.part} 区間分`));
+      return label;
+    });
+    assert.equal(new Set(spoken).size,steps.length);
+    const kind=steps[0].drawing.task.kind;
+    if(kind==="parallel")assert.doesNotMatch(spoken.slice(0,-1).join(""),/平行/);
+    if(kind.startsWith("tangent-"))assert.doesNotMatch(spoken.slice(0,-1).join(""),/直交|接線/);
+  }
+});
+
+test("only F changes from internal to external for the chapter converse, keeping the product and side colours",async()=>{
+  const {compareCevaPositions}=await loadContent("matha-geometry-questions");
+  const {ratioTriangle,sideColors}=await loadContent("../lib/triangle-ratios");
+  const {f}=await loadContent("matha-authoring");
+  for(const [bd,dc,ce,ea,af,fb] of [[1,2,2,5,5,1],[2,3,3,4,2,1],[3,4,2,5,10,3]]){
+    const q=compareCevaPositions(bd,dc,ce,ea);
+    for(const [external,item] of [[false,q],[true,q.review]]){
+      const [first,last]=item.steps;
+      assert.match(first.title,/チェバ.*逆/);
+      assert.ok(item.prompt.includes(`$BD:DC=${bd}:${dc}$、$CE:EA=${ce}:${ea}$、$AF:FB=${af}:${fb}$`));
+      const {task}=first.drawing;
+      assert.deepEqual(task,{bd,dc,ce,ea,external,given:{af,fb}});
+      const {A,B,F}=ratioTriangle(task);
+      assert.equal(F[1]>B[1],external);
+      assert.ok(Math.abs(Math.hypot(F[0]-A[0],F[1]-A[1])*fb-Math.hypot(F[0]-B[0],F[1]-B[1])*af)<1e-7);
+      const terms=[[bd,dc],[ce,ea],[af,fb]].map(([a,b],i)=>`\\textcolor{${sideColors[i]}}{${f(a,b)}}`);
+      assert.ok(last.text.startsWith("$"+terms.join("\\cdot")+"=1$"));
+      assert.match(last.text,external?/いえません。.*メネラウスの定理の逆/:/チェバの定理の逆.*いえます。/);
+    }
+  }
+  assert.throws(()=>compareCevaPositions(1,2,2,1));
 });
