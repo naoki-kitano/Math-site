@@ -54,7 +54,8 @@ function hasOpening(slug:string):slug is Opening{
 
 export function openingFrame(slug:string){
   if(hasOpening(slug)){
-    return (status:ReactNode,controls:ReactNode)=>
+    const renderOpening=(status:ReactNode,controls:ReactNode)=>
       <OpeningVisual slug={slug} status={status} controls={controls}/>;
+    return renderOpening;
   }
 }
