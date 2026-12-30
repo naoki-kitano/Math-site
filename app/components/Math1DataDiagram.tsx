@@ -1,3 +1,4 @@
+import {sameBox} from "../lib/box-samples";
 import {Formula,MathText} from './MathText';
 import Math1DataPlot from './Math1DataPlot';
 import {MathLabel} from "./math-one-operations/drawing";
@@ -86,13 +87,18 @@ function ProductSigns(){
  </svg>;
 }
 function BoxLimits({stage}:{stage:number}){
+ const {before,after,index,five}=sameBox;
  if(stage>=2)return <div className="m1-data-counterexample">
-  <p><MathText text={m`平均は一組目が $3$、二組目が $\frac{20}{7}$ です。`}/></p>
-  <Math1DataPlot figure={{title:'',ariaLabel:'二組に共通の箱ひげ図。最小値から順に0、1、3、5、6。',description:'',kind:'box',xLabel:'データの値',yLabel:'',xRange:[0,6],yMax:1,xTicks:[0,1,2,3,4,5,6],yTicks:[],five:[0,1,3,5,6],showFiveLabels:false}}/>
+  <p><MathText text={m`平均は一組目が $${before.mean}$、二組目が $${after.mean}$ です。`}/></p>
+  <Math1DataPlot figure={{title:'',ariaLabel:`二組に共通の箱ひげ図。最小値から順に${five.join("、")}。`,description:'',kind:'box',xLabel:'データの値',yLabel:'',xRange:[five[0],five[4]],yMax:1,xTicks:Array.from(new Set(before.values)),yTicks:[],five,showFiveLabels:false}}/>
  </div>;
- return <div className="m1-data-counterexample"><section><h4>一組目</h4><Values values={[0,1,2,3,4,5,6]} selected={[2]}/>{stage>=1&&<Formula tex={m`\text{平均}=\frac{21}{7}=3`} display/>}</section>
-  <section><h4>二組目</h4><Values values={[0,1,1,3,4,5,6]} selected={[2]}/>{stage>=1&&<Formula tex={m`\text{平均}=\frac{20}{7}`} display/>}</section>
-  {stage===0&&<><p>共通の五数要約</p><Values values={[0,1,3,5,6]}/></>}
+ return <div className="m1-data-counterexample">
+  {[before,after].map(({values,formula},i)=><section key={i}>
+   <h4>{i===0?'一組目':'二組目'}</h4>
+   <Values values={values} selected={[index]}/>
+   {stage>=1&&<Formula tex={m`\text{平均}=${formula}`} display/>}
+  </section>)}
+  {stage===0&&<><p>図を決める五つの値</p><Values values={five}/></>}
  </div>;
 }
 function Tail({stage,reduce}:{stage:number;reduce:boolean}){

@@ -1,3 +1,4 @@
+import {sineHeight} from "../lib/sine-height";
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
 const m=String.raw;
 const d=(kind:string,stage:number)=>({kind:`m1-trig-${kind}`,stage,animated:kind==="space",beforeText:kind==="space"});
@@ -35,8 +36,11 @@ export const math1TrigCorrespondence:Record<string,FormulaLesson>={
  'm1-trig-relations':{title:'円の関係から二つの比へ',goal:'相互関係の根拠と符号を確かめます。',check:m`$0^\circ\le\theta\le180^\circ$、$r>0$。`,steps:[
  s('座標の二乗を結ぶ',m`原点 $O$ が中心の上半円に点 $P(x,y)$ を取ります。正の横軸から反時計回りに $OP$ まで測る角を $\theta$ とします。三平方の定理で、半径 $OP=r$ と座標を結びます。`,[m`x^2+y^2=r^2`], 'identity',0),
  s('同じ半径で割る',m`両辺を $r^2$ で割ると、余弦 $\frac{x}{r}$ と正弦 $\frac{y}{r}$ の二乗が現れます。`,[m`\left(\frac{\color{#176c82}{x}}r\right)^2+\left(\frac{\color{#936114}{y}}r\right)^2=1`,m`\cos^2\theta+\sin^2\theta=1`], 'identity',1),
- s('二乗から大きさを求める',m`ここからは $\sin\theta=\frac45$、$90^\circ<\theta<180^\circ$ とします。二乗の式では、余弦の符号はまだ決まりません。`,[m`\cos^2\theta=1-\frac{16}{25}=\frac9{25}`,m`\cos\theta=\pm\frac35`], 'identity',2),
- s('角の範囲で符号を決める',m`鈍角の点は縦軸の左側なので $x<0$。余弦も負です。`,[m`\cos\theta=-\frac35`], 'identity',3),
+ {label:'高さから二点を探す',text:m`半径 $1$ なら正弦は高さです。$\sin\theta=${sineHeight.sine}$ の二点は、横座標の符号が逆です。`,
+  formulas:[m`\cos^2\theta=1-${sineHeight.sineSquare}=${sineHeight.cosineSquare}`,m`\cos\theta=\pm${sineHeight.magnitude}`],
+  condition:'',diagram:{...d('identity',2),animated:true}},
+ {label:'角の範囲で符号を決める',text:m`$90^\circ<\theta<180^\circ$ なら左の点 $P$ です。横座標が負なので、余弦も負です。`,
+  formulas:[m`\cos\theta=-${sineHeight.magnitude}`],condition:m`$\sin\theta=${sineHeight.sine}$。`,diagram:d('identity',3)},
  ]},
  'm1-equal-sines':{title:'同じ比を持つ点を探す',goal:'角の候補を上半円上で探します。',check:m`$0^\circ\le\theta\le180^\circ$。単位円では $P=(\cos\theta,\sin\theta)$ です。`,steps:[
  s('正弦を高さに直す',m`$\sin\theta=\frac12$ を解きます。上半円と、高さ $y=\frac12$ の直線との交点を探します。`,[], 'equal',0),

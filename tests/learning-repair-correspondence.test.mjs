@@ -386,3 +386,109 @@ test("rescale the whole without changing either class frequency or red-ball prob
   assert.throws(()=>redExample(5,0));
   assert.throws(()=>compareFrequency(3,2,1,6,"commute"));
 });
+
+test("the two sine intersections precede the projections and the angle selects one",async()=>{
+  const {pointsAtSine,sineHeight}=await loadContent("../lib/sine-height");
+  const {coordinateFigure}=await loadDisplay("Math1TrigDiagram");
+  for(const [h,r] of [[3,5],[4,5],[5,13],[24,26]]){
+    const {y,left,right}=pointsAtSine(h,r);
+    assert.equal(y,h/r);
+    assert.equal(left,-right);
+    assert.ok(right>0&&Math.abs(y*y+left*left-1)<1e-12);
+  }
+  assert.throws(()=>pointsAtSine(5,5));
+  assert.throws(()=>pointsAtSine(2,3));
+  const {left,right,y,magnitude}=sineHeight;
+  for(let i=0;i<=100;i++){
+    const {points}=coordinateFigure("identity",2,i/100);
+    const [p,a,h,q,b]=points.slice(5);
+    assert.deepEqual([p.y,q.y,h.y,h.x],[y,y,y,0]);
+    assert.equal(p.x,-q.x);
+    assert.deepEqual([a.x,b.x],[p.x,q.x]);
+    assert.equal(a.y,b.y);
+    if(a.y<y)assert.deepEqual([p.x,q.x],[left,right]);
+    if(p.x!==left)assert.ok(!p.label&&!q.label);
+    if(a.y>0)assert.ok(!a.label&&!b.label);
+    if(i===100)assert.deepEqual([a.y,p.label,q.label],[0,"P","Q"]);
+  }
+  const last=coordinateFigure("identity",3);
+  assert.equal(last.points[5].x,left);
+  assert.ok(!last.points.some(p=>p.label==="Q"));
+  assert.equal(last.angle.b,5);
+  const {steps}=lessons["m1-trig-relations"];
+  assert.ok(steps[2].text.includes(sineHeight.sine));
+  assert.ok(steps[2].formulas.at(-1).endsWith("\\pm"+magnitude));
+  assert.ok(steps[3].formulas.at(-1).endsWith("-"+magnitude));
+});
+
+test("changing one record keeps all five ordered values and changes the mean by the right amount",async()=>{
+  const {changeWithinBox,sameBox,raiseMean}=await loadContent("../lib/box-samples");
+  assert.throws(()=>changeWithinBox([0,1,2,3,4,5,6],1,2));
+  assert.throws(()=>changeWithinBox([0,1,2,3,4,5,6],2,4));
+  assert.throws(()=>changeWithinBox([0,1,2,3,4,5,6],4,4));
+  for(const sample of [sameBox,raiseMean,changeWithinBox([1,4,7,9,10,11,12],2,9)]){
+    const {before,after,five,index,change,increases}=sample;
+    for(const {values,total} of [before,after]){
+      const sorted=values.toSorted((a,b)=>a-b);
+      assert.deepEqual([0,1,3,5,6].map(i=>sorted[i]),five);
+      assert.equal(values.reduce((a,b)=>a+b),total);
+    }
+    assert.deepEqual(before.values.flatMap((v,i)=>v===after.values[i]?[]:[i]),[index]);
+    assert.equal(after.total-before.total,increases?change:-change);
+  }
+  assert.deepEqual([sameBox.before.mean,sameBox.after.mean,raiseMean.meanChange],["3","\\frac{20}{7}","\\frac{2}{7}"]);
+  const [a,b,c]=frames("m1-distribution-comparison");
+  const selected=html=>Array.from(html.matchAll(/m1-data-selected"><span class="formula" data-tex="(\d+)"/g),m=>Number(m[1]));
+  for(const h of [a,b])assert.deepEqual(selected(h),[sameBox.from,sameBox.to]);
+  for(const row of [sameBox.before,sameBox.after]){
+    assert.ok(!a.includes(row.formula));
+    assert.ok(b.includes(row.formula));
+  }
+  assert.ok(c.includes(sameBox.five.join("、")));
+  assert.ok(raiseMean.increases);
+});
+
+test("Menelaus retraces only FB and both converse constructions keep the same three ratios",async()=>{
+  const {cevaExample,menelausExample,remainingRatio,ratioTriangle,sideColors}=await loadContent("../lib/triangle-ratios");
+  const {geometryStructureData}=await loadDisplay("MathAGeometryStructure");
+  assert.deepEqual(remainingRatio({...menelausExample,bd:3,dc:5,ce:2,ea:3}),{af:5,fb:2});
+  const {af,fb}=remainingRatio(menelausExample);
+  const {bd,dc,ce,ea}=menelausExample;
+  const distance=([x,y],[u,v])=>Math.hypot(x-u,y-v);
+  for(const [outer,{A,B,C,D,E,F}] of [[true,ratioTriangle(menelausExample)],
+    ...[0,1].map(i=>[i===1,geometryStructureData("ma-geometry-converse",i).points])]){
+    for(const [p,q,r,x,y] of [[B,D,C,bd,dc],[C,E,A,ce,ea],[A,F,B,af,fb]]){
+      assert.ok(Math.abs(distance(p,q)/distance(q,r)-x/y)<1e-8);
+    }
+    assert.ok(Math.abs(distance(A,F)+(outer?-1:1)*distance(F,B)-distance(A,B))<1e-8);
+  }
+  const inner=ratioTriangle(cevaExample,true),outer=ratioTriangle(menelausExample);
+  for(const v of "ABCDE")assert.deepEqual(inner[v],outer[v]);
+  assert.notDeepEqual(inner.F,outer.F);
+  for(const slug of ["ma-menelaus","ma-ceva"]){
+    const [given,trace]=frames(slug);
+    assert.ok(!given.includes("data-route")&&!given.includes("data-ratio"));
+    assert.deepEqual(Array.from(trace.matchAll(/data-route="(\d)"/g),m=>m[1]),["0","1","2"]);
+    const {steps}=lessons[slug];
+    assert.ok(steps[0].condition.includes(slug==="ma-menelaus"?"一直線上":"一点で交わり")&&steps[1].diagram.animated);
+    assert.ok(steps.at(-1).formulas.at(-1).includes(`AF:FB=${af}:${fb}`));
+    for(const color of sideColors){
+      assert.ok(trace.includes(color));
+      assert.ok(steps.at(-1).formulas.every((f,i)=>i===2||f.includes(color)));
+    }
+  }
+});
+
+test("changing a pair of ratios changes the worked problem, trace, product and answer together",async()=>{
+  const {workedRatio}=await loadContent("side-ratios");
+  for(const external of [true,false]){
+    const task={bd:3,dc:4,ce:2,ea:5,external};
+    const {prompt,steps}=workedRatio(task);
+    assert.match(prompt,/BD:DC=3:4.*CE:EA=2:5/);
+    assert.ok(!prompt.includes("10:3"));
+    assert.deepEqual(steps[0].drawing.task,task);
+    for(const part of ["3}{4","2}{5","AF}{FB"])assert.ok(steps[1].tex.includes(part));
+    assert.ok(steps[2].text.includes("AF:FB=10:3"));
+  }
+  assert.throws(()=>workedRatio({bd:4,dc:1,ce:2,ea:3,external:true}));
+});

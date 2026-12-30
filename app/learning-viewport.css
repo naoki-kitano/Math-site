@@ -536,6 +536,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 :is(.triangle-centers,.triangle-measures) .moving-label{height:100%;display:grid;place-items:center;font-size:19px}
 :is(.triangle-centers,.triangle-measures) .formula{color:inherit}
 .triangle-centers .katex-html{text-shadow:0 0 2px white,0 0 4px white}
+/* The diagram gains a row of fractions in the second view. Reserve
+   the same width in both views using the final 360:258 aspect ratio. */
+.formula-correspondence .triangle-ratios{max-width:min(370px,33svh * 360 / 258)}
 .triangle-ratios .side-ratio{display:grid;place-items:center;height:100%;font-size:18px;line-height:1.15}
 .triangle-ratios .side-ratio .formula{color:inherit}
 .moving-label{text-align:center;font-size:16px;line-height:28px;white-space:nowrap}

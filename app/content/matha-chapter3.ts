@@ -1,3 +1,4 @@
+import {workedRatio} from "./side-ratios";
 import {mathAOpening} from "./matha-opening";
 import {topic,chapterCheck,m,skill,range,q,solved,addRepairExample} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
@@ -143,16 +144,9 @@ export const mathAGeometryTopics=[
  m`同様に $CE:EA=[PBC]:[PAB]$、$AF:FB=[PCA]:[PBC]$。三つの面積比を掛けるとすべて約分されて一になります。ここでは辺内部の配置を扱います。`
  ],"三辺を巡る比の順序をそろえ、積が一になることを使います。",[
  {...S("ceva-ratio","残る一つの比を求める","どの線がどの頂点から出るかを図と対応させます。",ratios4.map(([a,b,c,d])=>g.cevian(a,b,c,d))),
-  example:{title:"三辺を同じ向きにたどる",prompt:m`$\triangle ABC$  で $D,E,F$ は辺 $BC,CA,AB$ の内点。$AD,BE,CF$ は一点で交わります。$BD:DC=4:7$、$CE:EA=7:9$ のとき $AF:FB$ は？`,steps:[
-    {title:"",text:m`$B\to C\to A\to B$  と巡り、先の部分を分子にします。`,drawing:{kind:"cevian",task:{bd:4,dc:7,ce:7,ea:9,external:false}}},
-    {title:"",text:m`三本が一点で交わるので、チェバの定理より比の積は $1$ です。`,tex:m`\textcolor{#006c74}{\dfrac47}\cdot \textcolor{#94500a}{\dfrac79}\cdot \textcolor{#68468e}{\dfrac{AF}{FB}}=1`},
-    {title:"",text:m`初めの二つの積は $\frac49$ です。逆数を掛けると $1$ なので、$AF:FB=9:4$ です。`},
-  ]}},
+  example:workedRatio({bd:4,dc:7,ce:7,ea:9,external:false})},
  {...S("ceva-middle","中点の比を使う","中点なら、その辺の二つの部分は等しくなります。",ratios.map(([a,b])=>g.cevian(a,b,1,1))),
-  example:{title:"中点はどんな比になるか",prompt:m`$\triangle ABC$  で $D,E,F$ は辺 $BC,CA,AB$ の内点。$AD,BE,CF$ は一点で交わります。$BD:DC=4:7$、$E$ は辺 $CA$ の中点です。$AF:FB$ は？`,steps:[
-    {title:"",text:m`$E$ は中点なので、$CE:EA=1:1$ です。`,drawing:{kind:"cevian",task:{bd:4,dc:7,ce:1,ea:1,external:false}}},
-    {title:"",text:m`チェバの定理で、$\frac47$ と $1$ に掛けて積が $1$ になるのは $\frac74$。よって $AF:FB=7:4$ です。`,tex:m`\textcolor{#006c74}{\dfrac47}\cdot \textcolor{#94500a}{1}\cdot \textcolor{#68468e}{\dfrac{AF}{FB}}=1`},
-  ]}}
+  example:workedRatio({bd:4,dc:7,ce:1,ea:1,external:false})}
  ],sections[1]),
  T("menelaus","メネラウスの定理","一直線上の三点が、辺とその延長をどう分けるか調べます。",[
  m`$D$ は辺 $BC$ の内部、$E$ は辺 $CA$ の内部、$F$ は $AB$ の $B$ 側延長上とします。三点が一直線なら、長さの比について $\frac{BD}{DC}\frac{CE}{EA}\frac{AF}{FB}=1$。`,
@@ -160,11 +154,7 @@ export const mathAGeometryTopics=[
  m`外点では $AF=AB+BF$ なので $AF>BF$ です。比の計算だけが合っていても、この配置と矛盾する値は使えません。`
  ],"外点では全体の線分と部分の線分を区別します。",[
  {...S("menelaus-ratio","一直線の三点から比を求める","相似をつくる平行な補助線が、比の積の根拠です。",ratios.map(([a,b])=>g.cevian(1,a,1,b,true))),
-  example:{title:"延長上の点までたどる",prompt:m`$\triangle ABC$  で $D,E$ は辺 $BC,CA$ の内点、$F$ は $AB$ の $B$ 側の延長上です。$D,E,F$ が一直線上にあり、 $BD:DC=3:5$、$CE:EA=2:3$ なら $AF:FB$ は？`,steps:[
-    {title:"",text:m`$A$ から $F$ へ進み、$B$ に戻るので $\frac{AF}{FB}$ です。`,drawing:{kind:"cevian",task:{bd:3,dc:5,ce:2,ea:3,external:true}}},
-    {title:"",text:m`三点が一直線上なので、メネラウスの定理を使います。`,tex:m`\textcolor{#006c74}{\dfrac35}\cdot \textcolor{#94500a}{\dfrac23}\cdot \textcolor{#68468e}{\dfrac{AF}{FB}}=1`},
-    {title:"",text:m`初めの二つの積は $\frac25$。逆数を取って $AF:FB=5:2$ です。$F$ は $B$ の先なので $AF>FB$ とも一致します。`},
-  ]}},
+  example:workedRatio({bd:3,dc:5,ce:2,ea:3,external:true})},
  S("outer-ratio","外点側の長短を確かめる","外点がどちら側にあるかを見て、二つの線分の長短を比べます。",[[1,4,1],[3,1,1],[1,5,0],[2,3,1],[4,3,0],[5,2,1],[3,4,0],[2,7,1],[5,3,0]].map(([a,b,side])=>g.outerRatio(a,b,!!side)))
  ],sections[1]),
  T("geometry-converses","辺の比による図形の証明","辺の比を使って、三本の線が一点で交わることや三点が一直線上にあることを示します。",[

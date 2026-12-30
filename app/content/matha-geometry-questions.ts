@@ -1,3 +1,5 @@
+import {remainingRatio} from "../lib/triangle-ratios";
+import {sideProduct} from "./side-ratios";
 import {m,q,f,explained,gcd,skill} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import type {Step} from "./lessons";
@@ -27,7 +29,7 @@ const checked=(x:Q,kind:string,args:number[])=>{
      drawing:{kind:"cevian",task:{bd:a,dc:b,ce:c,ea:d,external:!!e}}},
     {title:"三辺を同じ向きに巡る",
      text:m`$B\to C\to A\to B$ の順に比を書くと、積は $1$ です。`,
-     tex:m`\begin{aligned}\textcolor{#006c74}{\frac{BD}{DC}}\cdot\textcolor{#94500a}{\frac{CE}{EA}}\cdot\textcolor{#68468e}{\frac{AF}{FB}}&=1\\[4pt]\textcolor{#006c74}{\frac{${a}}{${b}}}\cdot\textcolor{#94500a}{\frac{${c}}{${d}}}\cdot\textcolor{#68468e}{\frac{AF}{FB}}&=1\end{aligned}`},
+     tex:m`\begin{aligned}${sideProduct(m`\frac{BD}{DC}`,m`\frac{CE}{EA}`,m`\frac{AF}{FB}`,true)}\\[4pt]${sideProduct(m`\frac{${a}}{${b}}`,m`\frac{${c}}{${d}}`,m`\frac{AF}{FB}`,true)}\end{aligned}`},
     step("求める比を残す",m`両辺を初めの二つの比の積で割ると、$\frac{AF}{FB}=\frac{${b}\times${d}}{${a}\times${c}}=${f(b*d,a*c)}$。よって `+x.answer+(e?m`$AF=AB+BF>BF$ とも一致します。`:"")),
   ],
   tangent:()=>[step("半径で直角を作る",m`接点 $T$ と中心 $O$ を結ぶと $OT\perp PT$。直角三角形 $OTP$ の斜辺は $OP=${a}$ です。`),step("三平方の定理に対応させる",m`$PT^2+OT^2=OP^2$ なので、$PT^2=${a}^2-${b}^2=${a*a-b*b}$。`),step("正の長さを取る",x.answer)],
@@ -162,10 +164,10 @@ export function center(n:number,kind:"in"|"out"|"right"):Q{
  };
 }
 export function cevian(a:number,b:number,c:number,d:number,menelaus=false):Q{
- const num=b*d,den=a*c,g=gcd(num,den);
+ const {af:num,fb:den}=remainingRatio({bd:a,dc:b,ce:c,ea:d,external:menelaus});
  if(menelaus&&num<=den)throw Error("Impossible outer point");
  return checked(q(m`三角形 $ABC$ で、$D,E$ はそれぞれ辺 $BC,CA$ の内点です。${menelaus?"$F$ は辺 $AB$ の $B$ 側の延長上で、$D,E,F$ は一直線上にあります。":"$F$ は辺 $AB$ の内部で、$AD,BE,CF$ が一点で交わります。"}$BD:DC=${a}:${b}$、$CE:EA=${c}:${d}$ のとき $AF:FB$ を求めなさい。`,
- m`$AF:FB=${num/g}:${den/g}$。`,m`$B\to C\to A\to B$ と一周し、それぞれの辺で手前と先の長さを比にします。`,
+ m`$AF:FB=${num}:${den}$。`,m`$B\to C\to A\to B$ と一周し、それぞれの辺で手前と先の長さを比にします。`,
  m`${menelaus?"メネラウス":"チェバ"}の定理より $\frac{BD}{DC}\frac{CE}{EA}\frac{AF}{FB}=1$。したがって $\frac{AF}{FB}=\frac{${b}\times${d}}{${a}\times${c}}=${f(num,den)}$。`+(menelaus?"外点なので、全体の線分が部分の線分より長いこととも一致します。":""),num/den),"cevian",[a,b,c,d,+menelaus]);
 }
 export function outerRatio(a:number,b:number,beyondB:boolean):Q {

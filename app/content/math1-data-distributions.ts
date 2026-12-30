@@ -1,3 +1,4 @@
+import {sameBox,raiseMean} from "../lib/box-samples";
 import {m,w,skill,dataTopic,addDataCases,appendData,regroupData,medianWorking,frac,list,records,staged,sum,median,quartiles,quartileRule} from "./math1-data-authoring";
 import {answered,type Worked} from "./math1-topic";
 
@@ -104,7 +105,7 @@ const compare=skill("compare-distributions","比較する量を選ぶ","中央�
  w(m`同じ単位の二群で、中央値は $A$ が $7$、$B$ が $9$、四分位範囲はどちらも $3$。比べなさい。`,m`中央値は $B$ が大きく、四分位範囲は同じ。`,"同じといえるものを限定して答えます。",m`$9>7$。中央部分の広がりの指標は等しいですが、分布全体が一致するとはいえません。`),
  w(m`同じ単位の二群で、範囲はどちらも $10$、四分位範囲は $A$ が $2$、$B$ が $5$。比べなさい。`,m`全体の幅は同じで、中央部分の幅は $B$ が大きい。`,"両端の距離と箱の長さを分けて考えます。",m`範囲は等しくても、$5>2$ なので中央部分の広がりは違います。`)
 ]);
-const boxLimits=skill("boxplot-limits","箱ひげ図からは決まらない量","箱ひげ図は五つの要約値を示します。平均には全ての値の合計が必要です。",w("箱ひげ図の五つの要約値だけから平均値を求められますか。","一般には求められません。","平均値には全ての値の合計が必要です。",m`${records([0,1,2,3,4,5,6])} と ${records([0,1,1,3,4,5,6])} は、五数要約がどちらも $0,1,3,5,6$。しかし合計は $21$ と $20$ なので、平均は $3$ と $\frac{20}{7}$ です。`),[
+const boxLimits=skill("boxplot-limits","箱ひげ図からは決まらない量","箱ひげ図は五つの要約値を示します。平均には全ての値の合計が必要です。",w("箱ひげ図の五つの要約値だけから平均値を求められますか。","一般には求められません。","平均値には全ての値の合計が必要です。",m`${records(sameBox.before.values)} と ${records(sameBox.after.values)} は、五数要約がどちらも $${list(sameBox.five)}$。しかし合計は $${sameBox.before.total}$ と $${sameBox.after.total}$ なので、平均は $${sameBox.before.mean}$ と $${sameBox.after.mean}$ です。`),[
  w("箱ひげ図で右半分の箱が長いので、そこには左半分より多くのデータがある、といえますか。","いえません。長さは値の広がりであり、人数を表しません。","箱の横軸は値です。","四分位数は順位をもとに決めます。同じ値が重なる場合もあるため、箱の長さから人数の多少は断定できません。"),
  w("箱ひげ図から、最も多く現れた値を必ず読み取れますか。","読み取れません。最頻値は記録の出現回数で決まります。","五つの要約値に、出現回数が含まれるか考えます。","箱ひげ図には各値の出現回数が示されないため、最頻値は一般に決まりません。"),
  w("箱ひげ図が同じ二組は、平均値も必ず同じですか。","同じとは限りません。","箱の内部の個々の値まで固定されているかを考えます。","五つの要約値は同じでも、それ以外の値を変えれば合計や平均が変わる場合があります。"),
@@ -123,9 +124,9 @@ const outliers=skill("outlier-treatment","離れた値の背景を確かめる",
 compare.example={title:"中心の位置と箱の幅",prompt:m`同じテストで、第 $1$、第 $2$、第 $3$ 四分位数は順に $A$ 組が $4,6,8$ 点、$B$ 組が $7,8,9$ 点です。中央値と中央部分の散らばりを比べなさい。`,steps:[
   {title:"",text:m`箱の中の線は $B$ 組の方が右で、中央値は $8>6$。箱の幅は $A$ 組が $8-4=4$ 点、$B$ 組が $9-7=2$ 点で、$A$ 組の方が広がっています。`,drawing:{kind:"box-measures",task:{mode:"compare"}}},
 ]};
-boxLimits.example={title:"箱ひげ図を変えずに平均を上げる",prompt:m`記録 $1,2,3,4,5,8,9$ の一つを変え、箱ひげ図を変えずに平均を大きくしなさい。ひげは最小値・最大値までとします。`,steps:[
-  {title:"",text:m`図を決めるのは両端と $2,4,6$ 番目の値です。$5$ 番目の $5$ を $7$ にしても、これらは変わりません。`,drawing:{kind:"box-measures",task:{mode:"retain"}}},
-  {title:"",text:m`合計は $7-5=2$ 増え、個数は七つのままです。平均は $\frac27$ 大きくなります。`},
+boxLimits.example={title:"箱ひげ図を変えずに平均を上げる",prompt:m`記録 $${list(raiseMean.before.values)}$ の一つを変え、箱ひげ図を変えずに平均を大きくしなさい。ひげは最小値・最大値までとします。`,steps:[
+  {title:"",text:m`図を決めるのは両端と $2,4,6$ 番目の値です。$${raiseMean.rank}$ 番目の $${raiseMean.from}$ を $${raiseMean.to}$ にしても、これらは変わりません。`,drawing:{kind:"box-measures",task:{mode:"retain"}}},
+  {title:"",text:m`合計は $${raiseMean.to}-${raiseMean.from}=${raiseMean.change}$ 増え、個数は七つのままです。平均は $${raiseMean.meanChange}$ 大きくなります。`},
 ]};
 outliers.example={title:"離れた値の理由",prompt:m`窓口での待ち時間（分）は $2,3,3,4,60$ でした。平均を求める前に、$60$ だけを外してよいですか。`,steps:[
   {title:"",text:m`離れているだけでは外せません。例えば $60$ 秒の転記なら $1$ 分に直します。実際に $60$ 分待ったなら、その待ち時間も調査の対象です。`},

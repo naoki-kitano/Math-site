@@ -1,3 +1,4 @@
+import {sameBox} from "../lib/box-samples";
 import type {FormulaLesson} from './formula-correspondence';
 import {affineRecords} from "../lib/data-motion";
 const m=String.raw;
@@ -66,11 +67,11 @@ export const math1DataCorrespondence:Record<string,FormulaLesson>={
  ]
  },
  'm1-distribution-comparison':{
-  title:'同じ箱ひげ図でも、平均は変わる',goal:'箱ひげ図に残る情報を確かめます。',check:'奇数個なら中央値を除いて二分します。ひげの端は最小値と最大値です。',
+  title:'箱ひげ図で平均は分かる？',goal:'箱ひげ図に残る情報を確かめます。',check:'',
   steps:[
-   {label:'一つの記録だけ変える',text:m`三番目の値だけを $2$ から $1$ に変えても、全体と上下の組の中央値は変わりません。`,formulas:[],diagram:{kind:'m1-data-box-limits',stage:0}},
-   {label:'合計は変わる',text:m`平均には全ての値の合計を使います。一つの値が $1$ 減ったので、二組の平均は異なります。`,formulas:[],diagram:{kind:'m1-data-box-limits',stage:1}},
-   {label:'図から決まる量を読む',text:'五数要約が同じなので、箱ひげ図は同じです。個々の値が分からず、平均は決まりません。',formulas:[],diagram:{kind:'m1-data-box-limits',stage:2}}
+   {label:'一つの記録だけ変える',text:m`$${sameBox.rank}$ 番目を $${sameBox.from}$ から $${sameBox.to}$ に変えても、全体と上下の組の中央値は変わりません。`,condition:'個数が奇数なら、中央の値を除いて上下に分けます。',formulas:[],diagram:{kind:'m1-data-box-limits',stage:0}},
+   {label:'合計は変わる',text:m`合計は $${sameBox.change}$ ${sameBox.increases?"増え":"減り"}、個数は $${sameBox.count}$ のまま。平均は $${sameBox.meanChange}$ ${sameBox.increases?"上":"下"}がります。`,formulas:[],diagram:{kind:'m1-data-box-limits',stage:1}},
+   {label:'図から決まる量を読む',text:'最小値、三つの四分位数、最大値が同じなら、箱ひげ図は同じです。平均は一つに決まりません。',condition:'ひげの端は最小値と最大値です。',formulas:[],diagram:{kind:'m1-data-box-limits',stage:2}}
   ]
  },
  'm1-hypothesis-thinking':{

@@ -1,6 +1,7 @@
 "use client";
 import {FigureLabel as Label,MovingFigure} from "./MovingFigure";
 import {useSweep} from "../lib/use-figure-motion";
+import {raiseMean} from "../lib/box-samples";
 import {phase} from "../lib/chapter-geometry";
 
 export type MeasureTask={mode:"halves"|"span"|"compare"|"retain"};
@@ -66,23 +67,25 @@ function Compare({t}:{t:number}){
   </svg>;
 }
 function Retain({t}:{t:number}){
-  const x=(a:number)=>32+38*(a-1);
-  const q=phase(t,.1,.87),moving=5+2*q;
+  const {before,index,rank,from,to,five}=raiseMean;
+  const [min,q1,median,q3,max]=five;
+  const x=(a:number)=>32+304*(a-min)/(max-min);
+  const q=phase(t,.1,.87),moving=from+(to-from)*q;
   return <svg role="img" viewBox="0 0 368 177" data-time={t}
-    aria-label="七つの記録のうち五番目だけを 5 から 7 に動かす。最小値 1、四分位数 2、4、8、最大値 9 の位置は動かない。">
+    aria-label={`七つの記録のうち ${rank} 番目だけを ${from} から ${to} に動かす。最小値 ${min}、四分位数 ${q1}、${median}、${q3}、最大値 ${max} の位置は動かない。`}>
     <path d="M32 29v26M32 42H336M336 29v26" stroke={ink} strokeWidth="2.5" fill="none"/>
-    <Box left={x(2)} right={x(8)} median={x(4)} y={42}/>
-    {[1,2,4,8,9].map(n=><line data-fixed="" key={n} x1={x(n)} x2={x(n)} y1="63" y2="107" stroke={soft} strokeWidth="2" strokeDasharray="4 4"/>)}
-    <line data-change="" x1={x(5)} x2={x(moving)} y1="114" y2="114" stroke={gold} strokeWidth="2.4"/>
-    {[1,2,3,4,moving,8,9].map((n,i)=>{
-      const color=i===4?gold:ink;
+    <Box left={x(q1)} right={x(q3)} median={x(median)} y={42}/>
+    {five.map((n,i)=><line data-fixed="" key={i} x1={x(n)} x2={x(n)} y1="63" y2="107" stroke={soft} strokeWidth="2" strokeDasharray="4 4"/>)}
+    <line data-change="" x1={x(from)} x2={x(moving)} y1="114" y2="114" stroke={gold} strokeWidth="2.4"/>
+    {before.values.map((value,i)=>{
+      const n=i===index?moving:value,color=i===index?gold:ink;
       return <g key={i}>
         <circle data-rank={i+1} cx={x(n)} cy="114" r="6.5" fill={color}/>
-        {(i!==4||q===1||q===0)&&<Label x={x(n)} y={142} tex={String(n)} color={color}/>}
+        {(i!==index||q===1||q===0)&&<Label x={x(n)} y={142} tex={String(n)} color={color}/>}
       </g>;
     })}
-    {q===1&&<Label x={x(5)} y={87} tex="5" color={gold}/>}
-    {q>0&&<circle cx={x(5)} cy="114" r="5" fill="none" stroke={gold} strokeWidth="2.4"/>}
+    {q===1&&<Label x={x(from)} y={87} tex={String(from)} color={gold}/>}
+    {q>0&&<circle cx={x(from)} cy="114" r="5" fill="none" stroke={gold} strokeWidth="2.4"/>}
   </svg>;
 }
 function Scene({mode,reduced}:MeasureTask&{reduced:boolean}){

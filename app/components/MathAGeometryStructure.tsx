@@ -1,3 +1,5 @@
+import {cevaExample,menelausExample,ratioTriangle} from "../lib/triangle-ratios";
+import {RatioTrace} from "./TriangleRatios";
 import {commonTangentPair} from "../content/matha-geometry-figures";
 import {Formula} from './MathText';
 type P=[number,number];
@@ -88,23 +90,19 @@ export function geometryStructureData(kind:string,stage:number):SketchData|null{
   return {points:{A:[0,1.8],B:[0,0],C:[2.4,0],O:[1.2,.9]},edges:[...triangleEdges(),...edges(['OA','OC'],blue),...edges(['OB'],blue,true)],circles:[{center:[1.2,.9],r:1.5}],right:[['B','A','C']],offsets:{B:[-12,16],C:[14,16],O:[16,-18]},caption:'直角三角形の斜辺ACの中点Oが外心'};
  }
  if(k==='converse'){
-  const A:P=[2,6],B:P=[0,0],C:P=[10,0],D=lerp(B,C,1/3),E=lerp(C,A,1/4);
-  // The same unsigned ratio AF:FB=6:1 has two solutions. Include the
-  // exterior point in both viewports so A,B,C,D,E never move.
-  const inside=lerp(A,B,6/7),outside=lerp(A,B,6/5),outer=stage===1;
+  const outer=stage===1;
+  const inside=ratioTriangle(cevaExample,true),outside=ratioTriangle(menelausExample);
+  const plot=([x,y]:readonly [number,number]):P=>[x,-y];
+  // Keep the same orientation as the two theorems. Reserve the outside
+  // position so A through E stay fixed while only F changes sides.
+  const points=Object.fromEntries(Object.entries(outer?outside:inside).map(([name,p])=>[name,plot(p)]));
   return {
-   points:{A,B,C,D,E,F:outer?outside:inside},extent:[outside],highlight:'F',
+   points,extent:[plot(outside.F)],highlight:'F',
    edges:[...triangleEdges(),...edges([outer?'AF':'AB'],gold),
     ...edges(outer?['FE']:['AD','BE','CF'],blue,true)],
-   offsets:{A:[0,-22],B:[-20,5],C:[14,18],D:[0,20],E:[18,-8],F:outer?[-15,16]:[-18,-15]},
+   offsets:{A:[0,-19],B:[-20,-7],C:[15,7],D:[0,20],E:[21,-9],F:outer?[0,18]:[-20,-9]},
    caption:outer?'辺ABのB側延長上にFを取ると、F、D、Eは一直線上に並ぶ。':'三辺の内点D、E、Fに向かうAD、BE、CFは一点で交わる。',
   };
- }
- if(k==='ceva'||k==='menelaus'){
-  const outer=k==='menelaus';
-  const p:Record<string,P>=outer?{A:[0,6],B:[0,0],C:[9,0],D:[3,0],E:[6.75,1.5],F:[0,-1.2]}:{A:[2,6],B:[0,0],C:[10,0]};
-  if(!outer){p.D=lerp(p.B,p.C,.4);p.E=lerp(p.C,p.A,3/7);p.F=lerp(p.A,p.B,2/3);}
-  return {points:p,edges:[...triangleEdges(),...(outer?edges(['DF','FE'],undefined,true):edges(['AD','BE','CF'],undefined,true)),...edges(['BD'],blue),...edges(['DC'],gold),...(stage? [...edges(['CE','AF'],blue),...edges(['EA','FB'],gold)]:[])],offsets:{A:[0,-22],B:[-20,4],C:[13,18],D:[0,20],E:[18,-6],F:outer?[-15,16]:[-20,-15]},caption:outer?'三辺をBC、CA、ABの順に巡る。FはABのB側延長上で、AFにはBFを含む。':'三辺をBC、CA、ABの順に巡り、各辺の前半を分子、後半を分母にする。'};
  }
  if(k==='arc')return {points:{A:pt(20),B:pt(70),C:pt(220),O:[0,0],...(stage===2?{D:pt(45)}:{})},edges:[...edges(['CA','CB'],blue),...(stage>=1?edges(['OA','OB'],blue,true):[]),...(stage===2?edges(['DA','DB'],gold):[])],circles:[{center:[0,0],r:4}],arcs:[{center:[0,0],r:4,start:20,end:70,color:blue},...(stage===2?[{center:[0,0] as P,r:4,start:70,end:380,color:gold}]:[])],labels:{O:stage?'O':''},offsets:{A:[21,3],B:[5,-23],C:[-15,15],D:[22,-10],O:[-11,7]},caption:'円周角ACBと中心角AOBは同じ弧ABに対応。Dが反対側なら残りの弧を見込む。'};
  if(k==='cyclic')return {points:{A:pt(170),B:pt(40),C:pt(0),D:pt(-60)},edges:[...edges(['AB','AD'],blue),...edges(['BC','CD'],stage?gold:undefined)],circles:[{center:[0,0],r:4}],arcs:[{center:[0,0],r:4,start:300,end:400,color:blue},...(stage?[{center:[0,0] as P,r:4,start:40,end:300,color:gold}]:[])],offsets:{A:[-20,0],B:[15,-18],C:[20,4],D:[10,20]},caption:'角Aが見込む弧BCDと、角Cが見込む弧BADは、合わせて円一周。'};
@@ -170,6 +168,10 @@ function BisectorUnits({outside}:{outside:boolean}){
   </svg>
  </figure>;
 }
-export default function MathAGeometryStructure({kind,stage}:{kind:string;stage:number;reduce?:boolean}){
+export default function MathAGeometryStructure({kind,stage,reduce=false}:{kind:string;stage:number;reduce?:boolean}){
+ const ratio=kind==='ma-geometry-menelaus'?menelausExample:kind==='ma-geometry-ceva'?cevaExample:null;
+ if(ratio)return <figure className="moving-figure triangle-ratios">
+  <RatioTrace key={stage} task={ratio} reduced={reduce} intro={stage===0?"given":"measure"}/>
+ </figure>;
  if(kind==='ma-geometry-bisector-units')return <BisectorUnits outside={stage===1}/>;
  const data=geometryStructureData(kind,stage);return data?<><GeometrySketch data={data}/>{kind==='ma-geometry-correspondence'&&<div style={{display:'flex',justifyContent:'center',gap:16,flexWrap:'wrap'}}>{['A\\leftrightarrow D','B\\leftrightarrow E','C\\leftrightarrow F'].map(tex=><Formula key={tex} tex={tex}/>)}</div>}</>:null;}

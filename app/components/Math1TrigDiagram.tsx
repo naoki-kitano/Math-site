@@ -1,4 +1,7 @@
 'use client';
+import {useSweep} from "../lib/use-figure-motion";
+import {phase} from "../lib/chapter-geometry";
+import {sineHeight} from "../lib/sine-height";
 import {DoubleTriangle} from './RightTrianglePicture';
 import CuboidPlanes from './CuboidPlanes';
 import {Formula,MathText} from './MathText';
@@ -14,7 +17,13 @@ export function Math1TrigPlane({title,points,edges,angle,angles=[],shade,right=[
  if(circle){xs.push(circle.x-circle.r,circle.x+circle.r);ys.push(circle.y+(circle.half?0:-circle.r),circle.y+circle.r)}
  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),scale=Math.min(222/(xmax-xmin||1),154/(ymax-ymin||1)),cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;
  const xy=(p:{x:number;y:number})=>({x:round(160+(p.x-cx)*scale),y:round(118-(p.y-cy)*scale)}),ps=points.map(xy);
- const label=(x:number,y:number,tex:string,color=ink)=> <foreignObject x={round(x-45)} y={round(y-18)} width="90" height="36"><div className="math1-trig-label" style={{color,fontSize:largeLabels?19:undefined}}><Formula tex={tex}/></div></foreignObject>;
+ const label=(x:number,y:number,tex:string,color=ink)=>{
+  // The numerator and denominator must be legible on short screens too.
+  const height=tex.includes("\\dfrac")?50:36;
+  return <foreignObject x={round(x-45)} y={round(y-height/2)} width="90" height={height}>
+   <div className="math1-trig-label" style={{color,height,fontSize:largeLabels?19:undefined}}><Formula tex={tex}/></div>
+  </foreignObject>;
+ };
  // Leave room for labels on both sides of the figure. Shallow triangles
  // can use their natural height without shrinking the text.
  const halfHeight=circle?120:Math.min(120,Math.ceil((ymax-ymin)*scale/2)+46);
@@ -94,16 +103,37 @@ function heightFigure(mode:string,stage:number):Math1TrigPlaneProps{
   points,edges,angles,shade:left?[0,2,3]:right?[1,2,3]:undefined,right:[[1,3,2]]};
 }
 export type TrigCoordinateKind="coordinates"|"example-point"|"identity"|"equal"|"peak"|"reflection"|"sign";
-export function coordinateFigure(kind:TrigCoordinateKind,stage:number):Math1TrigPlaneProps{
+export function coordinateFigure(kind:TrigCoordinateKind,stage:number,t=1):Math1TrigPlaneProps{
  let x=-4,y=3,r=5;
  if(kind==='example-point'){x=-3;y=4;}
- if(kind==='identity'){r=1;x=-.6;y=.8;}
+ if(kind==='identity'){r=1;x=sineHeight.left;y=sineHeight.y;}
  if(kind==='equal'){r=1;x=(stage===2||stage===4)?-.5:Math.sqrt(3)/2;y=(stage===2||stage===4)?Math.sqrt(3)/2:.5;}
  if(kind==='sign'){r=1;x=-.8;y=.6;}
  if(kind==='reflection'||kind==='peak')r=1;
  const equal=kind==='equal',endpoints=equal&&stage===3;
  const points:P[]=[{x:-1.15*r,y:0},{x:1.15*r,y:0,label:'x',dx:12,dy:0,mark:false},{x:0,y:-.08*r},{x:0,y:1.14*r,label:'y',dx:0,dy:-15,mark:false},{x:0,y:0,label:'O',dx:-12,dy:17}];
  const edges:E[]=[{a:0,b:1},{a:2,b:3}];
+ if(kind==='identity'&&stage>=2){
+  const height=sineHeight.sine.replace("\\frac","\\dfrac");
+  const magnitude=sineHeight.magnitude.replace("\\frac","\\dfrac");
+  const pair=stage===2;
+  // First reach both intersections at the given height. Only then
+  // drop the perpendiculars to read their opposite horizontal values.
+  const reach=pair?phase(t,0,.4):1,drop=pair?phase(t,.43,.91):1;
+  const X=x*reach,foot=y*(1-drop);
+  points.push({x:X,y,label:reach===1?'P':undefined,dx:-18,dy:-16},
+   {x:X,y:foot,label:drop===1?'-'+magnitude:undefined,dx:0,dy:29,color:teal},
+   {x:0,y,label:height,dx:22,dy:28,color:ochre});
+  edges.push({a:7,b:5,color:ochre},{a:5,b:6,color:teal,dash:true});
+  if(pair){
+   points.push({x:-X,y,label:reach===1?'Q':undefined,dx:18,dy:-16},
+    {x:-X,y:foot,label:drop===1?magnitude:undefined,dx:0,dy:29,color:teal});
+   edges.push({a:7,b:8,color:ochre},{a:8,b:9,color:teal,dash:true});
+  }else edges.push({a:4,b:5,color:ink,label:'1',dx:-16,dy:8});
+  return {title:pair?'同じ高さの二点。左の P と右の Q の横座標は符号が反対。':'鈍角に対応する点 P は縦軸の左側。横座標は負。',
+   points,edges,largeLabels:true,circle:{x:0,y:0,r,half:true},
+   angle:pair?undefined:{vertex:4,a:1,b:5,radius:22,tex:m`\theta`,color:ink,distance:49,labelAt:.28}};
+ }
  if(kind==='peak'){
   points.push({x:0,y:1,label:m`(0,1)`,dx:38,dy:-20,color:teal});
   edges.push({a:4,b:5,color:teal});
@@ -150,7 +180,7 @@ export function coordinateFigure(kind:TrigCoordinateKind,stage:number):Math1Trig
   {a:4,b:5,label:sign?'1':numeric?'5':'r',color:numeric&&stage!==3?ochre:ink,dx:-16,dy:9},
   {a:5,b:6,color:xColor,dash:true},{a:5,b:7,color:yColor,dash:true});
  return{title:sign?'単位半円の左側にある点 P。高さは 5 分の 3':numeric?`半径 5 の円上の点 P(${x},${y})`:'半径 r と横・縦の座標',
-  points,edges,circle:{x:0,y:0,r,half:true},
+  points,edges,largeLabels:kind==="identity",circle:{x:0,y:0,r,half:true},
   angle:{vertex:4,a:1,b:5,radius:22,tex:m`\theta`,color:ink,distance:47,labelAt:.31}};
 }
 function spaceFigure(stage:number,height=12):Math1TrigPlaneProps{
@@ -159,9 +189,14 @@ function spaceFigure(stage:number,height=12):Math1TrigPlaneProps{
  return{title:'直方体の見取図',points:[{x:0,y:0,label:'A'},{x:4,y:0,label:'B'},{x:6,y:1.5,label:'C',dx:17,dy:8},{x:2,y:1.5,label:'D',dx:-16,dy:-10},{x:0,y:5,label:'E'},{x:4,y:5,label:'F',dx:-4,dy:-17},{x:6,y:6.5,label:'G'},{x:2,y:6.5,label:'H'}],edges:[{a:0,b:1,label:'3',dy:17},{a:1,b:2,label:'4',dx:17,dy:12},{a:2,b:3,dash:true},{a:3,b:0,dash:true},{a:0,b:4},{a:1,b:5},{a:2,b:6,label:String(height)},{a:3,b:7,dash:true},{a:4,b:5},{a:5,b:6},{a:6,b:7},{a:7,b:4},{a:0,b:2,color:teal,dash:true},{a:0,b:6,dash:true}],note:'立体の見取図です。画面上の角度・縮尺は実際と異なります。'};
 }
 export function Math1TrigSpaceDiagram({stage,height=12}:{stage:number;height?:number}){return <Math1TrigPlane {...spaceFigure(stage,height)}/>}
+function SineIntersections({reduce}:{reduce:boolean}){
+ const t=useSweep(reduce,1850);
+ return <Math1TrigPlane {...coordinateFigure('identity',2,t)}/>;
+}
 export default function Math1TrigDiagram({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  const name=kind.replace('m1-trig-','');
  if(['roles','ratios','unknown'].includes(name))return <Math1TrigPlane {...triangle(name,stage)}/>;
+ if(name==='identity'&&stage===2)return <SineIntersections reduce={reduce}/>;
  if(name==='coordinates'||name==='identity'||name==='equal')return <Math1TrigPlane {...coordinateFigure(name,stage)}/>;
  if(['sine','area','cosine'].includes(name))return <Math1TrigPlane {...heightFigure(name,stage)}/>;
  if(name==='circle')return <Math1TrigPlane {...circleFigure(stage)}/>;

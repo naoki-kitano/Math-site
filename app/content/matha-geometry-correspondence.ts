@@ -1,9 +1,37 @@
+import {sideProduct} from "./side-ratios";
+import {menelausExample,remainingRatio} from "../lib/triangle-ratios";
+import {fraction} from "../lib/exact-tex";
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
 const m=String.raw;
-const diagram=(kind:string,stage:number)=>({kind:'ma-geometry-'+kind,stage,animated:false,...(kind==='converse'?{beforeText:true}:{})});
+const diagram=(kind:string,stage:number)=>({kind:'ma-geometry-'+kind,stage,animated:false,...(['converse','ceva','menelaus'].includes(kind)?{beforeText:true}:{})});
 const s=(label:string,text:string,formulas:string[]=[],kind?:string,stage=0):FormulaStep=>({label,text,formulas,...(kind?{diagram:diagram(kind,stage)}:{})});
 const blue=(tex:string)=>m`{\color{#176c82}{${tex}}}`;
 const gold=(tex:string)=>m`{\color{#936114}{${tex}}}`;
+const {bd,dc,ce,ea}=menelausExample;
+const {af,fb}=remainingRatio(menelausExample);
+const knownRatios=m`$BD:DC=${bd}:${dc}$、$CE:EA=${ce}:${ea}$`;
+const thirdRatio=m`AF:FB=${af}:${fb}`;
+function compareSides(kind:'ceva'|'menelaus'):FormulaStep[]{
+ const outside=kind==='menelaus';
+ return [
+  {...s('三辺で比べる長さ',m`三角形 $ABC$ で ${knownRatios}。$AF:FB$ は？`,[],kind,0),
+   condition:outside?m`$D,E$ は辺 $BC,CA$ の内点、$F$ は $AB$ の $B$ 側延長上。$D,E,F$ は一直線上です。`:
+    m`$D,E,F$ は辺 $BC,CA,AB$ の内点。$AD,BE,CF$ は一点で交わります。`},
+  {label:'辺を順にたどる',text:outside?
+    m`$B\to C\to A\to B$ の順に辺をたどります。最後は $A$ から $F$ まで進み、$B$ に戻ります。`:
+    m`$B\to C\to A\to B$ と巡り、各辺で先に通る部分を分子にします。`,
+   formulas:[outside?m`AF=AB+BF`:m`AF+FB=AB`],diagram:{...diagram(kind,1),animated:true}},
+  {label:'比の積を使う',text:outside?
+    m`$D,E,F$ が一直線上なので、メネラウスの定理で三つの比の積は $1$ です。`:
+    m`$AD,BE,CF$ が一点で交わるので、チェバの定理で三つの比の積は $1$ です。`,
+   formulas:[
+    sideProduct(m`\frac{BD}{DC}`,m`\frac{CE}{EA}`,m`\frac{AF}{FB}`),
+    sideProduct(fraction(bd,dc),fraction(ce,ea),m`\frac{AF}{FB}`),
+    m`\frac{AF}{FB}=${fraction(af,fb)}\quad\Rightarrow\quad ${thirdRatio}`,
+   ],condition:outside?m`$AF$ は $FB$ を含むので、$AF:FB$ は前の数が大きくなります。`:
+    m`初めの二つの積は $${fraction(fb,af)}$。これに逆数を掛けると $1$ です。`},
+ ];
+}
 export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
  'ma-figure-angles':{title:'三つの角を内角の和へ',goal:'求める角を三角形の内角に対応させます。',check:'',steps:[
   s('三角形の内角をそろえる',m`$\angle A=50^\circ,\angle B=60^\circ$。三角形 $ABC$ の残る $\angle C$ を求めます。`,[], 'angles',0),
@@ -53,21 +81,12 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('外心から頂点へ',m`外心 $O$ から三頂点へ引いた線分は、同じ外接円の半径です。`,[m`OA=OB=OC`], 'centers',1),
   s('直角三角形では',m`斜辺 $AC$ を直径とする円は、直角の頂点 $B$ を通ります。外心 $O$ は $AC$ の中点、半径は $AC$ の半分です。`,[], 'centers',2)
  ]},
- 'ma-ceva':{title:'三辺を同じ向きに巡る',goal:'辺の各部分を三つの比に対応させます。',check:'',steps:[
-  s('一辺目の比',m`辺 $BC,CA,AB$ の内点を順に $D,E,F$ とし、$AD,BE,CF$ は一点で交わります。$BD:DC=2:3$ とします。`,[m`\frac{BD}{DC}=\frac23`], 'ceva',0),
-  s('次も同じ向きに',m`$B\to C\to A\to B$ と巡り、各辺で先に通る部分を分子にします。三本が一点で交わるので、チェバの定理で積は $1$ です。`,[m`\frac{BD}{DC}\cdot\frac{CE}{EA}\cdot\frac{AF}{FB}=1`], 'ceva',1),
-  s('求める比を一つ残す',m`$CE:EA=3:4$ と分かれば、残る一つの比を求められます。`,[m`\frac23\cdot\frac34\cdot\frac{AF}{FB}=1`,m`\frac{AF}{FB}=2\quad\Rightarrow\quad AF:FB=2:1`])
- ]},
- 'ma-menelaus':{title:'外点でも辺を巡る',goal:'外点を含む三つの比をそろえます。',check:m`$D,E$ は辺 $BC,CA$ の内部、$F$ は $AB$ の $B$ 側延長上。$D,E,F$ は一直線です。`,steps:[
-  s('二つの内点',m`$BD:DC=1:2$、$CE:EA=1:3$ のとき、$AF:FB$ を求めます。辺を $B\to C\to A\to B$ と巡って比を読みます。`,[], 'menelaus',0),
-  s('外点で測る二つの長さ',m`$A$ から $B$ へ進む向きでは、分子は $A$ から外点 $F$ まで、分母は $F$ から $B$ までの長さです。`,[m`AF=AB+BF`], 'menelaus',1),
-  s('同じ順序の積を使う',m`メネラウスの定理より、一直線上の三点でできる三つの比の積は $1$ です。`,[m`\frac12\cdot\frac13\cdot\frac{AF}{FB}=1`,m`AF:FB=6:1`]),
-  s('配置と比を確かめる',m`$F$ は $B$ 側の外点なので $AF>FB$。求めた比もこの条件を満たします。`)
- ]},
+ 'ma-ceva':{title:'三辺を同じ向きに巡る',goal:'辺の各部分を分子と分母に対応させます。',check:'',steps:compareSides('ceva')},
+ 'ma-menelaus':{title:'外点を通るときの比',goal:'外点を含む三つの比をそろえます。',check:'',steps:compareSides('menelaus')},
  'ma-geometry-converses':{title:'同じ比で点の位置を変える',goal:'定理とその逆を区別します。',check:'',steps:[
-  s('分かっていること',m`$\triangle ABC$ の辺 $BC,CA$ の内点を $D,E$、直線 $AB$ 上の点を $F$ とします。$BD:DC=1:2$、$CE:EA=1:3$、$AF:FB=6:1$。三つの比を掛けます。`,[m`\frac12\cdot\frac13\cdot6=1`]),
-  s('三辺の内部なら',m`$D,E,F$ が各辺の内部なら、チェバの定理の逆から $AD,BE,CF$ は一点で交わります。`,[], 'converse',0),
-  s('内点二つと外点一つなら',m`$F$ だけを $B$ 側の延長上に取り直し、$AF:FB=6:1$ にします。積は同じ $1$。メネラウスの定理の逆より、$D,E,F$ は一直線上です。`,[], 'converse',1),
+  s('分かっていること',m`$\triangle ABC$ の辺 $BC,CA$ の内点を $D,E$、直線 $AB$ 上の点を $F$ とします。${knownRatios}、$${thirdRatio}$。三つの比を掛けます。`,[m`${fraction(bd,dc)}\cdot ${fraction(ce,ea)}\cdot ${fraction(af,fb)}=1`]),
+  s('三辺の内部なら',m`比の積が $1$ で、$D,E,F$ が各辺の内部なら、チェバの定理の逆から $AD,BE,CF$ は一点で交わります。`,[], 'converse',0),
+  s('内点二つと外点一つなら',m`$F$ だけを $B$ 側の延長上に取り直し、$${thirdRatio}$ にします。積は同じ $1$。メネラウスの定理の逆より、$D,E,F$ は一直線上です。`,[], 'converse',1),
   s('積が一でなければ',m`三直線が一点で交わる場合も、三点が一直線上に並ぶ場合も、定理から比の積は必ず $1$ です。積が $1$ でなければ、どちらも起こりません。`)
  ]},
  'ma-inscribed-angle':{title:'同じ弧を見る二つの角',goal:'中心角と円周角が見込む弧をそろえます。',check:'',steps:[
