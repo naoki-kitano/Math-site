@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { loadContent } from "./content-module.mjs";
+import { installPictureWait } from "./picture-ready.mjs";
 
 const env = process.env;
 const engine = env.MATHCANVAS_ENGINE ?? "webkit";
@@ -25,6 +26,7 @@ try {
     ...(width<700 && engine==="webkit" ? devices["iPhone 13"] : {}),
     viewport:{width,height},deviceScaleFactor:1,locale:"ja-JP"
   });
+  await page.addInitScript(installPictureWait);
   page.on("pageerror",e=>errors.push(String(e)));
   for (const item of tasks) {
     const {lesson,id} = item;
@@ -94,7 +96,11 @@ try {
       await read("prompt");
       await next.click();
     }
-    for (let i=0;i<item.steps.length && !(await svg.count());i++) await next.click();
+    for (let i=0;i<item.steps.length;i++) {
+      await page.evaluate(()=>window.waitForVisiblePictures());
+      if (await svg.count()) break;
+      await next.click();
+    }
     await read("answer");
   }
   assert.deepEqual(errors,[]);

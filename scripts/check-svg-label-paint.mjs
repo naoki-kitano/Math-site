@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
+import {installPictureWait} from "./picture-ready.mjs";
 
 const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url);
 const engine=process.env.MATHCANVAS_ENGINE??"webkit";
@@ -115,11 +116,12 @@ async function checkOverbar(page,slug,hash) {
   const pane=page.locator(".task-pane:not([hidden])#"+(hash==="first-example"?"examples":hash));
   await pane.waitFor({state:"visible",timeout:6000});
   const label=pane.locator('foreignObject [data-tex*="overline"],foreignObject [data-tex^="\\\\bar "]').first();
-  const labelVisible=()=>label.waitFor({state:"visible",timeout:1000}).then(()=>true,()=>false);
-  for(let n=0;n<2 && !await labelVisible();n++) {
+  for(let n=0;n<2;n++) {
+    await page.evaluate(()=>window.waitForVisiblePictures());
+    if(await label.isVisible())break;
     await pane.locator(".step-next:visible").first().click();
   }
-  await label.waitFor({state:"visible",timeout:2500});
+  await label.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   const fo=label.locator('xpath=ancestor::*[local-name()="foreignObject"]');
   await fo.scrollIntoViewIfNeeded();
@@ -258,11 +260,11 @@ try {
   let checked=0;
   for(const width of [320,1100]){
     const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
+    await page.addInitScript(installPictureWait);
     for(const [slug,hash,exercise] of routes){
       const url=base+"/learn/"+slug+suffix+(exercise?"?exercise="+exercise:"")+"#"+hash;
       await page.goto(url,{waitUntil:"networkidle"});
-      // A static page can briefly show its first preparation question before
-      // processing a deep link. Only operate the intended task's controls.
+      // Only operate the intended task after the fragment has resolved.
       const active=page.locator(".task-pane:not([hidden])"+(exercise?'[data-task-pane="return"]':"#"+hash));
       await active.waitFor({state:"visible"});
       if(exercise){
@@ -276,15 +278,10 @@ try {
         assert.equal(copies,1,"exactly one visible block equation in an SVG");
       }
       console.log("Checking",slug,width);
-      // In the narrow layout the numerical vector follows the introductory
-      // arrow, while a wider layout can show both at once.
+      // Both viewports are 900px tall. The vector belongs to the first step.
+      // Clicking while it loads would advance to the guided exercise.
       const figure=active.locator("svg:has(foreignObject):visible").first();
-      if(slug==="mc-vector-components"&&!await figure.count()){
-        const task=await active.getAttribute("data-task-pane");
-        await active.locator(".step-next:visible").first().click();
-        await figure.waitFor();
-        assert.equal(await active.getAttribute("data-task-pane"),task);
-      }
+      await page.evaluate(()=>window.waitForVisiblePictures());
       await figure.waitFor();
       await page.addStyleTag({content:"foreignObject, foreignObject * {color:var(--qa-label-color, black)!important}"});
       checked+=await checkFigure(figure,slug+" "+width+"px");

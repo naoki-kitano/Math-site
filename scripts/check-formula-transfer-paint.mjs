@@ -364,7 +364,9 @@ try{
       await page.evaluate(()=>document.fonts.ready);
       for(const [stage,step] of steps.entries()){
         if(stage){
-          await panel.getByRole('button',{name:'次へ',exact:true}).evaluate(button=>button.click());
+          // A hydrated panel can still be waiting for its illustration.
+          // Click only when the visible control actually accepts input.
+          await panel.getByRole('button',{name:'次へ',exact:true}).click();
           await page.waitForFunction(n=>Number(document.querySelector('[data-formula-lesson]')?.getAttribute('data-stage'))===n,stage);
         }
         if(step.motion){

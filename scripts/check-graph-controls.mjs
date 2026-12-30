@@ -84,8 +84,10 @@ try {
   for (const slug of ["m1-parabola-translation", "m1-interval-extrema"]) {
     await page.goto(base + "/learn/" + slug + ext + "#basics", {waitUntil:"domcontentloaded"});
     await page.waitForFunction(() => {
-      const panel = document.querySelector("#basics:not([hidden]) .mathi-paced-visual");
-      return panel && Object.keys(panel).some(key => key.startsWith("__reactProps$"));
+      // The loading panel has the same proportions and a disabled button.
+      // Take a reference only after the interactive graph replaces it.
+      const next = document.querySelector('#basics:not([hidden]) .mathi-paced-visual[data-stage="0"] .step-next:enabled');
+      return next && Object.keys(next).some(key => key.startsWith("__reactProps$") && next[key].onClick);
     });
     for (const [i, viewport] of sizes.entries()) {
       await page.setViewportSize(viewport);
