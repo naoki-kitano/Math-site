@@ -895,3 +895,8 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  .task-pane .parabola-explorer .translation-readout p{line-height:1.45;margin-bottom:0}
  .task-pane .parabola-explorer .parabola-diagram{margin-block-start:0}
 }
+/* Keep the closed reference at least 44px tall without putting its
+   last line behind the dock when the instruction wraps. */
+@media screen and (max-width:759px) and (max-height:620px){
+ .task-pane>.complex-rotation+.original-explanation:not([open]){margin-top:8px;padding-block:8px}
+}

@@ -28,16 +28,20 @@ const positionFirstPicture=`(()=>{
   const top=box(document.querySelector(".topbar")).bottom;
   const dock=box(bar).top;
   const gap=8;
-  let shift=box(step).bottom+gap-dock;
   const motion=panel.querySelector(":scope > .formula-reduced,:scope > .unit-reduced");
-  if(motion) shift=Math.max(shift,box(motion).bottom+gap-dock);
+  const work=box(step).bottom+gap-dock;
+  const toggle=motion ? box(motion).bottom-dock : -gap;
+  const shift=Math.max(work,toggle+gap);
   const explorer=panel.hasAttribute("data-opening");
   if(shift<=0 && !explorer) return;
   const intro=box(document.querySelector(".focused-hero")).bottom-top;
   const limit=box(panel.querySelector("h3")).top-top-gap;
   const edge=box(panel).top-top-gap;
   const align=needed=>explorer && needed<=intro ? intro : Math.min(limit,Math.max(edge,needed));
-  let distance=shift>0 ? align(shift) : 0;
+  // A formula switch includes some space below its text. If aligning
+  // the panel already clears the full target, keep its top padding.
+  const required=explorer ? shift : Math.max(work,toggle);
+  let distance=shift>0 ? align(required) : 0;
   // Only reserve a closed row if it meets the dock and its full height
   // can fit below the heading. Moving past the introduction can expose
   // the next row, so measure in reading order.
