@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {mkdir,writeFile} from "node:fs/promises";
 import {loadContent} from "./content-module.mjs";
+import {installPictureWait} from "./picture-ready.mjs";
 
 const env=process.env,engine=env.MATHCANVAS_ENGINE??"webkit";
 const base=(env.MATHCANVAS_CHECK_URL??"http://localhost:3000").replace(/\/$/,"");
@@ -24,6 +25,7 @@ const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
 const context=await browser.newContext({...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
  viewport:{width,height},deviceScaleFactor:1,reducedMotion:"no-preference",locale:"ja-JP"});
 const page=await context.newPage();
+await page.addInitScript(installPictureWait);
 page.setDefaultTimeout(10000);
 const failures=[],rows=[],sampled=new Set(),pictures=new Set();
 const motion=env.MATHCANVAS_BOX_MOTION!=="0";
@@ -143,7 +145,13 @@ async function run(q){
   if(keep)await page.screenshot({path:dir+"/"+file+"-q.png"});
  }
  const picture=root.locator(examples?".box-picture:visible":".feedback .box-picture:visible");
- for(let i=0;i<4&&!await picture.count();i++)await next.click();
+ for(let i=0;i<4;i++){
+  // A disabled Next can become clickable as soon as this very drawing
+  // appears. Check the current pane before scheduling another click.
+  await page.evaluate(()=>window.waitForVisiblePictures());
+  if(await picture.count())break;
+  await next.click();
+ }
  await picture.waitFor();await sync();
  result.solution=await picture.evaluate(sample,play);
  if(task.kind==="line-plane"&&task.face==="ABCD"){

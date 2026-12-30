@@ -735,6 +735,7 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 @media (max-width:759px) and (max-height:740px) {
  .question-body:has(.box-givens)>h3{line-height:1.5;margin-bottom:4px}
  .box-givens svg{max-height:min(30svh,184px)}
+ .feedback .walkthrough-visuals>.box-picture{margin-top:3px}
  .walkthrough-visuals>.box-picture svg{max-height:180px}
 }
 
