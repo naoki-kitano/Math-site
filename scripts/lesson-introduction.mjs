@@ -17,7 +17,7 @@ export function expectedIntroduction(lesson,basicsEntry){
       text,context:condition??visual.check??'',...(question?{question}:{}),
       // A transfer shows its two sides in place of the plain formula list.
       formulas:motion?[motion.source,motion.sourceBelow,motion.target].filter(Boolean):formulas,
-      ...(diagram?{diagram:diagram.kind}:{}),
+      ...(diagram?{diagram:diagram.kind,diagramStage:diagram.stage}:{}),
     })),
   };
   if(lessonStarts[slug])return {mode:'visual',steps:[]};

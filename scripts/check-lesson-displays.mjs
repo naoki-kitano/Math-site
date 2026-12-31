@@ -60,15 +60,18 @@ const captures = new Map(),
   errors = [];
 const browser = await playwright[engine].launch({ headless: true, executablePath:process.env.MATHCANVAS_BROWSER });
 const activeSelector = '.task-pane:not([hidden])';
-// The primary action temporarily means "pause" on these drawings. Check the
-// actual endpoints before advancing. check-math-motion covers intermediate
-// frames, pausing and replay separately.
+// During a translation or rotation the primary action can pause the drawing
+// or jump to its endpoint. Wait for the drawing, then take one step. The
+// dedicated motion checks cover intermediate frames, pausing and replay.
 function drawingStops(slug) {
   if (slug === 'm1-parabola-translation') {
     return [0, 1, 2].map(i => `.parabola-explorer[data-stage="${i}"] .parabola-diagram[data-progress="${i}"]`);
   }
   if (slug === 'trig-angle-change') {
     return [0, 180, 180].map((angle, i) => `.unit-explorer[data-stage="${i}"] .unit-diagram[data-rotation="${angle}"]`);
+  }
+  if (slug === 'mc-complex-rotation') {
+    return [0, 1, 2, 3].map(i => `.complex-rotation[data-stage="${i}"][data-progress="${i}"] .rotation-board`);
   }
 }
 const outputPath = (name) => path.join(output, name);
@@ -391,14 +394,20 @@ async function worker() {
               await pane.locator('.step-next:visible').filter({ hasText: /^次へ$/ }).waitFor();
               await settle();
             }
-            // During a draw or replacement the numbers are still changing.
-            // The end-of-step fraction must match the settled picture.
-            // check-correspondence-operations also checks the moving frames.
+            // Count the labels that appear only at the end. Some diagrams
+            // use a stage from the lesson data rather than the step number.
+            const expected = intro.steps[i];
             if (intro.mode==='formula' && reducedMotion==='no-preference') {
-              await page.locator(activeSelector+' .formula-correspondence-readout [data-changing]')
-                .waitFor({state:'detached'});
+              const readout = page.locator(activeSelector + ' .formula-correspondence-readout');
+              await readout.locator('[data-changing]').waitFor({state:'detached'});
+              if (expected?.diagram?.startsWith('mc-')) {
+                await readout.locator(`.math-c-figure[data-position="${expected.diagramStage}"]`).waitFor();
+              }
+              if (expected?.diagram === 'm1-data-tail') {
+                await readout.locator('.m1-data-tail svg[data-time="1"]').waitFor();
+              }
             }
-            await inspect('basics-' + i, intro.steps[i]?.diagram);
+            await inspect('basics-' + i, expected?.diagram);
             if (intro.mode!=='formula' || i === intro.steps.length - 1) await disclosedVisuals('basics-' + i);
             await step();
           }
