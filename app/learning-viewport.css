@@ -685,6 +685,11 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
     }
     &>.walkthrough-visuals {grid-row:2/5}
     &>.walkthrough-visuals>.moving-figure {grid-row:1/4;margin-inline:0;max-width:none}
+    /* WebKit alternates between 2px and 3px for a 3px margin on this
+       nested grid. A resize then pulls the reader back to the solution. */
+    @media (max-height:740px) {
+      &>.walkthrough-visuals>.box-picture {margin-top:2px}
+    }
     &>.walkthrough-visuals>.moving-figure>figcaption {grid-area:1/1/2/-1}
     &>.walkthrough-visuals>.moving-figure>svg {grid-area:2/1/3/-1}
     /* Keep a result under its drawing, in the order it appears. */

@@ -251,6 +251,14 @@ async function measureBatch(questions){
      if(end-diagram.top<=room&&diagram.top<top-2)
       problem(phase,'lost-givens',Math.ceil(top-diagram.top));
     }
+    // In a WebKit subgrid even a one-pixel overflow here can alternate
+    // between paints and trigger a new scroll while rereading the question.
+    for(const toggle of all('.walkthrough-visuals>.box-picture>.formula-reduced')){
+     const figure=toggle.parentElement;
+     if(getComputedStyle(figure).display!=='grid')continue;
+     const excess=rect(toggle).bottom-rect(figure).bottom;
+     if(excess>.5)problem(phase,'box-switch-outside-grid',excess);
+    }
     // A readable label can have a smaller hit area, or share part of
     // its hit area with the fixed controls. Measure the live phone layout
     // while the figure's playback switch is present, including after saving.
@@ -284,6 +292,33 @@ async function measureBatch(questions){
       const over=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
       if(!action.contains(over))problem(phase,'blocked-action',action.textContent.trim());
      }
+    }
+    // On a short screen the solution can legitimately displace the question.
+    // Check both directions after measuring the layout as it first appeared.
+    if(prompt && record.scrolledPrompt?.includes(phase)){
+     // Finish the second #return-question alignment and its ResizeObserver
+     // callback before simulating a new scroll. Both can run in this frame.
+     await settle();
+     const original=scrollY;
+     const checkControl=()=>{
+      const box=rect(next);
+      if(!next.contains(document.elementFromPoint(...pos))||
+         Math.abs(box.left-b.left)>2||Math.abs(box.top-b.top)>2)
+       problem(phase,'moved-while-rereading',pos);
+     };
+     scrollBy({top:rect(prompt).top-top-8,behavior:'instant'});
+     await settle();
+     const title=rect(prompt);
+     if(title.top<top-1||title.bottom>rect(next.parentElement).top+1)
+      problem(phase,'cannot-reread',{top:title.top,bottom:title.bottom});
+     checkControl();
+     scrollTo({top:original,behavior:'instant'});
+     await settle();
+     if(Math.abs(scrollY-original)>1||all(scope).some(e=>{
+      const box=rect(e);
+      return box.height&&(box.top<top-2||box.bottom>nav.top+2);
+     }))problem(phase,'lost-step-after-rereading',{original,after:scrollY});
+     checkControl();
     }
    }
    record.phases.push(phase);
@@ -433,7 +468,8 @@ async function worker(){
      const shifted=keepPrompt?hiddenSteps(batch[i]):[];
      if(keepSavedPrompt&&savedOutOfView(batch[i]))shifted.push('answer-confirmed');
      if(!shifted.length&&!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','overlapping-result','covered-link','blocked-action',
-       'small-target','covered-target','overlapping-targets','clipped-introduction'].includes(p.issue)))continue;
+       'small-target','covered-target','overlapping-targets','clipped-introduction',
+       'box-switch-outside-grid','cannot-reread','moved-while-rereading','lost-step-after-rereading'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
      batch[i]={...direct,synthetic,...(shifted.length?{syntheticHiddenSteps:shifted}:{})};
     }
