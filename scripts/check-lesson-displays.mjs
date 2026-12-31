@@ -371,6 +371,13 @@ async function worker() {
           }
           for (let i = 0; (await readPane()) === 'basics'; i++) {
             if (i >= 24) throw Error('Basic path did not reach an example');
+            // During a draw or replacement the numbers are still changing.
+            // The end-of-step fraction must match the settled picture.
+            // check-correspondence-operations also checks the moving frames.
+            if (intro.mode==='formula' && reducedMotion==='no-preference') {
+              await page.locator(activeSelector+' .formula-correspondence-readout [data-changing]')
+                .waitFor({state:'detached'});
+            }
             await inspect('basics-' + i, intro.steps[i]?.diagram);
             if (intro.mode!=='formula' || i === intro.steps.length - 1) await disclosedVisuals('basics-' + i);
             await step();
