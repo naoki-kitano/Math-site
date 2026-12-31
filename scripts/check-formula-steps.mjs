@@ -96,6 +96,44 @@ async function read(panel) {
   };
 }
 
+
+// A reference can be taller than the available screen. At least its heading
+// and first line must be readable. Closing it returns to the same equation.
+async function readReference(page,state){
+  const note=page.locator("#basics > .original-explanation");
+  const summary=note.locator(":scope > summary");
+  await summary.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+      el.scrollIntoView({block:"center",behavior:"instant"});
+  });
+  const measure=async()=>note.evaluate(async el=>{
+    const frame=()=>new Promise(requestAnimationFrame);
+    await frame();await frame();await frame();
+    const label=el.querySelector(":scope > summary");
+    const a=label.getBoundingClientRect();
+    const first=label.nextElementSibling.getBoundingClientRect().top;
+    const header=document.querySelector(".topbar").getBoundingClientRect().bottom;
+    const dock=el.parentElement.querySelector(".learning-step-controls").getBoundingClientRect().top;
+    const box=el.getBoundingClientRect();
+    return {open:el.open,y:scrollY,header,dock,first,top:a.top,bottom:box.bottom,height:box.height,
+      active:label.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2))};
+  });
+  const before=await measure();
+  await summary.click();
+  const after=await measure();
+  state.reference={before,after};
+  if(!after.open||!after.active||after.top<after.header-1||after.first>after.dock-22)
+    state.issues.push("reference-start");
+  if(after.height<=after.dock-after.header-16&&after.bottom>after.dock+1)
+    state.issues.push("reference-end");
+  if(!state.issues.length){
+    await summary.click();
+    const end=state.reference.closed=await measure();
+    if(end.open||!end.active||Math.abs(before.y-end.y)>1)state.issues.push("reference-return");
+  }
+}
+
 const states=[],failures=[];
 page.on("pageerror",e=>failures.push(String(e)));
 try{
@@ -118,6 +156,7 @@ try{
         const state=await root.evaluate(read);
         slot??=state.button;
         if(slot.some((v,j)=>Math.abs(v-state.button[j])>2))state.issues.push("slot");
+        if(i===steps.length-1 && env.MATHCANVAS_READ_REFERENCES==="1")await readReference(page,state);
         if(state.issues.length){
           failures.push([slug,i,...state.issues]);
           if(failures.length<=10)await page.screenshot({path:`${out}/${slug}-${i}.png`});

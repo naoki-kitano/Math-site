@@ -15,7 +15,7 @@ import {sitePath} from "../lib/site-path";
 import {useQuery} from "../lib/use-query";
 import {stepPicture,comparisonPictures} from "./StepPicture";
 import MathBSimulation from "./MathBSimulation";
-import { Fragment, useEffect, useLayoutEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "./SiteLink";
 import { chapters, subjectForChapter,subjectPath } from "../content/chapters";
 import {operationAnchor,type OperationOpening} from "../lib/lesson-operation";
@@ -61,6 +61,46 @@ export default function LessonView({unit,...props}:LessonProps&{unit:StudyUnit})
     <script suppressHydrationWarning dangerouslySetInnerHTML={{__html:markLessonLink}}/>
     <StudyMaterials initial={unit} slugs={slugs}><LessonContent {...props}/></StudyMaterials>
   </>;
+}
+
+function LessonReference({title,children}:{title:string;children:ReactNode}) {
+  const saved=useRef<number|null>(null);
+  return <details className="supplement original-explanation" onToggle={event=>{
+    const notes=event.currentTarget;
+    if (event.target!==notes) return;
+    if (!notes.getClientRects().length) return;
+    // On a short screen the entire passage can open below the controls.
+    // Move only on a toggle. Leave subsequent reading and scrolling alone.
+    if (!notes.open) {
+      if (saved.current!==null) window.scrollTo({top:saved.current,behavior:"instant"});
+      saved.current=null;
+      return;
+    }
+    saved.current=window.scrollY;
+    const controls=notes.parentElement?.querySelector(".learning-step-controls");
+    const top=(document.querySelector(".topbar")?.getBoundingClientRect().bottom??0)+8;
+    const bottom=(controls&&getComputedStyle(controls).position==="fixed"
+      ? controls.getBoundingClientRect().top : window.innerHeight)-8;
+    const box=notes.getBoundingClientRect();
+    if (box.top>=top && box.bottom<=bottom) return;
+    // Keep a whole drawing or formula with its explanation if both fit.
+    let start=box.top;
+    const steps=notes.previousElementSibling?.querySelectorAll(
+      ":scope > h3,:scope > [data-step-content],.formula-correspondence-readout > .structure-diagram,"+
+      ".formula-correspondence-readout > .formula-correspondence-lines,:scope > [data-step-content] > .start-check"
+    );
+    for (const step of Array.from(steps??[])) {
+      const part=step.getBoundingClientRect();
+      if (part.height && box.bottom-part.top<=bottom-top) {
+        start=part.top;
+        break;
+      }
+    }
+    window.scrollBy({top:start-top,behavior:"instant"});
+  }}>
+    <summary>{title}</summary>
+    {children}
+  </details>;
 }
 
 function LessonContent({lesson,operation,formula,tables,start,firstPicture}:LessonProps) {
@@ -224,13 +264,12 @@ function LessonContent({lesson,operation,formula,tables,start,firstPicture}:Less
       </FirstPicture.Provider>
       {hasFormula&&<FormulaCorrespondence firstPicture={firstPicture} opening={opening} data={formula} key={lesson.slug} slug={lesson.slug} {...basicsFlow}/>}
       {!hasFormula&&!hasPacedVisual&&!hasReader&&<LearningStepControls onPrevious={basicsFlow.onBack} onNext={basicsFlow.onContinue}/>}
-      {collectFormulaNotes?(taskProgress.basics===1&&<details className="supplement original-explanation">
-        <summary>{lesson.slug==="mb-survey-simulation"?"硬貨を投げて確かめる":"公式と資料"}</summary>
+      {collectFormulaNotes?(taskProgress.basics===1&&<LessonReference title={lesson.slug==="mb-survey-simulation"?"硬貨を投げて確かめる":"公式と資料"}>
         {subject==="数学B"&&<MathBSimulation slug={lesson.slug}/>}
         {lesson.introduction.map((text,i)=><p key={i}><MathText text={text}/></p>)}
         <p><MathText text={lesson.rule}/></p>
         <LessonTables tables={tables}/>
-      </details>):start&&<>{!hasFormula&&!hasPacedVisual&&<p className="start-check"><MathText text={start.check}/></p>}<details className="supplement original-explanation"><summary>定義・公式とその根拠を読む</summary>{lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}<p><MathText text={lesson.rule}/></p></details></>}
+      </LessonReference>):start&&<>{!hasFormula&&!hasPacedVisual&&<p className="start-check"><MathText text={start.check}/></p>}<LessonReference title="定義・公式とその根拠を読む">{lesson.introduction.map((p,i)=><p key={i}><MathText text={p}/></p>)}<p><MathText text={lesson.rule}/></p></LessonReference></>}
       {!collectFormulaNotes&&subject!=="数学B"&&<LessonTables tables={tables} folded/>}
     </PictureStep></section>}
     {operation&&show("operation")&&<section className="block task-pane" id={operationAnchor} data-task-pane="operation" hidden={task!=="operation"}>
