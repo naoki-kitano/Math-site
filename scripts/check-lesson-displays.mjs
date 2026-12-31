@@ -60,6 +60,17 @@ const captures = new Map(),
   errors = [];
 const browser = await playwright[engine].launch({ headless: true, executablePath:process.env.MATHCANVAS_BROWSER });
 const activeSelector = '.task-pane:not([hidden])';
+// The primary action temporarily means "pause" on these drawings. Check the
+// actual endpoints before advancing. check-math-motion covers intermediate
+// frames, pausing and replay separately.
+function drawingStops(slug) {
+  if (slug === 'm1-parabola-translation') {
+    return [0, 1, 2].map(i => `.parabola-explorer[data-stage="${i}"] .parabola-diagram[data-progress="${i}"]`);
+  }
+  if (slug === 'trig-angle-change') {
+    return [0, 180, 180].map((angle, i) => `.unit-explorer[data-stage="${i}"] .unit-diagram[data-rotation="${angle}"]`);
+  }
+}
 const outputPath = (name) => path.join(output, name);
 const ledger = outputPath('lesson-states.jsonl');
 const resume = process.env.MATHCANVAS_RESUME === '1';
@@ -369,8 +380,17 @@ async function worker() {
             await tabs.first().evaluate((b) => b.click());
             await settle();
           }
-          for (let i = 0; (await readPane()) === 'basics'; i++) {
+          const stops = drawingStops(lesson.slug);
+          let i = 0;
+          for (; (await readPane()) === 'basics'; i++) {
             if (i >= 24) throw Error('Basic path did not reach an example');
+            if (stops) {
+              if (!stops[i]) throw Error('Drawing did not advance after the last stage');
+              const pane = page.locator(activeSelector);
+              await pane.locator(stops[i]).waitFor({ timeout: 20000 });
+              await pane.locator('.step-next:visible').filter({ hasText: /^次へ$/ }).waitFor();
+              await settle();
+            }
             // During a draw or replacement the numbers are still changing.
             // The end-of-step fraction must match the settled picture.
             // check-correspondence-operations also checks the moving frames.
@@ -382,6 +402,7 @@ async function worker() {
             if (intro.mode!=='formula' || i === intro.steps.length - 1) await disclosedVisuals('basics-' + i);
             await step();
           }
+          if (stops && i !== stops.length) throw Error('Drawing ended at ' + i + ' / ' + stops.length);
         }
         const mode=observedIntroduction(row);
         if(mode!==intro.mode)throw Error('Expected introduction '+intro.mode+', got '+mode);
