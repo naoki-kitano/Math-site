@@ -1,17 +1,24 @@
 // Compare two local Pages artifacts. No remote requests or real pupil records.
 // MATHCANVAS_COMPARE_CLIENT=/path/to/old/dist/client node scripts/measure-study-start.mjs
+// MATHCANVAS_NETWORK=server sends paced responses in both Chromium and WebKit.
+// MATHCANVAS_ENGINE=webkit uses Playwright's iPhone 13 profile.
 import {createRequire} from "node:module";
 import {readFile} from "node:fs/promises";
 import {createServer} from "node:http";
+import {setTimeout as delay} from "node:timers/promises";
 import path from "node:path";
 import {gzipSync} from "node:zlib";
 import assert from "node:assert/strict";
 import {entryAssets,waitForEntry} from "./entry-assets.mjs";
 
 const env=process.env;
-const {chromium}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
+const engine=env.MATHCANVAS_ENGINE??"chromium";
+assert.ok(["chromium","webkit"].includes(engine),"Choose chromium or webkit");
+const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
+const network=env.MATHCANVAS_NETWORK??(engine==="webkit"?"server":"cdp");
+assert.ok(network==="server"||(engine==="chromium"&&network==="cdp"),"CDP is Chromium-only. Use MATHCANVAS_NETWORK=server for WebKit.");
 const count=Number(env.MATHCANVAS_RUNS??5),mbps=Number(env.MATHCANVAS_MBPS??10);
-assert.ok(Number.isInteger(count)&&count>0&&mbps>=0);
+assert.ok(Number.isInteger(count)&&count>0&&Number.isFinite(mbps)&&mbps>=0);
 const scenarios=env.MATHCANVAS_SLUGS?.split(",")??["jr-signed-add","logarithm-base-change","m3-trigonometric-limits","ma-posterior-probability","review","retry"];
 const origin="m3-sequence-radical-limit-reciprocal-1-v1";
 const variant="m3-sequence-radical-limit-reciprocal-3-v1";
@@ -19,8 +26,38 @@ const route=slug=>slug==="review"?"/review.html":slug==="retry"
   ?"/learn/m3-sequence-radical-limit.html?exercise="+variant+"&reviewOf="+origin+"#return-question"
   :"/learn/"+slug+".html";
 const mime={".js":"text/javascript",".css":"text/css",".html":"text/html",".woff":"font/woff",".woff2":"font/woff2",".ttf":"font/ttf",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".ico":"image/x-icon"};
+// Share a single download allowance across simultaneous responses. Each turn
+// sends up to 8 KiB of the already compressed body. This is a separate test
+// from CDP: it bounds downloads only, not requests, headers or CPU time.
+function sender(){
+  if(network!=="server"||!mbps)return (res,data)=>res.end(data);
+  const queue=[];
+  let busy=false;
+  return async(res,data)=>{
+    await delay(40);
+    queue.push({res,data});
+    if(busy)return;
+    busy=true;
+    while(queue.length){
+      const item=queue.shift();
+      if(item.res.destroyed)continue;
+      const chunk=item.data.subarray(0,8192);
+      await delay(Math.ceil(chunk.length/(mbps*125)));
+      if(item.res.destroyed)continue;
+      if(chunk.length===item.data.length)item.res.end(chunk);
+      else{
+        item.res.write(chunk);
+        item.data=item.data.subarray(chunk.length);
+        queue.push(item);
+      }
+    }
+    busy=false;
+  };
+}
+
 async function local(folder){
   const root=path.resolve(folder),files=new Map();
+  const send=sender();
   const preloads=await entryAssets(root,scenarios.filter(s=>s!=="retry"&&s!=="review"));
   const server=createServer(async(req,res)=>{
     try{
@@ -37,7 +74,8 @@ async function local(folder){
       const data=files.get(file);
       res.writeHead(200,{"content-type":mime[ext]??"application/octet-stream","content-length":data.length,
         "cache-control":ext===".html"?"no-store":"public, max-age=86400",
-        ...(useGzip?{"content-encoding":"gzip"}:{})}).end(data);
+        ...(useGzip?{"content-encoding":"gzip"}:{})});
+      await send(res,data);
     }catch{res.writeHead(404).end();}
   });
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
@@ -76,13 +114,18 @@ function observe({slug,origin}){
 
 const sources=new Map(),results=[];
 async function run(build,slug,round){
-  // Isolate both the HTTP cache and CDP network throttling between pairs.
-  const browser=await chromium.launch({executablePath:env.MATHCANVAS_CHROMIUM??env.MATHCANVAS_BROWSER});
-  const page=await browser.newPage({viewport:{width:390,height:844},locale:"ja-JP",reducedMotion:"reduce"});
+  // Only a cold visit and its own reload share the browser's HTTP cache.
+  const executablePath=engine==="chromium"?env.MATHCANVAS_CHROMIUM??env.MATHCANVAS_BROWSER:env.MATHCANVAS_BROWSER;
+  const browser=await driver.launch({executablePath});
+  const page=await browser.newPage({...(engine==="webkit"?devices["iPhone 13"]:{}),deviceScaleFactor:1,
+    viewport:{width:390,height:844},locale:"ja-JP",reducedMotion:"reduce"});
   page.setDefaultTimeout(30000);
-  const errors=[],pending=new Set();
+  const errors=[],pending=new Set(),received=new Set();
   page.on("request",req=>pending.add(req));
-  page.on("requestfinished",req=>pending.delete(req));
+  page.on("requestfinished",req=>{
+    pending.delete(req);
+    received.add(new URL(req.url()).pathname);
+  });
   page.on("requestfailed",req=>{
     pending.delete(req);
     errors.push(req.url()+" "+req.failure()?.errorText);
@@ -90,18 +133,32 @@ async function run(build,slug,round){
   page.on("pageerror",e=>errors.push(e.message));
   page.on("response",r=>{if(r.status()>=400)errors.push(r.url());});
   await page.addInitScript(observe,{slug,origin});
-  const cdp=await page.context().newCDPSession(page);
-  if(mbps)await cdp.send("Network.emulateNetworkConditions",{
-    offline:false,latency:40,downloadThroughput:mbps*125000,uploadThroughput:mbps*125000,
-  });
   try{
+    if(network==="cdp"&&mbps){
+      const cdp=await page.context().newCDPSession(page);
+      await cdp.send("Network.emulateNetworkConditions",{
+        offline:false,latency:40,downloadThroughput:mbps*125000,uploadThroughput:mbps*125000,
+      });
+    }
+    const required=sources.get(build).preloads.get(slug)??[];
     for(const visit of ["cold","repeat"]){
       if(env.MATHCANVAS_TRACE)console.error(build,slug,visit);
       try{
         if(visit==="cold")await page.goto(sources.get(build).url+route(slug),{waitUntil:"domcontentloaded"});
         else await page.reload({waitUntil:"domcontentloaded"});
         await page.waitForFunction(()=>window.firstControl);
-        await waitForEntry(page,sources.get(build).preloads.get(slug));
+        // WebKit can report networkidle before a late preloaded lesson file
+        // arrives. Do not let the reload cancel that request. firstControl
+        // has already captured the elapsed time, independent of this wait.
+        await waitForEntry(page,engine==="webkit"?[]:required);
+        if(engine==="webkit"){
+          const missing=()=>required.filter(file=>!received.has(file));
+          const limit=Date.now()+20000;
+          while(pending.size||missing().length){
+            if(Date.now()>=limit)throw Error("Unfinished lesson files: "+missing().join(", "));
+            await delay(50);
+          }
+        }
       }catch(error){
         console.error(build,slug,visit,errors,[...pending].map(req=>req.url()),
           await page.evaluate(()=>document.body?.innerText.slice(0,300)).catch(()=>"Page unavailable"));
@@ -110,12 +167,17 @@ async function run(build,slug,round){
       const row=await page.evaluate(()=>{
         const resources=performance.getEntriesByType("resource");
         const assets=resources.filter(f=>/\.js$/.test(f.name));
-        const sum=items=>items.reduce((v,f)=>v+(f.transferSize?f.encodedBodySize:0),0);
-        return {...window.firstControl,documentBytes:performance.getEntriesByType("navigation")[0].encodedBodySize,
-          jsBytes:sum(assets),allResourceBytes:sum(resources),files:assets.length,
+        // A missing size API is not evidence of a cache hit.
+        const sum=items=>items.every(f=>Number.isFinite(f.transferSize)&&Number.isFinite(f.encodedBodySize))
+          ?items.reduce((v,f)=>v+(f.transferSize?f.encodedBodySize:0),0):null;
+        const documentBytes=performance.getEntriesByType("navigation")[0]?.encodedBodySize??null;
+        const allResourceBytes=sum(resources);
+        return {...window.firstControl,documentBytes,allResourceBytes,jsBytes:sum(assets),files:assets.length,
+          totalBytes:documentBytes===null||allResourceBytes===null?null:documentBytes+allResourceBytes,
           overflow:document.documentElement.scrollWidth>window.innerWidth+1};
       });
       assert.ok(!row.overflow,slug+" overflows");
+      assert.ok(row.top>=0&&row.bottom<=844,slug+" control outside viewport");
       if(slug==="review"||slug==="retry"){
         const next=slug==="review"?".review-session .question":'#return-question [data-check-id="conjugate"]';
         row.openMs=await page.evaluate(({slug,next})=>new Promise(resolve=>{
@@ -151,13 +213,14 @@ try{
   for(const slug of scenarios)for(const visit of ["cold","repeat"])for(const build of sources.keys()){
     const rows=results.filter(r=>r.slug===slug&&r.visit===visit&&r.build===build);
     function median(key){
+      if(rows.some(r=>r[key]===null))return null;
       const values=rows.map(r=>r[key]).sort((a,b)=>a-b);
       return (values[Math.floor((count-1)/2)]+values[Math.floor(count/2)])/2;
     }
     summary.push({build,slug,visit,ms:median("ms"),pictureWaitMs:median("pictureWaitMs"),openMs:rows[0].openMs===undefined?undefined:median("openMs"),
-      js:median("jsBytes"),total:median("documentBytes")+median("allResourceBytes")});
+      js:median("jsBytes"),total:median("totalBytes")});
   }
-  console.log(JSON.stringify({count,mbps,latencyMs:mbps?40:0,summary,results},null,2));
+  console.log(JSON.stringify({count,engine,network:mbps?network:"none",mbps,latencyMs:mbps?40:0,summary,results},null,2));
 }finally{
   for(const source of sources.values())source.server.close();
 }
