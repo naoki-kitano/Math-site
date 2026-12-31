@@ -673,6 +673,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
    keep the full width. Opening the reading restores a single column. */
 @supports (grid-template-rows:subgrid) and selector(&) {
  @media (max-width:440px) {
+  /* Keep the prompt when the compact layout just fits. In the two-circle
+     problem at 320×568 even 2px would hide the whole question. */
+  .feedback[data-compact-review="prompt"] {--review-figure-gap:0px}
   .feedback .example-walkthrough:has(>.question-help):not(:has(>.supplement)):has(>.walkthrough-visuals>.moving-figure:only-child>:is(svg:first-child,figcaption:first-child+svg)+.formula-reduced:last-child),
   .feedback[data-compact-review] .example-walkthrough:has(>.question-help):has(>.supplement:not([open])):has(>.walkthrough-visuals>.moving-figure:only-child>:is(svg:first-child,figcaption:first-child+svg,svg:first-child+figcaption)+.formula-reduced:last-child) {
     display:grid;
@@ -684,11 +687,15 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
       display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;grid-column:1/-1;
     }
     &>.walkthrough-visuals {grid-row:2/5}
-    &>.walkthrough-visuals>.moving-figure {grid-row:1/4;margin-inline:0;max-width:none}
-    /* WebKit alternates between 2px and 3px for a 3px margin on this
-       nested grid. A resize then pulls the reader back to the solution. */
+    /* A margin on the nested grid can disappear on the first paint in
+       WebKit. Reserve the same space inside the figure so the toggle
+       stays in its row and a later resize cannot pull the reader back. */
+    &>.walkthrough-visuals>.moving-figure {
+      grid-row:1/4;margin:0;max-width:none;
+      padding-top:var(--review-figure-gap,6px)
+    }
     @media (max-height:740px) {
-      &>.walkthrough-visuals>.box-picture {margin-top:2px}
+      &>.walkthrough-visuals>.box-picture {padding-top:var(--review-figure-gap,2px)}
     }
     &>.walkthrough-visuals>.moving-figure>figcaption {grid-area:1/1/2/-1}
     &>.walkthrough-visuals>.moving-figure>svg {grid-area:2/1/3/-1}
@@ -703,7 +710,7 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
     &>.question-help {grid-area:4/-2/5/-1;align-self:center;z-index:1}
     &:has(>.supplement) {
       grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;
-      &>.walkthrough-visuals>.moving-figure {margin-top:0}
+      &>.walkthrough-visuals>.moving-figure {padding-top:0}
       &>.walkthrough-visuals>.moving-figure>.formula-reduced {gap:4px;font-size:.875rem;line-height:1.35;text-wrap:balance}
       &>.walkthrough-visuals>.moving-figure>.formula-reduced input {margin:0;flex:none}
       &>.supplement {grid-area:4/2;align-self:center;z-index:1}

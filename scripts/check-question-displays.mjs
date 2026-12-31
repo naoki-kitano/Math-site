@@ -253,11 +253,11 @@ async function measureBatch(questions){
     }
     // In a WebKit subgrid even a one-pixel overflow here can alternate
     // between paints and trigger a new scroll while rereading the question.
-    for(const toggle of all('.walkthrough-visuals>.box-picture>.formula-reduced')){
+    for(const toggle of all('.walkthrough-visuals>.moving-figure>.formula-reduced')){
      const figure=toggle.parentElement;
      if(getComputedStyle(figure).display!=='grid')continue;
      const excess=rect(toggle).bottom-rect(figure).bottom;
-     if(excess>.5)problem(phase,'box-switch-outside-grid',excess);
+     if(excess>.5)problem(phase,'motion-switch-outside-grid',excess);
     }
     // A readable label can have a smaller hit area, or share part of
     // its hit area with the fixed controls. Measure the live phone layout
@@ -469,7 +469,7 @@ async function worker(){
      if(keepSavedPrompt&&savedOutOfView(batch[i]))shifted.push('answer-confirmed');
      if(!shifted.length&&!synthetic.some(p=>['fit','lost-prompt','partial-prompt','covered-result','overlapping-result','covered-link','blocked-action',
        'small-target','covered-target','overlapping-targets','clipped-introduction',
-       'box-switch-outside-grid','cannot-reread','moved-while-rereading','lost-step-after-rereading'].includes(p.issue)))continue;
+       'motion-switch-outside-grid','cannot-reread','moved-while-rereading','lost-step-after-rereading'].includes(p.issue)))continue;
      const [direct]=await measure([job.questions[i]]);
      batch[i]={...direct,synthetic,...(shifted.length?{syntheticHiddenSteps:shifted}:{})};
     }
