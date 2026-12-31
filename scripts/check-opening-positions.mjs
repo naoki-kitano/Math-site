@@ -36,7 +36,7 @@ async function measure(){
   const recover=target&&target.right<=slot.left&&target.height>=44&&Math.abs(slot.y-target.y)<=1
     &&again.contains(document.elementFromPoint(target.x+target.width/2,target.y+target.height/2));
   const texts=[...pane.querySelectorAll([
-    ".panel>h3",".formula-correspondence-readout>p:not([data-picture-loading])",
+    ".panel>h3",".formula-correspondence-readout>p:not([data-picture-loading])",".formula-correspondence .operation-captions>p",
     "[data-step-content]>.start-check",".visual-readout>p",".rotation-instruction",
     ".mathi-translation-formula",".concept-explorer .formula.display",
   ].join(","))].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden");

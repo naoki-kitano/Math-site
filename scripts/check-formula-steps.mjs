@@ -45,7 +45,7 @@ async function read(panel) {
   const body=box(panel.querySelector("[data-step-content]"));
   const nav=box(panel.querySelector(".learning-step-controls"));
   const button=box(panel.querySelector(".step-next"));
-  const preference=panel.querySelector(":scope > .formula-reduced");
+  const preference=panel.querySelector(":scope > .formula-reduced:not([inert])");
   const toggle=preference?box(preference):null;
   const input=preference?box(preference.querySelector("input")):null;
   const top=box(document.querySelector(".topbar")).bottom;
@@ -71,11 +71,20 @@ async function read(panel) {
   if(body.top<top-1)issues.push("start");
   if(body.bottom>nav.top+1)issues.push("end");
   if(button.bottom>innerHeight+1||button.top<0)issues.push("button");
-  // With the system preference enabled the checkbox is intentionally absent.
+  // The system preference hides or removes the checkbox.
   // When it is present include its entire tap area above the fixed controls.
   if(toggle&&(toggle.height<44||toggle.bottom>nav.top+1||toggle.top<top-1
     ||!preference.contains(document.elementFromPoint(input.x+input.width/2,input.y+input.height/2)))){
     issues.push("motion-toggle");
+  }
+  // The reference follows the panel. It may be below the fold, but the
+  // fixed controls must not cut the label in half on the last step.
+  const note=panel.parentElement.querySelector(":scope > .original-explanation:not([open]) > summary");
+  if(note){
+    const range=document.createRange();
+    range.selectNodeContents(note);
+    const text=range.getBoundingClientRect();
+    if(text.top<nav.top-1&&text.bottom>nav.top+1)issues.push("reference");
   }
   if(document.documentElement.scrollWidth>innerWidth+1)issues.push("page-width");
   if(panel.querySelector(".katex-error,.math-error"))issues.push("math");

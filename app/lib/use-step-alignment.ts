@@ -243,7 +243,8 @@ export function useStepAlignment(
             shift = Math.max(shift, rect.bottom - bottom);
           } else if (canUsePadding && rect.height && rect.bottom - dock <= limit + spare) {
             shift = Math.max(shift, rect.bottom - dock);
-          } else if (keepHeading && root.matches(".mathi-paced-visual, .complex-rotation")) {
+          } else if (keepHeading && (root.matches(".mathi-paced-visual, .complex-rotation")
+            || (formulaTitle && action === notes))) {
             const edge = bottom + clearance;
             const label = clippedLabel(action, edge + shift);
             if (!label) continue;

@@ -110,6 +110,42 @@ html:has(.focused-layout){scroll-padding-top:var(--lesson-header,67px);scroll-be
 .operation-captions>p>.formula[data-tex^="\\begin{aligned}"]{display:block;margin-top:.25rem}
 .step p:has(>.formula[data-tex^="\\begin{aligned}"]){white-space:pre-line}
 .operation-captions>p[aria-hidden="true"]{visibility:hidden}
+/* Only the drawn ball moves. Size the text from all three captions, keep
+   the count and its fraction together and reserve one row for the
+   motion switch and the closing reference. */
+.formula-correspondence[data-formula-lesson="ma-replacement"] .operation-captions{
+ margin-bottom:5px;
+ &>p{line-height:1.55}
+}
+@media(max-height:620px){
+ .task-pane .formula-correspondence[data-formula-lesson="ma-replacement"]{
+  &>h3{margin-bottom:4px;line-height:1.3}
+  & .operation-captions{margin-bottom:3px}
+  & .operation-captions>p{line-height:1.45}
+  &>.formula-reduced{margin-top:0}
+ }
+}
+@supports (grid-template-rows:subgrid) and selector(&) {
+ @media screen and (min-width:320px) and (max-width:759px) {
+  #basics:has(>[data-formula-lesson="ma-replacement"]){
+   display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+   &>[data-formula-lesson]{
+    grid-area:1/1/4/-1;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;
+    margin-block:0;
+    &>h3{grid-area:1/1/2/-1}
+    &>[data-step-content]{grid-area:2/1/3/-1;min-width:0}
+    &>.formula-reduced{grid-area:3/1;margin:0;font-size:.875rem;gap:5px}
+    &>.formula-reduced>input{margin:0;flex:none}
+   }
+   &>.original-explanation:not([open]){
+    grid-area:3/2;align-self:start;z-index:1;padding:0;margin:0 16px 0 0;
+    border:0;background:transparent;
+    &>summary{font-size:.875rem;line-height:44px}
+   }
+   &>.original-explanation[open]{grid-column:1/-1}
+  }
+ }
+}
 .operation-drawing{min-width:0;background:#fff;border-radius:8px}
 .operation-drawing>svg,.operation-drawing>figure>svg{display:block;width:100%;max-width:36rem;max-height:min(38svh,300px);margin-inline:auto}
 .operation-drawing svg text{font-family:inherit}
@@ -855,10 +891,14 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 [data-first-picture] *,[data-first-picture] *::before,[data-first-picture] *::after{animation-play-state:paused!important}
 [data-first-picture="still"]{display:none}
 @media (prefers-reduced-motion:reduce){
-  /* FormulaCorrespondence omits this switch under the OS preference.
-     Explorers keep their disabled switch and its space. */
+  /* Hide the switch before hydration as well. */
   .formula-correspondence>.formula-reduced,
   [data-first-picture="start"]{display:none}
+  /* The reference shares this row in the final drawing. Keep its space
+     and the position of the other four balls, even during hydration. */
+  .formula-correspondence[data-formula-lesson="ma-replacement"]>.formula-reduced{
+    display:flex;visibility:hidden
+  }
   [data-first-picture="still"]{display:contents}
 }
 [data-reduced="true"] [data-first-picture="start"]{display:none}

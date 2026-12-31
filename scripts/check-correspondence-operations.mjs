@@ -38,8 +38,15 @@ function record(el,end){
    const [red,all]=svg.querySelectorAll(":scope > path");
    const span=path=>[path.getPointAtLength(0).x,path.getPointAtLength(path.getTotalLength()).x];
    const formula=el.querySelector(".formula-correspondence-lines");
+   const tokens=[...svg.querySelectorAll("circle")];
    info.bag={
-    centers:[...svg.querySelectorAll("circle")].map(c=>c.cx.baseVal.value),
+    // The other four balls are a reference for the one being removed.
+    // A change of caption or the final link must not move them on screen.
+    fixed:tokens.slice(1).flatMap(el=>{
+     const box=el.getBoundingClientRect();
+     return [box.x+box.width/2,box.y+box.height/2];
+    }),
+    centers:tokens.map(c=>c.cx.baseVal.value),
     red:span(red),all:span(all),
     fraction:getComputedStyle(formula).visibility==="visible"?formula.querySelector("[data-tex]").dataset.tex:null,
    };
@@ -86,6 +93,8 @@ function checkFrames(frames,kind,from,to){
   }else if(kind==="bag"){
    const {centers,red,all,fraction}=f.bag;
    assert.equal(centers.length,5);
+   for(const [i,x] of f.bag.fixed.entries())
+    assert.ok(Math.abs(x-frames[0].bag.fixed[i])<=1,`fixed ball ${2+Math.floor(i/2)} moved during ${from}→${to}`);
    assert.ok(centers.every((x,i)=>i===0||x-centers[i-1]>43));
    assert.deepEqual(centers.slice(1),[120,176,232,288]);
    near(centers[0],64-38*(1-Math.abs(t-1)));

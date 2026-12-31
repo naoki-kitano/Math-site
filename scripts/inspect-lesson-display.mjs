@@ -197,7 +197,7 @@ export function inspectDisplay({ kind, diagram }) {
     // Optional actions can be below the fold. Their labels must never
     // straddle the fixed controls, even when the question itself fits.
     const actions = kind.startsWith('basics-')
-      ? '.mathi-paced-visual>.unit-reduced,.mathi-paced-visual>.mathi-visual-options>summary,.basics-reader>.supplement:not([open])>summary'
+      ? '.mathi-paced-visual>.unit-reduced,.mathi-paced-visual>.mathi-visual-options>summary,.basics-reader>.supplement:not([open])>summary,.formula-correspondence+.original-explanation:not([open])>summary'
       : '.feedback .question-help>.text-link,.example-walkthrough>.supplement:not([open])>summary';
     for (const toggle of pane.querySelectorAll(actions)) {
       if (!visible(toggle)) continue;
@@ -250,7 +250,7 @@ export function inspectDisplay({ kind, diagram }) {
   }:null;
   const formula=pane.querySelector('[data-formula-lesson]');
   const formulaStep=formula&&visible(formula)&&/^basics-\d+$/.test(kind)?{
-    text:asText(formula.querySelector('.formula-correspondence-readout > p')),
+    text:asText(formula.querySelector('.formula-correspondence-readout > p, .operation-captions > p[aria-hidden="false"]')),
     context:asText(formula.querySelector('.start-check')),
     question:asText(formula.querySelector('.formula-correspondence-readout > p ~ p')),
     formulas:[...formula.querySelectorAll('.formula-correspondence-lines .formula[data-tex],.transfer-source .formula[data-tex],.transfer-result .formula[data-tex]')]
