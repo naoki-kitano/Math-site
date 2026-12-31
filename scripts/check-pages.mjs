@@ -46,6 +46,7 @@ for (const file of html) {
     assert.match(head, /<link\b(?=[^>]*\brel="icon")(?=[^>]*\bhref="\/Math-site\/favicon\.svg")/, file+" missing initial tab icon");
     const {first,question} = opening.get(slug);
     const main = source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+    assert.doesNotMatch(main, /<title\b[^>]*>\s*<\/title>/i, file+" empty title in opening picture");
     const tasks = [...main.matchAll(/\bdata-task-pane="([^"]+)"/g)].map(match=>match[1]);
     assert.deepEqual(tasks,[first],file+" unexpected first task");
     if (question) assert.ok(main.includes('data-question-id="'+question+'"'),file+" missing first warm-up");

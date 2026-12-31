@@ -18,7 +18,7 @@ export function GeometrySketch({data}:{data:SketchData}){
  const scale=Math.min(220/(xmax-xmin||1),158/(ymax-ymin||1));
  const x=(n:number)=>rd(160+(n-(xmin+xmax)/2)*scale),y=(n:number)=>rd(118-(n-(ymin+ymax)/2)*scale);
  const at=(p:P)=>`${x(p[0])},${y(p[1])}`;
- return <figure style={{margin:'8px auto',maxWidth:340,width:'100%'}}><svg viewBox="0 0 320 236" role="img" aria-label={data.caption} style={{display:'block',width:'100%',height:'auto',overflow:'visible'}}>
+ return <figure className="ma-geometry-sketch" style={{margin:'8px auto',maxWidth:340,width:'100%'}}><svg viewBox="0 0 320 236" role="img" aria-label={data.caption} style={{display:'block',width:'100%',height:'auto',overflow:'visible'}}>
  {data.fills?.map((f,i)=><polygon key={'f'+i} points={f.names.map(n=>at(data.points[n])).join(' ')} fill={f.color} opacity=".12"/>)}
  {data.circles?.map((c,i)=><circle key={'c'+i} cx={x(c.center[0])} cy={y(c.center[1])} r={rd(c.r*scale)} fill="none" stroke="#789b99" strokeWidth="1.7"/>)}
  {data.arcs?.map((a,i)=>{const p=(deg:number):P=>[a.center[0]+a.r*Math.cos(deg*Math.PI/180),a.center[1]+a.r*Math.sin(deg*Math.PI/180)];return <path key={'a'+i} d={`M${at(p(a.start))} A${rd(a.r*scale)} ${rd(a.r*scale)} 0 ${a.end-a.start>180?1:0} 0 ${at(p(a.end))}`} fill="none" stroke={a.color} strokeWidth="4"/>;})}

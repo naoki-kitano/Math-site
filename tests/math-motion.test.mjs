@@ -515,7 +515,11 @@ test('new mathematical figures render actual TeX through the display components'
   const html=renderToStaticMarkup(React.createElement(Component));
   assert.doesNotMatch(html,/math-error|katex-error/);
   assert.match(html,/<math /);
-  if(name==='ParabolaExplorer'){assert.match(html,/次へ/);assert.doesNotMatch(html,/リセット|rotation-stages/);}
+  if(name==='ParabolaExplorer'){
+   assert.match(html,/次へ/);
+   assert.doesNotMatch(html,/リセット|rotation-stages/);
+   assert.match(html,/<title [^>]*>放物線を右へ2、上へ1移動する<\/title>/);
+  }
   assert.match(html,/動きを減らす/);
   assert.doesNotMatch(html,/data-tex="\\\\/,'doubled TeX slash in rendered attributes');
   if(name==='UnitCircleExplorer'){

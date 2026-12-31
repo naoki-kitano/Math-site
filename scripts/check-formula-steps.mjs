@@ -18,8 +18,9 @@ if(selected)assert.equal(targets.length,selected.length);
 const {devices,[engine]:driver}=createRequire(env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url)("playwright");
 await mkdir(out,{recursive:true});
 const browser=await driver.launch({executablePath:env.MATHCANVAS_BROWSER});
+const phone=width<700&&engine==="webkit";
 const page=await browser.newPage({
-  ...(width<700&&engine==="webkit"?devices["iPhone 13"]:{}),
+  ...(phone?devices["iPhone 13"]:{}),
   viewport:{width,height},deviceScaleFactor:1,locale:"ja-JP",reducedMotion:env.MATHCANVAS_REDUCED_MOTION??"reduce",
 });
 page.setDefaultTimeout(12000);
@@ -96,12 +97,12 @@ async function read(panel) {
   };
 }
 
-
 // A reference can be taller than the available screen. At least its heading
 // and first line must be readable. Closing it returns to the same equation.
 async function readReference(page,state){
   const note=page.locator("#basics > .original-explanation");
   const summary=note.locator(":scope > summary");
+  const toggle=()=>phone?summary.tap():summary.click();
   await summary.evaluate(el=>{
     const r=el.getBoundingClientRect();
     if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
@@ -120,16 +121,17 @@ async function readReference(page,state){
       active:label.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2))};
   });
   const before=await measure();
-  await summary.click();
+  await toggle();
   const after=await measure();
   state.reference={before,after};
   if(!after.open||!after.active||after.top<after.header-1||after.first>after.dock-22)
     state.issues.push("reference-start");
   if(after.height<=after.dock-after.header-16&&after.bottom>after.dock+1)
     state.issues.push("reference-end");
-  if(!state.issues.length){
-    await summary.click();
-    const end=state.reference.closed=await measure();
+  if(after.open&&after.active){
+    await toggle();
+    const end=await measure();
+    state.reference.closed=end;
     if(end.open||!end.active||Math.abs(before.y-end.y)>1)state.issues.push("reference-return");
   }
 }

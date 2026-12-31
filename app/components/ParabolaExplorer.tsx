@@ -76,7 +76,7 @@ export default function ParabolaExplorer({ drawingOnly,onCompletionChange,onCont
   const panel = useRef<HTMLElement>(null);
   useStepAlignment(panel, `${stage}-${selected}-${playing}`, true, true);
   const drawing = <svg viewBox="0 0 500 390" className="parabola-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`} data-progress={progress}>
-      <title id={`${id}-title`}>放物線を右へ{right}、上へ{up}移動する</title><desc id={`${id}-desc`}>破線は元の放物線。三つの点をまず右へ{right}、次に上へ{up}動かします。{!moving && `選んだ点の座標は（${selected + h}, ${selected ** 2 + k}）です。`}</desc>
+      <title id={`${id}-title`}>{`放物線を右へ${right}、上へ${up}移動する`}</title><desc id={`${id}-desc`}>破線は元の放物線。三つの点をまず右へ{right}、次に上へ{up}動かします。{!moving && `選んだ点の座標は（${selected + h}, ${selected ** 2 + k}）です。`}</desc>
       <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill={focus} /></marker></defs>
       {[-2, -1, 0, 1, 2, 3, 4, 5, 6].map(x => <line key={x} x1={px(x)} x2={px(x)} y1="30" y2="352" stroke="#e3eaf2" />)}
       {[0, 1, 2, 3, 4, 5, 6].map(y => <line key={y} x1="40" x2="463" y1={py(y)} y2={py(y)} stroke="#e3eaf2" />)}

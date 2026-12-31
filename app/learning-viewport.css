@@ -277,6 +277,28 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
  }
 }
 
+/* On a short screen keep the title, the drawing and the last condition
+   together. Let the diagram grow with the available height, up to its
+   normal size. The same limits apply to every step of a comparison. */
+@media screen and (max-height:600px){
+ .task-pane .formula-correspondence:has(.structure-diagram>:is(
+  .ma-geometry-sketch,.m1-quadratic-rectangle,.math1-trig-figure,.focused-coordinate,.math2-calculus-diagram
+ )){
+  &>h3{margin-bottom:4px;line-height:1.3}
+  & .formula-correspondence-readout>p{margin-bottom:3px;line-height:1.45}
+  & .formula-correspondence-lines{padding-block:1px}
+  & .formula-correspondence-lines :is(.formula.display,.katex-display){margin-block:2px}
+  & [data-step-content]>.start-check{margin-top:4px;padding-block:2px}
+ }
+ .task-pane .formula-correspondence .ma-geometry-sketch>svg{
+  max-height:max(210px,calc(100svh - 338px))
+ }
+ .task-pane .formula-correspondence .m1-quadratic-rectangle>svg{
+  max-height:max(197px,calc(100svh - 351px))
+ }
+ .task-pane .formula-correspondence .focused-coordinate>figcaption{gap:3px 10px;line-height:1.45}
+}
+
 /* On short phones, show the summary when the opening checks are done.
    Keep the title, subject link, progress and 48px answer targets. */
 @media screen and (max-width:759px) and (max-height:740px){
@@ -930,9 +952,9 @@ body:has(.focused-layout) .topbar{background:#0b1f3a}
 /* Keep the reserved height on a failed first drawing too. The recovery
    button fits beside Next without changing the height of this panel. */
 .opening-visual:has([data-picture-failure]):not(:has([data-first-picture]))>[inert]{display:none}
-/* A closed reference below the picture must not pull the question
-   above the header when the drawing and its options arrive. */
-#basics>.original-explanation:not([open]){overflow-anchor:none}
+/* The lesson restores the reading position on close. Anchoring to the
+   changing drawing above the reference can pull it away again in WebKit. */
+#basics:has(>.original-explanation){overflow-anchor:none}
 
 /* Keep the equation, the scale drawing and the motion setting together.
    The full SVG still reserves space below the line for -3 and ÷2. */
