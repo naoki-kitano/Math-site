@@ -29,12 +29,13 @@ function graph(
   overlay: (p: MapPoint) => ReactNode,
   xMarks: number[],
   yMarks: number[],
+  withLegend = false,
 ) {
   const [xmin, xmax, ymin, ymax] = limits,
     left = 31,
     right = 288,
-    top = 14,
-    bottom = 137;
+    top = 21,
+    bottom = withLegend ? 110 : 137;
   const p: MapPoint = (x, y) => [
     mix(left, right, (x - xmin) / (xmax - xmin)),
     mix(bottom, top, (y - ymin) / (ymax - ymin)),
@@ -50,6 +51,12 @@ function graph(
         height={bottom - top + 10}
         viewBox={`${left - 5} ${top - 5} ${right - left + 10} ${bottom - top + 10}`}
       >
+        {xMarks.filter(x=>x!==0).map(x=>
+          <Segment key={'x'+x} a={p(x,ymin)} b={p(x,ymax)} color="#d9e4eb" width={1}/>
+        )}
+        {yMarks.filter(y=>y!==0).map(y=>
+          <Segment key={'y'+y} a={p(xmin,y)} b={p(xmax,y)} color="#d9e4eb" width={1}/>
+        )}
         <Segment a={p(xmin, xAxis)} b={p(xmax, xAxis)} color={line} />
         <Segment a={p(yAxis, ymin)} b={p(yAxis, ymax)} color={line} />
         {curves.map(({ f, color = blue, from = xmin, to = xmax, dashed }, i) => (
@@ -70,12 +77,12 @@ function graph(
       {xMarks.map((x) => (
         <g key={x}>
           <Segment
-            a={p(x, xAxis)}
-            b={[p(x, xAxis)[0], p(x, xAxis)[1] + 3]}
+            a={p(x, ymin)}
+            b={[p(x, ymin)[0], bottom + 3]}
             color={line}
           />
           <MathLabel
-            p={[p(x, xAxis)[0] + (x === 0 ? -11 : 0), p(x, xAxis)[1] + 15]}
+            p={[p(x, ymin)[0], bottom + 15]}
             tex={String(x)}
             width={32}
           />
@@ -84,13 +91,13 @@ function graph(
       {yMarks.map((y) => (
         <MathLabel
           key={y}
-          p={[p(yAxis, y)[0] - 14, p(yAxis, y)[1]]}
+          p={[left - 15, p(xmin,y)[1]]}
           tex={String(y)}
           width={27}
         />
       ))}
       <MathLabel p={[305, p(xmax, xAxis)[1]]} tex="x" width={18} />
-      <MathLabel p={[p(yAxis, ymax)[0] - 12, 12]} tex="y" width={19} />
+      <MathLabel p={[p(yAxis, ymax)[0] - 10, 10]} tex="y" width={19} />
     </>
   );
 }
@@ -114,25 +121,28 @@ function trace(
   const x = mix(xs[0], xs[1], t);
   return graph(limits, [{ f }], (p) => height(p, x, f(x)), xMarks, yMarks);
 }
+// Erase the arrow from -3 back toward its source. The other preimage
+// still reaches the very same 9. The output does not disappear or move.
 function domain(t: number) {
-  const f = (x: number) => 2 - x,
-    x = 3 * t;
-  return graph(
-    [-0.7, 4, -2, 3],
-    [{ f, from: 0, to: 3 }],
-    (p) => (
-      <>
-        <Segment a={p(0, 2)} b={p(0, f(x))} color={amber} width={4} />
-        <Segment a={p(0, f(x))} b={p(x, f(x))} color={amber} dash />
-        <Dot p={p(x, f(x))} open={t === 1} />
-        <Dot p={p(3, -1)} open />
-        <Dot p={p(0, 2)} />
-        <Dot p={p(0, f(x))} color={amber} open={t === 1} />
-      </>
-    ),
-    [3],
-    [2, -1],
-  );
+  const incoming = (input: number, from: number, to: number, keep = 1) => {
+    const x=mix(85,229,keep), y=mix(from,to,keep);
+    const angle=Math.atan2(to-from,144);
+    return <g data-input-value={input} opacity={Math.min(1,keep*4)}>
+      <MathLabel p={[59,from]} tex={String(input)} size={19} color={blue}/>
+      <Segment a={[85,from]} b={[x,y]}/>
+      {[-1,1].map(sign=><Segment key={sign} a={[x,y]}
+        b={[x-8*Math.cos(angle+0.5*sign),y-8*Math.sin(angle+0.5*sign)]}/>)}
+    </g>;
+  };
+  return <>
+    <MathLabel p={[59,16]} tex="x" color={blue} size={19}/>
+    <MathLabel p={[257,16]} tex="y=x^2" color={amber} size={19} width={101}/>
+    {t<1&&incoming(-3,52,68,1-t)}
+    {incoming(3,96,80)}
+    {incoming(1,140,140)}
+    <MathLabel p={[257,74]} tex="9" size={19} color={amber}/>
+    <MathLabel p={[257,140]} tex="1" size={19} color={amber}/>
+  </>;
 }
 function symmetric(t: number, h: number, k: number) {
   const f = (x: number) => (x - h) ** 2 + k,
@@ -233,7 +243,7 @@ function level(t: number) {
     [{ f }, { f: () => k, color: amber }],
     (p) => (
       <>
-        <MathLabel p={[p(3, k)[0] - 9, p(3, k)[1] - 12]} tex={t === 0 ? "k=2" : t === 1 ? "k=0" : t === 2 ? "k<0" : "k"} width={52} color={amber} />
+        <MathLabel p={[273, p(3,k)[1] + (k<0?13:-13)]} tex={t === 0 ? "k=2" : t === 1 ? "k=0" : t === 2 ? "k<0" : "k"} width={52} color={amber} />
         {k >= 0 &&
           [-1, 1].map((s) => (
             <Dot key={s} p={p(h + s * Math.sqrt(k), k)} color={amber} />
@@ -263,6 +273,7 @@ function intersections(t: number) {
         ),
         [-1, 2],
         [6],
+        true,
       )}
       <Segment a={[45, 151]} b={[66, 151]} />
       <MathLabel p={[112, 151]} tex="2x^2-2" width={80} color={blue} />
@@ -271,25 +282,26 @@ function intersections(t: number) {
     </>
   );
 }
-function interval(t: number) {
-  const f = (x: number) => (x - 1) ** 2 + 1,
-    x = 3 * t;
+function interval(t: number, chapter = false) {
+  const [from, axis, to] = chapter ? [1, 3, 4] : [0, 1, 3];
+  const f = (x: number) => (x - axis) ** 2 + 1,
+    x = mix(from, to, t);
   return graph(
-    [-1, 3.6, -1, 6],
+    [-1, to + .6, -1, 6],
     [
       { f, color: line },
-      { f, from: 0, to: 3 },
+      { f, from, to },
     ],
     (p) => (
       <>
-        <Segment a={p(0, 0)} b={p(3, 0)} width={4} color={amber} />
-        {[0, 1, 3].map((n) => (
+        <Segment a={p(from, 0)} b={p(to, 0)} width={4} color={amber} />
+        {[from, axis, to].map((n) => (
           <Dot key={n} p={p(n, f(n))} color={amber} r={3} />
         ))}
         {height(p, x, f(x))}
       </>
     ),
-    [0, 1, 3],
+    [from, axis, to],
     [1, 2, 5],
   );
 }
@@ -389,10 +401,10 @@ export const quadraticOperations = {
       ),
   ),
   "m1-domain-range": scene(
-    "入力の区間を高さの区間に写す",
+    "入力を一つ除くと？",
     [
-      m`$y=2-x$ で $0\le x<3$。入力を左から右へたどります。`,
-      m`高さは $2$ から $-1$ へ下がります。$x=3$ は除くので、値域は $-1<y\le2$ です。`,
+      m`$y=x^2$ で、入力は $-3,3,1$ だけです。$x=-3$ を除くと、$y=9$ はとれなくなりますか。`,
+      m`$x=3$ でも $y=9$ をとります。値域は $\{1,9\}$ のままです。`,
     ],
     domain,
   ),
@@ -528,11 +540,11 @@ export const quadraticOperations = {
     rectangle,
   ),
   "m1-quadratics-check": scene(
-    "動く高さから区間の極値を選ぶ",
+    "軸から遠いのはどちらの端？",
     [
-      m`$0\le x\le3$ の範囲で $y=(x-1)^2+1$ を調べます。まず両端と頂点を印します。`,
-      m`端の高さは $2,5$、頂点の高さは $1$。この三点を比べると最大値・最小値が決まります。`,
+      m`$y=(x-3)^2+1$ では、軸 $x=3$ からの距離を二乗した分だけ、頂点より高くなります。`,
+      m`区間 $1\le x\le4$ の両端から軸までの距離は、左が $2$、右が $1$。遠い左端の方が高くなります。`,
     ],
-    interval,
+    t=>interval(t,true),
   ),
 };

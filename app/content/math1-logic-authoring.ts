@@ -1,8 +1,9 @@
-import {topic,addPair,type Skill,type Worked} from "./math1-topic";
+import {setTex} from "./math1-set-membership";
+import {topic,addPair,type Skill,type Worked,type PairCheck} from "./math1-topic";
 import type {Lesson} from './lessons';
 export const m=String.raw;
 export const math=(s:string)=>`$${s}$`;
-export const set=(a:number[])=>a.length?m`\{${a.join(",")}\}`:m`\varnothing`;
+export const set=setTex;
 export const w=(prompt:string,answer:string,hint:string,working:string):Worked=>[prompt,answer,hint,working];
 export function logicWorking(...parts:string[]){
  const unique=parts.map(s=>s.trim()).filter(Boolean).filter((s,i,a)=>!a.some((other,j)=>j!==i&&other.includes(s)&&(other!==s||j<i)));
@@ -14,12 +15,13 @@ export function logicRepair(id:string,title:string,why:string,examples:Worked[],
   ...(extra.length?{additionalExamples:extra.map((e,i)=>({title:`別の例 ${i+1}`,text:logicWorking(e[0],e[3],e[1])}))}:{}),
  };
 }
-export function addLogicPair(bank:ReturnType<typeof topic>,id:string,title:string,why:string,pair:[Worked,Worked]){
- addPair(bank,id,title,why,pair);
+export function addLogicPair(bank:ReturnType<typeof topic>,id:string,title:string,why:string,pair:[Worked,Worked],drill?:PairCheck){
+ addPair(bank,id,title,why,pair,false,drill);
+ if(drill)return;
  const index=bank.lesson.supplements.findIndex(s=>s.id===id);
  bank.lesson.supplements[index]=logicRepair(id,title,why,[pair[0]],pair[1]);
 }
-const compare=(a:number,b:number):Worked=>w(`${math(String(a))} は ${math(String(b))} 以下ですか。`,a<=b?"はい。":"いいえ。",`${math(String(a))} と ${math(String(b))} の大小と等号を確かめます。`,`${math(`${a}${a<=b?m`\le`:" > "}${b}`)} なので、${a<=b?"条件を満たします":"条件を満たしません"}。`);
+export const compare=(a:number,b:number):Worked=>w(`${math(String(a))} は ${math(String(b))} 以下ですか。`,a<=b?"はい。":"いいえ。",`${math(String(a))} と ${math(String(b))} の大小と等号を確かめます。`,a===b?"「以下」は等しい場合も含みます。今回は同じ値なので条件を満たします。":`${math(`${a}${a<=b?m`\le`:" > "}${b}`)} なので、${a<=b?"条件を満たします":"条件を満たしません"}。`);
 const substitute=(n:number):Worked=>w(m`$x=${n}$ のとき $x^2$ の値を求めなさい。`,math(String(n*n))+"。",`${math(String(n))} を代入し、${n<0?"負の数全体を括弧で囲んで":""}同じ数を二つ掛け合わせます。`,math(m`(${n})^2=(${n})(${n})=${n*n}`)+"。");
 export const logicPreparation:Skill[]=[
  {id:"compare",title:"数と境界を比べる",why:"以下・以上には等しい場合も含みます。",sample:compare(2,2),items:[compare(3,4),compare(5,5),compare(4,3)]},
@@ -28,7 +30,9 @@ export const logicPreparation:Skill[]=[
 export function logicTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep=logicPreparation){
  const result=topic(slug,title,description,intro,rule,skills,prep);
  result.lesson.chapter="集合と命題";
- result.lesson.examples.forEach((e,i)=>{e.steps=[{title:'',text:logicWorking(skills[i].sample[3],skills[i].sample[1])}];});
+ result.lesson.examples.forEach((e,i)=>{
+  if(!skills[i].example)e.steps=[{title:'',text:logicWorking(skills[i].sample[3],skills[i].sample[1])}];
+ });
  result.lesson.supplements=[...skills,...prep].map(s=>logicRepair(s.id,s.title,s.why,[s.sample],s.items[0]));
  return result;
 }

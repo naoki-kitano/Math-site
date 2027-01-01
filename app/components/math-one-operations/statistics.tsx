@@ -1,3 +1,5 @@
+import {balanceExperience,exchangeRows} from "../../lib/paired-records";
+import {durationTiles,levelSquares,sortingPositions,standardSample} from "../../lib/data-motion";
 import {
   amber,
   blue,
@@ -37,35 +39,28 @@ function durations(t: number) {
   );
 }
 function histogram(t: number) {
-  const values = [2, 5, 5, 8, 10, 12, 14, 15, 18, 19, 21, 24];
-  const stacks = [0, 0, 0, 0, 0];
   return (
     <>
-      <Segment a={[27, 120]} b={[291, 120]} color={line} />
-      {[0, 5, 10, 15, 20, 25].map((n, i) => (
-        <MathLabel key={n} p={[30 + 50 * i, 136]} tex={String(n)} width={24} />
-      ))}
-      <g opacity={phase((t - 0.45) / 0.35)}>
-        <Word p={[20, 36]}>人数</Word>
-        {[1, 2, 3].map((n) => <g key={n}>
-          <Segment a={[25, 120 - 22 * n]} b={[30, 120 - 22 * n]} color={line} />
-          <MathLabel p={[16, 120 - 22 * n]} tex={String(n)} width={21} />
-        </g>)}
+      <g opacity={phase((t-.8)/.15)}>
+        <Segment a={[27, 120]} b={[291, 120]} color={line} />
+        {[0, 5, 10, 15, 20, 25].map((n, i) => (
+          <MathLabel key={n} p={[30 + 50 * i, 136]} tex={String(n)} width={24} />
+        ))}
+        <g opacity={phase((t-.82)/.18)}>
+          <Word p={[20, 36]}>人数</Word>
+          {[1, 2, 3].map((n) => <g key={n}>
+            <Segment a={[25, 120 - 22 * n]} b={[30, 120 - 22 * n]} color={line} />
+            <MathLabel p={[16, 120 - 22 * n]} tex={String(n)} width={21} />
+          </g>)}
+        </g>
       </g>
-      {values.map((n, i) => {
-        const bin = Math.floor(n / 5),
-          level = stacks[bin]++;
-        const [x, y] = point(
-          [39 + 21 * i, 30],
-          [55 + 50 * bin, 109 - 22 * level],
-          t,
-        );
+      {durationTiles(t).map(({value:n,bin,x,y,width}, i) => {
         return (
           <g key={i}>
             <rect
-              x={x - mix(9, 24.5, t)}
+              x={x - width/2}
               y={y - 10.5}
-              width={mix(18, 49, t)}
+              width={width}
               height={21}
               fill={bin === 1 ? lightAmber : lightBlue}
               stroke={bin === 1 ? amber : blue}
@@ -109,15 +104,24 @@ function leveling(t: number) {
   );
 }
 function quartiles(t: number) {
-  const values = [8, 1, 5, 2, 7, 4, 9],
-    sorted = [...values].sort((a, b) => a - b);
+  const positions=sortingPositions([8,1,5,2,7,4,9], t, {
+    left:40,step:40,startY:37,endY:59,centerY:61,gap:36,
+  });
   const x = (v: number) => 34 + (v - 1) * 31;
-  // Values in each row already have the same relative order before and after sorting.
-  const sortingRows = [25, 61, 97, 61, 97, 61, 61];
+  const travel=phase((t-1.1)/.7);
+  const draw=phase((t-1.78)/.22);
   return (
     <>
-      <g opacity={phase(t, 1)}>
+      <g opacity={phase((t-.96)/.04)*(1-phase((t-1)/.12))}>
+        {[80,240].map(cx=><g key={cx}>
+          <path d={`M${cx-54} 79v6h108v-6`} fill="none" stroke={blue} strokeWidth={1.5}/>
+          <circle cx={cx} cy={59} r={14} fill={lightBlue} stroke={blue}/>
+        </g>)}
+        <circle cx={160} cy={59} r={14} fill={lightAmber} stroke={amber}/>
+      </g>
+      <g opacity={draw}>
         <Segment a={[23, 119]} b={[295, 119]} color={line} />
+        {[1,2,5,8,9].map(n=><Segment key={n} a={[x(n),n===1||n===9?98:104]} b={[x(n),123]} color={n===5?amber:line} dash width={1.2}/>)}
         <Segment a={[x(1), 90]} b={[x(9), 90]} />
         <rect
           x={x(2)}
@@ -132,20 +136,13 @@ function quartiles(t: number) {
           <Segment key={n} a={[x(n), 83]} b={[x(n), 97]} />
         ))}
       </g>
-      {values.map((n, i) => {
-        const ordered = sorted.indexOf(n);
-        const sortedP: Point = [40 + 40 * ordered, 59];
-        const sortingY = sortingRows[i];
-        const p: Point = t <= 1
-          ? [
-              mix(40 + 40 * i, sortedP[0], phase((t - 0.2) / 0.6)),
-              t < 0.2 ? mix(37, sortingY, t / 0.2) : mix(sortingY, sortedP[1], phase((t - 0.8) / 0.2)),
-            ]
-          : point(sortedP, [x(n), 137], t - 1);
+      {positions.map(({value:n,x:slot,y}) => {
+        const p:Point = t<=1 ? [slot,y] : point([slot,y],[x(n),137],travel);
+        const used=[1,2,5,8,9].includes(n);
         return (
           <g
             key={n}
-            opacity={t > 1 && ![1, 2, 5, 8, 9].includes(n) ? 1 - (t - 1) : 1}
+            opacity={used?1:1-phase((t-1)/.2)}
           >
             <MathLabel
               p={p}
@@ -231,18 +228,15 @@ function deviations(t: number) {
   );
 }
 function varianceSquares(t: number, standard: boolean) {
-  const vals = standard ? [0, 4, 4, 0] : [1, 2, 4, 5];
-  const meanArea = vals.reduce((n, v) => n + v * v, 0) / vals.length;
+  const vals = standard ? standardSample.gaps : [1, 2, 4, 5];
+  const {meanArea,sides} = levelSquares(vals,t);
   const scale = 14,
     last = Math.sqrt(meanArea);
   return (
     <>
-      <Word p={[158, 25]}>
-        {standard ? "偏差の絶対値を一辺にとる" : "記録の値を一辺にとる"}
-      </Word>
+      <MathLabel p={[158, 23]} width={208} tex={m`\text{面積の合計}=${meanArea * vals.length}`} />
       {vals.map((n, i) => {
-        const area = mix(n * n, meanArea, t),
-          w = Math.sqrt(area) * scale,
+        const w = sides[i] * scale,
           c = 47 + i * 73;
         return (
           <g key={i}>
@@ -256,19 +250,11 @@ function varianceSquares(t: number, standard: boolean) {
             />
             {w === 0 && <Dot p={[c, 116]} r={2} />}
             {t === 1 && (!standard || i === 0) && (
-              <MathLabel p={[c, 116 - w / 2]} tex={standard ? "8" : "11.5"} width={41} />
+              <MathLabel p={[c, 116 - w / 2]} tex={String(meanArea)} width={41} />
             )}
             <MathLabel
               p={[c, 138]}
-              tex={
-                t === 1
-                  ? standard
-                    ? m`2\sqrt2`
-                    : ""
-                  : t === 0
-                    ? String(n)
-                    : ""
-              }
+              tex={t === 0 ? String(n) : standard && t === 1 && i === 0 ? m`\sqrt{${meanArea}}` : ""}
               width={69}
             />
           </g>
@@ -285,145 +271,74 @@ function varianceSquares(t: number, standard: boolean) {
     </>
   );
 }
-function scatter(t: number, means: boolean) {
-  const x = (n: number) => 65 + n * 55,
-    y = (n: number) => 127 - n * 29;
-  const records = [
-    [1, 1],
-    [2, 3],
-    [3, 2],
-  ];
+// The table and plot use the same row positions throughout the exchange.
+// The right-hand square is shown only when the second positive product exists.
+function scatter(t: number, compare: boolean) {
+  const rows = exchangeRows(compare ? t : 0);
+  const x = (v: number) => 155 + 41 * v;
+  const y = (v: number) => 134 - 35 * v;
+  const rowY = (v: number) => 17 + 37 * v;
+  const added = t === 1;
+  const colors = [blue, amber, "#5850a1"];
   return (
     <>
-      <Segment a={[48, 127]} b={[270, 127]} color={line} />
-      <Segment a={[65, 140]} b={[65, 19]} color={line} />
-      <MathLabel p={[281, 127]} tex="x" width={22} />
-      <MathLabel p={[58, 12]} tex="y" width={19} />
-      {[1, 2, 3].map((v) => (
-        <g key={v}>
-          <MathLabel p={[x(v), 143]} tex={String(v)} width={20} />
-          <MathLabel p={[50, y(v)]} tex={String(v)} width={18} />
-        </g>
-      ))}
-      {means && (
-        <>
-          <Segment a={[x(2), y(0)]} b={[x(2), y(3.5)]} color={amber} dash />
-          <Segment a={[x(0), y(2)]} b={[x(3.5), y(2)]} color={amber} dash />
-        </>
-      )}
-      {records.map(([a, b], i) => (
-        <g key={a}>
-          {means ? (
-            <>
-              <Segment a={[x(a), y(b)]} b={[mix(x(a), x(2), t), y(b)]} />
-              <Segment
-                a={[mix(x(a), x(2), t), y(b)]}
-                b={[mix(x(a), x(2), t), mix(y(b), y(2), t)]}
-                color={amber}
-              />
-            </>
-          ) : (
-            <Segment a={[x(a), y(0)]} b={[x(a), y(b * t)]} dash />
-          )}
-          <Dot
-            p={[x(a), y(means ? b : b * t)]}
-            color={i === 0 ? amber : blue}
-          />
-        </g>
-      ))}
-    </>
-  );
-}
-function groupPoints(t: number) {
-  const groups = [
-    [
-      [1, 2],
-      [2, 1],
-      [2, 3],
-      [3, 2],
-    ],
-    [
-      [6, 7],
-      [7, 6],
-      [7, 8],
-      [8, 7],
-    ],
-  ];
-  return (
-    <>
-      <Segment a={[39, 129]} b={[285, 129]} color={line} />
-      <Segment a={[39, 129]} b={[39, 18]} color={line} />
-      <Word p={[218, 148]}>アイス販売数</Word>
-      <Word p={[69, 13]}>プール来場者数</Word>
-      {groups.map((group, g) => (
-        <g key={g}>
-          {group.map(([x, y], i) => (
-            <Dot
-              key={i}
-              p={[48 + x * 25, 125 - y * 11]}
-              color={g && t > 0.5 ? amber : blue}
-            />
-          ))}
-          <ellipse
-            cx={48 + (g ? 7 : 2) * 25}
-            cy={125 - (g ? 7 : 2) * 11}
-            rx={32 * t}
-            ry={18 * t}
-            stroke={g ? amber : blue}
-            fill="none"
-          />
-          <g opacity={t}>
-            <Word p={[g ? 251 : 102, g ? 75 : 70]} color={g ? amber : blue}>
-              {g ? "暑い日" : "涼しい日"}
-            </Word>
-          </g>
-        </g>
-      ))}
-    </>
-  );
-}
-function tail(t: number) {
-  // Binomial probabilities for ten independent fair tosses, shown in units of one equiprobable ordered outcome.
-  const counts = [1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1],
-    base = 123;
-  return (
-    <>
-      <Segment a={[26, base]} b={[298, base]} color={line} />
-      <Segment a={[27, base]} b={[27, 40]} color={line} />
-      <Word p={[42, 22]}>並び方（通り）</Word>
-      {[100, 200].map((n) => <MathLabel key={n} p={[14, base - 0.35 * n]} tex={String(n)} width={28} />)}
-      {counts.map((v, i) => {
-        const x = 31 + i * 24,
-          h = v * 0.35;
+      <MathLabel p={[28, 17]} tex="x" width={22} size={17} />
+      <MathLabel p={[87, 17]} tex="y" width={22} size={17} />
+      <Segment a={[8, 34]} b={[108, 34]} color={line} width={1} />
+      <Segment a={[x(0), y(0)]} b={[298, y(0)]} color={line} />
+      <Segment a={[x(0), y(0)]} b={[x(0), 14]} color={line} />
+      <MathLabel p={[309, y(0)]} tex="x" size={16} width={20} />
+      <MathLabel p={[170, 15]} tex="y" size={16} width={20} />
+      {compare && <>
+        <rect x={x(1)} y={y(2)} width={41} height={35} fill={lightBlue} />
+        <MathLabel p={[x(1.5), y(1.5)]} tex="+1" size={16} width={38} color={blue} />
+        {added && <g>
+          <rect x={x(2)} y={y(3)} width={41} height={35} fill={lightBlue} />
+          <MathLabel p={[x(2.5), y(2.5)]} tex="+1" size={16} width={38} color={blue} />
+        </g>}
+        <Segment a={[x(2), y(0)]} b={[x(2), 14]} color={line} width={1.4} dash />
+        <Segment a={[x(0), y(2)]} b={[298, y(2)]} color={line} width={1.4} dash />
+      </>}
+      {rows.map(({x:a,y:b,row,offset},i) => {
+        const color = colors[i];
+        const dot:Point = [x(row), y(compare ? b : b * t)];
         return (
-          <g key={i}>
-            <rect
-              x={x}
-              y={base - h}
-              width="17"
-              height={h}
-              fill={i >= 9 ? amber : blue}
-              opacity={i >= 9 ? 1 : 1 - 0.65 * t}
-            />
-            {[0, 5, 9, 10].includes(i) && (
-              <MathLabel p={[x + 8, 140]} tex={String(i)} width={21} />
-            )}
+          <g key={a} data-pair={a}>
+            <MathLabel p={[28, rowY(a)]} tex={String(a)} width={22} size={17} />
+            <MathLabel p={[87 + offset, rowY(row)]} tex={String(b)} width={22} size={17} color={color} />
+            <MathLabel p={[x(a), 150]} tex={String(a)} width={22} size={15} />
+            <MathLabel p={[139, y(a)]} tex={String(a)} width={22} size={15} />
+            {!compare && <Segment a={[x(a),y(0)]} b={dot} color={color} dash width={1.3} />}
+            <Dot p={dot} color={color} r={4.8} />
           </g>
         );
       })}
-      <g opacity={t}>
-        <path
-          d="M244 125V102H291V125"
-          stroke={amber}
-          fill="none"
-          strokeWidth="2"
-        />
-        <Segment a={[267, 98]} b={[267, 61]} dash color={amber} />
-      </g>
-      <g opacity={t}>
-        <Word p={[267, 49]}>観測以上</Word>
-      </g>
-      <Word p={[117, 155]}>表の回数</Word>
+    </>
+  );
+}
+
+function assignment(t: number) {
+  return (
+    <>
+      {[76, 244].map((x, i) => (
+        <g key={x}>
+          <rect x={x-74} y="24" width="148" height="140" fill="#f5f8fa" rx={10} />
+          <text x={x-9} y={12} textAnchor="middle" dominantBaseline="central" fontSize={15} fill="#233d55">方法</text>
+          <MathLabel p={[x+16, 12]} tex={i ? "B" : "A"} width={22} size={16} />
+        </g>
+      ))}
+      {balanceExperience(t).map(({x,y,experienced}, i) => {
+        const color=experienced ? blue : amber;
+        return (
+          <g key={i} data-participant={i}>
+            <rect x={x-31} y={y-13} width={62} height={26} rx={5}
+              stroke={color} fill={experienced ? lightBlue : lightAmber} />
+            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill={color} fontSize={16}>
+              {experienced ? "経験者" : "初めて"}
+            </text>
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -462,7 +377,7 @@ export const dataOperations = {
     durations,
   ),
   "m1-histogram": scene(
-    "一人ずつ階級の柱に積む",
+    "一人分を一段にして積む",
     [
       m`十二人の所要時間を幅 $5$ 分の階級に分けます。左端を含み、右端を除きます。`,
       m`$5,5,8$ は同じ階級の三人分。値を一つずつ積んだ高さが度数です。$10$ は次の階級へ入ります。`,
@@ -506,8 +421,8 @@ export const dataOperations = {
   "m1-standard-deviation": scene(
     "偏差の二乗の平均を辺の長さに戻す",
     [
-      m`記録 $4,0,8,4$ の平均は $4$。偏差の絶対値 $0,4,4,0$ を正方形の辺にします。`,
-      m`面積を等しくならすと分散は $8$。一辺の長さ $\sqrt8=2\sqrt2$ が元の記録と同じ単位の標準偏差です。`,
+      m`記録 $${standardSample.records.join(",")}$ 分の平均は $${standardSample.mean}$ 分。偏差の絶対値 $${standardSample.gaps.join(",")}$ を正方形の一辺にします。`,
+      m`四枚を等しくならすと、一枚の面積は $${standardSample.area}$。これが分散です。一辺の長さ $\sqrt{${standardSample.area}}$ 分が標準偏差です。`,
     ],
     (t) => varianceSquares(t, true),
   ),
@@ -523,35 +438,35 @@ export const dataOperations = {
   "m1-scatterplot": scene(
     "同じ人の二つの値を一点にする",
     [
-      m`三人の組 $(1,1),(2,3),(3,2)$ を散布図にします。まず各人の最初の値を横軸に取ります。`,
-      m`同じ人の二番目の値だけ上に進みます。値の組を保つので、一点が一人分を表します。`,
+      m`表の一行が一人分です。まず $x$ の値で点の横の位置を決めます。`,
+      m`同じ行の $y$ の高さまで上げます。二人目の点は $(2,3)$ です。`,
     ],
     (t) => scatter(t, false),
   ),
-  "m1-correlation-coefficient": scene(
-    "横と縦を同じ平均点から測る",
-    [
-      m`三つの組 $(1,1),(2,3),(3,2)$ の平均点は $(2,2)$。点ごとに横と縦の偏差を取り出します。`,
-      m`左下の点では二つの偏差がともに $-1$、積は正。他の点はどちらかの偏差が $0$ です。この積の和が相関係数の分子になります。`,
-    ],
-    (t) => scatter(t, true),
-  ),
-  "m1-correlation-causality": scene(
-    "同じ気温帯の点を囲んでみる",
-    [
-      m`アイス販売数とプール来場者数の例です。全体の点は右上がりに見えます。`,
-      m`暑い日と涼しい日を分けると、各組の中に同じ右上がりは見えません。両方に関係する気温も考える必要があります。`,
-    ],
-    groupPoints,
-  ),
-  "m1-hypothesis-thinking": scene(
-    "観測した偏り以上の棒を集める",
-    [
-      m`公平な硬貨を独立に $10$ 回投げると仮定します。棒の高さは、その回数だけ表が出る並び方の数です。`,
-      m`表が $9$ 回出たとき、表に偏る側で同じかそれ以上なのは $9,10$ 回です。二本の確率を合わせて仮定の下での珍しさを調べます。`,
-    ],
-    tail,
-  ),
+  "m1-correlation-coefficient": {
+    ...scene(
+      "片方の列だけを並べ替えると？",
+      [
+        m`例題の三人の記録です。破線はそれぞれの平均。偏差の積が $+1$ なのは左下の点だけで、$r=\frac12$ です。`,
+        m`$y$ だけを小さい順にすると、右上にも積が $+1$ の点ができます。二乗和は変わらないのに、$r=\frac{1+1}{2}=1$。`,
+        m`二人目と三人目の $y$ を元に戻すと、$r=\frac12$。別の人の値を組にしないよう、並べ替えるときは行ごと動かします。`,
+      ],
+      (t) => scatter(t, true),
+    ),
+    duration: 1250,
+  },
+  "m1-correlation-causality": {
+    ...scene(
+      "経験の違いをそろえる",
+      [
+        m`実験前に組分けを見直します。方法 $A$ の $4$ 人は全員が経験者、方法 $B$ の $4$ 人は全員が初めてです。`,
+        m`それぞれ $2$ 人ずつ入れ替えると、経験者はどちらも半数です。経験の有無をそろえて、方法の違いを比べられます。`,
+      ],
+      assignment,
+    ),
+    duration: 1250,
+  },
+  "m1-hypothesis-thinking": "existing" as const,
   "m1-data-judgment": scene(
     "答えた人が全体のどこにいるか",
     [

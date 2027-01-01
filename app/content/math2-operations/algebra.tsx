@@ -1,3 +1,4 @@
+import {cubeExpansion,cubeDifference} from "./cubic-volumes";
 import type { OperationMap } from "../../lib/lesson-operation";
 import {
   along,
@@ -16,82 +17,6 @@ import {
 } from "./plot";
 
 const m = String.raw;
-type Corner = [number, number, number];
-const iso = ([x, y, z]: Corner): Point => [x + 0.53 * y, z + 0.38 * y];
-function block(p: Plot, origin: Corner, size: Corner, fills: string[]) {
-  const pt = (i: number, j: number, k: number): Point =>
-    iso([
-      origin[0] + i * size[0],
-      origin[1] + j * size[1],
-      origin[2] + k * size[2],
-    ]);
-  return (
-    <>
-      {p.area(
-        [pt(0, 0, 0), pt(1, 0, 0), pt(1, 0, 1), pt(0, 0, 1)],
-        fills[0],
-        navy,
-      )}
-      {p.area(
-        [pt(1, 0, 0), pt(1, 1, 0), pt(1, 1, 1), pt(1, 0, 1)],
-        fills[1],
-        navy,
-      )}
-      {p.area(
-        [pt(0, 0, 1), pt(1, 0, 1), pt(1, 1, 1), pt(0, 1, 1)],
-        fills[2],
-        navy,
-      )}
-    </>
-  );
-}
-const cubeColors = [
-  ["#d8eded", "#a8d1cd", "#e7f3f0"],
-  ["#eed9b4", "#d6b97e", "#f7ecd5"],
-  ["#b8d2e0", "#8cb0c4", "#d6e6ed"],
-  ["#b9bdce", "#9a9fb7", "#dce0ec"],
-];
-function cube(p: Plot, t: number) {
-  const gap = 0.62 * part(t);
-  return (
-    <>
-      {indexed(
-        [1, 0].flatMap((y) =>
-          [0, 1].flatMap((z) =>
-            [0, 1].map((x) =>
-              block(
-                p,
-                [x * (2 + gap), y * (2 + gap), z * (2 + gap)],
-                [x ? 1 : 2, y ? 1 : 2, z ? 1 : 2],
-                cubeColors[x + y + z],
-              ),
-            ),
-          ),
-        ),
-      )}
-      {p.label([1, -0.36], "a")}
-      {p.label([2.5 + gap, -0.36], "b")}
-    </>
-  );
-}
-function shell(p: Plot, t: number) {
-  const open = part(t, 1),
-    lifted = part(t);
-  return (
-    <>
-      {block(p, [0, 1 + 0.45 * open, 0], [1, 2, 1], cubeColors[2])}
-      {block(p, [0, 0, 1 + 0.5 * open], [1, 3, 2], cubeColors[1])}
-      {block(p, [1 + 0.65 * open, 0, 0], [2, 3, 3], cubeColors[0])}
-      <g opacity={1 - lifted}>
-        {block(p, [-0.8 * lifted, -0.4 * lifted, 0], [1, 1, 1], cubeColors[3])}
-      </g>
-      {t === 0 ? <>
-        {p.label(iso([0.5,0,0]), "b", 0, 13)}
-        {p.label(iso([3,3,1.5]), "a", 13)}
-      </> : p.label([2 + 0.65 * open, -0.36], "a-b", 0, 0, 48)}
-    </>
-  );
-}
 function routes(n: number, k: number, t: number, p: Plot) {
   const X = (row: number) => 1.5 * row;
   // A rising segment chooses 1 and a level segment chooses x.
@@ -158,15 +83,16 @@ function routes(n: number, k: number, t: number, p: Plot) {
         }),
       )}
       {p.dot(at(0, 0), navy)}
-      {p.dot(at(n, k), teal)}
+      {/* A count replaces the dot as soon as the paths reach that column. */}
+      {t < 2 && p.dot(at(n, k), teal)}
       {t > 1 && (
-        <g opacity={part(t, 1)}>
+        <g>
           {indexed(
             Array.from({ length: n }, (_, r) =>
               indexed(
                 Array.from({ length: r + 2 }, (_, j) => {
                   const row = r + 1;
-                  if (!counts(row, j)) return null;
+                  if (row > n * part(t, 1) || !counts(row, j)) return null;
                   const position = at(row, j);
                   return (
                     <>
@@ -200,7 +126,7 @@ function quotient(p: Plot, t: number) {
       {p.label([1.5, 0.5], "x")}
       {p.label([4 + 0.6 * (1 - s), 2.5], "2x")}
       {p.label([4 + 0.6 * (1 - s), 0.5], "2")}
-      {p.label([-0.46, 2], "x+1", 0, 0, 52)}
+      {p.label([-0.46, 2], "x+1", -10, 0, 52)}
       {p.label([1.5, -0.34], "x")}
       {p.label([4 + 0.6 * (1 - s), -0.34], "2")}
     </>
@@ -277,12 +203,12 @@ function linearComparison(p: Plot, t: number) {
     <>
       {p.axes()}
       {p.curve((x) => 2 * x + 1, -1.4, 1.6, teal)}
-      {p.curve((x) => (1 + s) * x + 1, -1.4, 1.6, gold, 2)}
+      {s<1 && p.curve((x) => (1 + s) * x + 1, -1.4, 1.6, gold, 2)}
       {p.line([x, 0], [x, 2 * x + 1], grey, 1, true)}
       {p.dot([x, 2 * x + 1], teal)}
       {p.dot([x, (1 + s) * x + 1], gold, 3)}
-      {p.label([1.15, 3.3], "2x+1", -25, -7, 58)}
-      {s < 0.98 && p.label([1.5, (1+s)*1.5+1], "ax+1", 28, 7, 60)}
+      {p.label([1.6, 4.2], m`\color{#176c82}{2x+1}`, 31, -6, 58)}
+      {s < 0.98 && p.label([1.6, (1+s)*1.6+1], m`\color{#936114}{ax+1}`, 31, 12, 60)}
     </>
   );
 }
@@ -306,27 +232,30 @@ function differenceSquares(p: Plot, t: number) {
   );
 }
 function squareGap(p: Plot, t: number) {
-  const a = 3,
-    b = between(1, a, part(t, 1)),
-    d = a - b;
-  const move = part(t),
-    x = between(3.5, 0, move),
-    y = between(0, a, move);
+  const a = 3, b = between(1, a, part(t, 1)), d = a - b;
+  // Move around the first square, then remove the seam of the new rectangle.
+  const move = part(t), x = between(a+.5, 0, part(2*move,1)), y = a*part(2*move);
   return (
     <>
-      {p.box(0, 0, a, b, pale, teal)}
-      {p.box(0, b, b, d, pale, teal)}
-      {d > 0.001 && p.box(b, b, d, d, sand, gold)}
-      {p.box(x, y, b, b, pale, teal)}
-      {p.label([a / 2, b / 2], "ab")}
-      {p.label(
-        [b / 2, between(b + d / 2, (b + a) / 2 + 0.5 * b, move)],
-        move === 1 ? "ab" : "",
-        0,
-        0,
-        35,
-      )}
-      {d > 0.65 && p.label([b + d / 2, b + d / 2], "(a-b)^2", 0, 0, 58)}
+      {move===0 ? <>
+        {p.box(0, 0, a, a)}
+        {p.box(x, y, b, b)}
+        {p.label([a/2, a/2], "a^2")}
+        {p.label([x+b/2, b/2], "b^2")}
+      </> : <>
+        {p.box(0, 0, a, b)}
+        {p.box(0, b, b, move===1 ? a : d)}
+        {move<1 && p.box(x, y, b, b)}
+        {d>0 && p.box(b, b, d, d, sand, gold)}
+        {p.label([a/2, b/2], "ab")}
+        {move===1 && p.label([b/2, b+a/2], "ab")}
+        {move===1 && d>.08 && <>
+          {p.line([b+d/2,b+d/2],[a+.65,b+d/2],gold,1.3)}
+          {p.label([a+.65,b+d/2], "(a-b)^2", 29, 0, 58)}
+        </>}
+      </>}
+      {p.label([a/2,0], "a", 0, 14)}
+      {move===0 ? p.label([x+b/2,0], "b", 0, 14) : p.label([0,b/2], "b", -12)}
     </>
   );
 }
@@ -393,7 +322,7 @@ function zeros(p: Plot, t: number, mode: "solve" | "build" | "cubic") {
         roots.map((r) => (
           <>
             {p.dot([r, 0], gold, 3)}
-            {p.label([r, 0], String(r), 0, 14)}
+            {p.label([r, 0], String(r), r<0?-13:12, cubic&&r<=0?-15:14)}
           </>
         )),
       )}
@@ -406,20 +335,25 @@ function zeros(p: Plot, t: number, mode: "solve" | "build" | "cubic") {
     </>
   );
 }
+const discriminantBounds = [-2.7, 2.7, -1.75, 2.55] as const;
 function discriminant(p: Plot, t: number) {
   const k = along([-1, 0, 1], t);
+  const end = Math.sqrt(discriminantBounds[3] - k);
   return (
     <>
       {p.axes()}
-      {p.curve((x) => x * x + k, -1.72, 1.72)}
+      {p.curve((x) => x * x + k, -end, end)}
+      {k !== 0 && p.dot([0, k], teal, 3)}
       {k <= 0 &&
         indexed(
-          (k === 0 ? [0] : [-Math.sqrt(-k), Math.sqrt(-k)]).map((x) =>
-            p.dot([x, 0], gold),
-          ),
+          (k === 0 ? [0] : [-Math.sqrt(-k), Math.sqrt(-k)]).map((x) => (
+            <>
+              {p.dot([x, 0], gold)}
+              {k === -1 && p.label([x, 0], String(x), x * 10, 15, 26)}
+            </>
+          )),
         )}
-      {p.dot([0, k], teal, 3)}
-      {Number.isInteger(t) && p.label([0,k], `(0,${k})`, 26, k === 0 ? 12 : 0, 48)}
+      {Number.isInteger(t) && p.label([0, k], `(0,${k})`, 36, 14, 58)}
     </>
   );
 }
@@ -455,25 +389,8 @@ function divideValue(p: Plot, t: number, remainder: number) {
   );
 }
 export const algebraOperations: OperationMap = {
-  "cubic-expansion": scene(
-    "立方体を八つに分ける",
-    [
-      m`各辺を正の長さ $a,b$ に分けます。立方体の体積は $(a+b)^3$ です。`,
-      m`縦・横・高さのどれを $b$ にするかで、$a^2b$ の直方体が三つできます。一辺だけ $a$ にした $ab^2$ も三つです。`,
-    ],
-    [-0.5, 6, -0.5, 5.5],
-    cube,
-  ),
-  "cubic-factorization": scene(
-    "小さな立方体を抜き取る",
-    [
-      m`一辺 $a$ の立方体の角から、一辺 $b$ の立方体を取り除きます。図では $a>b>0$ です。`,
-      m`残った体積は $a^3-b^3$。残りを三つの直方体に分けます。`,
-      m`どれも一方向の長さは $a-b$。それに垂直な面の面積が $a^2,ab,b^2$ です。`,
-    ],
-    [-0.6, 5.8, -0.5, 5.5],
-    shell,
-  ),
+  "cubic-expansion": cubeExpansion,
+  "cubic-factorization": cubeDifference,
   "binomial-meaning": scene(
     "同じ項に着く選び方",
     [
@@ -533,9 +450,9 @@ export const algebraOperations: OperationMap = {
   identities: scene(
     "どの入力でも同じ高さになる条件",
     [
-      m`$y=2x+1$ と $y=ax+1$ は、どんな $a$ でも $x=0$ で交わります。図は $a=1$ から始めます。`,
-      m`入力を動かすと、傾きが違う二直線は高さがずれます。`,
-      m`$a=2$ にそろえると二直線が重なります。どの入力でも等しいには、傾きも切片も一致します。`,
+      m`$y=2x+1$ と $y=ax+1$ は、どんな $a$ でも $x=0$ で高さが $1$ です。`,
+      m`$a=1$ のまま $x$ を動かすと、傾きが違うので高さがずれます。`,
+      m`$a=2$ にそろえると二直線が重なります。傾きも切片も同じなら、どの入力でも高さは同じです。`,
     ],
     [-1.65, 2, -2, 4.6],
     linearComparison,
@@ -552,11 +469,11 @@ export const algebraOperations: OperationMap = {
   inequalities: scene(
     "差はどんな面積か",
     [
-      m`$a\ge b>0$ とします。二つの正方形の面積 $a^2+b^2$ から、長方形二枚分の $2ab$ を引きます。`,
-      m`小さい正方形を上に移すと、縦横が $a,b$ の長方形が二枚できます。黄土色に残るのは一辺 $a-b$ の正方形です。`,
-      m`$b=a$ にすると残りは消えます。式ではすべての実数で $a^2+b^2-2ab=(a-b)^2\ge0$ です。`,
+      m`$a\ge b>0$ とします。二つの正方形の面積の和 $a^2+b^2$ と $2ab$ の差を考えます。`,
+      m`小さい正方形を上に移すと、面積 $ab$ の長方形が二枚。残る正方形の一辺は $a-b$ です。`,
+      m`$b=a$ にすると残りは消えます。実数 $a,b$ ならいつでも $a^2+b^2-2ab=(a-b)^2\ge0$ です。`,
     ],
-    [-0.5, 5, -0.4, 6.4],
+    [-0.8, 6, -0.7, 6.4],
     squareGap,
   ),
   amgm: scene(
@@ -611,11 +528,11 @@ export const algebraOperations: OperationMap = {
   discriminant: scene(
     "二つの交点が一つになるとき",
     [
-      m`$y=x^2+k$ で $k=-1$。横軸との二つの交点が、二つの実数解です。`,
-      m`$k=0$ まで持ち上げると二点が重なります。判別式 $D=-4k$ も $0$ です。`,
-      m`$k=1$ では交点が消えます。$D<0$ で実数解がない場合です。`,
+      m`$x^2+k=0$ の判別式は $D=-4k$。$k=-1$ なら $D=4$。放物線 $y=x^2+k$ と $x$ 軸の交点の $x$ 座標 $-1,1$ が解です。`,
+      m`$k=0$ まで持ち上げると、二つの交点が原点で重なります。$D=0$ で、$x=0$ が重解です。`,
+      m`$k=1$ では頂点が $x$ 軸より上にあり、交点はありません。$D=-4<0$ で、実数解はありません。`,
     ],
-    [-2, 2, -1.4, 4.2],
+    discriminantBounds,
     discriminant,
   ),
   "root-relations": scene(
@@ -671,7 +588,7 @@ export const algebraOperations: OperationMap = {
       m`$k=0$ で頂点が横軸に重なります。交点は一つで、$x=0$ が重解です。`,
       m`$k=1$ では頂点が横軸より上です。放物線は上に開くので、$x^2+1=0$ に実数解はありません。`,
     ],
-    [-2, 2, -1.4, 4.2],
+    discriminantBounds,
     discriminant,
   ),
 };

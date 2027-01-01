@@ -13,9 +13,9 @@ export const list=(xs:number[])=>xs.join(",");
 export const records=(xs:number[])=>xs.map(x=>`$${x}$`).join('、');
 const workedStages=new WeakMap<Worked,Step[]>();
 export function staged(work:Worked,steps:Step[]):Worked{workedStages.set(work,steps);return work;}
-// These authored workings already state the numerical result and required conditions.
-// Interpretation tasks retain their separately written conclusion.
-const answerInWorking=new Set(['class-frequency','class-mean','arithmetic-mean','median','mode','pooled-mean','quartiles','range-iqr','deviation','deviation-variance','standard-deviation','compare-sd','zero-spread','variance-moments','variance-shift-method','transformed-mean','transformed-spread','correlation-calculation','data-count','data-order']);
+// These workings state the result and its conditions. The final step of the
+// coin experiment also states the limits of the inference. Keep it once.
+const answerInWorking=new Set(['class-frequency','class-mean','arithmetic-mean','median','mode','pooled-mean','quartiles','range-iqr','deviation','deviation-variance','standard-deviation','compare-sd','zero-spread','variance-moments','variance-shift-method','transformed-mean','transformed-spread','correlation-calculation','simulation-tail','simulation-decision','data-count','data-order']);
 const workedText=(family:string,working:string,answer:string)=>working+(answerInWorking.has(family)?'':'\n'+answer);
 export const sum=(xs:number[])=>xs.reduce((a,b)=>a+b,0);
 export const mean=(xs:number[])=>sum(xs)/xs.length;
@@ -34,7 +34,7 @@ export function skill(id:string,title:string,why:string,sample:Worked,items:Work
  if(items.length<3)throw new Error("Missing review variants "+id);
  return {id,title,why,sample,items};
 }
-export const fictional="このページの数値・調査例は、教材用の仮想データです。";
+export const fictional="数値と調査例は教材用の仮想データです。";
 export const quartileRule=m`小さい順に並べ、奇数個では全体の中央値を除いて上下に分けます。下半分・全体・上半分の中央値が、それぞれ $Q_1,Q_2,Q_3$ です。ひげは最小値・最大値まで引きます。`;
 function count(xs:number[]):Worked{
  const frequencies=[...new Set(xs)].map(value=>xs.filter(x=>x===value).length);
@@ -42,18 +42,28 @@ function count(xs:number[]):Worked{
   m`同じ値の記録をまとめて数えると、$${frequencies.join('+')}=${xs.length}$ 個です。`;
  return w(m`$${list(xs)}$ のデータは何個ありますか。`,m`$${xs.length}$ 個。`,"同じ値でも、一つずつ数えます。",working);
 }
-function order(xs:number[]):Worked{return w(m`${records(xs)} を小さい順に並べなさい。`,m`${records([...xs].sort((a,b)=>a-b))}。`,"同じ値も別の記録として残します。"+(xs.some(x=>x<0)?"負の数は$0$や正の数より小さい数です。":""),m`記録の個数を変えずに並べると ${records([...xs].sort((a,b)=>a-b))}。`);}
+function order(xs:number[]):Worked{
+ const sorted=records([...xs].sort((a,b)=>a-b));
+ return w(m`${records(xs)} を小さい順に並べ、全部で何個か答えなさい。`,
+  m`${sorted} の $${xs.length}$ 個。`,
+  "同じ値も別の記録として残します。"+(xs.some(x=>x<0)?"負の数は $0$ や正の数より小さい数です。":""),
+  m`同じ値を消さずに小さい順に並べると ${sorted} で、全部で $${xs.length}$ 個です。`);
+}
 export const countPrep=skill("data-count","値の種類とデータの個数","同じ値でも別の記録なら個数に含めます。",count([2,2,4,5]),[count([1,3,3,4,4]),count([0,0,2,2,2,5]),count([2,2,2,2])]);
 export const orderPrep=skill("data-order","小さい順に並べる","中央値を読む前に、順序をそろえます。",order([5,1,3,3]),[order([4,1,4,2,3]),order([0,-2,3,-1]),order([7,4,5,2,5,1])]);
 // Preparation has one ready item and one distinct review item; it is not a complete diagnosis.
 export function dataTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep:Skill[]=[countPrep,orderPrep]){
- const bank=topic(slug,title,description,[...intro,fictional],rule,skills,prep);
+ const bank=topic(slug,title,description,[intro[0]+" "+fictional,...intro.slice(1)],rule,skills,prep);
  bank.lesson.chapter="データの分析";
- bank.exercises.forEach(e=>{e.steps=e.steps.slice(0,1);});
+ // Counting and sorting support the topic. They stay available for
+ // remediation and old records without recurring in every practice set.
+ const prerequisites=new Set(prep.map(s=>s.id));
+ for(const e of bank.exercises){
+  if(e.stage==="practice"&&prerequisites.has(e.family))e.stage="review";
+ }
  const warmups:Record<string,string[]>={
-  'm1-data-reading':['data-count'],'m1-histogram':['data-count'],
-  'm1-representative-values':['data-count','data-order'],'m1-boxplot':['data-order'],
-  'm1-data-variance':['data-count'],
+  'm1-histogram':['data-count'],
+  'm1-representative-values':['data-order'],
  };
  bank.lesson.warmupIds=(warmups[slug]??[]).map(id=>`${slug}-${id}-1-v1`);
  for(const s of [...skills,...prep]){
@@ -64,6 +74,9 @@ export function dataTopic(slug:string,title:string,description:string,intro:stri
    supplement.answer=workedText(s.id,s.items[0][3],s.items[0][1]);
   }
   s.items.forEach((item,i)=>{const q=bank.exercises.find(e=>e.id===`${slug}-${s.id}-${i+1}-v1`);if(q){const steps=workedStages.get(item);if(steps)q.steps=steps;if(answerInWorking.has(s.id))q.answerInSteps=true;}});
+  // An authored example has its own prompt, working and pictures.
+  // The skill sample still belongs to the supplement.
+  if(s.example)continue;
   const steps=workedStages.get(s.sample),example=bank.lesson.examples.find(e=>e.id===s.id);
   if(example&&answerInWorking.has(s.id))example.steps=example.steps.slice(0,-1);
   if(steps&&example)example.steps=steps;
@@ -79,7 +92,7 @@ export function addDataCases(bank:ReturnType<typeof dataTopic>,family:string,key
  }
 }
 export function appendData(bank:ReturnType<typeof dataTopic>,family:string,key:string,q:Worked,stage:"practice"|"review"="review"){
- bank.exercises.push({id:`${bank.lesson.slug}-${family}-${key}-v1`,lesson:bank.lesson.slug,family,repair:family,stage,kind:"paper",prompt:q[0],answer:q[1],hints:[q[2]],steps:workedStages.get(q)??[{title:"考えて進める",text:q[3]}]});
+ bank.exercises.push({id:`${bank.lesson.slug}-${family}-${key}-v1`,lesson:bank.lesson.slug,family,repair:family,stage,kind:"paper",prompt:q[0],answer:q[1],hints:[q[2]],...(q.answerInWorking&&{answerInSteps:true}),steps:workedStages.get(q)??[{title:"考えて進める",text:q[3]}]});
 }
 export function regroupData(bank:ReturnType<typeof dataTopic>,keys:string[],family:string,title:string,why:string){
  const qs=keys.map(key=>{
@@ -87,7 +100,7 @@ export function regroupData(bank:ReturnType<typeof dataTopic>,keys:string[],fami
   if(!e)throw new Error("Missing data grouping "+key);
   e.family=family;e.repair=family;return e;
  });
- const explain=(q:typeof qs[number])=>[...q.steps.map(s=>s.text),q.answer].join("\n");
+ const explain=(q:typeof qs[number])=>[...q.steps.map(s=>s.text),...(q.answerInSteps?[]:[q.answer])].join("\n");
  const repair={id:family,title,text:why+"\n"+qs[0].prompt+"\n"+explain(qs[0]),tex:"",check:qs.at(-1)!.prompt,answer:explain(qs.at(-1)!),answerExerciseId:qs.at(-1)!.id,additionalExamples:qs.slice(1,-1).map(q=>({title:q.prompt,text:explain(q)}))};
  const i=bank.lesson.supplements.findIndex(s=>s.id===family);
  if(i>=0)bank.lesson.supplements[i]=repair;else bank.lesson.supplements.push(repair);

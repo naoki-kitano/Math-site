@@ -15,13 +15,13 @@ function Result({tex}:{tex:string}){return <div style={{textAlign:'center',margi
 function Grid({children,columns=2}:{children:ReactNode;columns?:number}){return <div style={{display:'grid',gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gap:8,margin:'4px 0'}}>{children}</div>;}
 function PairGrid({stage,prefix=false}:{stage:number;prefix?:boolean}){
  return <><div aria-label="一つ目と二つ目の選択の組" style={{display:'grid',gridTemplateColumns:'3rem repeat(2,minmax(0,1fr))',gap:5,margin:'12px 0',textAlign:'center',alignItems:'center'}}>
-  <span style={{fontSize:14}}>{prefix?'パン':'シャツ'}</span>{[1,2].map(j=><span style={{fontSize:14}} key={'h'+j}><MathText text={`${prefix?'飲み物':'帽子'} $${j}$`}/></span>)}
-  {[1,2,3].map(i=><div key={i} style={{display:'contents'}}><F tex={String(i)}/>{[1,2].map(j=><Box key={j} tone={i===1?teal:ink} muted={stage===0&&i>1}><span style={{visibility:stage===0&&i>1?'hidden':'visible'}}><F tex={`(${i},${j})`}/></span></Box>)}</div>)}
+  <span style={{fontSize:14,color:prefix?teal:ink}}>{prefix?'パン':'シャツ'}</span>{[1,2].map(j=><span style={{fontSize:14,color:prefix?ochre:ink}} key={'h'+j}><MathText text={`${prefix?'飲み物':'帽子'} $${j}$`}/></span>)}
+  {[1,2,3].map(i=><div key={i} style={{display:'contents'}}><F tex={prefix?m`\textcolor{${teal}}{${i}}`:String(i)}/>{[1,2].map(j=><Box key={j} tone={i===1?teal:ink} muted={stage===0&&i>1}><span style={{visibility:stage===0&&i>1?'hidden':'visible'}}><F tex={prefix?m`(\textcolor{${teal}}{${i}},\textcolor{${ochre}}{${j}})`:`(${i},${j})`}/></span></Box>)}</div>)}
  </div>{stage===2&&<Result tex={m`3\times2=6`}/>}</>;
 }
 function SumProduct({stage}:{stage:number}){
- if(stage>0)return <PairGrid stage={stage} prefix/>;
- return <><Grid><Box label="ケーキ" tone={teal}><Row>{['C_1','C_2','C_3'].map(t=><F tex={t} key={t}/>)}</Row></Box><Box label="アイス" tone={ochre}><Row>{['I_1','I_2'].map(t=><F tex={t} key={t}/>)}</Row></Box></Grid><Result tex="3+2=5"/></>;
+ if(stage>0)return <PairGrid stage={stage===1?0:2} prefix/>;
+ return <><Grid><Box label="パン" tone={teal}><Row>{['1','2','3'].map(t=><F tex={t} key={t}/>)}</Row></Box><Box label="飲み物" tone={ochre}><Row>{['1','2'].map(t=><F tex={t} key={t}/>)}</Row></Box></Grid><Result tex="3+2=5"/></>;
 }
 function Changing({stage}:{stage:number}){
  const zero=<Box label="一の位が $0$" tone={teal}><Row><F tex="10"/><F tex="20"/><F tex="30"/></Row></Box>;
@@ -60,7 +60,7 @@ function Circle({stage,reduce}:{stage:number;reduce:boolean}){
  },[stage,turn,reduce]);
  return <><svg viewBox="0 0 260 200" role="img" aria-label={stage===3?'番号付きの四席に、四人が座る配置':'Aから時計回りにB、C、Dの順に座る同じ円順列'} style={{display:'block',width:'100%',maxWidth:210,margin:'auto'}}>
   <circle cx="130" cy="104" r="42" fill="#eef7f6" stroke="#b4cfce"/>
-  {stage===3&&[0,1,2,3].map(i=>{const p=circlePoint(i,0);return <foreignObject x={p[0]+20} y={p[1]-12} key={i} width="25" height="30"><div style={{fontSize:17,lineHeight:1.35,color:ochre}}><F tex={String(i+1)}/></div></foreignObject>;})}
+  {stage===3&&[0,1,2,3].map(i=>{const a=(i-1)*Math.PI/2;return <foreignObject x={118+25*Math.cos(a)} y={92+25*Math.sin(a)} key={i} width="24" height="28"><div style={{textAlign:"center",fontSize:18,lineHeight:1.35,color:ochre}}><F tex={String(i+1)}/></div></foreignObject>;})}
   {['A','B','C','D'].map((name,i)=>{const p=circlePoint(i,turn);return <g key={name} ref={el=>{groups.current[i]=el;}} style={{transform:`translate(${p[0]}px,${p[1]}px)`}}><circle r="18" fill={i===0?'#e8f4f6':'white'} stroke={i===0?teal:'#bccbd9'}/><foreignObject x="-17" y="-15" width="34" height="40"><div style={{textAlign:'center',fontSize:20,lineHeight:1.35}}><F tex={name}/></div></foreignObject></g>;})}
  </svg>{stage>=2&&<Result tex={stage===2?'3!=6':'4!=24'}/>}</>;
 }
@@ -100,11 +100,46 @@ function Path({stage}:{stage:number}){
  </svg><Row>{['右','上','右','上','右'].map((direction,i)=><span key={i} style={{color:direction==='右'?teal:ochre}}>{direction}{i<4&&<F tex={m`\rightarrow`}/>}</span>)}</Row>{stage===1&&<Result tex={m`\frac{5!}{3!2!}=10`}/>}</>;
 }
 function Grouping({stage}:{stage:number}){
- if(stage===2)return <><Grid><Box label="赤組 → 白組" tex={m`AB\mid CD`} tone={teal}/><Box label="赤組 → 白組" tex={m`CD\mid AB`} tone={ochre}/></Grid><Result tex={m`{}_4C_2=6`}/></>;
- return <><div style={{display:'grid',gap:8}}>{[['AB','CD'],['AC','BD'],['AD','BC']].map(([a,b])=><Box key={a} tone={teal} ><Row><F tex={`${a}\\mid ${b}`}/><span>{stage===0?'・':'と'}</span><F tex={`${b}\\mid ${a}`}/></Row></Box>)}</div><Result tex={stage===0?m`{}_4C_2=6`:m`\frac{{}_4C_2}{2}=3`}/></>;
+ const pairs=[['AB','CD'],['AC','BD'],['AD','BC']];
+ if(stage===2)return <>
+  <Grid columns={2}>{['赤組','白組'].map((label,i)=>
+    <div key={label} style={{background:i?'#fff':'#fff3f2',color:i?ink:'#9b3335',border:'1px solid '+(i?'#b7c8d3':'#dfaeab'),borderRadius:6,textAlign:'center'}}>{label}</div>
+  )}</Grid>
+  {['AB','CD'].map((team,i)=><Grid key={team}>
+   <Box tex={team} tone="#9b3335"/><Box tex={i?'AB':'CD'}/>
+  </Grid>)}
+  <Result tex={m`{}_4C_2=6`}/>
+ </>;
+ return <>
+  <div style={{display:'grid',gap:stage===0?0:6}}>
+  {pairs.map(([a,b])=>stage===0?<Grid key={a}>
+    <Box tex={m`${a}\mid ${b}`} tone={teal}/>
+    <Box tex={m`${b}\mid ${a}`} tone={teal}/>
+   </Grid>:<Box key={a} tone={teal}>
+    <Row><F tex={m`${a}\mid ${b}`}/><span>と</span><F tex={m`${b}\mid ${a}`}/></Row>
+   </Box>
+  )}
+  </div>
+  <Result tex={stage===0?m`{}_4C_2=6`:m`\frac{{}_4C_2}{2}=3`}/>
+ </>;
 }
 function Complement({stage}:{stage:number}){
- return <><Grid columns={2}>{[4,18,12,1].map((count,girls)=><Box key={girls} label={`女子 $${girls}$ 人`} tex={String(count)} tone={girls===0?ochre:teal} muted={stage>0&&girls===0}/>)}</Grid>{stage===0?<Result tex="4+18+12+1=35"/>:stage===1?<Result tex="18+12+1"/>:stage===2?<Result tex="35-4=31"/>:<><Result tex={m`{}_3C_1{}_4C_2=18`}/><Result tex={m`{}_3C_2{}_4C_1=12`}/><Result tex="18+12+1=31"/></>}</>;
+ if(stage===2)return <><Grid>
+   <Box label="全体" tone={teal} tex={m`{}_7C_3=35`}/>
+   <Box label="全員男子" tone={ochre} tex={m`{}_4C_3=4`}/>
+  </Grid><Result tex="35-4=31"/></>;
+ if(stage===3)return <>
+   <div style={{display:'grid',gap:5}}>
+    {["{}_3C_1\\times{}_4C_2=18","{}_3C_2\\times{}_4C_1=12","{}_3C_3=1"].map((tex,i)=>
+      <Row key={i}><MathText text={`女子 $${i+1}$ 人`}/><F tex={tex}/></Row>
+    )}
+   </div>
+   <Result tex="18+12+1=31"/>
+ </>;
+ return <Grid columns={2}>{[0,1,2,3].map(girls=><Box key={girls}
+   label={`女子 $${girls}$ 人`} tone={girls===0?ochre:teal} muted={stage>0&&girls===0}>
+   <MathText text={`男子 $${3-girls}$ 人`}/>
+ </Box>)}</Grid>;
 }
 export default function MathACountingStructure({kind,stage,reduce}:{kind:string;stage:number;reduce:boolean}){
  const name=kind.replace('ma-counting-','');

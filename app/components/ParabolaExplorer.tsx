@@ -1,38 +1,40 @@
 "use client";
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
+import {parabolaOffset,translationStart} from "../content/first-visuals";
+import {useFigureMotion,motionQuery} from "../lib/use-figure-motion";
+import TranslationReading from "./TranslationReading";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Formula, MathText } from "./MathText";
+import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 
-const query = "(prefers-reduced-motion: reduce)";
-const subscribe = (callback: () => void) => {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-};
 const px = (x: number) => 175 + 44 * x;
 const py = (y: number) => 326 - 44 * y;
 const curve = (h: number, k: number) => Array.from({ length: 121 }, (_, i) => {
   const u = -2.25 + 4.5 * i / 120;
   return `${i ? "L" : "M"}${px(u + h)},${py(u * u + k)}`;
 }).join(" ");
-const number = (v: number) => Number(v.toFixed(2)).toString();
+const sample = [-1, 0, 1];
+const focus = "#85500d";
 function Label({ x, y, tex, width = 100 }: { x: number; y: number; tex: string; width?: number }) {
   return <foreignObject x={px(x) - width / 2} y={py(y) - 16} width={width} height="44"><div className="unit-math-label"><Formula tex={tex} /></div></foreignObject>;
 }
 
-export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,onProgressChange }: { onCompletionChange?: (complete: boolean) => void;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void } = {}) {
+export default function ParabolaExplorer({ drawingOnly,onCompletionChange,onContinue,onBack,onProgressChange }: { drawingOnly?:boolean;onCompletionChange?: (complete: boolean) => void;onContinue?:()=>void;onBack?:()=>void;onProgressChange?:(progress:number)=>void } = {}) {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [manualReduced, setManualReduced] = useState(false);
-  const systemReduced = useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
-  const reduced = systemReduced || manualReduced;
+  const {system:systemReduced,reduced,setManual:setManualReduced}=useFigureMotion();
   const [selected, setSelected] = useState(0);
   const current = useRef(0);
   const target = useRef(1);
   const id = useId().replace(/:/g, "");
-  const h = 2 * Math.min(progress, 1), k = Math.max(0, progress - 1);
-  const stage = progress === 0 ? 0 : progress <= 1 ? 1 : 2;
-  const moving = progress !== 0 && progress !== 1 && progress !== 2;
+  const {h, k} = parabolaOffset(progress);
+  const {right, up, movedX, originalX, finalHeight} = translationStart;
+  const stage = playing ? (progress < 1 ? 1 : 2) : progress === 0 ? 0 : progress <= 1 ? 1 : 2;
+  const moving = playing || !Number.isInteger(progress);
+  const x = px(selected + h), y = py(selected ** 2 + k);
+  const labelX = px(h) + 23 * selected, labelY = py(k + 3.35);
+  const horizontal = k === 0;
+  const showArrow = 44 * (horizontal ? h : k) > 25;
   const complete = progress === 2 && !playing;
   const previousStage = useRef(stage);
   const reportProgress = useEffectEvent((value: number) => onProgressChange?.(value / 2));
@@ -55,43 +57,64 @@ export default function ParabolaExplorer({ onCompletionChange,onContinue,onBack,
     return () => cancelAnimationFrame(frame);
   }, [playing, reduced]);
   useEffect(() => {
-    const media = window.matchMedia(query);
-    const stop = () => { if (media.matches) { setPlaying(false); const next = Math.ceil(current.current); current.current = next; setProgress(next); } };
+    const media = window.matchMedia(motionQuery);
+    const stop = () => {
+      if (!media.matches) return;
+      setPlaying(false);
+      const next = playing ? target.current : Math.ceil(current.current);
+      current.current = next;
+      setProgress(next);
+    };
     media.addEventListener("change", stop);
     return () => media.removeEventListener("change", stop);
-  }, []);
+  }, [playing]);
   const play = () => {
     target.current = current.current < 1 ? 1 : 2;
     if (reduced) { go(target.current); return; }
     setPlaying(true);
   };
-  return <section className="parabola-explorer panel mathi-paced-visual" aria-labelledby={`${id}-heading`} data-stage={stage} data-complete={complete}>
-    <h3 id={`${id}-heading`}>右へ移すのに、式では引くのはなぜ？</h3>
-    <div className="translation-readout mathi-current-reading" aria-live="polite">
-      <p><MathText text={stage === 0 ? "放物線 $y=x^2$ 上の点を $(u,u^2)$ とします。まず右へ $2$ 移し、同じ点の位置を追いましょう。" : stage === 1 ? "右へ $2$ 移すと、新しい横座標は $x=u+2$。元の横座標は $u=x-2$ なので、高さは $(x-2)^2$ です。" : "さらに上へ $1$ 移すと、どの点の高さにも $1$ が加わります。"} /></p>
-      <div className="mathi-translation-formula">{!moving && <Formula tex={["y=x^2", "y=(x-2)^2", "y=(x-2)^2+1"][stage]} display />}</div>
-    </div>
-    <svg viewBox="0 0 500 390" className="parabola-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`} data-progress={progress}>
-      <title id={`${id}-title`}>放物線を右へ2、上へ1移動する</title><desc id={`${id}-desc`}>破線は元の放物線。同じ三つの点を同じ量だけ移動し、全体の形を保ちます。まず右へ2、次に上へ1。頂点は原点から座標2、1へ移ります。</desc>
-      <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#bb7c38" /></marker></defs>
+  const panel = useRef<HTMLElement>(null);
+  useStepAlignment(panel, `${stage}-${selected}-${playing}`, true, true);
+  const drawing = <svg viewBox="0 0 500 390" className="parabola-diagram" role="img" aria-labelledby={`${id}-title ${id}-desc`} data-progress={progress}>
+      <title id={`${id}-title`}>{`放物線を右へ${right}、上へ${up}移動する`}</title><desc id={`${id}-desc`}>破線は元の放物線。三つの点をまず右へ{right}、次に上へ{up}動かします。{!moving && `選んだ点の座標は（${selected + h}, ${selected ** 2 + k}）です。`}</desc>
+      <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill={focus} /></marker></defs>
       {[-2, -1, 0, 1, 2, 3, 4, 5, 6].map(x => <line key={x} x1={px(x)} x2={px(x)} y1="30" y2="352" stroke="#e3eaf2" />)}
       {[0, 1, 2, 3, 4, 5, 6].map(y => <line key={y} x1="40" x2="463" y1={py(y)} y2={py(y)} stroke="#e3eaf2" />)}
       <line x1="35" x2="470" y1={py(0)} y2={py(0)} stroke="#66788d" /><line x1={px(0)} x2={px(0)} y1="20" y2="354" stroke="#66788d" />
-      {[-2, 0, 2, 4, 6].map(x => <Label key={x} x={x} y={-.42} tex={String(x)} width={36} />)}
-      {[2, 4, 6].map(y => <Label key={y} x={-.4} y={y} tex={String(y)} width={36} />)}
+      {[-2, 0, 2, 4, 6].map(x => <Label key={x} x={x} y={-.9} tex={String(x)} width={36} />)}
+      {[2, 4, 6].map(y => <Label key={y} x={-3.45} y={y} tex={String(y)} width={36} />)}
       <Label x={6.8} y={-.14} tex="x" width={30} /><Label x={.24} y={6.72} tex="y" width={30} />
       <path d={curve(0, 0)} stroke="#8c9eaf" strokeWidth="2" strokeDasharray="5 5" fill="none" />
       <path d={curve(h, k)} stroke="#087c70" strokeWidth="3" fill="none" />
-      {[-1, 0, 1].map(u => <g key={u}>
-        {progress > 0 && <path d={`M${px(u)},${py(u * u)} L${px(u + h)},${py(u * u + k)}`} stroke={u === selected ? "#bb7c38" : "#b6c4cc"} strokeWidth={u === selected ? 2.5 : 1.5} markerEnd={`url(#${id}-arrow)`} />}
-        <circle cx={px(u)} cy={py(u * u)} r="4" fill="white" stroke="#8c9eaf" />
-        <circle cx={px(u + h)} cy={py(u * u + k)} r={u === selected ? 7 : 4} fill={u === selected ? "#bb7c38" : "#087c70"} stroke="white" strokeWidth="1.5" />
+      {/* Draw the two translations separately. The left point lands exactly
+          on the old right point, so all moving points must be in front. */}
+      {progress > 0 && sample.map(u => <g key={u}>
+        <path d={`M${px(u)},${py(u ** 2)} H${px(u + h)} V${py(u ** 2 + k)}`} stroke="#acbdcb" strokeWidth="1.5" fill="none" />
+        <circle cx={px(u)} cy={py(u ** 2)} r="4" fill="white" stroke="#8496a6" />
       </g>)}
-      <Label x={selected + h + (selected === 0 ? 0 : selected > 0 ? .65 : .5)} y={selected * selected + k + (selected === 0 ? 1.3 : selected > 0 ? -.6 : .53)} tex={`(${number(selected + h)},${number(selected * selected + k)})`} width={132} />
-    </svg>
-    <LearningStepControls className="unit-controls mathi-stage-controls" onPrevious={progress>0?()=>go(Math.max(0,Math.ceil(progress)-1)):onBack} onNext={progress<2?(playing?()=>setPlaying(false):play):onContinue} nextLabel={playing?"停止":"次へ"}/>
-    <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e => { setManualReduced(e.target.checked); setPlaying(false); if (e.target.checked) setPosition(Math.ceil(progress)); }} />動きを減らす{systemReduced && "（端末の設定を使用）"}</label>
-    <details className="mathi-visual-options"><summary>別の点を追う</summary><div className="graph-controls" role="group" aria-label="追いかける点">{[-1, 0, 1].map(u => <button key={u} aria-pressed={selected === u} onClick={() => setSelected(u)}><MathText text={u === 0 ? "頂点 $(0,0)$" : `$(${u},1)$ の点`} /></button>)}</div></details>
-    <details className="supplement mathi-visual-options"><summary>文字で確かめる</summary><p><MathText text="元の点を $(u,u^2)$ とすると、移動後は $x=u+2$、$y=u^2+1$。$u=x-2$ を代入すると $y=(x-2)^2+1$ です。これはすべての実数 $u$ について成り立ち、三つの点だけで確かめた結論ではありません。" /></p><Formula tex="(u,u^2)\longmapsto(u+2,u^2+1)" display /></details>
+      {k > 0 && <path d={`M${px(selected)},${py(selected ** 2)} H${x}`} fill="none" stroke={focus} strokeDasharray="5 4" strokeWidth="2" />}
+      {progress > 0 && <line className="point-translation"
+        x1={horizontal ? px(selected) + Math.min(4, h * 44) : x} y1={py(selected ** 2)}
+        x2={horizontal && showArrow ? x - 10 : x} y2={!horizontal && showArrow ? y + 10 : y}
+        stroke={focus} strokeWidth="3" markerEnd={showArrow ? `url(#${id}-arrow)` : undefined} />}
+      {!moving && <line x1={labelX} y1={labelY + 17} x2={x} y2={y - 10} stroke={focus} strokeWidth="1.8" strokeDasharray="3 4" />}
+      {sample.map(u => <circle key={u} cx={px(u + h)} cy={py(u ** 2 + k)} r={u === selected ? 7 : 4} fill={u === selected ? focus : "#087c70"} stroke="white" strokeWidth="1.5" />)}
+      {!moving && <foreignObject x={labelX - 54} y={labelY - 18} width={108} height={45}>
+        <div className="unit-math-label translated-coordinate">
+          <Formula tex={`(${selected + h},${selected ** 2 + k})`} />
+        </div>
+      </foreignObject>}
+    </svg>;
+  if(drawingOnly)return drawing;
+  return <section ref={panel} className="parabola-explorer panel mathi-paced-visual" aria-labelledby={`${id}-heading`} data-stage={stage} data-complete={complete}>
+    <h3 id={`${id}-heading`}>{translationStart.title}</h3>
+    <div data-step-content="">
+    <TranslationReading stage={stage} moving={moving}/>
+    {drawing}
+    </div>
+    <LearningStepControls className="unit-controls mathi-stage-controls" onPrevious={stage > 0 ? () => go(stage - 1) : onBack} onNext={progress<2?(playing?()=>setPlaying(false):play):onContinue} nextLabel={playing?"停止":"次へ"}/>
+    <label className="unit-reduced"><input type="checkbox" checked={reduced} disabled={systemReduced} onChange={e => { setManualReduced(e.target.checked); setPlaying(false); if (e.target.checked) setPosition(playing ? target.current : Math.ceil(progress)); }} />動きを減らす{systemReduced && "（端末の設定を使用）"}</label>
+    <details className="mathi-visual-options"><summary>別の点を追う</summary><div className="graph-controls" role="group" aria-label="追いかける点">{sample.map(u => <button key={u} aria-pressed={selected === u} onClick={() => setSelected(u)}><MathText text={u === 0 ? "頂点 $(0,0)$" : `$(${u},1)$ の点`} /></button>)}</div></details>
+    <details className="supplement mathi-visual-options"><summary>文字で確かめる</summary><p><MathText text={`元の点を $(u,u^2)$ とすると、移動後は $x=${movedX}$、$y=u^2+${up}$。$u=${originalX}$ を代入すると $y=${finalHeight}$ です。これはすべての実数 $u$ について成り立ち、三つの点だけで確かめた結論ではありません。`} /></p><Formula tex={`(u,u^2)\\longmapsto(${movedX},u^2+${up})`} display /></details>
   </section>;
 }

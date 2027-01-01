@@ -1,3 +1,5 @@
+import {mathOneOpening} from "./math1-opening";
+import {addMathOneCheck} from "./math1-chapter-decisions";
 import {dataDistributionTopics} from "./math1-data-distributions";
 import {dataSpreadTopics} from "./math1-data-spread";
 import {dataRelationshipTopics} from "./math1-data-relationships";
@@ -61,28 +63,24 @@ math1Chapter5Topics.forEach(({lesson,exercises},i)=>{
   supplements.push({...repair,id:checkFamily,title:lesson.title+"："+repair.title});
   selected.forEach((e,n)=>{
    const id=`${slug}-${checkFamily}-${n+1}-v1`;
-   math1DataCheckExercises.push({...e,id,lesson:slug,stage:"practice",family:checkFamily,repair:checkFamily});
-   groups[groupOf(i)].exerciseIds.push(id);
+   addMathOneCheck(math1DataCheckExercises,groups[groupOf(i)],{...e,id,lesson:slug,stage:"practice",family:checkFamily,repair:checkFamily});
   });
  }
 });
-function copy(e:Exercise,stage:"ready"|"guided",key:string){
+function copy(e:Exercise,stage:"ready",key:string){
  const c=math1DataCoverage.find(c=>c.lesson===e.lesson&&c.family===e.family)!;
  const id=`${slug}-${stage}-${key}-v1`;
  math1DataCheckExercises.push({...e,id,lesson:slug,stage,family:c.checkFamily,repair:c.checkFamily});return id;
 }
 math1Chapter5Topics[0].exercises.filter(e=>e.stage==="ready").forEach((e,i)=>copy(e,"ready",String(i+1)));
 for(const [family,key,prompt,answer,hint,working] of [
- ["data-count","count","$1,1,2,2,3,4,4$ の記録は何個ですか。","$7$ 個。","同じ値も別の記録として数えます。","値の種類ではなく、並んでいる記録を数えると $7$ 個です。"],
- ["data-order","order","$6,2,4,2,1$ を小さい順に並べなさい。","$1,2,2,4,6$。","同じ値を消さずに並べます。","$1$ が最小、次が二つの $2$、その後に $4,6$ と続きます。"],
+ ["data-count","count","$1,1,2,2,3,4,4$ の記録は何個ですか。","$7$ 個。","同じ値も別の記録として数えます。","値が $1,2,3,4$ の記録は順に $2,2,1,2$ 個。合計は $2+2+1+2=7$ 個です。"],
+ ["data-order","order","$6,2,4,2,1$ を小さい順に並べなさい。","$1,2,2,4,6$。","同じ値を消さずに並べます。","$2$ は二つとも残します。小さい順に $1,2,2,4,6$ です。"],
  ]){
  const repair=math1DataCoverage.find(c=>c.family===family)!.checkFamily;
- math1DataCheckExercises.push({id:`${slug}-review-${key}-v1`,lesson:slug,stage:"review",family:repair,repair,kind:"paper",prompt,answer,hints:[hint],steps:[{title:"考えて進める",text:working}]});
+ math1DataCheckExercises.push({id:`${slug}-review-${key}-v1`,lesson:slug,stage:"review",family:repair,repair,kind:"paper",prompt,answer,answerInSteps:true,hints:[hint],steps:[{title:"考えて進める",text:working}]});
 }
-const examples=[dataSpreadTopics[0],dataRelationshipTopics[1]].map((bank,n)=>{
- const e=bank.lesson.examples[0],q=bank.exercises.find(q=>q.id===e.guidedIds[0])!;
- return {...e,id:`example-${n+1}`,guidedIds:[copy(q,"guided",String(n+1))]};
-});
+const examples=mathOneOpening(slug,math1DataCheckExercises);
 export const math1DataCheckLesson:Lesson={slug,title:"データの分析の章末確認",chapter:"データの分析",subject:"数学I",section:"章末確認",basicsTitle:"数値を結論につなげる",description:"知りたいことに合う指標を選び、データから言える範囲を考えよう。",introduction:["何のデータかを確かめ、知りたいことに合う図や指標を選びます。中心と散らばり、関連と原因は別のものです。","仮定の下での珍しさを調べても、仮定が真である確率や、その正しさの証明にはなりません。このページの調査・数値は教材用の仮想データです。"],rule:"計算だけで終わらず、その結果が何を表すか、どこまで言えるかを確かめます。",examples,guidedAfterExamples:true,supplements,practiceGroups:groups,warmupIds:[]};
 export const math1Chapter5Lessons=[...math1Chapter5Topics.map(t=>t.lesson),math1DataCheckLesson];
 export const math1Chapter5Exercises=[...math1Chapter5Topics.flatMap(t=>t.exercises),...math1DataCheckExercises];

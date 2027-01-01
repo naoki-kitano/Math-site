@@ -28,6 +28,7 @@ try{
    await panel.getByLabel('動きを減らす').check();await panel.getByRole('button',{name:'前へ',exact:true}).click();await panel.getByRole('button',{name:'次へ',exact:true}).click();await panel.locator('.formula-flight').first().waitFor({state:'attached'});
    assert.equal(await panel.locator('.formula-flight').evaluateAll(nodes=>nodes.flatMap(n=>n.getAnimations()).length),0);
    assert.equal(await page.locator('.math-error,.katex-error').count(),0);
+   await panel.getByLabel('動きを減らす').uncheck();
    report.push({width,slug,motion:true,arrows:true,reducedMotion:true});
   }
   await page.close();

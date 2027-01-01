@@ -1,4 +1,8 @@
+import {reviewPromptKey} from "../lib/review-prompt";
+export {reviewPromptKey};
+import { warmupRepairs } from "./warmup-repairs";
 import type { Exercise } from "./lessons";
+import { reviewDecision } from "./review-decisions";
 
 // Explicitly selected prerequisite lessons; this is not an automatic diagnosis.
 export const foundationMap: Record<string, string[]> = {
@@ -57,9 +61,9 @@ export const foundationMap: Record<string, string[]> = {
  "jr-sampling":["jr-ratio-percent","jr-frequency-quartiles"],
 };
 
-export function foundationsFor(q: Pick<Exercise,"lesson"|"family"|"stage">): string[] {
- // A preparation question must not inherit the prerequisites of the main task.
- if(q.stage==="ready") return [];
+export function foundationsFor(q: Pick<Exercise,"lesson"|"family"|"stage"|"pairedReviewOf">): string[] {
+ // Preparation and dedicated reviews use their own, narrower repair.
+ if(q.stage==="ready"||q.pairedReviewOf) return [];
  const source=Object.keys(foundationMap).sort((a,b)=>b.length-a.length)
    .find(slug=>q.lesson===slug || q.family.startsWith(slug+"-"));
  return source ? foundationMap[source].filter(slug=>slug!==q.lesson).slice(0,2) : [];
@@ -68,7 +72,33 @@ export function foundationsFor(q: Pick<Exercise,"lesson"|"family"|"stage">): str
 export function knownExercise(id:string|null, all:readonly Exercise[]):Exercise|undefined {
  return id ? all.find(q=>q.id===id) : undefined;
 }
+// Older banks sometimes use one family for both an elementary prerequisite
+// and the application taught later. Only the audited prerequisite banks have
+// interchangeable variants. Keep old records readable, but never assign or
+// credit an application as an independent attempt on its prerequisite.
+export function sameReviewSkill(target:Exercise, candidate:Exercise):boolean {
+ if(target.id===candidate.id||target.lesson!==candidate.lesson||target.family!==candidate.family||target.kind!==candidate.kind)return false;
+ if(candidate.formerWarmupCopyOf===target.id||reviewPromptKey(target)===reviewPromptKey(candidate))return false;
+ if(target.pairedReviewOf)return false;
+ if(candidate.pairedReviewOf)return candidate.stage==="review"&&candidate.pairedReviewOf===target.id;
+ if(warmupRepairs.has(target.id)){
+  return (target.lesson.startsWith("m1-")||target.lesson.startsWith("ma-"))&&candidate.stage==="review"&&
+    reviewDecision(target.id)===reviewDecision(candidate.id);
+ }
+ if(warmupRepairs.has(candidate.id))return false;
+ // Match the actual decision even in older families that mix direct and
+ // inverse questions, supplied setups and questions that require a setup.
+ return reviewDecision(target.id)===reviewDecision(candidate.id);
+}
+
+// When trying a different problem from a warm-up record, keep the repair
+// as narrow as that warm-up. The retry and its attribution stay on the variant.
+export function warmupRepairFor(q:Exercise, target?:Exercise){
+ const source=target && sameReviewSkill(target,q)?target:q;
+ return warmupRepairs.get(source.pairedReviewOf??source.id);
+}
+
 export function knownReviewOf(id:string|null,q:Exercise|undefined,all:readonly Exercise[]):string|undefined {
  const target=knownExercise(id,all);
- return q&&target&&target.id!==q.id&&target.lesson===q.lesson&&target.family===q.family&&target.kind===q.kind?target.id:undefined;
+ return q&&target&&sameReviewSkill(target,q)?target.id:undefined;
 }

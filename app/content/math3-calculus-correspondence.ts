@@ -5,11 +5,12 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
  'm3-trigonometric-limits':{
   title:'角と分母をそろえる',
   goal:'基本形と、その外に残る倍率を分けます。',
-  check:m`角は弧度法。式の整理は $x\ne0$ で行い、最後に $x\to0$ とします。`,
+  check:'',
   steps:[
-   {label:'基本極限が1になる理由',text:m`半径は $1$、中心角 $u$ は弧度法で $0<u<\frac\pi2$ とします。点 $A$ での接線と半直線 $OB$ の交点を $C$ とします。面積は $\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
-   {label:'両側からはさむ',text:m`面積の不等式を直すと、比は $1$ に近づく二つの値の間にあります。$u$ の符号を変えても比は同じなので、左からも $1$ に近づきます。`,formulas:[m`\cos u<\dfrac{\sin u}{u}<1\quad\left(0<u<\dfrac\pi2\right)`,m`\lim_{u\to0}\dfrac{\sin u}{u}=1`]},
-   {label:'使う基本形',text:m`$\displaystyle\lim_{x\to0}\dfrac{\sin3x}{x}$ を求めます。基本形では、正弦の角と分母が同じ $u$ です。`,formulas:[m`\lim_{u\to0}\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}=1`]},
+   {label:'基本極限が1になる理由',text:m`$u\to0$ での $\frac{\sin u}{u}$ の極限を調べます。半径 $1$、$0<u<\frac\pi2$（弧度法）。$C$ は $A$ での接線と半直線 $OB$ の交点です。$\triangle OAB$、扇形 $OAB$、$\triangle OAC$ の順に面積が大きくなります。`,diagram:{kind:'limit-sector',stage:0,animated:false},formulas:[m`{\color{#3e6586}{\frac{\sin u}{2}}}<{\color{#176c82}{\frac{u}{2}}}<{\color{#936114}{\frac{\tan u}{2}}}`]},
+   {label:'両側からはさむ',text:m`面積の不等式を $2$ 倍します。$\sin u<u$ は $u$ で割り、$u<\tan u$ の両辺には正の $\frac{\cos u}{u}$ を掛けます。`,formulas:[m`u<\tan u=\frac{\sin u}{\cos u}`,m`u\cdot{\color{#176c82}{\frac{\cos u}{u}}}<\frac{\sin u}{\cos u}\cdot{\color{#176c82}{\frac{\cos u}{u}}}`,m`\cos u<\dfrac{\sin u}{u}<1\quad\left(0<u<\dfrac\pi2\right)`]},
+   {label:'左右からの極限',text:m`$u\to0+0$ で $0<\sin u<u$ より $\sin u\to0$。下から押さえる $\cos u=\sqrt{1-\sin^2u}$ が $1$ に近づくので、比も $1$ に近づきます。$u$ の符号を変えても比は同じです。`,formulas:[m`\dfrac{\sin(-u)}{-u}=\dfrac{\sin u}{u}`,m`\lim_{u\to0}\dfrac{\sin u}{u}=1`]},
+   {label:'使う基本形',text:m`$\displaystyle\lim_{x\to0}\dfrac{\sin3x}{x}$ を求めます。$x\ne0$ のまま、正弦の角と分母を同じ式にそろえます。`,formulas:[m`\lim_{u\to0}\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}=1`]},
    {label:'同じ中身にそろえる',text:m`$u=3x$ とすると、角と分母をともに $3x$ にした部分が基本形に対応します。`,formulas:[m`\dfrac{\sin{\color{#176c82}{3x}}}{{\color{#176c82}{3x}}}=\dfrac{\sin{\color{#176c82}{u}}}{{\color{#176c82}{u}}}`]},
    {label:'倍率を補う',text:m`分母を $x$ から $3x$ にすると値は $\dfrac13$ 倍になるので、外で $3$ 倍して元の値を保ちます。`,formulas:[m`\dfrac{\sin3x}{x}={\color{#936114}{3}}\cdot{\color{#176c82}{\dfrac{\sin3x}{3x}}}`]},
    {label:'基本形の極限を使う',text:m`$x\to0$ なら $3x\to0$。基本形の部分の極限が $1$ なので、外の倍率 $3$ が残ります。`,formulas:[],motion:{
@@ -53,7 +54,7 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
   title:'円の式から傾きへ',goal:'円の式を保ったまま、その点での傾きを求めます。',
   check:m`$y\ne0$ の円弧では、$y$ を $x$ の微分可能な関数とみなせます。`,
   steps:[
-   {label:'ともに変わる座標',text:m`単位円の上では、$x$ が変わると $y$ も変わります。円の式を $x$ で微分します。`,formulas:[m`x^2+y^2=1`]},
+   {label:'ともに変わる座標',text:m`単位円の接線の傾きを求めます。$y$ を $x$ の関数と見て、円の式をそのまま $x$ で微分します。`,formulas:[m`x^2+y^2=1`]},
    {label:'縦座標の変化率',text:m`$y^2$ は $y(x)$ の二乗です。連鎖律で、外側の $2y$ に内側の変化率を掛けます。`,formulas:[],motion:{source:m`\dfrac{d}{dx}(y^2)={\color{#176c82}{2y\,\dfrac{dy}{dx}}}`,template:m`2x+{\color{#176c82}{\dfrac{d}{dx}(y^2)}}=0`,target:m`2x+{\color{#176c82}{2y\,\dfrac{dy}{dx}}}=0`,parts:[{tex:m`\color{#176c82}{2y\,\dfrac{dy}{dx}}`,color:'#176c82'}]}},
    {label:'その点の傾き',text:m`$2y$ で割ると、円上の座標から接線の傾きが求まります。`,formulas:[m`\dfrac{dy}{dx}=-\dfrac{x}{y}\quad(y\ne0)`]},
   ]
@@ -66,9 +67,9 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
    {label:'対応する点を使う',text:m`$f(x)=x^2$（$x>0$）の逆関数を $g$ とし、$g'(4)$ を求めます。$f(a)=b$ に対応する点で、傾きは逆数になります。`,formulas:[m`g'(b)=\dfrac1{f'(a)}`]},
    {label:'入力と出力を交換する',text:m`$f(2)=4$ なので、逆関数への入力 $4$ に対応する元の入力は $2$ です。`,formulas:[],motion:{
     source:m`f({\color{#176c82}{2}})={\color{#936114}{4}}`,
-    template:m`g({\color{#936114}{b}})={\color{#176c82}{a}}`,
-    target:m`g({\color{#936114}{4}})={\color{#176c82}{2}}`,
-    parts:[{tex:m`\color{#176c82}{2}`,color:'#176c82'},{tex:m`\color{#936114}{4}`,color:'#936114'}]
+    template:m`\Rightarrow g({\color{#936114}{b}})={\color{#176c82}{a}}`,
+    target:m`\Rightarrow g({\color{#936114}{4}})={\color{#176c82}{2}}`,
+    parts:[{tex:m`\color{#176c82}{2}`,color:'#176c82',around:'above'},{tex:m`\color{#936114}{4}`,color:'#936114',around:'below'}]
    }},
    {label:'元の傾きの逆数を取る',text:m`$f'(x)=2x$ より $f'(2)=4\ne0$。$g'(4)$ の分母に、この元の傾きを入れます。`,formulas:[],motion:{
     source:m`f'(2)=2\cdot2={\color{#176c82}{4}}`,
@@ -81,22 +82,22 @@ export const math3CalculusCorrespondence:Record<string,FormulaLesson>={
  'm3-parametric-derivative':{
   title:'縦と横の変化率を比べる',
   goal:'二つの変化率を、傾きの分子と分母へ対応させます。',
-  check:m`両関数は微分可能で、横の変化率は近くで連続かつ注目点で $0$ でないとします。この例は $t>0$ です。`,
+  check:'',
   steps:[
-   {label:'傾きの公式',text:m`$x=t^2$、$y=t^3$（$t>0$）。傾きは、縦の変化率を横の変化率で割って求めます。`,formulas:[m`\dfrac{dy}{dx}=\dfrac{{\color{#176c82}{\dfrac{dy}{dt}}}}{{\color{#936114}{\dfrac{dx}{dt}}}}`]},
-   {label:'分子は縦の変化率',text:m`$y=t^3$ を $t$ で微分します。その結果を、分子の $\dfrac{dy}{dt}$ に入れます。`,formulas:[],motion:{
+   {label:'傾きの公式',condition:m`両関数は微分可能とします。$x'(t)$ は注目点の近くで連続で、注目点で $0$ でないとします。`,text:m`$x=t^2$、$y=t^3$（$t>0$）。接線の傾きは、縦の変化率を横の変化率で割って求めます。`,formulas:[m`\dfrac{dy}{dx}=\dfrac{{\color{#176c82}{\dfrac{dy}{dt}}}}{{\color{#936114}{\dfrac{dx}{dt}}}}`]},
+   {label:'分子は縦の変化率',text:m`$y=t^3$ を $t$ で微分し、縦の変化率を分子に入れます。`,formulas:[],motion:{
     source:m`\dfrac{dy}{dt}={\color{#176c82}{3t^2}}`,
     template:m`\dfrac{dy}{dx}=\dfrac{{\color{#176c82}{\dfrac{dy}{dt}}}}{\dfrac{dx}{dt}}`,
     target:m`\dfrac{dy}{dx}=\dfrac{{\color{#176c82}{3t^2}}}{\dfrac{dx}{dt}}`,
     parts:[{tex:m`\color{#176c82}{3t^2}`,color:'#176c82'}]
    }},
-   {label:'分母は横の変化率',text:m`$x=t^2$ を $t$ で微分します。分母の $\dfrac{dx}{dt}$ に入れ、$2t\ne0$ を確かめます。`,formulas:[],motion:{
+   {label:'分母は横の変化率',text:m`$x=t^2$ を $t$ で微分し、横の変化率を分母に入れます。$t>0$ なので $2t\ne0$ です。`,formulas:[],motion:{
     source:m`\dfrac{dx}{dt}={\color{#936114}{2t}}`,
     template:m`\dfrac{dy}{dx}=\dfrac{3t^2}{{\color{#936114}{\dfrac{dx}{dt}}}}`,
     target:m`\dfrac{dy}{dx}=\dfrac{3t^2}{{\color{#936114}{2t}}}`,
     parts:[{tex:m`\color{#936114}{2t}`,color:'#936114',targetEdge:'right'}]
    }},
-   {label:'比を整理する',text:m`$t>0$ なので、分子と分母の共通因子 $t$ で割れます。`,formulas:[m`\dfrac{dy}{dx}=\dfrac{3t^2}{2t}=\dfrac{3t}{2}`]}
+   {label:'比を整理する',text:m`$t>0$ なので、分子と分母を $t$ で割れます。`,formulas:[m`\dfrac{dy}{dx}=\dfrac{3t^2}{2t}=\dfrac{3t}{2}`]}
   ]
  },
  'm3-tangent-at-point':{

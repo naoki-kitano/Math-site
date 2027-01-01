@@ -46,4 +46,7 @@ export const chapters = [
   {name:"積分の応用",title:"第8章　積分の応用",id:"math3-chapter-eight",subject:"数学III" as const},
 ];
 export const subjectForChapter=(name:string)=>chapters.find(c=>c.name===name)?.subject??"数学II";
-export const subjectPath=(subject:"数学I"|"数学II"|"数学III"|"数学A"|"数学B"|"数学C"|"中学数学")=>({"数学I":"/math-one","数学II":"/math-two","数学III":"/math-three","数学A":"/math-a","数学B":"/math-b","数学C":"/math-c","中学数学":"/junior"})[subject];
+// Follow the order students see, independent of chapter module imports.
+export const subjectOrder=["中学数学","数学I","数学A","数学II","数学B","数学III","数学C"] as const;
+export type Subject=(typeof subjectOrder)[number];
+export const subjectPath=(subject:Subject)=>({"数学I":"/math-one","数学II":"/math-two","数学III":"/math-three","数学A":"/math-a","数学B":"/math-b","数学C":"/math-c","中学数学":"/junior"})[subject];

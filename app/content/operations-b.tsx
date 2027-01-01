@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { scoreModel } from "./mathb-scores";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
   Arrow,
@@ -33,8 +34,8 @@ function scene(
   };
 }
 // Marks stay in place. One jump is one update, even when the next term is negative.
-function jumps(values: number[], t: number, options: { fromZero?: boolean; showDifference?: boolean } = {}) {
-  const lo = Math.min(0, ...values),
+function jumps(values: number[], t: number, options: { fromZero?: boolean; showDifference?: boolean; showIndices?: boolean } = {}) {
+  const lo = options.showIndices ? Math.min(...values) : Math.min(0, ...values),
     hi = Math.max(...values);
   const x = (v: number) => 40 + (240 * (v - lo)) / (hi - lo);
   const turn = (values.length - 1) * t,
@@ -50,8 +51,13 @@ function jumps(values: number[], t: number, options: { fromZero?: boolean; showD
       {options.fromZero && (
         <Line a={[x(0), 106]} b={[end[0], 106]} color={gold} weight={3} />
       )}
-      {[...new Set(lo < 0 ? [0, ...values] : values)].map((v) => (
-        <Tick key={v} x={x(v)} y={106} value={String(v)} />
+      {[...new Set(lo < 0 ? [0, ...values] : values)].map((v, i) => (
+        <g key={v}>
+          {options.showIndices && <Label at={[x(v), 147]} text={m`$a_{${i+1}}$`} />}
+          {options.showIndices && turn < i
+            ? <Line a={[x(v), 102]} b={[x(v), 110]} />
+            : <Tick x={x(v)} y={106} value={String(v)} />}
+        </g>
       ))}
       {values.slice(1).map((v, i) => {
         const u = clamp(turn - i);
@@ -60,7 +66,7 @@ function jumps(values: number[], t: number, options: { fromZero?: boolean; showD
           106 - 48 * Math.sin(Math.PI * k),
         ]);
         return <g key={i}>
-          <Trace points={arc} color={i % 2 === 0 ? teal : gold} />
+          <Trace points={arc} color={options.showIndices || i % 2 === 0 ? teal : gold} />
           {options.showDifference && u === 1 && (
             <Label at={[(x(values[i]) + x(v)) / 2, 44]} text={`$+${v - values[i]}$`} />
           )}
@@ -215,121 +221,74 @@ function groupsOfThree(t: number) {
   );
 }
 function meanScores(t: number, variance: boolean) {
-  const values = [0, 2, 2, 4],
-    unit = 15;
+  const {cards, mean, deviations}=scoreModel;
   if (!variance) {
-    return (
-      <>
-        {values.map((value, i) => (
-          <g key={i}>
-            <Line a={[46 + 63 * i, 122]} b={[77 + 63 * i, 122]} />
-            {Array.from({ length: value }, (_, j) => {
-              const moving = i === 3 && j >= 2;
-              const start: Point = [62 + i * 63, 112 - j * unit],
-                end: Point = moving ? [62, 112 - (j - 2) * unit] : start;
-              const at = between(start, end, t);
-              return (
-                <rect
-                  key={j}
-                  x={at[0] - 8}
-                  y={at[1] - 7 - (moving ? 26 * Math.sin(t * Math.PI) : 0)}
-                  width="16"
-                  height="14"
-                  fill={moving ? gold : teal}
-                  rx="2"
-                />
-              );
-            })}
-            {(value === 2 || t === 0 || t === 1) && (
-              <Label at={[62 + 63 * i, 142]} text={"$" + (t === 1 ? 2 : value) + "$"} />
-            )}
-          </g>
-        ))}
-        <Line a={[34, 90]} b={[282, 90]} dashed color={ink} />
-      </>
-    );
+    const x=(i:number)=>62+63*i, y=(j:number)=>112-12*j;
+    // Deal the surplus from the top down. Fill each short stack from its base.
+    const spaces=cards.flatMap((n,i)=>Array.from({length:Math.max(0,mean-n)},(_,j)=>[i,n+j]));
+    return <>
+      {cards.map((value,i)=><g key={i}>
+        <Line a={[x(i)-16,122]} b={[x(i)+16,122]}/>
+        {Array.from({length:value},(_,j)=>{
+          const moving=j>=mean,order=value-j-1;
+          const [target,level]=moving?spaces[order]:[i,j];
+          const u=moving?clamp((t-.15*order)/.4):0;
+          const px=mix(x(i),x(target),clamp((u-.18)/.52));
+          const py=mix(y(j),14,clamp(u/.18))+(y(level)-14)*clamp((u-.7)/.3);
+          return <rect data-score="" key={j} x={px-8} y={py-5.5} width={16} height={11}
+            fill={moving?gold:teal} rx={2}/>;
+        })}
+        {(t===0||t===1)&&<Label at={[x(i),143]} text={m`$${t===1?mean:value}$`}/>}
+      </g>)}
+      <Line a={[34,y(mean-.5)]} b={[282,y(mean-.5)]} dashed color={ink}/>
+    </>;
   }
-  const d = [-2, 0, 0, 2];
-  return (
-    <>
-      {values.map((v, i) => {
-        const x = 56 + i * 69,
-          y = 88;
-        const width = Math.abs(d[i]) * 13;
-        return (
-          <g key={i}>
-            <Line a={[x - 20, y]} b={[x + 20, y]} color={grid} />
-            <Line
-              a={[x, y]}
-              b={[x, y - d[i] * 13]}
-              color={d[i] < 0 ? gold : teal}
-              weight={3}
-            />
-            {d[i] !== 0 && (
-              <rect
-                x={x}
-                y={d[i] > 0 ? y - width : y}
-                width={width * t}
-                height={width}
-                stroke={d[i] < 0 ? gold : teal}
-                fill={d[i] < 0 ? "#eadcbd" : pale}
-              />
-            )}
-            <Dot at={[x, y - d[i] * 13]} color={ink} />
-            {t === 1 && d[i] !== 0 && (
-              <Label at={[x + width / 2, y - d[i] * 6.5]} text="$4$" />
-            )}
-            <Label at={[x, 141]} text={"$" + v + "$"} />
-          </g>
-        );
-      })}
-      <Label at={[164, 25]} text="横線は平均 $2$" width={135} />
-    </>
-  );
+  const y=78;
+  return <>
+    <Line a={[50,y]} b={[307,y]} color={grid}/>
+    <Label at={[26,y]} text={m`平均 $${mean}$`} width={50}/>
+    {cards.map((v,i)=>{
+      const x=56+64*i,d=deviations[i],w=Math.abs(d)*11,h=y-d*11;
+      const color=d<0?gold:teal;
+      const label=t===1?String(d*d):d>0?"+"+d:String(d);
+      return <g key={i} data-deviation={d}>
+        <Line a={[x,y]} b={[x,h]} color={color} weight={3}/>
+        <rect x={x} y={Math.min(y,h)} width={w*t} height={w} stroke={color}
+           fill={d<0?"#eadcbd":pale}/>
+        <Dot at={[x,h]} color={ink}/>
+        {(t===0||t===1)&&<Label at={[x+w*t/2,h-Math.sign(d)*12]} color={color} text={m`$${label}$`}/>}
+        <Label at={[x,149]} text={m`$X=${v}$`} width={56}/>
+      </g>;
+    })}
+  </>;
 }
+
 function independentProducts(t: number) {
-  const terms = [1, -1, -1, 1];
-  const locations: Point[] = [
-    [68, 49],
-    [142, 49],
-    [68, 108],
-    [142, 108],
-  ];
+  const left = mix(132, 109, t), right = mix(240, 177, t);
+  const yValues = [-1, 1];
   return (
     <>
-      <g opacity={1 - t}>
-        <Label at={[21, 26]} text={m`$X\backslash Y$`} width={42} />
-        {[-1, 1].map((v, i) => (
-          <g key={v}>
-            <Label at={[68 + 74 * i, 24]} text={"$" + v + "$"} />
-            <Label at={[23, 49 + 59 * i]} text={"$" + v + "$"} />
-          </g>
-        ))}
-      </g>
-      {terms.map((sign, i) => {
-        const destination: Point = [
-          218 + (i === 0 || i === 1 ? 0 : 51),
-          sign > 0 ? 60 : 99,
-        ];
-        const at = between(locations[i], destination, t);
-        return (
-          <g key={i}>
-            <rect
-              x={at[0] - 19}
-              y={at[1] - 15}
-              width="38"
-              height="30"
-              rx="5"
-              stroke={sign > 0 ? teal : gold}
-              fill={sign > 0 ? pale : "#f6ead4"}
-            />
-            <Label at={at} text={sign > 0 ? "$+1$" : "$-1$"} />
-          </g>
-        );
+      {yValues.map((y, j) =>
+        <Label key={y} at={[j ? right : left, 22]} text={m`$Y=${y}$`} width={66} />
+      )}
+      {[-1, 1].map((x, i) => {
+        const row = 63 + 57*i;
+        return <g key={x}>
+          <Label at={[42, row]} text={m`$X=${x}$`} width={76} />
+          {yValues.map((y, j) => {
+            const col = j ? right : left, positive = x*y>0;
+            return <g key={y}>
+              <rect x={col-19} y={row-15} width={38} height={30} rx={5}
+                stroke={positive ? teal : gold} fill={positive ? pale : "#f6ead4"} />
+              <Label at={[col, row]} text={positive ? "$+1$" : "$-1$"} width={38}/>
+            </g>;
+          })}
+          {t===1 && <>
+            <Label at={[(left+right)/2, row]} text="$+$" width={26}/>
+            <Label at={[234, row]} text="$=0$" width={60}/>
+          </>}
+        </g>;
       })}
-      {[218, 269].map((x) => (
-        <Line key={x} a={[x, 76]} b={[x, 83]} color={grid} />
-      ))}
     </>
   );
 }
@@ -366,8 +325,10 @@ function population(t: number, bag: boolean) {
             n < 0 ? a : [220 + (n % 2) * 36, 53 + 37 * Math.floor(n / 2)];
         return (
           <g key={i}>
-            <Dot at={a} color={ink} r={5.5} />
-            {n >= 0 && <Dot at={between(a, dest, t)} color={teal} r={6} />}
+            {n < 0 ? <Dot at={a} color={ink} r={5.5} /> : <>
+              <circle cx={a[0]} cy={a[1]} r={6} fill="white" stroke={teal} strokeWidth={2.4}/>
+              <Dot at={between(a, dest, t)} color={teal} r={6} />
+            </>}
           </g>
         );
       })}
@@ -376,9 +337,8 @@ function population(t: number, bag: boolean) {
     </>
   );
 }
-function interval(t: number, proportion: boolean) {
-  const center = proportion ? 0.5 : 50,
-    half = proportion ? 0.049 : 1.96;
+function proportionInterval(t: number) {
+  const center = 0.5, half = 0.049;
   return (
     <>
       <Line a={[25, 99]} b={[295, 99]} />
@@ -411,7 +371,7 @@ function testTail(t: number, two: boolean) {
   const x = (z: number) => 156 + 39 * z,
     y = (z: number) => 103 - 67 * Math.exp(-0.5 * z * z),
     critical = two ? 1.96 : 1.645,
-    observed = two ? 2.4 : -2.4;
+    observed = two ? 2.6 : -2.6;
   const curve = (z: number): Point => [x(z), y(z)],
     right = sample(critical, 3.65, curve);
   return (
@@ -451,64 +411,105 @@ function testTail(t: number, two: boolean) {
   );
 }
 function pointMass(t: number) {
-  // A discrete distribution on {0,1,2} above a uniform density on [0,2].
-  const x = (v: number) => 80 + 77 * v;
-  const lo = 1 - t * 0.46,
-    hi = 1 + t * 0.46;
+  const cards = [0, 5, 5, 10];
   return (
     <>
-      <Line a={[56, 60]} b={[266, 60]} />
-      {[0, 1, 2].map((v) => (
-        <Dot key={v} at={[x(v), 60]} r={6} color={v === 1 ? teal : ink} />
-      ))}
-      <rect
-        x={x(0)}
-        y="91"
-        width="154"
-        height="37"
-        fill="white"
-        stroke={grid}
-      />
-      <rect
-        x={x(lo)}
-        y="91"
-        width={x(hi) - x(lo)}
-        height="37"
-        fill={pale}
-        stroke={teal}
-      />
-      {[lo, hi].map((v, i) => (
-        <Line key={i} a={[x(v), 37]} b={[x(v), 132]} color={gold} dashed />
-      ))}
-      {[0, 1, 2].map((v) => (
-        <Tick key={v} x={x(v)} y={129} value={String(v)} />
-      ))}
+      {cards.map((v, i) => {
+        const x = mix(46 + 76*i, 65 + 19*v, t), y = i === 2 ? mix(85, 40, clamp(2.2*t)) : 85;
+        return (
+          <g key={i}>
+            <rect x={x - 23} y={y - 18} width={46} height={36} rx={6}
+              stroke={v === 5 ? teal : grid} fill={v === 5 ? pale : "white"} />
+            <Label at={[x, y]} text={m`$${v}$`} color={v === 5 ? teal : ink} />
+          </g>
+        );
+      })}
+      {t === 1 && [1, 2, 1].map((count, i) =>
+        <Label key={i} at={[65 + 95*i, 132]} text={m`$\dfrac{${count}}4$`} color={i === 1 ? teal : ink} />
+      )}
     </>
   );
 }
-function runningGrowth(t: number) {
-  const terms = [100, 110, 121],
-    heights = terms.map((v) => v * 0.6);
+
+// Each mark still belongs to the population after we copy a selected name.
+// One path renders the 500 marks without updating 500 elements on every frame.
+const schoolPosition = (i: number): Point => [13 + 6.7*(i%25), 40 + 5.9*Math.floor(i/25)];
+const schoolRoster = Array.from({length:500}, (_, i) => `M${schoolPosition(i).join(" ")}h.01`).join("");
+const sampleIds = [
+  0, 1, 3, 38, 50, 61, 74, 76, 78, 99, 113, 125, 141, 156, 160, 165, 178, 187, 192, 194,
+  197, 208, 231, 232, 249, 260, 290, 299, 301, 304, 321, 342, 349, 357, 364, 368, 369,
+  374, 377, 397, 398, 412, 419, 426, 441, 447, 454, 460, 494, 496,
+];
+function schoolSample(t: number) {
   return (
     <>
-      {terms.map((n, i) => {
-        const amount = i === 0 ? 1 : clamp(t - (i - 1)),
-          x = 57 + i * 96;
+      <Label at={[94, 17]} text="母集団 $500$ 人" width={148} />
+      <path d={schoolRoster} stroke={grid} strokeWidth={3.4} strokeLinecap="round" fill="none" />
+      {t > 0 && (
+        <>
+          <Label at={[252, 17]} text={t === 1 ? "標本 $50$ 人" : "標本"} width={116} color={teal} />
+          {sampleIds.map((id, j) => {
+            const source = schoolPosition(id), dest: Point = [217 + 17.5*(j%5), 42 + 12*Math.floor(j/5)];
+            return (
+              <g key={id}>
+                <circle cx={source[0]} cy={source[1]} r={2.05} fill="white" stroke={teal} strokeWidth={1.3} />
+                <Dot at={between(source, dest, t)} r={mix(2.45, 4.3, t)} color={teal} />
+              </g>
+            );
+          })}
+        </>
+      )}
+    </>
+  );
+}
+
+function compareRecurrences(t: number) {
+  // Both rules send 3 to 8. Apply them to the same 8 before separating the paths.
+  return (
+    <>
+      <Label at={[30, 20]} text="$a_1$" />
+      <Label at={[112, 20]} text="$a_2$" />
+      <Label at={[288, 20]} text="$a_3$" />
+      <Label at={[30, 86]} text="$3$" />
+      <Arrow a={[47,86]} b={[94,86]} color={ink} />
+      <Label at={[112, 86]} text="$8$" />
+      {([true,false] as const).map(add => {
+        const color=add?teal:gold, y=add?54:126;
+        const from:Point=[130,add?80:92], to:Point=[266,y];
         return (
-          <g key={n}>
-            <Line a={[x - 22, 124]} b={[x + 22, 124]} />
-            <rect
-              x={x - 14}
-              y={124 - amount * heights[i]}
-              width="28"
-              height={amount * heights[i]}
-              fill={i === 0 ? teal : pale}
-              stroke={teal}
-            />
-            {amount >= 1 && (
-              <Label at={[x, 109 - heights[i]]} text={"$" + n + "$"} />
-            )}
-            <Label at={[x, 143]} text={i ? "$" + i + "$ 年後" : "元金"} />
+          <g key={y}>
+            <Label at={[201,add?39:139]} width={114} color={color}
+              text={add?"$a_n+5$":"$2a_n+2$"} />
+            <Line a={from} b={to} dashed />
+            <Arrow a={from} b={between(from,to,t)} color={color} />
+            {t===1 && <Label at={[288,y]} color={color} text={add?"$13$":"$18$"} />}
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+function interestBase(t: number) {
+  return (
+    <>
+      <Label at={[123, 17]} width={144} text="$1$ 年後の残高" />
+      <Label at={[263, 17]} width={108} text="$2$ 年目の利息" />
+      {[false,true].map(compound => {
+        const y=compound?121:55;
+        const right=compound?mix(120,188,t):120;
+        return (
+          <g key={y}>
+            <Label at={[29,y]} text={compound?"複利":"単利"} />
+            <Label at={[90,y]} width={56} text="$20000$" color={teal} />
+            <Label at={[130,y]} width={24} text="$+$" />
+            <Label at={[163,y]} width={48} text="$1000$" color={gold} />
+            {(!compound||t>0) && <path d={`M60 ${y+13}v5H${right}v-5`} fill="none" stroke={teal} strokeWidth={2} />}
+            {(!compound||t===1) && <>
+              <Label at={[(60+right)/2,y+32]} width={60} text={m`$\times5\%$`} color={teal} />
+              <Arrow a={[197,y]} b={[222,y]} />
+              <Label at={[263,y]} width={82} text={compound?"$1050$ 円":"$1000$ 円"} />
+            </>}
           </g>
         );
       })}
@@ -565,28 +566,28 @@ export const operationsB: OperationMap = {
   "mb-telescoping": "existing",
   "mb-weighted-geometric": "existing",
   "mb-sequences-check": scene(
-    "項ではなく間の幅を比べる",
+    "番号が一つ進むと、値はどう変わる？",
     [
-      "数列 $2,5,8,11$ に合う規則を数直線上で調べます。",
-      "間の幅がすべて $3$。初めの項から幅を何回足すかで、離れた項を求められます。",
+      m`$a_n=3n-2$ では、番号 $n$ が $1$ 増えると値は $3$ 増えます。初項は $1$ です。`,
+      m`第 $5$ 項までは $4$ 回進むので、$a_5=1+3\times4=13$ です。`,
     ],
-    (t) => jumps([2, 5, 8, 11], t, { showDifference: true }),
+    (t) => jumps([1, 4, 7, 10, 13], t, { showDifference: true, showIndices: true }),
   ),
   "mb-recurrence": scene(
     "出力を次の出発点にする",
     [
-      "初項は $2$。今の値を $2$ 倍して $1$ 足す規則です。",
-      "最初の更新で $2$ が $5$ になり、その $5$ を次の入力にして $11$ に着きます。",
+      "初項は $1$。今の値を $2$ 倍して $1$ を足します。",
+      "第 $2$ 項は $3$。この $3$ を使うので、第 $3$ 項は $2\\times3+1=7$ です。",
     ],
-    (t) => jumps([2, 5, 11], t),
+    (t) => jumps([1, 3, 7], t, { showIndices: true }),
   ),
   "mb-recurrence-difference": scene(
     "一回ずつ異なる増分を足す",
     [
-      "初項 $2$、$a_{n+1}=a_n+n$。第1項から、番号に合わせた幅で進みます。",
-      "移動した幅は $1,2,3$。第4項は $2+1+2+3=8$ です。",
+      "初項 $1$、$a_{n+1}=a_n+n$。第 $n$ 項から次に進む幅は $n$ です。",
+      "第 $4$ 項までに進む幅は $1,2,3$ なので、$a_4=1+1+2+3=7$ です。",
     ],
-    (t) => jumps([2, 3, 5, 8], t, { showDifference: true }),
+    (t) => jumps([1, 2, 4, 7], t, { showDifference: true, showIndices: true }),
   ),
   "mb-affine-recurrence": "existing",
   "mb-sum-to-term": "existing",
@@ -607,36 +608,36 @@ export const operationsB: OperationMap = {
     groupsOfThree,
   ),
   "mb-recurrence-check": scene(
-    "増分が番号に依存する場合",
+    "二つの規則の違いが出るのは？",
     [
-      "初項が $4$、次の項へは $n$ を足します。移動する幅を調べます。",
-      "第1項からの三つの幅は $1,2,3$。第4項は初項と増分の和 $4+1+2+3=10$ です。",
+      m`初項 $3$ に $5$ を足しても、$2$ 倍して $2$ を足しても、次の項は $8$ です。`,
+      m`第 $3$ 項では、$8+5=13$ と $2\times8+2=18$ に分かれます。`,
     ],
-    (t) => jumps([4, 5, 7, 10], t, { showDifference: true }),
+    compareRecurrences,
   ),
   "mb-random-variable": "existing",
   "mb-expectation": scene(
-    "等確率の得点を均等に分ける",
+    "四枚の得点を均す",
     [
-      "四枚のカードの得点は $0,2,2,4$。各カードは等確率です。得点を一個ずつ積んで表します。",
-      "右端の二個を左端へ移すと、四列が同じ高さ $2$ です。得点の合計を四枚に均した値が期待値です。",
+      m`等確率のカードの得点は $${scoreModel.cards.join(",")}$。ブロック一つが $1$ 点です。`,
+      m`右端の $${scoreModel.deviations[3]}$ 個をほかの列に分けると、どの列も $${scoreModel.mean}$ 点。この高さが期待値です。`,
     ],
     (t) => meanScores(t, false),
   ),
   "mb-variance": scene(
-    "ずれた長さを正方形の面積にする",
+    "ずれを正方形の面積に",
     [
-      "横に並べたカードは等確率で、得点は $0,2,2,4$。各列の横線は平均 $2$ の高さです。",
-      "ずれの長さを一辺とする正方形を作ると、面積は $4,0,0,4$。正負で消えず、平均した分散は $2$ です。",
+      m`等確率のカードの得点は $${scoreModel.cards.join(",")}$。平均 $${scoreModel.mean}$ からの差は $${scoreModel.deviations.join(",")}$ です。`,
+      m`ずれの長さを一辺にすると、正方形の面積は $${scoreModel.areas.join(",")}$。その平均が分散 $${scoreModel.variance}$ です。`,
     ],
     (t) => meanScores(t, true),
   ),
   "mb-random-transform": "existing",
   "mb-independent-sum": scene(
-    "独立な二つのずれの積を組にする",
+    "同じ行の積を足す",
     [
       "独立な $X,Y$ がそれぞれ $-1,1$ を等確率で取ります。四マスは各組の積 $XY$ で、どれも等確率です。",
-      "正と負の積を組にすると、平均は $0$。独立な二つの中心化した変数では積の期待値が $0$ になり、和の分散の交差項が消えます。",
+      "どちらの行でも正負の積が打ち消し合い、$E(XY)=0$ です。一般に、独立な二つの変数では、平均との差の積の期待値が $0$ になります。",
     ],
     independentProducts,
   ),
@@ -653,18 +654,18 @@ export const operationsB: OperationMap = {
     (t) => population(t, true),
   ),
   "mb-distributions-check": scene(
-    "一点の確率と区間の面積を比べる",
+    "同じ値のカードを集める",
     [
-      "上は $0,1,2$ が等確率の離散分布、下は $0$ から $2$ の一様分布です。金色の線は値 $1$ にあります。",
-      "線を左右に広げても、上で含む点は $1$ だけ。下の確率は帯の面積で、区間を一点に戻すと $0$ になります。",
+      m`$4$ 枚のカードを同じ確率で引きます。数の種類とカードの枚数は同じですか。`,
+      m`数は $3$ 種類でも、カードは $4$ 枚です。$5$ に集まる確率は $\frac14+\frac14=\frac12$ です。`,
     ],
     pointMass,
   ),
   "mb-sampling": scene(
-    "母集団の名簿から標本を取り出す",
+    "名簿から標本を選ぶ",
     [
       "全校生徒を十二個の点で表します。全員が載った名簿から、四人ずつのどの組も等確率になるように選びます。",
-      "右は抽出された四人の一例です。図書室にいる人だけから選ぶと、そこに来ない人が初めから対象外になります。",
+      "左の丸で囲んだ四人が、右の標本です。図書室にいる人だけから選ぶと、来ない人が漏れます。",
     ],
     (t) => population(t, false),
   ),
@@ -677,32 +678,32 @@ export const operationsB: OperationMap = {
       m`独立な無作為標本 $400$ 人中、賛成は $200$ 人。中心は標本比率 $0.5$、推定した標準誤差は $\sqrt{\frac{0.5(1-0.5)}{400}}=0.025$ です。`,
       m`成功・失敗が十分多いので正規近似します。左右に $1.96\times0.025=0.049$ ずつ取り、約 $95\%$ の信頼区間は $[0.451,0.549]$ です。`,
     ],
-    (t) => interval(t, true),
+    proportionInterval,
   ),
   "mb-two-sided-test": scene(
     "両側の境界と観測されたずれを比べる",
     [
       m`帰無仮説の下で検定統計量は標準正規分布に従います。「異なる」を調べる有意水準 $5\%$ の検定では、両端に $2.5\%$ ずつ取ります。`,
-      m`観測値 $z=2.4$ まで中心から測ると上側の境界 $1.96$ を越えます。この検定では帰無仮説を棄却します。`,
+      m`観測値 $z=2.6$ まで中心から測ると上側の境界 $1.96$ を越えます。この検定では帰無仮説を棄却します。`,
     ],
     (t) => testTail(t, true),
   ),
   "mb-one-sided-test": scene(
-    "増加を調べる向きと観測値を比べる",
+    "増加を見るのは右側",
     [
       m`帰無仮説の下で統計量は標準正規分布に従います。増加を調べる有意水準 $5\%$ の棄却域は右端です。`,
-      "観測値 $z=-2.4$ は左側です。右側の境界 $1.645$ を越えないので、この上側検定では帰無仮説を棄却しません。",
+      "観測値 $z=-2.6$ は左側です。右側の境界 $1.645$ を越えないので、この上側検定では帰無仮説を棄却しません。",
     ],
     (t) => testTail(t, false),
   ),
   "mb-inference-meaning": "existing",
   "mb-inference-check": scene(
-    "標本平均を中心に区間を作る",
+    "標本は母集団の一部",
     [
-      "正規母集団から独立に抽出した $100$ 個の標本平均が $50$。母標準偏差は既知の $10$ なので、平均の標準誤差は $1$ です。",
-      m`標本平均から両側に $1.96$ ずつ取った区間 $[48.04,51.96]$ が、母平均の約 $95\%$ 信頼区間です。`,
+      m`図書室の利用頻度を知りたいのは全校の $500$ 人です。名簿の一点が一人を表します。`,
+      m`無作為に選んだ $50$ 人が標本です。右の人は全員、左の名簿にも載っています。`,
     ],
-    (t) => interval(t, false),
+    schoolSample,
   ),
   "mb-compound-growth": "existing",
   "mb-balance-recurrence": "existing",
@@ -710,12 +711,11 @@ export const operationsB: OperationMap = {
   "mb-residuals": "existing",
   "mb-survey-simulation": "existing",
   "mb-society-check": scene(
-    "利息を付ける元の額を更新する",
+    "翌年、どこに利率を掛ける？",
     [
-      m`元金 $100$ 万円、年利 $10\%$ の複利です。途中の出入金はありません。`,
-      "一年後は $110$ 万円。翌年の利息は、この残高全体を基準にします。",
-      "二年目の利息は $11$ 万円。一定額ずつ増える場合と異なり、残高が毎年 $1.1$ 倍になります。",
+      m`元金 $20000$ 円、年率 $5\%$ です。単利では翌年も、元金だけに利息が付きます。`,
+      m`複利では、前年の利息 $1000$ 円にも $5\%$ が付きます。この分だけ利息が $50$ 円増えます。`,
     ],
-    runningGrowth,
+    interestBase,
   ),
 };

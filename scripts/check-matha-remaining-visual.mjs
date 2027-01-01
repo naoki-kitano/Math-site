@@ -46,7 +46,7 @@ try{
     for(let i=0;i<await figures.count();i++)await figures.nth(i).screenshot({path:`outputs/matha-remaining/figure-${name}-${i}-${width}.png`,style:'.topbar{visibility:hidden!important}'});
    }else{
     if(path==='/math-a')assert.equal(await page.locator('.lesson-tile').count(),74);
-    if(path==='/')assert.ok((await page.locator('.lesson-tile').first().innerText()).includes('二次関数'));
+    if(path==='/')assert.equal(await page.locator('.lesson-tile h2').first().innerText(),'中学数学');
     await page.screenshot({path:`outputs/matha-remaining/${name}-${width}.png`});
    }
    console.log(JSON.stringify({path,width,...state}));

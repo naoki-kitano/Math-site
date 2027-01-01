@@ -1,49 +1,51 @@
 "use client";
-import { lazy, Suspense, type ComponentProps } from "react";
+import {PictureFrame,PictureStep} from "./PictureStatus";
+import {loadPicture} from "./pictures/load-picture";
+import type { ComponentProps, ReactNode } from "react";
 import type { Lesson } from "../content/lessons";
-import type { OperationMap } from "../lib/lesson-operation";
-import OperationPlayer from "./LessonOperation";
+import type { OperationMap, OperationOpening } from "../lib/lesson-operation";
+import OperationPlayer, { OperationPanel } from "./LessonOperation";
 
 type Subject = NonNullable<Lesson["subject"]>;
 type Props = Omit<ComponentProps<typeof OperationPlayer>, "operation">;
-const loadFor = {
-  中学数学: () =>
-    import("../content/operations-jr").then((m) => m.operationsJunior),
-  数学I: () => import("../content/operations-i").then((m) => m.operationsI),
-  数学II: () => import("../content/operations-ii").then((m) => m.operationsII),
-  数学III: () =>
-    import("../content/operations-iii").then((m) => m.operationsIII),
-  数学A: () => import("../content/operations-a").then((m) => m.operationsA),
-  数学B: () => import("../content/operations-b").then((m) => m.operationsB),
-  数学C: () => import("../content/operations-c").then((m) => m.operationsC),
-} satisfies Record<Subject, () => Promise<OperationMap>>;
-
-function playerFor(load: () => Promise<OperationMap>) {
-  return lazy(async () => {
-    const operations = await load();
-    function Player(props: Props) {
-      const operation = operations[props.slug];
-      if (!operation || operation === "existing") return null;
-      return <OperationPlayer {...props} operation={operation} />;
-    }
-    return { default: Player };
+function subjectPlayer<K extends string>(file:string,key:K,load:()=>Promise<Record<K,OperationMap>>){
+  return loadPicture<Props,Record<K,OperationMap>>(file,load,module=>{
+    const operations=module[key];
+    return function Play(props:Props){
+      const operation=operations[props.slug];
+      if(!operation||operation==="existing")return null;
+      return <OperationPlayer {...props} operation={operation}/>;
+    };
   });
 }
-const players = Object.fromEntries(
-  Object.entries(loadFor).map(([subject, load]) => [subject, playerFor(load)]),
-);
-export function preloadOperation(subject: Subject) {
-  // The actual import also runs when a learner opens a direct link.
-  void loadFor[subject]().catch(() => {});
+
+const players = {
+  中学数学: subjectPlayer("operations-jr","operationsJunior",()=>import("../content/operations-jr")),
+  数学I: subjectPlayer("operations-i","operationsI",()=>import("../content/operations-i")),
+  数学II: subjectPlayer("operations-ii","operationsII",()=>import("../content/operations-ii")),
+  数学III: subjectPlayer("operations-iii","operationsIII",()=>import("../content/operations-iii")),
+  数学A: subjectPlayer("operations-a","operationsA",()=>import("../content/operations-a")),
+  数学B: subjectPlayer("operations-b","operationsB",()=>import("../content/operations-b")),
+  数学C: subjectPlayer("operations-c","operationsC",()=>import("../content/operations-c")),
+} satisfies Record<Subject,unknown>;
+
+export function preloadOperation(subject:Subject) {
+  void players[subject].preload();
 }
 export default function SubjectOperation({
   subject,
+  opening,
   ...props
-}: Props & { subject: Subject }) {
-  const Player = players[subject];
+}: Props & { subject: Subject; opening: OperationOpening }) {
+  const {Picture} = players[subject];
+  const frame = (status: ReactNode, controls: ReactNode) => (
+    <OperationPanel operation={opening} drawing={status}>{controls}</OperationPanel>
+  );
   return (
-    <Suspense fallback={<p role="status">図を読み込んでいます。</p>}>
-      <Player {...props} />
-    </Suspense>
+    <PictureStep>
+      <PictureFrame.Provider value={frame}>
+        <Picture {...props} />
+      </PictureFrame.Provider>
+    </PictureStep>
   );
 }

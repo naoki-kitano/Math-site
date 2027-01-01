@@ -1,9 +1,37 @@
+import {sideProduct} from "./side-ratios";
+import {menelausExample,remainingRatio} from "../lib/triangle-ratios";
+import {fraction} from "../lib/exact-tex";
 import type {FormulaLesson,FormulaStep} from './formula-correspondence';
 const m=String.raw;
-const diagram=(kind:string,stage:number)=>({kind:'ma-geometry-'+kind,stage,animated:false});
+const diagram=(kind:string,stage:number)=>({kind:'ma-geometry-'+kind,stage,animated:false,...(['converse','ceva','menelaus'].includes(kind)?{beforeText:true}:{})});
 const s=(label:string,text:string,formulas:string[]=[],kind?:string,stage=0):FormulaStep=>({label,text,formulas,...(kind?{diagram:diagram(kind,stage)}:{})});
 const blue=(tex:string)=>m`{\color{#176c82}{${tex}}}`;
 const gold=(tex:string)=>m`{\color{#936114}{${tex}}}`;
+const {bd,dc,ce,ea}=menelausExample;
+const {af,fb}=remainingRatio(menelausExample);
+const knownRatios=m`$BD:DC=${bd}:${dc}$、$CE:EA=${ce}:${ea}$`;
+const thirdRatio=m`AF:FB=${af}:${fb}`;
+function compareSides(kind:'ceva'|'menelaus'):FormulaStep[]{
+ const outside=kind==='menelaus';
+ return [
+  {...s('三辺で比べる長さ',m`三角形 $ABC$ で ${knownRatios}。$AF:FB$ は？`,[],kind,0),
+   condition:outside?m`$D,E$ は辺 $BC,CA$ の内点、$F$ は $AB$ の $B$ 側延長上。$D,E,F$ は一直線上です。`:
+    m`$D,E,F$ は辺 $BC,CA,AB$ の内点。$AD,BE,CF$ は一点で交わります。`},
+  {label:'辺を順にたどる',text:outside?
+    m`$B\to C\to A\to B$ の順に辺をたどります。最後は $A$ から $F$ まで進み、$B$ に戻ります。`:
+    m`$B\to C\to A\to B$ と巡り、各辺で先に通る部分を分子にします。`,
+   formulas:[outside?m`AF=AB+BF`:m`AF+FB=AB`],diagram:{...diagram(kind,1),animated:true}},
+  {label:'比の積を使う',text:outside?
+    m`$D,E,F$ が一直線上なので、メネラウスの定理で三つの比の積は $1$ です。`:
+    m`$AD,BE,CF$ が一点で交わるので、チェバの定理で三つの比の積は $1$ です。`,
+   formulas:[
+    sideProduct(m`\frac{BD}{DC}`,m`\frac{CE}{EA}`,m`\frac{AF}{FB}`),
+    sideProduct(fraction(bd,dc),fraction(ce,ea),m`\frac{AF}{FB}`),
+    m`\frac{AF}{FB}=${fraction(af,fb)}\quad\Rightarrow\quad ${thirdRatio}`,
+   ],condition:outside?m`$AF$ は $FB$ を含むので、$AF:FB$ は前の数が大きくなります。`:
+    m`初めの二つの積は $${fraction(fb,af)}$。これに逆数を掛けると $1$ です。`},
+ ];
+}
 export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
  'ma-figure-angles':{title:'三つの角を内角の和へ',goal:'求める角を三角形の内角に対応させます。',check:'',steps:[
   s('三角形の内角をそろえる',m`$\angle A=50^\circ,\angle B=60^\circ$。三角形 $ABC$ の残る $\angle C$ を求めます。`,[], 'angles',0),
@@ -19,64 +47,55 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('合同をいうための条件','二辺が等しいだけでは、その間の角を変えられます。二辺とその間の角もそれぞれ等しければ、合同といえます。')
  ]},
  'ma-parallel-ratios':{title:'部分を合わせて全体へ',goal:'平行線から相似比を作ります。',check:m`$D,E$ は辺 $AB,AC$ の内部、$DE\parallel BC$ です。`,steps:[
-  s('部分と全体',m`$AD=2,DB=3,AC=10$。まず、分かっている二つの部分から全体 $AB$ を作ります。`,[m`AB=AD+DB=2+3=5`], 'parallel',0),
+  s('部分と全体',m`$AD=2,DB=3,AC=10$ のとき、$AE,EC$ を求めます。まず、相似比に使う辺全体の長さ $AB$ を求めます。`,[m`AB=AD+DB=2+3=5`], 'parallel',0),
   s('小さい三角形と大きい三角形',m`同位角と共通角が等しいので $\triangle ADE\sim\triangle ABC$。$AD$ の相手は全体の $AB$ です。`,[], 'parallel',1),
-  s('同じ役割の比をそろえる',m`$AD:AB$ に対応するのは $AE:AC$。$AD:DB$ ではありません。`,[m`\frac{${blue('AD')}}{${gold('AB')}}=\frac{${blue('AE')}}{${gold('AC')}}`,m`\frac25=\frac{AE}{10}\quad\Rightarrow\quad AE=4`]),
+  s('同じ役割の比をそろえる',m`全体 $AC$ が分かるので、$AE:AC$ に対応する $AD:AB$ を使います。`,[m`\frac{${blue('AD')}}{${gold('AB')}}=\frac{${blue('AE')}}{${gold('AC')}}`,m`\frac25=\frac{AE}{10}\quad\Rightarrow\quad AE=4`]),
   s('残りの部分',m`$EC=AC-AE=6$。部分どうしの比 $AE:EC=2:3$ と、部分・全体の比 $AE:AC=2:5$ を区別します。`)
  ]},
- 'ma-area-ratios':{title:'共通の高さで面積を比べる',goal:'長さの比と面積比を区別します。',check:'',steps:[
-  s('高さを一本で表す',m`底辺は $BD:DC=2:3$。高さはどちらも、$A$ から直線 $BC$ に下ろした垂線の長さです。`,[], 'area',0),
-  s('共通の量が消える','二つの面積で変わるのは底辺だけです。',[m`[ABD]:[ADC]`,m`=\left(\frac12 BDh\right):\left(\frac12 DCh\right)=2:3`], 'area',1),
-  s('相似なら高さも変わる',m`一方、相似比が $2:3$ の三角形では、底辺と高さの両方が $2:3$ になります。`,[], 'area',2),
-  s('二つの倍率を掛ける','面積は底辺と高さの積なので、相似比を二回掛けます。',[m`S_1:S_2=(2\times2):(3\times3)=4:9`])
+ 'ma-area-ratios':{title:'高さが同じなら、底辺の比',goal:'長さの比と面積比を区別します。',check:'',steps:[
+  s('高さを一本で表す',m`辺 $BC$ を $BD:DC=2:3$ に分ける点を $D$ とします。$\triangle ABD$ と $\triangle ADC$ の高さは、どちらも $A$ から直線 $BC$ までの距離です。`,[], 'area',0),
+  s('共通の量が消える',m`面積を角括弧で表します。高さ $h$ が同じなので、面積の比には底辺の比だけが残ります。`,[m`[ABD]:[ADC]`,m`=\left(\frac12 BDh\right):\left(\frac12 DCh\right)=2:3`], 'area',1),
+  s('相似なら高さも変わる',m`今度は相似比が $2:3$ の二つの三角形です。面積を $S_1,S_2$ とします。対応する底辺の比も、高さの比も $2:3$ です。`,[], 'area',2),
+  s('二つの倍率を掛ける','三角形の面積は底辺と高さの積の半分です。共通の半分は比で消えるので、底辺の比と高さの比を掛けます。',[m`S_1:S_2=(2\times2):(3\times3)=4:9`])
  ]},
  'ma-triangle-sides-angles':{title:'辺と向かいの角',goal:'三角形の成立と角の大小を確かめます。',check:'辺の長さは正です。',steps:[
   s('等号では一直線',m`長さ $2,3,5$ では、短い二辺をつないでも一直線になるだけです。`,[m`2+3=5`], 'triangle',0),
   s('三角形になる範囲',m`正の三辺を長さ順にすると、短い二辺の和が最長辺より大きいことが必要十分です。`,[m`2+3>4`], 'triangle',1),
-  s('角の向かいの辺',m`$AB=3,BC=5,CA=4$。最長辺 $BC$ と向かい合う $\angle A$ が最大です。`,[], 'triangle',2),
-  s('大小を対応させる',m`三角形では長い辺の向かいの角ほど大きいため、最大の角は $\angle A$ です。`)
+  s('辺の向かいの頂点',m`次は $AB=3,BC=4,CA=5$ の三角形です。最長辺 $CA$ の両端にない頂点は $B$ です。`,[], 'triangle',2),
+  s('大小を対応させる',m`長い辺の向かいの角ほど大きいので、最大の角は $\angle B$ です。`,[m`AB<BC<CA`,m`\angle C<\angle A<\angle B`],'triangle',2)
  ]},
- 'ma-angle-bisector':{title:'内側は和、外側は差',goal:'二等分線の比を元の辺の長さに結び付けます。',check:m`$AB=6,AC=9,BC=10$。外角の場合は $AB\ne AC$ です。`,steps:[
-  s('内側の二つの部分',m`内角の二等分線より $BD:DC=AB:AC=2:3$。$BD$ と $DC$ をつなぐと $BC$ になります。`,[], 'bisector',0),
-  s('比の和に全体を当てる',m`比の合計 $5$ に長さ $10$ が対応するので、比の $1$ は長さ $2$ です。`,[m`BD=2\times2=4,\qquad DC=3\times2=6`]),
-  s('外点から同じ方向に測る',m`$E,B,C$ の順に並ぶので、外分では $BC=CE-BE$。$BE:CE=2:3$ の差の一目盛りが $BC$ です。`,[], 'bisector',1),
-  s('比の差に元の辺を当てる',m`残る $BC=10$ に対応するのは、比の差 $3-2=1$ です。`,[m`CE-BE=10`,m`BE=20,\qquad CE=30`])
+ 'ma-angle-bisector':{title:'内側は和、外側は差',goal:'二等分線の比を元の辺の長さに結び付けます。',check:'',steps:[
+  s('内側の二つの部分',m`$\angle A$ の二等分線と辺 $BC$ の交点を $D$ とします。$BC$ は、$A$ から出る二辺と同じ比に分かれます。`,[m`BD:DC=AB:AC=2:3`], 'bisector',0),
+  s('比の和に全体を当てる',m`$BD$ と $DC$ をつなぐと $BC$ です。長さ $10$ が比の和 $2+3=5$ に当たるので、一目盛りは $2$ です。`,[m`BD=2\times2=4`,m`DC=3\times2=6`], 'bisector-units',0),
+  s('外点から同じ方向に測る',m`今度は $A$ の外角の二等分線と直線 $BC$ の交点を $E$ とします。$BE<CE$ なので、$E$ は $B$ 側の延長上です。`,[m`BE:CE=AB:AC=2:3`], 'bisector',1),
+  s('比の差に元の辺を当てる',m`$E$ から測ると、$CE$ と $BE$ の差が $BC$ です。比の差 $3-2=1$ に長さ $10$ が当たります。`,[m`CE-BE=10`,m`BE=20,\qquad CE=30`], 'bisector-units',1)
  ]},
- 'ma-centroid':{title:'中線全体は比の三つ分',goal:'重心の比と測る線分を対応させます。',check:m`$G$ は重心、$D$ は辺 $BC$ の中点です。`,steps:[
-  s('頂点から中点へ',m`頂点 $A$ から中点 $D$ へたどると、重心 $G$ で $AG:GD=2:1$ に分かれます。`,[], 'centroid',0),
+ 'ma-centroid':{title:'重心が中線を分ける比',goal:'重心の比と測る線分を対応させます。',check:m`$G$ は重心、$D$ は辺 $BC$ の中点です。`,steps:[
+  {...s('頂点から中点へ',m`辺 $BC$ の中点を $D$ とします。重心 $G$ は中線 $AD$ を、$AG:GD=2:1$ に分けます。`,[], 'centroid',0),condition:''},
   s('部分から全体へ',m`$AG$ は二つ分、$GD$ は一つ分。中線全体 $AD$ は三つ分です。`,[], 'centroid',1),
-  s('与えられた長さを置く',m`例えば $AD=9$ なら、三つ分が $9$。一つ分は $3$ です。`,[m`AG=\frac23\times9=6`,m`GD=\frac13\times9=3`]),
+  s('与えられた長さを置く',m`例えば $AD=30$ なら、三つ分が $30$。一つ分は $10$ です。`,[m`AG=\frac23\times30=20`,m`GD=\frac13\times30=10`]),
   s('中点側が分かる場合',m`$GD=t$ と分かっていれば、それが一つ分です。頂点側と全体を組み立てます。`,[m`AG=2t,\qquad AD=3t`])
  ]},
  'ma-incenter-circumcenter':{title:'何までの距離か',goal:'内心と外心の距離を見分けます。',check:'',steps:[
   s('内心から辺へ',m`内心 $I$ から三辺に垂線を下ろすと、三本とも内接円の半径になります。`,[], 'centers',0),
   s('外心から頂点へ',m`外心 $O$ から三頂点へ引いた線分は、同じ外接円の半径です。`,[m`OA=OB=OC`], 'centers',1),
-  s('直角三角形では',m`直角の頂点は斜辺を直径とする円周上にあります。外心は斜辺の中点、半径は斜辺の半分です。`,[], 'centers',2)
+  s('直角三角形では',m`斜辺 $AC$ を直径とする円は、直角の頂点 $B$ を通ります。外心 $O$ は $AC$ の中点、半径は $AC$ の半分です。`,[], 'centers',2)
  ]},
- 'ma-ceva':{title:'三辺を同じ向きに巡る',goal:'辺の各部分を三つの比に対応させます。',check:m`$D,E,F$ は三辺の内部、$AD,BE,CF$ は一点で交わります。`,steps:[
-  s('一辺目の比',m`$B$ から $C$ へたどり、$D$ の手前を分子 $BD$、先を分母 $DC$ にします。`,[m`\frac{BD}{DC}=\frac23`], 'ceva',0),
-  s('次も同じ向きに',m`続けて $C\to A$、$A\to B$ と巡ります。前半を分子、後半を分母にそろえます。`,[m`\frac{BD}{DC}\cdot\frac{CE}{EA}\cdot\frac{AF}{FB}=1`], 'ceva',1),
-  s('求める比を一つ残す',m`$CE:EA=3:4$ と分かれば、残る一つの比を求められます。`,[m`\frac23\cdot\frac34\cdot\frac{AF}{FB}=1`,m`\frac{AF}{FB}=2\quad\Rightarrow\quad AF:FB=2:1`])
+ 'ma-ceva':{title:'三辺を同じ向きに巡る',goal:'辺の各部分を分子と分母に対応させます。',check:'',steps:compareSides('ceva')},
+ 'ma-menelaus':{title:'外点を通るときの比',goal:'外点を含む三つの比をそろえます。',check:'',steps:compareSides('menelaus')},
+ 'ma-geometry-converses':{title:'同じ比で点の位置を変える',goal:'定理とその逆を区別します。',check:'',steps:[
+  s('分かっていること',m`$\triangle ABC$ の辺 $BC,CA$ の内点を $D,E$、直線 $AB$ 上の点を $F$ とします。${knownRatios}、$${thirdRatio}$。三つの比を掛けます。`,[m`${fraction(bd,dc)}\cdot ${fraction(ce,ea)}\cdot ${fraction(af,fb)}=1`]),
+  s('三辺の内部なら',m`比の積が $1$ で、$D,E,F$ が各辺の内部なら、チェバの定理の逆から $AD,BE,CF$ は一点で交わります。`,[], 'converse',0),
+  s('内点二つと外点一つなら',m`$F$ だけを $B$ 側の延長上に取り直し、$${thirdRatio}$ にします。積は同じ $1$。メネラウスの定理の逆より、$D,E,F$ は一直線上です。`,[], 'converse',1),
+  s('積が一でなければ',m`三直線が一点で交わる場合も、三点が一直線上に並ぶ場合も、定理から比の積は必ず $1$ です。積が $1$ でなければ、どちらも起こりません。`)
  ]},
- 'ma-menelaus':{title:'外点でも辺を巡る',goal:'外点を含む三つの比をそろえます。',check:m`$D,E$ は辺 $BC,CA$ の内部、$F$ は $AB$ の $B$ 側延長上。$D,E,F$ は一直線です。`,steps:[
-  s('二つの内点',m`$B\to C$、$C\to A$ の順に読み、$BD:DC=1:2$、$CE:EA=1:3$ を使います。`,[], 'menelaus',0),
-  s('外点で測る二つの長さ',m`$A,B,F$ の順に並ぶので、全体 $AF$ から $BF$ を引いた長さが $AB$ です。`,[m`AF=AB+BF`], 'menelaus',1),
-  s('同じ順序の積を使う',m`メネラウスの定理の比に、そのまま対応させます。`,[m`\frac12\cdot\frac13\cdot\frac{AF}{FB}=1`,m`AF:FB=6:1`]),
-  s('配置と比を確かめる',m`$F$ は $B$ 側の外点なので $AF>FB$。求めた比もこの条件を満たします。`)
- ]},
- 'ma-geometry-converses':{title:'比から図形の関係へ',goal:'定理とその逆を区別します。',check:'点の配置を確かめてから、それぞれの逆を使います。',steps:[
-  s('分かっていること',m`$BD:DC=1:2,CE:EA=1:3,AF:FB=6:1$ のとき、まず三つの比の積を計算します。`,[m`\frac12\cdot\frac13\cdot6=1`]),
-  s('三辺の内部なら',m`$D,E,F$ が各辺の内部なら、チェバの定理の逆から $AD,BE,CF$ は一点で交わります。`,[], 'converse',0),
-  s('内点二つと外点一つなら',m`$D,E$ は辺の内部、$F$ は $B$ 側の延長上。比の積が $1$ なら、メネラウスの定理の逆で $D,E,F$ は一直線上です。`,[], 'converse',1),
-  s('積が一でなければ','もし求める関係が成り立つなら、順方向の定理で積は一になるはずです。一でない場合は、その必要条件に反します。')
- ]},
- 'ma-inscribed-angle':{title:'同じ弧を見る二つの角',goal:'中心角と円周角が見込む弧をそろえます。',check:'円周角が見込むのは、その頂点を含まない方の弧です。',steps:[
-  s('角の両端をたどる',m`円周角 $ACB$ の二辺が円に届く点は $A,B$。頂点 $C$ を含まない弧 $AB$ を選びます。`,[], 'arc',0),
+ 'ma-inscribed-angle':{title:'同じ弧を見る二つの角',goal:'中心角と円周角が見込む弧をそろえます。',check:'',steps:[
+  s('角の両端をたどる',m`円周角 $\angle ACB$ の二辺が円に届く点は $A,B$。頂点 $C$ を含まない弧 $AB$ を選びます。`,[], 'arc',0),
   s('中心から同じ両端へ',m`同じ弧 $AB$ を見込む中心角が $50^\circ$ なら、円周角はその半分です。`,[m`\angle ACB=\frac{50^\circ}{2}=25^\circ`], 'arc',1),
-  s('頂点が反対側なら',m`反対側の円周角は、残りの弧を見込みます。二つの弧で一周なので、円周角の和は $180^\circ$ です。`,[m`\angle ADB=180^\circ-25^\circ=155^\circ`], 'arc',2)
+  s('頂点が反対側なら',m`短い弧 $AB$ 上に点 $D$ を取ると、$\angle ADB$ は長い弧を見込みます。二つの弧で一周なので、円周角の和は $180^\circ$ です。`,[m`\angle ADB=180^\circ-25^\circ=155^\circ`], 'arc',2)
  ]},
- 'ma-cyclic-quadrilateral':{title:'対角が見込む弧',goal:'対角の和が平角になる理由を確かめます。',check:'四角形は凸で、四頂点は異なります。',steps:[
-  s('一方の対角から弧を見る',m`$\angle A$ が見込むのは、$A$ を含まない弧 $BCD$ です。`,[], 'cyclic',0),
+ 'ma-cyclic-quadrilateral':{title:'対角が見込む弧',goal:'対角の和が平角になる理由を確かめます。',check:'',steps:[
+  s('一方の対角から弧を見る',m`円に内接する四角形 $ABCD$ で、向かい合う $\angle A$ と $\angle C$ の和を考えます。$\angle A$ が見込むのは弧 $BCD$ です。`,[], 'cyclic',0),
   s('向かいの角から残りを見る',m`$\angle C$ が見込む弧 $BAD$ と合わせると、一周になります。`,[], 'cyclic',1),
   s('一周の半分',m`円周角は、それぞれの弧に対する中心角の半分です。`,[m`\angle A+\angle C=\frac{360^\circ}{2}=180^\circ`]),
   s('逆を使う場合',m`凸四角形で向かい合う二角の和が $180^\circ$ なら、四点は同じ円周上にあります。`)
@@ -90,15 +109,15 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
  'ma-tangent-chord':{title:'接線の向きと円周角',goal:'接弦角に対応する円周角を選びます。',check:m`$A,B,C$ は円上の異なる点です。`,steps:[
   s('弦を先に選ぶ',m`円周角 $ACB$ の両端は $A,B$。対応させる接線との角も、この弦 $AB$ を一辺にします。`,[], 'tangent-chord',0),
   s('接線の半直線を選ぶ',m`接線のうち、直線 $AB$ を挟んで $C$ と反対側にある半直線を $AT$ とすると、$\angle TAB=\angle ACB$ です。`,[], 'tangent-chord',1),
-  s('反対向きの半直線',m`$AT$ と反対向きを $AS$ とすると、二つの接弦角の和は $180^\circ$ です。`,[m`\angle TAB=50^\circ\quad\Rightarrow\quad\angle SAB=130^\circ`], 'tangent-chord',2)
+  s('反対向きの半直線',m`図のように $\angle TAB=50^\circ$ とします。$AS$ は $AT$ の反対向きなので、二つの接弦角の和は $180^\circ$ です。`,[m`\angle SAB=180^\circ-50^\circ=130^\circ`], 'tangent-chord',2)
  ]},
- 'ma-power-of-point':{title:'同じ起点から測る積',goal:'割線の全長を作ってから方べきに対応させます。',check:'円内では交点、円外では外点を起点にして測ります。',steps:[
+ 'ma-power-of-point':{title:'同じ起点から測る積',goal:'割線の全長を作ってから方べきに対応させます。',check:'',steps:[
   s('円内の交点から両端へ',m`二つの弦 $AB,CD$ が円内の点 $P$ で交わります。各弦の両端までを、どちらも $P$ から測ります。`,[], 'power',3),
-  s('相似の比を積に直す',m`対頂角と同じ弧の円周角から $\triangle APC\sim\triangle DPB$。辺の対応から、二つの積が等しいと分かります。`,[m`\frac{PA}{PD}=\frac{PC}{PB}`,m`PA\cdot PB=PC\cdot PD`]),
-  s('二つの部分から全長へ',m`円の外では $P,A,B$ の順。遠い交点までを測るので、$PB=PA+AB=3+5$ です。`,[m`PB=PA+AB=3+5=8`], 'power',0),
-  s('同じ起点の二組を対応',m`別の割線も同じ起点 $P$ から測ります。近い交点までと遠い交点までの積を比べます。`,[m`${blue('PA')}\cdot${gold('PB')}=${blue('PC')}\cdot${gold('PD')}`], 'power',1),
+  s('相似の比を積に直す',m`$P$ の対頂角と、弧 $BC$ に対する円周角が等しいので $\triangle APC\sim\triangle DPB$。相似比を積に直します。`,[m`\frac{PA}{PD}=\frac{PC}{PB}`,m`PA\cdot PB=PC\cdot PD`], 'power',3),
+  s('二つの部分から全長へ',m`円外の $P$ から順に $A,B$ と交わる割線で、$PA=3$、$AB=5$。遠い交点までの長さを求めます。`,[m`PB=PA+AB=3+5=8`], 'power',0),
+  s('同じ起点の二組を対応',m`もう一本の割線が円と順に $C,D$ で交わります。$P$ の角は共通で、弧 $AC$ に対する円周角も等しいので $\triangle PBC\sim\triangle PDA$。`,[m`\frac{PB}{PD}=\frac{PC}{PA}`,m`${blue('PA')}\cdot${gold('PB')}=${blue('PC')}\cdot${gold('PD')}`], 'power',1),
   s('残る長さを求める',m`$PC=2$ なら、$PA\cdot PB=3\times8$ をもう一方の積へ入れます。`,[m`3\times8=2\times PD\quad\Rightarrow\quad PD=12`]),
-  s('接線の場合',m`一方が接線 $PT$ なら、その長さを二回掛けた $PT^2$ が対応します。接弦定理を使う相似が根拠です。`,[m`PT^2=3\times8=24`,m`PT=2\sqrt6`], 'power',2)
+  s('接線の場合',m`接線 $PT$ を引くと、接弦定理より $\angle PTA=\angle PBT$。$P$ の角も共通なので $\triangle PTA\sim\triangle PBT$。`,[m`PT:PB=PA:PT`,m`PT^2=3\times8=24\ \Rightarrow\ PT=2\sqrt6`], 'power',2)
  ]},
  'ma-two-circles':{title:'半径の和と差',goal:'中心間距離を二つの境界と比べます。',check:'半径は正です。中心と半径がともに同じ場合は、同じ円です。',steps:[
   s('外側で触れるとき',m`半径 $5,2$ の円が外接すると、接点を挟んだ二つの半径で中心間をつなぎます。`,[m`d=5+2=7`], 'circles',0),
@@ -106,11 +125,11 @@ export const mathAGeometryCorrespondence:Record<string,FormulaLesson>={
   s('二つの境界の間',m`中心間距離が差より大きく、和より小さいと二点で交わります。境界より外なら交わりません。`,[m`3<d<7`], 'circles',2),
   s('一致は別に確かめる',m`$r=s=3,d=0$ では中心も半径も同じです。二つの円は重なり、全ての点を共有します。`,[], 'circles',3)
  ]},
- 'ma-common-tangents':{title:'半径から直角三角形へ',goal:'共通接線で現れる半径の差・和を対応させます。',check:'中心間距離は、外共通接線では半径差より、内共通接線では半径和より大きいものとします。',steps:[
-  s('二本とも接線に垂直',m`外共通接線の接点を $T,U$ とします。$OT=4,PU=1,OP=5$。二本の半径は平行で、中心は接線の同じ側です。`,[], 'common',0),
-  s('同じ長さを差し引く',m`$OT$ 上に $TH=PU=1$ となる $H$ を取ると、$HTUP$ は長方形です。$OH=4-1=3$、$HP=TU$ になります。`,[], 'common',1),
-  s('斜辺と一辺に対応させる',m`直角三角形 $OHP$ の斜辺は $OP=5$。接点間の長さ $TU$ は $HP$ に対応します。`,[m`TU=HP=\sqrt{5^2-3^2}=4`], 'common',2),
-  s('中心が反対側なら和',m`内共通接線では半径は逆向きです。$OT=2$ を $TH=PU=1$ だけ延ばすと、$OH=3$、$HP=TU$ になります。`,[], 'common',3),
-  s('一般の長さ',m`半径を $r,s$、中心間距離を $d$ とすると、同じ三平方の定理に対応させられます。`,[m`\text{外：}\sqrt{d^2-(r-s)^2}`,m`\text{内：}\sqrt{d^2-(r+s)^2}`])
+ 'ma-common-tangents':{title:'半径から直角三角形へ',goal:'共通接線で現れる半径の差・和を対応させます。',check:'',steps:[
+  s('二本とも接線に垂直',m`中心が $O,P$ の二円の外共通接線で、接点間の長さ $TU$ を求めます。$OT=3,PU=1,OP=5$。両方の半径が接線に垂直なので、平行です。`,[], 'common',0),
+  s('同じ長さを差し引く',m`$OT$ 上に $TH=PU=1$ となる $H$ を取ると、$HTUP$ は長方形です。$OH=3-1=2$、$HP=TU$ になります。`,[], 'common',1),
+  s('斜辺と一辺に対応させる',m`直角三角形 $OHP$ の斜辺は $OP=5$。接点間の長さ $TU$ は $HP$ に対応します。`,[m`TU=HP=\sqrt{5^2-2^2}=\sqrt{21}`], 'common',2),
+  s('中心が反対側なら和',m`内共通接線では二つの中心が接線の反対側にあります。$OT$ を $T$ の先へ $PU=1$ だけ延ばした点が $H$。今度は $OH=3+1=4$ です。`,[m`TU=HP=\sqrt{5^2-4^2}=3`], 'common',3),
+  s('一般の長さ',m`二円の半径を $r,s$、中心間距離を $d$ とします。外側は $d>|r-s|$、内側は $d>r+s$ なら、次の長さの線分ができます。`,[m`\text{外：}\sqrt{d^2-(r-s)^2}`,m`\text{内：}\sqrt{d^2-(r+s)^2}`])
  ]}
 };

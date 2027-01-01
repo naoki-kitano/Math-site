@@ -96,8 +96,94 @@ test('chapter check retains each authored decision and important boundary varian
   assert.ok(selection.some(id=>exercises.find(e=>e.id===id).prompt.includes('両方好きな人は $0$')));
  }
 });
+test('the learner decides whether switching two books changes the outcome',()=>{
+ const choices=topics.find(t=>t.lesson.slug==='ma-order-or-selection').exercises
+   .filter(e=>e.family==='choose-method'||e.family==='arrange-method');
+ assert.equal(choices.length,16);
+ for(const e of choices){
+  assert.match(e.prompt,/順序を区別するかどうか/,e.id);
+  assert.doesNotMatch(e.prompt,/順番は区別しません|並べる順序を区別する理由/,e.id);
+  if(e.family==='choose-method'){
+   assert.match(e.answer,/持っていく本は同じ/,e.id);
+   assert.ok(e.sameCalculation,e.id);
+  }else assert.match(e.answer,/左右.*別/,e.id);
+ }
+});
 test('method questions answer the reason, not only the numerical count',()=>{
  for(const t of topics)for(const e of t.exercises){
   if(/理由|説明/.test(e.prompt))assert.ok(/ので|から|ため|なら|区別|同じ|全体/.test(e.answer),e.id);
+ }
+});
+test('each ordered pair appears exactly once and the final decision is shown with its unit',()=>{
+ const topic=slug=>topics.find(t=>t.lesson.slug===slug);
+ const all=exercises.filter(e=>!e.family.startsWith('prep-'));
+ const letters=topic("ma-listing").exercises.filter(q=>q.family==="list-pairs");
+ assert.equal(letters.length,8);
+ for(const q of all.filter(e=>e.family.endsWith('list-pairs'))){
+  const [,shirts,,hats]=q.prompt.match(/\d+/g).map(Number);
+  const tex=q.steps.at(-1).tex;
+  assert.ok(tex.startsWith('\\begin{array}{'+'c'.repeat(hats)+'}'));
+  const rows=tex.replace(/^\\begin\{array\}\{c+\}/,'').replace(/\\end\{array\}$/,'').split('\\\\');
+  assert.equal(rows.length,shirts);
+  for(const [i,row]of rows.entries())assert.deepEqual(row.split('&'),Array.from({length:hats},(_,j)=>`(${i+1},${j+1})`));
+  assert.deepEqual(tex.match(/\(\d+,\d+\)/g),q.answer.match(/\(\d+,\d+\)/g));
+  assert.equal(q.answerInSteps,true);
+  assert.ok(!q.steps.some(st=>st.title==='答え'));
+ }
+ for(const q of all.filter(e=>/(list-digits|even-digits)$/.test(e.family))){
+  const worked=q.steps.at(-1).text;
+  assert.ok(worked.includes(q.answer.match(/\d+\$ 個/)[0]),q.id);
+  assert.deepEqual(worked.match(/\d\d/g),q.answer.match(/\d\d/g),q.id);
+ }
+ for(const name of ['ma-circular-permutation','ma-grouping','ma-count-complement']){
+  const qs=topic(name).exercises.filter(q=>!q.family.startsWith('prep-')&&q.family!=='nonadjacent');
+  assert.ok(qs.length>0);
+  for(const q of qs){
+   const last=q.steps.at(-1);
+   const n=q.answer.match(/\d+/)[0];
+   assert.ok(last.tex.includes('='+n+'\\;(\\text{通り})'),q.id);
+   assert.notEqual(last.title,"答え");
+   assert.equal(q.answerInSteps,true);
+  }
+ }
+});
+
+test('change the decision or the calculation when a group is named',()=>{
+ const [named,equal,unequal]=topics.find(t=>t.lesson.slug==='ma-grouping').skills;
+ const data=s=>[s.sample,...s.items];
+ const keys=s=>data(s).map(q=>[...q.model.args].sort((a,b)=>a-b).join(','));
+ assert.equal(new Set([...keys(named),...keys(unequal)]).size,data(named).length+data(unequal).length);
+ const bySize=new Map(data(equal).map(q=>[q.model.args[0],q.value]));
+ const sameSize=data(named).filter(q=>q.model.args[0]===q.model.args[1]);
+ assert.ok(sameSize.length>=4);
+ for(const q of sameSize)assert.equal(q.value,2*bySize.get(q.model.args[0]));
+});
+
+test('keep the same menu for the two decisions and a different calculation for every retry',()=>{
+ const skills=slug=>topics.find(t=>t.lesson.slug===slug).skills;
+ const [sum,product]=skills("ma-sum-product");
+ const unequal=skills("ma-changing-options").find(s=>s.id==="unequal-options");
+ const tasks=s=>[s.sample,...s.items,s.repairExample];
+ for(const s of [sum,product,unequal]){
+  // Swapping the two counts changes neither the work nor the reason.
+  // The same counts across *different* decisions are deliberate.
+  const seen=new Set(s===unequal?[]:["2,2","2,3"]);
+  for(const q of tasks(s)){
+   const [a,b]=q.model.args,key=[Math.min(a,b),Math.max(a,b)].join(",");
+   assert.ok(!seen.has(key),s.id+" repeats "+key);
+   seen.add(key);
+   assert.match(q.prompt,/理由も/);
+   assert.match(q.answer,s===unequal?/違えば別/:s===sum?/重ならない/:/ずつ/);
+   assert.ok(q.answer.includes(a+(s===product?"\\times":"+")+b+"="+(s===product?a*b:a+b)));
+   assert.deepEqual(q.steps.map(step=>step.text),[q.answer]);
+   if(s===unequal)assert.notEqual(a,b);
+  }
+ }
+ assert.deepEqual(tasks(sum).map(q=>q.model.args),tasks(product).map(q=>q.model.args));
+ for(const [i,q] of tasks(sum).entries()){
+  const other=tasks(product)[i];
+  assert.match(q.prompt,/パン.*飲み物.*一品だけ/);
+  assert.match(other.prompt,/パン.*飲み物.*一つずつ/);
+  assert.equal(q.prompt.split("から")[0],other.prompt.split("から")[0]);
  }
 });

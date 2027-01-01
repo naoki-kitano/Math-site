@@ -28,8 +28,15 @@ export const truth=logicTopic("m1-statements-counterexamples","命題の真偽�
  m`「$p$ ならば $q$」では $p$ が仮定、$q$ が結論です。真であるとは、考えている範囲で $p$ を満たすものがすべて $q$ も満たすことです。数例がうまくいっても、全体の証明にはなりません。`,
  m`偽を示すには、仮定を満たし、結論を満たさない反例を一つ挙げます。仮定を満たさない数は反例になりません。「$x^2=4$ ならば $x=2$」の反例は $x=-2$。$x=0$ は仮定を満たさないので反例ではありません。`,
 ],"真は全体に通じる理由で、偽は仮定を満たす反例で示します。",[
- {id:"true-reason",title:"仮定から結論までつなぐ",why:"例の列挙ではなく、仮定を満たすすべての場合に通じる理由を示します。",sample:prove(trueClaims[0]),items:trueClaims.slice(1).map(prove)},
- {id:"counterexample",title:"反例の二つの条件",why:"候補について、仮定が真で結論が偽になることを両方確認します。",sample:disprove(counterClaims[0]),items:counterClaims.slice(1).map(disprove)},
+ {id:"true-reason",title:"仮定から結論までつなぐ",why:"例の列挙ではなく、仮定を満たすすべての場合に通じる理由を示します。",sample:prove(trueClaims[0]),
+  example:{title:"仮定から言えること",prompt:m`実数 $x$ について「$x\le -2$ ならば $x<0$」は真ですか。理由も示しなさい。`,steps:[
+    {title:"",text:m`$-2$ 自身も負です。$-2$ 以下の数はすべて $0$ より小さいので、真です。`},
+  ]},items:trueClaims.slice(1).map(prove)},
+ {id:"counterexample",title:"反例の二つの条件",why:"候補について、仮定が真で結論が偽になることを両方確認します。",sample:disprove(counterClaims[0]),
+  example:{title:"反例を探す",prompt:m`実数 $x$ について「$x^2>9$ ならば $x>3$」が偽であることを、反例で示しなさい。`,steps:[
+    {title:"",text:m`結論に合わない $3$ 以下の数から、二乗すると $9$ を超える数を探します。$(-3)^2=9$ なので、さらに小さい $-4$ を試します。`},
+    {title:"",text:m`$x=-4$ なら、仮定を満たし、結論を満たしません。これが反例です。`,tex:m`(-4)^2=16>9,\qquad -4\le3`},
+  ]},items:counterClaims.slice(1).map(disprove)},
 ]);
 
 export const conditionCases=[
@@ -57,6 +64,13 @@ export const necessary=logicTopic("m1-necessary-sufficient","必要条件・十�
  m`両方向が真なら必要十分条件です。実数 $x$ について、「$x=2$」は「$x^2=4$」の十分条件ですが必要条件ではありません。$x=-2$ でも二乗は $4$ になるからです。`,
  m`判断の順序は、二つの向きを書く→それぞれの真偽と理由を調べる→名前を付ける、です。一つの反例で両方向が偽だと決めず、向きごとに仮定と結論を確認します。`,
 ],"どちら向きが成り立つかを先に決め、必要・十分の名前を付けます。",[
- {id:"direction-name",title:"矢印から必要・十分を読む",why:"十分は出発点から結論へ、必要は結論から必ず戻る条件です。",sample:directions(true,false),items:[directions(false,true),directions(true,true),directions(false,false),directions(true,false,"q"),directions(false,true,"q"),directions(true,true,"q")]},
- {id:"classify-conditions",title:"実際の条件を両方向に調べる",why:"各方向の証明または反例を用意してから、関係を名付けます。",sample:named(conditionCases[0]),items:conditionCases.slice(1).map(named)},
+ {id:"direction-name",title:"矢印から必要・十分を読む",why:"十分は出発点から結論へ、必要は結論から必ず戻る条件です。",sample:directions(true,false),
+  example:{title:"成り立つ向きから読む",prompt:m`$p\Rightarrow q$ は真、$q\Rightarrow p$ は偽です。$p$ は $q$ の必要条件ですか。十分条件ですか。`,steps:[
+    {title:"",text:m`$p$ なら必ず $q$ なので、十分条件です。$p$ がなくても $q$ が成り立つ場合があるので、必要条件ではありません。`},
+  ]},items:[directions(false,true),directions(true,true),directions(false,false),directions(true,false,"q"),directions(false,true,"q"),directions(true,true,"q")]},
+ {id:"classify-conditions",title:"実際の条件を両方向に調べる",why:"各方向の証明または反例を用意してから、関係を名付けます。",sample:named(conditionCases[0]),
+  example:{title:"二つの向きを調べる",prompt:m`実数 $x$ について $p:x^2=25$、$q:x=-5$ とする。$p$ は $q$ の必要条件ですか。十分条件ですか。理由も示しなさい。`,steps:[
+    {title:"",text:m`$q$ から出発すると、$(-5)^2=25$ より必ず $p$ も成り立ちます。$p$ は $q$ の必要条件です。`},
+    {title:"",text:m`逆に $p$ から出発すると、$x=5$ も $x^2=25$ を満たします。$x=-5$ と言い切れないので、十分条件ではありません。`},
+  ]},items:conditionCases.slice(1).map(named)},
 ]);

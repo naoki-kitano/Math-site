@@ -6,7 +6,7 @@ const engine=process.env.MATHCANVAS_ENGINE??'chromium';
 const browserType=require('playwright')[engine];
 const base=process.env.MATHCANVAS_CHECK_URL??'http://localhost:3012';
 const staticMode=process.env.MATHCANVAS_STATIC==='1';
-const output=`outputs/seven-subjects/${staticMode?'static':'dev'}`;
+const output=process.env.MATHCANVAS_SCREENSHOTS??`outputs/seven-subjects/${staticMode?'static':'dev'}`;
 const cases=[
  ['jr-linear-equation','equation'],['mc-vector-sum','vector'],
 ];
@@ -49,6 +49,12 @@ try{
     await next.click();await stage(2);
     await panel.getByRole('button',{name:'前へ',exact:true}).click();await stage(1);
     await next.click();await stage(2);
+    if(kind==='vector'){
+     await next.click();await stage(3);
+     await next.click();await stage(4);
+     await panel.getByRole('button',{name:'前へ',exact:true}).click();await stage(3);
+     await next.click();await stage(4);
+    }
     if(!reduced)await panel.screenshot({path:`${output}/${kind}-end-${width}.png`});
     await next.click();
     await page.locator('[data-task-pane="example-0"]:visible').waitFor();

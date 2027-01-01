@@ -1,4 +1,6 @@
-import {lessons,exercises,type Exercise} from "./lessons";
+import {diagnosticRoutes} from "../lib/diagnostic-routes";
+import {practiceForCheck} from "../lib/repair-target";
+import {lessons,exercises,exerciseById,warmupReviews,type Exercise} from "./lessons";
 import {prerequisitePlans,type PrerequisitePlan} from "./prerequisite-plans";
 import {calculusPrerequisites,exercisePrerequisites} from "./prerequisite-calculus";
 import {prerequisiteById,type PrerequisiteCheck} from "./prerequisite-checks";
@@ -34,6 +36,11 @@ function direct(q:Exercise):PlanResult|undefined{
 }
 const cache=new Map<string,PlanResult>();
 export function diagnosticPlan(q:Exercise):PlanResult{
+ if(q.pairedReviewOf){
+  if(warmupReviews.has(q.pairedReviewOf))return {checks:[],scope:"local",reason:"ウォーミングアップの別問には、元の設問と同じ前提の復習を使う。"};
+  // Follow the audited source decision, including an exercise-specific exception.
+  return diagnosticPlan(exerciseById[q.pairedReviewOf]);
+ }
  const saved=cache.get(q.id);if(saved)return saved;
  let result=direct(q);
  if(!result&&q.stage!=="ready"&&!q.family.startsWith("prep-")){
@@ -57,34 +64,8 @@ export function diagnosticPlan(q:Exercise):PlanResult{
 }
 export function diagnosticChecksFor(q:Exercise){return diagnosticPlan(q).checks;}
 
-// Validate the whole trail, not just its last slug. Unknown/cyclic/unrelated paths are ignored.
-export function validDiagnosticTrail(raw:string|null,origin:Exercise|undefined):PrerequisiteCheck[]{
- if(!raw||!origin)return [];
- const ids=raw.split(",");
- if(ids.length>prerequisiteById.size||new Set(ids).size!==ids.length)return [];
- const first=diagnosticChecksFor(origin).find(c=>c.id===ids[0]);if(!first)return [];
- const trail=[first];
- for(const id of ids.slice(1)){
-  const parent=trail[trail.length-1],permitted=new Set([...parent.requires,...Object.values(parent.wrong??{}).flat()]);
-  const child=prerequisiteById.get(id);
-  if(!child||!permitted.has(id))return [];
-  trail.push(child);
- }
- return trail;
-}
-export function diagnosticTarget(slug:string,raw:string|null,origin:Exercise|undefined){
- const trail=validDiagnosticTrail(raw,origin),last=trail[trail.length-1];
- return last?.lesson===slug?{check:last,trail}:undefined;
-}
-// Targeted practice uses the same repair and decision. A different family is never selected
-// simply because it happens to be first on a destination page.
-export function targetPractice(check:PrerequisiteCheck):Exercise[]{
- if(check.practice)return check.practice.map(id=>{
-  const q=exercises.find(q=>q.id===id);
-  if(!q)throw Error("Missing targeted practice "+check.id+":"+id);
-  return q;
- });
- const qs=exercises.filter(q=>q.lesson===check.lesson&&q.repair===check.repair&&(q.stage==="practice"||q.stage==="review"));
- const seen=new Set<string>();
- return qs.filter(q=>{const k=signature(q);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,3);
+export const {validDiagnosticTrail,diagnosticTarget}=diagnosticRoutes(prerequisiteById,diagnosticChecksFor);
+
+export function targetPractice(check:PrerequisiteCheck, pending:readonly (Exercise|undefined)[]=[]){
+  return practiceForCheck(exercises, check, pending);
 }

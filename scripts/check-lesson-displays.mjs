@@ -1,8 +1,13 @@
+import {installPictureWait} from "./picture-ready.mjs";
+import { inspectDisplay } from './inspect-lesson-display.mjs';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadContent } from './content-module.mjs';
+import { checkExampleReading } from './example-reading.mjs';
+import { installFillCheck } from './implicit-svg-fill.mjs';
+import { expectedIntroduction, observedIntroduction, checkIntroductionStep } from './lesson-introduction.mjs';
 
 const runnerPackage =
   process.env.RUNNER_TEMP &&
@@ -11,7 +16,9 @@ const require = createRequire(
   process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE ??
     (runnerPackage && existsSync(runnerPackage) ? runnerPackage : import.meta.url),
 );
-const { webkit, devices } = require('playwright');
+const playwright = require('playwright');
+const { devices } = playwright;
+const engine = process.env.MATHCANVAS_ENGINE ?? 'webkit';
 const base = (process.env.MATHCANVAS_CHECK_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const ext = process.env.MATHCANVAS_STATIC === '1' ? '.html' : '';
 const output = process.env.MATHCANVAS_SCREENSHOTS ?? 'outputs/lesson-displays';
@@ -19,7 +26,13 @@ const catalog = process.env.MATHCANVAS_LESSON_INVENTORY
   ? JSON.parse(await readFile(process.env.MATHCANVAS_LESSON_INVENTORY, 'utf8'))
   : null;
 const { lessons } = catalog ?? (await loadContent('lessons'));
-const { formulaCorrespondence } = catalog ?? (await loadContent('formula-correspondence'));
+const { preparationChecks } = await loadContent('prerequisite-checks');
+const { lessonPath, firstPracticeGroup, practiceForGroup } = await loadContent('../lib/lesson-layout');
+const fullWalk = process.env.MATHCANVAS_FULL_WALK === '1';
+const rateAfterHint = fullWalk && process.env.MATHCANVAS_RATE_AFTER_HINT === '1';
+const bank = await loadContent('lessons');
+const bankLessons = new Map(bank.lessons.map(lesson=>[lesson.slug,lesson]));
+const questions = Map.groupBy(bank.exercises, q=>q.lesson);
 const { subjectForChapter } = await loadContent('chapters');
 const subjectOf = (lesson) => lesson.subject ?? subjectForChapter(lesson.chapter);
 const subject = process.env.MATHCANVAS_SUBJECT;
@@ -33,12 +46,34 @@ if (!inventory.length || (slugs.size && inventory.length !== slugs.size)) {
   );
 }
 const expectedExamples = inventory.reduce((total, lesson) => total + lesson.examples.length, 0);
-const contextOptions = { ...devices['iPhone 13'], locale: 'ja-JP', reducedMotion: 'reduce' };
+const desktop = engine==='chromium';
+const reducedMotion=process.env.MATHCANVAS_REDUCED_MOTION??'reduce';
+if(!['reduce','no-preference'].includes(reducedMotion))throw Error('Invalid MATHCANVAS_REDUCED_MOTION');
+const contextOptions = { ...(desktop ? {viewport:{width:1200,height:850}} : devices['iPhone 13']), locale: 'ja-JP', reducedMotion };
+if (process.env.MATHCANVAS_VIEWPORT) {
+  const [width,height] = process.env.MATHCANVAS_VIEWPORT.split('x').map(Number);
+  if (!(width>0&&height>0)) throw Error('Use a viewport like 320x568');
+  Object.assign(contextOptions,{viewport:{width,height},deviceScaleFactor:1});
+}
 const captures = new Map(),
   results = [],
   errors = [];
-const browser = await webkit.launch({ headless: true });
+const browser = await playwright[engine].launch({ headless: true, executablePath:process.env.MATHCANVAS_BROWSER });
 const activeSelector = '.task-pane:not([hidden])';
+// During a translation or rotation the primary action can pause the drawing
+// or jump to its endpoint. Wait for the drawing, then take one step. The
+// dedicated motion checks cover intermediate frames, pausing and replay.
+function drawingStops(slug) {
+  if (slug === 'm1-parabola-translation') {
+    return [0, 1, 2].map(i => `.parabola-explorer[data-stage="${i}"] .parabola-diagram[data-progress="${i}"]`);
+  }
+  if (slug === 'trig-angle-change') {
+    return [0, 180, 180].map((angle, i) => `.unit-explorer[data-stage="${i}"] .unit-diagram[data-rotation="${angle}"]`);
+  }
+  if (slug === 'mc-complex-rotation') {
+    return [0, 1, 2, 3].map(i => `.complex-rotation[data-stage="${i}"][data-progress="${i}"] .rotation-board`);
+  }
+}
 const outputPath = (name) => path.join(output, name);
 const ledger = outputPath('lesson-states.jsonl');
 const resume = process.env.MATHCANVAS_RESUME === '1';
@@ -50,7 +85,8 @@ if (resume) {
   for (const line of lines.trim().split('\n').filter(Boolean)) {
     const r = JSON.parse(line),
       lesson = inventory.find((l) => l.slug === r.slug);
-    if (!completed.has(r.slug) && r.entry && lesson && lesson.examples.length === r.exampleCount) {
+    if ((r.reducedMotion??'reduce')!==reducedMotion) throw Error('Cannot resume a different motion setting');
+    if (rateAfterHint===Array.isArray(r.ratings) && !completed.has(r.slug) && r.entry && lesson && lesson.examples.length === r.exampleCount && (!fullWalk || r.finish==='help')) {
       results.push(r);
       completed.add(r.slug);
     }
@@ -71,196 +107,26 @@ for (let row = 0; [...subjects.values()].some((items) => row < items.length); ro
   for (const list of subjects.values()) if (list[row]) queue.push(list[row]);
 }
 
-// Inspect the real typeset elements; an empty alert count alone cannot detect a clipped result.
-function inspectDisplay({ kind, diagram }) {
-  const pane = document.querySelector('.task-pane:not([hidden])');
-  if (!pane) throw Error('No current task');
-  const visible = (e) =>
-    !!e.getClientRects().length &&
-    !e.closest('[hidden],.sr-only,.katex-mathml,.formula-flight,.formula-transfer-overlay') &&
-    getComputedStyle(e).visibility !== 'hidden' &&
-    (!e.closest('details:not([open])') || !!e.closest('details:not([open])>summary'));
-  const labels = [];
-  const failures = [],
-    add = (type, detail) => {
-      if (failures.length < 14) failures.push({ type, detail });
-    };
-  const width = document.documentElement.clientWidth;
-  if (document.documentElement.scrollWidth > width + 2 || innerWidth > width + 2)
-    add('viewport', { viewport: width, document: document.documentElement.scrollWidth, innerWidth });
-  const raw = [],
-    walker = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const n = walker.currentNode,
-      e = n.parentElement;
-    if (
-      e &&
-      !e.closest('.katex,script,style,svg title,svg desc') &&
-      /\$|\\[A-Za-z]{2,}/.test(n.textContent) &&
-      visible(e)
-    )
-      raw.push(n.textContent.slice(0, 100));
-  }
-  if (raw.length) add('untypeset', raw.slice(0, 3));
-  for (const el of pane.querySelectorAll('.math-error,.katex-error'))
-    if (visible(el)) add('math-error', el.textContent.slice(0, 100));
-  for (const el of pane.querySelectorAll(
-    '.formula.display,.math-table-scroll,.structure-diagram,.panel,.transfer-source,.transfer-target,.walkthrough-current,.walkthrough-visuals',
-  )) {
-    if (!(el instanceof HTMLElement) || !visible(el) || !el.clientWidth || !el.clientHeight) continue;
-    const css = getComputedStyle(el);
-    for (const [direction, overflow, delta] of [
-      ['horizontal', css.overflowX, el.scrollWidth - el.clientWidth],
-      ['vertical', css.overflowY, el.scrollHeight - el.clientHeight],
-    ]) {
-      if (/scroll|auto/.test(overflow) && delta > 2)
-        add('internal-scroll', { direction, delta, group: el.className, tex: el.dataset.tex });
-    }
-  }
-  const equations = [...pane.querySelectorAll('.katex-html')].filter(visible);
-  for (const el of equations) {
-    if (el.closest('foreignObject,.transfer-template,[aria-hidden="true"]:not(.katex-html)')) continue;
-    const bounds = el.getBoundingClientRect();
-    if (bounds.width < 1) continue;
-    const tex = el.closest('[data-tex]')?.getAttribute('data-tex')?.slice(0, 140);
-    const content = el.closest(
-      '.step,.question h3,.example>p,.basic-passage,.formula-correspondence-lines,.formula-transfer,.note,.lesson-start',
-    );
-    const candidates = [...el.children].filter((e) => e.classList.contains('base'));
-    const box = content?.getBoundingClientRect();
-    for (const part of candidates) {
-      const r = part.getBoundingClientRect();
-      if (r.left < -2 || r.right > width + 2)
-        add('equation-outside-screen', { tex, left: Math.round(r.left), right: Math.round(r.right) });
-      else if (box && (r.left < box.left - 3 || r.right > box.right + 3))
-        add('equation-outside-card', {
-          tex,
-          container: content.className,
-          excess: Math.ceil(Math.max(box.left - r.left, r.right - box.right)),
-        });
-    }
-  }
-  const next = [...pane.querySelectorAll('.step-next')].find(visible);
-  const nav = next?.getBoundingClientRect();
-  if (nav && (nav.top < 0 || nav.bottom > innerHeight + 2 || nav.right > width + 2 || nav.left < -2))
-    add('navigation-outside-screen', { left: nav.left, top: nav.top, bottom: nav.bottom });
-  const main = pane.querySelector('.formula-correspondence-readout,.basic-passage,.walkthrough-current');
-  const body = main && visible(main) ? main.getBoundingClientRect() : null;
-  const overlap =
-    nav && body ? Math.max(0, Math.ceil(body.bottom - next.parentElement.getBoundingClientRect().top)) : 0;
-  // A tall explanation can use ordinary page scrolling. A diagram step that fits between
-  // the fixed header and controls should be fully readable immediately after advancing.
-  if (body && nav && /^example-\d+-\d+$/.test(kind) && main.classList.contains('walkthrough-current')) {
-    const aside = main.parentElement.querySelector('.walkthrough-visuals');
-    const hasFigure = [main, aside].some((part) => part?.querySelector('figure,.structure-diagram,[role="img"]'));
-    const bottom = Math.max(body.bottom, aside?.getBoundingClientRect().bottom ?? 0);
-    const toolbar = next.parentElement.getBoundingClientRect().top;
-    const header = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
-    if (hasFigure && bottom - body.top <= toolbar - header - 16 && bottom > toolbar + 2) {
-      add('diagram-under-navigation', { overlap: Math.ceil(bottom - toolbar), height: Math.ceil(bottom - body.top) });
-    }
-  }
-  const shapes = [];
-  // SVG labels have their own pixel test. Keep the graph, formula or HTML-based diagram as the screenshot unit here.
-  const visual = pane.querySelector(
-    '.operation-drawing,.structure-diagram,.base-change-diagram,.formula-transfer,.walkthrough-current>figure,.walkthrough-visuals',
-  );
-  const graphSelector =
-    'svg:not(.transfer-arrows),.structure-diagram,figure,.formula-transfer,.relation-explorer,.walkthrough-visuals>*,.walkthrough-current>[role="img"]';
-  const allGraphs = [...pane.querySelectorAll(graphSelector)];
-  const graphNodes = allGraphs.filter((g) => visible(g) && !g.closest('.katex,foreignObject')),
-    targets = {};
-  for (const g of graphNodes) {
-    const cls = g.getAttribute('class')?.trim().split(/\s+/)[0];
-    const parent = g.parentElement,
-      owner = parent?.closest('[data-relation],[data-kind],figure,[class*="explorer"]');
-    const ownerClass =
-      owner?.getAttribute('data-relation') ??
-      owner?.getAttribute('data-kind') ??
-      owner?.getAttribute('class')?.trim().split(/\s+/).slice(0, 2).join('-');
-    const visualType = diagram || cls || ownerClass || parent?.classList[0] || g.tagName.toLowerCase();
-    if (!shapes.includes(visualType)) {
-      shapes.push(visualType);
-      targets[visualType] = allGraphs.indexOf(g);
-    }
-    const rect = g.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0 && (rect.right > width + 2 || rect.left < -2))
-      add('figure-outside-screen', { type: visualType, left: Math.round(rect.left), right: Math.round(rect.right) });
-  }
-  // Native SVG text is independent from HTML labels inside foreignObject.
-  // Bounding boxes flag candidates for screenshot review; they do not prove the ink overlaps.
-  for (const svg of pane.querySelectorAll('svg')) {
-    if (!visible(svg) || svg.closest('foreignObject')) continue;
-    const g = svg.getBoundingClientRect(),
-      clip = getComputedStyle(svg).overflow !== 'visible';
-    const seen = [];
-    for (const label of svg.querySelectorAll('text')) {
-      if (label.ownerSVGElement !== svg || !visible(label) || getComputedStyle(label).opacity === '0') continue;
-      const rect = label.getBoundingClientRect(),
-        text = label.textContent.trim();
-      if (!text || rect.width < 1 || rect.height < 1) continue;
-      if (
-        clip &&
-        (rect.left < g.left - 2 || rect.right > g.right + 2 || rect.top < g.top - 2 || rect.bottom > g.bottom + 2)
-      ) {
-        labels.push({
-          type: 'svg-edge',
-          text,
-          svg: svg.getAttribute('class'),
-          excess: Math.ceil(
-            Math.max(g.left - rect.left, rect.right - g.right, g.top - rect.top, rect.bottom - g.bottom),
-          ),
-        });
-      }
-      if (rect.left < -2 || rect.right > width + 2)
-        labels.push({ type: 'screen-edge', text, excess: Math.ceil(Math.max(-rect.left, rect.right - width)) });
-      for (const prior of seen) {
-        if (prior.text === text) continue;
-        const x = Math.min(rect.right, prior.rect.right) - Math.max(rect.left, prior.rect.left);
-        const y = Math.min(rect.bottom, prior.rect.bottom) - Math.max(rect.top, prior.rect.top);
-        const fraction = (x * y) / Math.min(rect.width * rect.height, prior.rect.width * prior.rect.height);
-        if (x > 2 && y > 2 && fraction > 0.35)
-          labels.push({ type: 'overlap', text: [prior.text, text], fraction: Number(fraction.toFixed(2)) });
-      }
-      seen.push({ text, rect });
-    }
-  }
-  if (diagram && (!visual || visual.getBoundingClientRect().height < 4)) add('missing-diagram', diagram);
-  if (pane.dataset.taskPane === 'operation' && visual && nav && visual.getBoundingClientRect().bottom > next.parentElement.getBoundingClientRect().top + 2) {
-    add('diagram-under-navigation', { bottom: visual.getBoundingClientRect().bottom, toolbar: next.parentElement.getBoundingClientRect().top });
-  }
-  const mathFonts = [...document.fonts]
-    .filter((f) => f.status === 'loaded' && f.family.startsWith('KaTeX'))
-    .map((f) => f.family);
-  if (equations.length && !mathFonts.length) add('missing-font', 'KaTeX');
-  const walk = pane.querySelector('.example-walkthrough');
-  return {
-    kind,
-    pane: pane.dataset.taskPane,
-    stage: walk?.dataset.step ?? pane.querySelector('[data-stage]')?.dataset.stage,
-    equations: equations.length,
-    shapes,
-    graphSelector,
-    targets,
-    overlap,
-    failures,
-    ...(labels.length ? { labels: labels.slice(0, 12) } : {}),
-  };
-}
 function summary() {
   return {
-    engine: 'WebKit',
+    engine: desktop?'Chromium':'WebKit',
     version: browser.version(),
-    device: 'iPhone 13',
+    device: desktop?'Desktop':'iPhone 13',
     viewport: contextOptions.viewport,
     base,
     subject: subject ?? 'all',
     expectedLessons: inventory.length,
     expectedExamples,
+    fullWalk,rateAfterHint,reducedMotion,
+    ratings:results.reduce((sum,r)=>sum+(r.ratings?.length??0),0),
+    guided:results.reduce((sum,r)=>sum+(r.guided?.length??0),0),
+    practice:results.reduce((sum,r)=>sum+(r.practice?.length??0),0),
+    finish:results.filter(r=>r.finish==='help').length,
     lessonCount: completed.size,
     entries: results.filter((r) => r.entry).length,
     examples: results.reduce((a, r) => a + r.exampleCount, 0),
     states: results.reduce((a, r) => a + r.states.length, 0),
+    workedSteps: results.reduce((total,r)=>total+r.states.filter(s=>s.worked&&!s.worked.diagram).length,0),
     examplesWithDiagrams: results.reduce((a, r) => a + r.visualExamples, 0),
     problemStates: results.reduce((a, r) => a + r.states.filter((s) => s.failures.length).length, 0),
     capturedTypes: captures.size,
@@ -279,6 +145,9 @@ async function worker() {
   async function newPage() {
     if (page) await page.close().catch(() => {});
     page = await context.newPage();
+    await page.addInitScript(installFillCheck);
+    await page.addInitScript(installPictureWait);
+    if(fullWalk)await page.addInitScript(()=>localStorage.removeItem('mathcanvas.math2.progress.v1'));
     page.setDefaultTimeout(8500);
     page.on('pageerror', (err) => errors.push({ slug: active, type: 'browser', message: err.message }));
     page.on('response', (r) => {
@@ -289,7 +158,12 @@ async function worker() {
   await newPage();
   let used = 0;
   const settle = () =>
-    page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    page.evaluate(async () => {
+      const frame=()=>new Promise(done=>requestAnimationFrame(done));
+      await frame();
+      await window.waitForVisiblePictures();
+      await frame();
+    });
   async function readPane() {
     return page.locator(activeSelector).getAttribute('data-task-pane');
   }
@@ -313,9 +187,14 @@ async function worker() {
       if (used && used % 30 === 0) await newPage();
       used++;
       active = lesson.slug;
-      const row = { slug: lesson.slug, states: [], exampleCount: 0, visualExamples: 0 };
+      const row = { slug: lesson.slug, reducedMotion, states: [], exampleCount: 0, visualExamples: 0 };
       results.push(row);
-      const formula = formulaCorrespondence[lesson.slug];
+      const data=bankLessons.get(lesson.slug);
+      const exercises=questions.get(lesson.slug);
+      const {warmup,practice,pairs,basicsEntry}=lessonPath(data,exercises,false);
+      const intro=expectedIntroduction(data,basicsEntry);
+      if(fullWalk){row.guided=[];row.practice=[];}
+      if(rateAfterHint)row.ratings=[];
       async function disclosedVisuals(kind) {
         const disclosures = page.locator(activeSelector + ' details:visible');
         const count = await disclosures.count();
@@ -329,18 +208,37 @@ async function worker() {
             ))
           )
             continue;
-          const summary = details.locator(':scope > summary').first();
-          await summary.evaluate((el) => el.click());
-          await settle();
-          await inspect(kind + '-details-' + i);
-          await summary.evaluate((el) => el.click());
-          await settle();
+          // Opening the full solution can move a graph's own details into it.
+          // In point-distance that changes the order of visible summaries.
+          // Close the one we opened before testing the next worked step.
+          const summary = await details.locator(':scope > summary').first().elementHandle();
+          try {
+            for (const open of [true, false]) {
+              await summary.evaluate((el, expected) => {
+                if (!el.isConnected || el.parentElement.open === expected) {
+                  throw Error('Unexpected disclosure state for ' + el.textContent);
+                }
+                el.click();
+              }, open);
+              await settle();
+              const toggled = await summary.evaluate((el, expected) =>
+                el.isConnected && el.parentElement.open === expected, open);
+              if (!toggled) throw Error('Disclosure did not toggle at ' + kind + ' / ' + i);
+              if (open) await inspect(kind + '-details-' + i);
+            }
+          } finally {
+            await summary.dispose();
+          }
         }
       }
       async function inspect(kind, diagram) {
         await page.evaluate(() => document.fonts.ready);
         const s = await page.evaluate(inspectDisplay, { kind, diagram });
         const { targets, graphSelector, ...state } = s;
+        if(fullWalk&&s.slot&&row.states[0]?.slot&&s.slot.some((v,i)=>Math.abs(v-row.states[0].slot[i])>2))
+          state.failures.push({type:'primary-moved',detail:[row.states[0].slot,s.slot]});
+        const current=s.reading??s.formulaStep;
+        if(current)state.failures.push(...checkIntroductionStep(intro,Number(kind.slice('basics-'.length)),current));
         row.states.push(state);
         const keys = s.shapes.map((v) => kind.split('-')[0] + '-' + v);
         if (s.labels?.length) keys.push('labels-' + lesson.slug + '-' + s.labels[0].type);
@@ -372,6 +270,51 @@ async function worker() {
           await writeFile(outputPath('captures.json'), JSON.stringify(Object.fromEntries(captures)));
         }
         return s;
+      }
+      async function inspectQuestions(task,items) {
+        const group=task.startsWith('guided')?'guided':task;
+        const current=page.locator(activeSelector+' .question:visible');
+        for(const question of items){
+          if((await readPane())!==task)throw Error('Expected '+task+' at '+question.id);
+          const id=await current.getAttribute('data-question-id');
+          if (id!==question.id) throw Error('Expected '+question.id+', found '+id);
+          row[group].push(id);
+          const prefix=group+'-'+row[group].length;
+          const prompt=await inspect(prefix);
+          if(group==='practice'&&rateAfterHint){
+            const previous=row.practice.at(-2);
+            if(!!prompt.pause!==row.ratings.includes(previous))
+              throw Error('Unexpected pause action after '+previous+' before '+id);
+          }
+          // Use a hint so simulated self-assessments cannot create
+          // independent successes. The default run still reveals the answer.
+          const rate=rateAfterHint && question.kind==='paper';
+          if(rate){
+            await current.getByRole('button',{name:'ヒント',exact:true}).evaluate(button=>button.click());
+            await settle();
+            await step();
+          }else if(question.kind==='paper'){
+            await current.getByRole('button',{name:'解答を見る',exact:true}).evaluate(button=>button.click());
+            await settle();
+          }else await step();
+          let rated=false;
+          for(let i=0;(await readPane())===task&&(await current.getAttribute('data-question-id'))===id;i++){
+            if(i>=24)throw Error('Solution did not advance '+id);
+            if(rated)throw Error('Repeated the answer after self-assessment '+id);
+            await inspect(prefix+'-solution-'+i);
+            if(rate){
+              const label=await current.locator('.step-next:visible').textContent();
+              if(label==='自力で解けた')throw Error('Missed hint '+id);
+              rated=label==='説明で解けた';
+            }
+            await step();
+          }
+          if(rate){
+            if(!rated)throw Error('Missing self-assessment '+id);
+            row.ratings.push(id);
+          }
+        }
+        if((await readPane())===task)throw Error('Unexpected extra question in '+task);
       }
       async function inspectOperation() {
         if ((await readPane()) !== 'operation') return;
@@ -405,8 +348,28 @@ async function worker() {
         });
         await settle();
         row.entry = (await inspect('entry')).pane;
-        if (!(subjectOf(lesson) === '数学B' && lesson.section === '章末確認' && lesson.examples.length)) {
-          if ((await readPane()) !== 'basics') await jump('basics', 'basics');
+        // Compare the actual controls and question IDs. A URL jump to
+        // #basics would silently bypass an early application or broken exit.
+        const expectedChecks=preparationChecks(lesson.slug);
+        row.prepare=[];
+        row.warmup=[];
+        for (const check of expectedChecks) {
+          const current=page.locator('[data-task-pane="prepare"]:visible .review-check');
+          const id=await current.getAttribute('data-check-id');
+          if(id!==check.id)throw Error('Expected preparation '+check.id+', found '+id);
+          row.prepare.push(id);
+          await current.locator('.option').nth(check.correct).evaluate(button=>button.click());
+          await settle();
+          await step();
+          await inspect('preparation-'+row.prepare.length);
+          await step();
+        }
+        await inspectQuestions('warmup',warmup);
+        row.afterEntry=await readPane();
+        const startsWithExample=basicsEntry==='example-0';
+        if(row.afterEntry!==basicsEntry)
+          throw Error('Unexpected first explanation '+row.afterEntry);
+        if (!startsWithExample) {
           const tabs = page.locator(
             activeSelector + ' .unit-stages button:visible,' + activeSelector + ' .rotation-stages button:visible',
           );
@@ -420,29 +383,82 @@ async function worker() {
             await tabs.first().evaluate((b) => b.click());
             await settle();
           }
-          for (let i = 0; (await readPane()) === 'basics'; i++) {
+          const stops = drawingStops(lesson.slug);
+          let i = 0;
+          for (; (await readPane()) === 'basics'; i++) {
             if (i >= 24) throw Error('Basic path did not reach an example');
-            const stepData = formula?.steps[i];
-            await inspect('basics-' + i, stepData?.diagram?.kind);
-            if (!formula || i === formula.steps.length - 1) await disclosedVisuals('basics-' + i);
+            if (stops) {
+              if (!stops[i]) throw Error('Drawing did not advance after the last stage');
+              const pane = page.locator(activeSelector);
+              await pane.locator(stops[i]).waitFor({ timeout: 20000 });
+              await pane.locator('.step-next:visible').filter({ hasText: /^次へ$/ }).waitFor();
+              await settle();
+            }
+            // Count the labels that appear only at the end. Some diagrams
+            // use a stage from the lesson data rather than the step number.
+            const expected = intro.steps[i];
+            if (intro.mode==='formula' && reducedMotion==='no-preference') {
+              const readout = page.locator(activeSelector + ' .formula-correspondence-readout');
+              await readout.locator('[data-changing]').waitFor({state:'detached'});
+              if (expected?.diagram?.startsWith('mc-')) {
+                await readout.locator(`.math-c-figure[data-position="${expected.diagramStage}"]`).waitFor();
+              }
+              if (expected?.diagram === 'm1-data-tail') {
+                await readout.locator('.m1-data-tail svg[data-time="1"]').waitFor();
+              }
+            }
+            await inspect('basics-' + i, expected?.diagram);
+            if (intro.mode!=='formula' || i === intro.steps.length - 1) await disclosedVisuals('basics-' + i);
             await step();
           }
+          if (stops && i !== stops.length) throw Error('Drawing ended at ' + i + ' / ' + stops.length);
         }
+        const mode=observedIntroduction(row);
+        if(mode!==intro.mode)throw Error('Expected introduction '+intro.mode+', got '+mode);
+        const read=row.states.filter(s=>s.reading||s.formulaStep).length;
+        if(read!==intro.steps.length)throw Error(mode+' path ended at '+read+' / '+intro.steps.length);
         await inspectOperation();
         for (let i = 0; i < lesson.examples.length; i++) {
           const id = 'example-' + i;
+          if (fullWalk&&(await readPane())!==id)throw Error('Expected '+id+', got '+await readPane());
           if ((await readPane()) !== id) await jump(i === 0 ? 'first-example' : 'example-' + (i + 1), id);
           let hadDiagram = false;
+          const frames=[];
           for (let n = 0; (await readPane()) === id; n++) {
             if (n >= 30) throw Error('Example action did not advance');
             const s = await inspect('example-' + i + '-' + n);
+            frames.push(s.worked);
             hadDiagram ||= s.shapes.length > 0;
             if (n === 0) await disclosedVisuals('example-' + i);
             await step();
           }
+          const mismatches=checkExampleReading(data.examples[i],frames);
+          if(mismatches.length)row.states.at(-1).failures.push(...mismatches);
           row.exampleCount++;
           if (hadDiagram) row.visualExamples++;
           await inspectOperation();
+          if(fullWalk&&data.guidedAfterExamples&&pairs[i].length){
+            await inspectQuestions('guided-'+i,pairs[i]);
+            await inspectOperation();
+          }
+        }
+        if(fullWalk){
+          if(!data.guidedAfterExamples)
+            await inspectQuestions('guided-all',exercises.filter(q=>q.stage==='guided'));
+          await inspectQuestions('practice',practiceForGroup(data,firstPracticeGroup(data),practice));
+          const finish=await readPane();
+          if(finish!=='help')throw Error('Did not finish the main path');
+          if(!await page.locator('main ~ footer').isVisible())throw Error('Missing footer at the lesson summary');
+          const ids=[...row.warmup,...row.guided,...row.practice];
+          const attempts=await page.evaluate(()=>JSON.parse(localStorage.getItem('mathcanvas.math2.progress.v1')??'{"attempts":[]}').attempts);
+          if(attempts.some(a=>a.outcome==='independent')||ids.some(id=>!attempts.some(a=>a.exerciseId===id)))
+            throw Error('Unexpected exercise history after viewing solutions');
+          for(const id of row.ratings??[]){
+            const saved=attempts.filter(a=>a.exerciseId===id);
+            if(saved.length!==1||saved[0].outcome!=='assisted'||saved[0].method!=='self')
+              throw Error('Wrong self-assessment record '+id);
+          }
+          row.finish=finish;
         }
         completed.add(lesson.slug);
       } catch (e) {
@@ -477,6 +493,7 @@ try {
   const checked = summary();
   console.log(JSON.stringify(checked));
   if (
+    (fullWalk && checked.finish !== checked.expectedLessons) ||
     checked.errorCount ||
     checked.problemStates ||
     checked.lessonCount !== checked.expectedLessons ||

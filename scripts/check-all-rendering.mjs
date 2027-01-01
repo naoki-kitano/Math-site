@@ -1,3 +1,4 @@
+import {installPictureWait,watchOpeningPicture} from "./picture-ready.mjs";
 import {createRequire} from 'node:module';
 import {mkdir,readdir,readFile,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -38,6 +39,8 @@ try{
  await Promise.all(Array.from({length:Number(process.env.MATHCANVAS_WORKERS??3)},async()=>{
   const mobile=engine==='webkit'&&widths.every(width=>width<=600);
   const page=await browser.newPage({isMobile:mobile,hasTouch:mobile});let errors=[],failedAssets=[];
+  await page.addInitScript(installPictureWait);
+  await page.addInitScript(watchOpeningPicture);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource:'))errors.push(m.text());});
   page.on('response',r=>{if(r.status()>=400&&['stylesheet','script','font'].includes(r.request().resourceType()))failedAssets.push(r.url());});
@@ -47,12 +50,13 @@ try{
     await page.setViewportSize({width,height:width===320?568:width===390?844:900});
     const response=await page.goto(base+path+(path==='/'?'':'.html'),{waitUntil:'load',timeout:60000});
     if(lessonPaths.has(path)){
-     await page.locator('.task-pane:visible').first().waitFor();
-     await page.waitForFunction(()=>!document.body.innerText.includes('練習を読み込んでいます'));
+     await page.locator('main:not([data-resolving-lesson]) .task-pane:visible').first().waitFor();
+     await page.locator('.task-pane:visible .step-next:visible').first().waitFor();
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     }
     // Some lessons initially show only prose; their formulas are in closed details.
     // Explicitly test the bundled font rather than assuming it was already used.
-    await page.evaluate(async()=>{await document.fonts.load('16px KaTeX_Main','1');await document.fonts.ready;});
+    await page.evaluate(async()=>{await window.waitForVisiblePictures();await document.fonts.load('16px KaTeX_Main','1');await document.fonts.ready;});
     const state=await page.evaluate(()=>{
      const raw=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
      while(walker.nextNode()){
@@ -64,7 +68,17 @@ try{
     });
     if(lessonPaths.has(path)){
      state.title=await page.locator('h1').innerText();
+     // The status may be shorter than one frame with a primed cache.
+     // Read the initial markup to know which panes need a real picture.
+     const html=await readFile('dist/client'+path+'.html','utf8');
+     state.opening=await page.evaluate(()=>window.openingPicture);
+     state.opening.expected=html.includes('data-picture-loading=');
      state.panes=await page.locator('.task-pane:visible').count();
+     state.primary=await page.locator('.task-pane:visible .step-next:visible').evaluateAll(controls=>{
+       if(controls.length!==1)return false;
+       const [button]=controls,r=button.getBoundingClientRect();
+       return !button.disabled&&r.top>=0&&r.bottom<=innerHeight+1&&button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+     });
     }
     if(subjectRoutes.includes(path)){
      state.listed=await page.locator('.lesson-tile').evaluateAll(tiles=>tiles.map(tile=>({
@@ -72,11 +86,14 @@ try{
       title:tile.querySelector('h3').innerText,
      })));
     }
-    const correctLesson=!lessonPaths.has(path)||(state.panes===1&&!!state.title);
+    const correctLesson=!lessonPaths.has(path)||(state.panes===1&&state.primary&&!!state.title
+      &&(!state.opening.expected||state.opening.ready)
+      &&(!state.opening.expected||!state.opening.blank)&&!state.opening.lost&&!state.opening.early&&!state.opening.vanished);
     const fitsWidth=await page.evaluate(expected=>document.documentElement.scrollWidth<=expected+1,width);
     const ok=correctLesson&&fitsWidth&&response.status()===200&&!state.raw.length&&!state.mathErrors&&!state.overflow&&!errors.length&&!failedAssets.length&&(!state.formulas||state.font)&&(!state.needsMathFont||state.mathFont);
     results.push({path,width,status:response.status(),...state,errors:[...errors],failedAssets:[...failedAssets],ok});
    }catch(e){results.push({path,width,ok:false,error:String(e)});}
+   if(!results.at(-1).ok)console.error('Rendering failure',path,width,results.at(-1).opening??results.at(-1).error);
    if(results.length%50===0)console.log(JSON.stringify({checked:results.length,total:jobs.length,failures:results.filter(r=>!r.ok).length}));
   }
   await page.close();
@@ -91,5 +108,5 @@ try{
   }
  }
  console.log(JSON.stringify({checked:results.length,failures:results.filter(r=>!r.ok)}));
- assert.ok(results.every(r=>r.ok),'See outputs/site-audit/render-audit.json');
+ assert.ok(results.every(r=>r.ok),'See '+filePath.join(output,'render-audit.json'));
 }finally{await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}

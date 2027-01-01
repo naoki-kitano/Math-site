@@ -1,3 +1,5 @@
+import {loadContent as loadDecisions} from "../scripts/content-module.mjs";
+const {mathOneDecisions: decisions,chapterVariants}=await loadDecisions("math1-chapter-decisions");
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -54,7 +56,15 @@ test('chapter check explicitly retains all families and all selected variants',(
   assert.ok(c.sourceIds.length>=2);
   for(const id of c.sourceIds){
    const source=es.find(e=>e.id===id);
-   assert.ok(exercises.some(e=>e.lesson===check.slug&&e.family===c.checkFamily&&e.prompt===source.prompt&&['practice','review'].includes(e.stage)),id);
+   const familyItems=exercises.filter(e=>e.lesson===check.slug&&e.family===c.checkFamily&&['practice','review'].includes(e.stage));
+   const item=familyItems[c.sourceIds.indexOf(id)];
+   const first=(decisions[c.checkFamily]??chapterVariants[c.checkFamily])&&item===familyItems.find(e=>e.stage==='practice');
+   if(first){
+    const transfer=decisions[c.checkFamily]??chapterVariants[c.checkFamily];
+    assert.equal(item.prompt,transfer.prompt,id);
+    assert.equal(item.answer,transfer.answer,id);
+    assert.notEqual(item.prompt,source.prompt,id);
+   }else assert.equal(item.prompt,source.prompt,id);
   }
  }
 });
@@ -85,26 +95,47 @@ test('method-choice answers include the chosen method and why, not only a hint',
   assert.match(e.answer,/から|ので/);assert.match(e.answer,/定理|性質|定義/);
  }
 });
-const {mathOneTrigFigures:figures,mathOneTrigCoordinateFigures:coordinates}=await import(moduleURL(new URL('../app/components/MathOneTrigDiagrams.tsx',import.meta.url)));
+const {coordinateFigure,circleFigure}=await import(moduleURL(new URL('../app/components/Math1TrigDiagram.tsx',import.meta.url)));
 const {math1TrigTables:tables}=await import(moduleURL(new URL('../app/content/math1-trig-tables.ts',import.meta.url)));
 test('all ordinary examples have diagrams, real right angles and circle coordinates',()=>{
- for(const {lesson}of topics)lesson.examples.forEach((_,i)=>assert.ok(figures[lesson.slug]?.[i]||coordinates[lesson.slug]?.[i],lesson.slug+'/'+i));
- for(const fs of Object.values(figures))for(const f of fs){
-  assert.ok(f.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
-  for(const [i,j,k]of f.right??[]){
-   const a=f.points[i],o=f.points[j],b=f.points[k];
-   assert.ok(Math.abs((a.x-o.x)*(b.x-o.x)+(a.y-o.y)*(b.y-o.y))<1e-9,f.title);
+ for(const {lesson}of topics)lesson.examples.forEach((e,i)=>assert.ok(e.steps.some(s=>s.drawing),lesson.slug+'/'+i));
+ // Check both the starting and final view of the actual labels, projections
+ // and angles rendered in worked examples, not an unused diagram fallback.
+ const modes=slug=>topics.find(t=>t.lesson.slug===slug).lesson.examples.map(e=>e.steps.flatMap(s=>s.drawing?[s.drawing.task.mode]:[]));
+ assert.deepEqual(modes('m1-trig-coordinates'),[['point'],['peak']]);
+ assert.deepEqual(modes('m1-trig-relations'),[['sign'],['sin60','cos30'],['reflection']]);
+ assert.deepEqual(modes('m1-equal-sines'),[['height'],['abscissa']]);
+ // Check the existing static versions for theory and reference cards too.
+ for(const view of [['example-point',0],['peak',0],['sign',0,1],['reflection',0,1],['equal',0,1,2,4]]){
+  if(!view)continue;
+  const [kind,...stages]=view;
+  for(const stage of stages){
+   const {points,edges,angle,circle}=coordinateFigure(kind,stage);
+   const [west,east,south,north,o,p]=points;
+   assert.ok(west.x<0&&east.x>0&&south.y<0&&north.y>0);
+   assert.equal(east.label,'x');assert.equal(north.label,'y');
+   assert.deepEqual([o.label,o.x,o.y],['O',0,0]);
+   assert.ok(circle.half);
+   const onCircle=q=>assert.ok(q.y>=0&&Math.abs(Math.hypot(q.x,q.y)-circle.r)<1e-9);
+   onCircle(p);
+   if(angle){
+    assert.deepEqual([angle.vertex,angle.a,angle.b],[4,1,5],'from positive x to OP');
+    assert.ok(p.y>0);
+   }
+   for(const q of points)if(q.label)katex.renderToString(q.label,{throwOnError:true,strict:'error'});
+   for(const edge of edges)assert.ok(points[edge.a]&&points[edge.b]);
+   if(kind==='example-point')assert.deepEqual([p.x,p.y,circle.r],[-3,4,5]);
+   if(kind==='peak')assert.deepEqual([p.x,p.y],[0,1]);
+   if(kind==='reflection'||(kind==='equal'&&stage<=1)){
+    onCircle(points[6]);assert.equal(p.x,-points[6].x);assert.equal(p.y,points[6].y);
+   }
+   if(kind==='sign'){
+    assert.equal(p.y,3/5);assert.equal(p.x,-4/5);
+    assert.equal(points[6].label,stage===0?'x<0':String.raw`-\tfrac45`);
+   }
   }
-  if(f.circle)for(const p of f.points.filter(p=>p.label!=='O'))assert.ok(Math.abs(Math.hypot(p.x-f.circle.x,p.y-f.circle.y)-f.circle.r)<1e-9,f.title);
-  for(const p of f.points)katex.renderToString(p.label,{throwOnError:true,strict:'error'});
-  for(const e of f.edges)if(e.label)katex.renderToString(e.label,{throwOnError:true,strict:'error'});
  }
- for(const fs of Object.values(coordinates))for(const f of fs){
-  assert.equal(f.axisLabels,true);
-  assert.match(f.axisDescription,/正の向きから反時計回り/);
-  for(const p of f.points)assert.ok(Math.abs(Math.hypot(p.x,p.y)-f.arcs[0].r)<1e-9);
- }
- walk([figures,coordinates,tables],(text)=>{
+ walk([tables],(text)=>{
   for(const [,tex]of text.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error'});
  });
 });
@@ -112,6 +143,61 @@ test('degree tables have rectangular rows and the undefined tangent is explicit'
  for(const ts of Object.values(tables))for(const t of ts)for(const row of t.rows)assert.equal(row.length,t.headers.length);
  assert.ok(tables['m1-trig-relations'][0].rows.some(row=>row[0]==='$90^\\circ$'&&row[3]==='定義されない'));
 });
+test('trig diagrams select the sides used, including inverse and complementary ratios',()=>{
+ const diagrams=slug=>topics.find(t=>t.lesson.slug==="m1-"+slug).lesson.examples.map(e=>
+   e.steps.filter(s=>s.drawing).map(s=>s.drawing.task.mode));
+ assert.deepEqual(diagrams("special-angles"),[["sixty","thirty"],["diagonal"]]);
+ assert.deepEqual(diagrams("trig-sides-angles"),[["cosine"],["reverse"]]);
+ const space=topics.find(t=>t.lesson.slug==="m1-space-triangles").lesson.examples;
+ assert.deepEqual(space[0].steps.map(s=>s.drawing.task),[0,1].map(plane=>({sides:[12,16,15],plane})));
+ assert.deepEqual(diagrams("space-triangles")[1],["plan","align"]);
+ assert.deepEqual(diagrams("triangle-area"),[["inside"],["outside"]]);
+ assert.deepEqual(diagrams("measurement"),[["tower"],["survey"],["diagonal"]]);
+ assert.deepEqual(diagrams("triangle-choice"),[["choose"],["ray"]]);
+ const sinB=2*Math.sin(120*Math.PI/180)/Math.sqrt(6);
+ const acute=Math.asin(sinB)*180/Math.PI;
+ assert.ok(Math.abs(acute-45)<1e-10&&acute+120<180&&180-acute+120>180);
+});
+
+test('a common chord gives equal or supplementary angles according to the side of the chord',()=>{
+ const angle=(p,b,c)=>{
+  const x=b.x-p.x,y=b.y-p.y,u=c.x-p.x,v=c.y-p.y;
+  return Math.acos((x*u+y*v)/(Math.hypot(x,y)*Math.hypot(u,v)));
+ };
+ const {points:[,firstB,firstC]}=circleFigure(0);
+ for(let i=0;i<=3;i++){
+  const {points,circle:{r}}=circleFigure(i);
+  const [a,b,c,o,d]=points;
+  assert.deepEqual([b,c],[firstB,firstC]);
+  for(const p of points)if(p!==o)assert.ok(Math.abs(Math.hypot(p.x,p.y)-r)<1e-12);
+  assert.ok(Math.abs(Math.hypot(b.x-c.x,b.y-c.y)/Math.sin(angle(a,b,c))-2*r)<1e-12);
+  if(d){
+   assert.equal(b.x+d.x,0);assert.equal(b.y+d.y,0);
+   assert.ok(Math.abs(angle(c,b,d)-Math.PI/2)<1e-12);
+   const expected=i===3?Math.PI-angle(d,b,c):angle(d,b,c);
+   assert.ok(Math.abs(angle(a,b,c)-expected)<1e-12);
+  }
+ }
+});
+
+test('an introductory example must leave the coordinates, sign and angle decisions to the learner',()=>{
+ const {points:[,,,,,intro]}=coordinateFigure('coordinates',0);
+ const {points:[,,,,,ratio]}=coordinateFigure('identity',3);
+ const coordinates=`P(${intro.x},${intro.y})`;
+ const sine=String.raw`\sin\theta=${fraction(Math.round(5*ratio.y),5)}`;
+ const independent=exercises.filter(e=>e.stage==='practice'||e.stage==='guided');
+ assert.ok(independent.some(q=>q.family.endsWith('coordinate-ratios')));
+ assert.ok(independent.some(q=>q.family.endsWith('recover-cosine')));
+ const angles=independent.filter(q=>q.family.endsWith('cosine-angle-type'));
+ assert.ok(angles.some(q=>q.answer.includes('直角')));
+ for(const q of angles)assert.doesNotMatch(q.prompt,/a=5,b=3,c=4|a=5,b=4,c=3/,q.id);
+ for(const q of independent){
+  if(q.family.endsWith('coordinate-ratios'))assert.ok(!q.prompt.includes(coordinates),q.id);
+  if(q.family.endsWith('recover-cosine')&&q.prompt.includes('90^\\circ<\\theta'))
+   assert.ok(!q.prompt.includes(sine),q.id);
+ }
+});
+
 test('boundary repairs and alternates retain zero, unit sine and right SSA decisions',()=>{
  const get=id=>exercises.find(e=>e.id===id);
  for(const [id,family]of [
@@ -134,7 +220,9 @@ test('boundary repairs and alternates retain zero, unit sine and right SSA decis
 test('method choice is explained before calculation, sums carry units, and perpendicular planes are covered',()=>{
  for(const e of exercises.filter(e=>e.family.includes('choose-triangle-method')))assert.match(e.steps[0].text,/ので.*選びます/);
  for(const e of exercises.filter(e=>e.family==='survey-height')){
-  assert.match(e.answer,/H=\([^)]+\)\\,\\mathrm\{m\}/);
+  assert.match(e.answer,/H=(?:\d+(?:\.\d+)?|\([^)]+\))\\,\\mathrm\{m\}/);
+  assert.doesNotMatch(e.answer,/H=\(\d+(?:\.\d+)?\)/);
+  assert.match(e.steps[0].text,/h=\d+\\tan(?:30|45|60)\^\\circ=/);
   assert.match(e.steps[0].text,/メートル単位の数値/);
  }
  assert.match(lessons.find(l=>l.slug==='m1-space-triangles').introduction[3],/垂直.*90\^\\circ.*小さい方/);
@@ -150,4 +238,58 @@ test('sine-law and SSA numerical cases independently satisfy the given ratios an
   assert.equal(expected.length,t.candidates.length);
   expected.forEach((A,i)=>assert.ok(Math.abs(A-t.candidates[i])<1e-5));
  }
+});
+test('the same acute angle survives dilation and switching to B exchanges the side names',async()=>{
+ const {triangleAt,sideLabels}=await import(moduleURL(new URL('../app/lib/trig-sides.ts',import.meta.url)));
+ const {lesson,exercises:bank}=topics.find(t=>t.lesson.slug==='m1-trig-meaning');
+ const cases=bank.filter(e=>e.family==='similarity-ratio'||e.family==='trig-ratios');
+ assert.equal(cases.length,14);
+ const modes=new Set();
+ for(const item of [...lesson.examples,...cases]){
+  const drawing=item.steps[0].drawing;
+  assert.equal(drawing.kind,'right-triangle');
+  const task=drawing.task;
+  const {focus,opposite:o,adjacent:a,hypotenuse:h,scale}=task;
+  modes.add([focus,scale].join(':'));
+  if(scale===1){
+   assert.ok(item.prompt.replaceAll("$、$",",").includes(focus==='B'?`AC=${o},BC=${a},AB=${h}`:`BC=${o},AC=${a},AB=${h}`));
+   assert.ok(item.prompt.includes(`\\sin ${focus}`));
+  }else{
+   assert.ok(item.prompt.includes(`$${o},${a},${h}$`));
+   assert.ok(item.prompt.includes(`$${scale}$ 倍`));
+   assert.ok(item.steps[1].text.includes(String(scale*h)));
+  }
+  const first=triangleAt(task,0);
+  for(const t of [0,.19,.33,.5,.73,.8,1]){
+   const frame=triangleAt(task,t);
+   const {x,y,topX:u,topY:v,other:z,k,dir}=frame;
+   const positions=sideLabels(task,frame);
+   for(const [p,start,which] of [[positions.adjacent,x,-1],[positions.opposite,z,1]]){
+    assert.ok(which*dir*(p.x-u)>0,`leg beside ${focus}, not its reflection`);
+    assert.ok(0<p.x&&p.x<328&&0<p.y&&p.y<y);
+    const dx=u-start,dy=v-y;
+    const clearance=Math.abs((p.x-start)*dy-(p.y-y)*dx)/Math.hypot(dx,dy);
+    // Above the right angle, a length can be close to the imaginary
+    // continuation of a side without touching the actual segment.
+    if(p.y>v-18)assert.ok(clearance>=20);
+    if(k===scale&&scale>1){
+     const value=which===1?o:a;
+     const width=36+11*(String(value).length+String(value*scale).length);
+     assert.ok(width/2<=Math.min(p.x,328-p.x));
+     assert.ok(p.y<=v-18||clearance>=(width/2*Math.abs(dy)+13*Math.abs(dx))/Math.hypot(dx,dy)+4);
+    }
+   }
+   assert.equal(x,first.x);
+   assert.equal(y,first.y);
+   assert.equal(Math.sign(z-x),focus==='B'?-1:1);
+   assert.ok(v<y);
+   assert.ok(Math.abs((x-u)*(z-u)+(y-v)**2)<1e-8);
+   const check=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-10);
+   check(Math.hypot(u-x,v-y)/Math.abs(z-x),a/h);
+   check(Math.hypot(u-z,v-y)/Math.abs(z-x),o/h);
+   check((z-x)/(first.other-first.x),k);
+   if(t===0||t===1)check(k,t===0?1:scale);
+  }
+ }
+ assert.deepEqual(modes,new Set(['A:1','B:1','theta:2','theta:3']));
 });

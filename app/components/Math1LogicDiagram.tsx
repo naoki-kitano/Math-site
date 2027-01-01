@@ -1,4 +1,5 @@
 import {Formula,MathText} from './MathText';
+import {setIntro,setMembers,setName,setTex,type SetOperation} from "../content/math1-set-membership";
 const m=String.raw;
 const F=({tex}:{tex:string})=><Formula tex={tex}/>;
 function Card({label,tex,tone='',children}:{label:string;tex?:string;tone?:string;children?:React.ReactNode}){
@@ -24,8 +25,24 @@ function Sets({stage}:{stage:number}){
  </>;
 }
 function Operations({stage}:{stage:number}){
- const chosen=stage===0?[3]:stage===1?[1,2,3,4,5]:[4,5,6];
- return <><div className="m1-logic-definition"><p><MathText text={m`$U=\{1,2,3,4,5,6\}$`}/></p><p><MathText text={m`$A=\{1,2,3\}$、$B=\{3,4,5\}$`}/></p></div><div className="m1-logic-elements">{[1,2,3,4,5,6].map(x=><div className={`m1-logic-element ${chosen.includes(x)?'selected':''}`} key={x}><F tex={String(x)}/><small><MathText text={x===3?'$A$ と $B$':x<3?'$A$':x<6?'$B$':'どちらにも入らない'}/></small></div>)}</div><div className="m1-logic-result"><F tex={stage===0?m`A\cap B=\{3\}`:stage===1?m`A\cup B=\{1,2,3,4,5\}`:m`\overline A=\{4,5,6\}`}/></div></>;
+ const {u,a,b}=setIntro;
+ const op:SetOperation=stage===0?"intersection":stage===1?"union":"complement";
+ const omit=op==="complement";
+ const chosen=omit?setMembers(op,u,a).answer:setMembers(op,a,b).answer;
+ return <>
+  <div className="m1-logic-definition">
+    <F tex={m`U=${setTex(u)}`}/><F tex={m`A=${setTex(a)}`}/>{!omit&&<F tex={m`B=${setTex(b)}`}/>}
+  </div>
+  <div className="m1-logic-elements">{u.map(x=>{
+   const inA=a.includes(x),inB=b.includes(x);
+   const label=omit?(inA?'$A$ に入る':'$A$ に入らない')
+     :inA?(inB?'$A$ と $B$':'$A$ だけ'):inB?'$B$ だけ':'両方の外';
+   return <div className={`m1-logic-element ${chosen.includes(x)?'selected':''}`} key={x}>
+     <F tex={String(x)}/><small><MathText text={label}/></small>
+   </div>;
+  })}</div>
+  <div className="m1-logic-result"><F tex={setName(op)+"="+setTex(chosen)}/></div>
+ </>;
 }
 function Counterexample({stage}:{stage:number}){
  const good=stage===0;

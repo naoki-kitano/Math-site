@@ -1,14 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import ts from 'typescript';
+import {contentModule as moduleURL} from '../scripts/content-module.mjs';
 import katex from 'katex';
-const cache=new Map();
-function moduleURL(file){
- if(cache.has(file.href))return cache.get(file.href);
- const js=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/from\s+["'](\.\/[^"']+)["']/g,(_,p)=>'from '+JSON.stringify(moduleURL(new URL(p+'.ts',file))));
- const url='data:text/javascript;base64,'+Buffer.from(js).toString('base64');cache.set(file.href,url);return url;
-}
 const {mathAProbabilityTopics:topics,mathAChapter2Lessons:lessons,mathAChapter2Exercises:exercises}=await import(moduleURL(new URL('../app/content/matha-chapter2.ts',import.meta.url)));
 const {probabilityAudit}=await import(moduleURL(new URL('../app/content/matha-probability-questions.ts',import.meta.url)));
 test('probability covers fifteen lessons and every question has a matched alternate',t=>{
@@ -59,6 +52,63 @@ test('all probability text has valid and unescaped TeX',()=>{
    katex.renderToString(tex,{throwOnError:true,strict:'error'});
   }
  }
+});
+test('check a different event and a different intersection in independent work',()=>{
+ for(const q of exercises.filter(q=>q.family.endsWith("zero-one"))){
+  assert.doesNotMatch(q.prompt,/\$7\$ (?:以上|未満)/);
+  const [,k,op]=q.prompt.match(/目が \$(\d+)\$ (.*?)」/);
+  const n=[1,2,3,4,5,6].filter(t=>op==="以上"?t>=+k:op==="以下"?t<=+k:op==="未満"?t<+k:t>+k).length;
+  assert.ok(q.steps[0].text.includes(n===6?"=1$":n===0?"=0$":String.raw`\frac{1}{6}`),q.id);
+ }
+ for(const q of exercises.filter(q=>q.family.endsWith("disjoint")&&q.prompt.includes("倍数"))){
+  const [,n,,a,b]=[...q.prompt.matchAll(/\$(\d+)\$/g)].map(m=>+m[1]);
+  const overlap=Array.from({length:n},(_,i)=>i+1).filter(k=>!(k%a||k%b));
+  assert.notDeepEqual(overlap,[6],q.id);
+  assert.ok(q.steps[0].text.includes(overlap.length?`$${overlap.join(",")}$ が両方`:"排反です"),q.id);
+ }
+ const help=lessons.find(l=>l.slug==="ma-conditional-probability").supplements.find(h=>h.id==="zero-condition");
+ assert.match(help.text,/分母が正で分子が \$0\$.*\\frac\{0\}\{1\}=0/s);
+ assert.match(help.answer,/分母が \$0\$ になるため定義できません/);
+});
+test('test the denominator before deciding between undefined, zero and one',()=>{
+ for(const chapter of [false,true]){
+  const cases=exercises.filter(q=>q.family.endsWith("zero-condition")&&(q.lesson==="ma-probability-check")===chapter);
+  const outcomes=new Set();
+  for(const q of cases){
+   const [n,k]=[...q.prompt.matchAll(/\$(\d+)\$/g)].map(m=>+m[1]).slice(-2);
+   assert.ok(q.prompt.includes("等確率")&&q.steps.length===1,q.id);
+   // Changing only the size of the deck must not leave exactly the
+   // card already used to explain the zero numerator in the reminder.
+   if(k<=n)assert.notEqual(k,3,q.id);
+   const expected=k>n?"undefined":k%2?0:1;
+   outcomes.add(expected);
+   assert.ok(q.steps[0].text.includes(k>n?"分母が $0$":`\\frac{${expected}}{1}=${expected}`),q.id);
+  }
+  assert.ok(outcomes.has("undefined")&&outcomes.has(0));
+  if(!chapter)assert.ok(outcomes.has(1));
+ }
+});
+test('independence alone is insufficient and the expected value need not be paid',()=>{
+ const series=exercises.filter(q=>q.family==="binomial-condition"&&q.prompt.includes("各袋"));
+ assert.ok(series.length>=4);
+ const answers=new Set();
+ for(const q of series){
+  const [a,b,c,d]=[...q.prompt.matchAll(/\$(\d+)\$/g)].map(m=>+m[1]);
+  assert.ok(a+b!==c+d&&q.steps.length===1,q.id);
+  const same=a*d===c*b;
+  answers.add(same);
+  assert.ok(q.steps[0].text.includes(same?"使えます":"使えません"),q.id);
+ }
+ assert.equal(answers.size,2);
+ const outcomes=new Set();
+ for(const q of exercises.filter(q=>q.family==="mean-not-guarantee")){
+  const fixed=+q.prompt.match(/必ず \$(\d+)\$ 円/)[1],high=+q.prompt.match(/か \$(\d+)\$ 円/)[1];
+  const sure=q.prompt.includes("$A$ は必ず")?"A":"B";
+  outcomes.add(Math.sign(fixed-high/2));
+  assert.ok(q.steps.length===1&&q.answer.includes(`=${high/2}$ 円`)&&q.answer.endsWith(`$${sure}$ だけです。`),q.id);
+  assert.ok(q.answer.includes(fixed===high/2?"同じ":`$${fixed>high/2?sure:sure==="A"?"B":"A"}$ の方が大きく`),q.id);
+ }
+ assert.equal(outcomes.size,3);
 });
 test('chapter check retains formula boundaries, impossible condition and unequal box choice',()=>{
  const qs=exercises.filter(e=>e.lesson==='ma-probability-check'&&e.stage==='practice');

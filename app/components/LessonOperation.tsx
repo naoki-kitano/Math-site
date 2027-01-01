@@ -1,16 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { LessonOperation } from "../lib/lesson-operation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { LessonOperation, OperationOpening } from "../lib/lesson-operation";
 import { useStepAlignment } from "../lib/use-step-alignment";
 import LearningStepControls from "./LearningStepControls";
 import { MathText } from "./MathText";
-
-const motionQuery = "(prefers-reduced-motion: reduce)";
-function subscribeToMotion(callback: () => void) {
-  const media = window.matchMedia(motionQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
+import { useFigureMotion } from "../lib/use-figure-motion";
 
 type Props = {
   slug: string;
@@ -36,7 +30,8 @@ function OperationDrawing({
     if (from === stage) return;
     let frame: number;
     let start: number | undefined;
-    const duration = Math.max(180, Math.min(950, Math.abs(stage - from) * 800));
+    const pace = operation.duration ?? 800;
+    const duration = Math.max(180, Math.min(pace + 150, Math.abs(stage - from) * pace));
     const paint = (time: number) => {
       start ??= time;
       const elapsed = reduced ? 1 : Math.min(1, (time - start) / duration);
@@ -47,7 +42,7 @@ function OperationDrawing({
     };
     frame = requestAnimationFrame(paint);
     return () => cancelAnimationFrame(frame);
-  }, [stage, reduced]);
+  }, [stage, reduced, operation.duration]);
 
   return (
     <div
@@ -59,36 +54,30 @@ function OperationDrawing({
   );
 }
 
-export default function OperationPlayer({
-  slug,
+// Keep the same heading, math typesetting and controls while waiting
+// for a diagram, following a failed request and during playback.
+export function OperationPanel({
   operation,
-  onBack,
-  onContinue,
-  onProgressChange,
-}: Props) {
-  const [stage, setStage] = useState(0);
-  const [manualReduce, setManualReduce] = useState(false);
-  const systemReduce = useSyncExternalStore(
-    subscribeToMotion,
-    () => window.matchMedia(motionQuery).matches,
-    () => false,
-  );
-  const reduced = systemReduce || manualReduce;
+  slug,
+  stage = 0,
+  drawing,
+  children,
+}: {
+  operation: OperationOpening;
+  slug?: string;
+  stage?: number;
+  drawing: ReactNode;
+  children: ReactNode;
+}) {
   const panel = useRef<HTMLElement>(null);
-  const last = operation.frames.length - 1;
   useStepAlignment(panel, stage, true, true);
-
-  const go = (next: number) => {
-    setStage(next);
-    onProgressChange(next / last);
-  };
   return (
     <article
       ref={panel}
       className="panel lesson-operation"
       data-operation={slug}
-      data-stage={stage}
-      data-last={last}
+      data-stage={slug ? stage : undefined}
+      data-last={slug ? operation.frames.length - 1 : undefined}
     >
       <h2>
         <MathText text={operation.title} />
@@ -105,12 +94,35 @@ export default function OperationPlayer({
             </p>
           ))}
         </div>
-        <OperationDrawing
-          operation={operation}
-          stage={stage}
-          reduced={reduced}
-        />
+        {drawing}
       </div>
+      {children}
+    </article>
+  );
+}
+
+export default function OperationPlayer({
+  slug,
+  operation,
+  onBack,
+  onContinue,
+  onProgressChange,
+}: Props) {
+  const [stage, setStage] = useState(0);
+  const {system:systemReduce, reduced, setManual:setManualReduce} = useFigureMotion();
+  const last = operation.frames.length - 1;
+
+  const go = (next: number) => {
+    setStage(next);
+    onProgressChange(next / last);
+  };
+  return (
+    <OperationPanel
+      operation={operation}
+      slug={slug}
+      stage={stage}
+      drawing={<OperationDrawing operation={operation} stage={stage} reduced={reduced} />}
+    >
       <LearningStepControls
         onPrevious={stage > 0 ? () => go(stage - 1) : onBack}
         onNext={stage < last ? () => go(stage + 1) : onContinue}
@@ -119,12 +131,12 @@ export default function OperationPlayer({
         <label className="formula-reduced">
           <input
             type="checkbox"
-            checked={manualReduce}
+            checked={reduced}
             onChange={(event) => setManualReduce(event.target.checked)}
           />
           動きを減らす
         </label>
       )}
-    </article>
+    </OperationPanel>
   );
 }

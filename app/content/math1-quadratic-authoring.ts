@@ -1,6 +1,8 @@
-import {topic,type Skill,type Worked} from "./math1-topic";
+import {topic,answered,type Skill,type Worked} from "./math1-topic";
 export const m=String.raw;
 export const w=(prompt:string,answer:string,hint:string,working:string|string[]):Worked=>[prompt,answer,hint,Array.isArray(working)?working.join("\n\n"):working];
+// Only use solved when every branch of the working gives the answer.
+export const solved=(...args:Parameters<typeof w>):Worked=>answered(w(...args));
 export function num(n:number):string {
  if(Number.isInteger(n))return String(n);
  for(const d of [2,4,8,16])if(Number.isInteger(n*d))return `${n<0?"-":""}\\frac{${Math.abs(n*d)}}{${d}}`;
@@ -15,9 +17,8 @@ export const vertexForm=(a:number,h:number,k:number)=>`${a===1?"":a===-1?"-":num
 export const value=(a:number,b:number,c:number,x:number)=>a*x*x+b*x+c;
 export function quadraticTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep:Skill[]){
  const bank=topic(slug,title,description,intro,rule,skills,prep);bank.lesson.chapter="二次関数";
- // Practice renders the answer separately; do not repeat it as a second step.
+ // Mark only workings that already include their conclusion. Preserve all authored steps.
  bank.exercises.forEach(e=>{
-  e.steps=e.steps.slice(0,1);
   if(['signed-square','linear-substitution','evaluate','combine-values'].includes(e.family))e.answerInSteps=true;
  });
  return bank;
@@ -28,7 +29,7 @@ export function addRepairExamples(bank:ReturnType<typeof quadraticTopic>,family:
  for(const key of keys){
   const e=bank.exercises.find(e=>e.id===`${bank.lesson.slug}-${family}-${key}-v1`);
   if(!e)throw new Error(`Missing repair example ${family}/${key}`);
-  (supplement.additionalExamples??=[]).push({title:e.prompt,text:[...e.steps.map(s=>s.text),e.answer].filter((x,i,a)=>a.indexOf(x)===i).join("\n")});
+  (supplement.additionalExamples??=[]).push({title:e.prompt,text:[...e.steps.map(s=>s.text),...(e.answerInSteps?[]:[e.answer])].filter((x,i,a)=>a.indexOf(x)===i).join("\n")});
  }
 }
 function square(n:number):Worked{return w(m`$(${num(n)})^2$ を計算しなさい。`,m`$${num(n*n)}$。`,"括弧の中の数を二つ掛け合わせます。",m`$(${num(n)})^2=(${num(n)})(${num(n)})=${num(n*n)}$。`);}
@@ -37,8 +38,14 @@ export const squarePrep:Skill={id:"signed-square",title:"負の数を二乗す�
 export const substitutionPrep:Skill={id:"linear-substitution",title:"文字へ数を代入する",why:"代入は文字を数に置き換えることです。",sample:linear(2),items:[linear(-2),linear(0),linear(3)]};
 function readPoint(x:number,y:number):Worked{return w(m`点 $(${x},${y})$ の横座標と縦座標を答えなさい。`,m`横座標は $${x}$、縦座標は $${y}$。`,"座標は横、縦の順です。",m`$(x,y)$ の一番目を横、二番目を縦として読みます。`);}
 export const coordinatePrep:Skill={id:"coordinate-order",title:"横座標と縦座標",why:"座標の組は順序をもちます。",sample:readPoint(2,-1),items:[readPoint(-1,3),readPoint(0,-2),readPoint(4,0)]};
-function boundary(x:number,lo:number,hi:number):Worked{return w(m`$${lo}\le x<${hi}$ に $x=${x}$ は含まれますか。`,x>=lo&&x<hi?"含まれます。":"含まれません。", "左の境界は等号を含み、右の境界は含みません。",m`$${lo}\le${x}$ と $${x}<${hi}$ の両方を調べます。`);}
-export const boundaryPrep:Skill={id:"interval-membership",title:"区間の端を確かめる",why:"不等式を両方満たすかを調べ、等号の有無を保ちます。",sample:boundary(2,0,2),items:[boundary(0,0,3),boundary(3,0,3),boundary(1,-1,2)]};
+function boundary(x:number,lo:number,hi:number):Worked{
+ const inside=lo<=x&&x<hi;
+ return w(m`$${lo}\le x<${hi}$ に $x=${x}$ は含まれますか。`,inside?"含まれます。":"含まれません。",
+  "二つの不等号を分けて、等号が付く側を確かめましょう。",
+  inside?m`$${lo}\le${x}$ と $${x}<${hi}$ はどちらも成り立ちます。`:
+   x>=hi?m`右の条件 $${x}<${hi}$ が成り立ちません。`:m`左の条件 $${lo}\le${x}$ が成り立ちません。`);
+}
+export const boundaryPrep:Skill={id:"interval-membership",title:"区間の端を確かめる",why:"不等式を両方満たすかを調べ、等号の有無を保ちます。",sample:boundary(2,0,2),items:[boundary(0,0,4),boundary(4,0,4),boundary(1,-1,2)]};
 
 /** Keep the original terms when substituting: absent terms stay absent. */
 export function substituted(a:number,b:number,c:number,x:number):string{

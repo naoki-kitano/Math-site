@@ -1,3 +1,5 @@
+import {mathOneOpening} from "./math1-opening";
+import {addMathOneCheck} from "./math1-chapter-decisions";
 import {trigFoundationTopics} from "./math1-trig-foundations";
 import {trigExtensionTopics} from "./math1-trig-extension";
 import {triangleLawTopics} from "./math1-triangle-laws";
@@ -13,7 +15,7 @@ export const trigCheckSelection:Record<string,string[]>={
  "side-roles":["2","3","6"],pythagoras:["1","2"],
  "pythagoras-hypotenuse":["@pythagoras-1","@pythagoras-3"],"pythagoras-leg":["@pythagoras-2","@pythagoras-4"],
  "trig-ratios":["2","3","4"],"similarity-ratio":["2","3"],
- "special-ratio":["2","3","4","5","6","7","8"],"derive-special":["2","3"],
+ "special-ratio":["2","3","4","5","6","7","8"],"derive-special":["5","6"],
  "side-from-angle":["1","2","3","4","5","6","7","8"],"angle-from-ratio":["2","3","4"],"trig-approximation":["extra-1","extra-2"],
  "side-from-angle-numerator":["@side-from-angle-1","@side-from-angle-2","@side-from-angle-3","@side-from-angle-5","@side-from-angle-6","@side-from-angle-7"],
  "side-from-angle-denominator":["@side-from-angle-4","@side-from-angle-8"],
@@ -59,8 +61,7 @@ math1Chapter4Topics.forEach(({lesson,exercises},i)=>{
    const oldIndex=original?trigCheckSelection[original].findIndex(key=>e.id===`${lesson.slug}-${original}-${key}-v1`):-1;
    const id=oldIndex>=0?`${slug}-${lesson.slug}-${original}-${oldIndex+1}-v1`:`${slug}-${checkFamily}-${n+1}-v1`,stage=reviewOnly.has(e.id)?"review":"practice";
    if(original)legacyReviewGroups.set(id,slug+":"+lesson.slug+"-"+original);
-   math1TrigCheckExercises.push({...e,id,lesson:slug,stage,family:checkFamily,repair:checkFamily});
-   if(stage==="practice")groups[groupOf(i)].exerciseIds.push(id);
+   addMathOneCheck(math1TrigCheckExercises,groups[groupOf(i)],{...e,id,lesson:slug,stage,family:checkFamily,repair:checkFamily});
   });
  }
  for(const original of new Set(Object.values(originalFamilies))){
@@ -68,16 +69,13 @@ math1Chapter4Topics.forEach(({lesson,exercises},i)=>{
   if(repair)supplements.push({...repair,id:lesson.slug+"-"+original,title:lesson.title+"："+repair.title});
  }
 });
-function copy(e:Exercise,stage:"ready"|"guided",key:string){
+function copy(e:Exercise,stage:"ready",key:string){
  const c=math1TrigCoverage.find(c=>c.lesson===e.lesson&&c.family===e.family)!;
  const id=`${slug}-${stage}-${key}-v1`;
  math1TrigCheckExercises.push({...e,id,lesson:slug,stage,family:c.checkFamily,repair:c.checkFamily});return id;
 }
 math1Chapter4Topics[0].exercises.filter(e=>e.stage==="ready").forEach((e,i)=>copy(e,"ready",String(i+1)));
-const examples=[{bank:triangleChoice,index:0},{bank:trigApplicationTopics[2],index:0}].map(({bank,index},n)=>{
- const e=bank.lesson.examples[index],q=bank.exercises.find(q=>q.id===e.guidedIds[0])!;
- return {...e,id:`example-${n+1}`,guidedIds:[copy(q,"guided",String(n+1))]};
-});
+const examples=mathOneOpening(slug,math1TrigCheckExercises);
 export const math1TrigCheckLesson:Lesson={slug,title:"図形と計量の章末確認",chapter:"図形と計量",subject:"数学I",section:"章末確認",basicsTitle:"角・辺・図を結び付ける",description:"辺と角のどの組が分かれば、求めたい量に届くだろう？",introduction:["角に着目して、向かいの辺とはさむ二辺を区別します。角の範囲が変われば、三角比の符号や角の候補も変わります。","求めるものが辺・角・面積のどれかを確かめ、使える条件から方法を選びます。最後に三角形の成立、角の全候補、長さや面積の単位を確かめます。"],rule:"図と条件を対応させ、答えを元の問いに戻して確認します。",examples,guidedAfterExamples:true,supplements,practiceGroups:groups};
 export const math1Chapter4Lessons=[...math1Chapter4Topics.map(t=>t.lesson),math1TrigCheckLesson];
 export const math1Chapter4Exercises=[...math1Chapter4Topics.flatMap(t=>t.exercises),...math1TrigCheckExercises];

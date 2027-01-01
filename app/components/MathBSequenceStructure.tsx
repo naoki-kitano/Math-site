@@ -1,3 +1,4 @@
+import {indexDemo,arithmeticDemo,squareDemo,ratioDemo} from "../lib/sequence-intro";
 import {Formula} from "./MathText";
 
 const m = String.raw;
@@ -6,13 +7,20 @@ const M = ({tex}: {tex: string}) => <Formula tex={tex}/>;
 const Result = ({tex}: {tex: string}) => <div className="mb-seq-result"><M tex={tex}/></div>;
 
 function IndexedTerms({stage}: {stage: number}) {
-  const selected = stage === 0 ? 2 : 3;
-  return <><div className="mb-seq-indices">
-    <div className="mb-seq-cursor" style={{transform: `translateX(${selected * 100}%)`}}/>
-    {[1, 2, 3, 4].map(n => <div key={n} className="mb-seq-index">
-      <M tex={`a_{${n}}`}/><M tex={String(2 * n - 1)}/>
+  const {index:n,here,next,added,terms,formula,substitution}=indexDemo;
+  const selected=n+(stage?1:0);
+  return <><M tex={`a_n=${formula}`}/>
+  <div className="mb-seq-indices">
+    <div className="mb-seq-cursor" style={{transform: `translateX(${(selected-1)*100}%)`}}/>
+    {terms.map(({n:i,value})=><div key={i} className="mb-seq-index" data-selected={selected===i||undefined}>
+      <M tex={`a_{${i}}`}/>
+      <span data-add={stage===1&&i===n||undefined}><M tex={String(value)}/></span>
     </div>)}
-  </div><Result tex={stage === 0 ? "a_3=5" : m`a_{3+1}=7,\quad a_3+1=6`}/></>;
+  </div>
+  {stage===0?<Result tex={`a_{${n}}=${substitution}=${here}`}/>:<div className="mb-seq-comparison">
+    <M tex={`a_{${n}+1}=a_{${n+1}}=${next}`}/>
+    <M tex={`a_{${n}}+1=${here}+1=${added}`}/>
+  </div>}</>;
 }
 
 function Intervals({values, operations}: {values: number[]; operations: string[]}) {
@@ -32,6 +40,41 @@ function StaircaseSum({stage}: {stage: number}) {
   </svg><Result tex={stage ? m`2S_4=4\times5` : m`S_4=1+2+3+4`}/></>;
 }
 
+// Multiplying moves a term to the next column. In the weighted sum it is
+// the coefficient that stays the same, even though the exponent changes.
+function ShiftedSum({weighted, shifted}: {weighted: boolean; shifted: boolean}) {
+  const terms = weighted ? [1, 2, 3] : [1, 2, 4, 8];
+  const product = weighted ? terms : terms.map(t => 2 * t);
+  const difference = [...terms, 0].map((t, i) => t - (product[i - 1] ?? 0));
+  const row = (lower: boolean) => {
+    const label = lower ? (weighted ? "rS" : "2S=") : (weighted ? "S" : "S=");
+    return <div className={lower ? "mb-sum-row mb-product" : "mb-sum-row"} aria-hidden={lower && !shifted}>
+      <span className="mb-sum-label"><M tex={label}/></span>
+      {(lower ? product : terms).map((t, i) => {
+        const matched = !weighted && difference[lower ? i + 1 : i] === 0;
+        return <span key={i} className="mb-coefficient" data-cancels={matched || undefined}>
+          {!weighted && i > 0 && <span className="mb-plus"><M tex="+"/></span>}
+          <M tex={String(t)}/>
+        </span>;
+      })}
+    </div>;
+  };
+  return <div className="mb-shifted-sum" data-weighted={weighted} data-shifted={shifted}>
+    {weighted && <div className="mb-sum-row mb-powers">
+      <span/>{difference.map((_, i) => <M key={i} tex={i === 0 ? "r" : `r^{${i + 1}}`}/>)}
+    </div>}
+    {row(false)}
+    {row(true)}
+    <div className="mb-sum-outcome" aria-hidden={!shifted}>
+      {weighted && <div className="mb-sum-row mb-differences">
+        <span>差</span>{difference.map((t, i) => <M key={i} tex={String(t)}/>)}
+      </div>}
+      <Result tex={weighted
+        ? m`S-rS=r+r^2+r^3-3r^4`
+        : m`S-2S={\color{#176c82}1}-{\color{#925516}16}\ \Rightarrow\ S=15`}/>
+    </div>
+  </div>;
+}
 type StripKind = "geosum" | "weighted" | "cancel" | "reciprocals" | "partial";
 function AlignRows({kind, stage}: {kind: StripKind; stage: number}) {
   if (kind === "partial") {
@@ -47,21 +90,20 @@ function AlignRows({kind, stage}: {kind: StripKind; stage: number}) {
       <div className="mb-seq-difference" aria-hidden={stage === 0}><Result tex="S_4-S_3=a_4"/></div>
     </div>;
   }
-  const weighted = kind === "weighted", reciprocal = kind === "reciprocals";
-  const cancel = kind === "cancel" || reciprocal;
-  const first = reciprocal ? ["1", m`\frac12`, m`\frac13`, m`\frac14`] : weighted ? ["1", "2", "3"] : cancel ? ["b_1", "b_2", "b_3", "b_4"] : ["1", "2", "4", "8"];
-  const second = reciprocal ? [m`-\frac12`, m`-\frac13`, m`-\frac14`, m`-\frac15`] : weighted ? first : cancel ? ["-b_2", "-b_3", "-b_4", "-b_5"] : ["2", "4", "8", "16"];
-  const columns = weighted ? 4 : 5;
+  if (kind === "weighted" || kind === "geosum") {
+    return <ShiftedSum weighted={kind === "weighted"} shifted={stage > 0}/>;
+  }
+  const reciprocal = kind === "reciprocals";
+  const first = reciprocal ? ["1", m`\frac12`, m`\frac13`, m`\frac14`] : ["b_1", "b_2", "b_3", "b_4"];
+  const second = reciprocal ? [m`-\frac12`, m`-\frac13`, m`-\frac14`, m`-\frac15`] : ["-b_2", "-b_3", "-b_4", "-b_5"];
   const active = stage > 0;
-  const result = reciprocal ? m`S_4=1-\dfrac15` : weighted ? m`S-rS=r+r^2+r^3-3r^4` : cancel ? m`b_1-b_5` : m`S-2S=1-16`;
+  const result = reciprocal ? m`S_4=1-\dfrac15` : m`b_1-b_5`;
   return <>
-    <div className="mb-seq-lanes" style={{gridTemplateColumns: `repeat(${columns}, minmax(0,1fr))`}}>
-      {weighted && ["r", "r^2", "r^3", "r^4"].map((t, i) => <span key={t} style={{gridColumn: i + 1, gridRow: 1}} className="mb-seq-header"><M tex={t}/></span>)}
-      {first.map((t, i) => <span className={'mb-seq-tile' + (active && !weighted && i > 0 ? ' paired' : '')} key={'u'+i} style={{gridColumn:i+1, gridRow:2}}><M tex={t}/></span>)}
-      {second.map((t, i) => <span className={'mb-seq-tile lower' + (active && !weighted && i < second.length - 1 ? ' paired' : '')} key={'d'+i} style={{
+    <div className="mb-seq-lanes" style={{gridTemplateColumns:"repeat(5,minmax(0,1fr))"}}>
+      {first.map((t, i) => <span className={'mb-seq-tile' + (active && i > 0 ? ' paired' : '')} key={'u'+i} style={{gridColumn:i+1, gridRow:2}}><M tex={t}/></span>)}
+      {second.map((t, i) => <span className={'mb-seq-tile lower' + (active && i < second.length - 1 ? ' paired' : '')} key={'d'+i} style={{
         gridColumn: i + 1, gridRow: 3,
-        transform: active ? "translateX(100%)" : "translateX(0)",
-        opacity: !active && !cancel ? 0 : 1
+        transform: active ? "translateX(100%)" : "translateX(0)"
       }}><M tex={t}/></span>)}
     </div>
     {active && <Result tex={result}/>}
@@ -139,8 +181,8 @@ export default function MathBSequenceStructure({kind,stage,reduce}: {kind: strin
   let picture;
   switch (name) {
     case "indices": picture = <IndexedTerms stage={stage}/>; break;
-    case "gaps": picture = <Intervals values={stage ? [1,4,9,16] : [3,5,7,9]} operations={stage ? ["+3","+5","+7"] : ["+2","+2","+2"]}/>; break;
-    case "ratio": picture = <Intervals values={[2,-4,8,-16]} operations={Array(3).fill(m`\times(-2)`)}/>; break;
+    case "gaps": picture = <Intervals {...(stage?squareDemo:arithmeticDemo)}/>; break;
+    case "ratio": picture = <Intervals {...ratioDemo}/>; break;
     case "pairs": picture = <StaircaseSum stage={stage}/>; break;
     case "geosum": case "weighted": case "cancel": case "reciprocals": case "partial": picture = <AlignRows kind={name} stage={stage}/>; break;
     case "shell": picture = <CubeShell stage={stage}/>; break;

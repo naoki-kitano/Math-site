@@ -56,7 +56,11 @@ try{
     }
    }else{
     if(path==='/math-b')assert.equal(await page.locator('.lesson-tile').count(),44);
-    if(path==='/')assert.ok((await page.locator('.lesson-tile').first().innerText()).includes('二次関数'));
+    if(path==='/'){
+      const tiles=page.locator('.lesson-tile');
+      assert.equal(await tiles.first().locator('h2').innerText(),'中学数学');
+      assert.ok((await tiles.filter({has:page.getByRole('heading',{name:'数学I',exact:true})}).innerText()).includes('二次関数'));
+    }
     await page.screenshot({path:`outputs/mathb/${name}-${width}.png`});
    }
    // Survey repetitions, reset and record attribution are exercised by check-mathb-learning.mjs.

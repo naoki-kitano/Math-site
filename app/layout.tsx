@@ -2,22 +2,17 @@ import type { Metadata } from "next";
 import "katex/dist/katex.min.css";
 import "./learning.css";
 import "./appearance.css";
+import "./catalog.css";
 import "./matha-learning.css";
 import "./mathb-sequence.css";
 import "./mathb-society.css";
 import "./mathb-statistics.css";
 import { Header, Footer } from "./components/Shell";
-import { ProgressProvider } from "./components/Progress";
 import { sitePath } from "./lib/site-path";
-
 
 export const metadata: Metadata = {
   title: { default: "高校数学と中学の基礎 | MathCanvas", template: "%s | MathCanvas" },
   description: "数学I・A・II・B・III・Cと中学数学の基礎を、考え方と途中式が分かる例題・練習・復習で学ぶMathCanvas。",
-  icons: {
-    icon: sitePath("/favicon.svg"),
-    shortcut: sitePath("/favicon.svg"),
-  },
 };
 
 export default function RootLayout({
@@ -27,8 +22,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
+      <head>
+        {/* Streamed lesson metadata can arrive after the browser has requested /favicon.ico. */}
+        <link rel="icon" type="image/svg+xml" href={sitePath("/favicon.svg")} />
+      </head>
       <body>
-        <ProgressProvider><Header />{children}<Footer /></ProgressProvider>
+        <Header />{children}<Footer />
       </body>
     </html>
   );

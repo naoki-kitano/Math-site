@@ -42,9 +42,11 @@ export function Label({
   text,
   width = 48,
   color = ink,
+  clearLine = false,
 }: {
   at: Point;
   text: string;
+  clearLine?: boolean;
   width?: number;
   color?: string;
 }) {
@@ -58,7 +60,7 @@ export function Label({
       <div
         style={{ fontSize: 14, textAlign: "center", lineHeight: "22px", color }}
       >
-        <MathText text={text} />
+        <span style={clearLine?{backgroundColor:"white",paddingInline:2}:undefined}><MathText text={text} /></span>
       </div>
     </foreignObject>
   );

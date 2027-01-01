@@ -1,9 +1,11 @@
 import type {CSSProperties,ReactNode} from "react";
-import {MathText} from "./MathText";
+import {redInk as red,blueInk as ballBlue,blueFill} from "../lib/posterior";
+import {bagBalls,contentsAfterRed,drawFraction,drawPaths,firstTree,initialBag} from "../lib/draw-bag";
+import {usePosition} from "../lib/use-position";
+import {Formula,MathText} from "./MathText";
 
 const m=String.raw;
-const blue="#176c82",gold="#936114",red="#a94442",ink="#263c53";
-const ballBlue="#336da6";
+const blue="#176c82",gold="#936114",ink="#263c53";
 const grid=(columns:number):CSSProperties=>({display:"grid",gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gap:6,margin:"12px 0"});
 const cell=(active=false,color=blue):CSSProperties=>({padding:"7px 3px",textAlign:"center",border:`1.5px solid ${active?color:"#d5dfe8"}`,borderRadius:7,background:active?`${color}0c`:"transparent",minWidth:0});
 const frame:CSSProperties={margin:0};
@@ -15,83 +17,126 @@ function DieCards({kind,stage}:{kind:string;stage:number}){
  const inA=(v:number)=>union?v%2===0:independent?v%2===0:v>=3;
  const inB=(v:number)=>union?v%3===0:independent?(second?v%3===0:v%2===1):v%2===0;
  return <figure style={frame}>
-  <Caption><Math text={union?m`$A$：$2$ の倍数、$B$：$3$ の倍数`:independent?(second?m`$A$：偶数、$B$：$3$ の倍数`:m`$A$：偶数、$B$：奇数`):m`$1$～$6$ のカードで、$3$ 以上と分かったとき`}/></Caption>
+  {(union||independent)&&<Caption><Math text={union?m`$A$：$2$ の倍数、$B$：$3$ の倍数`:second?m`$A$：偶数、$B$：$3$ の倍数`:m`$A$：偶数、$B$：奇数`}/></Caption>}
   <div style={grid(union?6:3)}>{Array.from({length:n},(_,i)=>i+1).map(v=>{
-   const a=inA(v),b=inB(v),selected=union?(stage===0?a:stage===1?b:a||b):independent?a||b:(stage===0||a);
-   const color=a&&b?ink:a?blue:gold;
+   const a=inA(v),b=inB(v),selected=union?(stage===0?a:stage===1?b:a||b):independent?a||b:stage>0&&a;
+   const color=kind==='conditional'?(stage>=2&&b?blue:ink):a&&b?ink:a?blue:gold;
    return <div key={v} style={{...cell(selected,color),opacity:!union&&!independent&&stage>0&&!a ? .3 : 1}}>
     <Math text={`$${v}$`}/>
     {(union||independent)&&<div style={{fontSize:14,minHeight:23}}><Math text={a&&b?"$A,B$":a?"$A$":b?"$B$":""}/></div>}
     {!union&&!independent&&stage>=2&&a&&b&&<div style={{fontSize:14,color:blue}}>偶数</div>}
    </div>;
   })}</div>
-  {!union&&!independent&&stage>=1&&<Caption><Math text={stage===1?m`条件に合う全体：$3,4,5,6$ の $4$ 枚`:m`その中の偶数：$4,6$ の $2$ 枚`}/></Caption>}
   {union&&stage===1&&<Caption><Math text={m`$6,12$ は $A$ と $B$ の両方に含まれます。`}/></Caption>}
  </figure>;
 }
 function CoinRows({stage,complement=false,repeated=false}:{stage:number;complement?:boolean;repeated?:boolean}){
- const rows=repeated?["表表裏","表裏表","裏表表"]:complement?["表表表","表表裏","表裏表","表裏裏","裏表表","裏表裏","裏裏表","裏裏裏"]:["表表","表裏","裏表","裏裏"];
+ const rows=repeated?["表表裏","表裏表","裏表表"]:["表表","表裏","裏表","裏裏"];
  const shown=repeated&&stage===0?rows.slice(0,1):rows;
- return <figure style={frame}><Caption>{repeated?(stage===0?"一つの並び：表・表・裏":"表が出る位置を変えた三つの列"):complement?"公平な硬貨を独立に三回投げる":"硬貨を二回投げた結果"}</Caption>
+ return <figure style={frame}><Caption>{repeated?(stage===0?"一つの並び：表・表・裏":"表が出る位置を変えた三つの列"):"硬貨を二回投げた結果"}</Caption>
   <div style={grid(repeated?1:2)}>{shown.map((row,i)=>{
-   const select=repeated?stage>0||i===0:complement?stage>0&&row!=="裏裏裏":stage>0&&[...row].filter(x=>x==="表").length===1;
-   return <div key={row} style={{...cell(select),display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:complement&&stage>0&&row==="裏裏裏" ? .35 : 1}}>
+   const select=repeated?stage>0||i===0:complement?stage>0&&row!=="裏裏":stage>0&&[...row].filter(x=>x==="表").length===1;
+   return <div key={row} style={{...cell(select),display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:complement&&stage>0&&row==="裏裏" ? .35 : 1}}>
     {[...row].map((value,j)=><span key={j} style={{color:value==="表"?blue:ink,fontSize:16}}>{value}</span>)}
     {repeated&&stage>=2&&<span style={{marginLeft:10}}><Math text={m`$\frac18$`}/></span>}
    </div>;
   })}</div>
-  {complement&&stage>0&&<Caption>除いた列：裏裏裏</Caption>}
+  {complement&&stage>0&&<Caption>除いた列：裏裏</Caption>}
   {!complement&&!repeated&&stage>0&&<Caption><Math text={m`「表がちょうど一回」$=\{\text{表裏},\text{裏表}\}$`}/></Caption>}
  </figure>;
 }
-function Balls({stage,replace=false}:{stage:number;replace?:boolean}){
- const balls=["R_1","R_2","R_3","B_1","B_2"];
- return <figure style={frame}><Caption><Math text={m`赤 $3$ 個、青 $2$ 個（各玉を等確率で選ぶ）`}/></Caption>
-  <div style={grid(5)}>{balls.map((name,i)=>{
-   const removed=replace&&stage===1&&i===0;
-   return <div key={name} style={{...cell(!removed,i<3?red:ballBlue),opacity:removed ? .25 : 1}}><Math text={`$${name}$`}/></div>;
-  })}</div>
-  {!replace&&stage===0&&<Caption><Math text={m`どの一個も確率 $\frac15$。番号で区別します。`}/></Caption>}
-  {!replace&&stage>=1&&<div style={grid(2)}><div style={cell(true,red)}><Math text={m`赤：$3$ 個`}/></div><div style={cell(true,ballBlue)}><Math text={m`青：$2$ 個`}/></div></div>}
-  {replace&&stage===1&&<Caption><Math text={m`最初が赤だった後：赤 $2$ 個、全体 $4$ 個`}/></Caption>}
-  {replace&&stage===2&&<Caption><Math text={m`$R_1$ を袋に戻します。`}/></Caption>}
+function BagLabel({x,y,text,color=ink,width=106}:{x:number;y:number;text:string;color?:string;width?:number}){
+ return <foreignObject x={x-width/2} y={y-18} width={width} height="36">
+  <div className="ma-bag-label" style={{color}}><MathText text={text}/></div>
+ </foreignObject>;
+}
+function Balls({stage,replace=false,reduce=true}:{stage:number;replace?:boolean;reduce?:boolean}){
+ const position=usePosition(replace?stage:0,reduce,1050);
+ const s=reduce&&replace?stage:position;
+ const settled=!replace||s===stage;
+ const out=s<=1?s:2-s;
+ const pitch=280/bagBalls.length;
+ const start=38+pitch*out,divider=36+initialBag.red*pitch;
+ const {red:reds,blue:blues,total}=contentsAfterRed(replace?stage:0);
+ const label=`袋の中は赤玉${reds}個、青玉${blues}個、全部で${total}個${replace&&stage===1?"。最初に引いた赤玉は袋の外":""}`;
+ return <figure className="ma-bag" data-position={s} data-changing={!settled||undefined}>
+  <svg viewBox="0 0 320 162" role="img" aria-label={settled?label:stage===1?"赤玉を取り出しています。":"赤玉を袋に戻しています。"}>
+   {(replace||stage>0)&&<>
+    <path d={`M${start} 52V43H${divider-2}V52`} stroke={red} strokeWidth="2.5" fill="none"/>
+    {settled&&<BagLabel x={(start+divider-2)/2} y={20} text={`赤玉 $${reds}$ 個`} color={red}/>}
+    {!replace&&<>
+     <path d={`M${divider+2} 52V43H314V52`} stroke={ballBlue} strokeWidth="2.5" fill="none"/>
+     <BagLabel x={(divider+2+314)/2} y={20} text={`青玉 $${blues}$ 個`} color={ballBlue}/>
+    </>}
+   </>}
+   {bagBalls.map((name,i)=>{
+    const x=36+pitch*(i+.5)-(i===0?(10+pitch/2)*out:0),isRed=name.startsWith("R");
+    return <g key={name}>
+     <circle cx={x} cy="82" r="21" fill={isRed?red:blueFill} stroke={isRed?red:ballBlue} strokeWidth="2.5"/>
+     <BagLabel x={x} y={81} text={`$${name}$`} width={47} color={isRed?"#fff":ink}/>
+    </g>;
+   })}
+   <path d={`M${start} 112V121H314V112`} stroke={ink} strokeWidth="2.5" fill="none"/>
+   {settled&&<BagLabel x={(start+314)/2} y={142} text={`全部 $${total}$ 個`}/>}
+   {settled&&s===1&&<BagLabel x={34} y={142} text="袋の外" width={68}/>}
+  </svg>
  </figure>;
 }
 function PairCards({stage}:{stage:number}){
- const names=["R_1","R_2","R_3","B_1","B_2"],pairs=names.flatMap((a,i)=>names.slice(i+1).map(b=>[a,b]));
- return <figure style={frame}><Caption><Math text={m`全体：二個の組 $10$ 通り`}/></Caption><div style={grid(2)}>
-  {pairs.map(([a,b])=><div key={a+b} style={{...cell(stage>0&&a.startsWith("R")&&b.startsWith("R"),red),fontSize:16}}><Math text={m`$\{${a},${b}\}$`}/></div>)}
+ const names=bagBalls,pairs=names.flatMap((a,i)=>names.slice(i+1).map(b=>[a,b]));
+ return <figure style={frame}><Caption><Math text={m`$R$ は赤玉、$B$ は青玉（全 $${pairs.length}$ 組）`}/></Caption><div style={grid(2)}>
+  {pairs.map(([a,b])=><div key={a+b} style={{...cell(stage>0&&a.startsWith("R")&&b.startsWith("R"),red),padding:"3px 1px",fontSize:16}}><Formula tex={m`\{{\color{${a.startsWith("R")?red:ballBlue}}{${a}}},{\color{${b.startsWith("R")?red:ballBlue}}{${b}}}\}`}/></div>)}
  </div></figure>;
 }
-export function ProbabilityPaths({stage=2}:{stage?:number}){
- const active=(index:number)=>stage>=2?index===1||index===2:index===0;
- const leaves=[{name:"赤・赤",color:"赤",prob:m`\frac35`,result:m`\frac9{25}`},{name:"赤・青",color:"青",prob:m`\frac25`,result:m`\frac6{25}`},{name:"青・赤",color:"赤",prob:m`\frac35`,result:m`\frac6{25}`},{name:"青・青",color:"青",prob:m`\frac25`,result:m`\frac4{25}`}];
+// The first pass and the worked example have different bags. The second
+// draw uses the same probabilities because the first ball is returned.
+function ProbabilityPaths({stage}:{stage:number}){
+ const {total,branches,denominator}=drawPaths(firstTree);
+ const {red:reds,blue:blues}=firstTree;
+ const options=branches.map(({first})=>({
+   color:first==="red"?"赤":"青",tint:first==="red"?red:ballBlue,prob:drawFraction(firstTree[first],total,"frac"),
+ }));
+ const leaves=branches.flatMap((branch,i)=>branch.leaves.map(({selected,ways},j)=>({
+   ...options[j],name:options[i].color+"・"+options[j].color,selected,
+   result:drawFraction(ways,denominator,"frac"),
+ })));
+ const active=(index:number)=>leaves[index].selected&&(index<2||stage>=2);
  return <figure style={frame}>
-  <Caption><Math text={m`赤 $3$ 個・青 $2$ 個`}/></Caption>
-  <div style={{position:"relative",height:stage===0?176:218,fontSize:16}} role="group" aria-label="上から一回目、二回目へ進む樹形図。枠の経路をたどる。">
+  <Caption><Math text={m`赤玉 $${reds}$ 個・青玉 $${blues}$ 個`}/></Caption>
+  <div style={{position:"relative",height:stage===0?176:226,fontSize:16}} role="group" aria-label="上から一回目、二回目へ進む樹形図。枠の経路をたどる。">
    <svg viewBox={`0 0 100 ${stage===0?176:218}`} preserveAspectRatio="none" style={{position:"absolute",inset:0,width:"100%",height:"100%"}} aria-hidden="true">
     {[25,75].map((x,i)=><path key={x} d={`M50 8 L${x} 57`} stroke={stage>=2||i===0?blue:"#bdcbd6"} fill="none" strokeWidth="2" vectorEffect="non-scaling-stroke"/>)}
     {[12.5,37.5,62.5,87.5].map((x,i)=><path key={x} d={`M${i<2?25:75} 85 L${x} 138`} stroke={active(i)?blue:"#bdcbd6"} fill="none" strokeWidth={active(i)?2.5:1.5} vectorEffect="non-scaling-stroke"/>)}
    </svg>
-   {[{x:25,color:"赤",prob:m`\frac35`},{x:75,color:"青",prob:m`\frac25`}].map((r,i)=><div key={r.color} style={{position:"absolute",left:`${r.x}%`,top:43,transform:"translateX(-50%)",background:"var(--panel,#fff)",padding:"4px 6px",border:`1.5px solid ${stage>=2||i===0?blue:"#d5dfe8"}`,borderRadius:7,display:"flex",alignItems:"center",gap:5}}><span>{r.color}</span><Math text={`$${r.prob}$`}/></div>)}
+   {options.map((r,i)=><div key={r.color} style={{position:"absolute",left:`${25+50*i}%`,top:43,transform:"translateX(-50%)",background:"var(--panel,#fff)",padding:"4px 6px",border:`1.5px solid ${stage>=2||i===0?blue:"#d5dfe8"}`,borderRadius:7,display:"flex",alignItems:"center",gap:5}}><span style={{color:r.tint}}>{r.color}</span><Math text={`$${r.prob}$`}/></div>)}
    {leaves.map((leaf,i)=><div key={leaf.name} style={{position:"absolute",left:`${i*25}%`,top:132,width:"25%",textAlign:"center"}}>
-    <div style={{display:"inline-flex",alignItems:"center",gap:3,background:"var(--panel,#fff)",padding:"4px 1px",border:`1.5px solid ${active(i)?blue:"#d5dfe8"}`,borderRadius:7}}><span>{leaf.color}</span><Math text={`$${leaf.prob}$`}/></div>
+    <div style={{display:"inline-flex",alignItems:"center",gap:3,background:"var(--panel,#fff)",padding:"4px 1px",border:`1.5px solid ${active(i)?blue:"#d5dfe8"}`,borderRadius:7}}><span style={{color:leaf.tint}}>{leaf.color}</span><Math text={`$${leaf.prob}$`}/></div>
     {stage>=1&&active(i)&&<div style={{fontSize:14,marginTop:5}}>{leaf.name}<div><Math text={`$${leaf.result}$`}/></div></div>}
    </div>)}
   </div>
-  {stage===1&&<Caption><Math text={m`赤・赤：$\frac35\times\frac35=\frac9{25}$`}/></Caption>}
+  {stage===1&&<Caption><Math text={m`赤・青：$${options[0].prob}\times${options[1].prob}=${leaves[1].result}$`}/></Caption>}
  </figure>;
 }
 function DiceRectangle({stage}:{stage:number}){
- return <figure style={frame}><Caption><Math text={m`縦：第一の目、横：第二の目。各マスは確率 $\frac1{36}$。`}/></Caption>
-  <div style={{...grid(7),gap:3,fontSize:14,textAlign:"center"}}><span/>{[1,2,3,4,5,6].map(n=><Math key={"h"+n} text={`$${n}$`}/>)}
-   {[1,2,3,4,5,6].map(a=><div key={a} style={{display:"contents"}}><Math text={`$${a}$`}/>{[1,2,3,4,5,6].map(b=><span key={b} style={{...cell(stage===0?a>=4:a>=4&&b%3===0),minHeight:25,padding:1}}>{stage>=2&&a>=4&&b%3===0?"●":""}</span>)}</div>)}
+ const faces=[1,2,3,4,5,6];
+ return <figure style={frame}>
+  <div style={{display:"grid",gridTemplateColumns:"auto 1.5rem repeat(6,minmax(0,1fr))",gap:3,alignItems:"center",fontSize:14,textAlign:"center"}}>
+   <span style={{gridColumn:"3 / span 6"}}>二回目</span>
+   <span style={{gridColumn:1,gridRow:"3 / span 6",writingMode:"vertical-rl",textOrientation:"upright"}}>一回目</span>
+   <span style={{gridColumn:"1 / span 2",gridRow:2}}/>{faces.map(n=><Math key={"h"+n} text={`$${n}$`}/>)}
+   {faces.map(a=><div key={a} style={{display:"contents"}}>
+    <Math text={`$${a}$`}/>
+    {faces.map(b=>{
+     const row=a>=4,col=stage>0&&b%3===0;
+     const fill=row&&col?blue:row?"#d3e9ea":col?"#f7e6c7":"transparent";
+     return <span key={b} style={{...cell(row||col,row?blue:gold),background:fill,minHeight:23,padding:1}}/>;
+    })}
+   </div>)}
   </div>
-  <Caption><Math text={stage===0?m`第一が $4$ 以上：$3$ 行`:m`第二が $3$ の倍数：$2$ 列。共通部分は $3\times2=6$ マス。`}/></Caption>
  </figure>;
 }
 function BallMark({isRed}:{isRed:boolean}){
- return <circle r="8" fill={isRed?red:"#dcebf9"} stroke={isRed?red:ballBlue} strokeWidth="2"/>;
+ return <circle r="8" fill={isRed?red:blueFill} stroke={isRed?red:ballBlue} strokeWidth="2"/>;
 }
 function PosteriorPaths({stage,reduce}:{stage:number;reduce:boolean}){
  const boxes=[{name:"A",redCount:3,weight:1},{name:"B",redCount:2,weight:2}];
@@ -145,7 +190,7 @@ export default function MathAProbabilityStructure({kind,stage,reduce}:{kind:stri
  if(kind==="ma-probability-complement")return <CoinRows stage={stage} complement/>;
  if(kind==="ma-probability-union")return <DieCards kind="union" stage={stage}/>;
  if(kind==="ma-probability-tree")return <ProbabilityPaths stage={stage}/>;
- if(kind==="ma-probability-replacement")return <Balls stage={stage} replace/>;
+ if(kind==="ma-probability-replacement")return <Balls stage={stage} replace reduce={reduce}/>;
  if(kind==="ma-probability-independent")return <DiceRectangle stage={stage}/>;
  if(kind==="ma-probability-repeated")return <CoinRows stage={stage} repeated/>;
  if(kind==="ma-probability-conditional")return <DieCards kind="conditional" stage={stage}/>;

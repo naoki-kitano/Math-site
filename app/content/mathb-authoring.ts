@@ -1,9 +1,17 @@
+import {mathBOpening} from "./mathb-opening";
+import {worked} from "./mathb-worked";
+import type {ProbabilityArea} from "./probability-area";
 import {topic,chapterCheck,type Bank,type Q,type Skill,m,q,skill,f,range,comb} from "./matha-authoring";
 export {m,q,f,range,comb};
 export type {Q,Skill,Bank};
 export const audit:{kind:string;args:number[];value:number}[]=[];
 export function checked(kind:string,args:number[],value:number,prompt:string,answer:string,hint:string,working:string):Q{
  audit.push({kind,args,value});return q(prompt,answer,hint,working,value);
+}
+export function areaQuestion(area:ProbabilityArea,calculation:Q,conclusion:string){
+ const task=worked(calculation,calculation.working,conclusion);
+ task.steps![0].drawing={kind:"probability",task:area};
+ return task;
 }
 export const S=(id:string,title:string,why:string,qs:Q[])=>{
  if(qs.length<8)throw Error("Need sample and practice "+id);
@@ -51,8 +59,25 @@ const reviewDecisions = {
   rule: "同じモデルで繰り返しても、実際の集団を代表するデータが得られるとは限りません。",
  },
 };
-export function finish(chapter:string,slug:keyof typeof reviewDecisions,banks:Bank[],sections:string[],selection:Record<string,number[]>={}){
- const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,selection);const focus=reviewDecisions[slug];
+type Decision = Q | {prompt:string; hint:string; answer:string|string[]};
+type ChapterChallenges = Record<string, Decision & {review:Decision;checks?:[Decision,Decision]}>;
+function decision(item:Decision) {
+ if("working" in item)return item;
+ const {prompt,hint,answer}=item;
+ const parts=Array.isArray(answer)?answer:[answer], solution=parts.join(" ");
+ return worked(q(prompt,solution,hint,solution),...parts);
+}
+export function finish(chapter:string,slug:keyof typeof reviewDecisions,banks:Bank[],sections:string[],challenges:ChapterChallenges,selection:Record<string,number[]>={}){
+ const transfer=Object.fromEntries(Object.entries(challenges).map(([family,challenge])=>[
+  family,{...decision(challenge),review:decision(challenge.review),
+   checks:challenge.checks&&[decision(challenge.checks[0]),decision(challenge.checks[1])] satisfies [Q,Q]},
+ ]));
+ const check=chapterCheck(chapter,"mb-"+slug+"-check",banks,sections,mathBOpening[slug],selection,transfer);
+ // The two-rule and two-interest comparisons use the result of the
+ // second example. Keep them with that example, before its new problem.
+ if(slug==="recurrence")check.lesson.operationAt={example:"multiply-add",position:"after"};
+ if(slug==="society")check.lesson.operationAt={example:"compound",position:"after"};
+ const focus=reviewDecisions[slug];
  Object.assign(check.lesson,{subject:"数学B",description:focus.description,basicsTitle:focus.title,introduction:[focus.text],rule:focus.rule});
  return {lessons:[...banks.map(b=>b.lesson),check.lesson],exercises:[...banks.flatMap(b=>b.exercises),...check.exercises]};
 }

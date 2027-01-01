@@ -92,8 +92,8 @@ function groupPowers(t: number) {
         <Card
           key={i}
           p={[
-            mix(36 + 48 * i, targets[i], t),
-            mix(49, f === "x" ? 64 : 108, t),
+            mix(36 + 48 * i, targets[i], phase((t-.35)/.65)),
+            mix(49, f === "x" ? 64 : 108, phase(t/.35)),
           ]}
           value={f}
           width={32}
@@ -101,8 +101,8 @@ function groupPowers(t: number) {
           fill={f === "x" ? lightBlue : lightAmber}
         />
       ))}
-      <g opacity={t}>
-        <Word p={[76, 142]}>係数</Word>
+      <g opacity={phase((t-.83)/.17)}>
+        <MathLabel p={[78, 142]} tex="-2y^2" color={amber} />
         <MathLabel p={[198, 101]} tex="x^3" />
       </g>
     </>
@@ -130,21 +130,29 @@ function sharedLength(t: number, grouped: boolean) {
       );
 }
 function scope(t: number) {
+  // First expose the two factors of x². Both receive the same signed
+  // number. Hide the equalities while the two slots are empty.
+  const enter=phase((t-.08)/.72),leave=phase((t-.29)/.17);
+  const placed=phase((t-.78)/.12);
+  const y=mix(75,91,enter);
   return (
     <>
-      <Word p={[160, 22]}>二乗する数</Word>
-      <MathLabel p={[160, 50]} tex="(-3)^2" />
-      {[0, 1].map((i) => (
-        <Card
-          key={i}
-          p={point([i ? 182 : 138, 88], [i ? 223 : 99, 99], t)}
-          value="-3"
-          width={37}
-        />
+      <MathLabel p={[46,y]} tex={t<.8?"x^2":"(-3)^2"} width={66} />
+      <g opacity={1-leave+placed}>
+        <MathLabel p={[83,y]} tex="=" width={22} />
+      </g>
+      {[121,211].map(x=>(
+        <g key={x}>
+          <rect x={x-28} y={y-14} width={56} height={28} rx={5} fill={lightBlue} stroke={blue} opacity={1-phase((t-.46)/.17)}/>
+          <g opacity={1-leave}><MathLabel p={[x,y]} tex="x" width={46} color={blue}/></g>
+          {t>0&&<g opacity={phase(t/.16)}>
+            <Card p={[x,mix(23,91,enter)]} value="(-3)" width={56} />
+          </g>}
+        </g>
       ))}
-      <MathLabel p={[160, 97]} tex={m`\times`} width={24} />
-      <g opacity={t}>
-        <MathLabel p={[160, 139]} tex="=9" />
+      <MathLabel p={[166,y]} tex={m`\times`} width={24} />
+      <g opacity={phase((t-.86)/.14)}>
+        <MathLabel p={[264,y]} tex="=9" width={42} />
       </g>
     </>
   );
@@ -182,7 +190,7 @@ function opposingAreas(t: number) {
   );
 }
 function movingPairs(t: number) {
-  const terms = ["3x^2", "-2x", "5x", "-x^2"];
+  const terms = ["3x^2", "-2x", "+5x", "-x^2"];
   const dest: Point[] = [
     [66, 49],
     [190, 111],
@@ -194,16 +202,16 @@ function movingPairs(t: number) {
       {terms.map((s, i) => (
         <Card
           key={s}
-          p={point([51 + 72 * i, 80], dest[i], t)}
+          p={[mix(51 + 72 * i, dest[i][0], phase((t-.35)/.65)),mix(80,dest[i][1],phase(t/.35))]}
           value={s}
           width={55}
           color={i === 0 || i === 3 ? blue : amber}
           fill={i === 0 || i === 3 ? lightBlue : lightAmber}
         />
       ))}
-      <g opacity={t}>
-        <MathLabel p={[93, 86]} tex="2x^2" />
-        <MathLabel p={[217, 145]} tex="3x" />
+      <g opacity={phase((t-.84)/.16)}>
+        <MathLabel p={[93, 86]} tex="(3-1)x^2=2x^2" width={155} color={blue} />
+        <MathLabel p={[217, 145]} tex="(-2+5)x=3x" width={155} color={amber} />
       </g>
     </>
   );
@@ -231,46 +239,46 @@ function twoRoots(t: number) {
   );
 }
 function decimalPlaces(t: number) {
-  // One fixed decimal boundary, with the second repeating digit pair sliding two places.
-  const x0 = 123,
-    dx = 21,
-    start = 52;
+  // Hold a and both decimal points still. Shift only the digits in the
+  // minuend, then cancel corresponding columns from the right.
+  const shift = phase(t), cancel = phase(t, 1);
+  const x0 = 125, dx = 21;
   return (
     <>
-      {[0, 1].map((row) => (
-        <g key={row}>
-          {(!row || t === 0 || t === 1) && (
-            <MathLabel p={[35, row ? 104 : start]} tex={row && t === 1 ? "100a=" : "a="} />
-          )}
-          {row && t > 0 && t < 1
-            ? <Segment a={[x0, 116]} b={[x0, 123]} color={amber} />
-            : <MathLabel p={[x0, row ? 104 : start]} tex="." width={10} />}
-          {Array.from({ length: 8 }, (_, i) => {
-            const pos = x0 + dx * (i - 0.5) - (row ? 2 * dx * t : 0);
-            return (
-              <g key={i} opacity={row && i === 0 ? 1 - t : 1}>
-                <MathLabel
-                  p={[pos, row ? 104 : start]}
-                  tex={String(i === 0 ? 0 : i % 2 ? 2 : 7)}
-                  width={19}
-                />
-              </g>
-            );
-          })}
-          <MathLabel
-            p={[x0 + dx * 7.65 - (row ? 2 * dx * t : 0), row ? 104 : start]}
-            tex={m`\ldots`}
-            width={24}
-          />
-        </g>
-      ))}
-      {t === 1 && <>
-        <Segment a={[x0 + 5, 126]} b={[x0 + 5 * dx, 126]} color={amber} />
-        <Word p={[185, 146]}>同じ並び</Word>
+      {[43, 88].map((y, row) => {
+        const slide = row === 0 ? shift : 0;
+        return (
+          <g key={row}>
+            {(slide === 0 || slide === 1) && (
+              <MathLabel p={[slide===1?35:46,y]} tex={slide === 1 ? "100a=" : "a="} />
+            )}
+            {slide>0&&slide<1?<Segment a={[x0,y+9]} b={[x0,y+16]} color={amber}/>:cancel<1&&<MathLabel p={[x0,y]} tex="." width={10}/>}
+            {Array.from({length:9},(_,i)=>{
+              const x=x0+dx*(i-.5-2*slide);
+              if((slide>0&&i===0)||x>x0+dx*5.55)return null;
+              const removed=cancel>0&&x>x0&&x>x0+dx*6*(1-cancel);
+              return removed?null:<MathLabel key={i} p={[x,y]}
+                tex={String(i===0?0:i%2?2:7)} width={18}
+                color={t>=1&&x>x0?blue:undefined}/>;
+            })}
+            {cancel===0&&<MathLabel p={[x0+dx*6.6,y]} tex={m`\ldots`} width={26}/>}
+          </g>
+        );
+      })}
+      {t>=1&&<>
+        <MathLabel p={[16,88]} tex="-" width={20}/>
+        <Segment a={[6,108]} b={[285,108]} color={amber}/>
+      </>}
+      {t===1&&<Word p={[199,133]}>小数部が同じ</Word>}
+      {t===2&&<>
+        <MathLabel p={[39,135]} tex="99a="/>
+        <MathLabel p={[x0-1.5*dx,135]} tex="2" width={18}/>
+        <MathLabel p={[x0-.5*dx,135]} tex="7" width={18}/>
       </>}
     </>
   );
 }
+
 function squareTiles(t: number) {
   const size = 45,
     starts: Point[] = [
@@ -414,15 +422,16 @@ export const algebraOperations = {
     "小数点にそろえて引く",
     [
       m`$a=0.272727\ldots$ の並びを二段に置きます。`,
-      m`下だけ $100$ 倍すると小数部が一致します。差は $100a-a=27$ です。`,
+      m`上だけ $100$ 倍します。二桁ずれても小数部の並びは同じです。`,
+      m`上の式から下の式を引くと、小数部が消えて $100a-a=27$ です。`,
     ],
     decimalPlaces,
   ),
   "m1-substitution": scene(
     "負号も二乗に含める",
     [
-      m`$x=-3$ を $x^2$ に入れます。`,
-      m`二つの因数がどちらも $-3$ なので、積は $9$ です。`,
+      m`$x=-3$ のときの $x^2$ を考えます。二乗を二つの因数に分けます。`,
+      m`両方の $x$ に $(-3)$ を入れます。負の数どうしの積は正です。`,
     ],
     scope,
   ),

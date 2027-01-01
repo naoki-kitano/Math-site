@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {installPictureWait} from './picture-ready.mjs';
 import {appendFile,mkdir,readFile} from 'node:fs/promises';
 const require=createRequire(process.env.MATHCANVAS_PLAYWRIGHT_PACKAGE??import.meta.url);
 const engine=process.env.MATHCANVAS_ENGINE??'chromium';
@@ -17,6 +18,7 @@ try{
  for(const width of widths){
   const mobile=engine==='webkit'&&width<=600;
   const page=await browser.newPage({viewport:{width,height:width===320?568:width===390?844:1000},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+  await page.addInitScript(installPictureWait);
   page.on('pageerror',e=>failures.push({width,error:e.message}));
   for(const slug of Object.keys(formulaCorrespondence).filter(slug=>!slugFilter||slugFilter.includes(slug))){
    const firstIssue=failures.length;
@@ -25,9 +27,10 @@ try{
    await page.waitForFunction(()=>{const b=document.querySelector('[data-formula-lesson] button');return b&&Object.keys(b).some(k=>k.startsWith('__reactProps$'));});
    await page.evaluate(()=>document.fonts.ready);
    for(let stage=0;stage<formulaCorrespondence[slug].steps.length;stage++){
-    if(stage)await panel.getByRole('button',{name:'次へ',exact:true}).evaluate(button=>button.click());
+    if(stage)await panel.getByRole('button',{name:'次へ',exact:true}).click();
     await page.waitForFunction(expected=>Number(document.querySelector('[data-formula-lesson]')?.getAttribute('data-stage'))===expected,stage);
     assert.equal(await panel.getAttribute('data-stage'),String(stage),slug+' stage');
+    await page.evaluate(()=>window.waitForVisiblePictures());
     await page.evaluate(()=>document.fonts.ready);
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     const issues=await panel.evaluate(panel=>{

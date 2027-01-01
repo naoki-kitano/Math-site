@@ -1,5 +1,7 @@
+import { intermediateMotion } from "../../lib/intermediate-value";
 import type { OperationMap } from "../../lib/lesson-operation";
 import {
+  Graph,
   MathLabel,
   Picture,
   clamp,
@@ -41,11 +43,10 @@ function sequence(
             </g>
           ))}
           {d.line(last, limit, last, term(last), gold)}
-          {limit === 0 && <MathLabel x={d.X(8)} y={d.Y(0) - 16} tex="0" width={24} />}
         </>
       );
     },
-    { xLabel: "n", yLabel: axis, xs: [1, 5, 10], ys: [limit] },
+    { xLabel: "n", yLabel: axis, xs: [1, 5, 10], ys: [limit], showZeroY: true },
   );
 }
 
@@ -195,17 +196,6 @@ function shrinkSecant(a: number): Scene {
     { xs: [a], ys: [root(a)] },
   );
 }
-// The drawn curve is strictly increasing, so its sign change determines this plotted crossing.
-const crossing = (() => {
-  let left = 0,
-    right = 1;
-  for (let i = 0; i < 50; i++) {
-    const middle = (left + right) / 2;
-    if (middle ** 3 + middle < 1) left = middle;
-    else right = middle;
-  }
-  return (left + right) / 2;
-})();
 const poly = (x: number) => x * x - 3 * x + 4;
 function tripToLimit(): Scene {
   return graph(
@@ -319,25 +309,29 @@ export const functionLimitOperations: OperationMap = {
   "m3-inverse-functions": graph(
     "点の入力と出力を入れ替える",
     [
-      m`$y=2x+1$ では $(1,3)$ が対応します。破線は $y=x$ です。`,
-      m`各点を破線に対して折り返すと $(1,3)$ は $(3,1)$ に移ります。これが逆関数の点です。`,
+      m`$y=2x+1$ に $3$ を入れると $7$。グラフの点は $(3,7)$ です。`,
+      m`破線 $y=x$ で折り返すと $(7,3)$。逆関数に $7$ を入れると $3$ に戻ります。`,
     ],
-    [-1, 4, -1, 4],
+    [-1.5, 8.5, -1.5, 8.5],
     (d, t) => {
       const reflect = (x: number): [number, number] => [
         mix(x, 2 * x + 1, t),
         mix(2 * x + 1, x, t),
       ];
+      const [x, y] = reflect(3);
       return (
         <>
-          {d.line(-1, -1, 4, 4, slate, true)}
-          {d.curve((x) => 2 * x + 1, [-1, 1.5], slate)}
-          {d.path([reflect(-1), reflect(1.5)])}
-          {d.dot(...reflect(1))}
+          {d.line(-1.5, -1.5, 8.5, 8.5, slate, true)}
+          {d.curve((x) => 2 * x + 1, [-1.25, 3.75], slate)}
+          {d.path([reflect(-1.25), reflect(3.75)])}
+          {d.line(x, 0, x, y, gold, true)}
+          {d.line(0, y, x, y, gold, true)}
+          {t > 0 && d.dot(3, 7, slate)}
+          {d.dot(x, y, gold)}
         </>
       );
     },
-    { xs: [1, 3], ys: [1, 3], equal: true },
+    { xs: [3, 7], ys: [3, 7], equal: true },
   ),
   "m3-graph-equations": graph(
     "二つの高さがそろうところを探す",
@@ -373,7 +367,7 @@ export const functionLimitOperations: OperationMap = {
           {d.line(t + 1, f(t), t + 1, f(t + 1), gold)}
           {d.dot(t, f(t), ink)}
           {d.dot(t + 1, f(t + 1))}
-          <MathLabel x={d.X(t + 0.5)} y={d.Y(f(t)) - 16} tex="1" width={24} />
+          <MathLabel x={d.X(t + 0.73)} y={d.Y(f(t)) - 12} tex="1" width={24} />
         </>
       );
     },
@@ -519,98 +513,138 @@ export const functionLimitOperations: OperationMap = {
     { xs: [0, 1], ys: [1, 3] },
   ),
   "m3-continuity": graph(
-    "一点の値を、周りが近づく高さに合わせる",
+    "一点の値だけでつながるか",
     [
-      m`$x\ne1$ では $f(x)=x+1$。$f(1)=4$ とすると、塗った点だけが白丸から離れます。`,
-      m`$f(1)=2$ に決め直すと、周りが近づく高さと点の値が一致し、$x=1$ で連続になります。`,
+      m`$x\ne1$ で $f(x)=x+1$。左右から $2$ に近づきますが、$f(1)=4$ だと点が離れます。`,
+      m`$f(1)$ を $2$ に変えます。点と左右の極限がそろい、$x=1$ で連続になります。`,
+      m`今度は $x>1$ の部分だけを $2$ 上げます。$f(1)=2$ は左の極限に合いますが、右の極限は $4$ です。`,
+      m`$f(1)=4$ にすると、今度は左と離れます。左右の極限が違うので、一点の値だけではつながりません。`,
     ],
-    [-0.45, 2.75, -0.25, 4.8],
-    (d, t) => (
-      <>
-        {d.curve((x) => x + 1)}
-        {d.dot(1, 2, ink, true)}
-        {d.mark(1, mix(4, 2, t))}
-      </>
-    ),
-    { xs: [0, 1, 2], ys: [2, 4] },
-  ),
-  "m3-intermediate-value": graph(
-    "両端の間で高さ0を通る",
-    [
-      m`$f(x)=x^3+x-1$ は $[0,1]$ で連続です。左端の高さは $-1$、右端の高さは $1$ です。`,
-      m`つながったグラフを左端から右端へたどると、高さ $0$ を通ります。横軸に残った点の横座標 $c$ が、区間内の解です。`,
-    ],
-    [-0.18, 1.22, -1.45, 1.65],
+    [-0.4, 2.4, -0.45, 5.85],
     (d, t) => {
-      const f = (x: number) => x * x * x + x - 1;
+      // Change only the assigned value, then only the right-hand branch,
+      // then try the other value. Never join two distinct limits by a line.
+      const shift = 2 * clamp(t - 1);
+      const value = 4 - 2 * clamp(t) + 2 * clamp(t - 2);
       return (
-        <>
-          {d.curve(f, [0, 1], slate)}
-          {d.curve(f, [0, t])}
-          {d.dot(0, -1, slate)}
-          {d.dot(1, 1, slate)}
-          {d.dot(t, f(t), ink)}
-          {t >= crossing && (
-            <>
-              {d.dot(crossing, 0, gold)}
-              <MathLabel x={d.X(crossing)} y={d.Y(0) + 15} tex="c" width={20} />
-            </>
-          )}
-        </>
+        <g data-curve="continuity">
+          <g data-side="left">{d.line(-0.4, 0.6, 1, 2, ink)}</g>
+          <g data-side="right">{d.line(1, 2 + shift, 2.4, 3.4 + shift, ink)}</g>
+          <g data-assigned="">
+            {d.line(1, 0, 1, value, gold, true)}
+            {d.line(0, value, 1, value, gold, true)}
+            {value !== 2 && d.dot(1, 2, ink, true)}
+            {shift > 0 && value !== 2 + shift && d.dot(1, 2 + shift, ink, true)}
+            {d.dot(1, value)}
+          </g>
+        </g>
       );
     },
-    { xs: [0, 1], ys: [-1, 1] },
+    { xs: [0, 1, 2], ys: [2, 4] },
   ),
+  "m3-intermediate-value": {
+    title: "交点は一つに決まるか",
+    frames: [
+      m`直線 $y=2x-1$ は、点 $(0,-1)$ と $(1,1)$ を結びます。`,
+      m`直線は $x=\frac12$ で $x$ 軸と交わります。両端を固定して曲げると、交点の数は変わるでしょうか。`,
+      m`$y=-\cos(3\pi x)$ は $0<x<1$ で $x$ 軸と三回交わります。定理が保証するのは「少なくとも一つ」です。`,
+    ],
+    duration: 1300,
+    draw(t) {
+      const { height, trace, bend, roots, distance } = intermediateMotion(t);
+      const middle = {value: 0.5, tex: m`\frac12`};
+      const marks = bend === 1
+        ? [{value: 1/6, tex: m`\frac16`}, middle, {value: 5/6, tex: m`\frac56`}]
+        : trace >= 0.5 ? [middle] : [];
+      return <Graph
+        label="両端の高さを固定した連続な曲線と横軸の交点"
+        w={[-0.11, 1.11, -1.4, 1.5]}
+        axes={{xs:[0, ...marks, 1], ys:[-1, 1], fractionTicks:true}}
+        draw={d => (
+          <g data-curve="intermediate">
+            {trace < 1 && d.curve(height, [0, 1], slate)}
+            {trace > 0 && d.curve(height, [0, trace])}
+            {d.dot(0, -1, slate)}
+            {d.dot(1, 1, slate)}
+            {trace > 0 && trace < 1 && d.dot(trace, height(trace), ink)}
+            {roots.filter(x => x <= trace).map((x, i) => (
+              <g key={i} data-intersection={x} opacity={x === 0.5 ? 1 : clamp(distance / 0.05)}>
+                {d.dot(x, 0, gold)}
+              </g>
+            ))}
+          </g>
+        )}
+      />;
+    },
+  },
   "m3-function-limits-check": shrinkSecant(4),
 };
 
+// Keep the pre-existing sector proof and compare the same two quantities.
+// When an arc of length L turns through b radians its radius is L/b.
+// Reducing b to zero straightens it without changing L.
+export function sectorComparison(position: number) {
+  const start = Math.PI / 4;
+  const unfold = clamp(position);
+  const u = mix(start, .13, clamp(position-1));
+  const ox = 32, oy = 136, r = 128;
+  const base = r * start;
+  const bend = (1-unfold)*start;
+  const height = base * Math.sin(u)/u;
+  const x = ox + r*Math.cos(u), y = oy - r*Math.sin(u);
+  const arcStart = mix(ox+r,292,unfold);
+  const points = Array.from({length:49},(_,i) => {
+    const fraction=i/48;
+    if (bend === 0) return [arcStart, oy-base*fraction];
+    const phi=bend*fraction;
+    return [arcStart-2*base*Math.sin(phi/2)**2/bend, oy-base*Math.sin(phi)/bend];
+  });
+  return {ox,oy,r,x,y,u,base,height,unfold,points};
+}
+
 function angleLimit(): Scene {
-  const title = "角を縮めて弧と縦の長さを比べる";
+  const title = "弧の長さと高さを比べる";
+  const blue = "#3e6586";
   return {
     title,
     frames: [
-      m`半径 $1$ の円で、角 $u$（弧度法）の弧の長さは $u$。端点の縦の高さは $\sin u$ です。`,
-      m`$u$ を $0$ に近づけると弧と縦の長さの比 $\frac{\sin u}{u}$ は $1$ に近づきます。負の側も対称です。`,
+      m`半径 $1$、中心角 $u$（弧度法）。弧 $AB$ の長さは $u$、点 $B$ の高さは $\sin u$ です。`,
+      m`弧をまっすぐに伸ばし、高さと並べます。$\sin u<u$ です。`,
+      m`右では弧の長さを $1$ にそろえます。$u\to 0$ で、高さ $\dfrac{\sin u}{u}$ は $1$ に近づきます。`,
     ],
     draw: (t) => {
-      const a = mix(1.06, 0.13, t),
-        ox = 81,
-        oy = 151,
-        r = 128,
-        x = ox + r * Math.cos(a),
-        y = oy - r * Math.sin(a);
+      const {ox,oy,r,x,y,u,base,height,unfold,points}=sectorComparison(t);
+      const normalized=t>1;
+      const heightX=mix(x,239,unfold);
+      const angleX=ox+48*Math.cos(u/2), angleY=oy-48*Math.sin(u/2);
       return (
         <Picture label={title}>
-          <path
-            d={`M30 ${oy}H268 M${ox} 157V10`}
-            stroke="#aebccb"
-            fill="none"
-          />
-          <path
-            d={`M${ox + r} ${oy}A${r} ${r} 0 0 0 ${ox} ${oy - r}`}
-            stroke="#aebccb"
-            fill="none"
-          />
-          <path
-            d={`M${ox} ${oy}L${x} ${y} M${ox} ${oy}H${ox + r}`}
-            stroke={slate}
-            fill="none"
-          />
-          <path
-            d={`M${ox + r} ${oy}A${r} ${r} 0 0 0 ${x} ${y}`}
-            stroke={ink}
-            strokeWidth="4"
-            fill="none"
-          />
-          <path d={`M${x} ${oy}V${y}`} stroke={gold} strokeWidth="3" />
-          <circle cx={x} cy={y} r="4" fill={slate} />
-          <MathLabel x={ox - 13} y={oy + 9} tex="O" />
-          <MathLabel x={ox + r + 13} y={oy + 12} tex="1" />
-          <MathLabel x={ox + (r + 20) * Math.cos(a / 2)} y={oy - (r + 20) * Math.sin(a / 2) - 7} tex="u" width={25} />
-          <MathLabel x={270} y={90} tex={m`\sin u`} width={55} />
-          <path d="M247 108h46" stroke={gold} strokeWidth="3" />
-          <path d={`M${ox+27} ${oy}A27 27 0 0 0 ${ox+27*Math.cos(a)} ${oy-27*Math.sin(a)}`} fill="none" stroke={slate} />
-          <MathLabel x={ox+44} y={oy-16} tex="u" width={22} />
+          <path d={`M${ox+r} ${oy}A${r} ${r} 0 0 0 ${ox} ${oy-r}`} stroke="#b2c2cc" fill="none" />
+          <path d={`M${x} ${y}L${ox} ${oy}H${ox+r}`} stroke={slate} strokeWidth="1.5" fill="none" />
+          <path d={`M${ox+27} ${oy}A27 27 0 0 0 ${ox+27*Math.cos(u)} ${oy-27*Math.sin(u)}`} fill="none" stroke={slate} />
+          <path d={`M${ox+r} ${oy}A${r} ${r} 0 0 0 ${x} ${y}`} stroke={ink} strokeWidth="3.5" fill="none" />
+          <path d={`M${x} ${oy}V${y}`} stroke={blue} strokeWidth="2.5" strokeDasharray="4 2"/>
+          <circle cx={x} cy={y} r="3.5" fill={slate} />
+          <MathLabel x={ox-10} y={oy+13} tex="O" width={24} />
+          <MathLabel x={ox+r+5} y={oy+16} tex="A" width={26} />
+          <MathLabel x={x-21} y={y-8} tex="B" width={26} />
+          <MathLabel x={ox+r/2} y={oy+16} tex="1" width={26} />
+          <g opacity={clamp((u-.38)/.16)}>
+            <MathLabel x={angleX} y={angleY} tex="u" width={22}/>
+          </g>
+          <g opacity={1-unfold}>
+            <MathLabel x={x-27} y={oy-32} tex={m`\sin u`} width={50}/>
+            <MathLabel x={ox+(r+19)*Math.cos(u/2)} y={oy-(r+19)*Math.sin(u/2)} tex="u" width={24}/>
+          </g>
+          <g opacity={clamp(unfold*4)}>
+            <g opacity={clamp((unfold-.65)/.35)}>
+              <path d={`M214 ${oy}H313 M214 ${oy-base}H313`} stroke="#aebccb" strokeDasharray="4 3"/>
+              <MathLabel x={239} y={normalized?149:155} tex={normalized?m`\dfrac{\sin u}{u}`:m`\sin u`} width={50}/>
+              <MathLabel x={292} y={155} tex={normalized?"1":"u"} width={28}/>
+            </g>
+            <path d={`M${heightX} ${oy}v${-height}`} strokeWidth="4" stroke={blue} fill="none"/>
+            <polyline points={points.map(p=>p.join(",")).join(" ")} stroke={ink} strokeWidth="4" fill="none"/>
+          </g>
         </Picture>
       );
     },

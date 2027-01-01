@@ -1,4 +1,5 @@
 import type {FormulaLesson} from './formula-correspondence';
+import {introductoryStrip as strip} from "./parametric-area";
 const m=String.raw;
 
 export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
@@ -13,7 +14,7 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
  'm3-signed-area':{
   title:'軸の下の帯の高さ',goal:'グラフの高さから、面積に使う長さを読みます。',check:'',
   steps:[
-   {label:'符号の違う二つの部分',text:m`$y=x$ の定積分では、軸より下の三角形は負、上の三角形は正に数えます。`,diagram:{kind:'signed-triangles',stage:0,animated:false},formulas:[m`\int_{-1}^{2} x\,dx=-\tfrac12+2`]},
+   {label:'符号の違う二つの部分',text:m`$y=x$ の定積分では、$x$ 軸より下の三角形の面積を負、上の三角形の面積を正に数えます。`,diagram:{kind:'signed-triangles',stage:0,animated:false},formulas:[m`\int_{-1}^{2} x\,dx=-\tfrac12+2`]},
    {label:'下側の帯を折り返す',text:m`左の帯の長さは上端から下端を引いた $0-x$。軸で折り返すと、その長さが正の高さとして見えます。`,diagram:{kind:'signed-triangles',stage:1},formulas:[m`S=\int_{-1}^0(-x)\,dx+\int_0^2 x\,dx=\tfrac52`]}
   ]
  },
@@ -31,13 +32,13 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
   steps:[
    {label:'交点の左',text:m`$y=x$ と $y=2-x$ の間を、$0\le x\le2$ で縦に切ります。$x=1$ より左では、上が $2-x$ です。`,diagram:{kind:'crossing-curves',stage:0},formulas:[m`\text{高さ}={\color{#176c82}{(2-x)}}-{\color{#936114}{x}}`]},
    {label:'交点の右',text:m`交点で高さが $0$ になり、その先は $x$ が上になります。高さは上から下を引くので、引く順序も入れ替わります。`,diagram:{kind:'crossing-curves',stage:1},formulas:[m`\text{高さ}={\color{#936114}{x}}-{\color{#176c82}{(2-x)}}`]},
-   {label:'二つの面積',text:m`それぞれの高さを、上下関係が同じ区間で積分して足します。`,diagram:{kind:'crossing-curves',stage:2},formulas:[m`S=\int_0^1(2-2x)\,dx+\int_1^2(2x-2)\,dx`]}
+   {label:'二つの面積',text:m`それぞれの高さを、上下関係が同じ区間で積分して足します。`,diagram:{kind:'crossing-curves',stage:2},formulas:[m`S=\int_0^1(2-2x)\,dx+{\int_1^2(2x-2)\,dx}`]}
   ]
  },
  'm3-disk-volume':{
   title:'線分を回して円板を作る',goal:'回した線分の長さが、断面の半径になります。',check:'',
   steps:[
-   {label:'軸から曲線まで',text:m`$0\le x\le1$ で、$x$ 軸と $y=\sqrt x$ の間を回します。縦の線分の長さは $\sqrt x$ です。`,diagram:{kind:'rotating-disk',stage:0},formulas:[]},
+   {label:'軸から曲線まで',text:m`$0\le x\le1$ で、$y=\sqrt x$ と $x$ 軸の間の部分を $x$ 軸のまわりに回します。回す前の縦の線分の長さは $\sqrt x$ です。`,diagram:{kind:'rotating-disk',stage:0},formulas:[]},
    {label:'半径から断面積へ',text:m`この線分が $x$ 軸のまわりを一周すると、半径 $\sqrt x$ の円板ができます。`,diagram:{kind:'rotating-disk',stage:1},formulas:[m`A(x)=\pi({\color{#176c82}{\sqrt x}})^2=\pi x`]},
    {label:'円板を積み重ねる',text:m`右へ行くほど円板は大きくなります。位置ごとの断面積を $x$ について積分します。`,diagram:{kind:'rotating-disk',stage:2},formulas:[m`V=\int_0^1\pi x\,dx=\frac{\pi}{2}`]}
   ]
@@ -72,34 +73,34 @@ export const math3IntegralCorrespondence:Record<string,FormulaLesson>={
   ]
  },
  'm3-parametric-area':{
-  title:'高さと横幅を、ともに置き換える',
+  title:'帯の高さと横幅を掛ける',
   goal:'帯の高さと横幅を、同じ媒介変数で表します。',
-  check:m`$0\le t\le1$ では $x=t^2$ は単調増加し、$y=t\ge0$。曲線を重複せず右向きにたどります。`,
+  check:m`$0\le t\le1$ では $x=${strip.x}$ は単調増加し、$y=${strip.y}\ge0$。曲線を重複せず右向きにたどります。`,
   steps:[
-   {label:'高さと横幅',text:m`$x=t^2$、$y=t$、$0\le t\le1$ の曲線と $x$ 軸の間の面積を考えます。高さ $y(t)$ に横方向の微小な変化 $dx=x'(t)dt$ を掛けて積分します。`,formulas:[m`S=\int_0^1y(t)x'(t)\,dt`]},
-   {label:'高さを入れる',text:m`高さ $y(t)=t$ を、一つ目の因子に入れます。`,formulas:[],motion:{
-    source:m`y(t)={\color{#176c82}{t}}`,
-    template:m`S=\int_0^1{\color{#176c82}{y(t)}}x'(t)\,dt`,
-    target:m`S=\int_0^1{\color{#176c82}{t}}x'(t)\,dt`,
-    parts:[{tex:m`\color{#176c82}{t}`,color:'#176c82'}]
+   {label:'高さと横幅',text:m`${strip.region}面積を考えます。高さ $y(t)$ に横方向の微小な変化 $dx=x'(t)\,dt$ を掛けて積分します。`,formulas:[m`S=\int_0^1 y(t)\cdot x'(t)\,dt`]},
+   {label:'帯の高さ',text:m`帯の下端は $x$ 軸上なので、高さは $y(t)-0=${strip.y}$ です。`,formulas:[],motion:{
+    source:m`y(t)={\color{#176c82}{${strip.y}}}`,
+    template:m`S=\int_0^1{\color{#176c82}{y(t)}}\cdot x'(t)\,dt`,
+    target:m`S=\int_0^1{\color{#176c82}{${strip.y}}}\cdot x'(t)\,dt`,
+    parts:[{tex:m`\color{#176c82}{${strip.y}}`,color:'#176c82'}]
    }},
-   {label:'横幅を入れる',text:m`$x=t^2$ の微分は $x'(t)=2t$。横幅 $dx=x'(t)dt$ 全体を $2t\,dt$ に置き換えます。`,formulas:[],motion:{
-    source:m`dx={\color{#936114}{2t\,dt}}`,
-    template:m`S=\int_0^1t\,{\color{#936114}{x'(t)\,dt}}`,
-    target:m`S=\int_0^1t\,{\color{#936114}{2t\,dt}}`,
-    parts:[{tex:m`\color{#936114}{2t\,dt}`,color:'#936114'}]
+   {label:'帯の横幅',text:m`横幅は $x$ の変化です。$x=${strip.x}$ を微分すると $x'(t)=${strip.rate}$ なので、$dx=${strip.dx}$ です。`,formulas:[],motion:{
+    source:m`dx={\color{#936114}{${strip.dx}}}`,
+    template:m`S=\int_0^1 ${strip.y}\cdot {\color{#936114}{x'(t)\,dt}}`,
+    target:m`S=\int_0^1 ${strip.y}\cdot {\color{#936114}{${strip.dx}}}`,
+    parts:[{tex:m`\color{#936114}{${strip.dx}}`,color:'#936114'}]
    }},
-   {label:'積分する',text:m`高さ $t$ と横方向の変化率 $2t$ を掛けて、$0\le t\le1$ で積分します。`,formulas:[m`S=\int_0^1 2t^2\,dt=\dfrac23`]}
+   {label:'帯の面積を足す',text:m`同じ $dt$ でも、右に進むほど帯が広がります。高さ $${strip.y}$ に幅 $${strip.dx}$ を掛けて足します。`,formulas:[m`S=\int_0^1 ${strip.product}=\int_0^1 ${strip.integrand}\,dt`]}
   ]
  },
  'm3-graph-length':{
   title:'縦横の変化から長さへ',
   goal:'線分の長さを、傾きと横幅で表します。',
-  check:m`$f$ は区間で連続微分可能とします。$\Delta x>0$、$\Delta s$ は二点を結ぶ線分の長さです。`,
+  check:'',
   steps:[
-   {label:'三平方で一片を求める',text:m`$y=x^2$ 上の二点を結びます。線分は、横 $\Delta x$、縦 $\Delta y$ の直角三角形の斜辺です。`,diagram:{kind:'arc-length',stage:0},formulas:[m`\Delta s=\sqrt{({\color{#176c82}{\Delta x}})^2+({\color{#936114}{\Delta y}})^2}`]},
+   {label:'三平方で一片を求める',text:m`$y=x^2$（$0\le x\le1$）の二点を結ぶ線分の長さを $\Delta s$ とします。横幅と高さの差から、三平方の定理で求めます。`,diagram:{kind:'arc-length',stage:0},formulas:[m`\Delta s=\sqrt{({\color{#176c82}{\Delta x}})^2+({\color{#936114}{\Delta y}})^2}`]},
    {label:'横幅を取り出す',text:m`横幅 $\Delta x>0$ をくくると、根号の中に線分の傾きが現れます。`,diagram:{kind:'arc-length',stage:1},formulas:[m`\Delta s={\color{#176c82}{\Delta x}}\sqrt{1+\left(\dfrac{{\color{#936114}{\Delta y}}}{{\color{#176c82}{\Delta x}}}\right)^2}`]},
-   {label:'線分の和の極限を取る',text:m`分割を細かくすると、線分の傾きは $f'(x)$ に近づきます。折れ線の長さの極限が弧長です。`,diagram:{kind:'arc-length',stage:2},formulas:[m`L=\int_0^1\sqrt{1+[f'(x)]^2}\,dx`]},
+   {label:'線分の和の極限を取る',text:m`$f$ は $[0,1]$ で連続微分可能とします。分割を細かくすると線分の傾きは $f'(x)$ に近づき、折れ線の長さは弧長に近づきます。`,diagram:{kind:'arc-length',stage:2},formulas:[m`L=\int_0^1\sqrt{1+[f'(x)]^2}\,dx`]},
    {label:'傾きを公式に入れる',text:m`長さの式に入るのは縦の変化率 $f'(x)$。$f(x)=x^2$ を微分した $2x$ を入れます。`,formulas:[],motion:{
     source:m`f'(x)={\color{#176c82}{2x}}`,
     template:m`L=\int_0^1\sqrt{1+({\color{#176c82}{f'(x)}})^2}\,dx`,

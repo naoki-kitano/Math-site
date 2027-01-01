@@ -1,11 +1,11 @@
-import {m,q,skill,f} from "./matha-authoring";
-export const endpointAngle=skill("endpoint-angle","同じ向き・反対向きの角度","両方とも $\\vec0$ でないベクトルのなす角には、$0$度と百八十度も含まれます。",
- q(m`$\vec a=(1,0),\vec b=(2,0)$ の内積は正です。なす角は鋭角ですか。`,m`いいえ。同じ向きなので $0^\circ$ です。`,"正の内積だけでは$0$度を除けません。",m`$\cos\theta=\frac2{1\cdot2}=1$、$0\leqq\theta\leqq180^\circ$ より $\theta=0^\circ$。`),
+import {m,q,solved,skill,f} from "./matha-authoring";
+export const endpointAngle=skill("endpoint-angle","同じ向き・反対向きの角度",m`どちらも $\vec 0$ でないとき、なす角には $0^\circ$ と $180^\circ$ も含まれます。`,
+ q(m`$\vec a=(1,0),\vec b=(2,0)$ の内積は正です。なす角は鋭角ですか。`,m`いいえ。同じ向きなので $0^\circ$ です。`,"正の実数倍になるとき、二つの向きはどうなりますか。",m`$\cos\theta=\frac2{1\cdot2}=1$、$0\leqq\theta\leqq180^\circ$ より $\theta=0^\circ$。`),
  [
   q(m`$\vec a=(0,1),\vec b=(0,-3)$ のなす角を求めなさい。`,m`$180^\circ$。`,"二つが同じ向きか反対向きかを確かめます。",m`$\vec b=-3\vec a$ なので反対向き。$\cos\theta=-1$ です。`),
-  q(m`$\vec a=(1,1),\vec b=(2,2)$ の内積が正なら、必ず鋭角ですか。`,m`いいえ。同じ向きなので $0^\circ$。`,"正の実数倍かどうか確かめます。",m`$\vec b=2\vec a$。内積は $4>0$ ですが、$0$度は鋭角ではありません。`),
-  q(m`$\vec a=(1,2),\vec b=(-1,-2)$ の内積が負なら、必ず鈍角ですか。`,m`いいえ。反対向きなので $180^\circ$。`,"負の実数倍で反対を向いていないか確かめます。",m`$\vec b=-\vec a$。内積は $-5<0$ ですが、百八十度は鈍角ではありません。`),
-  q(m`$\vec a=(0,-2),\vec b=(0,-5)$ のなす角を求めなさい。`,m`$0^\circ$。`,"長さが違っても同じ方向なら角度は$0$です。",m`$\vec b=\frac52\vec a$ なので同じ向きです。`),
+  q(m`$\vec a=(1,1),\vec b=(2,2)$ の内積が正なら、必ず鋭角ですか。`,m`いいえ。同じ向きなので $0^\circ$。`,"正の実数倍かどうか確かめます。",m`$\vec b=2\vec a$。内積は $4>0$ ですが、$0^\circ$ は鋭角ではありません。`),
+  q(m`$\vec a=(1,2),\vec b=(-1,-2)$ の内積が負なら、必ず鈍角ですか。`,m`いいえ。反対向きなので $180^\circ$。`,"負の実数倍で反対を向いていないか確かめます。",m`$\vec b=-\vec a$。内積は $-5<0$ ですが、$180^\circ$ は鈍角ではありません。`),
+  q(m`$\vec a=(0,-2),\vec b=(0,-5)$ のなす角を求めなさい。`,m`$0^\circ$。`,"どちらのベクトルも、縦の成分の符号を見ます。",m`$\vec b=\frac52\vec a$ なので同じ向きです。`),
   q(m`$\vec a=(2,-1),\vec b=(-4,2)$ のなす角を求めなさい。`,m`$180^\circ$。`,"負の倍率か確かめます。",m`$\vec b=-2\vec a$ なので反対向きです。`)
  ]);
 export const zeroArgument=skill("argument-existence","偏角が定まる条件","$0$でない複素数には向きがあります。原点には向きがありません。",
@@ -17,11 +17,16 @@ export const zeroArgument=skill("argument-existence","偏角が定まる条件",
   q(m`$z=i^2+1$ の偏角は定まりますか。`,"定まりません。$0$になるためです。","虚数単位の二乗を先に計算します。",m`$i^2=-1$ より $z=0$。`),
   q(m`$z=-3i$ は実部が$0$です。偏角は定まりますか。`,m`定まります。例えば $-\frac\pi2$。`,"複素数全体が$0$ でなければ方向があります。",m`$|-3i|=3>0$。負の虚軸方向です。`)
  ]);
-export const variedUnits=[[4,3,5],[-3,4,5],[0,-2,2],[5,12,13],[-4,-3,5],[1,0,1]].map(([x,y,r])=>q(
- m`$\vec a=(${x},${y})$ と同じ向きの単位ベクトルを求めなさい。`,
- m`$\left(${f(x,r)},${f(y,r)}\right)$。`,"$0$ でない長さを求め、その長さで両成分を割ります。",
- m`$|\vec a|=\sqrt{(${x})^2+(${y})^2}=${r}>0$。両成分を $${r}$ で割ると $\left(${f(x,r)},${f(y,r)}\right)$。長さは一で、向きは同じです。`
- ));
+export function unitQuestion(x:number,y:number){
+ const r=Math.sqrt(x*x+y*y);
+ if(!Number.isInteger(r)||!r)throw Error("Expected a positive integer length");
+ return solved(
+  m`$\vec a=(${x},${y})$ と同じ向きの単位ベクトルを求めなさい。`,
+  m`$\left(${f(x,r)},${f(y,r)}\right)$。`,"$0$ でない長さを求め、その長さで両成分を割ります。",
+  m`$|\vec a|=\sqrt{(${x})^2+(${y})^2}=${r}>0$。両成分を $${r}$ で割ると $\left(${f(x,r)},${f(y,r)}\right)$。正の数で割るので向きは同じで、長さは $1$ です。`
+ );
+}
+export const variedUnits=[[8,15],[-3,4],[0,-2],[5,12],[-4,-3],[1,0]].map(([x,y])=>unitQuestion(x,y));
 export const variedFrequencies=[[200,94],[100,53],[400,200],[500,255],[1000,497],[200,106]].map(([total,heads])=>q(
  m`公平な硬貨を $${total}$ 回投げる計算機実験で、表が $${heads}$ 回でした。相対度数を求め、理論確率と区別しなさい。`,
  m`相対度数は $${heads/total}$。モデルの理論確率は $\frac12$。`,"実際に出た割合と、実験で仮定した確率を分けます。",

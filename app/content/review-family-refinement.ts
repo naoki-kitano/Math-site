@@ -1,4 +1,4 @@
-import {type Bank,type Q,skill} from "./matha-authoring";
+import {type Bank,type Q,skill,paperFields} from "./matha-authoring";
 import type {Exercise,Lesson} from "./lessons";
 import {workedText} from "./worked-text";
 export const legacyReviewGroups=new Map<string,string>();
@@ -31,7 +31,7 @@ export function refineFamily(bank:Bank,chapter:{lessons:Lesson[];exercises:Exerc
    for(const e of chapter.exercises.filter(e=>e.lesson===check.slug&&e.family===chapterFamily&&e.id===`${check.slug}-${chapterFamily}-${key}-v1`)){e.family=family;e.repair=family;}
   }
   part.items.forEach((item,i)=>{
-   const e:Exercise={id:`${bank.lesson.slug}-${part.id}-new-${i+1}-v1`,lesson:bank.lesson.slug,family:part.id,repair:part.id,stage:i===0?"practice":"review",kind:"paper",prompt:item.prompt,answer:item.answer,hints:[item.hint],steps:[{title:part.title,text:item.working},{title:"答え",text:item.answer}]};
+   const e:Exercise={id:`${bank.lesson.slug}-${part.id}-new-${i+1}-v1`,lesson:bank.lesson.slug,family:part.id,repair:part.id,stage:i===0?"practice":"review",...paperFields(part.title,item)};
    bank.exercises.push(e);chapter.exercises.push(e);
    const copy={...e,id:check.slug+"-"+e.id,lesson:check.slug,family,repair:family};
    chapter.exercises.push(copy);
@@ -55,7 +55,7 @@ export function varyPractice(bank:Bank,chapter:{lessons:Lesson[];exercises:Exerc
   }
  }
  items.forEach((x,i)=>{
-  const e:Exercise={id:`${bank.lesson.slug}-${family}-varied-${i+1}-v1`,lesson:bank.lesson.slug,family,repair:family,stage:i<items.length-2?"practice":"review",kind:"paper",prompt:x.prompt,answer:x.answer,hints:[x.hint],steps:[{title:"考えて進める",text:x.working},{title:"答えと確認",text:x.answer}]};
+  const e:Exercise={id:`${bank.lesson.slug}-${family}-varied-${i+1}-v1`,lesson:bank.lesson.slug,family,repair:family,stage:i<items.length-2?"practice":"review",...paperFields("考えて進める",x,"答えと確認")};
   bank.exercises.push(e);chapter.exercises.push(e);
   const copy={...e,id:check.slug+"-"+e.id,lesson:check.slug,family:cf,repair:cf};
   preferredReviewIds.add(e.id);preferredReviewIds.add(copy.id);

@@ -1,4 +1,4 @@
-import {m,q,f,gcd,range,skill} from "./matha-authoring";
+import {m,q,solved,explained,f,gcd,range,skill} from "./matha-authoring";
 import type {Q} from "./matha-authoring";
 import type {Step} from "./lessons";
 const paced=(question:Q,steps:Step[]):Q=>({...question,steps,answerInSteps:true,working:steps.map(step=>step.text+(step.tex?` $${step.tex}$。`:"")).join("\n")});
@@ -10,29 +10,34 @@ const poly=(terms:[number,string][])=>terms.filter(([c])=>c!==0).map(([c,v],i)=>
 const squareInner=(r:number,d:number)=>poly([[d,"k^2"],[2*r,"k"],[Math.floor(r*r/d),""]]);
 export function divisors(n:number):Q{
  const ds=range(n,1).filter(d=>n%d===0),pairs=ds.filter(d=>d*d<=n).map(d=>`${d}\\times${n/d}`).join("=");
- return checked(q(m`$${n}$ の正の約数をすべて求めなさい。`,m`$${ds.join(",")}$。`,"小さい方の因数を順に試し、積の相手も一緒に記録します。",
- m`$${n}=${pairs}$。積の組から $${ds.join(",")}$ を得ます。小さい側が平方根を超えると既に調べた組が逆になるので、これですべてです。`,ds.length),"divisors",[n]);
+ return checked(solved(m`$${n}$ の正の約数をすべて求めなさい。`,m`$${ds.join(",")}$。`,"小さい方の因数を順に試し、積の相手も一緒に記録します。",
+ m`両方の因数が $\sqrt{${n}}$ より大きいと積は $${n}$ を超えます。小さい方から調べると $${n}=${pairs}$。正の約数は $${ds.join(",")}$ です。`,ds.length),"divisors",[n]);
 }
 export function prime(n:number):Q{
  const ds=range(Math.max(0,n-2),2).filter(d=>n%d===0),ok=n>=2&&!ds.length;
  const trials=range(Math.max(0,Math.floor(Math.sqrt(n))-1),2).filter(p=>{const fs=factors(p);return fs.length===1&&fs[0][1]===1;});
- return checked(q(m`$${n}$ は素数ですか。理由も答えなさい。`,ok?m`素数です。正の約数が $1$ と $${n}$ の二つだけだからです。`:n===1?"素数ではありません。正の約数が一つだけだからです。":m`素数ではありません。$${n}=${ds[0]}\times${n/ds[0]}$ と分けられるからです。`,
- "2以上の整数は、平方根以下の素数で割れるかを調べます。1は素数ではありません。",
- n===1?"素数は、正の約数がちょうど二つある $2$ 以上の整数です。$1$ は正の約数が一つなので、この条件を満たしません。":
- ok?(n<=3?m`$${n}$ の正の約数は $1$ と $${n}$ だけです。`:m`$\sqrt{${n}}<${Math.ceil(Math.sqrt(n))}$ なので、素数 $${trials.join(",")}$ で割ります。どれでも割り切れません。合成数なら平方根以下の素因数をもつはずなので、$${n}$ は素数です。`):
- m`$${ds[0]}$ は一と自分自身以外の正の約数なので、素数ではありません。`,+ok),"prime",[n]);
+ const reason=n===1?m`$1$ は正の約数が一つだけです。素数は正の約数がちょうど二つある数なので、$1$ は素数ではありません。`:
+  !ok?m`$${n}=${ds[0]}\times${n/ds[0]}$。$1$ と $${n}$ 以外にも約数があるので、素数ではありません。`:
+  n<=3?m`正の約数が $1$ と $${n}$ の二つだけなので、$${n}$ は素数です。`:
+  m`合成数なら平方根以下の素因数があります。$\sqrt{${n}}<${Math.ceil(Math.sqrt(n))}$ で、$${n}$ は $${trials.join(",")}$ のどれでも割り切れないので素数です。`;
+ return checked(solved(m`$${n}$ は素数ですか。理由も答えなさい。`,reason,
+  n<=3?"正の約数をすべて書いて、何個あるか数えます。":"平方根以下の素数で割れるかどうかを調べます。",reason,+ok),"prime",[n]);
 }
 export function factorCount(n:number,square=false):Q{
  const fs=factors(n),count=fs.reduce((x,[,e])=>x*(e+1),1),need=fs.filter(([,e])=>e%2).reduce((x,[p])=>x*p,1),v=square?need:count;
+ const [p,e]=fs[0],rest=n/p**e;
+ const quotient=range(e).map(i=>n/p**(i+1)).join(",");
+ const divisionText=m`$${n}$ を $${p}$ で割れるだけ割ると、商は $${quotient}$。`+
+  (rest===1?m`$${p}$ だけで割り切れました。`:rest===fs[1][0]?m`残る $${rest}$ は素数です。`:m`残りは $${rest}=${fs.slice(1).flatMap(([prime,k])=>Array(k).fill(prime)).join("\\times")}$ です。`);
  const base=checked(q(m`$${n}$ を素因数分解し、${square?"掛けると平方数になる最小の正の整数":"正の約数の個数"}を求めなさい。`,
  m`$${n}=${factorTex(n)}$。${square?"掛ける数":"約数の個数"}は $${v}$${square?"":"個"}。`,
  square?"まず素因数分解し、奇数になっている指数を探します。平方数では各指数が偶数になるためです。":"まず小さい素数で順に割って素因数分解します。約数では各指数を$0$から元の指数まで選べるので、その選び方を数えます。",
  m`まず $${n}=${factorTex(n)}$。`+(square?need===1?m`指数はすべて偶数なので、すでに平方数です。掛ける正の整数の最小値は $1$ で、$${n}\times1=${n}=${Math.sqrt(n)}^2$ です。`:m`奇数の指数を一つずつ増やすには $${need}$ を掛けます。余分な素因数を加えないので最小です。$${n}\times${need}=${n*need}=${Math.sqrt(n*need)}^2$。`:
  m`指数の選び方は $${fs.map(([,e])=>`(${e}+1)`).join("\\times")}=${count}$ 通り。指数$0$（その素数を使わない選択）も含めます。`),v),square?"square-factor":"factor-count",[n]);
  return paced(base,[
- {title:"素数の積に分ける",text:"素因数ごとの指数を読みます。",tex:m`${n}=${factorTex(n)}`},
+ {title:"素数の積に分ける",text:divisionText,tex:m`${n}=${factorTex(n)}`},
  ...(square?[
-  {title:"同じ素因数を二つずつ組にする",text:need===1?"指数がすべて偶数なので、そのまま平方数です。":fs.filter(([,e])=>e%2).map(([p,e])=>m`$${p}$ の指数 $${e}$ が奇数なので、$${p}$ を一つ補います。`).join(" ")},
+  {title:"同じ素因数を対にする",text:need===1?"指数がすべて偶数なので、そのまま平方数です。":fs.filter(([,e])=>e%2).map(([p,e])=>m`$${p}$ の指数 $${e}$ が奇数なので、$${p}$ を一つ補います。`).join(" ")},
   {title:"足りない分だけ掛ける",text:need===1?"掛ける正の整数の最小値は $1$ です。":m`補う素因数の積は $${need}$。これらは必ず必要で、他の因数を足さないので最小です。`,tex:m`${n}\times${need}=${n*need}=${Math.sqrt(n*need)}^2`}
  ]:[
   {title:"素因数ごとに指数を選ぶ",text:fs.map(([p,e])=>m`$${p}$ の指数は $${range(e+1).join(",")}$ の $${e+1}$ 通りです。`).join(" ")},
@@ -74,14 +79,23 @@ export function parity(a:number,b:number,product=false,diff=false):Q{
  m`$(${A})${product?"\\times":diff?"-":"+"}(${B})=2(${inner})${value?"+1":""}$。$m,n$ が整数なので括弧内も整数です。したがって${label}です。`);
  return paced(base,[
  {title:"2の倍数をくくる",text:"偶数は整数の $2$ 倍、奇数はそれに $1$ を足した形です。",tex:m`(${A})${product?"\\times":diff?"-":"+"}(${B})=2(${inner})${value?"+1":""}`},
- {title:"括弧の中が整数であることを使う",text:m`$m,n$ は整数なので、$${inner}$ も整数です。したがって${label}です。`}
+ {title:"括弧の中は整数",text:m`$m,n$ は整数なので、$${inner}$ も整数です。したがって${label}です。`}
 ]);
 }
 export function squareRemainder(r:number,d=3):Q{
- const rem=(r*r)%d;
- return q(m`整数 $n$ を $${d}$ で割ると $${r}$ 余ります。$n^2$ を $${d}$ で割った余りを、式で説明しなさい。`,
- m`余りは $${rem}$。$n^2=${d}(${squareInner(r,d)})+${rem}$ と書け、括弧内は整数だからです。`,m`$n=${poly([[d,"k"],[r,""]])}$ と置き、二乗して $${d}$ の倍数を取り出します。`,
- m`$k$ を整数として $n=${poly([[d,"k"],[r,""]])}$ と書けます。$n^2=${d}(${squareInner(r,d)})+${rem}$。括弧内は整数で、$0\leqq ${rem}<${d}$ なので余りは $${rem}$。`);
+ const rem=(r*r)%d, add=(v:number)=>v?`+${v}`:"";
+ const prompt=m`整数 $n$ を $${d}$ で割ると $${r}$ 余ります。$n^2$ を $${d}$ で割った余りを、式で説明しなさい。`;
+ const n=poly([[d,"k"],[r,""]]),inner=squareInner(r,d);
+ const hint=m`$n=${n}$ と置き、二乗して $${d}$ の倍数を取り出します。`;
+ const answer=m`余りは $${rem}$。整数 $k$ を使って $n=${n}$ と書くと、$n^2=${d}(${inner})${add(rem)}$ で、括弧内は整数です。`;
+ if(!r)return solved(prompt,answer,hint,m`$k$ を整数として $n=${n}$。二乗しても $n^2=${d}(${inner})$ は $${d}$ の倍数なので、余りは $0$ です。`);
+ const expanded=poly([[d*d,"k^2"],[2*d*r,"k"],[r*r,""]]);
+ const split=r*r>d?m`$${r*r}=${d}${r*r>=2*d?m`\times${Math.floor(r*r/d)}`:""}${add(rem)}$ と分けます。`:"";
+ const steps=[
+  {title:"余りを使って二乗する",text:m`$k$ を整数として $n=${n}$ と書きます。`,tex:m`n^2=${expanded}`},
+  {title:"余りの範囲を確かめる",text:split+m`$${d}$ の倍数をまとめると、$n^2=${d}(${inner})${add(rem)}$。括弧内は整数で、$0\leqq ${rem}<${d}$ なので、余りは $${rem}$ です。`}
+ ];
+ return paced(solved(prompt,answer,hint,""),steps);
 }
 export function squareClassification(d:number):Q{
  const residues=range(d),vals=[...new Set(residues.map(r=>r*r%d))].sort((a,b)=>a-b);
@@ -94,27 +108,52 @@ export function squareClassification(d:number):Q{
  {title:"すべての場合をまとめる",text:m`元の余りは $${residues.join(",")}$ のいずれかなので、平方の余りは $${vals.join(",")}$ だけです。$n=0,1,\ldots,${d-1}$ とすれば、これらは実際に現れます。`}
 ]);
 }
+export function squareSum(r:2|3):Q{
+ const prompt=m`整数 $a,b$ について、$a^2+b^2$ を $4$ で割った余りが $${r}$ になることはありますか。あるなら一例を挙げ、ないなら理由を答えなさい。`;
+ const hint=m`偶数と奇数に分けて平方の余りを調べ、二つ分を足します。`;
+ if(r===2)return explained(prompt,hint,
+  m`奇数の平方は $(2k+1)^2=4(k^2+k)+1$（$k$ は整数）です。二つとも奇数なら余りは $1+1=2$。実際、$1^2+3^2=10=4\times2+2$ です。`);
+ const squares=m`整数 $k$ について、$(2k)^2=4k^2$、$(2k+1)^2=4(k^2+k)+1$。平方を $4$ で割った余りは $0$ か $1$ です。`;
+ const sum=m`二つの余りの和は $0+0=0$、$0+1=1$、$1+1=2$ のどれかです。どれも $4$ 未満で、余りが $3$ になることはありません。`;
+ return paced(q(prompt,sum,hint,squares+sum),[
+  {title:"一つの平方の余り",text:squares},
+  {title:"二つの余りを足す",text:sum}
+ ]);
+}
 export function oddSquare(k:number):Q{
- const evenPair=k===7,productForm=![1,3,5,7].includes(k);
- const prompt=k===1?m`奇数の平方を $8$ で割った余りが $1$ であることを説明しなさい。`:k===3?m`奇数の平方から $1$ を引くと $8$ の倍数になることを説明しなさい。`:k===5?m`奇数 $n$ について $n^2=8v+1$ となる整数 $v$ があることを説明しなさい。`:evenPair?"連続する二つの偶数の積が、八の倍数になることを説明しなさい。":m`奇数 $n$ に対して $(n-1)(n+1)$ が $8$ の倍数になることを説明しなさい。`;
+ if(k===5){
+  const prompt=m`奇数 $n$ について $\dfrac{n^2-1}{4}$ は偶数ですか、奇数ですか。理由も説明しなさい。`;
+  const answer=m`$n=2u+1$（$u$ は整数）とすると $\dfrac{n^2-1}{4}=u(u+1)$。連続する二整数の一方は偶数なので、積も偶数です。`;
+  return paced(q(prompt,answer,m`奇数を $2u+1$ と表し、分子から $4$ をくくります。`,""),[
+   {title:"奇数を表す",text:m`整数 $u$ を使って $n=2u+1$ とします。`,tex:m`n^2-1=4u^2+4u=4u(u+1)`},
+   {title:"連続する二整数の積",text:m`$u$ と $u+1$ の一方は偶数です。したがって、この商も必ず偶数です。`,tex:m`\dfrac{n^2-1}{4}=u(u+1)`}
+  ]);
+ }
+ const evenPair=k===7,productForm=![1,3,7].includes(k);
+ const prompt=k===1?m`奇数の平方を $8$ で割った余りが $1$ であることを説明しなさい。`:k===3?m`奇数の平方から $1$ を引くと $8$ の倍数になることを説明しなさい。`:evenPair?"連続する二つの偶数の積が、八の倍数になることを説明しなさい。":m`奇数 $n$ に対して $(n-1)(n+1)$ が $8$ の倍数になることを説明しなさい。`;
  const target=evenPair?m`(2u)(2u+2)`:productForm?m`(n-1)(n+1)`:m`n^2-1`;
  const conclusion=evenPair||productForm||k===3?m`${target}=8v`:m`n^2=8v+1`;
- const answer=k===1?m`余りは $1$ です。$n^2=8v+1$（$v$ は整数）と表せるからです。`:k===5?m`$n=2u+1$ とすると、$u(u+1)=2v$ となる整数 $v$ があり、$n^2=8v+1$ です。`:m`$${conclusion}$（$u,v$ は整数）と表せるので、$8$ の倍数です。`;
+ const answer=k===1?m`余りは $1$ です。$n^2=8v+1$（$v$ は整数）と表せるからです。`:m`$${conclusion}$（$u,v$ は整数）と表せるので、$8$ の倍数です。`;
  const steps:Step[]=[
   {title:evenPair?"連続する偶数を表す":productForm?"奇数の前後を偶数で表す":"奇数の平方から1を引く",text:evenPair?m`整数 $u$ を使い、二つの偶数を $2u,2u+2$ とします。`:productForm?m`$n=2u+1$（$u$ は整数）とすると、$n-1=2u$、$n+1=2u+2$ です。`:m`整数 $u$ を使い、奇数を $n=2u+1$ とします。`,tex:m`${target}=4u(u+1)`},
   {title:"連続する整数の積を使う",text:m`$u,u+1$ の一方は偶数なので、整数 $v$ を使って $u(u+1)=2v$ と書けます。`,tex:m`4u(u+1)=4\times2v=8v`},
-  {title:k===1?"余りを読む":k===5?"求める整数が見つかる":"8の倍数になる",text:k===1?m`$v$ は整数で、$0\leqq1<8$。したがって余りは $1$ です。`:k===5?m`$v=\frac{u(u+1)}{2}$ は整数なので、求める整数 $v$ が存在します。`:"整数 $v$ の $8$ 倍なので、求める式は $8$ の倍数です。",tex:conclusion}
+  {title:k===1?"余りを読む":"8の倍数になる",text:k===1?m`$v$ は整数で、$0\leqq1<8$。したがって余りは $1$ です。`:"整数 $v$ の $8$ 倍なので、求める式は $8$ の倍数です。",tex:conclusion}
  ];
  return paced(q(prompt,answer,evenPair?m`連続する二つの偶数を $2u,2u+2$（$u$ は整数）と置いて掛けます。`:m`奇数を $2u+1$（$u$ は整数）と置きます。連続する整数 $u,u+1$ の積が偶数であることを使います。`,""),steps);
 }
 
 export function digitRule(n:number,d:number):Q{
- const remainder=d===4?n%100:String(n).split("").reduce((s,x)=>s+Number(x),0),ok=n%d===0;
- return checked(q(m`$${n}$ が $${d}$ の倍数か、桁を使った判定の理由も含めて答えなさい。`,
- m`${ok?"倍数です":"倍数ではありません"}。${d===4?"下二桁":"各桁の和"} $${remainder}$ が $${d}$ の倍数${ok?"だから":"でないから"}です。`,
- d===4?"下二桁が四で割り切れるか調べます。百の位以上の部分は四の倍数だからです。":m`各桁の数字を足し、その和が $${d}$ で割り切れるか調べます。位の重みは $${d}$ で割ると一余るためです。`,
- d===4?m`$${n}=100\times${Math.floor(n/100)}+${n%100}$。$100$ は $4$ の倍数なので、下二桁 $${n%100}$ だけを調べればよく、${ok?"割り切れます":"割り切れません"}。`:
- m`$10,100,1000,\ldots$ は $${d}$ で割ると一余ります。これらは位の重みなので、元の数と各桁の数字の和 $${String(n).split("").join("+")}=${remainder}$ の余りは同じです。この和が${ok?"割り切れる":"割り切れない"}ので判定できます。`,+ok),"digit-rule",[n,d]);
+ const sum=String(n).split("").reduce((s,x)=>s+Number(x),0),ok=n%d===0;
+ const prompt=m`$${n}$ が $${d}$ の倍数か、桁を使った判定の理由も含めて答えなさい。`;
+ const hint=d===4?m`百の位以上の部分は、何の倍数ですか。`:m`$10,100,1000$ を $${d}$ で割った余りを比べます。`;
+ const test=d===4?n%100:sum;
+ const why=d===4?
+  m`$${n}=100\times${Math.floor(n/100)}+${test}$。$100$ は $4$ の倍数なので、下二桁だけを調べます。`:
+  m`$10,100,1000,\ldots$ は $${d}$ で割ると $1$ 余るので、元の数と各桁の和 $${String(n).split("").join("+")}=${sum}$ の余りは同じです。`;
+ const multiple=Math.floor(test/d);
+ const division=m`$${test}=${d}\times${multiple}${ok?"":"+"+(test%d)}$`;
+ const decision=why+division+m` なので、$${n}$ は $${d}$ の倍数${ok?"です":"ではありません"}。`;
+ return checked(solved(prompt,decision,hint,decision,+ok),"digit-rule",[n,d]);
 }
 export function euclid(a:number,b:number):Q{
  const divisions:{a:number;b:number;q:number;r:number}[]=[];let x=a,y=b;
@@ -137,10 +176,20 @@ export function invariant(a:number,b:number):Q{
  {title:"余りから元の二数へ",text:m`逆に $d$ が $${b},${r}$ を割るなら、その整数倍と和も割るので、$${a}$ も割ります。両方向が成り立ち、公約数は同じです。`,tex:m`${a}=${b}\times${quo}+${r}`}
 ]);
 }
-export function integerSolutions(a:number,b:number,c:number,no=false):Q{
- if(no){const d=gcd(a,b);return q(m`$${a}x+${b}y=${c}$ に整数解はありますか。理由も答えなさい。`,
- m`整数解はありません。左辺は $${d}$ の倍数ですが、右辺 $${c}$ はその倍数ではないからです。`,m`左辺は必ず $${d}$ の倍数です。`,
- m`$x,y$ が整数なら、左辺は $${d}$ の倍数です。右辺 $${c}$ は $${d}$ の倍数でないので、等しくできません。`);}
+export function hasIntegerSolution(a:number,b:number,c:number,witness?:[number,number]):Q{
+ const d=gcd(a,b);
+ const prompt=m`$${a}x+${b}y=${c}$ に整数解はありますか。あるなら一組を挙げ、ないなら理由を答えなさい。`;
+ const hint=m`$${a}$ と $${b}$ の共通因数で、右辺も割り切れますか。`;
+ if(c%d){
+  if(witness)throw Error("An insoluble equation cannot have a witness");
+  return explained(prompt,hint,m`左辺は $${d}(${a/d}x+${b/d}y)$ なので、整数 $x,y$ なら必ず $${d}$ の倍数です。右辺の $${c}$ は $${d}$ の倍数ではないので、整数解はありません。`);
+ }
+ if(!witness||a*witness[0]+b*witness[1]!==c)throw Error("Provide an integer solution");
+ const [x,y]=witness;
+ return explained(prompt,hint,
+  m`$${d}$ で割ると $${a/d}x+${b/d}y=${c/d}$。$y=${y}$ を代入すると $${a/d}x=${c/d-(b/d)*y}$ なので $x=${x}$。したがって $(x,y)=(${x},${y})$ は整数解です。`);
+}
+export function integerSolutions(a:number,b:number,c:number):Q{
  const d=gcd(a,b);if(c%d)throw Error("inconsistent equation");
  const A=a/d,B=b/d,C=c/d;let x0=0;while((C-A*x0)%B!==0)x0++;
  const y0=(C-A*x0)/B;
@@ -151,21 +200,21 @@ export function integerSolutions(a:number,b:number,c:number,no=false):Q{
  const xDiff=poly([[1,"x"],[-x0,""]]),yDiff=poly([[1,"y"],[-y0,""]]);
  return paced(base,[
  ...(d>1?[{title:"共通因数で割る",text:m`両辺を $${d}$ で割ると、係数が互いに素になります。`,tex:m`${A}x+${B}y=${C}`}]:[]),
- {title:"一組の解を見つける",text:m`$x=${x0}$ とすると $y=${y0}$。この一組を、ほかの解を表す基準にします。`,tex:m`${A}\times${x0}+${B}\times(${y0})=${C}`},
+ {title:"一組の解を見つける",text:m`$${C}-${A}x$ が $${B}$ の倍数になるように、$x$ を $0$ から順に試します。$x=${x0}$ のとき $y=${y0}$ です。`,tex:m`${C}-${A}\times${x0}=${B}\times(${y0})`},
  {title:"同じ右辺の式を引く",text:"任意の解の式から、今見つけた一組の式を引くと、右辺が $0$ になります。",tex:m`${A}(${xDiff})=-${B}(${yDiff})`},
  {title:"差を整数の倍数で表す",text:m`$${A}$ と $${B}$ は互いに素なので、$${xDiff}$ は $${B}$ の倍数です。整数 $t$ を使って表し、もう一方の差も求めます。`,tex:m`\begin{aligned}${xDiff}&=${B}t\\ ${yDiff}&=-${A}t\end{aligned}`},
  {title:"すべての整数解",text:"どの解もこの形になり、逆にどの整数 $t$ を代入しても元の式が成り立ちます。",tex:m`\begin{aligned}x&=${x0}+${B}t\\ y&=${y0}-${A}t\end{aligned}\qquad(t\in\mathbb Z)`}
  ]);
 }
-export function countSolutions(a:number,b:number,c:number,positive=false):Q{
+export function countSolutions(a:number,b:number,c:number,positive=false,checkZero=false):Q{
  const lower=positive?1:0,upper=Math.floor((c-a*lower)/b);
  const pairs=range(Math.floor(c/b)+1).flatMap(y=>{const x=(c-b*y)/a;return Number.isInteger(x)&&x>=(positive?1:0)&&y>=(positive?1:0)?[[x,y]]:[];});
- const base=checked(q(m`$${a}x+${b}y=${c}$ を満たす${positive?"正の整数":"非負整数"} $x,y$ の組をすべて求めなさい。${positive?"どちらも$0$は含めません。":"$0$個も認めます。"}`,
- pairs.length?pairs.map(([x,y])=>`$(${x},${y})$`).join("、")+"。":"該当する組はありません。",
- m`$x$ の最小値は $${lower}$。そのときまで $y$ はいくつ増やせますか。`,
+ const base=checked(q(m`$${a}x+${b}y=${c}$ を満たす${positive?"正の整数":"非負整数"} $x,y$ の組をすべて求めなさい。${checkZero?m`「$y=0$ の組も解に含める」という考えは正しいですか。理由も答えなさい。`:positive?"どちらも $0$ は含めません。":"$0$ も認めます。"}`,
+ (checkZero?(positive?"誤りです。$0$ は正の整数に含みません。":c%a===0?m`正しいです。$y=0$ のとき $x=${c/a}$ で、どちらも非負整数です。`:"誤りです。$y=0$ では $x$ が整数になりません。"):"")+(pairs.length?pairs.map(([x,y])=>`$(${x},${y})$`).join("、")+"。":"該当する組はありません。"),
+ m`$x\geqq ${lower}$ なので、$${b}y=${c}-${a}x$ はいくつ以下ですか。`,
  m`$x\geqq${lower}$ より、$y$ は $${lower}$ 以上 $${upper}$ 以下の整数です。$x=\frac{${c}-${b}y}{${a}}$ が${positive?"正の整数":"非負整数"}になるものだけを残します。`+(a===2&&b===3?m`分子が偶数になるには、$y$ は${c%2?"奇数":"偶数"}です。`:"")+pairs.map(([x,y])=>m`$y=${y}$ では $x=${x}$。`).join(" ")+(pairs.length?"この範囲をすべて調べたので、他の組はありません。":"正の整数となる組はありません。"),pairs.length),"count-solutions",[a,b,c,+positive]);
  return paced(base,[
- {title:"条件から候補の範囲を決める",text:m`$x\geqq${lower}$ より $${b}y\leqq${c-a*lower}$。$y$ も $${lower}$ 以上の整数です。`,tex:m`${lower}\leqq y\leqq${upper}`},
+ {title:"条件から候補の範囲を決める",text:(checkZero?(positive?"$y=0$ は正の整数の条件に合いません。":"$0$ も非負整数なので、$y=0$ から調べます。"):"")+m`$x\geqq${lower}$ より $${b}y\leqq${c-a*lower}$。$y$ も $${lower}$ 以上の整数です。`,tex:m`${lower}\leqq y\leqq${upper}`},
  {title:"整数になる候補だけを残す",text:a===2&&b===3?m`分子が偶数になるには、$y$ は${c%2?"奇数":"偶数"}です。範囲内でこの条件を満たす値を代入します。`:"範囲内の整数を代入し、整数になる値を選びます。",tex:m`x=\frac{${c}-${b}y}{${a}}`},
  {title:"条件を満たす組",text:pairs.length?pairs.map(([x,y])=>m`$y=${y}$ のとき $x=${x}$。`).join(" ")+"範囲内の候補をすべて調べたので、これが全組です。":m`$x,y\geqq${lower}$ を満たす整数の組はありません。`}
 ]);
@@ -202,7 +251,7 @@ export function binary(n:number,toBinary=false):Q{
  while(a){steps.push(m`$${a}=2\times${Math.floor(a/2)}+${a%2}$`);a=Math.floor(a/2);}
  const base=checked(q(toBinary?m`十進法の $${n}$ を二進法で表しなさい。`:m`二進法の $${bits}_{(2)}$ を十進法で表しなさい。`,
  toBinary?m`$${bits}_{(2)}$。`:m`$${n}$。`,
- toBinary?"商が$0$になるまで二で割り、余りを最後から逆順に読みます。":"右端から、一・二・四・八という桁の重みを掛けます。",
+ toBinary?"商が$0$になるまで二で割り、余りを最後から逆順に読みます。":m`右端から $1,2,4,8,\ldots$ と、位の重みは一つ左に進むたびに $2$ 倍になります。`,
  toBinary?steps.join("、")+m`。最初の余りが一の位なので、逆順に読んで $${bits}_{(2)}$。`:
  m`$${bits}_{(2)}=${terms}=${n}$。$0$の桁も位置を保って計算します。`,n),toBinary?"binary-encode":"binary-decode",[n]);
  return paced(base,toBinary?[
@@ -230,11 +279,27 @@ export function binaryAdd(a:number,b:number):Q{
 ]);
 }
 export function coordinate(x:number,y:number,z:number,axes=false):Q{
- const vals=[x,y,z],planes=vals.flatMap((v,i)=>v===0?[["yz","xz","xy"][i]]:[]),ax=vals.flatMap((_,i)=>vals.every((v,j)=>i===j||v===0)?[["x","y","z"][i]]:[]);
- return q(m`空間の直交座標で点 $(${x},${y},${z})$ が属する${axes?"座標軸":"座標平面"}をすべて答えなさい。`,
- (axes?ax:planes).length?(axes?ax:planes).map(v=>`$${v}$ ${axes?"軸":"平面"}`).join("、")+"。":"どれにも属しません。",
- axes?"軸上なら、残る二つの座標が$0$です。":"座標平面では、それに垂直な方向の座標が$0$です。",
- m`$x=${x},y=${y},z=${z}$ です。`+(planes.length===3?`原点なので、三つすべての${axes?"座標軸":"座標平面"}に属します。`:axes?(ax.length?m`残る二成分が$0$なので $${ax[0]}$ 軸上です。$0$ でない成分があるため、ほかの座標軸には属しません。`:m`$0$の成分は $${planes.length}$ 個です。二つそろわないので、どの座標軸にも属しません。`):planes.length?vals.flatMap((v,i)=>v===0?[m`$${["x","y","z"][i]}=0$ なので $${["yz","xz","xy"][i]}$ 平面上です。`]:[]).join("")+"残る成分は$0$でないので、ほかの座標平面には属しません。":"$0$の成分がないので、どの座標平面にも属しません。"));
+ const values=[x,y,z],coords=["x","y","z"],opposite=["yz","xz","xy"];
+ const zeros=values.flatMap((value,i)=>value===0?[i]:[]);
+ const names=axes?coords.filter((_,i)=>values.every((v,j)=>i===j||v===0)):zeros.map(i=>opposite[i]);
+ const title=axes?"座標軸":"座標平面";
+ const answer=names.length?names.map(v=>m`$${v}$ ${axes?"軸":"平面"}`).join("、")+"。":"どれにも属しません。";
+ const condition=axes?"軸上なら、残る二つの座標が $0$ です。":"座標平面では、それに垂直な方向の座標が $0$ です。";
+ const zero=coords.filter((_,i)=>values[i]===0).join("=");
+ const list=answer.slice(0,-1);
+ let work:string;
+ if(zeros.length===3){
+  work=m`原点は $x=y=z=0$ なので、${list}のすべてに属します。`;
+ }else if(axes){
+  work=names.length?m`$${zero}=0$ なので、${list}上です。$${names[0]}\ne0$ なので、ほかの軸には属しません。`:
+    "軸上では少なくとも二つの成分が $0$ です。この点では二つそろわないので、どの座標軸にも属しません。";
+ }else{
+  work=names.length?zeros.map(i=>m`$${coords[i]}=0$ は $${opposite[i]}$ 平面を表します。`).join("")+
+    "残りの成分は $0$ でないので、ほかの座標平面には属しません。":
+    "どの成分も $0$ でないので、どの座標平面にも属しません。";
+ }
+ return solved(m`空間の直交座標で点 $(${x},${y},${z})$ が属する${title}をすべて答えなさい。`,
+  answer,condition,work);
 }
 export function tiling(a:number,b:number):Q{
  const d=gcd(a,b),count=a*b/(d*d);
@@ -263,7 +328,17 @@ export function stones(n:number):Q{
  {title:"同じ条件を後手が保てる",text:"二人で合計 $3$ 個減るので、先手の番には再び $3$ の倍数個残ります。残り $3$ 個でも最後を取るのは後手です。先手が必ず勝つ方法はありません。"}
 ]);
 }
+function possibleRemainders(d:number):Q {
+ return q(m`整数を $${d}$ で割った余りは何種類ですか。すべて挙げなさい。`,
+  m`$${range(d).join(",")}$ の $${d}$ 種類です。`,
+  "割り切れる場合の余りと、もう一度割る数を引ける境目を考えます。",
+  m`余り $r$ は $0\leqq r<${d}$ を満たす整数です。$${d}$ 以上なら、もう一度 $${d}$ を引けます。`);
+}
 export const integerPrep=[
  skill("multiply-prep","積を確かめる","因数を調べる前に積を確認します。",q("$3\\times4$ を計算しなさい。","$12$。","三個ずつ四組あります。","$3\\times4=12$。"),[3,4,5].map(n=>q(m`$${n}\times6$ を計算しなさい。`,m`$${6*n}$。`,m`$${n}$ 個ずつの組が $6$ 組あります。`,m`$${n}\times6=${6*n}$。`))),
  skill("division-prep","正の整数の割り算を確かめる","商と余りで元の数に戻せるかを見ます。",division(17,5),[division(19,4),division(23,6),division(28,5)])
+];
+export const decimalPrep=[
+ integerPrep[0],
+ skill("division-prep","余りの種類を数える","余りは $0$ 以上、割る数未満です。",possibleRemainders(3),[possibleRemainders(4),possibleRemainders(6),possibleRemainders(5)])
 ];

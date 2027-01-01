@@ -44,11 +44,11 @@ function Washer({stage,reduce}:Omit<Props,'kind'>){
    <path d="M55 47V188 M30 140H244" fill="none" stroke="#97a8b9"/>
    <rect x="55" y="80" width="160" height="30" fill="#e0efee" stroke="#688a95" strokeWidth="1.5"/>
    <path d="M215 110V140" stroke="#97a8b9" strokeDasharray="4 4"/>
-   <path d="M38 170H244" stroke="#0b1f3a" strokeWidth="2" strokeDasharray="6 4"/>
+   <path d="M48 170H244" stroke="#0b1f3a" strokeWidth="2" strokeDasharray="6 4"/>
    <Label x={30} y={80} tex="2" width={38}/><Label x={30} y={110} tex="1" width={38}/>
-   <Label x={42} y={143} tex="0" width={35}/><Label x={215} y={150} tex="1" width={35}/>
+   <Label x={40} y={154} tex="0" width={35}/><Label x={215} y={154} tex="1" width={35}/>
    <Label x={252} y={139} tex="x" width={36}/><Label x={54} y={34} tex="y" width={35}/>
-   <Label x={30} y={175} tex="-1" width={48}/>
+   <Label x={25} y={174} tex="-1" width={48}/>
    <text x="200" y="202" textAnchor="middle" className="geometry-text">回転軸</text>
    <Label x={140} y={224} tex="y=-1" width={110}/>
   </g>
@@ -66,11 +66,11 @@ function Washer({stage,reduce}:Omit<Props,'kind'>){
   <g className="geometry-moving" style={{opacity:measuring?1:0,transform:section?'translate(140px, 120px) rotate(-90deg)':'translate(120px, 170px)',transition}}>
    <path d="M-4 0H4 M0 0V-60 M-4 -60H4" fill="none" stroke={ochre} strokeWidth="3"/>
   </g>
-  <g style={{opacity:measuring?1:0,transform:section?'translate(0px,-24px)':'translate(0px,0px)',transition}}>
-   <Label x={190} y={123} tex={m`\color{#176c82}{R=3}`} width={84}/>
+  <g style={{opacity:measuring?1:0,transform:section?'translate(-23px,12px)':'translate(0px,0px)',transition}}>
+   <Label x={190} y={125} tex={section?m`\color{#176c82}{R=3}`:m`\color{#176c82}{R}`} width={84}/>
   </g>
-  <g style={{opacity:measuring?1:0,transform:section?'translate(10px,4px)':'translate(0px,0px)',transition}}>
-   <Label x={96} y={137} tex={m`\color{#936114}{r=2}`} width={80}/>
+  <g style={{opacity:measuring?1:0,transform:section?'translate(27px,-20px)':'translate(0px,0px)',transition}}>
+   <Label x={85} y={125} tex={section?m`\color{#936114}{r=2}`:m`\color{#936114}{r}`} width={80}/>
   </g>
  </svg>;
 }

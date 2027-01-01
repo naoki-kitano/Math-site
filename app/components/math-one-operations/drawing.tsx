@@ -99,11 +99,13 @@ export function MathLabel({
   p,
   tex,
   width = 64,
+  size = 13,
   color = ink,
 }: {
   p: Point;
   tex: string;
   width?: number;
+  size?: number;
   color?: string;
 }) {
   return (
@@ -115,7 +117,7 @@ export function MathLabel({
           alignItems: "center",
           justifyContent: "center",
           whiteSpace: "nowrap",
-          fontSize: 13,
+          fontSize: size,
           color,
         }}
       >
@@ -198,12 +200,14 @@ export function Card({
   color = blue,
   fill = lightBlue,
   width = 37,
+  size,
 }: {
   p: Point;
   value: string;
   color?: string;
   fill?: string;
   width?: number;
+  size?: number;
 }) {
   return (
     <g>
@@ -216,7 +220,7 @@ export function Card({
         fill={fill}
         stroke={color}
       />
-      <MathLabel p={p} tex={value} color={color} width={width} />
+      <MathLabel p={p} tex={value} color={color} width={width} size={size} />
     </g>
   );
 }

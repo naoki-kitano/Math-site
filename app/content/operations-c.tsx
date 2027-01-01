@@ -1,3 +1,4 @@
+import {rotatedParabola} from "../lib/focus-frame";
 import type { ReactNode } from "react";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
@@ -42,7 +43,7 @@ function vectorFrame(t: number, kind: "components" | "distance" | "point") {
   const complex = kind !== "components",
     p = plane(110, 119, 24);
   const a: Point = kind === "point" ? origin : [-2, 1],
-    b: Point = kind === "point" ? [3, 2] : [2, 2];
+    b: Point = kind === "point" ? [-3, 2] : [2, 2];
   const shift = mult(a, -clamp(t - 1)),
     start = add(a, shift),
     end = add(b, shift);
@@ -64,8 +65,8 @@ function vectorFrame(t: number, kind: "components" | "distance" | "point") {
         <Dot at={p(current)} />
         <Label at={add(p(a), [-12, 13])} text="$O$" />
         {t === 2 && <Label at={add(p(b), [11, -10])} text="$z$" />}
-        <Label at={add(p(corner), [0, 15])} text="$3$" />
-        <Label at={add(p([0, 2]), [-12, 0])} text="$2$" />
+        <Label at={add(p(corner), [0, 15])} text="$-3$" />
+        <Label at={add(p([0, 2]), [12, 0])} text="$2$" />
       </>
     );
   }
@@ -83,8 +84,10 @@ function vectorFrame(t: number, kind: "components" | "distance" | "point") {
             color={teal}
             dashed
           />
-          <Label at={add(p([4, 0]), [0, 15])} text="$4$" />
-          <Label at={add(p([0, 1]), [-12, 0])} text="$1$" />
+          {t === 2 && <>
+            <Label at={add(p([4, 0]), [0, 15])} text="$4$" />
+            <Label at={add(p([0, 1]), [-12, -11])} text="$1$" />
+          </>}
           <Dot at={p(end)} />
         </g>
       )}
@@ -93,10 +96,55 @@ function vectorFrame(t: number, kind: "components" | "distance" | "point") {
     </>
   );
 }
+function vectorComparison(t: number) {
+  const p = plane(147, 106, 10);
+  const direction: Point = [1, -4];
+  const start = mult([1, 2], 1 - clamp(t));
+  const tip = add(start, direction);
+  const opposite = mult(direction, -2 * clamp(t - 1));
+  const initial = Math.atan2(direction[1], direction[0]);
+  const angle = initial + (pi / 2) * clamp(t - 2);
+  const length = Math.hypot(...direction);
+  const turned = polar(length, angle);
+  const foot = mult(direction, 0.25), side = mult(turned, 0.25);
+  return (
+    <>
+      <Axes plot={p} />
+      <Arrow a={p(start)} b={p(tip)} color={ink} />
+      <Dot at={p(start)} color={ink} />
+      {t === 0 && (
+        <>
+          <Label at={add(p(start), [34, -5])} text="$B(1,2)$" width={70} />
+          <Label at={add(p(tip), [43, 7])} text="$A(2,-2)$" width={85} />
+        </>
+      )}
+      {t >= 1 && (
+        <>
+          <Label at={add(p(origin), [-14, 12])} text="$O$" />
+          <Label at={add(p(tip), [-72, -1])} text={m`$\overrightarrow{BA}=(1,-4)$`} width={150} />
+        </>
+      )}
+      {t > 1 && <Arrow a={p(origin)} b={p(opposite)} color={gold} />}
+      {t >= 2 && <Label at={add(p(opposite), [-58, 0])} text={m`$\vec u=(-2,8)$`} color={gold} width={126} />}
+      {t > 2 && (
+        <>
+          <Trace points={sample(initial, angle, a => p(polar(length, a)))} color={teal} dashed />
+          <Arrow a={p(origin)} b={p(turned)} color={teal} />
+        </>
+      )}
+      {t === 3 && (
+        <>
+          <Trace points={[foot, add(foot, side), side].map(p)} color={ink} />
+          <Label at={add(p(turned), [53, -9])} text={m`$\vec v=(4,1)$`} color={teal} width={116} />
+        </>
+      )}
+    </>
+  );
+}
 function scaleVector(t: number, normalize: boolean) {
-  const p = plane(132, 122, 24),
-    v: Point = normalize ? [4, 3] : [2, 1];
-  const k = normalize ? mix(1, 0.2, t) : mix(1, -1.5, t);
+  const p = normalize ? plane(96, 108, 42) : plane(132, 122, 24),
+    v: Point = [2, 1];
+  const k = normalize ? mix(1, 1 / Math.hypot(...v), t) : mix(1, -1.5, t);
   return (
     <>
       <Axes plot={p} />
@@ -106,7 +154,7 @@ function scaleVector(t: number, normalize: boolean) {
         <circle
           cx={p(origin)[0]}
           cy={p(origin)[1]}
-          r={24}
+          r={42}
           stroke={gold}
           fill="none"
           strokeDasharray="3 4"
@@ -115,14 +163,14 @@ function scaleVector(t: number, normalize: boolean) {
       <Dot at={p(mult(v, k))} />
       <Label
         at={add(p(v), [22, -12])}
-        text={normalize ? "$(4,3)$" : "$(2,1)$"}
+        text="$(2,1)$"
         width={62}
       />
       {t > 0.85 && (
         <Label
-          at={add(p(mult(v, k)), [normalize ? 43 : -13, normalize ? 32 : -25])}
+          at={normalize ? [194,92] : add(p(mult(v, k)), [-13,-25])}
           width={83}
-          text={normalize ? m`$(\frac45,\frac35)$` : m`$(-3,-\frac32)$`}
+          text={normalize ? m`$|\vec u|=1$` : m`$(-3,-\frac32)$`}
         />
       )}
       {normalize && <Label at={add(p([-1, 0]), [-9, 15])} text="$-1$" />}
@@ -130,9 +178,9 @@ function scaleVector(t: number, normalize: boolean) {
   );
 }
 function dotAngle(t: number, angle: boolean) {
-  const p = plane(145, 127, 30),
+  const p = plane(145, 127, angle ? 30 : 25),
     theta = angle ? ((30 + 60 * t) * pi) / 180 : pi / 3;
-  const tip = polar(3, theta),
+  const tip = polar(angle ? 3 : 4, theta),
     foot: Point = [tip[0], 0];
   return (
     <>
@@ -147,16 +195,18 @@ function dotAngle(t: number, angle: boolean) {
       />
       <Arrow a={p(origin)} b={p(mult(foot, angle ? 1 : t))} />
       <Dot at={p(between(tip, foot, angle ? 1 : t))} />
-      <Trace points={sample(0, theta, (a) => p(polar(0.55, a)))} />
+      <Trace points={sample(0, theta, (a) => p(polar(0.55, a)))} color={gold} />
       <Label
-        at={add(p(polar(angle ? 1.72 : 0.95, theta / 2)), [angle ? 7 : 4, angle ? 0 : -5])}
+        at={angle ? [243, 38] : [177, 108]}
+        color={gold}
         width={54}
         text={`$${Math.round((theta * 180) / pi)}^\\circ$`}
       />
       {!angle && (
         <>
+          <Line a={add(p([1, 0]), [0,-3])} b={add(p([1, 0]), [0,4])} color={ink} />
           <Label at={add(p([1, 0]), [-1, 15])} text="$1$" />
-          {t === 1 && <Label at={add(p(foot), [0, 28])} text={m`$\frac32$`} />}
+          {t === 1 && <Label at={add(p(foot), [0, 15])} text="$2$" color={teal} />}
         </>
       )}
     </>
@@ -214,40 +264,56 @@ function basis(t: number) {
     </>
   );
 }
-function walkLine(t: number, intersection: boolean) {
+function segmentIntersection(t: number) {
+  const p = plane(102, 136, 17.5);
+  const a: Point = [0, 0], b: Point = [6, 6], c: Point = [6, 0], end: Point = [0, 6];
+  // Only the endpoint moves. The supporting line and its intersection stay fixed.
+  const d = between(end, [5, 1], clamp(t - 1));
+  const meeting = between(a, b, 0.5);
+  const moving = t > 1 && t < 2;
+  return (
+    <>
+      <Axes plot={p} />
+      <Line a={p(a)} b={p(b)} color={teal} weight={3} />
+      {t > 1 && <Line a={p(end)} b={p(d)} color={gold} dashed />}
+      <Line a={p(c)} b={p(d)} color={gold} weight={3} />
+      <Label at={add(p(a), [-31, 15])} text="$A(0,0)$" color={teal} width={70} />
+      <Label at={add(p(b), [35, 0])} text="$B(6,6)$" color={teal} width={70} />
+      <Label at={add(p(c), [24, 15])} text="$C(6,0)$" color={gold} width={70} />
+      {!moving && <Label at={add(p(d), t < 2 ? [-36, 8] : [35, -6])} text={t < 2 ? "$D(0,6)$" : "$D(5,1)$"} color={gold} width={70} />}
+      <Dot at={p(d)} color={gold} />
+      {t < 1 ? (
+        <>
+          <Dot at={p(between(a, b, t / 2))} color={teal} />
+          <Dot at={p(between(c, end, t / 2))} color={gold} />
+        </>
+      ) : (
+        <>
+          <Dot at={p(meeting)} color={ink} />
+          <Label at={add(p(meeting), [-17, 0])} text="$P$" />
+        </>
+      )}
+    </>
+  );
+}
+function walkLine(t: number) {
   const p = plane(118, 129, 21),
     a: Point = [-2, 0],
     b: Point = [2, 2];
-  const s = intersection ? (t * 2) / 3 : 1.5 * t,
-    tip = between(a, b, s);
-  const c: Point = [-1, 3], d: Point = [2, 0];
+  const tip = between(a, b, 1.5 * t);
   return (
     <>
       <Axes plot={p} />
       <Line a={p(between(a, b, -0.4))} b={p(between(a, b, 2))} dashed />
       <Line a={p(a)} b={p(b)} color={teal} weight={3} />
-      {intersection && (
-        <>
-          <Line a={p(c)} b={p(d)} color={gold} weight={2.5} />
-          <Label at={add(p(c), [-10, -9])} text="$C$" />
-          <Label at={add(p(d), [7, 14])} text="$D$" />
-          <Dot at={p(between(c, d, t * 5 / 9))} color={gold} />
-        </>
-      )}
       {[a, b].map((v, i) => (
         <g key={i}>
           <Dot at={p(v)} color={ink} />
           <Label at={add(p(v), [9, 13])} text={i ? "$B$" : "$A$"} />
         </g>
       ))}
-      <Dot at={p(tip)} color={intersection ? teal : gold} />
-      {t === 1 && (
-        <Label
-          at={add(p(tip), [intersection ? 2 : 4, -18])}
-          width={65}
-          text={intersection ? "$P$" : m`$t=\frac32$`}
-        />
-      )}
+      <Dot at={p(tip)} color={gold} />
+      {t === 1 && <Label at={add(p(tip), [4, -18])} width={65} text={m`$t=\frac32$`} />}
     </>
   );
 }
@@ -282,7 +348,7 @@ function space(
   // Oblique projection of a right-handed frame. Lengths are measured in space.
   const p = ([x, y, z]: SpacePoint): Point => [
     151 + 28 * x - 18 * y,
-    126 + 7 * x - 10 * y - 23 * z,
+    126 + 7 * x - 10 * y - (kind === "plane" ? 17 : 23) * z,
   ];
   const o: SpacePoint = [0, 0, 0];
   if (kind === "sphere") {
@@ -313,10 +379,14 @@ function space(
       </>
     );
   }
+  const x = 2 * clamp(t), y = 2 * clamp(t - 1);
+  const slope = kind === "plane" ? clamp(t - 2) : 0;
+  const base = kind === "plane" ? 3 : 1;
+  const onPlane = (u: number, v: number) => p([u, v, base + slope * u]);
   const axes: SpacePoint[] = [
     [4.2, 0, 0],
     [0, 4.4, 0],
-    [0, 0, 4.2],
+    [0, 0, kind === "plane" ? 6 : 4.2],
   ];
   return (
     <>
@@ -376,30 +446,65 @@ function space(
       )}
       {(kind === "plane" || kind === "check") && (
         <>
-          <Label at={add(p([0, 0, 1]), [-19, -2])} text="$1$" />
           <Trace
-            points={[
-              [0, 0, 1],
-              [3, 0, 1],
-              [3, 3 * clamp(t - 1), 1],
-              [0, 3 * clamp(t - 1), 1],
-            ].map((v) => p(v as SpacePoint))}
+            points={[onPlane(0, 0), onPlane(x, 0), onPlane(x, y), onPlane(0, y)]}
             closed
             fill={pale}
           />
-          <Line
-            a={p([0, 0, 1])}
-            b={p([3 * clamp(t), 0, 1])}
-            color={ink}
-            weight={3}
-          />
-          <Line
-            a={p([0, 3 * clamp(t - 1), 1])}
-            b={p([3 * clamp(t), 3 * clamp(t - 1), 1])}
-            color={teal}
-            weight={3}
-          />
-          <Dot at={p([3 * clamp(t), 3 * clamp(t - 1), 1])} />
+          <Line a={onPlane(0, 0)} b={onPlane(x, 0)} color={ink} weight={3} />
+          <Line a={onPlane(0, y)} b={onPlane(x, y)} color={teal} weight={3} />
+          {slope > 0 && <Line a={p([2, 2, base])} b={onPlane(x, y)} dashed color={gold} />}
+          <Dot at={onPlane(x, y)} />
+          {kind === "plane" ? (
+            <>
+              <Line a={onPlane(0, 0)} b={add(onPlane(0, 0), [18, 16])} />
+              <Dot at={onPlane(0, 0)} color={ink} />
+              <Label at={add(onPlane(0, 0), [36, 26])} text="$(0,0,3)$" width={74} />
+            </>
+          ) : (
+            <Label at={add(onPlane(0, 0), [-19, -2])} text="$1$" />
+          )}
+          {t === 1 && <Label at={add(onPlane(x, y), [37, 0])} text={`$(2,0,${base})$`} width={74} />}
+          {(t === 2 || t === 3) && <Label at={add(onPlane(x, y), [37, -9])} text={`$(2,2,${base + 2 * slope})$`} width={74} />}
+        </>
+      )}
+    </>
+  );
+}
+function complexAngle(t: number) {
+  const p = plane(132, 115, 21);
+  // Translate the actual example, then vary only the horizontal component
+  // of gamma - alpha. The angle is measured from beta - alpha throughout.
+  const offset = 1 - clamp(t), shift = 3 * clamp(t - 2);
+  const vertex: Point = [offset, offset];
+  const b = add(vertex, [3, 0]), c = add(vertex, [shift, 3]);
+  const angle = Math.atan2(3, shift) * clamp(t - 1);
+  const tip = t >= 2 ? c : add(vertex, polar(3, angle));
+  return (
+    <>
+      <Axes plot={p} complex />
+      <Arrow a={p(vertex)} b={p(b)} color={ink} />
+      <Line a={p(vertex)} b={p(c)} dashed color={gold} />
+      <Dot at={p(c)} color={gold} />
+      {t > 1 && (
+        <>
+          <Trace points={sample(0, angle, v => p(polar(1.2, v)))} color={teal} />
+          <Arrow a={p(vertex)} b={p(tip)} color={gold} />
+        </>
+      )}
+      <Dot at={p(vertex)} color={ink} />
+      {t === 0 && (
+        <>
+          <Label at={add(p(vertex), [12, -10])} text={m`$\alpha$`} />
+          <Label at={add(p(b), [12, 0])} text={m`$\beta$`} />
+          <Label at={add(p(c), [12, -2])} text={m`$\gamma$`} color={gold} />
+        </>
+      )}
+      {t >= 1 && (
+        <>
+          <Label at={add(p(vertex), [-12, 13])} text="$O$" />
+          <Label at={add(p(b), [12, 15])} text={m`$\beta-\alpha$`} width={70} />
+          {(t <= 2 || t === 3) && <Label at={add(p(c), t === 3 ? [36, 0] : [-36, 0])} text={m`$\gamma-\alpha$`} width={70} color={gold} />}
         </>
       )}
     </>
@@ -407,22 +512,20 @@ function space(
 }
 function complexTurn(
   t: number,
-  kind: "polar" | "product" | "powers" | "angle" | "check",
+  kind: "polar" | "product" | "powers" | "check",
   complex = true,
 ) {
   const radius = kind === "powers" ? 1 : 2,
     unit = kind === "powers" ? 48 : 29;
   const p = plane(160, 86, unit);
   const offset: Point =
-    kind === "angle" || kind === "check" ? [-1.2, -0.8] : origin;
+    kind === "check" ? [-1.2, -0.8] : origin;
   const initial =
     kind === "polar"
       ? 0
       : kind === "powers"
         ? pi / 6
-        : kind === "angle"
-          ? 0
-          : pi / 7;
+        : pi / 7;
   const rotation =
     kind === "polar" ? (2 * pi) / 3 : kind === "powers" ? pi / 6 : pi / 2;
   const movingCenter = mult(
@@ -430,9 +533,10 @@ function complexTurn(
     1 - clamp(t) + (kind === "check" ? clamp(t - 2) : 0),
   );
   const a =
-    kind === "angle" || kind === "check"
+    kind === "check"
       ? initial + rotation * clamp(t - 1)
-      : initial + rotation * t;
+      : initial + rotation * (kind === "product" ? clamp(t) : t);
+  const clockwise = initial - rotation * clamp(t - 1);
   const end = add(movingCenter, polar(radius, a));
   return (
     <>
@@ -455,13 +559,13 @@ function complexTurn(
           p(
             add(
               movingCenter,
-              polar(kind === "powers" ? radius : 0.75 * radius, v),
+              polar(kind === "powers" ? radius : (kind === "polar" ? 0.45 : 0.75) * radius, v),
             ),
           ),
         )}
-        color={gold}
+        color={kind === "product" ? teal : gold}
       />
-      {(kind === "angle" || kind === "check") && (
+      {(kind === "check") && (
         <Line
           a={p(movingCenter)}
           b={p(add(movingCenter, polar(radius, initial + rotation)))}
@@ -474,35 +578,22 @@ function complexTurn(
       {kind === "product" && (
         <>
           <Label at={add(p(polar(radius, initial)), [14, 5])} text="$z$" />
-          {t === 1 && <Label at={add(p(end), [-15, -8])} text="$iz$" />}
+          {t >= 1 && <Label at={add(p(end), [-15, -8])} text="$iz$" color={teal} />}
+          {t > 1 && (
+            <>
+              <Trace points={sample(initial, clockwise, v => p(polar(radius * 0.75, v)))} color={gold} />
+              <Arrow a={p(origin)} b={p(polar(radius, clockwise))} color={gold} />
+              <Dot at={p(polar(radius, clockwise))} color={gold} />
+              {t === 2 && <Label at={add(p(polar(radius, clockwise)), [21, 2])} text="$-iz$" color={gold} />}
+            </>
+          )}
         </>
       )}
-      {(kind === "angle" || kind === "check") && (
+      {(kind === "check") && (
         <>
           <Dot at={p(movingCenter)} color={ink} />
           {Number.isInteger(t) && <Label at={add(p(movingCenter), [-12, 12])}
             text={t === 0 || t === 3 ? m`$\alpha$` : "$O$"} />}
-          {t === 0 && kind === "angle" && (
-            <>
-              <Label
-                at={add(p(add(movingCenter, polar(radius, initial))), [10, 10])}
-                text={m`$\beta$`}
-              />
-              <Label
-                at={add(
-                  p(add(movingCenter, polar(radius, initial + rotation))),
-                  [9, -10],
-                )}
-                text={m`$\gamma$`}
-              />
-            </>
-          )}
-          {kind === "angle" && t >= 1 && (
-            <>
-              <Label at={add(p([radius, 0]), [15, 13])} text={m`$\beta-\alpha$`} width={63} />
-              <Label at={add(p([0, radius]), [-30, -7])} text={m`$\gamma-\alpha$`} width={63} />
-            </>
-          )}
         </>
       )}
       {kind === "powers" && (
@@ -525,13 +616,13 @@ function complexTurn(
             dashed
           />
           {t === 0 && <Label at={add(p([2, 0]), [4, 14])} text="$2$" />}
-          {t === 1 && (
+          {(t === 1 || t === 2) && (
             <>
-              <Label at={add(p([-1, 0]), [-2, 14])} text="$-1$" />
+              <Label at={add(p([-1, 0]), t === 1 ? [-2, 14] : [-14, -14])} text="$-1$" />
               <Label
-                at={add(p([0, Math.sqrt(3)]), [20, 0])}
+                at={add(p([0, end[1]]), t === 1 ? [17, 8] : [19, -8])}
                 width={58}
-                text={m`$\sqrt3$`}
+                text={t === 1 ? m`$\sqrt3$` : m`$-\sqrt3$`}
               />
             </>
           )}
@@ -540,6 +631,35 @@ function complexTurn(
     </>
   );
 }
+function turnParabola(t:number){
+  const p=plane(160,86,13);
+  const {rotate,onCurve,focus,point,foot,start,end}=rotatedParabola(t);
+  const labelAt=(a:Point)=>p(rotate(a));
+  return (
+    <g data-parabola-turn={t}>
+      <Axes plot={p}/>
+      <g data-focus-line=""><Line a={p(start)} b={p(end)} color={ink} weight={2}/></g>
+      <g data-trajectory=""><Trace points={sample(-4.25,4.25,u=>p(onCurve(u)),101)} color={ink}/></g>
+      <g data-equal-lengths="">
+        <Line a={p(focus)} b={p(point)} color={teal} weight={3}/>
+        <Line a={p(foot)} b={p(point)} color={gold} weight={3}/>
+        <Trace points={[labelAt([-2,3.5]),labelAt([-1.5,3.5]),labelAt([-1.5,4])]} color={gold}/>
+      </g>
+      <Dot at={p(focus)} color={teal}/>
+      <Dot at={p(foot)} color={gold}/>
+      <Dot at={p(point)} color={ink}/>
+      <Label at={p([-.85,-.85])} text="$O$" width={20}/>
+      <Label at={labelAt([3.25,2.98])} text="$P$" width={22} clearLine/>
+      <Label at={labelAt([-3.08,4.37])} text="$H$" width={22} color={gold} clearLine/>
+      {t===0||t===1?<Label at={t===0?[229,103]:[207,43]}
+        text={t===0?"$F(2,0)$":"$F(0,2)$"} color={teal} width={66}/>:
+        <Label at={labelAt([3.25,-1.15])} text="$F$" width={24} color={teal} clearLine/>}
+      {t===0&&<Label at={[99,134]} text="$x=-2$" width={62}/>}
+      {t===1&&<Label at={[207,130]} text="$y=-2$" width={62}/>}
+    </g>
+  );
+}
+
 function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
   const p = plane(152, 95, 21);
   if (kind === "circle") {
@@ -558,7 +678,7 @@ function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
         <Line a={p(center)} b={at(s)} color={gold} />
         <Dot at={p(center)} color={ink} />
         <Dot at={at(s)} />
-        <Label at={add(p(center), [0, 19])} text="$1$" />
+        <Label at={add(p(center), [0, 19])} text="$1$" clearLine />
         <Label at={lengthLabel} text="$2$" color={gold} />
       </>
     );
@@ -575,7 +695,7 @@ function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
         <Line a={p([0, 1])} b={p(pt)} color={teal} weight={2.5} />
         <Line a={p([x, -1])} b={p(pt)} color={gold} weight={2.5} />
         <Dot at={p([0, 1])} color={ink} />
-        <Label at={add(p([0, 1]), [-14, -12])} text="$F$" />
+        <Label at={add(p([0, 1]), [-13, -24])} text="$F$" />
         <Dot at={p(pt)} />
         <Label at={add(p([4.75, -1]), [3, 15])} text="$y=-1$" width={59} />
         <Trace
@@ -612,9 +732,9 @@ function locus(t: number, kind: "circle" | "parabola" | "hyperbola") {
         weight={2.1}
       />
       <Dot at={p(at(s))} />
-      <Label at={add(p([2, 0]), [0, 14])} text="$2$" />
+      <Label at={add(p([2, 0]), [-12, 11])} text="$2$" clearLine />
       <Label
-        at={add(p([4.3, 2.15]), [15, -12])}
+        at={add(p([4.3, 2.15]), [0, -30])}
         text={m`$y=\frac{x}{2}$`}
         width={70}
       />
@@ -651,7 +771,7 @@ function conicShift(t: number) {
   );
 }
 function intersections(t: number, tangent: boolean) {
-  const p = plane(155, 89, 29),
+  const p = plane(155, 103, 27),
     r = 2,
     h = tangent ? mix(0, 2, t) : mix(2.8, 1, t);
   const x = Math.sqrt(Math.max(0, r * r - h * h));
@@ -660,8 +780,8 @@ function intersections(t: number, tangent: boolean) {
       <Axes plot={p} />
       <circle
         cx={155}
-        cy={89}
-        r={58}
+        cy={103}
+        r={54}
         stroke={teal}
         strokeWidth="2"
         fill="none"
@@ -735,10 +855,20 @@ function representation(t: number, kind: "bars" | "table" | "route" | "links") {
     // Taller bars stay behind shorter ones when their paths cross.
     const bars = [
       { label: "蔵書", count: 15, from: 1, to: 0, fill: teal },
-      { label: "時間", count: 9, from: 2, to: 1, fill: pale },
+      { label: "開室時間", count: 9, from: 2, to: 1, fill: pale },
       { label: "座席", count: 6, from: 0, to: 2, fill: "white" },
-    ].map(bar => ({ ...bar, x: 60 + 97 * mix(bar.from, bar.to, t) }));
+    ].map(bar => ({ ...bar, x: 60 + 97 * mix(bar.from, bar.to, clamp(t)) }));
     const headingOpacity = clamp(1 - 6 * t) + clamp(6 * t - 5);
+    const through = 2 * clamp(t - 1);
+    const total = bars.reduce((n, bar) => n + bar.count, 0);
+    let sum = 0;
+    const shares = bars.map(bar => {
+      sum += bar.count;
+      const fraction = sum / total;
+      return { at: [bar.x, 126 - 96 * fraction] as Point, percent: 100 * fraction };
+    });
+    const line = [shares[0].at, between(shares[0].at, shares[1].at, clamp(through))];
+    if (through > 1) line.push(between(shares[1].at, shares[2].at, through - 1));
     return (
       <>
         {bars.map(({ count, fill, x }) => (
@@ -750,9 +880,21 @@ function representation(t: number, kind: "bars" | "table" | "route" | "links") {
           <g key={label}>
             <rect x={x - 10} y={100 - 5 * count} width={20} height={19} rx={3} fill="white" />
             <Label at={[x, 112 - 5 * count]} text={`$${count}$`} />
-            {headingOpacity > 0 && <g opacity={headingOpacity}><Label at={[x, 143]} text={label} /></g>}
+            {headingOpacity > 0 && <g opacity={headingOpacity}><Label at={[x, 143]} text={label} width={78} /></g>}
           </g>
         ))}
+        {t > 1 && (
+          <>
+            <Trace points={line} color={ink} />
+            {shares.map(({ at, percent }, i) => through >= i && (
+              <g key={percent}>
+                <Dot at={at} color={ink} />
+                <Label at={add(at, i === 0 ? [-37, 0] : i === 1 ? [0, -16] : [20, -15])}
+                  width={i === 0 ? 46 : 68} text={m`$${percent}\%$`} />
+              </g>
+            ))}
+          </>
+        )}
       </>
     );
   }
@@ -761,14 +903,14 @@ function representation(t: number, kind: "bars" | "table" | "route" | "links") {
       121 + 80 * col,
       73 + 49 * row,
     ];
-    const at = p(clamp(t), clamp(t - 1));
+    const at = p(clamp(t), 1 - clamp(t - 1));
     return (
       <>
-        {["ノート", "ペン"].map((s, i) => (
-          <Label key={s} at={[121 + 80 * i, 35]} text={s} />
+        {["食パン", "菓子パン"].map((s, i) => (
+          <Label key={s} at={[121 + 80 * i, 35]} text={s} width={76} />
         ))}
-        {["本店", "支店"].map((s, i) => (
-          <Label key={s} at={[56, 73 + 49 * i]} text={s} />
+        {["店舗一", "店舗二"].map((s, i) => (
+          <Label key={s} at={[56, 73 + 49 * i]} text={s} width={62} />
         ))}
         <rect
           x={at[0] - 28}
@@ -779,7 +921,7 @@ function representation(t: number, kind: "bars" | "table" | "route" | "links") {
           stroke={teal}
           fill={pale}
         />
-        {[2, 5, 3, 4].map((n, i) => (
+        {[3, 2, 3, 4].map((n, i) => (
           <Label
             key={i}
             at={p(Math.floor(i / 2), i % 2)}
@@ -789,23 +931,25 @@ function representation(t: number, kind: "bars" | "table" | "route" | "links") {
       </>
     );
   }
-  const a: Point = [48, 116],
-    b: Point = [158, 39],
-    c: Point = [270, 116],
-    direct = kind === "route" && t < 1;
-  const v = direct
-    ? between(a, c, t)
-    : kind === "route"
-      ? t <= 2
-        ? between(c, b, t - 1)
-        : between(b, a, t - 2)
-      : t <= 1
-        ? between(a, b, t)
-        : between(b, c, t - 1);
+  const a: Point = [48, 116], b: Point = [158, 39], c: Point = [270, 116], d: Point = [158, 138];
+  const changed = kind === "route" && t > 3;
+  const secondPath = kind === "links" && t > 2;
+  const path = kind === "route" ? [a, c, b, a, c] : [a, b, c];
+  const step = Math.min(Math.floor(t), path.length - 2);
+  const v = secondPath
+    ? (t <= 2.5 ? between(a, d, 2 * (t - 2)) : between(d, c, 2 * (t - 2.5)))
+    : between(path[step], path[step+1], clamp(t - step));
   return (
     <>
       <Trace points={[a, b, c]} color={ink} />
-      {kind === "route" && <Line a={a} b={c} color={grid} />}
+      <Line a={a} b={c} color={changed ? teal : grid} weight={changed ? 3 : 1.5} />
+      {secondPath && (
+        <>
+          <Trace points={[a, d, c]} color={teal} />
+          <Dot at={d} color={teal} />
+          <Label at={add(d, [0, 15])} text="$D$" />
+        </>
+      )}
       {[a, b, c].map((pt, i) => (
         <g key={i}>
           <Dot at={pt} color={ink} />
@@ -819,7 +963,7 @@ function representation(t: number, kind: "bars" | "table" | "route" | "links") {
         <>
           <Label at={[90, 60]} text="$3$ 分" />
           <Label at={[224, 60]} text="$2$ 分" />
-          <Label at={[158, 132]} text="$6$ 分" />
+          <Label at={[158, 132]} text={changed ? "$4$ 分" : "$6$ 分"} />
         </>
       )}
       <Dot at={v} color={gold} r={6} />
@@ -849,16 +993,16 @@ export const operationsC: OperationMap = {
   "mc-vector-length": scene(
     "向きを保って単位円まで縮める",
     [
-      "原点から $(4,3)$ までの矢印の長さは $5$。円の半径は $1$ です。",
-      m`同じ向きに $\frac15$ 倍すると、先端が円に届きます。単位ベクトルは $(\frac45,\frac35)$ です。`,
+      m`原点から $(2,1)$ までの長さは $\sqrt{2^2+1^2}=\sqrt5$。円の半径は $1$ です。`,
+      m`長さを $\sqrt5$ で割ると、先端が円に届きます。単位ベクトルは $\vec u=(\frac2{\sqrt5},\frac1{\sqrt5})$ です。`,
     ],
     (t) => scaleVector(t, true),
   ),
   "mc-vector-dot": scene(
     "一方を他方の向きへ射影する",
     [
-      m`横の正の向きの単位ベクトルと、そこから $60^\circ$ 傾いた長さ $3$ の矢印を考えます。`,
-      m`先端から横軸へ垂線を下ろすと、横向きの成分は $3\cos60^\circ=\frac32$。これが単位ベクトルとの内積です。`,
+      m`なす角 $60^\circ$ の例で、横向きのベクトルの長さだけを $1$ にします。もう一方の長さは $4$ です。`,
+      m`横向きの成分は $4\cos60^\circ=2$。単位ベクトルとの内積は $1\times 2=2$ です。`,
     ],
     (t) => dotAngle(t, false),
   ),
@@ -893,10 +1037,11 @@ export const operationsC: OperationMap = {
   "mc-vector-intersection": scene(
     "交点が二つの線分に含まれるか",
     [
-      "二点を $A(-2,0)$ から $B(2,2)$ へ、$C(-1,3)$ から $D(2,0)$ へ動かします。",
-      m`交点 $P$ まで、$A$ からは線分 $AB$ の $\frac23$、$C$ からは線分 $CD$ の $\frac59$ です。どちらも端点の間にあります。`,
+      "線分 $AB$ と $CD$ を、それぞれ始点から進む割合 $t,s$ で表します。始点で $0$、終点で $1$ です。",
+      m`交点 $P(3,3)$ では $t=s=\frac12$。どちらの線分にも含まれます。`,
+      m`$D$ を $(5,1)$ まで戻すと、交点 $P$ は同じでも $s=3$。$D$ の先になるので、線分どうしは交わりません。`,
     ],
-    (t) => walkLine(t, true),
+    segmentIntersection,
   ),
   "mc-vector-line": scene(
     "線分の終点を越えて進む",
@@ -904,7 +1049,7 @@ export const operationsC: OperationMap = {
       m`$P=A+t\overrightarrow{AB}$。$t=0$ のとき、点 $P$ は始点 $A$ にあります。`,
       m`$t=1$ で $B$ に着き、$t=\frac32$ では $B$ の先です。同じ式でも線分に限るには $0\le t\le1$ が必要です。`,
     ],
-    (t) => walkLine(t, false),
+    walkLine,
   ),
   "mc-vector-proof": scene(
     "二辺を同じ割合で進む",
@@ -915,13 +1060,14 @@ export const operationsC: OperationMap = {
     midpointProof,
   ),
   "mc-vectors-check": scene(
-    "矢印の位置と成分を区別する",
+    "平行と垂直を見分ける",
     [
-      "始点 $(-2,1)$ と終点 $(2,2)$ を見て、移動量を読みます。",
-      "始点から終点までは右へ $4$、上へ $1$ です。",
-      "始点を原点にそろえると、先ほどの移動が成分 $(4,1)$ として読めます。",
+      m`始点は $B(1,2)$、終点は $A(2,-2)$ です。`,
+      m`始点を原点に移しても、移動は $\overrightarrow{BA}=(1,-4)$ のままです。`,
+      m`反対向きに長さを $2$ 倍すると $\vec u=(-2,8)$。負の実数倍でも同じ直線上にあります。`,
+      m`元の矢印を直角だけ回すと $\vec v=(4,1)$。垂直な二本の内積は $1\cdot4+(-4)\cdot1=0$ です。`,
     ],
-    (t) => vectorFrame(t, "components"),
+    vectorComparison,
   ),
   "mc-space-coordinates": "existing",
   "mc-space-dot": scene(
@@ -943,9 +1089,10 @@ export const operationsC: OperationMap = {
   "mc-space-line-plane": scene(
     "直線をもう一つの方向へ動かす",
     [
-      "高さが $1$ の点 $(0,0,1)$ から出発します。",
+      "高さが $3$ の点 $(0,0,3)$ から出発します。",
       "横の向きに動くと、同じ高さの直線上を進みます。",
-      "その線を奥の向きへ平行移動すると、二方向に広がる平面の一部ができます。どの点も $z=1$ です。",
+      "奥へ平行移動すると、平面の一部ができます。どの点も $z=3$ です。",
+      "横の向きを $(1,0,1)$ に変えます。$x$ が $1$ 増すと $z$ も $1$ 増し、平面は $z=3+x$ に変わります。",
     ],
     (t) => space(t, "plane"),
   ),
@@ -969,8 +1116,8 @@ export const operationsC: OperationMap = {
   "mc-complex-point": scene(
     "実部と虚部から点を置く",
     [
-      "複素数 $z=3+2i$ の横の座標は $3$、縦の座標は $2$ です。",
-      "まず横に $3$ 進みます。ここから縦の向きに移動します。",
+      "複素数 $z=-3+2i$ の横の座標は $-3$、縦の座標は $2$ です。",
+      "まず左へ $3$ 進みます。ここから縦の向きに移動します。",
       m`上に $2$ 進んで点に着きます。横と縦の長さから、原点との距離は $|z|=\sqrt{13}$ です。`,
     ],
     (t) => vectorFrame(t, "point"),
@@ -996,7 +1143,8 @@ export const operationsC: OperationMap = {
     "長さを保って四分の一回転する",
     [
       "原点から点 $z$ への矢印を考えます。",
-      m`$i$ を掛けると、絶対値はそのまま、向きは反時計回りに $\frac\pi2$ 回ります。`,
+      m`$i$ を掛けると、絶対値はそのまま、反時計回りに $\frac\pi2$ 回ります。`,
+      m`同じ $z$ を $i$ で割ると、時計回りに $\frac\pi2$ 回ります。$\frac zi=-iz$ です。`,
     ],
     (t) => complexTurn(t, "product"),
   ),
@@ -1020,13 +1168,14 @@ export const operationsC: OperationMap = {
     (t) => locus(t, "circle"),
   ),
   "mc-complex-angle": scene(
-    "角の頂点を原点へ運ぶ",
+    "同じ頂点からの二方向を比べる",
     [
-      m`点 $\alpha$ から $\beta,\gamma$ へ出る二方向を考えます。両方とも長さは $0$ ではありません。`,
-      m`全体から $\alpha$ を引くと、二方向の始点が原点に重なります。`,
-      m`矢印を最初の方向からもう一方へ回した角が、商 $\frac{\gamma-\alpha}{\beta-\alpha}$ の偏角です。`,
+      m`$\alpha=1+i$ から $\beta=4+i$ と $\gamma=1+4i$ へ向かう二方向を比べます。`,
+      m`全体から $\alpha$ を引くと、頂点が原点に移ります。二つの移動は $3$ と $3i$ です。`,
+      m`商は $\frac{3i}{3}=i$。実軸から反時計回りに $90^\circ$ の向きです。`,
+      m`$\gamma$ だけを右へ $3$ 動かすと、商は $\frac{3+3i}{3}=1+i$。角は $45^\circ$ に変わります。`,
     ],
-    (t) => complexTurn(t, "angle"),
+    complexAngle,
   ),
   "mc-complex-check": scene(
     "中心の位置と回転を順に扱う",
@@ -1048,7 +1197,7 @@ export const operationsC: OperationMap = {
   ),
   "mc-ellipse": "existing",
   "mc-hyperbola": scene(
-    "枝に沿って漸近線との距離を見る",
+    "漸近線との高さの差を比べる",
     [
       m`双曲線 $\frac{x^2}{4}-y^2=1$ の右の頂点 $(2,0)$ から出発します。破線は $y=\pm\frac x2$ です。`,
       m`右上に進むと、同じ $x$ での直線 $y=\frac x2$ との高さの差が縮みます。有限の $x$ では重なりません。`,
@@ -1079,14 +1228,13 @@ export const operationsC: OperationMap = {
     ],
     (t) => intersections(t, true),
   ),
-  "mc-conics-check": scene(
-    "二種類の距離が等しい点をたどる",
-    [
-      "点 $F(0,1)$ までの距離と、直線 $y=-1$ までの距離を測ります。",
-      "二つの長さを等しく保って動いた点は放物線を描きます。直線への距離は垂線の長さです。",
-    ],
-    (t) => locus(t, "parabola"),
-  ),
+  "mc-conics-check": {
+    ...scene("焦点と準線も一緒に回す",[
+      m`$y^2=8x$ 上の点 $P(2,4)$ から準線に下ろした垂線の足を $H$ とすると、$PF=PH=4$ です。`,
+      m`原点のまわりに反時計回りに $90^\circ$ 回すと、焦点は $y$ 軸上に移ります。$PF=PH$ は変わらず、今度は $x^2=8y$ です。`,
+    ],turnParabola),
+    duration:1600,
+  },
   "mc-parametric-elimination": scene(
     "変数の範囲で通れる部分をたどる",
     [
@@ -1101,6 +1249,7 @@ export const operationsC: OperationMap = {
     [
       "原点から距離 $2$ の点を正の横軸上に置きます。",
       m`偏角を $\frac{2\pi}{3}$ にすると、横は $2\cos\frac{2\pi}{3}=-1$、縦は $2\sin\frac{2\pi}{3}=\sqrt3$ です。`,
+      m`$\frac{4\pi}{3}$ まで回すと、横は同じ $-1$ で縦は $-\sqrt3$。角を選ぶには、正弦の符号も必要です。`,
     ],
     (t) => complexTurn(t, "polar", false),
   ),
@@ -1121,19 +1270,20 @@ export const operationsC: OperationMap = {
     (t) => traceCurve(t, "range"),
   ),
   "mc-data-representation": scene(
-    "件数の多い順に並べ替える",
+    "多い順に並べて累積比率を読む",
     [
-      "図書館への要望は座席が $6$ 件、蔵書が $15$ 件、時間が $9$ 件です。棒の高さが件数です。",
-      "高さを保って並べ替えると、蔵書と時間で $30$ 件中 $24$ 件を占めると読めます。",
+      "図書室への要望は座席 $6$ 件、蔵書 $15$ 件、開室時間 $9$ 件です。棒の高さが件数です。",
+      "多い順に並べると、蔵書と開室時間で $15+9=24$ 件です。",
+      m`折れ線は上位からの累積比率です。初めの二項目で $\frac{24}{30}=80\%$ になります。`,
     ],
     (t) => representation(t, "bars"),
   ),
   "mc-matrix-table": scene(
     "店舗の行と商品の列を合わせる",
     [
-      "表は店舗ごとの販売数（個）。行は店舗、列は商品です。本店のノートは $2$ 個です。",
-      "同じ商品を支店で見るには、列を保って行を移ります。支店のノートは $3$ 個です。",
-      "支店のままペンの列へ移ると、第 $2$ 行第 $2$ 列の $4$ 個が読めます。",
+      "行は店舗、列は商品です。店舗一の菓子パンは $2$ 個です。",
+      "同じ列で行を移ると、店舗二の菓子パンは $4$ 個です。",
+      "店舗二のまま食パンの列へ移ると、第 $2$ 行第 $1$ 列の $3$ 個が読めます。",
     ],
     (t) => representation(t, "table"),
   ),
@@ -1144,16 +1294,18 @@ export const operationsC: OperationMap = {
       "三地点間の道はすべて双方向。辺に付いた数が所要時間です。",
       "$A$ から直接 $C$ へは $6$ 分です。帰りは $B$ を通る道と比べます。",
       "$C$ から $B$ へは $2$ 分です。",
-      "$B$ から $A$ へさらに $3$ 分。経由する道は合わせて $5$ 分です。",
+      "$B$ から $A$ へさらに $3$ 分。合わせて $5$ 分なので、$B$ 経由の方が短くなります。",
+      "直通だけが $4$ 分に変わると、同じ三地点でも直通が最短になります。",
     ],
     (t) => representation(t, "route"),
   ),
   "mc-representation-check": scene(
     "中継点をそろえて二本の辺をつなぐ",
     [
-      "$A$ からちょうど二本の辺を使って $C$ に行きます。",
+      "どの辺も双方向です。$A$ からちょうど二本の辺を使って $C$ に行きます。",
       "$A$ から $B$ へ。二本目は同じ中継点 $B$ から出発します。",
-      "$B$ から $C$ に到着。行列で数えるときも、一つ目の終点と二つ目の始点が等しい組を足します。",
+      "$B$ から $C$ へ。直接の道は辺が一本なので、条件に合うのは $B$ 経由だけです。",
+      "中継点 $D$ を通る道を加えると、$B$ 経由と $D$ 経由の二通りです。行列の積でも、中継点ごとに数えて足します。",
     ],
     (t) => representation(t, "links"),
   ),

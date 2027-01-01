@@ -24,40 +24,72 @@ async function verify(page,q,id,shot=false){const r=await q.evaluate(q=>{const v
 async function open(page,qid,reviewOf){await page.goto(route('return-question',`exercise=${qid}&reviewOf=${reviewOf}`),{waitUntil:'networkidle'});return ready(page,qid);}
 const cases=[
  {name:'choice-empty',kind:'choice',expected:'seen'},
+ {name:'choice-unrelated-origin',kind:'choice',choice:1,unrelated:true,expected:'independent'},
+ // amgm-3 asks for positive x with x=36/x. The previous task about
+ // the product of the two terms must not gain credit for this answer.
+ {name:'number-unrelated-origin',kind:'number',input:'6',unrelated:true,expected:'independent'},
  {name:'number-empty',kind:'number',expected:'seen'},
  {name:'number-whitespace',kind:'number',input:' \t　',expected:'seen'},
  {name:'number-empty-enter',kind:'number',enter:true,expected:'seen'},
  {name:'choice-correct',kind:'choice',choice:1,expected:'independent'},
  {name:'choice-zero-index-wrong',kind:'choice',choice:0,expected:'retry'},
- {name:'number-fullwidth-correct',kind:'number',input:'２',expected:'independent'},
+ {name:'number-fullwidth-correct',kind:'number',input:'５',expected:'independent'},
  {name:'number-zero-wrong',kind:'number',input:'0',expected:'retry'},
  {name:'number-negative-wrong',kind:'number',input:'-2',expected:'retry'},
- {name:'number-invalid-edit',kind:'number',invalid:'abc',input:'2',expected:'independent'},
+ {name:'number-invalid-edit',kind:'number',invalid:'abc',input:'5',expected:'independent'},
  {name:'number-invalid-preview',kind:'number',invalid:'1/2',secondary:true,expected:'seen'},
  {name:'number-invalid-clear',kind:'number',invalid:'-',input:'',expected:'seen'},
  {name:'choice-hint-correct',kind:'choice',hint:true,choice:1,expected:'assisted'},
- {name:'number-hint-correct',kind:'number',hint:true,input:'2',expected:'assisted'},
+ {name:'number-hint-correct',kind:'number',hint:true,input:'5',expected:'assisted'},
  {name:'choice-hint-empty',kind:'choice',hint:true,expected:'seen'},
  {name:'choice-help-correct',kind:'choice',help:true,choice:1,expected:'assisted'},
  {name:'paper-self',kind:'paper',expected:'independent'},
  {name:'paper-seen',kind:'paper',secondary:true,expected:'seen'},
  {name:'paper-hint-self',kind:'paper',hint:true,expected:'assisted'},
 ];
-async function runCase(width,c){activeCase={case:c.name,width};const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'}),page=await ctx.newPage();observe(page);const qid=c.kind==='choice'?'amgm-8-v1':c.kind==='number'?'amgm-3-v1':'amgm-4-v1',reviewOf=c.kind==='choice'?'amgm-9-v1':c.kind==='number'?'amgm-2-v1':'amgm-5-v1';try{
- const q=await open(page,qid,reviewOf),slot=await primary(q).boundingBox();assert.equal(await primary(q).innerText(),c.kind==='paper'?'答え合わせ':'解説を見る');assert.equal(await q.getByRole('button',{name:'解答から確かめる',exact:true}).count(),c.kind==='paper'?1:0);
+async function runCase(width,c){activeCase={case:c.name,width};const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'}),page=await ctx.newPage();observe(page);// A related problem credits its source. A stale cross-skill URL must not.
+ const [qid,from]=c.kind==='choice'
+  ?[c.unrelated?'amgm-8-v1':'review-amgm-9-v1','amgm-9-v1']
+  :c.kind==='number'
+   ?c.unrelated?['amgm-3-v1','amgm-2-v1']:['review-amgm-3-v1','amgm-3-v1']
+   :['amgm-4-v1','amgm-5-v1'];
+ const reviewOf=c.unrelated?undefined:from;
+ try{
+ const q=await open(page,qid,from),slot=await primary(q).boundingBox();assert.equal(await primary(q).innerText(),c.kind==='paper'?'答え合わせ':'解説を見る');assert.equal(await q.getByRole('button',{name:'解答を見る',exact:true}).count(),c.kind==='paper'?1:0);
  let previewId;if(c.hint){await q.getByRole('button',{name:'ヒント',exact:true}).click();const a=await attempts(page);assert.equal(a.length,1);assert.equal(a[0].outcome,'seen');previewId=a[0].id;}
  if(c.help){await q.getByRole('button',{name:'復習するところを探す',exact:true}).click();await q.getByRole('button',{name:'閉じる',exact:true}).click();const a=await attempts(page);assert.equal(a.length,1);assert.equal(a[0].outcome,'seen');previewId=a[0].id;}
  if(c.invalid){await q.locator('input.numeric').fill(c.invalid);assert.equal(await primary(q).innerText(),'答え合わせ');await primary(q).click();assert.equal(await q.locator('.error-text').count(),1);assert.equal((await attempts(page)).length,0);assert.equal(await q.locator('.feedback').count(),0);}
  if(c.choice!==undefined)await q.locator('.option').nth(c.choice).click();if(c.input!==undefined){await q.locator('input.numeric').fill(c.input);assert.equal(await q.locator('.error-text').count(),0);}
- if(c.secondary)await q.getByRole('button',{name:'解答から確かめる',exact:true}).click();else if(c.enter)await q.locator('input.numeric').press('Enter');else await primary(q).click();
- await q.locator('.feedback').waitFor();assert.equal(await q.locator('.error-text').count(),0);assert.equal(await q.getByRole('button',{name:'解説を見る',exact:true}).count(),0);sameSlot(slot,await primary(q).boundingBox());
+ if(c.secondary)await q.getByRole('button',{name:'解答を見る',exact:true}).click();else if(c.enter)await q.locator('input.numeric').press('Enter');else await primary(q).click();
+ await q.locator('.feedback').waitFor();
+ assert.equal(await q.locator('.hint:visible').count(),0,'previous hints obstruct the worked answer');
+ if(c.kind==='number'){
+  const value=c.input??c.invalid??'';
+  const numeric=q.locator('.numeric:visible');
+  assert.equal(await numeric.count(),value.trim()?1:0,'keep only a filled response with the solution');
+  if(value.trim())assert.equal(await numeric.inputValue(),value);
+ }
+ assert.equal(await q.locator('.error-text').count(),0);assert.equal(await q.getByRole('button',{name:'解説を見る',exact:true}).count(),0);sameSlot(slot,await primary(q).boundingBox());
+ const rating=c.kind==='paper'&&!c.secondary;
+ let result;
  if(c.kind==='paper'){
   const initial=await attempts(page);assert.equal(initial.length,1);assert.equal(initial[0].outcome,'seen');
   while(Number(await q.locator('.example-walkthrough').getAttribute('data-step'))<1){await primary(q).click();await page.waitForFunction(qid=>document.querySelector(`[data-question-id="${qid}"] .example-walkthrough`)?.getAttribute('data-step')==='1',qid);}
-  if(!c.secondary){assert.equal(await primary(q).innerText(),c.hint?'説明で解けた':'自力で解けた');sameSlot(slot,await primary(q).boundingBox());await primary(q).click();}
+  if(!c.secondary){assert.equal(await primary(q).innerText(),c.hint?'説明で解けた':'自力で解けた');sameSlot(slot,await primary(q).boundingBox());
+   result=await verify(page,q,`${c.name}-${width}`,c.name==='paper-self');
+   await primary(q).click();
+  }
  }
- assert.equal(await primary(q).innerText(),'次へ');sameSlot(slot,await primary(q).boundingBox());const final=await attempts(page);assert.equal(final.length,1);assert.equal(final[0].outcome,c.expected);assert.equal(final[0].exerciseId,qid);assert.equal(final[0].reviewOf,reviewOf);assert.equal(final[0].method,c.kind==='paper'?'self':'auto');if(previewId)assert.equal(final[0].id,previewId);
- const result=await verify(page,q,`${c.name}-${width}`,['choice-empty','number-empty','number-invalid-preview','paper-self'].includes(c.name));await primary(q).click();await page.locator('.complete').waitFor();assert.equal((await attempts(page)).length,1);records.push({case:c.name,width,qid,reviewOf,outcome:final[0].outcome,method:final[0].method,oneRecord:true,sameSlot:true,nextWorks:true,...result});
+ if(rating)assert.equal(await q.count(),0,'successful rating repeated the last explanation');
+ else{
+  assert.equal(await primary(q).innerText(),'次へ');
+  sameSlot(slot,await primary(q).boundingBox());
+  result=await verify(page,q,`${c.name}-${width}`,['choice-empty','number-empty','number-invalid-preview'].includes(c.name));
+  await primary(q).click();
+ }
+ await page.locator('.complete').waitFor();
+ const final=await attempts(page);assert.equal(final.length,1);assert.equal(final[0].outcome,c.expected);assert.equal(final[0].exerciseId,qid);assert.equal(final[0].reviewOf,reviewOf);assert.equal(final[0].method,c.kind==='paper'?'self':'auto');if(previewId)assert.equal(final[0].id,previewId);
+ assert.equal((await attempts(page)).length,1);records.push({case:c.name,width,qid,reviewOf,outcome:final[0].outcome,method:final[0].method,oneRecord:true,sameSlot:true,nextWorks:true,...result});
  }finally{await ctx.close();}}
 async function queueCase(width,kind){activeCase={case:'actual-next-'+kind,width};const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'}),page=await ctx.newPage();observe(page);try{
  if(kind==='choice'){const seed=[4,5,6,7].map(i=>({id:`seed-${i}`,exerciseId:`amgm-${i}-v1`,at:Date.now()-1000+i,outcome:'seen',method:'self'}));await ctx.addInitScript(({store,seed})=>{if(location.protocol.startsWith('http'))localStorage.setItem(store,JSON.stringify({version:1,attempts:seed}));},{store,seed});}

@@ -1,4 +1,12 @@
+/* A linked exercise may ask for the method named in the lesson title.
+   Show only the usual loading status until the correct pane owns the page.
+   Ordinary lesson URLs still show their first task in the static HTML. */
+main[data-resolving-lesson]>[role="status"]{display:none}
+script[data-lesson-link]+main[data-resolving-lesson]>[role="status"]{display:block}
+script[data-lesson-link]+main[data-resolving-lesson]>:not([role="status"]){display:none}
+
 /* Keep the current learning action visible without shrinking body text. */
+.focused-hero h1,#basics>h2,#basics :is(.mathi-paced-visual,.formula-correspondence)>h3{text-wrap:balance}
 .focused-hero h1{font-size:clamp(1.35rem,2.4vw,1.8rem);font-weight:500}
 .task-pane .actions.learning-step-controls{
  position:fixed;z-index:9;inset:auto 0 0;max-width:none;width:100%;margin:0;
@@ -6,11 +14,33 @@
  padding:12px 16px max(12px,env(safe-area-inset-bottom));
  background:var(--paper,#f8faff);border-top:1px solid var(--line);
 }
-.focused-layout:has(.learning-step-controls){padding-bottom:110px}
-.focused-layout .lesson-progress{margin-bottom:14px;scroll-margin-top:80px}
+/* Keep enough page height to scroll past the complete title, even after
+   switching to a shorter step. Otherwise a clipped line reappears. */
+@media screen{
+ .focused-layout:has(.learning-step-controls){min-height:100dvh;padding-bottom:110px}
+ /* A short solution can bring the site footer up against the fixed buttons.
+    Keep its space for scroll alignment. Show it again at the lesson summary. */
+ main[data-learning] ~ footer,main.review-session ~ footer{
+  visibility:hidden
+ }
+}
+/* For a lesson fragment reserve the header only once. The normal lesson
+   start leaves 12px, the 4px progress indicator and its 14px bottom margin. */
+html:has(.focused-layout){scroll-padding-top:var(--lesson-header,67px);scroll-behavior:auto}
+.focused-layout :is(.task-pane.block,.example[id],.linked-repair[id]){scroll-margin-top:30px}
+/* The return link targets a nested block. Its generic 92px offset would
+   be added to the header padding and leave the lesson description cut off. */
+.focused-layout #return-question{scroll-margin-top:0}
+.focused-layout .lesson-progress{margin-bottom:14px;scroll-margin-top:12px}
+@media screen{
+ .focused-layout .lesson-progress{position:sticky;top:var(--lesson-header,67px);z-index:8;pointer-events:none}
+}
 .focused-layout .example>h2{font-size:1.3rem;margin-bottom:8px}
 .focused-layout .example>p{margin-bottom:8px}
 .focused-layout .example .step{padding:8px 0}
+@media (max-height:640px) and (max-width:600px){
+ .example .formula-transfer.with-lower-source{padding-block:3px;row-gap:1.7em}
+}
 .transfer-overlay{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .formula-correspondence[data-formula-lesson^="m3-"] :is(.formula-correspondence-readout,.formula-correspondence-lines){min-height:0}
 .formula-correspondence[data-formula-lesson^="m3-"] .formula-correspondence-lines{padding:4px 8px}
@@ -76,9 +106,885 @@
 /* Keep the drawing still when a caption wraps to a different number of lines. */
 .operation-captions{display:grid;margin-bottom:.65rem}
 .operation-captions>p{grid-area:1/1;margin:0;line-height:1.65}
+/* Keep the two sides of a multi-line calculation under the sentence. */
+.operation-captions>p>.formula[data-tex^="\\begin{aligned}"]{display:block;margin-top:.25rem}
+.step p:has(>.formula[data-tex^="\\begin{aligned}"]){white-space:pre-line}
 .operation-captions>p[aria-hidden="true"]{visibility:hidden}
+/* Only the drawn ball moves. Size the text from all three captions, keep
+   the count and its fraction together and reserve one row for the
+   motion switch and the closing reference. */
+.formula-correspondence[data-formula-lesson="ma-replacement"] .operation-captions{
+ margin-bottom:5px;
+ &>p{line-height:1.55}
+}
+@media(max-height:620px){
+ .task-pane .formula-correspondence[data-formula-lesson="ma-replacement"]{
+  &>h3{margin-bottom:4px;line-height:1.3}
+  & .operation-captions{margin-bottom:3px}
+  & .operation-captions>p{line-height:1.45}
+  &>.formula-reduced{margin-top:0}
+ }
+}
+@supports (grid-template-rows:subgrid) and selector(&) {
+ @media screen and (min-width:320px) and (max-width:759px) {
+  #basics:has(>[data-formula-lesson="ma-replacement"]){
+   display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+   &>[data-formula-lesson]{
+    grid-area:1/1/4/-1;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;
+    margin-block:0;
+    &>h3{grid-area:1/1/2/-1}
+    &>[data-step-content]{grid-area:2/1/3/-1;min-width:0}
+    &>.formula-reduced{grid-area:3/1;margin:0;font-size:.875rem;gap:5px}
+    &>.formula-reduced>input{margin:0;flex:none}
+   }
+   &>.original-explanation:not([open]){
+    grid-area:3/2;align-self:start;z-index:1;padding:0;margin:0 16px 0 0;
+    border:0;background:transparent;
+    &>summary{font-size:.875rem;line-height:44px}
+   }
+   &>.original-explanation[open]{grid-column:1/-1}
+  }
+ }
+}
 .operation-drawing{min-width:0;background:#fff;border-radius:8px}
 .operation-drawing>svg,.operation-drawing>figure>svg{display:block;width:100%;max-width:36rem;max-height:min(38svh,300px);margin-inline:auto}
 .operation-drawing svg text{font-family:inherit}
+.volume-label{font-size:17px;line-height:32px;text-align:center;white-space:nowrap}
 .operation-drawing foreignObject{overflow:visible}
 .lesson-operation label.formula-reduced{margin-top:.75rem}
+
+/* The question, a hint and the route back to a prerequisite belong together. */
+.question-aids{display:flex;align-items:center;flex-wrap:wrap;gap:0 1rem;margin-top:8px}
+.question-aids .text-link,.help-problem .text-link{padding:4px 0;min-height:44px;margin:0;text-align:start}
+.question-aids.with-pause{column-gap:.5rem}
+.question-aids .practice-pause{
+ margin-inline-start:auto;min-width:44px;min-height:44px;padding:0;border:0;
+ background:none;color:var(--muted);font-size:.875rem;cursor:pointer
+}
+.question-aids .practice-pause:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+.help-problem:has(button){cursor:auto}
+.help-problem .text-link{justify-self:start}
+.question>.review-guide{padding:0;border:0;background:transparent}
+.review-guide-head{justify-content:flex-end}
+.review-guide .repair-card>h3{margin:0 0 .5rem}
+.warmup-repair .repair-exercise{margin:12px 0 0;padding:12px;background:#f7fbfa}
+.warmup-repair :is(p,.formula.display){margin:0 0 8px;line-height:1.7}
+.warmup-repair .formula.display .katex-display{margin:0}
+.warmup-repair .repair-exercise p:last-child{margin:8px 0 0}
+.warmup-repair summary{cursor:pointer;line-height:1.55;padding-block:6px;color:#00685c}
+.warmup-diagram{display:block;width:min(100%,15rem);margin:0 auto 8px}
+.warmup-diagram foreignObject{overflow:visible}
+@media(max-width:600px){
+ .task-pane .question{padding:16px}
+ .question-aids{gap:0 12px}
+ .question .hint{margin-top:6px;padding:2px 0 2px 10px}
+ .question .hint p{line-height:1.6;margin:0}
+ .question .hint p+p{margin-top:6px}
+ .question-aids .text-link{font-size:.875rem}
+ /* Opening the solution changes the scroll target, not the size of the question. */
+ .question>.question-body>h3{margin:0 0 10px;font-size:1.07rem;line-height:1.7}
+ .question>.question-body>.options{gap:8px}
+ .question>.question-body>.options .option{padding:8px 12px;min-height:44px;line-height:1.55}
+ .question>.question-body>.options .option.chosen{padding:7px 11px}
+}
+@media(max-width:420px) and (max-height:650px){
+ .question .warmup-repair :is(p,.formula.display){line-height:1.55}
+ .warmup-repair .repair-exercise{margin-top:8px;padding:8px 10px}
+ .warmup-diagram{width:min(100%,13.5rem)}
+}
+
+/* A diagram in a formula step already has the surrounding explanation.
+   Use the same equal-scale plot size and wrapping legend as an example. */
+.formula-correspondence .structure-diagram>.focused-coordinate{
+ border:0;background:transparent;padding:0;margin:6px 0;
+}
+.formula-correspondence .focused-coordinate>.coordinate-diagram{max-width:min(100%,19rem)}
+.formula-correspondence:has(.focused-coordinate) .formula-correspondence-lines{min-height:0;padding:4px 8px}
+.formula-correspondence:has(.focused-coordinate) .katex-display{margin:4px 0}
+.focused-coordinate .m2-figure-details{flex-basis:100%;margin-block:2px}
+@media(max-width:759px){
+ .formula-correspondence .focused-coordinate>.coordinate-diagram{max-width:min(100%,17rem)}
+ .formula-correspondence:has(.focused-coordinate) .formula-correspondence-readout>p{margin-bottom:6px}
+ .example .m2-coordinate-figure.focused-coordinate>.coordinate-diagram{max-width:min(100%,17.75rem)}
+ .m1-data-counterexample>section{margin-block:6px}
+ .m1-data-counterexample>section :is(h4,.m1-data-values,.formula.display,.katex-display){margin-block:4px}
+ .m1-data-counterexample>.m1-data-plot{margin-block:4px}
+}
+@media(max-width:420px) and (max-height:650px){
+ .question .warmup-repair .repair-card>h3{line-height:1.4;margin-bottom:4px}
+ .question .warmup-repair .repair-exercise{padding:6px 8px}
+ .question .warmup-repair :is(p,.formula.display,.warmup-diagram){margin-bottom:4px}
+ .question .warmup-repair .repair-exercise p:last-child{margin:4px 0 0}
+ .warmup-repair summary{padding-block:4px}
+}
+
+/* The fixed bar must not let a partly scrolled formula show through. */
+body:has(.focused-layout) .topbar{background:#0b1f3a}
+
+/* A condition belongs to the step. Keep its space in the measurement even
+   when navigation is fixed to the bottom of a short screen. */
+.formula-correspondence [data-step-content]>.start-check{margin:8px 0 0}
+@media(max-height:740px){
+ .task-pane .formula-correspondence.panel{padding:12px}
+ .task-pane .formula-correspondence h3{margin-bottom:6px;line-height:1.4}
+ .task-pane .formula-correspondence :is(.formula-correspondence-readout,.formula-correspondence-lines){min-height:0}
+ .task-pane .formula-correspondence .formula-correspondence-readout>p{line-height:1.55;margin-block:0 5px}
+ .task-pane .formula-correspondence [data-step-content]>.start-check{line-height:1.55;margin:6px 0 0;padding:5px 8px}
+ .task-pane .formula-correspondence .formula-correspondence-lines{padding:2px 6px}
+ .task-pane .formula-correspondence-lines .formula.display,
+ .task-pane .formula-correspondence-lines .katex-display{padding:0;margin-block:3px}
+ .task-pane .formula-correspondence .structure-options{margin-block:5px}
+ .formula-correspondence .structure-diagram>svg{max-height:12.5rem;width:100%;margin-block:4px}
+ .formula-correspondence .structure-diagram>.focused-coordinate>.coordinate-diagram{max-height:12.5rem;width:auto;max-width:100%}
+}
+
+/* Leave the text, diagrams and the 44px switch at full size. Keep the
+   arrow corridor intact, especially for transfers above or below a line. */
+@media(max-height:740px){
+ .task-pane .formula-correspondence[data-compact-motion]:has(>.formula-reduced) {
+  &>.formula-reduced{margin:0}
+  &>h3{margin-bottom:4px;line-height:1.3}
+  & .formula-correspondence-readout>p{margin-bottom:3px;line-height:1.45}
+  & .formula-correspondence-lines{padding-block:0}
+  & .formula-correspondence-lines :is(.formula.display,.katex-display){margin-block:1px}
+  & [data-step-content]>.start-check{margin-top:4px;padding-block:2px}
+  & .formula-transfer:not(.same-line-transfer){padding-block:6px}
+ }
+}
+
+.structure-diagram>.box-comparison{margin:0 auto;max-width:20rem}
+.structure-diagram>.box-comparison svg{display:block;width:100%;height:auto}
+.box-picture .moving-label .formula,.box-givens .moving-label .formula{color:inherit}
+
+/* Width alone makes the same drawing 40px taller on a 375px phone.
+   Reserve space for the givens and controls across the whole sequence,
+   without going below the size of the drawing at 320px. */
+@media(max-height:620px){
+ /* The switch already includes a 44px hit area. Only tighten line
+    spacing when another explanation or equation follows the diagram. */
+ .task-pane .formula-correspondence[data-stage="0"]:has(.structure-diagram)>.formula-reduced{margin-top:0}
+ .task-pane .formula-correspondence[data-stage="0"]:has(.structure-diagram + :is(p,.formula-correspondence-lines)){
+  &>h3{margin-bottom:4px;line-height:1.3}
+  & .formula-correspondence-readout>p{margin-bottom:3px;line-height:1.45}
+  & [data-step-content]>.start-check{margin-top:4px;padding-block:2px}
+ }
+ .task-pane .formula-correspondence .structure-diagram>figure.ma-grouping-scene>svg{
+  max-height:max(200px,calc(100svh - 351px));
+ }
+ .task-pane .formula-correspondence .box-comparison>svg{max-height:max(184px,calc(100svh - 351px))}
+ .task-pane .formula-correspondence .m1-data-tail>svg{
+  max-height:max(164px,calc(100svh - 367px));
+ }
+}
+
+/* On a short screen keep the title, the drawing and the last condition
+   together. Let the diagram grow with the available height, up to its
+   normal size. The same limits apply to every step of a comparison. */
+@media screen and (max-height:600px){
+ .task-pane .formula-correspondence:has(.structure-diagram>:is(
+  .ma-geometry-sketch,.m1-quadratic-rectangle,.math1-trig-figure,.focused-coordinate,.math2-calculus-diagram
+ )){
+  &>h3{margin-bottom:4px;line-height:1.3}
+  & .formula-correspondence-readout>p{margin-bottom:3px;line-height:1.45}
+  & .formula-correspondence-lines{padding-block:1px}
+  & .formula-correspondence-lines :is(.formula.display,.katex-display){margin-block:2px}
+  & [data-step-content]>.start-check{margin-top:4px;padding-block:2px}
+ }
+ .task-pane .formula-correspondence .ma-geometry-sketch>svg{
+  max-height:max(210px,calc(100svh - 338px))
+ }
+ .task-pane .formula-correspondence .m1-quadratic-rectangle>svg{
+  max-height:max(197px,calc(100svh - 351px))
+ }
+ .task-pane .formula-correspondence .focused-coordinate>figcaption{gap:3px 10px;line-height:1.45}
+}
+
+/* On short phones, show the summary when the opening checks are done.
+   Keep the title, subject link, progress and 48px answer targets. */
+@media screen and (max-width:759px) and (max-height:740px){
+ [data-preparing] .focused-hero{padding-block:8px}
+ [data-preparing] .focused-hero .breadcrumb{margin-block:0 2px}
+ [data-preparing] .focused-hero h1{margin:0;line-height:1.4}
+ [data-preparing] .focused-hero p{display:none}
+ [data-preparing] .focused-layout{padding-top:14px}
+ .focused-layout :is(#warmup,#ready)>h2{font-size:1.125rem;line-height:1.5;margin:0 0 10px}
+ .focused-layout #ready>.panel{padding:14px;margin:10px 0}
+ #ready .review-check>p{margin:0 0 12px;line-height:1.6;text-wrap:pretty}
+ #ready .review-check>.options{margin:0;gap:8px}
+ #ready .review-check .option{min-height:48px;line-height:1.55;padding:8px 11px;text-wrap:balance}
+ #ready .review-check .option:is(.chosen,.correct-option){padding:7px 10px}
+}
+
+/* Small phones retain the 48px forward action and full-size text. */
+@media(max-height:740px){
+ body:has(.focused-layout) .nav-inner{min-height:48px;padding-block:3px}
+ /* Match the short header and its border until LearningProgress can
+    measure it. The desktop fallback would cover the opening title. */
+ [data-resolving-lesson] .lesson-progress{top:49px}
+ .task-pane .actions.learning-step-controls{padding-block:6px max(6px,env(safe-area-inset-bottom))}
+ .task-pane .formula-correspondence.panel{padding:10px}
+ .task-pane .formula-correspondence .structure-riemann{padding:0}
+ .task-pane .formula-correspondence .structure-riemann>svg{max-height:170px}
+ .task-pane .formula-correspondence .math1-trig-figure{margin:6px auto}
+ .task-pane .formula-correspondence .math1-trig-figure>svg{max-height:180px}
+ .task-pane .formula-correspondence .structure-diagram>figure{margin-block:4px}
+ .task-pane .formula-correspondence .math-figure,
+ .task-pane .formula-correspondence .m2-geometry-svg{margin-block:4px;padding-block:0}
+ .task-pane .m1-data-diagram :is(h4,p,.m1-data-values,.m1-data-table,.formula.display,.katex-display,.m1-data-plot,.m1-data-total){margin-block:4px}
+ .task-pane .m1-data-diagram :is(h4,p){line-height:1.5}
+ .task-pane .m1-data-diagram .m1-data-total{padding-block:2px}
+ .task-pane .m1-data-diagram .m1-data-plot>svg{max-height:188px}
+ .task-pane .m1-data-table :is(td,th){padding-block:4px}
+ .task-pane .m1-data-diagram .m1-data-halves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .task-pane .m1-data-diagram .m1-data-halves>div{padding:2px 6px}
+ .task-pane .m1-data-paths>section{padding-block:0;margin-block:4px}
+ .task-pane .m1-data-counterexample>section{padding-block:0}
+ .task-pane .m1-data-diagram .m1-data-halves .m1-data-values{gap:3px}
+ .focused-layout .example{padding:12px}
+ .focused-layout .example .step{padding-block:4px}
+ .focused-layout .example-walkthrough :is(h3,h4,p){line-height:1.55;margin-block:4px}
+ .focused-layout .example-walkthrough :is(.formula.display,.katex-display,.math-a-figure){margin-block:4px;padding-block:0}
+ .focused-layout .example-walkthrough :is(td,th){padding-block:3px}
+}
+
+.relation-explorer>[data-step-content]>svg{display:block;width:100%;height:auto;max-width:440px;max-height:min(36svh,280px);margin:8px auto}
+.relation-explorer .relation-input{display:flex;align-items:center;gap:14px}
+.relation-input label{flex:0 0 auto}
+.relation-input .relation-slider{min-width:40px;min-height:44px;margin:0}
+.relation-explorer .projection-value p{margin:6px 0}
+.relation-explorer .component-proof p{margin:10px 0;line-height:1.65}
+.relation-explorer .component-proof>.formula.display:last-of-type{background:#f2f8f6;padding:8px 12px}
+@media(max-height:740px){
+ .task-pane .relation-explorer.panel{padding:10px}
+ .relation-explorer h3{line-height:1.45;font-size:1.1rem;margin-bottom:6px}
+ .relation-explorer [data-step-content] :is(p,.katex-display,.formula.display){margin-block:4px}
+ .relation-explorer [data-step-content] p{line-height:1.5}
+ .relation-explorer [data-step-content]>.graph-controls{margin-block:4px}
+ .relation-explorer>[data-step-content]>svg{max-height:12.5rem;margin-block:4px}
+ .relation-explorer .relation-label{font-size:24px}
+}
+@media(max-height:740px){
+ .task-pane .formula-correspondence .m1-logic-diagram{gap:5px;margin-block:4px}
+ .task-pane .formula-correspondence :is(.m1-logic-card,.m1-logic-condition){gap:4px;padding:4px}
+ .task-pane .formula-correspondence :is(.m1-logic-card,.m1-logic-condition)>p{margin-block:0;line-height:1.5}
+ .task-pane .formula-correspondence .m1alg-diagram{padding:0}
+ .task-pane .formula-correspondence .m2-geometry-label{font-size:20px}
+ .task-pane .formula-correspondence .m2-coordinate-figure>.coordinate-diagram{max-height:clamp(187px,calc(100svh - 407px),246px);width:auto;max-width:100%}
+ .task-pane .formula-correspondence .m2-coordinate-figure figcaption{display:flex;flex-wrap:wrap;gap:3px 12px}
+ .task-pane .formula-correspondence .m2-coordinate-figure figcaption p{margin:0;line-height:1.5}
+ .task-pane .formula-correspondence .m2-coordinate-figure figcaption .figure-key{width:16px;margin-right:5px}
+ .task-pane .formula-correspondence .m2-explog-structure{margin-block:4px;padding-block:2px}
+ .task-pane .formula-correspondence .m2-explog-structure:has(.log-intervals){padding-inline:0}
+ .task-pane .formula-correspondence .math2-calculus-diagram>svg.geometry-structure{max-height:182px;margin:2px auto}
+ .task-pane .formula-correspondence .structure-diagram :is(.formula.display,.katex-display){margin-block:3px;padding-block:0}
+ .task-pane .formula-correspondence .structure-diagram :is(td,th){padding-block:4px}
+ .task-pane .formula-correspondence [data-step-content]>.start-check{padding:4px 6px;line-height:1.5}
+ .task-pane .formula-correspondence .formula-correspondence-readout>p{line-height:1.5;margin-bottom:4px}
+ .task-pane .formula-correspondence .structure-diagram>.math-a-figure{margin-block:4px}
+ .task-pane .walkthrough-visuals .math-b-figure{margin-block:6px;padding:0;border:0}
+ .task-pane .walkthrough-visuals .math-b-figure>svg{max-height:215px;width:100%}
+ .task-pane .walkthrough-visuals .math-a-figure>svg{max-height:206px;width:100%}
+ .task-pane .walkthrough-visuals .math-a-figure figcaption{line-height:1.5;margin-top:3px}
+ .task-pane .walkthrough-visuals .math-a-figure table :is(th,td){padding-block:2px;line-height:1.5}
+ .task-pane .walkthrough-visuals .math1-trig-figure{margin:4px auto}
+ .task-pane .walkthrough-visuals .math1-trig-figure>svg{max-height:184px}
+ .task-pane .walkthrough-visuals .m1-data-plot>svg{max-height:188px}
+ .task-pane .walkthrough-visuals .m1-data-plot{margin-block:4px}
+ .task-pane .walkthrough-visuals .focused-coordinate>svg.coordinate-diagram{max-height:clamp(186px,calc(100svh - 396px),258px);width:auto;max-width:100%}
+ .task-pane .example-walkthrough .focused-coordinate>figcaption{gap:3px 10px;line-height:1.45}
+ .task-pane .example-walkthrough .focused-coordinate>figcaption p{margin:0;line-height:1.45}
+}
+
+/* A graph that checks a result shares space with the calculation on a
+   tall screen. On a short screen it occupies its own step. */
+.example-walkthrough .math-a-figure .math-table-scroll{margin-block:4px}
+.example-walkthrough .math-a-figure .math-table{min-width:0;width:100%;table-layout:fixed}
+.example-walkthrough .math-a-figure .math-table :is(th,td){text-align:center;padding:5px 2px}
+@media(max-width:759px){
+ .example-walkthrough :is(.walkthrough-current,.walkthrough-visuals) .math-c-figure{margin-block:8px;padding:0;border:0}
+ .example-walkthrough :is(.walkthrough-current,.walkthrough-visuals) .math-c-figure>svg{max-height:min(34svh,285px);width:100%}
+ .example-walkthrough .math-c-figure figcaption{margin-top:5px;line-height:1.55}
+ .example-walkthrough[data-visual-step] .math-c-figure>svg{max-height:260px}
+}
+@media(max-height:740px){
+ .example-walkthrough[data-visual-step] .math-a-figure>svg{max-height:220px;margin:0 auto}
+ .example-walkthrough[data-visual-step] .math-a-figure figcaption{margin-top:4px;line-height:1.5}
+}
+
+/* Each column stays together until the pair becomes one point. */
+.m1-data-pairs{border-collapse:collapse;margin:12px auto;width:min(100%,24rem);table-layout:fixed;text-align:center}
+.m1-data-pairs :is(td,th){padding:5px 2px;border:1px solid #c4d9df}
+.m1-data-pairs td:nth-child(2){background:#d5eeec;color:#095965}
+
+.section-diagram>.coordinate-diagram{width:min(100%,20rem);margin:0 auto}
+.section-diagram .section-length{display:grid;height:100%;place-items:center;font-size:19px;line-height:1.15}
+.section-diagram foreignObject{overflow:visible}
+
+/* A worked solution and an answer graph are parts of the same explanation.
+   Keep the proof while it is needed. Show a plot only at its result. */
+.feedback .walkthrough-current>.answer-result{margin:4px 0 0}
+.feedback .walkthrough-current>.steps{margin-top:0}
+/* Leave the full answer column for the two tangent ratios, even
+   before the diagram loads. Keep the usual fraction and text size. */
+.feedback .step[data-step-figure="addition"] .formula.display{padding-inline:0}
+.feedback .example-walkthrough .m1alg-answer-diagram{border:0;padding:0;margin-block:6px}
+.feedback .example-walkthrough .m1alg-line-row{margin-block:4px}
+.feedback .example-walkthrough .m1alg-axis{height:54px;margin-top:0}
+.feedback .example-walkthrough .focused-coordinate.panel{border:0;padding:0;margin-block:4px;background:transparent}
+.feedback .example-walkthrough .m1-data-plot{margin-block:4px}
+@media(max-width:759px){
+ .question .feedback{margin-top:12px;padding:10px}
+ .question .feedback .step{padding-block:4px}
+ .question .feedback .step p,.question .feedback .step .katex-display{margin-block:4px}
+ .question .feedback h4{margin-block:0 6px}
+ .question .feedback .example-walkthrough :is(p,h3,h4){line-height:1.55}
+ .question .feedback .example-walkthrough .m1alg-line-label{margin-bottom:0}
+ .question .feedback .m1-data-plot>svg{max-height:210px}
+ .question .feedback .m2-coordinate-figure>svg{max-height:260px;width:100%}
+}
+
+/* Keep both the type size and the 44px controls when the last line
+   of a review action would otherwise meet the fixed controls. */
+.question .feedback[data-compact-review] {margin-top:7px;padding-block:5px}
+.question .feedback[data-compact-review]>h4 {line-height:1.45;margin-block:0 2px}
+.question .feedback[data-compact-review] .walkthrough-current>.steps>.step {padding-block:0}
+@media(max-width:759px) {
+ /* Measure the two labels independently so a long heading, a larger
+    font or a narrower screen can put the confirmation on its own line. */
+ .question .feedback>h4[data-review-saved],
+ .question .feedback>h4[data-review-saved]+.example-walkthrough>.walkthrough-current>.steps>.step>div>strong:first-child {
+   display:block;width:fit-content
+ }
+ .question .feedback[data-compact-review="prompt"][data-share-result] {
+   display:grid;grid-template-columns:minmax(0,1fr);
+   &>h4,&>.example-walkthrough {grid-area:1/1}
+   &>h4 {place-self:start end;margin:0;color:var(--muted);line-height:1.55;z-index:1}
+ }
+ .question>.question-body:has(>.feedback[data-compact-review="prompt"])>h3 {line-height:1.5;margin-bottom:4px}
+ .question .feedback[data-compact-review="prompt"] {margin-top:4px;padding-block-start:3px}
+ .question .feedback[data-compact-review="prompt"] .walkthrough-current>.steps>.step>div {
+   &>strong:first-child {display:block;line-height:1.55}
+   &>p {margin-block:2px 0}
+ }
+ .question .feedback[data-compact-review="prompt"] :is(.walkthrough-visuals,.walkthrough-current)>.moving-figure:only-child {margin-top:2px}
+ .question .feedback[data-compact-review="prompt"] .walkthrough-current>.moving-figure:only-child>.formula-reduced {margin-top:0}
+}
+
+/* Include the reading and its drawing in the same measured step on
+   interactive lessons too. The optional variations stay below it. */
+@media screen and (max-width:759px) {
+ .task-pane > .complex-rotation.panel {padding-block:10px;margin-bottom:0}
+ .task-pane > .complex-rotation>.unit-reduced {margin:4px 0 0}
+ .complex-rotation .rotation-board {margin:4px auto}
+ .complex-rotation .rotation-instruction {margin-bottom:8px;line-height:1.65}
+ .complex-rotation .rotation-operation {padding-block:5px}
+}
+.unit-position{position:relative}
+.unit-position>.unit-angle{position:absolute;top:0;left:0}
+.unit-position>.unit-diagram{margin-inline:auto}
+.visual-lesson[data-visual="extrema"] .visual-candidates{gap:6px 15px}
+.extrema-values{display:grid;justify-content:center;line-height:1.7}
+.extrema-values .formula{margin-inline-start:.5em}
+.translation-readout>.operation-captions{margin:0}
+/* Keep the equation's exact line box while the point is in transit. */
+.mathi-translation-formula[aria-hidden="true"]{visibility:hidden}
+@media screen{
+ .task-pane :is(.parabola-diagram,.visual-svg){max-height:min(43svh,360px);margin:6px auto}
+ .task-pane .mathi-paced-visual [data-step-content]>:is(.translation-readout,.visual-readout){margin-block:6px}
+ .task-pane .mathi-paced-visual :is(.translation-readout,.visual-readout) p{margin-bottom:4px;line-height:1.6}
+ .task-pane .mathi-translation-formula{min-height:2.5rem}
+ .task-pane :is(.unit-coordinates,.unit-explorer,.mathi-paced-visual) [data-step-content] :is(.formula.display,.katex-display){margin-block:3px;padding-block:1px}
+ .task-pane :is(.unit-coordinates,.unit-explorer) [data-step-content] :is(h3,p){margin:0 0 4px;line-height:1.55}
+ .task-pane :is(.unit-coordinates,.unit-explorer) .unit-layout{margin:6px 0;align-items:center;gap:6px}
+ .task-pane .unit-answer{padding:4px 10px}
+ .task-pane .unit-explorer [data-step-content]>h3{font-size:1.15rem}
+}
+@media screen and (max-width:1050px){
+ .task-pane .unit-layout .unit-diagram{max-height:clamp(206px,calc(100svh - 350px),354px);width:auto;max-width:100%;margin-inline:auto}
+ .task-pane .unit-coordinates .unit-position{width:100%;max-width:392px;margin-inline:auto}
+ .task-pane .unit-layout .unit-explanation>.formula.display,
+ .task-pane .unit-answer .formula.display{text-align:center}
+}
+@media screen and (max-height:650px){
+ .task-pane :is(.unit-coordinates,.unit-explorer,.mathi-paced-visual).panel{padding:10px}
+ .task-pane :is(.unit-coordinates,.unit-explorer,.mathi-paced-visual) h3{font-size:1.1rem;line-height:1.4;margin-bottom:6px}
+ .task-pane .mathi-paced-visual .visual-svg{max-height:34svh}
+ /* On a 320 × 568 screen the second line of working can otherwise push
+    half the motion switch or the interval summary behind the controls. */
+ .focused-layout .task-pane.block:has(>.parabola-explorer){scroll-margin-top:8px}
+ .task-pane .parabola-explorer>.unit-reduced{margin:0}
+ .task-pane .mathi-translation-formula{min-height:2rem}
+ .task-pane .parabola-explorer .parabola-diagram{margin-block-end:0}
+ .task-pane .visual-lesson[data-visual="extrema"]>.mathi-visual-options{margin-top:6px;padding-top:0}
+ .task-pane .visual-lesson[data-visual="extrema"] .visual-svg{margin-block:2px}
+ .task-pane .unit-coordinates .unit-diagram{max-height:min(35svh,220px)}
+}
+
+/* A return to a prerequisite has one active explanation, question or answer. */
+.repair-reading .repair-card[data-step-content] {outline:none}
+.repair-reading [data-part="diagram"] .focused-coordinate.panel {border:0;padding:0;margin:0;background:transparent}
+.repair-reading [data-part="diagram"] .m1alg-answer-diagram {border:0;padding:0;margin:0}
+.repair-reading [data-part="diagram"] .m1alg-line-row {margin-block:4px}
+.repair-reading [data-part="diagram"] .m1alg-axis {height:54px;margin-top:0}
+.repair-reading [data-part="diagram"] .m1-data-plot {margin-block:4px}
+.repair-reading [data-part="diagram"] .m1-data-plot>svg {max-height:clamp(190px,38svh,300px)}
+.example-walkthrough>.question-help {grid-column:1/-1;margin:0;padding:0;border:0}
+.example-walkthrough>.question-help>.text-link {min-height:44px;padding-block:6px;margin:0}
+.repair-reading .repair-card h3 {font-size:clamp(1.12rem,2.4vw,1.4rem);margin:0 0 .65rem;line-height:1.45;text-wrap:balance}
+/* Use the space around an open heading as part of its tap target. */
+:is(.example-walkthrough,.basics-reader)>.supplement[open] {padding-top:3px}
+/* A KaTeX radical in the first line can extend an invisible alignment
+   box over the heading. Keep the entire close target above that box. */
+:is(.example-walkthrough,.basics-reader)>.supplement[open]>summary {position:relative;z-index:1;min-height:44px;padding-block:9px;margin-bottom:5px}
+/* Make the padding itself tappable on phones. Pair a closed disclosure
+   with its review link regardless of the height of the browser chrome. */
+@media(max-width:759px) {
+ :is(.example-walkthrough,.basics-reader)>.supplement:not([open]) {margin-block:0;padding:0;border:0;background:transparent}
+ :is(.example-walkthrough,.basics-reader)>.supplement:not([open])>summary {min-height:44px;padding-block:9px;line-height:1.6;font-size:.92rem;color:var(--muted)}
+ /* Do not lay out the entire answer within the narrower disclosure
+    control. On expansion it gets the full width of the explanation. */
+ .example-walkthrough>.supplement:not([open])>:not(summary) {display:none}
+ .question-body>.feedback .example-walkthrough:has(>.supplement:not([open])):has(>.question-help) {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px
+ }
+ .question-body>.feedback .example-walkthrough>:is(.walkthrough-current,.walkthrough-visuals) {grid-column:1/-1;min-width:0}
+ .example-walkthrough>.supplement:not([open])+.question-help {grid-column:2}
+ .example-walkthrough>.question-help>.text-link {font-size:.92rem}
+}
+@media(max-width:759px) and (max-height:740px) {
+ .question form:has(.numeric:disabled) {display:flex;align-items:center;gap:.6rem}
+ .question .input-label:has(+ .numeric:disabled) {margin:0;flex-shrink:0}
+ .question .numeric:disabled {min-width:0;padding:.25rem .5rem}
+ .question-body>.options:has(.option:disabled){gap:4px}
+ .question-body>.options .option:disabled {min-height:0;padding-block:5px;opacity:1;color:var(--ink)}
+ .question-body>.options .option.chosen:disabled {padding-block:4px}
+}
+.repair-reading .repair-card>.math-paragraph {margin:0;white-space:pre-line}
+.repair-reading .repair-card>.repair-exercise {background:transparent;border:0;padding:0;margin:0}
+.repair-reading .repair-exercise p {line-height:1.7;margin:0}
+.repair-reading .repair-exercise p+.repair-solution {margin-top:.8rem;padding-top:.75rem;border-top:1px solid #ccdcd9}
+.repair-reading>.text-link {display:block;width:fit-content;padding:.65rem 0;line-height:1.6;min-height:44px;margin:.3rem 0 0}
+.targeted-review[data-view="practice"] {padding:0;border:0;background:transparent}
+.targeted-review[data-view="practice"]>.question {margin:0}
+@media(max-width:600px) {
+ .targeted-review {padding:16px}
+ .repair-reading .repair-card>.math-paragraph {line-height:1.65}
+}
+
+.diagnostic-sequence [data-step-content] > h3 {margin:0 0 10px;font-size:1.15rem;line-height:1.5}
+.diagnostic-sequence .review-check :is(p,.options) {margin-block:8px}
+.diagnostic-sequence .note {margin-block:10px}
+.diagnostic-sequence .note[role=status] p {margin:0}
+.diagnostic-sequence .option:disabled {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
+.diagnostic-sequence .option-note {margin-top:0}
+.diagnostic-sequence [data-step-content] > .text-link {display:block;min-height:44px;margin:0;text-align:left}
+@media(max-width:600px) {
+ .diagnostic-sequence .review-check .options {gap:8px}
+ .diagnostic-sequence .review-check .option {min-height:44px;line-height:1.5;padding:8px 12px}
+ .diagnostic-sequence .review-check .option.chosen {padding:7px 11px}
+ .diagnostic-sequence .note {padding:8px 12px;line-height:1.6}
+ .diagnostic-sequence .review-check .option:disabled {padding:6px 10px}
+}
+@media (max-height:640px) {
+ .diagnostic-sequence [data-answer-feedback] .review-check p {line-height:1.55}
+ .diagnostic-sequence [data-answer-feedback] .note {margin-block:6px}
+ .diagnostic-sequence [data-step-content] > h3 {margin-bottom:5px}
+}
+
+/* Keep the record filters together. Reuse the lesson card, navigation and
+   progress indicator for a review, with no list under the current question. */
+.wrap.review-hub {max-width:940px}
+@media(min-width:801px){
+ .review-hub {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px}
+ .review-hub>* {grid-column:1/-1}
+ .review-hub>.review-filters {grid-column:1}
+ .review-hub>.review-start {grid-column:2;margin:0;flex-direction:row-reverse}
+}
+.review-hub>h1 {color:var(--navy);font-size:1.65rem;font-weight:600;line-height:1.5;margin:0 0 20px}
+.review-hub .empty {margin-top:16px}
+.review-filters {display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,10rem);gap:12px}
+.review-filters select {
+  display:block;font:inherit;color:var(--ink);background:white;min-width:0;
+  border:1px solid #b8c8d9;border-radius:9px;padding:6px 10px;min-height:44px;
+}
+.review-start {display:flex;gap:16px;align-items:center;margin-block:16px}
+.review-hub .record-list {margin:12px 0 0}
+.review-hub .record-row {padding:20px 0;gap:16px}
+.review-hub .record-row:first-child {border-top:1px solid var(--line)}
+.record-prompt {min-width:0;max-width:100%}
+.record-prompt>p {line-height:1.7;margin:6px 0 10px}
+.record-meta,.record-actions {display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap}
+.record-actions {flex:0 0 auto}
+.record-actions>.text-link,.review-leave {min-height:44px;margin:0}
+.record-actions>.button {min-height:44px;padding:6px 14px}
+.review-hub .backups input {max-width:100%}
+.review-session {padding-top:12px}
+.review-leave {margin-bottom:8px}
+.review-record-guide .review-guide {border:0;padding:0;background:transparent}
+.review-session .lesson-body>.task-pane>.question {margin:0}
+@media(max-width:800px){
+ .wrap.review-hub {padding-top:18px}
+ .review-hub>h1 {font-size:1.4rem;margin-bottom:14px}
+ .review-hub .record-row {gap:8px;padding-block:16px}
+ .review-filters {grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:10px;max-width:26rem}
+ .review-filters select {padding:4px 7px;font-size:1rem}
+ .record-actions {justify-content:flex-start;gap:16px}
+ .review-start {margin-block:12px}
+ .review-start>.button {flex:1;max-width:21rem}
+ .review-pagination .button {padding-inline:10px}
+ .review-hub .empty h2 {font-size:1.1rem}
+ .review-session {padding-top:6px}
+}
+
+/* Keep a moving slice and its subtraction readable in the same view. */
+.example-walkthrough :is(.walkthrough-visuals,.supplement) [data-line-kind="absolute"] :is(figcaption,.m1alg-line-label){display:none}
+.balance-picture .moving-label,.difference-picture .moving-label{font-size:19px}
+.difference-picture [data-gap] .moving-label{font-size:17px}
+.posterior-picture .moving-label,.matrix-picture .moving-label{font-size:20px}
+.matrix-picture [data-dot-product] .moving-label{font-size:18px}
+.range-plot {display:block;width:100%;max-width:380px;margin:4px auto}
+.range-plot .moving-label {display:flex;align-items:center;justify-content:center;font-size:20px;height:100%}
+.range-plot .moving-label .formula {color:inherit}
+.range-plot foreignObject {overflow:visible}
+.moving-figure{max-width:370px;margin:6px auto 0}
+.moving-figure svg{display:block;margin:auto;width:100%;max-height:min(33svh,276px)}
+.moving-figure foreignObject{overflow:visible}
+.right-triangle .moving-label,.parametric-strip .moving-label,.triangle-ratios .moving-label{font-size:20px}
+:is(.triangle-centers,.triangle-measures) .moving-label{height:100%;display:grid;place-items:center;font-size:19px}
+:is(.triangle-centers,.triangle-measures) .formula{color:inherit}
+.triangle-centers .katex-html{text-shadow:0 0 2px white,0 0 4px white}
+/* The diagram gains a row of fractions in the second view. Reserve
+   the same width in both views using the final 360:258 aspect ratio. */
+.formula-correspondence .triangle-ratios{max-width:min(370px,33svh * 360 / 258)}
+.triangle-ratios .side-ratio{display:grid;place-items:center;height:100%;font-size:18px;line-height:1.15}
+.triangle-ratios .side-ratio .formula{color:inherit}
+.moving-label{text-align:center;font-size:16px;line-height:28px;white-space:nowrap}
+:is(.coordinate-walk,.straight-angle,.plane-distance,.chapter-geometry,.deviation-products) .moving-label{height:100%;display:grid;place-items:center;font-size:17px}
+:is(.coordinate-walk,.straight-angle,.plane-distance,.chapter-geometry,.deviation-products) .moving-label .formula{color:inherit}
+:is(.log-intervals,.root-choice,.power-order,.compass-figure,.complex-point,.washer-slice,.primitive-choice,.complete-square,.triangle-choice) .moving-label{height:100%;display:grid;place-items:center;font-size:18px}
+:is(.log-intervals,.root-choice,.power-order,.compass-figure,.complex-point,.washer-slice,.primitive-choice,.complete-square,.triangle-choice,.box-section) .formula{color:inherit}
+.log-intervals foreignObject{overflow:visible}
+.log-intervals .moving-label{font-size:17px}
+:is(.root-choice,.power-order) .moving-label{font-size:20px}
+.moving-figure figcaption{display:flex;justify-content:center;align-items:baseline;column-gap:.7rem;flex-wrap:wrap}
+.moving-figure .formula-reduced{margin:5px 0 0}
+/* Keep the motion switch next to the reading and review actions when the
+   separate rows would cover the saved result. The graph and its legend
+   keep the full width. Opening the reading restores a single column. */
+@supports (grid-template-rows:subgrid) and selector(&) {
+ @media (max-width:440px) {
+  /* Keep the prompt when the compact layout just fits. In the two-circle
+     problem at 320×568 even 2px would hide the whole question. */
+  .feedback[data-compact-review="prompt"] {--review-figure-gap:0px}
+  .feedback .example-walkthrough:has(>.question-help):not(:has(>.supplement)):has(>.walkthrough-visuals>.moving-figure:only-child>:is(svg:first-child,figcaption:first-child+svg)+.formula-reduced:last-child),
+  .feedback[data-compact-review] .example-walkthrough:has(>.question-help):has(>.supplement:not([open])):has(>.walkthrough-visuals>.moving-figure:only-child>:is(svg:first-child,figcaption:first-child+svg,svg:first-child+figcaption)+.formula-reduced:last-child) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto auto;
+    column-gap:10px;
+    &>.walkthrough-current {grid-column:1/-1;grid-row:1}
+    &>.walkthrough-visuals, &>.walkthrough-visuals>.moving-figure {
+      display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;grid-column:1/-1;
+    }
+    &>.walkthrough-visuals {grid-row:2/5}
+    /* A margin on the nested grid can disappear on the first paint in
+       WebKit. Reserve the same space inside the figure so the toggle
+       stays in its row and a later resize cannot pull the reader back. */
+    &>.walkthrough-visuals>.moving-figure {
+      grid-row:1/4;margin:0;max-width:none;
+      padding-top:var(--review-figure-gap,6px)
+    }
+    @media (max-height:740px) {
+      &>.walkthrough-visuals>.box-picture {padding-top:var(--review-figure-gap,2px)}
+    }
+    &>.walkthrough-visuals>.moving-figure>figcaption {grid-area:1/1/2/-1}
+    &>.walkthrough-visuals>.moving-figure>svg {grid-area:2/1/3/-1}
+    /* Keep a result under its drawing, in the order it appears. */
+    &>.walkthrough-visuals>.moving-figure>svg:has(+figcaption) {grid-row:1}
+    &>.walkthrough-visuals>.moving-figure>svg+figcaption {grid-row:2}
+    @media (max-width:359px) {
+      /* Let the two keys use the graph's width before wrapping. */
+      &>.walkthrough-visuals>.moving-figure>:is(figcaption,svg) {width:calc(100% + 18px);max-width:none;margin-inline:-9px}
+    }
+    &>.walkthrough-visuals>.moving-figure>.formula-reduced {grid-area:3/1;margin:0}
+    &>.question-help {grid-area:4/-2/5/-1;align-self:center;z-index:1}
+    &:has(>.supplement) {
+      grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;
+      &>.walkthrough-visuals>.moving-figure {padding-top:0}
+      &>.walkthrough-visuals>.moving-figure>.formula-reduced {gap:4px;font-size:.875rem;line-height:1.35;text-wrap:balance}
+      &>.walkthrough-visuals>.moving-figure>.formula-reduced input {margin:0;flex:none}
+      &>.supplement {grid-area:4/2;align-self:center;z-index:1}
+      &>.supplement>summary,&>.question-help>.text-link {font-size:.875rem}
+      &>.supplement>summary>span {display:none}
+      @media(max-width:374px) {
+        column-gap:8px;
+        &>.walkthrough-visuals>.moving-figure>.formula-reduced {margin-inline-start:-4px}
+        &>.question-help {margin-inline-end:-4px}
+      }
+    }
+  }
+ }
+}
+/* Keep the prompt, its current argument and the figure together. The
+   diagram keeps its original scale inside the wider lines of text.
+   Opening the full explanation restores its full width. */
+@media(max-width:420px) and (max-height:650px){
+ /* The same prompt precedes both drawings in a comparison. It should
+    keep its width and leading on a calculation between them, too. */
+ .focused-layout .example:where(:has(.walkthrough-visuals>.moving-figure:only-child,.comparison-steps))>p{margin-block:0 6px;line-height:1.6}
+ .focused-layout .example .example-walkthrough:has(.walkthrough-visuals>.moving-figure:only-child) {
+   & .step{padding-block:0}
+   & .step p{margin-block:0}
+   & .step .formula.display{margin-block:4px 0;padding-block:0}
+   & .step .katex-display{margin-block:0}
+   & .moving-figure {margin-top:3px}
+   & .moving-figure>.formula-reduced{margin-block:0}
+ }
+}
+/* A long prompt can leave little room even on a tall phone. These rules
+   only persist if the measured prompt, figure and controls all fit. */
+@media(max-width:759px){
+ /* The temporary spacing trial changes the prompt height. When the
+    figure arrives, useStepAlignment has already positioned this step.
+    Native scroll anchoring would shift the heading a second time. */
+ .focused-layout article.example:has(.walkthrough-visuals>.moving-figure:only-child){overflow-anchor:none}
+ .focused-layout .example[data-compact-example]{
+  &>p{margin-bottom:4px}
+  /* The problem's own formula has space inside the KaTeX display.
+     Keep the limits and glyphs untouched when borrowing its outer padding. */
+  &>.formula.display{padding-block:2px}
+  & .walkthrough-current>.steps>.step{padding-block:0}
+ }
+ /* A graph can be the entire last step. Leave the scale, labels and
+    disclosure target intact when making room to return from the full text. */
+ .focused-layout .example[data-compact-example]:has(.walkthrough-current>.focused-coordinate:only-child){
+  &>p{margin-bottom:2px;line-height:1.45}
+  & .walkthrough-current>.focused-coordinate>h3{margin-bottom:3px;line-height:1.5}
+  & .walkthrough-current>.focused-coordinate>p{margin-block:2px;line-height:1.5}
+  & .walkthrough-current>.focused-coordinate>figcaption{row-gap:2px}
+ }
+ /* A drawing on its own step lives in the current panel. Keep its
+    playback switch and the full disclosure together on return. */
+ .focused-layout .example[data-compact-example]:has(.walkthrough-current>.moving-figure:only-child>.formula-reduced:last-child) {
+  &>p{line-height:1.55}
+  & .walkthrough-current>.moving-figure>.formula-reduced{margin-top:0}
+ }
+ .focused-layout .example[data-compact-example]:has(.walkthrough-visuals>.moving-figure:only-child){
+  &>p{margin-bottom:2px;line-height:1.45}
+  & .walkthrough-current .step p{line-height:1.5}
+  & .step .formula.display{margin-top:2px}
+  & .walkthrough-visuals>.moving-figure{margin-top:0}
+  /* Leave the entire 44px disclosure above the dock on short screens.
+     Use the tighter scale only if the whole example then fits. */
+  @media(max-height:580px){
+   & .walkthrough-visuals>.moving-figure>svg{max-height:31svh}
+  }
+  @media(min-width:360px){
+   padding-inline:8px;
+   & .walkthrough-visuals>.moving-figure>svg{width:calc(100% - 8px)}
+  }
+ }
+}
+@media(max-width:359px) and (max-height:650px){
+ .focused-layout .example:has(.walkthrough-visuals>.moving-figure:only-child,.comparison-steps){padding-inline:7px}
+ .focused-layout .example .walkthrough-visuals>.moving-figure:only-child{max-width:calc(100% - 10px)}
+}
+@supports (grid-template-rows:subgrid) and selector(&) {
+ @media (min-width:320px) and (max-width:440px) and (max-height:740px) {
+  .focused-layout .example .example-walkthrough:has(>.supplement:not([open])):has(>.walkthrough-visuals>.moving-figure:only-child>svg:first-child+.formula-reduced:last-child) {
+    display:grid;
+    grid-template-columns:max-content minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+    column-gap:8px;
+    &>.walkthrough-current {grid-column:1/-1;grid-row:1;min-width:0}
+    &>.walkthrough-visuals, &>.walkthrough-visuals>.moving-figure {
+      display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;grid-column:1/-1;min-width:0;
+    }
+    &>.walkthrough-visuals {grid-row:2/4}
+    /* A margin on the nested subgrid changes its measured height when
+       WebKit removes faded SVG labels. Keep the picture and both controls
+       on the same rows from the first frame to the last. */
+    &>.walkthrough-visuals>.moving-figure:only-child {grid-row:1/3;margin:0;max-width:none}
+    &>.walkthrough-visuals>.moving-figure>svg {grid-area:1/1/2/-1}
+    &>.walkthrough-visuals>.moving-figure>.formula-reduced {grid-area:2/1;margin:0;gap:6px;font-size:.875rem}
+    &>.supplement {grid-area:3/2;justify-self:end;align-self:center;z-index:1}
+    &>.supplement>summary {font-size:.875rem}
+    @media (max-width:359px) and (max-height:650px) {
+      &>.walkthrough-visuals>.moving-figure>svg{width:calc(100% - 10px)}
+    }
+  }
+ }
+}
+
+@media (min-width:760px){
+ .example-walkthrough:has(>.walkthrough-visuals>:is(.moving-figure,.m1alg-answer-diagram)){display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 22px}
+ .example-walkthrough:has(>.walkthrough-visuals>:is(.moving-figure,.m1alg-answer-diagram))>.supplement{grid-column:1/-1}
+}
+@media (max-width:759px) and (max-height:740px) {
+ .walkthrough-current .moving-figure svg{max-height:240px}
+}
+@media (max-width:359px){
+ .feedback .moving-figure{margin-inline:-9px}
+}
+
+.probability-picture .moving-label{font-size:19px}
+.probability-event{text-align:center;margin:0 0 4px}
+.walkthrough-visuals .probability-event{display:none}
+@media (min-width:760px){
+ .probability-picture{max-width:342px}
+}
+
+/* Show the given vertices before solving. Reserve the construction and
+   the front view of its true angles for the explanation. */
+.box-givens{width:min(100%,330px);margin:4px auto;line-height:0}
+.box-givens svg{display:block;width:100%;max-height:min(32svh,224px)}
+.box-givens foreignObject{overflow:visible}
+:is(.box-givens,.box-picture) .moving-label{font-size:18px}
+.record-prompt .box-givens{max-width:245px}
+@media (max-width:759px) and (max-height:740px) {
+ .question-body:has(.box-givens)>h3{line-height:1.5;margin-bottom:4px}
+ .box-givens svg{max-height:min(30svh,184px)}
+ .feedback .walkthrough-visuals>.box-picture{margin-top:3px}
+ .walkthrough-visuals>.box-picture svg{max-height:180px}
+}
+
+.variation-picture{max-width:419px}
+.variation-picture .moving-label{font-size:18px}
+@media (max-width:419px){
+ .feedback .variation-picture{margin-inline:-9px}
+ .variation-picture .moving-label{font-size:19px}
+}
+
+.tangent-picture{max-width:435px}
+.tangent-picture .moving-label{font-size:20px}
+@media (max-width:419px){
+ .feedback .tangent-picture{margin-inline:-9px}
+ .tangent-picture .moving-label{font-size:22px}
+}
+
+.confidence-picture .moving-label{font-size:18px}
+.confidence-picture figcaption{margin-bottom:4px}
+@media (max-width:419px){
+ .feedback .confidence-picture{margin-inline:-9px}
+ .confidence-picture .moving-label{font-size:20px}
+}
+
+:is(.arc-projection,.area-bands,.endpoint-change,.odd-remainder,.opposite-areas,.fence-change,.tangent-change,.difference-quotient,.limit-value,.limit-branches,.sequence-limits,.term-and-sum,.function-routes,.root-graph,.count-shares,.ordered-centers,.height-change,.pythagoras-use,.inscribed-angle,.congruent-triangles,.reading-graphs,.ratio-table,.square-choices,.equation-moves,.factor-groups,.term-groups,.number-groups,.arithmetic-steps,.signed-steps,.chart-steps,.parametric-steps,.conic-steps,.complex-steps,.space-steps,.vector-routes,.vector-section,.vector-steps,.water-readings,.interest-basis,.test-region,.interval-estimate,.distribution-cases,.score-cards,.recurrence-steps,.sum-pieces,.sum-columns,.sequence-steps,.integer-activity,.coordinate-planes,.binary-places,.decimal-shift,.lattice-solutions,.euclidean-cut,.residue-steps,.remainder-shift,.common-factors,.factor-choices,.solid-counts,.two-circles,.power-of-point,.tangent-contact,.angle-arcs,.triangle-sides,.parallel-cut,.figure-match,.expected-share,.intersection-figure,.trial-cases,.draw-tree,.event-comparison,.outcome-space,.grouping-cases,.counting-results,.order-patterns,.counting-models,.choice-table,.inference-cases,.paired-values,.data-changes,.deviation-shapes,.box-measures,.center-values,.class-groups,.pyramid-section,.heights,.cosine-hinge,.sine-model,.upper-circle,.special-ratio,.triangle-focus,.quadratic-model,.quadratic-region,.quadratic-trace,.parabola-motion,.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label{height:100%;display:grid;place-items:center;font-size:21px}
+.ordered-centers .moving-label{font-size:24px}
+:is(.arc-projection,.area-bands,.endpoint-change,.odd-remainder,.opposite-areas,.fence-change,.tangent-change,.difference-quotient,.limit-value,.limit-branches,.sequence-limits,.term-and-sum,.function-routes,.root-graph,.count-shares,.ordered-centers,.height-change,.pythagoras-use,.inscribed-angle,.congruent-triangles,.reading-graphs,.ratio-table,.square-choices,.equation-moves,.factor-groups,.term-groups,.number-groups,.arithmetic-steps,.signed-steps,.chart-steps,.parametric-steps,.conic-steps,.complex-steps,.space-steps,.vector-routes,.vector-section,.vector-steps,.water-readings,.interest-basis,.test-region,.interval-estimate,.distribution-cases,.score-cards,.recurrence-steps,.sum-pieces,.sum-columns,.sequence-steps,.integer-activity,.coordinate-planes,.binary-places,.decimal-shift,.lattice-solutions,.euclidean-cut,.residue-steps,.remainder-shift,.common-factors,.factor-choices,.solid-counts,.two-circles,.power-of-point,.tangent-contact,.angle-arcs,.triangle-sides,.parallel-cut,.figure-match,.expected-share,.intersection-figure,.trial-cases,.draw-tree,.event-comparison,.outcome-space,.grouping-cases,.counting-results,.order-patterns,.counting-models,.choice-table,.inference-cases,.paired-values,.data-changes,.deviation-shapes,.box-measures,.center-values,.class-groups,.pyramid-section,.heights,.cosine-hinge,.sine-model,.upper-circle,.special-ratio,.triangle-focus,.quadratic-model,.quadratic-region,.quadratic-trace,.parabola-motion,.finite-outputs,.logic-picture,.set-columns,.measure-distance,.range-comparison,.root-lengths,.binomial-product) .moving-label .formula{color:inherit}
+.rate-picture .moving-label{height:100%;display:grid;place-items:center;font-size:18px}
+.rate-picture .moving-label .formula{color:inherit}
+.area-picture{max-width:415px}
+.area-picture .moving-label{font-size:19px}
+.area-key .moving-label{display:flex;align-items:center;justify-content:center;gap:7px}
+.area-key .moving-label::before{content:"";width:21px;border-top:3px solid currentColor}
+.area-key[data-dashed] .moving-label::before{border-top-style:dashed}
+@media (max-width:419px){
+ .area-picture .moving-label{font-size:20px}
+ .feedback .area-picture{margin-inline:-9px}
+ .area-picture svg{max-height:min(40svh,250px)}
+}
+
+:is(.cancel-picture,.distance-picture,.section-picture,.direction-picture,.foot-picture,.circle-picture,.crossing-picture,.contact-picture,.pivot-picture,.pair-picture,.chord-picture,.locus-picture,.region-picture) .moving-label{font-size:20px}
+:is(.binomial-picture,.ordinate-picture,.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture,.locus-picture,.region-picture) .moving-label .formula{color:inherit}
+:is(.binomial-picture,.ordinate-picture,.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture,.region-picture) .moving-label{display:flex;align-items:center;justify-content:center;height:100%}
+.feedback .locus-picture{--locus-surface:#f1f6fa}
+:is(.probe-letter,.tip-caption) .moving-label{text-shadow:-1px -1px 0 white,1px -1px 0 white,1px 1px 0 white,-1px 1px 0 white}
+.moving-label.slope-result{height:100%;display:grid;place-items:center}
+.moving-label.slope-result :is(.formula,.katex-display){margin:0;padding:0}
+
+:is(.binomial-picture,.ordinate-picture,.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture) .moving-label{font-size:20px}
+:is(.binomial-picture,.ordinate-picture,.harmonic-picture,.scaled-picture,.addition-picture,.band-picture,.solutions-picture,.poles-picture,.wave-picture,.hole-picture,.sign-picture,.change-picture,.unit-picture,.angle-picture) foreignObject{overflow:visible}
+.comparison-steps{display:grid;gap:14px}
+.comparison-steps>div{min-width:0}
+@media (min-width:1000px){
+ .comparison-steps{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ .comparison-steps>div{display:flex;flex-direction:column}
+ .comparison-steps .moving-figure{margin-block:auto 0}
+}
+.wave-picture figcaption{font-size:.92rem;gap:4px 12px;align-items:center}
+.wave-picture figcaption > span{white-space:nowrap}
+.wave-picture figcaption > span:first-child{color:#526983}
+.wave-picture figcaption > span:last-child{color:#136880}
+.wave-picture figcaption .formula{color:inherit}
+.wave-picture figcaption > span::before{content:"";display:inline-block;width:.9rem;margin-right:4px;vertical-align:middle;border-bottom:2px solid currentColor}
+.wave-picture figcaption > span:first-child::before{border-bottom-style:dashed}
+
+.structure-diagram>svg:is(.binomial-picture,.ordinate-picture,.harmonic-picture,.scaled-picture,.band-picture,.addition-picture){display:block;width:100%;max-height:min(33svh,286px);margin:6px auto}
+
+/* Leave space between an upper and a lower evaluation limit on
+   consecutive lines. The short-screen margins alone can collapse. */
+.formula-correspondence-lines > .formula.display:has(.delimsizing,.delimcenter) + .formula.display:has(.delimsizing,.delimcenter) {
+  padding-top: .4rem;
+}
+
+/* Show the beginning of the operation until the player is ready. A
+   reduced-motion preference or a failed script keeps the complete diagram.
+   Only one drawing participates in layout and the accessibility tree. */
+[data-first-picture]{display:contents}
+[data-first-picture] *,[data-first-picture] *::before,[data-first-picture] *::after{animation-play-state:paused!important}
+[data-first-picture="still"]{display:none}
+@media (prefers-reduced-motion:reduce){
+  /* Hide the switch before hydration as well. */
+  .formula-correspondence>.formula-reduced,
+  [data-first-picture="start"]{display:none}
+  /* The reference shares this row in the final drawing. Keep its space
+     and the position of the other four balls, even during hydration. */
+  .formula-correspondence[data-formula-lesson="ma-replacement"]>.formula-reduced{
+    display:flex;visibility:hidden
+  }
+  [data-first-picture="still"]{display:contents}
+}
+[data-reduced="true"] [data-first-picture="start"]{display:none}
+[data-reduced="true"] [data-first-picture="still"]{display:contents}
+:is(.opening-visual,.formula-correspondence,.lesson-operation) p[data-picture-loading]{
+  display:grid;place-items:center;min-height:min(30svh,190px);
+  color:var(--muted);font-size:.93rem;
+}
+/* Keep the same geometry before and after the first drawing arrives. */
+.opening-visual>[inert]{visibility:hidden}
+.opening-visual.concept-explorer p[data-picture-loading]{
+  width:100%;max-width:600px;aspect-ratio:500/355;
+  min-height:0;margin:1rem auto;
+}
+.opening-visual.mathi-paced-visual p[data-picture-loading]{
+  width:100%;max-width:560px;aspect-ratio:500/390;
+  min-height:0;max-height:min(43svh,360px);margin:6px auto;
+}
+.opening-visual.parabola-explorer p[data-picture-loading]{max-width:630px}
+.opening-visual.complex-rotation p[data-picture-loading]{
+  width:100%;max-width:650px;aspect-ratio:520/405;
+  min-height:0;max-height:min(38svh,290px);margin:4px auto;
+}
+@media screen and (max-height:650px){
+  .opening-visual.parabola-explorer p[data-picture-loading]{margin-bottom:0}
+  .opening-visual.visual-lesson.mathi-paced-visual p[data-picture-loading]{max-height:34svh;margin-block:2px}
+  .task-pane .opening-visual.visual-lesson.mathi-paced-visual>.mathi-visual-options{margin-top:6px;padding-top:0}
+}
+/* Keep the reserved height on a failed first drawing too. The recovery
+   button fits beside Next without changing the height of this panel. */
+.opening-visual:has([data-picture-failure]):not(:has([data-first-picture]))>[inert]{display:none}
+/* The lesson restores the reading position on close. Anchoring to the
+   changing drawing above the reference can pull it away again in WebKit. */
+#basics:has(>.original-explanation){overflow-anchor:none}
+
+/* Keep the equation, the scale drawing and the motion setting together.
+   The full SVG still reserves space below the line for -3 and ÷2. */
+@media screen and (max-height:800px){
+ .task-pane .concept-explorer:is([data-kind="equation"],[data-opening]) {
+  & :is(.concept-diagram,p[data-picture-loading]){margin-block:4px;max-height:max(190px,calc(100svh - 310px))}
+  & .formula.display{padding-block:2px}
+  & .katex-display{margin-block:2px}
+  &>.unit-reduced{margin-block-start:0}
+ }
+}
+@media screen and (max-height:580px){
+ .task-pane .parabola-explorer [data-step-content]>.translation-readout{margin-block:0}
+ .task-pane .parabola-explorer .translation-readout p{line-height:1.45;margin-bottom:0}
+ .task-pane .parabola-explorer .parabola-diagram{margin-block-start:0}
+}
+/* Keep the closed reference at least 44px tall without putting its
+   last line behind the dock when the instruction wraps. */
+@media screen and (max-width:759px) and (max-height:620px){
+ .task-pane>.complex-rotation+.original-explanation:not([open]){margin-top:8px;padding-block:8px}
+}

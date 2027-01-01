@@ -1,3 +1,6 @@
+import { MathText } from "../components/MathText";
+import { afterDraw, firstBlueBag, type Bag } from "../lib/draw-bag";
+import { fraction, gcd } from "../lib/exact-tex";
 import type { OperationMap } from "../lib/lesson-operation";
 import {
   between,
@@ -203,12 +206,14 @@ function duplicateMembers(
       </g>
       {([left, right] as const).map((group, row) =>
         group.map((value, i) => {
-          if (t === 1 && row === 0 && right.includes(value)) return null;
+          // As identical cards meet, keep a single legible number.
+          const opacity = row === 0 && right.includes(value) ? clamp((0.73 - t) * 5) : 1;
+          if (opacity === 0) return null;
           const start = grid(i, group.length, 179, 238, row ? 112 : 47, 1),
             end = grid(values.indexOf(value), values.length, 160, 284, 81, 1);
           const p = between(start, end, t);
           return (
-            <g key={row + "-" + value}>
+            <g key={row + "-" + value} opacity={opacity}>
               {tag(p, String(value), row ? gold : teal, 31)}
             </g>
           );
@@ -235,13 +240,15 @@ function probabilityStrip(
   const keptCols = seq(cols).filter(selectCol),
     keptRows = seq(rows).filter(selectRow);
   return view(title, frames, (t) => {
-    // A column or row keeps its die value as the surviving cells move together.
+    // Dice use rows for the first throw, matching the table in the explanation.
+    const rowTime = dice ? t : t - 1;
+    const colTime = dice ? t - 1 : t;
     const cx = (i: number) =>
       selectCol(i)
         ? mix(
             x + dx * i,
             165 + (keptCols.indexOf(i) - (keptCols.length - 1) / 2) * dx,
-            2 * t - 1,
+            2 * colTime - 1,
           )
         : x + dx * i;
     const cy = (j: number) =>
@@ -249,25 +256,25 @@ function probabilityStrip(
         ? mix(
             y + dy * j,
             centerY + (keptRows.indexOf(j) - (keptRows.length - 1) / 2) * dy,
-            2 * (t - 1) - 1,
+            2 * rowTime - 1,
           )
         : y + dy * j;
-    const colOpacity = (i: number) => (selectCol(i) ? 1 : 1 - clamp(2 * t));
+    const colOpacity = (i: number) => (selectCol(i) ? 1 : 1 - clamp(2 * colTime));
     const rowOpacity = (j: number) =>
-      selectRow(j) ? 1 : 1 - clamp(2 * (t - 1));
+      selectRow(j) ? 1 : 1 - clamp(2 * rowTime);
     const leftEdge =
-      mix(x, 165 - ((keptCols.length - 1) * dx) / 2, 2 * t - 1) - dx / 2;
+      mix(x, 165 - ((keptCols.length - 1) * dx) / 2, 2 * colTime - 1) - dx / 2;
     const topEdge =
-      mix(y, centerY - ((keptRows.length - 1) * dy) / 2, 2 * (t - 1) - 1) -
+      mix(y, centerY - ((keptRows.length - 1) * dy) / 2, 2 * rowTime - 1) -
       dy / 2;
     return (
       <>
         {dice && (
           <>
-            {words([165, 18], "1回目")}
-            <g transform="translate(25 87) rotate(-90)">
-              {words([0, 0], "2回目")}
-            </g>
+            {words([165, topEdge - 33], "2回目")}
+            {["1", "回", "目"].map((text, i) => (
+              <g key={i}>{words([leftEdge - 39, centerY + (i - 1) * 18], text)}</g>
+            ))}
           </>
         )}
         {seq(cols).map((i) =>
@@ -279,7 +286,7 @@ function probabilityStrip(
               width={dx - 2}
               height={dy - 2}
               rx="2"
-              fill={t >= 1 && selectCol(i) && selectRow(j) ? teal : "#cbdfdf"}
+              fill={(dice ? t > 1 : t >= 1) && selectCol(i) && selectRow(j) ? teal : "#cbdfdf"}
               stroke="#819c9c"
               strokeWidth=".6"
               opacity={colOpacity(i) * rowOpacity(j)}
@@ -361,6 +368,102 @@ function coins(t: number, onlyOne: boolean) {
   );
 }
 
+// Four single items and four pairs happen to have the same count.
+// Each frame groups exactly what constitutes ONE outcome in this model.
+function menuChoices(t: number) {
+  const settle = clamp(t / .42);
+  const pair = clamp((t - .4) / .6);
+  const row2 = clamp(t - 1);
+  const x = (i: number) => 38 + 160 * i;
+  const y = (i: number) => 46 + 82 * i;
+  const entry = (name:"パン"|"飲み物", index:number, cx:number, cy:number, opacity=1) => {
+    const bread = name === "パン";
+    const width = bread ? 56 : 76;
+    const color = bread ? "#176c82" : "#936114";
+    return <g opacity={opacity} data-item={name} data-number={index}>
+      <rect x={cx-width/2} y={cy-16} width={width} height={32} rx={6}
+        fill={bread?"#e4f5f6":"#fff3db"} stroke={color} strokeOpacity={1-settle}/>
+      <foreignObject x={cx-width/2} y={cy-16} width={width} height={32}>
+        <div style={{textAlign:"center",lineHeight:"32px",fontSize:16,color}}>
+          <MathText text={`${name} $${index}$`}/>
+        </div>
+      </foreignObject>
+    </g>;
+  };
+  const box = (i:number,j:number,opacity:number) =>
+    <rect data-set={`${i+1},${j+1}`} x={5+160*j} y={y(i)-24} width={150} height={48}
+      rx={10} fill="#fff" stroke={ink} strokeWidth={1.6} opacity={opacity}/>;
+  return (
+    <g data-counting="menu">
+      {box(0,0,clamp((t-.36)/.24))}
+      {box(0,1,clamp((pair-.8)*5))}
+      {box(1,0,clamp((row2-.68)*5))}
+      {box(1,1,clamp((row2-.8)*5))}
+      {entry("パン",1,mix(76,x(0),settle),y(0))}
+      {entry("パン",2,mix(76,x(0),settle),y(1),1-.68*(settle-row2))}
+      {entry("飲み物",1,mix(244,111,settle),y(0))}
+      {entry("飲み物",2,mix(244,271,settle),mix(y(1),y(0),pair))}
+      {pair>0&&entry("パン",1,x(1),mix(19,y(0),pair),pair)}
+      {row2>0&&<>
+        {entry("パン",2,x(1),mix(155,y(1),row2),row2)}
+        {[0,1].map(j=>{
+          const slide=clamp((row2-j*.18)/.82);
+          return <g key={j}>{entry("飲み物",j+1,111+160*j,mix(y(0),y(1),slide),clamp((slide-.45)/.3))}</g>;
+        })}
+      </>}
+    </g>
+  );
+}
+
+// Use blue here so the learner has to decide which count changes.
+function afterBlue(bag: Bag) {
+  const outside = afterDraw(bag, "blue", false);
+  const inside = afterDraw(bag, "blue", true);
+  const chance = ({red, total}: typeof inside) =>
+    `\\frac{${red}}{${total}}` + (gcd(red, total) === 1 ? "" : "=" + fraction(red, total));
+  const column = (n: number, x: number): Point[] =>
+    Array.from({length:n}, (_, i) => [x, 88 + (i - (n-1)/2) * Math.min(37, 56/Math.max(1,n-1))]);
+  const balls = [...column(bag.red, 79), ...column(bag.blue, 153)];
+  return view(
+    "次に赤玉を引く確率",
+    [
+      `袋には赤玉 $${bag.red}$ 個と青玉 $${bag.blue}$ 個。毎回どの玉も等確率で引きます。引いた青玉を戻さない場合と戻す場合で、次に赤玉を引く確率は？`,
+      `青玉を戻さないと、赤玉は $${outside.red}$ 個のまま、全体だけ $${outside.total}$ 個に減ります。赤玉を引く確率は $${chance(outside)}$ です。`,
+      `青玉を戻すと、赤玉は同じ $${inside.red}$ 個でも、全体が $${inside.total}$ 個に増えます。赤玉を引く確率は $${chance(inside)}$ に下がります。`,
+    ],
+    (t) => {
+      const p = t <= 1 ? t : 2 - t;
+      const firstBlue = between(balls[bag.red], [252, 65], p);
+      const left = firstBlue[0] > 190;
+      const rest = left ? outside : inside;
+      return (
+        <>
+          <rect x="44" y="42" width="146" height="88" rx="20" stroke={gray} strokeWidth="2" fill="none"/>
+          {words([117, 151], "袋")}
+          {balls.map((start, i) => {
+            const at = i === bag.red ? firstBlue : start;
+            return (
+              <circle key={i} data-ball={i < bag.red ? "red" : "blue"}
+                cx={at[0]} cy={at[1]} r="12"
+                fill={i < bag.red ? red : "#d6e9ff"}
+                stroke={i < bag.red ? red : blue} strokeWidth="2"
+              />
+            );
+          })}
+          {t > 0 && <>
+            {words([252, 109], "赤の割合")}
+            <foreignObject x={209} y={119} width={86} height={47}>
+              <div style={{textAlign:"center", color:ink, fontSize:17}}>
+                <MathText text={`$\\dfrac{${rest.red}}{${rest.total}}$`}/>
+              </div>
+            </foreignObject>
+          </>}
+        </>
+      );
+    },
+  );
+}
+
 export const countingOperations: OperationMap = {
   "ma-listing": view(
     "行を一つずつ埋める",
@@ -404,29 +507,24 @@ export const countingOperations: OperationMap = {
       </>
     ),
   ),
-  "ma-sum-product": tree(
-    "一つ選ぶたびに枝を分ける",
+  "ma-sum-product": view(
+    "何を一通りと数えるか",
     [
-      "パン2種類と飲み物3種類から一つずつ選びます。",
-      "まずパンの種類で二つの枝に分けます。",
-      "どのパンにも飲み物が3種類続きます。枝の先は $2\\times3=6$ 個です。",
+      "パンも飲み物も $2$ 種類。一品だけなら、パンか飲み物のどちらかなので $2+2=4$ 通りです。",
+      "今度は一つずつ選びます。パン $1$ に合わせる飲み物は $2$ 通りです。",
+      "パン $2$ にも同じ $2$ 通り。セットは $2\\times2=4$ 通りです。",
     ],
-    ["P_1", "P_2"],
-    [
-      ["D_1", "D_2", "D_3"],
-      ["D_1", "D_2", "D_3"],
-    ],
-    ["パン", "飲み物"],
+    menuChoices,
   ),
   "ma-changing-options": tree(
     "一の位から候補を分ける",
     [
-      "カード $0,1,2$ から2枚を使い、二桁の偶数を作ります。",
-      "一の位は $0$ または $2$ です。",
-      "一の位が $0$ なら十の位は $1,2$。一の位が $2$ なら十の位は $1$ だけです。",
+      "カード $0,4,7$ を一枚ずつ用意し、二枚で二桁の偶数を作ります。",
+      "一の位に使える偶数は $0$ と $4$ です。",
+      "一の位が $0$ なら十の位は $4,7$。一の位が $4$ なら、残る $0,7$ のうち先頭に置けるのは $7$ だけです。",
     ],
-    ["0", "2"],
-    [["10", "20"], ["12"]],
+    ["0", "4"],
+    [["40", "70"], ["74"]],
     ["一の位", "できた数"],
   ),
   "ma-set-count": duplicateMembers(
@@ -527,7 +625,8 @@ export const countingOperations: OperationMap = {
       <>
         {[0, 1].map((row) =>
           [0, 1, 2, 3].map((i) => {
-            if (t === 2 && row === 0) return null;
+            const opacity = row === 0 ? clamp((1.75 - t) * 5) : 1;
+            if (opacity === 0) return null;
             const p: Point = [82 + 52 * i, mix(48 + row * 70, 84, t - 1)];
             const letter = i < 2 ? "A" : i === 2 ? "B" : "C";
             const shade = Math.round(55 + 200 * clamp(t)).toString(16);
@@ -537,7 +636,7 @@ export const countingOperations: OperationMap = {
                 ? `A_{\\color{#${shade}${shade}${shade}}{${subscript}}}`
                 : letter;
             return (
-              <g key={row + "-" + i}>{tag(p, tex, i < 2 ? teal : gold, 39)}</g>
+              <g key={row + "-" + i} opacity={opacity}>{tag(p, tex, i < 2 ? teal : gold, 39)}</g>
             );
           }),
         )}
@@ -675,8 +774,8 @@ export const countingOperations: OperationMap = {
   "ma-probability-complement": view(
     "全部裏の列を分ける",
     [
-      "公平な硬貨を独立に2回投げます。四つの列は同じ確率です。",
-      "表が少なくとも1回出る列は、全部裏の1列を除いた3列です。",
+      "公平な硬貨を $2$ 回投げます。初めの結果が次の出方に影響しないとき、$4$ 列は等確率です。",
+      "表が少なくとも $1$ 回出るのは、裏裏を除いた $3$ 列です。",
     ],
     (t) => coins(t, false),
   ),
@@ -704,58 +803,13 @@ export const countingOperations: OperationMap = {
     ["1回目", "2回の結果"],
     true,
   ),
-  "ma-replacement": view(
-    "引いた玉を袋へ戻す",
-    [
-      "赤玉2個と青玉1個から1個を等確率で引きます。赤玉が出たとします。",
-      "引いた玉を外に置くと、袋に残る2個のうち赤玉は1個です。",
-      "玉を戻して混ぜれば、次に赤を引く確率は元の $\\frac23$ です。",
-    ],
-    (t) => {
-      const p = t <= 1 ? t : 2 - t;
-      return (
-        <>
-          <rect
-            x="44"
-            y="42"
-            width="146"
-            height="88"
-            rx="20"
-            stroke={gray}
-            strokeWidth="2"
-            fill="none"
-          />
-          {words([117, 151], "袋")}
-          {(
-            [
-              [79, 70],
-              [153, 76],
-              [100, 107],
-            ] as Point[]
-          ).map((start, i) => {
-            const at = i === 1 ? between(start, [252, 77], p) : start;
-            return (
-              <circle
-                key={i}
-                cx={at[0]}
-                cy={at[1]}
-                r="12"
-                fill={i < 2 ? red : "#d6e9ff"}
-                stroke={i < 2 ? red : blue}
-                strokeWidth="2"
-              />
-            );
-          })}
-        </>
-      );
-    },
-  ),
+  "ma-replacement": afterBlue(firstBlueBag),
   "ma-independent-trials": probabilityStrip(
     "一回目を固定して比べる",
     [
-      "公平なさいころを独立に2回振ります。列は1回目、行は2回目です。",
-      "1回目の出目を偶数に限ると、偶数の3列が残ります。",
-      "残る18マスのうち、2回目の出目も偶数のマスは9個。2回目が偶数の確率は、1回目を偶数に限っても半分です。",
+      "公平なさいころを独立に2回振ります。行は $1$ 回目、列は $2$ 回目です。",
+      "$1$ 回目が偶数の $3$ 行を残します。",
+      "残る $18$ マスのうち、$2$ 回目も偶数なのは $9$ マス。$1$ 回目を偶数に限っても、$2$ 回目が偶数の確率は半分です。",
     ],
     6,
     6,
@@ -842,13 +896,12 @@ export const countingOperations: OperationMap = {
   "ma-expected-profit": view(
     "すべての結果から参加費を引く",
     [
-      "等確率の4枚のくじで、1枚だけが300円、ほかは0円です。縦は金額（円）、横線は0円です。",
-      "参加費100円をどのくじでも引きます。収支は $200,-100,-100,-100$ 円で、平均は $-25$ 円です。",
+      "$4$ 枚のくじから等確率で一枚引きます。$1$ 番の賞金は $300$ 円、ほかは $0$ 円です。",
+      "どの賞金からも参加費 $100$ 円を引きます。収支は $200,-100,-100,-100$ 円で、平均は $-25$ 円です。",
     ],
     (t) => (
       <>
         {words([26, 13], "円")}
-        {words([160, 166], "くじの番号")}
         {line([41, 107], [284, 107], gray)}
         {[300, 200, 0, -100].map((value) => (
           <g key={value}>
@@ -862,7 +915,7 @@ export const countingOperations: OperationMap = {
             <g key={i}>
               {line([x, 107], [x, y], i === 0 ? teal : gold, 8)}
               {dot([x, y], 4, i === 0 ? teal : gold)}
-              {label([x, 151], String(i + 1))}
+              {words([x, 155], String(i + 1) + "番")}
             </g>
           );
         })}

@@ -28,9 +28,11 @@ function triangle(p: Plot, t: number) {
       {p.arrow([0, 0], [pt[0], 0], teal)}
       {p.arrow([pt[0], 0], pt, gold)}
       {p.dot(pt, teal)}
-      {p.label([pt[0] / 2, pt[1] / 2], "1", pt[0] < 0 ? 12 : -5, -9)}
-      {p.label([pt[0] / 2, 0], "\\cos\\theta", 0, 14, 54)}
-      {p.label([pt[0], pt[1] / 2], "\\sin\\theta", pt[0] < 0 ? -25 : 25, 0, 54)}
+      {Number.isInteger(t) && <>
+        {p.label([pt[0]/2,pt[1]/2],"1",pt[0]<0?-22:-8,-10)}
+        {p.label([pt[0]/2,0],"\\cos\\theta",pt[0]<0?-20:10,17,54)}
+        {p.label([pt[0],pt[1]/2],"\\sin\\theta",pt[0]<0?-55:45,0,55)}
+      </>}
     </>
   );
 }
@@ -51,7 +53,7 @@ function wave(p: Plot, t: number) {
       {p.line([x, 0], point, gold, 1.7)}
       {p.dot(point, teal)}
       {p.label([pi, 0], "\\pi", 0, 13)}
-      {p.label([2 * pi, 0], "2\\pi", -2, 14)}
+      {p.label([2 * pi, 0], "2\\pi", 0, 28)}
     </>
   );
 }
@@ -70,8 +72,8 @@ function levelArc(p: Plot, t: number, region: boolean) {
       {indexed([from, to].map((a) => p.dot(unit(a), gold, 3, region)))}
       {p.label([-1.25, 0.5], "y=\\tfrac12", -24, 4, 52)}
       {t === 1 && <>
-        {p.label(unit(from), "\\pi/6", 22, -10, 45)}
-        {p.label(unit(to), "5\\pi/6", -9, -19, 52)}
+        {p.label(unit(from), "\\tfrac{\\pi}{6}", 22, -18, 45)}
+        {p.label(unit(to), "\\tfrac{5\\pi}{6}", -18, -20, 52)}
       </>}
     </>
   );
@@ -195,7 +197,7 @@ function exponentialGraph(p: Plot, t: number, decreasing: boolean) {
       {p.line([0, f(x)], [x, f(x)], gold, 1.4, true)}
       {p.dot([x, f(x)], gold)}
       {Number.isInteger(t) && p.label([0, f(x)], f(x) === 0.5 ? "\\tfrac12" : String(f(x)), decreasing && x < 0 ? 12 : -13)}
-      {p.label([x, 0], Number.isInteger(x) ? String(x) : "x", 0, 14)}
+      {Number.isInteger(t) && p.label([x, 0], String(x), x===0?-11:0, 14)}
     </>
   );
 }
@@ -212,7 +214,7 @@ function logDomain(p: Plot, t: number) {
       {p.dot([x, f(x)], teal)}
       {p.label([1, 0], "1", -8, 13)}
       {p.label([3, 0], "3", 0, 13)}
-      {p.label([4, 1], "y=1", 2, -11, 50)}
+      {p.label([4, 1], "y=1", 13, 15, 50)}
     </>
   );
 }

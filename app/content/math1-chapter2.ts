@@ -1,3 +1,5 @@
+import {mathOneOpening} from "./math1-opening";
+import {addMathOneCheck} from "./math1-chapter-decisions";
 import {logicWorking} from './math1-logic-authoring';
 import {applyLogicPresentation} from './math1-logic-presentation';
 import {sets,operations,inclusion} from "./math1-logic-sets";
@@ -39,13 +41,34 @@ const methodReasons:Record<string,string>={
  consecutive:"直接証明を選ぶ。連続する数を同じ文字で表すと、和や差を計算できるから。",
  "parity-contra":"対偶による証明を選ぶ。元の数の偶奇を仮定すると、平方や三乗を直接計算できるから。",
  "compound-contra":"対偶による証明を選ぶ。結論を否定すると二数の条件がそろい、和などを計算できるから。",
- "nonzero-contra":"対偶による証明を選ぶ。少なくとも一方がゼロという仮定なら、積が直ちにゼロと分かるから。",
+ "nonzero-contra":"対偶による証明を選ぶ。少なくとも一方を $0$ とすると、積も $0$ になるから。",
  contradiction:"背理法を選ぶ。元の仮定を保ち、結論を否定して計算すると両立しない条件が得られるから。",
- "integer-extreme":"背理法を選ぶ。最大・最小を仮定すると、そこからさらに大きい・小さい整数を作れるから。",
- "open-domain-extreme":"背理法を選ぶ。極端な値を仮定して半分にすると、範囲内により小さい・大きい数を作れるから。",
+ "integer-extreme":"背理法を選ぶ。どの整数にも、その前と次の整数があるから。",
+ "open-domain-extreme":"背理法を選ぶ。候補を半分にすると、符号を保ったまま $0$ に近づけられるから。",
  "irrational-root":"背理法を選ぶ。有理数と仮定すれば既約分数で表せ、共通因数をもつ矛盾を示せるから。",
  "irrational-expression":"背理法を選ぶ。有理数と仮定した式から、既知の無理数が有理数だと導けるから。",
- "irrational-reciprocal":"背理法を選ぶ。有理数と仮定し$0$ でないことを確認して逆数を取ると、既知の無理数が有理数だと導けるから。",
+ "irrational-reciprocal":"背理法を選ぶ。有理数と仮定し、$0$ でないことを確認して逆数を取ると、既知の無理数が有理数だと導けるから。",
+};
+// The family is shared by several proofs. Explain the useful move for
+// this claim, especially its direction and the sign it must preserve.
+const reasonForClaim:Record<string,string>={
+ "parity-algebra-2":"直接証明を使います。奇数を $2$ の倍数に $1$ を足した形にすると、二つの $1$ をまとめられるからです。",
+ "parity-algebra-6":"直接証明を使います。二つの偶数からそれぞれ $2$ を取り出せるからです。",
+ "parity-algebra-4":"直接証明を使います。二つの奇数を $2r+1,2s+1$ とおくと、積を $2$ で割った余りが分かるからです。",
+ "consecutive-2":"直接証明を使います。連続する整数を $n,n+1$ とおくと、平方の差で二次の項が消えるからです。",
+ "consecutive-6":"直接証明を使います。中央の数からの差が左右で打ち消し合うからです。",
+ "consecutive-3":"直接証明を使います。小さい奇数を $2k+1$ とおけば、次の奇数も $2k+3$ と表せるからです。",
+ "parity-contra-5":"対偶を使います。$n$ が偶数なら、三乗の中に因数 $2$ が残るからです。",
+ "compound-contra-3":"対偶を使います。両方が $2$ 以下なら、和も $4$ 以下になるからです。",
+ "compound-contra-6":"対偶を使います。両方が $0$ なら、二乗の和もすぐに決まるからです。",
+ "contradiction-2":"背理法を使います。どの整数にも $1$ を足せば、さらに大きい整数を作れるからです。",
+ "contradiction-5":"背理法を使います。どの整数からも $1$ を引けば、さらに小さい整数を作れるからです。",
+ "contradiction-3":"背理法を使います。正の数を半分にすると、正のまま元の数より小さくなるからです。",
+ "open-domain-extreme-new-1":"背理法を使います。負の数を半分にすると、負のまま元の数より大きくなるからです。",
+ "open-domain-extreme-new-2":"背理法を使います。半分にすると、$0$ と $1$ の間にある、さらに小さい数を作れるからです。",
+ "contradiction-6":"背理法を使います。二つとも $3$ 以下と仮定すれば、和が $6$ を超えないと分かるからです。",
+ "irrational-expression-2":"背理法を使います。$3$ から式の値を引くと、既知の無理数が現れるからです。",
+ "irrational-expression-4":"背理法を使います。式の値を $2$ 倍すると、既知の無理数が現れるからです。",
 };
 math1Chapter2Topics.forEach(({lesson,exercises},i)=>{
  lesson.section=sectionTitles[sectionOf(i)];
@@ -69,30 +92,28 @@ math1Chapter2Topics.forEach(({lesson,exercises},i)=>{
    const stage=n===1?"review":"practice",id=`${slug}-${checkFamily}-${n+1}-v1`;
    const item:Exercise={...e,id,lesson:slug,stage,family:checkFamily,repair:checkFamily};
    if(choiceReason){
-    item.prompt=e.prompt.replace(/対偶を用いて|背理法で/g,'')+" 方法を選んだ理由も示しなさい。";
-    item.answer="方法の一例："+choiceReason+"\n"+e.answer;
-    item.steps=[{title:"方法を選ぶ",text:choiceReason},...e.steps];
+    const reason=reasonForClaim[chosen[n]]??choiceReason;
+    item.sameCalculation=e.prompt;
+    item.prompt=e.prompt.replace(/、?(?:対偶|背理法)で(?=証明しなさい。)/,"")+"方法を選んだ理由も示しなさい。";
+    item.answer="方法の一例："+reason+"\n"+e.answer;
+    item.steps=[{title:"方法を選ぶ",text:reason},...e.steps];
     item.answerInSteps=true;
    }
-   copied.push(item);math1LogicCheckExercises.push(item);
-   if(stage==="practice")groups[sectionOf(i)].exerciseIds.push(id);
+   copied.push(addMathOneCheck(math1LogicCheckExercises,groups[sectionOf(i)],item));
   });
   const repair=lesson.supplements.find(s=>s.id===family);
   if(!repair)throw new Error(`Missing logic repair: ${family}`);
   supplements.push(choiceReason?{...repair,id:checkFamily,title:"方法を選ぶ："+repair.title,text:logicWorking('方法の一例：'+choiceReason+' 正しい別解でも構いません。',repair.text),check:copied[1].prompt,answer:copied[1].answer}:{...repair,id:checkFamily,title:lesson.title+"："+repair.title});
  }
 });
-const copy=(e:Exercise,stage:"ready"|"guided",key:string)=>{
+const copy=(e:Exercise,stage:"ready",key:string)=>{
  const coverage=math1LogicCoverage.find(c=>c.lesson===e.lesson&&c.family===e.family)!;
  const id=`${slug}-${stage}-${key}-v1`;
  math1LogicCheckExercises.push({...e,id,lesson:slug,stage,family:coverage.checkFamily,repair:coverage.checkFamily});
  return id;
 };
 sets.exercises.filter(e=>e.stage==="ready").forEach((e,i)=>copy(e,"ready",String(i+1)));
-const examples=[truth,direct].map((d,i)=>{
- const e=d.lesson.examples[0],q=d.exercises.find(q=>q.id===e.guidedIds[0])!;
- return {...e,id:`example-${i+1}`,guidedIds:[copy(q,"guided",String(i+1))]};
-});
+const examples=mathOneOpening(slug,math1LogicCheckExercises);
 export const math1LogicCheckLesson:Lesson={
  slug,title:"集合と命題の章末確認",subject:"数学I",chapter:"集合と命題",section:"章末確認",description:"条件の向きから、証明に使える仮定を読み取ろう。",basicsTitle:"仮定と結論を読み分ける",
  introduction:["集合では全体集合と要素を確かめます。条件の関係は、出発する条件を満たすすべての場合を考えます。反例は仮定を満たし、結論を満たさないことを両方示します。","必要・十分は二つの向き、否定は境界とかつ・または、すべて・あるを確認します。証明では文字の範囲と使った理由を残し、最後に何がいえたかを書きます。"],

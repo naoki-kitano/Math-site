@@ -19,12 +19,14 @@ export const indices = (count: number) =>
 export function Canvas({
   label,
   children,
+  viewBox = "0 0 320 164",
 }: {
   label: string;
+  viewBox?: string;
   children: ReactNode;
 }) {
   return (
-    <svg viewBox="0 0 320 164" role="img" aria-label={label} fill="none">
+    <svg viewBox={viewBox} role="img" aria-label={label} fill="none">
       {children}
     </svg>
   );
@@ -36,19 +38,21 @@ export const Label = memo(function Label({
   tex,
   w = 42,
   h = 27,
+  fontSize = 15,
 }: {
   x: number;
   y: number;
   tex: string;
   w?: number;
   h?: number;
+  fontSize?: number;
 }) {
   return (
     <foreignObject x={x - w / 2} y={y - h / 2 + 1.5} width={w} height={h}>
       <div
         style={{
           textAlign: "center",
-          fontSize: 15,
+          fontSize,
           lineHeight: 1.4,
           color: navy,
         }}
@@ -177,7 +181,7 @@ export function Arrow({
   const width = Math.min(7, Math.abs(x2 - x1));
   const tail = x2 - Math.sign(x2 - x1) * width;
   return (
-    <g stroke={color} strokeWidth="2.4" strokeLinecap="round">
+    <g fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round">
       <path d={`M${x1} ${y}H${x2}`} />
       <path
         d={`M${tail} ${y - width * 0.6}L${x2} ${y}L${tail} ${y + width * 0.6}`}

@@ -78,7 +78,15 @@ test('root, boundary and integer decisions retain operation-specific repairs and
  assert.equal(all.find(e=>e.id==='m1-radical-calculation-sum-invalid-1-v1').stage,'practice');
  assert.equal(all.find(e=>e.id==='m1-absolute-distance-distance-4-v1').family,'zero-distance');
  assert.ok(!all.find(e=>e.id==='m1-square-roots-all-roots-3-v1').hints[0].includes('正負とも'));
- for(const e of all.filter(e=>e.lesson==='m1-simultaneous-inequalities'&&e.family==='empty'))assert.match(e.answer,/両立しません|両方は満たせません/,e.id);
+ for(const e of all.filter(e=>e.lesson==='m1-simultaneous-inequalities'&&e.family==='empty')){
+  const [,left,right]=e.prompt.match(/x>(-?\d+).*x\\le(-?\d+)/);
+  assert.ok(+left>=+right,e.id);
+  assert.match(e.answer,/^ありません。/,e.id);
+  if(left===right){
+   assert.ok(e.answer.includes('境界 $'+left+'$')&&e.answer.includes('$x>'+left+'$ に含まれず'),e.id);
+   assert.ok(e.answer.includes('右側は $x\\le'+right+'$ に含まれません'),e.id);
+  }else assert.match(e.answer,/両立しません|両方は満たせません/,e.id);
+ }
  const practice=check.filter(e=>e.stage==='practice').map(e=>e.prompt);
  for(const id of ['m1-product-identities-p-square-minus-v1','m1-product-identities-p-square-coefficient-v1','m1-product-identities-p-square-fraction-v1','m1-quadratic-factorization-monic-2-v1','m1-radical-calculation-product-4-v1','m1-absolute-distance-interval-3-v1'])assert.ok(practice.includes(all.find(e=>e.id===id).prompt),id);
 });
@@ -97,7 +105,7 @@ function polynomial(source){
  const a=sum();assert.equal(i,tokens.length);return [...a].filter(([,v])=>v!==0).sort(([a],[b])=>a.localeCompare(b));
 }
 test('every factoring answer expands to the full original polynomial',()=>{
- const exampleFactors={'m1-common-factors':['3x(2x+3)','2x(x-2)(x+2)'],'m1-quadratic-factorization':['(x+2)(x+3)','(2x+1)(x+3)'],'m1-grouping':['(x+1)(2x+1)','(x+3)(y+2)']};
+ const exampleFactors={'m1-common-factors':['4x(2x-3)','2x(x-2)(x+2)'],'m1-quadratic-factorization':['(x+2)(x+3)','(3x+5)(x+1)'],'m1-grouping':['(4x-1)(x-3)','(x+3)(y-4)']};
  let count=0;
  for(const d of drafts.filter(d=>['m1-common-factors','m1-quadratic-factorization','m1-grouping'].includes(d.lesson.slug))){
   for(const e of d.exercises.filter(e=>!['number-product'].includes(e.family))){
@@ -172,7 +180,7 @@ test('expansion answers agree with independent polynomial coefficient multiplica
   const cases=[
     ['m1-distributive-expansion','g-one',[0,-2],[-4,3]],
     ['m1-distributive-expansion','g-two',[-2,3],[1,1]],
-    ['m1-distributive-expansion','p-one-a',[0,2],[3,1]],
+    ['m1-distributive-expansion','p-one-a',[0,4],[2,1]],
     ['m1-distributive-expansion','p-one-b',[0,3],[1,2]],
     ['m1-distributive-expansion','p-negative',[0,-4],[-2,1]],
     ['m1-distributive-expansion','p-fraction',[0,0.5],[-6,4]],
@@ -180,7 +188,7 @@ test('expansion answers agree with independent polynomial coefficient multiplica
     ['m1-distributive-expansion','p-two-b',[-3,1],[2,1]],
     ['m1-distributive-expansion','p-two-c',[1,2],[-4,1]],
     ['m1-distributive-expansion','p-two-d',[-2,1],[-5,1]],
-    ['m1-distributive-expansion','p-three',[1,1],[2,-1,1]],
+    ['m1-distributive-expansion','p-three',[2,1],[3,-2,1]],
     ['m1-distributive-expansion','v-three',[2,1],[1,-1,1]],
     ['m1-product-identities','g-square',[-2,3],[-2,3]],
     ['m1-product-identities','g-conjugates',[3,2],[-3,2]],
@@ -233,4 +241,89 @@ test('formula choices include both outcomes, three-term distribution and common-
       assert.equal(question.repair,family);
     }
   }
+});
+test('repeating decimals define the variable and align the repeating block before subtraction',()=>{
+  const data=drafts.find(t=>t.lesson.slug==='m1-real-numbers').exercises.filter(q=>q.family==='repeating-decimal');
+  assert.equal(data.length,4);
+  for(const q of data){
+    const block=q.prompt.match(/（\$(\d+)\$/)[1];
+    const digits=q.prompt.split('$')[1],factor=10**block.length;
+    const text=q.steps.map(s=>s.text).join('\n');
+    const fraction=q.answer.match(/\\dfrac\{?(\d)\}?\{?(\d+)\}?/);
+    assert.ok(fraction,q.id);
+    assert.equal(Number(fraction[1])*(factor-1),Number(fraction[2])*Number(block));
+    assert.ok(text.includes('a='+digits),q.id);
+    assert.ok(text.includes(factor+'a-a='+block+'$'),q.id);
+    assert.ok(text.endsWith('='+q.answer.slice(1)),q.id);
+    assert.equal(q.answerInSteps,true);
+  }
+});
+test('a finished expansion and its reasoning are visible together without suppressing different judgments',()=>{
+  for(const {lesson,exercises} of drafts){
+    if(!['m1-real-numbers','m1-substitution','m1-like-terms','m1-distributive-expansion','m1-product-identities'].includes(lesson.slug))continue;
+    for(const q of exercises){
+      const w=q.steps.map(s=>s.text).join('\n');
+      if(q.family==='choice'){
+        assert.match(q.answer,/使え/);
+        assert.ok(!q.answerInSteps);
+        continue;
+      }
+      if(!q.answerInSteps)continue;
+      if(q.family==='common'){
+        assert.match(w,/和 .*一次の係数、積 .*定数項/);
+        assert.ok(w.includes('='+q.answer.split('$')[1]+'$'),q.id);
+      }else if(q.family==='power-scope'){
+        for(const result of q.answer.split('。')[0].matchAll(/\$([^$]+)\$/g))assert.ok(w.includes('='+result[1]+'$'),q.id);
+        if(q.prompt.includes('違い'))assert.ok(w.includes('係数 $2$ も二乗'));
+      }else{
+        const answer=q.answer.match(/^\$([^$]+)\$。$/);
+        if(answer)assert.ok(w.includes(answer[1]+'$'),q.id);
+      }
+    }
+  }
+});
+
+test("the four products match the example before and after exchanging the constants",async()=>{
+ const {binomialProduct,productFrame}=await import(moduleURL(new URL("../app/lib/binomial-product.ts",import.meta.url)));
+ let count=0;
+ for(const {lesson} of drafts)for(const example of lesson.examples){
+  const drawing=example.steps.find(s=>s.drawing?.kind==="binomial-product")?.drawing;
+  if(!drawing)continue;
+  const {task}=drawing,current=binomialProduct(task);
+  const product=current.left===current.right?current.left+"^2":current.left+current.right;
+  const given=task.exchange?current.product:product;
+  assert.ok(example.prompt.includes("$"+given+"$"),example.title);
+  assert.ok(example.steps.some(s=>s.tex?.includes(current.product)),example.title);
+  for(const old of task.exchange?[true,false]:[false]){
+   const {left,right,product,cells,rows,columns,sum}=binomialProduct(task,old);
+   assert.deepEqual(polynomial(left+right),polynomial(product));
+   const [cross,combined]=sum.split("=");
+   assert.deepEqual(polynomial(cross),polynomial(combined));
+   for(const [i,term] of cells.entries()){
+    const expected="("+rows[Math.floor(i/2)]+")("+columns[i%2]+")";
+    assert.deepEqual(polynomial(expected),polynomial(term));
+   }
+   if(old){
+    assert.equal(cells[0],current.cells[0]);
+    assert.equal(cells[3],current.cells[3]);
+    assert.notDeepEqual(polynomial(product),polynomial(current.product));
+    assert.ok(example.steps[0].text.includes(left+right));
+    assert.equal(example.steps[0].tex,sum);
+   }
+  }
+  for(let k=0;k<=200;k++){
+   const frame=productFrame(task,k/200);
+   if(frame.move>0&&frame.move<1){
+    assert.equal(frame.sumStrength,0);
+    for(const i of [0,1,2,3])assert.equal(frame.strength(i),0);
+   }
+   if(k===200){
+    assert.equal(frame.sum,current.sum);
+    assert.equal(frame.sumStrength,1);
+    for(const i of [0,1,2,3])assert.equal(frame.strength(i),1);
+   }
+  }
+  count++;
+ }
+ assert.equal(count,4);
 });

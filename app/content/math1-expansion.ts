@@ -1,4 +1,4 @@
-import {defineMathOneLesson,question as q} from "./math1-authoring";
+import {defineMathOneLesson,completedQuestion,question as q} from "./math1-authoring";
 const m=String.raw;
 
 export const expansion=defineMathOneLesson({
@@ -13,14 +13,12 @@ export const expansion=defineMathOneLesson({
   ],
   rule:m`一つの項を、相手の括弧のすべての項に掛けます。すべての積を書いてから、同類項をまとめます。`,
   examples:[
-    {id:"one",guidedIds:["m1-distributive-expansion-g-one-v1"],title:"負の係数も各項に掛ける",prompt:m`$-3x(2x-5)$ を展開しなさい。`,steps:[
-      {title:"掛ける相手を二つ書く",text:m`$-3x$ を $2x$ と $-5$ の両方に掛けます。`,tex:m`(-3x)(2x)+(-3x)(-5)`},
-      {title:"符号と文字を計算する",text:m`最初の積は、係数が $(-3)\cdot2=-6$、文字の部分が $x\cdot x=x^2$ なので $-6x^2$。次の積は $(-3)\cdot(-5)\cdot x=15x$。答えは $-6x^2+15x$ です。`},
+    {id:"one",guidedIds:["m1-distributive-expansion-g-one-v1"],title:"負の係数を各項に掛ける",prompt:m`$-3x(2x-5)$ を展開しなさい。`,steps:[
+      {title:"",text:m`$-3x$ を両方の項に掛けます。後ろの積は、負の係数どうしを掛けるので係数が正になります。`,tex:m`\begin{aligned}&\textcolor{#176c82}{(-3x)}\cdot2x+\textcolor{#176c82}{(-3x)}\cdot(-5)\\&=-6x^2+15x\end{aligned}`},
     ]},
-    {id:"two",guidedIds:["m1-distributive-expansion-g-two-v1"],title:"二つの括弧を展開する",prompt:m`$(2x-1)(x+3)$ を展開しなさい。`,steps:[
-      {title:"前の括弧を二項に分ける",text:m`後ろの括弧全体に、まず $2x$、次に $-1$ を掛けます。`,tex:m`2x(x+3)-(x+3)`},
-      {title:"四つの積を書く",text:m`$2x^2+6x-x-3$。$-1$ は後ろの定数 $3$ にも掛かります。`},
-      {title:"同類項をまとめる",text:m`$6x-x=5x$ なので、答えは $2x^2+5x-3$。`},
+    {id:"two",guidedIds:["m1-distributive-expansion-g-two-v1"],title:"一次の項を作る二つの積",prompt:m`$(2x+1)(x-3)$ を展開しなさい。`,steps:[
+      {title:"",text:m`行と列の項を一つずつ掛けます。一次の項になるのは、$x$ を含む項と定数の積です。`,drawing:{kind:"binomial-product",task:{factors:[2,1,1,-3]}}},
+      {title:"",text:m`$-6x$ と $x$ をまとめます。`,tex:m`\begin{aligned}&2x^2-6x+x-3\\&=2x^2-5x-3\end{aligned}`},
     ]},
   ],
   supplements:[
@@ -32,33 +30,33 @@ export const expansion=defineMathOneLesson({
   ],
 },{
   ready:[
-    q("r-multiply","multiply",m`$(2x)(-3x)$ を計算しなさい。`,m`$-6x^2$。`,m`数の部分と文字の部分を分けて掛けます。`,m`$2(-3)\cdot x\cdot x=-6x^2$。`),
-    q("r-collect","collect",m`$2x^2+3x+4x$ を簡単にしなさい。`,m`$2x^2+7x$。`,m`一次の項だけをまとめます。`,m`$3x+4x=(3+4)x=7x$。$2x^2$ はそのまま残します。`),
+    completedQuestion("r-multiply","multiply",m`$(2x)(-3x)$ を計算しなさい。`,m`$-6x^2$。`,m`数の部分と文字の部分を分けて掛けます。`,m`$2(-3)\cdot x\cdot x=-6x^2$。`),
+    completedQuestion("r-collect","collect",m`$2x^2+3x+4x$ を簡単にしなさい。`,m`$2x^2+7x$。`,m`一次の項だけをまとめます。`,m`一次の項だけをまとめます。$2x^2+(3+4)x=2x^2+7x$。`),
   ],
   guided:[
-    q("g-one","one",m`$-2x(3x-4)$ を展開しなさい。`,m`$-6x^2+8x$。`,m`$-2x$ を $3x$ と $-4$ に掛けます。`,m`$(-2x)(3x)+(-2x)(-4)=-6x^2+8x$。`),
-    q("g-two","two",m`$(3x-2)(x+1)$ を展開しなさい。`,m`$3x^2+x-2$。`,m`$3x(x+1)-2(x+1)$ と分けます。`,m`$3x^2+3x-2x-2=3x^2+x-2$。`),
+    completedQuestion("g-one","one",m`$-2x(3x-4)$ を展開しなさい。`,m`$-6x^2+8x$。`,m`$-2x$ を $3x$ と $-4$ に掛けます。`,m`$(-2x)(3x)+(-2x)(-4)=-6x^2+8x$。`),
+    completedQuestion("g-two","two",m`$(3x-2)(x+1)$ を展開しなさい。`,m`$3x^2+x-2$。`,m`$3x(x+1)-2(x+1)$ と分けます。`,m`$3x^2+3x-2x-2=3x^2+x-2$。`),
   ],
   practice:[
-    q("p-one-a","one",m`$2x(x+3)$ を展開しなさい。`,m`$2x^2+6x$。`,m`$2x$ を両方の項に掛けます。`,m`$2x\cdot x+2x\cdot3=2x^2+6x$。`),
-    q("p-one-b","one",m`$3x(2x+1)$ を展開しなさい。`,m`$6x^2+3x$。`,m`定数 $1$ にも掛けます。`,m`$3x\cdot2x+3x\cdot1=6x^2+3x$。`),
-    q("p-negative","one",m`$-4x(x-2)$ を展開しなさい。`,m`$-4x^2+8x$。`,m`二つ目の積では、係数 $-4$ と $-2$ を掛けます。`,m`$(-4x)x+(-4x)(-2)=-4x^2+8x$。`),
-    q("p-fraction","one",m`$\dfrac12x(4x-6)$ を展開しなさい。`,m`$2x^2-3x$。`,m`係数の分数も各項に掛けます。`,m`$\dfrac12\cdot4x^2-\dfrac12\cdot6x=2x^2-3x$。`),
-    q("p-two-a","two",m`$(x+2)(x+4)$ を展開しなさい。`,m`$x^2+6x+8$。`,m`まず四つの積を書きます。`,m`$x^2+4x+2x+8=x^2+6x+8$。`),
-    q("p-two-b","two",m`$(x-3)(x+2)$ を展開しなさい。`,m`$x^2-x-6$。`,m`$-3$ を $x$ と $2$ の両方に掛けます。`,m`$x^2+2x-3x-6=x^2-x-6$。`),
-    q("p-two-c","two",m`$(2x+1)(x-4)$ を展開しなさい。`,m`$2x^2-7x-4$。`,m`一次の項が二つ生まれます。`,m`$2x^2-8x+x-4=2x^2-7x-4$。`),
-    q("p-two-d","two",m`$(x-2)(x-5)$ を展開しなさい。`,m`$x^2-7x+10$。`,m`定数同士は負と負の積です。`,m`$x^2-5x-2x+10=x^2-7x+10$。`),
-    q("p-three","three",m`$(x+1)(x^2-x+2)$ を展開しなさい。`,m`$x^3+x+2$。`,m`$x$ と $1$ をそれぞれ後ろの三項すべてに掛けます。`,m`$x^3-x^2+2x+x^2-x+2=x^3+x+2$。二次の項は打ち消し合います。`),
-    q("p-two-variables","two",m`$(x+2y)(x-y)$ を展開しなさい。`,m`$x^2+xy-2y^2$。`,m`$xy$ と $yx$ は同じなのでまとめられます。`,m`$x^2-xy+2xy-2y^2=x^2+xy-2y^2$。`),
+    completedQuestion("p-one-a","one",m`$4x(x+2)$ を展開しなさい。`,m`$4x^2+8x$。`,m`$4x$ を両方の項に掛けます。`,m`$4x\cdot x+4x\cdot2=4x^2+8x$。`),
+    completedQuestion("p-one-b","one",m`$3x(2x+1)$ を展開しなさい。`,m`$6x^2+3x$。`,m`定数 $1$ にも掛けます。`,m`$3x\cdot2x+3x\cdot1=6x^2+3x$。`),
+    completedQuestion("p-negative","one",m`$-4x(x-2)$ を展開しなさい。`,m`$-4x^2+8x$。`,m`二つ目の積では、係数 $-4$ と $-2$ を掛けます。`,m`$(-4x)x+(-4x)(-2)=-4x^2+8x$。`),
+    completedQuestion("p-fraction","one",m`$\dfrac12x(4x-6)$ を展開しなさい。`,m`$2x^2-3x$。`,m`係数の分数も各項に掛けます。`,m`$\dfrac12\cdot4x^2-\dfrac12\cdot6x=2x^2-3x$。`),
+    completedQuestion("p-two-a","two",m`$(x+2)(x+4)$ を展開しなさい。`,m`$x^2+6x+8$。`,m`まず四つの積を書きます。`,m`$x^2+4x+2x+8=x^2+6x+8$。`),
+    completedQuestion("p-two-b","two",m`$(x-3)(x+2)$ を展開しなさい。`,m`$x^2-x-6$。`,m`$-3$ を $x$ と $2$ の両方に掛けます。`,m`$x^2+2x-3x-6=x^2-x-6$。`),
+    completedQuestion("p-two-c","two",m`$(2x+1)(x-4)$ を展開しなさい。`,m`$2x^2-7x-4$。`,m`一次の項が二つ生まれます。`,m`$2x^2-8x+x-4=2x^2-7x-4$。`),
+    completedQuestion("p-two-d","two",m`$(x-2)(x-5)$ を展開しなさい。`,m`$x^2-7x+10$。`,m`定数同士は負と負の積です。`,m`$x^2-5x-2x+10=x^2-7x+10$。`),
+    completedQuestion("p-three","three",m`$(x+2)(x^2-2x+3)$ を展開しなさい。`,m`$x^3-x+6$。`,m`$x$ と $2$ をそれぞれ後ろの三項に掛けます。`,m`$x$ を掛けると $x^3-2x^2+3x$、$2$ を掛けると $2x^2-4x+6$。足すと二次の項が消えて $x^3-x+6$ です。`),
+    completedQuestion("p-two-variables","two",m`$(x+2y)(x-y)$ を展開しなさい。`,m`$x^2+xy-2y^2$。`,m`$xy$ と $yx$ は同じなのでまとめられます。`,m`$x^2-xy+2xy-2y^2=x^2+xy-2y^2$。`),
   ],
   review:[
-    q("v-three","three",m`$(x+2)(x^2-x+1)$ を展開しなさい。`,m`$x^3+x^2-x+2$。`,m`$x$ と $2$ をそれぞれ後ろの三項すべてに掛けます。`,m`$x^3-x^2+x+2x^2-2x+2=x^3+x^2-x+2$。`),
-    q("v-multiply-a","multiply",m`$(-3x)(-4x^2)$ を計算しなさい。`,m`$12x^3$。`,m`係数 $-3$ と $-4$ を掛け、文字の指数を確認します。`,m`$(-3)(-4)=12$、$x\cdot x^2=x^3$ です。`),
-    q("v-multiply-b","multiply",m`$(5x^2)(-2x)$ を計算しなさい。`,m`$-10x^3$。`,m`数を掛け、文字の指数を足します。`,m`$5(-2)=-10$、$x^2\cdot x=x^3$ です。`),
-    q("v-collect-a","collect",m`$3x^2-5x+2x$ を簡単にしなさい。`,m`$3x^2-3x$。`,m`一次の項の係数をまとめます。`,m`$(-5+2)x=-3x$。二次の項は残します。`),
-    q("v-collect-b","collect",m`$4x^2+x-2x^2$ を簡単にしなさい。`,m`$2x^2+x$。`,m`二次の項の係数をまとめます。`,m`$(4-2)x^2+x=2x^2+x$。`),
-    q("v-one","one",m`$-3x(x-6)$ を展開しなさい。`,m`$-3x^2+18x$。`,m`$-3x$ を $-6$ にも掛けます。`,m`$(-3x)x+(-3x)(-6)=-3x^2+18x$。`),
-    q("v-two","two",m`$(2x-3)(x+2)$ を展開しなさい。`,m`$2x^2+x-6$。`,m`四つの積から同類項をまとめます。`,m`$2x^2+4x-3x-6=2x^2+x-6$。`),
+    completedQuestion("v-three","three",m`$(x+2)(x^2-x+1)$ を展開しなさい。`,m`$x^3+x^2-x+2$。`,m`$x$ と $2$ をそれぞれ後ろの三項すべてに掛けます。`,m`$x^3-x^2+x+2x^2-2x+2=x^3+x^2-x+2$。`),
+    completedQuestion("v-multiply-a","multiply",m`$(-3x)(-4x^2)$ を計算しなさい。`,m`$12x^3$。`,m`係数 $-3$ と $-4$ を掛け、文字の指数を確認します。`,m`係数は $(-3)(-4)=12$、文字は $x\cdot x^2=x^3$。よって $12x^3$。`),
+    completedQuestion("v-multiply-b","multiply",m`$(5x^2)(-2x)$ を計算しなさい。`,m`$-10x^3$。`,m`数を掛け、文字の指数を足します。`,m`係数は $5(-2)=-10$、文字は $x^2\cdot x=x^3$。よって $-10x^3$。`),
+    completedQuestion("v-collect-a","collect",m`$3x^2-5x+2x$ を簡単にしなさい。`,m`$3x^2-3x$。`,m`一次の項の係数をまとめます。`,m`一次の項だけをまとめます。$3x^2+(-5+2)x=3x^2-3x$。`),
+    completedQuestion("v-collect-b","collect",m`$4x^2+x-2x^2$ を簡単にしなさい。`,m`$2x^2+x$。`,m`二次の項の係数をまとめます。`,m`$(4-2)x^2+x=2x^2+x$。`),
+    completedQuestion("v-one","one",m`$-3x(x-6)$ を展開しなさい。`,m`$-3x^2+18x$。`,m`$-3x$ を $-6$ にも掛けます。`,m`$(-3x)x+(-3x)(-6)=-3x^2+18x$。`),
+    completedQuestion("v-two","two",m`$(2x-3)(x+2)$ を展開しなさい。`,m`$2x^2+x-6$。`,m`四つの積から同類項をまとめます。`,m`$2x^2+4x-3x-6=2x^2+x-6$。`),
   ],
 });
 
@@ -74,18 +72,18 @@ export const identities=defineMathOneLesson({
   ],
   rule:m`平方なら交差する積を二つ、和と差の積なら同じ二つのまとまりを確認します。公式の形に合わなければ、分配法則で展開できます。`,
   examples:[
-    {id:"square",guidedIds:["m1-product-identities-g-square-v1"],title:"まとまり全体を二乗する",prompt:m`$(2x-3)^2$ を展開しなさい。`,steps:[
-      {title:"二つのまとまりを読む",text:m`$a=2x,b=3$ の差の平方なので $a^2-2ab+b^2$ を使います。`},
-      {title:"三つの項を書く",text:m`$(2x)^2-2\cdot2x\cdot3+3^2=4x^2-12x+9$。係数 $2$ も二乗します。`},
+    {id:"square",guidedIds:["m1-product-identities-g-square-v1"],title:"同じ積が二つある理由",prompt:m`$(3x-4)^2$ を展開しなさい。`,steps:[
+      {title:"",text:m`$(3x-4)(3x-4)$ と考えます。どちらの括弧から $3x$ を選んでも、もう一方の $-4$ との積は同じです。`,drawing:{kind:"binomial-product",task:{factors:[3,-4,3,-4]}}},
+      {title:"",text:m`$3x$ と $-4$ の積を $2$ 回足すので、一次の項は $-24x$ です。`,tex:m`\begin{aligned}&(3x)^2-2\cdot3x\cdot4+4^2\\&=9x^2-24x+16\end{aligned}`},
     ]},
-    {id:"conjugates",guidedIds:["m1-product-identities-g-conjugates-v1","m1-product-identities-g-choice-v1"],title:"同じまとまりの和と差",prompt:m`$(3x+2)(3x-2)$ と $(2x+1)(3x-1)$ に和と差の積の公式を直接使えるか、理由を述べてそれぞれ展開しなさい。`,steps:[
-      {title:"対応を確かめる",text:m`両方の括弧に共通するまとまりは $3x$、符号が反対のまとまりは $2$ です。`},
-      {title:"二乗の差にする",text:m`$(3x)^2-2^2=9x^2-4$。交差する項 $-6x$ と $6x$ は打ち消し合います。`},
-      {title:"一致しない場合も比べる",text:m`$(2x+1)(3x-1)$ は $2x$ と $3x$ が一致しないので公式を直接使えません。分配すると $6x^2-2x+3x-1=6x^2+x-1$。符号だけでなく二つのまとまりを確かめます。`},
+    {id:"conjugates",guidedIds:["m1-product-identities-g-conjugates-v1","m1-product-identities-g-choice-v1"],title:"和と差の積の公式を使えるか",prompt:m`$(2x+5)(2x-5)$ と $(2x+5)(x-5)$ に和と差の積の公式を直接使えますか。理由を述べ、それぞれ展開しなさい。`,steps:[
+      {title:"",text:m`一つ目は $2x$ と $5$ の和と差なので、公式を使えます。一次の項は打ち消し合います。`,tex:m`\begin{aligned}&4x^2-\cancel{10x}+\cancel{10x}-25\\&=4x^2-25\end{aligned}`},
+      {title:"",text:m`二つ目は $2x$ と $x$ が違うので、公式を直接使えません。一次の項も残ります。`,drawing:{kind:"binomial-product",task:{factors:[2,5,1,-5]}}},
+      {title:"",text:m`二つ目では $-10x+5x=-5x$ です。`,tex:m`(2x+5)(x-5)=2x^2-5x-25`},
     ]},
-    {id:"common",guidedIds:["m1-product-identities-g-common-v1"],title:"共通項のある積は和と積を見る",prompt:m`$(x+2)(x+5)$ を、定数部分の和と積に注目して展開しなさい。`,steps:[
-      {title:"共通する部分を見つける",text:m`両方の括弧に $x$ があり、残りは $2$ と $5$ です。展開すると $x^2+5x+2x+10$。一次の係数は二数の和、定数項は積になります。`},
-      {title:"和と積を計算する",text:m`$2+5=7$、$2\cdot5=10$ なので $x^2+7x+10$。$(x+a)(x+b)$ の $a=2,b=5$ に対応します。`},
+    {id:"common",guidedIds:["m1-product-identities-g-common-v1"],title:"定数の和と積の行き先",prompt:m`$(x+2)(x+5)$ を、定数部分の和と積に注目して展開しなさい。`,steps:[
+      {title:"",text:m`$5x$ と $2x$ をまとめると、$x$ の係数は $5$ と $2$ の和になります。定数項は二つの定数の積です。`,tex:m`\begin{aligned}&x^2+5x+2x+2\cdot5\\&=x^2+(2+5)x+2\cdot5\end{aligned}`},
+      {title:"",text:m`和は一次の係数、積は定数項です。`,tex:m`x^2+7x+10`,transfer:{"source":"2+5=\\textcolor{#176c82}{7},\\quad 2\\cdot5=\\textcolor{#936114}{10}","target":"x^2+\\textcolor{#176c82}{7}x+\\textcolor{#936114}{10}","parts":[{"tex":"7","color":"#176c82"},{"tex":"10","color":"#936114"}],"template":"x^2+\\textcolor{#176c82}{(2+5)}x+\\textcolor{#936114}{2\\cdot5}"}},
     ]},
   ],
   supplements:[
@@ -98,39 +96,39 @@ export const identities=defineMathOneLesson({
   ],
 },{
   ready:[
-    q("r-multiply","multiply",m`$(2x)^2$ を計算しなさい。`,m`$4x^2$。`,m`$2x$ を二つ掛け合わせます。`,m`$(2x)(2x)=2\cdot2\cdot x\cdot x=4x^2$。`),
-    q("r-distribute","distribute",m`$(x+1)(x+2)$ を展開しなさい。`,m`$x^2+3x+2$。`,m`四つの積を先に書きます。`,m`$x^2+2x+x+2=x^2+3x+2$。`),
+    completedQuestion("r-multiply","multiply",m`$(2x)^2$ を計算しなさい。`,m`$4x^2$。`,m`$2x$ を二つ掛け合わせます。`,m`$(2x)(2x)=2\cdot2\cdot x\cdot x=4x^2$。`),
+    completedQuestion("r-distribute","distribute",m`$(x+1)(x+2)$ を展開しなさい。`,m`$x^2+3x+2$。`,m`四つの積を先に書きます。`,m`$x^2+2x+x+2=x^2+3x+2$。`),
   ],
   guided:[
-    q("g-square","square",m`$(3x-2)^2$ を展開しなさい。`,m`$9x^2-12x+4$。`,m`$a=3x,b=2$ として三つの項を書きます。`,m`$(3x)^2-2\cdot3x\cdot2+2^2=9x^2-12x+4$。`),
-    q("g-conjugates","conjugates",m`$(2x+3)(2x-3)$ を展開しなさい。`,m`$4x^2-9$。`,m`同じまとまり $2x$ と $3$ の和と差です。`,m`$(2x)^2-3^2=4x^2-9$。`),
+    completedQuestion("g-square","square",m`$(3x-2)^2$ を展開しなさい。`,m`$9x^2-12x+4$。`,m`$a=3x,b=2$ として三つの項を書きます。`,m`$(3x)^2-2\cdot3x\cdot2+2^2=9x^2-12x+4$。`),
+    completedQuestion("g-conjugates","conjugates",m`$(2x+3)(2x-3)$ を展開しなさい。`,m`$4x^2-9$。`,m`同じまとまり $2x$ と $3$ の和と差です。`,m`$(2x)^2-3^2=4x^2-9$。`),
     q("g-choice","choice",m`$(x+2)(2x-2)$ に和と差の積の公式を直接使えますか。理由を述べ、展開しなさい。`,m`使えません。$x$ と $2x$ が一致しません。展開すると $2x^2+2x-4$。`,m`符号が反対の $2$ 以外の部分も比べます。`,m`$2x^2-2x+4x-4=2x^2+2x-4$。二つのまとまりの一方が一致しないので分配法則を使いました。`),
-    q("g-common","common",m`$(x-2)(x+3)$ を、定数部分の和と積に注目して展開しなさい。`,m`$x^2+x-6$。和は $1$、積は $-6$ です。`,m`二数は $-2$ と $3$ です。`,m`$-2+3=1$、$(-2)\cdot3=-6$ より $x^2+(-2+3)x+(-2)\cdot3=x^2+x-6$。`),
+    completedQuestion("g-common","common",m`$(x-2)(x+3)$ を、定数部分の和と積に注目して展開しなさい。`,m`$x^2+x-6$。和は $1$、積は $-6$ です。`,m`二数は $-2$ と $3$ です。`,m`定数どうしの和 $-2+3=1$ が一次の係数、積 $(-2)\cdot3=-6$ が定数項です。よって $(x-2)(x+3)=x^2+x-6$。`),
   ],
   practice:[
-    q("p-square-a","square",m`$(x+4)^2$ を展開しなさい。`,m`$x^2+8x+16$。`,m`真ん中は $2\cdot x\cdot4$ です。`,m`$x^2+2\cdot x\cdot4+4^2=x^2+8x+16$。`),
-    q("p-square-b","square",m`$(x+5)^2$ を展開しなさい。`,m`$x^2+10x+25$。`,m`両端だけでなく、交差する積も書きます。`,m`$x^2+2\cdot x\cdot5+5^2=x^2+10x+25$。`),
-    q("p-square-minus","square",m`$(x-3)^2$ を展開しなさい。`,m`$x^2-6x+9$。`,m`中間の項は $-2\cdot x\cdot3$、最後の項は $3^2$ です。`,m`$x^2-2\cdot x\cdot3+3^2=x^2-6x+9$。`),
-    q("p-square-coefficient","square",m`$(2x+1)^2$ を展開しなさい。`,m`$4x^2+4x+1$。`,m`$2x$ 全体を二乗します。`,m`$(2x)^2+2\cdot2x\cdot1+1^2=4x^2+4x+1$。`),
-    q("p-square-fraction","square",m`$\left(x-\dfrac12\right)^2$ を展開しなさい。`,m`$x^2-x+\dfrac14$。`,m`中間項の係数は $-2\cdot\dfrac12$。`,m`$x^2-2\cdot x\cdot\dfrac12+\left(\dfrac12\right)^2=x^2-x+\dfrac14$。`),
-    q("p-conjugates-a","conjugates",m`$(x+7)(x-7)$ を展開しなさい。`,m`$x^2-49$。`,m`二つのまとまり $x$ と $7$ を二乗します。`,m`$x^2-7^2=x^2-49$。`),
-    q("p-conjugates-b","conjugates",m`$(4x-1)(4x+1)$ を展開しなさい。`,m`$16x^2-1$。`,m`括弧の順序が逆でも積は同じです。`,m`$(4x+1)(4x-1)=(4x)^2-1^2=16x^2-1$。`),
-    q("p-conjugates-y","conjugates",m`$(x+2y)(x-2y)$ を展開しなさい。`,m`$x^2-4y^2$。`,m`二つ目のまとまりは $2y$ 全体です。`,m`$x^2-(2y)^2=x^2-4y^2$。`),
+    completedQuestion("p-square-a","square",m`$(x+4)^2$ を展開しなさい。`,m`$x^2+8x+16$。`,m`真ん中は $2\cdot x\cdot4$ です。`,m`$x^2+2\cdot x\cdot4+4^2=x^2+8x+16$。`),
+    completedQuestion("p-square-b","square",m`$(x+5)^2$ を展開しなさい。`,m`$x^2+10x+25$。`,m`両端だけでなく、交差する積も書きます。`,m`$x^2+2\cdot x\cdot5+5^2=x^2+10x+25$。`),
+    completedQuestion("p-square-minus","square",m`$(x-3)^2$ を展開しなさい。`,m`$x^2-6x+9$。`,m`中間の項は $-2\cdot x\cdot3$、最後の項は $3^2$ です。`,m`$x^2-2\cdot x\cdot3+3^2=x^2-6x+9$。`),
+    completedQuestion("p-square-coefficient","square",m`$(2x+1)^2$ を展開しなさい。`,m`$4x^2+4x+1$。`,m`$2x$ 全体を二乗します。`,m`$(2x)^2+2\cdot2x\cdot1+1^2=4x^2+4x+1$。`),
+    completedQuestion("p-square-fraction","square",m`$\left(x-\dfrac12\right)^2$ を展開しなさい。`,m`$x^2-x+\dfrac14$。`,m`中間項の係数は $-2\cdot\dfrac12$。`,m`$x^2-2\cdot x\cdot\dfrac12+\left(\dfrac12\right)^2=x^2-x+\dfrac14$。`),
+    completedQuestion("p-conjugates-a","conjugates",m`$(x+7)(x-7)$ を展開しなさい。`,m`$x^2-49$。`,m`二つのまとまり $x$ と $7$ を二乗します。`,m`$x^2-7^2=x^2-49$。`),
+    completedQuestion("p-conjugates-b","conjugates",m`$(4x-1)(4x+1)$ を展開しなさい。`,m`$16x^2-1$。`,m`括弧の順序が逆でも積は同じです。`,m`$(4x+1)(4x-1)=(4x)^2-1^2=16x^2-1$。`),
+    completedQuestion("p-conjugates-y","conjugates",m`$(x+2y)(x-2y)$ を展開しなさい。`,m`$x^2-4y^2$。`,m`二つ目のまとまりは $2y$ 全体です。`,m`$x^2-(2y)^2=x^2-4y^2$。`),
     q("p-choice-a","choice",m`$(x+3)(x-2)$ に和と差の積の公式を直接使えますか。理由を述べ、展開しなさい。`,m`使えません。$3$ と $2$ が違うからです。展開すると $x^2+x-6$。`,m`符号だけでなく数の大きさも比べます。`,m`$x^2-2x+3x-6=x^2+x-6$。交差する項は消えません。`),
     q("p-choice-b","choice",m`$(5x+1)(5x-1)$ に和と差の積の公式を直接使えますか。理由を述べ、展開しなさい。`,m`使えます。同じ $5x$ と $1$ の和と差だからです。展開すると $25x^2-1$。`,m`両方のまとまりが一致するか確認します。`,m`$a=5x,b=1$ と対応するので、$(5x)^2-1^2=25x^2-1$。`),
-    q("p-common","common",m`$(x+3)(x+5)$ を、定数部分の和と積に注目して展開しなさい。`,m`$x^2+8x+15$。和は $8$、積は $15$。`,m`二数の和が一次の係数になります。`,m`$3+5=8$、$3\cdot5=15$ なので、$x^2+(3+5)x+3\cdot5=x^2+8x+15$。`),
+    completedQuestion("p-common","common",m`$(x+3)(x+5)$ を、定数部分の和と積に注目して展開しなさい。`,m`$x^2+8x+15$。和は $8$、積は $15$。`,m`二数の和が一次の係数になります。`,m`定数どうしの和 $3+5=8$ が一次の係数、積 $3\cdot5=15$ が定数項です。よって $(x+3)(x+5)=x^2+8x+15$。`),
   ],
   review:[
-    q("v-multiply-a","multiply",m`$(4x)^2$ を計算しなさい。`,m`$16x^2$。`,m`係数も二乗します。`,m`$(4x)(4x)=16x^2$。`),
-    q("v-multiply-b","multiply",m`$(-3x)^2$ を計算しなさい。`,m`$9x^2$。`,m`負号も二乗の範囲に含まれます。`,m`$(-3x)(-3x)=9x^2$。`),
-    q("v-distribute-a","distribute",m`$(2x+3)(x+1)$ を展開しなさい。`,m`$2x^2+5x+3$。`,m`前の二項を後ろの二項にそれぞれ掛けます。`,m`$2x^2+2x+3x+3=2x^2+5x+3$。`),
-    q("v-distribute-b","distribute",m`$(3x-2)(x-1)$ を展開しなさい。`,m`$3x^2-5x+2$。`,m`定数同士の積は正です。`,m`$3x^2-3x-2x+2=3x^2-5x+2$。`),
-    q("v-square-a","square",m`$(x-6)^2$ を展開しなさい。`,m`$x^2-12x+36$。`,m`中間項は $-2\cdot x\cdot6$。`,m`$x^2-2\cdot x\cdot6+6^2=x^2-12x+36$。`),
-    q("v-square-b","square",m`$(3x+1)^2$ を展開しなさい。`,m`$9x^2+6x+1$。`,m`$3x$ を一つのまとまりと見ます。`,m`$(3x)^2+2\cdot3x\cdot1+1=9x^2+6x+1$。`),
-    q("v-conjugates-a","conjugates",m`$(5x+2)(5x-2)$ を展開しなさい。`,m`$25x^2-4$。`,m`$5x$ と $2$ の二乗の差です。`,m`$(5x)^2-2^2=25x^2-4$。`),
-    q("v-conjugates-b","conjugates",m`$(x-3y)(x+3y)$ を展開しなさい。`,m`$x^2-9y^2$。`,m`$3y$ 全体を二乗します。`,m`$x^2-(3y)^2=x^2-9y^2$。`),
+    completedQuestion("v-multiply-a","multiply",m`$(4x)^2$ を計算しなさい。`,m`$16x^2$。`,m`係数も二乗します。`,m`$(4x)(4x)=16x^2$。`),
+    completedQuestion("v-multiply-b","multiply",m`$(-3x)^2$ を計算しなさい。`,m`$9x^2$。`,m`負号も二乗の範囲に含まれます。`,m`$(-3x)(-3x)=9x^2$。`),
+    completedQuestion("v-distribute-a","distribute",m`$(2x+3)(x+1)$ を展開しなさい。`,m`$2x^2+5x+3$。`,m`前の二項を後ろの二項にそれぞれ掛けます。`,m`$2x^2+2x+3x+3=2x^2+5x+3$。`),
+    completedQuestion("v-distribute-b","distribute",m`$(3x-2)(x-1)$ を展開しなさい。`,m`$3x^2-5x+2$。`,m`定数同士の積は正です。`,m`$3x^2-3x-2x+2=3x^2-5x+2$。`),
+    completedQuestion("v-square-a","square",m`$(x-6)^2$ を展開しなさい。`,m`$x^2-12x+36$。`,m`中間項は $-2\cdot x\cdot6$。`,m`$x^2-2\cdot x\cdot6+6^2=x^2-12x+36$。`),
+    completedQuestion("v-square-b","square",m`$(3x+1)^2$ を展開しなさい。`,m`$9x^2+6x+1$。`,m`$3x$ を一つのまとまりと見ます。`,m`$(3x)^2+2\cdot3x\cdot1+1=9x^2+6x+1$。`),
+    completedQuestion("v-conjugates-a","conjugates",m`$(5x+2)(5x-2)$ を展開しなさい。`,m`$25x^2-4$。`,m`$5x$ と $2$ の二乗の差です。`,m`$(5x)^2-2^2=25x^2-4$。`),
+    completedQuestion("v-conjugates-b","conjugates",m`$(x-3y)(x+3y)$ を展開しなさい。`,m`$x^2-9y^2$。`,m`$3y$ 全体を二乗します。`,m`$x^2-(3y)^2=x^2-9y^2$。`),
     q("v-choice-a","choice",m`$(x+4)(x-1)$ に和と差の積の公式を直接使えますか。理由を述べ、展開しなさい。`,m`使えません。$4$ と $1$ が一致しません。展開すると $x^2+3x-4$。`,m`定数の符号だけでなく、大きさも見ます。`,m`$x^2-x+4x-4=x^2+3x-4$。和と差の公式の対応が違うので各項を掛けます。`),
     q("v-choice-b","choice",m`$(3x-4)(3x+4)$ に和と差の積の公式を使えますか。理由を述べ、展開しなさい。`,m`使えます。括弧の順序を入れ替えると同じ $3x$ と $4$ の和と差だからです。答えは $9x^2-16$。`,m`積の順序は入れ替えられます。`,m`$(3x+4)(3x-4)=(3x)^2-4^2=9x^2-16$。`),
-    q("v-common","common",m`$(x-4)(x-1)$ を、定数部分の和と積に注目して展開しなさい。`,m`$x^2-5x+4$。和は $-5$、積は $4$。`,m`二数は $-4$ と $-1$ です。`,m`$-4+(-1)=-5$、$(-4)(-1)=4$。よって $x^2-5x+4$。`),
+    completedQuestion("v-common","common",m`$(x-4)(x-1)$ を、定数部分の和と積に注目して展開しなさい。`,m`$x^2-5x+4$。和は $-5$、積は $4$。`,m`二数は $-4$ と $-1$ です。`,m`定数どうしの和 $-4+(-1)=-5$ が一次の係数、積 $(-4)(-1)=4$ が定数項です。よって $(x-4)(x-1)=x^2-5x+4$。`),
   ],
 });

@@ -33,9 +33,9 @@ export const mathBSocietyCorrespondence: Record<string, FormulaLesson> = {
     ],
   },
   'mb-residuals': {
-    title: '予測の高さをそろえる', goal: '同じ横座標で、観測が予測からどちらにずれたかを読みます。', check: '',
+    title: m`同じ $x$ で観測値と予測値を比べる`, goal: '同じ横座標で、観測が予測からどちらにずれたかを読みます。', check: '',
     steps: [
-      {label: '同じ横座標', text: m`白い丸は直線の予測、黒い点は観測です。$x=2$ では予測が $9$、観測が $8$。残差は $8-9=-1$ です。`, formulas: [], diagram: scene('residual', 0)},
+      {label: '同じ横座標', text: m`残差は、観測値から予測値を引いた差です。$x=2$ では黒い点が観測値 $8$、白い丸が予測値 $9$。残差は $8-9=-1$ です。`, formulas: [], diagram: scene('residual', 0)},
       {label: '予測を引く', text: m`予測を引くと、白い丸の高さが $0$ にそろいます。観測点に残る高さが残差です。`, formulas: [], diagram: scene('residual', 1)},
       {label: 'ずれの大きさ', text: m`$+1$ と $-1$ は足すと打ち消し合います。二乗すれば、どちらも $1$ のずれとして数えられます。`, formulas: [], diagram: scene('residual', 2)},
       {label: '予測できる範囲', text: '残差から分かるのは観測した範囲でのずれです。その外でも同じ傾きが続くかは別に調べます。', formulas: []},
@@ -46,8 +46,8 @@ export const mathBSocietyCorrespondence: Record<string, FormulaLesson> = {
     steps: [
       {label: '一回の実験', text: m`公平な硬貨を独立に $4$ 回投げるのが一回の実験です。表の回数を一つ記録します。`, formulas: [], diagram: scene('trials', 0)},
       {label: '同じ条件で繰り返す', text: m`同じ実験をあと $3$ 回行ったとします。各行の表を数えると、それぞれ一つの結果になります。`, formulas: [], diagram: scene('trials', 1)},
-      {label: '実験ごとに一点', text: '表が二回の行は二つあるので、「2」の位置に二点が積み上がります。', formulas: [], diagram: scene('trials', 2)},
-      {label: '結果の出どころ', text: 'シミュレーションが示すのは、仮定の下で起きる結果です。全校生徒の実態は、学校から偏りなく標本を選んで調べます。', formulas: []},
+      {label: '実験ごとに一点', text: m`表が $2$ 回の行は二つ。「$2$」の上に二点が積み上がります。全 $4$ 組のうちの割合 $\frac{2}{4}$ を相対度数といいます。`, formulas: [], diagram: scene('trials', 2)},
+      {label: '結果の出どころ', text: 'シミュレーションは仮定の下での結果です。学校の実態を調べるなら、全校から無作為に人を選び、同じ条件で尋ねます。報告には回答の偏りも添えます。', formulas: []},
     ],
   },
 };

@@ -1,95 +1,36 @@
-import { exerciseById, exercises } from "../content/lessons";
-import {legacyReviewGroups,preferredReviewIds} from "../content/review-family-refinement";
-export const STORAGE_KEY = "mathcanvas.math2.progress.v1";
-export type Outcome = "independent" | "assisted" | "seen" | "retry";
-export type Attempt = { id:string; exerciseId:string; at:number; outcome:Outcome; method:"auto"|"self"; reviewOf?:string };
-export const DAY = 86400000;
-export const MAX_ATTEMPTS = 20000;
-export function validAttempt(a: unknown): a is Attempt {
-  if (!a || typeof a !== "object") return false;
-  const x = a as Attempt;
-  if(typeof x.exerciseId!=="string"||!Object.hasOwn(exerciseById,x.exerciseId))return false;
-  if(x.reviewOf!==undefined){
-    if(typeof x.reviewOf!=="string"||!Object.hasOwn(exerciseById,x.reviewOf))return false;
-    const source=exerciseById[x.exerciseId],target=exerciseById[x.reviewOf];
-    const legacy=legacyReviewGroups.has(source.id)&&legacyReviewGroups.get(source.id)===legacyReviewGroups.get(target.id);
-    if(source.lesson!==target.lesson||source.kind!==target.kind||source.family!==target.family&&!legacy)return false;
-  }
-  return typeof x.id==="string" && x.id.length>0 && x.id.length<100 && Number.isFinite(x.at) && x.at>0 && x.at<=Date.now()+DAY
-    && ["independent","assisted","seen","retry"].includes(x.outcome) && ["auto","self"].includes(x.method)
-    && x.method===(exerciseById[x.exerciseId].kind==="paper"?"self":"auto");
-}
-export function parseBackup(raw:string):Attempt[] {
-  const value=JSON.parse(raw);
-  if(value?.version!==1 || !Array.isArray(value.attempts) || value.attempts.length>MAX_ATTEMPTS || !value.attempts.every(validAttempt)) throw new Error("invalid backup");
-  return mergeAttempts([],value.attempts);
-}
-export function mergeAttempts(a:Attempt[],b:Attempt[]) {
-  // A preview and its final judgment share an ID. Stale tab/storage copies
-  // must not replace the final judgment with the earlier preview.
-  const records=new Map<string,Attempt>();
-  const rank:Record<Outcome,number>={seen:0,retry:1,assisted:2,independent:3};
-  for(const item of [...a,...b]){
-    const old=records.get(item.id);
-    if(!old||item.at>old.at||(item.at===old.at&&rank[item.outcome]>rank[old.outcome]))records.set(item.id,item);
-  }
-  const merged=[...records.values()];
-  if(merged.length>MAX_ATTEMPTS)throw new RangeError("記録の保存上限に達しました。今ある記録を先に書き出してください。記録は削除していません。");
-  return merged.sort((x,y)=>x.at-y.at||x.id.localeCompare(y.id));
-}
-export function historyFor(id:string, attempts:Attempt[]) {
-  return attempts.filter(a=>(a.reviewOf??a.exerciseId)===id).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
-}
-export function stateFor(id:string,attempts:Attempt[],now=Date.now()) {
-  // Preserve old records, but a legacy alternate from a different refined
-  // decision is not evidence of independent success on this decision.
-  const history=historyFor(id,attempts).map(a=>a.reviewOf&&exerciseById[a.exerciseId].family!==exerciseById[a.reviewOf].family?{...a,outcome:"seen" as const}:a), last=history.at(-1);
-  if(!last)return {label:"未回答",due:false,dueAt:0,needsHelp:false,retained:false};
-  const breakAt=history.findLastIndex(a=>a.outcome!=="independent");
-  const wins=history.slice(breakAt+1).filter(a=>a.outcome==="independent");
-  const retained=new Set(wins.map(a=>a.exerciseId)).size>=2 && wins.length>=2 && wins.at(-1)!.at-wins[0].at>=DAY;
-  const needsHelp=last.outcome!=="independent";
-  const dueAt=needsHelp?last.at:last.at+DAY*(retained?7:wins.length>=2?3:1);
-  return {label:needsHelp?"もう一度":retained?"日を空けて確認":"自力でできた",due:dueAt<=now,dueAt,needsHelp,retained};
-}
+// Authoring and full-bank audits. The learner's browser uses records.ts
+// and loads only the lessons needed on the current page of the review.
+import {exerciseById,exercises} from "../content/lessons";
+import {firstAlternative,reviewCandidatesFor} from "../content/review-options";
+import {chooseBatch,type ReviewRow} from "./review-batch";
+import {
+  historyFor, recordSummaries, STORAGE_KEY, DAY, MAX_ATTEMPTS, MAX_BACKUP_BYTES,
+  backupJSON, downloadBackup, makeAttempt, matchesNumber, mergeAttempts, parseBackup,
+  persistAttempts, stateFor, validAttempt, type Attempt, type Outcome,
+} from "./records";
+export {
+  historyFor, STORAGE_KEY, DAY, MAX_ATTEMPTS, MAX_BACKUP_BYTES,
+  backupJSON, downloadBackup, makeAttempt, matchesNumber, mergeAttempts, parseBackup,
+  persistAttempts, stateFor, validAttempt, reviewCandidatesFor, type Attempt, type Outcome,
+};
+
 export function attemptedExercises(attempts:Attempt[]) {
   const ids=new Set(attempts.map(a=>a.reviewOf??a.exerciseId));
   return exercises.filter(e=>ids.has(e.id));
 }
+export function reviewRecords(attempts:Attempt[],filter:"all"|"due"|"missed",now=Date.now()) {
+  return recordSummaries(attempts,filter,now).map(row=>({...row,exercise:exerciseById[row.exercise.id]}));
+}
 export function dueExercises(attempts:Attempt[],now=Date.now()) {
-  return attemptedExercises(attempts).filter(e=>stateFor(e.id,attempts,now).due).sort((a,b)=>stateFor(a.id,attempts,now).dueAt-stateFor(b.id,attempts,now).dueAt);
+  return reviewRecords(attempts,"due",now).map(r=>r.exercise);
 }
-export function alternateFor(id:string, attempts:Attempt[] = []) {
-  const source=exerciseById[id];
-  const last=historyFor(id,attempts).at(-1);
-  const compatible=exercises.filter(e=>e.id!==id&&e.lesson===source.lesson&&e.family===source.family&&(e.stage==="review"||e.stage==="practice"));
-  const preferred=compatible.filter(e=>preferredReviewIds.has(e.id));
-  const candidates=preferred.length?preferred:compatible;
-  return candidates.find(e=>e.id!==last?.exerciseId&&e.stage==="review")
-    ?? candidates.find(e=>e.id!==last?.exerciseId)
-    ?? candidates[0];
+export function alternateFor(id:string,attempts:Attempt[]=[]){
+  return firstAlternative(id,historyFor(id,attempts).at(-1));
 }
-export function matchesNumber(input:string, expected:number) {
-  const normalized=input.normalize("NFKC").replace(/−/g,"-").trim();
-  return /^[+-]?\d+(?:\.\d+)?$/.test(normalized) && Number(normalized)===expected;
+export function reviewAlternateFor(id:string,attempts:Attempt[]=[]){
+  if(attempts.length&&stateFor(id,attempts).revision)return;
+  return reviewCandidatesFor(id,historyFor(id,attempts).at(-1)).at(0);
 }
-
-export function backupJSON(attempts:Attempt[]){return JSON.stringify({version:1,attempts},null,2);}
-export function downloadBackup(attempts:Attempt[]){
-  const url=URL.createObjectURL(new Blob([backupJSON(attempts)],{type:"application/json"}));
-  const link=document.createElement("a");link.href=url;link.download="mathcanvas-record.json";link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-export function persistAttempts(current:Attempt[],incoming:Attempt[],storage:()=>Pick<Storage,"getItem"|"setItem">){
-  const failure="このブラウザに記録を保存できません。別のページへ移動したり画面を閉じたりする前に、下のボタンから書き出してください。";
-  let merged:Attempt[];
-  try{merged=mergeAttempts(current,incoming);}catch(e){return {attempts:current,saved:false,error:e instanceof Error?e.message:"記録を追加できませんでした。"};}
-  try{
-    const raw=storage().getItem(STORAGE_KEY);
-    if(raw)merged=mergeAttempts(merged,parseBackup(raw));
-  }catch(e){
-    return e instanceof RangeError?{attempts:current,saved:false,error:e.message}:{attempts:merged,saved:false,error:failure};
-  }
-  try{storage().setItem(STORAGE_KEY,backupJSON(merged));return {attempts:merged,saved:true,error:""};}
-  catch{return {attempts:merged,saved:false,error:failure};}
+export function reviewBatch(rows:readonly ReviewRow[]){
+  return chooseBatch(rows,reviewCandidatesFor);
 }

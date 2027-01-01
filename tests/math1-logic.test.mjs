@@ -109,7 +109,7 @@ test('proof questions contain full reasons, integer domains and explicit contrad
  const proofs=topics.filter(d=>['m1-direct-proof','m1-proof-contrapositive','m1-proof-contradiction'].includes(d.lesson.slug));
  for(const d of proofs)for(const e of d.exercises.filter(e=>!['integer-form','consecutive-form','expand-square'].includes(e.family)&&!e.family.endsWith('-plan'))){
   assert.ok(e.answer.length>45,e.id);
-  if(e.family==='parity-algebra'||e.family==='consecutive'||e.family==='parity-contra')assert.ok(e.answer.includes('整数')||e.answer.includes('奇数同士の積'),e.id);
+  if(e.family==='parity-algebra'||e.family==='consecutive'||e.family==='parity-contra')assert.ok(e.answer.includes('整数')||/奇数(?:同士|どうし)の積/.test(e.answer),e.id);
   if(e.family.includes('contra')&&e.lesson==='m1-proof-contrapositive')assert.ok(e.answer.includes('対偶')&&e.answer.includes('元の命題'),e.id);
   if(e.family==='irrational-root')assert.ok(e.answer.includes('互いに素')&&e.answer.includes('矛盾')&&e.answer.includes('正の整数'),e.id);
  }
@@ -129,10 +129,34 @@ test('scaffolds, full proofs, method choices and review variants remain separate
  const choices=exercises.filter(e=>e.lesson===check.slug&&e.family.includes('-choose-'));
  assert.ok(choices.length>=12);
  for(const e of choices){
-  assert.ok(!/対偶を用いて|背理法で/.test(e.prompt),e.id);
-  assert.ok(e.prompt.includes('理由')&&e.answer.includes('から。'),e.id);
+  assert.doesNotMatch(e.prompt,/対偶を用いて|対偶で|背理法で|、証明しなさい|。 証明しなさい/,e.id);
+  assert.ok(e.prompt.includes('理由')&&/から(?:です)?。/.test(e.answer),e.id);
   const repair=check.supplements.find(s=>s.id===e.repair);
   assert.ok(repair.text.includes('方法の一例')&&repair.text.includes('別解'),e.id);
  }
  for(const id of ['m1-necessary-sufficient-classify-conditions-new-1-v1','m1-condition-negation-boundary-3-v1','m1-condition-negation-boundary-5-v1','m1-proof-contradiction-contradiction-4-v1'])assert.ok(coverage.some(c=>c.sourceIds.includes(id)),id);
+});
+
+test("logic pictures and the full solution keep each condition, including equality, on its own side",()=>{
+ const steps=(slug,i=0)=>lessons.find(l=>l.slug==="m1-"+slug).examples[i].steps;
+ const transform=steps("converse-contrapositive");
+ const expected=[["converse","x<1","x\\le-2"],["inverse","x>-2","x\\ge1"],["contrapositive","x\\ge1","x>-2"]];
+ assert.equal(transform.length,3);
+ for(const [i,s] of transform.entries()){
+  const [change,a,b]=expected[i],{task}=s.drawing;
+  assert.equal(task.change,change);
+  assert.deepEqual(task.p,["x\\le-2","x>-2"]);
+  assert.deepEqual(task.q,["x<1","x\\ge1"]);
+  assert.equal(s.tex,a+"\\Rightarrow "+b);
+  assert.equal(s.drawing.workingTex,"");
+ }
+ const boundary=steps("condition-inclusion",1)[0].drawing.task;
+ assert.equal(boundary.boundary,-1);
+ const one=steps("condition-negation")[0],two=steps("condition-negation",1)[0];
+ assert.equal(one.tex,"x>"+one.drawing.task.boundary);
+ const {boundary:lo,upper:hi}=two.drawing.task;
+ assert.equal(two.tex,`x<${lo}\\quad\\text{または}\\quad x\\ge${hi}`);
+ for(const x of [lo-1,lo,lo+.5,hi-.5,hi,hi+1]){
+  assert.equal(!(x>=-1&&x<4),x<lo||x>=hi);
+ }
 });

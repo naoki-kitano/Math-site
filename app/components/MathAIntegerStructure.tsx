@@ -1,15 +1,16 @@
 import type {CSSProperties,ReactNode} from 'react';
 import {Formula,MathText} from './MathText';
+import {pair,repeat} from '../content/matha-decimal-values';
 const m=String.raw;
 const blue='#176c82',gold='#936114';
 const cell:CSSProperties={padding:'7px 4px',textAlign:'center',borderBottom:'1px solid var(--line)',verticalAlign:'middle'};
 const F=({tex}:{tex:string})=><Formula tex={tex}/>;
 const P=({text}:{text:string})=><p style={{margin:'8px 0'}}><MathText text={text}/></p>;
-function Table({headers,rows}:{headers:string[];rows:ReactNode[][]}){return <table style={{width:'100%',tableLayout:'fixed',borderCollapse:'collapse',margin:'8px 0'}}><thead><tr>{headers.map((s,i)=><th scope="col" key={i} style={{...cell,fontWeight:500,lineHeight:1.4}}><MathText text={s}/></th>)}</tr></thead><tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j} style={cell}>{v}</td>)}</tr>)}</tbody></table>;}
+function Table({headers,rows,auto=false}:{headers:string[];rows:ReactNode[][];auto?:boolean}){return <table style={{width:'100%',tableLayout:auto?'auto':'fixed',borderCollapse:'collapse',margin:'8px 0'}}><thead><tr>{headers.map((s,i)=><th scope="col" key={i} style={{...cell,fontWeight:500,lineHeight:1.4}}><MathText text={s}/></th>)}</tr></thead><tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j} style={cell}>{v}</td>)}</tr>)}</tbody></table>;}
 function Tiles({items}:{items:string[]}){return <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{items.map((tex,i)=><div key={i} style={{padding:8,border:'1px solid var(--line)',borderRadius:8,textAlign:'center'}}><F key="cell-0" tex={tex}/></div>)}</div>;}
 function FactorPairs({stage}:{stage:number}){return <><Tiles items={['1\\times12','2\\times6','3\\times4']}/>{stage>0&&<Formula tex="1,2,3,4,6,12" display/>}</>;}
 function FactorChoices({stage}:{stage:number}){
- if(!stage)return <><Formula tex={m`72=2^3\times3^2`} display/><Table headers={['素因数','選べる指数','選び方']} rows={[[<F key="cell-1" tex="2"/>,<F key="cell-2" tex="0,1,2,3"/>,<F key="cell-3" tex="4"/>],[<F key="cell-4" tex="3"/>,<F key="cell-5" tex="0,1,2"/>,<F key="cell-6" tex="3"/>]]}/></>;
+ if(!stage)return <Table headers={['素因数','選べる指数','選び方']} rows={[[<F key="cell-1" tex="2"/>,<F key="cell-2" tex="0,1,2,3"/>,<F key="cell-3" tex="4"/>],[<F key="cell-4" tex="3"/>,<F key="cell-5" tex="0,1,2"/>,<F key="cell-6" tex="3"/>]]}/>;
  return <><Table headers={['$2$ の因子','$3^0=1$','$3^1=3$','$3^2=9$']} rows={[1,2,4,8].map(a=>[<F key="factor" tex={String(a)}/>,...[1,3,9].map(b=><F key={b} tex={String(a*b)}/>)])}/><Formula tex={m`4\times3=12`} display/></>;
 }
 function SquarePairs({stage}:{stage:number}){return <>
@@ -47,10 +48,10 @@ function IntegerSolutions({stage}:{stage:number}){
  if(!stage)return <><Table headers={['増減','$x-2$','$y+1$']} rows={[[<F key="cell-30" tex="t"/>,<F key="cell-31" tex="5t"/>,<F key="cell-32" tex="-3t"/>]]}/><Formula tex="3(5t)+5(-3t)=0" display/></>;
  return <><Table headers={['座標','一組の解','増減']} rows={[[<F key="cell-33" tex="x"/>,<F key="cell-34" tex="2"/>,<F key="cell-35" tex="5t"/>],[<F key="cell-36" tex="y"/>,<F key="cell-37" tex="-1"/>,<F key="cell-38" tex="-3t"/>]]}/><Formula tex={m`x=2+5t,\quad y=-1-3t`} display/><Formula tex="3(2+5t)+5(-1-3t)=1" display/></>;
 }
-function Nonnegative({stage}:{stage:number}){return <><Table headers={['$t$','$x=6-3t$','$y=2t$']} rows={[0,1,2].map(t=>[<F key="t" tex={String(t)}/>,<span key="x" style={{color:stage&&t!==1?'var(--muted)':'var(--ink)'}}><F key="cell-39" tex={String(6-3*t)}/></span>,<span key="y" style={{color:stage&&t!==1?'var(--muted)':'var(--ink)'}}><F key="cell-40" tex={String(2*t)}/></span>])}/><P text={stage?m`両方正：$t=1$ の行だけ → $(3,2)$`:m`非負：三つの行 → $(6,0),(3,2),(0,4)$`}/></>;}
+function Nonnegative({stage}:{stage:number}){return <><Table auto headers={['$t$','$x=6-3t$','$y=2t$']} rows={[0,1,2].map(t=>[<F key="t" tex={String(t)}/>,<span key="x" style={{color:stage&&t!==1?'var(--muted)':'var(--ink)'}}><F key="cell-39" tex={String(6-3*t)}/></span>,<span key="y" style={{color:stage&&t!==1?'var(--muted)':'var(--ink)'}}><F key="cell-40" tex={String(2*t)}/></span>])}/><P text={stage?m`両方正：$t=1$ の行だけ → $(3,2)$`:m`非負：三つの行 → $(6,0),(3,2),(0,4)$`}/></>;}
 function Recurring({stage}:{stage:number}){return <>
- <Formula tex={m`\begin{array}{rcl}100x&=&27.{\color{#176c82}{272727\ldots}}\\x&=&0.{\color{#176c82}{272727\ldots}}\end{array}`} display/>
- {stage>0&&<><P text="上下を引くと、同じ小数部分が消える"/><Formula tex="100x-x=27" display/><Formula tex="99x=27" display/></>}
+ <Formula tex={m`\begin{array}{rcr}100x&=&${pair}.{\color{#176c82}{${repeat}\ldots}}\\x&=&0.{\color{#176c82}{${repeat}\ldots}}\end{array}`} display/>
+ {stage>0&&<Formula tex={"100x-x=99x="+pair} display/>}
  </>;}
 function Binary({stage}:{stage:number}){
  if(stage<2)return <><Table headers={['桁','$1$','$1$','$0$','$1$']} rows={[
@@ -69,7 +70,7 @@ function Tiling({stage}:{stage:number}){return <>
  </svg>
  {stage>0&&<Formula tex={m`\underbrace{\frac{18}{6}}_{\text{縦の枚数}}\times\underbrace{\frac{24}{6}}_{\text{横の枚数}}=12`} display/>}
  </>;}
-function Stones({stage}:{stage:number}){return <><Table headers={['相手が取る','自分が取る','二人の合計']} rows={[[<F key="cell-45" tex="1"/>,<F key="cell-46" tex="2"/>,<F key="cell-47" tex="3"/>],[<F key="cell-48" tex="2"/>,<F key="cell-49" tex="1"/>,<F key="cell-50" tex="3"/>]]}/>{stage>0&&<><P text="二人が取り終えた後の残り"/><Formula tex={m`6\longrightarrow3\longrightarrow0`} display/><P text="最後の $0$ は、自分が最後の石を取った後です。"/></>}</>;}
+function Stones({stage}:{stage:number}){return <><Table headers={['相手が取る','自分が取る','二人の合計']} rows={[[<F key="cell-45" tex="1"/>,<F key="cell-46" tex="2"/>,<F key="cell-47" tex="3"/>],[<F key="cell-48" tex="2"/>,<F key="cell-49" tex="1"/>,<F key="cell-50" tex="3"/>]]}/>{stage>0&&<><P text="二人が取り終えた後の残り"/><Formula tex={m`6\longrightarrow3\longrightarrow0`} display/></>}</>;}
 export default function MathAIntegerStructure({kind,stage}:{kind:string;stage:number;reduce:boolean}){
  switch(kind){
   case 'ma-integer-factor-pairs':return <FactorPairs stage={stage}/>;

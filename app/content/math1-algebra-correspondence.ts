@@ -2,8 +2,9 @@ import type {FormulaLesson,FormulaStep} from './formula-correspondence';
 const m=String.raw;
 const step=(kind:string,stage:number,label:string,text:string,formulas:string[]=[]):FormulaStep=>({label,text,formulas,diagram:{kind:`m1-algebra-${kind}`,stage,animated:false}});
 export const math1AlgebraCorrespondence:Record<string,FormulaLesson>={
- 'm1-real-numbers':{title:'循環する部分をそろえる',goal:'循環小数を分数に表す。',check:'小数は途中で切らず、示した並びがずっと繰り返します。',steps:[
-  step('repeat',0,'繰り返しを見る',m`$0.272727\ldots$ を分数で表します。この数を $a$ とおきます。`),
+ 'm1-real-numbers':{title:'整数の比で表せるか',goal:'有理数の意味を知り、循環小数を分数で表す。',check:'',steps:[
+  {label:'有理数と無理数',text:m`整数を $0$ でない整数で割って表せる数を有理数といいます。整数も分母を $1$ にすれば有理数です。$\sqrt{2}$ のように整数の比で表せない実数は無理数です。`,formulas:[m`-3=\frac{-3}{1},\qquad 0.5=\frac{1}{2}`]},
+  step('repeat',0,'繰り返しを見る',m`$27$ が繰り返す小数 $0.272727\ldots$ を分数で表します。この数を $a$ と置きます。`),
   step('repeat',1,'小数部をそろえる',m`二桁の繰り返しなので、$100$ 倍すると小数部が同じになります。`),
   step('repeat',2,'同じ部分を引く',m`上の式から下の式を引くと、小数部の差は $0$ です。`),
   step('repeat',3,'分数にする',m`$99a=27$ の両辺を $99$ で割ります。整数の比になりました。`),
@@ -16,6 +17,7 @@ export const math1AlgebraCorrespondence:Record<string,FormulaLesson>={
  'm1-terms-degree':{title:'係数として見る部分',goal:'着目する文字によって係数を読む。',check:m`他の文字に値を代入せず、式として読みます。`,steps:[
   step('coefficient',0,'全ての文字を見る',m`$-2x^3y^2$ の係数と次数を考えます。全ての文字を見ると、数の部分が係数です。`),
   step('coefficient',1,'一つの文字を見る',m`$x$ について見ると、$y$ を含む部分も係数に入ります。`),
+  {label:'定数の次数',text:m`$0$ でない定数の次数は $0$ です。式全体が $0$ のときは、次数を決める項がないため、次数を定めません。`,formulas:[m`5\ \text{の次数は}\ 0`,m`x-x=0\ \text{の次数は定めない}`]},
  ]},
  'm1-like-terms':{title:'符号を含めて項をそろえる',goal:'同類項と括弧を整理する。',check:'',steps:[
   step('collect',0,'同じ文字部分をそろえる',m`$3x^2-2x+5x-x^2$ を整理します。前の符号を項と一緒に保ちます。`),
@@ -41,8 +43,8 @@ export const math1AlgebraCorrespondence:Record<string,FormulaLesson>={
   step('common',1,'残る因数をまとめる',m`共通の $3x$ を一つにまとめると、括弧の中には $2x$ と $3$ が残ります。`),
  ]},
  'm1-quadratic-factorization':{title:'一次の係数を作る二つの積',goal:'因数の候補を係数で確かめる。',check:'ここでは整数係数で因数分解します。',steps:[
-  step('quadratic',0,'因数の候補を見る',m`$2x^2+7x+3$ を因数分解します。候補 $(2x+1)(x+3)$ を掛け戻します。`),
-  step('quadratic',1,'一次の項をそろえる',m`交差する積は $6x$ と $x$。和が、元の一次の項 $7x$ になります。`),
+  step('quadratic',0,'二つの候補を比べる',m`$2x^2+7x+3$ では、定数の $1$ と $3$ をどちらに入れても積は $3$。まず $(2x+3)(x+1)$ では、一次の項が $5x$ にしかなりません。`),
+  step('quadratic',1,'一次の項をそろえる',m`定数を入れ替えて $(2x+1)(x+3)$ にすると、交差する積の和が $6x+x=7x$ になります。`),
   step('quadratic',2,'全ての係数を確かめる',m`二次の項と定数も一致するので、この積が因数分解です。`),
  ]},
  'm1-grouping':{title:'括弧全体を共通因数にする',goal:'元のまとまりを保って因数分解する。',check:'',steps:[
@@ -79,7 +81,7 @@ export const math1AlgebraCorrespondence:Record<string,FormulaLesson>={
   step('intersection',3,'境界を含まない場合',m`$x>2$ と $x\le2$ では、境界 $2$ が最初の条件を満たさず、解はありません。`),
  ]},
  'm1-inequality-modeling':{title:'数量と不等式の対応',goal:'数量を立式し整数の答えを選ぶ。',check:m`個数 $x$ は $1$ 以上の整数です。`,steps:[
-  step('modeling',0,'数量を式にする',m`一個 $120$ 円、送料 $200$ 円の商品を、合計 $1000$ 円以下で買います。最大何個買えるでしょう。`),
+  step('modeling',0,'数量を式にする',m`一個 $120$ 円の商品を買います。送料は個数にかかわらず $200$ 円です。合計 $1000$ 円以内で、最大何個買えますか。`),
   step('modeling',1,'予算の条件を解く',m`品物代と送料の合計が、予算以下になるようにします。`),
   step('modeling',2,'整数から選ぶ',m`$\dfrac{20}{3}$ 以下の整数で最も大きいものを選びます。`),
   step('modeling',3,'隣の個数と比べる',m`$6$ 個は予算内ですが、次の $7$ 個では予算を超えます。`),

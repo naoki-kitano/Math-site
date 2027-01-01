@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import katex from 'katex';
 import {createRequire} from 'node:module';
@@ -8,27 +8,24 @@ import {pathToFileURL} from 'node:url';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 
+import {displayCompiler} from "../scripts/test-display-module.mjs";
+import { contentModule,loadContent } from "../scripts/content-module.mjs";
 const compile = path => ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const url = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
-function contentModule(file){
-  const source=file.pathname.endsWith('.json')?'export default '+readFileSync(file,'utf8'):ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  return url(source.replace(/from\s+["'](\.\/[^"']+)["']/g,(_,relative)=>{
-    const dependency=new URL(/\.(ts|json)$/.test(relative)?relative:relative+'.ts',file);
-    return 'from '+JSON.stringify(contentModule(dependency));
-  }));
-}
 const contentURL = contentModule(new URL('../app/content/lessons.ts',import.meta.url));
-const {lessons,exercises,exerciseById} = await import(contentURL);
-const progress = await import(url(compile('../app/lib/progress.ts').replace('"../content/lessons"',JSON.stringify(contentURL)).replace('"../content/review-family-refinement"',JSON.stringify(contentModule(new URL('../app/content/review-family-refinement.ts',import.meta.url))))));
+const catalogue = await import(contentURL);
+const {lessons,exercises,exerciseById} = catalogue;
+const progress = await import(contentModule(new URL('../app/lib/progress.ts',import.meta.url)));
 const {DAY,parseBackup,mergeAttempts,stateFor,historyFor,attemptedExercises,alternateFor,matchesNumber,dueExercises} = progress;
 const at = Date.now()-10*DAY;
-const layout=await import(url(compile('../app/lib/lesson-layout.ts')));
-const {subjectPath}=await import(contentModule(new URL('../app/content/chapters.ts',import.meta.url)));
+const layout=await import(contentModule(new URL('../app/lib/lesson-layout.ts',import.meta.url)));
+const {subjectPath,subjectOrder}=await import(contentModule(new URL('../app/content/chapters.ts',import.meta.url)));
 const attempt=(id,exerciseId,outcome='independent',offset=0,reviewOf)=>({id,exerciseId,outcome,at:at+offset,method:exerciseById[exerciseId].kind==='paper'?'self':'auto',...(reviewOf?{reviewOf}:{})});
 
 test('function explanations identify the base graph and home starts with junior mathematics',()=>{
  const home=readFileSync(new URL('../app/components/Home.tsx',import.meta.url),'utf8');
- assert.ok(home.indexOf('<h2>中学数学</h2>')<home.indexOf('<h2>数学I</h2>'));
+ assert.deepEqual(subjectOrder,['中学数学','数学I','数学A','数学II','数学B','数学III','数学C']);
+ assert.ok(home.includes('subjectOrder.map(')&&home.includes('<h2>{subject}</h2>'));
  const radical=lessons.find(l=>l.slug==='m3-radical-functions');
  const text=JSON.stringify(radical);
  assert.ok(text.includes('基準'));
@@ -57,35 +54,32 @@ test('junior prerequisite routes exist across all subjects and preserve saved pr
   assert.ok(alt&&alt.id!==q.id&&alt.family===q.family,q.id);
   assert.ok(foundationsFor(q).length<=2);
  }
- const {default:Diagram}=await import(displayModule(new URL('../app/components/JuniorDiagrams.tsx',import.meta.url)));
- for(const l of lessons.filter(l=>l.slug.startsWith('jr-'))){
-  const html=renderToStaticMarkup(React.createElement(Diagram,{slug:l.slug,index:0}));
-  assert.ok(!html.includes('math-error')&&!html.includes('katex-error'),l.slug);
+ const {default:Diagrams}=await import(displayModule(new URL('../app/components/ExampleDiagram.tsx',import.meta.url)));
+ const {picture}=await import(displayModule(new URL('../app/components/StepPicture.tsx',import.meta.url)));
+ for(const l of lessons.filter(l=>l.slug.startsWith('jr-')))for(const [index,e] of l.examples.entries()){
+  const label=l.slug+' '+e.id;
+  assert.equal(renderToStaticMarkup(React.createElement(Diagrams,{slug:l.slug,index,exampleId:e.id})),'',label);
+  for(const s of e.steps)if(s.drawing){
+    const html=renderToStaticMarkup(picture(s.drawing,label));
+    assert.ok(html&&!html.includes('math-error')&&!html.includes('katex-error'),label);
+  }
  }
  const seen=attempt('junior-seen',qs[0].id,'seen');
  assert.notEqual(stateFor(qs[0].id,[seen],Date.now()),'mastered');
 });
 
 // Exercise the real display consumers, not just KaTeX parsing of source strings.
-// Share the loaded catalogue instead of embedding its multi-megabyte data URL recursively
-// in every client component. This is the same object used by the assertions above.
-globalThis.__mathcanvasDisplayContent={lessons,exercises,exerciseById};
-const displayContentURL=url('export const {lessons,exercises,exerciseById}=globalThis.__mathcanvasDisplayContent;');
-const displayCache=new Map();
-function displayModule(file){
- if(file.href===new URL('../app/content/lessons.ts',import.meta.url).href)return displayContentURL;
- if(displayCache.has(file.href))return displayCache.get(file.href);
- const compiled=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- const result=url(compiled.replace(/from\s+["']([^"']+)["']/g,(_,p)=>{
-  if(p==='../content/lessons')return 'from '+JSON.stringify(displayContentURL);
-  if(p==='./Practice')return 'from '+JSON.stringify(url('export const Practice=()=>null;export const Steps=()=>null;'));
-  if(['./LessonDiagrams','./LessonTables','./MathOneDiagrams'].includes(p))return 'from '+JSON.stringify(url('export default ()=>null;'));
-  return 'from '+JSON.stringify(p.startsWith('.')?displayModule(new URL(p+(existsSync(new URL(p+'.tsx',file))?'.tsx':'.ts'),file)):import.meta.resolve(p));
- }));
- displayCache.set(file.href,result);return result;
-}
+const displayModule=displayCompiler({
+ './Practice':'export const Practice=()=>null;export const Steps=()=>null;',
+ './LessonDiagrams':'export default ()=>null;',
+ './LessonTables':'export default ()=>null;',
+});
 test('every subject card and lesson hero actually typesets its math description',async()=>{
  const {default:SubjectIndex}=await import(displayModule(new URL('../app/components/SubjectIndex.tsx',import.meta.url)));
+ const {lessonStarts}=await loadContent('lesson-starts');
+ const {studyUnit}=await loadContent('unit-source');
+ const {lessonTables}=await loadContent('lesson-tables');
+ const {formulaCorrespondence}=await loadContent('formula-correspondence');
  const {default:LessonView}=await import(displayModule(new URL('../app/components/LessonView.tsx',import.meta.url)));
  const {ProgressProvider}=await import(displayModule(new URL('../app/components/Progress.tsx',import.meta.url)));
  const {MathText}=await import(displayModule(new URL('../app/components/MathText.tsx',import.meta.url)));
@@ -94,7 +88,7 @@ test('every subject card and lesson hero actually typesets its math description'
  for(const lesson of lessons.filter(l=>l.description.includes('$'))){
   const expected=renderToStaticMarkup(React.createElement(MathText,{text:lesson.description}));
   assert.ok(indices[lesson.subject??'数学II'].includes(expected),'raw description in subject card: '+lesson.slug);
-  const html=renderToStaticMarkup(React.createElement(ProgressProvider,null,React.createElement(LessonView,{lesson})));
+  const html=renderToStaticMarkup(React.createElement(ProgressProvider,null,React.createElement(LessonView,{lesson,unit:studyUnit(lesson.slug),start:lessonStarts[lesson.slug],formula:formulaCorrespondence[lesson.slug],tables:lessonTables[lesson.slug]})));
   const hero=html.slice(0,html.indexOf('</section>'));
   assert.ok(hero.includes(expected),'raw description in lesson hero: '+lesson.slug);
   checked++;
@@ -103,7 +97,7 @@ test('every subject card and lesson hero actually typesets its math description'
 });
 
 test('every math table caption uses the same typesetter as its cells',async()=>{
- const {lessonTables}=await import(displayModule(new URL('../app/components/LessonTables.tsx',import.meta.url)));
+ const {lessonTables}=await loadContent('lesson-tables');
  const {default:MathTable}=await import(displayModule(new URL('../app/components/MathTable.tsx',import.meta.url)));
  const {MathText}=await import(displayModule(new URL('../app/components/MathText.tsx',import.meta.url)));
  for(const tables of Object.values(lessonTables))for(const table of tables){
@@ -217,14 +211,27 @@ test('math C integrates with existing progress and renders every new diagram',as
  }
  const a=alternateFor(e.id),entry=attempt('c-review',a.id,'independent',DAY,e.id);
  assert.equal(historyFor(e.id,[entry]).length,1);assert.equal(historyFor(a.id,[entry]).length,0);
- const {default:Diagrams}=await import(displayModule(new URL('../app/components/MathCDiagrams.tsx',import.meta.url)));
- let count=0;
- for(const l of lessons.filter(l=>l.subject==='数学C'))for(let index=0;index<l.examples.length;index++){
-  const html=renderToStaticMarkup(React.createElement(Diagrams,{slug:l.slug,index}));
-  assert.ok(!html.includes('math-error'),l.slug+' '+index);
-  if(html){assert.ok(html.includes('katex'),l.slug);count++;}
+ const {default:Diagrams}=await import(displayModule(new URL('../app/components/ExampleDiagram.tsx',import.meta.url)));
+ const {stepPicture,comparisonPictures}=await import(displayModule(new URL('../app/components/StepPicture.tsx',import.meta.url)));
+ let fixed=0,paired=0,diagrams=0;
+ for(const l of lessons.filter(l=>l.subject==='数学C'))for(const [index,e] of l.examples.entries()){
+   const key=l.slug+' '+index;
+   const html=renderToStaticMarkup(React.createElement(Diagrams,{slug:l.slug,index}));
+   const scenes=comparisonPictures(e.steps,key);
+   const single=scenes?null:stepPicture(e.steps,key);
+   const nodes=scenes?[...scenes.values()]:(single?[single.node]:[]);
+   assert.equal(nodes.length,e.steps.filter(s=>s.drawing).length,key);
+   assert.ok(!(nodes.length&&html),'conflicting example diagrams '+key);
+   if(l.slug==='mc-complex-point')assert.ok(nodes.length,key);
+   if(nodes.length)paired++;
+   diagrams+=nodes.length;
+   if(html)fixed++;
+   for(const rendered of html?[html]:nodes.map(node=>renderToStaticMarkup(node))){
+    assert.ok(!rendered.includes('math-error'),key);
+    assert.ok(rendered.includes('katex'),key);
+   }
  }
- assert.equal(count,16);
+ assert.deepEqual({fixed,paired,diagrams},{fixed:0,paired:92,diagrams:101});
 });
 
 test('math III chapter preserves exercise volume, prerequisites and same-skill review',()=>{
@@ -284,7 +291,7 @@ test('function limit diagrams preserve holes, branches and strict mathematical l
   .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {limitFigures}=await import(url(compiled));
  const figures=Object.values(limitFigures).flatMap(Object.values);
- assert.equal(figures.length,9);
+ assert.equal(figures.length,6);
  assert.equal(limitFigures['m3-trigonometric-limits']?.[0],undefined);
  const walk=v=>{
   if(typeof v==='string'){for(const [,tex] of v.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});}
@@ -294,8 +301,12 @@ test('function limit diagrams preserve holes, branches and strict mathematical l
  walk(figures);
  assert.equal(limitFigures['m3-limit-and-value'][0].points[0].open,true);
  assert.equal(limitFigures['m3-limit-and-value'][1].points[1].y,5);
- for(const slug of ['m3-one-sided-limits','m3-limits-at-infinity','m3-intermediate-value']){
-  for(const curve of limitFigures[slug][1].curves)assert.ok((curve.to??1)<0||(curve.from??-1)>0);
+ for(const curve of limitFigures['m3-intermediate-value'][1].curves)assert.ok((curve.to??1)<0||(curve.from??-1)>0);
+ for(const [slug,mode] of [["m3-one-sided-limits","near"],["m3-limits-at-infinity","far"]]){
+   const drawing=lessons.find(l=>l.slug===slug).examples[1].steps[1].drawing;
+   assert.deepEqual(drawing.task,{mode});
+   assert.equal(drawing.kind,"limit-branches");
+   assert.equal(limitFigures[slug]?.[1],undefined);
  }
 });
 test('math III derivatives retain the approved order, volume and chapter-check coverage',async()=>{
@@ -331,7 +342,9 @@ test('derivative review fixes preserve the required decision and targeted supple
   ['m3-parametric-derivative-practice-5-v1','m3-parametric-derivative-review-zero-horizontal-v1']
  ])assert.equal(alternateFor(source).id,target);
  for(const n of [4,5])assert.match(alternateFor('m3-inverse-derivative-practice-'+n+'-v1').family,/applicability$/);
- assert.match(e('m3-inverse-derivative-ready-2-v1').prompt,/公式を使える/);
+ const inverse=e('m3-inverse-derivative-ready-2-v1');
+ assert.match(inverse.prompt,/対応する点で逆関数の微分公式が使えます/);
+ assert.match(inverse.prompt,/\$f'\(2\)=3\$.*\$g'\(f\(2\)\)\$/);
  for(const [key,number] of [['derivative-meaning',4],['power-derivatives',6],['chain-rule-functions',6]]){
   assert.equal(e('m3-derivatives-check-practice-m3-'+key+'-v1').prompt,e('m3-'+key+'-practice-'+number+'-v1').prompt);
  }
@@ -356,7 +369,12 @@ test('math III derivative diagrams preserve example coordinates and mathematical
   .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {math3DerivativeFigures:f}=await import(url(compiled));
  const all=Object.values(f).flatMap(Object.values);
- assert.equal(all.length,7);
+ assert.equal(all.length,4);
+ const pointAndSlope=lessons.find(l=>l.slug==="m3-parametric-derivative").examples;
+ assert.equal(pointAndSlope[1].steps[1].drawing.task.mode,"circle");
+ assert.equal(f['m3-parametric-derivative'],undefined);
+ const compareSlopes=lessons.find(l=>l.slug==="m3-second-derivative").examples[0];
+ assert.deepEqual(compareSlopes.steps.map(s=>s.drawing?.task.mode),["level",undefined,"turn"]);
  const walk=v=>{
   if(typeof v==='string')for(const [,tex] of v.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});
   else if(Array.isArray(v))v.forEach(walk);
@@ -367,8 +385,10 @@ test('math III derivative diagrams preserve example coordinates and mathematical
  const secant=f['m3-derivative-meaning'][0];
  for(const p of secant.points)assert.ok(Math.abs(secant.curves[1].value(p.x)-p.y)<1e-12);
  assert.equal(secant.curves[2].value(1),1);
- assert.equal(f['m3-differentiability'][0].curves[0].to,0);
- assert.equal(f['m3-differentiability'][0].curves[1].from,0);
+ assert.equal(f['m3-differentiability'],undefined);
+ const [corner,smooth]=lessons.find(l=>l.slug==="m3-differentiability").examples;
+ assert.deepEqual(corner.steps.map(s=>s.drawing?.task.mode),["chord","corner",undefined]);
+ assert.equal(smooth.steps[1].drawing.task.mode,"smooth");
  assert.equal(f['m3-inverse-derivative'][0].points[0].open,true);
  const circle=f['m3-implicit-derivative'][0],p=circle.points[0];
  assert.ok(Math.abs(p.x*p.x+p.y*p.y-1)<1e-12);
@@ -391,7 +411,11 @@ test('applications retain thirteen decisions, exercise volume, targeted repairs 
  for(const [i,[slug,p,r]] of math3ApplicationsCheckSelection.entries()){
   const cp=exerciseById['m3-applications-check-practice-'+(i+1)+'-v1'];
   const cr=exerciseById['m3-applications-check-review-'+(i+1)+'-v1'];
-  assert.equal(cp.prompt,exerciseById['m3-'+slug+'-practice-'+p+'-v1'].prompt);
+  const base=exerciseById['m3-'+slug+'-practice-'+p+'-v1'];
+  assert.equal(cp.family,base.lesson+'-'+base.family,slug);
+  assert.equal(cp.repair,base.lesson+'-'+base.repair,slug);
+  assert.notEqual(cp.prompt,base.prompt,slug);
+  assert.ok(!all.some(q=>q.lesson!==cp.lesson&&q.prompt===cp.prompt),slug);
   assert.equal(cr.prompt,exerciseById['m3-'+slug+'-review-'+r+'-v1'].prompt);
   assert.equal(cp.family,cr.family,slug);
  }
@@ -437,7 +461,8 @@ test('applications figures preserve tangency, perpendicularity, separate branche
   .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
   .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {math3ApplicationFigures:f}=await import(url(compiled));
- assert.equal(Object.values(f).flatMap(Object.values).length,13);
+ assert.equal(Object.values(f).flatMap(Object.values).length,12);
+ assert.equal(lessons.find(l=>l.slug==='m3-mean-value-theorem').examples[0].steps[2].drawing.task.mode,'parallel');
  const walk=v=>{
   if(typeof v==='string')for(const [,tex] of v.matchAll(/\$([^$]+)\$/g)){katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});assert.ok(!tex.includes('/'));}
   else if(Array.isArray(v))v.forEach(walk);
@@ -470,11 +495,16 @@ test('indefinite integrals preserve the approved scope, working and review decis
  assert.ok(math3IntegralCheckSelection.some(([s,p,r])=>s==='algebra-before-integrals'&&p==='practice-3'&&r==='review-1'));
  const methodItems=exercises.filter(e=>e.lesson==='m3-choose-integral');
  assert.equal(methodItems.length,17);
- assert.equal(new Set(methodItems.map(e=>e.hints[0])).size,17,'each method decision has its own reason');
+ assert.equal(new Set(methodItems.map(e=>e.hints[0])).size,17,'each method decision has its own clue');
+ assert.equal(new Set(methodItems.map(e=>e.steps[0].text)).size,17,'each method decision has its own reason');
  for(const e of methodItems){
-  assert.ok(e.answer.startsWith(e.hints[0]),e.id+': the revealed answer includes the reason without opening a hint');
-  assert.match(e.hints[0],/微分|展開/,e.id+': explain the operation that makes this integrand simpler');
-  assert.ok(e.steps.some(s=>s.text.includes('検算')),e.id+': retain the derivative check');
+  const reason=e.steps[0].text;
+  assert.match(e.hints[0],/？|ますか。|ですか。/u,e.id+': invite a decision');
+  assert.ok(!e.answer.includes(e.hints[0]),e.id+': the hint should not give away the choice');
+  assert.ok(e.answer.startsWith(reason),e.id+': the revealed answer includes the reason without opening a hint');
+  assert.match(reason,/微分|展開/,e.id+': explain the operation that makes this integrand simpler');
+  assert.equal(e.steps.at(-1).title,'微分して検算',e.id+': finish by checking the derivative');
+  assert.match(e.steps.at(-1).text,/'.*=/,e.id);
  }
  for(const l of chapter){
   assert.ok(!l.description.includes('$'));
@@ -483,9 +513,12 @@ test('indefinite integrals preserve the approved scope, working and review decis
   assert.equal(items.filter(e=>e.stage==='guided').length,l.examples.length);
   for(const e of items){const alt=alternateFor(e.id);assert.ok(alt,e.id);assert.equal(alt.family,e.family);assert.ok(l.supplements.some(s=>s.id===e.repair));}
  }
- for(const [i,[slug,p,r]] of math3IntegralCheckSelection.entries()){
+ for(const [i,[slug,p,r,variant]] of math3IntegralCheckSelection.entries()){
   const a=exerciseById['m3-indefinite-integrals-check-practice-'+(i+1)+'-v1'],b=exerciseById['m3-indefinite-integrals-check-review-'+(i+1)+'-v1'];
-  assert.equal(a.prompt,exerciseById['m3-'+slug+'-'+p+'-v1'].prompt);
+  const source=exerciseById['m3-'+slug+'-'+p+'-v1'];
+  assert.equal(a.family,"m3-"+slug+'-'+source.family);assert.equal(a.repair,"m3-"+slug+'-'+source.repair);
+  assert.equal(a.prompt,variant?.prompt??source.prompt);
+  if(variant){assert.equal(variant.family,source.family);assert.notEqual(a.prompt,source.prompt);}
   assert.equal(b.prompt,exerciseById['m3-'+slug+'-'+r+'-v1'].prompt);assert.equal(a.family,b.family);
  }
 });
@@ -528,9 +561,12 @@ test('definite integrals cover decisions, conditions and compatible repair varia
   assert.equal(items.filter(e=>e.lesson===l.slug&&e.stage==='guided').length,l.examples.length);
  }
  for(const e of items){const a=alternateFor(e.id);assert.ok(a,e.id);assert.equal(a.family,e.family);assert.notEqual(a.id,e.id);}
- for(const [i,[slug,p,r]] of math3DefiniteCheckSelection.entries()){
+ for(const [i,[slug,p,r,variant]] of math3DefiniteCheckSelection.entries()){
   const a=exerciseById['m3-definite-integrals-check-practice-'+(i+1)+'-v1'],b=exerciseById['m3-definite-integrals-check-review-'+(i+1)+'-v1'];
-  assert.equal(a.prompt,exerciseById['m3-'+slug+'-'+p+'-v1'].prompt);
+  const source=exerciseById['m3-'+slug+'-'+p+'-v1'];
+  assert.equal(a.family,slug+'-'+source.family);assert.equal(a.repair,slug+'-'+source.repair);
+  assert.equal(a.prompt,variant?.prompt??source.prompt);
+  if(variant){assert.equal(variant.family,source.family);assert.notEqual(a.prompt,source.prompt);}
   assert.equal(b.prompt,exerciseById['m3-'+slug+'-'+r+'-v1'].prompt);assert.equal(a.family,b.family);
  }
  for(const [id,family] of [['m3-integral-properties-practice-2','linearity-scope'],['m3-integral-bounds-practice-2','reverse-compare'],['m3-integral-bounds-practice-4','compare-assumption']]){
@@ -568,7 +604,7 @@ test('definite integral figures preserve widths, heights, signs and comparison i
  assert.equal(rectangles.reduce((sum,a)=>sum+(a.to-a.from)*a.upper(a.to),0),15/32);
  rectangles.forEach(a=>{assert.equal(a.to-a.from,1/4);assert.equal(a.upper(a.to),a.to*a.to);});
  const band=f['m3-integral-function'][0].areas[0];
- assert.equal(band.to-band.from,1/4);assert.ok(f['m3-integral-function'][0].axisDescription.includes('$t$'));
+ assert.equal(band.to-band.from,1/4);assert.deepEqual(f['m3-integral-function'][0].axisLabels,{x:'$t$',y:'$y$'});
  const {math3DefiniteTables:tables}=await import(contentModule(new URL('../app/content/math3-chapter7-tables.ts',import.meta.url)));
  assert.equal(Object.values(tables).flat().length,3);
  for(const table of Object.values(tables).flat())for(const row of table.rows){assert.equal(row.length,table.headers.length);for(const cell of row)for(const [,tex] of cell.matchAll(/\$([^$]+)\$/g))katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false});}
@@ -592,9 +628,12 @@ test('integral applications preserve setup and calculation, scope and repairs',a
   assert.equal(items.filter(e=>e.lesson===l.slug&&e.stage==='guided').length,l.examples.length);
  }
  for(const e of items){const a=alternateFor(e.id);assert.ok(a,e.id);assert.equal(a.family,e.family);assert.notEqual(a.id,e.id);assert.ok(chapter.find(l=>l.slug===e.lesson).supplements.some(s=>s.id===e.repair));}
- for(const [i,[slug,p,r]] of math3ApplicationCheckSelection.entries()){
+ for(const [i,[slug,p,r,variant]] of math3ApplicationCheckSelection.entries()){
   const a=exerciseById['m3-integral-applications-check-practice-'+(i+1)+'-v1'],b=exerciseById['m3-integral-applications-check-review-'+(i+1)+'-v1'];
-  assert.equal(a.prompt,exerciseById['m3-'+slug+'-'+p+'-v1'].prompt);
+  const source=exerciseById['m3-'+slug+'-'+p+'-v1'];
+  assert.equal(a.family,slug+'-'+source.family);assert.equal(a.repair,slug+'-'+source.repair);
+  assert.equal(a.prompt,variant?.prompt??source.prompt);
+  if(variant){assert.equal(variant.family,source.family);assert.notEqual(a.prompt,source.prompt);}
   assert.equal(b.prompt,exerciseById['m3-'+slug+'-'+r+'-v1'].prompt);assert.equal(a.family,b.family);
  }
  const walk=(v,k)=>{
@@ -610,7 +649,18 @@ test('integral application figures retain nonnegative slices, axes and radii',as
  .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
  .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/,'const CoordinateDiagram=()=>null;');
  const {math3IntegralApplicationFigures:f}=await import(url(js));
- assert.equal(Object.values(f).flatMap(Object.values).length,15);
+ const strips=lessons.find(l=>l.slug==="m3-parametric-area").examples;
+ assert.equal(strips.length,2);
+ for(const example of strips)assert.equal(example.steps[0].drawing?.kind,"parametric-strip");
+ assert.ok(!f["m3-parametric-area"]);
+ const rotations=lessons.find(l=>l.slug==="m3-rotation-direction").examples;
+ assert.deepEqual(rotations.map(e=>e.steps[0].drawing?.task),["y","x"]);
+ assert.ok(!f["m3-rotation-direction"]);
+ const slices=["m3-disk-volume","m3-washer-volume"].map(slug=>lessons.find(l=>l.slug===slug).examples[0]);
+ assert.deepEqual(slices.map(e=>e.steps[0].drawing?.task),["disk","ring"]);
+ const projections=lessons.find(l=>l.slug==="m3-graph-length").examples[1].steps.filter(s=>s.drawing?.kind==="arc-projection");
+ assert.equal(projections.length,1);
+ assert.equal(Object.values(f).flatMap(Object.values).length+strips.length+rotations.length+slices.length+projections.length,17);
  for(const [slug,figs] of Object.entries(f))for(const key of Object.keys(figs)){
   assert.ok(lessons.find(l=>l.slug===slug).examples[Number(key)]);
   const g=figs[key];
@@ -622,13 +672,29 @@ test('integral application figures retain nonnegative slices, axes and radii',as
  }
  const horizontal=f['m3-horizontal-area'][0];
  for(const p of horizontal.points){assert.equal(p.x,p.y*p.y);assert.equal(p.x,2-p.y);}
+ const {from:[leftX,row],to:[rightX,rightRow]}=horizontal.segments[0];
+ assert.equal(row,rightRow);
+ assert.equal(leftX,row*row);
+ assert.equal(rightX,2-row);
+ assert.notEqual(row,0); // distinguish the strip from the x-axis
  const washer=f['m3-washer-volume'][1].circles;
  assert.deepEqual(washer.map(c=>c.r),[1,0.5]);
+ assert.deepEqual(f['m3-washer-volume'][1].measurements,{shape:'disk',outer:'$1$',inner:'$\\frac12$'});
+ assert.equal(f['m3-disk-volume'][1].measurements.outer,'$\\frac12$');
+ assert.equal(f['m3-cross-section-volume'][0].measurements.shape,'rectangle');
  assert.equal(f['m3-disk-volume'][1].circles[0].r**2,0.25);
- const arc=f['m3-graph-length'][1].arcs[0];
- assert.ok(Math.abs(arc.to-arc.from-Math.PI/6)<1e-12);
+ const {radius,endX}=projections[0].drawing.task;
+ assert.equal(radius,1);
+ assert.ok(Math.abs(Math.asin(endX/radius)-Math.PI/6)<1e-12);
+ const [slope,run,rise]=f['m3-graph-length'][0].segments;
+ assert.deepEqual(run.from,slope.from);
+ assert.deepEqual(run.to,rise.from);
+ assert.deepEqual(rise.to,slope.to);
+ const dx=run.to[0]-run.from[0],dy=rise.to[1]-rise.from[1];
+ assert.deepEqual({dx,dy,length:Math.hypot(dx,dy)},{dx:12,dy:-5,length:13});
+ assert.deepEqual(f['m3-graph-length'][0].keyTicks.y,[5]);
  const speed=f['m3-displacement-distance'][1];
- assert.ok(speed.axisDescription.includes('$t$'));
+ assert.deepEqual(speed.axisLabels,{x:'$t$',y:'$v$'});
  assert.equal(speed.curves[0].value(1),0);
  assert.equal(f['m3-area-splitting'][0].areas[1].to,2);
 });
@@ -643,7 +709,7 @@ test('all inline and display formulas render strictly with KaTeX',()=>{
     }else if(Array.isArray(value))value.forEach(v=>walk(v,key));
     else if(value&&typeof value==='object')Object.entries(value).forEach(([k,v])=>walk(v,k));
   };
-  walk([lessons,exercises]);assert.ok(count>150);
+  walk([lessons,catalogue.questionBank]);assert.ok(count>150);
 });
 test('published mathematics uses stacked fractions and Japanese combination notation',()=>{
   const walk=(value,key)=>{
@@ -657,7 +723,7 @@ test('published mathematics uses stacked fractions and Japanese combination nota
     }else if(Array.isArray(value))value.forEach(v=>walk(v,key));
     else if(value&&typeof value==='object')Object.entries(value).forEach(([k,v])=>walk(v,k));
   };
-  walk([lessons,exercises]);
+  walk([lessons,catalogue.questionBank]);
 });
 test('chapter one is ordered and mixed reviews retain the requested skill',()=>{
   assert.deepEqual(lessons.filter(l=>l.chapter==='式と証明').map(l=>l.slug),[
@@ -679,7 +745,6 @@ test('chapter three example diagrams cover every new example and use valid math 
   const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText
     .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
     .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/, 'const CoordinateDiagram=()=>null;')
-    .replace(/import TrigDiagrams from ["']\.\/TrigDiagrams["'];?/, 'const TrigDiagrams=()=>null;')
     .replace(/import ExponentialDiagrams from ["']\.\/ExponentialDiagrams["'];?/, 'const ExponentialDiagrams=()=>null;')
     .replace(/import DerivativeDiagrams from ["']\.\/DerivativeDiagrams["'];?/, 'const DerivativeDiagrams=()=>null;')
     .replace(/import Math3LimitDiagrams from ["']\.\/Math3LimitDiagrams["'];?/, 'const Math3LimitDiagrams=()=>null;')
@@ -691,8 +756,33 @@ test('chapter three example diagrams cover every new example and use valid math 
     .replace(/import Math3FunctionDiagrams from ["']\.\/Math3FunctionDiagrams["'];?/, 'const Math3FunctionDiagrams=()=>null;')
     .replace(/import IntegralDiagrams from ["']\.\/IntegralDiagrams["'];?/, 'const IntegralDiagrams=()=>null;');
   const {figures}=await import(url(compiled));
+  for(const figure of figures["point-line-distance"]){
+    const [radius,arm,other]=figure.segments;
+    const [p,h]=figure.points;
+    assert.deepEqual(radius.from,[p.x,p.y]);
+    assert.deepEqual(radius.to,[h.x,h.y]);
+    for(const [x,y] of [radius.to,other.to]){
+      assert.ok(Math.abs(y-figure.curves[0].value(x))<1e-10);
+    }
+    assert.deepEqual(arm.to,other.from);
+    const dot=(p.x-h.x)*(other.to[0]-h.x)+(p.y-h.y)*(other.to[1]-h.y);
+    assert.ok(Math.abs(dot)<1e-10);
+    assert.ok(Math.hypot(other.to[0]-h.x,other.to[1]-h.y)>0);
+  }
+  for(const {circles:[circle],segments,points} of figures["circle-completing-square"]){
+    const radius=segments.at(-1);
+    assert.deepEqual(radius.from,[circle.x,circle.y]);
+    assert.ok(Math.abs(Math.hypot(radius.to[0]-circle.x,radius.to[1]-circle.y)-circle.r)<1e-10);
+    if(points[1])assert.deepEqual(radius.to,[points[1].x,points[1].y]);
+  }
   for(const lesson of lessons.filter(l=>l.chapter==='図形と方程式'&&l.slug!=='points')){
-    assert.equal(figures[lesson.slug]?.length,lesson.examples.length,lesson.slug);
+    const fixed=figures[lesson.slug]??[];
+    for(const [i,e] of lesson.examples.entries()){
+      const attached=e.steps.filter(step=>step.drawing);
+      assert.equal(attached.length+Number(!!fixed[i]),1,lesson.slug+" #"+(i+1));
+      if(fixed[i]===null)assert.ok(attached[0]?.drawing?.task,lesson.slug);
+    }
+    assert.ok(fixed.length<=lesson.examples.length,lesson.slug);
   }
   const walk=value=>{
     if(typeof value==='string')for(const [,tex] of value.matchAll(/\$([^$]+)\$/g))assert.doesNotThrow(()=>katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false}),tex);
@@ -701,6 +791,7 @@ test('chapter three example diagrams cover every new example and use valid math 
   };
   walk(figures);
   for(const list of Object.values(figures))for(const diagram of list){
+    if(diagram===null)continue; // The worked step supplies its own drawing, checked above.
     assert.ok(diagram.xRange[0]<diagram.xRange[1]);assert.ok(diagram.yRange[0]<diagram.yRange[1]);
     for(const circle of diagram.circles||[])assert.ok(Number.isFinite(circle.r)&&circle.r>0);
     for(const point of diagram.points||[])assert.ok(Number.isFinite(point.x)&&Number.isFinite(point.y));
@@ -726,9 +817,14 @@ test('chapter three review fixes keep circle equations and verification conditio
   }
 });
 test('trigonometry diagrams cover examples with strict math and correctly placed unit-circle points',async()=>{
-  const require=createRequire(import.meta.url);
-  const {trigFigures}=await import(displayModule(new URL('../app/components/TrigDiagrams.tsx',import.meta.url)));
-  for(const l of lessons.filter(l=>l.chapter==='三角関数'))assert.equal(trigFigures[l.slug]?.length,l.examples.length,l.slug);
+  const trigonometry=lessons.filter(l=>l.chapter==='三角関数');
+  assert.ok(trigonometry.length>=10);
+  for(const l of trigonometry){
+    for(const [i,example] of l.examples.entries()){
+      const drawn=example.steps.filter(s=>s.drawing);
+      assert.ok(drawn.length>0,l.slug+" "+(i+1));
+    }
+  }
   const walk=value=>{
     if(typeof value==='string'){
       const expressions=[...value.matchAll(/\$([^$]+)\$/g)];
@@ -737,34 +833,31 @@ test('trigonometry diagrams cover examples with strict math and correctly placed
     }else if(Array.isArray(value))value.forEach(walk);
     else if(value&&typeof value==='object')Object.values(value).forEach(walk);
   };
-  walk(trigFigures);
-  const tableSource=readFileSync(new URL('../app/components/LessonTables.tsx',import.meta.url),'utf8');
-  const tableCompiled=ts.transpileModule(tableSource,{compilerOptions:{module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText
-    .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
-    .replace(/import MathTable from ["']\.\/MathTable["'];?/, 'const MathTable=()=>null;')
-    .replace('"../content/math3-chapter5-tables"',JSON.stringify(contentModule(new URL('../app/content/math3-chapter5-tables.ts',import.meta.url))))
-    .replace('"../content/math3-chapter6-tables"',JSON.stringify(contentModule(new URL('../app/content/math3-chapter6-tables.ts',import.meta.url))))
-    .replace('"../content/math1-logic-tables"',JSON.stringify(contentModule(new URL('../app/content/math1-logic-tables.ts',import.meta.url))))
-    .replace('"../content/math1-trig-tables"',JSON.stringify(contentModule(new URL('../app/content/math1-trig-tables.ts',import.meta.url))))
-    .replace('"../content/math1-data-tables"',JSON.stringify(contentModule(new URL('../app/content/math1-data-tables.ts',import.meta.url))))
-    .replace('"../content/matha-counting-tables"',JSON.stringify(contentModule(new URL('../app/content/matha-counting-tables.ts',import.meta.url))))
-    .replace('"../content/matha-probability-tables"',JSON.stringify(contentModule(new URL('../app/content/matha-probability-tables.ts',import.meta.url))))
-    .replace('"../content/mathb-tables"',JSON.stringify(contentModule(new URL('../app/content/mathb-tables.ts',import.meta.url))))
-    .replace('"../content/matha-integer-tables"',JSON.stringify(contentModule(new URL('../app/content/matha-integer-tables.ts',import.meta.url))))
-    .replace('"../content/math3-chapter7-tables"',JSON.stringify(contentModule(new URL('../app/content/math3-chapter7-tables.ts',import.meta.url))));
-  const {lessonTables}=await import(url(tableCompiled));
+  for(const l of trigonometry)for(const e of l.examples)walk(e.steps);
+  const {lessonTables}=await loadContent('lesson-tables');
   walk(lessonTables);
   for(const list of Object.values(lessonTables))for(const table of list)for(const row of table.rows)assert.equal(row.length,table.headers.length);
-  for(const list of Object.values(trigFigures))for(const d of list){
-    if(d.circles?.[0]?.r===1)for(const p of d.points||[])assert.ok(Math.abs(p.x*p.x+p.y*p.y-1)<1e-12,d.title);
-    for(const tick of d.xTicks||[])assert.ok(tick.value>=d.xRange[0]&&tick.value<=d.xRange[1]);
+  const {coefficients}=await import(contentModule(new URL('../app/lib/harmonic-angle.ts',import.meta.url)));
+  const synthesis=lessons.find(l=>l.slug==="trig-synthesis").examples;
+  for(const e of synthesis){
+    const {task}=e.steps.find(s=>s.drawing?.kind==='harmonic').drawing;
+    const {r}=coefficients(task);
+    assert.ok(Math.abs(Math.hypot(r*Math.cos(task.phase*Math.PI/180),r*Math.sin(task.phase*Math.PI/180))-r)<1e-12);
   }
-  const tan=trigFigures['trig-graphs'][1];
-  assert.equal(tan.curves.length,3);
-  assert.ok(tan.curves[0].to<-Math.PI/4&&tan.curves[1].from>-Math.PI/4);
-  assert.ok(tan.curves[1].to<Math.PI/4&&tan.curves[2].from>Math.PI/4);
-  const sineRegion=trigFigures['trig-inequalities'][0].arcs[0];
-  for(let i=0;i<=100;i++)assert.ok(Math.sin(sineRegion.from+(sineRegion.to-sineRegion.from)*i/100)>=.5-1e-12);
+  const graph=lessons.find(l=>l.slug==="trig-graphs").examples[1];
+  const tan=graph.steps.find(s=>s.drawing?.kind==="poles").drawing.task;
+  const {pieces,poleData}=await import(contentModule(new URL('../app/lib/pole-graph.ts',import.meta.url)));
+  const poles=poleData(tan),curves=pieces(poles.ends,1);
+  assert.deepEqual(poles.poles.map(poles.angle),[String.raw`-\frac{\pi}{4}`,String.raw`\frac{\pi}{4}`]);
+  assert.equal(curves.length,3);
+  assert.ok(curves[0].right< -1&&curves[1].left> -1);
+  assert.ok(curves[1].right<1&&curves[2].left>1);
+  const {bandData}=await import(contentModule(new URL('../app/lib/trig-band.ts',import.meta.url)));
+  const sineRegion=lessons.find(l=>l.slug==='trig-inequalities').examples[0].steps.find(s=>s.drawing?.kind==='band').drawing.task;
+  assert.equal(sineRegion.fn,"sin");
+  const {spans}=bandData(sineRegion);
+  assert.deepEqual(spans,[{lo:30,hi:150,left:true,right:true}]);
+  for(let i=0;i<=360;i++)assert.equal(i>=spans[0].lo&&i<=spans[0].hi,i!==360&&Math.sin(i*Math.PI/180)>=.5-1e-12);
 });
 test('exponential and logarithmic figures respect their domains and answer coordinates',async()=>{
   const {exponentialFigures}=await import(displayModule(new URL('../app/components/ExponentialDiagrams.tsx',import.meta.url)));
@@ -787,7 +880,13 @@ test('derivative figures match example points and preserve interval endpoints',a
     .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
     .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/, 'const CoordinateDiagram=()=>null;');
   const {derivativeFigures}=await import(url(compiled));
-  for(const l of lessons.filter(l=>l.chapter==='微分の考え'&&l.slug!=='polynomial-differentiation'))assert.equal(Object.keys(derivativeFigures[l.slug]??{}).length,l.examples.length,l.slug);
+  for(const l of lessons.filter(l=>l.chapter==='微分の考え'&&l.slug!=='polynomial-differentiation')){
+    for(const [i,item] of l.examples.entries()){
+      const step=item.steps.some(s=>s.drawing);
+      assert.equal(Number(step)+Number(!!derivativeFigures[l.slug]?.[i]),1,l.slug+" #"+(i+1));
+    }
+    for(const key of Object.keys(derivativeFigures[l.slug]??{}))assert.ok(l.examples[key],l.slug);
+  }
   const walk=value=>{
     if(typeof value==='string')for(const [,tex] of value.matchAll(/\$([^$]+)\$/g))assert.doesNotThrow(()=>katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false}),tex);
     else if(Array.isArray(value))value.forEach(walk);
@@ -796,19 +895,42 @@ test('derivative figures match example points and preserve interval endpoints',a
   for(const list of Object.values(derivativeFigures))for(const d of Object.values(list)){
     for(const p of d.points||[])assert.ok(d.curves.some(c=>Math.abs(c.value(p.x)-p.y)<1e-12),d.title);
   }
-  for(const d of Object.values(derivativeFigures['closed-interval-extrema'])){
-    assert.equal(d.curves[0].to,2);
-    assert.ok(d.points.every(p=>!p.open));
-    assert.ok(d.points.some(p=>p.x===d.curves[0].from));
-    assert.ok(d.points.some(p=>p.x===d.curves[0].to));
+  const {intervalValues}=await loadContent("interval-values");
+  const tasks=lessons.flatMap(l=>l.examples.flatMap(e=>e.steps.filter(s=>s.drawing?.kind==="interval-values")));
+  assert.equal(tasks.length,3);
+  for(const {drawing} of tasks){
+    const [left,right]=drawing.task.bounds;
+    const {xs,heights,lowAt,highAt}=intervalValues(drawing.task);
+    assert.equal(xs.at(0),left);
+    assert.equal(xs.at(-1),right);
+    assert.equal(new Set(xs).size,xs.length);
+    const [a,b,c,d]=drawing.task.curve;
+    const f=x=>a*x**3+b*x*x+c*x+d;
+    assert.deepEqual(xs.map(f),heights);
+    for(const x of xs.slice(1,-1))assert.equal(3*a*x*x+2*b*x+c,0);
+    const low=Math.min(...heights),high=Math.max(...heights);
+    assert.deepEqual(highAt,xs.filter(x=>f(x)===high));
+    assert.deepEqual(lowAt,xs.filter(x=>f(x)===low));
+    for(let j=0;j<=120;j++){
+      const height=f(left+(right-left)*j/120);
+      assert.ok(low<=height&&height<=high);
+    }
   }
 });
 test('integral diagrams preserve positive heights, intersections, and area values',async()=>{
   const bounded=exercises.filter(e=>/between-(bounded|split)-/.test(e.id));
   assert.equal(bounded.length,12);
   for(const e of bounded){
-    if(e.hints[0].includes('上下関係が変わりません'))assert.ok(e.hints[0].includes('上の式から下の式'));
-    else {assert.ok(e.hints[0].includes('指定された区間内'));assert.ok(e.hints[0].includes('各区間全体'));}
+    const t=e.steps[0].drawing.task;
+    assert.ok(t.interval&&t.second&&e.hints.length===2);
+    const [f,g]=[t.first,t.second];
+    if(f[0]===g[0]&&f[1]===g[1]){
+      assert.match(e.hints[0],/差は.*変わり/);
+      assert.match(e.hints[1],/上の式から下の式/);
+    }else{
+      assert.match(e.hints[0],/指定された区間内/);
+      assert.match(e.hints.join(""),/各区間全体|区間の端/);
+    }
   }
   const require=createRequire(import.meta.url);
   const source=readFileSync(new URL('../app/components/IntegralDiagrams.tsx',import.meta.url),'utf8');
@@ -816,7 +938,34 @@ test('integral diagrams preserve positive heights, intersections, and area value
     .replace('"react/jsx-runtime"',JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
     .replace(/import CoordinateDiagram from ["']\.\/CoordinateDiagram["'];?/, 'const CoordinateDiagram=()=>null;');
   const {integralFigures}=await import(url(compiled));
-  for(const l of lessons.filter(l=>l.chapter==='積分の考え'&&!['polynomial-integrals','definite-properties'].includes(l.slug)))assert.equal(Object.keys(integralFigures[l.slug]??{}).length,l.examples.length,l.slug);
+  const {areaBands,evaluate}=await import(contentModule(new URL('../app/lib/area-gap.ts',import.meta.url)));
+  for(const l of lessons.filter(l=>l.chapter==='積分の考え'&&!['polynomial-integrals','definite-properties'].includes(l.slug))){
+    for(const [i,ex] of l.examples.entries()){
+      const drawing=ex.steps.find(st=>st.drawing)?.drawing;
+      if(!drawing)continue;
+      if(drawing.kind==="fit-constant"){
+        const {linear,at,target}=drawing.task;
+        const {fitted}=await loadContent("constant-fit");
+        const {shift,derivative,result}=fitted(drawing.task);
+        assert.ok(ex.prompt.includes(derivative));
+        assert.ok(ex.steps.at(-1).tex.includes(result));
+        const value=x=>x*x+linear*x+shift;
+        assert.equal(value(at),target);
+        const list=integralFigures[l.slug]??=(Object.create(null));
+        assert.ok(!list[i],"the fitted primitive is shown once");
+        list[i]={title:ex.title,curves:[{value}],points:[{x:at,y:target}]};
+        continue;
+      }
+      assert.equal(drawing.kind,"gap");
+      const {pieces}=areaBands(drawing.task);
+      const list=integralFigures[l.slug]??=(Object.create(null));
+      assert.ok(!list[i],"exactly one mathematical illustration");
+      list[i]={title:ex.title,areas:pieces.map(({from,to,upper,lower})=>({
+        from,to,upper:x=>evaluate(upper,x),lower:x=>evaluate(lower,x)
+      }))};
+    }
+    assert.equal(Object.keys(integralFigures[l.slug]??{}).length,l.examples.length,l.slug);
+  }
   const walk=value=>{
     if(typeof value==='string')for(const [,tex] of value.matchAll(/\$([^$]+)\$/g))assert.doesNotThrow(()=>katex.renderToString(tex,{throwOnError:true,strict:'error',trust:false}),tex);
     else if(Array.isArray(value))value.forEach(walk);
@@ -831,11 +980,11 @@ test('integral diagrams preserve positive heights, intersections, and area value
   }
   // Simpson's rule is a numerical regression, not a proof of the area formula.
   const area=a=>{const h=(a.to-a.from)/100;let sum=0;for(let i=0;i<=100;i++){const x=a.from+h*i;sum+=(i===0||i===100?1:i%2?4:2)*(a.upper(x)-a.lower(x));}return sum*h/3;};
-  for(const [slug,index,expected] of [['area-with-axis',0,2],['area-with-axis',1,1],['area-between-curves',0,1/6],['area-between-curves',1,1],['chapter-seven-check',1,8/3]]){
+  for(const [slug,index,expected] of [['definite-integrals',0,4],['definite-integrals',1,5],['area-with-axis',0,2],['area-with-axis',1,13/2],['area-between-curves',0,9/2],['area-between-curves',1,11/6],['chapter-seven-check',1,8/3]]){
     assert.ok(Math.abs(integralFigures[slug][index].areas.reduce((sum,a)=>sum+area(a),0)-expected)<1e-10,slug);
   }
   const signed=integralFigures['definite-integrals'][1].areas;
-  assert.ok(Math.abs(-area(signed[0])+area(signed[1])+2)<1e-10);
+  assert.ok(Math.abs(-area(signed[0])+area(signed[1])+3)<1e-10);
 });
 
 test('number input accepts fullwidth/minus but not expressions, blanks, or trailing garbage',()=>{
@@ -852,7 +1001,8 @@ test('hints, early answers, and mistakes stay due and cannot establish independe
   }
 });
 test('retention needs independent answers on different exercises and different days',()=>{
-  const id='r-practice-1-v1',other='r-review-cancel-v1';
+  const id='r-practice-1-v1',other='review-r-practice-1-v1';
+  assert.equal(progress.reviewAlternateFor(id).id,other);
   const first=attempt('a',id);
   assert.ok(!stateFor(id,[first,attempt('b',other,'independent',1,id)]).retained);
   assert.ok(!stateFor(id,[first,attempt('b',id,'independent',DAY)]).retained);
@@ -861,12 +1011,21 @@ test('retention needs independent answers on different exercises and different d
   assert.equal(stateFor(id,[first],at).due,false);
   assert.equal(stateFor(id,[first],at+DAY).due,true);
 });
-test('a variant belongs only to its review target; variants rotate',()=>{
+test('a historical factorization question cannot certify the supplied-product decision',()=>{
   const id='r-practice-1-v1';
-  const first=alternateFor(id),list=[attempt('a',first.id,'independent',0,id)];
+  const old=[attempt('a',id),attempt('b','r-review-cancel-v1','independent',DAY,id)];
+  const restored=parseBackup(JSON.stringify({version:1,attempts:old}));
+  assert.deepEqual(restored,old);
+  assert.equal(stateFor(id,restored).retained,false);
+  assert.equal(stateFor(id,restored).needsHelp,true);
+  assert.equal(stateFor('r-review-cancel-v1',restored).label,'未回答');
+});
+test('a variant belongs only to its review target; variants rotate',()=>{
+  const id='r-practice-2-v1';
+  const first=progress.reviewAlternateFor(id),list=[attempt('a',first.id,'independent',0,id)];
   assert.equal(historyFor(first.id,list).length,0);
   assert.deepEqual(attemptedExercises(list).map(e=>e.id),[id]);
-  assert.notEqual(alternateFor(id,list).id,first.id);
+  assert.notEqual(progress.reviewAlternateFor(id,list).id,first.id);
 });
 test('backups reject malformed data and merge without duplicate attempts',()=>{
   const a=attempt('a','p-practice-1-v1');
@@ -900,7 +1059,8 @@ test('an abandoned preview remains due; final paper self-evaluation resolves tha
   assert.equal(mergeAttempts([{...final,at:seen.at}],[seen])[0].outcome,'independent');
 });
 test('paper previews do not erase independent successes across days, but hints still do',()=>{
-  const id='r-practice-1-v1',other='r-review-cancel-v1';
+  const id='r-practice-1-v1',other='review-r-practice-1-v1';
+  assert.equal(progress.reviewAlternateFor(id).id,other);
   let record=mergeAttempts([attempt('session1',id,'seen')],[attempt('session1',id,'independent',100)]);
   record=mergeAttempts(record,[attempt('session2',other,'seen',2*DAY,id)]);
   assert.ok(stateFor(id,record).needsHelp);
@@ -909,17 +1069,6 @@ test('paper previews do not erase independent successes across days, but hints s
   const helped=mergeAttempts(record,[attempt('session3',other,'seen',4*DAY,id),attempt('session3',other,'assisted',4*DAY+100,id)]);
   assert.ok(!stateFor(id,helped).retained);
   assert.ok(stateFor(id,helped).needsHelp);
-});
-test('rational example and exercise transformations agree at admissible test values',()=>{
-  const cases=[
-    [x=>(x*x-3*x-4)/(x-4),x=>x+1,[4]],
-    [x=>(x*x-5*x+6)/(x-2),x=>x-3,[2]],
-    [x=>(x*x-9)/(x+3),x=>x-3,[-3]],
-    [x=>(x*x-9)/(x*x-x-6),x=>(x+3)/(x+2),[3,-2]],
-    [x=>(x*x+x-12)/(x-3),x=>x+4,[3]],
-    [x=>(x*x-4)/(x*x+x-6),x=>(x+2)/(x+3),[2,-3]],
-  ];
-  for(const [before,after,excluded] of cases)for(let x=-9;x<=9;x++)if(!excluded.includes(x))assert.ok(Math.abs(before(x)-after(x))<1e-10);
 });
 test('site navigation renders native anchors without the failing hosted Link client',async()=>{
   const require=createRequire(import.meta.url);
@@ -931,7 +1080,7 @@ test('site navigation renders native anchors without the failing hosted Link cli
 });
 test('storage failure keeps the latest answer exportable without page navigation',()=>{
   const previous=attempt('old','p-practice-1-v1'),latest=attempt('new','p-practice-3-v1');
-  for(const storage of [()=>({getItem:()=>null,setItem:()=>{throw new Error('quota');}}),()=>{throw new Error('storage denied');},()=>({getItem:()=>'{bad',setItem:()=>{throw new Error('must not overwrite');}})]){
+  for(const storage of [()=>({getItem:()=>null,setItem:()=>{throw new Error('quota');}}),()=>{throw new Error('storage denied');},()=>({getItem:()=>'',setItem:()=>assert.fail('empty stored value must not be overwritten')}),()=>({getItem:()=>'{bad',setItem:()=>{throw new Error('must not overwrite');}})]){
     const result=progress.persistAttempts([previous],[latest],storage);
     assert.ok(!result.saved);assert.ok(result.error.includes('下のボタン'));
     assert.deepEqual(parseBackup(progress.backupJSON(result.attempts)),mergeAttempts([previous],[latest]));

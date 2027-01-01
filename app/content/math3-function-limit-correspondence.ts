@@ -44,7 +44,7 @@ export const math3FunctionLimitCorrespondence: Record<string, FormulaLesson> = {
       {label: '上下からおさえる', text: m`$a_n=\dfrac{\sin n}{n}$（弧度法）とします。$|\sin n|\le1$ なので、$n\ge2$ の項はすべてこの帯の中に入ります。`, formulas: [], diagram: {kind: 'limit-squeeze', stage: 0, animated: false}},
       {label: '先の項に絞る', text: m`$n\ge5$ に絞ると、同じ点列をもっと細い帯で囲めます。各点の位置は変わりません。`, formulas: [], diagram: {kind: 'limit-squeeze', stage: 1, animated: true}},
       {label: '極限を決める', text: m`正の整数 $N$ 以降なら、$0$ からの距離はすべて $\dfrac1N$ 以下。$N$ を大きくすれば、いくらでも $0$ の近くに収まります。`, formulas: [m`|a_n|\le\dfrac1n\le\dfrac1N\quad(n\ge N)`, m`\lim_{n\to\infty}a_n=0`]},
-      {label: '同じ値にはさむ', text: m`一般にも、十分先のすべての項で $b_n\le a_n\le c_n$ が成り立ち、上下が同じ $L$ に近づけば、$a_n$ も $L$ に近づきます。`, formulas: [m`b_n\to L,\quad c_n\to L\quad\Longrightarrow\quad a_n\to L`]},
+      {label: '同じ値にはさむ', text: m`一般にも、十分先のすべての項で $b_n\le a_n\le c_n$ が成り立ち、上下が同じ $L$ に近づけば、$a_n$ も $L$ に近づきます。`, formulas: [m`b_n\to L,\; c_n\to L\ \Rightarrow\  a_n\to L`]},
     ],
   },
 };

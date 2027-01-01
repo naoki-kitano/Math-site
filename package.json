@@ -9,7 +9,9 @@
     "dev": "vinext dev",
     "build": "vinext build",
     "start": "vinext start",
-    "test": "node --test tests/learning.test.mjs tests/math1-drafts.test.mjs tests/math1-logic.test.mjs tests/math1-quadratic.test.mjs tests/math1-trigonometry.test.mjs tests/math1-data.test.mjs tests/mathi-improvements.test.mjs tests/matha-counting.test.mjs tests/matha-probability.test.mjs tests/matha-remaining.test.mjs tests/matha-improvements.test.mjs tests/mathb.test.mjs tests/mathc.test.mjs tests/junior.test.mjs tests/review-guide.test.mjs tests/prerequisites.test.mjs tests/math-motion.test.mjs tests/lesson-operations.test.mjs",
+    "test": "node --test --test-concurrency=2 tests/learning.test.mjs tests/learning-repair*.test.mjs tests/math1-drafts.test.mjs tests/math1-logic.test.mjs tests/math1-quadratic.test.mjs tests/math1-trigonometry.test.mjs tests/math1-data.test.mjs tests/mathi-improvements.test.mjs tests/matha-counting.test.mjs tests/matha-probability.test.mjs tests/matha-remaining.test.mjs tests/matha-improvements.test.mjs tests/mathb.test.mjs tests/mathc.test.mjs tests/junior.test.mjs tests/review-guide.test.mjs tests/prerequisites.test.mjs tests/math-motion.test.mjs tests/lesson-operations.test.mjs",
+    "audit:examples": "node scripts/audit-example-reuse.mjs",
+    "check:catalog": "node scripts/check-catalog.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate"
   },
@@ -17,8 +19,8 @@
     "@types/katex": "0.16.7",
     "drizzle-orm": "0.45.2",
     "katex": "0.16.25",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-loading-skeleton": "3.5.0"
   },
   "devDependencies": {
@@ -38,7 +40,8 @@
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "16.4.0",
-    "react-server-dom-webpack": "19.2.6",
+    "react-server-dom-webpack": "19.3.1",
+    "rolldown": "1.0.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.59.3",

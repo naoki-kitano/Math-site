@@ -67,7 +67,9 @@ test('rationalization, common denominators, root signs and finite sums are separ
  assert.deepEqual(ids(exerciseById['m3-limits-at-infinity-8-v1']),['root-square','conjugate']);
  assert.deepEqual(ids(exerciseById['m3-telescoping-series-3-v1']),['partial-gap']);
  assert.deepEqual(ids(exerciseById['m3-telescoping-series-4-v1']),['telescoping-two','partial-sum-limit']);
- assert.deepEqual(ids(exerciseById['m3-telescoping-series-2-v1']),['telescoping']);
+ // An expanded sum does not require reading sigma notation. The repair
+ // itself shows cancelling two terms before the student retries all three.
+ assert.deepEqual(ids(exerciseById['m3-telescoping-series-2-v1']),[]);
  assert.deepEqual(ids(exerciseById['m3-geometric-series-8-v1']),[]);
  assert.deepEqual(ids(exerciseById['m3-derivative-definition-practice-5-v1']),['cubic-expand','cancel-factor']);
 });
@@ -111,7 +113,14 @@ test('review destination practice is tied to the selected repair rather than les
  assert.deepEqual(targetPractice(prerequisiteById.get('signed-product')),[]);
  const signs=lessons.find(l=>l.slug==='jr-signed-product').supplements.find(s=>s.id==='multiply');
  assert.ok(signs.text.includes('異符号の場合は、絶対値の積に負号'));
- assert.ok(signs.check.includes('(-3)(-4)'));
+ assert.ok(signs.check.includes('(-7)(-2)'));
+ assert.ok(signs.check.includes('(-7)\\cdot2'));
+ const prompts=exercises.filter(q=>q.id.includes('jr-signed-product-multiply-'));
+ assert.ok(prompts.length>8);
+ for(const q of prompts){
+  const [a,b]=q.prompt.match(/-?\d+/g).map(Number);
+  assert.notEqual(Math.abs(a*b),14,q.id);
+ }
 });
 test('already supplied forms and local applicability judgments do not force unrelated prerequisites',()=>{
  const expectations={
@@ -128,7 +137,14 @@ test('already supplied forms and local applicability judgments do not force unre
   'root-relations-6-v1':['square-expand'],
   'm3-infinite-series-meaning-3-v1':['reciprocal-limit'],
   'm3-infinite-series-meaning-5-v1':[],
-  'm3-infinite-series-meaning-7-v1':['sigma'],
+  // The summands are already written out. The decision is whether the odd
+  // and even partial sums approach the same value, without decoding sigma.
+  'm3-infinite-series-meaning-7-v1':[],
+  'jr-functions-check-jr-proportion-inverse-4-v1':[],
+  'jr-circle-angles-inscribed-4-v1':[],
+  'jr-geometry-check-jr-circle-angles-central-2-v1':[],
+  'mc-vector-angle-endpoint-angle-3-v1':['vector-scale'],
+  'mc-vectors-check-mc-vector-division-internal-2-v1':['difference'],
   'm3-geometric-sequence-limit-3-v1':[],
   'm3-second-derivative-practice-1-v1':[],
   'm3-second-derivative-practice-5-v1':['chain'],
@@ -171,12 +187,14 @@ test('new reciprocal radical limits preserve conditions, compatible alternates a
  assert.ok(b.supplements.every(s=>!s.text.includes('\\frac12-\\frac13)+\\cdots+(\\frac1{2}')));
 });
 test('all diagnostic questions and targeted worked repairs use actual shared math display components',async()=>{
+ const {StudyMaterials}=await loadDisplay('Materials');
+ const {studyUnit}=await loadContent('unit-source');
  const {CheckCard,RepairCard}=await loadDisplay('ReviewGuide');
  for(const c of prerequisiteChecks){
   const repair=lessons.find(l=>l.slug===c.lesson).supplements.find(r=>r.id===c.repair);
   const html=renderToStaticMarkup(React.createElement('section',null,
    React.createElement(CheckCard,{check:c,onResult:()=>{}}),
-   React.createElement(RepairCard,{repair})));
+   React.createElement(StudyMaterials,{initial:studyUnit(c.lesson)},React.createElement(RepairCard,{repair}))));
   assert.ok(!html.includes('math-error')&&!html.includes('katex-error'),c.id);
   // Strip KaTeX subtrees with balanced HTML nesting; plain body prose must not retain TeX.
   let depth=0;const plain=[];
@@ -188,4 +206,43 @@ test('all diagnostic questions and targeted worked repairs use actual shared mat
   }
   assert.doesNotMatch(plain.join(''),/\$|\\[a-zA-Z]+/,c.id);
  }
+});
+
+test("the catalogue, entry checks, all review variants and every child respect teaching order", async()=>{
+ const {checkPrerequisiteOrder}=await import("../scripts/prerequisite-order.mjs");
+ const {subjectOrder,chapters}=await loadContent("chapters");
+ const {questionBank}=await loadContent("lessons");
+ const {preparationChecks}=await loadContent("prerequisite-checks");
+ const {errors,summary}=checkPrerequisiteOrder({subjectOrder,chapters,lessons,questionBank,preparationChecks,diagnosticChecksFor,prerequisiteChecks,targetPractice});
+ assert.deepEqual(errors,[]);
+ assert.equal(summary.questions,questionBank.length);
+ assert.equal(summary.entryChecks,101);
+ assert.ok(summary.reviewVisits>summary.linked&&summary.childEdges>0&&summary.paired>0&&summary.localVisits>0);
+ // A wrong option can lead to a later check even though both checks
+ // precede the original exercise. Do not check just the two endpoints.
+ const early={id:"a",lesson:"first",requires:[],wrong:{1:["b"]}};
+ const late={id:"b",lesson:"second",requires:[]};
+ const fixture={subjectOrder:["数学II"],chapters:[{subject:"数学II",name:"unit"}],
+  lessons:["first","second","third"].map(slug=>({slug,chapter:"unit"})),
+  questionBank:[{id:"review",lesson:"third",pairedReviewOf:"origin"}],
+  preparationChecks:slug=>slug==="first"?[early]:[],diagnosticChecksFor:()=>[early],
+  prerequisiteChecks:[early,late],targetPractice:()=>[]};
+ const bad=checkPrerequisiteOrder(fixture).errors;
+ assert.deepEqual(bad.map(e=>e.reason),["child","entry","entry"]);
+ assert.deepEqual(bad[0].trail,["a","b"]);
+ assert.ok(checkPrerequisiteOrder({...fixture,questionBank:[{id:"review",lesson:"first",pairedReviewOf:"origin"}]}).errors
+   .some(e=>e.reason==="review"&&e.id==="review"&&e.to==="second"));
+});
+
+test('recovering a square in an integral and doubling an angle use separate practice',()=>{
+ const check=prerequisiteById.get('trig-double');
+ const lesson=lessons.find(l=>l.slug===check.lesson);
+ const reduction=lesson.supplements.find(s=>s.id===check.repair);
+ const direct=lesson.supplements.find(s=>s.id==='double-angle');
+ assert.ok(reduction&&direct&&reduction!==direct);
+ assert.match(reduction.check,/\\cos\^2x/);
+ assert.match(reduction.answer,/1\+\\cos2x/);
+ assert.match(direct.check,/\\sin2\\theta/);
+ assert.doesNotMatch(direct.text,/\\cos2x/);
+ assert.ok(exercises.some(q=>q.lesson==='m3-trig-transform-integrals'&&ids(q).includes(check.id)));
 });

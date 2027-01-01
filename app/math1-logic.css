@@ -11,7 +11,7 @@
 p.m1-logic-result{display:block}
 .m1-logic-integers{display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem;text-align:center;padding:.5rem 0}
 .m1-logic-integers>div{display:grid;justify-items:center;gap:.5rem;color:#5b6874}.m1-logic-integers i{width:12px;height:12px;border:2px solid #8d9eaa;border-radius:50%}.m1-logic-integers .selected{color:var(--logic-teal)}.m1-logic-integers .selected i{background:var(--logic-teal);border-color:var(--logic-teal)}
-.m1-logic-elements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.m1-logic-elements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 .m1-logic-element{display:grid;justify-items:center;gap:.35rem;min-width:0;padding:.65rem .35rem;border:1px solid #dbe3e9;border-radius:.5rem}
 .m1-logic-element small{text-align:center;font-size:.82rem;line-height:1.6}.m1-logic-element.selected{border-color:var(--logic-teal);background:#edf7f7}
 .m1-logic-range{--range-color:var(--logic-teal)}.m1-logic-range.ochre{--range-color:var(--logic-ochre)}

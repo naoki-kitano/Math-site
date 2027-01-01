@@ -1,32 +1,36 @@
-import {topic,type Skill,type Worked} from "./math1-topic";
+import {gcd,fraction,root} from "../lib/exact-tex";
+export {fraction,root};
+import type {Exercise} from "./lessons";
+import {topic,type Skill,type Worked,type PairCheck} from "./math1-topic";
 export const m=String.raw;
 export const w=(prompt:string,answer:string,hint:string,working:string):Worked=>[prompt,answer,hint,working];
-const gcd=(a:number,b:number):number=>b?gcd(b,a%b):a;
-export const fraction=(n:number,d:number):string=>{
- if(!Number.isInteger(n)||!Number.isInteger(d)||d===0)throw new Error("Invalid rational");
-
- const g=gcd(Math.abs(n),Math.abs(d));n=n/g*Math.sign(d);d=Math.abs(d)/g;
- return d===1?String(n):m`${n<0?"-":""}\frac{${Math.abs(n)}}{${d}}`;
-};
-export function root(n:number):string{
- if(!Number.isInteger(n)||n<0)throw new Error("Invalid radicand");
- if(!n)return "0";
- let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;
- return n===k*k?String(k):m`${k===1?"":k}\sqrt{${n/(k*k)}}`;
+// Each of these families reaches the requested conclusion in its working.
+// A setup still needs its equation. After testing SSA candidates the reader
+// also needs the list of valid angle pairs, including its count.
+const includesResult=new Set([
+ "angle-sum","positive-length","reduce-ratio","solve-ratio","derive-special",
+ "side-roles","pythagoras","trig-ratios","similarity-ratio","special-ratio",
+ "side-from-angle","angle-from-ratio","coordinate-ratios","endpoint-ratios",
+ "recover-cosine","complement-ratio","supplement-ratio","sine-all-angles","cosine-unique",
+ "sine-side","circumradius","radius-to-chord","cosine-side","cosine-angle-type","cosine-exact-angle",
+ "choose-triangle-method","ssa-impossible","unit-sine-angle","triangle-area","height-and-area",
+ "survey-height","survey-triangle","split-plane-area","cuboid-section","pyramid-section",
+]);
+function solution(e:Exercise){
+ return [...e.steps.map(step=>step.text),...(e.answerInSteps?[]:[e.answer])];
 }
 export function trigTopic(slug:string,title:string,description:string,intro:string[],rule:string,skills:Skill[],prep:Skill[]){
  const bank=topic(slug,title,description,intro,rule,skills,prep);bank.lesson.chapter="図形と計量";
- bank.exercises.forEach(e=>{
-  e.steps=e.steps.slice(0,1);
-  if(['angle-sum','positive-length','reduce-ratio','solve-ratio'].includes(e.family))e.answerInSteps=true;
- });
- // These two setup skills state their final equation separately from the reason.
- const separateAnswer=new Set(["sine-pairing","cosine-setup"]);
- for(const example of bank.lesson.examples)if(!separateAnswer.has(example.id))example.steps=example.steps.slice(0,2);
+ for(const e of bank.exercises)if(includesResult.has(e.family))e.answerInSteps=true;
+ for(const example of bank.lesson.examples){
+  // Only generated three-line examples have a redundant answer line.
+  if(includesResult.has(example.id)&&!skills.find(s=>s.id===example.id)?.example)example.steps=example.steps.slice(0,2);
+ }
  for(const skill of [...skills,...prep]){
+  if(!includesResult.has(skill.id))continue;
   const repair=bank.lesson.supplements.find(s=>s.id===skill.id)!;
-  repair.text=[skill.why,skill.sample[0],skill.sample[3],...(separateAnswer.has(skill.id)?[skill.sample[1]]:[])].join("\n");
-  repair.answer=[skill.items[0][3],...(separateAnswer.has(skill.id)?[skill.items[0][1]]:[])].join("\n");
+  repair.text=[skill.why,skill.sample[0],skill.sample[3]].join("\n");
+  repair.answer=skill.items[0][3];
  }
  return bank;
 }
@@ -37,20 +41,23 @@ export function repairCases(bank:ReturnType<typeof trigTopic>,family:string,keys
   const e=bank.exercises.find(e=>e.id===`${bank.lesson.slug}-${family}-${key}-v1`);
   if(!e)throw new Error("Missing trig repair example "+key);
   if(e.prompt===s.check||s.text.includes(e.prompt))continue;
-  (s.additionalExamples??=[]).push({title:"別の条件で確かめる",text:[e.prompt,...e.steps.map(s=>s.text)].join("\n")});
+  (s.additionalExamples??=[]).push({title:"別の条件で確かめる",text:[e.prompt,...solution(e)].join("\n")});
  }
 }
 export function appendTrigQuestion(bank:ReturnType<typeof trigTopic>,family:string,key:string,q:Worked,stage:"practice"|"review"="review"){
- bank.exercises.push({id:`${bank.lesson.slug}-${family}-${key}-v1`,lesson:bank.lesson.slug,family,repair:family,stage,kind:"paper",prompt:q[0],answer:q[1],hints:[q[2]],steps:[{title:"考えて進める",text:q[3]}]});
+ bank.exercises.push({id:`${bank.lesson.slug}-${family}-${key}-v1`,lesson:bank.lesson.slug,family,repair:family,stage,kind:"paper",prompt:q[0],answer:q[1],hints:[q[2]],...(includesResult.has(family)&&{answerInSteps:true}),steps:[{title:"考えて進める",text:q[3]}]});
 }
-export function regroupTrig(bank:ReturnType<typeof trigTopic>,keys:string[],family:string,title:string,why:string){
+export function regroupTrig(bank:ReturnType<typeof trigTopic>,keys:string[],family:string,title:string,why:string,drill?:PairCheck){
  const qs=keys.map(key=>{
   const q=bank.exercises.find(e=>e.id===`${bank.lesson.slug}-${key}-v1`);
   if(!q)throw new Error("Missing regroup question "+key);
   q.family=family;q.repair=family;return q;
  });
+ if(drill){
+  bank.lesson.supplements.push({id:family,title,text:why,tex:"",...drill});return;
+ }
  const first=qs[0],last=qs.at(-1)!;
- bank.lesson.supplements.push({id:family,title,text:[why,first.prompt,...first.steps.map(s=>s.text)].join("\n"),tex:"",check:last.prompt,answer:last.steps.map(s=>s.text).join("\n"),additionalExamples:qs.slice(1,-1).map(q=>({title:"別の条件で確かめる",text:[q.prompt,...q.steps.map(s=>s.text)].join("\n")}))});
+ bank.lesson.supplements.push({id:family,title,text:[why,first.prompt,...solution(first)].join("\n"),tex:"",check:last.prompt,answer:solution(last).join("\n"),additionalExamples:qs.slice(1,-1).map(q=>({title:"別の条件で確かめる",text:[q.prompt,...solution(q)].join("\n")}))});
 }
 /** Retain the old supplement for direct links while making retries match the operation. */
 export function splitTrigOperation(bank:ReturnType<typeof trigTopic>,old:string,parts:{id:string;title:string;why:string;keys:number[]}[]){
@@ -59,7 +66,7 @@ export function splitTrigOperation(bank:ReturnType<typeof trigTopic>,old:string,
   if(items.some(e=>!e)||items.length<2)throw Error("Missing trig operation alternate "+part.id);
   for(const e of items){e.family=part.id;e.repair=part.id;}
   const sample=items[0],check=items[1];
-  bank.lesson.supplements.push({id:part.id,title:part.title,text:[part.why,sample.prompt,...sample.steps.map(s=>s.text)].join("\n"),tex:"",check:check.prompt,answer:check.steps.map(s=>s.text).join("\n")});
+  bank.lesson.supplements.push({id:part.id,title:part.title,text:[part.why,sample.prompt,...solution(sample)].join("\n"),tex:"",check:check.prompt,answer:solution(check).join("\n")});
  }
 }
 function angleSum(a:number,b:number):Worked{return w(m`三角形の二つの内角が $${a}^\circ,${b}^\circ$ です。残りの角を求めなさい。`,m`$${180-a-b}^\circ$。`,"三つの内角の和を使います。",m`$180^\circ-${a}^\circ-${b}^\circ=${180-a-b}^\circ$。`);}

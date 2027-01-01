@@ -1,3 +1,5 @@
+import { introductoryStrip as strip } from "../parametric-area";
+import { pointAlong } from "../../lib/parametric-strip";
 import type { OperationMap } from "../../lib/lesson-operation";
 import {
   MathLabel,
@@ -72,12 +74,49 @@ function verticalRotation(): Scene {
           <circle cx="145" cy={cy(y)} r="3.4" fill={slate} />
           <MathLabel x={265} y={cy(1) - 7} tex="y=1" width={65} />
           <MathLabel x={130} y={165} tex="0" width={22} />
-          <MathLabel x={245} y={cy(y) + 21} tex={m`r=\sqrt y`} width={85} />
+          <MathLabel x={270} y={cy(y) + 24} tex={m`r=\sqrt y`} width={85} />
         </Picture>
       );
     },
   };
 }
+// Equal steps in t sweep different horizontal distances. Keep the first
+// endpoint and both projections in view when the second half is complete.
+function compareWidths(): Scene {
+  const {path, middle, firstWidth, lastWidth, midHeight} = strip;
+  const {width, height} = path;
+  const curve = (x:number) => height * Math.sqrt(x / width);
+  const zero = () => 0;
+  return graph(
+    "同じ時間で横に進む量は？",
+    [
+      m`$x=${strip.x}$、$y=${strip.y}$。$t$ が $0$ から $\frac12$ まで進むと、横幅は $${strip.atHalf}=${firstWidth}$ です。`,
+      m`$t$ が $\frac12$ から $1$ まで進むと、横幅は $${width}-${firstWidth}=${lastWidth}$。同じ時間でも横幅は変わります。`,
+    ],
+    [-.26*width, 1.16*width, -.16*height, 1.41*height],
+    (d, position) => {
+      const {x,y} = pointAlong(path, mix(.5, 1, position));
+      return (
+        <g data-strip-widths="">
+          {d.area(curve, zero, 0, middle.x, ink)}
+          {d.area(curve, zero, middle.x, x, gold)}
+          {d.curve(curve, [0, width])}
+          <MathLabel x={d.X(.60*width)} y={d.Y(1.21*height)} tex={m`x=${strip.x},\;y=${strip.y}`} width={108} size={16}/>
+          {d.line(0, middle.y, middle.x, middle.y, ink, true)}
+          <MathLabel x={d.X(-.13*width)} y={d.Y(middle.y)} tex={midHeight} width={32} size={20}/>
+          {d.line(middle.x, 0, middle.x, middle.y, ink)}
+          {d.dot(middle.x, middle.y, ink)}
+          {position>0&&<>
+            {d.line(x, 0, x, y, gold)}
+            {d.dot(x, y, gold)}
+          </>}
+        </g>
+      );
+    },
+    {xs:[0,{value:middle.x,tex:firstWidth},width],ys:[height],fractionTicks:true},
+  );
+}
+
 export const applicationOperations: OperationMap = {
   "m3-signed-area": "existing",
   "m3-between-curves": between(
@@ -214,28 +253,7 @@ export const applicationOperations: OperationMap = {
     },
     { xs: [0, 1], ys: [1], equal: true },
   ),
-  "m3-parametric-area": graph(
-    "時刻を進め、増えた横幅に高さを掛ける",
-    [
-      m`$x=t^2,y=t$ を $0\le t\le1$ でたどります。縦の帯の高さは $t$ です。`,
-      m`進むほど同じ時間幅で横に大きく動きます。$dx=2t\,dt$ なので、面積は $\int_0^1 t\cdot2t\,dt$ です。`,
-    ],
-    [-0.16, 1.25, -0.15, 1.32],
-    (d, t) => {
-      const x = t * t,
-        lo = Math.max(0, t - 0.16) ** 2;
-      return (
-        <>
-          {d.area(Math.sqrt, () => 0, 0, lo)}
-          {d.area(Math.sqrt, () => 0, lo, x, gold)}
-          {d.curve(Math.sqrt, [0, 1])}
-          {d.line(x, 0, x, t, gold)}
-          {d.dot(x, t)}
-        </>
-      );
-    },
-    { xs: [0, 1], ys: [1] },
-  ),
+  "m3-parametric-area": compareWidths(),
   "m3-displacement-distance": {
     title: "行きと帰りをたどり、位置と道のりを比べる",
     frames: [
@@ -269,28 +287,31 @@ export const applicationOperations: OperationMap = {
     },
   },
   "m3-integral-applications-check": graph(
-    "帯の上下が入れ替わる点を見つける",
+    "上のグラフを追って高さを測る",
     [
-      m`$0\le x\le2$ で青緑の $y=x^2$ と灰色の $y=1$ の間を縦の帯で測ります。`,
-      m`$x=1$ を越えると上と下が入れ替わります。面積は $\int_0^1(1-x^2)\,dx+\int_1^2(x^2-1)\,dx$ です。`,
+      m`$x=-1$ から縦の線分を右に動かします。最初は放物線 $y=x^2$ が直線 $y=2x$ より上です。`,
+      m`$x=0$ で線分が消えます。ここまでは放物線から直線を引き、高さは $x^2-2x$ です。`,
+      m`$0<x<2$ では直線が上です。高さは $2x-x^2$ に替わり、$x=2$ でまた $0$ になります。`,
+      m`$x=2$ を過ぎると再び放物線が上です。上から下を引いた三つの面積を足します。`,
     ],
-    [-0.23, 2.35, -0.35, 4.75],
+    [-1.42, 3.42, -2.6, 9.65],
     (d, t) => {
-      const x = 2 * t,
-        parabola = (v: number) => v * v,
-        one = () => 1;
+      const x=t<=1 ? t-1 : t<=2 ? 2*(t-1) : t;
+      const parabola=(v:number)=>v*v, line=(v:number)=>2*v;
       return (
         <>
-          {d.area(one, parabola, 0, Math.min(1, x))}
-          {x > 1 && d.area(parabola, one, 1, x, gold)}
-          {d.curve(parabola, [0, 2.12])}
-          {d.line(0, 1, 2.2, 1, slate)}
-          {d.line(x, 1, x, x * x, gold)}
-          {d.dot(x, 1, slate)}
-          {d.dot(x, x * x)}
+          {d.area(parabola, line, -1, Math.min(x,0), gold)}
+          {x>0 && d.area(line, parabola, 0, Math.min(2,x), ink)}
+          {x>2 && d.area(parabola, line, 2, x, gold)}
+          {d.curve(parabola, [-1, 3], gold)}
+          {d.curve(line, [-1, 3], ink)}
+          <line x1={d.X(x)} y1={d.Y(line(x))} x2={d.X(x)} y2={d.Y(parabola(x))}
+            stroke="#142942" strokeWidth={3.4}/>
+          {d.dot(x,parabola(x), x===0||x===2 ? "#142942":gold)}
+          {x!==0&&x!==2&&d.dot(x,line(x),ink)}
         </>
       );
     },
-    { xs: [0, 1, 2], ys: [1, 4] },
+    { xs: [-1,0,2,3], ys: [4,6,9] },
   ),
 };

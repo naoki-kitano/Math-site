@@ -1,3 +1,4 @@
+import {intervalStart} from "./first-visuals";
 const m=String.raw;
 export const visualLessons = {
  "jr-fractions": {
@@ -9,11 +10,11 @@ export const visualLessons = {
   tex:[m`\dfrac23+\dfrac12`,m`\dfrac46+\dfrac36`,m`\dfrac76=1+\dfrac16`],
  },
  "rational": {
-  kind:"cancel",title:"消す前に、掛け算の形にする",
+  kind:"cancel",title:"共通因数で割る",
   goal:"同じ文字ではなく、分子と分母に共通する「掛けている式」を探します。",
   check:m`元の分母が$0$になる $x=1$ は、約分後も使えません。`,
   steps:["元の分母を確かめる","分子を因数分解","共通の因数で割る"],
-  text:[m`分母は $x-1$ なので、まず $x\ne1$ とします。分子は引き算の形のままです。`,m`分子を $(x-1)(x+1)$ と書くと、共通の因数 $x-1$ が見つかります。`,m`$0$でない $x-1$ で、分子全体と分母全体を割ります。`],
+  text:[m`分母が $0$ になる $x=1$ は、先に除きます。`,m`二乗の差を積に直すと、共通の因数が見えます。`,m`$x\ne1$ なら $\frac{x-1}{x-1}=1$ です。約分後も $x=1$ は除きます。`],
   tex:[m`\dfrac{x^2-1}{x-1}\quad(x\ne1)`,m`\dfrac{(x-1)(x+1)}{x-1}`,m`x+1\quad(x\ne1)`],
  },
  "m1-linear-inequalities": {
@@ -25,12 +26,12 @@ export const visualLessons = {
   tex:[m`2<5`,m`-2>-5`,m`-2x<6\ \Longrightarrow\ x>-3`],
  },
  "m1-interval-extrema": {
-  kind:"extrema",title:"使えるグラフだけで、高さを比べる",
+  kind:"extrema",title:intervalStart.title,
   goal:"まず、指定された区間の外を除きます。残ったグラフのどこが高く、どこが低いでしょう。",
   check:"ここでは両端を含む区間を扱います。同じ値をとる点が複数あれば、すべて答えます。",
   steps:["区間を選ぶ","候補を調べる","高さを比べる"],
-  text:["破線は区間の外です。区間を切り替えても、放物線そのものは動きません。","頂点が区間内にあるかを確認し、使える頂点と両端を候補にします。","最小値・最大値は高さです。それをとる横座標も一緒に答えます。"],
-  tex:[m`y=(x-1)^2`,m`(x-1)^2\ge0`,m`y=(x-1)^2`],
+  text:[intervalStart.text,"軸 $x=1$ から離れるほど高くなります。区間内の頂点と両端を比べます。","同じ高さの点があれば、その高さをとる $x$ をすべて答えます。"],
+  tex:[intervalStart.equation,intervalStart.equation,intervalStart.equation],
  },
  "ma-combination": {
   kind:"combination",title:"同じ二人を、二度数えていないか",

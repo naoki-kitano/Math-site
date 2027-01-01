@@ -1,0 +1,91 @@
+/** The number of the worked step that the diagram explains, starting at 1.
+ * A construction can motivate a calculation. A plot of a result must wait
+ * until the corresponding calculation. Empty slots are text-only examples
+ * or figures with their own multi-step sequence. */
+const figures:Record<string,(number|null)[]>={
+  // Compare the number line or graph with the conclusion just obtained.
+  // A diagram that already contains the count or the requested length
+  // belongs after the decision. Keep the givens for constructions in view.
+  "coordinate-conditions":[2,2],
+  "point-distance":[1],
+  "line-equations":[null,2],
+  "parallel-perpendicular":[2],
+  "point-line-distance":[3,2],
+  "circle-completing-square":[3,2],
+  // Pair each height or endpoint with the step that has established it.
+  // The inequality 1/x > 1 keeps its two successive views.
+  "m3-domain-range":[null,1],
+  "m3-rational-functions":[3,3],
+  "m3-radical-functions":[2,3],
+  "m3-composition-domain":[2,2],
+  "m3-inverse-functions":[3,3],
+  "m3-functions-check":[null,3],
+  // Show the original point before the change to its height.
+  "m3-limit-and-value":[2,1],
+  "m3-one-sided-limits":[2,null],
+  // After cancellation the original graph still has a hole. Fill it next.
+  "m3-continuity":[null,2],
+  "m3-intermediate-value":[1,1],
+  "m3-derivative-meaning":[2,2],
+  "m3-implicit-derivative":[3],
+  "m3-inverse-derivative":[2],
+  "m3-tangent-at-point":[3],
+  "m3-normal-line":[3,2],
+  "m3-unknown-contact":[3],
+  "m3-linear-approximation":[2],
+  "m3-concavity-inflection":[2,2],
+  "m3-curve-sketch":[3,2],
+  "m3-roots-existence-count":[null,2],
+  "m3-derivative-inequalities":[2],
+  "m3-optimization-model":[1],
+  "m3-antiderivative-constant":[2],
+  "m3-trig-substitution":[1,1],
+  // A strip or slice can supply the height, width or radius. A plot with
+  // computed endpoints is shown after those endpoints are known.
+  "m3-definite-meaning":[2],
+  "m3-integral-symmetry":[1],
+  "m3-integral-function":[1],
+  "m3-riemann-sums":[1],
+  "m3-integral-bounds":[2,2],
+  "m3-signed-area":[1],
+  "m3-between-curves":[2],
+  "m3-area-splitting":[2],
+  "m3-horizontal-area":[2],
+  "m3-cross-section-volume":[1],
+  "m3-disk-volume":[null,1],
+  "m3-washer-volume":[null,1],
+  "m3-graph-length":[1],
+  "m3-parametric-length":[2],
+  "m3-displacement-distance":[null,2],
+  "tangent-line":[3,3],
+  "chapter-six-check":[3],
+  "antiderivatives":[2,1],
+  "exponential-graph":[2,2],
+  "logarithmic-graph":[2,3],
+};
+
+export function illustratedStep(slug:string,index:number) {
+  return figures[slug]?.[index]??undefined;
+}
+
+export const shortScreen="(max-width: 759px) and (max-height: 740px)";
+
+/** Store a one-based position in the complete sequence, including figures.
+ * Two adjacent positions can be displayed together. Rotating the screen
+ * must not change which step the student is reading. */
+export function exampleFrame(
+  steps:number, diagrams:number, after:number, together:boolean, position:number,
+) {
+  const total=steps+diagrams;
+  const join=together&&diagrams===1&&after>0;
+  const current=join&&position===after+1?after:position;
+  const paired=join&&current===after;
+  const forward=current+(paired?2:1);
+  const back=current-(join&&current===after+2?2:1);
+  const diagram=!join&&current>after&&current<=after+diagrams?current-after-1:null;
+  const step=Math.max(0,current-1-Math.min(diagrams,Math.max(0,current-after)));
+  const before=current-1-(join&&current>after?1:0);
+  const last=forward>total;
+  const progress=last?1:before/Math.max(1,total-(join?2:1));
+  return {current,paired,forward,back,diagram,step,last,progress};
+}

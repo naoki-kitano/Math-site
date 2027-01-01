@@ -1,12 +1,15 @@
-import {m,q,f,gcd,comb,range,skill} from "./matha-authoring";
+import {afterDraw,drawPaths,drawFraction,type DrawTask,type Bag} from "../lib/draw-bag";
+import type {Step} from "./lessons";
+import {m,q,solved,f,gcd,comb,range,skill} from "./matha-authoring";
+import {redPaths} from "../lib/posterior";
 import type {Q} from "./matha-authoring";
 export const probabilityAudit:{q:Q;kind:string;args:number[]}[]=[];
 const checked=(x:Q,kind:string,args:number[],steps?:Q["steps"])=>{const item=steps?{...x,steps,answerInSteps:true}:x;probabilityAudit.push({q:item,kind,args});return item;};
 const reducedFraction=(a:number,b:number)=>{const original=m`\frac{${a}}{${b}}`,simplified=f(a,b);return original===simplified?original:m`${original}=${simplified}`;};
-export const fraction=(a:number,b:number)=>q(m`分数 $\frac{${a}}{${b}}$ を約分しなさい。`,m`$${f(a,b)}$。`,m`$${a}$ と $${b}$ をどちらも割り切る数を探します。`,m`分子と分母を $${gcd(a,b)}$ で割って $${f(a,b)}$。値は変わりません。`);
+export const fraction=(a:number,b:number)=>solved(m`分数 $\frac{${a}}{${b}}$ を約分しなさい。`,m`$${f(a,b)}$。`,m`$${a}$ と $${b}$ をどちらも割り切る数を探します。`,m`分子と分母を同じ数で割ると、分数の値は変わりません。$${gcd(a,b)}$ で割ると $${f(a,b)}$ です。`);
 export const prep=[
  skill("fraction","分数を約分する","割合を表す分数も、分子と分母を同じ数で割れます。",fraction(2,6),[fraction(4,10),fraction(6,8),fraction(9,12)]),
- skill("fraction-complement","全体から一部分を引く","全体の一を同じ分母の分数で表します。",q(m`$1-\frac25$ を計算しなさい。`,m`$\frac35$。`,m`$1=\frac55$ と書くと、五等分したうちの何個分かを引けます。`,m`$\frac55-\frac25=\frac35$。`),[2,3,4].map(a=>q(m`$1-\frac{${a}}{${a+3}}$ を計算しなさい。`,m`$${f(3,a+3)}$。`,m`分母は $${a+3}$。全体を $\frac{${a+3}}{${a+3}}$ と書いてみましょう。`,m`$\frac{${a+3}}{${a+3}}-\frac{${a}}{${a+3}}=${f(3,a+3)}$。`)))
+ skill("fraction-complement","全体から一部分を引く","全体の $1$ を同じ分母の分数で表します。",q(m`$1-\frac38$ を計算しなさい。`,m`$\frac58$。`,m`$1=\frac88$ と書くと、八等分したうちの何個分を引くか分かります。`,m`$\frac88-\frac38=\frac58$。`),[2,3,4].map(a=>q(m`$1-\frac{${a}}{${a+3}}$ を計算しなさい。`,m`$${f(3,a+3)}$。`,m`分母は $${a+3}$。全体を $\frac{${a+3}}{${a+3}}$ と書いてみましょう。`,m`$\frac{${a+3}}{${a+3}}-\frac{${a}}{${a+3}}=${f(3,a+3)}$。`)))
 ];
 export function event(k:number,less=false):Q{
  const vals=range(6,1).filter(x=>less?x<k:x>=k);
@@ -19,7 +22,16 @@ export function coinEvent(n:number,k:number,atLeast=false):Q{
  const selected=all.filter(s=>atLeast?s.split("表").length-1>=k:s.split("表").length-1===k);
  return q(m`硬貨を $${n}$ 回投げます。順番を区別し、「表が${atLeast?"少なくとも":"ちょうど"} $${k}$ 回」という事象の結果をすべて書きなさい。`,selected.join("、")+"。",
  "最初の結果を固定し、次の表・裏へ枝を分けます。条件に合う列を残します。",
- `すべての列は ${all.join("、")}。表の回数を調べると、${selected.join("、")} が当てはまります。表が出る位置が違えば、別の結果です。`);
+ atLeast&&k===0?m`表の回数は $${range(n+1).join(",")}$ 回のどれでも $0$ 以上です。したがって全 $${all.length}$ 列が当てはまります。`:
+ k===0?"表が一度も出ないので、すべて裏です。":
+ n===2&&k===1&&!atLeast?"初めが裏なら次は表、初めが表なら次は裏です。":
+ m`表の回数は $${atLeast?range(n-k+1,k).join(","):k}$ 回です。表を置く位置が違えば、別の結果です。`);
+}
+export function checkCoinList(atLeast:boolean):Q {
+ return q(m`硬貨を $2$ 回投げます。表が${atLeast?"少なくとも":"ちょうど"} $1$ 回出る結果を「表裏、裏表」と書きました。これで全部ですか。理由も答えなさい。`,
+  atLeast?"表表が抜けています。表が $2$ 回でも $1$ 回以上です。":"この二つです。表が $2$ 回の表表は含みません。",
+  "表表と裏裏は、それぞれ表が何回出た列ですか。",
+  m`表裏と裏表では表が $1$ 回、裏裏では $0$ 回です。表表の $2$ 回が「${atLeast?"少なくとも":"ちょうど"} $1$ 回」に含まれるかを比べます。`);
 }
 export function color(r:number,b:number,judgment=false):Q{
  const p=r/(r+b);
@@ -33,11 +45,12 @@ export function color(r:number,b:number,judgment=false):Q{
 }
 export function diceSum(target:number):Q{
  const pairs=range(6,1).flatMap(a=>range(6,1).filter(b=>a+b===target).map(b=>`(${a},${b})`));
- return checked(q(m`独立な公平な赤・白のさいころを $1$ 回ずつ投げます。和が $${target}$ になる確率を求め、「和の種類は等確率」としてよいかも説明しなさい。`,
+ const equal=m`赤の $6$ 通りは等確率で、赤がどの目でも白の $6$ 通りは等確率です。したがって $6\times6=36$ 組は等確率です。`;
+ return checked(q(m`公平な赤と白のさいころを $1$ 回ずつ投げます。赤の目は白の出方に影響しません。和が $${target}$ になる確率を求め、「和の種類は等確率」としてよいかも説明しなさい。`,
  m`$${f(pairs.length,36)}$。和の種類は等確率ではありません。和ごとに出目の組の数が違います。`,
  "赤の目を一つずつ固定し、求める和になる白の目を探します。",
- m`等確率なのは順序付きの $36$ 組。条件に合う組は ${pairs.map(pair=>`$${pair}$`).join("、")} の $${pairs.length}$ 組なので $${reducedFraction(pairs.length,36)}$。和が $2$ の組は一つ、和が $7$ の組は六つで、和そのものは等確率ではありません。`,pairs.length/36),"sum",[target],[
- {title:"等確率の全体",text:m`赤と白を区別した順序付きの組は $6\times6=36$ 通りです。独立な公平なさいころなので、各組は等確率です。`},
+ equal+m`条件に合う組は ${pairs.map(pair=>`$${pair}$`).join("、")} の $${pairs.length}$ 組なので $${reducedFraction(pairs.length,36)}$。和が $2$ の組は一つ、和が $7$ の組は六つで、和そのものは等確率ではありません。`,pairs.length/36),"sum",[target],[
+ {title:"等確率の全体",text:equal},
  {title:"求める和の組",text:m`条件に合うのは ${pairs.map(pair=>`$${pair}$`).join("、")} の $${pairs.length}$ 組です。`},
  {title:"割合を求める",text:m`和が $2$ になるのは一組、和が $7$ になるのは六組。同じ確率で起こるのは和ではなく出目の組です。`,tex:reducedFraction(pairs.length,36)}
  ]);
@@ -62,18 +75,24 @@ export function card(n:number,k:number):Q{
  ]);
 }
 export function noHeads(n:number):Q{
- return checked(q(m`公平な硬貨を独立に $${n}$ 回投げます。少なくとも $1$ 回表が出る確率を求めなさい。`,m`$${f(2**n-1,2**n)}$。`,
+ const opposite=n===2?m`表表、表裏、裏表、裏裏の $4$ 列のうち、表が一度も出ないのは裏裏だけです。`:
+  m`各回に表と裏があるので全 $2^{${n}}=${2**n}$ 列。そのうち表が一度も出ないのは全部裏の $1$ 列です。`;
+ return checked(q(m`公平な硬貨を $${n}$ 回投げます。前の結果は次の出方に影響しません。少なくとも $1$ 回表が出る確率を求めなさい。`,m`$${f(2**n-1,2**n)}$。`,
  "求める事象の反対は、表が一度も出ないことです。",
- m`等確率の列は $2^{${n}}=${2**n}$ 通り。そのうち全部裏の一列だけを除きます。$1-\frac1{${2**n}}=${f(2**n-1,2**n)}$。`,1-1/2**n),"heads",[n],[
- {title:"反対の事象",text:m`等確率の列は $2^{${n}}=${2**n}$ 通り。そのうち「全部裏」は一列なので、確率は $\frac1{${2**n}}$ です。`},
- {title:"全体から引く",text:"「少なくとも一回表」と「全部裏」は重ならず、合わせると全体になるため、1から引きます。",tex:m`1-\frac1{${2**n}}=${f(2**n-1,2**n)}`}
+ opposite+m`どの列も等確率なので、$1-\frac1{${2**n}}=${f(2**n-1,2**n)}$。`,1-1/2**n),"heads",[n],[
+ {title:"反対の事象",text:opposite},
+ {title:"全体から引く",text:m`各列は等確率なので、全部裏の確率 $\frac{1}{${2**n}}$ だけを $1$ から引きます。`,tex:m`1-\frac1{${2**n}}=${f(2**n-1,2**n)}`}
  ]);
 }
-export function certain(k:number,impossible:boolean):Q{
- return q(m`公平なさいころを $1$ 回投げます。「目が $${k}$ ${impossible?"以上":"以下"}」の確率と理由を答えなさい。`,
- impossible?"$0$。当てはまる目がありません。":"$1$。どの目も当てはまります。",
- "起こり得る一から六の目を、すべて確かめます。",
- impossible?m`$1$ から $6$ のどの目も $${k}$ 以上ではないので $\frac06=0$。`:m`$1$ から $6$ のすべての目が $${k}$ 以下なので $\frac66=1$。`);
+export function dieBound(k:number,op:"以上"|"以下"|"未満"|"より大きい"):Q{
+ const values=range(6,1).filter(v=>op==="以上"?v>=k:op==="以下"?v<=k:op==="未満"?v<k:v>k);
+ const reason=values.length===0?m`条件に合う目はありません。`:
+  values.length===6?m`どの目も条件を満たします。`:m`条件に合うのは $${values.join(",")}$ だけです。`;
+ const decision=m`出る目は $1$ から $6$。${reason}確率は $${reducedFraction(values.length,6)}$ です。`;
+ return solved(m`公平なさいころを $1$ 回投げます。「目が $${k}$ ${op}」の確率と理由を答えなさい。`,
+  decision,
+  op==="以上"||op==="以下"?m`「${op}」には $${k}$ も含みます。`:m`「${op}」には $${k}$ を含みません。`,
+  decision);
 }
 export function union(n:number,a:number,b:number):Q{
  const aa=range(n,1).filter(x=>x%a===0),bb=range(n,1).filter(x=>x%b===0),both=aa.filter(x=>bb.includes(x)),u=aa.length+bb.length-both.length;
@@ -86,25 +105,55 @@ export function union(n:number,a:number,b:number):Q{
  ]);
 }
 export function disjoint(n:number,a:number,b:number):Q{
- const both=range(n,1).filter(x=>x%a===0&&x%b===0);
- return q(m`番号 $1$ から $${n}$ のカードを等確率で $1$ 枚選びます。$A$ を「$${a}$ の倍数」、$B$ を「$${b}$ の倍数」とします。二つの事象は排反ですか。理由も答えなさい。`,
- both.length?m`排反ではありません。$${both.join(",")}$ が両方に含まれます。`:"排反です。両方に含まれる番号がありません。",
- "二つの条件を同時に満たす番号があるか探します。",
- m`範囲内の共通する倍数を調べます。${both.length?`$${both.join(",")}$ があるので同時に起こり得ます。`:"一つもないので同時には起こりません。"}排反とは、共通する結果がないことです。`);
+ const least=a*b/gcd(a,b),both=range(n,1).filter(x=>x%least===0);
+ const decision=both.length?m`$${both.join(",")}$ が両方に含まれるので、排反ではありません。`:
+  m`最小公倍数は $${least}$。$${n}$ 以下に共通の倍数がないので、排反です。`;
+ return solved(m`番号 $1$ から $${n}$ のカードを等確率で $1$ 枚選びます。$A$ を「$${a}$ の倍数」、$B$ を「$${b}$ の倍数」とします。二つの事象は排反ですか。理由も答えなさい。`,
+  decision,"二つの条件を同時に満たす番号があるか探します。",decision);
 }
-export function successive(r:number,b:number,replace:boolean,different=false):Q{
- const n=r+b,num=different?2*r*b:r*(replace?r:r-1),den=n*(replace?n:n-1);
- return checked(q(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から $1$ 個ずつ $2$ 回引きます。毎回、残っている各玉を等確率で選びます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。${different?"二個の色が異なる":"二個とも赤になる"}確率を求めなさい。`,m`$${f(num,den)}$。`,
+const fractionTex=(part:number,total:number)=>m`\frac{${part}}{${total}}`;
+const drawCaption={red:"赤から赤へ",mixed:"色が異なる二つの経路","mixed-out":"最初の玉を戻さないとき",return:"赤玉を戻す","keep-out":"赤玉を戻さない"};
+export function drawExample(bag:Bag,mode:DrawTask["mode"]){
+ const task={...bag,mode};
+ const {replace,mixed,total,numerator,denominator,branches,selected}=drawPaths(task);
+ const {red:r,blue:b}=task,afterRed=branches[0].remaining,afterBlue=branches[1].remaining;
+ const first=m`赤玉 $${r}$ 個、青玉 $${b}$ 個の袋から、毎回どの玉も等確率で $1$ 個ずつ $2$ 回引きます。`;
+ const prompt=first+(replace?"最初の玉を戻して混ぜるとき、":"最初の玉を戻さないとき、")+(mixed?"色が異なる確率は？":"二つとも赤の確率は？");
+ const text=mixed?m`赤・青は $${fractionTex(r,total)}\times${fractionTex(afterRed.blue,afterRed.total)}$、青・赤は $${fractionTex(b,total)}\times${fractionTex(afterBlue.red,afterBlue.total)}$。二つの経路は重ならないので足します。`:
+  (replace?"赤玉を戻すと、再び":"赤玉を取り出すと、残りは")+m`$${afterRed.total}$ 個のうち $${afterRed.red}$ 個が赤です。`;
+ const tex=mixed?selected.map(path=>drawFraction(path.ways,denominator)).join("+"):
+  m`${drawFraction(r,total)}\times${drawFraction(afterRed.red,afterRed.total)}`;
+ const steps:Step[]=[{title:"",text,tex:m`${tex}=${f(numerator,denominator)}`,drawing:{kind:"draw-tree",task}}];
+ return {title:drawCaption[mode],prompt,steps};
+}
+
+export function successive(r:number,b:number,mode:DrawTask["mode"]):Q{
+ const task={red:r,blue:b,mode};
+ const {total:n,replace,mixed:different,branches,numerator:num,denominator:den,selected}=drawPaths(task);
+ const afterRed=branches[0].remaining,afterBlue=branches[1].remaining;
+ const prompt=(r:number,b:number)=>m`赤玉 $${r}$ 個、青玉 $${b}$ 個から $1$ 個ずつ $2$ 回引きます。毎回、残っている各玉を等確率で選びます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。${different?"二個の色が異なる":"二個とも赤になる"}確率を求めなさい。`;
+ const redFirst=fractionTex(r,n),blueFirst=fractionTex(b,n);
+ const redBlue=m`${redFirst}\times${fractionTex(afterRed.blue,afterRed.total)}`;
+ const blueRed=m`${blueFirst}\times${fractionTex(afterBlue.red,afterBlue.total)}`;
+ const redRed=m`${redFirst}\times${fractionTex(afterRed.red,afterRed.total)}`;
+ const remaining=m`最初が赤の確率は $${redFirst}$。赤を引${replace?"いて戻した":"いた"}後、赤は $${afterRed.red}$ 個、全体は $${afterRed.total}$ 個です。`;
+ const drawing={kind:"draw-tree" as const,task};
+ const item=checked(q(prompt(r,b),m`$${f(num,den)}$。`,
  different?"赤の後に青、青の後に赤という二経路を別々に求めて足します。":replace?"戻すので、二回目の全体も赤の数も元に戻ります。":"一回目が赤の枝では、全体も赤も一個ずつ減ります。",
- different?m`赤青は $\frac{${r}}{${n}}\times\frac{${b}}{${replace?n:n-1}}$、青赤は $\frac{${b}}{${n}}\times\frac{${r}}{${replace?n:n-1}}$。この二経路は重ならないので足し、$${f(num,den)}$。`:
- m`最初が赤の確率は $\frac{${r}}{${n}}$。赤を引${replace?"いて戻した":"いた"}後、赤は $${replace?r:r-1}$ 個、全体は $${replace?n:n-1}$ 個。経路に沿って掛け、$\frac{${r}}{${n}}\times\frac{${replace?r:r-1}}{${replace?n:n-1}}=${f(num,den)}$。`,num/den),"successive",[r,b,+replace,+different],different?[
- {title:"赤の後に青",text:m`最初が赤だった後、青は $${b}$ 個、全体は $${replace?n:n-1}$ 個です。`,tex:m`\frac{${r}}{${n}}\times\frac{${b}}{${replace?n:n-1}}=${f(r*b,den)}`},
- {title:"青の後に赤",text:m`最初が青だった後、赤は $${r}$ 個、全体は $${replace?n:n-1}$ 個です。`,tex:m`\frac{${b}}{${n}}\times\frac{${r}}{${replace?n:n-1}}=${f(r*b,den)}`},
- {title:"二経路を合わせる",text:"赤青と青赤は同時には起こらないため、確率を足します。",tex:m`${f(r*b,den)}+${f(r*b,den)}=${f(num,den)}`}
+ different?m`赤青は $${redBlue}$、青赤は $${blueRed}$。この二経路は重ならないので足し、$${f(num,den)}$。`:
+ remaining+m`経路に沿って掛け、$${redRed}=${f(num,den)}$。`,num/den),"successive",[r,b,+replace,+different],different?[
+  {title:replace?"赤を戻してから青":"赤を戻さずに青",text:m`二回目に引く前、青は $${afterRed.blue}$ 個、全体は $${afterRed.total}$ 個です。`,tex:m`${redBlue}=${fractionTex(selected[0].ways,den)}`},
+  {title:replace?"青を戻してから赤":"青を戻さずに赤",text:m`二回目に引く前、赤は $${afterBlue.red}$ 個、全体は $${afterBlue.total}$ 個です。`,tex:m`${blueRed}=${fractionTex(selected[1].ways,den)}`},
+  {title:replace?"玉を戻す場合":"玉を戻さない場合",text:"赤・青と青・赤は同時に起きないので、確率を足します。",tex:m`${fractionTex(selected[0].ways,den)}+${fractionTex(selected[1].ways,den)}=${f(num,den)}`,drawing},
  ]:[
- {title:"最初が赤の後",text:m`最初が赤の確率は $\frac{${r}}{${n}}$。赤を引${replace?"いて戻した":"いた"}後、赤は $${replace?r:r-1}$ 個、全体は $${replace?n:n-1}$ 個です。`},
- {title:"一経路の確率",text:"二つ目には、最初が赤だった後での赤の割合を掛けます。",tex:m`\frac{${r}}{${n}}\times\frac{${replace?r:r-1}}{${replace?n:n-1}}=${f(num,den)}`}
+  {title:"最初に赤を引いた後",text:remaining,...(mode==="red"?{}:{drawing})},
+  {title:replace?"赤を戻す場合":"赤を戻さない場合",text:"最初が赤の確率に、その後も赤を引く確率を掛けます。",tex:m`${redRed}=${f(num,den)}`,...(mode==="red"?{drawing}:{})}
  ]);
+ // Interchanging the two colors changes neither the event nor the two
+ // products for "different colors". A red-red event is asymmetric.
+ if(different&&r<b)item.sameCalculation=prompt(b,r);
+ if(different&&r>b)item.reserveDuringRepair=[prompt(b,r)];
+ return item;
 }
 export function independent(k:number,j:number):Q{
  const a=range(6,1).filter(x=>x>=k).length,b=range(6,1).filter(x=>x%j===0).length;
@@ -116,13 +165,34 @@ export function independent(k:number,j:number):Q{
  {title:"独立な二条件",text:"二つの試行は独立と与えられているので、確率を掛けます。",tex:m`\frac{${a}}6\times\frac{${b}}6=${f(a*b,36)}`}
  ]);
 }
+function afterFirst(r:number,b:number,replace:boolean,text:string):Step[]{
+ return [{title:"",text,drawing:{kind:"trial-cases",task:{mode:replace?"return":"keep-out",red:r,blue:b}}}];
+}
+const drawCondition=(r:number,b:number,replace:boolean)=>
+ m`赤玉 $${r}$ 個、青玉 $${b}$ 個から、等確率で一個ずつ二回引きます。最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。`;
+function compareChances(r:number,b:number,replace:boolean){
+ const afterRed=afterDraw({red:r,blue:b},"red",replace);
+ const afterBlue=afterDraw({red:r,blue:b},"blue",replace);
+ const redChance=reducedFraction(afterRed.red,afterRed.total);
+ const blueChance=reducedFraction(afterBlue.red,afterBlue.total);
+ return replace?m`元の $${afterRed.total}$ 個に戻るので、どちらの後も次が赤の確率は $${redChance}$。最初の色に左右されず、独立です。`:
+  m`残りは $${afterRed.total}$ 個。次が赤の確率は、赤の後で $${redChance}$、青の後で $${blueChance}$。最初の色で変わるので、独立ではありません。`;
+}
 export function dependence(r:number,b:number,replace:boolean):Q{
- const n=r+b;
- return q(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から一個ずつ二回引きます。各回は残っている各玉から等確率で選び、最初の玉は${replace?"戻してよく混ぜます":"戻しません"}。二回の色は独立ですか。赤を引いた後と青を引いた後で比べなさい。`,
- replace?m`独立です。どちらの後も次が赤の確率は $${f(r,n)}$ です。`:m`独立ではありません。次が赤の確率は、赤の後 $${f(r-1,n-1)}$、青の後 $${f(r,n-1)}$ で異なります。`,
- "一回目の色ごとに、次の袋の中身を書きます。",
- replace?m`どちらの後も赤 $${r}$ 個、青 $${b}$ 個に戻ります。次の色の確率が変わらないので独立です。`:
- m`赤の後は赤 $${r-1}$ 個、青の後は赤 $${r}$ 個。どちらも全体 $${n-1}$ 個で、赤の割合が異なります。一回目の結果が次の確率を変えます。`);
+ const decision=compareChances(r,b,replace);
+ const item=solved(drawCondition(r,b,replace)+"二回の色は独立ですか。赤の後と青の後で比べなさい。",
+  decision,"一回目の色ごとに、次の袋の中身を書きます。",decision);
+ return {...item,steps:afterFirst(r,b,replace,decision),answerInSteps:true};
+}
+export function independenceExample({red:r,blue:b}:Bag){
+ const {prompt,working}=dependence(r,b,true);
+ return {title:"最初の色で確率は変わるか",prompt,steps:afterFirst(r,b,true,working)};
+}
+export function repetitionExample({red:r,blue:b}:Bag){
+ if(r+b<3)throw Error("Three draws require at least three balls");
+ return {title:"反復試行の公式を使えるか",
+  prompt:m`赤玉 $${r}$ 個、青玉 $${b}$ 個から、戻さずに $1$ 個ずつ等確率で引きます。$3$ 回のうち赤が $2$ 回出る確率に、反復試行の公式を使えますか。`,
+  steps:afterFirst(r,b,false,compareChances(r,b,false)+"反復試行の公式は使えません。")};
 }
 export function repeated(n:number,k:number,d:number):Q{
  const a=comb(n,k)*(d-1)**(n-k),b=d**n;
@@ -134,11 +204,21 @@ export function repeated(n:number,k:number,d:number):Q{
  {title:"同じ確率の列を集める",text:m`一列の確率 $${f((d-1)**(n-k),b)}$ に、列の数を掛けます。`,tex:m`${comb(n,k)}\times${f((d-1)**(n-k),b)}=${f(a,b)}`}
  ]);
 }
+const formulaQuestion="赤がちょうど一回出る確率に、反復試行の公式を使えますか。理由も答えなさい。";
+const formulaHint="二回の試行は独立か、赤の確率は同じかを確かめます。";
 export function repeatAllowed(r:number,b:number,replace:boolean):Q{
- return q(m`赤玉 $${r}$ 個、青玉 $${b}$ 個から、${replace?"毎回戻してよく混ぜ":"戻さず"}、各玉を等確率で二回引きます。赤がちょうど一回出る確率に、毎回同じ成功確率の反復試行の公式を使えますか。理由も答えなさい。`,
- replace?"使えます。袋の中身が毎回同じで、各回の抽出は独立だからです。":"そのままでは使えません。最初の色により、二回目の赤の割合が変わるからです。",
- "各回の成功確率は同じか、前の結果に左右されないかを確かめます。",
- dependence(r,b,replace).working+" 反復試行の公式は、独立で、各回の成功確率が同じという条件の下で用います。");
+ const decision=compareChances(r,b,replace)+
+  (replace?"毎回同じ確率なので公式を使えます。":"独立性が必要なこの公式は使えません。");
+ const item=solved(drawCondition(r,b,replace)+formulaQuestion,
+  decision,formulaHint,decision);
+ return {...item,steps:afterFirst(r,b,replace,decision),answerInSteps:true};
+}
+export function twoBags(r:number,b:number,s:number,c:number):Q{
+ const same=r*c===s*b;
+ const decision=m`赤を引く確率は $A$ で $${reducedFraction(r,r+b)}$、$B$ で $${reducedFraction(s,s+c)}$。`+
+  (same?"独立で、赤の確率も同じなので使えます。":"独立でも、赤の確率が違うので使えません。");
+ return solved(m`袋 $A$ には赤玉 $${r}$ 個と青玉 $${b}$ 個、袋 $B$ には赤玉 $${s}$ 個と青玉 $${c}$ 個があります。各袋から独立に、どの玉も等確率で一個ずつ引きます。`+formulaQuestion,
+  decision,formulaHint,decision);
 }
 export function conditional(n:number,k:number,lower=true):Q{
  const remaining=range(n,1).filter(x=>lower?x>=k:x<=k),good=remaining.filter(x=>x%2===0);
@@ -150,11 +230,13 @@ export function conditional(n:number,k:number,lower=true):Q{
  {title:"条件後の割合",text:"残ったカードも一枚ずつ等確率なので、その中での割合を求めます。",tex:reducedFraction(good.length,remaining.length)}
  ]);
 }
-export function conditionImpossible(n:number,k:number):Q{
- return q(m`番号 $1$ から $${n}$ のカードを一枚選びます。「番号が $${k}$」という条件の下で偶数になる確率を、条件付き確率の式で求められますか。`,
- "求められません。この条件の確率は$0$で、分母が$0$になるため定義されません。",
- "条件に当てはまるカードが一枚でもあるか確認します。",
- m`$${k}$ のカードはないので条件事象 $A$ は空です。$P(A)=0$ だから、$\frac{P(A\cap B)}{P(A)}$ は定義できません。確率が$0$であるという答案とは違います。`);
+export function conditionCard(n:number,k:number):Q{
+ const exists=1<=k&&k<=n,even=k%2===0;
+ const decision=exists?
+  m`条件に合うのは $${k}$ の一枚です。${even?"この一枚は偶数です":"これは奇数で、偶数は一枚もありません"}。残した一枚を分母にすると、確率は $\frac{${even?1:0}}{1}=${even?1:0}$ です。`:
+  m`$${k}$ のカードはありません。条件の確率が $0$ で、分母が $0$ になるため定義できません。`;
+ return solved(m`番号 $1$ から $${n}$ のカードが一枚ずつあります。等確率で一枚選びます。番号が $${k}$ という条件の下で、偶数の確率を求めなさい。定義できない場合は理由を答えなさい。`,
+  decision,"まず条件に合うカードを残し、その中に偶数が何枚あるかを調べます。",decision);
 }
 export function multiplication(a:number,b:number,c:number,d:number):Q{
  return checked(q(m`$P(A)=${f(a,b)}$、$P_A(B)=${f(c,d)}$ です。$A$ と $B$ がともに起こる確率を求めなさい。`,
@@ -173,25 +255,41 @@ export function independenceEvents(a:number,b:number,opposite=false):Q{
  m`$P(A)=${f(aa.length,6)},P(B)=${f(bb.length,6)}$。共通する目は $${both.length}$ 個なので $P(A\cap B)=${f(both.length,6)}$。排反は共通部分が空という条件、独立は $P(A\cap B)=P(A)P(B)$ という条件で、別々に調べます。`);
 }
 export function posterior(r:number,b:number,w:number,total:number):Q{
- const a=w*r,bb=(total-w)*b,den=a+bb;
- return checked(q(m`箱 $A$ には赤 $${r}$ 個・青 $${b}$ 個、箱 $B$ には赤 $${b}$ 個・青 $${r}$ 個があります。箱 $A$ を選ぶ確率は $${f(w,total)}$、箱 $B$ は $${f(total-w,total)}$ です。選んだ箱から各玉を等確率で一個引き、赤でした。箱 $A$ を選んだ確率を求めなさい。`,
- m`$${f(a,den)}$。`,"赤と分かったので、赤に至る二経路だけを残します。$A$ から赤になる確率を、二経路の確率の合計で割ります。",
- m`$A$ から赤は $${f(w,total)}\times${f(r,r+b)}=${f(a,total*(r+b))}$、$B$ から赤は $${f(total-w,total)}\times${f(b,r+b)}=${f(bb,total*(r+b))}$。赤全体はその和 $${f(den,total*(r+b))}$。条件後の割合は $\dfrac{${f(a,total*(r+b))}}{${f(den,total*(r+b))}}=${f(a,den)}$。`,a/den),"posterior",[r,b,w,total],[
- {title:"箱Aから赤",text:m`箱 $A$ を選ぶ確率に、その箱で赤を引く割合を掛けます。`,tex:m`${f(w,total)}\times${f(r,r+b)}=${f(a,total*(r+b))}`},
- {title:"箱Bから赤",text:m`箱 $B$ の経路も、箱を選ぶ重みを含めます。`,tex:m`${f(total-w,total)}\times${f(b,r+b)}=${f(bb,total*(r+b))}`},
- {title:"赤だった経路の全体",text:"二つの経路は重ならないので、その確率を足します。",tex:m`${f(a,total*(r+b))}+${f(bb,total*(r+b))}=${f(den,total*(r+b))}`},
- {title:"その中の箱A",text:m`赤だった経路全体の確率を分母、箱 $A$ から赤だった確率を分子にします。`,tex:m`\dfrac{${f(a,total*(r+b))}}{${f(den,total*(r+b))}}=${f(a,den)}`}
- ]);
+ const task={redA:r,redB:b,weightA:w,weightB:total-w};
+ const {fromA:a,fromB:bb,red:den,all}=redPaths(task);
+ // Count in units of 1/all until conditioning. Reducing the two
+ // fractions early hides the connection between the dots and the sum.
+ const portion=(count:number,of=all)=>m`\frac{${count}}{${of}}`;
+ const steps:NonNullable<Q["steps"]>=[
+  {title:"",text:m`箱 $A$ を選ぶ確率に、その箱で赤を引く確率を掛けます。`,
+    tex:m`${f(w,total)}\times${portion(r,r+b)}=${portion(a)}`},
+  {title:"",text:m`箱 $B$ を選び、赤を引く確率も求めます。`,
+    tex:m`${f(total-w,total)}\times${portion(b,r+b)}=${portion(bb)}`},
+  {title:"",text:"赤を引く二つの経路は重ならないので、確率を足します。",
+    tex:m`${portion(a)}+${portion(bb)}=${portion(den)}`},
+  {title:"",text:m`丸一つが確率 $${portion(1)}$ です。赤だけを残し、箱 $A$ の分を数えます。`,
+    tex:m`\dfrac{${a}}{${a}+${bb}}=${reducedFraction(a,den)}`,
+    drawing:{kind:"posterior",task}},
+ ];
+ const prompt=m`箱 $A$ には赤 $${r}$ 個・青 $${b}$ 個、箱 $B$ には赤 $${b}$ 個・青 $${r}$ 個があります。箱 $A$ を選ぶ確率は $${f(w,total)}$、箱 $B$ は $${f(total-w,total)}$ です。選んだ箱から各玉を等確率で一個引き、赤でした。箱 $A$ を選んだ確率を求めなさい。`;
+ const working=steps.map(step=>{
+   const text=step.drawing?m`確率 $${portion(1)}$ を一つ分とすると、赤の $${den}$ 個分のうち $${a}$ 個分が箱 $A$ からです。`:step.text;
+   return m`${text} $${step.tex}$。`;
+ }).join("\n");
+ return checked(q(prompt,m`$${f(a,den)}$。`,"「赤だった」と分かると、どの経路を分母に残せますか。",working,a/den),"posterior",[r,b,w,total],steps);
 }
 export function expectation(prize:number,a:number,b:number,cost=0):Q{
  const val=prize*a/b-cost;
- return checked(q(m`仮想のくじで、$${f(a,b)}$ の確率で $${prize}$ 円、それ以外は$0$円を受け取ります。${cost?m`参加費は $${cost}$ 円です。利益（受取額から参加費を引いた額）`:"受取額"}の期待値を求めなさい。${cost?"損をする確率と、期待値の額を必ず得るかも答えなさい。":""}`,
+ const prompt=cost
+  ?m`参加費 $${cost}$ 円のくじは、確率 $${f(a,b)}$ で $${prize}$ 円が当たり、外れは $0$ 円です。利益（受取額から参加費を引いた額）の期待値と、損をする確率を求めなさい。利益は毎回、期待値と同じですか。`
+  :m`仮想のくじで、$${f(a,b)}$ の確率で $${prize}$ 円、それ以外は$0$円を受け取ります。受取額の期待値を求めなさい。`;
+ return checked(q(prompt,
  m`$${f(prize*a-cost*b,b)}$ 円。`+(cost?m`損をする確率は $${f(b-a,b)}$。この期待利益を毎回必ず得るわけではありません。`:""),
  cost?"受取額の平均から費用を引きます。当たらないときの利益も考えます。":"受け取る額に、それが起こる確率を掛けて足します。",
  m`受取額の期待値は $${prize}\times${f(a,b)}+0\times${f(b-a,b)}=${f(prize*a,b)}$ 円。`+(cost?m`費用を引いて $${f(prize*a,b)}-${cost}=${f(prize*a-cost*b,b)}$ 円。外れると $${cost}$ 円の損です。期待値は一回の結果の保証ではありません。`:""),val),"expectation",[prize,a,b,cost],cost?[
  {title:"受取額の期待値",text:"受取額にその確率を掛けて足します。",tex:m`${prize}\times${f(a,b)}+0\times${f(b-a,b)}=${f(prize*a,b)}`},
- {title:"費用を引く",text:m`参加費 $${cost}$ 円は、どの結果でも払うため、期待値からそのまま引けます。`,tex:m`${f(prize*a,b)}-${cost}=${f(prize*a-cost*b,b)}`},
- {title:"一回の利益と比べる",text:m`実際の利益は、当たりで $${prize-cost}$ 円、外れで $-${cost}$ 円。損をする確率は $${f(b-a,b)}$ です。期待利益は、確率で重みを付けた平均です。毎回得る額ではありません。`}
+ {title:"費用を引く",text:m`必ず払う参加費 $${cost}$ 円は、受取額の期待値から引きます。`,tex:m`${f(prize*a,b)}-${cost}=${f(prize*a-cost*b,b)}`},
+ {title:"一回の利益と比べる",text:m`利益は当たりで $${prize-cost}$ 円、外れで $-${cost}$ 円。どちらも期待値の $${f(prize*a-cost*b,b)}$ 円とは違います。損は外れだけで、確率は $${f(b-a,b)}$ です。`}
  ]:[
  {title:"値と確率を合わせる",text:m`受取額 $${prize}$ 円の確率は $${f(a,b)}$、$0$ 円の確率は $${f(b-a,b)}$ です。`},
  {title:"期待値",text:"対応する額と確率を掛けて足します。単位は円です。",tex:m`${prize}\times${f(a,b)}+0\times${f(b-a,b)}=${f(prize*a,b)}`}
@@ -206,9 +304,13 @@ export function threeValues(a:number,b:number):Q{
  {title:"期待値",text:"対応する得点と確率を掛けて足します。単位は点です。",tex:m`0\times\frac12+${a}\times\frac13+${b}\times\frac16=${f(num,6)}`}
  ]);
 }
-export function compare(a:number):Q{
- return q(m`仮想の二つのくじで、$A$ は必ず $${a}$ 円、$B$ は確率 $\frac12$ で$0$円、確率 $\frac12$ で $${2*a}$ 円を受け取ります。費用はありません。期待値を比べ、「どちらも毎回同じ額を得る」といえるか答えなさい。`,
- m`期待値はどちらも $${a}$ 円。同じなのは平均で、毎回の受取額ではありません。`,
- "平均を計算した後、それぞれで実際に出る額を書きます。",
- m`$A$ は $${a}$ 円。$B$ は $0\times\frac12+${2*a}\times\frac12=${a}$ 円。一方、$B$ の実際の結果は$0$円か $${2*a}$ 円なので、平均の一致は結果の一致ではありません。`);
+export function compare(fixed:number,high:number,fixedFirst:boolean):Q{
+ const [sure,lottery]=fixedFirst?["A","B"]:["B","A"];
+ const guaranteed=m`必ず $${fixed}$ 円を受け取ります`,variable=m`$0$ 円か $${high}$ 円を半々の確率で受け取ります`;
+ const relation=fixed===high/2?"期待値は同じ":m`期待値は $${fixed>high/2?sure:lottery}$ の方が大きく`;
+ const conclusion=m`実際の額がいつも期待値と一致するのは $${sure}$ だけです。`;
+ const decision=m`$${sure}$ の期待値は $${fixed}$ 円。$${lottery}$ は $0\times\frac12+${high}\times\frac12=${high/2}$ 円です。`+
+  (fixed===high/2?relation+"です。":relation+"、")+conclusion;
+ return solved(m`くじ $A$ は${fixedFirst?guaranteed:variable}。くじ $B$ は${fixedFirst?variable:guaranteed}。二つの期待値を比べ、期待値どおりの額を必ず受け取れるくじを答えなさい。`,
+  decision,"期待値を計算し、実際に受け取れる額と比べます。",decision);
 }

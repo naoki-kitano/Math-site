@@ -24,6 +24,124 @@ const hill = (x: number) => x * exp(-x),
   hillSlope = (x: number) => (1 - x) * exp(-x);
 const hillWindow: Window = [-0.22, 3.65, -0.15, 0.6];
 
+function normalTurn(): Scene & {duration: number} {
+  const title = "接点を中心に直角に回す";
+  const frames = [
+    m`接点 $P$ から、右に $2$、上に $3$ 進むとします。接線の傾きは $\dfrac32$ です。`,
+    m`反時計回りに $90^\circ$ 回すと、上に $2$、左に $3$。法線の傾きは $\dfrac{2}{-3}=-\dfrac23$ です。`,
+  ];
+  // A rigid turn keeps both lengths. In SVG the vertical coordinate increases
+  // downwards, so the turn from (2,3) to (-3,2) has a negative angle.
+  const u = 12 / Math.sqrt(13);
+  return {
+    title, frames, duration: 1300,
+    draw: (position) => {
+      const t = clamp(position);
+      const start = t === 0, finish = t === 1;
+      return (
+        <Picture label={start ? "接線上で右に2、上に3" : finish ? "法線上で上に2、左に3" : title}>
+          <g transform="translate(151 124)">
+            <line x1="-30" y1="45" x2="72" y2="-108" stroke={slate} strokeWidth="2"/>
+            {finish && <g data-normal-perpendicular="">
+              <line x1="45" y1="30" x2="-108" y2="-72" stroke={slate} strokeWidth="2"/>
+              <path d={`M${2*u} ${-3*u} l${3*u} ${2*u} l${-2*u} ${3*u}`}
+                stroke={slate} strokeWidth="1.5" fill="none"/>
+            </g>}
+            <g data-normal-turn="" transform={`rotate(${-90*t})`}>
+              <path d="M0 0 H60 V-90 Z" fill={ink} fillOpacity=".07"/>
+              <line x2="60" y2="-90" stroke={slate} strokeWidth="2.5"/>
+              <g fill={ink}>
+                <path d="M0 0 H51" stroke={ink} strokeWidth="3"/>
+                <path d="M60 0 L49 -5 V5 Z"/>
+              </g>
+              <g fill={gold}>
+                <path d="M60 -3 V-81" stroke={gold} strokeWidth="3"/>
+                <path d="M60 -90 L55 -79 H65 Z"/>
+              </g>
+            </g>
+            <circle r="4" fill={slate} stroke="white" strokeWidth="1.3"/>
+          </g>
+          <MathLabel x={152} y={146} tex="P" width={22} size={16}/>
+          <text x="252" y="28" textAnchor="middle" fontSize="16" fill={slate}>接線</text>
+          {finish && <text x="31" y="40" textAnchor="middle" fontSize="16" fill={slate}>法線</text>}
+          {(start || finish) && <>
+            <MathLabel x={start ? 182 : 131} y={start ? 140 : 85}
+              tex={m`{\color{${ink}}+2}`} width={36} size={16}/>
+            <MathLabel x={start ? 232 : 106} y={start ? 80 : 45}
+              tex={m`{\color{${gold}}${start ? "+3" : "-3"}}`} width={36} size={16}/>
+          </>}
+        </Picture>
+      );
+    },
+  };
+}
+
+function inverseTangent(): Scene & {duration: number} {
+  const title = "接線の横と縦を入れ替える";
+  // The triangle is on the tangent y=4x-4, not a secant of the parabola.
+  // A fold on y=x fixes the midpoint of (x,y) and its reflection. Both
+  // axes must have the same scale for the exchanged lengths to be legible.
+  const scale = 27, X = (x: number) => 26 + scale * x, Y = (y: number) => 155 - scale * y;
+  const curve = (inverse: boolean) => Array.from({length:81},(_,i) => {
+    const x = 0.02 + (Math.sqrt(5) - 0.02) * i / 80;
+    return inverse ? `${X(x*x)},${Y(x)}` : `${X(x)},${Y(x*x)}`;
+  }).join(" ");
+  const square = curve(false), inverse = curve(true);
+  return {
+    title,
+    frames: [
+      m`$f(x)=x^2$（$x>0$）の点 $(2,4)$ で接線を引きます。接線上で右に $1$ 進むと、上に $4$ 進みます。`,
+      m`直線 $y=x$ で折り返すと、逆関数 $g$ の点 $(4,2)$ に移ります。横と縦が入れ替わり、傾きは $\frac14$ です。`,
+    ],
+    duration: 1300,
+    draw: (t) => {
+      const phase = (1-Math.cos(Math.PI*t))/2;
+      const fold = (x:number,y:number) => ({
+        x: X(mix(x,y,phase)), y: Y(mix(y,x,phase)),
+      });
+      const p=fold(2,4), a=fold(1.125,.5), b=fold(2.125,.5), c=fold(2.125,4.5);
+      const labels=clamp(1-6*Math.min(t,1-t));
+      const dx=251+17*Math.sin(Math.PI*t), dy=251-17*Math.sin(Math.PI*t);
+      const xLabel=202;
+      return (
+        <Picture label={title}>
+          <path d="M10 155H173 M26 165V8" fill="none" stroke="#9bafbe" />
+          <path d="M26 155L161 20" fill="none" stroke={slate} strokeDasharray="4 4"/>
+          <MathLabel tex="x" x={174} y={164} width={24} />
+          <MathLabel tex="y" x={36} y={12} width={24} />
+          {[2,4].map(k=><g key={k}>
+            <MathLabel tex={String(k)} x={X(k)} y={167} width={22} />
+            <MathLabel tex={String(k)} x={12} y={Y(k)} width={22} />
+          </g>)}
+          <polyline points={square} stroke={slate} opacity={1-.72*phase} fill="none" strokeWidth="2"/>
+          <polyline points={inverse} stroke={slate} opacity={.28+.72*phase} fill="none" strokeWidth="2"/>
+          <path d={`M${p.x} 155V${p.y}H26`} fill="none" stroke="#9bafbe" strokeDasharray="2 3" opacity={labels}/>
+          <polygon points={`${a.x},${a.y} ${b.x},${b.y} ${c.x},${c.y}`} fill={ink} opacity=".09"/>
+          <line x1={a.x} y1={a.y} x2={c.x} y2={c.y} stroke="#102948" strokeWidth="2"/>
+          <line data-tangent-length="1" x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={ink} strokeWidth="4"/>
+          <line data-tangent-length="4" x1={b.x} y1={b.y} x2={c.x} y2={c.y} stroke={gold} strokeWidth="4"/>
+          <circle cx={p.x} cy={p.y} r="4.2" fill="#102948" stroke="white" strokeWidth="1.3"/>
+          <g opacity={labels}>
+            <MathLabel x={236} y={21} tex={t<.5?"f(2)=4":"g(4)=2"} width={136} size={17}/>
+            <MathLabel x={xLabel} y={59} tex={m`\Delta x=`} width={68} size={17} />
+            <MathLabel x={xLabel} y={94} tex={m`\Delta y=`} width={68} size={17} />
+            <MathLabel x={242} y={140} width={148} size={19}
+              tex={t<.5
+                ? m`f'(2)=\frac{\color{${gold}}4}{\color{${ink}}1}`
+                : m`g'(4)=\frac{\color{${ink}}1}{\color{${gold}}4}`} />
+          </g>
+          <g style={{color:ink}}>
+            <MathLabel x={dx} y={mix(59,94,phase)} tex="1" size={17} width={28}/>
+          </g>
+          <g style={{color:gold}}>
+            <MathLabel x={dy} y={mix(94,59,phase)} tex="4" size={17} width={28}/>
+          </g>
+        </Picture>
+      );
+    },
+  };
+}
+
 function strips(power: boolean): Scene {
   const title = power ? "正方形が広がるときの面積" : "積が増える二つの方向";
   const frames = power
@@ -442,31 +560,7 @@ export const derivativeOperations: OperationMap = {
     { xs: [0, 1], ys: [1], equal: true },
     (d, x) => d.line(0, 0, x, root(1 - x * x), slate, true),
   ),
-  "m3-inverse-derivative": graph(
-    "横の変化と縦の変化を交換する",
-    [
-      m`$y=x^2$（$x>0$）の $(2,4)$ で接線の傾きは $4$ です。接線上の横幅と高さを見ます。`,
-      m`逆関数では座標が入れ替わるので、$(4,2)$ では横と縦の変化も交換されます。傾きは $\frac14$ です。`,
-    ],
-    [-0.45, 5.15, -0.45, 5.15],
-    (d, t) => {
-      const p = (x: number, y: number): [number, number] => [
-        mix(x, y, t),
-        mix(y, x, t),
-      ];
-      return (
-        <>
-          {d.line(0, 0, 5, 5, slate, true)}
-          {d.curve(parabola, [0.03, 2.27], slate)}
-          {d.curve(root, [0.03, 5.15], ink)}
-          {d.path([p(1.7, 2.8), p(2.3, 5.2)], gold)}
-          {d.path([p(2, 4), p(2.2, 4), p(2.2, 4.8)], slate, true)}
-          {d.dot(...p(2, 4))}
-        </>
-      );
-    },
-    { xs: [2, 4], ys: [2, 4], equal: true },
-  ),
+  "m3-inverse-derivative": inverseTangent(),
   "m3-parametric-derivative": graph(
     "一つの時刻から横と縦の変化を測る",
     [
@@ -484,7 +578,7 @@ export const derivativeOperations: OperationMap = {
           {d.line(1, 1, x, 1, ink, true)}
           {d.line(x, 1, x, y, gold)}
           <MathLabel x={d.X((1 + x) / 2)} y={d.Y(1) + 18} tex={m`\Delta x`} width={50} />
-          <MathLabel x={Math.min(260, d.X(x) + 30)} y={d.Y((1 + y) / 2) - 16} tex={m`\Delta y`} width={50} />
+          <MathLabel x={d.X(x)+19} y={d.Y((1+y)/2)} tex={m`\Delta y`} width={50} />
           {d.line(1, 1, x, y, slate)}
           {d.dot(1, 1, ink)}
           {d.dot(x, y)}
@@ -523,34 +617,13 @@ export const derivativeOperations: OperationMap = {
     1,
     { xs: [0, 1, 2], ys: [-1, 1] },
   ),
-  "m3-normal-line": graph(
-    "接線の方向を直角に回す",
-    [
-      m`$y=e^x$ の $(0,1)$ で接線の傾きは $1$。この点を固定して方向を回します。`,
-      m`直角に回った方向の傾きは $-1$ です。同じ点を通る法線は $y=1-x$ です。`,
-    ],
-    [-1.6, 1.6, -0.7, 2.7],
-    (d, t) => {
-      const angle = Math.PI / 4 + (t * Math.PI) / 2,
-        dx = 2.5 * Math.cos(angle),
-        dy = 2.5 * Math.sin(angle);
-      return (
-        <>
-          {d.curve(exp, [-1.55, 1.1])}
-          {d.line(-2, -1, 2, 3, slate, true)}
-          {d.line(-dx, 1 - dy, dx, 1 + dy, gold)}
-          {d.dot(0, 1)}
-        </>
-      );
-    },
-    { xs: [-1, 0, 1], ys: [1, 2], equal: true },
-  ),
+  "m3-normal-line": normalTurn(),
   "m3-unknown-contact": graph(
     "接点を動かし、指定の点を通す",
     [
-      m`点 $(0,-1)$ を印にし、$y=x^2$ の接点を動かします。接点を $(a,a^2)$ とすると接線は $y=2ax-a^2$ です。`,
-      m`$a=-1$ で接線が印を通りました。この直線を破線で残し、反対側へ進みます。`,
-      m`$a=1$ でも印を通ります。条件は $-a^2=-1$ なので、接点はこの二つです。`,
+      m`点 $(0,-1)$ を固定し、$y=x^2$ の接点を動かします。接点が $(t,t^2)$ なら接線は $y=2tx-t^2$ です。`,
+      m`$t=-1$ で接線が指定点を通ります。この直線を破線で残します。`,
+      m`$t=1$ でも指定点を通ります。$x=0$ での高さが $-t^2=-1$ になるのは、この二つのときだけです。`,
     ],
     [-1.55, 1.65, -1.6, 2.65],
     (d, t) => {
@@ -689,25 +762,24 @@ export const derivativeOperations: OperationMap = {
   ),
   "m3-velocity-acceleration": "existing",
   "m3-optimization-model": "existing",
-  "m3-applications-check": tangent(
-    "区間の内側と両端を同じグラフで比べる",
+  "m3-applications-check": graph(
+    "接線の向きと両端の高さ",
     [
-      m`$f(x)=xe^{-x}$ を $0\le x\le2$ に限ります。両端と内部の $f'(x)=0$ の点が候補です。`,
-      m`$x=0,1,2$ の高さを比べると、最大は $x=1$、最小は左端 $x=0$ です。`,
+      m`$f(x)=(x+1)e^{-x}$ の $-1\le x\le1$ の部分です。左端では高さは $0$ で、接線は右上がりです。`,
+      m`$x=0$ で接線が水平になります。高さは $1$ です。`,
+      m`接線が右下がりになり、右端でも高さは正です。内部の候補と両端の高さを比べます。`,
     ],
-    [-0.24, 2.3, -0.12, 0.55],
-    hill,
-    hillSlope,
-    [0, 2],
-    0,
-    2,
-    { xs: [0, 1, 2] },
-    (d) => (
-      <>
-        {d.dot(0, 0, slate)}
-        {d.dot(1, hill(1), slate)}
-        {d.dot(2, hill(2), slate)}
-      </>
-    ),
+    [-1.32, 1.32, -.33, 1.36],
+    (d,t)=>{
+      const f=(x:number)=>(x+1)*exp(-x);
+      const x=t-1,y=f(x),slope=-x*exp(-x);
+      return <>
+        {d.curve(f,[-1,1])}
+        {[-1,0,1].map(a=><g key={a}>{d.dot(a,f(a),slate)}</g>)}
+        {d.line(-1.25,y+slope*(-1.25-x),1.25,y+slope*(1.25-x),gold)}
+        {d.dot(x,y)}
+      </>;
+    },
+    {xs:[-1,0,1],ys:[1]},
   ),
 };

@@ -1,4 +1,4 @@
-import {defineMathOneLesson,question as q} from "./math1-authoring";
+import {defineMathOneLesson,question as q,completedQuestion} from "./math1-authoring";
 const m=String.raw;
 
 export const collecting=defineMathOneLesson({
@@ -12,13 +12,13 @@ export const collecting=defineMathOneLesson({
   ],
   rule:m`足し算では同じ文字の部分の係数をまとめます。括弧の前の負号は、中のすべての項に作用します。`,
   examples:[
-    {id:"collect",guidedIds:["m1-like-terms-g-collect-v1"],title:"同じ次数の項をそろえる",prompt:m`$3x^2-2x+5x-x^2$ を簡単にしなさい。`,steps:[
-      {title:"文字の部分で組にする",text:m`二次の項は $3x^2,-x^2$、一次の項は $-2x,5x$ です。`},
-      {title:"係数を計算する",text:m`$(3-1)x^2+(-2+5)x=2x^2+3x$。$x^2$ と $x$ は一つにまとめません。`},
+    {id:"collect",guidedIds:["m1-like-terms-g-collect-v1"],title:"同類項が打ち消し合うとき",prompt:m`$3x^2-4x-3x^2+6x$ を簡単にしなさい。`,steps:[
+      {title:"",text:m`$x^2$ の項を隣に並べます。移すのは符号を含めた $-3x^2$ です。`,tex:m`3x^2-3x^2-4x+6x`,transfer:{"source":"3x^2-4x\\textcolor{#176c82}{-3x^2}+6x","target":"3x^2\\textcolor{#176c82}{-3x^2}-4x+6x","parts":[{"tex":"-3x^2","color":"#176c82"}]}},
+      {title:"",text:m`二次の項の係数は $3-3=0$。一次の項だけが残ります。`,tex:m`\cancel{3x^2}-\cancel{3x^2}-4x+6x=2x`},
     ]},
-    {id:"brackets",guidedIds:["m1-like-terms-g-brackets-v1"],title:"式全体を引く",prompt:m`$(4x+1)-(x-3)$ を簡単にしなさい。`,steps:[
-      {title:"引く括弧の各項を見る",text:m`$x-3$ 全体を引くので $-x+3$ になります。式は $4x+1-x+3$ です。`},
-      {title:"同類項をまとめる",text:m`$(4-1)x+(1+3)=3x+4$。定数も $1-3$ ではなく $1+3$ です。`},
+    {id:"brackets",guidedIds:["m1-like-terms-g-brackets-v1"],title:"括弧の中の順が違うとき",prompt:m`$(2x-5)-(3-4x)$ を簡単にしなさい。`,steps:[
+      {title:"",text:m`後ろの括弧全体に $-1$ を掛けます。$-4x$ を引くと $+4x$ です。`,tex:m`\begin{aligned}&2x-5-(\textcolor{#176c82}{3}\textcolor{#936114}{-4x})\\&=2x-5\textcolor{#176c82}{-3}\textcolor{#936114}{+4x}\end{aligned}`},
+      {title:"",text:m`$x$ の項どうし、定数どうしをまとめます。`,tex:m`(2+4)x-5-3=6x-8`},
     ]},
   ],
   supplements:[
@@ -31,30 +31,30 @@ export const collecting=defineMathOneLesson({
   ],
 },{
   ready:[
-    q("r-signed","signed",m`$-4+7$ を計算しなさい。`,m`$3$。`,m`正の側がどれだけ多いか比べます。`,m`$7-4=3$ だけ正の側が残ります。`),
+    completedQuestion("r-signed","signed",m`$-4+7$ を計算しなさい。`,m`$3$。`,m`正の側がどれだけ多いか比べます。`,m`$7-4=3$ だけ正の側が残ります。`),
     q("r-identify","identify",m`$3x,2x^2,-x$ の同類項の組と理由を答えなさい。`,m`$3x$ と $-x$。文字の部分が同じ $x$ だからです。`,m`係数ではなく文字と指数を比べます。`,m`$2x^2$ の文字の部分は $x^2$ なので、他の二つとは異なります。`),
   ],
   guided:[
-    q("g-collect","collect",m`$4x^2+3x-x^2-5x$ を簡単にしなさい。`,m`$3x^2-2x$。`,m`二次の項と一次の項を分けます。`,m`$(4-1)x^2+(3-5)x=3x^2-2x$。`),
-    q("g-brackets","brackets",m`$(5x+2)-(2x-1)$ を簡単にしなさい。`,m`$3x+3$。`,m`引く括弧は $-2x+1$ になります。`,m`$5x+2-2x+1=3x+3$。`),
+    completedQuestion("g-collect","collect",m`$4x^2+3x-x^2-5x$ を簡単にしなさい。`,m`$3x^2-2x$。`,m`二次の項と一次の項を分けます。`,m`$(4-1)x^2+(3-5)x=3x^2-2x$。`),
+    completedQuestion("g-brackets","brackets",m`$(5x+2)-(2x-1)$ を簡単にしなさい。`,m`$3x+3$。`,m`引く括弧は $-2x+1$ になります。`,m`後ろの括弧の中の各項に $-1$ を掛けます。$5x+2-2x+1=3x+3$。`),
   ],
   practice:[
-    q("p-collect-a","collect",m`$5x+2x$ を簡単にしなさい。`,m`$7x$。`,m`$x$ の個数を足します。`,m`$(5+2)x=7x$。`),
-    q("p-collect-b","collect",m`$3x-8x$ を簡単にしなさい。`,m`$-5x$。`,m`係数の差を取ります。`,m`$(3-8)x=-5x$。`),
-    q("p-mixed","collect",m`$2x^2+4x-3x^2+x$ を簡単にしなさい。`,m`$-x^2+5x$。`,m`$x^2$ と $x$ を別々にまとめます。`,m`$(2-3)x^2+(4+1)x=-x^2+5x$。`),
-    q("p-cancel","collect",m`$3x^2+x-3x^2+2$ を簡単にしなさい。`,m`$x+2$。`,m`二次の項の係数の和を求めます。`,m`$(3-3)x^2+x+2=0x^2+x+2=x+2$。`),
-    q("p-brackets-a","brackets",m`$(6x+3)-(2x+1)$ を簡単にしなさい。`,m`$4x+2$。`,m`引く括弧の各項に $-1$ を掛け、$-2x-1$ にします。`,m`$6x+3-2x-1=4x+2$。`),
-    q("p-brackets-b","brackets",m`$(2x-5)-(4x-3)$ を簡単にしなさい。`,m`$-2x-2$。`,m`$-(4x-3)=-4x+3$ です。`,m`$2x-5-4x+3=-2x-2$。`),
-    q("p-fraction","collect",m`$\dfrac12x+\dfrac13x$ を簡単にしなさい。`,m`$\dfrac56x$。`,m`係数を通分して足します。`,m`$\left(\dfrac36+\dfrac26\right)x=\dfrac56x$。`),
+    completedQuestion("p-collect-a","collect",m`$5x+2x$ を簡単にしなさい。`,m`$7x$。`,m`$x$ の個数を足します。`,m`$(5+2)x=7x$。`),
+    completedQuestion("p-collect-b","collect",m`$3x-8x$ を簡単にしなさい。`,m`$-5x$。`,m`係数の差を取ります。`,m`$(3-8)x=-5x$。`),
+    completedQuestion("p-mixed","collect",m`$2x^2+4x-3x^2+x$ を簡単にしなさい。`,m`$-x^2+5x$。`,m`$x^2$ と $x$ を別々にまとめます。`,m`$(2-3)x^2+(4+1)x=-x^2+5x$。`),
+    completedQuestion("p-cancel","collect",m`$3x^2+x-3x^2+2$ を簡単にしなさい。`,m`$x+2$。`,m`二次の項の係数の和を求めます。`,m`$(3-3)x^2+x+2=0x^2+x+2=x+2$。`),
+    completedQuestion("p-brackets-a","brackets",m`$(6x+3)-(2x+1)$ を簡単にしなさい。`,m`$4x+2$。`,m`引く括弧の各項に $-1$ を掛け、$-2x-1$ にします。`,m`後ろの括弧の中の各項に $-1$ を掛けます。$6x+3-2x-1=4x+2$。`),
+    completedQuestion("p-brackets-b","brackets",m`$(2x-5)-(4x-3)$ を簡単にしなさい。`,m`$-2x-2$。`,m`$-(4x-3)=-4x+3$ です。`,m`後ろの括弧の中の各項に $-1$ を掛けます。$2x-5-4x+3=-2x-2$。`),
+    completedQuestion("p-fraction","collect",m`$\dfrac12x+\dfrac13x$ を簡単にしなさい。`,m`$\dfrac56x$。`,m`係数を通分して足します。`,m`$\left(\dfrac36+\dfrac26\right)x=\dfrac56x$。`),
     q("p-product","sum-product",m`$2x+4x$ と $(2x)(4x)$ を計算し、違いを説明しなさい。`,m`和は $6x$、積は $8x^2$。和は係数を足し、積は係数と文字をそれぞれ掛けます。`,m`足し算か掛け算かを先に見ます。`,m`$(2+4)x=6x$ に対し、$2\cdot4\cdot x\cdot x=8x^2$ です。`),
     q("p-identify","identify",m`$2xy,-3yx,4x^2y$ の同類項の組と理由を答えなさい。`,m`$2xy$ と $-3yx$。$yx=xy$ だからです。`,m`掛け算の順序をそろえます。`,m`$-3yx=-3xy$。$4x^2y$ は $x$ の指数が異なります。`),
-    q("p-plus","brackets",m`$(3x-2)+(x+5)$ を簡単にしなさい。`,m`$4x+3$。`,m`今回は括弧を足すので符号は変えません。`,m`$3x-2+x+5=4x+3$。`),
+    completedQuestion("p-plus","brackets",m`$(3x-2)+(x+5)$ を簡単にしなさい。`,m`$4x+3$。`,m`今回は括弧を足すので符号は変えません。`,m`$3x-2+x+5=4x+3$。`),
   ],
   review:[
-    q("v-signed-a","signed",m`$-6+4$ を計算しなさい。`,m`$-2$。`,m`負の側と正の側の大きさを比べます。`,m`負の側が $6-4=2$ 大きいので $-2$。`),
-    q("v-signed-b","subtract-negative",m`$3-(-5)$ を計算しなさい。`,m`$8$。`,m`負の数を引くことを足し算に直します。`,m`$3+5=8$。`),
-    q("v-signed-c","signed",m`$-2+9$ を計算しなさい。`,m`$7$。`,m`正の側がどれだけ残るか考えます。`,m`$9=2+7$ なので、$-2+9=(-2+2)+7=7$。`),
-    q("v-subtract-negative","subtract-negative",m`$-4-(-6)$ を計算しなさい。`,m`$2$。`,m`引く数 $-6$ の符号を変えて足します。`,m`$-4-(-6)=-4+6=2$。`),
+    completedQuestion("v-signed-a","signed",m`$-6+4$ を計算しなさい。`,m`$-2$。`,m`負の側と正の側の大きさを比べます。`,m`負の側が $6-4=2$ 大きいので $-2$。`),
+    completedQuestion("v-signed-b","subtract-negative",m`$3-(-5)$ を計算しなさい。`,m`$8$。`,m`負の数を引くことを足し算に直します。`,m`$-5$ を引くのは $5$ を足すことです。$3-(-5)=3+5=8$。`),
+    completedQuestion("v-signed-c","signed",m`$-2+9$ を計算しなさい。`,m`$7$。`,m`正の側がどれだけ残るか考えます。`,m`$9=2+7$ なので、$-2+9=(-2+2)+7=7$。`),
+    completedQuestion("v-subtract-negative","subtract-negative",m`$-4-(-6)$ を計算しなさい。`,m`$2$。`,m`引く数 $-6$ の符号を変えて足します。`,m`$-4-(-6)=-4+6=2$。`),
     q("v-identify-a","identify",m`$x^2,3x,-2x^2$ の同類項の組と理由を答えなさい。`,m`$x^2$ と $-2x^2$。文字の部分が $x^2$ で一致します。`,m`指数まで確かめます。`,m`$3x$ は文字の部分が $x$ なので異なります。`),
     q("v-identify-b","identify",m`$ab,2ba,a^2b$ の同類項の組と理由を答えなさい。`,m`$ab$ と $2ba$。$ba=ab$ だからです。`,m`文字を同じ順序に並べます。`,m`$2ba=2ab$。$a^2b$ は $a$ の指数が異なります。`),
     q("v-product-a","sum-product",m`$3x+x$ と $(3x)x$ を計算し、違いを説明しなさい。`,m`和は $4x$、積は $3x^2$。和は係数を足し、積は文字も掛けます。`,m`後ろの $x$ の係数は $1$ です。`,m`$(3+1)x=4x$、$3\cdot x\cdot x=3x^2$。`),
@@ -73,25 +73,25 @@ export const terms=defineMathOneLesson({
   ],
   rule:m`項は符号を含めて読みます。次数を答える前に、すべての文字を見るのか、指定された文字だけを見るのかを確かめます。`,
   examples:[
-    {id:"terms",guidedIds:["m1-terms-degree-g-terms-v1"],title:"省かれた係数を補う",prompt:m`$4x^2-x-7$ の項、$x$ の係数、定数項、次数を答えなさい。`,steps:[
-      {title:"和として読む",text:m`$4x^2+(-x)+(-7)$ とすると、項は $4x^2,-x,-7$。`},
-      {title:"符号と次数を確かめる",text:m`$-x=(-1)x$ なので係数は $-1$、定数項は $-7$。各項の次数は $2,1,0$ なので、式の次数は $2$ です。`},
+    {id:"terms",guidedIds:["m1-terms-degree-g-terms-v1"],title:"符号を含めて項を読む",prompt:m`$4x^2-x-7$ の項、$x$ の係数、定数項、次数を答えなさい。`,steps:[
+      {title:"",text:m`和の形にすると、項は $4x^2,\,-x,\,-7$ です。`,tex:m`4x^2+(-x)+(-7)`},
+      {title:"",text:m`$-x=(-1)x$ なので、$x$ の係数は $-1$。定数項は $-7$、最高の次数は $2$ です。`},
     ]},
-    {id:"variable",guidedIds:["m1-terms-degree-g-variable-v1"],title:"見る文字によって読み分ける",prompt:m`$-2x^3y^2$ の係数と次数を、すべての文字に着目した場合と $x$ だけに着目した場合について答えなさい。`,steps:[
-      {title:"文字全体を見る",text:m`数の部分は $-2$、文字の指数の和は $3+2=5$。係数 $-2$、次数 $5$ です。`},
-      {title:"指定以外を係数に含める",text:m`$(-2y^2)x^3$ と読むと、$x$ については係数 $-2y^2$、次数 $3$ です。`},
+    {id:"variable",guidedIds:["m1-terms-degree-g-variable-v1"],title:"どの文字に着目するか",prompt:m`$-3x^2y^4$ の係数と次数を、すべての文字に着目した場合と $y$ だけに着目した場合について答えなさい。`,steps:[
+      {title:"",text:m`両方の文字を数えると、係数は $-3$、次数は $2+4=6$ です。`,tex:m`-3\cdot\textcolor{#176c82}{x^2}\cdot\textcolor{#176c82}{y^4}`},
+      {title:"",text:m`$y$ だけに着目すると、$x$ も係数の一部です。係数は $-3x^2$、次数は $4$ です。`,tex:m`\textcolor{#936114}{(-3x^2)}\textcolor{#176c82}{y^4}`},
     ]},
   ],
   supplements:[
     {id:"terms",title:"項と係数の符号",text:m`引き算を負の項の足し算として読みます。$-x$ は $(-1)x$ です。`,tex:m`3x^2-x-2=3x^2+(-x)+(-2)`,check:m`$2x^2-5x+1$ の項と $x$ の係数は？`,answer:m`項は $2x^2,-5x,1$、係数は $-5$。`},
-    {id:"degree",title:"最も高い次数を探す",text:m`同類項をまとめてから、ゼロでない項の次数の最大を選びます。項の順序にはよりません。ゼロでない定数は$0$次、式 $0$ の次数は定めません。`,tex:m`5-2x^4+x`,check:m`この式の次数は？`,answer:m`各項の次数は $0,4,1$ なので、次数は $4$。`},
+    {id:"degree",title:"最も高い次数を探す",text:m`同類項をまとめてから、ゼロでない項の次数の最大を選びます。項の順序にはよりません。ゼロでない定数は$0$次、式 $0$ の次数は定めません。`,tex:m`5-2x^4+x`,check:m`$5-2x^4+x$ の次数は？`,answer:m`各項の次数は $0,4,1$ なので、次数は $4$。`},
     {id:"zero-degree",title:"式がゼロのときの次数",text:m`式 $0$ にはゼロでない項がなく、最大の次数を選べません。この教材では次数を定めません。一方、ゼロでない定数は$0$次です。`,tex:"",check:m`式 $0$ と定数 $3$ の次数を答えなさい。`,answer:m`式 $0$ の次数は定めません。定数 $3$ の次数は $0$ です。`},
     {id:"variable",title:"指定以外の文字を係数に含める",text:m`$x$ に着目するときは、$x$ 以外を前にまとめます。すべての文字に着目するときは、指数を足して次数を求めます。`,tex:m`4xy^2=(4y^2)x`,check:m`$4xy^2$ の係数と次数を、全体と $x$ について答えなさい。`,answer:m`全体では係数 $4$、次数 $3$。$x$ については係数 $4y^2$、次数 $1$。`},
   ],
 },{
   ready:[
     q("r-terms","terms",m`$5x-3$ の項を挙げなさい。`,m`$5x,-3$。`,m`$5x+(-3)$ と読み替えます。`,m`負号も含めた $-3$ が一つの項です。`),
-    q("r-degree","degree",m`$x^3$ の次数は？`,m`$3$。`,m`$x$ が掛けられる個数を考えます。`,m`$x^3=x\cdot x\cdot x$ なので次数は $3$。`),
+    completedQuestion("r-degree","degree",m`$x^3$ の次数は？`,m`$3$。`,m`$x$ が掛けられる個数を考えます。`,m`$x^3=x\cdot x\cdot x$ なので次数は $3$。`),
   ],
   guided:[
     q("g-terms","terms",m`$3x^2-2x-4$ の項、$x$ の係数、定数項は？`,m`項は $3x^2,-2x,-4$、係数 $-2$、定数項 $-4$。`,m`二つの負号をそれぞれ次の項に付けます。`,m`$3x^2+(-2x)+(-4)$ と読みます。文字のない項は $-4$ です。`),
@@ -100,8 +100,8 @@ export const terms=defineMathOneLesson({
   practice:[
     q("p-terms","terms",m`$2x^2-7x+6$ の項と $x$ の係数は？`,m`項は $2x^2,-7x,6$。係数 $-7$。`,m`引く項の符号を保ちます。`,m`一次の項は $-7x$ なので、係数は負の数です。`),
     q("p-unit","terms",m`$-x^2+x-8$ の $x^2$ の係数、$x$ の係数、定数項は？`,m`順に $-1,1,-8$。`,m`省かれた $1$ を補います。`,m`$(-1)x^2+1x+(-8)$ と読めます。`),
-    q("p-degree","degree",m`$4-2x+x^3$ の次数は？`,m`$3$。`,m`先頭ではなく、最大の次数を探します。`,m`各項の次数は $0,1,3$。最大は $3$ です。`),
-    q("p-constant","degree",m`定数 $-6$ の次数は？`,m`$0$。`,m`ゼロでない定数の約束を確認します。`,m`文字を含まない、ゼロでない定数なので$0$次です。`),
+    completedQuestion("p-degree","degree",m`$4-2x+x^3$ の次数は？`,m`$3$。`,m`先頭ではなく、最大の次数を探します。`,m`各項の次数は $0,1,3$。最大は $3$ です。`),
+    completedQuestion("p-constant","degree",m`定数 $-6$ の次数は？`,m`$0$。`,m`定数の次数の約束を確認します。`,m`$-6$ は $0$ でない定数なので、次数は $0$ です。`),
     q("p-variable-x","variable",m`$-3xy^2$ の係数と次数を、すべての文字と $x$ だけに着目した場合について答えなさい。`,m`全体では係数 $-3$、次数 $3$。$x$ については係数 $-3y^2$、次数 $1$。`,m`$x$ の指数は省略された $1$ です。`,m`全体の次数は $1+2=3$。$x$ については $(-3y^2)x$ と読みます。`),
     q("p-variable-y","variable",m`$2x^3y$ の係数と次数を、すべての文字と $y$ だけに着目した場合について答えなさい。`,m`全体では係数 $2$、次数 $4$。$y$ については係数 $2x^3$、次数 $1$。`,m`$y$ 以外を係数側へ置きます。`,m`全体の次数は $3+1=4$。$y$ については $(2x^3)y$ と読みます。`),
     q("p-fraction","terms",m`$-\dfrac12x^2+3$ の $x^2$ の係数と定数項は？`,m`係数 $-\dfrac12$、定数項 $3$。`,m`係数は整数とは限りません。`,m`$x^2$ に掛かる数全体が $-\dfrac12$、文字のない項が $3$ です。`),
@@ -110,8 +110,8 @@ export const terms=defineMathOneLesson({
   review:[
     q("v-terms","terms",m`$-2x^2-x+4$ の項、$x$ の係数、定数項は？`,m`項は $-2x^2,-x,4$、係数 $-1$、定数項 $4$。`,m`$-x$ の省かれた数を補います。`,m`$-x=(-1)x$。最初の負号も含めて項を分けます。`),
     q("v-fraction","terms",m`$\dfrac23x-5$ の $x$ の係数と定数項は？`,m`係数 $\dfrac23$、定数項 $-5$。`,m`定数項にも符号を付けます。`,m`$\left(\dfrac23\right)x+(-5)$ と読めます。`),
-    q("v-degree","degree",m`$7x^2-x^4+1$ の次数は？`,m`$4$。`,m`係数が負でも次数を数えます。`,m`各項の次数は $2,4,0$ で、最大は $4$。`),
-    q("v-constant","degree",m`定数 $9$ の次数は？`,m`$0$。`,m`ゼロでない定数です。`,m`文字を含まないゼロでない定数は$0$次です。`),
+    completedQuestion("v-degree","degree",m`$7x^2-x^4+1$ の次数は？`,m`$4$。`,m`係数が負でも次数を数えます。`,m`各項の次数は $2,4,0$ で、最大は $4$。`),
+    completedQuestion("v-constant","degree",m`定数 $9$ の次数は？`,m`$0$。`,m`定数の次数の約束を使います。`,m`$0$ でない定数は、文字の指数を $0$ とみなすので、次数は $0$ です。`),
     q("v-zero","zero-degree",m`式 $0$ と定数 $-2$ の次数を、この教材の約束で答えなさい。`,m`式 $0$ の次数は定めません。定数 $-2$ の次数は $0$。`,m`ゼロでない項が存在するか確かめます。`,m`式 $0$ には最大の次数を選べるゼロでない項がありません。$-2$ はゼロでない定数なので$0$次です。`),
     q("v-variable-x","variable",m`$-4x^2y$ の係数と次数を、すべての文字と $x$ だけに着目した場合について答えなさい。`,m`全体では係数 $-4$、次数 $3$。$x$ については係数 $-4y$、次数 $2$。`,m`$(-4y)x^2$ と読みます。`,m`全体の次数は $2+1=3$。$x$ だけなら指数 $2$ です。`),
     q("v-variable-y","variable",m`$6xy^3$ の係数と次数を、すべての文字と $y$ だけに着目した場合について答えなさい。`,m`全体では係数 $6$、次数 $4$。$y$ については係数 $6x$、次数 $3$。`,m`$y$ 以外をまとめます。`,m`全体の次数は $1+3=4$。$y$ については $(6x)y^3$ と読みます。`),
